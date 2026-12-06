@@ -10,9 +10,11 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_06886.VectorizedAdjoint
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Papers.arxiv_2209_06886.Defs
+public import Mathlib.LinearAlgebra.Matrix.Hadamard
+import Papers.arxiv_2209_06886.VectorizedAdjoint
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Intended-Domain Witnesses and Source Discrepancy Counterexamples
@@ -42,7 +44,7 @@ Ordinary Differential Equations* (`arXiv:2209.06886v1`).
   Equations (2)–(6), (28), (30), (31), and (33).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_06886
 
@@ -51,19 +53,19 @@ open scoped Matrix
 /-! ### Concrete Non-Degenerate Intended-Domain Witnesses -/
 
 /-- Sample nontrivial symmetric `2 × 2` graph adjacency matrix. -/
-def sampleA : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def sampleA : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 2 else 1
 
 /-- Sample `2 × 2` convolution weight matrix with mixed signs (`1` and `-1`). -/
-def sampleW : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def sampleW : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then 1 else if i = 1 ∧ j = 1 then -1 else 0
 
 /-- Sample `2 × 2` hidden-state matrix with distinct columns. -/
-def sampleH : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def sampleH : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun _ j ↦ if j = 0 then 1 else 2
 
 /-- Sample `2 × 2` adjoint matrix with distinct positive entries. -/
-def sampleAdj : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def sampleAdj : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 then (if j = 0 then 3 else 5) else (if j = 0 then 7 else 11)
 
 private lemma sampleA_symm : sampleAᵀ = sampleA := by
@@ -103,12 +105,12 @@ theorem gcde_bilinear_pullback_witness :
 
 /-- Concrete GCDE hidden-state trajectory $H(t) = e^{3t} \mathbf{1}_{2 \times 2}$ solving
 $\frac{dH}{dt} = \mathrm{ReLU}(A H(t) I_2)$ for `sampleA`. -/
-noncomputable def trajH (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def trajH (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun _ _ ↦ Real.exp (3 * t)
 
 /-- Concrete unrolled GCDE adjoint trajectory $a(t) = \mathrm{unroll}_{\mathrm{row}}(e^{3(1-t)}
 \mathbf{1}_{2 \times 2})$ solving $\frac{da}{dt} = -J^T a(t)$ for `sampleA` and $W = I_2$. -/
-noncomputable def trajA (t : ℝ) : Fin (2 * 2) → ℝ :=
+@[expose] noncomputable def trajA (t : ℝ) : Fin (2 * 2) → ℝ :=
   unrollRow (Matrix.of fun _ _ ↦ Real.exp (3 * (1 - t)))
 
 private lemma trajAHW_eq (t : ℝ) (i j : Fin 2) :
@@ -268,19 +270,19 @@ theorem gcde_adjoint_ode_joint_witness :
 /-! ### Source Discrepancy Counterexamples (`README.md#formalization-notes`) -/
 
 /-- Symmetric adjacency matrix $I_2$ used in the counterexamples to Equations (30) and (33). -/
-def erratumA : Matrix (Fin 2) (Fin 2) ℝ := 1
+@[expose] def erratumA : Matrix (Fin 2) (Fin 2) ℝ := 1
 
 /-- Filter matrix $-I_2$ reversing the sign of $A H W$ relative to $H$. -/
-def erratumW : Matrix (Fin 2) (Fin 2) ℝ := -(1 : Matrix (Fin 2) (Fin 2) ℝ)
+@[expose] def erratumW : Matrix (Fin 2) (Fin 2) ℝ := -(1 : Matrix (Fin 2) (Fin 2) ℝ)
 
 /-- Strictly positive hidden-state matrix $\mathbf{1}_{2 \times 2}$. -/
-def erratumH : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ _ ↦ 1
+@[expose] def erratumH : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ _ ↦ 1
 
 /-- Hidden-state adjoint matrix $\frac{\partial L}{\partial H} = I_2$. -/
-def erratumDLdH : Matrix (Fin 2) (Fin 2) ℝ := 1
+@[expose] def erratumDLdH : Matrix (Fin 2) (Fin 2) ℝ := 1
 
 /-- Nonzero matrix representing a putative $\frac{\partial L}{\partial W}$ in Equation (33). -/
-def erratumDLdW : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = j then 1 else 2
+@[expose] def erratumDLdW : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = j then 1 else 2
 
 private lemma erratumA_symm : erratumAᵀ = erratumA := by
   simp [erratumA]

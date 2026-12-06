@@ -11,12 +11,12 @@ module
 -/
 
 public import Papers.arxiv_2202_05837.PolyDetTransport
-public import Papers.arxiv_2202_05837.JetCalculus
 public import Papers.arxiv_2202_05837.SimplicialGluing
 public import PaperLib.NumericalAnalysis.FiniteElement.SimplexLattice
+public import TauCeti.Algebra.MvPolynomial.HasseDeriv.Basic
 
+import Papers.arxiv_2202_05837.JetCalculus
 import Mathlib.Analysis.Calculus.FDeriv.Mul
-import TauCeti.Algebra.MvPolynomial.HasseDeriv.Basic
 
 /-!
 # Directional Multi-Indices, Vertex Vanishing, and Bubble Jet Peeling
@@ -37,7 +37,7 @@ edges on `stdSimplex` in `main.tex`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05837
 
@@ -47,11 +47,12 @@ open scoped ContDiff Topology
 /-! ### 1. Directional Multi-Indices and Vertex Jet Vanishing -/
 
 /-- Flattened list of basis directions `(v j)` repeated `α j` times. -/
+@[nolint defsWithUnderscore]
 def axisDirList {E : Type*} {d : ℕ} (v : Fin d → E) (α : Fin d → ℕ) : List E :=
   (List.finRange d).flatMap fun j ↦ List.replicate (α j) (v j)
 
 theorem axisDirList_def {E : Type*} {d : ℕ} (v : Fin d → E) (α : Fin d → ℕ) :
-    axisDirList v α = (List.finRange d).flatMap fun j ↦ List.replicate (α j) (v j) := rfl
+    axisDirList v α = (List.finRange d).flatMap fun j ↦ List.replicate (α j) (v j) := by rfl
 
 theorem length_axisDirList {E : Type*} {d : ℕ} (v : Fin d → E) (α : Fin d → ℕ) :
     (axisDirList v α).length = ∑ j : Fin d, α j := by
@@ -64,10 +65,17 @@ theorem mem_axisDirList_subset {E : Type*} {d : ℕ} (v : Fin d → E) (α : Fin
   rcases hu with ⟨j, _, rfl⟩; exact ⟨j, rfl⟩
 
 /-- `f` vanishes to all orders `< c` at every vertex of `T`. -/
+@[nolint defsWithUnderscore]
 def VanishesAtVertices {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {d : ℕ}
     (T : Affine.Simplex ℝ E d) (c : ℕ) (f : E → ℝ) : Prop :=
   ∀ i : Fin (d + 1), ∀ vs : List E, vs.length < c →
     TauCeti.iteratedFDerivAlong ℝ vs f (T.points i) = 0
+
+theorem vanishesAtVertices_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {d : ℕ}
+    {T : Affine.Simplex ℝ E d} {c : ℕ} {f : E → ℝ} :
+    VanishesAtVertices T c f ↔
+      ∀ i : Fin (d + 1), ∀ vs : List E, vs.length < c →
+        TauCeti.iteratedFDerivAlong ℝ vs f (T.points i) = 0 := by rfl
 
 theorem vanishesAtVertices_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {d : ℕ}
     (T : Affine.Simplex ℝ E d) (f : E → ℝ) : VanishesAtVertices T 0 f :=
@@ -374,7 +382,8 @@ theorem vanishesAtVertices_of_bubble_mul {d r c k : ℕ}
         (fun y ↦ f (A y)) 0 = 0 := by
       change TauCeti.iteratedFDerivAlong ℝ (axisDirList (Pi.basisFun ℝ (Fin d)) β)
         (fun z ↦ f (Ac z)) 0 = 0
-      rw [hcomp_deriv, show Ac 0 = (stdSimplex d).points i₀ from hA0]
+      rw [hcomp_deriv, show Ac 0 = (stdSimplex d).points i₀ by
+        rw [stdSimplex_points]; exact hA0]
       exact hvan i₀ _ (by simpa using hlen)
     rw [show (fun y ↦ f (A y)) = fun y ↦ MvPolynomial.eval y P from funext hPeq,
       iteratedFDerivAlong_axisDirList_mvPolynomial, hβ_eq, mul_eq_zero] at hvan0
@@ -397,7 +406,8 @@ theorem vanishesAtVertices_of_bubble_mul {d r c k : ℕ}
         iteratedFDerivAlong_axisDirList_mvPolynomial, hQβ, mul_zero]
     change TauCeti.iteratedFDerivAlong ℝ (axisDirList (Pi.basisFun ℝ (Fin d)) β)
       (fun z ↦ g (Ac z)) 0 = 0 at h0'
-    rw [hcomp_β, show Ac 0 = (stdSimplex d).points i₀ from hA0] at h0'
+    rw [hcomp_β, show Ac 0 = (stdSimplex d).points i₀ by
+      rw [stdSimplex_points]; exact hA0] at h0'
     have hlist_eq : (axisDirList (Pi.basisFun ℝ (Fin d)) β).map Ac.contLinear =
         axisDirList bA β := by
       simp [bA, axisDirList, List.map_flatMap, List.map_replicate]; rfl
@@ -498,13 +508,13 @@ theorem vanishesFullJet_of_bubble_mul_edge {d r w k : ℕ} (hd2 : 2 ≤ d)
   let Ac : (Fin d → ℝ) →ᴬ[ℝ] (Fin d → ℝ) := ⟨A.toAffineMap, A.continuous_of_finiteDimensional⟩
   let z₀ : Fin d → ℝ := Pi.single (0 : Fin d) t
   have hAz₀ : A z₀ = (1 - t) • stdSimplexPts d u + t • stdSimplexPts d v := by
-    have h1 := (⟨stdSimplexPts d ∘ σ, (stdSimplexPts_independent d).comp_embedding
-      σ.toEmbedding⟩ : Affine.Simplex ℝ (Fin d → ℝ) d).refAffineEquiv_apply_eq_barycentric
-      (Module.finrank_fin_fun ℝ) z₀
-    change A z₀ = _ at h1
+    have h1 : A z₀ =
+        (1 - ∑ j : Fin d, z₀ j) • stdSimplexPts d (σ (Fin.last d)) +
+          ∑ j : Fin d, z₀ j • stdSimplexPts d (σ (Fin.castSucc j)) :=
+      simplexPermEquiv_apply d σ z₀
     rw [h1, Finset.sum_eq_single (0 : Fin d) (fun j _ hj ↦ by simp [z₀, hj]) (by simp),
       Finset.sum_eq_single (0 : Fin d) (fun j _ hj ↦ by simp [z₀, hj]) (by simp)]
-    simp only [z₀, Pi.single_eq_same, Function.comp_apply, hσ_last, hσ_zero]
+    simp only [z₀, Pi.single_eq_same, hσ_last, hσ_zero]
   have hgA_mem : (fun y ↦ g (A y)) ∈ Module.polyFunSubmodule (Fin d → ℝ) k :=
     (Module.mem_polyFunSubmodule_iff_of_affineEquiv A).mpr (by
       obtain ⟨Q, hQ, hgQ⟩ := mem_polyFunSubmodule_fin_iff.mp hg

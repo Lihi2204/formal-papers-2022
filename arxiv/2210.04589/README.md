@@ -219,12 +219,11 @@ canonical carriers and amended theorems:
 | Section 5.1 (setup) | `FormalSeriesModule` base change `formalLTS`, `formalRep`, `extendFormal`, antidiagonal reindexing lemmas | [`Papers/arxiv_2210_04589/FormalSeries.lean`](Papers/arxiv_2210_04589/FormalSeries.lean) |
 | Section 5.2 (setup) | Truncated ring `TruncSeriesRing` (`R[[t]] / (t^{n+1})`) and quotient module `TruncSeriesModule` (`V[[t]] / (t^{n+1})`) via `QuotSMulTop` | [`Papers/arxiv_2210_04589/TruncatedSeries.lean`](Papers/arxiv_2210_04589/TruncatedSeries.lean) |
 | Section 5 | `RelRBHom`/`RelRBEquiv` (Def. 5.2), `IsLinearDeformation` (Def. 5.1), `LinearDeformationEquiv` (Def. 5.3), Eq. (5.2), Thm. 5.4 | [`Papers/arxiv_2210_04589/LinearDeformations.lean`](Papers/arxiv_2210_04589/LinearDeformations.lean) |
-| Section 5.1 | `IsFormalDeformation` (Def. 5.5), `formalDeformation_inducedLTS` (Prop. 5.6), Prop. 5.7, Def. 5.9, Thm. 5.10 | [`Papers/arxiv_2210_04589/FormalDeformations.lean`](Papers/arxiv_2210_04589/FormalDeformations.lean) |
+| Section 5.1 | `IsFormalDeformation` (Def. 5.5), `formalDeformationInducedLTS` (Prop. 5.6), Prop. 5.7, Def. 5.9, Thm. 5.10 | [`Papers/arxiv_2210_04589/FormalDeformations.lean`](Papers/arxiv_2210_04589/FormalDeformations.lean) |
 | Section 5.2 | `IsOrderNDeformation` on `TruncSeriesModule` (Def. 5.11, Rem. 5.12), `IsExtendable` (Def. 5.13), Thm. 5.14 (`Ob_T ∈ Z³_T`), Cor. 5.16 | [`Papers/arxiv_2210_04589/OrderNDeformations.lean`](Papers/arxiv_2210_04589/OrderNDeformations.lean) |
 | Section 6 | Right Leibniz bimodules, `IsRelRotaBaxterRLA`, Propositions 6.4–6.5, Lemma 6.6, Theorems 6.7–6.8, Lemma 6.9, Proposition 6.10 | [`Papers/arxiv_2210_04589/LeibnizAlgebraBridge.lean`](Papers/arxiv_2210_04589/LeibnizAlgebraBridge.lean) |
 | Sections 4–6 (witnesses) | Filiform `L₄` counterexamples to unquotiented `H¹_T = Z¹_T`, `RelRBEquiv` witness, joint non-Lie `RightLeibnizWitness ℚ` check | [`Papers/arxiv_2210_04589/DeformationCounterexamples.lean`](Papers/arxiv_2210_04589/DeformationCounterexamples.lean) |
 | Sections 3, 5, 6 (sharpness) | `ZMod 2` and `ZMod 3` counterexamples (Ex. 3.2, Lem. 3.9, Prop. 3.10, Sec. 5), non-alternating `d¹` on `RightLeibnizWitness ℚ` | [`Papers/arxiv_2210_04589/SmallFieldCounterexamples.lean`](Papers/arxiv_2210_04589/SmallFieldCounterexamples.lean) |
-| Umbrella export | Re-exports all eleven paper modules | [`Papers/arxiv_2210_04589.lean`](Papers/arxiv_2210_04589/) |
 
 ## Building & Checking
 
@@ -233,6 +232,6 @@ From the repository root:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system --require-oleans --module Papers.arxiv_2210_04589
-lake exe axioms --module Papers.arxiv_2210_04589
+lake exe module-system Papers.arxiv_2210_04589
+lake exe axioms --module Papers.arxiv_2210_04589.OrderNDeformations
 ```

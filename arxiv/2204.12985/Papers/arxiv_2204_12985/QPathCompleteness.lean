@@ -27,7 +27,7 @@ Example 4.3 from Section 4 of de Felice and Coecke
 1. Every normal-form closed bipartite diagram `bipartiteClosedDiagram p q M` evaluates
    algebraically inside $\mathbf{QPath}$ (by diagrammatic Laplace expansion along the last input
    mode) to `perfectMatchingWeightSum ⟨M⟩ • 𝟙 (𝟙_ QPath)` (`bipartiteClosedDiagram_eq`), proving
-   Equation `\ref{eq-perfect-matchings}` (`qpath_bipartiteClosed_eq_perfectMatchingWeightSum`,
+   Equation (2) (`main.tex:607`, `qpath_bipartiteClosed_eq_perfectMatchingWeightSum`,
    `qpath_closed_perfect_matching_formula`).
 2. Combining Proposition 4.1 (`qpath_closed_normal_form`) with `bipartiteClosedDiagram_eq`, every
    closed diagram $d : I \to I$ in $\mathbf{QPath}$ reduces inside $\mathbf{QPath}$ to
@@ -51,7 +51,7 @@ Example 4.3 from Section 4 of de Felice and Coecke
   $\mathbf{QPath}$.
 * `Papers.arxiv_2204_12985.qpath_bipartiteClosed_eq_perfectMatchingWeightSum`,
   `Papers.arxiv_2204_12985.qpath_closed_perfect_matching_formula` (`main.tex:603-610`):
-  perfect-matching evaluation formula `\ref{eq-perfect-matchings}`.
+  perfect-matching evaluation formula Equation (2) (`main.tex:607`).
 * `Papers.arxiv_2204_12985.qpath_closed_eq_scalar`: scalar normal form for closed diagrams in
   $\mathbf{QPath}$.
 * `Papers.arxiv_2204_12985.qpath_closed_complete` (**Theorem 4.1**, `main.tex:603-611`):
@@ -1217,7 +1217,7 @@ theorem bipartiteClosedDiagram_eq (p q : ℕ) (M : Matrix (Fin p) (Fin q) ℂ) :
         refine Finset.sum_eq_zero fun j _ ↦ ?_
         rw [perfectMatchingWeightSum_eq_zero_of_ne _ hpq, mul_zero]
 
-/-- **Perfect-matching formula (`main.tex:607-610`, `\ref{eq-perfect-matchings}`)**: for any normal
+/-- **Perfect-matching formula (`main.tex:607-610`, Equation (2))**: for any normal
 form `(G, N)`, the bosonic scalar $\mathcal{B}(N \cdot d_G)$ equals
 $N \sum_M \prod_{e \in M} w_e$. -/
 theorem qpath_bipartiteClosed_eq_perfectMatchingWeightSum {p q : ℕ} (N : ℂ)
@@ -1227,7 +1227,7 @@ theorem qpath_bipartiteClosed_eq_perfectMatchingWeightSum {p q : ℕ} (N : ℂ)
   rw [bipartiteClosedDiagram_eq, smul_smul, qpathBosonicScalar_smul, qpathBosonicScalar_id,
     mul_one]
 
-/-- **Equation `\ref{eq-perfect-matchings}` for any closed raw diagram (`main.tex:603-610`)**:
+/-- **Equation (2) (`main.tex:603-610`) for any closed raw diagram**:
 if a closed diagram $d : I \to I$ reduces in `QPathNorm` to $(G, N)$, then in $\mathbf{QPath}$ it
 reduces to $(N \sum_M \prod_{e \in M} w_e) \cdot \mathrm{id}_I$ and its bosonic amplitude satisfies
 $\mathcal{B}(d) = N \sum_M \prod_{e \in M} w_e$. -/

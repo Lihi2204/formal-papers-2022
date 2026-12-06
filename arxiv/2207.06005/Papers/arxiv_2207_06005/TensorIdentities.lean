@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ammu E. Antony, Sathasivam K, Viji Z.
    Thomas, "Invariance of Schur multiplier, Bogomolov multiplier and the minimal number of
-   generators under a variant of isoclinism", arXiv:2207.06005v1,
-   https://arxiv.org/abs/2207.06005v1. Original paper copyright (c) 2022 the author(s), licensed
+   generators under a variant of isoclinism", arXiv:2207.06005,
+   https://arxiv.org/abs/2207.06005. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,15 +20,15 @@ public import PaperLib.GroupTheory.ExteriorPower.NonabelianTensor
 This module formalizes Section 2 (`Preliminary Results`) of Antony, Sathasivam, and Thomas
 (`arXiv:2207.06005`, `AKTQBogo9.tex`):
 
-1. **Defining relations and the $q = 0$ bridge** (`\label{eq:E:2.11}`–`\label{eq:E:2.16}`):
+1. **Defining relations and the $q = 0$ bridge** (Eqs. (1)–(6), `AKTQBogo9.tex:89–106`):
    explicit restatement of the six defining relations in `NonabelianTensorSquareMod q G`
    (including the $\prod_{i=1}^{q-1}$ product over `List.range' 1 (q - 1)`), reduction of
    `IsTensorModHom q f d` for $q > 0$ and for $q = 0$, the canonical isomorphism
    `tensorSquareModZeroMulEquiv` identifying $G \otimes^0 G$ with the Brown–Loday non-abelian
    tensor square `Group.NonabelianTensorProduct (MulAut.conj) (MulAut.conj)`, and the natural
    homomorphisms `naturalTensorHom` and `naturalTensorHomOfTensorProduct`.
-2. **Structural identities** (`\label{L:1.2.3}` parts `(i)`–`(xiii)`): centrality and
-   commutativity of $\nabla^q(G)$ and $\Delta^q(G)$ with the image of $G \otimes G$, exponent
+2. **Structural identities** (Lemma 2.2, `AKTQBogo9.tex:113–143`, parts `(i)`–`(xiii)`): centrality
+   and commutativity of $\nabla^q(G)$ and $\Delta^q(G)$ with the image of $G \otimes G$, exponent
    divisibility $\exp(\nabla^q(G)) \mid q$ for $q > 0$, trivial $G$-action on $\nabla^q(G)$ and
    $\Delta^q(G)$, commutator identity on pure tensors, inversion of symmetric products, expansion
    of $(gg_1) \otimes^q (gg_1)$ and $\Delta^q(G) \le \nabla^q(G)$, commuting integer-power laws,
@@ -66,8 +66,8 @@ This module formalizes Section 2 (`Preliminary Results`) of Antony, Sathasivam, 
 
 ## Source correspondence
 
-- `AKTQBogo9.tex`, Section 2 (`\label{eq:E:2.11}`–
-  `\label{eq:E:2.16}` and `\label{L:1.2.3}` parts `(i)`–`(xiii)`).
+- `AKTQBogo9.tex`, Section 2 (Definition 2.1, Eqs. (1)–(6) at `AKTQBogo9.tex:87–107`, and
+  Lemma 2.2 parts `(i)`–`(xiii)` at `AKTQBogo9.tex:113–143`).
 -/
 
 public section

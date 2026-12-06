@@ -85,30 +85,30 @@ Tamborrino, and Sullivan (arXiv:2211.05496):
 
 ## Source correspondence
 
--  (`2_Parareal.tex:3–15`): `Papers.arxiv_2211_05496.meshStep`,
+- Section 2.1 (`2_Parareal.tex:3–15`): `Papers.arxiv_2211_05496.meshStep`,
   `Papers.arxiv_2211_05496.meshStep_pos`, `Papers.arxiv_2211_05496.meshNode`,
   `Papers.arxiv_2211_05496.meshNode_meshStep_self`.
--  (`2_Parareal.tex:39–46`): `Papers.arxiv_2211_05496.classicParareal`,
+- Definition 2.1 (`2_Parareal.tex:39–46`): `Papers.arxiv_2211_05496.classicParareal`,
   `Papers.arxiv_2211_05496.classicParareal_succ_succ`.
--  (`2_Parareal.tex:51–56`):
+- Eq. (2.6) (`2_Parareal.tex:51–56`):
   `Papers.arxiv_2211_05496.MeetsStoppingCriterion`,
   `Papers.arxiv_2211_05496.meetsStoppingCriterion_classicParareal`,
   `Papers.arxiv_2211_05496.exists_meetsStoppingCriterion`,
   `Papers.arxiv_2211_05496.exists_not_meetsStoppingCriterion`.
--  (`2_Parareal.tex:59–63`):
+- Remark 2.2 (`2_Parareal.tex:59–63`):
   `Papers.arxiv_2211_05496.classicParareal_eq_seqTraj_of_le`.
--  /  and
+- Section 3.1 / Definition 3.1 and Eqs. (3.1)–(3.4)
   (`3_SParareal.tex:3–33`): `Papers.arxiv_2211_05496.perturbedPararealStep`,
   `Papers.arxiv_2211_05496.perturbedPararealStep_zero_noise`,
   `Papers.arxiv_2211_05496.spararealIter`,
   `Papers.arxiv_2211_05496.spararealIter_succ_iter_succ_slice`,
   `Papers.arxiv_2211_05496.spararealIter_zero_noise`,
-  `Papers.arxiv_2211_05496.spararealIter_eq_seqTraj_of_le`.
--  and  (`3_SParareal.tex:37–51`):
+  `Papers.arxiv_2211_05496.spararealIter_eq_seqTraj_of_le`,
+  `Papers.arxiv_2211_05496.spararealIter_congr_of_lt`.
+- Eq. (3.5) and Eq. (3.6) (`3_SParareal.tex:37–51`):
   `Papers.arxiv_2211_05496.sampledPerturbation`,
   `Papers.arxiv_2211_05496.coarse_add_defect_eq_add_sampledPerturbation`.
--  /  and
-  (`3_SParareal.tex:56–84`): `Papers.arxiv_2211_05496.SamplingRule`,
+- Section 3.2 / Table 3.1 (`3_SParareal.tex:56–84`): `Papers.arxiv_2211_05496.SamplingRule`,
   `Papers.arxiv_2211_05496.samplingStd`, `Papers.arxiv_2211_05496.norm_samplingStd_eq_norm_sub`,
   `Papers.arxiv_2211_05496.uniformRescale`, `Papers.arxiv_2211_05496.sampledAlpha`,
   `Papers.arxiv_2211_05496.sampledAlpha_eq_of_eq`,
@@ -121,43 +121,49 @@ Tamborrino, and Sullivan (arXiv:2211.05496):
   `Papers.arxiv_2211_05496.IsStdGaussianVec`, `Papers.arxiv_2211_05496.IsUnitUniformVec`,
   `Papers.arxiv_2211_05496.stdGaussianPiMeasure`,
   `Papers.arxiv_2211_05496.unitUniformPiMeasure`.
--  and  (`4_Convergence.tex:5–12`):
+- Eq. (4.1) and Eq. (4.2) (`4_Convergence.tex:5–12`):
   `Papers.arxiv_2211_05496.mse`, `Papers.arxiv_2211_05496.mse_nonneg`,
   `Papers.arxiv_2211_05496.mse_eq_zero_of_eq`, `Papers.arxiv_2211_05496.maxMse`,
   `Papers.arxiv_2211_05496.mse_le_maxMse`, `Papers.arxiv_2211_05496.maxMse_le_iff`,
   `Papers.arxiv_2211_05496.exists_mse_eq_maxMse`, `Papers.arxiv_2211_05496.maxMse_nonneg`.
--  (`4_Convergence.tex:17–22`):
+- Assumption 4.1 (`4_Convergence.tex:17–22`):
   `Papers.arxiv_2211_05496.IsExactFlowOn`, `Papers.arxiv_2211_05496.IsExactFlowOn.eq_seqTraj`,
   `Papers.arxiv_2211_05496.isSeqTrajOn_iff_zero_and_isExactFlowOn`,
   `Papers.arxiv_2211_05496.exists_isExactFlowOn`,
   `Papers.arxiv_2211_05496.exists_not_isExactFlowOn`.
--  (`4_Convergence.tex:25–36`):
+- Assumption 4.2 (`4_Convergence.tex:25–36`):
   `Papers.arxiv_2211_05496.HasCoarseDefectBound`,
   `Papers.arxiv_2211_05496.HasCoarseDefectBound.norm_sampledPerturbation_le`,
   `Papers.arxiv_2211_05496.exists_hasCoarseDefectBound`,
   `Papers.arxiv_2211_05496.exists_not_hasCoarseDefectBound`.
--  and
+- Assumption 4.3 and Assumption 4.5
   (`4_Convergence.tex:42–48, 79–85`): `Papers.arxiv_2211_05496.HasPropagatorLipschitz`,
   `Papers.arxiv_2211_05496.hasPropagatorLipschitz_iff_lipschitzWith`,
   `Papers.arxiv_2211_05496.exists_hasPropagatorLipschitz`,
   `Papers.arxiv_2211_05496.exists_not_hasPropagatorLipschitz`.
--  (`4_Convergence.tex:67–72`):
+- Assumption 4.4 (`4_Convergence.tex:67–72`):
   `Papers.arxiv_2211_05496.HasBoundedMoments`,
   `Papers.arxiv_2211_05496.HasBoundedMoments.integral_norm_sq_le`,
+  `Papers.arxiv_2211_05496.hasBoundedMoments_zeroPad_lt`,
   `Papers.arxiv_2211_05496.exists_hasBoundedMoments`,
   `Papers.arxiv_2211_05496.exists_not_hasBoundedMoments`.
 
 ## Formalization notes
 
-- In  (`4_Convergence.tex:68–71`), the moment-order upper bound
+- In Assumption 4.4 (`4_Convergence.tex:68–71`), the moment-order upper bound
   $\tilde{r} \in \mathbb{N} \cup \{\infty\}$ is modeled faithfully by `rMax : ℕ∞` with
   `(r : ℕ∞) ≤ rMax`. Note that `rMax = 1` satisfies `1 ≤ r ≤ rMax` vacuously for `r = 2`, so
   mean-square error theorems using second moments (`r = 2`, as in
   `Papers.arxiv_2211_05496.HasBoundedMoments.integral_norm_sq_le`) require `(2 : ℕ∞) ≤ rMax`; see
   `Papers/arxiv_2211_05496/README.md` (`## Formalization Notes`).
+- Assumption 4.4 (`4_Convergence.tex:67–72`) states moment bounds without specifying a horizon
+  $N$, so `HasBoundedMoments` quantifies over all $1 \le k \le n$. On any finite horizon
+  $0 \le n \le N$, `spararealIter` only queries $\xi^k_n$ for $1 \le k < n < N$, so a family
+  bounded only on $1 \le k \le n < N$ agrees on $0 \le n \le N$ with its zero-padded extension
+  satisfying `HasBoundedMoments` (`spararealIter_congr_of_lt`, `hasBoundedMoments_zeroPad_lt`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
@@ -171,7 +177,7 @@ section TimeMesh
 /-- Uniform slice step size $\Delta T = (T - t_0) / N$ dividing $[t_0, T]$ into $N$ equal slices. -/
 noncomputable def meshStep (t₀ T : ℝ) (N : ℕ) : ℝ := (T - t₀) / N
 
-lemma meshStep_def (t₀ T : ℝ) (N : ℕ) : meshStep t₀ T N = (T - t₀) / N := rfl
+lemma meshStep_def (t₀ T : ℝ) (N : ℕ) : meshStep t₀ T N = (T - t₀) / N := by rfl
 
 /-- The uniform slice step size $\Delta T = (T - t_0) / N$ is strictly positive whenever $t_0 < T$
 and $0 < N$. -/
@@ -181,7 +187,7 @@ theorem meshStep_pos {t₀ T : ℝ} {N : ℕ} (ht : t₀ < T) (hN : 0 < N) : 0 <
 /-- Uniform time-mesh node $t_n = t_0 + n \Delta T$ at slice index $n \in \mathbb{N}$. -/
 def meshNode (t₀ ΔT : ℝ) (n : ℕ) : ℝ := t₀ + n * ΔT
 
-lemma meshNode_def (t₀ ΔT : ℝ) (n : ℕ) : meshNode t₀ ΔT n = t₀ + n * ΔT := rfl
+lemma meshNode_def (t₀ ΔT : ℝ) (n : ℕ) : meshNode t₀ ΔT n = t₀ + n * ΔT := by rfl
 
 @[simp, grind =]
 lemma meshNode_zero (t₀ ΔT : ℝ) : meshNode t₀ ΔT 0 = t₀ := by simp [meshNode]
@@ -210,11 +216,12 @@ def classicParareal (G F : E → E) (u₀ : E) : ℕ → ℕ → E :=
   pararealIter (fun _ ↦ G) (fun _ ↦ F) u₀ (seqTraj (fun _ ↦ G) u₀)
 
 lemma classicParareal_def (G F : E → E) (u₀ : E) :
-    classicParareal G F u₀ = pararealIter (fun _ ↦ G) (fun _ ↦ F) u₀ (seqTraj (fun _ ↦ G) u₀) := rfl
+    classicParareal G F u₀ = pararealIter (fun _ ↦ G) (fun _ ↦ F) u₀ (seqTraj (fun _ ↦ G) u₀) :=
+      by rfl
 
 @[simp, grind =]
 lemma classicParareal_zero_iter (G F : E → E) (u₀ : E) (n : ℕ) :
-    classicParareal G F u₀ 0 n = seqTraj (fun _ ↦ G) u₀ n := rfl
+    classicParareal G F u₀ 0 n = seqTraj (fun _ ↦ G) u₀ n := by rfl
 
 @[simp, grind =]
 lemma classicParareal_zero_slice (G F : E → E) (u₀ : E) (k : ℕ) :
@@ -248,12 +255,13 @@ def MeetsStoppingCriterion (ε : ℝ) (I k : ℕ) (U : ℕ → ℕ → E) : Prop
   1 ≤ k ∧ ∀ n, 1 ≤ n → n ≤ I → ‖U k n - U (k - 1) n‖ < ε
 
 lemma meetsStoppingCriterion_def (ε : ℝ) (I k : ℕ) (U : ℕ → ℕ → E) :
-    MeetsStoppingCriterion ε I k U = (1 ≤ k ∧ ∀ n, 1 ≤ n → n ≤ I → ‖U k n - U (k - 1) n‖ < ε) := rfl
+    MeetsStoppingCriterion ε I k U = (1 ≤ k ∧ ∀ n, 1 ≤ n → n ≤ I → ‖U k n - U (k - 1) n‖ < ε) :=
+      by rfl
 
 @[grind =]
 lemma meetsStoppingCriterion_iff (ε : ℝ) (I k : ℕ) (U : ℕ → ℕ → E) :
     MeetsStoppingCriterion ε I k U ↔ 1 ≤ k ∧ ∀ n, 1 ≤ n → n ≤ I → ‖U k n - U (k - 1) n‖ < ε :=
-  Iff.rfl
+  by exact Iff.rfl
 
 lemma MeetsStoppingCriterion.one_le_iter {ε : ℝ} {I k : ℕ} {U : ℕ → ℕ → E}
     (h : MeetsStoppingCriterion ε I k U) : 1 ≤ k := h.1
@@ -329,12 +337,13 @@ lemma perturbedPararealStep_def (G F : E → E) (u₀ : E) (Uprev ξ : ℕ → �
 
 @[simp, grind =]
 lemma perturbedPararealStep_zero (G F : E → E) (u₀ : E) (Uprev ξ : ℕ → Ω → E) (ω : Ω) :
-    perturbedPararealStep G F u₀ Uprev ξ 0 ω = u₀ := rfl
+    perturbedPararealStep G F u₀ Uprev ξ 0 ω = u₀ := by rfl
 
 @[simp, grind =]
 lemma perturbedPararealStep_succ (G F : E → E) (u₀ : E) (Uprev ξ : ℕ → Ω → E) (n : ℕ) (ω : Ω) :
     perturbedPararealStep G F u₀ Uprev ξ (n + 1) ω =
-      G (perturbedPararealStep G F u₀ Uprev ξ n ω) + (F (Uprev n ω) - G (Uprev n ω)) + ξ n ω := rfl
+      G (perturbedPararealStep G F u₀ Uprev ξ n ω) + (F (Uprev n ω) - G (Uprev n ω)) + ξ n ω :=
+        by rfl
 
 /-- With zero additive noise $\xi = 0$, `perturbedPararealStep` reduces samplewise to
 deterministic `pararealStep`. -/
@@ -370,18 +379,18 @@ lemma spararealIter_def (G F : E → E) (u₀ : E) (ξ : ℕ → ℕ → Ω → 
 
 @[simp, grind =]
 lemma spararealIter_zero_iter (G F : E → E) (u₀ : E) (ξ : ℕ → ℕ → Ω → E) (n : ℕ) (ω : Ω) :
-    spararealIter G F u₀ ξ 0 n ω = seqTraj (fun _ ↦ G) u₀ n := rfl
+    spararealIter G F u₀ ξ 0 n ω = seqTraj (fun _ ↦ G) u₀ n := by rfl
 
 @[simp, grind =]
 lemma spararealIter_one_iter (G F : E → E) (u₀ : E) (ξ : ℕ → ℕ → Ω → E) (n : ℕ) (ω : Ω) :
-    spararealIter G F u₀ ξ 1 n ω = classicParareal G F u₀ 1 n := rfl
+    spararealIter G F u₀ ξ 1 n ω = classicParareal G F u₀ 1 n := by rfl
 
 @[simp, grind =]
 lemma spararealIter_add_two_iter (G F : E → E) (u₀ : E) (ξ : ℕ → ℕ → Ω → E)
     (k n : ℕ) (ω : Ω) :
     spararealIter G F u₀ ξ (k + 2) n ω =
       perturbedPararealStep G F u₀ (spararealIter G F u₀ ξ (k + 1))
-        (fun m ω' ↦ if k + 1 < m then ξ (k + 1) m ω' else 0) n ω := rfl
+        (fun m ω' ↦ if k + 1 < m then ξ (k + 1) m ω' else 0) n ω := by rfl
 
 @[simp, grind =]
 lemma spararealIter_zero_slice (G F : E → E) (u₀ : E) (ξ : ℕ → ℕ → Ω → E) (k : ℕ) (ω : Ω) :
@@ -446,12 +455,34 @@ theorem spararealIter_eq_seqTraj_of_le (G F : E → E) (u₀ : E) (ξ : ℕ → 
         ite_eq_right (not_lt.mpr hm_le), add_zero, ihm (Nat.le_succ_of_le hm_le), ih1 hm_le,
         add_sub_cancel, seqTraj_succ]
 
+/-- Finite-horizon perturbation congruence for `spararealIter`: if two perturbation families
+agree on $1 \le j < m < N$, then `spararealIter` agrees identically for all sweeps $k$ and all
+slices $n \le N$. -/
+theorem spararealIter_congr_of_lt (G F : E → E) (u₀ : E) {ξ₁ ξ₂ : ℕ → ℕ → Ω → E}
+    {N : ℕ} (hξ : ∀ j m ω, 1 ≤ j → j < m → m < N → ξ₁ j m ω = ξ₂ j m ω)
+    (k : ℕ) {n : ℕ} (hn : n ≤ N) (ω : Ω) :
+    spararealIter G F u₀ ξ₁ k n ω = spararealIter G F u₀ ξ₂ k n ω := by
+  induction k using Nat.twoStepInduction generalizing n with
+  | zero => simp
+  | one => simp
+  | more k _ ih1 =>
+    induction n with
+    | zero => simp
+    | succ m ihm =>
+      have hmN : m < N := hn
+      rw [spararealIter_succ_iter_succ_slice G F u₀ ξ₁ (Nat.le_add_left 1 k) m ω,
+        spararealIter_succ_iter_succ_slice G F u₀ ξ₂ (Nat.le_add_left 1 k) m ω,
+        ihm hmN.le, ih1 hmN.le]
+      by_cases hlt : k + 1 < m
+      · simp only [hlt, ↓reduceIte, hξ (k + 1) m ω (Nat.le_add_left 1 k) hlt hmN]
+      · simp only [hlt, ↓reduceIte]
+
 /-- Sampled defect-difference perturbation
 $\Xi(u, \alpha) = (F(\alpha) - G(\alpha)) - (F(u) - G(u))$ on a commutative additive group $E$. -/
-def sampledPerturbation (G F : E → E) (u α : E) : E := (F α - G α) - (F u - G u)
+@[expose] def sampledPerturbation (G F : E → E) (u α : E) : E := (F α - G α) - (F u - G u)
 
 lemma sampledPerturbation_def (G F : E → E) (u α : E) :
-    sampledPerturbation G F u α = (F α - G α) - (F u - G u) := rfl
+    sampledPerturbation G F u α = (F α - G α) - (F u - G u) := by rfl
 
 @[simp, grind =]
 lemma sampledPerturbation_self (G F : E → E) (u : E) : sampledPerturbation G F u u = 0 :=
@@ -489,15 +520,15 @@ variable {d : ℕ}
 /-- Componentwise marginal standard deviation vector
 $\sigma(u_{\mathrm{curr}}, u_{\mathrm{prev}}) = |G(u_{\mathrm{curr}}) - G(u_{\mathrm{prev}})|$ on
 $\mathbb{R}^d$. -/
-def samplingStd (G : (Fin d → ℝ) → (Fin d → ℝ)) (uCurr uPrev : Fin d → ℝ) : Fin d → ℝ :=
+@[expose] def samplingStd (G : (Fin d → ℝ) → (Fin d → ℝ)) (uCurr uPrev : Fin d → ℝ) : Fin d → ℝ :=
   |G uCurr - G uPrev|
 
 lemma samplingStd_def (G : (Fin d → ℝ) → (Fin d → ℝ)) (uCurr uPrev : Fin d → ℝ) :
-    samplingStd G uCurr uPrev = |G uCurr - G uPrev| := rfl
+    samplingStd G uCurr uPrev = |G uCurr - G uPrev| := by rfl
 
 @[simp, grind =]
 lemma samplingStd_apply (G : (Fin d → ℝ) → (Fin d → ℝ)) (uCurr uPrev : Fin d → ℝ) (i : Fin d) :
-    samplingStd G uCurr uPrev i = |G uCurr i - G uPrev i| := rfl
+    samplingStd G uCurr uPrev i = |G uCurr i - G uPrev i| := by rfl
 
 @[simp]
 lemma samplingStd_self (G : (Fin d → ℝ) → (Fin d → ℝ)) (u : Fin d → ℝ) :
@@ -518,7 +549,7 @@ noncomputable def uniformRescale (w : Fin d → ℝ) : Fin d → ℝ :=
   Real.sqrt 3 • ((2 : ℝ) • w - 1)
 
 lemma uniformRescale_def (w : Fin d → ℝ) :
-    uniformRescale w = Real.sqrt 3 • ((2 : ℝ) • w - 1) := rfl
+    uniformRescale w = Real.sqrt 3 • ((2 : ℝ) • w - 1) := by rfl
 
 @[simp, grind =]
 lemma uniformRescale_apply (w : Fin d → ℝ) (i : Fin d) :
@@ -550,25 +581,25 @@ lemma sampledAlpha_def (rule : SamplingRule) (G F : (Fin d → ℝ) → (Fin d �
 lemma sampledAlpha_rule1 (G F : (Fin d → ℝ) → (Fin d → ℝ))
     (uPrevSlice uCurrSlice uCurr raw : Fin d → ℝ) :
     sampledAlpha .rule1 G F uPrevSlice uCurrSlice uCurr raw =
-      F uPrevSlice + samplingStd G uCurrSlice uPrevSlice * raw := rfl
+      F uPrevSlice + samplingStd G uCurrSlice uPrevSlice * raw := by rfl
 
 @[simp, grind =]
 lemma sampledAlpha_rule2 (G F : (Fin d → ℝ) → (Fin d → ℝ))
     (uPrevSlice uCurrSlice uCurr raw : Fin d → ℝ) :
     sampledAlpha .rule2 G F uPrevSlice uCurrSlice uCurr raw =
-      uCurr + samplingStd G uCurrSlice uPrevSlice * raw := rfl
+      uCurr + samplingStd G uCurrSlice uPrevSlice * raw := by rfl
 
 @[simp, grind =]
 lemma sampledAlpha_rule3 (G F : (Fin d → ℝ) → (Fin d → ℝ))
     (uPrevSlice uCurrSlice uCurr raw : Fin d → ℝ) :
     sampledAlpha .rule3 G F uPrevSlice uCurrSlice uCurr raw =
-      F uPrevSlice + samplingStd G uCurrSlice uPrevSlice * uniformRescale raw := rfl
+      F uPrevSlice + samplingStd G uCurrSlice uPrevSlice * uniformRescale raw := by rfl
 
 @[simp, grind =]
 lemma sampledAlpha_rule4 (G F : (Fin d → ℝ) → (Fin d → ℝ))
     (uPrevSlice uCurrSlice uCurr raw : Fin d → ℝ) :
     sampledAlpha .rule4 G F uPrevSlice uCurrSlice uCurr raw =
-      uCurr + samplingStd G uCurrSlice uPrevSlice * uniformRescale raw := rfl
+      uCurr + samplingStd G uCurrSlice uPrevSlice * uniformRescale raw := by rfl
 
 /-- Whenever $u_{\mathrm{currSlice}} = u_{\mathrm{prevSlice}}$ and
 $u_{\mathrm{curr}} = F(u_{\mathrm{prevSlice}})$, the standard deviation `samplingStd` vanishes and
@@ -779,7 +810,7 @@ end Papers.arxiv_2211_05496
 
 end
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
@@ -795,11 +826,11 @@ variable {Ω E : Type*} [MeasurableSpace Ω] [SeminormedAddCommGroup E]
 /-- Slicewise mean-square error $e^k_n = \int_\Omega \|u(n) - U^k_n(\omega)\|^2 \, dP(\omega)$
 between a reference trajectory $u : \mathbb{N} \to E$ and a stochastic iterate family
 $U : \mathbb{N} \to \mathbb{N} \to \Omega \to E$. -/
-noncomputable def mse (P : Measure Ω) (u : ℕ → E) (U : ℕ → ℕ → Ω → E) (k n : ℕ) : ℝ :=
+@[expose] noncomputable def mse (P : Measure Ω) (u : ℕ → E) (U : ℕ → ℕ → Ω → E) (k n : ℕ) : ℝ :=
   ∫ ω, ‖u n - U k n ω‖ ^ 2 ∂P
 
 lemma mse_def (P : Measure Ω) (u : ℕ → E) (U : ℕ → ℕ → Ω → E) (k n : ℕ) :
-    mse P u U k n = ∫ ω, ‖u n - U k n ω‖ ^ 2 ∂P := rfl
+    mse P u U k n = ∫ ω, ‖u n - U k n ω‖ ^ 2 ∂P := by rfl
 
 /-- The mean-square error `mse` is always nonnegative. -/
 theorem mse_nonneg (P : Measure Ω) (u : ℕ → E) (U : ℕ → ℕ → Ω → E) (k n : ℕ) :
@@ -820,7 +851,7 @@ noncomputable def maxMse (P : Measure Ω) (u : ℕ → E) (U : ℕ → ℕ → �
 lemma maxMse_def (P : Measure Ω) (u : ℕ → E) (U : ℕ → ℕ → Ω → E) (N k : ℕ) :
     maxMse P u U N k =
       if hN : 1 ≤ N then (Finset.Icc 1 N).sup' (Finset.nonempty_Icc.mpr hN) (mse P u U k)
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp]
 lemma maxMse_zero (P : Measure Ω) (u : ℕ → E) (U : ℕ → ℕ → Ω → E) (k : ℕ) :
@@ -874,14 +905,14 @@ variable {E : Type*}
 
 /-- Exact fine-propagator hypothesis on $\{0, \dots, N\}$: the reference solution sequence
 $u : \mathbb{N} \to E$ satisfies $u(n + 1) = F(u(n))$ for every slice $n < N$. -/
-def IsExactFlowOn (F : E → E) (N : ℕ) (u : ℕ → E) : Prop := ∀ n < N, u (n + 1) = F (u n)
+@[expose] def IsExactFlowOn (F : E → E) (N : ℕ) (u : ℕ → E) : Prop := ∀ n < N, u (n + 1) = F (u n)
 
 lemma isExactFlowOn_def (F : E → E) (N : ℕ) (u : ℕ → E) :
-    IsExactFlowOn F N u = (∀ n < N, u (n + 1) = F (u n)) := rfl
+    IsExactFlowOn F N u = (∀ n < N, u (n + 1) = F (u n)) := by rfl
 
 @[grind =]
 lemma isExactFlowOn_iff (F : E → E) (N : ℕ) (u : ℕ → E) :
-    IsExactFlowOn F N u ↔ ∀ n < N, u (n + 1) = F (u n) := Iff.rfl
+    IsExactFlowOn F N u ↔ ∀ n < N, u (n + 1) = F (u n) := by exact Iff.rfl
 
 lemma IsExactFlowOn.succ {F : E → E} {N : ℕ} {u : ℕ → E} (hu : IsExactFlowOn F N u)
     {n : ℕ} (hn : n < N) : u (n + 1) = F (u n) := hu n hn
@@ -958,20 +989,20 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 /-- Coarse propagator local truncation defect Lipschitz bound of order $p \ge 1$ on a seminormed
 commutative additive group $E$: $C_1 > 0$, $\Delta T > 0$, $p \ge 1$, and
 $\|(F(u) - G(u)) - (F(v) - G(v))\| \le C_1 \Delta T^{p+1} \|u - v\|$ for all $u, v \in E$. -/
-def HasCoarseDefectBound (G F : E → E) (C₁ ΔT : ℝ) (p : ℕ) : Prop :=
+@[expose] def HasCoarseDefectBound (G F : E → E) (C₁ ΔT : ℝ) (p : ℕ) : Prop :=
   0 < C₁ ∧ 0 < ΔT ∧ 1 ≤ p ∧
     ∀ u v : E, ‖(F u - G u) - (F v - G v)‖ ≤ C₁ * ΔT ^ (p + 1) * ‖u - v‖
 
 lemma hasCoarseDefectBound_def (G F : E → E) (C₁ ΔT : ℝ) (p : ℕ) :
     HasCoarseDefectBound G F C₁ ΔT p =
       (0 < C₁ ∧ 0 < ΔT ∧ 1 ≤ p ∧
-        ∀ u v : E, ‖(F u - G u) - (F v - G v)‖ ≤ C₁ * ΔT ^ (p + 1) * ‖u - v‖) := rfl
+        ∀ u v : E, ‖(F u - G u) - (F v - G v)‖ ≤ C₁ * ΔT ^ (p + 1) * ‖u - v‖) := by rfl
 
 @[grind =]
 lemma hasCoarseDefectBound_iff (G F : E → E) (C₁ ΔT : ℝ) (p : ℕ) :
     HasCoarseDefectBound G F C₁ ΔT p ↔
       0 < C₁ ∧ 0 < ΔT ∧ 1 ≤ p ∧
-        ∀ u v : E, ‖(F u - G u) - (F v - G v)‖ ≤ C₁ * ΔT ^ (p + 1) * ‖u - v‖ := Iff.rfl
+        ∀ u v : E, ‖(F u - G u) - (F v - G v)‖ ≤ C₁ * ΔT ^ (p + 1) * ‖u - v‖ := by exact Iff.rfl
 
 lemma HasCoarseDefectBound.c₁_pos {G F : E → E} {C₁ ΔT : ℝ} {p : ℕ}
     (h : HasCoarseDefectBound G F C₁ ΔT p) : 0 < C₁ := h.1
@@ -1004,15 +1035,15 @@ theorem exists_hasCoarseDefectBound [Nontrivial E] :
 /-- Global Lipschitz hypothesis with positive constant $L > 0$ for a propagator $G : E \to E$ on a
 seminormed commutative additive group $E$: $\|G(u) - G(v)\| \le L \|u - v\|$ for all
 $u, v \in E$. -/
-def HasPropagatorLipschitz (G : E → E) (L : ℝ) : Prop :=
+@[expose] def HasPropagatorLipschitz (G : E → E) (L : ℝ) : Prop :=
   0 < L ∧ ∀ u v : E, ‖G u - G v‖ ≤ L * ‖u - v‖
 
 lemma hasPropagatorLipschitz_def (G : E → E) (L : ℝ) :
-    HasPropagatorLipschitz G L = (0 < L ∧ ∀ u v : E, ‖G u - G v‖ ≤ L * ‖u - v‖) := rfl
+    HasPropagatorLipschitz G L = (0 < L ∧ ∀ u v : E, ‖G u - G v‖ ≤ L * ‖u - v‖) := by rfl
 
 @[grind =]
 lemma hasPropagatorLipschitz_iff (G : E → E) (L : ℝ) :
-    HasPropagatorLipschitz G L ↔ 0 < L ∧ ∀ u v : E, ‖G u - G v‖ ≤ L * ‖u - v‖ := Iff.rfl
+    HasPropagatorLipschitz G L ↔ 0 < L ∧ ∀ u v : E, ‖G u - G v‖ ≤ L * ‖u - v‖ := by exact Iff.rfl
 
 lemma HasPropagatorLipschitz.pos {G : E → E} {L : ℝ} (h : HasPropagatorLipschitz G L) :
     0 < L := h.1
@@ -1079,6 +1110,7 @@ perturbations $\xi : \mathbb{N} \to \mathbb{N} \to \Omega \to E$ under a measure
 $C_2 > 0$, $\Delta T > 0$, $q \ge 0$, each $\xi^k_n$ is $P$-a.e. strongly measurable, and for all
 $1 \le k \le n$ and $1 \le r \le r_{\max}$, $\|\xi^k_n\|^r$ is $P$-integrable with
 $\int_\Omega \|\xi^k_n(\omega)\|^r \, dP(\omega) \le (C_2 \Delta T^{q + 1/2})^r$. -/
+@[expose]
 def HasBoundedMoments (P : Measure Ω) (ξ : ℕ → ℕ → Ω → E) (C₂ ΔT q : ℝ) (rMax : ℕ∞) : Prop :=
   0 < C₂ ∧ 0 < ΔT ∧ 0 ≤ q ∧ (∀ k n, AEStronglyMeasurable (ξ k n) P) ∧
     ∀ (k n r : ℕ), 1 ≤ k → k ≤ n → 1 ≤ r → (r : ℕ∞) ≤ rMax →
@@ -1090,7 +1122,7 @@ lemma hasBoundedMoments_def (P : Measure Ω) (ξ : ℕ → ℕ → Ω → E) (C�
       (0 < C₂ ∧ 0 < ΔT ∧ 0 ≤ q ∧ (∀ k n, AEStronglyMeasurable (ξ k n) P) ∧
         ∀ (k n r : ℕ), 1 ≤ k → k ≤ n → 1 ≤ r → (r : ℕ∞) ≤ rMax →
           Integrable (fun ω ↦ ‖ξ k n ω‖ ^ r) P ∧
-            (∫ ω, ‖ξ k n ω‖ ^ r ∂P) ≤ (C₂ * ΔT ^ (q + (1 : ℝ) / 2)) ^ r) := rfl
+            (∫ ω, ‖ξ k n ω‖ ^ r ∂P) ≤ (C₂ * ΔT ^ (q + (1 : ℝ) / 2)) ^ r) := by rfl
 
 @[grind =]
 lemma hasBoundedMoments_iff (P : Measure Ω) (ξ : ℕ → ℕ → Ω → E) (C₂ ΔT q : ℝ) (rMax : ℕ∞) :
@@ -1098,7 +1130,7 @@ lemma hasBoundedMoments_iff (P : Measure Ω) (ξ : ℕ → ℕ → Ω → E) (C�
       0 < C₂ ∧ 0 < ΔT ∧ 0 ≤ q ∧ (∀ k n, AEStronglyMeasurable (ξ k n) P) ∧
         ∀ (k n r : ℕ), 1 ≤ k → k ≤ n → 1 ≤ r → (r : ℕ∞) ≤ rMax →
           Integrable (fun ω ↦ ‖ξ k n ω‖ ^ r) P ∧
-            (∫ ω, ‖ξ k n ω‖ ^ r ∂P) ≤ (C₂ * ΔT ^ (q + (1 : ℝ) / 2)) ^ r := Iff.rfl
+            (∫ ω, ‖ξ k n ω‖ ^ r ∂P) ≤ (C₂ * ΔT ^ (q + (1 : ℝ) / 2)) ^ r := by exact Iff.rfl
 
 lemma HasBoundedMoments.c₂_pos {P : Measure Ω} {ξ : ℕ → ℕ → Ω → E} {C₂ ΔT q : ℝ} {rMax : ℕ∞}
     (h : HasBoundedMoments P ξ C₂ ΔT q rMax) : 0 < C₂ := h.1
@@ -1142,6 +1174,32 @@ theorem HasBoundedMoments.integral_norm_sq_le {P : Measure Ω} {ξ : ℕ → ℕ
   congr 2
   norm_num
   ring
+
+/-- Zero-padding beyond slice $N - 1$: any perturbation family $\xi$ whose $r$-th absolute moments
+satisfy Eq. (4.7) on the active SParareal index range $1 \le k \le n < N$ yields a zero-padded
+family `fun k n ω ↦ if n < N then ξ k n ω else 0` satisfying `HasBoundedMoments` for all
+$1 \le k \le n$. -/
+theorem hasBoundedMoments_zeroPad_lt {P : Measure Ω} {ξ : ℕ → ℕ → Ω → E}
+    {C₂ ΔT q : ℝ} {rMax : ℕ∞} (N : ℕ)
+    (hC₂ : 0 < C₂) (hΔT : 0 < ΔT) (hq : 0 ≤ q)
+    (hmeas : ∀ k n, AEStronglyMeasurable (ξ k n) P)
+    (hmom : ∀ (k n r : ℕ), 1 ≤ k → k ≤ n → n < N → 1 ≤ r → (r : ℕ∞) ≤ rMax →
+      Integrable (fun ω ↦ ‖ξ k n ω‖ ^ r) P ∧
+        (∫ ω, ‖ξ k n ω‖ ^ r ∂P) ≤ (C₂ * ΔT ^ (q + (1 : ℝ) / 2)) ^ r) :
+    HasBoundedMoments P (fun k n ω ↦ if n < N then ξ k n ω else 0) C₂ ΔT q rMax := by
+  refine ⟨hC₂, hΔT, hq, fun k n ↦ ?_, fun k n r hk hkn hr hrmax ↦ ?_⟩
+  · by_cases hn : n < N
+    · simpa [hn] using hmeas k n
+    · simpa [hn] using aestronglyMeasurable_const
+  · by_cases hn : n < N
+    · simpa [hn] using hmom k n r hk hkn hn hr hrmax
+    · have hr0 : r ≠ 0 := by omega
+      have hpow : 0 ≤ (C₂ * ΔT ^ (q + (1 : ℝ) / 2)) ^ r := by
+        have hΔT_rpow : 0 ≤ ΔT ^ (q + (1 : ℝ) / 2) := Real.rpow_nonneg hΔT.le _
+        positivity
+      refine ⟨?_, ?_⟩
+      · simp [hn, hr0]
+      · simpa [hn, hr0] using hpow
 
 end BoundedMomentsSeminormed
 
@@ -1198,20 +1256,21 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 $Z \sim \mathcal{N}(0, I_d)$ under a measure $P$: $Z$ is measurable, its coordinates
 $\omega \mapsto Z(\omega)_i$ are mutually independent under $P$, and each coordinate has pushforward
 law `ProbabilityTheory.gaussianReal 0 1`. -/
-def IsStdGaussianVec {d : ℕ} (P : Measure Ω) (Z : Ω → Fin d → ℝ) : Prop :=
+@[expose] def IsStdGaussianVec {d : ℕ} (P : Measure Ω) (Z : Ω → Fin d → ℝ) : Prop :=
   Measurable Z ∧ ProbabilityTheory.iIndepFun (fun i ω ↦ Z ω i) P ∧
     ∀ i : Fin d, Measure.map (fun ω ↦ Z ω i) P = ProbabilityTheory.gaussianReal 0 1
 
 lemma isStdGaussianVec_def {d : ℕ} (P : Measure Ω) (Z : Ω → Fin d → ℝ) :
     IsStdGaussianVec P Z =
       (Measurable Z ∧ ProbabilityTheory.iIndepFun (fun i ω ↦ Z ω i) P ∧
-        ∀ i : Fin d, Measure.map (fun ω ↦ Z ω i) P = ProbabilityTheory.gaussianReal 0 1) := rfl
+        ∀ i : Fin d, Measure.map (fun ω ↦ Z ω i) P = ProbabilityTheory.gaussianReal 0 1) := by rfl
 
 @[grind =]
 lemma isStdGaussianVec_iff {d : ℕ} (P : Measure Ω) (Z : Ω → Fin d → ℝ) :
     IsStdGaussianVec P Z ↔
       Measurable Z ∧ ProbabilityTheory.iIndepFun (fun i ω ↦ Z ω i) P ∧
-        ∀ i : Fin d, Measure.map (fun ω ↦ Z ω i) P = ProbabilityTheory.gaussianReal 0 1 := Iff.rfl
+        ∀ i : Fin d, Measure.map (fun ω ↦ Z ω i) P = ProbabilityTheory.gaussianReal 0 1 :=
+          by exact Iff.rfl
 
 lemma IsStdGaussianVec.measurable {d : ℕ} {P : Measure Ω} {Z : Ω → Fin d → ℝ}
     (hZ : IsStdGaussianVec P Z) : Measurable Z := hZ.1
@@ -1236,21 +1295,22 @@ lemma IsStdGaussianVec.hasLaw_coord {d : ℕ} {P : Measure Ω} {Z : Ω → Fin d
 $W \sim \mathcal{U}([0, 1]^d)$ under a measure $P$: $W$ is measurable, its coordinates
 $\omega \mapsto W(\omega)_i$ are mutually independent under $P$, and each coordinate has pushforward
 law `TauCeti.Probability.uniformMeasure 0 1`. -/
-def IsUnitUniformVec {d : ℕ} (P : Measure Ω) (W : Ω → Fin d → ℝ) : Prop :=
+@[expose] def IsUnitUniformVec {d : ℕ} (P : Measure Ω) (W : Ω → Fin d → ℝ) : Prop :=
   Measurable W ∧ ProbabilityTheory.iIndepFun (fun i ω ↦ W ω i) P ∧
     ∀ i : Fin d, Measure.map (fun ω ↦ W ω i) P = TauCeti.Probability.uniformMeasure 0 1
 
 lemma isUnitUniformVec_def {d : ℕ} (P : Measure Ω) (W : Ω → Fin d → ℝ) :
     IsUnitUniformVec P W =
       (Measurable W ∧ ProbabilityTheory.iIndepFun (fun i ω ↦ W ω i) P ∧
-        ∀ i : Fin d, Measure.map (fun ω ↦ W ω i) P = TauCeti.Probability.uniformMeasure 0 1) := rfl
+        ∀ i : Fin d, Measure.map (fun ω ↦ W ω i) P = TauCeti.Probability.uniformMeasure 0 1) :=
+          by rfl
 
 @[grind =]
 lemma isUnitUniformVec_iff {d : ℕ} (P : Measure Ω) (W : Ω → Fin d → ℝ) :
     IsUnitUniformVec P W ↔
       Measurable W ∧ ProbabilityTheory.iIndepFun (fun i ω ↦ W ω i) P ∧
         ∀ i : Fin d, Measure.map (fun ω ↦ W ω i) P = TauCeti.Probability.uniformMeasure 0 1 :=
-  Iff.rfl
+  by exact Iff.rfl
 
 lemma IsUnitUniformVec.measurable {d : ℕ} {P : Measure Ω} {W : Ω → Fin d → ℝ}
     (hW : IsUnitUniformVec P W) : Measurable W := hW.1
@@ -1314,7 +1374,7 @@ noncomputable def stdGaussianPiMeasure (d : ℕ) : Measure (Fin d → ℝ) :=
   Measure.pi fun _ : Fin d ↦ ProbabilityTheory.gaussianReal 0 1
 
 lemma stdGaussianPiMeasure_def (d : ℕ) :
-    stdGaussianPiMeasure d = Measure.pi fun _ : Fin d ↦ ProbabilityTheory.gaussianReal 0 1 := rfl
+    stdGaussianPiMeasure d = Measure.pi fun _ : Fin d ↦ ProbabilityTheory.gaussianReal 0 1 := by rfl
 
 /-- `stdGaussianPiMeasure d` is a probability measure for every $d \in \mathbb{N}$. -/
 instance isProbabilityMeasure_stdGaussianPiMeasure (d : ℕ) :
@@ -1339,7 +1399,7 @@ noncomputable def unitUniformPiMeasure (d : ℕ) : Measure (Fin d → ℝ) :=
 
 lemma unitUniformPiMeasure_def (d : ℕ) :
     unitUniformPiMeasure d = Measure.pi fun _ : Fin d ↦ TauCeti.Probability.uniformMeasure 0 1 :=
-  rfl
+  by rfl
 
 /-- `unitUniformPiMeasure d` is a probability measure for every $d \in \mathbb{N}$. -/
 instance isProbabilityMeasure_unitUniformPiMeasure (d : ℕ) :

@@ -16,14 +16,14 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.InformationTheory.Hamming
-public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.Dimension.Finrank
-public import Mathlib.LinearAlgebra.Dimension.Free
-public import Mathlib.LinearAlgebra.Dual.Basis
 public import Mathlib.LinearAlgebra.Dual.Defs
 
 import Mathlib.Algebra.CharP.Two
 import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Dimension.Free
+import Mathlib.LinearAlgebra.Dual.Basis
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -72,19 +72,19 @@ Formalizes Sections 1, 2, and 4 of `arXiv:2212.05887v1` (`apn_sidon_dist5.tex`, 
 236, and 288–331): Definitions (i)–(vi) and Definition 3 (`IsBooleanAffine`,
 `componentNonlinearity`, `vectorialNonlinearity`, `Function.differentialUniformity`,
 `Function.IsAPN`, `IsSidonSet`, `IsCompleteSidonSet`, `IsThinSidonSet`); Theorem 1 /
-`\label{thm:nonlinearity}` (`vectorialNonlinearity_ge_of_differentialUniformity`,
+`thm:nonlinearity` (`vectorialNonlinearity_ge_of_differentialUniformity`,
 `vectorialNonlinearity_ge_of_isAPN`); Carlet's criterion
-(`not_isCompleteSidonSet_functionGraph_iff`); Lindström's cube graph `\label{eq:cubeexample}`
+(`not_isCompleteSidonSet_functionGraph_iff`); Lindström's cube graph `eq:cubeexample`
 (`FiniteField.isAPN_cube`, `isSidonSet_cube_functionGraph`, `ncard_cube_functionGraph`); Lemma 4
 (`card_sub_eq_le_of_isThinSidonSet`, `card_le_sqrt_add_half_of_isThinSidonSet`,
-`card_lt_sqrt_add_half_of_isThinSidonSet`); Lemma 5 / `\label{lm:tSidon}`
+`card_lt_sqrt_add_half_of_isThinSidonSet`); Lemma 5 / `lm:tSidon`
 (`IsSidonSet.isThinSidonSet_two`, `isSidonSet_iff_isThinSidonSet_one_of_odd_card`,
 `isSidonSet_iff_isThinSidonSet_two_of_add_self_eq_zero`); Lemma 6
 (`isAPN_iff_isSidonSet_functionGraph`); Section 3 spanning remark
-(`span_eq_top_of_isCompleteSidonSet`); Lemma 9 / `\label{lm:deltafthin}`
+(`span_eq_top_of_isCompleteSidonSet`); Lemma 9 / `lm:deltafthin`
 (`isThinSidonSet_preimage_singleton`, `isSidonSet_preimage_singleton_of_isAPN`); Lemma 10 /
-`\label{lm:samedelta}` (`differentialUniformity_add_of_isBooleanAffine`); Proposition 11 /
-`\label{pr:APNstrong}` (`vectorialNonlinearity_ge_of_sidon_card_le`,
+`lm:samedelta` (`differentialUniformity_add_of_isBooleanAffine`); Proposition 11 /
+`pr:APNstrong` (`vectorialNonlinearity_ge_of_sidon_card_le`,
 `four_le_vectorialNonlinearity_cubeAPNFin3`).
 
 ## Formalization Notes
@@ -93,9 +93,16 @@ Formalizes Sections 1, 2, and 4 of `arXiv:2212.05887v1` (`apn_sidon_dist5.tex`, 
   $a \in A$" without excluding $a = 0$, whereas Lemma 4(i) (line 187) and Lemma 5 (line 206)
   restrict to $a \in A \setminus \{0\}$. At $a = 0$, $|T \cap (T + 0)| = |T|$ would force
   $|T| \le t$, contradicting Lemma 5; see `exists_isSidonSet_not_unrestricted_two_thin`.
+* Theorem 1 (`thm:nonlinearity`, `apn_sidon_dist5.tex`, lines 129–134) and Lemma 9
+  (`lm:deltafthin`, lines 292–294) require `[Nontrivial V]` (`n ≥ 1`), matching the paper's
+  standing observation $\delta_f \ge 2$ (`apn_sidon_dist5.tex`, line 107). At $n = 0$ (`|V| = 1`),
+  $\delta_f = 0$ and $\mathrm{NL}_{\mathbf{v}}(f) = 0$, so `2^0 - √0 · 2^0 - 1/2 = 1/2 ≤ 0` fails
+  (`not_vectorialNonlinearity_ge_of_differentialUniformity_fin0`), whereas
+  `vectorialNonlinearity_ge_of_isAPN` needs no extra `[Nontrivial V]` binder because
+  `Function.IsAPN f` already enforces `Nontrivial`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05887
 
@@ -117,7 +124,7 @@ def IsSidonSet (S : Set A) : Prop :=
 /-- Definitional unfolding of `IsSidonSet`. -/
 theorem isSidonSet_def (S : Set A) :
     IsSidonSet S = (∀ ⦃x⦄, x ∈ S → ∀ ⦃y⦄, y ∈ S → ∀ ⦃z⦄, z ∈ S → ∀ ⦃w⦄, w ∈ S →
-      3 ≤ ({x, y, z, w} : Set A).ncard → x + y ≠ z + w) := rfl
+      3 ≤ ({x, y, z, w} : Set A).ncard → x + y ≠ z + w) := by rfl
 
 private lemma ncard_four_lt_three_iff {α : Type*} {x y z w : α} :
     ({x, y, z, w} : Set α).ncard < 3 ↔
@@ -303,7 +310,7 @@ def IsCompleteSidonSet (S : Set A) : Prop :=
 
 /-- Definitional unfolding of `IsCompleteSidonSet`. -/
 theorem isCompleteSidonSet_def (S : Set A) :
-    IsCompleteSidonSet S = (IsSidonSet S ∧ ∀ a ∉ S, ¬ IsSidonSet (insert a S)) := rfl
+    IsCompleteSidonSet S = (IsSidonSet S ∧ ∀ a ∉ S, ¬ IsSidonSet (insert a S)) := by rfl
 
 /-- Logical characterization of `IsCompleteSidonSet`. -/
 @[grind =]
@@ -393,10 +400,10 @@ def IsThinSidonSet (t : ℕ) (T : Set A) : Prop :=
 
 /-- Definitional unfolding of `IsThinSidonSet`. -/
 theorem isThinSidonSet_def (t : ℕ) (T : Set A) :
-    IsThinSidonSet t T = (0 < t ∧ ∀ a : A, a ≠ 0 → (T ∩ ((· + a) '' T)).ncard ≤ t) := rfl
+    IsThinSidonSet t T = (0 < t ∧ ∀ a : A, a ≠ 0 → (T ∩ ((· + a) '' T)).ncard ≤ t) := by rfl
 
 /-- Logical characterization of `IsThinSidonSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem isThinSidonSet_iff {t : ℕ} {T : Set A} :
     IsThinSidonSet t T ↔ 0 < t ∧ ∀ a : A, a ≠ 0 → (T ∩ ((· + a) '' T)).ncard ≤ t := Iff.rfl
 
@@ -704,7 +711,7 @@ def IsBooleanAffine {V V' : Type*} [AddCommGroup V] [AddCommGroup V'] (f : V →
 
 /-- Definitional unfolding of `IsBooleanAffine`. -/
 theorem isBooleanAffine_def {V V' : Type*} [AddCommGroup V] [AddCommGroup V'] (f : V → V') :
-    IsBooleanAffine f = (∀ x y z : V, f (x + y + z) = f x + f y + f z) := rfl
+    IsBooleanAffine f = (∀ x y z : V, f (x + y + z) = f x + f y + f z) := by rfl
 
 /-- Logical characterization of `IsBooleanAffine`. -/
 @[grind =]
@@ -717,7 +724,7 @@ def booleanAffineSet (V V' : Type*) [AddCommGroup V] [AddCommGroup V'] : Set (V 
 
 /-- Definitional unfolding of `booleanAffineSet`. -/
 theorem booleanAffineSet_def (V V' : Type*) [AddCommGroup V] [AddCommGroup V'] :
-    booleanAffineSet V V' = {f : V → V' | IsBooleanAffine f} := rfl
+    booleanAffineSet V V' = {f : V → V' | IsBooleanAffine f} := by rfl
 
 /-- Membership in `booleanAffineSet V V'` unfolds to `IsBooleanAffine`. -/
 @[simp, grind =]
@@ -792,7 +799,7 @@ theorem componentNonlinearity_def {V V' : Type*} [AddCommGroup V] [Fintype V]
     [AddCommGroup V'] [Module (ZMod 2) V'] (f : V → V') :
     componentNonlinearity f =
       sInf {d | ∃ ω : Module.Dual (ZMod 2) V', ω ≠ 0 ∧
-        ∃ α ∈ booleanAffineSet V (ZMod 2), hammingDist (ω ∘ f) α = d} := rfl
+        ∃ α ∈ booleanAffineSet V (ZMod 2), hammingDist (ω ∘ f) α = d} := by rfl
 
 /-- The *vectorial nonlinearity* $\mathrm{NL}_{\mathbf{v}}(f)$ of a map `f : V → V'`. -/
 noncomputable def vectorialNonlinearity {V V' : Type*} [AddCommGroup V] [Fintype V]
@@ -802,7 +809,7 @@ noncomputable def vectorialNonlinearity {V V' : Type*} [AddCommGroup V] [Fintype
 /-- Definitional unfolding of `vectorialNonlinearity`. -/
 theorem vectorialNonlinearity_def {V V' : Type*} [AddCommGroup V] [Fintype V]
     [AddCommGroup V'] [DecidableEq V'] (f : V → V') :
-    vectorialNonlinearity f = sInf {d | ∃ α ∈ booleanAffineSet V V', hammingDist f α = d} := rfl
+    vectorialNonlinearity f = sInf {d | ∃ α ∈ booleanAffineSet V V', hammingDist f α = d} := by rfl
 
 /-- `vectorialNonlinearity f` is bounded above by `hammingDist f α` for `α` Boolean affine. -/
 theorem vectorialNonlinearity_le_hammingDist {V V' : Type*} [AddCommGroup V] [Fintype V]
@@ -961,7 +968,7 @@ def functionGraph {X Y : Type*} (f : X → Y) : Set (X × Y) := {p | p.2 = f p.1
 
 /-- Definitional unfolding of `functionGraph`. -/
 theorem functionGraph_def {X Y : Type*} (f : X → Y) :
-    functionGraph f = {p : X × Y | p.2 = f p.1} := rfl
+    functionGraph f = {p : X × Y | p.2 = f p.1} := by rfl
 
 /-- Membership in `functionGraph f` unfolds to `p.2 = f p.1`. -/
 @[simp, grind =]
@@ -1287,6 +1294,22 @@ theorem vectorialNonlinearity_ge_of_differentialUniformity {V V' : Type*}
     simpa [Nat.cast_add, Nat.cast_pow] using h1
   linarith
 
+/-- Guard illustration at `n = 0` (`V = Fin 0 → ZMod 2`): `Function.differentialUniformity f = 0`
+and `vectorialNonlinearity f = 0`, so `2^0 - √0 · 2^0 - 1/2 = 1/2 ≤ 0` fails without
+`[Nontrivial V]`. -/
+theorem not_vectorialNonlinearity_ge_of_differentialUniformity_fin0
+    (f : (Fin 0 → ZMod 2) → (Fin 0 → ZMod 2)) :
+    ¬ ((2 : ℝ) ^ Module.finrank (ZMod 2) (Fin 0 → ZMod 2) -
+        Real.sqrt (Function.differentialUniformity f) *
+          (2 : ℝ) ^ ((Module.finrank (ZMod 2) (Fin 0 → ZMod 2) : ℝ) / 2) - 1 / 2 ≤
+        (vectorialNonlinearity f : ℝ)) := by
+  have hdu : Function.differentialUniformity f = 0 :=
+    Function.differentialUniformity_eq_zero_of_subsingleton f
+  have haff : IsBooleanAffine f := fun _ _ _ ↦ Subsingleton.elim _ _
+  have hnl : vectorialNonlinearity f = 0 := vectorialNonlinearity_eq_zero_iff.mpr haff
+  rw [Module.finrank_fin_fun, hdu, hnl]
+  norm_num
+
 /-- Specialization of Nagy's vectorial nonlinearity bound to APN functions on `Fin n → ZMod 2`. -/
 theorem vectorialNonlinearity_ge_of_isAPN {n : ℕ}
     (f : (Fin n → ZMod 2) → (Fin n → ZMod 2)) (hf : Function.IsAPN f) :
@@ -1341,7 +1364,7 @@ noncomputable def cubeAPNFin3 (v : Fin 3 → ZMod 2) : Fin 3 → ZMod 2 :=
 
 /-- Definitional unfolding of `cubeAPNFin3`. -/
 theorem cubeAPNFin3_def (v : Fin 3 → ZMod 2) :
-    cubeAPNFin3 v = galFieldTwoThreeEquivVec (galFieldTwoThreeEquivVec.symm v ^ 3) := rfl
+    cubeAPNFin3 v = galFieldTwoThreeEquivVec (galFieldTwoThreeEquivVec.symm v ^ 3) := by rfl
 
 /-- `cubeAPNFin3` is an APN function on `Fin 3 → ZMod 2`. -/
 theorem isAPN_cubeAPNFin3 : Function.IsAPN cubeAPNFin3 :=

@@ -65,17 +65,16 @@ function method* (`arXiv:2207.08632`).
 ## Source correspondence
 
 `BLUES_convergence.tex`:
-* Section 2: `\label{eq:ramos_pde}`,
-  `\label{eq:sequence_blues}`.
-* Section 3: `\label{eq:methods_picard}`, `\label{eq:methods_operators_T_vim}`.
-* Section 4: `\label{eq:methods_operators_T_full}`.
+* Section 2: Eqs. (1)--(4b) (`BLUES_convergence.tex:107--130`).
+* Section 3: Eqs. (5)--(7) (`BLUES_convergence.tex:139--167`).
+* Section 4: Eq. (11) (`BLUES_convergence.tex:208--214`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,7 +87,7 @@ open scoped Topology
 
 /-- Nonlinear reaction-diffusion-advection differential operator
 $\mathcal{N}_{x,t} u = u_t - u_{xx} + u u_x + u(u + a)$ parameterized by $a \in \mathbb{R}$. -/
-def nonlinearPDEOp (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def nonlinearPDEOp (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   deriv (fun s ↦ u x s) t - iteratedDeriv 2 (fun y ↦ u y t) x +
     u x t * deriv (fun y ↦ u y t) x + u x t * (u x t + a)
 
@@ -107,7 +106,7 @@ theorem nonlinearPDEOp_apply (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) :
 
 /-- Associated first-order linear temporal operator $\mathcal{L}_{x,t} u = u_t + a u$
 used in the BLUES function decomposition. -/
-def linearTimeOp (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def linearTimeOp (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   deriv (fun s ↦ u x s) t + a * u x t
 
 /-- Function-level defining formula for `linearTimeOp`. -/
@@ -120,7 +119,7 @@ theorem linearTimeOp_apply (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) :
     linearTimeOp a u x t = deriv (fun s ↦ u x s) t + a * u x t := rfl
 
 /-- Residual spatial-nonlinear operator $\mathcal{R}_{x,t} u = u_{xx} - u u_x - u^2$. -/
-def residualPDEOp (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def residualPDEOp (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   iteratedDeriv 2 (fun y ↦ u y t) x - u x t * deriv (fun y ↦ u y t) x - (u x t) ^ 2
 
 /-- Function-level defining formula for `residualPDEOp`. -/
@@ -176,7 +175,7 @@ theorem heaviside_le_one (t : ℝ) : heaviside t ≤ 1 :=
 
 /-- BLUES Green function $G(t) = \mathrm{e}^{-a t}\Theta(t)$ associated with the linear temporal
 operator $\mathcal{L}_{x,t} u = u_t + a u$. -/
-def bluesGreen (a t : ℝ) : ℝ := Real.exp (-a * t) * heaviside t
+@[expose] def bluesGreen (a t : ℝ) : ℝ := Real.exp (-a * t) * heaviside t
 
 /-- Function-level defining formula for `bluesGreen`. -/
 theorem bluesGreen_def (a : ℝ) :
@@ -359,7 +358,7 @@ theorem distributional_linearTimeOp_bluesGreen_compact (a : ℝ) {φ : ℝ → �
 
 /-- General BLUES integral iteration operator
 $\mathcal{T}[u](x, t) = u_0(x, t) + \int_0^t G(t - s) R(u)(x, s)\,\mathrm{d}s$. -/
-def generalBluesOp (G : ℝ → ℝ) (R : (ℝ → ℝ → ℝ) → ℝ → ℝ → ℝ)
+@[expose] def generalBluesOp (G : ℝ → ℝ) (R : (ℝ → ℝ → ℝ) → ℝ → ℝ → ℝ)
     (u₀ u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   u₀ x t + ∫ s in (0 : ℝ)..t, G (t - s) * R u x s
 
@@ -379,7 +378,7 @@ theorem generalBluesOp_apply (G : ℝ → ℝ) (R : (ℝ → ℝ → ℝ) → �
 /-- General variational iteration method (VIM) correction functional
 $\mathcal{T}[u](x, t) = u(x, t) + \int_{t_0}^t \lambda(s) (L u + N \tilde{u} - f)(x, s)\,
 \mathrm{d}s$. -/
-def generalVimOp (lam : ℝ → ℝ) (L N : (ℝ → ℝ → ℝ) → ℝ → ℝ → ℝ)
+@[expose] def generalVimOp (lam : ℝ → ℝ) (L N : (ℝ → ℝ → ℝ) → ℝ → ℝ → ℝ)
     (f : ℝ → ℝ → ℝ) (u uTilde : ℝ → ℝ → ℝ) (t₀ x t : ℝ) : ℝ :=
   u x t + ∫ s in t₀..t, lam s * (L u x s + N uTilde x s - f x s)
 
@@ -398,7 +397,7 @@ theorem generalVimOp_apply (lam : ℝ → ℝ) (L N : (ℝ → ℝ → ℝ) → 
 
 /-- Concrete BLUES integral operator for the reaction-diffusion-advection PDE, with homogeneous
 solution $u^{(0)}(x, t) = \mathrm{e}^{-a t - x}$. -/
-def bluesOp (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def bluesOp (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   Real.exp (-a * t - x) + ∫ s in (0 : ℝ)..t, bluesGreen a (t - s) * residualPDEOp u x s
 
 /-- Function-level defining formula for `bluesOp`. -/
@@ -414,7 +413,7 @@ theorem bluesOp_apply (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) :
 
 /-- Concrete VIM integral operator for the reaction-diffusion-advection PDE with Lagrange
 multiplier $\lambda(s) = -1$ and $t_0 = 0$. -/
-def vimOp (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def vimOp (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   u x t - ∫ s in (0 : ℝ)..t, nonlinearPDEOp a u x s
 
 /-- Function-level defining formula for `vimOp`. -/
@@ -486,7 +485,7 @@ theorem vimMultiplier_eulerLagrange {δ lam : ℝ → ℝ} {t : ℝ} (hδ : Cont
 /-! ### 4. Initial Condition and Exact Solution -/
 
 /-- Decaying exponential initial profile $f(x) = \mathrm{e}^{-x}$. -/
-def initialProfile (x : ℝ) : ℝ := Real.exp (-x)
+@[expose] def initialProfile (x : ℝ) : ℝ := Real.exp (-x)
 
 /-- Function-level defining formula for `initialProfile`. -/
 theorem initialProfile_def : initialProfile = fun x : ℝ ↦ Real.exp (-x) := rfl
@@ -497,7 +496,7 @@ theorem initialProfile_apply (x : ℝ) : initialProfile x = Real.exp (-x) := rfl
 
 /-- Exact traveling-decaying exponential solution
 $u_{\mathrm{ex}}(x, t) = \mathrm{e}^{-(x + (a - 1) t)}$ of the reaction-diffusion-advection PDE. -/
-def exactSol (a x t : ℝ) : ℝ := Real.exp (-(x + (a - 1) * t))
+@[expose] def exactSol (a x t : ℝ) : ℝ := Real.exp (-(x + (a - 1) * t))
 
 /-- Function-level defining formula for `exactSol`. -/
 theorem exactSol_def (a : ℝ) :
@@ -769,7 +768,7 @@ theorem bluesOp_exactSol (a x : ℝ) {t : ℝ} (ht : 0 ≤ t) :
 
 /-- $n$-th order Picard VIM approximant
 $u^{(n)}_{\mathrm{VIM}}(x, t) = \mathrm{e}^{-x} \sum_{i=0}^n \frac{(-(a - 1) t)^i}{i!}$. -/
-def vimPicardApprox (a : ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
+@[expose] def vimPicardApprox (a : ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
   Real.exp (-x) * ∑ i ∈ Finset.range (n + 1), (-(a - 1) * t) ^ i / (i.factorial : ℝ)
 
 /-- Function-level defining formula for `vimPicardApprox`. -/
@@ -785,7 +784,7 @@ theorem vimPicardApprox_apply (a : ℝ) (n : ℕ) (x t : ℝ) :
 
 /-- $n$-th order Picard BLUES approximant
 $u^{(n)}_{\mathrm{BLUES}}(x, t) = \mathrm{e}^{-a t - x} \sum_{i=0}^n \frac{t^i}{i!}$. -/
-def bluesPicardApprox (a : ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
+@[expose] def bluesPicardApprox (a : ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
   Real.exp (-a * t - x) * ∑ i ∈ Finset.range (n + 1), t ^ i / (i.factorial : ℝ)
 
 /-- Function-level defining formula for `bluesPicardApprox`. -/

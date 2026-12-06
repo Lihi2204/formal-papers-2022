@@ -63,36 +63,36 @@ arXiv:2205.06979, under standard Lean axioms.
 ## Source correspondence
 
 Anchored to `equilibrium0407.tex`:
-- Problem `\eqref{Pa}` and `\eqref{Problem}`: `IsNashEquilibrium`,
+- Problem `(P_a)` and `(P_b)` (`equilibrium0407.tex:281, 288`): `IsNashEquilibrium`,
   `isNashEquilibrium_iff_sum_erase`, `nashEqSet`, `socialCost`.
-- Assumption 1 (`\ref{ass-f}`): `GameRegularity`.
-- Equation `\eqref{def-mapping}`: `partialGrad1`, `partialGrad2`, `stackPartialGrad1`,
+- Assumption 1 (`equilibrium0407.tex:337`): `GameRegularity`.
+- Eq. (1) (`equilibrium0407.tex:346`): `partialGrad1`, `partialGrad2`, `stackPartialGrad1`,
   `stackPartialGrad2`, `gameMapXY`, `gameMapF`.
-- Proposition 1: `isNashEquilibrium_iff_isVariationalInequalitySol`,
+- Proposition 1 (`equilibrium0407.tex:362`): `isNashEquilibrium_iff_isVariationalInequalitySol`,
   `isVariationalInequalitySol_univ_iff_eq_zero`, `isNashEquilibrium_iff_eq_zero`.
-- Assumption 2 (`\ref{ass-F}`): `GameMonotonicity`.
-- Assumption 3 (`\ref{ass-g}`): `SocialCostAssumptions`, `socialGradXY`, `socialGradG`,
+- Assumption 2 (`equilibrium0407.tex:367`): `GameMonotonicity`.
+- Assumption 3 (`equilibrium0407.tex:400`): `SocialCostAssumptions`, `socialGradXY`, `socialGradG`,
   `hasGradientAt_socialCost`, `isStronglyMonotoneOperatorOn_socialGradG`.
-- Assumption 4 (`\ref{ass-graph}`): `supportGraph`, `consensusFactor`, `GraphAssumptions`.
-- Assumption 5 (`\ref{ass-stepsize}`): `StepsizeAssumptions`, `stepsizeGamma`, `stepsizeEta`.
-- Lemma 2:
+- Assumption 4 (`equilibrium0407.tex:426`): `supportGraph`, `consensusFactor`, `GraphAssumptions`.
+- Assumption 5 (`equilibrium0407.tex:463`): `StepsizeAssumptions`, `stepsizeGamma`, `stepsizeEta`.
+- Lemma 2 (`equilibrium0407.tex:497`):
   `isStronglyMonotoneOperatorOn_gameMapF_add_smul_socialGradG`,
   `lipschitz_gameMapF_add_smul_socialGradG`, `lipschitz_gameMapXY_add_smul_socialGradXY`,
   `existsUnique_tikhonovPt`, `tikhonovPt`, `tikhonovPt_eq_zero`.
-- Lemma 3 (`\label{Tikhonov trajectory}`, Appendix proof): `tendsto_tikhonovPt`,
+- Lemma 3 (`equilibrium0407.tex:508`, Appendix proof): `tendsto_tikhonovPt`,
   `norm_tikhonovPt_sub_le`.
 
 ## Formalization Notes
 
-In `equilibrium0407.tex`, Assumption 4 (`\ref{ass-graph}`) requires only that the communication
-graph be undirected and connected and that $W$ be nonnegative and doubly stochastic, without
-requiring self-loops or symmetric weights; for instance, the 2-vertex bipartite swap matrix
+In `equilibrium0407.tex`, Assumption 4 (Section II, lines 426–430) requires only that the
+communication graph be undirected and connected and that $W$ be nonnegative and doubly stochastic,
+without requiring self-loops or symmetric weights; for instance, the 2-vertex bipartite swap matrix
 `bipartiteSwapMatrix = !![0, 1; 1, 0]` satisfies those conditions while having contraction factor
 `consensusFactor 1 bipartiteSwapMatrix = 1` rather than `< 1`. Accordingly, `GraphAssumptions`
 includes the explicit operator-norm contraction field `contraction : consensusFactor m W < 1`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped BigOperators Matrix
@@ -105,14 +105,17 @@ section Carriers
 
 /-- Strategy space $\mathbb{R}^m$ for each individual player, realized as
 `EuclideanSpace ℝ (Fin m)`. -/
+@[nolint defsWithUnderscore]
 abbrev StrategySpace (m : ℕ) := EuclideanSpace ℝ (Fin m)
 
 /-- Joint strategy profile space $\mathbb{R}^{mN}$ for $N$ players, realized as the $\ell^2$ direct
 sum `PiLp 2 fun _ : Fin N ↦ EuclideanSpace ℝ (Fin m)`. -/
+@[nolint defsWithUnderscore]
 abbrev ProfileSpace (N m : ℕ) := PiLp 2 fun _ : Fin N ↦ EuclideanSpace ℝ (Fin m)
 
 /-- Aggregate average $\bar{x} = \frac{1}{N} \sum_{i=1}^N x_i$ of a strategy profile
 `x : ProfileSpace N m`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def avgVec {N m : ℕ} (x : ProfileSpace N m) : StrategySpace m :=
   (N : ℝ)⁻¹ • ∑ i : Fin N, x i
 
@@ -140,6 +143,7 @@ theorem avgVec_def {N m : ℕ} (x : ProfileSpace N m) :
 
 /-- Stacked replication $\mathbf{1}_N \otimes z$ of a single strategy vector `z` across all $N$
 player coordinates. -/
+@[expose, nolint defsWithUnderscore]
 def repVec {N m : ℕ} (z : StrategySpace m) : ProfileSpace N m :=
   WithLp.toLp 2 fun _ : Fin N ↦ z
 
@@ -171,6 +175,7 @@ theorem repVec_def {N m : ℕ} (z : StrategySpace m) :
     ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, inv_mul_cancel₀ hne, one_smul]
 
 /-- Unilateral player replacement $(u, x_{-i})$ replacing player `i`'s strategy in `x` with `u`. -/
+@[expose, nolint defsWithUnderscore]
 def replacePlayer {N m : ℕ} (x : ProfileSpace N m) (i : Fin N)
     (u : StrategySpace m) : ProfileSpace N m := by
   classical
@@ -283,6 +288,7 @@ theorem norm_sub_repVec_avgVec_le {N m : ℕ} (x : ProfileSpace N m) :
   exact le_of_sq_le_sq hsq (norm_nonneg x)
 
 /-- Continuous linear map realizing `avgVec` on `ProfileSpace N m`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def avgVecCLM (N m : ℕ) : ProfileSpace N m →L[ℝ] StrategySpace m :=
   LinearMap.mkContinuous
     { toFun := avgVec
@@ -303,6 +309,7 @@ noncomputable def avgVecCLM (N m : ℕ) : ProfileSpace N m →L[ℝ] StrategySpa
     avgVecCLM N m x = avgVec x := rfl
 
 /-- Continuous linear map realizing `repVec` on `StrategySpace m`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def repVecCLM (N m : ℕ) : StrategySpace m →L[ℝ] ProfileSpace N m :=
   LinearMap.mkContinuous
     { toFun := repVec
@@ -325,6 +332,7 @@ section GameAndSocialCost
 /-- A strategy profile `x` is a Nash equilibrium of the aggregative game with private cost
 functions `f` if no player `i` can decrease `f i (x i) (avgVec x)` via a unilateral deviation
 `u : StrategySpace m`. -/
+@[expose, nolint defsWithUnderscore]
 def IsNashEquilibrium {N m : ℕ} (f : Fin N → StrategySpace m → StrategySpace m → ℝ)
     (x : ProfileSpace N m) : Prop :=
   ∀ (i : Fin N) (u : StrategySpace m), f i (x i) (avgVec x) ≤ f i u (avgVec (replacePlayer x i u))
@@ -347,6 +355,7 @@ theorem isNashEquilibrium_iff_sum_erase {N m : ℕ}
   rw [← avgVec_eq_add_erase x i, ← avgVec_replacePlayer_eq_erase x i u]
 
 /-- The set $X^*$ of Nash equilibria of the aggregative game `f`. -/
+@[expose, nolint defsWithUnderscore]
 def nashEqSet {N m : ℕ} (f : Fin N → StrategySpace m → StrategySpace m → ℝ) :
     Set (ProfileSpace N m) :=
   {x | IsNashEquilibrium f x}
@@ -361,6 +370,7 @@ theorem nashEqSet_def {N m : ℕ} (f : Fin N → StrategySpace m → StrategySpa
 
 /-- Partial Riesz gradient $\nabla_1 \varphi(u, v) = \nabla_{u} \varphi(\cdot, v)(u)$ of a function
 `φ : StrategySpace m → StrategySpace m → ℝ` in its first argument. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def partialGrad1 {m : ℕ} (φ : StrategySpace m → StrategySpace m → ℝ)
     (u v : StrategySpace m) : StrategySpace m :=
   gradient (fun w ↦ φ w v) u
@@ -372,6 +382,7 @@ theorem partialGrad1_def {m : ℕ} (φ : StrategySpace m → StrategySpace m →
 
 /-- Partial Riesz gradient $\nabla_2 \varphi(u, v) = \nabla_{v} \varphi(u, \cdot)(v)$ of a function
 `φ : StrategySpace m → StrategySpace m → ℝ` in its second argument. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def partialGrad2 {m : ℕ} (φ : StrategySpace m → StrategySpace m → ℝ)
     (u v : StrategySpace m) : StrategySpace m :=
   gradient (fun w ↦ φ u w) v
@@ -383,6 +394,7 @@ theorem partialGrad2_def {m : ℕ} (φ : StrategySpace m → StrategySpace m →
 
 /-- Stacked first-argument partial gradient $\nabla_1 f(\mathbf{x}, \mathbf{y})$ evaluated
 coordinatewise at `(x i, y i)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stackPartialGrad1 {N m : ℕ}
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ) (x y : ProfileSpace N m) :
     ProfileSpace N m :=
@@ -399,6 +411,7 @@ theorem stackPartialGrad1_def {N m : ℕ}
 
 /-- Stacked second-argument partial gradient $\nabla_2 f(\mathbf{x}, \mathbf{y})$ evaluated
 coordinatewise at `(x i, y i)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stackPartialGrad2 {N m : ℕ}
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ) (x y : ProfileSpace N m) :
     ProfileSpace N m :=
@@ -415,6 +428,7 @@ theorem stackPartialGrad2_def {N m : ℕ}
 
 /-- Extended two-argument game gradient mapping
 $\nabla_1 f(\mathbf{x}, \mathbf{y}) + \frac{1}{N} \nabla_2 f(\mathbf{x}, \mathbf{y})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gameMapXY {N m : ℕ}
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ) (x y : ProfileSpace N m) :
     ProfileSpace N m :=
@@ -433,6 +447,7 @@ theorem gameMapXY_def {N m : ℕ}
 /-- Game pseudogradient operator
 $F(\mathbf{x}) = \nabla_1 f(\mathbf{x}, \mathbf{1}_N \otimes \bar{x}) +
 \frac{1}{N} \nabla_2 f(\mathbf{x}, \mathbf{1}_N \otimes \bar{x})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gameMapF {N m : ℕ}
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ) (x : ProfileSpace N m) :
     ProfileSpace N m :=
@@ -449,8 +464,9 @@ theorem gameMapF_def {N m : ℕ}
       partialGrad1 (f i) (x i) (avgVec x) + (N : ℝ)⁻¹ • partialGrad2 (f i) (x i) (avgVec x) := rfl
 
 /-- Total social cost $g(\mathbf{x}) = \sum_{i=1}^N g_i(x_i, \bar{x})$. -/
-noncomputable def socialCost {N m : ℕ} (g : Fin N → StrategySpace m → StrategySpace m → ℝ)
-    (x : ProfileSpace N m) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def socialCost {N m : ℕ}
+    (g : Fin N → StrategySpace m → StrategySpace m → ℝ) (x : ProfileSpace N m) : ℝ :=
   ∑ i : Fin N, g i (x i) (avgVec x)
 
 /-- Definitional unfolding of `socialCost`. -/
@@ -462,6 +478,7 @@ theorem socialCost_def {N m : ℕ} (g : Fin N → StrategySpace m → StrategySp
 $\nabla_1 g(\mathbf{x}, \mathbf{y}) +
 \left(\frac{\mathbf{1}_N \mathbf{1}_N^T}{N} \otimes I_m\right)
 \nabla_2 g(\mathbf{x}, \mathbf{y})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def socialGradXY {N m : ℕ}
     (g : Fin N → StrategySpace m → StrategySpace m → ℝ) (x y : ProfileSpace N m) :
     ProfileSpace N m :=
@@ -489,6 +506,7 @@ theorem socialGradXY_eq_kronIdMap {N m : ℕ}
 $\nabla g(\mathbf{x}) = \nabla_1 g(\mathbf{x}, \mathbf{1}_N \otimes \bar{x}) +
 \left(\frac{\mathbf{1}_N \mathbf{1}_N^T}{N} \otimes I_m\right)
 \nabla_2 g(\mathbf{x}, \mathbf{1}_N \otimes \bar{x})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def socialGradG {N m : ℕ}
     (g : Fin N → StrategySpace m → StrategySpace m → ℝ) (x : ProfileSpace N m) :
     ProfileSpace N m :=
@@ -744,6 +762,7 @@ theorem isStronglyMonotoneOperatorOn_socialGradG {N m : ℕ}
     fun z _ ↦ hasGradientAt_socialCost hg.contDiff z
 
 /-- Undirected simple graph induced by positive off-diagonal entries of a weight matrix `W`. -/
+@[expose, nolint defsWithUnderscore]
 def supportGraph {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ) : SimpleGraph (Fin N) where
   Adj i j := i ≠ j ∧ 0 < W i j ∧ 0 < W j i
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.2, h.2.1⟩⟩
@@ -755,6 +774,7 @@ def supportGraph {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ) : SimpleGraph (Fin N
 /-- Consensus contraction factor
 $\rho = \left\|\left(W - \frac{\mathbf{1}_N \mathbf{1}_N^T}{N}\right) \otimes I_m\right\|$
 of a weight matrix `W` on `ProfileSpace N m`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def consensusFactor {N : ℕ} (m : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   ‖Matrix.kronIdCLM (E := StrategySpace m) (W - Matrix.completeConsensus (Fin N))‖
 
@@ -846,6 +866,7 @@ theorem norm_kronIdMap_sub_repVec_avgVec_le {N m : ℕ} {W : Matrix (Fin N) (Fin
   exact (Matrix.kronIdCLM (E := StrategySpace m) (W - J)).le_opNorm (v - repVec (avgVec v))
 
 /-- Primal step-size sequence $\gamma_k = \gamma_0 (k + 1)^{-a}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stepsizeGamma (γ₀ a : ℝ) (k : ℕ) : ℝ := γ₀ / ((k : ℝ) + 1) ^ a
 
 /-- Definitional unfolding of `stepsizeGamma`. -/
@@ -853,6 +874,7 @@ theorem stepsizeGamma_def (γ₀ a : ℝ) (k : ℕ) :
     stepsizeGamma γ₀ a k = γ₀ / ((k : ℝ) + 1) ^ a := rfl
 
 /-- Regularization parameter sequence $\eta_k = \eta_0 (k + 1)^{-b}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stepsizeEta (η₀ b : ℝ) (k : ℕ) : ℝ := η₀ / ((k : ℝ) + 1) ^ b
 
 /-- Definitional unfolding of `stepsizeEta`. -/
@@ -1067,6 +1089,7 @@ theorem existsUnique_tikhonovPt {N m : ℕ}
 
 /-- Unique solution $\mathbf{x}_\eta^*$ of the regularized variational inequality
 $VI(\mathbb{R}^{mN}, F + \eta \nabla g)$ when `η > 0` (defaulting to `0` otherwise). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def tikhonovPt {N m : ℕ}
     (f g : Fin N → StrategySpace m → StrategySpace m → ℝ) (η : ℝ) : ProfileSpace N m := by
   classical
@@ -1175,6 +1198,7 @@ theorem existsUnique_optimalNE {N m : ℕ}
 
 /-- The unique optimal Nash equilibrium $\mathbf{x}^*$ minimizing `socialCost g` over
 `nashEqSet f`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def optimalNE {N m : ℕ}
     (f g : Fin N → StrategySpace m → StrategySpace m → ℝ) : ProfileSpace N m := by
   classical

@@ -44,13 +44,13 @@ of `arXiv:2209.02873v1`.
 ## Source correspondence
 
 * `revision_1.tex` (`arXiv:2209.02873v1`), Section 3:
-  - `\label{eq:lemma_1}` -> `eq_lemma_1_trig`, `existsUnique_angle_cos_sq_eq`,
+  - Eq. (44) -> `eq_lemma_1_trig`, `existsUnique_angle_cos_sq_eq`,
     `eq_lemma_1_general`, `eq_lemma_1_of_nonneg`
-  - `\label{theorem:real part}` -> `re_pos_of_mem_spectrum_constMatW1`
+  - Theorem 10 -> `re_pos_of_mem_spectrum_constMatW1`
 
 ## Formalization Notes
 
-See `ConstantCoeffStability.lean` for Section 3 counterexamples (`\label{eq:lemma_1}` when
+See `ConstantCoeffStability.lean` for Section 3 counterexamples (Eq. (44) when
 `B < 0`, non-diagonally-dominant `X₁` for `dz ≥ 10`, and `A = B = 0` eigenvalue solutions).
 -/
 
@@ -332,20 +332,24 @@ noncomputable abbrev constMatWTilde1 (c dz dv : ℝ) (N : ℕ) :
 /-- Definitional unfolding of `Papers.arxiv_2209_02873.constMatX1`. -/
 theorem constMatX1_def (dz dv : ℝ) (N : ℕ) :
     constMatX1 dz dv N = Matrix.tridiagonalMatrix (fun _ ↦ constC1 dz dv)
-      (fun _ ↦ constC2 dv) (fun _ ↦ constC3 dz dv) (N - 1) := by rfl
+      (fun _ ↦ constC2 dv) (fun _ ↦ constC3 dz dv) (N - 1) := by
+  rw [constMatX1, constCompactMatX_def]
 
 /-- Definitional unfolding of `Papers.arxiv_2209_02873.constMatY1`. -/
 theorem constMatY1_def (c dz : ℝ) (N : ℕ) :
     constMatY1 c dz N = Matrix.tridiagonalMatrix (fun _ ↦ constY1 c dz)
-      (fun _ ↦ constY2 c dz) (fun _ ↦ constY3 c dz) (N - 1) := by rfl
+      (fun _ ↦ constY2 c dz) (fun _ ↦ constY3 c dz) (N - 1) := by
+  rw [constMatY1, constCompactMatY_def]
 
 /-- Definitional unfolding of `Papers.arxiv_2209_02873.constMatW1`. -/
 theorem constMatW1_def (c dz dv : ℝ) (N : ℕ) :
-    constMatW1 c dz dv N = (constMatX1 dz dv N)⁻¹ * constMatY1 c dz N := by rfl
+    constMatW1 c dz dv N = (constMatX1 dz dv N)⁻¹ * constMatY1 c dz N := by
+  rw [constMatW1, constCompactMatW_def]
 
 /-- Definitional unfolding of `Papers.arxiv_2209_02873.constMatYTilde1`. -/
 theorem constMatYTilde1_def (c dz : ℝ) (N : ℕ) :
-    constMatYTilde1 c dz N = (1 / 2 : ℝ) • constMatY1 c dz N := by rfl
+    constMatYTilde1 c dz N = (1 / 2 : ℝ) • constMatY1 c dz N := by
+  rw [constMatYTilde1, constCompactMatYTilde_def]
 
 /-- Entrywise evaluation of `Papers.arxiv_2209_02873.constMatYTilde1`. -/
 theorem constMatYTilde1_apply (c dz : ℝ) {N : ℕ} (i j : Fin (N - 1)) :
@@ -353,13 +357,13 @@ theorem constMatYTilde1_apply (c dz : ℝ) {N : ℕ} (i j : Fin (N - 1)) :
       if (i : ℕ) = j then (1 / 2 : ℝ) * constY2 c dz
       else if (i : ℕ) + 1 = j then (1 / 2 : ℝ) * constY3 c dz
       else if (i : ℕ) = (j : ℕ) + 1 then (1 / 2 : ℝ) * constY1 c dz else 0 := by
-  change ((1 / 2 : ℝ) • constCompactMatY N c dz) i j = _
-  rw [Matrix.smul_apply, constCompactMatY_apply, smul_eq_mul]
+  rw [constMatYTilde1_def, Matrix.smul_apply, constMatY1, constCompactMatY_apply, smul_eq_mul]
   split_ifs <;> simp
 
 /-- Definitional unfolding of `Papers.arxiv_2209_02873.constMatWTilde1`. -/
 theorem constMatWTilde1_def (c dz dv : ℝ) (N : ℕ) :
-    constMatWTilde1 c dz dv N = (constMatX1 dz dv N)⁻¹ * constMatYTilde1 c dz N := by rfl
+    constMatWTilde1 c dz dv N = (constMatX1 dz dv N)⁻¹ * constMatYTilde1 c dz N := by
+  rw [constMatWTilde1, constCompactMatWTilde_def]
 
 /-- `constMatWTilde1` equals `(1 / 2 : ℝ) • constMatW1`. -/
 theorem constMatWTilde1_eq_half_smul (c dz dv : ℝ) (N : ℕ) :

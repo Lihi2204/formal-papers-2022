@@ -62,25 +62,25 @@ exact sample-resolving grid evaluation from Section 5 of A. H. Nzokem and V. T. 
 ## Source correspondence
 
 - `arXiv:2205.00586v1`, Section 5:
-  - Eq. 5.1 (`\label{eq:l51}`): `gtsCdf`, `GTSParams.cdf`.
-  - Eq. 5.2 (`\label{eq:l52}`): `gtsCdf_eq_integral_density`, `GTSParams.cdf_eq_integral_density`,
+  - Eq. 5.1: `gtsCdf`, `GTSParams.cdf`.
+  - Eq. 5.2: `gtsCdf_eq_integral_density`, `GTSParams.cdf_eq_integral_density`,
     `noAtoms_gtsMeasure`, `continuous_gtsCdf`, `hasDerivAt_gtsCdf`.
-  - Eq. 5.3 (`\label{eq:l53}`): `integrable_id_gtsMeasure`, `integrable_cdf_sub_indicator`,
+  - Eq. 5.3: `integrable_id_gtsMeasure`, `integrable_cdf_sub_indicator`,
     `fourier_cdf_sub_indicator_eq`, `fourier_gtsCdf_sub_indicator_eq`.
-  - Eq. 5.4 (`\label{eq:l54}`): `gilPelaezIntegrand`, `gilPelaezIntegrand_neg`,
+  - Eq. 5.4: `gilPelaezIntegrand`, `gilPelaezIntegrand_neg`,
     `gilPelaezIntegrand_eq_integral_sinc`, `tendsto_gilPelaez_cdf`,
     `cdf_eq_pi_inv_mul_integral_Ioi_of_integrableOn`, `gtsCdf_eq_gilPelaez`,
     `gtsCdf_eq_pi_inv_mul_integral_Ioi`.
-  - Eq. 5.5 (`\label{eq:l55}`): `ksStatistic`, `gtsKsStatistic`, `GTSParams.ksStatistic`,
+  - Eq. 5.5: `ksStatistic`, `gtsKsStatistic`, `GTSParams.ksStatistic`,
     `ksStatistic_cdf_eq_kolmogorovSmirnovDist`, `gtsKsStatistic_eq_kolmogorovSmirnovDist`,
     `gtsKsStatistic_eq_sSup_rat`.
-  - Eq. 5.6 (`\label{eq:l56}`): `ksGridApprox`, `ksGridMesh`,
+  - Eq. 5.6: `ksGridApprox`, `ksGridMesh`,
     `abs_ksStatistic_sub_ksGridApprox_le`, `gtsKsStatistic_sub_ksGridApprox_le`,
     `ksStatistic_eq_ksGridApprox`, `gtsKsStatistic_eq_ksGridApprox`,
     `GTSParams.ksStatistic_eq_ksGridApprox`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -101,7 +101,7 @@ def gtsCdf (μ βPos βNeg αPos αNeg lamPos lamNeg x : ℝ) : ℝ :=
 /-- Definitional unfolding of `gtsCdf`. -/
 theorem gtsCdf_def (μ βPos βNeg αPos αNeg lamPos lamNeg x : ℝ) :
     gtsCdf μ βPos βNeg αPos αNeg lamPos lamNeg x =
-      ProbabilityTheory.cdf (gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg) x := rfl
+      ProbabilityTheory.cdf (gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg) x := by rfl
 
 /-- Cumulative distribution function associated with a parameter vector `p : GTSParams`. -/
 def GTSParams.cdf (p : GTSParams) (x : ℝ) : ℝ :=
@@ -109,11 +109,12 @@ def GTSParams.cdf (p : GTSParams) (x : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `GTSParams.cdf`. -/
 theorem GTSParams.cdf_def (p : GTSParams) (x : ℝ) :
-    p.cdf x = ProbabilityTheory.cdf p.measure x := rfl
+    p.cdf x = ProbabilityTheory.cdf p.measure x := by rfl
 
 /-- Identification of `GTSParams.cdf` with `gtsCdf`. -/
 theorem GTSParams.cdf_eq_gtsCdf (p : GTSParams) (x : ℝ) :
-    p.cdf x = gtsCdf p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg x := rfl
+    p.cdf x = gtsCdf p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg x := by
+  rw [p.cdf_def, gtsCdf_def, p.measure_def]
 
 /-- Nonnegativity of `gtsCdf`. -/
 theorem gtsCdf_nonneg (μ βPos βNeg αPos αNeg lamPos lamNeg x : ℝ) :
@@ -182,8 +183,9 @@ theorem gtsCdf_eq_integral_density (μ : ℝ) {βPos βNeg αPos αNeg lamPos la
 infinite-activity side. -/
 theorem GTSParams.cdf_eq_integral_density (p : GTSParams)
     (hact : (0 < p.βPos ∧ 0 < p.αPos) ∨ (0 < p.βNeg ∧ 0 < p.αNeg)) (x : ℝ) :
-    p.cdf x = ∫ t in Set.Iic x, p.density t :=
-  gtsCdf_eq_integral_density p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
+    p.cdf x = ∫ t in Set.Iic x, p.density t := by
+  rw [p.cdf_eq_gtsCdf, GTSParams.density_def]
+  exact gtsCdf_eq_integral_density p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
     p.lamPos_pos p.lamNeg_pos hact x
 
 /-- **Atomlessness of the GTS probability law**: whenever `(0 < β₊ ∧ 0 < α₊) ∨
@@ -203,8 +205,9 @@ theorem noAtoms_gtsMeasure (μ : ℝ) {βPos βNeg αPos αNeg lamPos lamNeg : �
 side. -/
 theorem GTSParams.noAtoms (p : GTSParams)
     (hact : (0 < p.βPos ∧ 0 < p.αPos) ∨ (0 < p.βNeg ∧ 0 < p.αNeg)) :
-    NullSingletonClass p.measure :=
-  noAtoms_gtsMeasure p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
+    NullSingletonClass p.measure := by
+  rw [GTSParams.measure_def]
+  exact noAtoms_gtsMeasure p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
     p.lamPos_pos p.lamNeg_pos hact
 
 /-- **Global continuity of the GTS CDF**: whenever `(0 < β₊ ∧ 0 < α₊) ∨ (0 < β₋ ∧ 0 < α₋)`
@@ -221,8 +224,11 @@ theorem continuous_gtsCdf (μ : ℝ) {βPos βNeg αPos αNeg lamPos lamNeg : �
 /-- Global continuity of `p.cdf` for any `p : GTSParams` with at least one infinite-activity
 side. -/
 theorem GTSParams.continuous_cdf (p : GTSParams)
-    (hact : (0 < p.βPos ∧ 0 < p.αPos) ∨ (0 < p.βNeg ∧ 0 < p.αNeg)) : Continuous p.cdf :=
-  continuous_gtsCdf p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
+    (hact : (0 < p.βPos ∧ 0 < p.αPos) ∨ (0 < p.βNeg ∧ 0 < p.αNeg)) : Continuous p.cdf := by
+  have heq : p.cdf = gtsCdf p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg :=
+    funext p.cdf_eq_gtsCdf
+  rw [heq]
+  exact continuous_gtsCdf p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
     p.lamPos_pos p.lamNeg_pos hact
 
 /-- **Differentiability of the GTS CDF**: whenever `(0 < β₊ ∧ 0 < α₊) ∨ (0 < β₋ ∧ 0 < α₋)` in
@@ -264,8 +270,11 @@ theorem hasDerivAt_gtsCdf (μ : ℝ) {βPos βNeg αPos αNeg lamPos lamNeg : �
 least one infinite-activity side. -/
 theorem GTSParams.hasDerivAt_cdf (p : GTSParams)
     (hact : (0 < p.βPos ∧ 0 < p.αPos) ∨ (0 < p.βNeg ∧ 0 < p.αNeg)) (x : ℝ) :
-    HasDerivAt p.cdf (p.density x) x :=
-  hasDerivAt_gtsCdf p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
+    HasDerivAt p.cdf (p.density x) x := by
+  have heq : p.cdf = gtsCdf p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg :=
+    funext p.cdf_eq_gtsCdf
+  rw [heq, GTSParams.density_def]
+  exact hasDerivAt_gtsCdf p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
     p.lamPos_pos p.lamNeg_pos hact x
 
 end GTSCdf
@@ -408,8 +417,9 @@ theorem integrable_id_gtsMeasure (μ : ℝ) {βPos βNeg αPos αNeg lamPos lamN
   simpa [gtsSampleMeasure_def] using hproc
 
 /-- First-moment integrability of `p.measure` for any `p : GTSParams`. -/
-theorem GTSParams.integrable_id_measure (p : GTSParams) : Integrable id p.measure :=
-  integrable_id_gtsMeasure p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
+theorem GTSParams.integrable_id_measure (p : GTSParams) : Integrable id p.measure := by
+  rw [GTSParams.measure_def]
+  exact integrable_id_gtsMeasure p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
     p.lamPos_pos p.lamNeg_pos
 
 private def heavisideDiffKernel (t s : ℝ) : ℝ :=
@@ -613,7 +623,7 @@ def gilPelaezIntegrand (φ : ℝ → ℂ) (x y : ℝ) : ℝ :=
 /-- Definitional unfolding of `gilPelaezIntegrand`. -/
 theorem gilPelaezIntegrand_def (φ : ℝ → ℂ) (x y : ℝ) :
     gilPelaezIntegrand φ x y =
-      (φ (-y) / (Complex.I * y) * Complex.exp (Complex.I * x * y)).re := rfl
+      (φ (-y) / (Complex.I * y) * Complex.exp (Complex.I * x * y)).re := by rfl
 
 /-- Totalized value of `gilPelaezIntegrand` at the origin `y = 0`. -/
 @[simp]
@@ -907,8 +917,9 @@ theorem GTSParams.cdf_eq_gilPelaez (p : GTSParams)
     (hact : (0 < p.βPos ∧ 0 < p.αPos) ∨ (0 < p.βNeg ∧ 0 < p.αNeg)) (x : ℝ) :
     Tendsto (fun R : ℝ ↦
         (2 * Real.pi)⁻¹ * (∫ y in (-R)..R, gilPelaezIntegrand (charFun p.measure) x y) + 1 / 2)
-      atTop (𝓝 (p.cdf x)) :=
-  gtsCdf_eq_gilPelaez p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
+      atTop (𝓝 (p.cdf x)) := by
+  rw [GTSParams.measure_def, p.cdf_eq_gtsCdf]
+  exact gtsCdf_eq_gilPelaez p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
     p.lamPos_pos p.lamNeg_pos hact x
 
 /-- Half-line Lebesgue integrability of `gilPelaezIntegrand (charFun (gtsMeasure ...)) x` on
@@ -995,9 +1006,10 @@ one infinite-activity side. -/
 theorem GTSParams.cdf_eq_pi_inv_mul_integral_Ioi (p : GTSParams)
     (hact : (0 < p.βPos ∧ 0 < p.αPos) ∨ (0 < p.βNeg ∧ 0 < p.αNeg)) (x : ℝ) :
     p.cdf x =
-      Real.pi⁻¹ * (∫ y in Set.Ioi (0 : ℝ), gilPelaezIntegrand (charFun p.measure) x y) + 1 / 2 :=
-  gtsCdf_eq_pi_inv_mul_integral_Ioi p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
-    p.lamPos_pos p.lamNeg_pos hact x
+      Real.pi⁻¹ * (∫ y in Set.Ioi (0 : ℝ), gilPelaezIntegrand (charFun p.measure) x y) + 1 / 2 := by
+  rw [GTSParams.measure_def, p.cdf_eq_gtsCdf]
+  exact gtsCdf_eq_pi_inv_mul_integral_Ioi p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg
+    p.αNeg_nonneg p.lamPos_pos p.lamNeg_pos hact x
 
 end FourierAndGilPelaez
 
@@ -1014,7 +1026,7 @@ def ksStatistic (F : ℝ → ℝ) {m : ℕ} [NeZero m] (y : Fin m → ℝ) : ℝ
 
 /-- Definitional unfolding of `ksStatistic`. -/
 theorem ksStatistic_def (F : ℝ → ℝ) {m : ℕ} [NeZero m] (y : Fin m → ℝ) :
-    ksStatistic F y = sSup (Set.range fun x : ℝ ↦ |F x - empiricalCdfOfFintype y x|) := rfl
+    ksStatistic F y = sSup (Set.range fun x : ℝ ↦ |F x - empiricalCdfOfFintype y x|) := by rfl
 
 /-- Two-sided Kolmogorov--Smirnov statistic comparing `gtsCdf μ βPos βNeg αPos αNeg lamPos lamNeg`
 with the empirical CDF of `y : Fin m → ℝ`. -/
@@ -1026,7 +1038,7 @@ def gtsKsStatistic (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) {m : ℕ} [N
 theorem gtsKsStatistic_def (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) {m : ℕ} [NeZero m]
     (y : Fin m → ℝ) :
     gtsKsStatistic μ βPos βNeg αPos αNeg lamPos lamNeg y =
-      ksStatistic (gtsCdf μ βPos βNeg αPos αNeg lamPos lamNeg) y := rfl
+      ksStatistic (gtsCdf μ βPos βNeg αPos αNeg lamPos lamNeg) y := by rfl
 
 /-- Two-sided Kolmogorov--Smirnov statistic associated with a parameter vector `p : GTSParams`. -/
 def GTSParams.ksStatistic (p : GTSParams) {m : ℕ} [NeZero m] (y : Fin m → ℝ) : ℝ :=
@@ -1034,14 +1046,15 @@ def GTSParams.ksStatistic (p : GTSParams) {m : ℕ} [NeZero m] (y : Fin m → �
 
 /-- Definitional unfolding of `GTSParams.ksStatistic`. -/
 theorem GTSParams.ksStatistic_def (p : GTSParams) {m : ℕ} [NeZero m] (y : Fin m → ℝ) :
-    p.ksStatistic y = gtsKsStatistic p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg y := rfl
+    p.ksStatistic y = gtsKsStatistic p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg y := by rfl
 
 /-- Identification of `ksStatistic (ProbabilityTheory.cdf ν) y` with `kolmogorovSmirnovDist`
 between `ν` and `TauCeti.Probability.empiricalMeasureOfFintype y`. -/
 theorem ksStatistic_cdf_eq_kolmogorovSmirnovDist (ν : Measure ℝ) {m : ℕ} [NeZero m]
     (y : Fin m → ℝ) :
     ksStatistic (ProbabilityTheory.cdf ν) y =
-      kolmogorovSmirnovDist ν (TauCeti.Probability.empiricalMeasureOfFintype y : Measure ℝ) := rfl
+      kolmogorovSmirnovDist ν (TauCeti.Probability.empiricalMeasureOfFintype y : Measure ℝ) := by
+  rfl
 
 /-- Identification of `gtsKsStatistic` with `kolmogorovSmirnovDist` between `gtsMeasure` and
 `TauCeti.Probability.empiricalMeasureOfFintype y`. -/
@@ -1049,7 +1062,7 @@ theorem gtsKsStatistic_eq_kolmogorovSmirnovDist (μ βPos βNeg αPos αNeg lamP
     {m : ℕ} [NeZero m] (y : Fin m → ℝ) :
     gtsKsStatistic μ βPos βNeg αPos αNeg lamPos lamNeg y =
       kolmogorovSmirnovDist (gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg)
-        (TauCeti.Probability.empiricalMeasureOfFintype y : Measure ℝ) := rfl
+        (TauCeti.Probability.empiricalMeasureOfFintype y : Measure ℝ) := by rfl
 
 /-- Nonnegativity of `ksStatistic F y` for any real function `F`. -/
 theorem ksStatistic_nonneg (F : ℝ → ℝ) {m : ℕ} [NeZero m] (y : Fin m → ℝ) :
@@ -1139,7 +1152,7 @@ theorem ksGridApprox_def (F : ℝ → ℝ) {m P : ℕ} [NeZero m] (y : Fin m →
           sSup (Set.range fun j : Fin P ↦
             |F (xGrid ⟨j.1 + 1, Nat.add_lt_add_right j.2 1⟩) -
               empiricalCdfOfFintype y (xGrid ⟨j.1, Nat.lt_succ_of_lt j.2⟩)|)
-        else 0) := rfl
+        else 0) := by rfl
 
 /-- Cumulative probability mesh of a grid `xGrid : Fin (P + 1) → ℝ` with respect to `F : ℝ → ℝ`,
 combining the left-tail mass `F(x_0)`, right-tail mass `1 - F(x_P)`, and maximum step increment
@@ -1160,7 +1173,7 @@ theorem ksGridMesh_def (F : ℝ → ℝ) {P : ℕ} (xGrid : Fin (P + 1) → ℝ)
           sSup (Set.range fun j : Fin P ↦
             F (xGrid ⟨j.1 + 1, Nat.add_lt_add_right j.2 1⟩) -
               F (xGrid ⟨j.1, Nat.lt_succ_of_lt j.2⟩))
-        else 0) := rfl
+        else 0) := by rfl
 
 private lemma le_sSup_finRange {ι : Type*} [Finite ι] (f : ι → ℝ) (i : ι) :
     f i ≤ sSup (Set.range f) :=
@@ -1427,16 +1440,14 @@ theorem GTSParams.ksStatistic_eq_ksGridApprox (p : GTSParams)
     {m P : ℕ} [NeZero m] (y : Fin m → ℝ) {xGrid : Fin (P + 1) → ℝ} (hGrid : Monotone xGrid)
     (hmin : ∀ i : Fin m, xGrid 0 < y i) (hmax : ∀ i : Fin m, y i ≤ xGrid (Fin.last P))
     (hres : ∀ i : Fin m, ∃ j : Fin (P + 1), xGrid j = y i) :
-    p.ksStatistic y = ksGridApprox p.cdf y xGrid :=
-  gtsKsStatistic_eq_ksGridApprox p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
+    p.ksStatistic y = ksGridApprox p.cdf y xGrid := by
+  rw [GTSParams.ksStatistic_def, show p.cdf = _ from funext p.cdf_eq_gtsCdf]
+  exact gtsKsStatistic_eq_ksGridApprox p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
     p.lamPos_pos p.lamNeg_pos hact y hGrid hmin hmax hres
-
 end KolmogorovSmirnov
 
 /-! ### Joint Intended-Domain Non-Vacuity Witnesses -/
-
 section Witnesses
-
 private def sampleWitness : Fin 4 → ℝ := ![-1.2, -0.3, 0.2, 0.9]
 private def gridWitness : Fin 5 → ℝ := ![-2.0, -1.2, -0.3, 0.2, 0.9]
 
@@ -1479,7 +1490,5 @@ theorem witness_gts_full_pipeline :
   ⟨gts_full_pipeline_of_act GTSParams.symmetricHalf (Or.inl ⟨by norm_num, by norm_num⟩),
    gts_full_pipeline_of_act GTSParams.spyFit
      (Or.inl ⟨(by norm_num : (0 : ℝ) < 0.5235145), (by norm_num : (0 : ℝ) < 0.6365290)⟩)⟩
-
 end Witnesses
-
 end Papers.arxiv_2205_00586

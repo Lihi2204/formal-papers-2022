@@ -59,8 +59,8 @@ with zero external value-function parameters.
 
 ## Source correspondence
 
-- Section III-A (, `Main2.tex` lines 301–364, Footnote 1, Definition 1
-  ) and Appendix D (, `Main2.tex` lines 1429–1480):
+- Section III-A (`Main2.tex` lines 301–364, Footnote 1, Definition 1) and Appendix D (`Main2.tex`
+  lines 1429–1480):
   `MarkovLeaderStrategy`, `MarkovFollowerStrategy`, `HistoryFollowerStrategy`,
   `HistoryLeaderStrategy`, `HistoryFollowerPrescriptionStrategy`, `followerRewardToGo`,
   `followerHistoryRewardToGo`, `leaderRewardToGo`, `leaderHistoryRewardToGo`,
@@ -69,19 +69,19 @@ with zero external value-function parameters.
   `IsCommitmentSMFE`, `IsSubgameCommitmentLeaderBestResponse`, `IsSubgameCommitmentSMFE`,
   `IsFeedbackLeaderBestResponse`, `IsFeedbackSMFE`, `IsHistoryFeedbackLeaderBestResponse`,
   `IsHistoryFeedbackSMFE`, `isFeedbackSMFE_of_isHistoryFeedbackSMFE`.
-- Section IV-A (, `Main2.tex` lines 450–462): `forwardStateTraj`,
+- Section IV-A (`Main2.tex` lines 450–462): `forwardStateTraj`,
   `forwardBeliefTraj`, `forwardMeanFieldTraj`, `forwardLeaderStrategy`, `forwardFollowerStrategy`,
   `forwardLeaderHistoryStrategy`, `forwardFollowerHistoryStrategy`,
   `isMeanFieldConsistent_forwardTraj`, `eq_forwardTraj_of_isMeanFieldConsistent`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2201_05959/README.md` (`## Formalization Notes`) for the multi-stage distinction
-between full-commitment leader deviations (`IsCommitmentSMFE`, Definition 1) and stagewise feedback
-leader deviations (`IsFeedbackSMFE` / `IsHistoryFeedbackSMFE`, Appendix D lines 1462–1479).
+See `README.md` (`## Formalization Notes`) for the multi-stage distinction between full-commitment
+leader deviations (`IsCommitmentSMFE`, Definition 1) and stagewise feedback leader deviations
+(`IsFeedbackSMFE` / `IsHistoryFeedbackSMFE`, Appendix D lines 1462–1479).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_05959
 
@@ -90,16 +90,19 @@ open scoped BigOperators ENNReal
 /-! ### 1. Strategy Spaces, History Extensions, and Forward Induced Strategies -/
 
 /-- Markovian leader strategy profile $\tilde{\sigma}^l = (\tilde{\sigma}_t^l)_{t \in [T]}$. -/
+@[nolint defsWithUnderscore]
 abbrev MarkovLeaderStrategy (T : ℕ) (Xl Xf Al : Type*) :=
   Fin T → LeaderBelief Xl → MeanFieldState Xf → LeaderPrescription Xl Al
 
 /-- Markovian follower strategy profile $\tilde{\sigma}^f = (\tilde{\sigma}_t^f)_{t \in [T]}$. -/
+@[nolint defsWithUnderscore]
 abbrev MarkovFollowerStrategy (T : ℕ) (Xl Xf Af : Type*) :=
   Fin T → LeaderBelief Xl → MeanFieldState Xf → FollowerPrescription Xf Af
 
 /-- General history-dependent follower behavioral strategy profile
 $\sigma^f = (\sigma_t^f)_{t \in [T]}$ allowing dependence on the full common history and follower
 private state history. -/
+@[nolint defsWithUnderscore]
 abbrev HistoryFollowerStrategy (T : ℕ) (Xl Xf Al Af : Type*) :=
   (t : Fin T) → LeaderBelief Xl → CommonHistory t.val Xf Al →
     (Fin (t.val + 1) → Xf) → PMF Af
@@ -107,6 +110,7 @@ abbrev HistoryFollowerStrategy (T : ℕ) (Xl Xf Al Af : Type*) :=
 /-- General history-dependent leader behavioral strategy profile
 $\sigma^l = (\sigma_t^l)_{t \in [T]}$ allowing dependence on the full common history and leader
 private state history. -/
+@[nolint defsWithUnderscore]
 abbrev HistoryLeaderStrategy (T : ℕ) (Xl Xf Al : Type*) :=
   (t : Fin T) → LeaderBelief Xl → CommonHistory t.val Xf Al →
     (Fin (t.val + 1) → Xl) → PMF Al
@@ -114,12 +118,14 @@ abbrev HistoryLeaderStrategy (T : ℕ) (Xl Xf Al : Type*) :=
 /-- General history-dependent follower prescription strategy profile mapping the stage, belief, and
 common history to a stage follower prescription $\hat{\gamma}_t^f : \mathcal{X}^f \to
 \mathcal{P}(\mathcal{A}^f)$. -/
+@[nolint defsWithUnderscore]
 abbrev HistoryFollowerPrescriptionStrategy (T : ℕ) (Xl Xf Al Af : Type*) :=
   (t : Fin T) → LeaderBelief Xl → CommonHistory t.val Xf Al → FollowerPrescription Xf Af
 
 /-- Embeds a Markov leader strategy into a history-dependent leader strategy by evaluating at the
 current mean-field state `h.1 (Fin.last t)` and current leader private state
 `xlHist (Fin.last t)`. -/
+@[expose, nolint defsWithUnderscore]
 def markovToHistoryLeaderStrategy {T : ℕ} {Xl Xf Al : Type*}
     (σl : MarkovLeaderStrategy T Xl Xf Al) : HistoryLeaderStrategy T Xl Xf Al :=
   fun t π h xlHist ↦ σl t π (h.1 (Fin.last t.val)) (xlHist (Fin.last t.val))
@@ -135,6 +141,7 @@ theorem markovToHistoryLeaderStrategy_apply {T : ℕ} {Xl Xf Al : Type*}
 
 /-- Embeds a Markov follower strategy into a history-dependent follower prescription strategy by
 evaluating at the current mean-field state `h.1 (Fin.last t)`. -/
+@[expose, nolint defsWithUnderscore]
 def markovToHistoryFollowerPrescriptionStrategy {T : ℕ} {Xl Xf Al Af : Type*}
     (σf : MarkovFollowerStrategy T Xl Xf Af) : HistoryFollowerPrescriptionStrategy T Xl Xf Al Af :=
   fun t π h ↦ σf t π (h.1 (Fin.last t.val))
@@ -148,6 +155,7 @@ theorem markovToHistoryFollowerPrescriptionStrategy_apply {T : ℕ} {Xl Xf Al Af
   rfl
 
 /-- Extends a finite history tuple `xs : Fin t → X` by appending `x : X` at index `t`. -/
+@[nolint defsWithUnderscore]
 def extendHistory {X : Type*} {t : ℕ} (xs : Fin t → X) (x : X) (i : Fin (t + 1)) : X :=
   if h : i.val < t then xs ⟨i.val, h⟩ else x
 
@@ -168,6 +176,7 @@ theorem extendHistory_prefix_last {X : Type*} {t : ℕ} (xs : Fin (t + 1) → X)
 
 /-- Extends a common information history `h : CommonHistory t Xf Al` by one stage with next
 mean-field state `zNext` and observed leader action `al`. -/
+@[nolint defsWithUnderscore]
 def extendCommonHistory {Xf Al : Type*} {t : ℕ}
     (h : CommonHistory t Xf Al) (zNext : MeanFieldState Xf) (al : Al) :
     CommonHistory (t + 1) Xf Al :=
@@ -182,6 +191,7 @@ theorem extendCommonHistory_fst_last {Xf Al : Type*} {t : ℕ}
 /-- Embeds a Markov follower strategy into a history-dependent follower strategy by evaluating at
 the current mean-field state `h.1 (Fin.last t)` and current follower private state
 `xfHist (Fin.last t)`. -/
+@[expose, nolint defsWithUnderscore]
 def markovToHistoryFollowerStrategy {T : ℕ} {Xl Xf Al Af : Type*}
     (σf : MarkovFollowerStrategy T Xl Xf Af) : HistoryFollowerStrategy T Xl Xf Al Af :=
   fun t π h xfHist ↦ σf t π (h.1 (Fin.last t.val)) (xfHist (Fin.last t.val))
@@ -196,6 +206,7 @@ theorem markovToHistoryFollowerStrategy_apply {T : ℕ} {Xl Xf Al Af : Type*}
   rfl
 
 /-- Forward-constructed Markov leader strategy $\tilde{\sigma}^l$ induced by `θ`. -/
+@[expose, nolint defsWithUnderscore]
 def forwardLeaderStrategy {T : ℕ} {Xl Xf Al Af : Type*}
     (θ : MarkovCommonAgentPolicy T Xl Xf Al Af) : MarkovLeaderStrategy T Xl Xf Al :=
   fun t π z ↦ (θ t π z).1
@@ -208,6 +219,7 @@ theorem forwardLeaderStrategy_apply {T : ℕ} {Xl Xf Al Af : Type*}
   rfl
 
 /-- Forward-constructed Markov follower strategy $\tilde{\sigma}^f$ induced by `θ`. -/
+@[expose, nolint defsWithUnderscore]
 def forwardFollowerStrategy {T : ℕ} {Xl Xf Al Af : Type*}
     (θ : MarkovCommonAgentPolicy T Xl Xf Al Af) : MarkovFollowerStrategy T Xl Xf Af :=
   fun t π z ↦ (θ t π z).2
@@ -220,6 +232,7 @@ theorem forwardFollowerStrategy_apply {T : ℕ} {Xl Xf Al Af : Type*}
   rfl
 
 /-- Forward-constructed history-level leader behavioral strategy induced by `θ`. -/
+@[expose, nolint defsWithUnderscore]
 def forwardLeaderHistoryStrategy {T : ℕ} {Xl Xf Al Af : Type*}
     (θ : MarkovCommonAgentPolicy T Xl Xf Al Af)
     (t : Fin T) (π : LeaderBelief Xl) (h : CommonHistory t.val Xf Al)
@@ -236,6 +249,7 @@ theorem forwardLeaderHistoryStrategy_apply {T : ℕ} {Xl Xf Al Af : Type*}
   rfl
 
 /-- Forward-constructed history-level follower behavioral strategy induced by `θ`. -/
+@[expose, nolint defsWithUnderscore]
 def forwardFollowerHistoryStrategy {T : ℕ} {Xl Xf Al Af : Type*}
     (θ : MarkovCommonAgentPolicy T Xl Xf Al Af) :
     HistoryFollowerStrategy T Xl Xf Al Af :=
@@ -258,6 +272,7 @@ variable {T : ℕ} {Xl Xf Al Af : Type*} [Fintype Xl] [Fintype Xf] [Fintype Al] 
 
 /-- Forward coupled belief and mean-field trajectory $(\pi_t, z_t)_{t \ge 0}$ driven by common-agent
 policy `θ` and realized leader action sequence `alSeq : Fin T → Al`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def forwardStateTraj (G : StackelbergMFG T Xl Xf Al Af)
     (θ : MarkovCommonAgentPolicy T Xl Xf Al Af) (alSeq : Fin T → Al) :
     ℕ → LeaderBelief Xl × MeanFieldState Xf
@@ -272,12 +287,14 @@ noncomputable def forwardStateTraj (G : StackelbergMFG T Xl Xf Al Af)
       pz
 
 /-- Forward belief trajectory $\pi_t$ induced by `θ` and `alSeq`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def forwardBeliefTraj (G : StackelbergMFG T Xl Xf Al Af)
     (θ : MarkovCommonAgentPolicy T Xl Xf Al Af) (alSeq : Fin T → Al) (t : ℕ) :
     LeaderBelief Xl :=
   (forwardStateTraj G θ alSeq t).1
 
 /-- Forward mean-field trajectory $z_t$ induced by `θ` and `alSeq`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def forwardMeanFieldTraj (G : StackelbergMFG T Xl Xf Al Af)
     (θ : MarkovCommonAgentPolicy T Xl Xf Al Af) (alSeq : Fin T → Al) (t : ℕ) :
     MeanFieldState Xf :=
@@ -317,6 +334,7 @@ theorem forwardMeanFieldTraj_succ (G : StackelbergMFG T Xl Xf Al Af)
 
 /-- Multi-step expected discounted reward-to-go from stage `t` to `T` for a follower playing Markov
 strategy `σf` against leader strategy `σl` and population evolution `(σl, σf_pop)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def followerRewardToGo (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf_pop σf : MarkovFollowerStrategy T Xl Xf Af)
     (t : ℕ) (π : LeaderBelief Xl) (z : MeanFieldState Xf) (xf : Xf) : ℝ :=
@@ -355,6 +373,7 @@ theorem followerRewardToGo_step (G : StackelbergMFG T Xl Xf Al Af)
 
 /-- Multi-step expected discounted reward-to-go from stage `t` to `T` for a follower playing a
 general history-dependent behavioral strategy `σf : HistoryFollowerStrategy T Xl Xf Al Af`. -/
+@[nolint defsWithUnderscore]
 noncomputable def followerHistoryRewardToGo (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf_pop : MarkovFollowerStrategy T Xl Xf Af)
     (σf : HistoryFollowerStrategy T Xl Xf Al Af)
@@ -385,6 +404,7 @@ theorem followerHistoryRewardToGo_of_ge (G : StackelbergMFG T Xl Xf Al Af)
     {t : ℕ} (ht : T ≤ t) (π : LeaderBelief Xl) (h : CommonHistory t Xf Al)
     (xfHist : Fin (t + 1) → Xf) :
     followerHistoryRewardToGo G σl σf_pop σf t π h xfHist = 0 := by
+  show followerHistoryRewardToGo G σl σf_pop σf t π h xfHist = 0
   rw [followerHistoryRewardToGo]
   exact dite_eq_right_of_eq_false (eq_false (not_lt.mpr ht))
 
@@ -451,6 +471,7 @@ termination_by T - t
 
 /-- Multi-step expected discounted reward-to-go from stage `t` to `T` for the leader under Markovian
 strategies `(σl, σf)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def leaderRewardToGo (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf : MarkovFollowerStrategy T Xl Xf Af)
     (t : ℕ) (π : LeaderBelief Xl) (z : MeanFieldState Xf) (xl : Xl) : ℝ :=
@@ -489,6 +510,7 @@ theorem leaderRewardToGo_step (G : StackelbergMFG T Xl Xf Al Af)
 general history-dependent behavioral strategy `σl : HistoryLeaderStrategy T Xl Xf Al` against a
 history-dependent follower prescription strategy
 `σf : HistoryFollowerPrescriptionStrategy T Xl Xf Al Af`. -/
+@[nolint defsWithUnderscore]
 noncomputable def leaderHistoryRewardToGo (G : StackelbergMFG T Xl Xf Al Af)
     (σl : HistoryLeaderStrategy T Xl Xf Al)
     (σf : HistoryFollowerPrescriptionStrategy T Xl Xf Al Af)
@@ -519,6 +541,7 @@ theorem leaderHistoryRewardToGo_of_ge (G : StackelbergMFG T Xl Xf Al Af)
     {t : ℕ} (ht : T ≤ t) (π : LeaderBelief Xl) (h : CommonHistory t Xf Al)
     (xlHist : Fin (t + 1) → Xl) :
     leaderHistoryRewardToGo G σl σf t π h xlHist = 0 := by
+  show leaderHistoryRewardToGo G σl σf t π h xlHist = 0
   rw [leaderHistoryRewardToGo]
   exact dite_eq_right_of_eq_false (eq_false (not_lt.mpr ht))
 
@@ -587,6 +610,7 @@ termination_by T - t
 
 /-- Follower best-response optimality from stage `t` at `(π, z, xf)` over Markovian follower
 strategies. -/
+@[expose, nolint defsWithUnderscore]
 def IsFollowerBestResponseFrom (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf_pop : MarkovFollowerStrategy T Xl Xf Af)
     (t : ℕ) (π : LeaderBelief Xl) (z : MeanFieldState Xf) (xf : Xf)
@@ -602,10 +626,11 @@ theorem isFollowerBestResponseFrom_iff (G : StackelbergMFG T Xl Xf Al Af)
       ∀ σf' : MarkovFollowerStrategy T Xl Xf Af,
         followerRewardToGo G σl σf_pop σf' t π z xf ≤
           followerRewardToGo G σl σf_pop σf t π z xf :=
-  Iff.rfl
+  by rfl
 
 /-- Follower best-response optimality on the continuation subgame starting at stage `t` (for all
 stages `k ≥ t`). -/
+@[expose, nolint defsWithUnderscore]
 def IsFollowerBestResponseOnSubgame (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf_pop : MarkovFollowerStrategy T Xl Xf Af)
     (t : ℕ) (σf : MarkovFollowerStrategy T Xl Xf Af) : Prop :=
@@ -614,6 +639,7 @@ def IsFollowerBestResponseOnSubgame (G : StackelbergMFG T Xl Xf Al Af)
 
 /-- Global follower best-response optimality $\tilde{\sigma}^f \in BR^f(z, \tilde{\sigma}^l)$ across
 all stages, beliefs, mean-field states, and follower private states. -/
+@[expose, nolint defsWithUnderscore]
 def IsFollowerBestResponse (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf_pop σf : MarkovFollowerStrategy T Xl Xf Af) : Prop :=
   ∀ (t : ℕ) (π : LeaderBelief Xl) (z : MeanFieldState Xf) (xf : Xf),
@@ -624,17 +650,19 @@ theorem isFollowerBestResponse_iff (G : StackelbergMFG T Xl Xf Al Af)
     IsFollowerBestResponse G σl σf_pop σf ↔
       ∀ (t : ℕ) (π : LeaderBelief Xl) (z : MeanFieldState Xf) (xf : Xf),
         IsFollowerBestResponseFrom G σl σf_pop t π z xf σf :=
-  Iff.rfl
+  by rfl
 
 @[simp]
 theorem isFollowerBestResponseOnSubgame_zero_iff (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf_pop σf : MarkovFollowerStrategy T Xl Xf Af) :
     IsFollowerBestResponseOnSubgame G σl σf_pop 0 σf ↔
       IsFollowerBestResponse G σl σf_pop σf := by
+  show IsFollowerBestResponseOnSubgame G σl σf_pop 0 σf ↔ _
   simp [IsFollowerBestResponseOnSubgame, IsFollowerBestResponse]
 
 /-- Global follower best-response optimality against all general history-dependent follower
 deviations `σf' : HistoryFollowerStrategy T Xl Xf Al Af`. -/
+@[expose, nolint defsWithUnderscore]
 def IsHistoryFollowerBestResponse (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf_pop : MarkovFollowerStrategy T Xl Xf Af)
     (σf : HistoryFollowerStrategy T Xl Xf Al Af) : Prop :=
@@ -644,6 +672,7 @@ def IsHistoryFollowerBestResponse (G : StackelbergMFG T Xl Xf Al Af)
       followerHistoryRewardToGo G σl σf_pop σf t π h xfHist
 
 /-- Mean-field and belief trajectory consistency $z = \Lambda(\sigma^l, \sigma^f)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMeanFieldConsistent (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf : MarkovFollowerStrategy T Xl Xf Af)
     (alSeq : Fin T → Al) (πTraj : ℕ → LeaderBelief Xl) (zTraj : ℕ → MeanFieldState Xf) : Prop :=
@@ -664,7 +693,7 @@ theorem isMeanFieldConsistent_iff (G : StackelbergMFG T Xl Xf Al Af)
             (σl t (πTraj t.val) (zTraj t.val)) (alSeq t) ∧
           zTraj (t.val + 1) = meanFieldUpdate (G.followerKernel t) (πTraj t.val) (zTraj t.val)
             (σl t (πTraj t.val) (zTraj t.val)) (σf t (πTraj t.val) (zTraj t.val)) :=
-  Iff.rfl
+  by rfl
 
 /-- The forward trajectories constructed from `θ` satisfy `IsMeanFieldConsistent`. -/
 theorem isMeanFieldConsistent_forwardTraj (G : StackelbergMFG T Xl Xf Al Af)
@@ -699,6 +728,7 @@ theorem eq_forwardTraj_of_isMeanFieldConsistent (G : StackelbergMFG T Xl Xf Al A
 alternative multi-period leader commitment strategy `σl'` paired with a global follower mean-field
 best response `σf'` (`IsFollowerBestResponse G σl' σf' σf'`) achieves a strictly higher leader
 reward-to-go. -/
+@[expose, nolint defsWithUnderscore]
 def IsCommitmentLeaderBestResponse (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf : MarkovFollowerStrategy T Xl Xf Af) : Prop :=
   ∀ (t : ℕ) (π : LeaderBelief Xl) (z : MeanFieldState Xf) (xl : Xl)
@@ -708,6 +738,7 @@ def IsCommitmentLeaderBestResponse (G : StackelbergMFG T Xl Xf Al Af)
 
 /-- Literal full-commitment Stackelberg Mean-Field Equilibrium (SMFE): global follower best
 response, mean-field consistency, and full-commitment leader best response. -/
+@[expose, nolint defsWithUnderscore]
 def IsCommitmentSMFE (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf : MarkovFollowerStrategy T Xl Xf Af)
     (alSeq : Fin T → Al) (πTraj : ℕ → LeaderBelief Xl) (zTraj : ℕ → MeanFieldState Xf) : Prop :=
@@ -720,11 +751,12 @@ theorem isCommitmentSMFE_iff (G : StackelbergMFG T Xl Xf Al Af)
     IsCommitmentSMFE G σl σf alSeq πTraj zTraj ↔
       IsFollowerBestResponse G σl σf σf ∧ IsMeanFieldConsistent G σl σf alSeq πTraj zTraj ∧
         IsCommitmentLeaderBestResponse G σl σf :=
-  Iff.rfl
+  by rfl
 
 /-- Subgame-commitment leader best-response optimality: at each stage `t`, no leader strategy `σl'`
 paired with a follower strategy `σf'` that is a best response on the continuation subgame `[t, T)`
 achieves a strictly higher leader reward-to-go from stage `t`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSubgameCommitmentLeaderBestResponse (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf : MarkovFollowerStrategy T Xl Xf Af) : Prop :=
   ∀ (t : ℕ) (π : LeaderBelief Xl) (z : MeanFieldState Xf) (xl : Xl)
@@ -734,6 +766,7 @@ def IsSubgameCommitmentLeaderBestResponse (G : StackelbergMFG T Xl Xf Al Af)
 
 /-- Subgame-commitment Stackelberg Mean-Field Equilibrium. Every `IsSubgameCommitmentSMFE` is in
 particular an `IsCommitmentSMFE`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSubgameCommitmentSMFE (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf : MarkovFollowerStrategy T Xl Xf Af)
     (alSeq : Fin T → Al) (πTraj : ℕ → LeaderBelief Xl) (zTraj : ℕ → MeanFieldState Xf) : Prop :=
@@ -751,6 +784,7 @@ theorem isCommitmentSMFE_of_isSubgameCommitmentSMFE (G : StackelbergMFG T Xl Xf 
 `σl'` paired with stagewise follower best responses `σf'` evaluated under the equilibrium follower
 continuation value `followerRewardToGo G σl σf σf (s.val + 1)` achieves a strictly higher leader
 reward-to-go. -/
+@[expose, nolint defsWithUnderscore]
 def IsFeedbackLeaderBestResponse (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf : MarkovFollowerStrategy T Xl Xf Af) : Prop :=
   ∀ (t : ℕ) (π : LeaderBelief Xl) (z : MeanFieldState Xf) (xl : Xl)
@@ -763,6 +797,7 @@ def IsFeedbackLeaderBestResponse (G : StackelbergMFG T Xl Xf Al Af)
 /-- Stagewise feedback Stackelberg Mean-Field Equilibrium (Markov-perfect Stackelberg mean-field
 equilibrium characterized by the backward-forward master equation recursion for general horizon
 `T`). -/
+@[expose, nolint defsWithUnderscore]
 def IsFeedbackSMFE (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf : MarkovFollowerStrategy T Xl Xf Af)
     (alSeq : Fin T → Al) (πTraj : ℕ → LeaderBelief Xl) (zTraj : ℕ → MeanFieldState Xf) : Prop :=
@@ -775,12 +810,13 @@ theorem isFeedbackSMFE_iff (G : StackelbergMFG T Xl Xf Al Af)
     IsFeedbackSMFE G σl σf alSeq πTraj zTraj ↔
       IsFollowerBestResponse G σl σf σf ∧ IsMeanFieldConsistent G σl σf alSeq πTraj zTraj ∧
         IsFeedbackLeaderBestResponse G σl σf :=
-  Iff.rfl
+  by rfl
 
 /-- History-level stagewise feedback Stackelberg leader best-response optimality: no alternative
 history-dependent leader strategy `σl'` paired with history-dependent stagewise follower best
 responses `σf'` evaluated under the equilibrium follower continuation value
 `followerRewardToGo G σl σf σf (s.val + 1)` achieves a strictly higher leader reward-to-go. -/
+@[expose, nolint defsWithUnderscore]
 def IsHistoryFeedbackLeaderBestResponse (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf : MarkovFollowerStrategy T Xl Xf Af) : Prop :=
   ∀ (t : ℕ) (π : LeaderBelief Xl) (h : CommonHistory t Xf Al) (xlHist : Fin (t + 1) → Xl)
@@ -797,6 +833,7 @@ def IsHistoryFeedbackLeaderBestResponse (G : StackelbergMFG T Xl Xf Al Af)
 
 /-- History-level stagewise feedback Stackelberg Mean-Field Equilibrium: both follower and leader
 deviations range over general history-dependent behavioral strategies. -/
+@[expose, nolint defsWithUnderscore]
 def IsHistoryFeedbackSMFE (G : StackelbergMFG T Xl Xf Al Af)
     (σl : MarkovLeaderStrategy T Xl Xf Al) (σf : MarkovFollowerStrategy T Xl Xf Af)
     (alSeq : Fin T → Al) (πTraj : ℕ → LeaderBelief Xl) (zTraj : ℕ → MeanFieldState Xf) : Prop :=

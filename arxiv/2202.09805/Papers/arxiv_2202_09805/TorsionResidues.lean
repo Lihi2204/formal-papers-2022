@@ -52,7 +52,7 @@ proven under standard Lean axioms.
   `eq:torsion-residue-coefficients`, `rem:torsion-residue-independent`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_09805
 
@@ -62,7 +62,7 @@ section TorsionRootRepresentation
 
 /-- Primitive level-`n` index condition in `ZMod (p ^ n)` (`lem:root-representation` and
 `eq:torsion-expansion`): either `n = 0` and `i = 0`, or `1 ≤ n` and `¬ (p ∣ i.val)`. -/
-def IsPrimitiveLevelIndex (p n : ℕ) (i : ZMod (p ^ n)) : Prop :=
+@[expose] def IsPrimitiveLevelIndex (p n : ℕ) (i : ZMod (p ^ n)) : Prop :=
   (n = 0 ∧ i.val = 0) ∨ (1 ≤ n ∧ ¬ (p ∣ i.val))
 
 /-- Decidability predicate for `IsPrimitiveLevelIndex`. -/
@@ -96,7 +96,7 @@ private lemma val_castHom_pow_succ {p : ℕ} (hp : 2 ≤ p) (n : ℕ) (i : ZMod 
 /-- The torsion-tree element `ζ_{p^n}^i γ^{p^{ℓ - n}} ∈ Kˣ` associated with a compatible system
 `sys : CompatibleRootsOfUnity K p`, cycle element `γ ∈ 𝒞(τ)`, level `n : ℕ`, `i : ZMod (p ^ n)`,
 and cycle shift `l : ZMod (cycleLength τ)`. -/
-noncomputable def torsionPole {K : Type*} [Field K] {p : ℕ}
+@[expose] noncomputable def torsionPole {K : Type*} [Field K] {p : ℕ}
     (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     {τ : MahlerTree K p (by omega)} (γ : Kˣ) (n : ℕ) (i : ZMod (p ^ n))
     (l : ZMod (cycleLength τ)) : Kˣ :=
@@ -401,7 +401,7 @@ theorem exists_unique_torsionPole {K : Type*} [Field K] {p : ℕ}
 
 /-- The finite set of level-`n` poles `{ζ_{p^n}^i γ^{p^{ℓ - n}} | IsPrimitiveLevelIndex p n i,
 ℓ ∈ ZMod e}` in a torsion Mahler tree `τ`. -/
-noncomputable def torsionLevelFinset {K : Type*} [Field K] {p : ℕ}
+@[expose] noncomputable def torsionLevelFinset {K : Type*} [Field K] {p : ℕ}
     (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     {τ : MahlerTree K p (by omega)} {γ : Kˣ} (hγ : γ ∈ mahlerCycle τ) (n : ℕ) :
     Finset Kˣ := by
@@ -463,7 +463,7 @@ the torsion height `h(f, τ)` is the smallest `h : ℕ` such that `α ^ (p ^ h) 
 noncomputable def torsionHeight {K : Type*} [Field K] {p : ℕ} (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) : ℕ := by
   classical
-  exact if h : IsTorsionTree τ ∧ some τ ∈ mahlerSupp (by omega) f then
+  exact if h : IsTorsionTree τ ∧ some τ ∈ mahlerSupp (Nat.le_of_succ_le hp) f then
     Nat.find (exists_pow_prime_pow_mem_mahlerCycle_of_singSupp hp h.1 f)
   else 0
 
@@ -525,7 +525,7 @@ lemma lt_torsionHeight_of_notMem_mahlerCycle {K : Type*} [Field K] {p : ℕ} (hp
   exact (pow_prime_pow_mem_mahlerCycle (hmem α hα) d).1
 
 /-- The maximal pole order `m = sup_{α ∈ sing(f, τ)} ord_α(f)` of `f` in a Mahler tree `τ`. -/
-noncomputable def torsionMaxOrder {K : Type*} [Field K] {p : ℕ} (_hp : 2 ≤ p)
+@[expose] noncomputable def torsionMaxOrder {K : Type*} [Field K] {p : ℕ} (_hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) : ℕ :=
   (singSupp (by omega) f τ).sup (poleOrder f)
 
@@ -548,7 +548,7 @@ lemma one_le_torsionMaxOrder {K : Type*} [Field K] {p : ℕ} (hp : 2 ≤ p)
 
 /-- The partial fraction coefficient `d_γ(k, n, i, ℓ)` of `(x - ζ_{p^n}^i γ^{p^{ℓ - n}})^{-k}`
 in `f_τ` (`lem:torsion-expansion`). -/
-noncomputable def torsionCoeff {K : Type*} [Field K] [IsAlgClosed K] {p : ℕ}
+@[expose] noncomputable def torsionCoeff {K : Type*} [Field K] [IsAlgClosed K] {p : ℕ}
     (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p) (f : RatFunc K)
     (τ : MahlerTree K p (by omega)) (γ : Kˣ) (k n : ℕ) (i : ZMod (p ^ n))
     (l : ZMod (cycleLength τ)) : K :=
@@ -1172,7 +1172,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K] {p : ℕ}
 
 /-- The cycle-level inverse coefficients `c_γ(k, ℓ) = ℒ_γ^{(m)}(d_γ(·, 0, 0, ·))_{k, ℓ}`
 (`eq:torsion-residue-coefficient-L`), extended by `0` outside `1 ≤ k ≤ m`. -/
-noncomputable def torsionCyclicInvCoeff (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
+@[expose] noncomputable def torsionCyclicInvCoeff (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) {γ : Kˣ} (hγ : γ ∈ mahlerCycle τ)
     (m k : ℕ) (l : ZMod (cycleLength τ)) : K :=
   if hk : 1 ≤ k ∧ k ≤ m then
@@ -1324,7 +1324,8 @@ noncomputable def torsionResidue (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ 
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) (k : ℕ) : Kˣ →₀ K := by
   classical
   exact if hcond :
-      IsTorsionTree τ ∧ some τ ∈ mahlerSupp (by omega) f ∧ 1 ≤ k ∧ k ≤ torsionMaxOrder hp f τ then
+      IsTorsionTree τ ∧ some τ ∈ mahlerSupp (Nat.le_of_succ_le hp) f ∧
+        1 ≤ k ∧ k ≤ torsionMaxOrder hp f τ then
     let _ : ∀ n : ℕ, NeZero (p ^ n) := fun n ↦ ⟨pow_ne_zero n (by omega)⟩
     let γ₀ := (nonempty_mahlerCycle_of_isTorsionTree hp hcond.1).some
     let hγ := (nonempty_mahlerCycle_of_isTorsionTree hp hcond.1).some_mem
@@ -1486,5 +1487,9 @@ lemma torsionResidue_support_subset (sys : CompatibleRootsOfUnity K p) (hp : 2 �
     exact Finset.empty_subset _
 
 end TorsionResidues
+
+attribute [nolint defsWithUnderscore]
+  IsPrimitiveLevelIndex instDecidablePredIsPrimitiveLevelIndex torsionPole torsionLevelFinset
+  torsionHeight torsionMaxOrder torsionCoeff torsionCyclicInvCoeff torsionHatCoeff torsionResidue
 
 end Papers.arxiv_2202_09805

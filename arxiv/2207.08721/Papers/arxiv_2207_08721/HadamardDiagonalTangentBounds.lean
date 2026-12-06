@@ -55,14 +55,14 @@ All declarations below reside in `namespace Papers.arxiv_2207_08721`:
 
 ## Source correspondence
 
-- Diagonal-entry bounds (`\eqref{N1}`, `\eqref{N2}`) and corollaries:
+- Diagonal-entry bounds (Eqs. `(13)` and `(14)`, `main.tex:542–550`) and corollaries:
   `IsRotSectorial.numericalRadius_hadamard_le_sec_mul_sup'_diag_left`,
   `IsRotSectorial.numericalRadius_hadamard_le_sec_mul_sup'_diag_right`,
   `IsRotSectorial.numericalRadius_hadamard_le_sec_mul_min_sup'_diag`,
   `IsAccretiveDissipative.numericalRadius_hadamard_le_two_mul_min_sup'_diag`,
   `PosDef.numericalRadius_hadamard_le_one_add_max_sq_min_sup'_diag`, and
   `IsStrictlyDissipativeIm.numericalRadius_hadamard_le_one_add_max_sq_min_sup'_diag`.
-- Tangent-angle bounds (`\eqref{F5}`, `\eqref{F6}`, `\eqref{Z}`):
+- Tangent-angle bounds (Eqs. `(15)`–`(17)`, `main.tex:608–630`):
   `IsSectorialIn.numericalRadius_hadamard_le_min_one_add_tan_cartesianRe`,
   `IsSectorialIn.numericalRadius_hadamard_le_min_one_add_tan_smul_cartesianRe`,
   `IsRotSectorial.numericalRadius_hadamard_le_one_add_tan_min_mul`,

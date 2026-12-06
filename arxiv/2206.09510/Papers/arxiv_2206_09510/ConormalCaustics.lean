@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Conormal Fields and Their Caustics
 
-Formalization of Sections 2.1–2.3 (, , `\ref{CaustInc}`) of
+Formalization of Section 2 (Definition 5, Eq. (5), Theorem 1) of
 Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's angle of inclination*
 (`arXiv:2206.09510v1`), on `EuclideanSpace ℝ (Fin 2)` using `EuclideanGeometry.planarCross` and
 `EuclideanGeometry.rot90` under standard Lean axioms.
@@ -79,20 +79,20 @@ Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's angle of incl
 
 ## Source correspondence
 
-- `main.tex` (, ll. 148–219):
-  - Normal ray family and envelope condition (`\eqref{NormEnv}`, ll. 152–157):
+- `main.tex` (Section 2, ll. 148–219):
+  - Normal ray family and envelope condition (unnumbered display, ll. 152–157):
     `normalRayFamily`, `hasDerivAt_normalRayFamily_theta`, `hasDerivAt_normalRayFamily_t`,
     `hasDerivAt_normalRayFamily_natural`, `planarCross_normalRayFamily_derivs`,
     `planarCross_normalRayFamily_natural`, `planarCross_normalRayFamily_frenet`.
-  - Moving coframe, tilting angle, and coframe ODEs (`Def \ref{coframe}`, `\eqref{Coframe}`,
-    `\eqref{TiltFram}`, `\eqref{TiltCurv}`, ll. 169–193): `cotangentField`, `conormalField`,
+  - Moving coframe, tilting angle, and coframe ODEs (Definition 5, Eq. (5),
+    Eq. (7), Eq. (8), ll. 169–193): `cotangentField`, `conormalField`,
     `cotangentField_eq_unitTangent`, `conormalField_eq_unitNormal`,
     `conormalField_eq_unitTangent`, `conormalField_eq_rot90_cotangentField`,
     `unitTangent_eq_coframe`, `unitNormal_eq_coframe`, `hasDerivAt_cotangentField`,
     `hasDerivAt_conormalField`, `coframe_equations_of_frenet`, `tiltCurv_eq`,
     `coframe_equations`, `coframe_equations_of_angle`.
-  - Conormal caustic, natural-parameter velocity, and inclination theorem (`\ref{CaustInc}`,
-    `\eqref{CoCaust}`, `\eqref{R1Short}`, `\eqref{R1Gen}`, `\eqref{R1theta}`, ll. 179–208):
+  - Conormal caustic, natural-parameter velocity, and inclination theorem (Theorem 1,
+    Eqs. (9)–(11), Eq. (6), ll. 179–208):
     `causticAngle`, `conormalRayFamily`, `planarCross_conormalRayFamily_derivs`,
     `conormalCaustic`, `causticRadius`, `conormalCaustic_zero_tilt`, `causticRadius_zero_tilt`,
     `conormalCaustic_natural_velocity_of_coframe`, `causticRadius_eq_natural`,

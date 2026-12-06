@@ -60,7 +60,7 @@ From `bare_jrnl_new_sample4.tex` (`arXiv:2201.08942v2`):
   `printedEq49_6_ne_zero_on_rigidTranslation`, `printedEq50_5_ne_zero_on_breathingMode`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08942
 
@@ -74,7 +74,7 @@ def dotProductCLM {n : Type*} [Fintype n] (u : n → ℝ) : (n → ℝ) →L[ℝ
   ∑ i, u i • ContinuousLinearMap.proj (R := ℝ) i
 
 theorem dotProductCLM_def {n : Type*} [Fintype n] (u : n → ℝ) :
-    dotProductCLM u = ∑ i, u i • ContinuousLinearMap.proj (R := ℝ) i := rfl
+    dotProductCLM u = ∑ i, u i • ContinuousLinearMap.proj (R := ℝ) i  := by rfl
 
 @[simp, grind =] theorem dotProductCLM_apply {n : Type*} [Fintype n] (u w : n → ℝ) :
     dotProductCLM u w = dotProduct u w := by simp [dotProductCLM, dotProduct]
@@ -111,11 +111,11 @@ noncomputable def discreteLagrangian (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3) ℝ
 
 theorem discreteLagrangian_def (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3) ℝ) (g : ℝ)
     (r_sa v_sa ω_sa : Fin 3 → ℝ) : discreteLagrangian m J_s g r_sa v_sa ω_sa =
-    transKineticEnergy m v_sa + rotKineticEnergy J_s ω_sa - gravPotentialEnergy m g r_sa := rfl
+    transKineticEnergy m v_sa + rotKineticEnergy J_s ω_sa - gravPotentialEnergy m g r_sa  := by rfl
 
 @[simp, grind =] theorem discreteLagrangian_apply (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3) ℝ) (g : ℝ)
     (r_sa v_sa ω_sa : Fin 3 → ℝ) : discreteLagrangian m J_s g r_sa v_sa ω_sa =
-    transKineticEnergy m v_sa + rotKineticEnergy J_s ω_sa - gravPotentialEnergy m g r_sa := rfl
+    transKineticEnergy m v_sa + rotKineticEnergy J_s ω_sa - gravPotentialEnergy m g r_sa  := by rfl
 
 /-- Explicit inner-product expansion of `discreteLagrangian`. -/
 theorem discreteLagrangian_eq_dotProduct (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3) ℝ) (g : ℝ)
@@ -187,13 +187,13 @@ theorem isDiscreteUnconstrainedEOM_def (m g : ℝ) (J_s J_s_dot : Matrix (Fin 3)
     (a_sa ω_sa α_sa : Fin 3 → ℝ) :
     IsDiscreteUnconstrainedEOM m g J_s J_s_dot a_sa ω_sa α_sa =
       ((m • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ a_sa + (m * g) • ![0, 0, 1] = 0 ∧
-        J_s *ᵥ α_sa + J_s_dot *ᵥ ω_sa = 0) := rfl
+        J_s *ᵥ α_sa + J_s_dot *ᵥ ω_sa = 0)  := by rfl
 
-@[simp, grind =] theorem isDiscreteUnconstrainedEOM_iff {m g : ℝ}
+@[grind =] theorem isDiscreteUnconstrainedEOM_iff {m g : ℝ}
     {J_s J_s_dot : Matrix (Fin 3) (Fin 3) ℝ} {a_sa ω_sa α_sa : Fin 3 → ℝ} :
     IsDiscreteUnconstrainedEOM m g J_s J_s_dot a_sa ω_sa α_sa ↔
       (m • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ a_sa + (m * g) • ![0, 0, 1] = 0 ∧
-        J_s *ᵥ α_sa + J_s_dot *ᵥ ω_sa = 0 := Iff.rfl
+        J_s *ᵥ α_sa + J_s_dot *ᵥ ω_sa = 0  := by exact Iff.rfl
 
 /-- Damped discrete equations of motion with damping matrices $D_x$ and $D_\omega$. -/
 def IsDiscreteDampedEOM (m g : ℝ) (J_s J_s_dot D_x D_ω : Matrix (Fin 3) (Fin 3) ℝ)
@@ -205,13 +205,13 @@ theorem isDiscreteDampedEOM_def (m g : ℝ) (J_s J_s_dot D_x D_ω : Matrix (Fin 
     (v_sa a_sa ω_sa α_sa : Fin 3 → ℝ) :
     IsDiscreteDampedEOM m g J_s J_s_dot D_x D_ω v_sa a_sa ω_sa α_sa =
       ((m • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ a_sa + D_x *ᵥ v_sa + (m * g) • ![0, 0, 1] = 0 ∧
-        J_s *ᵥ α_sa + (J_s_dot + D_ω) *ᵥ ω_sa = 0) := rfl
+        J_s *ᵥ α_sa + (J_s_dot + D_ω) *ᵥ ω_sa = 0)  := by rfl
 
-@[simp, grind =] theorem isDiscreteDampedEOM_iff {m g : ℝ}
+@[grind =] theorem isDiscreteDampedEOM_iff {m g : ℝ}
     {J_s J_s_dot D_x D_ω : Matrix (Fin 3) (Fin 3) ℝ} {v_sa a_sa ω_sa α_sa : Fin 3 → ℝ} :
     IsDiscreteDampedEOM m g J_s J_s_dot D_x D_ω v_sa a_sa ω_sa α_sa ↔
       (m • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ a_sa + D_x *ᵥ v_sa + (m * g) • ![0, 0, 1] = 0 ∧
-        J_s *ᵥ α_sa + (J_s_dot + D_ω) *ᵥ ω_sa = 0 := Iff.rfl
+        J_s *ᵥ α_sa + (J_s_dot + D_ω) *ᵥ ω_sa = 0  := by exact Iff.rfl
 
 /-- **Discrete Euler–Lagrange equivalence** for symmetric $\mathcal{J}_s(s)$ at time $t$. -/
 theorem discrete_eulerLagrange_iff_unconstrainedEOM {m g t : ℝ}
@@ -258,7 +258,7 @@ theorem shellLagrangianDensity_def (ρ E h ν r φ u v u_phi u_dot v_dot : ℝ) 
       (1 / 2 : ℝ) * (2 * Real.pi * ρ * h) * (u_dot ^ 2 + v_dot ^ 2) * r ^ 2 * Real.sin φ -
         (1 / 2 : ℝ) * (2 * Real.pi * E * h / (1 - ν ^ 2)) *
           ((u_phi + v) ^ 2 + (u * Real.cot φ + v) ^ 2 +
-            2 * ν * (u_phi + v) * (u * Real.cot φ + v)) * Real.sin φ := rfl
+            2 * ν * (u_phi + v) * (u * Real.cot φ + v)) * Real.sin φ  := by rfl
 
 /-- Integrating `shellLagrangianDensity` over $[0, \pi]$ for $r \neq 0$ yields `T_s - U_s`. -/
 theorem integral_shellLagrangianDensity_eq_sub {ρ E h ν r : ℝ} (hr : r ≠ 0)
@@ -313,7 +313,7 @@ theorem printedShellLagrangianDensity_def (ρ E h ν r φ u v u_phi u_dot v_dot 
       (1 / 2 : ℝ) * (2 * Real.pi * ρ * h) * (u_dot ^ 2 + v_dot ^ 2) * r ^ 2 * Real.sin φ -
         (1 / 2 : ℝ) * (2 * Real.pi * E * h / (1 - ν ^ 2)) *
           ((u_phi + v) ^ 2 + (u * Real.cot φ + v) ^ 2 +
-            2 * ν * (u_phi + v) * (u * Real.cot φ + v)) * r ^ 2 * Real.sin φ := rfl
+            2 * ν * (u_phi + v) * (u * Real.cot φ + v)) * r ^ 2 * Real.sin φ  := by rfl
 
 private lemma integral_sin_zero_pi : ∫ φ in (0 : ℝ)..Real.pi, Real.sin φ = 2 := by
   simp only [integral_sin, Real.cos_zero, Real.cos_pi]; norm_num
@@ -357,7 +357,7 @@ theorem repairedMeridionalShellPDE_def (ρ E h ν r : ℝ) (u v : ℝ → ℝ �
                 deriv (fun ψ ↦ v ψ t) φ)) * Real.sin φ +
             (deriv (fun ψ ↦ u ψ t) φ + v φ t + ν * (u φ t * Real.cot φ + v φ t)) * Real.cos φ -
             (u φ t * Real.cot φ + v φ t + ν * (deriv (fun ψ ↦ u ψ t) φ + v φ t)) *
-              Real.cot φ * Real.sin φ) := rfl
+              Real.cot φ * Real.sin φ)  := by rfl
 
 /-- Repaired radial Euler–Lagrange PDE residual for axisymmetric spherical-shell vibration. -/
 noncomputable def repairedRadialShellPDE (ρ E h ν r : ℝ) (u v : ℝ → ℝ → ℝ) (φ t : ℝ) : ℝ :=
@@ -372,7 +372,7 @@ theorem repairedRadialShellPDE_def (ρ E h ν r : ℝ) (u v : ℝ → ℝ → �
         (2 * Real.pi * E * h / (1 - ν ^ 2)) *
           ((deriv (fun ψ ↦ u ψ t) φ + v φ t) + (u φ t * Real.cot φ + v φ t) +
             ν * ((deriv (fun ψ ↦ u ψ t) φ + v φ t) + (u φ t * Real.cot φ + v φ t))) * Real.sin φ :=
-  rfl
+  by rfl
 
 private lemma deriv_quad {f : ℝ → ℝ} (a b x : ℝ) (hf : ∀ y, f y = a * y ^ 2 + (b * y + f 0)) :
     deriv f x = 2 * a * x + b := by
@@ -509,10 +509,10 @@ theorem printedEq49_6_def (ρ E h ν r : ℝ) (u v : ℝ → ℝ → ℝ) (φ t 
           r -
         (r * Real.pi * E * h / (1 - ν ^ 2)) *
           ((deriv (fun ψ ↦ u ψ t) φ + v φ t) + ν * (u φ t * Real.cot φ + v φ t)) *
-          Real.tan φ := rfl
+          Real.tan φ  := by rfl
 
-/-- **Counterexample to `printedEq49_6` on zero-strain rigid translation** at $\phi = \pi / 4,
-t = 0$. -/
+/-- **Counterexample to `printedEq49_6` (Eq. (46)) on zero-strain rigid translation** at
+$\phi = \pi / 4, t = 0$. -/
 theorem printedEq49_6_ne_zero_on_rigidTranslation :
     let val := printedEq49_6 2700 (10 ^ 7) (1 / 100) (3 / 10) 2
       (fun ψ _ ↦ -Real.sin ψ) (fun ψ _ ↦ Real.cos ψ) (Real.pi / 4) 0
@@ -538,8 +538,8 @@ theorem printedEq49_6_ne_zero_on_rigidTranslation :
     linarith [Real.pi_pos]
   exact ⟨hpos, ne_of_gt hpos⟩
 
-/-- Literal radial PDE residual retaining the negative restoring sign, unscaled second
-`u * cot φ + v` term, and uncancelled $r^2$ factor. -/
+/-- Literal radial PDE residual from Eq. (47) retaining the negative restoring sign, unscaled
+second `u * cot φ + v` term, and uncancelled $r^2$ factor. -/
 noncomputable def printedEq50_5 (ρ E h ν r : ℝ) (u v : ℝ → ℝ → ℝ) (φ t : ℝ) : ℝ :=
   2 * Real.pi * ρ * h * r ^ 2 * Real.sin φ * deriv (fun s ↦ deriv (fun τ ↦ v φ τ) s) t -
     (2 * Real.pi * E * h / (1 - ν ^ 2)) *
@@ -553,9 +553,10 @@ theorem printedEq50_5_def (ρ E h ν r : ℝ) (u v : ℝ → ℝ → ℝ) (φ t 
         (2 * Real.pi * E * h / (1 - ν ^ 2)) *
           ((deriv (fun ψ ↦ u ψ t) φ + v φ t) + (u φ t * Real.cot φ + v φ t) +
             (ν * (deriv (fun ψ ↦ u ψ t) φ + v φ t) + (u φ t * Real.cot φ + v φ t))) *
-          r ^ 2 * Real.sin φ := rfl
+          r ^ 2 * Real.sin φ  := by rfl
 
-/-- **Counterexample to `printedEq50_5` on the breathing mode** at $\phi = \pi/2, t = 0$. -/
+/-- **Counterexample to `printedEq50_5` (Eq. (47)) on the breathing mode** at
+$\phi = \pi/2, t = 0$. -/
 theorem printedEq50_5_ne_zero_on_breathingMode {ω₀ : ℝ}
     (hω₀ : ω₀ ^ 2 = 2 * (10 ^ 7 : ℝ) / (2700 * 2 ^ 2 * (1 - 3 / 10))) :
     let val := printedEq50_5 2700 (10 ^ 7) (1 / 100) (3 / 10) 2
@@ -567,5 +568,10 @@ theorem printedEq50_5_ne_zero_on_breathingMode {ω₀ : ℝ}
   exact ⟨hlt, ne_of_lt hlt⟩
 
 end DistributedShellPDE
+
+attribute [nolint defsWithUnderscore]
+  dotProductCLM discreteLagrangian IsDiscreteUnconstrainedEOM IsDiscreteDampedEOM
+  shellLagrangianDensity printedShellLagrangianDensity repairedMeridionalShellPDE
+  repairedRadialShellPDE printedEq49_6 printedEq50_5
 
 end Papers.arxiv_2201_08942

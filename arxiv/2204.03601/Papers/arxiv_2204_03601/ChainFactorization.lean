@@ -17,6 +17,7 @@ public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import Papers.arxiv_2204_03601.SpinChain
 
 import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
@@ -29,7 +30,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 # Decoupled Chain Factorization and Local Spin-Rotation Equivalences
 
 This module formalizes the decoupled open-chain factorization at vanishing energy-defect coupling
-$b_\epsilon = 0$ and the Footnote 2 local $\pi/2$ $z$-rotation unitary equivalence between
+$b_\epsilon = 0$ and the Footnote 2 local $\pi/2$ $x$-rotation unitary equivalence between
 duality-defect conventions in Section 2 (`sec:defects`) of Rogerson, Pollmann, and Roy,
 *Entanglement entropy and negativity in the Ising model with defects* (`arXiv:2204.03601v1`).
 
@@ -40,10 +41,12 @@ duality-defect conventions in Section 2 (`sec:defects`) of Rogerson, Pollmann, a
   `reindex_spinSplitEquiv_energyDefectHamiltonian_zero`,
   `reindex_spinSplitEquiv_gibbsDensity_zero`, `gibbsFreeEnergy_energyDefectHamiltonian_zero`, and
   `vonNeumannEntropy_gibbsDensity_energyDefectHamiltonian_zero`.
-- Local $z$-rotation unitary relating duality defect conventions:
-  `Papers.arxiv_2204_03601.zRot2`, `Papers.arxiv_2204_03601.zRotSite`,
+- Local $x$-rotation unitary relating duality defect conventions:
+  `Papers.arxiv_2204_03601.xRot2`, `Papers.arxiv_2204_03601.xRotSite`,
   `Papers.arxiv_2204_03601.dualityDefectHamiltonianOA`,
-  `zRotSite_conj_dualityDefectHamiltonian`, and `zRotSite_conj_dualityDefectHamiltonian_last`.
+  `xRotSite_conj_dualityDefectHamiltonian`, `isHermitian_dualityDefectHamiltonianOA`,
+  `gibbsFreeEnergy_dualityDefectHamiltonianOA`, and
+  `vonNeumannEntropy_gibbsDensity_dualityDefectHamiltonianOA`.
 
 ## Source correspondence
 
@@ -51,17 +54,24 @@ duality-defect conventions in Section 2 (`sec:defects`) of Rogerson, Pollmann, a
   `reindex_spinSplitEquiv_energyDefectHamiltonian_zero`,
   `reindex_spinSplitEquiv_gibbsDensity_zero`, `gibbsFreeEnergy_energyDefectHamiltonian_zero`, and
   `vonNeumannEntropy_gibbsDensity_energyDefectHamiltonian_zero`.
-- Section 2, Footnote 2: `zRot2`, `zRotSite`, `dualityDefectHamiltonianOA`,
-  `zRotSite_conj_dualityDefectHamiltonian`, `zRotSite_conj_dualityDefectHamiltonian_last`,
+- Section 2, Footnote 2: `xRot2`, `xRotSite`, `dualityDefectHamiltonianOA`,
+  `xRotSite_conj_dualityDefectHamiltonian`, `isHermitian_dualityDefectHamiltonianOA`,
   `gibbsFreeEnergy_dualityDefectHamiltonianOA`, and
   `vonNeumannEntropy_gibbsDensity_dualityDefectHamiltonianOA`.
 
 ## Formalization Notes
 
-None.
+- **Footnote 2 local rotation axis**: In the spin basis of Eq. (2.4)
+  ($-\sigma_i^x \sigma_{i+1}^x$ bonds and $-\sigma_i^z$ transverse field), conjugating site
+  $j + 1$ by the $\pi/2$ $x$-rotation $U_x = \exp(-i\frac{\pi}{4}\sigma^x)$ (`xRotSite`) fixes
+  $\sigma_{j+1}^x$ (leaving all bulk bonds $-\sigma_i^x \sigma_{i+1}^x$ for $i \neq j$ unchanged)
+  and maps $\sigma_{j+1}^y \mapsto \sigma_{j+1}^z$, turning the defect bond
+  $-b_\sigma \sigma_j^x \sigma_{j+1}^y$ into $-b_\sigma \sigma_j^x \sigma_{j+1}^z$
+  (`dualityDefectHamiltonianOA`), which agrees with the Oshikawa–Affleck duality defect
+  convention up to a global spin-axis convention.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -110,15 +120,15 @@ lemma siteSplitEquiv_def (L : ℕ) (j : Fin (L - 1)) :
         right_inv := fun i ↦ by
           by_cases h : i.1 < j.1 + 1
           · simp [h]
-          · simp [h, Fin.ext_iff]; omega } := rfl
+          · simp [h, Fin.ext_iff]; omega } := by rfl
 
 /-- Left inclusion formula for `siteSplitEquiv`. -/
 lemma siteSplitEquiv_inl (L : ℕ) (j : Fin (L - 1)) (k : Fin (j.1 + 1)) :
-    siteSplitEquiv L j (Sum.inl k) = ⟨k.1, by have hj := j.isLt; omega⟩ := rfl
+    siteSplitEquiv L j (Sum.inl k) = ⟨k.1, by have hj := j.isLt; omega⟩ := by rfl
 
 /-- Right inclusion formula for `siteSplitEquiv`. -/
 lemma siteSplitEquiv_inr (L : ℕ) (j : Fin (L - 1)) (k : Fin (L - (j.1 + 1))) :
-    siteSplitEquiv L j (Sum.inr k) = ⟨j.1 + 1 + k.1, by omega⟩ := rfl
+    siteSplitEquiv L j (Sum.inr k) = ⟨j.1 + 1 + k.1, by omega⟩ := by rfl
 
 /-- Canonical configuration-space equivalence splitting `Fin L → Fin 2` across bond `j` into left
 and right open-chain configuration spaces. -/
@@ -140,18 +150,18 @@ lemma spinSplitEquiv_def (L : ℕ) (j : Fin (L - 1)) :
         invFun := fun p i ↦ Sum.elim p.1 p.2 ((siteSplitEquiv L j).symm i)
         left_inv := fun σ ↦ by
           funext i; obtain ⟨k | k, hk⟩ := (siteSplitEquiv L j).surjective i <;> simp [← hk]
-        right_inv := fun p ↦ by ext k <;> simp } := rfl
+        right_inv := fun p ↦ by ext k <;> simp } := by rfl
 
 /-- Forward action of `spinSplitEquiv`. -/
 @[simp] lemma spinSplitEquiv_apply (L : ℕ) (j : Fin (L - 1)) (σ : Fin L → Fin 2) :
     spinSplitEquiv L j σ =
       (fun k ↦ σ (siteSplitEquiv L j (Sum.inl k)),
-       fun k ↦ σ (siteSplitEquiv L j (Sum.inr k))) := rfl
+       fun k ↦ σ (siteSplitEquiv L j (Sum.inr k))) := by rfl
 
 /-- Inverse action of `spinSplitEquiv`. -/
 @[simp] lemma spinSplitEquiv_symm_apply (L : ℕ) (j : Fin (L - 1))
     (p : (Fin (j.1 + 1) → Fin 2) × (Fin (L - (j.1 + 1)) → Fin 2)) (i : Fin L) :
-    (spinSplitEquiv L j).symm p i = Sum.elim p.1 p.2 ((siteSplitEquiv L j).symm i) := rfl
+    (spinSplitEquiv L j).symm p i = Sum.elim p.1 p.2 ((siteSplitEquiv L j).symm i) := by rfl
 
 private lemma reindex_spinSplitEquiv_siteOp_inl (L : ℕ) (j : Fin (L - 1))
     (rL : Fin (j.1 + 1)) (M : Matrix (Fin 2) (Fin 2) ℂ) :
@@ -299,10 +309,12 @@ theorem reindex_spinSplitEquiv_energyDefectHamiltonian_zero (L : ℕ) (j : Fin (
     rw [← Fintype.sum_equiv (siteSplitEquiv L j) _ _ fun _ ↦ rfl, Fintype.sum_sum_type,
       ← sum_kronecker_one, ← one_kronecker_sum]
     congr 1
-    · exact Finset.sum_congr rfl fun rL _ ↦
-        reindex_spinSplitEquiv_siteOp_inl L j rL pauliZ
-    · exact Finset.sum_congr rfl fun rR _ ↦
-        reindex_spinSplitEquiv_siteOp_inr L j rR pauliZ
+    · exact Finset.sum_congr rfl fun rL _ ↦ by
+        rw [sigmaZ_def, sigmaZ_def]
+        exact reindex_spinSplitEquiv_siteOp_inl L j rL pauliZ
+    · exact Finset.sum_congr rfl fun rR _ ↦ by
+        rw [sigmaZ_def, sigmaZ_def]
+        exact reindex_spinSplitEquiv_siteOp_inr L j rR pauliZ
   have hbond :
       (∑ i ∈ Finset.univ.erase j,
         Matrix.reindex e e (sigmaX L (bondLeft i) * sigmaX L (bondRight i))) =
@@ -513,9 +525,286 @@ theorem vonNeumannEntropy_gibbsDensity_energyDefectHamiltonian_zero
 
 end DecoupledSplitting
 
-/-! ### Section 6: Footnote 2 Local $z$-Rotation Relating Duality Defect Conventions -/
+/-! ### Section 6: Footnote 2 Local $x$-Rotation Relating Duality Defect Conventions -/
 
 section DualityDefectRotation
+
+/-- Single-qubit local $\pi/2$ spin rotation around the $x$-axis:
+$U_x = \exp(-i\frac{\pi}{4}\sigma^x) = \frac{1}{\sqrt{2}}(I - i\sigma^x)$. -/
+def xRot2 : Matrix (Fin 2) (Fin 2) ℂ :=
+  ((1 / Real.sqrt 2 : ℝ) : ℂ) • (1 - Complex.I • pauliX)
+
+/-- Definitional expansion of `xRot2`. -/
+lemma xRot2_def :
+    xRot2 = ((1 / Real.sqrt 2 : ℝ) : ℂ) • (1 - Complex.I • pauliX) := by rfl
+
+private lemma sqrt_two_sq_c : (Real.sqrt 2 : ℂ) ^ 2 = 2 := by
+  rw [sq, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
+  norm_num
+
+private lemma xRot2_mul_conjTranspose : xRot2 * xRot2ᴴ = 1 := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [xRot2_def, pauliX_def, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    ring_nf <;> simp [sqrt_two_sq_c, Complex.I_sq] <;> norm_num
+
+private lemma xRot2_conjTranspose_mul : xRot2ᴴ * xRot2 = 1 := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [xRot2_def, pauliX_def, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    ring_nf <;> simp [sqrt_two_sq_c, Complex.I_sq] <;> norm_num
+
+/-- `xRot2` is a $2 \times 2$ unitary matrix. -/
+lemma xRot2_mem_unitaryGroup : xRot2 ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
+  rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, xRot2_mul_conjTranspose]
+
+/-- `xRot2` commutes with $\sigma^x$. -/
+lemma commute_xRot2_pauliX : Commute xRot2 pauliX := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [xRot2_def, pauliX_def, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- Conjugation by `xRot2` fixes $\sigma^x$. -/
+lemma xRot2_conj_pauliX : xRot2 * pauliX * xRot2ᴴ = pauliX := by
+  rw [commute_xRot2_pauliX.eq, Matrix.mul_assoc, xRot2_mul_conjTranspose, Matrix.mul_one]
+
+/-- Conjugation by `xRot2` maps $\sigma^y \mapsto \sigma^z$. -/
+lemma xRot2_conj_pauliY : xRot2 * pauliY * xRot2ᴴ = pauliZ := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [xRot2_def, pauliY_def, pauliZ_def, pauliX_def, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    ring_nf <;> simp [sqrt_two_sq_c, Complex.I_sq] <;> norm_num
+
+/-- Conjugation by `xRot2` maps $\sigma^z \mapsto -\sigma^y$. -/
+lemma xRot2_conj_pauliZ : xRot2 * pauliZ * xRot2ᴴ = -pauliY := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [xRot2_def, pauliZ_def, pauliY_def, pauliX_def, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    ring_nf <;> simp [sqrt_two_sq_c, Complex.I_sq] <;> ring
+
+private def hadamard2 : Matrix (Fin 2) (Fin 2) ℂ :=
+  Matrix.of fun i j ↦ (Real.sqrt 2 : ℂ)⁻¹ * (if i = 1 ∧ j = 1 then -1 else 1)
+
+private lemma hadamard2_herm : hadamard2ᴴ = hadamard2 := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [hadamard2]
+
+private lemma hadamard2_sq : hadamard2 * hadamard2 = 1 := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [hadamard2, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    ring_nf <;> simp [sqrt_two_sq_c]
+
+private lemma hadamard2_mul_conjTranspose : hadamard2 * hadamard2ᴴ = 1 := by
+  rw [hadamard2_herm, hadamard2_sq]
+
+private lemma hadamard2_conjTranspose_mul : hadamard2ᴴ * hadamard2 = 1 := by
+  rw [hadamard2_herm, hadamard2_sq]
+
+private lemma hadamard2_conj_pauliZ : hadamard2 * pauliZ * hadamard2ᴴ = pauliX := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [hadamard2, pauliZ_def, pauliX_def, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    ring_nf <;> simp [sqrt_two_sq_c]
+
+/-- Explicit $x$-rotation exponential form $U_x = \exp(-i\frac{\pi}{4}\sigma^x)$. -/
+lemma xRot2_eq_exp :
+    xRot2 = NormedSpace.exp ((-Complex.I * (Real.pi / 4)) • pauliX) := by
+  let u : (Matrix (Fin 2) (Fin 2) ℂ)ˣ :=
+    ⟨hadamard2, hadamard2ᴴ, hadamard2_mul_conjTranspose, hadamard2_conjTranspose_mul⟩
+  have hu_val : (u : Matrix (Fin 2) (Fin 2) ℂ) = hadamard2 := rfl
+  have hu_inv :
+      ((u⁻¹ : (Matrix (Fin 2) (Fin 2) ℂ)ˣ) : Matrix (Fin 2) (Fin 2) ℂ) = hadamard2ᴴ := by rfl
+  have hconj : (-Complex.I * (Real.pi / 4)) • pauliX =
+      (u : Matrix (Fin 2) (Fin 2) ℂ) * ((-Complex.I * (Real.pi / 4)) • pauliZ) *
+        ((u⁻¹ : (Matrix (Fin 2) (Fin 2) ℂ)ˣ) : Matrix (Fin 2) (Fin 2) ℂ) := by
+    rw [hu_val, hu_inv, Matrix.mul_smul, Matrix.smul_mul, hadamard2_conj_pauliZ]
+  rw [hconj, Matrix.exp_units_conj u]
+  have hdiag : (-Complex.I * (Real.pi / 4)) • pauliZ =
+      Matrix.diagonal ![-Complex.I * (Real.pi / 4), Complex.I * (Real.pi / 4)] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ_def]
+  rw [hdiag, Matrix.exp_diagonal]
+  have hsqrt_div : (Real.sqrt 2 : ℂ) / 2 = (Real.sqrt 2 : ℂ)⁻¹ := by
+    have h2 : (Real.sqrt 2 : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by norm_num))
+    rw [div_eq_iff (by norm_num : (2 : ℂ) ≠ 0)]
+    calc (Real.sqrt 2 : ℂ) = (Real.sqrt 2 : ℂ)⁻¹ * ((Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ)) := by
+          rw [← mul_assoc, inv_mul_cancel₀ h2, one_mul]
+      _ = (Real.sqrt 2 : ℂ)⁻¹ * 2 := by
+          rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]; norm_num
+  have hexp0 : NormedSpace.exp (-Complex.I * (Real.pi / 4)) =
+      (Real.sqrt 2 : ℂ)⁻¹ * (1 - Complex.I) := by
+    rw [← Complex.exp_eq_exp_ℂ,
+      show (-Complex.I * (Real.pi / 4) : ℂ) = ((-(Real.pi / 4) : ℝ) : ℂ) * Complex.I by
+        push_cast; ring,
+      Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+      Real.cos_neg, Real.sin_neg, Real.cos_pi_div_four, Real.sin_pi_div_four]
+    push_cast; rw [hsqrt_div]; ring
+  have hexp1 : NormedSpace.exp (Complex.I * (Real.pi / 4)) =
+      (Real.sqrt 2 : ℂ)⁻¹ * (1 + Complex.I) := by
+    rw [← Complex.exp_eq_exp_ℂ,
+      show (Complex.I * (Real.pi / 4) : ℂ) = ((Real.pi / 4 : ℝ) : ℂ) * Complex.I by
+        push_cast; ring,
+      Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+      Real.cos_pi_div_four, Real.sin_pi_div_four]
+    push_cast; rw [hsqrt_div]; ring
+  have hdiag_exp :
+      Matrix.diagonal (NormedSpace.exp ![-Complex.I * (Real.pi / 4), Complex.I * (Real.pi / 4)]) =
+        Matrix.diagonal ![(Real.sqrt 2 : ℂ)⁻¹ * (1 - Complex.I),
+          (Real.sqrt 2 : ℂ)⁻¹ * (1 + Complex.I)] := by
+    congr 1; ext k; fin_cases k
+    · simpa [Pi.coe_exp] using hexp0
+    · simpa [Pi.coe_exp] using hexp1
+  have hsqrt_cube : ((Real.sqrt 2 : ℂ) ^ 3)⁻¹ = (Real.sqrt 2 : ℂ)⁻¹ * (1 / 2 : ℂ) := by
+    rw [pow_succ, sqrt_two_sq_c, mul_inv]
+    ring
+  rw [hu_val, hu_inv, hdiag_exp]
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [xRot2_def, pauliX_def, hadamard2, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    ring_nf <;> simp [hsqrt_cube] <;> ring
+
+/-- Local $\pi/2$ spin rotation around the $x$-axis acting on site `i : Fin L`. -/
+def xRotSite (L : ℕ) (i : Fin L) : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ := siteOp L i xRot2
+
+/-- Definitional expansion of `xRotSite`. -/
+lemma xRotSite_def (L : ℕ) (i : Fin L) : xRotSite L i = siteOp L i xRot2 := by rfl
+
+private lemma xRotSite_mul_conjTranspose (L : ℕ) (i : Fin L) :
+    xRotSite L i * (xRotSite L i)ᴴ = 1 := by
+  rw [xRotSite_def, siteOp_conjTranspose, siteOp_mul, xRot2_mul_conjTranspose, siteOp_one]
+
+private lemma xRotSite_conjTranspose_mul (L : ℕ) (i : Fin L) :
+    (xRotSite L i)ᴴ * xRotSite L i = 1 := by
+  rw [xRotSite_def, siteOp_conjTranspose, siteOp_mul, xRot2_conjTranspose_mul, siteOp_one]
+
+/-- `xRotSite L i` is a unitary operator on the $L$-site spin chain. -/
+lemma xRotSite_mem_unitaryGroup (L : ℕ) (i : Fin L) :
+    xRotSite L i ∈ Matrix.unitaryGroup (Fin L → Fin 2) ℂ :=
+  siteOp_mem_unitaryGroup i xRot2_mem_unitaryGroup
+
+/-- `xRotSite L i` commutes with $\sigma_k^x$ for every site $k$. -/
+lemma commute_xRotSite_sigmaX (L : ℕ) (i k : Fin L) : Commute (xRotSite L i) (sigmaX L k) := by
+  by_cases hki : k = i
+  · subst hki; rw [xRotSite_def, sigmaX_def, Commute, SemiconjBy, siteOp_mul, siteOp_mul,
+      commute_xRot2_pauliX.eq]
+  · rw [xRotSite_def, sigmaX_def]
+    exact commute_siteOp_of_ne (Ne.symm hki) xRot2 pauliX
+
+/-- `xRotSite L i` commutes with every single-site operator supported at $k \neq i$. -/
+lemma commute_xRotSite_of_ne {L : ℕ} {i k : Fin L} (hki : k ≠ i)
+    (M : Matrix (Fin 2) (Fin 2) ℂ) : Commute (xRotSite L i) (siteOp L k M) :=
+  commute_siteOp_of_ne (Ne.symm hki) xRot2 M
+
+/-- Conjugation by `xRotSite L i` fixes $\sigma_k^x$ for every site $k$. -/
+lemma xRotSite_conj_sigmaX (L : ℕ) (i k : Fin L) :
+    xRotSite L i * sigmaX L k * (xRotSite L i)ᴴ = sigmaX L k := by
+  rw [(commute_xRotSite_sigmaX L i k).eq, Matrix.mul_assoc, xRotSite_mul_conjTranspose,
+    Matrix.mul_one]
+
+/-- Conjugation by `xRotSite L i` fixes any single-site operator on $k \neq i$. -/
+lemma xRotSite_conj_siteOp_of_ne {L : ℕ} {i k : Fin L} (hki : k ≠ i)
+    (M : Matrix (Fin 2) (Fin 2) ℂ) :
+    xRotSite L i * siteOp L k M * (xRotSite L i)ᴴ = siteOp L k M := by
+  rw [(commute_xRotSite_of_ne hki M).eq, Matrix.mul_assoc, xRotSite_mul_conjTranspose,
+    Matrix.mul_one]
+
+private lemma xRotSite_conj_sigmaZ_of_ne {L : ℕ} {i k : Fin L} (hki : k ≠ i) :
+    xRotSite L i * sigmaZ L k * (xRotSite L i)ᴴ = sigmaZ L k := by
+  rw [sigmaZ_def]
+  exact xRotSite_conj_siteOp_of_ne hki pauliZ
+
+/-- Conjugation by `xRotSite L i` transforms $\sigma_i^y \mapsto \sigma_i^z$. -/
+lemma xRotSite_conj_sigmaY (L : ℕ) (i : Fin L) :
+    xRotSite L i * sigmaY L i * (xRotSite L i)ᴴ = sigmaZ L i := by
+  rw [xRotSite_def, sigmaY_def, sigmaZ_def, siteOp_conjTranspose, siteOp_mul, siteOp_mul,
+    xRot2_conj_pauliY]
+
+/-- Conjugation by `xRotSite L i` transforms $\sigma_i^z \mapsto -\sigma_i^y$. -/
+lemma xRotSite_conj_sigmaZ (L : ℕ) (i : Fin L) :
+    xRotSite L i * sigmaZ L i * (xRotSite L i)ᴴ = -sigmaY L i := by
+  rw [xRotSite_def, sigmaZ_def, sigmaY_def, siteOp_conjTranspose, siteOp_mul, siteOp_mul,
+    xRot2_conj_pauliZ, siteOp_neg]
+
+/-- Explicit $x$-rotation exponential form on site `i`:
+$U_{x, i} = \exp(-i\frac{\pi}{4}\sigma_i^x)$. -/
+lemma xRotSite_eq_exp (L : ℕ) (i : Fin L) :
+    xRotSite L i = NormedSpace.exp ((-Complex.I * (Real.pi / 4)) • sigmaX L i) := by
+  rw [xRotSite_def, xRot2_eq_exp, sigmaX_def, ← exp_siteOp, siteOp_smul]
+
+/-- Duality defect Hamiltonian in the Oshikawa–Affleck convention (in the paper's basis),
+obtained from `dualityDefectHamiltonian` by a local $\pi/2$ $x$-rotation on site $j + 1$:
+$H_\sigma^{\mathrm{OA}} = -\sum_{i \neq j} \sigma_i^x \sigma_{i+1}^x -
+\sum_{i \neq j+1} \sigma_i^z - b \sigma_j^x \sigma_{j+1}^z$. -/
+def dualityDefectHamiltonianOA (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
+    Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ :=
+  - (∑ i ∈ Finset.univ.erase j, sigmaX L (bondLeft i) * sigmaX L (bondRight i)) -
+    (∑ i ∈ Finset.univ.erase (bondRight j), sigmaZ L i) -
+    b • (sigmaX L (bondLeft j) * sigmaZ L (bondRight j))
+
+/-- Definitional expansion of `dualityDefectHamiltonianOA`. -/
+lemma dualityDefectHamiltonianOA_def (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
+    dualityDefectHamiltonianOA L j b =
+      - (∑ i ∈ Finset.univ.erase j, sigmaX L (bondLeft i) * sigmaX L (bondRight i)) -
+        (∑ i ∈ Finset.univ.erase (bondRight j), sigmaZ L i) -
+        b • (sigmaX L (bondLeft j) * sigmaZ L (bondRight j)) := by rfl
+
+/-- Conjugating `dualityDefectHamiltonian L j b` by the local $\pi/2$ $x$-rotation unitary on
+site `bondRight j` yields `dualityDefectHamiltonianOA L j b` (with defect coupling
+$-b \sigma_j^x \sigma_{j+1}^z$, missing transverse field on site $j + 1$, and all bulk bonds
+$i \neq j$ unchanged). -/
+theorem xRotSite_conj_dualityDefectHamiltonian (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
+    xRotSite L (bondRight j) * dualityDefectHamiltonian L j b * (xRotSite L (bondRight j))ᴴ =
+      dualityDefectHamiltonianOA L j b := by
+  let s : Fin L := bondRight j
+  have hU : (xRotSite L s)ᴴ * xRotSite L s = 1 := xRotSite_conjTranspose_mul L s
+  rw [dualityDefectHamiltonian_def, dualityDefectHamiltonianOA_def]
+  simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.neg_mul, Matrix.mul_neg, Matrix.smul_mul,
+    Matrix.mul_smul, Finset.sum_mul, Finset.mul_sum]
+  have hbond :
+      (∑ i ∈ Finset.univ.erase j,
+        xRotSite L s * (sigmaX L (bondLeft i) * sigmaX L (bondRight i)) * (xRotSite L s)ᴴ) =
+      ∑ i ∈ Finset.univ.erase j, sigmaX L (bondLeft i) * sigmaX L (bondRight i) := by
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [unitary_conj_mul hU, xRotSite_conj_sigmaX, xRotSite_conj_sigmaX]
+  have hfield :
+      (∑ i ∈ Finset.univ.erase s, xRotSite L s * sigmaZ L i * (xRotSite L s)ᴴ) =
+        ∑ i ∈ Finset.univ.erase s, sigmaZ L i := by
+    refine Finset.sum_congr rfl fun i hi ↦ ?_
+    exact xRotSite_conj_sigmaZ_of_ne (Finset.mem_erase.mp hi).1
+  have hdef :
+      xRotSite L s * (sigmaX L (bondLeft j) * sigmaY L (bondRight j)) * (xRotSite L s)ᴴ =
+        sigmaX L (bondLeft j) * sigmaZ L (bondRight j) := by
+    rw [unitary_conj_mul hU, xRotSite_conj_sigmaX, show bondRight j = s from rfl,
+      xRotSite_conj_sigmaY]
+  rw [hbond, hfield, hdef]
+
+/-- The Oshikawa–Affleck duality defect Hamiltonian is Hermitian for every real $b$. -/
+lemma isHermitian_dualityDefectHamiltonianOA (L : ℕ) (j : Fin (L - 1)) (b : ℝ) :
+    (dualityDefectHamiltonianOA L j b).IsHermitian := by
+  let s : Fin L := bondRight j
+  have hU : (xRotSite L s)ᴴ * xRotSite L s = 1 := xRotSite_conjTranspose_mul L s
+  have heq : (dualityDefectHamiltonianOA L j b : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) =
+      xRotSite L s * dualityDefectHamiltonian L j b * (xRotSite L s)ᴴ := by
+    simpa using (xRotSite_conj_dualityDefectHamiltonian L j b).symm
+  rw [heq]
+  exact (Matrix.isHermitian_conj_iff_of_conjTranspose_mul_self hU).mpr
+    (isHermitian_dualityDefectHamiltonian L j b)
+
+/-- The two duality defect conventions have identical Gibbs free energy for all $b \in \mathbb{C}$
+and $\varepsilon \in \mathbb{R}$. -/
+theorem gibbsFreeEnergy_dualityDefectHamiltonianOA (L : ℕ) (j : Fin (L - 1)) (b : ℂ) (ε : ℝ) :
+    Matrix.gibbsFreeEnergy (dualityDefectHamiltonianOA L j b) ε =
+      Matrix.gibbsFreeEnergy (dualityDefectHamiltonian L j b) ε := by
+  let s : Fin L := bondRight j
+  rw [← xRotSite_conj_dualityDefectHamiltonian L j b]
+  exact gibbsFreeEnergy_conj_of_unitary
+    (xRotSite_mul_conjTranspose L s) (xRotSite_conjTranspose_mul L s)
+    (dualityDefectHamiltonian L j b) ε
+
+/-- The two duality defect conventions have identical thermal von Neumann entropy for all
+$b \in \mathbb{C}$ and $\varepsilon \in \mathbb{R}$. -/
+theorem vonNeumannEntropy_gibbsDensity_dualityDefectHamiltonianOA
+    (L : ℕ) (j : Fin (L - 1)) (b : ℂ) (ε : ℝ) :
+    (Matrix.gibbsDensity (dualityDefectHamiltonianOA L j b) ε).vonNeumannEntropy =
+      (Matrix.gibbsDensity (dualityDefectHamiltonian L j b) ε).vonNeumannEntropy := by
+  let s : Fin L := bondRight j
+  rw [← xRotSite_conj_dualityDefectHamiltonian L j b,
+    gibbsDensity_conj_of_unitary (xRotSite_mul_conjTranspose L s) (xRotSite_conjTranspose_mul L s)
+      (dualityDefectHamiltonian L j b) ε]
+  exact Matrix.vonNeumannEntropy_conj_of_conjTranspose_mul_self
+    (xRotSite_conjTranspose_mul L s) _
 
 /-- Single-qubit local $\pi/2$ phase gate
 $U_z = \mathrm{diag}(1, -i) = e^{-i\pi/4} e^{i\frac{\pi}{4}\sigma^z}$
@@ -523,7 +812,7 @@ rotating around the spin $z$-axis. -/
 def zRot2 : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![1, -Complex.I]
 
 /-- Definitional expansion of `zRot2`. -/
-lemma zRot2_def : zRot2 = Matrix.diagonal ![1, -Complex.I] := rfl
+lemma zRot2_def : zRot2 = Matrix.diagonal ![1, -Complex.I] := by rfl
 
 private lemma zRot2_mul_conjTranspose : zRot2 * zRot2ᴴ = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
@@ -593,7 +882,7 @@ lemma zRot2_eq_exp :
 def zRotSite (L : ℕ) (i : Fin L) : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ := siteOp L i zRot2
 
 /-- Definitional expansion of `zRotSite`. -/
-lemma zRotSite_def (L : ℕ) (i : Fin L) : zRotSite L i = siteOp L i zRot2 := rfl
+lemma zRotSite_def (L : ℕ) (i : Fin L) : zRotSite L i = siteOp L i zRot2 := by rfl
 
 private lemma zRotSite_mul_conjTranspose (L : ℕ) (i : Fin L) :
     zRotSite L i * (zRotSite L i)ᴴ = 1 := by
@@ -613,7 +902,8 @@ lemma commute_zRotSite_sigmaZ (L : ℕ) (i k : Fin L) : Commute (zRotSite L i) (
   by_cases hki : k = i
   · subst hki; rw [zRotSite_def, sigmaZ_def, Commute, SemiconjBy, siteOp_mul, siteOp_mul,
       commute_zRot2_pauliZ.eq]
-  · exact commute_siteOp_of_ne (Ne.symm hki) zRot2 pauliZ
+  · rw [zRotSite_def, sigmaZ_def]
+    exact commute_siteOp_of_ne (Ne.symm hki) zRot2 pauliZ
 
 /-- `zRotSite L i` commutes with every single-site operator supported at $k \neq i$. -/
 lemma commute_zRotSite_of_ne {L : ℕ} {i k : Fin L} (hki : k ≠ i)
@@ -634,8 +924,9 @@ lemma zRotSite_conj_siteOp_of_ne {L : ℕ} {i k : Fin L} (hki : k ≠ i)
     Matrix.mul_one]
 
 private lemma zRotSite_conj_sigmaX_of_ne {L : ℕ} {i k : Fin L} (hki : k ≠ i) :
-    zRotSite L i * sigmaX L k * (zRotSite L i)ᴴ = sigmaX L k :=
-  zRotSite_conj_siteOp_of_ne hki pauliX
+    zRotSite L i * sigmaX L k * (zRotSite L i)ᴴ = sigmaX L k := by
+  rw [sigmaX_def]
+  exact zRotSite_conj_siteOp_of_ne hki pauliX
 
 /-- Conjugation by `zRotSite L i` transforms $\sigma_i^y \mapsto \sigma_i^x$. -/
 lemma zRotSite_conj_sigmaY (L : ℕ) (i : Fin L) :
@@ -657,37 +948,20 @@ lemma zRotSite_eq_exp (L : ℕ) (i : Fin L) :
         NormedSpace.exp ((Complex.I * (Real.pi / 4)) • sigmaZ L i) := by
   rw [zRotSite_def, zRot2_eq_exp, siteOp_smul, sigmaZ_def, ← exp_siteOp, siteOp_smul]
 
-/-- Duality defect Hamiltonian in the Oshikawa–Affleck missing-field $\sigma_j^x \sigma_{j+1}^x$
-convention obtained from `dualityDefectHamiltonian` by a local $\pi/2$ $z$-rotation on site
-$j + 1$: the defect bond carries $-b \sigma_j^x \sigma_{j+1}^x$, the transverse field at site
-$j + 1$ is absent, and if $j + 1 < L - 1$ the adjacent bond $(j+1, j+2)$ carries
+/-- Conjugating `dualityDefectHamiltonian L j b` by the local $z$-rotation unitary on site
+`bondRight j` maps the defect bond to $-b \sigma_j^x \sigma_{j+1}^x$, eliminates the transverse
+field on site $j + 1$, and mutates an adjacent $(j+1, j+2)$ bond (if present) to
 $+\sigma_{j+1}^y \sigma_{j+2}^x$. -/
-def dualityDefectHamiltonianOA (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
-    Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ :=
-  - (∑ i ∈ Finset.univ.erase j,
-      (if i.1 = j.1 + 1 then -sigmaY L (bondLeft i) else sigmaX L (bondLeft i)) *
-        sigmaX L (bondRight i)) -
-    (∑ i ∈ Finset.univ.erase (bondRight j), sigmaZ L i) -
-    b • (sigmaX L (bondLeft j) * sigmaX L (bondRight j))
-
-/-- Definitional expansion of `dualityDefectHamiltonianOA`. -/
-lemma dualityDefectHamiltonianOA_def (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
-    dualityDefectHamiltonianOA L j b =
+theorem zRotSite_conj_dualityDefectHamiltonian (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
+    zRotSite L (bondRight j) * dualityDefectHamiltonian L j b * (zRotSite L (bondRight j))ᴴ =
       - (∑ i ∈ Finset.univ.erase j,
           (if i.1 = j.1 + 1 then -sigmaY L (bondLeft i) else sigmaX L (bondLeft i)) *
             sigmaX L (bondRight i)) -
         (∑ i ∈ Finset.univ.erase (bondRight j), sigmaZ L i) -
-        b • (sigmaX L (bondLeft j) * sigmaX L (bondRight j)) := rfl
-
-/-- Conjugating `dualityDefectHamiltonian L j b` by the local $z$-rotation unitary on site
-`j.succ` yields `dualityDefectHamiltonianOA L j b` (with defect coupling
-$-b \sigma_j^x \sigma_{j+1}^x$ and missing transverse field on site $j + 1$). -/
-theorem zRotSite_conj_dualityDefectHamiltonian (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
-    zRotSite L (bondRight j) * dualityDefectHamiltonian L j b * (zRotSite L (bondRight j))ᴴ =
-      dualityDefectHamiltonianOA L j b := by
+        b • (sigmaX L (bondLeft j) * sigmaX L (bondRight j)) := by
   let s : Fin L := bondRight j
   have hU : (zRotSite L s)ᴴ * zRotSite L s = 1 := zRotSite_conjTranspose_mul L s
-  rw [dualityDefectHamiltonian_def, dualityDefectHamiltonianOA_def]
+  rw [dualityDefectHamiltonian_def]
   simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.neg_mul, Matrix.mul_neg, Matrix.smul_mul,
     Matrix.mul_smul, Finset.sum_mul, Finset.mul_sum]
   have hbond :
@@ -737,43 +1011,7 @@ theorem zRotSite_conj_dualityDefectHamiltonian_last {L : ℕ} (j : Fin (L - 1))
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     have hne : i.1 ≠ j.1 + 1 := by omega
     rw [ite_eq_right hne]
-  rw [zRotSite_conj_dualityDefectHamiltonian, dualityDefectHamiltonianOA_def, hbond]
-
-/-- The Oshikawa–Affleck duality defect Hamiltonian is Hermitian for every real $b$. -/
-lemma isHermitian_dualityDefectHamiltonianOA (L : ℕ) (j : Fin (L - 1)) (b : ℝ) :
-    (dualityDefectHamiltonianOA L j b).IsHermitian := by
-  let s : Fin L := bondRight j
-  have hU : (zRotSite L s)ᴴ * zRotSite L s = 1 := zRotSite_conjTranspose_mul L s
-  have heq : (dualityDefectHamiltonianOA L j b : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) =
-      zRotSite L s * dualityDefectHamiltonian L j b * (zRotSite L s)ᴴ := by
-    simpa using (zRotSite_conj_dualityDefectHamiltonian L j b).symm
-  rw [heq]
-  exact (Matrix.isHermitian_conj_iff_of_conjTranspose_mul_self hU).mpr
-    (isHermitian_dualityDefectHamiltonian L j b)
-
-/-- The two duality defect conventions have identical Gibbs free energy for all $b \in \mathbb{C}$
-and $\varepsilon \in \mathbb{R}$. -/
-theorem gibbsFreeEnergy_dualityDefectHamiltonianOA (L : ℕ) (j : Fin (L - 1)) (b : ℂ) (ε : ℝ) :
-    Matrix.gibbsFreeEnergy (dualityDefectHamiltonianOA L j b) ε =
-      Matrix.gibbsFreeEnergy (dualityDefectHamiltonian L j b) ε := by
-  let s : Fin L := bondRight j
-  rw [← zRotSite_conj_dualityDefectHamiltonian L j b]
-  exact gibbsFreeEnergy_conj_of_unitary
-    (zRotSite_mul_conjTranspose L s) (zRotSite_conjTranspose_mul L s)
-    (dualityDefectHamiltonian L j b) ε
-
-/-- The two duality defect conventions have identical thermal von Neumann entropy for all
-$b \in \mathbb{C}$ and $\varepsilon \in \mathbb{R}$. -/
-theorem vonNeumannEntropy_gibbsDensity_dualityDefectHamiltonianOA
-    (L : ℕ) (j : Fin (L - 1)) (b : ℂ) (ε : ℝ) :
-    (Matrix.gibbsDensity (dualityDefectHamiltonianOA L j b) ε).vonNeumannEntropy =
-      (Matrix.gibbsDensity (dualityDefectHamiltonian L j b) ε).vonNeumannEntropy := by
-  let s : Fin L := bondRight j
-  rw [← zRotSite_conj_dualityDefectHamiltonian L j b,
-    gibbsDensity_conj_of_unitary (zRotSite_mul_conjTranspose L s) (zRotSite_conjTranspose_mul L s)
-      (dualityDefectHamiltonian L j b) ε]
-  exact Matrix.vonNeumannEntropy_conj_of_conjTranspose_mul_self
-    (zRotSite_conjTranspose_mul L s) _
+  rw [zRotSite_conj_dualityDefectHamiltonian, hbond]
 
 end DualityDefectRotation
 

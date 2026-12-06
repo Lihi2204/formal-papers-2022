@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Battarbee, Delaram Kahrobaei,
    Siamak F. Shahandashti, "Semidirect Product Key Exchange: the State of Play",
-   arXiv:2202.05178, https://arxiv.org/abs/2202.05178. Original paper copyright (c) 2022 the
+   arXiv:2202.05178v1, https://arxiv.org/abs/2202.05178v1. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # The Telescoping Equality, MAKE Cryptanalysis, and MOBS Cryptanalysis
 
 This module formalizes Section 3.4 of
-*Semidirect Product Key Exchange: the State of Play* (`arXiv:2202.05178`, `main.tex:149-180`):
+*Semidirect Product Key Exchange: the State of Play* (`arXiv:2202.05178v1`, `main.tex:149-180`):
 
 - **Section 3.4.1 (`main.tex:150-162`)**:
   - Counterexample to the literal equation in `main.tex:154` (`monico_literal_identity_false`) and

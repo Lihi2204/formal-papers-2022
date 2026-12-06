@@ -59,7 +59,7 @@ abbrev inc (G : RegGraph Δ X E) (x : X) (e : E) : Prop :=
   (x, e) ∈ G.halfEdges
 
 @[simp] lemma inc_def (G : RegGraph Δ X E) (x : X) (e : E) :
-    G.inc x e ↔ (x, e) ∈ G.halfEdges := Iff.rfl
+    G.inc x e ↔ (x, e) ∈ G.halfEdges := by rfl
 
 /-- A half-edge of `G` is a pair `(x, e) ∈ X × E` with `G.inc x e`. -/
 abbrev HalfEdge (G : RegGraph Δ X E) := {p : X × E // G.inc p.1 p.2}
@@ -72,8 +72,9 @@ lemma incidentEdges_def (G : RegGraph Δ X E) (x : X) :
     G.incidentEdges x = (G.incidentEdges_finite x).toFinset := by rfl
 
 @[simp] lemma mem_incidentEdges (G : RegGraph Δ X E) {x : X} {e : E} :
-    e ∈ G.incidentEdges x ↔ G.inc x e :=
-  Set.Finite.mem_toFinset _
+    e ∈ G.incidentEdges x ↔ G.inc x e := by
+  show e ∈ G.incidentEdges x ↔ G.inc x e
+  exact Set.Finite.mem_toFinset _
 
 @[simp] lemma card_incidentEdges (G : RegGraph Δ X E) (x : X) :
     (G.incidentEdges x).card = Δ := by
@@ -88,8 +89,9 @@ lemma endpoints_def (G : RegGraph Δ X E) (e : E) :
     G.endpoints e = (G.endpoints_finite e).toFinset := by rfl
 
 @[simp] lemma mem_endpoints (G : RegGraph Δ X E) {e : E} {x : X} :
-    x ∈ G.endpoints e ↔ G.inc x e :=
-  Set.Finite.mem_toFinset _
+    x ∈ G.endpoints e ↔ G.inc x e := by
+  show x ∈ G.endpoints e ↔ G.inc x e
+  exact Set.Finite.mem_toFinset _
 
 lemma card_endpoints (G : RegGraph Δ X E) (e : E) :
     (G.endpoints e).card = 1 ∨ (G.endpoints e).card = 2 := by
@@ -101,7 +103,7 @@ def IsTrueEdge (G : RegGraph Δ X E) (e : E) : Prop :=
   (G.endpoints e).card = 2
 
 lemma isTrueEdge_iff (G : RegGraph Δ X E) {e : E} :
-    G.IsTrueEdge e ↔ (G.endpoints e).card = 2 := Iff.rfl
+    G.IsTrueEdge e ↔ (G.endpoints e).card = 2 := by rfl
 
 lemma isTrueEdge_iff_exists_ne (G : RegGraph Δ X E) {e : E} :
     G.IsTrueEdge e ↔ ∃ x y : X, x ≠ y ∧ G.inc x e ∧ G.inc y e := by
@@ -131,7 +133,7 @@ def IsVirtualEdge (G : RegGraph Δ X E) (e : E) : Prop :=
   (G.endpoints e).card = 1
 
 lemma isVirtualEdge_iff (G : RegGraph Δ X E) {e : E} :
-    G.IsVirtualEdge e ↔ (G.endpoints e).card = 1 := Iff.rfl
+    G.IsVirtualEdge e ↔ (G.endpoints e).card = 1 := by rfl
 
 lemma isVirtualEdge_iff_not_isTrueEdge (G : RegGraph Δ X E) {e : E} :
     G.IsVirtualEdge e ↔ ¬ G.IsTrueEdge e := by
@@ -150,19 +152,21 @@ def toSimpleGraph (G : RegGraph Δ X E) : SimpleGraph X where
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
 @[simp] lemma toSimpleGraph_adj (G : RegGraph Δ X E) {x y : X} :
-    G.toSimpleGraph.Adj x y ↔ x ≠ y ∧ ∃ e : E, G.inc x e ∧ G.inc y e := Iff.rfl
+    G.toSimpleGraph.Adj x y ↔ x ≠ y ∧ ∃ e : E, G.inc x e ∧ G.inc y e := by rfl
 
 /-- The unique true edge joining two adjacent vertices in `G.toSimpleGraph`. -/
 noncomputable def edgeOfAdj (G : RegGraph Δ X E) {x y : X} (h : G.toSimpleGraph.Adj x y) : E :=
   Classical.choose h.2
 
 lemma edgeOfAdj_inc_left (G : RegGraph Δ X E) {x y : X} (h : G.toSimpleGraph.Adj x y) :
-    G.inc x (G.edgeOfAdj h) :=
-  (Classical.choose_spec h.2).1
+    G.inc x (G.edgeOfAdj h) := by
+  show G.inc x (G.edgeOfAdj h)
+  exact (Classical.choose_spec h.2).1
 
 lemma edgeOfAdj_inc_right (G : RegGraph Δ X E) {x y : X} (h : G.toSimpleGraph.Adj x y) :
-    G.inc y (G.edgeOfAdj h) :=
-  (Classical.choose_spec h.2).2
+    G.inc y (G.edgeOfAdj h) := by
+  show G.inc y (G.edgeOfAdj h)
+  exact (Classical.choose_spec h.2).2
 
 lemma edgeOfAdj_unique (G : RegGraph Δ X E) {x y : X} (h : G.toSimpleGraph.Adj x y)
     {e : E} (hx : G.inc x e) (hy : G.inc y e) : e = G.edgeOfAdj h :=
@@ -247,7 +251,7 @@ def IsTrulyRegular (G : RegGraph Δ X E) : Prop :=
   ∀ x : X, G.deg x = Δ
 
 lemma isTrulyRegular_iff (G : RegGraph Δ X E) :
-    G.IsTrulyRegular ↔ ∀ x : X, G.deg x = Δ := Iff.rfl
+    G.IsTrulyRegular ↔ ∀ x : X, G.deg x = Δ := by rfl
 
 lemma isTrulyRegular_iff_no_virtual (G : RegGraph Δ X E) :
     G.IsTrulyRegular ↔ ∀ e : E, G.IsTrueEdge e := by
@@ -315,13 +319,13 @@ lemma isTrulyRegular_iff_no_virtual (G : RegGraph Δ X E) :
 def IsAcyclic (G : RegGraph Δ X E) : Prop :=
   G.toSimpleGraph.IsAcyclic
 
-lemma isAcyclic_iff (G : RegGraph Δ X E) : G.IsAcyclic ↔ G.toSimpleGraph.IsAcyclic := Iff.rfl
+lemma isAcyclic_iff (G : RegGraph Δ X E) : G.IsAcyclic ↔ G.toSimpleGraph.IsAcyclic := by rfl
 
 /-- Connectivity of a `Δ`-regular graph. -/
 def IsConnected (G : RegGraph Δ X E) : Prop :=
   G.toSimpleGraph.Connected
 
-lemma isConnected_iff (G : RegGraph Δ X E) : G.IsConnected ↔ G.toSimpleGraph.Connected := Iff.rfl
+lemma isConnected_iff (G : RegGraph Δ X E) : G.IsConnected ↔ G.toSimpleGraph.Connected := by rfl
 
 /-- Directed edges (ordered adjacent pairs) of a simple graph. -/
 abbrev DirectedEdge (G : SimpleGraph X) := {p : X × X // G.Adj p.1 p.2}
@@ -332,7 +336,7 @@ def IsTrulyRegularSimpleGraph (Δ : ℕ) (G : SimpleGraph X) : Prop :=
 
 lemma isTrulyRegularSimpleGraph_iff (Δ : ℕ) (G : SimpleGraph X) :
     IsTrulyRegularSimpleGraph Δ G ↔
-      ∀ x : X, (G.neighborSet x).Finite ∧ (G.neighborSet x).ncard = Δ := Iff.rfl
+      ∀ x : X, (G.neighborSet x).Finite ∧ (G.neighborSet x).ncard = Δ := by rfl
 
 lemma isTrulyRegularSimpleGraph_of_isTrulyRegular {G : RegGraph Δ X E} (h : G.IsTrulyRegular) :
     IsTrulyRegularSimpleGraph Δ G.toSimpleGraph :=
@@ -431,6 +435,7 @@ lemma halfEdgeEquivDirectedEdge_symm_apply (G : RegGraph Δ X E) (hreg : G.IsTru
 lemma halfEdgeEquivDirectedEdge_fst (G : RegGraph Δ X E) (hreg : G.IsTrulyRegular)
     (he : G.HalfEdge) : ((G.halfEdgeEquivDirectedEdge hreg) he).1.1 = he.1.1 := by
   classical
+  show ((G.halfEdgeEquivDirectedEdge hreg) he).1.1 = he.1.1
   dsimp only [halfEdgeEquivDirectedEdge, Equiv.coe_fn_mk]
   split_ifs <;> rfl
 
@@ -476,8 +481,8 @@ noncomputable def vertexColors (G : RegGraph Δ X E) (c : G.HalfEdge → Λ) (x 
 
 lemma vertexColors_def (G : RegGraph Δ X E) (c : G.HalfEdge → Λ) (x : X) :
     vertexColors G c x =
-      (G.incidentEdges x).attach.val.map fun ⟨e, he⟩ ↦ c ⟨(x, e), (G.mem_incidentEdges).mp he⟩ := by
-  rfl
+      (G.incidentEdges x).attach.val.map fun ⟨e, he⟩ ↦ c ⟨(x, e), (G.mem_incidentEdges).mp he⟩ :=
+  by rfl
 
 lemma mem_vertexColors (G : RegGraph Δ X E) (c : G.HalfEdge → Λ) (x : X) {σ : Λ} :
     σ ∈ vertexColors G c x ↔ ∃ (e : E) (h : G.inc x e), c ⟨(x, e), h⟩ = σ := by
@@ -546,7 +551,7 @@ lemma isColoring_iff (P : LCL Δ Λ) (G : RegGraph Δ X E) (c : G.HalfEdge → �
     P.IsColoring G c ↔
       (∀ x : X, vertexColors G c x ∈ P.V) ∧
       (∀ (e : E) (x y : X) (hx : G.inc x e) (hy : G.inc y e), x ≠ y →
-        ({c ⟨(x, e), hx⟩, c ⟨(y, e), hy⟩} : Multiset Λ) ∈ P.E) := Iff.rfl
+        ({c ⟨(x, e), hx⟩, c ⟨(y, e), hy⟩} : Multiset Λ) ∈ P.E) := by rfl
 
 /-- The size-`Δ` multiset of colors on outgoing directed edges at `x` in a truly `Δ`-regular
 simple graph `G`. -/
@@ -623,6 +628,7 @@ lemma sgVertexColors_eq_map_of_bij (G : SimpleGraph X)
 lemma card_sgVertexColors (G : SimpleGraph X) (hreg : RegGraph.IsTrulyRegularSimpleGraph Δ G)
     (c : RegGraph.DirectedEdge G → Λ) (x : X) :
     (sgVertexColors G hreg.finite_neighborSet c x).card = Δ := by
+  show (sgVertexColors G hreg.finite_neighborSet c x).card = Δ
   simp only [sgVertexColors, Multiset.card_map, Finset.card_val, Finset.card_attach]
   rw [← Set.ncard_eq_toFinset_card _ (hreg.finite_neighborSet x), hreg.ncard_neighborSet x]
 
@@ -638,7 +644,7 @@ lemma isSimpleGraphColoring_iff (P : LCL Δ Λ) (G : SimpleGraph X)
     P.IsSimpleGraphColoring G hreg c ↔
       (∀ x : X, sgVertexColors G hreg.finite_neighborSet c x ∈ P.V) ∧
       (∀ (x y : X) (h : G.Adj x y),
-        ({c ⟨(x, y), h⟩, c ⟨(y, x), h.symm⟩} : Multiset Λ) ∈ P.E) := Iff.rfl
+        ({c ⟨(x, y), h⟩, c ⟨(y, x), h.symm⟩} : Multiset Λ) ∈ P.E) := by rfl
 
 end LCL
 
@@ -653,7 +659,7 @@ def IsBorelColoring {X Λ : Type*} [MeasurableSpace X] (G : SimpleGraph X)
 lemma isBorelColoring_iff {X Λ : Type*} [MeasurableSpace X] (G : SimpleGraph X)
     (c : RegGraph.DirectedEdge G → Λ) :
     IsBorelColoring G c ↔
-      ∀ σ : Λ, MeasurableSet {p : X × X | ∃ h : G.Adj p.1 p.2, c ⟨p, h⟩ = σ} := Iff.rfl
+      ∀ σ : Λ, MeasurableSet {p : X × X | ∃ h : G.Adj p.1 p.2, c ⟨p, h⟩ = σ} := by rfl
 
 /-- A directed-edge coloring `c` on a topological simple graph `G` is continuous (for discrete `Λ`)
 if every color fiber is open in the subspace topology on `DirectedEdge G`. -/
@@ -663,7 +669,7 @@ def IsContinuousColoring {X Λ : Type*} [TopologicalSpace X] (G : SimpleGraph X)
 
 lemma isContinuousColoring_iff {X Λ : Type*} [TopologicalSpace X] (G : SimpleGraph X)
     (c : RegGraph.DirectedEdge G → Λ) :
-    IsContinuousColoring G c ↔ ∀ σ : Λ, IsOpen (c ⁻¹' {σ}) := Iff.rfl
+    IsContinuousColoring G c ↔ ∀ σ : Λ, IsOpen (c ⁻¹' {σ}) := by rfl
 
 /-- `P ∈ BAIRE` (Definition 3(1)): every acyclic Borel truly `Δ`-regular graph on a Polish space
 admits a Borel `P`-coloring off a `G`-invariant meager Borel subset of vertices. -/
@@ -685,7 +691,7 @@ lemma inBAIRE_iff {Δ : ℕ} {Λ : Type*} (P : LCL Δ Λ) :
           ∃ (hregM : RegGraph.IsTrulyRegularSimpleGraph Δ (G.induce Mᶜ))
             (c : RegGraph.DirectedEdge (G.induce Mᶜ) → Λ),
             IsBorelColoring (G.induce Mᶜ) c ∧ P.IsSimpleGraphColoring (G.induce Mᶜ) hregM c :=
-  Iff.rfl
+  by rfl
 
 /-- `P ∈ CONTINUOUS` (Definition 3(2)): every acyclic continuous truly `Δ`-regular graph on a
 zero-dimensional Polish space admits a continuous `P`-coloring. -/
@@ -702,7 +708,7 @@ lemma inCONTINUOUS_iff {Δ : ℕ} {Λ : Type*} (P : LCL Δ Λ) :
         (G : SimpleGraph X) (hreg : RegGraph.IsTrulyRegularSimpleGraph Δ G),
         G.IsAcyclic → G.IsContinuousGraph →
         ∃ c : RegGraph.DirectedEdge G → Λ,
-          IsContinuousColoring G c ∧ P.IsSimpleGraphColoring G hreg c := Iff.rfl
+          IsContinuousColoring G c ∧ P.IsSimpleGraphColoring G hreg c := by rfl
 
 /-- A computable `Δ`-regular graph (Definition 3(3)), represented on computable subsets `V, E ⊆ ℕ`
 (canonically identified with `HF` via Ackermann coding) with computable incidence relation. -/
@@ -731,7 +737,7 @@ lemma isComputableColoring_iff {Δ : ℕ} {Λ : Type*} (G : ComputableRegGraph �
     IsComputableColoring G c ↔
       ∀ σ : Λ, ComputablePred (fun p : ℕ × ℕ ↦
         ∃ (hx : p.1 ∈ G.V) (he : p.2 ∈ G.E) (h : G.graph.inc ⟨p.1, hx⟩ ⟨p.2, he⟩),
-          c ⟨(⟨p.1, hx⟩, ⟨p.2, he⟩), h⟩ = σ) := Iff.rfl
+          c ⟨(⟨p.1, hx⟩, ⟨p.2, he⟩), h⟩ = σ) := by rfl
 
 /-- The degree function of a computable `Δ`-regular graph extended by `0` outside `G.V`. -/
 noncomputable def ComputableRegGraph.degNat {Δ : ℕ} (G : ComputableRegGraph Δ) (x : ℕ) : ℕ := by
@@ -741,11 +747,13 @@ noncomputable def ComputableRegGraph.degNat {Δ : ℕ} (G : ComputableRegGraph �
 lemma ComputableRegGraph.degNat_of_mem {Δ : ℕ} (G : ComputableRegGraph Δ) {x : ℕ} (hx : x ∈ G.V) :
     G.degNat x = G.graph.deg ⟨x, hx⟩ := by
   classical
+  show G.degNat x = G.graph.deg ⟨x, hx⟩
   simp only [degNat, dite_eq_left hx]
 
 lemma ComputableRegGraph.degNat_of_notMem {Δ : ℕ} (G : ComputableRegGraph Δ) {x : ℕ}
     (hx : x ∉ G.V) : G.degNat x = 0 := by
   classical
+  show G.degNat x = 0
   simp only [degNat, dite_eq_right hx]
 
 /-- A computable `Δ`-regular graph is highly computable (Definition 3(4)) if its degree function
@@ -754,7 +762,7 @@ def ComputableRegGraph.IsHighlyComputable {Δ : ℕ} (G : ComputableRegGraph Δ)
   Computable G.degNat
 
 lemma ComputableRegGraph.isHighlyComputable_iff {Δ : ℕ} (G : ComputableRegGraph Δ) :
-    G.IsHighlyComputable ↔ Computable G.degNat := Iff.rfl
+    G.IsHighlyComputable ↔ Computable G.degNat := by rfl
 
 lemma ComputableRegGraph.isHighlyComputable_of_isTrulyRegular {Δ : ℕ} (G : ComputableRegGraph Δ)
     (hreg : G.graph.IsTrulyRegular) : G.IsHighlyComputable := by
@@ -779,7 +787,7 @@ def InCOMPUTABLE {Δ : ℕ} {Λ : Type*} (P : LCL Δ Λ) : Prop :=
 lemma inCOMPUTABLE_iff {Δ : ℕ} {Λ : Type*} (P : LCL Δ Λ) :
     InCOMPUTABLE P ↔
       ∀ G : ComputableRegGraph Δ, G.graph.IsAcyclic →
-        ∃ c : G.graph.HalfEdge → Λ, IsComputableColoring G c ∧ P.IsColoring G.graph c := Iff.rfl
+        ∃ c : G.graph.HalfEdge → Λ, IsComputableColoring G c ∧ P.IsColoring G.graph c := by rfl
 
 /-- `P ∈ HCOMP` (Definition 3(4)): every highly computable acyclic `Δ`-regular graph admits a
 computable `P`-coloring. -/
@@ -790,7 +798,7 @@ def InHCOMP {Δ : ℕ} {Λ : Type*} (P : LCL Δ Λ) : Prop :=
 lemma inHCOMP_iff {Δ : ℕ} {Λ : Type*} (P : LCL Δ Λ) :
     InHCOMP P ↔
       ∀ G : ComputableRegGraph Δ, G.IsHighlyComputable → G.graph.IsAcyclic →
-        ∃ c : G.graph.HalfEdge → Λ, IsComputableColoring G c ∧ P.IsColoring G.graph c := Iff.rfl
+        ∃ c : G.graph.HalfEdge → Λ, IsComputableColoring G c ∧ P.IsColoring G.graph c := by rfl
 
 /-! ### Section 4: `Δ`-Regular Paths and Fullness (Definition 6, `def:full`) -/
 
@@ -963,7 +971,7 @@ def regPath {Δ : ℕ} (hΔ : 2 ≤ Δ) (l : ℕ) : RegGraph Δ (Fin (l + 1)) (R
         · exact False.elim (hxy hy₁.symm)
 
 lemma regPath_inc {Δ : ℕ} (hΔ : 2 ≤ Δ) (l : ℕ) (i : Fin (l + 1)) (e : RegPathEdge Δ l) :
-    (regPath hΔ l).inc i e ↔ ∃ k : Fin Δ, regPathPortEdge i k = e := Iff.rfl
+    (regPath hΔ l).inc i e ↔ ∃ k : Fin Δ, regPathPortEdge i k = e := by rfl
 
 lemma regPath_inc_port {Δ : ℕ} (hΔ : 2 ≤ Δ) (l : ℕ) (i : Fin (l + 1)) (k : Fin Δ) :
     (regPath hΔ l).inc i (regPathPortEdge i k) := ⟨k, rfl⟩
@@ -1040,21 +1048,21 @@ lemma isLFullSet_iff {Δ : ℕ} (hΔ : 2 ≤ Δ) {Λ : Type*} (P : LCL Δ Λ) (l
         ∃ c : (regPath hΔ m).HalfEdge → Λ,
           (∀ h : (regPath hΔ m).HalfEdge, h.1.1 = 0 ∨ h.1.1 = Fin.last m → c h = c₀ h) ∧
           P.IsColoring (regPath hΔ m) c ∧
-          ∀ z : Fin (m + 1), LCL.vertexColors (regPath hΔ m) c z ∈ V' := Iff.rfl
+          ∀ z : Fin (m + 1), LCL.vertexColors (regPath hΔ m) c z ∈ V' := by rfl
 
 /-- `P` is `l`-full if it admits a nonempty `l`-full subset `V' ⊆ P.V`. -/
 def IsLFull {Δ : ℕ} (hΔ : 2 ≤ Δ) {Λ : Type*} (P : LCL Δ Λ) (l : ℕ) : Prop :=
   ∃ V' : Set (Multiset Λ), V'.Nonempty ∧ IsLFullSet hΔ P l V'
 
 lemma isLFull_iff {Δ : ℕ} (hΔ : 2 ≤ Δ) {Λ : Type*} (P : LCL Δ Λ) (l : ℕ) :
-    IsLFull hΔ P l ↔ ∃ V' : Set (Multiset Λ), V'.Nonempty ∧ IsLFullSet hΔ P l V' := Iff.rfl
+    IsLFull hΔ P l ↔ ∃ V' : Set (Multiset Λ), V'.Nonempty ∧ IsLFullSet hΔ P l V' := by rfl
 
 /-- `P` is full if it is `l`-full for some `l`. -/
 def IsFull {Δ : ℕ} (hΔ : 2 ≤ Δ) {Λ : Type*} (P : LCL Δ Λ) : Prop :=
   ∃ l : ℕ, IsLFull hΔ P l
 
 lemma isFull_iff {Δ : ℕ} (hΔ : 2 ≤ Δ) {Λ : Type*} (P : LCL Δ Λ) :
-    IsFull hΔ P ↔ ∃ l : ℕ, ∃ V' : Set (Multiset Λ), V'.Nonempty ∧ IsLFullSet hΔ P l V' := Iff.rfl
+    IsFull hΔ P ↔ ∃ l : ℕ, ∃ V' : Set (Multiset Λ), V'.Nonempty ∧ IsLFullSet hΔ P l V' := by rfl
 
 /-! ### Section 5: Computable Toasts (Definition 8, `def:toast`) -/
 
@@ -1077,7 +1085,7 @@ lemma isComputableToast_iff {Δ : ℕ} (G : ComputableRegGraph Δ) (l : ℕ)
           L.toFinset.attach.map
             ⟨fun (p : {x : ℕ // x ∈ L.toFinset}) ↦ (⟨p.1, hs p.1 p.2⟩ : {x : ℕ // x ∈ G.V}),
              fun _ _ h ↦ Subtype.ext (congrArg (Subtype.val : {x : ℕ // x ∈ G.V} → ℕ) h)⟩ ∈ 𝒞) :=
-  Iff.rfl
+  by rfl
 
 /-! ### Section 6: Greedy LCLs (Definition 13, `def:greedy`) -/
 
@@ -1256,7 +1264,7 @@ def regStar {Δ : ℕ} (hΔ : 2 ≤ Δ) (k : ℕ) (hk : k ≤ Δ) :
 
 lemma regStar_inc {Δ : ℕ} (hΔ : 2 ≤ Δ) (k : ℕ) (hk : k ≤ Δ)
     (v : Option (Fin k)) (e : RegStarEdge Δ k) :
-    (regStar hΔ k hk).inc v e ↔ ∃ p : Fin Δ, regStarPortEdge v p = e := Iff.rfl
+    (regStar hΔ k hk).inc v e ↔ ∃ p : Fin Δ, regStarPortEdge v p = e := by rfl
 
 lemma regStar_inc_port {Δ : ℕ} (hΔ : 2 ≤ Δ) (k : ℕ) (hk : k ≤ Δ)
     (v : Option (Fin k)) (p : Fin Δ) :
@@ -1372,14 +1380,14 @@ lemma isGreedySet_iff {Δ : ℕ} (hΔ : 2 ≤ Δ) {Λ : Type*} (P : LCL Δ Λ) (
           (∀ i : Fin k, c (regStarLeafHalfEdge hΔ k hk i) = pre i) ∧
           P.IsColoring (regStar hΔ k hk) c ∧
           ∀ (e : RegStarEdge Δ k) (he : (regStar hΔ k hk).inc none e),
-            (regStar hΔ k hk).IsVirtualEdge e → c ⟨(none, e), he⟩ ∈ S := Iff.rfl
+            (regStar hΔ k hk).IsVirtualEdge e → c ⟨(none, e), he⟩ ∈ S := by rfl
 
 /-- `P` is greedy if it admits some greedy subset `S ⊆ Λ` (Definition 13, `def:greedy`). -/
 def IsGreedy {Δ : ℕ} (hΔ : 2 ≤ Δ) {Λ : Type*} (P : LCL Δ Λ) : Prop :=
   ∃ S : Set Λ, IsGreedySet hΔ P S
 
 lemma isGreedy_iff {Δ : ℕ} (hΔ : 2 ≤ Δ) {Λ : Type*} (P : LCL Δ Λ) :
-    IsGreedy hΔ P ↔ ∃ S : Set Λ, IsGreedySet hΔ P S := Iff.rfl
+    IsGreedy hΔ P ↔ ∃ S : Set Λ, IsGreedySet hΔ P S := by rfl
 
 /-! ### Section 7: Homomorphism LCLs (Definition 20, `def:hom`) -/
 
@@ -1392,9 +1400,9 @@ def homLCL (Δ : ℕ) {V : Type*} (H : SimpleGraph V) : LCL Δ V where
   E_card := by rintro m ⟨u, v, _, rfl⟩; simp
 
 @[simp] lemma mem_homLCL_V {Δ : ℕ} {V : Type*} {H : SimpleGraph V} {m : Multiset V} :
-    m ∈ (homLCL Δ H).V ↔ ∃ v : V, m = Multiset.replicate Δ v := Iff.rfl
+    m ∈ (homLCL Δ H).V ↔ ∃ v : V, m = Multiset.replicate Δ v := by rfl
 
 @[simp] lemma mem_homLCL_E {Δ : ℕ} {V : Type*} {H : SimpleGraph V} {m : Multiset V} :
-    m ∈ (homLCL Δ H).E ↔ ∃ u v : V, H.Adj u v ∧ m = ({u, v} : Multiset V) := Iff.rfl
+    m ∈ (homLCL Δ H).E ↔ ∃ u v : V, H.Adj u v ∧ m = ({u, v} : Multiset V) := by rfl
 
 end Papers.arxiv_2208_06689

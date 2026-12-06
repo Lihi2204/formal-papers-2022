@@ -23,13 +23,13 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 This module constructs explicit 1D smooth strongly convex instances satisfying all standing,
 mixture-dominance, smoothness, location-scale, and finite-variance assumptions of
-`arXiv:2204.08281v1`, witnessing discrepancies in the printed bounds of Lemma 7, Theorem 2, and
+`arXiv:2204.08281v1`, witnessing discrepancies in the printed bounds of Lemma 3, Theorem 2, and
 Corollary 2, proved under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2204_08281.exists_counterexample_lemma_bounded_gradient`: standing-assumption-
-  compliant 1D counterexample to the printed gradient-bias bound of Lemma 7.
+  compliant 1D counterexample to the printed gradient-bias bound of Lemma 3.
 - `Papers.arxiv_2204_08281.exists_counterexample_thm_fo_convergence`: standing-assumption-
   compliant 1D counterexample to the printed one-epoch contraction of Theorem 2.
 - `Papers.arxiv_2204_08281.exists_counterexample_cor_main_fo`,
@@ -40,7 +40,7 @@ Corollary 2, proved under standard Lean axioms.
 ## Source correspondence
 
 - Section 3.2 & Appendix C (`results_empirical.tex:92–99`, `120–138`,
-  `2022aaai_final.tex:460–568`): counterexamples to the unamended statements of Lemma 7,
+  `2022aaai_final.tex:460–568`): counterexamples to the unamended statements of Lemma 3,
   Theorem 2, and Corollary 2.
 -/
 
@@ -55,7 +55,7 @@ namespace Papers.arxiv_2204_08281
 
 section Counterexamples
 
-/-! ### 5. 1D smooth strongly convex family for Lemma 7 / Theorem 2 / Corollary 2 counterexamples -/
+/-! ### 5. 1D smooth strongly convex family for Lemma 3 / Theorem 2 / Corollary 2 counterexamples -/
 
 private noncomputable def foCePsi (t : ℝ) : ℝ := Real.log (Real.cosh t)
 
@@ -425,10 +425,12 @@ private lemma foCe_performativeOpt : performativeOpt foCeX foCeLoss foCeD = 0 :=
   have hx : 0 ≤ foCePsi (250 * x) := Real.log_nonneg (Real.one_le_cosh _)
   rw [mul_zero, h0, mul_zero]; positivity
 
-private lemma foCe_hasFiniteGradVariance (lam σ : ℝ) (hσ : 0 < σ) :
-    HasFiniteGradVariance foCeX lam foCeA foCeLoss σ := by
-  rw [hasFiniteGradVariance_iff]
-  refine ⟨hσ, fun p hp n x _ ↦ ?_⟩
+private lemma foCe_hasFiniteGradVariance {lam σ : ℝ} (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1)
+    (hσ : 0 < σ) (η : ℕ → ℝ) (n : ℕ → ℕ) (x₁ : ℝ) {p₀ : Measure ℝ}
+    (hp₀ : IsFiniteFirstMomentProb p₀) :
+    HasFiniteGradVariance foCeX lam foCeD foCeA foCeLoss η n x₁ p₀ σ := by
+  refine hasFiniteGradVariance_of_uniform hlam₀ hlam₁ foCe_standing.prob_D η n x₁ hp₀ hσ
+    fun p hp m x _ ↦ ?_
   have _ := hp.isProbabilityMeasure
   have hgx_const : ∀ z : ℝ, gradX foCeLoss x z = 4 * Real.tanh (250 * x) - 9 / 100 := fun z ↦ by
     rw [gradX_def]
@@ -436,15 +438,15 @@ private lemma foCe_hasFiniteGradVariance (lam σ : ℝ) (hσ : 0 < σ) :
   have hgz_const : ∀ z : ℝ, gradZ foCeLoss x z = 9 := fun z ↦ by
     rw [gradZ_def]
     simpa using (foCeLoss_gradZ x z).hasGradientAt.gradient
-  have hfg_const : ∀ z : ℝ, foGradEst lam n foCeA foCeLoss x z =
-      4 * Real.tanh (250 * x) - 9 / 100 + (1 - lam ^ n) * ((1 / 100 : ℝ) * 9) := fun z ↦ by
+  have hfg_const : ∀ z : ℝ, foGradEst lam m foCeA foCeLoss x z =
+      4 * Real.tanh (250 * x) - 9 / 100 + (1 - lam ^ m) * ((1 / 100 : ℝ) * 9) := fun z ↦ by
     rw [foGradEst_def, hgx_const z, hgz_const z, foCeA_adjoint_apply]; rfl
-  have hexp : foExpectedGrad lam n foCeA foCeLoss p x =
-      4 * Real.tanh (250 * x) - 9 / 100 + (1 - lam ^ n) * ((1 / 100 : ℝ) * 9) := by
+  have hexp : foExpectedGrad lam m foCeA foCeLoss p x =
+      4 * Real.tanh (250 * x) - 9 / 100 + (1 - lam ^ m) * ((1 / 100 : ℝ) * 9) := by
     rw [foExpectedGrad_def]
     simp only [hfg_const, integral_const, probReal_univ, one_smul]
-  have hint0 : ∫ z, ‖foGradEst lam n foCeA foCeLoss x z -
-      foExpectedGrad lam n foCeA foCeLoss p x‖ ^ 2 ∂p = 0 := by
+  have hint0 : ∫ z, ‖foGradEst lam m foCeA foCeLoss x z -
+      foExpectedGrad lam m foCeA foCeLoss p x‖ ^ 2 ∂p = 0 := by
     simp only [hfg_const, hexp, sub_self, norm_zero, sq, mul_zero, integral_zero]
   rw [hint0]
   exact sq_nonneg σ
@@ -458,7 +460,7 @@ theorem exists_counterexample_lemma_bounded_gradient :
       IsMixtureDominant X ℓ D ∧
       IsSmoothPerformativeRisk ℓ D G H ∧
       IsLocationScaleFamily D P A ∧
-      HasFiniteGradVariance X lam A ℓ σ ∧
+      HasFiniteGradVariance X lam D A ℓ (fun _ ↦ η₁) (fun _ ↦ n) x₁ p₀ σ ∧
       0 ≤ lam ∧ lam < 1 ∧ 0 < η₁ ∧ 1 ≤ n ∧ x₁ ∈ X ∧ IsFiniteFirstMomentProb p₀ ∧
       (let p₁ := transitionIter lam D n p₀ x₁
        let rhs := L * (lam ^ n * maxWasserstein1 X D p₀ +
@@ -470,7 +472,8 @@ theorem exists_counterexample_lemma_bounded_gradient :
     10, 1000, 980, 1 / 100, 10001 / 10, 250000, 1 / 50, 1 / 2, 1 / 2000, 1, 0, foCeD 0,
     foCeX_isDecisionSet, foCe_standing, by norm_num, foCe_isMixtureDominant,
     foCe_isSmoothPerformativeRisk, foCe_isLocationScale,
-    foCe_hasFiniteGradVariance (1 / 2) (1 / 50) (by norm_num),
+    foCe_hasFiniteGradVariance (by norm_num) (by norm_num) (by norm_num)
+      (fun _ ↦ 1 / 2000) (fun _ ↦ 1) 0 (foCe_standing.prob_D 0),
     by norm_num, by norm_num, by norm_num, le_rfl, ⟨by norm_num, by norm_num⟩,
     foCe_standing.prob_D 0, ?_⟩
   have hp0 : foCeD 0 = Measure.dirac 0 := by simp [foCeD]
@@ -630,7 +633,8 @@ theorem exists_counterexample_thm_fo_convergence :
       (hX : IsDecisionSet X r R) (hStand : StandingAssumptions X ℓ D L β ξ γ)
       (_ : 0 < ξ - 2 * γ * β) (_ : IsMixtureDominant X ℓ D)
       (_ : IsSmoothPerformativeRisk ℓ D G H) (hLS : IsLocationScaleFamily D P A)
-      (_ : HasFiniteGradVariance X lam A ℓ σ) (hlam₀ : 0 < lam) (hlam₁ : lam < 1),
+      (_ : HasFiniteGradVariance X lam D A ℓ (fun _ ↦ η_c) (fun _ ↦ n_c) x₁ p₀ σ)
+      (hlam₀ : 0 < lam) (hlam₁ : lam < 1),
       0 < η_c ∧ η_c ≤ (ξ - 2 * γ * β) / (2 * G ^ 2) ∧
       1 ≤ n_c ∧ x₁ ∈ X ∧ IsFiniteFirstMomentProb p₀ ∧
       Real.log (L * (maxWasserstein1 X D p₀ + γ * η_c * L * (1 + ‖A‖) * lam / (1 - lam) ^ 2) /
@@ -651,7 +655,8 @@ theorem exists_counterexample_thm_fo_convergence :
     10, 1000, 980, 1 / 100, 10001 / 10, 250000, 1 / 50, 1 / 2, 1 / 2100, 1, 0, 0, foCeD 0,
     foCeX_isDecisionSet, foCe_standing, by norm_num, foCe_isMixtureDominant,
     foCe_isSmoothPerformativeRisk, foCe_isLocationScale,
-    foCe_hasFiniteGradVariance (1 / 2) (1 / 50) (by norm_num),
+    foCe_hasFiniteGradVariance (by norm_num) (by norm_num) (by norm_num)
+      (fun _ ↦ 1 / 2100) (fun _ ↦ 1) 0 (foCe_standing.prob_D 0),
     by norm_num, by norm_num, by norm_num, by norm_num, le_rfl,
     ⟨by norm_num, by norm_num⟩, foCe_standing.prob_D 0, ?_, ?_⟩
   · have hW_nn : 0 ≤ maxWasserstein1 foCeX foCeD (foCeD 0) := maxWasserstein1_nonneg _ _ _
@@ -695,7 +700,9 @@ theorem exists_counterexample_cor_main_fo :
       (hX : IsDecisionSet X r R) (hStand : StandingAssumptions X ℓ D L β ξ γ)
       (_ : 0 < ξ - 2 * γ * β) (_ : IsMixtureDominant X ℓ D)
       (_ : IsSmoothPerformativeRisk ℓ D G H) (hLS : IsLocationScaleFamily D P A)
-      (_ : HasFiniteGradVariance X lam A ℓ σ) (hlam₀ : 0 < lam) (hlam₁ : lam < 1),
+      (_ : HasFiniteGradVariance X lam D A ℓ
+        (fun _ ↦ (((ξ - 2 * γ * β) / (2 * G ^ 2)) * (1 / 2 : ℝ) ^ 1)) (fun _ ↦ 1) x₁ p₀ σ)
+      (hlam₀ : 0 < lam) (hlam₁ : lam < 1),
       x₁ ∈ X ∧ IsFiniteFirstMomentProb p₀ ∧
       0 < ε ∧ ‖x₁ - performativeOpt X ℓ D‖ ^ 2 < R₀ ∧
       (let α := ξ - 2 * γ * β
@@ -725,7 +732,8 @@ theorem exists_counterexample_cor_main_fo :
     10, 1000, 980, 1 / 100, 10001 / 10, 250000, σ₀, 1 / 2, ε₀, R₀₀, 0, foCeD 0,
     foCeX_isDecisionSet, foCe_standing, by norm_num, foCe_isMixtureDominant,
     foCe_isSmoothPerformativeRisk, foCe_isLocationScale,
-    foCe_hasFiniteGradVariance (1 / 2) σ₀ (by dsimp [σ₀]; norm_num),
+    foCe_hasFiniteGradVariance (by norm_num) (by norm_num) (by dsimp [σ₀]; norm_num)
+      (fun _ ↦ η₁) (fun _ ↦ 1) 0 (foCe_standing.prob_D 0),
     by norm_num, by norm_num, ⟨by norm_num, by norm_num⟩, foCe_standing.prob_D 0,
     hε₀_pos, ?_, ?_⟩
   · rw [foCe_performativeOpt, sub_zero, norm_zero, sq, mul_zero]

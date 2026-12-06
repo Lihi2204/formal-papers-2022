@@ -10,7 +10,8 @@ module
 -/
 
 public import Papers.arxiv_2205_06968.DriftInequality
-public import Papers.arxiv_2205_06968.SequenceRates
+
+import Papers.arxiv_2205_06968.SequenceRates
 
 import PaperLib.Probability.StochasticApproximation.MartingaleDifference
 import Mathlib.Analysis.Asymptotics.Lemmas

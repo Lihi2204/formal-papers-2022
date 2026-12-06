@@ -27,10 +27,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Trigonometric Subsystems and Orlicz–Luxemburg Bounds
 
-Section 3 (Corollary 3.1, `\eqref{x18}`–`\eqref{x20}`) of `arXiv:2212.05431`:
+Section 3 (Corollary 3.1, Eq. (3.1)–Eq. (3.3)) of `arXiv:2212.05431`:
 - `trigBasis`, `isMultiplicativeSystem_trigLacunary` (lacunary trigonometric systems),
 - `cos_two_pi_dyadic_sum_eq_sum_le_two`, `cos_two_pi_sum_eq_avg_finBool`,
-  `cos_two_pi_dyadic_sum_eq_avg_roots` (`\eqref{x18}` and exact `d`-point root-of-unity
+  `cos_two_pi_dyadic_sum_eq_avg_roots` (Eq. (3.1) and exact `d`-point root-of-unity
   representation for all `d ≥ 1`),
 - `trig_subsystem_luxemburgNormUnit_le`, `trig_subsystem_max_luxemburgNormUnit_le` (`1 ≤ d ≤ 2`,
   constant shift), `trig_subsystem_luxemburgNormUnit_le_of_dyadicWeight_le_one`,
@@ -41,7 +41,9 @@ Section 3 (Corollary 3.1, `\eqref{x18}`–`\eqref{x20}`) of `arXiv:2212.05431`:
   `trig_subsystem_all_dim_max_luxemburgNormUnit_le` (inhomogeneous `dyadicWeight n ≤ d`, all
   `d ≥ 1`, explicit constant `trigInhomogConst d`, full `⨆ m : ℕ`),
 - `counterexample_trig_subsystem_index_shift`, `counterexample_trig_subsystem_max_index_shift`
-  (failure of `\eqref{x19}`–`\eqref{x20}` for `d = 2` with index-dependent phase shifts).
+  (failure of Eq. (3.2)–Eq. (3.3) for `d = 2` with index-dependent phase shifts);
+  see also `Section3Counterexamples.lean` for `counterexample_trig_subsystem_inhomog_uniform_shift`
+  (failure of `2 ^ (d - 1)` for inhomogeneous `d = 3` even with zero phase shifts).
 -/
 
 public section
@@ -704,7 +706,7 @@ private lemma luxemburgNormUnit_sum_le_of_familyMaxNorm {Φ : ℝ → ℝ} (hΦ 
         (bdd_unit_sum S b _ fun _ _ ↦ by rw [abs_walshFun])] at h
   exact h
 
-/-- **Corollary 3.1 (`\eqref{x20}`)** for maximal partial sums when `1 ≤ d ≤ 2` and constant
+/-- **Corollary 3.1 (Eq. (3.3))** for maximal partial sums when `1 ≤ d ≤ 2` and constant
 phase shift `x₀ : ℝ`, achieving the sharp `2 ^ (d - 1)` constant. -/
 theorem trig_subsystem_max_luxemburgNormUnit_le {Φ : ℝ → ℝ} (hΦ : IsPaperYoungFunction Φ)
     {d : ℕ} (hd1 : 1 ≤ d) (hd2 : d ≤ 2) (S : Finset ℕ)
@@ -716,7 +718,7 @@ theorem trig_subsystem_max_luxemburgNormUnit_le {Φ : ℝ → ℝ} (hΦ : IsPape
   trig_subsystem_family_luxemburgNormUnit_le hΦ hd1 hd2 S hS b x₀
     (fun m : Fin (M + 1) ↦ S.filter (· ≤ m.1)) (fun _ ↦ filter_subset _ _)
 
-/-- **Corollary 3.1 (`\eqref{x19}`)** for trigonometric subsystems when `1 ≤ d ≤ 2` and constant
+/-- **Corollary 3.1 (Eq. (3.2))** for trigonometric subsystems when `1 ≤ d ≤ 2` and constant
 phase shift `x₀ : ℝ`, achieving the sharp `2 ^ (d - 1)` constant. -/
 theorem trig_subsystem_luxemburgNormUnit_le {Φ : ℝ → ℝ} (hΦ : IsPaperYoungFunction Φ)
     {d : ℕ} (hd1 : 1 ≤ d) (hd2 : d ≤ 2) (S : Finset ℕ)
@@ -751,7 +753,7 @@ private theorem trig_subsystem_family_dyadicWeight_le_one {Φ : ℝ → ℝ} (h�
     exact iSup_congr fun j ↦ congrArg abs
       (sum_congr rfl fun n hn ↦ congrArg (b n * ·) (hterm n (hS_of j hn) x).symm)) hdom
 
-/-- **Corollary 3.1 (`\eqref{x20}`) at `d = 1` with arbitrary index-dependent phase shifts**:
+/-- **Corollary 3.1 (Eq. (3.3)) at `d = 1` with arbitrary index-dependent phase shifts**:
 for any subset `S` of powers of two (`1 ≤ n`, `dyadicWeight n ≤ 1`) and arbitrary shifts
 `x_shift : ℕ → ℝ`, maximal lacunary cosine partial sums are dominated with sharp constant `1`. -/
 theorem trig_subsystem_max_luxemburgNormUnit_le_of_dyadicWeight_le_one {Φ : ℝ → ℝ}
@@ -764,7 +766,7 @@ theorem trig_subsystem_max_luxemburgNormUnit_le_of_dyadicWeight_le_one {Φ : ℝ
   trig_subsystem_family_dyadicWeight_le_one hΦ S hS b x_shift
     (fun m : Fin (M + 1) ↦ S.filter (· ≤ m.1)) (fun _ ↦ filter_subset _ _)
 
-/-- **Corollary 3.1 (`\eqref{x19}`) at `d = 1` with arbitrary index-dependent phase shifts**:
+/-- **Corollary 3.1 (Eq. (3.2)) at `d = 1` with arbitrary index-dependent phase shifts**:
 for any subset `S` of powers of two (`1 ≤ n`, `dyadicWeight n ≤ 1`) and arbitrary shifts
 `x_shift : ℕ → ℝ`, lacunary cosine sums are dominated with sharp constant `1`. -/
 theorem trig_subsystem_luxemburgNormUnit_le_of_dyadicWeight_le_one {Φ : ℝ → ℝ}
@@ -990,8 +992,8 @@ private theorem indexShiftTrigS6_cos_norm_gt :
 private theorem indexShiftTrigS6_filter_48 :
     indexShiftTrigS6.filter (· ≤ 48) = indexShiftTrigS6 := by decide
 
-/-- **Counterexample for Corollary 3.1 (`\eqref{x19}`) with index-dependent shifts**: For `d = 2`,
-allowing index-dependent phase shifts `x_n` invalidates `\eqref{x19}` (`|S| = 21`,
+/-- **Counterexample for Corollary 3.1 (Eq. (3.2)) with index-dependent shifts**: For `d = 2`,
+allowing index-dependent phase shifts `x_n` invalidates Eq. (3.2) (`|S| = 21`,
 `Φ(t) = t ^ 50`: `(2 : ℝ) ^ (2 - 1) * ‖W‖_Φ ≤ 18 < ‖T‖_Φ`). -/
 theorem counterexample_trig_subsystem_index_shift :
     ∃ (Φ : ℝ → ℝ) (S : Finset ℕ) (b x_shift : ℕ → ℝ),
@@ -1017,9 +1019,9 @@ theorem counterexample_trig_subsystem_index_shift :
   rw [show (2 : ℝ) ^ (2 - 1 : ℕ) = 2 by norm_num]; dsimp only [Φ, b] at hW_le ⊢
   linarith [indexShiftTrigS6_cos_norm_gt]
 
-/-- **Counterexample for Corollary 3.1 (`\eqref{x20}`) with index-dependent shifts**: For `d = 2`,
+/-- **Counterexample for Corollary 3.1 (Eq. (3.3)) with index-dependent shifts**: For `d = 2`,
 allowing index-dependent phase shifts `x_n` also invalidates the maximal partial-sum bound
-`\eqref{x20}` (`|S| = 21`, `M = 48`, `Φ(t) = t ^ 50`:
+Eq. (3.3) (`|S| = 21`, `M = 48`, `Φ(t) = t ^ 50`:
 `(2 : ℝ) ^ (2 - 1) * ‖W_max‖_Φ ≤ 18 < ‖T_max‖_Φ`). -/
 theorem counterexample_trig_subsystem_max_index_shift :
     ∃ (Φ : ℝ → ℝ) (S : Finset ℕ) (b x_shift : ℕ → ℝ) (M : ℕ),
@@ -1127,7 +1129,7 @@ private theorem trig_subsystem_homog_family_luxemburgNormUnit_le {Φ : ℝ → �
   · rw [sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← mul_assoc]
     dsimp only [w]; rw [mul_div_cancel₀ _ hd_pos.ne']
 
-/-- **Homogeneous Corollary 3.1 (`\eqref{x19}`) for all `d ≥ 1`**: for any `d ≥ 1`, finite set
+/-- **Homogeneous Corollary 3.1 (Eq. (3.2)) for all `d ≥ 1`**: for any `d ≥ 1`, finite set
 `S` of homogeneous dyadic weight `dyadicWeight n = d`, real coefficients `b`, and constant shift
 `x₀`, the Luxemburg norm of the cosine sum is bounded by `2 ^ (d - 1)` times the Walsh norm. -/
 theorem trig_subsystem_homog_luxemburgNormUnit_le {Φ : ℝ → ℝ} (hΦ : IsPaperYoungFunction Φ)
@@ -1139,7 +1141,7 @@ theorem trig_subsystem_homog_luxemburgNormUnit_le {Φ : ℝ → ℝ} (hΦ : IsPa
     (trig_subsystem_homog_family_luxemburgNormUnit_le hΦ hd S hS b x₀ (J := 0)
       (fun _ ↦ S) (fun _ ↦ Subset.refl S))
 
-/-- **Homogeneous Corollary 3.1 (`\eqref{x20}`) for all `d ≥ 1`**: for any `d ≥ 1`, finite set
+/-- **Homogeneous Corollary 3.1 (Eq. (3.3)) for all `d ≥ 1`**: for any `d ≥ 1`, finite set
 `S` of homogeneous dyadic weight `dyadicWeight n = d`, real coefficients `b`, and constant shift
 `x₀`, the Luxemburg norm of the maximal partial cosine sum (`⨆ m : ℕ`) is bounded by `2 ^ (d - 1)`
 times the corresponding maximal Walsh norm. -/
@@ -1338,7 +1340,7 @@ private theorem trig_subsystem_all_dim_family_luxemburgNormUnit_le {Φ : ℝ →
     (familyMaxNorm_walsh_homog_proj_le hΦ hd S hS b s S_of hS_of) (by positivity)).trans_eq
     (mul_assoc _ _ _).symm)
 
-/-- **Inhomogeneous Corollary 3.1 (`\eqref{x19}`) for all `d ≥ 1`**: for any `d ≥ 1`, finite set
+/-- **Inhomogeneous Corollary 3.1 (Eq. (3.2)) for all `d ≥ 1`**: for any `d ≥ 1`, finite set
 `S` with `1 ≤ n` and `dyadicWeight n ≤ d`, real coefficients `b`, and constant shift `x₀`, the
 Luxemburg norm of the cosine sum is bounded by `trigInhomogConst d` times the Walsh norm. -/
 theorem trig_subsystem_all_dim_luxemburgNormUnit_le {Φ : ℝ → ℝ} (hΦ : IsPaperYoungFunction Φ)
@@ -1350,7 +1352,7 @@ theorem trig_subsystem_all_dim_luxemburgNormUnit_le {Φ : ℝ → ℝ} (hΦ : Is
     (trig_subsystem_all_dim_family_luxemburgNormUnit_le hΦ hd S hS b x₀ (J := 0)
       (fun _ ↦ S) (fun _ ↦ Subset.refl S))
 
-/-- **Inhomogeneous Corollary 3.1 (`\eqref{x20}`) for all `d ≥ 1`**: for any `d ≥ 1`, finite set
+/-- **Inhomogeneous Corollary 3.1 (Eq. (3.3)) for all `d ≥ 1`**: for any `d ≥ 1`, finite set
 `S` with `1 ≤ n` and `dyadicWeight n ≤ d`, real coefficients `b`, and constant shift `x₀`, the
 Luxemburg norm of the maximal partial cosine sum (`⨆ m : ℕ`) is bounded by `trigInhomogConst d`
 times the corresponding maximal Walsh norm. -/

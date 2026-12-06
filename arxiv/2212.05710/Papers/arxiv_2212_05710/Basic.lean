@@ -14,6 +14,7 @@ public import PaperLib.Analysis.Complex.Bohr.SchwarzPick
 public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
 
 import PaperLib.Analysis.Complex.Bohr.RefinedCoeff
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Complex.Harmonic.Analytic
 import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
 
@@ -34,7 +35,11 @@ Bohr–Rogosinski sum $S^f_{\mu,\lambda,m,N}(z, r)$, and unique root existence o
   `Papers.arxiv_2212_05710.IsNormalizedHarmonicZero`: normalized harmonic classes $\mathcal{H}$
   and $\mathcal{H}_0$ on `Metric.ball (0 : ℂ) 1`.
 * `Papers.arxiv_2212_05710.boundaryDistAtZero`: radial boundary distance
-  $d(f(0), \partial f(\mathbb{D})) = \liminf_{r \to 1^-} \inf_{|z| = r} |f(z) - f(0)|$.
+  $d(f(0), \partial f(\mathbb{D})) = \liminf_{r \to 1^-} \inf_{|z| = r} |f(z) - f(0)|$
+  (eq. (2.1)).
+* `Papers.arxiv_2212_05710.topologicalBoundaryDistAtZero`: true topological Euclidean boundary
+  distance $\mathrm{dist}(f(0), \partial(f(\mathbb{D})))$ via `Metric.infDist` and
+  `frontier`.
 * `Papers.arxiv_2212_05710.refinedBohrRogosinskiSum`: refined Bohr–Rogosinski functional
   $S^f_{\mu,\lambda,m,N}(z, r)$.
 * `Papers.arxiv_2212_05710.existsUnique_root_Ioo_of_strictMono`: intermediate-value existence and
@@ -46,12 +51,14 @@ Bohr–Rogosinski sum $S^f_{\mu,\lambda,m,N}(z, r)$, and unique root existence o
 Corresponds to `main.tex` (`arXiv:2212.05710v1`):
 * Section 1 (eq. (1.3)): `harmonicMap`, `IsNormalizedHarmonic`,
   `IsNormalizedHarmonicZero`, `harmonicOnNhd_harmonicMap`, `eqOn_of_harmonicMap_eqOn`.
-* Section 2 (eq. (2.1)): `boundaryDistAtZero`, `ge_boundaryDistAtZero_of_forall_sphere`,
-  `boundaryDistAtZero_eq_of_sphere_inf_eq`.
+* Section 2 (eq. (2.1)): `boundaryDistAtZero`, `topologicalBoundaryDistAtZero`,
+  `ge_boundaryDistAtZero_of_forall_sphere`, `boundaryDistAtZero_eq_of_sphere_inf_eq`,
+  `boundaryDistAtZero_le_topologicalBoundaryDistAtZero`,
+  `boundaryDistAtZero_eq_topologicalBoundaryDistAtZero`.
 * Section 2 (unlabelled display before Theorem 2.1): `refinedBohrRogosinskiSum`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05710
 
@@ -64,7 +71,7 @@ section HarmonicClasses
 
 /-- The planar harmonic mapping $f(z) = h(z) + \overline{g(z)}$ associated with a pair of complex
 functions `h, g : ℂ → ℂ`. -/
-def harmonicMap (h g : ℂ → ℂ) (z : ℂ) : ℂ :=
+@[expose] def harmonicMap (h g : ℂ → ℂ) (z : ℂ) : ℂ :=
   h z + starRingEnd ℂ (g z)
 
 /-- Definitional expansion of `harmonicMap`. -/
@@ -212,13 +219,13 @@ theorem eqOn_of_harmonicMap_eqOn {h₁ g₁ h₂ g₂ : ℂ → ℂ}
 
 /-- The normalized class $\mathcal{H}$ of complex-valued harmonic mappings $f = h + \overline{g}$
 on `Metric.ball (0 : ℂ) 1` with `h 0 = 0`, `deriv h 0 = 1`, and `g 0 = 0`. -/
-def IsNormalizedHarmonic (h g : ℂ → ℂ) : Prop :=
+@[expose] def IsNormalizedHarmonic (h g : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ h (ball (0 : ℂ) 1) ∧
     DifferentiableOn ℂ g (ball (0 : ℂ) 1) ∧
     h 0 = 0 ∧ deriv h 0 = 1 ∧ g 0 = 0
 
 /-- Definitional characterization of `IsNormalizedHarmonic`. -/
-@[simp, grind =]
+@[grind =]
 theorem isNormalizedHarmonic_iff {h g : ℂ → ℂ} :
     IsNormalizedHarmonic h g ↔
       DifferentiableOn ℂ h (ball (0 : ℂ) 1) ∧
@@ -227,11 +234,11 @@ theorem isNormalizedHarmonic_iff {h g : ℂ → ℂ} :
 
 /-- The normalized subclass $\mathcal{H}_0 = \{f = h + \overline{g} \in \mathcal{H} : g'(0) = 0\}$
 on `Metric.ball (0 : ℂ) 1`. -/
-def IsNormalizedHarmonicZero (h g : ℂ → ℂ) : Prop :=
+@[expose] def IsNormalizedHarmonicZero (h g : ℂ → ℂ) : Prop :=
   IsNormalizedHarmonic h g ∧ deriv g 0 = 0
 
 /-- Definitional characterization of `IsNormalizedHarmonicZero`. -/
-@[simp, grind =]
+@[grind =]
 theorem isNormalizedHarmonicZero_iff {h g : ℂ → ℂ} :
     IsNormalizedHarmonicZero h g ↔ IsNormalizedHarmonic h g ∧ deriv g 0 = 0 := by rfl
 
@@ -266,9 +273,13 @@ end HarmonicClasses
 
 section BoundaryDistance
 
-/-- The Euclidean distance $d(f(0), \partial f(\mathbb{D}))$ defined radially as
-$\liminf_{r \to 1^-} \inf_{|z| = r} \|f(z) - f(0)\|$. -/
-noncomputable def boundaryDistAtZero (f : ℂ → ℂ) : ℝ :=
+/-- The radial boundary distance (eq. (2.1) of `arXiv:2212.05710v1`):
+$\liminf_{r \to 1^-} \inf_{|z| = r} \|f(z) - f(0)\|$.
+This agrees with the topological Euclidean boundary distance `topologicalBoundaryDistAtZero f`
+on univalent open maps whose image has nonempty frontier, while on non-univalent maps (such as
+$f_M$ for $\frac{1}{2\log 2} < M < \frac{1}{2(\log 4 - 1)}$) it can strictly underestimate
+`topologicalBoundaryDistAtZero f`. -/
+@[expose] noncomputable def boundaryDistAtZero (f : ℂ → ℂ) : ℝ :=
   liminf (fun r : ℝ ↦ sInf ((fun z : ℂ ↦ ‖f z - f 0‖) '' sphere (0 : ℂ) r))
     (nhdsWithin 1 (Iio 1))
 
@@ -277,6 +288,16 @@ theorem boundaryDistAtZero_def (f : ℂ → ℂ) :
     boundaryDistAtZero f =
       liminf (fun r : ℝ ↦ sInf ((fun z : ℂ ↦ ‖f z - f 0‖) '' sphere (0 : ℂ) r))
         (nhdsWithin 1 (Iio 1)) := rfl
+
+/-- The true topological Euclidean distance $\mathrm{dist}(f(0), \partial(f(\mathbb{D})))$
+from $f(0)$ to the topological frontier of `f '' Metric.ball 0 1`. -/
+@[expose] noncomputable def topologicalBoundaryDistAtZero (f : ℂ → ℂ) : ℝ :=
+  Metric.infDist (f 0) (frontier (f '' ball (0 : ℂ) 1))
+
+/-- Definitional expansion of `topologicalBoundaryDistAtZero`. -/
+theorem topologicalBoundaryDistAtZero_def (f : ℂ → ℂ) :
+    topologicalBoundaryDistAtZero f =
+      Metric.infDist (f 0) (frontier (f '' ball (0 : ℂ) 1)) := rfl
 
 /-- Lower bound for `boundaryDistAtZero f` from a radial lower bound `L(r)` converging to `L` as
 `r → 1⁻`, assuming `inf_{|z| = r} ‖f z - f 0‖` is eventually bounded above near `1⁻`. -/
@@ -503,6 +524,300 @@ theorem ge_boundaryDistAtZero_of_harmonicMap_coeff_bound {h g : ℂ → ℂ}
     nlinarith [tsum_inv_nat_add_two_sq_le_one, sq_nonneg C]
   nlinarith [sq_nonneg C]
 
+/-- Any nonempty bounded subset of `ℂ` has a nonempty topological frontier. -/
+theorem frontier_nonempty_of_isBounded {S : Set ℂ} (hne : S.Nonempty)
+    (hbdd : Bornology.IsBounded S) : (frontier S).Nonempty := by
+  by_contra h
+  rw [Set.not_nonempty_iff_eq_empty] at h
+  have hcl : IsClosed S := closure_subset_iff_isClosed.mp fun x hx ↦
+    interior_subset (by_contra fun hx' ↦ by
+      have : x ∈ frontier S := ⟨hx, hx'⟩
+      simp [h] at this)
+  have hop : IsOpen S := interior_eq_iff_isOpen.mp (Subset.antisymm interior_subset fun x hx ↦
+    by_contra fun hx' ↦ by
+      have : x ∈ frontier S := ⟨subset_closure hx, hx'⟩
+      simp [h] at this)
+  rcases isClopen_iff.mp ⟨hcl, hop⟩ with rfl | h_univ
+  · exact hne.ne_empty rfl
+  · obtain ⟨R, hR⟩ := hbdd.subset_closedBall (0 : ℂ)
+    have hmem : ((‖R‖ + 1 : ℝ) : ℂ) ∈ S := h_univ.symm ▸ Set.mem_univ _
+    have hle := mem_closedBall_zero_iff.mp (hR hmem)
+    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)] at hle
+    rw [Real.norm_eq_abs] at hle
+    linarith [le_abs_self R]
+
+/-- If `f` is continuous on `ball 0 1`, maps `ball 0 1` to an open set, and
+`frontier (f '' ball 0 1)` is nonempty, then the radial liminf `boundaryDistAtZero f` is at most
+`topologicalBoundaryDistAtZero f`. -/
+theorem boundaryDistAtZero_le_topologicalBoundaryDistAtZero {f : ℂ → ℂ}
+    (hcont : ContinuousOn f (ball (0 : ℂ) 1))
+    (hopen : IsOpen (f '' ball (0 : ℂ) 1))
+    (hne : (frontier (f '' ball (0 : ℂ) 1)).Nonempty) :
+    boundaryDistAtZero f ≤ topologicalBoundaryDistAtZero f := by
+  rw [topologicalBoundaryDistAtZero_def]
+  refine (Metric.le_infDist hne).mpr fun w hw ↦ ?_
+  rw [dist_comm, Complex.dist_eq]
+  have hw_cl : w ∈ closure (f '' ball (0 : ℂ) 1) := hw.1
+  have hw_not_mem : w ∉ f '' ball (0 : ℂ) 1 := by
+    simpa [hopen.interior_eq] using hw.2
+  obtain ⟨u, hu_mem, hu_tend⟩ := mem_closure_iff_seq_limit.mp hw_cl
+  choose z hz_ball hfz using hu_mem
+  have hz_tend : Tendsto (fun n : ℕ ↦ ‖z n‖) atTop (nhdsWithin 1 (Iio 1)) := by
+    rw [tendsto_nhdsWithin_iff]
+    refine ⟨?_, Eventually.of_forall fun n ↦ mem_ball_zero_iff.mp (hz_ball n)⟩
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    by_contra! hnot
+    have hfreq : ∃ᶠ n in atTop, z n ∈ closedBall (0 : ℂ) (1 - min (ε / 2) (1 / 2)) := by
+      rw [Filter.frequently_atTop]
+      intro N
+      obtain ⟨n, hn, hle⟩ := hnot N
+      refine ⟨n, hn, ?_⟩
+      rw [mem_closedBall_zero_iff]
+      have h1 : 1 - min (ε / 2) (1 / 2) > 1 - ε := by
+        have := min_le_left (ε / 2) (1 / 2)
+        linarith
+      have hdist : dist ‖z n‖ 1 < ε ↔ 1 - ε < ‖z n‖ := by
+        rw [Real.dist_eq, abs_of_neg (by linarith [mem_ball_zero_iff.mp (hz_ball n)])]
+        constructor <;> intro h <;> linarith
+      have hge : ‖z n‖ ≤ 1 - ε := by
+        by_contra hlt
+        exact absurd (hdist.mpr (not_le.mp hlt)) (not_lt.mpr hle)
+      linarith
+    obtain ⟨φ, hφ_mono, hφ_mem⟩ := Filter.extraction_of_frequently_atTop hfreq
+    obtain ⟨z₀, hz₀_cb, ψ, hψ_mono, hψ_tend⟩ :=
+      (isCompact_closedBall (0 : ℂ) (1 - min (ε / 2) (1 / 2))).tendsto_subseq hφ_mem
+    have hz₀_ball : z₀ ∈ ball (0 : ℂ) 1 := by
+      rw [mem_ball_zero_iff]
+      have hz₀_le := mem_closedBall_zero_iff.mp hz₀_cb
+      have hmin : 0 < min (ε / 2) (1 / 2) := lt_min (half_pos hε) (by norm_num)
+      linarith
+    have hf_lim : Tendsto (fun k ↦ f (z (φ (ψ k)))) atTop (𝓝 (f z₀)) :=
+      (hcont z₀ hz₀_ball).tendsto.comp
+        (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hψ_tend
+          (Eventually.of_forall fun k ↦ hz_ball (φ (ψ k))))
+    have hu_lim : Tendsto (fun k ↦ f (z (φ (ψ k)))) atTop (𝓝 w) := by
+      have hcomp : Tendsto (fun k ↦ u (φ (ψ k))) atTop (𝓝 w) :=
+        hu_tend.comp (hφ_mono.comp hψ_mono).tendsto_atTop
+      simpa only [hfz] using hcomp
+    have hw_eq : w = f z₀ := tendsto_nhds_unique hu_lim hf_lim
+    exact hw_not_mem ⟨z₀, hz₀_ball, hw_eq.symm⟩
+  by_contra! hlt
+  obtain ⟨a, ha1, ha2⟩ := exists_between hlt
+  have hbd_ge : IsBoundedUnder (· ≥ ·) (nhdsWithin (1 : ℝ) (Iio 1))
+      (fun r : ℝ ↦ sInf ((fun z : ℂ ↦ ‖f z - f 0‖) '' sphere (0 : ℂ) r)) :=
+    ⟨(0 : ℝ), Filter.eventually_map.mpr (Eventually.of_forall fun r ↦
+      Real.sInf_nonneg fun _ ⟨_, _, hy⟩ ↦ hy ▸ norm_nonneg _)⟩
+  have hev_a : ∀ᶠ r in nhdsWithin (1 : ℝ) (Iio 1),
+      a < sInf ((fun z : ℂ ↦ ‖f z - f 0‖) '' sphere (0 : ℂ) r) :=
+    eventually_lt_of_lt_liminf ha2 hbd_ge
+  have hev_n : ∀ᶠ n in atTop,
+      a < sInf ((fun z : ℂ ↦ ‖f z - f 0‖) '' sphere (0 : ℂ) ‖z n‖) :=
+    hz_tend.eventually hev_a
+  have hlim_norm : Tendsto (fun n ↦ ‖f (z n) - f 0‖) atTop (𝓝 ‖w - f 0‖) := by
+    have := (hu_tend.sub_const (f 0)).norm
+    simpa only [hfz] using this
+  have hev_lt : ∀ᶠ n in atTop, ‖f (z n) - f 0‖ < a :=
+    (tendsto_order.mp hlim_norm).2 a ha1
+  obtain ⟨n, hn1, hn2⟩ := (hev_n.and hev_lt).exists
+  have hle_n : sInf ((fun z : ℂ ↦ ‖f z - f 0‖) '' sphere (0 : ℂ) ‖z n‖) ≤ ‖f (z n) - f 0‖ := by
+    refine csInf_le ⟨0, fun _ ⟨_, _, hy⟩ ↦ hy ▸ norm_nonneg _⟩ ?_
+    exact ⟨z n, mem_sphere_zero_iff_norm.mpr rfl, rfl⟩
+  linarith
+
+/-- If `f` is injective and open on `ball 0 1`, and `inf_{|z|=r} ‖f z - f 0‖` is eventually bounded
+above as `r → 1⁻`, then `topologicalBoundaryDistAtZero f ≤ boundaryDistAtZero f`. -/
+theorem topologicalBoundaryDistAtZero_le_boundaryDistAtZero_of_injOn {f : ℂ → ℂ}
+    (hinj : Set.InjOn f (ball (0 : ℂ) 1))
+    (hopen : ∀ U ⊆ ball (0 : ℂ) 1, IsOpen U → IsOpen (f '' U))
+    (hub : ∃ M : ℝ, ∀ᶠ r in nhdsWithin (1 : ℝ) (Iio 1),
+      sInf ((fun z : ℂ ↦ ‖f z - f 0‖) '' sphere (0 : ℂ) r) ≤ M) :
+    topologicalBoundaryDistAtZero f ≤ boundaryDistAtZero f := by
+  set L : ℝ := boundaryDistAtZero f
+  obtain ⟨M, hM⟩ := hub
+  have hcob_ge : IsCoboundedUnder (· ≥ ·) (nhdsWithin (1 : ℝ) (Iio 1))
+      (fun r : ℝ ↦ sInf ((fun z : ℂ ↦ ‖f z - f 0‖) '' sphere (0 : ℂ) r)) := by
+    refine ⟨M, fun a ha ↦ ?_⟩
+    rw [Filter.eventually_map] at ha
+    obtain ⟨r, ha_le, hr_le⟩ := (ha.and hM).exists
+    exact ha_le.trans hr_le
+  have hfreq : ∀ k : ℕ, ∃ r ∈ Ioo (1 - 1 / ((k : ℝ) + 2)) 1,
+      sInf ((fun z : ℂ ↦ ‖f z - f 0‖) '' sphere (0 : ℂ) r) < L + 1 / ((k : ℝ) + 1) := by
+    intro k
+    have hlt : liminf (fun r : ℝ ↦ sInf ((fun z : ℂ ↦ ‖f z - f 0‖) '' sphere (0 : ℂ) r))
+        (nhdsWithin 1 (Iio 1)) < L + 1 / ((k : ℝ) + 1) := by
+      have hpos : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
+      dsimp only [L, boundaryDistAtZero]
+      linarith
+    have hfreq_r := frequently_lt_of_liminf_lt hcob_ge hlt
+    have hmem : Ioo (1 - 1 / ((k : ℝ) + 2)) 1 ∈ nhdsWithin (1 : ℝ) (Iio 1) :=
+      Ioo_mem_nhdsLT (sub_lt_self 1 (by positivity))
+    obtain ⟨r, hr_lt_r, hr_mem⟩ := (hfreq_r.and_eventually hmem).exists
+    exact ⟨r, hr_mem, hr_lt_r⟩
+  choose r hr_Ioo hr_lt using hfreq
+  have hz_ex : ∀ k : ℕ, ∃ z ∈ sphere (0 : ℂ) (r k),
+      ‖f z - f 0‖ < L + 1 / ((k : ℝ) + 1) := by
+    intro k
+    have hr_pos : 0 < r k := by
+      have hle : (1 : ℝ) / 2 ≤ 1 - 1 / ((k : ℝ) + 2) := by
+        have : 1 / ((k : ℝ) + 2) ≤ 1 / 2 :=
+          div_le_div_of_nonneg_left zero_le_one zero_lt_two (by linarith)
+        linarith
+      linarith [(hr_Ioo k).1]
+    have hne : ((fun z : ℂ ↦ ‖f z - f 0‖) '' sphere (0 : ℂ) (r k)).Nonempty := by
+      refine ⟨‖f (r k : ℂ) - f 0‖, (r k : ℂ), ?_, rfl⟩
+      simp [Real.norm_of_nonneg hr_pos.le]
+    obtain ⟨y, ⟨z, hz_sph, rfl⟩, hy_lt⟩ := exists_lt_of_csInf_lt hne (hr_lt k)
+    exact ⟨z, hz_sph, hy_lt⟩
+  choose z hz_sph hz_lt using hz_ex
+  have hfz_bdd : ∀ k : ℕ, f (z k) ∈ closedBall (f 0) (L + 1) := by
+    intro k
+    rw [mem_closedBall_iff_norm]
+    have : 1 / ((k : ℝ) + 1) ≤ 1 := div_le_one_of_le₀ (by linarith) (by positivity)
+    linarith [hz_lt k]
+  obtain ⟨w, _, φ, hφ_mono, hφ_tend⟩ :=
+    (isCompact_closedBall (f 0) (L + 1)).tendsto_subseq hfz_bdd
+  have hw_cl : w ∈ closure (f '' ball (0 : ℂ) 1) := by
+    refine mem_closure_of_tendsto hφ_tend (Eventually.of_forall fun k ↦ ?_)
+    refine ⟨z (φ k), ?_, rfl⟩
+    rw [mem_ball_zero_iff, mem_sphere_zero_iff_norm.mp (hz_sph (φ k))]
+    exact (hr_Ioo (φ k)).2
+  have hw_not_int : w ∉ interior (f '' ball (0 : ℂ) 1) := by
+    intro hw_int
+    obtain ⟨z₀, hz₀_ball, hfz₀⟩ := interior_subset hw_int
+    set δ : ℝ := (1 - ‖z₀‖) / 2
+    have hδ : 0 < δ := by
+      have hz₀_lt : ‖z₀‖ < 1 := mem_ball_zero_iff.mp hz₀_ball
+      dsimp [δ]; linarith
+    have hU_sub : ball z₀ δ ⊆ ball (0 : ℂ) 1 := by
+      intro y hy
+      rw [mem_ball_zero_iff]
+      have hy' := mem_ball_iff_norm.mp hy
+      have hz₀' := mem_ball_zero_iff.mp hz₀_ball
+      calc ‖y‖ = ‖(y - z₀) + z₀‖ := by ring_nf
+        _ ≤ ‖y - z₀‖ + ‖z₀‖ := norm_add_le _ _
+        _ < δ + ‖z₀‖ := by linarith
+        _ = (1 + ‖z₀‖) / 2 := by dsimp [δ]; ring
+        _ < 1 := by linarith
+    have hopen_U : IsOpen (f '' ball z₀ δ) := hopen _ hU_sub isOpen_ball
+    have hw_mem_U : w ∈ f '' ball z₀ δ := ⟨z₀, mem_ball_self hδ, hfz₀⟩
+    have hev_in := hφ_tend.eventually (hopen_U.mem_nhds hw_mem_U)
+    have hr_lim : Tendsto (fun k ↦ r (φ k)) atTop (𝓝 1) := by
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le ?_ tendsto_const_nhds
+        (fun k ↦ (hr_Ioo (φ k)).1.le) (fun k ↦ (hr_Ioo (φ k)).2.le)
+      have hzero : Tendsto (fun k : ℕ ↦ 1 - 1 / (((φ k : ℝ) + 2))) atTop (𝓝 (1 - 0)) := by
+        refine tendsto_const_nhds.sub ?_
+        exact tendsto_const_nhds.div_atTop
+          ((tendsto_natCast_atTop_atTop.comp hφ_mono.tendsto_atTop).atTop_add tendsto_const_nhds)
+      simpa using hzero
+    have hlt_one : (1 + ‖z₀‖) / 2 < 1 := by linarith [mem_ball_zero_iff.mp hz₀_ball]
+    have hev_gt : ∀ᶠ k in atTop, (1 + ‖z₀‖) / 2 < r (φ k) :=
+      (tendsto_order.mp hr_lim).1 ((1 + ‖z₀‖) / 2) hlt_one
+    obtain ⟨k, ⟨y, hy_ball, hy_eq⟩, hk_gt⟩ := (hev_in.and hev_gt).exists
+    have hz_ball : z (φ k) ∈ ball (0 : ℂ) 1 := by
+      rw [mem_ball_zero_iff, mem_sphere_zero_iff_norm.mp (hz_sph (φ k))]
+      exact (hr_Ioo (φ k)).2
+    have hzy : z (φ k) = y := hinj hz_ball (hU_sub hy_ball) (by simpa using hy_eq.symm)
+    have hnorm_y : ‖y‖ < (1 + ‖z₀‖) / 2 := by
+      calc ‖y‖ = ‖(y - z₀) + z₀‖ := by ring_nf
+        _ ≤ ‖y - z₀‖ + ‖z₀‖ := norm_add_le _ _
+        _ < δ + ‖z₀‖ := by linarith [mem_ball_iff_norm.mp hy_ball]
+        _ = (1 + ‖z₀‖) / 2 := by dsimp [δ]; ring
+    rw [← hzy, mem_sphere_zero_iff_norm.mp (hz_sph (φ k))] at hnorm_y
+    linarith
+  have hw_fr : w ∈ frontier (f '' ball (0 : ℂ) 1) := ⟨hw_cl, hw_not_int⟩
+  have hnorm_w : ‖w - f 0‖ ≤ L := by
+    have h1 : Tendsto (fun k ↦ ‖f (z (φ k)) - f 0‖) atTop (𝓝 ‖w - f 0‖) := by
+      simpa only [Function.comp_apply] using (hφ_tend.sub_const (f 0)).norm
+    have h2 : Tendsto (fun k ↦ L + 1 / ((φ k : ℝ) + 1)) atTop (𝓝 (L + 0)) := by
+      refine tendsto_const_nhds.add ?_
+      exact tendsto_const_nhds.div_atTop
+        ((tendsto_natCast_atTop_atTop.comp hφ_mono.tendsto_atTop).atTop_add tendsto_const_nhds)
+    rw [add_zero] at h2
+    exact le_of_tendsto_of_tendsto h1 h2 (Eventually.of_forall fun k ↦ (hz_lt (φ k)).le)
+  calc topologicalBoundaryDistAtZero f
+      = Metric.infDist (f 0) (frontier (f '' ball (0 : ℂ) 1)) := rfl
+    _ ≤ dist (f 0) w := Metric.infDist_le_dist_of_mem hw_fr
+    _ = ‖w - f 0‖ := by rw [dist_comm, Complex.dist_eq]
+    _ ≤ L := hnorm_w
+
+/-- On univalent open maps whose image has nonempty frontier and bounded radial infimum near `1⁻`,
+the eq. (2.1) radial liminf `boundaryDistAtZero f` equals the topological boundary distance
+`topologicalBoundaryDistAtZero f`. -/
+theorem boundaryDistAtZero_eq_topologicalBoundaryDistAtZero {f : ℂ → ℂ}
+    (hcont : ContinuousOn f (ball (0 : ℂ) 1))
+    (hinj : Set.InjOn f (ball (0 : ℂ) 1))
+    (hopen : ∀ U ⊆ ball (0 : ℂ) 1, IsOpen U → IsOpen (f '' U))
+    (hne : (frontier (f '' ball (0 : ℂ) 1)).Nonempty)
+    (hub : ∃ M : ℝ, ∀ᶠ r in nhdsWithin (1 : ℝ) (Iio 1),
+      sInf ((fun z : ℂ ↦ ‖f z - f 0‖) '' sphere (0 : ℂ) r) ≤ M) :
+    boundaryDistAtZero f = topologicalBoundaryDistAtZero f :=
+  le_antisymm
+    (boundaryDistAtZero_le_topologicalBoundaryDistAtZero hcont
+      (hopen _ Subset.rfl isOpen_ball) hne)
+    (topologicalBoundaryDistAtZero_le_boundaryDistAtZero_of_injOn hinj hopen hub)
+
+/-- Local openness of a planar harmonic mapping `harmonicMap h g` on any neighborhood `U` of
+`z ∈ ball 0 1` where `‖deriv g z‖ < ‖deriv h z‖`, via the Inverse Function Theorem. -/
+theorem harmonicMap_image_mem_nhds_of_norm_deriv_lt {h g : ℂ → ℂ}
+    (hh : DifferentiableOn ℂ h (ball (0 : ℂ) 1))
+    (hg : DifferentiableOn ℂ g (ball (0 : ℂ) 1))
+    {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) (hjac : ‖deriv g z‖ < ‖deriv h z‖)
+    {U : Set ℂ} (hU : U ∈ 𝓝 z) :
+    harmonicMap h g '' U ∈ 𝓝 (harmonicMap h g z) := by
+  have hh_st : HasStrictDerivAt h (deriv h z) z :=
+    (hh.analyticAt (isOpen_ball.mem_nhds hz)).hasStrictDerivAt
+  have hg_st : HasStrictDerivAt g (deriv g z) z :=
+    (hg.analyticAt (isOpen_ball.mem_nhds hz)).hasStrictDerivAt
+  have hh_fd :
+      HasStrictFDerivAt h ((ContinuousLinearMap.toSpanSingleton ℂ (deriv h z)).restrictScalars ℝ)
+        z :=
+    hh_st.hasStrictFDerivAt.restrictScalars ℝ
+  have hg_fd :
+      HasStrictFDerivAt g ((ContinuousLinearMap.toSpanSingleton ℂ (deriv g z)).restrictScalars ℝ)
+        z :=
+    hg_st.hasStrictFDerivAt.restrictScalars ℝ
+  let L : ℂ →L[ℝ] ℂ :=
+    (ContinuousLinearMap.toSpanSingleton ℂ (deriv h z)).restrictScalars ℝ +
+      Complex.conjCLE.toContinuousLinearMap.comp
+        ((ContinuousLinearMap.toSpanSingleton ℂ (deriv g z)).restrictScalars ℝ)
+  have hf_fd : HasStrictFDerivAt (harmonicMap h g) L z :=
+    hh_fd.add (Complex.conjCLE.hasStrictFDerivAt.comp z hg_fd)
+  have hL_inj : Function.Injective L := by
+    rw [injective_iff_map_eq_zero]
+    intro w hw
+    by_contra hw0
+    have hLw : (‖deriv h z‖ - ‖deriv g z‖) * ‖w‖ ≤ ‖L w‖ := by
+      have h1 : ‖L w‖ = ‖w * deriv h z + starRingEnd ℂ (w * deriv g z)‖ := rfl
+      rw [h1]
+      have hsub := norm_sub_norm_le (w * deriv h z) (-starRingEnd ℂ (w * deriv g z))
+      simp only [sub_neg_eq_add, norm_neg, Complex.norm_conj, norm_mul] at hsub
+      linarith
+    have hpos : 0 < (‖deriv h z‖ - ‖deriv g z‖) * ‖w‖ :=
+      mul_pos (sub_pos.mpr hjac) (norm_pos_iff.mpr hw0)
+    rw [hw, norm_zero] at hLw
+    linarith
+  have hL_bij : Function.Bijective L :=
+    L.toLinearMap.injective_iff_surjective.mp hL_inj |> fun hsurj ↦ ⟨hL_inj, hsurj⟩
+  let e : ℂ ≃L[ℝ] ℂ := (LinearEquiv.ofBijective L.toLinearMap hL_bij).toContinuousLinearEquiv
+  have hf_e : HasStrictFDerivAt (harmonicMap h g) (e : ℂ →L[ℝ] ℂ) z := hf_fd
+  let loc := hf_e.toOpenPartialHomeomorph (harmonicMap h g)
+  have hmap : Filter.map (harmonicMap h g) (𝓝 z) = 𝓝 (harmonicMap h g z) := by
+    simpa [loc, HasStrictFDerivAt.toOpenPartialHomeomorph_coe] using
+      loc.map_nhds_eq (hf_e.mem_toOpenPartialHomeomorph_source)
+  rw [← hmap]
+  exact Filter.image_mem_map hU
+
+/-- Local openness of a planar harmonic mapping `harmonicMap h g` at any point `z ∈ ball 0 1`
+where `‖deriv g z‖ < ‖deriv h z‖`, via the Inverse Function Theorem. -/
+theorem harmonicMap_mem_interior_of_norm_deriv_lt {h g : ℂ → ℂ}
+    (hh : DifferentiableOn ℂ h (ball (0 : ℂ) 1))
+    (hg : DifferentiableOn ℂ g (ball (0 : ℂ) 1))
+    {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) (hjac : ‖deriv g z‖ < ‖deriv h z‖) :
+    harmonicMap h g z ∈ interior (harmonicMap h g '' ball (0 : ℂ) 1) :=
+  mem_interior_iff_mem_nhds.mpr
+    (harmonicMap_image_mem_nhds_of_norm_deriv_lt hh hg hz hjac (isOpen_ball.mem_nhds hz))
+
 end BoundaryDistance
 
 /-! ### Refined Bohr–Rogosinski Functional $S^f_{\mu,\lambda,m,N}(z, r)$ -/
@@ -515,7 +830,7 @@ $$S^f_{\mu,\lambda,m,N}(z, r) = |f(z)|^m + \sum_{n=N}^\infty (|a_n| + |b_n|) r^n
   + \lambda\left(1 + \frac{r}{1-r}\right) \sum_{n=t+1}^\infty (|a_n| + |b_n|)^2 r^{2n}$$
 where $t = \lfloor (N - 1)/2 \rfloor$, $a_n = \mathrm{taylorCoeffZero}\ h\ n$, and
 $b_n = \mathrm{taylorCoeffZero}\ g\ n$. -/
-noncomputable def refinedBohrRogosinskiSum (h g : ℂ → ℂ) (μ lam : ℝ) (m N : ℕ)
+@[expose] noncomputable def refinedBohrRogosinskiSum (h g : ℂ → ℂ) (μ lam : ℝ) (m N : ℕ)
     (z : ℂ) (r : ℝ) : ℝ :=
   let t : ℕ := (N - 1) / 2
   let sgnT : ℝ := if t = 0 then 0 else 1

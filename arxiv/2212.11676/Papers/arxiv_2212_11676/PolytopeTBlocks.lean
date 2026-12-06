@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cian O'Brien, "Weighted Projections of
-   Alternating Sign Matrices: Latin-Like Squares and the ASM Polytope", arXiv:2212.11676,
+   Alternating Sign Matrices: Latin-Like Squares and the ASM Polytope", arXiv:2212.11676v2,
    https://arxiv.org/abs/2212.11676, DOI: https://doi.org/10.37236/11741. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Convex.PermutationOrbit
 # The Alternating Sign Matrix Polytope and T-Block Decompositions
 
 This module formalizes Section 3 of Cian O'Brien, *Weighted projections of alternating sign
-matrices: Latin-like squares and the ASM polytope* (`arXiv:2212.11676`, lines 565–715):
+matrices: Latin-like squares and the ASM polytope* (`arXiv:2212.11676v2`, lines 565–715):
 
 * **Striker's permutohedron projection property**: the weighted projection image of the
   alternating sign matrix polytope `Matrix.asmMatrixPolytope ℝ n` equals the permutohedron
@@ -50,7 +50,7 @@ All results are proved under standard Lean axioms.
 * `Papers.arxiv_2212_11676.polytopeEx1`, `Papers.arxiv_2212_11676.polytopeEx2`,
   `Papers.arxiv_2212_11676.polytopeEx3`, `Papers.arxiv_2212_11676.polytopeEx4`:
   four non-ASM matrices in `Matrix.asmMatrixPolytope ℝ 3` with weighted projection `![2, 2, 2]`.
-* `Papers.arxiv_2212_11676.waldspurgerASM_A`, `Papers.arxiv_2212_11676.waldspurgerASM_B`:
+* `Papers.arxiv_2212_11676.waldspurgerASMA`, `Papers.arxiv_2212_11676.waldspurgerASMB`:
   distinct `4 × 4` alternating sign matrices with weighted projection `![3, 2, 3, 2]`.
 * `Papers.arxiv_2212_11676.posTBlockMatrix`, `Papers.arxiv_2212_11676.TBlock`,
   `Papers.arxiv_2212_11676.TBlock.depth`, `Papers.arxiv_2212_11676.TBlock.OppositeDepth`,
@@ -68,8 +68,8 @@ All results are proved under standard Lean axioms.
 
 * Section 3, lines 567–598 (`main.tex`): `image_weightedProjection_asmPolytope_eq_permutohedron`,
   `image_weightedProjection_asmPolytope_eq_majorizedBy`, `polytopeEx1`–`polytopeEx4`.
-* Section 3, lines 600–628 (`main.tex`): `waldspurgerASM_A`, `waldspurgerASM_B`,
-  `waldspurgerWT_A`, `waldspurgerWT_B`.
+* Section 3, lines 600–628 (`main.tex`): `waldspurgerASMA`, `waldspurgerASMB`,
+  `waldspurgerWTA`, `waldspurgerWTB`.
 * Section 3, lines 631–673 (`main.tex`): `posTBlockMatrix`, `TBlock`,
   `exists_tBlock_sum_of_mem_asmPolytope`, `polytopeEx1_eq_centerASM3_add_tBlocks`,
   `polytopeEx4_eq_centerASM3_add_tBlocks`.
@@ -81,7 +81,7 @@ All results are proved under standard Lean axioms.
 
 ## Formalization Notes
 
-In `arXiv:2212.11676` Section 3, the theorem at line 686 and its
+In `arXiv:2212.11676v2` Section 3, the theorem at line 686 and its
 corollary at lines 710–712 state that `v(A) = v(B)` holds if and only if `B` is the sum of `A` and
 scalar multiples of pairs `(T_k, T'_k)` of T-blocks of opposite depth (`d(T_k) = -d(T'_k)`), using
 `v(T_k) + v(T'_k) = 0` at line 692. Because `v(T)` equals `d(T) • (e_{j₁} - e_{j₂})` on the column
@@ -380,44 +380,44 @@ theorem polytopeEx4_ne_toRealMatrix (A : AlternatingSignMatrix 3) :
   ne_toRealMatrix_of_entry_between 0 0 (by simp [polytopeEx4]) (by simp [polytopeEx4]; norm_num) A
 
 /-- First `4 × 4` alternating sign matrix `A` from the generalized Waldspurger comparison. -/
-def waldspurgerASM_A : AlternatingSignMatrix 4 where
+def waldspurgerASMA : AlternatingSignMatrix 4 where
   toMatrix := Matrix.of ![![0, 1, 0, 0], ![1, -1, 1, 0], ![0, 0, 0, 1], ![0, 1, 0, 0]]
   isAlternatingSign' := by decide
 
-/-- Generalized Waldspurger matrix `WT(A)` associated with `waldspurgerASM_A`. -/
-def waldspurgerWT_A : Matrix (Fin 3) (Fin 3) ℤ :=
+/-- Generalized Waldspurger matrix `WT(A)` associated with `waldspurgerASMA`. -/
+def waldspurgerWTA : Matrix (Fin 3) (Fin 3) ℤ :=
   Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 1, 1]]
 
 /-- Second `4 × 4` alternating sign matrix `B` from the generalized Waldspurger comparison. -/
-def waldspurgerASM_B : AlternatingSignMatrix 4 where
+def waldspurgerASMB : AlternatingSignMatrix 4 where
   toMatrix := Matrix.of ![![0, 0, 1, 0], ![1, 0, 0, 0], ![0, 1, -1, 1], ![0, 0, 1, 0]]
   isAlternatingSign' := by decide
 
-/-- Generalized Waldspurger matrix `WT(B)` associated with `waldspurgerASM_B`. -/
-def waldspurgerWT_B : Matrix (Fin 3) (Fin 3) ℤ :=
+/-- Generalized Waldspurger matrix `WT(B)` associated with `waldspurgerASMB`. -/
+def waldspurgerWTB : Matrix (Fin 3) (Fin 3) ℤ :=
   Matrix.of ![![1, 1, 0], ![0, 1, 0], ![0, 0, 1]]
 
-/-- `waldspurgerASM_A` and `waldspurgerASM_B` are distinct `4 × 4` ASMs sharing weighted projection
+/-- `waldspurgerASMA` and `waldspurgerASMB` are distinct `4 × 4` ASMs sharing weighted projection
 `![3, 2, 3, 2]` and Waldspurger column-sum (center of mass) `![1, 2, 1]`. -/
 theorem waldspurger_example_properties :
-    waldspurgerASM_A ≠ waldspurgerASM_B ∧
-      asmWeightedProjection waldspurgerASM_A = ![3, 2, 3, 2] ∧
-      asmWeightedProjection waldspurgerASM_B = ![3, 2, 3, 2] ∧
-      waldspurgerWT_A.colSum = ![1, 2, 1] ∧
-      waldspurgerWT_B.colSum = ![1, 2, 1] := by
+    waldspurgerASMA ≠ waldspurgerASMB ∧
+      asmWeightedProjection waldspurgerASMA = ![3, 2, 3, 2] ∧
+      asmWeightedProjection waldspurgerASMB = ![3, 2, 3, 2] ∧
+      waldspurgerWTA.colSum = ![1, 2, 1] ∧
+      waldspurgerWTB.colSum = ![1, 2, 1] := by
   refine ⟨by decide, ?_, ?_, ?_, ?_⟩
   · ext j
     fin_cases j <;>
-      simp [asmWeightedProjection_apply, Fin.sum_univ_four, waldspurgerASM_A]
+      simp [asmWeightedProjection_apply, Fin.sum_univ_four, waldspurgerASMA]
   · ext j
     fin_cases j <;>
-      simp [asmWeightedProjection_apply, Fin.sum_univ_four, waldspurgerASM_B]
+      simp [asmWeightedProjection_apply, Fin.sum_univ_four, waldspurgerASMB]
   · ext j
     fin_cases j <;>
-      simp [Matrix.colSum_apply, Fin.sum_univ_three, waldspurgerWT_A]
+      simp [Matrix.colSum_apply, Fin.sum_univ_three, waldspurgerWTA]
   · ext j
     fin_cases j <;>
-      simp [Matrix.colSum_apply, Fin.sum_univ_three, waldspurgerWT_B]
+      simp [Matrix.colSum_apply, Fin.sum_univ_three, waldspurgerWTB]
 
 /-! ### 3. T-Blocks, Injectivity, Depth, and Weighted Projection -/
 
@@ -894,16 +894,16 @@ theorem exists_tBlock_sum_of_mem_asmPolytope {n : ℕ} {A B : Matrix (Fin n) (Fi
   exact ⟨m, c, T, eq_add_of_sub_eq' hsub⟩
 
 /-- Positive T-block `+T_{1, 1 : 2, 2}` (`0`-indexed rows `(0, 1)` and columns `(0, 1)`). -/
-def tBlock3_11_22 : TBlock 3 := ⟨0, 1, 0, 1, by decide, by decide, true⟩
+def tBlock31122 : TBlock 3 := ⟨0, 1, 0, 1, by decide, by decide, true⟩
 
 /-- Negative T-block `-T_{1, 2 : 2, 3}` (`0`-indexed rows `(0, 1)` and columns `(1, 2)`). -/
-def negTBlock3_12_23 : TBlock 3 := ⟨0, 1, 1, 2, by decide, by decide, false⟩
+def negTBlock31223 : TBlock 3 := ⟨0, 1, 1, 2, by decide, by decide, false⟩
 
 /-- Positive T-block `+T_{2, 2 : 3, 3}` (`0`-indexed rows `(1, 2)` and columns `(1, 2)`). -/
-def tBlock3_22_33 : TBlock 3 := ⟨1, 2, 1, 2, by decide, by decide, true⟩
+def tBlock32233 : TBlock 3 := ⟨1, 2, 1, 2, by decide, by decide, true⟩
 
 /-- Negative T-block `-T_{2, 1 : 3, 2}` (`0`-indexed rows `(1, 2)` and columns `(0, 1)`). -/
-def negTBlock3_21_32 : TBlock 3 := ⟨1, 2, 0, 1, by decide, by decide, false⟩
+def negTBlock32132 : TBlock 3 := ⟨1, 2, 0, 1, by decide, by decide, false⟩
 
 private lemma centerASM3_toRealMatrix_eq :
     AlternatingSignMatrix.centerASM3.toRealMatrix =
@@ -924,12 +924,12 @@ theorem polytopeEx1_eq_centerASM3_add_tBlocks :
     polytopeEx1 =
       AlternatingSignMatrix.centerASM3.toRealMatrix +
         (1 / 3 : ℝ) •
-          (tBlock3_11_22.toMatrix ℝ + negTBlock3_12_23.toMatrix ℝ +
-            tBlock3_22_33.toMatrix ℝ + negTBlock3_21_32.toMatrix ℝ) := by
+          (tBlock31122.toMatrix ℝ + negTBlock31223.toMatrix ℝ +
+            tBlock32233.toMatrix ℝ + negTBlock32132.toMatrix ℝ) := by
   rw [centerASM3_toRealMatrix_eq]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [polytopeEx1, tBlock3_11_22, negTBlock3_12_23, tBlock3_22_33, negTBlock3_21_32] <;>
+    simp [polytopeEx1, tBlock31122, negTBlock31223, tBlock32233, negTBlock32132] <;>
     norm_num
 
 /-- Decomposition of `polytopeEx4` from `centerASM3` and two opposite-depth, shared-column T-block
@@ -937,15 +937,15 @@ pairs. -/
 theorem polytopeEx4_eq_centerASM3_add_tBlocks :
     polytopeEx4 =
       AlternatingSignMatrix.centerASM3.toRealMatrix +
-        (1 / 16 : ℝ) • (tBlock3_11_22.toMatrix ℝ + negTBlock3_21_32.toMatrix ℝ) +
-        (3 / 16 : ℝ) • (tBlock3_22_33.toMatrix ℝ + negTBlock3_12_23.toMatrix ℝ) ∧
-      (tBlock3_11_22.OppositeDepth negTBlock3_21_32 ∧ tBlock3_11_22.SameCols negTBlock3_21_32) ∧
-      (tBlock3_22_33.OppositeDepth negTBlock3_12_23 ∧ tBlock3_22_33.SameCols negTBlock3_12_23) := by
+        (1 / 16 : ℝ) • (tBlock31122.toMatrix ℝ + negTBlock32132.toMatrix ℝ) +
+        (3 / 16 : ℝ) • (tBlock32233.toMatrix ℝ + negTBlock31223.toMatrix ℝ) ∧
+      (tBlock31122.OppositeDepth negTBlock32132 ∧ tBlock31122.SameCols negTBlock32132) ∧
+      (tBlock32233.OppositeDepth negTBlock31223 ∧ tBlock32233.SameCols negTBlock31223) := by
   refine ⟨?_, ⟨by decide, by decide⟩, ⟨by decide, by decide⟩⟩
   rw [centerASM3_toRealMatrix_eq]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [polytopeEx4, tBlock3_11_22, negTBlock3_12_23, tBlock3_22_33, negTBlock3_21_32] <;>
+    simp [polytopeEx4, tBlock31122, negTBlock31223, tBlock32233, negTBlock32132] <;>
     norm_num
 
 /-! ### 5. Characterization of Equal Weighted Projections in the ASM Polytope -/

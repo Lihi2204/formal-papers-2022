@@ -21,23 +21,23 @@ import Mathlib.Topology.Algebra.Monoid
 /-!
 # Proposition 3.2: Second-Order Wasserstein Expansion
 
-This module formalizes Proposition 3.2 (`\label{p:secondorder}`, Eqs. `\label{eq:exp1}` and
-`\label{eq:exp2}`) of Bayraktar, Ekren, and Zhang, *A PDE approach for regret bounds under partial
-monitoring* (`arXiv:2209.01256`), under standard Lean axioms.
+This module formalizes Proposition 3.2 (Eqs. (3.3) and (3.4)) of Bayraktar, Ekren, and Zhang,
+*A PDE approach for regret bounds under partial monitoring* (`arXiv:2209.01256v1`,
+`arXiv:2209.01256`), under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2209_01256.tendsto_secondOrder_pos`: second-order Wasserstein expansion along
-  $A^{a, m}_{i, \sqrt{T}}$ when $0 < \hat{a}(i)$ (Eq. `\label{eq:exp1}`).
+  $A^{a, m}_{i, \sqrt{T}}$ when $0 < \hat{a}(i)$ (Eq. (3.3)).
 - `Papers.arxiv_2209_01256.tendsto_secondOrder_neg`: second-order Wasserstein expansion along
-  $A^{a, m}_{-i, \sqrt{T}}$ when $0 < \hat{a}(-i)$ (Eq. `\label{eq:exp2}`).
+  $A^{a, m}_{-i, \sqrt{T}}$ when $0 < \hat{a}(-i)$ (Eq. (3.4)).
 - `Papers.arxiv_2209_01256.tendsto_secondOrder_weighted_pos`,
   `Papers.arxiv_2209_01256.tendsto_secondOrder_weighted_neg`: unconditional $\hat{a}(i)$- and
   $\hat{a}(-i)$-weighted second-order expansions for all $a \in \mathcal{P}(\{0,1\}^K)$.
 
 ## Source correspondence
 
-- Sec. 3, Prop. `\label{p:secondorder}` (Eqs. `\label{eq:exp1}`):
+- Sec. 3, Prop. 3.2 (Eqs. (3.3)–(3.4)):
   `tendsto_secondOrder_pos`, `tendsto_secondOrder_neg`, `tendsto_secondOrder_weighted_pos`,
   `tendsto_secondOrder_weighted_neg`.
 
@@ -46,7 +46,7 @@ monitoring* (`arXiv:2209.01256`), under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -951,7 +951,7 @@ private lemma tendsto_secondOrder_signal {K : ℕ}
   exact (secondOrder_pointwise_identity hu m hr₁ hC₁ hbd₁ hC₂ hbd₂ hC₃ hbd₃ a hy hT
     hball₁ hball₂ hball₃).symm
 
-/-- Proposition 3.2 (`\label{p:secondorder}`, Eq. `\label{eq:exp1}`, positive signal):
+/-- Proposition 3.2 (Eq. (3.3), positive signal):
 second-order Wasserstein expansion along $A^{a, m}_{i, \sqrt{T}}$ when $0 < \hat{a}(i)$. -/
 theorem tendsto_secondOrder_pos {K : ℕ}
     {u : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K)) → ℝ}
@@ -1033,7 +1033,7 @@ theorem tendsto_secondOrder_pos {K : ℕ}
         Matrix.mulVec_neg, dotProduct_neg, neg_neg]
   rwa [hlim_eq] at hbase
 
-/-- Proposition 3.2 (`\label{p:secondorder}`, Eq. `\label{eq:exp2}`, negative signal):
+/-- Proposition 3.2 (Eq. (3.4), negative signal):
 second-order Wasserstein expansion along $A^{a, m}_{-i, \sqrt{T}}$ when $0 < \hat{a}(-i)$. -/
 theorem tendsto_secondOrder_neg {K : ℕ}
     {u : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K)) → ℝ}

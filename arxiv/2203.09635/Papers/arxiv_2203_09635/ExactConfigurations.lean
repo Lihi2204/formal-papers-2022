@@ -22,13 +22,13 @@ This module formalizes Definition 2.1 (localized eigenvectors) and all positive 
 results from Section 3, Table 4, and Appendix A of `arXiv:2203.09635v1`:
 1. **Localized eigenvectors**: `IsSupportedOn` (nontrivial mode vanishing outside a subgraph edge
    set `S`) and `IsLocalized` (supported on a proper subset `S ≠ Set.univ`).
-2. **Triangle 1-2-3 (`\label{tria123}`)**: `IsEmbeddedTriangle`, `triangleState`, sufficiency
+2. **Triangle 1-2-3 (Theorem 3.1)**: `IsEmbeddedTriangle`, `triangleState`, sufficiency
    `triangle_exists_localized_eigenvector` (`l₁/n₁ = l₂/n₂ = l₃/n₃` with `n₁ + n₂ + n₃` even),
    and necessity `triangle_localized_imp_resonance`.
-3. **Pumpkin subgraphs (`\label{pump12}`)**: `IsEmbeddedPumpkin2`, `pumpkin2State`, sufficiency
+3. **Pumpkin subgraphs (Theorem 3.3)**: `IsEmbeddedPumpkin2`, `pumpkin2State`, sufficiency
    `pumpkin2_exists_localized_eigenvector` (`l₁/n₁ = l₂/n₂` with `n₁, n₂` of the same parity),
    and the 2-parameter 3-pumpkin family `pumpkin3_exists_localized_eigenmode`.
-4. **Quadrilateral 1-2-3-4 and two / $L$ connected leaves (`\label{texact}`, Appendix A.1)**:
+4. **Quadrilateral 1-2-3-4 and two / $L$ connected leaves (Section 3 Table 4, Appendix A.1)**:
    `IsEmbeddedQuadrilateral`, `quadrilateral_exists_localized_eigenvector`,
    `IsTwoConnectedLeaves`, `two_leaves_exists_localized_eigenvector` (`(2p+1) l₁ - (2q+1) l₂ = 0`),
    and `n_leaves_exists_localized_eigenmode`.
@@ -38,38 +38,38 @@ results from Section 3, Table 4, and Appendix A of `arXiv:2203.09635v1`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2203.09635».IsSupportedOn`, `Papers.«arxiv-2203.09635».IsLocalized`
-- `Papers.«arxiv-2203.09635».IsEmbeddedTriangle`, `Papers.«arxiv-2203.09635».triangleState`,
-  `Papers.«arxiv-2203.09635».triangle_exists_localized_eigenvector`,
-  `Papers.«arxiv-2203.09635».triangle_localized_imp_resonance`
-- `Papers.«arxiv-2203.09635».IsEmbeddedPumpkin2`, `Papers.«arxiv-2203.09635».pumpkin2State`,
-  `Papers.«arxiv-2203.09635».pumpkin2_exists_localized_eigenvector`,
-  `Papers.«arxiv-2203.09635».pumpkin3_exists_localized_eigenmode`
-- `Papers.«arxiv-2203.09635».IsEmbeddedQuadrilateral`,
-  `Papers.«arxiv-2203.09635».quadrilateral_exists_localized_eigenvector`,
-  `Papers.«arxiv-2203.09635».IsTwoConnectedLeaves`,
-  `Papers.«arxiv-2203.09635».two_leaves_exists_localized_eigenvector`,
-  `Papers.«arxiv-2203.09635».n_leaves_exists_localized_eigenmode`
-- `Papers.«arxiv-2203.09635».wedgeHarmonicState`,
-  `Papers.«arxiv-2203.09635».pointedWedge_eigenmode`,
-  `Papers.«arxiv-2203.09635».pointedWedge_localized_eigenvector`
+- `Papers.arxiv_2203_09635.IsSupportedOn`, `Papers.arxiv_2203_09635.IsLocalized`
+- `Papers.arxiv_2203_09635.IsEmbeddedTriangle`, `Papers.arxiv_2203_09635.triangleState`,
+  `Papers.arxiv_2203_09635.triangle_exists_localized_eigenvector`,
+  `Papers.arxiv_2203_09635.triangle_localized_imp_resonance`
+- `Papers.arxiv_2203_09635.IsEmbeddedPumpkin2`, `Papers.arxiv_2203_09635.pumpkin2State`,
+  `Papers.arxiv_2203_09635.pumpkin2_exists_localized_eigenvector`,
+  `Papers.arxiv_2203_09635.pumpkin3_exists_localized_eigenmode`
+- `Papers.arxiv_2203_09635.IsEmbeddedQuadrilateral`,
+  `Papers.arxiv_2203_09635.quadrilateral_exists_localized_eigenvector`,
+  `Papers.arxiv_2203_09635.IsTwoConnectedLeaves`,
+  `Papers.arxiv_2203_09635.two_leaves_exists_localized_eigenvector`,
+  `Papers.arxiv_2203_09635.n_leaves_exists_localized_eigenmode`
+- `Papers.arxiv_2203_09635.wedgeHarmonicState`,
+  `Papers.arxiv_2203_09635.pointedWedge_eigenmode`,
+  `Papers.arxiv_2203_09635.pointedWedge_localized_eigenvector`
 
 ## Source correspondence
 
 Corresponds to Definition 2.1, Section 3, Table 4, and Appendix A of
-`loca.tex` (`arXiv:2203.09635v1`):
-- Definition `\label{localevector}`: `IsSupportedOn`, `IsLocalized`.
-- Theorem `\label{tria123}`: `triangle_exists_localized_eigenvector`,
+`arXiv:2203.09635v1`:
+- Definition 2.1: `IsSupportedOn`, `IsLocalized`.
+- Theorem 3.1: `triangle_exists_localized_eigenvector`,
   `triangle_localized_imp_resonance`.
-- Theorem `\label{pump12}` and 3-pumpkin remark: `pumpkin2_exists_localized_eigenvector`,
+- Theorem 3.3 and 3-pumpkin remark: `pumpkin2_exists_localized_eigenvector`,
   `pumpkin3_exists_localized_eigenmode`.
-- Table `\label{texact}` and Appendix A.1: `quadrilateral_exists_localized_eigenvector`,
+- Table 4 and Appendix A.1: `quadrilateral_exists_localized_eigenvector`,
   `two_leaves_exists_localized_eigenvector`, `n_leaves_exists_localized_eigenmode`.
 - Section 3.2 connecting theorem (Theorem 3.4): `pointedWedge_eigenmode`,
   `pointedWedge_localized_eigenvector`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_09635
 
@@ -85,12 +85,12 @@ variable {V BEdge : Type*}
 
 /-- A harmonic state `X` is *supported on* the edge subset `S : Set BEdge` if `X ≠ 0` and all
 amplitudes `X.A e`, `X.B e` vanish for `e ∉ S`. -/
-def IsSupportedOn (S : Set BEdge) (X : HarmonicState BEdge) : Prop :=
+@[expose] def IsSupportedOn (S : Set BEdge) (X : HarmonicState BEdge) : Prop :=
   X ≠ 0 ∧ ∀ e ∉ S, X.A e = 0 ∧ X.B e = 0
 
-/-- Definition 2.1 (`\label{localevector}`): a harmonic state `X` is *localized* if it is
+/-- Definition 2.1: a harmonic state `X` is *localized* if it is
 nontrivial and vanishes on all edges outside some proper subset `S ≠ Set.univ`. -/
-def IsLocalized (X : HarmonicState BEdge) : Prop :=
+@[expose] def IsLocalized (X : HarmonicState BEdge) : Prop :=
   ∃ S : Set BEdge, S ≠ Set.univ ∧ IsSupportedOn S X
 
 lemma isLocalized_of_isSupportedOn {S : Set BEdge} {X : HarmonicState BEdge}
@@ -251,12 +251,13 @@ structure IsEmbeddedTriangle (e₁ e₂ e₃ : BEdge) (v₁ v₂ v₃ : V) : Pro
   tgt_e₃ : G.tgt e₃ = v₃
 
 /-- Explicit standing-wave eigenvector `V = sin(k x) (1, (-1)^{n₁}, -1)^T` supported on the
-triangle `{e₁, e₂, e₃}` (`\eqref{tria123}`). -/
-def triangleState [DecidableEq BEdge] (e₁ e₂ e₃ : BEdge) (n₁ : ℤ) : HarmonicState BEdge where
+triangle `{e₁, e₂, e₃}` (Theorem 3.1). -/
+@[expose] def triangleState [DecidableEq BEdge] (e₁ e₂ e₃ : BEdge) (n₁ : ℤ) :
+    HarmonicState BEdge where
   A e := if e = e₁ then 1 else if e = e₂ then (-1 : ℝ) ^ n₁ else if e = e₃ then -1 else 0
   B := 0
 
-/-- **Theorem 3.1 (`\label{tria123}`, sufficiency)**: if `l₁/n₁ = l₂/n₂ = l₃/n₃` for integers
+/-- **Theorem 3.1 (sufficiency)**: if `l₁/n₁ = l₂/n₂ = l₃/n₃` for integers
 `n₁, n₂, n₃` (`n₁ ≠ 0`) with `n₁ + n₂ + n₃` even, then `triangleState e₁ e₂ e₃ n₁` is an exact
 localized harmonic eigenvector with eigenvalue `-(n₁ π / l₁)^2` supported on `{e₁, e₂, e₃}`. -/
 theorem triangle_exists_localized_eigenvector [Finite BEdge] [DecidableEq BEdge]
@@ -352,7 +353,7 @@ theorem triangle_exists_localized_eigenvector [Finite BEdge] [DecidableEq BEdge]
     · simp [hv1, hv2, hv3]
   exact ⟨⟨hsupp.1, ⟨_, hcont⟩, hkirch⟩, hsupp⟩
 
-/-- **Theorem 3.1 (`\label{tria123}`, necessity)**: if `v₁, v₂, v₃` each have at least one
+/-- **Theorem 3.1 (necessity)**: if `v₁, v₂, v₃` each have at least one
 external incident edge outside `{e₁, e₂, e₃}`, then any nontrivial harmonic eigenvector at
 wavenumber `k ≠ 0` supported on `{e₁, e₂, e₃}` satisfies `B = 0`, `A₂ = (-1)^{n₁} A₁`,
 `A₃ = -A₁ ≠ 0`, `l₁/n₁ = l₂/n₂ = l₃/n₃`, and `n₁ + n₂ + n₃` even. -/
@@ -556,12 +557,12 @@ structure IsEmbeddedPumpkin2 (e₁ e₂ : BEdge) (v₁ v₂ : V) : Prop where
   tgt_e₂ : G.tgt e₂ = v₂
 
 /-- Explicit 1-2 standing-wave eigenvector `V = sin(k x) (1, -1)^T` supported on `{e₁, e₂}`
-(`\eqref{pump12}`). -/
-def pumpkin2State [DecidableEq BEdge] (e₁ e₂ : BEdge) : HarmonicState BEdge where
+(Theorem 3.3). -/
+@[expose] def pumpkin2State [DecidableEq BEdge] (e₁ e₂ : BEdge) : HarmonicState BEdge where
   A e := if e = e₁ then 1 else if e = e₂ then -1 else 0
   B := 0
 
-/-- **Theorem 3.3 (`\label{pump12}`)**: if two parallel edges `e₁, e₂` between `v₁ ≠ v₂` satisfy
+/-- **Theorem 3.3**: if two parallel edges `e₁, e₂` between `v₁ ≠ v₂` satisfy
 `l₁ / n₁ = l₂ / n₂` for integers `n₁, n₂` (`n₁ ≠ 0`) of the same parity (`Even (n₁ - n₂)`),
 then `pumpkin2State e₁ e₂` is an exact localized harmonic eigenvector at wavenumber
 `k = n₁ π / l₁` supported on `{e₁, e₂}`. -/
@@ -740,8 +741,8 @@ structure IsEmbeddedQuadrilateral (e₁ e₂ e₃ e₄ : BEdge) (v₁ v₂ v₃ 
   tgt_e₄ : G.tgt e₄ = v₁
 
 /-- Explicit quadrilateral standing-wave eigenvector
-`V = sin(k x) (1, (-1)^{n₁}, (-1)^{n₁+n₂}, (-1)^{n₁+n₂+n₃})^T` (Table 4 `\label{texact}`). -/
-def quadrilateralState [DecidableEq BEdge] (e₁ e₂ e₃ e₄ : BEdge) (n₁ n₂ n₃ : ℤ) :
+`V = sin(k x) (1, (-1)^{n₁}, (-1)^{n₁+n₂}, (-1)^{n₁+n₂+n₃})^T` (Table 4). -/
+@[expose] def quadrilateralState [DecidableEq BEdge] (e₁ e₂ e₃ e₄ : BEdge) (n₁ n₂ n₃ : ℤ) :
     HarmonicState BEdge where
   A e :=
     if e = e₁ then 1
@@ -751,7 +752,7 @@ def quadrilateralState [DecidableEq BEdge] (e₁ e₂ e₃ e₄ : BEdge) (n₁ n
     else 0
   B := 0
 
-/-- **Table 4 (`\label{texact}`) Quadrilateral 1-2-3-4**: if `l₁/n₁ = l₂/n₂ = l₃/n₃ = l₄/n₄`
+/-- **Table 4, Quadrilateral 1-2-3-4**: if `l₁/n₁ = l₂/n₂ = l₃/n₃ = l₄/n₄`
 (`n₁ ≠ 0`) with `n₁ + n₂ + n₃ + n₄` even, then `quadrilateralState e₁ e₂ e₃ e₄ n₁ n₂ n₃` is an
 exact localized harmonic eigenvector at `k = n₁ π / l₁` supported on `{e₁, e₂, e₃, e₄}`. -/
 theorem quadrilateral_exists_localized_eigenvector [Finite BEdge] [DecidableEq BEdge]
@@ -1037,7 +1038,7 @@ variable {V₁ : Type u₁} {BEdge₁ : Type v₁} {V₂ : Type u₂} {BEdge₂ 
 
 /-- Disjoint union of two harmonic amplitude vectors `X₁` on `G₁` and `X₂` on `G₂` on the
 pointed wedge sum `G₁.pointedWedgeRayless G₂ v₁ v₂`. -/
-def wedgeHarmonicState (X₁ : HarmonicState BEdge₁) (X₂ : HarmonicState BEdge₂) :
+@[expose] def wedgeHarmonicState (X₁ : HarmonicState BEdge₁) (X₂ : HarmonicState BEdge₂) :
     HarmonicState (BEdge₁ ⊕ BEdge₂) where
   A := Sum.elim X₁.A X₂.A
   B := Sum.elim X₁.B X₂.B

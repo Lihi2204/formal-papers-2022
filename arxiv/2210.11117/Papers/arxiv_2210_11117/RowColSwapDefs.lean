@@ -368,6 +368,7 @@ theorem mem_adjRowSwapCNM_iff {n : ℕ} (M : CNM n) (r₁ r₂ : Fin n) (hr₁ :
     (hdisj : ∀ j : Fin n, ¬ ((r₁, j) ∈ M.vertices ∧ (r₂, j) ∈ M.vertices)) (i j : Fin n) :
     (i, j) ∈ (adjRowSwapCNM M r₁ r₂ hr₁ hadj hdisj).vertices ↔
       (Equiv.swap r₁ r₂ i, j) ∈ M.vertices := by
+  let _ := M.vertices
   rw [adjRowSwapCNM, mem_swapRowsCNM_iff]
 
 /-- Swap two adjacent positive columns `c₁` and `c₂ = c₁ + 1` sharing no occupied row. -/

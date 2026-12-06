@@ -28,15 +28,14 @@ Descent* (`arXiv:2210.02764`).
 * **Section 1 (Gradient Descent, Natural Gradient Descent & Fisher Information)**:
   `gdUpdate`, `ngdUpdate`, `ngdUpdate_one`, `fisherInfoMatrix`, `paramFisherInfoMatrix`,
   `paramFisherInfoMatrix_eq_score_div`, `fisherInfoMatrix_eq_pullbackMetric`, and
-  `fisherInfoMatrix_eq_horizon_fisherMatrix` (Eqs. `\ref{equ::GM}`, `\ref{equ::NG}`,
-  `\ref{metric::FI}`).
+  `fisherInfoMatrix_eq_horizon_fisherMatrix` (Eqs. (1)–(3)).
 * **Section 2 (Steepest Descent, Lagrange Multipliers & Pullback Metric)**:
   `manifoldNgdUpdate`, `steepestDescentDir`, `steepestDescent_firstOrder_min`,
   `steepestDescent_firstOrder_unique`, `ngdDirection_riesz_iff`, `ngdDirection_descent`,
   `coordGrad`, `coordGrad_eq_gradient`, `withMetric_neg_mgradient_coord`, `coordGrad_comp`,
   `coordSteepestDescent_lagrange_iff`, `coordSteepestDescent_eq_neg_inv_mulVec`,
   `pullbackMetric`, `pullbackMetric_posDef_iff`, and `pullbackMetric_manifold_eq`
-  (Eqs. `\ref{eqn:evolve_x}`, `\ref{eqn:dir_x}`, `\ref{eqn:GX}`; Fig. `\ref{fig:constraint_x}`).
+  (Eqs. (4), (7), (9); Fig. 1).
 * **Section 3 (Generalized NGD Algorithm & Reference Metrics)**:
   `euclidRefMetric`, `regHessianRefMetric`, `hessianRefMetric`, `hessianPullbackMetric`,
   `hessianPullbackMetric_isSymm`, `hessianPullbackMetric_posSemidef`,
@@ -45,10 +44,10 @@ Descent* (`arXiv:2210.02764`).
   `hessianPullbackMetric_coordGrad_pushforward_proj`,
   `generalizedNgdDirection`, `generalizedNgdStep`, `IsNgdDirection`,
   `isNgdDirection_generalizedNgdDirection`, and `generalizedNgdDirection_descent`
-  (Eq. `\ref{equ::NGD_direction}`; Fig. `\ref{fig:algorithm}`).
+  (Eqs. (12)–(14); Fig. 3).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_02764
 
@@ -62,17 +61,18 @@ noncomputable section
 section CoreUpdatesAndMetrics
 
 /-- Euclidean gradient descent parameter update `x - η • gradL`. -/
+@[nolint defsWithUnderscore]
 def gdUpdate {m : ℕ} (x gradL : EuclideanSpace ℝ (Fin m)) (η : ℝ) : EuclideanSpace ℝ (Fin m) :=
   x - η • gradL
 
 /-- Definitional unfolding of `gdUpdate`. -/
 theorem gdUpdate_def {m : ℕ} (x gradL : EuclideanSpace ℝ (Fin m)) (η : ℝ) :
-    gdUpdate x gradL η = x - η • gradL := rfl
+    gdUpdate x gradL η = x - η • gradL := by rw [gdUpdate]
 
 /-- Coordinate evaluation of `gdUpdate`. -/
 @[simp, grind =]
 theorem gdUpdate_apply {m : ℕ} (x gradL : EuclideanSpace ℝ (Fin m)) (η : ℝ) (i : Fin m) :
-    gdUpdate x gradL η i = x i - η * gradL i := rfl
+    gdUpdate x gradL η i = x i - η * gradL i := by rw [gdUpdate_def]; rfl
 
 /-- A zero step size in `gdUpdate` leaves the parameter vector unchanged. -/
 @[simp]
@@ -80,6 +80,7 @@ theorem gdUpdate_zero {m : ℕ} (x gradL : EuclideanSpace ℝ (Fin m)) : gdUpdat
   rw [gdUpdate_def, zero_smul, sub_zero]
 
 /-- Natural gradient descent parameter update `x - η • (G⁻¹ *ᵥ gradL)` for a metric matrix `G`. -/
+@[nolint defsWithUnderscore]
 def ngdUpdate {m : ℕ} (G : Matrix (Fin m) (Fin m) ℝ)
     (x gradL : EuclideanSpace ℝ (Fin m)) (η : ℝ) : EuclideanSpace ℝ (Fin m) :=
   x - η • (WithLp.equiv 2 (Fin m → ℝ)).symm (G⁻¹ *ᵥ gradL.ofLp)
@@ -87,13 +88,15 @@ def ngdUpdate {m : ℕ} (G : Matrix (Fin m) (Fin m) ℝ)
 /-- Definitional unfolding of `ngdUpdate`. -/
 theorem ngdUpdate_def {m : ℕ} (G : Matrix (Fin m) (Fin m) ℝ)
     (x gradL : EuclideanSpace ℝ (Fin m)) (η : ℝ) :
-    ngdUpdate G x gradL η = x - η • (WithLp.equiv 2 (Fin m → ℝ)).symm (G⁻¹ *ᵥ gradL.ofLp) := rfl
+    ngdUpdate G x gradL η =
+      x - η • (WithLp.equiv 2 (Fin m → ℝ)).symm (G⁻¹ *ᵥ gradL.ofLp) := by
+  rw [ngdUpdate]
 
 /-- Coordinate evaluation of `ngdUpdate`. -/
 @[simp, grind =]
 theorem ngdUpdate_apply {m : ℕ} (G : Matrix (Fin m) (Fin m) ℝ)
     (x gradL : EuclideanSpace ℝ (Fin m)) (η : ℝ) (i : Fin m) :
-    ngdUpdate G x gradL η i = x i - η * (G⁻¹ *ᵥ gradL.ofLp) i := rfl
+    ngdUpdate G x gradL η i = x i - η * (G⁻¹ *ᵥ gradL.ofLp) i := by rw [ngdUpdate_def]; rfl
 
 /-- A zero step size in `ngdUpdate` leaves the parameter vector unchanged. -/
 @[simp]
@@ -108,6 +111,7 @@ theorem ngdUpdate_one {m : ℕ} (x gradL : EuclideanSpace ℝ (Fin m)) (η : ℝ
   rw [ngdUpdate_def, inv_one, Matrix.one_mulVec]; rfl
 
 /-- Empirical Fisher information matrix `G^{FI}_{i,j} = ∑ s, p s * dlogp s i * dlogp s j`. -/
+@[nolint defsWithUnderscore]
 def fisherInfoMatrix {α : Type*} {m : ℕ} (p : α → ℝ) (dlogp : α → Fin m → ℝ)
     [Fintype α] : Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun i j ↦ ∑ s : α, p s * dlogp s i * dlogp s j
@@ -115,13 +119,15 @@ def fisherInfoMatrix {α : Type*} {m : ℕ} (p : α → ℝ) (dlogp : α → Fin
 /-- Definitional unfolding of `fisherInfoMatrix`. -/
 theorem fisherInfoMatrix_def {α : Type*} {m : ℕ} (p : α → ℝ) (dlogp : α → Fin m → ℝ)
     [Fintype α] :
-    fisherInfoMatrix p dlogp = Matrix.of fun i j ↦ ∑ s : α, p s * dlogp s i * dlogp s j := rfl
+    fisherInfoMatrix p dlogp = Matrix.of fun i j ↦ ∑ s : α, p s * dlogp s i * dlogp s j := by
+  rw [fisherInfoMatrix]
 
 /-- Entrywise coordinate formula for `fisherInfoMatrix`. -/
 @[simp, grind =]
 theorem fisherInfoMatrix_apply {α : Type*} {m : ℕ} (p : α → ℝ) (dlogp : α → Fin m → ℝ)
     [Fintype α] (i j : Fin m) :
-    fisherInfoMatrix p dlogp i j = ∑ s : α, p s * dlogp s i * dlogp s j := rfl
+    fisherInfoMatrix p dlogp i j = ∑ s : α, p s * dlogp s i * dlogp s j := by
+  rw [fisherInfoMatrix_def]; rfl
 
 /-- Symmetry of `fisherInfoMatrix p dlogp`. -/
 theorem fisherInfoMatrix_isSymm {α : Type*} {m : ℕ} (p : α → ℝ) (dlogp : α → Fin m → ℝ)
@@ -193,7 +199,8 @@ theorem fisherInfoMatrix_eq_horizon_fisherMatrix {α : Type*} [Fintype α] {m : 
   refine Finset.sum_congr rfl fun s _ ↦ ?_
   rw [NNReal.smul_def, Real.coe_toNNReal (p s) (hp s), smul_eq_mul]; ring
 
-/-- Parameterized Fisher information matrix (`NG.tex` Eq. `\ref{metric::FI}`). -/
+/-- Parameterized Fisher information matrix (`NG.tex` Eq. (3), `NG.tex:107`). -/
+@[nolint defsWithUnderscore]
 def paramFisherInfoMatrix {α : Type*} [Fintype α] {m : ℕ}
     (p : EuclideanSpace ℝ (Fin m) → α → ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     Matrix (Fin m) (Fin m) ℝ :=
@@ -206,7 +213,8 @@ theorem paramFisherInfoMatrix_def {α : Type*} [Fintype α] {m : ℕ}
     (p : EuclideanSpace ℝ (Fin m) → α → ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     paramFisherInfoMatrix p x = Matrix.of fun i j ↦ ∑ s : α, p x s *
       fderiv ℝ (fun z ↦ Real.log (p z s)) x (EuclideanSpace.single i 1) *
-      fderiv ℝ (fun z ↦ Real.log (p z s)) x (EuclideanSpace.single j 1) := rfl
+      fderiv ℝ (fun z ↦ Real.log (p z s)) x (EuclideanSpace.single j 1) := by
+  rw [paramFisherInfoMatrix]
 
 /-- Entrywise coordinate formula for `paramFisherInfoMatrix`. -/
 @[simp, grind =]
@@ -214,13 +222,15 @@ theorem paramFisherInfoMatrix_apply {α : Type*} [Fintype α] {m : ℕ}
     (p : EuclideanSpace ℝ (Fin m) → α → ℝ) (x : EuclideanSpace ℝ (Fin m)) (i j : Fin m) :
     paramFisherInfoMatrix p x i j = ∑ s : α, p x s *
       fderiv ℝ (fun z ↦ Real.log (p z s)) x (EuclideanSpace.single i 1) *
-      fderiv ℝ (fun z ↦ Real.log (p z s)) x (EuclideanSpace.single j 1) := rfl
+      fderiv ℝ (fun z ↦ Real.log (p z s)) x (EuclideanSpace.single j 1) := by
+  rw [paramFisherInfoMatrix_def]; rfl
 
 /-- `paramFisherInfoMatrix p x` equals `fisherInfoMatrix (p x)` on the coordinate log-scores. -/
 theorem paramFisherInfoMatrix_eq_fisherInfoMatrix {α : Type*} [Fintype α] {m : ℕ}
     (p : EuclideanSpace ℝ (Fin m) → α → ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     paramFisherInfoMatrix p x = fisherInfoMatrix (p x)
-      (fun s i ↦ fderiv ℝ (fun z ↦ Real.log (p z s)) x (EuclideanSpace.single i 1)) := rfl
+      (fun s i ↦ fderiv ℝ (fun z ↦ Real.log (p z s)) x (EuclideanSpace.single i 1)) := by
+  rw [paramFisherInfoMatrix_def, fisherInfoMatrix_def]
 
 /-- Symmetry of `paramFisherInfoMatrix p x`. -/
 theorem paramFisherInfoMatrix_isSymm {α : Type*} [Fintype α] {m : ℕ}
@@ -252,7 +262,7 @@ theorem paramFisherInfoMatrix_eq_score_div {α : Type*} [Fintype α] {m : ℕ}
   field_simp [(hp s).ne']
 
 /-- Pullback metric matrix `Jᵀ * G_Y * J` induced by Jacobian `J` and ambient metric `G_Y`. -/
-def pullbackMetric {n m : ℕ} (J : Matrix (Fin n) (Fin m) ℝ)
+@[nolint defsWithUnderscore, expose] def pullbackMetric {n m : ℕ} (J : Matrix (Fin n) (Fin m) ℝ)
     (G_Y : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   Optimization.NaturalGradient.pullbackMetricMatrix J G_Y
 
@@ -314,6 +324,7 @@ variable
 
 variable (I) in
 /-- Geodesic natural gradient update `exp_x(η • dx)` on a smooth Riemannian manifold `X`. -/
+@[nolint defsWithUnderscore]
 def manifoldNgdUpdate [RiemannianBundle (fun x : X ↦ TangentSpace I x)] [IsManifold I ∞ X]
     [IsContMDiffRiemannianBundle I ∞ E (fun x : X ↦ TangentSpace I x)]
     (x : X) (η : ℝ) (dx : TangentSpace I x) : X :=
@@ -323,7 +334,7 @@ def manifoldNgdUpdate [RiemannianBundle (fun x : X ↦ TangentSpace I x)] [IsMan
 theorem manifoldNgdUpdate_def [RiemannianBundle (fun x : X ↦ TangentSpace I x)] [IsManifold I ∞ X]
     [IsContMDiffRiemannianBundle I ∞ E (fun x : X ↦ TangentSpace I x)]
     (x : X) (η : ℝ) (dx : TangentSpace I x) :
-    manifoldNgdUpdate I x η dx = riemannianExp I X x (η • dx) := rfl
+    manifoldNgdUpdate I x η dx = riemannianExp I X x (η • dx) := by rw [manifoldNgdUpdate]; rfl
 
 /-- A zero step size in `manifoldNgdUpdate` leaves the base point unchanged. -/
 @[simp]
@@ -335,6 +346,7 @@ theorem manifoldNgdUpdate_zero [I.Boundaryless] [T2Space X]
 
 variable (I) in
 /-- Normalized steepest descent direction `-(ε / ‖grad L x‖) • grad L x` of Riemannian norm `ε`. -/
+@[nolint defsWithUnderscore]
 def steepestDescentDir [IsManifold I 1 X] [RiemannianBundle (fun x : X ↦ TangentSpace I x)]
     (L : X → ℝ) (x : X) (ε : ℝ) : TangentSpace I x :=
   Optimization.NaturalGradient.steepestDescentUnitDir I L x ε
@@ -342,7 +354,8 @@ def steepestDescentDir [IsManifold I 1 X] [RiemannianBundle (fun x : X ↦ Tange
 /-- Definitional unfolding of `steepestDescentDir`. -/
 theorem steepestDescentDir_def [IsManifold I 1 X]
     [RiemannianBundle (fun x : X ↦ TangentSpace I x)] (L : X → ℝ) (x : X) (ε : ℝ) :
-    steepestDescentDir I L x ε = -(ε / ‖mgradient I L x‖) • mgradient I L x := rfl
+    steepestDescentDir I L x ε = -(ε / ‖mgradient I L x‖) • mgradient I L x := by
+  rw [steepestDescentDir]; rfl
 
 /-- At a non-stationary point with `0 ≤ ε`, `steepestDescentDir I L x ε` has Riemannian norm `ε`. -/
 theorem norm_steepestDescentDir [IsManifold I 1 X]
@@ -382,6 +395,7 @@ theorem ngdDirection_descent [IsManifold I 1 X]
   Optimization.NaturalGradient.mvfderiv_neg_mgradient L x
 
 /-- Coordinate gradient vector `i ↦ fderiv ℝ L x (EuclideanSpace.single i 1)`. -/
+@[nolint defsWithUnderscore]
 def coordGrad {m : ℕ} (L : EuclideanSpace ℝ (Fin m) → ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin m) :=
   (WithLp.equiv 2 (Fin m → ℝ)).symm fun i ↦ fderiv ℝ L x (EuclideanSpace.single i 1)
@@ -389,13 +403,14 @@ def coordGrad {m : ℕ} (L : EuclideanSpace ℝ (Fin m) → ℝ) (x : EuclideanS
 /-- Definitional unfolding of `coordGrad`. -/
 theorem coordGrad_def {m : ℕ} (L : EuclideanSpace ℝ (Fin m) → ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     coordGrad L x =
-      (WithLp.equiv 2 (Fin m → ℝ)).symm fun i ↦ fderiv ℝ L x (EuclideanSpace.single i 1) := rfl
+      (WithLp.equiv 2 (Fin m → ℝ)).symm fun i ↦ fderiv ℝ L x (EuclideanSpace.single i 1) := by
+  rw [coordGrad]
 
 /-- Coordinate evaluation of `coordGrad`. -/
 @[simp, grind =]
 theorem coordGrad_apply {m : ℕ} (L : EuclideanSpace ℝ (Fin m) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (i : Fin m) :
-    coordGrad L x i = fderiv ℝ L x (EuclideanSpace.single i 1) := rfl
+    coordGrad L x i = fderiv ℝ L x (EuclideanSpace.single i 1) := by rw [coordGrad_def]; rfl
 
 /-- At a differentiable point `x`, `coordGrad L x` agrees with Mathlib's `gradient L x`. -/
 theorem coordGrad_eq_gradient {m : ℕ} {L : EuclideanSpace ℝ (Fin m) → ℝ}
@@ -531,7 +546,7 @@ theorem coordSteepestDescent_lagrange_iff {m : ℕ}
   (coordSteepestDescent_tfae hG hg hε hdx).1.trans (coordSteepestDescent_tfae hG hg hε hdx).2.symm
 
 /-- On `{dx | dx ⬝ᵥ (G_X *ᵥ dx) = ε ^ 2}`, `∃ lam < 0, g = lam • (G_X *ᵥ dx)` holds iff
-`dx = -(ε / √(g ⬝ᵥ (G_X⁻¹ *ᵥ g))) • (G_X⁻¹ *ᵥ g)` (`NG.tex` Eq. `\ref{eqn:dir_x}`). -/
+`dx = -(ε / √(g ⬝ᵥ (G_X⁻¹ *ᵥ g))) • (G_X⁻¹ *ᵥ g)` (`NG.tex` Eq. (7)). -/
 theorem coordSteepestDescent_eq_neg_inv_mulVec {m : ℕ}
     {G_X : Matrix (Fin m) (Fin m) ℝ} (hG : G_X.PosDef)
     {g : Fin m → ℝ} (hg : g ≠ 0) {ε : ℝ} (hε : 0 < ε)
@@ -581,10 +596,12 @@ end ManifoldSteepestDescent
 section AlgorithmAndReferenceMetrics
 
 /-- Euclidean reference metric `G^I_Y = I` on `ℝ^n`. -/
+@[nolint defsWithUnderscore]
 def euclidRefMetric {n : ℕ} : Matrix (Fin n) (Fin n) ℝ := 1
 
 /-- Definitional unfolding of `euclidRefMetric`. -/
-theorem euclidRefMetric_def {n : ℕ} : (euclidRefMetric : Matrix (Fin n) (Fin n) ℝ) = 1 := rfl
+theorem euclidRefMetric_def {n : ℕ} : (euclidRefMetric : Matrix (Fin n) (Fin n) ℝ) = 1 := by
+  rw [euclidRefMetric]
 
 /-- Coordinate evaluation of `euclidRefMetric`. -/
 @[simp, grind =]
@@ -602,6 +619,7 @@ theorem pullbackMetric_euclidRefMetric {n m : ℕ} (J : Matrix (Fin n) (Fin m) �
   Optimization.NaturalGradient.pullbackMetricMatrix_one_right J
 
 /-- Regularized Hessian reference metric `G^H_Y = H + ε • 1` on `ℝ^n`. -/
+@[nolint defsWithUnderscore]
 def regHessianRefMetric {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) (ε : ℝ) :
     Matrix (Fin n) (Fin n) ℝ := Optimization.NaturalGradient.regHessianMatrix H ε
 
@@ -647,7 +665,8 @@ theorem regHessianRefMetric_posDef_minEigenvalue_add_tenth {n : ℕ} [NeZero n]
   refine regHessianRefMetric_posDef_abs_add_tenth hH fun i ↦ ?_
   exact Finset.inf'_le (Matrix.IsHermitian.eigenvalues (hH : H.IsHermitian)) (Finset.mem_univ i)
 
-/-- Regularized Hessian reference metric `∇² Lbar(y) + ε • 1` (`NG.tex` Eq. (258)). -/
+/-- Regularized Hessian reference metric `∇² Lbar(y) + ε • 1` (`NG.tex` Eq. (13)). -/
+@[nolint defsWithUnderscore]
 def hessianRefMetric {n : ℕ} (Lbar : EuclideanSpace ℝ (Fin n) → ℝ) (ε : ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   regHessianRefMetric (Optimization.hessianMatrix Lbar y) ε
@@ -655,7 +674,8 @@ def hessianRefMetric {n : ℕ} (Lbar : EuclideanSpace ℝ (Fin n) → ℝ) (ε :
 /-- Definitional unfolding of `hessianRefMetric`. -/
 theorem hessianRefMetric_def {n : ℕ} (Lbar : EuclideanSpace ℝ (Fin n) → ℝ) (ε : ℝ)
     (y : EuclideanSpace ℝ (Fin n)) :
-    hessianRefMetric Lbar ε y = regHessianRefMetric (Optimization.hessianMatrix Lbar y) ε := rfl
+    hessianRefMetric Lbar ε y = regHessianRefMetric (Optimization.hessianMatrix Lbar y) ε := by
+  rw [hessianRefMetric]
 
 /-- Symmetry of `hessianRefMetric Lbar ε y` when `Lbar` is `C²` at `y`. -/
 theorem hessianRefMetric_isSymm {n : ℕ} {Lbar : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -676,6 +696,7 @@ theorem hessianRefMetric_posDef_minEigenvalue_add_tenth {n : ℕ} [NeZero n]
   regHessianRefMetric_posDef_minEigenvalue_add_tenth (Optimization.hessianMatrix_isSymm hLbar)
 
 /-- Pullback of `hessianRefMetric Lbar ε (f x)` along the coordinate Jacobian of `f`. -/
+@[nolint defsWithUnderscore]
 def hessianPullbackMetric {n m : ℕ} (Lbar : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n)) (ε : ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : Matrix (Fin m) (Fin m) ℝ :=
@@ -686,9 +707,11 @@ theorem hessianPullbackMetric_def {n m : ℕ} (Lbar : EuclideanSpace ℝ (Fin n)
     (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n)) (ε : ℝ)
     (x : EuclideanSpace ℝ (Fin m)) :
     hessianPullbackMetric Lbar f ε x =
-      pullbackMetric (coordJacobianMatrix f x) (hessianRefMetric Lbar ε (f x)) := rfl
+      pullbackMetric (coordJacobianMatrix f x) (hessianRefMetric Lbar ε (f x)) := by
+  rw [hessianPullbackMetric]
 
 /-- Generalized NGD linear-system direction `dx = (Jᵀ * G_Y * J)⁻¹ *ᵥ gradL`. -/
+@[nolint defsWithUnderscore]
 def generalizedNgdDirection {n m : ℕ} (J : Matrix (Fin n) (Fin m) ℝ)
     (G_Y : Matrix (Fin n) (Fin n) ℝ) (gradL : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin m) :=
@@ -698,15 +721,18 @@ def generalizedNgdDirection {n m : ℕ} (J : Matrix (Fin n) (Fin m) ℝ)
 theorem generalizedNgdDirection_def {n m : ℕ} (J : Matrix (Fin n) (Fin m) ℝ)
     (G_Y : Matrix (Fin n) (Fin n) ℝ) (gradL : EuclideanSpace ℝ (Fin m)) :
     generalizedNgdDirection J G_Y gradL =
-      (WithLp.equiv 2 (Fin m → ℝ)).symm ((pullbackMetric J G_Y)⁻¹ *ᵥ gradL.ofLp) := rfl
+      (WithLp.equiv 2 (Fin m → ℝ)).symm ((pullbackMetric J G_Y)⁻¹ *ᵥ gradL.ofLp) := by
+  rw [generalizedNgdDirection]
 
 /-- Coordinate evaluation of `generalizedNgdDirection`. -/
 @[simp, grind =]
 theorem generalizedNgdDirection_apply {n m : ℕ} (J : Matrix (Fin n) (Fin m) ℝ)
     (G_Y : Matrix (Fin n) (Fin n) ℝ) (gradL : EuclideanSpace ℝ (Fin m)) (i : Fin m) :
-    generalizedNgdDirection J G_Y gradL i = ((pullbackMetric J G_Y)⁻¹ *ᵥ gradL.ofLp) i := rfl
+    generalizedNgdDirection J G_Y gradL i = ((pullbackMetric J G_Y)⁻¹ *ᵥ gradL.ofLp) i := by
+  rw [generalizedNgdDirection_def]; rfl
 
 /-- Generalized NGD parameter update `x - η • generalizedNgdDirection J G_Y gradL`. -/
+@[nolint defsWithUnderscore]
 def generalizedNgdStep {n m : ℕ} (J : Matrix (Fin n) (Fin m) ℝ)
     (G_Y : Matrix (Fin n) (Fin n) ℝ) (x gradL : EuclideanSpace ℝ (Fin m)) (η : ℝ) :
     EuclideanSpace ℝ (Fin m) := x - η • generalizedNgdDirection J G_Y gradL
@@ -714,19 +740,22 @@ def generalizedNgdStep {n m : ℕ} (J : Matrix (Fin n) (Fin m) ℝ)
 /-- Definitional unfolding of `generalizedNgdStep`. -/
 theorem generalizedNgdStep_def {n m : ℕ} (J : Matrix (Fin n) (Fin m) ℝ)
     (G_Y : Matrix (Fin n) (Fin n) ℝ) (x gradL : EuclideanSpace ℝ (Fin m)) (η : ℝ) :
-    generalizedNgdStep J G_Y x gradL η = x - η • generalizedNgdDirection J G_Y gradL := rfl
+    generalizedNgdStep J G_Y x gradL η = x - η • generalizedNgdDirection J G_Y gradL := by
+  rw [generalizedNgdStep]
 
 /-- Coordinate evaluation of `generalizedNgdStep`. -/
 @[simp, grind =]
 theorem generalizedNgdStep_apply {n m : ℕ} (J : Matrix (Fin n) (Fin m) ℝ)
     (G_Y : Matrix (Fin n) (Fin n) ℝ) (x gradL : EuclideanSpace ℝ (Fin m)) (η : ℝ) (i : Fin m) :
     generalizedNgdStep J G_Y x gradL η i =
-      x i - η * ((pullbackMetric J G_Y)⁻¹ *ᵥ gradL.ofLp) i := rfl
+      x i - η * ((pullbackMetric J G_Y)⁻¹ *ᵥ gradL.ofLp) i := by
+  rw [generalizedNgdStep_def]; rfl
 
 /-- `generalizedNgdStep` coincides with `ngdUpdate (pullbackMetric J G_Y)`. -/
 theorem generalizedNgdStep_eq_ngdUpdate {n m : ℕ} (J : Matrix (Fin n) (Fin m) ℝ)
     (G_Y : Matrix (Fin n) (Fin n) ℝ) (x gradL : EuclideanSpace ℝ (Fin m)) (η : ℝ) :
-    generalizedNgdStep J G_Y x gradL η = ngdUpdate (pullbackMetric J G_Y) x gradL η := rfl
+    generalizedNgdStep J G_Y x gradL η = ngdUpdate (pullbackMetric J G_Y) x gradL η := by
+  rw [generalizedNgdStep_def, generalizedNgdDirection_def, ngdUpdate_def]
 
 /-- Under `J = 1` and `euclidRefMetric`, `generalizedNgdStep` reduces to `gdUpdate`. -/
 @[simp]
@@ -737,20 +766,21 @@ theorem generalizedNgdStep_euclidRef_eq_gdUpdate {n : ℕ}
   rw [generalizedNgdStep_eq_ngdUpdate, pullbackMetric_euclidRefMetric, Matrix.transpose_one,
     Matrix.one_mul, ngdUpdate_one]
 
-/-- Linear-system relation `G *ᵥ dx = gradL` (`NG.tex` Eq. `\ref{equ::NGD_direction}`). -/
+/-- Linear-system relation `G *ᵥ dx = gradL` (`NG.tex` Eq. (14)). -/
+@[nolint defsWithUnderscore]
 def IsNgdDirection {m : ℕ} (G : Matrix (Fin m) (Fin m) ℝ)
     (gradL dx : EuclideanSpace ℝ (Fin m)) : Prop := G *ᵥ dx.ofLp = gradL.ofLp
 
 /-- Definitional unfolding of `IsNgdDirection`. -/
 theorem isNgdDirection_def {m : ℕ} (G : Matrix (Fin m) (Fin m) ℝ)
     (gradL dx : EuclideanSpace ℝ (Fin m)) :
-    IsNgdDirection G gradL dx = (G *ᵥ dx.ofLp = gradL.ofLp) := rfl
+    IsNgdDirection G gradL dx = (G *ᵥ dx.ofLp = gradL.ofLp) := by rw [IsNgdDirection]
 
 /-- Characterization of `IsNgdDirection G gradL dx`. -/
 @[simp, grind =]
 theorem isNgdDirection_iff {m : ℕ} {G : Matrix (Fin m) (Fin m) ℝ}
     {gradL dx : EuclideanSpace ℝ (Fin m)} :
-    IsNgdDirection G gradL dx ↔ G *ᵥ dx.ofLp = gradL.ofLp := Iff.rfl
+    IsNgdDirection G gradL dx ↔ G *ᵥ dx.ofLp = gradL.ofLp := by rw [isNgdDirection_def]
 
 /-- When `G_Y.PosDef` and `Function.Injective J.mulVecLin`, `generalizedNgdDirection` solves
 `pullbackMetric J G_Y *ᵥ dx = gradL`. -/

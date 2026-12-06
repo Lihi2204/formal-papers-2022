@@ -20,7 +20,7 @@ import PaperLib.Geometry.Sphere.Slerp
 # Complete-Graph Simple Connectedness, Piecewise SLERP Paths, and Walk Grid Homotopies
 
 Formalization under standard Lean axioms of the geometric and combinatorial homotopy building
-blocks for §5 (`\label{prop:approx-simp-conn}`) of Maya Sankar, *Homotopy and the Homomorphism
+blocks for §5 (Proposition 5.6) of Maya Sankar, *Homotopy and the Homomorphism
 Threshold of Odd Cycles* (`arXiv:2206.07525v1`): discrete simple connectedness of complete graphs
 on `≠ 3` vertices (`isSimplyConnected_top_of_card_ne_three`, `isSimplyConnected_top_of_even_card`),
 piecewise spherical geodesic paths (`piecewiseSlerp`), cross-adjacency ladder homotopies
@@ -29,8 +29,8 @@ piecewise spherical geodesic paths (`piecewiseSlerp`), cross-adjacency ladder ho
 
 ## Source correspondence
 
-* `main.tex`, Section 5 (proof of Proposition 5.6,
-  `\label{prop:approx-simp-conn}`, lines 817–866): `isSimplyConnected_top_of_card_ne_three`,
+* `main.tex`, Section 5 (proof of Proposition 5.6, lines 817–866):
+  `isSimplyConnected_top_of_card_ne_three`,
   `isSimplyConnected_top_of_even_card`, `piecewiseSlerp`, `sphereAngle_piecewiseSlerp_add`,
   `walk_homotopic_of_getVert_cross`, `borsukApproxWalk_contract_even`,
   `borsukApproxWalk_contract_odd`, `exists_refined_unitInterval_grid`.

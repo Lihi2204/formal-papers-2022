@@ -51,16 +51,16 @@ and symmetric-kernel spatial convolution infrastructure for `arXiv:2206.07398v1`
 ## Source correspondence
 
 - `ems_giuntaetal.tex` (`arXiv:2206.07398v1`),
-  Section 1.1 (, `Eqs. \eqref{eq:def_measure}`,
-  `\eqref{eq:pbc}`, vector $L^p$ norms, `\eqref{eq:dEdt_2}`, `\eqref{eq:pbc_int}`,
-  and `\eqref{eq:top-hat}`).
+  Section 1.1 (lines 200–231: set measure on line 204, periodic boundary conditions on line 222,
+  vector $L^p$ norms), Section 3 (periodic integration by parts on line 393 and periodic FTC on
+  line 407), and Section 4 (1D periodized top-hat kernel on line 489).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,7 +79,7 @@ abbrev PeriodicTorus {n : ℕ} (L : Fin n → ℝ) : Type :=
   ∀ j : Fin n, AddCircle (L j)
 
 /-- The Lebesgue/volume measure of a set `S` as a real number, matching `|S| = ∫_S 1 dx`
-(`\eqref{eq:def_measure}`). -/
+(Section 1.1, `ems_giuntaetal.tex` line 204). -/
 def setMeasure {α : Type*} [MeasureSpace α] (S : Set α) : ℝ :=
   volume.real S
 
@@ -88,7 +88,7 @@ theorem setMeasure_def {α : Type*} [MeasureSpace α] (S : Set α) :
     setMeasure S = volume.real S := by rfl
 
 /-- `setMeasure S` equals the set integral of the constant function `1` over `S`
-(`\eqref{eq:def_measure}`). -/
+(Section 1.1, `ems_giuntaetal.tex` line 204). -/
 theorem setMeasure_eq_setIntegral_one {α : Type*} [MeasureSpace α] (S : Set α) :
     setMeasure S = ∫ _x in S, (1 : ℝ) := by
   rw [setMeasure_def, setIntegral_const, smul_eq_mul, mul_one]
@@ -275,7 +275,8 @@ theorem torusMk_def {n : ℕ} (L : Fin n → ℝ) (x : Fin n → ℝ) :
 theorem torusMk_apply {n : ℕ} (L : Fin n → ℝ) (x : Fin n → ℝ) (j : Fin n) :
     torusMk L x j = (x j : AddCircle (L j)) := by rfl
 
-/-- Periodicity of `torusMk L` under shifting coordinate `j` by `L j` (`\eqref{eq:pbc}`). -/
+/-- Periodicity of `torusMk L` under shifting coordinate `j` by `L j`
+(Section 1.1, `ems_giuntaetal.tex` line 222). -/
 @[simp, grind =]
 theorem torusMk_update_add_period {n : ℕ} (L : Fin n → ℝ) (x : Fin n → ℝ) (j : Fin n) :
     torusMk L (Function.update x j (x j + L j)) = torusMk L x := by
@@ -821,7 +822,7 @@ theorem isTorusC2_fourier_re {n : ℕ} {L : Fin n → ℝ} (q : Fin n → ℤ) :
 
 /-- **Periodic Fundamental Theorem of Calculus on `PeriodicTorus L`**: for any $C^1$
 periodic function `f : PeriodicTorus L → ℝ`, the integral of every partial derivative vanishes
-(`\eqref{eq:pbc_int}`). -/
+(Section 3, `ems_giuntaetal.tex` line 407). -/
 theorem integral_torusPartialDeriv_eq_zero {n : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
     {h : Fin n} {f : PeriodicTorus L → ℝ} (hf : IsTorusC1 f) :
     ∫ x : PeriodicTorus L, torusPartialDeriv h f x = 0 := by
@@ -886,7 +887,7 @@ theorem integral_torusDiv_eq_zero {n : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 
     ((hF h).continuous_partial h).integrable_of_hasCompactSupport (.of_compactSpace _)]
   exact Finset.sum_eq_zero fun h _ ↦ integral_torusPartialDeriv_eq_zero (hF h)
 
-/-- **Periodic integration by parts** (`\eqref{eq:dEdt_2}`):
+/-- **Periodic integration by parts** (Section 3, `ems_giuntaetal.tex` line 393):
 $\int_{\mathbb{T}} \nabla \cdot (u \nabla f)\,f\,dx = -\int_{\mathbb{T}} u|\nabla f|^2\,dx$. -/
 theorem integral_torusDiv_smul_torusGrad_mul {n : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
     {u f : PeriodicTorus L → ℝ} (hu : IsTorusC1 u) (hf : IsTorusC2 f) :
@@ -1197,7 +1198,8 @@ scoped instance instFactPosVecSingleton {L : ℝ} [hL : Fact (0 < L)] :
     ∀ j : Fin 1, Fact (0 < ![L] j) := fun j ↦ by
   fin_cases j; exact hL
 
-/-- The 1D periodized top-hat kernel $K_\alpha$ on `PeriodicTorus ![L]` (`\eqref{eq:top-hat}`). -/
+/-- The 1D periodized top-hat kernel $K_\alpha$ on `PeriodicTorus ![L]`
+(Section 4, `ems_giuntaetal.tex` line 489). -/
 def topHatKernel {L : ℝ} (α : ℝ) : PeriodicTorus ![L] → ℝ :=
   fun x ↦ if ‖x 0‖ ≤ α then (2 * α)⁻¹ else 0
 

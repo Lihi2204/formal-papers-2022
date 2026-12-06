@@ -49,7 +49,7 @@ Anderson Acceleration for Solving Multilinear Systems* (`arXiv:2211.10857`):
   `IsZTensor.isStrongMTensor_iff_exists_isConvergentSplitting`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_10857
 

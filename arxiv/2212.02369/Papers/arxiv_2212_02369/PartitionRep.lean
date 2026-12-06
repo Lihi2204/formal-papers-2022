@@ -64,7 +64,7 @@ notation $\mathcal{P}_m, \mathcal{P}_{\geq m}$, Euler's theorem) and Appendix ($
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_02369
 
@@ -73,7 +73,7 @@ open Nat.Partition
 /-! ### Part-Multiplicity Representation and Dimension Accessors -/
 
 /-- The finset of partitions of `n` having at least `k` distinct part sizes. -/
-def distinctPartSizesGe (n k : ℕ) : Finset n.Partition :=
+@[expose] def distinctPartSizesGe (n k : ℕ) : Finset n.Partition :=
   Finset.univ.filter fun p ↦ k ≤ p.numDistinctParts
 
 theorem distinctPartSizesGe_def (n k : ℕ) :
@@ -105,7 +105,7 @@ theorem card_distinctPartSizesGe_two_add_card_distinctPartSizes_one {n : ℕ} (h
   omega
 
 /-- The strictly decreasing list of distinct part sizes occurring in `p`. -/
-def distinctPartsList {n : ℕ} (p : n.Partition) : List ℕ :=
+@[expose] def distinctPartsList {n : ℕ} (p : n.Partition) : List ℕ :=
   p.parts.toFinset.sort (· ≥ ·)
 
 theorem distinctPartsList_def {n : ℕ} (p : n.Partition) :
@@ -128,7 +128,7 @@ theorem mem_distinctPartsList {n : ℕ} {p : n.Partition} {a : ℕ} :
   rw [distinctPartsList_def, Finset.mem_sort, Multiset.mem_toFinset]
 
 /-- The `i`-th distinct part of `p` in strictly decreasing order (`0`-indexed). -/
-def partAt {n : ℕ} (p : n.Partition) (i : Fin p.numDistinctParts) : ℕ :=
+@[expose] def partAt {n : ℕ} (p : n.Partition) (i : Fin p.numDistinctParts) : ℕ :=
   (distinctPartsList p)[i.1]'(by rw [length_distinctPartsList]; exact i.isLt)
 
 theorem partAt_def {n : ℕ} (p : n.Partition) (i : Fin p.numDistinctParts) :
@@ -137,7 +137,7 @@ theorem partAt_def {n : ℕ} (p : n.Partition) (i : Fin p.numDistinctParts) :
   rfl
 
 /-- The multiplicity of the `i`-th distinct part `p.partAt i` in `p`. -/
-def multAt {n : ℕ} (p : n.Partition) (i : Fin p.numDistinctParts) : ℕ :=
+@[expose] def multAt {n : ℕ} (p : n.Partition) (i : Fin p.numDistinctParts) : ℕ :=
   p.parts.count (partAt p i)
 
 theorem multAt_def {n : ℕ} (p : n.Partition) (i : Fin p.numDistinctParts) :
@@ -208,7 +208,7 @@ theorem sigma_partition_ext {a b : ℕ} {p : a.Partition} {q : b.Partition}
 /-! ### Extremal Parts and Multiplicities -/
 
 /-- The multiplicity `k₁` of the largest part of `p`. -/
-def largestMult {n : ℕ} (p : n.Partition) : ℕ :=
+@[expose] def largestMult {n : ℕ} (p : n.Partition) : ℕ :=
   p.parts.count p.largestPart
 
 theorem largestMult_def {n : ℕ} (p : n.Partition) :
@@ -216,7 +216,7 @@ theorem largestMult_def {n : ℕ} (p : n.Partition) :
   rfl
 
 /-- The multiplicity `k_m` of the smallest part of `p`. -/
-def smallestMult {n : ℕ} (p : n.Partition) : ℕ :=
+@[expose] def smallestMult {n : ℕ} (p : n.Partition) : ℕ :=
   p.parts.count p.smallestPart
 
 theorem smallestMult_def {n : ℕ} (p : n.Partition) :
@@ -252,7 +252,7 @@ theorem replicate_smallestMult_le_parts {n : ℕ} (p : n.Partition) :
   · exact Nat.zero_le _
 
 /-- The second largest distinct part `λ₂` of `p` when `2 ≤ p.numDistinctParts`. -/
-def secondLargestPart {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) : ℕ :=
+@[expose] def secondLargestPart {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) : ℕ :=
   partAt p ⟨1, hp⟩
 
 theorem secondLargestPart_def {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
@@ -260,7 +260,7 @@ theorem secondLargestPart_def {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDisti
   rfl
 
 /-- The multiplicity `k₂` of the second largest distinct part of `p`. -/
-def secondLargestMult {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) : ℕ :=
+@[expose] def secondLargestMult {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) : ℕ :=
   multAt p ⟨1, hp⟩
 
 theorem secondLargestMult_def {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
@@ -268,7 +268,7 @@ theorem secondLargestMult_def {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDisti
   rfl
 
 /-- The penultimate distinct part `λ_{m-1}` of `p` when `2 ≤ p.numDistinctParts`. -/
-def penultimatePart {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) : ℕ :=
+@[expose] def penultimatePart {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) : ℕ :=
   partAt p ⟨p.numDistinctParts - 2, by omega⟩
 
 theorem penultimatePart_def {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
@@ -276,7 +276,7 @@ theorem penultimatePart_def {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinc
   rfl
 
 /-- The multiplicity `k_{m-1}` of the penultimate distinct part of `p`. -/
-def penultimateMult {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) : ℕ :=
+@[expose] def penultimateMult {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) : ℕ :=
   multAt p ⟨p.numDistinctParts - 2, by omega⟩
 
 theorem penultimateMult_def {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
@@ -612,7 +612,7 @@ end PartsSumHelpers
 
 /-- Construct a partition of `n` from strictly decreasing positive parts and positive
 multiplicities whose dot product is `n`. -/
-def ofPartMult {m n : ℕ} (partsVec multsVec : Fin m → ℕ)
+@[expose] def ofPartMult {m n : ℕ} (partsVec multsVec : Fin m → ℕ)
     (_hAnti : StrictAnti partsVec) (hPartsPos : ∀ i, 0 < partsVec i)
     (_hMultsPos : ∀ i, 0 < multsVec i) (hSum : ∑ i, multsVec i * partsVec i = n) :
     n.Partition where
@@ -636,7 +636,7 @@ theorem numDistinctParts_ofPartMult {m n : ℕ} (pv mv : Fin m → ℕ) (hA : St
 
 /-- Equivalence between `n.Partition` and pairs of strictly decreasing positive part vectors and
 positive multiplicity vectors whose dot product is `n`. -/
-def partMultEquiv (n : ℕ) :
+@[expose] def partMultEquiv (n : ℕ) :
     n.Partition ≃ Σ m : ℕ, { pm : (Fin m → ℕ) × (Fin m → ℕ) //
       StrictAnti pm.1 ∧ (∀ i, 0 < pm.1 i) ∧ (∀ i, 0 < pm.2 i) ∧ ∑ i, pm.2 i * pm.1 i = n } where
   toFun p := ⟨p.numDistinctParts, ⟨(partAt p, multAt p), strictAnti_partAt p, partAt_pos p,
@@ -712,7 +712,7 @@ theorem euler_partition_identity (n : ℕ) : (odds n).card = (distincts n).card 
   card_odds_eq_card_distincts n
 
 /-- The real vector of strictly decreasing positive distinct parts of `p`. -/
-def partAtReal {n : ℕ} (p : n.Partition) : Fin p.numDistinctParts → ℝ :=
+@[expose] def partAtReal {n : ℕ} (p : n.Partition) : Fin p.numDistinctParts → ℝ :=
   fun i ↦ (partAt p i : ℝ)
 
 theorem partAtReal_def {n : ℕ} (p : n.Partition) :

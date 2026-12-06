@@ -79,7 +79,7 @@ $\triangle_1^G(5) = \emptyset$ (`gaussCylinder_five_one_eq_empty`,
 line 806 prints $T_0 \circ T_1^p(\triangle_d^G)$ for $T_0 \circ T_1^d(\triangle_d^G)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_02369
 
@@ -89,7 +89,7 @@ open Nat.Partition
 
 /-- The `d`-th Gauss cylinder $\triangle_d^G(n)$ of partitions of `n` with at least two distinct
 part sizes satisfying $\lambda_2 + d\lambda_m < \lambda_1 < \lambda_2 + (d + 1)\lambda_m$. -/
-def gaussCylinder (n d : ℕ) : Finset n.Partition :=
+@[expose] def gaussCylinder (n d : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦
     if hp : 2 ≤ p.numDistinctParts then
       secondLargestPart p hp + d * p.smallestPart < p.largestPart ∧
@@ -153,7 +153,7 @@ theorem disjoint_gaussCylinder {n d₁ d₂ : ℕ} (hne : d₁ ≠ d₂) :
 
 /-- Totalized single step of $T_1$ on `n.Partition`, acting as `triangleMap` on `triangle1 n`
 and the identity outside `triangle1 n`. -/
-def stepTriangle1 {n : ℕ} (p : n.Partition) : n.Partition :=
+@[expose] def stepTriangle1 {n : ℕ} (p : n.Partition) : n.Partition :=
   if hp : p ∈ triangle1 n then triangleMap p (two_le_numDistinctParts_of_mem_triangle1 hp) else p
 
 theorem stepTriangle1_def {n : ℕ} (p : n.Partition) :
@@ -172,7 +172,7 @@ theorem stepTriangle1_of_notMem {n : ℕ} {p : n.Partition} (hp : p ∉ triangle
 
 /-- Totalized single step of $T_1^{-1}$ on `n.Partition`, acting as `triangleInv1` on `imageM1 n`
 and the identity outside `imageM1 n`. -/
-def stepTriangle1Inv {n : ℕ} (q : n.Partition) : n.Partition :=
+@[expose] def stepTriangle1Inv {n : ℕ} (q : n.Partition) : n.Partition :=
   if hq : q ∈ imageM1 n then triangleInv1 q hq else q
 
 theorem stepTriangle1Inv_def {n : ℕ} (q : n.Partition) :
@@ -188,7 +188,7 @@ theorem stepTriangle1Inv_of_notMem {n : ℕ} {q : n.Partition} (hq : q ∉ image
 
 /-- Totalized single step of $T_0$ on `n.Partition`, acting as `triangleMap` on `triangle0 n`
 and the identity outside `triangle0 n`. -/
-def stepTriangle0 {n : ℕ} (p : n.Partition) : n.Partition :=
+@[expose] def stepTriangle0 {n : ℕ} (p : n.Partition) : n.Partition :=
   if hp : p ∈ triangle0 n then triangleMap p (two_le_numDistinctParts_of_mem_triangle0 hp) else p
 
 theorem stepTriangle0_def {n : ℕ} (p : n.Partition) :
@@ -219,7 +219,7 @@ theorem stepTriangle1_stepTriangle1Inv {n : ℕ} {q : n.Partition} (hq : q ∈ i
 
 /-- Target finset $\triangle_{d-r}^G(n) \cap \{q : r \cdot k_1 < k_m\}$ of $T_1^r$ on
 $\triangle_d^G(n)$. -/
-def gaussIterTarget (n d r : ℕ) : Finset n.Partition :=
+@[expose] def gaussIterTarget (n d r : ℕ) : Finset n.Partition :=
   (gaussCylinder n (d - r)).filter fun q ↦ r * largestMult q < smallestMult q
 
 theorem gaussIterTarget_def (n d r : ℕ) :
@@ -509,7 +509,7 @@ theorem stepTriangle1_iter_stepTriangle1Inv_iter {n d r : ℕ} {q : n.Partition}
 
 /-- Bijection $T_1^r : \triangle_d^G(n) \simeq \triangle_{d-r}^G(n) \cap \{q : r k_1 < k_m\}$
 for `r ≤ d`. -/
-def gaussIter1Equiv (n d r : ℕ) (hr : r ≤ d) :
+@[expose] def gaussIter1Equiv (n d r : ℕ) (hr : r ≤ d) :
     ↥(gaussCylinder n d) ≃ ↥(gaussIterTarget n d r) where
   toFun p := ⟨stepTriangle1^[r] p.1, stepTriangle1Iter_mem_gaussIterTarget p.2 hr⟩
   invFun q := ⟨stepTriangle1Inv^[r] q.1, stepTriangle1Inv_iter_mem_gaussCylinder q.2 hr⟩
@@ -569,7 +569,7 @@ theorem card_gaussCylinder_eq_gaussIterTarget (n d r : ℕ) (hr : r ≤ d) :
 /-- Exact target finset of the composite map $T_0 \circ T_1^d$ on $\triangle_d^G(n)$:
 partitions of `n` with `dim ≥ 3`, $d k_m < k_{m-1}$, and $k_m < k_1$, together with
 dimension-two partitions satisfying $(d + 1) k_2 < k_1$. -/
-def gaussCompositeTarget (n d : ℕ) : Finset n.Partition :=
+@[expose] def gaussCompositeTarget (n d : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun q ↦
     (3 ≤ q.numDistinctParts ∧ ∃ hq : 2 ≤ q.numDistinctParts,
       d * smallestMult q < penultimateMult q hq ∧ smallestMult q < largestMult q) ∨
@@ -762,6 +762,7 @@ theorem triangleInv0_mem_gaussIterTarget_self {n d : ℕ} {q : n.Partition}
 
 /-- Explicit inverse $(T_1^{-1})^d \circ T_0^{-1}$ from `gaussCompositeTarget n d` to
 `gaussCylinder n d`. -/
+@[expose]
 def gaussCompositeInv {n : ℕ} (d : ℕ) (q : n.Partition) (hq : q ∈ gaussCompositeTarget n d) :
     n.Partition :=
   stepTriangle1Inv^[d] (triangleInv0 q (mem_imageM0_of_mem_gaussCompositeTarget hq))
@@ -803,7 +804,7 @@ theorem triangleMap_stepTriangle1Iter_gaussCompositeInv {n d : ℕ} {q : n.Parti
 
 /-- Repaired composite bijection $T_0 \circ T_1^d : \triangle_d^G(n) \simeq
 \text{gaussCompositeTarget}(n, d)$. -/
-def gaussCompositeEquiv (n d : ℕ) :
+@[expose] def gaussCompositeEquiv (n d : ℕ) :
     ↥(gaussCylinder n d) ≃ ↥(gaussCompositeTarget n d) where
   toFun p := ⟨triangleMap (stepTriangle1^[d] p.1)
     (two_le_numDistinctParts_of_mem_triangle0 (stepTriangle1Iter_mem_triangle0 p.2)),

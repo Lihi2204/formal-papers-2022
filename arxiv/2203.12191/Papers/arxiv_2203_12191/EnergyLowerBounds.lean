@@ -14,10 +14,11 @@ Non-endorsement: no endorsement by the original authors or publisher is implied.
 See README.md. -/
 
 public import Papers.arxiv_2203_12191.Algorithm
-public import Papers.arxiv_2203_12191.EnergyBounds
 public import Papers.arxiv_2203_12191.StochasticAssumptions
 public import Papers.arxiv_2203_12191.StochasticConvergencePrep
 public import Papers.arxiv_2203_12191.StochasticStability
+
+import Papers.arxiv_2203_12191.EnergyBounds
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -26,21 +27,20 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Energy Lower Bounds for AEGDM and AEGD (Theorem 4.7 & Remark 4.8(2))
 
-This module formalizes Section 4.3 (, , , ,
-Remark 4.8(2)) and Appendix F from Hailiang Liu and Xuping Tian, *An Adaptive
-Gradient Method with Energy and Momentum* (`arXiv:2203.12191`).
+This module formalizes Section 4.3 (Theorem 4.7, Remark 4.8(2)) and Appendix F from Hailiang Liu
+and Xuping Tian, *An Adaptive Gradient Method with Energy and Momentum* (`arXiv:2203.12191`).
 
 ## Main declarations
 
-- **Smoothness of the transformed objective (, Appendix F lines 1597–1632)**:
+- **Smoothness of the transformed objective (Appendix F lines 1597–1632)**:
   `sqrtObjSmoothConst`, `sqrtObjSmoothConst_def`, `sqrtObjSmoothConst_nonneg`,
   `hasLipschitzGrad_sqrt_add_const`.
-- **Energy lower bound constants (, lines 587–590)**:
+- **Energy lower bound constants (Theorem 4.7, lines 587–590)**:
   `energyLowerConstD1`, `energyLowerConstD2`, `energyLowerConstD3` with `_def` and `_nonneg`
   lemmas.
-- **Stochastic energy lower bound (Theorem 4.7 , , Appendix F
-  )**: `stochAegdm_energy_lower_bound`.
-- **Noiseless positive energy threshold ( & Remark 4.8(2))**:
+- **Stochastic energy lower bound (Theorem 4.7, Appendix F)**:
+  `stochAegdm_energy_lower_bound`.
+- **Noiseless positive energy threshold (Theorem 4.7 & Remark 4.8(2))**:
   `aegdm_energy_lower_bound_noiseless`, `aegdm_energy_pos_lower_bound_of_noiseless`,
   `aegd_energy_pos_lower_bound_of_noiseless`.
 - **Non-vacuity witness on `EuclideanSpace ℝ (Fin 2)`**:
@@ -49,23 +49,27 @@ Gradient Method with Energy and Momentum* (`arXiv:2203.12191`).
 ## Source correspondence
 
 Anchored to `AEGDM.tex`:
-- Section 4.3 & Appendix F (, lines 571–575, 1597–1632):
+- Section 4.3 & Appendix F (lines 571–575, 1597–1632):
   `sqrtObjSmoothConst`, `hasLipschitzGrad_sqrt_add_const`.
-- Section 4.3 & Appendix F (, , , lines 577–596,
-  1633–1761): `energyLowerConstD1`, `energyLowerConstD2`, `energyLowerConstD3`,
-  `stochAegdm_energy_lower_bound`.
-- Section 4.3 (, Remark 4.8(2), lines 591–610): `aegdm_energy_lower_bound_noiseless`,
+- Section 4.3 & Appendix F (Theorem 4.7, lines 577–596, 1633–1761): `energyLowerConstD1`,
+  `energyLowerConstD2`, `energyLowerConstD3`, `stochAegdm_energy_lower_bound`.
+- Section 4.3 (Remark 4.8(2), lines 591–610): `aegdm_energy_lower_bound_noiseless`,
   `aegdm_energy_pos_lower_bound_of_noiseless`, `aegd_energy_pos_lower_bound_of_noiseless`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes`: Theorem 4.7 inherits `\mu < 1` from
-Theorem 4.6 without writing `0 \le \mu` explicitly (stated explicitly here), and
-writes `\min_i r_{T,i} > \min_i r^*_i > 0` where equality `r_{T,i} = r^*_i` holds at stationary
-points (formalized here with the sharp non-strict inequality `\min_i r^*_i \le \min_i r_{T,i}`).
+See `README.md#formalization-notes`: Theorem 4.7 inherits `μ < 1` from Theorem 4.6 without
+writing `0 ≤ μ` explicitly (stated explicitly here), requires `0 < n` since the coordinatewise
+minimum over `[n]` is nonempty (`⨅ i : Fin 0, ...` totalizes to `0` on `ℝ`), avoids any
+global mean-gradient bound `∀ x, ‖∇f(x)‖ ≤ G_∞` (via concavity of `√·` on `f`:
+`stochAegdm_energy_lower_bound` uses only the iterate-level stochastic gradient bound
+`‖∇f(θ_t; ξ_t)‖ ≤ G_∞` from Theorem 4.6, while the noiseless Theorem 4.7 Eq. (4.8) and
+Remark 4.8(2) theorems require no gradient-norm hypothesis for any `Ginf : ℝ`), and writes
+`min_i r_{T,i} > min_i r*_i > 0` where equality `r_{T,i} = r*_i` holds at stationary points
+(formalized here with the sharp non-strict inequality `min_i r*_i ≤ min_i r_{T,i}`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal Gradient MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -77,20 +81,21 @@ namespace Papers.arxiv_2203_12191
 section SqrtSmoothness
 
 /-- Smoothness constant `L_F = (2 √(fMin + c))⁻¹ (L + G_∞^2 / (2 (fMin + c)))` for the
-transformed objective `F(θ) = √(f(θ) + c)` (, Appendix F line 1631). -/
+transformed objective `F(θ) = √(f(θ) + c)` (Appendix F, line 1631). -/
+@[nolint defsWithUnderscore]
 noncomputable def sqrtObjSmoothConst (L Ginf fMin c : ℝ) : ℝ :=
   (2 * Real.sqrt (fMin + c))⁻¹ * (L + Ginf ^ 2 / (2 * (fMin + c)))
 
 /-- Definitional unfolding of `sqrtObjSmoothConst`. -/
 theorem sqrtObjSmoothConst_def (L Ginf fMin c : ℝ) :
     sqrtObjSmoothConst L Ginf fMin c =
-      (2 * Real.sqrt (fMin + c))⁻¹ * (L + Ginf ^ 2 / (2 * (fMin + c))) := rfl
+      (2 * Real.sqrt (fMin + c))⁻¹ * (L + Ginf ^ 2 / (2 * (fMin + c))) := by rfl
 
 /-- Nonnegativity of `sqrtObjSmoothConst` for `0 ≤ L` and `0 < fMin + c`. -/
 theorem sqrtObjSmoothConst_nonneg {L Ginf fMin c : ℝ} (hL : 0 ≤ L) (hpos : 0 < fMin + c) :
     0 ≤ sqrtObjSmoothConst L Ginf fMin c := by rw [sqrtObjSmoothConst_def]; positivity
 
-/-- **`L_F`-smoothness of `F(θ) = √(f(θ) + c)` (, Appendix F lines 1597–1632)**:
+/-- **`L_F`-smoothness of `F(θ) = √(f(θ) + c)` (Appendix F, lines 1597–1632)**:
 if `f` is `L`-smooth with globally bounded gradient `‖∇f(x)‖ ≤ Ginf` and global lower bound
 `fMin ≤ f x` satisfying `0 < fMin + c`, then `F(θ) = √(f(θ) + c)` is `L_F`-smooth with gradient
 `transformedGrad f c`. -/
@@ -175,14 +180,15 @@ end SqrtSmoothness
 section Constants
 
 /-- Step-size energy-deviation constant `D₁ = L_F n (f(θ₀) + c) / (1 - μ)^2` in Theorem 4.7
-(, lines 587 and 1759). -/
+(lines 587 and 1759). -/
+@[nolint defsWithUnderscore]
 noncomputable def energyLowerConstD1 (n : ℕ) (L Ginf fMin c μ fθ₀c : ℝ) : ℝ :=
   sqrtObjSmoothConst L Ginf fMin c * (n : ℝ) * fθ₀c / (1 - μ) ^ 2
 
 /-- Definitional unfolding of `energyLowerConstD1`. -/
 theorem energyLowerConstD1_def (n : ℕ) (L Ginf fMin c μ fθ₀c : ℝ) :
     energyLowerConstD1 n L Ginf fMin c μ fθ₀c =
-      sqrtObjSmoothConst L Ginf fMin c * (n : ℝ) * fθ₀c / (1 - μ) ^ 2 := rfl
+      sqrtObjSmoothConst L Ginf fMin c * (n : ℝ) * fθ₀c / (1 - μ) ^ 2 := by rfl
 
 /-- Nonnegativity of `energyLowerConstD1` for `0 ≤ L`, `0 < fMin + c`, and `0 ≤ fθ₀c`. -/
 theorem energyLowerConstD1_nonneg (n : ℕ) {L Ginf fMin c μ fθ₀c : ℝ}
@@ -193,22 +199,24 @@ theorem energyLowerConstD1_nonneg (n : ℕ) {L Ginf fMin c μ fθ₀c : ℝ}
   positivity
 
 /-- Momentum energy-deviation constant `D₂ = (1 / 2) (1 + (1 - μ)^{-2}) n √(f(θ₀) + c)` in
-Theorem 4.7 (, lines 587 and 1759). -/
+Theorem 4.7 (lines 587 and 1759). -/
+@[nolint defsWithUnderscore]
 noncomputable def energyLowerConstD2 (n : ℕ) (μ fθ₀c : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (1 + 1 / (1 - μ) ^ 2) * (n : ℝ) * Real.sqrt fθ₀c
 
 /-- Definitional unfolding of `energyLowerConstD2`. -/
 theorem energyLowerConstD2_def (n : ℕ) (μ fθ₀c : ℝ) :
     energyLowerConstD2 n μ fθ₀c =
-      (1 / 2 : ℝ) * (1 + 1 / (1 - μ) ^ 2) * (n : ℝ) * Real.sqrt fθ₀c := rfl
+      (1 / 2 : ℝ) * (1 + 1 / (1 - μ) ^ 2) * (n : ℝ) * Real.sqrt fθ₀c := by rfl
 
 /-- Nonnegativity of `energyLowerConstD2`. -/
 theorem energyLowerConstD2_nonneg (n : ℕ) (μ fθ₀c : ℝ) :
     0 ≤ energyLowerConstD2 n μ fθ₀c := by rw [energyLowerConstD2_def]; positivity
 
-/-- Stochastic noise energy-deviation constant `D₃` in Theorem 4.7 (,
-lines 588–589 and 1760):
+/-- Stochastic noise energy-deviation constant `D₃` in Theorem 4.7
+(lines 588–589 and 1760):
 `D₃ = (2 √a)⁻¹ + √(G_∞^2 / (4 a^3) + a⁻¹) (√(f(θ₀) + c) / (1 - μ)) √(η n T)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def energyLowerConstD3 (n T : ℕ) (η μ a Ginf fθ₀c : ℝ) : ℝ :=
   1 / (2 * Real.sqrt a) +
     Real.sqrt (Ginf ^ 2 / (4 * a ^ 3) + 1 / a) * (Real.sqrt fθ₀c / (1 - μ)) *
@@ -219,7 +227,7 @@ theorem energyLowerConstD3_def (n T : ℕ) (η μ a Ginf fθ₀c : ℝ) :
     energyLowerConstD3 n T η μ a Ginf fθ₀c =
       1 / (2 * Real.sqrt a) +
         Real.sqrt (Ginf ^ 2 / (4 * a ^ 3) + 1 / a) * (Real.sqrt fθ₀c / (1 - μ)) *
-          Real.sqrt (η * (n : ℝ) * (T : ℝ)) := rfl
+          Real.sqrt (η * (n : ℝ) * (T : ℝ)) := by rfl
 
 /-- Nonnegativity of `energyLowerConstD3` for `μ < 1`. -/
 theorem energyLowerConstD3_nonneg (n T : ℕ) {η μ a Ginf fθ₀c : ℝ} (hμ1 : μ < 1) :
@@ -342,7 +350,7 @@ private lemma aegdm_energy_grad_momentum_cross_le {n : ℕ}
           have hm0 : m 0 i = 0 := by
             simp only [m, traj, aegdmTraj_zero, AEGDMState.init_momentum, PiLp.zero_apply]
           simp only [hm0, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
-            add_zero]
+            add_zero, coordEnergyMomentumSum_def]
           exact le_add_of_nonneg_right (mul_nonneg (hr_pos (K + 1) i).le (sq_nonneg _))
       exact hle1.trans hle2
     have hsum := Finset.sum_le_sum hpt
@@ -454,12 +462,58 @@ end PathwiseEstimates
 
 section Theorem47
 
-/-- **Theorem 4.7 (Stochastic lower bound of `r_T`, , , Appendix F
-)**: under Assumption 4.1 (`IsStochasticSmoothObj`), `0 < n`, `0 < η`, `0 ≤ μ < 1`,
-globally bounded mean gradient `‖∇f(x)‖ ≤ Ginf` (for `\eqref{LF}` smoothness of `F = √(f + c)`),
-trajectory-level lower bound `0 < a ≤ fStoch (ξ_t ω) (θ_t ω) + c` (with `a ≤ fStoch (ξ_0 ω) θ₀ + c`
-at `t = 0`) and stochastic gradient bound `‖∇f(θ_t ω; ξ_t ω)‖ ≤ Ginf` for `t < T`, and global lower
-bound `fMin ≤ f θ` with `0 < fMin + c`, the minimum expected energy at iteration `T` satisfies
+/-- Pointwise quadratic descent bound for `F(θ) = √(f(θ) + c)` using only `L`-smoothness of `f`
+and global lower bound `fMin ≤ f θ` (`0 < fMin + c`), via concavity of `Real.sqrt` without
+requiring a global gradient norm bound `‖∇f(x)‖ ≤ Ginf`. -/
+private lemma sqrt_add_const_sub_le_of_hasLipschitzGrad {n : ℕ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {L Ginf fMin c : ℝ}
+    (hL : TauCeti.HasLipschitzGrad L f (gradient f))
+    (hfMin : ∀ θ, fMin ≤ f θ) (hfMin_pos : 0 < fMin + c)
+    (x y : EuclideanSpace ℝ (Fin n)) :
+    Real.sqrt (f y + c) - Real.sqrt (f x + c) ≤
+      ⟪transformedGrad f c x, y - x⟫ + (sqrtObjSmoothConst L Ginf fMin c / 2) * ‖y - x‖ ^ 2 := by
+  have hu_pos : 0 < f y + c := hfMin_pos.trans_le (by linarith [hfMin y])
+  have hv_ge : fMin + c ≤ f x + c := by linarith [hfMin x]
+  have hv_pos : 0 < f x + c := hfMin_pos.trans_le hv_ge
+  have hFmin_pos : 0 < Real.sqrt (fMin + c) := Real.sqrt_pos.mpr hfMin_pos
+  have hFx_ge : Real.sqrt (fMin + c) ≤ Real.sqrt (f x + c) := Real.sqrt_le_sqrt hv_ge
+  have hFx_pos : 0 < Real.sqrt (f x + c) := hFmin_pos.trans_le hFx_ge
+  have hconc : (Real.sqrt (f y + c) - Real.sqrt (f x + c)) * (2 * Real.sqrt (f x + c)) ≤
+      (f y + c) - (f x + c) := by
+    have hsq_u : Real.sqrt (f y + c) ^ 2 = f y + c := Real.sq_sqrt hu_pos.le
+    have hsq_v : Real.sqrt (f x + c) ^ 2 = f x + c := Real.sq_sqrt hv_pos.le
+    nlinarith [sq_nonneg (Real.sqrt (f y + c) - Real.sqrt (f x + c))]
+  have hconc_div : Real.sqrt (f y + c) - Real.sqrt (f x + c) ≤
+      ((f y + c) - (f x + c)) / (2 * Real.sqrt (f x + c)) :=
+    (le_div_iff₀ (by positivity)).mpr hconc
+  have hdesc := hL.apply_le_add_inner_add_div_norm_sq x y
+  have h_rhs : ((f y + c) - (f x + c)) / (2 * Real.sqrt (f x + c)) ≤
+      ⟪transformedGrad f c x, y - x⟫ + (L / (4 * Real.sqrt (f x + c))) * ‖y - x‖ ^ 2 := by
+    have hnum : (f y + c) - (f x + c) ≤ ⟪gradient f x, y - x⟫ + (L / 2) * ‖y - x‖ ^ 2 := by
+      linarith
+    have hdiv := div_le_div_of_nonneg_right hnum (by positivity : 0 ≤ 2 * Real.sqrt (f x + c))
+    refine hdiv.trans_eq ?_
+    rw [transformedGrad_def, real_inner_smul_left]
+    ring
+  have hL_coeff : L / (4 * Real.sqrt (f x + c)) ≤ sqrtObjSmoothConst L Ginf fMin c / 2 := by
+    have hL_le1 : L / (4 * Real.sqrt (f x + c)) ≤ L / (4 * Real.sqrt (fMin + c)) :=
+      div_le_div_of_nonneg_left hL.nonneg (by positivity) (by linarith)
+    have hG_nn : 0 ≤ Ginf ^ 2 / (2 * (fMin + c)) := by positivity
+    have hL_le2 : L / (4 * Real.sqrt (fMin + c)) ≤
+        (L + Ginf ^ 2 / (2 * (fMin + c))) / (4 * Real.sqrt (fMin + c)) :=
+      div_le_div_of_nonneg_right (le_add_of_nonneg_right hG_nn) (by positivity)
+    refine (hL_le1.trans hL_le2).trans_eq ?_
+    rw [sqrtObjSmoothConst_def]
+    ring
+  have hnorm_nn : 0 ≤ ‖y - x‖ ^ 2 := sq_nonneg _
+  nlinarith
+
+/-- **Theorem 4.7 (Stochastic lower bound of `r_T`, Appendix F)**:
+under Assumption 4.1 (`IsStochasticSmoothObj`), `0 < n` (positive dimension so `⨅ i : Fin n`
+is nonempty), `0 < η`, `0 ≤ μ < 1`, trajectory-level lower bound
+`0 < a ≤ fStoch (ξ_t ω) (θ_t ω) + c` (with `a ≤ fStoch (ξ_0 ω) θ₀ + c` at `t = 0`) and
+stochastic gradient bound `‖∇f(θ_t ω; ξ_t ω)‖ ≤ Ginf` for `t < T`, and global lower bound
+`fMin ≤ f θ` with `0 < fMin + c`, the minimum expected energy at iteration `T` satisfies
 `max (√(fMin + c) - η D₁ - μ D₂ - max σf σg D₃) 0 ≤ ⨅ i, E[r_{T, i}]`. -/
 theorem stochAegdm_energy_lower_bound {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
     {P : Measure Ω} [IsProbabilityMeasure P] {n : ℕ} (hn : 0 < n)
@@ -467,7 +521,6 @@ theorem stochAegdm_energy_lower_bound {Ω Ξ : Type*} [MeasurableSpace Ω] [Meas
     (ξ : ℕ → Ω → Ξ) {η μ c L σg σf a Ginf fMin : ℝ}
     (hasp : IsStochasticSmoothObj f fStoch P ξ L σg σf) (hη : 0 < η) (hμ0 : 0 ≤ μ)
     (hμ1 : μ < 1) (ha : 0 < a) (θ₀ : EuclideanSpace ℝ (Fin n)) (T : ℕ)
-    (hG : ∀ x, ‖gradient f x‖ ≤ Ginf)
     (ha0 : ∀ ω, a ≤ fStoch (ξ 0 ω) θ₀ + c)
     (ha_stoch : ∀ t < T, ∀ ω,
       a ≤ fStoch (ξ t ω) (stochAegdmTraj fStoch η μ c θ₀ ξ t ω).theta + c)
@@ -480,6 +533,13 @@ theorem stochAegdm_energy_lower_bound {Ω Ξ : Type*} [MeasurableSpace Ω] [Meas
           max σf σg * energyLowerConstD3 n T η μ a Ginf (f θ₀ + c)) 0 ≤
       ⨅ i : Fin n, ∫ ω, (stochAegdmTraj fStoch η μ c θ₀ ξ T ω).energy i ∂P := by
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have h_omega : Nonempty Ω := by
+    by_contra hne
+    have he : IsEmpty Ω := not_nonempty_iff.mp hne
+    have h1 := measure_univ (μ := P)
+    rw [Set.univ_eq_empty_iff.mpr he, measure_empty] at h1
+    exact zero_ne_one h1
+  obtain ⟨ω₀⟩ := h_omega
   have hσg_nn : 0 ≤ σg := hasp.σg_nonneg
   have hσf_nn : 0 ≤ σf := hasp.σf_nonneg
   have hL : TauCeti.HasLipschitzGrad L f (gradient f) := hasp.hasLipschitzGrad
@@ -488,13 +548,11 @@ theorem stochAegdm_energy_lower_bound {Ω Ξ : Type*} [MeasurableSpace Ω] [Meas
   have hf_unc : Measurable (Function.uncurry fStoch) := hasp.measurable_uncurry_fStoch
   have hg_unc : Measurable (Function.uncurry fun z θ ↦ gradient (fStoch z) θ) :=
     hasp.measurable_uncurry_gradient
-  have hGinf_nn : 0 ≤ Ginf := (norm_nonneg (gradient f θ₀)).trans (hG θ₀)
   have hf0c_pos : 0 < f θ₀ + c := by linarith [hfMin θ₀]
   have h0_pos : ∀ ω, 0 < fStoch (ξ 0 ω) θ₀ + c := fun ω ↦ ha.trans_le (ha0 ω)
   have h1m_pos : 0 < 1 - μ := sub_pos.mpr hμ1
-  have hLF_smooth := hasLipschitzGrad_sqrt_add_const hL hG hfMin hfMin_pos
   set L_F := sqrtObjSmoothConst L Ginf fMin c
-  have hLF_nn : 0 ≤ L_F := hLF_smooth.nonneg
+  have hLF_nn : 0 ≤ L_F := sqrtObjSmoothConst_nonneg hL.nonneg hfMin_pos
   let traj := stochAegdmTraj fStoch η μ c θ₀ ξ
   let θ t ω := (traj t ω).theta
   let r t ω i := (traj t ω).energy i
@@ -508,8 +566,13 @@ theorem stochAegdm_energy_lower_bound {Ω Ξ : Type*} [MeasurableSpace Ω] [Meas
       (sampleSigma_le hξm (max t 1)) le_rfl
   have hv_m : ∀ t, Measurable (v t) := fun t ↦
     measurable_stochAegdmTraj_transformedGrad hf_unc hg_unc η μ c θ₀ hξm t
-  have hgradF_m : ∀ t, Measurable (fun ω ↦ transformedGrad f c (θ t ω)) := fun t ↦
-    hLF_smooth.continuous_grad.measurable.comp (hθ_m t)
+  have hgradF_m : ∀ t, Measurable (fun ω ↦ transformedGrad f c (θ t ω)) := fun t ↦ by
+    have hcont : Continuous (transformedGrad f c) :=
+      ((continuous_const.mul (hL.continuous.add continuous_const).sqrt).inv₀ fun x ↦ by
+        have hfx : 0 < Real.sqrt (f x + c) :=
+          Real.sqrt_pos.mpr (hfMin_pos.trans_le (by linarith [hfMin x]))
+        exact mul_ne_zero two_ne_zero hfx.ne').smul hL.continuous_grad
+    exact hcont.measurable.comp (hθ_m t)
   have hr_pos : ∀ t ω i, 0 < r t ω i := fun t ω i ↦
     stochAegdmTraj_energy_pos fStoch hη.le μ c ξ (h0_pos ω) t i
   have hr_le_F0 : ∀ t ω i, r t ω i ≤ F0 ω := fun t ω i ↦
@@ -581,21 +644,42 @@ theorem stochAegdm_energy_lower_bound {Ω Ξ : Type*} [MeasurableSpace Ω] [Meas
           (Eventually.of_forall fun ω ↦ ?_)
         rw [Real.norm_of_nonneg (norm_nonneg _), htel ω]
         exact norm_sum_le _ _
-      have hdom : Integrable (fun ω ↦ |f θ₀| + Ginf * ‖θ t ω - θ₀‖) P :=
-        (integrable_const |f θ₀|).add (hdist_int.const_mul Ginf)
+      have hdist_sq_int : Integrable (fun ω ↦ ‖θ t ω - θ₀‖ ^ 2) P := by
+        have hm_sq : Measurable (fun ω ↦ ‖θ t ω - θ₀‖ ^ 2) :=
+          ((hθ_amb.sub measurable_const).norm).pow_const 2
+        have hsum_sq_int : Integrable (fun ω ↦
+            (t : ℝ) * ∑ s ∈ Finset.range t, ‖θ (s + 1) ω - θ s ω‖ ^ 2) P :=
+          (integrable_finsetSum _ fun s _ ↦ hstep_int s).const_mul (t : ℝ)
+        refine hsum_sq_int.mono' hm_sq.aestronglyMeasurable (Eventually.of_forall fun ω ↦ ?_)
+        rw [Real.norm_of_nonneg (sq_nonneg _), htel ω]
+        calc ‖∑ s ∈ Finset.range t, (θ (s + 1) ω - θ s ω)‖ ^ 2
+            ≤ (∑ s ∈ Finset.range t, ‖θ (s + 1) ω - θ s ω‖) ^ 2 :=
+              pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2
+          _ ≤ (t : ℝ) * ∑ s ∈ Finset.range t, ‖θ (s + 1) ω - θ s ω‖ ^ 2 := by
+              have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.range t)
+                (fun _ ↦ (1 : ℝ)) (fun s ↦ ‖θ (s + 1) ω - θ s ω‖)
+              simpa [Finset.card_range] using hcs
+      have hdom : Integrable (fun ω ↦ |fMin| + |f θ₀| + ‖gradient f θ₀‖ * ‖θ t ω - θ₀‖ +
+          (L / 2) * ‖θ t ω - θ₀‖ ^ 2) P :=
+        (((integrable_const (|fMin| + |f θ₀|)).add (hdist_int.const_mul _)).add
+          (hdist_sq_int.const_mul _))
       refine hdom.mono' (hL.continuous.measurable.comp hθ_amb).aestronglyMeasurable
         (Eventually.of_forall fun ω ↦ ?_)
-      have hmvt : |f (θ t ω) - f θ₀| ≤ Ginf * ‖θ t ω - θ₀‖ := by
-        have hm := convex_univ.norm_image_sub_le_of_norm_hasFDerivWithin_le
-          (f := f) (f' := fun y ↦ innerSL ℝ (gradient f y))
-          (fun y _ ↦ (hL.hasFDerivAt y).hasFDerivWithinAt)
-          (fun y _ ↦ by rw [innerSL_apply_norm]; exact hG y)
-          (mem_univ θ₀) (mem_univ (θ t ω))
-        simpa only [Real.norm_eq_abs] using hm
-      rw [Real.norm_eq_abs]
-      have h3 : |f (θ t ω)| ≤ |f θ₀| + |f (θ t ω) - f θ₀| := by
-        simpa [add_sub_cancel] using abs_add_le (f θ₀) (f (θ t ω) - f θ₀)
-      linarith
+      have hlo : fMin ≤ f (θ t ω) := hfMin (θ t ω)
+      have hhi : f (θ t ω) ≤ f θ₀ + ⟪gradient f θ₀, θ t ω - θ₀⟫ +
+          (L / 2) * ‖θ t ω - θ₀‖ ^ 2 :=
+        hL.apply_le_add_inner_add_div_norm_sq θ₀ (θ t ω)
+      have hcs : ⟪gradient f θ₀, θ t ω - θ₀⟫ ≤ ‖gradient f θ₀‖ * ‖θ t ω - θ₀‖ :=
+        real_inner_le_norm _ _
+      have habs_min : -|fMin| ≤ f (θ t ω) := by linarith [neg_abs_le fMin]
+      have habs_max : f (θ t ω) ≤ |f θ₀| + ‖gradient f θ₀‖ * ‖θ t ω - θ₀‖ +
+          (L / 2) * ‖θ t ω - θ₀‖ ^ 2 := by linarith [le_abs_self (f θ₀)]
+      have hc1 : 0 ≤ ‖gradient f θ₀‖ * ‖θ t ω - θ₀‖ :=
+        mul_nonneg (norm_nonneg _) (norm_nonneg _)
+      have hc2 : 0 ≤ (L / 2) * ‖θ t ω - θ₀‖ ^ 2 :=
+        mul_nonneg (div_nonneg hL.nonneg zero_le_two) (sq_nonneg _)
+      rw [Real.norm_eq_abs, abs_le]
+      exact ⟨by linarith [abs_nonneg (f θ₀), hc1, hc2], by linarith [abs_nonneg fMin]⟩
     have hadd := hdiff_int.add hf_det_int
     exact hadd.congr (Eventually.of_forall fun ω ↦ by simp [Pi.add_apply])
   let a_fn t ω i := transformedGrad f c (θ t ω) i - v t ω i
@@ -612,7 +696,11 @@ theorem stochAegdm_energy_lower_bound {Ω Ξ : Type*} [MeasurableSpace Ω] [Meas
       ‖transformedGrad f c (θ t ω) - v t ω‖ ^ 2 := fun t ω ↦ by
     rw [EuclideanSpace.real_norm_sq_eq]
     exact Finset.sum_congr rfl fun i _ ↦ by simp only [a_fn, PiLp.sub_apply]
+  have hGinf_mean_ae : ∀ t < T, ∀ᵐ ω ∂P, ‖gradient f (θ t ω)‖ ≤ Ginf := fun t ht ↦
+    stochAegdm_norm_gradient_le_ae hasp le_rfl
+      (measurable_stochAegdmTraj_theta hf_unc hg_unc η μ c θ₀ ξ t) (hg_bdd t ht)
   have ha_int : ∀ t < T, Integrable (fun ω ↦ ∑ i : Fin n, (a_fn t ω i) ^ 2) P := fun t ht ↦ by
+    have hGinf_nn : 0 ≤ Ginf := (norm_nonneg _).trans (hg_bdd t ht ω₀)
     have hm : Measurable (fun ω ↦ ∑ i : Fin n, (a_fn t ω i) ^ 2) :=
       Finset.measurable_sum _ fun i _ ↦ ((measurable_pi_apply i).comp (ha_m t)).pow_const 2
     have ha_mean_ae : ∀ᵐ ω ∂P, a ≤ f (θ t ω) + c :=
@@ -620,7 +708,7 @@ theorem stochAegdm_energy_lower_bound {Ω Ξ : Type*} [MeasurableSpace Ω] [Meas
         (measurable_stochAegdmTraj_theta hf_unc hg_unc η μ c θ₀ ξ t) (ha_stoch t ht)
         (hfStoch_traj_int t ht)
     refine (MemLp.of_bound hm.aestronglyMeasurable ((Ginf / Real.sqrt a) ^ 2) ?_).integrable le_rfl
-    filter_upwards [ha_mean_ae] with ω ha_m_ω
+    filter_upwards [ha_mean_ae, hGinf_mean_ae t ht] with ω ha_m_ω hG_m_ω
     rw [Real.norm_of_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _), ha_sq_eq]
     have hbd : ∀ (h : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)),
         a ≤ h x + c → ‖gradient h x‖ ≤ Ginf → ‖transformedGrad h c x‖ ≤ Ginf / (2 * Real.sqrt a) :=
@@ -631,7 +719,7 @@ theorem stochAegdm_energy_lower_bound {Ω Ξ : Type*} [MeasurableSpace Ω] [Meas
           (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ha') two_pos.le)
     have htri : ‖transformedGrad f c (θ t ω) - v t ω‖ ≤ Ginf / Real.sqrt a :=
       (norm_sub_le _ _).trans <|
-        (add_le_add (hbd f (θ t ω) ha_m_ω (hG (θ t ω)))
+        (add_le_add (hbd f (θ t ω) ha_m_ω hG_m_ω)
           (hbd (fStoch (ξ t ω)) (θ t ω) (ha_stoch t ht ω)
             (hg_bdd t ht ω))).trans_eq (by ring)
     exact pow_le_pow_left₀ (norm_nonneg _) htri 2
@@ -690,13 +778,15 @@ theorem stochAegdm_energy_lower_bound {Ω Ξ : Type*} [MeasurableSpace Ω] [Meas
         have hcomp : (fun ω ↦ gradient (fStoch (ξ t ω)) (θ t ω)) =
             (Function.uncurry fun z x ↦ gradient (fStoch z) x) ∘ fun ω ↦ (ξ t ω, θ t ω) := rfl
         rw [hcomp]; exact hg_unc.comp ((hξm t).prodMk (hθ_m t))
-      refine integrable_of_measurable_norm_le
-        (((hm_g.sub (hL.continuous_grad.measurable.comp (hθ_m t))).norm).pow_const 2)
-        (C := (2 * Ginf) ^ 2) fun ω ↦ ?_
+      refine (MemLp.of_bound
+        (((hm_g.sub (hL.continuous_grad.measurable.comp (hθ_m t))).norm).pow_const
+          2).aestronglyMeasurable
+        ((2 * Ginf) ^ 2) ?_).integrable le_rfl
+      filter_upwards [hGinf_mean_ae t ht] with ω hG_m_ω
       rw [Real.norm_of_nonneg (sq_nonneg _)]
       have htri : ‖gradient (fStoch (ξ t ω)) (θ t ω) - gradient f (θ t ω)‖ ≤ 2 * Ginf :=
         (norm_sub_le _ _).trans <|
-          (add_le_add (hg_bdd t ht ω) (hG (θ t ω))).trans_eq (by ring)
+          (add_le_add (hg_bdd t ht ω) hG_m_ω).trans_eq (by ring)
       exact pow_le_pow_left₀ (norm_nonneg _) htri 2
     exact stochAegdm_integral_norm_transformedGrad_sub_sq_le hasp ha le_rfl
       (measurable_stochAegdmTraj_theta hf_unc hg_unc η μ c θ₀ ξ t)
@@ -767,7 +857,8 @@ theorem stochAegdm_energy_lower_bound {Ω Ξ : Type*} [MeasurableSpace Ω] [Meas
         Real.sqrt (f (θ (t + 1) ω) + c) - Real.sqrt (f (θ t ω) + c) ≤
           |∑ i : Fin n, a_fn t ω i * b_fn t ω i| + ⟪v t ω, θ (t + 1) ω - θ t ω⟫ +
             (L_F / 2) * ‖θ (t + 1) ω - θ t ω‖ ^ 2 := fun t _ ↦ by
-      have hd := hLF_smooth.apply_le_add_inner_add_div_norm_sq (θ t ω) (θ (t + 1) ω)
+      have hd := sqrt_add_const_sub_le_of_hasLipschitzGrad (Ginf := Ginf) hL hfMin hfMin_pos
+        (θ t ω) (θ (t + 1) ω)
       have hsplit_ip : ⟪transformedGrad f c (θ t ω), θ (t + 1) ω - θ t ω⟫ =
           ⟪transformedGrad f c (θ t ω) - v t ω, θ (t + 1) ω - θ t ω⟫ +
             ⟪v t ω, θ (t + 1) ω - θ t ω⟫ := by rw [inner_sub_left]; ring
@@ -839,18 +930,19 @@ theorem stochAegdm_energy_lower_bound {Ω Ξ : Type*} [MeasurableSpace Ω] [Meas
 
 end Theorem47
 
-/-! ### Noiseless energy lower bound and positive threshold ( & Remark 4.8(2)) -/
+/-! ### Noiseless energy lower bound and positive threshold (Theorem 4.7 & Remark 4.8(2)) -/
 
 section NoiselessThreshold
 
 /-- Deterministic (noiseless) energy lower bound from Theorem 4.7:
-for an `L`-smooth objective `f` with bounded gradient `‖∇f(x)‖ ≤ Ginf` and global lower bound
-`fMin ≤ f x` (`0 < fMin + c`), every iterate of noiseless AEGDM satisfies
-`√(fMin + c) - η D₁ - μ D₂ ≤ min_i r_{T,i}`. -/
+for an `L`-smooth objective `f` with global lower bound `fMin ≤ f x` (`0 < fMin + c`) and
+arbitrary `Ginf : ℝ`, every iterate of noiseless AEGDM satisfies
+`√(fMin + c) - η D₁ - μ D₂ ≤ min_i r_{T,i}` (via concavity of `√·`, without any gradient norm
+bound). -/
 theorem aegdm_energy_lower_bound_noiseless {n : ℕ} (hn : 0 < n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) {L Ginf fMin c η μ : ℝ}
     (hL : TauCeti.HasLipschitzGrad L f (gradient f)) (hη : 0 < η) (hμ0 : 0 ≤ μ) (hμ1 : μ < 1)
-    (hG : ∀ x, ‖gradient f x‖ ≤ Ginf) (hfMin : ∀ x, fMin ≤ f x) (hpos : 0 < fMin + c)
+    (hfMin : ∀ x, fMin ≤ f x) (hpos : 0 < fMin + c)
     (θ₀ : EuclideanSpace ℝ (Fin n)) (T : ℕ) :
     Real.sqrt (fMin + c) -
         η * energyLowerConstD1 n L Ginf fMin c μ (f θ₀ + c) -
@@ -859,14 +951,14 @@ theorem aegdm_energy_lower_bound_noiseless {n : ℕ} (hn : 0 < n)
   let traj := aegdmTraj (fun _ ↦ f) η μ c θ₀
   have hf0_pos : 0 < f θ₀ + c := by linarith [hfMin θ₀]
   have h1m_pos : 0 < 1 - μ := sub_pos.mpr hμ1
-  have hLF_smooth := hasLipschitzGrad_sqrt_add_const hL hG hfMin hpos
   set L_F := sqrtObjSmoothConst L Ginf fMin c
-  have hLF_nn : 0 ≤ L_F := hLF_smooth.nonneg
+  have hLF_nn : 0 ≤ L_F := sqrtObjSmoothConst_nonneg hL.nonneg hpos
   have hstep : ∀ t ∈ Finset.range T,
       Real.sqrt (f (traj (t + 1)).theta + c) - Real.sqrt (f (traj t).theta + c) ≤
         ⟪transformedGrad f c (traj t).theta, (traj (t + 1)).theta - (traj t).theta⟫ +
-          (L_F / 2) * ‖(traj (t + 1)).theta - (traj t).theta‖ ^ 2 := fun t _ ↦ by
-    linarith [hLF_smooth.apply_le_add_inner_add_div_norm_sq (traj t).theta (traj (t + 1)).theta]
+          (L_F / 2) * ‖(traj (t + 1)).theta - (traj t).theta‖ ^ 2 := fun t _ ↦
+    sqrt_add_const_sub_le_of_hasLipschitzGrad (Ginf := Ginf) hL hfMin hpos
+      (traj t).theta (traj (t + 1)).theta
   have hsum := Finset.sum_le_sum hstep
   rw [Finset.sum_range_sub (fun t ↦ Real.sqrt (f (traj t).theta + c)),
     Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
@@ -890,13 +982,13 @@ theorem aegdm_energy_lower_bound_noiseless {n : ℕ} (hn : 0 < n)
       aegdm_energy_antitone (fun _ ↦ f) hη.le μ c hf0_pos i (Nat.zero_le T)
   dsimp only at hS1; linarith
 
-/-- **Noiseless positive energy threshold ( in Theorem 4.7)**: if
+/-- **Noiseless positive energy threshold (Eq. (4.8) in Theorem 4.7)**: if
 `η D₁ + μ D₂ < √(fMin + c)`, then the asymptotic energy limits `rStar i = ⨅ t, r_{t, i}` satisfy
 `0 < ⨅ i, rStar i` and `⨅ i, rStar i ≤ min_i r_{T, i}` for every iteration `T`. -/
 theorem aegdm_energy_pos_lower_bound_of_noiseless {n : ℕ} (hn : 0 < n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) {L Ginf fMin c η μ : ℝ}
     (hL : TauCeti.HasLipschitzGrad L f (gradient f)) (hη : 0 < η) (hμ0 : 0 ≤ μ) (hμ1 : μ < 1)
-    (hG : ∀ x, ‖gradient f x‖ ≤ Ginf) (hfMin : ∀ x, fMin ≤ f x) (hpos : 0 < fMin + c)
+    (hfMin : ∀ x, fMin ≤ f x) (hpos : 0 < fMin + c)
     (θ₀ : EuclideanSpace ℝ (Fin n))
     (hstep : η * energyLowerConstD1 n L Ginf fMin c μ (f θ₀ + c) +
         μ * energyLowerConstD2 n μ (f θ₀ + c) < Real.sqrt (fMin + c)) :
@@ -911,7 +1003,7 @@ theorem aegdm_energy_pos_lower_bound_of_noiseless {n : ℕ} (hn : 0 < n)
     μ * energyLowerConstD2 n μ (f θ₀ + c)
   have hδ_pos : 0 < δ := by linarith
   have hδ_le_rStar : ∀ i : Fin n, δ ≤ rStar i := fun i ↦ le_ciInf fun t ↦
-    (aegdm_energy_lower_bound_noiseless hn f hL hη hμ0 hμ1 hG hfMin hpos θ₀ t).trans
+    (aegdm_energy_lower_bound_noiseless hn f hL hη hμ0 hμ1 hfMin hpos θ₀ t).trans
       (minCoord_le _ i)
   refine ⟨hδ_pos.trans_le (le_ciInf hδ_le_rStar), fun T ↦ le_minCoord hn fun i ↦ ?_⟩
   have hle1 : ⨅ j : Fin n, rStar j ≤ rStar i :=
@@ -926,7 +1018,7 @@ satisfy `0 < ⨅ i, rStar i` and `⨅ i, rStar i ≤ min_i r_{T, i}` for every i
 theorem aegd_energy_pos_lower_bound_of_noiseless {n : ℕ} (hn : 0 < n)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) {L Ginf fMin c η : ℝ}
     (hL : TauCeti.HasLipschitzGrad L f (gradient f)) (hη : 0 < η)
-    (hG : ∀ x, ‖gradient f x‖ ≤ Ginf) (hfMin : ∀ x, fMin ≤ f x) (hpos : 0 < fMin + c)
+    (hfMin : ∀ x, fMin ≤ f x) (hpos : 0 < fMin + c)
     (θ₀ : EuclideanSpace ℝ (Fin n))
     (hstep : η * energyLowerConstD1 n L Ginf fMin c 0 (f θ₀ + c) < Real.sqrt (fMin + c)) :
     let rStar : Fin n → ℝ := fun i ↦ ⨅ t : ℕ, (aegdTraj (fun _ ↦ f) η c θ₀ t).energy i
@@ -936,7 +1028,7 @@ theorem aegd_energy_pos_lower_bound_of_noiseless {n : ℕ} (hn : 0 < n)
       (0 : ℝ) * energyLowerConstD2 n 0 (f θ₀ + c) < Real.sqrt (fMin + c) := by
     simpa only [zero_mul, add_zero] using hstep
   have hres := aegdm_energy_pos_lower_bound_of_noiseless hn f hL hη le_rfl zero_lt_one
-    hG hfMin hpos θ₀ hstep'
+    hfMin hpos θ₀ hstep'
   simpa only [aegdTraj_eq_aegdmTraj_zero] using hres
 
 end NoiselessThreshold
@@ -1077,7 +1169,7 @@ theorem aegdm_energyLowerBounds_nontrivial_fin2 :
       _ ≤ Real.sqrt (1 + 1) := hsqrt2
   have hpos_res := aegdm_energy_pos_lower_bound_of_noiseless (by norm_num : 0 < 2) f hL
     (by norm_num : (0 : ℝ) < 1 / 100) (by norm_num : (0 : ℝ) ≤ 1 / 100)
-    (by norm_num : (1 / 100 : ℝ) < 1) hG hfMin (by norm_num : (0 : ℝ) < 1 + 1) θ₀ hstep
+    (by norm_num : (1 / 100 : ℝ) < 1) hfMin (by norm_num : (0 : ℝ) < 1 + 1) θ₀ hstep
   exact ⟨hnot_conv, hL, hG, hfMin, hstep, hpos_res.1, hpos_res.2⟩
 
 end Witness

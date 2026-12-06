@@ -143,6 +143,7 @@ end ListHelpers
 section NormalizedCode
 
 /-- Executable test that `c : BimatrixCode` is well-formed with all entries in `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 def isNormalizedB (c : BimatrixCode) : Bool :=
   c.wellFormedB &&
     c.matA.all (fun r => r.all fun q => decide (0 ≤ q) && decide (q ≤ 1)) &&
@@ -157,7 +158,7 @@ theorem isNormalizedB_eq (c : BimatrixCode) :
   rw [isNormalizedB]
 
 /-- Predicate asserting that `c : BimatrixCode` is well-formed with all entries in `[0, 1]`. -/
-@[expose] def IsNormalizedCode (c : BimatrixCode) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsNormalizedCode (c : BimatrixCode) : Prop :=
   c.WellFormed ∧
     (∀ r ∈ c.matA, ∀ q ∈ r, 0 ≤ q ∧ q ≤ 1) ∧
     (∀ r ∈ c.matB, ∀ q ∈ r, 0 ≤ q ∧ q ≤ 1)
@@ -219,42 +220,52 @@ end NormalizedCode
 section MatrixOps
 
 /-- Integer-cleared payoff matrix `A` scaled by `c.clearScale`. -/
+@[nolint defsWithUnderscore]
 def clearMatA (c : BimatrixCode) : List (List ℤ) :=
   c.matA.map fun row => row.map (BimatrixCode.scaledEntry c.clearScale)
 
 /-- Integer-cleared payoff matrix `B` scaled by `c.clearScale`. -/
+@[nolint defsWithUnderscore]
 def clearMatB (c : BimatrixCode) : List (List ℤ) :=
   c.matB.map fun row => row.map (BimatrixCode.scaledEntry c.clearScale)
 
 /-- Transpose of an `m × n` integer table into an `n × m` integer table. -/
+@[nolint defsWithUnderscore]
 def transposeInt (m n : ℕ) (M : List (List ℤ)) : List (List ℤ) :=
   tabulateTable n m fun j i => rowEntry M i j
 
 /-- Matrix-vector product of an `m × n` integer row table with an integer vector of length `n`. -/
+@[nolint defsWithUnderscore]
 def matVecInt (m n : ℕ) (M : List (List ℤ)) (v : List ℤ) : List ℤ :=
   (List.range m).map fun i => ListMatrix.dotProduct n (M.getD i []) v
 
 /-- Bilinear form `uᵀ M v` on an `m × n` integer row table. -/
+@[nolint defsWithUnderscore]
 def matBilinInt (m n : ℕ) (M : List (List ℤ)) (u v : List ℤ) : ℤ :=
   ListMatrix.dotProduct m u (matVecInt m n M v)
 
 /-- Index of a minimum element in a list of integers (`0` when empty). -/
+@[nolint defsWithUnderscore]
 def argminIdx (l : List ℤ) : ℕ :=
   (List.range l.length).foldl (fun best i => if l.getD i 0 < l.getD best 0 then i else best) 0
 
 /-- Index of a maximum element in a list of integers (`0` when empty). -/
+@[nolint defsWithUnderscore]
 def argmaxIdx (l : List ℤ) : ℕ :=
   (List.range l.length).foldl (fun best i => if l.getD best 0 < l.getD i 0 then i else best) 0
 
 /-- Maximum entry of a nonempty integer list (`0` when empty). -/
+@[nolint defsWithUnderscore]
 def maxListInt (l : List ℤ) : ℤ :=
   l.getD (argmaxIdx l) 0
 
 /-- Standard basis integer vector of length `len` with `1` at `idx` and `0` elsewhere. -/
+@[nolint defsWithUnderscore]
 def unitVec (len idx : ℕ) : List ℤ :=
   (List.range len).map fun i => if i = idx then 1 else 0
 
 /-- Real strategy vector obtained by dividing an integer vector by denominator `L`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaledVec {m : ℕ} (v : List ℤ) (L : ℤ) : Fin m → ℝ :=
   fun i => (v.getD i.1 0 : ℝ) / (L : ℝ)
 

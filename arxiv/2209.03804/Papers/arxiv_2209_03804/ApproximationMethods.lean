@@ -17,7 +17,6 @@ public import PaperLib.Analysis.PositiveDefinite.MercerSequence
 public import PaperLib.NumericalAnalysis.Approximation.Kernel
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Papers.arxiv_2209_03804.LorenzSystem
 public import Papers.arxiv_2209_03804.SubsetRKHS
 public import Papers.arxiv_2209_03804.TrajectoryOperator
 
@@ -177,11 +176,26 @@ theorem method1Matrix_posDef (hInt : IntegrableOn (fun τ ↦ evalRankOne H (φ 
 theorem existsUnique_method1Matrix_mulVec_eq
     (hInt : IntegrableOn (fun τ ↦ evalRankOne H (φ τ)) (Set.Icc 0 t) ν)
     (hγ : 0 < γ) (hK : (RKHS.sampleGramMatrix H ξ).PosDef) (G : H) :
-    ∃! α : Fin N → ℝ, method1Matrix H φ ν γ t ξ *ᵥ α = method1Rhs H φ ν t ξ G ∧
-      α = (method1Matrix H φ ν γ t ξ)⁻¹ *ᵥ method1Rhs H φ ν t ξ G := by
-  refine ⟨(method1Matrix H φ ν γ t ξ)⁻¹ *ᵥ method1Rhs H φ ν t ξ G, ⟨?_, rfl⟩, fun _ h ↦ h.2⟩
-  rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp
-    (method1Matrix_posDef H φ ν γ t ξ hInt hγ hK).isUnit), Matrix.one_mulVec]
+    (∃! α : Fin N → ℝ, method1Matrix H φ ν γ t ξ *ᵥ α = method1Rhs H φ ν t ξ G) ∧
+      ∀ α : Fin N → ℝ, method1Matrix H φ ν γ t ξ *ᵥ α = method1Rhs H φ ν t ξ G →
+        α = (method1Matrix H φ ν γ t ξ)⁻¹ *ᵥ method1Rhs H φ ν t ξ G := by
+  have hunit : IsUnit (method1Matrix H φ ν γ t ξ).det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp
+      (method1Matrix_posDef H φ ν γ t ξ hInt hγ hK).isUnit
+  have huniq : ∀ α : Fin N → ℝ,
+      method1Matrix H φ ν γ t ξ *ᵥ α = method1Rhs H φ ν t ξ G →
+        α = (method1Matrix H φ ν γ t ξ)⁻¹ *ᵥ method1Rhs H φ ν t ξ G := by
+    intro α hα
+    calc
+      α = (1 : Matrix (Fin N) (Fin N) ℝ) *ᵥ α := (Matrix.one_mulVec α).symm
+      _ = ((method1Matrix H φ ν γ t ξ)⁻¹ * method1Matrix H φ ν γ t ξ) *ᵥ α := by
+        rw [Matrix.nonsing_inv_mul _ hunit]
+      _ = (method1Matrix H φ ν γ t ξ)⁻¹ *ᵥ method1Rhs H φ ν t ξ G := by
+        rw [← Matrix.mulVec_mulVec, hα]
+  refine ⟨⟨(method1Matrix H φ ν γ t ξ)⁻¹ *ᵥ method1Rhs H φ ν t ξ G, ?_, fun _ h ↦ huniq _ h⟩,
+    huniq⟩
+  dsimp only
+  rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hunit, Matrix.one_mulVec]
 
 /-! ### Quadrature Approximation -/
 variable {φ ν t}
@@ -315,12 +329,29 @@ theorem isMinOn_quadErrorFunctional_iff (η : Fin Nw → X) {w : Fin Nw → ℝ}
 /-- Unique inverse minimizer of `quadErrorFunctional` when `sampleGramMatrix` is `PosDef`. -/
 theorem quadApprox_unique_minimizer (η : Fin Nw → X) {w : Fin Nw → ℝ} (hw : ∀ k, 0 ≤ w k)
     (hγ : 0 < γ) (hK : (RKHS.sampleGramMatrix H ξ).PosDef) (y : Fin Nw → ℝ) :
-    ∃! α : Fin N → ℝ, IsMinOn (quadErrorFunctional H γ ξ η w y) Set.univ α ∧
-      α = (quadApproxMatrix H γ ξ η w)⁻¹ *ᵥ quadApproxRhs H ξ η w y := by
-  refine ⟨(quadApproxMatrix H γ ξ η w)⁻¹ *ᵥ quadApproxRhs H ξ η w y, ⟨?_, rfl⟩, fun _ h ↦ h.2⟩
+    (∃! α : Fin N → ℝ, IsMinOn (quadErrorFunctional H γ ξ η w y) Set.univ α) ∧
+      ∀ α : Fin N → ℝ, IsMinOn (quadErrorFunctional H γ ξ η w y) Set.univ α →
+        α = (quadApproxMatrix H γ ξ η w)⁻¹ *ᵥ quadApproxRhs H ξ η w y := by
+  have hunit : IsUnit (quadApproxMatrix H γ ξ η w).det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp
+      (quadApproxMatrix_posDef H γ ξ η hw hγ hK).isUnit
+  have huniq : ∀ α : Fin N → ℝ,
+      IsMinOn (quadErrorFunctional H γ ξ η w y) Set.univ α →
+        α = (quadApproxMatrix H γ ξ η w)⁻¹ *ᵥ quadApproxRhs H ξ η w y := by
+    intro α hα
+    have hmul : quadApproxMatrix H γ ξ η w *ᵥ α = quadApproxRhs H ξ η w y :=
+      (isMinOn_quadErrorFunctional_iff H γ ξ η hw hγ.le y α).mp hα
+    calc
+      α = (1 : Matrix (Fin N) (Fin N) ℝ) *ᵥ α := (Matrix.one_mulVec α).symm
+      _ = ((quadApproxMatrix H γ ξ η w)⁻¹ * quadApproxMatrix H γ ξ η w) *ᵥ α := by
+        rw [Matrix.nonsing_inv_mul _ hunit]
+      _ = (quadApproxMatrix H γ ξ η w)⁻¹ *ᵥ quadApproxRhs H ξ η w y := by
+        rw [← Matrix.mulVec_mulVec, hmul]
+  refine ⟨⟨(quadApproxMatrix H γ ξ η w)⁻¹ *ᵥ quadApproxRhs H ξ η w y, ?_, fun _ h ↦ huniq _ h⟩,
+    huniq⟩
+  dsimp only
   rw [isMinOn_quadErrorFunctional_iff H γ ξ η hw hγ.le y, Matrix.mulVec_mulVec,
-    Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp
-      (quadApproxMatrix_posDef H γ ξ η hw hγ hK).isUnit), Matrix.one_mulVec]
+    Matrix.mul_nonsing_inv _ hunit, Matrix.one_mulVec]
 end Method1
 
 /-! ### Section 2: Approximation Method (2) -/

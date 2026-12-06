@@ -39,6 +39,7 @@ public section
 /-! ## Section 1: Standard Integer Embedding and Standard Lattice -/
 
 /-- Embedding of an integer tuple `x : Fin n → ℤ` into `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 def zVec {n : ℕ} (x : Fin n → ℤ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ (x i : ℝ))
 
@@ -112,6 +113,7 @@ theorem inner_zVec_left {n : ℕ} (x : Fin n → ℤ) (v : EuclideanSpace ℝ (F
   refine Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
 
 /-- The standard integer lattice `ℤⁿ ⊂ ℝⁿ` inside `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdZLattice (n : ℕ) : Submodule ℤ (EuclideanSpace ℝ (Fin n)) :=
   Submodule.span ℤ (Set.range (EuclideanSpace.basisFun (Fin n) ℝ).toBasis)
 
@@ -152,6 +154,7 @@ theorem mem_stdZLattice_iff {n : ℕ} {v : EuclideanSpace ℝ (Fin n)} :
     exact zVec_mem_stdZLattice x
 
 /-- Equivalence between integer tuples `Fin n → ℤ` and elements of `stdZLattice n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zVecEquivStdZLattice (n : ℕ) : (Fin n → ℤ) ≃ stdZLattice n :=
   Equiv.ofBijective (fun x ↦ ⟨zVec x, zVec_mem_stdZLattice x⟩)
     ⟨fun _ _ h ↦ zVec_injective (Subtype.ext_iff.mp h),
@@ -174,6 +177,7 @@ theorem covolume_stdZLattice (n : ℕ) : ZLattice.covolume (stdZLattice n) = 1 :
 
 /-- The quadratic form `x ↦ ⟨B x, x⟩` on `EuclideanSpace ℝ (Fin n)` associated with an `n × n`
 real matrix `B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadForm {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ⟪x, Matrix.toEuclideanLin B x⟫_ℝ
@@ -259,6 +263,7 @@ theorem quadForm_pos_of_posDef {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ}
 
 /-- The Loewner order `A ≼ B` on `n × n` real matrices, defined by positive semidefiniteness of
 `B - A`. -/
+@[nolint defsWithUnderscore]
 def loewnerLE {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   (B - A).PosSemidef
 
@@ -457,6 +462,7 @@ theorem loewnerLE_inv_of_posDef {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ} {a b 
     exact sub_nonneg.mpr (inv_anti₀ ha ha_le)
 
 /-- The exact upper eigenvalue bound `s + (e^s / 4) (1 - e^{-s})^2 (1 - e^{-2s})` from `(2.1.1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def directThetaUpper (s : ℝ) : ℝ :=
   s + Real.exp s / 4 * (1 - Real.exp (-s)) ^ 2 * (1 - Real.exp (-2 * s))
 
@@ -472,6 +478,7 @@ theorem directThetaUpper_apply (s : ℝ) :
   rfl
 
 /-- The simplified upper eigenvalue bound `s + e^s / 5` from `(2.1.2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simpleDirectThetaUpper (s : ℝ) : ℝ :=
   s + Real.exp s / 5
 
@@ -485,6 +492,7 @@ theorem simpleDirectThetaUpper_apply (s : ℝ) :
   rfl
 
 /-- Spectral condition `(2.1.1)` for direct log-concave approximation of `Θ(B)`. -/
+@[nolint defsWithUnderscore]
 def InDirectThetaRange {n : ℕ} (s : ℝ) (B : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   1 ≤ s ∧ B.PosDef ∧ loewnerLE (s • 1) B ∧ loewnerLE B (directThetaUpper s • 1)
 
@@ -500,6 +508,7 @@ theorem inDirectThetaRange_iff {n : ℕ} {s : ℝ} {B : Matrix (Fin n) (Fin n) �
   rfl
 
 /-- Simplified spectral condition `(2.1.2)` for direct log-concave approximation of `Θ(B)`. -/
+@[nolint defsWithUnderscore]
 def InSimpleDirectThetaRange {n : ℕ} (s : ℝ) (B : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   3 ≤ s ∧ B.PosDef ∧ loewnerLE (s • 1) B ∧ loewnerLE B (simpleDirectThetaUpper s • 1)
 
@@ -515,6 +524,7 @@ theorem inSimpleDirectThetaRange_iff {n : ℕ} {s : ℝ} {B : Matrix (Fin n) (Fi
   rfl
 
 /-- Spectral condition `(2.1.3)` for approximating `Θ(B, y)` via theta reciprocity. -/
+@[nolint defsWithUnderscore]
 def InReciprocalThetaRange {n : ℕ} (s : ℝ) (B : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   1 ≤ s ∧ B.PosDef ∧ loewnerLE ((Real.pi ^ 2 * (directThetaUpper s)⁻¹) • 1) B ∧
     loewnerLE B ((Real.pi ^ 2 * s⁻¹) • 1)
@@ -533,6 +543,7 @@ theorem inReciprocalThetaRange_iff {n : ℕ} {s : ℝ} {B : Matrix (Fin n) (Fin 
   rfl
 
 /-- Simplified spectral condition `(2.1.4)` for approximating `Θ(B, y)` via theta reciprocity. -/
+@[nolint defsWithUnderscore]
 def InSimpleReciprocalThetaRange {n : ℕ} (s : ℝ) (B : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   3 ≤ s ∧ B.PosDef ∧ loewnerLE ((Real.pi ^ 2 * (simpleDirectThetaUpper s)⁻¹) • 1) B ∧
     loewnerLE B ((Real.pi ^ 2 * s⁻¹) • 1)
@@ -688,6 +699,7 @@ theorem exists_anisotropic_inSimpleDirectThetaRange (n : ℕ) :
 
 /-- The `k`-th (`0`-indexed, corresponding to `k + 1` in the paper's `1`-indexed product) Jacobi
 cosine factor `1 + 2 q^{2k+1} cos θ + q^{4k+2}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jacobiCosFactor (q θ : ℝ) (k : ℕ) : ℝ :=
   1 + 2 * q ^ (2 * k + 1) * Real.cos θ + q ^ (4 * k + 2)
 
@@ -729,6 +741,7 @@ theorem jacobiCosFactor_pos {q : ℝ} (hq₀ : 0 ≤ q) (hq₁ : q < 1) (θ : �
   exact lt_of_lt_of_le (sq_pos_of_pos (sub_pos.mpr hlt)) (sq_one_sub_le_jacobiCosFactor hq₀ θ k)
 
 /-- The affine phase `β_j + ∑_i a_{ij} τ_i` appearing in the `j`-th coordinate of Theorem 3.1. -/
+@[nolint defsWithUnderscore]
 noncomputable def phaseAngle {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) (t : EuclideanSpace ℝ (Fin m)) (j : Fin n) : ℝ :=
   b j + ∑ i : Fin m, A i j * t i
@@ -744,6 +757,7 @@ theorem phaseAngle_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
   rfl
 
 /-- The infinite-product factor `F_{A,b,s}(t)` from Theorem 3.1. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaIntegrandFactor {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) (s : ℝ) (t : EuclideanSpace ℝ (Fin m)) : ℝ :=
   ∏ j : Fin n, ∏' k : ℕ, jacobiCosFactor (Real.exp (-s)) (phaseAngle A b t j) k
@@ -761,6 +775,7 @@ theorem thetaIntegrandFactor_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
   rfl
 
 /-- The `K`-truncated product factor `F̂(t)` from Section 3.2. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncThetaIntegrandFactor {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) (s : ℝ) (K : ℕ) (t : EuclideanSpace ℝ (Fin m)) : ℝ :=
   ∏ j : Fin n, ∏ k ∈ Finset.range K, jacobiCosFactor (Real.exp (-s)) (phaseAngle A b t j) k
@@ -781,6 +796,7 @@ theorem truncThetaIntegrandFactor_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) 
 
 /-- The `K`-truncated log-concave integrand `G_{A,b,s,K}(t) = e^{-‖t‖²/2} F̂(t)` from
 Theorem 3.1(2). -/
+@[nolint defsWithUnderscore]
 noncomputable def truncLogConcaveIntegrand {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) (s : ℝ) (K : ℕ) (t : EuclideanSpace ℝ (Fin m)) : ℝ :=
   Real.exp (-‖t‖ ^ 2 / 2) * truncThetaIntegrandFactor A b s K t
@@ -798,6 +814,7 @@ theorem truncLogConcaveIntegrand_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) �
   rfl
 
 /-- The full un-truncated log-concave integrand `F_{A,b,s}(t) e^{-‖t‖²/2}` from Theorem 3.1. -/
+@[nolint defsWithUnderscore]
 noncomputable def fullLogConcaveIntegrand {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) (s : ℝ) (t : EuclideanSpace ℝ (Fin m)) : ℝ :=
   thetaIntegrandFactor A b s t * Real.exp (-‖t‖ ^ 2 / 2)
@@ -815,6 +832,7 @@ theorem fullLogConcaveIntegrand_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) �
   rfl
 
 /-- The normalizing infinite product `∏_{k=1}^∞ (1 - q^{2k})^n` in Theorem 3.1(1). -/
+@[nolint defsWithUnderscore]
 noncomputable def qEvenProd (q : ℝ) (n : ℕ) : ℝ :=
   ∏' k : ℕ, (1 - q ^ (2 * (k + 1))) ^ n
 
@@ -828,6 +846,7 @@ theorem qEvenProd_apply (q : ℝ) (n : ℕ) :
   rfl
 
 /-- The `K`-truncated normalizing product `∏_{k=1}^K (1 - q^{2k})^n` in Section 3.2. -/
+@[nolint defsWithUnderscore]
 def truncQEvenProd (q : ℝ) (n K : ℕ) : ℝ :=
   ∏ k ∈ Finset.range K, (1 - q ^ (2 * (k + 1))) ^ n
 

@@ -50,25 +50,25 @@ degenerate $r$-Stirling numbers $S_{2, \lambda}^{(r)}(n + r, k + r)$.
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2202.04819`):
-- Section 2, Eq.  (lines 370–375):
+Source file: `main.tex` (`arXiv:2202.04819v1`):
+- Section 2, Eq. `(46)` (lines 370–375):
   `degPolyBernoulliSeries_eq_sum_degStirlingPoly`.
 - Section 2, Theorem 7 (lines 377–382):
   `degPolyBernoulliEval_eq_sum_degStirlingPoly`,
   `degPolyBernoulliEval_eq_sum_degStirlingPoly_of_isUnit`,
   `degPolyBernoulliEval_eq_sum_degStirlingPoly_of_ne_zero`.
-- Section 2, Eq.  (lines 384–387):
+- Section 2, Eq. `(47)` (lines 384–387):
   `factorial_mul_degStirlingPoly_neg_sub`, `degStirlingPoly_neg_sub_eq_sum_choose`.
 - Section 2, Theorem 8 (lines 389–394):
   `degPolyBernoulliEval_eq_sum_choose`, `degPolyBernoulliEval_eq_sum_choose_of_isUnit`,
   `degPolyBernoulliEval_eq_sum_choose_of_ne_zero`.
-- Section 2, Eq.  (lines 396–400):
+- Section 2, Eq. `(48)` (lines 396–400):
   `sum_choose_neg_one_pow_degenerateDescFactorial_sub`.
 - Section 2, Theorem 9 (lines 402–407):
   `degPolyBernoulliEval_eq_sum_degStirlingSecond`,
   `degPolyBernoulliEval_eq_sum_degStirlingSecond_of_isUnit`,
   `degPolyBernoulliEval_eq_sum_degStirlingSecond_of_ne_zero`.
-- Section 2, Eqs. – and Theorem 10 (lines 409–426):
+- Section 2, Eqs. `(49)–(50)` and Theorem 10 (lines 409–426):
   `degPolyBernoulliEval_neg_nat_eq_sum_degStirlingSecond`,
   `degPolyBernoulliEval_neg_nat_eq_sum_degRStirlingSecond`,
   `degPolyBernoulliEval_neg_nat_eq_sum_degStirlingSecond_of_isUnit`,
@@ -78,10 +78,13 @@ Source file: `main.tex` (`arXiv:2202.04819`):
 
 ## Formalization Notes
 
-None.
+- Theorems 7–10 write $\lambda^k (1)_{k+1, 1/\lambda}$ and $(-\lambda)^k (1)_{k+1, 1/\lambda}$,
+  tacitly requiring $\lambda$ to be invertible. Each theorem is proved both in denominator-free
+  form via `degInvLogCoeff` (valid for all $\lambda$) and in unit-parameter ($\lambda \in R^\times$)
+  and field ($\lambda \neq 0$) forms matching $(1)_{k+1, 1/\lambda}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_04819
 

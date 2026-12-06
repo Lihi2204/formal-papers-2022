@@ -17,6 +17,7 @@ import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Equiv
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
@@ -44,7 +45,7 @@ Joseph Samuel, *Born-Oppenheimer and the Geometry of Ray Space: an application t
 ## Main declarations
 
 * `Papers.arxiv_2208_03001.slowmode_sign_discrepancy`: exhibits the sign discrepancy between
-  `(\nabla_i - A_i)^2` in eq. `(slowmodehamiltonian)` and `(\nabla_i + A_i)^2` in eq. `(first)`.
+  `(∇ᵢ - Aᵢ)²` in Eq. (28) (`mainclean.tex:386`) and `(∇ᵢ + Aᵢ)²` in Eq. (18) (`mainclean.tex:273`).
 * `Papers.arxiv_2208_03001.unitVec_unidirectional`,
   `Papers.arxiv_2208_03001.geomScalarPotentialBloch_unidirectional`,
   `Papers.arxiv_2208_03001.exists_const_groundState_unidirectional`: Section 5 Example 1
@@ -73,9 +74,9 @@ Corresponds to Section 5 (`mainclean.tex:382-435`) and Section 7 (`mainclean.tex
 
 ## Formalization Notes
 
-Documents and resolves the sign discrepancy in eq. `(slowmodehamiltonian)` (`mainclean.tex:386`
-vs `273`) and the Pauli-component swap and excited-state sign in Section 5 Example 3
-(`mainclean.tex:415-432`). See `README.md#formalization-notes`.
+Documents and resolves the sign discrepancy in Eq. (28) (`mainclean.tex:386` vs `273`) and the
+Pauli-component swap and excited-state sign in Section 5 Example 3 (`mainclean.tex:415-432`).
+See `README.md#formalization-notes`.
 -/
 
 public section
@@ -164,7 +165,7 @@ end Helpers
 
 section SlowModeSignDiscrepancy
 
-/-- **Section 5 equation `(slowmodehamiltonian)` sign discrepancy (`mainclean.tex:386` vs `273`)**:
+/-- **Section 5, Eq. (28) sign discrepancy (`mainclean.tex:386` vs `273`, Eq. (18))**:
 Because the Berry connection `Aᵢ = ⟨e₊ | ∂ᵢ e₊⟩` is purely imaginary (anti-Hermitian), the
 minimal-coupling operator `(∂ᵢ - Aᵢ)²` written at line 386 does not coincide with `(∂ᵢ + Aᵢ)²`
 derived at line 273. We exhibit a smooth wave function `ξ` and a purely imaginary connection `A`
@@ -902,7 +903,7 @@ theorem ex3LiteralField_apply_one (B₀ : ℝ) (a : ℝ → ℝ) (R : EuclideanS
 theorem ex3LiteralField_apply_two (B₀ : ℝ) (a : ℝ → ℝ) (R : EuclideanSpace ℝ (Fin 3)) :
     ex3LiteralField B₀ a R 2 = B₀ * Real.sin (a (R 1)) := by simp [ex3LiteralField_def]
 
-/-- **Section 5 Example 3 (Case-1 Counterexample 1, `mainclean.tex:415-417`)**:
+/-- **Section 5 Example 3 (Counterexample 1, `mainclean.tex:415-417`)**:
 The literal field `B₀ (cos a(y) î + sin a(y) k̂)` gives `B₀ (cos a(y) σ₁ + sin a(y) σ₃)`, which
 does not equal `B₀ (cos a(y) σ₃ + sin a(y) σ₁)` whenever `B₀ ≠ 0` and `sin a(y) ≠ cos a(y)`. -/
 theorem ex3_literal_pauli_mismatch {B₀ : ℝ} {a : ℝ → ℝ} {R : EuclideanSpace ℝ (Fin 3)}
@@ -938,7 +939,7 @@ theorem norm_ex3LiteralKet (θ : ℝ) : ‖ex3LiteralKet θ‖ = 1 := by
     norm_neg, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
     sq_abs, sq_abs, Real.sin_sq_add_cos_sq]
 
-/-- **Section 5 Example 3 (Case-1 Counterexample 2, `mainclean.tex:417-432`)**:
+/-- **Section 5 Example 3 (Counterexample 2, `mainclean.tex:417-432`)**:
 For `H = -μ B₀ (cos θ σ₃ + sin θ σ₁)`, the ket `(sin(θ/2), -cos(θ/2))` is the excited
 eigenvector with eigenvalue `+μ B₀ ≠ -μ B₀`, rather than the ground state. -/
 theorem ex3_literal_ket_is_excited_state (μ B₀ θ : ℝ) :
@@ -1427,18 +1428,8 @@ theorem scaling_spatial_geomPotentialBloch (coeff : ℝ) {f : ℝ} (hf : 0 < f)
   let g : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) := fun z ↦ unitVec (B z)
   have hcomp : (fun y ↦ unitVec (B (f⁻¹ • y))) = g ∘ l := funext fun y ↦ by simp [g, hl]
   have hfderiv : fderiv ℝ (g ∘ l) x =
-      (fderiv ℝ g (l x)).comp (l : EuclideanSpace ℝ (Fin 3) →L[ℝ] _) := by
-    by_cases hg : DifferentiableAt ℝ g (l x)
-    · exact (hg.hasFDerivAt.comp x l.hasFDerivAt).fderiv
-    · have hnot : ¬ DifferentiableAt ℝ (g ∘ l) x := by
-        intro h
-        have heq : (g ∘ l) ∘ l.symm = g := funext fun z ↦ by simp
-        have hlx : l.symm (l x) = x := l.symm_apply_apply x
-        have hcomp_d : DifferentiableAt ℝ ((g ∘ l) ∘ l.symm) (l x) :=
-          (hlx.symm ▸ h).comp (l x) l.symm.differentiableAt
-        rw [heq] at hcomp_d; exact hg hcomp_d
-      rw [fderiv_zero_of_not_differentiableAt hnot, fderiv_zero_of_not_differentiableAt hg,
-        ContinuousLinearMap.zero_comp]
+      (fderiv ℝ g (l x)).comp (l : EuclideanSpace ℝ (Fin 3) →L[ℝ] _) :=
+    l.comp_right_fderiv
   have hderiv : ∀ i : Fin 3,
       partialDeriv i (fun y ↦ unitVec (B (f⁻¹ • y))) x =
         f⁻¹ • partialDeriv i (fun z ↦ unitVec (B z)) (f⁻¹ • x) := fun i ↦ by

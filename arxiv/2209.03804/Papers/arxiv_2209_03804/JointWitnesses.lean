@@ -174,9 +174,11 @@ theorem witness_lorenz_matern_joint_regression {T γ : ℝ} (hT : 0 ≤ T) (hγ 
     (∀ g : H, errorFunctional H φ volume G γ T opt ≤ errorFunctional H φ volume G γ T g) ∧
     (∀ hV : V, ⟪trajRegOp H φ volume γ T gal, (hV : H)⟫_ℝ = ⟪T₀ G, (hV : H)⟫_ℝ) ∧
     ‖opt - gal‖ ≤ √((T + γ) / γ) * ‖opt - V.starProjection opt‖ ∧
-    (RKHS.sampleGramMatrix H ξ).PosDef ∧ (∃! α : Fin 2 → ℝ, M₁ *ᵥ α = r₁ ∧ α = M₁⁻¹ *ᵥ r₁) ∧
-    (∃! α : Fin 2 → ℝ, IsMinOn (quadErrorFunctional H γ ξ ξ w (fun k ↦ G (ξ k))) univ α ∧
-      α = (quadApproxMatrix H γ ξ ξ w)⁻¹ *ᵥ quadApproxRhs H ξ ξ w (fun k ↦ G (ξ k))) := by
+    (RKHS.sampleGramMatrix H ξ).PosDef ∧
+    ((∃! α : Fin 2 → ℝ, M₁ *ᵥ α = r₁) ∧ ∀ α : Fin 2 → ℝ, M₁ *ᵥ α = r₁ → α = M₁⁻¹ *ᵥ r₁) ∧
+    ((∃! α : Fin 2 → ℝ, IsMinOn (quadErrorFunctional H γ ξ ξ w (fun k ↦ G (ξ k))) univ α) ∧
+      ∀ α : Fin 2 → ℝ, IsMinOn (quadErrorFunctional H γ ξ ξ w (fun k ↦ G (ξ k))) univ α →
+        α = (quadApproxMatrix H γ ξ ξ w)⁻¹ *ᵥ quadApproxRhs H ξ ξ w (fun k ↦ G (ξ k))) := by
   intro H φ ξ V w hInt _ T₀ opt gal M₁ r₁
   have hkb := sqrt_kernel_maternThreeHalvesRKHS_le_one (by norm_num : (0 : ℝ) < 5)
   obtain ⟨hc, -, -, -, hrep, hcomp, hsa, hpos, htc, htr_eq, htr_le, hnorm⟩ :=

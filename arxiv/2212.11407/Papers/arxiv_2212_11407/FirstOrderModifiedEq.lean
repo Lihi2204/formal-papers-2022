@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 This module formalizes under standard Lean axioms the first-order ($P = 1$) Modified Equation
 consistency theory, critical zero-diffusion Lax–Friedrichs weight $\omega_{\mathrm{critical}}$,
-order enhancement, fourth-derivative anti-diffusion, and benchmark Fourier dissipation analysis
+order enhancement, fourth-derivative dissipation, and benchmark Fourier dissipation analysis
 from Sections 3.2.1, 3.2.2, and 4 of Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov, and
 David A. Kopriva, *Analysis of an Explicit, High-Order Semi-Lagrangian Nodal Method*
 (`arXiv:2212.11407v1`).
@@ -61,22 +61,22 @@ David A. Kopriva, *Analysis of an Explicit, High-Order Semi-Lagrangian Nodal Met
 ## Source correspondence
 
 - `upwind_generalspacing_2order.tex` (`arXiv:2212.11407v1`,
-  Section 3.2.1, lines 38–82): `\label{eq:SL1_TaylorExpansions}`,
+  Section 3.2.1, lines 38–82): Eq. (46),
   and CFL-substituted upwind Modified Equation (lines 55–63).
 - `lf_generalspacing_2order.tex` (`arXiv:2212.11407v1`,
-  Section 3.2.2, lines 102–205): `\label{eq:SL2_LF_general}`, parameter-trend
+  Section 3.2.2, lines 102–205): Eq. (52), parameter-trend
   asymptotics (lines 179–182), and Figure 3 caption.
 - `numericaltests.tex` (`arXiv:2212.11407v1`, Section 4,
   lines 1–111): periodic sine-wave advection benchmark (lines 8–24), coarse-vs-asymptotic
-  dispersive/diffusive ratio (lines 30–37), and enhanced-$P$ critical-$\omega$ instability via
-  negative fourth-derivative coefficient $a_3 < 0$ and alternating Von Neumann dissipation
+  dispersive/diffusive ratio (lines 30–37), and enhanced-$P$ critical-$\omega$ fourth-derivative
+  dissipation ($a_3 < 0$) with alternating-sign higher-order Von Neumann instability
   (lines 76–106).
 
 ## Formalization Notes
 
-- In `arXiv:2212.11407v1`, `\label{eq:SL2_upwind_general}` (`upwind_generalspacing_2order.tex`
-  line 52) and `\label{eq:SL2_LF_general}` (`lf_generalspacing_2order.tex` line 107 and
-  `\label{eq:SL2_LF_general_replace_dt}` line 117) print $-\frac{1}{6} a^3 \Delta t^2$
+- In `arXiv:2212.11407v1`, Eq. (47) (`upwind_generalspacing_2order.tex`
+  line 52) and Eq. (52) (`lf_generalspacing_2order.tex` line 107 and
+  Eq. (53), line 117) print $-\frac{1}{6} a^3 \Delta t^2$
   instead of $+\frac{1}{6} a^3 \Delta t^2$ in the dispersion coefficient: since $Q_i^{n+1}$ sits on
   the left-hand side of the time step with $q_{ttt} = -a^3 q_{xxx}$, moving
   $\frac{\Delta t^2}{6} q_{ttt}$ to the right-hand side contributes $+\frac{1}{6} a^3 \Delta t^2$
@@ -88,13 +88,21 @@ David A. Kopriva, *Analysis of an Explicit, High-Order Semi-Lagrangian Nodal Met
   $-\mathrm{cfl}^2(1 - 2\alpha)^2 / 24$ instead of $+\mathrm{cfl}^2(1 - 2\alpha)^2 / 24$ and omits
   $\mathrm{cfl}$ in the denominator of $-\alpha^2 / (6\,\mathrm{cfl}\,(1 - 2\alpha))$, refuted on
   $(x - \tau)^3$ (`slFirstUpwindTruncError_cubic_cfl_erratum`).
-- In `\label{eq:SL2_zerodiffusion}` (`lf_generalspacing_2order.tex` line 167), the denominator
+- In Eq. (54) (`lf_generalspacing_2order.tex` line 167), the denominator
   prints $\alpha^2 - 1/2$ instead of $(\alpha - 1/2)^2$: at $\alpha = 1 / (2\sqrt{2})$ and
   $\mathrm{cfl} = 1/10$, `slFirstCriticalOmega` equals $-598 - 400\sqrt{2} \approx -1163.685$
   (matching $\omega_{\mathrm{critical}} = -1163.68$ in Section 4.4, line 88), whereas the printed
   root $\omega = 206/3$ leaves `slFirstLFDiffCoeff > 0`
   (`slFirstCriticalOmega_chebyshev_one_tenth_mem_Ioo`,
   `slFirstLFDiffCoeff_printedZeroDiffRoot_pos`).
+- In `numericaltests.tex` (Section 4.4, line 89), $a_3 < 0$ (`slFirstLFFourthCoeff < 0`) at
+  $\omega = \omega_{\mathrm{critical}}$ is described as "mildly anti-diffusive" and blamed for the
+  instability. Since $(i\kappa)^4 = +\kappa^4$ (cf. `slEffectiveWavenumber_even_im_and_odd_re` at
+  $m = 4$), $q_t + a q_x = c_4 q_{xxxx}$ with $c_4 < 0$ yields $r = c_4 \kappa^4 < 0$, which is
+  fourth-order dissipative (matching the positive $\sin^4\phi$ term in
+  `one_sub_norm_sq_slFirstAmplification_critical_quarter`), whereas instability comes from the
+  alternating higher-order negative terms ($\sin^6\phi$, $\sin^{10}\phi$) witnessed at
+  $\phi = \pi / 2$ (`exists_one_lt_norm_slFirstAmplification_critical_quarter`).
 -/
 
 public section
@@ -1161,7 +1169,8 @@ theorem slFirstCriticalOmega_quarter_one_tenth :
 
 /-- At equidistant spacing $\alpha = 1 / 4$, $\mathrm{cfl} = 1 / 10$, and critical weight
 $\omega = -198$ (`0 < a`, `0 < dx`), `slFirstLFFourthCoeff` equals
-$-\frac{268867}{512000}\,a\,\Delta x^3 < 0$ (fourth-order anti-diffusive). -/
+$-\frac{268867}{512000}\,a\,\Delta x^3 < 0$ (fourth-order dissipative, since
+$(i\kappa)^4 = +\kappa^4$). -/
 theorem slFirstLFFourthCoeff_critical_quarter_neg {a dx : ℝ} (ha : 0 < a) (hdx : 0 < dx) :
     slFirstLFFourthCoeff (-198) (1 / 4) a
         (slCflTimeStep (1 / 10) (dx * (1 / 2 - 1 / 4)) a) dx =
@@ -1176,7 +1185,7 @@ theorem slFirstLFFourthCoeff_critical_quarter_neg {a dx : ℝ} (ha : 0 < a) (hdx
 
 /-- At Chebyshev spacing $\alpha = 1 / (2\sqrt{2})$, $\mathrm{cfl} = 1 / 10$, and critical weight
 `slFirstCriticalOmega (1 / (2 * Real.sqrt 2)) (1 / 10)` (`0 < a`, `0 < dx`), `slFirstLFFourthCoeff`
-is strictly negative (fourth-order anti-diffusive). -/
+is strictly negative (fourth-order dissipative). -/
 theorem slFirstLFFourthCoeff_critical_chebyshev_neg {a dx : ℝ} (ha : 0 < a) (hdx : 0 < dx) :
     slFirstLFFourthCoeff (slFirstCriticalOmega (1 / (2 * Real.sqrt 2)) (1 / 10))
         (1 / (2 * Real.sqrt 2)) a

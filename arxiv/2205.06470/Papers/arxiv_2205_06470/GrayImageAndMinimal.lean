@@ -86,7 +86,7 @@ intended-domain non-vacuity witness.
   and `thm4_2_case_two_equal_EF_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_06470
 
@@ -300,13 +300,14 @@ variable {ι : Type*}
 
 /-- A nonzero binary codeword `c ∈ C` is minimal if every codeword `c' ∈ C` with
 `Function.support c' ⊆ Function.support c` satisfies `c' = 0` or `c' = c`. -/
+@[nolint defsWithUnderscore]
 def IsMinimalCodeword (C : LinearCode (ZMod 2) ι) (c : ι → ZMod 2) : Prop :=
   c ∈ C ∧ c ≠ 0 ∧ ∀ c' ∈ C, Function.support c' ⊆ Function.support c → c' = 0 ∨ c' = c
 
 /-- Definitional unfolding of `IsMinimalCodeword`. -/
 theorem isMinimalCodeword_def (C : LinearCode (ZMod 2) ι) (c : ι → ZMod 2) :
     IsMinimalCodeword C c =
-      (c ∈ C ∧ c ≠ 0 ∧ ∀ c' ∈ C, Function.support c' ⊆ Function.support c → c' = 0 ∨ c' = c) :=
+      (c ∈ C ∧ c ≠ 0 ∧ ∀ c' ∈ C, Function.support c' ⊆ Function.support c → c' = 0 ∨ c' = c) := by
   rfl
 
 /-- Characterization of `IsMinimalCodeword` via scalar multiples over `ZMod 2`. -/
@@ -399,12 +400,13 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Maximum Hamming weight `w_∞` among nonzero codewords of a binary linear code `C` (or `0` if
 `C = ⊥`). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxNonzeroWeight (C : LinearCode (ZMod 2) ι) : ℕ :=
   sSup {w : ℕ | ∃ c ∈ C, c ≠ 0 ∧ hammingNorm c = w}
 
 /-- Definitional unfolding of `maxNonzeroWeight`. -/
 theorem maxNonzeroWeight_def (C : LinearCode (ZMod 2) ι) :
-    maxNonzeroWeight C = sSup {w : ℕ | ∃ c ∈ C, c ≠ 0 ∧ hammingNorm c = w} :=
+    maxNonzeroWeight C = sSup {w : ℕ | ∃ c ∈ C, c ≠ 0 ∧ hammingNorm c = w} := by
   rfl
 
 private lemma bddAbove_nonzeroWeights (C : LinearCode (ZMod 2) ι) :
@@ -616,14 +618,14 @@ theorem grayImage_simplicialMixedCode_hammingMinDist {m n : ℕ} {D E F : Finset
       ring
     exact_mod_cast hq.trans h8'
   have hc0_mem : codewordMap D E F a0 ∈ simplicialMixedCode D E F :=
-    LinearMap.mem_range_self _ a0
+    mem_simplicialMixedCode_iff.mpr ⟨a0, rfl⟩
   have hw0_pos : 0 < w0 :=
     Nat.mul_pos (Nat.mul_pos (Nat.sub_pos_of_lt hlt1) Nat.one_le_two_pow) (Nat.sub_pos_of_lt hlt2)
   have hc0_ne : codewordMap D E F a0 ≠ 0 := fun heq ↦ by
     rw [heq, leeWeight_zero] at hwt8
     omega
   let v0 := grayMap {l // l ∈ definingSet D E F} (codewordMap D E F a0)
-  have hv0_mem : v0 ∈ G := (mem_grayImage_iff _ _).mpr (by simp [v0])
+  have hv0_mem : v0 ∈ G := (mem_grayImage_iff _ _).mpr (by simp [v0, hc0_mem])
   have hv0_ne : v0 ≠ 0 := fun heq ↦ hc0_ne ((grayMap _).map_eq_zero_iff.mp heq)
   have hv0_wt : hammingNorm v0 = w0 := (hammingNorm_grayMap _).trans hwt8
   have hGne : G ≠ ⊥ := fun hbot ↦ hv0_ne (by simpa [hbot] using hv0_mem)
@@ -638,7 +640,7 @@ theorem grayImage_simplicialMixedCode_hammingMinDist {m n : ℕ} {D E F : Finset
     rw [mem_grayImage_iff] at hv
     set c := (grayMap {l // l ∈ definingSet D E F}).symm v
     have hc_ne : c ≠ 0 := fun heq ↦ hvne (by simpa [c] using (LinearEquiv.symm_apply_eq _).mp heq)
-    obtain ⟨a, ha⟩ := (LinearMap.mem_range).mp hv
+    obtain ⟨a, ha⟩ := mem_simplicialMixedCode_iff.mp hv
     obtain ⟨k, hk_eq⟩ : ∃ k, classifyPiece D E F a = k := ⟨_, rfl⟩
     have hak : a ∈ piece m D E F k := by simp [piece_def, hk_eq]
     have hwt_k : (leeWeight c : ℚ) = tableLeeWeight m D E F k := by
@@ -646,7 +648,7 @@ theorem grayImage_simplicialMixedCode_hammingMinDist {m n : ℕ} {D E F : Finset
       exact leeWeight_codewordMap_of_mem_piece hak
     have hk0 : k ≠ 0 := by
       rintro rfl
-      have hzero : tableLeeWeight m D E F 0 = 0 := rfl
+      have hzero : tableLeeWeight m D E F 0 = 0 := by rw [tableLeeWeight_def]
       rw [hzero, Nat.cast_eq_zero, leeWeight_eq_zero_iff] at hwt_k
       exact hc_ne hwt_k
     have hle := (tableLeeWeight_bounds_of_card_eq hn hD hE hF k hk0).1
@@ -679,7 +681,7 @@ theorem grayImage_simplicialMixedCode_maxNonzeroWeight {m n : ℕ} {D E F : Fins
       ring
     exact_mod_cast hq.trans h2'
   have hc1_mem : codewordMap D E F a1 ∈ simplicialMixedCode D E F :=
-    LinearMap.mem_range_self _ a1
+    mem_simplicialMixedCode_iff.mpr ⟨a1, rfl⟩
   have hw1_pos : 0 < w1 := Nat.mul_pos (pow_pos (Nat.sub_pos_of_lt hlt1) 2) Nat.one_le_two_pow
   have hc1_ne : codewordMap D E F a1 ≠ 0 := fun heq ↦ by
     rw [heq, leeWeight_zero] at hwt2
@@ -694,7 +696,7 @@ theorem grayImage_simplicialMixedCode_maxNonzeroWeight {m n : ℕ} {D E F : Fins
   rw [mem_grayImage_iff] at hv
   set c := (grayMap {l // l ∈ definingSet D E F}).symm v
   have hc_ne : c ≠ 0 := fun heq ↦ hvne (by simpa [c] using (LinearEquiv.symm_apply_eq _).mp heq)
-  obtain ⟨a, ha⟩ := (LinearMap.mem_range).mp hv
+  obtain ⟨a, ha⟩ := mem_simplicialMixedCode_iff.mp hv
   obtain ⟨k, hk_eq⟩ : ∃ k, classifyPiece D E F a = k := ⟨_, rfl⟩
   have hak : a ∈ piece m D E F k := by simp [piece_def, hk_eq]
   have hwt_k : (leeWeight c : ℚ) = tableLeeWeight m D E F k := by
@@ -702,7 +704,7 @@ theorem grayImage_simplicialMixedCode_maxNonzeroWeight {m n : ℕ} {D E F : Fins
     exact leeWeight_codewordMap_of_mem_piece hak
   have hk0 : k ≠ 0 := by
     rintro rfl
-    have hzero : tableLeeWeight m D E F 0 = 0 := rfl
+    have hzero : tableLeeWeight m D E F 0 = 0 := by rw [tableLeeWeight_def]
     rw [hzero, Nat.cast_eq_zero, leeWeight_eq_zero_iff] at hwt_k
     exact hc_ne hwt_k
   have hle := (tableLeeWeight_bounds_of_card_eq hn hD hE hF k hk0).2

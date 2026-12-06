@@ -41,17 +41,22 @@ Occorsio (`arXiv:2207.08881v1`, Sections 3.1 and 5):
 
 ## Source correspondence
 - `FMO2022_2.tex` (`arXiv:2207.08881v1`):
-  `\label{theo1}` and Section 5 proof of `\label{theo1}` (`abs_subintervalGaussError_le_factorial`,
+  Theorem 3.2 (`FMO2022_2.tex:249–253`) and Section 5 proof of Theorem 3.2
+  (`FMO2022_2.tex:348–372`, `abs_subintervalGaussError_le_factorial`,
   `abs_subintervalGaussError_le`, `theorem32_subintervalGaussError`,
   `abs_subintervalGaussError_all_le`).
 
 ## Formalization Notes
-- In `\label{theo1}` (`FMO2022_2.tex:250`), the printed index range $0 \le i \le m$ makes the
-  denominator $\sqrt{2\pi i}$ vanish at $i = 0$ (and the proof on line 356 restricts to
+- In Theorem 3.2 (`FMO2022_2.tex:250`), the printed index range $0 \le i \le m$ makes the
+  denominator $\sqrt{2\pi i}$ vanish at $i = 0$ (and the proof at `FMO2022_2.tex:356` restricts to
   $1 \le i \le m - 1$). Accordingly, `abs_subintervalGaussError_le` and
   `theorem32_subintervalGaussError` state the $1 / \sqrt{2\pi i}$ bound for $1 \le i \le m$, while
   `abs_subintervalGaussError_all_le` and `abs_subintervalGaussError_le_factorial` cover all
   $0 \le i \le m$; see `README.md#formalization-notes`.
+- The explicit hypotheses `1 ≤ m` and `0 ≤ ω` make explicit the implicit domain conditions of
+  $m$-point Gauss--Legendre quadrature, positive denominator $2m - 1$, $N = \lfloor \omega a / \pi
+  \rfloor + 1 \ge 1$, and $m + \omega \ge 0$ (`FMO2022_2.tex:236–252, 362`); see
+  `README.md#formalization-notes`.
 -/
 
 public section

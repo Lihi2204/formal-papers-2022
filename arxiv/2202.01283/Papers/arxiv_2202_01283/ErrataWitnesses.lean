@@ -35,7 +35,7 @@ Theorem 2 in BenSaber, Dabo-Niang, and Karoui (`arXiv:2202.01283v1`, Section 3).
 
 * `not_theorem2_literal_overdetermined`: overdetermined (`d = 32, α = -1 / 2, N = 5`,
   `n = 1200 * 12 ^ 32 ≫ (N + 1) ^ d`, Remark 2 threshold satisfied with
-  `P((G ω).PosDef ∧ κ₂(G ω) ≤ 3) ≥ 999 / 1000`) counterexample to literal `\eqref{Eq3.18}`
+  `P((G ω).PosDef ∧ κ₂(G ω) ≤ 3) ≥ 999 / 1000`) counterexample to literal Eq. (42)
   (which omits `γ_{α, d}` before `σ²`, `(G ω).PosDef`, the `8` and `L^∞` constants, and
   places `‖π_N f‖_α` instead of `‖π_N f‖_α²` in the denominator) using constant
   `f ≡ (√γ_{α, d})⁻¹` (`‖π_N f‖_α = 1`, `δ = 1 / 2`) and bounded 4-point noise
@@ -45,7 +45,7 @@ Theorem 2 in BenSaber, Dabo-Niang, and Karoui (`arXiv:2202.01283v1`, Section 3).
 ## Source correspondence
 (`Multivariate_Regression_Final_02-02-2022.tex`)
 
-* Theorem 2 (, `\eqref{Eq3.18}`): `not_theorem2_literal_overdetermined`.
+* Theorem 2 (Eq. (42)): `not_theorem2_literal_overdetermined`.
 
 ## Formalization notes
 
@@ -743,14 +743,14 @@ private lemma overdetermined_lit_prob_le_one_div_1000
     rw [hN, hd]; norm_num
   exact hmeas_mono.trans ((hprob_le.trans_eq hfrac).trans h1224)
 
-/-- **Source Erratum Disproof (Theorem 2, `\eqref{Eq3.18}` missing `γ_{α, d}` and `PosDef`)**:
+/-- **Source Erratum Disproof (Theorem 2, Eq. (42) missing `γ_{α, d}` and `PosDef`)**:
 in the genuinely overdetermined, well-conditioned high-probability stability regime
 `d = 32, α = -1 / 2, N = 5, n = 1200 * 12 ^ 32 ≫ (N + 1) ^ d`
 (`P((G ω).PosDef ∧ κ₂(G ω) ≤ 3) ≥ 999 / 1000`, Remark 2 threshold satisfied), with
 `f ≡ (√γ_{α, d})⁻¹` (`‖π_N f‖_α = 1`, `δ = 1 / 2`) and bounded centered 4-point noise
 `ε_i ∈ {±1, ±2}` (`M_ε = 1`, `p_ε = 1 / (100 * n)`), both `{ω | (G ω).PosDef ∧ E_lit ω}` and
 `{ω | E_lit ω}` have probability strictly below the claimed literal lower bound of
-`\eqref{Eq3.18}`. -/
+Eq. (42). -/
 private lemma not_theorem2_literal_overdetermined_aux
     (d N n : ℕ) (hd : d = 32) (hN : N = 5) (hn : n = 1200 * 12 ^ d) :
     let α : ℝ := -1 / 2
@@ -1258,7 +1258,7 @@ private lemma not_theorem2_literal_overdetermined_aux
 
 
 theorem not_theorem2_literal_overdetermined :
-    let d : ℕ := 32; let α : ℝ := -1 / 2; let N : ℕ := 5; let n : ℕ := 1200 * 12 ^ d
+    (let d : ℕ := 32; let α : ℝ := -1 / 2; let N : ℕ := 5; let n : ℕ := 1200 * 12 ^ d
     let f : (Fin d → ℝ) → ℝ := fun _ ↦ (Real.sqrt (gammaConst d α))⁻¹
     let M_N : ℝ := (Real.sqrt (gammaConst d α))⁻¹
     let M_ε : ℝ := 1; let p_ε : ℝ := 1 / (100 * (n : ℝ))
@@ -1304,7 +1304,7 @@ theorem not_theorem2_literal_overdetermined :
     (∀ x ∈ unitCube d, |f x| ≤ M_N) ∧
     (∀ x ∈ unitCube d, |f x - jacobiProj d α N f x| = 0) ∧
     μ.real {ω | (G ω).PosDef ∧ E_lit ω} < P_claim ∧
-    μ.real {ω | E_lit ω} < P_claim :=
+    μ.real {ω | E_lit ω} < P_claim) :=
   not_theorem2_literal_overdetermined_aux 32 5 (1200 * 12 ^ 32) rfl rfl rfl
 
 end Papers.arxiv_2202_01283

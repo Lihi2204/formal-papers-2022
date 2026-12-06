@@ -39,35 +39,39 @@ bounds and batch continuation.
 - **Automatic normalization & continuation (`Proposition 4`)**:
   `isNormalizedBalancedConfig_append_of_relEq_eq_zero`,
   `prop4_analyticContinuation_unique`, `prop4_analyticContinuation`.
-- **Continuation algorithm (`Algorithm 2`, )**: `restrictedCoordBoundX`,
+- **Continuation algorithm (`Algorithm 2`)**: `restrictedCoordBoundX`,
   `restrictedCoordBoundY`, `relBoxNeighborhood`, `absBoxNeighborhood`, `alg1_solution_count`,
-  `alg1_batch_continuation`, `alg1_mem_absBoxNeighborhood_eventually`, `alg1_tendsto_zero`.
+  `alg1_batch_continuation`, `alg1_mem_absBoxNeighborhood_eventually`,
+  `alg1_mem_relBoxNeighborhood_eventually`, `alg1_tendsto_zero`.
 
 ## Source correspondence
 
 From `AlgorithmNmasZeroFinal.tex` (Section 3):
-- , , , , ,
-  : `appendMass`, `appendConfig`, `appendPotential`, `newtonianPotential_append`,
+- Eqs. (3.2)–(3.11): `appendMass`, `appendConfig`, `appendPotential`, `newtonianPotential_append`,
   `extPrimary`, `extLast`, `relEqVec_append_castSucc`, `relEqVec_append_last`,
   `extPrimary_zero_mass`, `extLast_zero_mass`.
-- : `prop4_analyticContinuation`, `prop4_analyticContinuation_unique`.
--  (`Algorithm 2`, referred to via `\ref{alg:Algorithm1}`):
-  `restrictedCoordBoundX`, `restrictedCoordBoundY`, `relBoxNeighborhood`, `absBoxNeighborhood`,
-  `alg1_batch_continuation`, `alg1_mem_absBoxNeighborhood_eventually`, `alg1_tendsto_zero`.
+- `Proposition 4` (compiled counter Proposition 6): `prop4_analyticContinuation`,
+  `prop4_analyticContinuation_unique`.
+- `Algorithm 2` (lines 788–816): `restrictedCoordBoundX`, `restrictedCoordBoundY`,
+  `relBoxNeighborhood`, `absBoxNeighborhood`, `alg1_batch_continuation`,
+  `alg1_mem_absBoxNeighborhood_eventually`, `alg1_mem_relBoxNeighborhood_eventually`,
+  `alg1_tendsto_zero`.
 
 ## Formalization Notes
 
-Step 3 of  defines the coordinate box $B_\delta(q_0^{(k,l)})$ using
+Step 3 of `Algorithm 2` defines the coordinate box $B_\delta(q_0^{(k,l)})$ using
 relative tolerances $|x_i - x_{0i}| \le \delta |x_{0i}|$, $|y_i - y_{0i}| \le \delta |y_{0i}|$
 (`relBoxNeighborhood`), which shrinks to $\{0\}$ along any coordinate where $q_{0i}$ lies on a
-coordinate axis; `absBoxNeighborhood` formalizes the repaired absolute coordinate box.
-Proof-step discrepancies in  (holding $\lambda = U_n$ fixed during
-renormalization and Eq. ) are avoided by normalizing via Euler homogeneity and
-applying the analytic implicit function theorem directly; explicit counterexamples appear in
-`ErrataCounterexamples.lean` and `README.md#formalization-notes`.
+coordinate axis; `absBoxNeighborhood` formalizes the repaired absolute coordinate box (while
+`alg1_mem_relBoxNeighborhood_eventually` verifies the relative box when all initial coordinates
+are nonzero). Proof-step discrepancies in `Proposition 4` (holding $\lambda = U_n$ fixed during
+renormalization, zero-mass scaling in Eq. (3.16), and mass weights in Eqs. (3.18)–(3.19)) are
+avoided by normalizing via Euler homogeneity and applying the analytic implicit function theorem
+directly; explicit counterexamples appear in `ErrataCounterexamples.lean` and
+`README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_04413
 
@@ -83,7 +87,7 @@ def appendMass {n : ℕ} (m : Fin n → ℝ) (mNext : ℝ) : Fin (n + 1) → ℝ
   Fin.snoc m mNext
 
 lemma appendMass_def {n : ℕ} (m : Fin n → ℝ) (mNext : ℝ) :
-    appendMass m mNext = Fin.snoc m mNext := rfl
+    appendMass m mNext = Fin.snoc m mNext := by rfl
 
 @[simp, grind =] lemma appendMass_castSucc {n : ℕ} (m : Fin n → ℝ) (mNext : ℝ) (i : Fin n) :
     appendMass m mNext i.castSucc = m i := by simp [appendMass_def]
@@ -105,7 +109,7 @@ def appendConfig {n : ℕ} (q : PlanarConfig n) (qNext : PlanarVec) : PlanarConf
   Fin.snoc q qNext
 
 lemma appendConfig_def {n : ℕ} (q : PlanarConfig n) (qNext : PlanarVec) :
-    appendConfig q qNext = Fin.snoc q qNext := rfl
+    appendConfig q qNext = Fin.snoc q qNext := by rfl
 
 @[simp, grind =] lemma appendConfig_castSucc {n : ℕ} (q : PlanarConfig n) (qNext : PlanarVec)
     (i : Fin n) : appendConfig q qNext i.castSucc = q i := by simp [appendConfig_def]
@@ -150,7 +154,7 @@ noncomputable def appendPotential {n : ℕ} (m : Fin n → ℝ) (mNext : ℝ) (q
 lemma appendPotential_def {n : ℕ} (m : Fin n → ℝ) (mNext : ℝ) (q : PlanarConfig n)
     (qNext : PlanarVec) :
     appendPotential m mNext q qNext =
-      Dynamics.newtonianPotential m q + mNext * ∑ j : Fin n, m j / ‖qNext - q j‖ := rfl
+      Dynamics.newtonianPotential m q + mNext * ∑ j : Fin n, m j / ‖qNext - q j‖ := by rfl
 
 @[simp, grind =] lemma appendPotential_zero_mass {n : ℕ} (m : Fin n → ℝ) (q : PlanarConfig n)
     (qNext : PlanarVec) :
@@ -206,13 +210,13 @@ lemma extPrimary_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → �
     extPrimary S m p = fun i ↦
       (p.1 / ‖p.2.2 - p.2.1 i‖ ^ 3) • (p.2.2 - p.2.1 i) +
         (∑ j ∈ Finset.univ.erase i, (m j / ‖p.2.1 j - p.2.1 i‖ ^ 3) • (p.2.1 j - p.2.1 i)) +
-        appendPotential m p.1 p.2.1 p.2.2 • S.toEuclideanLin (p.2.1 i) := rfl
+        appendPotential m p.1 p.2.1 p.2.2 • S.toEuclideanLin (p.2.1 i) := by rfl
 
 lemma extLast_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (p : ℝ × (PlanarConfig n × PlanarVec)) :
     extLast S m p =
       (∑ j : Fin n, (m j / ‖p.2.1 j - p.2.2‖ ^ 3) • (p.2.1 j - p.2.2)) +
-        appendPotential m p.1 p.2.1 p.2.2 • S.toEuclideanLin p.2.2 := rfl
+        appendPotential m p.1 p.2.1 p.2.2 • S.toEuclideanLin p.2.2 := by rfl
 
 /-- Matching the first $n$ components of `relEqVec` on `(appendMass m mNext, appendConfig q qNext)`
 with `extPrimary`. -/
@@ -435,6 +439,7 @@ theorem isNormalizedBalancedConfig_append_of_relEq_eq_zero {n : ℕ}
   have hI : matInertiaOrigin S m' Q = 1 :=
     sub_eq_zero.mp ((mul_eq_zero.mp (by linarith :
       Dynamics.newtonianPotential m' Q * (matInertiaOrigin S m' Q - 1) = 0)).resolve_left hU.ne')
+  rw [isNormalizedBalancedConfig_iff, isBalancedConfig_iff]
   refine ⟨⟨hcf, Dynamics.newtonianPotential m' Q, hU.ne', fun k ↦ ?_⟩, hbary, hI⟩
   rw [hbary, sub_zero, newtonianPartialGrad_def, ← smul_smul, ← smul_add, hgrad k, smul_zero]
 
@@ -531,18 +536,20 @@ private lemma prop4_aniso_case {n : ℕ} {σx σy : ℝ} (hσx : 0 < σx) (hσy 
           (appendConfig p.2.1 p.2.2) k = 0) → p.2.1 = q p.1 ∧ p.2.2 = qNext p.1) := by
   let S := diagMat2 σx σy
   have hS : S.PosDef := (diagMat2_posDef_iff σx σy).mpr ⟨hσx, hσy⟩
+  have hq₀_bal := (isNondegenerateNormalizedBC_iff.mp hq₀).1
+  have hq₀Next_res := (isNondegenerateRestrictedBC_iff.mp hq₀Next).1
   let F : ℝ × (PlanarConfig n × PlanarVec) → PlanarConfig n × PlanarVec :=
     fun p ↦ (extPrimary S m p, extLast S m p)
   have hF0 : F (0, (q₀, q₀Next)) = 0 := by
     refine Prod.ext ?_ ?_
     · ext i c
       simp [F, relEqMap_apply, (isNormalizedBalancedConfig_iff_relEqVec hS hm
-        (two_le_of_mem_normalizedConfigSet hm hq₀.1.mem_normalizedConfigSet) q₀).mp hq₀.1]
+        (two_le_of_mem_normalizedConfigSet hm hq₀_bal.mem_normalizedConfigSet) q₀).mp hq₀_bal]
     · change extLast S m (0, (q₀, q₀Next)) = 0
-      rw [extLast_zero_mass, hq₀Next.1.restrictedGrad_eq_zero]
+      rw [extLast_zero_mass, hq₀Next_res.restrictedGrad_eq_zero]
   have hF_an : AnalyticAt ℝ F (0, (q₀, q₀Next)) :=
-    (analyticAt_extPrimary S m 0 hq₀.1.isCollisionFree hq₀Next.1.sep).prod
-      (analyticAt_extLast S m 0 hq₀.1.isCollisionFree hq₀Next.1.sep)
+    (analyticAt_extPrimary S m 0 hq₀_bal.isCollisionFree hq₀Next_res.sep).prod
+      (analyticAt_extLast S m 0 hq₀_bal.isCollisionFree hq₀Next_res.sep)
   have dF := hF_an.hasStrictFDerivAt
   let f' := fderiv ℝ F (0, (q₀, q₀Next))
   have hslice_an : AnalyticAt ℝ (fun x : PlanarConfig n × PlanarVec ↦ F (0, x)) (q₀, q₀Next) :=
@@ -556,7 +563,7 @@ private lemma prop4_aniso_case {n : ℕ} {σx σy : ℝ} (hσx : 0 < σx) (hσy 
     have heq : (fun x : PlanarConfig n × PlanarVec ↦ extPrimary S m (0, x)) =
         fun x ↦ relEqMap S m x.1 := by funext x; exact extPrimary_zero_mass S m x.1 x.2
     rw [heq]
-    exact (hasFDerivAt_relEqMap S m hq₀.1.isCollisionFree).comp (q₀, q₀Next) hasFDerivAt_fst
+    exact (hasFDerivAt_relEqMap S m hq₀_bal.isCollisionFree).comp (q₀, q₀Next) hasFDerivAt_fst
   have h_snd_diff : DifferentiableAt ℝ (fun x : PlanarConfig n × PlanarVec ↦ extLast S m (0, x))
       (q₀, q₀Next) :=
     (hslice_an.differentiableAt).snd
@@ -564,7 +571,7 @@ private lemma prop4_aniso_case {n : ℕ} {σx σy : ℝ} (hσx : 0 < σx) (hσy 
       (restrictedHessianLin S m q₀ q₀Next) q₀Next := by
     have heq : (fun z : PlanarVec ↦ extLast S m (0, (q₀, z))) = restrictedGrad S m q₀ := by
       funext z; exact extLast_zero_mass S m q₀ z
-    rw [heq]; exact hasFDerivAt_restrictedGrad S m q₀ hq₀Next.1.sep
+    rw [heq]; exact hasFDerivAt_restrictedGrad S m q₀ hq₀Next_res.sep
   have h_snd_inr : (fderiv ℝ (fun x : PlanarConfig n × PlanarVec ↦ extLast S m (0, x))
       (q₀, q₀Next)).comp (ContinuousLinearMap.inr ℝ (PlanarConfig n) PlanarVec) =
       restrictedHessianLin S m q₀ q₀Next :=
@@ -602,7 +609,7 @@ private lemma prop4_aniso_case {n : ℕ} {σx σy : ℝ} (hσx : 0 < σx) (hσy 
   have hgood_tend : Tendsto (fun mNext ↦ (mNext, ψ mNext)) (nhds (0 : ℝ))
       (nhds (0, (q₀, q₀Next))) := by
     simpa [nhds_prod_eq] using tendsto_id.prodMk hψ_tend
-  have hgood := hgood_tend.eventually (append_good_nhds hm hq₀.1 hq₀Next.1.sep)
+  have hgood := hgood_tend.eventually (append_good_nhds hm hq₀_bal hq₀Next_res.sep)
   refine ⟨q, qNext, analyticAt_fst.comp hψ_an, analyticAt_snd.comp hψ_an,
     congrArg Prod.fst hψ_eq0, congrArg Prod.snd hψ_eq0, ?_, ?_⟩
   · filter_upwards [hψ_sol, hgood] with mNext hFm ⟨_, hcf', hU'⟩
@@ -638,7 +645,9 @@ private lemma prop4_iso_case {n : ℕ} {σ : ℝ} (hσ : 0 < σ) {m : Fin n → 
   let W := rotSliceSubmodule m q₀
   have : CompleteSpace W := FiniteDimensional.completeSpace ℝ W
   have hS : S.PosDef := (diagMat2_posDef_iff σ σ).mpr ⟨hσ, hσ⟩
-  have hrot_pos := massNormSq_rotConfig_pos hm hq₀.1.mem_normalizedConfigSet
+  have hq₀_bal := (isNondegenerateNormalizedBC_iff.mp hq₀).1
+  have hq₀Next_res := (isNondegenerateRestrictedBC_iff.mp hq₀Next).1
+  have hrot_pos := massNormSq_rotConfig_pos hm hq₀_bal.mem_normalizedConfigSet
   let inc : ℝ × (W × PlanarVec) → ℝ × (PlanarConfig n × PlanarVec) :=
     fun r ↦ (r.1, (q₀ + r.2.1.1, r.2.2))
   let subLin : ℝ × (W × PlanarVec) →L[ℝ] PlanarConfig n :=
@@ -653,21 +662,22 @@ private lemma prop4_iso_case {n : ℕ} {σ : ℝ} (hσ : 0 < σ) {m : Fin n → 
   let Φ : ℝ × (W × PlanarVec) → W × PlanarVec := fun r ↦ (Φ₁ r, Φ₂ r)
   have hΦ₁_an : AnalyticAt ℝ Φ₁ (0, (0, q₀Next)) :=
     ((rotSliceProj m q₀).analyticAt _).comp
-      ((analyticAt_extPrimary S m 0 hq₀.1.isCollisionFree hq₀Next.1.sep).comp_of_eq
+      ((analyticAt_extPrimary S m 0 hq₀_bal.isCollisionFree hq₀Next_res.sep).comp_of_eq
         hinc_an hinc0)
   have hΦ₂_an : AnalyticAt ℝ Φ₂ (0, (0, q₀Next)) :=
-    (analyticAt_extLast S m 0 hq₀.1.isCollisionFree hq₀Next.1.sep).comp_of_eq hinc_an hinc0
+    (analyticAt_extLast S m 0 hq₀_bal.isCollisionFree hq₀Next_res.sep).comp_of_eq hinc_an hinc0
   have hΦ_an : AnalyticAt ℝ Φ (0, (0, q₀Next)) := hΦ₁_an.prod hΦ₂_an
   have hΦ0 : Φ (0, (0, q₀Next)) = 0 := by
-    have hrel0 : relEqMap S m q₀ = 0 := funext fun i ↦
-      ((isNormalizedBalancedConfig_iff_relEqVec hS hm
-        (two_le_of_mem_normalizedConfigSet hm hq₀.1.mem_normalizedConfigSet) q₀).mp hq₀.1).2.2 i
+    have hrel0 : relEqMap S m q₀ = 0 := funext fun i ↦ (relEqMap_apply S m q₀ i).trans
+      (((isNormalizedBalancedConfig_iff_relEqVec hS hm
+        (two_le_of_mem_normalizedConfigSet hm hq₀_bal.mem_normalizedConfigSet) q₀).mp
+          hq₀_bal).2.2 i)
     refine Prod.ext ?_ ?_
     · dsimp only [Φ, Φ₁]
       rw [hinc0, extPrimary_zero_mass, hrel0, map_zero]
       rfl
     · dsimp only [Φ, Φ₂]
-      rw [hinc0, extLast_zero_mass, hq₀Next.1.restrictedGrad_eq_zero]
+      rw [hinc0, extLast_zero_mass, hq₀Next_res.restrictedGrad_eq_zero]
       rfl
   have dΦ := hΦ_an.hasStrictFDerivAt
   let φ' := fderiv ℝ Φ (0, (0, q₀Next))
@@ -691,7 +701,7 @@ private lemma prop4_iso_case {n : ℕ} {σ : ℝ} (hσ : 0 < σ) {m : Fin n → 
       rw [heq2]
       exact (W.subtypeL.comp (ContinuousLinearMap.fst ℝ W PlanarVec)).hasFDerivAt.const_add q₀
     have hrel_d : HasFDerivAt (relEqMap S m) (relEqMapFDeriv S m q₀) (q₀ + (0 : W).1) := by
-      simpa using hasFDerivAt_relEqMap S m hq₀.1.isCollisionFree
+      simpa using hasFDerivAt_relEqMap S m hq₀_bal.isCollisionFree
     exact (rotSliceProj m q₀).hasFDerivAt.comp _ (hrel_d.comp (0, q₀Next) hq_shift)
   have h_snd_diff : DifferentiableAt ℝ (fun x : W × PlanarVec ↦ Φ₂ (0, x)) (0, q₀Next) :=
     (hslice_an.differentiableAt).snd
@@ -699,7 +709,7 @@ private lemma prop4_iso_case {n : ℕ} {σ : ℝ} (hσ : 0 < σ) {m : Fin n → 
       (restrictedHessianLin S m q₀ q₀Next) q₀Next := by
     have heq : (fun z : PlanarVec ↦ Φ₂ (0, (0, z))) = restrictedGrad S m q₀ := by
       funext z; simp [Φ₂, inc]
-    rw [heq]; exact hasFDerivAt_restrictedGrad S m q₀ hq₀Next.1.sep
+    rw [heq]; exact hasFDerivAt_restrictedGrad S m q₀ hq₀Next_res.sep
   have h_snd_inr : (fderiv ℝ (fun x : W × PlanarVec ↦ Φ₂ (0, x)) (0, q₀Next)).comp
       (ContinuousLinearMap.inr ℝ W PlanarVec) = restrictedHessianLin S m q₀ q₀Next :=
     ((h_snd_diff.hasFDerivAt.comp q₀Next (hasFDerivAt_prodMk_right 0 q₀Next)).unique h_snd_right)
@@ -721,7 +731,7 @@ private lemma prop4_iso_case {n : ℕ} {σ : ℝ} (hσ : 0 < σ) {m : Fin n → 
     rfl
   have hinv_inr : (φ' ∘L ContinuousLinearMap.inr ℝ ℝ (W × PlanarVec)).IsInvertible :=
     isInvertible_lowerTriangular (A := A_slice) (C := C_slice) hblock
-      (rotSliceProj_relEqMapFDeriv_isInvertible_of_nondegenerate hσ hm hq₀.1 hq₀)
+      (rotSliceProj_relEqMapFDeriv_isInvertible_of_nondegenerate hσ hm hq₀_bal hq₀)
       ((isNondegenerateRestrictedBC_iff_isInvertible S m q₀ q₀Next).mp hq₀Next).2
   let ψ := dΦ.implicitFunctionOfProdDomain hinv_inr
   let q : ℝ → PlanarConfig n := fun mNext ↦ q₀ + (ψ mNext).1.1
@@ -745,11 +755,11 @@ private lemma prop4_iso_case {n : ℕ} {σ : ℝ} (hσ : 0 < σ) {m : Fin n → 
     have hqN_tend : Tendsto qNext (nhds (0 : ℝ)) (nhds q₀Next) := by
       simpa [hqNext0_eq] using hqNext_an.continuousAt.tendsto
     simpa [nhds_prod_eq] using tendsto_id.prodMk (hq_tend.prodMk hqN_tend)
-  have hgood := hgood_tend.eventually (append_good_nhds hm hq₀.1 hq₀Next.1.sep)
+  have hgood := hgood_tend.eventually (append_good_nhds hm hq₀_bal hq₀Next_res.sep)
   have hinner0 : Dynamics.massInner m q₀ q₀ ≠ 0 := by
     rw [← Dynamics.massNormSq_def]
     exact ((Dynamics.massNormSq_pos_iff hm).mpr fun h0 ↦
-      rotConfig_ne_zero_of_normalized hq₀.1.mem_normalizedConfigSet
+      rotConfig_ne_zero_of_normalized hq₀_bal.mem_normalizedConfigSet
         (by rw [h0]; ext i c; simp [rotConfig_apply])).ne'
   have hinner_ne : ∀ᶠ mNext in nhds (0 : ℝ), Dynamics.massInner m q₀ (q mNext) ≠ 0 := by
     simp_rw [← Dynamics.massInnerSL_apply]
@@ -884,7 +894,8 @@ theorem tendsto_coordBoundX_append_last {n : ℕ} {σx : ℝ} (hσx : 0 < σx) (
       fun mNext ↦ (Real.sqrt (mNext * σx))⁻¹ := by
     funext mNext
     have hcb : coordBoundX (appendMass m mNext) σx (Fin.last n) =
-        (Real.sqrt (appendMass m mNext (Fin.last n) * σx))⁻¹ := rfl
+        (Real.sqrt (appendMass m mNext (Fin.last n) * σx))⁻¹ :=
+      coordBoundX_def (appendMass m mNext) σx (Fin.last n)
     rw [hcb, appendMass_last]
   rw [heq]
   refine Tendsto.inv_tendsto_nhdsGT_zero ?_
@@ -1001,6 +1012,47 @@ theorem alg1_mem_absBoxNeighborhood_eventually {n : ℕ} {q : ℝ → PlanarConf
     have h1' : |qNext mNext 1 - q₀Next 1| ≤ dist (qNext mNext) q₀Next :=
       (PiLp.norm_apply_le (qNext mNext - q₀Next) 1).trans_eq (dist_eq_norm _ _).symm
     exact ⟨h0.trans hm.le, h1'.trans hm.le⟩
+  filter_upwards [eventually_all.mpr h1, h2] with mNext hm1 hm2
+  exact ⟨hm1, hm2⟩
+
+/-- Eventual containment of a continuous `(q, qNext)` branch inside the literal relative box
+`relBoxNeighborhood δ q₀ q₀Next` whenever all initial coordinates of `q₀` and `q₀Next` are
+nonzero. -/
+theorem alg1_mem_relBoxNeighborhood_eventually {n : ℕ} {q : ℝ → PlanarConfig n}
+    {qNext : ℝ → PlanarVec} {q₀ : PlanarConfig n} {q₀Next : PlanarVec}
+    (hq_cont : ContinuousAt q 0) (hqN_cont : ContinuousAt qNext 0)
+    (hq0 : q 0 = q₀) (hqN0 : qNext 0 = q₀Next)
+    (hq₀_nz : ∀ i, q₀ i 0 ≠ 0 ∧ q₀ i 1 ≠ 0) (hq₀N_nz : q₀Next 0 ≠ 0 ∧ q₀Next 1 ≠ 0)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ mNext in nhds (0 : ℝ),
+      (q mNext, qNext mNext) ∈ relBoxNeighborhood δ q₀ q₀Next := by
+  have h1 : ∀ i : Fin n, ∀ᶠ mNext in nhds (0 : ℝ),
+      |q mNext i 0 - q₀ i 0| ≤ δ * |q₀ i 0| ∧ |q mNext i 1 - q₀ i 1| ≤ δ * |q₀ i 1| := fun i ↦ by
+    have hx : 0 < δ * |q₀ i 0| := mul_pos hδ (abs_pos.mpr (hq₀_nz i).1)
+    have hy : 0 < δ * |q₀ i 1| := mul_pos hδ (abs_pos.mpr (hq₀_nz i).2)
+    have ht : Tendsto (fun mNext ↦ dist (q mNext) q₀) (nhds 0) (nhds 0) := by
+      simpa [hq0, dist_self] using hq_cont.tendsto.dist (tendsto_const_nhds (x := q₀))
+    filter_upwards [ht.eventually (Metric.ball_mem_nhds 0 (lt_min hx hy))] with mNext hm
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg] at hm
+    have hi_le : ‖q mNext i - q₀ i‖ ≤ dist (q mNext) q₀ :=
+      (norm_le_pi_norm (q mNext - q₀) i).trans_eq (dist_eq_norm _ _).symm
+    exact ⟨((PiLp.norm_apply_le (q mNext i - q₀ i) 0).trans hi_le).trans
+        (hm.le.trans (min_le_left _ _)),
+      ((PiLp.norm_apply_le (q mNext i - q₀ i) 1).trans hi_le).trans
+        (hm.le.trans (min_le_right _ _))⟩
+  have h2 : ∀ᶠ mNext in nhds (0 : ℝ),
+      |qNext mNext 0 - q₀Next 0| ≤ δ * |q₀Next 0| ∧
+      |qNext mNext 1 - q₀Next 1| ≤ δ * |q₀Next 1| := by
+    have hx : 0 < δ * |q₀Next 0| := mul_pos hδ (abs_pos.mpr hq₀N_nz.1)
+    have hy : 0 < δ * |q₀Next 1| := mul_pos hδ (abs_pos.mpr hq₀N_nz.2)
+    have ht : Tendsto (fun mNext ↦ dist (qNext mNext) q₀Next) (nhds 0) (nhds 0) := by
+      simpa [hqN0, dist_self] using hqN_cont.tendsto.dist (tendsto_const_nhds (x := q₀Next))
+    filter_upwards [ht.eventually (Metric.ball_mem_nhds 0 (lt_min hx hy))] with mNext hm
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg] at hm
+    exact ⟨((PiLp.norm_apply_le (qNext mNext - q₀Next) 0).trans_eq
+        (dist_eq_norm _ _).symm).trans (hm.le.trans (min_le_left _ _)),
+      ((PiLp.norm_apply_le (qNext mNext - q₀Next) 1).trans_eq
+        (dist_eq_norm _ _).symm).trans (hm.le.trans (min_le_right _ _))⟩
   filter_upwards [eventually_all.mpr h1, h2] with mNext hm1 hm2
   exact ⟨hm1, hm2⟩
 

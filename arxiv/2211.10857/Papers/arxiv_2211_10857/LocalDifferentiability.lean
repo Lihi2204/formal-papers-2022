@@ -36,7 +36,7 @@ for Solving Multilinear Systems* (`arXiv:2211.10857`):
 - Exact Jacobian formulas $\nabla g_{\mathcal{E}}(\mathbf{x}) =
   (\mathcal{E} g_{\mathcal{E}}(\mathbf{x})^{[l-2]})^{-1} \overline{\mathcal{F}} \mathbf{x}^{l-2}$
   and $\nabla f_{\mathcal{E}}(\mathbf{x}) = \nabla g_{\mathcal{E}}(\mathbf{x}) - I$
-  (`hasFDerivAt_tsmStep`, `hasFDerivAt_tsmResidual`, Lemma `\ref{map}` (iii)), and
+  (`hasFDerivAt_tsmStep`, `hasFDerivAt_tsmResidual`, Lemma 4.4 (iii)), and
   `ContDiffOn ℝ 2` smoothness of $g_{\mathcal{E}}$ on $\mathbb{R}_{++}^n$
   (`contDiffOn_tsmStep_posOrthant`).
 
@@ -44,12 +44,12 @@ for Solving Multilinear Systems* (`arXiv:2211.10857`):
 
 - Semi-symmetrization (`anderson.tex`, Section 4):
   `semiSymmetrize`, `contract_semiSymmetrize`, `contractMat`, `hasFDerivAt_contract`.
-- Lemma `\label{map}` (iii)–(iv) (`anderson.tex`, Section 4):
+- Lemma 4.4 (iii)–(iv) (`anderson.tex`, Section 4, lines 359–368):
   `tsmStepJacMat`, `hasFDerivAt_tsmStep`, `hasFDerivAt_tsmResidual`,
   `contDiffOn_tsmStep_posOrthant`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_10857
 
@@ -64,6 +64,7 @@ section SemiSymmetrization
 its last $m + 1$ indices:
 $$\overline{a}_{i i_2 \cdots i_{m+2}} = \frac{1}{(m + 1)!}
 \sum_{\sigma \in S_{m+1}} a_{i i_{\sigma(2)} \cdots i_{\sigma(m+2)}}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def semiSymmetrize {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) :
     Hypermatrix (m + 2) (Fin n) ℝ :=
   fun idx ↦
@@ -74,7 +75,7 @@ noncomputable def semiSymmetrize {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) �
 lemma semiSymmetrize_def {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) :
     semiSymmetrize A = fun idx ↦
       (((m + 1).factorial : ℝ))⁻¹ *
-        ∑ σ : Equiv.Perm (Fin (m + 1)), A (Fin.cons (idx 0) (Fin.tail idx ∘ σ)) :=
+        ∑ σ : Equiv.Perm (Fin (m + 1)), A (Fin.cons (idx 0) (Fin.tail idx ∘ σ)) := by
   rfl
 
 /-- Entrywise evaluation of `semiSymmetrize`. -/
@@ -83,7 +84,7 @@ lemma semiSymmetrize_apply {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ)
     (idx : Fin (m + 2) → Fin n) :
     semiSymmetrize A idx =
       (((m + 1).factorial : ℝ))⁻¹ *
-        ∑ σ : Equiv.Perm (Fin (m + 1)), A (Fin.cons (idx 0) (Fin.tail idx ∘ σ)) :=
+        ∑ σ : Equiv.Perm (Fin (m + 1)), A (Fin.cons (idx 0) (Fin.tail idx ∘ σ)) := by
   rfl
 
 /-- Semi-symmetrization leaves $(m + 1)$-fold vector contraction invariant:
@@ -175,6 +176,7 @@ theorem semiSymmetrize_unitTensor {m n : ℕ} :
 /-- The $m$-fold matrix contraction $(\mathcal{A}\mathbf{x}^m)_{i_1, i_2} =
 \sum_{t : \mathrm{Fin}\,m \to \mathrm{Fin}\,n} a_{i_1 i_2 t_0 \cdots t_{m-1}} \prod_{s} x(t_s)$
 of an order-$(m + 2)$ tensor $\mathcal{A}$. -/
+@[nolint defsWithUnderscore]
 def contractMat {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (x : Fin n → ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i₁ i₂ ↦
@@ -183,7 +185,7 @@ def contractMat {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (x : Fin n →
 /-- Definitional unfolding of `contractMat`. -/
 lemma contractMat_def {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (x : Fin n → ℝ) :
     contractMat A x = Matrix.of fun i₁ i₂ ↦
-      ∑ t : Fin m → Fin n, A (Fin.cons i₁ (Fin.cons i₂ t)) * ∏ s : Fin m, x (t s) :=
+      ∑ t : Fin m → Fin n, A (Fin.cons i₁ (Fin.cons i₂ t)) * ∏ s : Fin m, x (t s) := by
   rfl
 
 /-- Entrywise evaluation of `contractMat`. -/
@@ -191,7 +193,7 @@ lemma contractMat_def {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (x : Fin
 lemma contractMat_apply {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (x : Fin n → ℝ)
     (i₁ i₂ : Fin n) :
     contractMat A x i₁ i₂ =
-      ∑ t : Fin m → Fin n, A (Fin.cons i₁ (Fin.cons i₂ t)) * ∏ s : Fin m, x (t s) :=
+      ∑ t : Fin m → Fin n, A (Fin.cons i₁ (Fin.cons i₂ t)) * ∏ s : Fin m, x (t s) := by
   rfl
 
 /-- Multiplying `contractMat A x` by `x` recovers `contract A x`. -/
@@ -378,13 +380,14 @@ theorem hasFDerivAt_contract {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (
 
 end SemiSymmetrization
 
-/-! ### 2. Lemma `\ref{map}` (iii)–(iv): Exact Jacobian and C² smoothness on the positive orthant -/
+/-! ### 2. Lemma 4.4 (iii)–(iv): Exact Jacobian and C² smoothness on the positive orthant -/
 
 section JacobianAndSmoothness
 
 /-- Jacobian matrix $\nabla g_{\mathcal{E}}(\mathbf{x}) =
 \left(\mathcal{E} g_{\mathcal{E}}(\mathbf{x})^{[m]}\right)^{-1} \overline{\mathcal{F}} \mathbf{x}^m$
-appearing in Lemma `\ref{map}` (iii). -/
+appearing in Lemma 4.4 (iii). -/
+@[nolint defsWithUnderscore]
 noncomputable def tsmStepJacMat {m n : ℕ} (E F : Hypermatrix (m + 2) (Fin n) ℝ)
     (b x : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   (contractMat E (tsmStep E F b x))⁻¹ * contractMat (semiSymmetrize F) x
@@ -393,7 +396,7 @@ noncomputable def tsmStepJacMat {m n : ℕ} (E F : Hypermatrix (m + 2) (Fin n) �
 lemma tsmStepJacMat_def {m n : ℕ} (E F : Hypermatrix (m + 2) (Fin n) ℝ)
     (b x : Fin n → ℝ) :
     tsmStepJacMat E F b x =
-      (contractMat E (tsmStep E F b x))⁻¹ * contractMat (semiSymmetrize F) x :=
+      (contractMat E (tsmStep E F b x))⁻¹ * contractMat (semiSymmetrize F) x := by
   rfl
 
 /-- Identity relating `contractMat E y` and `majorizationMatrix E * Matrix.diagonal (powVec m y)`
@@ -432,7 +435,7 @@ theorem IsLeftNonsingular.inv_contractMat_eq {m n : ℕ} {E : Hypermatrix (m + 2
   rw [hdiag1, Matrix.one_mul,
     Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hE.2)]
 
-/-- **Lemma `\ref{map}` (iii)**: For every weak regular splitting $\mathcal{A} = \mathcal{E} -
+/-- **Lemma 4.4 (iii)**: For every weak regular splitting $\mathcal{A} = \mathcal{E} -
 \mathcal{F}$, $\mathbf{b} \in \mathbb{R}_{++}^n$, and $\mathbf{x} \in \mathbb{R}_{++}^n$,
 $g_{\mathcal{E}}$ and $f_{\mathcal{E}}$ are Fréchet differentiable at $\mathbf{x}$ with
 $$Dg_{\mathcal{E}}(\mathbf{x}) = \left(\mathcal{E} g_{\mathcal{E}}(\mathbf{x})^{[m]}\right)^{-1}
@@ -503,7 +506,7 @@ theorem hasFDerivAt_tsmStep {m n : ℕ} {A E F : Hypermatrix (m + 2) (Fin n) ℝ
     Matrix.mulVec_diagonal, hgi_eq, p]
   field_simp [hm1_ne]
 
-/-- **Lemma `\ref{map}` (iii) (Residual derivative)**:
+/-- **Lemma 4.4 (iii) (Residual derivative)**:
 $Df_{\mathcal{E}}(\mathbf{x}) = Dg_{\mathcal{E}}(\mathbf{x}) - I$ at every
 $\mathbf{x} \in \mathbb{R}_{++}^n$. -/
 theorem hasFDerivAt_tsmResidual {m n : ℕ} {A E F : Hypermatrix (m + 2) (Fin n) ℝ}

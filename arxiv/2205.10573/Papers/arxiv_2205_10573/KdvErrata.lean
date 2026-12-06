@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Ivan Oseledets,
-   "Spectral Neural Operators", arXiv:2205.10573 (v1), https://arxiv.org/abs/2205.10573.
+   "Spectral Neural Operators", arXiv:2205.10573 (v2), https://arxiv.org/abs/2205.10573.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -19,16 +19,16 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 /-!
 # Benchmark-Domain Counterexamples for the Two-Soliton KdV Formula
 
-Concrete benchmark-domain counterexamples for Section 5.1.5 (`\label{two_solitons}`, Eq. (9)) of
-Vladimir Fanaskov and Ivan Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v1`):
+Concrete benchmark-domain counterexamples for Section 5.1.5 (KdV equation, Eq. (10)) of
+Vladimir Fanaskov and Ivan Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v2`):
 
 1. **Flux-parameter discrepancy (`p = 6` vs `p = 3`)**: `kdvFluxResidual_six_kdvTwoSoliton_pos`
    and `kdvFluxResidual_six_kdvTwoSoliton_ne_zero` show that the two-soliton profile
    `kdvTwoSoliton` satisfies the flux-form KdV equation $\partial_t u + p \partial_x(u^2) +
-   \partial_x^3 u = 0$ at $p = 3$, whereas at $p = 6$ (quoted on line 275 alongside the flux-form
-   PDE of line 266) the residual is strictly positive at $(x, t) = (3/5, 0)$ for
+   \partial_x^3 u = 0$ at $p = 3$, whereas at $p = 6$ (quoted on line 277 alongside the flux-form
+   PDE of line 268) the residual is strictly positive at $(x, t) = (3/5, 0)$ for
    $(a_1, a_2, x_0^1, x_0^2) = (16, 10, -3/5, -1/2)$.
-2. **Literal unsquared Eq. (9) profile**: `kdvTwoSolitonLiteral` models Eq. (9) verbatim with
+2. **Literal unsquared Eq. (10) profile**: `kdvTwoSolitonLiteral` models Eq. (10) verbatim with
    unsquared $\sinh \phi_1$ and $\cosh \phi_2$ in the numerator, and
    `kdvFluxResidual_three_kdvTwoSolitonLiteral_ne_zero` /
    `kdvFluxResidual_six_kdvTwoSolitonLiteral_ne_zero` prove that it fails the flux-form KdV
@@ -46,17 +46,17 @@ Vladimir Fanaskov and Ivan Oseledets, *Spectral Neural Operators* (`arXiv:2205.1
 
 ## Source correspondence
 
-Cites `main.tex` (`arXiv:2205.10573v1`):
-- `\label{section:operators.subsection:kdv_equation}` and `\label{two_solitons}` (Eq. (9),
-  lines 266 and 275–285): all declarations in this module.
+Cites `main.tex` (`arXiv:2205.10573v2`):
+- Section 5.1.5 (KdV equation) and Eq. (10) (`main.tex` lines 268 and 277–286): all declarations
+  in this module.
 
 ## Formalization Notes
 
 Documents the two-soliton benchmark discrepancies recorded in `README.md#formalization-notes`:
-1. Line 266 writes the flux-form KdV equation
-   $\partial_t u + p \partial_x(u^2) + \partial_x^3 u = 0$, while line 275 sets $p = 6$ (the
+1. Line 268 writes the flux-form KdV equation
+   $\partial_t u + p \partial_x(u^2) + \partial_x^3 u = 0$, while line 277 sets $p = 6$ (the
    convective coefficient of $u \partial_x u$) instead of $p = 3$.
-2. Lines 280–282 (Eq. (9)) write
+2. Lines 282–284 (Eq. (10)) write
    $\psi_1 = 2 a_2^2 (a_1^2 - a_2^2) \sinh \phi_1$ and
    $\psi_2 = 2 a_1^2 (a_1^2 - a_2^2) \cosh \phi_2$ with unsquared hyperbolic functions instead
    of $\sinh^2 \phi_1$ and $\cosh^2 \phi_2$.
@@ -70,8 +70,9 @@ open scoped ContDiff
 
 namespace Papers.arxiv_2205_10573
 
-/-- Literal unsquared formula from Eq. (9) (`\label{two_solitons}`, lines 280–282 of
-`arXiv:2205.10573v1`), with unsquared $\sinh \phi_1$ and $\cosh \phi_2$ in the numerator. -/
+/-- Literal unsquared formula from Eq. (10) (`main.tex` lines 282–284 of
+`arXiv:2205.10573v2`), with unsquared $\sinh \phi_1$ and $\cosh \phi_2$ in the numerator. -/
+@[nolint defsWithUnderscore]
 def kdvTwoSolitonLiteral (a₁ a₂ x₀₁ x₀₂ x t : ℝ) : ℝ :=
   (2 * a₂ ^ 2 * (a₁ ^ 2 - a₂ ^ 2) * Real.sinh (kdvTwoSolitonPhase a₁ x₀₁ x t) +
       2 * a₁ ^ 2 * (a₁ ^ 2 - a₂ ^ 2) * Real.cosh (kdvTwoSolitonPhase a₂ x₀₂ x t)) /

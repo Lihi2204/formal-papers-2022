@@ -70,6 +70,9 @@ inductive Rule : Type
   | pops
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore] instDecidableEqRule instReprRule instReprRule.repr
+
+@[nolint defsWithUnderscore]
 instance : Fintype Rule where
   elems := {.traditional, .pops}
   complete r := by cases r <;> simp
@@ -86,6 +89,10 @@ inductive Scenario : Type
   | s3
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore] instDecidableEqScenario instReprScenario
+attribute [nolint defsWithUnderscore] instReprScenario.repr
+
+@[nolint defsWithUnderscore]
 instance : Fintype Scenario where
   elems := {.s1, .s2, .s3}
   complete s := by cases s <;> simp
@@ -102,16 +109,22 @@ inductive TurnState : Type
   | turnEnded
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore] instDecidableEqTurnState instReprTurnState
+attribute [nolint defsWithUnderscore] instReprTurnState.repr
+
+@[nolint defsWithUnderscore]
 instance : Fintype TurnState where
   elems := {.active, .scoredPoint, .turnEnded}
   complete s := by cases s <;> simp
 
 instance : Countable TurnState := Finite.to_countable
 
+@[nolint defsWithUnderscore]
 noncomputable instance : MeasurableSpace TurnState := ⊤
 
 /-- Discrete classification of two independent shot outcomes (`true` = made, `false` = missed)
 into the three scenarios `S1`, `S2`, `S3`. -/
+@[nolint defsWithUnderscore]
 def classifyShots : Bool → Bool → Scenario
   | false, _ => .s1
   | true, false => .s2
@@ -137,6 +150,7 @@ private lemma sum_bool_prod (f : Bool × Bool → ENNReal) :
 
 /-- Joint distribution on `Bool × Bool` of two independent shot attempts where Player One succeeds
 with probability `p₁ ∈ [0, 1]` and Player Two succeeds with probability `p₂ ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def independentShotsPMF (p₁ p₂ : ℝ) (hp₁ : p₁ ∈ Set.Icc (0 : ℝ) 1)
     (hp₂ : p₂ ∈ Set.Icc (0 : ℝ) 1) : PMF (Bool × Bool) :=
   PMF.ofFintype
@@ -157,6 +171,7 @@ noncomputable def independentShotsPMF (p₁ p₂ : ℝ) (hp₁ : p₁ ∈ Set.Ic
 
 /-- Probability mass function on `Scenario` induced by independent shot attempts where Player One
 succeeds with probability `p₁ ∈ [0, 1]` and Player Two succeeds with probability `p₂ ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shotPairPMF (p₁ p₂ : ℝ) (hp₁ : p₁ ∈ Set.Icc (0 : ℝ) 1)
     (hp₂ : p₂ ∈ Set.Icc (0 : ℝ) 1) : PMF Scenario :=
   (independentShotsPMF p₁ p₂ hp₁ hp₂).map (fun b ↦ classifyShots b.1 b.2)
@@ -232,6 +247,7 @@ theorem shotPairPMF_real_sum (p₁ p₂ : ℝ) (hp₁ : p₁ ∈ Set.Icc (0 : �
   ring
 
 /-- Next turn state after a shot scenario under `rule`. -/
+@[nolint defsWithUnderscore]
 def nextTurnState (rule : Rule) : Scenario → TurnState
   | .s1 => .turnEnded
   | .s2 => .scoredPoint
@@ -252,6 +268,7 @@ theorem nextTurnState_s3_traditional : nextTurnState .traditional .s3 = .active 
 theorem nextTurnState_s3_pops : nextTurnState .pops .s3 = .turnEnded := by rfl
 
 /-- One-step transition PMF on `TurnState` under `rule` with shot probabilities `p₁, p₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def turnStepPMF (rule : Rule) (p₁ p₂ : ℝ) (hp₁ : p₁ ∈ Set.Icc (0 : ℝ) 1)
     (hp₂ : p₂ ∈ Set.Icc (0 : ℝ) 1) : TurnState → PMF TurnState
   | .active => (shotPairPMF p₁ p₂ hp₁ hp₂).map (nextTurnState rule)
@@ -307,11 +324,13 @@ theorem turnStepPMF_active_active_pops (p₁ p₂ : ℝ) (hp₁ : p₁ ∈ Set.I
   simp
 
 /-- Markov transition kernel for a single turn of Player One under `rule`. -/
+@[nolint defsWithUnderscore]
 noncomputable def turnKernel (rule : Rule) (p₁ p₂ : ℝ) (hp₁ : p₁ ∈ Set.Icc (0 : ℝ) 1)
     (hp₂ : p₂ ∈ Set.Icc (0 : ℝ) 1) : Kernel TurnState TurnState :=
   Kernel.ofPMF (turnStepPMF rule p₁ p₂ hp₁ hp₂)
 
 /-- `n`-step distribution on `TurnState` starting from `active` under `rule`. -/
+@[nolint defsWithUnderscore]
 noncomputable def turnDist (rule : Rule) (p₁ p₂ : ℝ) (hp₁ : p₁ ∈ Set.Icc (0 : ℝ) 1)
     (hp₂ : p₂ ∈ Set.Icc (0 : ℝ) 1) : ℕ → PMF TurnState
   | 0 => PMF.pure .active
@@ -342,6 +361,7 @@ theorem turnKernel_pow_active (rule : Rule) (p₁ p₂ : ℝ) (hp₁ : p₁ ∈ 
       ← PMF.toMeasure_bind, Nat.add_comm 1 n, turnDist_succ]
 
 /-- Limiting absorption probability that Player One scores a point on their turn under `rule`. -/
+@[nolint defsWithUnderscore]
 noncomputable def turnScoreProb (rule : Rule) (p₁ p₂ : ℝ) (hp₁ : p₁ ∈ Set.Icc (0 : ℝ) 1)
     (hp₂ : p₂ ∈ Set.Icc (0 : ℝ) 1) : ℝ :=
   (⨆ n : ℕ, turnDist rule p₁ p₂ hp₁ hp₂ n .scoredPoint).toReal
@@ -489,6 +509,7 @@ theorem turnDist_traditional_one_never_ends :
 
 /-- Closed-form probability `A(p₁, p₂) = p₁(1 - p₂) / (1 - p₁ p₂)` that Player One scores a point
 on their turn under Traditional Rules (TR). -/
+@[nolint defsWithUnderscore]
 noncomputable def trScoreProb (p₁ p₂ : ℝ) : ℝ :=
   p₁ * (1 - p₂) / (1 - p₁ * p₂)
 
@@ -497,6 +518,7 @@ theorem trScoreProb_def (p₁ p₂ : ℝ) :
 
 /-- Closed-form probability `B(p₁, p₂) = p₁(1 - p₂)` that Player One scores a point on their turn
 under Pops Rules (PR). -/
+@[nolint defsWithUnderscore]
 def prScoreProb (p₁ p₂ : ℝ) : ℝ :=
   p₁ * (1 - p₂)
 
@@ -504,6 +526,7 @@ theorem prScoreProb_def (p₁ p₂ : ℝ) :
     prScoreProb p₁ p₂ = p₁ * (1 - p₂) := by rfl
 
 /-- Equal-player specialization `A(p) = A(p, p)` under Traditional Rules. -/
+@[nolint defsWithUnderscore]
 noncomputable def trScoreProbEqual (p : ℝ) : ℝ :=
   trScoreProb p p
 
@@ -511,6 +534,7 @@ theorem trScoreProbEqual_def (p : ℝ) :
     trScoreProbEqual p = trScoreProb p p := by rfl
 
 /-- Equal-player specialization `B(p) = B(p, p)` under Pops Rules. -/
+@[nolint defsWithUnderscore]
 def prScoreProbEqual (p : ℝ) : ℝ :=
   prScoreProb p p
 

@@ -154,185 +154,195 @@ private lemma card_avoiding_color_on_subset {n k t q : ℕ} (S : Finset (Fin n))
       have hsub : ¬ e.1 ⊆ S := (Finset.mem_filter.mp he).2
       simp only [c, hsub, ↓reduceDIte]
 
-/-- **Proposition `fmm`**: For every `k ≥ 2` and `q ≥ 1`, there exist `ε > 0` and `t₀` such that
+/-- **Proposition `fmm`**: For every `k` and `q ≥ 1`, there exist `ε > 0` and `t₀` such that
 for all `t > t₀`, there is a `(t; q, q)`-rainbow `q`-colouring of $K_n^{(k)}$ with
 $n = \lfloor 2^{\varepsilon t^{k-1}} \rfloor$. -/
-theorem proposition_fmm {k q : ℕ} (hk : 2 ≤ k) (hq : 1 ≤ q) :
+theorem proposition_fmm {k q : ℕ} (hq : 1 ≤ q) :
     ∃ ε : ℝ, 0 < ε ∧ ∃ t₀ : ℕ, ∀ t > t₀,
       ∃ c : {e : Finset (Fin ⌊(2 : ℝ) ^ (ε * (t : ℝ) ^ (k - 1))⌋₊) // e.card = k} → Fin q,
         IsRainbow k t q q ⌊(2 : ℝ) ^ (ε * (t : ℝ) ^ (k - 1))⌋₊ c := by
   classical
-  let ε : ℝ := 1 / ((2 : ℝ) ^ (k + 1) * (q : ℝ) * (k.factorial : ℝ))
-  have hqpos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr hq
-  have hkfac_pos : (0 : ℝ) < (k.factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos k)
-  have hεpos : 0 < ε := by positivity
-  let t₀ : ℕ := max (2 * k) (2 ^ (k + 1) * q ^ 2 * k.factorial)
-  refine ⟨ε, hεpos, t₀, fun t ht => ?_⟩
-  let n : ℕ := ⌊(2 : ℝ) ^ (ε * (t : ℝ) ^ (k - 1))⌋₊
-  by_cases htn : t ≤ n
-  · by_contra hno
-    push Not at hno
-    let E := {e : Finset (Fin n) // e.card = k}
-    let Bad (S : Finset (Fin n)) (col : Fin q) : Finset (E → Fin q) :=
-      Finset.univ.filter fun c => ∀ e : E, e.1 ⊆ S → c e ≠ col
-    have hcover : (Finset.univ : Finset (E → Fin q)) ⊆
-        (Finset.univ.powersetCard t).biUnion fun S =>
-          (Finset.univ : Finset (Fin q)).biUnion fun col => Bad S col := by
-      intro c _
-      have hnot := hno c
-      rw [isRainbow_iff] at hnot
-      push Not at hnot
-      obtain ⟨S, hScard, hlt⟩ := hnot
-      have hne_univ : cliqueColorSet c S ≠ Finset.univ := by
-        intro heq
-        rw [heq, Finset.card_univ, Fintype.card_fin] at hlt
-        exact lt_irrefl _ hlt
-      have hcol_ex : ∃ col : Fin q, col ∉ cliqueColorSet c S := by
-        by_contra hall
-        push Not at hall
-        apply hne_univ
-        ext col
-        simp [hall col]
-      obtain ⟨col, hcol⟩ := hcol_ex
-      rw [Finset.mem_biUnion]
-      refine ⟨S, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hScard⟩, ?_⟩
-      rw [Finset.mem_biUnion]
-      refine ⟨col, Finset.mem_univ _, Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun e he => ?_⟩⟩
-      intro hceq
-      exact hcol (mem_cliqueColorSet_iff.mpr ⟨e.1, e.2, he, hceq⟩)
-    have hcard_univ : (Finset.univ : Finset (E → Fin q)).card = q ^ (n.choose k) := by
-      rw [Finset.card_univ, Fintype.card_fun, Fintype.card_fin, card_kSubsets]
-    have hcard_bound : q ^ (n.choose k) ≤
-        n.choose t * q * (q - 1) ^ (t.choose k) * q ^ (n.choose k - t.choose k) := by
-      calc q ^ (n.choose k)
-          = (Finset.univ : Finset (E → Fin q)).card := hcard_univ.symm
-        _ ≤ ((Finset.univ.powersetCard t).biUnion fun S =>
-              (Finset.univ : Finset (Fin q)).biUnion fun col => Bad S col).card :=
-            Finset.card_le_card hcover
-        _ ≤ ∑ S ∈ Finset.univ.powersetCard t,
-              ((Finset.univ : Finset (Fin q)).biUnion fun col => Bad S col).card :=
-            Finset.card_biUnion_le
-        _ ≤ ∑ S ∈ Finset.univ.powersetCard t, ∑ col : Fin q, (Bad S col).card :=
-            Finset.sum_le_sum fun _ _ => Finset.card_biUnion_le
-        _ = ∑ _S ∈ Finset.univ.powersetCard t, ∑ _col : Fin q,
-              (q - 1) ^ (t.choose k) * q ^ (n.choose k - t.choose k) := by
-            refine Finset.sum_congr rfl fun S hS => Finset.sum_congr rfl fun col _ => ?_
-            exact card_avoiding_color_on_subset S (Finset.mem_powersetCard.mp hS).2 htn col
-        _ = n.choose t * q * (q - 1) ^ (t.choose k) * q ^ (n.choose k - t.choose k) := by
-            simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-              Finset.card_powersetCard, smul_eq_mul]
-            ring
-    have hchoose_le : t.choose k ≤ n.choose k := Nat.choose_le_choose k htn
-    have hsplit : q ^ (n.choose k) = q ^ (t.choose k) * q ^ (n.choose k - t.choose k) := by
-      rw [← pow_add, Nat.add_sub_of_le hchoose_le]
-    rw [hsplit] at hcard_bound
-    have hcancel : q ^ (t.choose k) ≤ n.choose t * q * (q - 1) ^ (t.choose k) :=
-      Nat.le_of_mul_le_mul_right hcard_bound (Nat.pow_pos hq)
-    have hreal : (1 : ℝ) ≤
-        (n.choose t : ℝ) * (q : ℝ) * (1 - 1 / (q : ℝ)) ^ (t.choose k) := by
-      have hcast : ((q ^ (t.choose k) : ℕ) : ℝ) ≤
-          ((n.choose t * q * (q - 1) ^ (t.choose k) : ℕ) : ℝ) := by exact_mod_cast hcancel
-      rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, Nat.cast_pow, Nat.cast_sub hq,
-        Nat.cast_one] at hcast
-      have hpow_pos : (0 : ℝ) < (q : ℝ) ^ (t.choose k) := pow_pos hqpos _
-      have hdiv := (div_le_div_iff_of_pos_right hpow_pos).mpr hcast
-      rw [div_self (ne_of_gt hpow_pos), mul_div_assoc, ← div_pow] at hdiv
-      have hsub : ((q : ℝ) - 1) / (q : ℝ) = 1 - 1 / (q : ℝ) := by
-        rw [sub_div, div_self (ne_of_gt hqpos)]
-      rwa [hsub] at hdiv
-    -- Upper bound each factor by `Real.exp`
-    have hchoose_pow : (n.choose t : ℝ) ≤ (n : ℝ) ^ t := by
-      have hnat : n.choose t ≤ n ^ t :=
-        calc n.choose t ≤ n.choose t * t.factorial :=
-              Nat.le_mul_of_pos_right _ (Nat.factorial_pos t)
-          _ = n.descFactorial t := by rw [Nat.descFactorial_eq_factorial_mul_choose, mul_comm]
-          _ ≤ n ^ t := Nat.descFactorial_le_pow n t
-      exact_mod_cast hnat
-    have hn_le : (n : ℝ) ≤ (2 : ℝ) ^ (ε * (t : ℝ) ^ (k - 1)) :=
-      Nat.floor_le (Real.rpow_nonneg (by norm_num) _)
-    have hnt_le : (n : ℝ) ^ t ≤ Real.exp (ε * (t : ℝ) ^ k) := by
-      have h1 : (n : ℝ) ^ t ≤ ((2 : ℝ) ^ (ε * (t : ℝ) ^ (k - 1))) ^ t :=
-        pow_le_pow_left₀ (Nat.cast_nonneg _) hn_le t
-      have h2 : ((2 : ℝ) ^ (ε * (t : ℝ) ^ (k - 1))) ^ t = (2 : ℝ) ^ (ε * (t : ℝ) ^ k) := by
-        rw [← Real.rpow_natCast ((2 : ℝ) ^ _), ← Real.rpow_mul (by norm_num)]
-        congr 1
-        have hk1 : k = (k - 1) + 1 := by omega
-        conv_rhs => rw [hk1, pow_succ]
-        ring
-      have h2e : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
-      have h3 : (2 : ℝ) ^ (ε * (t : ℝ) ^ k) ≤ Real.exp (ε * (t : ℝ) ^ k) := by
-        calc (2 : ℝ) ^ (ε * (t : ℝ) ^ k)
-            ≤ (Real.exp 1) ^ (ε * (t : ℝ) ^ k) :=
-              Real.rpow_le_rpow (by norm_num) h2e (by positivity)
-          _ = Real.exp (ε * (t : ℝ) ^ k) := by
-              rw [Real.rpow_def_of_pos (Real.exp_pos 1), Real.log_exp, one_mul]
-      exact h1.trans (h2 ▸ h3)
-    have hq_le : (q : ℝ) ≤ Real.exp (q : ℝ) := by linarith [Real.add_one_le_exp (q : ℝ)]
-    have hnn_1q : 0 ≤ 1 - 1 / (q : ℝ) := by
-      have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
-      have : 1 / (q : ℝ) ≤ 1 := (div_le_one hqpos).mpr hq1
-      linarith
-    have h1q_le : (1 - 1 / (q : ℝ)) ^ (t.choose k) ≤ Real.exp (-(t.choose k : ℝ) / (q : ℝ)) := by
-      have hbase : 1 - 1 / (q : ℝ) ≤ Real.exp (-1 / (q : ℝ)) := by
-        have h1 := Real.add_one_le_exp (-1 / (q : ℝ))
-        have h2 : -1 / (q : ℝ) + 1 = 1 - 1 / (q : ℝ) := by ring
+  by_cases hk : 2 ≤ k
+  · let ε : ℝ := 1 / ((2 : ℝ) ^ (k + 1) * (q : ℝ) * (k.factorial : ℝ))
+    have hqpos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr hq
+    have hkfac_pos : (0 : ℝ) < (k.factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos k)
+    have hεpos : 0 < ε := by positivity
+    let t₀ : ℕ := max (2 * k) (2 ^ (k + 1) * q ^ 2 * k.factorial)
+    refine ⟨ε, hεpos, t₀, fun t ht => ?_⟩
+    let n : ℕ := ⌊(2 : ℝ) ^ (ε * (t : ℝ) ^ (k - 1))⌋₊
+    by_cases htn : t ≤ n
+    · by_contra hno
+      push Not at hno
+      let E := {e : Finset (Fin n) // e.card = k}
+      let Bad (S : Finset (Fin n)) (col : Fin q) : Finset (E → Fin q) :=
+        Finset.univ.filter fun c => ∀ e : E, e.1 ⊆ S → c e ≠ col
+      have hcover : (Finset.univ : Finset (E → Fin q)) ⊆
+          (Finset.univ.powersetCard t).biUnion fun S =>
+            (Finset.univ : Finset (Fin q)).biUnion fun col => Bad S col := by
+        intro c _
+        have hnot := hno c
+        rw [isRainbow_iff] at hnot
+        push Not at hnot
+        obtain ⟨S, hScard, hlt⟩ := hnot
+        have hne_univ : cliqueColorSet c S ≠ Finset.univ := by
+          intro heq
+          rw [heq, Finset.card_univ, Fintype.card_fin] at hlt
+          exact lt_irrefl _ hlt
+        have hcol_ex : ∃ col : Fin q, col ∉ cliqueColorSet c S := by
+          by_contra hall
+          push Not at hall
+          apply hne_univ
+          ext col
+          simp [hall col]
+        obtain ⟨col, hcol⟩ := hcol_ex
+        rw [Finset.mem_biUnion]
+        refine ⟨S, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hScard⟩, ?_⟩
+        rw [Finset.mem_biUnion]
+        refine ⟨col, Finset.mem_univ _,
+          Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun e he => ?_⟩⟩
+        intro hceq
+        exact hcol (mem_cliqueColorSet_iff.mpr ⟨e.1, e.2, he, hceq⟩)
+      have hcard_univ : (Finset.univ : Finset (E → Fin q)).card = q ^ (n.choose k) := by
+        rw [Finset.card_univ, Fintype.card_fun, Fintype.card_fin, card_kSubsets]
+      have hcard_bound : q ^ (n.choose k) ≤
+          n.choose t * q * (q - 1) ^ (t.choose k) * q ^ (n.choose k - t.choose k) := by
+        calc q ^ (n.choose k)
+            = (Finset.univ : Finset (E → Fin q)).card := hcard_univ.symm
+          _ ≤ ((Finset.univ.powersetCard t).biUnion fun S =>
+                (Finset.univ : Finset (Fin q)).biUnion fun col => Bad S col).card :=
+              Finset.card_le_card hcover
+          _ ≤ ∑ S ∈ Finset.univ.powersetCard t,
+                ((Finset.univ : Finset (Fin q)).biUnion fun col => Bad S col).card :=
+              Finset.card_biUnion_le
+          _ ≤ ∑ S ∈ Finset.univ.powersetCard t, ∑ col : Fin q, (Bad S col).card :=
+              Finset.sum_le_sum fun _ _ => Finset.card_biUnion_le
+          _ = ∑ _S ∈ Finset.univ.powersetCard t, ∑ _col : Fin q,
+                (q - 1) ^ (t.choose k) * q ^ (n.choose k - t.choose k) := by
+              refine Finset.sum_congr rfl fun S hS => Finset.sum_congr rfl fun col _ => ?_
+              exact card_avoiding_color_on_subset S (Finset.mem_powersetCard.mp hS).2 htn col
+          _ = n.choose t * q * (q - 1) ^ (t.choose k) * q ^ (n.choose k - t.choose k) := by
+              simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+                Finset.card_powersetCard, smul_eq_mul]
+              ring
+      have hchoose_le : t.choose k ≤ n.choose k := Nat.choose_le_choose k htn
+      have hsplit : q ^ (n.choose k) = q ^ (t.choose k) * q ^ (n.choose k - t.choose k) := by
+        rw [← pow_add, Nat.add_sub_of_le hchoose_le]
+      rw [hsplit] at hcard_bound
+      have hcancel : q ^ (t.choose k) ≤ n.choose t * q * (q - 1) ^ (t.choose k) :=
+        Nat.le_of_mul_le_mul_right hcard_bound (Nat.pow_pos hq)
+      have hreal : (1 : ℝ) ≤
+          (n.choose t : ℝ) * (q : ℝ) * (1 - 1 / (q : ℝ)) ^ (t.choose k) := by
+        have hcast : ((q ^ (t.choose k) : ℕ) : ℝ) ≤
+            ((n.choose t * q * (q - 1) ^ (t.choose k) : ℕ) : ℝ) := by exact_mod_cast hcancel
+        rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, Nat.cast_pow, Nat.cast_sub hq,
+          Nat.cast_one] at hcast
+        have hpow_pos : (0 : ℝ) < (q : ℝ) ^ (t.choose k) := pow_pos hqpos _
+        have hdiv := (div_le_div_iff_of_pos_right hpow_pos).mpr hcast
+        rw [div_self (ne_of_gt hpow_pos), mul_div_assoc, ← div_pow] at hdiv
+        have hsub : ((q : ℝ) - 1) / (q : ℝ) = 1 - 1 / (q : ℝ) := by
+          rw [sub_div, div_self (ne_of_gt hqpos)]
+        rwa [hsub] at hdiv
+      -- Upper bound each factor by `Real.exp`
+      have hchoose_pow : (n.choose t : ℝ) ≤ (n : ℝ) ^ t := by
+        have hnat : n.choose t ≤ n ^ t :=
+          calc n.choose t ≤ n.choose t * t.factorial :=
+                Nat.le_mul_of_pos_right _ (Nat.factorial_pos t)
+            _ = n.descFactorial t := by rw [Nat.descFactorial_eq_factorial_mul_choose, mul_comm]
+            _ ≤ n ^ t := Nat.descFactorial_le_pow n t
+        exact_mod_cast hnat
+      have hn_le : (n : ℝ) ≤ (2 : ℝ) ^ (ε * (t : ℝ) ^ (k - 1)) :=
+        Nat.floor_le (Real.rpow_nonneg (by norm_num) _)
+      have hnt_le : (n : ℝ) ^ t ≤ Real.exp (ε * (t : ℝ) ^ k) := by
+        have h1 : (n : ℝ) ^ t ≤ ((2 : ℝ) ^ (ε * (t : ℝ) ^ (k - 1))) ^ t :=
+          pow_le_pow_left₀ (Nat.cast_nonneg _) hn_le t
+        have h2 : ((2 : ℝ) ^ (ε * (t : ℝ) ^ (k - 1))) ^ t = (2 : ℝ) ^ (ε * (t : ℝ) ^ k) := by
+          rw [← Real.rpow_natCast ((2 : ℝ) ^ _), ← Real.rpow_mul (by norm_num)]
+          congr 1
+          have hk1 : k = (k - 1) + 1 := by omega
+          conv_rhs => rw [hk1, pow_succ]
+          ring
+        have h2e : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
+        have h3 : (2 : ℝ) ^ (ε * (t : ℝ) ^ k) ≤ Real.exp (ε * (t : ℝ) ^ k) := by
+          calc (2 : ℝ) ^ (ε * (t : ℝ) ^ k)
+              ≤ (Real.exp 1) ^ (ε * (t : ℝ) ^ k) :=
+                Real.rpow_le_rpow (by norm_num) h2e (by positivity)
+            _ = Real.exp (ε * (t : ℝ) ^ k) := by
+                rw [Real.rpow_def_of_pos (Real.exp_pos 1), Real.log_exp, one_mul]
+        exact h1.trans (h2 ▸ h3)
+      have hq_le : (q : ℝ) ≤ Real.exp (q : ℝ) := by linarith [Real.add_one_le_exp (q : ℝ)]
+      have hnn_1q : 0 ≤ 1 - 1 / (q : ℝ) := by
+        have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
+        have : 1 / (q : ℝ) ≤ 1 := (div_le_one hqpos).mpr hq1
         linarith
-      calc (1 - 1 / (q : ℝ)) ^ (t.choose k)
-          ≤ (Real.exp (-1 / (q : ℝ))) ^ (t.choose k) := pow_le_pow_left₀ hnn_1q hbase _
-        _ = Real.exp (-(t.choose k : ℝ) / (q : ℝ)) := by
-            rw [← Real.exp_nat_mul]; congr 1; ring
-    have hprod_le : (n.choose t : ℝ) * (q : ℝ) * (1 - 1 / (q : ℝ)) ^ (t.choose k) ≤
-        Real.exp (ε * (t : ℝ) ^ k + (q : ℝ) - (t.choose k : ℝ) / (q : ℝ)) := by
-      have h1 : (n.choose t : ℝ) * (q : ℝ) ≤ Real.exp (ε * (t : ℝ) ^ k) * Real.exp (q : ℝ) :=
-        mul_le_mul (hchoose_pow.trans hnt_le) hq_le (Nat.cast_nonneg _) (Real.exp_pos _).le
-      have h2 := mul_le_mul h1 h1q_le (pow_nonneg hnn_1q _)
-        (mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
-      rw [← Real.exp_add, ← Real.exp_add] at h2
-      simpa only [sub_eq_add_neg, neg_div] using h2
-    -- Show exponent is strictly negative
-    have h2kt : 2 * k ≤ t := by omega
-    have htk_real : (t : ℝ) ^ k ≤ (2 : ℝ) ^ k * (k.factorial : ℝ) * (t.choose k : ℝ) := by
-      exact_mod_cast pow_le_two_pow_mul_factorial_mul_choose h2kt
-    have hhalf1 : ε * (t : ℝ) ^ k ≤ (t.choose k : ℝ) / (2 * (q : ℝ)) := by
-      have hden : (0 : ℝ) < (2 : ℝ) ^ (k + 1) * (q : ℝ) * (k.factorial : ℝ) := by positivity
-      rw [show ε * (t : ℝ) ^ k = (t : ℝ) ^ k / ((2 : ℝ) ^ (k + 1) * (q : ℝ) * (k.factorial : ℝ))
-        by simp only [ε]; ring]
-      rw [div_le_div_iff₀ hden (by positivity), pow_succ]
-      nlinarith
-    have hhalf2 : (q : ℝ) < (t.choose k : ℝ) / (2 * (q : ℝ)) := by
-      have ht_gt : 2 ^ (k + 1) * q ^ 2 * k.factorial < t := by omega
-      have ht_le_pow : t ≤ t ^ k := by
-        calc t = t ^ 1 := (pow_one t).symm
-          _ ≤ t ^ k := Nat.pow_le_pow_right (by omega) (by omega)
-      have hlt_real : (2 : ℝ) ^ (k + 1) * (q : ℝ) ^ 2 * (k.factorial : ℝ) < (t : ℝ) ^ k := by
-        exact_mod_cast lt_of_lt_of_le ht_gt ht_le_pow
-      have hfac_pos : (0 : ℝ) < (2 : ℝ) ^ k * (k.factorial : ℝ) := by positivity
-      have hmul_lt : (2 : ℝ) ^ k * (k.factorial : ℝ) * (2 * (q : ℝ) ^ 2) <
-          (2 : ℝ) ^ k * (k.factorial : ℝ) * (t.choose k : ℝ) := by
-        rw [pow_succ] at hlt_real; linarith
-      have hq2_lt : 2 * (q : ℝ) ^ 2 < (t.choose k : ℝ) := lt_of_mul_lt_mul_left hmul_lt hfac_pos.le
-      rw [lt_div_iff₀ (by positivity)]
-      nlinarith
-    have hsum_div : (t.choose k : ℝ) / (2 * (q : ℝ)) + (t.choose k : ℝ) / (2 * (q : ℝ)) =
-        (t.choose k : ℝ) / (q : ℝ) := by ring
-    have hexp_neg : ε * (t : ℝ) ^ k + (q : ℝ) - (t.choose k : ℝ) / (q : ℝ) < 0 := by linarith
-    have hlt1 : Real.exp (ε * (t : ℝ) ^ k + (q : ℝ) - (t.choose k : ℝ) / (q : ℝ)) < 1 := by
-      rw [← Real.exp_zero]
-      exact Real.exp_lt_exp.mpr hexp_neg
-    linarith
-  · -- Vacuous case `n < t`: no `t`-subset of `Fin n` exists
-    refine ⟨fun _ => ⟨0, hq⟩, isRainbow_iff.mpr fun S hS => ?_⟩
-    have hle : S.card ≤ n := by
-      calc S.card ≤ (Finset.univ : Finset (Fin n)).card := Finset.card_le_univ S
-        _ = n := Finset.card_fin n
+      have h1q_le :
+          (1 - 1 / (q : ℝ)) ^ (t.choose k) ≤ Real.exp (-(t.choose k : ℝ) / (q : ℝ)) := by
+        have hbase : 1 - 1 / (q : ℝ) ≤ Real.exp (-1 / (q : ℝ)) := by
+          have h1 := Real.add_one_le_exp (-1 / (q : ℝ))
+          have h2 : -1 / (q : ℝ) + 1 = 1 - 1 / (q : ℝ) := by ring
+          linarith
+        calc (1 - 1 / (q : ℝ)) ^ (t.choose k)
+            ≤ (Real.exp (-1 / (q : ℝ))) ^ (t.choose k) := pow_le_pow_left₀ hnn_1q hbase _
+          _ = Real.exp (-(t.choose k : ℝ) / (q : ℝ)) := by
+              rw [← Real.exp_nat_mul]; congr 1; ring
+      have hprod_le : (n.choose t : ℝ) * (q : ℝ) * (1 - 1 / (q : ℝ)) ^ (t.choose k) ≤
+          Real.exp (ε * (t : ℝ) ^ k + (q : ℝ) - (t.choose k : ℝ) / (q : ℝ)) := by
+        have h1 : (n.choose t : ℝ) * (q : ℝ) ≤ Real.exp (ε * (t : ℝ) ^ k) * Real.exp (q : ℝ) :=
+          mul_le_mul (hchoose_pow.trans hnt_le) hq_le (Nat.cast_nonneg _) (Real.exp_pos _).le
+        have h2 := mul_le_mul h1 h1q_le (pow_nonneg hnn_1q _)
+          (mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
+        rw [← Real.exp_add, ← Real.exp_add] at h2
+        simpa only [sub_eq_add_neg, neg_div] using h2
+      -- Show exponent is strictly negative
+      have h2kt : 2 * k ≤ t := by omega
+      have htk_real : (t : ℝ) ^ k ≤ (2 : ℝ) ^ k * (k.factorial : ℝ) * (t.choose k : ℝ) := by
+        exact_mod_cast pow_le_two_pow_mul_factorial_mul_choose h2kt
+      have hhalf1 : ε * (t : ℝ) ^ k ≤ (t.choose k : ℝ) / (2 * (q : ℝ)) := by
+        have hden : (0 : ℝ) < (2 : ℝ) ^ (k + 1) * (q : ℝ) * (k.factorial : ℝ) := by positivity
+        rw [show ε * (t : ℝ) ^ k = (t : ℝ) ^ k / ((2 : ℝ) ^ (k + 1) * (q : ℝ) * (k.factorial : ℝ))
+          by simp only [ε]; ring]
+        rw [div_le_div_iff₀ hden (by positivity), pow_succ]
+        nlinarith
+      have hhalf2 : (q : ℝ) < (t.choose k : ℝ) / (2 * (q : ℝ)) := by
+        have ht_gt : 2 ^ (k + 1) * q ^ 2 * k.factorial < t := by omega
+        have ht_le_pow : t ≤ t ^ k := by
+          calc t = t ^ 1 := (pow_one t).symm
+            _ ≤ t ^ k := Nat.pow_le_pow_right (by omega) (by omega)
+        have hlt_real : (2 : ℝ) ^ (k + 1) * (q : ℝ) ^ 2 * (k.factorial : ℝ) < (t : ℝ) ^ k := by
+          exact_mod_cast lt_of_lt_of_le ht_gt ht_le_pow
+        have hfac_pos : (0 : ℝ) < (2 : ℝ) ^ k * (k.factorial : ℝ) := by positivity
+        have hmul_lt : (2 : ℝ) ^ k * (k.factorial : ℝ) * (2 * (q : ℝ) ^ 2) <
+            (2 : ℝ) ^ k * (k.factorial : ℝ) * (t.choose k : ℝ) := by
+          rw [pow_succ] at hlt_real; linarith
+        have hq2_lt : 2 * (q : ℝ) ^ 2 < (t.choose k : ℝ) :=
+          lt_of_mul_lt_mul_left hmul_lt hfac_pos.le
+        rw [lt_div_iff₀ (by positivity)]
+        nlinarith
+      have hsum_div : (t.choose k : ℝ) / (2 * (q : ℝ)) + (t.choose k : ℝ) / (2 * (q : ℝ)) =
+          (t.choose k : ℝ) / (q : ℝ) := by ring
+      have hexp_neg : ε * (t : ℝ) ^ k + (q : ℝ) - (t.choose k : ℝ) / (q : ℝ) < 0 := by linarith
+      have hlt1 : Real.exp (ε * (t : ℝ) ^ k + (q : ℝ) - (t.choose k : ℝ) / (q : ℝ)) < 1 := by
+        rw [← Real.exp_zero]
+        exact Real.exp_lt_exp.mpr hexp_neg
+      linarith
+    · -- Vacuous case `n < t`: no `t`-subset of `Fin n` exists
+      refine ⟨fun _ => ⟨0, hq⟩, isRainbow_iff.mpr fun S hS => ?_⟩
+      have hle : S.card ≤ n := by
+        calc S.card ≤ (Finset.univ : Finset (Fin n)).card := Finset.card_le_univ S
+          _ = n := Finset.card_fin n
+      omega
+  · -- Degenerate case `k < 2`: `k - 1 = 0`, so `n = 2 < t` for `t > 2`
+    refine ⟨1, by norm_num, 2, fun t ht => ⟨fun _ => ⟨0, hq⟩, isRainbow_iff.mpr fun S hS => ?_⟩⟩
+    have hn : ⌊(2 : ℝ) ^ ((1 : ℝ) * (t : ℝ) ^ (k - 1))⌋₊ = 2 := by
+      rw [show k - 1 = 0 by omega, pow_zero, mul_one, Real.rpow_one]; norm_num
+    have hle : S.card ≤ _ := (Finset.card_le_univ S).trans (Finset.card_fin _).le
     omega
 
-/-- Corollary of Proposition `fmm` for `cliqueRainbowRamsey`: for `k ≥ 2` and `q ≥ 2`,
+/-- Corollary of Proposition `fmm` for `cliqueRainbowRamsey`: for every `k` and `q ≥ 2`,
 $r_k(t; q, q) > 2^{\varepsilon t^{k-1}}$ for sufficiently large `t`. -/
-theorem cliqueRainbowRamsey_fmm {k q : ℕ} (hk : 2 ≤ k) (hq : 2 ≤ q) :
+theorem cliqueRainbowRamsey_fmm {k q : ℕ} (hq : 2 ≤ q) :
     ∃ ε : ℝ, 0 < ε ∧ ∃ t₀ : ℕ, ∀ t > t₀,
       (2 : ℝ) ^ (ε * (t : ℝ) ^ (k - 1)) < (cliqueRainbowRamsey k t q q : ℝ) := by
-  obtain ⟨ε, hε, t₀, h⟩ := proposition_fmm hk (by omega : 1 ≤ q)
+  obtain ⟨ε, hε, t₀, h⟩ := proposition_fmm (by omega : 1 ≤ q)
   refine ⟨ε, hε, t₀, fun t ht => ?_⟩
   obtain ⟨c, hc⟩ := h t ht
   have hlt_nat : ⌊(2 : ℝ) ^ (ε * (t : ℝ) ^ (k - 1))⌋₊ < cliqueRainbowRamsey k t q q :=
@@ -1034,7 +1044,7 @@ r_3(t; q, q)` for sufficiently large `t`. -/
 private lemma tower_two_add_one_le_cliqueRainbowRamsey_three {q : ℕ} (hq : 2 ≤ q) :
     ∃ t₀ : ℕ, ∀ t ≥ t₀,
       Real.binaryTower 2 (t : ℝ) + 1 ≤ (cliqueRainbowRamsey 3 t q q : ℝ) := by
-  obtain ⟨ε, hε, t₁, h⟩ := cliqueRainbowRamsey_fmm (by norm_num : 2 ≤ 3) hq
+  obtain ⟨ε, hε, t₁, h⟩ := cliqueRainbowRamsey_fmm (k := 3) hq
   let t₀ : ℕ := max (t₁ + 1) (max 2 (Nat.ceil (2 / ε)))
   refine ⟨t₀, fun t ht => ?_⟩
   have ht1 : t > t₁ := by omega

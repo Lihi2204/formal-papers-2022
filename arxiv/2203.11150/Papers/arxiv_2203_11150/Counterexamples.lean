@@ -40,16 +40,16 @@ two discrepancies demonstrated by `erratum1_prop2_counterexample` and
 `erratum2_comp_normalization_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_11150
 
 open Filter Topology
 
-/-- **Intended-domain non-vacuity witness for Proposition 2 (`\ref{T}`, `\ref{R10}`, `\ref{R11}`)**:
+/-- **Intended-domain non-vacuity witness for Proposition 2 (Eqs. (24), (25), (26))**:
 the physical parameter tuple `(μ_L, μ, μ_R, T(a), T(b), U, a, b) = (1, 2, 3, 3, 5, 1, -1, 0)`
-satisfies `AdmissibleLayerParams`, `T(a) < T(b)`, the surface-tension ratio `\ref{T}`, the
-viscosity formula `\ref{R10}`, and the viscosity ordering `\ref{R11}`. -/
+satisfies `AdmissibleLayerParams`, `T(a) < T(b)`, the surface-tension ratio Eq. (24), the
+viscosity formula Eq. (25), and the viscosity ordering Eq. (26). -/
 theorem joint_intended_domain_inhabitation_prop2 :
     AdmissibleLayerParams 1 2 3 3 5 (-1) 0 ∧
       (3 : ℝ) < 5 ∧
@@ -60,9 +60,9 @@ theorem joint_intended_domain_inhabitation_prop2 :
   rw [admissibleLayerParams_iff]
   norm_num
 
-/-- **Intended-domain non-vacuity witness for Proposition 1 (`\ref{R4}`, `\ref{R5}`)**:
+/-- **Intended-domain non-vacuity witness for Proposition 1 (Eqs. (19), (20))**:
 the physical parameter tuple `(μ_L, μ, μ_R, T(a), T(b), U, a, b) = (1, 2, 3, 1, 2, 1, -1, 0)`
-satisfies `AdmissibleLayerParams` and the non-degeneracy condition
+satisfies `AdmissibleLayerParams` as well as the generic non-degeneracy inequality
 `(μ_L + μ) T(b) ≠ (μ_R + μ) T(a)`. -/
 theorem joint_intended_domain_inhabitation_prop1 :
     AdmissibleLayerParams 1 2 3 1 2 (-1) 0 ∧
@@ -73,7 +73,7 @@ theorem joint_intended_domain_inhabitation_prop1 :
 /-- **Counterexample to Proposition 2 without joint limit assumption (Erratum 1)**:
 on the genuine physical parameters `(μ_L, μ, μ_R, T(a), T(b), U, a, b) = (1, 2, 3, 1, 2, 1, -1, 0)`,
 there exist wavenumber-dependent growth rates `σ(k)` and nontrivial amplitude coefficients
-`(A(k), B(k)) ≠ (0, 0)` satisfying `\ref{F3A}`, `\ref{F-3}`, `\ref{R9}`, and `\ref{F-4}` for
+`(A(k), B(k)) ≠ (0, 0)` satisfying Eqs. (14), (15), (21), and (12) for
 all sufficiently large `k`, with `F(k, b) → 1` and `F(k, a) → -3/4 ≠ -1`, even though
 `T(b)/T(a) = 2 ≠ 5/3 = (μ + μ_R)/(μ_L + μ)`. -/
 theorem erratum1_prop2_counterexample :
@@ -92,8 +92,7 @@ theorem erratum1_prop2_counterexample :
         (2 : ℝ) / 1 ≠ (2 + 3) / (1 + 2) := by
   have hadm : AdmissibleLayerParams 1 2 3 1 2 (-1) 0 := by
     rw [admissibleLayerParams_iff]; norm_num
-  have htune : ((1 : ℝ) + 2) * 2 ≠ (3 + 2) * 1 := by norm_num
-  rcases proposition1_exists_both_branches hadm htune with ⟨σ₁, _, hroot₁, _, hlimR4, _⟩
+  rcases proposition1_exists_both_branches hadm with ⟨σ₁, _, hroot₁, _, _, hlimR4, _⟩
   let A : ℝ → ℝ := fun k ↦ -(Real.exp (-k * 0) * coeffH 2 3 2 1 k (σ₁ k))
   let B : ℝ → ℝ := fun k ↦ Real.exp (k * 0) * coeffG 2 3 2 1 k (σ₁ k)
   have hlimH : Tendsto (fun k ↦ coeffH 2 3 2 1 k (σ₁ k)) atTop (nhds (-4)) := by
@@ -157,10 +156,11 @@ theorem erratum1_prop2_counterexample :
               ring
           _ = 0 := by rw [hdet, hexp]; ring
       · dsimp [A, B]; ring
+    have hsys' := (linearSystemF3A_iff _ _ _ _ _ _ _ _ _ _ _ _).mp hsys
     have hleft := (linearSystemF3A_ratioF_left (by norm_num : (2 : ℝ) ≠ 0)
-      (Or.inl hA_ne) hsys.1).2
+      (Or.inl hA_ne) hsys'.1).2
     have hright := (linearSystemF3A_ratioF_right (by norm_num : (2 : ℝ) ≠ 0)
-      (Or.inl hA_ne) hsys.2).2
+      (Or.inl hA_ne) hsys'.2).2
     have hrat := linearSystemF3A_implies_ratioCompatibility (by norm_num : (2 : ℝ) ≠ 0)
       hσ1 (Or.inl hA_ne) hsys
     exact ⟨Or.inl hA_ne, hσ1, hsys, hdet, hright.symm, hleft.symm, hrat⟩
@@ -192,11 +192,11 @@ theorem erratum1_prop2_counterexample :
     convert hlim using 1
     norm_num
 
-/-- **Counterexample to the numerator factor in `\ref{COMP}` (Erratum 2)**:
+/-- **Counterexample to the numerator factor in Eq. (10) (Erratum 2)**:
 on the physical parameters `(μ_L, μ, μ_R, T(a), T(b), U, a, b) = (1, 2, 3, 2, 3, 1, -1, 0)`
 at `k = 1` and `σ = 1`, any boundary data `(f, f'_a, f'_b)` with `f(-1) = 1`, `f(0) = 1`
-satisfying the interfacial boundary conditions `\ref{A6}` and `\ref{A7}` yields
-`σ = 1 ≠ 1 / 2 = k E_b(1) f(0) / (μ f'_b(0) + μ_R k f(0))` in `\ref{COMP}`
+satisfying the interfacial boundary conditions Eqs. (7) and (8) yields
+`σ = 1 ≠ 1 / 2 = k E_b(1) f(0) / (μ f'_b(0) + μ_R k f(0))` in Eq. (10)
 since `μ = 2 ≠ 1 = k`. -/
 theorem erratum2_comp_normalization_counterexample :
     AdmissibleLayerParams 1 2 3 2 3 (-1) 0 ∧
@@ -212,8 +212,9 @@ theorem erratum2_comp_normalization_counterexample :
     fun _ ↦ Eb 2 3 3 1 1 / 1 + qCoeff 2 3 1, rfl, rfl, by simp, by simp, ?_, ?_⟩
   · rw [directBoundaryCompatibility_iff, Ea_def, Eb_def, sCoeff_def, qCoeff_def]
     constructor <;> norm_num
-  · rintro ⟨h1, _⟩
-    rw [Eb_def, qCoeff_def] at h1
+  · intro hcc
+    rw [compatibilityCond_iff, Eb_def, qCoeff_def] at hcc
+    have h1 := hcc.1
     norm_num at h1
 
 end Papers.arxiv_2203_11150

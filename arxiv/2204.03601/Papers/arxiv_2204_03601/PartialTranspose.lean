@@ -11,42 +11,47 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.LinearAlgebra.Matrix.Kronecker
-public import TauCeti.LinearAlgebra.Matrix.Trace.Partial
+public import PaperLib.LinearAlgebra.Matrix.PartialTranspose.Basic
+
+import PaperLib.LinearAlgebra.Matrix.PartialTranspose.BipartiteSchmidt
 
 /-!
 # Bipartite Partial Transposition for Spin-Chain Density Operators
 
-This module develops bipartite partial transposition (`partialTransposeRight` and
-`partialTransposeLeft`) on finite-dimensional matrix algebras `Matrix (m × n) (m × n) R` for use in
-entanglement negativity and Matrix Product State (MPS) compression in `arXiv:2204.03601v1`.
+This module recalls bipartite partial transposition (`partialTransposeRight` and
+`partialTransposeLeft`) from `PaperLib.LinearAlgebra.Matrix.PartialTranspose.Basic` and provides the
+bundled linear equivalences, partial-trace/hermiticity wrappers, Hermitian conjugate-map lemmas,
+and square Kronecker-bimodule lemmas used in entanglement negativity and Matrix Product State (MPS)
+compression in `arXiv:2204.03601v1`.
 
 ## Main declarations
 
 - `Papers.arxiv_2204_03601.partialTransposeRight`,
-  `Papers.arxiv_2204_03601.partialTransposeLeft`,
+  `Papers.arxiv_2204_03601.partialTransposeLeft` (upstream `PaperLib.Matrix` recalls),
   `Papers.arxiv_2204_03601.partialTransposeRightLinearEquiv`,
   `Papers.arxiv_2204_03601.partialTransposeLeftLinearEquiv`,
   `trace_partialTransposeRight`, `trace_partialTransposeLeft`,
   `partialTransposeRight_kronecker`, `partialTransposeLeft_kronecker`,
   `partialTransposeRight_conjTranspose`, `partialTransposeLeft_conjTranspose`,
   `isHermitian_partialTransposeRight`, `isHermitian_partialTransposeLeft`,
+  `map_star_partialTransposeRight_of_isHermitian`,
+  `map_star_partialTransposeLeft_of_isHermitian`,
   `partialTransposeRight_kronecker_mul`, `partialTransposeLeft_kronecker_mul`,
   `partialTraceRight_partialTransposeRight`, `partialTraceLeft_partialTransposeRight`,
   `partialTraceRight_partialTransposeLeft`, `partialTraceLeft_partialTransposeLeft`.
 
 ## Source correspondence
 
-Supports Sections 1, 4, and Appendix A of `EE_EN_TFI_defect.tex`
-(`arXiv:2204.03601v1`), providing the partial-transposition calculus underlying the logarithmic
-entanglement negativity and MPS compression theorems.
+Supports Sections 1, 4, and Appendix A of `EE_EN_TFI_defect.tex` (`arXiv:2204.03601v1`), providing
+the partial-transposition calculus underlying the logarithmic entanglement negativity and MPS
+compression theorems.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -60,94 +65,94 @@ section PartialTranspose
 variable {R m n : Type*}
 
 /-- Partial transposition of a bipartite matrix `Y : Matrix (m × n) (m × n) R` with respect to the
-second tensor factor `n`: `(partialTransposeRight Y) (i₁, i₂) (j₁, j₂) = Y (i₁, j₂) (j₁, i₂)`. -/
-def partialTransposeRight (Y : Matrix (m × n) (m × n) R) : Matrix (m × n) (m × n) R :=
-  Matrix.of fun p q ↦ Y (p.1, q.2) (q.1, p.2)
+second tensor factor `n` (recalled from `PaperLib.Matrix.partialTransposeRight`). -/
+abbrev partialTransposeRight (Y : Matrix (m × n) (m × n) R) : Matrix (m × n) (m × n) R :=
+  PaperLib.Matrix.partialTransposeRight Y
 
 /-- Partial transposition of a bipartite matrix `Y : Matrix (m × n) (m × n) R` with respect to the
-first tensor factor `m`: `(partialTransposeLeft Y) (i₁, i₂) (j₁, j₂) = Y (j₁, i₂) (i₁, j₂)`. -/
-def partialTransposeLeft (Y : Matrix (m × n) (m × n) R) : Matrix (m × n) (m × n) R :=
-  Matrix.of fun p q ↦ Y (q.1, p.2) (p.1, q.2)
+first tensor factor `m` (recalled from `PaperLib.Matrix.partialTransposeLeft`). -/
+abbrev partialTransposeLeft (Y : Matrix (m × n) (m × n) R) : Matrix (m × n) (m × n) R :=
+  PaperLib.Matrix.partialTransposeLeft Y
+
+/-- Definitional equality between `partialTransposeRight` and
+`PaperLib.Matrix.partialTransposeRight`. -/
+theorem partialTransposeRight_eq (Y : Matrix (m × n) (m × n) R) :
+    partialTransposeRight Y = PaperLib.Matrix.partialTransposeRight Y := by rfl
+
+/-- Definitional equality between `partialTransposeLeft` and
+`PaperLib.Matrix.partialTransposeLeft`. -/
+theorem partialTransposeLeft_eq (Y : Matrix (m × n) (m × n) R) :
+    partialTransposeLeft Y = PaperLib.Matrix.partialTransposeLeft Y := by rfl
 
 /-- Definitional expansion of `partialTransposeRight`. -/
 theorem partialTransposeRight_def (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeRight Y = Matrix.of fun p q ↦ Y (p.1, q.2) (q.1, p.2) := by rfl
+    partialTransposeRight Y = Matrix.of fun p q ↦ Y (p.1, q.2) (q.1, p.2) :=
+  PaperLib.Matrix.partialTransposeRight_def Y
 
 /-- Entrywise formula for `partialTransposeRight`. -/
-@[simp, grind =]
 theorem partialTransposeRight_apply (Y : Matrix (m × n) (m × n) R) (p q : m × n) :
-    partialTransposeRight Y p q = Y (p.1, q.2) (q.1, p.2) := by rfl
+    partialTransposeRight Y p q = Y (p.1, q.2) (q.1, p.2) :=
+  PaperLib.Matrix.partialTransposeRight_apply Y p q
 
 /-- Definitional expansion of `partialTransposeLeft`. -/
 theorem partialTransposeLeft_def (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeLeft Y = Matrix.of fun p q ↦ Y (q.1, p.2) (p.1, q.2) := by rfl
+    partialTransposeLeft Y = Matrix.of fun p q ↦ Y (q.1, p.2) (p.1, q.2) :=
+  PaperLib.Matrix.partialTransposeLeft_def Y
 
 /-- Entrywise formula for `partialTransposeLeft`. -/
-@[simp, grind =]
 theorem partialTransposeLeft_apply (Y : Matrix (m × n) (m × n) R) (p q : m × n) :
-    partialTransposeLeft Y p q = Y (q.1, p.2) (p.1, q.2) := by rfl
+    partialTransposeLeft Y p q = Y (q.1, p.2) (p.1, q.2) :=
+  PaperLib.Matrix.partialTransposeLeft_apply Y p q
 
-@[simp]
 theorem partialTransposeRight_zero [Zero R] :
-    partialTransposeRight (0 : Matrix (m × n) (m × n) R) = 0 := by
-  ext; rfl
+    partialTransposeRight (0 : Matrix (m × n) (m × n) R) = 0 :=
+  PaperLib.Matrix.partialTransposeRight_zero
 
-@[simp]
 theorem partialTransposeLeft_zero [Zero R] :
-    partialTransposeLeft (0 : Matrix (m × n) (m × n) R) = 0 := by
-  ext; rfl
+    partialTransposeLeft (0 : Matrix (m × n) (m × n) R) = 0 :=
+  PaperLib.Matrix.partialTransposeLeft_zero
 
-@[simp]
 theorem partialTransposeRight_add [Add R] (Y Z : Matrix (m × n) (m × n) R) :
-    partialTransposeRight (Y + Z) = partialTransposeRight Y + partialTransposeRight Z := by
-  ext; rfl
+    partialTransposeRight (Y + Z) = partialTransposeRight Y + partialTransposeRight Z :=
+  PaperLib.Matrix.partialTransposeRight_add Y Z
 
-@[simp]
 theorem partialTransposeLeft_add [Add R] (Y Z : Matrix (m × n) (m × n) R) :
-    partialTransposeLeft (Y + Z) = partialTransposeLeft Y + partialTransposeLeft Z := by
-  ext; rfl
+    partialTransposeLeft (Y + Z) = partialTransposeLeft Y + partialTransposeLeft Z :=
+  PaperLib.Matrix.partialTransposeLeft_add Y Z
 
-@[simp]
 theorem partialTransposeRight_sub [Sub R] (Y Z : Matrix (m × n) (m × n) R) :
-    partialTransposeRight (Y - Z) = partialTransposeRight Y - partialTransposeRight Z := by
-  ext; rfl
+    partialTransposeRight (Y - Z) = partialTransposeRight Y - partialTransposeRight Z :=
+  PaperLib.Matrix.partialTransposeRight_sub Y Z
 
-@[simp]
 theorem partialTransposeLeft_sub [Sub R] (Y Z : Matrix (m × n) (m × n) R) :
-    partialTransposeLeft (Y - Z) = partialTransposeLeft Y - partialTransposeLeft Z := by
-  ext; rfl
+    partialTransposeLeft (Y - Z) = partialTransposeLeft Y - partialTransposeLeft Z :=
+  PaperLib.Matrix.partialTransposeLeft_sub Y Z
 
-@[simp]
 theorem partialTransposeRight_smul {S : Type*} [SMul S R] (c : S)
     (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeRight (c • Y) = c • partialTransposeRight Y := by
-  ext; rfl
+    partialTransposeRight (c • Y) = c • partialTransposeRight Y :=
+  PaperLib.Matrix.partialTransposeRight_smul c Y
 
-@[simp]
 theorem partialTransposeLeft_smul {S : Type*} [SMul S R] (c : S)
     (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeLeft (c • Y) = c • partialTransposeLeft Y := by
-  ext; rfl
+    partialTransposeLeft (c • Y) = c • partialTransposeLeft Y :=
+  PaperLib.Matrix.partialTransposeLeft_smul c Y
 
-@[simp]
 theorem partialTransposeRight_neg [Neg R] (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeRight (-Y) = -partialTransposeRight Y := by
-  ext; rfl
+    partialTransposeRight (-Y) = -partialTransposeRight Y :=
+  PaperLib.Matrix.partialTransposeRight_neg Y
 
-@[simp]
 theorem partialTransposeLeft_neg [Neg R] (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeLeft (-Y) = -partialTransposeLeft Y := by
-  ext; rfl
+    partialTransposeLeft (-Y) = -partialTransposeLeft Y :=
+  PaperLib.Matrix.partialTransposeLeft_neg Y
 
-@[simp]
 theorem partialTransposeRight_partialTransposeRight (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeRight (partialTransposeRight Y) = Y := by
-  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; rfl
+    partialTransposeRight (partialTransposeRight Y) = Y :=
+  PaperLib.Matrix.partialTransposeRight_partialTransposeRight Y
 
-@[simp]
 theorem partialTransposeLeft_partialTransposeLeft (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeLeft (partialTransposeLeft Y) = Y := by
-  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; rfl
+    partialTransposeLeft (partialTransposeLeft Y) = Y :=
+  PaperLib.Matrix.partialTransposeLeft_partialTransposeLeft Y
 
 /-- Right partial transposition is involutive. -/
 theorem partialTransposeRight_involutive :
@@ -159,47 +164,43 @@ theorem partialTransposeLeft_involutive :
     Function.Involutive (partialTransposeLeft (R := R) (m := m) (n := n)) :=
   partialTransposeLeft_partialTransposeLeft
 
-@[simp]
 theorem transpose_partialTransposeRight (Y : Matrix (m × n) (m × n) R) :
-    (partialTransposeRight Y)ᵀ = partialTransposeLeft Y := by
-  ext; rfl
+    (partialTransposeRight Y)ᵀ = partialTransposeLeft Y :=
+  PaperLib.Matrix.transpose_partialTransposeRight Y
 
-@[simp]
 theorem transpose_partialTransposeLeft (Y : Matrix (m × n) (m × n) R) :
-    (partialTransposeLeft Y)ᵀ = partialTransposeRight Y := by
-  ext; rfl
+    (partialTransposeLeft Y)ᵀ = partialTransposeRight Y :=
+  PaperLib.Matrix.transpose_partialTransposeLeft Y
 
-@[simp]
 theorem partialTransposeRight_transpose (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeRight Yᵀ = partialTransposeLeft Y := by
-  ext; rfl
+    partialTransposeRight Yᵀ = partialTransposeLeft Y :=
+  PaperLib.Matrix.partialTransposeRight_transpose Y
 
-@[simp]
 theorem partialTransposeLeft_transpose (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeLeft Yᵀ = partialTransposeRight Y := by
-  ext; rfl
+    partialTransposeLeft Yᵀ = partialTransposeRight Y :=
+  PaperLib.Matrix.partialTransposeLeft_transpose Y
 
-@[simp]
 theorem partialTransposeLeft_partialTransposeRight (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeLeft (partialTransposeRight Y) = Yᵀ := by
-  ext; rfl
+    partialTransposeLeft (partialTransposeRight Y) = Yᵀ :=
+  PaperLib.Matrix.partialTransposeLeft_partialTransposeRight Y
 
-@[simp]
 theorem partialTransposeRight_partialTransposeLeft (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeRight (partialTransposeLeft Y) = Yᵀ := by
-  ext; rfl
+    partialTransposeRight (partialTransposeLeft Y) = Yᵀ :=
+  PaperLib.Matrix.partialTransposeRight_partialTransposeLeft Y
 
 @[simp]
 theorem partialTransposeRight_submatrix_swap (Y : Matrix (m × n) (m × n) R) :
     partialTransposeRight (Y.submatrix Prod.swap Prod.swap) =
       (partialTransposeLeft Y).submatrix Prod.swap Prod.swap := by
-  ext; rfl
+  ext p q
+  simp [PaperLib.Matrix.partialTransposeRight_apply, PaperLib.Matrix.partialTransposeLeft_apply]
 
 @[simp]
 theorem partialTransposeLeft_submatrix_swap (Y : Matrix (m × n) (m × n) R) :
     partialTransposeLeft (Y.submatrix Prod.swap Prod.swap) =
       (partialTransposeRight Y).submatrix Prod.swap Prod.swap := by
-  ext; rfl
+  ext p q
+  simp [PaperLib.Matrix.partialTransposeLeft_apply, PaperLib.Matrix.partialTransposeRight_apply]
 
 /-- Right partial transposition bundled as an `R`-linear equivalence. -/
 def partialTransposeRightLinearEquiv (R m n : Type*) [Semiring R] :
@@ -259,57 +260,47 @@ theorem partialTransposeLeftLinearEquiv_symm (R m n : Type*) [Semiring R] :
     (partialTransposeLeftLinearEquiv R m n).symm = partialTransposeLeftLinearEquiv R m n := by
   rfl
 
-@[simp]
 theorem trace_partialTransposeRight [AddCommMonoid R] [Fintype m] [Fintype n]
-    (Y : Matrix (m × n) (m × n) R) : (partialTransposeRight Y).trace = Y.trace := by
-  rfl
+    (Y : Matrix (m × n) (m × n) R) : (partialTransposeRight Y).trace = Y.trace :=
+  PaperLib.Matrix.trace_partialTransposeRight Y
 
-@[simp]
 theorem trace_partialTransposeLeft [AddCommMonoid R] [Fintype m] [Fintype n]
-    (Y : Matrix (m × n) (m × n) R) : (partialTransposeLeft Y).trace = Y.trace := by
-  rfl
+    (Y : Matrix (m × n) (m × n) R) : (partialTransposeLeft Y).trace = Y.trace :=
+  PaperLib.Matrix.trace_partialTransposeLeft Y
 
-@[simp]
 theorem partialTransposeRight_kronecker [Mul R] (A : Matrix m m R) (B : Matrix n n R) :
-    partialTransposeRight (A ⊗ₖ B) = A ⊗ₖ Bᵀ := by
-  ext; rfl
+    partialTransposeRight (A ⊗ₖ B) = A ⊗ₖ Bᵀ :=
+  PaperLib.Matrix.partialTransposeRight_kronecker A B
 
-@[simp]
 theorem partialTransposeLeft_kronecker [Mul R] (A : Matrix m m R) (B : Matrix n n R) :
-    partialTransposeLeft (A ⊗ₖ B) = Aᵀ ⊗ₖ B := by
-  ext; rfl
+    partialTransposeLeft (A ⊗ₖ B) = Aᵀ ⊗ₖ B :=
+  PaperLib.Matrix.partialTransposeLeft_kronecker A B
 
-@[simp]
 theorem partialTransposeRight_one [Zero R] [One R] [DecidableEq m] [DecidableEq n] :
-    partialTransposeRight (1 : Matrix (m × n) (m × n) R) = 1 := by
-  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  by_cases h : i₂ = j₂ <;> simp [Matrix.one_apply, h, eq_comm]
+    partialTransposeRight (1 : Matrix (m × n) (m × n) R) = 1 :=
+  PaperLib.Matrix.partialTransposeRight_one
 
-@[simp]
 theorem partialTransposeLeft_one [Zero R] [One R] [DecidableEq m] [DecidableEq n] :
-    partialTransposeLeft (1 : Matrix (m × n) (m × n) R) = 1 := by
-  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  by_cases h : i₁ = j₁ <;> simp [Matrix.one_apply, h, eq_comm]
+    partialTransposeLeft (1 : Matrix (m × n) (m × n) R) = 1 :=
+  PaperLib.Matrix.partialTransposeLeft_one
 
-@[simp]
 theorem partialTransposeRight_conjTranspose [Star R] (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeRight Yᴴ = (partialTransposeRight Y)ᴴ := by
-  ext; rfl
+    partialTransposeRight Yᴴ = (partialTransposeRight Y)ᴴ :=
+  PaperLib.Matrix.partialTransposeRight_conjTranspose Y
 
-@[simp]
 theorem partialTransposeLeft_conjTranspose [Star R] (Y : Matrix (m × n) (m × n) R) :
-    partialTransposeLeft Yᴴ = (partialTransposeLeft Y)ᴴ := by
-  ext; rfl
+    partialTransposeLeft Yᴴ = (partialTransposeLeft Y)ᴴ :=
+  PaperLib.Matrix.partialTransposeLeft_conjTranspose Y
 
 /-- Right partial transposition preserves Hermiticity. -/
 theorem isHermitian_partialTransposeRight [Star R] {Y : Matrix (m × n) (m × n) R}
-    (hY : Y.IsHermitian) : (partialTransposeRight Y).IsHermitian := by
-  rw [IsHermitian, ← partialTransposeRight_conjTranspose, hY.eq]
+    (hY : Y.IsHermitian) : (partialTransposeRight Y).IsHermitian :=
+  PaperLib.Matrix.isHermitian_partialTransposeRight_iff.mpr hY
 
 /-- Left partial transposition preserves Hermiticity. -/
 theorem isHermitian_partialTransposeLeft [Star R] {Y : Matrix (m × n) (m × n) R}
-    (hY : Y.IsHermitian) : (partialTransposeLeft Y).IsHermitian := by
-  rw [IsHermitian, ← partialTransposeLeft_conjTranspose, hY.eq]
+    (hY : Y.IsHermitian) : (partialTransposeLeft Y).IsHermitian :=
+  PaperLib.Matrix.isHermitian_partialTransposeLeft_iff.mpr hY
 
 /-- For Hermitian `Y`, `(partialTransposeRight Y)ᴴ = partialTransposeRight Y`. -/
 theorem conjTranspose_partialTransposeRight_of_isHermitian [Star R] {Y : Matrix (m × n) (m × n) R}
@@ -329,8 +320,9 @@ theorem map_star_partialTransposeRight_of_isHermitian [Star R] {Y : Matrix (m ×
     (hY : Y.IsHermitian) :
     (partialTransposeRight Y).map star = partialTransposeLeft Y := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  simpa only [map_apply, partialTransposeRight_apply, partialTransposeLeft_apply,
-    conjTranspose_apply] using congr_fun₂ hY.eq (j₁, i₂) (i₁, j₂)
+  simpa only [map_apply, PaperLib.Matrix.partialTransposeRight_apply,
+    PaperLib.Matrix.partialTransposeLeft_apply, conjTranspose_apply] using
+    congr_fun₂ hY.eq (j₁, i₂) (i₁, j₂)
 
 /-- For Hermitian `Y`, entrywise star conjugation of `partialTransposeLeft Y` equals
 `partialTransposeRight Y`. -/
@@ -338,80 +330,53 @@ theorem map_star_partialTransposeLeft_of_isHermitian [Star R] {Y : Matrix (m × 
     (hY : Y.IsHermitian) :
     (partialTransposeLeft Y).map star = partialTransposeRight Y := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  simpa only [map_apply, partialTransposeLeft_apply, partialTransposeRight_apply,
-    conjTranspose_apply] using congr_fun₂ hY.eq (i₁, j₂) (j₁, i₂)
-
-private def prodSwapInner (m n : Type*) : (m × n) × (m × n) ≃ (m × n) × (m × n) where
-  toFun x := ((x.1.1, x.2.2), (x.2.1, x.1.2))
-  invFun x := ((x.1.1, x.2.2), (x.2.1, x.1.2))
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-private def prodSwapOuter (m n : Type*) : (m × n) × (m × n) ≃ (m × n) × (m × n) where
-  toFun x := ((x.2.1, x.1.2), (x.1.1, x.2.2))
-  invFun x := ((x.2.1, x.1.2), (x.1.1, x.2.2))
-  left_inv _ := rfl
-  right_inv _ := rfl
+  simpa only [map_apply, PaperLib.Matrix.partialTransposeLeft_apply,
+    PaperLib.Matrix.partialTransposeRight_apply, conjTranspose_apply] using
+    congr_fun₂ hY.eq (i₁, j₂) (j₁, i₂)
 
 /-- Bimodule action of two-sided Kronecker multiplication under right partial transposition:
-`partialTransposeRight ((A ⊗ₖ B) * Y * (C ⊗ₖ D)) = (A ⊗ₖ Dᵀ) * partialTransposeRight Y * (C ⊗ₖ Bᵀ)`.
--/
+`partialTransposeRight ((A ⊗ₖ B) * Y * (C ⊗ₖ D)) =`
+`(A ⊗ₖ Dᵀ) * partialTransposeRight Y * (C ⊗ₖ Bᵀ)`. -/
 theorem partialTransposeRight_kronecker_mul {m' n' : Type*} [CommSemiring R]
     [Fintype m] [Fintype n]
     (A : Matrix m' m R) (B : Matrix n' n R) (Y : Matrix (m × n) (m × n) R)
     (C : Matrix m m' R) (D : Matrix n n' R) :
     partialTransposeRight ((A ⊗ₖ B) * Y * (C ⊗ₖ D)) =
       (A ⊗ₖ Dᵀ) * partialTransposeRight Y * (C ⊗ₖ Bᵀ) := by
-  ext ⟨i', l'⟩ ⟨k', j'⟩
-  simp only [partialTransposeRight_apply, Matrix.mul_apply,
-    Finset.sum_mul, ← Fintype.sum_prod_type']
-  refine Fintype.sum_equiv (prodSwapInner m n) _ _ fun ⟨⟨a, b⟩, ⟨c, d⟩⟩ ↦ ?_
-  simp only [prodSwapInner, Equiv.coe_fn_mk, kronecker_apply, transpose_apply]
-  ring
+  simpa only [PaperLib.Matrix.partialTransposeRightRect_eq_partialTransposeRight] using
+    PaperLib.Matrix.partialTransposeRightRect_mul_kronecker A B Y C D
 
 /-- Bimodule action of two-sided Kronecker multiplication under left partial transposition:
-`partialTransposeLeft ((A ⊗ₖ B) * Y * (C ⊗ₖ D)) = (Cᵀ ⊗ₖ B) * partialTransposeLeft Y * (Aᵀ ⊗ₖ D)`.
--/
+`partialTransposeLeft ((A ⊗ₖ B) * Y * (C ⊗ₖ D)) =`
+`(Cᵀ ⊗ₖ B) * partialTransposeLeft Y * (Aᵀ ⊗ₖ D)`. -/
 theorem partialTransposeLeft_kronecker_mul {m' n' : Type*} [CommSemiring R]
     [Fintype m] [Fintype n]
     (A : Matrix m' m R) (B : Matrix n' n R) (Y : Matrix (m × n) (m × n) R)
     (C : Matrix m m' R) (D : Matrix n n' R) :
     partialTransposeLeft ((A ⊗ₖ B) * Y * (C ⊗ₖ D)) =
       (Cᵀ ⊗ₖ B) * partialTransposeLeft Y * (Aᵀ ⊗ₖ D) := by
-  ext ⟨k', l'⟩ ⟨i', j'⟩
-  simp only [partialTransposeLeft_apply, Matrix.mul_apply,
-    Finset.sum_mul, ← Fintype.sum_prod_type']
-  refine Fintype.sum_equiv (prodSwapOuter m n) _ _ fun ⟨⟨a, b⟩, ⟨c, d⟩⟩ ↦ ?_
-  simp only [prodSwapOuter, Equiv.coe_fn_mk, kronecker_apply, transpose_apply]
-  ring
+  simpa only [PaperLib.Matrix.partialTransposeLeftRect_eq_partialTransposeLeft] using
+    PaperLib.Matrix.partialTransposeLeftRect_mul_kronecker A B Y C D
 
-@[simp]
 theorem partialTraceRight_partialTransposeRight [AddCommMonoid R] [Fintype n]
     (Y : Matrix (m × n) (m × n) R) :
-    partialTraceRight (partialTransposeRight Y) = partialTraceRight Y := by
-  ext i j
-  simp [partialTraceRight_apply]
+    partialTraceRight (partialTransposeRight Y) = partialTraceRight Y :=
+  PaperLib.Matrix.partialTraceRight_partialTransposeRight Y
 
-@[simp]
 theorem partialTraceLeft_partialTransposeRight [AddCommMonoid R] [Fintype m]
     (Y : Matrix (m × n) (m × n) R) :
-    partialTraceLeft (partialTransposeRight Y) = (partialTraceLeft Y)ᵀ := by
-  ext i j
-  simp [partialTraceLeft_apply]
+    partialTraceLeft (partialTransposeRight Y) = (partialTraceLeft Y)ᵀ :=
+  PaperLib.Matrix.partialTraceLeft_partialTransposeRight Y
 
-@[simp]
 theorem partialTraceRight_partialTransposeLeft [AddCommMonoid R] [Fintype n]
     (Y : Matrix (m × n) (m × n) R) :
-    partialTraceRight (partialTransposeLeft Y) = (partialTraceRight Y)ᵀ := by
-  ext i j
-  simp [partialTraceRight_apply]
+    partialTraceRight (partialTransposeLeft Y) = (partialTraceRight Y)ᵀ :=
+  PaperLib.Matrix.partialTraceRight_partialTransposeLeft Y
 
-@[simp]
 theorem partialTraceLeft_partialTransposeLeft [AddCommMonoid R] [Fintype m]
     (Y : Matrix (m × n) (m × n) R) :
-    partialTraceLeft (partialTransposeLeft Y) = partialTraceLeft Y := by
-  ext i j
-  simp [partialTraceLeft_apply]
+    partialTraceLeft (partialTransposeLeft Y) = partialTraceLeft Y :=
+  PaperLib.Matrix.partialTraceLeft_partialTransposeLeft Y
 
 end PartialTranspose
 

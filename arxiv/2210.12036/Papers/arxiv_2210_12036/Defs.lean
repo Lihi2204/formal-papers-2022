@@ -34,7 +34,7 @@ Section 1.2 (`main.tex:95-109`) of Guilherme D. da Fonseca, Yan Gerard, and Bast
   restriction to active degree-`≥ 1` vertices.
 * The four problem versions (`IsMultigraphOn`, `IsMonochromaticMatchingOn`,
   `IsRedBlueMatchingOn`, `IsTSPTourOn`), general segment properties (`SegmentVersion`), and
-  extremal flip-sequence lengths `D_Π(n)` (`maxFlipLength`, `D_G`, `D_MM`, `D_RB`, `D_TSP`),
+  extremal flip-sequence lengths `D_Π(n)` (`maxFlipLength`, `dG`, `dMM`, `dRB`, `dTSP`),
   together with Van Leeuwen's `n³` upper bound (`flipSequence_length_le_cube`) establishing
   `BddAbove` for `sSup` and property monotonicity `maxFlipLength_mono`.
 -/
@@ -363,7 +363,11 @@ theorem FlipSequence.distinctFlipSets_eq {P : Finset Plane} {m : ℕ}
     (seq : FlipSequence P m) [DecidableEq (Finset (Sym2 Plane))] :
     seq.distinctFlipSets = Finset.univ.image (fun i : Fin m ↦ (seq.flips i).segmentSet) := by
   unfold FlipSequence.distinctFlipSets
-  congr!
+  refine Finset.ext fun F ↦ ?_
+  have h1 : F ∈ Finset.univ.image (fun i : Fin m ↦ (seq.flips i).segmentSet) ↔
+      ∃ i : Fin m, (seq.flips i).segmentSet = F := by simp
+  rw [h1]
+  simp
 
 /-- Number of distinct flips in a flip sequence (`main.tex:230`). -/
 noncomputable def FlipSequence.distinctFlipCount {P : Finset Plane} {m : ℕ}
@@ -1006,17 +1010,17 @@ def tspVersion (n : ℕ) : SegmentVersion n where
     exact hM.isMultigraphOn
 
 /-- Maximum flip-sequence length `D_G(n)` in the multigraph version (`main.tex:27, 108`). -/
-noncomputable def D_G (n : ℕ) : ℕ := maxFlipLength (multigraphVersion n)
+noncomputable def dG (n : ℕ) : ℕ := maxFlipLength (multigraphVersion n)
 
 /-- Maximum flip-sequence length `D_MM(n)` in the monochromatic matching version
 (`main.tex:26, 64`). -/
-noncomputable def D_MM (n : ℕ) : ℕ := maxFlipLength (monochromaticMatchingVersion n)
+noncomputable def dMM (n : ℕ) : ℕ := maxFlipLength (monochromaticMatchingVersion n)
 
 /-- Maximum flip-sequence length `D_RB(n)` in the red-blue matching version (`main.tex:25, 67`). -/
-noncomputable def D_RB (n : ℕ) : ℕ := maxFlipLength (redBlueMatchingVersion n)
+noncomputable def dRB (n : ℕ) : ℕ := maxFlipLength (redBlueMatchingVersion n)
 
 /-- Maximum flip-sequence length `D_TSP(n)` in the TSP tour version (`main.tex:24, 58`). -/
-noncomputable def D_TSP (n : ℕ) : ℕ := maxFlipLength (tspVersion n)
+noncomputable def dTSP (n : ℕ) : ℕ := maxFlipLength (tspVersion n)
 
 /-- Every valid flip sequence for any `V : SegmentVersion n` yields general-position `P` and
 `IsMultigraphOn P n` at every step. -/
@@ -1027,37 +1031,37 @@ theorem ValidVersionSeq.to_multigraph_states {n : ℕ} {V : SegmentVersion n}
   rcases h with ⟨hgp, S, hadm, hst⟩
   exact ⟨hgp, fun k ↦ V.to_multigraph hadm (hst k)⟩
 
-/-- Lower bound witness rule for `D_G n`. -/
+/-- Lower bound witness rule for `dG n`. -/
 theorem le_D_G {n m : ℕ} {P : Finset Plane} (seq : FlipSequence P m)
     (hgp : EuclideanSpace.InAffineGeneralPosition (P : Set Plane))
     (hst : ∀ k : Fin (m + 1), IsMultigraphOn P n (seq.states k)) :
-    m ≤ D_G n :=
+    m ≤ dG n :=
   le_maxFlipLength ⟨hgp, { M | IsMultigraphOn P n M }, rfl, hst⟩
 
-/-- Upper-bound elimination rule for `D_G n`. -/
+/-- Upper-bound elimination rule for `dG n`. -/
 theorem D_G_le_of_forall {n B : ℕ}
     (h : ∀ {P : Finset Plane} {m : ℕ} (seq : FlipSequence P m),
       EuclideanSpace.InAffineGeneralPosition (P : Set Plane) →
       (∀ k : Fin (m + 1), IsMultigraphOn P n (seq.states k)) → m ≤ B) :
-    D_G n ≤ B := by
+    dG n ≤ B := by
   refine maxFlipLength_le_of_forall fun {P m} seq ⟨hgp, S, hadm, hst⟩ ↦ ?_
   change S = { M | IsMultigraphOn P n M } at hadm
   subst hadm
   exact h seq hgp hst
 
-/-- Lower bound witness rule for `D_MM n`. -/
+/-- Lower bound witness rule for `dMM n`. -/
 theorem le_D_MM {n m : ℕ} {P : Finset Plane} (seq : FlipSequence P m)
     (hgp : EuclideanSpace.InAffineGeneralPosition (P : Set Plane))
     (hst : ∀ k : Fin (m + 1), IsMonochromaticMatchingOn P n (seq.states k)) :
-    m ≤ D_MM n :=
+    m ≤ dMM n :=
   le_maxFlipLength ⟨hgp, { M | IsMonochromaticMatchingOn P n M }, rfl, hst⟩
 
-/-- Upper-bound elimination rule for `D_MM n`. -/
+/-- Upper-bound elimination rule for `dMM n`. -/
 theorem D_MM_le_of_forall {n B : ℕ}
     (h : ∀ {P : Finset Plane} {m : ℕ} (seq : FlipSequence P m),
       EuclideanSpace.InAffineGeneralPosition (P : Set Plane) →
       (∀ k : Fin (m + 1), IsMonochromaticMatchingOn P n (seq.states k)) → m ≤ B) :
-    D_MM n ≤ B := by
+    dMM n ≤ B := by
   refine maxFlipLength_le_of_forall fun {P m} seq ⟨hgp, S, hadm, hst⟩ ↦ ?_
   change S = { M | IsMonochromaticMatchingOn P n M } at hadm
   subst hadm
@@ -1082,66 +1086,66 @@ theorem mem_redBlueMatchingVersion_instances (R B : Finset Plane) (n : ℕ) [Dec
   dsimp [redBlueMatchingVersion]
   exact ⟨R, B, by ext x; simp, rfl⟩
 
-/-- Lower bound witness rule for `D_RB n`. -/
+/-- Lower bound witness rule for `dRB n`. -/
 theorem le_D_RB {n m : ℕ} {R B : Finset Plane} [DecidableEq Plane]
     (seq : FlipSequence (R ∪ B) m)
     (hgp : EuclideanSpace.InAffineGeneralPosition ((R ∪ B : Finset Plane) : Set Plane))
     (hst : ∀ k : Fin (m + 1), IsRedBlueMatchingOn R B n (seq.states k)) :
-    m ≤ D_RB n :=
+    m ≤ dRB n :=
   le_maxFlipLength
     ⟨hgp, { M | IsRedBlueMatchingOn R B n M }, mem_redBlueMatchingVersion_instances R B n, hst⟩
 
-/-- Upper-bound elimination rule for `D_RB n`. -/
+/-- Upper-bound elimination rule for `dRB n`. -/
 theorem D_RB_le_of_forall {n K : ℕ}
     (h : ∀ {P R B : Finset Plane} {m : ℕ} (seq : FlipSequence P m),
       R ∪ B = P →
       EuclideanSpace.InAffineGeneralPosition (P : Set Plane) →
       (∀ k : Fin (m + 1), IsRedBlueMatchingOn R B n (seq.states k)) → m ≤ K) :
-    D_RB n ≤ K := by
+    dRB n ≤ K := by
   refine maxFlipLength_le_of_forall fun {P m} seq ⟨hgp, S, hadm, hst⟩ ↦ ?_
   rcases hadm with ⟨R, B, hRB, hS⟩
   dsimp only at hRB hS
   subst hS
   exact h seq hRB hgp hst
 
-/-- Lower bound witness rule for `D_TSP n`. -/
+/-- Lower bound witness rule for `dTSP n`. -/
 theorem le_D_TSP {n m : ℕ} {P : Finset Plane} (seq : FlipSequence P m)
     (hgp : EuclideanSpace.InAffineGeneralPosition (P : Set Plane))
     (hst : ∀ k : Fin (m + 1), IsTSPTourOn P n (seq.states k)) :
-    m ≤ D_TSP n :=
+    m ≤ dTSP n :=
   le_maxFlipLength ⟨hgp, { M | IsTSPTourOn P n M }, rfl, hst⟩
 
-/-- Upper-bound elimination rule for `D_TSP n`. -/
+/-- Upper-bound elimination rule for `dTSP n`. -/
 theorem D_TSP_le_of_forall {n B : ℕ}
     (h : ∀ {P : Finset Plane} {m : ℕ} (seq : FlipSequence P m),
       EuclideanSpace.InAffineGeneralPosition (P : Set Plane) →
       (∀ k : Fin (m + 1), IsTSPTourOn P n (seq.states k)) → m ≤ B) :
-    D_TSP n ≤ B := by
+    dTSP n ≤ B := by
   refine maxFlipLength_le_of_forall fun {P m} seq ⟨hgp, S, hadm, hst⟩ ↦ ?_
   change S = { M | IsTSPTourOn P n M } at hadm
   subst hadm
   exact h seq hgp hst
 
-/-- Right-side inclusion inequality `D_MM n ≤ D_G n` (`main.tex:127`). -/
-theorem D_MM_le_D_G (n : ℕ) : D_MM n ≤ D_G n := by
-  unfold D_MM D_G
+/-- Right-side inclusion inequality `dMM n ≤ dG n` (`main.tex:127`). -/
+theorem D_MM_le_D_G (n : ℕ) : dMM n ≤ dG n := by
+  unfold dMM dG
   refine maxFlipLength_mono fun {P S₁} h₁ ↦ ?_
   change S₁ = { M | IsMonochromaticMatchingOn P n M } at h₁
   subst h₁
   exact ⟨{ M | IsMultigraphOn P n M }, rfl, fun _ hM ↦ hM.1⟩
 
-/-- Right-side inclusion inequality `D_RB n ≤ D_MM n` (`main.tex:121, 127`). -/
-theorem D_RB_le_D_MM (n : ℕ) : D_RB n ≤ D_MM n := by
-  unfold D_RB D_MM
+/-- Right-side inclusion inequality `dRB n ≤ dMM n` (`main.tex:121, 127`). -/
+theorem D_RB_le_D_MM (n : ℕ) : dRB n ≤ dMM n := by
+  unfold dRB dMM
   refine maxFlipLength_mono fun {P S₁} ⟨R, B, hRB, hS₁⟩ ↦ ?_
   dsimp only at hRB hS₁
   subst hS₁
   subst hRB
   exact ⟨{ M | IsMonochromaticMatchingOn (R ∪ B) n M }, rfl, fun _ hM ↦ hM.2.2.2.1⟩
 
-/-- Right-side inclusion inequality `D_TSP n ≤ D_G n` (`main.tex:127`). -/
-theorem D_TSP_le_D_G (n : ℕ) : D_TSP n ≤ D_G n := by
-  unfold D_TSP D_G
+/-- Right-side inclusion inequality `dTSP n ≤ dG n` (`main.tex:127`). -/
+theorem D_TSP_le_D_G (n : ℕ) : dTSP n ≤ dG n := by
+  unfold dTSP dG
   refine maxFlipLength_mono fun {P S₁} h₁ ↦ ?_
   change S₁ = { M | IsTSPTourOn P n M } at h₁
   subst h₁

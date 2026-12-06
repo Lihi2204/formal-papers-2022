@@ -10,14 +10,14 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Geometry.Complex.KahlerRicci.Einstein
 public import PaperLib.Geometry.Complex.ProjectiveSpace
-public import PaperLib.Geometry.ComplexGeometricAnalysis.KahlerRicci.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Papers.arxiv_2201_13225.FubiniStudyRicci
-public import Papers.arxiv_2201_13225.ProskuryakovDeterminant
 
 import PaperLib.Geometry.ComplexGeometricAnalysis.KahlerCoords
 import Mathlib.Tactic.NormNum
+import Papers.arxiv_2201_13225.ProskuryakovDeterminant
 
 /-!
 # Source Discrepancy Witnesses for `arXiv:2201.13225v1`
@@ -107,10 +107,11 @@ theorem preprintSpecialization_ne_fubiniStudyHermitianMatrix :
 only for constant `n + 1`, so any `r ≠ n` fails `(r + 1)`-Einsteinness. -/
 theorem not_isKahlerEinstein_of_ne_nat_add_one {n : ℕ} (hn : 1 ≤ n) {r : ℝ}
     (hr : r ≠ (n : ℝ)) :
-    ¬ (TauCeti.isKahler_fubiniStudyKahlerForm n).IsKahlerEinstein (r + 1) := by
+    ¬ PaperLib.Geometry.Complex.IsKahlerEinstein
+        (TauCeti.isKahler_fubiniStudyKahlerForm n) (r + 1) := by
   intro hKE
   have hKE_n := isKahlerEinstein_fubiniStudyKahlerForm n
-  rw [TauCeti.SmoothTwoForm.IsKahler.isKahlerEinstein_iff] at hKE hKE_n
+  rw [PaperLib.Geometry.Complex.isKahlerEinstein_iff] at hKE hKE_n
   let p := TauCeti.fubiniStudyBasepoint n
   let v : TangentSpace 𝓘(ℝ, Fin n → ℂ) p :=
     mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, Fin n → ℂ) (Projectivization.affineChart (K := ℂ) 0).symm 0

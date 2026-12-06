@@ -15,12 +15,12 @@ public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Topology.Algebra.Order.Floor
 public import Mathlib.Topology.Order.Basic
-public import Mathlib.Topology.Order.LeftRightLim
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Order.LeftRightLim
 
 /-!
 # Nested Floor Functions and Left-Hand Limits
@@ -68,7 +68,7 @@ $k \in \mathbb{Z}^+ \setminus \{1\}$). See `README.md#formalization-notes` for b
 cases at $k = 1$ in Section 3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_16333
 
@@ -80,62 +80,72 @@ open Filter Topology
 $f_n(x) = \lfloor x \lfloor x \cdots \lfloor x \rfloor \cdots \rfloor \rfloor$
 for $n \ge 1$, with base value $f_0(x) = 1$ so that
 $f_{n+1}(x) = \lfloor x \cdot f_n(x) \rfloor$ holds for every $n \in \mathbb{N}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def nestedFloor : ℕ → ℝ → ℤ
   | 0, _ => 1
   | n + 1, x => ⌊x * (nestedFloor n x : ℝ)⌋
 
 /-- Real-valued coercion $x \mapsto (f_n(x) : \mathbb{R})$ of the $n$-fold nested floor
 function. -/
+@[nolint defsWithUnderscore]
 noncomputable def nestedFloorReal (n : ℕ) (x : ℝ) : ℝ :=
   (nestedFloor n x : ℝ)
 
 /-- The $m$-power $n$-fold nested floor function
 $f_{n,m}(x) = \lfloor x^m \lfloor x^m \cdots \lfloor x^m \rfloor \cdots \rfloor \rfloor$
 for $n \ge 1$, with base value $f_{0,m}(x) = 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def nestedPowFloor (m : ℕ) : ℕ → ℝ → ℤ
   | 0, _ => 1
   | n + 1, x => ⌊x ^ m * (nestedPowFloor m n x : ℝ)⌋
 
 /-- Real-valued coercion of the $m$-power $n$-fold nested floor function. -/
+@[nolint defsWithUnderscore]
 noncomputable def nestedPowFloorReal (m n : ℕ) (x : ℝ) : ℝ :=
   (nestedPowFloor m n x : ℝ)
 
 /-- The set $P(f_n)$ of discontinuity points of $f_n$ over the domain $x \ge 1$. -/
+@[nolint defsWithUnderscore]
 def discontSet (n : ℕ) : Set ℝ :=
   {x : ℝ | 1 ≤ x ∧ ¬ ContinuousAt (nestedFloorReal n) x}
 
 /-- The set $P(a, b, f_n) = P(f_n) \cap [a, b)$ of discontinuity points of $f_n$ in $[a, b)$
 over the domain $x \ge 1$. -/
+@[nolint defsWithUnderscore]
 def discontSetIco (a b : ℝ) (n : ℕ) : Set ℝ :=
   discontSet n ∩ Set.Ico a b
 
 /-- The signed jump $J(c, f) = \lim_{x \to c^+} f(x) - \lim_{x \to c^-} f(x)$ of a function
 $f : \mathbb{R} \to \mathbb{R}$ at $c$. -/
+@[nolint defsWithUnderscore]
 noncomputable def jump (f : ℝ → ℝ) (c : ℝ) : ℝ :=
   limUnder (𝓝[>] c) f - limUnder (𝓝[<] c) f
 
 /-- The jump length $|J(c, f)| = |\lim_{x \to c^+} f(x) - \lim_{x \to c^-} f(x)|$ at $c$. -/
+@[nolint defsWithUnderscore]
 noncomputable def jumpLength (f : ℝ → ℝ) (c : ℝ) : ℝ :=
   |jump f c|
 
 /-! ### Basic unfolding and API lemmas -/
 
-theorem nestedFloor_zero_def (x : ℝ) : nestedFloor 0 x = 1 := rfl
+theorem nestedFloor_zero_def (x : ℝ) : nestedFloor 0 x = 1 := by rfl
 
 theorem nestedFloor_succ_def (n : ℕ) (x : ℝ) :
-    nestedFloor (n + 1) x = ⌊x * (nestedFloor n x : ℝ)⌋ := rfl
+    nestedFloor (n + 1) x = ⌊x * (nestedFloor n x : ℝ)⌋ := by rfl
 
 @[simp]
-theorem nestedFloor_zero (x : ℝ) : nestedFloor 0 x = 1 := rfl
+theorem nestedFloor_zero (x : ℝ) : nestedFloor 0 x = 1 :=
+  nestedFloor_zero_def x
 
 @[simp]
 theorem nestedFloor_succ (n : ℕ) (x : ℝ) :
-    nestedFloor (n + 1) x = ⌊x * (nestedFloor n x : ℝ)⌋ := rfl
+    nestedFloor (n + 1) x = ⌊x * (nestedFloor n x : ℝ)⌋ :=
+  nestedFloor_succ_def n x
 
 theorem nestedFloor_one (x : ℝ) : nestedFloor 1 x = ⌊x⌋ := by
   simp [nestedFloor_succ]
 
-theorem nestedFloorReal_def (n : ℕ) (x : ℝ) : nestedFloorReal n x = (nestedFloor n x : ℝ) := rfl
+theorem nestedFloorReal_def (n : ℕ) (x : ℝ) : nestedFloorReal n x = (nestedFloor n x : ℝ) := by rfl
 
 @[simp]
 theorem nestedFloorReal_zero (x : ℝ) : nestedFloorReal 0 x = 1 := by
@@ -146,23 +156,23 @@ theorem nestedFloorReal_one (x : ℝ) : nestedFloorReal 1 x = (⌊x⌋ : ℝ) :=
 
 @[simp]
 theorem nestedFloorReal_succ (n : ℕ) (x : ℝ) :
-    nestedFloorReal (n + 1) x = (⌊x * nestedFloorReal n x⌋ : ℝ) := rfl
+    nestedFloorReal (n + 1) x = (⌊x * nestedFloorReal n x⌋ : ℝ) := by
+  simp [nestedFloorReal_def, nestedFloor_succ]
 
-@[simp]
-theorem nestedPowFloor_zero (m : ℕ) (x : ℝ) : nestedPowFloor m 0 x = 1 := rfl
+theorem nestedPowFloor_zero (m : ℕ) (x : ℝ) : nestedPowFloor m 0 x = 1 := by rfl
 
 @[simp]
 theorem nestedPowFloor_succ (m n : ℕ) (x : ℝ) :
-    nestedPowFloor m (n + 1) x = ⌊x ^ m * (nestedPowFloor m n x : ℝ)⌋ := rfl
+    nestedPowFloor m (n + 1) x = ⌊x ^ m * (nestedPowFloor m n x : ℝ)⌋ := by rfl
 
 theorem nestedPowFloorReal_def (m n : ℕ) (x : ℝ) :
-    nestedPowFloorReal m n x = (nestedPowFloor m n x : ℝ) := rfl
+    nestedPowFloorReal m n x = (nestedPowFloor m n x : ℝ) := by rfl
 
 @[simp]
 theorem nestedPowFloor_eq_nestedFloor_pow (m n : ℕ) (x : ℝ) :
     nestedPowFloor m n x = nestedFloor n (x ^ m) := by
   induction n with
-  | zero => simp
+  | zero => simp [nestedPowFloor_zero]
   | succ n ih => simp [ih]
 
 @[simp]
@@ -171,16 +181,13 @@ theorem nestedPowFloorReal_eq_nestedFloorReal_pow (m n : ℕ) (x : ℝ) :
   simp [nestedPowFloorReal_def, nestedFloorReal_def]
 
 theorem mem_discontSet_iff {n : ℕ} {x : ℝ} :
-    x ∈ discontSet n ↔ 1 ≤ x ∧ ¬ ContinuousAt (nestedFloorReal n) x :=
-  Iff.rfl
+    x ∈ discontSet n ↔ 1 ≤ x ∧ ¬ ContinuousAt (nestedFloorReal n) x := by rfl
 
 theorem mem_discontSetIco_iff {a b : ℝ} {n : ℕ} {x : ℝ} :
-    x ∈ discontSetIco a b n ↔ x ∈ discontSet n ∧ a ≤ x ∧ x < b :=
-  Iff.rfl
+    x ∈ discontSetIco a b n ↔ x ∈ discontSet n ∧ a ≤ x ∧ x < b := by rfl
 
 theorem discontSetIco_eq_inter (a b : ℝ) (n : ℕ) :
-    discontSetIco a b n = discontSet n ∩ Set.Ico a b :=
-  rfl
+    discontSetIco a b n = discontSet n ∩ Set.Ico a b := by rfl
 
 /-- Compute `jump` from explicit left-hand and right-hand limits. -/
 theorem jump_eq_of_tendsto {f : ℝ → ℝ} {c L₁ L₂ : ℝ}

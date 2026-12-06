@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 Proof that the energy- and amplitude-parametrized characteristic oscillation periods
 `energyPeriod d` and `ampPeriod d` are real-analytic on `(0, ∞)` and `(0, 1 / d)` for `d ≥ 2`,
 that `(ampPeriod d)'` has only finitely many zeros on any compact subinterval of `(0, 1 / d)`
-when `d ≠ 4` (`\label{MT}` / Section 5 of Olga S. Rozanova, *On the behavior of multidimensional
+when `d ≠ 4` (Theorem 1 / Section 5 of Olga S. Rozanova, *On the behavior of multidimensional
 radially symmetric solutions of the repulsive Euler-Poisson equations*, `arXiv:2201.11099v2`), and
 existence of a positive turning-point radius `r₀ > 0` with `(ampPeriod d)'(G_+(r₀)) ≠ 0` for
 non-simple-wave initial data.
@@ -53,7 +53,7 @@ non-simple-wave initial data.
 
 ## Source correspondence
 
-Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 5 proof of Theorem `\label{MT}`
+Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 5 proof of Theorem 1
 (analyticity and non-constancy of the period `T(G_+)` for `d ≥ 2`, `d ≠ 4`, lines 709–930).
 
 ## Formalization Notes

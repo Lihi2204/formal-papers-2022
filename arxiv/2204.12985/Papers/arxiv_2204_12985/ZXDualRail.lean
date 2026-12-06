@@ -416,6 +416,12 @@ $\bra{1,1}$ on both output modes. -/
 noncomputable def qTwoModeHOM (a b c d : ℂ) : qpathMode ⊗ qpathMode ⟶ 𝟙_ QPath :=
   twoModeBipartite a b c d ≫ (qBra 1 ⊗ₘ qBra 1) ≫ (λ_ (𝟙_ QPath)).hom
 
+/-- Factorization of `qTwoModeHOM` into `twoModeBipartite` and single-photon detectors. -/
+theorem qTwoModeHOM_eq (a b c d : ℂ) :
+    qTwoModeHOM a b c d =
+      twoModeBipartite a b c d ≫ (qBra 1 ⊗ₘ qBra 1) ≫ (λ_ (𝟙_ QPath)).hom := by
+  unfold qTwoModeHOM; rfl
+
 /-- Typed `ModuleCat` image of `qTwoModeHOM a b c d`. -/
 @[expose] noncomputable def bTwoModeHOM (a b c d : ℂ) : BQubit ⟶ 𝟙_ (ModuleCat.{0} ℂ) :=
   qpathBosonicInterp.map (qTwoModeHOM a b c d)
@@ -999,6 +1005,9 @@ in `QPath`. -/
 @[expose] noncomputable def dualRailKetPlus : 𝟙_ QPath ⟶ dualRailQubit :=
   qKet 1 ≫ qDelta
 
+/-- Explicit generator factorization of `dualRailKetPlus`. -/
+theorem dualRailKetPlus_eq : dualRailKetPlus = qKet 1 ≫ qDelta := rfl
+
 /-- Dual-rail $Z$-effect $\bra{H} = \bra{0,1}$ in `QPath` (`main.tex:685-687`). -/
 noncomputable def dualRailBraH : dualRailQubit ⟶ 𝟙_ QPath :=
   (qEpsilon ⊗ₘ qBra 1) ≫ (λ_ (𝟙_ QPath)).hom
@@ -1011,6 +1020,9 @@ noncomputable def dualRailBraV : dualRailQubit ⟶ 𝟙_ QPath :=
 in `QPath` (`main.tex:685-688`). -/
 @[expose] noncomputable def dualRailBraPlus : dualRailQubit ⟶ 𝟙_ QPath :=
   qMu ≫ qBra 1
+
+/-- Explicit generator factorization of `dualRailBraPlus`. -/
+theorem dualRailBraPlus_eq : dualRailBraPlus = qMu ≫ qBra 1 := rfl
 
 /-- Dual-rail $Z$-phase gate $Z(\alpha)$ in `QPath`: phase $e^{i\alpha}$ on the $V$-mode
 (`main.tex:689-690`). -/

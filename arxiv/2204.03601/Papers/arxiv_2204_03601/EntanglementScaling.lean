@@ -54,6 +54,12 @@ negativity in the critical transverse-field Ising chain with energy and duality 
   `logNegativity_pureBipartite_eq_renyiHalfEntropy`,
   `Papers.arxiv_2204_03601.bipartiteAcrossBond`,
   `Papers.arxiv_2204_03601.rightHalfParity`, `bipartiteAcrossBond_halfChainSpinFlip`,
+  `energyDefectHamiltonian_neg_mulVec_halfChainSpinFlip`,
+  `dualityDefectHamiltonianOA_mulVec_xRotSite`,
+  `logNegativity_bipartiteAcrossBond_halfChainSpinFlip_conj`,
+  `vonNeumannEntropy_leftHalf_bipartiteAcrossBond_halfChainSpinFlip_conj`,
+  `logNegativity_bipartiteAcrossBond_xRotSite_conj`,
+  `vonNeumannEntropy_leftHalf_bipartiteAcrossBond_xRotSite_conj`,
   `logNegativity_bipartiteAcrossBond_gibbsDensity_energyDefect_neg`,
   `vonNeumannEntropy_leftHalf_gibbsDensity_energyDefect_neg`,
   `logNegativity_bipartiteAcrossBond_gibbsDensity_energyDefect_zero`,
@@ -74,7 +80,7 @@ negativity in the critical transverse-field Ising chain with energy and duality 
 
 Corresponds to `EE_EN_TFI_defect.tex` (`arXiv:2204.03601v1`):
 - Sections 1, 2, 3, and 4: pure-state entanglement symmetry, Rényi-1/2 reduction, and unitary
-  symmetries of bipartite Gibbs states across bond $j$.
+  symmetries of bipartite states (both general/pure eigenstates and Gibbs states) across bond $j$.
 - Sections 3.1, 3.2, and 4.1: conformal scaling formulas for block, symmetric-defect, and
   interface entanglement entropies and logarithmic negativity, Klich–Roy zero-mode continuity and
   thermodynamic limits, and chord-length asymptotics.
@@ -84,7 +90,7 @@ Corresponds to `EE_EN_TFI_defect.tex` (`arXiv:2204.03601v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -147,7 +153,7 @@ def bipartiteAcrossBond (L : ℕ) (j : Fin (L - 1))
 theorem bipartiteAcrossBond_def (L : ℕ) (j : Fin (L - 1))
     (ρ : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) :
     bipartiteAcrossBond L j ρ =
-      Matrix.reindex (spinSplitEquiv L j) (spinSplitEquiv L j) ρ := rfl
+      Matrix.reindex (spinSplitEquiv L j) (spinSplitEquiv L j) ρ := by rfl
 
 /-- Global $\mathbb{Z}_2$ spin-flip parity operator on the right subchain of length
 $L - (j + 1)$ to the right of bond `j`. -/
@@ -156,7 +162,7 @@ def rightHalfParity (L : ℕ) (j : Fin (L - 1)) :
   parityOp (L - (j.1 + 1))
 
 theorem rightHalfParity_def (L : ℕ) (j : Fin (L - 1)) :
-    rightHalfParity L j = parityOp (L - (j.1 + 1)) := rfl
+    rightHalfParity L j = parityOp (L - (j.1 + 1)) := by rfl
 
 private lemma rightHalfParity_unitary (L : ℕ) (j : Fin (L - 1)) :
     rightHalfParity L j * (rightHalfParity L j)ᴴ = 1 ∧
@@ -198,15 +204,15 @@ theorem bipartiteAcrossBond_halfChainSpinFlip (L : ℕ) (j : Fin (L - 1)) :
       rw [spinSplitEquiv_symm_apply, Equiv.symm_apply_apply, Sum.elim_inr]
     rw [hl, hr]
 
-private lemma bipartiteAcrossBond_zRotSite_bondRight (L : ℕ) (j : Fin (L - 1)) :
-    bipartiteAcrossBond L j (zRotSite L (bondRight j)) =
+private lemma bipartiteAcrossBond_xRotSite_bondRight (L : ℕ) (j : Fin (L - 1)) :
+    bipartiteAcrossBond L j (xRotSite L (bondRight j)) =
       (1 : Matrix (Fin (j.1 + 1) → Fin 2) (Fin (j.1 + 1) → Fin 2) ℂ) ⊗ₖ
-        zRotSite (L - (j.1 + 1)) ⟨0, by have hj := j.isLt; omega⟩ := by
+        xRotSite (L - (j.1 + 1)) ⟨0, by have hj := j.isLt; omega⟩ := by
   let r0 : Fin (L - (j.1 + 1)) := ⟨0, by have hj := j.isLt; omega⟩
   have hsite : bondRight j = siteSplitEquiv L j (Sum.inr r0) :=
     Fin.ext (by simp [siteSplitEquiv_inr, r0])
   ext ⟨aL, aR⟩ ⟨bL, bR⟩
-  rw [bipartiteAcrossBond_def, Matrix.reindex_apply, Matrix.submatrix_apply, zRotSite_def,
+  rw [bipartiteAcrossBond_def, Matrix.reindex_apply, Matrix.submatrix_apply, xRotSite_def,
     siteOp_apply, ← Fintype.prod_equiv (siteSplitEquiv L j) _ _ fun _x ↦ rfl,
     Fintype.prod_sum_type, Matrix.kroneckerMap_apply]
   congr 1
@@ -216,7 +222,7 @@ private lemma bipartiteAcrossBond_zRotSite_bondRight (L : ℕ) (j : Fin (L - 1))
       Fin.ne_of_val_ne (by simp [siteSplitEquiv_inl]; omega)
     simp only [spinSplitEquiv_symm_apply, Equiv.symm_apply_apply, Sum.elim_inl,
       Function.update_of_ne hne]
-  · rw [zRotSite_def, siteOp_apply]
+  · rw [xRotSite_def, siteOp_apply]
     refine Finset.prod_congr rfl fun rR _hr ↦ ?_
     simp only [spinSplitEquiv_symm_apply, Equiv.symm_apply_apply, Sum.elim_inr]
     by_cases hr : rR = r0
@@ -371,26 +377,95 @@ theorem logNegativity_bipartiteAcrossBond_gibbsDensity_energyDefect_zero
     ((isHermitian_tfimOpen (j.1 + 1)).isDensityMatrix_gibbsDensity ε)
     ((isHermitian_tfimOpen (L - (j.1 + 1))).isDensityMatrix_gibbsDensity ε)
 
-private lemma zRotSite_unitary' (L : ℕ) (i : Fin L) :
-    zRotSite L i * (zRotSite L i)ᴴ = 1 ∧ (zRotSite L i)ᴴ * zRotSite L i = 1 := by
-  have hz1 : zRot2 * zRot2ᴴ = 1 := by
-    simpa [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose] using zRot2_mem_unitaryGroup
-  have hz2 : zRot2ᴴ * zRot2 = 1 := by
-    simpa [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose] using zRot2_mem_unitaryGroup
-  exact ⟨by rw [zRotSite_def, siteOp_conjTranspose, siteOp_mul, hz1, siteOp_one],
-    by rw [zRotSite_def, siteOp_conjTranspose, siteOp_mul, hz2, siteOp_one]⟩
+private lemma xRotSite_unitary' (L : ℕ) (i : Fin L) :
+    xRotSite L i * (xRotSite L i)ᴴ = 1 ∧ (xRotSite L i)ᴴ * xRotSite L i = 1 := by
+  have hx1 : xRot2 * xRot2ᴴ = 1 := by
+    simpa [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose] using xRot2_mem_unitaryGroup
+  have hx2 : xRot2ᴴ * xRot2 = 1 := by
+    simpa [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose] using xRot2_mem_unitaryGroup
+  exact ⟨by rw [xRotSite_def, siteOp_conjTranspose, siteOp_mul, hx1, siteOp_one],
+    by rw [xRotSite_def, siteOp_conjTranspose, siteOp_mul, hx2, siteOp_one]⟩
+
+/-- The half-chain spin-flip unitary maps every $E$-eigenstate of `energyDefectHamiltonian L j b`
+to an $E$-eigenstate of `energyDefectHamiltonian L j (-b)`. -/
+theorem energyDefectHamiltonian_neg_mulVec_halfChainSpinFlip
+    (L : ℕ) (j : Fin (L - 1)) (b E : ℂ) {v : (Fin L → Fin 2) → ℂ}
+    (hv : energyDefectHamiltonian L j b *ᵥ v = E • v) :
+    energyDefectHamiltonian L j (-b) *ᵥ (halfChainSpinFlip L j *ᵥ v) =
+      E • (halfChainSpinFlip L j *ᵥ v) := by
+  have hU : (halfChainSpinFlip L j)ᴴ * halfChainSpinFlip L j = 1 := by
+    rw [(halfChainSpinFlip_isHermitian L j).eq, halfChainSpinFlip_mul_self]
+  rw [← halfChainSpinFlip_conj_energyDefectHamiltonian L j b, Matrix.mulVec_mulVec,
+    Matrix.mul_assoc, hU, Matrix.mul_one, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul]
+
+/-- The local $\pi/2$ $x$-rotation on site `bondRight j` maps every $E$-eigenstate of
+`dualityDefectHamiltonian L j b` to an $E$-eigenstate of `dualityDefectHamiltonianOA L j b`. -/
+theorem dualityDefectHamiltonianOA_mulVec_xRotSite
+    (L : ℕ) (j : Fin (L - 1)) (b E : ℂ) {v : (Fin L → Fin 2) → ℂ}
+    (hv : dualityDefectHamiltonian L j b *ᵥ v = E • v) :
+    dualityDefectHamiltonianOA L j b *ᵥ (xRotSite L (bondRight j) *ᵥ v) =
+      E • (xRotSite L (bondRight j) *ᵥ v) := by
+  have hU := (xRotSite_unitary' L (bondRight j)).2
+  rw [← xRotSite_conj_dualityDefectHamiltonian L j b, Matrix.mulVec_mulVec,
+    Matrix.mul_assoc, hU, Matrix.mul_one, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul]
+
+/-- Conjugating any spin-chain operator `ρ` (such as a pure ground-state projector
+`|ψ⟩⟨ψ|`) by `halfChainSpinFlip L j` preserves bipartite logarithmic negativity across bond `j`. -/
+theorem logNegativity_bipartiteAcrossBond_halfChainSpinFlip_conj
+    (L : ℕ) (j : Fin (L - 1)) (ρ : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) :
+    logNegativity
+        (bipartiteAcrossBond L j (halfChainSpinFlip L j * ρ * (halfChainSpinFlip L j)ᴴ)) =
+      logNegativity (bipartiteAcrossBond L j ρ) := by
+  rw [bipartiteAcrossBond_mul, bipartiteAcrossBond_mul, bipartiteAcrossBond_conjTranspose,
+    bipartiteAcrossBond_halfChainSpinFlip L j]
+  exact logNegativity_one_kronecker_unitary (rightHalfParity_unitary L j).1 _
+
+/-- Conjugating any spin-chain operator `ρ` by `halfChainSpinFlip L j` preserves the left-half
+reduced von Neumann entropy across bond `j`. -/
+theorem vonNeumannEntropy_leftHalf_bipartiteAcrossBond_halfChainSpinFlip_conj
+    (L : ℕ) (j : Fin (L - 1)) (ρ : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) :
+    (Matrix.partialTraceRight (bipartiteAcrossBond L j
+        (halfChainSpinFlip L j * ρ * (halfChainSpinFlip L j)ᴴ))).vonNeumannEntropy =
+      (Matrix.partialTraceRight (bipartiteAcrossBond L j ρ)).vonNeumannEntropy := by
+  rw [bipartiteAcrossBond_mul, bipartiteAcrossBond_mul, bipartiteAcrossBond_conjTranspose,
+    bipartiteAcrossBond_halfChainSpinFlip L j,
+    partialTraceRight_one_kronecker_conj (rightHalfParity_unitary L j).2]
+
+/-- Conjugating any spin-chain operator `ρ` by `xRotSite L (bondRight j)` preserves bipartite
+logarithmic negativity across bond `j`. -/
+theorem logNegativity_bipartiteAcrossBond_xRotSite_conj
+    (L : ℕ) (j : Fin (L - 1)) (ρ : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) :
+    logNegativity (bipartiteAcrossBond L j
+        (xRotSite L (bondRight j) * ρ * (xRotSite L (bondRight j))ᴴ)) =
+      logNegativity (bipartiteAcrossBond L j ρ) := by
+  rw [bipartiteAcrossBond_mul, bipartiteAcrossBond_mul, bipartiteAcrossBond_conjTranspose,
+    bipartiteAcrossBond_xRotSite_bondRight L j]
+  exact logNegativity_one_kronecker_unitary
+    (xRotSite_unitary' (L - (j.1 + 1)) ⟨0, by have hj := j.isLt; omega⟩).1 _
+
+/-- Conjugating any spin-chain operator `ρ` by `xRotSite L (bondRight j)` preserves the left-half
+reduced von Neumann entropy across bond `j`. -/
+theorem vonNeumannEntropy_leftHalf_bipartiteAcrossBond_xRotSite_conj
+    (L : ℕ) (j : Fin (L - 1)) (ρ : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) :
+    (Matrix.partialTraceRight (bipartiteAcrossBond L j
+        (xRotSite L (bondRight j) * ρ * (xRotSite L (bondRight j))ᴴ))).vonNeumannEntropy =
+      (Matrix.partialTraceRight (bipartiteAcrossBond L j ρ)).vonNeumannEntropy := by
+  rw [bipartiteAcrossBond_mul, bipartiteAcrossBond_mul, bipartiteAcrossBond_conjTranspose,
+    bipartiteAcrossBond_xRotSite_bondRight L j,
+    partialTraceRight_one_kronecker_conj
+      (xRotSite_unitary' (L - (j.1 + 1)) ⟨0, by have hj := j.isLt; omega⟩).2]
 
 private lemma gibbsDensity_dualityDefectOA_bipartite (L : ℕ) (j : Fin (L - 1)) (b : ℂ) (ε : ℝ) :
     bipartiteAcrossBond L j (Matrix.gibbsDensity (dualityDefectHamiltonianOA L j b) ε) =
-      (1 ⊗ₖ zRotSite (L - (j.1 + 1)) ⟨0, by have hj := j.isLt; omega⟩) *
+      (1 ⊗ₖ xRotSite (L - (j.1 + 1)) ⟨0, by have hj := j.isLt; omega⟩) *
         bipartiteAcrossBond L j (Matrix.gibbsDensity (dualityDefectHamiltonian L j b) ε) *
-        (1 ⊗ₖ zRotSite (L - (j.1 + 1)) ⟨0, by have hj := j.isLt; omega⟩)ᴴ := by
-  have hU := zRotSite_unitary' L (bondRight j)
-  rw [← zRotSite_conj_dualityDefectHamiltonian L j b,
+        (1 ⊗ₖ xRotSite (L - (j.1 + 1)) ⟨0, by have hj := j.isLt; omega⟩)ᴴ := by
+  have hU := xRotSite_unitary' L (bondRight j)
+  rw [← xRotSite_conj_dualityDefectHamiltonian L j b,
     gibbsDensity_conj_of_unitary hU.1 hU.2, bipartiteAcrossBond_mul, bipartiteAcrossBond_mul,
-    bipartiteAcrossBond_conjTranspose, bipartiteAcrossBond_zRotSite_bondRight L j]
+    bipartiteAcrossBond_conjTranspose, bipartiteAcrossBond_xRotSite_bondRight L j]
 
-/-- The Oshikawa–Affleck local $\pi/2$ $z$-rotation on site `bondRight j` preserves the bipartite
+/-- The Oshikawa–Affleck local $\pi/2$ $x$-rotation on site `bondRight j` preserves the bipartite
 logarithmic negativity across bond `j` of the duality defect Gibbs state. -/
 theorem logNegativity_bipartiteAcrossBond_gibbsDensity_dualityDefectOA
     (L : ℕ) (j : Fin (L - 1)) (b : ℂ) (ε : ℝ) :
@@ -401,9 +476,9 @@ theorem logNegativity_bipartiteAcrossBond_gibbsDensity_dualityDefectOA
         (bipartiteAcrossBond L j (Matrix.gibbsDensity (dualityDefectHamiltonian L j b) ε)) := by
   rw [gibbsDensity_dualityDefectOA_bipartite]
   exact logNegativity_one_kronecker_unitary
-    (zRotSite_unitary' (L - (j.1 + 1)) ⟨0, by have hj := j.isLt; omega⟩).1 _
+    (xRotSite_unitary' (L - (j.1 + 1)) ⟨0, by have hj := j.isLt; omega⟩).1 _
 
-/-- The Oshikawa–Affleck local $\pi/2$ $z$-rotation on site `bondRight j` preserves the left-half
+/-- The Oshikawa–Affleck local $\pi/2$ $x$-rotation on site `bondRight j` preserves the left-half
 reduced von Neumann entropy across bond `j` of the duality defect Gibbs state. -/
 theorem vonNeumannEntropy_leftHalf_gibbsDensity_dualityDefectOA
     (L : ℕ) (j : Fin (L - 1)) (b : ℂ) (ε : ℝ) :
@@ -413,7 +488,7 @@ theorem vonNeumannEntropy_leftHalf_gibbsDensity_dualityDefectOA
         (Matrix.gibbsDensity (dualityDefectHamiltonian L j b) ε))).vonNeumannEntropy := by
   rw [gibbsDensity_dualityDefectOA_bipartite,
     partialTraceRight_one_kronecker_conj
-      (zRotSite_unitary' (L - (j.1 + 1)) ⟨0, by have hj := j.isLt; omega⟩).2]
+      (xRotSite_unitary' (L - (j.1 + 1)) ⟨0, by have hj := j.isLt; omega⟩).2]
 
 end BipartitePureAndSpinChain
 
@@ -423,33 +498,33 @@ section ScalingLaws
 
 /-- Central charge $c = 1/2$ of the critical transverse-field Ising conformal field theory. -/
 def isingCentralCharge : ℝ := 1 / 2
-theorem isingCentralCharge_def : isingCentralCharge = 1 / 2 := rfl
+theorem isingCentralCharge_def : isingCentralCharge = 1 / 2 := by rfl
 
 /-- Infinite-system entanglement entropy scaling $\mathcal{S}(l) = \frac{c}{3}\ln l + S_0$ for a
 contiguous block of length $l$. -/
 def infiniteBlockEE (c S₀ l : ℝ) : ℝ := (c / 3) * Real.log l + S₀
 theorem infiniteBlockEE_def (c S₀ l : ℝ) :
-    infiniteBlockEE c S₀ l = (c / 3) * Real.log l + S₀ := rfl
+    infiniteBlockEE c S₀ l = (c / 3) * Real.log l + S₀ := by rfl
 
 /-- Finite-size entanglement entropy scaling $\mathcal{S}(L, l) =
 \frac{c}{3}\ln\ell_{\mathrm{chord}}(L, l) + S_0$ for a block of length $l$ in a chain of length
 $L$. -/
 def finiteBlockEE (c S₀ L l : ℝ) : ℝ := (c / 3) * Real.log (chordLength L l) + S₀
 theorem finiteBlockEE_def (c S₀ L l : ℝ) :
-    finiteBlockEE c S₀ L l = (c / 3) * Real.log (chordLength L l) + S₀ := rfl
+    finiteBlockEE c S₀ L l = (c / 3) * Real.log (chordLength L l) + S₀ := by rfl
 
 /-- Nonlocal zero-mode offset $\frac{1}{2}\Delta S(1 - l / L)$ in the finite-size symmetric
 entanglement entropy of a duality defect. -/
 def symmetricDualityOffset (L l : ℝ) : ℝ := (1 / 2 : ℝ) * klichRoyDeltaS (1 - l / L)
 theorem symmetricDualityOffset_def (L l : ℝ) :
-    symmetricDualityOffset L l = (1 / 2 : ℝ) * klichRoyDeltaS (1 - l / L) := rfl
+    symmetricDualityOffset L l = (1 / 2 : ℝ) * klichRoyDeltaS (1 - l / L) := by rfl
 
 /-- Finite-size symmetric entanglement entropy around a duality defect, combining chord-length
 logarithmic scaling with the Klich–Roy zero-mode offset. -/
 def symmetricDualityEE (c S₀ L l : ℝ) : ℝ :=
   finiteBlockEE c S₀ L l + symmetricDualityOffset L l
 theorem symmetricDualityEE_def (c S₀ L l : ℝ) :
-    symmetricDualityEE c S₀ L l = finiteBlockEE c S₀ L l + symmetricDualityOffset L l := rfl
+    symmetricDualityEE c S₀ L l = finiteBlockEE c S₀ L l + symmetricDualityOffset L l := by rfl
 
 /-- Infinite-system interface entanglement entropy scaling
 $\mathcal{S}_{\mathrm{I}}(l) = \frac{c_{\mathrm{eff}} + c}{6}\ln l + S_0'$ when the defect sits
@@ -457,14 +532,14 @@ at one boundary of the subsystem. -/
 def interfaceEEInfinite (c ceffVal S₀' l : ℝ) : ℝ :=
   ((ceffVal + c) / 6) * Real.log l + S₀'
 theorem interfaceEEInfinite_def (c ceffVal S₀' l : ℝ) :
-    interfaceEEInfinite c ceffVal S₀' l = ((ceffVal + c) / 6) * Real.log l + S₀' := rfl
+    interfaceEEInfinite c ceffVal S₀' l = ((ceffVal + c) / 6) * Real.log l + S₀' := by rfl
 
 /-- Finite-size half-chain interface entanglement entropy scaling
 $\mathcal{S}_{\mathrm{I}}(L) = \frac{c_{\mathrm{eff}}}{6}\ln L + S_0''$. -/
 def interfaceEEFinite (ceffVal S₀'' L : ℝ) : ℝ :=
   (ceffVal / 6) * Real.log L + S₀''
 theorem interfaceEEFinite_def (ceffVal S₀'' L : ℝ) :
-    interfaceEEFinite ceffVal S₀'' L = (ceffVal / 6) * Real.log L + S₀'' := rfl
+    interfaceEEFinite ceffVal S₀'' L = (ceffVal / 6) * Real.log L + S₀'' := by rfl
 
 /-- Finite-size open-boundary entanglement entropy scaling
 $\mathcal{S}(l) = \frac{c}{6}\ln\!\left(\frac{2L}{\pi}\sin\frac{\pi l}{L}\right) + S_0$ for a
@@ -473,14 +548,14 @@ def noDefectBipartitionEE (c S₀ L l : ℝ) : ℝ :=
   (c / 6) * Real.log ((2 * L / Real.pi) * Real.sin (Real.pi * l / L)) + S₀
 theorem noDefectBipartitionEE_def (c S₀ L l : ℝ) :
     noDefectBipartitionEE c S₀ L l =
-      (c / 6) * Real.log ((2 * L / Real.pi) * Real.sin (Real.pi * l / L)) + S₀ := rfl
+      (c / 6) * Real.log ((2 * L / Real.pi) * Real.sin (Real.pi * l / L)) + S₀ := by rfl
 
 /-- Infinite-system logarithmic negativity scaling
 $\mathcal{E}(l) = -\frac{\tilde{c}_{\mathrm{eff}}}{4}\ln l + \mathcal{E}_0$ between two
 semi-infinite blocks separated by an interval of length $l$. -/
 def infiniteLogEN (ceffTilde E₀ l : ℝ) : ℝ := -(ceffTilde / 4) * Real.log l + E₀
 theorem infiniteLogEN_def (ceffTilde E₀ l : ℝ) :
-    infiniteLogEN ceffTilde E₀ l = -(ceffTilde / 4) * Real.log l + E₀ := rfl
+    infiniteLogEN ceffTilde E₀ l = -(ceffTilde / 4) * Real.log l + E₀ := by rfl
 
 /-- Finite-size logarithmic negativity scaling
 $\mathcal{E}(L, l) = -\frac{\tilde{c}_{\mathrm{eff}}}{4}\ln\ell_{\mathrm{chord}}(L, l) +
@@ -489,7 +564,7 @@ length $L$. -/
 def finiteLogEN (ceffTilde E₀ L l : ℝ) : ℝ :=
   -(ceffTilde / 4) * Real.log (chordLength L l) + E₀
 theorem finiteLogEN_def (ceffTilde E₀ L l : ℝ) :
-    finiteLogEN ceffTilde E₀ L l = -(ceffTilde / 4) * Real.log (chordLength L l) + E₀ := rfl
+    finiteLogEN ceffTilde E₀ L l = -(ceffTilde / 4) * Real.log (chordLength L l) + E₀ := by rfl
 
 /-- Each entanglement cut of an interval contributes $c / 6$ to the logarithmic scaling coefficient,
 summing to $(c + c) / 6 = c / 3$. -/
@@ -595,8 +670,9 @@ theorem continuous_klichRoyDeltaS : Continuous klichRoyDeltaS := by
       (integrableOn_t_div_exp_two_pi_sub_one'.const_mul (2 * Real.pi * (|x₀| + 1)))
       (Eventually.of_forall fun h ↦ ((Real.continuous_tanh.comp
         ((continuous_const.mul continuous_id).mul_const h)).mul_const _).continuousAt)
-  refine (continuous_const.mul continuous_id).mul ?_
-  simpa [klichRoyDeltaS_def, F] using hint_cont
+  rw [show klichRoyDeltaS = fun x : ℝ ↦ Real.pi * x * ∫ h in Set.Ioi (0 : ℝ), F x h from
+    funext klichRoyDeltaS_def]
+  exact (continuous_const.mul continuous_id).mul hint_cont
 
 /-- In the thermodynamic limit $L \to \infty$ at fixed subsystem size $l$, the finite-size
 symmetric duality offset converges to $\frac{1}{2}\ln 2$. -/

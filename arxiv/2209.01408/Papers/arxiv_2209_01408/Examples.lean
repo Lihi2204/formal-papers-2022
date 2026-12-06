@@ -15,13 +15,13 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.RingTheory.PrincipalIdealDomain
-public import Papers.arxiv_2209_01408.Adequacy
 public import Papers.arxiv_2209_01408.DivisorStructure
 public import Papers.arxiv_2209_01408.MatrixAdequacy
 public import Papers.arxiv_2209_01408.SmithNormalForm
 public import Papers.arxiv_2209_01408.TransformationSets
 
 import PaperLib.RingTheory.Bezout.Basic
+import Papers.arxiv_2209_01408.Adequacy
 import Mathlib.RingTheory.Int.Basic
 import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
 import Mathlib.Tactic.FinCases
@@ -358,7 +358,7 @@ theorem example1 {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
   have h_all_gcd : ∀ D : Matrix (Fin 2) (Fin 2) R, IsLeftGCD A B D →
       snfPair D = (b, a * b ^ 2 * c * f) := by
     intro D hD
-    rw [fact1_part1 hA hB hAdet hBdet D hD, h_gcd1, h_gcd2]
+    rw [fact1_part1_snfPair hA hB hAdet hBdet D hD, h_gcd1, h_gcd2]
   have hS_cond1 : ∀ L : Matrix (Fin 2) (Fin 2) R,
       ¬ IsUnit L → IsLeftDivisor L S → ¬ IsLeftCoprime A L := by
     classical
@@ -490,6 +490,59 @@ theorem example1 {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
   exact ⟨hAdet, hBdet, hA, hB, hspecA, hspecB, h_all_gcd, hτ_fac, hBST, hS,
     hdecomp, (isLeftAdequatePart_def B A S).mpr ⟨T, hdecomp⟩⟩
 
+/-- Unit-excluding spectrum equalities `properMatrixSpectrum A = {a, b, c, f, m}` and
+`properMatrixSpectrum B = {a, b, c, f, n}` for Section 3, Example 1. -/
+theorem example1_properMatrixSpectrum {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
+    [StrongNormalizationMonoid R]
+    {a b c f m n x y : R}
+    (ha_norm : a ∈ nonAssocSet R) (ha_irr : Irreducible a)
+    (hb_norm : b ∈ nonAssocSet R) (hb_irr : Irreducible b)
+    (hc_norm : c ∈ nonAssocSet R) (hc_irr : Irreducible c)
+    (hf_norm : f ∈ nonAssocSet R) (hf_irr : Irreducible f)
+    (hm_norm : m ∈ nonAssocSet R) (hm_irr : Irreducible m)
+    (hn_norm : n ∈ nonAssocSet R) (hn_irr : Irreducible n)
+    (hab : IsCoprime a b) (hac : IsCoprime a c) (haf : IsCoprime a f)
+    (ham : IsCoprime a m) (han : IsCoprime a n)
+    (hbc : IsCoprime b c) (hbf : IsCoprime b f) (hbm : IsCoprime b m) (hbn : IsCoprime b n)
+    (hcf : IsCoprime c f) (hcm : IsCoprime c m) (hcn : IsCoprime c n)
+    (hfm : IsCoprime f m) (hfn : IsCoprime f n)
+    (hbez : c * x + a * b * y = 1) :
+    let A : Matrix (Fin 2) (Fin 2) R := Matrix.diagonal ![a * b, a * b ^ 2 * c * f * m]
+    let B : Matrix (Fin 2) (Fin 2) R :=
+      !![1, 0; -f, 1] * Matrix.diagonal ![b ^ 2 * c, a * b ^ 3 * c ^ 2 * f * n]
+    properMatrixSpectrum A = {a, b, c, f, m} ∧ properMatrixSpectrum B = {a, b, c, f, n} := by
+  have h := example1 ha_norm ha_irr hb_norm hb_irr hc_norm hc_irr hf_norm hf_irr hm_norm hm_irr
+    hn_norm hn_irr hab hac haf ham han hbc hbf hbm hbn hcf hcm hcn hfm hfn hbez
+  have h1a : a ≠ 1 := fun h1 => ha_irr.not_isUnit (h1 ▸ isUnit_one)
+  have h1b : b ≠ 1 := fun h1 => hb_irr.not_isUnit (h1 ▸ isUnit_one)
+  have h1c : c ≠ 1 := fun h1 => hc_irr.not_isUnit (h1 ▸ isUnit_one)
+  have h1f : f ≠ 1 := fun h1 => hf_irr.not_isUnit (h1 ▸ isUnit_one)
+  have h1m : m ≠ 1 := fun h1 => hm_irr.not_isUnit (h1 ▸ isUnit_one)
+  have h1n : n ≠ 1 := fun h1 => hn_irr.not_isUnit (h1 ▸ isUnit_one)
+  refine ⟨?_, ?_⟩
+  · rw [properMatrixSpectrum_eq_sdiff_one, h.2.2.2.2.1]
+    ext q
+    simp only [Set.mem_sdiff, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨rfl | hq, hne1⟩
+      · exact (hne1 rfl).elim
+      · exact hq
+    · intro hq
+      refine ⟨Or.inr hq, ?_⟩
+      rintro rfl
+      rcases hq with rfl | rfl | rfl | rfl | rfl <;> contradiction
+  · rw [properMatrixSpectrum_eq_sdiff_one, h.2.2.2.2.2.1]
+    ext q
+    simp only [Set.mem_sdiff, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨rfl | hq, hne1⟩
+      · exact (hne1 rfl).elim
+      · exact hq
+    · intro hq
+      refine ⟨Or.inr hq, ?_⟩
+      rintro rfl
+      rcases hq with rfl | rfl | rfl | rfl | rfl <;> contradiction
+
 /-- Concrete integer instantiation of Section 3, Example 1 with
 $(a, b, c, f, m, n) = (2, 3, 5, 7, 11, 13)$ and Bézout coefficients $(x, y) = (-7, 6)$
 ($5 \cdot (-7) + 6 \cdot 6 = 1$). -/
@@ -576,7 +629,7 @@ theorem example2_int :
   have hS₁det : S₁.det ≠ 0 := by decide
   have h_gcd_all : ∀ D : Matrix (Fin 2) (Fin 2) ℤ, IsLeftGCD A B D → snfPair D = (2, 30) := by
     intro D hD
-    rw [fact1_part1 hA hB hAdet hBdet D hD]
+    rw [fact1_part1_snfPair hA hB hAdet hBdet D hD]
     have hτ10 :
         ((P_B * (1 : GL (Fin 2) ℤ)⁻¹ : GL (Fin 2) ℤ) : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = 3 := by
       simp [P_B, mkLowerUni_val]
@@ -842,7 +895,8 @@ theorem example3 {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
   have hBS₁T₁ : B = S₁ * T₁ := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [B, S₁, T₁]
   have hcop_AT : IsLeftCoprime A T := by
-    have hcop_iff := fact1_part2 hA hT hAdet hTdet
+    have hcop_iff := fact1_part2 (isElementaryDivisorRing_of_isPrincipalIdealRing R)
+      hA hT hAdet hTdet
     dsimp only at hcop_iff
     rw [hcop_iff]
     have hτ10 :
@@ -864,7 +918,8 @@ theorem example3 {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
     exact eq_of_associated_of_mem_nonAssocSet (associated_one_iff_isUnit.mpr hg_unit)
       (gcd_mem_nonAssocSet _ _) (one_mem_nonAssocSet R)
   have hcop_AT₁ : IsLeftCoprime A T₁ := by
-    have hcop_iff := fact1_part2 hA hT₁ hAdet hT₁det
+    have hcop_iff := fact1_part2 (isElementaryDivisorRing_of_isPrincipalIdealRing R)
+      hA hT₁ hAdet hT₁det
     dsimp only at hcop_iff
     rw [hcop_iff]
     have hτ10 :

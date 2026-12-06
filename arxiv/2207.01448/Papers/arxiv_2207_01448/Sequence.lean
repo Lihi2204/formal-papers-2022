@@ -24,7 +24,7 @@ The binary support of a natural number `k` is modeled via the canonical bit-inde
 Enots Wolley sequence `Papers.arxiv_2207_01448.binaryEnotsWolley : ℕ → ℕ` (with `1`-based indexing
 for `1 ≤ n` and `binaryEnotsWolley 0 = 0`) is constructed greedily and proved to be the unique
 lexicographically earliest infinite sequence of distinct positive integers satisfying the
-two-step intersection and disjointness rules for all `n > 2`.
+two-step intersection and disjointness rules for all `n > 1` (i.e., `n ≥ 2`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ two-step intersection and disjointness rules for all `n > 2`.
   explicit witness sequence $e_n = 15 \cdot 4^{n-1}$ proving nonemptiness of the valid sequence
   family.
 * `Papers.arxiv_2207_01448.binaryEnotsWolley`: the Binary Enots Wolley sequence (`a(1) = 1`,
-  `a(2) = 2`, `a(3) = 6`, `a(4) = 5`, ...).
+  `a(2) = 3`, `a(3) = 6`, `a(4) = 12`, ...).
 * `Papers.arxiv_2207_01448.isValidSeq_binaryEnotsWolley`,
   `Papers.arxiv_2207_01448.existsUnique_lexEarliest_isValidSeq`,
   `Papers.arxiv_2207_01448.binaryEnotsWolley_least_candidate`: unique existence and greedy step
@@ -137,7 +137,8 @@ theorem isStepCandidate_iff {prev2 prev1 m : ℕ} :
         (Finset.equivBitIndices m \ Finset.equivBitIndices prev1).Nonempty) :=
   Iff.rfl
 
-instance instDecidableIsStepCandidate (prev2 prev1 m : ℕ) :
+/-- Decidability of `IsStepCandidate`. -/
+scoped instance instDecidableIsStepCandidate (prev2 prev1 m : ℕ) :
     Decidable (IsStepCandidate prev2 prev1 m) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _))
 
@@ -161,13 +162,13 @@ theorem two_le_popcount_of_isStepCandidate {prev2 prev1 m : ℕ}
     _ ≤ (Finset.equivBitIndices m).card := Finset.card_le_card hsub
 
 /-- An infinite `1`-indexed sequence `a : ℕ → ℕ` (normalized with `a 0 = 0`) is valid if all
-terms for `n ≥ 1` are distinct positive integers and for `n > 2`, `supp(a(n))` intersects
-`supp(a(n - 1))` and is disjoint from `supp(a(n - 2))`. -/
+terms for `n ≥ 1` are distinct positive integers and for `n > 1` (i.e., `n ≥ 2`), `supp(a(n))`
+intersects `supp(a(n - 1))` and is disjoint from `supp(a(n - 2))`. -/
 @[expose] def IsValidSeq (a : ℕ → ℕ) : Prop :=
   a 0 = 0 ∧
     (∀ n, 1 ≤ n → 0 < a n) ∧
     Set.InjOn a {n | 1 ≤ n} ∧
-    ∀ n, 2 < n →
+    ∀ n, 1 < n →
       ¬ Disjoint (Finset.equivBitIndices (a n)) (Finset.equivBitIndices (a (n - 1))) ∧
         Disjoint (Finset.equivBitIndices (a n)) (Finset.equivBitIndices (a (n - 2)))
 
@@ -177,7 +178,7 @@ theorem isValidSeq_def (a : ℕ → ℕ) :
       (a 0 = 0 ∧
         (∀ n, 1 ≤ n → 0 < a n) ∧
         Set.InjOn a {n | 1 ≤ n} ∧
-        ∀ n, 2 < n →
+        ∀ n, 1 < n →
           ¬ Disjoint (Finset.equivBitIndices (a n)) (Finset.equivBitIndices (a (n - 1))) ∧
             Disjoint (Finset.equivBitIndices (a n)) (Finset.equivBitIndices (a (n - 2)))) :=
   rfl
@@ -189,14 +190,14 @@ theorem isValidSeq_iff {a : ℕ → ℕ} :
       (a 0 = 0 ∧
         (∀ n, 1 ≤ n → 0 < a n) ∧
         Set.InjOn a {n | 1 ≤ n} ∧
-        ∀ n, 2 < n →
+        ∀ n, 1 < n →
           ¬ Disjoint (Finset.equivBitIndices (a n)) (Finset.equivBitIndices (a (n - 1))) ∧
             Disjoint (Finset.equivBitIndices (a n)) (Finset.equivBitIndices (a (n - 2)))) :=
   Iff.rfl
 
-/-- In any valid sequence `a`, every term `a(n)` with `n ≥ 2` has a bit not present in
+/-- In any valid sequence `a`, every term `a(n)` with `n ≥ 1` has a bit not present in
 `a(n - 1)`. -/
-theorem nonempty_sdiff_of_isValidSeq {a : ℕ → ℕ} (ha : IsValidSeq a) {n : ℕ} (hn : 2 ≤ n) :
+theorem nonempty_sdiff_of_isValidSeq {a : ℕ → ℕ} (ha : IsValidSeq a) {n : ℕ} (hn : 1 ≤ n) :
     (Finset.equivBitIndices (a n) \ Finset.equivBitIndices (a (n - 1))).Nonempty := by
   have hstep := ha.2.2.2 (n + 1) (by omega)
   rw [Finset.not_disjoint_iff] at hstep
@@ -207,9 +208,9 @@ theorem nonempty_sdiff_of_isValidSeq {a : ℕ → ℕ} (ha : IsValidSeq a) {n : 
   refine ⟨w, Finset.mem_sdiff.mpr ⟨hwn, fun hwprev ↦ ?_⟩⟩
   exact Finset.disjoint_left.mp hdisj hwn1 hwprev
 
-/-- In any valid sequence `a`, every term `a(n)` with `n > 2` satisfies `IsStepCandidate`
+/-- In any valid sequence `a`, every term `a(n)` with `n > 1` satisfies `IsStepCandidate`
 relative to `(a(n - 2), a(n - 1))`. -/
-theorem isStepCandidate_of_isValidSeq {a : ℕ → ℕ} (ha : IsValidSeq a) {n : ℕ} (hn : 2 < n) :
+theorem isStepCandidate_of_isValidSeq {a : ℕ → ℕ} (ha : IsValidSeq a) {n : ℕ} (hn : 1 < n) :
     IsStepCandidate (a (n - 2)) (a (n - 1)) (a n) :=
   ⟨ha.2.1 n (by omega), (ha.2.2.2 n hn).1, (ha.2.2.2 n hn).2,
     nonempty_sdiff_of_isValidSeq ha (by omega)⟩
@@ -294,15 +295,24 @@ theorem isValidSeq_exampleSeq : IsValidSeq exampleSeq := by
     have hpow : (4 : ℕ) ^ (a - 1) = 4 ^ (b - 1) := Nat.eq_of_mul_eq_mul_left (by omega) hab
     have hinj := Nat.pow_right_injective (by norm_num : 1 < 4) hpow
     omega
-  · rw [equivBitIndices_exampleSeq (by omega), equivBitIndices_exampleSeq (by omega),
-      equivBitIndices_exampleSeq (by omega)]
-    constructor
-    · rw [Finset.not_disjoint_iff]
-      refine ⟨2 * (n - 1), ?_, ?_⟩ <;> rw [Finset.mem_Ico] <;> omega
-    · rw [Finset.disjoint_left]
-      intro x hx1 hx2
-      rw [Finset.mem_Ico] at hx1 hx2
-      omega
+  · rcases eq_or_lt_of_le (show 2 ≤ n by omega) with rfl | hn2
+    · rw [equivBitIndices_exampleSeq (by omega), equivBitIndices_exampleSeq (by omega)]
+      simp only [Nat.sub_self, exampleSeq_def, ↓reduceIte]
+      have h0 : Finset.equivBitIndices 0 = ∅ := by decide
+      rw [h0]
+      constructor
+      · rw [Finset.not_disjoint_iff]
+        refine ⟨2, ?_, ?_⟩ <;> rw [Finset.mem_Ico] <;> omega
+      · exact Finset.disjoint_empty_right _
+    · rw [equivBitIndices_exampleSeq (by omega), equivBitIndices_exampleSeq (by omega),
+        equivBitIndices_exampleSeq (by omega)]
+      constructor
+      · rw [Finset.not_disjoint_iff]
+        refine ⟨2 * (n - 1), ?_, ?_⟩ <;> rw [Finset.mem_Ico] <;> omega
+      · rw [Finset.disjoint_left]
+        intro x hx1 hx2
+        rw [Finset.mem_Ico] at hx1 hx2
+        omega
 
 /-- Greedy extension ("no dead ends") lemma: if `prev1` has a bit absent from `prev2`, then for
 any finite `used` set of forbidden integers, there exists `m ∉ used` satisfying
@@ -355,8 +365,8 @@ private noncomputable def seqPrefix :
         (Finset.equivBitIndices l[n] \ Finset.equivBitIndices l[n - 1]).Nonempty }
   | 0 => ⟨[0], rfl, fun h ↦ by omega⟩
   | 1 => ⟨[0, 1], rfl, fun h ↦ by omega⟩
-  | 2 => ⟨[0, 1, 2], rfl, fun _ _ _ ↦ ⟨1, by
-      have : (1 : ℕ) ∈ Finset.equivBitIndices 2 \ Finset.equivBitIndices 1 := by decide
+  | 2 => ⟨[0, 1, 3], rfl, fun _ _ _ ↦ ⟨1, by
+      have : (1 : ℕ) ∈ Finset.equivBitIndices 3 \ Finset.equivBitIndices 1 := by decide
       exact this⟩⟩
   | n + 3 => by
     let prev := seqPrefix (n + 2)
@@ -433,9 +443,9 @@ theorem binaryEnotsWolley_one : binaryEnotsWolley 1 = 1 := by
   unfold binaryEnotsWolley seqPrefix
   rfl
 
-/-- `binaryEnotsWolley 2 = 2`. -/
+/-- `binaryEnotsWolley 2 = 3`. -/
 @[simp, grind =]
-theorem binaryEnotsWolley_two : binaryEnotsWolley 2 = 2 := by
+theorem binaryEnotsWolley_two : binaryEnotsWolley 2 = 3 := by
   unfold binaryEnotsWolley seqPrefix
   rfl
 
@@ -473,55 +483,73 @@ private theorem mem_drop_one_toFinset_iff {n m : ℕ} :
     have h1 := seqPrefix_getElem_eq hjn (by omega : j < (seqPrefix n).1.length)
     simpa [hj_eq] using h1
 
-/-- For every `n > 2`, `binaryEnotsWolley n` is not among `{binaryEnotsWolley j | 1 ≤ j < n}`
+/-- For every `n > 1`, `binaryEnotsWolley n` is not among `{binaryEnotsWolley j | 1 ≤ j < n}`
 and satisfies `IsStepCandidate` relative to
 `(binaryEnotsWolley (n - 2), binaryEnotsWolley (n - 1))`. -/
-theorem binaryEnotsWolley_isStepCandidate {n : ℕ} (hn : 2 < n) :
+theorem binaryEnotsWolley_isStepCandidate {n : ℕ} (hn : 1 < n) :
     (∀ j, 1 ≤ j → j < n → binaryEnotsWolley j ≠ binaryEnotsWolley n) ∧
       IsStepCandidate (binaryEnotsWolley (n - 2)) (binaryEnotsWolley (n - 1))
         (binaryEnotsWolley n) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ n by omega)
-  have hk : 2 ≤ k := by omega
-  have hlt1 : k < (seqPrefix k).1.length := by rw [(seqPrefix k).2.1]; omega
-  have hlt0 : k - 1 < (seqPrefix k).1.length := by rw [(seqPrefix k).2.1]; omega
-  have hspec := Nat.find_spec
-    (exists_stepCandidate ((seqPrefix k).1.drop 1).toFinset ((seqPrefix k).2.2 hk hlt1 hlt0))
-  rw [← binaryEnotsWolley_succ_find_spec hk] at hspec
-  have h1 : (seqPrefix k).1[k - 1]'hlt0 = binaryEnotsWolley (k + 1 - 2) :=
-    seqPrefix_getElem_eq (by omega) hlt0
-  have h2 : (seqPrefix k).1[k]'hlt1 = binaryEnotsWolley (k + 1 - 1) :=
-    seqPrefix_getElem_eq (by omega) hlt1
-  rw [h1, h2] at hspec
-  refine ⟨fun j hj1 hjk heq ↦ hspec.1 ?_, hspec.2⟩
-  rw [mem_drop_one_toFinset_iff]
-  exact ⟨j, hj1, by omega, heq⟩
-
-/-- Minimality property of the greedy step: for `n > 2`, any unused integer `m` satisfying
-`IsStepCandidate` at step `n` satisfies `binaryEnotsWolley n ≤ m`. -/
-theorem binaryEnotsWolley_min_of_candidate {n m : ℕ} (hn : 2 < n)
-    (hunused : ∀ j, 1 ≤ j → j < n → binaryEnotsWolley j ≠ m)
-    (hcand : IsStepCandidate (binaryEnotsWolley (n - 2)) (binaryEnotsWolley (n - 1)) m) :
-    binaryEnotsWolley n ≤ m := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ n by omega)
-  have hk : 2 ≤ k := by omega
-  have hlt1 : k < (seqPrefix k).1.length := by rw [(seqPrefix k).2.1]; omega
-  have hlt0 : k - 1 < (seqPrefix k).1.length := by rw [(seqPrefix k).2.1]; omega
-  rw [binaryEnotsWolley_succ_find_spec hk]
-  apply Nat.find_min'
-  refine ⟨fun hmem ↦ ?_, ?_⟩
-  · rw [mem_drop_one_toFinset_iff] at hmem
-    obtain ⟨j, hj1, hjk, heq⟩ := hmem
-    exact hunused j hj1 (by omega) heq
-  · have h1 : (seqPrefix k).1[k - 1]'hlt0 = binaryEnotsWolley (k + 1 - 2) :=
+  rcases eq_or_lt_of_le (show 2 ≤ n by omega) with rfl | hn2
+  · refine ⟨fun j hj1 hj2 heq ↦ ?_, ?_⟩
+    · obtain rfl : j = 1 := by omega
+      rw [binaryEnotsWolley_one, binaryEnotsWolley_two] at heq
+      omega
+    · rw [show (2 : ℕ) - 2 = 0 from rfl, show (2 : ℕ) - 1 = 1 from rfl,
+        binaryEnotsWolley_zero, binaryEnotsWolley_one, binaryEnotsWolley_two]
+      decide
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ n by omega)
+    have hk : 2 ≤ k := by omega
+    have hlt1 : k < (seqPrefix k).1.length := by rw [(seqPrefix k).2.1]; omega
+    have hlt0 : k - 1 < (seqPrefix k).1.length := by rw [(seqPrefix k).2.1]; omega
+    have hspec := Nat.find_spec
+      (exists_stepCandidate ((seqPrefix k).1.drop 1).toFinset ((seqPrefix k).2.2 hk hlt1 hlt0))
+    rw [← binaryEnotsWolley_succ_find_spec hk] at hspec
+    have h1 : (seqPrefix k).1[k - 1]'hlt0 = binaryEnotsWolley (k + 1 - 2) :=
       seqPrefix_getElem_eq (by omega) hlt0
     have h2 : (seqPrefix k).1[k]'hlt1 = binaryEnotsWolley (k + 1 - 1) :=
       seqPrefix_getElem_eq (by omega) hlt1
-    rwa [h1, h2]
+    rw [h1, h2] at hspec
+    refine ⟨fun j hj1 hjk heq ↦ hspec.1 ?_, hspec.2⟩
+    rw [mem_drop_one_toFinset_iff]
+    exact ⟨j, hj1, by omega, heq⟩
 
-/-- Greedy characterization: for `n > 2`, `binaryEnotsWolley n` is the unique least `m` not yet
+/-- Minimality property of the greedy step: for `n > 1`, any unused integer `m` satisfying
+`IsStepCandidate` at step `n` satisfies `binaryEnotsWolley n ≤ m`. -/
+theorem binaryEnotsWolley_min_of_candidate {n m : ℕ} (hn : 1 < n)
+    (hunused : ∀ j, 1 ≤ j → j < n → binaryEnotsWolley j ≠ m)
+    (hcand : IsStepCandidate (binaryEnotsWolley (n - 2)) (binaryEnotsWolley (n - 1)) m) :
+    binaryEnotsWolley n ≤ m := by
+  rcases eq_or_lt_of_le (show 2 ≤ n by omega) with rfl | hn2
+  · rw [binaryEnotsWolley_two]
+    rw [show (2 : ℕ) - 2 = 0 from rfl, show (2 : ℕ) - 1 = 1 from rfl,
+      binaryEnotsWolley_zero, binaryEnotsWolley_one] at hcand
+    by_contra hlt
+    have hm3 : m < 3 := by omega
+    interval_cases m
+    · exact absurd hcand (by decide)
+    · exact hunused 1 le_rfl (by decide) binaryEnotsWolley_one
+    · exact absurd hcand (by decide)
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ n by omega)
+    have hk : 2 ≤ k := by omega
+    have hlt1 : k < (seqPrefix k).1.length := by rw [(seqPrefix k).2.1]; omega
+    have hlt0 : k - 1 < (seqPrefix k).1.length := by rw [(seqPrefix k).2.1]; omega
+    rw [binaryEnotsWolley_succ_find_spec hk]
+    apply Nat.find_min'
+    refine ⟨fun hmem ↦ ?_, ?_⟩
+    · rw [mem_drop_one_toFinset_iff] at hmem
+      obtain ⟨j, hj1, hjk, heq⟩ := hmem
+      exact hunused j hj1 (by omega) heq
+    · have h1 : (seqPrefix k).1[k - 1]'hlt0 = binaryEnotsWolley (k + 1 - 2) :=
+        seqPrefix_getElem_eq (by omega) hlt0
+      have h2 : (seqPrefix k).1[k]'hlt1 = binaryEnotsWolley (k + 1 - 1) :=
+        seqPrefix_getElem_eq (by omega) hlt1
+      rwa [h1, h2]
+
+/-- Greedy characterization: for `n > 1`, `binaryEnotsWolley n` is the unique least `m` not yet
 appearing among the first `n - 1` positive-indexed terms and satisfying the step candidate
 conditions. -/
-theorem binaryEnotsWolley_least_candidate {n m : ℕ} (hn : 2 < n) :
+theorem binaryEnotsWolley_least_candidate {n m : ℕ} (hn : 1 < n) :
     binaryEnotsWolley n = m ↔
       ((∀ j, 1 ≤ j → j < n → binaryEnotsWolley j ≠ m) ∧
         IsStepCandidate (binaryEnotsWolley (n - 2)) (binaryEnotsWolley (n - 1)) m) ∧
@@ -539,29 +567,16 @@ theorem binaryEnotsWolley_least_candidate {n m : ℕ} (hn : 2 < n) :
 theorem binaryEnotsWolley_pos {n : ℕ} (hn : 1 ≤ n) : 0 < binaryEnotsWolley n := by
   rcases eq_or_lt_of_le hn with rfl | h1lt
   · simp
-  · rcases eq_or_lt_of_le (show 2 ≤ n by omega) with rfl | h2lt
-    · simp
-    · exact (binaryEnotsWolley_isStepCandidate h2lt).2.1
+  · exact (binaryEnotsWolley_isStepCandidate h1lt).2.1
 
 /-- `binaryEnotsWolley` is injective on `{n | 1 ≤ n}`. -/
 theorem binaryEnotsWolley_injOn : Set.InjOn binaryEnotsWolley {n | 1 ≤ n} := by
   intro i hi j hj hij
   rw [Set.mem_ofPred_eq] at hi hj
   rcases lt_trichotomy i j with hlt | rfl | hgt
-  · exfalso
-    rcases eq_or_lt_of_le (show 2 ≤ j by omega) with rfl | hj2
-    · obtain rfl : i = 1 := by omega
-      have h12 : (1 : ℕ) = 2 := binaryEnotsWolley_one.symm.trans (hij.trans binaryEnotsWolley_two)
-      omega
-    · exact (binaryEnotsWolley_isStepCandidate hj2).1 i hi hlt hij
+  · exact False.elim ((binaryEnotsWolley_isStepCandidate (by omega : 1 < j)).1 i hi hlt hij)
   · rfl
-  · exfalso
-    rcases eq_or_lt_of_le (show 2 ≤ i by omega) with rfl | hi2
-    · obtain rfl : j = 1 := by omega
-      have h12 : (1 : ℕ) = 2 :=
-        binaryEnotsWolley_one.symm.trans (hij.symm.trans binaryEnotsWolley_two)
-      omega
-    · exact (binaryEnotsWolley_isStepCandidate hi2).1 j hj hgt hij.symm
+  · exact False.elim ((binaryEnotsWolley_isStepCandidate (by omega : 1 < i)).1 j hj hgt hij.symm)
 
 /-- Injectivity of `binaryEnotsWolley` for positive indices. -/
 theorem binaryEnotsWolley_injective_of_pos {i j : ℕ} (hi : 1 ≤ i) (hj : 1 ≤ j)
@@ -574,28 +589,33 @@ theorem isValidSeq_binaryEnotsWolley : IsValidSeq binaryEnotsWolley :=
     fun _ hn ↦ ⟨(binaryEnotsWolley_isStepCandidate hn).2.2.1,
       (binaryEnotsWolley_isStepCandidate hn).2.2.2.1⟩⟩
 
-/-- For `n > 2`, `supp(a(n))` intersects `supp(a(n - 1))`. -/
-theorem binaryEnotsWolley_not_disjoint_sub_one {n : ℕ} (hn : 2 < n) :
+/-- For `n > 1`, `supp(a(n))` intersects `supp(a(n - 1))`. -/
+theorem binaryEnotsWolley_not_disjoint_sub_one {n : ℕ} (hn : 1 < n) :
     ¬ Disjoint (Finset.equivBitIndices (binaryEnotsWolley n))
       (Finset.equivBitIndices (binaryEnotsWolley (n - 1))) :=
   (binaryEnotsWolley_isStepCandidate hn).2.2.1
 
-/-- For `n > 2`, `supp(a(n))` is disjoint from `supp(a(n - 2))`. -/
-theorem binaryEnotsWolley_disjoint_sub_two {n : ℕ} (hn : 2 < n) :
+/-- For `n > 1`, `supp(a(n))` is disjoint from `supp(a(n - 2))`. -/
+theorem binaryEnotsWolley_disjoint_sub_two {n : ℕ} (hn : 1 < n) :
     Disjoint (Finset.equivBitIndices (binaryEnotsWolley n))
       (Finset.equivBitIndices (binaryEnotsWolley (n - 2))) :=
   (binaryEnotsWolley_isStepCandidate hn).2.2.2.1
 
-/-- For `n ≥ 2`, `supp(a(n)) \ supp(a(n - 1))` is nonempty. -/
-theorem binaryEnotsWolley_sdiff_nonempty {n : ℕ} (hn : 2 ≤ n) :
+/-- For `n ≥ 1`, `supp(a(n)) \ supp(a(n - 1))` is nonempty. -/
+theorem binaryEnotsWolley_sdiff_nonempty {n : ℕ} (hn : 1 ≤ n) :
     (Finset.equivBitIndices (binaryEnotsWolley n) \
       Finset.equivBitIndices (binaryEnotsWolley (n - 1))).Nonempty :=
   nonempty_sdiff_of_isValidSeq isValidSeq_binaryEnotsWolley hn
 
+/-- For `n > 1`, `binaryEnotsWolley n` has binary weight at least `2`. -/
+theorem two_le_popcount_binaryEnotsWolley_of_one_lt {n : ℕ} (hn : 1 < n) :
+    2 ≤ (binaryEnotsWolley n).popcount :=
+  two_le_popcount_of_isStepCandidate (binaryEnotsWolley_isStepCandidate hn).2
+
 /-- For `n > 2`, `binaryEnotsWolley n` has binary weight at least `2`. -/
 theorem two_le_popcount_binaryEnotsWolley_of_two_lt {n : ℕ} (hn : 2 < n) :
     2 ≤ (binaryEnotsWolley n).popcount :=
-  two_le_popcount_of_isStepCandidate (binaryEnotsWolley_isStepCandidate hn).2
+  two_le_popcount_binaryEnotsWolley_of_one_lt (by omega)
 
 /-- `binaryEnotsWolley` is lexicographically earliest in `IsValidSeq`. -/
 theorem binaryEnotsWolley_lex_le {b : ℕ → ℕ} (hb : IsValidSeq b) :
@@ -624,20 +644,15 @@ theorem binaryEnotsWolley_lex_le {b : ℕ → ℕ} (hb : IsValidSeq b) :
       rcases eq_or_lt_of_le hk.1 with hk1_eq | hk1
       · rw [← hk1_eq, binaryEnotsWolley_one]
         exact hb.2.1 1 le_rfl
-      · rcases eq_or_lt_of_le (show 2 ≤ k by omega) with hk2_eq | hk2
-        · rw [← hk2_eq, binaryEnotsWolley_two]
-          have hb1 : b 1 = 1 := (hagree 1 le_rfl (by omega)).symm.trans binaryEnotsWolley_one
-          have hb2_pos : 0 < b 2 := hb.2.1 2 (by omega)
-          have hb2_ne : b 2 ≠ 1 := fun h ↦ by
-            have := hb.2.2.1 (by omega : 1 ≤ 2) (by omega : 1 ≤ 1) (h.trans hb1.symm)
-            omega
+      · refine binaryEnotsWolley_min_of_candidate hk1 (fun j hj1 hjk heq_j ↦ ?_) ?_
+        · rw [hagree j hj1 hjk] at heq_j
+          have := hb.2.2.1 hj1 hk.1 heq_j
           omega
-        · refine binaryEnotsWolley_min_of_candidate hk2 (fun j hj1 hjk heq_j ↦ ?_) ?_
-          · rw [hagree j hj1 hjk] at heq_j
-            have := hb.2.2.1 hj1 hk.1 heq_j
-            omega
-          · have hcand := isStepCandidate_of_isValidSeq hb hk2
-            rwa [← hagree (k - 2) (by omega) (by omega),
+        · have hcand := isStepCandidate_of_isValidSeq hb hk1
+          rcases eq_or_lt_of_le (show 2 ≤ k by omega) with hk2_eq | hk2
+          · rw [← hk2_eq] at hcand ⊢
+            simpa [binaryEnotsWolley_zero, hb.1, ← hagree 1 le_rfl (by omega)] using hcand
+          · rwa [← hagree (k - 2) (by omega) (by omega),
               ← hagree (k - 1) (by omega) (by omega)] at hcand
     exact lt_of_le_of_ne hle hk.2
 
@@ -655,8 +670,8 @@ theorem existsUnique_lexEarliest_isValidSeq :
 
 /-- Concrete initial terms: `a(3) = 6`. -/
 theorem binaryEnotsWolley_three : binaryEnotsWolley 3 = 6 := by
-  rw [binaryEnotsWolley_least_candidate (by decide : 2 < 3)]
-  have hcand6 : IsStepCandidate 1 2 6 := by decide
+  rw [binaryEnotsWolley_least_candidate (by decide : 1 < 3)]
+  have hcand6 : IsStepCandidate 1 3 6 := by decide
   refine ⟨⟨fun j hj1 hj3 ↦ by interval_cases j <;> simp, by simpa using hcand6⟩,
     fun m' hu hc ↦ ?_⟩
   by_contra hlt
@@ -666,25 +681,32 @@ theorem binaryEnotsWolley_three : binaryEnotsWolley 3 = 6 := by
   interval_cases m'
   · exact absurd hc (by decide)
   · exact hu 1 le_rfl (by decide) binaryEnotsWolley_one
+  · exact absurd hc (by decide)
   · exact hu 2 (by decide) (by decide) binaryEnotsWolley_two
   · exact absurd hc (by decide)
   · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
 
-/-- Concrete initial terms: `a(4) = 5`. -/
-theorem binaryEnotsWolley_four : binaryEnotsWolley 4 = 5 := by
-  rw [binaryEnotsWolley_least_candidate (by decide : 2 < 4)]
+/-- Concrete initial terms: `a(4) = 12`. -/
+theorem binaryEnotsWolley_four : binaryEnotsWolley 4 = 12 := by
+  rw [binaryEnotsWolley_least_candidate (by decide : 1 < 4)]
   have ha3 : binaryEnotsWolley 3 = 6 := binaryEnotsWolley_three
-  have hcand5 : IsStepCandidate 2 6 5 := by decide
-  refine ⟨⟨fun j hj1 hj4 ↦ by interval_cases j <;> simp [ha3], by simpa [ha3] using hcand5⟩,
+  have hcand12 : IsStepCandidate 3 6 12 := by decide
+  refine ⟨⟨fun j hj1 hj4 ↦ by interval_cases j <;> simp [ha3], by simpa [ha3] using hcand12⟩,
     fun m' hu hc ↦ ?_⟩
   by_contra hlt
-  have hm' : m' < 5 := by omega
+  have hm' : m' < 12 := by omega
   simp only [show 4 - 2 = 2 from rfl, show 4 - 1 = 3 from rfl, binaryEnotsWolley_two, ha3] at hc
   interval_cases m'
   · exact absurd hc (by decide)
   · exact hu 1 le_rfl (by decide) binaryEnotsWolley_one
+  · exact absurd hc (by decide)
   · exact hu 2 (by decide) (by decide) binaryEnotsWolley_two
+  · exact absurd hc (by decide)
+  · exact absurd hc (by decide)
+  · exact hu 3 (by decide) (by decide) ha3
+  · exact absurd hc (by decide)
+  · exact absurd hc (by decide)
+  · exact absurd hc (by decide)
   · exact absurd hc (by decide)
   · exact absurd hc (by decide)
 
@@ -849,20 +871,20 @@ theorem isFirstBitAt_unique {v n₁ n₂ : ℕ} (h₁ : IsFirstBitAt v n₁) (h�
   · rfl
   · exact absurd h₂.2.1 (h₁.2.2 n₂ h₂.1 hgt)
 
-/-- `2^v` is *introduced* by `2^w` if at the first term `a(n)` (`n > 2`) containing bit `v`,
+/-- `2^v` is *introduced* by `2^w` if at the first term `a(n)` containing bit `v`,
 `a(n) = 2^v + 2^w`. -/
 @[expose] def IsIntroducedBy (v w : ℕ) : Prop :=
-  ∃ n, 2 < n ∧ IsFirstBitAt v n ∧ binaryEnotsWolley n = 2 ^ v + 2 ^ w
+  ∃ n, IsFirstBitAt v n ∧ binaryEnotsWolley n = 2 ^ v + 2 ^ w
 
 /-- Definitional expansion of `IsIntroducedBy`. -/
 theorem isIntroducedBy_def (v w : ℕ) :
-    IsIntroducedBy v w = ∃ n, 2 < n ∧ IsFirstBitAt v n ∧ binaryEnotsWolley n = 2 ^ v + 2 ^ w :=
+    IsIntroducedBy v w = ∃ n, IsFirstBitAt v n ∧ binaryEnotsWolley n = 2 ^ v + 2 ^ w :=
   rfl
 
 /-- Logical equivalence characterizing `IsIntroducedBy`. -/
 @[simp, grind =]
 theorem isIntroducedBy_iff {v w : ℕ} :
-    IsIntroducedBy v w ↔ ∃ n, 2 < n ∧ IsFirstBitAt v n ∧ binaryEnotsWolley n = 2 ^ v + 2 ^ w :=
+    IsIntroducedBy v w ↔ ∃ n, IsFirstBitAt v n ∧ binaryEnotsWolley n = 2 ^ v + 2 ^ w :=
   Iff.rfl
 
 end Papers.arxiv_2207_01448

@@ -26,9 +26,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Effective Interferer Probability in Lens-Based Massive MIMO
 
-Formalizes Section II, Proposition 1 (`\label{effectiveinterfererprobability}`,
-equations (8)–(12)) of Harsh Tataria, *RF Interference in Lens-Based Massive MIMO Systems ---
-An Application Note* (`arXiv:2205.02607v1`).
+Formalizes Section II, Proposition 1 (equations (10)–(14)) of Harsh Tataria,
+*RF Interference in Lens-Based Massive MIMO Systems --- An Application Note* (`arXiv:2205.02607v1`).
 
 ## Main definitions
 
@@ -53,6 +52,9 @@ An Application Note* (`arXiv:2205.02607v1`).
 * `Papers.arxiv_2205_02607.proposition1_asymptotic_bound`: quantitative error bound
   $|p_k - \frac{9}{\tilde{D}\pi^2}\tanh^{-1}(\sqrt{3}/2)| \le \frac{162}{\pi^2 \tilde{D}^2}$
   for $\tilde{D} \ge 2$.
+* `Papers.arxiv_2205_02607.proposition1_asymptotic_lower_bound`: matching lower bound
+  $\frac{9}{8\pi^2 \tilde{D}^2} \le \frac{9}{\tilde{D}\pi^2}\tanh^{-1}(\sqrt{3}/2) - p_k$
+  for $\tilde{D} \ge 128$ (establishing $\Theta(1/\tilde{D}^2)$ remainder order).
 * `Papers.arxiv_2205_02607.proposition1_effectiveInterfererProb_tendsto` and
   `Papers.arxiv_2205_02607.proposition1_effectiveInterfererProb_tendsto_M`: asymptotic
   limits $\tilde{D} p_k \to \frac{9}{\pi^2}\tanh^{-1}(\sqrt{3}/2)$ and
@@ -72,6 +74,7 @@ open scoped Topology Interval
 
 /-- Uniform probability measure for terminal azimuth direction-of-arrival
 $\phi \in [-\pi/3, \pi/3]$ covering a sector of $2\pi/3$ radians (Section I & Section II). -/
+@[nolint defsWithUnderscore]
 def sectorAngleMeasure : Measure ℝ :=
   ENNReal.ofReal (3 / (2 * Real.pi)) •
     volume.restrict (Icc (-Real.pi / 3) (Real.pi / 3))
@@ -82,7 +85,7 @@ theorem sectorAngleMeasure_def :
         volume.restrict (Icc (-Real.pi / 3) (Real.pi / 3)) := by
   rw [sectorAngleMeasure]
 
-instance isProbabilityMeasure_sectorAngleMeasure :
+scoped instance isProbabilityMeasure_sectorAngleMeasure :
     IsProbabilityMeasure sectorAngleMeasure where
   measure_univ := by
     rw [sectorAngleMeasure_def, smul_apply, smul_eq_mul,
@@ -97,7 +100,8 @@ instance isProbabilityMeasure_sectorAngleMeasure :
 /-! ### Effective Interferer Event and Probability -/
 
 /-- Mainlobe effective interferer event $|\Theta_{\ell,k}| \le 1$, where
-$\Theta_{\ell,k} = \tilde{D}(\tilde{\phi}_\ell - \tilde{\phi}_k)$ (Section II, eqs. (8)–(9)). -/
+$\Theta_{\ell,k} = \tilde{D}(\tilde{\phi}_\ell - \tilde{\phi}_k)$ (Section II, eqs. (8), (11)). -/
+@[nolint defsWithUnderscore]
 def effectiveInterfererEvent (Dtilde : ℝ) : Set (ℝ × ℝ) :=
   {p | |Dtilde * (spatialFreq p.1 - spatialFreq p.2)| ≤ 1}
 
@@ -114,7 +118,8 @@ theorem mem_effectiveInterfererEvent_iff {Dtilde : ℝ} {p : ℝ × ℝ} :
 
 /-- Exact effective interferer probability
 $p_k = \mathbb{P}(-1 \le \Theta_{\ell,k} \le 1)$ for independent uniform DOAs
-$\phi_\ell, \phi_k \sim \mathrm{Unif}([-\pi/3, \pi/3])$ (Section II, eq. (9)). -/
+$\phi_\ell, \phi_k \sim \mathrm{Unif}([-\pi/3, \pi/3])$ (Section II, eq. (11)). -/
+@[nolint defsWithUnderscore]
 def effectiveInterfererProb (Dtilde : ℝ) : ℝ :=
   (sectorAngleMeasure.prod sectorAngleMeasure).real (effectiveInterfererEvent Dtilde)
 
@@ -141,7 +146,8 @@ theorem effectiveInterfererProb_le_one (Dtilde : ℝ) :
 /-! ### Convolution Density of Normalized Angular Separation -/
 
 /-- Lower integration bound $y_L = \max(-\sqrt{3}/2, -\sqrt{3}/2 - z/\tilde{D})$ in the
-convolution density of $\Theta_{\ell,k}$ (Section II, text following eq. (10)). -/
+convolution density of $\Theta_{\ell,k}$ (Section II, text following eq. (12)). -/
+@[nolint defsWithUnderscore]
 def densityLowerBound (Dtilde z : ℝ) : ℝ :=
   max (-Real.sqrt 3 / 2) (-Real.sqrt 3 / 2 - z / Dtilde)
 
@@ -151,7 +157,8 @@ theorem densityLowerBound_def (Dtilde z : ℝ) :
   rw [densityLowerBound]
 
 /-- Upper integration bound $y_U = \min(\sqrt{3}/2, \sqrt{3}/2 - z/\tilde{D})$ in the
-convolution density of $\Theta_{\ell,k}$ (Section II, text following eq. (10)). -/
+convolution density of $\Theta_{\ell,k}$ (Section II, text following eq. (12)). -/
+@[nolint defsWithUnderscore]
 def densityUpperBound (Dtilde z : ℝ) : ℝ :=
   min (Real.sqrt 3 / 2) (Real.sqrt 3 / 2 - z / Dtilde)
 
@@ -162,7 +169,8 @@ theorem densityUpperBound_def (Dtilde z : ℝ) :
 
 /-- Convolution probability density function $f_{\Theta_{\ell,k}}^{(M)}(z)$ of the normalized
 angular separation $\Theta_{\ell,k} = \tilde{D}(\tilde{\phi}_\ell - \tilde{\phi}_k)$ supported on
-$|z| \le \sqrt{3}\tilde{D}$ (Section II, eq. (10)). -/
+$|z| \le \sqrt{3}\tilde{D}$ (Section II, eq. (12)). -/
+@[nolint defsWithUnderscore]
 def normalizedSeparationDensity (Dtilde z : ℝ) : ℝ :=
   if |z| ≤ Real.sqrt 3 * Dtilde then
     (1 / Dtilde) * (3 / (2 * Real.pi)) ^ 2 *
@@ -244,7 +252,7 @@ theorem normalizedSeparationDensity_even (Dtilde z : ℝ) :
     rw [hcomm, mul_comm (Real.sqrt (1 - u ^ 2))]
   · rfl
 
-/-! ### Exact Integral Representation (Equation (11)) -/
+/-! ### Exact Integral Representation (Equation (13)) -/
 
 private lemma sqrt3_half_lt_one : Real.sqrt 3 / 2 < 1 := by
   have hsq : Real.sqrt 3 ^ 2 < 2 ^ 2 := by
@@ -527,7 +535,7 @@ private lemma z_y_inner_integral_eq {Dtilde : ℝ} (hD : 0 < Dtilde) (z : ℝ) :
     rw [hzero, mul_zero]
 
 /-- Exact integral representation $p_k = \int_{-1}^{1} f_{\Theta_{\ell,k}}^{(M)}(z)\,dz$
-for $\tilde{D} > 0$ (Section II, eq. (11)). -/
+for $\tilde{D} > 0$ (Section II, eq. (13)). -/
 theorem effectiveInterfererProb_eq_integral {Dtilde : ℝ} (hD : 0 < Dtilde) :
     effectiveInterfererProb Dtilde =
       ∫ z in (-1 : ℝ)..1, normalizedSeparationDensity Dtilde z := by
@@ -846,7 +854,7 @@ theorem integral_inv_one_sub_sq_sqrt3_half :
 /-- Closed-form value of the convolution PDF at $z = 0$:
 $f_{\Theta_{\ell,k}}^{(M)}(0) =
 \frac{9}{2\tilde{D}\pi^2}\tanh^{-1}\!\left(\frac{\sqrt{3}}{2}\right)$
-(Section II, eq. (10)). -/
+(Section II, eq. (12)). -/
 theorem normalizedSeparationDensity_zero {Dtilde : ℝ} (hD : 0 < Dtilde) :
     normalizedSeparationDensity Dtilde 0 =
       (9 / (2 * Dtilde * Real.pi ^ 2)) * Real.artanh (Real.sqrt 3 / 2) := by
@@ -1208,7 +1216,7 @@ private lemma intervalIntegrable_normalizedSeparationDensity {Dtilde : ℝ} (hD 
   rw [intervalIntegrable_iff, uIoc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
   exact hint_full.mono_set Ioc_subset_Icc_self
 
-/-- Quantitative asymptotic bound for Proposition 1 (Section II, eqs. (8), (12)):
+/-- Quantitative asymptotic bound for Proposition 1 (Section II, eqs. (10), (14)):
 $\left|p_k - \frac{9}{\tilde{D}\pi^2}\tanh^{-1}\!\left(\frac{\sqrt{3}}{2}\right)\right| \le
 \frac{162}{\pi^2\tilde{D}^2}$ for $\tilde{D} \ge 2$. -/
 theorem proposition1_asymptotic_bound {Dtilde : ℝ} (hD : 2 ≤ Dtilde) :
@@ -1221,46 +1229,161 @@ theorem proposition1_asymptotic_bound {Dtilde : ℝ} (hD : 2 ≤ Dtilde) :
   have hC_int : (∫ _ in (-1 : ℝ)..1, C / Dtilde) =
       (9 / (Dtilde * Real.pi ^ 2)) * Real.artanh (Real.sqrt 3 / 2) := by
     rw [intervalIntegral.integral_const, smul_eq_mul]
-    have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-    dsimp [C]
-    field_simp [hD_pos.ne', hpi]
-    ring
-  have hf_int : IntervalIntegrable (normalizedSeparationDensity Dtilde) volume (-1) 1 :=
-    intervalIntegrable_normalizedSeparationDensity hD_pos
-  have hsub_int : IntervalIntegrable (fun z => normalizedSeparationDensity Dtilde z - C / Dtilde)
-      volume (-1) 1 :=
-    hf_int.sub intervalIntegrable_const
-  have hsub_eq :
-      (∫ z in (-1 : ℝ)..1, normalizedSeparationDensity Dtilde z) -
-          (∫ _ in (-1 : ℝ)..1, C / Dtilde) =
-        ∫ z in (-1 : ℝ)..1, (normalizedSeparationDensity Dtilde z - C / Dtilde) :=
-    (intervalIntegral.integral_sub hf_int intervalIntegrable_const).symm
-  rw [← hC_int, hsub_eq]
-  calc
-    |∫ z in (-1 : ℝ)..1, (normalizedSeparationDensity Dtilde z - C / Dtilde)|
+    dsimp [C]; field_simp [hD_pos.ne', Real.pi_ne_zero]; ring
+  have hf_int := intervalIntegrable_normalizedSeparationDensity hD_pos
+  have hsub_int := hf_int.sub (intervalIntegrable_const (μ := volume) (c := C / Dtilde))
+  rw [← hC_int, ← intervalIntegral.integral_sub hf_int intervalIntegrable_const]
+  calc |∫ z in (-1 : ℝ)..1, (normalizedSeparationDensity Dtilde z - C / Dtilde)|
       ≤ ∫ z in (-1 : ℝ)..1, |normalizedSeparationDensity Dtilde z - C / Dtilde| :=
         intervalIntegral.abs_integral_le_integral_abs (by norm_num)
     _ ≤ ∫ _ in (-1 : ℝ)..1, (81 / (Real.pi ^ 2 * Dtilde ^ 2) : ℝ) := by
       refine intervalIntegral.integral_mono_on (by norm_num) hsub_int.abs
         intervalIntegrable_const fun z hz => ?_
       have hbd := density_uniform_error_bound hD (abs_le.mpr hz)
-      have hrew :
-          normalizedSeparationDensity Dtilde z - C / Dtilde =
-            (Dtilde * normalizedSeparationDensity Dtilde z - C) / Dtilde := by
+      have hrew : normalizedSeparationDensity Dtilde z - C / Dtilde =
+          (Dtilde * normalizedSeparationDensity Dtilde z - C) / Dtilde := by
         field_simp [hD_pos.ne']
       rw [hrew, abs_div, abs_of_pos hD_pos]
-      calc
-        |Dtilde * normalizedSeparationDensity Dtilde z - C| / Dtilde
-          ≤ (81 / (Real.pi ^ 2 * Dtilde)) / Dtilde :=
-            div_le_div_of_nonneg_right hbd hD_pos.le
-        _ = 81 / (Real.pi ^ 2 * Dtilde ^ 2) := by
-          field_simp [hD_pos.ne', Real.pi_ne_zero]
+      exact (div_le_div_of_nonneg_right hbd hD_pos.le).trans_eq (by
+        field_simp [hD_pos.ne', Real.pi_ne_zero])
     _ = 162 / (Real.pi ^ 2 * Dtilde ^ 2) := by
-      rw [intervalIntegral.integral_const, smul_eq_mul]
-      ring
+      rw [intervalIntegral.integral_const, smul_eq_mul]; ring
+
+private lemma density_symm_upper_bound {Dtilde z : ℝ} (hD : 128 ≤ Dtilde)
+    (hz : z ∈ Icc (0 : ℝ) 1) :
+    normalizedSeparationDensity Dtilde z ≤
+      (9 / (2 * Dtilde * Real.pi ^ 2)) * Real.artanh (Real.sqrt 3 / 2) -
+        9 * z / (8 * Real.pi ^ 2 * Dtilde ^ 2) := by
+  have hD_pos : 0 < Dtilde := by linarith
+  have hsqrt3_gt1 : (1 : ℝ) < Real.sqrt 3 := by
+    nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num), Real.sqrt_nonneg 3]
+  set u := z / Dtilde; set a := -Real.sqrt 3 / 2; set b := Real.sqrt 3 / 2
+  have hu_nn : 0 ≤ u := div_nonneg hz.1 hD_pos.le
+  have hu_le : u ≤ 1 / 128 := by rw [div_le_iff₀ hD_pos]; linarith [hz.2]
+  have hz_supp : |z| ≤ Real.sqrt 3 * Dtilde := by rw [abs_of_nonneg hz.1]; nlinarith [hz.2]
+  have ha_le : a + u / 2 ≤ b - u / 2 := by dsimp [a, b]; linarith
+  have ha_sub : a ≤ a + u / 2 := by linarith
+  have hb_sub : b - u / 2 ≤ b := by linarith
+  let F : ℝ → ℝ := fun s =>
+    1 / (Real.sqrt (1 - (s + u / 2) ^ 2) * Real.sqrt (1 - (s - u / 2) ^ 2))
+  let G : ℝ → ℝ := fun s => 1 / (1 - s ^ 2)
+  have hshift : (∫ y in a..(b - u), 1 / (Real.sqrt (1 - (u + y) ^ 2) * Real.sqrt (1 - y ^ 2))) =
+      ∫ s in (a + u / 2)..(b - u / 2), F s := by
+    have h1 := intervalIntegral.integral_comp_sub_right
+      (fun y => 1 / (Real.sqrt (1 - (u + y) ^ 2) * Real.sqrt (1 - y ^ 2)))
+      (u / 2) (a := a + u / 2) (b := b - u / 2)
+    rw [show a + u / 2 - u / 2 = a by ring, show b - u / 2 - u / 2 = b - u by ring] at h1
+    rw [← h1]; exact intervalIntegral.integral_congr fun s _ => by
+      dsimp [F]; rw [show u + (s - u / 2) = s + u / 2 by ring]
+  have hF_int : IntervalIntegrable F volume (a + u / 2) (b - u / 2) :=
+    (ContinuousOn.div continuousOn_const (Continuous.continuousOn (by fun_prop)) fun s hs => by
+      nlinarith [sqrt_one_sub_sq_ge_half (⟨by linarith [hs.1], by linarith [hs.2]⟩ :
+        s + u / 2 ∈ Icc a b), sqrt_one_sub_sq_ge_half (⟨by linarith [hs.1], by linarith [hs.2]⟩ :
+        s - u / 2 ∈ Icc a b)]).intervalIntegrable_of_Icc ha_le
+  have hG_cont : ContinuousOn G (Icc a b) := ContinuousOn.div continuousOn_const (by fun_prop)
+    fun s hs => by linarith [one_sub_sq_ge_quarter hs]
+  have hGm :=
+    (hG_cont.mono (Icc_subset_Icc ha_sub hb_sub)).intervalIntegrable_of_Icc (μ := volume) ha_le
+  have hGl := (hG_cont.mono (Icc_subset_Icc le_rfl (ha_le.trans hb_sub))).intervalIntegrable_of_Icc
+    (μ := volume) ha_sub
+  have hGr := (hG_cont.mono (Icc_subset_Icc (ha_sub.trans ha_le) le_rfl)).intervalIntegrable_of_Icc
+    (μ := volume) hb_sub
+  have hpoint : ∀ s ∈ Icc (a + u / 2) (b - u / 2), F s ≤ G s + 32 * u ^ 2 := fun s hs => by
+    have hs1 : s + u / 2 ∈ Icc a b := ⟨by linarith [hs.1], by linarith [hs.2]⟩
+    have hs2 : s - u / 2 ∈ Icc a b := ⟨by linarith [hs.1], by linarith [hs.2]⟩
+    have hq1 := one_sub_sq_ge_quarter hs1; have hq2 := one_sub_sq_ge_quarter hs2
+    have hq0 := one_sub_sq_ge_quarter ⟨ha_sub.trans hs.1, hs.2.trans hb_sub⟩
+    set p := Real.sqrt (1 - (s + u / 2) ^ 2) * Real.sqrt (1 - (s - u / 2) ^ 2); set q := 1 - s ^ 2
+    have hp_ge : (1 : ℝ) / 4 ≤ p := by
+      nlinarith [sqrt_one_sub_sq_ge_half hs1, sqrt_one_sub_sq_ge_half hs2]
+    have hp_sq : p ^ 2 = (1 - (s + u / 2) ^ 2) * (1 - (s - u / 2) ^ 2) := by
+      dsimp [p]; rw [mul_pow, Real.sq_sqrt (by linarith), Real.sq_sqrt (by linarith)]
+    have hdiff_abs : |q ^ 2 - p ^ 2| ≤ u ^ 2 := by
+      rw [show q ^ 2 - p ^ 2 = (u ^ 2 / 2) * (1 + s ^ 2) - u ^ 4 / 16 by
+        dsimp [q]; rw [hp_sq]; ring, abs_le]
+      have hu2 : u ^ 2 ≤ 1 := by nlinarith
+      have hu4 : u ^ 4 ≤ u ^ 2 := by nlinarith [sq_nonneg u]
+      constructor <;> nlinarith [sq_nonneg s, sq_nonneg u]
+    have hsub : 1 / p - 1 / q = (q ^ 2 - p ^ 2) / ((q + p) * p * q) := by
+      field_simp [show p ≠ 0 by linarith, show q ≠ 0 by linarith, show q + p ≠ 0 by linarith]; ring
+    have hle := div_le_div₀ (by positivity : 0 ≤ u ^ 2) (le_trans (le_abs_self _) hdiff_abs)
+      (by norm_num : (0 : ℝ) < 1 / 32) (by nlinarith : (1 : ℝ) / 32 ≤ (q + p) * p * q)
+    change 1 / p ≤ 1 / q + 32 * u ^ 2; linarith
+  have hmid_le : (∫ s in (a + u / 2)..(b - u / 2), F s) ≤
+      (∫ s in (a + u / 2)..(b - u / 2), G s) + 64 * u ^ 2 := by
+    have h1 := intervalIntegral.integral_mono_on ha_le hF_int
+      (hGm.add intervalIntegrable_const) hpoint
+    rw [intervalIntegral.integral_add hGm intervalIntegrable_const,
+      intervalIntegral.integral_const, smul_eq_mul] at h1
+    have hba : b - u / 2 - (a + u / 2) ≤ 2 := by dsimp [a, b]; linarith [sqrt3_half_lt_one]
+    nlinarith [sq_nonneg u]
+  have hG_ge1 : ∀ s ∈ Icc a b, 1 ≤ G s := fun s hs => by
+    dsimp [G]; rw [le_div_iff₀ (by linarith [one_sub_sq_ge_quarter hs])]; nlinarith [sq_nonneg s]
+  have hL_ge : u / 2 ≤ ∫ s in a..(a + u / 2), G s := by
+    simpa [smul_eq_mul] using intervalIntegral.integral_mono_on ha_sub intervalIntegrable_const hGl
+      fun s hs => hG_ge1 s ⟨hs.1, hs.2.trans (ha_le.trans hb_sub)⟩
+  have hR_ge : u / 2 ≤ ∫ s in (b - u / 2)..b, G s := by
+    simpa [smul_eq_mul] using intervalIntegral.integral_mono_on hb_sub intervalIntegrable_const hGr
+      fun s hs => hG_ge1 s ⟨(ha_sub.trans ha_le).trans hs.1, hs.2⟩
+  have hint_le : (∫ y in a..(b - u), 1 / (Real.sqrt (1 - (u + y) ^ 2) * Real.sqrt (1 - y ^ 2))) ≤
+      2 * Real.artanh (Real.sqrt 3 / 2) - u / 2 := by
+    have hquad : -u + 64 * u ^ 2 ≤ -(u / 2) := by nlinarith
+    have h1 := intervalIntegral.integral_add_adjacent_intervals hGl hGm
+    have h2 := intervalIntegral.integral_add_adjacent_intervals (hGl.trans hGm) hGr
+    rw [hshift]; linarith [integral_inv_one_sub_sq_sqrt3_half]
+  rw [normalizedSeparationDensity_def, ite_eq_left_iff.mpr (fun h => False.elim (h hz_supp)),
+    densityLowerBound_def, max_eq_left (by linarith), densityUpperBound_def,
+    min_eq_right (by linarith)]
+  refine (mul_le_mul_of_nonneg_left hint_le (by positivity)).trans_eq ?_
+  dsimp [u]; field_simp [hD_pos.ne', Real.pi_ne_zero]; ring
+
+/-- Exact lower bound on the remainder in Proposition 1 (Section II, eq. (14), line 529):
+for $\tilde{D} \ge 128$, the exact effective interferer probability lies strictly below the
+leading asymptotic term by at least $\frac{9}{8\pi^2\tilde{D}^2}$. Thus the true remainder
+inside the brackets of eq. (14) is $\Theta(1/\tilde{D}) = \Theta(1/M)$ (overall
+$\Theta(1/\tilde{D}^2)$), rather than $\mathcal{O}(1/M^2)$. -/
+theorem proposition1_asymptotic_lower_bound {Dtilde : ℝ} (hD : 128 ≤ Dtilde) :
+    9 / (8 * Real.pi ^ 2 * Dtilde ^ 2) ≤
+      (9 / (Dtilde * Real.pi ^ 2)) * Real.artanh (Real.sqrt 3 / 2) -
+        effectiveInterfererProb Dtilde := by
+  have hD_pos : 0 < Dtilde := by linarith
+  rw [effectiveInterfererProb_eq_integral hD_pos]
+  have hf := intervalIntegrable_normalizedSeparationDensity hD_pos
+  have hf01 := hf.mono_set (by
+    rw [uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1), uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
+    exact Icc_subset_Icc (by norm_num) le_rfl)
+  have hfn10 := hf.mono_set (by
+    rw [uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 0), uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
+    exact Icc_subset_Icc le_rfl (by norm_num))
+  have hev := intervalIntegral.integral_comp_neg (normalizedSeparationDensity Dtilde)
+    (a := 0) (b := 1)
+  simp_rw [normalizedSeparationDensity_even, neg_zero] at hev
+  have hsplit : (∫ z in (-1 : ℝ)..1, normalizedSeparationDensity Dtilde z) =
+      2 * ∫ z in (0 : ℝ)..1, normalizedSeparationDensity Dtilde z := by
+    linarith [intervalIntegral.integral_add_adjacent_intervals hfn10 hf01]
+  let C := (9 / (2 * Dtilde * Real.pi ^ 2)) * Real.artanh (Real.sqrt 3 / 2)
+  let K := 9 / (8 * Real.pi ^ 2 * Dtilde ^ 2)
+  have hlin_int : IntervalIntegrable (fun z : ℝ => C - K * z) volume 0 1 :=
+    (continuous_const.sub (continuous_const.mul continuous_id)).intervalIntegrable 0 1
+  have h_upper := intervalIntegral.integral_mono_on (by norm_num : (0 : ℝ) ≤ 1) hf01 hlin_int
+    fun z hz => by
+      have h1 := density_symm_upper_bound hD hz
+      have hK : K * z = 9 * z / (8 * Real.pi ^ 2 * Dtilde ^ 2) := by dsimp [K]; ring
+      dsimp [C] at *; linarith
+  have h_rhs : (∫ z in (0 : ℝ)..1, (C - K * z)) = C - K / 2 := by
+    have hderiv : ∀ z ∈ uIcc (0 : ℝ) 1,
+        HasDerivAt (fun t : ℝ => C * t - (K / 2) * t ^ 2) (C - K * z) z := fun z _ => by
+      have h1 := ((hasDerivAt_id z).const_mul C).sub ((hasDerivAt_pow 2 z).const_mul (K / 2))
+      convert h1 using 1
+      · ext t; rfl
+      · simp; ring
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hlin_int]; ring
+  have hC2 : 2 * C = (9 / (Dtilde * Real.pi ^ 2)) * Real.artanh (Real.sqrt 3 / 2) := by
+    dsimp [C]; field_simp [hD_pos.ne', Real.pi_ne_zero]
+  linarith
 
 /-- Asymptotic scaling of the effective interferer probability as $\tilde{D} \to \infty$
-(Section II, Proposition 1, eq. (8)):
+(Section II, Proposition 1, eq. (10)):
 $\tilde{D}\,p_k \to \frac{9}{\pi^2}\tanh^{-1}\!\left(\frac{\sqrt{3}}{2}\right)$. -/
 theorem proposition1_effectiveInterfererProb_tendsto :
     Tendsto (fun Dtilde => Dtilde * effectiveInterfererProb Dtilde) atTop
@@ -1271,67 +1394,50 @@ theorem proposition1_effectiveInterfererProb_tendsto :
         |Dtilde * effectiveInterfererProb Dtilde - L| ≤ 162 / (Real.pi ^ 2 * Dtilde) := by
     filter_upwards [eventually_ge_atTop (2 : ℝ)] with Dtilde hD
     have hD_pos : 0 < Dtilde := by linarith
-    have hbd := proposition1_asymptotic_bound hD
     have hrew :
-        Dtilde * effectiveInterfererProb Dtilde - L =
-          Dtilde * (effectiveInterfererProb Dtilde -
-            (9 / (Dtilde * Real.pi ^ 2)) * Real.artanh (Real.sqrt 3 / 2)) := by
-      dsimp [L]
-      field_simp [hD_pos.ne', Real.pi_ne_zero]
+        Dtilde * effectiveInterfererProb Dtilde - L = Dtilde * (effectiveInterfererProb Dtilde -
+          (9 / (Dtilde * Real.pi ^ 2)) * Real.artanh (Real.sqrt 3 / 2)) := by
+      dsimp [L]; field_simp [hD_pos.ne', Real.pi_ne_zero]
     rw [hrew, abs_mul, abs_of_pos hD_pos]
-    calc
-      Dtilde * |effectiveInterfererProb Dtilde -
-          (9 / (Dtilde * Real.pi ^ 2)) * Real.artanh (Real.sqrt 3 / 2)|
-        ≤ Dtilde * (162 / (Real.pi ^ 2 * Dtilde ^ 2)) :=
-          mul_le_mul_of_nonneg_left hbd hD_pos.le
-      _ = 162 / (Real.pi ^ 2 * Dtilde) := by
-          field_simp [hD_pos.ne', Real.pi_ne_zero]
+    exact (mul_le_mul_of_nonneg_left (proposition1_asymptotic_bound hD) hD_pos.le).trans_eq (by
+      field_simp [hD_pos.ne', Real.pi_ne_zero])
   have h_zero : Tendsto (fun Dtilde : ℝ => 162 / (Real.pi ^ 2 * Dtilde)) atTop (nhds 0) := by
-    have hinv :
-        Tendsto (fun Dtilde : ℝ => (162 / Real.pi ^ 2) * Dtilde⁻¹) atTop (nhds (0 : ℝ)) := by
-      simpa using (tendsto_const_nhds (x := (162 / Real.pi ^ 2 : ℝ))).mul tendsto_inv_atTop_zero
-    refine hinv.congr fun Dtilde => ?_
-    ring
+    convert (tendsto_const_nhds (x := (162 / Real.pi ^ 2 : ℝ))).mul tendsto_inv_atTop_zero
+      using 1
+    · ext D; ring
+    · simp
   rw [tendsto_iff_norm_sub_tendsto_zero]
   refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ h_zero
   filter_upwards [h_bound] with Dtilde hbd
   simpa [Real.norm_eq_abs] using hbd
 
 /-- Asymptotic scaling in terms of the element count $M = 1 + \lfloor 2\tilde{D} \rfloor$
-(Section II, Proposition 1, eq. (8)):
+(Section II, Proposition 1, eq. (10)):
 $M\,p_k \to \frac{18}{\pi^2}\tanh^{-1}\!\left(\frac{\sqrt{3}}{2}\right)$ as
 $\tilde{D} \to \infty$. -/
 theorem proposition1_effectiveInterfererProb_tendsto_M :
     Tendsto (fun Dtilde => (elementCount Dtilde : ℝ) * effectiveInterfererProb Dtilde) atTop
       (nhds ((18 / Real.pi ^ 2) * Real.artanh (Real.sqrt 3 / 2))) := by
   have h_ratio : Tendsto (fun Dtilde : ℝ => (elementCount Dtilde : ℝ) / Dtilde) atTop (nhds 2) := by
-    have h_ev :
-        ∀ᶠ Dtilde : ℝ in atTop,
-          (elementCount Dtilde : ℝ) / Dtilde ∈ Icc 2 (2 + 1 / Dtilde) := by
+    have h_ev : ∀ᶠ Dtilde : ℝ in atTop,
+        (elementCount Dtilde : ℝ) / Dtilde ∈ Icc 2 (2 + 1 / Dtilde) := by
       filter_upwards [eventually_ge_atTop (1 : ℝ)] with Dtilde hD
       have hD_pos : 0 < Dtilde := by linarith
       have hfl_le : (Nat.floor (2 * Dtilde) : ℝ) ≤ 2 * Dtilde := Nat.floor_le (by positivity)
       have hfl_lt : 2 * Dtilde < (Nat.floor (2 * Dtilde) : ℝ) + 1 := Nat.lt_floor_add_one _
-      rw [elementCount_def]
-      push_cast
-      constructor
-      · rw [le_div_iff₀ hD_pos]
-        linarith
-      · rw [div_le_iff₀ hD_pos]
-        have h1 : (2 + 1 / Dtilde) * Dtilde = 2 * Dtilde + 1 := by
-          field_simp [hD_pos.ne']
-        linarith
+      rw [elementCount_def]; push_cast
+      refine ⟨(le_div_iff₀ hD_pos).mpr (by linarith), (div_le_iff₀ hD_pos).mpr ?_⟩
+      have h1 : (2 + 1 / Dtilde) * Dtilde = 2 * Dtilde + 1 := by field_simp [hD_pos.ne']
+      linarith
     have h_hi : Tendsto (fun Dtilde : ℝ => 2 + 1 / Dtilde) atTop (nhds (2 : ℝ)) := by
       simpa using (tendsto_const_nhds (x := (2 : ℝ))).add tendsto_inv_atTop_zero
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h_hi
       (h_ev.mono fun _ hx => hx.1) (h_ev.mono fun _ hx => hx.2)
   have h_prod := h_ratio.mul proposition1_effectiveInterfererProb_tendsto
-  have hlim : (2 : ℝ) * ((9 / Real.pi ^ 2) * Real.artanh (Real.sqrt 3 / 2)) =
-      (18 / Real.pi ^ 2) * Real.artanh (Real.sqrt 3 / 2) := by ring
-  rw [hlim] at h_prod
-  refine h_prod.congr' ?_
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with Dtilde hD
-  field_simp [hD.ne']
+  rw [show (2 : ℝ) * ((9 / Real.pi ^ 2) * Real.artanh (Real.sqrt 3 / 2)) =
+    (18 / Real.pi ^ 2) * Real.artanh (Real.sqrt 3 / 2) by ring] at h_prod
+  exact h_prod.congr'
+    (by filter_upwards [eventually_gt_atTop (0 : ℝ)] with _ hD; field_simp [hD.ne'])
 
 /-- Non-vacuity positivity: for every $\tilde{D} > 0$, the effective interferer probability is
 strictly positive. -/
@@ -1348,41 +1454,24 @@ theorem effectiveInterfererProb_pos_of_pos {Dtilde : ℝ} (hD : 0 < Dtilde) :
     rintro ⟨φ₁, φ₂⟩ ⟨h1, h2⟩
     rw [mem_effectiveInterfererEvent_iff, spatialFreq_def, spatialFreq_def]
     dsimp only at h1 h2 ⊢
-    have hlip : |Real.sin φ₁ - Real.sin φ₂| ≤ |φ₁ - φ₂| := Real.abs_sin_sub_sin_le φ₁ φ₂
-    have hdiff : |φ₁ - φ₂| ≤ 2 * δ := by
-      rw [abs_le]
-      exact ⟨by linarith [h1.1, h2.2], by linarith [h1.2, h2.1]⟩
-    have hδ_le : δ ≤ 1 / (2 * Dtilde) := min_le_right _ _
-    have h2δ : 2 * δ ≤ 1 / Dtilde := by
-      calc
-        2 * δ ≤ 2 * (1 / (2 * Dtilde)) := mul_le_mul_of_nonneg_left hδ_le (by norm_num)
-        _ = 1 / Dtilde := by field_simp [hD.ne']
+    have hdiff : |φ₁ - φ₂| ≤ 2 * δ :=
+      abs_le.mpr ⟨by linarith [h1.1, h2.2], by linarith [h1.2, h2.1]⟩
+    have h2δ : 2 * δ ≤ 1 / Dtilde :=
+      (mul_le_mul_of_nonneg_left (min_le_right _ _) (by norm_num)).trans_eq (by
+        field_simp [hD.ne'])
     rw [abs_mul, abs_of_pos hD]
-    calc
-      Dtilde * |Real.sin φ₁ - Real.sin φ₂| ≤ Dtilde * (2 * δ) :=
-        mul_le_mul_of_nonneg_left (hlip.trans hdiff) hD.le
-      _ ≤ Dtilde * (1 / Dtilde) := mul_le_mul_of_nonneg_left h2δ hD.le
-      _ = 1 := mul_one_div_cancel hD.ne'
+    exact (mul_le_mul_of_nonneg_left ((Real.abs_sin_sub_sin_le φ₁ φ₂).trans hdiff) hD.le).trans
+      ((mul_le_mul_of_nonneg_left h2δ hD.le).trans_eq (mul_one_div_cancel hD.ne'))
   have hvol_B : 0 < sectorAngleMeasure B := by
     rw [sectorAngleMeasure_def, smul_apply, smul_eq_mul,
       Measure.restrict_apply measurableSet_Icc, inter_eq_left.mpr hB_sub_Iphi, Real.volume_Icc]
-    have hpos1 : (0 : ENNReal) < ENNReal.ofReal (3 / (2 * Real.pi)) :=
-      ENNReal.ofReal_pos.mpr hc_pos
-    have hpos2 : (0 : ENNReal) < ENNReal.ofReal (δ - -δ) :=
-      ENNReal.ofReal_pos.mpr (by linarith)
-    exact ENNReal.mul_pos hpos1.ne' hpos2.ne'
+    exact ENNReal.mul_pos (ENNReal.ofReal_pos.mpr hc_pos).ne'
+      (ENNReal.ofReal_pos.mpr (by linarith)).ne'
   have hprod_pos : 0 < (sectorAngleMeasure.prod sectorAngleMeasure) (B ×ˢ B) := by
-    rw [Measure.prod_prod]
-    exact ENNReal.mul_pos hvol_B.ne' hvol_B.ne'
-  have hmeas_le :
-      (sectorAngleMeasure.prod sectorAngleMeasure) (B ×ˢ B) ≤
-        (sectorAngleMeasure.prod sectorAngleMeasure) (effectiveInterfererEvent Dtilde) :=
-    measure_mono hBB_sub
-  have hlt_top :
-      (sectorAngleMeasure.prod sectorAngleMeasure) (effectiveInterfererEvent Dtilde) < ⊤ :=
-    measure_lt_top _ _
+    rw [Measure.prod_prod]; exact ENNReal.mul_pos hvol_B.ne' hvol_B.ne'
   rw [effectiveInterfererProb_def, Measure.real_def]
-  exact ENNReal.toReal_pos (lt_of_lt_of_le hprod_pos hmeas_le).ne' hlt_top.ne
+  exact ENNReal.toReal_pos (lt_of_lt_of_le hprod_pos (measure_mono hBB_sub)).ne'
+    (measure_lt_top _ _).ne
 
 end
 

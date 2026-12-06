@@ -67,7 +67,7 @@ public section
 noncomputable section
 
 open Filter InnerProductSpace Module Real Set
-open scoped ContDiff Topology
+open scoped ContDiff Topology Papers.arxiv_2212_07469
 
 namespace Papers.arxiv_2212_07469
 
@@ -861,6 +861,7 @@ private lemma gd_sqrtLoss_zero_and_deriv (η y₀ : ℝ) (t : ℕ) :
       have hsub := hdx.fun_sub ((hder.const_mul η).fun_mul hdy)
       have h0d : deriv sqrtLoss (gdX sqrtLoss η 0 y₀ t * gdY sqrtLoss η 0 y₀ t) = 0 := by
         simp [hx0, deriv_sqrtLoss]
+      simp_rw [gdX_succ, gdStepX_def]
       refine hsub.congr_deriv ?_
       rw [h0d, hy0, pow_succ]
       ring
@@ -868,6 +869,7 @@ private lemma gd_sqrtLoss_zero_and_deriv (η y₀ : ℝ) (t : ℕ) :
       have hsub := hdy.fun_sub ((hder.const_mul η).fun_mul hdx)
       have h0d : deriv sqrtLoss (gdX sqrtLoss η 0 y₀ t * gdY sqrtLoss η 0 y₀ t) = 0 := by
         simp [hx0, deriv_sqrtLoss]
+      simp_rw [gdY_succ, gdStepY_def]
       refine hsub.congr_deriv ?_
       rw [h0d, hx0]
       ring

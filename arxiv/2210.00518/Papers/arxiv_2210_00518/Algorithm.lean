@@ -12,9 +12,9 @@ module
 
 public import PaperLib.Analysis.Calculus.TaylorJet.Basic
 public import PaperLib.Analysis.Calculus.TaylorJet.CauchyKovalevskaya
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
@@ -55,7 +55,7 @@ Lie-derivative identities, and printed vs. stateful repaired Algorithm 1.
   agreement with `paperAlgDeriv`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_00518
 
@@ -94,13 +94,13 @@ theorem isFirstOrderPDESolutionOn_def {M : ℕ} (F : PDERHS M) (g : ℝ → Fin 
     IsFirstOrderPDESolutionOn F g t₀ D Ω Y ↔ (∀ x ∈ D, Y (t₀, x) = g x) ∧ (∀ p ∈ Ω,
       partialFst Y p = F (Y p) (partialSnd Y p) (partialSnd (partialSnd Y) p) p.1 p.2) := Iff.rfl
 /-- Time-shifted space-time field `(s, x) ↦ Y (s + t₀, x)` reducing `t₀` to `0`. -/
-def timeShiftSolution {M : ℕ} (t₀ : ℝ) (Y : ℝ × ℝ → Fin M → ℝ) (p : ℝ × ℝ) : Fin M → ℝ :=
+@[expose] def timeShiftSolution {M : ℕ} (t₀ : ℝ) (Y : ℝ × ℝ → Fin M → ℝ) (p : ℝ × ℝ) : Fin M → ℝ :=
   Y (p.1 + t₀, p.2)
 /-- Definitional characterization of `Papers.arxiv_2210_00518.timeShiftSolution`. -/
 theorem timeShiftSolution_def {M : ℕ} (t₀ : ℝ) (Y : ℝ × ℝ → Fin M → ℝ) (p : ℝ × ℝ) :
     timeShiftSolution t₀ Y p = Y (p.1 + t₀, p.2) := rfl
 /-- Time-shifted PDE right-hand side `(v, vx, vxx, s, x) ↦ F v vx vxx (s + t₀) x`. -/
-def timeShiftRHS {M : ℕ} (t₀ : ℝ) (F : PDERHS M) : PDERHS M :=
+@[expose] def timeShiftRHS {M : ℕ} (t₀ : ℝ) (F : PDERHS M) : PDERHS M :=
   fun v vx vxx s x ↦ F v vx vxx (s + t₀) x
 /-- Definitional characterization of `Papers.arxiv_2210_00518.timeShiftRHS`. -/
 theorem timeShiftRHS_def {M : ℕ} (t₀ : ℝ) (F : PDERHS M) (v vx vxx : Fin M → ℝ) (s x : ℝ) :
@@ -200,6 +200,7 @@ theorem isFirstOrderPDESolutionOn_timeShift_witness :
       dsimp only [Y]; simp only [mul_one]; ring⟩
   exact ⟨hsol, (isFirstOrderPDESolutionOn_Icc_timeShift_iff F g 1 2 univ Y).mp hsol⟩
 /-- Scalar specialization (`M = 1`) of `IsFirstOrderPDESolutionOn` using `Fin 1 → ℝ`. -/
+@[expose]
 def IsScalarFirstOrderPDESolutionOn (F : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) (g : ℝ → ℝ) (t₀ : ℝ)
     (D : Set ℝ) (Ω : Set (ℝ × ℝ)) (U : ℝ × ℝ → ℝ) : Prop :=
   IsFirstOrderPDESolutionOn (fun (v vx vxx : Fin 1 → ℝ) t x _ ↦ F (v 0) (vx 0) (vxx 0) t x)
@@ -291,6 +292,7 @@ section LowOrderApproximations
 
 variable {M : ℕ} (F : PDERHS M) (g : ℝ → Fin M → ℝ)
 /-- First-order time derivative at `t = 0`: `F(g(x), g'(x), g''(x), 0, x)`. -/
+@[expose]
 noncomputable def firstTimeDeriv (x : ℝ) : Fin M → ℝ := F (g x) (deriv g x) (deriv (deriv g) x) 0 x
 /-- Definitional characterization of `Papers.arxiv_2210_00518.firstTimeDeriv`. -/
 theorem firstTimeDeriv_def (x : ℝ) :
@@ -310,7 +312,7 @@ theorem firstTimeDeriv_eq_partialFst {F g} {D : Set ℝ} {Ω : Set (ℝ × ℝ)}
     (0, x) = deriv (deriv g) x by rw [partialSnd_def]; exact hev1.deriv_eq, partialSnd_def,
     hev0.deriv_eq]
 /-- First-order Taylor jet `u₁ = g(x) + F(g(x), g'(x), g''(x), 0, x) · ε`. -/
-noncomputable def firstOrderJet (K : ℕ) (x : ℝ) (j : Fin M) : TP K :=
+@[expose] noncomputable def firstOrderJet (K : ℕ) (x : ℝ) (j : Fin M) : TP K :=
   algebraMap ℝ (TP K) (g x j) + firstTimeDeriv F g x j • eps ℝ K
 /-- Definitional characterization of `Papers.arxiv_2210_00518.firstOrderJet`. -/
 theorem firstOrderJet_def (K : ℕ) (x : ℝ) (j : Fin M) :
@@ -322,7 +324,7 @@ theorem coeff_firstOrderJet (k K : ℕ) (x : ℝ) (j : Fin M) : coeff k (firstOr
   rw [firstOrderJet_def, coeff_add, coeff_algebraMap, coeff_smul, coeff_eps]
   rcases eq_or_ne k 0 with rfl | hk0 <;> [simp; rcases eq_or_ne k 1 with rfl | hk1 <;> simp [*]]
 /-- Stage-1 PDE evaluation `F(u₁, u₁', u₁'', h, x)`. -/
-noncomputable def firstStageRHS (K : ℕ) (x : ℝ) : Fin M → TP K :=
+@[expose] noncomputable def firstStageRHS (K : ℕ) (x : ℝ) : Fin M → TP K :=
   jetEvalRHS K F (firstOrderJet F g K x) (ckSpatialDeriv K (firstOrderJet F g K) x)
     (ckSpatialDeriv K (ckSpatialDeriv K (firstOrderJet F g K)) x) x
 /-- Definitional characterization of `Papers.arxiv_2210_00518.firstStageRHS`. -/
@@ -330,7 +332,7 @@ theorem firstStageRHS_def (K : ℕ) (x : ℝ) : firstStageRHS F g K x =
     jetEvalRHS K F (firstOrderJet F g K x) (ckSpatialDeriv K (firstOrderJet F g K) x)
       (ckSpatialDeriv K (ckSpatialDeriv K (firstOrderJet F g K)) x) x := rfl
 /-- Second-order Taylor jet `u₂ = u₁ + (1/2) · F_{1,1} · ε²`. -/
-noncomputable def secondOrderJet (K : ℕ) (x : ℝ) (j : Fin M) : TP K :=
+@[expose] noncomputable def secondOrderJet (K : ℕ) (x : ℝ) (j : Fin M) : TP K :=
   firstOrderJet F g K x j + ((1 / 2 : ℝ) • coeff 1 (firstStageRHS F g K x j)) • (eps ℝ K ^ 2)
 /-- Definitional characterization of `Papers.arxiv_2210_00518.secondOrderJet`. -/
 theorem secondOrderJet_def (K : ℕ) (x : ℝ) (j : Fin M) : secondOrderJet F g K x j =
@@ -354,7 +356,7 @@ theorem coeff_secondOrderJet_eq_firstOrderJet_of_le_one (K : ℕ) {k : ℕ} (hk 
     (j : Fin M) : coeff k (secondOrderJet F g K x j) = coeff k (firstOrderJet F g K x j) := by
   rw [coeff_secondOrderJet, coeff_firstOrderJet]; split_ifs <;> first | rfl | omega
 /-- Stage-2 PDE evaluation `F(u₂, u₂', u₂'', h, x)`. -/
-noncomputable def secondStageRHS (K : ℕ) (x : ℝ) : Fin M → TP K :=
+@[expose] noncomputable def secondStageRHS (K : ℕ) (x : ℝ) : Fin M → TP K :=
   jetEvalRHS K F (secondOrderJet F g K x) (ckSpatialDeriv K (secondOrderJet F g K) x)
     (ckSpatialDeriv K (ckSpatialDeriv K (secondOrderJet F g K)) x) x
 /-- Definitional characterization of `Papers.arxiv_2210_00518.secondStageRHS`. -/
@@ -362,14 +364,14 @@ theorem secondStageRHS_def (K : ℕ) (x : ℝ) : secondStageRHS F g K x =
     jetEvalRHS K F (secondOrderJet F g K x) (ckSpatialDeriv K (secondOrderJet F g K) x)
       (ckSpatialDeriv K (ckSpatialDeriv K (secondOrderJet F g K)) x) x := rfl
 /-- Repaired third-order Taylor jet `u₃ = u₂ + (1/3) · F_{2,2} · ε³`. -/
-noncomputable def repairedThirdOrderJet (K : ℕ) (x : ℝ) (j : Fin M) : TP K :=
+@[expose] noncomputable def repairedThirdOrderJet (K : ℕ) (x : ℝ) (j : Fin M) : TP K :=
   secondOrderJet F g K x j + ((1 / 3 : ℝ) • coeff 2 (secondStageRHS F g K x j)) • (eps ℝ K ^ 3)
 /-- Definitional characterization of `Papers.arxiv_2210_00518.repairedThirdOrderJet`. -/
 theorem repairedThirdOrderJet_def (K : ℕ) (x : ℝ) (j : Fin M) : repairedThirdOrderJet F g K x j =
     secondOrderJet F g K x j + ((1 / 3 : ℝ) • coeff 2 (secondStageRHS F g K x j)) • (eps ℝ K ^ 3) :=
   rfl
 /-- Literal printed third-order expression from line 152 of `pde_diff.tex` without `h³` (`ε³`). -/
-noncomputable def printedThirdOrderJet (K : ℕ) (x : ℝ) (j : Fin M) : TP K :=
+@[expose] noncomputable def printedThirdOrderJet (K : ℕ) (x : ℝ) (j : Fin M) : TP K :=
   secondOrderJet F g K x j + algebraMap ℝ (TP K) ((1 / 3 : ℝ) * coeff 2 (secondStageRHS F g K x j))
 /-- Definitional characterization of `Papers.arxiv_2210_00518.printedThirdOrderJet`. -/
 theorem printedThirdOrderJet_def (K : ℕ) (x : ℝ) (j : Fin M) : printedThirdOrderJet F g K x j =
@@ -817,7 +819,7 @@ variable {M : ℕ} (F : PDERHS M) (g : ℝ → Fin M → ℝ)
 omit F g in
 /-- Literal printed spatial-derivative update (lines 171–173): adds `(u_i', u_i'')` of the
 `ε^(i-1)` coefficient of `u` at degree `ε^i` instead of `ε^(i-1)`. -/
-noncomputable def printedAlg1UpdateDeriv (K i : ℕ) (u u' u'' : JetField M K) :
+@[expose] noncomputable def printedAlg1UpdateDeriv (K i : ℕ) (u u' u'' : JetField M K) :
     JetField M K × JetField M K :=
   (fun x j ↦ u' x j + deriv (fun ξ ↦ coeff (i - 1) (u ξ j)) x • (eps ℝ K ^ i), fun x j ↦
     u'' x j + deriv (fun ξ ↦ deriv (fun η ↦ coeff (i - 1) (u η j)) ξ) x • (eps ℝ K ^ i))
@@ -829,7 +831,7 @@ theorem printedAlg1UpdateDeriv_def (K i : ℕ) (u u' u'' : JetField M K) :
       deriv (fun ξ ↦ deriv (fun η ↦ coeff (i - 1) (u η j)) ξ) x • (eps ℝ K ^ i)) := rfl
 omit g in
 /-- Single loop iteration `i ≥ 2` of the literal printed Algorithm 1. -/
-noncomputable def printedAlg1Step (K i : ℕ) (st : AlgState M K) : AlgState M K :=
+@[expose] noncomputable def printedAlg1Step (K i : ℕ) (st : AlgState M K) : AlgState M K :=
   let upd := printedAlg1UpdateDeriv K i st.1 st.2.1 st.2.2
   (fun x j ↦ st.1 x j + ((1 / (i : ℝ)) * coeff (i - 1)
     (jetEvalRHS K F (st.1 x) (upd.1 x) (upd.2 x) x j)) • (eps ℝ K ^ i), upd.1, upd.2)
@@ -840,14 +842,14 @@ theorem printedAlg1Step_def (K i : ℕ) (st : AlgState M K) : printedAlg1Step F 
     (fun x j ↦ st.1 x j + ((1 / (i : ℝ)) * coeff (i - 1)
       (jetEvalRHS K F (st.1 x) (upd.1 x) (upd.2 x) x j)) • (eps ℝ K ^ i), upd.1, upd.2) := rfl
 /-- Iterated state `(u, u', u'')` produced by the literal printed Algorithm 1. -/
-noncomputable def printedAlg1Iter (K : ℕ) : ℕ → AlgState M K
+@[expose] noncomputable def printedAlg1Iter (K : ℕ) : ℕ → AlgState M K
   | 0 => (constJet K g, constJet K (deriv g), constJet K (deriv (deriv g)))
   | 1 => (firstOrderJet F g K, constJet K (deriv g), constJet K (deriv (deriv g)))
   | i + 2 => printedAlg1Step F K (i + 2) (printedAlg1Iter K (i + 1))
 @[simp, grind =] theorem printedAlg1Iter_one (K : ℕ) : printedAlg1Iter F g K 1 =
     (firstOrderJet F g K, constJet K (deriv g), constJet K (deriv (deriv g))) := rfl
 /-- Time derivatives saved by the literal printed Algorithm 1. -/
-noncomputable def printedAlg1Deriv (K : ℕ) : ℕ → ℝ → Fin M → ℝ
+@[expose] noncomputable def printedAlg1Deriv (K : ℕ) : ℕ → ℝ → Fin M → ℝ
   | 0, x, j => g x j
   | 1, x, j => firstTimeDeriv F g x j
   | i + 2, x, j => let prev := printedAlg1Iter F g K (i + 1)
@@ -868,7 +870,7 @@ theorem printedAlg1Deriv_succ_succ (K i : ℕ) (x : ℝ) (j : Fin M) :
 omit F g in
 /-- Repaired spatial-derivative update for Algorithm 1 (lines 171–173): adds `(u_i', u_i'')` of
 the `ε^(i-1)` coefficient of `u` at degree `ε^(i-1)` instead of `ε^i`. -/
-noncomputable def repairedAlg1UpdateDeriv (K i : ℕ) (u u' u'' : JetField M K) :
+@[expose] noncomputable def repairedAlg1UpdateDeriv (K i : ℕ) (u u' u'' : JetField M K) :
     JetField M K × JetField M K :=
   (fun x j ↦ u' x j + deriv (fun ξ ↦ coeff (i - 1) (u ξ j)) x • (eps ℝ K ^ (i - 1)), fun x j ↦
     u'' x j + deriv (fun ξ ↦ deriv (fun η ↦ coeff (i - 1) (u η j)) ξ) x • (eps ℝ K ^ (i - 1)))
@@ -880,7 +882,7 @@ theorem repairedAlg1UpdateDeriv_def (K i : ℕ) (u u' u'' : JetField M K) :
       deriv (fun ξ ↦ deriv (fun η ↦ coeff (i - 1) (u η j)) ξ) x • (eps ℝ K ^ (i - 1))) := rfl
 omit g in
 /-- Single loop iteration `i ≥ 2` of the repaired stateful Algorithm 1. -/
-noncomputable def repairedAlg1Step (K i : ℕ) (st : AlgState M K) : AlgState M K :=
+@[expose] noncomputable def repairedAlg1Step (K i : ℕ) (st : AlgState M K) : AlgState M K :=
   let upd := repairedAlg1UpdateDeriv K i st.1 st.2.1 st.2.2
   (fun x j ↦ st.1 x j + ((1 / (i : ℝ)) * coeff (i - 1)
     (jetEvalRHS K F (st.1 x) (upd.1 x) (upd.2 x) x j)) • (eps ℝ K ^ i), upd.1, upd.2)
@@ -891,14 +893,14 @@ theorem repairedAlg1Step_def (K i : ℕ) (st : AlgState M K) : repairedAlg1Step 
     (fun x j ↦ st.1 x j + ((1 / (i : ℝ)) * coeff (i - 1)
       (jetEvalRHS K F (st.1 x) (upd.1 x) (upd.2 x) x j)) • (eps ℝ K ^ i), upd.1, upd.2) := rfl
 /-- Iterated state `(u, u', u'')` produced by the repaired stateful Algorithm 1. -/
-noncomputable def repairedAlg1Iter (K : ℕ) : ℕ → AlgState M K
+@[expose] noncomputable def repairedAlg1Iter (K : ℕ) : ℕ → AlgState M K
   | 0 => (constJet K g, constJet K (deriv g), constJet K (deriv (deriv g)))
   | 1 => (firstOrderJet F g K, constJet K (deriv g), constJet K (deriv (deriv g)))
   | i + 2 => repairedAlg1Step F K (i + 2) (repairedAlg1Iter K (i + 1))
 @[simp, grind =] theorem repairedAlg1Iter_one (K : ℕ) : repairedAlg1Iter F g K 1 =
     (firstOrderJet F g K, constJet K (deriv g), constJet K (deriv (deriv g))) := rfl
 /-- Time derivatives saved by the repaired stateful Algorithm 1. -/
-noncomputable def repairedAlg1Deriv (K : ℕ) : ℕ → ℝ → Fin M → ℝ
+@[expose] noncomputable def repairedAlg1Deriv (K : ℕ) : ℕ → ℝ → Fin M → ℝ
   | 0, x, j => g x j
   | 1, x, j => firstTimeDeriv F g x j
   | i + 2, x, j => let prev := repairedAlg1Iter F g K (i + 1)
@@ -917,11 +919,13 @@ theorem repairedAlg1Deriv_succ_succ (K i : ℕ) (x : ℝ) (j : Fin M) :
         (repairedAlg1Iter F g K (i + 1)).1 (repairedAlg1Iter F g K (i + 1)).2.1
         (repairedAlg1Iter F g K (i + 1)).2.2).2 x) x j) := rfl
 /-- Repaired Algorithm 1 jet sequence (`TaylorJet.ckJetIter`). -/
+@[expose]
 noncomputable def paperAlgJet (K i : ℕ) (x : ℝ) (j : Fin M) : TP K := ckJetIter F g K i x j
 /-- Definitional characterization of `Papers.arxiv_2210_00518.paperAlgJet`. -/
 theorem paperAlgJet_def (K i : ℕ) (x : ℝ) (j : Fin M) :
     paperAlgJet F g K i x j = ckJetIter F g K i x j := rfl
 /-- Repaired Algorithm 1 time derivative sequence (`TaylorJet.ckTimeDeriv`). -/
+@[expose]
 noncomputable def paperAlgDeriv (K i : ℕ) (x : ℝ) (j : Fin M) : ℝ := ckTimeDeriv F g K i x j
 /-- Definitional characterization of `Papers.arxiv_2210_00518.paperAlgDeriv`. -/
 theorem paperAlgDeriv_def (K i : ℕ) (x : ℝ) (j : Fin M) :

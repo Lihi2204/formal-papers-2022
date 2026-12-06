@@ -33,6 +33,10 @@ classification:
     - "math.PR"
 
 related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    name: "PaperLib"
+    relationship: "builds-on"
+    note: "Imports PaperLib.Probability.MarkovChain.SpectralRadius and PaperLib.Probability.MarkovChain.RatioLimit for Markov-chain spectral radius, Fekete root convergence, and the Kingman–Orey–Gerl ratio limit theorem."
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
@@ -46,14 +50,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md#formalization-notes"
+  divergences: "See README.md#formalization-notes (explicit [Nontrivial Γ] domain guard in lem_roots for part (3), with trivial-group counterexample; PaperLib Markov-chain delegation for Section 3 spectral radius and ratio-limit results)."
 
 review:
   status: "agent-reviewed"

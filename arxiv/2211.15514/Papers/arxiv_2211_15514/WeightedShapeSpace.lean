@@ -26,7 +26,7 @@ Section 2.3 and Appendix A of `arXiv:2211.15514v1`.
 
 * `Papers.arxiv_2211_15514.quotientMetricDist`,
   `Papers.arxiv_2211_15514.quotientMetricDist_eq_zero_iff`,
-  `Papers.arxiv_2211_15514.prop_quotient_metric`: Appendix A, Proposition 1, establishing that
+  `Papers.arxiv_2211_15514.propQuotientMetric`: Appendix A, Proposition 1, establishing that
   $d([x], [x']) = \min(\hat{d}(x, x'), \hat{d}(x, Y) + \hat{d}(x', Y))$ is a metric on $X / Y$
   when $Y$ is closed and nonempty.
 * `Papers.arxiv_2211_15514.hatWeightedDist`,
@@ -63,13 +63,13 @@ Section 2.3 and Appendix A of `arXiv:2211.15514v1`.
 
 ## Source correspondence
 
-* Appendix A, Proposition 1 (, `main.tex` lines 651–657) ↔
-  `quotientMetricDist`, `quotientMetricDist_eq_zero_iff`, `prop_quotient_metric`.
-* Section 2.3, Equation (4) (, `main.tex` lines 304–308) and
+* Appendix A, Proposition 1 (`main.tex` lines 651–657) ↔
+  `quotientMetricDist`, `quotientMetricDist_eq_zero_iff`, `propQuotientMetric`.
+* Section 2.3, Equation (4) (`main.tex` lines 304–308) and
   Appendix A (`main.tex` lines 638–671) ↔ `hatWeightedDist`, `isClosed_zeroWeightSlice`,
   `infDist_zeroWeightSlice_eq`, `weightedShapeDist`, `weightedShapeDist_eq_quotientMetricDist`,
   `weightedShapeMetricSpace`, `WeightedShapeWith`.
-* Section 2.3, Theorem 1 (, `main.tex` lines 311–318) and Appendix A
+* Section 2.3, Theorem 1 (`main.tex` lines 311–318) and Appendix A
   (`main.tex` lines 673–728) ↔ `case_a_linear_weight_ineq`, `weightedShapeDist_case_a_eq_hat`,
   `isGeodesicSegment_weightedShape_case_a`, `isGeodesicSegment_weightedShape_case_b`,
   `isGeodesicSegment_weightedShape_to_zero`, `isGeodesicSegment_weightedShape_from_zero`,
@@ -82,7 +82,7 @@ Section 2.3 and Appendix A of `arXiv:2211.15514v1`.
 
 * In Theorem 1, item (2) (`main.tex` line 315), the printed formula states
   $d_\eta(([q_0], w_0), ([q_1], 0)) = \eta$ for all $w_0 > 0$. By Equation (4)
-  (, line 307) and Appendix A (line 661,
+  (`main.tex` line 307) and Appendix A (`main.tex` line 661,
   $\hat{d}_\eta(([q], w), \mathcal{S} \times \{0\}) = \eta w$), the exact value is $\eta w_0$
   (`thm_metric_part2`), which equals $\eta$ under the unit-weight convention $w_0 = 1$
   (`thm_metric_part2_unit_weight`), and differs from $\eta$ whenever $w_0 \neq 1$ and $\eta > 0$
@@ -266,7 +266,7 @@ theorem quotientMetricDist_eq_zero_iff (hY_closed : IsClosed Y) (hY_ne : Y.Nonem
 $d([x], [x']) = \min(\hat{d}(x, x'), \hat{d}(x, Y) + \hat{d}(x', Y))$ defines a metric space
 structure on the quotient $X / Y$. -/
 @[instance_reducible]
-noncomputable def prop_quotient_metric (hY_closed : IsClosed Y) (hY_ne : Y.Nonempty) :
+noncomputable def propQuotientMetric (hY_closed : IsClosed Y) (hY_ne : Y.Nonempty) :
     MetricSpace (SubsetQuotient Y) where
   toPseudoMetricSpace := subsetQuotientPseudoMetricSpace Y
   eq_of_dist_eq_zero h := (quotientMetricDist_eq_zero_iff hY_closed hY_ne _ _).mp h
@@ -610,7 +610,7 @@ theorem weightedShapeDist_eq_zero_iff {S : Type*} [MetricSpace S] {η : ℝ} (h�
   exact toWeightedShapeRawQuotient_injective η h
 
 /-- Metric space structure on `WeightedShape S` endowed with `weightedShapeDist η` for
-`[MetricSpace S]` and `0 < η`, derived from `prop_quotient_metric`. -/
+`[MetricSpace S]` and `0 < η`, derived from `propQuotientMetric`. -/
 @[instance_reducible]
 noncomputable def weightedShapeMetricSpace {S : Type*} [MetricSpace S] {η : ℝ}
     (hη : 0 < η) : MetricSpace (WeightedShape S) where
@@ -1009,8 +1009,18 @@ theorem isGeodesicSegment_weightedShape_zero_zero (q₀ q₁ : S) :
       (fun _ : ℝ ↦ toWeightedShapeWith η (mkWeightedShape q₀ 0))
       (toWeightedShapeWith η (mkWeightedShape q₀ 0))
       (toWeightedShapeWith η (mkWeightedShape q₁ 0)) := by
-  rw [mkWeightedShape_zero_eq q₀ q₁]
-  exact TauCeti.isGeodesicSegment_const _
+  have heq :
+      toWeightedShapeWith η (mkWeightedShape q₀ 0) =
+        toWeightedShapeWith η (mkWeightedShape q₁ 0) :=
+    congrArg (toWeightedShapeWith η) (mkWeightedShape_zero_eq q₀ q₁)
+  have hconst :
+      TauCeti.IsGeodesicSegment
+        (fun _ : ℝ ↦ toWeightedShapeWith η (mkWeightedShape q₀ 0))
+        (toWeightedShapeWith η (mkWeightedShape q₀ 0))
+        (toWeightedShapeWith η (mkWeightedShape q₀ 0)) :=
+    TauCeti.isGeodesicSegment_const _
+  rw [← heq]
+  exact hconst
 
 /-- If `S` is a geodesic space and `0 < η`, then `WeightedShapeWith η S` is a geodesic space. -/
 instance instIsGeodesicSpaceWeightedShapeWith [TauCeti.IsGeodesicSpace S] :

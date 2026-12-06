@@ -261,8 +261,8 @@ All counterexamples and amended statements for line 1061 are formalized in
 This directory formalizes `arXiv:2205.00252v1` (`main.tex`) in Lean 4
 with `0` `sorry`s, proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) and zero additional axioms or megatheorems. All declarations live inside
-`namespace Papers.arxiv_2205_00252` and are re-exported by
-[`Papers/arxiv_2205_00252.lean`](Papers/arxiv_2205_00252/).
+`namespace Papers.arxiv_2205_00252` across the eight modules in
+[`Papers/arxiv_2205_00252/`](Papers/arxiv_2205_00252/).
 
 The formalization covers every numbered definition, lemma, proposition, theorem, corollary, example,
 and remark of `arXiv:2205.00252v1`, proving all invoked external pillars—the Cyclic Nilpotent
@@ -307,5 +307,5 @@ Build and check all modules under standard Lean axioms:
 lake build
 lake exe runLinter --no-build
 lake exe module-system Papers.arxiv_2205_00252
-lake exe axioms --module Papers.arxiv_2205_00252
+lake exe axioms --root Papers
 ```

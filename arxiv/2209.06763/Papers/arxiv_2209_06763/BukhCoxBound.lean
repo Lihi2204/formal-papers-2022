@@ -21,25 +21,25 @@ import Mathlib.Analysis.Normed.Field.Basic
 # Gerzon's Bound, `RCLike` Reduction, and the Bukh–Cox Bound
 
 Formalization of Gerzon's bound `gerzonBound d 𝕜` and Theorem 3.6(i) (the Bukh–Cox bound) of
-K. Mahesh Krishna, *"p-adic Welch Bounds and p-adic Zauner Conjecture"* (`arXiv:2209.06763`),
+K. Mahesh Krishna, *"p-adic Welch Bounds and p-adic Zauner Conjecture"* (`arXiv:2209.06763v1`),
 together with `ℝ`/`ℂ` isometric reduction lemmas for `EuclideanSpace 𝕜 (Fin d)` used by the
 remaining classical companion bounds.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.06763».gerzonBound`: `d^2` over `ℂ` and `d * (d + 1) / 2` over `ℝ`.
-- `Papers.«arxiv-2209.06763».gerzonMultiplier`: `Module.finrank ℝ 𝕜 / 2` (`1/2` for `ℝ`,
+- `Papers.arxiv_2209_06763.gerzonBound`: `d^2` over `ℂ` and `d * (d + 1) / 2` over `ℝ`.
+- `Papers.arxiv_2209_06763.gerzonMultiplier`: `Module.finrank ℝ 𝕜 / 2` (`1/2` for `ℝ`,
   `1` for `ℂ`).
-- `Papers.«arxiv-2209.06763».bukh_cox_bound`: Theorem 3.6(i) (Bukh–Cox bound for `n > d`).
+- `Papers.arxiv_2209_06763.bukh_cox_bound`: Theorem 3.6(i) (Bukh–Cox bound for `n > d`).
 
 ## Source correspondence
 
 - `P-ADIC_WELCH.tex`:
-  - Definition 3.5 (`\mathcal{Z}(d, \mathbb{K})`): `Papers.«arxiv-2209.06763».gerzonBound`.
-  - Theorem 3.6(i) (`\label{LEVENSTEINBOUND}`): `Papers.«arxiv-2209.06763».bukh_cox_bound`.
+  - Definition 3.5 (`P-ADIC_WELCH.tex:295-304`): `Papers.arxiv_2209_06763.gerzonBound`.
+  - Theorem 3.6(i) (`P-ADIC_WELCH.tex:305-311`): `Papers.arxiv_2209_06763.bukh_cox_bound`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_06763
 
@@ -47,7 +47,7 @@ section GerzonDefinition
 
 /-- **Gerzon's bound** `𝓩(d, 𝕜)`: `d^2` when `Module.finrank ℝ 𝕜 = 2` (`𝕜 = ℂ`) and
 `d * (d + 1) / 2` when `Module.finrank ℝ 𝕜 = 1` (`𝕜 = ℝ`). -/
-noncomputable def gerzonBound (d : ℕ) (𝕜 : Type*) [RCLike 𝕜] : ℕ :=
+@[expose] noncomputable def gerzonBound (d : ℕ) (𝕜 : Type*) [RCLike 𝕜] : ℕ :=
   if Module.finrank ℝ 𝕜 = 2 then d ^ 2 else d * (d + 1) / 2
 
 theorem gerzonBound_def (d : ℕ) (𝕜 : Type*) [RCLike 𝕜] :
@@ -62,7 +62,7 @@ theorem gerzonBound_complex (d : ℕ) : gerzonBound d ℂ = d ^ 2 := by
   simp [gerzonBound_def]
 
 /-- Dimension multiplier `m = dim_ℝ(𝕜) / 2` (`1 / 2` for `ℝ`, `1` for `ℂ`). -/
-noncomputable def gerzonMultiplier (𝕜 : Type*) [RCLike 𝕜] : ℝ :=
+@[expose] noncomputable def gerzonMultiplier (𝕜 : Type*) [RCLike 𝕜] : ℝ :=
   (Module.finrank ℝ 𝕜 : ℝ) / 2
 
 theorem gerzonMultiplier_def (𝕜 : Type*) [RCLike 𝕜] :
@@ -1185,23 +1185,23 @@ private lemma bukh_cox_complex {n d : ℕ} (hdn : d < n)
 where `m = dim_ℝ(𝕜) / 2`. -/
 theorem bukh_cox_bound {𝕜 : Type*} [RCLike 𝕜] {n d : ℕ} (hdn : d < n)
     {τ : Fin n → EuclideanSpace 𝕜 (Fin d)} (hτ : ∀ j, ‖τ j‖ = 1) :
-    let Z : ℝ := (gerzonBound (n - d) 𝕜 : ℝ)
-    let m : ℝ := gerzonMultiplier 𝕜
-    Z / ((n : ℝ) * (1 + m * ((n : ℝ) - (d : ℝ) - 1) *
-        Real.sqrt (m⁻¹ + (n : ℝ) - (d : ℝ))) - Z) ≤
+    (gerzonBound (n - d) 𝕜 : ℝ) /
+        ((n : ℝ) * (1 + gerzonMultiplier 𝕜 * ((n : ℝ) - (d : ℝ) - 1) *
+          Real.sqrt ((gerzonMultiplier 𝕜)⁻¹ + (n : ℝ) - (d : ℝ))) -
+          (gerzonBound (n - d) 𝕜 : ℝ)) ≤
       maxOffDiag (fun j k ↦ ‖inner 𝕜 (τ j) (τ k)‖) := by
   rcases RCLike.I_eq_zero_or_im_I_eq_one (K := 𝕜) with h0 | h1
   · obtain ⟨hZ, hm⟩ := gerzon_eq_real_of_I_eq_zero h0 (n - d)
     obtain ⟨τ', hτ', hinner⟩ := exists_real_isometric_family h0 τ
     have hb := bukh_cox_real hdn (τ := τ') (fun j ↦ (hτ' j).trans (hτ j))
-    dsimp only at hb ⊢
+    dsimp only at hb
     rw [hZ, hm]
     refine hb.trans_eq (congrArg maxOffDiag (funext fun j ↦ funext fun k ↦ hinner j k))
   · have hne : (RCLike.I : 𝕜) ≠ 0 := fun h ↦ by simp [h] at h1
     obtain ⟨hZ, hm⟩ := gerzon_eq_complex_of_I_ne_zero hne (n - d)
     obtain ⟨τ', hτ', hinner⟩ := exists_complex_isometric_family hne τ
     have hb := bukh_cox_complex hdn (τ := τ') (fun j ↦ (hτ' j).trans (hτ j))
-    dsimp only at hb ⊢
+    dsimp only at hb
     rw [hZ, hm]
     refine hb.trans_eq (congrArg maxOffDiag (funext fun j ↦ funext fun k ↦ hinner j k))
 

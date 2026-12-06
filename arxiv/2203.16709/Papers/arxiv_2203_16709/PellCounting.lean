@@ -11,12 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2203_16709.PellStructure
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import PaperLib.NumberTheory.QuadraticOrder.NormOneSplitting
 
 import Mathlib.Data.Finsupp.Basic
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic.FinCases
+import Papers.arxiv_2203_16709.PellStructure
 import TauCeti.NumberTheory.NumberField.ClassNumber.SmallDiscriminant
 
 /-!
@@ -50,14 +51,15 @@ formulas for normalized Pell and Pythagorean triples (`arXiv:2203.16709v1`, Sect
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_16709
 
 open QuadraticAlgebra
 open scoped NumberField QuadraticAlgebra
 
-attribute [local instance] instFactNotIsSquareNegNatCastRat instFactNotIsSquareNegOneRat
+attribute [local instance] instFactNotIsSquareNegNatCastRatNormOneSplitting
+  instFactNotIsSquareNegOneRatNormOneSplitting
 
 private theorem zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
   fin_cases x
@@ -65,6 +67,7 @@ private theorem zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
   · exact Or.inr rfl
 
 /-- The Klein 4-group `Γ = {±1} × {id, star}` acting on `unitary (QuadraticAlgebra ℚ a 0)`. -/
+@[nolint defsWithUnderscore]
 local instance instMulActionKleinUnitary {a : ℚ} :
     MulAction (Multiplicative (ZMod 2 × ZMod 2)) (unitary (QuadraticAlgebra ℚ a 0)) where
   smul g z := (if (Multiplicative.toAdd g).1 = 0 then (1 : unitary _) else -1) *
@@ -185,6 +188,7 @@ private theorem omegaUnitary_zpow_neg_val (i : ZMod 4) :
 
 /-- The order-8 dihedral group `DihedralGroup 4` acting on
 `unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0)` via `z ↦ i^k z` and `z ↦ i^{-k} star z`. -/
+@[nolint defsWithUnderscore]
 local instance instMulActionDihedralUnitary :
     MulAction (DihedralGroup 4) (unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0)) where
   smul
@@ -316,7 +320,7 @@ end SymmetryOrbits
 section Counting
 
 /-- The finite set of norm-one points `z ∈ G_D(ℚ)` with `reducedDenom z = c`. -/
-def normOnePointsOfDenom (D c : ℕ) :
+@[expose, nolint defsWithUnderscore] def normOnePointsOfDenom (D c : ℕ) :
     Finset (unitary (QuadraticAlgebra ℚ (-(D : ℚ)) 0)) :=
   if hc : c = 0 then ∅
   else

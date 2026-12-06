@@ -10,9 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Papers.arxiv_2201_02743.DisjunctionCorollaries
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 
 /-!
 # Stochastic Intended-Domain Non-Vacuity and Standing-Hypothesis Disproofs
@@ -558,7 +558,7 @@ theorem witnessExcursionBoundaryRegularity :
             simp only [witnessTarget, coordProj1D_apply, mkWitnessPt_apply_zero]; linarith
           | 1 => exact (hj (Finset.mem_singleton_self 1)).elim
   exists_c1_nhds := by
-    refine ⟨Metric.ball 0 2, isOpen_ball, ?_, ball_subset_closedBall, ?_, ?_⟩
+    refine ⟨Metric.ball 0 2, isOpen_ball, ?_, ?_, ?_⟩
     · rintro _ ⟨s, hs, rfl⟩
       rcases (mem_conjLevelSet_witnessTarget_iff s).1 hs with rfl | rfl
       · rw [mem_ball_zero_iff, norm_euclideanSpace_fin_one, negOneWitnessPt_apply]; norm_num
@@ -876,7 +876,7 @@ theorem witnessExcursionBoundaryRegularity_ex21 :
           linarith
         | 1 => exact (hj (Finset.mem_singleton_self 1)).elim
   exists_c1_nhds := by
-    refine ⟨Metric.ball 0 2, isOpen_ball, ?_, ball_subset_closedBall, ?_, ?_⟩
+    refine ⟨Metric.ball 0 2, isOpen_ball, ?_, ?_, ?_⟩
     · rintro _ ⟨s, hs, rfl⟩
       rw [mem_conjLevelSet_ex21_iff] at hs; subst hs
       rw [mem_ball_zero_iff, norm_euclideanSpace_fin_one, posOneWitnessPt_apply]; norm_num

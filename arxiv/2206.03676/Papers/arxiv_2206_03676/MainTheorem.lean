@@ -19,9 +19,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Main Theorems: Order-Preserving Reduction and Minimum-Entropy Couplings
 
-Formalization of the main theorem (Section 1, ), the variational reduction to
+Formalization of the main theorem (Section 1, Theorem 1.4), the variational reduction to
 order-preserving couplings (Eq. `(1.9)`), and the inductive optimization proof (Section 3,
-) from Ya-Jing Ma, Feng Wang, Xian-Yuan Wu, and Kai-Yuan Cai,
+Theorem 3.2) from Ya-Jing Ma, Feng Wang, Xian-Yuan Wu, and Kai-Yuan Cai,
 *Minimal Joint Entropy and Order-Preserving Couplings* (`arXiv:2206.03676v1`).
 
 ## Main declarations
@@ -53,22 +53,22 @@ order-preserving couplings (Eq. `(1.9)`), and the inductive optimization proof (
 ## Source correspondence
 
 In `main.tex` (`arXiv:2206.03676v1`):
-- Section 3, : `orderPreserving_entropy_le_of_mem_isoentropyCouplingSet`,
+- Section 3, Theorem 3.2: `orderPreserving_entropy_le_of_mem_isoentropyCouplingSet`,
   `orderPreserving_entropy_lt_of_not_matrixPermEquiv`.
-- Section 1,  (Part 1, repaired up to row/column permutation equivalence):
+- Section 1, Theorem 1.4 (Part 1, repaired up to row/column permutation equivalence):
   `exists_orderPreserving_matrixPermEquiv_of_isMinOn`,
   `exists_isMinOn_orderPreservingCouplingSet`.
 - Section 1, Eq. `(1.9)` and combined Eqs. `(1.6')`, `(1.7)`:
   `sInf_entropy_isoentropyCouplingSet_eq_orderPreserving`,
   `sInf_entropy_couplingSet_eq_orderPreserving`,
   `entropy_meetDist_le_sInf_orderPreserving`.
-- Section 1,  (Part 2):
+- Section 1, Theorem 1.4 (Part 2):
   `exists_orderPreserving_matrixPermEquiv_of_isMinOn_couplingSet`,
   `exists_orderPreserving_matrixPermEquiv_of_isMinOn_couplingSet_rep`.
 
 ## Formalization Notes
 
-In the first sentence of Theorem 1, the literal claim that every minimizer
+In the first sentence of Theorem 1.4, the literal claim that every minimizer
 $\hat{P} \in \mathcal{C}_e(\mathbf{p}, \mathbf{q})$ is itself order-preserving does not hold
 because $\mathcal{C}_e(\mathbf{p}, \mathbf{q})$ and $H$ are invariant under row and column
 permutations (`mem_isoentropyCouplingSet_of_matrixPermEquiv`, `entropy_eq_of_matrixPermEquiv`);
@@ -77,7 +77,7 @@ minimizer in $\mathcal{C}_e(\mathbf{p}, \mathbf{q})$ is permutation-equivalent t
 $\mathcal{O}(\mathbf{p}, \mathbf{q})$, and that an order-preserving minimizer exists.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -152,7 +152,7 @@ private def optTraceReduceStep (m : ℕ) (M : Matrix (Fin (m + 2)) (Fin (m + 2))
       rw [swapMatrix_conj_col_sum, swapMatrix_conj_row_sum]
       exact hsum
     obtain ⟨M₃, t₃, _, hM₃, _, _, ⟨_, hclr⟩, _⟩ :=
-      lemma4_primary (by omega : 2 ≤ m + 2) M₂ hM₂ hmax₂ hsum₂
+      lemma4Primary (by omega : 2 ≤ m + 2) M₂ hM₂ hmax₂ hsum₂
     exact ⟨M₃, .swapRow 0 i₀ (.swapCol 0 j₀ t₃), hM₃, hclr⟩
   · refine Sum.inr ?_
     let last : Fin (m + 2) := ⟨m + 1, Nat.lt_succ_self (m + 1)⟩
@@ -166,7 +166,7 @@ private def optTraceReduceStep (m : ℕ) (M : Matrix (Fin (m + 2)) (Fin (m + 2))
       rw [swapMatrix_conj_row_sum, swapMatrix_conj_col_sum]
       exact le_of_not_ge hsum
     obtain ⟨M₃, t₃, _, hM₃, _, _, ⟨_, hclr⟩, _⟩ :=
-      lemma4_resp (by omega : 2 ≤ m + 2) M₂ hM₂ hmax₂ hsum₂
+      lemma4Resp (by omega : 2 ≤ m + 2) M₂ hM₂ hmax₂ hsum₂
     exact ⟨M₃, .swapRow last i₀ (.swapCol last j₀ t₃), hM₃, hclr⟩
 
 private def optTraceToUpperTriangular :

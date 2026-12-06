@@ -275,35 +275,42 @@ private lemma integral_inner_grad_modifiedLoss_noise_eq_zero {Ω : Type*} [Measu
   rw [hS1, hS2]; ring
 
 private lemma young_descent_algebra {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (g B R : E) {η βT : ℝ} (hη : 0 ≤ η) (hβT : 0 ≤ βT) (hstep : η * βT ≤ 1 / 3) :
+    (g B R : E) {η βT : ℝ} (hη : 0 ≤ η) (hβT : 0 ≤ βT) (hstep : η * βT ≤ 1) :
     -η * ⟪g, g + B + R⟫_ℝ + (βT / 2) * η ^ 2 * ‖g + B + R‖ ^ 2 ≤
-      -(η / 2) * ‖g‖ ^ 2 + (-η + βT * η ^ 2) * ⟪g, B⟫_ℝ +
-        βT * η ^ 2 * ‖B‖ ^ 2 + (η + 2 * βT * η ^ 2) * ‖R‖ ^ 2 := by
+      -(η / 4) * ‖g‖ ^ 2 + (-η + βT * η ^ 2) * ⟪g, B⟫_ℝ +
+        βT * η ^ 2 * ‖B‖ ^ 2 + (η + βT * η ^ 2) * ‖R‖ ^ 2 := by
   have h1 : ⟪g, g + B + R⟫_ℝ = ‖g‖ ^ 2 + ⟪g, B⟫_ℝ + ⟪g, R⟫_ℝ := by
     rw [inner_add_right, inner_add_right, real_inner_self_eq_norm_sq]
   have h2 : ‖g + B + R‖ ^ 2 =
       ‖g‖ ^ 2 + ‖B‖ ^ 2 + ‖R‖ ^ 2 + 2 * ⟪g, B⟫_ℝ + 2 * ⟪g, R⟫_ℝ + 2 * ⟪B, R⟫_ℝ := by
     rw [norm_add_sq_real, norm_add_sq_real, inner_add_left]; ring
-  have hgR_lo : -((1 / 4 : ℝ) * ‖g‖ ^ 2 + ‖R‖ ^ 2) ≤ ⟪g, R⟫_ℝ := by
-    nlinarith [(abs_le.mp (abs_real_inner_le_norm g R)).1, sq_nonneg (‖g‖ / 2 - ‖R‖)]
-  have hgR_hi : 2 * ⟪g, R⟫_ℝ ≤ (1 / 2 : ℝ) * ‖g‖ ^ 2 + 2 * ‖R‖ ^ 2 := by
-    nlinarith [(abs_le.mp (abs_real_inner_le_norm g R)).2, sq_nonneg (‖g‖ / 2 - ‖R‖)]
+  have hgR_abs : |⟪g, R⟫_ℝ| ≤ (1 / 4 : ℝ) * ‖g‖ ^ 2 + ‖R‖ ^ 2 := by
+    nlinarith [abs_real_inner_le_norm g R, sq_nonneg (‖g‖ / 2 - ‖R‖)]
   have hBR_hi : 2 * ⟪B, R⟫_ℝ ≤ ‖B‖ ^ 2 + ‖R‖ ^ 2 := by
     nlinarith [(abs_le.mp (abs_real_inner_le_norm B R)).2, sq_nonneg (‖B‖ - ‖R‖)]
-  have hterm1 : -η * ⟪g, g + B + R⟫_ℝ ≤
-      -(3 / 4 : ℝ) * η * ‖g‖ ^ 2 - η * ⟪g, B⟫_ℝ + η * ‖R‖ ^ 2 := by
-    rw [h1]; nlinarith
-  have hterm2 : (βT / 2) * η ^ 2 * ‖g + B + R‖ ^ 2 ≤
-      (3 / 4 : ℝ) * βT * η ^ 2 * ‖g‖ ^ 2 + βT * η ^ 2 * ‖B‖ ^ 2 +
-        2 * βT * η ^ 2 * ‖R‖ ^ 2 + βT * η ^ 2 * ⟪g, B⟫_ℝ := by
-    have hcoef : 0 ≤ (βT / 2) * η ^ 2 := by positivity
-    rw [h2]; nlinarith
-  have hc : -(3 / 4 : ℝ) * η + (3 / 4 : ℝ) * βT * η ^ 2 ≤ -(η / 2) := by nlinarith
-  have hg_coef : (-(3 / 4 : ℝ) * η + (3 / 4 : ℝ) * βT * η ^ 2) * ‖g‖ ^ 2 ≤ -(η / 2) * ‖g‖ ^ 2 :=
-    mul_le_mul_of_nonneg_right hc (sq_nonneg ‖g‖)
+  have hc_nonneg : 0 ≤ η - βT * η ^ 2 := by nlinarith
+  have hc_le : η - βT * η ^ 2 ≤ η := by
+    have hnn : 0 ≤ βT * η ^ 2 := by positivity
+    linarith
+  have hcross_gR : (-η + βT * η ^ 2) * ⟪g, R⟫_ℝ ≤ η * ((1 / 4 : ℝ) * ‖g‖ ^ 2 + ‖R‖ ^ 2) := by
+    have h1' : (-η + βT * η ^ 2) * ⟪g, R⟫_ℝ ≤ (η - βT * η ^ 2) * |⟪g, R⟫_ℝ| := by
+      rw [show (-η + βT * η ^ 2) * ⟪g, R⟫_ℝ = -((η - βT * η ^ 2) * ⟪g, R⟫_ℝ) by ring]
+      exact (neg_le_abs _).trans (by rw [abs_mul, abs_of_nonneg hc_nonneg])
+    have h2' : (η - βT * η ^ 2) * |⟪g, R⟫_ℝ| ≤ η * ((1 / 4 : ℝ) * ‖g‖ ^ 2 + ‖R‖ ^ 2) :=
+      mul_le_mul hc_le hgR_abs (abs_nonneg _) hη
+    exact h1'.trans h2'
+  have hB_coeff : 0 ≤ (βT / 2) * η ^ 2 := by positivity
+  have hBR_term : (βT / 2) * η ^ 2 * (2 * ⟪B, R⟫_ℝ) ≤
+      (βT / 2) * η ^ 2 * (‖B‖ ^ 2 + ‖R‖ ^ 2) :=
+    mul_le_mul_of_nonneg_left hBR_hi hB_coeff
+  have hg_quad : (-(η - (βT / 2) * η ^ 2) + η / 4) * ‖g‖ ^ 2 ≤ -(η / 4) * ‖g‖ ^ 2 := by
+    have hc : -(η - (βT / 2) * η ^ 2) + η / 4 ≤ -(η / 4) := by nlinarith
+    exact mul_le_mul_of_nonneg_right hc (sq_nonneg ‖g‖)
+  rw [h1, h2]
   linarith
 
 /-- Explicit remainder constant `C_R = (√d / 6) * β * (√d)^3` so that `‖R‖ ≤ C_R * |σ|^3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def taylorRemainderConst (d : ℕ) (β : ℝ≥0) : ℝ :=
   (Real.sqrt d / 6) * (β : ℝ) * (Real.sqrt d) ^ 3
 
@@ -317,14 +324,14 @@ theorem antiPgd_one_step_descent {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     {ξ : ℕ → Ω → Euc d} (hL_smooth : ContDiff ℝ 4 L) (hL_lipGrad : LipschitzWith L₁ (gradient L))
     (hL_lip3 : LipschitzWith β (iteratedFDeriv ℝ 3 L))
     (hξ : IsSymmetricBernoulliNoise μ σ ξ) (z₀ : Euc d) (n : ℕ)
-    (hη : 0 ≤ η) (hstep : η * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) ≤ 1 / 3) :
+    (hη : 0 ≤ η) (hstep : η * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) ≤ 1) :
     ∫ ω, modifiedLoss L σ (antiPgdZIterates L η z₀ (fun k ↦ ξ k ω) (n + 1)) ∂μ ≤
       ∫ ω, modifiedLoss L σ (antiPgdZIterates L η z₀ (fun k ↦ ξ k ω) n) ∂μ -
-        (η / 2) * ∫ ω, ‖gradient (modifiedLoss L σ)
+        (η / 4) * ∫ ω, ‖gradient (modifiedLoss L σ)
             (antiPgdZIterates L η z₀ (fun k ↦ ξ k ω) n)‖ ^ 2 ∂μ +
         (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η ^ 2 *
             noiseVarianceConst d L₁ β * (σ ^ 2 + σ ^ 4) +
-        (η + 2 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η ^ 2) *
+        (η + (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η ^ 2) *
             (taylorRemainderConst d β) ^ 2 * σ ^ 6 := by
   let z : Ω → Euc d := fun ω ↦ antiPgdZIterates L η z₀ (fun k ↦ ξ k ω) n
   let z1 : Ω → Euc d := fun ω ↦ antiPgdZIterates L η z₀ (fun k ↦ ξ k ω) (n + 1)
@@ -387,9 +394,9 @@ theorem antiPgd_one_step_descent {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
       _ = Real.sqrt (noiseVarianceConst d L₁ β * (σ ^ 2 + σ ^ 4)) *
           ‖gradient (modifiedLoss L σ) (z ω)‖ := mul_comm _ _
   let c1 : ℝ := (βT : ℝ) * η ^ 2 * noiseVarianceConst d L₁ β * (σ ^ 2 + σ ^ 4)
-  let c2 : ℝ := (η + 2 * (βT : ℝ) * η ^ 2) * (taylorRemainderConst d β) ^ 2 * σ ^ 6
+  let c2 : ℝ := (η + (βT : ℝ) * η ^ 2) * (taylorRemainderConst d β) ^ 2 * σ ^ 6
   have hpt : ∀ᵐ ω ∂μ, modifiedLoss L σ (z1 ω) ≤
-      ((modifiedLoss L σ (z ω) - (η / 2) * ‖gradient (modifiedLoss L σ) (z ω)‖ ^ 2) +
+      ((modifiedLoss L σ (z ω) - (η / 4) * ‖gradient (modifiedLoss L σ) (z ω)‖ ^ 2) +
         (-η + (βT : ℝ) * η ^ 2) *
           ⟪gradient (modifiedLoss L σ) (z ω), antiPgdNoiseTerm L (z ω) (ξ n ω)⟫_ℝ) +
         (c1 + c2) := by
@@ -422,18 +429,18 @@ theorem antiPgd_one_step_descent {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
           _ = σ ^ 6 := by ring
       rw [mul_pow, hσ6] at h; exact h
     have hc1 : 0 ≤ (βT : ℝ) * η ^ 2 := by positivity
-    have hc2 : 0 ≤ η + 2 * (βT : ℝ) * η ^ 2 := by positivity
+    have hc2 : 0 ≤ η + (βT : ℝ) * η ^ 2 := by positivity
     dsimp only [c1, c2]; nlinarith
-  have hi_g2 : Integrable (fun ω ↦ (η / 2) * ‖gradient (modifiedLoss L σ) (z ω)‖ ^ 2) μ :=
-    hint_g2.const_mul (η / 2)
+  have hi_g2 : Integrable (fun ω ↦ (η / 4) * ‖gradient (modifiedLoss L σ) (z ω)‖ ^ 2) μ :=
+    hint_g2.const_mul (η / 4)
   have hi_gB : Integrable (fun ω ↦ (-η + (βT : ℝ) * η ^ 2) *
       ⟪gradient (modifiedLoss L σ) (z ω), antiPgdNoiseTerm L (z ω) (ξ n ω)⟫_ℝ) μ :=
     hint_gB.const_mul (-η + (βT : ℝ) * η ^ 2)
   have hi_sub : Integrable (fun ω ↦
-      modifiedLoss L σ (z ω) - (η / 2) * ‖gradient (modifiedLoss L σ) (z ω)‖ ^ 2) μ :=
+      modifiedLoss L σ (z ω) - (η / 4) * ‖gradient (modifiedLoss L σ) (z ω)‖ ^ 2) μ :=
     hint_Lt0.sub hi_g2
   have hi_lhs : Integrable (fun ω ↦
-      (modifiedLoss L σ (z ω) - (η / 2) * ‖gradient (modifiedLoss L σ) (z ω)‖ ^ 2) +
+      (modifiedLoss L σ (z ω) - (η / 4) * ‖gradient (modifiedLoss L σ) (z ω)‖ ^ 2) +
         (-η + (βT : ℝ) * η ^ 2) *
           ⟪gradient (modifiedLoss L σ) (z ω), antiPgdNoiseTerm L (z ω) (ξ n ω)⟫_ℝ) μ :=
     hi_sub.add hi_gB
@@ -455,14 +462,14 @@ theorem antiPgd_regularized_gradient_bound {Ω : Type*} [MeasurableSpace Ω] {d 
     (hL_lip3 : LipschitzWith β (iteratedFDeriv ℝ 3 L))
     (hL_bdd : ∀ z, L_min ≤ L z) (hξ : IsSymmetricBernoulliNoise μ σ ξ)
     (z₀ : Euc d) {N : ℕ} (hN : 0 < N) (hη : 0 < η)
-    (hstep : η * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) ≤ 1 / 3) :
+    (hstep : η * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) ≤ 1) :
     ∫ ω, ((1 / (N : ℝ)) * ∑ n ∈ Finset.range N,
       ‖gradient (modifiedLoss L σ) (antiPgdZIterates L η z₀ (fun k ↦ ξ k ω) n)‖ ^ 2) ∂μ ≤
-      (2 / (η * (N : ℝ))) *
+      (4 / (η * (N : ℝ))) *
         (modifiedLoss L σ z₀ - (L_min - (σ ^ 2 / 2) * (d : ℝ) * (L₁ : ℝ))) +
-      2 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η *
+      4 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η *
         noiseVarianceConst d L₁ β * (σ ^ 2 + σ ^ 4) +
-      (2 + 4 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η) *
+      (4 + 4 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η) *
         (taylorRemainderConst d β) ^ 2 * σ ^ 6 := by
   let βT : ℝ := (modifiedLossSmoothnessConst d L₁ β σ : ℝ)
   let C_B : ℝ := noiseVarianceConst d L₁ β
@@ -479,30 +486,30 @@ theorem antiPgd_regularized_gradient_bound {Ω : Type*} [MeasurableSpace Ω] {d 
       ‖gradient (modifiedLoss L σ) (antiPgdZIterates L η z₀ (fun k ↦ ξ k ω) n)‖ ^ 2) μ :=
     fun n ↦ integrable_of_continuous_comp_antiPgdZ hL_lipGrad hξ η z₀ n
       (hLt_lip.continuous.norm.pow 2)
-  have hstep_G : ∀ n, G n ≤ (2 / η) * (E n - E (n + 1)) +
-      (2 * βT * η * C_B * (σ ^ 2 + σ ^ 4) + (2 + 4 * βT * η) * C_R ^ 2 * σ ^ 6) := fun n ↦ by
+  have hstep_G : ∀ n, G n ≤ (4 / η) * (E n - E (n + 1)) +
+      (4 * βT * η * C_B * (σ ^ 2 + σ ^ 4) + (4 + 4 * βT * η) * C_R ^ 2 * σ ^ 6) := fun n ↦ by
     have hd := antiPgd_one_step_descent hL_smooth hL_lipGrad hL_lip3 hξ z₀ n hη.le hstep
     have hη_ne := hη.ne'
-    have hmul : (η / 2) * G n ≤ (E n - E (n + 1)) +
-        βT * η ^ 2 * C_B * (σ ^ 2 + σ ^ 4) + (η + 2 * βT * η ^ 2) * C_R ^ 2 * σ ^ 6 := by
+    have hmul : (η / 4) * G n ≤ (E n - E (n + 1)) +
+        βT * η ^ 2 * C_B * (σ ^ 2 + σ ^ 4) + (η + βT * η ^ 2) * C_R ^ 2 * σ ^ 6 := by
       dsimp only [E, G, βT, C_B, C_R]; linarith
-    have h1 := mul_le_mul_of_nonneg_left hmul (by positivity : (0 : ℝ) ≤ 2 / η)
-    have hlhs : (2 / η) * ((η / 2) * G n) = G n := by field_simp [hη_ne]
-    have hrhs : (2 / η) * ((E n - E (n + 1)) + βT * η ^ 2 * C_B * (σ ^ 2 + σ ^ 4) +
-        (η + 2 * βT * η ^ 2) * C_R ^ 2 * σ ^ 6) =
-        (2 / η) * (E n - E (n + 1)) + 2 * βT * η * C_B * (σ ^ 2 + σ ^ 4) +
-        (2 + 4 * βT * η) * C_R ^ 2 * σ ^ 6 := by field_simp [hη_ne]; ring
+    have h1 := mul_le_mul_of_nonneg_left hmul (by positivity : (0 : ℝ) ≤ 4 / η)
+    have hlhs : (4 / η) * ((η / 4) * G n) = G n := by field_simp [hη_ne]
+    have hrhs : (4 / η) * ((E n - E (n + 1)) + βT * η ^ 2 * C_B * (σ ^ 2 + σ ^ 4) +
+        (η + βT * η ^ 2) * C_R ^ 2 * σ ^ 6) =
+        (4 / η) * (E n - E (n + 1)) + 4 * βT * η * C_B * (σ ^ 2 + σ ^ 4) +
+        (4 + 4 * βT * η) * C_R ^ 2 * σ ^ 6 := by field_simp [hη_ne]
     linarith
   have hsum_G : ∑ n ∈ Finset.range N, G n ≤
-      (2 / η) * (E 0 - E N) +
-        (N : ℝ) * (2 * βT * η * C_B * (σ ^ 2 + σ ^ 4) + (2 + 4 * βT * η) * C_R ^ 2 * σ ^ 6) := by
+      (4 / η) * (E 0 - E N) +
+        (N : ℝ) * (4 * βT * η * C_B * (σ ^ 2 + σ ^ 4) + (4 + 4 * βT * η) * C_R ^ 2 * σ ^ 6) := by
     calc ∑ n ∈ Finset.range N, G n
-        ≤ ∑ n ∈ Finset.range N, ((2 / η) * (E n - E (n + 1)) +
-            (2 * βT * η * C_B * (σ ^ 2 + σ ^ 4) + (2 + 4 * βT * η) * C_R ^ 2 * σ ^ 6)) :=
+        ≤ ∑ n ∈ Finset.range N, ((4 / η) * (E n - E (n + 1)) +
+            (4 * βT * η * C_B * (σ ^ 2 + σ ^ 4) + (4 + 4 * βT * η) * C_R ^ 2 * σ ^ 6)) :=
           Finset.sum_le_sum fun n _ ↦ hstep_G n
-      _ = (2 / η) * (E 0 - E N) +
-            (N : ℝ) * (2 * βT * η * C_B * (σ ^ 2 + σ ^ 4) +
-              (2 + 4 * βT * η) * C_R ^ 2 * σ ^ 6) := by
+      _ = (4 / η) * (E 0 - E N) +
+            (N : ℝ) * (4 * βT * η * C_B * (σ ^ 2 + σ ^ 4) +
+              (4 + 4 * βT * η) * C_R ^ 2 * σ ^ 6) := by
           rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_range,
             nsmul_eq_mul, Finset.sum_range_sub' E N]
   have hE0 : E 0 = modifiedLoss L σ z₀ := by simp [E]
@@ -516,21 +523,22 @@ theorem antiPgd_regularized_gradient_bound {Ω : Type*} [MeasurableSpace Ω] {d 
   have hη_ne := hη.ne'
   rw [integral_const_mul, integral_finsetSum _ (fun n _ ↦ hG_int n)]
   have hdiv := mul_le_mul_of_nonneg_left hsum_G (by positivity : (0 : ℝ) ≤ 1 / (N : ℝ))
-  have h2_le : (1 / (N : ℝ)) * ((2 / η) * (E 0 - E N)) ≤
-      (2 / (η * (N : ℝ))) *
+  have h2_le : (1 / (N : ℝ)) * ((4 / η) * (E 0 - E N)) ≤
+      (4 / (η * (N : ℝ))) *
         (modifiedLoss L σ z₀ - (L_min - (σ ^ 2 / 2) * (d : ℝ) * (L₁ : ℝ))) := by
-    have heq : (1 / (N : ℝ)) * ((2 / η) * (E 0 - E N)) = (2 / (η * (N : ℝ))) * (E 0 - E N) := by
+    have heq : (1 / (N : ℝ)) * ((4 / η) * (E 0 - E N)) = (4 / (η * (N : ℝ))) * (E 0 - E N) := by
       field_simp [hN_ne, hη_ne]
     rw [heq]; exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-  have hcancel : (1 / (N : ℝ)) * ((N : ℝ) * (2 * βT * η * C_B * (σ ^ 2 + σ ^ 4) +
-      (2 + 4 * βT * η) * C_R ^ 2 * σ ^ 6)) =
-      2 * βT * η * C_B * (σ ^ 2 + σ ^ 4) + (2 + 4 * βT * η) * C_R ^ 2 * σ ^ 6 := by
+  have hcancel : (1 / (N : ℝ)) * ((N : ℝ) * (4 * βT * η * C_B * (σ ^ 2 + σ ^ 4) +
+      (4 + 4 * βT * η) * C_R ^ 2 * σ ^ 6)) =
+      4 * βT * η * C_B * (σ ^ 2 + σ ^ 4) + (4 + 4 * βT * η) * C_R ^ 2 * σ ^ 6 := by
     field_simp [hN_ne]
   dsimp only [G] at hdiv; linarith
 
-/-- **Theorem 2.1 (`thm:implicit_reg`, `paper.tex:296-304`, `appendix.tex:152-163`)**:
-under `η = Θ(ε / σ^2)` with `η * β̃ ≤ 1 / 3`, `|σ| ≤ 1`, `σ ≠ 0`, and `N = Ω(σ^2 / ε^2)`,
-there exist constants `C_ε, C_σ ≥ 0` (independent of `ε, σ, η, N`) such that
+/-- **Theorem 2.1 (`thm:implicit_reg`, `paper.tex:296-304`, `appendix.tex:95, 121, 152-163`)**:
+under `η = Θ(ε / σ^2)` with `η * β̃ ≤ 1` (covering `η < 1 / β̃` and `0 < η ≤ 1 / β̃`),
+`|σ| ≤ 1`, `σ ≠ 0`, and `N = Ω(σ^2 / ε^2)`, there exist constants `C_ε, C_σ ≥ 0`
+(independent of `ε, σ, η, N`) such that
 `𝔼[(1 / N) ∑_{n=0}^{N-1} ‖∇ L̃(z_n)‖^2] ≤ C_ε * ε + C_σ * |σ|^3`. -/
 theorem antiPgd_regularized_gradient_convergence {d : ℕ} {L : Euc d → ℝ} {L₁ β : ℝ≥0}
     {L_min c₁ c₂ c₃ : ℝ} (hL_smooth : ContDiff ℝ 4 L)
@@ -544,15 +552,15 @@ theorem antiPgd_regularized_gradient_convergence {d : ℕ} {L : Euc d → ℝ} {
         IsSymmetricBernoulliNoise μ σ ξ →
         0 < ε → σ ≠ 0 → |σ| ≤ 1 →
         c₁ * (ε / σ ^ 2) ≤ η → η ≤ c₂ * (ε / σ ^ 2) →
-        η * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) ≤ 1 / 3 →
+        η * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) ≤ 1 →
         c₃ * σ ^ 2 / ε ^ 2 ≤ (N : ℝ) →
         ∫ ω, ((1 / (N : ℝ)) * ∑ n ∈ Finset.range N,
           ‖gradient (modifiedLoss L σ) (antiPgdZIterates L η z₀ (fun k ↦ ξ k ω) n)‖ ^ 2) ∂μ ≤
           C_ε * ε + C_σ * |σ| ^ 3 := by
   let βMax : ℝ := (L₁ : ℝ) + (1 / 2) * (d : ℝ) * Real.sqrt d * (β : ℝ)
-  let C_ε : ℝ := (2 / (c₁ * c₃)) * (L z₀ - L_min + (d : ℝ) * (L₁ : ℝ)) +
-    4 * βMax * noiseVarianceConst d L₁ β * c₂
-  let C_σ : ℝ := (10 / 3) * (taylorRemainderConst d β) ^ 2
+  let C_ε : ℝ := (4 / (c₁ * c₃)) * (L z₀ - L_min + (d : ℝ) * (L₁ : ℝ)) +
+    8 * βMax * noiseVarianceConst d L₁ β * c₂
+  let C_σ : ℝ := 8 * (taylorRemainderConst d β) ^ 2
   have hgap_nn : 0 ≤ L z₀ - L_min + (d : ℝ) * (L₁ : ℝ) := by
     have h1 := hL_bdd z₀
     have h2 : 0 ≤ (d : ℝ) * (L₁ : ℝ) := by positivity
@@ -581,12 +589,12 @@ theorem antiPgd_regularized_gradient_convergence {d : ℕ} {L : Euc d → ℝ} {
     have hsimp : c₁ * (ε / σ ^ 2) * (c₃ * σ ^ 2 / ε ^ 2) = c₁ * c₃ / ε := by
       field_simp [hσ2_pos.ne', hε.ne']
     linarith
-  have hterm1 : (2 / (η * (N : ℝ))) *
+  have hterm1 : (4 / (η * (N : ℝ))) *
       (modifiedLoss L σ z₀ - (L_min - (σ ^ 2 / 2) * (d : ℝ) * (L₁ : ℝ))) ≤
-      (2 / (c₁ * c₃)) * (L z₀ - L_min + (d : ℝ) * (L₁ : ℝ)) * ε := by
-    have hinv : 2 / (η * (N : ℝ)) ≤ (2 / (c₁ * c₃)) * ε := by
-      have h1 := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 2) (by positivity) hηN_lo
-      have h2 : 2 / (c₁ * c₃ / ε) = (2 / (c₁ * c₃)) * ε := by field_simp [hc₁.ne', hc₃.ne', hε.ne']
+      (4 / (c₁ * c₃)) * (L z₀ - L_min + (d : ℝ) * (L₁ : ℝ)) * ε := by
+    have hinv : 4 / (η * (N : ℝ)) ≤ (4 / (c₁ * c₃)) * ε := by
+      have h1 := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 4) (by positivity) hηN_lo
+      have h2 : 4 / (c₁ * c₃ / ε) = (4 / (c₁ * c₃)) * ε := by field_simp [hc₁.ne', hc₃.ne', hε.ne']
       linarith
     have hmul := mul_le_mul hinv hgap hgap_lb (by positivity)
     linarith
@@ -595,28 +603,28 @@ theorem antiPgd_regularized_gradient_convergence {d : ℕ} {L : Euc d → ℝ} {
     dsimp only [βMax]
     have hnn : 0 ≤ (d : ℝ) * Real.sqrt d * (β : ℝ) := by positivity
     nlinarith
-  have hterm2 : 2 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η *
+  have hterm2 : 4 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η *
       noiseVarianceConst d L₁ β * (σ ^ 2 + σ ^ 4) ≤
-      4 * βMax * noiseVarianceConst d L₁ β * c₂ * ε := by
+      8 * βMax * noiseVarianceConst d L₁ β * c₂ * ε := by
     have hσ4 : σ ^ 2 + σ ^ 4 ≤ 2 * σ ^ 2 := by nlinarith
     have hησ2 : η * σ ^ 2 ≤ c₂ * ε := by
       have h := mul_le_mul_of_nonneg_right hη_hi hσ2_pos.le
       have hsimp : c₂ * (ε / σ ^ 2) * σ ^ 2 = c₂ * ε := by field_simp [hσ2_pos.ne']
       linarith
-    have h1 : 2 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η *
+    have h1 : 4 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η *
         noiseVarianceConst d L₁ β * (σ ^ 2 + σ ^ 4) ≤
-        2 * βMax * η * noiseVarianceConst d L₁ β * (2 * σ ^ 2) := by
-      have ha : 0 ≤ 2 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η *
+        4 * βMax * η * noiseVarianceConst d L₁ β * (2 * σ ^ 2) := by
+      have ha : 0 ≤ 4 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η *
           noiseVarianceConst d L₁ β := by positivity
-      have hb : 0 ≤ 2 * η * noiseVarianceConst d L₁ β * (2 * σ ^ 2) := by positivity
+      have hb : 0 ≤ 4 * η * noiseVarianceConst d L₁ β * (2 * σ ^ 2) := by positivity
       nlinarith
-    have h2 : 4 * βMax * noiseVarianceConst d L₁ β * (η * σ ^ 2) ≤
-        4 * βMax * noiseVarianceConst d L₁ β * (c₂ * ε) :=
+    have h2 : 8 * βMax * noiseVarianceConst d L₁ β * (η * σ ^ 2) ≤
+        8 * βMax * noiseVarianceConst d L₁ β * (c₂ * ε) :=
       mul_le_mul_of_nonneg_left hησ2 (by positivity)
     linarith
-  have hterm3 : (2 + 4 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η) *
+  have hterm3 : (4 + 4 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η) *
       (taylorRemainderConst d β) ^ 2 * σ ^ 6 ≤ C_σ * |σ| ^ 3 := by
-    have hcoef : 2 + 4 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η ≤ 10 / 3 := by linarith
+    have hcoef : 4 + 4 * (modifiedLossSmoothnessConst d L₁ β σ : ℝ) * η ≤ 8 := by linarith
     have hσ6 : σ ^ 6 ≤ |σ| ^ 3 := by
       have h1 : σ ^ 6 = |σ| ^ 3 * |σ| ^ 3 := by
         calc σ ^ 6 = (σ ^ 2) ^ 3 := by ring
@@ -641,7 +649,7 @@ theorem exists_implicit_reg_witness :
       (∀ z, L_min ≤ L z) ∧
       IsSymmetricBernoulliNoise (canonicalBernoulliMeasure 1) σ (canonicalBernoulliNoise 1 σ) ∧
       σ ≠ 0 ∧ |σ| ≤ 1 ∧ 0 < N ∧ 0 < η ∧
-      η * (modifiedLossSmoothnessConst 1 L₁ β σ : ℝ) ≤ 1 / 3 ∧
+      η * (modifiedLossSmoothnessConst 1 L₁ β σ : ℝ) ≤ 1 ∧
       (Δ L (EuclideanSpace.single 0 (Real.pi / 2)) ≠ 0) ∧
       (iteratedFDeriv ℝ 3 L 0 ![EuclideanSpace.single 0 (1 : ℝ),
         EuclideanSpace.single 0 (1 : ℝ), EuclideanSpace.single 0 (1 : ℝ)] ≠ 0) := by

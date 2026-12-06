@@ -38,9 +38,9 @@ for `n = 1, 2, 3`.
 
 ## Source correspondence
 
--  (Section 2.2, lines 205–216 of Chen and Ohlig, `arXiv:2210.11117v2`):
+- Proposition 2.5 (Section 2.2, lines 205–216 of Chen and Ohlig, `arXiv:2210.11117v2`):
   `CNM.det_toMatrix` and `CNM.det_toMatrix_int`.
--  and small-size verification table (Section 2.2, lines 242–258):
+- Conjecture 2.6 and small-size verification table (Section 2.2, lines 242–258):
   `DetParityConjecture`, `detParityConjecture_def`, `card_cnm_one`, `card_cnm_two`,
   `card_cnm_three`, `detParity_one`, `detParity_two`, and `detParity_three`.
 
@@ -168,8 +168,8 @@ theorem det_toMatrix {n : ℕ} (M : CNM n) (R : Type*) [CommRing R] :
 /-- The integer determinant of `M.toMatrix ℤ` equals the sign of its associated permutation
 `M.perm`. -/
 theorem det_toMatrix_int {n : ℕ} (M : CNM n) :
-    (M.toMatrix ℤ).det = M.perm.sign := by
-  simp
+    (M.toMatrix ℤ).det = M.perm.sign :=
+  M.det_toMatrix ℤ
 
 end Determinant
 

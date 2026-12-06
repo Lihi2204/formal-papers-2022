@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Litan Kumar Das, Kumar Sankar Ray, Prakash
-   Chandra Mali, "Coalgebraic Fuzzy geometric logic", arXiv:2205.13387,
+   Chandra Mali, "Coalgebraic Fuzzy geometric logic", arXiv:2205.13387v1,
    https://arxiv.org/abs/2205.13387. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,35 +23,34 @@ import Mathlib.Order.CompleteBooleanAlgebra
 # Final Models, Disproof of Unqualified Existence, and Modal–Behavioural Equivalence
 
 This module formalizes Section 4 (Final model) of Litan Kumar Das, Kumar Sankar Ray, and
-Prakash Chandra Mali, *Coalgebraic Fuzzy geometric logic* (`arXiv:2205.13387`, `main.tex`
+Prakash Chandra Mali, *Coalgebraic Fuzzy geometric logic* (`arXiv:2205.13387v1`, `main.tex`
 lines 477–617).
 
 ## Main definitions
 
 * `RelFormulaEquiv`, `RelFormulaFrame`, `relSpace`: formula equivalence and the Lindenbaum–Tarski
-  frame `E` relative to any set-indexed family of sober models (`main.tex` Definition `\label{p11}`
-  and Proposition `\label{p13}`).
+  frame `E` relative to any set-indexed family of sober models (`main.tex` Definition 33 and
+  Proposition 3).
 * `relEvalMap`, `relXiHom`, `relPhi`, `relCanonicalModel`: the canonical continuous map `f̃`,
   the `G`-algebra morphism `ξ : G(E) → E`, the coalgebra map `φ = η_{TF}⁻¹ ∘ PT(ξ)`, and the
-  canonical sober model `(F, φ, V_F)` (`main.tex` Definitions `\label{p14}`).
+  canonical sober model `(F, φ, V_F)` (`main.tex` Definitions 34–37).
 * `GlobalFormulaEquiv`, `GlobalFormulaQuotient`, `finalModel`: global formula equivalence across
   all models in `FMOD(T)` and the final model under the necessary and sufficient smallness
   condition `Small.{u} (GlobalFormulaQuotient T sig Φ)`.
 
 ## Main results
 
-* `RelFormulaFrame.instFrame`: **Proposition 3** (`main.tex` Proposition `\label{p13}`), the
-  quotient of formulas forms a frame.
-* `relXi_well_defined`: **Lemma 1** (`main.tex` Lemma `\label{wf}`), well-definedness of `ξ`.
-* `relEvalMapHom`: **Proposition 4** (`main.tex` Proposition `\label{19}`), `f̃` is a morphism in
-  `FMOD(T)`.
-* `finalModel_isTerminal` & `hasFinalModel_iff_small`: sharp repair of **Theorem 2**:
+* `RelFormulaFrame.instFrame`: **Proposition 3** (`main.tex` lines 494–500), the quotient of
+  formulas forms a frame.
+* `relXi_well_defined`: **Lemma 1** (`main.tex` lines 521–537), well-definedness of `ξ`.
+* `relEvalMapHom`: **Proposition 4** (`main.tex` lines 556–598), `f̃` is a morphism in `FMOD(T)`.
+* `finalModelIsTerminal` & `hasFinalModel_iff_small`: sharp repair of **Theorem 2**:
   `FMOD(T)` has a final model if and only if `Small.{u} (GlobalFormulaQuotient T sig Φ)`, in which
   case `finalModel` is terminal (see `FreeFrameCounterexample.lean` for the disproof of the
   unqualified statement).
-* `modalEquiv_implies_behavEquiv` & `modalEquiv_iff_behavEquiv`: **Theorem 3** (`main.tex`
-  Theorem `\label{MB}` and following Remark), proved unconditionally for every endofunctor `T`
-  on **SFuzzy-Top** with a characteristic signature, without any smallness hypothesis.
+* `modalEquiv_implies_behavEquiv` & `modalEquiv_iff_behavEquiv`: **Theorem 3** (`main.tex` lines
+  607–616), proved unconditionally for every endofunctor `T` on **SFuzzy-Top** with a
+  characteristic signature, without any smallness hypothesis.
 -/
 
 public section
@@ -62,14 +61,14 @@ open CategoryTheory unitInterval
 
 universe u
 
-/-! ### Relative Lindenbaum–Tarski frame (`main.tex` Def `\label{p11}`, Prop `\label{p13}`) -/
+/-! ### Relative Lindenbaum–Tarski frame (`main.tex` Definition 33, Proposition 3) -/
 
 section RelativeCanonical
 
 variable {T : SFuzzyTop.{u} ⥤ SFuzzyTop.{u}} {Φ : Type u}
 
 /-- Formula equivalence relative to a set-indexed family `fam : ι → SoberModel T Φ`
-(`main.tex` Definition `\label{p11}` specialized to a single model when `ι = PUnit`). -/
+(`main.tex` Definition 33 specialized to a single model when `ι = PUnit`). -/
 @[expose]
 public def RelFormulaEquiv {ι : Type u} (fam : ι → SoberModel T Φ)
     (sig : SoberModalSignature T) (α β : Formula Φ sig.Op sig.arity) : Prop :=
@@ -84,8 +83,9 @@ public def IsCoveredBy {ι : Type u} (fam : ι → SoberModel T Φ)
     RelFormulaEquiv fam sig α β → B.eval sig α = B.eval sig β
 
 theorem isCoveredBy_of_mem {ι : Type u} (fam : ι → SoberModel T Φ)
-    (sig : SoberModalSignature T) (i : ι) : IsCoveredBy fam sig (fam i) :=
-  fun _ _ h ↦ h i
+    (sig : SoberModalSignature T) (i : ι) : IsCoveredBy fam sig (fam i) := by
+  intro α β (h : RelFormulaEquiv fam sig α β)
+  exact h i
 
 /-- The Lindenbaum–Tarski quotient `E` of **FGML(Σ)** relative to `fam`, represented faithfully
 in `Type u` as the image of `eval` inside `∀ i, FuzzyOpens (fam i).carrier.obj`. -/
@@ -110,9 +110,9 @@ theorem mkClass_eq_iff {ι : Type u} (fam : ι → SoberModel T Φ)
     (sig : SoberModalSignature T) (α β : Formula Φ sig.Op sig.arity) :
     mkClass fam sig α = mkClass fam sig β ↔ RelFormulaEquiv fam sig α β := by
   constructor
-  · intro h i
+  · intro (h : mkClass fam sig α = mkClass fam sig β) i
     exact congrFun (congrArg RelFormulaFrame.evalTuple h) i
-  · intro h
+  · intro (h : RelFormulaEquiv fam sig α β)
     exact RelFormulaFrame.ext (funext h)
 
 /-- Choose a representative formula for an element of `RelFormulaFrame fam sig`. -/
@@ -243,13 +243,13 @@ theorem evalTuple_finset_inf {ι : Type u} {fam : ι → SoberModel T Φ}
 @[simp]
 theorem mkClass_top {ι : Type u} (fam : ι → SoberModel T Φ) (sig : SoberModalSignature T) :
     mkClass fam sig .top = ⊤ :=
-  RelFormulaFrame.ext rfl
+  RelFormulaFrame.ext (funext fun i ↦ SoberModel.eval_top sig (fam i))
 
 @[simp]
 theorem mkClass_inf {ι : Type u} (fam : ι → SoberModel T Φ) (sig : SoberModalSignature T)
     (α β : Formula Φ sig.Op sig.arity) :
     mkClass fam sig (.inf α β) = mkClass fam sig α ⊓ mkClass fam sig β :=
-  RelFormulaFrame.ext rfl
+  RelFormulaFrame.ext (funext fun i ↦ SoberModel.eval_inf sig (fam i) α β)
 
 @[simp]
 theorem mkClass_iSup {ι : Type u} (fam : ι → SoberModel T Φ) (sig : SoberModalSignature T)
@@ -258,10 +258,10 @@ theorem mkClass_iSup {ι : Type u} (fam : ι → SoberModel T Φ) (sig : SoberMo
   apply RelFormulaFrame.ext
   funext i
   rw [evalTuple_iSup]
-  rfl
+  exact SoberModel.eval_iSup sig (fam i) f
 
-/-- **Proposition 3** (`main.tex` Proposition `\label{p13}`, lines 494–500): the equivalence-class
-poset `E` of formulas is a frame. -/
+/-- **Proposition 3** (`main.tex` lines 494–500): the equivalence-class poset `E` of formulas is a
+frame. -/
 public noncomputable instance instFrame {ι : Type u} (fam : ι → SoberModel T Φ)
     (sig : SoberModalSignature T) : Order.Frame (RelFormulaFrame fam sig) :=
   Order.Frame.ofMinimalAxioms
@@ -278,12 +278,12 @@ public noncomputable abbrev relFrm {ι : Type u} (fam : ι → SoberModel T Φ)
     (sig : SoberModalSignature T) : Frm.{u} :=
   Frm.of (RelFormulaFrame fam sig)
 
-/-- The sober fuzzy topological space `F = PT(E)` (`main.tex` Definition `\label{p14}`). -/
+/-- The sober fuzzy topological space `F = PT(E)` (`main.tex` Definition 34). -/
 public noncomputable abbrev relSpace {ι : Type u} (fam : ι → SoberModel T Φ)
     (sig : SoberModalSignature T) : SFuzzyTop.{u} :=
   ⟨ptsFuzzyTop (relFrm fam sig), ptsFuzzyTop_isSober (relFrm fam sig)⟩
 
-/-! ### Evaluation map `f̃ : B → PT(E)` (`main.tex` Def `\label{p14}`, Note `\label{nt-1}`) -/
+/-! ### Evaluation map `f̃ : B → PT(E)` (`main.tex` Definition 34, Note 5) -/
 
 /-- Evaluation of an equivalence class `x ∈ E` in any model `B` covered by `fam`. -/
 public noncomputable def evalClass {ι : Type u} {fam : ι → SoberModel T Φ}
@@ -300,7 +300,7 @@ theorem evalClass_mkClass {ι : Type u} {fam : ι → SoberModel T Φ}
   exact (RelFormulaFrame.mkClass fam sig α).eval_rep i
 
 /-- Frame homomorphism `h_b : E → [0, 1]` given by `h_b([α]) = gr(b ⊨ α)`
-(`main.tex` Definition `\label{p14}`). -/
+(`main.tex` Definition 34). -/
 @[expose]
 public noncomputable def relEvalPoint {ι : Type u} {fam : ι → SoberModel T Φ}
     {sig : SoberModalSignature T} (B : SoberModel T Φ) (hCov : IsCoveredBy fam sig B)
@@ -330,8 +330,8 @@ public noncomputable def relEvalPoint {ι : Type u} {fam : ι → SoberModel T �
       rintro _ ⟨x, hx, rfl⟩
       exact le_iSup (fun y : S ↦ (B.eval sig y.1.rep).val b) ⟨x, hx⟩
 
-/-- The fuzzy continuous mapping `f̃ : B ⟶ PT(E)` (`main.tex` Definition `\label{p14}` and
-Note `\label{nt-1}` / `\label{pp14}`, lines 502–513). -/
+/-- The fuzzy continuous mapping `f̃ : B ⟶ PT(E)` (`main.tex` Definition 34 and
+Note 5, lines 502–513). -/
 @[expose]
 public noncomputable def relEvalMap {ι : Type u} {fam : ι → SoberModel T Φ}
     {sig : SoberModalSignature T} (B : SoberModel T Φ) (hCov : IsCoveredBy fam sig B) :
@@ -342,7 +342,7 @@ public noncomputable def relEvalMap {ι : Type u} {fam : ι → SoberModel T Φ}
         rintro _ ⟨x, rfl⟩
         exact (evalClass B x).isOpen }
 
-/-- Note `\label{nt-1}` (`main.tex` lines 506–513): `f̃⁻¹(Ψ([α])) = ⟦α⟧_B`. -/
+/-- **Note 5** (`main.tex` lines 506–513): `f̃⁻¹(Ψ([α])) = ⟦α⟧_B`. -/
 theorem relEvalMap_preimage_psi {ι : Type u} {fam : ι → SoberModel T Φ}
     {sig : SoberModalSignature T} (B : SoberModel T Φ) (hCov : IsCoveredBy fam sig B)
     (α : Formula Φ sig.Op sig.arity) :
@@ -355,15 +355,18 @@ theorem relEvalMap_preimage_psi {ι : Type u} {fam : ι → SoberModel T Φ}
 theorem relEvalMap_preimage_psi_class {ι : Type u} {fam : ι → SoberModel T Φ}
     {sig : SoberModalSignature T} (B : SoberModel T Φ) (hCov : IsCoveredBy fam sig B)
     (x : RelFormulaFrame fam sig) :
-    (relEvalMap B hCov).hom.frameHom (psiOpen (relFrm fam sig) x) = evalClass B x :=
-  FuzzyOpens.ext rfl
+    (relEvalMap B hCov).hom.frameHom (psiOpen (relFrm fam sig) x) = evalClass B x := by
+  apply FuzzyOpens.ext
+  funext (b : B.carrier.obj)
+  change (evalClass B x).val b = (evalClass B x).val b
+  rfl
 
 /-! ### Lemma 1 and `G`-algebra morphism `ξ : G(E) → E` (`main.tex` lines 515–538) -/
 
-/-- **Lemma 1** (`main.tex` Lemma `\label{wf}`, lines 521–537): if two arbitrary joins of finite
-meets of modal generators are equal in `G(E) = P(T(PT(E)))`, then the corresponding modal
-formulas have identical semantics in every model `B` covered by `fam` (and in particular are
-equivalent relative to `fam`). -/
+/-- **Lemma 1** (`main.tex` lines 521–537): if two arbitrary joins of finite meets of modal
+generators are equal in `G(E) = P(T(PT(E)))`, then the corresponding modal formulas have identical
+semantics in every model `B` covered by `fam` (and in particular are equivalent relative to
+`fam`). -/
 theorem relXi_well_defined {ι : Type u} {fam : ι → SoberModel T Φ}
     {sig : SoberModalSignature T}
     {Λ₁ Λ₂ : Type u} {m₁ : Λ₁ → ℕ} {m₂ : Λ₂ → ℕ}
@@ -576,7 +579,7 @@ private theorem open_eq_iSup_genOpen {ι : Type u} {fam : ι → SoberModel T Φ
     exact hle
   · exact iSup_le fun F ↦ F.2
 
-/-- Underlying map of `ξ : G(E) → E` (`main.tex` Definition `\label{p15}`, lines 516–519). -/
+/-- Underlying map of `ξ : G(E) → E` (`main.tex` Definition 35, lines 516–519). -/
 public noncomputable def relXiFun {ι : Type u} (fam : ι → SoberModel T Φ)
     (sig : SoberModalSignature T) (u : FuzzyOpens (T.obj (relSpace fam sig)).obj) :
     RelFormulaFrame fam sig :=
@@ -592,7 +595,7 @@ private theorem relXiFun_eq_of_cover {ι : Type u} {fam : ι → SoberModel T Φ
   apply genClass_join_eq_of_genOpen_join_eq
   rw [← open_eq_iSup_genOpen hChar u, hu]
 
-/-- **Definition `p15`** (`main.tex` lines 516–519): the frame homomorphism
+/-- **Definition 35** (`main.tex` lines 516–519): the frame homomorphism
 `ξ : G(E) ⟶ E` sending each generator `λ_F(Ψ(a₁), …, Ψ(aₙ))` to `[♡^λ(a₁, …, aₙ)]`. -/
 public noncomputable def relXiHom {ι : Type u} (fam : ι → SoberModel T Φ)
     (sig : SoberModalSignature T) (hChar : sig.IsCharacteristic) :
@@ -677,7 +680,7 @@ public noncomputable def relXiHom {ι : Type u} (fam : ι → SoberModel T Φ)
           refine iSup_le fun F ↦ ?_
           exact le_iSup (fun G : CS ↦ G.1.inf (genClass fam sig)) ⟨F.1, ⟨u, hu, F.2⟩⟩ }
 
-/-- `ξ` acts on generators as stated in Definition `\label{p15}`. -/
+/-- `ξ` acts on generators as stated in **Definition 35**. -/
 theorem relXiHom_gen {ι : Type u} (fam : ι → SoberModel T Φ)
     (sig : SoberModalSignature T) (hChar : sig.IsCharacteristic)
     (g : ModalGen fam sig) :
@@ -703,7 +706,7 @@ theorem relXiHom_gen {ι : Type u} (fam : ι → SoberModel T Φ)
 
 /-! ### Canonical coalgebra, model, Proposition 4, and Truth Lemma -/
 
-/-- **Definition `16`** and **Note `17`** (`main.tex` lines 539–548): the coalgebra structure
+/-- **Definition 36** and **Note 6** (`main.tex` lines 539–548): the coalgebra structure
 morphism `φ = η_{TF}⁻¹ ∘ PT(ξ) : F ⟶ T(F)` in **SFuzzy-Top**. -/
 @[expose]
 public noncomputable def relPhi {ι : Type u} (fam : ι → SoberModel T Φ)
@@ -730,7 +733,7 @@ theorem relPhi_eval_open {ι : Type u} (fam : ι → SoberModel T Φ)
     _ = ptsApply k u := by rw [hη]
     _ = h (relXiHom fam sig hChar u) := rfl
 
-/-- **Definition `18`** (`main.tex` lines 549–552): the canonical fuzzy geometric model
+/-- **Definition 37** (`main.tex` lines 549–552): the canonical fuzzy geometric model
 `(F, φ, V_F)` in `FMOD(T)` built from `E = RelFormulaFrame fam sig`. -/
 @[expose]
 public noncomputable def relCanonicalModel {ι : Type u} (fam : ι → SoberModel T Φ)
@@ -740,8 +743,8 @@ public noncomputable def relCanonicalModel {ι : Type u} (fam : ι → SoberMode
   str := relPhi fam sig hChar
   val p := psiOpen (relFrm fam sig) (RelFormulaFrame.mkClass fam sig (.var p))
 
-/-- **Proposition 4** (`main.tex` Proposition `\label{19}`, lines 556–598): for any model `B`
-covered by `fam`, `f̃ : B ⟶ (F, φ, V_F)` is a morphism in `FMOD(T)`. -/
+/-- **Proposition 4** (`main.tex` lines 556–598): for any model `B` covered by `fam`,
+`f̃ : B ⟶ (F, φ, V_F)` is a morphism in `FMOD(T)`. -/
 public noncomputable def relEvalMapHom {ι : Type u} (fam : ι → SoberModel T Φ)
     (sig : SoberModalSignature T) (hChar : sig.IsCharacteristic)
     (B : SoberModel T Φ) (hCov : IsCoveredBy fam sig B) :
@@ -868,10 +871,10 @@ theorem relCanonicalModel_hom_unique {ι : Type u} (fam : ι → SoberModel T Φ
 
 /-! ### Theorem 3: Unconditional modal–behavioural equivalence -/
 
-/-- **Theorem 3** (`main.tex` Theorem `\label{MB}`, lines 607–613): for every endofunctor
-`T : SFuzzyTop ⥤ SFuzzyTop` with a characteristic fuzzy geometric modal signature `sig`, modal
-equivalence implies behavioural equivalence (proved unconditionally via the two-model relative
-canonical model, requiring no smallness hypothesis on `T`). -/
+/-- **Theorem 3** (`main.tex` lines 607–613): for every endofunctor `T : SFuzzyTop ⥤ SFuzzyTop`
+with a characteristic fuzzy geometric modal signature `sig`, modal equivalence implies behavioural
+equivalence (proved unconditionally via the two-model relative canonical model, requiring no
+smallness hypothesis on `T`). -/
 theorem modalEquiv_implies_behavEquiv (sig : SoberModalSignature T)
     (hChar : sig.IsCharacteristic) {M₁ M₂ : SoberModel T Φ}
     {b₁ : M₁.carrier.obj} {b₂ : M₂.carrier.obj}
@@ -885,8 +888,8 @@ theorem modalEquiv_implies_behavEquiv (sig : SoberModalSignature T)
     relEvalMapHom fam sig hChar M₂ hCov₂, ?_⟩
   exact FrameHom.ext fun x ↦ hMod x.rep
 
-/-- Remark following Theorem `\label{MB}` (`main.tex` lines 614–616): modal equivalence and
-behavioural equivalence coincide on `FMOD(T)`. -/
+/-- **Remark 3** (`main.tex` lines 614–616): modal equivalence and behavioural equivalence coincide
+on `FMOD(T)`. -/
 theorem modalEquiv_iff_behavEquiv (sig : SoberModalSignature T)
     (hChar : sig.IsCharacteristic) {M₁ M₂ : SoberModel T Φ}
     (b₁ : M₁.carrier.obj) (b₂ : M₂.carrier.obj) :
@@ -902,7 +905,7 @@ section GlobalFinalModel
 variable (T : SFuzzyTop.{u} ⥤ SFuzzyTop.{u}) (sig : SoberModalSignature T) (Φ : Type u)
 
 /-- Global semantic equivalence in `FMOD(T)`: two formulas are equivalent iff they have the same
-truth degrees in every sober fuzzy geometric model for `T` (`main.tex` Definition `\label{p11}`). -/
+truth degrees in every sober fuzzy geometric model for `T` (`main.tex` Definition 33). -/
 @[expose]
 public def GlobalFormulaEquiv (α β : Formula Φ sig.Op sig.arity) : Prop :=
   ∀ M : SoberModel T Φ, M.eval sig α = M.eval sig β
@@ -994,15 +997,15 @@ private theorem all_models_covered_by_witnessFamily
   fun α β hrel ↦ ((globalEquiv_equiv_relWitness T sig Φ hSmall α β).mpr hrel) B
 
 /-- The final fuzzy geometric model `𝔉 = (F, φ, V_F)` in `FMOD(T)` constructed under the smallness
-hypothesis `Small.{u} (GlobalFormulaQuotient T sig Φ)` (`main.tex` Theorem `\label{20}`). -/
+hypothesis `Small.{u} (GlobalFormulaQuotient T sig Φ)` (`main.tex` Theorem 2). -/
 public noncomputable def finalModel (hChar : sig.IsCharacteristic)
     (hSmall : Small.{u} (GlobalFormulaQuotient T sig Φ)) : SoberModel T Φ :=
   relCanonicalModel (witnessFamily T sig Φ hSmall) sig hChar
 
-/-- **Theorem 2 (sharp repair)** (`main.tex` Theorem `\label{20}`, lines 599–605): when the
+/-- **Theorem 2 (sharp repair)** (`main.tex` lines 599–605): when the
 global formula quotient `E` is small (`Small.{u}`), `finalModel` is a final (terminal) object
 in `FMOD(T)`. -/
-public noncomputable def finalModel_isTerminal (hChar : sig.IsCharacteristic)
+public noncomputable def finalModelIsTerminal (hChar : sig.IsCharacteristic)
     (hSmall : Small.{u} (GlobalFormulaQuotient T sig Φ)) :
     Limits.IsTerminal (finalModel T sig Φ hChar hSmall) :=
   Limits.IsTerminal.ofUniqueHom
@@ -1035,7 +1038,7 @@ theorem hasFinalModel_iff_small (hChar : sig.IsCharacteristic) :
     (∃ M : SoberModel T Φ, Nonempty (Limits.IsTerminal M)) ↔
       Small.{u} (GlobalFormulaQuotient T sig Φ) :=
   ⟨fun ⟨_, ⟨hTerm⟩⟩ ↦ small_globalFormulaQuotient_of_hasTerminal T sig Φ hTerm,
-   fun hSmall ↦ ⟨finalModel T sig Φ hChar hSmall, ⟨finalModel_isTerminal T sig Φ hChar hSmall⟩⟩⟩
+   fun hSmall ↦ ⟨finalModel T sig Φ hChar hSmall, ⟨finalModelIsTerminal T sig Φ hChar hSmall⟩⟩⟩
 
 end GlobalFinalModel
 

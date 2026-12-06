@@ -13,8 +13,6 @@ counterexamples and repaired in full; see [Formalization Notes](#formalization-n
 
 ## Module Map
 
-- [`Papers/arxiv_2209_01256.lean`](Papers/arxiv_2209_01256/): umbrella module exporting all
-  submodules.
 - [`Basic.lean`](Papers/arxiv_2209_01256/Basic.lean): Euclidean state space, action/signal spaces, pushforward shift
   and scaling on $\mathcal{P}(\mathbb{R}^K)$ and `TauCeti.WassersteinSpace 2`, Bayesian belief
   update (Proposition 2.1), dynamic game, and dynamic programming principle (Theorem 2.1).
@@ -74,28 +72,32 @@ counterexamples and repaired in full; see [Formalization Notes](#formalization-n
 | Eq. (4.11) (in Remark 4.2, L757–764): HJB trace identity | `pdeGeneratorAt_eq_trace_wpde3` (`WassersteinPDE.lean`) |
 | Lemma 5.1 (L773–784): Linear lift of balanced subsolutions | `IsSimplePDESubsolution`, `simple_subsolution_linear_lift` (`LowerBound.lean`) |
 | Remark 5.1 (L787–789): Time-dependent open-loop balanced strategy | `subsolutionAdvStrategy` (`LowerBound.lean`) |
-| Prop. 5.1 (L797–811): Asymptotic regret lower bound | `subsolutionAdvStrategy_regret_ge`, `subsolutionAdvStrategy_inf_regret_ge`, `tendsto_subsolutionAdvStrategy_lowerBound`, `lowerBound_of_simpleSubsolution`, `tendsto_lowerBound_of_simpleSubsolution` (`LowerBound.lean`) |
+| Prop. 5.1 (L796–811): Asymptotic regret lower bound | `subsolutionAdvStrategy_regret_ge`, `subsolutionAdvStrategy_inf_regret_ge`, `tendsto_subsolutionAdvStrategy_lowerBound`, `lowerBound_of_simpleSubsolution`, `tendsto_lowerBound_of_simpleSubsolution` (`LowerBound.lean`) |
 | Example 5.1 (L813–830): Orabona–Pál lower bound | `le_heatMaxPotential_quarter_zero_zero` (`GaussianHeatExtrema.lean`); `uniformAdv`, `uniformAdv_isBalanced`, `stepSecondMoment_uniformAdv`, `trace_mul_stepSecondMoment_uniformAdv`, `heatMaxPotential_quarter_isSimplePDESubsolution`, `example_lowerBound_orabona_pal` (`LowerBoundExample.lean`) |
 
 ## Formalization Notes
 
 Four minor, repairable mathematical discrepancies identified in `BEZ_verification_sep1.tex`
-(`arXiv:2209.01256v1`, 2022-09-02) during formalization are summarized below. Each
-discrepancy is witnessed by a compiling counterexample on genuine carriers in
-[`Errata.lean`](Papers/arxiv_2209_01256/Errata.lean) (`Papers/arxiv_2209_01256/Errata.lean`), proved under standard
-Lean axioms, and repaired so that every downstream result in the paper is formalized in full:
+(`arXiv:2209.01256v1`, 2022-09-02) during formalization, together with the explicit domain,
+integrability, moment, and regularity hypotheses required by the formalization, are summarized
+below. Each of the four discrepancies is witnessed by a compiling counterexample on genuine
+carriers in [`Errata.lean`](Papers/arxiv_2209_01256/Errata.lean), proved under standard Lean
+axioms, and repaired so that every downstream result in the paper is formalized in full:
 
 1. Missing $0 < \hat{a}(\pm i)$ condition in Propositions 3.1 and 3.2
    (`erratum_zero_signal_prob_counterexample`).
 2. Missing coordinate nonnegativity $\partial_{x^i}\phi \ge 0$ in Eq. (4.1) and Proposition 4.1
    (`erratum_upperbound_nonneg_grad_counterexample`).
 3. Omitted signal-probability weights $\hat{a}(\pm i)$ in Remark 4.2 Eq. (4.10)
-   (`erratum_remark42_missing_hatAdv_counterexample`).
+   (`erratum_remark42_missing_hatAdv_counterexample`), plus the outer-product notation typo in
+   $\tilde{\Sigma}(i, a)$.
 4. Extra row/column-$i$ entries in the uniform-adversary second-moment matrix formula of
    Example 5.1 (`erratum_example51_uniform_matrix_counterexample`); the trace identity
    $\mathrm{Tr}(H M(i, a^{\mathrm{unif}})) = \frac{1}{4}\mathrm{Tr}(H)$ and the resulting
    Orabona–Pál lower bound hold unchanged via the exact matrix
    $\frac{1}{4} e_{\{i\}^c} e_{\{i\}^c}^\top + \frac{1}{4}(I_K - e_i e_i^\top)$.
+5. Explicit domain, integrability, moment, and regularity hypotheses across the DPP, linear
+   lifting lemmas, derivative growth predicate, and asymptotic regret bounds.
 
 ### 1. Zero-probability signal conditioning in Propositions 3.1 and 3.2
 
@@ -132,7 +134,7 @@ Lean axioms, and repaired so that every downstream result in the paper is formal
   Without coordinate nonnegativity of the spatial gradient, the induced forecaster policy
   $\beta^*_n(m) = \int \partial_x\phi(t_n, x)\,d\widetilde{m}(x)$ (Eq. (4.3),
   `BEZ_verification_sep1.tex:646`) need not lie in $\mathcal{P}([K])$, and the final
-  convex-combination inequality in the proof of Lemma 4.1 (`BEZ_verification_sep1.tex:621-623`)
+  convex-combination inequality in the proof of Lemma 4.1 (`BEZ_verification_sep1.tex:621–623`)
   relies on $\Phi_i(t, m) \ge 0$.
 - **Formalized counterexample**:
   `Papers.arxiv_2209_01256.erratum_upperbound_nonneg_grad_counterexample` (`Errata.lean`),
@@ -151,13 +153,16 @@ Lean axioms, and repaired so that every downstream result in the paper is formal
 
 ### 3. Omitted signal-probability weights $\hat{a}(i)$ and $\hat{a}(-i)$ in Remark 4.2 Eq. (4.10)
 
-- **Source location**: Remark 4.2, Eq. (4.10) (`BEZ_verification_sep1.tex:750–754`,
+- **Source location**: Remark 4.2, Eq. (4.10) (`BEZ_verification_sep1.tex:750–760`,
   `arXiv:2209.01256v1`).
 - **Discrepancy**: Eq. (4.10) omits the weights $\hat{a}(i)$ and $\hat{a}(-i)$ multiplying
   the two second-order brackets, whereas both Eq. (3.8) (`BEZ_verification_sep1.tex:584–588`)
   and the HJB trace reformulation Eq. (4.11) (`BEZ_verification_sep1.tex:757–764`) include
   these weights. Without them, Eq. (4.10) disagrees with Eq. (4.11) and fails to be
-  continuous as a signal probability approaches $0$.
+  continuous as a signal probability approaches $0$. (Additionally, line 759 prints
+  $e_{j^c}^\top e_{j^c}$ and $e_j^\top e_j$ in $\tilde{\Sigma}(i, a)$ where outer products
+  $e_{j^c} e_{j^c}^\top$ and $e_j e_j^\top$ are required so $\tilde{\Sigma}(i, a)$ is a
+  $K \times K$ PSD matrix.)
 - **Formalized counterexample**:
   `Papers.arxiv_2209_01256.erratum_remark42_missing_hatAdv_counterexample` (`Errata.lean`),
   with $K = 2$, $i = 0$, $H_{xx} = 0$, $H_{mm} = I_2$, and
@@ -167,9 +172,10 @@ Lean axioms, and repaired so that every downstream result in the paper is formal
   $a_0 = \delta_{\{0\}}$), while the unweighted expression in Eq. (4.10) equals $1 \neq 1/2$
   for every $\varepsilon \in (0, 1)$.
 - **Repair**: Retain the signal weights $\hat{a}(i)$ and $\hat{a}(-i)$ in `pdeGeneratorAt` and
-  `pdeUpperOperator` (`WassersteinPDE.lean`), recovering the exact HJB trace identity Eq. (4.11)
-  (`pdeGeneratorAt_eq_trace_wpde3`) with positive semidefinite matrices $\Sigma(i, a)$ and
-  $\tilde{\Sigma}(i, a)$ (`sigmaMat_posSemidef`, `sigmaTildeMat_posSemidef`).
+  `pdeUpperOperator` (`WassersteinPDE.lean`), and use outer products in `sigmaTildeMat`,
+  recovering the exact HJB trace identity Eq. (4.11) (`pdeGeneratorAt_eq_trace_wpde3`) with
+  positive semidefinite matrices $\Sigma(i, a)$ and $\tilde{\Sigma}(i, a)$
+  (`sigmaMat_posSemidef`, `sigmaTildeMat_posSemidef`).
 
 ### 4. Uniform-adversary second-moment matrix formula in Example 5.1
 
@@ -194,6 +200,49 @@ Lean axioms, and repaired so that every downstream result in the paper is formal
   $\partial_t\phi + \frac{1}{8}\Delta\phi = 0$ and the Orabona–Pál lower bound in Example 5.1
   hold as stated (`heatMaxPotential_quarter_isSimplePDESubsolution`,
   `example_lowerBound_orabona_pal`).
+
+### 5. Explicit domain, integrability, moment, and regularity hypotheses
+
+The formalization makes explicit the following standing domain, integrability, moment, and
+regularity hypotheses left implicit in `BEZ_verification_sep1.tex` (`arXiv:2209.01256v1`) so
+that all Lebesgue integrals, minimax infima, and Taylor remainder arguments avoid totalization
+defaults:
+
+- **Nonempty action space ($0 < K$)**: `valueFun_succ` and `valueGame_dpp` (`Basic.lean`),
+  `rescaledValueFun_dpp` (`RescalingDPP.lean`), `simple_supersolution_linear_lift`
+  (`UpperBoundLift.lean`), Proposition 4.1 (`UpperBound.lean`), Example 4.1
+  (`UpperBoundExample.lean`), the infimum/minimax corollaries of Proposition 5.1 (`LowerBound.lean`),
+  and Example 5.1 (`LowerBoundExample.lean`) assume `0 < K` (since `ForecasterDist K` is empty
+  when $K = 0$), matching the standing convention $K \ge 2$ (`BEZ_verification_sep1.tex:205,245`).
+- **DPP and regret integrability and rescaled time domain**: The regret/value path-sum,
+  finite-horizon bound, and induction formulas (`regret_eq_sum_pathWeight`, `abs_regret_sub_le`,
+  `bddAbove_regret`, `bddBelow_sup_regret`, `abs_valueFun_sub_le`, `regret_succ`), Theorem 2.1
+  (`valueFun_succ`, `valueGame_dpp`, `Basic.lean`, `BEZ_verification_sep1.tex:355–362`), and the
+  rescaled DPP (`rescaledValueFun_one`, `rescaledValueFun_dpp`, `RescalingDPP.lean`,
+  `BEZ_verification_sep1.tex:407–423`) require `Integrable (maxCoord (K := K)) m` so that
+  $\int \max_i x^i \, dm(x)$ and all shifted integrals are well-defined without Lebesgue
+  totalization defaults; `rescaledValueFun_dpp` also requires `0 < T` and $s \in (0, 1]$.
+- **Linear lifting regularity and quadratic growth (Lemmas 4.1 & 5.1)**:
+  `simple_supersolution_linear_lift` (`UpperBoundLift.lean`, `BEZ_verification_sep1.tex:596–611`)
+  and `simple_subsolution_linear_lift` (`LowerBound.lean`, `BEZ_verification_sep1.tex:773–784`)
+  require quadratic-growth bounds on $\phi$, $\partial_x\phi$, $D^2_{xx}\phi$, and
+  $\partial_t\phi$, together with `AEStronglyMeasurable` for $x \mapsto \partial_t\phi(t, x)$,
+  matching the $\mathcal{C}^2(\mathcal{P}_2(\mathbb{R}^K))$ quadratic-growth convention of
+  Definition 3.1 (`BEZ_verification_sep1.tex:447–453`).
+- **Joint smoothness and continuity (`HasDerivativeGrowth`)**: `HasDerivativeGrowth`
+  (`TaylorRemainder.lean`, `BEZ_verification_sep1.tex:656–658`) makes explicit joint
+  continuity on $[0, 1] \times \mathbb{R}^K$ and joint $C^3$ regularity on
+  $(-\varepsilon, 1) \times \mathbb{R}^K$, as required for the fundamental theorem of calculus
+  and mixed-partial symmetry in the Taylor remainder bounds of Propositions 4.1 and 5.1.
+- **Initial-belief moments in Propositions 4.1 and 5.1**: Proposition 4.1
+  (`supersolutionStrategy_regret_le` and corollaries, `UpperBound.lean`,
+  `BEZ_verification_sep1.tex:654–715`) assumes finite first moment
+  `Integrable (fun x ↦ ‖x‖) m₀` (since coordinate nonnegativity and unit shift equivariance
+  make $\phi(t, \cdot)$ $1$-Lipschitz), while Proposition 5.1 (`subsolutionAdvStrategy_regret_ge`
+  and corollaries, `LowerBound.lean`, `BEZ_verification_sep1.tex:796–811`) assumes finite third
+  moment `Integrable (fun x ↦ ‖x‖ ^ 3) m₀` (since a general subsolution satisfying
+  `HasDerivativeGrowth` without gradient nonnegativity can grow cubically in $x$). In both
+  Examples 4.1 and 5.1, $m_0 = \delta_0$ satisfies all moment hypotheses.
 
 ## Source & Attribution
 

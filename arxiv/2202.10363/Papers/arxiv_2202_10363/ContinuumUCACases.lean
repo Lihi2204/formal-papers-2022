@@ -350,6 +350,203 @@ private lemma ucaContinuum_polar_exponent_eq {lam b h u : ℝ} (hb : 1 < b) (hh 
   field_simp [hpi]
   ring
 
+private lemma ucaContinuum_J_prod {b h : ℝ} (hb : 1 < b)
+    {μβ : Measure ℝ} [IsProbabilityMeasure μβ] (hμβ : ∀ᵐ u ∂μβ, 0 ≤ u)
+    (hint_β : Integrable (fun u : ℝ ↦ (max u 0) ^ b⁻¹) μβ)
+    {Gc : ℝ → ℝ} (hGc : Measurable Gc) {MG : ℝ} (hMG : ∀ φ, |Gc φ| ≤ MG)
+    (ω : ℝ) :
+    let J : ℝ × ℝ → ℂ := fun p ↦ ∫ r in Ioi (0 : ℝ), (r : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) *
+      ((max p.1 0 * Gc p.2 ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)
+    Integrable J (μβ.prod (volume.restrict (Ioc (-Real.pi) Real.pi))) ∧
+      (∫ u : ℝ, (∫ r in Ioi (0 : ℝ), (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
+        (Complex.exp (Complex.I * (ω : ℂ) *
+          ((max u 0 * azimuthArrayGain Gc (circleMap 0 r φ) ^ 2 /
+            (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) ∂μβ) =
+        ∫ φ in Ioc (-Real.pi) Real.pi, (∫ u : ℝ, J (u, φ) ∂μβ) := by
+  intro J
+  have hb0 : 0 < b := zero_lt_one.trans hb
+  have hJ_meas : Measurable J := by
+    have hm_e : Measurable fun q : (ℝ × ℝ) × ℝ ↦ (q.2 : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) *
+        ((max q.1.1 0 * Gc q.1.2 ^ 2 / (q.2 ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) := by
+      refine (Complex.continuous_ofReal.measurable.comp measurable_snd).mul ?_
+      have harg : Measurable fun q : (ℝ × ℝ) × ℝ ↦
+          max q.1.1 0 * Gc q.1.2 ^ 2 / (q.2 ^ 2 + h ^ 2) ^ b :=
+        (((measurable_fst.comp measurable_fst).max measurable_const).mul
+          ((hGc.comp (measurable_snd.comp measurable_fst)).pow_const 2)).div
+          (((measurable_snd.pow_const 2).add measurable_const).pow_const b)
+      exact (measurable_const.mul (Complex.continuous_ofReal.measurable.comp harg)).cexp.sub
+        measurable_const
+    exact hm_e.stronglyMeasurable.integral_prod_right.measurable
+  let MG0 : ℝ := |MG|
+  have hGc_MG0 : ∀ φ, |Gc φ| ≤ MG0 := fun φ ↦ (hMG φ).trans (le_abs_self MG)
+  let G0 : ℂ → ℝ := fun _ ↦ MG0
+  have hG0_bd : ∀ z, |G0 z| ≤ MG0 := fun _ ↦ le_of_eq (abs_of_nonneg (abs_nonneg MG))
+  have hk_int : Integrable (fun p : ℂ × ℝ ↦ min |pathLossKernel b h G0 ⊤ p| 1)
+      ((volume : Measure ℂ).prod μβ) := by
+    have hk1 := integrable_min_pathLossKernel (lam := 1) zero_le_one hb hint_β h measurable_const
+      hG0_bd ⊤
+    rw [planarMarkedIntensity_def, ENNReal.ofReal_one, one_smul] at hk1
+    exact hk1
+  let B : ℝ → ℝ := fun u ↦ ∫ z : ℂ, min |pathLossKernel b h G0 ⊤ (z, u)| 1 ∂volume
+  have hB_int : Integrable B μβ := hk_int.integral_prod_right
+  have h_dom_int : ∀ u : ℝ, IntegrableOn (fun r : ℝ ↦
+      (r : ℝ) * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1) (Ioi 0) := by
+    intro u
+    have h1 : IntegrableOn (fun r : ℝ ↦
+        (r : ℝ) * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1) (Ioc 0 1) := by
+      refine (integrableOn_const (C := (1 : ℝ)) (hs := by simp)).mono'
+        ((measurable_id.mul (((measurable_const.div (((measurable_id.pow_const 2).add
+          measurable_const).pow_const b))).min measurable_const)).aestronglyMeasurable.restrict)
+        ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioc] with r hr
+      rw [Real.norm_of_nonneg (mul_nonneg hr.1.le (le_min (by positivity) zero_le_one))]
+      calc
+        r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1 ≤ 1 * 1 :=
+          mul_le_mul hr.2 (min_le_right _ _) (le_min (by positivity) zero_le_one) zero_le_one
+        _ = 1 := one_mul 1
+    have h2 : IntegrableOn (fun r : ℝ ↦
+        (r : ℝ) * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1) (Ioi 1) := by
+      refine ((integrableOn_Ioi_rpow_of_lt (by linarith : 1 - 2 * b < -1)
+        one_pos).const_mul (max u 0 * MG0 ^ 2)).mono'
+        ((measurable_id.mul (((measurable_const.div (((measurable_id.pow_const 2).add
+          measurable_const).pow_const b))).min measurable_const)).aestronglyMeasurable.restrict)
+        ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with r (hr : 1 < r)
+      have hr0 : 0 < r := zero_lt_one.trans hr
+      rw [Real.norm_of_nonneg (mul_nonneg hr0.le (le_min (by positivity) zero_le_one))]
+      have hle_den : r ^ (2 * b) ≤ (r ^ 2 + h ^ 2) ^ b := by
+        calc
+          r ^ (2 * b) = (r ^ 2) ^ b := by
+            rw [← Real.rpow_natCast r 2, ← Real.rpow_mul hr0.le]; simp
+          _ ≤ (r ^ 2 + h ^ 2) ^ b :=
+            Real.rpow_le_rpow (sq_nonneg _) (le_add_of_nonneg_right (sq_nonneg _)) hb0.le
+      calc
+        r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1
+            ≤ r * (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) :=
+          mul_le_mul_of_nonneg_left (min_le_left _ _) hr0.le
+        _ ≤ r * (max u 0 * MG0 ^ 2 / r ^ (2 * b)) := by gcongr
+        _ = max u 0 * MG0 ^ 2 * (r ^ (1 : ℝ) * r ^ (-(2 * b))) := by
+          rw [div_eq_mul_inv, Real.rpow_neg hr0.le, Real.rpow_one]; ring
+        _ = max u 0 * MG0 ^ 2 * r ^ (1 - 2 * b) := by
+          rw [← Real.rpow_add hr0, sub_eq_add_neg]
+    rw [← Ioc_union_Ioi_eq_Ioi (zero_le_one' ℝ)]
+    exact h1.union h2
+  have h_min_scale : ∀ x : ℝ, 0 ≤ x → min (|ω| * x) 2 ≤ max |ω| 2 * min x 1 := by
+    intro x hx
+    rcases le_total x 1 with hx1 | hx1
+    · rw [min_eq_left hx1]
+      exact (min_le_left _ _).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hx)
+    · rw [min_eq_right hx1, mul_one]
+      exact (min_le_right _ _).trans (le_max_right _ _)
+  have hB_u_bd : ∀ᵐ u ∂μβ, ∀ φ : ℝ, ‖J (u, φ)‖ ≤ (max |ω| 2 / (2 * Real.pi)) * B u := by
+    filter_upwards [hk_int.prod_left_ae] with u hu_int φ
+    have hB_eq : B u = (2 * Real.pi) *
+        ∫ r in Ioi (0 : ℝ), r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1 := by
+      dsimp only [B]
+      rw [hu_int.integral_eq_integral_circleMap 0]
+      have h_congr : EqOn
+          (fun r : ℝ ↦ r • ∫ ψ in (-Real.pi)..Real.pi,
+            min |pathLossKernel b h G0 ⊤ (circleMap 0 r ψ, u)| 1)
+          (fun r : ℝ ↦ (2 * Real.pi) * (r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1))
+          (Ioi 0) := by
+        intro r _
+        dsimp only
+        have h_cst : ∀ ψ : ℝ,
+            min |pathLossKernel b h G0 ⊤ (circleMap 0 r ψ, u)| 1 =
+              min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1 := fun ψ ↦ by
+          have hnn : 0 ≤ max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b := by positivity
+          simp [pathLossKernel_def, G0, norm_circleMap_zero, abs_of_nonneg hnn]
+        simp_rw [h_cst, intervalIntegral.integral_const, smul_eq_mul, sub_neg_eq_add, ← two_mul]
+        ring
+      rw [setIntegral_congr_fun measurableSet_Ioi h_congr, integral_const_mul]
+    have hJ_le : ‖J (u, φ)‖ ≤ max |ω| 2 *
+        ∫ r in Ioi (0 : ℝ), r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1 := by
+      refine (norm_integral_le_integral_norm _).trans ?_
+      rw [← integral_const_mul]
+      refine setIntegral_mono_on (integrableOn_polar_exp_sub_one hb).norm
+        ((h_dom_int u).const_mul (max |ω| 2)) measurableSet_Ioi fun r (hr : 0 < r) ↦ ?_
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr.le,
+        mul_left_comm (max |ω| 2) r]
+      refine mul_le_mul_of_nonneg_left ?_ hr.le
+      have hz : (-Complex.I * (((ω * (max u 0 * Gc φ ^ 2 / (r ^ 2 + h ^ 2) ^ b) : ℝ) : ℂ))).re =
+          0 := by
+        rw [Complex.mul_re, Complex.neg_re, Complex.neg_im, Complex.I_re, Complex.I_im,
+          Complex.ofReal_re, Complex.ofReal_im]
+        ring
+      have hmin := Complex.norm_exp_neg_sub_one_le_min hz.symm.le
+      have harg : -(-Complex.I * (((ω * (max u 0 * Gc φ ^ 2 / (r ^ 2 + h ^ 2) ^ b) : ℝ) : ℂ))) =
+          Complex.I * (ω : ℂ) * ((max u 0 * Gc φ ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ) := by
+        push_cast; ring
+      have hθ : ‖-Complex.I * (((ω * (max u 0 * Gc φ ^ 2 / (r ^ 2 + h ^ 2) ^ b) : ℝ) : ℂ))‖ ≤
+          |ω| * (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) := by
+        rw [norm_mul, norm_neg, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
+          abs_mul, abs_div, abs_mul, abs_of_nonneg (le_max_right u 0),
+          abs_of_pos (Real.rpow_pos_of_pos (by positivity) _)]
+        have hGsq : |Gc φ ^ 2| ≤ MG0 ^ 2 := by
+          rw [abs_sq, ← sq_abs (Gc φ)]
+          exact pow_le_pow_left₀ (abs_nonneg _) (hGc_MG0 φ) 2
+        gcongr
+      rw [harg] at hmin
+      exact (hmin.trans (min_le_min hθ le_rfl)).trans (h_min_scale _ (by positivity))
+    rw [hB_eq]
+    calc
+      ‖J (u, φ)‖ ≤ max |ω| 2 *
+          ∫ r in Ioi (0 : ℝ), r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1 := hJ_le
+      _ = (max |ω| 2 / (2 * Real.pi)) * ((2 * Real.pi) *
+          ∫ r in Ioi (0 : ℝ), r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1) := by
+        field_simp [Real.pi_ne_zero]
+  have hJ_prod : Integrable J (μβ.prod (volume.restrict (Ioc (-Real.pi) Real.pi))) := by
+    have : IsFiniteMeasure (volume.restrict (Ioc (-Real.pi) Real.pi)) :=
+      ⟨by simp [Real.volume_Ioc]⟩
+    rw [integrable_prod_iff hJ_meas.aestronglyMeasurable]
+    refine ⟨?_, ?_⟩
+    · filter_upwards [hB_u_bd] with u hu
+      refine (integrableOn_const (C := (max |ω| 2 / (2 * Real.pi)) * B u)
+        (hs := by simp [Real.volume_Ioc])).mono'
+        (hJ_meas.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable ?_
+      filter_upwards with φ
+      exact hu φ
+    · refine (hB_int.const_mul (max |ω| 2)).mono' ?_ ?_
+      · exact (hJ_meas.norm.stronglyMeasurable :
+          StronglyMeasurable (Function.uncurry fun u φ ↦ ‖J (u, φ)‖)).integral_prod_right
+            |>.aestronglyMeasurable
+      · filter_upwards [hB_u_bd] with u hu
+        rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
+        have h_le : ∫ φ in Ioc (-Real.pi) Real.pi, ‖J (u, φ)‖ ≤
+            ∫ _ in Ioc (-Real.pi) Real.pi, (max |ω| 2 / (2 * Real.pi)) * B u := by
+          refine setIntegral_mono_on ?_ (integrableOn_const (hs := by simp [Real.volume_Ioc]))
+            measurableSet_Ioc fun φ _ ↦ hu φ
+          refine (integrableOn_const (C := (max |ω| 2 / (2 * Real.pi)) * B u)
+            (hs := by simp [Real.volume_Ioc])).mono'
+            (hJ_meas.norm.comp
+              (measurable_const.prodMk measurable_id)).aestronglyMeasurable ?_
+          filter_upwards with φ
+          rw [Real.norm_of_nonneg (norm_nonneg _)]
+          exact hu φ
+        rw [setIntegral_const, smul_eq_mul, measureReal_def, Real.volume_Ioc, sub_neg_eq_add,
+          ← two_mul, ENNReal.toReal_ofReal (by positivity)] at h_le
+        refine h_le.trans_eq ?_
+        field_simp [Real.pi_ne_zero]
+  have h_u_swap_eq : ∀ᵐ u ∂μβ,
+      (∫ r in Ioi (0 : ℝ), (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
+        (Complex.exp (Complex.I * (ω : ℂ) *
+          ((max u 0 * azimuthArrayGain Gc (circleMap 0 r φ) ^ 2 /
+            (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) =
+        ∫ φ in Ioc (-Real.pi) Real.pi, J (u, φ) := by
+    filter_upwards [hμβ] with u hu
+    have h_fub := (ucaContinuum_polar_fubini_r_phi (h := h) (ω := ω) hb hu hGc hMG).1
+    simpa only [J, max_eq_left hu] using h_fub
+  refine ⟨hJ_prod, ?_⟩
+  calc
+    (∫ u : ℝ, (∫ r in Ioi (0 : ℝ), (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
+        (Complex.exp (Complex.I * (ω : ℂ) *
+          ((max u 0 * azimuthArrayGain Gc (circleMap 0 r φ) ^ 2 /
+            (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) ∂μβ)
+        = ∫ u : ℝ, (∫ φ in Ioc (-Real.pi) Real.pi, J (u, φ)) ∂μβ :=
+      integral_congr_ae h_u_swap_eq
+    _ = ∫ φ in Ioc (-Real.pi) Real.pi, (∫ u : ℝ, J (u, φ) ∂μβ) :=
+      integral_integral_swap (f := fun u φ ↦ J (u, φ)) hJ_prod
+
 /-- Repaired general-fading continuum UCA characteristic function (`CF.tex:109, 117`,
 `eq:CFUCA_h>0`, `eq:PGUCAAsymptotic`) under any fading distribution `μβ` supported on `(0, ∞)`
 with finite `b⁻¹`-moment. -/
@@ -394,179 +591,9 @@ theorem charFun_losInterference_ucaContinuum_eq_general {Ω : Type*} [Measurable
     congr 1
     let J : ℝ × ℝ → ℂ := fun p ↦ ∫ r in Ioi (0 : ℝ), (r : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) *
       ((max p.1 0 * Gc p.2 ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)
-    have hJ_meas : Measurable J := by
-      have hm_e : Measurable fun q : (ℝ × ℝ) × ℝ ↦ (q.2 : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) *
-          ((max q.1.1 0 * Gc q.1.2 ^ 2 / (q.2 ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) := by
-        refine (Complex.continuous_ofReal.measurable.comp measurable_snd).mul ?_
-        have harg : Measurable fun q : (ℝ × ℝ) × ℝ ↦
-            max q.1.1 0 * Gc q.1.2 ^ 2 / (q.2 ^ 2 + h ^ 2) ^ b :=
-          (((measurable_fst.comp measurable_fst).max measurable_const).mul
-            ((hGc.comp (measurable_snd.comp measurable_fst)).pow_const 2)).div
-            (((measurable_snd.pow_const 2).add measurable_const).pow_const b)
-        exact (measurable_const.mul (Complex.continuous_ofReal.measurable.comp harg)).cexp.sub
-          measurable_const
-      exact hm_e.stronglyMeasurable.integral_prod_right.measurable
-    let MG0 : ℝ := |MG|
-    have hGc_MG0 : ∀ φ, |Gc φ| ≤ MG0 := fun φ ↦ (hMG φ).trans (le_abs_self MG)
-    let G0 : ℂ → ℝ := fun _ ↦ MG0
-    have hG0_bd : ∀ z, |G0 z| ≤ MG0 := fun _ ↦ le_of_eq (abs_of_nonneg (abs_nonneg MG))
-    have hk_int : Integrable (fun p : ℂ × ℝ ↦ min |pathLossKernel b h G0 ⊤ p| 1)
-        ((volume : Measure ℂ).prod μβ) := by
-      have hk1 := integrable_min_pathLossKernel (lam := 1) zero_le_one hb hint_β h measurable_const
-        hG0_bd ⊤
-      rw [planarMarkedIntensity_def, ENNReal.ofReal_one, one_smul] at hk1
-      exact hk1
-    let B : ℝ → ℝ := fun u ↦ ∫ z : ℂ, min |pathLossKernel b h G0 ⊤ (z, u)| 1 ∂volume
-    have hB_int : Integrable B μβ := hk_int.integral_prod_right
-    have h_dom_int : ∀ u : ℝ, IntegrableOn (fun r : ℝ ↦
-        (r : ℝ) * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1) (Ioi 0) := by
-      intro u
-      have h1 : IntegrableOn (fun r : ℝ ↦
-          (r : ℝ) * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1) (Ioc 0 1) := by
-        refine (integrableOn_const (C := (1 : ℝ)) (hs := by simp)).mono'
-          ((measurable_id.mul (((measurable_const.div (((measurable_id.pow_const 2).add
-            measurable_const).pow_const b))).min measurable_const)).aestronglyMeasurable.restrict)
-          ?_
-        filter_upwards [ae_restrict_mem measurableSet_Ioc] with r hr
-        rw [Real.norm_of_nonneg (mul_nonneg hr.1.le (le_min (by positivity) zero_le_one))]
-        calc
-          r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1
-              ≤ 1 * 1 :=
-            mul_le_mul hr.2 (min_le_right _ _) (le_min (by positivity) zero_le_one) zero_le_one
-          _ = 1 := one_mul 1
-      have h2 : IntegrableOn (fun r : ℝ ↦
-          (r : ℝ) * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1) (Ioi 1) := by
-        refine ((integrableOn_Ioi_rpow_of_lt (by linarith : 1 - 2 * b < -1)
-          one_pos).const_mul (max u 0 * MG0 ^ 2)).mono'
-          ((measurable_id.mul (((measurable_const.div (((measurable_id.pow_const 2).add
-            measurable_const).pow_const b))).min measurable_const)).aestronglyMeasurable.restrict)
-          ?_
-        filter_upwards [ae_restrict_mem measurableSet_Ioi] with r (hr : 1 < r)
-        have hr0 : 0 < r := zero_lt_one.trans hr
-        rw [Real.norm_of_nonneg (mul_nonneg hr0.le (le_min (by positivity) zero_le_one))]
-        have hle_den : r ^ (2 * b) ≤ (r ^ 2 + h ^ 2) ^ b := by
-          calc
-            r ^ (2 * b) = (r ^ 2) ^ b := by
-              rw [← Real.rpow_natCast r 2, ← Real.rpow_mul hr0.le]; simp
-            _ ≤ (r ^ 2 + h ^ 2) ^ b :=
-              Real.rpow_le_rpow (sq_nonneg _) (le_add_of_nonneg_right (sq_nonneg _)) hb0.le
-        calc
-          r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1
-              ≤ r * (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) :=
-            mul_le_mul_of_nonneg_left (min_le_left _ _) hr0.le
-          _ ≤ r * (max u 0 * MG0 ^ 2 / r ^ (2 * b)) := by gcongr
-          _ = max u 0 * MG0 ^ 2 * (r ^ (1 : ℝ) * r ^ (-(2 * b))) := by
-            rw [div_eq_mul_inv, Real.rpow_neg hr0.le, Real.rpow_one]; ring
-          _ = max u 0 * MG0 ^ 2 * r ^ (1 - 2 * b) := by
-            rw [← Real.rpow_add hr0, sub_eq_add_neg]
-      rw [← Ioc_union_Ioi_eq_Ioi (zero_le_one' ℝ)]
-      exact h1.union h2
-    have h_min_scale : ∀ x : ℝ, 0 ≤ x → min (|ω| * x) 2 ≤ max |ω| 2 * min x 1 := by
-      intro x hx
-      rcases le_total x 1 with hx1 | hx1
-      · rw [min_eq_left hx1]
-        exact (min_le_left _ _).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hx)
-      · rw [min_eq_right hx1, mul_one]
-        exact (min_le_right _ _).trans (le_max_right _ _)
-    have hB_u_bd : ∀ᵐ u ∂μβ, ∀ φ : ℝ, ‖J (u, φ)‖ ≤ (max |ω| 2 / (2 * Real.pi)) * B u := by
-      filter_upwards [hk_int.prod_left_ae] with u hu_int φ
-      have hB_eq : B u = (2 * Real.pi) *
-          ∫ r in Ioi (0 : ℝ), r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1 := by
-        dsimp only [B]
-        rw [hu_int.integral_eq_integral_circleMap 0]
-        have h_congr : EqOn
-            (fun r : ℝ ↦ r • ∫ ψ in (-Real.pi)..Real.pi,
-              min |pathLossKernel b h G0 ⊤ (circleMap 0 r ψ, u)| 1)
-            (fun r : ℝ ↦ (2 * Real.pi) * (r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1))
-            (Ioi 0) := by
-          intro r _
-          dsimp only
-          have h_cst : ∀ ψ : ℝ,
-              min |pathLossKernel b h G0 ⊤ (circleMap 0 r ψ, u)| 1 =
-                min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1 := fun ψ ↦ by
-            have hnn : 0 ≤ max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b := by positivity
-            simp [pathLossKernel_def, G0, norm_circleMap_zero, abs_of_nonneg hnn]
-          simp_rw [h_cst, intervalIntegral.integral_const, smul_eq_mul, sub_neg_eq_add, ← two_mul]
-          ring
-        rw [setIntegral_congr_fun measurableSet_Ioi h_congr, integral_const_mul]
-      have hJ_le : ‖J (u, φ)‖ ≤ max |ω| 2 *
-          ∫ r in Ioi (0 : ℝ), r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1 := by
-        refine (norm_integral_le_integral_norm _).trans ?_
-        rw [← integral_const_mul]
-        refine setIntegral_mono_on (integrableOn_polar_exp_sub_one hb).norm
-          ((h_dom_int u).const_mul (max |ω| 2)) measurableSet_Ioi fun r (hr : 0 < r) ↦ ?_
-        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr.le,
-          mul_left_comm (max |ω| 2) r]
-        refine mul_le_mul_of_nonneg_left ?_ hr.le
-        have hz : (-Complex.I * (((ω * (max u 0 * Gc φ ^ 2 / (r ^ 2 + h ^ 2) ^ b) : ℝ) : ℂ))).re =
-            0 := by
-          rw [Complex.mul_re, Complex.neg_re, Complex.neg_im, Complex.I_re, Complex.I_im,
-            Complex.ofReal_re, Complex.ofReal_im]
-          ring
-        have hmin := Complex.norm_exp_neg_sub_one_le_min hz.symm.le
-        have harg : -(-Complex.I * (((ω * (max u 0 * Gc φ ^ 2 / (r ^ 2 + h ^ 2) ^ b) : ℝ) : ℂ))) =
-            Complex.I * (ω : ℂ) * ((max u 0 * Gc φ ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ) := by
-          push_cast; ring
-        have hθ : ‖-Complex.I * (((ω * (max u 0 * Gc φ ^ 2 / (r ^ 2 + h ^ 2) ^ b) : ℝ) : ℂ))‖ ≤
-            |ω| * (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) := by
-          rw [norm_mul, norm_neg, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
-            abs_mul, abs_div, abs_mul, abs_of_nonneg (le_max_right u 0),
-            abs_of_pos (Real.rpow_pos_of_pos (by positivity) _)]
-          have hGsq : |Gc φ ^ 2| ≤ MG0 ^ 2 := by
-            rw [abs_sq, ← sq_abs (Gc φ)]
-            exact pow_le_pow_left₀ (abs_nonneg _) (hGc_MG0 φ) 2
-          gcongr
-        rw [harg] at hmin
-        exact (hmin.trans (min_le_min hθ le_rfl)).trans (h_min_scale _ (by positivity))
-      rw [hB_eq]
-      calc
-        ‖J (u, φ)‖ ≤ max |ω| 2 *
-            ∫ r in Ioi (0 : ℝ), r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1 := hJ_le
-        _ = (max |ω| 2 / (2 * Real.pi)) * ((2 * Real.pi) *
-            ∫ r in Ioi (0 : ℝ), r * min (max u 0 * MG0 ^ 2 / (r ^ 2 + h ^ 2) ^ b) 1) := by
-          field_simp [Real.pi_ne_zero]
-    have hJ_prod : Integrable J (μβ.prod (volume.restrict (Ioc (-Real.pi) Real.pi))) := by
-      have : IsFiniteMeasure (volume.restrict (Ioc (-Real.pi) Real.pi)) :=
-        ⟨by simp [Real.volume_Ioc]⟩
-      rw [integrable_prod_iff hJ_meas.aestronglyMeasurable]
-      refine ⟨?_, ?_⟩
-      · filter_upwards [hB_u_bd] with u hu
-        refine (integrableOn_const (C := (max |ω| 2 / (2 * Real.pi)) * B u)
-          (hs := by simp [Real.volume_Ioc])).mono'
-          (hJ_meas.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable ?_
-        filter_upwards with φ
-        exact hu φ
-      · refine (hB_int.const_mul (max |ω| 2)).mono' ?_ ?_
-        · exact (hJ_meas.norm.stronglyMeasurable :
-            StronglyMeasurable (Function.uncurry fun u φ ↦ ‖J (u, φ)‖)).integral_prod_right
-              |>.aestronglyMeasurable
-        · filter_upwards [hB_u_bd] with u hu
-          rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
-          have h_le : ∫ φ in Ioc (-Real.pi) Real.pi, ‖J (u, φ)‖ ≤
-              ∫ _ in Ioc (-Real.pi) Real.pi, (max |ω| 2 / (2 * Real.pi)) * B u := by
-            refine setIntegral_mono_on ?_ (integrableOn_const (hs := by simp [Real.volume_Ioc]))
-              measurableSet_Ioc fun φ _ ↦ hu φ
-            refine (integrableOn_const (C := (max |ω| 2 / (2 * Real.pi)) * B u)
-              (hs := by simp [Real.volume_Ioc])).mono'
-              (hJ_meas.norm.comp
-                (measurable_const.prodMk measurable_id)).aestronglyMeasurable ?_
-            filter_upwards with φ
-            rw [Real.norm_of_nonneg (norm_nonneg _)]
-            exact hu φ
-          rw [setIntegral_const, smul_eq_mul, measureReal_def, Real.volume_Ioc, sub_neg_eq_add,
-            ← two_mul, ENNReal.toReal_ofReal (by positivity)] at h_le
-          refine h_le.trans_eq ?_
-          field_simp [Real.pi_ne_zero]
-    have h_u_swap_eq : ∀ᵐ u ∂μβ,
-        (∫ r in Ioi (0 : ℝ), (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
-          (Complex.exp (Complex.I * (ω : ℂ) *
-            ((max u 0 * azimuthArrayGain Gc (circleMap 0 r φ) ^ 2 /
-              (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) =
-          ∫ φ in Ioc (-Real.pi) Real.pi, J (u, φ) := by
-      filter_upwards [hμβ] with u hu
-      have h_fub := (ucaContinuum_polar_fubini_r_phi (h := h) (ω := ω) hb hu.le hGc hMG).1
-      simpa only [J, max_eq_left hu.le] using h_fub
-    rw [integral_congr_ae h_u_swap_eq, integral_integral_swap (f := fun u φ ↦ J (u, φ)) hJ_prod]
+    obtain ⟨hJ_prod, hJ_swap⟩ :=
+      ucaContinuum_J_prod (h := h) hb (hμβ.mono fun _ hu ↦ hu.le) hint_β hGc hMG ω
+    rw [hJ_swap]
     have h_phi_ae : ∀ᵐ φ ∂volume.restrict (Ioc (-Real.pi) Real.pi),
         (∫ u : ℝ, J (u, φ) ∂μβ) =
           ((h ^ 2 / 2 : ℝ) : ℂ) -
@@ -1116,5 +1143,341 @@ theorem erratum_pgUCASummation_abs_omega_not_charFun :
   have hle := MeasureTheory.norm_charFun_le_one (μ := μ) (-1)
   rw [hμ (-1)] at hle
   exact not_lt_of_ge hle hgt
+
+private lemma integrable_u_rpow_regularizedLowerGamma_of_nonneg' {b h ω g : ℝ} (hb : 1 < b)
+    (hh : h ≠ 0) (hω : ω ≠ 0) (hg : g ≠ 0) {μβ : Measure ℝ} [IsProbabilityMeasure μβ]
+    (hint_β : Integrable (fun u : ℝ ↦ (max u 0) ^ b⁻¹) μβ) :
+    IntegrableOn (fun u : ℝ ↦ ((u ^ b⁻¹ : ℝ) : ℂ) * regularizedLowerGamma (-(b⁻¹ : ℂ))
+      (-Complex.I * (ω : ℂ) * (u : ℂ) * ((g ^ 2 : ℝ) : ℂ) / (((h ^ 2) ^ b : ℝ) : ℂ)))
+      (Ioi (0 : ℝ)) μβ := by
+  by_cases hc : μβ (Ioi (0 : ℝ)) = 0
+  · rw [IntegrableOn, Measure.restrict_eq_zero.mpr hc]
+    exact integrable_zero_measure
+  · have hc_top : μβ (Ioi (0 : ℝ)) ≠ ⊤ := measure_ne_top μβ _
+    let μ' : Measure ℝ := (μβ (Ioi (0 : ℝ)))⁻¹ • (μβ.restrict (Ioi (0 : ℝ)))
+    have hμ'_prob : IsProbabilityMeasure μ' := ⟨by
+      simp only [μ', smul_apply, smul_eq_mul,
+        Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]
+      exact ENNReal.inv_mul_cancel hc hc_top⟩
+    have hμ'_pos : ∀ᵐ u ∂μ', 0 < u := by
+      rw [ae_iff]
+      have hms : MeasurableSet {a : ℝ | a ≤ 0} := measurableSet_Iic
+      have hempty : {a : ℝ | a ≤ 0} ∩ Ioi 0 = ∅ := by ext x; simp
+      simp only [not_lt, μ', smul_apply, smul_eq_mul, Measure.restrict_apply hms, hempty,
+        measure_empty, mul_zero]
+    have hint_β' : Integrable (fun u : ℝ ↦ (max u 0) ^ b⁻¹) μ' :=
+      (hint_β.restrict (s := Ioi (0 : ℝ))).smul_measure (ENNReal.inv_ne_top.mpr hc)
+    have h_int_μ' := integrable_u_rpow_regularizedLowerGamma hb hh hω hg hμ'_pos hint_β'
+    have hsm := h_int_μ'.smul_measure hc_top
+    have heq : μβ (Ioi (0 : ℝ)) • μ' = μβ.restrict (Ioi (0 : ℝ)) := by
+      simp only [μ', smul_smul, ENNReal.mul_inv_cancel hc hc_top, one_smul]
+    rwa [heq] at hsm
+
+/-- Repaired general-fading continuum UCA characteristic function (`CF.tex:109, 117`,
+`eq:CFUCA_h>0`, `eq:PGUCAAsymptotic`) valid for **any** nonnegative fading distribution `μβ`
+(including `u = 0` atoms) with finite `b⁻¹`-moment and **arbitrary** bounded measurable `Gc`
+(without requiring `Gc ≠ 0` a.e.). All `regularizedLowerGamma (-(b⁻¹ : ℂ))` integrals are
+restricted strictly to `{φ | Gc φ ≠ 0}` and positive fading (`u ∈ Ioi 0`), avoiding the
+`0 ^ (-b⁻¹)` singularity at `0`. -/
+theorem charFun_losInterference_ucaContinuum_eq_general_of_nonneg {Ω : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω} {M_ppp : Ω → Measure (ℂ × ℝ)} {lam b h : ℝ}
+    (hlam : 0 ≤ lam) (hb : 1 < b) (hh : h ≠ 0)
+    {μβ : Measure ℝ} [IsProbabilityMeasure μβ] (hμβ : ∀ᵐ u ∂μβ, 0 ≤ u)
+    (hint_β : Integrable (fun u : ℝ ↦ (max u 0) ^ b⁻¹) μβ)
+    {Gc : ℝ → ℝ} (hGc : Measurable Gc) {MG : ℝ} (hMG : ∀ φ, |Gc φ| ≤ MG)
+    (hP : IsPoissonRandomMeasure P M_ppp (planarMarkedIntensity lam μβ))
+    {ω : ℝ} (hω : ω ≠ 0) :
+    MeasureTheory.charFun (P.map (losInterference M_ppp b h (azimuthArrayGain Gc) ⊤)) ω =
+      Complex.exp
+        (-((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+          (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+          (((2 * Real.pi : ℝ) : ℂ)⁻¹ *
+            ∫ φ in Ioc (-Real.pi) Real.pi ∩ {φ | Gc φ ≠ 0},
+              ((|Gc φ| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+                ∫ u in Ioi (0 : ℝ), ((u ^ b⁻¹ : ℝ) : ℂ) * regularizedLowerGamma (-(b⁻¹ : ℂ))
+                  (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+                    (((h ^ 2) ^ b : ℝ) : ℂ)) ∂μβ) +
+          ((Real.pi * lam * h ^ 2 * μβ.real (Ioi (0 : ℝ)) *
+            (volume.real (Ioc (-Real.pi) Real.pi ∩ {φ | Gc φ ≠ 0}) / (2 * Real.pi)) : ℝ) :
+            ℂ)) := by
+  let _ := hP.isProbabilityMeasure
+  rcases eq_or_lt_of_le hlam with rfl | _
+  · have hI_meas := measurable_losInterference hP.measurable b h (measurable_azimuthArrayGain hGc) ⊤
+    have h0 : P.map (losInterference M_ppp b h (azimuthArrayGain Gc) ⊤) = Measure.dirac 0 := by
+      have hc := fun t ↦ charFun_losInterference_top_eq_polar (le_rfl) hb hP hint_β h
+        (measurable_azimuthArrayGain hGc) (abs_azimuthArrayGain_le hMG) t
+      refine Measure.ext_of_charFun (funext fun t ↦ ?_)
+      rw [hc t, MeasureTheory.charFun_dirac]
+      simp
+    simp [h0, MeasureTheory.charFun_dirac]
+  · have hb0 : 0 < b := zero_lt_one.trans hb
+    set α : ℝ := b⁻¹
+    have h_c : -(α : ℂ) = -(b⁻¹ : ℂ) := by simp only [α, Complex.ofReal_inv]
+    have hG_meas := measurable_azimuthArrayGain hGc
+    have hG_bd := abs_azimuthArrayGain_le hMG
+    rw [charFun_losInterference_top_eq_polar hlam hb hP hint_β h hG_meas hG_bd ω]
+    congr 1
+    let J : ℝ × ℝ → ℂ := fun p ↦ ∫ r in Ioi (0 : ℝ), (r : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) *
+      ((max p.1 0 * Gc p.2 ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)
+    obtain ⟨hJ_prod, hJ_swap⟩ := ucaContinuum_J_prod (h := h) hb hμβ hint_β hGc hMG ω
+    rw [hJ_swap]
+    let S : Set ℝ := Ioc (-Real.pi) Real.pi ∩ {φ | Gc φ ≠ 0}
+    have hm_set : MeasurableSet {φ : ℝ | Gc φ ≠ 0} :=
+      ((measurableSet_singleton 0).preimage hGc).compl
+    have hS_meas : MeasurableSet S := measurableSet_Ioc.inter hm_set
+    have h_u_ind : ∀ φ : ℝ,
+        (∫ u : ℝ, J (u, φ) ∂μβ) = ∫ u in Ioi (0 : ℝ), J (u, φ) ∂μβ := fun φ ↦ by
+      have h_ae_u : ∀ᵐ u ∂μβ, J (u, φ) = (Ioi (0 : ℝ)).indicator (fun u ↦ J (u, φ)) u := by
+        filter_upwards [hμβ] with u hu
+        by_cases hpos : 0 < u
+        · simp [Set.indicator_of_mem (mem_Ioi.mpr hpos)]
+        · have hu0 : u = 0 := le_antisymm (not_lt.mp hpos) hu
+          rw [Set.indicator_of_notMem (mem_Ioi.not.mpr hpos)]
+          simp [J, hu0]
+      rw [integral_congr_ae h_ae_u, integral_indicator measurableSet_Ioi]
+    have h_phi_restrict :
+        (∫ φ in Ioc (-Real.pi) Real.pi, ∫ u : ℝ, J (u, φ) ∂μβ) =
+          ∫ φ in S, ∫ u in Ioi (0 : ℝ), J (u, φ) ∂μβ := by
+      rw [← integral_indicator measurableSet_Ioc, ← integral_indicator hS_meas]
+      congr 1
+      ext φ
+      by_cases hIoc : φ ∈ Ioc (-Real.pi) Real.pi
+      · by_cases hφ0 : Gc φ = 0
+        · have hnot : φ ∉ S := fun h ↦ h.2 hφ0
+          have hJ0 : ∀ u, J (u, φ) = 0 := fun u ↦ by simp [J, hφ0]
+          simp [hIoc, hnot, hJ0]
+        · have hmem : φ ∈ S := ⟨hIoc, hφ0⟩
+          simp [hIoc, hmem, h_u_ind φ]
+      · have hnot : φ ∉ S := fun h ↦ hIoc h.1
+        simp [hIoc, hnot]
+    let cpref : ℂ := ((1 / (2 * cAlpha α) * |ω| ^ α : ℝ) : ℂ) *
+      (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ))
+    have h_phi_eq : ∀ φ ∈ S,
+        (∫ u in Ioi (0 : ℝ), J (u, φ) ∂μβ) =
+          ((μβ.real (Ioi (0 : ℝ)) * (h ^ 2 / 2) : ℝ) : ℂ) -
+            cpref * ((|Gc φ| ^ (2 * α) : ℝ) : ℂ) *
+              ∫ u in Ioi (0 : ℝ), ((u ^ α : ℝ) : ℂ) * regularizedLowerGamma (-(α : ℂ))
+                (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+                  (((h ^ 2) ^ b : ℝ) : ℂ)) ∂μβ := by
+      intro φ hφS
+      have hφ0 : Gc φ ≠ 0 := hφS.2
+      have hint_u : Integrable (fun u : ℝ ↦ ((u ^ α : ℝ) : ℂ) * regularizedLowerGamma (-(α : ℂ))
+          (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+            (((h ^ 2) ^ b : ℝ) : ℂ))) (μβ.restrict (Ioi (0 : ℝ))) := by
+        have h1 := integrable_u_rpow_regularizedLowerGamma_of_nonneg' hb hh hω hφ0 hint_β
+          (μβ := μβ)
+        rwa [← h_c] at h1
+      have h_u_ae : ∀ᵐ u ∂(μβ.restrict (Ioi (0 : ℝ))), J (u, φ) =
+          ((h ^ 2 / 2 : ℝ) : ℂ) -
+            (cpref * ((|Gc φ| ^ (2 * α) : ℝ) : ℂ)) *
+              (((u ^ α : ℝ) : ℂ) * regularizedLowerGamma (-(α : ℂ))
+                (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+                  (((h ^ 2) ^ b : ℝ) : ℂ))) := by
+        filter_upwards [ae_restrict_mem measurableSet_Ioi] with u (hupos : 0 < u)
+        dsimp only [J]
+        rw [max_eq_left hupos.le]
+        have h1 := integral_Ioi_polar_exp_sub_one hb hh hω hupos hφ0
+        rw [← h_c] at h1
+        rw [h1]
+        dsimp only [cpref]
+        push_cast [α]
+        ring
+      rw [integral_congr_ae h_u_ae, integral_sub (integrable_const _) (hint_u.const_mul _),
+        setIntegral_const, Complex.real_smul, integral_const_mul]
+      push_cast
+      ring
+    have hint_phi : Integrable (fun φ : ℝ ↦ ∫ u in Ioi (0 : ℝ), J (u, φ) ∂μβ)
+        (volume.restrict S) := by
+      have hp : Integrable (fun φ : ℝ ↦ ∫ u : ℝ, J (u, φ) ∂μβ)
+          (volume.restrict (Ioc (-Real.pi) Real.pi)) :=
+        hJ_prod.integral_prod_right
+      exact (hp.mono_measure (Measure.restrict_mono Set.inter_subset_left le_rfl)).congr
+        (ae_of_all _ fun φ ↦ h_u_ind φ)
+    have hS_fin : IsFiniteMeasure (volume.restrict S) :=
+      ⟨by
+        rw [Measure.restrict_apply_univ]
+        exact (measure_mono Set.inter_subset_left).trans_lt (by simp [Real.volume_Ioc])⟩
+    have hint_rhs : Integrable (fun φ : ℝ ↦
+        ((μβ.real (Ioi (0 : ℝ)) * (h ^ 2 / 2) : ℝ) : ℂ) -
+          cpref * ((|Gc φ| ^ (2 * α) : ℝ) : ℂ) *
+            ∫ u in Ioi (0 : ℝ), ((u ^ α : ℝ) : ℂ) * regularizedLowerGamma (-(α : ℂ))
+              (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+                (((h ^ 2) ^ b : ℝ) : ℂ)) ∂μβ)
+        (volume.restrict S) :=
+      hint_phi.congr (ae_restrict_of_forall_mem hS_meas h_phi_eq)
+    have hint_main : Integrable (fun φ : ℝ ↦
+        cpref * ((|Gc φ| ^ (2 * α) : ℝ) : ℂ) *
+          ∫ u in Ioi (0 : ℝ), ((u ^ α : ℝ) : ℂ) * regularizedLowerGamma (-(α : ℂ))
+            (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+              (((h ^ 2) ^ b : ℝ) : ℂ)) ∂μβ)
+        (volume.restrict S) := by
+      have hdiff := (integrable_const ((μβ.real (Ioi (0 : ℝ)) * (h ^ 2 / 2) : ℝ) : ℂ)).sub
+        hint_rhs
+      exact hdiff.congr (ae_of_all _ fun φ ↦ by dsimp only [Pi.sub_apply]; ring)
+    have h_int_eq :
+        (∫ φ in S, ∫ u in Ioi (0 : ℝ), J (u, φ) ∂μβ) =
+          (∫ _ in S, ((μβ.real (Ioi (0 : ℝ)) * (h ^ 2 / 2) : ℝ) : ℂ)) -
+          (∫ φ in S,
+            cpref * ((|Gc φ| ^ (2 * α) : ℝ) : ℂ) *
+              ∫ u in Ioi (0 : ℝ), ((u ^ α : ℝ) : ℂ) * regularizedLowerGamma (-(α : ℂ))
+                (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+                  (((h ^ 2) ^ b : ℝ) : ℂ)) ∂μβ) := by
+      rw [setIntegral_congr_fun hS_meas h_phi_eq, integral_sub (integrable_const _) hint_main]
+    have h_c1 :
+        (∫ _ in S, ((μβ.real (Ioi (0 : ℝ)) * (h ^ 2 / 2) : ℝ) : ℂ)) =
+          ((μβ.real (Ioi (0 : ℝ)) * (h ^ 2 / 2) * volume.real S : ℝ) : ℂ) := by
+      rw [setIntegral_const, Complex.real_smul]
+      push_cast
+      ring
+    have h_c2 :
+        (∫ φ in S,
+          cpref * ((|Gc φ| ^ (2 * α) : ℝ) : ℂ) *
+            ∫ u in Ioi (0 : ℝ), ((u ^ α : ℝ) : ℂ) * regularizedLowerGamma (-(α : ℂ))
+              (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+                (((h ^ 2) ^ b : ℝ) : ℂ)) ∂μβ) =
+          cpref * ∫ φ in S, ((|Gc φ| ^ (2 * α) : ℝ) : ℂ) *
+            ∫ u in Ioi (0 : ℝ), ((u ^ α : ℝ) : ℂ) * regularizedLowerGamma (-(α : ℂ))
+              (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+                (((h ^ 2) ^ b : ℝ) : ℂ)) ∂μβ := by
+      rw [← integral_const_mul]
+      refine setIntegral_congr_fun hS_meas fun φ _ ↦ ?_
+      ring
+    rw [h_phi_restrict, h_int_eq, h_c1, h_c2]
+    dsimp only [cpref, S]
+    have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+    push_cast [α]
+    field_simp [hpi]
+    ring
+
+/-- Repaired continuum UCA characteristic function identity (`CF.tex:109, 117`, `eq:CFUCA_h>0`,
+`eq:PGUCAAsymptotic`) for **any** bounded measurable `Gc` (possibly vanishing on a set of
+positive measure) and **any** nonnegative constant fading `|β|² = βSq ≥ 0`. The azimuth
+integral is restricted strictly to `{φ | Gc φ ≠ 0}` so `regularizedLowerGamma (-(b⁻¹ : ℂ))`
+is never evaluated at `0`. -/
+theorem charFun_losInterference_ucaContinuum_eq_psiUCAContinuum_of_nonneg {Ω : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω} {M_ppp : Ω → Measure (ℂ × ℝ)} {lam b h βSq : ℝ}
+    (hlam : 0 ≤ lam) (hb : 1 < b) (hh : h ≠ 0) (hβ : 0 ≤ βSq)
+    {Gc : ℝ → ℝ} (hGc : Measurable Gc) {MG : ℝ} (hMG : ∀ φ, |Gc φ| ≤ MG)
+    (hP : IsPoissonRandomMeasure P M_ppp (planarMarkedIntensity lam (Measure.dirac βSq)))
+    (ω : ℝ) :
+    MeasureTheory.charFun (P.map (losInterference M_ppp b h (azimuthArrayGain Gc) ⊤)) ω =
+      if ω = 0 ∨ βSq = 0 then 1 else
+        Complex.exp
+          (-((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+            (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+            (((βSq ^ b⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
+              ∫ φ in Ioc (-Real.pi) Real.pi ∩ {φ | Gc φ ≠ 0},
+                ((|Gc φ| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+                  regularizedLowerGamma (-(b⁻¹ : ℂ))
+                    (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+                      (((h ^ 2) ^ b : ℝ) : ℂ))) +
+            ((Real.pi * lam * h ^ 2 *
+              (volume.real (Ioc (-Real.pi) Real.pi ∩ {φ | Gc φ ≠ 0}) / (2 * Real.pi)) : ℝ) :
+              ℂ)) := by
+  let _ := hP.isProbabilityMeasure
+  have hb0 : 0 < b := zero_lt_one.trans hb
+  have hG_meas := measurable_azimuthArrayGain hGc
+  rcases eq_or_ne ω 0 with rfl | hω
+  · rw [MeasureTheory.charFun_zero, measureReal_def, Measure.map_apply
+      (measurable_losInterference hP.measurable b h hG_meas ⊤) MeasurableSet.univ,
+      Set.preimage_univ, measure_univ, ENNReal.toReal_one]
+    simp
+  · have hμβ : ∀ᵐ u ∂Measure.dirac βSq, 0 ≤ u := by
+      rw [ae_dirac_iff (measurableSet_Ici : MeasurableSet (Ici (0 : ℝ)))]
+      exact hβ
+    have hint_β : Integrable (fun u : ℝ ↦ (max u 0) ^ b⁻¹) (Measure.dirac βSq) :=
+      integrable_dirac (by simp)
+    rw [charFun_losInterference_ucaContinuum_eq_general_of_nonneg hlam hb hh hμβ hint_β hGc hMG hP
+      hω]
+    rcases eq_or_lt_of_le hβ with rfl | hβpos
+    · have hreal0 : (Measure.dirac (0 : ℝ)).real (Ioi 0) = 0 := by
+        simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Ioi]
+      have h_restr0 : (Measure.dirac (0 : ℝ)).restrict (Ioi (0 : ℝ)) = 0 := by
+        rw [Measure.restrict_eq_zero]
+        simp [Measure.dirac_apply' _ measurableSet_Ioi]
+      simp [hω, hreal0, h_restr0]
+    · have hreal1 : (Measure.dirac βSq).real (Ioi 0) = 1 := by
+        simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Ioi, hβpos]
+      have hne : ¬ (ω = 0 ∨ βSq = 0) := by
+        rintro (rfl | rfl)
+        · exact hω rfl
+        · exact hβpos.ne' rfl
+      rw [ite_eq_right hne, hreal1, mul_one]
+      congr 1
+      have hdir : ∀ φ : ℝ,
+          (∫ u in Ioi (0 : ℝ), ((u ^ b⁻¹ : ℝ) : ℂ) * regularizedLowerGamma (-(b⁻¹ : ℂ))
+            (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+              (((h ^ 2) ^ b : ℝ) : ℂ)) ∂Measure.dirac βSq) =
+          ((βSq ^ b⁻¹ : ℝ) : ℂ) * regularizedLowerGamma (-(b⁻¹ : ℂ))
+            (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+              (((h ^ 2) ^ b : ℝ) : ℂ)) := fun φ ↦ by
+        rw [← integral_indicator measurableSet_Ioi, integral_dirac,
+          Set.indicator_of_mem (mem_Ioi.mpr hβpos)]
+      simp_rw [hdir]
+      congr 1
+      have h_pull : ((((2 * Real.pi : ℝ) : ℂ)⁻¹) *
+          ∫ φ in Ioc (-Real.pi) Real.pi ∩ {φ | Gc φ ≠ 0},
+            ((|Gc φ| ^ (2 * b⁻¹) : ℝ) : ℂ) * (((βSq ^ b⁻¹ : ℝ) : ℂ) *
+              regularizedLowerGamma (-(b⁻¹ : ℂ))
+                (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+                  (((h ^ 2) ^ b : ℝ) : ℂ)))) =
+          ((βSq ^ b⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
+            ∫ φ in Ioc (-Real.pi) Real.pi ∩ {φ | Gc φ ≠ 0},
+              ((|Gc φ| ^ (2 * b⁻¹) : ℝ) : ℂ) * regularizedLowerGamma (-(b⁻¹ : ℂ))
+                (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+                  (((h ^ 2) ^ b : ℝ) : ℂ)) := by
+        have hin : (∫ φ in Ioc (-Real.pi) Real.pi ∩ {φ | Gc φ ≠ 0},
+            ((|Gc φ| ^ (2 * b⁻¹) : ℝ) : ℂ) * (((βSq ^ b⁻¹ : ℝ) : ℂ) *
+              regularizedLowerGamma (-(b⁻¹ : ℂ))
+                (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+                  (((h ^ 2) ^ b : ℝ) : ℂ)))) =
+            ((βSq ^ b⁻¹ : ℝ) : ℂ) *
+              ∫ φ in Ioc (-Real.pi) Real.pi ∩ {φ | Gc φ ≠ 0},
+                ((|Gc φ| ^ (2 * b⁻¹) : ℝ) : ℂ) * regularizedLowerGamma (-(b⁻¹ : ℂ))
+                  (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc φ ^ 2 : ℝ) : ℂ) /
+                    (((h ^ 2) ^ b : ℝ) : ℂ)) := by
+          rw [← integral_const_mul]
+          refine setIntegral_congr_fun
+            (measurableSet_Ioc.inter ((measurableSet_singleton 0).preimage hGc).compl)
+            fun φ _ ↦ ?_
+          ring
+        rw [hin]
+        push_cast
+        ring
+      rw [h_pull]
+
+/-- Repaired general-fading point-antenna LOS characteristic function (`CF.tex:156`,
+`eq:CFpoint_antenna_h>0`) for unit isotropic gain `G ≡ 1` and **any** nonnegative fading
+distribution `μβ` (including `u = 0` atoms) with finite `b⁻¹`-moment. The `regularizedLowerGamma`
+integral is restricted strictly to positive fading (`u ∈ Ioi 0`), avoiding the `0 ^ (-b⁻¹)`
+singularity at `u = 0`. -/
+theorem charFun_losInterference_point_eq_general_of_nonneg {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {M_ppp : Ω → Measure (ℂ × ℝ)} {lam b h : ℝ}
+    (hlam : 0 ≤ lam) (hb : 1 < b) (hh : h ≠ 0)
+    {μβ : Measure ℝ} [IsProbabilityMeasure μβ] (hμβ : ∀ᵐ u ∂μβ, 0 ≤ u)
+    (hint_β : Integrable (fun u : ℝ ↦ (max u 0) ^ b⁻¹) μβ)
+    (hP : IsPoissonRandomMeasure P M_ppp (planarMarkedIntensity lam μβ))
+    {ω : ℝ} (hω : ω ≠ 0) :
+    MeasureTheory.charFun (P.map (losInterference M_ppp b h (fun _ ↦ 1) ⊤)) ω =
+      Complex.exp
+        (-((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+          (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+          (∫ u in Ioi (0 : ℝ), ((u ^ b⁻¹ : ℝ) : ℂ) * regularizedLowerGamma (-(b⁻¹ : ℂ))
+            (-Complex.I * (ω : ℂ) * (u : ℂ) / (((h ^ 2) ^ b : ℝ) : ℂ)) ∂μβ) +
+          ((Real.pi * lam * h ^ 2 * μβ.real (Ioi (0 : ℝ)) : ℝ) : ℂ)) := by
+  have heq : (fun _ : ℂ ↦ (1 : ℝ)) = azimuthArrayGain (fun _ ↦ 1) := by
+    ext
+    rw [azimuthArrayGain_def]
+  rw [heq, charFun_losInterference_ucaContinuum_eq_general_of_nonneg hlam hb hh hμβ hint_β
+    measurable_const (MG := 1) (fun _ ↦ by simp) hP hω]
+  congr 1
+  have hset : Ioc (-Real.pi) Real.pi ∩ {φ : ℝ | (1 : ℝ) ≠ 0} = Ioc (-Real.pi) Real.pi := by
+    ext φ; simp
+  rw [hset, setIntegral_const, Complex.real_smul, measureReal_def, Real.volume_Ioc, sub_neg_eq_add,
+    ← two_mul, ENNReal.toReal_ofReal (by positivity)]
+  simp only [abs_one, one_pow, Real.one_rpow, Complex.ofReal_one, mul_one]
+  have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  push_cast
+  field_simp [hpi]
 
 end Papers.arxiv_2202_10363

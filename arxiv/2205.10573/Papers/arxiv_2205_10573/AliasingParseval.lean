@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Ivan Oseledets,
-   "Spectral Neural Operators", arXiv:2205.10573 (v1), https://arxiv.org/abs/2205.10573.
+   "Spectral Neural Operators", arXiv:2205.10573 (v2), https://arxiv.org/abs/2205.10573.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.NumericalAnalysis.NeuralNetwork.Operations
 public import Mathlib.Analysis.Fourier.AddCircle
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Orthogonality
 
@@ -24,7 +23,7 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 Continuous Fourier and Chebyshev-`T` spectral mode coefficients, relative $L^2$ aliasing error
 functionals on `[-1, 1]`, Parseval energy identities, and orthogonal-projection residual
 characterizations from V. Fanaskov and I. Oseledets, *Spectral Neural Operators*
-(`arXiv:2205.10573v1`):
+(`arXiv:2205.10573v2`):
 
 1. **Relative aliasing error functionals**: `realFourierModeCoeff`, `fourierAliasingError`, and
    refined-grid `fourierAliasingErrorRefined` on `[-1, 1]` with respect to `x ↦ exp(i π k x)`,
@@ -57,17 +56,16 @@ characterizations from V. Fanaskov and I. Oseledets, *Spectral Neural Operators*
 
 ## Source correspondence
 
-* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v1`
-  (`https://arxiv.org/abs/2205.10573`, CC0 1.0): Section 3.1 and
-  Appendix A (`\label{appendix:aliasing_and_relu}`, `\label{aliasing_error_p}` and the
-  refined-grid aliasing functional `E_a(f, σ, k)`).
+* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v2`
+  (`https://arxiv.org/abs/2205.10573`, CC0 1.0): Section 3.1 (Eq. (1)) and
+  Appendix A (Eqs. (14)–(16), including the refined-grid aliasing functional `E_a(f, σ, k)`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_10573
 
@@ -80,6 +78,7 @@ section AliasingDefinitions
 
 /-- Continuous Fourier mode coefficient of `g : ℝ → ℝ` on `[-1, 1]` with respect to
 `φ_i(x) = exp(i π i x)` (`‖φ_i‖_{L^2([-1,1])}^2 = 2`). -/
+@[nolint defsWithUnderscore]
 noncomputable def realFourierModeCoeff (g : ℝ → ℝ) (i : ℤ) : ℂ :=
   (1 / 2 : ℂ) * ∫ x in (-1 : ℝ)..1,
     (g x : ℂ) * Complex.exp (-Complex.I * Real.pi * (i : ℂ) * (x : ℂ))
@@ -87,10 +86,11 @@ noncomputable def realFourierModeCoeff (g : ℝ → ℝ) (i : ℤ) : ℂ :=
 /-- Definitional unfolding of `realFourierModeCoeff`. -/
 theorem realFourierModeCoeff_def (g : ℝ → ℝ) (i : ℤ) :
     realFourierModeCoeff g i = (1 / 2 : ℂ) * ∫ x in (-1 : ℝ)..1,
-      (g x : ℂ) * Complex.exp (-Complex.I * Real.pi * (i : ℂ) * (x : ℂ)) := rfl
+      (g x : ℂ) * Complex.exp (-Complex.I * Real.pi * (i : ℂ) * (x : ℂ)) := by rfl
 
 /-- Relative $L^2([-1, 1])$ Fourier aliasing error `‖∑_{|i| > N} c_i φ_i‖_2 / ‖σ(f)‖_2` of `σ ∘ f`
 at frequency cutoff `N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierAliasingError (N : ℕ) (f σ : ℝ → ℝ) : ℝ :=
   Real.sqrt (∑' i : {i : ℤ // N < i.natAbs}, 2 * ‖realFourierModeCoeff (σ ∘ f) i.1‖ ^ 2) /
     Real.sqrt (∫ x in (-1 : ℝ)..1, (σ (f x)) ^ 2)
@@ -99,15 +99,16 @@ noncomputable def fourierAliasingError (N : ℕ) (f σ : ℝ → ℝ) : ℝ :=
 theorem fourierAliasingError_def (N : ℕ) (f σ : ℝ → ℝ) :
     fourierAliasingError N f σ =
       Real.sqrt (∑' i : {i : ℤ // N < i.natAbs}, 2 * ‖realFourierModeCoeff (σ ∘ f) i.1‖ ^ 2) /
-        Real.sqrt (∫ x in (-1 : ℝ)..1, (σ (f x)) ^ 2) := rfl
+        Real.sqrt (∫ x in (-1 : ℝ)..1, (σ (f x)) ^ 2) := by rfl
 
 /-- Refined-grid relative $L^2([-1, 1])$ Fourier aliasing error `E_a(f, σ, k)` at cutoff `k * N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierAliasingErrorRefined (N k : ℕ) (f σ : ℝ → ℝ) : ℝ :=
   fourierAliasingError (k * N) f σ
 
 /-- Definitional unfolding of `fourierAliasingErrorRefined`. -/
 theorem fourierAliasingErrorRefined_def (N k : ℕ) (f σ : ℝ → ℝ) :
-    fourierAliasingErrorRefined N k f σ = fourierAliasingError (k * N) f σ := rfl
+    fourierAliasingErrorRefined N k f σ = fourierAliasingError (k * N) f σ := by rfl
 
 /-- At grid refinement factor `k = 1`, `fourierAliasingErrorRefined` reduces to
 `fourierAliasingError`. -/
@@ -118,15 +119,17 @@ theorem fourierAliasingErrorRefined_one (N : ℕ) (f σ : ℝ → ℝ) :
 
 /-- Continuous Chebyshev-`T` expansion coefficient of `g : ℝ → ℝ` on `[-1, 1]` with respect to
 `measureT`, normalized so that `g = ∑_{i=0}^∞ a_i T_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def chebyshevModeCoeff (g : ℝ → ℝ) (i : ℕ) : ℝ :=
   (if i = 0 then 1 / Real.pi else 2 / Real.pi) * ∫ x, g x * (T ℝ i).eval x ∂measureT
 
 /-- Definitional unfolding of `chebyshevModeCoeff`. -/
 theorem chebyshevModeCoeff_def (g : ℝ → ℝ) (i : ℕ) :
     chebyshevModeCoeff g i =
-      (if i = 0 then 1 / Real.pi else 2 / Real.pi) * ∫ x, g x * (T ℝ i).eval x ∂measureT := rfl
+      (if i = 0 then 1 / Real.pi else 2 / Real.pi) * ∫ x, g x * (T ℝ i).eval x ∂measureT := by rfl
 
 /-- Relative Chebyshev-weighted $L^2(\mu_T)$ aliasing error of `σ ∘ f` at degree cutoff `N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def chebyshevAliasingError (N : ℕ) (f σ : ℝ → ℝ) : ℝ :=
   Real.sqrt (∑' i : {i : ℕ // N < i},
       chebyshevModeCoeff (σ ∘ f) i.1 ^ 2 * (if i.1 = 0 then Real.pi else Real.pi / 2)) /
@@ -137,15 +140,16 @@ theorem chebyshevAliasingError_def (N : ℕ) (f σ : ℝ → ℝ) :
     chebyshevAliasingError N f σ =
       Real.sqrt (∑' i : {i : ℕ // N < i},
           chebyshevModeCoeff (σ ∘ f) i.1 ^ 2 * (if i.1 = 0 then Real.pi else Real.pi / 2)) /
-        Real.sqrt (∫ x, (σ (f x)) ^ 2 ∂measureT) := rfl
+        Real.sqrt (∫ x, (σ (f x)) ^ 2 ∂measureT) := by rfl
 
 /-- Refined-grid relative Chebyshev-weighted aliasing error `E_a(f, σ, k)` at cutoff `k * N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def chebyshevAliasingErrorRefined (N k : ℕ) (f σ : ℝ → ℝ) : ℝ :=
   chebyshevAliasingError (k * N) f σ
 
 /-- Definitional unfolding of `chebyshevAliasingErrorRefined`. -/
 theorem chebyshevAliasingErrorRefined_def (N k : ℕ) (f σ : ℝ → ℝ) :
-    chebyshevAliasingErrorRefined N k f σ = chebyshevAliasingError (k * N) f σ := rfl
+    chebyshevAliasingErrorRefined N k f σ = chebyshevAliasingError (k * N) f σ := by rfl
 
 /-- At grid refinement factor `k = 1`, `chebyshevAliasingErrorRefined` reduces to
 `chebyshevAliasingError`. -/

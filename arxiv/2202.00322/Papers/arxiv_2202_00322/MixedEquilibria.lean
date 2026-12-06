@@ -35,12 +35,12 @@ This module formalizes Subsection 3.3 and the Section 5 threshold verification o
 *"Analysis of an SIR--model with global and local infections"*, analyzing the mixed regime
 `0 < p < 1` (`q = 1 - p`):
 
-1. **Quintic equilibrium polynomial `P_p(S)` (`\eqref{E:Pp}`)**: positivity of the denominator
+1. **Quintic equilibrium polynomial `P_p(S)` (lines 267–272)**: positivity of the denominator
    `Q(S)` on `[0, 1]`, definition of `mixedQuinticP`, equivalence with the unexpanded clearing of
    `S * Q(S) * G_p(S)`, proof that `deg P_p = 5` with leading coefficient
    `μ * p ^ 3 * β ^ 2 / ((1 - p) * (γ + μ) ^ 3) > 0`, boundary values `P_p(0) < 0` and
    `P_p(1)`, and existence of at least one positive root `S > 0`.
-2. **Critical transmission rate `\tilde{\beta}_p` (`\eqref{E:tilde_beta_p}`) and endemic
+2. **Critical transmission rate `\tilde{\beta}_p` (lines 296–301) and endemic
    equilibrium**: positivity of `\tilde{\beta}_p`, bounds
    `γ + μ < \tilde{\beta}_p < (γ + μ) / p`, equivalence `P_p(1) > 0 ↔ \tilde{\beta}_p < β`,
    existence of an interior endemic equilibrium `(S*, I*, X*, Y*)` with `S* ∈ (0, 1)` and all
@@ -82,7 +82,7 @@ This module formalizes Subsection 3.3 and the Section 5 threshold verification o
 ## Source correspondence
 
 - `goetz_sir_globallocal.tex` (`arXiv:2202.00322v1`), Subsection 3.3
-  (lines 231–326, `\eqref{E:Pp}`, `\eqref{E:tilde_beta_p}`) and Section 5 (line 414).
+  (lines 231–326, quintic `P_p(S)` and threshold `\tilde{\beta}_p`) and Section 5 (line 414).
 
 ## Formalization Notes
 
@@ -109,7 +109,7 @@ theorem eqSusceptibleDenom_pos {β γ μ p S : ℝ}
   simp only [eqSusceptibleDenom_def]
   linarith
 
-/-- Quintic equilibrium polynomial `P_p(S)` (`\eqref{E:Pp}`) obtained by clearing denominators
+/-- Quintic equilibrium polynomial `P_p(S)` (lines 267–272) obtained by clearing denominators
 in `S * Q(S) * G_p(S)`. -/
 noncomputable def mixedQuinticP (β γ μ p : ℝ) : Polynomial ℝ :=
   let Q_poly : Polynomial ℝ :=
@@ -362,7 +362,7 @@ theorem exists_pos_root_mixedQuinticP {β γ μ p : ℝ}
 
 /-! ### Critical transmission rate `\tilde{\beta}_p` and endemic equilibrium -/
 
-/-- Critical transmission rate `\tilde{\beta}_p` (`\eqref{E:tilde_beta_p}`) in the mixed
+/-- Critical transmission rate `\tilde{\beta}_p` (lines 296–301) in the mixed
 regime `0 < p < 1`. -/
 noncomputable def mixedThreshold (γ μ p : ℝ) : ℝ :=
   1 / (2 * (p - p ^ 2)) *

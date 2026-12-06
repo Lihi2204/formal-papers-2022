@@ -12,27 +12,26 @@ module
 -/
 
 public import Papers.arxiv_2206_04844.ComplementarityExactness
-public import Papers.arxiv_2206_04844.MultiMarginalOTCounterexample
+public import Papers.arxiv_2206_04844.MotInstance
+import Papers.arxiv_2206_04844.MultiMarginalOTCounterexample
 
 /-!
 # Multi-Marginal Optimal Transport Exactness and Feasibility Counterexamples
 
 Formalization under standard Lean axioms of the multi-marginal optimal transport (MOT) integration
 with the general MPGCC exact $\ell_1$ penalty theory and the feasibility counterexamples from
-Hu--Liu (`arXiv:2206.04844`,
-`L1EP-submit.tex`).
+Hu--Liu (`arXiv:2206.04844v1`, `L1EP-submit.tex`).
 
 ## Formalization notes
 
-- When the feasible region $\mathcal{F}$ is empty, the hypotheses of
-  (nonemptiness and compactness of $\Omega$) alone do not yield the inclusions of
-  , , or
-  . The explicit two-block family `erratumOmega` and the `K = 2` MOT
+- When the feasible region $\mathcal{F}$ is empty, the hypotheses of Assumption 1
+  (nonemptiness and compactness of $\Omega$) alone do not yield the inclusions of Theorem 2,
+  Lemma 2, or Theorem 3. The explicit two-block family `erratumOmega` and the `K = 2` MOT
   instance `motFinSqPolyhedron 2` serve as feasibility counterexamples confirming why nonemptiness
   of `mpgccFeasibleSet Ω` is assumed in `ComplementarityExactness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_04844
 
@@ -46,6 +45,7 @@ section MotIntegration
 
 /-- `Fin (K * K)`-indexed polyhedral block $\Omega_i \subseteq \mathbb{R}^{K^2}$ of the MOT
 MPGCC obtained by transporting `motVecPolyhedron K` along `motVecToFinSqEquiv K`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def motFinSqPolyhedron (K : ℕ) : Fin 3 → Set (EuclideanSpace ℝ (Fin (K * K))) :=
   fun _ ↦ motVecToFinSqEquiv K '' motVecPolyhedron K
 /-- Definitional unfolding of `Papers.arxiv_2206_04844.motFinSqPolyhedron`. -/
@@ -60,6 +60,7 @@ theorem motFinSqPolyhedron_def (K : ℕ) :
     fun hx ↦ ⟨(motVecToFinSqEquiv K).symm x, hx, (motVecToFinSqEquiv K).apply_symm_apply x⟩⟩
 
 /-- `Fin (K * K)`-indexed MOT objective transported from `motVecObjective K`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def motFinSqObjective (K : ℕ) :
     PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin (K * K))) → ℝ :=
   fun z ↦ motVecObjective K ((motVecTripleToFinSqEquiv K).symm z)
@@ -316,6 +317,7 @@ section ErratumCounterexamples
 
 /-- First polyhedral block `[1, 2]²` in `EuclideanSpace ℝ (Fin 2)` for the feasibility
 counterexample. -/
+@[expose, nolint defsWithUnderscore]
 def erratumBlock0 : Set (EuclideanSpace ℝ (Fin 2)) := {x | ∀ k : Fin 2, 1 ≤ x k ∧ x k ≤ 2}
 /-- Definitional unfolding of `Papers.arxiv_2206_04844.erratumBlock0`. -/
 theorem erratumBlock0_def :
@@ -326,6 +328,7 @@ theorem erratumBlock0_def :
 
 /-- Second polyhedral block `{x ∈ [0, 1]² | 1 ≤ x 0 + x 1}` in `EuclideanSpace ℝ (Fin 2)` for
 the feasibility counterexample. -/
+@[expose, nolint defsWithUnderscore]
 def erratumBlock1 : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | (∀ k : Fin 2, 0 ≤ x k ∧ x k ≤ 1) ∧ 1 ≤ x 0 + x 1}
 /-- Definitional unfolding of `Papers.arxiv_2206_04844.erratumBlock1`. -/
@@ -338,6 +341,7 @@ theorem erratumBlock1_def :
 
 /-- Two-block polyhedral family `![erratumBlock0, erratumBlock1]` satisfying compactness and
 nonemptiness of `mpgccOmega` while having empty feasible set `mpgccFeasibleSet`. -/
+@[expose, nolint defsWithUnderscore]
 def erratumOmega : Fin 2 → Set (EuclideanSpace ℝ (Fin 2)) := ![erratumBlock0, erratumBlock1]
 /-- Definitional unfolding of `Papers.arxiv_2206_04844.erratumOmega`. -/
 theorem erratumOmega_def : erratumOmega = ![erratumBlock0, erratumBlock1] := rfl
@@ -448,7 +452,7 @@ theorem erratum_extreme_optimal_holds :
         (0 : PiLp 2 (fun _ : Fin 2 ↦ EuclideanSpace ℝ (Fin 2)) → ℝ) β).Nonempty :=
   mpgcc_extreme_optimal erratumOmega_nonempty erratumOmega_isCompact (isMultiAffineLp_const 0)
 
-/-- Counterexample showing  requires a feasibility assumption:
+/-- Counterexample showing Theorem 2 requires a feasibility assumption:
 `erratumOmega` satisfies nonemptiness, compactness, polyhedrality, and multi-affinity of `f = 0`,
 yet no `barBeta > 0` yields
 `mpgccExtremePenaltyOptSet erratumOmega 0 β ⊆ mpgccOptSet erratumOmega 0`. -/
@@ -465,6 +469,7 @@ theorem erratum_partial_exact_penalty_counterexample :
 
 /-- Explicit penalized minimizer `((1, 1), (1/2, 1/2))` on `erratumOmega` having a unique
 non-extreme block (`i = 1`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def erratumMidPoint : PiLp 2 (fun _ : Fin 2 ↦ EuclideanSpace ℝ (Fin 2)) :=
   WithLp.toLp 2 ![!₂[(1 : ℝ), 1], !₂[(1 / 2 : ℝ), (1 / 2 : ℝ)]]
 /-- Definitional unfolding of `Papers.arxiv_2206_04844.erratumMidPoint`. -/
@@ -526,7 +531,7 @@ private lemma erratumMidPoint_one_notMem_extremePoints :
     ((mem_extremePoints.mp hext).2 u hu v hv hseg).1
   norm_num [u, erratumMidPoint] at h0
 
-/-- Counterexample showing  requires feasibility: for every `β > 0`
+/-- Counterexample showing Lemma 2 requires feasibility: for every `β > 0`
 (in particular for all `β ≥ mpgccExactThreshold erratumOmega 0`), `erratumMidPoint` is penalized
 optimal for `f = 0`, has a unique non-extreme block (`i = 1`), and yet fails to belong to
 `mpgccOptSet erratumOmega 0`. -/
@@ -548,7 +553,7 @@ theorem erratum_one_not_extreme_counterexample :
     · rfl
   · rw [erratumOptSet_eq_empty]; exact notMem_empty _
 
-/-- Counterexample showing  requires a feasibility assumption: no
+/-- Counterexample showing Theorem 3 requires a feasibility assumption: no
 `barBeta > 0` makes `mpgccPenaltyOptSet erratumOmega 0 β = mpgccOptSet erratumOmega 0` for all
 `β ≥ barBeta`. -/
 theorem erratum_exact_penalty_counterexample :
@@ -584,7 +589,7 @@ theorem motVecFeasibleSet_two_eq_empty : motVecFeasibleSet 2 = ∅ := by
   have hZ001 := h01_one 0; have hZ101 := h01_one 1
   nlinarith [hnn0 0 0, hnn0 1 0, hnn0 1 1, hnn1 0 0, hnn1 1 0, hnn1 1 1]
 
-/-- Even the MOT instance  at `K = 2` satisfies Assumption 1 (`mpgccOmega`
+/-- Even the MOT instance Eq. (2.1) at `K = 2` satisfies Assumption 1 (`mpgccOmega`
 nonempty and compact, polyhedral blocks, multi-affine objective, extreme penalized optima exist for
 all `β`), yet has empty feasible set and therefore fails partial exact penalty without a
 feasibility hypothesis. -/

@@ -55,27 +55,27 @@ symmetries, coordinate box bounds, and the stochastic Minfinder algorithm for `a
 ## Source correspondence
 
 From `AlgorithmNmasZeroFinal.tex` (Section 2):
-- , , : `collisionSet`, `collisionFreeSet`,
+- Eqs. (2.1)–(2.3): `collisionSet`, `collisionFreeSet`,
   `newtonianPartialGrad`, `newtonianPartialGrad_eq_sum`.
-- , , , ,
-  : `IsBalancedConfig`, `IsCentralConfig`, `isCentralConfig_iff_isBalancedConfig_one`,
+- Definition 1, Eq. (2.4), Lemma 2, Eqs. (2.5)–(2.6):
+  `IsBalancedConfig`, `IsCentralConfig`, `isCentralConfig_iff_isBalancedConfig_one`,
   `orthoConfig`, `isBalancedConfig_orthoConfig_iff`, `isCentralConfig_orthoConfig_iff`,
   `exists_ortho_diagMat2_isBalancedConfig`.
-- , , , `\mathcal{N}(\mathbf{m}, S)`,
-  , , , , :
+- Eqs. (2.7)–(2.11), `\mathcal{N}(\mathbf{m}, S)`, Eqs. (2.14)–(2.18):
   `IsBalancedConfig.lam_eq_div_matInertia`, `normalizedConfigSet`, `normalizeConfig`, `relEqVec`,
   `isNormalizedBalancedConfig_iff_relEqVec`, `relEqX`, `relEqY`, `coordBoundX`, `coordBoundY`.
-- Symmetries and , : `permuteConfig`,
+- Symmetries, Eq. (2.12), and `Algorithm 1`: `permuteConfig`,
   `rotAngleConfig`, `rotPiConfig`, `reflectXConfig`, `reflectYConfig`, `boxRegion`,
   `leastSquaresObj`, `bcLeastSquaresObj`, `unorderedDistances`, `distinctByDistances`,
   `AlgMinFinderState`, `algMinFinderStep`, `algMinFinderRun`.
 
 ## Formalization Notes
 
-None.
+Section 2 multiplier/normalization theorems make explicit the implicit `2 ≤ n` guard needed
+for $U_n, I_S > 0$ (see `ErrataCounterexamples.lean` and `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_04413
 
@@ -87,7 +87,7 @@ section CarriersAndBridges
 
 /-- Collision locus $\Delta \subset (\mathbb{R}^2)^n$ where at least two bodies coincide. -/
 def collisionSet (n : ℕ) : Set (PlanarConfig n) := {q | ¬ Dynamics.IsCollisionFree q}
-lemma collisionSet_def (n : ℕ) : collisionSet n = {q | ¬ Dynamics.IsCollisionFree q} := rfl
+lemma collisionSet_def (n : ℕ) : collisionSet n = {q | ¬ Dynamics.IsCollisionFree q} := by rfl
 lemma mem_collisionSet_iff {n : ℕ} {q : PlanarConfig n} :
     q ∈ collisionSet n ↔ ¬ Dynamics.IsCollisionFree q := Iff.rfl
 lemma mem_collisionSet_iff_exists {n : ℕ} {q : PlanarConfig n} :
@@ -96,7 +96,7 @@ lemma mem_collisionSet_iff_exists {n : ℕ} {q : PlanarConfig n} :
 
 /-- Collision-free configuration space $(\mathbb{R}^2)^n \setminus \Delta$. -/
 def collisionFreeSet (n : ℕ) : Set (PlanarConfig n) := {q | Dynamics.IsCollisionFree q}
-lemma collisionFreeSet_def (n : ℕ) : collisionFreeSet n = {q | Dynamics.IsCollisionFree q} := rfl
+lemma collisionFreeSet_def (n : ℕ) : collisionFreeSet n = {q | Dynamics.IsCollisionFree q} := by rfl
 lemma mem_collisionFreeSet_iff {n : ℕ} {q : PlanarConfig n} :
     q ∈ collisionFreeSet n ↔ Dynamics.IsCollisionFree q := Iff.rfl
 theorem isOpen_collisionFreeSet (n : ℕ) : IsOpen (collisionFreeSet n) := isOpen_isCollisionFree
@@ -145,9 +145,9 @@ lemma diagMat2_eq_matrix_diagonal (σ : Fin 2 → ℝ) :
 noncomputable def newtonianPartialGrad {n : ℕ} (m : Fin n → ℝ) (q : PlanarConfig n)
     (i : Fin n) : PlanarVec := m i • Dynamics.newtonianGrad m q i
 lemma newtonianPartialGrad_def {n : ℕ} (m : Fin n → ℝ) (q : PlanarConfig n) (i : Fin n) :
-    newtonianPartialGrad m q i = m i • Dynamics.newtonianGrad m q i := rfl
+    newtonianPartialGrad m q i = m i • Dynamics.newtonianGrad m q i := by rfl
 lemma newtonianPartialGrad_apply {n : ℕ} (m : Fin n → ℝ) (q : PlanarConfig n) (i : Fin n)
-    (k : Fin 2) : newtonianPartialGrad m q i k = m i * Dynamics.newtonianGrad m q i k := rfl
+    (k : Fin 2) : newtonianPartialGrad m q i k = m i * Dynamics.newtonianGrad m q i k := by rfl
 theorem newtonianPartialGrad_eq_sum {n : ℕ} (m : Fin n → ℝ) (q : PlanarConfig n) (i : Fin n) :
     newtonianPartialGrad m q i =
       ∑ j ∈ Finset.univ.erase i, (m i * m j / ‖q j - q i‖ ^ 3) • (q j - q i) := by
@@ -173,7 +173,7 @@ def IsBalancedConfig {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → �
 lemma isBalancedConfig_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) : IsBalancedConfig S m q = (Dynamics.IsCollisionFree q ∧ ∃ lam ≠ 0, ∀ i,
       newtonianPartialGrad m q i +
-        (m i * lam) • S.toEuclideanLin (q i - Dynamics.barycenter m q) = 0) := rfl
+        (m i * lam) • S.toEuclideanLin (q i - Dynamics.barycenter m q) = 0) := by rfl
 lemma isBalancedConfig_iff {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ} {m : Fin n → ℝ}
     {q : PlanarConfig n} : IsBalancedConfig S m q ↔ Dynamics.IsCollisionFree q ∧ ∃ lam ≠ 0, ∀ i,
       newtonianPartialGrad m q i +
@@ -236,7 +236,7 @@ def IsCentralConfig {n : ℕ} (m : Fin n → ℝ) (q : PlanarConfig n) : Prop :=
   ∃ (σ : ℝ), 0 < σ ∧ IsBalancedConfig (σ • (1 : Matrix (Fin 2) (Fin 2) ℝ)) m q
 lemma isCentralConfig_def {n : ℕ} (m : Fin n → ℝ) (q : PlanarConfig n) :
     IsCentralConfig m q =
-      ∃ (σ : ℝ), 0 < σ ∧ IsBalancedConfig (σ • (1 : Matrix (Fin 2) (Fin 2) ℝ)) m q := rfl
+      ∃ (σ : ℝ), 0 < σ ∧ IsBalancedConfig (σ • (1 : Matrix (Fin 2) (Fin 2) ℝ)) m q := by rfl
 lemma isCentralConfig_iff {n : ℕ} {m : Fin n → ℝ} {q : PlanarConfig n} :
     IsCentralConfig m q ↔
       ∃ (σ : ℝ), 0 < σ ∧ IsBalancedConfig (σ • (1 : Matrix (Fin 2) (Fin 2) ℝ)) m q := Iff.rfl
@@ -279,7 +279,7 @@ def IsNormalizedBalancedConfig {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : F
   IsBalancedConfig S m q ∧ Dynamics.barycenter m q = 0 ∧ matInertiaOrigin S m q = 1
 lemma isNormalizedBalancedConfig_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) : IsNormalizedBalancedConfig S m q =
-      (IsBalancedConfig S m q ∧ Dynamics.barycenter m q = 0 ∧ matInertiaOrigin S m q = 1) := rfl
+      (IsBalancedConfig S m q ∧ Dynamics.barycenter m q = 0 ∧ matInertiaOrigin S m q = 1) := by rfl
 lemma isNormalizedBalancedConfig_iff {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ} {m : Fin n → ℝ}
     {q : PlanarConfig n} : IsNormalizedBalancedConfig S m q ↔
       IsBalancedConfig S m q ∧ Dynamics.barycenter m q = 0 ∧ matInertiaOrigin S m q = 1 := Iff.rfl
@@ -317,9 +317,9 @@ private lemma orthogonalGroup_mul_transpose_self (O : Matrix.orthogonalGroup (Fi
 noncomputable def orthoConfig {n : ℕ} (O : Matrix.orthogonalGroup (Fin 2) ℝ)
     (q : PlanarConfig n) : PlanarConfig n := Dynamics.orthogonalLinearIsometryEquiv O ∘ q
 lemma orthoConfig_def {n : ℕ} (O : Matrix.orthogonalGroup (Fin 2) ℝ) (q : PlanarConfig n) :
-    orthoConfig O q = Dynamics.orthogonalLinearIsometryEquiv O ∘ q := rfl
+    orthoConfig O q = Dynamics.orthogonalLinearIsometryEquiv O ∘ q := by rfl
 @[simp, grind =] lemma orthoConfig_apply {n : ℕ} (O : Matrix.orthogonalGroup (Fin 2) ℝ)
-    (q : PlanarConfig n) (i : Fin n) : orthoConfig O q i = O.1.toEuclideanLin (q i) := rfl
+    (q : PlanarConfig n) (i : Fin n) : orthoConfig O q i = O.1.toEuclideanLin (q i) := by rfl
 @[simp, grind =] lemma orthoConfig_one {n : ℕ} (q : PlanarConfig n) :
     orthoConfig (1 : Matrix.orthogonalGroup (Fin 2) ℝ) q = q := by ext i j; simp
 @[simp, grind =] lemma orthoConfig_mul {n : ℕ} (O₁ O₂ : Matrix.orthogonalGroup (Fin 2) ℝ)
@@ -468,7 +468,7 @@ def normalizedConfigSet {n : ℕ} (m : Fin n → ℝ) (S : Matrix (Fin 2) (Fin 2
   {q | Dynamics.IsCollisionFree q ∧ Dynamics.barycenter m q = 0 ∧ matInertiaOrigin S m q = 1}
 lemma normalizedConfigSet_def {n : ℕ} (m : Fin n → ℝ) (S : Matrix (Fin 2) (Fin 2) ℝ) :
     normalizedConfigSet m S = {q | Dynamics.IsCollisionFree q ∧ Dynamics.barycenter m q = 0 ∧
-      matInertiaOrigin S m q = 1} := rfl
+      matInertiaOrigin S m q = 1} := by rfl
 lemma mem_normalizedConfigSet_iff {n : ℕ} {m : Fin n → ℝ} {S : Matrix (Fin 2) (Fin 2) ℝ}
     {q : PlanarConfig n} : q ∈ normalizedConfigSet m S ↔
       Dynamics.IsCollisionFree q ∧ Dynamics.barycenter m q = 0 ∧ matInertiaOrigin S m q = 1 :=
@@ -484,7 +484,7 @@ noncomputable def normalizeConfig {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m 
   (Real.sqrt (Dynamics.matInertia S m q))⁻¹ • (fun i ↦ q i - Dynamics.barycenter m q)
 lemma normalizeConfig_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) : normalizeConfig S m q =
-      (Real.sqrt (Dynamics.matInertia S m q))⁻¹ • (fun i ↦ q i - Dynamics.barycenter m q) := rfl
+      (Real.sqrt (Dynamics.matInertia S m q))⁻¹ • (fun i ↦ q i - Dynamics.barycenter m q) := by rfl
 
 lemma barycenter_normalizeConfig {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) {m : Fin n → ℝ}
     (hm : Dynamics.totalMass m ≠ 0) (q : PlanarConfig n) :
@@ -524,10 +524,21 @@ theorem isNormalizedBalancedConfig_normalizeConfig_iff {n : ℕ} {S : Matrix (Fi
 
 theorem IsNormalizedBalancedConfig.lam_eq_newtonianPotential {n : ℕ}
     {S : Matrix (Fin 2) (Fin 2) ℝ} (hS : S.PosDef) {m : Fin n → ℝ} (hm : ∀ i, 0 < m i)
-    (hn : 2 ≤ n) {q : PlanarConfig n} (hq : IsNormalizedBalancedConfig S m q) {lam : ℝ}
+    {q : PlanarConfig n} (hq : IsNormalizedBalancedConfig S m q) {lam : ℝ}
     (hlam : ∀ i, newtonianPartialGrad m q i +
       (m i * lam) • S.toEuclideanLin (q i - Dynamics.barycenter m q) = 0) :
     lam = Dynamics.newtonianPotential m q := by
+  have hn : 2 ≤ n := by
+    by_contra hlt
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (by omega : n ≤ 1) with rfl | rfl
+    · have hI := hq.matInertiaOrigin_eq_one; simp [matInertiaOrigin_def] at hI
+    · have hsum := (Dynamics.barycenter_eq_zero_iff
+        (Dynamics.totalMass_ne_zero zero_lt_one hm)).mp hq.barycenter_eq_zero
+      rw [Fin.sum_univ_one, smul_eq_zero] at hsum
+      have hq0 : q = 0 := funext fun i ↦ by fin_cases i; exact hsum.resolve_left (hm 0).ne'
+      have hI := hq.matInertiaOrigin_eq_one
+      rw [hq0, matInertiaOrigin_eq_dynamics, Dynamics.matInertiaOrigin_zero] at hI
+      exact zero_ne_one hI
   have hI : Dynamics.matInertia S m q = 1 := by
     rw [← Dynamics.matInertiaOrigin_eq_matInertia_of_barycenter_eq_zero S hq.barycenter_eq_zero,
       ← matInertiaOrigin_eq_dynamics, hq.matInertiaOrigin_eq_one]
@@ -541,15 +552,15 @@ noncomputable def relEqVec {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n
 lemma relEqVec_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ) (q : PlanarConfig n)
     (i : Fin n) : relEqVec S m q i = (∑ j ∈ Finset.univ.erase i,
       (m j / ‖q j - q i‖ ^ 3) • (q j - q i)) +
-      Dynamics.newtonianPotential m q • S.toEuclideanLin (q i) := rfl
+      Dynamics.newtonianPotential m q • S.toEuclideanLin (q i) := by rfl
 
 /-- Bundled relative equilibrium map $q \mapsto (f_1^{(n)}(m, q), \dots, f_n^{(n)}(m, q))$. -/
 noncomputable def relEqMap {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) : PlanarConfig n := relEqVec S m q
 lemma relEqMap_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ) (q : PlanarConfig n) :
-    relEqMap S m q = relEqVec S m q := rfl
+    relEqMap S m q = relEqVec S m q := by rfl
 @[simp, grind =] lemma relEqMap_apply {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
-    (q : PlanarConfig n) (i : Fin n) : relEqMap S m q i = relEqVec S m q i := rfl
+    (q : PlanarConfig n) (i : Fin n) : relEqMap S m q i = relEqVec S m q i := by rfl
 
 lemma relEqVec_eq_newtonianGrad_add {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) (i : Fin n) : relEqVec S m q i =
@@ -635,9 +646,13 @@ lemma relEqVec_diagMat2_eq_zero_iff {n : ℕ} (σx σy : ℝ) (m : Fin n → ℝ
 /-- Box half-width $l_{x,i} = 1 / \sqrt{m_i \sigma_x}$ for body $i$. -/
 noncomputable def coordBoundX {n : ℕ} (m : Fin n → ℝ) (σx : ℝ) (i : Fin n) : ℝ :=
   (Real.sqrt (m i * σx))⁻¹
+lemma coordBoundX_def {n : ℕ} (m : Fin n → ℝ) (σx : ℝ) (i : Fin n) :
+    coordBoundX m σx i = (Real.sqrt (m i * σx))⁻¹ := by rfl
 /-- Box half-width $l_{y,i} = 1 / \sqrt{m_i \sigma_y}$ for body $i$. -/
 noncomputable def coordBoundY {n : ℕ} (m : Fin n → ℝ) (σy : ℝ) (i : Fin n) : ℝ :=
   (Real.sqrt (m i * σy))⁻¹
+lemma coordBoundY_def {n : ℕ} (m : Fin n → ℝ) (σy : ℝ) (i : Fin n) :
+    coordBoundY m σy i = (Real.sqrt (m i * σy))⁻¹ := by rfl
 
 /-- Coordinate box bounds $|x_i| \le l_{x,i}$ and $|y_i| \le l_{y,i}$ implied by
 $I_{\mathrm{diag}(\sigma_x, \sigma_y)}(m, q) \le 1$. -/
@@ -650,8 +665,7 @@ theorem abs_coord_le_coordBound_of_matInertiaOrigin_le_one {n : ℕ} {σx σy : 
     le_trans (Finset.single_le_sum (f := fun j ↦ m j * (σx * q j 0 ^ 2 + σy * q j 1 ^ 2))
       (fun j _ ↦ mul_nonneg (hm j).le (add_nonneg (mul_nonneg hσx.le (sq_nonneg _))
         (mul_nonneg hσy.le (sq_nonneg _)))) (Finset.mem_univ i)) hI
-  have hmx : 0 < m i * σx := mul_pos (hm i) hσx
-  have hmy : 0 < m i * σy := mul_pos (hm i) hσy
+  have hmx : 0 < m i * σx := mul_pos (hm i) hσx; have hmy : 0 < m i * σy := mul_pos (hm i) hσy
   have hx_mul : m i * σx * q i 0 ^ 2 ≤ 1 := by linarith [mul_nonneg hmy.le (sq_nonneg (q i 1))]
   have hy_mul : m i * σy * q i 1 ^ 2 ≤ 1 := by linarith [mul_nonneg hmx.le (sq_nonneg (q i 0))]
   have hx_sq : q i 0 ^ 2 ≤ coordBoundX m σx i ^ 2 := by
@@ -725,9 +739,9 @@ private lemma multiset_map_filter_lt_perm {n : ℕ} (σ : Fin n ≃ Fin n)
 /-- Permutation operator $\mathcal{P}_\sigma q = q \circ \sigma$ on planar configurations. -/
 def permuteConfig {n : ℕ} (σ : Fin n ≃ Fin n) (q : PlanarConfig n) : PlanarConfig n := q ∘ σ
 lemma permuteConfig_def {n : ℕ} (σ : Fin n ≃ Fin n) (q : PlanarConfig n) :
-    permuteConfig σ q = q ∘ σ := rfl
+    permuteConfig σ q = q ∘ σ := by rfl
 @[simp, grind =] lemma permuteConfig_apply {n : ℕ} (σ : Fin n ≃ Fin n) (q : PlanarConfig n)
-    (i : Fin n) : permuteConfig σ q i = q (σ i) := rfl
+    (i : Fin n) : permuteConfig σ q i = q (σ i) := by rfl
 @[grind =] lemma isCollisionFree_permuteConfig_iff {n : ℕ} (σ : Fin n ≃ Fin n)
     {q : PlanarConfig n} :
     Dynamics.IsCollisionFree (permuteConfig σ q) ↔ Dynamics.IsCollisionFree q :=
@@ -855,9 +869,9 @@ noncomputable def rotAngleIso (α : ℝ) : PlanarVec →ₗᵢ[ℝ] PlanarVec wh
     nlinarith [mul_self_nonneg (v 0), mul_self_nonneg (v 1)]
 
 @[simp, grind =] lemma rotAngleIso_apply_zero (α : ℝ) (v : PlanarVec) :
-    rotAngleIso α v 0 = Real.cos α * v 0 - Real.sin α * v 1 := rfl
+    rotAngleIso α v 0 = Real.cos α * v 0 - Real.sin α * v 1 := by rfl
 @[simp, grind =] lemma rotAngleIso_apply_one (α : ℝ) (v : PlanarVec) :
-    rotAngleIso α v 1 = Real.sin α * v 0 + Real.cos α * v 1 := rfl
+    rotAngleIso α v 1 = Real.sin α * v 0 + Real.cos α * v 1 := by rfl
 @[simp, grind =] lemma rotAngleIso_pi (v : PlanarVec) : rotAngleIso Real.pi v = -v := by
   ext i; fin_cases i <;> simp
 private lemma rotAngleIso_eq_orthogonal (α : ℝ) (v : PlanarVec) :
@@ -869,18 +883,18 @@ private lemma rotAngleIso_eq_orthogonal (α : ℝ) (v : PlanarVec) :
 noncomputable def rotAngleConfig {n : ℕ} (α : ℝ) (q : PlanarConfig n) : PlanarConfig n :=
   rotAngleIso α ∘ q
 lemma rotAngleConfig_def {n : ℕ} (α : ℝ) (q : PlanarConfig n) :
-    rotAngleConfig α q = rotAngleIso α ∘ q := rfl
+    rotAngleConfig α q = rotAngleIso α ∘ q := by rfl
 @[simp, grind =] lemma rotAngleConfig_apply {n : ℕ} (α : ℝ) (q : PlanarConfig n) (i : Fin n) :
-    rotAngleConfig α q i = rotAngleIso α (q i) := rfl
+    rotAngleConfig α q i = rotAngleIso α (q i) := by rfl
 private lemma rotAngleConfig_eq_orthoConfig {n : ℕ} (α : ℝ) (q : PlanarConfig n) :
     rotAngleConfig α q = orthoConfig (rotAngleMat α) q := by
   ext i j; simp [rotAngleIso_eq_orthogonal]
 
 /-- Half-turn rotation $\mathcal{R}_\pi(q) = -q$ on planar configurations. -/
 def rotPiConfig {n : ℕ} (q : PlanarConfig n) : PlanarConfig n := -q
-lemma rotPiConfig_def {n : ℕ} (q : PlanarConfig n) : rotPiConfig q = -q := rfl
+lemma rotPiConfig_def {n : ℕ} (q : PlanarConfig n) : rotPiConfig q = -q := by rfl
 @[simp, grind =] lemma rotPiConfig_apply {n : ℕ} (q : PlanarConfig n) (i : Fin n) :
-    rotPiConfig q i = -q i := rfl
+    rotPiConfig q i = -q i := by rfl
 @[simp, grind =] lemma rotAngleConfig_pi {n : ℕ} (q : PlanarConfig n) :
     rotAngleConfig Real.pi q = rotPiConfig q := by ext i j; simp
 private lemma rotPiConfig_eq_orthoConfig {n : ℕ} (q : PlanarConfig n) :
@@ -907,10 +921,10 @@ noncomputable def reflectYVec : PlanarVec →ₗᵢ[ℝ] PlanarVec where
     rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.real_norm_sq_eq,
       EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_two]; simp
 
-@[simp, grind =] lemma reflectXVec_apply_zero (v : PlanarVec) : reflectXVec v 0 = v 0 := rfl
-@[simp, grind =] lemma reflectXVec_apply_one (v : PlanarVec) : reflectXVec v 1 = -v 1 := rfl
-@[simp, grind =] lemma reflectYVec_apply_zero (v : PlanarVec) : reflectYVec v 0 = -v 0 := rfl
-@[simp, grind =] lemma reflectYVec_apply_one (v : PlanarVec) : reflectYVec v 1 = v 1 := rfl
+@[simp, grind =] lemma reflectXVec_apply_zero (v : PlanarVec) : reflectXVec v 0 = v 0 := by rfl
+@[simp, grind =] lemma reflectXVec_apply_one (v : PlanarVec) : reflectXVec v 1 = -v 1 := by rfl
+@[simp, grind =] lemma reflectYVec_apply_zero (v : PlanarVec) : reflectYVec v 0 = -v 0 := by rfl
+@[simp, grind =] lemma reflectYVec_apply_one (v : PlanarVec) : reflectYVec v 1 = v 1 := by rfl
 private lemma reflectXVec_eq_orthogonal (v : PlanarVec) :
     reflectXVec v = Dynamics.orthogonalLinearIsometryEquiv reflectXMat v := by
   ext i; fin_cases i <;> simp [reflectXMat]
@@ -920,15 +934,15 @@ private lemma reflectYVec_eq_orthogonal (v : PlanarVec) :
 
 /-- Diagonal $x$-axis reflection $\mathcal{C}_x$ on `PlanarConfig n`. -/
 noncomputable def reflectXConfig {n : ℕ} (q : PlanarConfig n) : PlanarConfig n := reflectXVec ∘ q
-lemma reflectXConfig_def {n : ℕ} (q : PlanarConfig n) : reflectXConfig q = reflectXVec ∘ q := rfl
+lemma reflectXConfig_def {n : ℕ} (q : PlanarConfig n) : reflectXConfig q = reflectXVec ∘ q := by rfl
 @[simp, grind =] lemma reflectXConfig_apply {n : ℕ} (q : PlanarConfig n) (i : Fin n) :
-    reflectXConfig q i = reflectXVec (q i) := rfl
+    reflectXConfig q i = reflectXVec (q i) := by rfl
 
 /-- Diagonal $y$-axis reflection $\mathcal{C}_y$ on `PlanarConfig n`. -/
 noncomputable def reflectYConfig {n : ℕ} (q : PlanarConfig n) : PlanarConfig n := reflectYVec ∘ q
-lemma reflectYConfig_def {n : ℕ} (q : PlanarConfig n) : reflectYConfig q = reflectYVec ∘ q := rfl
+lemma reflectYConfig_def {n : ℕ} (q : PlanarConfig n) : reflectYConfig q = reflectYVec ∘ q := by rfl
 @[simp, grind =] lemma reflectYConfig_apply {n : ℕ} (q : PlanarConfig n) (i : Fin n) :
-    reflectYConfig q i = reflectYVec (q i) := rfl
+    reflectYConfig q i = reflectYVec (q i) := by rfl
 
 private lemma reflectXConfig_eq_orthoConfig {n : ℕ} (q : PlanarConfig n) :
     reflectXConfig q = orthoConfig reflectXMat q := by ext i j; simp [reflectXVec_eq_orthogonal]
@@ -1056,7 +1070,7 @@ section MinfinderFramework
 /-- Coordinate box $B = \prod_{i=1}^N [a_i, b_i] \subset \mathbb{R}^N$. -/
 def boxRegion {N : ℕ} (a b : Fin N → ℝ) : Set (Fin N → ℝ) := {x | ∀ i, a i ≤ x i ∧ x i ≤ b i}
 lemma boxRegion_def {N : ℕ} (a b : Fin N → ℝ) :
-    boxRegion a b = {x | ∀ i, a i ≤ x i ∧ x i ≤ b i} := rfl
+    boxRegion a b = {x | ∀ i, a i ≤ x i ∧ x i ≤ b i} := by rfl
 lemma mem_boxRegion_iff {N : ℕ} {a b x : Fin N → ℝ} :
     x ∈ boxRegion a b ↔ ∀ i, a i ≤ x i ∧ x i ≤ b i := Iff.rfl
 
@@ -1069,7 +1083,7 @@ theorem isCompact_boxRegion {N : ℕ} (a b : Fin N → ℝ) : IsCompact (boxRegi
 noncomputable def leastSquaresObj {N M : ℕ} (f : (Fin N → ℝ) → (Fin M → ℝ))
     (x : Fin N → ℝ) : ℝ := (1 / 2) * ∑ i, (f x i) ^ 2
 lemma leastSquaresObj_def {N M : ℕ} (f : (Fin N → ℝ) → (Fin M → ℝ)) (x : Fin N → ℝ) :
-    leastSquaresObj f x = (1 / 2) * ∑ i, (f x i) ^ 2 := rfl
+    leastSquaresObj f x = (1 / 2) * ∑ i, (f x i) ^ 2 := by rfl
 lemma leastSquaresObj_nonneg {N M : ℕ} (f : (Fin N → ℝ) → (Fin M → ℝ)) (x : Fin N → ℝ) :
     0 ≤ leastSquaresObj f x := by rw [leastSquaresObj_def]; positivity
 
@@ -1112,7 +1126,7 @@ noncomputable def planarConfigFlatEquiv (n : ℕ) : PlanarConfig n ≃L[ℝ] (Fi
 
 lemma planarConfigFlatEquiv_apply {n : ℕ} (q : PlanarConfig n) (k : Fin (2 * n)) :
     planarConfigFlatEquiv n q k =
-      q ⟨k.val / 2, Nat.div_lt_of_lt_mul (by omega)⟩ ⟨k.val % 2, Nat.mod_lt _ (by omega)⟩ := rfl
+      q ⟨k.val / 2, Nat.div_lt_of_lt_mul (by omega)⟩ ⟨k.val % 2, Nat.mod_lt _ (by omega)⟩ := by rfl
 @[simp] lemma planarConfigFlatEquiv_apply_even {n : ℕ} (q : PlanarConfig n) (i : Fin n) :
     planarConfigFlatEquiv n q ⟨2 * i.val, by omega⟩ = q i 0 := by
   simp [planarConfigFlatEquiv_apply, show (2 * i.val) / 2 = i.val by omega,
@@ -1245,7 +1259,7 @@ theorem sortedDistances_eq_iff_unorderedDistances_eq {n : ℕ} (q₁ q₂ : Plan
 def distinctByDistances {n : ℕ} (Q : Set (PlanarConfig n)) (q : PlanarConfig n) : Prop :=
   ∀ q' ∈ Q, unorderedDistances q ≠ unorderedDistances q'
 lemma distinctByDistances_def {n : ℕ} (Q : Set (PlanarConfig n)) (q : PlanarConfig n) :
-    distinctByDistances Q q = ∀ q' ∈ Q, unorderedDistances q ≠ unorderedDistances q' := rfl
+    distinctByDistances Q q = ∀ q' ∈ Q, unorderedDistances q ≠ unorderedDistances q' := by rfl
 
 @[simp, grind =] theorem unorderedDistances_orthoConfig {n : ℕ}
     (O : Matrix.orthogonalGroup (Fin 2) ℝ) (q : PlanarConfig n) :
@@ -1306,7 +1320,7 @@ variable {X : Type*} (isStart : List X → X → Bool) (localSearch : X → X)
 private lemma algMinFinderRun_cons (st : AlgMinFinderState X) (s : X) (rest : List X) :
     algMinFinderRun isStart localSearch isValid isDistinct kStar st (s :: rest) =
       algMinFinderRun isStart localSearch isValid isDistinct kStar
-        (algMinFinderStep isStart localSearch isValid isDistinct kStar st s) rest := rfl
+        (algMinFinderStep isStart localSearch isValid isDistinct kStar st s) rest := by rfl
 lemma algMinFinderStep_stopped {st : AlgMinFinderState X} (hst : st.stopped = true) (s : X) :
     algMinFinderStep isStart localSearch isValid isDistinct kStar st s = st := by
   simp [algMinFinderStep, hst]
@@ -1323,7 +1337,7 @@ lemma algMinFinderRun_append (st : AlgMinFinderState X) (s₁ s₂ : List X) :
   simp [algMinFinderRun, List.foldl_append]
 theorem algMinFinderStep_subset (st : AlgMinFinderState X) (s : X) : st.solutions ⊆
     (algMinFinderStep isStart localSearch isValid isDistinct kStar st s).solutions := by
-  unfold algMinFinderStep; dsimp only; split_ifs <;> simp
+  unfold algMinFinderStep; cases st; dsimp only; split_ifs <;> simp
 theorem algMinFinderRun_subset (st : AlgMinFinderState X) (samples : List X) : st.solutions ⊆
     (algMinFinderRun isStart localSearch isValid isDistinct kStar st samples).solutions := by
   induction samples generalizing st with
@@ -1333,7 +1347,7 @@ theorem algMinFinderRun_subset (st : AlgMinFinderState X) (samples : List X) : s
       exact List.Subset.trans (algMinFinderStep_subset _ _ _ _ _ st s) (ih _)
 theorem algMinFinderStep_length_mono (st : AlgMinFinderState X) (s : X) : st.solutions.length ≤
     (algMinFinderStep isStart localSearch isValid isDistinct kStar st s).solutions.length := by
-  unfold algMinFinderStep; dsimp only; split_ifs <;> simp
+  unfold algMinFinderStep; cases st; dsimp only; split_ifs <;> simp
 theorem algMinFinderRun_length_mono (st : AlgMinFinderState X) (samples : List X) :
     st.solutions.length ≤ (algMinFinderRun isStart localSearch isValid isDistinct
       kStar st samples).solutions.length := by
@@ -1422,12 +1436,9 @@ theorem algMinFinderRun_pairwise {st : AlgMinFinderState X}
 theorem algMinFinderStep_sound (st : AlgMinFinderState X) (s : X) :
     ∀ q ∈ (algMinFinderStep isStart localSearch isValid isDistinct kStar st s).solutions,
       q ∈ st.solutions ∨ (q = localSearch s ∧ isValid q = true) := by
-  unfold algMinFinderStep; intro q hq; dsimp only at hq; split_ifs at hq with h1 h2
-  · exact Or.inl hq
-  · rcases List.mem_cons.mp hq with rfl | hmem
-    · simp only [Bool.and_eq_true] at h2; exact Or.inr ⟨rfl, h2.1.2⟩
-    · exact Or.inl hmem
-  · exact Or.inl hq
+  unfold algMinFinderStep; intro q hq; dsimp only at hq
+  split_ifs at hq with h1 h2 <;> try exact Or.inl hq
+  exact (List.mem_cons.mp hq).elim (fun h ↦ Or.inr ⟨h, by simp_all⟩) Or.inl
 
 theorem algMinFinderRun_sound (samples : List X) :
     ∀ q ∈ (algMinFinderRun isStart localSearch isValid isDistinct kStar
@@ -1448,9 +1459,8 @@ theorem algMinFinderRun_sound (samples : List X) :
         refine ⟨hv, hmem.elim (fun h1 ↦ (algMinFinderStep_sound _ _ _ _ _ st s q h1).elim
           Or.inl (fun ⟨hq, _⟩ ↦ Or.inr ⟨s, List.mem_cons_self, hq⟩))
           (fun ⟨s', hs', hq⟩ ↦ Or.inr ⟨s', List.mem_cons_of_mem _ hs', hq⟩)⟩
-  intro q hq
-  obtain ⟨hv, hmem⟩ := hgen (algMinFinderInit X) samples (fun _ h ↦ by simp [algMinFinderInit] at h)
-    q hq
+  intro q hq; obtain ⟨hv, hmem⟩ := hgen (algMinFinderInit X) samples
+    (fun _ h ↦ by simp [algMinFinderInit] at h) q hq
   exact ⟨hv, hmem.resolve_left (by simp [algMinFinderInit])⟩
 
 end AlgMinFinderLemmas

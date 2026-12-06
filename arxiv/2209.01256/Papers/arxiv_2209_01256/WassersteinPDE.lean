@@ -19,11 +19,11 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 # First-Order Minimax Identity, Balanced Strategies, and Wasserstein PDE Operators
 
 This module formalizes the first-order minimax identity, balanced adversary
-strategies (`\label{rmk:balanced}`(i)), the Wasserstein PDE operators (`\label{eq:originalPDE}`,
-Remark 3.1(iii)), and the positive semidefinite diffusion covariances
-and Hamilton–Jacobi–Bellman trace representation (`\label{eq:wpde3}`, Remark 4.2) of Bayraktar,
-Ekren, and Zhang, *A PDE approach for regret bounds under partial monitoring* (`arXiv:2209.01256`),
-under standard Lean axioms.
+strategies (Remark 3.3(i)), the Wasserstein PDE operators (Eq. (3.7),
+Remark 3.3(iii)), and the positive semidefinite diffusion covariances
+and Hamilton–Jacobi–Bellman trace representation (Eq. (4.11), Remark 4.2) of Bayraktar,
+Ekren, and Zhang, *A PDE approach for regret bounds under partial monitoring* (`arXiv:2209.01256v1`,
+`arXiv:2209.01256`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ under standard Lean axioms.
   `Papers.arxiv_2209_01256.balanced_firstOrder_vanishes`,
   `Papers.arxiv_2209_01256.sup_firstOrderForm_pos_of_ne`,
   `Papers.arxiv_2209_01256.minimax_firstOrder_eq_zero`: balanced strategies
-  (`\label{rmk:balanced}`(i)) and characterization of the optimal forecaster law $b = D_m u$.
+  (Remark 3.3(i)) and characterization of the optimal forecaster law $b = D_m u$.
 - `Papers.arxiv_2209_01256.stepSecondMoment`,
   `Papers.arxiv_2209_01256.trace_mul_stepSecondMoment`,
   `Papers.arxiv_2209_01256.pdeGeneratorAt`,
@@ -41,36 +41,36 @@ under standard Lean axioms.
   `Papers.arxiv_2209_01256.pdeUpperOperator`,
   `Papers.arxiv_2209_01256.pdeOperator_le_pdeUpperOperator`,
   `lipschitz_pdeUpperOperator`: Wasserstein PDE operators and Lipschitz continuity (Remark
-  3.1(iii)).
+  3.3(iii)).
 - `Papers.arxiv_2209_01256.sigmaMat`,
   `Papers.arxiv_2209_01256.sigmaTildeMat`,
   `Papers.arxiv_2209_01256.sigmaMat_posSemidef`,
   `Papers.arxiv_2209_01256.sigmaTildeMat_posSemidef`,
   `Papers.arxiv_2209_01256.wassersteinHessian`,
   `Papers.arxiv_2209_01256.pdeGeneratorAt_eq_trace_wpde3`: positive semidefinite diffusion
-  matrices and Hamilton–Jacobi–Bellman trace equation (`\label{eq:wpde3}`, Remark 4.2).
+  matrices and Hamilton–Jacobi–Bellman trace equation (Eq. (4.11), Remark 4.2).
 
 ## Source correspondence
 
-- Sec. 3, Eq. `\label{eq:minimax}` & Rmk. `\label{rmk:balanced}`(i): `firstOrderForm`,
+- Sec. 3, Eq. (3.6) & Rmk. 3.3(i): `firstOrderForm`,
   `firstOrderForm_eq_minimax`, `IsBalancedAdv`, `balanced_firstOrder_vanishes`,
   `sup_firstOrderForm_pos_of_ne`, `minimax_firstOrder_eq_zero`.
-- Sec. 3, Eqs. `\label{eq:originalPDE}`, `\label{eq:originalPDEu}` &
-  Rmk. `\label{rmk:balanced}`(iii): `stepSecondMoment`, `trace_mul_stepSecondMoment`,
+- Sec. 3, Eqs. (3.7)–(3.8) &
+  Rmk. 3.3(iii): `stepSecondMoment`, `trace_mul_stepSecondMoment`,
   `pdeGeneratorAt`, `pdeOperator`, `pdeUpperOperator`, `pdeOperator_le_pdeUpperOperator`,
   `lipschitz_pdeUpperOperator`.
-- Sec. 4, Rmk. 4.2 (Eqs. `\label{eq:originalPDE2}`): `sigmaMat`,
+- Sec. 4, Rmk. 4.2 (Eqs. (4.10)–(4.11)): `sigmaMat`,
   `sigmaTildeMat`, `sigmaMat_posSemidef`, `sigmaTildeMat_posSemidef`, `wassersteinHessian`,
   `pdeGeneratorAt_eq_trace_wpde3`.
 
 ## Formalization Notes
 
-None (note that Remark 4.2 Eq. `\label{eq:wpde3}` is formalized directly with the exact
-$\hat{a}(i)$ and $\hat{a}(-i)$ weights of Eq. `\label{eq:originalPDEu}`, avoiding the typo
-in intermediate display Eq. `\label{eq:originalPDE2}`; see `Errata.lean`).
+None (note that Remark 4.2 Eq. (4.11) is formalized directly with the exact
+$\hat{a}(i)$ and $\hat{a}(-i)$ weights of Eq. (3.8), avoiding the omission
+in intermediate display Eq. (4.10); see `Errata.lean`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,8 +86,8 @@ private abbrev Mat (K : ℕ) : Type := Matrix (Fin K) (Fin K) ℝ
 section FirstOrderMinimax
 
 /-- First-order scaling coefficient $\sum_{i=1}^K b(i) (\hat{a}(-i)\mathcal{V}_{a,-i} -
-\hat{a}(i)\mathcal{V}_{a,i})^\top u_{\text{grad}}$ in Eq. `\label{eq:wpdeup}`. -/
-def firstOrderForm {K : ℕ} (u_grad : EuclideanSpace ℝ (Fin K))
+\hat{a}(i)\mathcal{V}_{a,i})^\top u_{\text{grad}}$ in Eq. (3.5). -/
+@[expose] def firstOrderForm {K : ℕ} (u_grad : EuclideanSpace ℝ (Fin K))
     (a : AdvDist K) (b : ForecasterDist K) : ℝ :=
   ∑ i : Fin K, b.1 i *
     (hatAdv a (i, false) * ⟪advMeanShiftNeg a i, u_grad⟫_ℝ -
@@ -105,7 +105,7 @@ private lemma inner_subsetVec_eq_sum {K : ℕ} (j : Finset (Fin K)) (u : E K) :
   simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, subsetVec_apply,
     mul_ite, mul_one, mul_zero, Finset.sum_ite_mem, Finset.univ_inter]
 
-/-- Equation `\label{eq:minimax}`: whenever $\sum_{i=1}^K u_{\text{grad}}(i) = 1$,
+/-- Equation (3.6): whenever $\sum_{i=1}^K u_{\text{grad}}(i) = 1$,
 $\sum_i b(i) (\hat{a}(-i)\mathcal{V}_{a,-i} - \hat{a}(i)\mathcal{V}_{a,i})^\top u_{\text{grad}}
 = \sum_{i=1}^K (u_{\text{grad}}(i) - b(i)) \hat{a}(i)$. -/
 theorem firstOrderForm_eq_minimax {K : ℕ} {u_grad : EuclideanSpace ℝ (Fin K)}
@@ -184,7 +184,7 @@ theorem firstOrderForm_eq_minimax {K : ℕ} {u_grad : EuclideanSpace ℝ (Fin K)
 
 /-- Remark 3.1(i): an adversary strategy $a \in \mathcal{P}(\{0,1\}^K)$
 is *balanced* if $\hat{a}(i) = \sum_{j : i \in j} a(j)$ is independent of $i \in [K]$. -/
-def IsBalancedAdv {K : ℕ} (a : AdvDist K) : Prop :=
+@[expose] def IsBalancedAdv {K : ℕ} (a : AdvDist K) : Prop :=
   ∃ c : ℝ, ∀ i : Fin K, hatAdv a (i, true) = c
 
 /-- Unfolding formula for `IsBalancedAdv`. -/
@@ -214,7 +214,7 @@ theorem firstOrderForm_self_eq_zero {K : ℕ} (a : AdvDist K) (b : ForecasterDis
 
 /-- If $b \neq u_{\text{grad}}$ on the simplex, there exists a pure adversary strategy
 $a = \delta_{\{i_0\}}$ giving a strictly positive first-order coefficient, causing the $\sqrt{T}$
-term in `\label{eq:wpdeup}` to explode as $T \to \infty$. -/
+term in Eq. (3.5) to explode as $T \to \infty$. -/
 theorem sup_firstOrderForm_pos_of_ne {K : ℕ} {u_grad : EuclideanSpace ℝ (Fin K)}
     (hsum : ∑ i : Fin K, u_grad i = 1) {b : ForecasterDist K}
     (hne : ∃ i : Fin K, b.1 i ≠ u_grad i) :
@@ -242,7 +242,7 @@ theorem sup_firstOrderForm_pos_of_ne {K : ℕ} {u_grad : EuclideanSpace ℝ (Fin
   · intro i _ hi; simp [hi]
   · intro hmem; exact (hmem (Finset.mem_univ i₀)).elim
 
-/-- Equation `\label{eq:minimax}`: for any simplex vector $u_{\text{grad}}$, the minimax value
+/-- Equation (3.6): for any simplex vector $u_{\text{grad}}$, the minimax value
 of the first-order term is $0$, attained uniquely at $b = u_{\text{grad}}$. -/
 theorem minimax_firstOrder_eq_zero {K : ℕ} (u_b : ForecasterDist K) :
     (⨅ b : ForecasterDist K, ⨆ a : AdvDist K, firstOrderForm (WithLp.toLp 2 u_b.1) a b) = 0 := by
@@ -288,8 +288,8 @@ section WassersteinPDEOperators
 /-- The second-moment matrix
 $M(i, a) := \sum_{j \subset [K]} a(j) (\mathbf{1}_{i \in j} e_{j^c} e_{j^c}^\top +
 \mathbf{1}_{i \notin j} e_j e_j^\top) \in \mathcal{S}_K$
-appearing in Eqs. `\label{eq:simplepde}`, and Lemma 5.1. -/
-def stepSecondMoment {K : ℕ} (i : Fin K) (a : AdvDist K) : Matrix (Fin K) (Fin K) ℝ :=
+appearing in Eq. (4.1) and Lemma 5.1. -/
+@[expose] def stepSecondMoment {K : ℕ} (i : Fin K) (a : AdvDist K) : Matrix (Fin K) (Fin K) ℝ :=
   ∑ j : Finset (Fin K), a.1 j •
     (if i ∈ j then
       Matrix.vecMulVec (subsetVec K (Finset.univ \ j)).ofLp
@@ -351,8 +351,8 @@ theorem trace_mul_stepSecondMoment {K : ℕ} (H : Matrix (Fin K) (Fin K) ℝ)
   split_ifs <;> exact trace_mul_vecMulVec H _
 
 /-- Generator term at action $i \in [K]$ and adversary law $a \in \mathcal{P}(\{0,1\}^K)$ in Eqs.
-`\label{eq:originalPDE}` and `\label{eq:originalPDEu}`. -/
-def pdeGeneratorAt {K : ℕ} (D2mm : Matrix (Fin K) (Fin K) ℝ)
+Eq. (3.7) and Eq. (3.8). -/
+@[expose] def pdeGeneratorAt {K : ℕ} (D2mm : Matrix (Fin K) (Fin K) ℝ)
     (DxDm : Matrix (Fin K) (Fin K) ℝ) (a : AdvDist K) (i : Fin K) : ℝ :=
   (1 / 2 : ℝ) *
     (hatAdv a (i, true) * dotProduct (advMeanShiftPos a i).ofLp
@@ -510,10 +510,10 @@ theorem pdeGeneratorAt_eq_secondOrder_sum {K : ℕ} (D2mm : Matrix (Fin K) (Fin 
       rw [← mul_assoc, mul_div_cancel₀ _ hy0]
   linarith [hsplit, hpos_tr, hneg_tr]
 
-/-- Nonlinear Hamiltonian of the limiting Wasserstein PDE `\label{eq:originalPDE}`:
+/-- Nonlinear Hamiltonian of the limiting Wasserstein PDE Eq. (3.7):
 $\sup_{a \in \mathcal{P}(\{0,1\}^K)} \sum_{i=1}^K u_i(t, m) \,
 \mathcal{G}(D^2_{mm} u, D_x D_m u; a, i)$. -/
-def pdeOperator {K : ℕ} (u_grad : EuclideanSpace ℝ (Fin K))
+@[expose] def pdeOperator {K : ℕ} (u_grad : EuclideanSpace ℝ (Fin K))
     (D2mm : Matrix (Fin K) (Fin K) ℝ) (DxDm : Matrix (Fin K) (Fin K) ℝ) : ℝ :=
   ⨆ a : AdvDist K, ∑ i : Fin K, u_grad i * pdeGeneratorAt D2mm DxDm a i
 
@@ -523,9 +523,9 @@ lemma pdeOperator_def {K : ℕ} (u_grad : EuclideanSpace ℝ (Fin K))
     pdeOperator u_grad D2mm DxDm =
       ⨆ a : AdvDist K, ∑ i : Fin K, u_grad i * pdeGeneratorAt D2mm DxDm a i := rfl
 
-/-- Upper-bounding Hamiltonian of Eq. `\label{eq:originalPDEu}` (Remark 3.1(iii)):
+/-- Upper-bounding Hamiltonian of Eq. (3.8) (Remark 3.1(iii)):
 $\sup_{i \in [K], a \in \mathcal{P}(\{0,1\}^K)} \mathcal{G}(D^2_{mm} u, D_x D_m u; a, i)$. -/
-def pdeUpperOperator {K : ℕ} (D2mm : Matrix (Fin K) (Fin K) ℝ)
+@[expose] def pdeUpperOperator {K : ℕ} (D2mm : Matrix (Fin K) (Fin K) ℝ)
     (DxDm : Matrix (Fin K) (Fin K) ℝ) : ℝ :=
   ⨆ p : Fin K × AdvDist K, pdeGeneratorAt D2mm DxDm p.2 p.1
 
@@ -717,7 +717,7 @@ private lemma bddAbove_pdeUpperOperator {K : ℕ} (D2mm DxDm : Mat K) :
 
 /-- Remark 3.1(iii): whenever $u_{\text{grad}}$ lies in the $K$-simplex,
 `pdeOperator u_grad D2mm DxDm ≤ pdeUpperOperator D2mm DxDm`, so every supersolution of
-`\label{eq:originalPDEu}` is a supersolution of `\label{eq:originalPDE}`. -/
+Eq. (3.8) is a supersolution of Eq. (3.7). -/
 theorem pdeOperator_le_pdeUpperOperator {K : ℕ} (hK : 0 < K)
     {u_grad : EuclideanSpace ℝ (Fin K)} (hnonneg : ∀ i : Fin K, 0 ≤ u_grad i)
     (hsum : ∑ i : Fin K, u_grad i = 1)
@@ -780,7 +780,7 @@ section Remark42HJB
 /-- Rank-two positive semidefinite matrix
 $\Sigma(i, a) := \hat{a}(i) \mathcal{V}_{a, i} \mathcal{V}_{a, i}^\top +
 \hat{a}(-i) \mathcal{V}_{a, -i} \mathcal{V}_{a, -i}^\top$ (Remark 4.2). -/
-def sigmaMat {K : ℕ} (i : Fin K) (a : AdvDist K) : Matrix (Fin K) (Fin K) ℝ :=
+@[expose] def sigmaMat {K : ℕ} (i : Fin K) (a : AdvDist K) : Matrix (Fin K) (Fin K) ℝ :=
   hatAdv a (i, true) •
     Matrix.vecMulVec (advMeanShiftPos a i).ofLp (advMeanShiftPos a i).ofLp +
   hatAdv a (i, false) •
@@ -796,7 +796,7 @@ lemma sigmaMat_def {K : ℕ} (i : Fin K) (a : AdvDist K) :
 
 /-- Conditional variance covariance matrix
 $\tilde{\Sigma}(i, a) := M(i, a) - \Sigma(i, a)$ (Remark 4.2). -/
-def sigmaTildeMat {K : ℕ} (i : Fin K) (a : AdvDist K) : Matrix (Fin K) (Fin K) ℝ :=
+@[expose] def sigmaTildeMat {K : ℕ} (i : Fin K) (a : AdvDist K) : Matrix (Fin K) (Fin K) ℝ :=
   stepSecondMoment i a - sigmaMat i a
 
 /-- Unfolding formula for `sigmaTildeMat`. -/
@@ -967,7 +967,7 @@ theorem sigmaTildeMat_posSemidef {K : ℕ} (i : Fin K) (a : AdvDist K) :
 
 /-- The Wasserstein Hessian $\mathcal{H} u(t, m) := \int D_x D_m u(t, m, x)\,dm(x) +
 \iint D^2_{mm} u(t, m, x, y)\,dm(x)\,dm(y)$ (Remark 4.2, line 765). -/
-def wassersteinHessian {K : ℕ} (DxDm : Matrix (Fin K) (Fin K) ℝ)
+@[expose] def wassersteinHessian {K : ℕ} (DxDm : Matrix (Fin K) (Fin K) ℝ)
     (D2mm : Matrix (Fin K) (Fin K) ℝ) : Matrix (Fin K) (Fin K) ℝ :=
   DxDm + D2mm
 
@@ -982,7 +982,7 @@ lemma wassersteinHessian_apply {K : ℕ} (DxDm : Matrix (Fin K) (Fin K) ℝ)
     (D2mm : Matrix (Fin K) (Fin K) ℝ) (p q : Fin K) :
     wassersteinHessian DxDm D2mm p q = DxDm p q + D2mm p q := rfl
 
-/-- Remark 4.2, Eq. `\label{eq:wpde3}`: Hamilton–Jacobi–Bellman trace representation
+/-- Remark 4.2, Eq. (4.11): Hamilton–Jacobi–Bellman trace representation
 $\mathcal{G}(D^2_{mm} u, D_x D_m u; a, i) =
 \frac{1}{2}\mathrm{Tr}(\mathcal{H} u \cdot \Sigma(i, a) + D_x D_m u \cdot \tilde{\Sigma}(i, a))$. -/
 theorem pdeGeneratorAt_eq_trace_wpde3 {K : ℕ} (D2mm : Matrix (Fin K) (Fin K) ℝ)

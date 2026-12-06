@@ -19,21 +19,21 @@ import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import Mathlib.Geometry.Manifold.Instances.Real
-import TauCeti.Analysis.SpecialFunctions.Hyperbolic
+import Papers.arxiv_2205_02042.ArcLength
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
 
 /-!
 # Boundary Positivity, Counterexample, and One-Manifold Path Classification
 
 Formalization of the topological and differential-geometric components of Section 3, Theorem
-3.4, Theorem `\label{reg}`, and Lemma `\label{cl}` of Dutta, Kumar, Deepmala, and Das
+3.4, Theorem 3.1, and Lemma 2.4 of Dutta, Kumar, Deepmala, and Das
 (`arXiv:2205.02042`):
 
-1. **Boundary positivity of bounded homotopy zero sequences**: for `v₀ ∈ interiorDomain ι` and
-   `Bornology.IsBounded (homotopyZeroSet A q v₀)`, any limit point `(v̄, μ̄)` of a sequence in
-   `homotopyZeroSet A q v₀` with `0 < μ̄` has strictly positive `x̄`, `w̄`, and `z̄₁` coordinates
-   (`limitPoint_pos_x_w_z1_of_isBounded`), and when `μ̄ = 1` also strictly positive `z̄₂`
-   coordinates (`limitPoint_mem_interiorDomain_of_one`), ruling out `frontierDomain ι × {1}`.
+1. **Boundary positivity of convergent homotopy zero sequences**: for `v₀ ∈ interiorDomain ι`,
+   any limit point `(v̄, μ̄)` of a sequence in `homotopyZeroSet A q v₀` with `0 < μ̄` has strictly
+   positive `x̄`, `w̄`, and `z̄₁` coordinates (`limitPoint_pos_x_w_z1`), and when `μ̄ = 1` also
+   strictly positive `z̄₂` coordinates (`limitPoint_mem_interiorDomain_of_one`), ruling out
+   `frontierDomain ι × {1}`.
 2. **Counterexample to unguarded Case (iii) of Theorem 3.4**: on `ι = Fin 1`,
    `m = 2`, `A = 1` (an `R₀`-tensor), and `q = 0`, an explicit interior initial point `v₀` admits
    a boundary zero `(v̄, 1 / 2) ∈ frontierDomain (Fin 1) × (0, 1)` with `z̄₂ = 0`
@@ -43,10 +43,11 @@ Formalization of the topological and differential-geometric components of Sectio
    zero locus is a connected, Hausdorff, second-countable `1`-dimensional `C^∞` manifold; ruling
    out `Circle` via the non-vanishing of `μ - 1` on `C \ {(v₀, 1)}` and the nontrivial initial
    `μ`-tangent derivative yields `Nonempty (C ≃ₜ ℝ)` and `Nonempty (C ≃ₜ Set.Ioo (0 : ℝ) 1)`.
-4. **Smooth parameterized homotopy curve**: an explicit `C^∞` injective curve
-   `γ : ℝ → StateSpace ι × ℝ` starting at `(v₀, 1)` with `γ '' [0, ∞) ⊆ homotopyCurve A q v₀`
-   and initial velocity matching `positivePredictorDirection A q v₀` (`(deriv γ 0).2 < 0` with
-   unit `ℓ²` norm), holding for `TauCeti.IsNullSet`-almost all `v₀ ∈ interiorDomain ι`
+4. **Global unit-speed arc-length parameterization**: a `C^∞` injective curve `(I, γ)` starting
+   at `(v₀, 1)` with `γ '' I` equal to `regularHomotopyComponent`,
+   `γ '' (I ∩ Set.Ici 0) = homotopyCurve A q v₀`, unit Euclidean `ℓ²` speed at every `s ∈ I`,
+   and initial velocity matching `positivePredictorDirection A q v₀`, holding for
+   `TauCeti.IsNullSet`-almost all `v₀ ∈ interiorDomain ι`
    (`exists_smooth_curve_in_regularHomotopyComponent`,
    `ae_isRegularValue_and_smooth_homotopyCurve`).
 -/
@@ -118,69 +119,45 @@ theorem tendsto_homotopyZeroSet_eq {m : ℕ} {ι : Type*} [Fintype ι] {A : (Fin
     rw [heq] at hlim
     exact tendsto_nhds_unique hlim (htend_μ.mul tendsto_const_nhds)
 
-/-- **Boundary positivity of bounded homotopy zero sequences**: for `v₀ ∈ interiorDomain ι`, if
-`homotopyZeroSet A q v₀` is bounded and a sequence `(v^k, μ^k) ∈ homotopyZeroSet A q v₀`
-converges to `(v̄, μ̄)` with `0 < μ̄`, then `0 < v̄.1 i`, `0 < v̄.2.1 i`, and `0 < v̄.2.2.1 i` for
-every `i : ι`. -/
-theorem limitPoint_pos_x_w_z1_of_isBounded {m : ℕ} {ι : Type*} [Fintype ι]
+/-- **Boundary positivity of convergent homotopy zero sequences**: for `v₀ ∈ interiorDomain ι`, if
+a sequence `(v^k, μ^k) ∈ homotopyZeroSet A q v₀` converges to `(v̄, μ̄)` with `0 < μ̄`, then
+`0 < v̄.1 i`, `0 < v̄.2.1 i`, and `0 < v̄.2.2.1 i` for every `i : ι`. -/
+theorem limitPoint_pos_x_w_z1 {m : ℕ} {ι : Type*} [Fintype ι]
     {A : (Fin m → ι) → ℝ} {q : ι → ℝ} {v₀ : StateSpace ι} (hv₀ : v₀ ∈ interiorDomain ι)
-    (hbdd : Bornology.IsBounded (homotopyZeroSet A q v₀)) {seq : ℕ → StateSpace ι × ℝ}
+    {seq : ℕ → StateSpace ι × ℝ}
     (hseq : ∀ k, seq k ∈ homotopyZeroSet A q v₀) {vBar : StateSpace ι} {muBar : ℝ}
     (htend : Tendsto seq atTop (𝓝 (vBar, muBar))) (hmuBar : 0 < muBar) :
     (∀ i, 0 < vBar.1 i) ∧ (∀ i, 0 < vBar.2.1 i) ∧ (∀ i, 0 < vBar.2.2.1 i) := by
   rcases mem_interiorDomain.mp hv₀ with ⟨hx₀, hw₀, hz₁₀, hz₂₀⟩
   rcases tendsto_homotopyZeroSet_eq hseq htend with ⟨hvBar_cl, heq_z₁x, heq_z₂w⟩
   rcases mem_closureDomain.mp hvBar_cl with ⟨hxBar, hwBar, hzBar₁, hzBar₂⟩
-  rcases hbdd.subset_closedBall (v₀, (1 : ℝ)) with ⟨R, hR⟩
-  let B : ℝ := max R 0 + ‖(v₀, (1 : ℝ))‖
-  let M : ℝ := B + 1
-  have hM_pos : 0 < M := by
-    have hR0 : 0 ≤ max R 0 := le_max_right R 0
-    have hn0 : 0 ≤ max ‖v₀‖ |(1 : ℝ)| := le_max_of_le_right (abs_nonneg _)
-    dsimp [M, B]; linarith
-  have hvBar_norm : ‖(vBar, muBar)‖ ≤ B :=
-    isClosed_le continuous_norm continuous_const |>.mem_of_tendsto htend
-      (Eventually.of_forall fun k ↦ by
-        have hd : dist (seq k) (v₀, (1 : ℝ)) ≤ R := Metric.mem_closedBall.mp (hR (hseq k))
-        rw [dist_eq_norm] at hd
-        calc
-          ‖seq k‖ = ‖(seq k - (v₀, (1 : ℝ))) + (v₀, (1 : ℝ))‖ := by abel_nf
-          _ ≤ ‖seq k - (v₀, (1 : ℝ))‖ + ‖(v₀, (1 : ℝ))‖ := norm_add_le _ _
-          _ ≤ max R 0 + ‖(v₀, (1 : ℝ))‖ := by linarith [le_max_left R 0])
-  have hxBar_lt : ∀ i, vBar.1 i < M := fun i ↦ by
-    have h1 : |vBar.1 i| ≤ B := (norm_le_pi_norm vBar.1 i).trans
-      ((norm_fst_le vBar).trans ((norm_fst_le (vBar, muBar)).trans hvBar_norm))
-    linarith [le_abs_self (vBar.1 i)]
-  have hzBar₁_lt : ∀ i, vBar.2.2.1 i < M := fun i ↦ by
-    have h1 : |vBar.2.2.1 i| ≤ B := (norm_le_pi_norm vBar.2.2.1 i).trans
-      ((norm_fst_le vBar.2.2).trans ((norm_snd_le vBar.2).trans
-        ((norm_snd_le vBar).trans ((norm_fst_le (vBar, muBar)).trans hvBar_norm))))
-    linarith [le_abs_self (vBar.2.2.1 i)]
-  have hzBar₂_lt : ∀ i, vBar.2.2.2 i < M := fun i ↦ by
-    have h1 : |vBar.2.2.2 i| ≤ B := (norm_le_pi_norm vBar.2.2.2 i).trans
-      ((norm_snd_le vBar.2.2).trans ((norm_snd_le vBar.2).trans
-        ((norm_snd_le vBar).trans ((norm_fst_le (vBar, muBar)).trans hvBar_norm))))
-    linarith [le_abs_self (vBar.2.2.2 i)]
+  have hmu_le : muBar ≤ 1 :=
+    le_of_tendsto (continuous_snd.continuousAt.tendsto.comp htend)
+      (Eventually.of_forall fun k ↦ ((mem_homotopyZeroSet A q v₀ (seq k)).mp (hseq k)).2.1.2)
   refine ⟨fun i ↦ ?_, fun i ↦ ?_, fun i ↦ ?_⟩
   · have hpos : 0 < vBar.2.2.1 i * vBar.1 i := by
       rw [heq_z₁x i]; exact mul_pos hmuBar (mul_pos (hz₁₀ i) (hx₀ i))
-    exact pos_of_mul_pos_right
-      (lt_of_lt_of_le hpos (mul_le_mul_of_nonneg_right (le_of_lt (hzBar₁_lt i)) (hxBar i)))
-      (le_of_lt hM_pos)
+    exact pos_of_mul_pos_right hpos (hzBar₁ i)
   · have hpos : 0 < (vBar.2.2.2 i + (1 - muBar) * vBar.1 i) * vBar.2.1 i := by
       rw [heq_z₂w i]; exact mul_pos hmuBar (mul_pos (hz₂₀ i) (hw₀ i))
-    have hcoeff : vBar.2.2.2 i + (1 - muBar) * vBar.1 i < 2 * M := by
-      have hterm : (1 - muBar) * vBar.1 i ≤ 1 * vBar.1 i :=
-        mul_le_mul_of_nonneg_right (by linarith) (hxBar i)
-      linarith [hzBar₂_lt i, hxBar_lt i]
-    exact pos_of_mul_pos_right
-      (lt_of_lt_of_le hpos (mul_le_mul_of_nonneg_right (le_of_lt hcoeff) (hwBar i)))
-      (by linarith)
+    have hcoeff_nn : 0 ≤ vBar.2.2.2 i + (1 - muBar) * vBar.1 i :=
+      add_nonneg (hzBar₂ i) (mul_nonneg (sub_nonneg.mpr hmu_le) (hxBar i))
+    exact pos_of_mul_pos_right hpos hcoeff_nn
   · have hpos : 0 < vBar.2.2.1 i * vBar.1 i := by
       rw [heq_z₁x i]; exact mul_pos hmuBar (mul_pos (hz₁₀ i) (hx₀ i))
-    exact pos_of_mul_pos_left
-      (lt_of_lt_of_le hpos (mul_le_mul_of_nonneg_left (le_of_lt (hxBar_lt i)) (hzBar₁ i)))
-      (le_of_lt hM_pos)
+    exact pos_of_mul_pos_left hpos (hxBar i)
+
+/-- **Boundary positivity of bounded homotopy zero sequences**: for `v₀ ∈ interiorDomain ι`, if
+`homotopyZeroSet A q v₀` is bounded and a sequence `(v^k, μ^k) ∈ homotopyZeroSet A q v₀`
+converges to `(v̄, μ̄)` with `0 < μ̄`, then `0 < v̄.1 i`, `0 < v̄.2.1 i`, and `0 < v̄.2.2.1 i` for
+every `i : ι`. -/
+theorem limitPoint_pos_x_w_z1_of_isBounded {m : ℕ} {ι : Type*} [Fintype ι]
+    {A : (Fin m → ι) → ℝ} {q : ι → ℝ} {v₀ : StateSpace ι} (hv₀ : v₀ ∈ interiorDomain ι)
+    (_hbdd : Bornology.IsBounded (homotopyZeroSet A q v₀)) {seq : ℕ → StateSpace ι × ℝ}
+    (hseq : ∀ k, seq k ∈ homotopyZeroSet A q v₀) {vBar : StateSpace ι} {muBar : ℝ}
+    (htend : Tendsto seq atTop (𝓝 (vBar, muBar))) (hmuBar : 0 < muBar) :
+    (∀ i, 0 < vBar.1 i) ∧ (∀ i, 0 < vBar.2.1 i) ∧ (∀ i, 0 < vBar.2.2.1 i) :=
+  limitPoint_pos_x_w_z1 hv₀ hseq htend hmuBar
 
 /-- When a convergent sequence in `homotopyZeroSet A q v₀` (assumed bounded) has limit
 `(v̄, 1)`, all four blocks of `v̄` are strictly positive (`v̄ ∈ interiorDomain ι`), ruling out
@@ -899,25 +876,32 @@ theorem nonempty_homeomorph_Ioo_regularHomotopyComponent (m : ℕ) {ι : Type*} 
   rcases nonempty_homeomorph_real_regularHomotopyComponent m A q hv₀ hreg with ⟨φ⟩
   exact ⟨φ.trans PaperLib.TopologicalSpace.homeomorphIooReal⟩
 
-/-- **Smooth parameterized homotopy curve with exact initial predictor tangent**: whenever
-`v₀ ∈ interiorDomain ι` and `0` is a regular value of `H_{v₀}` on `homotopyOpenDomain ι`,
-there exists a `C^∞` injective curve `γ : ℝ → StateSpace ι × ℝ` starting at `(v₀, 1)`, staying
-inside `homotopyOpenDomain ι ∩ H_{v₀}⁻¹(0)`, mapping `[0, ∞)` into `homotopyCurve A q v₀`, and
-having `deriv γ 0` equal to the unpacked unit predictor direction
-`positivePredictorDirection A q v₀`. -/
+/-- **Global arc-length homotopy parameterization with exact initial predictor tangent**:
+whenever `v₀ ∈ interiorDomain ι` and `0` is a regular value of `H_{v₀}` on `homotopyOpenDomain ι`,
+there exist an open interval `I ⊆ ℝ` containing `0` and a `C^∞` curve `γ : ℝ → StateSpace ι × ℝ`
+injective on `I`, starting at `(v₀, 1)` with velocity `positivePredictorDirection A q v₀`,
+globally parameterizing `regularHomotopyComponent m A q hv₀` on `I` and `homotopyCurve A q v₀` on
+`I ∩ Set.Ici 0`, and having unit Euclidean `ℓ²` speed at every `s ∈ I`. -/
 theorem exists_smooth_curve_in_regularHomotopyComponent_with_predictor (m : ℕ) {ι : Type*}
     [Fintype ι] [DecidableEq ι] (A : (Fin m → ι) → ℝ) (q : ι → ℝ) {v₀ : StateSpace ι}
     (hv₀ : v₀ ∈ interiorDomain ι)
     (hreg : TauCeti.IsRegularValue 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι)
       (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) 0) :
-    ∃ γ : ℝ → StateSpace ι × ℝ,
-      ContDiff ℝ ∞ γ ∧
+    ∃ (I : Set ℝ) (γ : ℝ → StateSpace ι × ℝ),
+      IsOpen I ∧
+      I.OrdConnected ∧
+      (0 : ℝ) ∈ I ∧
+      ContDiffOn ℝ ∞ γ I ∧
       γ 0 = (v₀, 1) ∧
-      Function.Injective γ ∧
-      (∀ t, (γ t).1 ∈ interiorDomain ι ∧ (γ t).2 ∈ Set.Ioo (0 : ℝ) 2 ∧
-        homotopyFun m A q (γ t).1 v₀ (γ t).2 = 0) ∧
-      γ '' Set.Ici 0 ⊆ homotopyCurve A q v₀ ∧
-      deriv γ 0 = unpackStateMu (positivePredictorDirection A q v₀) := by
+      Set.InjOn γ I ∧
+      (∀ s ∈ I, (γ s).1 ∈ interiorDomain ι ∧ (γ s).2 ∈ Set.Ioo (0 : ℝ) 2 ∧
+        homotopyFun m A q (γ s).1 v₀ (γ s).2 = 0) ∧
+      γ '' I = (fun z : RegularHomotopyLevel m A q v₀ ↦ z.1.1) ''
+        regularHomotopyComponent m A q hv₀ ∧
+      γ '' (I ∩ Set.Ici 0) = homotopyCurve A q v₀ ∧
+      deriv γ 0 = unpackStateMu (positivePredictorDirection A q v₀) ∧
+      ∀ s ∈ I, ∑ z : (Fin 4 × ι) ⊕ Unit,
+        (packStateMu (deriv γ s).1 (deriv γ s).2 z) ^ 2 = 1 := by
   let _ : ChartedSpace (Fin 1 → ℝ) (RegularHomotopyLevel m A q v₀) :=
     TauCeti.regularLevelChartedSpace
       (fun p _ ↦ (contMDiff_homotopyFun_slice m A q v₀ p).of_le (by simp))
@@ -925,312 +909,444 @@ theorem exists_smooth_curve_in_regularHomotopyComponent_with_predictor (m : ℕ)
   have : IsManifold 𝓘(ℝ, Fin 1 → ℝ) ∞ (RegularHomotopyLevel m A q v₀) :=
     TauCeti.isManifold_regularLevel (m := ∞) (by simp)
       (fun p _ ↦ contMDiff_homotopyFun_slice m A q v₀ p) hreg finrank_stateSpace_sub
-  let p₀ := regularHomotopyBasepoint m A q hv₀
-  have hrange :
-      (mfderiv 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, StateSpace ι × ℝ)
-        (Subtype.val : RegularHomotopyLevel m A q v₀ → homotopyOpenDomain ι) p₀).range =
-      (mfderiv 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι)
-        (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) p₀.1).ker :=
-    TauCeti.range_mfderiv_coe_regularLevel
-      (fun p _ ↦ (contMDiff_homotopyFun_slice m A q v₀ p).of_le (by simp))
-      hreg finrank_stateSpace_sub p₀
+  let U_C : TopologicalSpace.Opens (RegularHomotopyLevel m A q v₀) :=
+    ⟨regularHomotopyComponent m A q hv₀, isOpen_regularHomotopyComponent m A q hv₀ hreg⟩
+  let M := ↥U_C
+  let I₁ := 𝓘(ℝ, Fin 1 → ℝ)
+  let I_amb := 𝓘(ℝ, StateSpace ι × ℝ)
+  let p₀_lvl : RegularHomotopyLevel m A q v₀ := regularHomotopyBasepoint m A q hv₀
+  let p₀_M : M := ⟨p₀_lvl, basepoint_mem_regularHomotopyComponent m A q hv₀⟩
+  rcases nonempty_homeomorph_real_regularHomotopyComponent m A q hv₀ hreg with ⟨φ₀⟩
+  let ι_open : homotopyOpenDomain ι → StateSpace ι × ℝ := Subtype.val
+  let ι_lvl : RegularHomotopyLevel m A q v₀ → homotopyOpenDomain ι := Subtype.val
+  let ι_U : M → RegularHomotopyLevel m A q v₀ := Subtype.val
+  let ι_emb : M → StateSpace ι × ℝ := (ι_open ∘ ι_lvl) ∘ ι_U
+  have hsm : Manifold.IsSmoothEmbedding I₁ I_amb ∞ ι_lvl :=
+    TauCeti.isSmoothEmbedding_coe_regularLevel (m := ∞) (by simp)
+      (fun p _ ↦ contMDiff_homotopyFun_slice m A q v₀ p) hreg finrank_stateSpace_sub
+  have hι_lvl_cmd : ContMDiff I₁ I_amb ∞ ι_lvl := hsm.contMDiff
+  have hι_open_cmd : ContMDiff I_amb I_amb ∞ ι_open :=
+    contMDiff_subtype_val (U := homotopyOpenDomain ι) (n := ∞)
+  have hι_U_cmd : ContMDiff I₁ I₁ ∞ ι_U := contMDiff_subtype_val (U := U_C) (n := ∞)
+  have hι_emb_cmd : ContMDiff I₁ I_amb ∞ ι_emb :=
+    (hι_open_cmd.comp hι_lvl_cmd).comp hι_U_cmd
+  have hι_emb_inj : Function.Injective ι_emb := fun _ _ hxy ↦
+    Subtype.ext (Subtype.ext (Subtype.ext hxy))
+  have hmfderiv_ι_inj : ∀ x : M, Function.Injective (mfderiv I₁ I_amb ι_emb x) := by
+    intro x u₁ u₂ hu
+    have hcomp_apply : ∀ u, mfderiv I₁ I_amb ι_emb x u =
+        mfderiv I₁ I_amb ι_lvl x.1 (mfderiv I₁ I₁ ι_U x u) := fun u ↦ by
+      change mfderiv I₁ I_amb (ι_open ∘ (ι_lvl ∘ ι_U)) x u = _
+      rw [TauCeti.Manifold.mfderiv_subtype_val_comp_apply (U := homotopyOpenDomain ι)
+        (f := ι_lvl ∘ ι_U) u]
+      rw [mfderiv_comp x (hι_lvl_cmd.mdifferentiable (by simp) x.1)
+        (hι_U_cmd.mdifferentiable (by simp) x)]
+      rfl
+    rw [hcomp_apply, hcomp_apply] at hu
+    exact TauCeti.Manifold.mfderiv_subtype_val_injective x
+      (hsm.isImmersion.mfderiv_injective (by simp) x.1 hu)
+  let φ_M : M ≃ₜ ℝ := φ₀
+  rcases exists_unitSpeed_curve_of_homeomorph_real (M := M) φ_M ι_emb hι_emb_cmd hmfderiv_ι_inj
+      p₀_M with
+    ⟨I₀, γ_M0, hI₀_open, hI₀_ord, h0_I₀, hγ_M0_cmd, hγ_M0_0, hγ_M0_surj, hγ_M0_inj,
+      hγ_range0, hγ_speed0⟩
+  let γ₀ : ℝ → StateSpace ι × ℝ := ι_emb ∘ γ_M0
+  have hrange_ker : ∀ w ∈ (mfderiv I₁ I_amb ι_emb p₀_M).range,
+      fderiv ℝ (fun p : StateSpace ι × ℝ ↦ homotopyFun m A q p.1 v₀ p.2) (v₀, 1) w = 0 := by
+    rintro w ⟨ξ, rfl⟩
+    have hrange :
+        (mfderiv I₁ I_amb ι_lvl p₀_lvl).range =
+        (mfderiv I_amb (𝓘(ℝ, StateSpace ι))
+          (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) p₀_lvl.1).ker :=
+      TauCeti.range_mfderiv_coe_regularLevel
+        (fun p _ ↦ (contMDiff_homotopyFun_slice m A q v₀ p).of_le (by simp))
+        hreg finrank_stateSpace_sub p₀_lvl
+    have hw_eq : mfderiv I₁ I_amb ι_emb p₀_M ξ =
+        mfderiv I₁ I_amb ι_lvl p₀_lvl (mfderiv I₁ I₁ ι_U p₀_M ξ) := by
+      change mfderiv I₁ I_amb (ι_open ∘ (ι_lvl ∘ ι_U)) p₀_M ξ = _
+      rw [TauCeti.Manifold.mfderiv_subtype_val_comp_apply (U := homotopyOpenDomain ι)
+        (f := ι_lvl ∘ ι_U) ξ]
+      rw [mfderiv_comp p₀_M (hι_lvl_cmd.mdifferentiable (by simp) p₀_lvl)
+        (hι_U_cmd.mdifferentiable (by simp) p₀_M)]
+      rfl
+    have hw_mem : mfderiv I₁ I_amb ι_emb p₀_M ξ ∈
+        (mfderiv I_amb (𝓘(ℝ, StateSpace ι))
+          (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) p₀_lvl.1).ker := by
+      rw [← hrange]
+      exact ⟨mfderiv I₁ I₁ ι_U p₀_M ξ, hw_eq.symm⟩
+    let v_w : TangentSpace I_amb p₀_lvl.1 := mfderiv I₁ I_amb ι_emb p₀_M ξ
+    have hw_ker : mfderiv I_amb (𝓘(ℝ, StateSpace ι))
+        ((fun p : StateSpace ι × ℝ ↦ homotopyFun m A q p.1 v₀ p.2) ∘ Subtype.val) p₀_lvl.1
+        v_w = 0 := hw_mem
+    rw [TauCeti.Manifold.mfderiv_comp_subtype_val_apply, mfderiv_eq_fderiv] at hw_ker
+    exact hw_ker
   let v_tan_vec : StateSpace ι × ℝ :=
     ((fun i ↦ initialTangentVec A q v₀ (0, i), fun i ↦ initialTangentVec A q v₀ (1, i),
       fun i ↦ initialTangentVec A q v₀ (2, i), fun i ↦ initialTangentVec A q v₀ (3, i)),
      (-1 : ℝ))
-  let v_tan : TangentSpace 𝓘(ℝ, StateSpace ι × ℝ) p₀.1 := v_tan_vec
-  have hv_ker : v_tan ∈
-      (mfderiv 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι)
-        (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) p₀.1).ker := by
-    rw [LinearMap.mem_ker]
-    change mfderiv 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι)
-      ((fun p : StateSpace ι × ℝ ↦ homotopyFun m A q p.1 v₀ p.2) ∘ Subtype.val) p₀.1 v_tan = 0
-    rw [TauCeti.Manifold.mfderiv_comp_subtype_val_apply, mfderiv_eq_fderiv]
-    exact fderiv_homotopyFun_slice_initialTangent_eq_zero m A q hv₀
-  have hv_range : v_tan ∈
-      (mfderiv 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, StateSpace ι × ℝ)
-        (Subtype.val : RegularHomotopyLevel m A q v₀ → homotopyOpenDomain ι) p₀).range := by
-    rw [hrange]
-    exact hv_ker
-  rcases hv_range with ⟨w, hw⟩
-  let e := chartAt (Fin 1 → ℝ) p₀
-  have hp₀_src : p₀ ∈ e.source := mem_chart_source (Fin 1 → ℝ) p₀
-  have he_md : MDifferentiableAt 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, Fin 1 → ℝ) e p₀ :=
-    ((contMDiffOn_chart (I := 𝓘(ℝ, Fin 1 → ℝ)) (x := p₀) (n := ∞)).mdifferentiableOn
-      (by simp)).mdifferentiableAt (e.open_source.mem_nhds hp₀_src)
-  have he_symm_md : MDifferentiableAt 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, Fin 1 → ℝ) e.symm (e p₀) :=
-    ((contMDiffOn_chart_symm (I := 𝓘(ℝ, Fin 1 → ℝ)) (x := p₀) (n := ∞)).mdifferentiableOn
-      (by simp)).mdifferentiableAt (e.open_target.mem_nhds (e.map_source hp₀_src))
-  have hleft_inv_w :
-      (mfderiv 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, Fin 1 → ℝ) e.symm (e p₀))
-        ((mfderiv 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, Fin 1 → ℝ) e p₀) w) = w := by
-    have hev_id : (e.symm ∘ e) =ᶠ[𝓝 p₀] id := by
-      filter_upwards [e.open_source.mem_nhds hp₀_src] with x hx
-      exact e.left_inv hx
-    have hcomp := mfderiv_comp p₀ he_symm_md he_md
-    rw [← ContinuousLinearMap.comp_apply, ← hcomp, hev_id.mfderiv_eq, mfderiv_id]
-    rfl
-  let v : Fin 1 → ℝ := (mfderiv 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, Fin 1 → ℝ) e p₀) w
-  rcases Metric.mem_nhds_iff.mp (e.open_target.mem_nhds (e.map_source hp₀_src)) with
-    ⟨r, hr_pos, hr_sub⟩
-  have hv_ne : v ≠ 0 := by
-    intro hv0
-    have hw0 : w = 0 := by
-      rw [← hleft_inv_w]
-      change (mfderiv 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, Fin 1 → ℝ) e.symm (e p₀)) v = 0
-      rw [hv0]
-      exact map_zero _
-    rw [hw0, map_zero] at hw
-    have h2 : (0 : ℝ) = -1 := congrArg Prod.snd hw
-    linarith
-  have hwnorm_pos : 0 < ‖v‖ := norm_pos_iff.mpr hv_ne
-  let δ : ℝ := r / (2 * ‖v‖)
-  have hδ_pos : 0 < δ := by positivity
-  have hmem_ball : ∀ s ∈ Set.Ioo (-δ) δ, e p₀ + s • v ∈ e.target := fun s hs ↦ hr_sub <| by
-    rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs]
-    have habs : |s| < δ := abs_lt.mpr hs
-    calc |s| * ‖v‖ < δ * ‖v‖ := mul_lt_mul_of_pos_right habs hwnorm_pos
-      _ = r / 2 := by
-          dsimp [δ]; ring_nf; rw [mul_assoc r ‖v‖, mul_inv_cancel₀ hwnorm_pos.ne', mul_one]
-      _ < r := by linarith
-  let ι_open : homotopyOpenDomain ι → StateSpace ι × ℝ := Subtype.val
-  let ι_lvl : RegularHomotopyLevel m A q v₀ → homotopyOpenDomain ι := Subtype.val
-  let F : (Fin 1 → ℝ) → StateSpace ι × ℝ := (ι_open ∘ ι_lvl) ∘ e.symm
-  have hsm : Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, StateSpace ι × ℝ) ∞ ι_lvl :=
-    TauCeti.isSmoothEmbedding_coe_regularLevel (m := ∞) (by simp)
-      (fun p _ ↦ contMDiff_homotopyFun_slice m A q v₀ p) hreg finrank_stateSpace_sub
-  have hι_open_md :
-      MDifferentiableAt 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι × ℝ) ι_open p₀.1 :=
-    (contMDiff_subtype_val (U := homotopyOpenDomain ι) (n := ∞)).mdifferentiable (by simp) p₀.1
-  have hι_lvl_md : MDifferentiableAt 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, StateSpace ι × ℝ) ι_lvl p₀ :=
-    hsm.contMDiff.mdifferentiable (by simp) p₀
-  have hcomp_md : MDifferentiableAt 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, StateSpace ι × ℝ) F (e p₀) := by
-    have hι_full_md : MDifferentiableAt 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, StateSpace ι × ℝ)
-        (ι_open ∘ ι_lvl) (e.symm (e p₀)) := by
-      rw [e.left_inv hp₀_src]
-      exact hι_open_md.comp p₀ hι_lvl_md
-    exact hι_full_md.comp (e p₀) he_symm_md
-  have hcomp_diff : DifferentiableAt ℝ F (e p₀) := hcomp_md.differentiableAt
-  have hfderiv_v : fderiv ℝ F (e p₀) v = v_tan_vec := by
-    have hfd_eq : fderiv ℝ F (e p₀) v =
-        mfderiv 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, StateSpace ι × ℝ) F (e p₀) v := by
-      rw [mfderiv_eq_fderiv]; rfl
-    rw [hfd_eq]
-    change mfderiv 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, StateSpace ι × ℝ)
-      (ι_open ∘ (ι_lvl ∘ e.symm)) (e p₀) v = v_tan
-    rw [TauCeti.Manifold.mfderiv_subtype_val_comp_apply (U := homotopyOpenDomain ι)
-      (f := ι_lvl ∘ e.symm) v]
-    have h1 : MDifferentiableAt 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, StateSpace ι × ℝ)
-        ι_lvl (e.symm (e p₀)) := by
-      rw [e.left_inv hp₀_src]; exact hι_lvl_md
-    rw [mfderiv_comp (e p₀) h1 he_symm_md, ContinuousLinearMap.comp_apply,
-      hleft_inv_w, e.left_inv hp₀_src]
-    exact hw
-  let g : ℝ → ℝ := fun s ↦ (F (e p₀ + s • v)).2
-  have hg0 : g 0 = 1 := by
-    dsimp [g, F]
-    rw [zero_smul, add_zero]
-    change ((e.symm (e p₀) : RegularHomotopyLevel m A q v₀).1.1.2 : ℝ) = 1
-    rw [e.left_inv hp₀_src]
-    rfl
-  have hg_deriv : HasDerivAt g (-1) 0 := by
-    have hcomp_fd0 : HasFDerivAt F (fderiv ℝ F (e p₀)) (e p₀ + (0 : ℝ) • v) := by
-      simpa only [zero_smul, add_zero] using hcomp_diff.hasFDerivAt
-    have hline : HasDerivAt (fun s : ℝ ↦ e p₀ + s • v) v 0 := by
-      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add (e p₀)
-    have hcomp_line : HasDerivAt (F ∘ fun s : ℝ ↦ e p₀ + s • v) (fderiv ℝ F (e p₀) v) 0 :=
-      hcomp_fd0.comp_hasDerivAt 0 hline
-    let proj2 : StateSpace ι × ℝ →L[ℝ] ℝ := ContinuousLinearMap.snd ℝ (StateSpace ι) ℝ
-    have hchain : HasDerivAt g (proj2 (fderiv ℝ F (e p₀) v)) 0 :=
-      proj2.hasFDerivAt.comp_hasDerivAt 0 hcomp_line
-    rw [hfderiv_v] at hchain
-    exact hchain
-  have hev_lt : ∀ᶠ s in 𝓝[≠] (0 : ℝ), s⁻¹ • (g s - g 0) < 0 := by
-    simpa only [zero_add] using
-      hg_deriv.tendsto_slope_zero.eventually (gt_mem_nhds (by norm_num : (-1 : ℝ) < 0))
-  rcases Metric.mem_nhdsWithin_iff.mp (nhdsGT_le_nhdsNE 0 hev_lt) with ⟨ε, hε_pos, hε_sub⟩
-  let δ' : ℝ := min (δ / 2) (ε / 2)
-  have hδ'_pos : 0 < δ' := lt_min (half_pos hδ_pos) (half_pos hε_pos)
-  have hδ'_lt_δ : δ' < δ := lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδ_pos)
-  have hδ'_lt_ε : δ' < ε := lt_of_le_of_lt (min_le_right _ _) (half_lt_self hε_pos)
-  let c : ℝ := (δ' * initialPredictorNorm A q v₀)⁻¹
-  have hc_pos : 0 < c := inv_pos.mpr (mul_pos hδ'_pos (initialPredictorNorm_pos A q v₀))
-  let φ : ℝ → Fin 1 → ℝ := fun t ↦ e p₀ + (δ' * Real.tanh (c * t)) • v
-  let γ : ℝ → StateSpace ι × ℝ := F ∘ φ
-  have hφ_target : ∀ t : ℝ, φ t ∈ e.target := fun t ↦ by
-    refine hmem_ball (δ' * Real.tanh (c * t)) ?_
-    have habs : |δ' * Real.tanh (c * t)| < δ := by
-      rw [abs_mul, abs_of_pos hδ'_pos]
-      calc δ' * |Real.tanh (c * t)|
-          ≤ δ' * 1 := mul_le_mul_of_nonneg_left (Real.abs_tanh_lt_one (c * t)).le hδ'_pos.le
-        _ = δ' := mul_one δ'
-        _ < δ := hδ'_lt_δ
-    exact abs_lt.mp habs
-  have hφ_cd : ContDiff ℝ ∞ φ :=
-    contDiff_const.add
-      ((contDiff_const.mul (Real.contDiff_tanh.comp (contDiff_const.mul contDiff_id))).smul
-        contDiff_const)
-  have hF_cdOn : ContDiffOn ℝ ∞ F e.target := by
-    have hι_full_cmd :
-        ContMDiff 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, StateSpace ι × ℝ) ∞ (ι_open ∘ ι_lvl) :=
-      (contMDiff_subtype_val (U := homotopyOpenDomain ι) (n := ∞)).comp hsm.contMDiff
-    have hF_cmdOn : ContMDiffOn 𝓘(ℝ, Fin 1 → ℝ) 𝓘(ℝ, StateSpace ι × ℝ) ∞ F e.target :=
-      hι_full_cmd.comp_contMDiffOn
-        (contMDiffOn_chart_symm (I := 𝓘(ℝ, Fin 1 → ℝ)) (x := p₀) (n := ∞))
-    exact contMDiffOn_iff_contDiffOn.mp hF_cmdOn
-  have hγ_cd : ContDiff ℝ ∞ γ := hF_cdOn.comp_contDiff hφ_cd hφ_target
-  have hγ0 : γ 0 = (v₀, 1) := by
-    dsimp [γ, F, φ]
-    rw [mul_zero, Real.tanh_zero, mul_zero, zero_smul, add_zero]
-    change ((e.symm (e p₀) : RegularHomotopyLevel m A q v₀).1.1) = (v₀, 1)
-    rw [e.left_inv hp₀_src]
-    rfl
-  have hγ_inj : Function.Injective γ := by
-    intro t₁ t₂ ht
-    have h1 : e.symm (φ t₁) = e.symm (φ t₂) := Subtype.ext (Subtype.ext ht)
-    have h2 : φ t₁ = φ t₂ := by
-      have he1 := congrArg e h1
-      rwa [e.right_inv (hφ_target t₁), e.right_inv (hφ_target t₂)] at he1
-    have h3 : (δ' * Real.tanh (c * t₁)) • v = (δ' * Real.tanh (c * t₂)) • v :=
-      add_left_cancel h2
-    have h4 : δ' * Real.tanh (c * t₁) = δ' * Real.tanh (c * t₂) :=
-      smul_left_injective ℝ hv_ne h3
-    have h5 : Real.tanh (c * t₁) = Real.tanh (c * t₂) :=
-      mul_left_cancel₀ hδ'_pos.ne' h4
-    exact mul_left_cancel₀ hc_pos.ne' (Real.tanh_strictMono.injective h5)
-  have hγ_mem : ∀ t : ℝ,
-      (γ t).1 ∈ interiorDomain ι ∧ (γ t).2 ∈ Set.Ioo (0 : ℝ) 2 ∧
-        homotopyFun m A q (γ t).1 v₀ (γ t).2 = 0 := fun t ↦
-    ⟨(e.symm (φ t)).1.2.1, (e.symm (φ t)).1.2.2, (e.symm (φ t)).2⟩
-  have hμ_le_one : ∀ t : ℝ, 0 ≤ t → (γ t).2 ≤ 1 := by
-    intro t ht
-    rcases eq_or_lt_of_le ht with rfl | ht_pos
-    · rw [hγ0]
-    · have hct_pos : 0 < c * t := mul_pos hc_pos ht_pos
-      have htanh_pos : 0 < Real.tanh (c * t) := by
-        rw [← Real.tanh_zero]
-        exact Real.tanh_strictMono hct_pos
-      have htanh_lt : Real.tanh (c * t) < 1 := Real.tanh_lt_one (c * t)
-      let s := δ' * Real.tanh (c * t)
-      have hs_pos : 0 < s := mul_pos hδ'_pos htanh_pos
-      have hs_lt : s < δ' := by
-        calc s = δ' * Real.tanh (c * t) := rfl
-          _ < δ' * 1 := mul_lt_mul_of_pos_left htanh_lt hδ'_pos
-          _ = δ' := mul_one δ'
-      have hs_mem : s ∈ Metric.ball (0 : ℝ) ε ∩ Set.Ioi 0 := by
-        refine ⟨?_, hs_pos⟩
-        rw [Metric.mem_ball, dist_zero_right, Real.norm_of_nonneg hs_pos.le]
-        exact lt_trans hs_lt hδ'_lt_ε
-      have hslope : s⁻¹ • (g s - g 0) < 0 := hε_sub hs_mem
-      rw [smul_eq_mul] at hslope
-      have hdiff : g s - g 0 < 0 := neg_of_mul_neg_right hslope (inv_nonneg.mpr hs_pos.le)
-      change g s ≤ 1
-      linarith [hg0]
-  have hγ_curve : γ '' Set.Ici 0 ⊆ homotopyCurve A q v₀ := by
-    have hsub_zero : γ '' Set.Ici 0 ⊆ homotopyZeroSet A q v₀ := by
-      rintro _ ⟨t, ht, rfl⟩
-      rw [mem_homotopyZeroSet]
-      exact ⟨(hγ_mem t).1, ⟨(hγ_mem t).2.1.1, hμ_le_one t ht⟩, (hγ_mem t).2.2⟩
-    have hconn : IsConnected (γ '' Set.Ici 0) :=
-      isConnected_Ici.image γ hγ_cd.continuous.continuousOn
-    exact hconn.isPreconnected.subset_connectedComponentIn
-      ⟨0, Set.mem_Ici.mpr le_rfl, hγ0⟩ hsub_zero
-  have hγ_deriv : deriv γ 0 = unpackStateMu (positivePredictorDirection A q v₀) := by
-    have htanh0 : HasDerivAt (fun t : ℝ ↦ δ' * Real.tanh (c * t)) (δ' * c) 0 := by
-      have hlin : HasDerivAt (fun t : ℝ ↦ c * t) c 0 := by
-        simpa using (hasDerivAt_id (0 : ℝ)).const_mul c
-      have htanh00 : HasDerivAt Real.tanh 1 0 := by
-        have h := Real.hasDerivAt_tanh 0
-        rw [Real.cosh_zero, one_pow, div_one] at h
-        exact h
-      have htanh_at : HasDerivAt Real.tanh 1 (c * 0) := by
-        rw [mul_zero]; exact htanh00
-      have hcomp : HasDerivAt (fun t : ℝ ↦ Real.tanh (c * t)) (1 * c) 0 :=
-        htanh_at.comp (0 : ℝ) hlin
-      rw [one_mul] at hcomp
-      exact hcomp.const_mul δ'
-    have hφ0 : HasDerivAt φ ((δ' * c) • v) 0 := by
-      simpa [φ] using (htanh0.smul_const v).const_add (e p₀)
-    have hφ0_eq : φ 0 = e p₀ := by dsimp [φ]; simp [Real.tanh_zero]
-    have hF0 : HasFDerivAt F (fderiv ℝ F (e p₀)) (φ 0) := hφ0_eq ▸ hcomp_diff.hasFDerivAt
-    have hγ0_deriv : HasDerivAt γ (fderiv ℝ F (e p₀) ((δ' * c) • v)) 0 :=
-      hF0.comp_hasDerivAt 0 hφ0
-    rw [hγ0_deriv.deriv, map_smul, hfderiv_v]
-    have hscale : δ' * c = (initialPredictorNorm A q v₀)⁻¹ := by
-      dsimp [c]
-      field_simp [hδ'_pos.ne', initialPredictorNorm_ne_zero A q v₀]
-    rw [hscale]
-    have hpack :
-        packStateMu ((initialPredictorNorm A q v₀)⁻¹ • v_tan_vec).1
-          ((initialPredictorNorm A q v₀)⁻¹ • v_tan_vec).2 =
-          positivePredictorDirection A q v₀ := by
+  have hker_line : ∀ u : StateSpace ι × ℝ,
+      fderiv ℝ (fun p : StateSpace ι × ℝ ↦ homotopyFun m A q p.1 v₀ p.2) (v₀, 1) u = 0 →
+      u = (-u.2) • v_tan_vec := by
+    intro u hu
+    let d : StateSpace ι × ℝ := u + u.2 • v_tan_vec
+    have hd_mu : d.2 = 0 := by dsimp [d, v_tan_vec]; ring
+    have hd_ker : fderiv ℝ (fun p : StateSpace ι × ℝ ↦ homotopyFun m A q p.1 v₀ p.2) (v₀, 1) d =
+        0 := by
+      dsimp [d]
+      rw [map_add, map_smul, hu, fderiv_homotopyFun_slice_initialTangent_eq_zero m A q hv₀,
+        smul_zero, add_zero]
+    rw [fderiv_homotopyFun_slice_at_one, hd_mu] at hd_ker
+    simp only [zero_smul, zero_mul, sub_zero, add_zero] at hd_ker
+    rcases mem_interiorDomain.mp hv₀ with ⟨hx₀, hw₀_int, _, _⟩
+    have hd1 : (u + u.2 • v_tan_vec).1.1 = 0 := congrArg Prod.fst hd_ker
+    have hd21 : (u + u.2 • v_tan_vec).1.2.1 = 0 := congrArg (fun p ↦ p.2.2.2) hd_ker
+    have hd221 : (u + u.2 • v_tan_vec).1.2.2.1 = 0 := funext fun i ↦ by
+      have hi : v₀.2.2.1 i * (u + u.2 • v_tan_vec).1.1 i +
+          v₀.1 i * (u + u.2 • v_tan_vec).1.2.2.1 i = 0 :=
+        congrFun (congrArg (fun p ↦ p.2.1) hd_ker) i
+      rw [hd1, Pi.zero_apply, mul_zero, zero_add] at hi
+      exact (mul_eq_zero.mp hi).resolve_left (hx₀ i).ne'
+    have hd222 : (u + u.2 • v_tan_vec).1.2.2.2 = 0 := funext fun i ↦ by
+      have hi : v₀.2.2.2 i * (u + u.2 • v_tan_vec).1.2.1 i +
+          v₀.2.1 i * (u + u.2 • v_tan_vec).1.2.2.2 i = 0 :=
+        congrFun (congrArg (fun p ↦ p.2.2.1) hd_ker) i
+      rw [hd21, Pi.zero_apply, mul_zero, zero_add] at hi
+      exact (mul_eq_zero.mp hi).resolve_left (hw₀_int i).ne'
+    have hd0 : d = 0 := by
+      ext i
+      · exact congrFun hd1 i
+      · exact congrFun hd21 i
+      · exact congrFun hd221 i
+      · exact congrFun hd222 i
+      · exact hd_mu
+    dsimp [d] at hd0
+    exact eq_neg_of_add_eq_zero_left hd0 |>.trans (by rw [neg_smul])
+  have hderiv0_ker :
+      fderiv ℝ (fun p : StateSpace ι × ℝ ↦ homotopyFun m A q p.1 v₀ p.2) (v₀, 1)
+        (deriv γ₀ 0) = 0 := by
+    have hr := hγ_range0 0 h0_I₀
+    rw [hγ_M0_0] at hr
+    exact hrange_ker (deriv γ₀ 0) hr
+  have hderiv0_ne : deriv γ₀ 0 ≠ 0 := by
+    intro h0
+    have hs := hγ_speed0 0 h0_I₀
+    change ∑ z : (Fin 4 × ι) ⊕ Unit, (packStateMu (deriv γ₀ 0).1 (deriv γ₀ 0).2 z) ^ 2 = 1 at hs
+    rw [h0] at hs
+    have hpack0 : ∀ z, packStateMu (0 : StateSpace ι) (0 : ℝ) z = 0 := fun z ↦ by
+      rcases z with ⟨a, i⟩ | ⟨⟩
+      · simp only [packStateMu_inl]; fin_cases a <;> rfl
+      · simp only [packStateMu_inr]
+    simp [hpack0] at hs
+  have hderiv0_mu_ne : (deriv γ₀ 0).2 ≠ 0 := fun h ↦ by
+    have h0 := hker_line (deriv γ₀ 0) hderiv0_ker
+    rw [h, neg_zero, zero_smul] at h0
+    exact hderiv0_ne h0
+  have hex_oriented : ∃ (I : Set ℝ) (γ_M : ℝ → M),
+      IsOpen I ∧
+      I.OrdConnected ∧
+      (0 : ℝ) ∈ I ∧
+      ContMDiffOn 𝓘(ℝ, ℝ) I₁ ∞ γ_M I ∧
+      γ_M 0 = p₀_M ∧
+      γ_M '' I = Set.univ ∧
+      Set.InjOn γ_M I ∧
+      (deriv (ι_emb ∘ γ_M) 0).2 < 0 ∧
+      fderiv ℝ (fun p : StateSpace ι × ℝ ↦ homotopyFun m A q p.1 v₀ p.2) (v₀, 1)
+        (deriv (ι_emb ∘ γ_M) 0) = 0 ∧
+      ∀ s ∈ I, ∑ z : (Fin 4 × ι) ⊕ Unit,
+        (packStateMu (deriv (ι_emb ∘ γ_M) s).1 (deriv (ι_emb ∘ γ_M) s).2 z) ^ 2 = 1 := by
+    by_cases hneg : (deriv γ₀ 0).2 < 0
+    · exact ⟨I₀, γ_M0, hI₀_open, hI₀_ord, h0_I₀, hγ_M0_cmd, hγ_M0_0, hγ_M0_surj,
+        hγ_M0_inj, hneg, hderiv0_ker, hγ_speed0⟩
+    · have hpos : 0 < (deriv γ₀ 0).2 := lt_of_le_of_ne (not_lt.mp hneg) hderiv0_mu_ne.symm
+      have hγ₀_cdOn : ContDiffOn ℝ ∞ γ₀ I₀ :=
+        contMDiffOn_iff_contDiffOn.mp (hι_emb_cmd.comp_contMDiffOn hγ_M0_cmd)
+      have hderiv_neg : ∀ s ∈ Neg.neg ⁻¹' I₀,
+          deriv (fun t ↦ γ₀ (-t)) s = -deriv γ₀ (-s) := fun s hs ↦ by
+        have hdiff : DifferentiableAt ℝ γ₀ (-s) :=
+          (hγ₀_cdOn.differentiableOn (by simp) (-s) hs).differentiableAt
+            (hI₀_open.mem_nhds hs)
+        have hcomp_d : HasDerivAt (fun t ↦ γ₀ (-t))
+            ((ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (deriv γ₀ (-s))) (-1)) s :=
+          hdiff.hasDerivAt.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_neg s)
+        simpa using hcomp_d.deriv
+      refine ⟨Neg.neg ⁻¹' I₀, fun s ↦ γ_M0 (-s), hI₀_open.preimage continuous_neg, ?_,
+        by simpa using h0_I₀,
+        hγ_M0_cmd.comp contDiff_neg.contMDiff.contMDiffOn (fun _ hs ↦ hs),
+        by simpa using hγ_M0_0, ?_, fun a ha b hb h ↦ neg_inj.mp (hγ_M0_inj ha hb h), ?_, ?_, ?_⟩
+      · exact ⟨fun a ha b hb x hx ↦ hI₀_ord.out hb ha ⟨neg_le_neg hx.2, neg_le_neg hx.1⟩⟩
+      · ext x
+        simp only [Set.mem_image, Set.mem_preimage, Set.mem_univ, iff_true]
+        have hx : x ∈ γ_M0 '' I₀ := hγ_M0_surj.symm ▸ Set.mem_univ x
+        rcases hx with ⟨s, hs, rfl⟩
+        exact ⟨-s, by simpa using hs, by simp⟩
+      · change (deriv (fun s ↦ γ₀ (-s)) 0).2 < 0
+        rw [hderiv_neg 0 (by simpa using h0_I₀), neg_zero]
+        exact neg_neg_of_pos hpos
+      · change fderiv ℝ _ (v₀, 1) (deriv (fun s ↦ γ₀ (-s)) 0) = 0
+        rw [hderiv_neg 0 (by simpa using h0_I₀), neg_zero, map_neg, hderiv0_ker, neg_zero]
+      · intro s hs
+        change ∑ z : (Fin 4 × ι) ⊕ Unit,
+          (packStateMu (deriv (fun t ↦ γ₀ (-t)) s).1 (deriv (fun t ↦ γ₀ (-t)) s).2 z) ^ 2 = 1
+        rw [hderiv_neg s hs]
+        have hsq : ∀ z, (packStateMu (-deriv γ₀ (-s)).1 (-deriv γ₀ (-s)).2 z) ^ 2 =
+            (packStateMu (deriv γ₀ (-s)).1 (deriv γ₀ (-s)).2 z) ^ 2 := fun z ↦ by
+          rcases z with ⟨a, i⟩ | ⟨⟩
+          · simp only [packStateMu_inl]; fin_cases a <;> dsimp <;> ring
+          · simp only [packStateMu_inr]; dsimp; ring
+        simp_rw [hsq]
+        exact hγ_speed0 (-s) hs
+  rcases hex_oriented with
+    ⟨I, γ_M, hI_open, hI_ord, h0_mem_I, hγ_M_cmdOn, hγ_M_0, hγ_M_surj, hγ_M_inj,
+      hmu0_neg, hderiv_ker0, hγ_speed⟩
+  let γ : ℝ → StateSpace ι × ℝ := ι_emb ∘ γ_M
+  have hγ_cdOn : ContDiffOn ℝ ∞ γ I :=
+    contMDiffOn_iff_contDiffOn.mp (hι_emb_cmd.comp_contMDiffOn hγ_M_cmdOn)
+  have hγ0 : γ 0 = (v₀, 1) := by dsimp [γ]; rw [hγ_M_0]; rfl
+  have hγ_inj : Set.InjOn γ I := fun a ha b hb h ↦ hγ_M_inj ha hb (hι_emb_inj h)
+  have hγ_mem : ∀ s ∈ I, (γ s).1 ∈ interiorDomain ι ∧ (γ s).2 ∈ Set.Ioo (0 : ℝ) 2 ∧
+      homotopyFun m A q (γ s).1 v₀ (γ s).2 = 0 := fun s _ ↦
+    ⟨(γ_M s).1.1.2.1, (γ_M s).1.1.2.2, (γ_M s).1.2⟩
+  have hγ_img_comp : γ '' I = (fun z : RegularHomotopyLevel m A q v₀ ↦ z.1.1) ''
+      regularHomotopyComponent m A q hv₀ := by
+    ext p
+    simp only [Set.mem_image]
+    constructor
+    · rintro ⟨s, hs, rfl⟩
+      exact ⟨(γ_M s).1, (γ_M s).2, rfl⟩
+    · rintro ⟨z, hz, rfl⟩
+      have hx_univ : (⟨z, hz⟩ : M) ∈ γ_M '' I := hγ_M_surj ▸ Set.mem_univ _
+      rcases hx_univ with ⟨s, hs, hs_eq⟩
+      exact ⟨s, hs, congrArg ι_emb hs_eq⟩
+  have hγ_deriv0 : deriv γ 0 = unpackStateMu (positivePredictorDirection A q v₀) := by
+    let w := deriv γ 0
+    have hw_line : w = (-w.2) • v_tan_vec := hker_line w hderiv_ker0
+    have hw_sq : ∑ z : (Fin 4 × ι) ⊕ Unit, (packStateMu w.1 w.2 z) ^ 2 = 1 :=
+      hγ_speed 0 h0_mem_I
+    have hvtan_sq :
+        (∑ z : (Fin 4 × ι) ⊕ Unit, (packStateMu v_tan_vec.1 v_tan_vec.2 z) ^ 2) =
+          (initialPredictorNorm A q v₀) ^ 2 := by
+      rw [sq_initialPredictorNorm, Fintype.sum_sum_type, Finset.univ_unique (α := Unit),
+        Finset.sum_singleton, add_comm]
+      congr 1
+      · rw [packStateMu_inr]; dsimp [v_tan_vec]; norm_num
+      · refine Finset.sum_congr rfl fun k _ ↦ ?_
+        rw [packStateMu_inl]
+        rcases k with ⟨a, i⟩
+        fin_cases a <;> rfl
+    have hw_mul_sq : (-w.2) ^ 2 * (initialPredictorNorm A q v₀) ^ 2 = 1 := by
+      rw [← hvtan_sq, Finset.mul_sum, ← hw_sq]
+      refine Finset.sum_congr rfl fun z _ ↦ ?_
+      have hcoord : packStateMu w.1 w.2 z = (-w.2) * packStateMu v_tan_vec.1 v_tan_vec.2 z := by
+        have := congrArg (fun u : StateSpace ι × ℝ ↦ packStateMu u.1 u.2 z) hw_line
+        rcases z with ⟨a, i⟩ | ⟨⟩
+        · simp only [packStateMu_inl] at this ⊢
+          fin_cases a <;> exact this
+        · simp only [packStateMu_inr] at this ⊢
+          exact this
+      rw [hcoord, mul_pow]
+    have hw_neg_pos : 0 < -w.2 := neg_pos.mpr hmu0_neg
+    have hnorm_pos : 0 < initialPredictorNorm A q v₀ := initialPredictorNorm_pos A q v₀
+    have hprod_sq : ((-w.2) * initialPredictorNorm A q v₀) ^ 2 = 1 ^ 2 := by
+      rw [mul_pow, one_pow]; exact hw_mul_sq
+    have hprod_eq : (-w.2) * initialPredictorNorm A q v₀ = 1 :=
+      (sq_eq_sq₀ (mul_pos hw_neg_pos hnorm_pos).le zero_le_one).mp hprod_sq
+    have hcoeff : -w.2 = (initialPredictorNorm A q v₀)⁻¹ :=
+      eq_inv_of_mul_eq_one_left hprod_eq
+    have hpack_w : packStateMu w.1 w.2 = positivePredictorDirection A q v₀ := by
       ext z
-      rcases z with ⟨a, i⟩ | u
+      rw [hw_line, hcoeff]
+      rcases z with ⟨a, i⟩ | ⟨⟩
       · rw [packStateMu_inl, positivePredictorDirection_inl]
         fin_cases a <;> rfl
       · rw [packStateMu_inr, positivePredictorDirection_inr]
-        change (initialPredictorNorm A q v₀)⁻¹ * (-1 : ℝ) = -(initialPredictorNorm A q v₀)⁻¹
-        ring
-    rw [← hpack]
-    exact (unpackStateMu_packStateMu _ _).symm
-  exact ⟨γ, hγ_cd, hγ0, hγ_inj, hγ_mem, hγ_curve, hγ_deriv⟩
+        dsimp [v_tan_vec]; ring
+    exact (unpackStateMu_packStateMu w.1 w.2).symm.trans (congrArg unpackStateMu hpack_w)
+  have hμ_gt0_lt1 : ∀ s ∈ I, 0 < s → (γ s).2 < 1 := by
+    have hderiv_mu0 : HasDerivAt (fun t ↦ (γ t).2) (deriv γ 0).2 0 := by
+      have hdiff0 : DifferentiableAt ℝ γ 0 :=
+        (hγ_cdOn.differentiableOn (by simp) 0 h0_mem_I).differentiableAt (hI_open.mem_nhds h0_mem_I)
+      exact (ContinuousLinearMap.snd ℝ (StateSpace ι) ℝ).hasFDerivAt.comp_hasDerivAt 0
+        hdiff0.hasDerivAt
+    have hmu0_neg' : (deriv γ 0).2 < 0 := hmu0_neg
+    have hev_lt : ∀ᶠ t in 𝓝[>] (0 : ℝ), (γ t).2 < 1 := by
+      have hslope := hderiv_mu0.tendsto_slope_zero.eventually (gt_mem_nhds hmu0_neg')
+      have hgt := nhdsGT_le_nhdsNE (0 : ℝ) hslope
+      filter_upwards [hgt, self_mem_nhdsWithin] with t ht ht_pos
+      have ht_pos' : 0 < t := ht_pos
+      rw [zero_add, smul_eq_mul, hγ0] at ht
+      have hdiff_neg : (γ t).2 - 1 < 0 := neg_of_mul_neg_right ht (inv_nonneg.mpr ht_pos'.le)
+      linarith
+    obtain ⟨s₁, ⟨hs₁_lt, hs₁_mem⟩, hs₁_pos⟩ : ∃ s₁, ((γ s₁).2 < 1 ∧ s₁ ∈ I) ∧ 0 < s₁ :=
+      ((hev_lt.and (nhdsWithin_le_nhds (hI_open.mem_nhds h0_mem_I))).and
+        self_mem_nhdsWithin).exists
+    intro s hs hs_pos
+    by_contra hge
+    push Not at hge
+    have hex1 : ∃ t ∈ I, 0 < t ∧ (γ t).2 = 1 := by
+      rcases le_total s₁ s with hle | hle
+      · obtain ⟨t, ht_mem, ht_eq⟩ := intermediate_value_Icc hle
+          (continuous_snd.continuousOn.comp (hγ_cdOn.continuousOn.mono (hI_ord.out hs₁_mem hs))
+            (fun _ _ ↦ mem_univ _)) ⟨hs₁_lt.le, hge⟩
+        exact ⟨t, hI_ord.out hs₁_mem hs ht_mem, hs₁_pos.trans_le ht_mem.1, ht_eq⟩
+      · obtain ⟨t, ht_mem, ht_eq⟩ := intermediate_value_Icc' hle
+          (continuous_snd.continuousOn.comp (hγ_cdOn.continuousOn.mono (hI_ord.out hs hs₁_mem))
+            (fun _ _ ↦ mem_univ _)) ⟨hs₁_lt.le, hge⟩
+        exact ⟨t, hI_ord.out hs hs₁_mem ht_mem, hs_pos.trans_le ht_mem.1, ht_eq⟩
+    rcases hex1 with ⟨t, htI, ht_pos, ht_eq⟩
+    have hv_eq : (γ t).1 = v₀ :=
+      (homotopyFun_one_eq_zero_iff m A q hv₀ (γ t).1).mp (ht_eq ▸ (hγ_mem t htI).2.2)
+    have hpt_eq : γ t = γ 0 := by rw [hγ0]; exact Prod.ext hv_eq ht_eq
+    exact ht_pos.ne' (hγ_inj htI h0_mem_I hpt_eq)
+  have hμ_lt0_gt1 : ∀ s ∈ I, s < 0 → 1 < (γ s).2 := by
+    obtain ⟨z_gt, hz_gtC, hz_gt⟩ :=
+      (exists_mu_lt_one_and_gt_one_in_regularHomotopyComponent m A q hv₀ hreg).2
+    have hz_img : z_gt.1.1 ∈ γ '' I := by
+      rw [hγ_img_comp]
+      exact ⟨z_gt, hz_gtC, rfl⟩
+    rcases hz_img with ⟨s₂, hs₂_mem, hs₂_eq⟩
+    have hs₂_mu : 1 < (γ s₂).2 := hs₂_eq ▸ hz_gt
+    have hs₂_neg : s₂ < 0 := by
+      by_contra hge
+      push Not at hge
+      rcases eq_or_lt_of_le hge with rfl | hpos
+      · rw [hγ0] at hs₂_mu; linarith
+      · linarith [hμ_gt0_lt1 s₂ hs₂_mem hpos]
+    intro s hs hs_neg
+    by_contra hle
+    push Not at hle
+    have hex1 : ∃ t ∈ I, t < 0 ∧ (γ t).2 = 1 := by
+      rcases le_total s s₂ with hle' | hle'
+      · obtain ⟨t, ht_mem, ht_eq⟩ := intermediate_value_Icc hle'
+          (continuous_snd.continuousOn.comp (hγ_cdOn.continuousOn.mono (hI_ord.out hs hs₂_mem))
+            (fun _ _ ↦ mem_univ _)) ⟨hle, hs₂_mu.le⟩
+        exact ⟨t, hI_ord.out hs hs₂_mem ht_mem, ht_mem.2.trans_lt hs₂_neg, ht_eq⟩
+      · obtain ⟨t, ht_mem, ht_eq⟩ := intermediate_value_Icc' hle'
+          (continuous_snd.continuousOn.comp (hγ_cdOn.continuousOn.mono (hI_ord.out hs₂_mem hs))
+            (fun _ _ ↦ mem_univ _)) ⟨hle, hs₂_mu.le⟩
+        exact ⟨t, hI_ord.out hs₂_mem hs ht_mem, ht_mem.2.trans_lt hs_neg, ht_eq⟩
+    rcases hex1 with ⟨t, htI, ht_neg, ht_eq⟩
+    have hv_eq : (γ t).1 = v₀ :=
+      (homotopyFun_one_eq_zero_iff m A q hv₀ (γ t).1).mp (ht_eq ▸ (hγ_mem t htI).2.2)
+    have hpt_eq : γ t = γ 0 := by rw [hγ0]; exact Prod.ext hv_eq ht_eq
+    exact ht_neg.ne (hγ_inj htI h0_mem_I hpt_eq)
+  have hγ_curve : γ '' (I ∩ Set.Ici 0) = homotopyCurve A q v₀ := by
+    apply Set.Subset.antisymm
+    · have hsub_zero : γ '' (I ∩ Set.Ici 0) ⊆ homotopyZeroSet A q v₀ := by
+        rintro _ ⟨s, ⟨hsI, hs0⟩, rfl⟩
+        rw [mem_homotopyZeroSet]
+        have hmem := hγ_mem s hsI
+        have hle1 : (γ s).2 ≤ 1 := by
+          rcases eq_or_lt_of_le hs0 with rfl | hpos
+          · rw [hγ0]
+          · exact (hμ_gt0_lt1 s hsI hpos).le
+        exact ⟨hmem.1, ⟨hmem.2.1.1, hle1⟩, hmem.2.2⟩
+      have hconn_dom : IsConnected (I ∩ Set.Ici 0) :=
+        ⟨⟨0, h0_mem_I, le_rfl⟩, (hI_ord.inter Set.ordConnected_Ici).isPreconnected⟩
+      have hconn_img : IsConnected (γ '' (I ∩ Set.Ici 0)) :=
+        hconn_dom.image γ (hγ_cdOn.continuousOn.mono Set.inter_subset_left)
+      exact hconn_img.isPreconnected.subset_connectedComponentIn
+        ⟨0, ⟨h0_mem_I, le_rfl⟩, hγ0⟩ hsub_zero
+    · intro p hp
+      have hp0 := (mem_homotopyZeroSet A q v₀ p).mp
+        (homotopyCurve_subset_homotopyZeroSet A q v₀ hp)
+      have hsub_lvl : (fun z : RegularHomotopyLevel m A q v₀ ↦ z.1.1) ''
+          regularHomotopyComponent m A q hv₀ ⊇ homotopyCurve A q v₀ := by
+        intro q_pt hq
+        have hq0 := (mem_homotopyZeroSet A q v₀ q_pt).mp
+          (homotopyCurve_subset_homotopyZeroSet A q v₀ hq)
+        let q_lvl : RegularHomotopyLevel m A q v₀ :=
+          ⟨⟨q_pt, hq0.1, hq0.2.1.1, by linarith [hq0.2.1.2]⟩, hq0.2.2⟩
+        refine ⟨q_lvl, ?_, rfl⟩
+        have hconn_curve : IsConnected (homotopyCurve A q v₀) :=
+          isConnected_homotopyCurve A q hv₀
+        let incl : RegularHomotopyLevel m A q v₀ → StateSpace ι × ℝ := fun z ↦ z.1.1
+        let S_lvl : Set (RegularHomotopyLevel m A q v₀) :=
+          incl ⁻¹' homotopyCurve A q v₀
+        let lift_lvl : homotopyCurve A q v₀ → RegularHomotopyLevel m A q v₀ := fun ⟨x, hx⟩ ↦
+          let hx0 := (mem_homotopyZeroSet A q v₀ x).mp
+            (homotopyCurve_subset_homotopyZeroSet A q v₀ hx)
+          ⟨⟨x, hx0.1, hx0.2.1.1, by linarith [hx0.2.1.2]⟩, hx0.2.2⟩
+        have hS_cont : Continuous lift_lvl :=
+          (continuous_subtype_val.subtype_mk _).subtype_mk _
+        have hS_range : Set.range lift_lvl = S_lvl := by
+          ext z
+          simp only [Set.mem_range, S_lvl, Set.mem_preimage]
+          constructor
+          · rintro ⟨⟨x, hx⟩, rfl⟩; exact hx
+          · intro hz; exact ⟨⟨incl z, hz⟩, Subtype.ext (Subtype.ext rfl)⟩
+        have hS_conn : IsPreconnected S_lvl := by
+          rw [← hS_range]
+          have : ConnectedSpace (homotopyCurve A q v₀) :=
+            isConnected_iff_connectedSpace.mp hconn_curve
+          exact isPreconnected_range hS_cont
+        exact hS_conn.subset_connectedComponent
+          (show p₀_lvl ∈ S_lvl from self_one_mem_homotopyCurve A q hv₀) hq
+      have hp_img : p ∈ γ '' I := hγ_img_comp ▸ hsub_lvl hp
+      rcases hp_img with ⟨s, hsI, rfl⟩
+      refine ⟨s, ⟨hsI, ?_⟩, rfl⟩
+      by_contra hs_neg
+      exact absurd (hμ_lt0_gt1 s hsI (not_le.mp hs_neg)) (not_lt_of_ge hp0.2.1.2)
+  exact ⟨I, γ, hI_open, hI_ord, h0_mem_I, hγ_cdOn, hγ0, hγ_inj, hγ_mem,
+    hγ_img_comp, hγ_curve, hγ_deriv0, hγ_speed⟩
 
-/-- **Smooth parameterized homotopy curve**: whenever `v₀ ∈ interiorDomain ι` and
-`0` is a regular value of `H_{v₀}` on `homotopyOpenDomain ι`, there exists a `C^∞` injective
-curve `γ : ℝ → StateSpace ι × ℝ` starting at `(v₀, 1)` inside `homotopyOpenDomain ι ∩ H_{v₀}⁻¹(0)`
-such that `γ '' [0, ∞) ⊆ homotopyCurve A q v₀`, `(deriv γ 0).2 < 0`, and `deriv γ 0` has unit
-Euclidean `ℓ²` norm. -/
+/-- **Global arc-length homotopy curve**: whenever `v₀ ∈ interiorDomain ι` and `0` is a regular
+value of `H_{v₀}` on `homotopyOpenDomain ι`, there exist an open interval `I ⊆ ℝ` containing `0`
+and a `C^∞` curve `γ : ℝ → StateSpace ι × ℝ` injective on `I`, starting at `(v₀, 1)` inside
+`homotopyOpenDomain ι ∩ H_{v₀}⁻¹(0)`, mapping `I ∩ Set.Ici 0` onto `homotopyCurve A q v₀`, with
+`(deriv γ 0).2 < 0` and unit Euclidean `ℓ²` speed at every `s ∈ I`. -/
 theorem exists_smooth_curve_in_regularHomotopyComponent (m : ℕ) {ι : Type*} [Fintype ι]
     (A : (Fin m → ι) → ℝ) (q : ι → ℝ) {v₀ : StateSpace ι} (hv₀ : v₀ ∈ interiorDomain ι)
     (hreg : TauCeti.IsRegularValue 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι)
       (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) 0) :
-    ∃ γ : ℝ → StateSpace ι × ℝ,
-      ContDiff ℝ ∞ γ ∧
+    ∃ (I : Set ℝ) (γ : ℝ → StateSpace ι × ℝ),
+      IsOpen I ∧
+      I.OrdConnected ∧
+      (0 : ℝ) ∈ I ∧
+      ContDiffOn ℝ ∞ γ I ∧
       γ 0 = (v₀, 1) ∧
-      Function.Injective γ ∧
-      (∀ t, (γ t).1 ∈ interiorDomain ι ∧ (γ t).2 ∈ Set.Ioo (0 : ℝ) 2 ∧
-        homotopyFun m A q (γ t).1 v₀ (γ t).2 = 0) ∧
-      γ '' Set.Ici 0 ⊆ homotopyCurve A q v₀ ∧
+      Set.InjOn γ I ∧
+      (∀ s ∈ I, (γ s).1 ∈ interiorDomain ι ∧ (γ s).2 ∈ Set.Ioo (0 : ℝ) 2 ∧
+        homotopyFun m A q (γ s).1 v₀ (γ s).2 = 0) ∧
+      γ '' (I ∩ Set.Ici 0) = homotopyCurve A q v₀ ∧
       (deriv γ 0).2 < 0 ∧
-      ∑ z : (Fin 4 × ι) ⊕ Unit, (packStateMu (deriv γ 0).1 (deriv γ 0).2 z) ^ 2 = 1 := by
+      ∀ s ∈ I, ∑ z : (Fin 4 × ι) ⊕ Unit,
+        (packStateMu (deriv γ s).1 (deriv γ s).2 z) ^ 2 = 1 := by
   classical
   rcases exists_smooth_curve_in_regularHomotopyComponent_with_predictor m A q hv₀ hreg with
-    ⟨γ, hcd, h0, hinj, hmem, hsub, hderiv⟩
-  refine ⟨γ, hcd, h0, hinj, hmem, hsub, ?_, ?_⟩
-  · have h2 : (deriv γ 0).2 = positivePredictorDirection A q v₀ (Sum.inr ()) := by
-      calc (deriv γ 0).2
-          = packStateMu (deriv γ 0).1 (deriv γ 0).2 (Sum.inr ()) :=
-              (packStateMu_inr _ _ ()).symm
-        _ = positivePredictorDirection A q v₀ (Sum.inr ()) := by
-            rw [hderiv, packStateMu_unpackStateMu]
-    rw [h2]
-    exact positivePredictorDirection_inr_neg A q v₀
-  · have hpack :
-        packStateMu (deriv γ 0).1 (deriv γ 0).2 = positivePredictorDirection A q v₀ := by
-      rw [hderiv, packStateMu_unpackStateMu]
-    rw [hpack]
-    exact norm_sq_positivePredictorDirection A q v₀
+    ⟨I, γ, hIo, hIord, h0I, hcd, h0, hinj, hmem, _, hcurve, hderiv, hspeed⟩
+  refine ⟨I, γ, hIo, hIord, h0I, hcd, h0, hinj, hmem, hcurve, ?_, hspeed⟩
+  have h2 : (deriv γ 0).2 = positivePredictorDirection A q v₀ (Sum.inr ()) := by
+    calc (deriv γ 0).2
+        = packStateMu (deriv γ 0).1 (deriv γ 0).2 (Sum.inr ()) :=
+            (packStateMu_inr _ _ ()).symm
+      _ = positivePredictorDirection A q v₀ (Sum.inr ()) := by
+          rw [hderiv, packStateMu_unpackStateMu]
+  rw [h2]
+  exact positivePredictorDirection_inr_neg A q v₀
 
 /-- **Theorem 3.1**: for `TauCeti.IsNullSet`-almost all initial points
 `v₀ ∈ interiorDomain ι`, `0` is a regular value of `H_{v₀}` on `homotopyOpenDomain ι` and
-`homotopyZeroSet A q v₀` contains a smooth injective curve `γ : ℝ → StateSpace ι × ℝ` starting
-at `(v₀, 1)` with `γ '' [0, ∞) ⊆ homotopyCurve A q v₀`, `(deriv γ 0).2 < 0`, and unit `ℓ²`
-initial velocity. -/
+`homotopyCurve A q v₀` admits a global `C^∞` arc-length parameterization starting at `(v₀, 1)`
+with `(deriv γ 0).2 < 0` and unit `ℓ²` speed everywhere on `I`. -/
 theorem ae_isRegularValue_and_smooth_homotopyCurve (m : ℕ) {ι : Type*} [Fintype ι]
     (A : (Fin m → ι) → ℝ) (q : ι → ℝ) :
     TauCeti.IsNullSet 𝓘(ℝ, StateSpace ι)
       {v₀ : StateSpace ι | v₀ ∈ interiorDomain ι ∧
         ¬ (TauCeti.IsRegularValue 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι)
             (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) 0 ∧
-          ∃ γ : ℝ → StateSpace ι × ℝ,
-            ContDiff ℝ ∞ γ ∧
+          ∃ (I : Set ℝ) (γ : ℝ → StateSpace ι × ℝ),
+            IsOpen I ∧
+            I.OrdConnected ∧
+            (0 : ℝ) ∈ I ∧
+            ContDiffOn ℝ ∞ γ I ∧
             γ 0 = (v₀, 1) ∧
-            Function.Injective γ ∧
-            (∀ t, (γ t).1 ∈ interiorDomain ι ∧ (γ t).2 ∈ Set.Ioo (0 : ℝ) 2 ∧
-              homotopyFun m A q (γ t).1 v₀ (γ t).2 = 0) ∧
-            γ '' Set.Ici 0 ⊆ homotopyCurve A q v₀ ∧
+            Set.InjOn γ I ∧
+            (∀ s ∈ I, (γ s).1 ∈ interiorDomain ι ∧ (γ s).2 ∈ Set.Ioo (0 : ℝ) 2 ∧
+              homotopyFun m A q (γ s).1 v₀ (γ s).2 = 0) ∧
+            γ '' (I ∩ Set.Ici 0) = homotopyCurve A q v₀ ∧
             (deriv γ 0).2 < 0 ∧
-            ∑ z : (Fin 4 × ι) ⊕ Unit, (packStateMu (deriv γ 0).1 (deriv γ 0).2 z) ^ 2 = 1)} := by
+            ∀ s ∈ I, ∑ z : (Fin 4 × ι) ⊕ Unit,
+              (packStateMu (deriv γ s).1 (deriv γ s).2 z) ^ 2 = 1)} := by
   refine (isNullSet_not_isRegularValue_homotopyFun m A q).mono ?_
   rintro v₀ ⟨hv₀, hnot⟩
   refine ⟨hv₀, fun hreg ↦ hnot ⟨hreg, ?_⟩⟩

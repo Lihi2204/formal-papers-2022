@@ -17,7 +17,7 @@ All definitions, intermediate lemmas, propositions, and theorems from the compil
 `namespace Papers.arxiv_2207_12874`.
 
 Because the unbalanced small-part regime (e.g., `Fin N ⊕ Fin 3` with empty graph `⊥` and `C = 2`)
-admits counterexamples to the literal unguarded statement of `Theorem \ref{main-theorem}` and
+admits counterexamples to the literal unguarded statement of Theorem 1.2 and
 Section 2 Observation 2 in the source preprint (documented with compiling Lean counterexamples
 in [`Errata.lean`](Papers/arxiv_2207_12874/Errata.lean) and [Formalization Notes](#formalization-notes)), the formalization provides:
 
@@ -38,16 +38,16 @@ in [`Errata.lean`](Papers/arxiv_2207_12874/Errata.lean) and [Formalization Notes
 | [`Neighborhoods.lean`](Papers/arxiv_2207_12874/Neighborhoods.lean) | Sec. 1 bipartite quantities | `bipartiteEdgeCount`, `bipartiteEdgeDensity`, `bipDeg`, `bipDiv`, `bipDivb`, `bipDegDiff` |
 | [`Observations.lean`](Papers/arxiv_2207_12874/Observations.lean) | Sec. 2 Observations 1–2 | `IsBipartiteRamsey.bipartiteInduce_rpow`, `IsBipartiteRamsey.card_le_of_card_le`, `exists_card_le_rpow_of_isBipartiteRamsey`, `exists_card_le_mul_rpow_of_isBipartiteRamsey`, `bipartiteRamseyWitness` |
 | [`MarkovModular.lean`](Papers/arxiv_2207_12874/MarkovModular.lean) | Sec. 2.3 Markov chain & modular sets | `markovChain_tendsto_stationary`, `exists_card_uniformSubset_finset_modEq_bounds` |
-| [`BiasedLittlewoodOfford.lean`](Papers/arxiv_2207_12874/BiasedLittlewoodOfford.lean) | Sec. 2.3 `\ref{problitoff}` | `biasedBoolCubeMeasure`, `biased_littlewood_offord_le`, `biased_littlewood_offord_le_of_iIndepFun` |
-| [`SumsetTools.lean`](Papers/arxiv_2207_12874/SumsetTools.lean) & [`Sumsets.lean`](Papers/arxiv_2207_12874/Sumsets.lean) | Sec. 2.4 `\ref{lem: sums of sets}` | `exists_arithProg_subset_sumset`, `exists_arithProg_subset_sumset_of_two_le` |
+| [`BiasedLittlewoodOfford.lean`](Papers/arxiv_2207_12874/BiasedLittlewoodOfford.lean) | Sec. 2.3 Theorem 2.9 | `biasedBoolCubeMeasure`, `biased_littlewood_offord_le`, `biased_littlewood_offord_le_of_iIndepFun` |
+| [`SumsetTools.lean`](Papers/arxiv_2207_12874/SumsetTools.lean) & [`Sumsets.lean`](Papers/arxiv_2207_12874/Sumsets.lean) | Sec. 2.4 Lemma 2.12 | `exists_arithProg_subset_sumset`, `exists_arithProg_subset_sumset_of_two_le` |
 | [`DensityControl.lean`](Papers/arxiv_2207_12874/DensityControl.lean) | Sec. 2.1 density & private neighborhoods | `density_lemma`, `increasing_set_corr`, `private_ngh_lemma` |
 | [`RichnessDiversity.lean`](Papers/arxiv_2207_12874/RichnessDiversity.lean) | Sec. 2.2 richness & diversity | `IsBipartiteRich`, `rich_lemma`, `IsBipartiteDiverse`, `IsPairDiverse`, `rich_properties` |
 | [`PairStructures.lean`](Papers/arxiv_2207_12874/PairStructures.lean) | Sec. 3.1 pair-stars & pair-matchings | `PairStar`, `PairMatching`, `exists_pairStar_or_pairMatching` |
-| [`SmallDegreeProb.lean`](Papers/arxiv_2207_12874/SmallDegreeProb.lean) | Sec. 3.2 `\ref{small-prob-same-degree}` | `small_prob_same_degree_pair`, `small_prob_same_degree_orderedPair` |
+| [`SmallDegreeProb.lean`](Papers/arxiv_2207_12874/SmallDegreeProb.lean) | Sec. 3.2 Lemma 3.2 | `small_prob_same_degree_pair`, `small_prob_same_degree_orderedPair` |
 | [`DegreeControl.lean`](Papers/arxiv_2207_12874/DegreeControl.lean) | Sec. 3.2 random-subset windows | `pairStarWindow`, `pairMatchingWindow`, `lemma_good_star`, `lemma_good_matching` |
-| [`ModularObstructions.lean`](Papers/arxiv_2207_12874/ModularObstructions.lean) | Sec. 3.3 `\ref{modular-lem}` | `modular_lem` |
-| [`IntervalOfSizes.lean`](Papers/arxiv_2207_12874/IntervalOfSizes.lean) | Sec. 3.4 `\ref{lem-interval-of-sizes}` | `lem_interval_of_sizes` |
-| [`MainTheorem.lean`](Papers/arxiv_2207_12874/MainTheorem.lean) | Sec. 1 & 3.4 `\ref{main-theorem}` | `main_theorem_large`, `main_theorem_balanced`, `main_theorem`, `main_theorem_witness_check` |
+| [`ModularObstructions.lean`](Papers/arxiv_2207_12874/ModularObstructions.lean) | Sec. 3.3 Lemma 3.5 | `modular_lem` |
+| [`IntervalOfSizes.lean`](Papers/arxiv_2207_12874/IntervalOfSizes.lean) | Sec. 3.4 Lemma 3.6 | `lem_interval_of_sizes` |
+| [`MainTheorem.lean`](Papers/arxiv_2207_12874/MainTheorem.lean) | Sec. 1 & 3.4 Theorem 1.2 | `main_theorem_large`, `main_theorem_balanced`, `main_theorem`, `main_theorem_witness_check` |
 | [`Errata.lean`](Papers/arxiv_2207_12874/Errata.lean) | Source discrepancy counterexamples | `erratum_main_theorem_counterexample`, `erratum_observation_two_counterexample`, `erratum_literal_richness_counterexample`, `erratum_pairMatching_replace_sign` |
 
 ## Formalization Notes
@@ -61,12 +61,12 @@ proved under standard Lean axioms.
 
 ---
 
-### 1. Small-Part Threshold in `Theorem \ref{main-theorem}` and Observation 2
+### 1. Small-Part Threshold in Theorem 1.2 and Observation 2
 
 - **Compiled source location**: `main.tex` (`arXiv:2207.12874v2`),
-  Theorem `\ref{main-theorem}` (lines 189–191) and Section 2 Observation 2 (lines 215–220; moved
+  Theorem 1.2 (lines 189–191) and Section 2 Observation 2 (lines 215–220; moved
   from the introduction in `v1`).
-- **Discrepancy**: Theorem `\ref{main-theorem}` is stated for any $C$-bipartite-Ramsey graph
+- **Discrepancy**: Theorem 1.2 is stated for any $C$-bipartite-Ramsey graph
   $G = (V_1, V_2, E)$ without a lower bound on $\min(|V_1|, |V_2|)$ or a balance assumption
   $|V_1| = |V_2|$ (whereas the abstract restricts to balanced $n \times n$ bipartite graphs and the
   proof assumes $|V_1| \ge |V_2|$ with $|V_2|$ sufficiently large). Similarly, Observation 2 asserts
@@ -91,12 +91,12 @@ proved under standard Lean axioms.
 ### 2. Threshold in the Definition of $(\delta, \varepsilon)$-Bipartite-Richness
 
 - **Compiled source location**: `main.tex` (`arXiv:2207.12874v2`),
-  Section 2.2, Definition of $(\delta, \varepsilon)$-bipartite-richness (lines 276–278), compared
-  with Lemma `\ref{rich-lemma}` (lines 282–290) and Lemma `\ref{rich-properties}` (lines 306–322).
+  Section 2.2, Definition 2.4 of $(\delta, \varepsilon)$-bipartite-richness (lines 276–278), compared
+  with Lemma 2.5 (lines 282–290) and Lemma 2.8 (lines 306–322).
 - **Discrepancy**: In lines 276–278, the printed definition checks whether
   $|N(v) \cap W| \le \varepsilon |V_{3-i}|$ or $|\overline{N}(v) \cap W| < \varepsilon |V_{3-i}|$
-  rather than $\varepsilon |W|$. The proofs of `\ref{rich-lemma}` (line 287:
-  $|N(v) \cap U_1| < \varepsilon |U_1|$) and `\ref{rich-properties}` (line 318:
+  rather than $\varepsilon |W|$. The proofs of Lemma 2.5 (line 287:
+  $|N(v) \cap U_1| < \varepsilon |U_1|$) and Lemma 2.8 (line 318:
   $\varepsilon |N(v)|$; line 321: $\varepsilon |\mathrm{divb}(\mathbf{p})|$, where `v2` also
   corrected $|V_1|^{0.5}$ to $|V_1|^{1/5}$) use $\varepsilon |W|$.
   Moreover, under the literal threshold $\varepsilon |V_{3-i}|$, an unbalanced bipartite graph
@@ -109,15 +109,15 @@ proved under standard Lean axioms.
   $\varepsilon = 1/10$.
 - **Resolution**: [`IsBipartiteRichOneSide`](Papers/arxiv_2207_12874/RichnessDiversity.lean) and [`IsBipartiteRich`](Papers/arxiv_2207_12874/RichnessDiversity.lean)
   use the threshold $\varepsilon |W|$ with symmetric non-strict inequality ($\le$) on both $G$ and its
-  bipartite complement, matching `\ref{rich-lemma}` (`rich_lemma`) and `\ref{rich-properties}`
+  bipartite complement, matching Lemma 2.5 (`rich_lemma`) and Lemma 2.8
   (`rich_properties`).
 
 ---
 
-### 3. Replacement Sign for Pair-Matchings in `Lemma \ref{lem-interval-of-sizes}`
+### 3. Replacement Sign for Pair-Matchings in Lemma 3.6
 
 - **Compiled source location**: `main.tex` (`arXiv:2207.12874v2`),
-  Section 3.1 (lines 449–455) and Section 3.4, proof of Lemma `\ref{lem-interval-of-sizes}`
+  Section 3.1 (lines 449–455) and Section 3.4, proof of Lemma 3.6
   (lines 620–630).
 - **Discrepancy**: In lines 451–455, an $\varepsilon$-pair-matching consists of ordered pairs
   $\mathbf{p}_i = (x_i, y_i)$ with $d_G(x_i) \ge d_G(y_i)$, head $H(\mathcal{P}_M) = \{x_i\}$, and

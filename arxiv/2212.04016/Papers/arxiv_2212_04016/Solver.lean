@@ -59,9 +59,11 @@ Approximations to Constraint Satisfaction Problems* (`arXiv:2212.04016`):
 - `unsatClauses_subset_clauseNeighbors`, `mem_clauseNeighbors_iff`,
   `clauseNeighbors_eq_empty_iff`: structural characterization of `ClauseNeighbors`.
 - `subset_refinePairs`, `amplificationSAT_step_error_antitone`, `amplificationSAT_sound`,
+  `amplificationSAT_unsat_timeout`, `amplificationSAT_timeout_one_round_eq_localSearch`,
   `amplificationSAT_oraclePMF_eq_oracleFn`: monotone error reduction across refinement steps,
-  soundness of SAT return values, and exact trajectory invariance between the oracle `ω` and
-  the precomputed unit-RHS distribution `oraclePMF`.
+  soundness of SAT return values, guaranteed timeout on unsatisfiable formulas, `s_final`
+  timeout return matching `main.tex:191-193`, and exact trajectory invariance between the
+  oracle `ω` and the precomputed unit-RHS distribution `oraclePMF`.
 - `nonvacuity_amplificationSAT_threeSAT`: end-to-end 3-SAT execution witness.
 -/
 
@@ -79,6 +81,7 @@ section Argmax
 variable {ι : Type*}
 
 /-- Scans a list keeping the first element maximizing `score` under strict `<`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pickBestAux (score : ι → ℝ) (best : ι) : List ι → ι
   | [] => best
   | x :: xs =>
@@ -149,6 +152,7 @@ theorem pickBestAux_congr_lt {score₁ score₂ : ι → ℝ}
 
 /-- Deterministic `argmax` of `score` over a nonempty finite set `V`, breaking ties by the
 linear order on `ι`. -/
+@[nolint defsWithUnderscore]
 noncomputable def argmaxScore [LinearOrder ι]
     (score : ι → ℝ) (V : Finset ι) (hV : V.Nonempty) : ι :=
   match h : V.sort (· ≤ ·) with
@@ -203,6 +207,7 @@ theorem argmaxScore_congr_lt [LinearOrder ι] {score₁ score₂ : ι → ℝ}
     exact pickBestAux_congr_lt hcongr x xs
 
 /-- Deterministic `argmax_{i ∈ V} |g i|` (`main.tex:234`). -/
+@[nolint defsWithUnderscore]
 noncomputable def argmaxAbs [LinearOrder ι] (g : ι → ℝ) (V : Finset ι) (hV : V.Nonempty) : ι :=
   argmaxScore (fun i ↦ |g i|) V hV
 
@@ -237,6 +242,7 @@ variable {ι : Type*} [DecidableEq ι] [LinearOrder ι]
 given remaining unassigned coordinates `V`, conditioned function `f`, and partial assignment
 `acc`, repeatedly picks `i_* = argmax_{i ∈ V} |B f i|`, sets `s_{i_*} = +1` (`false`) if
 `B f i_* > 0` else `-1` (`true`), and conditions `f` on `s_{i_*}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def measureBiasAux
     (B : ((ι → Bool) → ℝ) → ι → ℝ) (V : Finset ι) (f : (ι → Bool) → ℝ)
     (acc : ι → Bool) : ι → Bool :=
@@ -353,6 +359,7 @@ variable [Fintype ι]
 
 /-- **Algorithm 2 (`MeasureBias`, `main.tex:210-235`)**: extracts a candidate spin configuration
 from a pseudo-Boolean approximation `f` using bias functional `B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def measureBias
     (B : ((ι → Bool) → ℝ) → ι → ℝ) (f : (ι → Bool) → ℝ) : ι → Bool :=
   measureBiasAux B Finset.univ f (fun _ ↦ false)
@@ -546,6 +553,7 @@ variable {ι : Type*}
 
 /-- Set `S = {m ∈ [M] | k_m(s) = 1}` of clause indices falsified by `truthOfSpin s`
 (`main.tex:237, 246`). -/
+@[nolint defsWithUnderscore]
 def unsatClauses (φ : CNF ι) (s : ι → Bool) : Finset (Fin φ.length) :=
   Finset.univ.filter fun m ↦ (φ.get m).eval (truthOfSpin s) = false
 
@@ -581,6 +589,7 @@ theorem mem_unsatClauses_iff_clauseIndicator_eq_one [Fintype ι] [DecidableEq ι
 /-- **Algorithm 3 (`ClauseNeighbors`, `main.tex:239-257`)**:
 collects the falsified clauses `S = unsatClauses φ s` together with all clauses falsified after
 individually flipping each variable appearing in any clause of `S`. -/
+@[nolint defsWithUnderscore]
 def clauseNeighbors [DecidableEq ι] (φ : CNF ι) (s : ι → Bool) : Finset (Fin φ.length) :=
   unsatClauses φ s ∪
     (unsatClauses φ s).biUnion fun m ↦
@@ -622,6 +631,7 @@ variable {ι : Type*} [DecidableEq ι]
 /-- Pair-refinement rule of Algorithm 1 (`main.tex:179-186`): adds all pairs `U × U` from
 `U = clauseNeighbors φ s`; if all such pairs are already present, adds all pairs `(p, j)` for
 the fallback clause index `p` (modeling random clause selection `main.tex:181-182`). -/
+@[nolint defsWithUnderscore]
 def refinePairs (φ : CNF ι) (pairs : Finset (Fin φ.length × Fin φ.length))
     (s : ι → Bool) (fallbackClause : Option (Fin φ.length)) :
     Finset (Fin φ.length × Fin φ.length) :=
@@ -649,6 +659,7 @@ theorem subset_refinePairs (φ : CNF ι) (pairs : Finset (Fin φ.length × Fin �
 variable [Fintype ι]
 
 /-- Orthogonal-projection approximation at a given pair set `pairs` (`main.tex:175, 187`). -/
+@[nolint defsWithUnderscore]
 noncomputable def amplificationSATApprox (k : ℕ) (φ : CNF ι)
     (pairs : Finset (Fin φ.length × Fin φ.length)) (target : (ι → Bool) → ℝ) :
     (ι → Bool) → ℝ :=
@@ -671,73 +682,93 @@ theorem amplificationSAT_step_error_antitone (k : ℕ) (φ : CNF ι)
 variable [LinearOrder ι]
 
 /-- Main refinement loop of **Algorithm 1 (`AmplificationSAT`, `main.tex:178-193`)** bounded by
-`remRounds` refinement steps. -/
+`remRounds` refinement steps, tracking both `candStar` (`s_*`, governing loop termination and
+`ClauseNeighbors`) and `candFinal` (`s_final = LocalSearch(s_*)`, returned on timeout). -/
+@[nolint defsWithUnderscore]
 noncomputable def amplificationSATLoop (k : ℕ) (φ : CNF ι)
     (B : ((ι → Bool) → ℝ) → ι → ℝ) (target : (ι → Bool) → ℝ)
     (fallback : ℕ → Option (Fin φ.length)) (localSearch : (ι → Bool) → (ι → Bool)) :
-    ℕ → ℕ → Finset (Fin φ.length × Fin φ.length) → (ι → Bool) → SolverResult ι
-  | 0, _, _, cand =>
-    if φ.eval (truthOfSpin cand) then SolverResult.sat cand else SolverResult.timeout cand
-  | rem + 1, round, pairs, cand =>
-    if φ.eval (truthOfSpin cand) then
-      SolverResult.sat cand
+    ℕ → ℕ → Finset (Fin φ.length × Fin φ.length) → (ι → Bool) → (ι → Bool) →
+      SolverResult ι
+  | 0, _, _, candStar, candFinal =>
+    if φ.eval (truthOfSpin candStar) then SolverResult.sat candStar
+    else if φ.eval (truthOfSpin candFinal) then SolverResult.sat candFinal
+    else SolverResult.timeout candFinal
+  | rem + 1, round, pairs, candStar, candFinal =>
+    if φ.eval (truthOfSpin candStar) then
+      SolverResult.sat candStar
+    else if φ.eval (truthOfSpin candFinal) then
+      SolverResult.sat candFinal
     else
-      let pairs' := refinePairs φ pairs cand (fallback round)
+      let pairs' := refinePairs φ pairs candStar (fallback round)
       let approx' := amplificationSATApprox k φ pairs' target
-      let candStar := measureBias B approx'
-      let candFinal := localSearch candStar
-      if φ.eval (truthOfSpin candFinal) then
-        SolverResult.sat candFinal
+      let candStar' := measureBias B approx'
+      let candFinal' := localSearch candStar'
+      if φ.eval (truthOfSpin candFinal') then
+        SolverResult.sat candFinal'
       else
-        amplificationSATLoop k φ B target fallback localSearch rem (round + 1) pairs' candStar
+        amplificationSATLoop k φ B target fallback localSearch rem (round + 1)
+          pairs' candStar' candFinal'
 
 /-- **Algorithm 1 (`AmplificationSAT Solver`, `main.tex:166-195`)**: computes the initial
 first-order approximation, calls `MeasureBias`, and iteratively refines with second-order
 clause indicator pairs and local search up to `maxRounds`. -/
+@[nolint defsWithUnderscore]
 noncomputable def amplificationSAT (k : ℕ) (φ : CNF ι)
     (B : ((ι → Bool) → ℝ) → ι → ℝ) (target : (ι → Bool) → ℝ)
     (fallback : ℕ → Option (Fin φ.length)) (localSearch : (ι → Bool) → (ι → Bool))
     (maxRounds : ℕ) : SolverResult ι :=
   let initApprox := amplificationSATApprox k φ ∅ target
   let initCand := measureBias B initApprox
-  amplificationSATLoop k φ B target fallback localSearch maxRounds 1 ∅ initCand
+  amplificationSATLoop k φ B target fallback localSearch maxRounds 1 ∅ initCand initCand
 
 private theorem amplificationSATLoop_sound (k : ℕ) (φ : CNF ι)
     (B : ((ι → Bool) → ℝ) → ι → ℝ) (target : (ι → Bool) → ℝ)
     (fallback : ℕ → Option (Fin φ.length)) (localSearch : (ι → Bool) → (ι → Bool)) :
-    ∀ (rem round : ℕ) (pairs : Finset (Fin φ.length × Fin φ.length)) (cand s : ι → Bool),
-      amplificationSATLoop k φ B target fallback localSearch rem round pairs cand =
-          SolverResult.sat s →
+    ∀ (rem round : ℕ) (pairs : Finset (Fin φ.length × Fin φ.length))
+      (candStar candFinal s : ι → Bool),
+      amplificationSATLoop k φ B target fallback localSearch rem round pairs candStar
+          candFinal = SolverResult.sat s →
         φ.eval (truthOfSpin s) = true := by
   intro rem
   induction rem with
   | zero =>
-    intro round pairs cand s hres
+    intro round pairs candStar candFinal s hres
     unfold amplificationSATLoop at hres
-    by_cases hsat : φ.eval (truthOfSpin cand) = true
+    by_cases hsat : φ.eval (truthOfSpin candStar) = true
     · simp only [hsat, ite_true] at hres
       cases hres
       exact hsat
     · simp only [hsat, Bool.false_eq_true, ite_false] at hres
-      cases hres
+      by_cases hfin : φ.eval (truthOfSpin candFinal) = true
+      · simp only [hfin, ite_true] at hres
+        cases hres
+        exact hfin
+      · simp only [hfin, Bool.false_eq_true, ite_false] at hres
+        cases hres
   | succ rem ih =>
-    intro round pairs cand s hres
+    intro round pairs candStar candFinal s hres
     unfold amplificationSATLoop at hres
     dsimp only at hres
-    by_cases hsat : φ.eval (truthOfSpin cand) = true
+    by_cases hsat : φ.eval (truthOfSpin candStar) = true
     · simp only [hsat, ite_true] at hres
       cases hres
       exact hsat
     · simp only [hsat, Bool.false_eq_true, ite_false] at hres
-      by_cases hfinal :
-          φ.eval (truthOfSpin (localSearch (measureBias B
-            (amplificationSATApprox k φ (refinePairs φ pairs cand (fallback round)) target)))) =
-            true
-      · simp only [hfinal, ite_true] at hres
+      by_cases hfin : φ.eval (truthOfSpin candFinal) = true
+      · simp only [hfin, ite_true] at hres
         cases hres
-        exact hfinal
-      · simp only [hfinal, Bool.false_eq_true, ite_false] at hres
-        exact ih (round + 1) _ _ s hres
+        exact hfin
+      · simp only [hfin, Bool.false_eq_true, ite_false] at hres
+        by_cases hfinal' :
+            φ.eval (truthOfSpin (localSearch (measureBias B
+              (amplificationSATApprox k φ (refinePairs φ pairs candStar (fallback round))
+                target)))) = true
+        · simp only [hfinal', ite_true] at hres
+          cases hres
+          exact hfinal'
+        · simp only [hfinal', Bool.false_eq_true, ite_false] at hres
+          exact ih (round + 1) _ _ _ s hres
 
 /-- **Soundness of `AmplificationSAT`** (`main.tex:141, 282`): whenever `amplificationSAT`
 returns `SolverResult.sat s`, `truthOfSpin s` genuinely satisfies `φ` (and hence `φ` is
@@ -749,50 +780,97 @@ theorem amplificationSAT_sound (k : ℕ) (φ : CNF ι)
     (hres : amplificationSAT k φ B target fallback localSearch maxRounds = SolverResult.sat s) :
     φ.eval (truthOfSpin s) = true ∧ φ.Satisfiable := by
   have heval := amplificationSATLoop_sound k φ B target fallback localSearch
-    maxRounds 1 ∅ _ s hres
+    maxRounds 1 ∅ _ _ s hres
   exact ⟨heval, ⟨truthOfSpin s, heval⟩⟩
+
+/-- **Timeout termination on unsatisfiable formulas** (`main.tex:141, 282`): for any
+unsatisfiable formula `φ`, `amplificationSAT` never returns `sat` and terminates with
+`SolverResult.timeout`. -/
+theorem amplificationSAT_unsat_timeout (k : ℕ) (φ : CNF ι)
+    (B : ((ι → Bool) → ℝ) → ι → ℝ) (target : (ι → Bool) → ℝ)
+    (fallback : ℕ → Option (Fin φ.length)) (localSearch : (ι → Bool) → (ι → Bool))
+    (maxRounds : ℕ) (hunsat : ¬ φ.Satisfiable) :
+    ∃ s : ι → Bool,
+      amplificationSAT k φ B target fallback localSearch maxRounds = SolverResult.timeout s := by
+  cases hres : amplificationSAT k φ B target fallback localSearch maxRounds with
+  | sat s =>
+    exfalso
+    exact hunsat (amplificationSAT_sound k φ B target fallback localSearch maxRounds hres).2
+  | timeout s =>
+    exact ⟨s, rfl⟩
+
+/-- **Timeout return candidate matches `s_final`** (`main.tex:191-193`): when the 1-round
+refinement budget expires without finding a satisfying assignment, `amplificationSAT` returns
+`SolverResult.timeout (localSearch candStar')` (the local-search candidate `s_final`). -/
+theorem amplificationSAT_timeout_one_round_eq_localSearch (k : ℕ) (φ : CNF ι)
+    (B : ((ι → Bool) → ℝ) → ι → ℝ) (target : (ι → Bool) → ℝ)
+    (fallback : ℕ → Option (Fin φ.length)) (localSearch : (ι → Bool) → (ι → Bool))
+    (hinit : φ.eval (truthOfSpin (measureBias B (amplificationSATApprox k φ ∅ target))) = false)
+    (hstar : φ.eval (truthOfSpin (measureBias B (amplificationSATApprox k φ
+      (refinePairs φ ∅ (measureBias B (amplificationSATApprox k φ ∅ target)) (fallback 1))
+      target))) = false)
+    (hfinal : φ.eval (truthOfSpin (localSearch (measureBias B (amplificationSATApprox k φ
+      (refinePairs φ ∅ (measureBias B (amplificationSATApprox k φ ∅ target)) (fallback 1))
+      target)))) = false) :
+    amplificationSAT k φ B target fallback localSearch 1 =
+      SolverResult.timeout (localSearch (measureBias B (amplificationSATApprox k φ
+        (refinePairs φ ∅ (measureBias B (amplificationSATApprox k φ ∅ target)) (fallback 1))
+        target))) := by
+  unfold amplificationSAT
+  dsimp only
+  rw [amplificationSATLoop]
+  simp only [hinit, Bool.false_eq_true, ite_false]
+  rw [amplificationSATLoop]
+  simp [hstar, hfinal]
 
 private theorem amplificationSATLoop_smul (k : ℕ) (φ : CNF ι)
     {d : ℕ} {B : ((ι → Bool) → ℝ) → ι → ℝ} (hB : IsPosHomogeneousBias d B)
     {c : ℝ} (hc : 0 < c) (target : (ι → Bool) → ℝ)
     (fallback : ℕ → Option (Fin φ.length)) (localSearch : (ι → Bool) → (ι → Bool)) :
-    ∀ (rem round : ℕ) (pairs : Finset (Fin φ.length × Fin φ.length)) (cand : ι → Bool),
-      amplificationSATLoop k φ B (c • target) fallback localSearch rem round pairs cand =
-        amplificationSATLoop k φ B target fallback localSearch rem round pairs cand := by
+    ∀ (rem round : ℕ) (pairs : Finset (Fin φ.length × Fin φ.length))
+      (candStar candFinal : ι → Bool),
+      amplificationSATLoop k φ B (c • target) fallback localSearch rem round pairs candStar
+          candFinal =
+        amplificationSATLoop k φ B target fallback localSearch rem round pairs candStar
+          candFinal := by
   intro rem
   induction rem with
   | zero =>
-    intro round pairs cand
+    intro round pairs candStar candFinal
     rfl
   | succ rem ih =>
-    intro round pairs cand
+    intro round pairs candStar candFinal
     unfold amplificationSATLoop
     dsimp only
-    by_cases hsat : φ.eval (truthOfSpin cand) = true
+    by_cases hsat : φ.eval (truthOfSpin candStar) = true
     · simp only [hsat, ite_true]
     · simp only [hsat, Bool.false_eq_true, ite_false]
-      have happrox :
-          amplificationSATApprox k φ (refinePairs φ pairs cand (fallback round)) (c • target) =
-            fun s ↦ c * amplificationSATApprox k φ (refinePairs φ pairs cand (fallback round))
-              target s := by
-        unfold amplificationSATApprox
-        rw [colProj_smul]
-        rfl
-      have hcand :
-          measureBias B (amplificationSATApprox k φ
-            (refinePairs φ pairs cand (fallback round)) (c • target)) =
-          measureBias B (amplificationSATApprox k φ
-            (refinePairs φ pairs cand (fallback round)) target) := by
-        rw [happrox]
-        exact measureBias_scale_invariant hB hc _
-      rw [hcand]
-      by_cases hfinal :
-          φ.eval (truthOfSpin (localSearch (measureBias B
-            (amplificationSATApprox k φ (refinePairs φ pairs cand (fallback round)) target)))) =
-            true
-      · simp only [hfinal, ite_true]
-      · simp only [hfinal, Bool.false_eq_true, ite_false]
-        exact ih (round + 1) _ _
+      by_cases hfin : φ.eval (truthOfSpin candFinal) = true
+      · simp only [hfin, ite_true]
+      · simp only [hfin, Bool.false_eq_true, ite_false]
+        have happrox :
+            amplificationSATApprox k φ (refinePairs φ pairs candStar (fallback round))
+                (c • target) =
+              fun s ↦ c * amplificationSATApprox k φ
+                (refinePairs φ pairs candStar (fallback round)) target s := by
+          unfold amplificationSATApprox
+          rw [colProj_smul]
+          rfl
+        have hcand :
+            measureBias B (amplificationSATApprox k φ
+              (refinePairs φ pairs candStar (fallback round)) (c • target)) =
+            measureBias B (amplificationSATApprox k φ
+              (refinePairs φ pairs candStar (fallback round)) target) := by
+          rw [happrox]
+          exact measureBias_scale_invariant hB hc _
+        rw [hcand]
+        by_cases hfinal' :
+            φ.eval (truthOfSpin (localSearch (measureBias B
+              (amplificationSATApprox k φ (refinePairs φ pairs candStar (fallback round))
+                target)))) = true
+        · simp only [hfinal', ite_true]
+        · simp only [hfinal', Bool.false_eq_true, ite_false]
+          exact ih (round + 1) _ _ _
 
 /-- **Exact solver-trajectory invariance between `oraclePMF` and `oracleFn`**
 (`main.tex:141, 150-152`): for any satisfiable proper `k`-CNF formula `φ` and positively
@@ -830,7 +908,7 @@ theorem amplificationSAT_oraclePMF_eq_oracleFn {k : ℕ} {φ : CNF ι}
     exact measureBias_scale_invariant hB hinv_pos _
   rw [hinit]
   exact amplificationSATLoop_smul k φ hB hinv_pos (oracleFn k φ) fallback localSearch
-    maxRounds 1 ∅ _
+    maxRounds 1 ∅ _ _
 
 /-- **Unconditional non-degenerate 3-SAT end-to-end witness**:
 for the 4-variable, 2-clause proper 3-CNF formula `(x₀ ∨ x₁ ∨ x₂) ∧ (¬x₀ ∨ x₁ ∨ x₃)`,

@@ -44,13 +44,12 @@ equation from Jonas Berx, *Convergence acceleration for the BLUES function metho
 ## Source correspondence
 
 `BLUES_convergence.tex`:
-* Section 2: `\label{eq:sequences}`,
-  `\label{eq:sequence_blues}`.
+* Section 2: Eqs. (4a)--(4b) (`BLUES_convergence.tex:124--130`).
 * Section 4: polynomial temporal representation of
   Mann, Ishikawa, and Hybrid Picard--Krasnoselskii VIM and BLUES approximants.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,7 +60,7 @@ open Filter MeasureTheory Set
 /-! ### 1. Initial Profiles and Polynomial Temporal Operators -/
 
 /-- Initial spatial-temporal profile $u_0(x, t) = f(x) = \mathrm{e}^{-x}$ for VIM. -/
-def vimInit (x _ : ℝ) : ℝ := initialProfile x
+@[expose] def vimInit (x _ : ℝ) : ℝ := initialProfile x
 
 /-- Function-level defining formula for `vimInit`. -/
 theorem vimInit_def : vimInit = fun x _ : ℝ ↦ initialProfile x := rfl
@@ -76,7 +75,7 @@ theorem vimInit_eq_separable_one (x t : ℝ) :
   simp [vimInit_apply, initialProfile_apply]
 
 /-- Homogeneous initial profile $u^{(0)}(x, t) = \mathrm{e}^{-a t - x}$ for BLUES. -/
-def bluesInit (a x t : ℝ) : ℝ := Real.exp (-a * t - x)
+@[expose] def bluesInit (a x t : ℝ) : ℝ := Real.exp (-a * t - x)
 
 /-- Function-level defining formula for `bluesInit`. -/
 theorem bluesInit_def (a : ℝ) : bluesInit a = fun x t : ℝ ↦ Real.exp (-a * t - x) := rfl
@@ -91,7 +90,7 @@ theorem bluesInit_eq_separable_one (a x t : ℝ) :
   simp [bluesInit_apply]
 
 /-- Formal polynomial antiderivative $\int_0^X P(s)\,\mathrm{d}s$ vanishing at $0$. -/
-def polyIntegral (P : Polynomial ℝ) : Polynomial ℝ :=
+@[expose] def polyIntegral (P : Polynomial ℝ) : Polynomial ℝ :=
   P.sum fun i c ↦ Polynomial.C (c / ((i : ℝ) + 1)) * Polynomial.X ^ (i + 1)
 
 /-- Defining equation for `polyIntegral`. -/
@@ -154,14 +153,14 @@ private lemma intervalIntegral_eval_eq_polyIntegral (P : Polynomial ℝ) (t : �
   simpa [polyIntegral_eval_zero] using hftc
 
 /-- Temporal polynomial step operator $P \mapsto 1 - (a - 1) \int_0^X P(s)\,\mathrm{d}s$ for VIM. -/
-def vimPolyStep (a : ℝ) (P : Polynomial ℝ) : Polynomial ℝ := 1 - (a - 1) • polyIntegral P
+@[expose] def vimPolyStep (a : ℝ) (P : Polynomial ℝ) : Polynomial ℝ := 1 - (a - 1) • polyIntegral P
 
 /-- Definitional equality for `vimPolyStep`. -/
 theorem vimPolyStep_def (a : ℝ) (P : Polynomial ℝ) :
     vimPolyStep a P = 1 - (a - 1) • polyIntegral P := rfl
 
 /-- Temporal polynomial step operator $Q \mapsto 1 + \int_0^X Q(s)\,\mathrm{d}s$ for BLUES. -/
-def bluesPolyStep (Q : Polynomial ℝ) : Polynomial ℝ := 1 + polyIntegral Q
+@[expose] def bluesPolyStep (Q : Polynomial ℝ) : Polynomial ℝ := 1 + polyIntegral Q
 
 /-- Definitional equality for `bluesPolyStep`. -/
 theorem bluesPolyStep_def (Q : Polynomial ℝ) : bluesPolyStep Q = 1 + polyIntegral Q := rfl
@@ -240,48 +239,49 @@ theorem bluesOp_congr_on_Icc (a : ℝ) {u v : ℝ → ℝ → ℝ} (x : ℝ) {t 
 /-! ### 2. Polynomial Temporal Sequences -/
 
 /-- Temporal polynomial sequence for Picard VIM iteration. -/
-def vimPicardPoly (a : ℝ) (n : ℕ) : Polynomial ℝ := picardIter (vimPolyStep a) 1 n
+@[expose] def vimPicardPoly (a : ℝ) (n : ℕ) : Polynomial ℝ := picardIter (vimPolyStep a) 1 n
 
 /-- Temporal polynomial sequence for Mann VIM iteration. -/
-def vimMannPoly (a : ℝ) (α : ℕ → ℝ) (n : ℕ) : Polynomial ℝ := mannIter α (vimPolyStep a) 1 n
+@[expose] def vimMannPoly (a : ℝ) (α : ℕ → ℝ) (n : ℕ) : Polynomial ℝ :=
+  mannIter α (vimPolyStep a) 1 n
 
 /-- Intermediate temporal polynomial sequence for Ishikawa VIM iteration. -/
-def vimIshikawaMidPoly (a : ℝ) (α β : ℕ → ℝ) (n : ℕ) : Polynomial ℝ :=
+@[expose] def vimIshikawaMidPoly (a : ℝ) (α β : ℕ → ℝ) (n : ℕ) : Polynomial ℝ :=
   ishikawaMid α β (vimPolyStep a) 1 n
 
 /-- Temporal polynomial sequence for Ishikawa VIM iteration. -/
-def vimIshikawaPoly (a : ℝ) (α β : ℕ → ℝ) (n : ℕ) : Polynomial ℝ :=
+@[expose] def vimIshikawaPoly (a : ℝ) (α β : ℕ → ℝ) (n : ℕ) : Polynomial ℝ :=
   ishikawaIter α β (vimPolyStep a) 1 n
 
 /-- Intermediate temporal polynomial sequence for Hybrid Picard--Krasnoselskii VIM iteration. -/
-def vimHybridMidPoly (a lam : ℝ) (n : ℕ) : Polynomial ℝ :=
+@[expose] def vimHybridMidPoly (a lam : ℝ) (n : ℕ) : Polynomial ℝ :=
   hybridPicardKrasnoselskiiMid lam (vimPolyStep a) 1 n
 
 /-- Temporal polynomial sequence for Hybrid Picard--Krasnoselskii VIM iteration. -/
-def vimHybridPoly (a lam : ℝ) (n : ℕ) : Polynomial ℝ :=
+@[expose] def vimHybridPoly (a lam : ℝ) (n : ℕ) : Polynomial ℝ :=
   hybridPicardKrasnoselskiiIter lam (vimPolyStep a) 1 n
 
 /-- Temporal polynomial sequence for Picard BLUES iteration. -/
-def bluesPicardPoly (n : ℕ) : Polynomial ℝ := picardIter bluesPolyStep 1 n
+@[expose] def bluesPicardPoly (n : ℕ) : Polynomial ℝ := picardIter bluesPolyStep 1 n
 
 /-- Temporal polynomial sequence for Mann BLUES iteration. -/
-def bluesMannPoly (α : ℕ → ℝ) (n : ℕ) : Polynomial ℝ := mannIter α bluesPolyStep 1 n
+@[expose] def bluesMannPoly (α : ℕ → ℝ) (n : ℕ) : Polynomial ℝ := mannIter α bluesPolyStep 1 n
 
 /-- Intermediate temporal polynomial sequence for Ishikawa BLUES iteration. -/
-def bluesIshikawaMidPoly (α β : ℕ → ℝ) (n : ℕ) : Polynomial ℝ :=
+@[expose] def bluesIshikawaMidPoly (α β : ℕ → ℝ) (n : ℕ) : Polynomial ℝ :=
   ishikawaMid α β bluesPolyStep 1 n
 
 /-- Temporal polynomial sequence for Ishikawa BLUES iteration. -/
-def bluesIshikawaPoly (α β : ℕ → ℝ) (n : ℕ) : Polynomial ℝ :=
+@[expose] def bluesIshikawaPoly (α β : ℕ → ℝ) (n : ℕ) : Polynomial ℝ :=
   ishikawaIter α β bluesPolyStep 1 n
 
 /-- Intermediate temporal polynomial sequence for Hybrid Picard--Krasnoselskii BLUES
 iteration. -/
-def bluesHybridMidPoly (lam : ℝ) (n : ℕ) : Polynomial ℝ :=
+@[expose] def bluesHybridMidPoly (lam : ℝ) (n : ℕ) : Polynomial ℝ :=
   hybridPicardKrasnoselskiiMid lam bluesPolyStep 1 n
 
 /-- Temporal polynomial sequence for Hybrid Picard--Krasnoselskii BLUES iteration. -/
-def bluesHybridPoly (lam : ℝ) (n : ℕ) : Polynomial ℝ :=
+@[expose] def bluesHybridPoly (lam : ℝ) (n : ℕ) : Polynomial ℝ :=
   hybridPicardKrasnoselskiiIter lam bluesPolyStep 1 n
 
 /-- Defining equation for `vimPicardPoly`. -/

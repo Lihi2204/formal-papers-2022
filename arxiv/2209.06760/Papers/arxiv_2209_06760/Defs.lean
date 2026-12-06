@@ -21,7 +21,7 @@ Core domain carriers, well-posedness predicates, and classification loss predica
 `Bhattacharyya`, `PerturbationDesign`, and `OptimalPerturbation`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix ProbabilityTheory Real Set
 
@@ -52,7 +52,7 @@ structure InverterCircuit where
 
 /-- Strictly positive physicality condition on all gains, DC-link voltage, filter impedance, and
 load resistance of an `InverterCircuit`. -/
-def InverterCircuit.IsPhysical (p : InverterCircuit) : Prop :=
+@[expose] def InverterCircuit.IsPhysical (p : InverterCircuit) : Prop :=
   0 < p.kpV ∧ 0 < p.kiV ∧ 0 < p.kpI ∧ 0 < p.kiI ∧ 0 < p.vDC ∧ 0 < p.R1 ∧ 0 < p.L1 ∧ 0 < p.R
 
 lemma InverterCircuit.isPhysical_def (p : InverterCircuit) :
@@ -65,7 +65,7 @@ lemma InverterCircuit.isPhysical_def (p : InverterCircuit) :
 
 /-- Concrete physical inverter and controller parameters from Section IV (`R = 10`, `R_1 = 1.5e-3`,
 `L_1 = 0.3`, `V_DC = 150`, `kpV = 0.1`, `kiV = 8`, `kpI = 170`, `kiI = 100`). -/
-noncomputable def paperInverterCircuit : InverterCircuit :=
+@[expose] noncomputable def paperInverterCircuit : InverterCircuit :=
   ⟨1 / 10, 8, 170, 100, 150, 3 / 2000, 3 / 10, 10⟩
 
 lemma paperInverterCircuit_def :
@@ -110,7 +110,8 @@ structure DiscreteStateSpace (nx nu nz : Type*) where
 
 /-- Covariance well-posedness for a discrete-time LTI state-space mode: $\Sigma_0 \succeq 0$,
 $\Sigma_w \succeq 0$, and $\Sigma_v \succ 0$. -/
-def DiscreteStateSpace.IsWellPosed {nx nu nz : Type*} (M : DiscreteStateSpace nx nu nz) : Prop :=
+@[expose] def DiscreteStateSpace.IsWellPosed {nx nu nz : Type*} (M : DiscreteStateSpace nx nu nz) :
+    Prop :=
   M.cov0.PosSemidef ∧ M.covW.PosSemidef ∧ M.covV.PosDef
 
 lemma DiscreteStateSpace.isWellPosed_def {nx nu nz : Type*} (M : DiscreteStateSpace nx nu nz) :
@@ -132,7 +133,7 @@ theorem DiscreteStateSpace.IsWellPosed.isWellPosedStateSpaceCov {nx nu nz : Type
 
 /-- Zero-one mode classification loss: `0` when the estimated mode `κHat` matches the true mode `κ`
 and `1` otherwise. -/
-def zeroOneModeLoss (κ κHat : Bool) : ℝ :=
+@[expose] def zeroOneModeLoss (κ κHat : Bool) : ℝ :=
   if κHat = κ then 0 else 1
 
 lemma zeroOneModeLoss_def (κ κHat : Bool) :
@@ -149,7 +150,7 @@ theorem zeroOneModeLoss_of_ne {κ κHat : Bool} (h : κHat ≠ κ) :
 
 /-- Predicate on binary mode loss functions `loss : Bool → Bool → ℝ` requiring zero penalty on
 correct mode identification and misclassification penalties in `[0, 1]`. -/
-def IsUnitBoundedModeLoss (loss : Bool → Bool → ℝ) : Prop :=
+@[expose] def IsUnitBoundedModeLoss (loss : Bool → Bool → ℝ) : Prop :=
   (∀ b, loss b b = 0) ∧ ∀ b₁ b₂, 0 ≤ loss b₁ b₂ ∧ loss b₁ b₂ ≤ 1
 
 lemma isUnitBoundedModeLoss_def (loss : Bool → Bool → ℝ) :
@@ -168,5 +169,13 @@ theorem isUnitBoundedModeLoss_zeroOneModeLoss : IsUnitBoundedModeLoss zeroOneMod
   by_cases h : b₂ = b₁
   · subst h; simp
   · simp [zeroOneModeLoss_of_ne h]
+
+attribute [nolint defsWithUnderscore]
+  InverterCircuit.kpV InverterCircuit.kiV InverterCircuit.kpI InverterCircuit.kiI
+  InverterCircuit.vDC InverterCircuit.R1 InverterCircuit.L1 InverterCircuit.R
+  InverterCircuit.IsPhysical paperInverterCircuit
+  DiscreteStateSpace.A DiscreteStateSpace.B DiscreteStateSpace.C DiscreteStateSpace.mean0
+  DiscreteStateSpace.cov0 DiscreteStateSpace.covW DiscreteStateSpace.covV
+  DiscreteStateSpace.IsWellPosed zeroOneModeLoss IsUnitBoundedModeLoss
 
 end Papers.arxiv_2209_06760

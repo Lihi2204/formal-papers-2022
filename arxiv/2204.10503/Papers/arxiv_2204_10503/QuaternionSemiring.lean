@@ -124,7 +124,7 @@ witnesses in `MonoidAlgebra ℚ≥0 (QuaternionGroup 2)`, the ring of difference
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10503
 
@@ -511,6 +511,7 @@ theorem nnrat_q8_not_cancel_mul :
 /-- Canonical embedding
 `MonoidAlgebra ℚ≥0 (QuaternionGroup 2) →+* MonoidAlgebra ℚ (QuaternionGroup 2)` induced by
 `NNRat.coeHom`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nnratToRatQ8 :
     MonoidAlgebra ℚ≥0 (QuaternionGroup 2) →+* MonoidAlgebra ℚ (QuaternionGroup 2) :=
   MonoidAlgebra.mapRingHom (QuaternionGroup 2) NNRat.coeHom
@@ -566,6 +567,7 @@ theorem nnratToRatQ8_isRingOfDifferences : IsRingOfDifferences nnratToRatQ8 := b
 /-- Rational Wedderburn--Artin isomorphism
 `MonoidAlgebra ℚ (QuaternionGroup 2) ≃+* (ℚ × ℚ × ℚ × ℚ) × ℍ[ℚ]`, obtained directly from
 `MonoidAlgebra.ratQuaternionGroupTwoEquiv`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedderburnEquiv :
     MonoidAlgebra ℚ (QuaternionGroup 2) ≃+* (ℚ × ℚ × ℚ × ℚ) × ℍ[ℚ] :=
   MonoidAlgebra.ratQuaternionGroupTwoEquiv.trans
@@ -600,11 +602,13 @@ theorem isSemiprimeSemiring_nnrat_q8 :
 
 /-- The central idempotent $e_+ = \frac{1}{2}(1 + a^2)$ in
 `MonoidAlgebra ℚ (QuaternionGroup 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ePlus : MonoidAlgebra ℚ (QuaternionGroup 2) :=
   MonoidAlgebra.single 1 (1 / 2) + MonoidAlgebra.single (.a 2) (1 / 2)
 
 /-- The central idempotent $e_- = \frac{1}{2}(1 - a^2)$ in
 `MonoidAlgebra ℚ (QuaternionGroup 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eMinus : MonoidAlgebra ℚ (QuaternionGroup 2) :=
   MonoidAlgebra.single 1 (1 / 2) - MonoidAlgebra.single (.a 2) (1 / 2)
 

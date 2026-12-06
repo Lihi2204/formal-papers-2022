@@ -49,27 +49,27 @@ symmetric positive-definite prior covariance matrix `S_x : Matrix (Fin n) (Fin n
 
 ## Main declarations
 
-* `ProbabilityTheory.BayesianCT.rtoPrecision`, `ProbabilityTheory.BayesianCT.rtoObj`,
-  `ProbabilityTheory.BayesianCT.rtoGrad`, `ProbabilityTheory.BayesianCT.rtoSol`:
+* `Papers.arxiv_2203_01045.rtoPrecision`, `Papers.arxiv_2203_01045.rtoObj`,
+  `Papers.arxiv_2203_01045.rtoGrad`, `Papers.arxiv_2203_01045.rtoSol`:
   conditional precision matrix, RTO objective, Fréchet gradient, and normal-equation solution.
-* `ProbabilityTheory.BayesianCT.rtoObj_sub_rtoObj_rtoSol`,
-  `ProbabilityTheory.BayesianCT.map_rtoSol_prod_stdGaussian`,
-  `ProbabilityTheory.BayesianCT.hasLaw_rtoSol`:
+* `Papers.arxiv_2203_01045.rtoObj_sub_rtoObj_rtoSol`,
+  `Papers.arxiv_2203_01045.map_rtoSol_prod_stdGaussian`,
+  `Papers.arxiv_2203_01045.hasLaw_rtoSol`:
   exact quadratic excess identity and Bardsley's randomize-then-optimize Gaussian posterior law.
-* `ProbabilityTheory.BayesianCT.existsUnique_nonneg_rtoObj_min`,
-  `ProbabilityTheory.BayesianCT.nonnegRtoSol`, `ProbabilityTheory.BayesianCT.nonnegRtoMeasure`,
-  `ProbabilityTheory.BayesianCT.eq_nonnegRtoSol_iff_kkt`,
-  `ProbabilityTheory.BayesianCT.lipschitzWith_nonnegRtoSol`,
-  `ProbabilityTheory.BayesianCT.multivariateGaussian_le_nonnegRtoMeasure_of_subset_posOrthant`,
-  `ProbabilityTheory.BayesianCT.nonnegRtoMeasure_orthantBoundary_eq`:
+* `Papers.arxiv_2203_01045.existsUnique_nonneg_rtoObj_min`,
+  `Papers.arxiv_2203_01045.nonnegRtoSol`, `Papers.arxiv_2203_01045.nonnegRtoMeasure`,
+  `Papers.arxiv_2203_01045.eq_nonnegRtoSol_iff_kkt`,
+  `Papers.arxiv_2203_01045.lipschitzWith_nonnegRtoSol`,
+  `Papers.arxiv_2203_01045.multivariateGaussian_le_nonnegRtoMeasure_of_subset_posOrthant`,
+  `Papers.arxiv_2203_01045.nonnegRtoMeasure_orthantBoundary_eq`:
   nonnegativity-constrained RTO minimizer, KKT complementarity, Lipschitz noise stability, and
   interior/boundary probability-transport geometry.
-* `ProbabilityTheory.BayesianCT.rtoGradLip`, `ProbabilityTheory.BayesianCT.rtoFistaIter`,
-  `ProbabilityTheory.BayesianCT.nonnegRtoFistaIter`,
-  `ProbabilityTheory.BayesianCT.rtoObj_rtoFistaIter_succ_sub_le`,
-  `ProbabilityTheory.BayesianCT.rtoObj_nonnegRtoFistaIter_succ_sub_le`,
-  `ProbabilityTheory.BayesianCT.tendsto_rtoFistaIter`,
-  `ProbabilityTheory.BayesianCT.tendsto_nonnegRtoFistaIter`:
+* `Papers.arxiv_2203_01045.rtoGradLip`, `Papers.arxiv_2203_01045.rtoFistaIter`,
+  `Papers.arxiv_2203_01045.nonnegRtoFistaIter`,
+  `Papers.arxiv_2203_01045.rtoObj_rtoFistaIter_succ_sub_le`,
+  `Papers.arxiv_2203_01045.rtoObj_nonnegRtoFistaIter_succ_sub_le`,
+  `Papers.arxiv_2203_01045.tendsto_rtoFistaIter`,
+  `Papers.arxiv_2203_01045.tendsto_nonnegRtoFistaIter`:
   warm-started FISTA trajectories, suboptimality and iterate rates, and asymptotic convergence.
 
 ## Source correspondence
@@ -104,7 +104,7 @@ noncomputable section
 open Filter MeasureTheory Matrix ProbabilityTheory Set Topology
 open scoped ENNReal MatrixOrder Matrix.Norms.L2Operator NNReal RealInnerProductSpace
 
-namespace ProbabilityTheory.BayesianCT
+namespace Papers.arxiv_2203_01045
 
 variable {m n : ℕ}
 
@@ -1397,4 +1397,4 @@ theorem tendsto_nonnegRtoFistaIter {τ : ℝ} (hτ : 0 < τ)
 
 end FistaConvergence
 
-end ProbabilityTheory.BayesianCT
+end Papers.arxiv_2203_01045

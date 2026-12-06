@@ -9,20 +9,20 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2210_15249.Construction
-public import Papers.arxiv_2210_15249.DistanceCriteria
+public import PaperLib.Combinatorics.SimpleGraph.JohnsonMetric
+public import PaperLib.Combinatorics.SimpleGraph.PairStability.Basic
 public import Papers.arxiv_2210_15249.JohnsonSix
-public import Papers.arxiv_2210_15249.ManyTriangles
-public import Papers.arxiv_2210_15249.Preliminaries
-public import Papers.arxiv_2210_15249.TriangleFree
+
+import Papers.arxiv_2210_15249.ManyTriangles
 
 /-!
 # Some Conditions Implying Stability of Graphs
 
-This umbrella module exports the Lean 4 formalization of Ademir Hujdurović and Đorđe Mitrović,
-*Some conditions implying stability of graphs* (`arXiv:2210.15249v1`, *Journal of Graph Theory*,
-DOI: `10.1002/jgt.23018`), proved under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`) and zero external megatheorem axioms or open-conjecture hypotheses.
+This module exports the unified Johnson-graph stability classification from Ademir Hujdurović and
+Đorđe Mitrović, *Some conditions implying stability of graphs* (`arXiv:2210.15249v1`, *Journal of
+Graph Theory*, DOI: `10.1002/jgt.23018`), proved under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`) with zero external megatheorem axioms or open-conjecture
+hypotheses.
 
 ## Scope and Section Mapping
 
@@ -89,40 +89,48 @@ All compiled definitions, constructions, lemmas, propositions, theorems, and cor
 ## Source correspondence
 
 * `arXiv:2210.15249v1` (`StabilityConditions2.tex`):
-  * `\label{lem:stability (x,0)(x,1)}`: `mem_canonicalDoubleCoverAut_iff_forall_fiber`,
+  * Lemma 2.1 (`StabilityConditions2.tex:231-236`): `mem_canonicalDoubleCoverAut_iff_forall_fiber`,
     `isStable_iff_forall_aut_fiber`.
-  * `\label{CompStab}`: `not_isStable_completeGraph_iff`, `not_isStable_completeGraph_fin_iff`.
-  * `\label{LMScounterexample}`: `completeGraph_fin_two_satisfies_lms_hypotheses`,
+  * Example 2.2 (`StabilityConditions2.tex:240-242`): `not_isStable_completeGraph_iff`,
+    `not_isStable_completeGraph_fin_iff`.
+  * Proposition 3.1 (`StabilityConditions2.tex:254-256`):
+    `completeGraph_fin_two_satisfies_lms_hypotheses`,
     `isStable_cycleGraph_eight_lexProd_completeGraph_fin_two`,
     `not_lms_counterexample_unrepaired`, `lms_counterexample_repaired`,
     `lms_counterexample_of_three_le_card`, `isGraphNontriviallyUnstable_cycleGraph_lexProd_iff`,
     `cycleGraph_eight_lexProd_cycleGraph_six_lms`.
-  * `\label{SurowskiDiameterUpdated}`: `isStable_of_everyEdgeInTriangle_of_dist_two_three`.
-  * `\label{StableDistanceReg}`: `isStable_of_isDistanceRegular`.
-  * `\label{StableSRGLambdaMu}`: `isStable_of_isStronglyRegularGraph`,
+  * Proposition 3.2 (`StabilityConditions2.tex:268-314`):
+    `isStable_of_everyEdgeInTriangle_of_dist_two_three`.
+  * Corollary 3.3 (`StabilityConditions2.tex:320-325`): `isStable_of_isDistanceRegular`.
+  * Proposition 3.4 (`StabilityConditions2.tex:328-330`): `isStable_of_isStronglyRegularGraph`,
     `isStable_of_isSRGWith_pos_mu`, `stabilizer_inl_eq_stabilizer_inr_of_isStable`.
-  * `\label{StableTriangleEdgeNonEdge}`: `isStable_of_commonNeighbors_adj_ne_dist_two`.
-  * `\label{JohnsonDefn}` and `\label{JohnsonStable}`: `johnsonGraph_adj_iff_card_inter_eq_sub`,
+  * Proposition 3.5 (`StabilityConditions2.tex:343-369`):
+    `isStable_of_commonNeighbors_adj_ne_dist_two`.
+  * Definition 3.6 and Theorem 3.7 (`StabilityConditions2.tex:385-407`):
+    `johnsonGraph_adj_iff_card_inter_eq_sub`,
     `not_isStable_johnsonGraph_iff`, `isGraphNontriviallyUnstable_johnsonGraph_iff`,
     `johnsonGraph_unstable_classification`, `instabilityIndex_johnsonGraph_six_two`,
     `instabilityIndex_johnsonGraph_six_four`, `instabilityIndex_johnsonGraph_six_three`.
-  * `\label{TriangleFreeStable}`: `isStable_of_cliqueFree_three_of_diam_eq_two`.
-  * `\label{SRGLambda=0}`: `isStable_of_isStronglyRegularGraph_zero`, `isStable_of_isSRGWith_zero`.
-  * `\label{SRGStable}`: `lam_eq_mu_and_pos_of_isStronglyRegularGraph_nontriviallyUnstable`,
+  * Theorem 4.1 (`StabilityConditions2.tex:417-440`):
+    `isStable_of_cliqueFree_three_of_diam_eq_two`.
+  * Corollary 4.2 (`StabilityConditions2.tex:444-458`):
+    `isStable_of_isStronglyRegularGraph_zero`, `isStable_of_isSRGWith_zero`.
+  * Proposition 4.3 (`StabilityConditions2.tex:464-470`):
+    `lam_eq_mu_and_pos_of_isStronglyRegularGraph_nontriviallyUnstable`,
     `lam_eq_mu_and_pos_of_isSRGWith_nontriviallyUnstable`,
     `johnsonGraph_fin_six_two_srg_witness`.
-  * `\label{constructionX(A,B)}` and `\label{WX}`: `constructionGraph`,
+  * Construction 5.1 and Proposition 5.2 (`StabilityConditions2.tex:487-512`): `constructionGraph`,
     `not_isStable_constructionGraph`, `isGraphNontriviallyUnstable_constructionGraph`,
     `exists_induced_nontriviallyUnstable_add_four`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2210_15249/README.md` (`## Formalization Notes`) and
-`Papers.arxiv_2210_15249.Preliminaries` for the boundary case $H = K_2$ in
-`\label{LMScounterexample}` (repaired via $H \neq \top$ / $|V(H)| \ge 3$ on finite graphs).
+See `README.md` (`## Formalization Notes`) and `Papers.arxiv_2210_15249.Preliminaries` for the
+boundary case $H = K_2$ in Proposition 3.1 (`StabilityConditions2.tex:254-256`, repaired via
+$H \neq \top$ / $|V(H)| \ge 3$ on finite graphs).
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph
 

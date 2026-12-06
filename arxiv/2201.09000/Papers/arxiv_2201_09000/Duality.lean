@@ -112,7 +112,7 @@ Anchored to `arXiv:2201.09000v1` (Section 4):
   `isType1QuasiPareto_of_mem_mondWeirFeasibleSet`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set VariationalAnalysis
 open scoped Topology NNReal Pointwise InnerProductSpace
@@ -228,6 +228,7 @@ private lemma ex2Constr_isLimitingCQAt_zero : IsLimitingCQAt ex2Constr Set.univ 
 section DualProblem
 
 /-- Mond–Weir dual vector objective `L(y, λ^L, λ^U, μ) = f(y)`. -/
+@[expose, nolint defsWithUnderscore]
 def mondWeirDualObj {H ι T : Type*} (f : ι → H → NonemptyInterval ℝ)
     (p : H × (ι → ℝ) × (ι → ℝ) × (T →₀ ℝ≥0)) : ι → NonemptyInterval ℝ :=
   fun i ↦ f i p.1
@@ -245,6 +246,7 @@ theorem mondWeirDualObj_apply {H ι T : Type*} (f : ι → H → NonemptyInterva
 variable {H ι T : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Feasible set `F_{MW}` of the approximate Mond–Weir dual problem. -/
+@[expose, nolint defsWithUnderscore]
 def mondWeirFeasibleSet [Fintype ι] (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ)
     (Ω : Set H) (ε : ι → NonemptyInterval ℝ) :
     Set (H × (ι → ℝ) × (ι → ℝ) × (T →₀ ℝ≥0)) :=
@@ -367,6 +369,7 @@ theorem isKKTMultiplierAt_of_mem_mondWeirFeasibleSet [Fintype ι]
     ⟨hlamL, hlamU, hsum, hact, hmem⟩, hact⟩
 
 /-- Type-1 `ε`-quasi Pareto solution of the Mond–Weir dual problem. -/
+@[nolint defsWithUnderscore]
 def IsDualType1QuasiPareto [Fintype ι] (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ)
     (Ω : Set H) (ε : ι → NonemptyInterval ℝ)
     (pBar : H × (ι → ℝ) × (ι → ℝ) × (T →₀ ℝ≥0)) : Prop :=
@@ -384,6 +387,7 @@ theorem isDualType1QuasiPareto_def [Fintype ι] (f : ι → H → NonemptyInterv
           (fun i ↦ mondWeirDualObj f p i - intervalSMul ‖p.1 - pBar.1‖ (ε i)) := Iff.rfl
 
 /-- Type-2 `ε`-quasi Pareto solution of the Mond–Weir dual problem. -/
+@[nolint defsWithUnderscore]
 def IsDualType2QuasiPareto [Fintype ι] (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ)
     (Ω : Set H) (ε : ι → NonemptyInterval ℝ)
     (pBar : H × (ι → ℝ) × (ι → ℝ) × (T →₀ ℝ≥0)) : Prop :=
@@ -405,6 +409,7 @@ theorem isDualType2QuasiPareto_def [Fintype ι] (f : ι → H → NonemptyInterv
             (mondWeirDualObj f p k - intervalSMul ‖p.1 - pBar.1‖ (ε k)) := Iff.rfl
 
 /-- Type-1 `ε`-quasi-weakly Pareto solution of the Mond–Weir dual problem. -/
+@[nolint defsWithUnderscore]
 def IsDualType1QuasiWeakPareto [Fintype ι] (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ)
     (Ω : Set H) (ε : ι → NonemptyInterval ℝ)
     (pBar : H × (ι → ℝ) × (ι → ℝ) × (T →₀ ℝ≥0)) : Prop :=
@@ -422,6 +427,7 @@ theorem isDualType1QuasiWeakPareto_def [Fintype ι] (f : ι → H → NonemptyIn
           (mondWeirDualObj f p i - intervalSMul ‖p.1 - pBar.1‖ (ε i)) := Iff.rfl
 
 /-- Type-2 `ε`-quasi-weakly Pareto solution of the Mond–Weir dual problem. -/
+@[nolint defsWithUnderscore]
 def IsDualType2QuasiWeakPareto [Fintype ι] (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ)
     (Ω : Set H) (ε : ι → NonemptyInterval ℝ)
     (pBar : H × (ι → ℝ) × (ι → ℝ) × (T →₀ ℝ≥0)) : Prop :=
@@ -643,10 +649,12 @@ end WeakDuality
 section Example3
 
 /-- Cubic interval objective `f(x) = [x^3 / 3, x^3 / 3 + 1]` on `ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex3Obj : Unit → ℝ → NonemptyInterval ℝ :=
   fun _ ↦ mkIntervalFun (fun x ↦ x ^ 3 / 3) (fun x ↦ x ^ 3 / 3 + 1) fun _ ↦ by linarith
 
 /-- Tolerance interval `ε = [1 / 5, 1 / 4]` for the cubic weak-duality example. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex3Eps : Unit → NonemptyInterval ℝ :=
   fun _ ↦ ⟨(1 / 5, 1 / 4), by norm_num⟩
 
@@ -720,6 +728,7 @@ theorem ex3_not_mem_mondWeirFeasibleSet :
 
 /-- Translated cubic interval objective `f(x) = [(x - 1)^3 / 3, (x - 1)^3 / 3 + 1]` restoring
 Mond–Weir dual feasibility at `yBar = 1` with `μ = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex3RepairedObj : Unit → ℝ → NonemptyInterval ℝ :=
   fun _ ↦ mkIntervalFun (fun x ↦ (x - 1) ^ 3 / 3) (fun x ↦ (x - 1) ^ 3 / 3 + 1)
     fun _ ↦ by linarith
@@ -827,16 +836,19 @@ theorem exists_mem_mondWeirFeasibleSet_of_isType2QuasiWeakPareto [Fintype ι] [N
 /-- Lower endpoint `f^L(x) = x^4 / 4 - 4 x^3 / 3 + 2 x^2` for the strong-duality localization
 counterexample: `f^L(0) = 0`, `f^L(x) > 0` for `x ≠ 0`, and `(f^L)'(2) = 0` with
 `f^L(2) = 4 / 3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def strongDualityCounterFL (x : ℝ) : ℝ :=
   x ^ 4 / 4 - 4 * x ^ 3 / 3 + 2 * x ^ 2
 
 /-- Interval objective `f(x) = [strongDualityCounterFL x, strongDualityCounterFL x + 1]` for the
 strong-duality localization counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def strongDualityCounterObj : Unit → ℝ → NonemptyInterval ℝ :=
   fun _ ↦ mkIntervalFun strongDualityCounterFL (fun x ↦ strongDualityCounterFL x + 1)
     fun _ ↦ by linarith
 
 /-- Tolerance interval `ε = [1 / 12, 1 / 6]` for the strong-duality localization counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def strongDualityCounterEps : Unit → NonemptyInterval ℝ :=
   fun _ ↦ ⟨(1 / 12, 1 / 6), by norm_num⟩
 
@@ -1152,22 +1164,26 @@ end ConverseDuality
 section Benchmark
 
 /-- Halfspace constraint set `{x ∈ EuclideanSpace ℝ (Fin 2) | 0 ≤ x 0}` of the 2D benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkOmega : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | 0 ≤ x 0}
 
 /-- Uncountable semi-infinite linear constraint family `g_t(x) = -t x_0 - (1 - t) x_1` for
 `t ∈ Set.Icc (0 : ℝ) 1`. -/
+@[nolint defsWithUnderscore]
 def benchmarkConstr (t : Set.Icc (0 : ℝ) 1) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   -(t : ℝ) * x 0 - (1 - (t : ℝ)) * x 1
 
 /-- Nonsmooth strictly convex non-degenerate interval objectives on `EuclideanSpace ℝ (Fin 2)`:
 `f_0(x) = [‖x‖ + ‖x‖^2, ‖x‖ + 2‖x‖^2 + 1]` and
 `f_1(x) = [2‖x‖ + ‖x‖^2, 2‖x‖ + 2‖x‖^2 + 2]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkObj : Fin 2 → EuclideanSpace ℝ (Fin 2) → NonemptyInterval ℝ
   | 0 => fun x ↦ ⟨(‖x‖ + ‖x‖ ^ 2, ‖x‖ + 2 * ‖x‖ ^ 2 + 1), by nlinarith [sq_nonneg ‖x‖]⟩
   | 1 => fun x ↦ ⟨(2 * ‖x‖ + ‖x‖ ^ 2, 2 * ‖x‖ + 2 * ‖x‖ ^ 2 + 2), by nlinarith [sq_nonneg ‖x‖]⟩
 
 /-- Non-degenerate positive tolerance intervals `ε_0 = [1/4, 1/2]`, `ε_1 = [1/3, 2/3]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkEps : Fin 2 → NonemptyInterval ℝ :=
   ![⟨(1 / 4, 1 / 2), by norm_num⟩, ⟨(1 / 3, 2 / 3), by norm_num⟩]
 

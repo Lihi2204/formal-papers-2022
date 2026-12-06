@@ -23,8 +23,8 @@ import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 
 Constructs genuine compact analytic Riemannian manifolds with boundary via `TauCeti` (`Disk2`,
 `Interval1`) and proves joint non-vacuity of `contraction_inequality` (`RHE_revised.tex` §3.4, §5.1
-SSA with exact infima `2, 2, √2, √2`), Lemma 1 (`\label{intersection lemma}`), and Theorem 1
-(`\label{gx theorem}`).
+SSA with exact infima `2, 2, √2, √2`), Lemma 1 (`RHE_revised.tex:691-695`), and Theorem 1
+(`RHE_revised.tex:722-726`).
 
 -/
 
@@ -164,8 +164,10 @@ end ClosedBallMetric
 section Disk2Witness
 
 /-- The closed unit 2-disk `D²` in `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 abbrev Disk2 : Type := closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1
 /-- The open interior `M'` of `Disk2` consisting of intrinsic manifold interior points. -/
+@[nolint defsWithUnderscore]
 def openDisk2 : Set Disk2 := {x : Disk2 | (𝓡∂ 2).IsInteriorPoint x}
 lemma openDisk2_def : openDisk2 = {x : Disk2 | (𝓡∂ 2).IsInteriorPoint x} := by rfl
 lemma compactSpace_disk2 : CompactSpace Disk2 := compactSpace_closedBall_euclideanSpace 2
@@ -175,9 +177,11 @@ lemma openDisk2_eq : openDisk2 = {x : Disk2 | ‖(x : EuclideanSpace ℝ (Fin 2)
 lemma isOpen_openDisk2 : IsOpen openDisk2 := by
   rw [openDisk2_eq]; exact isOpen_lt (continuous_norm.comp continuous_subtype_val) continuous_const
 /-- The Euclidean induced analytic Riemannian metric on `Disk2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def disk2RiemannianMetric : ContMDiffRiemannianMetric (𝓡∂ 2) ω
     (EuclideanSpace ℝ (Fin 2)) (fun x : Disk2 ↦ TangentSpace (𝓡∂ 2) x) := closedBallMetric 2
 /-- Scoped Euclidean induced `RiemannianBundle` instance on `Disk2`. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instDisk2RiemannianBundle :
     RiemannianBundle (fun x : Disk2 ↦ TangentSpace (𝓡∂ 2) x) :=
   ⟨disk2RiemannianMetric.toRiemannianMetric⟩
@@ -207,6 +211,7 @@ private lemma abs_coord_lt_of_openDisk2 {p : Disk2} (hp : p ∈ openDisk2) {k j 
   exact abs_lt_invSqrt2_of_sq_lt_half (by linarith)
 
 /-- Four open half-plane cap collars on `Disk2`: `0` bottom, `1` top, `2` right, `3` left. -/
+@[nolint defsWithUnderscore]
 noncomputable def diskW (i : Fin 4) : Set Disk2 :=
   ![{p : Disk2 | (p : EuclideanSpace ℝ (Fin 2)) 1 < -(1 / √2)},
     {p : Disk2 | 1 / √2 < (p : EuclideanSpace ℝ (Fin 2)) 1},
@@ -226,6 +231,7 @@ lemma isOpen_diskW (i : Fin 4) : IsOpen (diskW i) := by
     first | exact isOpen_lt hc1 continuous_const | exact isOpen_lt continuous_const hc1 |
       exact isOpen_lt continuous_const hc0 | exact isOpen_lt hc0 continuous_const
 /-- Four disjoint boundary arc subregions `A_i ⊆ ∂Disk2` inside `diskW i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def diskA (i : Fin 4) : Set Disk2 := diskW i ∩ (𝓡∂ 2).boundary Disk2
 lemma diskA_def (i : Fin 4) : diskA i = diskW i ∩ (𝓡∂ 2).boundary Disk2 := by rfl
 
@@ -270,21 +276,25 @@ theorem disk_isBoundaryCollar : IsBoundaryCollar (𝓡∂ 2) openDisk2 diskA dis
   pairwise_disjoint_collar := diskW_pairwise_disjoint
 
 /-- Minimal open SSA cut for `{0, 2}`: `{p ∈ openDisk2 | p 0 > p 1}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cut₀₂ : Set Disk2 :=
   {p : Disk2 | p ∈ openDisk2 ∧ (p : EuclideanSpace ℝ (Fin 2)) 1 < (p : EuclideanSpace ℝ (Fin 2)) 0}
 lemma cut₀₂_def : cut₀₂ = {p : Disk2 | p ∈ openDisk2 ∧
     (p : EuclideanSpace ℝ (Fin 2)) 1 < (p : EuclideanSpace ℝ (Fin 2)) 0} := by rfl
 /-- Minimal open SSA cut for `{1, 2}`: `{p ∈ openDisk2 | p 0 + p 1 > 0}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cut₁₂ : Set Disk2 := {p : Disk2 |
   p ∈ openDisk2 ∧ 0 < (p : EuclideanSpace ℝ (Fin 2)) 0 + (p : EuclideanSpace ℝ (Fin 2)) 1}
 lemma cut₁₂_def : cut₁₂ = {p : Disk2 | p ∈ openDisk2 ∧
     0 < (p : EuclideanSpace ℝ (Fin 2)) 0 + (p : EuclideanSpace ℝ (Fin 2)) 1} := by rfl
 /-- Minimal open SSA cut for `{2}`: `{p ∈ openDisk2 | p 0 > 1 / √2}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cut₂ : Set Disk2 :=
   {p : Disk2 | p ∈ openDisk2 ∧ 1 / √2 < (p : EuclideanSpace ℝ (Fin 2)) 0}
 lemma cut₂_def : cut₂ =
     {p : Disk2 | p ∈ openDisk2 ∧ 1 / √2 < (p : EuclideanSpace ℝ (Fin 2)) 0} := by rfl
 /-- Minimal open SSA cut for `{0, 1, 2}`: `{p ∈ openDisk2 | p 0 > -(1 / √2)}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cut₀₁₂ : Set Disk2 :=
   {p : Disk2 | p ∈ openDisk2 ∧ -(1 / √2) < (p : EuclideanSpace ℝ (Fin 2)) 0}
 lemma cut₀₁₂_def : cut₀₁₂ =
@@ -712,8 +722,10 @@ end Disk2Witness
 section Interval1Witness
 
 /-- The closed unit interval `[-1, 1]` as the closed unit ball in `EuclideanSpace ℝ (Fin 1)`. -/
+@[nolint defsWithUnderscore]
 abbrev Interval1 : Type := closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1
 /-- The open bulk interior `(-1, 1)` of `Interval1`. -/
+@[nolint defsWithUnderscore]
 def openInterval1 : Set Interval1 := {x : Interval1 | (𝓡∂ 1).IsInteriorPoint x}
 lemma openInterval1_def : openInterval1 = {x : Interval1 | (𝓡∂ 1).IsInteriorPoint x} := by rfl
 lemma compactSpace_interval1 : CompactSpace Interval1 := compactSpace_closedBall_euclideanSpace 1
@@ -725,9 +737,11 @@ lemma isOpen_openInterval1 : IsOpen openInterval1 := by
   rw [openInterval1_eq]
   exact isOpen_lt (continuous_norm.comp continuous_subtype_val) continuous_const
 /-- The Euclidean induced analytic Riemannian metric on `Interval1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def interval1RiemannianMetric : ContMDiffRiemannianMetric (𝓡∂ 1) ω
     (EuclideanSpace ℝ (Fin 1)) (fun x : Interval1 ↦ TangentSpace (𝓡∂ 1) x) := closedBallMetric 1
 /-- Scoped Euclidean induced `RiemannianBundle` instance on `Interval1`. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instInterval1RiemannianBundle :
     RiemannianBundle (fun x : Interval1 ↦ TangentSpace (𝓡∂ 1) x) :=
   ⟨interval1RiemannianMetric.toRiemannianMetric⟩
@@ -738,6 +752,7 @@ scoped instance instInterval1IsContMDiffRiemannianBundle : IsContMDiffRiemannian
 scoped instance instInterval1IsRiemannianManifold : IsRiemannianManifold (𝓡∂ 1) Interval1 :=
   closedBall_isRiemannianManifold 1 rfl
 /-- Open left and right collar neighborhoods on `Interval1`. -/
+@[nolint defsWithUnderscore]
 def intW (i : Fin 2) : Set Interval1 :=
   ![{x : Interval1 | (x : EuclideanSpace ℝ (Fin 1)) 0 < 0},
     {x : Interval1 | 0 < (x : EuclideanSpace ℝ (Fin 1)) 0}] i
@@ -754,6 +769,7 @@ lemma isOpen_intW (i : Fin 2) : IsOpen (intW i) := by
   rcases fin2_cases i with rfl | rfl <;>
     [exact isOpen_lt hc continuous_const; exact isOpen_lt continuous_const hc]
 /-- Boundary endpoints `{-1}` and `{1}` of `Interval1` enclosed by `intW 0` and `intW 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def intA (i : Fin 2) : Set Interval1 := intW i ∩ (𝓡∂ 1).boundary Interval1
 lemma intA_def (i : Fin 2) : intA i = intW i ∩ (𝓡∂ 1).boundary Interval1 := by rfl
 theorem interval1_isBoundaryCollar : IsBoundaryCollar (𝓡∂ 1) openInterval1 intA intW where
@@ -768,9 +784,11 @@ theorem interval1_isBoundaryCollar : IsBoundaryCollar (𝓡∂ 1) openInterval1 
     rcases fin2_cases i with rfl | rfl <;> rcases fin2_cases j with rfl | rfl <;>
       first | exact absurd rfl hij | (rw [mem_intW0] at *; rw [mem_intW1] at *; linarith)
 /-- Canonical open left cut `(-1, 0)` on `openInterval1`. -/
+@[nolint defsWithUnderscore]
 def intCut0 : Set Interval1 := intW 0 ∩ openInterval1
 lemma intCut0_def : intCut0 = intW 0 ∩ openInterval1 := by rfl
 /-- Canonical open right cut `(0, 1)` on `openInterval1`. -/
+@[nolint defsWithUnderscore]
 def intCut1 : Set Interval1 := intW 1 ∩ openInterval1
 lemma intCut1_def : intCut1 = intW 1 ∩ openInterval1 := by rfl
 private noncomputable def origin1 : Interval1 := ⟨0, mem_closedBall_self zero_le_one⟩

@@ -63,7 +63,7 @@ Formalized under standard Lean axioms from `arXiv:2212.02369v1`:
 Minor source typos: l.207 omits $k_1 + k_m$ / writes $k_2$; l.267 writes $\triangle_1$ for $M_1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_02369
 
@@ -81,7 +81,7 @@ private theorem mem_filter_dite {n : ℕ} {p : n.Partition}
     fun ⟨hp, h⟩ ↦ ⟨hp, by rwa [dite_eq_left hp]⟩⟩
 
 /-- The subset $\triangle_0(n)$ of partitions of `n` with `2 ≤ m` and `λ₁ < λ₂ + λ_m`. -/
-def triangle0 (n : ℕ) : Finset n.Partition :=
+@[expose] def triangle0 (n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦
     if hp : 2 ≤ p.numDistinctParts then p.largestPart < secondLargestPart p hp + p.smallestPart
     else False
@@ -103,7 +103,7 @@ theorem two_le_numDistinctParts_of_mem_triangle0 {n : ℕ} {p : n.Partition} (hp
   (mem_triangle0.mp hp).1
 
 /-- The subset $\triangle_1(n)$ of partitions of `n` with `2 ≤ m` and `λ₂ + λ_m < λ₁`. -/
-def triangle1 (n : ℕ) : Finset n.Partition :=
+@[expose] def triangle1 (n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦
     if hp : 2 ≤ p.numDistinctParts then secondLargestPart p hp + p.smallestPart < p.largestPart
     else False
@@ -125,7 +125,7 @@ theorem two_le_numDistinctParts_of_mem_triangle1 {n : ℕ} {p : n.Partition} (hp
   (mem_triangle1.mp hp).1
 
 /-- The diagonal subset $\triangle_D(n)$ of partitions of `n` with `2 ≤ m` and `λ₁ = λ₂ + λ_m`. -/
-def triangleD (n : ℕ) : Finset n.Partition :=
+@[expose] def triangleD (n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦
     if hp : 2 ≤ p.numDistinctParts then p.largestPart = secondLargestPart p hp + p.smallestPart
     else False
@@ -160,7 +160,7 @@ private theorem two_le_numDistinctParts_of_smallestMult_ne_largestMult {n : ℕ}
     exact hne (by rw [smallestMult_def, largestMult_def, h0])
 
 /-- The multiplicity-image subset $M_0(n)$ of partitions of `n` with `k_m < k₁`. -/
-def imageM0 (n : ℕ) : Finset n.Partition :=
+@[expose] def imageM0 (n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦ smallestMult p < largestMult p
 
 theorem imageM0_def (n : ℕ) :
@@ -178,7 +178,7 @@ theorem two_le_numDistinctParts_of_mem_imageM0 {n : ℕ} {p : n.Partition} (hp :
   two_le_numDistinctParts_of_smallestMult_ne_largestMult (mem_imageM0.mp hp).ne
 
 /-- The multiplicity-image subset $M_1(n)$ of partitions of `n` with `k₁ < k_m`. -/
-def imageM1 (n : ℕ) : Finset n.Partition :=
+@[expose] def imageM1 (n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦ largestMult p < smallestMult p
 
 theorem imageM1_def (n : ℕ) :
@@ -284,7 +284,7 @@ theorem mem_triangleD_iff_mem_coneD {n : ℕ} {p : n.Partition} :
 /-! ### Global Sets of Partitions Across All Sizes -/
 
 /-- Global set of partitions across all sizes having at least two distinct part sizes. -/
-def dimGeTwoSet : Set (Σ n : ℕ, n.Partition) :=
+@[expose] def dimGeTwoSet : Set (Σ n : ℕ, n.Partition) :=
   {x | x.2 ∈ distinctPartSizesGe x.1 2}
 
 theorem dimGeTwoSet_def : dimGeTwoSet = {x | x.2 ∈ distinctPartSizesGe x.1 2} :=
@@ -296,7 +296,7 @@ theorem mem_dimGeTwoSet {x : Σ n : ℕ, n.Partition} :
   simp [dimGeTwoSet_def]
 
 /-- Global set $\triangle_0$ of partitions with $\lambda_1 < \lambda_2 + \lambda_m$. -/
-def triangle0Set : Set (Σ n : ℕ, n.Partition) :=
+@[expose] def triangle0Set : Set (Σ n : ℕ, n.Partition) :=
   {x | x.2 ∈ triangle0 x.1}
 
 theorem triangle0Set_def : triangle0Set = {x | x.2 ∈ triangle0 x.1} :=
@@ -309,7 +309,7 @@ theorem mem_triangle0Set {x : Σ n : ℕ, n.Partition} :
   simp [triangle0Set_def]
 
 /-- Global set $\triangle_1$ of partitions with $\lambda_2 + \lambda_m < \lambda_1$. -/
-def triangle1Set : Set (Σ n : ℕ, n.Partition) :=
+@[expose] def triangle1Set : Set (Σ n : ℕ, n.Partition) :=
   {x | x.2 ∈ triangle1 x.1}
 
 theorem triangle1Set_def : triangle1Set = {x | x.2 ∈ triangle1 x.1} :=
@@ -322,7 +322,7 @@ theorem mem_triangle1Set {x : Σ n : ℕ, n.Partition} :
   simp [triangle1Set_def]
 
 /-- Global set $\triangle_D$ of partitions with $\lambda_1 = \lambda_2 + \lambda_m$. -/
-def triangleDSet : Set (Σ n : ℕ, n.Partition) :=
+@[expose] def triangleDSet : Set (Σ n : ℕ, n.Partition) :=
   {x | x.2 ∈ triangleD x.1}
 
 theorem triangleDSet_def : triangleDSet = {x | x.2 ∈ triangleD x.1} :=
@@ -335,7 +335,7 @@ theorem mem_triangleDSet {x : Σ n : ℕ, n.Partition} :
   simp [triangleDSet_def]
 
 /-- Global image set $M_0$ of partitions across all sizes with $2 \le m$ and $k_m < k_1$. -/
-def imageM0Set : Set (Σ n : ℕ, n.Partition) :=
+@[expose] def imageM0Set : Set (Σ n : ℕ, n.Partition) :=
   {x | x.2 ∈ imageM0 x.1}
 
 theorem imageM0Set_def : imageM0Set = {x | x.2 ∈ imageM0 x.1} :=
@@ -347,7 +347,7 @@ theorem mem_imageM0Set {x : Σ n : ℕ, n.Partition} :
   simp [imageM0Set_def]
 
 /-- Global image set $M_1$ of partitions across all sizes with $2 \le m$ and $k_1 < k_m$. -/
-def imageM1Set : Set (Σ n : ℕ, n.Partition) :=
+@[expose] def imageM1Set : Set (Σ n : ℕ, n.Partition) :=
   {x | x.2 ∈ imageM1 x.1}
 
 theorem imageM1Set_def : imageM1Set = {x | x.2 ∈ imageM1 x.1} :=
@@ -361,7 +361,7 @@ theorem mem_imageM1Set {x : Σ n : ℕ, n.Partition} :
 /-! ### The Triangle Map $T$ and Size Preservation -/
 
 /-- The multiset of parts of $T(p)$ for a partition $p$ with at least two distinct parts. -/
-def triangleParts {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) : Multiset ℕ :=
+@[expose] def triangleParts {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) : Multiset ℕ :=
   if p.largestPart ≤ secondLargestPart p hp + p.smallestPart then
     p.parts - Multiset.replicate (largestMult p) p.largestPart +
       Multiset.replicate (largestMult p) (secondLargestPart p hp) +
@@ -433,7 +433,7 @@ theorem triangleParts_sum {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctP
     omega
 
 /-- The unindexed global triangle map $T : \mathcal{P}_{\geq 2} \to \mathcal{P}$. -/
-def globalTriangleMap (x : {q : Σ n : ℕ, n.Partition // 2 ≤ q.2.numDistinctParts}) :
+@[expose] def globalTriangleMap (x : {q : Σ n : ℕ, n.Partition // 2 ≤ q.2.numDistinctParts}) :
     Σ n : ℕ, n.Partition :=
   ⟨(triangleParts x.1.2 x.2).sum,
     ⟨triangleParts x.1.2 x.2, triangleParts_pos x.1.2 x.2, rfl⟩⟩
@@ -461,6 +461,7 @@ theorem size_eq_iff_globalTriangleMap_size_eq
   rw [fst_globalTriangleMap]
 
 /-- Fiberwise triangle map on partitions of `n` with at least two distinct part sizes. -/
+@[expose]
 def triangleMap {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) : n.Partition where
   parts := triangleParts p hp
   parts_pos := triangleParts_pos p hp

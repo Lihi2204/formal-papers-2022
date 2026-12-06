@@ -28,7 +28,7 @@ identifying `T^1_{a - b}(Δ)` with `H⁰(⟨N_B(link_Δ A)⟩, ⟨Ñ_B(link_Δ 
   `dim_K T^1_{a - b}(Δ)` via connected components of `subsetGraph (nDel B (complexLink Δ A))`.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial
 
@@ -240,6 +240,7 @@ theorem map_range_gradedDerToIdealHom_eq_const_of_card_one [DecidableEq ι]
 
 /-- Linear equivalence `T^1_{a - b}(Δ) ≃ₗ[K] gradedCotangentCocycleObj K Δ A B` for
 `B = supp(b) ≠ ∅`, `b ∈ {0, 1}^ι`, and `Disjoint supp(a) supp(b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradedFirstCotangentEquivCocycle [DecidableEq ι]
     {a b : ι →₀ ℕ} (hdisj : Disjoint a.support b.support)
     (hb_ne : b ≠ 0) (hb01 : ∀ i, b i ≤ 1) :
@@ -302,6 +303,7 @@ noncomputable def gradedFirstCotangentEquivCocycle [DecidableEq ι]
 For `B = supp(b) ≠ ∅`, `b ∈ {0, 1}^ι`, and `Disjoint supp(a) supp(b)`:
 - `T^1_{a - b}(Δ) ≃ₗ[K] H⁰(⟨N_B(link_Δ A)⟩, ⟨Ñ_B(link_Δ A)⟩; K)` when `#B > 1`;
 - `T^1_{a - b}(Δ) ≃ₗ[K] H̃⁰(⟨N_B(link_Δ A)⟩; K)` when `#B = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradedFirstCotangentEquivCohomology [Fintype ι] [DecidableEq ι]
     {a b : ι →₀ ℕ} (hdisj : Disjoint a.support b.support)
     (hb_ne : b ≠ 0) (hb01 : ∀ i, b i ≤ 1) :
@@ -312,6 +314,7 @@ noncomputable def gradedFirstCotangentEquivCohomology [Fintype ι] [DecidableEq 
 
 /-- **`[AC00, Proposition 11]` / Eq. (2.1)**: `T^1_{a - b}(Δ) ≃ₗ[K] T^1_{-b}(link_Δ supp(a))`
 for `B = supp(b) ≠ ∅`, `b ∈ {0, 1}^ι`, and `Disjoint supp(a) supp(b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradedFirstCotangentLinkEquiv [DecidableEq ι]
     {a b : ι →₀ ℕ} (hdisj : Disjoint a.support b.support)
     (hb_ne : b ≠ 0) (hb01 : ∀ i, b i ≤ 1) :
@@ -329,6 +332,7 @@ noncomputable def gradedFirstCotangentLinkEquiv [DecidableEq ι]
 /-- **`[AC00, Theorem 9]`**: for a nonempty subset `B : Finset ι`, `T^1_{-1_B}(Δ)` is
 `K`-linearly isomorphic to `H⁰(⟨N_B(Δ)⟩, ⟨Ñ_B(Δ)⟩; K)` when `#B > 1`, and to
 `H̃⁰(⟨N_B(Δ)⟩; K)` when `#B = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def firstCotangentNegEquivCohomology [Fintype ι] [DecidableEq ι]
     {B : Finset ι} (hB : B.Nonempty) :
     gradedFirstCotangent K Δ (degVec 0 (indicatorFinsupp B)) ≃ₗ[K]

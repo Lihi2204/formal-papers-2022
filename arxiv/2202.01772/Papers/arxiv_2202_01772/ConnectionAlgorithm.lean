@@ -57,7 +57,7 @@ Compiled source `Paper_Daniel_Collin.tex` (`arXiv:2202.01772`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_01772
 
@@ -68,6 +68,7 @@ variable {V_E V_V : Type*}
 /-- Computes the connection `Finset (V_E × V_V × V_E)` corresponding to an arc set `B` in
 `connectionDigraph G M F_j` using the matching lookup `assign : V_E → Option V_V`
 (Algorithm 3, lines 6–11, ). -/
+@[nolint defsWithUnderscore]
 def arborescenceToConnectionOfAssign
     {G : BipartiteGraph V_E V_V} {M : Set (V_E × V_V)} {F_j : V_E}
     (assign : V_E → Option V_V)
@@ -104,16 +105,19 @@ theorem arborescenceToConnectionOfAssign_eq
     obtain ⟨rfl, rfl, rfl⟩ := heq
     have hadj : (connectionDigraph G M F_j).Adj u w := hsub (u, w) huwB
     have hm1 : (w.1, v') ∈ M := (hassign w.1 v').mp hv'
-    have hm2 : (w.1, matchedVarOfEdge hM hadj) ∈ M := (matchedVarOfEdge_spec hM hadj).2
+    have hm2 : (w.1, matchedVarOfEdge hM hadj) ∈ M :=
+      ((isAltStep_iff ..).mp (matchedVarOfEdge_spec hM hadj)).2
     exact ⟨u, w, hadj, huwB, rfl, rfl, hM.eq_of_left hm2 hm1⟩
   · rintro ⟨u, w, hadj, huwB, rfl, rfl, rfl⟩
     refine ⟨⟨(u, w), huwB⟩, matchedVarOfEdge hM hadj, ?_, rfl⟩
-    exact (hassign w.1 (matchedVarOfEdge hM hadj)).mpr (matchedVarOfEdge_spec hM hadj).2
+    exact (hassign w.1 (matchedVarOfEdge hM hadj)).mpr
+      ((isAltStep_iff ..).mp (matchedVarOfEdge_spec hM hadj)).2
 
 /-- **Algorithm 3 (, computable list-parameterized version)**: Constructs
 `connectionDigraph G M F_j`, enumerates all spanning arborescences rooted at
 `connectionRoot G M F_j` via `enumSpanningTreesOfList`, and reconstructs each connection via
 `arborescenceToConnectionOfAssign assign`. -/
+@[nolint defsWithUnderscore]
 def findAllConnectionsOfList [DecidableEq V_E]
     {G : BipartiteGraph V_E V_V} {M : Set (V_E × V_V)} (F_j : V_E)
     [Fintype (ConnectionVertex G M F_j)] [DecidableRel (connectionDigraph G M F_j).Adj]
@@ -141,12 +145,12 @@ theorem findAllConnectionsOfList_spec [Finite V_E] [DecidableEq V_E]
   simp only [List.mem_map, enumSpanningTreesOfList_spec _ hnodup hcomplete]
   constructor
   · rintro ⟨B, hB, rfl⟩
-    rw [arborescenceToConnectionOfAssign_eq hM hassign hB.1]
+    rw [arborescenceToConnectionOfAssign_eq hM hassign ((isSpanningArborescence_def ..).mp hB).1]
     exact isConnection_arborescenceToConnection hM hexp hB
   · intro hC
     refine ⟨connectionToArcSet hM hexp C, isSpanningArborescence_connectionToArcSet hM hexp hC, ?_⟩
     rw [arborescenceToConnectionOfAssign_eq hM hassign
-      (isSpanningArborescence_connectionToArcSet hM hexp hC).1]
+      ((isSpanningArborescence_def ..).mp (isSpanningArborescence_connectionToArcSet hM hexp hC)).1]
     exact arborescenceToConnection_connectionToArcSet hM hexp hC
 
 /-- **Duplicate-freeness of Algorithm 3 (, computable variant)**:
@@ -163,18 +167,23 @@ theorem findAllConnectionsOfList_nodup [DecidableEq V_E]
   unfold findAllConnectionsOfList
   refine (enumSpanningTreesOfList_nodup _ hnodup hcomplete _).map_on ?_
   intro B₁ hB₁ B₂ hB₂ heq
-  have hB₁_arb := (enumSpanningTreesOfList_spec _ hnodup hcomplete _ B₁).mp hB₁
-  have hB₂_arb := (enumSpanningTreesOfList_spec _ hnodup hcomplete _ B₂).mp hB₂
-  rw [arborescenceToConnectionOfAssign_eq hM hassign hB₁_arb.1,
-    arborescenceToConnectionOfAssign_eq hM hassign hB₂_arb.1] at heq
+  have hB₁_arb :=
+    ((isSpanningArborescence_def ..).mp
+      ((enumSpanningTreesOfList_spec _ hnodup hcomplete _ B₁).mp hB₁)).1
+  have hB₂_arb :=
+    ((isSpanningArborescence_def ..).mp
+      ((enumSpanningTreesOfList_spec _ hnodup hcomplete _ B₂).mp hB₂)).1
+  rw [arborescenceToConnectionOfAssign_eq hM hassign hB₁_arb,
+    arborescenceToConnectionOfAssign_eq hM hassign hB₂_arb] at heq
   have hinv := congrArg (connectionToArcSet hM hexp) heq
-  rwa [connectionToArcSet_arborescenceToConnection hM hexp hB₁_arb.1,
-    connectionToArcSet_arborescenceToConnection hM hexp hB₂_arb.1] at hinv
+  rwa [connectionToArcSet_arborescenceToConnection hM hexp hB₁_arb,
+    connectionToArcSet_arborescenceToConnection hM hexp hB₂_arb] at hinv
 
 /-- **Algorithm 3**: Given a bipartite shifting graph `G`, a matching `M`,
 and an exposed equation node `F_j`, constructs `connectionDigraph G M F_j`, enumerates all
 spanning arborescences rooted at `connectionRoot G M F_j` via `enumSpanningTrees`, and converts
 each spanning arborescence to its corresponding connection via `arborescenceToConnection hM`. -/
+@[nolint defsWithUnderscore]
 noncomputable def findAllConnections [Finite V_E] [DecidableEq V_E]
     {G : BipartiteGraph V_E V_V} {M : Set (V_E × V_V)} (hM : G.IsMatching M) (F_j : V_E) :
     List (Finset (V_E × V_V × V_E)) := by
@@ -212,11 +221,11 @@ theorem findAllConnections_nodup [Finite V_E] [DecidableEq V_E]
   unfold findAllConnections
   refine (enumSpanningTrees_nodup _ _).map_on ?_
   intro B₁ hB₁ B₂ hB₂ heq
-  have hB₁_arb := (enumSpanningTrees_spec _ _ B₁).mp hB₁
-  have hB₂_arb := (enumSpanningTrees_spec _ _ B₂).mp hB₂
+  have hB₁_arb := ((isSpanningArborescence_def ..).mp ((enumSpanningTrees_spec _ _ B₁).mp hB₁)).1
+  have hB₂_arb := ((isSpanningArborescence_def ..).mp ((enumSpanningTrees_spec _ _ B₂).mp hB₂)).1
   have hinv := congrArg (connectionToArcSet hM hexp) heq
-  rwa [connectionToArcSet_arborescenceToConnection hM hexp hB₁_arb.1,
-    connectionToArcSet_arborescenceToConnection hM hexp hB₂_arb.1] at hinv
+  rwa [connectionToArcSet_arborescenceToConnection hM hexp hB₁_arb,
+    connectionToArcSet_arborescenceToConnection hM hexp hB₂_arb] at hinv
 
 /-- The number of connections returned by Algorithm 3 (`findAllConnections hM F_j`) equals the
 number of spanning arborescences returned by Algorithm 2 (`enumSpanningTrees`) on the connection
@@ -234,6 +243,7 @@ theorem length_findAllConnections [Finite V_E] [DecidableEq V_E]
 
 /-- Filtering the output of Algorithm 3 (`findAllConnections`) on `shiftingGraph Occurs` to
 connections that are not explicit in `ddaeGraph Occurs` (`IsImplicitConnection`). -/
+@[nolint defsWithUnderscore]
 noncomputable def findImplicitConnections {K : Type*} [Finite V_E] [DecidableEq V_E]
     (Occurs : V_E → K → ℤ → ℕ → Prop)
     {M : Set (V_E × (K × ℤ))} (hM : (shiftingGraph Occurs).IsMatching M) (F_j : V_E) :

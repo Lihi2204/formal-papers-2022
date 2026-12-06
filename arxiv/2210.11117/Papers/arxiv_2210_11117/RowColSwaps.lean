@@ -43,7 +43,7 @@ non-ambiguous matrix (`CNM n`) to upper-diagonal form inside `Papers.arxiv_2210_
 
 ## Source correspondence
 
-Corresponds to the first two stages of the proof of  (Section 4.2,
+Corresponds to the first two stages of the proof of Theorem 4.29 (Section 4.2,
 lines 915–920) of Chen and Ohlig, `arXiv:2210.11117v2`.
 
 ## Formalization Notes
@@ -312,6 +312,7 @@ theorem mem_flattenSubBlock_iff {n : ℕ} (M : CNM n) {r c : Fin n} {R C : Finse
     (hcard : R.card = C.card) (hsb : Col0SubBlock M r c R C) (a b : Fin R.card) :
     (a, b) ∈ (flattenSubBlock M hcard hsb).vertices ↔
       ((R.orderIsoOfFin rfl a : R).1, (C.orderIsoOfFin hcard.symm b : C).1) ∈ M.vertices := by
+  let _ := hsb.root_mem
   rw [flattenSubBlock]
   exact mem_flattenVerts_iff M hcard a b
 
@@ -511,18 +512,20 @@ def replaceBlockCNM {n : ℕ} (M : CNM n) {r c : Fin n}
 
 theorem mem_replaceBlockCNM_agree {n : ℕ} (M : CNM n) {r c : Fin n}
     {R C : Finset (Fin n)} (hcard : R.card = C.card) (hsb : Col0SubBlock M r c R C)
-    (F' : CNM R.card) (p : Fin n × Fin n) (hp : p.1 ∉ R ∨ p.2 ∉ C) :
-    p ∈ (replaceBlockCNM M hcard hsb F').vertices ↔ p ∈ M.vertices := by
+    (F : CNM R.card) (p : Fin n × Fin n) (hp : p.1 ∉ R ∨ p.2 ∉ C) :
+    p ∈ (replaceBlockCNM M hcard hsb F).vertices ↔ p ∈ M.vertices := by
+  let _ := hsb.root_mem
   rw [replaceBlockCNM]
-  exact mem_replaceBlockVerts_agree M hcard F' p hp
+  exact mem_replaceBlockVerts_agree M hcard F p hp
 
 theorem mem_replaceBlockCNM_match {n : ℕ} (M : CNM n) {r c : Fin n}
     {R C : Finset (Fin n)} (hcard : R.card = C.card) (hsb : Col0SubBlock M r c R C)
-    (F' : CNM R.card) (a b : Fin R.card) :
+    (F : CNM R.card) (a b : Fin R.card) :
     ((R.orderIsoOfFin rfl a : R).1, (C.orderIsoOfFin hcard.symm b : C).1) ∈
-        (replaceBlockCNM M hcard hsb F').vertices ↔ (a, b) ∈ F'.vertices := by
+        (replaceBlockCNM M hcard hsb F).vertices ↔ (a, b) ∈ F.vertices := by
+  let _ := hsb.root_mem
   rw [replaceBlockCNM]
-  exact mem_replaceBlockVerts_match M hcard F' a b
+  exact mem_replaceBlockVerts_match M hcard F a b
 
 theorem replaceBlockCNM_col0SubBlock {n : ℕ} (M : CNM n) {r c : Fin n}
     {R C : Finset (Fin n)} (hcard : R.card = C.card) (hsb : Col0SubBlock M r c R C)

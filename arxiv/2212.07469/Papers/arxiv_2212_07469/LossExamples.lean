@@ -77,20 +77,20 @@ $\ell_\beta$.
 
 `main_neurips.tex` (`arXiv:2212.07469v1`):
 - Section 1 (line 132): `logisticLoss`.
-- Section 3.1 (`\label{ex:losses}`, lines 832–859):
-  - `\label{ex:logistic}`: `rescaledSymLogisticLoss`,
+- Appendix C (Example 1, lines 832–859):
+  - Rescaled and symmetrized logistic loss: `rescaledSymLogisticLoss`,
     `deriv_rescaledSymLogisticLoss_div_le_quarter`, `hasOriginRate_rescaledSymLogisticLoss`,
     `hasLowerOriginRate_rescaledSymLogisticLoss`.
-  - `\label{ex:sqrt}`: `sqrtLoss`, `deriv_sqrtLoss_div_le_two_fifths`, `hasOriginRate_sqrtLoss`,
+  - Square root loss: `sqrtLoss`, `deriv_sqrtLoss_div_le_two_fifths`, `hasOriginRate_sqrtLoss`,
     `hasLowerOriginRate_sqrtLoss`.
-  - `\label{ex:huber}`: `huberLoss`, `hasOriginRate_huberLoss`.
-  - `\label{ex:higher_order}`: `higherOrderConst`, `higherOrderRadius`, `higherOrderDeriv`,
+  - Huber loss: `huberLoss`, `hasOriginRate_huberLoss`.
+  - Higher-order loss: `higherOrderConst`, `higherOrderRadius`, `higherOrderDeriv`,
     `higherOrderLoss`, `isSingleNeuronLoss_higherOrderLoss`, `deriv_higherOrderLoss_div_le_on`,
     `hasOriginRate_higherOrderLoss`, `hasLowerOriginRate_higherOrderLoss`.
 
 ## Formalization Notes
 
-3. `main_neurips.tex` (`arXiv:2212.07469v1`, line 857, higher-order item of `\label{ex:losses}`):
+3. `main_neurips.tex` (`arXiv:2212.07469v1`, line 857, higher-order item of Example 1):
    the inequality $\ell_\beta'(s)/s \le 1 - c_\ell |s|^\beta$ with $c_\ell = c_\beta \wedge r_\beta$
    is stated without restricting to $|s| \le r_\beta$ (or truncating via
    $\mathbf{1}\{|s| \le c_\ell\}$). For $\beta = 2$ and $s = 10$,
@@ -100,7 +100,7 @@ $\ell_\beta$.
    (`hasOriginRate_higherOrderLoss`) yields the valid bound.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -118,7 +118,7 @@ def logisticLoss (z : ℝ) : ℝ :=
   Real.log (1 + Real.exp (-z))
 
 /-- Definitional unfolding of `logisticLoss`. -/
-theorem logisticLoss_def (z : ℝ) : logisticLoss z = Real.log (1 + Real.exp (-z)) :=
+theorem logisticLoss_def (z : ℝ) : logisticLoss z = Real.log (1 + Real.exp (-z)) := by
   rfl
 
 /-- Derivative of `logisticLoss`: $\ell_{\mathrm{logi}}'(z) = -1 / (1 + e^z)$. -/
@@ -141,7 +141,7 @@ def rescaledSymLogisticLoss (s : ℝ) : ℝ :=
 /-- Definitional unfolding of `rescaledSymLogisticLoss`. -/
 theorem rescaledSymLogisticLoss_def (s : ℝ) :
     rescaledSymLogisticLoss s =
-      (1 / 2 : ℝ) * logisticLoss (-2 * s) + (1 / 2 : ℝ) * logisticLoss (2 * s) :=
+      (1 / 2 : ℝ) * logisticLoss (-2 * s) + (1 / 2 : ℝ) * logisticLoss (2 * s) := by
   rfl
 
 /-- Equivalence $\ell_{\mathrm{rsym}}(s) = \ell_{\mathrm{sym}}(2s)$. -/
@@ -217,7 +217,7 @@ theorem lipschitzWith_deriv_rescaledSymLogisticLoss :
   linarith [sq_nonneg (Real.tanh s)]
 
 /-- `rescaledSymLogisticLoss` satisfies the single-neuron loss assumptions `(A1)`. -/
-instance instIsSingleNeuronLossRescaledSymLogisticLoss :
+scoped instance instIsSingleNeuronLossRescaledSymLogisticLoss :
     IsSingleNeuronLoss rescaledSymLogisticLoss where
   convex := by
     refine Monotone.convexOn_univ_of_deriv
@@ -403,7 +403,7 @@ def sqrtLoss (s : ℝ) : ℝ :=
   Real.sqrt (1 + s ^ 2)
 
 /-- Definitional unfolding of `sqrtLoss`. -/
-theorem sqrtLoss_def (s : ℝ) : sqrtLoss s = Real.sqrt (1 + s ^ 2) :=
+theorem sqrtLoss_def (s : ℝ) : sqrtLoss s = Real.sqrt (1 + s ^ 2) := by
   rfl
 
 /-- Smoothness ($C^n$ for all $n$) of `sqrtLoss`. -/
@@ -455,7 +455,7 @@ theorem lipschitzWith_deriv_sqrtLoss : LipschitzWith 1 (deriv sqrtLoss) := by
   exact div_le_one_of_le₀ hden (by positivity)
 
 /-- `sqrtLoss` satisfies the single-neuron loss assumptions `(A1)`. -/
-instance instIsSingleNeuronLossSqrtLoss : IsSingleNeuronLoss sqrtLoss where
+scoped instance instIsSingleNeuronLossSqrtLoss : IsSingleNeuronLoss sqrtLoss where
   convex := by
     refine Monotone.convexOn_univ_of_deriv
       (fun s ↦ (hasDerivAt_sqrtLoss s).differentiableAt) ?_
@@ -576,7 +576,7 @@ def huberLoss (s : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `huberLoss`. -/
 theorem huberLoss_def (s : ℝ) :
-    huberLoss s = if |s| ≤ 1 then s ^ 2 / 2 else |s| - 1 / 2 :=
+    huberLoss s = if |s| ≤ 1 then s ^ 2 / 2 else |s| - 1 / 2 := by
   rfl
 
 private lemma huberDeriv_eq_clamp (s : ℝ) :
@@ -723,7 +723,7 @@ theorem contDiffAt_huberLoss_zero : ContDiffAt ℝ 2 huberLoss 0 := by
   exact hcd.congr_of_eventuallyEq hev
 
 /-- `huberLoss` satisfies the single-neuron loss assumptions `(A1)`. -/
-instance instIsSingleNeuronLossHuberLoss : IsSingleNeuronLoss huberLoss where
+scoped instance instIsSingleNeuronLossHuberLoss : IsSingleNeuronLoss huberLoss where
   convex := by
     refine Monotone.convexOn_univ_of_deriv (fun s ↦ (hasDerivAt_huberLoss s).differentiableAt) ?_
     intro s t hst
@@ -775,7 +775,7 @@ def higherOrderConst (β : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `higherOrderConst`. -/
 theorem higherOrderConst_def (β : ℝ) :
-    higherOrderConst β = (1 / (β + 1)) * (β / (β + 1)) ^ β :=
+    higherOrderConst β = (1 / (β + 1)) * (β / (β + 1)) ^ β := by
   rfl
 
 /-- Cutoff radius $r_\beta = \frac{\beta + 1}{\beta}$ for the higher-order loss family. -/
@@ -783,7 +783,7 @@ def higherOrderRadius (β : ℝ) : ℝ :=
   (β + 1) / β
 
 /-- Definitional unfolding of `higherOrderRadius`. -/
-theorem higherOrderRadius_def (β : ℝ) : higherOrderRadius β = (β + 1) / β :=
+theorem higherOrderRadius_def (β : ℝ) : higherOrderRadius β = (β + 1) / β := by
   rfl
 
 /-- Derivative profile defining the higher-order loss $\ell_\beta$ for $\beta > 1$. -/
@@ -795,7 +795,7 @@ def higherOrderDeriv (β s : ℝ) : ℝ :=
 theorem higherOrderDeriv_def (β s : ℝ) :
     higherOrderDeriv β s =
       if s ^ 2 < higherOrderRadius β ^ 2 then s * (1 - higherOrderConst β * |s| ^ β)
-      else if 0 < s then 1 else if s < 0 then -1 else 0 :=
+      else if 0 < s then 1 else if s < 0 then -1 else 0 := by
   rfl
 
 /-- Higher-order loss $\ell_\beta(s) = \int_0^s \ell_\beta'(t)\,\mathrm{d}t$. -/
@@ -804,7 +804,7 @@ def higherOrderLoss (β s : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `higherOrderLoss`. -/
 theorem higherOrderLoss_def (β s : ℝ) :
-    higherOrderLoss β s = ∫ t in (0 : ℝ)..s, higherOrderDeriv β t :=
+    higherOrderLoss β s = ∫ t in (0 : ℝ)..s, higherOrderDeriv β t := by
   rfl
 
 private lemma higherOrderRadius_gt_one {β : ℝ} (hβ : 1 < β) : 1 < higherOrderRadius β := by

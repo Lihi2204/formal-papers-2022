@@ -50,8 +50,8 @@ Chebyshev error formula used in Sections 4.1–4.3.
 ## Formalization Notes
 
 * Line 500 of `main.tex` writes `n + 1` for `r + 1`; formalized
-  with `Fin (r + 1)`. Theorems  and
-   implicitly assume `D_j ≠ 0` for all `j`, made explicit here
+  with `Fin (r + 1)`. Theorems 7 and 8
+  implicitly assume `D_j ≠ 0` for all `j`, made explicit here
   (`∀ j, deletedRowDet V j ≠ 0`), while `chebApproxError_eq_abs_det_div_sum_of_exists_det_ne_zero`
   needs only `∃ j, deletedRowDet V j ≠ 0`.
 -/
@@ -66,6 +66,7 @@ section Definitions
 
 /-- `IsEquidistantPoint V a u` asserts that all residuals `(V *ᵥ u) j - a j` have equal norm
 (`arXiv:2201.12301`, Definition 3). -/
+@[nolint defsWithUnderscore]
 def IsEquidistantPoint {𝕜 : Type*} [RCLike 𝕜] {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) 𝕜)
     (a : Fin (r + 1) → 𝕜) (u : Fin r → 𝕜) : Prop :=
   ∀ j k : Fin (r + 1), ‖(V *ᵥ u) j - a j‖ = ‖(V *ᵥ u) k - a k‖
@@ -89,6 +90,7 @@ theorem IsEquidistantPoint.norm_sub_mulVec_eq {𝕜 : Type*} [RCLike 𝕜] {r : 
 
 /-- `IsBestEquidistantPoint V a u` asserts that `u` is an equidistant point minimizing
 `‖a - V *ᵥ u‖` among all equidistant points (`arXiv:2201.12301`, Definition 3). -/
+@[nolint defsWithUnderscore]
 def IsBestEquidistantPoint {𝕜 : Type*} [RCLike 𝕜] {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) 𝕜)
     (a : Fin (r + 1) → 𝕜) (u : Fin r → 𝕜) : Prop :=
   IsEquidistantPoint V a u ∧
@@ -115,6 +117,7 @@ theorem isBestEquidistantPoint_iff_forall {𝕜 : Type*} [RCLike 𝕜] {r : ℕ}
     fun h ↦ by simpa only [hu.norm_sub_mulVec_eq 0, hw.norm_sub_mulVec_eq 0] using h 0⟩
 
 /-- Square `r × r` matrix `\widehat{V}_j` obtained by deleting row `j` of `V`. -/
+@[nolint defsWithUnderscore]
 def deletedRowMatrix {α : Type*} {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) α)
     (j : Fin (r + 1)) : Matrix (Fin r) (Fin r) α := V.submatrix j.succAbove id
 
@@ -126,6 +129,7 @@ theorem deletedRowMatrix_apply {α : Type*} {r : ℕ} (V : Matrix (Fin (r + 1)) 
     (j : Fin (r + 1)) (i k : Fin r) : deletedRowMatrix V j i k = V (j.succAbove i) k := by rfl
 
 /-- Determinant `D_j = \det \widehat{V}_j` of the `j`-th deleted-row submatrix. -/
+@[nolint defsWithUnderscore]
 def deletedRowDet {R : Type*} [CommRing R] {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) R)
     (j : Fin (r + 1)) : R := (deletedRowMatrix V j).det
 
@@ -140,6 +144,7 @@ theorem deletedRowDet_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S
       ext; simp [RingHom.mapMatrix_apply], RingHom.map_det]
 
 /-- Vector `\widehat{a}_j` obtained by deleting entry `j` of `a`. -/
+@[nolint defsWithUnderscore]
 def deletedRowVec {α : Type*} {r : ℕ} (a : Fin (r + 1) → α) (j : Fin (r + 1)) : Fin r → α :=
   a ∘ j.succAbove
 
@@ -152,6 +157,7 @@ theorem deletedRowVec_apply {α : Type*} {r : ℕ} (a : Fin (r + 1) → α) (j :
 
 /-- Solution `\widehat{u}^j = \widehat{V}_j^{-1} \widehat{a}_j` of the `j`-th deleted-row
 system. -/
+@[nolint defsWithUnderscore]
 noncomputable def deletedRowSol {R : Type*} [CommRing R] {r : ℕ}
     (V : Matrix (Fin (r + 1)) (Fin r) R) (a : Fin (r + 1) → R) (j : Fin (r + 1)) : Fin r → R :=
   (deletedRowMatrix V j)⁻¹ *ᵥ deletedRowVec a j
@@ -185,6 +191,7 @@ theorem eq_zero_of_mulVec_eq_zero_of_deletedRowDet_ne_zero {𝕜 : Type*} [Field
       ext i; simpa [Matrix.mulVec, dotProduct, deletedRowMatrix_apply] using congrFun hu _)
 
 /-- Augmented `(r + 1) × (r + 1)` matrix `[V  a]` obtained by appending `a` as the last column. -/
+@[nolint defsWithUnderscore]
 def augMatrix {α : Type*} {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) α) (a : Fin (r + 1) → α) :
     Matrix (Fin (r + 1)) (Fin (r + 1)) α := Matrix.of fun i j ↦ Fin.lastCases (a i) (V i) j
 
@@ -309,7 +316,7 @@ private lemma abs_real_sign_le_one (x : ℝ) : |Real.sign x| ≤ 1 := by
 private lemma abs_real_sign_of_ne_zero {x : ℝ} (hx : x ≠ 0) : |Real.sign x| = 1 := by
   rcases Real.sign_apply_eq_of_ne_zero x hx with h | h <;> simp [h]
 
-/-- Part 1 of Theorem  (Dzyadyk 1974): explicit residual of
+/-- Part 1 of Theorem 7 (Dzyadyk 1974): explicit residual of
 the `j`-th deleted-row solution at row `j`. -/
 theorem full_equidistant_part1 {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) ℝ)
     (a : Fin (r + 1) → ℝ) (j : Fin (r + 1)) (hD : deletedRowDet V j ≠ 0) :
@@ -334,7 +341,8 @@ theorem full_equidistant_part1 {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) ℝ)
     show ((-1 : ℝ) ^ (j : ℕ))⁻¹ = (-1 : ℝ) ^ (j : ℕ) by rw [← inv_pow]; norm_num, pow_succ]
   ring
 
-/-- Complex radius parameter `\rho` in Theorem . -/
+/-- Complex radius parameter `\rho` in Theorem 7. -/
+@[nolint defsWithUnderscore]
 noncomputable def equidistantRho {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) ℝ)
     (a : Fin (r + 1) → ℝ) (k : Fin (r + 1) → ℝ) : ℂ :=
   (∑ j : Fin (r + 1), Complex.exp (Complex.I * (k j : ℂ)) /
@@ -345,7 +353,8 @@ theorem equidistantRho_def {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) ℝ)
       (∑ j : Fin (r + 1), Complex.exp (Complex.I * (k j : ℂ)) /
         ((|(V *ᵥ deletedRowSol V a j) j - a j| : ℝ) : ℂ))⁻¹ := by rfl
 
-/-- Complex equidistant point `u` in Theorem . -/
+/-- Complex equidistant point `u` in Theorem 7. -/
+@[nolint defsWithUnderscore]
 noncomputable def equidistantPoint {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) ℝ)
     (a : Fin (r + 1) → ℝ) (k : Fin (r + 1) → ℝ) : Fin r → ℂ :=
   equidistantRho V a k • ∑ j : Fin (r + 1), (Complex.exp (Complex.I * (k j : ℂ)) /
@@ -419,7 +428,7 @@ private lemma mulVec_equidistantPoint_sub {r : ℕ} {V : Matrix (Fin (r + 1)) (F
       Complex.ofReal_zero, mul_zero]
   · exact fun h ↦ absurd (Finset.mem_univ _) h
 
-/-- Part 2 of Theorem  (Dzyadyk 1974): any phase choice `k`
+/-- Part 2 of Theorem 7 (Dzyadyk 1974): any phase choice `k`
 with nonzero denominator produces an equidistant point with radius `‖equidistantRho V a k‖`. -/
 theorem full_equidistant_part2 {r : ℕ} {V : Matrix (Fin (r + 1)) (Fin r) ℝ}
     {a : Fin (r + 1) → ℝ} (ha : a ∉ approxSubspace V)
@@ -466,7 +475,7 @@ theorem full_equidistant_part2 {r : ℕ} {V : Matrix (Fin (r + 1)) (Fin r) ℝ}
     fun j ↦ by simpa only [Function.comp_apply] using hnorm j, by
     rw [heq.norm_sub_mulVec_eq 0]; simpa only [Function.comp_apply] using hnorm 0⟩
 
-/-- Part 3 of Theorem  (Dzyadyk 1974): every complex
+/-- Part 3 of Theorem 7 (Dzyadyk 1974): every complex
 equidistant point arises from the parametrization of Part 2 via residual arguments. -/
 theorem full_equidistant_part3 {r : ℕ} {V : Matrix (Fin (r + 1)) (Fin r) ℝ}
     {a : Fin (r + 1) → ℝ} (ha : a ∉ approxSubspace V)
@@ -553,8 +562,8 @@ end EquidistantParametrization
 
 section BestEquidistantAndErrorFormula
 
-/-- Radius `\rho^*` of the best equidistant point (`arXiv:2201.12301`, Theorem
-). -/
+/-- Radius `\rho^*` of the best equidistant point (`arXiv:2201.12301`, Theorem 8). -/
+@[nolint defsWithUnderscore]
 noncomputable def bestEquidistantRadius {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) ℝ)
     (a : Fin (r + 1) → ℝ) : ℝ := |(augMatrix V a).det| / ∑ j : Fin (r + 1), |deletedRowDet V j|
 
@@ -562,8 +571,8 @@ theorem bestEquidistantRadius_def {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) �
     (a : Fin (r + 1) → ℝ) : bestEquidistantRadius V a =
       |(augMatrix V a).det| / ∑ j : Fin (r + 1), |deletedRowDet V j| := by rfl
 
-/-- Best equidistant point `u^*` (`arXiv:2201.12301`, Theorem
-). -/
+/-- Best equidistant point `u^*` (`arXiv:2201.12301`, Theorem 8). -/
+@[nolint defsWithUnderscore]
 noncomputable def bestEquidistantSol {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) ℝ)
     (a : Fin (r + 1) → ℝ) : Fin r → ℝ :=
   (∑ j : Fin (r + 1), |deletedRowDet V j|)⁻¹ •
@@ -684,7 +693,7 @@ theorem chebApproxError_eq_abs_det_div_sum_of_exists_det_ne_zero {r : ℕ}
   rw [← (isBestCoeff_bestEquidistantSol_of_exists_det_ne_zero V a hD).norm_sub_mulVec_eq,
     norm_sub_mulVec_bestEquidistantSol_eq V a hD, bestEquidistantRadius_def]
 
-/-- Theorem  (Dzyadyk 1974): explicit formula for the best
+/-- Theorem 8 (Dzyadyk 1974): explicit formula for the best
 equidistant point `u^*` and its optimality over both `ℝ^r` and `ℂ^r`. -/
 theorem best_equidistant_solution {r : ℕ} {V : Matrix (Fin (r + 1)) (Fin r) ℝ}
     {a : Fin (r + 1) → ℝ} (ha : a ∉ approxSubspace V)

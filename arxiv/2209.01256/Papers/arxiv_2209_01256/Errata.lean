@@ -28,14 +28,14 @@ and `Matrix (Fin 2) (Fin 2) ℝ`) for the four statement discrepancies in
 ## Main declarations
 
 - `Papers.arxiv_2209_01256.erratum_zero_signal_prob_counterexample`: counterexample to the
-  unrestricted signal-probability division in Propositions 3.1 and 3.2 (`\label{p:firstorder}`,
-  lines 464–509) when $\hat{a}(-i) = 0$.
+  unrestricted signal-probability division in Propositions 3.1 and 3.2
+  (lines 464–509) when $\hat{a}(-i) = 0$.
 - `Papers.arxiv_2209_01256.erratum_upperbound_nonneg_grad_counterexample`: smooth supersolution
   satisfying every hypothesis of Lemma 4.1 and Proposition 4.1
-  (`\label{prop:upperbound}`, lines 596–660) whose spatial gradient has a negative coordinate,
+  (lines 596–660) whose spatial gradient has a negative coordinate,
   so $\beta^*_0(\delta_{x^*}) = \partial_x \phi(0, x^*) \notin \mathcal{P}([2])$.
 - `Papers.arxiv_2209_01256.erratum_remark42_missing_hatAdv_counterexample`: counterexample to
-  Remark 4.2 Eq. (4.10) (`\label{eq:originalPDE2}`, lines 750–754), which omits the signal
+  Remark 4.2 Eq. (4.10) (lines 750–754), which omits the signal
   weights $\hat{a}(i)$ and $\hat{a}(-i)$ present in Eq. (3.8) and Eq. (4.11).
 - `Papers.arxiv_2209_01256.erratum_example51_uniform_matrix_counterexample`: counterexample to
   Example 5.1 (line 816), showing that the uniform-adversary second-moment
@@ -45,11 +45,11 @@ and `Matrix (Fin 2) (Fin 2) ℝ`) for the four statement discrepancies in
 ## Source correspondence
 
 - `BEZ_verification_sep1.tex` (`arXiv:2209.01256v1`):
-  - Sec. 3, Props. `\label{p:firstorder}` & `\label{p:secondorder}` (L464–509):
+  - Sec. 3, Props. 3.1 & 3.2 (L464–509):
     `erratum_zero_signal_prob_counterexample`.
-  - Sec. 4, Eq. `\label{eq:simplepde}` & Prop. `\label{prop:upperbound}` (L596–660):
+  - Sec. 4, Eq. (4.1) & Prop. 4.1 (L596–660):
     `erratum_upperbound_nonneg_grad_counterexample`.
-  - Sec. 4, Remark 4.2 Eq. `\label{eq:originalPDE2}` (L750–754):
+  - Sec. 4, Remark 4.2 Eq. (4.10) (L750–754):
     `erratum_remark42_missing_hatAdv_counterexample`.
   - Sec. 5, Example 5.1 (L816):
     `erratum_example51_uniform_matrix_counterexample`.
@@ -60,7 +60,7 @@ See `Papers/arxiv_2209_01256/README.md` (`## Formalization Notes`) for full math
 discussion of all four items.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -118,7 +118,7 @@ private lemma isWassersteinC1_coord0 :
   exact hC2.1
 
 /-- Counterexample to the unrestricted division by $\hat{a}(\pm i)$ in Propositions 3.1 and 3.2
-(`\label{p:firstorder}`, `BEZ_verification_sep1.tex` L464–509): for
+(`BEZ_verification_sep1.tex` L464–509): for
 $K = 2$, $a = \delta_{\{0\}}$, $i = 0$, and $u(\mu) = \int x^0 \, d\mu(x)$, one has
 $\hat{a}(-0) = 0$ and $\mathcal{V}_{a, -0} = 0$, whereas on $m_1 = \delta_{e_0}$ the rescaled
 update collapses to $\delta_0$ so $\sqrt{T}(u(A^{a, m_1}_{-0, \sqrt{T}}) - u(m_1)) = -\sqrt{T}
@@ -381,7 +381,7 @@ private lemma pde_supersol_phiCounter (t : ℝ) (x : E2) (i : Fin 2) (a : AdvDis
   linarith
 
 /-- Counterexample to the omission of $\partial_{x^i}\phi(t, x) \ge 0$ in Eq. (4.1) and
-Proposition 4.1 (`\label{eq:simplepde}`, `BEZ_verification_sep1.tex`
+Proposition 4.1 (Eq. (4.1), `BEZ_verification_sep1.tex`
 L596–660): for $K = 2$, $\phi(t, x) = x_0 + (x_0 - x_1)^2 + \frac{1}{4} + 4(1 - t)$ is smooth,
 satisfies the terminal condition $\phi(1, x) \ge \max_i x^i$, unit shift equivariance, the
 supersolution PDE inequality, and the derivative blowup bound `HasDerivativeGrowth φ 1`, yet at
@@ -520,7 +520,7 @@ private lemma inner_basisVec_one_id :
   rw [PiLp.inner_apply]
   simp [basisVec_apply]
 
-/-- Counterexample to Remark 4.2 Eq. (4.10) (`\label{eq:originalPDE2}`, `BEZ_verification_sep1.tex`
+/-- Counterexample to Remark 4.2 Eq. (4.10) (`BEZ_verification_sep1.tex`
 L750–754), which omits the signal-probability weights $\hat{a}(i)$ and $\hat{a}(-i)$ present in
 Eq. (3.8) and Eq. (4.11): for $K = 2$, $i = 0$, $H_{xx} = 0$, $H_{mm} = I_2$, and
 $a_\varepsilon = (1 - \varepsilon)\delta_{\{0\}} + \varepsilon\delta_{\{1\}}$ with

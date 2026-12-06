@@ -61,9 +61,9 @@ non-necessity remarks, and quasinilpotent forward weighted shift bounds.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`\label{sec 4}`, lines 1035–1068):
+Corresponds to `main.tex` (Section 4, lines 1035–1068):
 - Section 4 remark on powers (`T^2`, `T^3`): `not_isUnicellular_forwardWeightedShift_pow`.
-- Theorem 4.3 (`\label{thm 4.3}`, citing Radjavi–Rosenthal Thm 2.14): `latOp_holomorphicEval_eq`,
+- Theorem 4.3 (citing Radjavi–Rosenthal Thm 2.14): `latOp_holomorphicEval_eq`,
   `isUnicellular_holomorphicEval_iff`.
 - Corollary 4.4: `latOp_holomorphicEval_eq_of_isQuasinilpotent`,
   `isUnicellular_holomorphicEval_of_isQuasinilpotent`.
@@ -77,13 +77,14 @@ Corresponds to `main.tex` (`\label{sec 4}`, lines 1035–1068):
 
 ## Formalization Notes
 
-- At `main.tex` line 1061 (`\N = \{0, 1, 2, \dots\}`), the paper writes $g(z) = \sum_{i=1}^n z^i$
-  and $h(z) = \sum_{i=1}^n i^m z^i$ for $n \in \mathbb{N}$ and $f(z) = z(1+z)^{m-1}$ for
-  $m \in \mathbb{N}$. For $n = 0$, the empty sums vanish identically with derivative $0$ at $0$
-  and fail Corollary 4.4 ($0$ is not unicellular when $\dim H \ge 2$). Requiring $1 \le n$ repairs
-  the polynomial sums, and $1 \le m$ makes $z(1+z)^{m-1}$ a polynomial (while $z/(1+z)$ for
-  $m = 0$ is still holomorphic near $0$ with derivative $1$, formalized separately in
-  `isUnicellular_holomorphicEval_div_one_add`). See `README.md#formalization-notes`.
+- At `main.tex` line 1061 ($\mathbb{N} = \{0, 1, 2, \dots\}$), the paper writes
+  $g(z) = \sum_{i=1}^n z^i$ and $h(z) = \sum_{i=1}^n i^m z^i$ for $n \in \mathbb{N}$ and
+  $f(z) = z(1+z)^{m-1}$ for $m \in \mathbb{N}$. For $n = 0$, the empty sums vanish identically
+  with derivative $0$ at $0$ and fail Corollary 4.4 ($0$ is not unicellular when $\dim H \ge 2$).
+  Requiring $1 \le n$ repairs the polynomial sums, and $1 \le m$ makes $z(1+z)^{m-1}$ a
+  polynomial (while $z/(1+z)$ for $m = 0$ is still holomorphic near $0$ with derivative $1$,
+  formalized separately in `isUnicellular_holomorphicEval_div_one_add`). See
+  `README.md#formalization-notes`.
 -/
 
 public section

@@ -42,17 +42,17 @@ diagonal matrices (`Papers.arxiv_2204_08942.circulantBlockDiag`).
 
 ## Source correspondence
 
-- `circulant_block.tex` (`\label{sec:lower}`, `arXiv:2204.08942v2`):
-  - Definition 4.1 (lines 641–648): `Papers.arxiv_2204_08942.rectRowSeq`,
+- `circulant_block.tex` (Section 4, `circulant_block.tex:633-705`, `arXiv:2204.08942v2`):
+  - Definition 4.1 (`circulant_block.tex:641-648`): `Papers.arxiv_2204_08942.rectRowSeq`,
     `Papers.arxiv_2204_08942.rectColSeq`, `Papers.arxiv_2204_08942.IsRowBalancedInBlock`,
     `Papers.arxiv_2204_08942.IsColBalancedInBlock`, `Papers.arxiv_2204_08942.sum_rectRowSeq`,
     `Papers.arxiv_2204_08942.sum_rectColSeq`,
     `Papers.arxiv_2204_08942.IsRowBalancedInBlock.gcd_dvd_ncard`,
     `Papers.arxiv_2204_08942.IsColBalancedInBlock.gcd_dvd_ncard`.
-  - `\label{lemma:lin_ind+1}`:
+  - Lemma 4.2 (`circulant_block.tex:653-693`):
     `Papers.arxiv_2204_08942.rank_add_le_of_linearIndependent_rectRowSeq`,
     `Papers.arxiv_2204_08942.rank_add_le_of_linearIndependent_rectColSeq`.
-  - `\label{cor:balanced+1}`:
+  - Corollary 4.3 (`circulant_block.tex:695-705`):
     `Papers.arxiv_2204_08942.rank_add_one_le_of_not_isRowBalancedInBlock`,
     `Papers.arxiv_2204_08942.rank_add_one_le_of_not_isColBalancedInBlock`,
     `Papers.arxiv_2204_08942.rank_add_one_le_of_not_balancedInBlock`.
@@ -91,6 +91,7 @@ private lemma eq_zero_of_gcd_eq_zero {a b : ℕ} (h : Nat.gcd a b = 0) : a = 0 :
 
 /-- The row sequence of `A ⊆ Σ i, Fin (n i)` in block `i`, counting `(i, j) ∈ A` with `j ≡ t`
 modulo `Nat.gcd (n i) (k i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rectRowSeq {m : ℕ} (k n : Fin m → ℕ) (A : Set (Σ i : Fin m, Fin (n i)))
     (i : Fin m) : Fin (Nat.gcd (n i) (k i)) → ℤ :=
   fun t ↦ ({j : Fin (n i) |
@@ -107,6 +108,7 @@ theorem rectRowSeq_def {m : ℕ} (k n : Fin m → ℕ) (A : Set (Σ i : Fin m, F
 
 /-- The column sequence of `B ⊆ Σ i, Fin (n i)` in block `i`, counting `(i, j) ∈ B` with `j ≡ t`
 modulo `Nat.gcd (n i) (k i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rectColSeq {m : ℕ} (k n : Fin m → ℕ) (B : Set (Σ i : Fin m, Fin (n i)))
     (i : Fin m) : Fin (Nat.gcd (n i) (k i)) → ℤ :=
   fun t ↦ ({j : Fin (n i) |
@@ -122,6 +124,7 @@ theorem rectColSeq_def {m : ℕ} (k n : Fin m → ℕ) (B : Set (Σ i : Fin m, F
       (⟨i, j⟩ : Σ h, Fin (n h)) ∈ B ∧ (j : ℕ) % Nat.gcd (n i) (k i) = (t : ℕ)}.ncard : ℤ) := by rfl
 
 /-- `A` is balanced in rows in block `i` if `rectRowSeq k n A i` is constant across residues. -/
+@[nolint defsWithUnderscore]
 def IsRowBalancedInBlock {m : ℕ} (k n : Fin m → ℕ) (A : Set (Σ i : Fin m, Fin (n i)))
     (i : Fin m) : Prop :=
   ∀ t₁ t₂ : Fin (Nat.gcd (n i) (k i)), rectRowSeq k n A i t₁ = rectRowSeq k n A i t₂
@@ -135,6 +138,7 @@ theorem isRowBalancedInBlock_def {m : ℕ} (k n : Fin m → ℕ) (A : Set (Σ i 
       ∀ t₁ t₂ : Fin (Nat.gcd (n i) (k i)), rectRowSeq k n A i t₁ = rectRowSeq k n A i t₂ := Iff.rfl
 
 /-- `B` is balanced in columns in block `i` if `rectColSeq k n B i` is constant across residues. -/
+@[nolint defsWithUnderscore]
 def IsColBalancedInBlock {m : ℕ} (k n : Fin m → ℕ) (B : Set (Σ i : Fin m, Fin (n i)))
     (i : Fin m) : Prop :=
   ∀ t₁ t₂ : Fin (Nat.gcd (n i) (k i)), rectColSeq k n B i t₁ = rectColSeq k n B i t₂

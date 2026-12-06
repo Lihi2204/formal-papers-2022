@@ -24,10 +24,10 @@ import Mathlib.MeasureTheory.Measure.Real
 /-!
 # Multi-Stability Classification for Nonzero Self-Interaction
 
-Formalization of Section 4.3 (, Lemma ) and Appendix A of Giunta, Hillen, Lewis, and Potts
+Formalization of Section 4.3 (Lemma 6) and Appendix A of Giunta, Hillen, Lewis, and Potts
 (`arXiv:2206.07398v1`) under standard Lean axioms, for unit parameters
 $p_1 = p_2 = D_1 = D_2 = L = 1$ and symmetric interactions $\gamma_{11} = \gamma_{22}$,
-$\gamma_{12} = \gamma_{21}$, re-exporting `LocalEnergyStepAnsatz`.
+$\gamma_{12} = \gamma_{21}$, importing `LocalEnergyStepAnsatz`.
 
 ## Main declarations
 
@@ -57,8 +57,7 @@ $\gamma_{12} = \gamma_{21}$, re-exporting `LocalEnergyStepAnsatz`.
 ## Source correspondence
 
 - `ems_giuntaetal.tex` (`arXiv:2206.07398v1`):
-  Section 4.3 (, Lemma ) and Appendix A
-  (, , Cases A.1–A.2, B.1–B.2, C.1–C.3).
+  Section 4.3 (Lemma 6) and Appendix A (Cases A.1–A.2, B.1–B.2, C.1–C.3).
 
 ## Formalization Notes
 
@@ -74,7 +73,7 @@ of `arXiv:2206.07398v1` (see `README.md#formalization-notes`):
    $-1/2 < \gamma_{11} < 2\gamma_{12} - 1$ (`caseC_segregatedTwoTwo_counterexamples`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2206_07398
 open MeasureTheory Filter Topology
@@ -120,8 +119,7 @@ private lemma log_one_add_ge_sub_sq {x : ℝ} (hx0 : 0 ≤ x) : x - x ^ 2 ≤ Re
   linarith
 
 private lemma memLp_top_integrable {f : PeriodicTorus ![(1 : ℝ)] → ℝ} (hf : MemLp f ∞ volume) :
-    Integrable f volume :=
-  memLp_one_iff_integrable.mp (hf.mono_exponent le_top)
+    Integrable f volume := memLp_one_iff_integrable.mp (hf.mono_exponent le_top)
 
 private lemma setMeasure_unit_univ :
     setMeasure (Set.univ : Set (PeriodicTorus ![(1 : ℝ)])) = 1 := by
@@ -169,12 +167,16 @@ def IsSegregatedTwoTwoPattern (u : Fin 2 → PeriodicTorus ![(1 : ℝ)] → ℝ)
   ∃ S : Fin 2 → Set (PeriodicTorus ![(1 : ℝ)]),
     (∀ i, MeasurableSet (S i)) ∧ Disjoint (S 0) (S 1) ∧
     (∀ i, setMeasure (S i) = 1 / 2) ∧ u = stepProfile ![2, 2] S
-
+theorem isSegregatedTwoTwoPattern_def (u : Fin 2 → PeriodicTorus ![(1 : ℝ)] → ℝ) :
+    IsSegregatedTwoTwoPattern u = ∃ S : Fin 2 → Set (PeriodicTorus ![(1 : ℝ)]),
+      (∀ i, MeasurableSet (S i)) ∧ Disjoint (S 0) (S 1) ∧
+      (∀ i, setMeasure (S i) = 1 / 2) ∧ u = stepProfile ![2, 2] S := by rfl
 /-- Canonical representative of $\mathcal{S}_S^{2,2}$ supported on $[0, 1/2)$ and $[1/2, 1)$. -/
 def canonicalSegregatedTwoTwo : Fin 2 → PeriodicTorus ![(1 : ℝ)] → ℝ :=
   stepProfile ![2, 2]
     ![torusIntervalSet 1 (Set.Ico 0 (1 / 2)), torusIntervalSet 1 (Set.Ico (1 / 2) 1)]
-
+theorem canonicalSegregatedTwoTwo_def : canonicalSegregatedTwoTwo = stepProfile ![2, 2]
+    ![torusIntervalSet 1 (Set.Ico 0 (1 / 2)), torusIntervalSet 1 (Set.Ico (1 / 2) 1)] := by rfl
 /-- `canonicalSegregatedTwoTwo` satisfies `IsSegregatedTwoTwoPattern`. -/
 theorem isSegregatedTwoTwoPattern_canonical :
     IsSegregatedTwoTwoPattern canonicalSegregatedTwoTwo := by
@@ -197,7 +199,6 @@ theorem isSegregatedTwoTwoPattern_canonical :
     · change setMeasure (torusIntervalSet 1 (Set.Ico (1 / 2) 1)) = 1 / 2
       rw [setMeasure_torusIntervalSet measurableSet_Ico h1,
         Real.volume_real_Ico_of_le (by norm_num)]; norm_num
-
 /-- Every $\mathcal{S}_S^{2,2}$ pattern has unit mass and local energy $2 \ln 2 + 2 \gamma_{11}$. -/
 theorem speciesMass_and_localEnergy_of_isSegregatedTwoTwo {u : Fin 2 → PeriodicTorus ![(1 : ℝ)] → ℝ}
     (hu : IsSegregatedTwoTwoPattern u) (γ₁₁ γ₁₂ : ℝ) :
@@ -213,21 +214,24 @@ theorem speciesMass_and_localEnergy_of_isSegregatedTwoTwo {u : Fin 2 → Periodi
     (by simp) (hS 0) (hS 1) hmass, Set.disjoint_iff_inter_eq_empty.mp hdisj, setMeasure_def,
     measureReal_empty, mul_zero, add_zero]
   simp [Fin.sum_univ_two]; ring
-
 /-- Segregated bi-spike family $\mathcal{S}_S^{\infty,\infty}$ on $[0, 1/M)$ and $[1 - 1/M, 1)$. -/
 def segregatedBiSpikeProfile (M : ℝ) : Fin 2 → PeriodicTorus ![(1 : ℝ)] → ℝ :=
   stepProfile ![M, M]
     ![torusIntervalSet 1 (Set.Ico 0 (1 / M)), torusIntervalSet 1 (Set.Ico (1 - 1 / M) 1)]
-
+theorem segregatedBiSpikeProfile_def (M : ℝ) : segregatedBiSpikeProfile M = stepProfile ![M, M]
+    ![torusIntervalSet 1 (Set.Ico 0 (1 / M)), torusIntervalSet 1 (Set.Ico (1 - 1 / M) 1)] := by rfl
 /-- Segregated single-spike family $\mathcal{S}_S^{1,\infty}$: species 0 uniform, species 1
 height `M` on `[0, 1/M)`. -/
 def segregatedOneSpikeProfile (M : ℝ) : Fin 2 → PeriodicTorus ![(1 : ℝ)] → ℝ :=
   stepProfile ![1, M] ![Set.univ, torusIntervalSet 1 (Set.Ico 0 (1 / M))]
-
+theorem segregatedOneSpikeProfile_def (M : ℝ) : segregatedOneSpikeProfile M =
+    stepProfile ![1, M] ![Set.univ, torusIntervalSet 1 (Set.Ico 0 (1 / M))] := by rfl
 /-- Co-aggregation spike family $\mathcal{S}_A^\infty$: both species height `M` on `[0, 1/M)`. -/
 def coAggregationSpikeProfile (M : ℝ) : Fin 2 → PeriodicTorus ![(1 : ℝ)] → ℝ :=
   stepProfile ![M, M]
     ![torusIntervalSet 1 (Set.Ico 0 (1 / M)), torusIntervalSet 1 (Set.Ico 0 (1 / M))]
+theorem coAggregationSpikeProfile_def (M : ℝ) : coAggregationSpikeProfile M = stepProfile ![M, M]
+    ![torusIntervalSet 1 (Set.Ico 0 (1 / M)), torusIntervalSet 1 (Set.Ico 0 (1 / M))] := by rfl
 
 private lemma Ico_inv_subset_unit {M : ℝ} (hM : 1 ≤ M) :
     Set.Ico (0 : ℝ) (1 / M) ⊆ Set.Ico 0 1 := fun _ hy ↦
@@ -494,25 +498,22 @@ theorem isLocalMin_localEnergy_patternHomogeneous {γ₁₁ γ₁₂ : ℝ} (hγ
   exact integral_mono_ae hG_int (integrable_localEnergy_of_memLp_top hu_lp hu_pos) hae_le
 
 /-- Fundamental unit-torus cosine mode $\cos(2\pi x)$ on `PeriodicTorus ![(1 : ℝ)]`. -/
-def unitCosMode (x : PeriodicTorus ![(1 : ℝ)]) : ℝ :=
-  (fourier (T := (1 : ℝ)) 1 (x 0) : ℂ).re
-
+def unitCosMode (x : PeriodicTorus ![(1 : ℝ)]) : ℝ := (fourier (T := (1 : ℝ)) 1 (x 0) : ℂ).re
+theorem unitCosMode_def (x : PeriodicTorus ![(1 : ℝ)]) :
+    unitCosMode x = (fourier (T := (1 : ℝ)) 1 (x 0) : ℂ).re := by rfl
 private lemma unitCosMode_abs_le_one (x : PeriodicTorus ![(1 : ℝ)]) : |unitCosMode x| ≤ 1 := by
   let t : AddCircle (1 : ℝ) := x 0
   calc |(fourier (T := (1 : ℝ)) 1 t : ℂ).re| ≤ ‖fourier (T := (1 : ℝ)) 1 t‖ :=
         Complex.abs_re_le_norm _
     _ = 1 := by rw [fourier_apply]; exact Circle.norm_coe _
-
 private lemma fourier_one_re_coe (s : ℝ) :
     (fourier (T := (1 : ℝ)) 1 (s : AddCircle (1 : ℝ)) : ℂ).re = Real.cos (2 * Real.pi * s) := by
   rw [fourier_coe_apply, show (2 * ↑Real.pi * Complex.I * (1 : ℤ) * ↑s / ↑(1 : ℝ) : ℂ) =
     ↑(2 * Real.pi * s) * Complex.I by push_cast; ring, Complex.exp_ofReal_mul_I_re]
-
 private lemma isTorusC2_unitCosMode : IsTorusC2 unitCosMode := by
-  have heq : unitCosMode = fun x ↦ (∏ j : Fin 1, (fourier (![1] j)) (x j)).re :=
-    funext fun x ↦ by simp only [unitCosMode, Fin.prod_univ_one]; rfl
-  rw [heq]; exact isTorusC2_fourier_re (L := ![(1 : ℝ)]) ![1]
-
+  rw [show unitCosMode = fun x ↦ (∏ j : Fin 1, (fourier (![1] j)) (x j)).re from
+    funext fun x ↦ by simp only [unitCosMode, Fin.prod_univ_one]; rfl]
+  exact isTorusC2_fourier_re (L := ![(1 : ℝ)]) ![1]
 private lemma integral_unitCosMode : ∫ x : PeriodicTorus ![(1 : ℝ)], unitCosMode x = 0 := by
   let e : PeriodicTorus ![(1 : ℝ)] ≃ᵐ AddCircle (1 : ℝ) :=
     MeasurableEquiv.piUnique (fun j : Fin 1 ↦ AddCircle (![(1 : ℝ)] j))
@@ -529,7 +530,6 @@ private lemma integral_unitCosMode : ∫ x : PeriodicTorus ![(1 : ℝ)], unitCos
       (2 * Real.pi)).congr_deriv (by field_simp [Real.pi_ne_zero]))
     ((Real.continuous_cos.comp (continuous_const.mul continuous_id)).intervalIntegrable 0 1)
   rw [hftc]; simp [Real.sin_two_pi]
-
 private lemma integral_unitCosMode_sq :
     ∫ x : PeriodicTorus ![(1 : ℝ)], (unitCosMode x) ^ 2 = 1 / 2 := by
   let e : PeriodicTorus ![(1 : ℝ)] ≃ᵐ AddCircle (1 : ℝ) :=
@@ -643,7 +643,7 @@ theorem exists_smooth_strictly_lower_energy_near_patternHomogeneous {γ₁₁ γ
       rw [integral_add (integrable_const 1) (hint_cos.const_mul c), integral_const_mul,
         integral_unitCosMode, mul_zero, add_zero, integral_const, smul_eq_mul, mul_one,
         ← setMeasure_def, setMeasure_unit_univ]
-    fin_cases i <;> [exact h1 ε; exact h1 (s * ε)]
+    rw [speciesMass_def]; fin_cases i <;> [exact h1 ε; exact h1 (s * ε)]
   have hu_lp : ∀ i, MemLp (u i) ∞ volume := fun i ↦
     memLp_top_of_bound (hC2 i).continuous.aestronglyMeasurable 2 (Filter.Eventually.of_forall
       fun x ↦ by
@@ -754,11 +754,9 @@ theorem isLocalMinOn_stepAvoidanceEnergy_unit_homogeneousPoint_iff (γ₁₁ : �
     let path : ℝ → Fin 2 → ℝ := fun t ↦ ![1 + t, 1]
     have hpath0 : path 0 = ![1, 1] := by ext i; fin_cases i <;> simp [path]
     have hcont : ContinuousAt path 0 := continuousAt_pi.mpr fun i ↦ by
-      fin_cases i
-      · exact continuousAt_const.add continuousAt_id
-      · exact continuousAt_const
+      fin_cases i <;> [exact continuousAt_const.add continuousAt_id; exact continuousAt_const]
     have hmem : ∀ᶠ t in 𝓝[>] (0 : ℝ), path t ∈ admissibleHeights 1 ![1, 1] :=
-      eventually_nhdsWithin_of_forall fun t ht ↦
+      eventually_nhdsWithin_of_forall fun t ht ↦ (mem_admissibleHeights_iff _ _ _).mpr
         ⟨by simp [path]; linarith [Set.mem_Ioi.mp ht], by simp [path]⟩
     refine not_isLocalMinOn_path hpath0 hcont hmem ?_ hmin
     filter_upwards [eventually_nhdsWithin_of_forall fun _ ht ↦ ht] with t ht
@@ -781,6 +779,7 @@ theorem isLocalMinOn_stepAvoidanceEnergy_unit_homogeneousPoint_iff (γ₁₁ : �
     rw [IsLocalMinOn, IsMinFilter, eventually_nhdsWithin_iff]
     filter_upwards [(continuous_apply 0).continuousAt.eventually (Iio_mem_nhds h0lt),
       (continuous_apply 1).continuousAt.eventually (Iio_mem_nhds h1lt)] with u hu0 hu1 hu
+    rw [mem_admissibleHeights_iff] at hu
     set a : ℝ := u 0 - 1; set b : ℝ := u 1 - 1
     have ha_nn : 0 ≤ a := by dsimp [a]; linarith [show (1 : ℝ) ≤ u 0 by simpa using hu.1]
     have hb_nn : 0 ≤ b := by dsimp [b]; linarith [show (1 : ℝ) ≤ u 1 by simpa using hu.2]
@@ -871,7 +870,8 @@ strictly lower `localEnergyFunctional` whenever $\gamma_{11} \le -1/2$. -/
 theorem exists_L1_close_strictly_lower_energy_near_segregatedTwoTwo {γ₁₁ : ℝ} (γ₁₂ : ℝ)
     (hγ : γ₁₁ ≤ -1 / 2) {δ : ℝ} (hδ : 0 < δ) :
     ∃ u : Fin 2 → PeriodicTorus ![(1 : ℝ)] → ℝ,
-      (∀ i, speciesMass u i = 1) ∧ vecLpSumNorm 1 (u - canonicalSegregatedTwoTwo) < δ ∧
+      (∀ i, MemLp (u i) ∞ volume) ∧ (∀ i x, 0 ≤ u i x) ∧ (∀ i, speciesMass u i = 1) ∧
+      vecLpSumNorm 1 (u - canonicalSegregatedTwoTwo) < δ ∧
       localEnergyFunctional ![1, 1] (symInteractionMatrix γ₁₁ γ₁₂) u <
         localEnergyFunctional ![1, 1] (symInteractionMatrix γ₁₁ γ₁₂) canonicalSegregatedTwoTwo := by
   set h : ℝ := min (1 / 4) (δ / 32)
@@ -896,10 +896,8 @@ theorem exists_L1_close_strictly_lower_energy_near_segregatedTwoTwo {γ₁₁ : 
       Real.volume_real_Ico_of_le (by linarith)]; ring
   have hmass : ∀ i, uC i * setMeasure (S i) = (![1, 1] : Fin 2 → ℝ) i := fun i ↦ by
     fin_cases i
-    · change (1 / 2 + h)⁻¹ * setMeasure (S 0) = 1
-      rw [hv0]; exact inv_mul_cancel₀ (by linarith)
-    · change (1 / 2 - h)⁻¹ * setMeasure (S 1) = 1
-      rw [hv1]; exact inv_mul_cancel₀ (by linarith)
+    · change (1 / 2 + h)⁻¹ * setMeasure (S 0) = 1; rw [hv0]; exact inv_mul_cancel₀ (by linarith)
+    · change (1 / 2 - h)⁻¹ * setMeasure (S 1) = 1; rw [hv1]; exact inv_mul_cancel₀ (by linarith)
   have hinter : S 0 ∩ S 1 = ∅ := by
     change torusIntervalSet 1 (Set.Ico 0 (1 / 2 + h)) ∩
       torusIntervalSet 1 (Set.Ico (1 / 2 + h) 1) = ∅
@@ -939,9 +937,11 @@ theorem exists_L1_close_strictly_lower_energy_near_segregatedTwoTwo {γ₁₁ : 
         Real.volume_real_Ico_of_le (by norm_num)]; norm_num
     have hbound0 : ∀ x, ‖(u - canonicalSegregatedTwoTwo) 0 x‖ ≤
         T0.indicator (fun _ ↦ 4 * h) x + M.indicator (fun _ ↦ 2) x := fun x ↦ by
-      rw [Real.norm_eq_abs]
-      let t : AddCircle (1 : ℝ) := x 0
+      rw [Real.norm_eq_abs, Pi.sub_apply, Pi.sub_apply, canonicalSegregatedTwoTwo_def]
+      simp only [u, uC, stepProfile_apply, Matrix.cons_val_zero]
       have hmem_S0 : x ∈ S 0 ↔ x ∈ T0 ∨ x ∈ M := by
+        dsimp [S, T0, M]; rw [torusIntervalSet_def, torusIntervalSet_def, torusIntervalSet_def]
+        let t : AddCircle (1 : ℝ) := x 0
         change t ∈ ((↑) : ℝ → AddCircle (1 : ℝ)) '' Set.Ico 0 (1 / 2 + h) ↔
           t ∈ ((↑) : ℝ → AddCircle (1 : ℝ)) '' Set.Ico 0 (1 / 2) ∨
           t ∈ ((↑) : ℝ → AddCircle (1 : ℝ)) '' Set.Ico (1 / 2) (1 / 2 + h)
@@ -967,8 +967,11 @@ theorem exists_L1_close_strictly_lower_energy_near_segregatedTwoTwo {γ₁₁ : 
           simp [hxT0, hxS0, hxM]
     have hbound1 : ∀ x, ‖(u - canonicalSegregatedTwoTwo) 1 x‖ ≤
         (S 1).indicator (fun _ ↦ 8 * h) x + M.indicator (fun _ ↦ 2) x := fun x ↦ by
-      rw [Real.norm_eq_abs]; let t : AddCircle (1 : ℝ) := x 0
+      rw [Real.norm_eq_abs, Pi.sub_apply, Pi.sub_apply, canonicalSegregatedTwoTwo_def]
+      simp only [u, uC, stepProfile_apply, Matrix.cons_val_one, Matrix.cons_val_zero]
       have hmem_T1 : x ∈ T1 ↔ x ∈ M ∨ x ∈ S 1 := by
+        dsimp [T1, M, S]; rw [torusIntervalSet_def, torusIntervalSet_def, torusIntervalSet_def]
+        let t : AddCircle (1 : ℝ) := x 0
         change t ∈ ((↑) : ℝ → AddCircle (1 : ℝ)) '' Set.Ico (1 / 2) 1 ↔
           t ∈ ((↑) : ℝ → AddCircle (1 : ℝ)) '' Set.Ico (1 / 2) (1 / 2 + h) ∨
           t ∈ ((↑) : ℝ → AddCircle (1 : ℝ)) '' Set.Ico (1 / 2 + h) 1
@@ -984,18 +987,22 @@ theorem exists_L1_close_strictly_lower_energy_near_segregatedTwoTwo {γ₁₁ : 
             field_simp [(by linarith : 1 / 2 - h ≠ 0), (by linarith : 1 - 2 * h ≠ 0)]; ring,
             abs_of_pos (div_pos (by positivity) (by linarith))]
         have h2 : 4 * h / (1 - 2 * h) ≤ 8 * h := (div_le_iff₀ (by linarith)).mpr (by nlinarith)
-        have h3 : 0 ≤ M.indicator (fun _ ↦ (2 : ℝ)) x :=
-          Set.indicator_nonneg (fun _ _ ↦ by norm_num) _
-        linarith
+        linarith [Set.indicator_nonneg (s := M) (fun _ _ ↦ (by norm_num : (0 : ℝ) ≤ 2)) x]
       · by_cases hxM : x ∈ M
         · have hxT1 : x ∈ T1 := hmem_T1.mpr (Or.inl hxM)
           simp [hxS1, hxT1, hxM]
         · have hxT1 : x ∉ T1 := fun ht ↦ (hmem_T1.mp ht).elim hxM hxS1
           simp [hxS1, hxT1, hxM]
-    have hint0 : Integrable ((u - canonicalSegregatedTwoTwo) 0) volume :=
-      ((integrable_const _).indicator hm0).sub ((integrable_const _).indicator hmT0)
-    have hint1 : Integrable ((u - canonicalSegregatedTwoTwo) 1) volume :=
-      ((integrable_const _).indicator hm1).sub ((integrable_const _).indicator hmT1)
+    have hint0 : Integrable ((u - canonicalSegregatedTwoTwo) 0) volume := by
+      rw [show (u - canonicalSegregatedTwoTwo) 0 = (S 0).indicator (fun _ ↦ uC 0) -
+          T0.indicator (fun _ ↦ (2 : ℝ)) from by
+        ext x; simp [u, canonicalSegregatedTwoTwo_def, T0, stepProfile_apply]]
+      exact ((integrable_const _).indicator hm0).sub ((integrable_const _).indicator hmT0)
+    have hint1 : Integrable ((u - canonicalSegregatedTwoTwo) 1) volume := by
+      rw [show (u - canonicalSegregatedTwoTwo) 1 = (S 1).indicator (fun _ ↦ uC 1) -
+          T1.indicator (fun _ ↦ (2 : ℝ)) from by
+        ext x; simp [u, canonicalSegregatedTwoTwo_def, T1, stepProfile_apply]]
+      exact ((integrable_const _).indicator hm1).sub ((integrable_const _).indicator hmT1)
     have hl1_eq : ∀ i, (eLpNorm ((u - canonicalSegregatedTwoTwo) i) 1 volume).toReal =
         ∫ x, ‖(u - canonicalSegregatedTwoTwo) i x‖ := fun i ↦ by
       have hint : Integrable ((u - canonicalSegregatedTwoTwo) i) volume := by
@@ -1017,34 +1024,46 @@ theorem exists_L1_close_strictly_lower_energy_near_segregatedTwoTwo {γ₁₁ : 
         ← setMeasure_def, hv1, hvM] at hle; nlinarith
     rw [vecLpSumNorm_def, Fin.sum_univ_two, hl1_eq 0, hl1_eq 1]
     linarith [min_le_right (1 / 4 : ℝ) (δ / 32)]
-  refine ⟨u, fun i ↦ (speciesMass_stepProfile uC (by fin_cases i <;> assumption)).trans
+  have hu_eq : ∀ i x, u i x = Set.indicator (S i) (fun _ ↦ uC i) x := stepProfile_apply uC S
+  have hlp : ∀ i, MemLp (u i) ∞ volume := fun i ↦ by
+    have hm : MeasurableSet (S i) := by fin_cases i <;> assumption
+    have hbd : ∀ x, ‖u i x‖ ≤ 4 := fun x ↦ by
+      rw [hu_eq i x]; by_cases hx : x ∈ S i
+      · rw [Set.indicator_of_mem hx, Real.norm_eq_abs, abs_of_pos]
+        · fin_cases i <;> exact (inv_le_comm₀ (by linarith) (by norm_num)).mpr (by linarith)
+        · fin_cases i <;> exact inv_pos.mpr (by linarith)
+      · simp [hx]
+    rw [funext (hu_eq i)]
+    exact memLp_top_of_bound (measurable_const.indicator hm).aestronglyMeasurable 4
+      (Filter.Eventually.of_forall fun x ↦ by simpa [hu_eq i x] using hbd x)
+  have hnonneg : ∀ i x, 0 ≤ u i x := fun i x ↦ by
+    rw [hu_eq i x]; exact Set.indicator_nonneg
+      (fun _ _ ↦ by fin_cases i <;> exact inv_nonneg.mpr (by linarith)) x
+  refine ⟨u, hlp, hnonneg,
+    fun i ↦ (speciesMass_stepProfile uC (by fin_cases i <;> assumption)).trans
       ((hmass i).trans (by fin_cases i <;> rfl)), hL1, ?_⟩
   rw [hE_u, hE_c]
   exact stepAvoidanceEnergy_boundary_curve_lt_of_le_neg_half γ₁₂ hγ hh_abs hh_pos.ne'
-
 private lemma not_isLocalMinOn_segregationPoint_of_le_neg_half {γ₁₁ : ℝ} (γ₁₂ : ℝ)
-    (hγ : γ₁₁ ≤ -1 / 2) :
-    ¬ IsLocalMinOn (stepAvoidanceEnergy 1 ![1, 1] ![1, 1] γ₁₁ γ₁₂)
+    (hγ : γ₁₁ ≤ -1 / 2) : ¬ IsLocalMinOn (stepAvoidanceEnergy 1 ![1, 1] ![1, 1] γ₁₁ γ₁₂)
       (admissibleHeights 1 ![1, 1]) ![2, 2] := by
   let path : ℝ → Fin 2 → ℝ := fun h ↦ ![(1 / 2 + h)⁻¹, (1 / 2 - h)⁻¹]
   have hpath0 : path 0 = ![2, 2] := by ext i; fin_cases i <;> simp [path]
   have hcont : ContinuousAt path 0 := continuousAt_pi.mpr fun i ↦ by
-    fin_cases i
-    · exact (continuousAt_const.add continuousAt_id).inv₀ (by norm_num)
-    · exact (continuousAt_const.sub continuousAt_id).inv₀ (by norm_num)
+    fin_cases i <;> [exact (continuousAt_const.add continuousAt_id).inv₀ (by norm_num);
+      exact (continuousAt_const.sub continuousAt_id).inv₀ (by norm_num)]
   have hsmall : ∀ᶠ h in 𝓝[>] (0 : ℝ), 0 < h ∧ h < 1 / 2 :=
     (eventually_nhdsWithin_of_forall fun _ ht ↦ ht).and
       (nhdsWithin_le_nhds (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)))
   refine not_isLocalMinOn_path (S := admissibleHeights 1 ![1, 1]) hpath0 hcont
-    (hsmall.mono fun h ⟨h0, h1⟩ ↦ ⟨by
-      simp only [path, Matrix.cons_val_zero, div_one]
-      exact (one_le_inv₀ (by linarith)).mpr (by linarith),
-      by simp only [path, Matrix.cons_val_one, Matrix.cons_val_zero, div_one]
-         exact (one_le_inv₀ (by linarith)).mpr (by linarith)⟩)
-    (hsmall.mono fun h ⟨h0, h1⟩ ↦
-      stepAvoidanceEnergy_boundary_curve_lt_of_le_neg_half γ₁₂ hγ
-        (by rw [abs_of_pos h0]; exact h1) h0.ne')
-
+    (hsmall.mono fun h ⟨h0, h1⟩ ↦ (mem_admissibleHeights_iff _ _ _).mpr ⟨by
+        simp only [path, Matrix.cons_val_zero, div_one]
+        exact (one_le_inv₀ (by linarith)).mpr (by linarith),
+      by
+        simp only [path, Matrix.cons_val_one, Matrix.cons_val_zero, div_one]
+        exact (one_le_inv₀ (by linarith)).mpr (by linarith)⟩)
+    (hsmall.mono fun h ⟨h0, h1⟩ ↦ stepAvoidanceEnergy_boundary_curve_lt_of_le_neg_half γ₁₂ hγ
+      (by rw [abs_of_pos h0]; exact h1) h0.ne')
 /-- Concrete counterexamples disproving local minimality of $\mathcal{S}_S^{2,2}$ in
 $-1 < \gamma_{11} \le -1/2$ for Case C.2 at $(\gamma_{11}, \gamma_{12}) = (-3/5, 3/10)$ and
 Case C.3 at $(\gamma_{11}, \gamma_{12}) = (-3/5, 1)$. -/
@@ -1060,7 +1079,6 @@ theorem caseC_segregatedTwoTwo_counterexamples :
       not_isLocalMinOn_segregationPoint_of_le_neg_half (3 / 10) (by norm_num)⟩,
    ⟨by norm_num, by norm_num, by norm_num, by norm_num,
       not_isLocalMinOn_segregationPoint_of_le_neg_half 1 (by norm_num)⟩⟩
-
 private lemma sym_quad_nonneg {c x : ℝ} (hx0 : 0 ≤ x) (hx_small : x ≤ 1 + c) (hx1 : x < 1) :
     0 ≤ -Real.log (1 - x) + c * (x / (1 - x)) := by
   have h1x : 0 < 1 - x := sub_pos.mpr hx1
@@ -1069,7 +1087,60 @@ private lemma sym_quad_nonneg {c x : ℝ} (hx0 : 0 ≤ x) (hx_small : x ≤ 1 + 
     rw [show x + c * (x / (1 - x)) = x * (1 + c - x) / (1 - x) by field_simp [h1x.ne']; ring]
     exact div_nonneg (mul_nonneg hx0 (by linarith)) h1x.le
   linarith
-
+private lemma stepAvoidanceEnergy_unit_segregationPoint_lt_of_min {γ₁₁ γ₁₂ : ℝ} (hγ12 : 0 < γ₁₂)
+    (hmin : IsLocalMinOn (stepAvoidanceEnergy 1 ![1, 1] ![1, 1] γ₁₁ γ₁₂)
+      (admissibleHeights 1 ![1, 1]) ![2, 2]) : -1 / 2 < γ₁₁ ∧ γ₁₁ < 2 * γ₁₂ - 1 := by
+  have hlo : -1 / 2 < γ₁₁ := by
+    by_contra hle; exact not_isLocalMinOn_segregationPoint_of_le_neg_half γ₁₂ (not_lt.mp hle) hmin
+  refine ⟨hlo, ?_⟩; by_contra hle; push Not at hle
+  let path : ℝ → Fin 2 → ℝ := fun t ↦ ![2 - t, 2 - t]
+  have hpath0 : path 0 = ![2, 2] := by ext i; fin_cases i <;> simp [path]
+  have hcont : ContinuousAt path 0 := continuousAt_pi.mpr fun i ↦ by
+    fin_cases i <;> exact continuousAt_const.sub continuousAt_id
+  have hsmall : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t ∧ t < 1 :=
+    (eventually_nhdsWithin_of_forall fun _ ht ↦ ht).and
+      (nhdsWithin_le_nhds (Iio_mem_nhds one_pos))
+  refine not_isLocalMinOn_path (S := admissibleHeights 1 ![1, 1]) hpath0 hcont
+    (hsmall.mono fun t ⟨_, h1⟩ ↦ (mem_admissibleHeights_iff _ _ _).mpr
+      ⟨by simp [path]; linarith, by simp [path]; linarith⟩)
+    (hsmall.mono fun t ⟨h0, h1⟩ ↦ by
+      have hgt : (1 : ℝ) < 1 / (2 - t) + 1 / (2 - t) := by
+        rw [← add_div, lt_div_iff₀ (by linarith)]; linarith
+      rw [stepAvoidanceEnergy_def, stepAvoidanceEnergy_def,
+        ite_eq_right_iff.mpr (fun hn ↦ absurd hgt (by simpa [path] using not_lt.mpr hn)),
+        ite_eq_left_iff.mpr (fun hn ↦ absurd (by norm_num) hn)]
+      simp only [Fin.sum_univ_two, path, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul,
+        add_zero]
+      have hover : γ₁₂ * (2 - t) * (2 - t) * (1 / (2 - t) + 1 / (2 - t) - 1) =
+          γ₁₂ * (2 - t) * t := by field_simp [(by linarith : 2 - t ≠ 0)]; ring
+      have hlog : Real.log (2 - t) - Real.log 2 < -(t / 2) := by
+        rw [← Real.log_div (by linarith) (by norm_num), show (2 - t) / 2 = 1 - t / 2 by ring]
+        exact log_one_sub_lt (by linarith) (by linarith)
+      rw [hover]
+      nlinarith [hlog, mul_pos hγ12 (sq_pos_of_pos h0),
+        mul_nonneg (by linarith : 0 ≤ γ₁₁ + 1 - 2 * γ₁₂) h0.le]) hmin
+private lemma stepAvoidanceEnergy_unit_segregationPoint_diag_gt {γ₁₁ γ₁₂ η σ : ℝ}
+    (hγ12 : 0 < γ₁₂) (hlo : -1 / 2 < γ₁₁) (hη : 0 < η)
+    (hη_le2 : η ≤ (2 * γ₁₂ - 1 - γ₁₁) / (16 * (1 + |γ₁₁| + γ₁₂)))
+    (hσ_gt : 1 / 2 < σ) (hσ_hi : σ < 5 / 8) (hσ_near : |σ - 1 / 2| < η) :
+    2 * Real.log 2 + 2 * γ₁₁ ≤ -2 * Real.log σ + γ₁₁ / σ + γ₁₂ * (2 * σ - 1) / σ ^ 2 := by
+  have hσ_pos : 0 < σ := by linarith
+  have hlogσ : Real.log (2 * σ) ≤ 2 * σ - 1 := Real.log_le_sub_one_of_pos (by linarith)
+  rw [Real.log_mul (by norm_num) hσ_pos.ne'] at hlogσ
+  have hη_gap : 16 * η * (1 + |γ₁₁| + γ₁₂) ≤ 2 * γ₁₂ - 1 - γ₁₁ := by
+    linarith [(le_div_iff₀ (show 0 < 16 * (1 + |γ₁₁| + γ₁₂) by positivity)).mp hη_le2]
+  have hpos_num : 0 ≤ γ₁₂ - (2 * σ ^ 2 + γ₁₁ * σ) := by
+    have hmul : (σ - 1 / 2) * (2 * σ + 1 + γ₁₁) ≤ η * (8 * (1 + |γ₁₁| + γ₁₂)) :=
+      mul_le_mul (abs_lt.mp hσ_near).2.le (by linarith [le_abs_self γ₁₁]) (by linarith) hη.le
+    have hpoly : 2 * σ ^ 2 + γ₁₁ * σ - (1 / 2 + γ₁₁ / 2) =
+        (σ - 1 / 2) * (2 * σ + 1 + γ₁₁) := by ring
+    have hη_nn : 0 ≤ η * (1 + |γ₁₁| + γ₁₂) := by positivity
+    linarith only [hη_gap, hmul, hpoly, hη_nn]
+  have hfrac : 0 ≤ (γ₁₂ - (2 * σ ^ 2 + γ₁₁ * σ)) * (2 * σ - 1) / σ ^ 2 :=
+    div_nonneg (mul_nonneg hpos_num (by linarith)) (sq_nonneg _)
+  have halg : -2 * (2 * σ - 1) + (γ₁₁ / σ - 2 * γ₁₁) + γ₁₂ * (2 * σ - 1) / σ ^ 2 =
+      (γ₁₂ - (2 * σ ^ 2 + γ₁₁ * σ)) * (2 * σ - 1) / σ ^ 2 := by field_simp [hσ_pos.ne']; ring
+  linarith only [hlogσ, hfrac, halg]
 /-- Sharp necessary and sufficient threshold for $\mathcal{M}_S = (2, 2)$ to be a local minimum of
 `stepAvoidanceEnergy` when $\gamma_{12} > 0$:
 `IsLocalMinOn` holds iff $-\frac{1}{2} < \gamma_{11} < 2\gamma_{12} - 1$. -/
@@ -1077,44 +1148,14 @@ theorem isLocalMinOn_stepAvoidanceEnergy_unit_segregationPoint_iff (γ₁₁ : �
     (hγ12 : 0 < γ₁₂) :
     IsLocalMinOn (stepAvoidanceEnergy 1 ![1, 1] ![1, 1] γ₁₁ γ₁₂) (admissibleHeights 1 ![1, 1])
       ![2, 2] ↔ -1 / 2 < γ₁₁ ∧ γ₁₁ < 2 * γ₁₂ - 1 := by
-  constructor
-  · intro hmin
-    have hlo : -1 / 2 < γ₁₁ := by
-      by_contra hle; exact not_isLocalMinOn_segregationPoint_of_le_neg_half γ₁₂ (not_lt.mp hle) hmin
-    refine ⟨hlo, ?_⟩; by_contra hle; push Not at hle
-    let path : ℝ → Fin 2 → ℝ := fun t ↦ ![2 - t, 2 - t]
-    have hpath0 : path 0 = ![2, 2] := by ext i; fin_cases i <;> simp [path]
-    have hcont : ContinuousAt path 0 := continuousAt_pi.mpr fun i ↦ by
-      fin_cases i <;> exact continuousAt_const.sub continuousAt_id
-    have hsmall : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t ∧ t < 1 :=
-      (eventually_nhdsWithin_of_forall fun _ ht ↦ ht).and
-        (nhdsWithin_le_nhds (Iio_mem_nhds one_pos))
-    refine not_isLocalMinOn_path (S := admissibleHeights 1 ![1, 1]) hpath0 hcont
-      (hsmall.mono fun t ⟨_, h1⟩ ↦ ⟨by simp [path]; linarith, by simp [path]; linarith⟩)
-      (hsmall.mono fun t ⟨h0, h1⟩ ↦ by
-        have hgt : (1 : ℝ) < 1 / (2 - t) + 1 / (2 - t) := by
-          rw [← add_div, lt_div_iff₀ (by linarith)]; linarith
-        rw [stepAvoidanceEnergy_def, stepAvoidanceEnergy_def,
-          ite_eq_right_iff.mpr (fun hn ↦ absurd hgt (by simpa [path] using not_lt.mpr hn)),
-          ite_eq_left_iff.mpr (fun hn ↦ absurd (by norm_num) hn)]
-        simp only [Fin.sum_univ_two, path, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul,
-          add_zero]
-        have hover : γ₁₂ * (2 - t) * (2 - t) * (1 / (2 - t) + 1 / (2 - t) - 1) =
-            γ₁₂ * (2 - t) * t := by field_simp [(by linarith : 2 - t ≠ 0)]; ring
-        have hlog : Real.log (2 - t) - Real.log 2 < -(t / 2) := by
-          rw [← Real.log_div (by linarith) (by norm_num), show (2 - t) / 2 = 1 - t / 2 by ring]
-          exact log_one_sub_lt (by linarith) (by linarith)
-        rw [hover]
-        nlinarith [hlog, mul_pos hγ12 (sq_pos_of_pos h0),
-          mul_nonneg (by linarith : 0 ≤ γ₁₁ + 1 - 2 * γ₁₂) h0.le]) hmin
+  refine ⟨stepAvoidanceEnergy_unit_segregationPoint_lt_of_min hγ12, ?_⟩
   · rintro ⟨hlo, hhi⟩
     have hpos1 : 0 < 2 * γ₁₁ + 1 := by linarith
     have hpos2 : 0 < 2 * γ₁₂ - 1 - γ₁₁ := by linarith
     obtain ⟨η, hη_def⟩ : ∃ η : ℝ, η = min (1 / 8)
       (min ((2 * γ₁₁ + 1) / (16 * (1 + |γ₁₁|)))
         ((2 * γ₁₂ - 1 - γ₁₁) / (16 * (1 + |γ₁₁| + γ₁₂)))) := ⟨_, rfl⟩
-    have hη : 0 < η := by
-      rw [hη_def]; exact lt_min (by norm_num) (lt_min (by positivity) (by positivity))
+    have hη : 0 < η := hη_def ▸ lt_min (by norm_num) (lt_min (by positivity) (by positivity))
     have hη8 : η ≤ 1 / 8 := hη_def ▸ min_le_left _ _
     have hη_c : ∀ σ : ℝ, |σ - 1 / 2| < η → (1 + 2 * γ₁₁) / 2 ≤ 1 + γ₁₁ / σ := fun σ hσ ↦ by
       have hσ_pos : 0 < σ := by linarith [(abs_lt.mp hσ).1]
@@ -1132,8 +1173,7 @@ theorem isLocalMinOn_stepAvoidanceEnergy_unit_segregationPoint_iff (γ₁₁ : �
           (abs_lt.mp hσ).1]
       linarith [(abs_le.mp h3).1]
     obtain ⟨r, hr_def⟩ : ∃ r : ℝ, r = min (η / 2) (min (1 / 16) ((1 + 2 * γ₁₁) / 2)) := ⟨_, rfl⟩
-    have hr_pos : 0 < r := by
-      rw [hr_def]; exact lt_min (half_pos hη) (lt_min (by norm_num) (by linarith))
+    have hr_pos : 0 < r := hr_def ▸ lt_min (half_pos hη) (lt_min (by norm_num) (by linarith))
     have h0_nhd : ∀ᶠ u : Fin 2 → ℝ in 𝓝 ![2, 2], |1 / u 0 - 1 / 2| < r :=
       (((continuousAt_const.div (continuous_apply 0).continuousAt (by simp)).sub
         continuousAt_const).abs).eventually (Iio_mem_nhds (by simpa using hr_pos))
@@ -1142,6 +1182,7 @@ theorem isLocalMinOn_stepAvoidanceEnergy_unit_segregationPoint_iff (γ₁₁ : �
         continuousAt_const).abs).eventually (Iio_mem_nhds (by simpa using hr_pos))
     rw [IsLocalMinOn, IsMinFilter, eventually_nhdsWithin_iff]
     filter_upwards [h0_nhd, h1_nhd] with u hs0_lt hs1_lt hu
+    rw [mem_admissibleHeights_iff] at hu
     obtain ⟨s₀, hs₀_def⟩ : ∃ s₀ : ℝ, s₀ = 1 / u 0 := ⟨_, rfl⟩
     obtain ⟨s₁, hs₁_def⟩ : ∃ s₁ : ℝ, s₁ = 1 / u 1 := ⟨_, rfl⟩
     rw [← hs₀_def] at hs0_lt; rw [← hs₁_def] at hs1_lt
@@ -1209,8 +1250,8 @@ theorem isLocalMinOn_stepAvoidanceEnergy_unit_segregationPoint_iff (γ₁₁ : �
           div_nonneg (mul_nonneg (by linarith) (by linarith)) hσ_pos.le
         have h4 : 2 * (1 - 2 * σ) + (γ₁₁ / σ - 2 * γ₁₁) = (2 * σ + γ₁₁) * (1 - 2 * σ) / σ := by
           rw [eq_div_iff hσ_pos.ne', add_mul, sub_mul, div_mul_cancel₀ _ hσ_pos.ne']; ring
-        linarith
-      linarith [hlog_h, hsum_h, hquad_c, hdiag]
+        linarith only [hlogσ, h3, h4]
+      linarith only [hlog_h, hsum_h, hquad_c, hdiag]
     · push Not at hdisj
       have hσ_gt : 1 / 2 < σ := by rw [hσ_def, hs₀_def, hs₁_def]; linarith
       rw [stepAvoidanceEnergy_def,
@@ -1223,32 +1264,18 @@ theorem isLocalMinOn_stepAvoidanceEnergy_unit_segregationPoint_iff (γ₁₁ : �
         mul_nonneg (div_nonneg (mul_nonneg hγ12.le (by linarith)) (sq_nonneg _))
           (div_nonneg hx_nn (sub_pos.mpr hx_lt1).le)
       have hdiag : 2 * Real.log 2 + 2 * γ₁₁ ≤
-          -2 * Real.log σ + γ₁₁ / σ + γ₁₂ * (2 * σ - 1) / σ ^ 2 := by
-        have hlogσ : Real.log (2 * σ) ≤ 2 * σ - 1 := Real.log_le_sub_one_of_pos (by linarith)
-        rw [Real.log_mul (by norm_num) hσ_pos.ne'] at hlogσ
-        have hη_le2 : η ≤ (2 * γ₁₂ - 1 - γ₁₁) / (16 * (1 + |γ₁₁| + γ₁₂)) :=
-          hη_def ▸ (min_le_right _ _).trans (min_le_right _ _)
-        have hη_gap : 16 * η * (1 + |γ₁₁| + γ₁₂) ≤ 2 * γ₁₂ - 1 - γ₁₁ := by
-          linarith [(le_div_iff₀ (show 0 < 16 * (1 + |γ₁₁| + γ₁₂) by positivity)).mp hη_le2]
-        have hpos_num : 0 ≤ γ₁₂ - (2 * σ ^ 2 + γ₁₁ * σ) := by
-          have hmul : (σ - 1 / 2) * (2 * σ + 1 + γ₁₁) ≤ η * (8 * (1 + |γ₁₁| + γ₁₂)) :=
-            mul_le_mul (abs_lt.mp hσ_near).2.le (by linarith [le_abs_self γ₁₁]) (by linarith) hη.le
-          have hpoly : 2 * σ ^ 2 + γ₁₁ * σ - (1 / 2 + γ₁₁ / 2) =
-              (σ - 1 / 2) * (2 * σ + 1 + γ₁₁) := by ring
-          linarith
-        have hfrac : 0 ≤ (γ₁₂ - (2 * σ ^ 2 + γ₁₁ * σ)) * (2 * σ - 1) / σ ^ 2 :=
-          div_nonneg (mul_nonneg hpos_num (by linarith)) (sq_nonneg _)
-        have halg : -2 * (2 * σ - 1) + (γ₁₁ / σ - 2 * γ₁₁) + γ₁₂ * (2 * σ - 1) / σ ^ 2 =
-            (γ₁₂ - (2 * σ ^ 2 + γ₁₁ * σ)) * (2 * σ - 1) / σ ^ 2 := by
-          rw [eq_div_iff (sq_pos_of_pos hσ_pos).ne', add_mul, add_mul, sub_mul,
-            div_mul_cancel₀ _ (sq_pos_of_pos hσ_pos).ne',
-            show γ₁₁ / σ * σ ^ 2 = γ₁₁ * σ by rw [sq, ← mul_assoc, div_mul_cancel₀ _ hσ_pos.ne']]
-          ring
-        linarith
-      have hlin_sum : (1 / 2 : ℝ) * γ₁₁ * u 0 + (1 / 2 : ℝ) * γ₁₁ * u 1 =
-          (1 / 2 : ℝ) * γ₁₁ * (u 0 + u 1) := by ring
-      linarith [hlog_h, hsum_h, hlin_sum, hquad_c, hover, hover_x, hdiag]
-
+          -2 * Real.log σ + γ₁₁ / σ + γ₁₂ * (2 * σ - 1) / σ ^ 2 :=
+        stepAvoidanceEnergy_unit_segregationPoint_diag_gt hγ12 hlo hη
+          (hη_def ▸ (min_le_right _ _).trans (min_le_right _ _)) hσ_gt hσ_hi hσ_near
+      have hrhs : (Real.log (u 0) + (1 / 2 : ℝ) * γ₁₁ * u 0) +
+            (Real.log (u 1) + (1 / 2 : ℝ) * γ₁₁ * u 1) +
+            γ₁₂ * u 0 * u 1 * (1 / u 0 + 1 / u 1 - 1) =
+          (-2 * Real.log σ + γ₁₁ / σ + γ₁₂ * (2 * σ - 1) / σ ^ 2) +
+            (-Real.log (1 - x) + (γ₁₁ / σ) * (x / (1 - x))) +
+            (γ₁₂ * (2 * σ - 1) / σ ^ 2) * (x / (1 - x)) := by
+        linear_combination hlog_h + hsum_h + hover
+      exact (le_add_of_le_of_nonneg (le_add_of_le_of_nonneg hdiag hquad_c) hover_x).trans_eq
+        hrhs.symm
 /-- Unboundedness below of `localEnergyFunctional` along both `segregatedBiSpikeProfile`
 and `segregatedOneSpikeProfile` whenever $\gamma_{11} < 0$. -/
 theorem tendsto_segregatedSpikes_atBot {γ₁₁ : ℝ} (γ₁₂ : ℝ) (hγ11 : γ₁₁ < 0) :
@@ -1262,8 +1289,7 @@ theorem tendsto_segregatedSpikes_atBot {γ₁₁ : ℝ} (γ₁₂ : ℝ) (hγ11 
     have hbd : ∀ᶠ M in atTop, a * Real.log M + b * M + c ≤
         (b / 2) * M + (c - a * (Real.log α + 1)) := by
       filter_upwards [eventually_gt_atTop (0 : ℝ)] with M hM
-      have h1 := Real.log_le_sub_one_of_pos (mul_pos hα hM)
-      rw [Real.log_mul hα.ne' hM.ne'] at h1
+      have h1 := Real.log_le_sub_one_of_pos (mul_pos hα hM); rw [Real.log_mul hα.ne' hM.ne'] at h1
       have haα : a * α = -b / 2 := by dsimp [α]; field_simp [ha.ne']
       nlinarith [mul_le_mul_of_nonneg_left h1 ha.le]
     exact tendsto_atBot_mono' atTop hbd
@@ -1274,12 +1300,9 @@ theorem tendsto_segregatedSpikes_atBot {γ₁₁ : ℝ} (γ₁₂ : ℝ) (hγ11 
     rw [(speciesMass_and_localEnergy_segregatedBiSpike hM γ₁₁ γ₁₂).2]; ring
   · filter_upwards [eventually_ge_atTop (1 : ℝ)] with M hM
     rw [(speciesMass_and_localEnergy_segregatedOneSpike hM γ₁₁ γ₁₂).2]; ring
-
 end MutualAvoidanceNonzeroSelf
-
-/-! ### 4. Appendix A.2 (`γ₁₂ < 0`): Threshold, Co-Aggregation Spikes, and Errata Counterexample -/
+/-! ### 4. Appendix A.2 (`γ₁₂ < 0`): Threshold, Co-Aggregation Spikes, and Counterexample -/
 section MutualAttractionNonzeroSelf
-
 /-- Step-ansatz threshold at $\mathcal{M}_H = (1, 1)$ for $\gamma_{12} < 0$:
 `IsLocalMinOn` holds iff $-\gamma_{11} - 2 < \gamma_{12}$. -/
 theorem isLocalMinOn_stepAttractionEnergy_unit_homogeneousPoint_iff (γ₁₁ : ℝ) {γ₁₂ : ℝ}
@@ -1293,8 +1316,9 @@ theorem isLocalMinOn_stepAttractionEnergy_unit_homogeneousPoint_iff (γ₁₁ : 
     have hcont : ContinuousAt path 0 := continuousAt_pi.mpr fun i ↦ by
       fin_cases i <;> exact continuousAt_const.add continuousAt_id
     have hmem : ∀ᶠ t in 𝓝[>] (0 : ℝ), path t ∈ admissibleHeights 1 ![1, 1] :=
-      eventually_nhdsWithin_of_forall fun t ht ↦ ⟨by simp [path]; linarith [Set.mem_Ioi.mp ht],
-        by simp [path]; linarith [Set.mem_Ioi.mp ht]⟩
+      eventually_nhdsWithin_of_forall fun t ht ↦ (mem_admissibleHeights_iff _ _ _).mpr
+        ⟨by simp [path]; linarith [Set.mem_Ioi.mp ht],
+         by simp [path]; linarith [Set.mem_Ioi.mp ht]⟩
     refine not_isLocalMinOn_path hpath0 hcont hmem ?_ hmin
     filter_upwards [eventually_nhdsWithin_of_forall fun _ ht ↦ ht] with t ht
     have ht' : 0 < t := ht
@@ -1311,6 +1335,7 @@ theorem isLocalMinOn_stepAttractionEnergy_unit_homogeneousPoint_iff (γ₁₁ : 
     rw [IsLocalMinOn, IsMinFilter, eventually_nhdsWithin_iff]
     filter_upwards [(continuous_apply 0).continuousAt.eventually (Iio_mem_nhds h0lt),
       (continuous_apply 1).continuousAt.eventually (Iio_mem_nhds h1lt)] with u hu0 hu1 hu
+    rw [mem_admissibleHeights_iff] at hu
     set a : ℝ := u 0 - 1; set b : ℝ := u 1 - 1
     have ha_nn : 0 ≤ a := by dsimp [a]; linarith [show (1 : ℝ) ≤ u 0 by simpa using hu.1]
     have hb_nn : 0 ≤ b := by dsimp [b]; linarith [show (1 : ℝ) ≤ u 1 by simpa using hu.2]
@@ -1325,7 +1350,6 @@ theorem isLocalMinOn_stepAttractionEnergy_unit_homogeneousPoint_iff (γ₁₁ : 
     have hγm : γ₁₂ * ((a + b) / 2) ≤ γ₁₂ * min a b :=
       mul_le_mul_of_nonpos_left (by linarith [min_le_left a b, min_le_right a b]) hγ12.le
     nlinarith
-
 /-- Co-aggregation spike blow-down ($\mathcal{S}_A^\infty$) when $\gamma_{11} + \gamma_{12} < 0$. -/
 theorem tendsto_coAggregationSpike_atBot {γ₁₁ γ₁₂ : ℝ} (hsum : γ₁₁ + γ₁₂ < 0) :
     Tendsto (fun M : ℝ ↦ localEnergyFunctional ![1, 1] (symInteractionMatrix γ₁₁ γ₁₂)
@@ -1339,11 +1363,11 @@ theorem tendsto_coAggregationSpike_atBot {γ₁₁ γ₁₂ : ℝ} (hsum : γ₁
     rw [Real.log_mul hα.ne' (by linarith : M ≠ 0)] at h1; dsimp [α] at h1 ⊢; linarith
   exact tendsto_atBot_mono' atTop hbd
     ((Tendsto.const_mul_atTop_of_neg (by linarith) tendsto_id).atBot_add tendsto_const_nhds)
-
 /-- Coercivity of `stepAttractionEnergy` when $\gamma_{12} < 0 \le \gamma_{11} + \gamma_{12}$. -/
 theorem stepAttractionEnergy_ge_two_log_min_of_sum_nonneg {γ₁₁ γ₁₂ : ℝ} (hγ12 : γ₁₂ < 0)
     (hsum : 0 ≤ γ₁₁ + γ₁₂) {u : Fin 2 → ℝ} (hu : u ∈ admissibleHeights 1 ![1, 1]) :
     2 * Real.log (min (u 0) (u 1)) ≤ stepAttractionEnergy ![1, 1] ![1, 1] γ₁₁ γ₁₂ u := by
+  rw [mem_admissibleHeights_iff] at hu
   have hu0 : 1 ≤ u 0 := by simpa using hu.1
   have hu1 : 1 ≤ u 1 := by simpa using hu.2
   have hm_pos : 0 < min (u 0) (u 1) := lt_of_lt_of_le zero_lt_one (le_min hu0 hu1)
@@ -1354,7 +1378,6 @@ theorem stepAttractionEnergy_ge_two_log_min_of_sum_nonneg {γ₁₁ γ₁₂ : �
     linarith [Real.log_le_log hm_pos (min_le_left (u 0) (u 1)),
       Real.log_le_log hm_pos (min_le_right (u 0) (u 1))]
   nlinarith [min_le_left (u 0) (u 1), min_le_right (u 0) (u 1)]
-
 /-- Global minimality of `patternHomogeneous` over all bounded measurable positive unit-mass
 profiles whenever $\gamma_{12} < 0 \le \gamma_{11} + \gamma_{12}$. -/
 theorem globalMin_localEnergy_patternHomogeneous_of_sum_nonneg {γ₁₁ γ₁₂ : ℝ} (hγ12 : γ₁₂ < 0)
@@ -1396,7 +1419,6 @@ theorem globalMin_localEnergy_patternHomogeneous_of_sum_nonneg {γ₁₁ γ₁�
       ← setMeasure_def, setMeasure_unit_univ, one_mul]
   rw [localEnergyFunctional_patternHomogeneous, localEnergyFunctional_def, ← hG_eval]
   exact integral_mono hG_int (integrable_localEnergy_of_memLp_top hu_lp hu_pos) hpt
-
 /-- Concrete Case B.1 counterexample at $(\gamma_{11}, \gamma_{12}) = (2, -1)$. -/
 theorem caseB1_coAggregation_counterexample :
     (2 : ℝ) > -(-1 : ℝ) - 1 ∧
@@ -1410,13 +1432,9 @@ theorem caseB1_coAggregation_counterexample :
     (by norm_num) hu,
     fun _ hlp hpos hmass ↦ globalMin_localEnergy_patternHomogeneous_of_sum_nonneg (by norm_num)
       (by norm_num) hlp hpos hmass⟩
-
 end MutualAttractionNonzeroSelf
-
 /-! ### 5. Complete Repaired Multi-Stability Classification & Four-Fold Coexistence Witness -/
-
 section RepairedClassification
-
 /-- Repaired multi-stability classification for symmetric unit parameters
 ($p_1 = p_2 = D_1 = D_2 = L = 1$, $\gamma_{22} = \gamma_{11}$, $\gamma_{21} = \gamma_{12}$). -/
 theorem multiStability_classification_repaired (γ₁₁ γ₁₂ : ℝ) :
@@ -1453,7 +1471,6 @@ theorem multiStability_classification_repaired (γ₁₁ γ₁₂ : ℝ) :
    fun hγ12 ↦ ⟨fun hsum ↦ tendsto_coAggregationSpike_atBot hsum,
      fun hsum _ hlp hpos hmass ↦
        globalMin_localEnergy_patternHomogeneous_of_sum_nonneg hγ12 hsum hlp hpos hmass⟩⟩
-
 /-- Concrete four-fold coexistence witness at $(\gamma_{11}, \gamma_{12}) = (-3/20, 3/5)$. -/
 theorem fourFold_coexistence_witness :
     (∃ δ > 0, ∀ u : Fin 2 → PeriodicTorus ![(1 : ℝ)] → ℝ,
@@ -1468,12 +1485,7 @@ theorem fourFold_coexistence_witness :
     Tendsto (fun M : ℝ ↦ localEnergyFunctional ![1, 1] (symInteractionMatrix (-3 / 20) (3 / 5))
       (segregatedOneSpikeProfile M)) atTop atBot := by
   have h := multiStability_classification_repaired (-3 / 20) (3 / 5)
-  have hpos : (0 : ℝ) < 3 / 5 := by norm_num
-  have hneg : (-3 / 20 : ℝ) < 0 := by norm_num
-  have hstab : |(3 / 5 : ℝ)| - 1 < -3 / 20 := by norm_num
-  exact ⟨h.1.1 hstab, (h.2.1 hpos).1.mpr (by norm_num),
-    ((h.2.1 hpos).2 hneg).1, ((h.2.1 hpos).2 hneg).2⟩
-
+  exact ⟨h.1.1 (by norm_num), (h.2.1 (by norm_num)).1.mpr (by norm_num),
+    ((h.2.1 (by norm_num)).2 (by norm_num)).1, ((h.2.1 (by norm_num)).2 (by norm_num)).2⟩
 end RepairedClassification
-
 end Papers.arxiv_2206_07398

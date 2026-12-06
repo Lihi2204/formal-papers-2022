@@ -76,13 +76,13 @@ for SIMO Media-Based Modulation (MBM) under standard Lean axioms.
 - `DMT_arxiv.tex` (`arXiv:2202.02882v1`):
   - Section 1.2 (`Selection Gain`, lines 70–75) and Section 6 (,
     lines 338–368, Figures , ):
-    - `\eqref{eq:coding_gain}` (line 361): `selectionCodingGain`, `selectionCodingGain_gt_one`,
+    - Eq. (32) (line 361): `selectionCodingGain`, `selectionCodingGain_gt_one`,
       `tendsto_truncatedConditionalPE_div_zero`,
       `tendsto_truncatedConditionalPE_div_selectionCodingGain`.
     - Item (2) and $\delta$ (lines 364–368): `expectedRemovedPoints`, `expectedRemainingPoints`,
       `additionalRFMirrors`.
   - Appendix A (, lines 371–426):
-    - `\eqref{eq:x_given}` and `(384)` (lines 377–384): `noncentralChiSquaredMixturePEP`,
+    - Eq. (33) and `(384)` (lines 377–384): `noncentralChiSquaredMixturePEP`,
       `conditional_awgn_pe_given_vector_eq_mixture`.
     - Equations `(389)`–`(398)` (lines 389–398):
       `noncentralChiSquaredMixturePEP_eq_hypergeom_series`, `highSNRConditionalPEApprox`,

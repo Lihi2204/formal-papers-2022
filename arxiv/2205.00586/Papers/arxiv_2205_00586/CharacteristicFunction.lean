@@ -74,13 +74,13 @@ Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`ar
 
 ## Source correspondence
 
-- `arXiv:2205.00586v1`, Section 2, Eq. 2.6 (`\label{eq:l26}`): `gtsSampleMeasure`,
+- `arXiv:2205.00586v1`, Section 2, Eq. 2.6: `gtsSampleMeasure`,
   `oneSidedGTSLaw`, `gtsProcess`, `gtsTimeMeasure`, `gtsMeasure`, `GTSParams.process`,
   `GTSParams.timeMeasure`, `GTSParams.measure`, `isLevyProcess_gtsProcess`, `gtsTimeMeasure_add`,
   `gtsTimeMeasure_eq_conv`, `gtsMeasure_eq_conv`, `GTSParams.measure_eq_conv`.
-- `arXiv:2205.00586v1`, Section 2.1, Theorem 2.1 (`\label{lem5}`), Eq. 2.7--2.10 (`\label{eq:l27}`,
-  `\label{eq:l28b}`--`\label{eq:l28e}`, `\label{eq:l11g}`): `gtsCharExp`, `GTSParams.charExp`,
-  `gtsCharExpRaw`, `GTSParams.charExpRaw`, `integral_cexp_sub_one_oneSidedGTSMeasure`,
+- `arXiv:2205.00586v1`, Section 2.1, Theorem 2.1, Eq. 2.7--2.13: `gtsCharExp`,
+  `GTSParams.charExp`, `gtsCharExpRaw`, `GTSParams.charExpRaw`,
+  `integral_cexp_sub_one_oneSidedGTSMeasure`,
   `integral_cexp_sub_one_oneSidedGTSMeasure_of_pos`,
   `integral_cexp_sub_one_oneSidedGTSMeasure_of_neg`,
   `integral_cexp_sub_one_oneSidedGTSMeasure_zero`, `gtsCharExp_eq_gtsCharExpRaw`,
@@ -90,29 +90,27 @@ Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`ar
   `gtsMeasure_eq_dirac_conv_compoundPoissonMeasure`, `gtsMeasure_zero_eq_compoundPoissonMeasure`,
   `gtsDensity`, `GTSParams.density`, `exists_decay_norm_charFun_gtsMeasure`, `hasPDF_gtsMeasure`,
   `GTSParams.hasPDF`.
-- `arXiv:2205.00586v1`, Section 2.1, Theorem 2.2 (`\label{lem6}`), Eq. 2.12--2.14
-  (`\label{eq:l27a}`, `\label{eq:l27b}`, `\label{eq:l27c}`): `tendsto_gamma_neg_mul_cpow_sub`,
-  `tendsto_gamma_neg_mul_cpow_add`, `bilateralGammaCharExp`, `gtsCharExp_zero_zero`,
-  `tendsto_gtsCharExpRaw_bilateralGamma`, `tendsto_gtsCharExp_bilateralGamma`,
-  `varianceGammaCharExp`, `bilateralGammaCharExp_eq_varianceGammaCharExp`,
-  `gtsMeasure_zero_eq_gamma_conv`.
+- `arXiv:2205.00586v1`, Section 2.1, Theorem 2.2, Eq. 2.14--2.16:
+  `tendsto_gamma_neg_mul_cpow_sub`, `tendsto_gamma_neg_mul_cpow_add`, `bilateralGammaCharExp`,
+  `gtsCharExp_zero_zero`, `tendsto_gtsCharExpRaw_bilateralGamma`,
+  `tendsto_gtsCharExp_bilateralGamma`, `varianceGammaCharExp`,
+  `bilateralGammaCharExp_eq_varianceGammaCharExp`, `gtsMeasure_zero_eq_gamma_conv`.
 
 ## Formalization notes
 
-- **Denominator misprint $\lambda_+$ vs. $\lambda_-$ in Eq. 2.14 (`\label{eq:l27a}`)**: In
-  `arXiv:2205.00586v1`, Theorem 2.2 (`\label{lem6}`), Eq. 2.12 (`\label{eq:l27a}`), the second
-  logarithmic term of the Bilateral Gamma characteristic exponent is printed as
-  $-\alpha_- \log\bigl(1 + \frac{1}{\lambda_+} i\xi\bigr)$ with $\lambda_+$ in the denominator
-  instead of $\lambda_-$. Taking $\beta_\pm \to 0$ in Eq. 2.7 (`\label{eq:l27}`) via Eq. 2.14
-  (`\label{eq:l27c}`) yields $-\alpha_- \log\bigl(1 + \frac{1}{\lambda_-} i\xi\bigr)$, which is
-  also required for Eq. 2.12 to reduce to the Variance-Gamma exponent Eq. 2.13 (`\label{eq:l27b}`)
-  when $\alpha_+ = \alpha_- = \alpha$ and $\lambda_+ \neq \lambda_-$. Both expressions are
-  formalized (`bilateralGammaCharExp` and `bilateralGammaCharExpPaperMisprint`) and separated at
+- **Denominator misprint $\lambda_+$ vs. $\lambda_-$ in Eq. 2.14**: In `arXiv:2205.00586v1`,
+  Theorem 2.2, Eq. 2.14, the second logarithmic term of the Bilateral Gamma characteristic
+  exponent is printed as $-\alpha_- \log\bigl(1 + \frac{1}{\lambda_+} i\xi\bigr)$ with $\lambda_+$
+  in the denominator instead of $\lambda_-$. Taking $\beta_\pm \to 0$ in Eq. 2.7 via Eq. 2.16
+  yields $-\alpha_- \log\bigl(1 + \frac{1}{\lambda_-} i\xi\bigr)$, which is also required for
+  Eq. 2.14 to reduce to the Variance-Gamma exponent Eq. 2.15 when $\alpha_+ = \alpha_- = \alpha$
+  and $\lambda_+ \neq \lambda_-$. Both expressions are formalized (`bilateralGammaCharExp` and
+  `bilateralGammaCharExpPaperMisprint`) and separated at
   $(\mu, \alpha_+, \alpha_-, \lambda_+, \lambda_-, \xi) = (0, 1, 1, 1, 2, 1)$ in
   `erratum_bilateralGamma_misprint`.
-- **Boundary singularities at $\beta_\pm \in \{0, 1\}$ in Eq. 2.7 (`\label{eq:l27}`)**:
-  `arXiv:2205.00586v1` states $0 \le \beta_\pm \le 1$ in Eq. 1.1 and writes Eq. 2.7
-  (`\label{eq:l27}`) with $\Gamma(-\beta_\pm)\bigl((\lambda_\pm \mp i\xi)^{\beta_\pm} -
+- **Boundary singularities at $\beta_\pm \in \{0, 1\}$ in Eq. 2.7**: `arXiv:2205.00586v1` states
+  $0 \le \beta_\pm \le 1$ in Eq. 1.1 and writes Eq. 2.7 with
+  $\Gamma(-\beta_\pm)\bigl((\lambda_\pm \mp i\xi)^{\beta_\pm} -
   \lambda_\pm^{\beta_\pm}\bigr)$ without excluding $\beta_\pm = 0$ or $\beta_\pm = 1$. At
   $\beta_+ = 1$ (or $\beta_- = 1$) with $\alpha_+ > 0$ (respectively $\alpha_- > 0$), the
   uncompensated kernel $e^{iy\xi} - 1$ is not integrable against $V_+(dy)$ for any $\xi \neq 0$
@@ -125,7 +123,7 @@ Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`ar
   boundary governed by the logarithmic formula.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -290,7 +288,7 @@ def gtsCharExp (μ βPos βNeg αPos αNeg lamPos lamNeg ξ : ℝ) : ℂ :=
 
 theorem gtsCharExp_def (μ βPos βNeg αPos αNeg lamPos lamNeg ξ : ℝ) :
     gtsCharExp μ βPos βNeg αPos αNeg lamPos lamNeg ξ =
-      pureJumpCharExp (gtsLevyMeasure βPos βNeg αPos αNeg lamPos lamNeg) μ ξ := rfl
+      pureJumpCharExp (gtsLevyMeasure βPos βNeg αPos αNeg lamPos lamNeg) μ ξ := by rfl
 
 @[simp, grind =] theorem gtsCharExp_zero (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
     gtsCharExp μ βPos βNeg αPos αNeg lamPos lamNeg 0 = 0 := pureJumpCharExp_zero _ μ
@@ -300,7 +298,7 @@ def GTSParams.charExp (p : GTSParams) (ξ : ℝ) : ℂ :=
   gtsCharExp p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg ξ
 
 theorem GTSParams.charExp_def (p : GTSParams) (ξ : ℝ) :
-    p.charExp ξ = gtsCharExp p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg ξ := rfl
+    p.charExp ξ = gtsCharExp p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg ξ := by rfl
 
 @[simp, grind =] theorem GTSParams.charExp_zero (p : GTSParams) : p.charExp 0 = 0 :=
   gtsCharExp_zero _ _ _ _ _ _ _
@@ -320,7 +318,7 @@ theorem gtsCharExpRaw_def (μ βPos βNeg αPos αNeg lamPos lamNeg ξ : ℝ) :
         (αPos : ℂ) * Complex.Gamma (-βPos) *
           (((lamPos : ℂ) - Complex.I * ξ) ^ (βPos : ℂ) - (lamPos : ℂ) ^ (βPos : ℂ)) +
         (αNeg : ℂ) * Complex.Gamma (-βNeg) *
-          (((lamNeg : ℂ) + Complex.I * ξ) ^ (βNeg : ℂ) - (lamNeg : ℂ) ^ (βNeg : ℂ)) := rfl
+          (((lamNeg : ℂ) + Complex.I * ξ) ^ (βNeg : ℂ) - (lamNeg : ℂ) ^ (βNeg : ℂ)) := by rfl
 
 @[simp, grind =] theorem gtsCharExpRaw_zero (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
     gtsCharExpRaw μ βPos βNeg αPos αNeg lamPos lamNeg 0 = 0 := by simp [gtsCharExpRaw_def]
@@ -330,7 +328,7 @@ def GTSParams.charExpRaw (p : GTSParams) (ξ : ℝ) : ℂ :=
   gtsCharExpRaw p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg ξ
 
 theorem GTSParams.charExpRaw_def (p : GTSParams) (ξ : ℝ) :
-    p.charExpRaw ξ = gtsCharExpRaw p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg ξ := rfl
+    p.charExpRaw ξ = gtsCharExpRaw p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg ξ := by rfl
 
 @[simp, grind =] theorem GTSParams.charExpRaw_zero (p : GTSParams) : p.charExpRaw 0 = 0 :=
   gtsCharExpRaw_zero _ _ _ _ _ _ _
@@ -618,7 +616,7 @@ theorem gtsSampleMeasure_def (βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
     gtsSampleMeasure βPos βNeg αPos αNeg lamPos lamNeg =
       ((volume.restrict (Ioi (0 : ℝ))).prod (oneSidedGTSMeasure βPos αPos lamPos)).poissonLaw.prod
         (((volume.restrict (Ioi (0 : ℝ))).prod
-          (oneSidedGTSMeasure βNeg αNeg lamNeg)).poissonLaw) := rfl
+          (oneSidedGTSMeasure βNeg αNeg lamNeg)).poissonLaw) := by rfl
 
 /-- `gtsSampleMeasure` is a probability measure for all parameter values. -/
 instance instIsProbabilityMeasureGtsSampleMeasure (βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
@@ -634,7 +632,7 @@ def oneSidedGTSLaw (t β α lam : ℝ) : Measure ℝ :=
 theorem oneSidedGTSLaw_def (t β α lam : ℝ) :
     oneSidedGTSLaw t β α lam =
       (((volume.restrict (Ioi (0 : ℝ))).prod (oneSidedGTSMeasure β α lam)).poissonLaw).map
-        (prmSubordinator (oneSidedGTSMeasure β α lam) t) := rfl
+        (prmSubordinator (oneSidedGTSMeasure β α lam) t) := by rfl
 
 /-- Nonnegativity of `prmSubordinator Q t ω` everywhere on `Measure (ℝ × ℝ)`. -/
 theorem prmSubordinator_nonneg (Q : Measure ℝ) (t : ℝ) (ω : Measure (ℝ × ℝ)) :
@@ -702,7 +700,7 @@ theorem gtsProcess_def (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) (t : ℝ
     (p : Measure (ℝ × ℝ) × Measure (ℝ × ℝ)) :
     gtsProcess μ βPos βNeg αPos αNeg lamPos lamNeg t p =
       t * μ + prmSubordinator (oneSidedGTSMeasure βPos αPos lamPos) t p.1 -
-        prmSubordinator (oneSidedGTSMeasure βNeg αNeg lamNeg) t p.2 := rfl
+        prmSubordinator (oneSidedGTSMeasure βNeg αNeg lamNeg) t p.2 := by rfl
 
 /-- Marginal distribution of the GTS Lévy process at time `t`. -/
 def gtsTimeMeasure (t μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) : Measure ℝ :=
@@ -712,7 +710,7 @@ def gtsTimeMeasure (t μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) : Measure 
 theorem gtsTimeMeasure_def (t μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
     gtsTimeMeasure t μ βPos βNeg αPos αNeg lamPos lamNeg =
       (gtsSampleMeasure βPos βNeg αPos αNeg lamPos lamNeg).map
-        (gtsProcess μ βPos βNeg αPos αNeg lamPos lamNeg t) := rfl
+        (gtsProcess μ βPos βNeg αPos αNeg lamPos lamNeg t) := by rfl
 
 /-- Unit-time Generalized Tempered Stable distribution `GTS(μ, β₊, β₋, α₊, α₋, λ₊, λ₋)`. -/
 def gtsMeasure (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) : Measure ℝ :=
@@ -720,19 +718,28 @@ def gtsMeasure (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) : Measure ℝ :=
 
 theorem gtsMeasure_def (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
     gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg =
-      gtsTimeMeasure 1 μ βPos βNeg αPos αNeg lamPos lamNeg := rfl
+      gtsTimeMeasure 1 μ βPos βNeg αPos αNeg lamPos lamNeg := by rfl
 
 /-- Canonical GTS Lévy process associated with a parameter vector `p : GTSParams`. -/
 def GTSParams.process (p : GTSParams) : ℝ → Measure (ℝ × ℝ) × Measure (ℝ × ℝ) → ℝ :=
   gtsProcess p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg
 
+theorem GTSParams.process_def (p : GTSParams) :
+    p.process = gtsProcess p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg := by rfl
+
 /-- Marginal law at time `t` associated with `p : GTSParams`. -/
 def GTSParams.timeMeasure (p : GTSParams) (t : ℝ) : Measure ℝ :=
   gtsTimeMeasure t p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg
 
+theorem GTSParams.timeMeasure_def (p : GTSParams) (t : ℝ) :
+    p.timeMeasure t = gtsTimeMeasure t p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg := by rfl
+
 /-- Unit-time GTS probability law associated with `p : GTSParams`. -/
 def GTSParams.measure (p : GTSParams) : Measure ℝ :=
   gtsMeasure p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg
+
+theorem GTSParams.measure_def (p : GTSParams) :
+    p.measure = gtsMeasure p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg := by rfl
 
 /-- `gtsProcess` is a genuine càdlàg Lévy process under `gtsSampleMeasure` in the finite-variation
 regime `β₊ < 1, β₋ < 1`. -/
@@ -1017,11 +1024,14 @@ def gtsDensity (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) : ℝ → ℝ :=
 
 theorem gtsDensity_def (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
     gtsDensity μ βPos βNeg αPos αNeg lamPos lamNeg =
-      (gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg).charFunDensity := rfl
+      (gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg).charFunDensity := by rfl
 
 /-- Fourier-inversion probability density associated with `p : GTSParams`. -/
 def GTSParams.density (p : GTSParams) : ℝ → ℝ :=
   gtsDensity p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg
+
+theorem GTSParams.density_def (p : GTSParams) :
+    p.density = gtsDensity p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg := by rfl
 
 private lemma re_subordinatorCharExponent_oneSidedGTSMeasure_ge {β α lam z : ℝ}
     (hβ0 : 0 < β) (hβ1 : β < 1) (hα : 0 < α) (hlam : 0 < lam) (hz : lam ≤ |z|) :
@@ -1224,7 +1234,7 @@ theorem bilateralGammaCharExp_def (μ αPos αNeg lamPos lamNeg ξ : ℝ) :
     bilateralGammaCharExp μ αPos αNeg lamPos lamNeg ξ =
       Complex.I * μ * ξ -
         (αPos : ℂ) * Complex.log (1 - Complex.I * ξ / lamPos) -
-        (αNeg : ℂ) * Complex.log (1 + Complex.I * ξ / lamNeg) := rfl
+        (αNeg : ℂ) * Complex.log (1 + Complex.I * ξ / lamNeg) := by rfl
 
 @[simp, grind =] theorem bilateralGammaCharExp_zero (μ αPos αNeg lamPos lamNeg : ℝ) :
     bilateralGammaCharExp μ αPos αNeg lamPos lamNeg 0 = 0 := by simp [bilateralGammaCharExp_def]
@@ -1347,7 +1357,7 @@ theorem varianceGammaCharExp_def (μ α lamPos lamNeg ξ : ℝ) :
       Complex.I * μ * ξ -
         (α : ℂ) * Complex.log
           (1 - (((lamNeg - lamPos) / (lamPos * lamNeg) : ℝ) : ℂ) * Complex.I * ξ +
-            ((1 / (lamPos * lamNeg) : ℝ) : ℂ) * (ξ : ℂ) ^ 2) := rfl
+            ((1 / (lamPos * lamNeg) : ℝ) : ℂ) * (ξ : ℂ) ^ 2) := by rfl
 
 @[simp, grind =] theorem varianceGammaCharExp_zero (μ α lamPos lamNeg : ℝ) :
     varianceGammaCharExp μ α lamPos lamNeg 0 = 0 := by simp [varianceGammaCharExp_def]
@@ -1422,7 +1432,7 @@ theorem bilateralGammaCharExpPaperMisprint_def (μ αPos αNeg lamPos lamNeg ξ 
     bilateralGammaCharExpPaperMisprint μ αPos αNeg lamPos lamNeg ξ =
       Complex.I * μ * ξ -
         (αPos : ℂ) * Complex.log (1 - Complex.I * ξ / lamPos) -
-        (αNeg : ℂ) * Complex.log (1 + Complex.I * ξ / lamPos) := rfl
+        (αNeg : ℂ) * Complex.log (1 + Complex.I * ξ / lamPos) := by rfl
 
 /-- **Erratum counterexample for the Bilateral Gamma formula**: at
 `(μ, α₊, α₋, λ₊, λ₋, ξ) = (0, 1, 1, 1, 2, 1)` (where `α₊, α₋, λ₊, λ₋ > 0`), the printed formula

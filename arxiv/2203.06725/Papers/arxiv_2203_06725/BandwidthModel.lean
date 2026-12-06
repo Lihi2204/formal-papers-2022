@@ -2,12 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Changpeng Yang, Jintao You, Xiaoming Yuan,
-   Pengxiang Zhao, "Network Bandwidth Allocation Problem For Cloud Computing", arXiv:2203.06725,
-   https://arxiv.org/abs/2203.06725. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Pengxiang Zhao, "Network Bandwidth Allocation Problem For Cloud Computing", arXiv:2203.06725
+   (v1), https://arxiv.org/abs/2203.06725. Original paper copyright (c) 2022 the author(s),
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import PaperLib.Combinatorics.Digraph.Eulerian
@@ -68,24 +68,23 @@ Bandwidth Allocation Problem For Cloud Computing* (`arXiv:2203.06725v1`):
 
 ## Source correspondence
 
-- `main.tex`:
-  - Section 1 (, lines 84–112) and Section 2 (, lines 127–131):
+- `main.tex` (`arXiv:2203.06725v1`):
+  - Section 1 (`main.tex:84–112`) and Section 2 (`main.tex:127–131`):
     95th-percentile billing (`720`-hour monthly horizon dropping the top `36` peak hours),
     non-convexity `not_convexOn_percentile95`, and intermediary multicast cost reduction
     `nbaTotalCost_multicastRelayPlan_lt_unicastDirectPlan`.
-  - Section 3.1 (, lines 156–287, equations `\ref{equ:obj_fun}`–
-    `\ref{equ:key_eq_2}`): `IsBinaryPlan`, `nbaEgress`, `nbaIngress`, `nbaNodeCost`,
-    `nbaTotalCost`, `IsNbaFeasible`, `IsNbaOptimal`, `percentile95_le_percentile95`, and
-    `nbaTotalCost_le_of_le`.
-  - Section 3.2 (, lines 293–309): `IsNbaIpFeasible`, `IsNbaIpOptimal`,
-    `nbaPlanDigraph`, and `nbaActiveDigraph`.
+  - Section 3.1 (`main.tex:156–287`, Eqs. (3)–(14)): `IsBinaryPlan`, `nbaEgress`, `nbaIngress`,
+    `nbaNodeCost`, `nbaTotalCost`, `IsNbaFeasible`, `IsNbaOptimal`,
+    `percentile95_le_percentile95`, and `nbaTotalCost_le_of_le`.
+  - Section 3.2 (`main.tex:293–309`): `IsNbaIpFeasible`, `IsNbaIpOptimal`, `nbaPlanDigraph`, and
+    `nbaActiveDigraph`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -97,7 +96,7 @@ section Percentile95
 
 /-- Zero-based order-statistic index for 95th-percentile billing over `p` sampling slots, dropping
 the top `p / 20` peak traffic samples and selecting sorted position `p - 1 - p / 20`. -/
-def percentile95Idx (p : ℕ) [NeZero p] : Fin p :=
+@[expose] def percentile95Idx (p : ℕ) [NeZero p] : Fin p :=
   ⟨p - 1 - p / 20, by have := NeZero.pos p; omega⟩
 
 /-- Definitional unfolding of `percentile95Idx`. -/
@@ -140,6 +139,7 @@ theorem drop_count_percentile95Idx_720 : 720 - (percentile95Idx 720 : ℕ) - 1 =
 
 /-- The 95th-percentile billing operator on a finite bandwidth profile `x : Fin p → ℝ`, defined as
 the order statistic of `x` at index `percentile95Idx p`. -/
+@[expose]
 noncomputable def percentile95 {p : ℕ} [NeZero p] (x : Fin p → ℝ) : ℝ :=
   TauCeti.orderStatistic (percentile95Idx p) x
 
@@ -375,6 +375,7 @@ variable {V : Type*} {p : ℕ}
 per-slot available digraphs `avail` and source sets `sources` if every indicator `f t s i j` lies in
 `{0, 1}` and can be nonzero only when `s ∈ sources t` and `(i, j)` is an available arc of
 `avail t`. -/
+@[expose]
 def IsBinaryPlan (avail : Fin p → Digraph V) (sources : Fin p → Set V)
     (f : Fin p → V → V → V → ℕ) : Prop :=
   (∀ t s i j, f t s i j ≤ 1) ∧
@@ -450,6 +451,7 @@ variable {V : Type*} [Fintype V] {p : ℕ}
 
 /-- Egress bandwidth of node `i` in time slot `t` under per-source stream weights `w` and routing
 plan `f`. -/
+@[expose]
 def nbaEgress (w : Fin p → V → ℝ) (f : Fin p → V → V → V → ℕ) (i : V) (t : Fin p) : ℝ :=
   ∑ s : V, w t s * (∑ j : V, (f t s i j : ℝ))
 
@@ -464,6 +466,7 @@ theorem nbaEgress_apply (w : Fin p → V → ℝ) (f : Fin p → V → V → V �
 
 /-- Ingress bandwidth of node `i` in time slot `t` under per-source stream weights `w` and routing
 plan `f`. -/
+@[expose]
 def nbaIngress (w : Fin p → V → ℝ) (f : Fin p → V → V → V → ℕ) (i : V) (t : Fin p) : ℝ :=
   ∑ s : V, w t s * (∑ h : V, (f t s h i : ℝ))
 
@@ -478,6 +481,7 @@ theorem nbaIngress_apply (w : Fin p → V → ℝ) (f : Fin p → V → V → V 
 
 /-- 95th-percentile billing cost incurred at node `i`, charging unit price `u i` times the maximum
 of its 95th-percentile egress and 95th-percentile ingress bandwidths. -/
+@[expose]
 noncomputable def nbaNodeCost [NeZero p] (u : V → ℝ) (w : Fin p → V → ℝ)
     (f : Fin p → V → V → V → ℕ) (i : V) : ℝ :=
   u i * max (percentile95 (nbaEgress w f i)) (percentile95 (nbaIngress w f i))
@@ -496,6 +500,7 @@ theorem nbaNodeCost_apply [NeZero p] (u : V → ℝ) (w : Fin p → V → ℝ)
 
 /-- Network-wide total bandwidth cost over a billing cycle, summing `nbaNodeCost` across all nodes
 `i : V`. -/
+@[expose]
 noncomputable def nbaTotalCost [NeZero p] (u : V → ℝ) (w : Fin p → V → ℝ)
     (f : Fin p → V → V → V → ℕ) : ℝ :=
   ∑ i : V, nbaNodeCost u w f i
@@ -679,6 +684,7 @@ binary routing plan on `avail` and `sources` such that in every time slot `t`, e
 transmits out along at least one arc, every destination receives along at least one arc, egress and
 ingress capacities `cOut` and `cIn` are respected at every node, and every non-destination node has
 per-source incoming arc count at most its outgoing arc count (permitting data replication). -/
+@[expose]
 def IsNbaFeasible (avail : Fin p → Digraph V) (sources : Fin p → Set V)
     (dests : Fin p → V → Set V) (w : Fin p → V → ℝ) (cIn cOut : V → ℝ)
     (f : Fin p → V → V → V → ℕ) : Prop :=
@@ -756,6 +762,7 @@ theorem IsNbaFeasible.flow_le {avail : Fin p → Digraph V} {sources : Fin p →
 
 /-- Optimality predicate for the initial NBA formulation: `f` is NBA-feasible and achieves minimum
 `nbaTotalCost u w` among all NBA-feasible plans. -/
+@[expose]
 def IsNbaOptimal [NeZero p] (u : V → ℝ) (avail : Fin p → Digraph V) (sources : Fin p → Set V)
     (dests : Fin p → V → Set V) (w : Fin p → V → ℝ) (cIn cOut : V → ℝ)
     (f : Fin p → V → V → V → ℕ) : Prop :=
@@ -800,6 +807,7 @@ theorem IsNbaOptimal.totalCost_le [NeZero p] {u : V → ℝ} {avail : Fin p → 
 /-- Integer programming (IP) feasibility predicate for the NBA problem, tightening the destination
 reception inequality `1 ≤ ∑ i, f t s i j` to the exact single-incoming-arc constraint
 `∑ i, f t s i j = 1` for every `s ∈ sources t` and `j ∈ dests t s`. -/
+@[expose]
 def IsNbaIpFeasible (avail : Fin p → Digraph V) (sources : Fin p → Set V)
     (dests : Fin p → V → Set V) (w : Fin p → V → ℝ) (cIn cOut : V → ℝ)
     (f : Fin p → V → V → V → ℕ) : Prop :=
@@ -885,6 +893,7 @@ theorem IsNbaIpFeasible.isNbaFeasible {avail : Fin p → Digraph V} {sources : F
 
 /-- Optimality predicate for the NBA integer programming formulation: `f` is IP-feasible and
 minimizes `nbaTotalCost u w` over all IP-feasible NBA plans. -/
+@[expose]
 def IsNbaIpOptimal [NeZero p] (u : V → ℝ) (avail : Fin p → Digraph V) (sources : Fin p → Set V)
     (dests : Fin p → V → Set V) (w : Fin p → V → ℝ) (cIn cOut : V → ℝ)
     (f : Fin p → V → V → V → ℕ) : Prop :=
@@ -989,6 +998,7 @@ variable {V : Type*} {p : ℕ}
 
 /-- Spanning transmission digraph on `V` for data originating at source `s` in time slot `t` under
 plan `f`, containing directed arc `(i, j)` precisely when `f t s i j = 1`. -/
+@[expose]
 def nbaPlanDigraph (f : Fin p → V → V → V → ℕ) (t : Fin p) (s : V) : Digraph V where
   Adj i j := f t s i j = 1
 
@@ -1003,6 +1013,7 @@ theorem nbaPlanDigraph_adj (f : Fin p → V → V → V → ℕ) (t : Fin p) (s 
 
 /-- Active transmission digraph `G_s^{(t)}` induced by `nbaPlanDigraph f t s` on the subtype of
 non-isolated (`Digraph.IsActive`) vertices. -/
+@[expose]
 def nbaActiveDigraph (f : Fin p → V → V → V → ℕ) (t : Fin p) (s : V) :
     Digraph {v : V // (nbaPlanDigraph f t s).IsActive v} :=
   (nbaPlanDigraph f t s).induce {v : V | (nbaPlanDigraph f t s).IsActive v}
@@ -1104,38 +1115,46 @@ section MulticastBenchmark
 
 /-- Unit bandwidth prices on `Fin 4` for the multicast benchmark: source `0` has high unit price
 `10`, while intermediary relay `1` and destinations `2, 3` each have unit price `1`. -/
+@[expose]
 def benchmarkUnitPrice : Fin 4 → ℝ
   | 0 => 10
   | _ => 1
 
 /-- Complete loopless available link topology on `Fin 4` in every sampling slot. -/
+@[expose]
 def benchmarkAvail (p : ℕ) : Fin p → Digraph (Fin 4) :=
   fun _ ↦ (⊤ : Digraph (Fin 4)).loopless
 
 /-- Single active source `{0}` in every sampling slot. -/
+@[expose]
 def benchmarkSources (p : ℕ) : Fin p → Set (Fin 4) :=
   fun _ ↦ ({0} : Set (Fin 4))
 
 /-- Destination set `{2, 3}` for source `0` (and empty otherwise) in every sampling slot. -/
+@[expose]
 def benchmarkDests (p : ℕ) : Fin p → Fin 4 → Set (Fin 4) :=
   fun _ s ↦ if s = 0 then ({2, 3} : Set (Fin 4)) else ∅
 
 /-- Unit required stream bandwidth `1` across all sampling slots and nodes. -/
+@[expose]
 def benchmarkWeight (p : ℕ) : Fin p → Fin 4 → ℝ :=
   fun _ _ ↦ 1
 
 /-- Uniform positive node bandwidth capacity `10` on `Fin 4`. -/
+@[expose]
 def benchmarkCap : Fin 4 → ℝ :=
   fun _ ↦ 10
 
 /-- Relay multicast routing tree `0 → 1 → {2, 3}` replicating source `0`'s stream at intermediary
 node `1` across every sampling slot. -/
+@[expose]
 def multicastRelayPlan (p : ℕ) : Fin p → Fin 4 → Fin 4 → Fin 4 → ℕ :=
   fun _ s i j ↦
     if s = 0 ∧ ((i = 0 ∧ j = 1) ∨ (i = 1 ∧ (j = 2 ∨ j = 3))) then 1 else 0
 
 /-- Direct unicast routing plan `0 → {2, 3}` sending separate copies from expensive source `0`
 directly to destinations `2` and `3`. -/
+@[expose]
 def unicastDirectPlan (p : ℕ) : Fin p → Fin 4 → Fin 4 → Fin 4 → ℕ :=
   fun _ s i j ↦
     if s = 0 ∧ i = 0 ∧ (j = 2 ∨ j = 3) then 1 else 0

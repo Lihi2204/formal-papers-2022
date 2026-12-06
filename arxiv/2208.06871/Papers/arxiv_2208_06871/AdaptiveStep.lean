@@ -93,27 +93,29 @@ Izuchukwu, Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`,
 ## Source correspondence
 
 Anchored to `IRST.tex` (`arXiv:2208.06871v4`):
-- `\label{Se2}` (lines 151–156, resolvent and forward-backward single-valuedness):
+- Section 2 (`IRST.tex:151-156`, resolvent and forward-backward single-valuedness):
   `existsUnique_mem_resolvent_iff`, `existsUnique_forwardBackward_step`.
-- `\label{NL}` (parts (i) and (ii)):
+- Lemma 2.1 (`IRST.tex:159-164`, parts (i) and (ii)):
   `two_mul_inner_eq_norm_sq_sub_and_add`, `norm_smul_add_one_sub_smul_sq`.
-- `\label{le5}` and solution-set / viscosity projection (`\label{VIS}`, lines 615–630, 685–688):
+- Lemma 2.3 (`IRST.tex:170-172`) and Section 5 viscosity projection (`IRST.tex:615-630, 685-688`):
   `isMaximalMonotone_opAdd_ofFun`, `nearestPointProj_zeroSet_opAdd_mem`,
   `inner_sub_nearestPointProj_zeroSet_opAdd_nonpos`,
   `contractingWith_nearestPointProj_zeroSet_opAdd_comp`,
   `existsUnique_fixedPt_nearestPointProj_zeroSet_opAdd_comp`, `viscosityFixedPoint`,
   `viscosityFixedPoint_spec`, `viscosityFixedPoint_mem_zeroSet`, `eq_viscosityFixedPoint_iff`,
   `inner_sub_viscosityFixedPoint_nonpos`, `viscosityFixedPoint_const`.
-- `\eqref{a11}` and `\label{VSS}`:
+- Eq. (3.2) (`IRST.tex:205-210`) and Remark 3.3 (`IRST.tex:218-221`):
   `adaptiveFRBStepUpdate`, `adaptiveFRBStepUpdate_def`, `adaptiveFRBStepUpdate_of_ne`,
   `adaptiveFRBStepUpdate_of_eq`, `adaptiveFRBStep_le_add`, `adaptiveFRBStep_mul_norm_sub_le`,
   `adaptiveFRBStep_mul_norm_sub_pred_le`, `min_le_adaptiveFRBStep`, `adaptiveFRBStep_pos`,
   `adaptiveFRBStep_le_add_tsum`, `exists_tendsto_adaptiveFRBStep`,
   `tendsto_div_adaptiveFRBStep_one`.
-- `\eqref{**}`, `\eqref{M1}`, `\eqref{M2}`, `\eqref{a3A}`, `\eqref{a13}`:
+- Section 3 one-step inclusion & inner-product bounds (`IRST.tex:231-253, 371-377`, Eqs. (3.4)-(3.7)
+  and Eq. (3.24)):
   `frb_step_mem_opAdd`, `frb_one_step_norm_sq_le`, `eventually_two_mul_inner_succ_le`,
   `eventually_two_mul_inner_viscosityFixedPoint_succ_le`.
-- `\eqref{H**}`, `\eqref{H**V}`, `\eqref{NL1}`, `\eqref{NL2}`:
+- Affine-combination and inertial extrapolation identities (`IRST.tex:272-275, 435-445, 651-658`,
+  Eqs. (3.11), (4.2)-(4.3), and (5.4)):
   `norm_combo_sub_sq_sub_norm_combo_sub_sq`, `norm_inertial_sub_sq`, `norm_sub_inertial_sq_ge`.
 -/
 

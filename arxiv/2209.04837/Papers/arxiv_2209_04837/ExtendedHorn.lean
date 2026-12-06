@@ -68,8 +68,7 @@ theorem holds_def {M : Type w} [L.Structure M] (u : RelationLit L arity α)
     (R : RelInterp arity M) (v : α → M) :
     u.Holds R v ↔
       if u.pos then (fun j => (u.args j).realize v) ∈ R u.rel
-      else (fun j => (u.args j).realize v) ∉ R u.rel :=
-  Iff.rfl
+      else (fun j => (u.args j).realize v) ∉ R u.rel := by rfl
 
 /-- Relabel free first-order variables in a `RelationLit`. -/
 @[expose]
@@ -125,8 +124,7 @@ theorem holds_def {M : Type w} [L.Structure M] (C : EHORNClause L arity free)
       (∀ α ∈ C.body, α.Holds R (Sum.elim a x)) →
       (∀ l ∈ C.lits, l.Realize (Sum.elim a x)) →
       (∀ u ∈ C.uLits, u.Holds R (Sum.elim a x)) →
-      C.head.elim False fun h => h.Holds R (Sum.elim a x) :=
-  Iff.rfl
+      C.head.elim False fun h => h.Holds R (Sum.elim a x) := by rfl
 
 /-- Extended revised Horn condition (`SO-EHORN^r`): body and head atoms use existential relation
 variables (`q _ = .ex`), while `uLits` only uses universal relation variables (`q _ = .all`). -/
@@ -289,14 +287,14 @@ def posRel : cnfLang.Relations 2 := Bool.true
 @[expose]
 def negRel : cnfLang.Relations 2 := Bool.false
 
-/-- Clause variables `x` (`0`) and `y` (`1`) for `unsatCNF_SOEHORN`. -/
+/-- Clause variables `x` (`0`) and `y` (`1`) for `unsatCNFSoEhorn`. -/
 abbrev cnfVar (k : Fin 2) : cnfLang.Term (Fin 0 ⊕ Fin 2) := .var (.inr k)
 
 /-- The `Π²₁-EHORN^r` sentence `Φ` from **Example 4** (`revisedhorn.tex:1252-1257`) expressing
 that the propositional CNF formula encoded by `⟨A, Cla, Var, P, N⟩` is unsatisfiable:
 `∀ X ∃ Y, (∃ z, ¬ Y(z)) ∧ ∀ x y, (¬ Cla(x) → Y(x)) ∧ (Cla(x) ∧ Var(y) ∧ P(x, y) ∧ X(y) → Y(x))`
 `∧ (Cla(x) ∧ Var(y) ∧ N(x, y) ∧ ¬ X(y) → Y(x))`. -/
-abbrev unsatCNF_SOEHORN : SOEHORNFormula cnfLang 0 where
+abbrev unsatCNFSoEhorn : SOEHORNFormula cnfLang 0 where
   numRel := 2
   arity := fun _ => 1
   quant := ![.all, .ex]
@@ -328,9 +326,9 @@ abbrev unsatCNF_SOEHORN : SOEHORNFormula cnfLang 0 where
         uLits := [⟨false, 0, ![cnfVar 1]⟩]
         head := some ⟨1, ![cnfVar 0]⟩ } ]
 
-theorem unsatCNF_SOEHORN_isEHORNR : unsatCNF_SOEHORN.IsEHORNR := by
+theorem unsatCNF_SOEHORN_isEHORNR : unsatCNFSoEhorn.IsEHORNR := by
   intro C hC
-  simp only [unsatCNF_SOEHORN, List.mem_cons, List.not_mem_nil, or_false] at hC
+  simp only [unsatCNFSoEhorn, List.mem_cons, List.not_mem_nil, or_false] at hC
   rcases hC with rfl | rfl | rfl | rfl <;> refine ⟨?_, ?_, ?_⟩
   · intro α hα; simp only [List.mem_singleton] at hα; subst hα; rfl
   · intro _ hu; simp at hu
@@ -345,9 +343,9 @@ theorem unsatCNF_SOEHORN_isEHORNR : unsatCNF_SOEHORN.IsEHORNR := by
   · intro u hu; simp only [List.mem_singleton] at hu; subst hu; rfl
   · intro h hh; simp only [Option.some.injEq] at hh; subst hh; rfl
 
-theorem unsatCNF_SOEHORN_isPi21 : unsatCNF_SOEHORN.IsPi21 := by
+theorem unsatCNF_SOEHORN_isPi21 : unsatCNFSoEhorn.IsPi21 := by
   intro i j hi hj
-  fin_cases i <;> fin_cases j <;> simp_all [unsatCNF_SOEHORN]
+  fin_cases i <;> fin_cases j <;> simp_all [unsatCNFSoEhorn]
 
 private lemma fin1_eq_vec {α : Type*} (f : Fin 1 → α) : f = ![f 0] := by
   funext j; fin_cases j; rfl
@@ -356,15 +354,15 @@ private lemma fin2_eq_vec {α : Type*} (f : Fin 2 → α) : f = ![f 0, f 1] := b
   funext j; fin_cases j <;> rfl
 
 /-- **Example 4** (`revisedhorn.tex:1262-1264`):
-On any `cnfLang`-structure `M`, `unsatCNF_SOEHORN` holds if and only if no Boolean valuation
+On any `cnfLang`-structure `M`, `unsatCNFSoEhorn` holds if and only if no Boolean valuation
 `X : Set M` satisfies every clause `x` (`Cla(x)`). -/
 theorem example4_unsat_soEhornR (M : Type w) [cnfLang.Structure M] :
-    unsatCNF_SOEHORN.Realize (M := M) Fin.elim0 ↔
+    unsatCNFSoEhorn.Realize (M := M) Fin.elim0 ↔
       ¬ ∃ X : Set M, ∀ x : M, RelMap claRel ![x] →
         ∃ y : M, RelMap varRel ![y] ∧
           ((RelMap posRel ![x, y] ∧ y ∈ X) ∨ (RelMap negRel ![x, y] ∧ y ∉ X)) := by
   change (∀ X : Set (Fin 1 → M), ∃ Y : Set (Fin 1 → M),
-    ∀ C ∈ unsatCNF_SOEHORN.clauses,
+    ∀ C ∈ unsatCNFSoEhorn.clauses,
       C.Holds (Fin.cons X (Fin.cons Y fun i => i.elim0)) Fin.elim0) ↔ _
   constructor
   · rintro h ⟨X, hX⟩
@@ -462,7 +460,7 @@ theorem example4_unsat_soEhornR (M : Type w) [cnfLang.Structure M] :
     push Not at hX
     obtain ⟨z, hzCla, hzFal⟩ := hX
     refine ⟨{v | v 0 ≠ z}, fun C hC => ?_⟩
-    simp only [unsatCNF_SOEHORN, List.mem_cons, List.not_mem_nil, or_false] at hC
+    simp only [unsatCNFSoEhorn, List.mem_cons, List.not_mem_nil, or_false] at hC
     rcases hC with rfl | rfl | rfl | rfl
     · intro x hB _ _
       have hz := hB _ (List.mem_singleton.mpr rfl) ![z]
@@ -528,7 +526,7 @@ theorem example4_unsat_soEhornR (M : Type w) [cnfLang.Structure M] :
       exact hxX ((hzFal (x 1) hc2).2 (h0 ▸ hc3))
 
 /-- Concrete satisfiable CNF instance `(p₁ ∨ p₃) ∧ (p₂ ∨ ¬ p₃) ∧ (p₁ ∨ p₂)` from Example 4
-(`revisedhorn.tex:1236-1248`), falsifying `unsatCNF_SOEHORN`. -/
+(`revisedhorn.tex:1236-1248`), falsifying `unsatCNFSoEhorn`. -/
 @[expose, instance_reducible]
 def example4SatStruct : cnfLang.Structure (Fin 3) where
   RelMap {n} r x :=
@@ -543,7 +541,7 @@ def example4SatStruct : cnfLang.Structure (Fin 3) where
 
 theorem example4_sat_witness :
     let _ := example4SatStruct
-    ¬ unsatCNF_SOEHORN.Realize (M := Fin 3) Fin.elim0 := by
+    ¬ unsatCNFSoEhorn.Realize (M := Fin 3) Fin.elim0 := by
   intro _
   rw [example4_unsat_soEhornR, not_not]
   refine ⟨{0, 1}, fun x _ => ?_⟩
@@ -553,7 +551,7 @@ theorem example4_sat_witness :
   · exact ⟨0, trivial, .inl ⟨.inr (.inr ⟨rfl, .inl rfl⟩), by simp⟩⟩
 
 /-- Concrete unsatisfiable CNF instance `p₁ ∧ ¬ p₁` on `Fin 2`, witnessing non-vacuity of
-`unsatCNF_SOEHORN`. -/
+`unsatCNFSoEhorn`. -/
 @[expose, instance_reducible]
 def example4UnsatStruct : cnfLang.Structure (Fin 2) where
   RelMap {n} r x :=
@@ -565,7 +563,7 @@ def example4UnsatStruct : cnfLang.Structure (Fin 2) where
 
 theorem example4_unsat_witness :
     let _ := example4UnsatStruct
-    unsatCNF_SOEHORN.Realize (M := Fin 2) Fin.elim0 := by
+    unsatCNFSoEhorn.Realize (M := Fin 2) Fin.elim0 := by
   intro _
   rw [example4_unsat_soEhornR]
   rintro ⟨X, hX⟩

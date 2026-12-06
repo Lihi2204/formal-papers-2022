@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S Hitarth, M. Praveen, "WEX: Formal
-   Specifications for Windows in Stream Processing", arXiv:2209.04244,
-   https://arxiv.org/abs/2209.04244. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: M. Praveen, S. Hitarth, "Window Expressions
+   for Stream Data Processing", arXiv:2209.04244v1, https://arxiv.org/abs/2209.04244v1. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2209_04244.SRE
@@ -22,8 +22,8 @@ import Mathlib.Tactic.FinCases
 # Guarded S-MSO Windows and Window Expressions
 
 This module formalizes Section 3 and the first half of Appendix B (`main.tex:534-603, 1468-1553`)
-of arXiv:2209.04244 (*WEX: Formal Specifications for Windows in Stream Processing*):
-guarded S-MSO window specifications (Definition 6), future-agnosticism (`main.tex:579-580`),
+of arXiv:2209.04244v1 (*Window Expressions for Stream Data Processing*): guarded S-MSO window
+specifications (Definition 6), future-agnosticism (`main.tex:579-580`),
 window expressions (Definition 7), the translation from guarded S-MSO to window expressions
 (`lem:WSMSOToExpr`), the boundary counterexample at `i_b = k`, and the optional-prefix extension
 covering `i_b = k`. The converse translation `lem:ExprToWSMSO` lives in

@@ -3,7 +3,7 @@
 Lean 4 formalization (`v4.36.0`, module system) of the formal mathematical content of
 **Philipp Sibbertsen, Timm Lampert, Karsten Müller, and Michael Taktikos**,
 *Do algebraic numbers follow Khinchin's Law?* (`arXiv:2208.14359v1`, 2022), proved in Lean with
-standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope
 
@@ -23,8 +23,8 @@ reusable metric continued-fraction foundations in
 - **Section 3 (Gauss--Kuzmin distribution, Diophantine bounds, and truncated Gauss--Kuzmin)**:
   the Gauss--Kuzmin PMF `GenContFract.gaussKuzminProb` ($0$ at $k = 0$ and
   $-\log_2(1 - 1/(k+1)^2)$ for $k \ge 1$), normalization (`GenContFract.hasSum_gaussKuzminProb`),
-  the quantitative Gauss--Kuzmin--Lévy CDF error bound $C \cdot \theta^n$
-  (`exists_levy_bound_gaussMap_Iic`, proved with contraction base $\theta = 23 / 24$),
+  the quantitative Gauss--Kuzmin--Lévy CDF error bound $C \cdot 0.7^n$
+  (`exists_levy_bound_gaussMap_Iic`),
   Liouville's and Roth's partial-quotient growth bounds (instantiated explicitly at $\sqrt[3]{2}$),
   and the truncated Gauss--Kuzmin distribution `truncGaussKuzminProb` (`P_{truncK}`) with pointwise
   and $L^1$ convergence to `GenContFract.gaussKuzminProb`.
@@ -80,7 +80,7 @@ the explicit classes treated in Section 6 (quadratic irrationals, $\tanh(1/m)$, 
 
 | File | Paper Sections | Key Declarations |
 | --- | --- | --- |
-| [`Papers/arxiv_2208_14359.lean`](Papers/arxiv_2208_14359/) | Umbrella | Re-exports all modules of the paper |
+| [`LevyBound.lean`](Papers/arxiv_2208_14359/LevyBound.lean) | Section 3 | `levy_gaussMap_Iic_sub_logb_le` |
 | [`TruncatedGaussKuzmin.lean`](Papers/arxiv_2208_14359/TruncatedGaussKuzmin.lean) | Sections 3--4 | `gaussKuzminMeasure`, `exists_levy_bound_gaussMap_Iic`, `truncGaussKuzminProb`, `discreteKLD`, `discreteKLD_trunc_lt_gaussKuzmin`, `liouville_algebraic_gt_div_pow`, `partialQuotient_le_of_roth`, `natDegree_minpoly_cubeRootTwo` |
 | [`KhinchinConstant.lean`](Papers/arxiv_2208_14359/KhinchinConstant.lean) | Sections 5--6 | `truncKhinchinConstant`, `truncKhinchinConstant_strictMono_from_one`, `tendsto_truncKhinchinConstant`, `partialQuotientGeomMean`, `theoremT1_khinchinLaw`, `theoremT2_khinchinGeometricMean` |
 | [`ApproximationSpeed.lean`](Papers/arxiv_2208_14359/ApproximationSpeed.lean) | Sections 2, 4, 6 | `LangClassicalSpeedAt`, `StrongKhinchinBoundedAwayAt`, `UnreachableKhinchinSpeedAt`, `proposedSpeedScale`, `unreachableKhinchinSpeedAt_of_proposedSpeedScale`, `theoremT3_khinchinApproximationSpeed`, `HasLinearPartialQuotientBound`, `not_levy_error_bound_empirical_of_hasLinearPartialQuotientBound`, `unreachableKhinchinSpeedAt_of_isQuadraticIrrational`, `levy_unshifted_threshold_erratum_counterexample` |
@@ -97,7 +97,7 @@ Reusable metric continued-fraction infrastructure proved for this paper also liv
 ## Verification
 
 All Lean 4 modules compile without warnings or `sorry` under `-DwarningAsError=true`, pass the
-Lean 4 module-system and linter checks, and depend only on the standard axioms `propext`,
+Lean 4 module-system and linter checks, and depend only on the standard Lean axioms `propext`,
 `Classical.choice`, and `Quot.sound` (`#print axioms` / `lake exe axioms`).
 
 ## Formalization Notes

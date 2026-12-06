@@ -37,7 +37,7 @@ Lebesgue measure (`MeasureTheory.volume`), strictly under standard Lean axioms (
    diagonal length formulas.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -216,20 +216,20 @@ structure EuclideanTriangle where
   pos_area : 0 < (1 / 2 : ℝ) * |((B - A) 0 * (C - A) 1 - (B - A) 1 * (C - A) 0)|
 
 /-- Side length `a = dist B C` opposite vertex `A`. -/
-def EuclideanTriangle.sideA (T : EuclideanTriangle) : ℝ := dist T.B T.C
+@[expose] def EuclideanTriangle.sideA (T : EuclideanTriangle) : ℝ := dist T.B T.C
 
 /-- Side length `b = dist A C` opposite vertex `B`. -/
-def EuclideanTriangle.sideB (T : EuclideanTriangle) : ℝ := dist T.A T.C
+@[expose] def EuclideanTriangle.sideB (T : EuclideanTriangle) : ℝ := dist T.A T.C
 
 /-- Side length `c = dist A B` opposite vertex `C`. -/
-def EuclideanTriangle.sideC (T : EuclideanTriangle) : ℝ := dist T.A T.B
+@[expose] def EuclideanTriangle.sideC (T : EuclideanTriangle) : ℝ := dist T.A T.B
 
 /-- The Euclidean area `(1 / 2) |det(B - A, C - A)|` of the triangle. -/
-def EuclideanTriangle.area (T : EuclideanTriangle) : ℝ :=
+@[expose] def EuclideanTriangle.area (T : EuclideanTriangle) : ℝ :=
   (1 / 2 : ℝ) * |((T.B - T.A) 0 * (T.C - T.A) 1 - (T.B - T.A) 1 * (T.C - T.A) 0)|
 
 /-- The canonical `Affine.Triangle` associated with a non-degenerate `EuclideanTriangle`. -/
-def EuclideanTriangle.toAffineTriangle (T : EuclideanTriangle) :
+@[expose] def EuclideanTriangle.toAffineTriangle (T : EuclideanTriangle) :
     Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)) where
   points := ![T.A, T.B, T.C]
   independent := by
@@ -276,12 +276,12 @@ def EuclideanTriangle.toAffineTriangle (T : EuclideanTriangle) :
     · exact hc2
 
 /-- The 3-vertex `Polygon` associated with a non-degenerate `EuclideanTriangle`. -/
-def EuclideanTriangle.toPolygon (T : EuclideanTriangle) :
+@[expose] def EuclideanTriangle.toPolygon (T : EuclideanTriangle) :
     Polygon (EuclideanSpace ℝ (Fin 2)) 3 :=
   T.toAffineTriangle.toPolygon
 
 /-- The filled planar region of a triangle, defined as the convex hull of its three vertices. -/
-def EuclideanTriangle.region (T : EuclideanTriangle) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def EuclideanTriangle.region (T : EuclideanTriangle) : Set (EuclideanSpace ℝ (Fin 2)) :=
   convexHull ℝ ({T.A, T.B, T.C} : Set (EuclideanSpace ℝ (Fin 2)))
 
 /-- Barycentric parameterization of the convex-hull region of a triangle. -/
@@ -351,29 +351,30 @@ theorem EuclideanTriangle.volume_region_eq_area (T : EuclideanTriangle) :
   ring
 
 /-- The midpoint `M` of side `AB`. -/
-def EuclideanTriangle.medianMidpoint (T : EuclideanTriangle) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def EuclideanTriangle.medianMidpoint (T : EuclideanTriangle) :
+    EuclideanSpace ℝ (Fin 2) :=
   midpoint ℝ T.A T.B
 
 /-- The length `m = dist C M` of the median from `C` to side `AB`. -/
-def EuclideanTriangle.medianLength (T : EuclideanTriangle) : ℝ :=
+@[expose] def EuclideanTriangle.medianLength (T : EuclideanTriangle) : ℝ :=
   dist T.C T.medianMidpoint
 
 /-- The endpoint on side `CA` of the transversal parallel to `AB` at scale `t` from `C`. -/
-def EuclideanTriangle.transversalLeft (T : EuclideanTriangle) (t : ℝ) :
+@[expose] def EuclideanTriangle.transversalLeft (T : EuclideanTriangle) (t : ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   AffineMap.lineMap T.C T.A t
 
 /-- The endpoint on side `CB` of the transversal parallel to `AB` at scale `t` from `C`. -/
-def EuclideanTriangle.transversalRight (T : EuclideanTriangle) (t : ℝ) :
+@[expose] def EuclideanTriangle.transversalRight (T : EuclideanTriangle) (t : ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   AffineMap.lineMap T.C T.B t
 
 /-- The length `d` of the parallel transversal segment at scale `t` from `C`. -/
-def EuclideanTriangle.transversalLength (T : EuclideanTriangle) (t : ℝ) : ℝ :=
+@[expose] def EuclideanTriangle.transversalLength (T : EuclideanTriangle) (t : ℝ) : ℝ :=
   dist (T.transversalLeft t) (T.transversalRight t)
 
 /-- The similar subtriangle cut off at apex `C` by the parallel transversal at scale `t > 0`. -/
-def EuclideanTriangle.subtriangle (T : EuclideanTriangle) {t : ℝ} (ht : 0 < t) :
+@[expose] def EuclideanTriangle.subtriangle (T : EuclideanTriangle) {t : ℝ} (ht : 0 < t) :
     EuclideanTriangle where
   A := T.transversalLeft t
   B := T.transversalRight t
@@ -547,7 +548,7 @@ theorem exists_triangle_parallel_bisector (T : EuclideanTriangle) :
     ring
 
 /-- A concrete non-degenerate right triangle with legs `4` and `3` and hypotenuse `5`. -/
-def rightTriangle345 : EuclideanTriangle where
+@[expose] def rightTriangle345 : EuclideanTriangle where
   A := WithLp.toLp 2 ![0, 0]
   B := WithLp.toLp 2 ![4, 0]
   C := WithLp.toLp 2 ![0, 3]
@@ -584,42 +585,45 @@ structure EuclideanParallelogram where
   pos_area : 0 < |((B - A) 0 * (D - A) 1 - (B - A) 1 * (D - A) 0)|
 
 /-- Base length `b = dist A B` of the parallelogram. -/
-def EuclideanParallelogram.baseLength (P : EuclideanParallelogram) : ℝ := dist P.A P.B
+@[expose] def EuclideanParallelogram.baseLength (P : EuclideanParallelogram) : ℝ := dist P.A P.B
 
 /-- Slant side length `a = dist A D` of the parallelogram. -/
-def EuclideanParallelogram.sideLength (P : EuclideanParallelogram) : ℝ := dist P.A P.D
+@[expose] def EuclideanParallelogram.sideLength (P : EuclideanParallelogram) : ℝ := dist P.A P.D
 
 /-- Unit vector along the base `AB`. -/
-def EuclideanParallelogram.baseUnitVec (P : EuclideanParallelogram) :
+@[expose] def EuclideanParallelogram.baseUnitVec (P : EuclideanParallelogram) :
     EuclideanSpace ℝ (Fin 2) :=
   P.baseLength⁻¹ • (P.B - P.A)
 
 /-- Unit normal vector perpendicular to the base `AB`. -/
-def EuclideanParallelogram.heightUnitVec (P : EuclideanParallelogram) :
+@[expose] def EuclideanParallelogram.heightUnitVec (P : EuclideanParallelogram) :
     EuclideanSpace ℝ (Fin 2) :=
   orthoVec P.baseUnitVec
 
 /-- Altitude `h` of the parallelogram perpendicular to the base `AB`. -/
-def EuclideanParallelogram.height (P : EuclideanParallelogram) : ℝ :=
+@[expose] def EuclideanParallelogram.height (P : EuclideanParallelogram) : ℝ :=
   |inner ℝ (P.D - P.A) P.heightUnitVec|
 
 /-- Length `D = dist A C` of the long diagonal joining the acute corners `A` and `C`. -/
-def EuclideanParallelogram.longDiagonalLength (P : EuclideanParallelogram) : ℝ := dist P.A P.C
+@[expose] def EuclideanParallelogram.longDiagonalLength (P : EuclideanParallelogram) : ℝ :=
+  dist P.A P.C
 
 /-- Length `dist B D` of the short diagonal joining `B` and `D`. -/
-def EuclideanParallelogram.shortDiagonalLength (P : EuclideanParallelogram) : ℝ := dist P.B P.D
+@[expose] def EuclideanParallelogram.shortDiagonalLength (P : EuclideanParallelogram) : ℝ :=
+  dist P.B P.D
 
 /-- The centroid `midpoint ℝ A C` of the parallelogram. -/
-def EuclideanParallelogram.centroid (P : EuclideanParallelogram) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def EuclideanParallelogram.centroid (P : EuclideanParallelogram) :
+    EuclideanSpace ℝ (Fin 2) :=
   midpoint ℝ P.A P.C
 
 /-- The 4-vertex `Polygon` associated with a non-degenerate `EuclideanParallelogram`. -/
-def EuclideanParallelogram.toPolygon (P : EuclideanParallelogram) :
+@[expose] def EuclideanParallelogram.toPolygon (P : EuclideanParallelogram) :
     Polygon (EuclideanSpace ℝ (Fin 2)) 4 :=
   ⟨![P.A, P.B, P.C, P.D]⟩
 
 /-- The filled planar region of a parallelogram, defined as the convex hull of its vertices. -/
-def EuclideanParallelogram.region (P : EuclideanParallelogram) :
+@[expose] def EuclideanParallelogram.region (P : EuclideanParallelogram) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   convexHull ℝ ({P.A, P.B, P.C, P.D} : Set (EuclideanSpace ℝ (Fin 2)))
 
@@ -762,7 +766,7 @@ theorem EuclideanParallelogram.isCompact_region (P : EuclideanParallelogram) :
   exact isCompact_Icc.image hcont
 
 /-- View a non-degenerate `EuclideanParallelogram` as a bounded measurable `PlaneFigure`. -/
-def EuclideanParallelogram.toPlaneFigure (P : EuclideanParallelogram) : PlaneFigure where
+@[expose] def EuclideanParallelogram.toPlaneFigure (P : EuclideanParallelogram) : PlaneFigure where
   carrier := P.region
   measurableSet := P.isCompact_region.isClosed.measurableSet
   bounded := P.isCompact_region.isBounded
@@ -944,7 +948,7 @@ theorem parallelogram_centroid_eq_midpoints (P : EuclideanParallelogram) :
 
 /-- A concrete non-degenerate parallelogram with base `b = 5`, slant side `a = 5`,
 height `h = 4`, area `20`, and long diagonal `D = √80`. -/
-def standardParallelogram : EuclideanParallelogram where
+@[expose] def standardParallelogram : EuclideanParallelogram where
   A := WithLp.toLp 2 ![0, 0]
   B := WithLp.toLp 2 ![5, 0]
   C := WithLp.toLp 2 ![8, 4]

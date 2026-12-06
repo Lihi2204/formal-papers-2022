@@ -17,19 +17,19 @@ public import Papers.arxiv_2209_04204.LinearForest
 /-!
 # Leaf Lower Bound, Star Graphs, Pendant Sets, and Induced Claws
 
-Establishes the leaf lower bound (Theorem 2.1, `\label{thm1}`), the exact Hamiltonian completion
-numbers of star graphs $S_n$ (Theorem 2.2, `\label{thm2}`), the pendant-edge cardinality identity
+Establishes the leaf lower bound (Theorem 2.1), the exact Hamiltonian completion
+numbers of star graphs $S_n$ (Theorem 2.2), the pendant-edge cardinality identity
 for caterpillars (Definition 3.1), and the induced claw $CL_{v_i}$ isomorphism to $S_k$
 (Definition 3.2 and Remark 3.2).
 
 ## Main declarations
 
-- `Papers.arxiv_2209_04204.ceil_div_two_le_hamiltonianCompleteNumber`: **Theorem 2.1**
-  (`\label{thm1}`), $\lceil |L(G)| / 2 \rceil \le \lambda_H(G)$.
+- `Papers.arxiv_2209_04204.ceil_div_two_le_hamiltonianCompleteNumber`: **Theorem 2.1**,
+  $\lceil |L(G)| / 2 \rceil \le \lambda_H(G)$.
 - `Papers.arxiv_2209_04204.maxLinearForestEdges_starGraph`: maximum linear-forest edge count in
   a star graph $S_n$.
-- `Papers.arxiv_2209_04204.hamiltonianCompleteNumber_starGraph`: **Theorem 2.2**
-  (`\label{thm2}`), $\lambda_H(S_n) = n - 1$ for $n \ge 2$.
+- `Papers.arxiv_2209_04204.hamiltonianCompleteNumber_starGraph`: **Theorem 2.2**,
+  $\lambda_H(S_n) = n - 1$ for $n \ge 2$.
 - `Papers.arxiv_2209_04204.hamiltonianPathCompleteNumber_starGraph`: $\delta_H(S_n) = n - 2$ for
   $n \ge 2$.
 - `Papers.arxiv_2209_04204.ncard_pendantEdges_caterpillarGraph`: **Definition 3.1**,
@@ -229,7 +229,7 @@ theorem maxLinearForestEdges_starGraph (n : ℕ) :
         omega
       exact hG_edges.symm.le.trans (le_maxLinearForestEdges le_rfl hG_lf)
 
-/-- **Theorem 2.2 (`\label{thm2}`)**: for every star graph `starGraph (none : Option (Fin n))`
+/-- **Theorem 2.2**: for every star graph `starGraph (none : Option (Fin n))`
 with `2 ≤ n` leaves (so `3 ≤ Fintype.card (Option (Fin n))`), its Hamiltonian complete number is
 `n - 1`. -/
 theorem hamiltonianCompleteNumber_starGraph {n : ℕ} (hn : 2 ≤ n) :

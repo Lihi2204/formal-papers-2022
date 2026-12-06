@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 Foundational definitions and properties from Section 3 of `arXiv:2212.05431` (*Trigonometric
 subsystems*):
 
-1. **Dyadic support and weight `\rho(n)`** (`\eqref{x18}`): `dyadicSupport n` and
+1. **Dyadic support and weight `\rho(n)`** (Eq. (3.1)): `dyadicSupport n` and
    `dyadicWeight n = (dyadicSupport n).card`, binary reconstruction
    `sum_two_pow_dyadicSupport`, and Walsh factorization `walshFun_eq_prod_dyadicSupport`.
 2. **Young functions and Luxemburg norm on `(0, 1)`**: `IsPaperYoungFunction Φ`
@@ -56,7 +56,7 @@ subsystems*):
 ## Source correspondence
 
 - Specification file: `main.tex`.
-- Section 3 (`\eqref{x18}`, Young functions, Luxemburg norm): `dyadicSupport`, `dyadicWeight`,
+- Section 3 (Eq. (3.1), Young functions, Luxemburg norm): `dyadicSupport`, `dyadicWeight`,
   `IsPaperYoungFunction`, `unitOrliczModular`, `luxemburgNormUnit`, `luxemburgNormUnit_rpow`.
 
 ## Formalization Notes

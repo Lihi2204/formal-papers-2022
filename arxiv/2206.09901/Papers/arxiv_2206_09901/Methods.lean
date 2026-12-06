@@ -63,23 +63,23 @@ gradient descent, and the Laguerre method (all inside `Papers.«arxiv-2206.09901
 
 ## Source correspondence
 
-* Section 3 (`\label{section: methods}`): `marchenkoPasturScaled`, `betaSpectralDist`,
+* Section 3 (`main.tex:385–448`): `marchenkoPasturScaled`, `betaSpectralDist`,
   `marchenkoPasturScaled_one_eq_betaSpectralDist`, `nesterovIter`, `nesterovPoly`, `gdIter`.
-* Algorithm 1 (`\label{algo: chebyshev}`): `gcmCoeffA`, `gcmCoeffB`, `gcmCoeffGamma`,
+* Algorithm 1 (`main.tex:414–435`): `gcmCoeffA`, `gcmCoeffB`, `gcmCoeffGamma`,
   `gcmDelta`, `gcmIter`, `gcmIter_eq_aeval_shiftedResidualJacobiPoly`.
-* Appendix B (`\label{lemma: to residual}`, `\label{jacobi recurrence}`, Algorithm 2):
+* Appendix B (Lemma B.1 `main.tex:757–771`, Lemma B.2 `main.tex:773–801`, Algorithm 2):
   `toResidualRecurrence`, `affineShiftRecurrence`, `affineShiftInvRecurrence`,
   `genLaguerre_three_term`, `laguerreIter`, `laguerreIter_eq_aeval_laguerreResidualPoly`,
   `sum_genLaguerre_range_succ`.
 
 ## Formalization notes
 
-* Lemma B.1 (`\label{lemma: to residual}`): `δ_t` omits `⁻¹` present in Algorithm 1
+* Lemma B.1 (`main.tex:757–771`): `δ_t` omits `⁻¹` present in Algorithm 1
   (`lemmaB1_paper_formula_ne`).
-* Lemma B.2 (`\label{jacobi recurrence}`): `α'_t = α_t + b * β_t`, `β'_t = a * β_t` holds for
+* Lemma B.2 (`main.tex:773–801`): `α'_t = α_t + b * β_t`, `β'_t = a * β_t` holds for
   `P_t(λ) = Ptilde_t(a * λ + b)`; `P_t(a * λ + b) = Ptilde_t(λ)` shifts by `-(b / a), 1 / a`
   (`lemmaB2_paper_formula_ne`).
-* Algorithm 1 (`\label{algo: chebyshev}`): `2 * t ^ 2 + 2` in `a_t` should be `2 * t ^ 2 + 2 * t`
+* Algorithm 1 (`main.tex:414–435`): `2 * t ^ 2 + 2` in `a_t` should be `2 * t ^ 2 + 2 * t`
   (`gcm_algo1_paper_formula_ne`), and coefficients match step `t + 1` (`t - 1` for degree `t`,
   with pole-free `a_1 = -(β + 1)`, `b_1 = (α + β + 2) / L`;
   `gcm_algo1_step_one_index_shift_ne`); Appendix B also swaps `α_t, β_t` and writes `n`.
@@ -389,7 +389,7 @@ theorem residualDelta_succ_eq_div {K : Type*} [Field K] (Ptilde : ℕ → K[X])
       eval_X, mul_zero, add_zero] at hev
     rw [residualDelta_succ, ih, hev]; field_simp [hne (t + 1)]
 
-/-- **Repaired Lemma B.1** (`\label{lemma: to residual}`): normalizing `Ptilde` by
+/-- **Repaired Lemma B.1** (`main.tex:757–771`): normalizing `Ptilde` by
 `P_t = Ptilde_t(0)⁻¹ * Ptilde_t` gives residual polynomials `P_t(0) = 1` satisfying
 `P_{t+1} = (a_{t+1} + b_{t+1} X) P_t + (1 - a_{t+1}) P_{t-1}`. -/
 theorem toResidualRecurrence {K : Type*} [Field K] (Ptilde : ℕ → K[X])
@@ -1407,7 +1407,7 @@ section ErrataCounterexamples
 
 open Polynomial Optimization
 
-/-- **Erratum witness for Lemma B.1** (`\label{lemma: to residual}`): for
+/-- **Erratum witness for Lemma B.1** (`main.tex:757–771`): for
 `Ptilde 0 = 1`, `Ptilde t = (2 + X) ^ t`, the true scaling is
 `Ptilde 0 (0) / Ptilde 1 (0) = 1 / 2`, whereas the uninverted formula
 `α_1 + γ_1 * δ_0 = 2` omits the reciprocal. -/
@@ -1416,7 +1416,7 @@ theorem lemmaB1_paper_formula_ne :
     (Ptilde 0).eval 0 / (Ptilde 1).eval 0 ≠ (2 : ℝ) + 0 * 0 := by
   norm_num
 
-/-- **Erratum witness for Lemma B.2** (`\label{jacobi recurrence}`): for
+/-- **Erratum witness for Lemma B.2** (`main.tex:773–801`): for
 `Ptilde_1(λ) = λ` (`α_1 = 0, β_1 = 1`) and `m(λ) = 2 * λ + 1`, the polynomial `P_1`
 with `P_1(m(λ)) = Ptilde_1(λ)` is `(1 / 2) * X - 1 / 2`, whose coefficients
 `(-1 / 2, 1 / 2)` differ from `(α_1 + b * β_1, a * β_1) = (1, 2)`. -/
@@ -1427,7 +1427,7 @@ theorem lemmaB2_paper_formula_ne :
   refine ⟨?_, Or.inl (by norm_num)⟩
   ext k; rcases k with _ | _ | k <;> simp [coeff_one, coeff_X, sub_eq_add_neg]
 
-/-- **Erratum witness for Algorithm 1 (`a_t` numerator)** (`\label{algo: chebyshev}`): at
+/-- **Erratum witness for Algorithm 1 (`a_t` numerator)** (`main.tex:414–435`): at
 `α = 0, β = 0, t = 2`, replacing `2 * t ^ 2 + 2 * t` by `2 * t ^ 2 + 2` gives
 `-5 / 6` instead of `gcmCoeffA 0 0 3 = -1`. -/
 theorem gcm_algo1_paper_formula_ne :

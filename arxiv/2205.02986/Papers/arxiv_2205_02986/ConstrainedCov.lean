@@ -456,7 +456,7 @@ theorem constrainedGoodCovEvent_def (B : ℝ) (n : ℕ) :
 /-- Measurability of `constrainedGoodCovEvent B n`. -/
 theorem measurableSet_constrainedGoodCovEvent (B : ℝ) (n : ℕ) :
     MeasurableSet (constrainedGoodCovEvent B n) :=
-  measurableSet_goodEventErm (mercerRKHS_mercerSpace (constrainedMercerSystem n))
+  measurableSet_goodEventErm (mercerRKHSMercerSpace (constrainedMercerSystem n))
     (constrainedSource B) (160 * Real.log n / n) n
 
 /-- Failure probability bound `(Measure.pi ...).real (constrainedGoodCovEvent B n)ᶜ ≤ 1 / n` for
@@ -479,7 +479,7 @@ theorem measureReal_constrainedGoodCovEvent_compl_le {B : ℝ} (hB : 1 ≤ B) {n
   have hn_lam : 10 * (Real.sqrt 2) ^ 2 ≤ (n : ℝ) * lam := by
     rw [Real.sq_sqrt zero_le_two]; dsimp [lam]; rw [mul_div_cancel₀ _ hn_pos.ne']; linarith
   have hmain := (measureReal_goodEventErm_ge (P := constrainedSource B)
-    (mercerRKHS_mercerSpace (constrainedMercerSystem n))
+    (mercerRKHSMercerSpace (constrainedMercerSystem n))
     (isKappaBoundedKernel_constrained n) hlam hn_lam).1
   rw [Real.sq_sqrt zero_le_two] at hmain
   have hexp : Real.exp (-(n : ℝ) * lam / (16 * 2)) = 1 / (n : ℝ) ^ 5 := by
@@ -507,9 +507,9 @@ private lemma constrainedGoodCovEvent_quad_bounds {B : ℝ} (hB : 1 ≤ B) {n : 
     {x : Fin n → ℕ → ℝ} (hx : x ∈ constrainedGoodCovEvent B n)
     {f : MercerSpace (constrainedMercerSystem n)} (hf : ‖f‖ ≤ 2) :
     let Q := (1 / B) *
-        (mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f 0) ^ 2 +
+        (mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f 0) ^ 2 +
       ∑ j ∈ Finset.Ico 1 n,
-        (mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f j) ^ 2
+        (mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f j) ^ 2
     let lam := 160 * Real.log (n : ℝ) / (n : ℝ)
     (2 : ℝ)⁻¹ * (Q + lam * ‖f‖ ^ 2) ≤ (n : ℝ)⁻¹ * ∑ i : Fin n, (f (x i)) ^ 2 + lam * ‖f‖ ^ 2 ∧
       (n : ℝ)⁻¹ * ∑ i : Fin n, (f (x i)) ^ 2 + lam * ‖f‖ ^ 2 ≤
@@ -525,7 +525,7 @@ private lemma constrainedGoodCovEvent_quad_bounds {B : ℝ} (hB : 1 ≤ B) {n : 
     · have : (1 : ℝ) ≤ (n : ℝ) := Nat.one_le_cast.mpr hn
       have : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg this
       dsimp [lam]; positivity
-  have hint_cov := (mercerRKHS_mercerSpace
+  have hint_cov := (mercerRKHSMercerSpace
     (constrainedMercerSystem n)).integrable_rankOne_kerFun_of_isKappaBoundedKernel
     (P := P) (isKappaBoundedKernel_constrained n)
   have hS_sa : IsSelfAdjoint (RKHS.covOp H P + lam • (1 : H →L[ℝ] H)) :=
@@ -551,9 +551,9 @@ theorem constrainedGoodCovEvent_empirical_sq_le {B : ℝ} (hB : 1 ≤ B) {n : �
     {f : MercerSpace (constrainedMercerSystem n)} (hf : ‖f‖ ≤ 2) :
     (n : ℝ)⁻¹ * ∑ i : Fin n, (f (x i)) ^ 2 ≤
       (3 / 2 : ℝ) * ((1 / B) *
-          (mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f 0) ^ 2 +
+          (mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f 0) ^ 2 +
         ∑ j ∈ Finset.Ico 1 n,
-          (mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f j) ^ 2) +
+          (mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f j) ^ 2) +
         2 * (160 * Real.log (n : ℝ) / (n : ℝ)) := by
   obtain ⟨_, hhi, hlam_nn, hf_sq⟩ := constrainedGoodCovEvent_quad_bounds hB hx hf; nlinarith
 
@@ -563,9 +563,9 @@ theorem constrainedGoodCovEvent_le_empirical_sq {B : ℝ} (hB : 1 ≤ B) {n : �
     {x : Fin n → ℕ → ℝ} (hx : x ∈ constrainedGoodCovEvent B n)
     {f : MercerSpace (constrainedMercerSystem n)} (hf : ‖f‖ ≤ 2) :
     (1 / 2 : ℝ) * ((1 / B) *
-          (mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f 0) ^ 2 +
+          (mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f 0) ^ 2 +
         ∑ j ∈ Finset.Ico 1 n,
-          (mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f j) ^ 2) -
+          (mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f j) ^ 2) -
         2 * (160 * Real.log (n : ℝ) / (n : ℝ)) ≤
       (n : ℝ)⁻¹ * ∑ i : Fin n, (f (x i)) ^ 2 := by
   obtain ⟨hlo, _, hlam_nn, hf_sq⟩ := constrainedGoodCovEvent_quad_bounds hB hx hf; nlinarith

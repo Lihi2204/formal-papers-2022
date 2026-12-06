@@ -49,7 +49,7 @@ by `Papers.«arxiv-2206.09901».NesterovRates`. All declarations live inside
 ## Source correspondence
 
 * `main.tex` (Section 4, lines 577–598; Appendix C, lines
-  974–1038): Theorem 4.4 (`\label{the: neste rates}`).
+  974–1038): Theorem 4.4 (`main.tex:579–594`).
 -/
 
 public section

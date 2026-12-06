@@ -11,8 +11,10 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Convex.Extreme
+public import TauCeti.Analysis.Convex.Polyhedron.Basic
 public import Papers.arxiv_2206_04844.MultiAffine
-public import Papers.arxiv_2206_04844.PolyhedralProducts
+import Papers.arxiv_2206_04844.PolyhedralProducts
 
 /-!
 # General Multi-Affine Exact $\ell_1$ Penalty Theory
@@ -55,22 +57,22 @@ for a Class of Mathematical Programs with Generalized Complementarity Constraint
 
 ## Source correspondence
 
-Source: `L1EP-submit.tex` (`arXiv:2206.04844`):
-- , : `feasibleSet`, `optSet`, `penaltyObj`,
-  `penaltyOptSet`, `extremePenaltyOptSet`, `extremeOptSet`.
-- : `isCompact_factor_of_isCompact_productSet`,
+Source: `L1EP-submit.tex` (`arXiv:2206.04844v1`):
+- Section 1.3 (`L1EP-submit.tex:208`), Eq. (P), Eq. (P$_\beta$): `feasibleSet`, `optSet`,
+  `penaltyObj`, `penaltyOptSet`, `extremePenaltyOptSet`, `extremeOptSet`.
+- Assumption 1 (`L1EP-submit.tex:321–323`): `isCompact_factor_of_isCompact_productSet`,
   `isCompact_productSet`.
-- : `penaltyOptSet_nonempty`,
+- Lemma 1 (`L1EP-submit.tex:329–345`): `penaltyOptSet_nonempty`,
   `exists_extremePoint_isMinOn_productSet`, `extremePenaltyOptSet_nonempty`.
-- : `exactPenaltyThreshold`, `exactPenaltyThreshold_pos`,
+- Theorem 2 (`L1EP-submit.tex:349–368`): `exactPenaltyThreshold`, `exactPenaltyThreshold_pos`,
   `general_partial_exact_penalty`, `extremeOptSet_eq_extremePenaltyOptSet`,
   `partial_exact_penalty_of_exactPenaltyThreshold_le`.
--  (general multi-constraint penalty setup): `penaltySum`,
+- Section 4 (`L1EP-submit.tex:409–415`, general multi-constraint penalty setup): `penaltySum`,
   `feasibleSet_penaltySum_eq`, `optSet_penaltySum_eq`.
 
 ## Formalization notes
 
-- In  (`L1EP-submit.tex:349`, `arXiv:2206.04844`), the proof
+- In Theorem 2 (`L1EP-submit.tex:349`, `arXiv:2206.04844v1`), the proof
   selects a feasible point to bound the penalty threshold, so the statements
   `general_partial_exact_penalty`, `extremeOptSet_eq_extremePenaltyOptSet`, and
   `partial_exact_penalty_of_exactPenaltyThreshold_le` include `(feasibleSet P p).Nonempty`
@@ -78,7 +80,7 @@ Source: `L1EP-submit.tex` (`arXiv:2206.04844`):
   `extremePenaltyOptSet_nonempty` while `optSet P f p` is empty).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_04844
 
@@ -94,6 +96,7 @@ variable {ι : Type*} {E : ι → Type*}
 
 /-- Feasible region `{z ∈ productSet P | p z = 0}` for a block-product domain `productSet P`
 and penalty function `p`. -/
+@[expose, nolint defsWithUnderscore]
 def feasibleSet (P : ∀ i, Set (E i)) (p : PiLp 2 E → ℝ) : Set (PiLp 2 E) :=
   {z ∈ productSet P | p z = 0}
 theorem feasibleSet_def (P : ∀ i, Set (E i)) (p : PiLp 2 E → ℝ) :
@@ -106,6 +109,7 @@ theorem feasibleSet_subset (P : ∀ i, Set (E i)) (p : PiLp 2 E → ℝ) :
 
 /-- Optimal solution set `{z ∈ feasibleSet P p | IsMinOn f (feasibleSet P p) z}` of minimizing
 `f` over `feasibleSet P p`. -/
+@[expose, nolint defsWithUnderscore]
 def optSet (P : ∀ i, Set (E i)) (f p : PiLp 2 E → ℝ) : Set (PiLp 2 E) :=
   {z ∈ feasibleSet P p | IsMinOn f (feasibleSet P p) z}
 theorem optSet_def (P : ∀ i, Set (E i)) (f p : PiLp 2 E → ℝ) :
@@ -120,6 +124,7 @@ theorem optSet_subset_productSet (P : ∀ i, Set (E i)) (f p : PiLp 2 E → ℝ)
   (optSet_subset_feasibleSet P f p).trans (feasibleSet_subset P p)
 
 /-- Penalized objective `z ↦ f z + β * p z` with penalty parameter `β`. -/
+@[expose, nolint defsWithUnderscore]
 def penaltyObj (f p : PiLp 2 E → ℝ) (β : ℝ) (z : PiLp 2 E) : ℝ := f z + β * p z
 theorem penaltyObj_def (f p : PiLp 2 E → ℝ) (β : ℝ) :
     penaltyObj f p β = fun z ↦ f z + β * p z := rfl
@@ -135,6 +140,7 @@ theorem IsMultiAffineLp.penaltyObj [DecidableEq ι]
 
 /-- Optimal solution set `{z ∈ productSet P | IsMinOn (penaltyObj f p β) (productSet P) z}` of
 the penalized problem with parameter `β`. -/
+@[expose, nolint defsWithUnderscore]
 def penaltyOptSet (P : ∀ i, Set (E i)) (f p : PiLp 2 E → ℝ) (β : ℝ) : Set (PiLp 2 E) :=
   {z ∈ productSet P | IsMinOn (penaltyObj f p β) (productSet P) z}
 theorem penaltyOptSet_def (P : ∀ i, Set (E i)) (f p : PiLp 2 E → ℝ) (β : ℝ) :
@@ -149,6 +155,7 @@ theorem penaltyOptSet_subset (P : ∀ i, Set (E i)) (f p : PiLp 2 E → ℝ) (β
     penaltyOptSet P f p β ⊆ productSet P := Set.sep_subset _ _
 
 /-- Extreme-point optimal solution set of the penalized problem with parameter `β`. -/
+@[expose, nolint defsWithUnderscore]
 def extremePenaltyOptSet [∀ i, AddCommGroup (E i)] [∀ i, Module ℝ (E i)]
     (P : ∀ i, Set (E i)) (f p : PiLp 2 E → ℝ) (β : ℝ) : Set (PiLp 2 E) :=
   (productSet P).extremePoints ℝ ∩ penaltyOptSet P f p β
@@ -162,6 +169,7 @@ theorem mem_extremePenaltyOptSet_iff [∀ i, AddCommGroup (E i)] [∀ i, Module 
       z ∈ (productSet P).extremePoints ℝ ∧ z ∈ penaltyOptSet P f p β := Iff.rfl
 
 /-- Extreme-point optimal solution set of the constrained problem. -/
+@[expose, nolint defsWithUnderscore]
 def extremeOptSet [∀ i, AddCommGroup (E i)] [∀ i, Module ℝ (E i)]
     (P : ∀ i, Set (E i)) (f p : PiLp 2 E → ℝ) : Set (PiLp 2 E) :=
   (productSet P).extremePoints ℝ ∩ optSet P f p
@@ -187,6 +195,7 @@ theorem extremeOptSet_eq_extremePenaltyOptSet_of_partial [∀ i, AddCommGroup (E
 /-- Canonical positive penalty threshold `1 + sInf S`, where `S` is the set of `b > 0` such that
 `extremePenaltyOptSet P f p β ⊆ optSet P f p` and `optSet P f p ⊆ penaltyOptSet P f p β` for all
 `β ≥ b`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def exactPenaltyThreshold [∀ i, AddCommGroup (E i)] [∀ i, Module ℝ (E i)]
     (P : ∀ i, Set (E i)) (f p : PiLp 2 E → ℝ) : ℝ :=
   1 + sInf {b : ℝ | 0 < b ∧ ∀ β : ℝ, b ≤ β →
@@ -211,6 +220,7 @@ theorem exactPenaltyThreshold_pos [∀ i, AddCommGroup (E i)] [∀ i, Module ℝ
   linarith
 
 /-- Aggregate penalty `z ↦ ∑ j, h j z` of a finite family of constraint functions `h`. -/
+@[expose, nolint defsWithUnderscore]
 def penaltySum {κ : Type*} [Fintype κ] (h : κ → PiLp 2 E → ℝ) (z : PiLp 2 E) : ℝ := ∑ j, h j z
 theorem penaltySum_def {κ : Type*} [Fintype κ] (h : κ → PiLp 2 E → ℝ) :
     penaltySum h = fun z ↦ ∑ j, h j z := rfl

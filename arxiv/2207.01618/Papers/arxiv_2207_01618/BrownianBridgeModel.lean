@@ -11,12 +11,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Probability.BrownianMotion.Bridge
 public import Papers.arxiv_2207_01618.RiceLaguerre
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
 import PaperLib.Probability.BrownianMotion.BesselProcess
+import Papers.arxiv_2207_01618.Background
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import Mathlib.Probability.Distributions.Gaussian.Real
 import TauCeti.Probability.BrownianMotion.Filtered
 import TauCeti.Probability.Distributions.Gaussian.Affine
@@ -81,14 +83,13 @@ Section 4.1.2 of `arXiv:2207.01618v1`:
 ## Source correspondence
 
 * `cbs_project.tex` (`arXiv:2207.01618v1`):
-  * Section 3.2 (lines 260–296) & `\label{eq:generalbridge}` (Equation (2), lines 313–317):
+  * Section 3.2 (`cbs_project.tex:260–296`) & Equation (2) (`cbs_project.tex:313–317`):
     `stdBrownianBridge2D`, `bridgeMean`, `bridgeVar`, `generalBrownianBridge2D`,
     `hasLaw_stdBrownianBridge2D_eval`, `hasLaw_generalBrownianBridge2D_eval`.
-  * Section 4.1.1 (lines 309–325): `discretizedBridgePath`, `discretePathLength`,
+  * Section 4.1.1 (`cbs_project.tex:309–325`): `discretizedBridgePath`, `discretePathLength`,
     `uniformGrid`, `uniformDiscretePathLength`.
-  * Section 4.1.2 (`\label{subsec:bbresults}`, lines 328–364),
-    `\label{eq:discpathlength}` (Equation (3), line 344), and
-    `\label{eq:pathlengthexpectation}` (Equation (4), line 356):
+  * Section 4.1.2 (`cbs_project.tex:328–364`), Equation (3) (`cbs_project.tex:344`), and
+    Equation (4) (`cbs_project.tex:356`):
     `hasLaw_generalBrownianBridge2D_sub`, `identDistrib_generalBrownianBridge2D_sub`,
     `hasLaw_nsmul_generalBrownianBridge2D_div`,
     `hasLaw_norm_nsmul_generalBrownianBridge2D_rice`,
@@ -99,22 +100,28 @@ Section 4.1.2 of `arXiv:2207.01618v1`:
 
 ## Formalization Notes
 
-* Equation (3) (`\label{eq:discpathlength}`, line 344) writes
-  `ℓ^n(Z) ∼ ∑_{k=1}^n ‖Z_{T/n}‖ = n ‖Z_{T/n}‖ = ‖n Z_{T/n}‖` and concludes (lines 350–353) that
-  `ℓ^n(Z)` itself has the Rice distribution with parameters `A = ‖d‖` and `B = σ_m² T (n - 1)`.
-  Because `∑_{k=1}^n ‖Z_{t_k} - Z_{t_{k-1}}‖` is a sum of `n` dependent identically distributed
-  norms rather than `n` copies of the same random variable `‖Z_{T/n}‖`, this distributional
-  equality fails for `n = 2` whenever `d ≠ 0`: almost surely `‖d‖ ≤ ℓ^2(Z)`, whereas
-  `riceMeasure ‖d‖ (σ_m √T)` assigns strictly positive measure to `(-∞, ‖d‖)`
-  (see `not_hasLaw_uniformDiscretePathLength_two_riceMeasure_of_ne_zero`,
-  `not_identDistrib_uniformDiscretePathLength_two_of_ne_zero`, and
-  `README.md#formalization-notes`).
+* Equation (3) (`cbs_project.tex:344`) writes
+  `ℓ^n(Z) ∼ ∑_{k=1}^n ‖Z_{T/n}‖ = n ‖Z_{T/n}‖ = ‖n Z_{T/n}‖` and concludes
+  (`cbs_project.tex:350–353`) that `ℓ^n(Z)` itself has the Rice distribution with parameters
+  `A = ‖d‖` and `B = σ_m² T (n - 1)`. Because `∑_{k=1}^n ‖Z_{t_k} - Z_{t_{k-1}}‖` is a sum of
+  `n` dependent identically distributed norms rather than `n` copies of the same random variable
+  `‖Z_{T/n}‖`, this distributional equality fails for `n = 2` whenever `d ≠ 0`: almost surely
+  `‖d‖ ≤ ℓ^2(Z)`, whereas `riceMeasure ‖d‖ (σ_m √T)` assigns strictly positive measure to
+  `(-∞, ‖d‖)` (see `not_hasLaw_uniformDiscretePathLength_two_riceMeasure_of_ne_zero`,
+  `not_identDistrib_uniformDiscretePathLength_two_of_ne_zero`,
+  `exists_counterexample_eq_discpathlength`, and `README.md#formalization-notes`).
   However, each marginal step satisfies `‖Z_{t_k} - Z_{t_{k-1}}‖ ∼ ‖Z_{T/n}‖`, so by linearity of
   expectation `E[ℓ^n(Z)] = n E[‖Z_{T/n}‖] = E[‖n Z_{T/n}‖]`, and the main expectation formula
-  Equation (4) holds unconditionally for all `n ≥ 2` and `d`.
+  Equation (4) (`expectation_uniformDiscretePathLength`) holds for all `0 < σ_m`, `0 < T`,
+  `2 ≤ n`, and `d`, with the degenerate `n = 1` case (`E[ℓ^1(Z)] = ‖d‖`) handled separately by
+  `expectation_uniformDiscretePathLength_one`.
+* Section 4.1.1 (`cbs_project.tex:319`): the piecewise-linear trajectory formula in the paper
+  writes `(t - t_{k-1})` without dividing by `(t_k - t_{k-1})`; `discretizedBridgePath` matches
+  the paper literally, while `discretePathLength` (`cbs_project.tex:323`) sums the Euclidean
+  increment norms `‖Z_{t_k} - Z_{t_{k-1}}‖` directly.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -139,19 +146,19 @@ def stdBrownianBridge2D (T : ℝ≥0) (W₁ W₂ : ℝ≥0 → Ω → ℝ) (t : 
 /-- Definitional unfolding of `stdBrownianBridge2D`. -/
 theorem stdBrownianBridge2D_def (T : ℝ≥0) (W₁ W₂ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     stdBrownianBridge2D T W₁ W₂ t ω =
-      WithLp.toLp 2 ![brownianBridge T W₁ t ω, brownianBridge T W₂ t ω] :=
+      WithLp.toLp 2 ![brownianBridge T W₁ t ω, brownianBridge T W₂ t ω] := by
   rfl
 
 /-- First coordinate of `stdBrownianBridge2D`. -/
 @[simp, grind =]
 theorem stdBrownianBridge2D_apply_zero (T : ℝ≥0) (W₁ W₂ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    stdBrownianBridge2D T W₁ W₂ t ω 0 = brownianBridge T W₁ t ω :=
+    stdBrownianBridge2D T W₁ W₂ t ω 0 = brownianBridge T W₁ t ω := by
   rfl
 
 /-- Second coordinate of `stdBrownianBridge2D`. -/
 @[simp, grind =]
 theorem stdBrownianBridge2D_apply_one (T : ℝ≥0) (W₁ W₂ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    stdBrownianBridge2D T W₁ W₂ t ω 1 = brownianBridge T W₂ t ω :=
+    stdBrownianBridge2D T W₁ W₂ t ω 1 = brownianBridge T W₂ t ω := by
   rfl
 
 /-- At `t = T`, `stdBrownianBridge2D T W₁ W₂ T ω = 0` for every `ω` (Section 3.2, line 266). -/
@@ -169,7 +176,7 @@ def bridgeMean (T : ℝ) (d : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
 
 /-- Definitional unfolding of `bridgeMean`. -/
 theorem bridgeMean_def (T : ℝ) (d : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
-    bridgeMean T d t = (t / T) • d :=
+    bridgeMean T d t = (t / T) • d := by
   rfl
 
 /-- At `t = 0`, `μ(0) = 0`. -/
@@ -206,7 +213,7 @@ def bridgeVar (σ_m T t : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `bridgeVar`. -/
 theorem bridgeVar_def (σ_m T t : ℝ) :
-    bridgeVar σ_m T t = σ_m ^ 2 * (t * (T - t) / T) :=
+    bridgeVar σ_m T t = σ_m ^ 2 * (t * (T - t) / T) := by
   rfl
 
 /-- At `t = 0`, `σ²(0) = 0`. -/
@@ -261,7 +268,7 @@ def generalBrownianBridge2D (σ_m : ℝ) (T : ℝ≥0) (d : EuclideanSpace ℝ (
 theorem generalBrownianBridge2D_def (σ_m : ℝ) (T : ℝ≥0) (d : EuclideanSpace ℝ (Fin 2))
     (W₁ W₂ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     generalBrownianBridge2D σ_m T d W₁ W₂ t ω =
-      bridgeMean (T : ℝ) d (t : ℝ) + σ_m • stdBrownianBridge2D T W₁ W₂ t ω :=
+      bridgeMean (T : ℝ) d (t : ℝ) + σ_m • stdBrownianBridge2D T W₁ W₂ t ω := by
   rfl
 
 /-- At `t = T` (`0 < T`), `Z_T(ω) = d` for all `ω` (Section 3.2, line 296). -/
@@ -518,7 +525,7 @@ theorem discretizedBridgePath_def (n : ℕ) (tGrid : ℕ → ℝ≥0)
           (fun s ↦
             Z (tGrid (k - 1)) ω +
               (s - (tGrid (k - 1) : ℝ)) • (Z (tGrid k) ω - Z (tGrid (k - 1)) ω))
-          t :=
+          t := by
   rfl
 
 /-- **Discretized path length** `ℓ^n(Z) = ∑_{k=1}^n ‖Z_{t_k} - Z_{t_{k-1}}‖`
@@ -531,7 +538,7 @@ def discretePathLength (n : ℕ) (tGrid : ℕ → ℝ≥0)
 theorem discretePathLength_def (n : ℕ) (tGrid : ℕ → ℝ≥0)
     (Z : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 2)) (ω : Ω) :
     discretePathLength n tGrid Z ω =
-      ∑ k ∈ Finset.Icc 1 n, ‖Z (tGrid k) ω - Z (tGrid (k - 1)) ω‖ :=
+      ∑ k ∈ Finset.Icc 1 n, ‖Z (tGrid k) ω - Z (tGrid (k - 1)) ω‖ := by
   rfl
 
 /-- Reindexing `discretePathLength` over `Finset.range n`:
@@ -550,8 +557,8 @@ theorem discretePathLength_eq_sum_range (n : ℕ) (tGrid : ℕ → ℝ≥0)
 /-- `discretePathLength n tGrid Z ω` is always nonnegative. -/
 theorem discretePathLength_nonneg (n : ℕ) (tGrid : ℕ → ℝ≥0)
     (Z : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 2)) (ω : Ω) :
-    0 ≤ discretePathLength n tGrid Z ω :=
-  Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+    0 ≤ discretePathLength n tGrid Z ω := by
+  exact Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
 
 /-- **Pathwise triangle-inequality lower bound**: for any grid `tGrid` and `n : ℕ`,
 `‖Z (tGrid n) ω - Z (tGrid 0) ω‖ ≤ discretePathLength n tGrid Z ω`. -/
@@ -581,7 +588,7 @@ def uniformGrid (T : ℝ≥0) (n k : ℕ) : ℝ≥0 :=
 
 /-- Definitional unfolding of `uniformGrid`. -/
 theorem uniformGrid_def (T : ℝ≥0) (n k : ℕ) :
-    uniformGrid T n k = (k : ℝ≥0) * T / (n : ℝ≥0) :=
+    uniformGrid T n k = (k : ℝ≥0) * T / (n : ℝ≥0) := by
   rfl
 
 /-- At `k = 0`, `t_0 = 0`. -/
@@ -635,7 +642,7 @@ def uniformDiscretePathLength (n : ℕ) (T : ℝ≥0)
 /-- Definitional unfolding of `uniformDiscretePathLength`. -/
 theorem uniformDiscretePathLength_def (n : ℕ) (T : ℝ≥0)
     (Z : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 2)) (ω : Ω) :
-    uniformDiscretePathLength n T Z ω = discretePathLength n (uniformGrid T n) Z ω :=
+    uniformDiscretePathLength n T Z ω = discretePathLength n (uniformGrid T n) Z ω := by
   rfl
 
 /-- `uniformDiscretePathLength` as a `Finset.range n` sum. -/
@@ -643,8 +650,8 @@ theorem uniformDiscretePathLength_eq_sum_range (n : ℕ) (T : ℝ≥0)
     (Z : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 2)) (ω : Ω) :
     uniformDiscretePathLength n T Z ω =
       ∑ k ∈ Finset.range n,
-        ‖Z (uniformGrid T n (k + 1)) ω - Z (uniformGrid T n k) ω‖ :=
-  discretePathLength_eq_sum_range n (uniformGrid T n) Z ω
+        ‖Z (uniformGrid T n (k + 1)) ω - Z (uniformGrid T n k) ω‖ := by
+  exact discretePathLength_eq_sum_range n (uniformGrid T n) Z ω
 
 end DiscretizedPath
 
@@ -860,7 +867,7 @@ theorem norm_le_expectation_uniformDiscretePathLength {W₁ W₂ : ℝ≥0 → �
     -‖d‖ ^ 2 / (2 * σ_m ^ 2 * (T : ℝ) * ((n : ℝ) - 1)) by ring] at h
   exact h
 
-/-! ### 4. Distributional Analysis and Erratum Counterexample for Equation (3) -/
+/-! ### 4. Distributional Analysis and Counterexample for Equation (3) -/
 
 /-- Almost-sure lower bound `‖d‖ ≤ ℓ^n(Z)` for any `1 ≤ n` and `0 < T`. -/
 theorem norm_le_uniformDiscretePathLength_ae {W₁ W₂ : ℝ≥0 → Ω → ℝ}
@@ -945,7 +952,7 @@ theorem riceMeasure_Iio_pos {A σ : ℝ} (hA : 0 < A) (hσ : 0 < σ) :
       (ENNReal.ofReal_pos.mpr (by linarith)).ne'
   exact lt_of_lt_of_le hconst_pos hlower
 
-/-- **Counterexample to Equation (3) (`\label{eq:discpathlength}`, lines 344 and 350–353)**:
+/-- **Counterexample to Equation (3) (`cbs_project.tex:344, 350–353`)**:
 for `n = 2`, `0 < σ_m`, `0 < T`, and any nonzero displacement `d ≠ 0`, the discretized path length
 `ℓ^2(Z)` does **not** have the Rice distribution `riceMeasure ‖d‖ (σ_m √T)` claimed in
 Section 4.1.2. -/
@@ -972,7 +979,7 @@ theorem not_hasLaw_uniformDiscretePathLength_two_riceMeasure_of_ne_zero {W₁ W�
       Measure.map_apply_of_aemeasurable hlaw.aemeasurable measurableSet_Iio, hnull]
   exact hpos.ne' hmap
 
-/-- **Counterexample to Equation (3) (`\label{eq:discpathlength}`, line 344)**:
+/-- **Counterexample to Equation (3) (`cbs_project.tex:344`)**:
 for `n = 2`, `0 < σ_m`, `0 < T`, and any nonzero displacement `d ≠ 0`, the discretized path length
 `ℓ^2(Z)` is **not** identically distributed to `‖2 • Z_{T / 2}‖`. -/
 theorem not_identDistrib_uniformDiscretePathLength_two_of_ne_zero {W₁ W₂ : ℝ≥0 → Ω → ℝ}

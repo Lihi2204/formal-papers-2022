@@ -35,11 +35,12 @@ peeling unisolvency (Section 1, Lemma 2.1, and 4D `(3.3)`) for
 
 ## Source correspondence
 
-* `main.tex`: Section 1 (lines 88–106), Lemma 2.1 (,
-  lines 280–287), Section 2, Section 3.
+* `main.tex`: Section 1 (lines 88–106), Lemma 2.1 (lines 280–287),
+  Section 2 `(2.3)`, and Section 3 `(3.3)`.
 
 ## Formalization Notes
-None.
+See `README.md#formalization-notes` for the concrete strictly interior $S_3$-equivariant
+contraction weights `truncWeights2D`.
 -/
 
 public section
@@ -52,6 +53,7 @@ open scoped ContDiff Topology
 /-! ### 1. Corner-Truncated 2D Index Set and Combinatorial Partition -/
 
 /-- Finset of corner-truncated 2D barycentric indices of degree `d` with corner order `c`. -/
+@[nolint defsWithUnderscore]
 def truncFinset2D (d c : ℕ) : Finset (Fin 3 → ℕ) :=
   (simplexBaryIndexFinset 2 d).filter fun b ↦
     ∀ v : Fin 3, c ≤ ∑ u ∈ Finset.univ.erase v, b u
@@ -62,9 +64,11 @@ theorem mem_truncFinset2D_iff {d c : ℕ} {b : Fin 3 → ℕ} :
   simp [truncFinset2D, mem_simplexBaryIndexFinset_iff]
 
 /-- Carrier type of corner-truncated 2D barycentric indices. -/
+@[nolint defsWithUnderscore]
 abbrev TruncSet2D (d c : ℕ) : Type :=
   {b : Fin 3 → ℕ // ∑ u : Fin 3, b u = d ∧ ∀ v : Fin 3, c ≤ ∑ u ∈ Finset.univ.erase v, b u}
 
+@[nolint defsWithUnderscore]
 instance instFintypeTruncSet2D (d c : ℕ) : Fintype (TruncSet2D d c) :=
   Fintype.ofFinset
     (p := {b : Fin 3 → ℕ | ∑ u : Fin 3, b u = d ∧ ∀ v : Fin 3, c ≤ ∑ u ∈ Finset.univ.erase v, b u})
@@ -165,6 +169,7 @@ theorem card_truncSet2D_add_jetIdx {d c : ℕ} (hcd : 2 * c ≤ d + 1) :
 /-! ### 2. Support Faces, Submodule Pullback, and Principal-Lattice Vanishing (`c = 0`) -/
 
 /-- Support face `{v | b v ≠ 0}` of a barycentric multi-index `b`. -/
+@[nolint defsWithUnderscore]
 def barySupport {n : ℕ} (b : Fin (n + 1) → ℕ) : Finset (Fin (n + 1)) :=
   Finset.univ.filter fun v ↦ b v ≠ 0
 
@@ -211,6 +216,7 @@ theorem isUnisolvent_map_subtype_iff {V ι : Type*} [AddCommGroup V] [Module ℝ
 
 /-- Standard `c = 0` principal-lattice barycentric weights on `Fin (n + 1) → ℝ`:
 centroid `1 / (n + 1)` at `d = 0`, and `b i / d` at `d ≥ 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def principalBaryWeights (n d : ℕ) (b : Fin (n + 1) → ℕ) : Fin (n + 1) → ℝ :=
   if d = 0 then fun _ ↦ (1 : ℝ) / ((n : ℝ) + 1)
   else fun i ↦ (b i : ℝ) / (d : ℝ)
@@ -496,8 +502,12 @@ private noncomputable def trunc2DCore : (d : ℕ) → (c : ℕ) → Trunc2DRes d
               · let M : ℕ := d - 2 * c + 1
                 refine polyFunSubmodule_segment_eq_zero_of_interior f.2
                   (stdSimplexPts 2 u) (stdSimplexPts 2 v) c c M (by omega)
-                  (fun j hj ↦ hker.1 u (List.replicate j _) (by simp [hj]))
-                  (fun j hj ↦ hker.1 v (List.replicate j _) (by simp [hj]))
+                  (fun j hj ↦ by
+                    simpa [stdSimplex_points] using
+                      (vanishesAtVertices_iff.mp hker.1) u (List.replicate j _) (by simp [hj]))
+                  (fun j hj ↦ by
+                    simpa [stdSimplex_points] using
+                      (vanishesAtVertices_iff.mp hker.1) v (List.replicate j _) (by simp [hj]))
                   (fun r ↦ ?_)
                 let b_fn : Fin 3 → ℕ := fun w ↦
                   if w = u then c + (d - 2 * c - r.1)
@@ -592,8 +602,12 @@ private noncomputable def trunc2DCore : (d : ℕ) → (c : ℕ) → Trunc2DRes d
                 exact heval bT
               · exact polyFunSubmodule_segment_eq_zero_of_interior f.2
                   (stdSimplexPts 2 u) (stdSimplexPts 2 v) c c 0 (by omega)
-                  (fun j hj ↦ hker.1 u (List.replicate j _) (by simp [hj]))
-                  (fun j hj ↦ hker.1 v (List.replicate j _) (by simp [hj]))
+                  (fun j hj ↦ by
+                    simpa [stdSimplex_points] using
+                      (vanishesAtVertices_iff.mp hker.1) u (List.replicate j _) (by simp [hj]))
+                  (fun j hj ↦ by
+                    simpa [stdSimplex_points] using
+                      (vanishesAtVertices_iff.mp hker.1) v (List.replicate j _) (by simp [hj]))
                   (fun r ↦ Fin.elim0 r)
             intro x hx
             rw [← affineCombination_baryCoord_eq_self (stdSimplex 2) (Module.finrank_fin_fun ℝ) x]
@@ -617,13 +631,9 @@ private noncomputable def trunc2DCore : (d : ℕ) → (c : ℕ) → Trunc2DRes d
                 (stdSimplexPts 2 i - stdSimplexPts 2 (i + 1)) ≠ 0 := fun i ↦ by
             have h := (baryCoord (stdSimplex 2) (Module.finrank_fin_fun ℝ) i).linear_apply_vsub
               (stdSimplexPts 2 i) (stdSimplexPts 2 (i + 1))
-            rw [vsub_eq_sub] at h; rw [h]
-            change baryCoord (stdSimplex 2) (Module.finrank_fin_fun ℝ) i
-                ((stdSimplex 2).points i) -
-              baryCoord (stdSimplex 2) (Module.finrank_fin_fun ℝ) i
-                ((stdSimplex 2).points (i + 1)) ≠ 0
+            rw [vsub_eq_sub] at h; rw [h, ← stdSimplex_points 2]
             have hne : i ≠ i + 1 := by fin_cases i <;> decide
-            simp [hne]
+            simp [vsub_eq_sub, hne]
           obtain ⟨⟨g, hg_mem, hfg⟩, hlt3⟩ := exists_polyFunSubmodule_bubble_mul_of_faceOpposite
             (r := 1) (stdSimplex 2) (Module.finrank_fin_fun ℝ) f.2
             (fun i ↦ stdSimplexPts 2 i - stdSimplexPts 2 (i + 1)) hv_trans
@@ -770,6 +780,7 @@ private noncomputable def trunc2DCore : (d : ℕ) → (c : ℕ) → Trunc2DRes d
       ⟨wParam (1 / 2), fun σ b i ↦ hwParam_perm (1 / 2) σ b i, fun h ↦ absurd h hcd⟩
 
 /-- Strictly interior $S_3$-equivariant barycentric weights for `TruncSet2D d c`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncWeights2D (d c : ℕ) (b : Fin 3 → ℕ) : Fin 3 → ℝ :=
   (trunc2DCore d c).1 b
 
@@ -814,11 +825,9 @@ private lemma face_vanish_of_mem_ker2D {d c w : ℕ} (hwc : w ≤ c) (hcd : 2 * 
   refine ⟨fun i ↦ ?_, fun i j hj x hx ↦ ?_⟩
   · have h := (baryCoord (stdSimplex 2) (Module.finrank_fin_fun ℝ) i).linear_apply_vsub
       (stdSimplexPts 2 i) (stdSimplexPts 2 (i + 1))
-    rw [vsub_eq_sub] at h; rw [h]
-    change baryCoord (stdSimplex 2) (Module.finrank_fin_fun ℝ) i ((stdSimplex 2).points i) -
-      baryCoord (stdSimplex 2) (Module.finrank_fin_fun ℝ) i ((stdSimplex 2).points (i + 1)) ≠ 0
+    rw [vsub_eq_sub] at h; rw [h, ← stdSimplex_points 2]
     have hne : i ≠ i + 1 := by fin_cases i <;> decide
-    simp [hne]
+    simp [vsub_eq_sub, hne]
   · let e : SimplexEdge 2 := ⟨{i}ᶜ, by
       rw [Finset.card_compl, Fintype.card_fin, Finset.card_singleton]⟩
     let u := e.endpoints.1

@@ -1128,4 +1128,8 @@ theorem solveProgram_nonvacuity_witness :
 
 end NonVacuity
 
+attribute [nolint defsWithUnderscore] mwuStepsScaled mwuSteps mwuEtaScaled mwuEta
+attribute [nolint defsWithUnderscore] mwuBoostTrialsScaled mwuBoostTrials mwuLoop bsSteps
+attribute [nolint defsWithUnderscore] solveProgram
+
 end Papers.arxiv_2206_04549

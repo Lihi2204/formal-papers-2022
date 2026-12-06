@@ -137,7 +137,7 @@ private lemma isLocalMax_of_periodic_mul_nat {f : ℝ → ℝ} (hf : Function.Pe
 
 /-- Predicate stating that $f : \mathbb{R} \to \mathbb{R}$ has only finitely many local minima or
 local maxima relative to $[a, b]$. -/
-def HasFiniteLocalExtremaOn (a b : ℝ) (f : ℝ → ℝ) : Prop :=
+@[nolint defsWithUnderscore] def HasFiniteLocalExtremaOn (a b : ℝ) (f : ℝ → ℝ) : Prop :=
   {x ∈ Set.Icc a b |
     IsLocalMinOn f (Set.Icc a b) x ∨ IsLocalMaxOn f (Set.Icc a b) x}.Finite
 
@@ -355,7 +355,7 @@ theorem isBottleneckMatched_circleSublevelDiagram_of_abs_sub_le {f g : ℝ → �
 
 /-- A $1$-periodic function $f : \mathbb{R} \to \mathbb{R}$ is non-degenerate when
 $N(\bar{f}) = \gcd\{\langle p \rangle_f \mid p \in \mathrm{supp}(D(f))\} = 1$. -/
-noncomputable def IsNonDegeneratePeriodic (f : ℝ → ℝ) : Prop :=
+@[nolint defsWithUnderscore] noncomputable def IsNonDegeneratePeriodic (f : ℝ → ℝ) : Prop :=
   diagramGcd (circleSublevelDiagram f) = 1
 
 /-- Unfolding characterization of `IsNonDegeneratePeriodic`. -/
@@ -652,7 +652,7 @@ theorem prop_assumption_is_necessary_degenerate {f : ℝ → ℝ} (hf_per : Func
 
 /-- The family $(f_r)_{r \in \mathbb{R}}$: $1$-periodic extension of $x \mapsto \sin(4\pi x)$ on
 $[0, 1/2]$ and $x \mapsto (1 + r)\sin(4\pi x)$ on $(1/2, 1]$. -/
-noncomputable def familyFr (r x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def familyFr (r x : ℝ) : ℝ :=
   if Int.fract x ≤ 1 / 2 then Real.sin (4 * Real.pi * Int.fract x)
   else (1 + r) * Real.sin (4 * Real.pi * Int.fract x)
 

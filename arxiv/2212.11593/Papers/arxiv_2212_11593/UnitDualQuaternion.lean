@@ -487,6 +487,7 @@ theorem udqOp_and_motionOp_bijection :
 
 /-- Explicit equivalence between basic motions `{x : Motion // x.1 ∈ basicRotationSet}` and
 non-exceptional unit dual quaternions `{q : unitary ℍ[ℝ[ε]] // stdUnit q ≠ negOneUnitary}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def motionUnitDualQuatEquiv :
     {x : Motion // x.1 ∈ basicRotationSet} ≃
       {q : unitary ℍ[ℝ[ε]] // stdUnit q ≠ negOneUnitary} where
@@ -527,6 +528,7 @@ section ScrewMotionWitness
 
 /-- Concrete non-degenerate screw motion combining a quarter-turn (`π / 2`) rotation about the
 third coordinate axis `(0, 0, 1)` with a nonzero spatial translation `(1, 2, 3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def screwMotionWitness : Motion :=
   ((Real.pi / 2) • WithLp.toLp 2 ![0, 0, 1], WithLp.toLp 2 ![1, 2, 3])
 

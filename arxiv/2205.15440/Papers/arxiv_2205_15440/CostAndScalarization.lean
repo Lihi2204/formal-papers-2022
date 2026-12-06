@@ -85,7 +85,7 @@ baseline properties, and varied-price arbitrage threshold from Azoulay and Carba
 
 namespace Papers.arxiv_2205_15440
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -107,7 +107,7 @@ section NominalCost
 noncomputable def nominalCost {T : ℕ} (prices P : Fin T → ℝ) : ℝ := ∑ t : Fin T, P t * prices t
 
 lemma nominalCost_def {T : ℕ} (prices P : Fin T → ℝ) :
-    nominalCost prices P = ∑ t : Fin T, P t * prices t := rfl
+    nominalCost prices P = ∑ t : Fin T, P t * prices t := by rfl
 
 @[simp, grind =] lemma nominalCost_zero_schedule {T : ℕ} (prices : Fin T → ℝ) :
     nominalCost prices (0 : Fin T → ℝ) = 0 := by simp [nominalCost_def]
@@ -131,7 +131,8 @@ theorem nominalCost_roundTrip_two_eq_zero (pConst : ℝ) :
       (![1, -1] : Fin 2 → ℝ) ≠ 0 ∧ ∑ t : Fin 2, (![1, -1] : Fin 2 → ℝ) t = 0 ∧
       nominalCost (fun _ => pConst) (![1, -1] : Fin 2 → ℝ) = 0 := by
   have hfeas : IsScheduleFeasible sonyUS18650V3Params 50 (![1, -1] : Fin 2 → ℝ) := by
-    rw [isScheduleFeasible_iff]; refine ⟨fun t => ?_, fun t => ?_⟩
+    rw [isScheduleFeasible_iff, isPowerFeasible_iff, isSocFeasible_iff]
+    refine ⟨fun t => ?_, fun t => ?_⟩
     · fin_cases t <;> norm_num [sonyUS18650V3Params_pMax]
     · fin_cases t
       · dsimp only; rw [socTrajectory_succ,
@@ -161,7 +162,7 @@ section MarketCost
 /-- Default conversion efficiency parameter `η = 0.95` used in the cost model. -/
 noncomputable def defaultEfficiency : ℝ := 95 / 100
 
-@[simp, grind =] lemma defaultEfficiency_def : defaultEfficiency = 95 / 100 := rfl
+@[grind =] lemma defaultEfficiency_def : defaultEfficiency = 95 / 100 := by rfl
 lemma defaultEfficiency_pos : 0 < defaultEfficiency := by rw [defaultEfficiency_def]; norm_num
 lemma defaultEfficiency_lt_one : defaultEfficiency < 1 := by rw [defaultEfficiency_def]; norm_num
 lemma defaultEfficiency_mem_Ioo : defaultEfficiency ∈ Set.Ioo 0 1 :=
@@ -172,7 +173,7 @@ efficiency `η`: `p / η` when charging (`p ≥ 0`) and `η * p` when dischargin
 noncomputable def stepMarketPower (η p : ℝ) : ℝ := if 0 ≤ p then p / η else η * p
 
 lemma stepMarketPower_def (η p : ℝ) :
-    stepMarketPower η p = if 0 ≤ p then p / η else η * p := rfl
+    stepMarketPower η p = if 0 ≤ p then p / η else η * p := by rfl
 lemma stepMarketPower_of_nonneg (η : ℝ) {p : ℝ} (hp : 0 ≤ p) : stepMarketPower η p = p / η := by
   rw [stepMarketPower_def]; split_ifs; rfl
 lemma stepMarketPower_of_neg (η : ℝ) {p : ℝ} (hp : p < 0) : stepMarketPower η p = η * p := by
@@ -247,7 +248,7 @@ noncomputable def marketCost (η : ℝ) {T : ℕ} (prices P : Fin T → ℝ) : �
   ∑ t : Fin T, stepMarketPower η (P t) * prices t
 
 lemma marketCost_def (η : ℝ) {T : ℕ} (prices P : Fin T → ℝ) :
-    marketCost η prices P = ∑ t : Fin T, stepMarketPower η (P t) * prices t := rfl
+    marketCost η prices P = ∑ t : Fin T, stepMarketPower η (P t) * prices t := by rfl
 @[simp, grind =] lemma marketCost_one {T : ℕ} (prices P : Fin T → ℝ) :
     marketCost 1 prices P = nominalCost prices P := by simp [marketCost_def, nominalCost_def]
 @[simp, grind =] lemma marketCost_zero_schedule (η : ℝ) {T : ℕ} (prices : Fin T → ℝ) :
@@ -362,16 +363,16 @@ noncomputable def batteryObjVec (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 
 
 lemma batteryObjVec_def (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η : ℝ) {T : ℕ}
     (prices P : Fin T → ℝ) : batteryObjVec bp δ1C soc0 η prices P =
-      ![marketCost η prices P, totalDegradation bp δ1C soc0 P] := rfl
+      ![marketCost η prices P, totalDegradation bp δ1C soc0 P] := by rfl
 @[simp, grind =] lemma batteryObjVec_zero (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η : ℝ)
     {T : ℕ} (prices P : Fin T → ℝ) :
-    batteryObjVec bp δ1C soc0 η prices P 0 = marketCost η prices P := rfl
+    batteryObjVec bp δ1C soc0 η prices P 0 = marketCost η prices P := by rfl
 @[simp, grind =] lemma batteryObjVec_one (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η : ℝ)
     {T : ℕ} (prices P : Fin T → ℝ) :
-    batteryObjVec bp δ1C soc0 η prices P 1 = totalDegradation bp δ1C soc0 P := rfl
+    batteryObjVec bp δ1C soc0 η prices P 1 = totalDegradation bp δ1C soc0 P := by rfl
 lemma batteryObjVec_one_eta (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 : ℝ) {T : ℕ}
     (prices P : Fin T → ℝ) : batteryObjVec bp δ1C soc0 1 prices P =
-      ![nominalCost prices P, totalDegradation bp δ1C soc0 P] := by simp [batteryObjVec_def]
+      ![nominalCost prices P, totalDegradation bp δ1C soc0 P] := by simp [batteryObjVec_def bp]
 @[simp, grind =] lemma batteryObjVec_zero_schedule (bp : BatteryParams) (δ1C : ℝ → ℝ)
     (soc0 η : ℝ) {T : ℕ} (prices : Fin T → ℝ) :
     batteryObjVec bp δ1C soc0 η prices (0 : Fin T → ℝ) = 0 := by ext i; fin_cases i <;> simp
@@ -383,7 +384,7 @@ noncomputable def multiObjective (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0
 
 lemma multiObjective_def (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η wC : ℝ) {T : ℕ}
     (prices P : Fin T → ℝ) : multiObjective bp δ1C soc0 η wC prices P =
-      wC * marketCost η prices P + (1 - wC) * totalDegradation bp δ1C soc0 P := rfl
+      wC * marketCost η prices P + (1 - wC) * totalDegradation bp δ1C soc0 P := by rfl
 @[simp, grind =] lemma multiObjective_zero_weight (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η : ℝ)
     {T : ℕ} (prices P : Fin T → ℝ) : multiObjective bp δ1C soc0 η 0 prices P =
       totalDegradation bp δ1C soc0 P := by simp [multiObjective_def]
@@ -398,7 +399,7 @@ lemma multiObjective_def (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η wC :
 theorem multiObjective_eq_weightedObj (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η wC : ℝ) {T : ℕ}
     (prices P : Fin T → ℝ) : multiObjective bp δ1C soc0 η wC prices P =
       Multiobjective.weightedObj ![wC, 1 - wC] (batteryObjVec bp δ1C soc0 η prices) P := by
-  rw [multiObjective_def, Multiobjective.weightedObj_fin_two]; simp
+  rw [multiObjective_def bp, Multiobjective.weightedObj_fin_two]; simp
 
 /-- Continuity of `P ↦ multiObjective bp δ1C soc0 η wC prices P` when `δ1C` is continuous. -/
 theorem continuous_multiObjective (bp : BatteryParams) {δ1C : ℝ → ℝ} (hδ : Continuous δ1C)
@@ -428,7 +429,7 @@ theorem isEfficient_batteryObjVec_of_isMinOn_multiObjective (bp : BatteryParams)
       (batteryObjVec bp δ1C soc0 η prices) P :=
   Multiobjective.isEfficient_of_isMinOn_weightedObj (w := ![wC, 1 - wC]) hP
     (fun i => by fin_cases i <;> [exact hw.1; exact sub_pos.mpr hw.2])
-    fun Q hQ => by simp_rw [← multiObjective_eq_weightedObj]; exact hmin hQ
+    fun Q hQ => by simp_rw [← multiObjective_eq_weightedObj bp]; exact hmin hQ
 
 /-- Any feasible minimizer with weight `wC ∈ [0, 1]` is weakly Pareto efficient. -/
 theorem isWeaklyEfficient_batteryObjVec_of_isMinOn_multiObjective (bp : BatteryParams)
@@ -453,7 +454,7 @@ theorem isEfficient_batteryObjVec_of_unique_isMinOn_multiObjective (bp : Battery
       (batteryObjVec bp δ1C soc0 η prices) P :=
   Multiobjective.isEfficient_of_unique_isMinOn_weightedObj (w := ![wC, 1 - wC]) hP
     (fun i => by fin_cases i <;> [exact hw.1; exact sub_nonneg.mpr hw.2])
-    (fun Q hQ => by simp_rw [← multiObjective_eq_weightedObj]; exact hmin hQ)
+    (fun Q hQ => by simp_rw [← multiObjective_eq_weightedObj bp]; exact hmin hQ)
     fun Q hQ hminQ => huniq Q hQ fun R hR => by
       have h := (isMinOn_iff.mp hminQ) R hR
       rw [← multiObjective_eq_weightedObj, ← multiObjective_eq_weightedObj] at h; exact h
@@ -483,7 +484,7 @@ theorem marketCost_le_of_isMinOn_lt (bp : BatteryParams) (δ1C : ℝ → ℝ) (s
     (hmin₂ : IsMinOn (multiObjective bp δ1C soc0 η w₂ prices) S P₂) :
     marketCost η prices P₂ ≤ marketCost η prices P₁ := by
   have h1 := (isMinOn_iff.mp hmin₁) P₂ hP₂; have h2 := (isMinOn_iff.mp hmin₂) P₁ hP₁
-  rw [multiObjective_def, multiObjective_def] at h1 h2
+  rw [multiObjective_def bp, multiObjective_def bp] at h1 h2
   have h1w₂ : 0 ≤ 1 - w₂ := sub_nonneg.mpr hw₂
   have h1w₁ : 0 ≤ 1 - w₁ := sub_nonneg.mpr (hwlt.le.trans hw₂)
   have hcomb : 0 ≤ (w₂ - w₁) * (marketCost η prices P₁ - marketCost η prices P₂) := by
@@ -529,9 +530,12 @@ theorem isMinOn_multiObjective_zero_weight_iff {bp : BatteryParams}
       P = 0 := by
   constructor
   · intro hmin
-    have hle := (isMinOn_iff.mp hmin) 0 (isScheduleFeasible_zero hbp.pMax_pos.le hsoc0 T)
+    have hle := (isMinOn_iff.mp hmin) 0
+      ((mem_feasibleScheduleSet_iff bp soc0 T 0).mpr
+        (isScheduleFeasible_zero hbp.pMax_pos.le hsoc0 T))
     rw [multiObjective_zero_schedule, multiObjective_zero_weight] at hle
-    exact (totalDegradation_eq_zero_iff_of_feasible hbp hδ hsoc0 hP).mp
+    exact (totalDegradation_eq_zero_iff_of_feasible hbp hδ hsoc0
+      ((mem_feasibleScheduleSet_iff bp soc0 T P).mp hP)).mp
       (le_antisymm hle (totalDegradation_nonneg bp δ1C soc0 P))
   · rintro rfl; exact isMinOn_multiObjective_zero_weight bp δ1C soc0 η prices
 
@@ -543,7 +547,9 @@ theorem isEfficient_zero_schedule_of_strictMonoOn {bp : BatteryParams}
     Multiobjective.IsEfficient (feasibleScheduleSet bp soc0 T)
       (batteryObjVec bp δ1C soc0 η prices) 0 :=
   isEfficient_batteryObjVec_of_unique_isMinOn_multiObjective bp δ1C soc0 η
-    ⟨le_rfl, zero_le_one⟩ prices (isScheduleFeasible_zero hbp.pMax_pos.le hsoc0 T)
+    ⟨le_rfl, zero_le_one⟩ prices
+    ((mem_feasibleScheduleSet_iff bp soc0 T 0).mpr
+      (isScheduleFeasible_zero hbp.pMax_pos.le hsoc0 T))
     (isMinOn_multiObjective_zero_weight bp δ1C soc0 η prices)
     fun _ hQ hminQ => (isMinOn_multiObjective_zero_weight_iff hbp hδ hsoc0 η prices hQ).mp hminQ
 
@@ -642,18 +648,22 @@ private lemma dropLastPosStep {bp : BatteryParams} (hbp : IsPhysicalBatteryParam
       (StrictMonoOn δ1C (Set.Icc 0 100) →
         totalDegradation bp δ1C soc0 Q < totalDegradation bp δ1C soc0 P) := by
   intro Q
+  have hP' := (mem_feasibleScheduleSet bp soc0 T P).mp hP
+  have hP1 := (isPowerFeasible_iff bp P).mp hP'.1
+  have hP2 := (isSocFeasible_iff bp soc0 P).mp hP'.2
   have hQfeas : Q ∈ feasibleScheduleSet bp soc0 T := by
-    rw [mem_feasibleScheduleSet] at hP ⊢; refine ⟨fun t => ?_, fun t => ?_⟩
-    · by_cases ht : t = tPos <;> simp [Q, ht, hbp.pMax_pos.le, hP.1 t]
+    rw [mem_feasibleScheduleSet, isPowerFeasible_iff, isSocFeasible_iff]
+    refine ⟨fun t => ?_, fun t => ?_⟩
+    · by_cases ht : t = tPos <;> simp [Q, ht, hbp.pMax_pos.le, hP1 t]
     · by_cases hk : (t.succ : ℕ) ≤ (tPos : ℕ)
       · rw [socTrajectory_eq_of_eq_before (P := P) (Q := Q) (k := t.succ) fun j hj => by
-          simp [Q, (Fin.lt_def.mpr (hj.trans_le hk)).ne]]; exact hP.2 t
+          simp [Q, (Fin.lt_def.mpr (hj.trans_le hk)).ne]]; exact hP2 t
       · have hzeroQ : ∀ j : Fin T, tPos ≤ j → Q j = 0 := fun j hj =>
           (eq_or_lt_of_le hj).elim (fun e => by simp [Q, e]) fun h => by simp [Q, h.ne', htail j h]
         rw [socTrajectory_const_on_zero_tail (lt_of_not_ge hk) hzeroQ,
           socTrajectory_eq_of_eq_before (P := P) (Q := Q) (k := tPos.castSucc) fun j hj => by
             simp [Q, (Fin.lt_def.mpr hj).ne]]
-        exact socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP.2 tPos.castSucc
+        exact socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP'.2 tPos.castSucc
   have hcost : marketCost η (fun _ => pConst) Q =
       marketCost η (fun _ => pConst) P - (P tPos / η) * pConst := by
     rw [marketCost_def, marketCost_def]
@@ -690,8 +700,10 @@ private lemma dropLastPosStep {bp : BatteryParams} (hbp : IsPhysicalBatteryParam
     rw [totalDegradation_def, totalDegradation_def]
     refine Finset.sum_lt_sum (fun t _ => hdeg_step t) ⟨tPos, Finset.mem_univ tPos, ?_⟩
     rw [show stepDegradation bp δ1C soc0 Q tPos = 0 by rw [stepDegradation_eq_mul]; simp [Q]]
-    exact stepDegradation_pos_of_ne_zero hbp hsm hsoc0 hP.2 htPos.ne'
-  exact ⟨hQfeas, hcost, Finset.sum_le_sum fun t _ => hdeg_step t, hcard, hstrict⟩
+    exact stepDegradation_pos_of_ne_zero hbp hsm hsoc0 hP'.2 htPos.ne'
+  refine ⟨hQfeas, hcost, ?_, hcard, hstrict⟩
+  rw [totalDegradation_def, totalDegradation_def]
+  exact Finset.sum_le_sum fun t _ => hdeg_step t
 
 private lemma cancelPosNegPair {bp : BatteryParams} (hbp : IsPhysicalBatteryParams bp)
     {δ1C : ℝ → ℝ} (hδ : MonotoneOn δ1C (Set.Icc 0 100))
@@ -760,23 +772,26 @@ private lemma cancelPosNegPair {bp : BatteryParams} (hbp : IsPhysicalBatteryPara
     have h2 := div_nonneg (mul_nonneg hm_pos.le hbp.deltaT_pos.le) hbp.nominalPower_pos.le
     exact ⟨by linarith [(show (P tPos - m) * bp.deltaT / bp.nominalPower =
       P tPos * bp.deltaT / bp.nominalPower - m * bp.deltaT / bp.nominalPower by ring)], by linarith⟩
+  have hP' := (mem_feasibleScheduleSet bp soc0 T P).mp hP
+  have hP1 := (isPowerFeasible_iff bp P).mp hP'.1
   have hQ_soc_mem : ∀ k : Fin (T + 1), socTrajectory bp soc0 Q k ∈ Set.Icc 0 100 := fun k => by
     rcases le_or_gt (k : ℕ) (tPos : ℕ) with hk1 | hk1
-    · rw [hQ_before k hk1]; exact socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP.2 k
+    · rw [hQ_before k hk1]; exact socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP'.2 k
     · rcases le_or_gt (k : ℕ) (tNeg : ℕ) with hk2 | hk2
       · obtain ⟨hlo, hhi⟩ := hQ_mid k hk1 hk2
-        exact ⟨(socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP.2 tPos.castSucc).1.trans hlo,
-          hhi.trans (socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP.2 tPos.succ).2⟩
-      · rw [hQ_after k hk2]; exact socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP.2 k
+        exact ⟨(socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP'.2 tPos.castSucc).1.trans hlo,
+          hhi.trans (socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP'.2 tPos.succ).2⟩
+      · rw [hQ_after k hk2]; exact socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP'.2 k
   have hQfeas : Q ∈ feasibleScheduleSet bp soc0 T := by
-    rw [mem_feasibleScheduleSet] at hP ⊢; refine ⟨fun t => ?_, fun t => hQ_soc_mem t.succ⟩
+    rw [mem_feasibleScheduleSet, isPowerFeasible_iff, isSocFeasible_iff]
+    refine ⟨fun t => ?_, fun t => hQ_soc_mem t.succ⟩
     by_cases h1 : t = tPos
-    · subst h1; simp only [Q, ↓reduceIte]; rw [abs_of_nonneg (sub_nonneg.mpr hm_le_pos)]
-      linarith [hP.1 t, abs_of_pos htPos]
+    · subst h1; simp only [Q, ↓reduceIte]
+      rw [abs_of_nonneg (sub_nonneg.mpr hm_le_pos)]; linarith [hP1 t, abs_of_pos htPos]
     · by_cases h2 : t = tNeg
-      · subst h2; simp only [Q, h1, ↓reduceIte]; rw [abs_of_nonpos (by linarith)]
-        linarith [hP.1 t, abs_of_neg htNeg]
-      · simp only [Q, h1, h2, ↓reduceIte]; exact hP.1 t
+      · subst h2; simp only [Q, h1, ↓reduceIte]
+        rw [abs_of_nonpos (by linarith)]; linarith [hP1 t, abs_of_neg htNeg]
+      · simp only [Q, h1, h2, ↓reduceIte]; exact hP1 t
   have hcost : marketCost η (fun _ => pConst) Q =
       marketCost η (fun _ => pConst) P - pConst * m * (1 / η - η) := by
     rw [marketCost_def, marketCost_def]
@@ -793,8 +808,8 @@ private lemma cancelPosNegPair {bp : BatteryParams} (hbp : IsPhysicalBatteryPara
       (η * (P tNeg + m) * pConst - η * P tNeg * pConst) = -(pConst * m * (1 / η - η)) by ring]
   have hdeg_step : ∀ t : Fin T,
       stepDegradation bp δ1C soc0 Q t ≤ stepDegradation bp δ1C soc0 P t := fun t => by
-    have hPp := socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP.2 t.castSucc
-    have hPs := socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP.2 t.succ
+    have hPp := socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP'.2 t.castSucc
+    have hPs := socTrajectory_mem_Icc_of_isSocFeasible hsoc0 hP'.2 t.succ
     have hQp := hQ_soc_mem t.castSucc; have hQs := hQ_soc_mem t.succ
     rcases lt_trichotomy t tPos with ht1 | ht1 | ht1
     · simp [stepDegradation_eq_mul, stepDeg1C_def, hQ_before t.castSucc (Fin.lt_def.mp ht1).le,
@@ -808,10 +823,11 @@ private lemma cancelPosNegPair {bp : BatteryParams} (hbp : IsPhysicalBatteryPara
       have hdeg1c := stepDeg1C_mono_subinterval hδ hPp hPs hQp hQs
         (by rw [hc, min_eq_left hPinc, min_eq_left (hc ▸ hms.1)])
         (by rw [max_eq_right hPinc, max_eq_right (hc ▸ hms.1)]; exact hms.2)
-      have hpsi : psiScaling (currentRate bp (Q tPos)) ≤ psiScaling (currentRate bp (P tPos)) :=
-        monotone_psiScaling (div_le_div_of_nonneg_right (by
-          simp only [Q, ↓reduceIte]; rw [abs_of_nonneg (sub_nonneg.mpr hm_le_pos), abs_of_pos htPos]
-          linarith) hbp.nominalPower_pos.le)
+      have hpsi : psiScaling (currentRate bp (Q tPos)) ≤ psiScaling (currentRate bp (P tPos)) := by
+        rw [currentRate_def, currentRate_def, ← BatteryParams.nominalPower_def]
+        refine monotone_psiScaling (div_le_div_of_nonneg_right ?_ hbp.nominalPower_pos.le)
+        simp only [Q, ↓reduceIte]
+        rw [abs_of_nonneg (sub_nonneg.mpr hm_le_pos), abs_of_pos htPos]; linarith
       rw [stepDegradation_eq_mul, stepDegradation_eq_mul]
       exact mul_le_mul hdeg1c hpsi (psiScaling_nonneg _) (stepDeg1C_nonneg _ _ _ _ _)
     · rcases lt_trichotomy t tNeg with ht2 | ht2 | ht2
@@ -832,10 +848,12 @@ private lemma cancelPosNegPair {bp : BatteryParams} (hbp : IsPhysicalBatteryPara
         have hdeg1c := stepDeg1C_mono_subinterval hδ hPp hPs hQp hQs
           (by rw [hs, min_eq_right hPdec, min_eq_right hQdec])
           (by rw [hs, max_eq_left hPdec, max_eq_left hQdec, hPcast]; exact hmp.2)
-        have hpsi : psiScaling (currentRate bp (Q tNeg)) ≤ psiScaling (currentRate bp (P tNeg)) :=
-          monotone_psiScaling (div_le_div_of_nonneg_right (by
-            simp only [Q, hlt.ne', ↓reduceIte]; rw [abs_of_nonpos (by linarith), abs_of_neg htNeg]
-            linarith) hbp.nominalPower_pos.le)
+        have hpsi :
+            psiScaling (currentRate bp (Q tNeg)) ≤ psiScaling (currentRate bp (P tNeg)) := by
+          rw [currentRate_def, currentRate_def, ← BatteryParams.nominalPower_def]
+          refine monotone_psiScaling (div_le_div_of_nonneg_right ?_ hbp.nominalPower_pos.le)
+          simp only [Q, hlt.ne', ↓reduceIte]
+          rw [abs_of_nonpos (by linarith), abs_of_neg htNeg]; linarith
         rw [stepDegradation_eq_mul, stepDegradation_eq_mul]
         exact mul_le_mul hdeg1c hpsi (psiScaling_nonneg _) (stepDeg1C_nonneg _ _ _ _ _)
       · simp [stepDegradation_eq_mul, stepDeg1C_def, hQ_after t.castSucc (Fin.lt_def.mp ht2),
@@ -869,11 +887,12 @@ private lemma cancelPosNegPair {bp : BatteryParams} (hbp : IsPhysicalBatteryPara
     rcases hzero_min with ⟨hz, hpz⟩ | ⟨hz, hpz⟩
     · exact ⟨tPos, Finset.mem_univ tPos, by
         rw [stepDegradation_eq_mul, hz, currentRate_zero, psiScaling_zero, mul_zero]
-        exact stepDegradation_pos_of_ne_zero hbp hsm hsoc0 hP.2 hpz⟩
+        exact stepDegradation_pos_of_ne_zero hbp hsm hsoc0 hP'.2 hpz⟩
     · exact ⟨tNeg, Finset.mem_univ tNeg, by
         rw [stepDegradation_eq_mul, hz, currentRate_zero, psiScaling_zero, mul_zero]
-        exact stepDegradation_pos_of_ne_zero hbp hsm hsoc0 hP.2 hpz⟩
-  exact ⟨hQfeas, hcost, Finset.sum_le_sum fun t _ => hdeg_step t, hcard, hstrict⟩
+        exact stepDegradation_pos_of_ne_zero hbp hsm hsoc0 hP'.2 hpz⟩
+  refine ⟨hQfeas, hcost, ?_, hcard, hstrict⟩
+  rw [totalDegradation_def, totalDegradation_def]; exact Finset.sum_le_sum fun t _ => hdeg_step t
 
 /-- Any feasible schedule `P` that charges (`0 < P t`) at some time step admits a feasible
 schedule `Q` with fewer nonzero steps that does not increase constant-price market cost or
@@ -1058,27 +1077,25 @@ theorem marketCost_const_eq_neg_discharge_iff {bp : BatteryParams}
   · rintro ⟨hnonpos, hlast⟩
     rw [marketCost_const_eq, (socTrajectory_last_eq_zero_iff hbp soc0 P).mp hlast,
       Finset.sum_eq_zero fun t _ => max_eq_right (hnonpos t)]; ring
-
 /-- Single-step full-discharge schedule discharging all initial SOC at step `0`. -/
 noncomputable def singleStepFullDischarge (bp : BatteryParams) (soc0 : ℝ) (T : ℕ) : Fin T → ℝ :=
   fun t => if (t : ℕ) = 0 then -(soc0 * bp.nominalPower / bp.deltaT) else 0
-
 lemma singleStepFullDischarge_def (bp : BatteryParams) (soc0 : ℝ) (T : ℕ) (t : Fin T) :
     singleStepFullDischarge bp soc0 T t =
-      if (t : ℕ) = 0 then -(soc0 * bp.nominalPower / bp.deltaT) else 0 := rfl
+      if (t : ℕ) = 0 then -(soc0 * bp.nominalPower / bp.deltaT) else 0 := by rfl
 lemma singleStepFullDischarge_nonpos {bp : BatteryParams} (hbp : IsPhysicalBatteryParams bp)
     {soc0 : ℝ} (hsoc0 : 0 ≤ soc0) (T : ℕ) (t : Fin T) :
     singleStepFullDischarge bp soc0 T t ≤ 0 := by
   rw [singleStepFullDischarge_def]; split_ifs
   · exact neg_nonpos.mpr (div_nonneg (mul_nonneg hsoc0 hbp.nominalPower_pos.le) hbp.deltaT_pos.le)
   · exact le_rfl
-
 /-- Feasibility of `singleStepFullDischarge` whenever `0 ≤ soc0 ≤ 100` and `soc0*V*I/ΔT ≤ pMax`. -/
 theorem isScheduleFeasible_singleStepFullDischarge {bp : BatteryParams}
     (hbp : IsPhysicalBatteryParams bp) {soc0 : ℝ} (hsoc0 : 0 ≤ soc0 ∧ soc0 ≤ 100)
     (hcap : soc0 * bp.nominalPower / bp.deltaT ≤ bp.pMax) (T : ℕ) :
     singleStepFullDischarge bp soc0 T ∈ feasibleScheduleSet bp soc0 T := by
-  rw [mem_feasibleScheduleSet]; refine ⟨fun t => ?_, fun t => ?_⟩
+  rw [mem_feasibleScheduleSet, isPowerFeasible_iff, isSocFeasible_iff]
+  refine ⟨fun t => ?_, fun t => ?_⟩
   · rw [singleStepFullDischarge_def]; split_ifs
     · rwa [abs_neg, abs_of_nonneg
         (div_nonneg (mul_nonneg hsoc0.1 hbp.nominalPower_pos.le) hbp.deltaT_pos.le)]
@@ -1094,7 +1111,6 @@ theorem isScheduleFeasible_singleStepFullDischarge {bp : BatteryParams}
     rw [show socTrajectory bp soc0 (singleStepFullDischarge bp soc0 T) t.succ = 0 by
       rw [socTrajectory_eq_add_sum_filter, hsum, ← BatteryParams.nominalPower_def]
       field_simp; ring]; norm_num
-
 /-- Terminal SOC under `singleStepFullDischarge` equals `0` for positive horizon `0 < T`. -/
 theorem socTrajectory_last_singleStepFullDischarge {bp : BatteryParams}
     (hbp : IsPhysicalBatteryParams bp) (soc0 : ℝ) {T : ℕ} (hT : 0 < T) :
@@ -1106,7 +1122,6 @@ theorem socTrajectory_last_singleStepFullDischarge {bp : BatteryParams}
       simp [singleStepFullDischarge_def, show (t : ℕ) ≠ 0 from fun h0 => ht (Fin.ext h0)])
       fun h => absurd (Finset.mem_univ t0) h]; simp [singleStepFullDischarge_def, t0]
   exact (socTrajectory_last_eq_zero_iff hbp soc0 _).mpr hsum
-
 /-- Market cost of `singleStepFullDischarge` under constant price `pConst`. -/
 theorem marketCost_singleStepFullDischarge {bp : BatteryParams}
     (hbp : IsPhysicalBatteryParams bp) {soc0 : ℝ} (hsoc0 : 0 ≤ soc0) (η pConst : ℝ) {T : ℕ}
@@ -1116,7 +1131,6 @@ theorem marketCost_singleStepFullDischarge {bp : BatteryParams}
   rw [marketCost_const_eq, (socTrajectory_last_eq_zero_iff hbp soc0 _).mp
     (socTrajectory_last_singleStepFullDischarge hbp soc0 hT),
     Finset.sum_eq_zero fun t _ => max_eq_right (singleStepFullDischarge_nonpos hbp hsoc0 T t)]; ring
-
 /-- `singleStepFullDischarge` minimizes `multiObjective` at `wC = 1` under constant `pConst ≥ 0`. -/
 theorem isMinOn_multiObjective_one_singleStepFullDischarge {bp : BatteryParams}
     (hbp : IsPhysicalBatteryParams bp) {δ1C : ℝ → ℝ} {soc0 : ℝ} (hsoc0 : 0 ≤ soc0 ∧ soc0 ≤ 100)
@@ -1128,13 +1142,11 @@ theorem isMinOn_multiObjective_one_singleStepFullDischarge {bp : BatteryParams}
   rw [multiObjective_one_weight, multiObjective_one_weight,
     marketCost_singleStepFullDischarge hbp hsoc0.1 η pConst hT]
   exact marketCost_const_ge_neg_discharge hbp hsoc0 hη0 hη1 hp hQ
-
 /-- Uniform full-discharge schedule discharging `(1 / T)` of the initial SOC per step. -/
 noncomputable def uniformFullDischarge (bp : BatteryParams) (soc0 : ℝ) (T : ℕ) : Fin T → ℝ :=
   fun _ => -(soc0 * bp.nominalPower / bp.deltaT) / T
-
 lemma uniformFullDischarge_def (bp : BatteryParams) (soc0 : ℝ) (T : ℕ) (t : Fin T) :
-    uniformFullDischarge bp soc0 T t = -(soc0 * bp.nominalPower / bp.deltaT) / T := rfl
+    uniformFullDischarge bp soc0 T t = -(soc0 * bp.nominalPower / bp.deltaT) / T := by rfl
 lemma uniformFullDischarge_nonpos {bp : BatteryParams} (hbp : IsPhysicalBatteryParams bp)
     {soc0 : ℝ} (hsoc0 : 0 ≤ soc0) (T : ℕ) (t : Fin T) :
     uniformFullDischarge bp soc0 T t ≤ 0 :=
@@ -1146,7 +1158,8 @@ theorem isScheduleFeasible_uniformFullDischarge {bp : BatteryParams}
     (hbp : IsPhysicalBatteryParams bp) {soc0 : ℝ} (hsoc0 : 0 ≤ soc0 ∧ soc0 ≤ 100)
     (T : ℕ) (hcap : soc0 * bp.nominalPower / bp.deltaT ≤ (T : ℝ) * bp.pMax) :
     uniformFullDischarge bp soc0 T ∈ feasibleScheduleSet bp soc0 T := by
-  rw [mem_feasibleScheduleSet]; refine ⟨fun t => ?_, fun t => ?_⟩
+  rw [mem_feasibleScheduleSet, isPowerFeasible_iff, isSocFeasible_iff]
+  refine ⟨fun t => ?_, fun t => ?_⟩
   · have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr (Nat.zero_lt_of_lt t.isLt)
     have hnn := div_nonneg (mul_nonneg hsoc0.1 hbp.nominalPower_pos.le) hbp.deltaT_pos.le
     rw [uniformFullDischarge_def, neg_div, abs_neg, abs_of_nonneg (div_nonneg hnn hTpos.le)]
@@ -1292,10 +1305,9 @@ section VariedPriceArbitrage
 sell/discharge `-q` at time `tSell` (`0` elsewhere). -/
 noncomputable def chargeAtThenDischarge {T : ℕ} (tBuy tSell : Fin T) (q : ℝ) : Fin T → ℝ :=
   fun t => (if t = tBuy then q else 0) + (if t = tSell then -q else 0)
-
 lemma chargeAtThenDischarge_def {T : ℕ} (tBuy tSell : Fin T) (q : ℝ) (t : Fin T) :
     chargeAtThenDischarge tBuy tSell q t =
-      (if t = tBuy then q else 0) + (if t = tSell then -q else 0) := rfl
+      (if t = tBuy then q else 0) + (if t = tSell then -q else 0) := by rfl
 lemma chargeAtThenDischarge_buy {T : ℕ} {tBuy tSell : Fin T} (hne : tBuy ≠ tSell) (q : ℝ) :
     chargeAtThenDischarge tBuy tSell q tBuy = q := by simp [chargeAtThenDischarge_def, hne]
 lemma chargeAtThenDischarge_sell {T : ℕ} {tBuy tSell : Fin T} (hne : tBuy ≠ tSell) (q : ℝ) :
@@ -1304,12 +1316,10 @@ lemma chargeAtThenDischarge_sell {T : ℕ} {tBuy tSell : Fin T} (hne : tBuy ≠ 
 lemma chargeAtThenDischarge_of_ne {T : ℕ} {tBuy tSell t : Fin T} (h1 : t ≠ tBuy) (h2 : t ≠ tSell)
     (q : ℝ) : chargeAtThenDischarge tBuy tSell q t = 0 := by
   simp [chargeAtThenDischarge_def, h1, h2]
-
 /-- Net energy balance of any charge-then-discharge cycle is zero. -/
 theorem sum_chargeAtThenDischarge {T : ℕ} (tBuy tSell : Fin T) (q : ℝ) :
     ∑ t : Fin T, chargeAtThenDischarge tBuy tSell q t = 0 := by
   simp [chargeAtThenDischarge_def, Finset.sum_add_distrib]
-
 /-- Closed-form SOC trajectory of `chargeAtThenDischarge tBuy tSell q` when `tBuy < tSell`: it
 stays at `soc0 + q * ΔT / (V_nom * I_{1C})` on `(tBuy, tSell]` and equals `soc0` elsewhere. -/
 theorem socTrajectory_chargeAtThenDischarge (bp : BatteryParams) (soc0 : ℝ) {T : ℕ}
@@ -1317,7 +1327,7 @@ theorem socTrajectory_chargeAtThenDischarge (bp : BatteryParams) (soc0 : ℝ) {T
     socTrajectory bp soc0 (chargeAtThenDischarge tBuy tSell q) k =
       if (tBuy : ℕ) < (k : ℕ) ∧ (k : ℕ) ≤ (tSell : ℕ) then
         soc0 + q * bp.deltaT / bp.nominalPower else soc0 := by
-  rw [socTrajectory_eq_add_sum_filter, ← BatteryParams.nominalPower_def]
+  rw [socTrajectory_eq_add_sum_filter bp, ← BatteryParams.nominalPower_def]
   have hsum : ∑ j ∈ Finset.univ.filter (fun j : Fin T => (j : ℕ) < (k : ℕ)),
       chargeAtThenDischarge tBuy tSell q j =
       if (tBuy : ℕ) < (k : ℕ) ∧ (k : ℕ) ≤ (tSell : ℕ) then q else 0 := by
@@ -1334,7 +1344,8 @@ theorem isScheduleFeasible_chargeAtThenDischarge {bp : BatteryParams}
     {tBuy tSell : Fin T} (hlt : tBuy < tSell) {q : ℝ} (hq0 : 0 ≤ q) (hqmax : q ≤ bp.pMax)
     (hsoc100 : soc0 + q * bp.deltaT / bp.nominalPower ≤ 100) :
     chargeAtThenDischarge tBuy tSell q ∈ feasibleScheduleSet bp soc0 T := by
-  rw [mem_feasibleScheduleSet]; refine ⟨fun t => ?_, fun t => ?_⟩
+  rw [mem_feasibleScheduleSet, isPowerFeasible_iff, isSocFeasible_iff]
+  refine ⟨fun t => ?_, fun t => ?_⟩
   · by_cases h1 : t = tBuy
     · subst h1; rwa [chargeAtThenDischarge_buy hlt.ne q, abs_of_nonneg hq0]
     · by_cases h2 : t = tSell
@@ -1360,7 +1371,6 @@ theorem marketCost_chargeAtThenDischarge (η : ℝ) {T : ℕ} (prices : Fin T �
     (fun h => by rw [← h, neg_zero, stepMarketPower_zero, mul_zero])
     fun h => stepMarketPower_of_neg η (neg_lt_zero.mpr h)
   rw [hneg]; ring
-
 /-- Exact arbitrage profitability threshold: for `0 < η`, `0 < q`, and `tBuy ≠ tSell`,
 `chargeAtThenDischarge tBuy tSell q` yields strictly negative market cost (net revenue) if and
 only if `prices tBuy < η ^ 2 * prices tSell`. -/
@@ -1410,7 +1420,7 @@ theorem multiObjective_chargeAtThenDischarge_lt_zero (bp : BatteryParams) (δ1C 
     (hgain : (1 - wC) * totalDegradation bp δ1C soc0 (chargeAtThenDischarge tBuy tSell q) <
       wC * q * (η * prices tSell - prices tBuy / η)) :
     multiObjective bp δ1C soc0 η wC prices (chargeAtThenDischarge tBuy tSell q) < 0 := by
-  rw [multiObjective_def, marketCost_chargeAtThenDischarge η prices hne hq]; linarith
+  rw [multiObjective_def bp, marketCost_chargeAtThenDischarge η prices hne hq]; linarith
 
 /-- Under `hgain` and feasibility of `chargeAtThenDischarge tBuy tSell q`, the idle schedule `0`
 is not optimal. -/
@@ -1464,7 +1474,8 @@ theorem sonyUS18650V3_varied_price_arbitrage_witness :
           hbp.nominalPower_pos.le]))
     have hpsi : psiScaling (currentRate bp 5) ≤ 1 := by
       have hlt1 : currentRate bp 5 < 1 := by
-        simpa [currentRate_def, bp] using sonyUS18650V3Params_maxCurrentRate_lt_one
+        simpa [currentRate_def, bp, BatteryParams.nominalPower_def] using
+          sonyUS18650V3Params_maxCurrentRate_lt_one
       exact (psiScaling_eq_of_mem_Icc (currentRate_nonneg hbp 5) hlt1.le).symm ▸ hlt1.le
     rw [abs_of_nonneg hnn]
     calc 2 * ((benchmarkCumDeg1C (0 + 5 * bp.deltaT / bp.nominalPower) - benchmarkCumDeg1C 0) *

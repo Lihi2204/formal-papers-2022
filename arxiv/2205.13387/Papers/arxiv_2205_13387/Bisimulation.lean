@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Litan Kumar Das, Kumar Sankar Ray, Prakash
-   Chandra Mali, "Coalgebraic Fuzzy geometric logic", arXiv:2205.13387,
+   Chandra Mali, "Coalgebraic Fuzzy geometric logic", arXiv:2205.13387v1,
    https://arxiv.org/abs/2205.13387. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,40 +21,39 @@ import Mathlib.Order.CompleteBooleanAlgebra
 
 This module formalizes Section 5 (Bisimulations for Fuzzy geometric models) of Litan Kumar Das,
 Kumar Sankar Ray, and Prakash Chandra Mali, *Coalgebraic Fuzzy geometric logic*
-(`arXiv:2205.13387`, `main.tex` lines 619–726), together with the Conclusion corollary on sober
+(`arXiv:2205.13387v1`, `main.tex` lines 619–726), together with the Conclusion corollary on sober
 models (`main.tex` line 733) and concrete non-degenerate intended-domain witnesses confirming
 joint satisfiability of the main theorem hypotheses.
 
 ## Main definitions
 
 * `relImage`, `relPreimage`, `fuzzyRelImage`, `fuzzyRelPreimage`: crisp and fuzzy direct/inverse
-  images under a binary relation `R` (`main.tex` Definition `\label{21}` and lines 627–628).
+  images under a binary relation `R` (`main.tex` Definition 38 and lines 627–628).
 * `IsAczelMendlerBisim`: Aczel–Mendler bisimulation between fuzzy geometric models
-  (`main.tex` Definition `\label{22}`).
+  (`main.tex` Definition 39).
 * `IsRelCoherent`: `R`-coherent pairs of fuzzy sets (`main.tex` lines 646–648).
 * `IsSigmaBisim`, `SigmaBisimilar`, `SoberModel.IsSigmaBisim`, `SoberModel.SigmaBisimilar`:
-  `Σ`-bisimulations and `Σ`-bisimilarity (`main.tex` Definition `\label{23}`).
+  `Σ`-bisimulations and `Σ`-bisimilarity (`main.tex` Definition 41).
 * `crispDiscreteSpace`, `crispDiscreteBool`, `idSoberSignature`, `flipFlopModel`: non-degenerate
   intended-domain sober fuzzy spaces, characteristic monotone signature for `𝟭 SFuzzyTop`, and a
   two-state flip-flop model with small global Lindenbaum–Tarski quotient.
 
 ## Main results
 
-* `isRelCoherent_iff_preimage_eq`: **Lemma 2** (`main.tex` unlabelled Lemma, lines 659–672),
+* `isRelCoherent_iff_preimage_eq`: **Lemma 2** (`main.tex` lines 659–672),
   `(μ, η)` is `R`-coherent iff `π₁⁻¹(μ) = π₂⁻¹(η)`.
-* `sigmaBisimilar_implies_modalEquiv`: **Corollary 2** (`main.tex` Corollary `\label{24}`),
+* `sigmaBisimilar_implies_modalEquiv`: **Corollary 2** (`main.tex` lines 675–683),
   `Σ`-bisimilarity implies modal equivalence.
-* `aczelMendlerBisim_is_sigmaBisim`: **Corollary 3** (`main.tex` Corollary `\label{25}`), every
+* `aczelMendlerBisim_is_sigmaBisim`: **Corollary 3** (`main.tex` lines 684–717), every
   Aczel–Mendler bisimulation is a `Σ`-bisimulation (proved without needing monotonicity,
   generalizing the source statement).
 * `iSup_sigmaBisim_is_sigmaBisim` & `sUnion_self_sigmaBisim_is_sigmaBisim`: **Theorem 4**
-  (`main.tex` Theorem `\label{26}`), the union of all `Σ`-bisimulations on a model is a
-  `Σ`-bisimulation.
+  (`main.tex` lines 718–724), the union of all `Σ`-bisimulations on a model is a `Σ`-bisimulation.
 * `sober_sigmaBisimilar_implies_behavEquiv`: Conclusion corollary (`main.tex` line 733), for an
   endofunctor on **SFuzzy-Top** with a characteristic signature, `Σ`-bisimilarity implies
   behavioural equivalence.
 * `id_finalModel_nonvacuity`: concrete non-degenerate witness that the repaired **Theorem 2**
-  (`finalModel_isTerminal`) is jointly inhabited on `𝟭 SFuzzyTop` with a 2-state flip-flop model.
+  (`finalModelIsTerminal`) is jointly inhabited on `𝟭 SFuzzyTop` with a 2-state flip-flop model.
 -/
 
 public section
@@ -65,16 +64,16 @@ open CategoryTheory unitInterval
 
 universe u
 
-/-! ### Relational direct and inverse images (`main.tex` Def `\label{21}`, lines 622–628) -/
+/-! ### Relational direct and inverse images (`main.tex` Definition 38, lines 622–628) -/
 
 /-- Direct image `R[E] = { d' | ∃ e ∈ E, R e d' }` of a crisp subset `E` under a relation `R`
-(`main.tex` Definition `\label{21}`). -/
+(`main.tex` Definition 38). -/
 @[expose]
 public def relImage {F F' : Type u} (R : F → F' → Prop) (E : Set F) : Set F' :=
   { d' | ∃ e ∈ E, R e d' }
 
 /-- Inverse image `R⁻¹[E'] = { d | ∃ e' ∈ E', R d e' }` of a crisp subset `E'` under `R`
-(`main.tex` Definition `\label{21}`). -/
+(`main.tex` Definition 38). -/
 @[expose]
 public def relPreimage {F F' : Type u} (R : F → F' → Prop) (E' : Set F') : Set F :=
   { d | ∃ e' ∈ E', R d e' }
@@ -133,7 +132,7 @@ theorem directImage_relFst_preimage_relSnd {X Y : FuzzyTop.{u}} (R : X → Y →
 
 /-! ### Aczel–Mendler bisimulations, `R`-coherence, and `Σ`-bisimulations -/
 
-/-- Aczel–Mendler bisimulation between fuzzy geometric models (`main.tex` Definition `\label{22}`,
+/-- Aczel–Mendler bisimulation between fuzzy geometric models (`main.tex` Definition 39,
 lines 630–643). -/
 @[expose]
 public def IsAczelMendlerBisim {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
@@ -148,7 +147,7 @@ public def IsRelCoherent {B B' : Type u} (R : B → B' → Prop)
     (r₁ : FuzzySet B) (r₂ : FuzzySet B') : Prop :=
   fuzzyRelImage R r₁ ≤ r₂ ∧ fuzzyRelPreimage R r₂ ≤ r₁
 
-/-- `Σ`-bisimulation between fuzzy geometric models (`main.tex` Definition `\label{23}`, lines
+/-- `Σ`-bisimulation between fuzzy geometric models (`main.tex` Definition 41, lines
 650–657). -/
 @[expose]
 public def IsSigmaBisim {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
@@ -170,7 +169,7 @@ public def SigmaBisimilar {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
     (b₁ : B₁.carrier) (b₂ : B₂.carrier) : Prop :=
   ∃ R : B₁.carrier → B₂.carrier → Prop, IsSigmaBisim sig B₁ B₂ R ∧ R b₁ b₂
 
-/-- **Lemma 2** (`main.tex` unlabelled Lemma, lines 659–672): for a relation `R ⊆ B₁ × B₂`
+/-- **Lemma 2** (`main.tex` lines 659–672): for a relation `R ⊆ B₁ × B₂`
 equipped with the subspace fuzzy topology, a pair of fuzzy open sets `(μ, η)` is `R`-coherent
 if and only if `π₁⁻¹(μ) = π₂⁻¹(η)`. -/
 theorem isRelCoherent_iff_preimage_eq {B₁ B₂ : FuzzyTop.{u}} (R : B₁ → B₂ → Prop)
@@ -239,8 +238,7 @@ private theorem isSigmaBisim_preserves_grade {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}}
         exact isSigmaBisim_preserves_grade sig hR (args i) p.1.1 p.1.2 p.2
       exact (hR b₁ b₂ hb).2 op (fun i ↦ B₁.eval sig (args i)) (fun i ↦ B₂.eval sig (args i)) hcoh
 
-/-- **Corollary 2** (`main.tex` Corollary `\label{24}`, lines 675–683): `Σ`-bisimilarity implies
-modal equivalence. -/
+/-- **Corollary 2** (`main.tex` lines 675–683): `Σ`-bisimilarity implies modal equivalence. -/
 theorem sigmaBisimilar_implies_modalEquiv {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
     (sig : ModalSignature T) {B₁ B₂ : FuzzyGeometricModel T Φ}
     {b₁ : B₁.carrier} {b₂ : B₂.carrier} (h : SigmaBisimilar sig b₁ b₂) :
@@ -249,7 +247,7 @@ theorem sigmaBisimilar_implies_modalEquiv {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {�
   intro α
   exact isSigmaBisim_preserves_grade sig hR α b₁ b₂ hb
 
-/-- **Corollary 3** (`main.tex` Corollary `\label{25}`, lines 684–717): every Aczel–Mendler
+/-- **Corollary 3** (`main.tex` lines 684–717): every Aczel–Mendler
 bisimulation is a `Σ`-bisimulation. Because `R`-coherence of `(μᵢ, ηᵢ)` already yields exact
 equality `π₁⁻¹(μᵢ) = π₂⁻¹(ηᵢ)` by Lemma 2, monotonicity of `sig` is not even needed, so this
 strictly generalizes Corollary 3. -/
@@ -295,7 +293,7 @@ theorem iSup_sigmaBisim_is_sigmaBisim {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : 
   exact ⟨le_trans (fuzzyRelImage_mono_rel hsub (μ i).val) (hcoh i).1,
          le_trans (fuzzyRelPreimage_mono_rel hsub (η i).val) (hcoh i).2⟩
 
-/-- **Theorem 4** (`main.tex` Theorem `\label{26}`, lines 718–724): for a fuzzy geometric model
+/-- **Theorem 4** (`main.tex` lines 718–724): for a fuzzy geometric model
 `B`, the union `R' = ⋃ { R | R is a Σ-bisimulation from B to B }` is a `Σ`-bisimulation from
 `B` to itself. -/
 theorem sUnion_self_sigmaBisim_is_sigmaBisim {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
@@ -590,7 +588,7 @@ private theorem eval_id_eq_lift {Φ : Type u} (B : SoberModel (𝟭 SFuzzyTop.{u
 
 /-- For `T = 𝟭 SFuzzyTop` and `sig = idSoberSignature`, the global Lindenbaum–Tarski quotient
 is `Small.{u}` for every `Φ : Type u`, giving a concrete non-degenerate family of instances where
-repaired **Theorem 2** (`finalModel_isTerminal`) applies. -/
+repaired **Theorem 2** (`finalModelIsTerminal`) applies. -/
 theorem small_globalFormulaQuotient_id (Φ : Type u) :
     Small.{u} (GlobalFormulaQuotient (𝟭 SFuzzyTop.{u}) idSoberSignature Φ) := by
   let S : Set (FreeFrame (ULift.{u} ℕ × Φ)) := Set.range (idFormulaToFree Φ)
@@ -613,33 +611,33 @@ theorem small_globalFormulaQuotient_id (Φ : Type u) :
 /-- Concrete non-degenerate 2-state flip-flop sober model on `crispDiscreteBool` with
 transition `Bool.not` and nontrivial valuation separating the two states. -/
 @[expose]
-public def flipFlopModel : SoberModel (𝟭 SFuzzyTop.{u}) (ULift.{u} PUnit) where
+public def flipFlopModel : SoberModel (𝟭 SFuzzyTop.{u}) (ULift.{u} ℕ) where
   carrier := crispDiscreteBool.{u}
   str := ObjectProperty.homMk
     { toFun := fun b ↦ ⟨!b.down⟩
       continuous := fun g hg x ↦ hg ⟨!x.down⟩ }
   val _ := ⟨fun b ↦ if b.down then ⊤ else ⊥, fun b ↦ by cases b.down <;> simp⟩
 
-/-- Joint non-vacuity witness for the repaired **Theorem 2** (`finalModel_isTerminal`): the final
+/-- Joint non-vacuity witness for the repaired **Theorem 2** (`finalModelIsTerminal`): the final
 model for `𝟭 SFuzzyTop` exists, is terminal, and distinguishes the two states `true ≠ false` of
 `flipFlopModel` via the unique final morphism. -/
 theorem id_finalModel_nonvacuity :
-    ((finalModel_isTerminal (𝟭 SFuzzyTop.{u}) idSoberSignature (ULift.{u} PUnit)
+    ((finalModelIsTerminal (𝟭 SFuzzyTop.{u}) idSoberSignature (ULift.{u} ℕ)
         idSoberSignature_isCharacteristic.{u}
-        (small_globalFormulaQuotient_id (ULift.{u} PUnit))).from flipFlopModel).toHom.hom.toFun
+        (small_globalFormulaQuotient_id (ULift.{u} ℕ))).from flipFlopModel).toHom.hom.toFun
         ⟨true⟩ ≠
-      ((finalModel_isTerminal (𝟭 SFuzzyTop.{u}) idSoberSignature (ULift.{u} PUnit)
+      ((finalModelIsTerminal (𝟭 SFuzzyTop.{u}) idSoberSignature (ULift.{u} ℕ)
         idSoberSignature_isCharacteristic.{u}
-        (small_globalFormulaQuotient_id (ULift.{u} PUnit))).from flipFlopModel).toHom.hom.toFun
+        (small_globalFormulaQuotient_id (ULift.{u} ℕ))).from flipFlopModel).toHom.hom.toFun
         ⟨false⟩ := by
   intro heq
-  let hTerm := finalModel_isTerminal (𝟭 SFuzzyTop.{u}) idSoberSignature (ULift.{u} PUnit)
-    idSoberSignature_isCharacteristic.{u} (small_globalFormulaQuotient_id (ULift.{u} PUnit))
+  let hTerm := finalModelIsTerminal (𝟭 SFuzzyTop.{u}) idSoberSignature (ULift.{u} ℕ)
+    idSoberSignature_isCharacteristic.{u} (small_globalFormulaQuotient_id (ULift.{u} ℕ))
   have hMod : SoberModel.ModalEquiv idSoberSignature (M₁ := flipFlopModel) (M₂ := flipFlopModel)
       ⟨true⟩ ⟨false⟩ :=
     SoberModel.behavEquiv_implies_modalEquiv idSoberSignature
       ⟨_, hTerm.from flipFlopModel, hTerm.from flipFlopModel, heq⟩
-  have hp := hMod (.var ⟨PUnit.unit⟩)
+  have hp := hMod (.var ⟨0⟩)
   change (1 : I) = 0 at hp
   exact one_ne_zero hp
 

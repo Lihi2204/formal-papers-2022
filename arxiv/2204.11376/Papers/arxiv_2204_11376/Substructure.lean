@@ -94,8 +94,8 @@ theorem IsSubstructure.antisymm {M' M : KripkeStructure U AP}
   · exact hS
   · rw [h₁.init_eq, hS]
     exact Set.inter_eq_left.mpr M.init_subset
-  · funext s t
-    exact propext ⟨fun h ↦ h₁.rel_subset h, fun h ↦ h₂.rel_subset h⟩
+  · ext ⟨s, t⟩
+    exact ⟨fun h ↦ h₁.rel_subset h, fun h ↦ h₂.rel_subset h⟩
   · funext s
     by_cases hs : s ∈ M'.states
     · exact h₁.label_eq hs
@@ -116,21 +116,27 @@ structure Substructure {U : Type u} {AP : Type v} (M : KripkeStructure U AP) whe
   /-- Inclusion `N_S ⊆ M_S`. -/
   states_subset : states ⊆ M.states
   /-- Transition relation `N_T ⊆ M_T ∩ (N_S × N_S)`. -/
-  rel : U → U → Prop
+  edges : Set (U × U)
   /-- Every transition of `N` is a transition of `M`. -/
-  rel_subset : ∀ ⦃s t⦄, rel s t → M.rel s t
+  rel_subset : ∀ ⦃s t⦄, (s, t) ∈ edges → M.rel s t
   /-- Every transition of `N` starts in `N_S`. -/
-  rel_left : ∀ ⦃s t⦄, rel s t → s ∈ states
+  rel_left : ∀ ⦃s t⦄, (s, t) ∈ edges → s ∈ states
   /-- Every transition of `N` ends in `N_S`. -/
-  rel_right : ∀ ⦃s t⦄, rel s t → t ∈ states
+  rel_right : ∀ ⦃s t⦄, (s, t) ∈ edges → t ∈ states
   /-- Totality: every state in `N_S` has an outgoing transition in `N_T`. -/
-  total : ∀ ⦃s⦄, s ∈ states → ∃ t ∈ states, rel s t
+  total : ∀ ⦃s⦄, s ∈ states → ∃ t ∈ states, (s, t) ∈ edges
   /-- Every nonempty substructure contains at least one initial state of `M`. -/
   nonempty_init : states.Nonempty → (M.init ∩ states).Nonempty
 
 namespace Substructure
 
 variable {U : Type u} {AP : Type v} {M : KripkeStructure U AP}
+
+/-- Binary transition relation predicate `N.rel s t ↔ (s, t) ∈ N.edges`. -/
+@[expose] def rel (N : Substructure M) (s t : U) : Prop := (s, t) ∈ N.edges
+
+@[simp] theorem mem_edges_iff (N : Substructure M) (s t : U) :
+    (s, t) ∈ N.edges ↔ N.rel s t := by rfl
 
 /-- The initial state set `N_{S₀} = M_{S₀} ∩ N_S` of a substructure `N`. -/
 def init (N : Substructure M) : Set U :=
@@ -163,7 +169,7 @@ def toKripkeStructure (N : Substructure M) (hN : N.states.Nonempty) : KripkeStru
   init := N.init
   init_subset := Set.inter_subset_right
   init_nonempty := N.nonempty_init hN
-  rel := N.rel
+  edges := N.edges
   rel_left := N.rel_left
   rel_right := N.rel_right
   label := N.label
@@ -196,7 +202,7 @@ def ofIsSubstructure {M' : KripkeStructure U AP} (h : M'.IsSubstructure M) :
     Substructure M where
   states := M'.states
   states_subset := h.states_subset
-  rel := M'.rel
+  edges := M'.edges
   rel_subset := h.rel_subset
   rel_left := M'.rel_left
   rel_right := M'.rel_right
@@ -216,7 +222,7 @@ theorem toKripkeStructure_ofIsSubstructure {M' : KripkeStructure U AP}
   apply KripkeStructure.ext
   · exact ofIsSubstructure_states h
   · exact h.init_eq.symm
-  · exact ofIsSubstructure_rel h
+  · exact (KripkeStructure.edges_eq_iff).2 (ofIsSubstructure_rel h)
   · funext s
     by_cases hs : s ∈ M'.states
     · rw [toKripkeStructure_label_of_mem _ ((ofIsSubstructure_states h).symm ▸ hs), h.label_eq hs]
@@ -225,13 +231,14 @@ theorem toKripkeStructure_ofIsSubstructure {M' : KripkeStructure U AP}
 
 theorem ofIsSubstructure_toKripkeStructure (N : Substructure M) (hN : N.states.Nonempty) :
     ofIsSubstructure (N.toKripkeStructure_isSubstructure hN) = N := by
+  cases N
   ext <;> rfl
 
 /-- The empty substructure `⊥` of `M` (Section 4, L590). -/
 def empty (M : KripkeStructure U AP) : Substructure M where
   states := ∅
   states_subset := Set.empty_subset _
-  rel := fun _ _ ↦ False
+  edges := ∅
   rel_subset := fun _ _ h ↦ False.elim h
   rel_left := fun _ _ h ↦ False.elim h
   rel_right := fun _ _ h ↦ False.elim h
@@ -242,7 +249,7 @@ def empty (M : KripkeStructure U AP) : Substructure M where
 def whole (M : KripkeStructure U AP) : Substructure M where
   states := M.states
   states_subset := Set.Subset.rfl
-  rel := M.rel
+  edges := M.edges
   rel_subset := fun _ _ h ↦ h
   rel_left := M.rel_left
   rel_right := M.rel_right
@@ -255,7 +262,7 @@ def whole (M : KripkeStructure U AP) : Substructure M where
 def union (N₁ N₂ : Substructure M) : Substructure M where
   states := N₁.states ∪ N₂.states
   states_subset := Set.union_subset N₁.states_subset N₂.states_subset
-  rel := fun s t ↦ N₁.rel s t ∨ N₂.rel s t
+  edges := N₁.edges ∪ N₂.edges
   rel_subset := fun _ _ h ↦ h.elim (fun h₁ ↦ N₁.rel_subset h₁) (fun h₂ ↦ N₂.rel_subset h₂)
   rel_left := fun _ _ h ↦ h.elim (fun h₁ ↦ Or.inl (N₁.rel_left h₁))
     (fun h₂ ↦ Or.inr (N₂.rel_left h₂))
@@ -276,7 +283,7 @@ def union (N₁ N₂ : Substructure M) : Substructure M where
 def sSupSubstructure (X : Set (Substructure M)) : Substructure M where
   states := ⋃ N ∈ X, N.states
   states_subset := Set.iUnion₂_subset fun N _ ↦ N.states_subset
-  rel := fun s t ↦ ∃ N ∈ X, N.rel s t
+  edges := { p | ∃ N ∈ X, N.rel p.1 p.2 }
   rel_subset := fun _ _ ⟨N, _, hr⟩ ↦ N.rel_subset hr
   rel_left := fun _ _ ⟨N, hN, hr⟩ ↦ Set.mem_biUnion hN (N.rel_left hr)
   rel_right := fun _ _ ⟨N, hN, hr⟩ ↦ Set.mem_biUnion hN (N.rel_right hr)
@@ -298,8 +305,8 @@ instance instCompleteLattice : CompleteLattice (Substructure M) where
   le_antisymm _ _ h₁ h₂ := by
     apply Substructure.ext
     · exact Set.Subset.antisymm h₁.1 h₂.1
-    · funext s t
-      exact propext ⟨fun h ↦ h₁.2 h, fun h ↦ h₂.2 h⟩
+    · ext ⟨s, t⟩
+      exact ⟨fun h ↦ h₁.2 h, fun h ↦ h₂.2 h⟩
   sup := union
   le_sup_left _ _ := by exact ⟨Set.subset_union_left, fun _ _ h ↦ Or.inl h⟩
   le_sup_right _ _ := by exact ⟨Set.subset_union_right, fun _ _ h ↦ Or.inr h⟩

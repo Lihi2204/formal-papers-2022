@@ -43,7 +43,7 @@ Euler, Crank–Nicolson), and strict row diagonal dominance and invertibility of
 ## Source correspondence
 
 * `revision_1.tex` (`arXiv:2209.02873v1`), Section 2:
-  `\label{eq:oned_fully_discrete_compact1_v}`, and diagonal dominance of `X` (line 210).
+  Eq. (11), and diagonal dominance of `X` (line 210).
 
 ## Formalization Notes
 
@@ -247,8 +247,9 @@ private lemma compactMatX_mulVec_interiorGridVec (P : CompactConvDiffPDE) (N : �
       P.pCoeff N dv (k.1 + 1) * u k.1 + P.qCoeff N dv (k.1 + 1) * u (k.1 + 1) +
         P.rCoeff N dv (k.1 + 1) * u (k.1 + 2) -
         (if k.1 = 0 then P.pCoeff N dv 1 * u 0 else 0) -
-        (if k.1 + 1 = N - 1 then P.rCoeff N dv (N - 1) * u N else 0) :=
-  tridiagonalMatrix_mulVec_interiorGridVec_shift _ _ _ N u k
+        (if k.1 + 1 = N - 1 then P.rCoeff N dv (N - 1) * u N else 0) := by
+  rw [CompactConvDiffPDE.compactMatX_def]
+  exact tridiagonalMatrix_mulVec_interiorGridVec_shift _ _ _ N u k
 
 private lemma compactMatY_mulVec_interiorGridVec (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ)
     (u : ℕ → ℝ) (k : Fin (N - 1)) :
@@ -256,8 +257,9 @@ private lemma compactMatY_mulVec_interiorGridVec (P : CompactConvDiffPDE) (N : �
       P.lCoeff N (k.1 + 1) * u k.1 + P.mCoeff N (k.1 + 1) * u (k.1 + 1) +
         P.nCoeff N (k.1 + 1) * u (k.1 + 2) -
         (if k.1 = 0 then P.lCoeff N 1 * u 0 else 0) -
-        (if k.1 + 1 = N - 1 then P.nCoeff N (N - 1) * u N else 0) :=
-  tridiagonalMatrix_mulVec_interiorGridVec_shift _ _ _ N u k
+        (if k.1 + 1 = N - 1 then P.nCoeff N (N - 1) * u N else 0) := by
+  rw [CompactConvDiffPDE.compactMatY_def]
+  exact tridiagonalMatrix_mulVec_interiorGridVec_shift _ _ _ N u k
 
 private lemma stencil_row_eq_coeffs (P : CompactConvDiffPDE) {N : ℕ} (hN : 0 < N)
     {dv : ℝ} (hdv : dv ≠ 0) (θ : ℝ) (uPrev uNext : ℕ → ℝ) (i : ℕ) :

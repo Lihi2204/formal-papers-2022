@@ -35,17 +35,17 @@ This module proves genuine deterministic polynomial-time computability
 constructed in `IntMatrix.lean`, `SaddleSolver.lean`, `SaddleBridge.lean`, `Descent.lean`, and
 `Algorithm.lean`, and establishes the paper's headline polynomial-time theorems:
 
-* `Papers.arxiv_2204_11525.runDescentPairs` & `Papers.arxiv_2204_11525.theorem_descent_phase`:
-  Lemma 1 (`main.tex:206–208`) — polynomial-time Descent Phase producing a certified stationary
-  profile and dual best-response strategies `(x_s, y_s, w, z)`.
+* `Papers.arxiv_2204_11525.runDescentPairs`, `Papers.arxiv_2204_11525.theorem_descent_phase`, and
+  `Papers.arxiv_2204_11525.theorem_descent_phase_for`: Lemma 1 (`main.tex:206–208`) —
+  polynomial-time Descent Phase producing a certified stationary profile and dual strategies.
 * `Papers.arxiv_2204_11525.computableInPolyTime_computeApproxNash` &
   `Papers.arxiv_2204_11525.theorem_main_uniform`: uniform polynomial-time algorithm computing a
   `(1/3 + 1/(k + 1))`-approximate Nash equilibrium in `poly(|c|, k)` time.
-* `Papers.arxiv_2204_11525.theorem_main`: Main Theorem (`main.tex:425–427`) — for every rational
+* `Papers.arxiv_2204_11525.theorem_main`: Main Theorem (`main.tex:425–427`) — for every real
   `δ > 0`, there is a polynomial-time MultiTape Turing-machine computable function producing a
   `(1/3 + δ)`-approximate Nash equilibrium on every normalized bimatrix game.
-* `Papers.arxiv_2204_11525.theorem_TS08`: Theorem 1 / TS08 (`main.tex:278–280`) — polynomial-time
-  computation of a `(0.3393 + δ)`-approximate Nash equilibrium.
+* `Papers.arxiv_2204_11525.theorem_TS08`: Theorem 1 / TS08 (`main.tex:278–280`) — for every real
+  `δ > 0`, polynomial-time computation of a `(0.3393 + δ)`-approximate Nash equilibrium.
 
 All proofs rest strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -1307,16 +1307,13 @@ private lemma poly_improvedStrategyScaled' {α : Type} {encIn : α ↪ List Bool
 
 /-- Executable Descent Phase returning rational strategy pairs `((x_s, y_s), (w, z))` for
 Lemma 1 (`main.tex:206–208`), using only canonical upstream `StrategyPair` outputs. -/
-@[expose] def runDescentPairs (k : ℕ) (c : BimatrixCode) : StrategyPair × StrategyPair :=
+@[expose, nolint defsWithUnderscore] def runDescentPairs (k : ℕ) (c : BimatrixCode) :
+    StrategyPair × StrategyPair :=
   if isNormalizedB c then
-    let st := runDescent k c
-    let L := descentGridL c (k + 3)
-    ({ x := (⟨st.xNum, L⟩ : ScaledStrat).toRatList
-       y := (⟨st.yNum, L⟩ : ScaledStrat).toRatList },
-     { x := (extractRowDual c st).toRatList
-       y := (extractColDual c st).toRatList })
-  else
-    ({ x := [], y := [] }, { x := [], y := [] })
+    let st := runDescent k c; let L := descentGridL c (k + 3)
+    (⟨(⟨st.xNum, L⟩ : ScaledStrat).toRatList, (⟨st.yNum, L⟩ : ScaledStrat).toRatList⟩,
+     ⟨(extractRowDual c st).toRatList, (extractColDual c st).toRatList⟩)
+  else (⟨[], []⟩, ⟨[], []⟩)
 
 /-- **Lemma 1 (Descent Phase, `main.tex:206–208`)**:
 `runDescentPairs` is computable in deterministic polynomial time in `(k, c)` (with `k` in unary
@@ -1338,47 +1335,76 @@ theorem theorem_descent_phase :
       res.2.y.length = c.cols ∧ (∀ q ∈ res.2.y, 0 ≤ q) ∧ res.2.y.sum = 1 ∧
       ∃ D : StationaryDualData c.toGame (3 / (4 * ((k + 3 : ℕ) : ℝ)))
           (1 / (12 * ((k + 3 : ℕ) : ℝ))),
-        D.x_s = BimatrixCode.strategyVec res.1.x ∧
-        D.y_s = BimatrixCode.strategyVec res.1.y ∧
-        D.w = BimatrixCode.strategyVec res.2.x ∧
-        D.z = BimatrixCode.strategyVec res.2.y := by
+        D.x_s = BimatrixCode.strategyVec res.1.x ∧ D.y_s = BimatrixCode.strategyVec res.1.y ∧
+        D.w = BimatrixCode.strategyVec res.2.x ∧ D.z = BimatrixCode.strategyVec res.2.y := by
   refine ⟨?_, ?_⟩
   · unfold runDescentPairs
     have hk : ComputableInPolyTime (fun p : ℕ × BimatrixCode => p.1)
         (encPair encUnary encBimatrix) encUnary := by fun_prop
     have hc : ComputableInPolyTime (fun p : ℕ × BimatrixCode => p.2)
         (encPair encUnary encBimatrix) encBimatrix := by fun_prop
-    have hst := poly_runDescent
     have hL := poly_descentGridL' hc
       (ComputableInPolyTime.unary_add' hk (ComputableInPolyTime.const 3))
     have hp1 := encWitness_mk_polyTime
-      (poly_toRatList' (encScaledStrat_mk_polyTime (encDescentState_xNum_polyTime hst) hL))
-      (poly_toRatList' (encScaledStrat_mk_polyTime (encDescentState_yNum_polyTime hst) hL))
+      (poly_toRatList' (encScaledStrat_mk_polyTime
+        (encDescentState_xNum_polyTime poly_runDescent) hL))
+      (poly_toRatList' (encScaledStrat_mk_polyTime
+        (encDescentState_yNum_polyTime poly_runDescent) hL))
     have hp2 := encWitness_mk_polyTime
-      (poly_toRatList' (poly_extractRowDual' hc hst))
-      (poly_toRatList' (poly_extractColDual' hc hst))
+      (poly_toRatList' (poly_extractRowDual' hc poly_runDescent))
+      (poly_toRatList' (poly_extractColDual' hc poly_runDescent))
     exact ComputableInPolyTime.ite' (poly_isNormalizedB' hc) (hp1.prod hp2)
-      (ComputableInPolyTime.const
-        (({ x := [], y := [] } : StrategyPair), ({ x := [], y := [] } : StrategyPair)))
+      (ComputableInPolyTime.const (StrategyPair.mk [] [], StrategyPair.mk [] []))
   · intro k c hc _ _ res
     have hnormB : isNormalizedB c = true := (isNormalizedCode_iff_isNormalizedB c).1 hc
     obtain ⟨-, hx_v, hy_v, hw_v, hz_v, D, hx_eq, hy_eq, hw_eq, hz_eq⟩ := runDescent_spec k hc
     obtain ⟨x1, x2, x3, x4⟩ := ScaledStrat.toRatList_spec hx_v
-    obtain ⟨y1, y2, y3, y4⟩ := ScaledStrat.toRatList_spec hy_v
-    obtain ⟨w1, w2, w3, w4⟩ := ScaledStrat.toRatList_spec hw_v
-    obtain ⟨z1, z2, z3, z4⟩ := ScaledStrat.toRatList_spec hz_v
-    have hres : res =
-        ({ x := (⟨(runDescent k c).xNum, descentGridL c (k + 3)⟩ : ScaledStrat).toRatList
-           y := (⟨(runDescent k c).yNum, descentGridL c (k + 3)⟩ : ScaledStrat).toRatList },
-         { x := (extractRowDual c (runDescent k c)).toRatList
-           y := (extractColDual c (runDescent k c)).toRatList }) := by
+    obtain ⟨y1, y2, y3, y4⟩ := ScaledStrat.toRatList_spec hy_v; obtain ⟨w1, w2, w3, w4⟩ :=
+      ScaledStrat.toRatList_spec hw_v; obtain ⟨z1, z2, z3, z4⟩ := ScaledStrat.toRatList_spec hz_v
+    have hres : res = (StrategyPair.mk
+        (⟨(runDescent k c).xNum, descentGridL c (k + 3)⟩ : ScaledStrat).toRatList
+        (⟨(runDescent k c).yNum, descentGridL c (k + 3)⟩ : ScaledStrat).toRatList,
+      StrategyPair.mk (extractRowDual c (runDescent k c)).toRatList
+        (extractColDual c (runDescent k c)).toRatList) := by
       dsimp only [res, runDescentPairs]; simp [hnormB]
-    rw [hres]
-    refine ⟨x1, x2, x3, y1, y2, y3, w1, w2, w3, z1, z2, z3, D, ?_, ?_, ?_, ?_⟩
-    · rw [hx_eq, x4]
-    · rw [hy_eq, y4]
-    · rw [hw_eq, w4]
-    · rw [hz_eq, z4]
+    rw [hres]; exact ⟨x1, x2, x3, y1, y2, y3, w1, w2, w3, z1, z2, z3, D,
+      by rw [hx_eq, x4], by rw [hy_eq, y4], by rw [hw_eq, w4], by rw [hz_eq, z4]⟩
+
+/-- **Fixed-`δ` Lemma 1 (Descent Phase, `main.tex:206–208`)**: for every real `δ > 0`, there is a
+polynomial-time computable function outputting valid rational `((x_s, y_s), (w, z))` certifying a
+`StationaryDualData c.toGame δ (min (1 / 12) δ)` (with `ρ`-active-set duals repairing the
+exact-BR fixed-step box). -/
+theorem theorem_descent_phase_for {δ : ℝ} (hδ : 0 < δ) :
+    ∃ f : BimatrixCode → StrategyPair × StrategyPair,
+      ComputableInPolyTime f encBimatrix (encPair encWitness encWitness) ∧
+      ∀ {c : BimatrixCode} (hc : IsNormalizedCode c),
+        have : Nonempty (Fin c.rows) := ⟨⟨0, hc.rows_pos⟩⟩
+        have : Nonempty (Fin c.cols) := ⟨⟨0, hc.cols_pos⟩⟩
+        let res := f c
+        res.1.x.length = c.rows ∧ (∀ q ∈ res.1.x, 0 ≤ q) ∧ res.1.x.sum = 1 ∧
+        res.1.y.length = c.cols ∧ (∀ q ∈ res.1.y, 0 ≤ q) ∧ res.1.y.sum = 1 ∧
+        res.2.x.length = c.rows ∧ (∀ q ∈ res.2.x, 0 ≤ q) ∧ res.2.x.sum = 1 ∧
+        res.2.y.length = c.cols ∧ (∀ q ∈ res.2.y, 0 ≤ q) ∧ res.2.y.sum = 1 ∧
+        ∃ D : StationaryDualData c.toGame δ (min (1 / 12) δ),
+          D.x_s = BimatrixCode.strategyVec res.1.x ∧ D.y_s = BimatrixCode.strategyVec res.1.y ∧
+          D.w = BimatrixCode.strategyVec res.2.x ∧ D.z = BimatrixCode.strategyVec res.2.y := by
+  obtain ⟨k, hk⟩ := exists_nat_one_div_lt hδ
+  have hpoly : ComputableInPolyTime (fun c => runDescentPairs k c) encBimatrix
+      (encPair encWitness encWitness) := poly_eq (theorem_descent_phase.1.comp
+    ((ComputableInPolyTime.const k).prod ComputableInPolyTime.id')) fun _ => rfl
+  refine ⟨fun c => runDescentPairs k c, hpoly, fun {c} hc => ?_⟩
+  intro _ _ _
+  obtain ⟨x1, x2, x3, y1, y2, y3, w1, w2, w3, z1, z2, z3, D, hx, hy, hw, hz⟩ :=
+    theorem_descent_phase.2 k hc
+  have hk_pos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
+  have h1 : 3 / (4 * ((k + 3 : ℕ) : ℝ)) ≤ δ := by
+    push_cast; exact le_trans (by rw [div_le_div_iff₀ (by positivity) hk_pos]; nlinarith) hk.le
+  have h2 : 1 / (12 * ((k + 3 : ℕ) : ℝ)) ≤ min (1 / 12) δ := by
+    push_cast; refine le_min (by rw [div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith)
+      (le_trans (by rw [div_le_div_iff₀ (by positivity) hk_pos]; nlinarith) hk.le)
+  exact ⟨x1, x2, x3, y1, y2, y3, w1, w2, w3, z1, z2, z3, D.mono h1 h2,
+    by rw [StationaryDualData.mono_x_s]; exact hx, by rw [StationaryDualData.mono_y_s]; exact hy,
+    by rw [StationaryDualData.mono_w]; exact hw, by rw [StationaryDualData.mono_z]; exact hz⟩
 
 /-- Uniform MultiTape Turing-machine polynomial-time certificate for `computeApproxNash` in unary
 precision `k` and binary rational bimatrix game `c`. -/
@@ -1390,10 +1416,9 @@ theorem computableInPolyTime_computeApproxNash :
       (encPair encUnary encBimatrix) encUnary := by fun_prop
   have hc : ComputableInPolyTime (fun p : ℕ × BimatrixCode => p.2)
       (encPair encUnary encBimatrix) encBimatrix := by fun_prop
-  have hst := poly_runDescent
   have hL := poly_descentGridL' hc
     (ComputableInPolyTime.unary_add' hk (ComputableInPolyTime.const 3))
-  have hout := poly_improvedStrategyScaled' hc hst hL
+  have hout := poly_improvedStrategyScaled' hc poly_runDescent hL
   exact ComputableInPolyTime.ite' (poly_isNormalizedB' hc)
     (encWitness_mk_polyTime
       (poly_toRatList' (ComputableInPolyTime.fst encScaledStrat encScaledStrat |>.comp hout))
@@ -1402,10 +1427,10 @@ theorem computableInPolyTime_computeApproxNash :
 
 /-- Fixed-`δ` MultiTape Turing-machine polynomial-time certificate for `computeApproxNashFor δ`. -/
 theorem computableInPolyTime_computeApproxNashFor (δ : ℚ) :
-    ComputableInPolyTime (computeApproxNashFor δ) encBimatrix encWitness := by
-  have h := computableInPolyTime_computeApproxNash.comp
-    ((ComputableInPolyTime.const δ.den).prod ComputableInPolyTime.id')
-  exact poly_eq h fun c => (computeApproxNashFor_eq δ c).symm
+    ComputableInPolyTime (computeApproxNashFor δ) encBimatrix encWitness :=
+  poly_eq (computableInPolyTime_computeApproxNash.comp
+    ((ComputableInPolyTime.const δ.den).prod ComputableInPolyTime.id'))
+    fun c => (computeApproxNashFor_eq δ c).symm
 
 /-- **Uniform Main Theorem (`main.tex:425–427`)**:
 There exists a single deterministic polynomial-time algorithm (in unary `k` and binary `c`)
@@ -1427,10 +1452,10 @@ theorem theorem_main_uniform :
     fun k _ hc => computeApproxNash_correct k hc⟩
 
 /-- **Main Theorem (`main.tex:425–427`)**:
-For every rational `δ > 0`, there exists a polynomial-time computable function (on a deterministic
+For every real `δ > 0`, there exists a polynomial-time computable function (on a deterministic
 multi-tape Turing machine) mapping every `[0, 1]`-normalized bimatrix game `c` to a valid rational
 `(1/3 + δ)`-approximate Nash equilibrium `StrategyPair`. -/
-theorem theorem_main {δ : ℚ} (hδ : 0 < δ) :
+theorem theorem_main {δ : ℝ} (hδ : 0 < δ) :
     ∃ f : BimatrixCode → StrategyPair,
       ComputableInPolyTime f encBimatrix encWitness ∧
       ∀ {c : BimatrixCode} (hc : IsNormalizedCode c),
@@ -1439,16 +1464,19 @@ theorem theorem_main {δ : ℚ} (hδ : 0 < δ) :
         let out := f c
         out.x.length = c.rows ∧ (∀ q ∈ out.x, 0 ≤ q) ∧ out.x.sum = 1 ∧
         out.y.length = c.cols ∧ (∀ q ∈ out.y, 0 ≤ q) ∧ out.y.sum = 1 ∧
-        IsApproxNash c.toGame (1 / 3 + (δ : ℝ))
-          (BimatrixCode.strategyVec out.x) (BimatrixCode.strategyVec out.y) :=
-  ⟨computeApproxNashFor δ, computableInPolyTime_computeApproxNashFor δ,
-    fun hc => computeApproxNashFor_correct hδ hc⟩
+        IsApproxNash c.toGame (1 / 3 + δ)
+          (BimatrixCode.strategyVec out.x) (BimatrixCode.strategyVec out.y) := by
+  obtain ⟨q, hq0, hqδ⟩ := exists_rat_btwn hδ
+  refine ⟨computeApproxNashFor q, computableInPolyTime_computeApproxNashFor q, fun hc => ?_⟩
+  intro _ _ _
+  obtain ⟨x1, x2, x3, y1, y2, y3, ha⟩ := computeApproxNashFor_correct (Rat.cast_pos.1 hq0) hc
+  exact ⟨x1, x2, x3, y1, y2, y3, ha.mono (by linarith)⟩
 
 /-- **Theorem 1 / TS08 (`main.tex:278–280`)**:
-For every rational `δ > 0`, there exists a polynomial-time computable function mapping every
+For every real `δ > 0`, there exists a polynomial-time computable function mapping every
 `[0, 1]`-normalized bimatrix game `c` to a valid rational `(0.3393 + δ)`-approximate Nash
 equilibrium `StrategyPair` (strictly dominated by `theorem_main` since `1/3 < 0.3393`). -/
-theorem theorem_TS08 {δ : ℚ} (hδ : 0 < δ) :
+theorem theorem_TS08 {δ : ℝ} (hδ : 0 < δ) :
     ∃ f : BimatrixCode → StrategyPair,
       ComputableInPolyTime f encBimatrix encWitness ∧
       ∀ {c : BimatrixCode} (hc : IsNormalizedCode c),
@@ -1457,13 +1485,12 @@ theorem theorem_TS08 {δ : ℚ} (hδ : 0 < δ) :
         let out := f c
         out.x.length = c.rows ∧ (∀ q ∈ out.x, 0 ≤ q) ∧ out.x.sum = 1 ∧
         out.y.length = c.cols ∧ (∀ q ∈ out.y, 0 ≤ q) ∧ out.y.sum = 1 ∧
-        IsApproxNash c.toGame (3393 / 10000 + (δ : ℝ))
+        IsApproxNash c.toGame (3393 / 10000 + δ)
           (BimatrixCode.strategyVec out.x) (BimatrixCode.strategyVec out.y) := by
   obtain ⟨f, hpoly, hcorr⟩ := theorem_main hδ
   refine ⟨f, hpoly, fun hc => ?_⟩
-  intro _ _ out
-  obtain ⟨x1, x2, x3, y1, y2, y3, happrox⟩ := hcorr hc
-  exact ⟨x1, x2, x3, y1, y2, y3, happrox.mono (by norm_num)⟩
+  intro _ _ _; obtain ⟨x1, x2, x3, y1, y2, y3, ha⟩ := hcorr hc
+  exact ⟨x1, x2, x3, y1, y2, y3, ha.mono (by linarith)⟩
 
 end AlgorithmPolyTime
 

@@ -44,25 +44,25 @@ reconstruction with an uncertain center-of-rotation offset $c \in \mathbb{R}$:
 
 ## Main declarations
 
-- `ProbabilityTheory.BayesianCT.sourceDetectorDist`, `ProbabilityTheory.BayesianCT.fanAngle`,
-  `ProbabilityTheory.BayesianCT.fanBeamNormalAngle`,
-  `ProbabilityTheory.BayesianCT.fanBeamSignedOffset`,
-  `ProbabilityTheory.BayesianCT.fanBeamSourcePos`,
-  `ProbabilityTheory.BayesianCT.fanBeamDetectorPos`,
-  `ProbabilityTheory.BayesianCT.fanBeamMidlineFoot`
-- `ProbabilityTheory.BayesianCT.fanBeamXRayTransform`,
-  `ProbabilityTheory.BayesianCT.shiftedPlanarGaussian`,
-  `ProbabilityTheory.BayesianCT.fanBeamGaussianMatrix`,
-  `ProbabilityTheory.BayesianCT.not_affine_fanBeamGaussianMatrix_sparseBeads`,
-  `ProbabilityTheory.BayesianCT.fanBeamXRayTransform_conjugate_ray`,
-  `ProbabilityTheory.BayesianCT.not_exists_antipodal_normal_fastScan_Icc`
-- `ProbabilityTheory.BayesianCT.ctNonnegOrthant`, `ProbabilityTheory.BayesianCT.ctOrthantProj`,
-  `ProbabilityTheory.BayesianCT.ctNonnegIndicator`,
-  `ProbabilityTheory.BayesianCT.inner_toEuclideanLin_eq_transpose`,
-  `ProbabilityTheory.BayesianCT.tikhonovReconObj`,
-  `ProbabilityTheory.BayesianCT.tikhonovReconMinimizer`,
-  `ProbabilityTheory.BayesianCT.tikhonovFistaIter`,
-  `ProbabilityTheory.BayesianCT.tendsto_tikhonovFistaIter_nhds_minimizer`
+- `Papers.arxiv_2203_01045.sourceDetectorDist`, `Papers.arxiv_2203_01045.fanAngle`,
+  `Papers.arxiv_2203_01045.fanBeamNormalAngle`,
+  `Papers.arxiv_2203_01045.fanBeamSignedOffset`,
+  `Papers.arxiv_2203_01045.fanBeamSourcePos`,
+  `Papers.arxiv_2203_01045.fanBeamDetectorPos`,
+  `Papers.arxiv_2203_01045.fanBeamMidlineFoot`
+- `Papers.arxiv_2203_01045.fanBeamXRayTransform`,
+  `Papers.arxiv_2203_01045.shiftedPlanarGaussian`,
+  `Papers.arxiv_2203_01045.fanBeamGaussianMatrix`,
+  `Papers.arxiv_2203_01045.not_affine_fanBeamGaussianMatrix_sparseBeads`,
+  `Papers.arxiv_2203_01045.fanBeamXRayTransform_conjugate_ray`,
+  `Papers.arxiv_2203_01045.not_exists_antipodal_normal_fastScan_Icc`
+- `Papers.arxiv_2203_01045.ctNonnegOrthant`, `Papers.arxiv_2203_01045.ctOrthantProj`,
+  `Papers.arxiv_2203_01045.ctNonnegIndicator`,
+  `Papers.arxiv_2203_01045.inner_toEuclideanLin_eq_transpose`,
+  `Papers.arxiv_2203_01045.tikhonovReconObj`,
+  `Papers.arxiv_2203_01045.tikhonovReconMinimizer`,
+  `Papers.arxiv_2203_01045.tikhonovFistaIter`,
+  `Papers.arxiv_2203_01045.tendsto_tikhonovFistaIter_nhds_minimizer`
 
 ## Source correspondence
 
@@ -99,7 +99,7 @@ noncomputable section
 open Filter InnerProductSpace MeasureTheory Set Topology
 open scoped BigOperators ContDiff Matrix NNReal
 
-namespace ProbabilityTheory.BayesianCT
+namespace Papers.arxiv_2203_01045
 
 /-! ### 1. 2D Fan-Beam Misalignment Geometry -/
 
@@ -1144,4 +1144,4 @@ theorem tendsto_tikhonovFistaIter_nhds_minimizer (M : Matrix (Fin m) (Fin n) ℝ
 
 end TikhonovAndFista
 
-end ProbabilityTheory.BayesianCT
+end Papers.arxiv_2203_01045

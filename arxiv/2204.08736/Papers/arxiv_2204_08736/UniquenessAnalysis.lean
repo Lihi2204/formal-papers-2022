@@ -13,7 +13,6 @@ module
 public import Papers.arxiv_2204_08736.PlanningDefs
 public import Mathlib.Analysis.Convex.Function
 
-import all Papers.arxiv_2204_08736.PlanningDefs
 import Mathlib.Analysis.Normed.Group.Constructions
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Measure.OpenPos
@@ -24,9 +23,9 @@ import Mathlib.Probability.Kernel.MeasurableIntegral
 
 This module proves the sound Section 7 uniqueness results and establishes the impossibility of
 condition `(U3)(ii)` from `PPMarkovMFG_a_arxiv.tex`
-(`arXiv:2204.08736`):
+(`arXiv:2204.08736v1`):
 
-- The Lasry–Lions monotonicity identity (`\eqref{equality:zero_uniqueness}`) for pairs of
+- The Lasry–Lions monotonicity identity (`Eq. (30)`) for pairs of
   classical planning solutions under `(U1)` and `(U2)`.
 - Uniqueness of the population distribution flow `m₁ = m₂` on `[0, T]` under `(U1)`, `(U2)`, and
   strict Lasry–Lions monotonicity `(U3)(i)`.
@@ -36,22 +35,21 @@ condition `(U3)(ii)` from `PPMarkovMFG_a_arxiv.tex`
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.08736».IsStrictLasryLionsMonotone.isLasryLionsMonotone`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.lasryLions_integral_identity`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.lasryLions_terms_integral_eq_zero`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.integral_monotonePayoff_eq_zero`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.eqOn_m_of_isStrictLasryLionsMonotone`
-- `Papers.«arxiv-2204.08736».convexOn_hamiltonian0`
-- `Papers.«arxiv-2204.08736».not_strictConcaveOn_hamiltonian0`
-- `Papers.«arxiv-2204.08736».not_strictConvexOn_hamiltonian0_of_kolmogorov`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.not_U3ii_strictConcaveOn`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.not_U3ii_strictConvexOn`
+- `Papers.arxiv_2204_08736.IsStrictLasryLionsMonotone.isLasryLionsMonotone`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.lasryLions_integral_identity`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.lasryLions_terms_integral_eq_zero`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.integral_monotonePayoff_eq_zero`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.eqOn_m_of_isStrictLasryLionsMonotone`
+- `Papers.arxiv_2204_08736.convexOn_hamiltonian0`
+- `Papers.arxiv_2204_08736.not_strictConcaveOn_hamiltonian0`
+- `Papers.arxiv_2204_08736.not_strictConvexOn_hamiltonian0_of_kolmogorov`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.not_U3ii_strictConcaveOn`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.not_U3ii_strictConvexOn`
 
 ## Source correspondence
 
-Corresponds to `PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736`),
-Section `\ref{sect:uniqueness}` (`(U1)–(U3)`, `\eqref{equality:zero_uniqueness}`, and
-Proposition `\ref{prop:uniqueness}`).
+Corresponds to `PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736v1`),
+Section 7 (`(U1)–(U3)`, `Eq. (30)`, and Proposition 7.1 at `PPMarkovMFG_a_arxiv.tex:662-697`).
 -/
 
 public section
@@ -72,6 +70,8 @@ theorem IsStrictLasryLionsMonotone.isLasryLionsMonotone {d : ℕ} {T : ℝ}
     {g₁ : ℝ → Convexity.StdSimplex ℝ (Fin d) → Fin d → ℝ}
     (h : IsStrictLasryLionsMonotone T g₁) :
     IsLasryLionsMonotone T g₁ := by
+  rw [isLasryLionsMonotone_iff]
+  rw [isStrictLasryLionsMonotone_iff] at h
   intro t ht m₁ m₂
   by_cases heq : m₁ = m₂
   · subst heq
@@ -87,6 +87,7 @@ theorem relaxedQ_eq_of_isStateIndependentQ (G : FiniteStateMFG T U d)
     (hU1 : G.IsStateIndependentQ) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) T)
     (m₁ m₂ : Convexity.StdSimplex ℝ (Fin d)) (ν : Fin d → ProbabilityMeasure U) :
     G.relaxedQ t m₁ ν = G.relaxedQ t m₂ ν := by
+  rw [isStateIndependentQ_iff] at hU1
   ext i j
   simp only [relaxedQ_apply]
   exact integral_congr_ae
@@ -106,6 +107,7 @@ theorem relaxedG_sub_eq_of_isSeparablePayoff [BorelSpace U] (G : FiniteStateMFG 
     (hU2 : G.IsSeparablePayoff g₀ g₁) (m₁ m₂ : Convexity.StdSimplex ℝ (Fin d))
     (ν : Fin d → ProbabilityMeasure U) :
     G.relaxedG t m₁ ν - G.relaxedG t m₂ ν = g₁ t m₁ - g₁ t m₂ := by
+  rw [isSeparablePayoff_iff] at hU2
   ext i
   have hint (m : Convexity.StdSimplex ℝ (Fin d)) :
       Integrable (fun u : U ↦ G.g t m u i) (ν i : Measure U) :=
@@ -222,6 +224,8 @@ private theorem intervalIntegrable_crossTerm {T : ℝ} {U : Type*} {d : ℕ}
       (G.hamiltonian t (m₂ t) (φ₂ t) -
         (G.relaxedQ t (m₂ t) (ν₁.kernel t) *ᵥ φ₂ t + G.relaxedG t (m₂ t) (ν₁.kernel t))))
       volume 0 T := by
+  rw [FiniteStateMFG.isClassicalSolutionWith_iff, FiniteStateMFG.isKolmogorovSolution_iff,
+    FiniteStateMFG.isBellmanSolution_iff] at hsol₁ hsol₂
   have hm₁_cont := continuousOn_simplex_of_ac hT.le hsol₁.1.1
   have hm₂_cont := continuousOn_simplex_of_ac hT.le hsol₂.1.1
   have hφ₂_cont : ContinuousOn φ₂ (Set.Icc 0 T) := by
@@ -300,6 +304,9 @@ private theorem continuousOn_g₁Diff {T : ℝ} {U : Type*} {d : ℕ}
     (hsol₂ : G.IsClassicalSolutionWith hT m₀ mT ν₂ m₂ φ₂) :
     ContinuousOn (fun t ↦
       (⇑(m₁ t).weights - ⇑(m₂ t).weights) ⬝ᵥ (g₁ t (m₂ t) - g₁ t (m₁ t))) (Set.Icc 0 T) := by
+  rw [FiniteStateMFG.isClassicalSolutionWith_iff, FiniteStateMFG.isKolmogorovSolution_iff]
+    at hsol₁ hsol₂
+  rw [FiniteStateMFG.isSeparablePayoff_iff] at hU2
   have hm₁_cont := continuousOn_simplex_of_ac hT.le hsol₁.1.1
   have hm₂_cont := continuousOn_simplex_of_ac hT.le hsol₂.1.1
   let u₀ : U := Classical.arbitrary U
@@ -352,7 +359,7 @@ private theorem continuousOn_g₁Diff {T : ℝ} {U : Type*} {d : ℕ}
 
 namespace FiniteStateMFG
 
-/-- **Lasry–Lions Monotonicity Identity (`\eqref{equality:zero_uniqueness}`):**
+/-- **Lasry–Lions Monotonicity Identity (Eq. (30)):**
 for any two classical planning solutions `(ν₁, m₁, φ₁)` and `(ν₂, m₂, φ₂)` under `(U1)` and `(U2)`,
 the sum of the two optimality gaps and the Lasry–Lions monotonicity term integrates to zero over
 `[0, T]`. -/
@@ -376,6 +383,7 @@ theorem lasryLions_integral_identity {T : ℝ} {U : Type*} {d : ℕ}
           (G.relaxedQ t (m₁ t) (ν₂.kernel t) *ᵥ φ₁ t +
             G.relaxedG t (m₁ t) (ν₂.kernel t))) +
        (⇑(m₁ t).weights - ⇑(m₂ t).weights) ⬝ᵥ (g₁ t (m₂ t) - g₁ t (m₁ t))) = 0 := by
+  rw [isClassicalSolutionWith_iff, isKolmogorovSolution_iff, isBellmanSolution_iff] at hsol₁ hsol₂
   let dm : ℝ → Fin d → ℝ := fun t ↦ ⇑(m₁ t).weights - ⇑(m₂ t).weights
   let dφ : ℝ → Fin d → ℝ := fun t ↦ φ₁ t - φ₂ t
   let W : ℝ → ℝ := fun t ↦ dm t ⬝ᵥ dφ t
@@ -492,7 +500,7 @@ theorem lasryLions_terms_integral_eq_zero {T : ℝ} {U : Type*} {d : ℕ}
     intervalIntegral.integral_nonneg hT.le fun t ht ↦ h_gap_nn (m₂ t) (m₁ t) (φ₁ t) (ν₂.kernel t) ht
   have hC_nn : 0 ≤ ∫ t in (0 : ℝ)..T, C t := by
     refine intervalIntegral.integral_nonneg hT.le fun t ht ↦ ?_
-    have hm := hmono t ht (m₁ t) (m₂ t)
+    have hm := (isLasryLionsMonotone_iff T g₁).mp hmono t ht (m₁ t) (m₂ t)
     rw [show C t = -((⇑(m₁ t).weights - ⇑(m₂ t).weights) ⬝ᵥ (g₁ t (m₁ t) - g₁ t (m₂ t))) by
       simp [C, neg_sub]]
     linarith
@@ -538,8 +546,8 @@ namespace FiniteStateMFG
 
 /-- **Sound Section 7 Partial Uniqueness Theorem (`(U1) + (U2) + (U3)(i)`):**
 any two classical planning solutions share the same population distribution trajectory
-`m₁ = m₂` on `[0, T]`. (Equality of value functions `φ₁ = φ₂` claimed in Proposition
-`\ref{prop:uniqueness}` does not follow and is refuted separately.) -/
+`m₁ = m₂` on `[0, T]`. (Equality of value functions `φ₁ = φ₂` claimed in Proposition 7.1 does
+not follow and is refuted separately.) -/
 theorem eqOn_m_of_isStrictLasryLionsMonotone {T : ℝ} {U : Type*} {d : ℕ}
     [MetricSpace U] [CompactSpace U] [MeasurableSpace U] [Nonempty U] [BorelSpace U]
     (G : FiniteStateMFG T U d) {hT : 0 < T}
@@ -565,7 +573,7 @@ theorem eqOn_m_of_isStrictLasryLionsMonotone {T : ℝ} {U : Type*} {d : ℕ}
   have hf_nn : 0 ≤ᵐ[volume.restrict (Set.Ioc 0 T)] f := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
     dsimp only [Pi.zero_apply]
-    have hm := hmono t (Set.Ioc_subset_Icc_self ht) (m₁ t) (m₂ t)
+    have hm := (isLasryLionsMonotone_iff T g₁).mp hmono t (Set.Ioc_subset_Icc_self ht) (m₁ t) (m₂ t)
     rw [show f t = -((⇑(m₁ t).weights - ⇑(m₂ t).weights) ⬝ᵥ (g₁ t (m₁ t) - g₁ t (m₂ t))) by
       simp [f, neg_sub]]
     linarith
@@ -573,6 +581,7 @@ theorem eqOn_m_of_isStrictLasryLionsMonotone {T : ℝ} {U : Type*} {d : ℕ}
     (intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae hT.le hf_nn hf_int).mp hf_zero
   rw [Measure.restrict_congr_set Ioc_ae_eq_Icc] at hae_ioc
   have heq_Icc := Measure.eqOn_Icc_of_ae_eq volume hT.ne hae_ioc hf_cont continuousOn_const
+  rw [isStrictLasryLionsMonotone_iff] at hU3i
   intro t ht
   by_contra hne
   have hlt := hU3i t ht (m₁ t) (m₂ t) hne
@@ -718,6 +727,7 @@ theorem not_U3ii_strictConcaveOn {T : ℝ} {U : Type*} {d : ℕ}
         ((continuous_const (y := (⟨t, ht⟩ : Set.Icc (0 : ℝ) T))).prodMk
           (continuous_const.prodMk continuous_id))).sub continuous_const
     have heq : (fun u : U ↦ g₀ t u) = fun u : U ↦ G.g t m₀ u - g₁ t m₀ := by
+      rw [isSeparablePayoff_iff] at hU2
       funext u
       rw [hU2 t ht m₀ u]
       abel
@@ -733,8 +743,9 @@ theorem not_U3ii_strictConcaveOn_of_stateIndependent {T : ℝ} {U : Type*} {d : 
     (hU1 : G.IsStateIndependentQ)
     {g₀ : ℝ → U → Fin d → ℝ} {g₁ : ℝ → Convexity.StdSimplex ℝ (Fin d) → Fin d → ℝ}
     (hU2 : G.IsSeparablePayoff g₀ g₁) (m₀ : Convexity.StdSimplex ℝ (Fin d)) (i : Fin d) :
-    ¬ StrictConcaveOn ℝ Set.univ (hamiltonian0 (fun s u ↦ G.Q s m₀ u) g₀ t i) :=
-  G.not_U3ii_strictConcaveOn ht (fun m u ↦ hU1 t ht m m₀ u) hU2 i
+    ¬ StrictConcaveOn ℝ Set.univ (hamiltonian0 (fun s u ↦ G.Q s m₀ u) g₀ t i) := by
+  rw [isStateIndependentQ_iff] at hU1
+  exact G.not_U3ii_strictConcaveOn ht (fun m u ↦ hU1 t ht m m₀ u) hU2 i
 
 /-- For any `FiniteStateMFG` whose transition rates `Q(t, m, u) = Q₀(t, u)` are
 state-independent at `t ∈ [0, T]`, `hamiltonian0 Q₀ g₀ t i` is never strictly convex either. -/
@@ -757,8 +768,9 @@ theorem not_U3ii_strictConvexOn_of_stateIndependent {T : ℝ} {U : Type*} {d : �
     (G : FiniteStateMFG T U d) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) T)
     (hU1 : G.IsStateIndependentQ) (m₀ : Convexity.StdSimplex ℝ (Fin d))
     (g₀ : ℝ → U → Fin d → ℝ) (i : Fin d) :
-    ¬ StrictConvexOn ℝ Set.univ (hamiltonian0 (fun s u ↦ G.Q s m₀ u) g₀ t i) :=
-  G.not_U3ii_strictConvexOn ht (fun m u ↦ hU1 t ht m m₀ u) g₀ i
+    ¬ StrictConvexOn ℝ Set.univ (hamiltonian0 (fun s u ↦ G.Q s m₀ u) g₀ t i) := by
+  rw [isStateIndependentQ_iff] at hU1
+  exact G.not_U3ii_strictConvexOn ht (fun m u ↦ hU1 t ht m m₀ u) g₀ i
 
 end FiniteStateMFG
 

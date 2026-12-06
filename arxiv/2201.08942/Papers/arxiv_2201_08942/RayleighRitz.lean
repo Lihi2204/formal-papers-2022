@@ -75,7 +75,7 @@ From `bare_jrnl_new_sample4.tex` (`arXiv:2201.08942v2`):
   `modal_eulerLagrange_iff_undampedEOM`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08942
 
@@ -116,31 +116,31 @@ private lemma integral_sin_zero_pi_rr : ∫ φ in (0 : ℝ)..Real.pi, Real.sin �
 def modalMeridionalDisp {N : ℕ} (Ψ_phi : Fin N → ℝ → ℝ) (η : Fin N → ℝ) (φ : ℝ) : ℝ :=
   ∑ k, Ψ_phi k φ * η k
 theorem modalMeridionalDisp_def {N : ℕ} (Ψ_phi : Fin N → ℝ → ℝ) (η : Fin N → ℝ) (φ : ℝ) :
-    modalMeridionalDisp Ψ_phi η φ = ∑ k, Ψ_phi k φ * η k := rfl
+    modalMeridionalDisp Ψ_phi η φ = ∑ k, Ψ_phi k φ * η k  := by rfl
 @[simp, grind =] theorem modalMeridionalDisp_apply {N : ℕ} (Ψ_phi : Fin N → ℝ → ℝ) (η : Fin N → ℝ)
-    (φ : ℝ) : modalMeridionalDisp Ψ_phi η φ = ∑ k, Ψ_phi k φ * η k := rfl
+    (φ : ℝ) : modalMeridionalDisp Ψ_phi η φ = ∑ k, Ψ_phi k φ * η k  := by rfl
 
 /-- Rayleigh–Ritz modal expansion $v(\phi) = \sum_k \Psi_k^r(\phi)\,\eta_k$. -/
 def modalRadialDisp {N : ℕ} (Ψ_r : Fin N → ℝ → ℝ) (η : Fin N → ℝ) (φ : ℝ) : ℝ :=
   ∑ k, Ψ_r k φ * η k
 theorem modalRadialDisp_def {N : ℕ} (Ψ_r : Fin N → ℝ → ℝ) (η : Fin N → ℝ) (φ : ℝ) :
-    modalRadialDisp Ψ_r η φ = ∑ k, Ψ_r k φ * η k := rfl
+    modalRadialDisp Ψ_r η φ = ∑ k, Ψ_r k φ * η k  := by rfl
 @[simp, grind =] theorem modalRadialDisp_apply {N : ℕ} (Ψ_r : Fin N → ℝ → ℝ) (η : Fin N → ℝ)
-    (φ : ℝ) : modalRadialDisp Ψ_r η φ = ∑ k, Ψ_r k φ * η k := rfl
+    (φ : ℝ) : modalRadialDisp Ψ_r η φ = ∑ k, Ψ_r k φ * η k  := by rfl
 
 /-- The $3 \times N$ modal shape matrix $\Phi_e(\phi)$ in the surface frame $\hat{e}$. -/
 def modalShapeMatrix {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ : ℝ) : Matrix (Fin 3) (Fin N) ℝ :=
   Matrix.of fun a k ↦ match a with | 0 => Ψ_phi k φ | 1 => 0 | 2 => Ψ_r k φ
 theorem modalShapeMatrix_def {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ : ℝ) :
     modalShapeMatrix Ψ_phi Ψ_r φ =
-      Matrix.of fun a k ↦ match a with | 0 => Ψ_phi k φ | 1 => 0 | 2 => Ψ_r k φ := rfl
+      Matrix.of fun a k ↦ match a with | 0 => Ψ_phi k φ | 1 => 0 | 2 => Ψ_r k φ  := by rfl
 @[simp, grind =] theorem modalShapeMatrix_zero {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ : ℝ)
-    (k : Fin N) : modalShapeMatrix Ψ_phi Ψ_r φ 0 k = Ψ_phi k φ := rfl
+    (k : Fin N) : modalShapeMatrix Ψ_phi Ψ_r φ 0 k = Ψ_phi k φ  := by rfl
 /-- Vanishing circumferential row of `modalShapeMatrix`. -/
 @[simp, grind =] theorem modalShapeMatrix_one {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ : ℝ)
-    (k : Fin N) : modalShapeMatrix Ψ_phi Ψ_r φ 1 k = 0 := rfl
+    (k : Fin N) : modalShapeMatrix Ψ_phi Ψ_r φ 1 k = 0  := by rfl
 @[simp, grind =] theorem modalShapeMatrix_two {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ : ℝ)
-    (k : Fin N) : modalShapeMatrix Ψ_phi Ψ_r φ 2 k = Ψ_r k φ := rfl
+    (k : Fin N) : modalShapeMatrix Ψ_phi Ψ_r φ 2 k = Ψ_r k φ  := by rfl
 
 /-- Action of `modalShapeMatrix` on modal coordinates $\eta$. -/
 theorem modalShapeMatrix_mulVec {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (η : Fin N → ℝ) (φ : ℝ) :
@@ -159,8 +159,8 @@ noncomputable def legendrePoly : ℕ → Polynomial ℝ
       Polynomial.C ((2 * (n : ℝ) + 3) / ((n : ℝ) + 2)) * Polynomial.X * legendrePoly (n + 1) -
         Polynomial.C (((n : ℝ) + 1) / ((n : ℝ) + 2)) * legendrePoly n
 
-@[simp, grind =] theorem legendrePoly_zero : legendrePoly 0 = 1 := rfl
-@[simp, grind =] theorem legendrePoly_one : legendrePoly 1 = Polynomial.X := rfl
+@[simp, grind =] theorem legendrePoly_zero : legendrePoly 0 = 1  := by rfl
+@[simp, grind =] theorem legendrePoly_one : legendrePoly 1 = Polynomial.X  := by rfl
 
 theorem legendrePoly_two :
     legendrePoly 2 = Polynomial.C (3 / 2 : ℝ) * Polynomial.X ^ 2 - Polynomial.C (1 / 2 : ℝ) := by
@@ -173,9 +173,9 @@ theorem legendrePoly_two :
 noncomputable def legendreCos (n : ℕ) (φ : ℝ) : ℝ :=
   Polynomial.aeval (Real.cos φ) (legendrePoly n)
 theorem legendreCos_def (n : ℕ) (φ : ℝ) :
-    legendreCos n φ = Polynomial.aeval (Real.cos φ) (legendrePoly n) := rfl
+    legendreCos n φ = Polynomial.aeval (Real.cos φ) (legendrePoly n)  := by rfl
 @[simp, grind =] theorem legendreCos_apply (n : ℕ) (φ : ℝ) :
-    legendreCos n φ = Polynomial.aeval (Real.cos φ) (legendrePoly n) := rfl
+    legendreCos n φ = Polynomial.aeval (Real.cos φ) (legendrePoly n)  := by rfl
 
 /-- The $n = 0$ Legendre mode satisfies $P_0(\cos\phi) = 1$. -/
 theorem legendreCos_zero (φ : ℝ) : legendreCos 0 φ = 1 := by
@@ -199,9 +199,9 @@ theorem hasDerivAt_legendreCos (n : ℕ) (φ : ℝ) : HasDerivAt (legendreCos n)
 /-- Meridional Legendre trial function $\Psi_n^\phi(\phi) = A \frac{d}{d\phi} P_n(\cos\phi)$. -/
 noncomputable def legendreMeridionalMode (A : ℝ) (n : ℕ) (φ : ℝ) : ℝ := A * deriv (legendreCos n) φ
 theorem legendreMeridionalMode_def (A : ℝ) (n : ℕ) (φ : ℝ) :
-    legendreMeridionalMode A n φ = A * deriv (legendreCos n) φ := rfl
+    legendreMeridionalMode A n φ = A * deriv (legendreCos n) φ  := by rfl
 @[simp, grind =] theorem legendreMeridionalMode_apply (A : ℝ) (n : ℕ) (φ : ℝ) :
-    legendreMeridionalMode A n φ = A * deriv (legendreCos n) φ := rfl
+    legendreMeridionalMode A n φ = A * deriv (legendreCos n) φ  := by rfl
 
 /-- Axisymmetric pole Dirichlet boundary conditions $\Psi_n^\phi(0) = \Psi_n^\phi(\pi) = 0$. -/
 theorem legendreMeridionalMode_poles_eq_zero (A : ℝ) (n : ℕ) :
@@ -213,22 +213,22 @@ noncomputable def legendreRadialMode (A ν Ω_sq : ℝ) (n : ℕ) (φ : ℝ) : �
   A * ((1 + (1 + ν)) * Ω_sq / (1 - Ω_sq)) * legendreCos n φ
 theorem legendreRadialMode_def (A ν Ω_sq : ℝ) (n : ℕ) (φ : ℝ) :
     legendreRadialMode A ν Ω_sq n φ =
-      A * ((1 + (1 + ν)) * Ω_sq / (1 - Ω_sq)) * legendreCos n φ := rfl
+      A * ((1 + (1 + ν)) * Ω_sq / (1 - Ω_sq)) * legendreCos n φ  := by rfl
 @[simp, grind =] theorem legendreRadialMode_apply (A ν Ω_sq : ℝ) (n : ℕ) (φ : ℝ) :
     legendreRadialMode A ν Ω_sq n φ =
-      A * ((1 + (1 + ν)) * Ω_sq / (1 - Ω_sq)) * legendreCos n φ := rfl
+      A * ((1 + (1 + ν)) * Ω_sq / (1 - Ω_sq)) * legendreCos n φ  := by rfl
 
 /-- Soedel spherical-shell eigenvalue parameter $m_n = n(n + 1) - 2$ for $n \in \mathbb{N}$. -/
 def soedelModeParam (n : ℕ) : ℝ := (n : ℝ) * ((n : ℝ) + 1) - 2
-theorem soedelModeParam_def (n : ℕ) : soedelModeParam n = (n : ℝ) * ((n : ℝ) + 1) - 2 := rfl
+theorem soedelModeParam_def (n : ℕ) : soedelModeParam n = (n : ℝ) * ((n : ℝ) + 1) - 2  := by rfl
 @[simp, grind =] theorem soedelModeParam_apply (n : ℕ) :
-    soedelModeParam n = (n : ℝ) * ((n : ℝ) + 1) - 2 := rfl
+    soedelModeParam n = (n : ℝ) * ((n : ℝ) + 1) - 2  := by rfl
 
 /-- Literal coefficient $B = 1 + \nu^2 + \frac{1}{12}((m + 1)^2 - \nu^2)$ omitting $(h/r)^2$. -/
 noncomputable def printedSoedelB (ν : ℝ) (n : ℕ) : ℝ :=
   1 + ν ^ 2 + (1 / 12 : ℝ) * ((soedelModeParam n + 1) ^ 2 - ν ^ 2)
 theorem printedSoedelB_def (ν : ℝ) (n : ℕ) :
-    printedSoedelB ν n = 1 + ν ^ 2 + (1 / 12 : ℝ) * ((soedelModeParam n + 1) ^ 2 - ν ^ 2) := rfl
+    printedSoedelB ν n = 1 + ν ^ 2 + (1 / 12 : ℝ) * ((soedelModeParam n + 1) ^ 2 - ν ^ 2)  := by rfl
 
 /-- Literal coefficient $A = 3(1 + \nu) + m + \frac{1}{2}(h/r)^2(m + 3)(m + 1 + \nu)$. -/
 noncomputable def printedSoedelA (ν h r : ℝ) (n : ℕ) : ℝ :=
@@ -236,14 +236,14 @@ noncomputable def printedSoedelA (ν h r : ℝ) (n : ℕ) : ℝ :=
     (1 / 2 : ℝ) * (h / r) ^ 2 * (soedelModeParam n + 3) * (soedelModeParam n + 1 + ν)
 theorem printedSoedelA_def (ν h r : ℝ) (n : ℕ) :
     printedSoedelA ν h r n = 3 * (1 + ν) + soedelModeParam n +
-      (1 / 2 : ℝ) * (h / r) ^ 2 * (soedelModeParam n + 3) * (soedelModeParam n + 1 + ν) := rfl
+      (1 / 2 : ℝ) * (h / r) ^ 2 * (soedelModeParam n + 3) * (soedelModeParam n + 1 + ν)  := by rfl
 
 /-- Discriminant $A^2 - 4 m B$ formed from `printedSoedelA` and `printedSoedelB`. -/
 noncomputable def printedSoedelDiscriminant (ν h r : ℝ) (n : ℕ) : ℝ :=
   printedSoedelA ν h r n ^ 2 - 4 * soedelModeParam n * printedSoedelB ν n
 theorem printedSoedelDiscriminant_def (ν h r : ℝ) (n : ℕ) :
     printedSoedelDiscriminant ν h r n =
-      printedSoedelA ν h r n ^ 2 - 4 * soedelModeParam n * printedSoedelB ν n := rfl
+      printedSoedelA ν h r n ^ 2 - 4 * soedelModeParam n * printedSoedelB ν n  := by rfl
 
 /-- **Counterexample to literal Soedel coefficients**: negative discriminant at $n = 3$. -/
 theorem printed_soedelDiscriminant_neg_at_mode_three :
@@ -255,7 +255,7 @@ noncomputable def soedelCoeffB (ν h r : ℝ) (n : ℕ) : ℝ :=
   (1 - ν ^ 2) + (1 / 12 : ℝ) * (h / r) ^ 2 * ((soedelModeParam n + 1) ^ 2 - ν ^ 2)
 theorem soedelCoeffB_def (ν h r : ℝ) (n : ℕ) :
     soedelCoeffB ν h r n =
-      (1 - ν ^ 2) + (1 / 12 : ℝ) * (h / r) ^ 2 * ((soedelModeParam n + 1) ^ 2 - ν ^ 2) := rfl
+      (1 - ν ^ 2) + (1 / 12 : ℝ) * (h / r) ^ 2 * ((soedelModeParam n + 1) ^ 2 - ν ^ 2)  := by rfl
 
 /-- Repaired Soedel coefficient $A_n = 3(1+\nu) + m_n + \frac{1}{12}(h/r)^2(m_n+3)(m_n+1+\nu)$. -/
 noncomputable def soedelCoeffA (ν h r : ℝ) (n : ℕ) : ℝ :=
@@ -263,14 +263,14 @@ noncomputable def soedelCoeffA (ν h r : ℝ) (n : ℕ) : ℝ :=
     (1 / 12 : ℝ) * (h / r) ^ 2 * (soedelModeParam n + 3) * (soedelModeParam n + 1 + ν)
 theorem soedelCoeffA_def (ν h r : ℝ) (n : ℕ) :
     soedelCoeffA ν h r n = 3 * (1 + ν) + soedelModeParam n +
-      (1 / 12 : ℝ) * (h / r) ^ 2 * (soedelModeParam n + 3) * (soedelModeParam n + 1 + ν) := rfl
+      (1 / 12 : ℝ) * (h / r) ^ 2 * (soedelModeParam n + 3) * (soedelModeParam n + 1 + ν)  := by rfl
 
 /-- Repaired Soedel quadratic discriminant $\Delta_n = A_n^2 - 4 m_n B_n$. -/
 noncomputable def soedelDiscriminant (ν h r : ℝ) (n : ℕ) : ℝ :=
   soedelCoeffA ν h r n ^ 2 - 4 * soedelModeParam n * soedelCoeffB ν h r n
 theorem soedelDiscriminant_def (ν h r : ℝ) (n : ℕ) :
     soedelDiscriminant ν h r n =
-      soedelCoeffA ν h r n ^ 2 - 4 * soedelModeParam n * soedelCoeffB ν h r n := rfl
+      soedelCoeffA ν h r n ^ 2 - 4 * soedelModeParam n * soedelCoeffB ν h r n  := by rfl
 
 private lemma soedelDiscriminant_zero_eq_sq (ν h r : ℝ) :
     soedelDiscriminant ν h r 0 = ((3 + ν) + (1 / 12 : ℝ) * (h / r) ^ 2 * (1 - ν)) ^ 2 := by
@@ -303,22 +303,22 @@ noncomputable def soedelOmegaSq (ν h r : ℝ) (n : ℕ) : ℝ :=
   (soedelCoeffA ν h r n + Real.sqrt (soedelDiscriminant ν h r n)) / (2 * (1 - ν ^ 2))
 theorem soedelOmegaSq_def (ν h r : ℝ) (n : ℕ) :
     soedelOmegaSq ν h r n =
-      (soedelCoeffA ν h r n + Real.sqrt (soedelDiscriminant ν h r n)) / (2 * (1 - ν ^ 2)) := rfl
+      (soedelCoeffA ν h r n + Real.sqrt (soedelDiscriminant ν h r n)) / (2 * (1 - ν ^ 2))  := by rfl
 
 /-- Dimensionless bending-branch Soedel frequency parameter $\Omega_{n,-}^2$. -/
 noncomputable def soedelBendingOmegaSq (ν h r : ℝ) (n : ℕ) : ℝ :=
   (soedelCoeffA ν h r n - Real.sqrt (soedelDiscriminant ν h r n)) / (2 * (1 - ν ^ 2))
 theorem soedelBendingOmegaSq_def (ν h r : ℝ) (n : ℕ) :
     soedelBendingOmegaSq ν h r n =
-      (soedelCoeffA ν h r n - Real.sqrt (soedelDiscriminant ν h r n)) / (2 * (1 - ν ^ 2)) := rfl
+      (soedelCoeffA ν h r n - Real.sqrt (soedelDiscriminant ν h r n)) / (2 * (1 - ν ^ 2))  := by rfl
 
 /-- Repaired squared natural frequency $\omega_n^2 = \frac{E}{r^2 \rho} \Omega_n^2$. -/
 noncomputable def soedelNaturalFreqSq (E ρ r ν h : ℝ) (n : ℕ) : ℝ :=
   E / (r ^ 2 * ρ) * soedelOmegaSq ν h r n
 theorem soedelNaturalFreqSq_def (E ρ r ν h : ℝ) (n : ℕ) :
-    soedelNaturalFreqSq E ρ r ν h n = E / (r ^ 2 * ρ) * soedelOmegaSq ν h r n := rfl
+    soedelNaturalFreqSq E ρ r ν h n = E / (r ^ 2 * ρ) * soedelOmegaSq ν h r n  := by rfl
 @[simp, grind =] theorem soedelNaturalFreqSq_apply (E ρ r ν h : ℝ) (n : ℕ) :
-    soedelNaturalFreqSq E ρ r ν h n = E / (r ^ 2 * ρ) * soedelOmegaSq ν h r n := rfl
+    soedelNaturalFreqSq E ρ r ν h n = E / (r ^ 2 * ρ) * soedelOmegaSq ν h r n  := by rfl
 
 /-- **Exact $(h/r)^2$-cancellation for the breathing mode**: $\Omega_0^2 = 2 / (1 - \nu)$. -/
 theorem soedelOmegaSq_zero_eq_two_div_one_sub {ν : ℝ} (hν : |ν| < 1) (h r : ℝ) :
@@ -342,27 +342,27 @@ noncomputable def modalMassMatrix {N : ℕ} (ρ h r : ℝ) (Ψ_phi Ψ_r : Fin N 
 theorem modalMassMatrix_def {N : ℕ} (ρ h r : ℝ) (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) :
     modalMassMatrix ρ h r Ψ_phi Ψ_r = Matrix.of fun j k ↦ 2 * Real.pi * ρ * h *
       ∫ φ in (0 : ℝ)..Real.pi, (Ψ_phi j φ * Ψ_phi k φ + Ψ_r j φ * Ψ_r k φ) * r ^ 2 * Real.sin φ :=
-  rfl
+  by rfl
 @[simp, grind =] theorem modalMassMatrix_apply {N : ℕ} (ρ h r : ℝ) (Ψ_phi Ψ_r : Fin N → ℝ → ℝ)
     (j k : Fin N) : modalMassMatrix ρ h r Ψ_phi Ψ_r j k = 2 * Real.pi * ρ * h *
       ∫ φ in (0 : ℝ)..Real.pi, (Ψ_phi j φ * Ψ_phi k φ + Ψ_r j φ * Ψ_r k φ) * r ^ 2 * Real.sin φ :=
-  rfl
+  by rfl
 
 /-- Meridional dimensionless strain shape vector $\zeta_{\phi\phi,k}(\phi)$. -/
 noncomputable def modalZetaPhi {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ : ℝ) (k : Fin N) : ℝ :=
   deriv (Ψ_phi k) φ + Ψ_r k φ
 theorem modalZetaPhi_def {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ : ℝ) (k : Fin N) :
-    modalZetaPhi Ψ_phi Ψ_r φ k = deriv (Ψ_phi k) φ + Ψ_r k φ := rfl
+    modalZetaPhi Ψ_phi Ψ_r φ k = deriv (Ψ_phi k) φ + Ψ_r k φ  := by rfl
 @[simp, grind =] theorem modalZetaPhi_apply {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ : ℝ)
-    (k : Fin N) : modalZetaPhi Ψ_phi Ψ_r φ k = deriv (Ψ_phi k) φ + Ψ_r k φ := rfl
+    (k : Fin N) : modalZetaPhi Ψ_phi Ψ_r φ k = deriv (Ψ_phi k) φ + Ψ_r k φ  := by rfl
 
 /-- Circumferential dimensionless strain shape vector $\zeta_{\theta\theta,k}(\phi)$. -/
 noncomputable def modalZetaTheta {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ : ℝ) (k : Fin N) : ℝ :=
   Ψ_phi k φ * Real.cot φ + Ψ_r k φ
 theorem modalZetaTheta_def {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ : ℝ) (k : Fin N) :
-    modalZetaTheta Ψ_phi Ψ_r φ k = Ψ_phi k φ * Real.cot φ + Ψ_r k φ := rfl
+    modalZetaTheta Ψ_phi Ψ_r φ k = Ψ_phi k φ * Real.cot φ + Ψ_r k φ  := by rfl
 @[simp, grind =] theorem modalZetaTheta_apply {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ : ℝ)
-    (k : Fin N) : modalZetaTheta Ψ_phi Ψ_r φ k = Ψ_phi k φ * Real.cot φ + Ψ_r k φ := rfl
+    (k : Fin N) : modalZetaTheta Ψ_phi Ψ_r φ k = Ψ_phi k φ * Real.cot φ + Ψ_r k φ  := by rfl
 
 /-- Modal expansion of meridional membrane strain $\varepsilon_{\phi\phi}(\phi) =
 \frac{1}{r} \zeta_{\phi\phi}(\phi) \cdot \eta$. -/
@@ -397,13 +397,13 @@ theorem modalStiffnessMatrix_def {N : ℕ} (E h ν : ℝ) (Ψ_phi Ψ_r : Fin N �
         ∫ φ in (0 : ℝ)..Real.pi, (modalZetaPhi Ψ_phi Ψ_r φ j * modalZetaPhi Ψ_phi Ψ_r φ k +
           modalZetaTheta Ψ_phi Ψ_r φ j * modalZetaTheta Ψ_phi Ψ_r φ k +
           ν * (modalZetaPhi Ψ_phi Ψ_r φ j * modalZetaTheta Ψ_phi Ψ_r φ k +
-            modalZetaTheta Ψ_phi Ψ_r φ j * modalZetaPhi Ψ_phi Ψ_r φ k)) * Real.sin φ := rfl
+            modalZetaTheta Ψ_phi Ψ_r φ j * modalZetaPhi Ψ_phi Ψ_r φ k)) * Real.sin φ  := by rfl
 @[simp, grind =] theorem modalStiffnessMatrix_apply {N : ℕ} (E h ν : ℝ) (Ψ_phi Ψ_r : Fin N → ℝ → ℝ)
     (j k : Fin N) : modalStiffnessMatrix E h ν Ψ_phi Ψ_r j k = (2 * Real.pi * E * h / (1 - ν ^ 2)) *
       ∫ φ in (0 : ℝ)..Real.pi, (modalZetaPhi Ψ_phi Ψ_r φ j * modalZetaPhi Ψ_phi Ψ_r φ k +
         modalZetaTheta Ψ_phi Ψ_r φ j * modalZetaTheta Ψ_phi Ψ_r φ k +
         ν * (modalZetaPhi Ψ_phi Ψ_r φ j * modalZetaTheta Ψ_phi Ψ_r φ k +
-          modalZetaTheta Ψ_phi Ψ_r φ j * modalZetaPhi Ψ_phi Ψ_r φ k)) * Real.sin φ := rfl
+          modalZetaTheta Ψ_phi Ψ_r φ j * modalZetaPhi Ψ_phi Ψ_r φ k)) * Real.sin φ  := by rfl
 
 /-- Symmetry of `modalMassMatrix`: $M_{ee}^T = M_{ee}$. -/
 theorem transpose_modalMassMatrix {N : ℕ} (ρ h r : ℝ) (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) :
@@ -496,7 +496,7 @@ theorem printedLine597StiffnessMatrix_def {N : ℕ} (E h ν : ℝ) (Ψ_phi Ψ_r 
         ∫ φ in (0 : ℝ)..Real.pi, (modalZetaPhi Ψ_phi Ψ_r φ j * modalZetaPhi Ψ_phi Ψ_r φ k +
           modalZetaTheta Ψ_phi Ψ_r φ j * modalZetaTheta Ψ_phi Ψ_r φ k +
           ν * (modalZetaPhi Ψ_phi Ψ_r φ j * modalZetaPhi Ψ_phi Ψ_r φ k +
-            modalZetaTheta Ψ_phi Ψ_r φ j * modalZetaTheta Ψ_phi Ψ_r φ k)) * Real.sin φ := rfl
+            modalZetaTheta Ψ_phi Ψ_r φ j * modalZetaTheta Ψ_phi Ψ_r φ k)) * Real.sin φ  := by rfl
 
 /-- **Counterexample to `printedLine597StiffnessMatrix`** on the $n = 2$ Legendre mode. -/
 theorem printedLine597StiffnessMatrix_ne_modalStiffnessMatrix :
@@ -551,7 +551,7 @@ theorem printedLine597StiffnessMatrix_ne_modalStiffnessMatrix :
 def rayleighDampingMatrix {N : ℕ} (α_d β_d : ℝ) (M_ee K_ee : Matrix (Fin N) (Fin N) ℝ) :
     Matrix (Fin N) (Fin N) ℝ := α_d • M_ee + β_d • K_ee
 theorem rayleighDampingMatrix_def {N : ℕ} (α_d β_d : ℝ) (M_ee K_ee : Matrix (Fin N) (Fin N) ℝ) :
-    rayleighDampingMatrix α_d β_d M_ee K_ee = α_d • M_ee + β_d • K_ee := rfl
+    rayleighDampingMatrix α_d β_d M_ee K_ee = α_d • M_ee + β_d • K_ee  := by rfl
 @[simp, grind =] theorem rayleighDampingMatrix_apply {N : ℕ} (α_d β_d : ℝ)
     (M_ee K_ee : Matrix (Fin N) (Fin N) ℝ) (j k : Fin N) :
     rayleighDampingMatrix α_d β_d M_ee K_ee j k = α_d * M_ee j k + β_d * K_ee j k := by
@@ -701,7 +701,7 @@ denominator. -/
 noncomputable def printedSoedelNaturalFreqSq (E ρ r ν h : ℝ) (n : ℕ) : ℝ :=
   E / (r ^ 2 * ρ * soedelOmegaSq ν h r n)
 theorem printedSoedelNaturalFreqSq_def (E ρ r ν h : ℝ) (n : ℕ) :
-    printedSoedelNaturalFreqSq E ρ r ν h n = E / (r ^ 2 * ρ * soedelOmegaSq ν h r n) := rfl
+    printedSoedelNaturalFreqSq E ρ r ν h n = E / (r ^ 2 * ρ * soedelOmegaSq ν h r n)  := by rfl
 
 /-- **Counterexample to `printedSoedelNaturalFreqSq`**: on the $n = 0$ breathing mode with physical
 parameters $E = 10^7, \rho = 2700, r = 2, h = 0.01, \nu = 0.3$, placing $\Omega_0^2$ in the
@@ -727,12 +727,12 @@ noncomputable def modalLagrangian {N : ℕ} (M_ee K_ee : Matrix (Fin N) (Fin N) 
 theorem modalLagrangian_def {N : ℕ} (M_ee K_ee : Matrix (Fin N) (Fin N) ℝ) (η η_dot : Fin N → ℝ) :
     modalLagrangian M_ee K_ee η η_dot =
       (1 / 2 : ℝ) * dotProduct η_dot (M_ee *ᵥ η_dot) - (1 / 2 : ℝ) * dotProduct η (K_ee *ᵥ η) :=
-  rfl
+  by rfl
 @[simp, grind =] theorem modalLagrangian_apply {N : ℕ} (M_ee K_ee : Matrix (Fin N) (Fin N) ℝ)
     (η η_dot : Fin N → ℝ) :
     modalLagrangian M_ee K_ee η η_dot =
       (1 / 2 : ℝ) * dotProduct η_dot (M_ee *ᵥ η_dot) - (1 / 2 : ℝ) * dotProduct η (K_ee *ᵥ η) :=
-  rfl
+  by rfl
 
 /-- Fréchet partial derivative of `modalLagrangian` with respect to $\eta$ when
 $K_{ee}^T = K_{ee}$. -/
@@ -755,10 +755,10 @@ def IsModalUndampedEOM {N : ℕ} (M_ee K_ee : Matrix (Fin N) (Fin N) ℝ)
     (η η_ddot : Fin N → ℝ) : Prop := M_ee *ᵥ η_ddot + K_ee *ᵥ η = 0
 theorem isModalUndampedEOM_def {N : ℕ} (M_ee K_ee : Matrix (Fin N) (Fin N) ℝ)
     (η η_ddot : Fin N → ℝ) :
-    IsModalUndampedEOM M_ee K_ee η η_ddot = (M_ee *ᵥ η_ddot + K_ee *ᵥ η = 0) := rfl
+    IsModalUndampedEOM M_ee K_ee η η_ddot = (M_ee *ᵥ η_ddot + K_ee *ᵥ η = 0)  := by rfl
 @[simp, grind =] theorem isModalUndampedEOM_iff {N : ℕ} {M_ee K_ee : Matrix (Fin N) (Fin N) ℝ}
     {η η_ddot : Fin N → ℝ} :
-    IsModalUndampedEOM M_ee K_ee η η_ddot ↔ M_ee *ᵥ η_ddot + K_ee *ᵥ η = 0 := Iff.rfl
+    IsModalUndampedEOM M_ee K_ee η η_ddot ↔ M_ee *ᵥ η_ddot + K_ee *ᵥ η = 0  := by exact Iff.rfl
 
 /-- Rayleigh-damped modal vibration ODE $M_{ee}\ddot{\eta} + D_{ee}\dot{\eta} + K_{ee}\eta = 0$. -/
 def IsModalRayleighDampedEOM {N : ℕ} (α_d β_d : ℝ) (M_ee K_ee : Matrix (Fin N) (Fin N) ℝ)
@@ -767,11 +767,12 @@ def IsModalRayleighDampedEOM {N : ℕ} (α_d β_d : ℝ) (M_ee K_ee : Matrix (Fi
 theorem isModalRayleighDampedEOM_def {N : ℕ} (α_d β_d : ℝ) (M_ee K_ee : Matrix (Fin N) (Fin N) ℝ)
     (η η_dot η_ddot : Fin N → ℝ) :
     IsModalRayleighDampedEOM α_d β_d M_ee K_ee η η_dot η_ddot =
-      (M_ee *ᵥ η_ddot + rayleighDampingMatrix α_d β_d M_ee K_ee *ᵥ η_dot + K_ee *ᵥ η = 0) := rfl
+      (M_ee *ᵥ η_ddot + rayleighDampingMatrix α_d β_d M_ee K_ee *ᵥ η_dot + K_ee *ᵥ η = 0)  := by rfl
 @[simp, grind =] theorem isModalRayleighDampedEOM_iff {N : ℕ} {α_d β_d : ℝ}
     {M_ee K_ee : Matrix (Fin N) (Fin N) ℝ} {η η_dot η_ddot : Fin N → ℝ} :
     IsModalRayleighDampedEOM α_d β_d M_ee K_ee η η_dot η_ddot ↔
-      M_ee *ᵥ η_ddot + rayleighDampingMatrix α_d β_d M_ee K_ee *ᵥ η_dot + K_ee *ᵥ η = 0 := Iff.rfl
+      M_ee *ᵥ η_ddot + rayleighDampingMatrix α_d β_d M_ee K_ee *ᵥ η_dot + K_ee *ᵥ η = 0  :=
+  by exact Iff.rfl
 
 /-- **Modal Euler–Lagrange equivalence** for symmetric $M_{ee}$ and $K_{ee}$ at time $t$. -/
 theorem modal_eulerLagrange_iff_undampedEOM {N : ℕ} {M_ee K_ee : Matrix (Fin N) (Fin N) ℝ}
@@ -795,5 +796,13 @@ theorem modal_eulerLagrange_iff_undampedEOM {N : ℕ} {M_ee K_ee : Matrix (Fin N
     sub_neg_eq_add, isModalUndampedEOM_iff]
 
 end RayleighRitzAndSoedel
+
+attribute [nolint defsWithUnderscore]
+  modalMeridionalDisp modalRadialDisp modalShapeMatrix legendrePoly legendreCos
+  legendreMeridionalMode legendreRadialMode soedelModeParam printedSoedelB printedSoedelA
+  printedSoedelDiscriminant soedelCoeffB soedelCoeffA soedelDiscriminant soedelOmegaSq
+  soedelBendingOmegaSq soedelNaturalFreqSq modalMassMatrix modalZetaPhi modalZetaTheta
+  modalStiffnessMatrix printedLine597StiffnessMatrix rayleighDampingMatrix
+  printedSoedelNaturalFreqSq modalLagrangian IsModalUndampedEOM IsModalRayleighDampedEOM
 
 end Papers.arxiv_2201_08942

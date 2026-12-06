@@ -16,10 +16,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 /-!
-# Intended-Domain Non-Vacuity Witnesses and Formal Errata Counterexamples (`arXiv:2207.08881v1`)
+# Intended-Domain Non-Vacuity Witnesses and Discrepancy Counterexamples (`arXiv:2207.08881v1`)
 
 Intended-domain non-vacuity inhabitation theorems (both smooth analytic and endpoint-singular
-non-$C^1$ integrands in $W_r([-a, a])$) and totalization-free formal counterexamples to the two
+non-$C^1$ integrands in $W_r([-a, a])$) and totalization-free formal counterexamples to the
 mathematical discrepancies in Luisa Fermo, Domenico Mezzanotte, and Donatella Occorsio
 (`arXiv:2207.08881v1`):
 
@@ -54,19 +54,21 @@ mathematical discrepancies in Luisa Fermo, Domenico Mezzanotte, and Donatella Oc
 
 ## Source correspondence
 - `FMO2022_2.tex` (`arXiv:2207.08881v1`):
-  Section 4 test integrands $f_1(x) = \tanh(x + 1)$ and $f_2(x) = |x + 1|^{9 / 2}$ and joint
-  inhabitation of `\label{theo0}`, and Section 3.1 combined estimate
-  (`tanhShift_inDitzianTotikSobolev`, `absAddOneRpowNineHalves_inDitzianTotikSobolev`,
-  `exists_intendedDomain_witness`, `exists_endpointSingular_witness`),
-  `\label{theo1}` $i = 0$ boundary (`theorem32_zero_index_counterexample`),
-  `\label{formula_prodotto}` vs `\label{coeff_final}` kernel argument
-  (`formula_prodotto_kernel_arg_counterexample`).
+  Section 4 test integrands $f_1(x) = \tanh(x + 1)$ and $f_2(x) = |x + 1|^{9 / 2}$
+  (`FMO2022_2.tex:268–269`) and joint inhabitation of Theorem 3.1 (`FMO2022_2.tex:222–231`),
+  Theorem 3.2 (`FMO2022_2.tex:249–253`), and the Section 3.1 combined estimate
+  (`FMO2022_2.tex:261–263`) (`tanhShift_inDitzianTotikSobolev`,
+  `absAddOneRpowNineHalves_inDitzianTotikSobolev`, `exists_intendedDomain_witness`,
+  `exists_endpointSingular_witness`),
+  Theorem 3.2 $i = 0$ boundary (`FMO2022_2.tex:250`, `theorem32_zero_index_counterexample`),
+  Eq. (3.7) vs. Eq. (3.6) kernel argument (`FMO2022_2.tex:246, 257`,
+  `formula_prodotto_kernel_arg_counterexample`).
 
 ## Formalization Notes
 - Documents and formally refutes the two mathematical slips recorded in
-  `README.md#formalization-notes`: the $i = 0$ index inclusion in `\label{theo1}`
+  `README.md#formalization-notes`: the $i = 0$ index inclusion in Theorem 3.2
   (`FMO2022_2.tex:250`) and the kernel argument $\kappa(\omega(\gamma_h^{-1}(y - z_k)))$ in
-  `\label{formula_prodotto}` (`FMO2022_2.tex:257`).
+  Eq. (3.7) (`FMO2022_2.tex:257`).
 -/
 
 public section
@@ -304,7 +306,7 @@ theorem exists_endpointSingular_witness :
     ⟨C, hC, fun m hm {y} hy ↦ herr m hm f hfW hy⟩,
     tendstoUniformlyOn_discreteProductRule ha hω .cos hr hrℓ hfW⟩
 
-/-! ### 2. Totalization-Free Formal Errata Counterexamples -/
+/-! ### 2. Totalization-Free Formal Discrepancy Counterexamples -/
 
 /-- Formal counterexample to the $i = 0$ index inclusion in the subinterval Gauss--Legendre bound:
 for $a = 1 > 0$, $\omega = \pi / 2 \ge 0$ ($N = 1$), $m = 1$, $i = 0$, $h = 0$ ($h + 1 = 1$),

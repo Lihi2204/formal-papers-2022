@@ -25,8 +25,8 @@ import Mathlib.Tactic.Group
 # Schreier Extensions, Factor Systems, and Associated Representations
 
 This module formalizes the first half of Section 3 ("Schreier extension and associated Group
-lattices", up to ) of P. G. Romeo and Alanka Thomas, *Group lattices over division
-rings* (`arXiv:2201.08764`), under standard Lean axioms.
+lattices", up to Proposition 2) of P. G. Romeo and Alanka Thomas, *Group lattices over division
+rings* (`arXiv:2201.08764v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -61,11 +61,11 @@ rings* (`arXiv:2201.08764`), under standard Lean axioms.
   `SchreierExtEquiv`, `SchreierFactorSet.equiv_iff_nonempty_extEquiv`,
   `SchreierFactorSet.IsCentralExt`, `SchreierFactorSet.IsProjectiveExt`,
   `SchreierFactorSet.IsSplitExt`, `SchreierFactorSet.IsDirectExt`.
-- Division-ring factor systems and  (lines 172–192): `RingFactorSet`,
+- Division-ring factor systems and Proposition 1 (lines 172–192): `RingFactorSet`,
   `RingSchreierExt`, `SemilinearProjectiveRep.ringAut_comp_apply`,
   `SemilinearProjectiveRep.factor_assoc`, `SemilinearProjectiveRep.toRingFactorSet`,
   `SemilinearProjectiveRep.normalizedRingFactorSet`.
-- Associated representations and  (lines 193–220):
+- Associated representations and Proposition 2 (lines 193–220):
   `SemilinearProjectiveRep.IsAssociatedWith`,
   `SemilinearProjectiveRep.IsAssociatedWith.isProjectiveLinear_iff`,
   `SemilinearProjectiveRep.IsAssociatedWith.isSemilinearRep_iff`,
@@ -74,16 +74,16 @@ rings* (`arXiv:2201.08764`), under standard Lean axioms.
 
 ## Formalization Notes
 
-- In  (lines 173–192), `(E1)` and `(E2)` hold unconditionally on any nontrivial
+- In Proposition 1 (lines 173–192), `(E1)` and `(E2)` hold unconditionally on any nontrivial
   module $V$, whereas `(E3)` ($[1, 1] = 1$) requires $\rho(1) = 1$ (`ρ.IsNormalized`), which is
-  not assumed in . On $\mathbb{R}^3$ (`rank_fin_three_real`), the projective linear
+  not assumed in Definition 3. On $\mathbb{R}^3$ (`rank_fin_three_real`), the projective linear
   representation `scaleTwoC3Rep` of $C_3$ sending every element to $2 \cdot \mathrm{id}$ satisfies
   all standing assumptions while having $[1, 1] = 2 \neq 1$
   (`not_factor_one_one_eq_one_scaleTwoC3Rep`). Every representation $\rho$ is scalar-equivalent to
   `ρ.normalize`, which induces `ρ.normalizedRingFactorSet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08764
 
@@ -167,13 +167,13 @@ instance instInv : Inv (SchreierExt F) where
   inv x := ⟨(F.aut x.base⁻¹ x.coeff * F.cocycle x.base⁻¹ x.base)⁻¹, x.base⁻¹⟩
 
 @[simp, grind =] theorem mul_coeff (x y : SchreierExt F) :
-    (x * y).coeff = x.coeff * F.aut x.base y.coeff * F.cocycle x.base y.base := rfl
-@[simp, grind =] theorem mul_base (x y : SchreierExt F) : (x * y).base = x.base * y.base := rfl
-@[simp, grind =] theorem one_coeff : (1 : SchreierExt F).coeff = 1 := rfl
-@[simp, grind =] theorem one_base : (1 : SchreierExt F).base = 1 := rfl
+    (x * y).coeff = x.coeff * F.aut x.base y.coeff * F.cocycle x.base y.base := by rfl
+@[simp, grind =] theorem mul_base (x y : SchreierExt F) : (x * y).base = x.base * y.base := by rfl
+@[simp, grind =] theorem one_coeff : (1 : SchreierExt F).coeff = 1 := by rfl
+@[simp, grind =] theorem one_base : (1 : SchreierExt F).base = 1 := by rfl
 @[simp, grind =] theorem inv_coeff (x : SchreierExt F) :
-    x⁻¹.coeff = (F.aut x.base⁻¹ x.coeff * F.cocycle x.base⁻¹ x.base)⁻¹ := rfl
-@[simp, grind =] theorem inv_base (x : SchreierExt F) : x⁻¹.base = x.base⁻¹ := rfl
+    x⁻¹.coeff = (F.aut x.base⁻¹ x.coeff * F.cocycle x.base⁻¹ x.base)⁻¹ := by rfl
+@[simp, grind =] theorem inv_base (x : SchreierExt F) : x⁻¹.base = x.base⁻¹ := by rfl
 
 /-- Group structure on `SchreierExt F` ($H(\chi, [-,-])$). -/
 instance instGroup : Group (SchreierExt F) where
@@ -201,25 +201,25 @@ variable (F)
 
 /-- Canonical monomorphism $N \to H(\chi, [-,-])$ sending $a \mapsto a\overline{1}$. -/
 def inl : N →* SchreierExt F := ⟨⟨fun a ↦ ⟨a, 1⟩, rfl⟩, fun _ _ ↦ by ext <;> simp⟩
-theorem inl_def (a : N) : inl F a = ⟨a, 1⟩ := rfl
-@[simp, grind =] theorem inl_coeff (a : N) : (inl F a).coeff = a := rfl
-@[simp, grind =] theorem inl_base (a : N) : (inl F a).base = 1 := rfl
+theorem inl_def (a : N) : inl F a = ⟨a, 1⟩ := by rfl
+@[simp, grind =] theorem inl_coeff (a : N) : (inl F a).coeff = a := by rfl
+@[simp, grind =] theorem inl_base (a : N) : (inl F a).base = 1 := by rfl
 
 /-- `SchreierExt.inl F` is injective. -/
 theorem inl_injective : Function.Injective (inl F) := fun _ _ h ↦ congrArg coeff h
 
 /-- Canonical epimorphism $H(\chi, [-,-]) \to G$ sending $a\overline{g} \mapsto g$. -/
 def proj : SchreierExt F →* G := ⟨⟨base, rfl⟩, fun _ _ ↦ rfl⟩
-@[simp, grind =] theorem proj_apply (x : SchreierExt F) : proj F x = x.base := rfl
-@[grind =] theorem proj_inl (a : N) : proj F (inl F a) = 1 := rfl
+@[simp, grind =] theorem proj_apply (x : SchreierExt F) : proj F x = x.base := by rfl
+@[grind =] theorem proj_inl (a : N) : proj F (inl F a) = 1 := by rfl
 
 /-- Canonical coset representative $\overline{g} = 1\overline{g}$ in `SchreierExt F`. -/
 def rep (g : G) : SchreierExt F := ⟨1, g⟩
-theorem rep_def (g : G) : rep F g = ⟨1, g⟩ := rfl
-@[simp, grind =] theorem rep_coeff (g : G) : (rep F g).coeff = 1 := rfl
-@[simp, grind =] theorem rep_base (g : G) : (rep F g).base = g := rfl
-@[simp, grind =] theorem rep_one : rep F 1 = 1 := rfl
-@[grind =] theorem proj_rep (g : G) : proj F (rep F g) = g := rfl
+theorem rep_def (g : G) : rep F g = ⟨1, g⟩ := by rfl
+@[simp, grind =] theorem rep_coeff (g : G) : (rep F g).coeff = 1 := by rfl
+@[simp, grind =] theorem rep_base (g : G) : (rep F g).base = g := by rfl
+@[simp, grind =] theorem rep_one : rep F 1 = 1 := by rfl
+@[grind =] theorem proj_rep (g : G) : proj F (rep F g) = g := by rfl
 
 /-- `SchreierExt.proj F` is surjective. -/
 theorem proj_surjective : Function.Surjective (proj F) := fun g ↦ ⟨rep F g, rfl⟩
@@ -256,7 +256,7 @@ def normalSubgroupMulEquiv : N ≃* normalSubgroup F where
   right_inv x := Subtype.ext (SchreierExt.ext rfl ((mem_normalSubgroup_iff F).mp x.2).symm)
   map_mul' a b := Subtype.ext (map_mul (inl F) a b)
 @[simp, grind =] theorem coe_normalSubgroupMulEquiv (a : N) :
-    (normalSubgroupMulEquiv F a : SchreierExt F) = inl F a := rfl
+    (normalSubgroupMulEquiv F a : SchreierExt F) = inl F a := by rfl
 
 /-- Canonical `GroupExtension N (SchreierExt F) G` short exact sequence
 $1 \to N \xrightarrow{\mathrm{inl}} H(\chi, [-,-]) \xrightarrow{\mathrm{proj}} G \to 1$. -/
@@ -267,21 +267,22 @@ def toGroupExtension : GroupExtension N (SchreierExt F) G where
   range_inl_eq_ker_rightHom := normalSubgroup_eq_ker_proj F
   rightHom_surjective := proj_surjective F
 
-@[simp, grind =] theorem toGroupExtension_inl : (toGroupExtension F).inl = inl F := rfl
-@[simp, grind =] theorem toGroupExtension_rightHom : (toGroupExtension F).rightHom = proj F := rfl
+@[simp, grind =] theorem toGroupExtension_inl : (toGroupExtension F).inl = inl F := by rfl
+@[simp, grind =] theorem toGroupExtension_rightHom : (toGroupExtension F).rightHom = proj F :=
+  by rfl
 
 /-- Canonical set-theoretic section $g \mapsto \overline{g}$ of `SchreierExt.toGroupExtension F`. -/
 def repSection : (toGroupExtension F).Section where
   toFun := rep F
   rightInverse_rightHom := proj_rep F
 
-@[simp, grind =] theorem repSection_apply (g : G) : repSection F g = rep F g := rfl
+@[simp, grind =] theorem repSection_apply (g : G) : repSection F g = rep F g := by rfl
 
 /-- Canonical quotient isomorphism $H(\chi, [-,-]) / N\overline{1} \cong G$. -/
 noncomputable def quotientNormalSubgroupMulEquiv : (SchreierExt F ⧸ normalSubgroup F) ≃* G :=
   (toGroupExtension F).quotientRangeInlEquivRight
 @[simp, grind =] theorem quotientNormalSubgroupMulEquiv_mk (x : SchreierExt F) :
-    quotientNormalSubgroupMulEquiv F (QuotientGroup.mk x) = x.base := rfl
+    quotientNormalSubgroupMulEquiv F (QuotientGroup.mk x) = x.base := by rfl
 end GroupStructure
 end SchreierExt
 
@@ -306,11 +307,11 @@ noncomputable def SchreierFactorSet.ofSection {N E G : Type*} [Group N] [Group E
 
 @[simp, grind =] theorem SchreierFactorSet.ofSection_aut {N E G : Type*} [Group N] [Group E]
     [Group G] {S : GroupExtension N E G} (σ : S.Section) (hσ : σ 1 = 1) (g : G) :
-    (SchreierFactorSet.ofSection σ hσ).aut g = S.conjAct (σ g) := rfl
+    (SchreierFactorSet.ofSection σ hσ).aut g = S.conjAct (σ g) := by rfl
 @[simp, grind =] theorem SchreierFactorSet.ofSection_cocycle {N E G : Type*} [Group N] [Group E]
     [Group G] {S : GroupExtension N E G} (σ : S.Section) (hσ : σ 1 = 1) (g h : G) :
     (SchreierFactorSet.ofSection σ hσ).cocycle g h =
-      TauCeti.GroupExtension.factorSetFun σ (g, h) := rfl
+      TauCeti.GroupExtension.factorSetFun σ (g, h) := by rfl
 
 /-- Canonical `GroupExtension.Equiv` from `SchreierExt.toGroupExtension (ofSection σ hσ)` onto `S`
 sending $a\overline{g} \mapsto \mathrm{inl}(a)\,\sigma(g)$. -/
@@ -330,7 +331,7 @@ noncomputable def SchreierFactorSet.sectionToGroupExtensionEquiv {N E G : Type*}
 @[simp, grind =] theorem SchreierFactorSet.sectionToGroupExtensionEquiv_apply {N E G : Type*}
     [Group N] [Group E] [Group G] {S : GroupExtension N E G} (σ : S.Section) (hσ : σ 1 = 1)
     (x : SchreierExt (SchreierFactorSet.ofSection σ hσ)) :
-    SchreierFactorSet.sectionToGroupExtensionEquiv σ hσ x = S.inl x.coeff * σ x.base := rfl
+    SchreierFactorSet.sectionToGroupExtensionEquiv σ hσ x = S.inl x.coeff * σ x.base := by rfl
 
 section NormalSubgroupTransversal
 variable {H G : Type*} [Group H] [Group G] {N : Subgroup H} [N.Normal]
@@ -391,12 +392,12 @@ def SchreierFactorSet.ofTransversal (q : (H ⧸ N) ≃* G) (bar : G → H) (hbar
     (bar : G → H) (hbar_one : bar 1 = 1) (hbar_proj : ∀ g : G, q (QuotientGroup.mk (bar g)) = g)
     (g : G) (a : N) :
     ((SchreierFactorSet.ofTransversal q bar hbar_one hbar_proj).aut g a : H) =
-      bar g * (a : H) * (bar g)⁻¹ := rfl
+      bar g * (a : H) * (bar g)⁻¹ := by rfl
 @[simp, grind =] theorem SchreierFactorSet.coe_ofTransversal_cocycle (q : (H ⧸ N) ≃* G)
     (bar : G → H) (hbar_one : bar 1 = 1) (hbar_proj : ∀ g : G, q (QuotientGroup.mk (bar g)) = g)
     (g h : G) :
     ((SchreierFactorSet.ofTransversal q bar hbar_one hbar_proj).cocycle g h : H) =
-      bar g * bar h * (bar (g * h))⁻¹ := rfl
+      bar g * bar h * (bar (g * h))⁻¹ := by rfl
 
 /-- Group isomorphism $H(\chi, [-,-]) \simeq_* H$ sending
 $a\overline{g} \mapsto a \cdot \mathrm{bar}(g)$ for any normalized transversal `bar : G → H`. -/
@@ -423,7 +424,7 @@ def mulEquivOfTransversal (q : (H ⧸ N) ≃* G) (bar : G → H) (hbar_one : bar
 @[simp, grind =] theorem mulEquivOfTransversal_apply (q : (H ⧸ N) ≃* G) (bar : G → H)
     (hbar_one : bar 1 = 1) (hbar_proj : ∀ g : G, q (QuotientGroup.mk (bar g)) = g)
     (x : SchreierExt (SchreierFactorSet.ofTransversal q bar hbar_one hbar_proj)) :
-    mulEquivOfTransversal q bar hbar_one hbar_proj x = (x.coeff : H) * bar x.base := rfl
+    mulEquivOfTransversal q bar hbar_one hbar_proj x = (x.coeff : H) * bar x.base := by rfl
 
 end NormalSubgroupTransversal
 
@@ -444,12 +445,12 @@ theorem equivWitness_def (F F' : SchreierFactorSet N G) (μ : G → N) :
     F.EquivWitness F' μ =
       ((∀ (g : G) (x : N), F'.aut g x = (μ g)⁻¹ * F.aut g x * μ g) ∧
         (∀ g h : G, F.cocycle g h * μ (g * h) = μ g * F'.aut g (μ h) * F'.cocycle g h) ∧
-        μ 1 = 1) := rfl
+        μ 1 = 1) := by rfl
 @[simp, grind =] theorem equivWitness_iff {F F' : SchreierFactorSet N G} {μ : G → N} :
     F.EquivWitness F' μ ↔
       (∀ (g : G) (x : N), F'.aut g x = (μ g)⁻¹ * F.aut g x * μ g) ∧
         (∀ g h : G, F.cocycle g h * μ (g * h) = μ g * F'.aut g (μ h) * F'.cocycle g h) ∧
-        μ 1 = 1 := Iff.rfl
+        μ 1 = 1 := (Iff.rfl)
 
 /-- Constant-$1$ witness for reflexivity of `SchreierFactorSet.EquivWitness`. -/
 theorem EquivWitness.refl (F : SchreierFactorSet N G) : F.EquivWitness F (fun _ ↦ 1) :=
@@ -488,9 +489,9 @@ theorem EquivWitness.trans {F₁ F₂ F₃ : SchreierFactorSet N G} {μ₁ μ₂
 /-- Equivalence of Schreier factor systems (`(E4)`–`(E6)`). -/
 def Equiv (F F' : SchreierFactorSet N G) : Prop := ∃ μ : G → N, F.EquivWitness F' μ
 theorem equiv_def (F F' : SchreierFactorSet N G) :
-    F.Equiv F' = ∃ μ : G → N, F.EquivWitness F' μ := rfl
+    F.Equiv F' = ∃ μ : G → N, F.EquivWitness F' μ := by rfl
 @[simp, grind =] theorem equiv_iff {F F' : SchreierFactorSet N G} :
-    F.Equiv F' ↔ ∃ μ : G → N, F.EquivWitness F' μ := Iff.rfl
+    F.Equiv F' ↔ ∃ μ : G → N, F.EquivWitness F' μ := (Iff.rfl)
 
 /-- Equivalence of Schreier factor systems is reflexive. -/
 @[refl] theorem Equiv.refl (F : SchreierFactorSet N G) : F.Equiv F := ⟨_, EquivWitness.refl F⟩
@@ -587,9 +588,9 @@ def EquivWitness.toExtEquiv {μ : G → N} (h : F.EquivWitness F' μ) : Schreier
   rightHom_comm := rfl
 
 @[simp, grind =] theorem EquivWitness.toExtEquiv_coeff {μ : G → N} (h : F.EquivWitness F' μ)
-    (x : SchreierExt F) : (h.toExtEquiv x).coeff = x.coeff * μ x.base := rfl
-@[simp, grind =] theorem EquivWitness.toExtEquiv_base {μ : G → N} (h : F.EquivWitness F' μ)
-    (x : SchreierExt F) : (h.toExtEquiv x).base = x.base := rfl
+    (x : SchreierExt F) : (h.toExtEquiv x).coeff = x.coeff * μ x.base := by rfl
+@[grind =] theorem EquivWitness.toExtEquiv_base {μ : G → N} (h : F.EquivWitness F' μ)
+    (x : SchreierExt F) : (h.toExtEquiv x).base = x.base := by rfl
 
 /-- Two Schreier factor systems are equivalent iff their Schreier extensions are equivalent. -/
 theorem equiv_iff_nonempty_extEquiv : F.Equiv F' ↔ Nonempty (SchreierExtEquiv F F') :=
@@ -605,9 +606,9 @@ variable {N G : Type*} [Group N] [Group G]
 /-- `F` defines a central extension of `N` by `G` if every `[g, h]` lies in `Subgroup.center N`. -/
 def IsCentralExt (F : SchreierFactorSet N G) : Prop := ∀ g h : G, F.cocycle g h ∈ Subgroup.center N
 theorem isCentralExt_def (F : SchreierFactorSet N G) :
-    F.IsCentralExt = ∀ g h : G, F.cocycle g h ∈ Subgroup.center N := rfl
+    F.IsCentralExt = ∀ g h : G, F.cocycle g h ∈ Subgroup.center N := by rfl
 @[simp, grind =] theorem isCentralExt_iff {F : SchreierFactorSet N G} :
-    F.IsCentralExt ↔ ∀ g h : G, F.cocycle g h ∈ Subgroup.center N := Iff.rfl
+    F.IsCentralExt ↔ ∀ g h : G, F.cocycle g h ∈ Subgroup.center N := (Iff.rfl)
 
 /-- A Schreier extension is central iff $\chi : G \to \mathrm{Aut}(N)$ is a group homomorphism. -/
 theorem isCentralExt_iff_aut_mul {F : SchreierFactorSet N G} :
@@ -630,14 +631,14 @@ theorem isCentralExt_iff_aut_mul {F : SchreierFactorSet N G} :
 def IsCentralExt.toAutHom {F : SchreierFactorSet N G} (h : F.IsCentralExt) : G →* MulAut N :=
   ⟨⟨F.aut, F.aut_one⟩, isCentralExt_iff_aut_mul.mp h⟩
 @[simp, grind =] theorem IsCentralExt.toAutHom_apply {F : SchreierFactorSet N G}
-    (h : F.IsCentralExt) (g : G) : h.toAutHom g = F.aut g := rfl
+    (h : F.IsCentralExt) (g : G) : h.toAutHom g = F.aut g := by rfl
 
 /-- `F` defines a projective extension of `N` by `G` if $\chi(g) = \mathrm{id}_N$ for all `g`. -/
 def IsProjectiveExt (F : SchreierFactorSet N G) : Prop := ∀ g : G, F.aut g = 1
 theorem isProjectiveExt_def (F : SchreierFactorSet N G) :
-    F.IsProjectiveExt = ∀ g : G, F.aut g = 1 := rfl
+    F.IsProjectiveExt = ∀ g : G, F.aut g = 1 := by rfl
 @[simp, grind =] theorem isProjectiveExt_iff {F : SchreierFactorSet N G} :
-    F.IsProjectiveExt ↔ ∀ g : G, F.aut g = 1 := Iff.rfl
+    F.IsProjectiveExt ↔ ∀ g : G, F.aut g = 1 := (Iff.rfl)
 
 /-- Every projective Schreier extension is a central extension. -/
 theorem IsProjectiveExt.isCentralExt {F : SchreierFactorSet N G} (h : F.IsProjectiveExt) :
@@ -653,9 +654,9 @@ theorem IsProjectiveExt.mul_def {F : SchreierFactorSet N G} (h : F.IsProjectiveE
 /-- `F` defines a split extension (semidirect product) of `N` by `G` if `[g, h] = 1` everywhere. -/
 def IsSplitExt (F : SchreierFactorSet N G) : Prop := ∀ g h : G, F.cocycle g h = 1
 theorem isSplitExt_def (F : SchreierFactorSet N G) :
-    F.IsSplitExt = ∀ g h : G, F.cocycle g h = 1 := rfl
+    F.IsSplitExt = ∀ g h : G, F.cocycle g h = 1 := by rfl
 @[simp, grind =] theorem isSplitExt_iff {F : SchreierFactorSet N G} :
-    F.IsSplitExt ↔ ∀ g h : G, F.cocycle g h = 1 := Iff.rfl
+    F.IsSplitExt ↔ ∀ g h : G, F.cocycle g h = 1 := (Iff.rfl)
 
 /-- Every split Schreier extension is a central extension. -/
 theorem IsSplitExt.isCentralExt {F : SchreierFactorSet N G} (h : F.IsSplitExt) : F.IsCentralExt :=
@@ -669,17 +670,17 @@ def IsSplitExt.mulEquivSemidirectProduct {F : SchreierFactorSet N G} (h : F.IsSp
 
 @[simp, grind =] theorem IsSplitExt.mulEquivSemidirectProduct_left {F : SchreierFactorSet N G}
     (h : F.IsSplitExt) (x : SchreierExt F) :
-    (h.mulEquivSemidirectProduct x).left = x.coeff := rfl
+    (h.mulEquivSemidirectProduct x).left = x.coeff := by rfl
 @[simp, grind =] theorem IsSplitExt.mulEquivSemidirectProduct_right {F : SchreierFactorSet N G}
     (h : F.IsSplitExt) (x : SchreierExt F) :
-    (h.mulEquivSemidirectProduct x).right = x.base := rfl
+    (h.mulEquivSemidirectProduct x).right = x.base := by rfl
 
 /-- `F` defines a direct extension of `N` by `G` if it is both projective and split. -/
 def IsDirectExt (F : SchreierFactorSet N G) : Prop := F.IsProjectiveExt ∧ F.IsSplitExt
 theorem isDirectExt_def (F : SchreierFactorSet N G) :
-    F.IsDirectExt = (F.IsProjectiveExt ∧ F.IsSplitExt) := rfl
+    F.IsDirectExt = (F.IsProjectiveExt ∧ F.IsSplitExt) := by rfl
 @[simp, grind =] theorem isDirectExt_iff {F : SchreierFactorSet N G} :
-    F.IsDirectExt ↔ F.IsProjectiveExt ∧ F.IsSplitExt := Iff.rfl
+    F.IsDirectExt ↔ F.IsProjectiveExt ∧ F.IsSplitExt := (Iff.rfl)
 
 /-- Canonical group isomorphism $H(1, 1) \simeq_* N \times G$ for a direct Schreier extension. -/
 def IsDirectExt.mulEquivProd {F : SchreierFactorSet N G} (h : F.IsDirectExt) :
@@ -688,7 +689,7 @@ def IsDirectExt.mulEquivProd {F : SchreierFactorSet N G} (h : F.IsDirectExt) :
     fun x y ↦ by ext <;> simp [h.1 x.base, h.2 x.base y.base]⟩
 
 @[simp, grind =] theorem IsDirectExt.mulEquivProd_apply {F : SchreierFactorSet N G}
-    (h : F.IsDirectExt) (x : SchreierExt F) : h.mulEquivProd x = (x.coeff, x.base) := rfl
+    (h : F.IsDirectExt) (x : SchreierExt F) : h.mulEquivProd x = (x.coeff, x.base) := by rfl
 
 end SpecialClasses
 
@@ -703,9 +704,9 @@ end SchreierFactorSet
 def directFactorSet (N G : Type*) [Group N] [Group G] : SchreierFactorSet N G :=
   ⟨fun _ ↦ 1, fun _ _ ↦ 1, fun _ _ _ ↦ by simp, fun _ _ _ ↦ by simp, rfl⟩
 @[simp, grind =] theorem directFactorSet_aut {N G : Type*} [Group N] [Group G] (g : G) :
-    (directFactorSet N G).aut g = 1 := rfl
+    (directFactorSet N G).aut g = 1 := by rfl
 @[simp, grind =] theorem directFactorSet_cocycle {N G : Type*} [Group N] [Group G] (g h : G) :
-    (directFactorSet N G).cocycle g h = 1 := rfl
+    (directFactorSet N G).cocycle g h = 1 := by rfl
 
 /-- `directFactorSet N G` satisfies `IsDirectExt`. -/
 theorem isDirectExt_directFactorSet (N G : Type*) [Group N] [Group G] :
@@ -757,11 +758,11 @@ def toSchreierFactorSet (F : RingFactorSet K G) : SchreierFactorSet Kˣ G where
   cocycle_one_one := F.cocycle_one_one
 
 @[simp, grind =] theorem toSchreierFactorSet_cocycle (F : RingFactorSet K G) (g h : G) :
-    F.toSchreierFactorSet.cocycle g h = F.cocycle g h := rfl
+    F.toSchreierFactorSet.cocycle g h = F.cocycle g h := by rfl
 @[simp, grind =] theorem toSchreierFactorSet_aut_apply (F : RingFactorSet K G) (g : G) (u : Kˣ) :
-    F.toSchreierFactorSet.aut g u = Units.map (F.ringAut g).toMonoidHom u := rfl
+    F.toSchreierFactorSet.aut g u = Units.map (F.ringAut g).toMonoidHom u := by rfl
 @[grind =] theorem coe_toSchreierFactorSet_aut_apply (F : RingFactorSet K G) (g : G) (u : Kˣ) :
-    (F.toSchreierFactorSet.aut g u : K) = F.ringAut g (u : K) := rfl
+    (F.toSchreierFactorSet.aut g u : K) = F.ringAut g (u : K) := by rfl
 
 /-- `RingFactorSet.toSchreierFactorSet` is injective since ring automorphisms fix `0`. -/
 theorem toSchreierFactorSet_injective : Function.Injective (@toSchreierFactorSet K G _ _) := by
@@ -809,12 +810,12 @@ theorem equivWitness_def (F F' : RingFactorSet K G) (μ : G → Kˣ) :
     F.EquivWitness F' μ =
       ((∀ (g : G) (a : K), F'.ringAut g a = (↑(μ g)⁻¹ : K) * F.ringAut g a * (μ g : K)) ∧
         (∀ g h : G, F.cocycle g h * μ (g * h) =
-          μ g * Units.map (F'.ringAut g).toMonoidHom (μ h) * F'.cocycle g h) ∧ μ 1 = 1) := rfl
+          μ g * Units.map (F'.ringAut g).toMonoidHom (μ h) * F'.cocycle g h) ∧ μ 1 = 1) := by rfl
 @[simp, grind =] theorem equivWitness_iff {F F' : RingFactorSet K G} {μ : G → Kˣ} :
     F.EquivWitness F' μ ↔
       (∀ (g : G) (a : K), F'.ringAut g a = (↑(μ g)⁻¹ : K) * F.ringAut g a * (μ g : K)) ∧
         (∀ g h : G, F.cocycle g h * μ (g * h) =
-          μ g * Units.map (F'.ringAut g).toMonoidHom (μ h) * F'.cocycle g h) ∧ μ 1 = 1 := Iff.rfl
+          μ g * Units.map (F'.ringAut g).toMonoidHom (μ h) * F'.cocycle g h) ∧ μ 1 = 1 := (Iff.rfl)
 
 /-- `F.EquivWitness F' μ` holds iff `μ` witnesses equivalence on `toSchreierFactorSet`. -/
 theorem equivWitness_iff_toSchreierFactorSet {F F' : RingFactorSet K G} {μ : G → Kˣ} :
@@ -828,16 +829,17 @@ theorem equivWitness_iff_toSchreierFactorSet {F F' : RingFactorSet K G} {μ : G 
 /-- Equivalence of division-ring factor systems (`(E4)`–`(E6)`). -/
 def Equiv (F F' : RingFactorSet K G) : Prop := ∃ μ : G → Kˣ, F.EquivWitness F' μ
 theorem equiv_def (F F' : RingFactorSet K G) :
-    F.Equiv F' = ∃ μ : G → Kˣ, F.EquivWitness F' μ := rfl
+    F.Equiv F' = ∃ μ : G → Kˣ, F.EquivWitness F' μ := by rfl
 @[simp, grind =] theorem equiv_iff {F F' : RingFactorSet K G} :
-    F.Equiv F' ↔ ∃ μ : G → Kˣ, F.EquivWitness F' μ := Iff.rfl
+    F.Equiv F' ↔ ∃ μ : G → Kˣ, F.EquivWitness F' μ := (Iff.rfl)
 /-- `F.Equiv F'` holds iff `F.toSchreierFactorSet.Equiv F'.toSchreierFactorSet`. -/
 theorem equiv_iff_toSchreierFactorSet {F F' : RingFactorSet K G} :
     F.Equiv F' ↔ F.toSchreierFactorSet.Equiv F'.toSchreierFactorSet :=
   exists_congr fun _ ↦ equivWitness_iff_toSchreierFactorSet
 /-- Equivalence of division-ring factor systems is reflexive. -/
 @[refl] theorem Equiv.refl (F : RingFactorSet K G) : F.Equiv F :=
-  equiv_iff_toSchreierFactorSet.mpr (.refl _)
+  ⟨fun _ ↦ 1, fun g a ↦ by let _ := F.ringAut g; simp,
+    fun g h ↦ by let _ := F.cocycle g h; simp, rfl⟩
 /-- Equivalence of division-ring factor systems is symmetric. -/
 @[symm] theorem Equiv.symm {F F' : RingFactorSet K G} (h : F.Equiv F') : F'.Equiv F :=
   equiv_iff_toSchreierFactorSet.mpr (equiv_iff_toSchreierFactorSet.mp h).symm
@@ -848,7 +850,8 @@ theorem equiv_iff_toSchreierFactorSet {F F' : RingFactorSet K G} :
     (equiv_iff_toSchreierFactorSet.mp h₁₂).trans (equiv_iff_toSchreierFactorSet.mp h₂₃)
 variable (K G) in
 /-- `Setoid` of division-ring factor systems up to `(E4)`–`(E6)` equivalence. -/
-def equivSetoid : Setoid (RingFactorSet K G) := ⟨Equiv, ⟨Equiv.refl, Equiv.symm, Equiv.trans⟩⟩
+@[expose] def equivSetoid : Setoid (RingFactorSet K G) :=
+  ⟨Equiv, ⟨Equiv.refl, Equiv.symm, Equiv.trans⟩⟩
 /-- Two division-ring factor systems are equivalent iff their Schreier extensions of $K^\times$ by
 $G$ are equivalent. -/
 theorem equiv_iff_nonempty_ringSchreierExtEquiv {F F' : RingFactorSet K G} :
@@ -858,9 +861,9 @@ theorem equiv_iff_nonempty_ringSchreierExtEquiv {F F' : RingFactorSet K G} :
 /-- `F` is a projective division-ring factor system if $\chi(g) = \mathrm{id}_K$ for all `g`. -/
 def IsProjectiveExt (F : RingFactorSet K G) : Prop := ∀ g : G, F.ringAut g = RingEquiv.refl K
 theorem isProjectiveExt_def (F : RingFactorSet K G) :
-    F.IsProjectiveExt = ∀ g : G, F.ringAut g = RingEquiv.refl K := rfl
+    F.IsProjectiveExt = ∀ g : G, F.ringAut g = RingEquiv.refl K := by rfl
 @[simp, grind =] theorem isProjectiveExt_iff {F : RingFactorSet K G} :
-    F.IsProjectiveExt ↔ ∀ g : G, F.ringAut g = RingEquiv.refl K := Iff.rfl
+    F.IsProjectiveExt ↔ ∀ g : G, F.ringAut g = RingEquiv.refl K := (Iff.rfl)
 /-- Compatibility of `IsProjectiveExt` with `toSchreierFactorSet`. -/
 theorem isProjectiveExt_iff_toSchreierFactorSet {F : RingFactorSet K G} :
     F.IsProjectiveExt ↔ F.toSchreierFactorSet.IsProjectiveExt := by
@@ -874,12 +877,12 @@ theorem isProjectiveExt_iff_toSchreierFactorSet {F : RingFactorSet K G} :
 /-- `F` is a split division-ring factor system if `[g, h] = 1` for all `g, h : G`. -/
 def IsSplitExt (F : RingFactorSet K G) : Prop := ∀ g h : G, F.cocycle g h = 1
 theorem isSplitExt_def (F : RingFactorSet K G) :
-    F.IsSplitExt = ∀ g h : G, F.cocycle g h = 1 := rfl
+    F.IsSplitExt = ∀ g h : G, F.cocycle g h = 1 := by rfl
 @[simp, grind =] theorem isSplitExt_iff {F : RingFactorSet K G} :
-    F.IsSplitExt ↔ ∀ g h : G, F.cocycle g h = 1 := Iff.rfl
+    F.IsSplitExt ↔ ∀ g h : G, F.cocycle g h = 1 := (Iff.rfl)
 /-- Compatibility of `IsSplitExt` with `toSchreierFactorSet`. -/
 theorem isSplitExt_iff_toSchreierFactorSet {F : RingFactorSet K G} :
-    F.IsSplitExt ↔ F.toSchreierFactorSet.IsSplitExt := Iff.rfl
+    F.IsSplitExt ↔ F.toSchreierFactorSet.IsSplitExt := (Iff.rfl)
 /-- Canonical semidirect-product isomorphism for `h : F.IsSplitExt`. -/
 def IsSplitExt.mulEquivSemidirectProduct {F : RingFactorSet K G} (h : F.IsSplitExt) :
     RingSchreierExt F ≃*
@@ -889,9 +892,9 @@ def IsSplitExt.mulEquivSemidirectProduct {F : RingFactorSet K G} (h : F.IsSplitE
 /-- `F` is a direct division-ring factor system if it is both projective and split. -/
 def IsDirectExt (F : RingFactorSet K G) : Prop := F.IsProjectiveExt ∧ F.IsSplitExt
 theorem isDirectExt_def (F : RingFactorSet K G) :
-    F.IsDirectExt = (F.IsProjectiveExt ∧ F.IsSplitExt) := rfl
+    F.IsDirectExt = (F.IsProjectiveExt ∧ F.IsSplitExt) := by rfl
 @[simp, grind =] theorem isDirectExt_iff {F : RingFactorSet K G} :
-    F.IsDirectExt ↔ F.IsProjectiveExt ∧ F.IsSplitExt := Iff.rfl
+    F.IsDirectExt ↔ F.IsProjectiveExt ∧ F.IsSplitExt := (Iff.rfl)
 /-- Compatibility of `IsDirectExt` with `toSchreierFactorSet`. -/
 theorem isDirectExt_iff_toSchreierFactorSet {F : RingFactorSet K G} :
     F.IsDirectExt ↔ F.toSchreierFactorSet.IsDirectExt :=
@@ -900,15 +903,15 @@ theorem isDirectExt_iff_toSchreierFactorSet {F : RingFactorSet K G} :
 def IsDirectExt.mulEquivProd {F : RingFactorSet K G} (h : F.IsDirectExt) :
     RingSchreierExt F ≃* Kˣ × G := (isDirectExt_iff_toSchreierFactorSet.mp h).mulEquivProd
 @[simp, grind =] theorem IsDirectExt.mulEquivProd_apply {F : RingFactorSet K G}
-    (h : F.IsDirectExt) (x : RingSchreierExt F) : h.mulEquivProd x = (x.coeff, x.base) := rfl
+    (h : F.IsDirectExt) (x : RingSchreierExt F) : h.mulEquivProd x = (x.coeff, x.base) := by rfl
 
 /-- `F` belongs to a projective equivalence class if equivalent to a projective factor system. -/
 def IsProjectiveClass (F : RingFactorSet K G) : Prop :=
   ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsProjectiveExt
 theorem isProjectiveClass_def (F : RingFactorSet K G) :
-    F.IsProjectiveClass = ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsProjectiveExt := rfl
+    F.IsProjectiveClass = ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsProjectiveExt := by rfl
 @[simp, grind =] theorem isProjectiveClass_iff {F : RingFactorSet K G} :
-    F.IsProjectiveClass ↔ ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsProjectiveExt := Iff.rfl
+    F.IsProjectiveClass ↔ ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsProjectiveExt := (Iff.rfl)
 /-- Every projective factor system belongs to `IsProjectiveClass`. -/
 theorem IsProjectiveExt.isProjectiveClass {F : RingFactorSet K G} (h : F.IsProjectiveExt) :
     F.IsProjectiveClass := ⟨F, .refl F, h⟩
@@ -921,9 +924,9 @@ theorem Equiv.isProjectiveClass_iff {F₁ F₂ : RingFactorSet K G} (h : F₁.Eq
 def IsSplitClass (F : RingFactorSet K G) : Prop :=
   ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsSplitExt
 theorem isSplitClass_def (F : RingFactorSet K G) :
-    F.IsSplitClass = ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsSplitExt := rfl
+    F.IsSplitClass = ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsSplitExt := by rfl
 @[simp, grind =] theorem isSplitClass_iff {F : RingFactorSet K G} :
-    F.IsSplitClass ↔ ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsSplitExt := Iff.rfl
+    F.IsSplitClass ↔ ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsSplitExt := (Iff.rfl)
 /-- Every split factor system belongs to `IsSplitClass`. -/
 theorem IsSplitExt.isSplitClass {F : RingFactorSet K G} (h : F.IsSplitExt) : F.IsSplitClass :=
   ⟨F, .refl F, h⟩
@@ -936,9 +939,9 @@ theorem Equiv.isSplitClass_iff {F₁ F₂ : RingFactorSet K G} (h : F₁.Equiv F
 def IsDirectClass (F : RingFactorSet K G) : Prop :=
   ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsDirectExt
 theorem isDirectClass_def (F : RingFactorSet K G) :
-    F.IsDirectClass = ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsDirectExt := rfl
+    F.IsDirectClass = ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsDirectExt := by rfl
 @[simp, grind =] theorem isDirectClass_iff {F : RingFactorSet K G} :
-    F.IsDirectClass ↔ ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsDirectExt := Iff.rfl
+    F.IsDirectClass ↔ ∃ F' : RingFactorSet K G, F.Equiv F' ∧ F'.IsDirectExt := (Iff.rfl)
 /-- Every direct factor system belongs to `IsDirectClass`. -/
 theorem IsDirectExt.isDirectClass {F : RingFactorSet K G} (h : F.IsDirectExt) : F.IsDirectClass :=
   ⟨F, .refl F, h⟩
@@ -959,9 +962,9 @@ end RingFactorSet
 def directRingFactorSet (K G : Type*) [DivisionRing K] [Group G] : RingFactorSet K G :=
   ⟨fun _ ↦ RingEquiv.refl K, fun _ _ ↦ 1, fun _ _ _ ↦ by simp, fun _ _ _ ↦ by simp, rfl⟩
 @[simp, grind =] theorem directRingFactorSet_ringAut {K G : Type*} [DivisionRing K] [Group G]
-    (g : G) : (directRingFactorSet K G).ringAut g = RingEquiv.refl K := rfl
+    (g : G) : (directRingFactorSet K G).ringAut g = RingEquiv.refl K := by rfl
 @[simp, grind =] theorem directRingFactorSet_cocycle {K G : Type*} [DivisionRing K] [Group G]
-    (g h : G) : (directRingFactorSet K G).cocycle g h = 1 := rfl
+    (g h : G) : (directRingFactorSet K G).cocycle g h = 1 := by rfl
 @[simp, grind =] theorem directRingFactorSet_toSchreierFactorSet (K G : Type*) [DivisionRing K]
     [Group G] : (directRingFactorSet K G).toSchreierFactorSet = directFactorSet Kˣ G := by
   ext g x <;> rfl
@@ -1018,16 +1021,16 @@ noncomputable def toRingFactorSet (ρ : SemilinearProjectiveRep G K V) (hnorm : 
   cocycle_one_one := by exact ρ.factor_one_one_eq_one_iff.mpr hnorm
 
 @[simp, grind =] theorem toRingFactorSet_ringAut (ρ : SemilinearProjectiveRep G K V)
-    (hnorm : ρ.IsNormalized) (g : G) : (ρ.toRingFactorSet hnorm).ringAut g = (ρ g).ringAut := rfl
+    (hnorm : ρ.IsNormalized) (g : G) : (ρ.toRingFactorSet hnorm).ringAut g = (ρ g).ringAut := by rfl
 @[simp, grind =] theorem toRingFactorSet_cocycle (ρ : SemilinearProjectiveRep G K V)
     (hnorm : ρ.IsNormalized) (g h : G) :
-    (ρ.toRingFactorSet hnorm).cocycle g h = ρ.factor g h := rfl
+    (ρ.toRingFactorSet hnorm).cocycle g h = ρ.factor g h := by rfl
 
 /-- Division-ring factor system induced by `ρ.normalize` on `[Nontrivial V]`. -/
 noncomputable def normalizedRingFactorSet (ρ : SemilinearProjectiveRep G K V) :
     RingFactorSet K G := ρ.normalize.toRingFactorSet ρ.normalize_isNormalized
 theorem normalizedRingFactorSet_def (ρ : SemilinearProjectiveRep G K V) :
-    ρ.normalizedRingFactorSet = ρ.normalize.toRingFactorSet ρ.normalize_isNormalized := rfl
+    ρ.normalizedRingFactorSet = ρ.normalize.toRingFactorSet ρ.normalize_isNormalized := by rfl
 
 /-- When `ρ` is already normalized, `ρ.normalizedRingFactorSet = ρ.toRingFactorSet hnorm`. -/
 theorem normalizedRingFactorSet_eq_toRingFactorSet {ρ : SemilinearProjectiveRep G K V}
@@ -1051,7 +1054,7 @@ noncomputable def scaleTwoC3Rep :
   toFun _ := Units.mk0 (2 : ℝ) two_ne_zero • (1 : SemilinearAut ℝ (Fin 3 → ℝ))
   exists_factor _ _ := by exact ⟨Units.mk0 (2 : ℝ) two_ne_zero, by simp⟩
 @[simp, grind =] theorem scaleTwoC3Rep_apply (g : Multiplicative (ZMod 3)) (v : Fin 3 → ℝ) :
-    scaleTwoC3Rep g v = (2 : ℝ) • v := rfl
+    scaleTwoC3Rep g v = (2 : ℝ) • v := by rfl
 /-- `scaleTwoC3Rep` is a projective linear representation over `ℝ`. -/
 theorem scaleTwoC3Rep_isProjectiveLinear : scaleTwoC3Rep.IsProjectiveLinear := by
   rw [SemilinearProjectiveRep.isProjectiveLinear_iff]; intro g a v
@@ -1085,12 +1088,12 @@ def IsAssociatedWith (ρ : SemilinearProjectiveRep G K V) (F : RingFactorSet K G
 theorem isAssociatedWith_def (ρ : SemilinearProjectiveRep G K V) (F : RingFactorSet K G) :
     ρ.IsAssociatedWith F =
       ((∀ (g : G) (a : K) (v : V), ρ g (a • v) = F.ringAut g a • ρ g v) ∧
-        (∀ g h : G, ρ g * ρ h = F.cocycle g h • ρ (g * h))) := rfl
+        (∀ g h : G, ρ g * ρ h = F.cocycle g h • ρ (g * h))) := by rfl
 @[simp, grind =] theorem isAssociatedWith_iff {ρ : SemilinearProjectiveRep G K V}
     {F : RingFactorSet K G} :
     ρ.IsAssociatedWith F ↔
       (∀ (g : G) (a : K) (v : V), ρ g (a • v) = F.ringAut g a • ρ g v) ∧
-        (∀ g h : G, ρ g * ρ h = F.cocycle g h • ρ (g * h)) := Iff.rfl
+        (∀ g h : G, ρ g * ρ h = F.cocycle g h • ρ (g * h)) := (Iff.rfl)
 
 /-- Every representation associated with a `RingFactorSet` satisfies `ρ 1 = 1` unconditionally
 from `F.cocycle_one_one`. -/
@@ -1100,7 +1103,7 @@ theorem IsAssociatedWith.isNormalized {ρ : SemilinearProjectiveRep G K V} {F : 
   simp only [RingFactorSet.cocycle_one_one, mul_one, one_smul] at h1
   exact mul_left_cancel (h1.trans (mul_one (ρ 1)).symm)
 
-/-- Scalar twist construction for : if `ρ` is associated with `F` and
+/-- Scalar twist construction for Proposition 2: if `ρ` is associated with `F` and
 `F'.EquivWitness F μ`, then `ρ.twist μ` is associated with `F'`. -/
 theorem IsAssociatedWith.twist_of_equivWitness {ρ : SemilinearProjectiveRep G K V}
     {F F' : RingFactorSet K G} {μ : G → Kˣ} (hρ : ρ.IsAssociatedWith F)
@@ -1117,8 +1120,8 @@ theorem IsAssociatedWith.twist_of_equivWitness {ρ : SemilinearProjectiveRep G K
     calc
       (ρ.twist μ g * ρ.twist μ k) v
         = (μ g : K) • (F.ringAut g (μ k : K) • (ρ g * ρ k) v) := by
-          change (μ g : K) • ρ g ((μ k : K) • ρ k v) = _
-          rw [hρ.1 g (μ k : K) (ρ k v), SemilinearAut.mul_apply]
+          rw [SemilinearAut.mul_apply, twist_apply, twist_apply, SemilinearAut.units_smul_apply,
+            SemilinearAut.units_smul_apply, hρ.1 g (μ k : K) (ρ k v), SemilinearAut.mul_apply]
       _ = ((μ g : K) * F.ringAut g (μ k : K) * (F.cocycle g k : K)) • ρ (g * k) v := by
           rw [hρ.2 g k, SemilinearAut.units_smul_apply, smul_smul, smul_smul, mul_assoc]
       _ = (F'.cocycle g k • ρ.twist μ (g * k)) v := by rw [← hcoeff]; simp [smul_smul]
@@ -1183,7 +1186,9 @@ theorem IsAssociatedWith.isLinearRep_iff {ρ : SemilinearProjectiveRep G K V}
 theorem equiv_of_isAssociatedWith_of_equiv {ρ ρ' : SemilinearProjectiveRep G K V}
     {F F' : RingFactorSet K G} (hρ : ρ.IsAssociatedWith F) (hρ' : ρ'.IsAssociatedWith F')
     (heq : ρ.Equiv ρ') : F.Equiv F' := by
-  rcases heq.symm with ⟨μ, hμ⟩
+  have heq' := heq.symm
+  rw [SemilinearProjectiveRep.equiv_iff] at heq'
+  rcases heq' with ⟨μ, hμ⟩
   refine ⟨μ, fun g a ↦ ?_, fun g k ↦ ?_, ?_⟩
   · have hring : F.ringAut g a = (μ g : K) * F'.ringAut g a * (↑(μ g)⁻¹ : K) := by
       rw [← hρ.ringAut_eq g, hμ g, SemilinearAut.ringAut_units_smul_apply, hρ'.ringAut_eq g]

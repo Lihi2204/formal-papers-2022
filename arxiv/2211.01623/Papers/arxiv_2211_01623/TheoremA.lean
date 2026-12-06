@@ -17,10 +17,10 @@ public import Mathlib.Analysis.Normed.Module.Dual
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Regular
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
-public import Papers.arxiv_2211_01623.Criteria
 public import Papers.arxiv_2211_01623.Defs
 
 import Mathlib.Analysis.Normed.Operator.Basic
+import Papers.arxiv_2211_01623.Criteria
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Function.LpSpace.Complete
@@ -34,7 +34,7 @@ import Mathlib.Topology.Instances.ENNReal.Lemmas
 /-!
 # Theorem A and Global $L^\infty$ Vacuity for Weighted Translations
 
-This module formalizes Theorem  of M. R. Azimi, I. Akbarbaglu, and M. Asadipour,
+This module formalizes Theorem 2.1 (Theorem A) of M. R. Azimi, I. Akbarbaglu, and M. Asadipour,
 *Convex-Cyclic Weighted Translations On Locally Compact Groups* (`arXiv:2211.01623`), together with
 a disproof of its literal global-$L^\infty$ hypothesis, the empty dual point spectrum property of
 hypercyclic operators, local inverse power operators, and hypercyclicity under compact-restricted
@@ -47,7 +47,7 @@ weight decay, all formalized in Lean with standard axioms.
   `Papers.arxiv_2211_01623.theoremA_global_lInf_vacuous`: disproofs showing that for any nonzero
   right-invariant Borel measure $\vartheta$ on a topological group $G$ and any weight
   $w \in \Psi(G)$, no scalar $\beta \ge 1$ can satisfy the literal global-$L^\infty$ `liminf = 0`
-  hypotheses of Theorem .
+  hypotheses of Theorem 2.1 (Theorem A).
 - `Papers.arxiv_2211_01623.empty_dual_pointSpectrum_of_isHypercyclic`: every hypercyclic
   continuous linear operator on a complex normed space has empty dual point spectrum.
 - `Papers.arxiv_2211_01623.localInvPowOp`,
@@ -66,29 +66,30 @@ weight decay, all formalized in Lean with standard axioms.
 
 Corresponds to `main.tex` (Section 2, lines 301--414):
 
-- Literal global-$L^\infty$ condition of Theorem :
+- Literal global-$L^\infty$ condition of Theorem 2.1 (Theorem A):
   `theoremA_global_lInf_vacuous_gt_one`, `theoremA_global_lInf_vacuous_eq_one`,
   `theoremA_global_lInf_vacuous`.
 - Hypercyclicity and $\sigma_p(T^*) = \emptyset$ used in case (i):
   `empty_dual_pointSpectrum_of_isHypercyclic`,
   `exists_subseq_hypercyclic_weightedTranslation_of_compactDecay`,
   `hypercyclic_weightedTranslation_of_compactDecay`.
-- Theorem  case (i) ($\beta > 1$), case (ii) ($\beta = 1$), and combined statement:
+- Theorem 2.1 (Theorem A) case (i) ($\beta > 1$), case (ii) ($\beta = 1$), and combined statement:
   `theoremA_gt_one`, `theoremA_eq_one`, `theoremA`.
 
 ## Formalization Notes
 
-- **Global-$L^\infty$ vacuity (`main.tex`, lines 301--318)**: Omitting compact subset restriction
+- **Global-$L^\infty$ vacuity (`main.tex:301-318`)**: Omitting compact subset restriction
   $B_k \subseteq K$ makes the global-$L^\infty$ `liminf = 0` pair impossible for every $\beta \ge 1$
   and $w \in \Psi(G)$ (`theoremA_global_lInf_vacuous`), whereas the compact-restricted
   common-subsequence formulation holds (`theoremA_gt_one`, `theoremA_eq_one`, `theoremA`).
-- **Sign error in case (ii) (`main.tex`, line 375)**: $S_k := k(I - T_{g, w}) S^k_{g, w}$ gives
+- **Sign error in case (ii) (`main.tex:375,410`)**: $S_k := k(I - T_{g, w}) S^k_{g, w}$ gives
   $P_k(T_{g, w}) S_k(f) \to -f$; the repair uses $S_k := -k(I - T_{g, w}) S^k_{g, w}$.
-- **Subsequence extraction in case (i) (`main.tex`, lines 352--355)**: For a hypercyclic vector
+- **Subsequence extraction in case (i) (`main.tex:352-355`)**: For a hypercyclic vector
   $f_0$, $f_0 - T_{g, \beta^{-1} w}^k(f_0) \to 0$ along a subsequence $k_j$, giving
   $\Vert P_{\varphi(k_j)}(T_{g, w}) y\Vert_p \to 0$.
-- **Unnecessary aperiodicity (`GENERALIZES`, `main.tex`, line 302)**: Sufficiency holds for any
-  $g : G$ without assuming $g \in \mathfrak{AP}(G)$.
+- **Aperiodicity and convex-transitivity (`main.tex:302,370`)**: Sufficiency holds for any
+  $g : G$ without assuming $g \in \mathfrak{AP}(G)$, and yields both
+  `Dynamics.IsConvexTransitive` and `Dynamics.IsConvexCyclic` as shown in the proof.
 -/
 
 public section
@@ -568,7 +569,8 @@ theorem empty_dual_pointSpectrum_of_isHypercyclic {X : Type*} [NormedAddCommGrou
 
 /-- Local right-inverse power operator for `weightedTranslation ϑ p g w ^ n` supported on a
 measurable set `B` where `(forwardProduct g w n)⁻¹` is essentially bounded. -/
-@[expose] noncomputable def localInvPowOp {G : Type*} [Group G] [TopologicalSpace G]
+@[expose, nolint defsWithUnderscore]
+noncomputable def localInvPowOp {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
     (ϑ : Measure G) [ϑ.IsMulRightInvariant] (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (g : G) (w : PsiWeight G ϑ) (n : ℕ) {B : Set G} (hB : MeasurableSet B)

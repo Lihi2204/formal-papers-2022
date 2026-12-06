@@ -20,8 +20,8 @@ import TauCeti.Combinatorics.SimpleGraph.Counting
 /-!
 # Rebalancing Lemma and Slice Estimates (`arXiv:2208.08499`, Section 2)
 
-This module formalizes Section 2 (`\label{l:lowerbound}` through `\label{l:rebalance}`) of
-*Every graph is eventually Turán-good* (`arXiv:2208.08499`): $\delta$-dense extension bounds,
+This module formalizes Section 2 (Lemma 2.1 through Lemma 2.3) of
+*Every graph is eventually Turán-good* (`arXiv:2208.08499v2`): $\delta$-dense extension bounds,
 the multiplicative Bernoulli inequality, the density lower bound on the complementary host
 `G \ (A ∪ B)`, the `Δ(S)` slice decomposition for `|S| ≤ 2` and `|S| ≥ 3`, and the
 vertex-deletion rebalancing lemma between two complete-between independent sets `A` and `B`.
@@ -33,7 +33,7 @@ vertex-deletion rebalancing lemma between two complete-between independent sets 
   `Papers.arxiv_2208_08499.mul_pow_le_labelledCopyCount_of_isDeltaDense`: $\delta$-dense graph
   predicate and injective homomorphism extension lower bounds.
 * `Papers.arxiv_2208_08499.one_sub_mul_one_sub_pow_ge`: multiplicative Bernoulli inequality
-  `(1 - x) * (1 - y) ^ p ≥ 1 - x - p * y` for `0 ≤ x` and `0 ≤ y ≤ 1` (repaired form).
+  `(1 - x) * (1 - y) ^ p ≥ 1 - x - p * y` for `0 ≤ x` and `0 ≤ y ≤ 2` (sharp repaired form).
 * `Papers.arxiv_2208_08499.labelledCopyCount_sdiff_ge`: lower bound on `inj(H \ S, G \ (A ∪ B))`.
 * `Papers.arxiv_2208_08499.sum_delta_card_le_two_ge`,
   `Papers.arxiv_2208_08499.sum_delta_card_ge_three_ge`: lower bounds on the small- and large-slice
@@ -46,20 +46,24 @@ vertex-deletion rebalancing lemma between two complete-between independent sets 
 
 ## Source correspondence
 
-Corresponds to `turangood.tex` (`arXiv:2208.08499`, Section 2):
-* `\label{l:lowerbound}`: `Papers.arxiv_2208_08499.IsDeltaDense`,
+Corresponds to `turangood.tex` (`arXiv:2208.08499v2`, Section 2):
+* Lines 142–144 (Lemma 2.1, `l:lowerbound`): `Papers.arxiv_2208_08499.IsDeltaDense`,
   `Papers.arxiv_2208_08499.card_copy_extend_of_isDeltaDense`.
-* `\label{l:iJG}`: `Papers.arxiv_2208_08499.mul_pow_le_labelledCopyCount_of_isDeltaDense`.
-* `\label{e:iiSGo}`: `Papers.arxiv_2208_08499.labelledCopyCount_sdiff_ge`.
-* `\label{clm:xyp}`: `Papers.arxiv_2208_08499.one_sub_mul_one_sub_pow_ge` (repaired with `y ≤ 1`).
-* `\label{clm:DeltaS2}`: `Papers.arxiv_2208_08499.sum_delta_card_le_two_ge`.
-* `\label{clm:DeltaS3}`: `Papers.arxiv_2208_08499.sum_delta_card_ge_three_ge`.
-* `\label{l:rebalance}`: `Papers.arxiv_2208_08499.labelledCopyCount_rebalance`.
+* Lines 163–166 (Corollary 2.2, `l:iJG`):
+  `Papers.arxiv_2208_08499.mul_pow_le_labelledCopyCount_of_isDeltaDense`.
+* Lines 198–200 (Claim 2.3.1, `e:iiSGo`): `Papers.arxiv_2208_08499.labelledCopyCount_sdiff_ge`.
+* Lines 215–218 (Claim 2.3.2, `clm:xyp`): `Papers.arxiv_2208_08499.one_sub_mul_one_sub_pow_ge`
+  (sharp repaired form with `y ≤ 2`).
+* Lines 234–236 (Claim 2.3.3, `clm:DeltaS2`): `Papers.arxiv_2208_08499.sum_delta_card_le_two_ge`.
+* Lines 266–268 (Claim 2.3.4, `clm:DeltaS3`):
+  `Papers.arxiv_2208_08499.sum_delta_card_ge_three_ge`.
+* Lines 170–178 (Lemma 2.3, `l:rebalance`): `Papers.arxiv_2208_08499.labelledCopyCount_rebalance`.
 
 ## Source notes
 
-See `Papers/arxiv_2208_08499/README.md` (`## Formalization Notes`): `\label{clm:xyp}` requires
-`y ≤ 1` in addition to `0 ≤ y` (satisfied wherever applied in the paper, where `y = 2δ ≤ 1/2`).
+See `README.md` (`## Formalization Notes`): Claim 2.3.2 (`clm:xyp`) requires
+`y ≤ 2` in addition to `0 ≤ y` (the sharp validity threshold; the source's inductive proof step
+requires `y ≤ 1`, and all applications in the paper satisfy `y = 2δ ≤ 1/2`).
 -/
 
 public section
@@ -101,24 +105,51 @@ theorem mul_pow_le_labelledCopyCount_of_isDeltaDense {W V : Type*} [Fintype W] [
 
 /-! ### 1. Multiplicative Bernoulli Inequality (`clm:xyp`) -/
 
-/-- **Bernoulli-type product bound (repaired with `y ≤ 1`).** For reals `0 ≤ x`, `0 ≤ y ≤ 1`,
-and `p : ℕ`, `(1 - x) * (1 - y) ^ p ≥ 1 - x - p * y`. -/
-theorem one_sub_mul_one_sub_pow_ge {x y : ℝ} (hx : 0 ≤ x) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) (p : ℕ) :
+/-- **Bernoulli-type product bound (sharp repaired form with `y ≤ 2`).** For reals `0 ≤ x`,
+`0 ≤ y ≤ 2`, and `p : ℕ`, `(1 - x) * (1 - y) ^ p ≥ 1 - x - p * y`. -/
+theorem one_sub_mul_one_sub_pow_ge {x y : ℝ} (hx : 0 ≤ x) (hy0 : 0 ≤ y) (hy2 : y ≤ 2) (p : ℕ) :
     1 - x - (p : ℝ) * y ≤ (1 - x) * (1 - y) ^ p := by
-  induction p generalizing x with
-  | zero =>
-    simp only [Nat.cast_zero, zero_mul, sub_zero, pow_zero, mul_one, le_refl]
-  | succ p ih =>
-    have hxy : 0 ≤ x + y := add_nonneg hx hy0
-    have hpow : 0 ≤ (1 - y) ^ p := pow_nonneg (sub_nonneg.mpr hy1) p
-    have h1 : 1 - (x + y) - (p : ℝ) * y ≤ (1 - (x + y)) * (1 - y) ^ p := ih hxy
-    have h2 : (1 - (x + y)) * (1 - y) ^ p ≤ (1 - x) * (1 - y) * (1 - y) ^ p := by
-      refine mul_le_mul_of_nonneg_right ?_ hpow
+  by_cases hy1 : y ≤ 1
+  · induction p generalizing x with
+    | zero =>
+      simp only [Nat.cast_zero, zero_mul, sub_zero, pow_zero, mul_one, le_refl]
+    | succ p ih =>
+      have hxy : 0 ≤ x + y := add_nonneg hx hy0
+      have hpow : 0 ≤ (1 - y) ^ p := pow_nonneg (sub_nonneg.mpr hy1) p
+      have h1 : 1 - (x + y) - (p : ℝ) * y ≤ (1 - (x + y)) * (1 - y) ^ p := ih hxy
+      have h2 : (1 - (x + y)) * (1 - y) ^ p ≤ (1 - x) * (1 - y) * (1 - y) ^ p := by
+        refine mul_le_mul_of_nonneg_right ?_ hpow
+        nlinarith
+      have hrhs : (1 - x) * (1 - y) ^ (p + 1) = (1 - x) * (1 - y) * (1 - y) ^ p := by ring
+      have hlhs : 1 - x - ((p + 1 : ℕ) : ℝ) * y = 1 - (x + y) - (p : ℝ) * y := by
+        push_cast; ring
+      linarith
+  · have hy_gt : 1 < y := lt_of_not_ge hy1
+    match p with
+    | 0 =>
+      simp only [Nat.cast_zero, zero_mul, sub_zero, pow_zero, mul_one, le_refl]
+    | 1 =>
+      simp only [Nat.cast_one, one_mul, pow_one]
       nlinarith
-    have hrhs : (1 - x) * (1 - y) ^ (p + 1) = (1 - x) * (1 - y) * (1 - y) ^ p := by ring
-    have hlhs : 1 - x - ((p + 1 : ℕ) : ℝ) * y = 1 - (x + y) - (p : ℝ) * y := by
-      push_cast; ring
-    linarith
+    | p + 2 =>
+      have habs : |1 - y| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+      have hpow_abs : |(1 - y) ^ (p + 2)| ≤ 1 := by
+        rw [abs_pow]
+        exact pow_le_one₀ (abs_nonneg _) habs
+      obtain ⟨hpow_ge, hpow_le⟩ := abs_le.mp hpow_abs
+      by_cases hx1 : x ≤ 1
+      · have hmul : -(1 - x) ≤ (1 - x) * (1 - y) ^ (p + 2) := by
+          nlinarith [mul_le_mul_of_nonneg_left hpow_ge (sub_nonneg.mpr hx1)]
+        have hpy : (2 : ℝ) ≤ ((p + 2 : ℕ) : ℝ) * y := by
+          have hp2 : (2 : ℝ) ≤ ((p + 2 : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_left 2 p
+          nlinarith
+        linarith
+      · have hx_gt : 1 < x := lt_of_not_ge hx1
+        have hmul : 1 - x ≤ (1 - x) * (1 - y) ^ (p + 2) := by
+          have := mul_le_mul_of_nonpos_left hpow_le (sub_nonpos.mpr hx_gt.le)
+          linarith
+        have hpy : 0 ≤ ((p + 2 : ℕ) : ℝ) * y := by positivity
+        linarith
 
 /-! ### 2. Complementary Density and Slice Decomposition -/
 

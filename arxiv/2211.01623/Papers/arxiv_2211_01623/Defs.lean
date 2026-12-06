@@ -85,7 +85,7 @@ Corresponds to `main.tex` (Section 1 and Section 2):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_01623
 
@@ -98,7 +98,7 @@ section ConvexPolynomialsAndAperiodic
 
 /-- The set $\mathfrak{Cp} \subseteq \mathbb{R}[X]$ of convex polynomials, consisting of all real
 polynomials with nonnegative coefficients and value $1$ at $X = 1$. -/
-def convexPolynomials : Set ℝ[X] :=
+@[expose, nolint defsWithUnderscore] def convexPolynomials : Set ℝ[X] :=
   {P : ℝ[X] | Dynamics.IsConvexPolynomial P}
 
 /-- Definitional equality for `convexPolynomials`. -/
@@ -133,6 +133,7 @@ lemma cesaroConvexPoly_mem_convexPolynomials {k : ℕ} (hk : 1 ≤ k) :
 
 /-- The set $\mathfrak{AP}(G)$ of aperiodic elements of a topological group $G$, consisting of all
 elements $g \in G$ whose generated closed cyclic subgroup is not compact. -/
+@[expose, nolint defsWithUnderscore]
 def aperiodicElements (G : Type*) [Group G] [TopologicalSpace G] : Set G :=
   {g : G | MeasureTheory.IsAperiodicElement G g}
 
@@ -221,6 +222,7 @@ section WeightClass
 /-- Predicate characterizing weights $w \in \Psi(G)$ on a measurable group $(G, \vartheta)$:
 $w : G \to \mathbb{R}$ is $\vartheta$-a.e. strongly measurable, strictly positive everywhere, and
 globally bounded above. -/
+@[expose, nolint defsWithUnderscore]
 def IsPsiWeight {G : Type*} [MeasurableSpace G] (ϑ : Measure G) (w : G → ℝ) : Prop :=
   AEStronglyMeasurable w ϑ ∧ (∀ x : G, 0 < w x) ∧ ∃ M : ℝ, ∀ x : G, w x ≤ M
 
@@ -280,6 +282,9 @@ structure PsiWeight (G : Type*) [MeasurableSpace G] (ϑ : Measure G) where
   /-- Global upper bound on the weight. -/
   exists_le' : ∃ M : ℝ, ∀ x : G, toFun x ≤ M
 
+attribute [nolint defsWithUnderscore] PsiWeight.toFun
+
+@[nolint defsWithUnderscore]
 instance {G : Type*} [MeasurableSpace G] (ϑ : Measure G) :
     CoeFun (PsiWeight G ϑ) (fun _ ↦ G → ℝ) where
   coe := PsiWeight.toFun
@@ -331,6 +336,7 @@ lemma PsiWeight.eLpNorm_top_ne_top {G : Type*} [MeasurableSpace G] {ϑ : Measure
   w.isPsiWeight.eLpNorm_top_ne_top
 
 /-- Positive scalar multiple $c \cdot w$ of a weight $w \in \Psi(G)$ for $c > 0$. -/
+@[expose, nolint defsWithUnderscore]
 def PsiWeight.smul_pos {G : Type*} [MeasurableSpace G] {ϑ : Measure G}
     (w : PsiWeight G ϑ) {c : ℝ} (hc : 0 < c) : PsiWeight G ϑ where
   toFun x := c * w x
@@ -354,6 +360,7 @@ lemma PsiWeight.smul_pos_apply {G : Type*} [MeasurableSpace G] {ϑ : Measure G}
   rfl
 
 /-- The constant unit weight $1 \in \Psi(G)$. -/
+@[expose, nolint defsWithUnderscore]
 def PsiWeight.one (G : Type*) [MeasurableSpace G] (ϑ : Measure G) : PsiWeight G ϑ where
   toFun _ := 1
   aestronglyMeasurable' := MeasureTheory.aestronglyMeasurable_const
@@ -379,6 +386,7 @@ section WeightedTranslationsAndCocycles
 
 /-- Convolution $f * \delta_g$ of a function $f : G \to \alpha$ with the unit point mass at
 $g \in G$, given by $(f * \delta_g)(x) = f(x g^{-1})$. -/
+@[expose, nolint defsWithUnderscore]
 def diracConv {G α : Type*} [Group G] (f : G → α) (g : G) : G → α :=
   MeasureTheory.rightTranslateFun g f
 
@@ -426,6 +434,7 @@ lemma diracConv_mul_fun {G α : Type*} [Group G] [Mul α] (f₁ f₂ : G → α)
 
 /-- Weighted translation operator $T_{g, w}(f) = w \cdot (f * \delta_g)$ on $L^p(G, \vartheta)$
 for a right-invariant Borel measure $\vartheta$ and weight $w \in \Psi(G)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightedTranslation {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
     (ϑ : Measure G) [ϑ.IsMulRightInvariant] (p : ℝ≥0∞) [Fact (1 ≤ p)]
@@ -481,6 +490,7 @@ theorem weightedTranslation_smul_weight {G : Type*} [Group G] [TopologicalSpace 
     mul_assoc]
 
 /-- Forward cocycle weight product $\prod_{i = 0}^{n - 1} w * \delta_{g^i}$. -/
+@[expose, nolint defsWithUnderscore]
 def forwardProduct {G : Type*} [Group G] (g : G) (w : G → ℝ) (n : ℕ) : G → ℝ :=
   MeasureTheory.forwardWeightProd g w n
 
@@ -518,6 +528,7 @@ lemma forwardProduct_eq_prod_diracConv {G : Type*} [Group G] (g : G) (w : G → 
   rfl
 
 /-- Backward cocycle weight product $\prod_{i = 1}^{n} w * \delta_{g^{-i}}$. -/
+@[expose, nolint defsWithUnderscore]
 def backwardProduct {G : Type*} [Group G] (g : G) (w : G → ℝ) (n : ℕ) : G → ℝ :=
   MeasureTheory.backwardWeightProd g w n
 

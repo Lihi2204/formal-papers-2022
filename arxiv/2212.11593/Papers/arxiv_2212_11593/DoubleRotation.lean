@@ -22,7 +22,7 @@ Quaternion and Motion Optimization* (`arXiv:2212.11593v1`), inside
    `q : unitary ℍ[ℝ]`, unit axis `‖l‖ = 1`, and angle `0 ≤ θ < 2π` with `rotOp q = θ • l`,
    `rotOp (q ^ 2)` equals `2 • rotOp q` for `0 ≤ θ < π`, `0` for `θ = π`, and
    `(2 * (θ - 2 * π)) • l` for `π < θ < 2π`.
-2. **Exact validity range and counterexample for `\label{ae1}`**: `rotOp_sq_eq_printed_iff`
+2. **Exact validity range and counterexample for Eq. (30)**: `rotOp_sq_eq_printed_iff`
    characterizes the printed two-branch formula (`2 * (θ - π) • l` for `θ ≥ π`) as holding if and
    only if `θ ≤ π`; `doubleRotCounterexample` (`θ = 3π / 2`, `l = (1, 0, 0)`, with
    `doubleRotCounterexample_ne_negOneUnitary`) refutes both the unrestricted and non-exceptional
@@ -184,6 +184,7 @@ theorem rotOp_sq_eq_printed_iff {q : unitary ℍ[ℝ]} {l : EuclideanSpace ℝ (
 
 /-- Unit coordinate axis `(1, 0, 0)` used for concrete double-rotation evaluations and the
 `θ = 3π / 2` counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def doubleRotAxis : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![1, 0, 0]
 
@@ -193,6 +194,7 @@ theorem doubleRotAxis_def :
   rfl
 
 /-- Rotation angle `3π / 2 ∈ (π, 2π)` witnessing the discrepancy in the reflex-angle regime. -/
+@[nolint defsWithUnderscore]
 noncomputable def doubleRotAngle : ℝ :=
   3 * Real.pi / 2
 
@@ -202,6 +204,7 @@ theorem doubleRotAngle_def :
   rfl
 
 /-- Unit quaternion `uqOp ((3π / 2) • doubleRotAxis)` with rotation angle `3π / 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def doubleRotCounterexample : unitary ℍ[ℝ] :=
   uqOp (doubleRotAngle • doubleRotAxis)
 

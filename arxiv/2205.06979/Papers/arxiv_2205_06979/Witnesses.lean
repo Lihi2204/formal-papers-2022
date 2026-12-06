@@ -42,7 +42,7 @@ Formalizes:
   - `bipartiteSwapMatrix_properties` (Assumption 4 missing aperiodicity / contraction),
   - `skewRotGameF` and `skewRotGameF_violates_naive_prop2` (Proposition 2 forward-Euler
     contraction `1 - γ_k η_k μ_g` fails for merely monotone `F`),
-  - `stepsize_max_threshold_exceeds_inv_L` (`max` vs `min` in `\eqref{stepsize-condition}`),
+  - `stepsize_max_threshold_exceeds_inv_L` (`max` vs `min` in Eq. (16), `equilibrium0407.tex:732`),
   - `consensusCoupledG` and `consensusCoupledG_violates_unweighted_norm_part1` (unweighted
     2-norm inequality `‖Δ_{k+1}‖ ≤ (1 - 0.5 γ_k η_k μ_g) ‖Δ_k‖ + Θ Γ_{k-1}` fails for large
     `L_2 ‖W - I_N‖`).
@@ -58,7 +58,7 @@ See `README.md#formalization-notes` for full documentation of all verified mathe
 discrepancies corresponding to the counterexamples in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped BigOperators Matrix
@@ -80,17 +80,20 @@ section Benchmark
 
 /-- Two-player coupled quadratic aggregative game $f_i(u, v) = \frac{1}{2} \|u - v\|^2$ on
 `StrategySpace 1`, exhibiting a continuum of consensus Nash equilibria. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkGameF : Fin 2 → StrategySpace 1 → StrategySpace 1 → ℝ :=
   fun _ u v ↦ (1 / 2 : ℝ) * ‖u - v‖ ^ 2
 
 /-- Two-player separable-plus-aggregate quadratic social cost
 $g_i(u, v) = \frac{1}{2} \|u - d_i\|^2 + \frac{1}{2} \|v\|^2$ with targets `d_0 = 1`, `d_1 = 3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkSocialG : Fin 2 → StrategySpace 1 → StrategySpace 1 → ℝ :=
   fun i u v ↦
     (1 / 2 : ℝ) * ‖u - WithLp.toLp 2 ![if i = 0 then (1 : ℝ) else 3]‖ ^ 2 +
       (1 / 2 : ℝ) * ‖v‖ ^ 2
 
 /-- Lazy symmetric doubly stochastic weight matrix `W = !![2/3, 1/3; 1/3, 2/3]` on `Fin 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkMatrixW : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(2 / 3 : ℝ), 1 / 3; 1 / 3, 2 / 3]
 
@@ -379,6 +382,7 @@ section ErrataWitnesses
 
 /-- Bipartite swap matrix `!![0, 1; 1, 0]` on `Fin 2`, which is undirected, connected, and
 doubly stochastic yet fails consensus contraction (`consensusFactor 1 bipartiteSwapMatrix = 1`). -/
+@[nolint defsWithUnderscore]
 def bipartiteSwapMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(0 : ℝ), 1; 1, 0]
 
@@ -430,11 +434,13 @@ theorem bipartiteSwapMatrix_properties :
 /-- Two-player bilinear skew-symmetric aggregative game
 $f_i(u, v) = 2 (u_0 v_1 - u_1 v_0)$ on `StrategySpace 2`, whose game map $F$ is skew-symmetric
 and monotone (`⟨F x - F y, x - y⟩ = 0`) yet non-cocoercive. -/
+@[nolint defsWithUnderscore]
 noncomputable def skewRotGameF : Fin 2 → StrategySpace 2 → StrategySpace 2 → ℝ :=
   fun _ u v ↦ 2 * (u 0 * v 1 - u 1 * v 0)
 
 /-- Separable quadratic social cost $g_i(u, v) = \frac{1}{2} \|u\|^2$ (`μ_g = 1`, `L_1 = 1`,
 `L_2 = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sepQuadSocialG : Fin 2 → StrategySpace 2 → StrategySpace 2 → ℝ :=
   fun _ u _ ↦ (1 / 2 : ℝ) * ‖u‖ ^ 2
 
@@ -821,10 +827,10 @@ theorem skewRotGameF_violates_naive_prop2 :
   have hdiv1 : (C / 1) * driftGamma η 1 = C * driftGamma η 1 := by ring
   linarith [hscale, hsplit, hdiv1]
 
-/-- Counterexample showing why `\eqref{stepsize-condition}` requires `min` rather than `max`:
-with `benchmarkGameF`, `benchmarkSocialG`, `benchmarkMatrixW`, `η₀ = 1/100`, the third threshold
-`(1 - ρ) / (η₀ μ_g + 4 L_2 η₀)` is `40/3 > 1`, so `γ₀ = 10` satisfies `γ₀ < max(...)` yet
-exceeds `1 / (L_F + η₀ L_1)` and makes `1 - γ₀ η₀ μ_g < 0`. -/
+/-- Counterexample showing why Eq. (16) (`equilibrium0407.tex:732`) requires `min` rather than
+`max`: with `benchmarkGameF`, `benchmarkSocialG`, `benchmarkMatrixW`, `η₀ = 1/100`, the third
+threshold `(1 - ρ) / (η₀ μ_g + 4 L_2 η₀)` is `40/3 > 1`, so `γ₀ = 10` satisfies `γ₀ < max(...)`
+yet exceeds `1 / (L_F + η₀ L_1)` and makes `1 - γ₀ η₀ μ_g < 0`. -/
 theorem stepsize_max_threshold_exceeds_inv_L :
     let L_F : ℝ := 1
     let μ_g : ℝ := 1
@@ -852,11 +858,13 @@ theorem stepsize_max_threshold_exceeds_inv_L :
 /-- Non-aperiodic lazy swap matrix `!![1/20, 19/20; 19/20, 1/20]` with `ρ = 0.9` and
 `‖(W - 1) ⊗ I_1‖ = 1.9`, plus consensus-coupled social cost `g_i(u, v) = ½ u² + ½ L_2 (u - v)²`,
 refuting the unweighted 2-norm inequality in Main Theorem part (1) when `L_2 ‖W - I_N‖` is large. -/
+@[nolint defsWithUnderscore]
 noncomputable def antiLazyMatrixW : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(1 / 20 : ℝ), 19 / 20; 19 / 20, 1 / 20]
 
 /-- Consensus-coupled quadratic social cost $g_i(u, v) = \frac{1}{2} u^2 + \frac{L_2}{2} (u - v)^2$
 with coupling constant `L_2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def consensusCoupledG (L_2 : ℝ) : Fin 2 → StrategySpace 1 → StrategySpace 1 → ℝ :=
   fun _ u v ↦ (1 / 2 : ℝ) * ‖u‖ ^ 2 + (L_2 / 2) * ‖u - v‖ ^ 2
 
@@ -877,6 +885,11 @@ private lemma antiLazyMatrixW_consensusFactor_lt_one :
     consensusFactor 1 antiLazyMatrixW < 1 :=
   lt_of_le_of_lt antiLazyMatrixW_consensusFactor_le (by norm_num)
 
+/-- Counterexample refuting Main Theorem part (1)'s unweighted Euclidean 2-norm contraction claim
+(`equilibrium0407.tex:326, 739`): for `f = 0`, `g = consensusCoupledG 100`, `W = antiLazyMatrixW`,
+and `(γ₀, η₀, a, b) = (10⁻⁷, 10⁻², 1/2, 1/4)`, all standing assumptions and `StepsizeCondition`
+hold, yet for every `C > 0` there exists `x₀` violating the unweighted Euclidean 2-norm
+inequality on `WithLp.toLp 2 (errorVec ...)` at `k = 1`. -/
 theorem consensusCoupledG_violates_unweighted_norm_part1 :
     let f : Fin 2 → StrategySpace 1 → StrategySpace 1 → ℝ := fun _ _ _ ↦ 0
     let g := consensusCoupledG 100
@@ -893,8 +906,9 @@ theorem consensusCoupledG_violates_unweighted_norm_part1 :
         let η := stepsizeEta η₀ (1 / 4)
         let Θ := max 1 (max (2 * γ₀ * (0 + η₀ * 201)) (4 * 100 * γ₀ * (0 + η₀ * 201))) *
           Real.sqrt 3 * C / 1
-        ‖errorVec f g antiLazyMatrixW γ η x₀ 2‖ >
-          (1 - 0.5 * γ 1 * η 1 * 1) * ‖errorVec f g antiLazyMatrixW γ η x₀ 1‖ +
+        ‖WithLp.toLp 2 (errorVec f g antiLazyMatrixW γ η x₀ 2)‖ >
+          (1 - 0.5 * γ 1 * η 1 * 1) *
+              ‖WithLp.toLp 2 (errorVec f g antiLazyMatrixW γ η x₀ 1)‖ +
             Θ * driftGamma η 1 := by
   intro f g γ₀ η₀
   have hreg : GameRegularity f :=
@@ -1203,8 +1217,8 @@ theorem consensusCoupledG_violates_unweighted_norm_part1 :
     · simp [errorVec_def, hs1, havg_scale, repVec_zero, hnorm_scale]
   have herr2_2 : errorVec f g antiLazyMatrixW γ η x₀ 2 2 = |r2| * Real.sqrt 2 := by
     simp [errorVec_def, hs2, havg_scale, repVec_zero, hnorm_scale]
-  have he1_le_0 : ‖errorVec f g antiLazyMatrixW γ η x₀ 1‖ ≤ 191 * M * Real.sqrt 2 := by
-    rw [herr1_eq, pi_norm_le_iff_of_nonneg (by positivity)]
+  have he1_le_0 :
+      ‖WithLp.toLp 2 (errorVec f g antiLazyMatrixW γ η x₀ 1)‖ ≤ 191 * M * Real.sqrt 2 := by
     have hu1_le : |u1| ≤ M := by
       have hpos : 0 ≤ u1 := mul_nonneg hM_pos.le
         (by change 0 ≤ 1 - g0 * e0; rw [hg0_eq, he0_eq]; dsimp [γ₀, η₀]; norm_num)
@@ -1218,14 +1232,21 @@ theorem consensusCoupledG_violates_unweighted_norm_part1 :
     have hr1_eq : |r1| = 190 * M := by
       have hr1_neg : r1 ≤ 0 := by dsimp [r1]; linarith
       rw [abs_of_nonpos hr1_neg]; dsimp [r1]; ring
-    intro i; fin_cases i
-    · simp [abs_of_nonneg (Real.sqrt_nonneg _)]
-      nlinarith [Real.sqrt_nonneg 2]
-    · simp [abs_of_nonneg (Real.sqrt_nonneg _)]
-      nlinarith [Real.sqrt_nonneg 2]
-    · simp [abs_of_nonneg (Real.sqrt_nonneg _), abs_of_pos hM_pos, hr1_eq]
-      nlinarith [Real.sqrt_nonneg 2]
-  have herr2_ge : 342 * M * Real.sqrt 2 ≤ ‖errorVec f g antiLazyMatrixW γ η x₀ 2‖ := by
+    have hsq : ‖WithLp.toLp 2 (errorVec f g antiLazyMatrixW γ η x₀ 1)‖ ^ 2 ≤
+        (191 * M * Real.sqrt 2) ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_three]
+      simp only [herr1_eq, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val, Real.norm_eq_abs, sq_abs]
+      have h0 : (|u1| * Real.sqrt 2) ^ 2 ≤ (M * Real.sqrt 2) ^ 2 := by
+        gcongr
+      have h1 : (|q1| * Real.sqrt 2) ^ 2 ≤ (M * Real.sqrt 2) ^ 2 := by
+        gcongr
+      have h2 : (|r1| * Real.sqrt 2) ^ 2 = (190 * M * Real.sqrt 2) ^ 2 := by
+        rw [hr1_eq]
+      nlinarith [sq_nonneg (M * Real.sqrt 2)]
+    exact le_of_sq_le_sq hsq (by positivity)
+  have herr2_ge :
+      342 * M * Real.sqrt 2 ≤ ‖WithLp.toLp 2 (errorVec f g antiLazyMatrixW γ η x₀ 2)‖ := by
     have hr2_ge : 342 * M ≤ r2 := by
       dsimp [r2, r1, q1]
       rw [hg0_eq, he0_eq]
@@ -1234,16 +1255,23 @@ theorem consensusCoupledG_violates_unweighted_norm_part1 :
     have hcomp : 342 * M * Real.sqrt 2 ≤ errorVec f g antiLazyMatrixW γ η x₀ 2 2 := by
       rw [herr2_2, abs_of_nonneg (by linarith)]
       gcongr
-    exact hcomp.trans
-      ((Real.le_norm_self _).trans (norm_le_pi_norm (errorVec f g antiLazyMatrixW γ η x₀ 2) 2))
+    have hle_l2 :
+        errorVec f g antiLazyMatrixW γ η x₀ 2 2 ≤
+          ‖WithLp.toLp 2 (errorVec f g antiLazyMatrixW γ η x₀ 2)‖ :=
+      (le_abs_self _).trans (by
+        simpa [Real.norm_eq_abs] using
+          PiLp.norm_apply_le (WithLp.toLp 2 (errorVec f g antiLazyMatrixW γ η x₀ 2)) 2)
+    exact hcomp.trans hle_l2
   have hc_pos : 0 < 1 - 0.5 * g1 * e1 * 1 := by
     have : g1 * e1 ≤ γ₀ * η₀ := mul_le_mul hg1_le he1_le he1_pos.le (by dsimp [γ₀]; norm_num)
     dsimp [γ₀, η₀] at this
     linarith
-  have h1_bd : (1 - 0.5 * g1 * e1 * 1) * ‖errorVec f g antiLazyMatrixW γ η x₀ 1‖ ≤
+  have h1_bd : (1 - 0.5 * g1 * e1 * 1) *
+      ‖WithLp.toLp 2 (errorVec f g antiLazyMatrixW γ η x₀ 1)‖ ≤
       191 * M * Real.sqrt 2 := by
-    calc (1 - 0.5 * g1 * e1 * 1) * ‖errorVec f g antiLazyMatrixW γ η x₀ 1‖
-        ≤ 1 * ‖errorVec f g antiLazyMatrixW γ η x₀ 1‖ :=
+    calc (1 - 0.5 * g1 * e1 * 1) *
+          ‖WithLp.toLp 2 (errorVec f g antiLazyMatrixW γ η x₀ 1)‖
+        ≤ 1 * ‖WithLp.toLp 2 (errorVec f g antiLazyMatrixW γ η x₀ 1)‖ :=
           mul_le_mul_of_nonneg_right (by linarith [mul_pos hg1_pos he1_pos]) (norm_nonneg _)
       _ ≤ 191 * M * Real.sqrt 2 := by linarith
   have hgap : Θ * driftGamma η 1 < 150 * M * Real.sqrt 2 := by
@@ -1252,8 +1280,9 @@ theorem consensusCoupledG_violates_unweighted_norm_part1 :
     linarith [Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)]
   have hMsqrt : 0 < M * Real.sqrt 2 := by positivity
   refine ⟨x₀, ?_⟩
-  change ‖errorVec f g antiLazyMatrixW γ η x₀ 2‖ >
-    (1 - 0.5 * g1 * e1 * 1) * ‖errorVec f g antiLazyMatrixW γ η x₀ 1‖ + Θ * driftGamma η 1
+  change ‖WithLp.toLp 2 (errorVec f g antiLazyMatrixW γ η x₀ 2)‖ >
+    (1 - 0.5 * g1 * e1 * 1) * ‖WithLp.toLp 2 (errorVec f g antiLazyMatrixW γ η x₀ 1)‖ +
+      Θ * driftGamma η 1
   linarith [hMsqrt]
 
 end ErrataWitnesses
@@ -1262,8 +1291,9 @@ end ErrataWitnesses
 
 section EVModel
 
-/-- Individual EV cost function (Section IV, `\eqref{EV}`):
+/-- Individual EV cost function (Section IV, `equilibrium0407.tex:835`):
 $f_i(u, v) = \frac{1}{2} (\mathbf{1}_m^T u - d_i)^2 + (C_1 v + b_1)^T u$. -/
+@[nolint defsWithUnderscore]
 noncomputable def evGameCost {N m : ℕ} (d : Fin N → ℝ) (C_1 : Matrix (Fin m) (Fin m) ℝ)
     (b_1 : StrategySpace m) : Fin N → StrategySpace m → StrategySpace m → ℝ :=
   fun i u v ↦
@@ -1272,6 +1302,7 @@ noncomputable def evGameCost {N m : ℕ} (d : Fin N → ℝ) (C_1 : Matrix (Fin 
 
 /-- EV social cost function (Section IV):
 $g_i(u, v) = \frac{1}{2} u^T U u + (C_{2i} v + b_2)^T u$. -/
+@[nolint defsWithUnderscore]
 noncomputable def evSocialCost {N m : ℕ} (U : Matrix (Fin m) (Fin m) ℝ)
     (C_2 : Fin N → Matrix (Fin m) (Fin m) ℝ) (b_2 : StrategySpace m) :
     Fin N → StrategySpace m → StrategySpace m → ℝ :=
@@ -1279,8 +1310,10 @@ noncomputable def evSocialCost {N m : ℕ} (U : Matrix (Fin m) (Fin m) ℝ)
     (1 / 2 : ℝ) * inner ℝ (WithLp.toLp 2 (U *ᵥ u.ofLp)) u +
       inner ℝ (WithLp.toLp 2 (C_2 i *ᵥ v.ofLp) + b_2) u
 
-/-- Section IV stepsize parameters: `γ_0 = 0.05`, `η_0 = 0.1`, `a = 0.4`, `b = 0.3`. -/
-theorem evPaperParams : StepsizeAssumptions (1 / 20) (1 / 10) (2 / 5) (3 / 10) :=
+/-- Section IV stepsize parameters (`equilibrium0407.tex:868`):
+$\gamma_k = 0.1 / \sqrt{k + 1}$ and $\eta_k = 0.1 / (k + 1)^{0.4}$, i.e.
+`γ_0 = 0.1`, `η_0 = 0.1`, `a = 0.5`, `b = 0.4`. -/
+theorem evPaperParams : StepsizeAssumptions (1 / 10) (1 / 10) (1 / 2) (2 / 5) :=
   ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
 
 /-- Partial gradient of `evGameCost` in the agent's own strategy `u`:

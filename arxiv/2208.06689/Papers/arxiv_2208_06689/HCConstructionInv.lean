@@ -12,12 +12,12 @@ module
 -/
 
 
-public import Papers.arxiv_2208_06689.Defs
+import Papers.arxiv_2208_06689.Defs
 public import Papers.arxiv_2208_06689.HCConstructionState
 public import Papers.arxiv_2208_06689.HCConstructionStep
 
 /-!
-# Per-Slice State Machine and Invariants for `prop:hcconstruction`
+# Per-Slice State Machine and Invariants for Proposition 10 (`main.tex:173-262`)
 
 This module implements the computable per-slice diagonalization state machine `sliceState`
 (interesting and uninteresting steps) and proves preservation of the structural, disjointness,
@@ -1413,6 +1413,7 @@ lemma sliceState_paths_succ_of_not_interesting {Δ : ℕ} (L : FinLCL Δ)
     (W : BadWitnessTable L) {t m : ℕ}
     (hint : isInteresting L t m (sliceState L W t m) = false) :
     (sliceState L W t (m + 1)).paths = (sliceState L W t m).paths := by
+  show (sliceState L W t (m + 1)).paths = (sliceState L W t m).paths
   simp [sliceState, sliceStep, hint]
 
 end Papers.arxiv_2208_06689

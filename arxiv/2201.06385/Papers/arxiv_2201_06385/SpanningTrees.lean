@@ -1288,6 +1288,11 @@ theorem relativeResistanceSym2_eq_spanningForestWeightedProb [Fintype V] (G : Si
 
 end WeightedSpanningTrees
 
+attribute [nolint defsWithUnderscore]
+  graphSpanningForestSets ofSimpleGraphVertEquiv spanningTreeWeight spanningTreeFinset
+  spanningTreeWeightSum spanningTreeWeightedProb spanningTreePMF spanningForestFinset
+  spanningForestWeightSum spanningForestWeightedProb spanningForestPMF compEdgeProj compEdgeLift
+
 end Papers.arxiv_2201_06385
 
 end

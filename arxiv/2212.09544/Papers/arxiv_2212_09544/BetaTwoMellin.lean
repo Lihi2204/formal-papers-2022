@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gamma.Measurability
 # Mellin Transforms of Gamma and B2 Densities
 
 Formalizes the Gamma and Beta-second-kind Mellin transform identities and multiplicative
-convolution identity (Appendix A and proof of Proposition 3.1 `\label{prop:2f0}` of Gardini,
+convolution identity (Appendix A and proof of Proposition 3.1 of Gardini,
 Greco, and Trivisano, `arXiv:2212.09544v1`) under standard Lean axioms.
 
 ## Main results
@@ -98,7 +98,7 @@ theorem mellinConvergent_gammaPDFReal {α β : ℝ} (hα : 0 < α) (hβ : 0 < β
   simp only [Complex.neg_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
     sub_zero, Complex.sub_re, Complex.add_re, Complex.one_re, le_refl]
 
-/-- Closed-form Mellin transform (`\eqref{eq:mellin_gamma}`) of the `Gamma(α, β)` density. -/
+/-- Closed-form Mellin transform (Eq. (8)) of the `Gamma(α, β)` density. -/
 theorem mellin_gammaPDFReal {α β : ℝ} (hβ : 0 < β) {z : ℂ}
     (hz : 1 - α < z.re) :
     mellin (fun x ↦ (ProbabilityTheory.gammaPDFReal α β x : ℂ)) z =
@@ -225,7 +225,7 @@ theorem mellinConvergent_b2PDFReal {b p q : ℝ} (hb : 0 < b) (hp : 0 < p) (hq :
     MellinConvergent (fun y ↦ (b2PDFReal b p q y : ℂ)) z :=
   (b2PDFReal_hasMellin hb hp hq hz1 hz2).1
 
-/-- Closed-form Mellin transform (`\eqref{eq:mellin_B2}`) of the `B2(b, p, q)` density. -/
+/-- Closed-form Mellin transform (Eq. (9)) of the `B2(b, p, q)` density. -/
 theorem mellin_b2PDFReal {b p q : ℝ} (hb : 0 < b) (hp : 0 < p) (hq : 0 < q)
     {z : ℂ} (hz1 : 1 - p < z.re) (hz2 : z.re < 1 + q) :
     mellin (fun y ↦ (b2PDFReal b p q y : ℂ)) z =
@@ -233,7 +233,7 @@ theorem mellin_b2PDFReal {b p q : ℝ} (hb : 0 < b) (hp : 0 < p) (hq : 0 < q)
         (Complex.Gamma p * Complex.Gamma q) :=
   (b2PDFReal_hasMellin hb hp hq hz1 hz2).2
 
-/-- Multiplicative convolution identity for Mellin transforms (`\eqref{eq:mellin_rel}`). -/
+/-- Multiplicative convolution identity for Mellin transforms (Eq. (22)). -/
 theorem mellin_mulConv_eq_mul {f g : ℝ → ℂ} {z : ℂ}
     (hf : MellinConvergent f z) (hg : MellinConvergent g z) :
     mellin (MeasureTheory.mellinMulConv f g) z = mellin f z * mellin g z :=

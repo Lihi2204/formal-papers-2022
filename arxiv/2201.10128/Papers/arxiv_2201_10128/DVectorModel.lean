@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Layercake
 /-!
 # Totally Anisotropic D-Vector Model
 
-This module formalizes Section 4 of José Madrid, Barry Simon, and Daniel R. Wells,
+This module formalizes Section 5 of José Madrid, Barry Simon, and Daniel R. Wells,
 *Comparison of Ising Models Under Change of Apriori Measure* (`arXiv:2201.10128v1`),
 proving that the single-component marginal measure $d\mu_D$ of the rotation-invariant unit vector
 distribution on $\mathbb{S}^{D-1}$ has a canonical Wells lower bound $T_-(\mu_D)^2 = 1/D$ for all
@@ -30,29 +30,28 @@ $D \ge 2$, and deducing the transition-temperature bound $T_c(\mu_D) \ge \frac{1
 ## Main declarations
 
 - `dVectorDensity`, `dVectorComponentMeasure`: single-component marginal density and measure
-  $d\mu_D$ from `(4.1)`.
+  $d\mu_D$ from `(5.1)`.
 - `integral_dVectorComponentMeasure_eq_betaMeasure`,
   `isProbabilityMeasure_dVectorComponentMeasure`, `isEvenMeasure_dVectorComponentMeasure`,
   `dVectorComponentMeasure_support_subset`, `dVectorComponentMeasure_ne_dirac_zero`:
   change-of-variables connection to `ProbabilityTheory.betaMeasure (1 / 2) ((D - 1) / 2)` and
   structural properties of $d\mu_D$.
-- `integral_sq_dVectorComponentMeasure`: exact second moment $\langle x^2 \rangle_D = 1/D$ `(4.2)`.
-- `integral_le_iff_measure_Ici_le`: Lemma 4.2 characterizing stochastic dominance on $[0, R]$ via
+- `integral_sq_dVectorComponentMeasure`: exact second moment $\langle x^2 \rangle_D = 1/D$ `(5.2)`.
+- `integral_le_iff_measure_Ici_le`: Lemma 5.2 characterizing stochastic dominance on $[0, R]$ via
   tail measures $\mu([C, \infty)) \le \nu([C, \infty))$.
-- `integral_odd_mul_skewed_nonneg`: Lemma 4.3 on non-negativity of $\int_{-b}^a f(x) g(x)\,dx$
-  for odd monotone continuous $f$ and right-skewed $g$.
+- `integral_odd_mul_skewed_nonneg`: Lemma 5.3 on non-negativity of $\int_{-b}^a f(x) g(x)\,dx$
+  for odd monotone continuous $f$ on $(-b, a)$ and right-skewed $g$.
 - `isCanonicalLowerBound_dVectorComponentMeasure`, `criticalTemp_dVectorComponentMeasure_ge`:
-  Theorem 4.1 (`T_-(μ_D)^2 = 1/D`) and the resulting ferromagnetic critical-temperature bound.
+  Theorem 5.1 (`T_-(μ_D)^2 = 1/D`) and the resulting ferromagnetic critical-temperature bound.
 
 ## Source correspondence
 
-- `main.tex`, Section 4 (,
-  eqs. `\eqref{4.1}`–`\eqref{4.15}`):
-  - `\eqref{4.1}`: `dVectorDensity`, `dVectorComponentMeasure`.
-  - `\eqref{4.2}`: `integral_sq_dVectorComponentMeasure`.
-  - Lemma `\ref{L4.2}` (`\eqref{4.3}`–`\eqref{4.6}`): `integral_le_iff_measure_Ici_le`.
-  - Lemma `\ref{L4.3}` (`\eqref{4.7}`–`\eqref{4.12}`): `integral_odd_mul_skewed_nonneg`.
-  - Theorem `\ref{T4.1}` (`\eqref{4.13}`–`\eqref{4.15}`):
+- `main.tex`, Section 5 (eqs. `(5.1)`–`(5.15)`):
+  - `(5.1)`: `dVectorDensity`, `dVectorComponentMeasure`.
+  - `(5.2)`: `integral_sq_dVectorComponentMeasure`.
+  - Lemma 5.2 (`(5.3)`–`(5.6)`): `integral_le_iff_measure_Ici_le`.
+  - Lemma 5.3 (`(5.7)`–`(5.12)`): `integral_odd_mul_skewed_nonneg`.
+  - Theorem 5.1 (`(5.13)`–`(5.15)`):
     `isCanonicalLowerBound_dVectorComponentMeasure`, `criticalTemp_dVectorComponentMeasure_ge`.
 
 ## Formalization Notes
@@ -60,7 +59,7 @@ $D \ge 2$, and deducing the transition-temperature bound $T_c(\mu_D) \ge \frac{1
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,7 +80,7 @@ def dVectorNormConst (D : ℕ) : ℝ :=
 /-- Definitional unfolding of `dVectorNormConst`. -/
 theorem dVectorNormConst_def (D : ℕ) :
     dVectorNormConst D =
-      Real.Gamma ((D : ℝ) / 2) / (Real.sqrt Real.pi * Real.Gamma (((D : ℝ) - 1) / 2)) :=
+      Real.Gamma ((D : ℝ) / 2) / (Real.sqrt Real.pi * Real.Gamma (((D : ℝ) - 1) / 2)) := by
   rfl
 
 /-- Single-component marginal probability density of the rotation-invariant unit vector
@@ -96,7 +95,7 @@ theorem dVectorDensity_def (D : ℕ) (x : ℝ) :
     dVectorDensity D x =
       if x ∈ Set.Ioo (-1 : ℝ) 1 then
         dVectorNormConst D * (1 - x ^ 2) ^ (((D : ℝ) - 3) / 2)
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Value of `dVectorDensity D x` inside `(-1, 1)`. -/
@@ -118,7 +117,7 @@ def dVectorComponentMeasure (D : ℕ) : Measure ℝ :=
 /-- Definitional unfolding of `dVectorComponentMeasure`. -/
 theorem dVectorComponentMeasure_def (D : ℕ) :
     dVectorComponentMeasure D =
-      volume.withDensity (fun x ↦ ENNReal.ofReal (dVectorDensity D x)) :=
+      volume.withDensity (fun x ↦ ENNReal.ofReal (dVectorDensity D x)) := by
   rfl
 
 private lemma dVectorNormConst_pos {D : ℕ} (hD : 2 ≤ D) : 0 < dVectorNormConst D := by
@@ -302,30 +301,21 @@ private lemma integrable_dVectorDensity {D : ℕ} (hD : 2 ≤ D) :
     rw [h1]
     exact ENNReal.one_lt_top
   have hd_intOn : IntegrableOn (fun x ↦ dVectorDensity D x * 1) (Set.Ioo 0 1) := by
-    have hBeta_val := setIntegral_Ioo_zero_one_dVectorDensity_mul D (fun _ ↦ 1)
     have hBeta_integrable : IntegrableOn
         (fun u ↦ (ProbabilityTheory.betaPDFReal (1 / 2) (((D : ℝ) - 1) / 2) u * 1) / 2)
         (Set.Ioo 0 1) :=
       ((hbeta_int.mul_const 1).div_const 2).integrableOn
-    have hpos_int : 0 < ∫ u in Set.Ioo (0 : ℝ) 1,
-        (ProbabilityTheory.betaPDFReal (1 / 2) (((D : ℝ) - 1) / 2) u * 1) / 2 := by
-      refine (setIntegral_pos_iff_support_of_nonneg_ae
-        (Filter.Eventually.of_forall fun u ↦ div_nonneg (mul_nonneg (hbeta_nonneg u) zero_le_one)
-          zero_le_two) hBeta_integrable).mpr ?_
-      have hsub : Set.Ioo (0 : ℝ) 1 ⊆
-          (Function.support fun u ↦
-            (ProbabilityTheory.betaPDFReal (1 / 2) (((D : ℝ) - 1) / 2) u * 1) / 2) ∩
-            Set.Ioo 0 1 := by
-        intro u hu
-        refine ⟨?_, hu⟩
-        simp only [Function.mem_support, ne_eq, div_eq_zero_iff, mul_one,
-          OfNat.ofNat_ne_zero, or_false]
-        exact ne_of_gt (ProbabilityTheory.betaPDFReal_pos hu.1 hu.2 (by norm_num) hD2)
-      exact lt_of_lt_of_le (by simp) (measure_mono hsub)
-    rw [← hBeta_val] at hpos_int
-    by_contra hnot
-    rw [integral_undef hnot] at hpos_int
-    exact lt_irrefl 0 hpos_int
+    have hch := (MeasureTheory.integrableOn_image_iff_integrableOn_abs_deriv_smul
+      (measurableSet_Ioo (a := 0) (b := 1))
+      (fun x _ ↦ hasDerivWithinAt_sq_Ioo_zero_one x)
+      injOn_sq_Ioo_zero_one
+      (fun u ↦ (ProbabilityTheory.betaPDFReal (1 / 2) (((D : ℝ) - 1) / 2) u * 1) / 2)).mp
+      (by rwa [image_sq_Ioo_zero_one])
+    refine hch.congr_fun (fun x hx ↦ ?_) measurableSet_Ioo
+    have habs : |2 * x| = 2 * x := abs_of_pos (by linarith [hx.1])
+    dsimp only
+    rw [dVectorDensity_eq_betaPDFReal_sq hx.1 hx.2, smul_eq_mul, habs]
+    ring
   have h2intOn : IntegrableOn (fun x ↦ dVectorDensity D x + dVectorDensity D x) (Set.Ioo 0 1) := by
     have hsum : (fun x ↦ dVectorDensity D x + dVectorDensity D x) =
         fun x ↦ dVectorDensity D x * 1 + dVectorDensity D x * 1 := by ext x; ring
@@ -516,7 +506,7 @@ theorem dVectorComponentMeasure_ne_dirac_zero {D : ℕ} (hD : 2 ≤ D) :
 
 end DVectorMeasure
 
-/-! ### Exact second moment `(4.2)` -/
+/-! ### Exact second moment `(5.2)` -/
 
 section SecondMoment
 
@@ -629,7 +619,7 @@ theorem integral_sq_dVectorComponentMeasure {D : ℕ} (hD : 2 ≤ D) :
 
 end SecondMoment
 
-/-! ### Stochastic dominance on `[0, R]` and skewed odd-function integral (Lemmas 4.2 & 4.3) -/
+/-! ### Stochastic dominance on `[0, R]` and skewed odd-function integral (Lemmas 5.2 & 5.3) -/
 
 section SkewedIntegral
 
@@ -765,65 +755,131 @@ theorem integral_le_iff_measure_Ici_le {μ ν : Measure ℝ}
 /-- Non-negativity of the integral of an odd monotone continuous function against a balanced
 right-skewed density: if $a, b > 0$, $g \ge 0$ on $(-b, a)$ satisfies
 $\int_{-b}^0 g(x)\,dx = \int_0^a g(x)\,dx$ and $g(-y) \ge g(y)$ for $0 \le y < b$, and $f$ is an
-odd, monotone increasing, continuous function on $\mathbb{R}$, then
-$\int_{-b}^a f(x) g(x)\,dx \ge 0$. -/
+odd, monotone increasing, continuous function on $(-b, a)$ with $f g$ interval-integrable on
+$[-b, a]$, then $\int_{-b}^a f(x) g(x)\,dx \ge 0$. -/
 theorem integral_odd_mul_skewed_nonneg {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     {g : ℝ → ℝ} (hg_int : IntervalIntegrable g volume (-b) a)
     (hg_nonneg : ∀ x ∈ Set.Ioo (-b) a, 0 ≤ g x)
     (hg_bal : ∫ x in (-b)..0, g x = ∫ x in 0..a, g x)
     (hg_skew : ∀ y : ℝ, 0 ≤ y → y < b → g y ≤ g (-y))
-    {f : ℝ → ℝ} (hf_odd : ∀ x : ℝ, f (-x) = -f x)
-    (hf_mono : Monotone f) (hf_cont : Continuous f) :
+    {f : ℝ → ℝ}
+    (hf_odd : ∀ x : ℝ, x ∈ Set.Ioo (-b) a → -x ∈ Set.Ioo (-b) a → f (-x) = -f x)
+    (hf_mono : MonotoneOn f (Set.Ioo (-b) a))
+    (hf_cont : ContinuousOn f (Set.Ioo (-b) a))
+    (hfg_int : IntervalIntegrable (fun x ↦ f x * g x) volume (-b) a) :
     0 ≤ ∫ x in (-b)..a, f x * g x := by
   have hf0 : f 0 = 0 := by
-    have h := hf_odd 0
+    have h0_mem : (0 : ℝ) ∈ Set.Ioo (-b) a := ⟨by linarith, ha⟩
+    have h := hf_odd 0 h0_mem (by simpa using h0_mem)
     simp only [neg_zero] at h
     linarith
+  have hsub_l : (0 : ℝ) ∈ Set.uIcc (-b) a := by
+    rw [Set.uIcc_of_le (by linarith)]; exact ⟨by linarith, ha.le⟩
   have hg_left_int : IntervalIntegrable g volume (-b) 0 :=
-    hg_int.mono_set (Set.uIcc_subset_uIcc_left (by
-      rw [Set.uIcc_of_le (by linarith)]
-      exact ⟨by linarith, le_of_lt ha⟩))
+    hg_int.mono_set (Set.uIcc_subset_uIcc_left hsub_l)
   have hg_right_int : IntervalIntegrable g volume 0 a :=
-    hg_int.mono_set (Set.uIcc_subset_uIcc_right (by
-      rw [Set.uIcc_of_le (by linarith)]
-      exact ⟨by linarith, le_of_lt ha⟩))
-  have hfg_left_int : IntervalIntegrable (fun x ↦ f x * g x) volume (-b) 0 := by
-    simpa [mul_comm] using hg_left_int.continuousOn_mul hf_cont.continuousOn
-  have hfg_right_int : IntervalIntegrable (fun x ↦ f x * g x) volume 0 a := by
-    simpa [mul_comm] using hg_right_int.continuousOn_mul hf_cont.continuousOn
+    hg_int.mono_set (Set.uIcc_subset_uIcc_right hsub_l)
+  have hfg_left_int : IntervalIntegrable (fun x ↦ f x * g x) volume (-b) 0 :=
+    hfg_int.mono_set (Set.uIcc_subset_uIcc_left hsub_l)
+  have hfg_right_int : IntervalIntegrable (fun x ↦ f x * g x) volume 0 a :=
+    hfg_int.mono_set (Set.uIcc_subset_uIcc_right hsub_l)
   have hsplit : ∫ x in (-b)..a, f x * g x =
       (∫ x in (-b)..0, f x * g x) + (∫ x in 0..a, f x * g x) :=
     (intervalIntegral.integral_add_adjacent_intervals hfg_left_int hfg_right_int).symm
-  have hneg_part : ∫ x in (-b)..0, f x * g x = - ∫ y in 0..b, f y * g (-y) := by
-    have hcomp := intervalIntegral.integral_comp_neg (a := -b) (b := 0) (fun y ↦ -(f y * g (-y)))
+  let b' : ℝ := min a b
+  have hb' : 0 < b' := lt_min ha hb
+  have hb'_le_a : b' ≤ a := min_le_left a b
+  have hb'_le_b : b' ≤ b := min_le_right a b
+  have hsub_b' : (-b' : ℝ) ∈ Set.uIcc (-b) 0 := by
+    rw [Set.uIcc_of_le (by linarith : -b ≤ 0)]; exact ⟨by linarith, by linarith⟩
+  have hg_b'_int : IntervalIntegrable g volume (-b') 0 :=
+    hg_left_int.mono_set (Set.uIcc_subset_uIcc_right hsub_b')
+  have hfg_b'_int : IntervalIntegrable (fun x ↦ f x * g x) volume (-b') 0 :=
+    hfg_left_int.mono_set (Set.uIcc_subset_uIcc_right hsub_b')
+  have hg_b'_bal_and_fg :
+      (∫ x in (-b')..0, g x = ∫ x in 0..a, g x) ∧
+        (∫ x in (-b)..0, f x * g x = ∫ x in (-b')..0, f x * g x) := by
+    rcases le_or_gt b a with hba | hab
+    · rw [show b' = b from min_eq_right hba]; exact ⟨hg_bal, rfl⟩
+    · rw [show b' = a from min_eq_left hab.le]
+      have hna : (-a : ℝ) ∈ Set.uIcc (-b) 0 := by
+        rw [Set.uIcc_of_le (by linarith : -b ≤ 0)]; exact ⟨by linarith, by linarith⟩
+      have hg_neg_a_int : IntervalIntegrable g volume (-b) (-a) :=
+        hg_left_int.mono_set (Set.uIcc_subset_uIcc_left hna)
+      have hg_a_0_int : IntervalIntegrable g volume (-a) 0 :=
+        hg_left_int.mono_set (Set.uIcc_subset_uIcc_right hna)
+      have hg_neg_int : IntervalIntegrable (fun y ↦ g (-y)) volume 0 a := by
+        simpa only [zero_sub, neg_zero, neg_neg] using (hg_a_0_int.comp_sub_left 0).symm
+      have hg_le_neg : ∫ y in 0..a, g y ≤ ∫ y in 0..a, g (-y) :=
+        intervalIntegral.integral_mono_on ha.le hg_right_int hg_neg_int
+          fun y hy ↦ hg_skew y hy.1 (lt_of_le_of_lt hy.2 hab)
+      have hg_comp_eq : ∫ y in 0..a, g (-y) = ∫ x in (-a)..0, g x := by simp
+      have hg_split :=
+        (intervalIntegral.integral_add_adjacent_intervals hg_neg_a_int hg_a_0_int).symm
+      have hg_tail_nonpos : ∫ x in (-b)..(-a), g x ≤ 0 := by linarith
+      have hg_tail_zero : ∫ x in (-b)..(-a), g x = 0 := by
+        refine le_antisymm hg_tail_nonpos ?_
+        rw [intervalIntegral.integral_of_le (by linarith), integral_Ioc_eq_integral_Ioo]
+        exact setIntegral_nonneg measurableSet_Ioo fun x hx ↦
+          hg_nonneg x ⟨hx.1, lt_trans hx.2 (by linarith)⟩
+      have hg_bal' : ∫ x in (-a)..0, g x = ∫ x in 0..a, g x := by linarith
+      have hg_ae_zero : g =ᵐ[volume.restrict (Set.Ioc (-b) (-a))] 0 := by
+        have hg_nn_ae : 0 ≤ᵐ[volume.restrict (Set.Ioc (-b) (-a))] g :=
+          ae_restrict_of_forall_mem measurableSet_Ioc fun x hx ↦
+            hg_nonneg x ⟨hx.1, lt_of_le_of_lt hx.2 (by linarith)⟩
+        rw [intervalIntegral.integral_of_le (by linarith)] at hg_tail_zero
+        exact (integral_eq_zero_iff_of_nonneg_ae hg_nn_ae
+          ((intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mp
+            hg_neg_a_int)).mp hg_tail_zero
+      have hfg_tail_zero : ∫ x in (-b)..(-a), f x * g x = 0 := by
+        rw [intervalIntegral.integral_of_le (by linarith)]
+        refine integral_eq_zero_of_ae ?_
+        filter_upwards [hg_ae_zero] with x hx
+        simp [hx]
+      have hfg_split := (intervalIntegral.integral_add_adjacent_intervals
+        (hfg_left_int.mono_set (Set.uIcc_subset_uIcc_left hna))
+        (hfg_left_int.mono_set (Set.uIcc_subset_uIcc_right hna))).symm
+      rw [hfg_tail_zero, zero_add] at hfg_split
+      exact ⟨hg_bal', hfg_split⟩
+  have hneg_part : ∫ x in (-b')..0, f x * g x = - ∫ y in 0..b', f y * g (-y) := by
+    have hcomp := intervalIntegral.integral_comp_neg (a := -b') (b := 0) (fun y ↦ f y * g (-y))
     simp only [neg_neg, neg_zero] at hcomp
-    have heq : (fun x ↦ -(f (-x) * g x)) = fun x ↦ f x * g x := by
-      ext x; rw [hf_odd]; ring
-    rw [heq, intervalIntegral.integral_neg] at hcomp
-    linarith
-  rw [hsplit, hneg_part]
-  suffices hgoal : ∫ y in 0..b, f y * g (-y) ≤ ∫ x in 0..a, f x * g x by linarith
-  let μ : Measure ℝ := (volume.restrict (Set.Ioo 0 b)).withDensity (fun x ↦ ENNReal.ofReal (g (-x)))
-  let ν : Measure ℝ := (volume.restrict (Set.Ioo 0 a)).withDensity (fun x ↦ ENNReal.ofReal (g x))
+    rw [← hcomp, ← intervalIntegral.integral_neg,
+      intervalIntegral.integral_of_le (by linarith : -b' ≤ 0),
+      intervalIntegral.integral_of_le (by linarith : -b' ≤ 0),
+      integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+    refine setIntegral_congr_fun measurableSet_Ioo fun x hx ↦ ?_
+    have hx_mem : x ∈ Set.Ioo (-b) a :=
+      ⟨lt_of_le_of_lt (neg_le_neg hb'_le_b) hx.1, lt_trans hx.2 ha⟩
+    have hnx_mem : -x ∈ Set.Ioo (-b) a :=
+      ⟨by linarith [hx.2, hb], lt_of_lt_of_le (by linarith [hx.1]) hb'_le_a⟩
+    have hodd := hf_odd (-x) hnx_mem (by simpa using hx_mem)
+    simp only [neg_neg] at hodd
+    simp [hodd]
+  rw [hsplit, hg_b'_bal_and_fg.2, hneg_part]
+  suffices hgoal : ∫ y in 0..b', f y * g (-y) ≤ ∫ x in 0..a, f x * g x by linarith
+  let μ : Measure ℝ :=
+    (volume.restrict (Set.Ioo 0 b')).withDensity (fun x ↦ ENNReal.ofReal (g (-x)))
+  let ν : Measure ℝ :=
+    (volume.restrict (Set.Ioo 0 a)).withDensity (fun x ↦ ENNReal.ofReal (g x))
   have hg_right_nn : ∀ x ∈ Set.Ioo (0 : ℝ) a, 0 ≤ g x := fun x hx ↦
     hg_nonneg x ⟨by linarith [hx.1], hx.2⟩
-  have hg_left_nn : ∀ x ∈ Set.Ioo (0 : ℝ) b, 0 ≤ g (-x) := fun x hx ↦
-    hg_nonneg (-x) ⟨by linarith [hx.2], by linarith [hx.1]⟩
+  have hg_left_nn : ∀ x ∈ Set.Ioo (0 : ℝ) b', 0 ≤ g (-x) := fun x hx ↦
+    hg_nonneg (-x) ⟨by linarith [hx.2, hb'_le_b], by linarith [hx.1]⟩
   have hg_right_intOn : IntegrableOn g (Set.Ioo 0 a) := by
     rw [← integrableOn_Ioc_iff_integrableOn_Ioo]
-    exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (le_of_lt ha)).mp hg_right_int
-  have hg_left_intOn : IntegrableOn (fun x ↦ g (-x)) (Set.Ioo 0 b) := by
-    have hcomp : IntegrableOn g (Set.Ioo (-b) 0) := by
+    exact (intervalIntegrable_iff_integrableOn_Ioc_of_le ha.le).mp hg_right_int
+  have hg_left_intOn : IntegrableOn (fun x ↦ g (-x)) (Set.Ioo 0 b') := by
+    have hcomp : IntegrableOn g (Set.Ioo (-b') 0) := by
       rw [← integrableOn_Ioc_iff_integrableOn_Ioo]
-      exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith : -b ≤ 0)).mp hg_left_int
-    have hmp : MeasurePreserving (Neg.neg : ℝ → ℝ) volume volume :=
-      Measure.measurePreserving_neg volume
-    have hpre : (Neg.neg : ℝ → ℝ) ⁻¹' Set.Ioo (-b) 0 = Set.Ioo 0 b := by
+      exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith : -b' ≤ 0)).mp hg_b'_int
+    have hpre : (Neg.neg : ℝ → ℝ) ⁻¹' Set.Ioo (-b') 0 = Set.Ioo 0 b' := by
       ext x; simp only [Set.mem_preimage, Set.mem_Ioo]
       constructor <;> intro h <;> constructor <;> linarith [h.1, h.2]
     rw [IntegrableOn, ← hpre]
-    exact (hmp.integrableOn_comp_preimage (Homeomorph.neg ℝ).measurableEmbedding).mpr hcomp
-  have hμ_univ : μ Set.univ = ENNReal.ofReal (∫ x in Set.Ioo (0 : ℝ) b, g (-x)) := by
+    exact ((Measure.measurePreserving_neg volume).integrableOn_comp_preimage
+      (Homeomorph.neg ℝ).measurableEmbedding).mpr hcomp
+  have hμ_univ : μ Set.univ = ENNReal.ofReal (∫ x in Set.Ioo (0 : ℝ) b', g (-x)) := by
     rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
       ← ofReal_integral_eq_lintegral_ofReal hg_left_intOn
         (ae_restrict_of_forall_mem measurableSet_Ioo hg_left_nn)]
@@ -835,36 +891,30 @@ theorem integral_odd_mul_skewed_nonneg {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     rw [hμ_univ, hν_univ]
     congr 1
     have h1 : ∫ x in Set.Ioo (0 : ℝ) a, g x = ∫ x in 0..a, g x := by
-      rw [intervalIntegral.integral_of_le (le_of_lt ha), integral_Ioc_eq_integral_Ioo]
-    have h2 : ∫ x in Set.Ioo (0 : ℝ) b, g (-x) = ∫ x in (-b)..0, g x := by
-      have hcomp := intervalIntegral.integral_comp_neg (a := -b) (b := 0) (fun y ↦ g (-y))
+      rw [intervalIntegral.integral_of_le ha.le, integral_Ioc_eq_integral_Ioo]
+    have h2 : ∫ x in Set.Ioo (0 : ℝ) b', g (-x) = ∫ x in (-b')..0, g x := by
+      have hcomp := intervalIntegral.integral_comp_neg (a := -b') (b := 0) (fun y ↦ g (-y))
       simp only [neg_neg, neg_zero] at hcomp
-      rw [hcomp, intervalIntegral.integral_of_le (le_of_lt hb), integral_Ioc_eq_integral_Ioo]
-    rw [h1, h2, hg_bal]
+      rw [hcomp, intervalIntegral.integral_of_le hb'.le, integral_Ioc_eq_integral_Ioo]
+    rw [h1, h2, hg_b'_bal_and_fg.1]
   have hμ_fin : IsFiniteMeasure μ := ⟨by rw [hμ_univ]; exact ENNReal.ofReal_lt_top⟩
   have hν_fin : IsFiniteMeasure ν := ⟨by rw [hν_univ]; exact ENNReal.ofReal_lt_top⟩
-  let R := max a b
-  have hR : 0 ≤ R := le_trans (le_of_lt ha) (le_max_left a b)
-  have hμR : μ (Set.Icc 0 R)ᶜ = 0 := by
+  have hμR : μ (Set.Icc 0 a)ᶜ = 0 := by
     rw [withDensity_apply _ measurableSet_Icc.compl]
     refine setLIntegral_measure_zero _ _ ?_
-    rw [Measure.restrict_apply measurableSet_Icc.compl]
-    have hemp : (Set.Icc (0 : ℝ) R)ᶜ ∩ Set.Ioo 0 b = ∅ := by
-      ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff, Set.mem_Icc, Set.mem_Ioo,
-        Set.mem_empty_iff_false, iff_false, not_and]
-      intro hnot hx0 hxb
-      exact hnot (le_of_lt hx0) ((le_of_lt hxb).trans (le_max_right a b))
-    rw [hemp, measure_empty]
-  have hνR : ν (Set.Icc 0 R)ᶜ = 0 := by
+    rw [Measure.restrict_apply measurableSet_Icc.compl,
+      show (Set.Icc (0 : ℝ) a)ᶜ ∩ Set.Ioo 0 b' = ∅ by
+        ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff, Set.mem_Icc, Set.mem_Ioo,
+          Set.mem_empty_iff_false, iff_false, not_and]
+        intro hnot hx0 hxb; exact hnot hx0.le (hxb.le.trans hb'_le_a), measure_empty]
+  have hνR : ν (Set.Icc 0 a)ᶜ = 0 := by
     rw [withDensity_apply _ measurableSet_Icc.compl]
     refine setLIntegral_measure_zero _ _ ?_
-    rw [Measure.restrict_apply measurableSet_Icc.compl]
-    have hemp : (Set.Icc (0 : ℝ) R)ᶜ ∩ Set.Ioo 0 a = ∅ := by
-      ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff, Set.mem_Icc, Set.mem_Ioo,
-        Set.mem_empty_iff_false, iff_false, not_and]
-      intro hnot hx0 hxa
-      exact hnot (le_of_lt hx0) ((le_of_lt hxa).trans (le_max_left a b))
-    rw [hemp, measure_empty]
+    rw [Measure.restrict_apply measurableSet_Icc.compl,
+      show (Set.Icc (0 : ℝ) a)ᶜ ∩ Set.Ioo 0 a = ∅ by
+        ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff, Set.mem_Icc, Set.mem_Ioo,
+          Set.mem_empty_iff_false, iff_false, not_and]
+        intro hnot hx0 hxa; exact hnot hx0.le hxa.le, measure_empty]
   have htail : ∀ C : ℝ, 0 < C → μ (Set.Ici C) ≤ ν (Set.Ici C) := by
     intro C hC
     have hpart_μ : μ (Set.Iio C) + μ (Set.Ici C) = μ Set.univ := by
@@ -880,49 +930,122 @@ theorem integral_odd_mul_skewed_nonneg {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
         add_le_add_left hIio _
       rw [hpart_μ, huniv_eq, ← hpart_ν] at hsum_le
       exact hsum_le
-    by_cases hCb : C ≤ b
+    by_cases hCb : C ≤ b'
     · rw [withDensity_apply _ measurableSet_Iio, withDensity_apply _ measurableSet_Iio,
         Measure.restrict_restrict measurableSet_Iio, Measure.restrict_restrict measurableSet_Iio]
-      have hsub : Set.Iio C ∩ Set.Ioo 0 a ⊆ Set.Iio C ∩ Set.Ioo 0 b := by
-        rintro x ⟨hxC, hx0, _⟩
-        exact ⟨hxC, hx0, lt_of_lt_of_le hxC hCb⟩
       calc ∫⁻ x in Set.Iio C ∩ Set.Ioo 0 a, ENNReal.ofReal (g x)
-          ≤ ∫⁻ x in Set.Iio C ∩ Set.Ioo 0 b, ENNReal.ofReal (g x) :=
-            lintegral_mono_set hsub
-        _ ≤ ∫⁻ x in Set.Iio C ∩ Set.Ioo 0 b, ENNReal.ofReal (g (-x)) := by
-            refine setLIntegral_mono' (measurableSet_Iio.inter measurableSet_Ioo) fun x hx ↦ ?_
-            exact ENNReal.ofReal_le_ofReal (hg_skew x (le_of_lt hx.2.1) hx.2.2)
+          ≤ ∫⁻ x in Set.Iio C ∩ Set.Ioo 0 b', ENNReal.ofReal (g x) :=
+            lintegral_mono_set fun x ⟨hxC, hx0, _⟩ ↦ ⟨hxC, hx0, lt_of_lt_of_le hxC hCb⟩
+        _ ≤ ∫⁻ x in Set.Iio C ∩ Set.Ioo 0 b', ENNReal.ofReal (g (-x)) :=
+            setLIntegral_mono' (measurableSet_Iio.inter measurableSet_Ioo) fun x hx ↦
+              ENNReal.ofReal_le_ofReal (hg_skew x hx.2.1.le (lt_of_lt_of_le hx.2.2 hb'_le_b))
     · push Not at hCb
       have hμ_full : μ (Set.Iio C) = μ Set.univ := by
         refine le_antisymm (measure_mono (Set.subset_univ _)) ?_
         rw [withDensity_apply _ measurableSet_Iio, withDensity_apply _ MeasurableSet.univ,
           Measure.restrict_univ, Measure.restrict_restrict measurableSet_Iio]
-        have hsub : Set.Ioo (0 : ℝ) b ⊆ Set.Iio C ∩ Set.Ioo 0 b := fun x hx ↦
-          ⟨lt_trans hx.2 hCb, hx⟩
-        exact lintegral_mono_set hsub
+        exact lintegral_mono_set fun x hx ↦ ⟨lt_trans hx.2 hCb, hx⟩
       rw [hμ_full, huniv_eq]
       exact measure_mono (Set.subset_univ _)
-  have hle_int := (integral_le_iff_measure_Ici_le hR hμR hνR).mpr htail f
-    (hf_mono.monotoneOn (Set.Ici 0)) hf0
-  have hμ_int : ∫ x, f x ∂μ = ∫ y in 0..b, f y * g (-y) := by
-    rw [integral_withDensity_eq_integral_toReal_smul₀
-      hg_left_intOn.aemeasurable.ennreal_ofReal
-      (Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top),
-      intervalIntegral.integral_of_le (le_of_lt hb), integral_Ioc_eq_integral_Ioo]
-    refine setIntegral_congr_fun measurableSet_Ioo fun y hy ↦ ?_
-    simp only [ENNReal.toReal_ofReal (hg_left_nn y hy), smul_eq_mul, mul_comm]
-  have hν_int : ∫ x, f x ∂ν = ∫ x in 0..a, f x * g x := by
-    rw [integral_withDensity_eq_integral_toReal_smul₀
-      hg_right_intOn.aemeasurable.ennreal_ofReal
-      (Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top),
-      intervalIntegral.integral_of_le (le_of_lt ha), integral_Ioc_eq_integral_Ioo]
-    refine setIntegral_congr_fun measurableSet_Ioo fun x hx ↦ ?_
-    simp only [ENNReal.toReal_ofReal (hg_right_nn x hx), smul_eq_mul, mul_comm]
-  rwa [hμ_int, hν_int] at hle_int
+  let fn : ℕ → ℝ → ℝ := fun n x ↦
+    if x < 0 then 0 else if x < a then min (f x) (n : ℝ) else (n : ℝ)
+  have hfn_mono : ∀ n : ℕ, MonotoneOn (fn n) (Set.Ici 0) := by
+    intro n x hx y hy hxy
+    dsimp [fn]
+    rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hx),
+      ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hy)]
+    split_ifs with hxa hya hya
+    · exact min_le_min (hf_mono ⟨by linarith [Set.mem_Ici.mp hx], hxa⟩
+        ⟨by linarith [Set.mem_Ici.mp hy], hya⟩ hxy) le_rfl
+    · exact min_le_right _ _
+    · linarith
+    · exact le_rfl
+  have hfn_0 : ∀ n : ℕ, fn n 0 = 0 := fun n ↦ by
+    dsimp [fn]
+    rw [ite_eq_right_iff.mpr fun h ↦ absurd h (lt_irrefl _),
+      ite_eq_left_iff.mpr fun h ↦ absurd ha h, hf0, min_eq_left (Nat.cast_nonneg n)]
+  have hle_trunc : ∀ n : ℕ,
+      ∫ y in Set.Ioo (0 : ℝ) b', min (f y) (n : ℝ) * g (-y) ≤
+        ∫ x in Set.Ioo (0 : ℝ) a, min (f x) (n : ℝ) * g x := by
+    intro n
+    have hle_int := (integral_le_iff_measure_Ici_le ha.le hμR hνR).mpr htail (fn n)
+      (hfn_mono n) (hfn_0 n)
+    have hμ_int : ∫ x, fn n x ∂μ = ∫ y in Set.Ioo (0 : ℝ) b', min (f y) (n : ℝ) * g (-y) := by
+      rw [integral_withDensity_eq_integral_toReal_smul₀ hg_left_intOn.aemeasurable.ennreal_ofReal
+        (Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
+      refine setIntegral_congr_fun measurableSet_Ioo fun y hy ↦ ?_
+      have hfn_eq : fn n y = min (f y) (n : ℝ) := by
+        dsimp [fn]
+        rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hy.1.le),
+          ite_eq_left_iff.mpr fun h ↦ absurd (lt_of_lt_of_le hy.2 hb'_le_a) h]
+      rw [hfn_eq, ENNReal.toReal_ofReal (hg_left_nn y hy), smul_eq_mul, mul_comm]
+    have hν_int : ∫ x, fn n x ∂ν = ∫ x in Set.Ioo (0 : ℝ) a, min (f x) (n : ℝ) * g x := by
+      rw [integral_withDensity_eq_integral_toReal_smul₀ hg_right_intOn.aemeasurable.ennreal_ofReal
+        (Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
+      refine setIntegral_congr_fun measurableSet_Ioo fun x hx ↦ ?_
+      have hfn_eq : fn n x = min (f x) (n : ℝ) := by
+        dsimp [fn]
+        rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hx.1.le),
+          ite_eq_left_iff.mpr fun h ↦ absurd hx.2 h]
+      rw [hfn_eq, ENNReal.toReal_ofReal (hg_right_nn x hx), smul_eq_mul, mul_comm]
+    rwa [hμ_int, hν_int] at hle_int
+  have hfg_right_intOn : IntegrableOn (fun x ↦ f x * g x) (Set.Ioo 0 a) := by
+    rw [← integrableOn_Ioc_iff_integrableOn_Ioo]
+    exact (intervalIntegrable_iff_integrableOn_Ioc_of_le ha.le).mp hfg_right_int
+  have hfg_left_intOn : IntegrableOn (fun y ↦ f y * g (-y)) (Set.Ioo 0 b') := by
+    have hcomp : IntegrableOn (fun x ↦ f x * g x) (Set.Ioo (-b') 0) := by
+      rw [← integrableOn_Ioc_iff_integrableOn_Ioo]
+      exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith : -b' ≤ 0)).mp hfg_b'_int
+    have hpre : (Neg.neg : ℝ → ℝ) ⁻¹' Set.Ioo (-b') 0 = Set.Ioo 0 b' := by
+      ext y; simp only [Set.mem_preimage, Set.mem_Ioo]
+      constructor <;> intro h <;> constructor <;> linarith [h.1, h.2]
+    have hneg_int : IntegrableOn (fun y ↦ f (-y) * g (-y)) (Set.Ioo 0 b') := by
+      rw [IntegrableOn, ← hpre]
+      exact ((Measure.measurePreserving_neg volume).integrableOn_comp_preimage
+        (Homeomorph.neg ℝ).measurableEmbedding).mpr hcomp
+    refine hneg_int.neg.congr_fun (fun y hy ↦ ?_) measurableSet_Ioo
+    have hy_mem : y ∈ Set.Ioo (-b) a := ⟨by linarith [hy.1, hb], lt_of_lt_of_le hy.2 hb'_le_a⟩
+    have hny_mem : -y ∈ Set.Ioo (-b) a :=
+      ⟨by linarith [hy.2, hb'_le_b], by linarith [hy.1, ha]⟩
+    simp only [Pi.neg_apply, hf_odd y hy_mem hny_mem]; ring
+  have h_sub_a : Set.Ioo (0 : ℝ) a ⊆ Set.Ioo (-b) a := fun x hx ↦ ⟨by linarith [hx.1], hx.2⟩
+  have h_sub_b' : Set.Ioo (0 : ℝ) b' ⊆ Set.Ioo (-b) a := fun y hy ↦
+    ⟨by linarith [hy.1], lt_of_lt_of_le hy.2 hb'_le_a⟩
+  have hf_nn_a : ∀ x ∈ Set.Ioo (0 : ℝ) a, 0 ≤ f x := fun x hx ↦
+    hf0 ▸ hf_mono ⟨by linarith, ha⟩ (h_sub_a hx) hx.1.le
+  have htend_left : Tendsto (fun n : ℕ ↦ ∫ y in Set.Ioo (0 : ℝ) b', min (f y) (n : ℝ) * g (-y))
+      atTop (nhds (∫ y in Set.Ioo (0 : ℝ) b', f y * g (-y))) := by
+    refine tendsto_integral_of_dominated_convergence (fun y ↦ f y * g (-y)) (fun n ↦
+      (((hf_cont.mono h_sub_b').inf continuousOn_const).aestronglyMeasurable
+        measurableSet_Ioo).mul hg_left_intOn.aestronglyMeasurable) hfg_left_intOn (fun n ↦ ?_) ?_
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with y hy
+      have hmin_nn := le_min (hf_nn_a y ⟨hy.1, lt_of_lt_of_le hy.2 hb'_le_a⟩) (Nat.cast_nonneg n)
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hmin_nn (hg_left_nn y hy))]
+      exact mul_le_mul_of_nonneg_right (min_le_left _ _) (hg_left_nn y hy)
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with y _
+      obtain ⟨N, hN⟩ := exists_nat_ge (f y)
+      exact tendsto_atTop_of_eventually_const (i₀ := N) fun n hn ↦ by
+        rw [min_eq_left (hN.trans (Nat.cast_le.mpr hn))]
+  have htend_right : Tendsto (fun n : ℕ ↦ ∫ x in Set.Ioo (0 : ℝ) a, min (f x) (n : ℝ) * g x)
+      atTop (nhds (∫ x in Set.Ioo (0 : ℝ) a, f x * g x)) := by
+    refine tendsto_integral_of_dominated_convergence (fun x ↦ f x * g x) (fun n ↦
+      (((hf_cont.mono h_sub_a).inf continuousOn_const).aestronglyMeasurable
+        measurableSet_Ioo).mul hg_right_intOn.aestronglyMeasurable) hfg_right_intOn (fun n ↦ ?_) ?_
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
+      have hmin_nn := le_min (hf_nn_a x hx) (Nat.cast_nonneg n)
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hmin_nn (hg_right_nn x hx))]
+      exact mul_le_mul_of_nonneg_right (min_le_left _ _) (hg_right_nn x hx)
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with x _
+      obtain ⟨N, hN⟩ := exists_nat_ge (f x)
+      exact tendsto_atTop_of_eventually_const (i₀ := N) fun n hn ↦ by
+        rw [min_eq_left (hN.trans (Nat.cast_le.mpr hn))]
+  rw [intervalIntegral.integral_of_le hb'.le, intervalIntegral.integral_of_le ha.le,
+    integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+  exact le_of_tendsto_of_tendsto' htend_left htend_right hle_trunc
 
 end SkewedIntegral
 
-/-! ### Canonical Wells lower bound for the D-vector model (Theorem 4.1) -/
+/-! ### Canonical Wells lower bound for the D-vector model (Theorem 5.1) -/
 
 section CanonicalDVector
 
@@ -1079,12 +1202,6 @@ theorem isCanonicalLowerBound_dVectorComponentMeasure {D : ℕ} (hD : 2 ≤ D) :
     exact (mul_eq_zero.mp h0.symm).resolve_left (ne_of_gt hc_pos)
   have hm0_intOn : IntegrableOn (shiftedBetaIntegrand D 0) (Set.Ioo (-b) a) := by
     have habs_intOn : IntegrableOn (fun y : ℝ ↦ |shiftedBetaIntegrand D 0 y|) (Set.Ioo (-b) a) := by
-      have hch := MeasureTheory.integral_image_eq_integral_abs_deriv_smul
-        (measurableSet_Ioo (a := 0) (b := 1))
-        (fun x _ ↦ hasDerivWithinAt_shift_sq b x)
-        (fun x hx y hy hxy ↦ by dsimp at hxy; nlinarith [hx.1, hy.1])
-        (fun y : ℝ ↦ |shiftedBetaIntegrand D 0 y|)
-      rw [image_shift_sq_Ioo hD] at hch
       have hdom : IntegrableOn (fun x : ℝ ↦ (2 * (1 + |b|) / dVectorNormConst D) *
           dVectorDensity D x) (Set.Ioo 0 1) :=
         ((integrable_dVectorDensity hD).const_mul _).integrableOn
@@ -1123,40 +1240,12 @@ theorem isCanonicalLowerBound_dVectorComponentMeasure {D : ℕ} (hD : 2 ≤ D) :
             ≤ 2 * (1 + |b|) * (1 - x ^ 2) ^ (((D : ℝ) - 3) / 2) := by gcongr
           _ = 2 * (1 + |b|) / dVectorNormConst D *
                 (dVectorNormConst D * (1 - x ^ 2) ^ (((D : ℝ) - 3) / 2)) := by field_simp
-      have hpos_lhs : 0 < ∫ x in Set.Ioo (0 : ℝ) 1,
-          |2 * x| • |shiftedBetaIntegrand D 0 (x ^ 2 - b)| := by
-        refine (setIntegral_pos_iff_support_of_nonneg_ae ?_ hint_lhs).mpr ?_
-        · filter_upwards [ae_restrict_mem measurableSet_Ioo] with _ _
-          rw [smul_eq_mul]
-          exact mul_nonneg (abs_nonneg _) (abs_nonneg _)
-        · have hsub : Set.Ioo (0 : ℝ) 1 \ {Real.sqrt b} ⊆
-              (Function.support fun x : ℝ ↦
-                |2 * x| • |shiftedBetaIntegrand D 0 (x ^ 2 - b)|) ∩ Set.Ioo 0 1 := by
-            rintro x ⟨hx, hx_ne_sqrt⟩
-            refine ⟨?_, hx⟩
-            have hden : (x ^ 2 - b + 1 / (D : ℝ)) ^ (1 / 2 : ℝ) = x := by
-              have : x ^ 2 - b + 1 / (D : ℝ) = x ^ 2 := by dsimp [b]; ring
-              rw [this, ← Real.sqrt_eq_rpow, Real.sqrt_sq (le_of_lt hx.1)]
-            have hxb_ne : x ^ 2 - b ≠ 0 := by
-              intro h0
-              apply hx_ne_sqrt
-              rw [Set.mem_singleton_iff]
-              have : x ^ 2 = b := by linarith
-              rw [← this, Real.sqrt_sq (le_of_lt hx.1)]
-            have h1x_pos : 0 < 1 - 1 / (D : ℝ) - (x ^ 2 - b) := by
-              dsimp [b]; nlinarith [hx.1, hx.2]
-            simp only [Function.mem_support, ne_eq, shiftedBetaIntegrand, smul_eq_mul, hden]
-            refine mul_ne_zero (abs_ne_zero.mpr (by linarith [hx.1])) ?_
-            exact abs_ne_zero.mpr (div_ne_zero (mul_ne_zero (pow_ne_zero _ hxb_ne)
-              (ne_of_gt (Real.rpow_pos_of_pos h1x_pos _))) (ne_of_gt hx.1))
-          have hpos_diff : 0 < volume (Set.Ioo (0 : ℝ) 1 \ {Real.sqrt b}) := by
-            rw [MeasureTheory.measure_sdiff_null (measure_singleton _)]
-            simp
-          exact lt_of_lt_of_le hpos_diff (measure_mono hsub)
-      rw [← hch] at hpos_lhs
-      by_contra hnot
-      rw [integral_undef hnot] at hpos_lhs
-      exact lt_irrefl 0 hpos_lhs
+      rw [← image_shift_sq_Ioo hD]
+      exact (MeasureTheory.integrableOn_image_iff_integrableOn_abs_deriv_smul
+        (measurableSet_Ioo (a := 0) (b := 1))
+        (fun x _ ↦ hasDerivWithinAt_shift_sq b x)
+        (fun x hx y hy hxy ↦ by nlinarith [hx.1, hy.1])
+        (fun y : ℝ ↦ |shiftedBetaIntegrand D 0 y|)).mpr hint_lhs
     exact habs_intOn.mono' (Measurable.aestronglyMeasurable (by
       unfold shiftedBetaIntegrand; fun_prop))
       (Filter.Eventually.of_forall fun y ↦ by rw [Real.norm_eq_abs])
@@ -1301,7 +1390,8 @@ theorem isCanonicalLowerBound_dVectorComponentMeasure {D : ℕ} (hD : 2 ≤ D) :
         have hy0 : y = 0 := Set.mem_singleton_iff.mp hy
         simp [hy0, m']
       have hL43 := integral_odd_mul_skewed_nonneg ha_pos hb_pos hg_int hg_nn hg_bal hg_skew
-        hf_odd hf_mono hf_cont
+        (fun x _ _ ↦ hf_odd x) (hf_mono.monotoneOn _) hf_cont.continuousOn
+        (by simpa [mul_comm] using hg_int.continuousOn_mul hf_cont.continuousOn)
       rw [intervalIntegral.integral_of_le (by linarith), integral_Ioc_eq_integral_Ioo] at hL43
       have hfg_eq : ∀ y : ℝ, f y * g y = shiftedBetaIntegrand D m' y := by
         intro y

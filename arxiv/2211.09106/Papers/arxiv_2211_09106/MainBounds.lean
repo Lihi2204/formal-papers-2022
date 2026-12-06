@@ -14,6 +14,7 @@ public import Papers.arxiv_2211_09106.BadTriples
 public import Papers.arxiv_2211_09106.Defs
 public import Papers.arxiv_2211_09106.GoodTriples
 public import Papers.arxiv_2211_09106.PolytopeFeasibility
+public import Papers.arxiv_2211_09106.SimpleGadget
 public import Papers.arxiv_2211_09106.Tools
 import CslibFrontier.Foundations.Analysis.Convex.ExtendedFormulation.Reduction
 import Mathlib.Algebra.BigOperators.Field
@@ -58,8 +59,8 @@ standard Lean axioms:
 
 * `Papers.arxiv_2211_09106.hardWeight`: real-valued weight matrix `W` on
   `OddRedMatching (nParam k m) × ValidLabeling (nParam k m)`.
-* `Papers.arxiv_2211_09106.SimpleGadgetEdge`, `simpleGadgetOddPolytope`: the simple bipartite
-  graph obtained by subdividing every parallel edge of `G_n` into a length-3 path.
+* `Papers.arxiv_2211_09106.simpleGadgetOddPolytope`: odd-parity matching polytope of the
+  simple bipartite 3-path subdivision graph (defined in `SimpleGadget`).
 
 ## Main results
 
@@ -72,7 +73,8 @@ standard Lean axioms:
 * `Papers.arxiv_2211_09106.extensionComplexity_exactMatchingPolytope_mono` and
   `remark_xc_exact_balanced`: Remark 1.
 * `Papers.arxiv_2211_09106.extensionComplexity_evenParityMatchingPolytope_eq`,
-  `theorem_xc_even`, and `extensionComplexity_simpleGadget_eq`: Remark 2.
+  `theorem_xc_even`, `simpleGadgetOddPolytope_eq_convexHull_gadgetCharVec`, and
+  `extensionComplexity_simpleGadget_eq`: Remark 2.
 -/
 
 public section
@@ -1319,57 +1321,18 @@ theorem theorem_xc_even :
   have hs_le_r : (s : ℝ) ≤ (r : ℝ) := by rw [← hs_eq] at hle; exact_mod_cast hle
   exact (hodd n ((le_max_left N₀ 1).trans hn) s hEF_s).trans hs_le_r
 
-/-- Edges of the simple bipartite 3-path subdivision gadget (`parts/introduction.tex:48-55`):
-each colored edge `e = (u, v, c)` of `G_n` is replaced by the 3-edge path
-`(u, x_e)` (`slot = 0`), `(y_e, x_e)` (`slot = 1`), `(y_e, v)` (`slot = 2`). -/
-abbrev SimpleGadgetEdge (n : ℕ) : Type := Edge n × Fin 3
-
-/-- Bipartite endpoints `(left ∈ U ⊕ Edge n, right ∈ V ⊕ Edge n)` of each edge in the simple
-3-path gadget (`parts/introduction.tex:48-50`). -/
-def SimpleGadgetEdge.endpoints {n : ℕ} (ge : SimpleGadgetEdge n) :
-    (Fin n ⊕ Edge n) × (Fin n ⊕ Edge n) :=
-  match ge.2 with
-  | ⟨0, _⟩ => (.inl ge.1.u, .inr ge.1)
-  | ⟨1, _⟩ => (.inr ge.1, .inr ge.1)
-  | ⟨2, _⟩ => (.inr ge.1, .inl ge.1.v)
-
-/-- The 3-path subdivision graph is a simple bipartite graph (no parallel edges). -/
-theorem SimpleGadgetEdge.endpoints_injective (n : ℕ) :
-    Function.Injective (SimpleGadgetEdge.endpoints (n := n)) := by
-  rintro ⟨e₁, s₁⟩ ⟨e₂, s₂⟩ h
-  fin_cases s₁ <;> fin_cases s₂
-  · simp only [SimpleGadgetEdge.endpoints, Prod.mk.injEq, Sum.inl.injEq, Sum.inr.injEq] at h
-    exact Prod.ext h.2 rfl
-  · simp [SimpleGadgetEdge.endpoints] at h
-  · simp [SimpleGadgetEdge.endpoints] at h
-  · simp [SimpleGadgetEdge.endpoints] at h
-  · simp only [SimpleGadgetEdge.endpoints, Prod.mk.injEq, Sum.inr.injEq, and_self] at h
-    exact Prod.ext h rfl
-  · simp [SimpleGadgetEdge.endpoints] at h
-  · simp [SimpleGadgetEdge.endpoints] at h
-  · simp [SimpleGadgetEdge.endpoints] at h
-  · simp only [SimpleGadgetEdge.endpoints, Prod.mk.injEq, Sum.inr.injEq, Sum.inl.injEq] at h
-    exact Prod.ext h.1 rfl
-
-/-- Edge color in the simple 3-path gadget (`parts/introduction.tex:49`):
-only `(u, x_e)` for a red edge `e` is red; all other edges are blue. -/
-def SimpleGadgetEdge.color {n : ℕ} (ge : SimpleGadgetEdge n) : Color :=
-  if ge.2 = 0 ∧ ge.1.c = .red then .red else .blue
-
-/-- Characteristic vector of the simple-graph perfect matching corresponding to `M`
-(`parts/introduction.tex:50-54`): `(e, 0)` and `(e, 2)` take `χ^M_e`, and `(e, 1)` takes
-`1 - χ^M_e`. -/
-def gadgetCharVec {n : ℕ} (M : PerfectMatching n) : SimpleGadgetEdge n → ℝ :=
-  fun ge ↦
-    match ge.2 with
-    | ⟨0, _⟩ => M.charVec ge.1
-    | ⟨1, _⟩ => 1 - M.charVec ge.1
-    | ⟨2, _⟩ => M.charVec ge.1
-
 /-- Odd-parity matching polytope of the simple 3-path subdivision graph
-(`parts/introduction.tex:48-56`). -/
+(`parts/introduction.tex:48-56`): convex hull of the characteristic vectors of all odd-red
+perfect matchings of the simple 3-path subdivision graph. -/
 def simpleGadgetOddPolytope (n : ℕ) : Set (SimpleGadgetEdge n → ℝ) :=
-  convexHull ℝ (Set.range fun M : OddRedMatching n ↦ gadgetCharVec M.1)
+  convexHull ℝ (Set.range fun S : SimpleGadgetOddRedMatching n ↦ simpleGadgetCharVec S.1)
+
+/-- Characterization of `simpleGadgetOddPolytope n` as the convex hull of `gadgetCharVec M.1`
+over all `M : OddRedMatching n` (`parts/introduction.tex:50-55`). -/
+theorem simpleGadgetOddPolytope_eq_convexHull_gadgetCharVec (n : ℕ) :
+    simpleGadgetOddPolytope n =
+      convexHull ℝ (Set.range fun M : OddRedMatching n ↦ gadgetCharVec M.1) := by
+  rw [simpleGadgetOddPolytope, range_simpleGadgetCharVec_eq]
 
 /-- **Remark 2 (simple-graph gadget reduction, `parts/introduction.tex:48-56`)**:
 the odd-parity matching polytope of the simple bipartite 3-path subdivision graph has the exact
@@ -1405,7 +1368,8 @@ theorem extensionComplexity_simpleGadget_eq (n : ℕ) :
     · simp
   have hfwd : (fun x ↦ T *ᵥ x + t) '' oddParityMatchingPolytope n =
       simpleGadgetOddPolytope n := by
-    rw [oddParityMatchingPolytope_eq_convexHull, simpleGadgetOddPolytope, image_affine_convexHull]
+    rw [oddParityMatchingPolytope_eq_convexHull,
+      simpleGadgetOddPolytope_eq_convexHull_gadgetCharVec, image_affine_convexHull]
     congr 1
     ext y
     constructor
@@ -1413,29 +1377,33 @@ theorem extensionComplexity_simpleGadget_eq (n : ℕ) :
       refine ⟨M, ?_⟩
       ext ⟨e, s⟩
       dsimp only
-      rw [haff_apply]
-      fin_cases s <;> rfl
+      rw [haff_apply, gadgetCharVec_apply]
+      rfl
     · rintro ⟨M, rfl⟩
       refine ⟨M.1.charVec, ⟨M, rfl⟩, ?_⟩
       ext ⟨e, s⟩
       dsimp only
-      rw [haff_apply]
-      fin_cases s <;> rfl
+      rw [haff_apply, gadgetCharVec_apply]
+      rfl
   -- Linear projection `proj y e = y (e, 0)` from `SimpleGadgetEdge n → ℝ` back to `Edge n → ℝ`
   let proj : (SimpleGadgetEdge n → ℝ) →ₗ[ℝ] (Edge n → ℝ) :=
     { toFun := fun y e ↦ y (e, 0)
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
   have hbwd : proj '' simpleGadgetOddPolytope n = oddParityMatchingPolytope n := by
-    rw [simpleGadgetOddPolytope, oddParityMatchingPolytope_eq_convexHull,
-      LinearMap.image_convexHull]
+    rw [simpleGadgetOddPolytope_eq_convexHull_gadgetCharVec,
+      oddParityMatchingPolytope_eq_convexHull, LinearMap.image_convexHull]
     congr 1
     ext y
     constructor
     · rintro ⟨_, ⟨M, rfl⟩, rfl⟩
-      exact ⟨M, rfl⟩
+      refine ⟨M, ?_⟩
+      ext e
+      simp [proj]
     · rintro ⟨M, rfl⟩
-      exact ⟨gadgetCharVec M.1, ⟨M, rfl⟩, rfl⟩
+      refine ⟨gadgetCharVec M.1, ⟨M, rfl⟩, ?_⟩
+      ext e
+      simp [proj]
   apply le_antisymm
   · rw [← hfwd]
     exact extensionComplexity_image_affine_le _ T t

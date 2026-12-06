@@ -69,7 +69,7 @@ intended-domain non-vacuity witnesses, in Lean with standard axioms.
   `symLogisticLoss`, `smoothedRelu_formula`, `deriv_smoothedRelu_eq_cdf`, `meanModelWeightIter`,
   `meanModelIter`, `meanModelWeightIter_sum_eq`, `meanModelB_antitone`, `meanModelKappa`,
   `conserved_mean_model`, `gf_mean_model_limit_theta`.
-- Section 4.3 & Appendix D (`\label{thm:GF_MM}`, Hessian Remark):
+- Section 4.3 & Appendix D (Theorem 3, Hessian Remark):
   `abs_cdf_gaussianReal_le_one`, `abs_deriv_symLogisticLoss_le_half`,
   `le_deriv_symLogisticLoss_div`, `deriv_deriv_symLogisticLoss_zero`,
   `deriv_deriv_deriv_symLogisticLoss`, `abs_deriv_symLogisticLoss_le_quarter_abs`,

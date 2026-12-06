@@ -26,7 +26,7 @@ import Papers.arxiv_2212_07469.SingleNeuronCrossing
 /-!
 # Single-Neuron Linear Network: Refined Phase 3 Convergence and Crossing-Term Notes
 
-Formalization under standard Lean axioms of `\label{prop:phase_3_refined}` (`main_neurips.tex`,
+Formalization under standard Lean axioms of Proposition 2 (`main_neurips.tex`,
 `arXiv:2212.07469v1`, Section C.2, lines 1260–1316) for $b > 1$ and Formalization Note 4:
 `counterexample_phase3_without_prejump`, `counterexample_phase3_refined_lt_two_without_prejump`,
 `counterexample_phase3_refined_beta2_log_neg`, `singleNeuron_phase3_refined`, and
@@ -36,7 +36,7 @@ Formalization under standard Lean axioms of `\label{prop:phase_3_refined}` (`mai
 public section
 noncomputable section
 open Filter Real Set
-open scoped Topology
+open scoped Topology Papers.arxiv_2212_07469
 namespace Papers.arxiv_2212_07469
 
 private lemma gdX_eq_zero_from {ℓ : ℝ → ℝ} {η x₀ y₀ : ℝ} {t₀ : ℕ}
@@ -49,7 +49,7 @@ private lemma gdX_eq_zero_from {ℓ : ℝ → ℝ} {η x₀ y₀ : ℝ} {t₀ : 
   refine ⟨?_, ?_⟩ <;> exact tendsto_const_nhds.congr' ((eventually_ge_atTop t₀).mono fun t ht ↦ by
     obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le ht; simp [hrec k])
 
-/-- Counterexample to `\label{prop:phase_3}` and $\beta = 2$ `\label{prop:phase_3_refined}`
+/-- Counterexample to Proposition 1 and $\beta = 2$ Proposition 2
 without $-2\eta s_{t_{\mathrm{cr}}-1}^2$: `sqrtLoss` with $\eta = 1/10$, $x_0 = \sqrt{3\eta/2}$,
 $y_0 = \sqrt{2/\eta}$ hits $x_1 = 0, s_1 = 0$ and $y_1^2 < 2/\eta$. -/
 theorem counterexample_phase3_without_prejump :
@@ -78,10 +78,10 @@ theorem counterexample_phase3_without_prejump :
   have hder : deriv sqrtLoss (x₀ * y₀) = (x₀ * y₀) / 2 := by
     rw [deriv_sqrtLoss, show 1 + (x₀ * y₀) ^ 2 = 2 ^ 2 by linarith, Real.sqrt_sq (by norm_num)]
   have hx₁ : x 1 = 0 := by
-    change gdStepX sqrtLoss η x₀ y₀ = 0; rw [gdStepX_def, hder,
+    dsimp [x]; rw [gdX_succ, gdX_zero, gdY_zero, gdStepX_def, hder,
       show x₀ - η * (x₀ * y₀ / 2) * y₀ = x₀ * (1 - η * y₀ ^ 2 / 2) by ring, hy₀_sq]; norm_num [η]
   have hy₁_eq : y 1 = Real.sqrt (2 / η) * (1 - 3 * η ^ 2 / 4) := by
-    change gdStepY sqrtLoss η x₀ y₀ = _; rw [gdStepY_def, hder,
+    dsimp [y]; rw [gdY_succ, gdX_zero, gdY_zero, gdStepY_def, hder,
       show y₀ - η * (x₀ * y₀ / 2) * x₀ = y₀ * (1 - η * x₀ ^ 2 / 2) by ring, hx₀_sq]
     dsimp [y₀]; ring
   have hy₁_sq : y 1 ^ 2 < 2 / η := by
@@ -90,12 +90,13 @@ theorem counterexample_phase3_without_prejump :
   obtain ⟨hx_tend, hy_tend⟩ := gdX_eq_zero_from deriv_zero_eq_zero hx₁
   refine ⟨by norm_num [η], by norm_num [η], lt_of_pow_lt_pow_left₀ 2 (by positivity)
       (by rw [sq_abs, hx₀_sq, hy₀_sq]; norm_num [η]),
-    by simp [y, gdY_zero, hy₀_sq], hy₁_sq, by change |x₀ * y₀| ≤ 2; rw [abs_le]; constructor <;>
+    by simp [y, gdY_zero, hy₀_sq], hy₁_sq,
+    by simp only [x, y, gdX_zero, gdY_zero]; rw [abs_le]; constructor <;>
       nlinarith [hs₀_sq], hs₁, by rw [hy₁_eq]; positivity, hx_tend, hy_tend, hy₁_eq, ?_, ?_, ?_⟩
   · rintro ⟨C, hC⟩; simp [show x 1 * y 1 = 0 from hs₁] at hC; linarith
   all_goals rintro ⟨C₁, C₂, hC⟩; simp [show x 1 * y 1 = 0 from hs₁] at hC; linarith
 
-/-- Counterexample to $1 < \beta < 2$ `\label{prop:phase_3_refined}` without
+/-- Counterexample to $1 < \beta < 2$ Proposition 2 without
 $-2\eta s_{t_{\mathrm{cr}}-1}^2$: `higherOrderLoss (3 / 2)` with $\eta = 1/10$,
 $x_0 = 2 / \sqrt{2/\eta}$, $y_0 = \sqrt{2/\eta}$ hits $x_1 = 0, s_1 = 0$. -/
 theorem counterexample_phase3_refined_lt_two_without_prejump :
@@ -130,9 +131,10 @@ theorem counterexample_phase3_refined_lt_two_without_prejump :
   have hx₀_eq : x₀ = η * y₀ := by
     dsimp [x₀]; rw [div_eq_iff hy₀_pos.ne', mul_assoc, ← sq, hy₀_sq]; norm_num [η]
   have hx₁ : x 1 = 0 := by
-    change gdStepX ℓ η x₀ y₀ = 0; rw [gdStepX_def, hder, mul_one, hx₀_eq, sub_self]
+    dsimp [x]; rw [gdX_succ, gdX_zero, gdY_zero, gdStepX_def, hder, mul_one, hx₀_eq, sub_self]
   have hy₁_eq : y 1 = Real.sqrt (2 / η) * (1 - η ^ 2) := by
-    change gdStepY ℓ η x₀ y₀ = _; rw [gdStepY_def, hder, mul_one, hx₀_eq]; dsimp [y₀]; ring
+    dsimp [y]; rw [gdY_succ, gdX_zero, gdY_zero, gdStepY_def, hder, mul_one, hx₀_eq]
+    dsimp [y₀]; ring
   have hy₁_sq : y 1 ^ 2 < 2 / η := by
     rw [hy₁_eq, mul_pow, Real.sq_sqrt (by norm_num [η])]; norm_num [η]
   have hs₁ : s 1 = 0 := by dsimp [s]; rw [hx₁, zero_mul]
@@ -189,7 +191,7 @@ theorem counterexample_phase3_refined_beta2_log_neg :
     (by rw [Real.sq_sqrt (by positivity)]; nlinarith [sq_nonneg u, min_le_right η₀ (1 / 10)])
   have hy2 : η * y₀ ^ 2 = 2 := by rw [hy₀_sq]; field_simp [hη_pos.ne']
   have hx₁_eq : x 1 = x₀ * (1 - 2 / rt) := by
-    change gdStepX sqrtLoss η x₀ y₀ = _; rw [gdStepX_def, hx₀y₀, deriv_sqrtLoss,
+    dsimp [x]; rw [gdX_succ, gdX_zero, gdY_zero, gdStepX_def, hx₀y₀, deriv_sqrtLoss,
       show η * (u / rt) * y₀ = x₀ * (2 / rt) by dsimp [x₀]; rw [← hy2]; field_simp [hy₀_pos.ne']]
     ring
   have hdiv_rt : 4 / 3 < 2 / rt ∧ 2 / rt < 2 := ⟨(lt_div_iff₀ (by positivity)).mpr (by linarith),
@@ -197,7 +199,7 @@ theorem counterexample_phase3_refined_beta2_log_neg :
   have hx₁_neg : x 1 < 0 := by rw [hx₁_eq]; exact mul_neg_of_pos_of_neg hx₀_pos (by linarith)
   have hx₁_abs_lt : |x 1| < x₀ := by rw [abs_of_neg hx₁_neg, hx₁_eq]; nlinarith
   have hy₁_eq : y 1 = y₀ * (1 - η * x₀ ^ 2 / rt) := by
-    change gdStepY sqrtLoss η x₀ y₀ = _; rw [gdStepY_def, hx₀y₀, deriv_sqrtLoss]
+    dsimp [y]; rw [gdY_succ, gdX_zero, gdY_zero, gdStepY_def, hx₀y₀, deriv_sqrtLoss]
     dsimp [x₀]; field_simp [hy₀_pos.ne']; ring
   have hy₁_pos : 0 < y 1 := by
     have hηu2 : (η * u) ^ 2 < 1 := pow_lt_one₀ (mul_nonneg hη_pos.le hu_pos.le)

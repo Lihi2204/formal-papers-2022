@@ -50,17 +50,17 @@ under the stationary prior, and TV-unsolvability.
   * Subsection 7.1:
     * Definition 7.1 (`aap-template.tex:603-605`): `IsUninformative`, `IsInformative`,
       `isUninformative_iff_normLikelihood_eq_one`.
-    * Definition 7.2 (, `aap-template.tex:608-617`): `IsUnsolvableSeq`,
+    * Definition 7.2 (`aap-template.tex:608-617`): `IsUnsolvableSeq`,
       `IsUnsolvable`, `isUnsolvableSeq_iff_seminorm`,
       `tendsto_posteriorDist_and_sup_of_isUnsolvableSeq`.
   * Subsection 7.2:
-    * Definition 7.3 (, `aap-template.tex:626-632`):
+    * Definition 7.3 (`aap-template.tex:626-632`):
       `expectedMemDist`, `IsUnsolvableInExpectationSeq`, `IsUnsolvableInExpectation`,
       `expectedMemDist_seminorm_equiv`, `isUnsolvableInExpectationSeq_iff_seminorm`,
       `isUnsolvableInExpectationSeq_iff_forall_seminorm`.
-    * Definition 7.4 (, `aap-template.tex:636-638`): `IsTVUnsolvableSeq`,
+    * Definition 7.4 (`aap-template.tex:636-638`): `IsTVUnsolvableSeq`,
       `IsTVUnsolvable`.
-    * Proposition 7.5 (, `aap-template.tex:643-687`):
+    * Proposition 7.5 (`aap-template.tex:643-687`):
       `exists_pos_mul_le_of_posDef_seminorms`, `tfae_isUnsolvableInExpectationSeq`,
       `tfae_isUnsolvableInExpectation`, `isUnsolvableInExpectation_iff_stationary`,
       `isUnsolvableInExpectation_iff_isTVUnsolvable`.
@@ -72,7 +72,7 @@ None in this section; `0 < likelihood T pat ⬝ᵥ π` guards observable leaf pa
 patterns.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10618
 
@@ -97,7 +97,7 @@ private lemma l1Seminorm_posDef : ∀ x : S → ℝ, l1Seminorm x = 0 → x = 0 
   ext i; exact abs_eq_zero.mp (h0 i (mem_univ i))
 
 /-- The `L²(π)` norm packaged as an `ℝ`-seminorm on `S → ℝ`. -/
-noncomputable def weightedL2Seminorm {π : S → ℝ} (hπ : ∀ i, 0 ≤ π i) :
+@[expose] noncomputable def weightedL2Seminorm {π : S → ℝ} (hπ : ∀ i, 0 ≤ π i) :
     Seminorm ℝ (S → ℝ) where
   toFun x := weightedL2Norm π x
   map_zero' := weightedL2Norm_zero π
@@ -116,7 +116,7 @@ noncomputable def weightedL2Seminorm {π : S → ℝ} (hπ : ∀ i, 0 ≤ π i) 
 /-- Definitional evaluation of `weightedL2Seminorm`. -/
 @[simp, grind =]
 lemma weightedL2Seminorm_apply {π : S → ℝ} (hπ : ∀ i, 0 ≤ π i) (x : S → ℝ) :
-    weightedL2Seminorm hπ x = weightedL2Norm π x := rfl
+    weightedL2Seminorm hπ x = weightedL2Norm π x := by rfl
 
 /-- When `π` is strictly positive, `weightedL2Seminorm` is positive definite. -/
 theorem weightedL2Seminorm_posDef {π : S → ℝ} (hπ : ∀ i, 0 < π i) :
@@ -222,19 +222,19 @@ variable {S : Type*} [Fintype S]
 (`posteriorDist μ ρ = μ`). -/
 def IsUninformative (μ ρ : S → ℝ) : Prop := posteriorDist μ ρ = μ
 
-lemma isUninformative_def (μ ρ : S → ℝ) : IsUninformative μ ρ = (posteriorDist μ ρ = μ) := rfl
+lemma isUninformative_def (μ ρ : S → ℝ) : IsUninformative μ ρ = (posteriorDist μ ρ = μ) := by rfl
 
 @[simp, grind =] lemma isUninformative_iff (μ ρ : S → ℝ) :
-    IsUninformative μ ρ ↔ posteriorDist μ ρ = μ := Iff.rfl
+    IsUninformative μ ρ ↔ posteriorDist μ ρ = μ := by exact Iff.rfl
 
 /-- Informative pattern: observing likelihood vector `ρ` changes the posterior distribution
 (`posteriorDist μ ρ ≠ μ`). -/
 def IsInformative (μ ρ : S → ℝ) : Prop := posteriorDist μ ρ ≠ μ
 
-lemma isInformative_def (μ ρ : S → ℝ) : IsInformative μ ρ = (posteriorDist μ ρ ≠ μ) := rfl
+lemma isInformative_def (μ ρ : S → ℝ) : IsInformative μ ρ = (posteriorDist μ ρ ≠ μ) := by rfl
 
 @[simp, grind =] lemma isInformative_iff (μ ρ : S → ℝ) :
-    IsInformative μ ρ ↔ posteriorDist μ ρ ≠ μ := Iff.rfl
+    IsInformative μ ρ ↔ posteriorDist μ ρ ≠ μ := by exact Iff.rfl
 
 /-- Under a strictly positive prior distribution `μ` and strictly positive equilibrium distribution
 `π`, a nonnegative observable likelihood vector `ρ` (`0 < ρ ⬝ᵥ μ`) is uninformative if and only if
@@ -278,7 +278,7 @@ variable [DecidableEq S]
 
 /-- Patternwise unsolvability on a sequence of `d`-ary trees `T g` of depth `g`: the worst-case
 `L²(π)` norm of the memory vector over all observable patterns converges to `0` as `g → ∞`. -/
-def IsUnsolvableSeq (d : ℕ) (π : S → ℝ)
+@[expose] def IsUnsolvableSeq (d : ℕ) (π : S → ℝ)
     (T : (g : ℕ) → {t : ChannelTree S // t.IsDaryDepth d g ∧ t.AllStochastic ∧ t.AllStationary π}) :
     Prop :=
   ∀ ε > 0, ∃ G : ℕ, ∀ g ≥ G, ∀ pat : Pattern S (T g).1,
@@ -290,22 +290,23 @@ lemma isUnsolvableSeq_def (d : ℕ) (π : S → ℝ)
     IsUnsolvableSeq d π T =
       (∀ ε > 0, ∃ G : ℕ, ∀ g ≥ G, ∀ pat : Pattern S (T g).1,
         0 < likelihood (T g).1 pat ⬝ᵥ π →
-          weightedL2Norm π (normLikelihood π (likelihood (T g).1 pat) - 1) < ε) := rfl
+          weightedL2Norm π (normLikelihood π (likelihood (T g).1 pat) - 1) < ε) := by rfl
 
 /-- Patternwise unsolvability for a homogeneous Markov channel `P`: `IsUnsolvableSeq d π T` holds
 for every uniform-depth `d`-ary tree sequence `T` whose edge channels all equal `P`. -/
-def IsUnsolvable (d : ℕ) (P : Matrix S S ℝ) (π : S → ℝ) : Prop :=
+@[expose] def IsUnsolvable (d : ℕ) (P : Matrix S S ℝ) (π : S → ℝ) : Prop :=
   ∀ T : (g : ℕ) → {t : ChannelTree S // t.IsDaryDepth d g ∧ t.AllStochastic ∧ t.AllStationary π},
     (∀ g, (T g).1.AllEqual P) → IsUnsolvableSeq d π T
 
 lemma isUnsolvable_def (d : ℕ) (P : Matrix S S ℝ) (π : S → ℝ) :
     IsUnsolvable d P π =
       (∀ T : (g : ℕ) → {t : ChannelTree S // t.IsDaryDepth d g ∧ t.AllStochastic ∧
-        t.AllStationary π}, (∀ g, (T g).1.AllEqual P) → IsUnsolvableSeq d π T) := rfl
+        t.AllStationary π}, (∀ g, (T g).1.AllEqual P) → IsUnsolvableSeq d π T) := by rfl
 
 /-- Expected memory-vector distance `𝔼_∂[N(\tilde{ρ}_∂ - 1)]` under root prior `μ`, equilibrium
 normalization `π`, and functional `N`. -/
-noncomputable def expectedMemDist (μ π : S → ℝ) (N : (S → ℝ) → ℝ) (T : ChannelTree S) : ℝ :=
+@[expose] noncomputable def expectedMemDist (μ π : S → ℝ) (N : (S → ℝ) → ℝ) (T : ChannelTree S) :
+    ℝ :=
   ∑ pat : Pattern S T,
     if 0 < likelihood T pat ⬝ᵥ π then
       patternProb μ T pat * N (normLikelihood π (likelihood T pat) - 1)
@@ -316,7 +317,7 @@ lemma expectedMemDist_def (μ π : S → ℝ) (N : (S → ℝ) → ℝ) (T : Cha
       ∑ pat : Pattern S T,
         if 0 < likelihood T pat ⬝ᵥ π then
           patternProb μ T pat * N (normLikelihood π (likelihood T pat) - 1)
-        else 0 := rfl
+        else 0 := by rfl
 
 lemma expectedMemDist_nonneg {μ π : S → ℝ} (hμ : ∀ i, 0 ≤ μ i)
     {N : Seminorm ℝ (S → ℝ)} {T : ChannelTree S} (hT : T.AllStochastic) :
@@ -328,7 +329,7 @@ lemma expectedMemDist_nonneg {μ π : S → ℝ} (hμ : ∀ i, 0 ≤ μ i)
 
 /-- Unsolvability in expectation on a sequence of `d`-ary trees `T g`: existence of a
 positive-definite seminorm `N` on `S → ℝ` such that `𝔼_∂[N(\tilde{ρ}_∂ - 1)] → 0` as `g → ∞`. -/
-def IsUnsolvableInExpectationSeq (d : ℕ) (μ π : S → ℝ)
+@[expose] def IsUnsolvableInExpectationSeq (d : ℕ) (μ π : S → ℝ)
     (T : (g : ℕ) → {t : ChannelTree S // t.IsDaryDepth d g ∧ t.AllStochastic ∧ t.AllStationary π}) :
     Prop :=
   ∃ N : Seminorm ℝ (S → ℝ), (∀ x, N x = 0 → x = 0) ∧
@@ -338,22 +339,24 @@ lemma isUnsolvableInExpectationSeq_def (d : ℕ) (μ π : S → ℝ)
     (T : (g : ℕ) → {t : ChannelTree S // t.IsDaryDepth d g ∧ t.AllStochastic ∧ t.AllStationary π}) :
     IsUnsolvableInExpectationSeq d μ π T =
       (∃ N : Seminorm ℝ (S → ℝ), (∀ x, N x = 0 → x = 0) ∧
-        Tendsto (fun g ↦ expectedMemDist μ π N (T g).1) atTop (𝓝 0)) := rfl
+        Tendsto (fun g ↦ expectedMemDist μ π N (T g).1) atTop (𝓝 0)) := by rfl
 
 /-- Unsolvability in expectation for a homogeneous Markov channel `P`: holds on every uniform-depth
 `d`-ary tree sequence `T` whose edge channels all equal `P`. -/
-def IsUnsolvableInExpectation (d : ℕ) (P : Matrix S S ℝ) (μ π : S → ℝ) : Prop :=
+@[expose] def IsUnsolvableInExpectation (d : ℕ) (P : Matrix S S ℝ) (μ π : S → ℝ) : Prop :=
   ∀ T : (g : ℕ) → {t : ChannelTree S // t.IsDaryDepth d g ∧ t.AllStochastic ∧ t.AllStationary π},
     (∀ g, (T g).1.AllEqual P) → IsUnsolvableInExpectationSeq d μ π T
 
 lemma isUnsolvableInExpectation_def (d : ℕ) (P : Matrix S S ℝ) (μ π : S → ℝ) :
     IsUnsolvableInExpectation d P μ π =
       (∀ T : (g : ℕ) → {t : ChannelTree S // t.IsDaryDepth d g ∧ t.AllStochastic ∧
-        t.AllStationary π}, (∀ g, (T g).1.AllEqual P) → IsUnsolvableInExpectationSeq d μ π T) := rfl
+        t.AllStationary π}, (∀ g, (T g).1.AllEqual P) →
+        IsUnsolvableInExpectationSeq d μ π T) := by
+  rfl
 
 /-- Total-variation (TV) unsolvability on a sequence of `d`-ary trees `T g`: for all distinct states
 `i ≠ j`, `∑_∂ |ρ_∂(i) - ρ_∂(j)| → 0` as `g → ∞`. -/
-def IsTVUnsolvableSeq (d : ℕ) (π : S → ℝ)
+@[expose] def IsTVUnsolvableSeq (d : ℕ) (π : S → ℝ)
     (T : (g : ℕ) → {t : ChannelTree S // t.IsDaryDepth d g ∧ t.AllStochastic ∧ t.AllStationary π}) :
     Prop :=
   ∀ i j : S, i ≠ j →
@@ -366,18 +369,18 @@ lemma isTVUnsolvableSeq_def (d : ℕ) (π : S → ℝ)
     IsTVUnsolvableSeq d π T =
       (∀ i j : S, i ≠ j →
         Tendsto (fun g ↦ ∑ pat : Pattern S (T g).1,
-          |likelihood (T g).1 pat i - likelihood (T g).1 pat j|) atTop (𝓝 0)) := rfl
+          |likelihood (T g).1 pat i - likelihood (T g).1 pat j|) atTop (𝓝 0)) := by rfl
 
 /-- Total-variation unsolvability for a homogeneous Markov channel `P`: holds on every uniform-depth
 `d`-ary tree sequence `T` whose edge channels all equal `P`. -/
-def IsTVUnsolvable (d : ℕ) (P : Matrix S S ℝ) (π : S → ℝ) : Prop :=
+@[expose] def IsTVUnsolvable (d : ℕ) (P : Matrix S S ℝ) (π : S → ℝ) : Prop :=
   ∀ T : (g : ℕ) → {t : ChannelTree S // t.IsDaryDepth d g ∧ t.AllStochastic ∧ t.AllStationary π},
     (∀ g, (T g).1.AllEqual P) → IsTVUnsolvableSeq d π T
 
 lemma isTVUnsolvable_def (d : ℕ) (P : Matrix S S ℝ) (π : S → ℝ) :
     IsTVUnsolvable d P π =
       (∀ T : (g : ℕ) → {t : ChannelTree S // t.IsDaryDepth d g ∧ t.AllStochastic ∧
-        t.AllStationary π}, (∀ g, (T g).1.AllEqual P) → IsTVUnsolvableSeq d π T) := rfl
+        t.AllStationary π}, (∀ g, (T g).1.AllEqual P) → IsTVUnsolvableSeq d π T) := by rfl
 
 end UnsolvabilityDefs
 

@@ -30,8 +30,8 @@ Three minor statement divergences in `aap-template.tex`
 
 1. **Threshold `4ε / (1 + 2ε)` vs. `2ε / (1 + ε)` in Section 6 and the proof step of Proposition 9.1**
    (`aap-template.tex:418-591, 752-772`, `arXiv:2204.10618v1`):
-   - *Context*: In the proof of Lemma 6.1 (,
-     `aap-template.tex:431-433`, ), the binomial series term `1 / c!`
+   - *Context*: In the proof of Lemma 6.1 (Eq. (32),
+     `aap-template.tex:431-433`), the binomial series term `1 / c!`
      for `c ≥ 2` is bounded by `1 / 2 ^ c` rather than `1 / 2 ^ (c - 1)` (at `c = 2`,
      `1 / 2! = 1 / 2` exceeds `1 / 2 ^ 2 = 1 / 4`), yielding the permissive threshold
      `S ≤ 4ε / (1 + 2ε)` (and the associated error term `4ε² / (1 + 2ε)` with positivity threshold
@@ -56,9 +56,8 @@ Three minor statement divergences in `aap-template.tex`
      - Lemma 6.1, Lemma 6.2, Theorem 6.3, and Theorem 6.4 are
        formalized in `InformationFlow.lean` under the sharp threshold `2ε / (1 + ε)` (and error
        term `2ε² / (1 + ε)` with positivity condition `ε < 1` in parts `(b)`).
-     - All downstream Section 8–9 threshold constants (`Theorem 8.1` ,
-       `Corollary 8.2` for `P - Π` as noted in item 3, `Corollary 8.3`
-       , `Proposition 9.1` 
+     - All downstream Section 8–9 threshold constants (`Theorem 8.1`,
+       `Corollary 8.2` for `P - Π` as noted in item 3, `Corollary 8.3`, `Proposition 9.1`
        with strictness qualified as in item 2, and `Proposition 9.2`) hold with their exact
        published expressions (`4ε / (1 + 2ε)` in Proposition 9.1 via direct telescoping and
        Cauchy–Schwarz in `UnsolvabilityExpectation.lean`, `min (1 / 3) (π_min / √(1 - π_min))` in
@@ -87,7 +86,7 @@ Three minor statement divergences in `aap-template.tex`
 3. **Centered matrix `P - Π` vs. `P` in Corollary 8.2**
    (`aap-template.tex:737-739`, `arXiv:2204.10618v1`):
    - *Context*: Corollary 8.2 refers to "the largest singular value `σ₁`" without repeating from
-     Subsection 4.6 (, `aap-template.tex:342-352`) that `σ₁` is the
+     Subsection 4.6 (`aap-template.tex:342-352`) that `σ₁` is the
      largest singular value of the centered matrix `P - Π` (`Π = 1 π^T`) rather than `P` itself.
    - *Counterexample and repair*: `Papers.arxiv_2204_10618.not_singularValue_zero_mul_lt_cor82`
      (`UnsolvabilityPatternwise.lean`) proves `P.singularValue 0 * d ≥ 1` for every nonempty

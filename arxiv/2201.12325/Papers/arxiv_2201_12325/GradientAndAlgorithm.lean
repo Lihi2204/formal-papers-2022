@@ -32,13 +32,13 @@ This module formalizes Section 4, Appendix D,
 Appendix E, and Appendix F of
 Srinivasavaradhan, Nikolopoulos, Fragouli, and Diggavi, *"Improving Group Testing via Gradient
 Descent"* (`arXiv:2201.12325v1`), under standard Lean axioms, together with an unconditional
-division-free $O(TN)$ prefix–suffix algorithm and formal errata counterexamples:
+division-free $O(TN)$ prefix–suffix algorithm and formal source-discrepancy counterexamples:
 
 1. **Intermediate arrays for the objective**: Defines `intermH`,
    `intermG`, and `intermF`, proves `closedFormObj_eq_sum_intermF` unconditionally, proves the
    multiplicative identity `intermG_mul_eq_intermH`, and proves the guarded division formula
    `intermG_eq_div_intermH` under `1 - Q t i * p i ≠ 0`.
-2. **Exact gradient and smoothness (, Eq. `\eqref{eq:gradient}`)**:
+2. **Exact gradient and smoothness (Eq. (16), `main.tex:567–580`)**:
    Defines `gradEntry`, `gradMatrix`, and the Fréchet derivative linear functional `gradLinearMap`
    on `τ → ι → ℝ`, and proves total Fréchet differentiability (`hasFDerivAt_closedFormObj`),
    $C^\infty$-smoothness (`contDiff_closedFormObj`), and 1D coordinate partial derivatives directly
@@ -55,9 +55,9 @@ division-free $O(TN)$ prefix–suffix algorithm and formal errata counterexample
 5. **Unconditional division-free $O(TN)$ prefix–suffix algorithm**: Implements `prefixProd`,
    `suffixProd`, `leftExcludedSum`, and `rightExcludedSum` with $O(1)$-step recurrences, and
    proves `gradEntryFast_eq_gradEntry` unconditionally for all real `p` and `Q`.
-6. **Errata witnesses and non-vacuity**: Formalizes three explicit counterexamples exhibiting
-   division-by-zero singularities in Appendices D and F (including a strictly interior prior
-   example with `∀ t i, 1 - Q t i * p i ≠ 0`), alongside a concrete `Fin 2 × Fin 3` witness.
+6. **Source-discrepancy witnesses and non-vacuity**: Formalizes three explicit counterexamples
+   exhibiting division-by-zero singularities in Appendices D and F (including a strictly interior
+   prior example with `∀ t i, 1 - Q t i * p i ≠ 0`), alongside a concrete `Fin 2 × Fin 3` witness.
 
 ## Main declarations
 
@@ -91,35 +91,35 @@ division-free $O(TN)$ prefix–suffix algorithm and formal errata counterexample
 
 Corresponds to `main.tex` (`arXiv:2201.12325v1`):
 
-- Appendix D: `intermH`, `intermG`, `intermF`,
+- Appendix D (`main.tex:557–565`): `intermH`, `intermG`, `intermF`,
   `closedFormObj_eq_sum_intermF`, `intermG_mul_eq_intermH`, `intermG_eq_div_intermH`.
-- Appendix E (, Eq. `\eqref{eq:gradient}`): `gradEntry`, `gradMatrix`,
+- Appendix E (Eq. (16), `main.tex:567–580`): `gradEntry`, `gradMatrix`,
   `gradLinearMap`, `hasFDerivAt_closedFormObj`, `contDiff_closedFormObj`,
   `hasDerivAt_closedFormObj_single`, `hasDerivAt_closedFormObj_coord`.
-- Appendix F: `intermFMat`, `intermHCol`, `intermJ`,
+- Appendix F (`main.tex:581–598`): `intermFMat`, `intermHCol`, `intermJ`,
   `intermHCol_eq_intermF`, `intermFMat_mul_eq_intermHCol`, `intermFMat_eq_div_intermHCol`,
   `gradEntry_eq_factorized`.
-- Section 4 (; note that `Algorithm 1` is inside `\iffalse...\fi` in
+- Section 4 (`main.tex:400–446`; note that `Algorithm 1` is inside `\iffalse...\fi` in
   `main.tex` and excluded): `meanPrior`, `ccwColWeight`, `clampUnitVal`, `clampUnitBox`, `pgdStep`,
   `pgdIterate`, `stochasticReinitExpectation_eq_closedFormObj`.
 
 ## Formalization Notes
 
-- Appendix D (, `arXiv:2201.12325v1`): The division step
+- Appendix D (`main.tex:565`, `arXiv:2201.12325v1`): The division step
   `G[t, i] = H[t] / (1 - Q_{ti} p_i)` fails when `1 - Q_{ti} p_i = 0` (which occurs inside
   $[0, 1]^N \times [0, 1]^{T \times N}$ when `Q_{ti} = 1` and `p_i = 1`), yielding `0 / 0` while
   `G[t, i]` can be `1` (`exists_appD_division_singularity`).
-- Appendix F (, `arXiv:2201.12325v1`): The rewritten gradient formula
+- Appendix F (`main.tex:590–594`, `arXiv:2201.12325v1`): The rewritten gradient formula
   divides by `1 - Q_{lm} p_m`, which vanishes on the boundary `Q_{lm} = p_m = 1` while the true
   partial derivative can equal `1` (`exists_appF_grad_division_singularity`).
-- Appendix F (, `arXiv:2201.12325v1`): Even for strictly interior priors
+- Appendix F (`main.tex:597`, `arXiv:2201.12325v1`): Even for strictly interior priors
   `p ∈ (0, 1)^N` where `1 - Q_{ti} p_i ≠ 0` everywhere, the factor `1 - Q_{li} G[l, i]` can
   vanish (giving `H[i] / (1 - Q_{li} G[l, i]) = 0 / 0` when `F[l, i] = 5 / 8`), which also
   corrupts other entries `(l, m)` (`m ≠ i`) when substituted into `J[l]`
   (`exists_appF_fmat_division_singularity`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12325
 
@@ -133,6 +133,7 @@ section AppendixD
 variable {τ ι : Type*}
 
 /-- Intermediate row product $H[t] = \prod_j (1 - Q_{tj} p_j)$. -/
+@[expose, nolint defsWithUnderscore]
 def intermH [Fintype ι] (p : ι → ℝ) (Q : Matrix τ ι ℝ) (t : τ) : ℝ :=
   ∏ j : ι, (1 - Q t j * p j)
 
@@ -146,6 +147,7 @@ theorem intermH_apply [Fintype ι] (p : ι → ℝ) (Q : Matrix τ ι ℝ) (t : 
     intermH p Q t = ∏ j : ι, (1 - Q t j * p j) := rfl
 
 /-- Leave-one-out row product $G[t, i] = \prod_{j \neq i} (1 - Q_{tj} p_j)$. -/
+@[expose, nolint defsWithUnderscore]
 def intermG [Fintype ι] [DecidableEq ι] (p : ι → ℝ) (Q : Matrix τ ι ℝ) (t : τ) (i : ι) : ℝ :=
   ∏ j ∈ Finset.univ.erase i, (1 - Q t j * p j)
 
@@ -160,6 +162,7 @@ theorem intermG_apply [Fintype ι] [DecidableEq ι] (p : ι → ℝ) (Q : Matrix
     intermG p Q t i = ∏ j ∈ Finset.univ.erase i, (1 - Q t j * p j) := rfl
 
 /-- Column product $F[i] = \prod_t (1 - Q_{ti} G[t, i])$. -/
+@[expose, nolint defsWithUnderscore]
 def intermF [Fintype τ] [Fintype ι] [DecidableEq ι] (p : ι → ℝ) (Q : Matrix τ ι ℝ)
     (i : ι) : ℝ :=
   ∏ t : τ, (1 - Q t i * intermG p Q t i)
@@ -201,6 +204,7 @@ section AppendixE
 variable {τ ι : Type*}
 
 /-- Entry $(l, m)$ of the gradient of `closedFormObj p` at $Q$. -/
+@[expose, nolint defsWithUnderscore]
 def gradEntry [Fintype τ] [Fintype ι] [DecidableEq τ] [DecidableEq ι]
     (p : ι → ℝ) (Q : Matrix τ ι ℝ) (l : τ) (m : ι) : ℝ :=
   (∑ i ∈ Finset.univ.erase m,
@@ -240,6 +244,7 @@ theorem gradEntry_apply [Fintype τ] [Fintype ι] [DecidableEq τ] [DecidableEq 
           (1 - Q t m * ∏ j ∈ Finset.univ.erase m, (1 - Q t j * p j)) := rfl
 
 /-- Matrix of partial derivatives of `closedFormObj p` at $Q$. -/
+@[expose, nolint defsWithUnderscore]
 def gradMatrix [Fintype τ] [Fintype ι] [DecidableEq τ] [DecidableEq ι]
     (p : ι → ℝ) (Q : Matrix τ ι ℝ) : Matrix τ ι ℝ :=
   Matrix.of (gradEntry p Q)
@@ -257,6 +262,7 @@ theorem gradMatrix_apply [Fintype τ] [Fintype ι] [DecidableEq τ] [DecidableEq
 
 /-- Continuous linear functional representing the Fréchet derivative of `closedFormObj p` at $Q$
 on the normed space `τ → ι → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def gradLinearMap [Fintype τ] [Fintype ι] [DecidableEq τ] [DecidableEq ι]
     (p : ι → ℝ) (Q : Matrix τ ι ℝ) : (τ → ι → ℝ) →L[ℝ] ℝ :=
   ∑ l : τ, ∑ m : ι, gradEntry p Q l m •
@@ -519,6 +525,7 @@ section AppendixF
 variable {τ ι : Type*}
 
 /-- Leave-one-test-out column product $F[l, i] = \prod_{t \neq l} (1 - Q_{ti} G[t, i])$. -/
+@[expose, nolint defsWithUnderscore]
 def intermFMat [Fintype τ] [Fintype ι] [DecidableEq τ] [DecidableEq ι]
     (p : ι → ℝ) (Q : Matrix τ ι ℝ) (l : τ) (i : ι) : ℝ :=
   ∏ t ∈ Finset.univ.erase l, (1 - Q t i * intermG p Q t i)
@@ -535,6 +542,7 @@ theorem intermFMat_apply [Fintype τ] [Fintype ι] [DecidableEq τ] [DecidableEq
     intermFMat p Q l i = ∏ t ∈ Finset.univ.erase l, (1 - Q t i * intermG p Q t i) := rfl
 
 /-- Full column product $H[i] = \prod_t (1 - Q_{ti} G[t, i])$. -/
+@[expose, nolint defsWithUnderscore]
 def intermHCol [Fintype τ] [Fintype ι] [DecidableEq ι]
     (p : ι → ℝ) (Q : Matrix τ ι ℝ) (i : ι) : ℝ :=
   ∏ t : τ, (1 - Q t i * intermG p Q t i)
@@ -556,6 +564,7 @@ theorem intermHCol_eq_intermF [Fintype τ] [Fintype ι] [DecidableEq ι]
     intermHCol p Q i = intermF p Q i := rfl
 
 /-- Row aggregation array $J[l] = \sum_i (1 - p_i) Q_{li} G[l, i] F[l, i]$. -/
+@[expose, nolint defsWithUnderscore]
 def intermJ [Fintype τ] [Fintype ι] [DecidableEq τ] [DecidableEq ι]
     (p : ι → ℝ) (Q : Matrix τ ι ℝ) (l : τ) : ℝ :=
   ∑ i : ι, (1 - p i) * Q l i * intermG p Q l i * intermFMat p Q l i
@@ -639,6 +648,7 @@ section Section4
 variable {τ ι : Type*}
 
 /-- Mean prior probability $p_{\mathrm{mean}} = \frac{1}{N} \sum_{i} p_i$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def meanPrior [Fintype ι] (p : ι → ℝ) : ℝ :=
   (∑ i : ι, p i) / (Fintype.card ι : ℝ)
 
@@ -674,6 +684,7 @@ theorem meanPrior_pos [Fintype ι] [Nonempty ι] {p : ι → ℝ}
   exact div_pos hsum hcard
 
 /-- Constant-column-weight (CCW) per-column test count $\frac{0.69 T}{N p_{\mathrm{mean}}}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ccwColWeight [Fintype ι] (T : ℝ) (p : ι → ℝ) : ℝ :=
   (0.69 * T) / ((Fintype.card ι : ℝ) * meanPrior p)
 
@@ -695,6 +706,7 @@ theorem ccwColWeight_eq_div_sum [Fintype ι] (hcard : Fintype.card ι ≠ 0) (T 
 
 /-- Scalar projection onto $[0, 1]$, clamping negative values to `0` and values above `1` to `1`.
 -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def clampUnitVal (x : ℝ) : ℝ :=
   max 0 (min 1 x)
 
@@ -738,6 +750,7 @@ theorem abs_sub_clampUnitVal_le (x : ℝ) {y : ℝ} (hy : y ∈ Set.Icc (0 : ℝ
       linarith [hy.2]
 
 /-- Entrywise matrix projection onto $[0, 1]^{T \times N}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def clampUnitBox (Q : Matrix τ ι ℝ) : Matrix τ ι ℝ :=
   Matrix.of fun t i ↦ clampUnitVal (Q t i)
 
@@ -777,6 +790,7 @@ theorem sq_sub_clampUnitBox_le [Fintype τ] [Fintype ι] (Q : Matrix τ ι ℝ) 
     sq_le_sq.mpr (abs_sub_clampUnitBox_le Q hY t i)
 
 /-- One step of projected gradient descent on `closedFormObj p` with step size $\varepsilon$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pgdStep [Fintype τ] [Fintype ι] [DecidableEq τ] [DecidableEq ι]
     (p : ι → ℝ) (ε : ℝ) (Q : Matrix τ ι ℝ) : Matrix τ ι ℝ :=
   clampUnitBox (Q - ε • gradMatrix p Q)
@@ -799,6 +813,7 @@ theorem isUnitBoxMatrix_pgdStep [Fintype τ] [Fintype ι] [DecidableEq τ] [Deci
   isUnitBoxMatrix_clampUnitBox _
 
 /-- Sequence of iterates produced by projected gradient descent starting from $Q_0$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pgdIterate [Fintype τ] [Fintype ι] [DecidableEq τ] [DecidableEq ι]
     (p : ι → ℝ) (ε : ℝ) (Q₀ : Matrix τ ι ℝ) : ℕ → Matrix τ ι ℝ
   | 0 => Q₀
@@ -844,6 +859,7 @@ end Section4
 section PrefixSuffixAlgorithm
 
 /-- Strict prefix product $\prod_{j < k} a_j$. -/
+@[expose, nolint defsWithUnderscore]
 def prefixProd {n : ℕ} (a : Fin n → ℝ) (k : Fin n) : ℝ :=
   ∏ j ∈ Finset.univ.filter (· < k), a j
 
@@ -876,6 +892,7 @@ theorem prefixProd_succ {n : ℕ} (a : Fin (n + 1) → ℝ) (k : Fin n) :
   rw [prefixProd_apply, hset, Finset.prod_insert hnot, prefixProd_apply, mul_comm]
 
 /-- Strict suffix product $\prod_{k < j} a_j$. -/
+@[expose, nolint defsWithUnderscore]
 def suffixProd {n : ℕ} (a : Fin n → ℝ) (k : Fin n) : ℝ :=
   ∏ j ∈ Finset.univ.filter (k < ·), a j
 
@@ -928,6 +945,7 @@ theorem prefixProd_mul_suffixProd_eq_prod_erase {n : ℕ} (a : Fin n → ℝ) (k
     filter_lt_union_filter_gt k]
 
 /-- Division-free prefix–suffix computation of $G[t, i]$. -/
+@[expose, nolint defsWithUnderscore]
 def intermGPrefixSuffix {T N : ℕ} (p : Fin N → ℝ) (Q : Matrix (Fin T) (Fin N) ℝ)
     (t : Fin T) (i : Fin N) : ℝ :=
   prefixProd (fun j ↦ 1 - Q t j * p j) i * suffixProd (fun j ↦ 1 - Q t j * p j) i
@@ -952,6 +970,7 @@ theorem intermGPrefixSuffix_eq_intermG {T N : ℕ} (p : Fin N → ℝ) (Q : Matr
   prefixProd_mul_suffixProd_eq_prod_erase (fun j ↦ 1 - Q t j * p j) i
 
 /-- Division-free prefix–suffix computation of $F[l, i]$. -/
+@[expose, nolint defsWithUnderscore]
 def intermFMatPrefixSuffix {T N : ℕ} (p : Fin N → ℝ) (Q : Matrix (Fin T) (Fin N) ℝ)
     (l : Fin T) (i : Fin N) : ℝ :=
   prefixProd (fun t ↦ 1 - Q t i * intermGPrefixSuffix p Q t i) l *
@@ -980,6 +999,7 @@ theorem intermFMatPrefixSuffix_eq_intermFMat {T N : ℕ} (p : Fin N → ℝ)
     prefixProd_mul_suffixProd_eq_prod_erase, intermFMat_apply]
 
 /-- Left leave-one-out sum $\sum_{i < m} c_i \prod_{j < m, j \neq i} a_j$. -/
+@[expose, nolint defsWithUnderscore]
 def leftExcludedSum {n : ℕ} (a c : Fin n → ℝ) (m : Fin n) : ℝ :=
   ∑ i ∈ Finset.univ.filter (· < m), c i * ∏ j ∈ (Finset.univ.filter (· < m)).erase i, a j
 
@@ -1028,6 +1048,7 @@ theorem leftExcludedSum_succ {n : ℕ} (a c : Fin (n + 1) → ℝ) (k : Fin n) :
   rw [hrest, prefixProd_apply, add_comm]
 
 /-- Right leave-one-out sum $\sum_{m < i} c_i \prod_{m < j, j \neq i} a_j$. -/
+@[expose, nolint defsWithUnderscore]
 def rightExcludedSum {n : ℕ} (a c : Fin n → ℝ) (m : Fin n) : ℝ :=
   ∑ i ∈ Finset.univ.filter (m < ·), c i * ∏ j ∈ (Finset.univ.filter (m < ·)).erase i, a j
 
@@ -1112,6 +1133,7 @@ theorem prefixSuffixExcludedSum_eq_sum_erase {n : ℕ} (a c : Fin n → ℝ) (m 
 
 /-- Unconditional division-free $O(TN)$ entry computation for `gradEntry` using prefix and suffix
 products and excluded sums. -/
+@[expose, nolint defsWithUnderscore]
 def gradEntryFast {T N : ℕ} (p : Fin N → ℝ) (Q : Matrix (Fin T) (Fin N) ℝ)
     (l : Fin T) (m : Fin N) : ℝ :=
   let a : Fin N → ℝ := fun j ↦ 1 - Q l j * p j
@@ -1158,7 +1180,7 @@ end PrefixSuffixAlgorithm
 
 /-! ### Source Discrepancy Counterexamples and Non-Vacuity Witness -/
 
-section ErrataAndWitnesses
+section DiscrepancyAndWitnesses
 
 /-- Counterexample for the division step `G[t, i] = H[t] / (1 - Q_{ti} p_i)` in the objective
 computation: on $T = 1$, $N = 2$ with $p = (0, 1)$ and $Q = (1, 1)$, the denominator
@@ -1355,6 +1377,6 @@ theorem exists_pgd_gradient_nonvacuity_witness :
     stochasticReinitExpectation_eq_closedFormObj p hQ⟩
   simpa [gradMatrix_apply] using hasDerivAt_closedFormObj_single p Q 0 0
 
-end ErrataAndWitnesses
+end DiscrepancyAndWitnesses
 
 end Papers.arxiv_2201_12325

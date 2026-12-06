@@ -24,32 +24,40 @@ See README.md.
 public import Papers.arxiv_2203_08747.ConstraintSolver
 
 import Mathlib.Analysis.Calculus.Implicit
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Variational Existence of Relativistic Non-Abelian CSH Vortices
 
-This module formalizes the second half of Section 4 and Theorem 1.1(ii) of Hu
-(`arXiv:2203.08747v1`):
+This module formalizes the second half of Section 4 of Hu (`arXiv:2203.08747v1`):
 1. The constrained functional $J(\mathbf{w}) = I(\mathbf{w} + \mathbf{c}(\mathbf{w}))$
-   (`\eqref{J}`) and its reduced representation (`\eqref{548}`).
-2. The $L^\tau$–$L^1$–$L^2$ interpolation lemma and coercivity of $J$ on
-   $\mathscr{A}$.
-3. The boundary lower bound on $\partial\mathscr{A}$ and the interior comparison
-   estimate at $\mathbf{w}^* = -\mathbf{u}^0 \in \mathscr{A}^\circ$.
-4. Compactness extraction of a global minimizer $\mathbf{w}_0 \in \mathscr{A}^\circ$,
-   implicit-function differentiability of the constraint surface, Euler–Lagrange stationarity of
-   $\mathbf{v}_0 = \mathbf{w}_0 + \mathbf{c}_0$, and existence of solutions to `\eqref{1}` for
-   $\lambda > \lambda_1 > \lambda_0$ (Theorem 1.1(ii), ).
+   (Eq. (4.35), `main.tex:535-537`) and its reduced representation (Eq. (4.37),
+   `main.tex:546-552`).
+2. The $L^\tau$–$L^1$–$L^2$ interpolation lemma (Lemma 4.4, `main.tex:557-562`) and coercivity of
+   $J$ on $\mathscr{A}$ (Lemma 4.5, Eq. (4.41), `main.tex:584-590`).
+
+## Formalization Notes
+
+- **Absolute value $|\ln \lambda|$ in Lemma 4.5 (`main.tex:584-590`)**: Lemma 4.5 states the
+  coercivity lower bound with $-C(\ln \lambda + 1)$ without restricting to $\lambda \ge 1$. For
+  small $0 < \lambda < 1$, $\ln \lambda + 1 < 0$, so $-C(\ln \lambda + 1) > 0$ fails on
+  admissible configurations of negative energy (even with $N > 0$ on graphs of large volume), as
+  witnessed by `coercivity_log_counterexample`. Replacing $\ln \lambda$ by $|\ln \lambda|$ agrees
+  with the source expression for $\lambda \ge 1$ and makes `coercivity_constrainedEnergyJ` and
+  `coercivity_constrainedEnergyJ_single_const` valid for all $\lambda > 0$.
+- **Exponent typo in Eq. (4.45) (`main.tex:610`)**: The intermediate exponential bound in the
+  proof of Lemma 4.5 uses the squared exponent $w^2 / (4\varepsilon \|\nabla w\|_2^2)$ via
+  `exists_muIntegral_exp_le_mul_exp_grad` (`GraphSobolev.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08747
 
 open Matrix Filter Topology Set
 open scoped Matrix
 
-/-! ### Constrained Energy Functional `J(w)` (`\eqref{J}`) -/
+/-! ### Constrained Energy Functional `J(w)` (Eq. (4.35)) -/
 
 section ConstrainedFunctional
 
@@ -57,15 +65,15 @@ variable {V : Type*} [Fintype V] {n : ℕ}
 
 /-- The reduced energy $I(\mathbf{w} + \ln \mathbf{t})$ evaluated along a positive vector
 $\mathbf{t} \in (0, \infty)^n$. -/
-noncomputable def energyAlongRoot (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] noncomputable def energyAlongRoot (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (K S : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V) (lam : ℝ)
     (w_ : Fin n → V → ℝ) (t : Fin n → ℝ) : ℝ :=
   vortexEnergyI G μ w K S P N p lam (fun i x ↦ w_ i x + Real.log (t i))
 
 /-- The constrained variational functional $J(\mathbf{w}) := I(\mathbf{w} + \mathbf{c}(\mathbf{w}))$
-(`\eqref{J}`). -/
-noncomputable def constrainedEnergyJ (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+(Eq. (4.35)). -/
+@[expose] noncomputable def constrainedEnergyJ (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (K S : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V) (lam : ℝ)
     (w_ : Fin n → V → ℝ) : ℝ :=
@@ -81,7 +89,7 @@ lemma constrainedEnergyJ_eq_energyAlongRoot (G : SimpleGraph V) (μ : V → ℝ)
         (constraintRootT G μ w K S P N p lam w_) :=
   rfl
 
-/-- **Reduced representation of $I(\mathbf{w} + \ln \mathbf{t})$ (`\eqref{548}`)**: along any
+/-- **Reduced representation of $I(\mathbf{w} + \ln \mathbf{t})$ (Eq. (4.37))**: along any
 $\mathbf{w} \in H^0(V)$ and positive fixed point $\mathbf{t} = \mathbf{f}(1, \mathbf{t})$,
 $$I(\mathbf{w} + \ln \mathbf{t}) = \frac{1}{2}\sum_{j,k=1}^n A_{kj} \int_V \Gamma(w_k, w_j)\,d\mu
 + \frac{\lambda}{2} \sum_{i=1}^n \frac{R_i}{P_i} \int_V (1 - t_i e^{u_i^0 + w_i})\,d\mu
@@ -191,7 +199,7 @@ theorem energyAlongRoot_eq_reduced [Nonempty V] {G : SimpleGraph V}
   rw [hquad_int, hlin_int]
   ring
 
-/-- **Coercivity starting bound `\eqref{b7}`**:
+/-- **Coercivity starting bound Eq. (4.42)**:
 $$I(\mathbf{w} + \ln \mathbf{t}) \ge \frac{\gamma}{2}\sum_{i=1}^n \int_V |\nabla w_i|^2\,d\mu
 + \sum_{i=1}^n b_i \ln t_i - \frac{1}{2}\sum_{i=1}^n b_i.$$ -/
 theorem energyAlongRoot_ge_grad_plus_bc {G : SimpleGraph V} (hG : G.Connected)
@@ -401,7 +409,7 @@ theorem exp_integral_bound_of_mem_admissibleSetA [Nonempty V] {G : SimpleGraph V
     field_simp [ha0.ne', htau0.ne']
   rwa [hexp_C, hexp_I] at hrpow
 
-/-- Lower bound `\eqref{b11}` on $t_i = e^{c_i}$ when $0 < b_i$:
+/-- Lower bound Eq. (4.44) on $t_i = e^{c_i}$ when $0 < b_i$:
 $$t_i \ge \frac{2 P_i b_i}{\lambda R_i a_i(w_i)}.$$ -/
 theorem rootT_ge_of_pos_source [Nonempty V] {G : SimpleGraph V}
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ)
@@ -816,6 +824,253 @@ theorem coercivity_constrainedEnergyJ {G : SimpleGraph V} (hG : G.Connected)
   refine ⟨C1, C2, hC1, hC2, fun {lam} hlam {w_} hw_ ↦ ?_⟩
   obtain ⟨hpos, hfix⟩ := constraintRootT_spec hG hμ hK hlam hw_
   exact hbound hlam hw_ hpos hfix
+
+/-- Single-constant coercivity of `constrainedEnergyJ` matching Lemma 4.5 (`main.tex:584-590`)
+with `|Real.log lam|` in place of `Real.log lam` so the bound holds for all `0 < lam`. -/
+theorem coercivity_constrainedEnergyJ_single_const {G : SimpleGraph V} (hG : G.Connected)
+    {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w)
+    {K S : Matrix (Fin n) (Fin n) ℝ} {P : Fin n → ℝ} (hK : IsCartanDecomposition K P S)
+    (hn : 0 < n) (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V) :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ {lam : ℝ} (_hlam : 0 < lam) {w_ : Fin n → V → ℝ}
+        (_hw_ : w_ ∈ admissibleSetA G μ w S P N p lam),
+        (minEigenvalueA hn hK / 4) *
+            (∑ i : Fin n, muIntegral μ (carreDuChamp G μ w (w_ i) (w_ i))) -
+          C * (|Real.log lam| + 1) ≤
+          constrainedEnergyJ G μ w K S P N p lam w_ := by
+  obtain ⟨C1, C2, _, _, hbound⟩ := coercivity_constrainedEnergyJ hG hμ hw hK hn N p
+  let C : ℝ := max (max C1 C2) 1
+  have hC_pos : 0 < C := lt_of_lt_of_le one_pos (le_max_right _ _)
+  refine ⟨C, hC_pos, fun {lam} hlam {w_} hw_ ↦ ?_⟩
+  have hC1 : C1 ≤ C := (le_max_left _ _).trans (le_max_left _ _)
+  have hC2 : C2 ≤ C := (le_max_right _ _).trans (le_max_left _ _)
+  have hmul : C1 * |Real.log lam| ≤ C * |Real.log lam| :=
+    mul_le_mul_of_nonneg_right hC1 (abs_nonneg _)
+  have h := hbound hlam hw_
+  linarith [show C * (|Real.log lam| + 1) = C * |Real.log lam| + C by ring]
+
+/-- Explicit small-`λ` boundary evaluation on the connected 2-vertex graph `K₂` with
+`μ ≡ 1000`, `N = (2)`, `lam = 16π / 1000 < 1`, and `w_ = 0 ∈ ∂A`: used to show that literal
+`ln λ` (without `|·|`) fails in Lemmas 4.5 and 4.6 for `0 < λ < 1`. -/
+theorem large_volume_boundary_zero_profile_eval :
+    let G : SimpleGraph (Fin 2) := ⊤
+    let μ : Fin 2 → ℝ := fun _ ↦ 1000
+    let w : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ 1
+    let P : Fin 1 → ℝ := fun _ ↦ 1
+    let N : Fin 1 → ℕ := fun _ ↦ 2
+    let p : ∀ i : Fin 1, Fin (N i) → Fin 2 := fun _ j ↦ ⟨j.1, j.2⟩
+    let lam : ℝ := 16 * Real.pi / 1000
+    let w_ : Fin 1 → Fin 2 → ℝ := 0
+    G.Connected ∧ IsPosVertexMeasure μ ∧ G.IsPosEdgeWeight w ∧ 0 < lam ∧
+      graphVolume μ = 2000 ∧
+      w_ ∈ admissibleSetA G μ w cartanA1 P N p lam ∧
+      w_ ∉ admissibleInteriorA G μ w cartanA1 P N p lam ∧
+      constrainedEnergyJ G μ w cartanA1 cartanA1 P N p lam w_ =
+        2 * Real.pi * (1 - 2 * Real.log 2) ∧
+      constrainedEnergyJ G μ w cartanA1 cartanA1 P N p lam w_ < 0 ∧
+      Real.log lam < -2 ∧ Real.sqrt lam < 1 / 3 := by
+  dsimp only
+  have hG : (⊤ : SimpleGraph (Fin 2)).Connected :=
+    ⟨fun x y ↦ if h : x = y then h ▸ .refl _ else SimpleGraph.Adj.reachable h⟩
+  have hμ : IsPosVertexMeasure (fun _ : Fin 2 ↦ (1000 : ℝ)) := fun _ ↦ by norm_num
+  have hw : (⊤ : SimpleGraph (Fin 2)).IsPosEdgeWeight (fun _ _ : Fin 2 ↦ (1 : ℝ)) :=
+    ⟨fun _ _ _ ↦ one_pos, fun _ _ ↦ rfl⟩
+  have hlam : (0 : ℝ) < 16 * Real.pi / 1000 := by positivity
+  have hvol : graphVolume (fun _ : Fin 2 ↦ (1000 : ℝ)) = 2000 := by
+    simp [graphVolume_def]; norm_num
+  let p : ∀ i : Fin 1, Fin 2 → Fin 2 := fun _ j ↦ ⟨j.1, j.2⟩
+  have hbg : bgU0 (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1) (fun _ ↦ 2) p 0 = 0 := by
+    have hzero : ∀ x : Fin 2,
+        abelianSource (fun _ ↦ 1000) 2 (p 0) x -
+          4 * Real.pi * ((2 : ℕ) : ℝ) / graphVolume (fun _ : Fin 2 ↦ (1000 : ℝ)) = 0 := by
+      intro x
+      rw [hvol]
+      have hsrc : abelianSource (fun _ : Fin 2 ↦ (1000 : ℝ)) 2 (p 0) x =
+          4 * Real.pi / 1000 := by
+        fin_cases x <;> simp [abelianSource_def, p, Fin.sum_univ_two, muDirac_self,
+          muDirac_of_ne] <;> ring
+      rw [hsrc]
+      norm_num; ring
+    have hu0 : (0 : Fin 2 → ℝ) =
+        bgU0 (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1) (fun _ ↦ 2) p 0 := by
+      refine poissonZeroMean_unique (⊤ : SimpleGraph (Fin 2)) hG hw hμ ?_ (muIntegral_zero _)
+      intro x
+      rw [muLaplacian_zero, hzero x]
+    exact hu0.symm
+  have ha1 : momentA1 (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+      (fun _ ↦ 2) p 0 0 = 2000 := by
+    simp [momentA1_def, hbg, muIntegral_def]; norm_num
+  have ha2 : momentA2 (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+      (fun _ ↦ 2) p 0 0 0 0 = 2000 := by
+    simp [momentA2_def, hbg, muIntegral_def]; norm_num
+  have hinv : cartanA1⁻¹ = Matrix.of fun _ _ ↦ (2⁻¹ : ℝ) := by
+    apply inv_eq_right_inv
+    ext i j; fin_cases i; fin_cases j; norm_num [cartanA1_def, Matrix.mul_apply]
+  have hb0 : sourceVecB (fun _ : Fin 1 ↦ (1 : ℝ)) cartanA1 (fun _ ↦ 2) 0 = 4 * Real.pi := by
+    simp [sourceVecB_apply, matrixA_apply, hinv]
+  have hR0 : rowSumInvKT cartanA1 0 = 1 / 2 := by
+    have hT : cartanA1ᵀ = cartanA1 := by ext i j; simp [cartanA1_def]
+    simp [rowSumInvKT_def, hT, hinv]
+  have hsat : 4 * sAlpha cartanA1 0 0 * (1 : ℝ) ^ 2 *
+      sourceVecB (fun _ : Fin 1 ↦ (1 : ℝ)) cartanA1 (fun _ ↦ 2) 0 / (16 * Real.pi / 1000) =
+      momentA1 (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1) (fun _ ↦ 2) p 0 0 ^ 2 /
+      momentA2 (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1) (fun _ ↦ 2) p 0 0 0 0 := by
+    rw [ha1, ha2, hb0]
+    simp [sAlpha_diag, cartanA1_def]
+    field_simp [Real.pi_pos.ne']
+    norm_num
+  have hw_mem : (0 : Fin 1 → Fin 2 → ℝ) ∈
+      admissibleSetA (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+        cartanA1 (fun _ ↦ 1) (fun _ ↦ 2) p (16 * Real.pi / 1000) := by
+    refine ⟨fun i ↦ ?_, fun i ↦ ?_⟩
+    · rcases Subsingleton.elim i 0 with rfl; exact muIntegral_zero _
+    · rcases Subsingleton.elim i 0 with rfl; exact hsat.le
+  have hw_not_int : (0 : Fin 1 → Fin 2 → ℝ) ∉
+      admissibleInteriorA (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+        cartanA1 (fun _ ↦ 1) (fun _ ↦ 2) p (16 * Real.pi / 1000) := by
+    intro h
+    have hlt := h.2 0
+    rw [hsat] at hlt
+    exact lt_irrefl _ hlt
+  have ht0 : constraintRootT (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+      cartanA1 cartanA1 (fun _ ↦ 1) (fun _ ↦ 2) p (16 * Real.pi / 1000) 0 0 = 1 / 2 := by
+    obtain ⟨_, hfix⟩ := constraintRootT_spec hG hμ isCartanDecomposition_cartanA1 hlam hw_mem
+    have hf := hfix 0
+    have hlin : constraintLinearTerm (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+        cartanA1 cartanA1 (fun _ ↦ 1) (fun _ ↦ 2) p 0
+        (constraintRootT (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+          cartanA1 cartanA1 (fun _ ↦ 1) (fun _ ↦ 2) p (16 * Real.pi / 1000) 0) 0 = 1000 := by
+      simp [constraintLinearTerm_def, hR0, ha1]
+      norm_num
+    have hdisc : constraintDiscriminant (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+        cartanA1 cartanA1 (fun _ ↦ 1) (fun _ ↦ 2) p (16 * Real.pi / 1000) 0 1
+        (constraintRootT (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+          cartanA1 cartanA1 (fun _ ↦ 1) (fun _ ↦ 2) p (16 * Real.pi / 1000) 0) 0 = 0 := by
+      rw [constraintDiscriminant_def, hlin, hR0, hb0]
+      simp only [Pi.zero_apply]
+      rw [ha2]
+      simp only [sAlpha_diag, cartanA1_def, of_apply]
+      field_simp [Real.pi_pos.ne']
+      norm_num
+    rw [constraintMapF_def, hlin, hdisc, max_self, Real.sqrt_zero, add_zero, hR0] at hf
+    simp only [Pi.zero_apply] at hf
+    rw [ha2] at hf
+    simp only [sAlpha_diag, cartanA1_def, of_apply] at hf
+    rw [cartanA1_def, hf]
+    norm_num
+  have hJ : constrainedEnergyJ (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+      cartanA1 cartanA1 (fun _ ↦ 1) (fun _ ↦ 2) p (16 * Real.pi / 1000) 0 =
+      2 * Real.pi * (1 - 2 * Real.log 2) := by
+    rw [constrainedEnergyJ_eq_energyAlongRoot]
+    obtain ⟨htpos, htfix⟩ := constraintRootT_spec hG hμ isCartanDecomposition_cartanA1 hlam hw_mem
+    have hred := energyAlongRoot_eq_reduced hμ isCartanDecomposition_cartanA1 hlam hw_mem
+      htpos htfix
+    rw [hred]
+    have hc0 : carreDuChamp (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1) 0 0 = 0 :=
+      funext fun x ↦ by simp [carreDuChamp_def]
+    have hgrad0 : (∑ j : Fin 1, ∑ k : Fin 1,
+        matrixA (fun _ : Fin 1 ↦ (1 : ℝ)) cartanA1 k j *
+          muIntegral (fun _ : Fin 2 ↦ (1000 : ℝ))
+            (carreDuChamp (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+              ((0 : Fin 1 → Fin 2 → ℝ) k) ((0 : Fin 1 → Fin 2 → ℝ) j))) = 0 := by
+      simp only [Fin.sum_univ_one, Pi.zero_apply, hc0, muIntegral_zero, mul_zero]
+    have hint1 : muIntegral (fun _ : Fin 2 ↦ (1000 : ℝ))
+        (fun x ↦ 1 - constraintRootT (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+          cartanA1 cartanA1 (fun _ ↦ 1) (fun _ ↦ 2) p (16 * Real.pi / 1000) 0 0 *
+          Real.exp (bgU0 (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+            (fun _ ↦ 2) p 0 x + (0 : Fin 1 → Fin 2 → ℝ) 0 x)) = 1000 := by
+      rw [ht0, hbg]
+      simp [muIntegral_def]
+      norm_num
+    rw [hgrad0, mul_zero, zero_add]
+    simp only [Fin.sum_univ_one]
+    rw [hint1, hR0, hb0, ht0, Real.log_div one_ne_zero two_ne_zero, Real.log_one, zero_sub]
+    ring
+  have hexp_third : Real.exp (1 / 3 : ℝ) ≤ 3 / 2 := by
+    have h := Real.add_one_le_exp (-1 / 3 : ℝ)
+    have hpos : (0 : ℝ) < 2 / 3 := by norm_num
+    have hinv : (Real.exp (-1 / 3 : ℝ))⁻¹ ≤ (2 / 3 : ℝ)⁻¹ :=
+      inv_anti₀ hpos (by linarith)
+    rw [show (-1 / 3 : ℝ) = -(1 / 3 : ℝ) by ring, Real.exp_neg, inv_inv] at hinv
+    linarith
+  have hexp1 : Real.exp 1 < 4 := by
+    have hpow : Real.exp 1 = Real.exp (1 / 3 : ℝ) ^ 3 := by
+      rw [← Real.exp_nat_mul]; norm_num
+    have hle : Real.exp (1 / 3 : ℝ) ^ 3 ≤ (3 / 2 : ℝ) ^ 3 :=
+      pow_le_pow_left₀ (Real.exp_pos _).le hexp_third 3
+    linarith [hpow, hle, show ((3 / 2 : ℝ) ^ 3) < 4 by norm_num]
+  have hlog2_gt : 1 < 2 * Real.log 2 := by
+    have hlog4 : 2 * Real.log 2 = Real.log 4 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num
+    rw [hlog4]
+    exact (Real.lt_log_iff_exp_lt (by norm_num)).mpr hexp1
+  have hJ_neg : constrainedEnergyJ (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+      cartanA1 cartanA1 (fun _ ↦ 1) (fun _ ↦ 2) p (16 * Real.pi / 1000) 0 < 0 := by
+    rw [hJ]
+    exact mul_neg_of_pos_of_neg (by positivity) (by linarith)
+  have hexp_quarter : Real.exp (1 / 4 : ℝ) ≤ 4 / 3 := by
+    have h := Real.add_one_le_exp (-1 / 4 : ℝ)
+    have hpos : (0 : ℝ) < 3 / 4 := by norm_num
+    have hinv : (Real.exp (-1 / 4 : ℝ))⁻¹ ≤ (3 / 4 : ℝ)⁻¹ :=
+      inv_anti₀ hpos (by linarith)
+    rw [show (-1 / 4 : ℝ) = -(1 / 4 : ℝ) by ring, Real.exp_neg, inv_inv] at hinv
+    linarith
+  have hlog_lam : Real.log (16 * Real.pi / 1000) < -2 := by
+    have hexp2 : Real.exp 2 ≤ (4 / 3 : ℝ) ^ 8 := by
+      have hpow : Real.exp 2 = Real.exp (1 / 4 : ℝ) ^ 8 := by
+        rw [← Real.exp_nat_mul]; norm_num
+      rw [hpow]
+      exact pow_le_pow_left₀ (Real.exp_pos _).le hexp_quarter 8
+    have hexp_neg2 : (3 / 4 : ℝ) ^ 8 ≤ Real.exp (-2) := by
+      rw [Real.exp_neg]
+      calc (3 / 4 : ℝ) ^ 8 = ((4 / 3 : ℝ) ^ 8)⁻¹ := by norm_num
+        _ ≤ (Real.exp 2)⁻¹ := inv_anti₀ (Real.exp_pos 2) hexp2
+    have hlt_lam : 16 * Real.pi / 1000 < Real.exp (-2) := by
+      have hpi : 16 * Real.pi / 1000 < 64 / 1000 := by linarith [Real.pi_lt_four]
+      have hnum : (64 / 1000 : ℝ) < (3 / 4 : ℝ) ^ 8 := by norm_num
+      linarith
+    exact (Real.log_lt_iff_lt_exp hlam).mpr hlt_lam
+  have hsqrt_lam : Real.sqrt (16 * Real.pi / 1000) < 1 / 3 := by
+    have hlt : 16 * Real.pi / 1000 < (1 / 3 : ℝ) ^ 2 := by
+      linarith [Real.pi_lt_four]
+    exact (Real.sqrt_lt' (by norm_num)).mpr hlt
+  exact ⟨hG, hμ, hw, hlam, hvol, hw_mem, hw_not_int, hJ, hJ_neg, hlog_lam, hsqrt_lam⟩
+
+/-- **Counterexample to Lemma 4.5 (`main.tex:587`) without `|Real.log lam|` for `0 < lam < 1`**:
+on the connected 2-vertex graph `K₂` with `μ ≡ 1000`, `N = (2)`, and `lam = 16π / 1000 < 1`,
+`0 ∈ admissibleSetA`, yet for every `C > 0`, the unguarded lower bound
+`(γ / 4) * ∑ ‖∇w‖² - C * (Real.log lam + 1) ≤ J(0)` fails. -/
+theorem coercivity_log_counterexample :
+    let G : SimpleGraph (Fin 2) := ⊤
+    let μ : Fin 2 → ℝ := fun _ ↦ 1000
+    let w : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ 1
+    let P : Fin 1 → ℝ := fun _ ↦ 1
+    let N : Fin 1 → ℕ := fun _ ↦ 2
+    let p : ∀ i : Fin 1, Fin (N i) → Fin 2 := fun _ j ↦ ⟨j.1, j.2⟩
+    let lam : ℝ := 16 * Real.pi / 1000
+    let w_ : Fin 1 → Fin 2 → ℝ := 0
+    G.Connected ∧ IsPosVertexMeasure μ ∧ G.IsPosEdgeWeight w ∧ 0 < lam ∧ lam < 1 ∧
+      w_ ∈ admissibleSetA G μ w cartanA1 P N p lam ∧
+      ∀ C : ℝ, 0 < C →
+        constrainedEnergyJ G μ w cartanA1 cartanA1 P N p lam w_ <
+          (minEigenvalueA (by norm_num : 0 < 1) isCartanDecomposition_cartanA1 / 4) *
+            (∑ i : Fin 1, muIntegral μ (carreDuChamp G μ w (w_ i) (w_ i))) -
+          C * (Real.log lam + 1) := by
+  dsimp only
+  obtain ⟨hG, hμ, hw, hlam, _, hw_mem, _, _, hJ_neg, hlog_lam, _⟩ :=
+    large_volume_boundary_zero_profile_eval
+  have hlam_lt1 : 16 * Real.pi / 1000 < 1 := by linarith [Real.pi_lt_four]
+  refine ⟨hG, hμ, hw, hlam, hlam_lt1, hw_mem, fun C hC ↦ ?_⟩
+  have hc0 : carreDuChamp (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1) 0 0 = 0 :=
+    funext fun x ↦ by simp [carreDuChamp_def]
+  have hgrad0 : (∑ i : Fin 1, muIntegral (fun _ : Fin 2 ↦ (1000 : ℝ))
+      (carreDuChamp (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1000) (fun _ _ ↦ 1)
+        ((0 : Fin 1 → Fin 2 → ℝ) i) ((0 : Fin 1 → Fin 2 → ℝ) i))) = 0 := by
+    simp only [Fin.sum_univ_one, Pi.zero_apply, hc0, muIntegral_zero]
+  rw [hgrad0, mul_zero, zero_sub]
+  have hneg : C * (Real.log (16 * Real.pi / 1000) + 1) < 0 :=
+    mul_neg_of_pos_of_neg hC (by linarith)
+  linarith
 
 end ConstrainedFunctional
 

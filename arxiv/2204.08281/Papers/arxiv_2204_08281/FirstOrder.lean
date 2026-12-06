@@ -24,15 +24,15 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 
 This module formalizes Section 3.2 and Appendix C of `arXiv:2204.08281v1` on top of
 `Papers.arxiv_2204_08281.FirstOrderEstimator`, covering sharp dynamic gradient bias bounds
-(Lemma 7), one-epoch mean-squared contraction (Theorem 2), and multi-super-epoch step-decay
+(Lemma 3), one-epoch mean-squared contraction (Theorem 2), and multi-super-epoch step-decay
 convergence (Corollary 2), together with standing-assumption-compliant 1D counterexamples to
-the printed bounds in Lemma 7, Theorem 2, and Corollary 2, proved under standard Lean axioms.
+the printed bounds in Lemma 3, Theorem 2, and Corollary 2, proved under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2204_08281.norm_foExpectedGrad_sub_gradient_performativeRisk_le`,
   `Papers.arxiv_2204_08281.norm_gradient_foEpochRisk_sub_le`: sharp repaired dynamic
-  gradient-bias bounds (Lemma 7).
+  gradient-bias bounds (Lemma 3).
 - `Papers.arxiv_2204_08281.fo_oneStep_sq_dist_le_of_bias`,
   `Papers.arxiv_2204_08281.fo_convergence_repaired`,
   `Papers.arxiv_2204_08281.fo_convergence_repaired_of_log_epoch`: sharp repaired one-epoch
@@ -51,13 +51,13 @@ the printed bounds in Lemma 7, Theorem 2, and Corollary 2, proved under standard
 
 In `arXiv:2204.08281v1`, Section 3.2 and Appendix C exhibit three connected bound discrepancies
 (witnessed by explicit 1D counterexamples in `Papers.arxiv_2204_08281.FirstOrderCounterexamples`):
-1. Lemma 7 (`results_empirical.tex:92–99`, `2022aaai_final.tex:462–505`) states the gradient bias
+1. Lemma 3 (`results_empirical.tex:92–99`, `2022aaai_final.tex:462–505`) states the gradient bias
    bound `L (λ^n W̄₁(p₀) + λ^n γ η₁ L (1 + ‖A‖) λ / (1 - λ)^2)`, omitting the `β √(1 + ‖A‖²)`
    Lipschitz factor on `W₁(p_t, D(x_t))` and the `λ^n ‖A‖ L` bias term between `μ_t(x_t)` and
    `∇ L(x_t)`.
 2. Theorem 2 (`results_empirical.tex:120–127`, `2022aaai_final.tex:508–568`) assumes
    `η ≤ α / (2 G^2)` while the proof requires `η ≤ α / (4 G^2)` (so `Δ₁ ≥ 1 / (2 η)`) and uses
-   the unamended Lemma 7 bias bound.
+   the unamended Lemma 3 bias bound.
 3. Corollary 2 (`results_empirical.tex:131–138`) sets `K = ⌈1 + log₂(2 η₁ σ² / (α ε))⌉` instead
    of `max 1 ⌈1 + log₂(16 η₁ σ² / (α ε))⌉`.
 -/
@@ -72,7 +72,7 @@ open scoped ENNReal InnerProductSpace NNReal Pointwise
 
 namespace Papers.arxiv_2204_08281
 
-/-! ### 4. Sharp repaired Lemma 7 (`lemma:bounded_gradient`) and counterexample -/
+/-! ### 4. Sharp repaired Lemma 3 (`lemma:bounded_gradient`) and counterexample -/
 
 section BoundedGradient
 
@@ -258,7 +258,7 @@ theorem wasserstein1_foNextDist_le {X : Set E} {r R : ℝ} (hX : IsDecisionSet X
   exact htrans.trans (mul_le_mul_of_nonneg_left hprev_le (pow_nonneg hlam₀ _))
 
 /-- Weaker `/ (1 - lam) ^ 2` form of `wasserstein1_foNextDist_le` matching the denominator
-order in Lemma 7 (`results_empirical.tex:96`). -/
+order in Lemma 3 (`results_empirical.tex:96`). -/
 theorem wasserstein1_foNextDist_le_sq {X : Set E} {r R : ℝ} (hX : IsDecisionSet X r R)
     {ℓ : E → Z → ℝ} {D : E → Measure Z} {A : E →L[ℝ] Z}
     {L β ξ γ : ℝ} (hStand : StandingAssumptions X ℓ D L β ξ γ)
@@ -347,7 +347,7 @@ theorem norm_foExpectedGrad_sub_gradient_performativeRisk_le_wasserstein1 {X : S
     _ ≤ β * Real.sqrt (1 + ‖A‖ ^ 2) * wasserstein1 p (D x) + lam ^ n * ‖A‖ * L :=
         add_le_add hdiff1 hdiff2
 
-/-- **Sharp repaired Lemma 7 (`lemma:bounded_gradient`)** for the stochastic estimator mean
+/-- **Sharp repaired Lemma 3 (`lemma:bounded_gradient`)** for the stochastic estimator mean
 `foExpectedGrad`: along any Algorithm 2 trajectory (`0 ≤ lam < 1`, step sizes bounded by `ηMax`,
 epoch lengths `n s ≥ 1`), `‖μ_{T+1}(x_{T+1}) - ∇ L(x_{T+1})‖` is bounded by
 `lam ^ (n (T+1)) * (β * √(1 + ‖A‖^2) * (W̄(p₀) + γ ηMax L (1 + ‖A‖) / (1 - lam)^2) + ‖A‖ L)`. -/
@@ -391,7 +391,7 @@ theorem norm_foExpectedGrad_sub_gradient_performativeRisk_sq_le {X : Set E} {r R
     (norm_foExpectedGrad_sub_gradient_performativeRisk_le hX hStand hLS hlam₀ hlam₁ hη hn hx₁ hp₀
       T ω) 2
 
-/-- Sharp repaired Lemma 7 for the epoch-risk gradient `gradient (foEpochRisk ...)`:
+/-- Sharp repaired Lemma 3 for the epoch-risk gradient `gradient (foEpochRisk ...)`:
 `‖∇ L_{T+1}(x_{T+1}) - ∇ L(x_{T+1})‖` is bounded by
 `lam ^ (n (T+1)) * (β * (W̄(p₀) + γ ηMax L (1 + ‖A‖) / (1 - lam)^2) + ‖A‖ L)`. -/
 theorem norm_gradient_foEpochRisk_sub_le {X : Set E} {r R : ℝ} (hX : IsDecisionSet X r R)
@@ -517,12 +517,13 @@ private lemma fo_oneStep_cond_sq_dist_le
     {ℓ : E → Z → ℝ} {D : E → Measure Z} {A : E →L[ℝ] Z}
     {L β ξ γ G H σ lam : ℝ} (hStand : StandingAssumptions X ℓ D L β ξ γ)
     (hMix : IsMixtureDominant X ℓ D) (hSmooth : IsSmoothPerformativeRisk ℓ D G H)
-    (hVar : HasFiniteGradVariance X lam A ℓ σ)
     {xStar : E} (hxStar : IsPerformativelyOptimal X ℓ D xStar)
     (hα : 0 < ξ - 2 * γ * β) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1)
-    {x_t : E} (hx_t : x_t ∈ X) {p_t : Measure Z} (hp_t : IsFiniteFirstMomentProb p_t)
+    {x_t : E} (_hx_t : x_t ∈ X) {p_t : Measure Z} (hp_t : IsFiniteFirstMomentProb p_t)
     {η_t : ℝ} (hη_pos : 0 < η_t) (hη_le : η_t ≤ (ξ - 2 * γ * β) / (4 * G ^ 2))
     (n_t : ℕ)
+    (hvar_le : ∫ z, ‖foGradEst lam n_t A ℓ x_t z -
+      foExpectedGrad lam n_t A ℓ p_t x_t‖ ^ 2 ∂p_t ≤ σ ^ 2)
     (hbias : ‖foExpectedGrad lam n_t A ℓ p_t x_t - gradient (performativeRisk ℓ D) x_t‖ ^ 2 ≤
       (ξ - 2 * γ * β) * η_t * σ ^ 2) :
     (∫ z, ‖projSet X (x_t - η_t • foGradEst lam n_t A ℓ x_t z) - xStar‖ ^ 2 ∂p_t) ≤
@@ -747,8 +748,7 @@ private lemma fo_oneStep_cond_sq_dist_le
   rw [integral_add h_012 hzero_int, integral_add h_01 h_c₁, integral_add h_c₀ h_v,
       integral_const, integral_const_mul, integral_const, probReal_univ, one_smul, one_smul,
       hzero_val, add_zero] at hint_mono
-  have hvar_bound : ∫ z, ‖g z - μ‖ ^ 2 ∂p_t ≤ σ ^ 2 :=
-    hVar.variance_le hp_t n_t hx_t
+  have hvar_bound : ∫ z, ‖g z - μ‖ ^ 2 ∂p_t ≤ σ ^ 2 := hvar_le
   have hvar_term : (η_t / (2 * Δ₁)) * ∫ z, ‖g z - μ‖ ^ 2 ∂p_t ≤ η_t ^ 2 * σ ^ 2 :=
     (mul_le_mul_of_nonneg_left hvar_bound (by positivity)).trans
       (mul_le_mul_of_nonneg_right hη_div_Δ₁ (sq_nonneg σ))
@@ -771,21 +771,23 @@ private lemma fo_oneStep_cond_sq_dist_le
     field_simp [h1_pos.ne']; ring
   rwa [hlhs_rw, hrhs_rw] at hdiv
 
-/-- **One-step Algorithm 2 mean-squared contraction under a pointwise bias bound**:
-if `0 < η (T + 1) ≤ α / (4 * G ^ 2)` (`α = ξ - 2 * γ * β`) and at step `T` the expected
-first-order estimator bias satisfies `‖μ_{T+1}(x_{T+1}) - ∇ L(x_{T+1})‖^2 ≤ α * η (T+1) * σ^2`,
-then
-`E‖x_{T+2} - x*‖^2 ≤ (1/(1 + η(T+1) α)) E‖x_{T+1} - x*‖^2 + 4 η(T+1)^2 σ^2 / (1 + η(T+1) α)`. -/
-theorem fo_oneStep_sq_dist_le_of_bias {X : Set E} {r R : ℝ} (hX : IsDecisionSet X r R)
+/-- Step-local version of `fo_oneStep_sq_dist_le_of_bias` requiring the conditional gradient
+variance bound only at epoch `T + 1` along `foNextDist ... T ω₀`. -/
+theorem fo_oneStep_sq_dist_le_of_bias_step {X : Set E} {r R : ℝ} (hX : IsDecisionSet X r R)
     {ℓ : E → Z → ℝ} {D : E → Measure Z} {P : Measure Z} {A : E →L[ℝ] Z}
     {L β ξ γ G H σ lam : ℝ} (hStand : StandingAssumptions X ℓ D L β ξ γ)
     (hMix : IsMixtureDominant X ℓ D) (hSmooth : IsSmoothPerformativeRisk ℓ D G H)
-    (hLS : IsLocationScaleFamily D P A) (hVar : HasFiniteGradVariance X lam A ℓ σ)
+    (hLS : IsLocationScaleFamily D P A)
     {xStar : E} (hxStar : IsPerformativelyOptimal X ℓ D xStar)
     (hα : 0 < ξ - 2 * γ * β) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1)
     {η : ℕ → ℝ} {n : ℕ → ℕ} {x₁ : E} (hx₁ : x₁ ∈ X)
     {p₀ : Measure Z} (hp₀ : IsFiniteFirstMomentProb p₀) (T : ℕ)
     (hη_pos : 0 < η (T + 1)) (hη_le : η (T + 1) ≤ (ξ - 2 * γ * β) / (4 * G ^ 2))
+    (hvar_step : ∀ ω₀ : foHistSpace Z T,
+      ∫ z, ‖foGradEst lam (n (T + 1)) A ℓ (foIter X lam D A ℓ η n x₁ p₀ T ω₀) z -
+        foExpectedGrad lam (n (T + 1)) A ℓ (foNextDist X lam D A ℓ η n x₁ p₀ T ω₀)
+          (foIter X lam D A ℓ η n x₁ p₀ T ω₀)‖ ^ 2
+        ∂(foNextDist X lam D A ℓ η n x₁ p₀ T ω₀) ≤ σ ^ 2)
     (hbias : ∀ ω₀ : foHistSpace Z T,
       ‖foExpectedGrad lam (n (T + 1)) A ℓ (foNextDist X lam D A ℓ η n x₁ p₀ T ω₀)
           (foIter X lam D A ℓ η n x₁ p₀ T ω₀) -
@@ -816,10 +818,10 @@ theorem fo_oneStep_sq_dist_le_of_bias {X : Set E} {r R : ℝ} (hX : IsDecisionSe
         (1 / (1 + η (T + 1) * (ξ - 2 * γ * β))) *
             ‖foIter X lam D A ℓ η n x₁ p₀ T ω₀ - xStar‖ ^ 2 +
           4 * η (T + 1) ^ 2 * σ ^ 2 / (1 + η (T + 1) * (ξ - 2 * γ * β)) := fun ω₀ ↦
-    fo_oneStep_cond_sq_dist_le hX hStand hMix hSmooth hVar hxStar hα hlam₀ hlam₁
+    fo_oneStep_cond_sq_dist_le hX hStand hMix hSmooth hxStar hα hlam₀ hlam₁
       (foIter_mem hX.nonempty hX.isClosed hX.convex lam D A ℓ η n hx₁ p₀ T ω₀)
       (isFiniteFirstMomentProb_foNextDist hlam₀ hlam₁ hStand.prob_D A ℓ X η n x₁ hp₀ T ω₀)
-      hη_pos hη_le (n (T + 1)) (hbias ω₀)
+      hη_pos hη_le (n (T + 1)) (hvar_step ω₀) (hbias ω₀)
   have hint_t1_cp : Integrable (fun ω : foHistSpace Z T × Z ↦
       ‖foIter X lam D A ℓ η n x₁ p₀ (T + 1) ω - xStar‖ ^ 2)
       (foPathLaw X hX.nonempty hX.isClosed hX.convex ℓ D L β ξ γ hStand hDmeas
@@ -842,6 +844,41 @@ theorem fo_oneStep_sq_dist_le_of_bias {X : Set E} {r R : ℝ} (hX : IsDecisionSe
     at hmono
   exact hmono
 
+/-- **One-step Algorithm 2 mean-squared contraction under a pointwise bias bound**:
+if `0 < η (T + 1) ≤ α / (4 * G ^ 2)` (`α = ξ - 2 * γ * β`) and at step `T` the expected
+first-order estimator bias satisfies `‖μ_{T+1}(x_{T+1}) - ∇ L(x_{T+1})‖^2 ≤ α * η (T+1) * σ^2`,
+then
+`E‖x_{T+2} - x*‖^2 ≤ (1/(1 + η(T+1) α)) E‖x_{T+1} - x*‖^2 + 4 η(T+1)^2 σ^2 / (1 + η(T+1) α)`. -/
+theorem fo_oneStep_sq_dist_le_of_bias {X : Set E} {r R : ℝ} (hX : IsDecisionSet X r R)
+    {ℓ : E → Z → ℝ} {D : E → Measure Z} {P : Measure Z} {A : E →L[ℝ] Z}
+    {L β ξ γ G H σ lam : ℝ} (hStand : StandingAssumptions X ℓ D L β ξ γ)
+    (hMix : IsMixtureDominant X ℓ D) (hSmooth : IsSmoothPerformativeRisk ℓ D G H)
+    (hLS : IsLocationScaleFamily D P A)
+    {xStar : E} (hxStar : IsPerformativelyOptimal X ℓ D xStar)
+    (hα : 0 < ξ - 2 * γ * β) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1)
+    {η : ℕ → ℝ} {n : ℕ → ℕ} {x₁ : E} (hx₁ : x₁ ∈ X)
+    {p₀ : Measure Z} (hp₀ : IsFiniteFirstMomentProb p₀)
+    (hVar : HasFiniteGradVariance X lam D A ℓ η n x₁ p₀ σ) (T : ℕ)
+    (hη_pos : 0 < η (T + 1)) (hη_le : η (T + 1) ≤ (ξ - 2 * γ * β) / (4 * G ^ 2))
+    (hbias : ∀ ω₀ : foHistSpace Z T,
+      ‖foExpectedGrad lam (n (T + 1)) A ℓ (foNextDist X lam D A ℓ η n x₁ p₀ T ω₀)
+          (foIter X lam D A ℓ η n x₁ p₀ T ω₀) -
+        gradient (performativeRisk ℓ D) (foIter X lam D A ℓ η n x₁ p₀ T ω₀)‖ ^ 2 ≤
+        (ξ - 2 * γ * β) * η (T + 1) * σ ^ 2) :
+    (∫ ω, ‖foIter X lam D A ℓ η n x₁ p₀ (T + 1) ω - xStar‖ ^ 2
+        ∂foPathLaw X hX.nonempty hX.isClosed hX.convex ℓ D L β ξ γ hStand
+          (measurable_D_of_isLocationScaleFamily hLS) lam hlam₀ hlam₁ A η n x₁ p₀ (T + 1)) ≤
+      (1 / (1 + η (T + 1) * (ξ - 2 * γ * β))) *
+        (∫ ω₀, ‖foIter X lam D A ℓ η n x₁ p₀ T ω₀ - xStar‖ ^ 2
+          ∂foPathLaw X hX.nonempty hX.isClosed hX.convex ℓ D L β ξ γ hStand
+            (measurable_D_of_isLocationScaleFamily hLS) lam hlam₀ hlam₁ A η n x₁ p₀ T) +
+        4 * η (T + 1) ^ 2 * σ ^ 2 / (1 + η (T + 1) * (ξ - 2 * γ * β)) :=
+  fo_oneStep_sq_dist_le_of_bias_step hX hStand hMix hSmooth hLS hxStar hα hlam₀ hlam₁ hx₁ hp₀ T
+    hη_pos hη_le
+    (fun ω₀ ↦ hVar.variance_le T ω₀
+      (foIter_mem hX.nonempty hX.isClosed hX.convex lam D A ℓ η n hx₁ p₀ T ω₀))
+    hbias
+
 /-- **Repaired Theorem 2 (`thm:fo_convergence`, algebraic epoch-length form)**:
 for constant step size `0 < η ≤ α / (4 * G^2)` and constant epoch length `n ≥ 1` satisfying
 `lam^n (β √(1 + ‖A‖^2) (W̄₁(p₀) + γ η L (1 + ‖A‖) / (1 - lam)^2) + ‖A‖ L) ≤ √(α η) σ`,
@@ -852,11 +889,11 @@ theorem fo_convergence_repaired [FiniteDimensional ℝ E] {X : Set E} {r R : ℝ
     {A : E →L[ℝ] Z} {L β ξ γ G H σ lam η_c : ℝ}
     (hStand : StandingAssumptions X ℓ D L β ξ γ) (hMix : IsMixtureDominant X ℓ D)
     (hSmooth : IsSmoothPerformativeRisk ℓ D G H) (hLS : IsLocationScaleFamily D P A)
-    (hVar : HasFiniteGradVariance X lam A ℓ σ) (hα : 0 < ξ - 2 * γ * β)
-    (hlam₀ : 0 ≤ lam) (hlam₁ : lam < 1) {x₁ : E} (hx₁ : x₁ ∈ X)
+    (hα : 0 < ξ - 2 * γ * β) (hlam₀ : 0 ≤ lam) (hlam₁ : lam < 1) {x₁ : E} (hx₁ : x₁ ∈ X)
     {p₀ : Measure Z} (hp₀ : IsFiniteFirstMomentProb p₀)
     (hη_pos : 0 < η_c) (hη_le : η_c ≤ (ξ - 2 * γ * β) / (4 * G ^ 2))
     {n_c : ℕ} (hn_pos : 1 ≤ n_c)
+    (hVar : HasFiniteGradVariance X lam D A ℓ (fun _ ↦ η_c) (fun _ ↦ n_c) x₁ p₀ σ)
     (hn_pow : lam ^ n_c * (β * Real.sqrt (1 + ‖A‖ ^ 2) *
       (maxWasserstein1 X D p₀ + γ * η_c * L * (1 + ‖A‖) / (1 - lam) ^ 2) + ‖A‖ * L) ≤
       Real.sqrt ((ξ - 2 * γ * β) * η_c) * σ) (T : ℕ) :
@@ -872,9 +909,9 @@ theorem fo_convergence_repaired [FiniteDimensional ℝ E] {X : Set E} {r R : ℝ
             (measurable_D_of_isLocationScaleFamily hLS) lam hlam₀ hlam₁.le A
             (fun _ ↦ η_c) (fun _ ↦ n_c) x₁ p₀ T) +
         4 * η_c ^ 2 * σ ^ 2 / (1 + η_c * (ξ - 2 * γ * β)) := by
-  refine fo_oneStep_sq_dist_le_of_bias hX hStand hMix hSmooth hLS hVar
+  refine fo_oneStep_sq_dist_le_of_bias hX hStand hMix hSmooth hLS
     (performativeOpt_isPerformativelyOptimal hX hStand hMix hα) hα hlam₀ hlam₁.le hx₁ hp₀
-    T hη_pos hη_le fun ω₀ ↦ ?_
+    hVar T hη_pos hη_le fun ω₀ ↦ ?_
   have hbias := norm_foExpectedGrad_sub_gradient_performativeRisk_le hX hStand hLS hlam₀ hlam₁
     (η := fun _ ↦ η_c) (ηMax := η_c) (fun _ _ ↦ by simp [abs_of_pos hη_pos])
     (fun _ _ ↦ hn_pos) hx₁ hp₀ T ω₀ (A := A)
@@ -915,11 +952,11 @@ theorem fo_convergence_repaired_of_log_epoch [FiniteDimensional ℝ E] {X : Set 
     {A : E →L[ℝ] Z} {L β ξ γ G H σ lam η_c : ℝ}
     (hStand : StandingAssumptions X ℓ D L β ξ γ) (hMix : IsMixtureDominant X ℓ D)
     (hSmooth : IsSmoothPerformativeRisk ℓ D G H) (hLS : IsLocationScaleFamily D P A)
-    (hVar : HasFiniteGradVariance X lam A ℓ σ) (hα : 0 < ξ - 2 * γ * β)
-    (hlam₀ : 0 < lam) (hlam₁ : lam < 1) {x₁ : E} (hx₁ : x₁ ∈ X)
+    (hα : 0 < ξ - 2 * γ * β) (hlam₀ : 0 < lam) (hlam₁ : lam < 1) {x₁ : E} (hx₁ : x₁ ∈ X)
     {p₀ : Measure Z} (hp₀ : IsFiniteFirstMomentProb p₀)
     (hη_pos : 0 < η_c) (hη_le : η_c ≤ (ξ - 2 * γ * β) / (4 * G ^ 2))
     {n_c : ℕ} (hn_pos : 1 ≤ n_c)
+    (hVar : HasFiniteGradVariance X lam D A ℓ (fun _ ↦ η_c) (fun _ ↦ n_c) x₁ p₀ σ)
     (hn_log : Real.log ((β * Real.sqrt (1 + ‖A‖ ^ 2) *
         (maxWasserstein1 X D p₀ + γ * η_c * L * (1 + ‖A‖) / (1 - lam) ^ 2) + ‖A‖ * L) /
         (Real.sqrt ((ξ - 2 * γ * β) * η_c) * σ)) /
@@ -944,8 +981,8 @@ theorem fo_convergence_repaired_of_log_epoch [FiniteDimensional ℝ E] {X : Set 
     have := hStand.beta_nonneg; have := hStand.gamma_pos; have := hStand.L_nonneg; positivity
   have hB : 0 < Real.sqrt ((ξ - 2 * γ * β) * η_c) * σ :=
     mul_pos (Real.sqrt_pos.mpr (mul_pos hα hη_pos)) hVar.sigma_pos
-  exact fo_convergence_repaired hX hStand hMix hSmooth hLS hVar hα (le_of_lt hlam₀) hlam₁ hx₁ hp₀
-    hη_pos hη_le hn_pos (pow_mul_le_of_log_div_log_le hlam₀ hlam₁ hC hB hn_log) T
+  exact fo_convergence_repaired hX hStand hMix hSmooth hLS hα (le_of_lt hlam₀) hlam₁ hx₁ hp₀
+    hη_pos hη_le hn_pos hVar (pow_mul_le_of_log_div_log_le hlam₀ hlam₁ hC hB hn_log) T
 
 end Convergence
 

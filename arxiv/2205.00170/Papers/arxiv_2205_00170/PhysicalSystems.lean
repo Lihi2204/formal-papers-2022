@@ -60,11 +60,11 @@ under standard Lean axioms on top of Mathlib, `TauCeti`, and `PaperLib`:
 ## Source correspondence
 
 - `Tomography_koopman_revision_submitted.tex`:
-  Section 2 (`\label{sec.2}`, lines 118–147).
+  Section 2 (*Mathematical description of physical systems*, lines 118–147).
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_00170
 
@@ -123,12 +123,12 @@ def timeDiffPropagator {X : Type*} (V : ℝ → X → X) (t s : ℝ) : X → X :
 
 /-- Definitional unfolding of `timeDiffPropagator`. -/
 lemma timeDiffPropagator_def {X : Type*} (V : ℝ → X → X) :
-    timeDiffPropagator V = fun t s ↦ V (t - s) := rfl
+    timeDiffPropagator V = fun t s ↦ V (t - s) := by rfl
 
 /-- Pointwise evaluation of `timeDiffPropagator`. -/
 @[simp, grind =]
 lemma timeDiffPropagator_apply {X : Type*} (V : ℝ → X → X) (t s : ℝ) (x : X) :
-    timeDiffPropagator V t s x = V (t - s) x := rfl
+    timeDiffPropagator V t s x = V (t - s) x := by rfl
 
 /-- Specialization of a one-parameter group `V` to `timeDiffPropagator V` yields a consistent
 two-parameter propagator. -/
@@ -150,7 +150,7 @@ noncomputable def classicalStatMap {M : Type*} [MeasurableSpace M]
 
 /-- Definitional unfolding of `classicalStatMap`. -/
 lemma classicalStatMap_def {M : Type*} [MeasurableSpace M]
-    (ν : ProbabilityMeasure M) (f : M → ℝ) : classicalStatMap ν f = ν.map f := rfl
+    (ν : ProbabilityMeasure M) (f : M → ℝ) : classicalStatMap ν f = ν.map f := by rfl
 
 /-- Underlying measure coercion of `classicalStatMap`. -/
 @[simp, grind =]
@@ -183,13 +183,13 @@ noncomputable def koopmanOp {M : Type*} [MeasurableSpace M] {μ : Measure M}
 /-- Definitional unfolding of `koopmanOp`. -/
 lemma koopmanOp_def {M : Type*} [MeasurableSpace M] {μ : Measure M}
     (φ : M → M) (hφ : MeasurePreserving φ μ μ) :
-    koopmanOp φ hφ = Lp.compMeasurePreservingₗᵢ ℂ φ hφ := rfl
+    koopmanOp φ hφ = Lp.compMeasurePreservingₗᵢ ℂ φ hφ := by rfl
 
 /-- Evaluation of `koopmanOp` via `Lp.compMeasurePreserving`. -/
 @[simp, grind =]
 lemma koopmanOp_apply {M : Type*} [MeasurableSpace M] {μ : Measure M}
     (φ : M → M) (hφ : MeasurePreserving φ μ μ) (ψ : Lp ℂ 2 μ) :
-    koopmanOp φ hφ ψ = Lp.compMeasurePreserving φ hφ ψ := rfl
+    koopmanOp φ hφ ψ = Lp.compMeasurePreserving φ hφ ψ := by rfl
 
 /-- Almost-everywhere pointwise action `(koopmanOp φ hφ ψ) y = ψ (φ y)`. -/
 theorem coeFn_koopmanOp {M : Type*} [MeasurableSpace M] {μ : Measure M}
@@ -216,7 +216,7 @@ noncomputable def koopmanCLM {M : Type*} [MeasurableSpace M] {μ : Measure M}
 @[simp, grind =]
 lemma koopmanCLM_apply {M : Type*} [MeasurableSpace M] {μ : Measure M}
     (φ : M → M) (hφ : MeasurePreserving φ μ μ) (ψ : Lp ℂ 2 μ) :
-    koopmanCLM φ hφ ψ = koopmanOp φ hφ ψ := rfl
+    koopmanCLM φ hφ ψ = koopmanOp φ hφ ψ := by rfl
 
 /-- Contravariant composition law `koopmanCLM (φ₁ ∘ φ₂) = koopmanCLM φ₂ ∘L koopmanCLM φ₁`. -/
 theorem koopmanCLM_comp {M : Type*} [MeasurableSpace M] {μ : Measure M}
@@ -297,7 +297,7 @@ lemma rayExpectation_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
     (A : H →ₗ[ℂ] H) (ψ : H) :
     rayExpectation A ψ = by
       classical
-      exact if ψ = 0 then 0 else QuantumInformation.expectationValue A ψ / ‖ψ‖ ^ 2 :=
+      exact if ψ = 0 then 0 else QuantumInformation.expectationValue A ψ / ‖ψ‖ ^ 2 := by
   rfl
 
 /-- Evaluation of `rayExpectation` on a nonzero vector `ψ ≠ 0`. -/
@@ -355,7 +355,7 @@ noncomputable def pureStateDensity {H : Type*} [NormedAddCommGroup H]
 /-- Definitional unfolding of `pureStateDensity`. -/
 lemma pureStateDensity_def {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] (ψ : H) :
-    pureStateDensity ψ = (InnerProductSpace.rankOne ℂ ψ ψ : H →ₗ[ℂ] H) := rfl
+    pureStateDensity ψ = (InnerProductSpace.rankOne ℂ ψ ψ : H →ₗ[ℂ] H) := by rfl
 
 /-- Every normalized state `ψ` induces a density operator `pureStateDensity ψ`. -/
 theorem isDensityOperator_pureStateDensity {H : Type*} [NormedAddCommGroup H]
@@ -405,12 +405,12 @@ noncomputable def jordanProd {A : Type*} [Ring A] [Module ℂ A] (a b : A) : A :
 
 /-- Definitional unfolding of `jordanProd`. -/
 lemma jordanProd_def {A : Type*} [Ring A] [Module ℂ A] (a b : A) :
-    jordanProd a b = (1 / 2 : ℂ) • (a * b + b * a) := rfl
+    jordanProd a b = (1 / 2 : ℂ) • (a * b + b * a) := by rfl
 
 /-- Evaluation lemma for `jordanProd`. -/
 @[simp, grind =]
 lemma jordanProd_apply {A : Type*} [Ring A] [Module ℂ A] (a b : A) :
-    jordanProd a b = (1 / 2 : ℂ) • (a * b + b * a) := rfl
+    jordanProd a b = (1 / 2 : ℂ) • (a * b + b * a) := by rfl
 
 /-- Self-adjoint observables in a unital $C^*$-algebra are closed under real linear
 combinations. -/
@@ -479,12 +479,12 @@ def innerAut {A : Type*} [Monoid A] [StarMul A] (u : unitary A) (a : A) : A :=
 
 /-- Definitional unfolding of `innerAut`. -/
 lemma innerAut_def {A : Type*} [Monoid A] [StarMul A] (u : unitary A) (a : A) :
-    innerAut u a = (u : A) * a * star (u : A) := rfl
+    innerAut u a = (u : A) * a * star (u : A) := by rfl
 
 /-- Evaluation lemma for `innerAut`. -/
 @[simp, grind =]
 lemma innerAut_apply {A : Type*} [Monoid A] [StarMul A] (u : unitary A) (a : A) :
-    innerAut u a = (u : A) * a * star (u : A) := rfl
+    innerAut u a = (u : A) * a * star (u : A) := by rfl
 
 /-- The identity unitary induces `innerAut 1 a = a`. -/
 lemma innerAut_one {A : Type*} [Monoid A] [StarMul A] (a : A) :
@@ -517,5 +517,9 @@ theorem innerAut_isEvolutionPropagator {A : Type*} [CStarAlgebra A]
       ext a; dsimp only [Function.comp_apply]; rw [hadd, innerAut_mul]⟩
 
 end HeisenbergPicture
+
+attribute [nolint defsWithUnderscore] IsEvolutionPropagator IsForwardPropagator IsOneParamEvolution
+  classicalStatMap innerAut jordanProd koopmanCLM koopmanFlowUnitary koopmanOp
+  pureStateDensity rayExpectation timeDiffPropagator
 
 end Papers.arxiv_2205_00170

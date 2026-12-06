@@ -65,40 +65,44 @@ descent stability, and compiled-source notation discrepancies in Section 2.
 
 Anchored to `main.tex`:
 
--  and : `Papers.arxiv_2203_16438.plantOutputLag`,
-  `Papers.arxiv_2203_16438.plantInputLag`, `Papers.arxiv_2203_16438.plantRegressor`,
-  `Papers.arxiv_2203_16438.plantParam`, `Papers.arxiv_2203_16438.plant_eq_inner_plantRegressor`,
+- **Discrete-time nonlinear plant model**: `Eqs. (1)–(2)` (`main.tex:112-121`):
+  `Papers.arxiv_2203_16438.plantOutputLag`, `Papers.arxiv_2203_16438.plantInputLag`,
+  `Papers.arxiv_2203_16438.plantRegressor`, `Papers.arxiv_2203_16438.plantParam`,
+  `Papers.arxiv_2203_16438.plant_eq_inner_plantRegressor`,
   and `Papers.arxiv_2203_16438.memℓp_infty_plantRegressor_of_bibo`.
-- , , and :
-  `Papers.arxiv_2203_16438.linearOutput`, `Papers.arxiv_2203_16438.outputEstimate`,
-  `Papers.arxiv_2203_16438.paramError`, `Papers.arxiv_2203_16438.predError`,
-  `Papers.arxiv_2203_16438.sqLoss`, `Papers.arxiv_2203_16438.sqLossGrad`, and
-  `Papers.arxiv_2203_16438.hasFDerivAt_sqLoss`.
-- : `Papers.arxiv_2203_16438.ngdStep`, `Papers.arxiv_2203_16438.ngdTrajectory`,
+- **Linear regression, prediction error, squared loss, and gradient**: `Eqs. (3)–(5)`
+  (`main.tex:122-137`): `Papers.arxiv_2203_16438.linearOutput`,
+  `Papers.arxiv_2203_16438.outputEstimate`, `Papers.arxiv_2203_16438.paramError`,
+  `Papers.arxiv_2203_16438.predError`, `Papers.arxiv_2203_16438.sqLoss`,
+  `Papers.arxiv_2203_16438.sqLossGrad`, and `Papers.arxiv_2203_16438.hasFDerivAt_sqLoss`.
+- **Normalized gradient descent**: `Eq. (6)` (`main.tex:139-143`):
+  `Papers.arxiv_2203_16438.ngdStep`, `Papers.arxiv_2203_16438.ngdTrajectory`,
   `Papers.arxiv_2203_16438.ngdStep_norm_sq_sub`, `Papers.arxiv_2203_16438.ngdStep_norm_sq_le`,
   and `Papers.arxiv_2203_16438.ngdTrajectory_memℓp_infty`.
--  and : `Optimization.IsPersistentlyExciting` (repaired window
-  summand `|⟪φ i, w⟫_ℝ|`), contrasted with the literal printed condition
-  `Papers.arxiv_2203_16438.errataBrokenPe`.
--  and : standard `Memℓp` membership (`Memℓp · ∞`).
+- **Persistent excitation**: `Definition 2.1` / `Eq. (7)` (`main.tex:145-152`):
+  `Optimization.IsPersistentlyExciting` (repaired window summand `|⟪φ i, w⟫_ℝ|`), contrasted with
+  the literal printed condition `Papers.arxiv_2203_16438.errataBrokenPe`.
+- **Sequence spaces**: `Definition 2.2` / `Eqs. (8)–(9)` (`main.tex:153-164`): standard `Memℓp`
+  membership (`Memℓp · ∞`).
 
 ## Formalization Notes
 
-1. In –,  writes `-∑_{i=1}^n a_i^* y_{k-i}` while the
-   accompanying parameter vector below  lists `+a_1^*, ..., +a_n^*` rather than
+1. In `Eqs. (1)–(2)` (`main.tex:112-121`), `Eq. (1)` writes `-∑_{i=1}^n a_i^* y_{k-i}` while the
+   accompanying parameter vector below `Eq. (2)` lists `+a_1^*, ..., +a_n^*` rather than
    `-a_1^*, ..., -a_n^*` (and writes `c_\ell^*` for the last entry `c_p^*`).
    `Papers.arxiv_2203_16438.plantParam` negates the `a` block to make `y_k = ⟪φ_k, θ^*⟫` hold,
    while `Papers.arxiv_2203_16438.errata_plant_sign_discrepancy` exhibits the sign mismatch
    against `Papers.arxiv_2203_16438.errataPlantParam`.
-2. In , the summand is printed as `‖\phi_k^\top w‖` with index
-   `k` instead of the summation index `i` (and on `ℝ^n` instead of the regressor dimension
-   `n + m + p`). `Papers.arxiv_2203_16438.not_errataBrokenPe_of_two_orthonormal` proves that the
-   literal `φ_k`-indexed inequality `Papers.arxiv_2203_16438.errataBrokenPe` is unsatisfiable in
-   every inner product space admitting two orthonormal vectors.
-3. In , the printed $\ell_p$ norm symbol reads `‖ξ‖_∞` instead of `‖ξ‖_p`.
+2. In `Definition 2.1` / `Eq. (7)` (`main.tex:145-152`), the summand is printed as `‖\phi_k^\top w‖`
+   with index `k` instead of the summation index `i` (and on `ℝ^n` instead of the regressor
+   dimension `n + m + p`). `Papers.arxiv_2203_16438.not_errataBrokenPe_of_two_orthonormal` proves
+   that the literal `φ_k`-indexed inequality `Papers.arxiv_2203_16438.errataBrokenPe` is
+   unsatisfiable in every inner product space admitting two orthonormal vectors.
+3. In `Definition 2.2` / `Eq. (8)` (`main.tex:153-158`), the printed `\ell_p` norm symbol reads
+   `‖ξ‖_∞` instead of `‖ξ‖_p`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace ENNReal
 
@@ -110,37 +114,40 @@ section PlantModel
 
 /-- Output lag vector `z_{k-1} = [y_{k-1}, ..., y_{k-n}]ᵀ` in `EuclideanSpace ℝ (Fin n)`
 collecting the `n` past plant outputs preceding step `k : ℤ`. -/
+@[nolint defsWithUnderscore]
 def plantOutputLag {n : ℕ} (y : ℤ → ℝ) (k : ℤ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i : Fin n ↦ y (k - ((i : ℕ) + 1 : ℤ))
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.plantOutputLag`. -/
 theorem plantOutputLag_def {n : ℕ} (y : ℤ → ℝ) (k : ℤ) :
-    plantOutputLag y k = WithLp.toLp 2 fun i : Fin n ↦ y (k - ((i : ℕ) + 1 : ℤ)) :=
+    plantOutputLag y k = WithLp.toLp 2 fun i : Fin n ↦ y (k - ((i : ℕ) + 1 : ℤ)) := by
   rfl
 
 @[simp, grind =]
 theorem plantOutputLag_apply {n : ℕ} (y : ℤ → ℝ) (k : ℤ) (i : Fin n) :
-    plantOutputLag y k i = y (k - ((i : ℕ) + 1 : ℤ)) :=
+    plantOutputLag y k i = y (k - ((i : ℕ) + 1 : ℤ)) := by
   rfl
 
 /-- Delayed input lag vector `v_{k-d-1} = [u_{k-1-d}, ..., u_{k-m-d}]ᵀ` in
 `EuclideanSpace ℝ (Fin m)` with known time-delay `d : ℕ`. -/
+@[nolint defsWithUnderscore]
 def plantInputLag {m : ℕ} (d : ℕ) (u : ℤ → ℝ) (k : ℤ) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 fun j : Fin m ↦ u (k - ((j : ℕ) + 1 : ℤ) - (d : ℤ))
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.plantInputLag`. -/
 theorem plantInputLag_def {m : ℕ} (d : ℕ) (u : ℤ → ℝ) (k : ℤ) :
-    plantInputLag d u k = WithLp.toLp 2 fun j : Fin m ↦ u (k - ((j : ℕ) + 1 : ℤ) - (d : ℤ)) :=
+    plantInputLag d u k = WithLp.toLp 2 fun j : Fin m ↦ u (k - ((j : ℕ) + 1 : ℤ) - (d : ℤ)) := by
   rfl
 
 @[simp, grind =]
 theorem plantInputLag_apply {m : ℕ} (d : ℕ) (u : ℤ → ℝ) (k : ℤ) (j : Fin m) :
-    plantInputLag d u k j = u (k - ((j : ℕ) + 1 : ℤ) - (d : ℤ)) :=
+    plantInputLag d u k j = u (k - ((j : ℕ) + 1 : ℤ) - (d : ℤ)) := by
   rfl
 
 /-- Combined plant regressor `φ_k ∈ EuclideanSpace ℝ (Fin (n + m + p))` concatenating
 `plantOutputLag y k`, `plantInputLag d u k`, and the nonlinear feature values
 `f l (plantOutputLag y k) (plantInputLag d u k)`. -/
+@[nolint defsWithUnderscore]
 def plantRegressor {n m p : ℕ} (d : ℕ)
     (f : Fin p → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → ℝ)
     (y u : ℤ → ℝ) (k : ℕ) : EuclideanSpace ℝ (Fin (n + m + p)) :=
@@ -162,7 +169,7 @@ theorem plantRegressor_def {n m p : ℕ} (d : ℕ)
       else if h2 : (i : ℕ) < n + m then
         plantInputLag (m := m) d u k (⟨(i : ℕ) - n, by omega⟩ : Fin m)
       else
-        f (⟨(i : ℕ) - (n + m), by omega⟩ : Fin p) (plantOutputLag y k) (plantInputLag d u k) :=
+        f (⟨(i : ℕ) - (n + m), by omega⟩ : Fin p) (plantOutputLag y k) (plantInputLag d u k) := by
   rfl
 
 @[simp, grind =]
@@ -175,12 +182,13 @@ theorem plantRegressor_apply {n m p : ℕ} (d : ℕ)
       else if h2 : (i : ℕ) < n + m then
         plantInputLag (m := m) d u k (⟨(i : ℕ) - n, by omega⟩ : Fin m)
       else
-        f (⟨(i : ℕ) - (n + m), by omega⟩ : Fin p) (plantOutputLag y k) (plantInputLag d u k) :=
+        f (⟨(i : ℕ) - (n + m), by omega⟩ : Fin p) (plantOutputLag y k) (plantInputLag d u k) := by
   rfl
 
 /-- Plant parameter vector `θ^* ∈ EuclideanSpace ℝ (Fin (n + m + p))` carrying `-a i` on the
 output-lag coordinates, `b j` on the input-lag coordinates, and `c l` on the nonlinear feature
 coordinates so that the plant model matches the inner-product linear regression. -/
+@[nolint defsWithUnderscore]
 def plantParam {n m p : ℕ} (a : Fin n → ℝ) (b : Fin m → ℝ) (c : Fin p → ℝ) :
     EuclideanSpace ℝ (Fin (n + m + p)) :=
   WithLp.toLp 2 fun i : Fin (n + m + p) ↦
@@ -193,7 +201,7 @@ theorem plantParam_def {n m p : ℕ} (a : Fin n → ℝ) (b : Fin m → ℝ) (c 
     plantParam a b c = WithLp.toLp 2 fun i : Fin (n + m + p) ↦
       if h1 : (i : ℕ) < n then -a ⟨i, h1⟩
       else if h2 : (i : ℕ) < n + m then b ⟨(i : ℕ) - n, by omega⟩
-      else c ⟨(i : ℕ) - (n + m), by omega⟩ :=
+      else c ⟨(i : ℕ) - (n + m), by omega⟩ := by
   rfl
 
 @[simp, grind =]
@@ -202,11 +210,12 @@ theorem plantParam_apply {n m p : ℕ} (a : Fin n → ℝ) (b : Fin m → ℝ) (
     plantParam a b c i =
       if h1 : (i : ℕ) < n then -a ⟨i, h1⟩
       else if h2 : (i : ℕ) < n + m then b ⟨(i : ℕ) - n, by omega⟩
-      else c ⟨(i : ℕ) - (n + m), by omega⟩ :=
+      else c ⟨(i : ℕ) - (n + m), by omega⟩ := by
   rfl
 
 /-- Unnegated plant parameter vector `[a, b, c]ᵀ` matching the literal printed sign convention
 in the linear-regression parameter list of the source text. -/
+@[nolint defsWithUnderscore]
 def errataPlantParam {n m p : ℕ} (a : Fin n → ℝ) (b : Fin m → ℝ) (c : Fin p → ℝ) :
     EuclideanSpace ℝ (Fin (n + m + p)) :=
   WithLp.toLp 2 fun i : Fin (n + m + p) ↦
@@ -219,7 +228,7 @@ theorem errataPlantParam_def {n m p : ℕ} (a : Fin n → ℝ) (b : Fin m → �
     errataPlantParam a b c = WithLp.toLp 2 fun i : Fin (n + m + p) ↦
       if h1 : (i : ℕ) < n then a ⟨i, h1⟩
       else if h2 : (i : ℕ) < n + m then b ⟨(i : ℕ) - n, by omega⟩
-      else c ⟨(i : ℕ) - (n + m), by omega⟩ :=
+      else c ⟨(i : ℕ) - (n + m), by omega⟩ := by
   rfl
 
 @[simp, grind =]
@@ -228,7 +237,7 @@ theorem errataPlantParam_apply {n m p : ℕ} (a : Fin n → ℝ) (b : Fin m → 
     errataPlantParam a b c i =
       if h1 : (i : ℕ) < n then a ⟨i, h1⟩
       else if h2 : (i : ℕ) < n + m then b ⟨(i : ℕ) - n, by omega⟩
-      else c ⟨(i : ℕ) - (n + m), by omega⟩ :=
+      else c ⟨(i : ℕ) - (n + m), by omega⟩ := by
   rfl
 
 private lemma sum_univ_three_blocks {n m p : ℕ} (g : Fin (n + m + p) → ℝ) :
@@ -432,61 +441,65 @@ section LossAndGradient
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- True plant output `y_k = ⟪φ k, θ^*⟫_ℝ` in the linear-regression parameterization. -/
+@[nolint defsWithUnderscore]
 def linearOutput (φ : ℕ → E) (θstar : E) (k : ℕ) : ℝ :=
   ⟪φ k, θstar⟫_ℝ
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.linearOutput`. -/
 theorem linearOutput_def (φ : ℕ → E) (θstar : E) (k : ℕ) :
-    linearOutput φ θstar k = ⟪φ k, θstar⟫_ℝ :=
+    linearOutput φ θstar k = ⟪φ k, θstar⟫_ℝ := by
   rfl
 
 @[simp, grind =]
 theorem linearOutput_apply (φ : ℕ → E) (θstar : E) (k : ℕ) :
-    linearOutput φ θstar k = ⟪φ k, θstar⟫_ℝ :=
+    linearOutput φ θstar k = ⟪φ k, θstar⟫_ℝ := by
   rfl
 
 /-- Estimator output `ŷ_k = ⟪φ k, θ k⟫_ℝ` at step `k`. -/
+@[nolint defsWithUnderscore]
 def outputEstimate (φ : ℕ → E) (θ : ℕ → E) (k : ℕ) : ℝ :=
   ⟪φ k, θ k⟫_ℝ
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.outputEstimate`. -/
 theorem outputEstimate_def (φ : ℕ → E) (θ : ℕ → E) (k : ℕ) :
-    outputEstimate φ θ k = ⟪φ k, θ k⟫_ℝ :=
+    outputEstimate φ θ k = ⟪φ k, θ k⟫_ℝ := by
   rfl
 
 @[simp, grind =]
 theorem outputEstimate_apply (φ : ℕ → E) (θ : ℕ → E) (k : ℕ) :
-    outputEstimate φ θ k = ⟪φ k, θ k⟫_ℝ :=
+    outputEstimate φ θ k = ⟪φ k, θ k⟫_ℝ := by
   rfl
 
 /-- Parameter estimation error `θ̃_k = θ k - θstar` at step `k`. -/
+@[nolint defsWithUnderscore]
 def paramError (θstar : E) (θ : ℕ → E) (k : ℕ) : E :=
   θ k - θstar
 
 omit [InnerProductSpace ℝ E] in
 /-- Definitional equality for `Papers.arxiv_2203_16438.paramError`. -/
 theorem paramError_def (θstar : E) (θ : ℕ → E) (k : ℕ) :
-    paramError θstar θ k = θ k - θstar :=
+    paramError θstar θ k = θ k - θstar := by
   rfl
 
 omit [InnerProductSpace ℝ E] in
 @[simp, grind =]
 theorem paramError_apply (θstar : E) (θ : ℕ → E) (k : ℕ) :
-    paramError θstar θ k = θ k - θstar :=
+    paramError θstar θ k = θ k - θstar := by
   rfl
 
 /-- Output prediction error `e_{y,k}(θ) = ⟪φ k, θ - θstar⟫_ℝ` at step `k`. -/
+@[nolint defsWithUnderscore]
 def predError (φ : ℕ → E) (θstar θ : E) (k : ℕ) : ℝ :=
   ⟪φ k, θ - θstar⟫_ℝ
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.predError`. -/
 theorem predError_def (φ : ℕ → E) (θstar θ : E) (k : ℕ) :
-    predError φ θstar θ k = ⟪φ k, θ - θstar⟫_ℝ :=
+    predError φ θstar θ k = ⟪φ k, θ - θstar⟫_ℝ := by
   rfl
 
 @[simp, grind =]
 theorem predError_apply (φ : ℕ → E) (θstar θ : E) (k : ℕ) :
-    predError φ θstar θ k = ⟪φ k, θ - θstar⟫_ℝ :=
+    predError φ θstar θ k = ⟪φ k, θ - θstar⟫_ℝ := by
   rfl
 
 /-- Output difference identity `⟪φ k, θ⟫_ℝ - ⟪φ k, θstar⟫_ℝ = predError φ θstar θ k`. -/
@@ -495,17 +508,18 @@ theorem predError_eq_sub (φ : ℕ → E) (θstar θ : E) (k : ℕ) :
   rw [predError_apply, inner_sub_right]
 
 /-- Instantaneous squared prediction loss `L_k(θ) = (1 / 2) * predError φ θstar θ k ^ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sqLoss (φ : ℕ → E) (θstar : E) (k : ℕ) (θ : E) : ℝ :=
   (1 / 2 : ℝ) * predError φ θstar θ k ^ 2
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.sqLoss`. -/
 theorem sqLoss_def (φ : ℕ → E) (θstar : E) (k : ℕ) (θ : E) :
-    sqLoss φ θstar k θ = (1 / 2 : ℝ) * predError φ θstar θ k ^ 2 :=
+    sqLoss φ θstar k θ = (1 / 2 : ℝ) * predError φ θstar θ k ^ 2 := by
   rfl
 
 @[simp, grind =]
 theorem sqLoss_apply (φ : ℕ → E) (θstar : E) (k : ℕ) (θ : E) :
-    sqLoss φ θstar k θ = (1 / 2 : ℝ) * predError φ θstar θ k ^ 2 :=
+    sqLoss φ θstar k θ = (1 / 2 : ℝ) * predError φ θstar θ k ^ 2 := by
   rfl
 
 /-- Nonnegativity of `Papers.arxiv_2203_16438.sqLoss`. -/
@@ -515,17 +529,18 @@ theorem sqLoss_nonneg (φ : ℕ → E) (θstar : E) (k : ℕ) (θ : E) :
   positivity
 
 /-- Gradient `∇ L_k(θ) = predError φ θstar θ k • φ k` of the instantaneous squared loss. -/
+@[nolint defsWithUnderscore]
 def sqLossGrad (φ : ℕ → E) (θstar : E) (k : ℕ) (θ : E) : E :=
   predError φ θstar θ k • φ k
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.sqLossGrad`. -/
 theorem sqLossGrad_def (φ : ℕ → E) (θstar : E) (k : ℕ) (θ : E) :
-    sqLossGrad φ θstar k θ = predError φ θstar θ k • φ k :=
+    sqLossGrad φ θstar k θ = predError φ θstar θ k • φ k := by
   rfl
 
 @[simp, grind =]
 theorem sqLossGrad_apply (φ : ℕ → E) (θstar : E) (k : ℕ) (θ : E) :
-    sqLossGrad φ θstar k θ = predError φ θstar θ k • φ k :=
+    sqLossGrad φ θstar k θ = predError φ θstar θ k • φ k := by
   rfl
 
 /-- Inner product of the parameter error `θ - θstar` with `sqLossGrad φ θstar k θ` equals the
@@ -572,36 +587,38 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- One step of the normalized gradient descent (NGD) update
 `θ - (α / normalizingSignal φ k) • sqLossGrad φ θstar k θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ngdStep (φ : ℕ → E) (θstar : E) (α : ℝ) (k : ℕ) (θ : E) : E :=
   θ - (α / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θ
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.ngdStep`. -/
 theorem ngdStep_def (φ : ℕ → E) (θstar : E) (α : ℝ) (k : ℕ) (θ : E) :
     ngdStep φ θstar α k θ =
-      θ - (α / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θ :=
+      θ - (α / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θ := by
   rfl
 
 @[simp, grind =]
 theorem ngdStep_apply (φ : ℕ → E) (θstar : E) (α : ℝ) (k : ℕ) (θ : E) :
     ngdStep φ θstar α k θ =
-      θ - (α / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θ :=
+      θ - (α / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θ := by
   rfl
 
 /-- Parameter trajectory generated by iterating `Papers.arxiv_2203_16438.ngdStep` from `θ₀ : E`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def ngdTrajectory (φ : ℕ → E) (θstar : E) (α : ℝ) (θ₀ : E) : ℕ → E
   | 0 => θ₀
   | k + 1 => ngdStep φ θstar α k (ngdTrajectory φ θstar α θ₀ k)
 
 @[simp, grind =]
 theorem ngdTrajectory_zero (φ : ℕ → E) (θstar : E) (α : ℝ) (θ₀ : E) :
-    ngdTrajectory φ θstar α θ₀ 0 = θ₀ :=
+    ngdTrajectory φ θstar α θ₀ 0 = θ₀ := by
   rfl
 
 @[simp, grind =]
 theorem ngdTrajectory_succ (φ : ℕ → E) (θstar : E) (α : ℝ) (θ₀ : E) (k : ℕ) :
     ngdTrajectory φ θstar α θ₀ (k + 1) =
-      ngdStep φ θstar α k (ngdTrajectory φ θstar α θ₀ k) :=
+      ngdStep φ θstar α k (ngdTrajectory φ θstar α θ₀ k) := by
   rfl
 
 /-- Exact one-step squared-norm variation of the parameter error under
@@ -662,6 +679,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Literal printed persistent-excitation predicate with the regressor evaluated at the window
 endpoint `k` (`|⟪φ k, w⟫_ℝ|`) rather than the summation variable `i` (`|⟪φ i, w⟫_ℝ|`). -/
+@[nolint defsWithUnderscore]
 def errataBrokenPe (φ : ℕ → E) (ΔT : ℕ) (ε : ℝ) : Prop :=
   0 < ΔT ∧ 0 < ε ∧ ∀ (k : ℕ) (w : E), ΔT ≤ k → ‖w‖ = 1 →
     ε ≤ (1 / (ΔT : ℝ)) * ∑ _i ∈ Finset.Ico (k - ΔT) k, |⟪φ k, w⟫_ℝ|
@@ -669,14 +687,14 @@ def errataBrokenPe (φ : ℕ → E) (ΔT : ℕ) (ε : ℝ) : Prop :=
 /-- Definitional equality for `Papers.arxiv_2203_16438.errataBrokenPe`. -/
 theorem errataBrokenPe_def (φ : ℕ → E) (ΔT : ℕ) (ε : ℝ) :
     errataBrokenPe φ ΔT ε = (0 < ΔT ∧ 0 < ε ∧ ∀ (k : ℕ) (w : E), ΔT ≤ k → ‖w‖ = 1 →
-      ε ≤ (1 / (ΔT : ℝ)) * ∑ _i ∈ Finset.Ico (k - ΔT) k, |⟪φ k, w⟫_ℝ|) :=
+      ε ≤ (1 / (ΔT : ℝ)) * ∑ _i ∈ Finset.Ico (k - ΔT) k, |⟪φ k, w⟫_ℝ|) := by
   rfl
 
 @[simp, grind =]
 theorem errataBrokenPe_iff {φ : ℕ → E} {ΔT : ℕ} {ε : ℝ} :
     errataBrokenPe φ ΔT ε ↔ 0 < ΔT ∧ 0 < ε ∧ ∀ (k : ℕ) (w : E), ΔT ≤ k → ‖w‖ = 1 →
-      ε ≤ (1 / (ΔT : ℝ)) * ∑ _i ∈ Finset.Ico (k - ΔT) k, |⟪φ k, w⟫_ℝ| :=
-  Iff.rfl
+      ε ≤ (1 / (ΔT : ℝ)) * ∑ _i ∈ Finset.Ico (k - ΔT) k, |⟪φ k, w⟫_ℝ| := by
+  rfl
 
 /-- Unsatisfiability of the literal `φ_k`-indexed condition
 `Papers.arxiv_2203_16438.errataBrokenPe` in every inner product space `E` containing two

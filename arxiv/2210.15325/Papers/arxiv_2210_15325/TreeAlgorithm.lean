@@ -78,8 +78,7 @@ def activeGraph {n : ℕ} (s : TreeGpackState n) :
 @[simp, grind =]
 theorem activeGraph_adj {n : ℕ} (s : TreeGpackState n)
     {a b : {v : Fin n // s.alive v = true}} :
-    (activeGraph s).Adj a b ↔ a ≠ b ∧ (b.1 ∈ s.nbrs a.1 ∧ a.1 ∈ s.nbrs b.1) :=
-  Iff.rfl
+    (activeGraph s).Adj a b ↔ a ≠ b ∧ (b.1 ∈ s.nbrs a.1 ∧ a.1 ∈ s.nbrs b.1) := by rfl
 
 /-- Single pass over vertex list `vs` counting leaf neighbors in `A.adj`. -/
 def initLeafCntFold {n : ℕ} (A : AdjListGraph n) :

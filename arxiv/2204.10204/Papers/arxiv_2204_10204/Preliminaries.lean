@@ -48,15 +48,15 @@ Section 2 errata.
 ## Source correspondence
 
 Corresponds to `Introduction.tex` (Section 2):
-* Fine–Wilf periodicity (`Introduction.tex:87-90`, ) — `fine_wilf_period`,
+* Fine–Wilf periodicity (`Introduction.tex:87-90`, Lemma 1) — `fine_wilf_period`,
   `fine_wilf_period_sharp`.
-* Two-word Lyndon–Schützenberger (`Introduction.tex:92-95`, ) —
+* Two-word Lyndon–Schützenberger (`Introduction.tex:92-95`, Lemma 2) —
   `lyndon_schutzenberger_two`, `lyndon_schutzenberger_two_nonempty`.
-* Three-word Lyndon–Schützenberger (`Introduction.tex:97-101`, ) —
+* Three-word Lyndon–Schützenberger (`Introduction.tex:97-101`, Lemma 3) —
   `three_words_nil_x_counterexample`, `three_words_pos_exp_counterexample`,
   `lyndon_schutzenberger_three`, `lyndon_schutzenberger_three_pos_of_length_lt`.
 * Connected cyclomatic number and Berge's cycle bound (`Introduction.tex:111-118`,
-  ) — `cyclomaticNumber_eq_ncard_int`, `cyclomaticNumber_eq_ncard`,
+  Lemma 4) — `cyclomaticNumber_eq_ncard_int`, `cyclomaticNumber_eq_ncard`,
   `unsigned_cycle_vector_exceeds_cyclomaticNumber`,
   `unsigned_cycle_vector_exceeds_cyclomaticNumber_simple`,
   `fintype_card_le_cyclomaticNumber_of_closedWalk`,

@@ -55,12 +55,10 @@ subset water-filling formulas of `arXiv:2206.10211v1`.
 ## Source correspondence
 
 Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
-- `\label{sec:game-model}`, Lemma 1 (`\label{eq:wf}`, `\label{eq:Nash}`):
+- Section 3, Lemma 1 (`arxiv.tex:205–237`, Eqs. (5)–(6)):
   `isBestResponseOn_mac_iff_waterfilling`, `lemma_ne_eq_waterfilling`,
   `isMacWaterfilling_imp_ne`, `isNashEquilibriumOn_mac_iff_waterfilling`.
-- `\label{sec:opt}` & Appendix `\label{proof:opt}` (`\label{eq:util_opt}`, `\label{eq:util_unk}`,
-  `\label{eq:util_rn}`, `\label{eq:util_rnn}`, `\label{eq:util_ub}`, `\label{eq:inequn}`,
-  `\label{eq:proof_util_1}`, `\label{eq:proof_util_2}`):
+- Section 4 & Appendix (`arxiv.tex:245–277, 743–789`, Eqs. (8), (12), (15), (18)):
   `sum_rate_chain_rule`, `sum_achievable_rate_le_sic`, `pointwise_mac_rate_le_sic`,
   `macUtility_le_sic_bound`, `socialWelfare_le_sum_rate_capacity`.
 - Phase C.1 utility expression: `isSubsetWaterfilling_iff_isMaxOn`,

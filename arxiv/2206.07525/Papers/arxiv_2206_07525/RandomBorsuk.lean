@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Coordinate
 
 Formalization under standard Lean axioms of the probabilistic `N`-antipodal-pair construction in
 Maya Sankar, *Homotopy and the Homomorphism Threshold of Odd Cycles* (`arXiv:2206.07525v1`), §5
-(lines 887–897, part of `\label{cor:bound-dhom}`): sampling `N = M + 1` points `ω₀, …, ω_M`
+(lines 887–897, part of Corollary 5.8): sampling `N = M + 1` points `ω₀, …, ω_M`
 independently and uniformly on `Sphere n` and forming `V = {ω₀, -ω₀, …, ω_M, -ω_M}` yields, for
 large `M`, a `δ`-approximation `(borsukGraph n ε).induce V` of order `2 * (M + 1)` with minimum
 degree at least `(1 - δ) * capMeasure n ε * |V|` (`exists_isBorsukApproxSet_minDegree_ge`,
@@ -33,8 +33,7 @@ degree at least `(1 - δ) * capMeasure n ε * |V|` (`exists_isBorsukApproxSet_mi
 
 ## Source correspondence
 
-* `main.tex`, Section 5 (proof of Corollary 5.8,
-  `\label{cor:bound-dhom}`, lines 887–897): `randomAntipodalSet`, `doubleCap`,
+* `main.tex`, Section 5 (proof of Corollary 5.8, lines 887–897): `randomAntipodalSet`, `doubleCap`,
   `exists_isBorsukApproxSet_minDegree_ge`, `exists_fin_borsukApprox_minDegree_ge`.
 -/
 

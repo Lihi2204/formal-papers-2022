@@ -16,43 +16,43 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 public import Papers.arxiv_2210_01161.Algorithm
-public import Papers.arxiv_2210_01161.Coupling
 public import Papers.arxiv_2210_01161.Descent
-public import Papers.arxiv_2210_01161.Integrability
-public import Papers.arxiv_2210_01161.TowerExpectations
-public import Papers.arxiv_2210_01161.Trajectory
 
 import PaperLib.Optimization.FirstOrder.Smoothness
 import Mathlib.Analysis.Real.Sqrt
+import Papers.arxiv_2210_01161.Coupling
+import Papers.arxiv_2210_01161.Integrability
 import Papers.arxiv_2210_01161.Preliminaries
+import Papers.arxiv_2210_01161.TowerExpectations
+import Papers.arxiv_2210_01161.Trajectory
 
 /-!
 # FedBuff Staleness Coupling and Non-Convex Convergence Rate
 
-Formalization of Equations `(20)` and `(25)`–`(36)` and Theorem `1`,
+Formalization of Equations `(20)` and `(26)`–`(38)` and Theorem `1`,
 together with Remarks `1` and `2`, in Section `3` of Toghani and Uribe (*Unbounded Gradients in
 Federated Learning with Buffered Asynchronous Aggregation*, `arXiv:2210.01161v1`), establishing
 sublinear convergence `O(1 / √T) + O(τ² / T)` of FedBuff without bounded gradient assumptions.
 
 ## Main declarations
 
-- `Papers.arxiv_2210_01161.expected_serverStep_diff_norm_sq_le` (Equations `(25)`–`(26)`):
+- `Papers.arxiv_2210_01161.expected_serverStep_diff_norm_sq_le` (Equations `(26)`–`(27)`):
   second-moment bound on `‖w^{s+1} - w^s‖^2`.
-- `Papers.arxiv_2210_01161.sum_expected_delayed_drift_le` (Equations `(20)` and `(27)`–`(30)`):
+- `Papers.arxiv_2210_01161.sum_expected_delayed_drift_le` (Equations `(20)` and `(28)`–`(32)`):
   aggregated delayed client drift bound across `i ∈ [n]` and `q ∈ [Q]`.
-- `Papers.arxiv_2210_01161.fedBuff_master_convergence_le` (Equations `(31)`–`(34)`):
+- `Papers.arxiv_2210_01161.fedBuff_master_convergence_le` (Equations `(33)`–`(36)`):
   telescoping master convergence recurrence over `T` server rounds.
 - `Papers.arxiv_2210_01161.fedBuff_convergence_of_general_server_stepsize` (Remark `1`):
   convergence bound for general server stepsizes `β` with `c_lo ≤ β * K ≤ c_hi`.
 - `Papers.arxiv_2210_01161.fedBuff_convergence` (Theorem `1`, Equations
-  `(35)`–`(36)`): explicit `O(1 / √T) + O(τ² / T)` stationarity bound under `β = 1 / K` and
+  `(37)`–`(38)`): explicit `O(1 / √T) + O(τ² / T)` stationarity bound under `β = 1 / K` and
   `η = 1 / (Q √(L T))`.
 - `Papers.arxiv_2210_01161.fedBuff_convergence_of_uniform_heterogeneity` (Remark `2`):
   improved `n`-free third-term coefficient under uniform bounded heterogeneity.
 
 ## Source correspondence
 
-Corresponds to Equations `(20)` and `(25)`–`(36)`, Theorem `1`, Remark `1`,
+Corresponds to Equations `(20)` and `(26)`–`(38)`, Theorem `1`, Remark `1`,
 and Remark `2` in Sections `2` and `3` of Toghani and Uribe, *Unbounded Gradients in Federated
 Learning with Buffered Asynchronous Aggregation* (`arXiv:2210.01161v1`).
 
@@ -61,7 +61,7 @@ Learning with Buffered Asynchronous Aggregation* (`arXiv:2210.01161v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Topology ENNReal
@@ -85,8 +85,7 @@ private noncomputable def histServerIterate {n d Q K : ℕ} {S : Fin n → Type*
           let u := min (h.2.1 ⟨r, Nat.lt_succ_of_lt hr⟩ i) r
           clientUpdate (ℓ i) η (b i)
             (histServerIterate ℓ b η β w₀ N h u)
-            (fun q' r' ↦
-              h.2.2 ⟨u, Nat.lt_succ_of_le ((min_le_right _ r).trans hr.le)⟩ i q' r')
+            (fun q' r' ↦ h.2.2 ⟨r, Nat.lt_succ_of_lt hr⟩ i q' r')
     else w₀
 
 private lemma measurable_histServerIterate {n d Q K : ℕ} {S : Fin n → Type*}
@@ -119,8 +118,7 @@ private lemma measurable_histServerIterate {n d Q K : ℕ} {S : Fin n → Type*}
               let u := min (h.2.1 ⟨r, Nat.lt_succ_of_lt hr⟩ i) r
               clientUpdate (ℓ i) η (b i)
                 (histServerIterate ℓ b η β w₀ N h u)
-                (fun q' r' ↦
-                  h.2.2 ⟨u, Nat.lt_succ_of_le ((min_le_right _ r).trans hr.le)⟩ i q' r')) := by
+                (fun q' r' ↦ h.2.2 ⟨r, Nat.lt_succ_of_lt hr⟩ i q' r')) := by
           have heq : (fun h : (Fin N → Fin K → Fin n) ×
               (Fin (N + 1) → Fin n → ℕ) ×
               (Fin (N + 1) → ∀ i : Fin n, Fin Q → Fin (b i) → S i) ↦
@@ -129,14 +127,12 @@ private lemma measurable_histServerIterate {n d Q K : ℕ} {S : Fin n → Type*}
                 let u := min (h.2.1 ⟨r, Nat.lt_succ_of_lt hr⟩ i) r
                 clientUpdate (ℓ i) η (b i)
                   (histServerIterate ℓ b η β w₀ N h u)
-                  (fun q' r' ↦
-                    h.2.2 ⟨u, Nat.lt_succ_of_le ((min_le_right _ r).trans hr.le)⟩
-                      i q' r')) =
+                  (fun q' r' ↦ h.2.2 ⟨r, Nat.lt_succ_of_lt hr⟩ i q' r')) =
               fun h ↦ ∑ k : Fin K, ∑ i : Fin n, ∑ u : Fin (r + 1),
                 if h.1 ⟨r, hr⟩ k = i ∧
                     min (h.2.1 ⟨r, Nat.lt_succ_of_lt hr⟩ i) r = u.1 then
                   cu i (histServerIterate ℓ b η β w₀ N h u.1,
-                    h.2.2 ⟨u.1, Nat.lt_succ_of_le ((Nat.lt_succ_iff.mp u.2).trans hr.le)⟩ i)
+                    h.2.2 ⟨r, Nat.lt_succ_of_lt hr⟩ i)
                 else (0 : EuclideanSpace ℝ (Fin d)) := by
             funext h
             refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -179,16 +175,15 @@ private lemma measurable_histServerIterate {n d Q K : ℕ} {S : Fin n → Type*}
               (Fin (N + 1) → ∀ i : Fin n, Fin Q → Fin (b i) → S i) |
               h.1 ⟨r, hr⟩ k = i ∧ min (h.2.1 ⟨r, Nat.lt_succ_of_lt hr⟩ i) r = u.1} :=
             (hsel (measurableSet_singleton i)).inter (hdel_i (measurableSet_singleton u.1))
-          have hbat_u : Measurable (fun h : (Fin N → Fin K → Fin n) ×
+          have hbat_r : Measurable (fun h : (Fin N → Fin K → Fin n) ×
               (Fin (N + 1) → Fin n → ℕ) ×
               (Fin (N + 1) → ∀ i : Fin n, Fin Q → Fin (b i) → S i) ↦
-              h.2.2 ⟨u.1, Nat.lt_succ_of_le ((Nat.lt_succ_iff.mp u.2).trans hr.le)⟩ i) :=
+              h.2.2 ⟨r, Nat.lt_succ_of_lt hr⟩ i) :=
             (measurable_pi_apply i).comp
-              ((measurable_pi_apply (⟨u.1,
-                Nat.lt_succ_of_le ((Nat.lt_succ_iff.mp u.2).trans hr.le)⟩ :
-                  Fin (N + 1))).comp (measurable_snd.comp measurable_snd))
+              ((measurable_pi_apply (⟨r, Nat.lt_succ_of_lt hr⟩ : Fin (N + 1))).comp
+                (measurable_snd.comp measurable_snd))
           exact Measurable.ite hcond
-            ((hcu i).comp ((ih u.1 u.2).prodMk hbat_u)) measurable_const
+            ((hcu i).comp ((ih u.1 u.2).prodMk hbat_r)) measurable_const
         have hstep_eq : (fun h : (Fin N → Fin K → Fin n) ×
             (Fin (N + 1) → Fin n → ℕ) ×
             (Fin (N + 1) → ∀ i : Fin n, Fin Q → Fin (b i) → S i) ↦
@@ -199,9 +194,7 @@ private lemma measurable_histServerIterate {n d Q K : ℕ} {S : Fin n → Type*}
                 let u := min (h.2.1 ⟨r, Nat.lt_succ_of_lt hr⟩ i) r
                 clientUpdate (ℓ i) η (b i)
                   (histServerIterate ℓ b η β w₀ N h u)
-                  (fun q' r' ↦
-                    h.2.2 ⟨u, Nat.lt_succ_of_le ((min_le_right _ r).trans hr.le)⟩
-                      i q' r') := by
+                  (fun q' r' ↦ h.2.2 ⟨r, Nat.lt_succ_of_lt hr⟩ i q' r') := by
           funext h
           rw [histServerIterate]
           split_ifs
@@ -279,9 +272,11 @@ theorem expected_serverStep_diff_norm_sq_le {n d Q K bmin : ℕ} (hn : 0 < n) {S
           (n : ℝ)⁻¹ * ∑ j : Fin n,
             (∫ ω, ‖gradient (globalObjective n p ℓ)
                 (serverIterate ℓ b η β w₀ clientSel delay batches ω (delay s j ω))‖ ^ 2 ∂μ)) := by
-  have hcs := hsamp.1
-  have hdel := hsamp.2.1
-  have hbat := hsamp.2.2.1
+  have hsamp' := hsamp; rw [independentFedBuffSampling_iff] at hsamp'
+  have hstale' := hstale; rw [boundedStaleness_iff] at hstale'
+  have hcs := hsamp'.1
+  have hdel := hsamp'.2.1
+  have hbat := hsamp'.2.2.1
   have hint_s := integrable_norm_sq_serverIterate hreg hsmooth hvar hQ hbmin hb hsamp η β w₀ s
   have hint_s1 := integrable_norm_sq_serverIterate hreg hsmooth hvar hQ hbmin hb hsamp
     η β w₀ (s + 1)
@@ -317,8 +312,10 @@ theorem expected_serverStep_diff_norm_sq_le {n d Q K bmin : ℕ} (hn : 0 < n) {S
               (serverIterate ℓ b η β w₀ clientSel delay batches ω (delay s j ω))‖ ^ 2 ∂μ) +
           (∫ ω, ‖gradient (globalObjective n p ℓ)
               (serverIterate ℓ b η β w₀ clientSel delay batches ω (delay s j ω))‖ ^ 2 ∂μ)) :=
-    fun j ↦ delayed_localIterate_drift_le hn hreg hsmooth hvar hQ hbmin hb hstale hsamp
-      hstep β w₀ s j Q le_rfl
+    fun j ↦ by
+      simpa only [F, delayedLocalIterate_apply] using
+        delayed_localIterate_drift_le hn hreg hsmooth hvar hQ hbmin hb hstale hsamp hstep
+          β w₀ s j Q le_rfl
   let H : Ω → (Fin s → Fin K → Fin n) × (Fin (s + 1) → Fin n → ℕ) ×
       (Fin (s + 1) → ∀ i : Fin n, Fin Q → Fin (b i) → S i) := fun ω ↦
     (fun t : Fin s ↦ fun k ↦ clientSel t.1 k ω,
@@ -333,7 +330,7 @@ theorem expected_serverStep_diff_norm_sq_le {n d Q K bmin : ℕ} (hn : 0 < n) {S
         (Fin (s + 1) → ∀ i : Fin n, Fin Q → Fin (b i) → S i) → ℝ := fun h ↦
       ∑ u : Fin (s + 1),
         if min (h.2.1 ⟨s, Nat.lt_succ_self s⟩ j) s = u.1 then
-          ‖loc (histServerIterate ℓ b η β w₀ s h u.1, h.2.2 u j) -
+          ‖loc (histServerIterate ℓ b η β w₀ s h u.1, h.2.2 ⟨s, Nat.lt_succ_self s⟩ j) -
             histServerIterate ℓ b η β w₀ s h u.1‖ ^ 2
         else 0
     have hφ_meas : Measurable φ := by
@@ -353,20 +350,21 @@ theorem expected_serverStep_diff_norm_sq_le {n d Q K bmin : ℕ} (hn : 0 < n) {S
       have hbat_j : Measurable (fun h : (Fin s → Fin K → Fin n) ×
           (Fin (s + 1) → Fin n → ℕ) ×
           (Fin (s + 1) → ∀ i : Fin n, Fin Q → Fin (b i) → S i) ↦
-          h.2.2 u j) :=
+          h.2.2 ⟨s, Nat.lt_succ_self s⟩ j) :=
         (measurable_pi_apply j).comp
-          ((measurable_pi_apply u).comp (measurable_snd.comp measurable_snd))
+          ((measurable_pi_apply (⟨s, Nat.lt_succ_self s⟩ : Fin (s + 1))).comp
+            (measurable_snd.comp measurable_snd))
       have hterm : Measurable (fun h : (Fin s → Fin K → Fin n) ×
           (Fin (s + 1) → Fin n → ℕ) ×
           (Fin (s + 1) → ∀ i : Fin n, Fin Q → Fin (b i) → S i) ↦
-          ‖loc (histServerIterate ℓ b η β w₀ s h u.1, h.2.2 u j) -
+          ‖loc (histServerIterate ℓ b η β w₀ s h u.1, h.2.2 ⟨s, Nat.lt_succ_self s⟩ j) -
             histServerIterate ℓ b η β w₀ s h u.1‖ ^ 2) :=
         ((hloc.comp (hhw.prodMk hbat_j)).sub hhw).norm.pow_const 2
       exact Measurable.ite (hdel_j (measurableSet_singleton u.1)) hterm measurable_const
     have hcomp : φ ∘ H = F j := by
       ext ω
       dsimp only [Function.comp_apply, φ]
-      have hle : delay s j ω ≤ s := hstale.1 s j ω
+      have hle : delay s j ω ≤ s := hstale'.1 s j ω
       have hlt : delay s j ω < s + 1 := Nat.lt_succ_of_le hle
       let u₀ : Fin (s + 1) := ⟨delay s j ω, hlt⟩
       have hmin : min (delay s j ω) s = u₀.1 := min_eq_left hle
@@ -377,9 +375,9 @@ theorem expected_serverStep_diff_norm_sq_le {n d Q K bmin : ℕ} (hn : 0 < n) {S
       dsimp only [loc, u₀]
       rw [histServerIterate_eq_serverIterate ℓ b η β w₀ clientSel delay batches s ω
         (delay s j ω) hle]
-      rfl
+      simp only [F, delayedLocalIterate_apply, H]
     rw [← hcomp]
-    exact (hsamp.2.2.2.2.2.2 s k).comp measurable_id hφ_meas
+    exact (hsamp'.2.2.2.2.2.2 s k).comp measurable_id hφ_meas
   have hk_eval : ∀ k : Fin K,
       Integrable (fun ω ↦ F (clientSel s k ω) ω) μ ∧
       (∫ ω, F (clientSel s k ω) ω ∂μ) = (n : ℝ)⁻¹ * ∑ j : Fin n, ∫ ω, F j ω ∂μ :=
@@ -399,12 +397,12 @@ theorem expected_serverStep_diff_norm_sq_le {n d Q K bmin : ℕ} (hn : 0 < n) {S
             serverIterate ℓ b η β w₀ clientSel delay batches ω
               (delay s (clientSel s k ω) ω)) := by
       rw [serverIterate_succ_of_delay_le ℓ b η β w₀ clientSel delay batches ω s
-        (fun i ↦ hstale.1 s i ω)]
+        (fun i ↦ hstale'.1 s i ω)]
       have hcu : ∀ k : Fin K,
           clientUpdate (ℓ (clientSel s k ω)) η (b (clientSel s k ω))
             (serverIterate ℓ b η β w₀ clientSel delay batches ω
               (delay s (clientSel s k ω) ω))
-            (fun q r ↦ batches (delay s (clientSel s k ω) ω) (clientSel s k ω) q r ω) =
+            (fun q r ↦ batches s (clientSel s k ω) q r ω) =
           -(delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω s (clientSel s k ω) Q -
             serverIterate ℓ b η β w₀ clientSel delay batches ω
               (delay s (clientSel s k ω) ω)) := by
@@ -518,14 +516,16 @@ private lemma integral_delayed_norm_sq_grad_global_le {n d Q K bmin : ℕ} {S : 
   have hGf_int : ∀ u, Integrable (Gf u) μ := fun u ↦
     integrable_norm_sq_grad_globalObjective (Nat.pos_of_ne_zero (Fin.pos j).ne')
       hreg hsmooth hvar hQ hbmin hb hsamp η β w₀ u
-  have hint_del := integrable_delayed_eval delay hsamp.2.1 hstale.1 Gf hGf_int s j
+  have hsamp' := hsamp; rw [independentFedBuffSampling_iff] at hsamp'
+  have hstale' := hstale; rw [boundedStaleness_iff] at hstale'
+  have hint_del := integrable_delayed_eval delay hsamp'.2.1 hstale'.1 Gf hGf_int s j
   have hint_rhs : Integrable (fun ω ↦ ∑ u ∈ Finset.Ico (s - τ) (s + 1), Gf u ω) μ :=
     integrable_finsetSum _ fun u _ ↦ hGf_int u
   have hpt : ∀ ω, Gf (delay s j ω) ω ≤ ∑ u ∈ Finset.Ico (s - τ) (s + 1), Gf u ω := by
     intro ω
     have hmem : delay s j ω ∈ Finset.Ico (s - τ) (s + 1) := by
-      have h1 : delay s j ω ≤ s := hstale.1 s j ω
-      have h2 : s - delay s j ω ≤ τ := hstale.2.1 s j ω
+      have h1 : delay s j ω ≤ s := hstale'.1 s j ω
+      have h2 : s - delay s j ω ≤ τ := hstale'.2.1 s j ω
       rw [Finset.mem_Ico]
       omega
     exact Finset.single_le_sum (f := fun u ↦ Gf u ω) (fun _ _ ↦ sq_nonneg _) hmem
@@ -556,15 +556,18 @@ private lemma integral_delayed_norm_sq_het_le {n d Q K bmin : ℕ} {S : Fin n �
       Γ_het := by
   have hn : 0 < n := Nat.pos_of_ne_zero (Fin.pos j).ne'
   have hglob := hasLipschitzGrad_globalObjective hn hsmooth
+  have hsmooth' := hsmooth; rw [smoothObjectives_iff] at hsmooth'
+  have hstale' := hstale; rw [boundedStaleness_iff] at hstale'
+  have hsamp' := hsamp; rw [independentFedBuffSampling_iff] at hsamp'
   let H : ℕ → Ω → ℝ := fun u ω ↦ ‖gradient (localObjective p ℓ j)
       (serverIterate ℓ b η β w₀ clientSel delay batches ω u) -
     gradient (globalObjective n p ℓ)
       (serverIterate ℓ b η β w₀ clientSel delay batches ω u)‖ ^ 2
   have hH_int : ∀ u, Integrable (H u) μ := by
     intro u
-    have hw_meas := measurable_serverIterate hreg b η β w₀ hsamp.1 hsamp.2.1 hsamp.2.2.1 u
+    have hw_meas := measurable_serverIterate hreg b η β w₀ hsamp'.1 hsamp'.2.1 hsamp'.2.2.1 u
     have hm : Measurable (H u) :=
-      (((hsmooth.2.1 j).continuous_grad.measurable.comp hw_meas).sub
+      (((hsmooth'.2.1 j).continuous_grad.measurable.comp hw_meas).sub
         (hglob.continuous_grad.measurable.comp hw_meas)).norm.pow_const 2
     have hg := integrable_norm_sq_grad_globalObjective hn hreg hsmooth hvar hQ hbmin hb hsamp
       η β w₀ u
@@ -584,7 +587,7 @@ private lemma integral_delayed_norm_sq_het_le {n d Q K bmin : ℕ} {S : Fin n �
       zero_lt_one
     norm_num at h2
     simpa [H, norm_neg] using h2
-  have hint_del := integrable_delayed_eval delay hsamp.2.1 hstale.1 H hH_int s j
+  have hint_del := integrable_delayed_eval delay hsamp'.2.1 hstale'.1 H hH_int s j
   have hmono := integral_mono hint_del (integrable_const (μ := μ) Γ_het)
     fun ω ↦ hhet j (serverIterate ℓ b η β w₀ clientSel delay batches ω (delay s j ω))
   simpa [H, measureReal_def] using hmono
@@ -620,9 +623,11 @@ theorem sum_expected_delayed_drift_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : Fin
         ((τ : ℝ) + 1) * ∑ s ∈ Finset.Ico (t - τ) t, ∑ u ∈ Finset.Ico (s - τ) (s + 1),
           ∫ ω, ‖gradient (globalObjective n p ℓ)
             (serverIterate ℓ b η β w₀ clientSel delay batches ω u)‖ ^ 2 ∂μ) := by
-  have hcs := hsamp.1
-  have hdel := hsamp.2.1
-  have hbat := hsamp.2.2.1
+  have hsamp' := hsamp; rw [independentFedBuffSampling_iff] at hsamp'
+  have hstale' := hstale; rw [boundedStaleness_iff] at hstale'
+  have hcs := hsamp'.1
+  have hdel := hsamp'.2.1
+  have hbat := hsamp'.2.2.1
   let Gf : ℕ → ℝ := fun u ↦ ∫ ω, ‖gradient (globalObjective n p ℓ)
     (serverIterate ℓ b η β w₀ clientSel delay batches ω u)‖ ^ 2 ∂μ
   have hGf_nn : ∀ u, 0 ≤ Gf u := fun u ↦ integral_nonneg fun _ ↦ sq_nonneg _
@@ -696,14 +701,16 @@ theorem sum_expected_delayed_drift_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : Fin
     intro i q
     have hmeas_lhs : Measurable (fun ω ↦
         ‖delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1 -
-          serverIterate ℓ b η β w₀ clientSel delay batches ω t‖ ^ 2) :=
-      ((measurable_localIterate_delayed hreg b η β w₀ hcs hdel hbat t hstale.1 i q.1).sub
+          serverIterate ℓ b η β w₀ clientSel delay batches ω t‖ ^ 2) := by
+      simp only [delayedLocalIterate_apply]
+      exact ((measurable_localIterate_delayed hreg b η β w₀ hcs hdel hbat t hstale'.1 i q.1).sub
         (measurable_serverIterate hreg b η β w₀ hcs hdel hbat t)).norm.pow_const 2
     obtain ⟨hint_s6, hbd_s6⟩ := delayed_localIterate_drift_le hn hreg hsmooth hvar
       hQ hbmin hb hstale hsamp hstep β w₀ t i q.1 q.2.le
-    change Integrable (fun ω ↦
-      ‖delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1 -
-        serverIterate ℓ b η β w₀ clientSel delay batches ω (delay t i ω)‖ ^ 2) μ at hint_s6
+    have hint_s6 : Integrable (fun ω ↦
+        ‖delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1 -
+          serverIterate ℓ b η β w₀ clientSel delay batches ω (delay t i ω)‖ ^ 2) μ := by
+      simpa only [delayedLocalIterate_apply] using hint_s6
     have hint_rhs : Integrable (fun ω ↦
         (1 + (β ^ 2 * (K : ℝ) ^ 2)⁻¹) * (τ : ℝ) * (∑ s ∈ Finset.Ico (t - τ) t, S7 s ω) +
         (1 + β ^ 2 * (K : ℝ) ^ 2) *
@@ -728,17 +735,17 @@ theorem sum_expected_delayed_drift_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : Fin
           (serverIterate ℓ b η β w₀ clientSel delay batches ω (s + 1) -
             serverIterate ℓ b η β w₀ clientSel delay batches ω s) :=
         sub_eq_sum_Ico_succ_sub
-          (fun r ↦ serverIterate ℓ b η β w₀ clientSel delay batches ω r) (hstale.1 t i ω)
+          (fun r ↦ serverIterate ℓ b η β w₀ clientSel delay batches ω r) (hstale'.1 t i ω)
       have hcs_s := norm_sum_sq_le_card_mul_sum_norm_sq (Finset.Ico (delay t i ω) t)
         (fun s ↦ serverIterate ℓ b η β w₀ clientSel delay batches ω (s + 1) -
           serverIterate ℓ b η β w₀ clientSel delay batches ω s)
       rw [← htele, Nat.card_Ico] at hcs_s
       have hcard_le : ((t - delay t i ω : ℕ) : ℝ) ≤ (τ : ℝ) :=
-        Nat.cast_le.mpr (hstale.2.1 t i ω)
+        Nat.cast_le.mpr (hstale'.2.1 t i ω)
       have hsub : Finset.Ico (delay t i ω) t ⊆ Finset.Ico (t - τ) t := by
         intro s hs
         rw [Finset.mem_Ico] at hs ⊢
-        have hdel_bd := hstale.2.1 t i ω
+        have hdel_bd := hstale'.2.1 t i ω
         omega
       have hsum_le : (∑ s ∈ Finset.Ico (delay t i ω) t, S7 s ω) ≤
           ∑ s ∈ Finset.Ico (t - τ) t, S7 s ω :=
@@ -766,8 +773,9 @@ theorem sum_expected_delayed_drift_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : Fin
     have hs6' : (∫ ω, ‖delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1 -
         serverIterate ℓ b η β w₀ clientSel delay batches ω (delay t i ω)‖ ^ 2 ∂μ) ≤
         8 * (Q : ℝ) * (1 + 2 * (Q : ℝ)) * η ^ 2 *
-          (σ ^ 2 / bmin + Γ_het + ∑ u ∈ Finset.Ico (t - τ) (t + 1), Gf u) :=
-      hbd_s6.trans (mul_le_mul_of_nonneg_left (by linarith) hc6)
+          (σ ^ 2 / bmin + Γ_het + ∑ u ∈ Finset.Ico (t - τ) (t + 1), Gf u) := by
+      simpa only [delayedLocalIterate_apply] using
+        hbd_s6.trans (mul_le_mul_of_nonneg_left (by linarith) hc6)
     have hc2 : 0 ≤ 1 + β ^ 2 * (K : ℝ) ^ 2 := by positivity
     have hmul2 := mul_le_mul_of_nonneg_left hs6' hc2
     linarith
@@ -921,7 +929,8 @@ theorem fedBuff_master_convergence_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : Fin
       4 * η * β * (K : ℝ) * (Q : ℝ) * L * (σ ^ 2 / bmin + γ ^ 2) * (T : ℝ) +
       2 * ((τ : ℝ) ^ 2 + 1) * α * (σ ^ 2 / bmin + Γ_het) * (T : ℝ) := by
   intro φ α
-  have hL : 0 < L := hsmooth.1
+  have hsmooth' := hsmooth; rw [smoothObjectives_iff] at hsmooth'
+  have hL : 0 < L := hsmooth'.1
   have hQ_pos : (0 : ℝ) < Q := Nat.cast_pos.mpr hQ
   have hK_pos : (0 : ℝ) < K := Nat.cast_pos.mpr hK
   let F : ℕ → ℝ := fun t ↦ ∫ ω, globalObjective n p ℓ
@@ -1001,7 +1010,7 @@ theorem fedBuff_master_convergence_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : Fin
     have hfT_int := integrable_globalObjective_serverIterate hn hreg hsmooth hvar hQ hbmin hb
       hsamp η β w₀ T
     have hmono := integral_mono (integrable_const (μ := μ) f_star) hfT_int
-      fun ω ↦ hsmooth.2.2 (serverIterate ℓ b η β w₀ clientSel delay batches ω T)
+      fun ω ↦ hsmooth'.2.2 (serverIterate ℓ b η β w₀ clientSel delay batches ω T)
     simpa [F, measureReal_def] using hmono
   have hIco_bd := sum_Ico_sum_Ico_le T τ Gf hGf_nn
   have hc_ico : 0 ≤ (η * β * (K : ℝ) * (Q : ℝ) / 2) * α * ((τ : ℝ) + 1) := by positivity
@@ -1104,7 +1113,8 @@ private lemma fedBuff_convergence_general {n d Q K bmin T : ℕ} (hn : 0 < n) {S
       160 * (1 + c_hi ^ 2) * L * ((Q : ℝ) + 1) * ((τ : ℝ) ^ 2 + 1) *
         (σ ^ 2 / bmin + Γ_het) / T := by
   intro η
-  have hL : 0 < L := hsmooth.1
+  have hsmooth' := hsmooth; rw [smoothObjectives_iff] at hsmooth'
+  have hL : 0 < L := hsmooth'.1
   have hc_hi : 0 < c_hi := lt_of_lt_of_le hc_lo (hβK_lo.trans hβK_hi)
   have hT_pos : (0 : ℝ) < T := by
     have h0 : (0 : ℝ) < 256 * L * c_hi ^ 2 := by positivity
@@ -1254,7 +1264,7 @@ private lemma fedBuff_convergence_general {n d Q K bmin T : ℕ} (hn : 0 < n) {S
       2 * ((τ : ℝ) ^ 2 + 1) * α * (σ ^ 2 / bmin + Γ_het) * (T : ℝ) :=
     (mul_le_mul_of_nonneg_right hM_ge hGsum_nn).trans hmaster
   have h_gap_nn : 0 ≤ globalObjective n p ℓ w₀ - f_star :=
-    sub_nonneg.mpr (hsmooth.2.2 w₀)
+    sub_nonneg.mpr (hsmooth'.2.2 w₀)
   have h_var_het_nn : 0 ≤ σ ^ 2 / bmin + γ ^ 2 := by positivity
   have h_var_del_nn : 0 ≤ σ ^ 2 / bmin + Γ_het := by
     have h0 := hhet_del ⟨0, hn⟩ (0 : EuclideanSpace ℝ (Fin d))
@@ -1351,6 +1361,7 @@ private lemma het_sq_le_n_mul_gamma_sq {n d : ℕ} (hn : 0 < n) {S : Fin n → T
     (i : Fin n) (w : EuclideanSpace ℝ (Fin d)) :
     ‖gradient (localObjective p ℓ i) w - gradient (globalObjective n p ℓ) w‖ ^ 2 ≤
       (n : ℝ) * γ ^ 2 := by
+  rw [boundedPopulationDiversity_iff] at hhet
   have hdiv := hhet.2 w
   have hsingle : ‖gradient (localObjective p ℓ i) w - gradient (globalObjective n p ℓ) w‖ ^ 2 ≤
       ∑ j : Fin n,
@@ -1437,7 +1448,8 @@ theorem fedBuff_convergence {n d Q K bmin T : ℕ} (hn : 0 < n) {S : Fin n → T
       16 * Real.sqrt L * (σ ^ 2 / bmin + γ ^ 2) / Real.sqrt T +
       320 * L * ((Q : ℝ) + 1) * ((τ : ℝ) ^ 2 + 1) * (σ ^ 2 / bmin + n * γ ^ 2) / T := by
   have hβK : (K : ℝ)⁻¹ * (K : ℝ) = 1 := inv_mul_cancel₀ (Nat.cast_ne_zero.mpr hK.ne')
-  obtain ⟨hT₁, hT₂⟩ := fedBuff_standard_stepsize_T_bounds hsmooth.1 hQ hT
+  have hsmooth' := hsmooth; rw [smoothObjectives_iff] at hsmooth'
+  obtain ⟨hT₁, hT₂⟩ := fedBuff_standard_stepsize_T_bounds hsmooth'.1 hQ hT
   have hgen := fedBuff_convergence_general hn hreg hsmooth hvar hhet hQ hK hbmin hb
     hstale hsamp zero_lt_one hβK.ge hβK.le w₀ (het_sq_le_n_mul_gamma_sq hn hhet) hT₁ hT₂
   refine hgen.trans_eq ?_
@@ -1470,9 +1482,11 @@ theorem fedBuff_convergence_of_uniform_heterogeneity {n d Q K bmin T : ℕ} (hn 
       320 * L * ((Q : ℝ) + 1) * ((τ : ℝ) ^ 2 + 1) * (σ ^ 2 / bmin + γ ^ 2) / T := by
   have hhet := boundedPopulationDiversity_of_uniform hn hunif
   have hβK : (K : ℝ)⁻¹ * (K : ℝ) = 1 := inv_mul_cancel₀ (Nat.cast_ne_zero.mpr hK.ne')
-  obtain ⟨hT₁, hT₂⟩ := fedBuff_standard_stepsize_T_bounds hsmooth.1 hQ hT
+  have hsmooth' := hsmooth; rw [smoothObjectives_iff] at hsmooth'
+  have hunif' := hunif; rw [uniformBoundedHeterogeneity_iff] at hunif'
+  obtain ⟨hT₁, hT₂⟩ := fedBuff_standard_stepsize_T_bounds hsmooth'.1 hQ hT
   have hgen := fedBuff_convergence_general hn hreg hsmooth hvar hhet hQ hK hbmin hb
-    hstale hsamp zero_lt_one hβK.ge hβK.le w₀ hunif.2 hT₁ hT₂
+    hstale hsamp zero_lt_one hβK.ge hβK.le w₀ hunif'.2 hT₁ hT₂
   refine hgen.trans_eq ?_
   ring
 

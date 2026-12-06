@@ -60,7 +60,7 @@ Generalized Continued Fraction Algorithm*, `arXiv:2212.02369v1`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_02369.SlowTriangle
 
@@ -68,7 +68,7 @@ namespace Papers.arxiv_2212_02369.SlowTriangle
 
 /-- The open positive decreasing cone of vectors in `ℝ^m` with strictly decreasing positive
 coordinates. -/
-def cone (m : ℕ) : Set (Fin m → ℝ) :=
+@[expose] def cone (m : ℕ) : Set (Fin m → ℝ) :=
   {x | StrictAnti x ∧ ∀ i, 0 < x i}
 
 /-- Defining set expression for `SlowTriangle.cone`. -/
@@ -82,7 +82,7 @@ theorem mem_cone {m : ℕ} {x : Fin m → ℝ} :
 
 /-- The first subcone, where the first coordinate is strictly less than the sum of the second
 and last coordinates. -/
-def cone0 {m : ℕ} (hm : 2 ≤ m) : Set (Fin m → ℝ) :=
+@[expose] def cone0 {m : ℕ} (hm : 2 ≤ m) : Set (Fin m → ℝ) :=
   {x ∈ cone m | x ⟨0, by omega⟩ - x ⟨1, by omega⟩ < x ⟨m - 1, by omega⟩}
 
 /-- Defining set expression for `SlowTriangle.cone0`. -/
@@ -109,7 +109,7 @@ theorem cone0_subset_cone {m : ℕ} (hm : 2 ≤ m) : cone0 hm ⊆ cone m :=
 
 /-- The second subcone, where the first coordinate is strictly greater than the sum of the second
 and last coordinates. -/
-def cone1 {m : ℕ} (hm : 2 ≤ m) : Set (Fin m → ℝ) :=
+@[expose] def cone1 {m : ℕ} (hm : 2 ≤ m) : Set (Fin m → ℝ) :=
   {x ∈ cone m | x ⟨m - 1, by omega⟩ < x ⟨0, by omega⟩ - x ⟨1, by omega⟩}
 
 /-- Defining set expression for `SlowTriangle.cone1`. -/
@@ -136,7 +136,7 @@ theorem cone1_subset_cone {m : ℕ} (hm : 2 ≤ m) : cone1 hm ⊆ cone m :=
 
 /-- The lower-dimensional diagonal boundary cone, where the first coordinate equals the sum of
 the second and last coordinates. -/
-def coneD {m : ℕ} (hm : 2 ≤ m) : Set (Fin m → ℝ) :=
+@[expose] def coneD {m : ℕ} (hm : 2 ≤ m) : Set (Fin m → ℝ) :=
   {x ∈ cone m | x ⟨0, by omega⟩ - x ⟨1, by omega⟩ = x ⟨m - 1, by omega⟩}
 
 /-- Defining set expression for `SlowTriangle.coneD`. -/
@@ -213,7 +213,7 @@ theorem cone0_union_cone1_eq_diff_coneD {m : ℕ} (hm : 2 ≤ m) :
 
 /-- The first branch `T_0` of the slow triangle map:
 `(x_1, ..., x_m) ↦ (x_2, ..., x_m, x_1 - x_2)`. -/
-def map0 {m : ℕ} (hm : 2 ≤ m) (x : Fin m → ℝ) : Fin m → ℝ :=
+@[expose] def map0 {m : ℕ} (hm : 2 ≤ m) (x : Fin m → ℝ) : Fin m → ℝ :=
   fun i ↦ if h : i.1 + 1 < m then x ⟨i.1 + 1, h⟩ else x ⟨0, by omega⟩ - x ⟨1, by omega⟩
 
 /-- Defining formula for `SlowTriangle.map0`. -/
@@ -252,7 +252,7 @@ theorem map0_last {m : ℕ} (hm : 2 ≤ m) (x : Fin m → ℝ) :
 
 /-- The second branch `T_1` of the slow triangle map:
 `(x_1, ..., x_m) ↦ (x_1 - x_m, x_2, ..., x_m)`. -/
-def map1 {m : ℕ} (hm : 2 ≤ m) (x : Fin m → ℝ) : Fin m → ℝ :=
+@[expose] def map1 {m : ℕ} (hm : 2 ≤ m) (x : Fin m → ℝ) : Fin m → ℝ :=
   fun i ↦ if i.1 = 0 then x ⟨0, by omega⟩ - x ⟨m - 1, by omega⟩ else x i
 
 /-- Defining formula for `SlowTriangle.map1`. -/
@@ -288,7 +288,7 @@ theorem map1_last {m : ℕ} (hm : 2 ≤ m) (x : Fin m → ℝ) :
   map1_of_ne_zero hm x (by dsimp; omega)
 
 /-- The slow triangle map `T` on `ℝ^m`, branching on `x_1 - x_2 < x_m`. -/
-noncomputable def slowTriangleMap {m : ℕ} (hm : 2 ≤ m) (x : Fin m → ℝ) : Fin m → ℝ :=
+@[expose] noncomputable def slowTriangleMap {m : ℕ} (hm : 2 ≤ m) (x : Fin m → ℝ) : Fin m → ℝ :=
   if x ⟨0, by omega⟩ - x ⟨1, by omega⟩ < x ⟨m - 1, by omega⟩ then map0 hm x else map1 hm x
 
 /-- Defining formula for `SlowTriangle.slowTriangleMap`. -/
@@ -384,7 +384,7 @@ theorem slowTriangleMap_mem_cone {m : ℕ} {hm : 2 ≤ m} {x : Fin m → ℝ}
 
 /-- The bundled subtype map `↑(cone0 hm ∪ cone1 hm) → ↑(cone m)` induced by
 `SlowTriangle.slowTriangleMap`. -/
-noncomputable def slowTriangleSubtypeMap {m : ℕ} (hm : 2 ≤ m) :
+@[expose] noncomputable def slowTriangleSubtypeMap {m : ℕ} (hm : 2 ≤ m) :
     ↑(cone0 hm ∪ cone1 hm) → ↑(cone m) :=
   fun x ↦ ⟨slowTriangleMap hm x.1, slowTriangleMap_mem_cone x.2⟩
 
@@ -400,7 +400,7 @@ theorem coe_slowTriangleSubtypeMap {m : ℕ} (hm : 2 ≤ m) (x : ↑(cone0 hm �
   rfl
 
 /-- The explicit inverse `T_0⁻¹` of `map0`: `(y_1, ..., y_m) ↦ (y_1 + y_m, y_1, ..., y_{m-1})`. -/
-def inv0 {m : ℕ} (hm : 2 ≤ m) (y : Fin m → ℝ) : Fin m → ℝ :=
+@[expose] def inv0 {m : ℕ} (hm : 2 ≤ m) (y : Fin m → ℝ) : Fin m → ℝ :=
   fun i ↦ if i.1 = 0 then y ⟨0, by omega⟩ + y ⟨m - 1, by omega⟩ else y ⟨i.1 - 1, by omega⟩
 
 /-- Defining formula for `SlowTriangle.inv0`. -/
@@ -428,7 +428,7 @@ theorem inv0_of_ne_zero {m : ℕ} (hm : 2 ≤ m) (y : Fin m → ℝ) {i : Fin m}
   simp [inv0, hi]
 
 /-- The explicit inverse `T_1⁻¹` of `map1`: `(y_1, ..., y_m) ↦ (y_1 + y_m, y_2, ..., y_m)`. -/
-def inv1 {m : ℕ} (hm : 2 ≤ m) (y : Fin m → ℝ) : Fin m → ℝ :=
+@[expose] def inv1 {m : ℕ} (hm : 2 ≤ m) (y : Fin m → ℝ) : Fin m → ℝ :=
   fun i ↦ if i.1 = 0 then y ⟨0, by omega⟩ + y ⟨m - 1, by omega⟩ else y i
 
 /-- Defining formula for `SlowTriangle.inv1`. -/
@@ -582,7 +582,7 @@ theorem bijOn_inv1 {m : ℕ} (hm : 2 ≤ m) : Set.BijOn (inv1 hm) (cone m) (cone
     fun x hx ↦ ⟨map1 hm x, map1_mem_cone hx, inv1_map1 hm x⟩⟩
 
 /-- Bundled equivalence between `↑(cone0 hm)` and `↑(cone m)` realized by `map0` and `inv0`. -/
-def cone0EquivCone {m : ℕ} (hm : 2 ≤ m) : ↑(cone0 hm) ≃ ↑(cone m) where
+@[expose] def cone0EquivCone {m : ℕ} (hm : 2 ≤ m) : ↑(cone0 hm) ≃ ↑(cone m) where
   toFun x := ⟨map0 hm x.1, map0_mem_cone x.2⟩
   invFun y := ⟨inv0 hm y.1, inv0_mem_cone0 y.2⟩
   left_inv x := Subtype.ext (inv0_map0 hm x.1)
@@ -611,7 +611,7 @@ theorem coe_cone0EquivCone_symm {m : ℕ} (hm : 2 ≤ m) (y : ↑(cone m)) :
   rfl
 
 /-- Bundled equivalence between `↑(cone1 hm)` and `↑(cone m)` realized by `map1` and `inv1`. -/
-def cone1EquivCone {m : ℕ} (hm : 2 ≤ m) : ↑(cone1 hm) ≃ ↑(cone m) where
+@[expose] def cone1EquivCone {m : ℕ} (hm : 2 ≤ m) : ↑(cone1 hm) ≃ ↑(cone m) where
   toFun x := ⟨map1 hm x.1, map1_mem_cone x.2⟩
   invFun y := ⟨inv1 hm y.1, inv1_mem_cone1 y.2⟩
   left_inv x := Subtype.ext (inv1_map1 hm x.1)

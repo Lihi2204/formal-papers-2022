@@ -11,9 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2208_05704.Defs
-public import TauCeti.InformationTheory.KullbackLeibler.ChainRule
-public import TauCeti.InformationTheory.KullbackLeibler.ChangeOfReference
+import TauCeti.InformationTheory.KullbackLeibler.ChainRule
+import TauCeti.InformationTheory.KullbackLeibler.ChangeOfReference
 
+import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 /-!
@@ -26,14 +27,14 @@ This module formalizes Section III-A of Bo, Duan, Shao, and Tao (`arXiv:2208.057
   reference-measure differential entropy `H_mu(U)`, expected decoder cross-entropy
   `E_{p(z_hat)}[CE_mu(p(u | z_hat) || q(u | z_hat))]`, and conditional KL divergence
   `E_{p(z_hat)}[KL(p(u | z_hat) || q(u | z_hat))] >= 0`.
-- **Lemma 1** (`variational_lower_bound_lemma`, Eq. (3) `\label{lemma}`): the
+- **Lemma 1** (`variational_lower_bound_lemma`, Eq. (3)): the
   intermediate variational lower bound on `MI-OBJ = I(S; Z_hat) + lam * I(X; Z_hat)` for `lam >= 0`
   and stochastic decoders `q_S` and `q_X`.
-- **Theorem 1 (VILB)** (`vilb_theorem`, Eq. (2) `\label{elbo}`): the operational
+- **Theorem 1 (VILB)** (`vilb_theorem`, Eq. (2)): the operational
   variational inference lower bound obtained by expanding the expectation over `p(z_hat)` via the
-  Markov chain `S -> X -> Z -> Z_hat` (Eq. (9)).
+  Markov chain `S -> X -> Z -> Z_hat` (Eq. (8)).
 - **BPSK-AWGN Specialization** (`vilb_bpsk_awgn_theorem`): explicit instantiation of Theorem 1
-  for the Bernoulli product BPSK encoder `bpskEncoderKernel` (Eq. (10)) and AWGN
+  for the Bernoulli product BPSK encoder `bpskEncoderKernel` (Eq. (9)) and AWGN
   channel `bpskAwgnChannel`.
 
 ## Main declarations
@@ -42,23 +43,22 @@ This module formalizes Section III-A of Bo, Duan, Shao, and Tao (`arXiv:2208.057
   `(mutualInfoRV U Zhat P).toReal`.
 - `Papers.arxiv_2208_05704.barber_agakov_mutualInfo_lower_bound`: Barber-Agakov lower bound
   (Eqs. (5)-(8)).
-- `Papers.arxiv_2208_05704.variational_lower_bound_lemma`: Lemma 1 (`\label{le1}`, Eq. (3)).
+- `Papers.arxiv_2208_05704.variational_lower_bound_lemma`: Lemma 1 (Eq. (3)).
 - `Papers.arxiv_2208_05704.vilb_theorem`: Theorem 1 (VILB, Eq. (2)).
 - `Papers.arxiv_2208_05704.vilb_bpsk_awgn_theorem`: BPSK-AWGN specialization of Theorem 1 with
   the discrete codeword expectation expanded as a finite sum over `Fin n -> Bool`.
 
 ## Source correspondence
 
-- `conference_101719.tex` Section III-A: Eqs. (5)-(8), Lemma 1 (`\label{le1}`, Eq. (3)
-  `\label{lemma}`),
-  and Theorem 1 (`\label{th1}`, Eq. (2) `\label{elbo}`).
+- `conference_101719.tex` Section III-A: Eqs. (5)-(8), Lemma 1 (Eq. (3)),
+  and Theorem 1 (Eq. (2)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 open MeasureTheory ProbabilityTheory InformationTheory
@@ -109,7 +109,7 @@ private noncomputable def genListSet (β : Type*) [MeasurableSpace β]
 
 private lemma genListSet_nil (β : Type*) [MeasurableSpace β]
     [MeasurableSpace.CountablyGenerated β] :
-    genListSet β [] = Set.univ := rfl
+    genListSet β [] = Set.univ := by simp [genListSet]
 
 private lemma genListSet_append (β : Type*) [MeasurableSpace β]
     [MeasurableSpace.CountablyGenerated β] (l₁ l₂ : List ℕ) :
@@ -305,7 +305,9 @@ theorem integrable_refCrossEntropy_condKernel
       (P_UZhat_swap.fst ⊗ₘ P_UZhat_swap.condKernel) := by
     rwa [h_dis]
   rw [← fst_map_swap_pair P hU hZhat]
-  exact h_comp.integral_compProd.neg
+  have h_res := h_comp.integral_compProd.neg
+  simp only [Kernel.prodMkLeft_apply, Kernel.const_apply] at h_res
+  simpa only [refCrossEntropy_def, Pi.neg_def, P_UZhat_swap] using h_res
 
 /-- **Single-Variable Barber-Agakov Variational Identity** (Eqs. (5)-(8) of
 Bo-Duan-Shao-Tao, `arXiv:2208.05704v1`): for a variational decoder Markov kernel `q : Kernel 𝒵hat 𝒰`
@@ -486,7 +488,7 @@ end BarberAgakovSingleVariable
 
 section LemmaOneAndTheoremOne
 
-/-- **Lemma 1** (`\label{le1}`, Eq. (3) `\label{lemma}` of Bo-Duan-Shao-Tao, `arXiv:2208.05704v1`):
+/-- **Lemma 1** (Eq. (3) of Bo-Duan-Shao-Tao, `arXiv:2208.05704v1`):
 for `lam >= 0` and variational decoder Markov kernels `q_S : Kernel 𝒵hat 𝒮` and
 `q_X : Kernel 𝒵hat 𝒳`,
 `MI-OBJ >= -E_{p(z_hat)}[CE_{μ_S}(p(s|z_hat) || q_S(s|z_hat))`
@@ -544,7 +546,8 @@ theorem variational_lower_bound_lemma
     measurable_snd.comp measurable_snd
   have hmapS : P.map (fun ω ↦ ω.1.1) = P_SX.fst := jointSystemMeasure_map_S P_SX κ_en κ_ch
   have hmapX : P.map (fun ω ↦ ω.1.2) = P_SX.snd := jointSystemMeasure_map_X P_SX κ_en κ_ch
-  have hmapZ : P.map (fun ω ↦ ω.2.2) = channelOutputMarginal P_SX κ_en κ_ch := rfl
+  have hmapZ : P.map (fun ω ↦ ω.2.2) = channelOutputMarginal P_SX κ_en κ_ch := by
+    rw [channelOutputMarginal_def]
   have hboundS := barber_agakov_mutualInfo_lower_bound P hS_meas hZ_meas μ_S q_S
     h_mi_S (hmapS ▸ h_ac_S) (hmapS ▸ h_int_S)
     (hmapZ ▸ h_ac_qS) (hmapZ ▸ h_qS_ac_μ) h_int_log_qS
@@ -573,7 +576,7 @@ theorem variational_lower_bound_lemma
   have hmulX := mul_le_mul_of_nonneg_left hboundX hlam
   linarith
 
-/-- **Theorem 1 (Variational Inference Lower Bound, VILB)** (`\label{th1}`, Eq. (2) `\label{elbo}`
+/-- **Theorem 1 (Variational Inference Lower Bound, VILB)** (Eq. (2)
 of Bo-Duan-Shao-Tao, `arXiv:2208.05704v1`): expanding the channel-output marginal expectation in
 Lemma 1 via `integral_channelOutputMarginal_eq` yields the triple expectation over `P_SX`,
 `κ_en`, and `κ_ch`. -/
@@ -637,8 +640,9 @@ theorem vilb_theorem
           ((P.map fun ω ↦ (ω.2.2, ω.1.1)).condKernel zhat) (q_S zhat) +
         lam * refCrossEntropy μ_X
           ((P.map fun ω ↦ (ω.2.2, ω.1.2)).condKernel zhat) (q_X zhat))
-      (channelOutputMarginal P_SX κ_en κ_ch) :=
-    hint_ceS.add (hint_ceX.const_mul lam)
+      (channelOutputMarginal P_SX κ_en κ_ch) := by
+    rw [channelOutputMarginal_def]
+    exact hint_ceS.add (hint_ceX.const_mul lam)
   have h_lemma := variational_lower_bound_lemma P_SX κ_en κ_ch hlam μ_S μ_X q_S q_X
     h_mi_S h_mi_X h_ac_S h_int_S h_ac_X h_int_X
     h_ac_qS h_qS_ac_μ h_int_log_qS h_ac_qX h_qX_ac_μ h_int_log_qX
@@ -649,7 +653,7 @@ end LemmaOneAndTheoremOne
 section BpskAwgnSpecialization
 
 /-- **Concrete BPSK-AWGN Specialization of Theorem 1 (VILB)**: instantiating `vilb_theorem` on
-the Bernoulli product BPSK encoder `bpskEncoderKernel p hp_meas hp0 hp1` (Eq. (10))
+the Bernoulli product BPSK encoder `bpskEncoderKernel p hp_meas hp0 hp1` (Eq. (9))
 and AWGN channel `bpskAwgnChannel n v` expands the inner codeword expectation into the finite
 sum over `z : Fin n -> Bool` weighted by `bpskJointWeight (p sx.2) z`. -/
 theorem vilb_bpsk_awgn_theorem

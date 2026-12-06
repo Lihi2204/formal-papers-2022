@@ -23,10 +23,10 @@ Formalizes Section 2.5 (lines 188–197) and Section 3.3 (lines 375–476) of Sh
 "Self-dual Hadamard bent sequences" (`arXiv:2203.16439v1`): digraph adjacency matrices and
 automorphisms (`Digraph.adjMatrix`, `digraphIsoToPerm`, `perm_adj_iff_permMatrix_comm_adjMatrix`),
 strong automorphism digraph `G(H)` and Theorem 2 (`hadamardSAutDigraph`,
-`hadamardSAutDigraph_disjoint_outNeighborSet_iff`, `thmTwo_hadamardSAut_mulEquiv_digraphAut`,
+`hadamardSAutDigraph_disjoint_outNeighborSet_iff`, `thmTwoHadamardSAutMulEquivDigraphAut`,
 `rem_isStrongEquiv_iff_digraphIso`), permutation part `C(H)` and Theorem 3
 (`hadamardGammaDigraph`, `hadamardIncidenceMatrix`, `hadamard_eq_ones_sub_two_incidence`,
-`thmThree_permCentralizer_mulEquiv_gammaAut`, `thmThree_permCentralizerMat_mulEquiv_gammaAut`),
+`thmThreePermCentralizerMulEquivGammaAut`, `thmThreePermCentralizerMatMulEquivGammaAut`),
 and involutions `C₂(H)`, dualities, polarities, Erratum 4 counterexamples, and repaired Theorem 4
 (`HadamardColBlock`, `hadamardMatrixPolaritySet`,
 `permMatSubgroupEquiv_mem_polaritySet_iff_isPolarity`, `thmFour_c2_eq_matrixPolaritySet`,
@@ -420,7 +420,7 @@ private lemma monomialPermHom_adj_iff {H K : Matrix n n ℝ} {P : monomialSubgro
 
 /-- **Theorem 2**: For any real Hadamard matrix `H`, `hadamardSAut H` is isomorphic to the
 digraph automorphism group `(hadamardSAutDigraph H).Iso (hadamardSAutDigraph H)`. -/
-noncomputable def thmTwo_hadamardSAut_mulEquiv_digraphAut {H : Matrix n n ℝ} (hH : H.IsHadamard) :
+noncomputable def thmTwoHadamardSAutMulEquivDigraphAut {H : Matrix n n ℝ} (hH : H.IsHadamard) :
     hadamardSAut H ≃* (hadamardSAutDigraph H).Iso (hadamardSAutDigraph H) :=
   let toHom : hadamardSAut H →* (hadamardSAutDigraph H).Iso (hadamardSAutDigraph H) :=
     { toFun := fun P ↦ { toEquiv := monomialPermHom P.1, map_rel_iff' := fun {u w} ↦
@@ -550,7 +550,7 @@ theorem permMatrix_comm_hadamard_iff_comm_incidence {H : Matrix n n ℝ} (hH : H
 
 /-- **Theorem 3 (permutation form)**: `hadamardPermCentralizer H` is isomorphic to the
 automorphism group of `hadamardGammaDigraph H`. -/
-def thmThree_permCentralizer_mulEquiv_gammaAut {H : Matrix n n ℝ} (hH : H.IsHadamard) :
+def thmThreePermCentralizerMulEquivGammaAut {H : Matrix n n ℝ} (hH : H.IsHadamard) :
     hadamardPermCentralizer H ≃* (hadamardGammaDigraph H).Iso (hadamardGammaDigraph H) where
   toFun σ :=
     { toEquiv := σ.1
@@ -569,10 +569,10 @@ def thmThree_permCentralizer_mulEquiv_gammaAut {H : Matrix n n ℝ} (hH : H.IsHa
 
 /-- **Theorem 3 (matrix form)**: `hadamardPermCentralizerMat H` is isomorphic to the automorphism
 group of `hadamardGammaDigraph H`. -/
-noncomputable def thmThree_permCentralizerMat_mulEquiv_gammaAut {H : Matrix n n ℝ}
+noncomputable def thmThreePermCentralizerMatMulEquivGammaAut {H : Matrix n n ℝ}
     (hH : H.IsHadamard) :
     hadamardPermCentralizerMat H ≃* (hadamardGammaDigraph H).Iso (hadamardGammaDigraph H) :=
-  (hadamardPermCentralizerEquiv H).symm.trans (thmThree_permCentralizer_mulEquiv_gammaAut hH)
+  (hadamardPermCentralizerEquiv H).symm.trans (thmThreePermCentralizerMulEquivGammaAut hH)
 
 end PermCentralizerTheory
 

@@ -48,8 +48,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section IV (, ,
-, lines 256–302) of
+Corresponds to Section IV (Algorithm 1, Construction 3, and Table 4, lines 256–302) of
 `Coding-for-locally-balanced-ISIT.tex`.
 
 ## Formalization Notes
@@ -57,7 +56,7 @@ Corresponds to Section IV (, ,
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12238
 
@@ -150,6 +149,12 @@ theorem graphSearchRate_four_two_optimal (m : ℕ) (hm : 3 ≤ m) :
 def prefixWord (p m : ℕ) (_hp : p ≤ m) (v : Fin m → ZMod 2) : Fin p → ZMod 2 :=
   fun j ↦ v ⟨j.1, by omega⟩
 
+/-- Coordinate evaluation of `prefixWord`. -/
+@[simp]
+lemma prefixWord_apply (p m : ℕ) (hp : p ≤ m) (v : Fin m → ZMod 2) (j : Fin p) :
+    prefixWord p m hp v j = v ⟨j.1, by omega⟩ := by
+  rfl
+
 /-- Last `p` bits of a length-`m` binary word (`p ≤ m`). -/
 def suffixWord (p m : ℕ) (_hp : p ≤ m) (u : Fin m → ZMod 2) : Fin p → ZMod 2 :=
   fun j ↦ u ⟨m - p + j.1, by omega⟩
@@ -157,7 +162,7 @@ def suffixWord (p m : ℕ) (_hp : p ≤ m) (u : Fin m → ZMod 2) : Fin p → ZM
 /-- Coordinate evaluation of `suffixWord`. -/
 @[simp]
 lemma suffixWord_apply (p m : ℕ) (hp : p ≤ m) (u : Fin m → ZMod 2) (j : Fin p) :
-    suffixWord p m hp u j = u ⟨m - p + j.1, by omega⟩ :=
+    suffixWord p m hp u j = u ⟨m - p + j.1, by omega⟩ := by
   rfl
 
 private lemma append_suffixWord_prefixWord_eq_wordSlice (p m : ℕ) (hp : p ≤ m)
@@ -225,7 +230,7 @@ lemma abstractSuffixOutDeg_def (ℓ δ m : ℕ) (hp : ℓ - 1 ≤ m)
       ((Coding.locallyBalancedWords m ℓ δ).filter fun v ↦
         suffixWord (ℓ - 1) m hp v ∈ S ∧
           Coding.IsLocallyBalanced ℓ δ
-            (Fin.append σ (prefixWord (ℓ - 1) m hp v))).card :=
+            (Fin.append σ (prefixWord (ℓ - 1) m hp v))).card := by
   rfl
 
 /-- One suffix-class peeling step over `Finset (Fin (ℓ - 1) → ZMod 2)`. -/
@@ -237,7 +242,7 @@ def abstractSuffixPeel (ℓ δ m s : ℕ) (hp : ℓ - 1 ≤ m)
 lemma abstractSuffixPeel_def (ℓ δ m s : ℕ) (hp : ℓ - 1 ≤ m)
     (S : Finset (Fin (ℓ - 1) → ZMod 2)) :
     abstractSuffixPeel ℓ δ m s hp S =
-      S.filter fun σ ↦ 2 ^ s ≤ abstractSuffixOutDeg ℓ δ m hp S σ :=
+      S.filter fun σ ↦ 2 ^ s ≤ abstractSuffixOutDeg ℓ δ m hp S σ := by
   rfl
 
 /-- Membership characterization for `abstractSuffixPeel`. -/
@@ -245,8 +250,8 @@ lemma abstractSuffixPeel_def (ℓ δ m s : ℕ) (hp : ℓ - 1 ≤ m)
 lemma mem_abstractSuffixPeel (ℓ δ m s : ℕ) (hp : ℓ - 1 ≤ m)
     (S : Finset (Fin (ℓ - 1) → ZMod 2)) (σ : Fin (ℓ - 1) → ZMod 2) :
     σ ∈ abstractSuffixPeel ℓ δ m s hp S ↔
-      σ ∈ S ∧ 2 ^ s ≤ abstractSuffixOutDeg ℓ δ m hp S σ :=
-  Finset.mem_filter
+      σ ∈ S ∧ 2 ^ s ≤ abstractSuffixOutDeg ℓ δ m hp S σ := by
+  rw [abstractSuffixPeel, Finset.mem_filter]
 
 /-- Suffix-class out-core obtained by `2 ^ (ℓ - 1)` peeling steps from `Finset.univ`. -/
 def abstractSuffixCore (ℓ δ m s : ℕ) (hp : ℓ - 1 ≤ m) : Finset (Fin (ℓ - 1) → ZMod 2) :=
@@ -255,7 +260,7 @@ def abstractSuffixCore (ℓ δ m s : ℕ) (hp : ℓ - 1 ≤ m) : Finset (Fin (�
 /-- Definitional unfolding of `abstractSuffixCore`. -/
 lemma abstractSuffixCore_def (ℓ δ m s : ℕ) (hp : ℓ - 1 ≤ m) :
     abstractSuffixCore ℓ δ m s hp =
-      (abstractSuffixPeel ℓ δ m s hp)^[2 ^ (ℓ - 1)] Finset.univ :=
+      (abstractSuffixPeel ℓ δ m s hp)^[2 ^ (ℓ - 1)] Finset.univ := by
   rfl
 
 /-- Lift of a suffix-class subset `S` to `(ℓ, δ)`-locally balanced words of length `m`. -/
@@ -364,7 +369,7 @@ theorem outCore_nonempty_iff_abstractSuffixCore_nonempty (ℓ δ m s : ℕ) (h�
     (outCore ℓ δ m s).Nonempty ↔ (abstractSuffixCore ℓ δ m s hp).Nonempty := by
   have h1 : (peelStep ℓ δ m s)^[2 ^ m + 1] Finset.univ =
       (peelStep ℓ δ m s)^[2 ^ m] Finset.univ := by
-    rw [Function.iterate_succ_apply']
+    rw [Function.iterate_succ_apply', ← outCore_def]
     exact peelStep_outCore_eq ℓ δ m s
   have h2 : (abstractSuffixPeel ℓ δ m s hp)^[2 ^ (ℓ - 1) + 1] Finset.univ =
       (abstractSuffixPeel ℓ δ m s hp)^[2 ^ (ℓ - 1)] Finset.univ := by
@@ -372,8 +377,9 @@ theorem outCore_nonempty_iff_abstractSuffixCore_nonempty (ℓ δ m s : ℕ) (h�
     exact abstractSuffixPeel_abstractSuffixCore_eq ℓ δ m s hp
   have hout :
       outCore ℓ δ m s = liftSuffixSet ℓ δ m hp (abstractSuffixCore ℓ δ m s hp) := by
-    have hL : outCore ℓ δ m s = (peelStep ℓ δ m s)^[2 ^ m + (2 ^ (ℓ - 1) + 1)] Finset.univ :=
-      (iterate_add_eq_of_succ_eq (peelStep ℓ δ m s) h1 (2 ^ (ℓ - 1) + 1)).symm
+    have hL : outCore ℓ δ m s = (peelStep ℓ δ m s)^[2 ^ m + (2 ^ (ℓ - 1) + 1)] Finset.univ := by
+      rw [outCore_def]
+      exact (iterate_add_eq_of_succ_eq (peelStep ℓ δ m s) h1 (2 ^ (ℓ - 1) + 1)).symm
     have hR : abstractSuffixCore ℓ δ m s hp =
         (abstractSuffixPeel ℓ δ m s hp)^[2 ^ (ℓ - 1) + (2 ^ m + 1)] Finset.univ :=
       (iterate_add_eq_of_succ_eq (abstractSuffixPeel ℓ δ m s hp) h2 (2 ^ m + 1)).symm
@@ -456,7 +462,7 @@ def natToBits (p n : ℕ) : Fin p → ZMod 2 :=
 /-- Coordinate evaluation of `natToBits`. -/
 @[simp]
 lemma natToBits_apply (p n : ℕ) (i : Fin p) :
-    natToBits p n i = (((n / 2 ^ i.1) % 2 : ℕ) : ZMod 2) :=
+    natToBits p n i = (((n / 2 ^ i.1) % 2 : ℕ) : ZMod 2) := by
   rfl
 
 /-- `bitsToNat u` lies strictly below `2 ^ p`. -/
@@ -535,18 +541,18 @@ lemma bitsToNat_natToBits :
         mul_comm (n / 2 ^ p), Nat.mod_add_div]
 
 /-- Structural `p`-bit population count (Hamming weight of lower `p` bits). -/
-def popcountBits : ℕ → ℕ → ℕ
+@[expose] def popcountBits : ℕ → ℕ → ℕ
   | 0, _ => 0
   | p + 1, x => x % 2 + popcountBits p (x / 2)
 
 /-- Zero-bit `popcountBits` is `0`. -/
 @[simp]
-lemma popcountBits_zero (x : ℕ) : popcountBits 0 x = 0 :=
+lemma popcountBits_zero (x : ℕ) : popcountBits 0 x = 0 := by
   rfl
 
 /-- Successor step of `popcountBits`. -/
 @[simp]
-lemma popcountBits_succ (p x : ℕ) : popcountBits (p + 1) x = x % 2 + popcountBits p (x / 2) :=
+lemma popcountBits_succ (p x : ℕ) : popcountBits (p + 1) x = x % 2 + popcountBits p (x / 2) := by
   rfl
 
 private lemma popcountBits_add_mul_two_pow :

@@ -15,20 +15,21 @@ public import Papers.arxiv_2210_01978.CbfQp
 public import Papers.arxiv_2210_01978.DcpControl
 public import Papers.arxiv_2210_01978.Equilibria
 
+import Papers.arxiv_2210_01978.LocallyLipschitz
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Topology.Connected.PathConnected
 import Mathlib.Topology.MetricSpace.ProperSpace.Real
 
 /-!
-# Evaluation Cases 1 and 2: Joint Intended-Domain Non-Vacuity Witnesses
+# Evaluation Cases 1, 2, and 3: Joint Intended-Domain Non-Vacuity Witnesses
 
-Formalization of both planar evaluation scenarios from Section VI of *Control Synthesis for
+Formalization of all three planar evaluation scenarios from Section VI of *Control Synthesis for
 Stability and Safety by Differential Complementarity Problem* (`arXiv:2210.01978v3`), verified
-under standard Lean axioms. Both cases jointly satisfy all CLF-CBF-QP and CLF-CBF-DCP hypotheses,
-exhibit undesired CBF-QP boundary equilibria, and instantiate the main theorems, including local ODE
-existence/uniqueness, safe-set forward invariance, and both opposite-sign perturbation choices
-$\pm \mathbf{w}_p$.
+under standard Lean axioms. All three cases jointly satisfy all CLF-CBF-QP and CLF-CBF-DCP
+hypotheses, exhibit undesired CBF-QP boundary equilibria, and instantiate the main theorems,
+including local ODE existence/uniqueness, safe-set forward invariance, and both opposite-sign
+perturbation choices $\pm \mathbf{w}_p$.
 
 ## Main declarations
 
@@ -45,19 +46,28 @@ $\pm \mathbf{w}_p$.
   `case2_dcp_unique_closedForm`, `case2_dcp_eliminates_equilibrium`,
   `case2_no_interior_equilibria`, `case2_dcp_locallyLipschitz`, `case2_local_equilibria`,
   `case2_dcp_exists_unique_ode`, `case2_dcp_safeSet_forward_invariant`, `case2_negWp_props`
+* `Papers.arxiv_2210_01978.case3Domain`, `case3V`, `case3H`, `case3Wp`, `case3EqPoint`,
+  `case3_joint_hypotheses`, `case3_cbfQp_unique_closed_form`, `case3_cbfQp_equilibrium`,
+  `case3_dcp_unique_closedForm`, `case3_dcp_eliminates_equilibrium`,
+  `case3_no_interior_equilibria`, `case3_dcp_locallyLipschitz`, `case3_local_equilibria`,
+  `case3_dcp_exists_unique_ode`, `case3_dcp_safeSet_forward_invariant`, `case3_negWp_props`
 
 ## Source correspondence
 
 * `tex/Evaluation.tex` (`arXiv:2210.01978v3`):
-  - Section VI planar dynamics $\dot{\mathbf{x}} = \mathbf{x} + \mathbf{u}$: `evalDrift`,
-    `evalInput`, `evalNominalControl`.
-  - Evaluation Case 1 (circular obstacle, boundary equilibrium $(0, 6)$): `case1Domain`, `case1V`,
-    `case1H`, `case1Wp`, `case1EqPoint`, and `case1_*` theorems.
-  - Evaluation Case 2 (concave Cassini oval obstacle, boundary equilibrium
-    $(0, 3 + \sqrt{41/100}) \approx (0, 3.6403)$, rounded to $(0, 3.65)$ in the figure caption):
-    `case2Domain`, `case2V`, `case2H`, `case2Wp`, `case2EqPoint`, and `case2_*` theorems.
-  - Opposite-sign perturbation choices $\pm \mathbf{w}_p$ (`tex/Evaluation.tex:57`):
-    `case1_negWp_props`, `case2_negWp_props`.
+  - Section VI planar dynamics $\dot{\mathbf{x}} = \mathbf{x} + \mathbf{u}$
+    (`tex/Evaluation.tex:9`): `evalDrift`, `evalInput`, `evalNominalControl`.
+  - Evaluation Case 1 (`tex/Evaluation.tex:13`, circular obstacle, boundary equilibrium $(0, 6)$):
+    `case1Domain`, `case1V`, `case1H`, `case1Wp`, `case1EqPoint`, and `case1_*` theorems.
+  - Evaluation Case 2 (`tex/Evaluation.tex:19`, concave Cassini oval obstacle with radial CLF,
+    boundary equilibrium $(0, 3 + \sqrt{41/100}) \approx (0, 3.6403)$, rounded to $(0, 3.65)$ in
+    the figure caption at `tex/Evaluation.tex:60`): `case2Domain`, `case2V`, `case2H`, `case2Wp`,
+    `case2EqPoint`, and `case2_*` theorems.
+  - Evaluation Case 3 (`tex/Evaluation.tex:23`, concave Cassini oval obstacle with non-radial CLF,
+    same boundary equilibrium at `tex/Evaluation.tex:60`): `case3Domain`, `case3V`, `case3H`,
+    `case3Wp`, `case3EqPoint`, and `case3_*` theorems.
+  - Opposite-sign perturbation choices $\pm \mathbf{w}_p$ (`tex/Evaluation.tex:81`):
+    `case1_negWp_props`, `case2_negWp_props`, `case3_negWp_props`.
 
 ## Formalization notes
 
@@ -211,17 +221,18 @@ private lemma gradient_eq_of_hasFDerivAt {φ : E2 → ℝ} {x g : E2}
   ext_inner_right ℝ fun v ↦ by
     rw [gradient, InnerProductSpace.toDual_symm_apply, hd.fderiv, innerSL_apply_apply]
 
-private lemma eval_quadV_grad {V : E2 → ℝ} {a : ℝ}
-    (hV : ∀ x, V x = (1 / 2 : ℝ) * (a * (x 0) ^ 2 + (x 1) ^ 2)) (x : E2) :
-    gradient V x = WithLp.toLp 2 ![a * x 0, x 1] := by
+private lemma eval_quadV_grad {V : E2 → ℝ} {a b : ℝ}
+    (hV : ∀ x, V x = (1 / 2 : ℝ) * (a * (x 0) ^ 2 + b * (x 1) ^ 2)) (x : E2) :
+    gradient V x = WithLp.toLp 2 ![a * x 0, b * x 1] := by
   refine gradient_eq_of_hasFDerivAt ?_
-  rw [show V = fun y ↦ (1 / 2 : ℝ) * (a * (y 0) ^ 2 + (y 1) ^ 2) from funext hV]
-  exact (((((proj_hasFDerivAt 0 x).pow 2).const_mul a).add ((proj_hasFDerivAt 1 x).pow 2)).const_mul
+  rw [show V = fun y ↦ (1 / 2 : ℝ) * (a * (y 0) ^ 2 + b * (y 1) ^ 2) from funext hV]
+  exact (((((proj_hasFDerivAt 0 x).pow 2).const_mul a).add
+    (((proj_hasFDerivAt 1 x).pow 2).const_mul b)).const_mul
     (1 / 2 : ℝ)).congr_fderiv (by ext v; simp [fin2_inner]; ring)
 
 private lemma eval_joint_hypotheses_of_data {D : Set E2} {V h : E2 → ℝ} {w_p g_h v_orth : E2 → E2}
-    {a R : ℝ} (hopen : IsOpen D) (hconn : IsConnected D) (h0D : (0 : E2) ∈ D) (ha : 0 < a)
-    (hV : ∀ x, V x = (1 / 2 : ℝ) * (a * (x 0) ^ 2 + (x 1) ^ 2))
+    {a b R : ℝ} (hopen : IsOpen D) (hconn : IsConnected D) (h0D : (0 : E2) ∈ D) (ha : 0 < a)
+    (hb : 0 < b) (hV : ∀ x, V x = (1 / 2 : ℝ) * (a * (x 0) ^ 2 + b * (x 1) ^ 2))
     (hsub : Dynamics.safeSet h ⊆ D) (hC1_h : ContDiff ℝ 1 h) (hh0 : 0 < h 0)
     (hgrad_h : ∀ x, gradient h x = g_h x) (hg_h_C1 : ContDiff ℝ 1 g_h)
     (hg_h_ne : ∀ x ∈ D, g_h x ≠ 0) (hwp : ∀ x, w_p x = (‖v_orth x‖)⁻¹ • v_orth x)
@@ -235,18 +246,19 @@ private lemma eval_joint_hypotheses_of_data {D : Set E2} {V h : E2 → ℝ} {w_p
       LocallyLipschitzOn (D \ {0}) w_p ∧ IsCompact (frontier (Dynamics.safeSet h)) ∧
       (∀ x ∈ D \ {0}, evalNominalControl x ∈ clfInputSet evalDrift evalInput V id x) ∧
       LocallyLipschitzOn D evalNominalControl := by
-  have hV_eq : V = fun x ↦ (1 / 2 : ℝ) * (a * (x 0) ^ 2 + (x 1) ^ 2) := funext hV
+  have hV_eq : V = fun x ↦ (1 / 2 : ℝ) * (a * (x 0) ^ 2 + b * (x 1) ^ 2) := funext hV
   have hC1_V : ContDiff ℝ 1 V := by
     rw [hV_eq]; exact contDiff_const.mul
-      ((contDiff_const.mul ((proj_contDiff 0).pow 2)).add ((proj_contDiff 1).pow 2))
-  have hgradV : ∀ x, gradient V x = WithLp.toLp 2 ![a * x 0, x 1] := eval_quadV_grad hV
+      ((contDiff_const.mul ((proj_contDiff 0).pow 2)).add
+        (contDiff_const.mul ((proj_contDiff 1).pow 2)))
+  have hgradV : ∀ x, gradient V x = WithLp.toLp 2 ![a * x 0, b * x 1] := eval_quadV_grad hV
   have hpd : ODE.IsPositiveDefiniteOn V D :=
     ODE.isPositiveDefiniteOn_iff.mpr ⟨by simp [hV], fun x _ hx0 ↦ by
       have hnorm : 0 < (x 0) ^ 2 + (x 1) ^ 2 := by
         rw [← fin2_norm_sq]; exact sq_pos_of_pos (norm_pos_iff.mpr hx0)
       rw [hV]; rcases eq_or_lt_of_le (sq_nonneg (x 0)) with h0 | h0
-      · rw [← h0]; linarith
-      · nlinarith [mul_pos ha h0, sq_nonneg (x 1)]⟩
+      · rw [← h0]; nlinarith [mul_pos hb hnorm]
+      · nlinarith [mul_pos ha h0, mul_nonneg hb.le (sq_nonneg (x 1))]⟩
   have hnom : ∀ x ∈ D \ {0}, evalNominalControl x ∈ clfInputSet evalDrift evalInput V id x :=
     fun x _ ↦ by
       rw [mem_clfInputSet_iff, lieDeriv_eq_inner_gradient, lieDerivMap_evalInput, hgradV,
@@ -261,15 +273,15 @@ private lemma eval_joint_hypotheses_of_data {D : Set E2} {V h : E2 → ℝ} {w_p
       ODE.isExtendedClassK_id, fun x hx ↦ ?_⟩,
       hh0, fun x hx ↦ lieDerivMap_evalInput_ne_zero (by rw [hgrad_h]; exact hg_h_ne x hx)⟩
     simp_rw [← inner_lieDerivGVec]
-    have hb : lieDerivGVec evalInput h x ≠ 0 := by
+    have hb' : lieDerivGVec evalInput h x ≠ 0 := by
       rw [lieDerivGVec_evalInput, hgrad_h]; exact hg_h_ne x hx
-    have hb2 : ‖lieDerivGVec evalInput h x‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hb)
+    have hb2 : ‖lieDerivGVec evalInput h x‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hb')
     refine le_iSup_affine_iff.mpr ⟨((-id (h x) - Dynamics.lieDeriv evalDrift h x) /
       ‖lieDerivGVec evalInput h x‖ ^ 2) • lieDerivGVec evalInput h x, ?_⟩
     rw [inner_smul_right, real_inner_self_eq_norm_sq, div_mul_cancel₀ _ hb2]; linarith
   have hgradV_lip : LocallyLipschitzOn (D \ {0}) (gradient V) := by
     rw [funext hgradV]; exact (contDiff_toLp2 (contDiff_const.mul (proj_contDiff 0))
-      (proj_contDiff 1)).locallyLipschitz.locallyLipschitzOn
+      (contDiff_const.mul (proj_contDiff 1))).locallyLipschitz.locallyLipschitzOn
   have hgradh_lip : LocallyLipschitzOn (D \ {0}) (gradient h) := by
     rw [funext hgrad_h]; exact hg_h_C1.locallyLipschitz.locallyLipschitzOn
   have hRegLip : IsDcpLipschitzRegular D V h id id := isDcpLipschitzRegular_iff.mpr
@@ -282,7 +294,7 @@ private lemma eval_joint_hypotheses_of_data {D : Set E2} {V h : E2 → ℝ} {w_p
       rw [toLp_zero, PiLp.zero_apply] at hc0; rw [toLp_one, PiLp.zero_apply] at hc1
       exact (mem_clfNullMarginSet_iff.mp hx).1.2 (fin2_ext
         (by rw [PiLp.zero_apply]; exact (mul_eq_zero.mp hc0).resolve_left ha.ne')
-        (by rw [PiLp.zero_apply]; exact hc1))
+        (by rw [PiLp.zero_apply]; exact (mul_eq_zero.mp hc1).resolve_left hb.ne'))
   have hwp_props : ∀ x ∈ D \ {0}, ODE.lieDerivMap evalInput h x (w_p x) = 0 ∧
       evalInput x (w_p x) ≠ 0 ∧ ‖w_p x‖ = 1 := fun x hx ↦ by
     have hpos : 0 < ‖v_orth x‖ := norm_pos_iff.mpr (hv_ne x hx.1)
@@ -309,8 +321,8 @@ private lemma eval_joint_hypotheses_of_data {D : Set E2} {V h : E2 → ℝ} {w_p
   exact ⟨hCLF, hReg, hRegLip, hE, hwp_props, hwp_lip, hcomp, hnom,
     evalNominalControl_locallyLipschitz.locallyLipschitzOn⟩
 
-private lemma eval_yAxis_eq_props {D : Set E2} {V h : E2 → ℝ} {w_p : E2 → E2} {x₀ : E2} {a : ℝ}
-    (y g : ℝ)
+private lemma eval_yAxis_eq_props {D : Set E2} {V h : E2 → ℝ} {w_p : E2 → E2} {x₀ : E2}
+    {a b : ℝ} (hb : 0 < b) (y g : ℝ)
     (hJ : IsCLF evalDrift evalInput D V id ∧ IsRegularCBFOn evalDrift evalInput D h id ∧
       IsDcpLipschitzRegular D V h id id ∧
       (∀ x ∈ clfNullMarginSet evalDrift V id D, ODE.lieDerivMap evalInput V x ≠ 0) ∧
@@ -319,7 +331,7 @@ private lemma eval_yAxis_eq_props {D : Set E2} {V h : E2 → ℝ} {w_p : E2 → 
       LocallyLipschitzOn (D \ {0}) w_p ∧ IsCompact (frontier (Dynamics.safeSet h)) ∧
       (∀ x ∈ D \ {0}, evalNominalControl x ∈ clfInputSet evalDrift evalInput V id x) ∧
       LocallyLipschitzOn D evalNominalControl)
-    (hV : ∀ x, V x = (1 / 2 : ℝ) * (a * (x 0) ^ 2 + (x 1) ^ 2))
+    (hV : ∀ x, V x = (1 / 2 : ℝ) * (a * (x 0) ^ 2 + b * (x 1) ^ 2))
     (hmem : x₀ ∈ D \ {0}) (hx₀ : x₀ = WithLp.toLp 2 ![0, y]) (hy : 0 < y) (hg : 0 < g)
     (hhx₀ : h x₀ = 0) (hgradh : gradient h x₀ = WithLp.toLp 2 ![0, g]) :
     (evalDrift x₀ + evalInput x₀
@@ -328,8 +340,8 @@ private lemma eval_yAxis_eq_props {D : Set E2} {V h : E2 → ℝ} {w_p : E2 → 
   obtain ⟨hCLF, hReg, _, _, hwp, _, _, hnom_clf, hnom_lip⟩ := hJ
   have hx0 : x₀ 0 = 0 := by rw [hx₀, toLp_zero]
   have hx1 : x₀ 1 = y := by rw [hx₀, toLp_one]
-  have hVx₀ : V x₀ = (1 / 2 : ℝ) * y ^ 2 := by rw [hV, hx0, hx1]; ring
-  have hgradV : gradient V x₀ = x₀ := by
+  have hVx₀ : V x₀ = (1 / 2 : ℝ) * (b * y ^ 2) := by rw [hV, hx0, hx1]; ring
+  have hgradV : gradient V x₀ = WithLp.toLp 2 ![0, b * y] := by
     rw [eval_quadV_grad hV]; exact fin2_ext (by simp [hx0]) (by simp [hx1])
   refine ⟨(prop_cbfQp_equilibria hCLF hReg evalDrift_locallyLipschitz
       evalInput_locallyLipschitz hnom_lip hnom_clf hmem.1).mpr (Or.inr ⟨?_, ?_, ?_⟩),
@@ -345,23 +357,26 @@ private lemma eval_yAxis_eq_props {D : Set E2} {V h : E2 → ℝ} {w_p : E2 → 
     change y + -(3 / 2 : ℝ) * y =
       ((0 * (0 + -(3 / 2) * 0) + g * (y + -(3 / 2) * y)) / (0 ^ 2 + g ^ 2)) * g
     field_simp [hg.ne']; ring
-  · have hFl : clfMargin evalDrift V id x₀ = (3 / 2 : ℝ) * y ^ 2 := by
+  · have hFl : clfMargin evalDrift V id x₀ = (3 / 2 : ℝ) * (b * y ^ 2) := by
       rw [clfMargin_apply, lieDeriv_eq_inner_gradient, evalDrift_apply, hgradV, fin2_inner,
-        id_eq, hVx₀, hx0, hx1]; ring
-    have hwl_val : ODE.lieDerivMap evalInput V x₀ (naiveWl evalInput V x₀) = -(y ^ 2) := by
+        toLp_zero, toLp_one, id_eq, hVx₀, hx0, hx1]; ring
+    have hwl_val : ODE.lieDerivMap evalInput V x₀ (naiveWl evalInput V x₀) = -(b ^ 2 * y ^ 2) := by
       rw [naiveWl_apply, map_neg, lieDerivMap_lieDerivGVec, lieDerivGVec_evalInput, hgradV,
-        fin2_norm_sq, hx0, hx1]; ring
-    have hul : dcpNaiveUl evalDrift evalInput V id x₀ = 3 / 2 := by
+        fin2_norm_sq, toLp_zero, toLp_one]; ring
+    have hul : dcpNaiveUl evalDrift evalInput V id x₀ = 3 / (2 * b) := by
       have hFl_pos : 0 < clfMargin evalDrift V id x₀ := by rw [hFl]; positivity
       rw [dcpNaiveUl_def, dcpAltUl_def, ite_eq_left_iff.mpr fun hnot ↦ (hnot hFl_pos).elim,
         hFl, hwl_val]
-      have hy2 : y ^ 2 ≠ 0 := pow_ne_zero 2 hy.ne'; field_simp [hy2]
+      have hby2 : b ^ 2 * y ^ 2 ≠ 0 := mul_ne_zero (pow_ne_zero 2 hb.ne') (pow_ne_zero 2 hy.ne')
+      field_simp [hby2]
     have hnum : cbfMargin evalDrift h id x₀ +
-        ODE.lieDerivMap evalInput h x₀ (naiveWl evalInput V x₀) * (3 / 2 : ℝ) =
+        ODE.lieDerivMap evalInput h x₀ (naiveWl evalInput V x₀) * (3 / (2 * b)) =
         -(1 / 2 : ℝ) * y * g := by
       rw [cbfMargin_apply, id_eq, hhx₀, add_zero, lieDeriv_eq_inner_gradient, evalDrift_apply,
         lieDerivMap_evalInput, naiveWl_apply, lieDerivGVec_evalInput, hgradV, hgradh,
-        inner_neg_right, fin2_inner, toLp_zero, toLp_one, hx0, hx1]; ring
+        inner_neg_right]
+      simp only [fin2_inner, hx0, hx1, Matrix.cons_val_zero, Matrix.cons_val_one]
+      field_simp [hb.ne']; ring
     have hgh2 : ODE.lieDerivMap evalInput h x₀ (lieDerivGVec evalInput h x₀) = g ^ 2 := by
       rw [lieDerivMap_lieDerivGVec, lieDerivGVec_evalInput, hgradh, fin2_norm_sq,
         toLp_zero, toLp_one]; ring
@@ -374,7 +389,8 @@ private lemma eval_yAxis_eq_props {D : Set E2} {V h : E2 → ℝ} {w_p : E2 → 
         lieDerivGVec_evalInput, lieDerivGVec_evalInput, hgradV, hgradh]
       refine fin2_ext (by simp [hx0]) ?_
       simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.neg_apply, PiLp.zero_apply, smul_eq_mul, hx1]
-      change y + ((3 / 2 : ℝ) * -y + y / (2 * g) * g) = 0; field_simp [hg.ne']; ring
+      change y + ((3 / (2 * b)) * -(b * y) + y / (2 * g) * g) = 0
+      field_simp [hb.ne', hg.ne']; ring
     rw [dcpModifiedClosedLoop_eq (hwp x₀ hmem).1, hFu, zero_add, huh] at heq
     rcases smul_eq_zero.mp heq with hc | hG
     · exact (mul_eq_zero.mp hc).elim (by positivity : 0 < y / (2 * g)).ne' hk
@@ -452,6 +468,63 @@ private lemma eval_negWp_props {D : Set E2} {V h : E2 → ℝ} {w_p : E2 → E2}
     fun k a b hab x hxCont hxa hxD hxDeriv ↦
       dcpModifiedClosedLoop_safeSet_forward_invariant hCLF hReg (evalDrift_apply 0)
         hneg_orth k hab hxCont hxa hxD hxDeriv⟩
+
+private lemma eval_dcp_locallyLipschitz {D : Set E2} {V h : E2 → ℝ} {w_p : E2 → E2} (k : ℝ)
+    (hJ : IsCLF evalDrift evalInput D V id ∧ IsRegularCBFOn evalDrift evalInput D h id ∧
+      IsDcpLipschitzRegular D V h id id ∧
+      (∀ x ∈ clfNullMarginSet evalDrift V id D, ODE.lieDerivMap evalInput V x ≠ 0) ∧
+      (∀ x ∈ D \ {0}, ODE.lieDerivMap evalInput h x (w_p x) = 0 ∧
+        evalInput x (w_p x) ≠ 0 ∧ ‖w_p x‖ = 1) ∧
+      LocallyLipschitzOn (D \ {0}) w_p ∧ IsCompact (frontier (Dynamics.safeSet h)) ∧
+      (∀ x ∈ D \ {0}, evalNominalControl x ∈ clfInputSet evalDrift evalInput V id x) ∧
+      LocallyLipschitzOn D evalNominalControl) :
+    LocallyLipschitzOn (D \ {0})
+      (dcpClosedFormUl evalDrift evalInput V id (naiveWl evalInput V)) ∧
+    LocallyLipschitzOn (D \ {0})
+      (fun x ↦ dcpClosedFormUh evalDrift evalInput h id (naiveWl evalInput V)
+        (fun y ↦ modifiedWh evalInput h w_p y k) x
+        (dcpClosedFormUl evalDrift evalInput V id (naiveWl evalInput V) x)) := by
+  obtain ⟨hCLF, hReg, hRegLip, hE, hwp, hwp_lip, _, _, _⟩ := hJ
+  exact thm_dcp_control_locallyLipschitz hCLF (isCBF_iff.mp (isRegularCBFOn_iff.mp hReg).2.1).1
+    evalDrift_locallyLipschitz evalInput_locallyLipschitz hRegLip hE
+    (fun _ _ hGne ↦ naiveWl_sign evalInput V hGne)
+    (fun y hy ↦ by
+      rw [lieDerivG_modifiedWh (hwp y hy).1]
+      exact sq_pos_of_pos (norm_pos_iff.mpr (hReg.lieDerivGVec_ne_zero hy.1)))
+    (naiveWl_locallyLipschitzOn evalInput_locallyLipschitz hRegLip)
+    (modifiedWh_locallyLipschitzOn evalInput_locallyLipschitz hRegLip hwp_lip k)
+
+private lemma eval_local_equilibria {D : Set E2} {V h : E2 → ℝ} {w_p : E2 → E2} {k ν : ℝ}
+    (hJ : IsCLF evalDrift evalInput D V id ∧ IsRegularCBFOn evalDrift evalInput D h id ∧
+      IsDcpLipschitzRegular D V h id id ∧
+      (∀ x ∈ clfNullMarginSet evalDrift V id D, ODE.lieDerivMap evalInput V x ≠ 0) ∧
+      (∀ x ∈ D \ {0}, ODE.lieDerivMap evalInput h x (w_p x) = 0 ∧
+        evalInput x (w_p x) ≠ 0 ∧ ‖w_p x‖ = 1) ∧
+      LocallyLipschitzOn (D \ {0}) w_p ∧ IsCompact (frontier (Dynamics.safeSet h)) ∧
+      (∀ x ∈ D \ {0}, evalNominalControl x ∈ clfInputSet evalDrift evalInput V id x) ∧
+      LocallyLipschitzOn D evalNominalControl)
+    (hν : 0 < ν)
+    (hk_empty : dcpActiveBoundarySet evalDrift evalInput V h id id w_p = ∅ → 0 < k)
+    (hk : (dcpActiveBoundarySet evalDrift evalInput V h id id w_p).Nonempty →
+      sSup ((fun y ↦ ‖dcpUnforcedField evalDrift evalInput V h id id y‖) ''
+          dcpActiveBoundarySet evalDrift evalInput V h id id w_p) /
+        (ν * sInf ((fun y ↦ ‖evalInput y (w_p y)‖) ''
+          dcpActiveBoundarySet evalDrift evalInput V h id id w_p)) < k) :
+    ∀ x ∈ D \ {0},
+      dcpModifiedClosedLoop evalDrift evalInput V h id id w_p x k = 0 →
+        x ∈ dcpResidualEquilibriaSet evalDrift evalInput V h id id w_p ν ∧
+          -dcpUnforcedField evalDrift evalInput V h id id x =
+            (dcpNaiveUh evalDrift evalInput V h id id x * k) •
+              evalInput x (w_p x) := by
+  obtain ⟨hCLF, hReg, hRegLip, hE, hwp, hwp_lip, hCompact, _, _⟩ := hJ
+  have hwp_cont : ContinuousOn (fun y ↦ evalInput y (w_p y))
+      (frontier (Dynamics.safeSet h)) := by
+    simpa only [evalInput_apply] using
+      hwp_lip.continuousOn.mono hReg.frontier_safeSet_subset_diff_zero
+  exact prop_local_equilibria_of_compact_frontier hCLF hReg (fun y hy ↦ (hwp y hy).1)
+    (fun y hy ↦ (hwp y hy).2.1) hCompact hwp_cont
+    (dcpUnforcedField_continuousOn_frontier hCLF hReg evalDrift_locallyLipschitz
+      evalInput_locallyLipschitz hRegLip hE) hν hk_empty hk
 
 end SharedSystem
 
@@ -534,7 +607,7 @@ theorem case1_joint_hypotheses :
     ⟨mem_univ _, fun h0 ↦ by
       have hc1 := congrArg (fun v : E2 ↦ v 1) (mem_singleton_iff.mp h0)
       rw [PiLp.zero_apply, toLp_one] at hc1; norm_num at hc1⟩
-    (by norm_num) case1V_apply
+    (a := 6) (by norm_num) one_pos (fun x ↦ by rw [case1V_apply, one_mul])
     (fun x hx ↦ ⟨mem_univ _, fun h0 ↦ by
       have hge : 0 ≤ case1H x := (Dynamics.mem_safeSet_iff case1H x).mp hx
       rw [mem_singleton_iff.mp h0, case1H_apply, toLp_zero, toLp_one] at hge; norm_num at hge⟩)
@@ -580,8 +653,9 @@ private lemma case1EqPoint_props :
         (cbfQpControl evalDrift evalInput case1H id evalNominalControl case1EqPoint) = 0) ∧
       (∀ k : ℝ, k ≠ 0 →
         dcpModifiedClosedLoop evalDrift evalInput case1V case1H id id case1Wp case1EqPoint k ≠ 0) :=
-  eval_yAxis_eq_props 6 4 case1_joint_hypotheses case1V_apply case1EqPoint_mem case1EqPoint_def
-    (by norm_num) (by norm_num)
+  eval_yAxis_eq_props (a := 6) one_pos 6 4 case1_joint_hypotheses
+    (fun x ↦ by rw [case1V_apply, one_mul])
+    case1EqPoint_mem case1EqPoint_def (by norm_num) (by norm_num)
     (by rw [case1H_apply, case1EqPoint_def, toLp_zero, toLp_one]; norm_num)
     (by rw [case1H_gradient, case1EqPoint_def]; exact fin2_ext (by simp) (by simp; norm_num))
 
@@ -645,16 +719,8 @@ theorem case1_dcp_locallyLipschitz (k : ℝ) :
     LocallyLipschitzOn (case1Domain \ {0})
       (fun x ↦ dcpClosedFormUh evalDrift evalInput case1H id (naiveWl evalInput case1V)
         (fun y ↦ modifiedWh evalInput case1H case1Wp y k) x
-        (dcpClosedFormUl evalDrift evalInput case1V id (naiveWl evalInput case1V) x)) := by
-  obtain ⟨hCLF, hReg, hRegLip, hE, hwp, hwp_lip, _, _, _⟩ := case1_joint_hypotheses
-  exact thm_dcp_control_locallyLipschitz hCLF (isCBF_iff.mp (isRegularCBFOn_iff.mp hReg).2.1).1
-    evalDrift_locallyLipschitz evalInput_locallyLipschitz hRegLip hE
-    (fun _ _ hGne ↦ naiveWl_sign evalInput case1V hGne)
-    (fun y hy ↦ by
-      rw [lieDerivG_modifiedWh (hwp y hy).1]
-      exact sq_pos_of_pos (norm_pos_iff.mpr (hReg.lieDerivGVec_ne_zero hy.1)))
-    (naiveWl_locallyLipschitzOn evalInput_locallyLipschitz hRegLip)
-    (modifiedWh_locallyLipschitzOn evalInput_locallyLipschitz hRegLip hwp_lip k)
+        (dcpClosedFormUl evalDrift evalInput case1V id (naiveWl evalInput case1V) x)) :=
+  eval_dcp_locallyLipschitz k case1_joint_hypotheses
 
 /-- In Case 1, every non-origin modified CLF-CBF-DCP equilibrium lies in `dcpResidualEquilibriaSet`
 under the compact-frontier gain threshold (`prop_local_equilibria_of_compact_frontier`). -/
@@ -670,16 +736,8 @@ theorem case1_local_equilibria {k ν : ℝ} (hν : 0 < ν)
         x ∈ dcpResidualEquilibriaSet evalDrift evalInput case1V case1H id id case1Wp ν ∧
           -dcpUnforcedField evalDrift evalInput case1V case1H id id x =
             (dcpNaiveUh evalDrift evalInput case1V case1H id id x * k) •
-              evalInput x (case1Wp x) := by
-  obtain ⟨hCLF, hReg, hRegLip, hE, hwp, hwp_lip, hCompact, _, _⟩ := case1_joint_hypotheses
-  have hwp_cont : ContinuousOn (fun y ↦ evalInput y (case1Wp y))
-      (frontier (Dynamics.safeSet case1H)) := by
-    simpa only [evalInput_apply] using
-      hwp_lip.continuousOn.mono hReg.frontier_safeSet_subset_diff_zero
-  exact prop_local_equilibria_of_compact_frontier hCLF hReg (fun y hy ↦ (hwp y hy).1)
-    (fun y hy ↦ (hwp y hy).2.1) hCompact hwp_cont
-    (dcpUnforcedField_continuousOn_frontier hCLF hReg evalDrift_locallyLipschitz
-      evalInput_locallyLipschitz hRegLip hE) hν hk_empty hk
+              evalInput x (case1Wp x) :=
+  eval_local_equilibria case1_joint_hypotheses hν hk_empty hk
 
 /-- In Case 1, the modified CLF-CBF-DCP closed-loop ODE admits a unique local trajectory
 starting from every `x₀ ∈ case1Domain \ {0}` and every gain `k : ℝ`
@@ -894,7 +952,7 @@ theorem case2_joint_hypotheses :
       rcases h0 with h | h | h <;>
         · have hc1 := congrArg (fun v : E2 ↦ v 1) h; rw [PiLp.zero_apply, toLp_one] at hc1
           norm_num at hc1⟩
-    one_pos (fun x ↦ by rw [case2V_apply, one_mul])
+    one_pos one_pos (fun x ↦ by rw [case2V_apply, one_mul, one_mul])
     (fun x hx ↦ ⟨mem_univ _, fun h0 ↦ by
       have hge : 0 ≤ case2H x := (Dynamics.mem_safeSet_iff case2H x).mp hx
       rcases h0 with rfl | rfl | rfl <;>
@@ -951,8 +1009,8 @@ private lemma case2EqPoint_props :
   set s : ℝ := Real.sqrt (41 / 100)
   have hsq : s ^ 2 = 41 / 100 := Real.sq_sqrt (by norm_num)
   have hs_pos : 0 < s := Real.sqrt_pos.mpr (by norm_num)
-  exact eval_yAxis_eq_props (3 + s) (4 * s * (s ^ 2 + 4)) case2_joint_hypotheses
-    (fun x ↦ by rw [case2V_apply, one_mul]) case2EqPoint_mem case2EqPoint_def
+  exact eval_yAxis_eq_props one_pos (3 + s) (4 * s * (s ^ 2 + 4)) case2_joint_hypotheses
+    (fun x ↦ by rw [case2V_apply, one_mul, one_mul]) case2EqPoint_mem case2EqPoint_def
     (by linarith) (by positivity)
     (by rw [case2H_apply, case2EqPoint_def, toLp_zero, toLp_one]
         have hsimp : ((0 - 2) ^ 2 + (3 + s - 3) ^ 2) * ((0 + 2) ^ 2 + (3 + s - 3) ^ 2) =
@@ -1024,16 +1082,8 @@ theorem case2_dcp_locallyLipschitz (k : ℝ) :
     LocallyLipschitzOn (case2Domain \ {0})
       (fun x ↦ dcpClosedFormUh evalDrift evalInput case2H id (naiveWl evalInput case2V)
         (fun y ↦ modifiedWh evalInput case2H case2Wp y k) x
-        (dcpClosedFormUl evalDrift evalInput case2V id (naiveWl evalInput case2V) x)) := by
-  obtain ⟨hCLF, hReg, hRegLip, hE, hwp, hwp_lip, _, _, _⟩ := case2_joint_hypotheses
-  exact thm_dcp_control_locallyLipschitz hCLF (isCBF_iff.mp (isRegularCBFOn_iff.mp hReg).2.1).1
-    evalDrift_locallyLipschitz evalInput_locallyLipschitz hRegLip hE
-    (fun _ _ hGne ↦ naiveWl_sign evalInput case2V hGne)
-    (fun y hy ↦ by
-      rw [lieDerivG_modifiedWh (hwp y hy).1]
-      exact sq_pos_of_pos (norm_pos_iff.mpr (hReg.lieDerivGVec_ne_zero hy.1)))
-    (naiveWl_locallyLipschitzOn evalInput_locallyLipschitz hRegLip)
-    (modifiedWh_locallyLipschitzOn evalInput_locallyLipschitz hRegLip hwp_lip k)
+        (dcpClosedFormUl evalDrift evalInput case2V id (naiveWl evalInput case2V) x)) :=
+  eval_dcp_locallyLipschitz k case2_joint_hypotheses
 
 /-- In Case 2, every non-origin modified CLF-CBF-DCP equilibrium lies in `dcpResidualEquilibriaSet`
 under the compact-frontier gain threshold (`prop_local_equilibria_of_compact_frontier`). -/
@@ -1049,16 +1099,8 @@ theorem case2_local_equilibria {k ν : ℝ} (hν : 0 < ν)
         x ∈ dcpResidualEquilibriaSet evalDrift evalInput case2V case2H id id case2Wp ν ∧
           -dcpUnforcedField evalDrift evalInput case2V case2H id id x =
             (dcpNaiveUh evalDrift evalInput case2V case2H id id x * k) •
-              evalInput x (case2Wp x) := by
-  obtain ⟨hCLF, hReg, hRegLip, hE, hwp, hwp_lip, hCompact, _, _⟩ := case2_joint_hypotheses
-  have hwp_cont : ContinuousOn (fun y ↦ evalInput y (case2Wp y))
-      (frontier (Dynamics.safeSet case2H)) := by
-    simpa only [evalInput_apply] using
-      hwp_lip.continuousOn.mono hReg.frontier_safeSet_subset_diff_zero
-  exact prop_local_equilibria_of_compact_frontier hCLF hReg (fun y hy ↦ (hwp y hy).1)
-    (fun y hy ↦ (hwp y hy).2.1) hCompact hwp_cont
-    (dcpUnforcedField_continuousOn_frontier hCLF hReg evalDrift_locallyLipschitz
-      evalInput_locallyLipschitz hRegLip hE) hν hk_empty hk
+              evalInput x (case2Wp x) :=
+  eval_local_equilibria case2_joint_hypotheses hν hk_empty hk
 
 /-- In Case 2, the modified CLF-CBF-DCP closed-loop ODE admits a unique local trajectory
 starting from every `x₀ ∈ case2Domain \ {0}` and every gain `k : ℝ`
@@ -1145,5 +1187,304 @@ theorem case2_negWp_props :
   eval_negWp_props case2_joint_hypotheses case2Wp_zero_orth case2EqPoint_props.2
 
 end Case2
+
+/-! ### Case 3: Concave Cassini Oval Obstacle with Non-Radial CLF -/
+
+section Case3
+
+/-- Domain $\mathcal{D}_3 = \mathbb{R}^2 \setminus \{(0, 3), (-2, 3), (2, 3)\}$ for Case 3. -/
+def case3Domain : Set (EuclideanSpace ℝ (Fin 2)) := case2Domain
+/-- Definitional unfolding of `case3Domain`. -/
+theorem case3Domain_def : case3Domain = case2Domain := by rw [case3Domain]
+
+/-- Non-radial control Lyapunov function $V_3(\mathbf{x}) = \frac{1}{2}(x_1^2 + 2x_2^2)$ for
+Case 3. -/
+noncomputable def case3V (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+  (1 / 2 : ℝ) * ((x 0) ^ 2 + 2 * (x 1) ^ 2)
+/-- Definitional unfolding of `case3V`. -/
+theorem case3V_def : case3V = fun x ↦ (1 / 2 : ℝ) * ((x 0) ^ 2 + 2 * (x 1) ^ 2) := by
+  funext x; rw [case3V]
+/-- Pointwise evaluation of `case3V`. -/
+@[simp] theorem case3V_apply (x : EuclideanSpace ℝ (Fin 2)) :
+    case3V x = (1 / 2 : ℝ) * ((x 0) ^ 2 + 2 * (x 1) ^ 2) := by rw [case3V]
+
+/-- Cassini oval control barrier function for Case 3 (identical to `case2H`). -/
+noncomputable def case3H (x : EuclideanSpace ℝ (Fin 2)) : ℝ := case2H x
+/-- Definitional unfolding of `case3H`. -/
+theorem case3H_def : case3H = case2H := by funext x; rw [case3H]
+/-- Pointwise evaluation of `case3H`. -/
+@[simp] theorem case3H_apply (x : EuclideanSpace ℝ (Fin 2)) : case3H x = case2H x := by rw [case3H]
+
+/-- Unit orthogonal perturbation vector $\mathbf{w}_{p,3}(\mathbf{x})$ for Case 3 (identical to
+`case2Wp`). -/
+noncomputable def case3Wp (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) := case2Wp x
+/-- Definitional unfolding of `case3Wp`. -/
+theorem case3Wp_def : case3Wp = case2Wp := by funext x; rw [case3Wp]
+/-- Pointwise evaluation of `case3Wp`. -/
+@[simp] theorem case3Wp_apply (x : EuclideanSpace ℝ (Fin 2)) : case3Wp x = case2Wp x := by
+  rw [case3Wp]
+
+/-- Exact undesired CBF-QP boundary equilibrium point $(0, 3 + \sqrt{41/100})$ for Case 3. -/
+noncomputable def case3EqPoint : EuclideanSpace ℝ (Fin 2) := case2EqPoint
+/-- Definitional unfolding of `case3EqPoint`. -/
+theorem case3EqPoint_def : case3EqPoint = case2EqPoint := by rw [case3EqPoint]
+
+/-- Joint verification of all CLF, regular CBF, Lipschitz regularity, zero-margin, perturbation,
+local Lipschitz perturbation regularity, compact-boundary, and nominal stabilizing feedback
+hypotheses for Evaluation Case 3. -/
+theorem case3_joint_hypotheses :
+    IsCLF evalDrift evalInput case3Domain case3V id ∧
+      IsRegularCBFOn evalDrift evalInput case3Domain case3H id ∧
+      IsDcpLipschitzRegular case3Domain case3V case3H id id ∧
+      (∀ x ∈ clfNullMarginSet evalDrift case3V id case3Domain,
+        ODE.lieDerivMap evalInput case3V x ≠ 0) ∧
+      (∀ x ∈ case3Domain \ {0}, ODE.lieDerivMap evalInput case3H x (case3Wp x) = 0 ∧
+        evalInput x (case3Wp x) ≠ 0 ∧ ‖case3Wp x‖ = 1) ∧
+      LocallyLipschitzOn (case3Domain \ {0}) case3Wp ∧
+      IsCompact (frontier (Dynamics.safeSet case3H)) ∧
+      (∀ x ∈ case3Domain \ {0},
+        evalNominalControl x ∈ clfInputSet evalDrift evalInput case3V id x) ∧
+      LocallyLipschitzOn case3Domain evalNominalControl := by
+  have hr2 : ContDiff ℝ 1 (fun y : E2 ↦ (y 0) ^ 2 + (y 1 - 3) ^ 2) :=
+    ((proj_contDiff 0).pow 2).add (((proj_contDiff 1).sub contDiff_const).pow 2)
+  have hp0 : ContDiff ℝ 1 (fun y : E2 ↦ 4 * y 0 * ((y 0) ^ 2 + (y 1 - 3) ^ 2 - 4)) :=
+    (contDiff_const.mul (proj_contDiff 0)).mul (hr2.sub contDiff_const)
+  have hp1 : ContDiff ℝ 1 (fun y : E2 ↦ 4 * (y 1 - 3) * ((y 0) ^ 2 + (y 1 - 3) ^ 2 + 4)) :=
+    (contDiff_const.mul ((proj_contDiff 1).sub contDiff_const)).mul (hr2.add contDiff_const)
+  obtain ⟨_, hReg2, _, _, hwp2, hwp_lip2, hcomp2, _, _⟩ := case2_joint_hypotheses
+  obtain ⟨hD_open, hD_conn, h0D, _⟩ := isCLF_iff.mp case2_joint_hypotheses.1
+  obtain ⟨hsub2, hCBF2, hh02, _⟩ := isRegularCBFOn_iff.mp hReg2
+  have hC1_h : ContDiff ℝ 1 case3H := by
+    rw [case3H_def]; exact (isCBF_iff.mp hCBF2).1
+  have hgrad3H : ∀ x, gradient case3H x = case2GradHVec x := fun x ↦ by
+    rw [case3H_def, case2H_gradient]
+  refine eval_joint_hypotheses_of_data (R := 10)
+    (by rw [case3Domain_def]; exact hD_open) (by rw [case3Domain_def]; exact hD_conn)
+    (by rw [case3Domain_def]; exact h0D) (b := 2) one_pos (by norm_num)
+    (fun x ↦ by rw [case3V_apply, one_mul])
+    (by rw [case3Domain_def, case3H_def]; exact hsub2) hC1_h
+    (by rw [case3H_apply]; exact hh02) hgrad3H (contDiff_toLp2 hp0 hp1)
+    (fun x hx h0 ↦ by
+      rw [case3Domain_def] at hx
+      have hc0 := congrArg (fun v : E2 ↦ v 0) h0; have hc1 := congrArg (fun v : E2 ↦ v 1) h0
+      rw [case2GradHVec_zero, PiLp.zero_apply] at hc0
+      rw [case2GradHVec_one, PiLp.zero_apply] at hc1; exact hx.2 (case2_crit_mem hc0 hc1))
+    (fun x ↦ by rw [case3Wp_apply, case2Wp_apply]) (contDiff_toLp2 hp1.neg hp0)
+    (fun x hx h0 ↦ by
+      rw [case3Domain_def] at hx
+      have hc0 := congrArg (fun v : E2 ↦ v 0) h0; have hc1 := congrArg (fun v : E2 ↦ v 1) h0
+      rw [toLp_zero, PiLp.zero_apply] at hc0
+      rw [toLp_one, PiLp.zero_apply] at hc1
+      exact hx.2 (case2_crit_mem hc1 (neg_eq_zero.mp hc0)))
+    (fun x ↦ by rw [fin2_inner, case2GradHVec_zero, case2GradHVec_one,
+      toLp_zero, toLp_one]; ring)
+    (fun x hx ↦ by
+      rw [case3H_apply, case2H_apply] at hx
+      have hsmall : (x 0 - 2) ^ 2 + (x 1 - 3) ^ 2 ≤ 5 ∨ (x 0 + 2) ^ 2 + (x 1 - 3) ^ 2 ≤ 5 := by
+        by_contra hboth; push Not at hboth; nlinarith
+      have hsq : ‖x‖ ^ 2 ≤ 100 := by
+        rw [fin2_norm_sq]; rcases hsmall with h1 | h2
+        · nlinarith [sq_nonneg (x 0 - 4), sq_nonneg (x 1 - 6)]
+        · nlinarith [sq_nonneg (x 0 + 4), sq_nonneg (x 1 - 6)]
+      nlinarith [norm_nonneg x])
+
+/-- Closed-form CBF-QP existence and uniqueness on `case3Domain`
+(`prop_cbfQp_unique_closed_form`). -/
+theorem case3_cbfQp_unique_closed_form {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ case3Domain) :
+    (∃! u : EuclideanSpace ℝ (Fin 2), Dynamics.IsSafetyFilterMinimizer
+        (fun y v ↦ evalDrift y + evalInput y v) case3H 0 id evalNominalControl x u) ∧
+      Dynamics.IsSafetyFilterMinimizer (fun y v ↦ evalDrift y + evalInput y v) case3H 0 id
+        evalNominalControl x (cbfQpControl evalDrift evalInput case3H id evalNominalControl x) :=
+  prop_cbfQp_unique_closed_form evalNominalControl case3_joint_hypotheses.2.1 hx
+
+private lemma case3EqPoint_mem : case3EqPoint ∈ case3Domain \ {0} := by
+  rw [case3EqPoint_def, case3Domain_def]; exact case2EqPoint_mem
+
+private lemma case3EqPoint_props :
+    (evalDrift case3EqPoint + evalInput case3EqPoint
+        (cbfQpControl evalDrift evalInput case3H id evalNominalControl case3EqPoint) = 0) ∧
+      (∀ k : ℝ, k ≠ 0 →
+        dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id case3Wp case3EqPoint k ≠ 0) :=
+  by
+  set s : ℝ := Real.sqrt (41 / 100)
+  have hsq : s ^ 2 = 41 / 100 := Real.sq_sqrt (by norm_num)
+  have hs_pos : 0 < s := Real.sqrt_pos.mpr (by norm_num)
+  exact eval_yAxis_eq_props (a := 1) (by norm_num : (0 : ℝ) < 2) (3 + s) (4 * s * (s ^ 2 + 4))
+    case3_joint_hypotheses (fun x ↦ by rw [case3V_apply, one_mul]) case3EqPoint_mem
+    (by rw [case3EqPoint_def, case2EqPoint_def]) (by linarith) (by positivity)
+    (by rw [case3H_apply, case3EqPoint_def, case2H_apply, case2EqPoint_def, toLp_zero, toLp_one]
+        have hsimp : ((0 - 2) ^ 2 + (3 + s - 3) ^ 2) * ((0 + 2) ^ 2 + (3 + s - 3) ^ 2) =
+            (4 + s ^ 2) ^ 2 := by ring
+        rw [hsimp, hsq]; norm_num)
+    (by rw [case3H_def, case2H_gradient, case3EqPoint_def]
+        refine fin2_ext ?_ ?_
+        · rw [case2GradHVec_zero, case2EqPoint_def, toLp_zero, toLp_zero]; ring
+        · rw [case2GradHVec_one, case2EqPoint_def, toLp_zero, toLp_one, toLp_one]; ring)
+
+/-- In Case 3, `case3EqPoint = (0, 3 + √(41/100))` lies in `case3Domain \ {0}` and is an undesired
+boundary equilibrium of the closed-loop CBF-QP controller (via `prop_cbfQp_equilibria`). -/
+theorem case3_cbfQp_equilibrium :
+    case3EqPoint ∈ case3Domain \ {0} ∧ evalDrift case3EqPoint + evalInput case3EqPoint
+      (cbfQpControl evalDrift evalInput case3H id evalNominalControl case3EqPoint) = 0 :=
+  ⟨case3EqPoint_mem, case3EqPoint_props.1⟩
+
+/-- Pointwise existence, uniqueness, and closed-form solution of the CLF-CBF-DCP complementarity
+problem on `case3Domain \ {0}` (`thm_dcp_control_unique_closedForm`). -/
+theorem case3_dcp_unique_closedForm (k : ℝ) {x : EuclideanSpace ℝ (Fin 2)}
+    (hx : x ∈ case3Domain \ {0}) :
+    (∃! z : Fin 2 → ℝ, Complementarity.IsLCPSolution
+        (dcpLcpMatrix evalInput case3V case3H (naiveWl evalInput case3V)
+          (fun y ↦ modifiedWh evalInput case3H case3Wp y k) x)
+        (dcpLcpOffset evalDrift case3V case3H id id x) z) ∧
+      Complementarity.IsLCPSolution
+        (dcpLcpMatrix evalInput case3V case3H (naiveWl evalInput case3V)
+          (fun y ↦ modifiedWh evalInput case3H case3Wp y k) x)
+        (dcpLcpOffset evalDrift case3V case3H id id x)
+        ![dcpClosedFormUl evalDrift evalInput case3V id (naiveWl evalInput case3V) x,
+          dcpClosedFormUh evalDrift evalInput case3H id (naiveWl evalInput case3V)
+            (fun y ↦ modifiedWh evalInput case3H case3Wp y k) x
+            (dcpClosedFormUl evalDrift evalInput case3V id (naiveWl evalInput case3V) x)] := by
+  obtain ⟨hCLF, hReg, _, hE, hwp, _, _, _, _⟩ := case3_joint_hypotheses
+  exact thm_dcp_control_unique_closedForm hCLF hE
+    (fun _ _ hGne ↦ naiveWl_sign evalInput case3V hGne)
+    (fun y hy ↦ by
+      rw [lieDerivG_modifiedWh (hwp y hy).1]
+      exact sq_pos_of_pos (norm_pos_iff.mpr (hReg.lieDerivGVec_ne_zero hy.1))) hx
+
+private lemma case3Wp_zero_orth : ODE.lieDerivMap evalInput case3H 0 (case3Wp 0) = 0 := by
+  rw [case3H_def, case3Wp_def]; exact case2Wp_zero_orth
+
+/-- In Case 3, the modified CLF-CBF-DCP closed-loop system eliminates the undesired boundary
+equilibrium `case3EqPoint = (0, 3 + √(41/100))` for every `k ≠ 0` while preserving the origin
+equilibrium. -/
+theorem case3_dcp_eliminates_equilibrium (k : ℝ) :
+    (k ≠ 0 →
+      dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id case3Wp case3EqPoint k ≠ 0) ∧
+      dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id case3Wp 0 k = 0 :=
+  ⟨case3EqPoint_props.2 k,
+    dcpModifiedClosedLoop_zero case3_joint_hypotheses.1 case3_joint_hypotheses.2.1
+      (evalDrift_apply 0) case3Wp_zero_orth⟩
+
+/-- In Case 3, the modified CLF-CBF-DCP closed-loop system has no non-origin equilibria in
+`interior (Dynamics.safeSet case3H)` (instantiating `prop_no_interior_equilibria`). -/
+theorem case3_no_interior_equilibria (k : ℝ) :
+    ∀ x ∈ interior (Dynamics.safeSet case3H) \ {0},
+      dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id case3Wp x k ≠ 0 :=
+  prop_no_interior_equilibria case3_joint_hypotheses.1 case3_joint_hypotheses.2.1
+    fun y hy ↦ (case3_joint_hypotheses.2.2.2.2.1 y hy).1
+
+/-- In Case 3, both closed-form CLF-CBF-DCP control magnitudes with `naiveWl` and `modifiedWh` are
+locally Lipschitz on `case3Domain \ {0}` for every `k : ℝ` (`thm_dcp_control_locallyLipschitz`). -/
+theorem case3_dcp_locallyLipschitz (k : ℝ) :
+    LocallyLipschitzOn (case3Domain \ {0})
+      (dcpClosedFormUl evalDrift evalInput case3V id (naiveWl evalInput case3V)) ∧
+    LocallyLipschitzOn (case3Domain \ {0})
+      (fun x ↦ dcpClosedFormUh evalDrift evalInput case3H id (naiveWl evalInput case3V)
+        (fun y ↦ modifiedWh evalInput case3H case3Wp y k) x
+        (dcpClosedFormUl evalDrift evalInput case3V id (naiveWl evalInput case3V) x)) :=
+  eval_dcp_locallyLipschitz k case3_joint_hypotheses
+
+/-- In Case 3, every non-origin modified CLF-CBF-DCP equilibrium lies in `dcpResidualEquilibriaSet`
+under the compact-frontier gain threshold (`prop_local_equilibria_of_compact_frontier`). -/
+theorem case3_local_equilibria {k ν : ℝ} (hν : 0 < ν)
+    (hk_empty : dcpActiveBoundarySet evalDrift evalInput case3V case3H id id case3Wp = ∅ → 0 < k)
+    (hk : (dcpActiveBoundarySet evalDrift evalInput case3V case3H id id case3Wp).Nonempty →
+      sSup ((fun y ↦ ‖dcpUnforcedField evalDrift evalInput case3V case3H id id y‖) ''
+          dcpActiveBoundarySet evalDrift evalInput case3V case3H id id case3Wp) /
+        (ν * sInf ((fun y ↦ ‖evalInput y (case3Wp y)‖) ''
+          dcpActiveBoundarySet evalDrift evalInput case3V case3H id id case3Wp)) < k) :
+    ∀ x ∈ case3Domain \ {0},
+      dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id case3Wp x k = 0 →
+        x ∈ dcpResidualEquilibriaSet evalDrift evalInput case3V case3H id id case3Wp ν ∧
+          -dcpUnforcedField evalDrift evalInput case3V case3H id id x =
+            (dcpNaiveUh evalDrift evalInput case3V case3H id id x * k) •
+              evalInput x (case3Wp x) := by
+  exact eval_local_equilibria case3_joint_hypotheses hν hk_empty hk
+
+/-- In Case 3, the modified CLF-CBF-DCP closed-loop ODE admits a unique local trajectory
+starting from every `x₀ ∈ case3Domain \ {0}` and every gain `k : ℝ`
+(`dcpModifiedClosedLoop_exists_unique_ode`). -/
+theorem case3_dcp_exists_unique_ode (k : ℝ) {x₀ : EuclideanSpace ℝ (Fin 2)}
+    (hx₀ : x₀ ∈ case3Domain \ {0}) :
+    ∃ U : Set (EuclideanSpace ℝ (Fin 2)), IsOpen U ∧ x₀ ∈ U ∧ U ⊆ case3Domain \ {0} ∧
+      ∃ T > 0, ∃ x : ℝ → EuclideanSpace ℝ (Fin 2),
+        x 0 = x₀ ∧
+        (∀ t ∈ Icc (0 : ℝ) T, x t ∈ U) ∧
+        (∀ t ∈ Icc (0 : ℝ) T,
+          HasDerivWithinAt x
+            (dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id case3Wp (x t) k)
+            (Icc (0 : ℝ) T) t) ∧
+        ∀ x' : ℝ → EuclideanSpace ℝ (Fin 2),
+          x' 0 = x₀ → (∀ t ∈ Icc (0 : ℝ) T, x' t ∈ U) →
+          (∀ t ∈ Icc (0 : ℝ) T,
+            HasDerivWithinAt x'
+              (dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id case3Wp (x' t) k)
+              (Icc (0 : ℝ) T) t) →
+          EqOn x' x (Icc (0 : ℝ) T) := by
+  obtain ⟨hCLF, hReg, hRegLip, hE, hwp, hwp_lip, _, _, _⟩ := case3_joint_hypotheses
+  exact dcpModifiedClosedLoop_exists_unique_ode hCLF hReg evalDrift_locallyLipschitz
+    evalInput_locallyLipschitz hRegLip hE (fun y hy ↦ (hwp y hy).1) hwp_lip k hx₀
+
+/-- In Case 3, `Dynamics.safeSet case3H` is forward invariant along any modified CLF-CBF-DCP
+closed-loop trajectory remaining in `case3Domain` on `(a, b)`
+(`dcpModifiedClosedLoop_safeSet_forward_invariant`). -/
+theorem case3_dcp_safeSet_forward_invariant (k : ℝ) {a b : ℝ} (hab : a ≤ b)
+    {x : ℝ → EuclideanSpace ℝ (Fin 2)} (hxCont : ContinuousOn x (Icc a b))
+    (hxa : x a ∈ Dynamics.safeSet case3H) (hxD : ∀ t ∈ Ioo a b, x t ∈ case3Domain)
+    (hxDeriv : ∀ t ∈ Ioo a b,
+      HasDerivAt x
+        (dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id case3Wp (x t) k) t) :
+    ∀ t ∈ Icc a b, x t ∈ Dynamics.safeSet case3H := by
+  obtain ⟨hCLF, hReg, _, _, hwp, _, _, _, _⟩ := case3_joint_hypotheses
+  exact dcpModifiedClosedLoop_safeSet_forward_invariant hCLF hReg (evalDrift_apply 0)
+    (fun y hy ↦ (hwp y hy).1) k hab hxCont hxa hxD hxDeriv
+
+/-- In Case 3, the opposite-sign perturbation `fun x ↦ -case3Wp x` likewise satisfies
+orthogonality, nonzero actuation, unit norm, local Lipschitz regularity on `case3Domain \ {0}`,
+elimination of `case3EqPoint` for every `k ≠ 0`, preservation of the origin equilibrium, absence
+of non-origin interior equilibria, local ODE existence/uniqueness, and safe-set forward
+invariance. -/
+theorem case3_negWp_props :
+    (∀ x ∈ case3Domain \ {0},
+      ODE.lieDerivMap evalInput case3H x (-case3Wp x) = 0 ∧
+        evalInput x (-case3Wp x) ≠ 0 ∧ ‖-case3Wp x‖ = 1) ∧
+      LocallyLipschitzOn (case3Domain \ {0}) (fun x ↦ -case3Wp x) ∧
+      (∀ k : ℝ, k ≠ 0 →
+        dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id
+          (fun y ↦ -case3Wp y) case3EqPoint k ≠ 0) ∧
+      (∀ k : ℝ,
+        dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id
+          (fun y ↦ -case3Wp y) 0 k = 0) ∧
+      (∀ k : ℝ, ∀ x ∈ interior (Dynamics.safeSet case3H) \ {0},
+        dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id
+          (fun y ↦ -case3Wp y) x k ≠ 0) ∧
+      (∀ k : ℝ, ∀ x₀ ∈ case3Domain \ {0},
+        ∃ U : Set (EuclideanSpace ℝ (Fin 2)), IsOpen U ∧ x₀ ∈ U ∧ U ⊆ case3Domain \ {0} ∧
+          ∃ T > 0, ∃ x : ℝ → EuclideanSpace ℝ (Fin 2),
+            x 0 = x₀ ∧ (∀ t ∈ Icc (0 : ℝ) T, x t ∈ U) ∧
+            (∀ t ∈ Icc (0 : ℝ) T,
+              HasDerivWithinAt x
+                (dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id
+                  (fun y ↦ -case3Wp y) (x t) k)
+                (Icc (0 : ℝ) T) t) ∧
+            ∀ x' : ℝ → EuclideanSpace ℝ (Fin 2),
+              x' 0 = x₀ → (∀ t ∈ Icc (0 : ℝ) T, x' t ∈ U) →
+              (∀ t ∈ Icc (0 : ℝ) T,
+                HasDerivWithinAt x'
+                  (dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id
+                    (fun y ↦ -case3Wp y) (x' t) k)
+                  (Icc (0 : ℝ) T) t) →
+              EqOn x' x (Icc (0 : ℝ) T)) ∧
+      (∀ k a b : ℝ, a ≤ b → ∀ x : ℝ → EuclideanSpace ℝ (Fin 2),
+        ContinuousOn x (Icc a b) → x a ∈ Dynamics.safeSet case3H →
+        (∀ t ∈ Ioo a b, x t ∈ case3Domain) →
+        (∀ t ∈ Ioo a b,
+          HasDerivAt x
+            (dcpModifiedClosedLoop evalDrift evalInput case3V case3H id id
+              (fun y ↦ -case3Wp y) (x t) k) t) →
+        ∀ t ∈ Icc a b, x t ∈ Dynamics.safeSet case3H) :=
+  eval_negWp_props case3_joint_hypotheses case3Wp_zero_orth case3EqPoint_props.2
+
+end Case3
 
 end Papers.arxiv_2210_01978

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nizar El Idrissi and Samir Kabbaj,
    "Functions with a maximal number of finite invariant or internally-1-quasi-invariant sets or
-   supersets", arXiv:2210.11412, https://arxiv.org/abs/2210.11412 (2023). Original paper
+   supersets", arXiv:2210.11412v2, https://arxiv.org/abs/2210.11412 (2023). Original paper
    copyright (c) 2023 Nizar El Idrissi and Samir Kabbaj, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -69,30 +69,30 @@ Corresponds to `article.tex`, Sections 1, 2, and 3.1
   `isIntQuasiInvariant_unit_one_iff_of_nonempty`.
 - Section 2 (lines 190–195): `NonemptyFinset`, `IsFiniteClosedInterval`,
   `NatInterval`.
-- `\label{lemmaDistinct}`: `forwardOrbit_infinite_iff_injective`,
+- Lemma 3.1 (`article.tex:202–213`): `forwardOrbit_infinite_iff_injective`,
   `forwardOrbit_finite_iff_eventuallyPeriodic`,
   `forwardOrbit_finite_iff_exists_lt_iterate_eq`.
-- Unlabelled orbit-conjugation lemma (lines 217–234):
+- Lemma 3.2 (`article.tex:217–234`):
   `forwardOrbit_conj_succ_of_infinite`,
   `forwardOrbit_conj_tail_cycle_of_finite`.
-- `\label{corOrbCofMapBijec}`: `bijOn_forwardOrbit_sdiff_self_of_infinite`.
-- `\label{lemmaTwoOrbInfAndFinDon'tIntersect}`:
+- Corollary 3.1 (`article.tex:238–243`): `bijOn_forwardOrbit_sdiff_self_of_infinite`.
+- Lemma 3.3 (`article.tex:247–256`):
   `disjoint_forwardOrbit_of_infinite_of_finite`.
-- `\label{lemmaTwoOrbInfAndCofIntersectCofinitely}`:
+- Lemma 3.4 (`article.tex:259–268`):
   `forwardOrbit_inter_nonempty_of_cofinite_of_infinite`.
-- `\label{corollaryACofOrbIntersectsAnOrbitWhenThisOrbitIsInfinite}`:
+- Corollary 3.2 (`article.tex:270–279`):
   `forwardOrbit_inter_nonempty_iff_infinite_of_cofinite`.
-- `\label{lemmaOrbCofImplications}`:
+- Lemma 3.5 (`article.tex:282–298`):
   `forwardOrbit_inter_cofinite_of_cofinite_of_infinite`,
   `forwardOrbit_cofinite_of_cofinite_of_infinite`.
-- `\label{corollaryOrbPhiIAllOrbCof}`:
+- Corollary 3.3 (`article.tex:300–308`):
   `forall_forwardOrbit_cofinite_of_forwardOrbit_eq_univ`.
-- Unlabelled remark (lines 310–313): `optionNatShift`,
+- Remark 3.1 (`article.tex:310–313`): `optionNatShift`,
   `forall_forwardOrbit_cofinite_optionNatShift`,
   `forall_forwardOrbit_ne_univ_optionNatShift`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_11412
 
@@ -109,15 +109,15 @@ def IsExtQuasiInvariant {A I : Type*} (ρ : A → I → I) (k : ℕ) (S : Set I)
 /-- Definitional unfolding of `IsExtQuasiInvariant`. -/
 lemma isExtQuasiInvariant_def {A I : Type*} (ρ : A → I → I) (k : ℕ) (S : Set I) :
     IsExtQuasiInvariant ρ k S =
-      ∀ a : A, ∃ P : Set I, P.Finite ∧ P.ncard ≤ k ∧ ρ a '' S ⊆ S ∪ P :=
+      ∀ a : A, ∃ P : Set I, P.Finite ∧ P.ncard ≤ k ∧ ρ a '' S ⊆ S ∪ P := by
   rfl
 
 /-- Characterization of `IsExtQuasiInvariant`. -/
 @[simp, grind =]
 lemma isExtQuasiInvariant_iff {A I : Type*} {ρ : A → I → I} {k : ℕ} {S : Set I} :
     IsExtQuasiInvariant ρ k S ↔
-      ∀ a : A, ∃ P : Set I, P.Finite ∧ P.ncard ≤ k ∧ ρ a '' S ⊆ S ∪ P :=
-  Iff.rfl
+      ∀ a : A, ∃ P : Set I, P.Finite ∧ P.ncard ≤ k ∧ ρ a '' S ⊆ S ∪ P := by
+  rfl
 
 /-- External `k`-quasi-invariance of `S` under `ρ` is equivalent to `ρ a '' S \ S` being finite
 with cardinality at most `k` for every `a : A`. -/
@@ -148,15 +148,15 @@ def IsIntQuasiInvariant {A I : Type*} (ρ : A → I → I) (k : ℕ) (S : Set I)
 /-- Definitional unfolding of `IsIntQuasiInvariant`. -/
 lemma isIntQuasiInvariant_def {A I : Type*} (ρ : A → I → I) (k : ℕ) (S : Set I) :
     IsIntQuasiInvariant ρ k S =
-      ∀ a : A, ∃ P : Set I, P.Finite ∧ P.ncard ≤ k ∧ ρ a '' (S \ P) ⊆ S :=
+      ∀ a : A, ∃ P : Set I, P.Finite ∧ P.ncard ≤ k ∧ ρ a '' (S \ P) ⊆ S := by
   rfl
 
 /-- Characterization of `IsIntQuasiInvariant`. -/
 @[simp, grind =]
 lemma isIntQuasiInvariant_iff {A I : Type*} {ρ : A → I → I} {k : ℕ} {S : Set I} :
     IsIntQuasiInvariant ρ k S ↔
-      ∀ a : A, ∃ P : Set I, P.Finite ∧ P.ncard ≤ k ∧ ρ a '' (S \ P) ⊆ S :=
-  Iff.rfl
+      ∀ a : A, ∃ P : Set I, P.Finite ∧ P.ncard ≤ k ∧ ρ a '' (S \ P) ⊆ S := by
+  rfl
 
 /-- Internal `k`-quasi-invariance of `S` under `ρ` is equivalent to the existence of a `Finset I`
 of cardinality at most `k` for each `a : A` whose removal makes `S` forward-invariant under
@@ -181,14 +181,14 @@ def IsIntOneQuasiInvariant {I : Type*} (f : I → I) (S : Set I) : Prop :=
 
 /-- Definitional unfolding of `IsIntOneQuasiInvariant`. -/
 lemma isIntOneQuasiInvariant_def {I : Type*} (f : I → I) (S : Set I) :
-    IsIntOneQuasiInvariant f S = ∃ a ∈ S, f '' (S \ {a}) ⊆ S :=
+    IsIntOneQuasiInvariant f S = ∃ a ∈ S, f '' (S \ {a}) ⊆ S := by
   rfl
 
 /-- Characterization of `IsIntOneQuasiInvariant`. -/
 @[simp, grind =]
 lemma isIntOneQuasiInvariant_iff {I : Type*} {f : I → I} {S : Set I} :
-    IsIntOneQuasiInvariant f S ↔ ∃ a ∈ S, f '' (S \ {a}) ⊆ S :=
-  Iff.rfl
+    IsIntOneQuasiInvariant f S ↔ ∃ a ∈ S, f '' (S \ {a}) ⊆ S := by
+  rfl
 
 /-- Characterization of `IsIntOneQuasiInvariant` on a `Finset I`. -/
 theorem isIntOneQuasiInvariant_finset_iff {I : Type*} {f : I → I} {s : Finset I} :
@@ -260,13 +260,13 @@ def NonemptyFinset.singleton {I : Type*} (x : I) : NonemptyFinset I :=
 
 /-- Definitional unfolding of `NonemptyFinset.singleton`. -/
 lemma NonemptyFinset.singleton_def {I : Type*} (x : I) :
-    NonemptyFinset.singleton x = ⟨{x}, Finset.singleton_nonempty x⟩ :=
+    NonemptyFinset.singleton x = ⟨{x}, Finset.singleton_nonempty x⟩ := by
   rfl
 
 /-- Underlying `Finset` of `NonemptyFinset.singleton`. -/
 @[simp, grind =]
 lemma NonemptyFinset.singleton_val {I : Type*} (x : I) :
-    (NonemptyFinset.singleton x).1 = {x} :=
+    (NonemptyFinset.singleton x).1 = {x} := by
   rfl
 
 /-- The unordered pair `NonemptyFinset` `{x, y}`. -/
@@ -277,7 +277,7 @@ noncomputable def NonemptyFinset.pair {I : Type*} (x y : I) : NonemptyFinset I :
 /-- Definitional unfolding of `NonemptyFinset.pair`. -/
 lemma NonemptyFinset.pair_def {I : Type*} (x y : I) :
     NonemptyFinset.pair x y =
-      (let _ := Classical.decEq I; ⟨{x, y}, ⟨x, Finset.mem_insert_self x {y}⟩⟩) :=
+      (let _ := Classical.decEq I; ⟨{x, y}, ⟨x, Finset.mem_insert_self x {y}⟩⟩) := by
   rfl
 
 /-- Membership in `NonemptyFinset.pair`. -/
@@ -302,14 +302,14 @@ def IsFiniteClosedInterval {A : Type*} [LinearOrder A] (s : Set A) : Prop :=
 
 /-- Definitional unfolding of `IsFiniteClosedInterval`. -/
 lemma isFiniteClosedInterval_def {A : Type*} [LinearOrder A] (s : Set A) :
-    IsFiniteClosedInterval s = ∃ a b : A, a ≤ b ∧ s = Set.Icc a b ∧ s.Finite :=
+    IsFiniteClosedInterval s = ∃ a b : A, a ≤ b ∧ s = Set.Icc a b ∧ s.Finite := by
   rfl
 
 /-- Characterization of `IsFiniteClosedInterval`. -/
 @[simp, grind =]
 lemma isFiniteClosedInterval_iff {A : Type*} [LinearOrder A] {s : Set A} :
-    IsFiniteClosedInterval s ↔ ∃ a b : A, a ≤ b ∧ s = Set.Icc a b ∧ s.Finite :=
-  Iff.rfl
+    IsFiniteClosedInterval s ↔ ∃ a b : A, a ≤ b ∧ s = Set.Icc a b ∧ s.Finite := by
+  rfl
 
 /-- The type of nonempty finite closed intervals `[a, b]` in `ℕ` with `a ≤ b`. -/
 abbrev NatInterval := {s : Finset ℕ // ∃ a b : ℕ, a ≤ b ∧ s = Finset.Icc a b}
@@ -319,18 +319,19 @@ lemma NatInterval.ext {s t : NatInterval} (h : ∀ x : ℕ, x ∈ s.1 ↔ x ∈ 
   Subtype.ext (Finset.ext h)
 
 /-- Canonical `NatInterval` constructor from endpoints `a ≤ b`. -/
+@[expose]
 def NatInterval.icc (a b : ℕ) (hab : a ≤ b) : NatInterval :=
   ⟨Finset.Icc a b, a, b, hab, rfl⟩
 
 /-- Definitional unfolding of `NatInterval.icc`. -/
 lemma NatInterval.icc_def (a b : ℕ) (hab : a ≤ b) :
-    NatInterval.icc a b hab = ⟨Finset.Icc a b, a, b, hab, rfl⟩ :=
+    NatInterval.icc a b hab = ⟨Finset.Icc a b, a, b, hab, rfl⟩ := by
   rfl
 
 /-- Underlying `Finset ℕ` of `NatInterval.icc`. -/
 @[simp, grind =]
 lemma NatInterval.icc_val (a b : ℕ) (hab : a ≤ b) :
-    (NatInterval.icc a b hab).1 = Finset.Icc a b :=
+    (NatInterval.icc a b hab).1 = Finset.Icc a b := by
   rfl
 
 /-- Every `NatInterval` is nonempty as a `Finset ℕ`. -/
@@ -339,18 +340,19 @@ lemma NatInterval.nonempty (s : NatInterval) : s.1.Nonempty := by
   exact ⟨a, hs ▸ Finset.mem_Icc.mpr ⟨le_rfl, hab⟩⟩
 
 /-- Coercion of a `NatInterval` to `NonemptyFinset ℕ`. -/
+@[expose]
 def NatInterval.toNonemptyFinset (s : NatInterval) : NonemptyFinset ℕ :=
   ⟨s.1, s.nonempty⟩
 
 /-- Definitional unfolding of `NatInterval.toNonemptyFinset`. -/
 lemma NatInterval.toNonemptyFinset_def (s : NatInterval) :
-    s.toNonemptyFinset = ⟨s.1, s.nonempty⟩ :=
+    s.toNonemptyFinset = ⟨s.1, s.nonempty⟩ := by
   rfl
 
 /-- Underlying `Finset ℕ` of `NatInterval.toNonemptyFinset`. -/
 @[simp, grind =]
 lemma NatInterval.toNonemptyFinset_val (s : NatInterval) :
-    s.toNonemptyFinset.1 = s.1 :=
+    s.toNonemptyFinset.1 = s.1 := by
   rfl
 
 /-- Membership characterization for `NatInterval.icc`. -/
@@ -695,17 +697,17 @@ def optionNatShift : Option ℕ → Option ℕ
 
 /-- Definitional unfolding of `optionNatShift`. -/
 lemma optionNatShift_def (x : Option ℕ) :
-    optionNatShift x = match x with | some n => some (n + 1) | none => some 1 :=
+    optionNatShift x = match x with | some n => some (n + 1) | none => some 1 := by
   rfl
 
 /-- Evaluation of `optionNatShift` on `some n`. -/
 @[simp, grind =]
-lemma optionNatShift_some (n : ℕ) : optionNatShift (some n) = some (n + 1) :=
+lemma optionNatShift_some (n : ℕ) : optionNatShift (some n) = some (n + 1) := by
   rfl
 
 /-- Evaluation of `optionNatShift` on `none`. -/
 @[simp, grind =]
-lemma optionNatShift_none : optionNatShift none = some 1 :=
+lemma optionNatShift_none : optionNatShift none = some 1 := by
   rfl
 
 private lemma optionNatShift_iterate_some (m k : ℕ) :

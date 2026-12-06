@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Aydin, Nazim I. Mahmudov, "The
-   $\mu$-neutral fractional multi-delayed differential equations", arXiv:2206.10002,
+   $\mu$-neutral fractional multi-delayed differential equations", arXiv:2206.10002v1,
    https://arxiv.org/abs/2206.10002. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -87,8 +87,8 @@ lemma historyForcing_def {d : ℕ} (A : Fin d → (E →L[ℝ] E))
         F m (φ (u - r m)) + A m (psiCaputoDeriv α (-r m) μ φ (u - r m))
       else 0 := rfl
 
-/-- Homogeneous solution representation from **Theorem 8** (`\label{thmessential2}`,
-`main.tex:410-416`), repaired with the $\varphi(0)$ initial-value term `constHistoryKernelSol`
+/-- Homogeneous solution representation from **Theorem 8** (`main.tex:410-416`), repaired with the
+$\varphi(0)$ initial-value term `constHistoryKernelSol`
 and left-endpoint $\mu$-Caputo anchor $-r_m$:
 $$w(t) = \left[\mathcal{X}_\mu^{\alpha,1}(t,0)
   - \sum_{m=1}^d \mathcal{X}_\mu^{\alpha,1}(t,r_m) A_m\right]\varphi(0)
@@ -114,8 +114,8 @@ lemma homHistoryKernelSol_def {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E �
             deriv μ s • (delayedMittagLeffler A B F r μ α α t (s + r m)
               (F m (φ s) + A m (psiCaputoDeriv α (-r m) μ φ s))) := rfl
 
-/-- Full three-term variation-of-constants solution formula from **Corollary 9** (`\label{soncor}`,
-`main.tex:456-463`): sum of the homogeneous history representation `homHistoryKernelSol` and the
+/-- Full three-term variation-of-constants solution formula from **Corollary 9**
+(`main.tex:456-463`): sum of the homogeneous history representation `homHistoryKernelSol` and the
 inhomogeneous zero-history $\mu$-Volterra integral `inhomNeutralSol`. -/
 @[expose]
 noncomputable def variationOfConstantsSol {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E)

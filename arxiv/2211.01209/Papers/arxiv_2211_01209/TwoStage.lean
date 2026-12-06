@@ -54,17 +54,17 @@ $k = t$.
 ## Source correspondence
 
 Source: `ex_article.tex` (`arXiv:2211.01209v1`), Section 6:
-- Theorem 6.1 (`\label{thm:differentiation_2}`, lines 514–547): `twoStageLambdaTwoArg`,
+- Theorem 6.1 (lines 514–547): `twoStageLambdaTwoArg`,
   `twoStageLambdaTwoRows`, `twoStageLambdaTwoMinRows`, `hasDerivAt_twoStageLambdaTwoRows`,
   `deriv_twoStageLambdaTwoRows_eq_zero`, `twoStageLambdaTwoRows_monoOn_Ici`,
   `twoStageLambdaTwoRows_min_le`, `coveringArrayNumber_two_le_twoStage_lambertWNeg`,
   `coveringArrayNumber_two_le_twoStage_lambertWNeg_expanded`.
-- Corollary 6.2 (`\label{cor:lambda_2_result}`, lines 571–585):
+- Corollary 6.2 (lines 571–585):
   `coveringArrayNumber_two_le_twoStage_log`.
 
 ## Formalization Notes
 
-- **Boundary $k = t$ in Theorem 6.1 (`\label{thm:differentiation_2}`, lines 515, 522, 536)**:
+- **Boundary $k = t$ in Theorem 6.1 (lines 515, 522, 536)**:
   Under $k \ge t \ge 2$ and $v \ge 2$, line 536 asserts that
   $x = -e(1 - p)^{v^t} / (2\binom{k}{t})$ always lies strictly between $-1 / e$ and $0$. When
   $k = t$, $(1 - 1 / v^t)^{v^t} \ge 81 / 256 > 2 / e^2$ for every $t, v \ge 2$, so $x < -e^{-1}$
@@ -75,6 +75,10 @@ Source: `ex_article.tex` (`arXiv:2211.01209v1`), Section 6:
   `coveringArrayNumber_two_le_twoStage_lambertWNeg`, while the $W_{-1}$-free bound of Corollary
   6.2 (`coveringArrayNumber_two_le_twoStage_log`) holds for all $2 \le t \le k$ and $v \ge 2$
   (including $k = t$).
+- **Standing alphabet hypothesis $2 \le v$ (lines 163, 515, 572)**: Theorem 6.1 and Corollary 6.2
+  inherit their parameters from Theorem 4.1 (which omitted repeating $2 \le v$ from Lemma 3.1,
+  line 163). At $v = 1$, $p = 1$, so $\log(1 - p) = \log 0$ and $\log(1 / (1 - p))$ are undefined
+  in $\mathbb{R}$; hence `hv : 2 ≤ v` is retained explicitly.
 -/
 
 public section

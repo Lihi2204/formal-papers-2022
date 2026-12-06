@@ -15,13 +15,13 @@
 This directory contains a complete, `sorry`-free Lean 4 formalization of every mathematical
 definition, algorithm, lemma, proposition, theorem, and proof in `arXiv:2206.09901v1`
 (`2022-06-20`), constructed from `main.tex` (with `preamble.tex`;
-orphan `ICML/example_paper.tex` excluded). All theorems in `Papers/arxiv-2206.09901/` live
+orphan `ICML/example_paper.tex` excluded). All theorems in `Papers/arxiv_2206_09901/` live
 strictly inside `namespace Papers.arxiv_2206_09901` and are verified under **standard Lean axioms**
-(`[propext, Classical.choice, Quot.sound]`, zero custom axioms).
+(`propext`, `Classical.choice`, `Quot.sound`).
 
-Experimental plots and empirical benchmarks (`Section 5` and `Appendix D` figures whose image
-files are absent from the source archive) are outside the mathematical theorem scope and are not
-formalized as synthetic data wrappers. Where compiled `arXiv:2206.09901v1` claims contain missing
+Experimental plots and empirical benchmarks (`Section 5` and `Appendix D` figures in `.source/final_imgs/`
+and `.source/new_imgs/`) are outside the mathematical theorem scope and are not formalized as
+synthetic data wrappers. Where compiled `arXiv:2206.09901v1` claims contain missing
 factors, inverted substitutions, sign/index typos, missing boundary terms, or strict asymptotic
 equivalences (`∼`) that fail under Standing Assumption 4.1, those discrepancies are repaired in the
 main theorems and witnessed by compiling counterexamples documented in
@@ -31,17 +31,16 @@ main theorems and witnessed by compiling counterexamples documented in
 
 ### Paper Formalization (`Papers.arxiv_2206_09901`)
 
-- [`Papers/arxiv-2206.09901.lean`](Papers/arxiv_2206_09901/) — Umbrella module re-exporting all
-  eight paper modules.
-- [`Papers/arxiv-2206.09901/AverageCase.lean`](Papers/arxiv_2206_09901/AverageCase.lean) — Random quadratic minimization
+- [`Papers/arxiv_2206_09901/AverageCase.lean`](Papers/arxiv_2206_09901/AverageCase.lean) — Random quadratic minimization
   (`quadObj`, `quadGrad`), first-order and oblivious momentum methods (`IsFirstOrderMethod`,
   `ObliviousFOM`, `momentumMethodIter`), polynomial representation (`obliviousFOMPoly`), empirical
   and expected spectral distributions (`empiricalSpectralDist`, `expectedSpectralDist`), repaired
   expected metric identities (`expected_sq_norm_sub_eq`, `expected_quadObj_eq`,
-  `expected_sq_norm_quadGrad_eq`, `expected_metrics_of_normalized_cov`, `ex_twoDimRandomQuad`), and
-  orthogonal residual polynomial optimality (`optimalResidualPoly`,
-  `existsUnique_optimalResidualPoly`, `optimalResidualPoly_eq_momentumMethodPoly`).
-- [`Papers/arxiv-2206.09901/Methods.lean`](Papers/arxiv_2206_09901/Methods.lean) — Scaled Marchenko–Pastur and Beta
+  `expected_sq_norm_quadGrad_eq`, `expected_metrics_of_normalized_cov`, `ex_twoDimRandomQuad`,
+  `thm25_missing_dim_counterexample`), and orthogonal residual polynomial optimality
+  (`optimalResidualPoly`, `existsUnique_optimalResidualPoly`,
+  `optimalResidualPoly_eq_momentumMethodPoly`).
+- [`Papers/arxiv_2206_09901/Methods.lean`](Papers/arxiv_2206_09901/Methods.lean) — Scaled Marchenko–Pastur and Beta
   spectral distributions (`marchenkoPasturScaled`, `betaSpectralDist`), residual and affine-shift
   three-term recurrences (`toResidualRecurrence`, `affineShiftRecurrence`,
   `affineShiftInvRecurrence`), Generalized Chebyshev Method (`gcmIter`,
@@ -49,34 +48,36 @@ main theorems and witnessed by compiling counterexamples documented in
   `not_exists_momentum_recurrence_nesterov`), gradient descent (`gdIter`, `gdPoly`), Laguerre
   method (`laguerreIter`, `laguerreResidualPoly`, `sum_genLaguerre_range_succ`), and Appendix B /
   Algorithm 1 errata witnesses.
-- [`Papers/arxiv-2206.09901/EdgeConcentration.lean`](Papers/arxiv_2206_09901/EdgeConcentration.lean) — Standing Assumption
+- [`Papers/arxiv_2206_09901/EdgeConcentration.lean`](Papers/arxiv_2206_09901/EdgeConcentration.lean) — Standing Assumption
   4.1 (`HasEdgeConcentration`), Beta spectral comparison (`isTheta_of_betaSpectralDist`),
   oscillatory density family refuting strict `∼` under edge concentration
   (`oscillatoryEdgeDist`, `exists_oscillatoryEdgeDist_not_tendsto`), random quadratic matrix
   realization (`exists_randomQuad_of_esd`), and Theorem 4.5 gradient-descent average-case rates
   (`expected_gdIter_averageCase_rates`).
-- [`Papers/arxiv-2206.09901/LaguerreAndWorstCase.lean`](Papers/arxiv_2206_09901/LaguerreAndWorstCase.lean) — Proposition 4.3
+- [`Papers/arxiv_2206_09901/LaguerreAndWorstCase.lean`](Papers/arxiv_2206_09901/LaguerreAndWorstCase.lean) — Proposition 4.3
   repaired GCM worst-case exponents and rates (`gcmWorstCaseExp`, `gcmIter_worstCase_rates`,
   `gcm_worstCase_paper_e3_counterexample`) and Theorem 4.6 Laguerre residual optimality and
   `Θ(t ^ (-(α + 2)))` rates on Gamma distributions (`laguerreResidualPoly_eq_optimalResidualPoly`,
   `integral_laguerreResidualPoly_sq_mul_x_isTheta`, `expected_laguerreIter_rates`,
   `ex_gammaRandomQuad`).
-- [`Papers/arxiv-2206.09901/GcmRates.lean`](Papers/arxiv_2206_09901/GcmRates.lean) — Theorem 4.1 repaired four-regime GCM
+- [`Papers/arxiv_2206_09901/GcmRates.lean`](Papers/arxiv_2206_09901/GcmRates.lean) — Theorem 4.1 repaired four-regime GCM
   average-case rates (`gcmAverageRate`, `expected_gcmIter_averageCase_rates`), double-critical,
   semi-critical, and oscillatory counterexamples (`gcm_critical_paper_exp_typo_counterexample`,
-  `gcm_semicritical_missing_log_counterexample`, `gcm_not_asymptotically_equiv_counterexample`),
-  and Theorem 4.2 asymptotic optimality over all oblivious first-order methods
-  (`optimal_averageCase_rate_isTheta`, `expected_optimal_averageCase_rates`).
-- [`Papers/arxiv-2206.09901/GcmRobustness.lean`](Papers/arxiv_2206_09901/GcmRobustness.lean) — Remark 3.3 robustness of GCM
+  `gcm_semicritical_missing_log_counterexample`, `gcm_not_asymptotically_equiv_counterexample`,
+  `gcm_not_asymptotically_equiv_isEquivalent_counterexample`), and Theorem 4.2 asymptotic
+  optimality over all oblivious first-order methods (`optimal_averageCase_rate_isTheta`,
+  `expected_optimal_averageCase_rates`).
+- [`Papers/arxiv_2206_09901/GcmRobustness.lean`](Papers/arxiv_2206_09901/GcmRobustness.lean) — Remark 3.3 robustness of GCM
   average-case convergence rates to overestimating `L` (`L' ≥ L`:
   `expected_gcmIter_overestimate_rates_isBigO`, `expected_optimal_averageCase_overestimate_rates`,
   `gcmOverestimateRate`, `expected_gcmIter_strict_overestimate_rates`,
   `gcmOverestimateRate_isLittleO_of_slow_alpha`).
-- [`Papers/arxiv-2206.09901/NesterovBounds.lean`](Papers/arxiv_2206_09901/NesterovBounds.lean) — Nesterov three-regime
-  rate function (`nesterovAverageRate`), core Bessel-type / discrete trigonometric transform
-  sandwich bounds on `nesterovPoly` over `[0, L]`, and two-sided Beta spectral moment bounds
+- [`Papers/arxiv_2206_09901/NesterovBounds.lean`](Papers/arxiv_2206_09901/NesterovBounds.lean) — Nesterov three-regime
+  rate function (`nesterovAverageRate`), exact `(1, 1)` Jacobi integral reduction via
+  `Polynomial.nesterovPoly_eval_one_sub_sq`, and two-sided Beta spectral moment sandwich bounds
+  using Liouville–Sonin and weighted $L^2$ Jacobi estimates from `PaperLib`
   (`exists_betaSpectralDist_nesterovPoly_sandwich`).
-- [`Papers/arxiv-2206.09901/NesterovRates.lean`](Papers/arxiv_2206_09901/NesterovRates.lean) — Theorem 4.4 three-regime
+- [`Papers/arxiv_2206_09901/NesterovRates.lean`](Papers/arxiv_2206_09901/NesterovRates.lean) — Theorem 4.4 three-regime
   Nesterov average-case rates (`integral_nesterovPoly_sq_mul_pow_isTheta`,
   `expected_nesterovIter_averageCase_rates`) and oscillatory `L = 1, τ = 0, ξ = 0` counterexample
   (`exists_hasEdgeConcentration_nesterov_not_tendsto`,
@@ -106,8 +107,8 @@ Lean axioms in `PaperLib.Analysis.OrthogonalPolynomials.JacobiAsymptotics`:
 ## Verification
 
 - Built and linted via `lake build` and `lake exe runLinter`.
-- Verified axiom purity (`[propext, Classical.choice, Quot.sound]`, standard Lean axioms only) via
-  `lake exe axioms --module 'Papers.arxiv_2206_09901'`.
+- Verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) across all
+  eight leaf modules via `lake exe axioms --module`.
 
 ## Formalization Notes
 
@@ -145,7 +146,8 @@ under standard Lean axioms.
     `Papers.arxiv_2206_09901.ProbabilityTheory.ex_twoDimRandomQuad` proves
     $\mathbb{E}[\|\mathbf{x}_1 - \mathbf{x}^\star\|^2] = 1/4 = 2 \cdot (1/8)$,
     $\mathbb{E}[f(\mathbf{x}_1) - f(\mathbf{x}^\star)] = 1/4$, and
-    $\mathbb{E}[\|\nabla f(\mathbf{x}_1)\|^2] = 5/4$.
+    $\mathbb{E}[\|\nabla f(\mathbf{x}_1)\|^2] = 5/4$, and `thm25_missing_dim_counterexample`
+    explicitly refutes the unscaled right-hand sides.
 
 ### 2. Omitted reciprocal in Lemma B.1 (`lemma: to residual`, `main.tex:757–771`)
 
@@ -180,9 +182,11 @@ under standard Lean axioms.
 
 - **Compiled statement (`arXiv:2206.09901v1`)**: In the numerator of $a_t$ (line 423),
   the final term inside the parentheses is written $2t^2 + 2$ instead of $2t^2 + 2t$. In
-  addition, running the loop `t = 1, ..., T` evaluates the degree-$(t-1)$ coefficient formulas
-  with loop index `t`, leaving step $t = 1$ using the $k = 1$ coefficients (and causing a
-  $2t + \alpha + \beta = 0$ singularity at $t = 1, \alpha = \beta = -1$ if not shifted).
+  addition, running the loop `t = 1, ..., T` evaluates the degree-$(t-1)$ ($k = t - 1$) coefficient
+  formulas at index `t`, leaving step $t = 1$ using the $k = 1$ coefficients; conversely, the
+  unseparated $k = t - 1$ rational formulas have removable poles at $t = 1$ ($k = 0$) along
+  $\alpha + \beta = 0$ and $\alpha + \beta = -1$ (e.g., Chebyshev $\alpha = \beta = -1/2$) unless
+  $k = 0$ is separated explicitly.
 - **Lean repair and counterexample**:
   - Repaired coefficients and iteration (`gcmCoeffA`, `gcmCoeffB`, `gcmCoeffGamma`, `gcmDelta`,
     `gcmIter`) match the residual shifted Jacobi recurrence
@@ -217,23 +221,29 @@ under standard Lean axioms.
      constrains the density only up to $\Theta(\lambda^\xi)$ near $0$ and $\Theta((L-\lambda)^\tau)$
      near $L$, slow logarithmic oscillation of the density inside $(0, 1)$ keeps the ratio between
      positive constants without converging to any constant $C$.
+  4. The statement invokes classical Jacobi orthogonal polynomials $P_t^{\alpha,\beta}$, which
+     require $-1 < \alpha$ and $-1 < \beta$ for orthogonality and non-vanishing Algorithm 1
+     denominators (`main.tex:423–428, 830`).
 - **Lean repair and counterexamples**:
   - Complete 4-regime specification: `Papers.arxiv_2206_09901.Optimization.gcmAverageRate` and
-    `expected_gcmIter_averageCase_rates` (`=Θ[Filter.atTop]`).
+    `expected_gcmIter_averageCase_rates` (`=Θ[Filter.atTop]`, under `-1 < α, -1 < β`).
   - Double-critical exponent counterexample: `gcm_critical_paper_exp_typo_counterexample`
     ($L = 1, \tau = \xi = -1/2, \alpha = 0, \beta = 1$).
   - Semi-critical missing-$\log t$ counterexample: `gcm_semicritical_missing_log_counterexample`
     ($L = 1, \tau = -1/2, \xi = 0, \alpha = 0, \beta = 0$).
-  - Oscillatory non-convergence counterexample under Assumption 4.1:
-    `gcm_not_asymptotically_equiv_counterexample` (including a $d = 2$ random quadratic realization).
+  - Oscillatory non-convergence counterexamples under Assumption 4.1:
+    `gcm_not_asymptotically_equiv_counterexample` and
+    `gcm_not_asymptotically_equiv_isEquivalent_counterexample` (including a $d = 2$ random
+    quadratic realization refuting `~[Filter.atTop]`).
 
 ### 7. Unconstrained $\alpha < -1/2$ boundary in Proposition 4.3 (`main.tex:552–572, 936–971`)
 
 - **Compiled statement (`arXiv:2206.09901v1`)**: Proposition 4.3 defines $e_3$ (and $v(\alpha,\beta,l)$
   at line 942) with first branch $2(\alpha - \beta)$ whenever $\alpha > \beta - l$ (and
   $e_4 = 2(\alpha - \beta)$ for $\alpha > \beta - 2$). Line 553 also writes $\|\nabla f(\mathbf{x}_t) - f(\mathbf{x}^\star)\|$
-  where $\|\nabla f(\mathbf{x}_t)\|^2$ (and initial factor $\|\mathbf{x}_0 - \mathbf{x}^\star\|^2$)
-  corresponds to $L^2 t^{e_4}$ and line 938.
+  where $\|\nabla f(\mathbf{x}_t)\|^2$ (with initial factor $\|\mathbf{x}_0 - \mathbf{x}^\star\|^2$,
+  omitted on both bounds in line 553) corresponds to $L^2 t^{e_4}$ and line 938; the Jacobi
+  parameters implicitly satisfy $-1 < \alpha, -1 < \beta$.
 - **Mathematical discrepancy**: On $-1 < \beta - l < \alpha < -1/2$ (including
   $-1 < \beta = \alpha < -1/2$), Szegő's Theorem 7.32.2 gives uniform interior behavior
   $|\tilde{P}_t^{\alpha,\beta}(\cos\theta)| = O(t^{-1/2})$ (line 958), while the normalization
@@ -267,3 +277,29 @@ under standard Lean axioms.
   - Oscillatory non-convergence counterexamples at $L = 1, \tau = 0, \xi = 0$:
     `exists_hasEdgeConcentration_nesterov_not_tendsto` and the $d = 2$ random SPD quadratic
     witness `nesterov_not_asymptotically_equiv_counterexample`.
+
+### 9. Standing Assumption 4.1 domain and regularity (`main.tex:452–454, 885–905`)
+
+- **Compiled statement (`arXiv:2206.09901v1`)**: The unnumbered Assumption at `main.tex:452–454`
+  asks for a probability distribution $\nu_{\tau,\xi}$ supported in $(0, L]$ with
+  $\nu'_{\tau,\xi}(x) > 0$ for $x \in [0, L]$, $d\nu_{\tau,\xi} = \Theta(\lambda^\xi)$ near $0$,
+  and $d\nu_{\tau,\xi} = \Theta((L - \lambda)^\tau)$ near $L$.
+- **Lean formalization (`HasEdgeConcentration`)**: `ProbabilityTheory.HasEdgeConcentration L τ ξ ν`
+  makes explicit the forced integrability thresholds $0 < L$, $-1 < \tau$, and $-1 < \xi$ (necessary
+  for any probability measure supported on $(0, L]$ with those edge tails) together with
+  `ContinuousOn w (Set.Ioo 0 L)` and `∀ x ∈ Set.Ioo 0 L, 0 < w x` for the Lebesgue density `w`,
+  which captures $\nu'_{\tau,\xi} > 0$ and supplies the continuity hypothesis required when
+  applying van Assche's weak-convergence lemma (Lemma C.2, `main.tex:885–905`).
+
+### 10. Degree bound and FOM correspondence in Proposition 2.2 (`main.tex:278, 306–312`)
+
+- **Compiled statement (`arXiv:2206.09901v1`)**: Proposition 2.2 states that for iterates $\mathbf{x}_t$
+  generated by a first-order method there exists a residual polynomial $P_t$ of degree $t$ with
+  $\mathbf{x}_t - \mathbf{x}^\star = P_t(H)(\mathbf{x}_0 - \mathbf{x}^\star)$, and line 278 describes a one-to-one
+  correspondence between residual polynomials and first-order methods.
+- **Lean formalization**: `Optimization.exists_residualPoly_of_isFirstOrderMethod` establishes
+  the sound forward existence of a residual polynomial `P` with `P.natDegree ≤ t` (since methods
+  that stall, e.g., $\mathbf{x}_t = \mathbf{x}_0$, have residual polynomial $1$ of degree $0 < t$), while the
+  uniform polynomial-to-algorithm correspondence across problem instances is formalized for
+  oblivious and momentum first-order methods (`ObliviousFOM`, `obliviousFOMIter_sub_eq_aeval`,
+  `momentumMethodIter_eq_aeval_momentumMethodPoly`).

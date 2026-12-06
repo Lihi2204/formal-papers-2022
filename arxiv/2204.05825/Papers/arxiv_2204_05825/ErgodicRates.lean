@@ -80,6 +80,7 @@ open MeasureTheory ProbabilityTheory Set
 section JointMeasureAndIntegrability
 
 /-- Joint distribution of the independent exponential SNRs `(γS, γP)` with rates `rS` and `rP`. -/
+@[nolint defsWithUnderscore]
 def jointSnrMeasure (rS rP : ℝ) : Measure (ℝ × ℝ) :=
   (ProbabilityTheory.expMeasure rS).prod (ProbabilityTheory.expMeasure rP)
 
@@ -115,6 +116,7 @@ theorem map_snrScale_prod_expMeasure_one {γ0S lS γ0P lP : ℝ} (hγ0S : 0 < γ
     (measurable_const_mul (γ0S * lS)) (measurable_const_mul (γ0P * lP))).symm
 
 /-- Joint exponential PDF `g(x, y) = rS * rP * exp (-(rS * x)) * exp (-(rP * y))` on `(0, ∞)²`. -/
+@[nolint defsWithUnderscore]
 def jointSnrDensity (rS rP x y : ℝ) : ℝ :=
   rS * rP * Real.exp (-(rS * x)) * Real.exp (-(rP * y))
 
@@ -463,6 +465,7 @@ end JointMeasureAndIntegrability
 section ErgodicRatesAndDecompositions
 
 /-- Ergodic SU rate `C̄_R` of the CR-RSMA protocol. -/
+@[nolint defsWithUnderscore]
 def ergodicRateRSMA (B θP rS rP : ℝ) : ℝ :=
   ∫ p : ℝ × ℝ, suRateRSMA B θP p.1 p.2 ∂(jointSnrMeasure rS rP)
 
@@ -473,6 +476,7 @@ lemma ergodicRateRSMA_def (B θP rS rP : ℝ) :
   ergodicRateRSMA.eq_1 B θP rS rP
 
 /-- Ergodic SU rate `C̄_S` of the CR-SIC protocol. -/
+@[nolint defsWithUnderscore]
 def ergodicRateSIC (B θP rS rP : ℝ) : ℝ :=
   ∫ p : ℝ × ℝ, suRateSIC B θP p.1 p.2 ∂(jointSnrMeasure rS rP)
 
@@ -483,6 +487,7 @@ lemma ergodicRateSIC_def (B θP rS rP : ℝ) :
   ergodicRateSIC.eq_1 B θP rS rP
 
 /-- Ergodic SU rate `C̄_C` of the conventional CSI-based NOMA baseline. -/
+@[nolint defsWithUnderscore]
 def ergodicRateCSI (B rS rP : ℝ) : ℝ :=
   ∫ p : ℝ × ℝ, suRateCSI B p.1 p.2 ∂(jointSnrMeasure rS rP)
 
@@ -493,6 +498,7 @@ lemma ergodicRateCSI_def (B rS rP : ℝ) :
   ergodicRateCSI.eq_1 B rS rP
 
 /-- Ergodic SU rate `C̄_Q` of the conventional QoS-based NOMA baseline. -/
+@[nolint defsWithUnderscore]
 def ergodicRateQoS (B θP rS rP : ℝ) : ℝ :=
   ∫ p : ℝ × ℝ, suRateQoS B θP p.1 p.2 ∂(jointSnrMeasure rS rP)
 
@@ -504,6 +510,7 @@ lemma ergodicRateQoS_def (B θP rS rP : ℝ) :
 
 /-- First event integral `C̄_{R,J1}` (`E{ B log₂(1 + γS/(1+γP)) | γP < θP }`), denoting the
 truncated expectation over `{γP < θP}`. -/
+@[nolint defsWithUnderscore]
 def crRsmaJ1 (B θP rS rP : ℝ) : ℝ :=
   ∫ p in {p : ℝ × ℝ | p.2 < θP}, B * Real.logb 2 (1 + p.1 / (1 + p.2)) ∂(jointSnrMeasure rS rP)
 
@@ -517,6 +524,7 @@ lemma crRsmaJ1_def (B θP rS rP : ℝ) :
 /-- Second event integral `C̄_{R,J2}`
 (`E{ B log₂((1 + γS + γP)/(1 + θP)) | θP ≤ γP < θP(1 + γS) }`),
 denoting the truncated expectation over `{θP ≤ γP < θP (1 + γS)}`. -/
+@[nolint defsWithUnderscore]
 def crRsmaJ2 (B θP rS rP : ℝ) : ℝ :=
   ∫ p in {p : ℝ × ℝ | θP ≤ p.2 ∧ p.2 < θP * (1 + p.1)},
     B * Real.logb 2 ((1 + p.1 + p.2) / (1 + θP)) ∂(jointSnrMeasure rS rP)
@@ -530,6 +538,7 @@ lemma crRsmaJ2_def (B θP rS rP : ℝ) :
 
 /-- Third event integral `C̄_{R,J3}` (`E{ B log₂(1 + γS) | γP ≥ θP(1 + γS) }`), denoting the
 truncated expectation over `{γP ≥ θP (1 + γS)}`. -/
+@[nolint defsWithUnderscore]
 def crRsmaJ3 (B θP rS rP : ℝ) : ℝ :=
   ∫ p in {p : ℝ × ℝ | θP * (1 + p.1) ≤ p.2},
     B * Real.logb 2 (1 + p.1) ∂(jointSnrMeasure rS rP)
@@ -542,6 +551,7 @@ lemma crRsmaJ3_def (B θP rS rP : ℝ) :
   crRsmaJ3.eq_1 B θP rS rP
 
 /-- First event integral `C̄_{S,J1}` of CR-SIC (identical to `crRsmaJ1`). -/
+@[nolint defsWithUnderscore]
 def crSicJ1 (B θP rS rP : ℝ) : ℝ :=
   ∫ p in {p : ℝ × ℝ | p.2 < θP}, B * Real.logb 2 (1 + p.1 / (1 + p.2)) ∂(jointSnrMeasure rS rP)
 
@@ -559,6 +569,7 @@ lemma crSicJ1_eq_crRsmaJ1 (B θP rS rP : ℝ) :
 
 /-- Second event integral `C̄_{S,J2}` of CR-SIC:
 `E{ B log₂(γP / θP) | θP ≤ γP < θP (1 + γS), γS / (1 + γP) ≤ γP / θP - 1 }`. -/
+@[nolint defsWithUnderscore]
 def crSicJ2 (B θP rS rP : ℝ) : ℝ :=
   ∫ p in {p : ℝ × ℝ | θP ≤ p.2 ∧ p.2 < θP * (1 + p.1) ∧ p.1 / (1 + p.2) ≤ p.2 / θP - 1},
     B * Real.logb 2 (p.2 / θP) ∂(jointSnrMeasure rS rP)
@@ -572,6 +583,7 @@ lemma crSicJ2_def (B θP rS rP : ℝ) :
 
 /-- Third event integral `C̄_{S,J3}` of CR-SIC:
 `E{ B log₂(1 + γS / (1 + γP)) | γS / (1 + γP) > γP / θP - 1, γP > θP }`. -/
+@[nolint defsWithUnderscore]
 def crSicJ3 (B θP rS rP : ℝ) : ℝ :=
   ∫ p in {p : ℝ × ℝ | θP < p.2 ∧ p.1 / (1 + p.2) > p.2 / θP - 1},
     B * Real.logb 2 (1 + p.1 / (1 + p.2)) ∂(jointSnrMeasure rS rP)
@@ -584,6 +596,7 @@ lemma crSicJ3_def (B θP rS rP : ℝ) :
   crSicJ3.eq_1 B θP rS rP
 
 /-- Fourth event integral `C̄_{S,J4}` of CR-SIC (identical to `crRsmaJ3`). -/
+@[nolint defsWithUnderscore]
 def crSicJ4 (B θP rS rP : ℝ) : ℝ :=
   ∫ p in {p : ℝ × ℝ | θP * (1 + p.1) ≤ p.2},
     B * Real.logb 2 (1 + p.1) ∂(jointSnrMeasure rS rP)

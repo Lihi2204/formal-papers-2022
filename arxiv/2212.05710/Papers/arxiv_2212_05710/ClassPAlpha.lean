@@ -36,16 +36,16 @@ for $\alpha < 1$.
 - `IsCloseToConvexPAlpha.norm_taylorCoeffZero_add_le`,
   `IsCloseToConvexPAlpha.abs_norm_taylorCoeffZero_sub_le`,
   `IsCloseToConvexPAlpha.norm_taylorCoeffZero_fst_le`: sharp coefficient estimates
-  (Lemma 2.1 / `\label{lem-2.3}`).
+  (Lemma 2.1).
 - `IsCloseToConvexPAlpha.norm_harmonicMap_le`, `IsCloseToConvexPAlpha.norm_harmonicMap_ge`,
   `IsCloseToConvexPAlpha.boundaryDistAtZero_ge`: sharp growth estimates and boundary distance lower
-  bound (Lemma 2.2 / `\label{lem-2.4}` and `\label{e-2.3}`).
+  bound (Lemma 2.2 and eq. (2.2)).
 - `phiPAlpha`, `bohrRadiusPAlpha`, `existsUnique_bohrRadiusPAlpha`,
   `refinedBohrRogosinskiSum_le_of_isCloseToConvexPAlpha`: sharp refined Bohr–Rogosinski
-  inequality for $N \ge 5$ (Theorem 2.1 / `\label{th-2.6}`).
+  inequality for $N \ge 5$ (Theorem 2.1).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05710
 
@@ -110,12 +110,12 @@ section ClassPAlphaDef
 /-- The harmonic close-to-convex class
 $$\mathcal{P}^0_{\mathcal{H}}(\alpha) = \{f = h + \overline{g} \in \mathcal{H}_0 :
   \mathrm{Re}(h'(z) - \alpha) > |g'(z)| \text{ for all } z \in \mathbb{D}\}.$$ -/
-def IsCloseToConvexPAlpha (α : ℝ) (h g : ℂ → ℂ) : Prop :=
+@[expose] def IsCloseToConvexPAlpha (α : ℝ) (h g : ℂ → ℂ) : Prop :=
   IsNormalizedHarmonicZero h g ∧
     ∀ z ∈ ball (0 : ℂ) 1, α < (deriv h z).re - ‖deriv g z‖
 
 /-- Definitional characterization of `IsCloseToConvexPAlpha`. -/
-@[simp, grind =]
+@[grind =]
 theorem isCloseToConvexPAlpha_iff {α : ℝ} {h g : ℂ → ℂ} :
     IsCloseToConvexPAlpha α h g ↔
       IsNormalizedHarmonicZero h g ∧
@@ -159,7 +159,7 @@ theorem IsCloseToConvexPAlpha.lt_one {α : ℝ} {h g : ℂ → ℂ}
 
 end ClassPAlphaDef
 
-/-! ### Sharp Coefficient Bounds (Lemma 2.1 / `\label{lem-2.3}`) -/
+/-! ### Sharp Coefficient Bounds (Lemma 2.1) -/
 
 section CoefficientBoundsPAlpha
 
@@ -236,7 +236,7 @@ theorem IsCloseToConvexPAlpha.norm_taylorCoeffZero_fst_le {α : ℝ} {h g : ℂ 
 
 end CoefficientBoundsPAlpha
 
-/-! ### Sharp Growth Estimates and Boundary Distance (Lemma 2.2 / `\label{lem-2.4}`) -/
+/-! ### Sharp Growth Estimates and Boundary Distance (Lemma 2.2) -/
 
 section GrowthAndBoundaryDistPAlpha
 
@@ -469,12 +469,12 @@ theorem IsCloseToConvexPAlpha.boundaryDistAtZero_ge {α : ℝ} {h g : ℂ → �
 end GrowthAndBoundaryDistPAlpha
 
 /-! ### Sharp Refined Bohr–Rogosinski Inequality for $\mathcal{P}^0_{\mathcal{H}}(\alpha)$
-(Theorem 2.1 / `\label{th-2.6}`) -/
+(Theorem 2.1) -/
 
 section MainTheoremPAlpha
 
 /-- The radial majorant $F_\alpha(r) = r - 2(1 - \alpha)(r + \log(1 - r))$ in Theorem 2.1. -/
-noncomputable def upperBoundPAlpha (α r : ℝ) : ℝ :=
+@[expose] noncomputable def upperBoundPAlpha (α r : ℝ) : ℝ :=
   r - 2 * (1 - α) * (r + Real.log (1 - r))
 
 /-- Definitional expansion of `upperBoundPAlpha`. -/
@@ -483,7 +483,7 @@ theorem upperBoundPAlpha_def (α r : ℝ) :
 
 /-- Corrected finite-sum coefficient bound $G^N_{\alpha, t}(r)$ accounting for
 $(|a_1| + |b_1|)^2 = 1$ at $n = 1$ for $f \in \mathcal{H}_0$. -/
-noncomputable def correctedGAlpha (α : ℝ) (N t : ℕ) (r : ℝ) : ℝ :=
+@[expose] noncomputable def correctedGAlpha (α : ℝ) (N t : ℕ) (r : ℝ) : ℝ :=
   if t = 0 then 0
   else (r ^ N / (1 - r)) * (1 + 4 * (1 - α) ^ 2 * ∑ n ∈ Finset.Icc 2 t, 1 / (n : ℝ) ^ 2)
 
@@ -495,7 +495,7 @@ theorem correctedGAlpha_def (α : ℝ) (N t : ℕ) (r : ℝ) :
   rfl
 
 /-- Dilogarithmic tail majorant $H_{\alpha, t}(r)$ in Theorem 2.1. -/
-noncomputable def HAlpha (α : ℝ) (t : ℕ) (r : ℝ) : ℝ :=
+@[expose] noncomputable def HAlpha (α : ℝ) (t : ℕ) (r : ℝ) : ℝ :=
   4 * (1 - α) ^ 2 * (1 + r / (1 - r)) *
     ((∑ n ∈ Finset.Icc 1 t, r ^ (2 * n) / (n : ℝ) ^ 2) - realDilog (r ^ 2))
 
@@ -507,7 +507,7 @@ theorem HAlpha_def (α : ℝ) (t : ℕ) (r : ℝ) :
 
 /-- The determining function $\Phi^{N, m, \alpha}_{1, \mu, \lambda, t}(r)$ in Theorem 2.1, with
 the corrected $n = 1$ summand in `correctedGAlpha`. -/
-noncomputable def phiPAlpha (N m : ℕ) (α μ lam : ℝ) (t : ℕ) (r : ℝ) : ℝ :=
+@[expose] noncomputable def phiPAlpha (N m : ℕ) (α μ lam : ℝ) (t : ℕ) (r : ℝ) : ℝ :=
   (upperBoundPAlpha α r) ^ m
     - 2 * (1 - α) * (Real.log (1 - r) + ∑ n ∈ Finset.Icc 1 (N - 1), r ^ n / (n : ℝ))
     + μ * correctedGAlpha α N t r
@@ -901,7 +901,7 @@ theorem bohrRadiusPAlpha_spec {N m : ℕ} (hN : 1 ≤ N) (hm : 1 ≤ m)
       phiPAlpha N m α μ lam t (bohrRadiusPAlpha N m α μ lam t) = 0 :=
   Classical.epsilon_spec (existsUnique_bohrRadiusPAlpha hN hm hα0 hα1 hμ hlam t).exists
 
-/-- **Theorem 2.1** (`\label{th-2.6}`, repaired target-domain distance and $n = 1$ summand):
+/-- **Theorem 2.1** (repaired target-domain distance and $n = 1$ summand):
 For $f = h + \overline{g} \in \mathcal{P}^0_{\mathcal{H}}(\alpha)$ with $0 \le \alpha < 1$,
 $\mu, \lambda \ge 0$, $1 \le m$, and $5 \le N$, we have
 $$S^f_{\mu, \lambda, m, N}(z, r) \le d(f(0), \partial f(\mathbb{D}))$$

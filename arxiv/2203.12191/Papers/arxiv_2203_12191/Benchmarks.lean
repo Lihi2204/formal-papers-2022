@@ -19,7 +19,6 @@ public import Mathlib.Probability.ProductMeasure
 public import Papers.arxiv_2203_12191.Algorithm
 public import Papers.arxiv_2203_12191.EnergyLowerBounds
 public import Papers.arxiv_2203_12191.StochasticAssumptions
-public import Papers.arxiv_2203_12191.StochasticConvergence
 public import Papers.arxiv_2203_12191.StochasticConvergencePrep
 public import Papers.arxiv_2203_12191.StochasticStability
 
@@ -27,6 +26,8 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Probability.Independence.InfinitePi
+import Papers.arxiv_2203_12191.EnergyBounds
+import Papers.arxiv_2203_12191.StochasticConvergence
 
 /-!
 # 2D-Rosenbrock Benchmark and Stochastic Non-Convex Witness for AEGDM
@@ -39,7 +40,7 @@ with Energy and Momentum* (`arXiv:2203.12191`).
 
 ## Main declarations
 
-- **2D-Rosenbrock benchmark (Section 5.1, )**: `rosenbrock2D`,
+- **2D-Rosenbrock benchmark (Section 5.1)**: `rosenbrock2D`,
   `rosenbrock2D_def`, `rosenbrock2D_nonneg`, `rosenbrock2D_eq_zero_iff`, `rosenbrock2D_isMinOn`,
   `rosenbrock2D_isMinOn_iff`, `rosenbrock2D_parabolic_valley`, `rosenbrock2D_not_convex`,
   `rosenbrock2D_hasGradientAt`, `rosenbrock2D_gradient`, `rosenbrock2D_gradient_eq_zero_iff`,
@@ -60,20 +61,20 @@ with Energy and Momentum* (`arXiv:2203.12191`).
 ## Source correspondence
 
 Anchored to `AEGDM.tex`:
-- Section 5 & Section 5.1 (, , lines 730, 737–765):
+- Section 5 & Section 5.1 (2D-Rosenbrock, lines 730, 737–765):
   `rosenbrock2D`, `rosenbrock2D_eq_zero_iff`, `rosenbrock2D_isMinOn`,
   `rosenbrock2D_parabolic_valley`, `rosenbrock2D_not_convex`, `rosenbrock2D_gradient`,
   `rosenbrock2D_add_one_pos`, `rosenbrock2D_init_eval`, `rosenbrock2D_aegdm_stability`.
-- Section 4.2 & Section 4.3 (, , , ,
-  , , lines 502–596): `bench_isStochasticSmoothObj`,
-  `stochAegdm_theorems_nontrivial_fin2`, `stochAegdm_energy_lower_bound_nontrivial_fin2`.
+- Section 4.2 & Section 4.3 (Assumption 4.1, Theorems 4.5–4.7, lines 502–596):
+  `bench_isStochasticSmoothObj`, `stochAegdm_theorems_nontrivial_fin2`,
+  `stochAegdm_energy_lower_bound_nontrivial_fin2`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal Gradient MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -111,12 +112,13 @@ section Rosenbrock2D
 
 /-- The 2D-Rosenbrock benchmark objective from Section 5.1:
 `f(x₀, x₁) = (1 - x₀)^2 + 100 (x₁ - x₀^2)^2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rosenbrock2D (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 - x 0) ^ 2 + 100 * (x 1 - (x 0) ^ 2) ^ 2
 
 /-- Definitional unfolding of `rosenbrock2D`. -/
 theorem rosenbrock2D_def (x : EuclideanSpace ℝ (Fin 2)) :
-    rosenbrock2D x = (1 - x 0) ^ 2 + 100 * (x 1 - (x 0) ^ 2) ^ 2 := rfl
+    rosenbrock2D x = (1 - x 0) ^ 2 + 100 * (x 1 - (x 0) ^ 2) ^ 2 := by rfl
 
 /-- The 2D-Rosenbrock function is globally nonnegative. -/
 theorem rosenbrock2D_nonneg (x : EuclideanSpace ℝ (Fin 2)) : 0 ≤ rosenbrock2D x := by
@@ -316,12 +318,13 @@ section StochasticProbSpace
 
 /-- Fair coin probability measure on `Bool`, assigning mass `1 / 2` to `true` and `1 / 2` to
 `false`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchSingleProb : Measure Bool :=
   ProbabilityTheory.bernoulliMeasure true false ⟨1 / 2, by norm_num⟩
 
 /-- Definitional unfolding of `benchSingleProb`. -/
 theorem benchSingleProb_def :
-    benchSingleProb = ProbabilityTheory.bernoulliMeasure true false ⟨1 / 2, by norm_num⟩ := rfl
+    benchSingleProb = ProbabilityTheory.bernoulliMeasure true false ⟨1 / 2, by norm_num⟩ := by rfl
 
 instance instIsProbabilityMeasureBenchSingleProb : IsProbabilityMeasure benchSingleProb := by
   rw [benchSingleProb_def]
@@ -343,11 +346,12 @@ theorem benchSingleProb_real_singleton_false : benchSingleProb.real {false} = 1 
   norm_num
 
 /-- Infinite product probability measure of i.i.d. fair `Bool` samples on `ℕ → Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchProb : Measure (ℕ → Bool) :=
   Measure.infinitePi (fun _ : ℕ ↦ benchSingleProb)
 
 /-- Definitional unfolding of `benchProb`. -/
-theorem benchProb_def : benchProb = Measure.infinitePi (fun _ : ℕ ↦ benchSingleProb) := rfl
+theorem benchProb_def : benchProb = Measure.infinitePi (fun _ : ℕ ↦ benchSingleProb) := by rfl
 
 instance instIsProbabilityMeasureBenchProb : IsProbabilityMeasure benchProb := by
   rw [benchProb_def]
@@ -411,6 +415,7 @@ section StochasticWitness
 `z : Bool`:
 - `z = false`: `3 + cos(θ₀) + (1 / 2) cos(θ₁)`,
 - `z = true`:  `3 + (1 / 2) cos(θ₀) + cos(θ₁)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchStochObj : Bool → EuclideanSpace ℝ (Fin 2) → ℝ
   | false, θ => 3 + Real.cos (θ 0) + (1 / 2) * Real.cos (θ 1)
   | true,  θ => 3 + (1 / 2) * Real.cos (θ 0) + Real.cos (θ 1)
@@ -418,21 +423,22 @@ noncomputable def benchStochObj : Bool → EuclideanSpace ℝ (Fin 2) → ℝ
 /-- Evaluation of `benchStochObj` on `false`. -/
 @[simp, grind =]
 theorem benchStochObj_false (θ : EuclideanSpace ℝ (Fin 2)) :
-    benchStochObj false θ = 3 + Real.cos (θ 0) + (1 / 2) * Real.cos (θ 1) := rfl
+    benchStochObj false θ = 3 + Real.cos (θ 0) + (1 / 2) * Real.cos (θ 1) := by rfl
 
 /-- Evaluation of `benchStochObj` on `true`. -/
 @[simp, grind =]
 theorem benchStochObj_true (θ : EuclideanSpace ℝ (Fin 2)) :
-    benchStochObj true θ = 3 + (1 / 2) * Real.cos (θ 0) + Real.cos (θ 1) := rfl
+    benchStochObj true θ = 3 + (1 / 2) * Real.cos (θ 0) + Real.cos (θ 1) := by rfl
 
 /-- Expected objective `f(θ) = 3 + (3 / 4) cos(θ₀) + (3 / 4) cos(θ₁)` of `benchStochObj` under
 `benchProb`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchMeanObj (θ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   3 + (3 / 4) * Real.cos (θ 0) + (3 / 4) * Real.cos (θ 1)
 
 /-- Definitional unfolding of `benchMeanObj`. -/
 theorem benchMeanObj_def (θ : EuclideanSpace ℝ (Fin 2)) :
-    benchMeanObj θ = 3 + (3 / 4) * Real.cos (θ 0) + (3 / 4) * Real.cos (θ 1) := rfl
+    benchMeanObj θ = 3 + (3 / 4) * Real.cos (θ 0) + (3 / 4) * Real.cos (θ 1) := by rfl
 
 /-- `benchMeanObj` realizes a two-term `finiteSumObj` over the two components of `benchStochObj`.
 -/
@@ -648,10 +654,12 @@ theorem benchStochObj_grad_variance_at_init :
 /-- The two-dimensional non-convex stochastic witness satisfies every condition of Assumption 4.1
 (`IsStochasticSmoothObj`) with `L = 1`, `σg = 1 / 2`, and `σf = 1 / 2`. -/
 theorem bench_isStochasticSmoothObj :
-    IsStochasticSmoothObj benchMeanObj benchStochObj benchProb (fun t ω ↦ ω t) 1 (1 / 2) (1 / 2) :=
+    IsStochasticSmoothObj benchMeanObj benchStochObj benchProb (fun t ω ↦ ω t)
+      1 (1 / 2) (1 / 2) := by
+  rw [isStochasticSmoothObj_iff]
   have hunc := measurable_uncurry_of_countable (f := benchStochObj) fun z ↦
     (benchStochObj_continuous z).measurable
-  ⟨by norm_num, by norm_num, benchMeanObj_hasLipschitzGrad,
+  refine ⟨by norm_num, by norm_num, benchMeanObj_hasLipschitzGrad,
     fun t ↦ measurable_pi_apply t, benchProb_iIndepFun, hunc.1, hunc.2,
     fun t θ ↦ integrable_comp_eval_benchProb t (fun z ↦ benchStochObj z θ),
     fun t θ ↦ integrable_comp_eval_benchProb t (fun z ↦ gradient (benchStochObj z) θ),
@@ -843,7 +851,7 @@ theorem stochAegdm_energy_lower_bound_nontrivial_fin2 :
   have hthm := stochAegdm_energy_lower_bound (by norm_num : 0 < 2) benchMeanObj benchStochObj ξ
     hasp (by norm_num : (0 : ℝ) < 1 / 1000) (by norm_num : (0 : ℝ) ≤ 1 / 100)
     (by norm_num : (1 / 100 : ℝ) < 1) (by norm_num : (0 : ℝ) < 101) θ₀ 1
-    benchMeanObj_gradient_norm_le (fun ω ↦ ha_c θ₀ (ξ 0 ω))
+    (fun ω ↦ ha_c θ₀ (ξ 0 ω))
     (fun t _ ω ↦ ha_c _ (ξ t ω)) (fun t _ ω ↦ benchStochObj_gradient_norm_le _ (ξ t ω))
     benchMeanObj_ge (by norm_num : (0 : ℝ) < 3 / 2 + 100)
   refine ⟨benchMeanObj_not_convex, ?_, ?_, hlb_pos, (le_max_left lb 0).trans hthm⟩

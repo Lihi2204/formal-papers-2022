@@ -43,9 +43,9 @@ matrix and by low-rank matrices (`arXiv:2201.12301`, Sections 1, 3, and 4).
 ## Source correspondence
 
 Formalizes the definitions in `main.tex` (`arXiv:2201.12301`):
-- Eq. : `lowRankChebError`
-- Eq. : `matrixApproxError`
-- Eq. : `chebApproxError`, `IsBestCoeff`
+- Eq. (1): `lowRankChebError`
+- Eq. (3): `matrixApproxError`
+- Eq. (4): `chebApproxError`, `IsBestCoeff`
 - Definition 1: `IsChebyshevSystem`
 - Section 3.2 Definition 2 & sublevel sets: `subsetChebError`, `IsCharacteristicSet`,
   `sublevelAt`, `sublevelSet`, `kSubsetChebError`
@@ -67,6 +67,7 @@ section VectorApprox
 variable {𝕜 m n : Type*} [RCLike 𝕜]
 
 /-- Column space `LinearMap.range V.mulVecLin` of `V : Matrix m n 𝕜` inside `m → 𝕜`. -/
+@[nolint defsWithUnderscore]
 noncomputable def approxSubspace [Fintype n] (V : Matrix m n 𝕜) : Submodule 𝕜 (m → 𝕜) :=
   LinearMap.range V.mulVecLin
 
@@ -80,6 +81,7 @@ theorem mem_approxSubspace_iff [Fintype n] {V : Matrix m n 𝕜} {y : m → 𝕜
 
 /-- Best uniform ($\ell^\infty$) approximation error
 `\mu = \inf_{u \in \mathbb{K}^r} \|a - V u\|_\infty`. -/
+@[nolint defsWithUnderscore]
 noncomputable def chebApproxError [Fintype m] [Fintype n] (V : Matrix m n 𝕜) (a : m → 𝕜) : ℝ :=
   Metric.infDist a (approxSubspace V : Set (m → 𝕜))
 
@@ -108,6 +110,7 @@ theorem chebApproxError_eq_sInf [Fintype m] [Fintype n] (V : Matrix m n 𝕜) (a
 
 /-- `IsBestCoeff V a u` asserts that `u : n → 𝕜` minimizes `‖a - V *ᵥ u‖` in the $\ell^\infty$
 norm over `n → 𝕜`. -/
+@[nolint defsWithUnderscore]
 def IsBestCoeff [Fintype m] [Fintype n] (V : Matrix m n 𝕜) (a : m → 𝕜) (u : n → 𝕜) : Prop :=
   V *ᵥ u ∈ NormedSpace.metricProjSet (approxSubspace V : Set (m → 𝕜)) a
 
@@ -156,6 +159,7 @@ open scoped Matrix.Norms.Elementwise
 variable {𝕜 l m n : Type*} [RCLike 𝕜]
 
 /-- Subspace of factorizations `{U * Vᵀ | U : Matrix m r 𝕜}` inside `Matrix m n 𝕜`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matrixApproxSubspace [Fintype l] (V : Matrix n l 𝕜) :
     Submodule 𝕜 (Matrix m n 𝕜) where
   carrier := {Y | ∃ U : Matrix m l 𝕜, Y = U * Vᵀ}
@@ -169,6 +173,7 @@ theorem mem_matrixApproxSubspace_iff [Fintype l] {V : Matrix n l 𝕜} {Y : Matr
 
 /-- Best Chebyshev approximation error `\inf_{U \in \mathbb{K}^{m \times r}} \|A - U V^T\|_C`
 for a fixed right factor `V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matrixApproxError [Fintype l] [Fintype m] [Fintype n]
     (V : Matrix n l 𝕜) (A : Matrix m n 𝕜) : ℝ :=
   Metric.infDist A (matrixApproxSubspace (m := m) V : Set (Matrix m n 𝕜))
@@ -238,6 +243,7 @@ theorem matrixApproxError_eq_sup [Fintype l] [Fintype m] [Fintype n]
 
 /-- Best rank-`≤ r` approximation error in the Chebyshev (elementwise max) norm:
 `\inf_{\mathrm{rank} Y \le r} \|A - Y\|_C`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lowRankChebError [Fintype m] [Fintype n] (A : Matrix m n 𝕜) (r : ℕ) : ℝ :=
   sInf {‖A - Y‖ | (Y : Matrix m n 𝕜) (_ : Y.rank ≤ r)}
 
@@ -256,7 +262,7 @@ theorem lowRankChebError_le_norm_sub [Fintype m] [Fintype n] (A : Matrix m n �
   exact csInf_le ⟨0, by rintro _ ⟨Z, _, rfl⟩; exact norm_nonneg _⟩ ⟨Y, hY, rfl⟩
 
 /-- Equivalence between rank-`≤ r` Chebyshev error and factored `‖A - U * Vᵀ‖` infimum
-(`arXiv:2201.12301`, Eq.  and Theorem ). -/
+(`arXiv:2201.12301`, Eq. (1) and Section 5). -/
 theorem lowRankChebError_eq_sInf_mul [Fintype m] [Fintype n] (A : Matrix m n 𝕜) (r : ℕ) :
     lowRankChebError A r =
       sInf {‖A - U * Vᵀ‖ | (U : Matrix m (Fin r) 𝕜) (V : Matrix n (Fin r) 𝕜)} := by
@@ -280,6 +286,7 @@ variable {𝕜 m n : Type*}
 
 /-- The columns of `V : Matrix m n 𝕜` form a **Chebyshev system of vectors** if every family of
 `n` distinct rows of `V` is linearly independent over `𝕜` (`arXiv:2201.12301`, Definition 1). -/
+@[nolint defsWithUnderscore]
 def IsChebyshevSystem [RCLike 𝕜] (V : Matrix m n 𝕜) : Prop :=
   ∀ row : n ↪ m, LinearIndependent 𝕜 (V.submatrix row id).row
 
@@ -317,6 +324,7 @@ theorem IsChebyshevSystem.linearIndependent_col [RCLike 𝕜] [Finite m] [Fintyp
   simpa [Matrix.submatrix_apply] using hrow
 
 /-- Row submatrix `V(J')` indexed by subtype `J' : Finset m`. -/
+@[nolint defsWithUnderscore]
 def subMatrix (V : Matrix m n 𝕜) (J' : Finset m) : Matrix J' n 𝕜 :=
   V.submatrix Subtype.val id
 
@@ -325,6 +333,7 @@ theorem subMatrix_def (V : Matrix m n 𝕜) (J' : Finset m) :
     subMatrix V J' = V.submatrix Subtype.val id := by rfl
 
 /-- Subvector `a(J')` indexed by subtype `J' : Finset m`. -/
+@[nolint defsWithUnderscore]
 def subVec (a : m → 𝕜) (J' : Finset m) : J' → 𝕜 :=
   a ∘ Subtype.val
 
@@ -349,6 +358,7 @@ section Subsets
 variable [RCLike 𝕜] [Fintype n]
 
 /-- Restricted Chebyshev approximation error `\mu(J')` on row subset `J' : Finset m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subsetChebError (V : Matrix m n 𝕜) (a : m → 𝕜) (J' : Finset m) : ℝ :=
   chebApproxError (subMatrix V J') (subVec a J')
 
@@ -396,6 +406,7 @@ theorem subsetChebError_le_chebApproxError [Fintype m] (V : Matrix m n 𝕜) (a 
 
 /-- Maximum Chebyshev error `\mu_k(J)` over all subsets `J' : Finset m` of cardinality at most `k`
 (coinciding with `card = k` whenever `k ≤ Fintype.card m`). -/
+@[nolint defsWithUnderscore]
 noncomputable def kSubsetChebError (V : Matrix m n 𝕜) (a : m → 𝕜) (k : ℕ) : ℝ :=
   sSup {subsetChebError V a J' | (J' : Finset m) (_ : J'.card ≤ k)}
 
@@ -460,6 +471,7 @@ theorem exists_subset_card_le_eq_kSubsetChebError [Finite m] (V : Matrix m n �
 
 /-- A subset `J' : Finset m` is a **characteristic set** for `(V, a)` if `\mu(J') = \mu(J)` and
 `\mu(J'') < \mu(J)` for every proper subset `J'' \subsetneq J'` (`arXiv:2201.12301`, Def. 2). -/
+@[nolint defsWithUnderscore]
 def IsCharacteristicSet [Fintype m] (V : Matrix m n 𝕜) (a : m → 𝕜) (J' : Finset m) : Prop :=
   subsetChebError V a J' = chebApproxError V a ∧
     ∀ J'' : Finset m, J'' ⊂ J' → subsetChebError V a J'' < chebApproxError V a
@@ -474,6 +486,7 @@ theorem isCharacteristicSet_iff [Fintype m] {V : Matrix m n 𝕜} {a : m → �
       ∀ J'' : Finset m, J'' ⊂ J' → subsetChebError V a J'' < chebApproxError V a := Iff.rfl
 
 /-- Sublevel set `K(j, \lambda) = \{u \in \mathbb{K}^r \mid |a_j - u^T v^j| \le \lambda\}`. -/
+@[nolint defsWithUnderscore]
 def sublevelAt (V : Matrix m n 𝕜) (a : m → 𝕜) (j : m) (lam : ℝ) : Set (n → 𝕜) :=
   {u | ‖a j - (V *ᵥ u) j‖ ≤ lam}
 
@@ -486,6 +499,7 @@ theorem mem_sublevelAt_iff {V : Matrix m n 𝕜} {a : m → 𝕜} {j : m} {lam :
     u ∈ sublevelAt V a j lam ↔ ‖a j - (V *ᵥ u) j‖ ≤ lam := Iff.rfl
 
 /-- Joint sublevel set `K(J', \lambda) = \bigcap_{j \in J'} K(j, \lambda)`. -/
+@[nolint defsWithUnderscore]
 def sublevelSet (V : Matrix m n 𝕜) (a : m → 𝕜) (J' : Finset m) (lam : ℝ) : Set (n → 𝕜) :=
   ⋂ j ∈ J', sublevelAt V a j lam
 
@@ -512,6 +526,7 @@ theorem sublevelSet_anti_subset (V : Matrix m n 𝕜) (a : m → 𝕜) {J' J'' :
 
 /-- Set `E(Vu)` of positions at which `‖a - V *ᵥ u‖` attains its maximum (`arXiv:2201.12301`,
 Sec. 3.4). -/
+@[nolint defsWithUnderscore]
 noncomputable def extremalResidualSet [Fintype m] (V : Matrix m n 𝕜) (a : m → 𝕜)
     (u : n → 𝕜) : Finset m :=
   Finset.univ.filter fun j ↦ ‖a j - (V *ᵥ u) j‖ = ‖a - V *ᵥ u‖

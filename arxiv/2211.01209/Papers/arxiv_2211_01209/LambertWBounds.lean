@@ -66,7 +66,7 @@ and Ryan E. Dougherty, *Upper Bounds for Covering Arrays of Higher Index* (`arXi
     `eq_lambertW_or_lambertWNeg_of_mul_rpow_eq`, `div_neg_log_lt_lambertWNeg_root`,
     `lambertWNeg_root_pos`, `mul_rpow_eq_of_eq_lambertWNeg`, `mul_rpow_le_of_lambertWNeg_le`,
     `mul_rpow_lt_of_lambertWNeg_lt`.
-  - Section 4, proof of Theorem 4.1 (`\label{eqn:binom_inequality}`, Footnote 2):
+  - Section 4, proof of Theorem 4.1 (Equation (4.2), Footnote 2):
     `binomialFailureSum`, `binomialFailureSum_le_sljFactor_mul_sqrt`,
     `sqrt_sum_choose_sq_le_sum_choose`, `sum_choose_le_pow_div`, `sum_choose_le_div_mul_pow_div`.
   - Section 4, proof of Corollary 4.2 and

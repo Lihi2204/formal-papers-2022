@@ -5,7 +5,7 @@ Lean 4 formalization of Sirendaoreji, *"Weierstrass type projective Riccati equa
 ## Mathematical Overview
 
 1. **Projective Riccati Equations & Weierstrass-Type Solutions (Section 2, Equations `(2)`–`(12)`)**:
-   - Models the Weierstrass differential equation $(w'(\xi))^2 = 4 w(\xi)^3 - g_2 w(\xi) - g_3$ (`IsWeierstrassODE`) with invariants $g_2 = p^2 q^2 / 12$, $g_3 = p^3 q^3 / 216$, and proves that the real-axis restriction of Mathlib's `PeriodPair.weierstrassP` satisfies `IsWeierstrassODE`.
+   - Models the Weierstrass differential equation $(w'(\xi))^2 = 4 w(\xi)^3 - g_2 w(\xi) - g_3$ together with its differentiated form $w''(\xi) = 6 w(\xi)^2 - g_2 / 2$ (`IsWeierstrassODE`) with invariants $g_2 = p^2 q^2 / 12$, $g_3 = p^3 q^3 / 216$, and proves that the real-axis restriction of Mathlib's `PeriodPair.weierstrassP` satisfies `IsWeierstrassODE`.
    - Constructs all four Weierstrass-type solutions $(F_k, G_k)$ ($k = 1, 2, 3, 4$) of the coupled projective Riccati system $F'(\xi) = p F(\xi) G(\xi)$, $G'(\xi) = q + p G(\xi)^2 - r F(\xi)$ (`IsProjectiveRiccatiSol`) together with their quadratic first integrals (`eq2:5`, `eq2:7`, `eq2:9`, and repaired `eq2:11`).
 2. **Degenerate Weierstrass Conversion Formulas & Expansion Ansatz (Section 2, Equations `(13)`–`(20)`)**:
    - Proves that the four hyperbolic ($\theta > 0$: $\operatorname{sech}^2$, $\operatorname{csch}^2$) and trigonometric ($\theta < 0$: $\sec^2$, $\csc^2$) conversion formulas satisfy `IsWeierstrassODE (θ^2 / 12) (-θ^3 / 216)` on their natural domains, and specializes them at $\theta = -p q$ to match the invariants `(12)`.
@@ -19,7 +19,6 @@ Lean 4 formalization of Sirendaoreji, *"Weierstrass type projective Riccati equa
 
 ## Module Map
 
-- [`Papers/arxiv_2205_05766.lean`](Papers/arxiv_2205_05766/): Root umbrella module importing all four submodules.
 - [`Papers/arxiv_2205_05766/ProjectiveRiccati.lean`](Papers/arxiv_2205_05766/ProjectiveRiccati.lean): Weierstrass ODE, invariants (`eq2:12`), `PeriodPair.weierstrassP` bridge, and projective Riccati solutions (`eq2:3`–`eq2:11`).
 - [`Papers/arxiv_2205_05766/DegenerateWeierstrass.lean`](Papers/arxiv_2205_05766/DegenerateWeierstrass.lean): Hyperbolic and trigonometric conversion formulas (`eq2:13`–`eq2:16`) and truncated expansion ansatz (`eq2:20`, `eq3:3`).
 - [`Papers/arxiv_2205_05766/KdVMethod.lean`](Papers/arxiv_2205_05766/KdVMethod.lean): KdV PDE (`eq3:1`), traveling-wave reduction (`eq2:18`, `eq3:2`), determining systems `(1)`–`(4)`, parameter solutions (`eq3:4`, `eq3:6`, `eq3:8`, `eq3:11`), and Weierstrass-type KdV solutions (`eq3:5`, `eq3:7`, `eq3:10`, repaired `eq3:12`).
@@ -32,8 +31,8 @@ The following mathematical and typographical discrepancies were identified in th
 
 1. **Missing square in the Weierstrass differential equation (`SD39.tex`, Section 2, Equation `(eq2:2)`, line 94)**:
    - **Printed formula**: $\frac{dw}{d\xi} = 4 w^3 - g_2 w - g_3$.
-   - **Discrepancy & repair**: The standard Weierstrass elliptic differential equation is $\left(\frac{dw}{d\xi}\right)^2 = 4 w^3 - g_2 w - g_3$, which is used throughout the remainder of the paper (e.g. to eliminate $(w')^2$ in Equations `(eq2:5)`, `(eq2:7)`, `(eq2:9)`, and `(eq2:11)`). For example, for the degenerate hyperbolic secant solution $w(\xi) = \frac{1}{12} - \frac{1}{4}\operatorname{sech}^2(\xi/2)$ (`eq2:13` with $\theta = 1$, $g_2 = 1/12$, $g_3 = -1/216$), at $\xi = -2$ we have $w'(-2) < 0$ whereas $4 w(-2)^3 - g_2 w(-2) - g_3 = (w'(-2))^2 > 0$.
-   - **Formalization**: `IsWeierstrassODE` in `Papers/arxiv_2205_05766/ProjectiveRiccati.lean` formalizes $(w')^2 = 4 w^3 - g_2 w - g_3$, and `erratum_eq2_2_counterexample` in `Papers/arxiv_2205_05766/KdVSolutions.lean` proves that the unsquared equation fails at $\xi = -2$.
+   - **Discrepancy & repair**: The standard Weierstrass elliptic differential equation is $\left(\frac{dw}{d\xi}\right)^2 = 4 w^3 - g_2 w - g_3$, which is used throughout the remainder of the paper (e.g. to eliminate $(w')^2$ in Equations `(eq2:5)`, `(eq2:7)`, `(eq2:9)`, and `(eq2:11)`). For example, for the degenerate hyperbolic secant solution $w(\xi) = \frac{1}{12} - \frac{1}{4}\operatorname{sech}^2(\xi/2)$ (`eq2:13` with $\theta = 1$, $g_2 = 1/12$, $g_3 = -1/216$), at $\xi = -2$ we have $w'(-2) < 0$ whereas $4 w(-2)^3 - g_2 w(-2) - g_3 = (w'(-2))^2 > 0$. Moreover, `IsWeierstrassODE` explicitly includes the differentiated second-order equation $w''(\xi) = 6 w(\xi)^2 - g_2 / 2$ (which holds automatically wherever $w'(\xi) \neq 0$, as well as for `PeriodPair.weierstrassP` and all four degenerate conversion formulas) to exclude spurious constant simple-root solutions such as $w(\xi) \equiv pq/6$ that satisfy $(w')^2 = 4w^3 - g_2 w - g_3$ yet violate `(eq2:3)`.
+   - **Formalization**: `IsWeierstrassODE` in `Papers/arxiv_2205_05766/ProjectiveRiccati.lean` formalizes $(w')^2 = 4 w^3 - g_2 w - g_3$ and $w'' = 6 w^2 - g_2 / 2$, and `erratum_eq2_2_counterexample` in `Papers/arxiv_2205_05766/KdVSolutions.lean` proves that the unsquared equation fails at $\xi = -2$.
 
 2. **Denominator misprint in the quadratic identity for the fourth projective Riccati solution (`SD39.tex`, Section 2, Equation `(eq2:11)`, line 140)**:
    - **Printed formula**: $G^2(\xi) = -\frac{q}{p} + \frac{2r}{p} F(\xi) - \frac{p r^2 (p^2 + 4)}{q (p + 2)^2} F^2(\xi)$.
@@ -47,7 +46,7 @@ The following mathematical and typographical discrepancies were identified in th
      - Lines 339–340: $-14 b_1 p r^3 q - 56 b_1 p r^3 + 39 b_2 p r^2$ (exact expansion coefficient: $-12 b_1 p r^3 q - 48 b_1 p r^3 + 30 b_2 p r^2$).
      - Line 343: $-2 b_1 p q r + \dots$ (exact expansion coefficient: $-b_1 p q r + \dots$).
    - **Discrepancy & repair**: Expanding $-\omega u' + 6 u u' + u'''$ for $u(\xi) = a_0 + a_1 F + b_1 G + a_2 F^2 + b_2 F G$ using `(eq2:3)` and `(eq2:9)` yields the corrected coefficients above; on the branch $b_1 = b_2 = 0$ (`eq3:8`), every printed equation and every corrected equation agree identically.
-   - **Formalization**: `KdVSystem3` in `Papers/arxiv_2205_05766/KdVMethod.lean` formalizes the exact determining equations, and `erratum_case3_system_counterexample` in `Papers/arxiv_2205_05766/KdVSolutions.lean` exhibits $(p, q, r, \omega, a_0, a_1, b_1, a_2, b_2) = (1, 1, 1, 0, 0, 0, 1, 0, 0)$ where `KdVSystem3` holds while the printed line-343 equation fails.
+   - **Formalization**: `KdVSystem3` in `Papers/arxiv_2205_05766/KdVMethod.lean` formalizes the exact determining equations, and `erratum_case3_system_counterexample` in `Papers/arxiv_2205_05766/KdVSolutions.lean` checks $(p, q, r, \omega, a_0, a_1, b_1, a_2, b_2) = (1, 1, 1, 0, 0, 0, 1, 0, 0)$ where the printed line-343 equation fails, and shows that shifting $a_0$ to $1/6$ satisfies the true $F^1 G^0$ coefficient equation while still violating the printed line-343 equation.
 
 4. **Trailing constant term misprint in the fourth Weierstrass-type KdV solution (`SD39.tex`, Section 3(4), Equation `(eq3:12)`, line 434)**:
    - **Printed formula**:

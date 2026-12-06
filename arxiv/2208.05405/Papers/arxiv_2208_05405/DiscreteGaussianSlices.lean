@@ -57,6 +57,7 @@ public section
 
 /-- Total variation distance `(1/2) ∑_a |(μ a).toReal - (ν a).toReal|` between two probability mass
 functions (`main.tex:163, 659`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pmfTVDist {α : Type*} (μ ν : PMF α) : ℝ :=
   (1 / 2 : ℝ) * ∑' a : α, |(μ a).toReal - (ν a).toReal|
 
@@ -301,6 +302,7 @@ theorem pmfTVDist_bind_const_right_le {α β : Type*} (M : PMF α) (F : α → P
 
 /-- Constructs a `PMF α` from a nonnegative real-valued weight function `f : α → ℝ` summing to
 `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pmfOfNormalizedReal {α : Type*} (f : α → ℝ) (hf_nn : ∀ a, 0 ≤ f a)
     (hsum : HasSum f 1) : PMF α :=
   ⟨fun a ↦ ENNReal.ofReal (f a), by
@@ -320,6 +322,7 @@ lemma toReal_pmfOfNormalizedReal_apply {α : Type*} (f : α → ℝ) (hf_nn : �
 /-- The discrete Gaussian probability mass function `(1.2.2)` / `(7.1.1)` (`main.tex:163, 576`) on
 a discrete `ℤ`-submodule `Λ ⊂ E` centered at `v : E`:
 `Pr(u) = exp(-‖u - v‖²) / Θ_Λ(1, v)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def latticeDiscreteGaussianPMF {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (Λ : Submodule ℤ E) [DiscreteTopology Λ]
     (v : E) : PMF Λ :=
@@ -396,6 +399,7 @@ theorem shiftedTheta_one_le_zero_and_zero_le_mul_exp_infDist_sq {E : Type*}
 
 /-- The `(m)`-dimensional real subspace `span_ℝ(u_0, ..., u_{m-1})` spanned by the first `m`
 vectors of an `(m + 1)`-element `ℤ`-basis `u` of `Λ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def initSubspace {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {Λ : Submodule ℤ E} {m : ℕ} (u : Module.Basis (Fin (m + 1)) ℤ Λ) : Submodule ℝ E :=
   Submodule.span ℝ (Set.range fun i : Fin m ↦ (u (Fin.castSucc i) : E))
@@ -406,6 +410,7 @@ theorem initSubspace_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
   rfl
 
 /-- Canonical `ℝ`-basis `u_0, ..., u_{m-1}` of the initial subspace `initSubspace u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def initBasisReal {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {Λ : Submodule ℤ E} [DiscreteTopology Λ]
     [IsZLattice ℝ Λ] {m : ℕ} (u : Module.Basis (Fin (m + 1)) ℤ Λ) :
@@ -419,6 +424,7 @@ noncomputable def initBasisReal {E : Type*} [NormedAddCommGroup E]
   exact Module.Basis.span hli
 
 /-- The `ℤ`-sublattice `Λ_0 = span_ℤ(u_0, ..., u_{m-1})` inside `initSubspace u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def initSublattice {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] {Λ : Submodule ℤ E} [DiscreteTopology Λ] [IsZLattice ℝ Λ] {m : ℕ}
     (u : Module.Basis (Fin (m + 1)) ℤ Λ) : Submodule ℤ (initSubspace u) :=
@@ -444,6 +450,7 @@ instance instIsZLatticeInitSublattice {E : Type*} [NormedAddCommGroup E]
   span_top := (instIsZLatticeRealSpan (initBasisReal u)).span_top
 
 /-- Canonical `ℤ`-basis `u_0, ..., u_{m-1}` of `initSublattice u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def initBasis {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] {Λ : Submodule ℤ E} [DiscreteTopology Λ] [IsZLattice ℝ Λ] {m : ℕ}
     (u : Module.Basis (Fin (m + 1)) ℤ Λ) : Module.Basis (Fin m) ℤ (initSublattice u) := by
@@ -464,6 +471,7 @@ theorem coe_initBasis_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpac
   exact Module.Basis.coe_span_apply _ i
 
 /-- The affine hyperplane `H_α = {x ∈ E | ξ_{m} = α}` from Section 7.1 (`main.tex:587-588`). -/
+@[nolint defsWithUnderscore]
 def coordHyperplane {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] {Λ : Submodule ℤ E} [DiscreteTopology Λ] [IsZLattice ℝ Λ] {m : ℕ}
     (u : Module.Basis (Fin (m + 1)) ℤ Λ) (α : ℤ) : Set E :=
@@ -512,6 +520,7 @@ theorem mem_coordHyperplane_iff_sub_mem_initSubspace {E : Type*} [NormedAddCommG
     Finsupp.single_eq_same, smul_eq_mul, mul_one, sub_eq_zero]
 
 /-- Orthogonal projection onto `initSubspace u` packaged as an element of `initSubspace u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def projInitSubspace {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] {Λ : Submodule ℤ E} {m : ℕ}
     (u : Module.Basis (Fin (m + 1)) ℤ Λ) (w : E) : initSubspace u :=
@@ -524,6 +533,7 @@ theorem projInitSubspace_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
   rfl
 
 /-- Orthogonal projection `v_α` of `v ∈ E` onto the affine hyperplane `H_α` (`main.tex:597`). -/
+@[nolint defsWithUnderscore]
 noncomputable def projHyperplane {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] {Λ : Submodule ℤ E} {m : ℕ}
     (u : Module.Basis (Fin (m + 1)) ℤ Λ) (α : ℤ) (v : E) : E :=
@@ -894,6 +904,7 @@ theorem lemma_7_2_part4 {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
 
 /-- The literal denominator `s + (e^s / 4) (1 - e^{-s}) (1 - e^{-2s})` printed in Section 7.3 Input
 (`main.tex:654`), which omits the exponent `2` on `(1 - e^{-s})^2` from `(2.1.3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalSec73Upper (s : ℝ) : ℝ :=
   s + Real.exp s / 4 * (1 - Real.exp (-s)) * (1 - Real.exp (-2 * s))
 

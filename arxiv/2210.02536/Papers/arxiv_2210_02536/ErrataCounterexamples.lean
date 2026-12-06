@@ -19,14 +19,13 @@ public import Mathlib.Probability.Independence.Basic
 public import Papers.arxiv_2210_02536.PreliminaryDecay
 
 import Mathlib.Probability.Independence.InfinitePi
-import TauCeti.Probability.Distributions.Rademacher.Basic
 
 /-!
-# Counterexample for Corollary 1 (`\ref{vcon}`) Convergence Rate Exponent
+# Counterexample for Corollary 1 (Eq. (23)) Convergence Rate Exponent
 
 This module provides a compiling counterexample on genuine Hilbert-space and probability carriers
 demonstrating that the literal convergence rate $\|X_{(k+1)} - X_{(ex)}\| = O(k^{-2p})$ with
-$p > 1/2$ claimed in Corollary 1 (`\label{vcon}`, line 630) of Fouad Maouche, *An hybrid
+$p > 1/2$ claimed in Corollary 1 (Eq. (23), `articlef.tex:628-632`) of Fouad Maouche, *An hybrid
 deterministic-stochastic iterative procedure to solve the heat equation* (`arXiv:2210.02536v1`),
 does not hold in general (neither almost surely nor in probability / almost completely, and for
 **no** exponent $p' > 1/2$).
@@ -41,10 +40,10 @@ noise $(\xi_{(k)})_{k \ge 1}$ taking values in $\{-1, +1\}$ with probability $1/
 $\xi_{(k)}$ are independent and identically distributed with $\mathbb{E}[\xi_{(k)}] = 0$ and
 $\|\xi_{(k)}\| = 1 < 2 = b$).
 
-1. Lemma 1 (`\ref{ee}`) holds with $\gamma = 1$ and $p = 1 > 1/2$, since for $1 \le i \le k$,
-   $\prod_{j=i+1}^k (1 - 1/j) = i / k \le (i + 1)/(k + 1) = ((i + 1)/(k + 1))^1$.
-2. The Robbins–Monro recursion (`\ref{cA}`) gives $X_{(k+1)} = \frac{1}{k} \sum_{i=1}^k \xi_{(i)}$
-   for every $k \ge 1$.
+1. Lemma 1 (Eq. (7), `articlef.tex:354-364`) holds with $\gamma = 1$ and $p = 1 > 1/2$, since for
+   $1 \le i \le k$, $\prod_{j=i+1}^k (1 - 1/j) = i / k \le (i + 1)/(k + 1) = ((i + 1)/(k + 1))^1$.
+2. The Robbins–Monro recursion (Eq. (4), `articlef.tex:294-308`) gives
+   $X_{(k+1)} = \frac{1}{k} \sum_{i=1}^k \xi_{(i)}$ for every $k \ge 1$.
 3. At every odd step $k = 2m + 1$, the sum $\sum_{i=1}^{2m+1} \xi_{(i)}(\omega)$ is a sum of
    $2m + 1$ odd integers in $\{-1, +1\}$ and is therefore odd, hence nonzero, so
    $|X_{(2m+2)}(\omega) - X_{(ex)}| \ge \frac{1}{2m + 1}$ for **every** $\omega \in \Omega$.
@@ -70,7 +69,7 @@ $\|\xi_{(k)}\| = 1 < 2 = b$).
 ## Source correspondence
 
 Corresponds to `articlef.tex` (`arXiv:2210.02536v1`), Corollary 1
-(`\label{vcon}`, lines 628–632, and proof lines 655–660).
+(Eq. (23), `articlef.tex:628-632`, and proof `articlef.tex:655-660`).
 -/
 
 public section
@@ -83,7 +82,7 @@ namespace Papers.arxiv_2210_02536
 section CorollaryOneCounterexample
 
 /-- For $A = \mathrm{Id}_{\mathbb{R}}$, $\mathrm{rhs} = 0$, and $X_{(1)} = 0$, the Robbins–Monro
-recursion (`\ref{cA}`) simplifies for every $k \ge 1$ to the empirical mean
+recursion (Eq. (4), `articlef.tex:294-308`) simplifies for every $k \ge 1$ to the empirical mean
 $X_{(k+1)} = \frac{1}{k} \sum_{i=1}^k \xi_{(i)}$. -/
 theorem robbinsMonroSeq_id_real_eq_average (ξ : ℕ → ℝ) {k : ℕ} (hk : 1 ≤ k) :
     robbinsMonroSeq (ContinuousLinearMap.id ℝ ℝ) 0 0 ξ (k + 1) =
@@ -145,14 +144,15 @@ theorem abs_sum_rademacher_odd_ge_one (m : ℕ) (ε : ℕ → ℝ)
   rw [hsum_cast, ← Int.cast_abs]
   exact_mod_cast habs_int
 
-/-- **Counterexample to Corollary 1 (`\ref{vcon}`):** On $H = \mathbb{R}$ with
+/-- **Counterexample to Corollary 1 (Eq. (23), `articlef.tex:628-632`):** On $H = \mathbb{R}$ with
 $A = \mathrm{Id}_{\mathbb{R}}$, $\mathrm{rhs} = 0$, $X_{(ex)} = 0$, $X_{(1)} = 0$, and i.i.d.\
 symmetric Rademacher noise $(\xi_{(k)})_{k \ge 1}$ on $\Omega = \mathbb{N} \to \mathrm{Bool}$
 with product Rademacher measure $P$:
 1. All standing and local hypotheses of Theorem 1 and Corollary 1 hold: $\mathrm{Re}(z) \ge 1 > 0$
-   on $\sigma_{\mathbb{C}}(A_{\mathbb{C}})$, Lemma 1 (`\ref{ee}`) holds with $\gamma = 1$ and
-   $p = 1 > 1/2$, $(\xi_{(k)})$ are mutually independent (`iIndepFun`) and identically distributed
-   (`IdentDistrib`), centered, with $\|\xi_{(k)}\| = 1 < 2$, and $X_{(1)} = 0$.
+   on $\sigma_{\mathbb{C}}(A_{\mathbb{C}})$, Lemma 1 (Eq. (7), `articlef.tex:354-364`) holds with
+   $\gamma = 1$ and $p = 1 > 1/2$, $(\xi_{(k)})$ are mutually independent (`iIndepFun`) and
+   identically distributed (`IdentDistrib`), centered, with $\|\xi_{(k)}\| = 1 < 2$, and
+   $X_{(1)} = 0$.
 2. Yet for **every** $\omega$ and every $m \ge 0$ ($k = 2m + 1$),
    $\|X_{(2m+2)}(\omega) - X_{(ex)}\| \ge (2m + 1)^{-1}$, so for **every** $p' > 1/2$ and
    **every** $\omega \in \Omega$, $\neg \bigl(\|X_{(k+1)}(\omega) - X_{(ex)}\| = O(k^{-2p'})\bigr)$,

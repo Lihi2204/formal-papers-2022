@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the Figure 7 bifurcation curves (`1 + 12 A B r₁² = 0`, `1 - 4 A B r₁² = 0`, and
 `A + B = 0`), equilibrium domain inclusions and boundary orderings, pure-imaginary vs. hyperbolic
-saddle stability, `Atilde < 0` phase-angle erratum counterexample, energy-localization sign
+saddle stability, `Atilde < 0` phase-angle discrepancy counterexample, energy-localization sign
 equivalence (`Δ > 0 ↔ ‖q₂‖ < ‖q₁‖`), and concrete parameter witnesses from Section 4.2 of
 Zulkarnain, H. Susanto, and C. G. Antonopoulos, *Energy-recurrence Breakdown and Chaos in Disordered
 Fermi-Pasta-Ulam-Tsingou Lattices* (`arXiv:2212.05644v1`), proved under standard Lean axioms.
@@ -39,7 +39,7 @@ Fermi-Pasta-Ulam-Tsingou Lattices* (`arXiv:2212.05644v1`), proved under standard
   `Papers.arxiv_2212_05644.reducedThetaRHS_eqDelta2_pi_div_two_eq_one_of_Atilde_neg`,
   `Papers.arxiv_2212_05644.theta2_pi_div_two_counterexample_neg_Atilde`: initial-data
   discriminant, phase sign split, `Δ > 0` localization characterization, and the `Atilde < 0`
-  counterexample for `\eqref{theta_1_2}`.
+  counterexample for Eq. (21).
 * `Papers.arxiv_2212_05644.antidiagonal_line_invI1_eq_polarDelta`,
   `Papers.arxiv_2212_05644.antidiagonal_line_polarDelta_eq_on`,
   `Papers.arxiv_2212_05644.blue_curve_intersection_antidiagonal`,
@@ -72,11 +72,15 @@ Figure 7 (`Figs/bifurcationdiag.pdf`):
 
 ## Formalization Notes
 
-In `fput_csf_arXiv.tex` (`lines 461–464`, `\eqref{theta_1_2}`), the second equilibrium is stated as
-`θ₂ = π / 2` unconditionally. `reducedThetaRHS_eqDelta2_pi_div_two_eq_one_of_Atilde_neg` proves that
-whenever `Atilde < 0` (`Btilde ≠ 0`, `Atilde + Btilde ≠ 0`, `0 ≤ eqDisc e C`), `reducedThetaRHS`
-evaluates to `1 ≠ 0` at `(eqDelta2 e C, π / 2)`, whereas `eqTheta2 e = 0` is an exact equilibrium
-(`theta2_pi_div_two_counterexample_neg_Atilde` at `e = ⟨-1, 2⟩, C = 0`).
+* In `fput_csf_arXiv.tex` (`lines 461–464`, Eq. (21)), the second equilibrium is stated as
+  `θ₂ = π / 2` unconditionally. `reducedThetaRHS_eqDelta2_pi_div_two_eq_one_of_Atilde_neg` proves
+  that whenever `Atilde < 0` (`Btilde ≠ 0`, `Atilde + Btilde ≠ 0`, `0 ≤ eqDisc e C`),
+  `reducedThetaRHS` evaluates to `1 ≠ 0` at `(eqDelta2 e C, π / 2)`, whereas `eqTheta2 e = 0` is an
+  exact equilibrium (`theta2_pi_div_two_counterexample_neg_Atilde` at `e = ⟨-1, 2⟩, C = 0`).
+* In `fput_csf_arXiv.tex` (`line 520`), exact evaluation at the 2-decimal rounded `τ = 10%`
+  parameters `(4.97, 0.05)` gives `Δ₁ ≈ 6.2978 ∈ (6.29, 6.31)` and `Δ₂ ≈ 4.0294 ∈ (4.02, 4.04)`
+  (`equilibrium_witness_tau10`), whereas the paper prints `(6.27, 4.08)` from unrounded
+  realization values.
 -/
 
 public section
@@ -86,7 +90,7 @@ namespace Papers.arxiv_2212_05644
 open Filter Set
 open scoped Topology
 
-/-! ### 1. Initial-Data Discriminant, Localization Characterization, and `Atilde < 0` Erratum -/
+/-! ### 1. Initial-Data Discriminant, Localization Characterization, and `Atilde < 0` Note -/
 
 /-- Discriminant formula `eqDisc e (polarConst e q₁₀ 0) = 1 + 12 * Atilde * Btilde * r₁ ^ 2`
 for single-mode initial data `q₂ 0 = 0`, `‖q₁ 0‖ = r₁` (`line 482`). -/
@@ -123,7 +127,7 @@ theorem polarDelta_pos_iff_norm_lt (q₁ q₂ : ℂ) :
 
 /-- Whenever `Atilde < 0` (`Btilde ≠ 0`, `Atilde + Btilde ≠ 0`, `0 ≤ eqDisc e C`), `reducedThetaRHS`
 evaluates identically to `1` at `(eqDelta2 e C, π / 2)` (showing why `eqTheta2 e = 0` rather than
-`π / 2` is required for `\eqref{theta_1_2}` when `Atilde < 0`). -/
+`π / 2` is required for Eq. (21) when `Atilde < 0`). -/
 theorem reducedThetaRHS_eqDelta2_pi_div_two_eq_one_of_Atilde_neg {e : EnvelopeCoeffs}
     (hA : e.Atilde < 0) (hB : e.Btilde ≠ 0) (hAB : e.Atilde + e.Btilde ≠ 0)
     {C : ℝ} (hdisc : 0 ≤ eqDisc e C) :
@@ -148,8 +152,8 @@ theorem reducedThetaRHS_eqDelta2_pi_div_two_eq_one_of_Atilde_neg {e : EnvelopeCo
   dsimp only [s, D]
   field_simp [hA.ne, show D + 1 ≠ 0 by linarith]; ring
 
-/-- Concrete counterexample in `reducedOpenDomain` demonstrating the `\eqref{theta_1_2}` phase
-erratum when `Atilde < 0`: for `e = ⟨-1, 2⟩` and `C = 0`, `eqDelta2 e 0 = -1 / 18 ∈
+/-- Concrete counterexample in `reducedOpenDomain` demonstrating the Eq. (21) phase
+discrepancy when `Atilde < 0`: for `e = ⟨-1, 2⟩` and `C = 0`, `eqDelta2 e 0 = -1 / 18 ∈
 reducedOpenDomain e 0`, `(eqDelta2 e 0, eqTheta2 e)` (`eqTheta2 e = 0`) is a true equilibrium,
 whereas `(eqDelta2 e 0, π / 2)` fails `reducedVectorField = 0` (`reducedThetaRHS = 1`). -/
 theorem theta2_pi_div_two_counterexample_neg_Atilde :
@@ -459,8 +463,8 @@ theorem equilibrium_above_red_curve {e : EnvelopeCoeffs} (hA : 0 < e.Atilde) (hB
 /-- **Between `Btilde = 0` and the red curve (`0 < Atilde, Btilde, r₁`, `0 < 1 - 4 A B r₁²`)**:
 `Δ₁ ∈ reducedOpenDomain` (`deltaCrit2 < Δ₁ < deltaCrit1`) is a linear centre (`θ₁ = 0`,
 `eqEigSq1 < 0`), while `Δ₂ < deltaCrit2` (`P(Δ₂) + Δ₂ < 0`, `Δ₂ ∉ reducedDomain`) is a saddle
-of `\eqref{reduced}` (`0 < eqEigSq2`, `det < 0`, `¬ IsLyapunovStable`) outside the physical
-amplitude domain of `\eqref{msfinal2}`. -/
+of Eqs. (20a)–(20c) (`0 < eqEigSq2`, `det < 0`, `¬ IsLyapunovStable`) outside the physical
+amplitude domain of Eqs. (16a)–(16b). -/
 theorem equilibrium_between_zero_and_red_curve {e : EnvelopeCoeffs} (hA : 0 < e.Atilde)
     (hB : 0 < e.Btilde) {q₁₀ : ℂ} {r₁ : ℝ} (hr₁ : 0 < r₁) (hq₁ : ‖q₁₀‖ = r₁)
     (hbetween : 0 < 1 - 4 * e.Atilde * e.Btilde * r₁ ^ 2) :

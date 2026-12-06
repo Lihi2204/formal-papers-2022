@@ -21,7 +21,7 @@ The formalization builds on Mathlib's `DFA` (`Mathlib.Computability.DFA`, includ
 `Language` (`Mathlib.Computability.Language`), and Myhill–Nerode automaton `Language.toDFA`
 (`Mathlib.Computability.MyhillNerode`), together with `Cslib.Computability.Languages.RegularLanguage`
 (`Cslib.Language.IsRegular.kstar`, `mul`). All new definitions and proofs reside inside
-`namespace Papers.arxiv_2208_14731` and are exported through `Papers/arxiv_2208_14731.lean`.
+`namespace Papers.arxiv_2208_14731`.
 
 ## Module Structure
 
@@ -47,7 +47,6 @@ The formalization builds on Mathlib's `DFA` (`Mathlib.Computability.DFA`, includ
   empty accepting sets and non-minimal PFAs, Theorem 26, Conjecture 27).
 - `Papers/arxiv_2208_14731/Quotient.lean`: Section 3.7 right/left quotient on unary PFAs
   (Lemmas 28–31, Corollary 32).
-- `Papers/arxiv_2208_14731.lean`: top-level umbrella importing all submodules.
 
 ## Main Results
 
@@ -89,9 +88,10 @@ The formalization builds on Mathlib's `DFA` (`Mathlib.Computability.DFA`, includ
 ## Formalization Notes
 
 During formalization of `arXiv:2208.14731v1`, four statements in `main.tex` required minor boundary
-or hypothesis clarifications relative to their literal wording. In each case we include a compiling
-theorem under standard Lean axioms witnessing the literal discrepancy together with the sharp
-repaired statement:
+or hypothesis clarifications relative to their literal wording (items 1–4 below, each accompanied
+by a compiling theorem under standard Lean axioms witnessing the literal discrepancy together with
+the sharp repaired statement), and several boundary lemmas state explicit positive-integer or
+nonempty-interval guards matching Section 2 (item 5):
 
 1. **Theorem 5 (`thm:star`, `main.tex:379-423`, `arXiv:2208.14731v1`) — Kleene star at `m = 1, α = 2`**:
    The literal statement claims `g^{asc,u}_{*,PFA}(m) = g^{asc,u}_*(m)` for all `m`, with value
@@ -134,6 +134,23 @@ repaired statement:
    hypothesis `IsMinimalDFA A`, both quantities are proved distinct from `1` in
    `Papers.arxiv_2208_14731.lem_reversal_number_one`, yielding Theorem 26
    (`Papers.arxiv_2208_14731.thm_reversal`) unconditionally.
+
+5. **Positive-integer and nonempty-interval guards (Lemmas 9, 17, 29, 31; Theorems 20, 26; Corollaries 21, 32)**:
+   In Section 2 (`main.tex:211`), the paper defines `ℕ` as the positive integers `{1, 2, 3, ...}`.
+   Because Lean's `ℕ` includes `0`, the positive-integer bounds `1 ≤ m` and `1 ≤ n` are stated
+   explicitly where `0` causes degenerate failures: in Lemma 9 (`lem_union_upper_range_union`,
+   requiring `1 ≤ n` since `n = 0` collapses the union to `{m}`), Lemma 17
+   (`lem_intersection_lower_interval`, requiring `1 ≤ m, 1 ≤ n` since `m = 0` or `n = 0` gives
+   `gInterPFAUnary m n = {0}`), the separation clause of Theorem 26 (`thm_reversal`, requiring
+   `1 ≤ m` since `gRevPFA 0 = {0} = gRev 0`), Lemmas 29 and 31 (`lem_quotient_n_equal_one_magic` and
+   `lem_quotient_n_equal_one_magic_geq2`, requiring `1 ≤ m` and `1 ≤ n` since `[1, 0] = ∅ ≠ {0}`),
+   and the separation clause of Corollary 32 (`cor_quotient`, requiring `1 ≤ m, 1 ≤ n` since
+   `gQuotPFAUnary m n = gQuotUnary m n = {0}` when `m = 0` or `n = 0`). Similarly, the subset-negation
+   statements of Theorem 20 (`thm_unary_intersection_upper_interval`) and Corollary 21
+   (`cor_unary_intersection_dfa`) require `2 ≤ min n m` and `3 ≤ min n m` respectively so the
+   left-hand interval is nonempty; the unconditional disjointness forms
+   `thm_unary_intersection_upper_interval_disjoint` and `cor_unary_intersection_dfa_disjoint` are
+   also proved for all `m, n : ℕ`.
 
 ## Conditional Hypotheses
 

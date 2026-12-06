@@ -203,8 +203,8 @@ private lemma isMultiplicativeSystem_rademacherFun_unitIco :
   rw [heq]
   exact isDMultiplicative_rademacherFun_unitIco N liftS hne hcard
 
-/-- **Counterexample for Corollary 1.2 (`\eqref{x14}`) without monotonicity**: Without monotonicity
-of `Φ` on `[0, ∞)`, `\eqref{x14}` fails even for a non-vanishing infinite multiplicative system
+/-- **Counterexample for Corollary 1.2 (Eq. (1.15)) without monotonicity**: Without monotonicity
+of `Φ` on `[0, ∞)`, Eq. (1.15) fails even for a non-vanishing infinite multiplicative system
 (`Φ(t) = (t - 1)^2`, `φ k x = (1 / 2) * r_{k+1}(x)`, `A_0 = {0}`, `b_0 = 1`: LHS `= 1 / 4`,
 Walsh and arbitrary `±1`-valued Rademacher RHS `= 0`). -/
 theorem counterexample_corollary_chaos_nonmonotone_convex :
@@ -299,7 +299,7 @@ variable {Ω X : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMea
 
 include hd hφ_meas hφ_bd
 
-/-- **Corollary 1.2 (`\label{C2}`, `\eqref{x17}`)** for maximal Banach-space-valued multiplicative
+/-- **Corollary 1.2 (Eq. (1.16))** for maximal Banach-space-valued multiplicative
 chaos sums (`2 ≤ d`) with convex monotone `Φ : [0, ∞) → [0, ∞)`. -/
 theorem chaos_max_convex_domination {J : ℕ} (A : Fin m → Finset (Fin n))
     (b : Fin (J + 1) → Fin m → X) {Φ : ℝ → ℝ}
@@ -326,7 +326,7 @@ theorem chaos_max_convex_domination {J : ℕ} (A : Fin m → Finset (Fin n))
       exact iSup_congr fun j ↦ by simp only [prodSubset_def, ← chaos_sum_eq_quasiPoly]
   exact ⟨r, hr_meas, hr_val, hr_mean, hr_indep, by simpa only [hrew, prodSubset_def] using hdom⟩
 
-/-- **Corollary 1.2 (`\label{C2}`, `\eqref{x14}`)** for Banach-space-valued multiplicative chaos
+/-- **Corollary 1.2 (Eq. (1.15))** for Banach-space-valued multiplicative chaos
 sums (`2 ≤ d`) with convex monotone `Φ : [0, ∞) → [0, ∞)`. -/
 theorem chaos_convex_domination (A : Fin m → Finset (Fin n)) (b : Fin m → X) {Φ : ℝ → ℝ}
     (hΦ_conv : ConvexOn ℝ (Set.Ici 0) Φ) (hΦ_mono : MonotoneOn Φ (Set.Ici 0))
@@ -341,7 +341,7 @@ theorem chaos_convex_domination (A : Fin m → Finset (Fin n)) (b : Fin m → X)
       hΦ_mono hΦ_nn
   exact ⟨r, hr_meas, hr_val, hr_mean, hr_indep, by simpa using hdom⟩
 
-/-- **Corollary 1.2 (`\eqref{x14}`)** when `Φ : [0, ∞) → [0, ∞)` is convex with `Φ 0 = 0`. -/
+/-- **Corollary 1.2 (Eq. (1.15))** when `Φ : [0, ∞) → [0, ∞)` is convex with `Φ 0 = 0`. -/
 theorem chaos_convex_domination_of_map_zero (A : Fin m → Finset (Fin n)) (b : Fin m → X)
     {Φ : ℝ → ℝ} (hΦ_conv : ConvexOn ℝ (Set.Ici 0) Φ) (hΦ_0 : Φ 0 = 0)
     (hΦ_nn : ∀ t ≥ 0, 0 ≤ Φ t) :
@@ -353,7 +353,7 @@ theorem chaos_convex_domination_of_map_zero (A : Fin m → Finset (Fin n)) (b : 
   chaos_convex_domination hd hφ_meas hφ_bd A b hΦ_conv
     (convexOn_Ici_monotoneOn_of_map_zero hΦ_conv hΦ_0 hΦ_nn) hΦ_nn
 
-/-- **Corollary 1.2 (`\eqref{x17}`)** when `Φ : [0, ∞) → [0, ∞)` is convex with `Φ 0 = 0`. -/
+/-- **Corollary 1.2 (Eq. (1.16))** when `Φ : [0, ∞) → [0, ∞)` is convex with `Φ 0 = 0`. -/
 theorem chaos_max_convex_domination_of_map_zero {J : ℕ} (A : Fin m → Finset (Fin n))
     (b : Fin (J + 1) → Fin m → X) {Φ : ℝ → ℝ} (hΦ_conv : ConvexOn ℝ (Set.Ici 0) Φ)
     (hΦ_0 : Φ 0 = 0) (hΦ_nn : ∀ t ≥ 0, 0 ≤ Φ t) :
@@ -366,7 +366,7 @@ theorem chaos_max_convex_domination_of_map_zero {J : ℕ} (A : Fin m → Finset 
   chaos_max_convex_domination hd hφ_meas hφ_bd A b hΦ_conv
     (convexOn_Ici_monotoneOn_of_map_zero hΦ_conv hΦ_0 hΦ_nn) hΦ_nn
 
-/-- **Corollary 1.2 (`\eqref{x14}`)** specialized to any Young function `IsPaperYoungFunction Φ`. -/
+/-- **Corollary 1.2 (Eq. (1.15))** specialized to any Young function `IsPaperYoungFunction Φ`. -/
 theorem chaos_convex_domination_of_young (A : Fin m → Finset (Fin n)) (b : Fin m → X)
     {Φ : ℝ → ℝ} (hΦ : IsPaperYoungFunction Φ) :
     ∃ r : Fin n → ℝ → ℝ, (∀ k, Measurable (r k)) ∧ (∀ k x, r k x ∈ ({-1, 1} : Set ℝ)) ∧
@@ -377,7 +377,7 @@ theorem chaos_convex_domination_of_young (A : Fin m → Finset (Fin n)) (b : Fin
   chaos_convex_domination hd hφ_meas hφ_bd A b hΦ.convexOn hΦ.monotoneOn
     fun _ ht ↦ hΦ.nonneg ht
 
-/-- **Corollary 1.2 (`\eqref{x17}`)** specialized to any Young function `IsPaperYoungFunction Φ`. -/
+/-- **Corollary 1.2 (Eq. (1.16))** specialized to any Young function `IsPaperYoungFunction Φ`. -/
 theorem chaos_max_convex_domination_of_young {J : ℕ} (A : Fin m → Finset (Fin n))
     (b : Fin (J + 1) → Fin m → X) {Φ : ℝ → ℝ} (hΦ : IsPaperYoungFunction Φ) :
     ∃ r : Fin n → ℝ → ℝ, (∀ k, Measurable (r k)) ∧ (∀ k x, r k x ∈ ({-1, 1} : Set ℝ)) ∧
@@ -525,12 +525,12 @@ private lemma iSup_fin3 (g : Fin 3 → ℝ) :
   · exact le_trans (le_max_right _ _) (le_max_right _ _)
 
 /-- **Counterexample for classical Walsh replacement when `2 ≤ d < ∞`
-(`\eqref{x14}`–`\eqref{x17}`)**:
+(Eq. (1.15)–Eq. (1.16))**:
 For a finite degree `d = 2`, replacing `2`-independent Rademacher products by the classical Walsh
-system `w_{A_k}` fails in both `\eqref{x14}` and `\eqref{x17}`, even for the Young function
+system `w_{A_k}` fails in both Eq. (1.15) and Eq. (1.16), even for the Young function
 `Φ(t) = t ^ 4` and an infinite `2`-multiplicative sequence (`μ_2(φ) = 0`, `φ = (r_1, r_2, r_1 r_2,
 r_3, r_4, …)`, `A_0 = {0, 1}`, `A_1 = {2}`, `b = 1`: LHS `= 16`, classical Walsh RHS `= 8` in
-`\eqref{x14}` and `17 / 2` in `\eqref{x17}`). -/
+Eq. (1.15) and `17 / 2` in Eq. (1.16)). -/
 theorem counterexample_corollary_chaos_walshFun_lt_dim :
     ∃ (Φ : ℝ → ℝ) (φ : ℕ → ℝ → ℝ) (A : Fin 2 → Finset ℕ) (b : Fin 2 → ℝ),
       IsPaperYoungFunction Φ ∧ (∀ k, Measurable (φ k)) ∧ (∀ k x, |φ k x| ≤ 1) ∧
@@ -652,7 +652,7 @@ section WalshChaosDomination
 variable {Ω X : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- **Corollary 1.2 (`\label{C2}`, `\eqref{x17}`) with classical Walsh functions (`n ≤ d`)**:
+/-- **Corollary 1.2 (Eq. (1.16)) with classical Walsh functions (`n ≤ d`)**:
 When `n ≤ d`, every maximal Banach-space-valued multiplicative chaos sum on `Fin n` is dominated
 by the corresponding classical Walsh (`walshFun`) sum on `(0, 1)` with factor `1 + μ_d(φ)`. -/
 theorem chaos_walshFun_max_convex_domination_of_le_dim {n m d J : ℕ} (hnd : n ≤ d)
@@ -701,7 +701,7 @@ theorem chaos_walshFun_max_convex_domination_of_le_dim {n m d J : ℕ} (hnd : n 
       (setIntegral_nonneg measurableSet_Ioo fun _ _ ↦
         hΦ_nn _ (le_ciSup_of_le (Set.finite_range _).bddAbove 0 (norm_nonneg _))))
 
-/-- **Corollary 1.2 (`\label{C2}`, `\eqref{x14}`) with classical Walsh functions (`n ≤ d`)**:
+/-- **Corollary 1.2 (Eq. (1.15)) with classical Walsh functions (`n ≤ d`)**:
 When `n ≤ d`, every Banach-space-valued multiplicative chaos sum on `Fin n` is dominated by the
 corresponding classical Walsh (`walshFun`) sum on `(0, 1)` with factor `1 + μ_d(φ)`. -/
 theorem chaos_walshFun_convex_domination_of_le_dim {n m d : ℕ} (hnd : n ≤ d) {φ : Fin n → Ω → ℝ}
@@ -716,7 +716,7 @@ theorem chaos_walshFun_convex_domination_of_le_dim {n m d : ℕ} (hnd : n ≤ d)
   simpa using chaos_walshFun_max_convex_domination_of_le_dim (μ := μ) (J := 0) hnd hφ_meas hφ_bd hA
     (fun _ ↦ b) hΦ_conv hΦ_mono hΦ_nn
 
-/-- **Corollary 1.2 (`\label{C2}`, `\eqref{x17}`) for infinite sequences (`d = ∞`)**:
+/-- **Corollary 1.2 (Eq. (1.16)) for infinite sequences (`d = ∞`)**:
 For any bounded measurable sequence `φ : ℕ → Ω → ℝ` (`|φ n ω| ≤ 1`) with finite `∞`-multiplicative
 error `infMultError μ (-1) 1 φ < ⊤`, every maximal Banach-space-valued chaos sum is dominated by
 the classical Walsh (`walshFun`) chaos sum on `(0, 1)` with factor
@@ -772,7 +772,7 @@ theorem chaos_walshFun_max_convex_domination_of_infMultError {m J : ℕ} {φ : �
     (setIntegral_nonneg measurableSet_Ioo fun _ _ ↦
       hΦ_nn _ (le_ciSup_of_le (Set.finite_range _).bddAbove 0 (norm_nonneg _))))
 
-/-- **Corollary 1.2 (`\label{C2}`, `\eqref{x14}`) for infinite sequences (`d = ∞`)**:
+/-- **Corollary 1.2 (Eq. (1.15)) for infinite sequences (`d = ∞`)**:
 For any bounded measurable sequence `φ : ℕ → Ω → ℝ` (`|φ n ω| ≤ 1`) with finite `∞`-multiplicative
 error `infMultError μ (-1) 1 φ < ⊤`, every Banach-space-valued chaos sum is dominated by the
 classical Walsh (`walshFun`) chaos sum on `(0, 1)` with factor
@@ -790,7 +790,7 @@ theorem chaos_walshFun_convex_domination_of_infMultError {m : ℕ} {φ : ℕ →
   simpa using chaos_walshFun_max_convex_domination_of_infMultError (μ := μ) (J := 0) hφ_meas hφ_bd
     herr hA (fun _ ↦ b) hΦ_conv hΦ_mono hΦ_nn
 
-/-- **Corollary 1.2 (`\label{C2}`, `\eqref{x17}`) for a.e.-bounded infinite sequences (`d = ∞`)**:
+/-- **Corollary 1.2 (Eq. (1.16)) for a.e.-bounded infinite sequences (`d = ∞`)**:
 Matching the `‖φ_n‖_∞ ≤ 1` hypothesis of Corollary 1.2, every maximal Banach-space-valued chaos sum
 is dominated by the classical Walsh (`walshFun`) chaos sum on `(0, 1)` with factor
 `1 + (infMultError μ (-1) 1 φ).toReal`. -/
@@ -830,7 +830,7 @@ theorem chaos_walshFun_max_convex_domination_of_infMultError_ae {m J : ℕ} {φ 
     hA b hΦ_conv hΦ_mono hΦ_nn
   rwa [hint_eq, herr_eq] at hdom
 
-/-- **Corollary 1.2 (`\label{C2}`, `\eqref{x14}`) for a.e.-bounded infinite sequences (`d = ∞`)**:
+/-- **Corollary 1.2 (Eq. (1.15)) for a.e.-bounded infinite sequences (`d = ∞`)**:
 Matching the `‖φ_n‖_∞ ≤ 1` hypothesis of Corollary 1.2, every Banach-space-valued chaos sum is
 dominated by the classical Walsh (`walshFun`) chaos sum on `(0, 1)` with factor
 `1 + (infMultError μ (-1) 1 φ).toReal`. -/
@@ -847,7 +847,7 @@ theorem chaos_walshFun_convex_domination_of_infMultError_ae {m : ℕ} {φ : ℕ 
   simpa using chaos_walshFun_max_convex_domination_of_infMultError_ae (μ := μ) (J := 0) hφ_meas
     hφ_bd herr hA (fun _ ↦ b) hΦ_conv hΦ_mono hΦ_nn
 
-/-- **Corollary 1.2 (`\label{C2}`, `\eqref{x17}`) literal maximal partial-sum inequality
+/-- **Corollary 1.2 (Eq. (1.16)) literal maximal partial-sum inequality
 (`d = ∞`)**:
 For any a.e.-bounded measurable sequence `φ : ℕ → Ω → ℝ` (`∀ n, ∀ᵐ ω, |φ n ω| ≤ 1`) with finite
 `∞`-multiplicative error, the maximal partial-sum norm of a Banach-space-valued chaos sum is
@@ -872,7 +872,7 @@ theorem chaos_walshFun_partialSum_max_convex_domination_of_infMultError {m : ℕ
   simpa only [hsum] using chaos_walshFun_max_convex_domination_of_infMultError_ae (μ := μ) (J := m)
     hφ_meas hφ_bd herr hA b_part hΦ_conv hΦ_mono hΦ_nn
 
-/-- **Corollary 1.2 (`\label{C2}`, `\eqref{x17}`) for multiplicative systems (`μ_∞(φ) = 0`)**:
+/-- **Corollary 1.2 (Eq. (1.16)) for multiplicative systems (`μ_∞(φ) = 0`)**:
 For any bounded multiplicative system `φ : ℕ → Ω → ℝ` (`|φ n ω| ≤ 1`), maximal Banach-space-valued
 chaos sums are dominated with constant `1` by classical Walsh (`walshFun`) chaos sums. -/
 theorem chaos_walshFun_max_convex_domination_of_multiplicative {m J : ℕ} {φ : ℕ → Ω → ℝ}
@@ -891,7 +891,7 @@ theorem chaos_walshFun_max_convex_domination_of_multiplicative {m J : ℕ} {φ :
   simpa [herr0] using chaos_walshFun_max_convex_domination_of_infMultError hφ_meas hφ_bd
     herr_lt hA b hΦ_conv hΦ_mono hΦ_nn
 
-/-- **Corollary 1.2 (`\label{C2}`, `\eqref{x14}`) for multiplicative systems (`μ_∞(φ) = 0`)**:
+/-- **Corollary 1.2 (Eq. (1.15)) for multiplicative systems (`μ_∞(φ) = 0`)**:
 For any bounded multiplicative system `φ : ℕ → Ω → ℝ` (`|φ n ω| ≤ 1`), Banach-space-valued chaos
 sums are dominated with constant `1` by classical Walsh (`walshFun`) chaos sums. -/
 theorem chaos_walshFun_convex_domination_of_multiplicative {m : ℕ} {φ : ℕ → Ω → ℝ}
@@ -906,7 +906,7 @@ theorem chaos_walshFun_convex_domination_of_multiplicative {m : ℕ} {φ : ℕ �
   simpa using chaos_walshFun_max_convex_domination_of_multiplicative (μ := μ) (J := 0) hφ_meas
     hφ_bd hφ_mult hA (fun _ ↦ b) hΦ_conv hΦ_mono hΦ_nn
 
-/-- **Corollary 1.2 (`\label{C2}`, `\eqref{x17}`) literal maximal partial-sum inequality for
+/-- **Corollary 1.2 (Eq. (1.16)) literal maximal partial-sum inequality for
 multiplicative systems (`μ_∞(φ) = 0`)**:
 For any a.e.-bounded multiplicative system `φ : ℕ → Ω → ℝ` (`∀ n, ∀ᵐ ω, |φ n ω| ≤ 1`), the maximal
 partial-sum norm of a Banach-space-valued chaos sum is dominated with constant `1` by the classical

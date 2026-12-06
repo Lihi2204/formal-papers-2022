@@ -92,7 +92,7 @@ lemma isPeriodicSemiDiscrete2DFV_def {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
         HasDerivAt (fun s ↦ u s i j)
           (-((fHat t i j - fHat t (periodicPrev i) j) / dx) -
             (gHat t i j - gHat t i (periodicPrev j)) / dy) t) := by rfl
-@[simp, grind =] lemma isPeriodicSemiDiscrete2DFV_iff {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
+@[grind =] lemma isPeriodicSemiDiscrete2DFV_iff {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
     {dx dy : ℝ} {fHat gHat : ℝ → Fin Nx → Fin Ny → ℝ}
     {u : ℝ → Fin Nx → Fin Ny → ℝ} {t : ℝ} :
     IsPeriodicSemiDiscrete2DFV dx dy fHat gHat u t ↔
@@ -656,7 +656,7 @@ lemma isLDirk3TwoDStep_def {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] (τx τy : ℝ)
           ldirk3A33 (θ2X (periodicPrev i) j) * fHat uNext (periodicPrev i) j) -
         τy * (ldirk3A33 (θ2Y i j) * gHat uNext i j -
           ldirk3A33 (θ2Y i (periodicPrev j)) * gHat uNext i (periodicPrev j)))) := by rfl
-@[simp, grind =] lemma isLDirk3TwoDStep_iff {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {τx τy : ℝ}
+@[grind =] lemma isLDirk3TwoDStep_iff {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {τx τy : ℝ}
     {fHat gHat : (Fin Nx → Fin Ny → ℝ) → Fin Nx → Fin Ny → ℝ}
     {u u1 u2 uNext θ1X θ1Y θ2X θ2Y : Fin Nx → Fin Ny → ℝ} :
     IsLDirk3TwoDStep τx τy fHat gHat u u1 u2 uNext θ1X θ1Y θ2X θ2Y ↔
@@ -778,18 +778,21 @@ theorem isLDirk3TwoDStep_mass_conservation {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
     sum_periodic_flux_diffY (fun i j ↦ ldirk3A33 (θ2Y i j) * gHat uNext i j)]
   ring
 
-/-- Constant-state preservation for `IsLDirk3TwoDStep`. -/
+/-- Constant-state preservation for `IsLDirk3TwoDStep` with arbitrary spatially varying interface
+limiters `θ1X`, `θ1Y`, `θ2X`, `θ2Y`. -/
 theorem isLDirk3TwoDStep_const_state {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
     (τx τy c : ℝ) {fHat gHat : (Fin Nx → Fin Ny → ℝ) → Fin Nx → Fin Ny → ℝ}
     (hf : ∀ i : Fin Nx, ∀ j : Fin Ny, fHat (fun _ _ ↦ c) i j = fHat (fun _ _ ↦ c) 0 0)
     (hg : ∀ i : Fin Nx, ∀ j : Fin Ny, gHat (fun _ _ ↦ c) i j = gHat (fun _ _ ↦ c) 0 0)
-    (c1x c1y c2x c2y : ℝ) :
+    (θ1X θ1Y θ2X θ2Y : Fin Nx → Fin Ny → ℝ) :
     IsLDirk3TwoDStep τx τy fHat gHat
       (fun _ _ ↦ c) (fun _ _ ↦ c) (fun _ _ ↦ c) (fun _ _ ↦ c)
-      (fun _ _ ↦ c1x) (fun _ _ ↦ c1y) (fun _ _ ↦ c2x) (fun _ _ ↦ c2y) := by
+      θ1X θ1Y θ2X θ2Y := by
   refine ⟨fun i j ↦ ?_, fun i j ↦ ?_, fun i j ↦ ?_⟩ <;>
-    simp only [hf i j, hf (periodicPrev i) j, hg i j, hg i (periodicPrev j), sub_self, mul_zero,
-      sub_zero]
+    simp only [hf i j, hf (periodicPrev i) j, hg i j, hg i (periodicPrev j)]
+  · ring
+  · simp [ldirk3A21_def, ldirk3A22_def, dirk3Tau2_def]; ring
+  · simp [ldirk3A31_def, ldirk3A32_def, ldirk3A33_def, dirk3Beta1_def, dirk3Beta2_def]; ring
 
 /-- Exact equivalence at uniform `θ = 0`: `IsLDirk3TwoDStep` with zero limiters equals three
 successive 2D backward-Euler steps with weights `(dirk3Nu, (1 - dirk3Nu)/2, (1 - dirk3Nu)/2)`. -/

@@ -46,7 +46,7 @@ non-differentiability of `y(t)`, the `(0.51, 0.8)` benchmark trajectory, Section
 
 * `main.tex` (`arXiv:2208.13306v2`), Sections 3.2
   (`main.tex:410-468`) and 6
-  (`main.tex:738-766`, Fig. 7 `\label{nonlinear}`).
+  (`main.tex:738-766`, Fig. 7).
 
 ## Formalization Notes
 
@@ -504,11 +504,11 @@ private lemma lt_of_ne_of_lt_zero {f : ℝ → ℝ} {c : ℝ} (hf : Continuous f
     (fun h ↦ hne _ (intermediate_value_Icc h hf.continuousOn ⟨h0.le, hge⟩).choose_spec.2)
     fun h ↦ hne _ (intermediate_value_Icc' h hf.continuousOn ⟨h0.le, hge⟩).choose_spec.2
 
-/-- **Exact Nonlinear Periodic Switched Trapping (`\eqref{non1}`–`\eqref{non2}`)**:
+/-- **Exact Nonlinear Periodic Switched Trapping (Eq. (25)–Eq. (26))**:
 there exists `τ ∈ (0, 16 / 3]` and a continuous `2 τ`-periodic switched trajectory `γ : ℝ → ℝ × ℝ`
 oscillating between `(1 / 2, 3 / 4)` and `(1 / 2, 1 / 4)`, trapped inside
 `(3 / 8, 5 / 8) × [1 / 4, 3 / 4] ⊂ (1 / 4, 3 / 4) × (0, 1)`, globally `C¹` in `x(t)`, following
-`\eqref{non1}` on `(2k τ, (2k + 1) τ)` and `\eqref{non2}` on `((2k + 1) τ, 2(k + 1) τ)`, with
+Eq. (25) on `(2k τ, (2k + 1) τ)` and Eq. (26) on `((2k + 1) τ, 2(k + 1) τ)`, with
 sharp corners in `y(t)` at every switch `k τ`. -/
 theorem exists_periodic_trapped_nonlinear_switch :
     ∃ τ : ℝ, 0 < τ ∧ τ ≤ 16 / 3 ∧

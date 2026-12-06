@@ -65,7 +65,7 @@ $\mathcal{M}_d(\alpha; \theta) := M_{d-1}(\cos\alpha \mid \cos\theta_1, \dots, \
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -637,6 +637,7 @@ theorem integrable_torusBSpline_all {d : ℕ} (hd : 2 ≤ d) (u : ℝ) :
 
 /-- The cosine-parametrized torus B-spline
 $\mathcal{M}_d(\alpha; \theta) = M_{d-1}(\cos\alpha \mid \cos\theta_1, \ldots, \cos\theta_d)$. -/
+@[expose]
 def cosTorBSpline (d : ℕ) (α : ℝ) (θ : Torus d) : ℝ :=
   torusBSpline d (Real.cos α) θ
 

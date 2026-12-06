@@ -10,8 +10,11 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2210_15325.Defs
+public import PaperLib.Combinatorics.SimpleGraph.GeodesicTransversal
+public import PaperLib.Combinatorics.SpectralGraph.BoxProduct
 
+import Papers.arxiv_2210_15325.Defs
+import PaperLib.Combinatorics.SimpleGraph.BoxProductMetric
 import PaperLib.Combinatorics.SimpleGraph.GraphBurning
 
 /-!
@@ -113,7 +116,6 @@ theorem isCartesianEdge_def {r : ℕ} (d : Fin r → ℕ) (u v : ∀ i, Fin (d i
   Iff.rfl
 
 /-- Coordinate characterization of `IsCartesianEdge`. -/
-@[simp]
 theorem isCartesianEdge_iff {r : ℕ} {d : Fin r → ℕ} {u v : ∀ i, Fin (d i)} :
     IsCartesianEdge d u v ↔
       ∃ i, (pathGraph (d i)).Adj (u i) (v i) ∧ ∀ j, j ≠ i → u j = v j := by
@@ -185,8 +187,7 @@ theorem isCartesianGeodesic_def {r : ℕ} {d : Fin r → ℕ} {u v : ∀ i, Fin 
     IsCartesianGeodesic p ↔ p.IsGeodesic ∧ ∀ e ∈ p.edges, e ∈ (gridGraph d).edgeSet :=
   Iff.rfl
 
-/-- Simplification lemma for `IsCartesianGeodesic`. -/
-@[simp]
+/-- Characterization of `IsCartesianGeodesic`. -/
 theorem isCartesianGeodesic_iff {r : ℕ} {d : Fin r → ℕ} {u v : ∀ i, Fin (d i)}
     (p : (diagonalGrid d).Walk u v) :
     IsCartesianGeodesic p ↔ p.IsGeodesic ∧ ∀ e ∈ p.edges, e ∈ (gridGraph d).edgeSet :=
@@ -265,15 +266,11 @@ distances. -/
 theorem dist_diagonalGrid {r : ℕ} {d : Fin r → ℕ} (hd : ∀ i, 1 ≤ d i)
     (x y : ∀ i, Fin (d i)) :
     (diagonalGrid d).dist x y = ⨆ i, (pathGraph (d i)).dist (x i) (y i) := by
-  by_cases hr : r = 0
-  · subst hr
-    have hxy : x = y := funext fun i ↦ Fin.elim0 i
+  rcases Nat.eq_zero_or_pos r with rfl | hr
+  · have hxy : x = y := funext fun i ↦ Fin.elim0 i
     subst hxy
-    rw [SimpleGraph.dist_self]
-    change 0 = sSup (Set.range (fun i : Fin 0 ↦ (pathGraph (d i)).dist (x i) (x i)))
-    rw [Set.range_eq_empty, csSup_empty]
-    rfl
-  · have _ : Nonempty (Fin r) := ⟨⟨0, Nat.pos_of_ne_zero hr⟩⟩
+    simp
+  · have _ : Nonempty (Fin r) := ⟨⟨0, hr⟩⟩
     refine le_antisymm ?_ ?_
     · choose q hq using fun i ↦
         (connected_pathGraph.mpr (by have := hd i; omega) (x i) (y i)).exists_walk_length_eq_dist
@@ -400,7 +397,7 @@ theorem exists_coord_of_isMaximalGeodesic_diagonalGrid {r : ℕ} (hr : 1 ≤ r) 
     rcases hend with ⟨hx0, hyd⟩ | ⟨hxd, hy0⟩ <;> [rw [hx0, hyd]; rw [hxd, hy0]] <;> omega
   exact ⟨i, by omega, hend⟩
 
-/-- **Lemma `LLengthGeoDiaGrid` (`main.tex:435–438`)**: in an $r$-dimensional diagonal grid
+/-- **Lemma `LLengthGeoDiaGrid` (`main.tex:439–442`)**: in an $r$-dimensional diagonal grid
 (`2 ≤ r`, `∀ i, 2 ≤ d i`), the vertex order `p.length + 1` of every maximal geodesic `p` belongs
 to `{d i | i : Fin r}`. -/
 theorem diagonalGrid_maxGeodesic_length_add_one_mem_range {r : ℕ} (hr : 2 ≤ r) {d : Fin r → ℕ}
@@ -863,7 +860,7 @@ theorem geodesicPackingNum_diagonalGrid_of_min {r : ℕ} (d : Fin r → ℕ) (hd
         card_fiber_eq_prod_erase d hd1 i₀]
     exact hcard ▸ (diagonalGrid d).card_le_geodesicPackingNum hpack
 
-/-- **Theorem `TDiaGridPack` (`main.tex:460–464`)**: for `2 ≤ r`, `∀ i, 2 ≤ d i`, and
+/-- **Theorem `TDiaGridPack` (`main.tex:464–468`)**: for `2 ≤ r`, `∀ i, 2 ≤ d i`, and
 `∀ i, d ⟨0, _⟩ ≤ d i`, the geodesic packing number of `diagonalGrid d` equals
 `∏ i ∈ Finset.univ.erase ⟨0, _⟩, d i`. -/
 theorem geodesicPackingNum_diagonalGrid {r : ℕ} (hr : 2 ≤ r) (d : Fin r → ℕ)
@@ -886,9 +883,9 @@ theorem geodesicPackingNum_diagonalGrid_succ {r : ℕ} (hr : 1 ≤ r) (d : Fin (
     exact Nat.mul_left_cancel (by have := hd 0; omega) hmul
   simpa [hprod] using h
 
-/-- Non-degenerate sanity witness on $P_5 \boxtimes P_7$ (Fig. `fig:GridDiagonalGrid`) and
-$P_2 \boxtimes P_5$: verifies distinct Cartesian/diagonal edges and exact packing numbers `7`
-and `5`. -/
+/-- Non-degenerate sanity witness on $P_5 \boxtimes P_7$ (cf. Fig. `fig:GridDiagonalGrid` for
+$P_6 \boxtimes P_5$) and $P_2 \boxtimes P_5$: verifies distinct Cartesian/diagonal edges and
+exact packing numbers `7` and `5`. -/
 theorem diagonalGrid_witness :
     (∃ u v w : ∀ i : Fin 2, Fin (![5, 7] i),
         IsCartesianEdge ![5, 7] u v ∧ IsDiagonalEdge ![5, 7] u w) ∧

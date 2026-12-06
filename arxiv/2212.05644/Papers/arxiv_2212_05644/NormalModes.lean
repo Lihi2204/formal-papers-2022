@@ -22,8 +22,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalization of the orthonormal Discrete Sine Transform Type I (DST-I) normal-mode
 transformation, dispersion frequencies, modal energy decomposition, normal-mode equations of
-motion, and exact linear harmonic normal-mode oscillatory solutions from Section 2 (`\label{sec2}`,
-lines 107–162) of Zulkarnain, H. Susanto, and C. G. Antonopoulos (`arXiv:2212.05644v1`).
+motion, and exact linear harmonic normal-mode oscillatory solutions from Section 2 (`lines 107–162`)
+of Zulkarnain, H. Susanto, and C. G. Antonopoulos (`arXiv:2212.05644v1`).
 
 ## Main declarations
 
@@ -51,20 +51,19 @@ lines 107–162) of Zulkarnain, H. Susanto, and C. G. Antonopoulos (`arXiv:2212.
 ## Source correspondence
 
 * `fput_csf_arXiv.tex`, lines 107–162:
-  * `\eqref{Pk}`, `\eqref{A_matrix}`: `toNormalMode`, `fromNormalMode`,
+  * Eqs. (3)–(4): `toNormalMode`, `fromNormalMode`,
     `toNormalMode_fromNormalMode`, `fromNormalMode_toNormalMode`, `dotProduct_fromNormalMode`,
     `sum_sq_fromNormalMode`.
-  * `\eqref{wk}`, `\eqref{nmE}`: `fputFreq`, `fputFreq_pos`, `fputFreq_sq`, `fputModeEnergy`,
+  * Eqs. (5)–(6): `fputFreq`, `fputFreq_pos`, `fputFreq_sq`, `fputModeEnergy`,
     `fputHamiltonian_fromNormalMode`.
-  * `\eqref{eqnmotionsnmcoord}`: `IsFputNormalSol`, `isFputSol_iff_isFputNormalSol`.
+  * Eq. (7): `IsFputNormalSol`, `isFputSol_iff_isFputNormalSol`.
 
 ## Formalization Notes
 
-None for the DST-I normal-mode transformation and modal energy equations (`\eqref{Pk}`–
-`\eqref{eqnmotionsnmcoord}`).
+None for the DST-I normal-mode transformation and modal energy equations (Eqs. (3)–(7)).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -82,13 +81,13 @@ noncomputable def toNormalMode {N : ℕ} (v : Fin N → ℝ) : Fin N → ℝ :=
 /-- Definitional unfolding of `toNormalMode`. -/
 theorem toNormalMode_def {N : ℕ} (v : Fin N → ℝ) :
     toNormalMode v = Matrix.dstOneMatrix N *ᵥ v :=
-  rfl
+  by rfl
 
 /-- Component formula for `toNormalMode`. -/
 @[simp, grind =]
 theorem toNormalMode_apply {N : ℕ} (v : Fin N → ℝ) (k : Fin N) :
     toNormalMode v k = (Matrix.dstOneMatrix N *ᵥ v) k :=
-  rfl
+  by rfl
 
 /-- Inverse normal-mode transform `Q ↦ A *ᵥ Q` using `Matrix.dstOneMatrix N`. -/
 noncomputable def fromNormalMode {N : ℕ} (Q : Fin N → ℝ) : Fin N → ℝ :=
@@ -97,13 +96,13 @@ noncomputable def fromNormalMode {N : ℕ} (Q : Fin N → ℝ) : Fin N → ℝ :
 /-- Definitional unfolding of `fromNormalMode`. -/
 theorem fromNormalMode_def {N : ℕ} (Q : Fin N → ℝ) :
     fromNormalMode Q = Matrix.dstOneMatrix N *ᵥ Q :=
-  rfl
+  by rfl
 
 /-- Component formula for `fromNormalMode`. -/
 @[simp, grind =]
 theorem fromNormalMode_apply {N : ℕ} (Q : Fin N → ℝ) (j : Fin N) :
     fromNormalMode Q j = (Matrix.dstOneMatrix N *ᵥ Q) j :=
-  rfl
+  by rfl
 
 /-- Left-inverse law `toNormalMode (fromNormalMode Q) = Q`. -/
 @[simp]
@@ -140,13 +139,13 @@ noncomputable def fputFreq (N : ℕ) (k : Fin N) : ℝ :=
 /-- Definitional unfolding of `fputFreq`. -/
 theorem fputFreq_def (N : ℕ) :
     fputFreq N = fun k : Fin N ↦ 2 * Real.sin (((k.1 + 1 : ℝ) * Real.pi) / (2 * ((N : ℝ) + 1))) :=
-  rfl
+  by rfl
 
 /-- Component formula for `fputFreq`. -/
 @[simp, grind =]
 theorem fputFreq_apply (N : ℕ) (k : Fin N) :
     fputFreq N k = 2 * Real.sin (((k.1 + 1 : ℝ) * Real.pi) / (2 * ((N : ℝ) + 1))) :=
-  rfl
+  by rfl
 
 /-- Strict positivity of every normal-mode frequency `fputFreq N k`. -/
 theorem fputFreq_pos (N : ℕ) (k : Fin N) : 0 < fputFreq N k := by
@@ -197,13 +196,13 @@ noncomputable def fputModeEnergy (N : ℕ) (Q P : Fin N → ℝ) (k : Fin N) : �
 /-- Definitional unfolding of `fputModeEnergy`. -/
 theorem fputModeEnergy_def (N : ℕ) (Q P : Fin N → ℝ) :
     fputModeEnergy N Q P = fun k ↦ (1 / 2 : ℝ) * ((P k) ^ 2 + (fputFreq N k) ^ 2 * (Q k) ^ 2) :=
-  rfl
+  by rfl
 
 /-- Component formula for `fputModeEnergy`. -/
 @[simp, grind =]
 theorem fputModeEnergy_apply (N : ℕ) (Q P : Fin N → ℝ) (k : Fin N) :
     fputModeEnergy N Q P k = (1 / 2 : ℝ) * ((P k) ^ 2 + (fputFreq N k) ^ 2 * (Q k) ^ 2) :=
-  rfl
+  by rfl
 
 /-- **Normal-mode Hamiltonian decomposition**: under `x = A *ᵥ Q` and `p = A *ᵥ P`, the FPUT-`α`
 Hamiltonian decomposes into the sum of decoupled harmonic mode energies plus the cubic potential. -/
@@ -247,7 +246,7 @@ theorem isFputNormalSol_def (N : ℕ) (α : ℝ) (Q P : ℝ → Fin N → ℝ) :
           HasDerivAt (fun s ↦ P s k)
             (-(fputFreq N k) ^ 2 * Q t k +
               ((Matrix.dstOneMatrix N)⁻¹ *ᵥ fputNonlinearForce α (fromNormalMode (Q t))) k) t :=
-  rfl
+  by rfl
 
 /-- Equivalence characterization of `IsFputNormalSol`. -/
 @[simp, grind =]
@@ -303,6 +302,7 @@ equations of motion. -/
 theorem isFputSol_iff_isFputNormalSol {N : ℕ} {α : ℝ} {x p : ℝ → Fin N → ℝ} :
     IsFputSol N α x p ↔
       IsFputNormalSol N α (fun t ↦ toNormalMode (x t)) (fun t ↦ toNormalMode (p t)) := by
+  rw [isFputSol_iff, isFputNormalSol_iff]
   constructor
   · intro hsol t k
     refine ⟨?_, ?_⟩
@@ -374,13 +374,13 @@ noncomputable def harmonicModeDisp (N : ℕ) (k : Fin N) (c : ℝ) (t : ℝ) : F
 theorem harmonicModeDisp_def (N : ℕ) (k : Fin N) (c : ℝ) :
     harmonicModeDisp N k c =
       fun t ↦ fromNormalMode (Pi.single k (c * Real.cos (fputFreq N k * t))) :=
-  rfl
+  by rfl
 
 /-- Evaluation formula for `harmonicModeDisp`. -/
 @[simp, grind =]
 theorem harmonicModeDisp_apply (N : ℕ) (k : Fin N) (c t : ℝ) :
     harmonicModeDisp N k c t = fromNormalMode (Pi.single k (c * Real.cos (fputFreq N k * t))) :=
-  rfl
+  by rfl
 
 /-- Exact linear normal-mode momentum trajectory `p(t) = A *ᵥ (-c ω_k sin(ω_k t) e_k)` in mode
 `k` with amplitude `c`. -/
@@ -391,14 +391,14 @@ noncomputable def harmonicModeMom (N : ℕ) (k : Fin N) (c : ℝ) (t : ℝ) : Fi
 theorem harmonicModeMom_def (N : ℕ) (k : Fin N) (c : ℝ) :
     harmonicModeMom N k c =
       fun t ↦ fromNormalMode (Pi.single k (-c * fputFreq N k * Real.sin (fputFreq N k * t))) :=
-  rfl
+  by rfl
 
 /-- Evaluation formula for `harmonicModeMom`. -/
 @[simp, grind =]
 theorem harmonicModeMom_apply (N : ℕ) (k : Fin N) (c t : ℝ) :
     harmonicModeMom N k c t =
       fromNormalMode (Pi.single k (-c * fputFreq N k * Real.sin (fputFreq N k * t))) :=
-  rfl
+  by rfl
 
 /-- **Exact harmonic normal-mode oscillatory solution**: for `α = 0`, any mode `k : Fin N`, and
 any amplitude `c : ℝ`, `(harmonicModeDisp N k c, harmonicModeMom N k c)` satisfies `IsFputSol`. -/

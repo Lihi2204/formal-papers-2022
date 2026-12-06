@@ -11,10 +11,12 @@ module
 -/
 
 public import Papers.arxiv_2203_03381.Basic
+import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -163,6 +165,7 @@ theorem isSevenSmooth_variantStep (n : ℕ) : IsSevenSmooth (variantStep n) := b
 
 /-- A positive integer `n` is a non-power-of-10 binary square if `0 < n`, `n = d ^ 2` for some
 `d`, all base-10 digits of `n` lie in `{0, 1}`, and `n` is not of the form `10 ^ f`. -/
+@[nolint defsWithUnderscore]
 def IsNonPowTenBinarySquare (n : ℕ) : Prop :=
   0 < n ∧ (∃ d : ℕ, n = d ^ 2) ∧ HasBinaryDigits n ∧ ¬ ∃ f : ℕ, n = 10 ^ f
 
@@ -417,6 +420,7 @@ theorem mod_thousand_eq_one_of_binary_square {N d : ℕ} (hsq : N = d ^ 2)
 
 /-- Open conjecture in base-10 arithmetic: every positive perfect square whose decimal digits lie
 in `{0, 1}` is an even power of `10`. -/
+@[nolint defsWithUnderscore]
 def BinarySquareConjecture : Prop :=
   ∀ n : ℕ, 0 < n → (∃ d : ℕ, n = d ^ 2) → HasBinaryDigits n → ∃ h : ℕ, n = 10 ^ (2 * h)
 

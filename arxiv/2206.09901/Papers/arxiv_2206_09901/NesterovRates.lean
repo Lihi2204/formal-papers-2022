@@ -39,11 +39,11 @@ axioms.
 ## Source correspondence
 
 * `main.tex` (Section 4, lines 577–598; Appendix C, lines
-  974–1038): Theorem 4.4 (`\label{the: neste rates}`).
+  974–1038): Theorem 4.4 (`main.tex:579–594`).
 
 ## Formalization notes
 
-* Theorem 4.4 (`\label{the: neste rates}`, lines 579–594, 979–989): the stated rates hold up to
+* Theorem 4.4 (`main.tex:579–594, 979–989`): the stated rates hold up to
   two-sided multiplicative constants (`=Θ[Filter.atTop]`), whereas strict asymptotic equivalence
   `\sim C'_{1,\nu} t^{-(\xi + 7/2)}` fails in general under Standing Assumption 4.1
   (`HasEdgeConcentration`), as proved in `nesterov_not_asymptotically_equiv_counterexample` at

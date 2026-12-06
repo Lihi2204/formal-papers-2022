@@ -14,6 +14,8 @@ module
 public import Papers.arxiv_2207_04528.RadialNetwork
 public import Papers.arxiv_2207_04528.CurrentBounds
 
+import PaperLib.Topology.FixedPoint.TychonoffBox
+
 /-!
 # Convex Inner Approximation (CIA) of the DistFlow Equations
 
@@ -21,8 +23,9 @@ Formalization of the network-level Convex Inner Approximation (CIA) proxy bounds
 `(eq:CIA_bounds)` (`(eq:P_relation_1)`–`(eq:V_relation_2)`), exact *DistFlow* state enclosure,
 full CIA constraint sets `IsCIAFeasible` and `IsCIASoundFeasible`, convexity proofs
 (`convex_isCIAFeasible`, `convex_isCIASoundFeasible`), nominal-operating-point admissibility,
-branch-current interval soundness, and hyper-rectangle active-power admissibility from Section III
-of Nazir and Almassalkhi (`arXiv:2207.04528v1`, `bare_conf.tex`).
+branch-current interval soundness, Brouwer fixed-point existence of exact nonlinear *DistFlow*
+solutions, and hyper-rectangle active-power admissibility from Section III of Nazir and Almassalkhi
+(`arXiv:2207.04528v1`, `bare_conf.tex`).
 
 ## Main declarations
 
@@ -40,9 +43,11 @@ of Nazir and Almassalkhi (`arXiv:2207.04528v1`, `bare_conf.tex`).
 - `Papers.arxiv_2207_04528.RadialNetwork.nominal_isCIASoundFeasible`: Every exact *DistFlow*
   operating point satisfies `IsCIASoundFeasible` (and `IsCIAFeasible`) at zero deviation.
 - `Papers.arxiv_2207_04528.RadialNetwork.IsCIASoundFeasible.branchCurrent_in_interval`,
-  `Papers.arxiv_2207_04528.RadialNetwork.IsCIASoundFeasible.mem_hyperrectangle`:
-  Sound nonlinear branch-current enclosure on `v⁰ ≤ v` and hyper-rectangle active-power
-  admissibility from corner points.
+  `Papers.arxiv_2207_04528.RadialNetwork.IsCIASoundFeasible.exists_distFlowSolution`,
+  `Papers.arxiv_2207_04528.RadialNetwork.IsCIASoundFeasible.mem_hyperrectangle`,
+  `Papers.arxiv_2207_04528.RadialNetwork.IsCIASoundFeasible.mem_hyperrectangle_distFlow`:
+  Sound nonlinear branch-current enclosure on `v⁰ ≤ v`, Brouwer fixed-point existence of exact
+  nonlinear *DistFlow* solutions, and hyper-rectangle active-power admissibility from corner points.
 
 ## Source correspondence
 
@@ -50,12 +55,15 @@ of Nazir and Almassalkhi (`arXiv:2207.04528v1`, `bare_conf.tex`).
   `(eq:l_upper)`, `(eq:l_lower)`, and line 752: `ciaUpperP`, `ciaLowerP`, `ciaUpperQ`,
   `ciaLowerQ`, `ciaUpperV`, `ciaLowerV`, `cia_encloses_distFlow`, `IsCIAFeasible`,
   `IsCIASoundFeasible`, `convex_isCIAFeasible`, `convex_isCIASoundFeasible`,
-  `IsCIASoundFeasible.branchCurrent_in_interval`, `IsCIASoundFeasible.mem_hyperrectangle`.
+  `IsCIASoundFeasible.branchCurrent_in_interval`,
+  `IsCIASoundFeasible.exists_distFlowSolution`,
+  `IsCIASoundFeasible.mem_hyperrectangle`,
+  `IsCIASoundFeasible.mem_hyperrectangle_distFlow`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2207_04528/README.md` (`## Formalization Notes`, Item 1) for `IsCIAFeasible` vs
-`IsCIASoundFeasible`.
+See `README.md` (`## Formalization Notes`, Item 1) for `IsCIAFeasible` vs `IsCIASoundFeasible` and
+the overvoltage Brouwer fixed-point existence bridge.
 -/
 
 namespace Papers.arxiv_2207_04528
@@ -639,36 +647,115 @@ theorem IsCIASoundFeasible.branchCurrent_in_interval {x0 : Fin N → NominalBran
   rw [(hcia j).2]
   exact (x0 j).ciaLower_le_branchCurrentFn hv_pos hδlo hδhi
 
-/-- Hyper-rectangle characterization of admissible active-power injections (`bare_conf.tex:752`):
-if all `2^N` corner injections `p_c ∈ {p̲, p̄}^N` admit voltage- and current-safe
-`IsCIASoundFeasible` certificates `(l_{lb}, l_{ub})` for fixed reactive injections `q`, then every
-active injection `p ∈ [p̲, p̄]` in the hyper-rectangle admits such a certificate. -/
-theorem IsCIASoundFeasible.mem_hyperrectangle {x0 : Fin N → NominalBranchPoint}
+/-- Exact nonlinear *DistFlow* fixed-point existence from `IsCIASoundFeasible`: whenever
+`hcia : net.IsCIASoundFeasible x0 p q lLb lUb` and the CIA lower voltage envelope satisfies the
+overvoltage condition `(x0 j).v0 ≤ net.ciaLowerV p q lLb lUb j` on every branch `j`, Brouwer's
+fixed-point theorem on `[l_lb, l_ub]` yields an exact nonlinear AC *DistFlow* solution
+`(v, P, Q, l)` enclosed within all CIA proxy bounds `[P⁻, P⁺]`, `[Q⁻, Q⁺]`, `[V⁻, V⁺]`,
+and `[l_lb, l_ub]`. -/
+theorem IsCIASoundFeasible.exists_distFlowSolution {x0 : Fin N → NominalBranchPoint}
+    {p q lLb lUb : Fin N → ℝ} (hcia : net.IsCIASoundFeasible x0 p q lLb lUb)
+    (hv0 : ∀ j : Fin N, (x0 j).v0 ≤ net.ciaLowerV p q lLb lUb j) :
+    ∃ v P Q l : Fin N → ℝ,
+      net.IsDistFlowSolution p q v P Q l ∧
+      (∀ j, lLb j ≤ l j ∧ l j ≤ lUb j) ∧
+      (∀ j, net.ciaLowerP p lUb j ≤ P j ∧ P j ≤ net.ciaUpperP p lLb j) ∧
+      (∀ j, net.ciaLowerQ q lLb lUb j ≤ Q j ∧ Q j ≤ net.ciaUpperQ q lLb lUb j) ∧
+      (∀ j, net.ciaLowerV p q lLb lUb j ≤ v j ∧ v j ≤ net.ciaUpperV p q lLb lUb j) := by
+  let vOf : (Fin N → ℝ) → (Fin N → ℝ) :=
+    fun l ↦ (fun _ ↦ net.v0) + net.matrixMp *ᵥ p + net.matrixMq *ᵥ q - net.matrixH *ᵥ l
+  let POf : (Fin N → ℝ) → (Fin N → ℝ) :=
+    fun l ↦ net.matrixC *ᵥ p - net.matrixDR *ᵥ l
+  let QOf : (Fin N → ℝ) → (Fin N → ℝ) :=
+    fun l ↦ net.matrixC *ᵥ q - net.matrixDX *ᵥ l
+  let T : (Fin N → ℝ) → (Fin N → ℝ) :=
+    fun l j ↦ branchCurrentFn (POf l j) (QOf l j) (vOf l j)
+  have hlin : ∀ l : Fin N → ℝ,
+      net.SatisfiesVoltRel (vOf l) (POf l) (QOf l) l ∧
+      net.SatisfiesRealPowerRel p (POf l) l ∧
+      net.SatisfiesReacPowerRel q (QOf l) l := fun l ↦
+    (net.distFlowLinear_iff_vectorForm p q (vOf l) (POf l) (QOf l) l).mpr ⟨rfl, rfl, rfl⟩
+  have hbox_v : ∀ l ∈ FixedPoint.coordBox lLb lUb, ∀ j : Fin N, (x0 j).v0 ≤ vOf l j := by
+    intro l hl j
+    rw [FixedPoint.mem_coordBox_iff_le] at hl
+    have henc := net.cia_encloses_distFlow (hlin l) (fun k ↦ (hl k).1) (fun k ↦ (hl k).2)
+    exact le_trans (hv0 j) (henc.2.2 j).1
+  have hmaps : Set.MapsTo T (FixedPoint.coordBox lLb lUb) (FixedPoint.coordBox lLb lUb) := by
+    intro l hl
+    have hl_box := FixedPoint.mem_coordBox_iff_le.mp hl
+    rw [FixedPoint.mem_coordBox_iff_le]
+    intro j
+    exact IsCIASoundFeasible.branchCurrent_in_interval net hcia (hlin l)
+      (fun k ↦ (hl_box k).1) (fun k ↦ (hl_box k).2) (hbox_v l hl) j
+  have hmulVec_cont : ∀ (M : Matrix (Fin N) (Fin N) ℝ) (j : Fin N),
+      Continuous fun l : Fin N → ℝ ↦ (M *ᵥ l) j := by
+    intro M j
+    simp only [Matrix.mulVec, dotProduct]
+    refine Finset.univ.induction_on
+      (by simpa using (continuous_const : Continuous fun _ : Fin N → ℝ ↦ (0 : ℝ)))
+      fun k s hk ih ↦ ?_
+    refine (((continuous_const (y := M j k)).mul (continuous_apply k)).add ih).congr fun l ↦ ?_
+    simp only [Finset.sum_insert hk, Pi.add_apply, Pi.mul_apply]
+  have hcont : ContinuousOn T (FixedPoint.coordBox lLb lUb) := by
+    dsimp only [T]
+    simp only [branchCurrentFn_def]
+    refine continuousOn_pi.mpr fun j ↦ ?_
+    have hP_cont : Continuous fun l : Fin N → ℝ ↦ POf l j :=
+      continuous_const.sub (hmulVec_cont net.matrixDR j)
+    have hQ_cont : Continuous fun l : Fin N → ℝ ↦ QOf l j :=
+      continuous_const.sub (hmulVec_cont net.matrixDX j)
+    have hv_cont : Continuous fun l : Fin N → ℝ ↦ vOf l j :=
+      continuous_const.sub (hmulVec_cont net.matrixH j)
+    have hnum : ContinuousOn (fun l : Fin N → ℝ ↦ POf l j ^ 2 + QOf l j ^ 2)
+        (FixedPoint.coordBox lLb lUb) :=
+      ((hP_cont.pow 2).add (hQ_cont.pow 2)).continuousOn
+    refine hnum.div hv_cont.continuousOn fun l hl ↦ ?_
+    exact ne_of_gt (lt_of_lt_of_le (x0 j).v0_pos (hbox_v l hl j))
+  obtain ⟨l, hl_box, hl_fix⟩ :=
+    FixedPoint.exists_fixedPt_coordBox hcia.lLb_le_lUb hcont hmaps
+  rw [FixedPoint.mem_coordBox_iff_le] at hl_box
+  have henc := net.cia_encloses_distFlow (hlin l) (fun k ↦ (hl_box k).1) (fun k ↦ (hl_box k).2)
+  refine ⟨vOf l, POf l, QOf l, l, ?_, hl_box, henc⟩
+  rw [net.isDistFlowSolution_iff, satisfiesCurrRel_iff]
+  refine ⟨(hlin l).1, (hlin l).2.1, (hlin l).2.2, fun j ↦ ?_⟩
+  have hv_pos : 0 < vOf l j :=
+    lt_of_lt_of_le (x0 j).v0_pos (le_trans (hv0 j) (henc.2.2 j).1)
+  have hj : ((POf l j) ^ 2 + (QOf l j) ^ 2) / vOf l j = l j := by
+    simpa only [T, branchCurrentFn_def] using congrFun hl_fix j
+  exact ⟨hv_pos, hj.symm⟩
+
+private theorem mem_hyperrectangle_aux {x0 : Fin N → NominalBranchPoint}
     {lim : NetworkLimits N} {pLo pHi q : Fin N → ℝ}
+    (VFloor : Fin N → ℝ)
     (hcorners : ∀ c : Fin N → Bool,
       ∃ lLb lUb : Fin N → ℝ,
         let pc : Fin N → ℝ := fun i ↦ if c i then pHi i else pLo i
         net.IsCIASoundFeasible x0 pc q lLb lUb ∧
         (∀ i, lim.vMin i ≤ net.ciaLowerV pc q lLb lUb i ∧
               net.ciaUpperV pc q lLb lUb i ≤ lim.vMax i) ∧
+        (∀ j, VFloor j ≤ net.ciaLowerV pc q lLb lUb j) ∧
         (∀ j, lUb j ≤ lim.lMax j))
     {p : Fin N → ℝ} (hlo : ∀ i, pLo i ≤ p i) (hhi : ∀ i, p i ≤ pHi i) :
     ∃ lLb lUb : Fin N → ℝ,
       net.IsCIASoundFeasible x0 p q lLb lUb ∧
       (∀ i, lim.vMin i ≤ net.ciaLowerV p q lLb lUb i ∧
             net.ciaUpperV p q lLb lUb i ≤ lim.vMax i) ∧
+      (∀ j, VFloor j ≤ net.ciaLowerV p q lLb lUb j) ∧
       (∀ j, lUb j ≤ lim.lMax j) := by
   let Adm : (Fin N → ℝ) → Prop := fun p' ↦
     ∃ lLb lUb : Fin N → ℝ,
       net.IsCIASoundFeasible x0 p' q lLb lUb ∧
       (∀ i, lim.vMin i ≤ net.ciaLowerV p' q lLb lUb i ∧
             net.ciaUpperV p' q lLb lUb i ≤ lim.vMax i) ∧
+      (∀ j, VFloor j ≤ net.ciaLowerV p' q lLb lUb j) ∧
       (∀ j, lUb j ≤ lim.lMax j)
-  have hAdm_combo : ∀ {p₁ p₂ : Fin N → ℝ} {a b : ℝ},
-      0 ≤ a → 0 ≤ b → a + b = 1 → Adm p₁ → Adm p₂ → Adm (a • p₁ + b • p₂) := by
-    rintro p₁ p₂ a b ha hb hab ⟨lb₁, ub₁, h1, hv1, hl1⟩ ⟨lb₂, ub₂, h2, hv2, hl2⟩
+  have hAdm_combo : ∀ {p₁ p₂ : Fin N → ℝ} {a b : ℝ}, 0 ≤ a → 0 ≤ b →
+      a + b = 1 → Adm p₁ → Adm p₂ → Adm (a • p₁ + b • p₂) := by
+    rintro p₁ p₂ a b ha hb hab ⟨lb₁, ub₁, h1, hv1, hfl1, hl1⟩
+      ⟨lb₂, ub₂, h2, hv2, hfl2, hl2⟩
     have hq : a • q + b • q = q := by rw [← add_smul, hab, one_smul]
-    refine ⟨a • lb₁ + b • lb₂, a • ub₁ + b • ub₂, ?_, fun i ↦ ?_, fun j ↦ ?_⟩
+    refine ⟨a • lb₁ + b • lb₂, a • ub₁ + b • ub₂, ?_,
+      fun i ↦ ?_, fun j ↦ ?_, fun j ↦ ?_⟩
     · rw [← hq]; exact IsCIASoundFeasible.convex_combo net h1 h2 ha hb hab
     · constructor
       · conv_lhs => rw [show lim.vMin i = a * lim.vMin i + b * lim.vMin i by
@@ -683,6 +770,12 @@ theorem IsCIASoundFeasible.mem_hyperrectangle {x0 : Fin N → NominalBranchPoint
           linear_combination -lim.vMax i * hab]
         exact add_le_add (mul_le_mul_of_nonneg_left (hv1 i).2 ha)
           (mul_le_mul_of_nonneg_left (hv2 i).2 hb)
+    · conv_lhs => rw [show VFloor j = a * VFloor j + b * VFloor j by
+        linear_combination -VFloor j * hab]
+      conv_rhs => rw [← hq]; simp only [net.ciaLowerV_combo hab, Pi.add_apply, Pi.smul_apply,
+        smul_eq_mul]
+      exact add_le_add (mul_le_mul_of_nonneg_left (hfl1 j) ha)
+        (mul_le_mul_of_nonneg_left (hfl2 j) hb)
     · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       rw [show lim.lMax j = a * lim.lMax j + b * lim.lMax j by
         linear_combination -lim.lMax j * hab]
@@ -745,6 +838,61 @@ theorem IsCIASoundFeasible.mem_hyperrectangle {x0 : Fin N → NominalBranchPoint
         exact hAdm_combo ht1 ht0 (by ring)
           (hupd_adm (pLo idx) (Or.inl rfl)) (hupd_adm (pHi idx) (Or.inr rfl))
   exact hind N le_rfl p (fun _ _ ↦ rfl) (fun i hi ↦ absurd i.isLt (not_lt.mpr hi))
+
+/-- Hyper-rectangle characterization of admissible active-power injections (`bare_conf.tex:752`):
+if all `2^N` corner injections `p_c ∈ {p̲, p̄}^N` admit voltage- and current-safe
+`IsCIASoundFeasible` certificates `(l_{lb}, l_{ub})` for fixed reactive injections `q`, then every
+active injection `p ∈ [p̲, p̄]` in the hyper-rectangle admits such a certificate. -/
+theorem IsCIASoundFeasible.mem_hyperrectangle {x0 : Fin N → NominalBranchPoint}
+    {lim : NetworkLimits N} {pLo pHi q : Fin N → ℝ}
+    (hcorners : ∀ c : Fin N → Bool,
+      ∃ lLb lUb : Fin N → ℝ,
+        let pc : Fin N → ℝ := fun i ↦ if c i then pHi i else pLo i
+        net.IsCIASoundFeasible x0 pc q lLb lUb ∧
+        (∀ i, lim.vMin i ≤ net.ciaLowerV pc q lLb lUb i ∧
+              net.ciaUpperV pc q lLb lUb i ≤ lim.vMax i) ∧
+        (∀ j, lUb j ≤ lim.lMax j))
+    {p : Fin N → ℝ} (hlo : ∀ i, pLo i ≤ p i) (hhi : ∀ i, p i ≤ pHi i) :
+    ∃ lLb lUb : Fin N → ℝ,
+      net.IsCIASoundFeasible x0 p q lLb lUb ∧
+      (∀ i, lim.vMin i ≤ net.ciaLowerV p q lLb lUb i ∧
+            net.ciaUpperV p q lLb lUb i ≤ lim.vMax i) ∧
+      (∀ j, lUb j ≤ lim.lMax j) := by
+  obtain ⟨lLb, lUb, hcia, hv, _, hl⟩ := net.mem_hyperrectangle_aux lim.vMin
+    (fun c ↦ by
+      obtain ⟨lLb, lUb, hcia, hv, hl⟩ := hcorners c
+      exact ⟨lLb, lUb, hcia, hv, fun j ↦ (hv j).1, hl⟩) hlo hhi
+  exact ⟨lLb, lUb, hcia, hv, hl⟩
+
+/-- Exact nonlinear *DistFlow* hyper-rectangle admissibility (`bare_conf.tex:752`):
+when all `2^N` corner injections `p_c ∈ {p̲, p̄}^N` admit voltage- and current-safe
+`IsCIASoundFeasible` certificates satisfying `(x0 j).v0 ≤ V⁻` and `lim.lMin = 0`, every active
+injection `p ∈ [p̲, p̄]` in the hyper-rectangle admits an **exact nonlinear AC *DistFlow*
+solution** `(v, P, Q, l)` within all operational voltage and current limits. -/
+theorem IsCIASoundFeasible.mem_hyperrectangle_distFlow {x0 : Fin N → NominalBranchPoint}
+    {lim : NetworkLimits N} {pLo pHi q : Fin N → ℝ}
+    (hlMin : ∀ j, lim.lMin j = 0)
+    (hcorners : ∀ c : Fin N → Bool,
+      ∃ lLb lUb : Fin N → ℝ,
+        let pc : Fin N → ℝ := fun i ↦ if c i then pHi i else pLo i
+        net.IsCIASoundFeasible x0 pc q lLb lUb ∧
+        (∀ i, lim.vMin i ≤ net.ciaLowerV pc q lLb lUb i ∧
+              net.ciaUpperV pc q lLb lUb i ≤ lim.vMax i) ∧
+        (∀ j, (x0 j).v0 ≤ net.ciaLowerV pc q lLb lUb j) ∧
+        (∀ j, lUb j ≤ lim.lMax j))
+    {p : Fin N → ℝ} (hlo : ∀ i, pLo i ≤ p i) (hhi : ∀ i, p i ≤ pHi i) :
+    ∃ v P Q l : Fin N → ℝ,
+      net.IsDistFlowSolution p q v P Q l ∧
+      (∀ i, lim.vMin i ≤ v i ∧ v i ≤ lim.vMax i) ∧
+      (∀ j, lim.lMin j ≤ l j ∧ l j ≤ lim.lMax j) := by
+  obtain ⟨lLb, lUb, hcia, hv_lim, hv0, hlMax⟩ :=
+    net.mem_hyperrectangle_aux (fun j ↦ (x0 j).v0) hcorners hlo hhi
+  obtain ⟨v, P, Q, l, hsol, hl_box, _, _, hv_box⟩ :=
+    IsCIASoundFeasible.exists_distFlowSolution net hcia hv0
+  have hl_nn := hsol.l_nonneg net
+  exact ⟨v, P, Q, l, hsol,
+    fun i ↦ ⟨le_trans (hv_lim i).1 (hv_box i).1, le_trans (hv_box i).2 (hv_lim i).2⟩,
+    fun j ↦ ⟨(hlMin j).symm ▸ hl_nn j, le_trans (hl_box j).2 (hlMax j)⟩⟩
 
 end RadialNetwork
 

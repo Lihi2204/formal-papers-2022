@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes under standard Lean axioms the analysis of the first coupled
 Bogomol'nyi-Prasad-Sommerfeld (BPS) vortex system on a connected finite weighted graph from
-Section 2 and Section 3 of Yuanyang Hu's paper (`arXiv:2202.09546v1`).
+Section 2 and Section 3 of Yuanyang Hu's paper (`arXiv:2202.09546v2`, `BPSairxiv.tex`).
 
 Given a finite graph $G = (V, E)$ with vertex measure $\mu : V \to (0, \infty)$, symmetric positive
 edge weights $w_{xy} > 0$, component count $l \in \mathbb{N}$, vortex multiplicities
@@ -68,24 +68,27 @@ $$
 
 ## Source correspondence
 
-* Section 2 first BPS equation and main characterization:
-  `IsFirstBPSSolution`, `existsUnique_firstBPSSolution_iff`,
+* Section 2 first BPS equation (Eq. (3), `BPSairxiv.tex:117–120`) and Theorem 2.1
+  (`BPSairxiv.tex:132–134`): `IsFirstBPSSolution`, `existsUnique_firstBPSSolution_iff`,
   `existsUnique_firstBPSSolution_iff_of_const_vortex`, `existsUnique_firstBPSSolution_fin1_iff`.
-* Section 3 Green background and transformed equation:
-  `firstBackground`, `graphLaplacian_firstBackground`, `IsFirstTransformedSolution`,
-  `isFirstBPSSolution_add_iff`.
-* Section 3 integral identity and necessary condition:
-  `firstIntegralConst`, `graphIntegral_exp_of_isFirstBPSSolution`,
-  `firstBPS_lt_of_exists_solution`, `firstBPS_sup_lt_of_exists_solution`.
-* Section 3 Cholesky factorization, transformed PDE (, --),
-  energy functional $I(\mathbf{q})$, and existence: `firstCouplingMatrix`,
-  `firstCholeskyMatrix`, `firstCholeskyMatrix_mul_transpose`, `IsFirstCholeskySolution`,
-  `firstEnergyFunctional`, `exists_firstBPSSolution_of_bound`.
-* Section 3 uniqueness: `firstBPSSolution_unique`.
+* Section 3 Green background (Eq. (7), `BPSairxiv.tex:169–172`) and transformed equation (Eq. (8),
+  `BPSairxiv.tex:174–176`): `firstBackground`, `graphLaplacian_firstBackground`,
+  `IsFirstTransformedSolution`, `isFirstBPSSolution_add_iff`.
+* Section 3 integral identity (Eq. (11), `BPSairxiv.tex:201–203`) and necessary condition
+  (Lemma 3.1, `BPSairxiv.tex:179–181`): `firstIntegralConst`,
+  `graphIntegral_exp_of_isFirstBPSSolution`, `firstBPS_lt_of_exists_solution`,
+  `firstBPS_sup_lt_of_exists_solution`.
+* Section 3 Cholesky factorization, transformed PDE (Eqs. (12)–(20), `BPSairxiv.tex:232–297`),
+  energy functional $I(\mathbf{q})$ (Eq. (21), `BPSairxiv.tex:300–305`), and existence (Lemma 3.2,
+  `BPSairxiv.tex:227–229`): `firstCouplingMatrix`, `firstCholeskyMatrix`,
+  `firstCholeskyMatrix_mul_transpose`, `IsFirstCholeskySolution`, `firstEnergyFunctional`,
+  `exists_firstBPSSolution_of_bound`.
+* Section 3 uniqueness (`BPSairxiv.tex:374`): `firstBPSSolution_unique`.
 
 ## Formalization Notes
 
-In `arXiv:2202.09546v1`, integrating equation `\eqref{3}` over $V$ yields (`\eqref{4}`)
+In `arXiv:2202.09546v2` (`BPSairxiv.tex`), integrating Eq. (8) (`BPSairxiv.tex:174–176`) over $V$
+yields Eq. (11) (`BPSairxiv.tex:201–203`):
 $$
   \int_V e^{u_j}\,d\mu = |V| - 4\pi N_j + \frac{4\pi}{l + 1} \sum_{i=1}^l N_i =: K_j,
   \qquad j = 1, \dots, l.
@@ -96,8 +99,9 @@ $$
   N_j < \frac{|V|}{4\pi} + \frac{1}{l + 1} \sum_{i=1}^l N_i, \qquad j = 1, \dots, l.
 $$
 Summing $K_i > 0$ over $i = 1, \dots, l$ shows that $K_j > 0$ for all $j$ implies the weaker bound
-$\max_{1 \le j \le l} N_j < \frac{l + 1}{4\pi} |V|$ stated in . In the proof of
- (and the sufficiency half of ), the converse implication from
+$\max_{1 \le j \le l} N_j < \frac{l + 1}{4\pi} |V|$ stated in Lemma 3.1 (`BPSairxiv.tex:179–181`).
+In the proof of Lemma 3.2 (`BPSairxiv.tex:227–229`, line 330) and the sufficiency half of
+Theorem 2.1 (`BPSairxiv.tex:132–134`), the converse implication from
 $\max_{1 \le j \le l} N_j < \frac{l + 1}{4\pi} |V|$ to $K_i > 0$ holds when $N_1 = \dots = N_l$
 (in particular for $l = 1$), but does not hold in general for $l \ge 2$: on $K_3$ with $l = 2$,
 constant vertex weight $\mu \equiv 10/3$ ($|V| = 10$), unit edge weights, $(N_1, N_2) = (2, 1)$,
@@ -106,6 +110,9 @@ $K_1 = 10 - 4\pi < 0$, so no solution exists (`firstBPS_max_bound_not_sufficient
 We formalize both the sharp componentwise characterization (`existsUnique_firstBPSSolution_iff`)
 and the equal-multiplicity / $l = 1$ specializations
 (`existsUnique_firstBPSSolution_iff_of_const_vortex`, `existsUnique_firstBPSSolution_fin1_iff`).
+Also, `BPSairxiv.tex:250` writes $i < j$ instead of $j < i$ in the piecewise formula for the
+lower-triangular Cholesky matrix $B$ (as confirmed by $B^{-1}$ on `BPSairxiv.tex:257–263` and
+Eqs. (18)–(20) on `BPSairxiv.tex:281–296`).
 -/
 
 public section

@@ -60,23 +60,22 @@ codimension-two Bogdanov–Takens (`BT`) and Generalized Hopf (`GH`) bifurcation
 ## Source correspondence
 
 * `Athero.tex`:
-  - Section 3.1 (`\label{ss22}`), phase-plane series (`\label{fig:TT_Pplane}`), Hopf and
-    saddle-node eigenvalue continuation (`\label{fig:Hopfd3}`, `\label{fig:SNbifurcat}`):
-    `table1SaddleNodeM`, `table1SaddleNodeB`, `table1TraceCubic`, `table1HopfM`, `table1HopfB`,
-    `table1_postHopf_bistability_and_pde`, `table1_clinical_and_benchmark_regimes`.
-  - Section 3.2 (`\label{sec:bifurcation}`), MATCONT one-parameter continuation
-    (`\label{fig:1pard=3}`, `\label{table:codim2sym}`) and general `(d, e)` interior Jacobian and
-    Hopf cubic formulas supporting the two-parameter `(b, d)` codimension-two `BT` and `GH`
-    analysis in `CodimTwoBifurcation.lean`: `atheroHopfCubicFromDet`,
-    `matcontHopfAlpha_reducedField_eq_fromDet`, `table1_gen_jac`,
+  - Section 3.1 (Linear stability analysis), phase-plane series, and Hopf / saddle-node
+    eigenvalue continuation for `d = 3`: `table1SaddleNodeM`, `table1SaddleNodeB`,
+    `table1TraceCubic`, `table1HopfM`, `table1HopfB`, `table1_postHopf_bistability_and_pde`,
+    `table1_clinical_and_benchmark_regimes`.
+  - Section 3.2 (Bifurcation analysis), MATCONT one-parameter continuation (`d = 3`, Table 2)
+    and general `(d, e)` interior Jacobian and Hopf cubic formulas supporting the two-parameter
+    `(b, d)` codimension-two `BT` and `GH` analysis in `CodimTwoBifurcation.lean`:
+    `atheroHopfCubicFromDet`, `matcontHopfAlpha_reducedField_eq_fromDet`, `table1_gen_jac`,
     `atheroHopfCubicFromDet_table1_gen`, `table1NeutralSaddleM`, `table1NeutralSaddleB`,
     `table1Hopf_matcontAlpha_eq_rat`, `table1Hopf_subcritical_bounds`, `table1_regionI_instability`.
-  - Section 4 (`\label{s3}`) and Section 5 (`\label{s4}`), spatiotemporal PDE parameter values
-    `b ∈ {0.25, 0.5, 0.51, 0.55, 0.8, 2.0}` and clinical regime `b ≥ 1`:
+  - Section 4 (Spatiotemporal dynamics) and Section 5 (Physical interpretation), PDE parameter
+    values `b ∈ {0.25, 0.5, 0.51, 0.55, 0.8, 2.0}` and clinical regime `b ≥ 1`:
     `table1_postHopf_bistability_and_pde`, `table1_clinical_and_benchmark_regimes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14982
 
@@ -88,6 +87,7 @@ open scoped ContDiff NNReal Topology
 /-- Purely rational (`Real.sqrt`-free) Guckenheimer–Holmes cubic Hopf coefficient for
 `reducedField p` at `(m₀, M₀)` expressed directly in terms of `omSq = ω ^ 2`, dividing only by
 `reducedDenom p m₀ M₀`, `1 + p.σ`, `a₁₂`, `omSq`, and `16`. -/
+@[expose]
 noncomputable def atheroHopfCubicFromDet (p : AtheroParams) (m₀ M₀ a₁₁ a₁₂ omSq : ℝ) : ℝ :=
   let α := -a₁₁ / a₁₂; let β₁ := -1 / a₁₂; let D₀ := reducedDenom p m₀ M₀
   let l₁ := (M₀ * p.e + 1 + p.d + (p.f + m₀) * p.e * α) / D₀
@@ -265,7 +265,7 @@ theorem matcontHopfAlpha_reducedField_eq_fromDet {p : AtheroParams} {m₀ M₀ :
 
 /-- Bifurcation parameter `b(M) = 5 * (M + 1) / (12 * M * (21 - M))` parameterizing the positive
 interior equilibrium curve of `table1Params b 3 1` over `M ∈ (0, 21)`. -/
-noncomputable def table1EquilB (M : ℝ) : ℝ :=
+@[expose] noncomputable def table1EquilB (M : ℝ) : ℝ :=
   5 * (M + 1) / (12 * M * (21 - M))
 
 /-- Explicit defining formula for `table1EquilB`. -/
@@ -278,7 +278,7 @@ theorem table1EquilB_def (M : ℝ) :
 
 /-- Monocyte equilibrium component `m(M) = (M + 1) / (21 - M)` along the positive interior
 equilibrium curve of `table1Params b 3 1` over `M ∈ (0, 21)`. -/
-noncomputable def table1EquilMonocyte (M : ℝ) : ℝ :=
+@[expose] noncomputable def table1EquilMonocyte (M : ℝ) : ℝ :=
   (M + 1) / (21 - M)
 
 /-- Explicit defining formula for `table1EquilMonocyte`. -/
@@ -326,7 +326,7 @@ theorem table1Equil_pos_and_isEquil {M : ℝ} (hM : M ∈ Ioo (0 : ℝ) 21) :
 
 /-- Exact macrophage concentration `M_LP = -1 + √22` at the saddle-node (`LP`) fold for
 `d = 3, e = 1`. -/
-noncomputable def table1SaddleNodeM : ℝ := -1 + Real.sqrt 22
+@[expose] noncomputable def table1SaddleNodeM : ℝ := -1 + Real.sqrt 22
 
 /-- Explicit defining formula for `table1SaddleNodeM`. -/
 theorem table1SaddleNodeM_def : table1SaddleNodeM = -1 + Real.sqrt 22 := rfl
@@ -351,7 +351,7 @@ private lemma table1SaddleNodeM_sq : table1SaddleNodeM ^ 2 + 2 * table1SaddleNod
 
 /-- Exact bifurcation value `b_LP = table1EquilB table1SaddleNodeM` of the saddle-node (`LP`) fold
 for `d = 3, e = 1`. -/
-noncomputable def table1SaddleNodeB : ℝ := table1EquilB table1SaddleNodeM
+@[expose] noncomputable def table1SaddleNodeB : ℝ := table1EquilB table1SaddleNodeM
 
 /-- Explicit defining formula for `table1SaddleNodeB`. -/
 theorem table1SaddleNodeB_def : table1SaddleNodeB = table1EquilB table1SaddleNodeM := rfl
@@ -509,7 +509,7 @@ private lemma table1_quad_at_equil {b M : ℝ} (hM : M ∈ Ioo (0 : ℝ) 21) :
 
 /-- Cubic numerator `6 * M ^ 3 - 252 * M ^ 2 + 2631 * M - 125` governing the sign of the
 Jacobian trace along the `d = 3, e = 1` interior equilibrium curve. -/
-def table1TraceCubic (M : ℝ) : ℝ :=
+@[expose] def table1TraceCubic (M : ℝ) : ℝ :=
   6 * M ^ 3 - 252 * M ^ 2 + 2631 * M - 125
 
 /-- Explicit defining formula for `table1TraceCubic`. -/
@@ -836,7 +836,7 @@ noncomputable def table1NeutralSaddleM : ℝ := Classical.choose table1TraceCubi
 
 /-- Unique bifurcation value `b_NS = table1EquilB table1NeutralSaddleM` of the Neutral Saddle (`NS`)
 point for `d = 3, e = 1` (matching MATCONT `b = 0.43656`). -/
-noncomputable def table1NeutralSaddleB : ℝ := table1EquilB table1NeutralSaddleM
+@[expose] noncomputable def table1NeutralSaddleB : ℝ := table1EquilB table1NeutralSaddleM
 
 /-- Explicit defining formula for `table1NeutralSaddleB`. -/
 theorem table1NeutralSaddleB_def : table1NeutralSaddleB = table1EquilB table1NeutralSaddleM := rfl
@@ -848,7 +848,7 @@ noncomputable def table1HopfM : ℝ :=
 
 /-- Unique bifurcation value `b_HB = table1EquilB table1HopfM` of the Hopf Bifurcation (`HB`) point
 for `d = 3, e = 1` (matching MATCONT `b = 0.2314`). -/
-noncomputable def table1HopfB : ℝ := table1EquilB table1HopfM
+@[expose] noncomputable def table1HopfB : ℝ := table1EquilB table1HopfM
 
 /-- Explicit defining formula for `table1HopfB`. -/
 theorem table1HopfB_def : table1HopfB = table1EquilB table1HopfM := rfl

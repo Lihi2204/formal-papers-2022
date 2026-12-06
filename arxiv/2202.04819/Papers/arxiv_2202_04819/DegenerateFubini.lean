@@ -11,9 +11,9 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Papers.arxiv_2202_04819.DegenerateBernoulliSeries
 public import Papers.arxiv_2202_04819.DegenerateStirlingSecond
 
+import Papers.arxiv_2202_04819.DegenerateBernoulliSeries
 import PaperLib.Combinatorics.Enumerative.StirlingGenerating
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
@@ -44,26 +44,30 @@ $\log(1 + z(e_\lambda(t) - 1))$ from Kim–Kim (`arXiv:2202.04819`).
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2202.04819`):
-- Section 1, Eq.  and line 147 (lines 140–149): `fubiniPoly`, `fubini`,
+Source file: `main.tex` (`arXiv:2202.04819v1`):
+- Section 1, Eq. `(8)` and line 147 (lines 140–149): `fubiniPoly`, `fubini`,
   `fubiniPoly_nat_eq_sum_rStirlingSecond`, `fubiniSeries_mul_one_sub_mul_exp_sub_one`.
-- Section 1, Eqs. – (lines 150–159): `degFubiniPoly`, `degFubini`,
+- Section 1, Eqs. `(9)–(10)` (lines 150–159): `degFubiniPoly`, `degFubini`,
   `degFubiniSeries_mul_one_sub_mul_degExp_sub_one`.
-- Section 2, Eqs. – (lines 180–196): `degFubiniSeries_neg_zero_mul`,
+- Section 2, Eqs. `(15)–(18)` (lines 180–196): `degFubiniSeries_neg_zero_mul`,
   `degFubini_neg_eq_sum`, `integral_degFubini_neg`, `degExp_zero_mul_subst_log_degExp_sub_one`.
-- Section 2, Eqs. – (lines 227–246): `degFubiniSeries_neg_nat_mul`,
+- Section 2, Eqs. `(24)–(27)` (lines 227–246): `degFubiniSeries_neg_nat_mul`,
   `degFubiniPoly_neg_nat_eq_sum_degRStirlingSecond`, `integral_degFubiniPoly_neg_nat`,
   `degExp_nat_mul_subst_log_degExp_sub_one`.
-- Section 2, Eqs. – (lines 313–321):
+- Section 2, Eqs. `(36)–(37)` (lines 313–321):
   `degFubiniPoly_neg_eq_sum_degStirlingPoly`, `integral_degFubiniPoly_neg`,
   `degExp_mul_subst_log_degExp_sub_one`.
 
 ## Formalization Notes
 
-None.
+- In `Section 1, line 147`, `main.tex` omits the superscript `^{(r)}` on $S_2^{(r)}(n+r, k+r)$
+  in the displayed formula for $F_n(x \mid r)$; `fubiniPoly_nat_eq_sum_rStirlingSecond` uses
+  `rStirlingSecond`.
+- In `Section 2, Eq. (27)` (`line 244`), the first line of the display writes $t^n / n$ before
+  writing $t^n / n!$ on `line 245`; `degExp_nat_mul_subst_log_degExp_sub_one` uses $t^n / n!$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_04819
 
@@ -87,7 +91,7 @@ theorem degFubiniPoly_def (lam x y : A) (n : ℕ) :
     degFubiniPoly lam x y n =
       ∑ m ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (m + 1),
         (n.choose m : A) * degStirlingSecond lam m k * (k.factorial : A) * x ^ k *
-          degenerateDescFactorial lam y (n - m) :=
+          degenerateDescFactorial lam y (n - m) := by
   rfl
 
 /-- Single-variable degenerate Fubini polynomials $F_{n, \lambda}(x) = F_{n, \lambda}(x \mid 0)$. -/
@@ -96,7 +100,7 @@ def degFubini (lam x : A) (n : ℕ) : A :=
 
 /-- Unfolding identity for `degFubini`. -/
 theorem degFubini_def (lam x : A) (n : ℕ) :
-    degFubini lam x n = degFubiniPoly lam x 0 n :=
+    degFubini lam x n = degFubiniPoly lam x 0 n := by
   rfl
 
 /-- Classical two-variable Fubini polynomials $F_n(x \mid y) = F_{n, 0}(x \mid y)$. -/
@@ -105,7 +109,7 @@ def fubiniPoly (x y : A) (n : ℕ) : A :=
 
 /-- Unfolding identity for `fubiniPoly`. -/
 theorem fubiniPoly_def (x y : A) (n : ℕ) :
-    fubiniPoly x y n = degFubiniPoly 0 x y n :=
+    fubiniPoly x y n = degFubiniPoly 0 x y n := by
   rfl
 
 /-- Classical single-variable Fubini polynomials $F_n(x) = F_n(x \mid 0)$. -/
@@ -114,7 +118,7 @@ def fubini (x : A) (n : ℕ) : A :=
 
 /-- Unfolding identity for `fubini`. -/
 theorem fubini_def (x : A) (n : ℕ) :
-    fubini x n = fubiniPoly x 0 n :=
+    fubini x n = fubiniPoly x 0 n := by
   rfl
 
 /-- Explicit single-sum formula
@@ -292,7 +296,7 @@ noncomputable def degFubiniSeries (lam x y : R) : R⟦X⟧ :=
 /-- Unfolding identity for `degFubiniSeries`. -/
 theorem degFubiniSeries_def (lam x y : R) :
     degFubiniSeries lam x y =
-      PowerSeries.mk fun n ↦ algebraMap ℚ R (1 / (n.factorial : ℚ)) * degFubiniPoly lam x y n :=
+      PowerSeries.mk fun n ↦ algebraMap ℚ R (1 / (n.factorial : ℚ)) * degFubiniPoly lam x y n := by
   rfl
 
 /-- Coefficient extraction for `degFubiniSeries`. -/

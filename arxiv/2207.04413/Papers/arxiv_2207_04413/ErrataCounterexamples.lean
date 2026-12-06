@@ -26,7 +26,7 @@ Genuine-carrier counterexamples in `arXiv:2207.04413v1`
 (`AlgorithmNmasZeroFinal.tex`) satisfying all standing and local
 assumptions of the paper:
 
-1. **Erratum 1 (`Algorithm 2`,  Step 3 relative box $B_\delta$)**: on the
+1. **Erratum 1 (`Algorithm 2`, Step 3 relative box $B_\delta$)**: on the
    $(2+1)$ equilateral witness `(m2Eq, q0Pair, q0L4)`, `q0Pair 0 1 = 0`, so
    `relBoxNeighborhood δ q0Pair q0L4` collapses to $y_1 = 0$ for every $\delta$, excluding both
    `(qEq mNext, qNextEq mNext)` and any rotational-slice analytic continuation branch for
@@ -43,10 +43,15 @@ assumptions of the paper:
 4. **Erratum 4 (`Proposition 4` proof steps)**:
    - Holding $\lambda = U_n(m, q)$ fixed gives the equilateral family `(triConfig (√(1+t)) t, ...)`
      with inertia $I_S = 1 + 4t \ne 1$ for $t > 0$.
-   - Eq. `(3.12)` carries a prefactor $m_{n+1}$ and vanishes identically at
+   - Eq. `(3.16)` carries a prefactor $m_{n+1}$ and vanishes identically at
      $m_{n+1} = 0$, even at non-equilibrium points where `extLast ≠ 0`.
-   - Eqs. `(3.14)–(3.15)` (–) omit primary mass weights $m_i$ and
+   - Eqs. `(3.18)–(3.19)` omit primary mass weights $m_i$ and
      $\partial\lambda/\partial q$, failing even on `(m2Eq, q0Pair)`.
+5. **Section 2 implicit domain `2 ≤ n`**: for `n = 1`, `U₁ = 0` and `I_S = 0`, so
+   `IsBalancedConfig` allows `lam = -1` (refuting `lam_pos` and `lam_eq_div_matInertia`),
+   `normalizeConfig` has `I_S(0) = 0 ≠ 1` (refuting
+   `isNormalizedBalancedConfig_normalizeConfig_iff`), and `relEqVec = 0` with `I_S(0) = 1` does
+   not force `barycenter = 0` (refuting `isNormalizedBalancedConfig_iff_relEqVec`).
 
 ## Main declarations
 
@@ -59,6 +64,8 @@ assumptions of the paper:
 - `fixedLamRelEqVec`, `erratum4_fixed_lam_not_normalized`, `weightedInertia`, `scriptF`,
   `erratum4_eq_1_2_degenerate_at_zero`, `gradScriptF`, `erratum4_weighted_grad_primary_differs`,
   `erratum4_weighted_hessian_primary_differs`.
+- `n1_isBalancedConfig_neg_one`, `n1_normalizeConfig_not_normalized`,
+  `n1_relEqVec_eq_zero_not_normalized`.
 
 ## Source correspondence
 
@@ -67,8 +74,9 @@ Corresponding statements and formulas in
 - Step 3 (`B_\delta`) and Property 3 of `Algorithm 2`: `Erratum1`.
 - Section 4 (`\Delta R_m`, `\mathcal{N} = n(n+1)/2`): `Erratum2`.
 - Sections 4.1(1), 4.2(1), 5(1): `Erratum3`.
-- Proof of , Eq. , Eqs. –:
+- Proof of `Proposition 4` (compiled Proposition 6), Eq. (3.16), Eqs. (3.18)–(3.19):
   `Erratum4`.
+- Section 2 (lines 259–281, 354–390, implicit $2 \le n$): `Section2OneBody`.
 
 ## Formalization Notes
 
@@ -76,7 +84,7 @@ This module contains the Lean-verified counterexamples documented in
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_04413
 
@@ -418,7 +426,11 @@ private lemma sum_y_pos_eventually_of_pair {q : ℝ → PlanarConfig 2} {qNext :
         fun mNext ↦ q mNext 0 1 + q mNext 1 1 + qNext mNext 1 := by
       funext mNext
       rw [Fin.sum_univ_three]
-      rfl
+      simp only [Fin.isValue]
+      rw [show (0 : Fin 3) = Fin.castSucc 0 from rfl,
+        show (1 : Fin 3) = Fin.castSucc 1 from rfl,
+        show (2 : Fin 3) = Fin.last 2 from rfl,
+        appendConfig_castSucc, appendConfig_castSucc, appendConfig_last]
     rw [heq]
     have h0 : ContinuousAt (fun mNext ↦ q mNext 0 1) 0 :=
       (EuclideanSpace.proj (1 : Fin 2)).continuous.continuousAt.comp
@@ -431,8 +443,12 @@ private lemma sum_y_pos_eventually_of_pair {q : ℝ → PlanarConfig 2} {qNext :
     exact (h0.add h1).add h2
   have hsum0 : (∑ k : Fin 3, appendConfig (q 0) (qNext 0) k 1) = q₀Next 1 := by
     rw [Fin.sum_univ_three]
-    change q 0 0 1 + q 0 1 1 + qNext 0 1 = q₀Next 1
-    rw [hq0, hqN0, q0Pair_0, q0Pair_1]
+    simp only [Fin.isValue]
+    rw [show (0 : Fin 3) = Fin.castSucc 0 from rfl,
+      show (1 : Fin 3) = Fin.castSucc 1 from rfl,
+      show (2 : Fin 3) = Fin.last 2 from rfl,
+      appendConfig_castSucc, appendConfig_castSucc, appendConfig_last,
+      hq0, hqN0, q0Pair_0, q0Pair_1]
     norm_num
   have hpos := hsum_cont.eventually (isOpen_Ioi.mem_nhds (by simpa [hsum0] using hy))
   filter_upwards [hpos] with mNext hm σ
@@ -567,15 +583,17 @@ theorem erratum4_fixed_lam_not_normalized :
     have ht0 : Tendsto (fun t ↦ qFixed t 0) (nhds 0) (nhds (q0Pair 0)) := by
       have hsub := hlin_cont (fun t ↦ -rFixed t) (fun t ↦ -√3 * t * rFixed t / (1 + t)) (-1) 0
         hr_cont.neg hcont0 (by simp [hr0]) (by simp)
-      change Tendsto (fun t ↦ (!₂[-rFixed t, -√3 * t * rFixed t / (1 + t)] : PlanarVec))
-        (nhds 0) (nhds !₂[-1, 0])
-      exact hsub
+      have heq : (fun t ↦ qFixed t 0) =
+          fun t ↦ (!₂[-rFixed t, -√3 * t * rFixed t / (1 + t)] : PlanarVec) :=
+        funext fun t ↦ by simp [qFixed, triConfig_def]
+      rw [heq, q0Pair_0]; exact hsub
     have ht1 : Tendsto (fun t ↦ qFixed t 1) (nhds 0) (nhds (q0Pair 1)) := by
       have hsub := hlin_cont rFixed (fun t ↦ -√3 * t * rFixed t / (1 + t)) 1 0
         hr_cont hcont0 hr0 (by simp)
-      change Tendsto (fun t ↦ (!₂[rFixed t, -√3 * t * rFixed t / (1 + t)] : PlanarVec))
-        (nhds 0) (nhds !₂[1, 0])
-      exact hsub
+      have heq : (fun t ↦ qFixed t 1) =
+          fun t ↦ (!₂[rFixed t, -√3 * t * rFixed t / (1 + t)] : PlanarVec) :=
+        funext fun t ↦ by simp [qFixed, triConfig_def]
+      rw [heq, q0Pair_1]; exact hsub
     have hpi : Tendsto qFixed (nhds 0) (nhds q0Pair) := tendsto_pi_nhds.mpr fun i ↦ by
       fin_cases i
       · exact ht0
@@ -789,10 +807,12 @@ theorem erratum4_weighted_hessian_primary_differs :
     rw [hd_grad.fderiv]
     simp only [ContinuousLinearMap.pi_apply, smul_apply, add_apply,
       ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply]
-    have hconst : newtonianGradFDeriv m2Eq q0Pair v = 0 := newtonianGradFDeriv_const m2Eq q0Pair _
+    have hconst : newtonianGradFDeriv m2Eq q0Pair v = 0 := by
+      rw [show v = fun _ ↦ !₂[1, 0] from constConfig_def !₂[1, 0]]
+      exact newtonianGradFDeriv_const m2Eq q0Pair _
     have hl : lam = 1 / 8 := q0Pair_newtonianPotential
     rw [hconst, hl]
-    simp [m2Eq_def, v]
+    simp [m2Eq_def, v, constConfig_apply]
     norm_num
   have hd_ext : HasFDerivAt (fun x ↦ extPrimary (diagMat2 1 1) m2Eq (0, (x, q0L4)))
       (relEqMapFDeriv (diagMat2 1 1) m2Eq q0Pair) q0Pair := by
@@ -809,12 +829,105 @@ theorem erratum4_weighted_hessian_primary_differs :
       1 / 8 := by
     rw [hd_ext.fderiv, relEqMapFDeriv_apply, bcHessianLin_constConfig, hmgrad, zero_smul, add_zero,
       q0Pair_newtonianPotential]
-    simp
+    simp [constConfig_apply]
   refine ⟨hLval, hRval, fun heq ↦ ?_⟩
   have h0 := congr_arg (fun f ↦ f v 0 0) heq
   rw [hLval, hRval] at h0
   norm_num at h0
 
 end Erratum4
+
+/-! ### Section 2 implicit domain `2 ≤ n` -/
+
+section Section2OneBody
+
+/-- For `n = 1`, `IsBalancedConfig` holds with negative multiplier `λ = -1` (since `U₁ = 0` and
+`I_S = 0`), showing that `2 ≤ n` is necessary for `lam_pos` and `lam_eq_div_matInertia`. -/
+theorem n1_isBalancedConfig_neg_one :
+    let m₁ : Fin 1 → ℝ := fun _ ↦ 1
+    let q₁ : PlanarConfig 1 := fun _ ↦ !₂[1, 0]
+    let S := diagMat2 1 1
+    (∀ i, 0 < m₁ i) ∧ IsBalancedConfig S m₁ q₁ ∧
+    (∀ i, newtonianPartialGrad m₁ q₁ i +
+      (m₁ i * (-1 : ℝ)) • S.toEuclideanLin (q₁ i - Dynamics.barycenter m₁ q₁) = 0) ∧
+    (-1 : ℝ) ≠ Dynamics.newtonianPotential m₁ q₁ / Dynamics.matInertia S m₁ q₁ := by
+  intro m₁ q₁ S
+  have hm : ∀ i, 0 < m₁ i := fun _ ↦ zero_lt_one
+  have hcf : Dynamics.IsCollisionFree q₁ :=
+    Dynamics.isCollisionFree_iff.mpr fun a b hab ↦ absurd (Subsingleton.elim a b) hab
+  have hbc : Dynamics.barycenter m₁ q₁ = q₁ 0 := by
+    simp [Dynamics.barycenter_def, Dynamics.totalMass_def, m₁]
+  have hgrad : ∀ i : Fin 1, newtonianPartialGrad m₁ q₁ i = 0 := fun i ↦ by
+    rcases Fin.fin_one_eq_zero i with rfl
+    simp [newtonianPartialGrad_eq_sum]
+  have heq : ∀ (lam : ℝ) (i : Fin 1), newtonianPartialGrad m₁ q₁ i +
+      (m₁ i * lam) • S.toEuclideanLin (q₁ i - Dynamics.barycenter m₁ q₁) = 0 := fun lam i ↦ by
+    rcases Fin.fin_one_eq_zero i with rfl
+    rw [hgrad 0, hbc, sub_self, map_zero, smul_zero, add_zero]
+  have hU : Dynamics.newtonianPotential m₁ q₁ = 0 := by
+    rw [Dynamics.newtonianPotential_def, Finset.sum_eq_zero]
+    intro p hp
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
+    exact absurd (Subsingleton.elim p.1 p.2) hp.ne
+  refine ⟨hm, isBalancedConfig_iff.mpr ⟨hcf, -1, by norm_num, heq (-1)⟩, heq (-1), ?_⟩
+  rw [hU, zero_div]
+  norm_num
+
+/-- For `n = 1`, `IsBalancedConfig S m₁ q₁` holds while `normalizeConfig S m₁ q₁` is not
+normalized (`I_S = 0 ≠ 1`), showing `2 ≤ n` is necessary in
+`isNormalizedBalancedConfig_normalizeConfig_iff`. -/
+theorem n1_normalizeConfig_not_normalized :
+    let m₁ : Fin 1 → ℝ := fun _ ↦ 1
+    let q₁ : PlanarConfig 1 := fun _ ↦ !₂[1, 0]
+    let S := diagMat2 1 1
+    (∀ i, 0 < m₁ i) ∧ IsBalancedConfig S m₁ q₁ ∧
+    ¬ IsNormalizedBalancedConfig S m₁ (normalizeConfig S m₁ q₁) := by
+  intro m₁ q₁ S
+  have h1 := n1_isBalancedConfig_neg_one
+  refine ⟨h1.1, h1.2.1, fun hnorm ↦ ?_⟩
+  have hbc : Dynamics.barycenter m₁ q₁ = q₁ 0 := by
+    simp [Dynamics.barycenter_def, Dynamics.totalMass_def, m₁]
+  have hzero : normalizeConfig S m₁ q₁ = 0 := by
+    ext i k
+    rcases Fin.fin_one_eq_zero i with rfl
+    simp [normalizeConfig_def, hbc]
+  have hI := hnorm.matInertiaOrigin_eq_one
+  rw [hzero, matInertiaOrigin_eq_dynamics, Dynamics.matInertiaOrigin_zero] at hI
+  exact zero_ne_one hI
+
+/-- For `n = 1`, `q₁ := ![!₂[1, 0]]` is collision-free with `matInertiaOrigin = 1` and
+`relEqVec = 0`, yet `barycenter ≠ 0` so it is not normalized balanced, showing `2 ≤ n` is
+necessary in `isNormalizedBalancedConfig_iff_relEqVec`. -/
+theorem n1_relEqVec_eq_zero_not_normalized :
+    let m₁ : Fin 1 → ℝ := fun _ ↦ 1
+    let q₁ : PlanarConfig 1 := fun _ ↦ !₂[1, 0]
+    let S := diagMat2 1 1
+    (∀ i, 0 < m₁ i) ∧ Dynamics.IsCollisionFree q₁ ∧ matInertiaOrigin S m₁ q₁ = 1 ∧
+    (∀ i, relEqVec S m₁ q₁ i = 0) ∧ ¬ IsNormalizedBalancedConfig S m₁ q₁ := by
+  intro m₁ q₁ S
+  have hm : ∀ i, 0 < m₁ i := fun _ ↦ zero_lt_one
+  have hcf : Dynamics.IsCollisionFree q₁ :=
+    Dynamics.isCollisionFree_iff.mpr fun a b hab ↦ absurd (Subsingleton.elim a b) hab
+  have hI : matInertiaOrigin S m₁ q₁ = 1 := by
+    rw [matInertiaOrigin_diagMat2]; simp [m₁, q₁]
+  have hU : Dynamics.newtonianPotential m₁ q₁ = 0 := by
+    rw [Dynamics.newtonianPotential_def, Finset.sum_eq_zero]
+    intro p hp
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
+    exact absurd (Subsingleton.elim p.1 p.2) hp.ne
+  have hrel : ∀ i : Fin 1, relEqVec S m₁ q₁ i = 0 := fun i ↦ by
+    rcases Fin.fin_one_eq_zero i with rfl
+    rw [relEqVec_def, hU, zero_smul, add_zero, Finset.sum_eq_zero]
+    intro j hj
+    exact absurd (Subsingleton.elim j 0) (Finset.mem_erase.mp hj).1
+  refine ⟨hm, hcf, hI, hrel, fun hnorm ↦ ?_⟩
+  have hbc : Dynamics.barycenter m₁ q₁ = !₂[1, 0] := by
+    simp [Dynamics.barycenter_def, Dynamics.totalMass_def, m₁, q₁]
+  have hb0 := hnorm.barycenter_eq_zero
+  rw [hbc] at hb0
+  have h0 : (!₂[1, 0] : PlanarVec) 0 = (0 : PlanarVec) 0 := congr_arg (fun v : PlanarVec ↦ v 0) hb0
+  norm_num at h0
+
+end Section2OneBody
 
 end Papers.arxiv_2207_04413

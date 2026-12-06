@@ -45,7 +45,7 @@ All citations below refer to the compiled LaTeX source of José Madrid, Barry Si
 ## Scope
 
 - Every theorem, proposition, lemma, corollary, and example in Sections 1–6 and Appendix A of `arXiv:2201.10128v1` (`main.tex`) is formalized and verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
-- All declarations live inside `namespace Papers.arxiv_2201_10128` and are re-exported by [`Papers/arxiv_2201_10128.lean`](Papers/arxiv_2201_10128/).
+- All declarations live inside `namespace Papers.arxiv_2201_10128` across the modules under [`Papers/arxiv_2201_10128/`](Papers/arxiv_2201_10128/).
 - Three minor statement/proof boundary conditions in `arXiv:2201.10128v1` (the $\lambda = 1$ endpoint in Example 3.3, the $j = 0$ summand in Theorem A.1, and the upper grid-average inequality in Theorem A.2) are documented with sharp amended theorems and compiling Lean counterexamples in `## Formalization Notes`.
 
 ## Module Map

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohit Tekriwal, Joshua Miller,
    Jean-Baptiste Jeannin, "Formalization of Asymptotic Convergence for Stationary Iterative
-   Methods", arXiv:2202.05587, https://arxiv.org/abs/2202.05587. Original paper copyright (c)
+   Methods", arXiv:2202.05587v3, https://arxiv.org/abs/2202.05587v3. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,8 +16,8 @@ public import PaperLib.NumericalAnalysis.FiniteDifference.DirichletLaplacian
 /-!
 # Jacobi Iteration and 1D Finite-Difference Dirichlet Laplacian Example
 
-This module formalizes Section 6 of Tekriwal, Miller, and Jeannin (`arXiv:2202.05587`), covering
-the general Jacobi splitting and asymptotic convergence criterion, the 1D finite-difference
+This module formalizes Sections 2 and 6.2 of Tekriwal, Miller, and Jeannin (`arXiv:2202.05587v3`),
+covering the general Jacobi splitting and asymptotic convergence criterion, the 1D finite-difference
 Dirichlet Laplacian instantiation, the full elimination of the paper's `Hypothesis Lambda_eq` via
 exact DST-I spectral diagonalization (`Matrix.dirichletLaplacian1D_eq_dstOneMatrix_mul_diagonal`),
 explicit counterexamples and repaired forms for two source sign mismatches, and a non-vacuity
@@ -29,10 +29,10 @@ witness on the benchmark `3 × 3` system.
   `jacobiA2`, `jacobiA2_def`, `jacobiA2_apply`, `jacobiA1_add_jacobiA2`, `jacobiA1_isUnit_iff`,
   `jacobiA1_inv_eq_diagonal`, `jacobiIterMatrix_eq_jacobiMatrix`, `jacobiIterMatrix_eq_one_sub`,
   `jacobi_iterSeq_succ_apply`, `jacobi_iter_convergence`, `jacobi_iter_convergence_eigenvalue`.
-- **Negated 1D Dirichlet Laplacian splitting and `S_mat_J`**: `ahNeg`, `ahNeg_def`, `ahNeg_apply`,
+- **Negated 1D Dirichlet Laplacian splitting and `sMatJ`**: `ahNeg`, `ahNeg_def`, `ahNeg_apply`,
   `jacobiExA1`, `jacobiExA1_def`, `jacobiExA1_apply`, `jacobiExA1_eq_smul_one`, `jacobiExA2`,
   `jacobiExA2_def`, `jacobiExA2_apply`, `jacobiExA1_add_jacobiExA2`, `invmx_A1_J`,
-  `invmx_A1_J_of_pos`, `invmx_A1_mul_A1_1`, `isUnit_jacobiExA1`, `A1_invertible`, `S_mat_J`,
+  `invmx_A1_J_of_pos`, `invmx_A1_mul_A1_1`, `isUnit_jacobiExA1`, `A1_invertible`, `sMatJ`,
   `S_mat_J_def`, `S_mat_J_apply`, `S_mat_simp_repaired`, `S_mat_J_eq_one_sub_smul`,
   `S_mat_J_apply_ne_zero`, `S_mat_J_eq_one_add_smul_neg`, `S_mat_simp_counterexample`,
   `not_S_mat_simp_literal`.
@@ -40,7 +40,7 @@ witness on the benchmark `3 × 3` system.
   `lambdaJ`, `lambdaJ_def`, `lambdaJ_eq_cos`, `lambda_simp`, `eig_less_than_1_all`,
   `eig_less_than_1`, `S_mat_J_isSimilar_diagonal`, `S_mat_J_mulVec_discreteSineMode`,
   `hasEigenvalue_S_mat_J_iff`, `lambda_J_is_an_eigenvalue_general`, `lambda_J_is_an_eigenvalue`,
-  `spectralRadius_S_mat_J_lt_one`.
+  `spectralRadius_S_mat_J_lt_one`, `forall_cMod_lambda_S_mat_J_lt_one`.
 - **Jacobi convergence on the 1D Dirichlet Laplacian and non-vacuity**:
   `jacobi_converges_neg_rhs_general`, `jacobi_converges_neg_rhs`,
   `jacobi_converges_literal_false_of_ne_zero`, `jacobi_converges_counterexample`,
@@ -48,37 +48,36 @@ witness on the benchmark `3 × 3` system.
 
 ## Source correspondence
 
-- Compiled `sn-article.tex`, Section `\ref{jacobi}` (lines 1112--1252):
-  - Eq. `(\ref{jacobi_update})`: `jacobi_iterSeq_succ_apply`.
-  - General Jacobi splitting `A_1`, `A_2` and Eq. `(\ref{jacobi_iterate})`: `jacobiA1`, `jacobiA2`,
-    `jacobiA1_add_jacobiA2`, `jacobiA1_isUnit_iff`, `jacobiIterMatrix_eq_jacobiMatrix`,
-    `jacobiIterMatrix_eq_one_sub`.
-  - Section 6 unnumbered Jacobi convergence theorem: `jacobi_iter_convergence` and
-    `jacobi_iter_convergence_eigenvalue`.
-  - Negated 1D Dirichlet Laplacian `A_J = -A_h` and splitting `(A1_J, A2_J)`: `ahNeg`,
-    `jacobiExA1`, `jacobiExA2`, `invmx_A1_J`, `invmx_A1_mul_A1_1`, `A1_invertible`, `S_mat_J`,
-    `S_mat_simp_repaired`.
-  - Eq. `(\ref{eigen})`, Eq. `(\ref{jacobi_inst})`, `lambda_J`, `lambda_simp`, and
-    `eig_less_than_1`: `lambdaAh`, `lambdaJ`, `lambdaJ_eq_cos`, `lambda_simp`, `eig_less_than_1`,
-    `eig_less_than_1_all`.
-  - Elimination of `Hypothesis Lambda_eq` and `lambda_J_is_an_eigenvalue`:
-    `hasEigenvalue_S_mat_J_iff`, `lambda_J_is_an_eigenvalue_general`, `lambda_J_is_an_eigenvalue`,
-    `spectralRadius_S_mat_J_lt_one`.
-  - Repaired and unnegated versions of `Jacobi_converges`: `jacobi_converges_neg_rhs_general`,
-    `jacobi_converges_neg_rhs`, `jacobi_converges_general`, `jacobi_converges`, and
-    `jacobi_ah_nonvacuous_witness`.
+- `arXiv:2202.05587v3`, Section 2 (`samplepaper.tex:110-112, 213`) and Section 6.2
+  (`samplepaper.tex:948-1001`):
+  - General Jacobi splitting `M = D`, `N = L + U` and `S_J = I - D⁻¹ A` (`samplepaper.tex:110-112,
+    213`): `jacobiA1`, `jacobiA2`, `jacobiA1_add_jacobiA2`, `jacobiA1_isUnit_iff`,
+    `jacobiIterMatrix_eq_jacobiMatrix`, `jacobiIterMatrix_eq_one_sub`, `jacobi_iterSeq_succ_apply`,
+    `jacobi_iter_convergence`, `jacobi_iter_convergence_eigenvalue`.
+  - Negated 1D Dirichlet Laplacian `A_J = -A_h` (Eq. (24) at `samplepaper.tex:901-927`, Section 6.2
+    at `samplepaper.tex:949, 985`) and splitting `(M_J, N_J)`: `ahNeg`, `jacobiExA1`, `jacobiExA2`,
+    `invmx_A1_J`, `invmx_A1_mul_A1_1`, `A1_invertible`, `sMatJ`, `S_mat_simp_repaired`.
+  - Displayed eigenvalue modulus formula (`samplepaper.tex:984-987`) and `eig_less_than_1`
+    (`samplepaper.tex:980-981`): `lambdaAh`, `lambdaJ`, `lambdaJ_eq_cos`, `lambda_simp`,
+    `eig_less_than_1`, `eig_less_than_1_all`.
+  - Elimination of `Hypothesis Lambda_eq` (`samplepaper.tex:997-999`): `hasEigenvalue_S_mat_J_iff`,
+    `lambda_J_is_an_eigenvalue_general`, `lambda_J_is_an_eigenvalue`,
+    `spectralRadius_S_mat_J_lt_one`, `forall_cMod_lambda_S_mat_J_lt_one`.
+  - Repaired and unnegated versions of `Jacobi_converges` (`samplepaper.tex:973-976`):
+    `jacobi_converges_neg_rhs_general`, `jacobi_converges_neg_rhs`, `jacobi_converges_general`,
+    `jacobi_converges`, and `jacobi_ah_nonvacuous_witness`.
 
 ## Formalization Notes
 
-- **`S_mat_simp` sign mismatch (Section `\ref{jacobi}`, `sn-article.tex` line 1199)**:
-  The source statement writes `S_mat_J n h = RtoCMat (1 - (A1_J n h)⁻¹ * Ah n h)` using the
+- **`S_mat_simp` sign mismatch (Section 6.2 / companion Coq development, omitted from printed
+  `arXiv:2202.05587v3` text)**:
+  The companion Coq lemma writes `S_mat_J n h = RtoCMat (1 - (A1_J n h)⁻¹ * Ah n h)` using the
   unnegated matrix `Ah n h` (`Matrix.dirichletLaplacian1D (n + 1) h`), whereas `A1_J` and `A2_J`
-  split `-Ah n h`. At `n = 2`, `h = 1`, `(S_mat_J 2 1) 0 0 = 0` while the literal RHS `(0, 0)`
+  split `-Ah n h`. At `n = 2`, `h = 1`, `(sMatJ 2 1) 0 0 = 0` while the literal RHS `(0, 0)`
   entry equals `2`. Formalized in `S_mat_simp_counterexample` (`not_S_mat_simp_literal`) and
   repaired in `S_mat_simp_repaired`.
-- **`Jacobi_converges` RHS sign mismatch (Section `\ref{jacobi}`, `sn-article.tex` lines
-  1226--1233)**:
-  The source statement pairs the negated splitting `(A1_J 2 h, A2_J 2 h)` of `-Ah 2 h` with the
+- **`Jacobi_converges` RHS sign mismatch (Section 6.2, `samplepaper.tex:973-976`)**:
+  The source statement pairs the negated splitting `(M_J 2 h, N_J 2 h)` of `-Ah 2 h` with the
   unnegated RHS `+b` while asserting convergence to `x = (Ah 2 h)⁻¹ *ᵥ b`. Because the iteration
   solves `(-Ah 2 h) *ᵥ y = b`, its iterates converge to `-x`, leaving `vecNorm (x_m - x) →
   2 * vecNorm x > 0` whenever `b ≠ 0`. Formalized in `jacobi_converges_counterexample`
@@ -274,7 +273,7 @@ theorem jacobi_iter_convergence_eigenvalue {n : ℕ} (A : Matrix (Fin (n + 1)) (
 
 end GeneralJacobi
 
-/-! ### 2. Negated 1D Dirichlet Laplacian Splitting and `S_mat_J` -/
+/-! ### 2. Negated 1D Dirichlet Laplacian Splitting and `sMatJ` -/
 
 section DirichletLaplacianSplitting
 
@@ -383,24 +382,24 @@ theorem isUnit_jacobiExA1 (n : ℕ) (h : ℝ) (hh : h ≠ 0) : IsUnit (jacobiExA
 theorem A1_invertible (n : ℕ) (h : ℝ) (hh : 0 < h) : IsUnit (jacobiExA1 n h) :=
   isUnit_jacobiExA1 n h hh.ne'
 
-/-- Complexified Jacobi iteration matrix `S_mat_J n h = RtoCMat (-(A1_J n h)⁻¹ * A2_J n h)`
+/-- Complexified Jacobi iteration matrix `sMatJ n h = RtoCMat (-(A1_J n h)⁻¹ * A2_J n h)`
 for the negated 1D finite-difference Dirichlet Laplacian. -/
-noncomputable def S_mat_J (n : ℕ) (h : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
+noncomputable def sMatJ (n : ℕ) (h : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
   RtoCMat (-(jacobiExA1 n h)⁻¹ * jacobiExA2 n h)
 
-/-- Definitional unfolding of `S_mat_J`. -/
+/-- Definitional unfolding of `sMatJ`. -/
 theorem S_mat_J_def (n : ℕ) (h : ℝ) :
-    S_mat_J n h = RtoCMat (-(jacobiExA1 n h)⁻¹ * jacobiExA2 n h) := by rfl
+    sMatJ n h = RtoCMat (-(jacobiExA1 n h)⁻¹ * jacobiExA2 n h) := by rfl
 
-/-- Entrywise formula for `S_mat_J`. -/
+/-- Entrywise formula for `sMatJ`. -/
 @[simp, grind =]
 theorem S_mat_J_apply (n : ℕ) (h : ℝ) (i j : Fin (n + 1)) :
-    S_mat_J n h i j = (((-(jacobiExA1 n h)⁻¹ * jacobiExA2 n h) i j : ℝ) : ℂ) := by
+    sMatJ n h i j = (((-(jacobiExA1 n h)⁻¹ * jacobiExA2 n h) i j : ℝ) : ℂ) := by
   rw [S_mat_J_def, RtoCMat_apply]
 
-/-- Repaired simplification of `S_mat_J` using `-dirichletLaplacian1D (n + 1) h`. -/
+/-- Repaired simplification of `sMatJ` using `-dirichletLaplacian1D (n + 1) h`. -/
 theorem S_mat_simp_repaired (n : ℕ) {h : ℝ} (hh : h ≠ 0) :
-    S_mat_J n h =
+    sMatJ n h =
       RtoCMat (1 - (jacobiExA1 n h)⁻¹ * (-Matrix.dirichletLaplacian1D (n + 1) h)) := by
   have hdiag : ∀ i : Fin (n + 1), ahNeg n h i i ≠ 0 := by
     intro i
@@ -410,17 +409,17 @@ theorem S_mat_simp_repaired (n : ℕ) {h : ℝ} (hh : h ≠ 0) :
   rw [S_mat_J_def, jacobiExA1_def, jacobiExA2_def, jacobiIterMatrix_eq_one_sub (ahNeg n h) hdiag,
     ahNeg_def]
 
-/-- Simplified scaled-Laplacian form `S_mat_J n h = RtoCMat (1 - (h ^ 2 / 2) • L_{n + 1, h})`
+/-- Simplified scaled-Laplacian form `sMatJ n h = RtoCMat (1 - (h ^ 2 / 2) • L_{n + 1, h})`
 for `h ≠ 0`. -/
 theorem S_mat_J_eq_one_sub_smul (n : ℕ) {h : ℝ} (hh : h ≠ 0) :
-    S_mat_J n h = RtoCMat (1 - (h ^ 2 / 2) • Matrix.dirichletLaplacian1D (n + 1) h) := by
+    sMatJ n h = RtoCMat (1 - (h ^ 2 / 2) • Matrix.dirichletLaplacian1D (n + 1) h) := by
   rw [S_mat_simp_repaired n hh, invmx_A1_J n h hh, neg_smul, neg_mul_neg, smul_mul_assoc,
     Matrix.one_mul]
 
-/-- Explicit tridiagonal entry formula for `S_mat_J n h` when `h ≠ 0`: `1 / 2` on the first
+/-- Explicit tridiagonal entry formula for `sMatJ n h` when `h ≠ 0`: `1 / 2` on the first
 sub- and super-diagonals and `0` elsewhere. -/
 theorem S_mat_J_apply_ne_zero (n : ℕ) {h : ℝ} (hh : h ≠ 0) (i j : Fin (n + 1)) :
-    S_mat_J n h i j = if i.1 + 1 = j.1 ∨ j.1 + 1 = i.1 then (1 / 2 : ℂ) else 0 := by
+    sMatJ n h i j = if i.1 + 1 = j.1 ∨ j.1 + 1 = i.1 then (1 / 2 : ℂ) else 0 := by
   rw [S_mat_J_eq_one_sub_smul n hh, RtoCMat_apply, Matrix.sub_apply, Matrix.one_apply,
     Matrix.smul_apply, Matrix.dirichletLaplacian1D_apply, Matrix.poissonTridiag_apply, smul_eq_mul]
   have hh2 : h ^ 2 ≠ 0 := pow_ne_zero 2 hh
@@ -440,18 +439,18 @@ theorem S_mat_J_apply_ne_zero (n : ℕ) {h : ℝ} (hh : h ≠ 0) (i j : Fin (n +
     · simp
 
 /-- Simplified negated-Laplacian form
-`S_mat_J n h = RtoCMat (1 + (h ^ 2 / 2) • (-L_{n + 1, h}))` for `h ≠ 0`. -/
+`sMatJ n h = RtoCMat (1 + (h ^ 2 / 2) • (-L_{n + 1, h}))` for `h ≠ 0`. -/
 theorem S_mat_J_eq_one_add_smul_neg (n : ℕ) {h : ℝ} (hh : h ≠ 0) :
-    S_mat_J n h = RtoCMat (1 + (h ^ 2 / 2) • (-Matrix.dirichletLaplacian1D (n + 1) h)) := by
+    sMatJ n h = RtoCMat (1 + (h ^ 2 / 2) • (-Matrix.dirichletLaplacian1D (n + 1) h)) := by
   rw [S_mat_J_eq_one_sub_smul n hh, smul_neg, sub_eq_add_neg]
 
 /-- Entry `(0, 0)` witness for the sign mismatch in the unnegated form of `S_mat_simp`:
-for every `n : ℕ` and `h ≠ 0`, `S_mat_J n h` differs from
+for every `n : ℕ` and `h ≠ 0`, `sMatJ n h` differs from
 `RtoCMat (1 - (jacobiExA1 n h)⁻¹ * Matrix.dirichletLaplacian1D (n + 1) h)` at `(0, 0)`. -/
 theorem not_S_mat_simp_literal (n : ℕ) {h : ℝ} (hh : h ≠ 0) :
-    S_mat_J n h ≠
+    sMatJ n h ≠
       RtoCMat (1 - (jacobiExA1 n h)⁻¹ * Matrix.dirichletLaplacian1D (n + 1) h) := by
-  have hlhs : (S_mat_J n h) 0 0 = 0 := by
+  have hlhs : (sMatJ n h) 0 0 = 0 := by
     rw [S_mat_J_apply_ne_zero n hh 0 0]
     simp
   have hrhs :
@@ -470,13 +469,13 @@ theorem not_S_mat_simp_literal (n : ℕ) {h : ℝ} (hh : h ≠ 0) :
   norm_num at h00
 
 /-- Concrete `n = 2`, `h = 1` counterexample falsifying the literal unnegated `S_mat_simp`
-identity: `(S_mat_J 2 1) 0 0 = 0`, whereas the unnegated expression has `(0, 0)` entry `2`. -/
+identity: `(sMatJ 2 1) 0 0 = 0`, whereas the unnegated expression has `(0, 0)` entry `2`. -/
 theorem S_mat_simp_counterexample :
-    (S_mat_J 2 1) 0 0 = 0 ∧
+    (sMatJ 2 1) 0 0 = 0 ∧
       RtoCMat (1 - (jacobiExA1 2 1)⁻¹ * Matrix.dirichletLaplacian1D 3 1) 0 0 = 2 ∧
-      S_mat_J 2 1 ≠
+      sMatJ 2 1 ≠
         RtoCMat (1 - (jacobiExA1 2 1)⁻¹ * Matrix.dirichletLaplacian1D 3 1) := by
-  have hlhs : (S_mat_J 2 1) 0 0 = 0 := by
+  have hlhs : (sMatJ 2 1) 0 0 = 0 := by
     rw [S_mat_J_apply_ne_zero 2 one_ne_zero 0 0]
     simp
   have hrhs :
@@ -490,7 +489,7 @@ theorem S_mat_simp_counterexample :
 
 end DirichletLaplacianSplitting
 
-/-! ### 3. Spectral Analysis of `S_mat_J` and Elimination of `Hypothesis Lambda_eq` -/
+/-! ### 3. Spectral Analysis of `sMatJ` and Elimination of `Hypothesis Lambda_eq` -/
 
 section SpectralAnalysis
 
@@ -504,7 +503,7 @@ theorem lambdaAh_def (m n : ℕ) (h : ℝ) :
     lambdaAh m n h =
       -(2 / h ^ 2) * (1 - Real.cos (((m + 1 : ℝ) * Real.pi) / ((n : ℝ) + 2))) := by rfl
 
-/-- Tridiagonal eigenvalue formula `lambdaJ m n h` for `S_mat_J n h` with diagonal entry
+/-- Tridiagonal eigenvalue formula `lambdaJ m n h` for `sMatJ n h` with diagonal entry
 `1 + (h² / 2) * (-2 / h²)` and off-diagonal entries `(h² / 2) * (1 / h²)`. -/
 noncomputable def lambdaJ (m n : ℕ) (h : ℝ) : ℂ :=
   ((1 + (h ^ 2 / 2) * (-(2 / h ^ 2)) +
@@ -568,10 +567,10 @@ theorem eig_less_than_1 {n : ℕ} (i : Fin (n + 1)) (h : ℝ) (hh : 0 < h) :
     cMod (lambdaJ i.1 n h) < 1 :=
   eig_less_than_1_all i hh.ne'
 
-/-- Exact DST-I similarity relating `S_mat_J n h` to `Matrix.diagonal (fun i ↦ lambdaJ i.1 n h)`
+/-- Exact DST-I similarity relating `sMatJ n h` to `Matrix.diagonal (fun i ↦ lambdaJ i.1 n h)`
 for every `h ≠ 0`. -/
 theorem S_mat_J_isSimilar_diagonal {n : ℕ} {h : ℝ} (hh : h ≠ 0) :
-    Matrix.IsSimilar (Matrix.diagonal (fun i : Fin (n + 1) ↦ lambdaJ i.1 n h)) (S_mat_J n h) := by
+    Matrix.IsSimilar (Matrix.diagonal (fun i : Fin (n + 1) ↦ lambdaJ i.1 n h)) (sMatJ n h) := by
   let Q : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ := Matrix.dstOneMatrix (n + 1)
   let d : Fin (n + 1) → ℝ := fun i ↦ Real.cos (((i.1 + 1 : ℝ) * Real.pi) / ((n : ℝ) + 2))
   have hQQ : Q * Q = 1 := Matrix.dstOneMatrix_mul_self (n + 1)
@@ -600,7 +599,7 @@ theorem S_mat_J_isSimilar_diagonal {n : ℕ} {h : ℝ} (hh : h ≠ 0) :
       mul_smul_comm, smul_mul_assoc]
   have hS_eq :
       RtoCMat Q * Matrix.diagonal (fun i : Fin (n + 1) ↦ lambdaJ i.1 n h) * RtoCMat Q =
-        S_mat_J n h := by
+        sMatJ n h := by
     have hd : Matrix.diagonal (fun i : Fin (n + 1) ↦ lambdaJ i.1 n h) =
         RtoCMat (Matrix.diagonal d) := by
       rw [rToCMat_diagonal]
@@ -615,10 +614,10 @@ theorem S_mat_J_isSimilar_diagonal {n : ℕ} {h : ℝ} (hh : h ≠ 0) :
   exact ⟨QC, hS_eq⟩
 
 /-- Direct discrete sine eigenvector identity:
-`S_mat_J n h *ᵥ RtoCVec (Matrix.discreteSineMode (n + 1) i) =
+`sMatJ n h *ᵥ RtoCVec (Matrix.discreteSineMode (n + 1) i) =
 lambdaJ i.1 n h • RtoCVec (Matrix.discreteSineMode (n + 1) i)` for `h ≠ 0`. -/
 theorem S_mat_J_mulVec_discreteSineMode {n : ℕ} {h : ℝ} (hh : h ≠ 0) (i : Fin (n + 1)) :
-    S_mat_J n h *ᵥ RtoCVec (Matrix.discreteSineMode (n + 1) i) =
+    sMatJ n h *ᵥ RtoCVec (Matrix.discreteSineMode (n + 1) i) =
       lambdaJ i.1 n h • RtoCVec (Matrix.discreteSineMode (n + 1) i) := by
   rw [S_mat_J_eq_one_sub_smul n hh, ← RtoCVec_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec,
     Matrix.smul_mulVec]
@@ -638,38 +637,47 @@ theorem S_mat_J_mulVec_discreteSineMode {n : ℕ} {h : ℝ} (hh : h ≠ 0) (i : 
   field_simp
   ring
 
-/-- Complete spectral characterization of `S_mat_J n h` for `h ≠ 0`, eliminating `Hypothesis
-Lambda_eq`: `μ : ℂ` is an eigenvalue of `(S_mat_J n h).mulVecLin` if and only if
+/-- Complete spectral characterization of `sMatJ n h` for `h ≠ 0`, eliminating `Hypothesis
+Lambda_eq`: `μ : ℂ` is an eigenvalue of `(sMatJ n h).mulVecLin` if and only if
 `μ = lambdaJ i.1 n h` for some `i : Fin (n + 1)`. -/
 theorem hasEigenvalue_S_mat_J_iff {n : ℕ} {h : ℝ} (hh : h ≠ 0) (μ : ℂ) :
-    Module.End.HasEigenvalue (S_mat_J n h).mulVecLin μ ↔
+    Module.End.HasEigenvalue (sMatJ n h).mulVecLin μ ↔
       ∃ i : Fin (n + 1), μ = lambdaJ i.1 n h := by
   rw [← (S_mat_J_isSimilar_diagonal hh).hasEigenvalue_iff μ]
   exact hasEigenvalue_diagonal_iff (fun i : Fin (n + 1) ↦ lambdaJ i.1 n h) μ
 
-/-- Every `lambdaJ i.1 n h` is an eigenvalue of `(S_mat_J n h).mulVecLin` for `0 < h`. -/
+/-- Every `lambdaJ i.1 n h` is an eigenvalue of `(sMatJ n h).mulVecLin` for `0 < h`. -/
 theorem lambda_J_is_an_eigenvalue_general {n : ℕ} (h : ℝ) (hh : 0 < h) (i : Fin (n + 1)) :
-    Module.End.HasEigenvalue (S_mat_J n h).mulVecLin (lambdaJ i.1 n h) :=
+    Module.End.HasEigenvalue (sMatJ n h).mulVecLin (lambdaJ i.1 n h) :=
   (hasEigenvalue_S_mat_J_iff hh.ne' (lambdaJ i.1 n h)).mpr ⟨i, rfl⟩
 
 /-- `3 × 3` specialization of `lambda_J_is_an_eigenvalue_general`: every `lambdaJ i.1 2 h` is an
-eigenvalue of `(S_mat_J 2 h).mulVecLin` for `0 < h`. -/
+eigenvalue of `(sMatJ 2 h).mulVecLin` for `0 < h`. -/
 theorem lambda_J_is_an_eigenvalue (h : ℝ) (hh : 0 < h) (i : Fin 3) :
-    Module.End.HasEigenvalue (S_mat_J 2 h).mulVecLin (lambdaJ i.1 2 h) :=
+    Module.End.HasEigenvalue (sMatJ 2 h).mulVecLin (lambdaJ i.1 2 h) :=
   lambda_J_is_an_eigenvalue_general h hh i
 
-/-- The spectral radius of `S_mat_J n h` is strictly less than `1` for every `n : ℕ` and
+/-- The spectral radius of `sMatJ n h` is strictly less than `1` for every `n : ℕ` and
 `h ≠ 0`. -/
 theorem spectralRadius_S_mat_J_lt_one {n : ℕ} {h : ℝ} (hh : h ≠ 0) :
-    spectralRadius ℂ (S_mat_J n h) < 1 := by
+    spectralRadius ℂ (sMatJ n h) < 1 := by
   rw [spectralRadius_lt_one_iff_forall_hasEigenvalue]
+  intro μ hμ
+  obtain ⟨i, rfl⟩ := (hasEigenvalue_S_mat_J_iff hh μ).mp hμ
+  exact eig_less_than_1_all i hh
+
+/-- Every Jordan-diagonal entry `lambda (sMatJ n h) i` has modulus strictly less than `1` for
+every `n : ℕ` and `h ≠ 0`. -/
+theorem forall_cMod_lambda_S_mat_J_lt_one {n : ℕ} {h : ℝ} (hh : h ≠ 0) :
+    ∀ i : Fin (n + 1), cMod (lambda (sMatJ n h) i) < 1 := by
+  rw [forall_cMod_lambda_lt_one_iff]
   intro μ hμ
   obtain ⟨i, rfl⟩ := (hasEigenvalue_S_mat_J_iff hh μ).mp hμ
   exact eig_less_than_1_all i hh
 
 end SpectralAnalysis
 
-/-! ### 4. Convergence of Jacobi Iteration on the 1D Dirichlet Laplacian and Erratum 3 -/
+/-! ### 4. Convergence of Jacobi Iteration on the 1D Dirichlet Laplacian -/
 
 section ConvergenceAndWitnesses
 
@@ -679,7 +687,7 @@ private lemma ahNeg_isUnit {n : ℕ} {h : ℝ} (hh : h ≠ 0) : IsUnit (ahNeg n 
 
 private lemma rToCMat_one_sub_jacobiA1_inv_mul_dirichletLaplacian1D (n : ℕ) {h : ℝ} (hh : h ≠ 0) :
     RtoCMat (1 - (jacobiA1 (Matrix.dirichletLaplacian1D (n + 1) h))⁻¹ *
-        Matrix.dirichletLaplacian1D (n + 1) h) = S_mat_J n h := by
+        Matrix.dirichletLaplacian1D (n + 1) h) = sMatJ n h := by
   let A := Matrix.dirichletLaplacian1D (n + 1) h
   have hA1 : jacobiA1 A = -jacobiExA1 n h := by
     ext i j
@@ -715,7 +723,7 @@ theorem jacobi_converges_neg_rhs_general {n : ℕ} (b : Fin (n + 1) → ℝ) (h 
     hneg_unit hA1 hsplit).mp ?_ x0
   · simpa only [hx_eq] using hconv
   · intro μ hμ
-    have hS : RtoCMat (-((jacobiExA1 n h)⁻¹ * jacobiExA2 n h)) = S_mat_J n h := by
+    have hS : RtoCMat (-((jacobiExA1 n h)⁻¹ * jacobiExA2 n h)) = sMatJ n h := by
       rw [← neg_mul, S_mat_J_def]
     rw [hS] at hμ
     obtain ⟨i, rfl⟩ := (hasEigenvalue_S_mat_J_iff hh.ne' μ).mp hμ

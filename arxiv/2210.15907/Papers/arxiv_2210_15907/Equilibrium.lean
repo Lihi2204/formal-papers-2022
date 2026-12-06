@@ -26,7 +26,7 @@ Jalota, Lazarus, Bayen, and Pavone (`arXiv:2210.15907v1`):
 - Fractional-knapsack reduction (`userFlowOfExpress`, `isOptimalEligible_iff_knapsack`) and
   canonical greedy solution `greedyEligibleFlow` via `Optimization.greedyFractionalKnapsack`.
 - Exact KKT threshold characterization (`isOptimalEligible_iff_threshold`) for all `τ ≥ 0, B ≥ 0`
-  and Lemma 1 (`\label{lem:optEligible}`, `isOptimalEligible_iff_bangPerBuck`,
+  and Lemma 1 (`isOptimalEligible_iff_bangPerBuck`,
   `optEligible_bangPerBuck_order`) under positive tolls.
 - Lemma 2: variational inequality characterization of CBCP
   equilibria via `cbcpVIOperator` and `GameTheory.IsVariationalInequalitySol`
@@ -56,11 +56,10 @@ Jalota, Lazarus, Bayen, and Pavone (`arXiv:2210.15907v1`):
 
 Corresponds to `Jalota.ea.Arxiv_Oct27_2022.tex` (`\arxivtrue`):
 
-- Lemma 1 (`\label{lem:optEligible}`, Appendix C.1 `\label{apdx:OptEligiblePf}`):
+- Lemma 1 (Section 3.2, Appendix C.1):
   `isOptimalEligible_iff_threshold`, `isOptimalEligible_iff_bangPerBuck`,
   `optEligible_bangPerBuck_order`, `greedyEligibleFlow_optimal`.
-- Lemma 2 (`\label{lem:variationalinequality}`, inequality `(3)` `\label{eq:variationalIneq}`,
-  Appendix C.2 `\label{apdx:mainVariationalIneqPf}`):
+- Lemma 2 (Section 4.1, inequality `(3)`, Appendix C.2):
   `isCBCPEquilibrium_iff_viSum`, `isCBCPEquilibrium_iff_isVariationalInequalitySol`.
 - Lemma 3 and Theorem 1:
   `exists_cbcpVI_sol`, `exists_isCBCPEquilibrium`.
@@ -72,7 +71,7 @@ None. (Lemma 3 and Theorem 1 generalize to arbitrary tolls `τ : Fin T → ℝ` 
 latencies on `Set.Ici 0` without assuming monotonicity or convexity.)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_15907
 
@@ -90,17 +89,17 @@ def userFlowOfExpress {T : ℕ} (b : Fin T → ℝ) : UserFlow T :=
 /-- Definitional equality for `userFlowOfExpress`. -/
 theorem userFlowOfExpress_def {T : ℕ} (b : Fin T → ℝ) :
     userFlowOfExpress b =
-      WithLp.toLp 2 (fun p : Fin T × Fin 2 ↦ if p.2 = 0 then b p.1 else 1 - b p.1) := rfl
+      WithLp.toLp 2 (fun p : Fin T × Fin 2 ↦ if p.2 = 0 then b p.1 else 1 - b p.1) := by rfl
 
 /-- Evaluation of `userFlowOfExpress` on the express lane (`e = 0`). -/
 @[simp, grind =]
 theorem userFlowOfExpress_zero {T : ℕ} (b : Fin T → ℝ) (t : Fin T) :
-    userFlowOfExpress b (t, 0) = b t := rfl
+    userFlowOfExpress b (t, 0) = b t := by rfl
 
 /-- Evaluation of `userFlowOfExpress` on the general-purpose lanes (`e = 1`). -/
 @[simp, grind =]
 theorem userFlowOfExpress_one {T : ℕ} (b : Fin T → ℝ) (t : Fin T) :
-    userFlowOfExpress b (t, 1) = 1 - b t := rfl
+    userFlowOfExpress b (t, 1) = 1 - b t := by rfl
 
 /-- Characterization of `userFlowOfExpress b ∈ eligibleGroupSet τ B` via bounded fractional
 knapsack feasibility. -/
@@ -129,7 +128,7 @@ theorem userFlowOfExpress_eq_self {T : ℕ} {z : UserFlow T}
   · rw [he]
   · have h1 : e = 1 := by omega
     rw [h1]
-    linarith [hz.2 t]
+    linarith [(mem_ineligibleGroupSet_iff.mp hz).2 t]
 
 private lemma eligibleCost_eq_sub_savings {GE GI : Type*} {T : ℕ}
     (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (x : EdgeFlow T) (g : GE)
@@ -140,7 +139,7 @@ private lemma eligibleCost_eq_sub_savings {GE GI : Type*} {T : ℕ}
   rw [eligibleCost_def, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   rw [Fin.sum_univ_two]
-  have hz1 : z (t, 1) = 1 - z (t, 0) := by linarith [hz.2 t]
+  have hz1 : z (t, 1) = 1 - z (t, 0) := by linarith [(mem_ineligibleGroupSet_iff.mp hz).2 t]
   rw [hz1]
   ring
 
@@ -161,18 +160,23 @@ private lemma isOptimalEligible_iff_knapsack {GE GI : Type*} {T : ℕ}
     have hz' : userFlowOfExpress b' ∈ eligibleGroupSet τ B :=
       userFlowOfExpress_mem_eligibleGroupSet_iff.mpr hb'
     have hle := hmin (userFlowOfExpress b') hz'
-    rw [eligibleCost_eq_sub_savings v l x g hz.1,
-      eligibleCost_eq_sub_savings v l x g hz'.1] at hle
+    rw [eligibleCost_eq_sub_savings v l x g
+        (mem_ineligibleGroupSet_iff.mpr (mem_eligibleGroupSet_iff.mp hz).1),
+      eligibleCost_eq_sub_savings v l x g
+        (mem_ineligibleGroupSet_iff.mpr (mem_eligibleGroupSet_iff.mp hz').1)] at hle
     simp only [userFlowOfExpress_zero] at hle
     linarith
   · intro hmax z' hz'
+    have hzin : z' ∈ ineligibleGroupSet T :=
+      mem_ineligibleGroupSet_iff.mpr (mem_eligibleGroupSet_iff.mp hz').1
     have hb' : Optimization.IsFracKnapsackFeasible Finset.univ τ (fun _ ↦ 1) B
         (fun t ↦ z' (t, 0)) := by
       have := hz'
-      rwa [← userFlowOfExpress_eq_self hz'.1, userFlowOfExpress_mem_eligibleGroupSet_iff] at this
+      rwa [← userFlowOfExpress_eq_self hzin, userFlowOfExpress_mem_eligibleGroupSet_iff] at this
     have hle := hmax (fun t ↦ z' (t, 0)) hb'
-    rw [eligibleCost_eq_sub_savings v l x g hz.1,
-      eligibleCost_eq_sub_savings v l x g hz'.1]
+    rw [eligibleCost_eq_sub_savings v l x g
+        (mem_ineligibleGroupSet_iff.mpr (mem_eligibleGroupSet_iff.mp hz).1),
+      eligibleCost_eq_sub_savings v l x g hzin]
     linarith
 
 /-- Canonical greedy express-lane allocation for eligible group `g : GE` built via
@@ -191,7 +195,7 @@ theorem greedyEligibleFlow_def {GE GI : Type*} {T : ℕ}
     greedyEligibleFlow v l τ B x g =
       userFlowOfExpress
         (Optimization.greedyFractionalKnapsack Finset.univ
-          (fun t ↦ v t (.inl g) * (l 1 (x (1, t)) - l 0 (x (0, t)))) τ (fun _ ↦ 1) B) := rfl
+          (fun t ↦ v t (.inl g) * (l 1 (x (1, t)) - l 0 (x (0, t)))) τ (fun _ ↦ 1) B) := by rfl
 
 /-- Optimality of `greedyEligibleFlow` for the eligible user linear program whenever all tolls are
 positive and `0 ≤ B`. -/
@@ -226,10 +230,12 @@ theorem isOptimalEligible_iff_threshold {GE GI : Type*} {T : ℕ}
   let sav : Fin T → ℝ := fun t ↦ v t (.inl g) * (l 1 (x (1, t)) - l 0 (x (0, t)))
   rw [isOptimalEligible_iff_knapsack]
   refine and_congr_right fun hz ↦ ?_
+  have hzin : z ∈ ineligibleGroupSet T :=
+    mem_ineligibleGroupSet_iff.mpr (mem_eligibleGroupSet_iff.mp hz).1
   have hb_feas : Optimization.IsFracKnapsackFeasible Finset.univ τ (fun _ ↦ 1) B
       (fun t ↦ z (t, 0)) := by
     have := hz
-    rwa [← userFlowOfExpress_eq_self hz.1, userFlowOfExpress_mem_eligibleGroupSet_iff] at this
+    rwa [← userFlowOfExpress_eq_self hzin, userFlowOfExpress_mem_eligibleGroupSet_iff] at this
   constructor
   · intro hopt
     let sPos : Finset (Fin T) := Finset.univ.filter (fun t ↦ 0 < τ t)
@@ -446,11 +452,13 @@ theorem isOptimalEligible_iff_bangPerBuck {GE GI : Type*} {T : ℕ}
   have h1 : (∀ t, 0 < z (t, 0) →
       μ * τ t ≤ v t (.inl g) * (l 1 (x (1, t)) - l 0 (x (0, t)))) ↔
       (∀ t, 0 < z (t, 0) → μ ≤ travelBangPerBuck v l τ x t g) :=
-    forall_congr' fun t ↦ imp_congr_right fun _ ↦ (le_div_iff₀ (hτ t)).symm
+    forall_congr' fun t ↦ imp_congr_right fun _ ↦ by
+      rw [travelBangPerBuck_def]; exact (le_div_iff₀ (hτ t)).symm
   have h2 : (∀ t, z (t, 0) < 1 →
       v t (.inl g) * (l 1 (x (1, t)) - l 0 (x (0, t))) ≤ μ * τ t) ↔
       (∀ t, z (t, 0) < 1 → travelBangPerBuck v l τ x t g ≤ μ) :=
-    forall_congr' fun t ↦ imp_congr_right fun _ ↦ (div_le_iff₀ (hτ t)).symm
+    forall_congr' fun t ↦ imp_congr_right fun _ ↦ by
+      rw [travelBangPerBuck_def]; exact (div_le_iff₀ (hτ t)).symm
   rw [h1, h2]
 
 /-- Descending-order bang-per-buck optimality and budget saturation: if `z` is optimal for the
@@ -499,7 +507,7 @@ theorem cbcpVIOperator_def {GE GI : Type*} [Fintype GE] [Fintype GI] {T : ℕ}
       | .inl g => v p.2.1 (.inl g) * l p.2.2 (edgeFlow y (p.2.2, p.2.1))
       | .inr g =>
           v p.2.1 (.inr g) * l p.2.2 (edgeFlow y (p.2.2, p.2.1)) +
-            (if p.2.2 = 0 then τ p.2.1 else 0)) := rfl
+            (if p.2.2 = 0 then τ p.2.1 else 0)) := by rfl
 
 private lemma inner_cbcpVIOperator_eq {GE GI : Type*} [Fintype GE] [Fintype GI] {T : ℕ}
     (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (τ : Fin T → ℝ)
@@ -571,7 +579,7 @@ theorem isCBCPEquilibrium_iff_isVariationalInequalitySol {GE GI : Type*} [Fintyp
     rw [PiLp.inner_apply, Fintype.sum_prod_type]
     simp only [PiLp.sub_apply, GameTheory.blockSlice_apply, RCLike.inner_apply, conj_trivial,
       cbcpVIOperator_def, eligibleCost_def, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun e _ ↦ by dsimp; ring
+    refine Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun e _ ↦ by ring
   have hIN : ∀ (g : GI) (w : UserFlow T),
       inner ℝ (GameTheory.blockSlice (cbcpVIOperator v l τ yStar) (.inr g))
         (w - GameTheory.blockSlice yStar (.inr g)) =
@@ -581,25 +589,34 @@ theorem isCBCPEquilibrium_iff_isVariationalInequalitySol {GE GI : Type*} [Fintyp
     rw [PiLp.inner_apply, Fintype.sum_prod_type]
     simp only [PiLp.sub_apply, GameTheory.blockSlice_apply, RCLike.inner_apply, conj_trivial,
       cbcpVIOperator_def, ineligibleCost_def, ineligibleEdgeCost_def, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun e _ ↦ by dsimp; ring
+    refine Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun e _ ↦ by ring
   constructor
   · rintro ⟨hy, hI, hE⟩ i
     cases i with
     | inl g =>
-      refine ⟨(hE g).1, fun w hw ↦ ?_⟩
+      have hEg := isOptimalEligible_iff.mp (hE g)
+      rw [groupFeasibleSet_inl]
+      refine ⟨hEg.1, fun w hw ↦ ?_⟩
       rw [hEL g w, sub_nonneg]
-      exact isMinOn_iff.mp (hE g).2 w hw
+      exact isMinOn_iff.mp hEg.2 w hw
     | inr g =>
-      refine ⟨(hI g).1, fun w hw ↦ ?_⟩
+      have hIg := isOptimalIneligible_iff.mp (hI g)
+      rw [groupFeasibleSet_inr]
+      refine ⟨hIg.1, fun w hw ↦ ?_⟩
       rw [hIN g w, sub_nonneg]
-      exact isMinOn_iff.mp (hI g).2 w hw
+      exact isMinOn_iff.mp hIg.2 w hw
   · intro hvi
-    refine ⟨fun i ↦ (hvi i).1, fun g ↦ ⟨(hvi (.inr g)).1, isMinOn_iff.mpr fun w hw ↦ ?_⟩,
-        fun g ↦ ⟨(hvi (.inl g)).1, isMinOn_iff.mpr fun w hw ↦ ?_⟩⟩
-    · have h := (hvi (.inr g)).2 w hw
+    refine ⟨fun i ↦ (hvi i).1,
+        fun g ↦ isOptimalIneligible_iff.mpr
+          ⟨(groupFeasibleSet_inr GE GI τ B g) ▸ (hvi (.inr g)).1,
+            isMinOn_iff.mpr fun w hw ↦ ?_⟩,
+        fun g ↦ isOptimalEligible_iff.mpr
+          ⟨(groupFeasibleSet_inl GE GI τ B g) ▸ (hvi (.inl g)).1,
+            isMinOn_iff.mpr fun w hw ↦ ?_⟩⟩
+    · have h := (hvi (.inr g)).2 w (by rwa [groupFeasibleSet_inr])
       rw [hIN g w, sub_nonneg] at h
       exact h
-    · have h := (hvi (.inl g)).2 w hw
+    · have h := (hvi (.inl g)).2 w (by rwa [groupFeasibleSet_inl])
       rw [hEL g w, sub_nonneg] at h
       exact h
 
@@ -666,11 +683,12 @@ theorem cbcp_nonunique_witness :
       (∀ t e, edgeFlow y (e, t) = 1) → y ∈ feasibleFlows (Fin 2) Empty τ 1 →
       IsCBCPEquilibrium v l τ 1 y := by
     intro y hedge hy
+    rw [isCBCPEquilibrium_def]
     refine ⟨hy, fun g ↦ Empty.elim g, fun g ↦ ?_⟩
     rw [isOptimalEligible_iff_threshold (fun _ ↦ zero_le_one) zero_le_one]
     have hmem : GameTheory.blockSlice y (.inl g) ∈ eligibleGroupSet τ 1 := by
       rw [feasibleFlows_def, GameTheory.mem_blockProductSet_iff] at hy
-      exact hy (.inl g)
+      simpa only [groupFeasibleSet_inl] using hy (.inl g)
     refine ⟨hmem, 0, le_rfl, by ring, fun t _ ↦ ?_, fun t _ ↦ ?_⟩
     · simp [v, l, hedge t 0, hedge t 1]
     · simp [v, l, hedge t 0, hedge t 1]

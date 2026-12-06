@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Ivan Oseledets,
-   "Spectral Neural Operators", arXiv:2205.10573 (v1), https://arxiv.org/abs/2205.10573.
+   "Spectral Neural Operators", arXiv:2205.10573 (v2), https://arxiv.org/abs/2205.10573.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 
 Main spectral aliasing theorem and refined-grid extension
 (`E_a(f, σ, k)`) from Section 3.1 and Appendix A of
-Vladimir Fanaskov and Ivan Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v1`):
+Vladimir Fanaskov and Ivan Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v2`):
 
 1. **Geometric half-energy & Parseval tail sum**: `integral_relu_cos_pi_mul_sq`,
    `integral_relu_cos_pi_mul_sq_eq_half`, `integral_relu_eval_T_sq_measureT`, and
@@ -62,16 +62,16 @@ Vladimir Fanaskov and Ivan Oseledets, *Spectral Neural Operators* (`arXiv:2205.1
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2205.10573v1`):
-* Section 3.1, `\label{theorem:aliasing_and_relu}` (Eq. (2), lines 158–164):
+In `main.tex` (`arXiv:2205.10573v2`):
+* Section 3.1, Theorem 1 (Eq. (2), lines 160–166):
   `fourierAliasingError_cos_relu`, `chebyshevAliasingError_T_relu`, `aliasing_and_relu`,
   `relu_aliasing_constant_bounds`, `fourierAliasingError_cos_relu_zero`,
   `chebyshevAliasingError_T_relu_zero`.
-* Appendix A, `\label{aliasing_error_p}` and Eq. (17)
-  (lines 413–422): `fourierAliasingError_cos_relu_eq_coeff_ratio`,
+* Appendix A, Eq. (14) and Eq. (15)
+  (lines 415–423): `fourierAliasingError_cos_relu_eq_coeff_ratio`,
   `chebyshevAliasingError_T_relu_eq_coeff_ratio`, `integral_relu_cos_pi_mul_sq`,
   `tsum_reluChebyshevCoeff_sq_from_two`.
-* Appendix A, Eq. (18) (lines 424–428): `fourierAliasingErrorRefined_cos_relu`,
+* Appendix A, Eq. (16) (lines 427–430): `fourierAliasingErrorRefined_cos_relu`,
   `chebyshevAliasingErrorRefined_T_relu`, `antitoneOn_fourierAliasingErrorRefined_cos_relu`,
   `antitoneOn_chebyshevAliasingErrorRefined_T_relu`,
   `tendsto_fourierAliasingErrorRefined_cos_relu`,
@@ -80,12 +80,12 @@ In `main.tex` (`arXiv:2205.10573v1`):
 ## Formalization Notes
 
 None. Note that `0 < N` is a standard standing hypothesis for a nontrivial frequency band `N` in
-`\label{theorem:aliasing_and_relu}`: at `N = 0` both `cos(π · 0 · x) = 1` and `T_0(x) = 1` are
+Theorem 1 (`main.tex` lines 160–166): at `N = 0` both `cos(π · 0 · x) = 1` and `T_0(x) = 1` are
 constant, `relu(1) = 1` has zero energy above mode `0`, and both relative aliasing errors vanish
 (`fourierAliasingError_cos_relu_zero`, `chebyshevAliasingError_T_relu_zero`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_10573
 

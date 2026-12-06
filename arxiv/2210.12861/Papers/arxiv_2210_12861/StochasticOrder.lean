@@ -11,48 +11,57 @@ module
 -/
 
 public import Papers.arxiv_2210_12861.Defs
+public import Mathlib.Probability.ProductMeasure
 
 import Mathlib.Probability.Independence.InfinitePi
+import Papers.arxiv_2210_12861.GeoExpGamma
 
 /-!
 # Uniform Coupling, Stochastic Dominance, and DKLR Interval Tail Bounds
 
 Formalizes the uniform coupling of Bernoulli counts, hitting-time distribution `NegBin(k, p)`,
-Theorem 2.1 (stochastic dominance of shifted negative binomial laws in `p`), and interval and
-partition relative-error tail bounds for the `DKLR` estimator in Section 2 of Mark Huber,
-*Tight relative estimation in the mean of Bernoulli random variables* (`arXiv:2210.12861v1`).
+Theorem 2.1 (stochastic dominance of shifted negative binomial laws in `p`), strong Markov
+shifted-stream independence, and interval and partition relative-error tail bounds (both `IsRas`
+and `IsStoppingTimeRas`) for the `DKLR` estimator in Section 2 of Mark Huber, *Tight relative
+estimation in the mean of Bernoulli random variables* (`arXiv:2210.12861v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.12861».uniformBernoulliCount_zero`,
-  `Papers.«arxiv-2210.12861».uniformBernoulliCount_succ`,
-  `Papers.«arxiv-2210.12861».uniformBernoulliCount_mono_t`,
-  `Papers.«arxiv-2210.12861».uniformBernoulliCount_mono_p`,
-  `Papers.«arxiv-2210.12861».uniformBernoulliCount_le`: basic counting identities and
+* `Papers.arxiv_2210_12861.uniformBernoulliCount_zero`,
+  `Papers.arxiv_2210_12861.uniformBernoulliCount_succ`,
+  `Papers.arxiv_2210_12861.uniformBernoulliCount_mono_t`,
+  `Papers.arxiv_2210_12861.uniformBernoulliCount_mono_p`,
+  `Papers.arxiv_2210_12861.uniformBernoulliCount_le`: basic counting identities and
   monotonicity properties of coupled uniform Bernoulli counts.
-* `Papers.«arxiv-2210.12861».uniformHittingTime_le_iff`,
-  `Papers.«arxiv-2210.12861».uniformHittingTime_anti_p`,
-  `Papers.«arxiv-2210.12861».uniformHittingTime_eq_add_iff`: characterization and pointwise
+* `Papers.arxiv_2210_12861.uniformHittingTime_le_iff`,
+  `Papers.arxiv_2210_12861.uniformHittingTime_anti_p`,
+  `Papers.arxiv_2210_12861.uniformHittingTime_eq_add_iff`: characterization and pointwise
   anti-monotonicity `T_k(p') ≤ T_k(p)` for `p ≤ p'`.
-* `Papers.«arxiv-2210.12861».hasLaw_uniformHittingTime_shiftedNegBin`: the `k`-th success hitting
+* `Papers.arxiv_2210_12861.hasLaw_uniformHittingTime_shiftedNegBin`: the `k`-th success hitting
   time `T_k(p)` of iid `Unif([0, 1])` uniforms has law `NegBin(k, p)`
   (`shiftedNegBinMeasure k p`).
-* `Papers.«arxiv-2210.12861».shiftedNegBin_stochastic_order`,
-  `Papers.«arxiv-2210.12861».shiftedNegBin_lt_le`,
-  `Papers.«arxiv-2210.12861».shiftedNegBin_gt_ge`: Theorem 2.1 — if `p ≤ p'`, then
+* `Papers.arxiv_2210_12861.shiftedNegBin_stochastic_order`,
+  `Papers.arxiv_2210_12861.shiftedNegBin_lt_le`,
+  `Papers.arxiv_2210_12861.shiftedNegBin_gt_ge`: Theorem 2.1 — if `p ≤ p'`, then
   `ℙ(T_k(p) ≤ a) ≤ ℙ(T_k(p') ≤ a)` and strict/upper-tail monotonicity corollaries.
-* `Papers.«arxiv-2210.12861».dklr_upper_tail_bound`,
-  `Papers.«arxiv-2210.12861».dklr_lower_tail_bound`,
-  `Papers.«arxiv-2210.12861».dklr_interval_isRas`,
-  `Papers.«arxiv-2210.12861».dklr_partition_isRas`: interval and partition `(ε, δ)`-ras
-  guarantees for `find_k`.
+* `Papers.arxiv_2210_12861.measurable_shiftedStream`,
+  `Papers.arxiv_2210_12861.strongMarkov_shiftedStream`,
+  `Papers.arxiv_2210_12861.dklr_upper_tail_bound`,
+  `Papers.arxiv_2210_12861.dklr_lower_tail_bound`,
+  `Papers.arxiv_2210_12861.dklr_interval_isRas`,
+  `Papers.arxiv_2210_12861.dklr_partition_isRas`,
+  `Papers.arxiv_2210_12861.dklr_interval_isStoppingTimeRas`,
+  `Papers.arxiv_2210_12861.dklr_partition_isStoppingTimeRas`: strong Markov shifted-stream
+  theorem, interval and partition `(ε, δ)`-ras guarantees for `find_k`, and Bernoulli-stream
+  stopping times.
 
 ## Source correspondence
 
-* Section 2 (`arXiv:2210.12861v1`, eq. (8) & Theorem 2.1): `uniformHittingTime_anti_p`,
+* Section 2 (`arXiv:2210.12861v1`, `L295` & Theorem 2.1): `uniformHittingTime_anti_p`,
   `hasLaw_uniformHittingTime_shiftedNegBin`, `shiftedNegBin_stochastic_order`.
-* Section 2 (`arXiv:2210.12861v1`, eqs. (9)–(13) & `find_k`): `dklr_upper_tail_bound`,
-  `dklr_lower_tail_bound`, `dklr_interval_isRas`, `dklr_partition_isRas`.
+* Section 2 (`arXiv:2210.12861v1`, eqs. (9)–(12) & `find_k`): `dklr_upper_tail_bound`,
+  `dklr_lower_tail_bound`, `dklr_interval_isRas`, `dklr_partition_isRas`,
+  `dklr_interval_isStoppingTimeRas`, `dklr_partition_isStoppingTimeRas`.
 
 ## Formalization notes
 
@@ -771,6 +780,682 @@ theorem dklr_partition_isRas {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     linarith
   exact dklr_interval_isRas hk hε0 hε1 hgrid_pos hlo hhi hgrid_le1 hT (hfind i him)
 
+/-! ### Bernoulli-Stream Stopping Times, Sample Complexity, and Strong Markov Property -/
+
+/-- A function `f` that agrees on each `{τ ≤ t}` with an `ℱ t`-measurable function and takes a
+constant value on `{τ = ⊤}` is measurable with respect to the stopped σ-algebra `ℱ_τ`. -/
+theorem measurable_stopped_of_eqOn {Ω β : Type*} {m : MeasurableSpace Ω} [MeasurableSpace β]
+    {ℱ : Filtration ℕ m} {τ : Ω → WithTop ℕ} (hτ : IsStoppingTime ℱ τ) {f : Ω → β}
+    (hτ_le : ∀ t : ℕ, ∃ g : Ω → β, Measurable[ℱ t] g ∧ ∀ ω, τ ω ≤ (t : WithTop ℕ) → f ω = g ω)
+    (hτ_top : ∃ c : β, ∀ ω, τ ω = ⊤ → f ω = c) :
+    @Measurable Ω β hτ.measurableSpace _ f := by
+  classical
+  rcases hτ_top with ⟨c, hc⟩
+  intro s hs
+  have hle_meas (t : ℕ) : MeasurableSet[ℱ t] (f ⁻¹' s ∩ {ω | τ ω ≤ (t : WithTop ℕ)}) := by
+    obtain ⟨g, hg_meas, hg_eq⟩ := hτ_le t
+    have heq : f ⁻¹' s ∩ {ω | τ ω ≤ (t : WithTop ℕ)} =
+        g ⁻¹' s ∩ {ω | τ ω ≤ (t : WithTop ℕ)} := by
+      ext ω
+      simp only [mem_inter_iff, mem_preimage, mem_ofPred_eq]
+      exact and_congr_left fun hω ↦ by rw [hg_eq ω hω]
+    rw [heq]
+    exact (hg_meas hs).inter (hτ t)
+  have htop_meas : MeasurableSet[⨆ t, ℱ t] {ω | τ ω = ⊤} := by
+    have heq : {ω | τ ω = ⊤} = (⋃ t : ℕ, {ω | τ ω ≤ (t : WithTop ℕ)})ᶜ := by
+      ext ω
+      simp only [mem_ofPred_eq, mem_compl_iff, mem_iUnion, not_exists]
+      constructor
+      · intro h t
+        rw [h]
+        exact not_le_of_gt (WithTop.coe_lt_top t)
+      · intro h
+        by_contra hne
+        obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.mp hne
+        exact h n (hn ▸ le_rfl)
+    rw [heq]
+    exact (MeasurableSet.iUnion fun t ↦ le_iSup ℱ t _ (hτ t)).compl
+  refine ⟨?_, hle_meas⟩
+  have heq_pre : f ⁻¹' s =
+      (⋃ t : ℕ, (f ⁻¹' s ∩ {ω | τ ω ≤ (t : WithTop ℕ)})) ∪
+        (if c ∈ s then {ω | τ ω = ⊤} else ∅) := by
+    ext ω
+    simp only [mem_preimage, mem_union, mem_iUnion, mem_inter_iff, mem_ofPred_eq]
+    by_cases hω : τ ω = ⊤
+    · simp only [hω, top_le_iff, WithTop.natCast_ne_top, and_false, exists_false, false_or]
+      split_ifs with hcs
+      · simp [hc ω hω, hcs, hω]
+      · simp [hc ω hω, hcs]
+    · obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.mp hω
+      by_cases hcs : c ∈ s
+      · simp only [hcs, ↓reduceIte, mem_ofPred_eq, hω, or_false]
+        exact ⟨fun h ↦ ⟨n, h, hn ▸ le_rfl⟩, fun ⟨_, h, _⟩ ↦ h⟩
+      · simp only [hcs, ↓reduceIte, mem_empty_iff_false, or_false]
+        exact ⟨fun h ↦ ⟨n, h, hn ▸ le_rfl⟩, fun ⟨_, h, _⟩ ↦ h⟩
+  rw [heq_pre]
+  refine (MeasurableSet.iUnion fun t ↦ le_iSup ℱ t _ (hle_meas t)).union ?_
+  split_ifs
+  · exact htop_meas
+  · exact @MeasurableSet.empty Ω (⨆ t, ℱ t)
+
+/-- A function `f` that is `(⨆ t, ℱ t)`-measurable and agrees on each `{τ ≤ t}` with an
+`ℱ t`-measurable function is measurable with respect to the stopped σ-algebra `ℱ_τ`. -/
+theorem measurable_stopped_of_measurable_of_eqOn {Ω β : Type*} {m : MeasurableSpace Ω}
+    [MeasurableSpace β] {ℱ : Filtration ℕ m} {τ : Ω → WithTop ℕ} (hτ : IsStoppingTime ℱ τ)
+    {f : Ω → β} (hf_meas : @Measurable Ω β (⨆ t, ℱ t) _ f)
+    (hτ_le : ∀ t : ℕ, ∃ g : Ω → β, Measurable[ℱ t] g ∧ ∀ ω, τ ω ≤ (t : WithTop ℕ) → f ω = g ω) :
+    @Measurable Ω β hτ.measurableSpace _ f := by
+  intro s hs
+  refine ⟨hf_meas hs, fun t ↦ ?_⟩
+  obtain ⟨g, hg_meas, hg_eq⟩ := hτ_le t
+  convert (hg_meas hs).inter (hτ t) using 1
+  ext ω
+  simp only [mem_inter_iff, mem_preimage, mem_ofPred_eq]
+  exact and_congr_left fun hω ↦ by rw [hg_eq ω hω]
+
+private lemma measurable_finset_range_sum_nat {Ω : Type*} [MeasurableSpace Ω] (n : ℕ)
+    {f : ℕ → Ω → ℕ} (hf : ∀ s ∈ Finset.range n, Measurable (f s)) :
+    Measurable (fun ω ↦ ∑ s ∈ Finset.range n, f s ω) :=
+  Finset.measurable_sum (Finset.range n) hf
+
+private lemma measurable_ite_const_nat {Ω : Type*} [MeasurableSpace Ω] {p : Ω → Prop}
+    (hp : MeasurableSet {ω | p ω}) [DecidablePred p] (a b : ℕ) :
+    Measurable (fun ω ↦ if p ω then a else b) :=
+  Measurable.ite hp measurable_const measurable_const
+
+private lemma measurable_dklrEstimator_stopped {Ω : Type*} [MeasurableSpace Ω]
+    (k : ℕ) {T : Ω → ℕ} (hT : Measurable T) :
+    Measurable fun ω ↦ dklrEstimator k (T ω) := by
+  simp only [dklrEstimator_def]
+  exact measurable_const.div (measurable_from_nat.comp hT)
+
+/-- For any stopping time `τ : Ω → WithTop ℕ`, `(τ ·).untopD 0` is `ℱ_τ`-measurable. -/
+theorem measurable_untopD_stopped {Ω : Type*} {m : MeasurableSpace Ω}
+    {ℱ : Filtration ℕ m} {τ : Ω → WithTop ℕ} (hτ : IsStoppingTime ℱ τ) :
+    @Measurable Ω ℕ hτ.measurableSpace _ (fun ω ↦ (τ ω).untopD 0) := by
+  refine measurable_stopped_of_eqOn hτ (fun t ↦ ?_) ⟨0, fun ω h ↦ by simp [h]⟩
+  refine ⟨fun ω ↦ ∑ s ∈ Finset.range (t + 1), if τ ω ≤ (s : WithTop ℕ) then 0 else 1, ?_, ?_⟩
+  · refine @measurable_finset_range_sum_nat Ω (ℱ t) (t + 1) _ fun s hs ↦ ?_
+    have hst : s ≤ t := Nat.lt_succ_iff.mp (Finset.mem_range.mp hs)
+    have hs_meas : MeasurableSet[ℱ t] {ω | τ ω ≤ (s : WithTop ℕ)} := ℱ.mono hst _ (hτ s)
+    exact @measurable_ite_const_nat Ω (ℱ t) _ hs_meas _ 0 1
+  · intro ω hω
+    have hne : τ ω ≠ ⊤ := ne_top_of_le_ne_top (WithTop.coe_ne_top) hω
+    obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.mp hne
+    have hnt : n ≤ t := WithTop.coe_le_coe.mp (hn ▸ hω)
+    have hun : (τ ω).untopD 0 = n := by
+      rw [← hn]
+      rfl
+    rw [hun]
+    have hsum : (∑ s ∈ Finset.range (t + 1), if τ ω ≤ (s : WithTop ℕ) then (0 : ℕ) else 1) =
+        ∑ s ∈ Finset.range (t + 1), if s < n then 1 else 0 := by
+      refine Finset.sum_congr rfl fun s _ ↦ ?_
+      rw [← hn]
+      by_cases hns : n ≤ s
+      · have hnot : ¬ s < n := not_lt.mpr hns
+        simp [hns, hnot]
+      · have hlt : s < n := lt_of_not_ge hns
+        simp [hns, hlt]
+    change n = ∑ s ∈ Finset.range (t + 1), if τ ω ≤ (s : WithTop ℕ) then (0 : ℕ) else 1
+    rw [hsum, ← Finset.card_filter]
+    have hfilt : (Finset.range (t + 1)).filter (· < n) = Finset.range n := by
+      ext s
+      simp only [Finset.mem_filter, Finset.mem_range]
+      exact ⟨fun h ↦ h.2, fun h ↦ ⟨by omega, h⟩⟩
+    rw [hfilt, Finset.card_range]
+
+private noncomputable def seqHittingTime (k : ℕ) (x : ℕ → ℕ) : ℕ :=
+  (sInf ((Nat.cast : ℕ → WithTop ℕ) '' {t : ℕ | k ≤ ∑ i ∈ Finset.range t, x i})).untopD 0
+
+private lemma measurable_seqHittingTime (k : ℕ) : Measurable (seqHittingTime k) := by
+  refine measurable_to_countable' fun m ↦ ?_
+  have hcount_meas (t : ℕ) : Measurable fun x : ℕ → ℕ ↦ ∑ i ∈ Finset.range t, x i :=
+    Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i
+  by_cases hm : m = 0
+  · subst hm
+    have hpre : seqHittingTime k ⁻¹' {0} =
+        {x | k = 0} ∪ ⋂ t : ℕ, {x | ∑ i ∈ Finset.range t, x i < k} := by
+      ext x
+      simp only [mem_preimage, mem_singleton_iff, mem_union, mem_iInter, mem_ofPred_eq,
+        seqHittingTime]
+      constructor
+      · intro h0
+        by_cases hk0 : k = 0
+        · exact Or.inl hk0
+        · right
+          intro t
+          by_contra hge
+          push Not at hge
+          have hne : ((Nat.cast : ℕ → WithTop ℕ) ''
+              {s : ℕ | k ≤ ∑ i ∈ Finset.range s, x i}).Nonempty := ⟨↑t, t, hge, rfl⟩
+          obtain ⟨s, hs, hs_eq⟩ := csInf_mem hne
+          have hs0 : s = 0 := by
+            have h' : (↑s : WithTop ℕ).untopD 0 = 0 := hs_eq.symm ▸ h0
+            have hun : (↑s : WithTop ℕ).untopD 0 = s := rfl
+            rwa [hun] at h'
+          subst hs0
+          simp at hs
+          omega
+      · rintro (rfl | hall)
+        · have h0 : (↑(0 : ℕ) : WithTop ℕ) ∈
+              (Nat.cast : ℕ → WithTop ℕ) '' {s : ℕ | 0 ≤ ∑ i ∈ Finset.range s, x i} :=
+            ⟨0, Nat.zero_le _, rfl⟩
+          have hle : sInf ((Nat.cast : ℕ → WithTop ℕ) ''
+              {s : ℕ | 0 ≤ ∑ i ∈ Finset.range s, x i}) ≤ (0 : ℕ) := sInf_le h0
+          have heq0 : sInf ((Nat.cast : ℕ → WithTop ℕ) ''
+              {s : ℕ | 0 ≤ ∑ i ∈ Finset.range s, x i}) = (0 : ℕ) := le_antisymm hle bot_le
+          rw [heq0]
+          rfl
+        · have hemp : (Nat.cast : ℕ → WithTop ℕ) ''
+              {s : ℕ | k ≤ ∑ i ∈ Finset.range s, x i} = ∅ := by
+            rw [Set.eq_empty_iff_forall_notMem]
+            rintro y ⟨t, ht, _⟩
+            exact not_le_of_gt (hall t) ht
+          simp [hemp]
+    rw [hpre]
+    exact (MeasurableSet.const _).union
+      (MeasurableSet.iInter fun t ↦ hcount_meas t measurableSet_Iio)
+  · have hpre : seqHittingTime k ⁻¹' {m} =
+        {x | k ≤ ∑ i ∈ Finset.range m, x i} ∩
+          ⋂ t < m, {x | ∑ i ∈ Finset.range t, x i < k} := by
+      ext x
+      simp only [mem_preimage, mem_singleton_iff, mem_inter_iff, mem_iInter, mem_ofPred_eq,
+        seqHittingTime]
+      constructor
+      · intro heq
+        have htop : sInf ((Nat.cast : ℕ → WithTop ℕ) ''
+            {s : ℕ | k ≤ ∑ i ∈ Finset.range s, x i}) ≠ ⊤ := by
+          intro h
+          rw [h] at heq
+          exact hm heq.symm
+        have hne : ((Nat.cast : ℕ → WithTop ℕ) ''
+            {s : ℕ | k ≤ ∑ i ∈ Finset.range s, x i}).Nonempty := by
+          by_contra hemp
+          rw [Set.not_nonempty_iff_eq_empty.mp hemp, _root_.sInf_empty] at htop
+          exact htop rfl
+        obtain ⟨s, hs, hs_eq⟩ := csInf_mem hne
+        have hsm : s = m := by
+          have h' : (↑s : WithTop ℕ).untopD 0 = m := hs_eq.symm ▸ heq
+          have hun : (↑s : WithTop ℕ).untopD 0 = s := rfl
+          rwa [hun] at h'
+        subst hsm
+        refine ⟨hs, fun t htm ↦ ?_⟩
+        by_contra hge
+        push Not at hge
+        have hle : sInf ((Nat.cast : ℕ → WithTop ℕ) ''
+            {r : ℕ | k ≤ ∑ i ∈ Finset.range r, x i}) ≤ (t : WithTop ℕ) := sInf_le ⟨t, hge, rfl⟩
+        rw [← hs_eq] at hle
+        have hst : s ≤ t := by exact_mod_cast hle
+        omega
+      · rintro ⟨hm_ge, hlt⟩
+        have hle : sInf ((Nat.cast : ℕ → WithTop ℕ) ''
+            {s : ℕ | k ≤ ∑ i ∈ Finset.range s, x i}) ≤ (m : WithTop ℕ) := sInf_le ⟨m, hm_ge, rfl⟩
+        have hge : (m : WithTop ℕ) ≤ sInf ((Nat.cast : ℕ → WithTop ℕ) ''
+            {s : ℕ | k ≤ ∑ i ∈ Finset.range s, x i}) := by
+          refine le_csInf ⟨↑m, m, hm_ge, rfl⟩ ?_
+          rintro y ⟨t, ht, rfl⟩
+          by_contra htm
+          have hlt' : t < m := by
+            have : ¬ (m ≤ t) := fun h ↦ htm (by exact_mod_cast h)
+            omega
+          exact not_le_of_gt (hlt t hlt') ht
+        have heq_m : sInf ((Nat.cast : ℕ → WithTop ℕ) ''
+            {s : ℕ | k ≤ ∑ i ∈ Finset.range s, x i}) = (m : WithTop ℕ) := le_antisymm hle hge
+        rw [heq_m]
+        rfl
+    rw [hpre]
+    exact (hcount_meas m measurableSet_Ici).inter
+      (MeasurableSet.biInter (Set.to_countable _) fun t _ ↦ hcount_meas t measurableSet_Iio)
+
+/-- `bernoulliHittingTime B k` factors through a Borel measurable function `(ℕ → ℕ) → ℕ`
+applied to the stream `ω ↦ (fun i ↦ B i ω)`. -/
+theorem exists_measurable_bernoulliHittingTime_comp {Ω : Type*} (B : ℕ → Ω → ℕ) (k : ℕ) :
+    ∃ f : (ℕ → ℕ) → ℕ, Measurable f ∧ bernoulliHittingTime B k = f ∘ fun ω i ↦ B i ω := by
+  exact ⟨seqHittingTime k, measurable_seqHittingTime k, by
+    ext ω
+    simp [bernoulliHittingTime_def, bernoulliHittingTimeTop_def, bernoulliCount_def,
+      seqHittingTime]⟩
+
+/-- For an iid `Bernoulli(p)` stream `B` (`0 < p ≤ 1`) and `k ≥ 1`, the `k`-th success hitting time
+`bernoulliHittingTime B k` has law `shiftedNegBinMeasure k p` (`NegBin(k, p)`). -/
+theorem hasLaw_bernoulliHittingTime_shiftedNegBin {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {B : ℕ → Ω → ℕ} {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1)
+    (hB_meas : ∀ i, Measurable (B i)) (hindep : iIndepFun B P)
+    (hB : ∀ i, HasLaw (B i) (ProbabilityTheory.bernoulliMeasure (1 : ℕ) 0 ⟨p, hp.le, hp1⟩) P)
+    {k : ℕ} (hk : 1 ≤ k) :
+    HasLaw (bernoulliHittingTime B k) (shiftedNegBinMeasure k p) P := by
+  let pI : unitInterval := ⟨p, hp.le, hp1⟩
+  set μU := fun _ : ℕ ↦ TauCeti.Probability.uniformMeasure 0 1
+  have : ∀ i : ℕ, IsProbabilityMeasure (μU i) := fun _ ↦
+    TauCeti.Probability.isProbabilityMeasure_uniformMeasure zero_lt_one
+  set P₀ : Measure (ℕ → ℝ) := Measure.infinitePi μU
+  let U₀ : ℕ → (ℕ → ℝ) → ℝ := fun i x ↦ x i
+  let B₀ : ℕ → (ℕ → ℝ) → ℕ := fun i x ↦ if U₀ i x < p then 1 else 0
+  have hU₀_meas : ∀ i, Measurable (U₀ i) := fun i ↦ measurable_pi_apply i
+  have hU₀_indep : iIndepFun U₀ P₀ := iIndepFun_infinitePi fun _ ↦ measurable_id
+  have hU₀_law : ∀ i, HasLaw (U₀ i) (TauCeti.Probability.uniformMeasure 0 1) P₀ := fun i ↦
+    (measurePreserving_eval_infinitePi μU i).hasLaw
+  have hB₀_meas : ∀ i, Measurable (B₀ i) := fun i ↦
+    Measurable.ite (hU₀_meas i measurableSet_Iio) measurable_const measurable_const
+  have hB₀_indep : iIndepFun B₀ P₀ := by
+    refine hU₀_indep.comp (fun i r ↦ if r < p then (1 : ℕ) else 0) fun i ↦ ?_
+    exact Measurable.ite measurableSet_Iio measurable_const measurable_const
+  have hB₀_law : ∀ i, HasLaw (B₀ i) (ProbabilityTheory.bernoulliMeasure (1 : ℕ) 0 pI) P₀ := by
+    intro i
+    refine ⟨(hB₀_meas i).aemeasurable, Measure.ext_of_singleton fun n ↦ ?_⟩
+    rw [Measure.map_apply (hB₀_meas i) (measurableSet_singleton n)]
+    rcases eq_or_ne n 1 with rfl | h1
+    · have hpre : B₀ i ⁻¹' {1} = U₀ i ⁻¹' Iio p := by
+        ext x
+        simp [B₀]
+      rw [hpre, ← Measure.map_apply (hU₀_meas i) measurableSet_Iio, (hU₀_law i).map_eq]
+      have hreal := uniformMeasure_Iio_real hp.le hp1
+      have hber := ProbabilityTheory.bernoulliMeasure_real_apply_of_mem_of_notMem (x := (1 : ℕ))
+        (y := (0 : ℕ)) pI (measurableSet_singleton (1 : ℕ)) (mem_singleton 1) (by simp)
+      rw [Measure.real] at hreal hber
+      exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).mp
+        (hreal.trans hber.symm)
+    · rcases eq_or_ne n 0 with rfl | h0
+      · have hpre : B₀ i ⁻¹' {0} = U₀ i ⁻¹' (Iio p)ᶜ := by
+          ext x
+          simp [B₀]
+        rw [hpre, ← Measure.map_apply (hU₀_meas i) measurableSet_Iio.compl, (hU₀_law i).map_eq]
+        have hreal := uniformMeasure_compl_Iio_real hp.le hp1
+        have hber := ProbabilityTheory.bernoulliMeasure_real_apply_of_notMem_of_mem (x := (1 : ℕ))
+          (y := (0 : ℕ)) pI (measurableSet_singleton (0 : ℕ)) (by simp) (mem_singleton 0)
+        rw [Measure.real] at hreal hber
+        exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).mp
+          (hreal.trans hber.symm)
+      · have hemp : B₀ i ⁻¹' {n} = ∅ := by
+          ext x
+          simp only [mem_preimage, mem_singleton_iff, mem_empty_iff_false, iff_false, B₀]
+          split_ifs <;> omega
+        rw [hemp, measure_empty,
+          ProbabilityTheory.bernoulliMeasure_apply pI (measurableSet_singleton n)]
+        simp [h1.symm, h0.symm]
+  have hPi_B : HasLaw (fun ω i ↦ B i ω)
+      (Measure.infinitePi fun _ : ℕ ↦ ProbabilityTheory.bernoulliMeasure (1 : ℕ) 0 pI) P :=
+    (iIndepFun_iff_hasLaw_Pi_infinitePi hB (measurable_pi_iff.mpr hB_meas).aemeasurable).mp hindep
+  have hPi_B₀ : HasLaw (fun x i ↦ B₀ i x)
+      (Measure.infinitePi fun _ : ℕ ↦ ProbabilityTheory.bernoulliMeasure (1 : ℕ) 0 pI) P₀ :=
+    (iIndepFun_iff_hasLaw_Pi_infinitePi hB₀_law (measurable_pi_iff.mpr hB₀_meas).aemeasurable).mp
+      hB₀_indep
+  have hseq_B : bernoulliHittingTime B k = seqHittingTime k ∘ fun ω i ↦ B i ω := by
+    ext ω
+    simp [bernoulliHittingTime_def, bernoulliHittingTimeTop_def, bernoulliCount_def, seqHittingTime]
+  have hseq_B₀ : bernoulliHittingTime B₀ k = seqHittingTime k ∘ fun x i ↦ B₀ i x := by
+    ext x
+    simp [bernoulliHittingTime_def, bernoulliHittingTimeTop_def, bernoulliCount_def, seqHittingTime]
+  have hB₀_eq_unif : bernoulliHittingTime B₀ k = uniformHittingTime U₀ p k := by
+    ext x
+    have hcnt (t : ℕ) : bernoulliCount B₀ t x = uniformBernoulliCount U₀ p t x := by
+      simp only [bernoulliCount_def, uniformBernoulliCount_def, B₀, Finset.card_filter]
+    simp only [bernoulliHittingTime_def, bernoulliHittingTimeTop_def, uniformHittingTime_def, hcnt]
+    by_cases hne : {t : ℕ | k ≤ uniformBernoulliCount U₀ p t x}.Nonempty
+    · have hne' : ((Nat.cast : ℕ → WithTop ℕ) ''
+          {t : ℕ | k ≤ uniformBernoulliCount U₀ p t x}).Nonempty :=
+        let ⟨t, ht⟩ := hne; ⟨↑t, t, ht, rfl⟩
+      have hle1 : sInf ((Nat.cast : ℕ → WithTop ℕ) ''
+          {t : ℕ | k ≤ uniformBernoulliCount U₀ p t x}) ≤
+          ((sInf {t : ℕ | k ≤ uniformBernoulliCount U₀ p t x} : ℕ) : WithTop ℕ) :=
+        sInf_le ⟨_, Nat.sInf_mem hne, rfl⟩
+      have hle2 : ((sInf {t : ℕ | k ≤ uniformBernoulliCount U₀ p t x} : ℕ) : WithTop ℕ) ≤
+          sInf ((Nat.cast : ℕ → WithTop ℕ) ''
+            {t : ℕ | k ≤ uniformBernoulliCount U₀ p t x}) := by
+        refine le_csInf hne' ?_
+        rintro _ ⟨t : ℕ, ht, rfl⟩
+        exact WithTop.coe_le_coe.mpr (Nat.sInf_le ht)
+      rw [le_antisymm hle1 hle2]
+      rfl
+    · rw [Set.not_nonempty_iff_eq_empty] at hne
+      simp [hne]
+  have hT_meas : Measurable (bernoulliHittingTime B k) := by
+    rw [hseq_B]
+    exact (measurable_seqHittingTime k).comp (measurable_pi_iff.mpr hB_meas)
+  have hT₀_law : HasLaw (bernoulliHittingTime B₀ k) (shiftedNegBinMeasure k p) P₀ := by
+    rw [hB₀_eq_unif]
+    exact hasLaw_uniformHittingTime_shiftedNegBin hp hp1 hU₀_meas hU₀_indep hU₀_law hk
+  refine ⟨hT_meas.aemeasurable, ?_⟩
+  rw [hseq_B, ← Measure.map_map (measurable_seqHittingTime k) (measurable_pi_iff.mpr hB_meas),
+    hPi_B.map_eq, ← hPi_B₀.map_eq,
+    Measure.map_map (measurable_seqHittingTime k) (measurable_pi_iff.mpr hB₀_meas),
+    ← hseq_B₀, hT₀_law.map_eq]
+
+/-- For an iid `Bernoulli(p)` stream `B` (`0 < p ≤ 1`) and `k : ℕ`, `bernoulliHittingTimeTop B k`
+is almost surely finite. -/
+theorem ae_ne_top_bernoulliHittingTimeTop {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {B : ℕ → Ω → ℕ} {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1)
+    (hB_meas : ∀ i, Measurable (B i)) (hindep : iIndepFun B P)
+    (hB : ∀ i, HasLaw (B i) (ProbabilityTheory.bernoulliMeasure (1 : ℕ) 0 ⟨p, hp.le, hp1⟩) P)
+    (k : ℕ) :
+    ∀ᵐ ω ∂P, bernoulliHittingTimeTop B k ω ≠ ⊤ := by
+  rcases eq_or_ne k 0 with rfl | hk0
+  · refine Eventually.of_forall fun ω ↦ ?_
+    have h0 : bernoulliHittingTimeTop B 0 ω ≤ (0 : WithTop ℕ) :=
+      (bernoulliHittingTimeTop_le_iff B 0 0 ω).mpr (Nat.zero_le _)
+    exact ne_top_of_le_ne_top WithTop.coe_ne_top h0
+  · have hk : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
+    have hlaw := hasLaw_bernoulliHittingTime_shiftedNegBin hp hp1 hB_meas hindep hB hk
+    have hpos := ae_pos_of_hasLaw_shiftedNegBin hk hlaw
+    filter_upwards [hpos] with ω hω htop
+    rw [bernoulliHittingTime_def, htop] at hω
+    simp at hω
+
+/-- Integrability of `bernoulliHittingTime B k` for `0 < p ≤ 1`. -/
+theorem integrable_bernoulliHittingTime {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {B : ℕ → Ω → ℕ} {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1)
+    (hB_meas : ∀ i, Measurable (B i)) (hindep : iIndepFun B P)
+    (hB : ∀ i, HasLaw (B i) (ProbabilityTheory.bernoulliMeasure (1 : ℕ) 0 ⟨p, hp.le, hp1⟩) P)
+    (k : ℕ) :
+    Integrable (fun ω ↦ (bernoulliHittingTime B k ω : ℝ)) P := by
+  rcases eq_or_ne k 0 with rfl | hk0
+  · have heq : (fun ω ↦ (bernoulliHittingTime B 0 ω : ℝ)) = fun _ ↦ 0 := by
+      ext ω
+      have h0 : bernoulliHittingTimeTop B 0 ω ≤ (0 : WithTop ℕ) :=
+        (bernoulliHittingTimeTop_le_iff B 0 0 ω).mpr (Nat.zero_le _)
+      have heq0 : bernoulliHittingTimeTop B 0 ω = (0 : ℕ) := le_antisymm h0 bot_le
+      simp [bernoulliHittingTime_def, heq0]
+    rw [heq]
+    exact integrable_zero _ _ _
+  · have hk : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
+    have hlaw := hasLaw_bernoulliHittingTime_shiftedNegBin hp hp1 hB_meas hindep hB hk
+    have hmem2 := memLp_id_map_cast_shiftedNegBinMeasure (k := k) hp hp1
+    have : IsProbabilityMeasure (shiftedNegBinMeasure k p) :=
+      isProbabilityMeasure_shiftedNegBinMeasure hp hp1
+    have : IsProbabilityMeasure ((shiftedNegBinMeasure k p).map (Nat.cast : ℕ → ℝ)) :=
+      (Measure.isProbabilityMeasure_map_iff measurable_from_nat.aemeasurable).mpr inferInstance
+    have hmem1 : MemLp id 1 ((shiftedNegBinMeasure k p).map (Nat.cast : ℕ → ℝ)) :=
+      hmem2.mono_exponent one_le_two
+    have hint_map :
+        Integrable (fun x : ℝ ↦ x) ((shiftedNegBinMeasure k p).map (Nat.cast : ℕ → ℝ)) :=
+      memLp_one_iff_integrable.mp hmem1
+    have hlaw_cast : HasLaw (fun ω ↦ (bernoulliHittingTime B k ω : ℝ))
+        ((shiftedNegBinMeasure k p).map (Nat.cast : ℕ → ℝ)) P := by
+      refine ⟨measurable_from_nat.comp_aemeasurable hlaw.aemeasurable, ?_⟩
+      change Measure.map ((Nat.cast : ℕ → ℝ) ∘ bernoulliHittingTime B k) P = _
+      rw [← AEMeasurable.map_map_of_aemeasurable measurable_from_nat.aemeasurable hlaw.aemeasurable,
+        hlaw.map_eq]
+    exact hlaw_cast.integrable_comp hint_map
+
+/-- Expected sample complexity of `bernoulliHittingTime B k` for `0 < p ≤ 1` (`arXiv:2210.12861v1`,
+§1–§2): `𝔼[T_k(B)] = k / p`. -/
+theorem integral_bernoulliHittingTime_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {B : ℕ → Ω → ℕ} {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1)
+    (hB_meas : ∀ i, Measurable (B i)) (hindep : iIndepFun B P)
+    (hB : ∀ i, HasLaw (B i) (ProbabilityTheory.bernoulliMeasure (1 : ℕ) 0 ⟨p, hp.le, hp1⟩) P)
+    (k : ℕ) :
+    ∫ ω, (bernoulliHittingTime B k ω : ℝ) ∂P = (k : ℝ) / p := by
+  rcases eq_or_ne k 0 with rfl | hk0
+  · have heq : (fun ω ↦ (bernoulliHittingTime B 0 ω : ℝ)) = fun _ ↦ 0 := by
+      ext ω
+      have h0 : bernoulliHittingTimeTop B 0 ω ≤ (0 : WithTop ℕ) :=
+        (bernoulliHittingTimeTop_le_iff B 0 0 ω).mpr (Nat.zero_le _)
+      have heq0 : bernoulliHittingTimeTop B 0 ω = (0 : ℕ) := le_antisymm h0 bot_le
+      simp [bernoulliHittingTime_def, heq0]
+    simp [heq]
+  · have hk : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
+    have hlaw := hasLaw_bernoulliHittingTime_shiftedNegBin hp hp1 hB_meas hindep hB hk
+    have hlaw_cast : HasLaw (fun ω ↦ (bernoulliHittingTime B k ω : ℝ))
+        ((shiftedNegBinMeasure k p).map (Nat.cast : ℕ → ℝ)) P := by
+      refine ⟨measurable_from_nat.comp_aemeasurable hlaw.aemeasurable, ?_⟩
+      change Measure.map ((Nat.cast : ℕ → ℝ) ∘ bernoulliHittingTime B k) P = _
+      rw [← AEMeasurable.map_map_of_aemeasurable measurable_from_nat.aemeasurable hlaw.aemeasurable,
+        hlaw.map_eq]
+    simpa using hlaw_cast.integral_eq.trans (integral_id_map_cast_shiftedNegBinMeasure hp hp1)
+
+/-- Shifting an iid/measurable stream `X` by `(τ ·).untopD 0` preserves measurability. -/
+theorem measurable_shiftedStream {Ω α : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace α] {X : ℕ → Ω → α} (hX_meas : ∀ i, Measurable (X i))
+    {τ : Ω → WithTop ℕ} (hτ_meas : Measurable τ) :
+    Measurable fun ω (j : ℕ) ↦ X ((τ ω).untopD 0 + j) ω := by
+  refine measurable_pi_iff.mpr fun j s hs ↦ ?_
+  have hpre : (fun ω ↦ X ((τ ω).untopD 0 + j) ω) ⁻¹' s =
+      ({ω | τ ω = ⊤} ∩ X j ⁻¹' s) ∪
+        ⋃ t : ℕ, ({ω | τ ω = (t : WithTop ℕ)} ∩ X (t + j) ⁻¹' s) := by
+    ext ω
+    simp only [mem_preimage, mem_union, mem_inter_iff, mem_ofPred_eq, mem_iUnion]
+    by_cases hω : τ ω = ⊤
+    · simp [hω]
+    · obtain ⟨t, ht⟩ := WithTop.ne_top_iff_exists.mp hω
+      have hun : (τ ω).untopD 0 = t := by
+        rw [← ht]
+        rfl
+      rw [hun, ← ht]
+      simp
+  rw [hpre]
+  refine ((hτ_meas (measurableSet_singleton ⊤)).inter (hX_meas j hs)).union
+    (MeasurableSet.iUnion fun t ↦
+      (hτ_meas (measurableSet_singleton (t : WithTop ℕ))).inter (hX_meas (t + j) hs))
+
+/-- Strong Markov property for an iid stream `X : ℕ → Ω → α` at an a.e.-finite stopping time `τ`
+with respect to `streamFiltration X hX_meas`: the post-`τ` shifted stream
+`j ↦ X ((τ ·).untopD 0 + j)` has law `Measure.infinitePi (fun _ ↦ μ)` and is independent of
+every `ℱ_τ`-measurable random variable. -/
+theorem strongMarkov_shiftedStream {Ω α β : Type*} [m : MeasurableSpace Ω]
+    [mα : MeasurableSpace α] [MeasurableSpace β] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → Ω → α} (hX_meas : ∀ i, Measurable (X i)) (hX_indep : iIndepFun X P)
+    {μ : Measure α} [IsProbabilityMeasure μ] (hX_law : ∀ i, HasLaw (X i) μ P)
+    {τ : Ω → WithTop ℕ} (hτ : IsStoppingTime (streamFiltration X hX_meas) τ)
+    (hτ_fin : ∀ᵐ ω ∂P, τ ω ≠ ⊤) :
+    HasLaw (fun ω (j : ℕ) ↦ X ((τ ω).untopD 0 + j) ω) (Measure.infinitePi fun _ ↦ μ) P ∧
+      ∀ {Z : Ω → β}, @Measurable Ω β hτ.measurableSpace _ Z →
+        IndepFun Z (fun ω (j : ℕ) ↦ X ((τ ω).untopD 0 + j) ω) P := by
+  let Y : Ω → ℕ → α := fun ω j ↦ X ((τ ω).untopD 0 + j) ω
+  have hτ_meas : Measurable τ := hτ.measurable'
+  have hY_meas : Measurable Y := measurable_shiftedStream hX_meas hτ_meas
+  have h_inter (E : Set Ω) (hE : MeasurableSet[hτ.measurableSpace] E)
+      {S : Set (ℕ → α)} (hS : MeasurableSet S) :
+      P (E ∩ Y ⁻¹' S) = P E * (Measure.infinitePi fun _ ↦ μ) S := by
+    have hE_m : MeasurableSet E :=
+      (iSup_le fun t ↦ (streamFiltration X hX_meas).le t) _ hE.1
+    rcases eq_or_ne (P E) 0 with hE0 | hE_ne0
+    · have hle : P (E ∩ Y ⁻¹' S) ≤ P E := measure_mono inter_subset_left
+      rw [hE0] at hle ⊢
+      rw [zero_mul]
+      exact le_antisymm hle bot_le
+    · let Q : Measure Ω := (P E)⁻¹ • P.restrict E
+      have h_cyl (s : Finset ℕ) (C : ℕ → Set α) (hC : ∀ i, MeasurableSet (C i)) :
+          (Q.map Y) (Set.pi (s : Set ℕ) C) = ∏ i ∈ s, μ (C i) := by
+        have hS_pi : MeasurableSet (Set.pi (s : Set ℕ) C) :=
+          MeasurableSet.pi s.countable_toSet fun i _ ↦ hC i
+        rw [Measure.map_apply hY_meas hS_pi, smul_apply, smul_eq_mul,
+          Measure.restrict_apply (hY_meas hS_pi), Set.inter_comm]
+        have hae_part : E ∩ Y ⁻¹' Set.pi (s : Set ℕ) C =ᵐ[P]
+            ⋃ t : ℕ, (E ∩ {ω | τ ω = (t : WithTop ℕ)} ∩
+              {ω | ∀ i ∈ s, X (t + i) ω ∈ C i}) := by
+          filter_upwards [hτ_fin] with ω hfin
+          simp only [mem_inter_iff, mem_preimage, Set.mem_pi, Finset.mem_coe, mem_iUnion,
+            mem_ofPred_eq, Y]
+          constructor
+          · rintro ⟨hωE, hpi⟩
+            obtain ⟨t, ht⟩ := WithTop.ne_top_iff_exists.mp hfin
+            have hun : (τ ω).untopD 0 = t := by
+              rw [← ht]
+              rfl
+            refine ⟨t, ⟨hωE, ht.symm⟩, fun i hi ↦ ?_⟩
+            simpa [hun] using hpi i hi
+          · rintro ⟨t, ⟨hωE, ht⟩, hpi⟩
+            have hun : (τ ω).untopD 0 = t := by
+              rw [ht]
+              rfl
+            exact ⟨hωE, fun i hi ↦ by simpa [hun] using hpi i hi⟩
+        have hdisj : Pairwise fun t₁ t₂ : ℕ ↦
+            Disjoint (E ∩ {ω | τ ω = (t₁ : WithTop ℕ)} ∩ {ω | ∀ i ∈ s, X (t₁ + i) ω ∈ C i})
+              (E ∩ {ω | τ ω = (t₂ : WithTop ℕ)} ∩ {ω | ∀ i ∈ s, X (t₂ + i) ω ∈ C i}) := by
+          intro t₁ t₂ hne
+          rw [Set.disjoint_left]
+          intro ω ⟨⟨_, h1⟩, _⟩ ⟨⟨_, h2⟩, _⟩
+          exact hne (WithTop.coe_injective (h1.symm.trans h2))
+        have hm_term (t : ℕ) :
+            MeasurableSet (E ∩ {ω | τ ω = (t : WithTop ℕ)} ∩
+              {ω | ∀ i ∈ s, X (t + i) ω ∈ C i}) := by
+          refine (hE_m.inter (hτ_meas (measurableSet_singleton _))).inter ?_
+          have heq : {ω | ∀ i ∈ s, X (t + i) ω ∈ C i} =
+              ⋂ i ∈ s, X (t + i) ⁻¹' C i := by
+            ext ω
+            simp
+          rw [heq]
+          exact MeasurableSet.biInter s.countable_toSet fun i _ ↦ hX_meas (t + i) (hC i)
+        have hind_term (t : ℕ) :
+            P (E ∩ {ω | τ ω = (t : WithTop ℕ)} ∩ {ω | ∀ i ∈ s, X (t + i) ω ∈ C i}) =
+              P (E ∩ {ω | τ ω = (t : WithTop ℕ)}) * ∏ i ∈ s, μ (C i) := by
+          have h_indep_split : Indep (⨆ i ∈ {i : ℕ | i < t}, MeasurableSpace.comap (X i) mα)
+              (⨆ i ∈ {i : ℕ | t ≤ i}, MeasurableSpace.comap (X i) mα) P :=
+            indep_iSup_of_disjoint (fun i ↦ (hX_meas i).comap_le) hX_indep
+              (Set.disjoint_left.mpr fun i hi1 hi2 ↦
+                not_le_of_gt (Set.mem_ofPred.mp hi1) (Set.mem_ofPred.mp hi2))
+          have hm1 : MeasurableSet[⨆ i ∈ {i : ℕ | i < t}, MeasurableSpace.comap (X i) mα]
+              (E ∩ {ω | τ ω = (t : WithTop ℕ)}) := by
+            have heq_lt : streamFiltration X hX_meas t =
+                ⨆ i ∈ {i : ℕ | i < t}, MeasurableSpace.comap (X i) mα :=
+              streamFiltration_apply X hX_meas t
+            rw [← heq_lt]
+            have heq_inter : E ∩ {ω | τ ω = (t : WithTop ℕ)} =
+                (E ∩ {ω | τ ω ≤ (t : WithTop ℕ)}) ∩ {ω | τ ω = (t : WithTop ℕ)} := by
+              ext ω
+              simp only [mem_inter_iff, mem_ofPred_eq]
+              exact ⟨fun ⟨h1, h2⟩ ↦ ⟨⟨h1, h2 ▸ le_rfl⟩, h2⟩, fun ⟨⟨h1, _⟩, h2⟩ ↦ ⟨h1, h2⟩⟩
+            rw [heq_inter]
+            exact (hE.2 t).inter (hτ.measurableSet_eq t)
+          have hm2 : MeasurableSet[⨆ i ∈ {i : ℕ | t ≤ i}, MeasurableSpace.comap (X i) mα]
+              {ω | ∀ i ∈ s, X (t + i) ω ∈ C i} := by
+            have heq : {ω | ∀ i ∈ s, X (t + i) ω ∈ C i} =
+                ⋂ i ∈ s, X (t + i) ⁻¹' C i := by
+              ext ω
+              simp
+            rw [heq]
+            refine MeasurableSet.biInter s.countable_toSet fun i _ ↦ ?_
+            exact le_iSup₂ (f := fun j (_ : j ∈ {j : ℕ | t ≤ j}) ↦
+              MeasurableSpace.comap (X j) mα) (t + i) (Nat.le_add_right t i) _
+              ⟨C i, hC i, rfl⟩
+          have hmul : P ((E ∩ {ω | τ ω = (t : WithTop ℕ)}) ∩ {ω | ∀ i ∈ s, X (t + i) ω ∈ C i}) =
+              P (E ∩ {ω | τ ω = (t : WithTop ℕ)}) * P {ω | ∀ i ∈ s, X (t + i) ω ∈ C i} := by
+            simpa using h_indep_split _ _ hm1 hm2
+          have hpost_indep : iIndepFun (fun i ω ↦ X (t + i) ω) P :=
+            hX_indep.precomp (add_right_injective t)
+          have hpost_law : HasLaw (fun ω (i : ℕ) ↦ X (t + i) ω)
+              (Measure.infinitePi fun _ : ℕ ↦ μ) P :=
+            (iIndepFun_iff_hasLaw_Pi_infinitePi (fun i ↦ hX_law (t + i))
+              (measurable_pi_iff.mpr fun i ↦ hX_meas (t + i)).aemeasurable).mp hpost_indep
+          have hpost_pi : P {ω | ∀ i ∈ s, X (t + i) ω ∈ C i} = ∏ i ∈ s, μ (C i) := by
+            have hpre_pi : {ω | ∀ i ∈ s, X (t + i) ω ∈ C i} =
+                (fun ω (i : ℕ) ↦ X (t + i) ω) ⁻¹' Set.pi (s : Set ℕ) C := by
+              ext ω
+              simp [Set.mem_pi]
+            rw [hpre_pi, ← Measure.map_apply (measurable_pi_iff.mpr fun i ↦ hX_meas (t + i)) hS_pi,
+              hpost_law.map_eq, Measure.infinitePi_pi _ fun i _ ↦ hC i]
+          rw [hmul, hpost_pi]
+        have hsum_E : (∑' t : ℕ, P (E ∩ {ω | τ ω = (t : WithTop ℕ)})) = P E := by
+          have hae_E : E =ᵐ[P] ⋃ t : ℕ, (E ∩ {ω | τ ω = (t : WithTop ℕ)}) := by
+            filter_upwards [hτ_fin] with ω hfin
+            simp only [mem_iUnion, mem_inter_iff, mem_ofPred_eq]
+            constructor
+            · intro hωE
+              obtain ⟨t, ht⟩ := WithTop.ne_top_iff_exists.mp hfin
+              exact ⟨t, hωE, ht.symm⟩
+            · rintro ⟨_, hωE, _⟩
+              exact hωE
+          have hdisj_E : Pairwise fun t₁ t₂ : ℕ ↦
+              Disjoint (E ∩ {ω | τ ω = (t₁ : WithTop ℕ)})
+                (E ∩ {ω | τ ω = (t₂ : WithTop ℕ)}) := by
+            intro t₁ t₂ hne
+            rw [Set.disjoint_left]
+            intro ω ⟨_, h1⟩ ⟨_, h2⟩
+            exact hne (WithTop.coe_injective (h1.symm.trans h2))
+          rw [measure_congr hae_E, measure_iUnion hdisj_E
+            fun t ↦ hE_m.inter (hτ_meas (measurableSet_singleton _))]
+        rw [measure_congr hae_part, measure_iUnion hdisj hm_term]
+        simp_rw [hind_term]
+        rw [ENNReal.tsum_mul_right, hsum_E, ← mul_assoc,
+          ENNReal.inv_mul_cancel hE_ne0 (measure_ne_top P E), one_mul]
+      have hQ_eq : Q.map Y = Measure.infinitePi fun _ : ℕ ↦ μ :=
+        Measure.eq_infinitePi (fun _ ↦ μ) h_cyl
+      have hQ_apply := congr_arg (fun ν : Measure (ℕ → α) ↦ ν S) hQ_eq
+      rw [Measure.map_apply hY_meas hS, smul_apply, smul_eq_mul,
+        Measure.restrict_apply (hY_meas hS), Set.inter_comm] at hQ_apply
+      have hmul := congr_arg (fun r : ℝ≥0∞ ↦ P E * r) hQ_apply
+      rw [← mul_assoc, ENNReal.mul_inv_cancel hE_ne0 (measure_ne_top P E), one_mul] at hmul
+      exact hmul
+  have hY_law : HasLaw Y (Measure.infinitePi fun _ ↦ μ) P := by
+    refine ⟨hY_meas.aemeasurable, ?_⟩
+    ext S hS
+    rw [Measure.map_apply hY_meas hS]
+    have h := h_inter Set.univ MeasurableSet.univ hS
+    simpa using h
+  refine ⟨hY_law, fun {Z} hZ ↦ ?_⟩
+  rw [IndepFun_iff_Indep, Indep_iff]
+  rintro E S ⟨E', hE', rfl⟩ ⟨S', hS', rfl⟩
+  have hE_z : MeasurableSet[hτ.measurableSpace] (Z ⁻¹' E') := hZ hE'
+  have hpi := h_inter (Z ⁻¹' E') hE_z hS'
+  rw [← hY_law.map_eq, Measure.map_apply hY_meas hS'] at hpi
+  exact hpi
+
+/-- Stopping-time interval guarantee for `find_k` (`arXiv:2210.12861v1`, §1–§2): for an iid
+`Bernoulli(p)` stream `B` (`p ∈ [a, b]`), `k ≥ 2` satisfying `findKError ε a b k ≤ δ`, the
+`k`-th success hitting time `τ = bernoulliHittingTimeTop B k` and `dklrEstimator k (τ.untopD 0)`
+form a full `IsStoppingTimeRas` with respect to `streamFiltration B hB_meas`. -/
+theorem dklr_interval_isStoppingTimeRas {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {B : ℕ → Ω → ℕ} {k : ℕ} {p a b ε δ : ℝ} (hk : 2 ≤ k)
+    (hε0 : 0 < ε) (hε1 : ε < 1) (ha : 0 < a) (hap : a ≤ p) (hpb : p ≤ b) (hb1 : b ≤ 1)
+    (hB_meas : ∀ i, Measurable (B i)) (hindep : iIndepFun B P)
+    (hB : ∀ i, HasLaw (B i) (ProbabilityTheory.bernoulliMeasure (1 : ℕ) 0
+      ⟨p, (lt_of_lt_of_le ha hap).le, hpb.trans hb1⟩) P)
+    (hfind : findKError ε a b k ≤ δ) :
+    IsStoppingTimeRas (streamFiltration B hB_meas) p ε δ P (bernoulliHittingTimeTop B k)
+      (fun ω ↦ dklrEstimator k (bernoulliHittingTime B k ω)) := by
+  have hp : 0 < p := lt_of_lt_of_le ha hap
+  have hp1 : p ≤ 1 := hpb.trans hb1
+  have hτ := isStoppingTime_bernoulliHittingTimeTop hB_meas k
+  have hfin := ae_ne_top_bernoulliHittingTimeTop hp hp1 hB_meas hindep hB k
+  have hint : Integrable (fun ω ↦ (((bernoulliHittingTimeTop B k ω).untopD 0 : ℕ) : ℝ)) P := by
+    simpa only [← bernoulliHittingTime_def] using
+      integrable_bernoulliHittingTime hp hp1 hB_meas hindep hB k
+  have hlaw := hasLaw_bernoulliHittingTime_shiftedNegBin hp hp1 hB_meas hindep hB (by omega : 1 ≤ k)
+  have hras := dklr_interval_isRas hk hε0 hε1 ha hap hpb hb1 hlaw hfind
+  have hT_meas : @Measurable Ω ℕ hτ.measurableSpace _ (bernoulliHittingTime B k) := by
+    rw [show bernoulliHittingTime B k = fun ω ↦ (bernoulliHittingTimeTop B k ω).untopD 0 from
+      funext (bernoulliHittingTime_def B k)]
+    exact measurable_untopD_stopped hτ
+  have hm_stopped : @Measurable Ω ℝ hτ.measurableSpace _
+      (fun ω ↦ dklrEstimator k (bernoulliHittingTime B k ω)) :=
+    @measurable_dklrEstimator_stopped Ω hτ.measurableSpace k _ hT_meas
+  exact IsStoppingTimeRas.mk hτ hfin hint hm_stopped hras
+
+/-- Stopping-time subinterval partition guarantee (`arXiv:2210.12861v1`, §1–§2): for an iid
+`Bernoulli(p)` stream `B` (`p ∈ [a, 1]`), `τ = bernoulliHittingTimeTop B k` and
+`dklrEstimator k (τ.untopD 0)` form a full `IsStoppingTimeRas` with expected sample complexity
+`k / p`. -/
+theorem dklr_partition_isStoppingTimeRas {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {B : ℕ → Ω → ℕ} {k m : ℕ} {a ε δ : ℝ} (hk : 2 ≤ k) (hm : 1 ≤ m)
+    (hε0 : 0 < ε) (hε1 : ε < 1) (ha : 0 < a) (grid : ℕ → ℝ) (hgrid0 : grid 0 = a)
+    (hgridm : grid m = 1) (hmono : ∀ i < m, grid i ≤ grid (i + 1))
+    (hfind : ∀ i < m, findKError ε (grid i) (grid (i + 1)) k ≤ δ)
+    {p : ℝ} (hp_lo : a ≤ p) (hp_hi : p ≤ 1)
+    (hB_meas : ∀ i, Measurable (B i)) (hindep : iIndepFun B P)
+    (hB : ∀ i, HasLaw (B i) (ProbabilityTheory.bernoulliMeasure (1 : ℕ) 0
+      ⟨p, (lt_of_lt_of_le ha hp_lo).le, hp_hi⟩) P) :
+    IsStoppingTimeRas (streamFiltration B hB_meas) p ε δ P (bernoulliHittingTimeTop B k)
+      (fun ω ↦ dklrEstimator k (bernoulliHittingTime B k ω)) := by
+  have hp : 0 < p := lt_of_lt_of_le ha hp_lo
+  have hτ := isStoppingTime_bernoulliHittingTimeTop hB_meas k
+  have hfin := ae_ne_top_bernoulliHittingTimeTop hp hp_hi hB_meas hindep hB k
+  have hint : Integrable (fun ω ↦ (((bernoulliHittingTimeTop B k ω).untopD 0 : ℕ) : ℝ)) P := by
+    simpa only [← bernoulliHittingTime_def] using
+      integrable_bernoulliHittingTime hp hp_hi hB_meas hindep hB k
+  have hlaw := hasLaw_bernoulliHittingTime_shiftedNegBin hp hp_hi hB_meas hindep hB
+    (by omega : 1 ≤ k)
+  have hras := dklr_partition_isRas (k := k) (m := m) hk hm hε0 hε1 ha grid hgrid0 hgridm hmono
+    hfind hp_lo hp_hi hlaw
+  have hT_meas : @Measurable Ω ℕ hτ.measurableSpace _ (bernoulliHittingTime B k) := by
+    rw [show bernoulliHittingTime B k = fun ω ↦ (bernoulliHittingTimeTop B k ω).untopD 0 from
+      funext (bernoulliHittingTime_def B k)]
+    exact measurable_untopD_stopped hτ
+  have hm_stopped : @Measurable Ω ℝ hτ.measurableSpace _
+      (fun ω ↦ dklrEstimator k (bernoulliHittingTime B k ω)) :=
+    @measurable_dklrEstimator_stopped Ω hτ.measurableSpace k _ hT_meas
+  exact IsStoppingTimeRas.mk hτ hfin hint hm_stopped hras
+
 end Papers.arxiv_2210_12861
 
 end
+

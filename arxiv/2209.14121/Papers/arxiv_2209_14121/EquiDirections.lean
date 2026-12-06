@@ -18,8 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 /-!
 # Triangle Probability for `k` Equispaced Directions (Theorem 2)
 
-This module formalizes Section 4.2 (`\label{sec:proofkrich}`), Theorem 2
-(`\label{thm:krichtungen}`), and Table `\label{tab:values_p3}` of Heerten, Krecklenberg, and
+This module formalizes Section 4.2, Theorem 2, and Figure 3a of Heerten, Krecklenberg, and
 Thäle (`arXiv:2209.14121`) directly on the unified triangle probability `triangleProb`:
 
 * `equiDirMeasure`: the discrete uniform directional distribution
@@ -29,20 +28,18 @@ Thäle (`arXiv:2209.14121`) directly on the unified triangle probability `triang
 * `sum_sin_equiDir`, `directionalIntensity_equiDir`, `jointIntersectionIntensity_equiDir`:
   Knapp's sine sum `∑_{ℓ=0}^{k-1} sin(ℓπ/k) = cot(π/(2k))` and intersection intensities.
 * `equiDir_rotation_count`, `equiDir_sideLength₂`, `equiDir_sideLength₃`: rotation count
-  `\eqref{eq:sigma_k}` and law-of-sines side lengths `z₂, z₃`.
-* `triangleProb_equiDir`: Theorem 2 (`\label{thm:krichtungen}`) evaluating
-  `triangleProb (equiDirMeasure k)` for all `k ≥ 3`.
+  Eq. (13) and law-of-sines side lengths `z₂, z₃`.
+* `triangleProb_equiDir`: Theorem 2 evaluating `triangleProb (equiDirMeasure k)` for all `k ≥ 3`.
 * `triangleProb_equiDir_three`, `triangleProb_equiDir_four`, `triangleProb_equiDir_five`,
-  `triangleProb_equiDir_six`: exact closed-form values in Table `\label{tab:values_p3}`.
+  `triangleProb_equiDir_six`: exact closed-form values in Figure 3a.
 
 ## Source correspondence
 
-* Theorem 2 (`\label{thm:krichtungen}`, `Triangles_Final.tex:379-384`) and Section 4.2
-  (`\label{sec:proofkrich}`, `Triangles_Final.tex:848-954`): `equiDirMeasure`,
-  `sum_sin_equiDir`, `directionalIntensity_equiDir`, `jointIntersectionIntensity_equiDir`,
-  `equiDir_rotation_count`, `equiDir_sideLength₂`, `equiDir_sideLength₃`,
-  `triangleProb_equiDir`.
-* Table `\label{tab:values_p3}` (`Triangles_Final.tex:397`): `triangleProb_equiDir_three`,
+* Theorem 2 (`Triangles_Final.tex:379-384`) and Section 4.2 (`Triangles_Final.tex:848-954`):
+  `equiDirMeasure`, `sum_sin_equiDir`, `directionalIntensity_equiDir`,
+  `jointIntersectionIntensity_equiDir`, `equiDir_rotation_count`, `equiDir_sideLength₂`,
+  `equiDir_sideLength₃`, `triangleProb_equiDir`.
+* Figure 3a (`Triangles_Final.tex:397`): `triangleProb_equiDir_three`,
   `triangleProb_equiDir_four`, `triangleProb_equiDir_five`, `triangleProb_equiDir_six`.
 -/
 
@@ -128,6 +125,11 @@ private lemma setIntegral_equiDirMeasure (k : ℕ) (hk : 3 ≤ k)
     (∫ θ in s, f θ ∂equiDirMeasure k) =
       (1 / (k : ℝ)) * ∑ c ∈ Finset.range k, s.indicator f ((c : ℝ) * Real.pi / (k : ℝ)) := by
   rw [← integral_indicator hs, integral_equiDirMeasure k hk]
+
+instance instIsFiniteMeasureEquiDirMeasure (k : ℕ) : IsFiniteMeasure (equiDirMeasure k) := by
+  refine ⟨?_⟩
+  rw [equiDirMeasure_apply]
+  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.sum_lt_top.mpr fun _ _ ↦ by simp)
 
 /-- `equiDirMeasure k` is a probability measure on `ℝ` for every `k ≥ 3`. -/
 theorem isProbabilityMeasure_equiDirMeasure (k : ℕ) (hk : 3 ≤ k) :
@@ -279,7 +281,7 @@ theorem jointIntersectionIntensity_equiDir (k : ℕ) (hk : 3 ≤ k) :
 
 /-! ### Rotation count and law-of-sines side lengths -/
 
-/-- Number of admissible rotations `Σ_k(iπ/k) / k = (k - i) / k` (`\eqref{eq:sigma_k}`,
+/-- Number of admissible rotations `Σ_k(iπ/k) / k = (k - i) / k` (Eq. (13),
 `Triangles_Final.tex:874, 953`). -/
 theorem equiDir_rotation_count (k i : ℕ) (hk : 3 ≤ k) (hi1 : 1 ≤ i) :
     (equiDirMeasure k (Ico 0 (Real.pi - (i : ℝ) * Real.pi / (k : ℝ)))).toReal =
@@ -326,7 +328,7 @@ theorem equiDir_sideLength₃ (z₁ : ℝ) (k i j : ℕ) (hk : 3 ≤ k) (hj1 : 1
       ((i : ℝ) + (j : ℝ)) * Real.pi / (k : ℝ) := by ring
   rw [hang]
 
-/-! ### Theorem 2 (`\label{thm:krichtungen}`): Triangle probability `p_3(G_k)` -/
+/-! ### Theorem 2: Triangle probability `p_3(G_k)` -/
 
 private lemma equiDirMeasure_restrict_Ico (k : ℕ) (hk : 3 ≤ k) :
     (equiDirMeasure k).restrict (Ico 0 Real.pi) = equiDirMeasure k := by
@@ -520,7 +522,7 @@ private lemma equiDir_inner_integral_pair (k m r : ℕ) (hk : 3 ≤ k) (hm : m <
     ext j; simp only [Finset.mem_union, Finset.mem_Icc]; omega
   rw [hsum1, hsum2, ← Finset.sum_union hdisj, hunion, ← Finset.mul_sum]; ring
 
-/-- Theorem 2 (`\label{thm:krichtungen}`, `Triangles_Final.tex:379-384`): exact formula for the
+/-- Theorem 2 (`Triangles_Final.tex:379-384`): exact formula for the
 triangle probability `p_3(G_k)` in a Poisson line tessellation with `k ≥ 3` equispaced
 directions. -/
 theorem triangleProb_equiDir (k : ℕ) (hk : 3 ≤ k) :
@@ -533,7 +535,8 @@ theorem triangleProb_equiDir (k : ℕ) (hk : 3 ≤ k) :
             (Real.sin ((i : ℝ) * Real.pi / (k : ℝ)) + Real.sin ((j : ℝ) * Real.pi / (k : ℝ)) +
               Real.sin (((i + j : ℕ) : ℝ) * Real.pi / (k : ℝ))) := by
   have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
-  rw [triangleProb_def, setIntegral_equiDirMeasure k hk measurableSet_Ico]
+  rw [triangleProb_eq_integral (nonDegenerate_equiDirMeasure k hk), triangleProbIntegral_def,
+    setIntegral_equiDirMeasure k hk measurableSet_Ico]
   have houter :
       (∑ m ∈ Finset.range k, (Ico 0 Real.pi).indicator
         (fun ϕ₀ ↦ ∫ ϕ₁ in Ico 0 Real.pi, ∫ ϕ₂ in Ioo (ϕ₁ - Real.pi) ϕ₀,
@@ -623,7 +626,7 @@ theorem triangleProb_equiDir (k : ℕ) (hk : 3 ≤ k) :
       ∑ i ∈ Finset.Icc 1 (k - 2), ((k - i : ℕ) : ℝ) * S i) = _
   rw [← mul_assoc, ← mul_assoc, hconst]; rfl
 
-/-! ### Exact values for `k = 3, 4, 5, 6` (Table `\label{tab:values_p3}`) -/
+/-! ### Exact values for `k = 3, 4, 5, 6` (Figure 3a) -/
 
 private lemma tan_pi_div_eight_sq : Real.tan (Real.pi / 8) ^ 2 = 3 - 2 * Real.sqrt 2 := by
   have hpos : 0 < Real.tan (Real.pi / 8) :=
@@ -655,7 +658,7 @@ private lemma tan_pi_div_twelve_sq : Real.tan (Real.pi / 12) ^ 2 = 7 - 4 * Real.
   have ht : Real.tan (Real.pi / 12) = 2 - Real.sqrt 3 := by nlinarith
   rw [ht]; nlinarith
 
-/-- Exact value `p_3(G_3) = 2 / 9` (`\label{tab:values_p3}`, `Triangles_Final.tex:397`). -/
+/-- Exact value `p_3(G_3) = 2 / 9` (Figure 3a, `Triangles_Final.tex:397`). -/
 theorem triangleProb_equiDir_three : triangleProb (equiDirMeasure 3) = 2 / 9 := by
   rw [triangleProb_equiDir 3 (by omega)]
   have hsin2 : Real.sin (2 * Real.pi / 3) = Real.sin (Real.pi / 3) := by
@@ -665,7 +668,7 @@ theorem triangleProb_equiDir_three : triangleProb (equiDirMeasure 3) = 2 / 9 := 
   norm_num [Finset.Icc_self, Real.tan_pi_div_six, hsin2, Real.sin_pi_div_three]
   field_simp [hsqrt3_pos.ne']; nlinarith
 
-/-- Exact value `p_3(G_4) = 4(5√2 - 7)` (`\label{tab:values_p3}`, `Triangles_Final.tex:397`). -/
+/-- Exact value `p_3(G_4) = 4(5√2 - 7)` (Figure 3a, `Triangles_Final.tex:397`). -/
 theorem triangleProb_equiDir_four :
     triangleProb (equiDirMeasure 4) = 4 * (5 * Real.sqrt 2 - 7) := by
   rw [triangleProb_equiDir 4 (by omega)]
@@ -687,7 +690,7 @@ theorem triangleProb_equiDir_four :
     rw [div_eq_iff hden]; nlinarith
   rw [hval]; nlinarith
 
-/-- Exact value `p_3(G_5) = 32 / √5 - 14` (`\label{tab:values_p3}`, `Triangles_Final.tex:397`). -/
+/-- Exact value `p_3(G_5) = 32 / √5 - 14` (Figure 3a, `Triangles_Final.tex:397`). -/
 theorem triangleProb_equiDir_five :
     triangleProb (equiDirMeasure 5) = 32 / Real.sqrt 5 - 14 := by
   rw [triangleProb_equiDir 5 (by omega)]
@@ -743,7 +746,7 @@ theorem triangleProb_equiDir_five :
   have hcu5 : Real.sqrt 5 ^ 3 = 5 * Real.sqrt 5 := by rw [pow_succ, hsq5]
   field_simp [hsqrt5_pos.ne']; ring_nf; rw [hcu5, hsq5]; ring
 
-/-- Exact value `p_3(G_6) = (4 / 3)(70√3 - 121)` (`\label{tab:values_p3}`,
+/-- Exact value `p_3(G_6) = (4 / 3)(70√3 - 121)` (Figure 3a,
 `Triangles_Final.tex:397`). -/
 theorem triangleProb_equiDir_six :
     triangleProb (equiDirMeasure 6) = (4 / 3) * (70 * Real.sqrt 3 - 121) := by

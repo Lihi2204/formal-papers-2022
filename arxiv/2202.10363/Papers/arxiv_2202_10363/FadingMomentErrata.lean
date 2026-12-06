@@ -628,11 +628,8 @@ theorem erratum_nonDirac_fading_ucyla_continuum_disproof :
   have hP := isPoissonRandomMeasure_twoPointLaw
   let _ := hP.isProbabilityMeasure
   have hμβ_nn : ∀ᵐ u ∂twoPointFading, 0 ≤ u := ae_pos_twoPointFading.mono fun _ h ↦ h.le
-  have hint_β : Integrable (fun u : ℝ ↦ (max u 0) ^ (2 : ℝ)⁻¹) twoPointFading :=
-    integrable_twoPointFading _
-  have hcf_two := charFun_losInterference_disk_eq_charFun_fading (h := 1) zero_le_one
-    (by norm_num : (1 : ℝ) < 2) zero_le_one hμβ_nn hint_β (G := G) measurable_const (MG := 1)
-    (fun _ ↦ by norm_num) (by simpa [twoPointIntensity_def] using hP) (1 / 4)
+  have hcf_two := charFun_losInterference_disk_eq_charFun_fading (b := 2) (h := 1) zero_le_one
+    zero_le_one hμβ_nn (G := G) measurable_const (by simpa [twoPointIntensity_def] using hP) (1 / 4)
   let Λ5 := planarMarkedIntensity (1 : ℝ) (Measure.dirac (5 : ℝ))
   let _ : SigmaFinite Λ5 := sigmaFinite_planarMarkedIntensity 1 (Measure.dirac (5 : ℝ))
   let P5 := Λ5.poissonLaw
@@ -642,14 +639,11 @@ theorem erratum_nonDirac_fading_ucyla_continuum_disproof :
   have h5_nn : ∀ᵐ u ∂(Measure.dirac (5 : ℝ)), 0 ≤ u := by
     rw [ae_dirac_iff (measurableSet_Ici : MeasurableSet (Ici (0 : ℝ)))]
     norm_num
-  have hint_5 : Integrable (fun u : ℝ ↦ (max u 0) ^ (2 : ℝ)⁻¹) (Measure.dirac (5 : ℝ)) :=
-    integrable_dirac (by simp)
   have hcf5_psi := charFun_losInterference_disk_eq_psiUcylAContinuum (h := 1) zero_le_one
     (by norm_num : (1 : ℝ) < 2) (by norm_num : (0 : ℝ) ≤ 5) zero_le_one (G := G) measurable_const
     (MG := 1) (fun _ ↦ by norm_num) hP5 (1 / 4)
-  have hcf5_fad := charFun_losInterference_disk_eq_charFun_fading (h := 1) zero_le_one
-    (by norm_num : (1 : ℝ) < 2) zero_le_one h5_nn hint_5 (G := G) measurable_const (MG := 1)
-    (fun _ ↦ by norm_num) hP5 (1 / 4)
+  have hcf5_fad := charFun_losInterference_disk_eq_charFun_fading (b := 2) (h := 1) zero_le_one
+    zero_le_one h5_nn (G := G) measurable_const hP5 (1 / 4)
   have h_norm_two : ‖MeasureTheory.charFun (P.map I) (1 / 4)‖ =
       Real.exp (-Real.pi + 2 * Real.pi *
         ∫ r in (0 : ℝ)..1, r * (1 / 2 * Real.cos ((1 / 4) / (r ^ 2 + 1) ^ 2) +

@@ -35,7 +35,7 @@ Joshua A. Taylor, and Bruno Sinopoli, *Optimal Active Fault Detection in Inverte
 - Forward-Euler discretization operators (`eulerDiscA`, `eulerDiscB`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_06760
 
@@ -57,27 +57,27 @@ lemma faultFreeChannelA_def (p : InverterCircuit) :
       ![p.vDC / (2 * p.L1),
         -(p.kpI * p.vDC / (2 * p.L1) + p.R1 / p.L1 + p.kpI * p.kpV * p.vDC * p.R / (2 * p.L1)),
         p.kpI * p.vDC / (2 * p.L1)],
-      ![0, -p.kiV * p.R, 0] ] := rfl
+      ![0, -p.kiV * p.R, 0] ] := by rfl
 
 @[simp, grind =] lemma faultFreeChannelA_zero_zero (p : InverterCircuit) :
-    faultFreeChannelA p 0 0 = 0 := rfl
+    faultFreeChannelA p 0 0 = 0 := by rfl
 @[simp, grind =] lemma faultFreeChannelA_zero_one (p : InverterCircuit) :
-    faultFreeChannelA p 0 1 = -p.kiI - p.kiI * p.kpV * p.R := rfl
+    faultFreeChannelA p 0 1 = -p.kiI - p.kiI * p.kpV * p.R := by rfl
 @[simp, grind =] lemma faultFreeChannelA_zero_two (p : InverterCircuit) :
-    faultFreeChannelA p 0 2 = p.kiI := rfl
+    faultFreeChannelA p 0 2 = p.kiI := by rfl
 @[simp, grind =] lemma faultFreeChannelA_one_zero (p : InverterCircuit) :
-    faultFreeChannelA p 1 0 = p.vDC / (2 * p.L1) := rfl
+    faultFreeChannelA p 1 0 = p.vDC / (2 * p.L1) := by rfl
 @[simp, grind =] lemma faultFreeChannelA_one_one (p : InverterCircuit) :
     faultFreeChannelA p 1 1 = -(p.kpI * p.vDC / (2 * p.L1) + p.R1 / p.L1 +
-      p.kpI * p.kpV * p.vDC * p.R / (2 * p.L1)) := rfl
+      p.kpI * p.kpV * p.vDC * p.R / (2 * p.L1)) := by rfl
 @[simp, grind =] lemma faultFreeChannelA_one_two (p : InverterCircuit) :
-    faultFreeChannelA p 1 2 = p.kpI * p.vDC / (2 * p.L1) := rfl
+    faultFreeChannelA p 1 2 = p.kpI * p.vDC / (2 * p.L1) := by rfl
 @[simp, grind =] lemma faultFreeChannelA_two_zero (p : InverterCircuit) :
-    faultFreeChannelA p 2 0 = 0 := rfl
+    faultFreeChannelA p 2 0 = 0 := by rfl
 @[simp, grind =] lemma faultFreeChannelA_two_one (p : InverterCircuit) :
-    faultFreeChannelA p 2 1 = -p.kiV * p.R := rfl
+    faultFreeChannelA p 2 1 = -p.kiV * p.R := by rfl
 @[simp, grind =] lemma faultFreeChannelA_two_two (p : InverterCircuit) :
-    faultFreeChannelA p 2 2 = 0 := rfl
+    faultFreeChannelA p 2 2 = 0 := by rfl
 
 /-- Repaired single-axis fault-free input matrix $B_h \in \mathbb{R}^{3 \times 2}$ for single-axis
 input $[V_{\mathrm{PCC}}^{\mathrm{ref}}, \Delta u]^\top$. -/
@@ -87,20 +87,20 @@ noncomputable def faultFreeChannelB (p : InverterCircuit) : Matrix (Fin 3) (Fin 
 
 lemma faultFreeChannelB_def (p : InverterCircuit) :
     faultFreeChannelB p = Matrix.of ![![p.kiI * p.kpV, p.kiI],
-      ![p.kpI * p.kpV * p.vDC / (2 * p.L1), p.kpI * p.vDC / (2 * p.L1)], ![p.kiV, 0] ] := rfl
+      ![p.kpI * p.kpV * p.vDC / (2 * p.L1), p.kpI * p.vDC / (2 * p.L1)], ![p.kiV, 0] ] := by rfl
 
 @[simp, grind =] lemma faultFreeChannelB_zero_zero (p : InverterCircuit) :
-    faultFreeChannelB p 0 0 = p.kiI * p.kpV := rfl
+    faultFreeChannelB p 0 0 = p.kiI * p.kpV := by rfl
 @[simp, grind =] lemma faultFreeChannelB_zero_one (p : InverterCircuit) :
-    faultFreeChannelB p 0 1 = p.kiI := rfl
+    faultFreeChannelB p 0 1 = p.kiI := by rfl
 @[simp, grind =] lemma faultFreeChannelB_one_zero (p : InverterCircuit) :
-    faultFreeChannelB p 1 0 = p.kpI * p.kpV * p.vDC / (2 * p.L1) := rfl
+    faultFreeChannelB p 1 0 = p.kpI * p.kpV * p.vDC / (2 * p.L1) := by rfl
 @[simp, grind =] lemma faultFreeChannelB_one_one (p : InverterCircuit) :
-    faultFreeChannelB p 1 1 = p.kpI * p.vDC / (2 * p.L1) := rfl
+    faultFreeChannelB p 1 1 = p.kpI * p.vDC / (2 * p.L1) := by rfl
 @[simp, grind =] lemma faultFreeChannelB_two_zero (p : InverterCircuit) :
-    faultFreeChannelB p 2 0 = p.kiV := rfl
+    faultFreeChannelB p 2 0 = p.kiV := by rfl
 @[simp, grind =] lemma faultFreeChannelB_two_one (p : InverterCircuit) :
-    faultFreeChannelB p 2 1 = 0 := rfl
+    faultFreeChannelB p 2 1 = 0 := by rfl
 
 /-- Verbatim printed single-axis fault-free state matrix $A_h$ from `eqn:cn09j2`, whose $(0, 1)$
 entry omits the resistive load factor $R$ on $-k_i^I k_p^V$. -/
@@ -116,14 +116,14 @@ lemma faultFreeChannelAPaper_def (p : InverterCircuit) :
       ![p.vDC / (2 * p.L1),
         -(p.kpI * p.vDC / (2 * p.L1) + p.R1 / p.L1 + p.kpI * p.kpV * p.vDC * p.R / (2 * p.L1)),
         p.kpI * p.vDC / (2 * p.L1)],
-      ![0, -p.kiV * p.R, 0] ] := rfl
+      ![0, -p.kiV * p.R, 0] ] := by rfl
 
 @[simp, grind =] lemma faultFreeChannelAPaper_zero_zero (p : InverterCircuit) :
-    faultFreeChannelAPaper p 0 0 = 0 := rfl
+    faultFreeChannelAPaper p 0 0 = 0 := by rfl
 @[simp, grind =] lemma faultFreeChannelAPaper_zero_one (p : InverterCircuit) :
-    faultFreeChannelAPaper p 0 1 = -p.kiI - p.kiI * p.kpV := rfl
+    faultFreeChannelAPaper p 0 1 = -p.kiI - p.kiI * p.kpV := by rfl
 @[simp, grind =] lemma faultFreeChannelAPaper_zero_two (p : InverterCircuit) :
-    faultFreeChannelAPaper p 0 2 = p.kiI := rfl
+    faultFreeChannelAPaper p 0 2 = p.kiI := by rfl
 
 /-- Verbatim printed single-axis fault-free input matrix $B_h$ from `eqn:cn09j2`, whose $(1, 0)$
 entry prints $\frac{k_p^I k_i^I V_{\mathrm{DC}}}{2 L_1}$ in place of
@@ -134,12 +134,12 @@ noncomputable def faultFreeChannelBPaper (p : InverterCircuit) : Matrix (Fin 3) 
 
 lemma faultFreeChannelBPaper_def (p : InverterCircuit) :
     faultFreeChannelBPaper p = Matrix.of ![![p.kiI * p.kpV, p.kiI],
-      ![p.kpI * p.kiI * p.vDC / (2 * p.L1), p.kpI * p.vDC / (2 * p.L1)], ![p.kiV, 0] ] := rfl
+      ![p.kpI * p.kiI * p.vDC / (2 * p.L1), p.kpI * p.vDC / (2 * p.L1)], ![p.kiV, 0] ] := by rfl
 
 @[simp, grind =] lemma faultFreeChannelBPaper_one_zero (p : InverterCircuit) :
-    faultFreeChannelBPaper p 1 0 = p.kpI * p.kiI * p.vDC / (2 * p.L1) := rfl
+    faultFreeChannelBPaper p 1 0 = p.kpI * p.kiI * p.vDC / (2 * p.L1) := by rfl
 @[simp, grind =] lemma faultFreeChannelBPaper_one_one (p : InverterCircuit) :
-    faultFreeChannelBPaper p 1 1 = p.kpI * p.vDC / (2 * p.L1) := rfl
+    faultFreeChannelBPaper p 1 1 = p.kpI * p.vDC / (2 * p.L1) := by rfl
 
 /-- Single-axis faulty-mode state matrix $A_f \in \mathbb{R}^{2 \times 2}$ in state order
 $[z_1, I_i]^\top$ when the fault current limiter is active (`eqn:cn09j2`). -/
@@ -148,16 +148,16 @@ noncomputable def faultyChannelA (p : InverterCircuit) : Matrix (Fin 2) (Fin 2) 
 
 lemma faultyChannelA_def (p : InverterCircuit) :
     faultyChannelA p = Matrix.of ![![0, -p.kiI],
-      ![p.vDC / (2 * p.L1), -(p.kpI * p.vDC / (2 * p.L1) + p.R1 / p.L1)] ] := rfl
+      ![p.vDC / (2 * p.L1), -(p.kpI * p.vDC / (2 * p.L1) + p.R1 / p.L1)] ] := by rfl
 
 @[simp, grind =] lemma faultyChannelA_zero_zero (p : InverterCircuit) :
-    faultyChannelA p 0 0 = 0 := rfl
+    faultyChannelA p 0 0 = 0 := by rfl
 @[simp, grind =] lemma faultyChannelA_zero_one (p : InverterCircuit) :
-    faultyChannelA p 0 1 = -p.kiI := rfl
+    faultyChannelA p 0 1 = -p.kiI := by rfl
 @[simp, grind =] lemma faultyChannelA_one_zero (p : InverterCircuit) :
-    faultyChannelA p 1 0 = p.vDC / (2 * p.L1) := rfl
+    faultyChannelA p 1 0 = p.vDC / (2 * p.L1) := by rfl
 @[simp, grind =] lemma faultyChannelA_one_one (p : InverterCircuit) :
-    faultyChannelA p 1 1 = -(p.kpI * p.vDC / (2 * p.L1) + p.R1 / p.L1) := rfl
+    faultyChannelA p 1 1 = -(p.kpI * p.vDC / (2 * p.L1) + p.R1 / p.L1) := by rfl
 
 /-- Single-axis faulty-mode input matrix $B_f \in \mathbb{R}^{2 \times 2}$ for single-axis input
 $[\zeta_U, \Delta u]^\top$ when the fault current limiter is active (`eqn:cn09j2`). -/
@@ -166,16 +166,16 @@ noncomputable def faultyChannelB (p : InverterCircuit) : Matrix (Fin 2) (Fin 2) 
 
 lemma faultyChannelB_def (p : InverterCircuit) :
     faultyChannelB p = Matrix.of ![![p.kiI, p.kiI],
-      ![p.kpI * p.vDC / (2 * p.L1), p.kpI * p.vDC / (2 * p.L1)] ] := rfl
+      ![p.kpI * p.vDC / (2 * p.L1), p.kpI * p.vDC / (2 * p.L1)] ] := by rfl
 
 @[simp, grind =] lemma faultyChannelB_zero_zero (p : InverterCircuit) :
-    faultyChannelB p 0 0 = p.kiI := rfl
+    faultyChannelB p 0 0 = p.kiI := by rfl
 @[simp, grind =] lemma faultyChannelB_zero_one (p : InverterCircuit) :
-    faultyChannelB p 0 1 = p.kiI := rfl
+    faultyChannelB p 0 1 = p.kiI := by rfl
 @[simp, grind =] lemma faultyChannelB_one_zero (p : InverterCircuit) :
-    faultyChannelB p 1 0 = p.kpI * p.vDC / (2 * p.L1) := rfl
+    faultyChannelB p 1 0 = p.kpI * p.vDC / (2 * p.L1) := by rfl
 @[simp, grind =] lemma faultyChannelB_one_one (p : InverterCircuit) :
-    faultyChannelB p 1 1 = p.kpI * p.vDC / (2 * p.L1) := rfl
+    faultyChannelB p 1 1 = p.kpI * p.vDC / (2 * p.L1) := by rfl
 
 /-- Explicit block-diagonal two-axis $dq$ fault-free state matrix $A_h^{dq} \in
 \mathbb{R}^{6 \times 6}$ in state order $[z_1^d, I_i^d, z_3^d, z_1^q, I_i^q, z_3^q]^\top$. -/
@@ -185,11 +185,11 @@ noncomputable def faultFreeMatA (p : InverterCircuit) : Matrix (Fin 6) (Fin 6) �
 
 lemma faultFreeMatA_def (p : InverterCircuit) :
     faultFreeMatA p = Matrix.of fun r c ↦ if r.val / 3 = c.val / 3 then faultFreeChannelA p
-      ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 3, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
+      ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 3, Nat.mod_lt _ (by decide)⟩ else 0 := by rfl
 
 @[simp, grind =] lemma faultFreeMatA_apply (p : InverterCircuit) (r c : Fin 6) :
     faultFreeMatA p r c = if r.val / 3 = c.val / 3 then faultFreeChannelA p
-      ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 3, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
+      ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 3, Nat.mod_lt _ (by decide)⟩ else 0 := by rfl
 
 /-- Explicit block-diagonal two-axis $dq$ fault-free input matrix $B_h^{dq} \in
 \mathbb{R}^{6 \times 4}$ for input $[V_{\mathrm{PCC}}^{\mathrm{ref}, d}, \Delta u^d,
@@ -200,11 +200,11 @@ noncomputable def faultFreeMatB (p : InverterCircuit) : Matrix (Fin 6) (Fin 4) �
 
 lemma faultFreeMatB_def (p : InverterCircuit) :
     faultFreeMatB p = Matrix.of fun r c ↦ if r.val / 3 = c.val / 2 then faultFreeChannelB p
-      ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
+      ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := by rfl
 
 @[simp, grind =] lemma faultFreeMatB_apply (p : InverterCircuit) (r : Fin 6) (c : Fin 4) :
     faultFreeMatB p r c = if r.val / 3 = c.val / 2 then faultFreeChannelB p
-      ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
+      ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := by rfl
 
 /-- Two-axis $dq$ fault-free state matrix built from `faultFreeChannelAPaper`. -/
 noncomputable def faultFreeMatAPaper (p : InverterCircuit) : Matrix (Fin 6) (Fin 6) ℝ :=
@@ -214,11 +214,11 @@ noncomputable def faultFreeMatAPaper (p : InverterCircuit) : Matrix (Fin 6) (Fin
 lemma faultFreeMatAPaper_def (p : InverterCircuit) :
     faultFreeMatAPaper p = Matrix.of fun r c ↦ if r.val / 3 = c.val / 3 then
       faultFreeChannelAPaper p ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩
-        ⟨c.val % 3, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
+        ⟨c.val % 3, Nat.mod_lt _ (by decide)⟩ else 0 := by rfl
 
 @[simp, grind =] lemma faultFreeMatAPaper_apply (p : InverterCircuit) (r c : Fin 6) :
     faultFreeMatAPaper p r c = if r.val / 3 = c.val / 3 then faultFreeChannelAPaper p
-      ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 3, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
+      ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 3, Nat.mod_lt _ (by decide)⟩ else 0 := by rfl
 
 /-- Two-axis $dq$ fault-free input matrix built from `faultFreeChannelBPaper`. -/
 noncomputable def faultFreeMatBPaper (p : InverterCircuit) : Matrix (Fin 6) (Fin 4) ℝ :=
@@ -228,11 +228,11 @@ noncomputable def faultFreeMatBPaper (p : InverterCircuit) : Matrix (Fin 6) (Fin
 lemma faultFreeMatBPaper_def (p : InverterCircuit) :
     faultFreeMatBPaper p = Matrix.of fun r c ↦ if r.val / 3 = c.val / 2 then
       faultFreeChannelBPaper p ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩
-        ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
+        ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := by rfl
 
 @[simp, grind =] lemma faultFreeMatBPaper_apply (p : InverterCircuit) (r : Fin 6) (c : Fin 4) :
     faultFreeMatBPaper p r c = if r.val / 3 = c.val / 2 then faultFreeChannelBPaper p
-      ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
+      ⟨r.val % 3, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := by rfl
 
 /-- Fault-free output measurement matrix $C_h \in \mathbb{R}^{2 \times 6}$ extracting the $dq$
 inverter current $(I_i^d, I_i^q) = (x_2, x_5)$ (`eqn:cn09j2svs`). -/
@@ -240,10 +240,10 @@ def faultFreeMatC : Matrix (Fin 2) (Fin 6) ℝ :=
   Matrix.of fun r c ↦ if (r = 0 ∧ c = 1) ∨ (r = 1 ∧ c = 4) then 1 else 0
 
 lemma faultFreeMatC_def :
-    faultFreeMatC = Matrix.of fun r c ↦ if (r = 0 ∧ c = 1) ∨ (r = 1 ∧ c = 4) then 1 else 0 := rfl
+    faultFreeMatC = Matrix.of fun r c ↦ if (r = 0 ∧ c = 1) ∨ (r = 1 ∧ c = 4) then 1 else 0 := by rfl
 
 @[simp, grind =] lemma faultFreeMatC_apply (r : Fin 2) (c : Fin 6) :
-    faultFreeMatC r c = if (r = 0 ∧ c = 1) ∨ (r = 1 ∧ c = 4) then 1 else 0 := rfl
+    faultFreeMatC r c = if (r = 0 ∧ c = 1) ∨ (r = 1 ∧ c = 4) then 1 else 0 := by rfl
 
 @[simp, grind =] lemma faultFreeMatC_mulVec (x : Fin 6 → ℝ) :
     faultFreeMatC *ᵥ x = ![x 1, x 4] := by
@@ -257,11 +257,11 @@ noncomputable def faultyMatA (p : InverterCircuit) : Matrix (Fin 4) (Fin 4) ℝ 
 
 lemma faultyMatA_def (p : InverterCircuit) :
     faultyMatA p = Matrix.of fun r c ↦ if r.val / 2 = c.val / 2 then faultyChannelA p
-      ⟨r.val % 2, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
+      ⟨r.val % 2, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := by rfl
 
 @[simp, grind =] lemma faultyMatA_apply (p : InverterCircuit) (r c : Fin 4) :
     faultyMatA p r c = if r.val / 2 = c.val / 2 then faultyChannelA p
-      ⟨r.val % 2, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
+      ⟨r.val % 2, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := by rfl
 
 /-- Explicit block-diagonal two-axis $dq$ faulty-mode input matrix $B_f^{dq} \in
 \mathbb{R}^{4 \times 4}$ for input $[\zeta_U^d, \Delta u^d, \zeta_U^q, \Delta u^q]^\top$. -/
@@ -271,11 +271,11 @@ noncomputable def faultyMatB (p : InverterCircuit) : Matrix (Fin 4) (Fin 4) ℝ 
 
 lemma faultyMatB_def (p : InverterCircuit) :
     faultyMatB p = Matrix.of fun r c ↦ if r.val / 2 = c.val / 2 then faultyChannelB p
-      ⟨r.val % 2, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
+      ⟨r.val % 2, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := by rfl
 
 @[simp, grind =] lemma faultyMatB_apply (p : InverterCircuit) (r c : Fin 4) :
     faultyMatB p r c = if r.val / 2 = c.val / 2 then faultyChannelB p
-      ⟨r.val % 2, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := rfl
+      ⟨r.val % 2, Nat.mod_lt _ (by decide)⟩ ⟨c.val % 2, Nat.mod_lt _ (by decide)⟩ else 0 := by rfl
 
 /-- Faulty-mode output measurement matrix $C_f \in \mathbb{R}^{2 \times 4}$ extracting the $dq$
 inverter current $(I_i^d, I_i^q) = (x_2, x_4)$. -/
@@ -283,10 +283,10 @@ def faultyMatC : Matrix (Fin 2) (Fin 4) ℝ :=
   Matrix.of fun r c ↦ if (r = 0 ∧ c = 1) ∨ (r = 1 ∧ c = 3) then 1 else 0
 
 lemma faultyMatC_def :
-    faultyMatC = Matrix.of fun r c ↦ if (r = 0 ∧ c = 1) ∨ (r = 1 ∧ c = 3) then 1 else 0 := rfl
+    faultyMatC = Matrix.of fun r c ↦ if (r = 0 ∧ c = 1) ∨ (r = 1 ∧ c = 3) then 1 else 0 := by rfl
 
 @[simp, grind =] lemma faultyMatC_apply (r : Fin 2) (c : Fin 4) :
-    faultyMatC r c = if (r = 0 ∧ c = 1) ∨ (r = 1 ∧ c = 3) then 1 else 0 := rfl
+    faultyMatC r c = if (r = 0 ∧ c = 1) ∨ (r = 1 ∧ c = 3) then 1 else 0 := by rfl
 
 @[simp, grind =] lemma faultyMatC_mulVec (x : Fin 4 → ℝ) :
     faultyMatC *ᵥ x = ![x 1, x 3] := by
@@ -298,12 +298,16 @@ perturbation $\Delta u$. -/
 def twoAxisInput (nom du : Fin 2 → ℝ) : Fin 4 → ℝ := ![nom 0, du 0, nom 1, du 1]
 
 lemma twoAxisInput_def (nom du : Fin 2 → ℝ) :
-    twoAxisInput nom du = ![nom 0, du 0, nom 1, du 1] := rfl
+    twoAxisInput nom du = ![nom 0, du 0, nom 1, du 1] := by rfl
 
-@[simp, grind =] lemma twoAxisInput_zero (nom du : Fin 2 → ℝ) : twoAxisInput nom du 0 = nom 0 := rfl
-@[simp, grind =] lemma twoAxisInput_one (nom du : Fin 2 → ℝ) : twoAxisInput nom du 1 = du 0 := rfl
-@[simp, grind =] lemma twoAxisInput_two (nom du : Fin 2 → ℝ) : twoAxisInput nom du 2 = nom 1 := rfl
-@[simp, grind =] lemma twoAxisInput_three (nom du : Fin 2 → ℝ) : twoAxisInput nom du 3 = du 1 := rfl
+@[simp, grind =] lemma twoAxisInput_zero (nom du : Fin 2 → ℝ) : twoAxisInput nom du 0 = nom 0 := by
+  rfl
+@[simp, grind =] lemma twoAxisInput_one (nom du : Fin 2 → ℝ) : twoAxisInput nom du 1 = du 0 := by
+  rfl
+@[simp, grind =] lemma twoAxisInput_two (nom du : Fin 2 → ℝ) : twoAxisInput nom du 2 = nom 1 := by
+  rfl
+@[simp, grind =] lemma twoAxisInput_three (nom du : Fin 2 → ℝ) : twoAxisInput nom du 3 = du 1 := by
+  rfl
 
 private lemma one_kronecker_reindex_eq {n m : ℕ} [NeZero n] [NeZero m]
     (M : Matrix (Fin n) (Fin m) ℝ) (r : Fin (2 * n)) (c : Fin (2 * m)) :
@@ -396,7 +400,7 @@ lemma isFaultFreeCascadedODE_def (p : InverterCircuit) (vRef du : Fin 2 → ℝ)
        HasDerivAt (fun s ↦ x s 3) (p.kiI * e1q) t ∧
        (∃ dIq : ℝ, HasDerivAt (fun s ↦ x s 4) dIq t ∧
          p.L1 * dIq = (1 / 2 : ℝ) * p.vDC * uIq - p.R1 * x t 4) ∧
-       HasDerivAt (fun s ↦ x s 5) (p.kiV * e2q) t) := rfl
+       HasDerivAt (fun s ↦ x s 5) (p.kiV * e2q) t) := by rfl
 
 /-- Componentwise expansion of $A_h^{dq} x + B_h^{dq} [V_{\mathrm{PCC}}^{\mathrm{ref}, d},
 \Delta u^d, V_{\mathrm{PCC}}^{\mathrm{ref}, q}, \Delta u^q]^\top$. -/
@@ -529,7 +533,7 @@ lemma isFaultyFCLODE_def (p : InverterCircuit) (zetaU du : Fin 2 → ℝ)
          p.L1 * dId = (1 / 2 : ℝ) * p.vDC * uId - p.R1 * x t 1) ∧
        HasDerivAt (fun s ↦ x s 2) (p.kiI * e1q) t ∧
        (∃ dIq : ℝ, HasDerivAt (fun s ↦ x s 3) dIq t ∧
-         p.L1 * dIq = (1 / 2 : ℝ) * p.vDC * uIq - p.R1 * x t 3)) := rfl
+         p.L1 * dIq = (1 / 2 : ℝ) * p.vDC * uIq - p.R1 * x t 3)) := by rfl
 
 /-- Componentwise expansion of $A_f^{dq} x + B_f^{dq} [\zeta_U^d, \Delta u^d, \zeta_U^q,
 \Delta u^q]^\top$. -/
@@ -612,23 +616,23 @@ theorem isFaultyFCLODE_of_piControllers (p : InverterCircuit) (zetaU du : Fin 2 
 $\det(A_h) = -k_i^V R \frac{V_{\mathrm{DC}}}{2 L_1} k_i^I$. -/
 theorem det_faultFreeChannelA (p : InverterCircuit) :
     (faultFreeChannelA p).det = -p.kiV * p.R * (p.vDC / (2 * p.L1)) * p.kiI := by
-  rw [Matrix.det_fin_three]; simp; ring
+  rw [faultFreeChannelA_def p, Matrix.det_fin_three]; simp; ring
 
 /-- Exact determinant of the single-axis faulty state matrix:
 $\det(A_f) = \frac{V_{\mathrm{DC}}}{2 L_1} k_i^I$. -/
 theorem det_faultyChannelA (p : InverterCircuit) :
     (faultyChannelA p).det = (p.vDC / (2 * p.L1)) * p.kiI := by
-  rw [Matrix.det_fin_two]; simp; ring
+  rw [faultyChannelA_def p, Matrix.det_fin_two]; simp; ring
 
 /-- Exact determinant of the two-axis fault-free state matrix: $\det(A_h^{dq}) = \det(A_h)^2$. -/
 theorem det_faultFreeMatA (p : InverterCircuit) :
     (faultFreeMatA p).det = (faultFreeChannelA p).det ^ 2 := by
-  rw [faultFreeMatA_eq_kronecker, Matrix.det_reindex_self, Matrix.det_kronecker]; simp
+  rw [faultFreeMatA_eq_kronecker p, Matrix.det_reindex_self, Matrix.det_kronecker]; simp
 
 /-- Exact determinant of the two-axis faulty state matrix: $\det(A_f^{dq}) = \det(A_f)^2$. -/
 theorem det_faultyMatA (p : InverterCircuit) :
     (faultyMatA p).det = (faultyChannelA p).det ^ 2 := by
-  rw [faultyMatA_eq_kronecker, Matrix.det_reindex_self, Matrix.det_kronecker]; simp
+  rw [faultyMatA_eq_kronecker p, Matrix.det_reindex_self, Matrix.det_kronecker]; simp
 
 /-- Every physical inverter circuit (`p.IsPhysical`) has an invertible single-axis fault-free
 matrix `faultFreeChannelA p`. -/
@@ -674,7 +678,7 @@ noncomputable def faultFreeEquilibrium (p : InverterCircuit) (vRef du : Fin 2 �
 lemma faultFreeEquilibrium_def (p : InverterCircuit) (vRef du : Fin 2 → ℝ) :
     faultFreeEquilibrium p vRef du =
       ![2 * p.R1 * vRef 0 / (p.vDC * p.R), vRef 0 / p.R, vRef 0 / p.R - du 0,
-        2 * p.R1 * vRef 1 / (p.vDC * p.R), vRef 1 / p.R, vRef 1 / p.R - du 1] := rfl
+        2 * p.R1 * vRef 1 / (p.vDC * p.R), vRef 1 / p.R, vRef 1 / p.R - du 1] := by rfl
 
 /-- Under `p.IsPhysical`, `faultFreeEquilibrium p vRef du` is an exact equilibrium of the
 fault-free state-space dynamics. -/
@@ -751,7 +755,7 @@ noncomputable def faultyEquilibrium (p : InverterCircuit) (zetaU du : Fin 2 → 
 lemma faultyEquilibrium_def (p : InverterCircuit) (zetaU du : Fin 2 → ℝ) :
     faultyEquilibrium p zetaU du =
       ![2 * p.R1 * (zetaU 0 + du 0) / p.vDC, zetaU 0 + du 0,
-        2 * p.R1 * (zetaU 1 + du 1) / p.vDC, zetaU 1 + du 1] := rfl
+        2 * p.R1 * (zetaU 1 + du 1) / p.vDC, zetaU 1 + du 1] := by rfl
 
 /-- Under `p.IsPhysical`, `faultyEquilibrium p zetaU du` is an exact equilibrium of the faulty
 state-space dynamics. -/
@@ -853,21 +857,28 @@ def eulerDiscA {n : Type*} [DecidableEq n] (Ts : ℝ) (Ac : Matrix n n ℝ) :
     Matrix n n ℝ := 1 + Ts • Ac
 
 lemma eulerDiscA_def {n : Type*} [DecidableEq n] (Ts : ℝ) (Ac : Matrix n n ℝ) :
-    eulerDiscA Ts Ac = 1 + Ts • Ac := rfl
+    eulerDiscA Ts Ac = 1 + Ts • Ac := by rfl
 
 @[simp, grind =]
 lemma eulerDiscA_apply {n : Type*} [DecidableEq n] (Ts : ℝ) (Ac : Matrix n n ℝ) (i j : n) :
-    eulerDiscA Ts Ac i j = (1 : Matrix n n ℝ) i j + Ts * Ac i j := rfl
+    eulerDiscA Ts Ac i j = (1 : Matrix n n ℝ) i j + Ts * Ac i j := by rfl
 
 /-- Forward-Euler discrete-time input matrix $B_d = T_s B_c$ for sampling period
 $T_s \in \mathbb{R}$. -/
 def eulerDiscB {n m : Type*} (Ts : ℝ) (Bc : Matrix n m ℝ) : Matrix n m ℝ := Ts • Bc
 
 lemma eulerDiscB_def {n m : Type*} (Ts : ℝ) (Bc : Matrix n m ℝ) :
-    eulerDiscB Ts Bc = Ts • Bc := rfl
+    eulerDiscB Ts Bc = Ts • Bc := by rfl
 
 @[simp, grind =]
 lemma eulerDiscB_apply {n m : Type*} (Ts : ℝ) (Bc : Matrix n m ℝ) (i : n) (j : m) :
-    eulerDiscB Ts Bc i j = Ts * Bc i j := rfl
+    eulerDiscB Ts Bc i j = Ts * Bc i j := by rfl
+
+attribute [nolint defsWithUnderscore]
+  faultFreeChannelA faultFreeChannelB faultFreeChannelAPaper faultFreeChannelBPaper
+  faultyChannelA faultyChannelB faultFreeMatA faultFreeMatB faultFreeMatAPaper
+  faultFreeMatBPaper faultFreeMatC faultyMatA faultyMatB faultyMatC twoAxisInput
+  IsFaultFreeCascadedODE IsFaultyFCLODE faultFreeEquilibrium faultyEquilibrium
+  eulerDiscA eulerDiscB
 
 end Papers.arxiv_2209_06760

@@ -28,7 +28,7 @@ of *On Anomalous Diffusion of Devices in Molecular Communication Network*
 - Averaged FHTD integral $\overline{f_{T_h}(t_h; k)}$ (Eq. (3)).
 - Exact closed-form evaluation via `TauCeti.Real.erf`, concrete counterexample showing the
   discrepancy in verbatim Eq. (4), non-negativity, and recovery of the static FHTD (Eq. (1))
-  in the zero-mobility limit $D_{tx} = D_{rx} = \varepsilon \to 0^+$.
+  in the zero-mobility limit $(D_{tx}, D_{rx}) \to (0, 0)$ with $D_{tx} + D_{rx} > 0$.
 
 All results are proved under standard Lean axioms.
 
@@ -654,134 +654,131 @@ theorem avgFHTDClosedForm_nonneg {D_mr D_tr T_s α r₀ t_h : ℝ} {k : ℕ}
     TauCeti.Real.erf_nonneg (by positivity)
   positivity
 
-/-- In the static transceiver limit $D_{tx} = D_{rx} = \varepsilon \to 0^+$, the closed-form
-averaged FHTD converges to the static first hitting time density `staticFHTD D_m α r₀ t_h`
-(Eq. (1)). -/
+/-- In the static transceiver limit $(D_{tx}, D_{rx}) \to (0, 0)$ with $D_{tx} + D_{rx} > 0$,
+the closed-form averaged FHTD converges to the static first hitting time density
+`staticFHTD D_m α r₀ t_h` (Eq. (1)). -/
 theorem tendsto_avgFHTDClosedForm_static {D_m α r₀ t_h T_s : ℝ} {k : ℕ}
     (hDm : 0 < D_m) (hr₀ : 0 < r₀) (ht_h : 0 < t_h) (hTs : 0 < T_s) (hk : 1 ≤ k) :
-    Tendsto (fun ε : ℝ ↦ avgFHTDClosedForm (D_m + ε) (2 * ε) T_s α r₀ t_h k)
-      (nhdsWithin 0 (Ioi 0)) (nhds (staticFHTD D_m α r₀ t_h)) := by
+    Tendsto
+      (fun p : ℝ × ℝ ↦
+        avgFHTDClosedForm (relDiffCoeffMR D_m p.2) (relDiffCoeffTR p.1 p.2) T_s α r₀ t_h k)
+      (nhdsWithin (0, 0) {p : ℝ × ℝ | 0 < p.1 + p.2})
+      (nhds (staticFHTD D_m α r₀ t_h)) := by
+  let F : Filter (ℝ × ℝ) := nhdsWithin (0, 0) {p : ℝ × ℝ | 0 < p.1 + p.2}
   let a₀ : ℝ := scaledMolVar D_m α t_h
   have ha₀ : 0 < a₀ := scaledMolVar_pos hDm ht_h
-  let c₀ : ℝ := 2 * (k : ℝ) * T_s ^ α
+  let c₀ : ℝ := (k : ℝ) * T_s ^ α
   have hk' : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hk)
   have hc₀ : 0 < c₀ := by dsimp only [c₀]; positivity
-  let aFn : ℝ → ℝ := fun ε ↦ scaledMolVar (D_m + ε) α t_h
-  let bFn : ℝ → ℝ := fun ε ↦ scaledDeviceVar (2 * ε) T_s α k
-  have ha_tendsto : Tendsto aFn (nhdsWithin 0 (Ioi 0)) (nhds a₀) := by
+  let aFn : ℝ × ℝ → ℝ := fun p ↦ scaledMolVar (relDiffCoeffMR D_m p.2) α t_h
+  let bFn : ℝ × ℝ → ℝ := fun p ↦ scaledDeviceVar (relDiffCoeffTR p.1 p.2) T_s α k
+  have ha_tendsto : Tendsto aFn F (nhds a₀) := by
     have hcont : Continuous aFn := by
-      dsimp only [aFn, scaledMolVar]
+      dsimp only [aFn, scaledMolVar, relDiffCoeffMR]
       fun_prop
-    have h0 : aFn 0 = a₀ := by simp [aFn, a₀, scaledMolVar]
+    have h0 : aFn (0, 0) = a₀ := by simp [aFn, a₀, scaledMolVar, relDiffCoeffMR]
     rw [← h0]
     exact hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  have hb_eq : bFn = fun ε : ℝ ↦ c₀ * ε := by
-    ext ε
-    dsimp only [bFn, c₀, scaledDeviceVar]
+  have hb_eq : bFn = fun p : ℝ × ℝ ↦ c₀ * (p.1 + p.2) := by
+    ext p
+    dsimp only [bFn, c₀, scaledDeviceVar, relDiffCoeffTR]
     ring
-  have hb_tendsto : Tendsto bFn (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
+  have hb_tendsto : Tendsto bFn F (nhds 0) := by
     rw [hb_eq]
-    have hlim : Tendsto (fun ε : ℝ ↦ c₀ * ε) (nhdsWithin 0 (Ioi 0)) (nhds (c₀ * 0)) :=
-      (tendsto_id.mono_left nhdsWithin_le_nhds).const_mul c₀
-    rwa [mul_zero] at hlim
-  have hb_pos : Tendsto bFn (nhdsWithin 0 (Ioi 0)) (nhdsWithin 0 (Ioi 0)) := by
+    have hcont : Continuous (fun p : ℝ × ℝ ↦ c₀ * (p.1 + p.2)) := by fun_prop
+    have hlim : Tendsto (fun p : ℝ × ℝ ↦ c₀ * (p.1 + p.2)) F (nhds (c₀ * ((0 : ℝ) + 0))) :=
+      hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    simpa using hlim
+  have hb_pos : Tendsto bFn F (nhdsWithin 0 (Ioi 0)) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨hb_tendsto, ?_⟩
-    exact eventually_mem_nhdsWithin.mono fun ε hε ↦ by
+    exact eventually_mem_nhdsWithin.mono fun p hp ↦ by
       rw [hb_eq]
-      exact mul_pos hc₀ (mem_Ioi.mp hε)
-  have hab_tendsto : Tendsto (fun ε ↦ aFn ε + bFn ε) (nhdsWithin 0 (Ioi 0)) (nhds a₀) := by
-    have hlim : Tendsto (fun ε ↦ aFn ε + bFn ε) (nhdsWithin 0 (Ioi 0)) (nhds (a₀ + 0)) :=
+      exact mul_pos hc₀ hp
+  have hab_tendsto : Tendsto (fun p ↦ aFn p + bFn p) F (nhds a₀) := by
+    have hlim : Tendsto (fun p ↦ aFn p + bFn p) F (nhds (a₀ + 0)) :=
       ha_tendsto.add hb_tendsto
     rwa [add_zero] at hlim
-  have hterm1 : Tendsto (fun ε : ℝ ↦
-      Real.sqrt (aFn ε * bFn ε) * Real.exp (-r₀ ^ 2 / (4 * bFn ε)) /
-        (t_h * Real.pi * (aFn ε + bFn ε)))
-      (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
-    have hnum1 : Tendsto (fun ε : ℝ ↦ Real.sqrt (aFn ε * bFn ε))
-        (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
-      have hlim : Tendsto (fun ε : ℝ ↦ Real.sqrt (aFn ε * bFn ε))
-          (nhdsWithin 0 (Ioi 0)) (nhds (Real.sqrt (a₀ * 0))) :=
+  have hterm1 : Tendsto (fun p : ℝ × ℝ ↦
+      Real.sqrt (aFn p * bFn p) * Real.exp (-r₀ ^ 2 / (4 * bFn p)) /
+        (t_h * Real.pi * (aFn p + bFn p)))
+      F (nhds 0) := by
+    have hnum1 : Tendsto (fun p : ℝ × ℝ ↦ Real.sqrt (aFn p * bFn p)) F (nhds 0) := by
+      have hlim : Tendsto (fun p : ℝ × ℝ ↦ Real.sqrt (aFn p * bFn p))
+          F (nhds (Real.sqrt (a₀ * 0))) :=
         (ha_tendsto.mul hb_tendsto).sqrt
       simpa using hlim
-    have hnum2 : Tendsto (fun ε : ℝ ↦ Real.exp (-r₀ ^ 2 / (4 * bFn ε)))
-        (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
-      have h4b : Tendsto (fun ε : ℝ ↦ 4 * bFn ε) (nhdsWithin 0 (Ioi 0)) (nhdsWithin 0 (Ioi 0)) := by
+    have hnum2 : Tendsto (fun p : ℝ × ℝ ↦ Real.exp (-r₀ ^ 2 / (4 * bFn p))) F (nhds 0) := by
+      have h4b : Tendsto (fun p : ℝ × ℝ ↦ 4 * bFn p) F (nhdsWithin 0 (Ioi 0)) := by
         refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
-        · have hlim : Tendsto (fun ε : ℝ ↦ 4 * bFn ε) (nhdsWithin 0 (Ioi 0)) (nhds (4 * 0)) :=
+        · have hlim : Tendsto (fun p : ℝ × ℝ ↦ 4 * bFn p) F (nhds (4 * 0)) :=
             hb_tendsto.const_mul 4
           rwa [mul_zero] at hlim
-        · exact eventually_mem_nhdsWithin.mono fun ε hε ↦ by
+        · exact eventually_mem_nhdsWithin.mono fun p hp ↦ by
             rw [hb_eq]
-            exact mul_pos (by norm_num) (mul_pos hc₀ (mem_Ioi.mp hε))
-      have hinv : Tendsto (fun ε : ℝ ↦ (4 * bFn ε)⁻¹) (nhdsWithin 0 (Ioi 0)) atTop :=
+            exact mul_pos (by norm_num) (mul_pos hc₀ hp)
+      have hinv : Tendsto (fun p : ℝ × ℝ ↦ (4 * bFn p)⁻¹) F atTop :=
         tendsto_inv_nhdsGT_zero.comp h4b
-      have harg : Tendsto (fun ε : ℝ ↦ -r₀ ^ 2 / (4 * bFn ε)) (nhdsWithin 0 (Ioi 0)) atBot := by
-        have hrew : (fun ε : ℝ ↦ -r₀ ^ 2 / (4 * bFn ε)) =
-            (fun ε : ℝ ↦ -(r₀ ^ 2) * (4 * bFn ε)⁻¹) := by
-          ext ε; ring
+      have harg : Tendsto (fun p : ℝ × ℝ ↦ -r₀ ^ 2 / (4 * bFn p)) F atBot := by
+        have hrew : (fun p : ℝ × ℝ ↦ -r₀ ^ 2 / (4 * bFn p)) =
+            (fun p : ℝ × ℝ ↦ -(r₀ ^ 2) * (4 * bFn p)⁻¹) := by
+          ext p; ring
         rw [hrew]
         exact hinv.const_mul_atTop_of_neg (neg_lt_zero.mpr (sq_pos_of_pos hr₀))
       exact Real.tendsto_exp_atBot.comp harg
-    have hden : Tendsto (fun ε : ℝ ↦ t_h * Real.pi * (aFn ε + bFn ε))
-        (nhdsWithin 0 (Ioi 0)) (nhds (t_h * Real.pi * a₀)) :=
+    have hden : Tendsto (fun p : ℝ × ℝ ↦ t_h * Real.pi * (aFn p + bFn p))
+        F (nhds (t_h * Real.pi * a₀)) :=
       hab_tendsto.const_mul (t_h * Real.pi)
     have hden_ne : t_h * Real.pi * a₀ ≠ 0 := by positivity
-    have hlim : Tendsto (fun ε : ℝ ↦
-        Real.sqrt (aFn ε * bFn ε) * Real.exp (-r₀ ^ 2 / (4 * bFn ε)) /
-          (t_h * Real.pi * (aFn ε + bFn ε)))
-        (nhdsWithin 0 (Ioi 0)) (nhds (0 * 0 / (t_h * Real.pi * a₀))) :=
+    have hlim : Tendsto (fun p : ℝ × ℝ ↦
+        Real.sqrt (aFn p * bFn p) * Real.exp (-r₀ ^ 2 / (4 * bFn p)) /
+          (t_h * Real.pi * (aFn p + bFn p)))
+        F (nhds (0 * 0 / (t_h * Real.pi * a₀))) :=
       (hnum1.mul hnum2).div hden hden_ne
     simpa using hlim
-  have herf : Tendsto (fun ε : ℝ ↦
-      TauCeti.Real.erf (r₀ / 2 * Real.sqrt (aFn ε / (bFn ε * (aFn ε + bFn ε)))))
-      (nhdsWithin 0 (Ioi 0)) (nhds 1) := by
-    have hbinv : Tendsto (fun ε : ℝ ↦ (bFn ε)⁻¹) (nhdsWithin 0 (Ioi 0)) atTop :=
+  have herf : Tendsto (fun p : ℝ × ℝ ↦
+      TauCeti.Real.erf (r₀ / 2 * Real.sqrt (aFn p / (bFn p * (aFn p + bFn p)))))
+      F (nhds 1) := by
+    have hbinv : Tendsto (fun p : ℝ × ℝ ↦ (bFn p)⁻¹) F atTop :=
       tendsto_inv_nhdsGT_zero.comp hb_pos
-    have hratio : Tendsto (fun ε : ℝ ↦ aFn ε / (aFn ε + bFn ε))
-        (nhdsWithin 0 (Ioi 0)) (nhds 1) := by
-      have hlim : Tendsto (fun ε : ℝ ↦ aFn ε / (aFn ε + bFn ε))
-          (nhdsWithin 0 (Ioi 0)) (nhds (a₀ / a₀)) :=
+    have hratio : Tendsto (fun p : ℝ × ℝ ↦ aFn p / (aFn p + bFn p)) F (nhds 1) := by
+      have hlim : Tendsto (fun p : ℝ × ℝ ↦ aFn p / (aFn p + bFn p)) F (nhds (a₀ / a₀)) :=
         ha_tendsto.div hab_tendsto ha₀.ne'
       rwa [div_self ha₀.ne'] at hlim
-    have hprod : Tendsto (fun ε : ℝ ↦ (bFn ε)⁻¹ * (aFn ε / (aFn ε + bFn ε)))
-        (nhdsWithin 0 (Ioi 0)) atTop :=
+    have hprod : Tendsto (fun p : ℝ × ℝ ↦ (bFn p)⁻¹ * (aFn p / (aFn p + bFn p))) F atTop :=
       Filter.Tendsto.atTop_mul_pos zero_lt_one hbinv hratio
-    have hrew : (fun ε : ℝ ↦ aFn ε / (bFn ε * (aFn ε + bFn ε))) =
-        (fun ε : ℝ ↦ (bFn ε)⁻¹ * (aFn ε / (aFn ε + bFn ε))) := by
-      ext ε
+    have hrew : (fun p : ℝ × ℝ ↦ aFn p / (bFn p * (aFn p + bFn p))) =
+        (fun p : ℝ × ℝ ↦ (bFn p)⁻¹ * (aFn p / (aFn p + bFn p))) := by
+      ext p
       rw [div_eq_mul_inv, div_eq_mul_inv, mul_inv]
       ring
-    have harg_sq : Tendsto (fun ε : ℝ ↦ aFn ε / (bFn ε * (aFn ε + bFn ε)))
-        (nhdsWithin 0 (Ioi 0)) atTop := by
+    have harg_sq : Tendsto (fun p : ℝ × ℝ ↦ aFn p / (bFn p * (aFn p + bFn p))) F atTop := by
       rwa [hrew]
-    have harg_sqrt : Tendsto (fun ε : ℝ ↦ Real.sqrt (aFn ε / (bFn ε * (aFn ε + bFn ε))))
-        (nhdsWithin 0 (Ioi 0)) atTop :=
+    have harg_sqrt : Tendsto (fun p : ℝ × ℝ ↦ Real.sqrt (aFn p / (bFn p * (aFn p + bFn p))))
+        F atTop :=
       Real.tendsto_sqrt_atTop.comp harg_sq
-    have harg : Tendsto (fun ε : ℝ ↦ r₀ / 2 * Real.sqrt (aFn ε / (bFn ε * (aFn ε + bFn ε))))
-        (nhdsWithin 0 (Ioi 0)) atTop :=
+    have harg : Tendsto (fun p : ℝ × ℝ ↦ r₀ / 2 * Real.sqrt (aFn p / (bFn p * (aFn p + bFn p))))
+        F atTop :=
       harg_sqrt.const_mul_atTop (half_pos hr₀)
     exact TauCeti.Real.tendsto_erf_atTop.comp harg
-  have hterm2 : Tendsto (fun ε : ℝ ↦
-      r₀ * aFn ε / t_h * Real.sqrt (1 / (4 * Real.pi * (aFn ε + bFn ε) ^ 3)) *
-        Real.exp (-r₀ ^ 2 / (4 * (aFn ε + bFn ε))) *
-        TauCeti.Real.erf (r₀ / 2 * Real.sqrt (aFn ε / (bFn ε * (aFn ε + bFn ε)))))
-      (nhdsWithin 0 (Ioi 0))
+  have hterm2 : Tendsto (fun p : ℝ × ℝ ↦
+      r₀ * aFn p / t_h * Real.sqrt (1 / (4 * Real.pi * (aFn p + bFn p) ^ 3)) *
+        Real.exp (-r₀ ^ 2 / (4 * (aFn p + bFn p))) *
+        TauCeti.Real.erf (r₀ / 2 * Real.sqrt (aFn p / (bFn p * (aFn p + bFn p)))))
+      F
       (nhds (r₀ * a₀ / t_h * Real.sqrt (1 / (4 * Real.pi * a₀ ^ 3)) *
         Real.exp (-r₀ ^ 2 / (4 * a₀)) * 1)) := by
-    have h1 : Tendsto (fun ε : ℝ ↦ r₀ * aFn ε / t_h)
-        (nhdsWithin 0 (Ioi 0)) (nhds (r₀ * a₀ / t_h)) :=
+    have h1 : Tendsto (fun p : ℝ × ℝ ↦ r₀ * aFn p / t_h) F (nhds (r₀ * a₀ / t_h)) :=
       (ha_tendsto.const_mul r₀).div_const t_h
-    have h2 : Tendsto (fun ε : ℝ ↦ Real.sqrt (1 / (4 * Real.pi * (aFn ε + bFn ε) ^ 3)))
-        (nhdsWithin 0 (Ioi 0)) (nhds (Real.sqrt (1 / (4 * Real.pi * a₀ ^ 3)))) := by
-      have hden : Tendsto (fun ε : ℝ ↦ 4 * Real.pi * (aFn ε + bFn ε) ^ 3)
-          (nhdsWithin 0 (Ioi 0)) (nhds (4 * Real.pi * a₀ ^ 3)) :=
+    have h2 : Tendsto (fun p : ℝ × ℝ ↦ Real.sqrt (1 / (4 * Real.pi * (aFn p + bFn p) ^ 3)))
+        F (nhds (Real.sqrt (1 / (4 * Real.pi * a₀ ^ 3)))) := by
+      have hden : Tendsto (fun p : ℝ × ℝ ↦ 4 * Real.pi * (aFn p + bFn p) ^ 3)
+          F (nhds (4 * Real.pi * a₀ ^ 3)) :=
         (hab_tendsto.pow 3).const_mul (4 * Real.pi)
       have hden_ne : 4 * Real.pi * a₀ ^ 3 ≠ 0 := by positivity
       exact (tendsto_const_nhds.div hden hden_ne).sqrt
-    have h3 : Tendsto (fun ε : ℝ ↦ Real.exp (-r₀ ^ 2 / (4 * (aFn ε + bFn ε))))
-        (nhdsWithin 0 (Ioi 0)) (nhds (Real.exp (-r₀ ^ 2 / (4 * a₀)))) := by
-      have hden : Tendsto (fun ε : ℝ ↦ 4 * (aFn ε + bFn ε))
-          (nhdsWithin 0 (Ioi 0)) (nhds (4 * a₀)) :=
+    have h3 : Tendsto (fun p : ℝ × ℝ ↦ Real.exp (-r₀ ^ 2 / (4 * (aFn p + bFn p))))
+        F (nhds (Real.exp (-r₀ ^ 2 / (4 * a₀)))) := by
+      have hden : Tendsto (fun p : ℝ × ℝ ↦ 4 * (aFn p + bFn p)) F (nhds (4 * a₀)) :=
         hab_tendsto.const_mul 4
       exact (Real.continuous_exp.tendsto _).comp (tendsto_const_nhds.div hden (by positivity))
     exact ((h1.mul h2).mul h3).mul herf
@@ -808,6 +805,21 @@ theorem tendsto_avgFHTDClosedForm_static {D_m α r₀ t_h T_s : ℝ} {k : ℕ}
     field_simp [ht_h.ne', ha₀.ne', hpi_ne, ha_sqrt_ne]
   rw [← hlim_eq]
   exact hterm1.add hterm2
+
+/-- Equal-mobility diagonal specialization $D_{tx} = D_{rx} = \varepsilon \to 0^+$ of
+`tendsto_avgFHTDClosedForm_static`. -/
+theorem tendsto_avgFHTDClosedForm_static_diag {D_m α r₀ t_h T_s : ℝ} {k : ℕ}
+    (hDm : 0 < D_m) (hr₀ : 0 < r₀) (ht_h : 0 < t_h) (hTs : 0 < T_s) (hk : 1 ≤ k) :
+    Tendsto (fun ε : ℝ ↦ avgFHTDClosedForm (D_m + ε) (2 * ε) T_s α r₀ t_h k)
+      (nhdsWithin 0 (Ioi 0)) (nhds (staticFHTD D_m α r₀ t_h)) := by
+  have hdiag : Tendsto (fun ε : ℝ ↦ (ε, ε)) (nhdsWithin 0 (Ioi 0))
+      (nhdsWithin (0, 0) {p : ℝ × ℝ | 0 < p.1 + p.2}) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · exact ((continuous_id.prodMk continuous_id).continuousAt.tendsto).mono_left
+        nhdsWithin_le_nhds
+    · exact eventually_mem_nhdsWithin.mono fun ε hε ↦ add_pos hε hε
+  simpa only [Function.comp_def, relDiffCoeffMR, relDiffCoeffTR, two_mul] using
+    (tendsto_avgFHTDClosedForm_static hDm hr₀ ht_h hTs hk).comp hdiag
 
 end
 

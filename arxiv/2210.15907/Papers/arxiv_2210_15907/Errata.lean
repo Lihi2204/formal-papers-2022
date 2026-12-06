@@ -34,13 +34,12 @@ statement discrepancies in Jalota, Lazarus, Bayen, and Pavone (`arXiv:2210.15907
    edge-flow uniqueness for `IsLiteralCBCPEquilibrium` via
    `literalCBCPEquilibrium_not_unique_edgeFlow`). Additionally,
    `literalSupport_without_feasibility_witness` records that without an implicit feasibility
-   condition, even an infeasible over-demand flow satisfies the raw support clauses.
+   condition, even an infeasible over-budget flow satisfies the raw support clauses.
 2. **Section 3.1 weak monotonicity/convexity vs Lemmas 4, 5, and 6**:
    Section 3.1 states only that each latency `l e` is
    differentiable, convex, and weakly monotonically increasing on `Set.Ici 0`, whereas the
    discussion of Lemma 4 invokes strict convexity and the proofs
-   of Lemmas 4 (`\label{lem:uniqueness-edge}`, Appendix C.3), 5 (`\label{lem:TollMonotonicity}`,
-   Appendix C.5), and 6 (`\label{lem:BudgetMonotonicity}`, Appendix C.7) require strict
+   of Lemmas 4 (Appendix C.3), 5 (Appendix C.5), and 6 (Appendix C.7) require strict
    monotonicity (`StrictMonoOn (l e) (Set.Ici 0)`, which follows from `StrictConvexOn` and
    `MonotoneOn` via `strictMonoOn_of_strictConvexOn_monotoneOn`). On a single-period
    constant-latency instance satisfying every literal hypothesis of Section 3.1,
@@ -75,19 +74,17 @@ statement discrepancies in Jalota, Lazarus, Bayen, and Pavone (`arXiv:2210.15907
 
 ## Source correspondence
 
-- Compiled Definition 2 (`\label{def:MainNashEq}`, Appendix A `\label{apdx:cbcp-eq-def}`), Lemma
+- Compiled Definition 2 (Section 3.3, Appendix A), Lemma
   2, and Lemma 4:
   `literalSupport_without_feasibility_witness`, `literalCBCPEquilibrium_instance_regular`,
   `literalCBCPEquilibrium_counterexample`, `literalCBCPEquilibrium_not_unique_edgeFlow`.
-- Section 3.1 vs Lemma 4 (`\label{lem:uniqueness-edge}`,
-  Appendix C.3), Lemma 5 (`\label{lem:TollMonotonicity}`, Appendix C.5), and Lemma 6
-  (`\label{lem:BudgetMonotonicity}`, Appendix C.7):
+- Section 3.1 vs Lemma 4 (Appendix C.3), Lemma 5 (Appendix C.5), and Lemma 6 (Appendix C.7):
   `weakMonotonicity_refutes_edgeUniqueness_and_monotonicity`.
 - Section 3.1 vs Section 4.2 and Appendices C.3, C.5, and C.7
   (`v_{t,g} > 0`): `zeroVoT_refutes_edgeUniqueness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_15907
 
@@ -98,55 +95,73 @@ open Filter Set
 section LiteralSupportErrata
 
 /-- Without an implicit feasibility requirement `y ∈ feasibleFlows`, the literal support-overlap
-implications can hold for an infeasible flow violating unit demand and the credit budget. -/
+implications can hold for an infeasible flow violating the credit budget. -/
 theorem literalSupport_without_feasibility_witness :
-    let v : Fin 1 → Unit ⊕ Empty → ℝ := fun _ _ ↦ 1
+    let v : Fin 2 → Fin 2 ⊕ Fin 2 → ℝ := fun _ _ ↦ 1
     let l : Fin 2 → ℝ → ℝ :=
-      fun e x ↦ if e = 0 then bprLatency 1 1 2 2 x else bprLatency 3 1 2 2 x
-    let τ : Fin 1 → ℝ := fun _ ↦ 1
+      fun e x ↦ if e = 0 then bprLatency 1 1 4 2 x else bprLatency 4 1 4 2 x
+    let τ : Fin 2 → ℝ := fun _ ↦ 1
     let B : ℝ := 1
-    let yBad : Flow Unit Empty 1 := WithLp.toLp 2 (fun p ↦ if p.2.2 = 0 then 2 else 0)
-    (∀ g : Empty, ∀ t : Fin 1, ∀ e : Fin 2, 0 < yBad (.inr g, t, e) →
+    let yBad : Flow (Fin 2) (Fin 2) 2 := WithLp.toLp 2 (fun p ↦ if p.2.2 = 0 then 1 else 0)
+    (∀ g : Fin 2, ∀ t : Fin 2, ∀ e : Fin 2, 0 < yBad (.inr g, t, e) →
       ∀ e' : Fin 2,
         ineligibleEdgeCost v l τ (edgeFlow yBad) g e t ≤
           ineligibleEdgeCost v l τ (edgeFlow yBad) g e' t) ∧
-    (∀ g : Unit, ∀ t : Fin 1, ∀ e : Fin 2, 0 < yBad (.inl g, t, e) →
-      ∃ z : UserFlow 1, IsOptimalEligible v l τ B (edgeFlow yBad) g z ∧ 0 < z (t, e)) ∧
-    yBad ∉ feasibleFlows Unit Empty τ B := by
+    (∀ g : Fin 2, ∀ t : Fin 2, ∀ e : Fin 2, 0 < yBad (.inl g, t, e) →
+      ∃ z : UserFlow 2, IsOptimalEligible v l τ B (edgeFlow yBad) g z ∧ 0 < z (t, e)) ∧
+    yBad ∉ feasibleFlows (Fin 2) (Fin 2) τ B := by
   intro v l τ B yBad
-  refine ⟨fun g ↦ Empty.elim g, fun g t e he ↦ ?_, fun hfeas ↦ ?_⟩
-  · have ht0 : t = 0 := Subsingleton.elim t 0
-    have he0 : e = 0 := by
+  have hx0 : ∀ s : Fin 2, edgeFlow yBad (0, s) = 4 := fun s ↦ by
+    rw [edgeFlow_apply]
+    simp only [Fintype.sum_sum_type, Fin.sum_univ_two, yBad, ↓reduceIte]
+    norm_num
+  have hx1 : ∀ s : Fin 2, edgeFlow yBad (1, s) = 0 := fun s ↦ by
+    rw [edgeFlow_apply]
+    simp only [Fintype.sum_sum_type, Fin.sum_univ_two, yBad, one_ne_zero, ↓reduceIte]
+    norm_num
+  have hl0 : ∀ s : Fin 2, l 0 (edgeFlow yBad (0, s)) = 2 := fun s ↦ by
+    rw [hx0 s]; simp only [l, ↓reduceIte, bprLatency_def]; norm_num
+  have hl1 : ∀ s : Fin 2, l 1 (edgeFlow yBad (1, s)) = 4 := fun s ↦ by
+    rw [hx1 s]; simp only [l, one_ne_zero, ↓reduceIte, bprLatency_def]; norm_num
+  refine ⟨fun g t e he e' ↦ ?_, fun g t e he ↦ ?_, fun hfeas ↦ ?_⟩
+  · have he0 : e = 0 := by
       fin_cases e
       · rfl
       · simp [yBad] at he
-    subst ht0 he0
-    let zStar : UserFlow 1 := WithLp.toLp 2 (fun p : Fin 1 × Fin 2 ↦ if p.2 = 0 then 1 else 0)
+    subst he0
+    fin_cases e'
+    · exact le_rfl
+    · change ineligibleEdgeCost v l τ (edgeFlow yBad) g 0 t ≤
+        ineligibleEdgeCost v l τ (edgeFlow yBad) g 1 t
+      rw [ineligibleEdgeCost_def, ineligibleEdgeCost_def, hl0 t, hl1 t]
+      dsimp only [v, τ]
+      norm_num
+  · have he0 : e = 0 := by
+      fin_cases e
+      · rfl
+      · simp [yBad] at he
+    subst he0
+    let zStar : UserFlow 2 := WithLp.toLp 2 fun p : Fin 2 × Fin 2 ↦
+      if (p.1 = t ∧ p.2 = 0) ∨ (p.1 ≠ t ∧ p.2 = 1) then 1 else 0
+    have hz_mem : zStar ∈ eligibleGroupSet τ B := by
+      rw [mem_eligibleGroupSet_iff]
+      refine ⟨⟨fun ⟨s, f⟩ ↦ ?_, fun s ↦ ?_⟩, ?_⟩
+      · fin_cases s <;> fin_cases f <;> fin_cases t <;> simp [zStar]
+      · fin_cases s <;> fin_cases t <;> simp [zStar]
+      · rw [Fin.sum_univ_two]; fin_cases t <;> (dsimp only [zStar, τ, B]; simp)
     have hzStar : IsOptimalEligible v l τ B (edgeFlow yBad) g zStar := by
       rw [isOptimalEligible_iff_threshold (fun _ ↦ zero_le_one) zero_le_one]
-      have hz_mem : zStar ∈ eligibleGroupSet τ B := by
-        rw [mem_eligibleGroupSet_iff]
-        refine ⟨⟨fun ⟨s, f⟩ ↦ ?_, fun s ↦ by simp [zStar]⟩, ?_⟩
-        · fin_cases f <;> simp [zStar]
-        · simp [zStar]; dsimp only [τ, B]; norm_num
-      have hx0 : edgeFlow yBad (0, 0) = 2 := by rw [edgeFlow_apply]; simp [yBad]
-      have hx1 : edgeFlow yBad (1, 0) = 0 := by rw [edgeFlow_apply]; simp [yBad]
-      have hl0 : l 0 (edgeFlow yBad (0, 0)) = 2 := by
-        rw [hx0]; simp only [l, ↓reduceIte, bprLatency_def]; norm_num
-      have hl1 : l 1 (edgeFlow yBad (1, 0)) = 3 := by
-        rw [hx1]; simp only [l, one_ne_zero, ↓reduceIte, bprLatency_def]; norm_num
-      refine ⟨hz_mem, 1, zero_le_one, by simp [zStar], fun s _ ↦ ?_, fun s hlt ↦ ?_⟩
-      · have hs : s = 0 := Subsingleton.elim s 0
-        subst hs
-        simp only [v, hl0, hl1, mul_one, one_mul]
-        norm_num
-      · have hs : s = 0 := Subsingleton.elim s 0
-        subst hs
-        simp [zStar] at hlt
-    exact ⟨zStar, hzStar, by simp [zStar]⟩
+      refine ⟨hz_mem, 2, zero_le_two, ?_, fun s hs ↦ ?_, fun s hs ↦ ?_⟩
+      · rw [Fin.sum_univ_two]; fin_cases t <;> simp [zStar]
+      · rw [hl0 s, hl1 s]; dsimp only [v, τ]; norm_num
+      · rw [hl0 s, hl1 s]; dsimp only [v, τ]; norm_num
+    refine ⟨zStar, hzStar, ?_⟩
+    simp [zStar]
   · rw [mem_feasibleFlows_iff] at hfeas
-    have hsum := hfeas.2.1 (.inl ()) 0
-    simp [yBad] at hsum
+    have hbud := hfeas.2.2 0
+    rw [Fin.sum_univ_two] at hbud
+    simp [yBad] at hbud
+    norm_num at hbud
 
 /-- Verification that the two-period BPR instance used in `literalCBCPEquilibrium_counterexample`
 satisfies positive time-invariant VoTs, differentiable strictly increasing and strictly convex
@@ -257,7 +272,7 @@ theorem literalCBCPEquilibrium_counterexample :
   have hy_not_eq : ¬ IsCBCPEquilibrium v l τ B y := by
     intro h
     rw [isCBCPEquilibrium_def] at h
-    have hmin := isMinOn_iff.mp (h.2.2 ()).2 z₀ hz₀_mem
+    have hmin := isMinOn_iff.mp (isOptimalEligible_iff.mp (h.2.2 ())).2 z₀ hz₀_mem
     have hcost_y : eligibleCost v l (edgeFlow y) () (GameTheory.blockSlice y (.inl ())) =
         30 / 4 := by
       rw [eligibleCost_def]
@@ -291,7 +306,7 @@ theorem literalCBCPEquilibrium_counterexample :
     rw [isOptimalEligible_iff_threshold (fun _ ↦ zero_le_one) zero_le_one]
     have hmem : GameTheory.blockSlice yEq (.inl ()) ∈ eligibleGroupSet τ B := by
       rw [feasibleFlows_def, GameTheory.mem_blockProductSet_iff] at hyEq_feas
-      exact hyEq_feas (.inl ())
+      simpa only [groupFeasibleSet_inl] using hyEq_feas (.inl ())
     have hx_eq : ∀ e t : Fin 2, edgeFlow yEq (e, t) = 1 / 2 := fun e t ↦ by
       rw [edgeFlow_apply]; simp [yEq]
     have hl0_eq : ∀ t : Fin 2, l 0 (edgeFlow yEq (0, t)) = 17 / 16 := fun t ↦ by
@@ -336,11 +351,12 @@ private lemma constLatency_isCBCPEquilibrium_of_mem {τ : Fin 1 → ℝ} (hτ : 
     {B : ℝ} (hB : 0 ≤ B) {y : Flow Unit Empty 1}
     (hy : y ∈ feasibleFlows Unit Empty τ B) :
     IsCBCPEquilibrium (GE := Unit) (GI := Empty) (fun _ _ ↦ 1) (fun _ _ ↦ 1) τ B y := by
+  rw [isCBCPEquilibrium_def]
   refine ⟨hy, fun g ↦ Empty.elim g, fun ⟨⟩ ↦ ?_⟩
   rw [isOptimalEligible_iff_threshold hτ hB]
   have hmem : GameTheory.blockSlice y (.inl ()) ∈ eligibleGroupSet τ B := by
     rw [feasibleFlows_def, GameTheory.mem_blockProductSet_iff] at hy
-    exact hy (.inl ())
+    simpa only [groupFeasibleSet_inl] using hy (.inl ())
   refine ⟨hmem, 0, le_rfl, by ring, fun _ _ ↦ by simp, fun _ _ ↦ by simp⟩
 
 /-- Counterexample showing that differentiability, convexity, weak monotonicity, and
@@ -436,11 +452,12 @@ private lemma zeroVoT_isCBCPEquilibrium_of_mem {l : Fin 2 → ℝ → ℝ} {τ :
     (hτ : ∀ t, 0 ≤ τ t) {B : ℝ} (hB : 0 ≤ B) {y : Flow Unit Empty 1}
     (hy : y ∈ feasibleFlows Unit Empty τ B) :
     IsCBCPEquilibrium (GE := Unit) (GI := Empty) (fun _ _ ↦ 0) l τ B y := by
+  rw [isCBCPEquilibrium_def]
   refine ⟨hy, fun g ↦ Empty.elim g, fun ⟨⟩ ↦ ?_⟩
   rw [isOptimalEligible_iff_threshold hτ hB]
   have hmem : GameTheory.blockSlice y (.inl ()) ∈ eligibleGroupSet τ B := by
     rw [feasibleFlows_def, GameTheory.mem_blockProductSet_iff] at hy
-    exact hy (.inl ())
+    simpa only [groupFeasibleSet_inl] using hy (.inl ())
   refine ⟨hmem, 0, le_rfl, by ring, fun _ _ ↦ by simp, fun _ _ ↦ by simp⟩
 
 /-- Counterexample showing that if zero value of time (`v t g = 0`) is permitted, then even on

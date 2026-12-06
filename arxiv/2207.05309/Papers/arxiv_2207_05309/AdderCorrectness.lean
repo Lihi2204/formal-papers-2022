@@ -28,9 +28,10 @@ import Mathlib.Tactic.Ring
 This module proves the full correctness of Filipe Chagas Ferraz's QFT register-by-constant
 addition algorithm (`arXiv:2207.05309`, Algorithm 1, Section 3 Eqs. (4) & (7), Section 4
 Eqs. (12)–(16)), formalizes Draper's register-by-register addition algorithm and its
-`N(N + 1) / 2` controlled-`R_l` circuit (Section 2, Eqs. (1)–(3)), establishes the operation-count
-and `O(N ^ 2)` complexity comparisons (Section 3, lines 198–200), and verifies concrete
-non-degenerate witnesses.
+`N(N + 1) / 2` controlled-`R_l` circuit (Section 2, Eqs. (1)–(3)), formalizes the Section 5
+alternative representation of Draper's adder using `N` controlled-`U_{φ(+)}(2 ^ (j - 1))` gates
+applied in the Fourier basis, establishes the operation-count and `O(N ^ 2)` complexity
+comparisons (Section 3, lines 198–200), and verifies concrete non-degenerate witnesses.
 
 ## Main definitions
 
@@ -42,6 +43,11 @@ non-degenerate witnesses.
   controlled-`R_l` circuit between QFT and IQFT in Draper's adder (Section 2, line 105).
 * `Papers.arxiv_2207_05309.draperAdder`, `Papers.arxiv_2207_05309.draperAdderZMod`: Draper's
   register-by-register adder `D` on `Qubits (N + N)` and `ZMod (2 ^ N) × ZMod (2 ^ N)`.
+* `Papers.arxiv_2207_05309.controlledGate`, `Papers.arxiv_2207_05309.fourierAddGate`,
+  `Papers.arxiv_2207_05309.placedControlledUPhi`,
+  `Papers.arxiv_2207_05309.draperControlledUPhiCircuit`,
+  `Papers.arxiv_2207_05309.draperAdderViaUPhi`: the Section 5 alternative representation of
+  Draper's adder using `N` controlled-`U_{φ(+)}(2 ^ (j - 1))` gates controlled by `a_j`.
 * `Papers.arxiv_2207_05309.qftGateCount`, `Papers.arxiv_2207_05309.regByConstTotalGateCount`:
   gate-count expressions `T_QFT(N) = N(N + 1)/2` and `T(N) = T_QFT(N) + N + T_IQFT(N)`.
 
@@ -60,6 +66,11 @@ non-degenerate witnesses.
   `Papers.arxiv_2207_05309.unitaryEquiv_draperAdder_ket`,
   `Papers.arxiv_2207_05309.unitaryEquiv_draperAdder_tensor_superposition`: Draper's adder uses
   `N(N + 1) / 2` controlled-`R_l` gates and implements Eqs. (1) & (2).
+* `Papers.arxiv_2207_05309.draperControlledUPhiCircuit_length`,
+  `Papers.arxiv_2207_05309.draperControlledUPhiCircuit_matrix_eq_draperControlledPhaseCircuit`,
+  `Papers.arxiv_2207_05309.draperAdderViaUPhi_eq_draperAdder`,
+  `Papers.arxiv_2207_05309.unitaryEquiv_draperAdderViaUPhi_ket`: Section 5 equivalence showing
+  `N` controlled-`U_{φ(+)}(2 ^ (j - 1))` gates in the Fourier basis realize Draper's adder.
 * `Papers.arxiv_2207_05309.regByConstTotalGateCount_eq`,
   `Papers.arxiv_2207_05309.regByConstTotalGateCount_isBigO`,
   `Papers.arxiv_2207_05309.fourierAdderCircuit_length_lt_draper`:
@@ -746,6 +757,550 @@ theorem unitaryEquiv_draperAdder_tensor_superposition {ι κ : Type*} [Fintype �
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [map_smul, unitaryEquiv_draperAdder_ket]
 
+/-! ### Section 5: Alternative Draper adder via controlled `U_{φ(+)}(2 ^ (j - 1))` gates -/
+
+/-- Equivalence `(Fin (m + 1) → Bool) ≃ Bool × (Fin m → Bool)` splitting off control wire `0`. -/
+private def headTailEquiv (m : ℕ) : (Fin (m + 1) → Bool) ≃ Bool × (Fin m → Bool) where
+  toFun x := (x 0, Fin.tail x)
+  invFun p := Fin.cons p.1 p.2
+  left_inv x := Fin.cons_self_tail x
+  right_inv p := Prod.ext rfl (by ext i; simp [Fin.tail])
+
+/-- The `(m + 1)`-qubit **controlled-`U` gate** (`|0, x⟩ ↦ |0, x⟩`, `|1, x⟩ ↦ |1⟩ ⊗ U |x⟩`) for
+any `m`-qubit gate `U : Gate m`, with wire `0` as control and wires `1, …, m` as target. -/
+noncomputable def controlledGate {m : ℕ} (U : Gate m) : Gate (m + 1) :=
+  ⟨Matrix.of fun y x ↦
+      if y 0 = x 0 then
+        if x 0 then (U : Matrix (Fin m → Bool) (Fin m → Bool) ℂ) (Fin.tail y) (Fin.tail x)
+        else if Fin.tail y = Fin.tail x then 1 else 0
+      else 0, by
+    let uMat : Matrix (Fin m → Bool) (Fin m → Bool) ℂ := U
+    have hU : uMat * star uMat = 1 := Matrix.mem_unitaryGroup_iff.mp U.2
+    rw [Matrix.mem_unitaryGroup_iff]
+    ext y x
+    rw [Matrix.mul_apply, Matrix.one_apply]
+    simp only [Matrix.star_apply, Matrix.of_apply]
+    let f : Bool × (Fin m → Bool) → ℂ := fun p ↦
+      (if y 0 = p.1 then
+        if p.1 then uMat (Fin.tail y) p.2 else if Fin.tail y = p.2 then 1 else 0
+      else 0) *
+      star (if x 0 = p.1 then
+        if p.1 then uMat (Fin.tail x) p.2 else if Fin.tail x = p.2 then 1 else 0
+      else 0)
+    have hsum :
+        (∑ z : Fin (m + 1) → Bool,
+            (if y 0 = z 0 then
+              if z 0 then uMat (Fin.tail y) (Fin.tail z)
+              else if Fin.tail y = Fin.tail z then 1 else 0
+            else 0) *
+            star (if x 0 = z 0 then
+              if z 0 then uMat (Fin.tail x) (Fin.tail z)
+              else if Fin.tail x = Fin.tail z then 1 else 0
+            else 0)) =
+          ∑ b₀ : Bool, ∑ t : Fin m → Bool, f (b₀, t) := by
+      refine (Fintype.sum_equiv (headTailEquiv m) _ f fun z ↦ ?_).trans
+        (Fintype.sum_prod_type f)
+      rfl
+    rw [hsum, Fintype.sum_bool]
+    have hunit (a c : Fin m → Bool) :
+        (∑ t : Fin m → Bool, uMat a t * star (uMat c t)) = if a = c then 1 else 0 := by
+      have h1 := congrFun (congrFun hU a) c
+      rw [Matrix.mul_apply, Matrix.one_apply] at h1
+      simpa [Matrix.star_apply] using h1
+    have hyx_iff : (y = x) ↔ (y 0 = x 0 ∧ Fin.tail y = Fin.tail x) := by
+      constructor
+      · intro h; subst h; exact ⟨rfl, rfl⟩
+      · rintro ⟨h0, htail⟩
+        rw [← Fin.cons_self_tail y, ← Fin.cons_self_tail x, h0, htail]
+    rw [if_congr hyx_iff rfl rfl]
+    by_cases hy0 : y 0 = true <;> by_cases hx0 : x 0 = true
+    · have h0 : (∑ t : Fin m → Bool, f (false, t)) = 0 := by
+        refine Finset.sum_eq_zero fun t _ ↦ ?_
+        simp [f, hy0]
+      have h1 : (∑ t : Fin m → Bool, f (true, t)) =
+          ∑ t : Fin m → Bool, uMat (Fin.tail y) t * star (uMat (Fin.tail x) t) := by
+        refine Finset.sum_congr rfl fun t _ ↦ ?_
+        simp [f, hy0, hx0]
+      rw [h1, h0, add_zero]
+      simp only [hy0, hx0, true_and]
+      exact hunit (Fin.tail y) (Fin.tail x)
+    · have hf : ∀ b₀ : Bool, (∑ t : Fin m → Bool, f (b₀, t)) = 0 := fun b₀ ↦ by
+        refine Finset.sum_eq_zero fun t _ ↦ ?_
+        cases b₀ <;> simp [f, hy0, hx0]
+      simp [hf, hy0, hx0]
+    · have hf : ∀ b₀ : Bool, (∑ t : Fin m → Bool, f (b₀, t)) = 0 := fun b₀ ↦ by
+        refine Finset.sum_eq_zero fun t _ ↦ ?_
+        cases b₀ <;> simp [f, hy0, hx0]
+      simp [hf, hy0, hx0]
+    · simp only [Bool.not_eq_true] at hy0 hx0
+      have h1 : (∑ t : Fin m → Bool, f (true, t)) = 0 := by
+        refine Finset.sum_eq_zero fun t _ ↦ ?_
+        simp [f, hy0]
+      have h0 : (∑ t : Fin m → Bool, f (false, t)) =
+          if Fin.tail y = Fin.tail x then 1 else 0 := by
+        have hterm (t : Fin m → Bool) :
+            f (false, t) = if Fin.tail y = t ∧ Fin.tail x = t then 1 else 0 := by
+          simp only [f, hy0, hx0, ↓reduceIte, Bool.false_eq_true]
+          by_cases hyt : Fin.tail y = t <;> by_cases hxt : Fin.tail x = t <;> simp [hyt, hxt]
+        simp_rw [hterm]
+        by_cases htail : Fin.tail y = Fin.tail x
+        · simp [htail]
+        · rw [ite_eq_right fun h ↦ absurd h htail]
+          refine Finset.sum_eq_zero fun t _ ↦ ?_
+          by_cases hyt : Fin.tail y = t
+          · have hxt : Fin.tail x ≠ t := fun h ↦ htail (hyt.trans h.symm)
+            simp [hyt, hxt]
+          · simp [hyt]
+      rw [h1, zero_add, h0, hy0, hx0]
+      simp⟩
+
+/-- Entry characterization of `controlledGate U`. -/
+theorem controlledGate_apply {m : ℕ} (U : Gate m) (y x : Fin (m + 1) → Bool) :
+    (controlledGate U : Matrix (Fin (m + 1) → Bool) (Fin (m + 1) → Bool) ℂ) y x =
+      if y 0 = x 0 then
+        if x 0 then (U : Matrix (Fin m → Bool) (Fin m → Bool) ℂ) (Fin.tail y) (Fin.tail x)
+        else if Fin.tail y = Fin.tail x then 1 else 0
+      else 0 := by
+  simp [controlledGate]
+
+/-- For `m = 1`, `controlledGate V` coincides with `Cslib.Quantum.Gate.controlled V`. -/
+theorem controlledGate_one_eq_controlled (V : Gate 1) :
+    controlledGate V = Gate.controlled V := by
+  apply Subtype.ext
+  ext y x
+  rw [controlledGate_apply, Gate.controlled_apply]
+  have htail : ∀ z : Fin 2 → Bool, Fin.tail z = (fun _ : Fin 1 ↦ z 1) :=
+    fun z ↦ funext fun i ↦ by rw [Fin.eq_zero i]; rfl
+  simp only [htail, funext_iff, Fin.forall_fin_one]
+
+/-- The `N`-qubit Fourier-basis constant-adder gate `U_{φ(+)}(c)` realized by Algorithm 1's
+`N`-gate circuit `fourierAdderCircuit N c` (`main.tex`, Eq. (5) & Eq. (13)). -/
+noncomputable abbrev fourierAddGate (N : ℕ) (c : ℤ) : Gate N :=
+  Circuit.matrix (fourierAdderCircuit N c)
+
+/-- Wire embedding `Fin (N + 1) ↪ Fin (N + N)` placing control wire `ctrl` in the first register
+at slot `0` and all `N` wires of the second register at slots `1, …, N`. -/
+def draperCtrlUPhiWires (N : ℕ) (ctrl : Fin N) : Fin (N + 1) ↪ Fin (N + N) :=
+  ⟨Fin.cons (Fin.castAdd N ctrl) (Fin.natAdd N), by
+    intro a b hab
+    cases a using Fin.cases with
+    | zero =>
+      cases b using Fin.cases with
+      | zero => rfl
+      | succ b' =>
+        exfalso
+        have h := congrArg Fin.val hab
+        simp only [Fin.cons_zero, Fin.cons_succ, Fin.val_castAdd, Fin.val_natAdd] at h
+        omega
+    | succ a' =>
+      cases b using Fin.cases with
+      | zero =>
+        exfalso
+        have h := congrArg Fin.val hab
+        simp only [Fin.cons_zero, Fin.cons_succ, Fin.val_castAdd, Fin.val_natAdd] at h
+        omega
+      | succ b' =>
+        congr 1
+        have h := congrArg Fin.val hab
+        simp only [Fin.cons_succ, Fin.val_natAdd] at h
+        exact Fin.ext (by omega)⟩
+
+/-- Placed controlled-`U_{φ(+)}(2 ^ (j - 1))` gate (`j = k + 1`, `k : Fin N`) controlled by qubit
+`a_j` (wire `Fin.rev k` in register 1) and acting on register 2 in the Fourier basis. -/
+noncomputable def placedControlledUPhi (N : ℕ) (k : Fin N) : PlacedGate (N + N) :=
+  ⟨N + 1, controlledGate (fourierAddGate N ((2 ^ (k : ℕ) : ℕ) : ℤ)),
+    draperCtrlUPhiWires N (Fin.rev k)⟩
+
+/-- Diagonal matrix characterization of `placedControlledUPhi N k` on `Fin (N + N) → Bool`. -/
+theorem placedControlledUPhi_matrix_eq_diagonal (N : ℕ) (k : Fin N) :
+    ((placedControlledUPhi N k).matrix :
+        Matrix (Fin (N + N) → Bool) (Fin (N + N) → Bool) ℂ) =
+      Matrix.diagonal fun z : Fin (N + N) → Bool ↦
+        if z (Fin.castAdd N (Fin.rev k)) then
+          qftOmega N ^ (((bigEndianZModEquiv N (fun t ↦ z (Fin.natAdd N t))).val : ℤ) *
+            ((2 ^ (k : ℕ) : ℕ) : ℤ))
+        else 1 := by
+  ext y x
+  rw [PlacedGate.matrix_apply, Matrix.diagonal_apply]
+  have hwire : ∀ i : Fin (placedControlledUPhi N k).arity,
+      (placedControlledUPhi N k).wires i = Fin.castAdd N (Fin.rev k) ∨
+      ∃ t : Fin N, (placedControlledUPhi N k).wires i = Fin.natAdd N t := by
+    intro i
+    change draperCtrlUPhiWires N (Fin.rev k) i = _ ∨ _
+    cases i using Fin.cases with
+    | zero => left; rfl
+    | succ t => right; exact ⟨t, rfl⟩
+  have h0 : draperCtrlUPhiWires N (Fin.rev k) 0 = Fin.castAdd N (Fin.rev k) := rfl
+  have htail (z : Fin (N + N) → Bool) :
+      Fin.tail (z ∘ draperCtrlUPhiWires N (Fin.rev k)) = fun t : Fin N ↦ z (Fin.natAdd N t) :=
+    funext fun _ ↦ rfl
+  have hgate :
+      ((placedControlledUPhi N k).gate : Matrix _ _ ℂ)
+        (y ∘ (placedControlledUPhi N k).wires) (x ∘ (placedControlledUPhi N k).wires) =
+      if y (Fin.castAdd N (Fin.rev k)) = x (Fin.castAdd N (Fin.rev k)) ∧
+          (fun t : Fin N ↦ y (Fin.natAdd N t)) = (fun t : Fin N ↦ x (Fin.natAdd N t)) then
+        if x (Fin.castAdd N (Fin.rev k)) then
+          qftOmega N ^ (((bigEndianZModEquiv N (fun t ↦ x (Fin.natAdd N t))).val : ℤ) *
+            ((2 ^ (k : ℕ) : ℕ) : ℤ))
+        else 1
+      else 0 := by
+    change (controlledGate (fourierAddGate N ((2 ^ (k : ℕ) : ℕ) : ℤ)) : Matrix _ _ ℂ)
+      (y ∘ draperCtrlUPhiWires N (Fin.rev k)) (x ∘ draperCtrlUPhiWires N (Fin.rev k)) = _
+    rw [controlledGate_apply]
+    simp only [Function.comp_apply, h0, htail]
+    by_cases hctrl : y (Fin.castAdd N (Fin.rev k)) = x (Fin.castAdd N (Fin.rev k))
+    · simp only [hctrl, ↓reduceIte]
+      by_cases hxctrl : x (Fin.castAdd N (Fin.rev k)) = true
+      · simp only [hxctrl, ↓reduceIte, true_and]
+        rw [fourierAddGate, fourierAdderCircuit_matrix_eq_fourierAddDiag, Matrix.submatrix_apply,
+          fourierAddDiag_apply]
+        by_cases htail_eq :
+            (fun t : Fin N ↦ y (Fin.natAdd N t)) = (fun t : Fin N ↦ x (Fin.natAdd N t))
+        · rw [htail_eq]
+          simp
+        · have hne :
+              bigEndianZModEquiv N (fun t ↦ y (Fin.natAdd N t)) ≠
+                bigEndianZModEquiv N (fun t ↦ x (Fin.natAdd N t)) :=
+            fun h ↦ htail_eq ((bigEndianZModEquiv N).injective h)
+          rw [ite_eq_right fun h ↦ absurd h hne, ite_eq_right fun h ↦ absurd h htail_eq]
+      · simp only [Bool.not_eq_true] at hxctrl
+        simp only [hxctrl, Bool.false_eq_true, ↓reduceIte, true_and]
+    · simp [hctrl]
+  rw [hgate]
+  by_cases hyx : y = x
+  · subst hyx
+    simp
+  · simp only [hyx, ↓reduceIte]
+    rw [ite_eq_right_iff]
+    intro hcond
+    rw [ite_eq_right_iff]
+    rintro ⟨hctrl, hrest⟩
+    exfalso
+    apply hyx
+    funext q
+    by_cases hq0 : q = Fin.castAdd N (Fin.rev k)
+    · subst hq0; exact hctrl
+    · by_cases hq1 : ∃ t : Fin N, q = Fin.natAdd N t
+      · obtain ⟨t, rfl⟩ := hq1
+        exact congrFun hrest t
+      · refine hcond q ?_
+        rintro ⟨i, hi⟩
+        rcases hwire i with hi0 | ⟨t, hit⟩
+        · exact hq0 (hi.symm.trans hi0)
+        · exact hq1 ⟨t, hi.symm.trans hit⟩
+
+/-- **Section 5 circuit (`N` controlled-`U_{φ(+)}(2 ^ (j - 1))` gates)**: applies
+`controlledGate (U_{φ(+)}(2 ^ (j - 1)))` controlled by `a_j` for `j = 1, …, N` to the second
+register in the Fourier basis. -/
+noncomputable def draperControlledUPhiCircuit (N : ℕ) : Circuit (N + N) :=
+  (List.finRange N).map fun k : Fin N ↦ placedControlledUPhi N k
+
+/-- The Section 5 Fourier-basis circuit for Draper's adder uses exactly `N` gates. -/
+@[simp]
+theorem draperControlledUPhiCircuit_length (N : ℕ) :
+    (draperControlledUPhiCircuit N).length = N := by
+  simp [draperControlledUPhiCircuit]
+
+/-- Every gate in `draperControlledUPhiCircuit N` acts on `N + 1` qubits (one control qubit `a_j`
+and the `N`-qubit target register). -/
+theorem draperControlledUPhiCircuit_arity (N : ℕ) {g : PlacedGate (N + N)}
+    (hg : g ∈ draperControlledUPhiCircuit N) : g.arity = N + 1 := by
+  obtain ⟨k, _, rfl⟩ := List.mem_map.mp hg
+  rfl
+
+/-- Helper: product of `placedControlledUPhi N k` over a list `L : List (Fin N)` of distinct bit
+indices is the diagonal product over `L.toFinset`. -/
+private theorem circuit_matrix_map_placedControlledUPhi (N : ℕ) (L : List (Fin N))
+    (hL : L.Nodup) :
+    (Circuit.matrix (L.map fun k : Fin N ↦ placedControlledUPhi N k) :
+        Matrix (Fin (N + N) → Bool) (Fin (N + N) → Bool) ℂ) =
+      Matrix.diagonal fun z : Fin (N + N) → Bool ↦
+        ∏ k ∈ L.toFinset,
+          if z (Fin.castAdd N (Fin.rev k)) then
+            qftOmega N ^ (((bigEndianZModEquiv N (fun t ↦ z (Fin.natAdd N t))).val : ℤ) *
+              ((2 ^ (k : ℕ) : ℕ) : ℤ))
+          else 1 := by
+  induction L with
+  | nil => simp [Matrix.diagonal_one]
+  | cons k L ih =>
+    obtain ⟨hk, hnd⟩ := List.nodup_cons.mp hL
+    rw [List.map_cons, Circuit.matrix_cons, Submonoid.coe_mul, ih hnd,
+      placedControlledUPhi_matrix_eq_diagonal, Matrix.diagonal_mul_diagonal]
+    congr 1
+    funext z
+    rw [List.toFinset_cons, Finset.prod_insert (by simpa using hk), mul_comm]
+
+/-- **Section 5 Phase-Layer Equivalence**: the `N`-gate circuit of
+controlled-`U_{φ(+)}(2 ^ (j - 1))` gates equals `draperPhaseZMod N` reindexed along
+`twoRegisterEquiv N`. -/
+theorem draperControlledUPhiCircuit_matrix_eq (N : ℕ) :
+    (Circuit.matrix (draperControlledUPhiCircuit N) :
+        Matrix (Fin (N + N) → Bool) (Fin (N + N) → Bool) ℂ) =
+      (draperPhaseZMod N : Matrix (ZMod (2 ^ N) × ZMod (2 ^ N)) _ ℂ).submatrix
+        (twoRegisterEquiv N) (twoRegisterEquiv N) := by
+  rw [draperControlledUPhiCircuit,
+    circuit_matrix_map_placedControlledUPhi N (List.finRange N) (List.nodup_finRange N)]
+  have hfinset : (List.finRange N).toFinset = Finset.univ := by
+    ext k; simp
+  rw [hfinset]
+  ext y x
+  rw [Matrix.diagonal_apply, Matrix.submatrix_apply, draperPhaseZMod_apply,
+    if_congr (twoRegisterEquiv N).injective.eq_iff.symm rfl rfl]
+  split_ifs with hyx
+  · have hyx' : y = x := (twoRegisterEquiv N).injective hyx
+    subst y
+    let a := Cslib.BitString.fstBits x
+    let b := Cslib.BitString.sndBits x
+    have hleft : ∀ k : Fin N, x (Fin.castAdd N (Fin.rev k)) = a (Fin.rev k) := fun _ ↦ rfl
+    have hright : (fun t : Fin N ↦ x (Fin.natAdd N t)) = b := rfl
+    have h2 : twoRegisterEquiv N x = (bigEndianZModEquiv N a, bigEndianZModEquiv N b) := by
+      conv_lhs => rw [← Cslib.BitString.append_fstBits_sndBits x]
+      exact twoRegisterEquiv_append N a b
+    rw [h2]
+    have hterm (k : Fin N) :
+        (if x (Fin.castAdd N (Fin.rev k)) then
+            qftOmega N ^ (((bigEndianZModEquiv N (fun t ↦ x (Fin.natAdd N t))).val : ℤ) *
+              ((2 ^ (k : ℕ) : ℕ) : ℤ))
+          else 1) =
+          qftOmega N ^ ((a (Fin.rev k)).toNat * 2 ^ (k : ℕ) * (bigEndianZModEquiv N b).val) := by
+      rw [hleft k, hright]
+      cases ha : a (Fin.rev k)
+      · simp
+      · simp only [↓reduceIte, Bool.toNat_true, one_mul, ← zpow_natCast]
+        congr 1
+        push_cast
+        ring
+    simp_rw [hterm, Finset.prod_pow_eq_pow_sum, ← Finset.sum_mul, val_bigEndianZModEquiv,
+      ← val_bigEndianEquiv_eq_sum]
+  · rfl
+
+/-- **Section 5 Circuit Identity**: the `N`-gate controlled-`U_{φ(+)}(2 ^ (j - 1))` circuit
+produces the exact same unitary matrix on `Qubits (N + N)` as Draper's `N(N + 1) / 2`-gate
+controlled-`R_l` circuit `draperControlledPhaseCircuit N`. -/
+theorem draperControlledUPhiCircuit_matrix_eq_draperControlledPhaseCircuit (N : ℕ) :
+    Circuit.matrix (draperControlledUPhiCircuit N) =
+      Circuit.matrix (draperControlledPhaseCircuit N) := by
+  apply Subtype.ext
+  rw [draperControlledUPhiCircuit_matrix_eq, draperControlledPhaseCircuit_matrix_eq]
+
+/-- **Section 5 Alternative Representation of Draper's Adder on `Qubits (N + N)`**: uses the `N`
+controlled-`U_{φ(+)}(2 ^ (j - 1))` gates `draperControlledUPhiCircuit N` (controlled by `a_j` for
+`j = 1, …, N`) between `I ⊗ U_QFT` and `I ⊗ U_QFT†`. -/
+noncomputable def draperAdderViaUPhi (N : ℕ) : unitaryGroup (Fin (N + N) → Bool) ℂ :=
+  (qftSecondQubits N)⁻¹ * Circuit.matrix (draperControlledUPhiCircuit N) * qftSecondQubits N
+
+/-- The Section 5 representation `draperAdderViaUPhi N` equals `draperAdder N` as a unitary
+operator on `Qubits (N + N)`. -/
+theorem draperAdderViaUPhi_eq_draperAdder (N : ℕ) :
+    draperAdderViaUPhi N = draperAdder N := by
+  rw [draperAdderViaUPhi, draperAdder,
+    draperControlledUPhiCircuit_matrix_eq_draperControlledPhaseCircuit]
+
+/-- **Section 5 Correctness on Basis States**: `draperAdderViaUPhi N` maps `|a, b⟩` to
+`|a, b + a mod 2 ^ N⟩`. -/
+theorem unitaryEquiv_draperAdderViaUPhi_ket (N : ℕ) (a b : Fin N → Bool) :
+    unitaryEquiv (draperAdderViaUPhi N) (ket (Fin.append a b)) =
+      ket (Fin.append a (bigEndianAdd N b (bigEndianEquiv N a : ℤ))) := by
+  rw [draperAdderViaUPhi_eq_draperAdder, unitaryEquiv_draperAdder_ket]
+
+/-- **Section 5 Correctness on Tensor Superpositions**: `draperAdderViaUPhi N` maps
+`(|ψ₁⟩ ⊗ |ψ₂⟩)` to `∑_j ∑_k α_j β_k |x_j, y_k + x_j mod 2 ^ N⟩`. -/
+theorem unitaryEquiv_draperAdderViaUPhi_tensor_superposition {ι κ : Type*}
+    [Fintype ι] [Fintype κ] (N : ℕ) (α : ι → ℂ) (β : κ → ℂ)
+    (x : ι → Fin N → Bool) (y : κ → Fin N → Bool) :
+    unitaryEquiv (draperAdderViaUPhi N)
+        (∑ j : ι, ∑ k : κ, (α j * β k) • ket (Fin.append (x j) (y k))) =
+      ∑ j : ι, ∑ k : κ,
+        (α j * β k) •
+          ket (Fin.append (x j) (bigEndianAdd N (y k) (bigEndianEquiv N (x j) : ℤ))) := by
+  rw [draperAdderViaUPhi_eq_draperAdder, unitaryEquiv_draperAdder_tensor_superposition]
+
+/-- Bit `k : Fin N` of `(bigEndianEquiv N x : ℕ)` equals `x (Fin.rev k)` (the qubit `a_{k+1}`). -/
+theorem testBit_bigEndianEquiv (N : ℕ) (x : Fin N → Bool) (k : Fin N) :
+    Nat.testBit (bigEndianEquiv N x : ℕ) (k : ℕ) = x (Fin.rev k) := by
+  induction N with
+  | zero => exact Fin.elim0 k
+  | succ N ih =>
+    have hx : x = Fin.cons (x 0) (Fin.tail x) := (Fin.cons_self_tail x).symm
+    rw [hx, bigEndianEquiv_cons, val_boolProdFinEquiv]
+    have hlt : (bigEndianEquiv N (Fin.tail x) : ℕ) < 2 ^ N := (bigEndianEquiv N (Fin.tail x)).isLt
+    cases k using Fin.lastCases with
+    | last =>
+      simp only [Fin.val_last, Fin.rev_last, Fin.cons_zero]
+      rw [Nat.testBit_eq_decide_div_mod_eq]
+      have hdiv : ((if x 0 then 2 ^ N else 0) + (bigEndianEquiv N (Fin.tail x) : ℕ)) / 2 ^ N =
+          if x 0 then 1 else 0 := by
+        cases h0 : x 0 with
+        | false =>
+          simp only [Bool.false_eq_true, ↓reduceIte, zero_add]
+          exact Nat.div_eq_of_lt hlt
+        | true =>
+          simp only [↓reduceIte]
+          rw [Nat.add_div_of_dvd_right (dvd_refl _), Nat.div_self (Nat.two_pow_pos N),
+            Nat.div_eq_of_lt hlt, add_zero]
+      rw [hdiv]
+      cases x 0 <;> rfl
+    | cast k' =>
+      simp only [Fin.val_castSucc, Fin.rev_castSucc, Fin.cons_succ]
+      rw [← ih (Fin.tail x) k', Nat.testBit_eq_decide_div_mod_eq,
+        Nat.testBit_eq_decide_div_mod_eq]
+      have hdvd : 2 ^ ((k' : ℕ) + 1) ∣ (if x 0 then 2 ^ N else 0) := by
+        cases x 0
+        · simp
+        · exact Nat.pow_dvd_pow 2 (by omega)
+      have hk1 : 2 ^ ((k' : ℕ) + 1) = 2 ^ (k' : ℕ) * 2 := pow_succ 2 (k' : ℕ)
+      have hdiv_add :
+          ((if x 0 then 2 ^ N else 0) + (bigEndianEquiv N (Fin.tail x) : ℕ)) / 2 ^ (k' : ℕ) =
+            (if x 0 then 2 ^ N else 0) / 2 ^ (k' : ℕ) +
+              (bigEndianEquiv N (Fin.tail x) : ℕ) / 2 ^ (k' : ℕ) := by
+        apply Nat.add_div_of_dvd_right
+        exact dvd_trans (Nat.pow_dvd_pow 2 (by omega : (k' : ℕ) ≤ (k' : ℕ) + 1)) hdvd
+      have heven : 2 ∣ (if x 0 then 2 ^ N else 0) / 2 ^ (k' : ℕ) := by
+        obtain ⟨q, hq⟩ := hdvd
+        rw [hq, hk1, mul_assoc, Nat.mul_div_cancel_left _ (Nat.two_pow_pos (k' : ℕ))]
+        exact ⟨q, rfl⟩
+      obtain ⟨q, hq⟩ := heven
+      rw [hdiv_add, hq, Nat.mul_add_mod]
+
+/-- Controlled-`U_{φ(+)}(2 ^ k)` operator on `ZMod (2 ^ N) × ZMod (2 ^ N)`: applies
+`fourierAddDiag N (2 ^ k)` to the second register when bit `k` of the first register is `1`. -/
+noncomputable def controlledUPhiZMod (N : ℕ) (k : Fin N) :
+    unitaryGroup (ZMod (2 ^ N) × ZMod (2 ^ N)) ℂ :=
+  ⟨Matrix.diagonal fun p : ZMod (2 ^ N) × ZMod (2 ^ N) ↦
+      if Nat.testBit p.1.val (k : ℕ) then
+        qftOmega N ^ ((p.2.val : ℤ) * ((2 ^ (k : ℕ) : ℕ) : ℤ))
+      else 1, by
+    rw [Matrix.mem_unitaryGroup_iff, star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+      Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    congr 1
+    funext p
+    by_cases hbit : Nat.testBit p.1.val (k : ℕ)
+    · simp only [hbit, ↓reduceIte, Pi.star_apply, Complex.star_def, qftOmega_zpow,
+        ← Complex.exp_conj, ← Complex.exp_add]
+      have h0 :
+          2 * (π : ℂ) * Complex.I * (((p.2.val : ℤ) * ((2 ^ (k : ℕ) : ℕ) : ℤ) : ℤ) : ℂ) /
+              ((2 ^ N : ℕ) : ℂ) +
+            (starRingEnd ℂ)
+              (2 * (π : ℂ) * Complex.I * (((p.2.val : ℤ) * ((2 ^ (k : ℕ) : ℕ) : ℤ) : ℤ) : ℂ) /
+                ((2 ^ N : ℕ) : ℂ)) = 0 := by
+        simp only [map_div₀, map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I,
+          map_intCast, map_natCast]
+        ring
+      rw [h0, Complex.exp_zero]
+    · simp [hbit]⟩
+
+/-- Entry characterization of `controlledUPhiZMod N k`. -/
+theorem controlledUPhiZMod_apply (N : ℕ) (k : Fin N) (p q : ZMod (2 ^ N) × ZMod (2 ^ N)) :
+    (controlledUPhiZMod N k : Matrix (ZMod (2 ^ N) × ZMod (2 ^ N)) _ ℂ) p q =
+      if p = q then
+        if Nat.testBit p.1.val (k : ℕ) then
+          qftOmega N ^ ((p.2.val : ℤ) * ((2 ^ (k : ℕ) : ℕ) : ℤ))
+        else 1
+      else 0 := by
+  simp only [controlledUPhiZMod, Matrix.diagonal_apply]
+
+/-- `placedControlledUPhi N k` is `controlledUPhiZMod N k` reindexed along `twoRegisterEquiv N`. -/
+theorem placedControlledUPhi_matrix_eq_submatrix (N : ℕ) (k : Fin N) :
+    ((placedControlledUPhi N k).matrix :
+        Matrix (Fin (N + N) → Bool) (Fin (N + N) → Bool) ℂ) =
+      (controlledUPhiZMod N k : Matrix (ZMod (2 ^ N) × ZMod (2 ^ N)) _ ℂ).submatrix
+        (twoRegisterEquiv N) (twoRegisterEquiv N) := by
+  rw [placedControlledUPhi_matrix_eq_diagonal]
+  ext y x
+  rw [Matrix.diagonal_apply, Matrix.submatrix_apply, controlledUPhiZMod_apply]
+  by_cases hyx : y = x
+  · subst y
+    let a := Cslib.BitString.fstBits x
+    let b := Cslib.BitString.sndBits x
+    conv_lhs => rw [← Cslib.BitString.append_fstBits_sndBits x]
+    conv_rhs => rw [← Cslib.BitString.append_fstBits_sndBits x, twoRegisterEquiv_append]
+    simp only [↓reduceIte, Fin.append_left]
+    have hright : (fun t : Fin N ↦ Fin.append a b (Fin.natAdd N t)) = b :=
+      funext fun t ↦ Fin.append_right a b t
+    rw [hright, val_bigEndianZModEquiv, val_bigEndianZModEquiv N a, testBit_bigEndianEquiv]
+  · have hne : twoRegisterEquiv N y ≠ twoRegisterEquiv N x :=
+      fun h ↦ hyx ((twoRegisterEquiv N).injective h)
+    simp [hyx, hne]
+
+/-- Action of a single controlled-`U_{φ(+)}(2 ^ (j - 1))` gate in the Fourier basis on
+`ZMod (2 ^ N) × ZMod (2 ^ N)`: shifts `|a⟩ ⊗ |φ(x)⟩` to
+`|a⟩ ⊗ |φ(x + a_j * 2 ^ (j - 1))⟩`. -/
+theorem unitaryEquiv_controlledUPhiZMod_fourierState (N : ℕ) (k : Fin N)
+    (a : ZMod (2 ^ N)) (x : ℤ) :
+    unitaryEquiv (controlledUPhiZMod N k)
+        (WithLp.toLp 2 fun p : ZMod (2 ^ N) × ZMod (2 ^ N) ↦
+          if p.1 = a then (fourierState N x).ofLp p.2 else 0) =
+      WithLp.toLp 2 fun p : ZMod (2 ^ N) × ZMod (2 ^ N) ↦
+        if p.1 = a then
+          (fourierState N
+            (x + if Nat.testBit a.val (k : ℕ) then ((2 ^ (k : ℕ) : ℕ) : ℤ) else 0)).ofLp p.2
+        else 0 := by
+  ext ⟨a', j'⟩
+  rw [unitaryEquiv_apply, mulVec, dotProduct]
+  simp only [controlledUPhiZMod_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
+    ↓reduceIte]
+  by_cases ha : a' = a
+  · subst ha
+    by_cases hbit : Nat.testBit a'.val (k : ℕ)
+    · simp only [hbit, ↓reduceIte, fourierState_apply]
+      rw [mul_left_comm, ← zpow_add₀ (qftOmega_ne_zero N), ← mul_add, add_comm]
+    · simp [hbit]
+  · simp [ha]
+
+/-- Product of the `N` controlled-`U_{φ(+)}(2 ^ (j - 1))` operators on `ZMod (2 ^ N) × ZMod (2 ^ N)`
+equals `draperPhaseZMod N`. -/
+theorem prod_controlledUPhiZMod_eq_draperPhaseZMod (N : ℕ) :
+    ((List.finRange N).map (controlledUPhiZMod N)).prod = draperPhaseZMod N := by
+  have hmat (L : List (Fin N)) (hL : L.Nodup) :
+      ((L.map (controlledUPhiZMod N)).prod : Matrix (ZMod (2 ^ N) × ZMod (2 ^ N)) _ ℂ) =
+        Matrix.diagonal fun p : ZMod (2 ^ N) × ZMod (2 ^ N) ↦
+          ∏ k ∈ L.toFinset,
+            if Nat.testBit p.1.val (k : ℕ) then
+              qftOmega N ^ ((p.2.val : ℤ) * ((2 ^ (k : ℕ) : ℕ) : ℤ))
+            else 1 := by
+    induction L with
+    | nil => simp [Matrix.diagonal_one]
+    | cons k L ih =>
+      obtain ⟨hk, hnd⟩ := List.nodup_cons.mp hL
+      have hcoe : (controlledUPhiZMod N k : Matrix (ZMod (2 ^ N) × ZMod (2 ^ N)) _ ℂ) =
+          Matrix.diagonal fun p : ZMod (2 ^ N) × ZMod (2 ^ N) ↦
+            if Nat.testBit p.1.val (k : ℕ) then
+              qftOmega N ^ ((p.2.val : ℤ) * ((2 ^ (k : ℕ) : ℕ) : ℤ))
+            else 1 := rfl
+      rw [List.map_cons, List.prod_cons, Submonoid.coe_mul, ih hnd, hcoe,
+        Matrix.diagonal_mul_diagonal]
+      congr 1
+      funext p
+      rw [List.toFinset_cons, Finset.prod_insert (by simpa using hk)]
+  apply Subtype.ext
+  rw [hmat (List.finRange N) (List.nodup_finRange N)]
+  have hfinset : (List.finRange N).toFinset = Finset.univ := by
+    ext k; simp
+  rw [hfinset]
+  ext p q
+  rw [Matrix.diagonal_apply, draperPhaseZMod_apply]
+  split_ifs with hpq
+  · subst q
+    let a : Fin N → Bool := (bigEndianZModEquiv N).symm p.1
+    have ha : p.1 = bigEndianZModEquiv N a := ((bigEndianZModEquiv N).apply_symm_apply p.1).symm
+    have hbit (k : Fin N) : Nat.testBit p.1.val (k : ℕ) = a (Fin.rev k) := by
+      rw [ha, val_bigEndianZModEquiv, testBit_bigEndianEquiv]
+    have hterm (k : Fin N) :
+        (if Nat.testBit p.1.val (k : ℕ) then
+            qftOmega N ^ ((p.2.val : ℤ) * ((2 ^ (k : ℕ) : ℕ) : ℤ))
+          else 1) =
+          qftOmega N ^ ((a (Fin.rev k)).toNat * 2 ^ (k : ℕ) * p.2.val) := by
+      rw [hbit k]
+      cases hb : a (Fin.rev k)
+      · simp
+      · simp only [↓reduceIte, Bool.toNat_true, one_mul, ← zpow_natCast]
+        congr 1
+        push_cast
+        ring
+    simp_rw [hterm, Finset.prod_pow_eq_pow_sum, ← Finset.sum_mul, ← val_bigEndianEquiv_eq_sum,
+      ← val_bigEndianZModEquiv, ← ha]
+  · rfl
+
 /-! ### Section 3: Operation counts and `O(N ^ 2)` complexity (lines 198–200) -/
 
 /-- Number of operations `T_QFT(N) = T_IQFT(N) = N(N + 1) / 2` for QFT/IQFT on `N` qubits
@@ -879,6 +1434,38 @@ theorem witness_draperAdder_wraparound :
   have h1 : bigEndianZModEquiv 2 ![false, true] = (1 : ZMod (2 ^ 2)) := by
     apply ZMod.val_injective; rw [val_bigEndianZModEquiv, ho]; decide
   rw [h2, h1, ha]
+  decide
+
+/-- Non-degenerate 3-qubit Section 5 witness: `draperControlledUPhiCircuit 3` uses `3`
+controlled-`U_{φ(+)}(2 ^ (j - 1))` gates, matches `draperControlledPhaseCircuit 3` (`6` gates),
+and maps `|5, 6⟩` to `|5, 3⟩` (`6 + 5 ≡ 3 mod 8`). -/
+theorem witness_draperAdderViaUPhi :
+    let a : Fin 3 → Bool := ![true, false, true]
+    let b : Fin 3 → Bool := ![true, true, false]
+    let out : Fin 3 → Bool := ![false, true, true]
+    (draperControlledUPhiCircuit 3).length = 3 ∧
+      Circuit.matrix (draperControlledUPhiCircuit 3) =
+        Circuit.matrix (draperControlledPhaseCircuit 3) ∧
+      unitaryEquiv (draperAdderViaUPhi 3) (ket (Fin.append a b)) = ket (Fin.append a out) := by
+  dsimp only
+  refine ⟨draperControlledUPhiCircuit_length 3,
+    draperControlledUPhiCircuit_matrix_eq_draperControlledPhaseCircuit 3, ?_⟩
+  rw [unitaryEquiv_draperAdderViaUPhi_ket]
+  congr 2
+  apply (bigEndianZModEquiv 3).injective
+  rw [bigEndianZModEquiv_bigEndianAdd]
+  have ha : (bigEndianEquiv 3 ![true, false, true] : ℕ) = 5 := by
+    rw [val_bigEndianEquiv_eq_sum_msb, Fin.sum_univ_three]; decide
+  have hb : (bigEndianEquiv 3 ![true, true, false] : ℕ) = 6 := by
+    rw [val_bigEndianEquiv_eq_sum_msb, Fin.sum_univ_three]; decide
+  have ho : (bigEndianEquiv 3 ![false, true, true] : ℕ) = 3 := by
+    rw [val_bigEndianEquiv_eq_sum_msb, Fin.sum_univ_three]; decide
+  have : NeZero (2 ^ 3) := ⟨by norm_num⟩
+  have h6 : bigEndianZModEquiv 3 ![true, true, false] = (6 : ZMod (2 ^ 3)) := by
+    apply ZMod.val_injective; rw [val_bigEndianZModEquiv, hb]; decide
+  have h3 : bigEndianZModEquiv 3 ![false, true, true] = (3 : ZMod (2 ^ 3)) := by
+    apply ZMod.val_injective; rw [val_bigEndianZModEquiv, ho]; decide
+  rw [h6, h3, ha]
   decide
 
 end Papers.arxiv_2207_05309

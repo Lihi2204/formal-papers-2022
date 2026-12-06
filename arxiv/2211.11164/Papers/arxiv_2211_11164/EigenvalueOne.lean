@@ -54,32 +54,36 @@ Lean axioms.
 ## Source correspondence
 
 Corresponds to `main_arxiv.tex` (`arXiv:2211.11164`):
-- Theorem 1.1 (`\label{thm:main}`, lines 118–123 & 617): `mainEigenvalueOneGraph`,
+- Theorem 1.1 (lines 118–123 & 617): `mainEigenvalueOneGraph`,
   `mainEigenvalueOneGraph_spec`, `exists_two_connected_boxProdPrime_lapMultiplicity_one_ge`.
-- Equitable partitions, divisor matrix $L^\pi(G)$, and Lemma 4.1 (`\label{lem:equit}`,
-  lines 443–458): `IsGraphEquitablePartition`, `lapDivisorMatrix`,
+- Equitable partitions, divisor matrix $L^\pi(G)$, and Lemma 4.1 (lines 443–458):
+  `IsGraphEquitablePartition`, `lapDivisorMatrix`,
   `isEquitablePartition_lapMatrix_of_offDiag_deg`,
   `IsGraphEquitablePartition.isEquitablePartition_lapMatrix`,
   `IsGraphEquitablePartition.charpoly_dvd_lapMatrix`,
   `IsGraphEquitablePartition.isRoot_charpoly_lapMatrix`,
   `IsGraphEquitablePartition.le_lapMultiplicity`.
-- Theorem 4.2 (`\label{thm:multm}`, lines 463–486): `lapMultiplicity_kSymmJoinFamily_ge`.
+- Theorem 4.2 (lines 463–486): `lapMultiplicity_kSymmJoinFamily_ge`.
 - Corollary 4.3 (lines 491–497): `lapMultiplicity_nSymmJoinFamily_ge`.
 - Isomorphism with $K_m \square G$ and Corollary 4.4 (lines 499–514):
   `kSymmJoinFamilyConstIsoBoxProd`, `lapMultiplicity_completeGraph_boxProd_ge`.
-- Orbit join $\overline{K}_k \vee_k (G_1 \cup \cdots \cup G_l)$ and Figure 3 (`\label{fig:orb_pro}`,
-  lines 520–539): `orbitJoinGraph`, `orbitJoinAut`, `orbitJoinBase`,
+- Orbit join $\overline{K}_k \vee_k (G_1 \cup \cdots \cup G_l)$ and Figure 3 (lines 520–539):
+  `orbitJoinGraph`, `orbitJoinAut`, `orbitJoinBase`,
   `isKSymmetric_orbitJoinGraph`, `isSymmBase_orbitJoinBase`,
   `isCutVertex_induce_orbitJoinBase_inl_zero`.
-- Theorem 4.5 (`\label{thm:orbit}`, lines 541–583): `lapMultiplicity_one_orbitJoinGraph_ge`.
-- Theorem 4.6 (`\label{thm:2-conn}`, lines 586–615):
+- Theorem 4.5 (lines 541–583): `lapMultiplicity_one_orbitJoinGraph_ge`.
+- Theorem 4.6 (lines 586–615):
   `isVertexConnected_two_and_isBoxProdPrime_orbitJoinGraph`.
 - Disconnectedness counterexample remark (lines 618–620): `isCutVertex_orbitJoinGraph_of_eq_bot`,
   `isCutVertex_and_not_isVertexConnected_two_orbitJoinGraph_bot`.
 
 ## Formalization Notes
 
-None.
+- Theorems 4.2 and 4.5 (`main_arxiv.tex` lines 463–468 and 541–548) make the paper's implicit
+  graph-nonemptiness convention explicit via `[∀ i, Nonempty (V i)]` in
+  `lapMultiplicity_kSymmJoinFamily_ge` and `lapMultiplicity_one_orbitJoinGraph_ge`. When $k \ge 2$,
+  nonemptiness follows from `IsKSymmetricAut`; when $k = 1$, empty components would make the
+  equitable partition non-surjective and falsify the $l - 1$ multiplicity lower bound.
 -/
 
 public section

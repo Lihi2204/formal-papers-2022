@@ -36,9 +36,10 @@ divisibility case `k_i ∣ n_i` and uniform block regularity `k`.
 
 ## Source correspondence
 
-- `circulant_block.tex` (`\label{sec:lower}`, `arXiv:2204.08942v2`):
-  - `\label{lemma:divides+1}`: `Papers.arxiv_2204_08942.rank_add_one_le_of_rect_weight_ne`.
-  - `\label{remark:lemma_common_k}`:
+- `circulant_block.tex` (Section 4, `circulant_block.tex:710-800`, `arXiv:2204.08942v2`):
+  - Lemma 4.4 (`circulant_block.tex:710-790`):
+    `Papers.arxiv_2204_08942.rank_add_one_le_of_rect_weight_ne`.
+  - Remark 4.5 (`circulant_block.tex:792-800`):
     `Papers.arxiv_2204_08942.exists_weight_comb_iff_exists_int_of_dvd`,
     `Papers.arxiv_2204_08942.rank_add_one_le_of_rect_weight_not_int_mul`,
     `Papers.arxiv_2204_08942.exists_weight_comb_const_iff_ncard_mul_eq`,

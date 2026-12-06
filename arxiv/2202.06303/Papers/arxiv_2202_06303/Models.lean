@@ -56,13 +56,13 @@ and attainment foundations.
 
 ## Source correspondence
 
-* `arXiv:2202.06303v1`, Section 2.1 (–):
+* `arXiv:2202.06303v1`, Section 2.1 (Equations (1)–(9), lines 111–186):
   `TrainParams.totalDistance`, `TrainParams.davisDrag`, `TrainParams.segmentWork`,
   `TrainParams.minSegmentEnergy`, `NonconvexTraj`, `IsNonconvexFeasible`, `IsNonconvexOptimal`.
-* `arXiv:2202.06303v1`, Section 2.2 (–):
+* `arXiv:2202.06303v1`, Section 2.2 (Equations (10)–(17), lines 187–248):
   `TrainParams.relaxedDavisDrag`, `TrainParams.relaxedSegmentWork`, `RelaxedTraj`,
   `IsRelaxedFeasible`, `IsFullRelaxedFeasible`, `IsRelaxedOptimal`, `IsFullRelaxedOptimal`.
-* `arXiv:2202.06303v1`, Section 3 (lines 307–318, ):
+* `arXiv:2202.06303v1`, Section 3 (Theorem 1, lines 307–318):
   `NonconvexTraj.toRelaxedTraj`, `RelaxedTraj.toNonconvexTraj`,
   `relaxedOptimal_objective_le_nonconvex`, `fullRelaxedOptimal_objective_le_nonconvex`,
   `isNonconvexOptimal_toNonconvexTraj_of_relaxedOptimal`,
@@ -71,16 +71,16 @@ and attainment foundations.
 
 ## Formalization Notes
 
-In `arXiv:2202.06303v1` Section 2.2, equation  literally states
+In `arXiv:2202.06303v1` Section 2.2, Equation (11) (line 201) literally states
 `v_i^2 \le \beta_i` only for `i = 1, \dots, N - 1`, leaving `v_N^2 \le \beta_N` unconstrained in
-the literal formulation (while Assumption  later assumes `v_N^2 < \beta_N` and the
-text around  asserts exactness across all `i`). We represent the literal
+the literal formulation (while Assumption 2 at line 335 later assumes `v_N^2 < \beta_N` and the
+text around Theorem 1 at lines 316–320 asserts exactness across all `i`). We represent the literal
 horizon bound in `Papers.arxiv_2202_06303.IsRelaxedFeasible` and the full-horizon bound (`1 \le i
 \le N`) in
 `Papers.arxiv_2202_06303.IsFullRelaxedFeasible`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_06303
 
@@ -121,7 +121,7 @@ structure TrainParams (N : ℕ) where
 namespace TrainParams
 
 /-- Physical positivity and efficiency-range conditions on `TrainParams`. -/
-def IsPhysical {N : ℕ} (P : TrainParams N) : Prop :=
+@[expose] def IsPhysical {N : ℕ} (P : TrainParams N) : Prop :=
   0 < P.segLen ∧ 0 < P.totalTime ∧ 0 < P.mass ∧ 0 ≤ P.gravity ∧
     0 ≤ P.davisA ∧ 0 < P.davisB ∧ 0 < P.davisC ∧
     0 < P.maxForce ∧ 0 < P.maxBrakePower ∧ 0 < P.maxTractPower ∧
@@ -133,14 +133,15 @@ theorem isPhysical_def {N : ℕ} (P : TrainParams N) : P.IsPhysical =
     (0 < P.segLen ∧ 0 < P.totalTime ∧ 0 < P.mass ∧ 0 ≤ P.gravity ∧ 0 ≤ P.davisA ∧
       0 < P.davisB ∧ 0 < P.davisC ∧ 0 < P.maxForce ∧ 0 < P.maxBrakePower ∧
       0 < P.maxTractPower ∧ 0 < P.tractEff ∧ P.tractEff ≤ 1 ∧ 0 < P.brakeEff ∧
-      P.brakeEff ≤ 1 ∧ (∀ i : Fin N, 0 < P.speedLimit i)) := rfl
+      P.brakeEff ≤ 1 ∧ (∀ i : Fin N, 0 < P.speedLimit i)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPhysical_iff {N : ℕ} (P : TrainParams N) : P.IsPhysical ↔
     0 < P.segLen ∧ 0 < P.totalTime ∧ 0 < P.mass ∧ 0 ≤ P.gravity ∧ 0 ≤ P.davisA ∧
       0 < P.davisB ∧ 0 < P.davisC ∧ 0 < P.maxForce ∧ 0 < P.maxBrakePower ∧
       0 < P.maxTractPower ∧ 0 < P.tractEff ∧ P.tractEff ≤ 1 ∧ 0 < P.brakeEff ∧
-      P.brakeEff ≤ 1 ∧ (∀ i : Fin N, 0 < P.speedLimit i) := Iff.rfl
+      P.brakeEff ≤ 1 ∧ (∀ i : Fin N, 0 < P.speedLimit i) := by
+  exact iff_of_eq (isPhysical_def P)
 
 namespace IsPhysical
 
@@ -197,26 +198,26 @@ end IsPhysical
 def totalDistance {N : ℕ} (P : TrainParams N) : ℝ := ∑ _i : Fin N, P.segLen
 /-- Definitional equation for `TrainParams.totalDistance`. -/
 theorem totalDistance_def {N : ℕ} (P : TrainParams N) :
-    P.totalDistance = ∑ _i : Fin N, P.segLen := rfl
+    P.totalDistance = ∑ _i : Fin N, P.segLen := by rfl
 @[simp, grind =]
 theorem totalDistance_eq {N : ℕ} (P : TrainParams N) : P.totalDistance = (N : ℝ) * P.segLen := by
-  simp [totalDistance_def, Finset.sum_const, nsmul_eq_mul]
+  simp [totalDistance_def P, Finset.sum_const, nsmul_eq_mul]
 
 /-- Davis aerodynamic and mechanical drag force $A + B v + C v^2$. -/
 def davisDrag {N : ℕ} (P : TrainParams N) (v : ℝ) : ℝ :=
   P.davisA + P.davisB * v + P.davisC * v ^ 2
 /-- Definitional equation for `TrainParams.davisDrag`. -/
 theorem davisDrag_def {N : ℕ} (P : TrainParams N) (v : ℝ) :
-    P.davisDrag v = P.davisA + P.davisB * v + P.davisC * v ^ 2 := rfl
+    P.davisDrag v = P.davisA + P.davisB * v + P.davisC * v ^ 2 := by rfl
 
 /-- Relaxed Davis drag force $A + B v + C \beta$ with $\beta$ replacing $v^2$. -/
 def relaxedDavisDrag {N : ℕ} (P : TrainParams N) (v β : ℝ) : ℝ :=
   P.davisA + P.davisB * v + P.davisC * β
 /-- Definitional equation for `TrainParams.relaxedDavisDrag`. -/
 theorem relaxedDavisDrag_def {N : ℕ} (P : TrainParams N) (v β : ℝ) :
-    P.relaxedDavisDrag v β = P.davisA + P.davisB * v + P.davisC * β := rfl
+    P.relaxedDavisDrag v β = P.davisA + P.davisB * v + P.davisC * β := by rfl
 @[simp] theorem relaxedDavisDrag_sq {N : ℕ} (P : TrainParams N) (v : ℝ) :
-    P.relaxedDavisDrag v (v ^ 2) = P.davisDrag v := rfl
+    P.relaxedDavisDrag v (v ^ 2) = P.davisDrag v := by rfl
 
 /-- Mechanical work $F_i \Delta d$ across segment `i` in the nonconvex formulation. -/
 def segmentWork {N : ℕ} (P : TrainParams N) (vPrev vCurr : ℝ) (i : Fin N) : ℝ :=
@@ -226,7 +227,7 @@ def segmentWork {N : ℕ} (P : TrainParams N) (vPrev vCurr : ℝ) (i : Fin N) : 
 theorem segmentWork_def {N : ℕ} (P : TrainParams N) (vPrev vCurr : ℝ) (i : Fin N) :
     P.segmentWork vPrev vCurr i =
       0.5 * P.mass * (vCurr ^ 2 - vPrev ^ 2) + P.davisDrag vCurr * P.segLen +
-        P.mass * P.gravity * P.altDiff i := rfl
+        P.mass * P.gravity * P.altDiff i := by rfl
 
 /-- Mechanical work $F_i \Delta d$ across segment `i` in the relaxed formulation. -/
 def relaxedSegmentWork {N : ℕ} (P : TrainParams N) (vCurr βPrev βCurr : ℝ) (i : Fin N) : ℝ :=
@@ -236,16 +237,16 @@ def relaxedSegmentWork {N : ℕ} (P : TrainParams N) (vCurr βPrev βCurr : ℝ)
 theorem relaxedSegmentWork_def {N : ℕ} (P : TrainParams N) (vCurr βPrev βCurr : ℝ) (i : Fin N) :
     P.relaxedSegmentWork vCurr βPrev βCurr i =
       0.5 * P.mass * (βCurr - βPrev) + P.relaxedDavisDrag vCurr βCurr * P.segLen +
-        P.mass * P.gravity * P.altDiff i := rfl
+        P.mass * P.gravity * P.altDiff i := by rfl
 @[simp] theorem relaxedSegmentWork_sq {N : ℕ} (P : TrainParams N) (vPrev vCurr : ℝ) (i : Fin N) :
-    P.relaxedSegmentWork vCurr (vPrev ^ 2) (vCurr ^ 2) i = P.segmentWork vPrev vCurr i := rfl
+    P.relaxedSegmentWork vCurr (vPrev ^ 2) (vCurr ^ 2) i = P.segmentWork vPrev vCurr i := by rfl
 
 /-- Tight electrical energy `max (W / η_t) (W * η_b)` associated with mechanical work `W`. -/
 noncomputable def minSegmentEnergy {N : ℕ} (P : TrainParams N) (W : ℝ) : ℝ :=
   max (W / P.tractEff) (W * P.brakeEff)
 /-- Definitional equation for `TrainParams.minSegmentEnergy`. -/
 theorem minSegmentEnergy_def {N : ℕ} (P : TrainParams N) (W : ℝ) :
-    P.minSegmentEnergy W = max (W / P.tractEff) (W * P.brakeEff) := rfl
+    P.minSegmentEnergy W = max (W / P.tractEff) (W * P.brakeEff) := by rfl
 
 private theorem mul_brakeEff_le_div_tractEff_of_nonneg {N : ℕ} (P : TrainParams N)
     (ht : 0 < P.tractEff) (ht1 : P.tractEff ≤ 1) (hb1 : P.brakeEff ≤ 1) {W : ℝ} (hW : 0 ≤ W) :
@@ -276,7 +277,7 @@ theorem minSegmentEnergy_eq_mul_of_nonpos {N : ℕ} (P : TrainParams N) (ht : 0 
 /-- `minSegmentEnergy` is strictly monotone when both motor efficiencies are positive. -/
 theorem strictMono_minSegmentEnergy {N : ℕ} (P : TrainParams N) (ht : 0 < P.tractEff)
     (hb : 0 < P.brakeEff) : StrictMono P.minSegmentEnergy := by
-  intro W₁ W₂ hW; rw [minSegmentEnergy_def, minSegmentEnergy_def]
+  intro W₁ W₂ hW; rw [minSegmentEnergy_def P, minSegmentEnergy_def P]
   exact max_lt_max (div_lt_div_of_pos_right hW ht) (mul_lt_mul_of_pos_right hW hb)
 
 /-- `minSegmentEnergy` is continuous on `ℝ`. -/
@@ -362,26 +363,26 @@ instance : Sub (NonconvexTraj N) :=
 instance : SMul ℝ (NonconvexTraj N) :=
   ⟨fun c S ↦ ⟨c • S.v, c • S.fd, c • S.F, c • S.E⟩⟩
 
-@[simp] theorem zero_v : (0 : NonconvexTraj N).v = 0 := rfl
-@[simp] theorem zero_fd : (0 : NonconvexTraj N).fd = 0 := rfl
-@[simp] theorem zero_F : (0 : NonconvexTraj N).F = 0 := rfl
-@[simp] theorem zero_E : (0 : NonconvexTraj N).E = 0 := rfl
-@[simp] theorem add_v (S T : NonconvexTraj N) : (S + T).v = S.v + T.v := rfl
-@[simp] theorem add_fd (S T : NonconvexTraj N) : (S + T).fd = S.fd + T.fd := rfl
-@[simp] theorem add_F (S T : NonconvexTraj N) : (S + T).F = S.F + T.F := rfl
-@[simp] theorem add_E (S T : NonconvexTraj N) : (S + T).E = S.E + T.E := rfl
-@[simp] theorem neg_v (S : NonconvexTraj N) : (-S).v = -S.v := rfl
-@[simp] theorem neg_fd (S : NonconvexTraj N) : (-S).fd = -S.fd := rfl
-@[simp] theorem neg_F (S : NonconvexTraj N) : (-S).F = -S.F := rfl
-@[simp] theorem neg_E (S : NonconvexTraj N) : (-S).E = -S.E := rfl
-@[simp] theorem sub_v (S T : NonconvexTraj N) : (S - T).v = S.v - T.v := rfl
-@[simp] theorem sub_fd (S T : NonconvexTraj N) : (S - T).fd = S.fd - T.fd := rfl
-@[simp] theorem sub_F (S T : NonconvexTraj N) : (S - T).F = S.F - T.F := rfl
-@[simp] theorem sub_E (S T : NonconvexTraj N) : (S - T).E = S.E - T.E := rfl
-@[simp] theorem smul_v (c : ℝ) (S : NonconvexTraj N) : (c • S).v = c • S.v := rfl
-@[simp] theorem smul_fd (c : ℝ) (S : NonconvexTraj N) : (c • S).fd = c • S.fd := rfl
-@[simp] theorem smul_F (c : ℝ) (S : NonconvexTraj N) : (c • S).F = c • S.F := rfl
-@[simp] theorem smul_E (c : ℝ) (S : NonconvexTraj N) : (c • S).E = c • S.E := rfl
+@[simp] theorem zero_v : (0 : NonconvexTraj N).v = 0 := by rfl
+@[simp] theorem zero_fd : (0 : NonconvexTraj N).fd = 0 := by rfl
+@[simp] theorem zero_F : (0 : NonconvexTraj N).F = 0 := by rfl
+@[simp] theorem zero_E : (0 : NonconvexTraj N).E = 0 := by rfl
+@[simp] theorem add_v (S T : NonconvexTraj N) : (S + T).v = S.v + T.v := by rfl
+@[simp] theorem add_fd (S T : NonconvexTraj N) : (S + T).fd = S.fd + T.fd := by rfl
+@[simp] theorem add_F (S T : NonconvexTraj N) : (S + T).F = S.F + T.F := by rfl
+@[simp] theorem add_E (S T : NonconvexTraj N) : (S + T).E = S.E + T.E := by rfl
+@[simp] theorem neg_v (S : NonconvexTraj N) : (-S).v = -S.v := by rfl
+@[simp] theorem neg_fd (S : NonconvexTraj N) : (-S).fd = -S.fd := by rfl
+@[simp] theorem neg_F (S : NonconvexTraj N) : (-S).F = -S.F := by rfl
+@[simp] theorem neg_E (S : NonconvexTraj N) : (-S).E = -S.E := by rfl
+@[simp] theorem sub_v (S T : NonconvexTraj N) : (S - T).v = S.v - T.v := by rfl
+@[simp] theorem sub_fd (S T : NonconvexTraj N) : (S - T).fd = S.fd - T.fd := by rfl
+@[simp] theorem sub_F (S T : NonconvexTraj N) : (S - T).F = S.F - T.F := by rfl
+@[simp] theorem sub_E (S T : NonconvexTraj N) : (S - T).E = S.E - T.E := by rfl
+@[simp] theorem smul_v (c : ℝ) (S : NonconvexTraj N) : (c • S).v = c • S.v := by rfl
+@[simp] theorem smul_fd (c : ℝ) (S : NonconvexTraj N) : (c • S).fd = c • S.fd := by rfl
+@[simp] theorem smul_F (c : ℝ) (S : NonconvexTraj N) : (c • S).F = c • S.F := by rfl
+@[simp] theorem smul_E (c : ℝ) (S : NonconvexTraj N) : (c • S).E = c • S.E := by rfl
 
 /-- Additive commutative group structure on `NonconvexTraj N`. -/
 instance : AddCommGroup (NonconvexTraj N) where
@@ -405,7 +406,7 @@ instance : Module ℝ (NonconvexTraj N) where
 /-- Total net electrical energy objective $\sum_{i=1}^N E_i$ of a `NonconvexTraj`. -/
 def objective (S : NonconvexTraj N) : ℝ := ∑ i : Fin N, S.E i
 /-- Definitional equation for `NonconvexTraj.objective`. -/
-theorem objective_def (S : NonconvexTraj N) : S.objective = ∑ i : Fin N, S.E i := rfl
+theorem objective_def (S : NonconvexTraj N) : S.objective = ∑ i : Fin N, S.E i := by rfl
 @[simp] theorem objective_zero : (0 : NonconvexTraj N).objective = 0 := by simp [objective_def]
 @[simp] theorem objective_add (S T : NonconvexTraj N) :
     (S + T).objective = S.objective + T.objective := by simp [objective_def, Finset.sum_add_distrib]
@@ -421,14 +422,15 @@ def objectiveLinearMap : NonconvexTraj N →ₗ[ℝ] ℝ where
   toFun := objective; map_add' := objective_add; map_smul' := fun c S ↦ by simp [smul_eq_mul]
 
 @[simp]
-theorem objectiveLinearMap_apply (S : NonconvexTraj N) : objectiveLinearMap S = S.objective := rfl
+theorem objectiveLinearMap_apply (S : NonconvexTraj N) :
+    objectiveLinearMap S = S.objective := by rfl
 
 end
 
 end NonconvexTraj
 
 /-- Feasibility predicate for the nonconvex EETC optimization problem. -/
-def IsNonconvexFeasible {N : ℕ} (P : TrainParams N) (S : NonconvexTraj N) : Prop :=
+@[expose] def IsNonconvexFeasible {N : ℕ} (P : TrainParams N) (S : NonconvexTraj N) : Prop :=
   S.v 0 = 0 ∧
     (∀ i : Fin N, 0 < S.v i.succ ∧ S.v i.succ ≤ P.speedLimit i) ∧
     (∑ i : Fin N, P.segLen / S.v i.succ) = P.totalTime ∧
@@ -452,9 +454,9 @@ theorem isNonconvexFeasible_def {N : ℕ} (P : TrainParams N) (S : NonconvexTraj
       (∀ i : Fin N, -P.maxForce ≤ S.F i ∧ S.F i ≤ P.maxForce) ∧
       (∀ i : Fin N, -P.maxBrakePower / S.v i.succ ≤ S.F i ∧ S.F i ≤ P.maxTractPower / S.v i.succ) ∧
       (∀ i : Fin N, S.F i * P.segLen / P.tractEff ≤ S.E i ∧
-        S.F i * P.segLen * P.brakeEff ≤ S.E i)) := rfl
+        S.F i * P.segLen * P.brakeEff ≤ S.E i)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isNonconvexFeasible_iff {N : ℕ} (P : TrainParams N) (S : NonconvexTraj N) :
     IsNonconvexFeasible P S ↔ S.v 0 = 0 ∧
       (∀ i : Fin N, 0 < S.v i.succ ∧ S.v i.succ ≤ P.speedLimit i) ∧
@@ -465,19 +467,21 @@ theorem isNonconvexFeasible_iff {N : ℕ} (P : TrainParams N) (S : NonconvexTraj
       (∀ i : Fin N, -P.maxForce ≤ S.F i ∧ S.F i ≤ P.maxForce) ∧
       (∀ i : Fin N, -P.maxBrakePower / S.v i.succ ≤ S.F i ∧ S.F i ≤ P.maxTractPower / S.v i.succ) ∧
       (∀ i : Fin N, S.F i * P.segLen / P.tractEff ≤ S.E i ∧
-        S.F i * P.segLen * P.brakeEff ≤ S.E i) := Iff.rfl
+        S.F i * P.segLen * P.brakeEff ≤ S.E i) := by
+  exact iff_of_eq (isNonconvexFeasible_def P S)
 
 /-- Global optimality predicate for the nonconvex EETC problem. -/
-def IsNonconvexOptimal {N : ℕ} (P : TrainParams N) (S : NonconvexTraj N) : Prop :=
+@[expose] def IsNonconvexOptimal {N : ℕ} (P : TrainParams N) (S : NonconvexTraj N) : Prop :=
   IsNonconvexFeasible P S ∧ ∀ T, IsNonconvexFeasible P T → S.objective ≤ T.objective
 /-- Definitional equation for `IsNonconvexOptimal`. -/
 theorem isNonconvexOptimal_def {N : ℕ} (P : TrainParams N) (S : NonconvexTraj N) :
     IsNonconvexOptimal P S =
-      (IsNonconvexFeasible P S ∧ ∀ T, IsNonconvexFeasible P T → S.objective ≤ T.objective) := rfl
-@[simp, grind =]
+      (IsNonconvexFeasible P S ∧ ∀ T, IsNonconvexFeasible P T → S.objective ≤ T.objective) := by rfl
+@[grind =]
 theorem isNonconvexOptimal_iff {N : ℕ} (P : TrainParams N) (S : NonconvexTraj N) :
     IsNonconvexOptimal P S ↔
-      IsNonconvexFeasible P S ∧ ∀ T, IsNonconvexFeasible P T → S.objective ≤ T.objective := Iff.rfl
+      IsNonconvexFeasible P S ∧ ∀ T, IsNonconvexFeasible P T → S.objective ≤ T.objective := by
+  exact iff_of_eq (isNonconvexOptimal_def P S)
 
 namespace NonconvexTraj
 
@@ -490,16 +494,16 @@ noncomputable def ofSpeeds {N : ℕ} (P : TrainParams N) (u : Fin N → ℝ) : N
   E i := P.minSegmentEnergy (P.segmentWork (Fin.cases 0 u i.castSucc) (u i) i)
 
 @[simp] theorem ofSpeeds_v_zero {N : ℕ} (P : TrainParams N) (u : Fin N → ℝ) :
-    (ofSpeeds P u).v 0 = 0 := rfl
+    (ofSpeeds P u).v 0 = 0 := by rfl
 @[simp] theorem ofSpeeds_v_succ {N : ℕ} (P : TrainParams N) (u : Fin N → ℝ) (i : Fin N) :
-    (ofSpeeds P u).v i.succ = u i := by simp [ofSpeeds]
+    (ofSpeeds P u).v i.succ = u i := by simp [show (ofSpeeds P u).v = Fin.cases 0 u from rfl]
 @[simp] theorem ofSpeeds_fd {N : ℕ} (P : TrainParams N) (u : Fin N → ℝ) (i : Fin N) :
-    (ofSpeeds P u).fd i = P.davisDrag (u i) := rfl
+    (ofSpeeds P u).fd i = P.davisDrag (u i) := by rfl
 @[simp] theorem ofSpeeds_F {N : ℕ} (P : TrainParams N) (u : Fin N → ℝ) (i : Fin N) :
-    (ofSpeeds P u).F i = P.segmentWork (Fin.cases 0 u i.castSucc) (u i) i / P.segLen := rfl
+    (ofSpeeds P u).F i = P.segmentWork (Fin.cases 0 u i.castSucc) (u i) i / P.segLen := by rfl
 @[simp] theorem ofSpeeds_E {N : ℕ} (P : TrainParams N) (u : Fin N → ℝ) (i : Fin N) :
     (ofSpeeds P u).E i =
-      P.minSegmentEnergy (P.segmentWork (Fin.cases 0 u i.castSucc) (u i) i) := rfl
+      P.minSegmentEnergy (P.segmentWork (Fin.cases 0 u i.castSucc) (u i) i) := by rfl
 
 end NonconvexTraj
 
@@ -622,36 +626,36 @@ instance : Sub (RelaxedTraj N) :=
 instance : SMul ℝ (RelaxedTraj N) :=
   ⟨fun c S ↦ ⟨c • S.v, c • S.α, c • S.β, c • S.fd, c • S.F, c • S.E⟩⟩
 
-@[simp] theorem zero_v : (0 : RelaxedTraj N).v = 0 := rfl
-@[simp] theorem zero_alpha : (0 : RelaxedTraj N).α = 0 := rfl
-@[simp] theorem zero_beta : (0 : RelaxedTraj N).β = 0 := rfl
-@[simp] theorem zero_fd : (0 : RelaxedTraj N).fd = 0 := rfl
-@[simp] theorem zero_F : (0 : RelaxedTraj N).F = 0 := rfl
-@[simp] theorem zero_E : (0 : RelaxedTraj N).E = 0 := rfl
-@[simp] theorem add_v (S T : RelaxedTraj N) : (S + T).v = S.v + T.v := rfl
-@[simp] theorem add_alpha (S T : RelaxedTraj N) : (S + T).α = S.α + T.α := rfl
-@[simp] theorem add_beta (S T : RelaxedTraj N) : (S + T).β = S.β + T.β := rfl
-@[simp] theorem add_fd (S T : RelaxedTraj N) : (S + T).fd = S.fd + T.fd := rfl
-@[simp] theorem add_F (S T : RelaxedTraj N) : (S + T).F = S.F + T.F := rfl
-@[simp] theorem add_E (S T : RelaxedTraj N) : (S + T).E = S.E + T.E := rfl
-@[simp] theorem neg_v (S : RelaxedTraj N) : (-S).v = -S.v := rfl
-@[simp] theorem neg_alpha (S : RelaxedTraj N) : (-S).α = -S.α := rfl
-@[simp] theorem neg_beta (S : RelaxedTraj N) : (-S).β = -S.β := rfl
-@[simp] theorem neg_fd (S : RelaxedTraj N) : (-S).fd = -S.fd := rfl
-@[simp] theorem neg_F (S : RelaxedTraj N) : (-S).F = -S.F := rfl
-@[simp] theorem neg_E (S : RelaxedTraj N) : (-S).E = -S.E := rfl
-@[simp] theorem sub_v (S T : RelaxedTraj N) : (S - T).v = S.v - T.v := rfl
-@[simp] theorem sub_alpha (S T : RelaxedTraj N) : (S - T).α = S.α - T.α := rfl
-@[simp] theorem sub_beta (S T : RelaxedTraj N) : (S - T).β = S.β - T.β := rfl
-@[simp] theorem sub_fd (S T : RelaxedTraj N) : (S - T).fd = S.fd - T.fd := rfl
-@[simp] theorem sub_F (S T : RelaxedTraj N) : (S - T).F = S.F - T.F := rfl
-@[simp] theorem sub_E (S T : RelaxedTraj N) : (S - T).E = S.E - T.E := rfl
-@[simp] theorem smul_v (c : ℝ) (S : RelaxedTraj N) : (c • S).v = c • S.v := rfl
-@[simp] theorem smul_alpha (c : ℝ) (S : RelaxedTraj N) : (c • S).α = c • S.α := rfl
-@[simp] theorem smul_beta (c : ℝ) (S : RelaxedTraj N) : (c • S).β = c • S.β := rfl
-@[simp] theorem smul_fd (c : ℝ) (S : RelaxedTraj N) : (c • S).fd = c • S.fd := rfl
-@[simp] theorem smul_F (c : ℝ) (S : RelaxedTraj N) : (c • S).F = c • S.F := rfl
-@[simp] theorem smul_E (c : ℝ) (S : RelaxedTraj N) : (c • S).E = c • S.E := rfl
+@[simp] theorem zero_v : (0 : RelaxedTraj N).v = 0 := by rfl
+@[simp] theorem zero_alpha : (0 : RelaxedTraj N).α = 0 := by rfl
+@[simp] theorem zero_beta : (0 : RelaxedTraj N).β = 0 := by rfl
+@[simp] theorem zero_fd : (0 : RelaxedTraj N).fd = 0 := by rfl
+@[simp] theorem zero_F : (0 : RelaxedTraj N).F = 0 := by rfl
+@[simp] theorem zero_E : (0 : RelaxedTraj N).E = 0 := by rfl
+@[simp] theorem add_v (S T : RelaxedTraj N) : (S + T).v = S.v + T.v := by rfl
+@[simp] theorem add_alpha (S T : RelaxedTraj N) : (S + T).α = S.α + T.α := by rfl
+@[simp] theorem add_beta (S T : RelaxedTraj N) : (S + T).β = S.β + T.β := by rfl
+@[simp] theorem add_fd (S T : RelaxedTraj N) : (S + T).fd = S.fd + T.fd := by rfl
+@[simp] theorem add_F (S T : RelaxedTraj N) : (S + T).F = S.F + T.F := by rfl
+@[simp] theorem add_E (S T : RelaxedTraj N) : (S + T).E = S.E + T.E := by rfl
+@[simp] theorem neg_v (S : RelaxedTraj N) : (-S).v = -S.v := by rfl
+@[simp] theorem neg_alpha (S : RelaxedTraj N) : (-S).α = -S.α := by rfl
+@[simp] theorem neg_beta (S : RelaxedTraj N) : (-S).β = -S.β := by rfl
+@[simp] theorem neg_fd (S : RelaxedTraj N) : (-S).fd = -S.fd := by rfl
+@[simp] theorem neg_F (S : RelaxedTraj N) : (-S).F = -S.F := by rfl
+@[simp] theorem neg_E (S : RelaxedTraj N) : (-S).E = -S.E := by rfl
+@[simp] theorem sub_v (S T : RelaxedTraj N) : (S - T).v = S.v - T.v := by rfl
+@[simp] theorem sub_alpha (S T : RelaxedTraj N) : (S - T).α = S.α - T.α := by rfl
+@[simp] theorem sub_beta (S T : RelaxedTraj N) : (S - T).β = S.β - T.β := by rfl
+@[simp] theorem sub_fd (S T : RelaxedTraj N) : (S - T).fd = S.fd - T.fd := by rfl
+@[simp] theorem sub_F (S T : RelaxedTraj N) : (S - T).F = S.F - T.F := by rfl
+@[simp] theorem sub_E (S T : RelaxedTraj N) : (S - T).E = S.E - T.E := by rfl
+@[simp] theorem smul_v (c : ℝ) (S : RelaxedTraj N) : (c • S).v = c • S.v := by rfl
+@[simp] theorem smul_alpha (c : ℝ) (S : RelaxedTraj N) : (c • S).α = c • S.α := by rfl
+@[simp] theorem smul_beta (c : ℝ) (S : RelaxedTraj N) : (c • S).β = c • S.β := by rfl
+@[simp] theorem smul_fd (c : ℝ) (S : RelaxedTraj N) : (c • S).fd = c • S.fd := by rfl
+@[simp] theorem smul_F (c : ℝ) (S : RelaxedTraj N) : (c • S).F = c • S.F := by rfl
+@[simp] theorem smul_E (c : ℝ) (S : RelaxedTraj N) : (c • S).E = c • S.E := by rfl
 
 /-- Additive commutative group structure on `RelaxedTraj N`. -/
 instance : AddCommGroup (RelaxedTraj N) where
@@ -675,7 +679,7 @@ instance : Module ℝ (RelaxedTraj N) where
 /-- Total net electrical energy objective $\sum_{i=1}^N E_i$ of a `RelaxedTraj`. -/
 def objective (S : RelaxedTraj N) : ℝ := ∑ i : Fin N, S.E i
 /-- Definitional equation for `RelaxedTraj.objective`. -/
-theorem objective_def (S : RelaxedTraj N) : S.objective = ∑ i : Fin N, S.E i := rfl
+theorem objective_def (S : RelaxedTraj N) : S.objective = ∑ i : Fin N, S.E i := by rfl
 @[simp] theorem objective_zero : (0 : RelaxedTraj N).objective = 0 := by simp [objective_def]
 @[simp] theorem objective_add (S T : RelaxedTraj N) :
     (S + T).objective = S.objective + T.objective := by simp [objective_def, Finset.sum_add_distrib]
@@ -691,7 +695,7 @@ def objectiveLinearMap : RelaxedTraj N →ₗ[ℝ] ℝ where
   toFun := objective; map_add' := objective_add; map_smul' := fun c S ↦ by simp [smul_eq_mul]
 
 @[simp]
-theorem objectiveLinearMap_apply (S : RelaxedTraj N) : objectiveLinearMap S = S.objective := rfl
+theorem objectiveLinearMap_apply (S : RelaxedTraj N) : objectiveLinearMap S = S.objective := by rfl
 
 end
 
@@ -700,7 +704,7 @@ end RelaxedTraj
 /-- Literal Section 2.2 feasibility predicate for the relaxed convex EETC problem.
 Note that the quadratic constraint $v_i^2 \le \beta_i$ is imposed on `i.val + 1 < N`
 (corresponding to $i = 1, \dots, N - 1$). -/
-def IsRelaxedFeasible {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) : Prop :=
+@[expose] def IsRelaxedFeasible {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) : Prop :=
   S.v 0 = 0 ∧ S.β 0 = 0 ∧
     (∀ i : Fin N, 0 < S.v i.succ) ∧
     (∀ i : Fin N, 0 ≤ S.β i.succ) ∧
@@ -730,9 +734,9 @@ theorem isRelaxedFeasible_def {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) 
       (∀ i : Fin N, -P.maxForce ≤ S.F i ∧ S.F i ≤ P.maxForce) ∧
       (∀ i : Fin N, -P.maxBrakePower * S.α i ≤ S.F i ∧ S.F i ≤ P.maxTractPower * S.α i) ∧
       (∀ i : Fin N, S.F i * P.segLen / P.tractEff ≤ S.E i ∧
-        S.F i * P.segLen * P.brakeEff ≤ S.E i)) := rfl
+        S.F i * P.segLen * P.brakeEff ≤ S.E i)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isRelaxedFeasible_iff {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) :
     IsRelaxedFeasible P S ↔ S.v 0 = 0 ∧ S.β 0 = 0 ∧ (∀ i : Fin N, 0 < S.v i.succ) ∧
       (∀ i : Fin N, 0 ≤ S.β i.succ) ∧ (∀ i : Fin N, 1 / S.v i.succ ≤ S.α i) ∧
@@ -745,20 +749,21 @@ theorem isRelaxedFeasible_iff {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) 
       (∀ i : Fin N, -P.maxForce ≤ S.F i ∧ S.F i ≤ P.maxForce) ∧
       (∀ i : Fin N, -P.maxBrakePower * S.α i ≤ S.F i ∧ S.F i ≤ P.maxTractPower * S.α i) ∧
       (∀ i : Fin N, S.F i * P.segLen / P.tractEff ≤ S.E i ∧
-        S.F i * P.segLen * P.brakeEff ≤ S.E i) := Iff.rfl
+        S.F i * P.segLen * P.brakeEff ≤ S.E i) := by exact iff_of_eq (isRelaxedFeasible_def P S)
 
 /-- Full-horizon feasibility predicate for the relaxed convex EETC problem, enforcing
 $v_i^2 \le \beta_i$ across all `i : Fin N` (including the terminal node `i = N`). -/
-def IsFullRelaxedFeasible {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) : Prop :=
+@[expose] def IsFullRelaxedFeasible {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) : Prop :=
   IsRelaxedFeasible P S ∧ ∀ i : Fin N, S.v i.succ ^ 2 ≤ S.β i.succ
 /-- Definitional equation for `IsFullRelaxedFeasible`. -/
 theorem isFullRelaxedFeasible_def {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) :
     IsFullRelaxedFeasible P S =
-      (IsRelaxedFeasible P S ∧ ∀ i : Fin N, S.v i.succ ^ 2 ≤ S.β i.succ) := rfl
-@[simp, grind =]
+      (IsRelaxedFeasible P S ∧ ∀ i : Fin N, S.v i.succ ^ 2 ≤ S.β i.succ) := by rfl
+@[grind =]
 theorem isFullRelaxedFeasible_iff {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) :
     IsFullRelaxedFeasible P S ↔
-      IsRelaxedFeasible P S ∧ ∀ i : Fin N, S.v i.succ ^ 2 ≤ S.β i.succ := Iff.rfl
+      IsRelaxedFeasible P S ∧ ∀ i : Fin N, S.v i.succ ^ 2 ≤ S.β i.succ := by
+  exact iff_of_eq (isFullRelaxedFeasible_def P S)
 
 /-- Expanded equivalence for `IsFullRelaxedFeasible` merging the partial and terminal quadratic
 constraints. -/
@@ -805,30 +810,32 @@ theorem IsFullRelaxedFeasible.vel_le_speedLimit {N : ℕ} {P : TrainParams N} {S
   exact le_of_sq_le_sq ((hS.2.2.2.2.1 i).trans (hS.2.2.2.2.2.1 i)) (hlim i)
 
 /-- Global optimality predicate for the literal Section 2.2 relaxed EETC problem. -/
-def IsRelaxedOptimal {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) : Prop :=
+@[expose] def IsRelaxedOptimal {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) : Prop :=
   IsRelaxedFeasible P S ∧ ∀ T, IsRelaxedFeasible P T → S.objective ≤ T.objective
 /-- Definitional equation for `IsRelaxedOptimal`. -/
 theorem isRelaxedOptimal_def {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) :
     IsRelaxedOptimal P S =
-      (IsRelaxedFeasible P S ∧ ∀ T, IsRelaxedFeasible P T → S.objective ≤ T.objective) := rfl
-@[simp, grind =]
+      (IsRelaxedFeasible P S ∧ ∀ T, IsRelaxedFeasible P T → S.objective ≤ T.objective) := by rfl
+@[grind =]
 theorem isRelaxedOptimal_iff {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) :
     IsRelaxedOptimal P S ↔
-      IsRelaxedFeasible P S ∧ ∀ T, IsRelaxedFeasible P T → S.objective ≤ T.objective := Iff.rfl
+      IsRelaxedFeasible P S ∧ ∀ T, IsRelaxedFeasible P T → S.objective ≤ T.objective := by
+  exact iff_of_eq (isRelaxedOptimal_def P S)
 
 /-- Global optimality predicate for the full-horizon relaxed EETC problem. -/
-def IsFullRelaxedOptimal {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) : Prop :=
+@[expose] def IsFullRelaxedOptimal {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) : Prop :=
   IsFullRelaxedFeasible P S ∧ ∀ T, IsFullRelaxedFeasible P T → S.objective ≤ T.objective
 /-- Definitional equation for `IsFullRelaxedOptimal`. -/
 theorem isFullRelaxedOptimal_def {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) :
     IsFullRelaxedOptimal P S =
       (IsFullRelaxedFeasible P S ∧
-        ∀ T, IsFullRelaxedFeasible P T → S.objective ≤ T.objective) := rfl
-@[simp, grind =]
+        ∀ T, IsFullRelaxedFeasible P T → S.objective ≤ T.objective) := by rfl
+@[grind =]
 theorem isFullRelaxedOptimal_iff {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N) :
     IsFullRelaxedOptimal P S ↔
       IsFullRelaxedFeasible P S ∧
-        ∀ T, IsFullRelaxedFeasible P T → S.objective ≤ T.objective := Iff.rfl
+        ∀ T, IsFullRelaxedFeasible P T → S.objective ≤ T.objective := by
+  exact iff_of_eq (isFullRelaxedOptimal_def P S)
 
 namespace RelaxedTraj
 
@@ -844,24 +851,24 @@ noncomputable def ofVars {N : ℕ} (P : TrainParams N) (u α β : Fin N → ℝ)
     (P.relaxedSegmentWork (u i) (Fin.cases 0 β i.castSucc) (β i) i)
 
 @[simp] theorem ofVars_v_zero {N : ℕ} (P : TrainParams N) (u α β : Fin N → ℝ) :
-    (ofVars P u α β).v 0 = 0 := rfl
+    (ofVars P u α β).v 0 = 0 := by rfl
 @[simp] theorem ofVars_v_succ {N : ℕ} (P : TrainParams N) (u α β : Fin N → ℝ) (i : Fin N) :
-    (ofVars P u α β).v i.succ = u i := by simp [ofVars]
+    (ofVars P u α β).v i.succ = u i := by simp [show (ofVars P u α β).v = Fin.cases 0 u from rfl]
 @[simp] theorem ofVars_alpha {N : ℕ} (P : TrainParams N) (u α β : Fin N → ℝ) :
-    (ofVars P u α β).α = α := rfl
+    (ofVars P u α β).α = α := by rfl
 @[simp] theorem ofVars_beta_zero {N : ℕ} (P : TrainParams N) (u α β : Fin N → ℝ) :
-    (ofVars P u α β).β 0 = 0 := rfl
+    (ofVars P u α β).β 0 = 0 := by rfl
 @[simp] theorem ofVars_beta_succ {N : ℕ} (P : TrainParams N) (u α β : Fin N → ℝ) (i : Fin N) :
-    (ofVars P u α β).β i.succ = β i := by simp [ofVars]
+    (ofVars P u α β).β i.succ = β i := by simp [show (ofVars P u α β).β = Fin.cases 0 β from rfl]
 @[simp] theorem ofVars_fd {N : ℕ} (P : TrainParams N) (u α β : Fin N → ℝ) (i : Fin N) :
-    (ofVars P u α β).fd i = P.relaxedDavisDrag (u i) (β i) := rfl
+    (ofVars P u α β).fd i = P.relaxedDavisDrag (u i) (β i) := by rfl
 @[simp] theorem ofVars_F {N : ℕ} (P : TrainParams N) (u α β : Fin N → ℝ) (i : Fin N) :
     (ofVars P u α β).F i =
-      P.relaxedSegmentWork (u i) (Fin.cases 0 β i.castSucc) (β i) i / P.segLen := rfl
+      P.relaxedSegmentWork (u i) (Fin.cases 0 β i.castSucc) (β i) i / P.segLen := by rfl
 @[simp] theorem ofVars_E {N : ℕ} (P : TrainParams N) (u α β : Fin N → ℝ) (i : Fin N) :
     (ofVars P u α β).E i =
       P.minSegmentEnergy
-        (P.relaxedSegmentWork (u i) (Fin.cases 0 β i.castSucc) (β i) i) := rfl
+        (P.relaxedSegmentWork (u i) (Fin.cases 0 β i.castSucc) (β i) i) := by rfl
 
 end RelaxedTraj
 
@@ -1007,16 +1014,16 @@ noncomputable def NonconvexTraj.toRelaxedTraj {N : ℕ} (S : NonconvexTraj N) : 
 
 namespace NonconvexTraj
 
-@[simp] theorem toRelaxedTraj_v {N : ℕ} (S : NonconvexTraj N) : S.toRelaxedTraj.v = S.v := rfl
+@[simp] theorem toRelaxedTraj_v {N : ℕ} (S : NonconvexTraj N) : S.toRelaxedTraj.v = S.v := by rfl
 @[simp] theorem toRelaxedTraj_alpha {N : ℕ} (S : NonconvexTraj N) (i : Fin N) :
-    S.toRelaxedTraj.α i = 1 / S.v i.succ := rfl
+    S.toRelaxedTraj.α i = 1 / S.v i.succ := by rfl
 @[simp] theorem toRelaxedTraj_beta {N : ℕ} (S : NonconvexTraj N) (k : Fin (N + 1)) :
-    S.toRelaxedTraj.β k = S.v k ^ 2 := rfl
-@[simp] theorem toRelaxedTraj_fd {N : ℕ} (S : NonconvexTraj N) : S.toRelaxedTraj.fd = S.fd := rfl
-@[simp] theorem toRelaxedTraj_F {N : ℕ} (S : NonconvexTraj N) : S.toRelaxedTraj.F = S.F := rfl
-@[simp] theorem toRelaxedTraj_E {N : ℕ} (S : NonconvexTraj N) : S.toRelaxedTraj.E = S.E := rfl
+    S.toRelaxedTraj.β k = S.v k ^ 2 := by rfl
+@[simp] theorem toRelaxedTraj_fd {N : ℕ} (S : NonconvexTraj N) : S.toRelaxedTraj.fd = S.fd := by rfl
+@[simp] theorem toRelaxedTraj_F {N : ℕ} (S : NonconvexTraj N) : S.toRelaxedTraj.F = S.F := by rfl
+@[simp] theorem toRelaxedTraj_E {N : ℕ} (S : NonconvexTraj N) : S.toRelaxedTraj.E = S.E := by rfl
 @[simp] theorem toRelaxedTraj_objective {N : ℕ} (S : NonconvexTraj N) :
-    S.toRelaxedTraj.objective = S.objective := rfl
+    S.toRelaxedTraj.objective = S.objective := by rfl
 
 end NonconvexTraj
 
@@ -1046,13 +1053,13 @@ def RelaxedTraj.toNonconvexTraj {N : ℕ} (S : RelaxedTraj N) : NonconvexTraj N 
 
 namespace RelaxedTraj
 
-@[simp] theorem toNonconvexTraj_v {N : ℕ} (S : RelaxedTraj N) : S.toNonconvexTraj.v = S.v := rfl
+@[simp] theorem toNonconvexTraj_v {N : ℕ} (S : RelaxedTraj N) : S.toNonconvexTraj.v = S.v := by rfl
 @[simp] theorem toNonconvexTraj_fd {N : ℕ} (S : RelaxedTraj N) :
-    S.toNonconvexTraj.fd = S.fd := rfl
-@[simp] theorem toNonconvexTraj_F {N : ℕ} (S : RelaxedTraj N) : S.toNonconvexTraj.F = S.F := rfl
-@[simp] theorem toNonconvexTraj_E {N : ℕ} (S : RelaxedTraj N) : S.toNonconvexTraj.E = S.E := rfl
+    S.toNonconvexTraj.fd = S.fd := by rfl
+@[simp] theorem toNonconvexTraj_F {N : ℕ} (S : RelaxedTraj N) : S.toNonconvexTraj.F = S.F := by rfl
+@[simp] theorem toNonconvexTraj_E {N : ℕ} (S : RelaxedTraj N) : S.toNonconvexTraj.E = S.E := by rfl
 @[simp] theorem toNonconvexTraj_objective {N : ℕ} (S : RelaxedTraj N) :
-    S.toNonconvexTraj.objective = S.objective := rfl
+    S.toNonconvexTraj.objective = S.objective := by rfl
 
 end RelaxedTraj
 

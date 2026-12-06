@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Chuan-gang Kang, "Convergence rates of the
+   Kaczmarz-Tanabe method for linear systems", arXiv:2210.02602 (v1),
+   https://arxiv.org/abs/2210.02602. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import PaperLib.LinearAlgebra.Matrix.GeneralizedInverse
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -39,21 +48,18 @@ characterizations via the Moore–Penrose pseudoinverse `Matrix.pinv`, the teles
 
 ## Source correspondence
 
-- `arXiv:2210.02602`
-  `Convergence_rates_of_the_Kaczmarz-Tanabe_method_for_linear_systems.tex` (arXiv:2210.02602v1):
-  - `\label{kaczmarz.iteration}`, `\label{kaczmarz.iteration.2}`: `kaczmarzStep`,
-    `kaczmarzStep_eq_matrix_form`, `kaczmarzIter`.
-  - `\label{definition_AS_and_M}`, `\label{definition._pi_and_Qj}`, `\label{definition_of_Q}`:
-    `kaczmarzRowProj`, `kaczmarzQStep`, `kaczmarzIterMatrix`,
+- `arXiv:2210.02602v1`
+  (`Convergence_rates_of_the_Kaczmarz-Tanabe_method_for_linear_systems.tex`):
+  - Eqs. (2)–(3) (`L129–135`): `kaczmarzStep`, `kaczmarzStep_eq_matrix_form`, `kaczmarzIter`.
+  - Eqs. (4)–(6) (`L153–163`): `kaczmarzRowProj`, `kaczmarzQStep`, `kaczmarzIterMatrix`,
     `kaczmarzScalingMatrix`, `kaczmarzRowMatrix`.
-  - `\label{equality.result.2}`: `one_sub_kaczmarzRowMatrix_transpose_mul_scaling_mul`.
-  - `\label{the_priodic_Kaczmarz_method}`, `\label{iteration.scheme.2}`:
-    `kaczmarzTanabeStep`, `kaczmarzTanabeIter`,
+  - Proposition 1.4 (`L172–173`): `one_sub_kaczmarzRowMatrix_transpose_mul_scaling_mul`.
+  - Eqs. (7)–(8) (`L202–215`): `kaczmarzTanabeStep`, `kaczmarzTanabeIter`,
     `kaczmarzTanabeStep_eq_iterMatrix`, `kaczmarzIter_epoch_eq_kaczmarzTanabeStep`,
     `kaczmarzIter_mul_eq_kaczmarzTanabeIter`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_02602
 
@@ -71,15 +77,15 @@ def rowVec (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) : EuclideanSpace ℝ (Fi
 
 /-- Definitional unfolding of `rowVec`. -/
 theorem rowVec_def (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
-    (rowVec A) i = WithLp.toLp 2 (A i) := rfl
+    (rowVec A) i = WithLp.toLp 2 (A i) := by rfl
 
 @[simp, grind =]
 theorem ofLp_rowVec (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
-    ((rowVec A) i).ofLp = A i := rfl
+    ((rowVec A) i).ofLp = A i := by rfl
 
 @[simp, grind =]
 theorem rowVec_apply (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) (j : Fin n) :
-    (rowVec A) i j = A i j := rfl
+    (rowVec A) i j = A i j := by rfl
 
 /-- The inner product of the `i`-th row vector of `A` with `x` equals the `i`-th coordinate of
 `A.toEuclideanLin x`. -/
@@ -144,7 +150,7 @@ noncomputable def kaczmarzRowProj (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
 
 /-- Definitional unfolding of `kaczmarzRowProj`. -/
 theorem kaczmarzRowProj_def (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
-    (kaczmarzRowProj A) i = 1 - (‖(rowVec A) i‖ ^ 2)⁻¹ • Matrix.vecMulVec (A i) (A i) := rfl
+    (kaczmarzRowProj A) i = 1 - (‖(rowVec A) i‖ ^ 2)⁻¹ • Matrix.vecMulVec (A i) (A i) := by rfl
 
 private lemma dotProduct_row_self (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
     A i ⬝ᵥ A i = ‖(rowVec A) i‖ ^ 2 := by
@@ -284,7 +290,7 @@ noncomputable def kaczmarzSuffixProd (A : Matrix (Fin m) (Fin n) ℝ) (k : ℕ) 
 /-- Definitional unfolding of `kaczmarzSuffixProd`. -/
 theorem kaczmarzSuffixProd_def (A : Matrix (Fin m) (Fin n) ℝ) (k : ℕ) :
     (kaczmarzSuffixProd A) k =
-      (((List.finRange m).drop k).reverse.map (kaczmarzRowProj A)).foldl (· * ·) 1 := rfl
+      (((List.finRange m).drop k).reverse.map (kaczmarzRowProj A)).foldl (· * ·) 1 := by rfl
 
 /-- For `m ≤ k`, the suffix product `kaczmarzSuffixProd A k` is the identity matrix `1`. -/
 theorem kaczmarzSuffixProd_of_ge (A : Matrix (Fin m) (Fin n) ℝ) {k : ℕ} (hk : m ≤ k) :
@@ -351,7 +357,7 @@ noncomputable def kaczmarzQStep (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin m) :
 
 /-- Definitional unfolding of `kaczmarzQStep`. -/
 theorem kaczmarzQStep_def (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin m) :
-    (kaczmarzQStep A) j = (kaczmarzSuffixProd A) (j.1 + 1) := rfl
+    (kaczmarzQStep A) j = (kaczmarzSuffixProd A) (j.1 + 1) := by rfl
 
 /-- At the last row index (`j.1 + 1 = m`), the partial cycle product `kaczmarzQStep A j` is `1`. -/
 theorem kaczmarzQStep_last (A : Matrix (Fin m) (Fin n) ℝ) {j : Fin m} (hj : j.1 + 1 = m) :
@@ -371,7 +377,7 @@ noncomputable def kaczmarzIterMatrix (A : Matrix (Fin m) (Fin n) ℝ) :
 
 /-- Definitional unfolding of `kaczmarzIterMatrix`. -/
 theorem kaczmarzIterMatrix_def (A : Matrix (Fin m) (Fin n) ℝ) :
-    (kaczmarzIterMatrix A) = (kaczmarzSuffixProd A) 0 := rfl
+    (kaczmarzIterMatrix A) = (kaczmarzSuffixProd A) 0 := by rfl
 
 /-- The full-cycle Kaczmarz iteration matrix `Q` is contractive on Euclidean space. -/
 theorem norm_kaczmarzIterMatrix_toEuclideanLin_le (A : Matrix (Fin m) (Fin n) ℝ)
@@ -391,7 +397,7 @@ noncomputable def kaczmarzScalingMatrix (A : Matrix (Fin m) (Fin n) ℝ) :
 
 /-- Definitional unfolding of `kaczmarzScalingMatrix`. -/
 theorem kaczmarzScalingMatrix_def (A : Matrix (Fin m) (Fin n) ℝ) :
-    (kaczmarzScalingMatrix A) = Matrix.diagonal fun i ↦ (‖(rowVec A) i‖ ^ 2)⁻¹ := rfl
+    (kaczmarzScalingMatrix A) = Matrix.diagonal fun i ↦ (‖(rowVec A) i‖ ^ 2)⁻¹ := by rfl
 
 /-- The diagonal row-norm scaling matrix `kaczmarzScalingMatrix A` is symmetric. -/
 theorem kaczmarzScalingMatrix_isSymm (A : Matrix (Fin m) (Fin n) ℝ) :
@@ -412,11 +418,12 @@ noncomputable def kaczmarzRowMatrix (A : Matrix (Fin m) (Fin n) ℝ) :
 /-- Definitional unfolding of `kaczmarzRowMatrix`. -/
 theorem kaczmarzRowMatrix_def (A : Matrix (Fin m) (Fin n) ℝ) :
     (kaczmarzRowMatrix A) =
-      Matrix.of fun i j ↦ (((kaczmarzQStep A) i).toEuclideanLin ((rowVec A) i)).ofLp j := rfl
+      Matrix.of fun i j ↦ (((kaczmarzQStep A) i).toEuclideanLin ((rowVec A) i)).ofLp j := by rfl
 
 @[simp, grind =]
 theorem kaczmarzRowMatrix_apply (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) (j : Fin n) :
-    (kaczmarzRowMatrix A) i j = (((kaczmarzQStep A) i).toEuclideanLin ((rowVec A) i)).ofLp j := rfl
+    (kaczmarzRowMatrix A) i j = (((kaczmarzQStep A) i).toEuclideanLin ((rowVec A) i)).ofLp j := by
+  rfl
 
 @[simp, grind =]
 theorem kaczmarzRowMatrix_rowVec (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
@@ -446,7 +453,7 @@ noncomputable def kaczmarzTildeMatrix (A : Matrix (Fin m) (Fin n) ℝ) :
 
 /-- Definitional unfolding of `kaczmarzTildeMatrix`. -/
 theorem kaczmarzTildeMatrix_def (A : Matrix (Fin m) (Fin n) ℝ) :
-    (kaczmarzTildeMatrix A) = (kaczmarzIterMatrix A) * (A.pinv * A) := rfl
+    (kaczmarzTildeMatrix A) = (kaczmarzIterMatrix A) * (A.pinv * A) := by rfl
 
 /-- The Kaczmarz–Tanabe residual iteration matrix `L = I - A A_Sᵀ M`. -/
 noncomputable def kaczmarzResidMatrix (A : Matrix (Fin m) (Fin n) ℝ) :
@@ -455,7 +462,7 @@ noncomputable def kaczmarzResidMatrix (A : Matrix (Fin m) (Fin n) ℝ) :
 
 /-- Definitional unfolding of `kaczmarzResidMatrix`. -/
 theorem kaczmarzResidMatrix_def (A : Matrix (Fin m) (Fin n) ℝ) :
-    (kaczmarzResidMatrix A) = 1 - A * (kaczmarzRowMatrix A)ᵀ * (kaczmarzScalingMatrix A) := rfl
+    (kaczmarzResidMatrix A) = 1 - A * (kaczmarzRowMatrix A)ᵀ * (kaczmarzScalingMatrix A) := by rfl
 
 /-! ### Orthogonal projection bridges via the Moore–Penrose pseudoinverse -/
 
@@ -523,7 +530,7 @@ noncomputable def kaczmarzStep (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSp
 theorem kaczmarzStep_def (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (i : Fin m) (x : EuclideanSpace ℝ (Fin n)) :
     (kaczmarzStep A) b i x =
-      x + ((b.ofLp i - ⟪(rowVec A) i, x⟫_ℝ) / ‖(rowVec A) i‖ ^ 2) • (rowVec A) i := rfl
+      x + ((b.ofLp i - ⟪(rowVec A) i, x⟫_ℝ) / ‖(rowVec A) i‖ ^ 2) • (rowVec A) i := by rfl
 
 /-- Matrix-vector form of a single Kaczmarz step:
 `x + ((b_i - ⟪a_i, x⟫) / ‖a_i‖²) a_i = P_i x + (b_i / ‖a_i‖²) a_i`. -/
@@ -546,13 +553,13 @@ noncomputable def kaczmarzIter [NeZero m] (A : Matrix (Fin m) (Fin n) ℝ)
 @[simp, grind =]
 theorem kaczmarzIter_zero [NeZero m] (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x₀ : EuclideanSpace ℝ (Fin n)) :
-    (kaczmarzIter A) b x₀ 0 = x₀ := rfl
+    (kaczmarzIter A) b x₀ 0 = x₀ := by rfl
 
 @[simp, grind =]
 theorem kaczmarzIter_succ [NeZero m] (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
     (kaczmarzIter A) b x₀ (k + 1) =
-      (kaczmarzStep A) b ⟨k % m, Nat.mod_lt k (NeZero.pos m)⟩ ((kaczmarzIter A) b x₀ k) := rfl
+      (kaczmarzStep A) b ⟨k % m, Nat.mod_lt k (NeZero.pos m)⟩ ((kaczmarzIter A) b x₀ k) := by rfl
 
 /-- One full-epoch Kaczmarz–Tanabe step
 `y ↦ (I - A_Sᵀ M A) y + A_Sᵀ M b`. -/
@@ -567,7 +574,7 @@ theorem kaczmarzTanabeStep_def (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
     (kaczmarzTanabeStep A) b y =
       (1 - (kaczmarzRowMatrix A)ᵀ * (kaczmarzScalingMatrix A) * A).toEuclideanLin y +
-        ((kaczmarzRowMatrix A)ᵀ * (kaczmarzScalingMatrix A)).toEuclideanLin b := rfl
+        ((kaczmarzRowMatrix A)ᵀ * (kaczmarzScalingMatrix A)).toEuclideanLin b := by rfl
 
 /-- The Kaczmarz–Tanabe iterative sequence starting from `y₀`. -/
 noncomputable def kaczmarzTanabeIter (A : Matrix (Fin m) (Fin n) ℝ)
@@ -579,13 +586,13 @@ noncomputable def kaczmarzTanabeIter (A : Matrix (Fin m) (Fin n) ℝ)
 @[simp, grind =]
 theorem kaczmarzTanabeIter_zero (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (y₀ : EuclideanSpace ℝ (Fin n)) :
-    (kaczmarzTanabeIter A) b y₀ 0 = y₀ := rfl
+    (kaczmarzTanabeIter A) b y₀ 0 = y₀ := by rfl
 
 @[simp, grind =]
 theorem kaczmarzTanabeIter_succ (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (y₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
     (kaczmarzTanabeIter A) b y₀ (k + 1) =
-      (kaczmarzTanabeStep A) b ((kaczmarzTanabeIter A) b y₀ k) := rfl
+      (kaczmarzTanabeStep A) b ((kaczmarzTanabeIter A) b y₀ k) := by rfl
 
 /-- The exact Kaczmarz–Tanabe iteration error `e_k = y_k - P_{N(A)} y₀ - A⁺ b`. -/
 noncomputable def kaczmarzTanabeError (A : Matrix (Fin m) (Fin n) ℝ)
@@ -599,7 +606,7 @@ theorem kaczmarzTanabeError_def (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (y₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
     (kaczmarzTanabeError A) b y₀ k =
       (kaczmarzTanabeIter A) b y₀ k - (LinearMap.ker A.toEuclideanLin).starProjection y₀ -
-        A.pinv.toEuclideanLin b := rfl
+        A.pinv.toEuclideanLin b := by rfl
 
 /-- The perturbed Kaczmarz–Tanabe iteration error `e_k^δ = y_k^δ - P_{N(A)} y₀ - A⁺ b` when the
 iteration is driven by a perturbed right-hand side `bδ`. -/
@@ -614,12 +621,12 @@ theorem kaczmarzTanabePerturbedError_def (A : Matrix (Fin m) (Fin n) ℝ)
     (b bδ : EuclideanSpace ℝ (Fin m)) (y₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
     (kaczmarzTanabePerturbedError A) b bδ y₀ k =
       (kaczmarzTanabeIter A) bδ y₀ k - (LinearMap.ker A.toEuclideanLin).starProjection y₀ -
-        A.pinv.toEuclideanLin b := rfl
+        A.pinv.toEuclideanLin b := by rfl
 
 @[simp, grind =]
 theorem kaczmarzTanabePerturbedError_self (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (y₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
-    (kaczmarzTanabePerturbedError A) b b y₀ k = (kaczmarzTanabeError A) b y₀ k := rfl
+    (kaczmarzTanabePerturbedError A) b b y₀ k = (kaczmarzTanabeError A) b y₀ k := by rfl
 
 /-- The Kaczmarz–Tanabe residual `r_k = b - A y_k`. -/
 noncomputable def kaczmarzTanabeResidual (A : Matrix (Fin m) (Fin n) ℝ)
@@ -630,7 +637,8 @@ noncomputable def kaczmarzTanabeResidual (A : Matrix (Fin m) (Fin n) ℝ)
 /-- Definitional unfolding of `kaczmarzTanabeResidual`. -/
 theorem kaczmarzTanabeResidual_def (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (y₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
-    (kaczmarzTanabeResidual A) b y₀ k = b - A.toEuclideanLin ((kaczmarzTanabeIter A) b y₀ k) := rfl
+    (kaczmarzTanabeResidual A) b y₀ k = b - A.toEuclideanLin ((kaczmarzTanabeIter A) b y₀ k) := by
+  rfl
 
 /-- The invariant affine subspace `D_r = P_{N(A)} x₀ + N(A)ᗮ` of vectors sharing the same
 null-space projection as `x₀`. -/
@@ -644,7 +652,7 @@ theorem kaczmarzAffineSubspace_def (A : Matrix (Fin m) (Fin n) ℝ)
     (x₀ : EuclideanSpace ℝ (Fin n)) :
     (kaczmarzAffineSubspace A) x₀ =
       {x | x - (LinearMap.ker A.toEuclideanLin).starProjection x₀ ∈
-        (LinearMap.ker A.toEuclideanLin)ᗮ} := rfl
+        (LinearMap.ker A.toEuclideanLin)ᗮ} := by rfl
 
 @[simp, grind =]
 theorem mem_kaczmarzAffineSubspace_iff (A : Matrix (Fin m) (Fin n) ℝ)

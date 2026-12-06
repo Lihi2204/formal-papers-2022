@@ -104,7 +104,7 @@ Formalized under standard Lean axioms from `arXiv:2212.02369v1`:
    $k_2 < k_1 = k_{m-1}$ while `secondImage10 5 = ∅` (`secondImage10_unrestricted_erratum_five`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_02369
 
@@ -222,7 +222,7 @@ private theorem exists_threeParts {n a b c k₁ k₂ k₃ : ℕ}
 
 /-- The finset $\mathcal{F}_0(n)$ of partitions of `n` having at least two distinct part sizes,
 even smallest part, all strictly larger distinct parts odd, and `smallestMult < largestMult`. -/
-def extOdd0 (n : ℕ) : Finset n.Partition :=
+@[expose] def extOdd0 (n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦
     Even p.smallestPart ∧
       (∀ i : Fin p.numDistinctParts, i.1 + 1 < p.numDistinctParts → Odd (partAt p i)) ∧
@@ -252,7 +252,7 @@ theorem extOdd0_subset_imageM0 (n : ℕ) : extOdd0 n ⊆ imageM0 n := fun _ hp �
 
 /-- The finset $\mathcal{F}_1(n)$ of partitions of `n` having at least two distinct part sizes,
 even largest part, all strictly smaller distinct parts odd, and `largestMult < smallestMult`. -/
-def extOdd1 (n : ℕ) : Finset n.Partition :=
+@[expose] def extOdd1 (n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦
     Even p.largestPart ∧
       (∀ i : Fin p.numDistinctParts, 0 < i.1 → Odd (partAt p i)) ∧
@@ -408,6 +408,7 @@ theorem odds_inter_triangleD_eq_empty (n : ℕ) : odds n ∩ triangleD n = ∅ :
   exact Nat.not_even_iff_odd.mpr h1 (heq ▸ h2.add_odd hm)
 
 /-- For `0 < n` and an odd divisor `d` of `n`, the dimension-one odd partition `(d) × [n / d]`. -/
+@[expose]
 def oddDivisorPartition {n : ℕ} (hn : 0 < n) (d : ↥(n.divisors.filter Odd)) : n.Partition where
   parts := Multiset.replicate (n / d.1) d.1
   parts_pos ha := (Multiset.mem_replicate.mp ha).2 ▸
@@ -451,7 +452,7 @@ theorem oddDivisorPartition_mem {n : ℕ} (hn : 0 < n) (d : ↥(n.divisors.filte
 /-- Explicit bijection between dimension-one odd partitions of a positive integer `n` and odd
 divisors of `n`, sending `p` to `p.largestPart` and `d` to `oddDivisorPartition hn d`
 (`(d) × [n / d]`). -/
-def oddsInterDimOneEquivOddDivisors {n : ℕ} (hn : 0 < n) :
+@[expose] def oddsInterDimOneEquivOddDivisors {n : ℕ} (hn : 0 < n) :
     ↥(odds n ∩ distinctPartSizes n 1) ≃ ↥(n.divisors.filter Odd) where
   toFun p := ⟨p.1.largestPart, largestPart_mem_oddDivisors hn p.2⟩
   invFun d := ⟨oddDivisorPartition hn d, oddDivisorPartition_mem hn d⟩
@@ -565,7 +566,7 @@ theorem triangle0Image_odds_inter_triangle0 (n : ℕ) :
 
 /-- Explicit fiberwise bijection $T_0 : \mathcal{O}(n) \cap \triangle_0(n) \simeq \mathcal{F}_0(n)$
 with inverse $T_0^{-1}$. -/
-def oddsInterTriangle0EquivExtOdd0 (n : ℕ) :
+@[expose] def oddsInterTriangle0EquivExtOdd0 (n : ℕ) :
     ↥(odds n ∩ triangle0 n) ≃ ↥(extOdd0 n) where
   toFun p := ⟨triangleMap p.1 (two_le_numDistinctParts_of_mem_triangle0
     (Finset.mem_inter.mp p.2).2),
@@ -648,7 +649,7 @@ theorem triangle1Image_odds_inter_triangle1 (n : ℕ) :
 
 /-- Explicit fiberwise bijection $T_1 : \mathcal{O}(n) \cap \triangle_1(n) \simeq \mathcal{F}_1(n)$
 with inverse $T_1^{-1}$. -/
-def oddsInterTriangle1EquivExtOdd1 (n : ℕ) :
+@[expose] def oddsInterTriangle1EquivExtOdd1 (n : ℕ) :
     ↥(odds n ∩ triangle1 n) ≃ ↥(extOdd1 n) where
   toFun p := ⟨triangleMap p.1 (two_le_numDistinctParts_of_mem_triangle1
     (Finset.mem_inter.mp p.2).2),

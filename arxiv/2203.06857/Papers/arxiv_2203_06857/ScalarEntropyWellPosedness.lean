@@ -46,7 +46,7 @@ and Phoolan Prasad, *System of Kinematical Conservation Laws (KCL): A Review Art
 - `KCL_review_article.tex` (`arXiv:2203.06857v1`), Section 3:
   - Theorem 3.4: `SatisfiesGenKruzkovEntropyOn`, `IsGenKruzkovEntropySolution`,
     `scalarConservation_ivp_exists_unique`.
-  - Eqs. –, piecewise-$C^1$ Lax shock admissibility:
+  - Eqs. (3.4)–(3.5), piecewise-$C^1$ Lax shock admissibility:
     `isScalarShockAt_of_satisfiesGenKruzkovEntropyOn_piecewiseC1`,
     `isScalarShockAt_of_isGenKruzkovEntropySolution_piecewiseC1`.
 
@@ -55,7 +55,7 @@ and Phoolan Prasad, *System of Kinematical Conservation Laws (KCL): A Review Art
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff ENNReal Interval
 open MeasureTheory Set Filter
@@ -74,6 +74,7 @@ constant $k \in \mathbb{R}$ and every non-negative test function $\varphi \in C_
 Note the sign invariance: replacing $(H, F)$ by $(-H, -F)$ preserves $|H(u) - H(k)|$ and
 simultaneously negates both $\mathrm{sgn}(H(u) - H(k))$ and $F(u) - F(k)$, so the inequality
 holds verbatim regardless of the sign of $\dot{H}$. -/
+@[expose]
 def SatisfiesGenKruzkovEntropyOn (D : Set (ℝ × ℝ)) (H F : ℝ → ℝ)
     (u : ℝ × ℝ → ℝ) : Prop :=
   LocallyIntegrableOn (H ∘ u) D volume ∧
@@ -110,6 +111,7 @@ lemma satisfiesGenKruzkovEntropyOn_iff {D : Set (ℝ × ℝ)} {H F : ℝ → ℝ
 conservation law $\partial_t H(u) + \partial_x F(u) = 0$ with initial datum $u_0$, $L^\infty$
 space-time membership, $C([0, \infty); L^1_{\mathrm{loc}}(\mathbb{R}))$ trace continuity of the
 conserved density $H(u)$, and generalized Kružkov entropy admissibility. -/
+@[expose]
 def IsGenKruzkovEntropySolution (H F : ℝ → ℝ) (u₀ : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   MemLp (Function.uncurry u) ∞ (volume.restrict (Ioi (0 : ℝ) ×ˢ univ)) ∧
     (∀ t ≥ 0, LocallyIntegrable (fun x ↦ H (u t x)) volume) ∧

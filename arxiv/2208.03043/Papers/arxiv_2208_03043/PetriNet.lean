@@ -136,8 +136,7 @@ def IsEnabled (N : PetriNet P T) (t : T) (m : Marking P) : Prop :=
   N.pre t ≤ m
 
 theorem isEnabled_iff (N : PetriNet P T) (t : T) (m : Marking P) :
-    N.IsEnabled t m ↔ ∀ p, N.pre t p ≤ m p :=
-  Iff.rfl
+    N.IsEnabled t m ↔ ∀ p, N.pre t p ≤ m p := by rfl
 
 /-- The displacement `Δ(t) = post(t) - pre(t) ∈ ℤ^P` of a transition `t` (`main.tex:367-369`). -/
 def displacement (N : PetriNet P T) (t : T) : P → ℤ :=
@@ -164,12 +163,13 @@ theorem seqDisplacement_cons (N : PetriNet P T) (t : T) (σ : List T) :
 theorem seqDisplacement_singleton (N : PetriNet P T) (t : T) :
     N.seqDisplacement [t] = N.displacement t := by
   ext p
+  change N.displacement t p + N.seqDisplacement [] p = N.displacement t p
   simp [seqDisplacement]
 
 theorem seqDisplacement_append (N : PetriNet P T) (σ₁ σ₂ : List T) :
     N.seqDisplacement (σ₁ ++ σ₂) = N.seqDisplacement σ₁ + N.seqDisplacement σ₂ := by
   induction σ₁ with
-  | nil => simp
+  | nil => simp [N.seqDisplacement_nil]
   | cons t σ₁ ih =>
     ext p
     simp [ih, add_assoc]
@@ -177,7 +177,7 @@ theorem seqDisplacement_append (N : PetriNet P T) (σ₁ σ₂ : List T) :
 theorem seqDisplacement_repeatSeq (N : PetriNet P T) (σ : List T) (k : ℕ) (p : P) :
     N.seqDisplacement (repeatSeq σ k) p = (k : ℤ) * N.seqDisplacement σ p := by
   induction k with
-  | zero => simp
+  | zero => simp [N.seqDisplacement_nil]
   | succ k ih =>
     simp only [repeatSeq_succ, seqDisplacement_append, Pi.add_apply, ih, Nat.cast_add,
       Nat.cast_one]
@@ -190,8 +190,7 @@ def Fires (N : PetriNet P T) (m : Marking P) (t : T) (m' : Marking P) : Prop :=
 
 /-- Semantic characterization of single-step firing. -/
 theorem fires_iff (N : PetriNet P T) (m : Marking P) (t : T) (m' : Marking P) :
-    N.Fires m t m' ↔ N.IsEnabled t m ∧ ∀ p, m' p = m p - N.pre t p + N.post t p :=
-  Iff.rfl
+    N.Fires m t m' ↔ N.IsEnabled t m ∧ ∀ p, m' p = m p - N.pre t p + N.post t p := by rfl
 
 /-- Firing characterized via integer displacement (`main.tex:367-369`). -/
 theorem fires_iff_displacement (N : PetriNet P T) (m : Marking P) (t : T) (m' : Marking P) :
@@ -217,7 +216,7 @@ def toLTS (N : PetriNet P T) : Cslib.LTS (Marking P) T where
 
 @[simp]
 theorem toLTS_tr (N : PetriNet P T) (m : Marking P) (t : T) (m' : Marking P) :
-    N.toLTS.Tr m t m' ↔ N.Fires m t m' := Iff.rfl
+    N.toLTS.Tr m t m' ↔ N.Fires m t m' := by rfl
 
 /-- Firing a transition from a marking uniquely determines the resulting marking. -/
 theorem fires_unique {N : PetriNet P T} {m m₁ m₂ : Marking P} {t : T}
@@ -291,14 +290,16 @@ theorem hurdle_nil (N : PetriNet P T) : N.hurdle [] = 0 := by rfl
 @[simp]
 theorem hurdle_singleton (N : PetriNet P T) (t : T) : N.hurdle [t] = N.pre t := by
   ext p
-  simp only [hurdle, Pi.zero_apply, Nat.cast_zero, displacement_apply]
+  change max (N.pre t p) ((N.hurdle [] p : ℤ) - N.displacement t p).toNat = N.pre t p
+  simp only [hurdle_nil, Pi.zero_apply, Nat.cast_zero, displacement_apply]
   omega
 
 /-- Coordinatewise integer identity for `hurdle` on a cons step. -/
 theorem hurdle_cons_cast (N : PetriNet P T) (t : T) (σ : List T) (p : P) :
     (N.hurdle (t :: σ) p : ℤ) =
       max (N.pre t p : ℤ) ((N.hurdle σ p : ℤ) - N.displacement t p) := by
-  simp only [hurdle]
+  change ((max (N.pre t p) ((N.hurdle σ p : ℤ) - N.displacement t p).toNat : ℕ) : ℤ) =
+    max (N.pre t p : ℤ) ((N.hurdle σ p : ℤ) - N.displacement t p)
   omega
 
 /-- Every firing sequence satisfies `H(σ) + Δ(σ) ≥ 0` coordinatewise. -/
@@ -320,8 +321,8 @@ theorem hurdle_append (N : PetriNet P T) (σ₁ σ₂ : List T) (p : P) :
       max (N.hurdle σ₁ p : ℤ) ((N.hurdle σ₂ p : ℤ) - N.seqDisplacement σ₁ p) := by
   induction σ₁ with
   | nil =>
-    simp only [List.nil_append, hurdle_nil, Pi.zero_apply, Nat.cast_zero,
-      seqDisplacement_nil, sub_zero]
+    simp only [List.nil_append, N.hurdle_nil, Pi.zero_apply, Nat.cast_zero,
+      N.seqDisplacement_nil, sub_zero]
     exact (max_eq_right (Int.natCast_nonneg _)).symm
   | cons t σ₁ ih =>
     rw [List.cons_append, hurdle_cons_cast, ih, hurdle_cons_cast, seqDisplacement_cons,
@@ -479,7 +480,7 @@ def reachableSet (M : MarkedPetriNet P T) : Set (Marking P) :=
 
 @[simp]
 theorem mem_reachableSet_iff (M : MarkedPetriNet P T) (m : Marking P) :
-    m ∈ M.reachableSet ↔ M.net.Reachable M.init m := Iff.rfl
+    m ∈ M.reachableSet ↔ M.net.Reachable M.init m := by rfl
 
 /-- The initial marking is always reachable. -/
 theorem init_mem_reachableSet (M : MarkedPetriNet P T) : M.init ∈ M.reachableSet :=

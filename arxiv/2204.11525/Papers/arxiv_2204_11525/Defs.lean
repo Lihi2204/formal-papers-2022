@@ -57,6 +57,7 @@ variable {M N : Type*}
 
 /-- A bimatrix game is *normalized* if every payoff entry of both players lies in `[0, 1]`
 (`main.tex:143–144`). -/
+@[nolint defsWithUnderscore]
 def IsNormalized (G : BimatrixGame M N) : Prop :=
   (∀ i j, 0 ≤ G.A i j ∧ G.A i j ≤ 1) ∧ (∀ i j, 0 ≤ G.B i j ∧ G.B i j ≤ 1)
 
@@ -106,6 +107,7 @@ section MixedCombinations
 variable {ι : Type*}
 
 /-- Convex combination `p • u + (1 - p) • v` of two strategy vectors. -/
+@[nolint defsWithUnderscore]
 def mix (p : ℝ) (u v : ι → ℝ) : ι → ℝ :=
   p • u + (1 - p) • v
 
@@ -248,6 +250,7 @@ section MaxPayoffs
 variable {M N : Type*} [Fintype M] [Fintype N]
 
 /-- Maximum expected payoff achievable by the row player against `y`: `max_i R(e_i, y)`. -/
+@[nolint defsWithUnderscore]
 def maxRowPayoff [Nonempty M] (G : BimatrixGame M N) (y : N → ℝ) : ℝ :=
   univ.sup' univ_nonempty fun i => (G.A *ᵥ y) i
 
@@ -257,6 +260,7 @@ theorem maxRowPayoff_eq [Nonempty M] (G : BimatrixGame M N) (y : N → ℝ) :
   rw [maxRowPayoff]
 
 /-- Maximum expected payoff achievable by the column player against `x`: `max_j C(x, e_j)`. -/
+@[nolint defsWithUnderscore]
 def maxColPayoff [Nonempty N] (G : BimatrixGame M N) (x : M → ℝ) : ℝ :=
   univ.sup' univ_nonempty fun j => (x ᵥ* G.B) j
 
@@ -400,6 +404,7 @@ variable {M N : Type*} [Fintype M] [Fintype N]
 
 /-- Regret of the row player at `(x, y)`: `reg_r(x, y) = max_i R(e_i, y) - R(x, y)`
 (`main.tex:156`). -/
+@[nolint defsWithUnderscore]
 def rowRegret [Nonempty M] (G : BimatrixGame M N) (x : M → ℝ) (y : N → ℝ) : ℝ :=
   maxRowPayoff G y - G.payoff₁ x y
 
@@ -410,6 +415,7 @@ theorem rowRegret_eq [Nonempty M] (G : BimatrixGame M N) (x : M → ℝ) (y : N 
 
 /-- Regret of the column player at `(x, y)`: `reg_c(x, y) = max_j C(x, e_j) - C(x, y)`
 (`main.tex:156`). -/
+@[nolint defsWithUnderscore]
 def colRegret [Nonempty N] (G : BimatrixGame M N) (x : M → ℝ) (y : N → ℝ) : ℝ :=
   maxColPayoff G x - G.payoff₂ x y
 
@@ -493,6 +499,7 @@ variable [Nonempty M] [Nonempty N]
 
 /-- Maximum regret across the two players: `g(x, y) = max{reg_r(x, y), reg_c(x, y)}`
 (`main.tex:162`). -/
+@[nolint defsWithUnderscore]
 def maxRegret (G : BimatrixGame M N) (x : M → ℝ) (y : N → ℝ) : ℝ :=
   max (rowRegret G x y) (colRegret G x y)
 
@@ -503,6 +510,7 @@ theorem maxRegret_eq (G : BimatrixGame M N) (x : M → ℝ) (y : N → ℝ) :
 
 /-- Strategy profile `(x, y)` is an `ε`-approximate Nash equilibrium (`main.tex:156`):
 both `x` and `y` are mixed strategies and `maxRegret G x y ≤ ε`. -/
+@[nolint defsWithUnderscore]
 def IsApproxNash (G : BimatrixGame M N) (ε : ℝ) (x : M → ℝ) (y : N → ℝ) : Prop :=
   IsMixedStrategy x ∧ IsMixedStrategy y ∧ maxRegret G x y ≤ ε
 
@@ -577,6 +585,7 @@ variable {M N : Type*} [Fintype M] [Fintype N]
 
 /-- Feasibility of `(x', y', γ)` in the Tsaknakis–Spirakis primal LP `Primal(x, y)`
 (`main.tex:190–197`), generalized to arbitrary active constraint sets `I ⊆ M` and `J ⊆ N`. -/
+@[nolint defsWithUnderscore]
 def PrimalFeasibleOn (G : BimatrixGame M N) (x : M → ℝ) (y : N → ℝ)
     (I : Set M) (J : Set N) (x' : M → ℝ) (y' : N → ℝ) (γ : ℝ) : Prop :=
   IsMixedStrategy x' ∧ IsMixedStrategy y' ∧
@@ -593,6 +602,7 @@ theorem primalFeasibleOn_iff {G : BimatrixGame M N} {x : M → ℝ} {y : N → �
   Iff.rfl
 
 /-- Feasibility in the exact Tsaknakis–Spirakis primal LP `Primal(x, y)` (`main.tex:190–197`). -/
+@[nolint defsWithUnderscore]
 def PrimalFeasible (G : BimatrixGame M N) (x : M → ℝ) (y : N → ℝ)
     (x' : M → ℝ) (y' : N → ℝ) (γ : ℝ) : Prop :=
   PrimalFeasibleOn G x y {i | G.IsPureBestResponse₁ y i} {j | G.IsPureBestResponse₂ x j} x' y' γ
@@ -606,6 +616,7 @@ theorem primalFeasible_iff {G : BimatrixGame M N} {x : M → ℝ} {y : N → ℝ
   Iff.rfl
 
 /-- Objective value of a feasible solution `(p, q, a, b)` of `Dual(x, y)` (`main.tex:231`). -/
+@[nolint defsWithUnderscore]
 def dualObj (G : BimatrixGame M N) (x : M → ℝ) (y : N → ℝ)
     (p : M → ℝ) (q : N → ℝ) (a b : ℝ) : ℝ :=
   (∑ i, p i) * G.payoff₁ x y + (∑ j, q j) * G.payoff₂ x y + a + b
@@ -619,6 +630,7 @@ theorem dualObj_eq (G : BimatrixGame M N) (x : M → ℝ) (y : N → ℝ)
 
 /-- Feasibility of `(p, q, a, b)` in the dual LP `Dual(x, y)` on active sets `I, J`
 (`main.tex:228–243`), extending `p` and `q` by `0` outside `I` and `J`. -/
+@[nolint defsWithUnderscore]
 def DualFeasibleOn (G : BimatrixGame M N) (x : M → ℝ) (y : N → ℝ)
     (I : Set M) (J : Set N) (p : M → ℝ) (q : N → ℝ) (a b : ℝ) : Prop :=
   (∀ i, 0 ≤ p i) ∧ (∀ j, 0 ≤ q j) ∧
@@ -639,6 +651,7 @@ theorem dualFeasibleOn_iff {G : BimatrixGame M N} {x : M → ℝ} {y : N → ℝ
   Iff.rfl
 
 /-- Feasibility in the exact Tsaknakis–Spirakis dual LP `Dual(x, y)` (`main.tex:228–243`). -/
+@[nolint defsWithUnderscore]
 def DualFeasible (G : BimatrixGame M N) (x : M → ℝ) (y : N → ℝ)
     (p : M → ℝ) (q : N → ℝ) (a b : ℝ) : Prop :=
   DualFeasibleOn G x y {i | G.IsPureBestResponse₁ y i} {j | G.IsPureBestResponse₂ x j} p q a b
@@ -652,6 +665,7 @@ theorem dualFeasible_iff {G : BimatrixGame M N} {x : M → ℝ} {y : N → ℝ}
   Iff.rfl
 
 /-- Optimality of `(x', y', γ)` for `Primal(x, y)`. -/
+@[nolint defsWithUnderscore]
 def IsPrimalOptimal (G : BimatrixGame M N) (x : M → ℝ) (y : N → ℝ)
     (x' : M → ℝ) (y' : N → ℝ) (γ : ℝ) : Prop :=
   PrimalFeasible G x y x' y' γ ∧
@@ -666,6 +680,7 @@ theorem isPrimalOptimal_iff {G : BimatrixGame M N} {x : M → ℝ} {y : N → �
   Iff.rfl
 
 /-- Optimality of `(p, q, a, b)` for `Dual(x, y)`. -/
+@[nolint defsWithUnderscore]
 def IsDualOptimal (G : BimatrixGame M N) (x : M → ℝ) (y : N → ℝ)
     (p : M → ℝ) (q : N → ℝ) (a b : ℝ) : Prop :=
   DualFeasible G x y p q a b ∧
@@ -686,6 +701,7 @@ variable [Nonempty M] [Nonempty N]
 /-- A strategy profile `(x_s, y_s)` is *`δ`-stationary* (`main.tex:201, 219, 301`) if it is a
 mixed strategy profile such that every feasible solution `(x', y', γ)` of `Primal(x_s, y_s)`
 satisfies `g(x_s, y_s) ≤ γ + δ`. -/
+@[nolint defsWithUnderscore]
 def IsDeltaStationary (G : BimatrixGame M N) (δ : ℝ) (x_s : M → ℝ) (y_s : N → ℝ) : Prop :=
   IsMixedStrategy x_s ∧ IsMixedStrategy y_s ∧
     ∀ x' y' γ, PrimalFeasible G x_s y_s x' y' γ → maxRegret G x_s y_s ≤ γ + δ
@@ -735,8 +751,12 @@ structure StationaryDualData (G : BimatrixGame M N) (δ ρ : ℝ) where
       P * (G.payoff₁ w y' - G.payoff₁ x' y_s - G.payoff₁ x_s y' + G.payoff₁ x_s y_s) +
       (1 - P) * (G.payoff₂ x' z - G.payoff₂ x' y_s - G.payoff₂ x_s y' + G.payoff₂ x_s y_s) + δ
 
+attribute [nolint defsWithUnderscore] StationaryDualData.x_s StationaryDualData.y_s
+  StationaryDualData.w StationaryDualData.z StationaryDualData.P
+
 /-- Swapping the two players transforms `StationaryDualData G δ ρ` into
 `StationaryDualData G.swap δ ρ` with weight `1 - P`. -/
+@[nolint defsWithUnderscore]
 def StationaryDualData.swap {G : BimatrixGame M N} {δ ρ : ℝ}
     (D : StationaryDualData G δ ρ) : StationaryDualData G.swap δ ρ where
   x_s := D.y_s
@@ -788,6 +808,54 @@ theorem StationaryDualData.swap_P {G : BimatrixGame M N} {δ ρ : ℝ}
     (D : StationaryDualData G δ ρ) : D.swap.P = 1 - D.P := by
   rw [StationaryDualData.swap]
 
+/-- Monotonicity of `StationaryDualData` in the approximation parameters `(δ, ρ)`. -/
+@[nolint defsWithUnderscore]
+def StationaryDualData.mono {G : BimatrixGame M N} {δ₁ δ₂ ρ₁ ρ₂ : ℝ}
+    (hδ : δ₁ ≤ δ₂) (hρ : ρ₁ ≤ ρ₂) (D : StationaryDualData G δ₁ ρ₁) :
+    StationaryDualData G δ₂ ρ₂ where
+  x_s := D.x_s
+  y_s := D.y_s
+  w := D.w
+  z := D.z
+  P := D.P
+  hx_s := D.hx_s
+  hy_s := D.hy_s
+  hw := D.hw
+  hz := D.hz
+  hP0 := D.hP0
+  hP1 := D.hP1
+  hw_br := D.hw_br.trans hρ
+  hz_br := D.hz_br.trans hρ
+  bound := fun x' y' hx' hy' => (D.bound x' y' hx' hy').trans (by linarith)
+
+/-- `(D.mono hδ hρ).x_s = D.x_s`. -/
+@[simp]
+theorem StationaryDualData.mono_x_s {G : BimatrixGame M N} {δ₁ δ₂ ρ₁ ρ₂ : ℝ}
+    {hδ : δ₁ ≤ δ₂} {hρ : ρ₁ ≤ ρ₂} (D : StationaryDualData G δ₁ ρ₁) :
+    (D.mono hδ hρ).x_s = D.x_s := by
+  rw [StationaryDualData.mono]
+
+/-- `(D.mono hδ hρ).y_s = D.y_s`. -/
+@[simp]
+theorem StationaryDualData.mono_y_s {G : BimatrixGame M N} {δ₁ δ₂ ρ₁ ρ₂ : ℝ}
+    {hδ : δ₁ ≤ δ₂} {hρ : ρ₁ ≤ ρ₂} (D : StationaryDualData G δ₁ ρ₁) :
+    (D.mono hδ hρ).y_s = D.y_s := by
+  rw [StationaryDualData.mono]
+
+/-- `(D.mono hδ hρ).w = D.w`. -/
+@[simp]
+theorem StationaryDualData.mono_w {G : BimatrixGame M N} {δ₁ δ₂ ρ₁ ρ₂ : ℝ}
+    {hδ : δ₁ ≤ δ₂} {hρ : ρ₁ ≤ ρ₂} (D : StationaryDualData G δ₁ ρ₁) :
+    (D.mono hδ hρ).w = D.w := by
+  rw [StationaryDualData.mono]
+
+/-- `(D.mono hδ hρ).z = D.z`. -/
+@[simp]
+theorem StationaryDualData.mono_z {G : BimatrixGame M N} {δ₁ δ₂ ρ₁ ρ₂ : ℝ}
+    {hδ : δ₁ ≤ δ₂} {hρ : ρ₁ ≤ ρ₂} (D : StationaryDualData G δ₁ ρ₁) :
+    (D.mono hδ hρ).z = D.z := by
+  rw [StationaryDualData.mono]
+
 end PrimalDualDefs
 
 section Parameters
@@ -795,6 +863,7 @@ section Parameters
 variable {M N : Type*}
 
 /-- Midpoint column strategy `ŷ = (1/2) y_s + (1/2) z` in Case 4 (`main.tex:389`). -/
+@[nolint defsWithUnderscore]
 noncomputable def yHat (y_s z : N → ℝ) : N → ℝ :=
   mix (1 / 2) y_s z
 
@@ -809,6 +878,7 @@ theorem isMixedStrategy_yHat [Fintype N] {y_s z : N → ℝ}
   isMixedStrategy_mix (by norm_num) (by norm_num) hy_s hz
 
 /-- Midpoint row strategy `x̂ = (1/2) x_s + (1/2) w` in Case 5 (`main.tex:401`). -/
+@[nolint defsWithUnderscore]
 noncomputable def xHat (x_s w : M → ℝ) : M → ℝ :=
   mix (1 / 2) x_s w
 
@@ -823,6 +893,7 @@ theorem isMixedStrategy_xHat [Fintype M] {x_s w : M → ℝ}
   isMixedStrategy_mix (by norm_num) (by norm_num) hx_s hw
 
 /-- Mixing weight `p = (2(v_r + t_r) - (μ - λ)) / (2(v_r + t_r))` in Case 4.1 (`main.tex:395`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pCase41 (lam mu vr tr : ℝ) : ℝ :=
   (2 * (vr + tr) - (mu - lam)) / (2 * (vr + tr))
 
@@ -832,6 +903,7 @@ theorem pCase41_eq (lam mu vr tr : ℝ) :
   rw [pCase41]
 
 /-- Mixing weight `q = (1 - μ/2 - t_r) / (1 + μ/2 - λ - t_r)` in Case 4.2 (`main.tex:396`). -/
+@[nolint defsWithUnderscore]
 noncomputable def qCase42 (lam mu tr : ℝ) : ℝ :=
   (1 - mu / 2 - tr) / (1 + mu / 2 - lam - tr)
 
@@ -843,6 +915,7 @@ theorem qCase42_eq (lam mu tr : ℝ) :
 variable [Fintype M] [Fintype N]
 
 /-- Parameter `λ = R(w, z) - R(x_s, z)` (`main.tex:258`). -/
+@[nolint defsWithUnderscore]
 def lambdaParam (G : BimatrixGame M N) (x_s w : M → ℝ) (z : N → ℝ) : ℝ :=
   G.payoff₁ w z - G.payoff₁ x_s z
 
@@ -852,6 +925,7 @@ theorem lambdaParam_eq (G : BimatrixGame M N) (x_s w : M → ℝ) (z : N → ℝ
   rw [lambdaParam]
 
 /-- Parameter `μ = C(w, z) - C(w, y_s)` (`main.tex:258`). -/
+@[nolint defsWithUnderscore]
 def muParam (G : BimatrixGame M N) (w : M → ℝ) (y_s z : N → ℝ) : ℝ :=
   G.payoff₂ w z - G.payoff₂ w y_s
 
@@ -873,6 +947,7 @@ theorem muParam_swap (G : BimatrixGame M N) (z : N → ℝ) (x_s w : M → ℝ) 
   simp only [lambdaParam, muParam, BimatrixGame.payoff₂_swap]
 
 /-- Parameter `t_r = R(ŵ, ŷ) - R(w, ŷ)` in Case 4 (`main.tex:391`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tRow (G : BimatrixGame M N) (w wHat : M → ℝ) (y_s z : N → ℝ) : ℝ :=
   G.payoff₁ wHat (yHat y_s z) - G.payoff₁ w (yHat y_s z)
 
@@ -882,6 +957,7 @@ theorem tRow_eq (G : BimatrixGame M N) (w wHat : M → ℝ) (y_s z : N → ℝ) 
   rw [tRow]
 
 /-- Parameter `v_r = R(w, y_s) - R(ŵ, y_s)` in Case 4 (`main.tex:391`). -/
+@[nolint defsWithUnderscore]
 def vRow (G : BimatrixGame M N) (w wHat : M → ℝ) (y_s : N → ℝ) : ℝ :=
   G.payoff₁ w y_s - G.payoff₁ wHat y_s
 
@@ -891,6 +967,7 @@ theorem vRow_eq (G : BimatrixGame M N) (w wHat : M → ℝ) (y_s : N → ℝ) :
   rw [vRow]
 
 /-- Parameter `μ̂ = C(ŵ, z) - C(ŵ, y_s)` in Case 4 (`main.tex:391`). -/
+@[nolint defsWithUnderscore]
 def muHat (G : BimatrixGame M N) (wHat : M → ℝ) (y_s z : N → ℝ) : ℝ :=
   G.payoff₂ wHat z - G.payoff₂ wHat y_s
 
@@ -900,6 +977,7 @@ theorem muHat_eq (G : BimatrixGame M N) (wHat : M → ℝ) (y_s z : N → ℝ) :
   rw [muHat]
 
 /-- Parameter `t_c = C(x̂, ẑ) - C(x̂, z)` in Case 5 (`main.tex:404`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tCol (G : BimatrixGame M N) (x_s w : M → ℝ) (z zHat : N → ℝ) : ℝ :=
   G.payoff₂ (xHat x_s w) zHat - G.payoff₂ (xHat x_s w) z
 
@@ -909,6 +987,7 @@ theorem tCol_eq (G : BimatrixGame M N) (x_s w : M → ℝ) (z zHat : N → ℝ) 
   rw [tCol]
 
 /-- Parameter `v_c = C(x_s, z) - C(x_s, ẑ)` in Case 5 (`main.tex:405`). -/
+@[nolint defsWithUnderscore]
 def vCol (G : BimatrixGame M N) (x_s : M → ℝ) (z zHat : N → ℝ) : ℝ :=
   G.payoff₂ x_s z - G.payoff₂ x_s zHat
 
@@ -918,6 +997,7 @@ theorem vCol_eq (G : BimatrixGame M N) (x_s : M → ℝ) (z zHat : N → ℝ) :
   rw [vCol]
 
 /-- Parameter `λ̂ = R(w, ẑ) - R(x_s, ẑ)` in Case 5 (`main.tex:406`). -/
+@[nolint defsWithUnderscore]
 def lambdaHat (G : BimatrixGame M N) (x_s w : M → ℝ) (zHat : N → ℝ) : ℝ :=
   G.payoff₁ w zHat - G.payoff₁ x_s zHat
 

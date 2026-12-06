@@ -38,20 +38,20 @@ Ya-Jing Ma, Feng Wang, Xian-Yuan Wu, and Kai-Yuan Cai,
   `OptTrace.permEquiv_of_not_hasStrictStep`, `OptTrace.transposeRev`,
   `OptTrace.embedSucc`, `OptTrace.embedCastSucc`:
   transformation calculus for sequences of row/column swaps and local optimization moves.
-- `lemma4_primary`, `lemma4_resp`:
+- `lemma4Primary`, `lemma4Resp`:
   iterative clearing of off-corner entries in the extremal column or row using at most
   $2(n - 1)$ local optimization moves.
 
 ## Source correspondence
 
 In `main.tex` (`arXiv:2206.03676v1`):
-- Section 2, : `submatrix2x2`, `replaceSubmatrix2x2`, `localOptMove`,
+- Section 2, Theorem 2.4: `submatrix2x2`, `replaceSubmatrix2x2`, `localOptMove`,
   `localOptMovePMF`, `mem_isoentropyCouplingSet_localOptMovePMF`,
   `entropy_localOptMovePMF_le`, `entropy_localOptMovePMF_lt`.
-- Section 2, : `optimalCoupling2x2`, `optimalCoupling2x2_mem_orderPreserving`,
+- Section 2, Theorem 2.5: `optimalCoupling2x2`, `optimalCoupling2x2_mem_orderPreserving`,
   `entropy_optimalCoupling2x2`, `entropy_optimalCoupling2x2_le`,
   `sInf_entropy_isoentropyCouplingSet_two`.
-- Section 3,  and Eqs. `(3.1)`-`(3.3)`: `OptTrace`, `lemma4_primary`, `lemma4_resp`.
+- Section 3, Lemma 3.1 and Eqs. `(3.1)`-`(3.3)`: `OptTrace`, `lemma4Primary`, `lemma4Resp`.
 
 ## Formalization Notes
 
@@ -70,7 +70,7 @@ namespace Papers.arxiv_2206_03676
 section SubmatrixLocalOptimization
 
 /-- Extract the $2 \times 2$ submatrix of `M` at rows `i, k` and columns `j, l`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def submatrix2x2 {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (i k j l : Fin n) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun r c ↦ match r, c with
@@ -108,7 +108,7 @@ theorem submatrix2x2_nonneg {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
   fin_cases r <;> fin_cases c <;> exact hM _ _
 
 /-- Replace the $2 \times 2$ submatrix at rows `i, k` and columns `j, l` of `M` by `A'`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def replaceSubmatrix2x2 {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (i k j l : Fin n)
     (A' : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun r c ↦
@@ -175,7 +175,7 @@ theorem replaceSubmatrix2x2_apply_of_ne {n : ℕ} (M : Matrix (Fin n) (Fin n) �
 
 /-- Local $2 \times 2$ optimization move on an $n \times n$ real matrix `M` at rows `i, k`
 and columns `j, l`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def localOptMove {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (i k j l : Fin n) :
     Matrix (Fin n) (Fin n) ℝ :=
   replaceSubmatrix2x2 M i k j l (localOpt2x2 (submatrix2x2 M i k j l))
@@ -373,7 +373,7 @@ theorem matrixEntropy_localOptMove_le_of_marginalOrdered {n : ℕ} {M : Matrix (
 
 /-- Local $2 \times 2$ optimization move lifted to a joint PMF on $\mathrm{Fin}\,n \times
 \mathrm{Fin}\,n$. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def localOptMovePMF {n : ℕ} (P : PMF (Fin n × Fin n)) (i k j l : Fin n)
     (hik : i < k) (hjl : j < l) : PMF (Fin n × Fin n) :=
   PMF.ofFintype
@@ -491,7 +491,7 @@ private lemma add_ofReal_sub_eq (a b : ℝ≥0∞) (ha : a ≠ ⊤) (hb : b ≠ 
 /-- Explicit order-preserving coupling $\hat{P}$ on $\mathrm{Fin}\,2 \times \mathrm{Fin}\,2$ for
 distributions $\mathbf{p}, \mathbf{q}$ on $\mathrm{Fin}\,2$ with $q_0 \le p_0$:
 $\hat{P}(0,0) = q_0$, $\hat{P}(0,1) = p_0 - q_0$, $\hat{P}(1,0) = 0$, $\hat{P}(1,1) = p_1$. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def optimalCoupling2x2 (p q : PMF (Fin 2)) (hpq : q 0 ≤ p 0) : PMF (Fin 2 × Fin 2) :=
   PMF.ofFintype
     (fun z : Fin 2 × Fin 2 ↦ match z.1, z.2 with
@@ -712,7 +712,7 @@ inductive OptTrace {n : ℕ} : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fi
 namespace OptTrace
 
 /-- Concatenation of two transformation traces. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def trans {n : ℕ} {A B C : Matrix (Fin n) (Fin n) ℝ} :
     OptTrace A B → OptTrace B C → OptTrace A C
   | nil, t₂ => t₂
@@ -721,7 +721,7 @@ def trans {n : ℕ} {A B C : Matrix (Fin n) (Fin n) ℝ} :
   | localOpt i k j l hik hjl hdom t₁, t₂ => localOpt i k j l hik hjl hdom (t₁.trans t₂)
 
 /-- Transport an `OptTrace` along endpoint matrix equalities. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def cast {n : ℕ} {A₁ A₂ B₁ B₂ : Matrix (Fin n) (Fin n) ℝ}
     (hA : A₁ = A₂) (hB : B₁ = B₂) (t : OptTrace A₁ B₁) : OptTrace A₂ B₂ :=
   hA ▸ hB ▸ t
@@ -767,7 +767,7 @@ theorem entropy_le {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
 
 /-- Predicate indicating that a trace contains at least one concrete local optimization step with
 nonzero off-diagonal minimum. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def hasStrictStep {n : ℕ} : {A B : Matrix (Fin n) (Fin n) ℝ} → OptTrace A B → Prop
   | _, _, nil => False
   | _, _, swapRow _ _ t => t.hasStrictStep
@@ -864,7 +864,7 @@ theorem exists_perm_marginals {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
       fun c ↦ (hc c).trans (localOptMove_col_sum _ hik hjl (τ c))⟩
 
 /-- Number of `localOpt` moves in an `OptTrace`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def localOptCount {n : ℕ} : {A B : Matrix (Fin n) (Fin n) ℝ} → OptTrace A B → ℕ
   | _, _, nil => 0
   | _, _, swapRow _ _ t => t.localOptCount
@@ -894,7 +894,7 @@ end OptTrace
 
 /-- Transpose followed by reversing both row and column order on $\mathrm{Fin}\,n$:
 `(transposeRevMatrix M) i j = M (Fin.rev j) (Fin.rev i)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def transposeRevMatrix {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ M (Fin.rev j) (Fin.rev i)
 
@@ -986,6 +986,7 @@ private lemma transposeRevMatrix_localOptMove {n : ℕ} (M : Matrix (Fin n) (Fin
       (fin_rev_ne_iff r j).2 hrj, (fin_rev_ne_iff r l).2 hrl]
 
 /-- Dualize an `OptTrace A B` via matrix transposition and index reversal. -/
+@[nolint defsWithUnderscore]
 def OptTrace.transposeRev {n : ℕ} :
     {A B : Matrix (Fin n) (Fin n) ℝ} → OptTrace A B →
       OptTrace (transposeRevMatrix A) (transposeRevMatrix B)
@@ -1110,6 +1111,7 @@ private def embedOrderAux {n m : ℕ} (f : Fin n → Fin m) (hf_inj : Function.I
 
 /-- Lift an `OptTrace` on the bottom-right $n \times n$ block `A.submatrix Fin.succ Fin.succ`
 to an `OptTrace` on `(n + 1) \times (n + 1)` matrices, preserving row/column zero invariants. -/
+@[nolint defsWithUnderscore]
 def OptTrace.embedSucc {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     {M' : Matrix (Fin n) (Fin n) ℝ} (t : OptTrace (A.submatrix Fin.succ Fin.succ) M') :
     Σ B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ,
@@ -1123,6 +1125,7 @@ def OptTrace.embedSucc {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
 
 /-- Lift an `OptTrace` on the top-left $n \times n$ block `A.submatrix Fin.castSucc Fin.castSucc`
 to an `OptTrace` on `(n + 1) \times (n + 1)` matrices, preserving last row/column invariants. -/
+@[nolint defsWithUnderscore]
 def OptTrace.embedCastSucc {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     {M' : Matrix (Fin n) (Fin n) ℝ}
     (t : OptTrace (A.submatrix Fin.castSucc Fin.castSucc) M') :
@@ -1296,7 +1299,8 @@ private def clearCol0Aux {n : ℕ} [NeZero n] :
 with `A i j ≤ A 0 0` and `∑ i, A i 0 ≤ ∑ j, A 0 j`, constructs `A'` and `t : OptTrace A A'`
 using at most $2(n - 1)$ local optimization moves such that column `0` is cleared below `(0, 0)`
 and `matrixEntropy A' = matrixEntropy A ↔ A' 0 0 = A 0 0`. -/
-def lemma4_primary {n : ℕ} (hn : 2 ≤ n) (A : Matrix (Fin n) (Fin n) ℝ)
+@[nolint defsWithUnderscore]
+def lemma4Primary {n : ℕ} (hn : 2 ≤ n) (A : Matrix (Fin n) (Fin n) ℝ)
     (hA : ∀ i j, 0 ≤ A i j)
     (hmax : ∀ i j, A i j ≤ A ⟨0, by omega⟩ ⟨0, by omega⟩)
     (hsum : ∑ i, A i ⟨0, by omega⟩ ≤ ∑ j, A ⟨0, by omega⟩ j) :
@@ -1353,7 +1357,8 @@ private lemma sum_transposeRev_col {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (j
 `t : OptTrace A A'` via `OptTrace.transposeRev` using at most $2(n - 1)$ local optimization moves
 such that row `last` is cleared before `(last, last)` and
 `matrixEntropy A' = matrixEntropy A ↔ A' last last = A last last`. -/
-def lemma4_resp {n : ℕ} (hn : 2 ≤ n) (A : Matrix (Fin n) (Fin n) ℝ)
+@[nolint defsWithUnderscore]
+def lemma4Resp {n : ℕ} (hn : 2 ≤ n) (A : Matrix (Fin n) (Fin n) ℝ)
     (hA : ∀ i j, 0 ≤ A i j)
     (hmax : ∀ i j, A i j ≤ A ⟨n - 1, Nat.sub_lt (by omega) Nat.zero_lt_one⟩
       ⟨n - 1, Nat.sub_lt (by omega) Nat.zero_lt_one⟩)
@@ -1382,7 +1387,7 @@ def lemma4_resp {n : ℕ} (hn : 2 ≤ n) (A : Matrix (Fin n) (Fin n) ℝ)
   have hsumB_col : ∑ i, B i z = ∑ j, A last j := by rw [sum_transposeRev_col, hrev0]
   have hsumB_row : ∑ j, B z j = ∑ i, A i last := by rw [sum_transposeRev_row, hrev0]
   obtain ⟨B', tB, hcnt, hB', hent, ⟨hrowB, hcolB⟩, ⟨hB'00, hclrB⟩, hent_iff, hnstrict_iff⟩ :=
-    lemma4_primary hn B hB hmaxB (by linarith)
+    lemma4Primary hn B hB hmaxB (by linarith)
   change matrixEntropy B' = matrixEntropy B ↔ B' z z = B z z at hent_iff
   change ¬ tB.hasStrictStep ↔ B' z z = B z z at hnstrict_iff
   let A' := transposeRevMatrix B'

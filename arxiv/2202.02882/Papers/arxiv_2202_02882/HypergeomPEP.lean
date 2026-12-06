@@ -45,9 +45,9 @@ Khandani (`arXiv:2202.02882v1`).
 
 - `DMT_arxiv.tex` (`arXiv:2202.02882v1`):
   - Section 4 (, lines 131–145):
-    - `\eqref{eq:closed_form}` (line 134): `exactPEPHypergeom`,
+    - Eq. (9) (line 134): `exactPEPHypergeom`,
       `exactPEPIntegral_eq_exactPEPHypergeom`.
-    - `\eqref{eq:tight_upper_bound}` (line 142): `pepTightUpperBound`,
+    - Eq. (10) (line 142): `pepTightUpperBound`,
       `one_le_ordinaryHypergeometric_one_and_le`, `exactPEPHypergeom_le_pepTightUpperBound`,
       `exactPEPIntegral_le_pepTightUpperBound`.
 

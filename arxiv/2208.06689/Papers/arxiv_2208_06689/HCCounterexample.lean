@@ -14,12 +14,13 @@ module
 public import Papers.arxiv_2208_06689.Defs
 
 /-!
-# Case-1 Counterexample for Connected Trees in Proposition `prop:hcconstruction`
+# Connected-Tree Counterexample for Homomorphism LCLs
 
-The literal statement of Proposition `prop:hcconstruction` (and the unnumbered computable
-proposition) in Felix Weilacher's *Computable vs Descriptive Combinatorics of Local Problems on
-Trees* (`arXiv:2208.06689`) writes "tree" (connected acyclic graph) whereas the construction builds
-a forest with infinitely many connected components.
+In the staged preprint `main.tex` of Felix Weilacher's *Computable vs Descriptive Combinatorics
+of Local Problems on Trees* (`arXiv:2208.06689`), Proposition 17 (`main.tex:309-311`) and the
+staged preprint phrasing of Proposition 10 (`main.tex:173-175`) write "tree", whereas their
+constructions and Claims 11 and 18 (`main.tex:243-245`, `354-356`; as well as later revisions
+of Proposition 10) build forests with infinitely many connected components.
 
 This module proves that the literal connected-tree statement fails for the proper `2`-coloring
 homomorphism LCL `homLCL Δ (⊤ : SimpleGraph (Fin 2))` (`Δ ≥ 2`):
@@ -498,8 +499,8 @@ private lemma walkEndAux_complete {Δ : ℕ} (G : ComputableRegGraph Δ)
 
 /-- Every connected acyclic computable `Δ`-regular graph admits a computable proper `2`-coloring
 (`homLCL Δ K₂`-coloring), obtained by effective walk search from a fixed root and coloring by
-walk length modulo `2`. This refutes the literal connected-tree wording of Proposition
-`prop:hcconstruction` and the unnumbered computable proposition. -/
+walk length modulo `2`. This shows that a connected-tree strengthening of Claims 11 and 18
+(matching the literal "tree" phrasing in `main.tex:309-311` and `main.tex:173-175`) fails. -/
 theorem exists_computable_coloring_homLCL_K2_of_connected {Δ : ℕ} (_hΔ : 2 ≤ Δ)
     (G : ComputableRegGraph Δ) (hconn : G.graph.IsConnected) (hacyc : G.graph.IsAcyclic) :
     ∃ c : G.graph.HalfEdge → Fin 2,

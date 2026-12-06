@@ -104,11 +104,11 @@ theorem meanLosInterferenceUCA_alpha_form (lam : ℝ) {b : ℝ} (hb0 : b ≠ 0) 
   ring
 
 theorem meanLosInterferenceUCA_nonneg {lam b h βMean GcMeanSq : ℝ} (hlam : 0 ≤ lam)
-    (hb : 1 < b) (hβ : 0 ≤ βMean) (hG : 0 ≤ GcMeanSq) :
+    (hb : 1 < b) (hh : h ≠ 0) (hβ : 0 ≤ βMean) (hG : 0 ≤ GcMeanSq) :
     0 ≤ meanLosInterferenceUCA lam b h βMean GcMeanSq := by
   rw [meanLosInterferenceUCA_def]
   have hb1 : 0 < b - 1 := sub_pos.mpr hb
-  have hpow : 0 ≤ (h ^ 2) ^ (1 - b) := Real.rpow_nonneg (sq_nonneg h) _
+  have hpow : 0 ≤ (h ^ 2) ^ (1 - b) := (Real.rpow_pos_of_pos (sq_pos_of_ne_zero hh) _).le
   positivity
 
 theorem meanLosInterferenceUCA_pos {lam b h βMean GcMeanSq : ℝ} (hlam : 0 < lam)
@@ -161,13 +161,13 @@ theorem meanLosInterferenceUCA_strictAnti_h {lam b βMean GcMeanSq : ℝ} (hlam 
     (mul_lt_mul_of_pos_left hpow_lt hpref) hβ) hG
 
 /-- Monotonicity of mean UCA interference in interferer density `λ` (`CF.tex:167`). -/
-theorem meanLosInterferenceUCA_mono_lam {b h βMean GcMeanSq : ℝ} (hb : 1 < b) (hβ : 0 ≤ βMean)
-    (hG : 0 ≤ GcMeanSq) {lam₁ lam₂ : ℝ} (hlam : lam₁ ≤ lam₂) :
+theorem meanLosInterferenceUCA_mono_lam {b h βMean GcMeanSq : ℝ} (hb : 1 < b) (hh : h ≠ 0)
+    (hβ : 0 ≤ βMean) (hG : 0 ≤ GcMeanSq) {lam₁ lam₂ : ℝ} (hlam : lam₁ ≤ lam₂) :
     meanLosInterferenceUCA lam₁ b h βMean GcMeanSq ≤
       meanLosInterferenceUCA lam₂ b h βMean GcMeanSq := by
   rw [meanLosInterferenceUCA_def, meanLosInterferenceUCA_def]
   have hb1 : 0 < b - 1 := sub_pos.mpr hb
-  have hpow : 0 ≤ (h ^ 2) ^ (1 - b) := Real.rpow_nonneg (sq_nonneg h) _
+  have hpow : 0 ≤ (h ^ 2) ^ (1 - b) := (Real.rpow_pos_of_pos (sq_pos_of_ne_zero hh) _).le
   have hpi : 0 ≤ Real.pi := Real.pi_pos.le
   gcongr
 
@@ -253,6 +253,35 @@ theorem integral_Ioi_r_div_sq_add_sq_rpow {b h : ℝ} (hb : 1 < b) (hh : h ≠ 0
         ((tendsto_pow_atTop (by norm_num : 2 ≠ 0)).atTop_add tendsto_const_nhds)
     simpa using tendsto_const_nhds.sub (hpow.div_const (2 * (b - 1)))
   exact ⟨hint, tendsto_nhds_unique (hlim.congr' heval) hrhs⟩
+
+/-- Half-line radial divergence at `b = 1`: `r / (r² + h²)` is not integrable on `Ioi 0`,
+certifying why `1 < b` is required for finite mean planar interference (`CF.tex:165`). -/
+theorem not_integrableOn_Ioi_r_div_sq_add_sq_one (h : ℝ) :
+    ¬ IntegrableOn (fun r : ℝ ↦ r / (r ^ 2 + h ^ 2)) (Ioi 0) := by
+  intro hint
+  let R₀ : ℝ := max 1 |h|
+  have hR₀ : 0 < R₀ := lt_of_lt_of_le zero_lt_one (le_max_left 1 |h|)
+  have hint_sub : IntegrableOn (fun r : ℝ ↦ r / (r ^ 2 + h ^ 2)) (Ioi R₀) :=
+    hint.mono_set (Ioi_subset_Ioi hR₀.le)
+  have hint_inv : IntegrableOn (fun r : ℝ ↦ (2 : ℝ)⁻¹ * r ^ (-1 : ℝ)) (Ioi R₀) := by
+    have hmeas_inv : Measurable fun r : ℝ ↦ (2 : ℝ)⁻¹ * r ^ (-1 : ℝ) :=
+      measurable_const.mul (measurable_id.pow_const (-1 : ℝ))
+    refine hint_sub.mono' hmeas_inv.aestronglyMeasurable.restrict ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with r (hr : R₀ < r)
+    have hr0 : 0 < r := hR₀.trans hr
+    have hh_le : h ^ 2 ≤ r ^ 2 := by
+      rw [← sq_abs h]
+      exact pow_le_pow_left₀ (abs_nonneg h) ((le_max_right 1 |h|).trans hr.le) 2
+    have hnn : 0 ≤ (2 : ℝ)⁻¹ * r ^ (-1 : ℝ) := by positivity
+    rw [Real.norm_of_nonneg hnn, Real.rpow_neg_one]
+    calc
+      (2 : ℝ)⁻¹ * r⁻¹ = r / (2 * r ^ 2) := by field_simp [hr0.ne']
+      _ ≤ r / (r ^ 2 + h ^ 2) := div_le_div_of_nonneg_left hr0.le (by positivity) (by linarith)
+  have hpow : IntegrableOn (fun r : ℝ ↦ r ^ (-1 : ℝ)) (Ioi R₀) := by
+    rw [IntegrableOn]
+    simpa [mul_assoc] using hint_inv.const_mul (2 : ℝ)
+  rw [integrableOn_Ioi_rpow_iff hR₀] at hpow
+  linarith
 
 /-- Planar integrability and polar-coordinate integral of `G_c(arg z)² / (‖z‖² + h²)^b` for
 bounded measurable `2π`-periodic `G_c`, `1 < b`, and `h ≠ 0`. -/

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Tomasz Witczak, "Some remarks on
-anti-topological spaces", arXiv:2202.10013 (v1), https://arxiv.org/abs/2202.10013v1.
+anti-topological spaces", arXiv:2202.10013 (v2), https://arxiv.org/abs/2202.10013v2.
 Original paper copyright (c) 2022 Tomasz Witczak, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2202_10013.Defs
 
 This module formalizes the anti-topological possible-world modal semantics and modal-formula
 analysis in Section 7 (*Conclusion and future work*, lines 542–547) of Tomasz Witczak, *Some
-remarks on anti-topological spaces* (`arXiv:2202.10013v1`).
+remarks on anti-topological spaces* (`arXiv:2202.10013v2`).
 
 Given a world carrier `W` equipped with a set family `𝒯 : Set (Set W)` (in particular an
 anti-topology `[Papers.arxiv_2202_10013.IsAntiTopology 𝒯]`) and a propositional valuation
@@ -105,7 +105,7 @@ characterizes `Papers.arxiv_2202_10013.IsAntiTopology 𝒯`.
   `Papers.arxiv_2202_10013.isAntiTopology_iff_validOnAntiTopology`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_10013
 
@@ -121,6 +121,7 @@ variable {K : Type u} {W : Type w}
 family `𝒯 : Set (Set W)` of distinguished subsets and an atomic valuation `V : K → Set W`.
 Boolean connectives act by standard set operations, necessity `□φ` holds globally iff the truth set
 of `φ` belongs to `𝒯`, and possibility `◇φ` is the classical dual `¬□¬φ`. -/
+@[expose, nolint defsWithUnderscore]
 def antiModalTruthSet (𝒯 : Set (Set W)) (V : K → Set W) : ModalFormula K → Set W
   | .var k => V k
   | .top => Set.univ
@@ -219,6 +220,7 @@ theorem antiModalTruthSet_box_eq_univ_or_empty (𝒯 : Set (Set W)) (V : K → S
 
 /-- Possible-world satisfaction `w ⊩ φ` with respect to a set family `𝒯 : Set (Set W)` and
 propositional valuation `V : K → Set W`. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesAntiModal (𝒯 : Set (Set W)) (V : K → Set W) (w : W) (φ : ModalFormula K) : Prop :=
   w ∈ antiModalTruthSet 𝒯 V φ
 
@@ -324,6 +326,7 @@ theorem satisfiesAntiModal_dia_iff_of_worlds {𝒯 : Set (Set W)} {V : K → Set
   Iff.rfl
 
 /-- Model validity of `φ` in `(W, 𝒯, V)`: `φ` is satisfied at every world `w : W`. -/
+@[expose, nolint defsWithUnderscore]
 def ValidInAntiModalModel (𝒯 : Set (Set W)) (V : K → Set W) (φ : ModalFormula K) : Prop :=
   ∀ w : W, SatisfiesAntiModal 𝒯 V w φ
 
@@ -344,6 +347,7 @@ theorem validInAntiModalModel_iff_antiModalTruthSet_eq_univ {𝒯 : Set (Set W)}
   simp [Set.eq_univ_iff_forall, satisfiesAntiModal_iff]
 
 /-- Validity of `φ` on `(W, 𝒯)` across all valuations `V : K → Set W`. -/
+@[expose, nolint defsWithUnderscore]
 def ValidOnAntiTopology (𝒯 : Set (Set W)) (φ : ModalFormula K) : Prop :=
   ∀ V : K → Set W, ValidInAntiModalModel 𝒯 V φ
 
@@ -494,6 +498,7 @@ section GammaAndRepairs
 variable {K : Type u} {W : Type w}
 
 /-- Classical material biconditional `φ ↔ ψ := (φ → ψ) ∧ (ψ → φ)` on `ModalFormula K`. -/
+@[expose, nolint defsWithUnderscore]
 def modalIff (φ ψ : ModalFormula K) : ModalFormula K :=
   (φ.imp ψ).and (ψ.imp φ)
 
@@ -519,6 +524,7 @@ theorem antiModalTruthSet_ne_of_not_satisfiesAntiModal_modalIff {𝒯 : Set (Set
 
 /-- The modal formula `γ := □φ ∧ □ψ → ¬□(φ ∨ ψ)` expressing binary union anti-closure of necessity.
 -/
+@[expose, nolint defsWithUnderscore]
 def antiModalGamma (φ ψ : ModalFormula K) : ModalFormula K :=
   ((ModalFormula.box φ).and (ModalFormula.box ψ)).imp (ModalFormula.neg (ModalFormula.box (φ.or ψ)))
 
@@ -539,6 +545,7 @@ theorem satisfiesAntiModal_antiModalGamma_iff {𝒯 : Set (Set W)} {V : K → Se
   simp [antiModalGamma_def, and_imp]
 
 /-- Companion binary intersection modal formula `□φ ∧ □ψ → ¬□(φ ∧ ψ)`. -/
+@[expose, nolint defsWithUnderscore]
 def antiModalInterGamma (φ ψ : ModalFormula K) : ModalFormula K :=
   ((ModalFormula.box φ).and (ModalFormula.box ψ)).imp
     (ModalFormula.neg (ModalFormula.box (φ.and ψ)))
@@ -658,6 +665,7 @@ theorem validInAntiModalModel_antiModalInterGamma_iff {𝒯 : Set (Set W)} [IsAn
     exact fun hφ hψ ↦ inter_notMem_of_isAntiTopology hφ hψ (h hφ)
 
 /-- Inequivalence-guarded union anti-closure formula `¬(φ ↔ ψ) ∧ (□φ ∧ □ψ) → ¬□(φ ∨ ψ)`. -/
+@[expose, nolint defsWithUnderscore]
 def antiModalGuardedGamma (φ ψ : ModalFormula K) : ModalFormula K :=
   ((modalIff φ ψ).neg.and ((ModalFormula.box φ).and (ModalFormula.box ψ))).imp
     (ModalFormula.neg (ModalFormula.box (φ.or ψ)))
@@ -693,6 +701,7 @@ theorem validOnAntiTopology_guarded_antiModalGamma {𝒯 : Set (Set W)} [IsAntiT
   exact union_notMem_of_isAntiTopology hφ hψ hne
 
 /-- Inequivalence-guarded intersection anti-closure formula `¬(φ ↔ ψ) ∧ (□φ ∧ □ψ) → ¬□(φ ∧ ψ)`. -/
+@[expose, nolint defsWithUnderscore]
 def antiModalGuardedInterGamma (φ ψ : ModalFormula K) : ModalFormula K :=
   ((modalIff φ ψ).neg.and ((ModalFormula.box φ).and (ModalFormula.box ψ))).imp
     (ModalFormula.neg (ModalFormula.box (φ.and ψ)))

@@ -110,7 +110,7 @@ if $H \subset K$ and $\psi(H) \mid \psi(K)$, or $K \subset H$ and $\psi(K) \mid 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_00071
 
@@ -139,12 +139,12 @@ instance instNonemptyPsiVertex (G : Type*) [Group G] [Nontrivial G] : Nonempty (
   (nonempty_psiVertex_iff G).mpr inferInstance
 
 /-- The top vertex $G$ in $V(\psi_G)$ for a nontrivial group $G$. -/
-def topPsiVertex (G : Type*) [Group G] [Nontrivial G] : PsiVertex G :=
+@[expose] def topPsiVertex (G : Type*) [Group G] [Nontrivial G] : PsiVertex G :=
   ⟨⊤, top_ne_bot⟩
 
 @[simp]
 lemma coe_topPsiVertex (G : Type*) [Group G] [Nontrivial G] :
-    (topPsiVertex G : Subgroup G) = ⊤ := rfl
+    (topPsiVertex G : Subgroup G) = ⊤ := by rfl
 
 /-- Every vertex $v \in V(\psi_G)$ of a finite group $G$ has cardinality $|v| \ge 2$. -/
 theorem two_le_card_psiVertex {G : Type*} [Group G] [Finite G] (v : PsiVertex G) :
@@ -156,7 +156,7 @@ theorem two_le_card_psiVertex {G : Type*} [Group G] [Finite G] (v : PsiVertex G)
 /-- The $\psi$-divisibility graph $\psi_G$ of a group $G$: vertices are non-trivial subgroups
 $H \ne \bot$, and distinct vertices $H, K$ are adjacent iff $H < K$ and $\psi(H) \mid \psi(K)$ or
 $K < H$ and $\psi(K) \mid \psi(H)$. -/
-def psiDivisibilityGraph (G : Type*) [Group G] : SimpleGraph (PsiVertex G) where
+@[expose] def psiDivisibilityGraph (G : Type*) [Group G] : SimpleGraph (PsiVertex G) where
   Adj u v :=
     (u.1 < v.1 ∧ Monoid.elementOrderSum u.1 ∣ Monoid.elementOrderSum v.1) ∨
       (v.1 < u.1 ∧ Monoid.elementOrderSum v.1 ∣ Monoid.elementOrderSum u.1)
@@ -170,14 +170,14 @@ lemma psiDivisibilityGraph_def (G : Type*) [Group G] :
           (u.1 < v.1 ∧ Monoid.elementOrderSum u.1 ∣ Monoid.elementOrderSum v.1) ∨
             (v.1 < u.1 ∧ Monoid.elementOrderSum v.1 ∣ Monoid.elementOrderSum u.1)
         symm := ⟨fun _ _ h ↦ h.symm⟩
-        loopless := ⟨fun _ h ↦ h.elim (fun h1 ↦ h1.1.ne rfl) (fun h2 ↦ h2.1.ne rfl)⟩ } := rfl
+        loopless := ⟨fun _ h ↦ h.elim (fun h1 ↦ h1.1.ne rfl) (fun h2 ↦ h2.1.ne rfl)⟩ } := by rfl
 
 /-- Unfolding characterization of adjacency in $\psi_G$. -/
 @[simp, grind =]
 theorem psiDivisibilityGraph_adj {G : Type*} [Group G] (u v : PsiVertex G) :
     (psiDivisibilityGraph G).Adj u v ↔
       (u.1 < v.1 ∧ Monoid.elementOrderSum u.1 ∣ Monoid.elementOrderSum v.1) ∨
-        (v.1 < u.1 ∧ Monoid.elementOrderSum v.1 ∣ Monoid.elementOrderSum u.1) := Iff.rfl
+        (v.1 < u.1 ∧ Monoid.elementOrderSum v.1 ∣ Monoid.elementOrderSum u.1) := by rfl
 
 /-- If $u < v$ as subgroups of $G$, adjacency between $u$ and $v$ in $\psi_G$ reduces to
 $\psi(u) \mid \psi(v)$. -/
@@ -241,7 +241,7 @@ def psiDivisibilityGraphIso {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
 @[simp]
 lemma psiDivisibilityGraphIso_apply_coe {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (u : PsiVertex G) :
-    ((psiDivisibilityGraphIso e u : PsiVertex H) : Subgroup H) = u.1.map e.toMonoidHom := rfl
+    ((psiDivisibilityGraphIso e u : PsiVertex H) : Subgroup H) = u.1.map e.toMonoidHom := by rfl
 
 end GraphDefinition
 
@@ -309,7 +309,7 @@ instance instFintypeNontrivialDivisor (n : ℕ) [NeZero n] : Fintype (Nontrivial
 
 /-- The $\psi$-divisibility graph on nontrivial divisors of $n$: distinct $d, e$ are adjacent iff
 ($d \mid e$, $d < e$, and $\psi(d) \mid \psi(e)$) or symmetrically. -/
-def cyclicDivisorPsiGraph (n : ℕ) : SimpleGraph (NontrivialDivisor n) where
+@[expose] def cyclicDivisorPsiGraph (n : ℕ) : SimpleGraph (NontrivialDivisor n) where
   Adj d e :=
     (d.1 ∣ e.1 ∧ d.1 < e.1 ∧
         Nat.cyclicElementOrderSum d.1 ∣ Nat.cyclicElementOrderSum e.1) ∨
@@ -324,7 +324,7 @@ theorem cyclicDivisorPsiGraph_adj {n : ℕ} (d e : NontrivialDivisor n) :
       (d.1 ∣ e.1 ∧ d.1 < e.1 ∧
           Nat.cyclicElementOrderSum d.1 ∣ Nat.cyclicElementOrderSum e.1) ∨
         (e.1 ∣ d.1 ∧ e.1 < d.1 ∧
-          Nat.cyclicElementOrderSum e.1 ∣ Nat.cyclicElementOrderSum d.1) := Iff.rfl
+          Nat.cyclicElementOrderSum e.1 ∣ Nat.cyclicElementOrderSum d.1) := by rfl
 
 /-- If $d \mid e$ and $d < e$, adjacency in `cyclicDivisorPsiGraph n` reduces to
 $\psi(d) \mid \psi(e)$. -/
@@ -376,6 +376,7 @@ private lemma subgroup_lt_iff_card_dvd_and_lt_of_isCyclic {G : Type*} [Group G] 
 
 /-- For any finite cyclic group $G$ of order $n$, $\psi_G$ is canonically isomorphic to
 `cyclicDivisorPsiGraph n` via $H \mapsto |H|$. -/
+@[expose]
 noncomputable def cyclicPsiDivisibilityGraphIso {G : Type*} [Group G] [Finite G] [IsCyclic G]
     {n : ℕ} (hn : Nat.card G = n) :
     psiDivisibilityGraph G ≃g cyclicDivisorPsiGraph n where
@@ -413,7 +414,7 @@ noncomputable def cyclicPsiDivisibilityGraphIso {G : Type*} [Group G] [Finite G]
 @[simp]
 lemma cyclicPsiDivisibilityGraphIso_apply_coe {G : Type*} [Group G] [Finite G] [IsCyclic G]
     {n : ℕ} (hn : Nat.card G = n) (H : PsiVertex G) :
-    (cyclicPsiDivisibilityGraphIso hn H : ℕ) = Nat.card H.1 := rfl
+    (cyclicPsiDivisibilityGraphIso hn H : ℕ) = Nat.card H.1 := by rfl
 
 end CyclicDivisorModel
 
@@ -1188,7 +1189,7 @@ lemma holdsP1_def (p q : ℕ) :
       (Nat.cyclicElementOrderSum p ∣ Nat.cyclicElementOrderSum q ∨
         Nat.cyclicElementOrderSum p ∣ Nat.cyclicElementOrderSum (q ^ 2) ∨
         Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum p ∨
-        Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 2)) := rfl
+        Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 2)) := by rfl
 
 @[simp, grind =]
 theorem holdsP1_iff (p q : ℕ) :
@@ -1196,7 +1197,7 @@ theorem holdsP1_iff (p q : ℕ) :
       Nat.cyclicElementOrderSum p ∣ Nat.cyclicElementOrderSum q ∨
         Nat.cyclicElementOrderSum p ∣ Nat.cyclicElementOrderSum (q ^ 2) ∨
         Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum p ∨
-        Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 2) := Iff.rfl
+        Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 2) := by rfl
 
 /-- Condition $(P_1)$ is symmetric in $(p, q)$. -/
 theorem HoldsP1.symm {p q : ℕ} (h : HoldsP1 p q) : HoldsP1 q p := by
@@ -1221,7 +1222,7 @@ lemma holdsP2_def (p q : ℕ) :
         (Nat.cyclicElementOrderSum p ∣ Nat.cyclicElementOrderSum (q ^ 2) ∧
           Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 3)) ∨
         (Nat.cyclicElementOrderSum (p ^ 2) ∣ Nat.cyclicElementOrderSum (q ^ 2) ∧
-          Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 3))) := rfl
+          Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 3))) := by rfl
 
 @[simp, grind =]
 theorem holdsP2_iff (p q : ℕ) :
@@ -1231,7 +1232,7 @@ theorem holdsP2_iff (p q : ℕ) :
         (Nat.cyclicElementOrderSum p ∣ Nat.cyclicElementOrderSum (q ^ 2) ∧
           Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 3)) ∨
         (Nat.cyclicElementOrderSum (p ^ 2) ∣ Nat.cyclicElementOrderSum (q ^ 2) ∧
-          Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 3)) := Iff.rfl
+          Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 3)) := by rfl
 
 /-- Condition $(P_3)$ holds for $(p, q)$ when *at least one* of the nine simultaneous divisibility
 pairs for $C_{p^3 q^3}$ holds (so `¬ HoldsP3 p q` expresses "none of the $(P_3)$ conditions
@@ -1275,7 +1276,7 @@ lemma holdsP3_def (p q : ℕ) :
         (Nat.cyclicElementOrderSum p ∣ Nat.cyclicElementOrderSum (q ^ 3) ∧
           Nat.cyclicElementOrderSum (q ^ 2) ∣ Nat.cyclicElementOrderSum (p ^ 2)) ∨
         (Nat.cyclicElementOrderSum (p ^ 2) ∣ Nat.cyclicElementOrderSum (q ^ 2) ∧
-          Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 3))) := rfl
+          Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 3))) := by rfl
 
 @[simp, grind =]
 theorem holdsP3_iff (p q : ℕ) :
@@ -1297,7 +1298,7 @@ theorem holdsP3_iff (p q : ℕ) :
         (Nat.cyclicElementOrderSum p ∣ Nat.cyclicElementOrderSum (q ^ 3) ∧
           Nat.cyclicElementOrderSum (q ^ 2) ∣ Nat.cyclicElementOrderSum (p ^ 2)) ∨
         (Nat.cyclicElementOrderSum (p ^ 2) ∣ Nat.cyclicElementOrderSum (q ^ 2) ∧
-          Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 3)) := Iff.rfl
+          Nat.cyclicElementOrderSum q ∣ Nat.cyclicElementOrderSum (p ^ 3)) := by rfl
 
 /-- Condition $(P_3)$ is symmetric in $(p, q)$. -/
 theorem HoldsP3.symm {p q : ℕ} (h : HoldsP3 p q) : HoldsP3 q p := by

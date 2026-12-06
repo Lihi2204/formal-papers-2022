@@ -11,6 +11,7 @@ module
 -/
 
 public import PaperLib.Geometry.Complex.KahlerPotential
+public import PaperLib.Geometry.Complex.KahlerRicci.Einstein
 public import PaperLib.Geometry.Complex.ProjectiveSpace
 public import PaperLib.Geometry.ComplexGeometricAnalysis.KahlerCoords
 public import PaperLib.Geometry.ComplexGeometricAnalysis.KahlerRicci.Basic
@@ -29,7 +30,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 /-!
 # Fubini–Study Ricci Form and Kähler–Einstein Property of $\mathbb{P}^n$
 
-Formalization of the application of Proskuryakov's determinant formula (`\eqref{eq:1}`) to prove
+Formalization of the application of Proskuryakov's determinant formula (Eq. (2)) to prove
 that the Fubini–Study Kähler metric on complex projective space `ℙ ℂ (Fin (n + 1) → ℂ)` is
 Kähler–Einstein, following Antonio J. Di Scala and Martín Sombra, *A note on the determinant 308 in
 Proskuryakov's linear algebra book* (`arXiv:2201.13225v1`).
@@ -48,9 +49,11 @@ Proskuryakov's linear algebra book* (`arXiv:2201.13225v1`).
   `det_proskuryakovMatrix_div` giving `det H(z) = (1 + ‖z‖²) ^ (-(n + 1))`.
 - `Papers.arxiv_2201_13225.ricciForm_mpullback_affineChart_symm`: local Ricci identity
   `ρ = (n + 1) ω` on each affine chart `U_k`.
+- `Papers.arxiv_2201_13225.isKahlerEinstein_iff`: characterization
+  `PaperLib.Geometry.Complex.IsKahlerEinstein hσ c ↔ hσ.ricciForm = c • σ`.
 - `Papers.arxiv_2201_13225.isKahlerEinstein_fubiniStudyKahlerForm`: global Kähler–Einstein theorem
-  `(TauCeti.isKahler_fubiniStudyKahlerForm n).IsKahlerEinstein ((n : ℝ) + 1)` on
-  `ℙ ℂ (Fin (n + 1) → ℂ)`.
+  `PaperLib.Geometry.Complex.IsKahlerEinstein (TauCeti.isKahler_fubiniStudyKahlerForm n)`
+  `((n : ℝ) + 1)` on `ℙ ℂ (Fin (n + 1) → ℂ)`.
 
 ## Source correspondence
 
@@ -60,7 +63,7 @@ From `Proskuryakov308-2022-01-18.tex` (`arXiv:2201.13225v1`):
   `fubiniStudyPotential`, `mpullback_affineChart_symm_fubiniStudyKahlerForm_eq_realIDelDelBar`.
 - Complex Hessian matrix `H` of `log(1 + ‖z‖²)` (lines 162–178):
   `fubiniStudyHermitianMatrix`, `wirtingerDel_wirtingerDelBar_fubiniStudyPotential`.
-- Determinant `det H = (1 + ‖z‖²)^(-n-1)` via `\eqref{eq:1}` (lines 183–190):
+- Determinant `det H = (1 + ‖z‖²)^(-n-1)` via Eq. (2) (lines 183–190):
   `fubiniStudyHermitianMatrix_eq_proskuryakovMatrix`, `det_fubiniStudyHermitianMatrix`.
 - Ricci form and Kähler–Einstein conclusion on `ℙ^n` (lines 179–182, 189–194):
   `ricciForm_mpullback_affineChart_symm`, `isKahlerEinstein_fubiniStudyKahlerForm`.
@@ -77,25 +80,6 @@ public section
 
 open scoped ContDiff ComplexConjugate LinearAlgebra.Projectivization Manifold Matrix
 open scoped TauCeti.ComplexManifold
-
-namespace TauCeti.SmoothTwoForm.IsKahler
-
-/-- A Kähler form `σ` is Kähler–Einstein with constant `c` if `ricciForm = c • σ`. -/
-def IsKahlerEinstein {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    [FiniteDimensional ℂ E] [TopologicalSpace M] [ChartedSpace E M]
-    [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M]
-    {σ : SmoothTwoForm 𝓘(ℝ, E) M} (hσ : σ.IsKahler E) (c : ℝ) : Prop :=
-  hσ.ricciForm = c • σ
-
-/-- Definitional characterization of `IsKahlerEinstein`. -/
-theorem isKahlerEinstein_iff {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    [FiniteDimensional ℂ E] [TopologicalSpace M] [ChartedSpace E M]
-    [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M]
-    {σ : SmoothTwoForm 𝓘(ℝ, E) M} (hσ : σ.IsKahler E) (c : ℝ) :
-    hσ.IsKahlerEinstein c ↔ hσ.ricciForm = c • σ :=
-  Iff.rfl
-
-end TauCeti.SmoothTwoForm.IsKahler
 
 namespace Papers.arxiv_2201_13225
 
@@ -499,7 +483,7 @@ theorem fubiniStudyHermitianMatrix_eq_proskuryakovMatrix (n : ℕ) (z : Fin n �
     ring
 
 /-- Determinant of the Fubini–Study coordinate Hermitian matrix via Proskuryakov's Formula
-`\eqref{eq:1}` (`det_proskuryakovMatrix_div`): `det H(z) = (1 + ‖z‖²) ^ (-(n + 1))`. -/
+Eq. (2) (`det_proskuryakovMatrix_div`): `det H(z) = (1 + ‖z‖²) ^ (-(n + 1))`. -/
 theorem det_fubiniStudyHermitianMatrix (n : ℕ) (z : Fin n → ℂ) :
     (fubiniStudyHermitianMatrix n z).det = ((TauCeti.fsR2 z : ℂ) ^ (n + 1))⁻¹ := by
   let r : ℂ := (TauCeti.fsR2 z : ℂ)
@@ -656,12 +640,21 @@ end LocalKahlerAndRicci
 
 section GlobalKahlerEinstein
 
+/-- Definitional characterization of `PaperLib.Geometry.Complex.IsKahlerEinstein`. -/
+theorem isKahlerEinstein_iff {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [FiniteDimensional ℂ E] [TopologicalSpace M] [ChartedSpace E M]
+    [IsManifold 𝓘(ℂ, E) ∞ M] [T2Space M]
+    {σ : TauCeti.SmoothTwoForm 𝓘(ℝ, E) M} (hσ : σ.IsKahler E) (c : ℝ) :
+    PaperLib.Geometry.Complex.IsKahlerEinstein hσ c ↔ hσ.ricciForm = c • σ :=
+  PaperLib.Geometry.Complex.isKahlerEinstein_iff hσ c
+
 /-- **Main theorem (`arXiv:2201.13225v1`)**: Complex projective space `ℙ ℂ (Fin (n + 1) → ℂ)`
 equipped with the Fubini–Study Kähler form `TauCeti.fubiniStudyKahlerForm n` is Kähler–Einstein with
 Einstein constant `n + 1`. -/
 theorem isKahlerEinstein_fubiniStudyKahlerForm (n : ℕ) :
-    (TauCeti.isKahler_fubiniStudyKahlerForm n).IsKahlerEinstein ((n : ℝ) + 1) := by
-  rw [TauCeti.SmoothTwoForm.IsKahler.isKahlerEinstein_iff]
+    PaperLib.Geometry.Complex.IsKahlerEinstein
+      (TauCeti.isKahler_fubiniStudyKahlerForm n) ((n : ℝ) + 1) := by
+  rw [isKahlerEinstein_iff]
   refine TauCeti.SmoothBundleForm.ext_eval₂ fun x u v ↦ ?_
   obtain ⟨k, hx⟩ := Projectivization.exists_mem_affineOpen x
   let ψ : (Fin n → ℂ) → ℙ ℂ (Fin (n + 1) → ℂ) := (Projectivization.affineChart (K := ℂ) k).symm

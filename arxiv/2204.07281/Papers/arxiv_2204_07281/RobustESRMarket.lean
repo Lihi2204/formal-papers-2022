@@ -25,27 +25,27 @@ Remunerating Electricity Storage Flexibility Using Virtual Links* (`arXiv:2204.0
 
 ## Main declarations
 
-- `Papers.arxiv_2204_07281.robustSOCUpper`: conservative upper-bound function `(3.12)` for
+- `Papers.arxiv_2204_07281.robustSOCUpper`: conservative upper-bound function `(3.14)` for
   cumulative net state-of-charge change.
 - `Papers.arxiv_2204_07281.netSOCChange_le_robustSOCUpper`,
   `Papers.arxiv_2204_07281.netSOCChange_eq_robustSOCUpper_of_ideal`,
   `Papers.arxiv_2204_07281.netSOCChange_lt_robustSOCUpper_of_etaC_lt_one`: exact dominance and
-  strict conservativeness properties of `(3.12)`.
+  strict conservativeness properties of `(3.14)`.
 - `Papers.arxiv_2204_07281.IsFeasibleRobustESR.energy_upper_exact`,
   `Papers.arxiv_2204_07281.IsFeasibleRobustESR.isFeasibleESR`,
   `Papers.arxiv_2204_07281.esrMarketObj_le_of_isFeasibleRobustESR`: feasible-region inclusion
-  showing every feasible allocation of `(3.13)` satisfies the exact SOC upper bound of `(3.7)`.
+  showing every feasible allocation of `(3.15)` satisfies the exact SOC upper bound of `(3.9)`.
 - `Papers.arxiv_2204_07281.robustESRLagrangian`,
   `Papers.arxiv_2204_07281.IsFeasibleRobustESRRelaxed`,
   `Papers.arxiv_2204_07281.IsLagrangianSaddleRobustESR`,
   `Papers.arxiv_2204_07281.exists_piStar_isLagrangianSaddleRobustESR_of_isOptimalRobustESR`:
-  partial Lagrangian of `(3.13)` and LP strong-duality saddle-point existence via
+  partial Lagrangian of `(3.15)` and LP strong-duality saddle-point existence via
   `Matrix.farkas_affine`.
 - `Papers.arxiv_2204_07281.IsFeasibleRobustESRProfitMax`,
   `Papers.arxiv_2204_07281.robustESRProfitObj`,
   `Papers.arxiv_2204_07281.IsOptimalRobustESRProfitMax`,
   `Papers.arxiv_2204_07281.IsLagrangianSaddleRobustESR.isOptimalRobustESRProfitMax`:
-  individual robust ESR profit maximization problem `(3.14)` and dual decomposition.
+  individual robust ESR profit maximization problem `(3.16)` and dual decomposition.
 - `Papers.arxiv_2204_07281.robustESRProfitMax_complementarity`,
   `Papers.arxiv_2204_07281.exists_isOptimalRobustESRProfitMax_compl`,
   `Papers.arxiv_2204_07281.robustESR_complementarity`,
@@ -58,30 +58,30 @@ Remunerating Electricity Storage Flexibility Using Virtual Links* (`arXiv:2204.0
 
 ## Source correspondence
 
-- Equation `(3.12)` (, `main_v4.tex:275-278`):
+- Equation `(3.14)` (`main_v4.tex:275-278`):
   `robustSOCUpper`, `robustSOCUpper_sub_netSOCChange`, `netSOCChange_le_robustSOCUpper`.
-- Formulation `(3.13)` (, `main_v4.tex:281-293`):
+- Formulation `(3.15)` (`main_v4.tex:281-293`):
   `IsFeasibleRobustESR` (in `Defs.lean`), `IsFeasibleRobustESR.energy_upper_exact`,
   `esrMarketObj_le_of_isFeasibleRobustESR`.
-- Formulation `(3.14)` (, `main_v4.tex:298-306`):
+- Formulation `(3.16)` (`main_v4.tex:298-306`):
   `robustESRLagrangian`, `IsFeasibleRobustESRRelaxed`, `IsLagrangianSaddleRobustESR`,
   `exists_piStar_isLagrangianSaddleRobustESR_of_isOptimalRobustESR`,
   `IsFeasibleRobustESRProfitMax`, `robustESRProfitObj`, `IsOptimalRobustESRProfitMax`,
   `IsLagrangianSaddleRobustESR.isOptimalRobustESRProfitMax`.
-- Theorem 2 (, `main_v4.tex:308-314` and Appendix
-  `main_v4.tex:613-629`): `robustESRProfitMax_complementarity`,
+- Theorem 2 (`main_v4.tex:308-314` and Appendix `main_v4.tex:613-629`):
+  `robustESRProfitMax_complementarity`,
   `exists_isOptimalRobustESRProfitMax_compl`, `robustESR_complementarity`,
   `exists_isOptimalRobustESR_compl`.
 
 ## Formalization Notes
 
-- At `main_v4.tex:293`, the prose states that `(3.12)` implies "the feasible region of `(3.7)` is a
-  subset of the feasible region of `(3.13)`", reversing the direction of inclusion: because
-  `netSOCChange ≤ robustSOCUpper`, the robust upper bound `robustSOCUpper ≤ deltaSUb` in `(3.13e)`
-  is tighter than `netSOCChange ≤ deltaSUb` in `(3.7d)`, so the feasible region of `(3.13)` is a
-  subset of the feasible region of `(3.7)` (matching the next sentence at `main_v4.tex:293` that
-  `(3.13)` compromises the optimal total welfare value).
-- In Theorem 2 (, `main_v4.tex:308-311`) and its Appendix proof
+- At `main_v4.tex:293`, the prose states that `(3.14)` implies "the feasible region of `(3.9)` is a
+  subset of the feasible region of `(3.15)`", reversing the direction of inclusion: because
+  `netSOCChange ≤ robustSOCUpper`, the robust upper bound `robustSOCUpper ≤ deltaSUb` in `(3.15e)`
+  is tighter than `netSOCChange ≤ deltaSUb` in `(3.9d)`, so the feasible region of `(3.15)` is a
+  subset of the feasible region of `(3.9)` (matching the next sentence at `main_v4.tex:293` that
+  `(3.15)` compromises the optimal total welfare value).
+- In Theorem 2 (`main_v4.tex:308-311`) and its Appendix proof
   (`main_v4.tex:620-628`), the nodal price $\pi^*_{b,t}$ cancels from the objective difference
   $\psi(p^c_b - \epsilon, p^d_b - \epsilon) - \psi(p^c_b, p^d_b) = \sum_{t} (\alpha^{sd}_{b,t} +
   \alpha^{sc}_{b,t}) \epsilon_t$. Strict improvement whenever $\epsilon_t > 0$ requires
@@ -97,9 +97,9 @@ open scoped BigOperators Matrix
 
 namespace Papers.arxiv_2204_07281
 
-/-! ### Conservative Robust SOC Upper Bound `(3.12)` -/
+/-! ### Conservative Robust SOC Upper Bound `(3.14)` -/
 
-/-- Conservative robust state-of-charge upper bound `(3.12)` (`main_v4.tex:277`):
+/-- Conservative robust state-of-charge upper bound `(3.14)` (`main_v4.tex:277`):
 $\frac{\eta^c_b}{\eta^d_b} \sum_{t' \le t} (p^c_{b,t'} - p^d_{b,t'})$. -/
 @[expose] noncomputable def robustSOCUpper (P : ESRParams) {T : ℕ}
     (pC pD : Fin T → ℝ) (t : Fin T) : ℝ :=
@@ -116,7 +116,7 @@ theorem robustSOCUpper_apply (P : ESRParams) {T : ℕ} (pC pD : Fin T → ℝ) (
       P.netChargeEff * (∑ t' ∈ prefixTimes t, (pC t' - pD t')) :=
   rfl
 
-/-- Exact algebraic gap between the conservative robust SOC upper bound `(3.12)` and the true
+/-- Exact algebraic gap between the conservative robust SOC upper bound `(3.14)` and the true
 cumulative net SOC change `(2.2)`:
 $\frac{\eta^c_b}{\eta^d_b}\sum_{t'\le t}(p^c_{b,t'} - p^d_{b,t'}) -
 \left(\eta^c_b\sum_{t'\le t} p^c_{b,t'} - \frac{1}{\eta^d_b}\sum_{t'\le t} p^d_{b,t'}\right)
@@ -131,9 +131,9 @@ theorem robustSOCUpper_sub_netSOCChange {P : ESRParams} (hηD : P.etaD ≠ 0) {T
   field_simp [hηD]
   ring
 
-/-- Conservative robust SOC upper bound `(3.12)` (,
-`main_v4.tex:275-278`): for any well-posed ESR parameters and non-negative charging and discharging
-powers, the true cumulative net SOC change never exceeds `robustSOCUpper`. -/
+/-- Conservative robust SOC upper bound `(3.14)` (`main_v4.tex:275-278`): for any well-posed ESR
+parameters and non-negative charging and discharging powers, the true cumulative net SOC change
+never exceeds `robustSOCUpper`. -/
 theorem netSOCChange_le_robustSOCUpper {P : ESRParams} (hP : P.WellPosed) {T : ℕ}
     {pC pD : Fin T → ℝ} (hpC : ∀ t, 0 ≤ pC t) (hpD : ∀ t, 0 ≤ pD t) (t : Fin T) :
     netSOCChange P pC pD t ≤ robustSOCUpper P pC pD t := by
@@ -149,7 +149,7 @@ theorem netSOCChange_le_robustSOCUpper {P : ESRParams} (hP : P.WellPosed) {T : �
     exact add_nonneg (mul_nonneg h1 hsumC) (mul_nonneg h2 hsumD)
   linarith
 
-/-- For an ideal lossless ESR ($\eta^c_b = \eta^d_b = 1$), the robust SOC upper bound `(3.12)`
+/-- For an ideal lossless ESR ($\eta^c_b = \eta^d_b = 1$), the robust SOC upper bound `(3.14)`
 coincides identically with the true cumulative net SOC change. -/
 theorem netSOCChange_eq_robustSOCUpper_of_ideal {P : ESRParams}
     (hηC : P.etaC = 1) (hηD : P.etaD = 1) {T : ℕ} (pC pD : Fin T → ℝ) (t : Fin T) :
@@ -160,7 +160,7 @@ theorem netSOCChange_eq_robustSOCUpper_of_ideal {P : ESRParams}
   linarith
 
 /-- Whenever $\eta^c_b < 1$ and cumulative discharging up to $t$ is strictly positive, the robust
-SOC upper bound `(3.12)` is strictly conservative (`netSOCChange < robustSOCUpper`). -/
+SOC upper bound `(3.14)` is strictly conservative (`netSOCChange < robustSOCUpper`). -/
 theorem netSOCChange_lt_robustSOCUpper_of_etaC_lt_one {P : ESRParams} (hP : P.WellPosed)
     (hηC : P.etaC < 1) {T : ℕ} {pC pD : Fin T → ℝ}
     (hpC : ∀ t, 0 ≤ pC t) {t : Fin T}
@@ -175,10 +175,10 @@ theorem netSOCChange_lt_robustSOCUpper_of_etaC_lt_one {P : ESRParams} (hP : P.We
     mul_pos (div_pos (sub_pos.mpr hηC) hP.etaD_pos) hposD
   linarith
 
-/-! ### Feasible Region Inclusion (`(3.13)` vs `(3.7)`) -/
+/-! ### Feasible Region Inclusion (`(3.15)` vs `(3.9)`) -/
 
-/-- Every feasible allocation of the robust ESR market `(3.13)` satisfies the exact cumulative SOC
-upper bound `netSOCChange ≤ deltaSUb` of `(3.7)` whenever all ESR parameters are well-posed. -/
+/-- Every feasible allocation of the robust ESR market `(3.15)` satisfies the exact cumulative SOC
+upper bound `netSOCChange ≤ deltaSUb` of `(3.9)` whenever all ESR parameters are well-posed. -/
 theorem IsFeasibleRobustESR.energy_upper_exact {N L S D B : Type*}
     [Fintype L] [Fintype S] [Fintype D] [Fintype B] [DecidableEq N] {T : ℕ}
     {M : ESRMarket N L S D B T} {x : ESRAllocation N L S D B T}
@@ -187,7 +187,7 @@ theorem IsFeasibleRobustESR.energy_upper_exact {N L S D B : Type*}
   (netSOCChange_le_robustSOCUpper (hP b) (hx.pC_nonneg b) (hx.pD_nonneg b) t).trans
     (hx.energy_upper_robust b t)
 
-/-- Any feasible allocation of `(3.13)` that additionally satisfies charge/discharge
+/-- Any feasible allocation of `(3.15)` that additionally satisfies charge/discharge
 complementarity delivers a physically feasible ESR schedule in `(2.3)` (and hence `(2.1)`). -/
 theorem IsFeasibleRobustESR.isFeasibleESR {N L S D B : Type*}
     [Fintype L] [Fintype S] [Fintype D] [Fintype B] [DecidableEq N] {T : ℕ}
@@ -204,10 +204,10 @@ theorem IsFeasibleRobustESR.isFeasibleESR {N L S D B : Type*}
   pD_nonneg := hx.pD_nonneg b
   compl := hcompl
 
-/-- Optimal value comparison between `(3.7)` and `(3.13)` (`main_v4.tex:293`): if `xBase`
-minimizes `esrMarketObj M` over all allocations satisfying the constraints of `(3.7)` (with exact
+/-- Optimal value comparison between `(3.9)` and `(3.15)` (`main_v4.tex:293`): if `xBase`
+minimizes `esrMarketObj M` over all allocations satisfying the constraints of `(3.9)` (with exact
 upper SOC bound `netSOCChange ≤ deltaSUb`), then `esrMarketObj M xBase ≤ esrMarketObj M xRob` for
-every allocation `xRob` feasible in `(3.13)`. -/
+every allocation `xRob` feasible in `(3.15)`. -/
 theorem esrMarketObj_le_of_isFeasibleRobustESR {N L S D B : Type*}
     [Fintype L] [Fintype S] [Fintype D] [Fintype B] [DecidableEq N] {T : ℕ}
     {M : ESRMarket N L S D B T} {xBase xRob : ESRAllocation N L S D B T}
@@ -233,10 +233,10 @@ theorem esrMarketObj_le_of_isFeasibleRobustESR {N L S D B : Type*}
   hBaseOpt xRob hxRob.nodal_balance hxRob.dc_flow hxRob.energy_lower
     (hxRob.energy_upper_exact hP) hxRob.power_cap hxRob.pC_nonneg hxRob.pD_nonneg hxRob.grid_cap
 
-/-! ### Partial Lagrangian and Robust ESR Profit Maximization `(3.14)` -/
+/-! ### Partial Lagrangian and Robust ESR Profit Maximization `(3.16)` -/
 
-/-- Partial Lagrange function of `(3.13)` obtained by dualizing the nodal power balance constraints
-`(3.13b)` with multipliers $\pi_{n,t}$ (`main_v4.tex:226-229, 296`). -/
+/-- Partial Lagrange function of `(3.15)` obtained by dualizing the nodal power balance constraints
+`(3.15b)` with multipliers $\pi_{n,t}$ (`main_v4.tex:226-229, 296`). -/
 @[expose] def robustESRLagrangian {N L S D B : Type*}
     [Fintype N] [Fintype L] [Fintype S] [Fintype D] [Fintype B] [DecidableEq N] {T : ℕ}
     (M : ESRMarket N L S D B T) (x : ESRAllocation N L S D B T) (pi : N → Fin T → ℝ) : ℝ :=
@@ -263,7 +263,7 @@ theorem robustESRLagrangian_def {N L S D B : Type*} [Fintype N] [Fintype L] [Fin
               (∑ b ∈ M.esrsAt n, x.pC b t))) :=
   rfl
 
-/-- At any allocation satisfying nodal power balance `(3.13b)`, the partial Lagrangian equals the
+/-- At any allocation satisfying nodal power balance `(3.15b)`, the partial Lagrangian equals the
 market objective `esrMarketObj M x`. -/
 theorem robustESRLagrangian_eq_esrMarketObj_of_nodal_balance {N L S D B : Type*}
     [Fintype N] [Fintype L] [Fintype S] [Fintype D] [Fintype B] [DecidableEq N] {T : ℕ}
@@ -290,28 +290,28 @@ theorem robustESRLagrangian_eq_esrMarketObj_of_nodal_balance {N L S D B : Type*}
     rw [hbal n t, sub_self, mul_zero]
   rw [hzero, sub_zero]
 
-/-- Feasible region of the Lagrangian subproblem for `(3.13)`, retaining `(3.13c)`--`(3.13h)` and
-relaxing the nodal power balance `(3.13b)`. -/
+/-- Feasible region of the Lagrangian subproblem for `(3.15)`, retaining `(3.15c)`--`(3.15h)` and
+relaxing the nodal power balance `(3.15b)`. -/
 structure IsFeasibleRobustESRRelaxed {N L S D B : Type*} [Fintype L] [Fintype S] [Fintype D]
     [Fintype B] {T : ℕ} (M : ESRMarket N L S D B T) (x : ESRAllocation N L S D B T) : Prop where
-  /-- DC power flow equation `(3.13c)`. -/
+  /-- DC power flow equation `(3.15c)`. -/
   dc_flow : M.toSpaceTimeMarket.SatisfiesDCFlow x.f x.theta
-  /-- Lower cumulative SOC bound `(3.13d)`. -/
+  /-- Lower cumulative SOC bound `(3.15d)`. -/
   energy_lower : ∀ b t,
     (M.esrParams b).deltaSLb t ≤ netSOCChange (M.esrParams b) (x.pC b) (x.pD b) t
-  /-- Conservative robust SOC upper bound `(3.13e)`. -/
+  /-- Conservative robust SOC upper bound `(3.15e)`. -/
   energy_upper_robust : ∀ b t,
     robustSOCUpper (M.esrParams b) (x.pC b) (x.pD b) t ≤ (M.esrParams b).deltaSUb
-  /-- Power capacity `(3.13f)`. -/
+  /-- Power capacity `(3.15f)`. -/
   power_cap : ∀ b t, x.pC b t + x.pD b t ≤ (M.esrParams b).pMax
-  /-- Charging power non-negativity `(3.13g)`. -/
+  /-- Charging power non-negativity `(3.15g)`. -/
   pC_nonneg : ∀ b t, 0 ≤ x.pC b t
-  /-- Discharging power non-negativity `(3.13g)`. -/
+  /-- Discharging power non-negativity `(3.15g)`. -/
   pD_nonneg : ∀ b t, 0 ≤ x.pD b t
-  /-- Grid capacity constraints `(3.13h)`. -/
+  /-- Grid capacity constraints `(3.15h)`. -/
   grid_cap : M.toSpaceTimeMarket.InGridCap x.d x.p x.theta
 
-/-- Every feasible allocation of `(3.13)` belongs to the relaxed feasible region. -/
+/-- Every feasible allocation of `(3.15)` belongs to the relaxed feasible region. -/
 theorem IsFeasibleRobustESR.toIsFeasibleRobustESRRelaxed {N L S D B : Type*}
     [Fintype L] [Fintype S] [Fintype D] [Fintype B] [DecidableEq N] {T : ℕ}
     {M : ESRMarket N L S D B T} {x : ESRAllocation N L S D B T}
@@ -324,15 +324,25 @@ theorem IsFeasibleRobustESR.toIsFeasibleRobustESRRelaxed {N L S D B : Type*}
   pD_nonneg := hx.pD_nonneg
   grid_cap := hx.grid_cap
 
-/-- Primal-dual saddle-point optimality for the robust ESR market `(3.13)`: `xStar` is primal
+/-- Primal-dual saddle-point optimality for the robust ESR market `(3.15)`: `xStar` is primal
 feasible and minimizes `robustESRLagrangian M · piStar` over `IsFeasibleRobustESRRelaxed M`. -/
-def IsLagrangianSaddleRobustESR {N L S D B : Type*} [Fintype N] [Fintype L] [Fintype S]
+@[expose] def IsLagrangianSaddleRobustESR {N L S D B : Type*} [Fintype N] [Fintype L] [Fintype S]
     [Fintype D] [Fintype B] [DecidableEq N] {T : ℕ}
     (M : ESRMarket N L S D B T) (xStar : ESRAllocation N L S D B T)
     (piStar : N → Fin T → ℝ) : Prop :=
   IsFeasibleRobustESR M xStar ∧
     ∀ x', IsFeasibleRobustESRRelaxed M x' →
       robustESRLagrangian M xStar piStar ≤ robustESRLagrangian M x' piStar
+
+/-- Definitional characterization of `IsLagrangianSaddleRobustESR`. -/
+theorem isLagrangianSaddleRobustESR_iff {N L S D B : Type*} [Fintype N] [Fintype L] [Fintype S]
+    [Fintype D] [Fintype B] [DecidableEq N] {T : ℕ}
+    (M : ESRMarket N L S D B T) (xStar : ESRAllocation N L S D B T)
+    (piStar : N → Fin T → ℝ) :
+    IsLagrangianSaddleRobustESR M xStar piStar ↔
+      IsFeasibleRobustESR M xStar ∧
+        ∀ x', IsFeasibleRobustESRRelaxed M x' →
+          robustESRLagrangian M xStar piStar ≤ robustESRLagrangian M x' piStar := by rfl
 
 /-! #### LP Partial-Lagrangian Saddle-Point Existence via Affine Farkas Duality -/
 
@@ -825,8 +835,8 @@ private lemma conOf_iff_isFeasibleRobustESRRelaxed {N L S D B : Type*}
       change 1 * _ ≤ M.deltaThetaBar k t
       linarith [(hx.grid_cap.2.2 k t).2]
 
-/-- **LP strong-duality partial-Lagrangian saddle theorem for `(3.13)`**: any primal optimal
-allocation `xStar` of `(3.13)` admits nodal electricity prices `piStar : N → Fin T → ℝ` such that
+/-- **LP strong-duality partial-Lagrangian saddle theorem for `(3.15)`**: any primal optimal
+allocation `xStar` of `(3.15)` admits nodal electricity prices `piStar : N → Fin T → ℝ` such that
 `(xStar, piStar)` is a partial-Lagrangian saddle point. -/
 theorem exists_piStar_isLagrangianSaddleRobustESR_of_isOptimalRobustESR
     {N L S D B : Type*} [Fintype N] [Fintype L] [Fintype S] [Fintype D] [Fintype B]
@@ -888,23 +898,23 @@ theorem exists_piStar_isLagrangianSaddleRobustESR_of_isOptimalRobustESR
   rw [hcur]
   exact hpi (toVar x') ((hIneqIff x').mpr hx')
 
-/-! #### Individual Robust ESR Profit Maximization `(3.14)` -/
+/-! #### Individual Robust ESR Profit Maximization `(3.16)` -/
 
-/-- Feasible region of the individual robust ESR profit maximization problem `(3.14b)`--`(3.14e)`
+/-- Feasible region of the individual robust ESR profit maximization problem `(3.16b)`--`(3.16e)`
 (`main_v4.tex:301-305`). -/
 structure IsFeasibleRobustESRProfitMax (P : ESRParams) {T : ℕ} (pC pD : Fin T → ℝ) : Prop where
-  /-- Lower cumulative SOC bound `(3.14b)` including terminal restoration at $t = T$. -/
+  /-- Lower cumulative SOC bound `(3.16b)` including terminal restoration at $t = T$. -/
   energy_lower : ∀ t : Fin T, P.deltaSLb t ≤ netSOCChange P pC pD t
-  /-- Conservative robust SOC upper bound `(3.14c)`. -/
+  /-- Conservative robust SOC upper bound `(3.16c)`. -/
   energy_upper_robust : ∀ t : Fin T, robustSOCUpper P pC pD t ≤ P.deltaSUb
-  /-- Power capacity `(3.14d)`. -/
+  /-- Power capacity `(3.16d)`. -/
   power_cap : ∀ t : Fin T, pC t + pD t ≤ P.pMax
-  /-- Charging power non-negativity `(3.14e)`. -/
+  /-- Charging power non-negativity `(3.16e)`. -/
   pC_nonneg : ∀ t : Fin T, 0 ≤ pC t
-  /-- Discharging power non-negativity `(3.14e)`. -/
+  /-- Discharging power non-negativity `(3.16e)`. -/
   pD_nonneg : ∀ t : Fin T, 0 ≤ pD t
 
-/-- Objective function `(3.14a)` (, `main_v4.tex:300`) of
+/-- Objective function `(3.16a)` (`main_v4.tex:300`) of
 an individual ESR under nodal prices $\pi_{b,t}$:
 $\sum_{t \in \mathcal{T}} \big((\pi_{b,t} - \alpha^{sd}_{b,t}) p^d_{b,t} -
 (\pi_{b,t} + \alpha^{sc}_{b,t}) p^c_{b,t}\big)$. -/
@@ -916,13 +926,22 @@ theorem robustESRProfitObj_def {T : ℕ} (alphaSC alphaSD piB pC pD : Fin T → 
       ∑ t : Fin T, ((piB t - alphaSD t) * pD t - (piB t + alphaSC t) * pC t) :=
   rfl
 
-/-- Primal optimality for the individual robust ESR profit maximization problem `(3.14)`. -/
-def IsOptimalRobustESRProfitMax (P : ESRParams) {T : ℕ}
+/-- Primal optimality for the individual robust ESR profit maximization problem `(3.16)`. -/
+@[expose] def IsOptimalRobustESRProfitMax (P : ESRParams) {T : ℕ}
     (alphaSC alphaSD piB pCStar pDStar : Fin T → ℝ) : Prop :=
   IsFeasibleRobustESRProfitMax P pCStar pDStar ∧
     ∀ pC' pD', IsFeasibleRobustESRProfitMax P pC' pD' →
       robustESRProfitObj alphaSC alphaSD piB pC' pD' ≤
         robustESRProfitObj alphaSC alphaSD piB pCStar pDStar
+
+/-- Definitional characterization of `IsOptimalRobustESRProfitMax`. -/
+theorem isOptimalRobustESRProfitMax_def (P : ESRParams) {T : ℕ}
+    (alphaSC alphaSD piB pCStar pDStar : Fin T → ℝ) :
+    IsOptimalRobustESRProfitMax P alphaSC alphaSD piB pCStar pDStar ↔
+      IsFeasibleRobustESRProfitMax P pCStar pDStar ∧
+        ∀ pC' pD', IsFeasibleRobustESRProfitMax P pC' pD' →
+          robustESRProfitObj alphaSC alphaSD piB pC' pD' ≤
+            robustESRProfitObj alphaSC alphaSD piB pCStar pDStar := by rfl
 
 private lemma consumerProfit_eq {N L S D : Type*} {T : ℕ} (M : SpaceTimeMarket N L S D T)
     (pi : N → Fin T → ℝ) (d : D → Fin T → ℝ) (j : D) (t : Fin T) :
@@ -939,7 +958,7 @@ private lemma lineProfit_eq {N L S D : Type*} {T : ℕ} (M : SpaceTimeMarket N L
     lineProfit M pi f k t = (pi (M.edgeRec k) t - pi (M.edgeSnd k) t - M.alphaF k t) * f k t :=
   rfl
 
-/-- Decomposed form `(3.8b)` of the partial Lagrangian `robustESRLagrangian` into individual
+/-- Decomposed form `(3.10)` of the partial Lagrangian `robustESRLagrangian` into individual
 consumer, supplier, transmission-line, and robust ESR profit objectives. -/
 theorem robustESRLagrangian_eq_neg_sum_profits {N L S D B : Type*}
     [Fintype N] [Fintype L] [Fintype S] [Fintype D] [Fintype B] [DecidableEq N] {T : ℕ}
@@ -985,9 +1004,9 @@ theorem robustESRLagrangian_eq_neg_sum_profits {N L S D B : Type*}
   simp only [sub_mul, add_mul, Finset.sum_sub_distrib, Finset.sum_add_distrib]
   abel
 
-/-- **Dual decomposition of `(3.13)` into `(3.14)` (`main_v4.tex:296-306`)**: at any partial
-Lagrangian saddle point `(xStar, piStar)` of `(3.13)`, each ESR $b \in \mathcal{B}$ maximizes its
-individual robust profit `(3.14)` at nodal prices $\pi^*_{n(b), t}$. -/
+/-- **Dual decomposition of `(3.15)` into `(3.16)` (`main_v4.tex:296-306`)**: at any partial
+Lagrangian saddle point `(xStar, piStar)` of `(3.15)`, each ESR $b \in \mathcal{B}$ maximizes its
+individual robust profit `(3.16)` at nodal prices $\pi^*_{n(b), t}$. -/
 theorem IsLagrangianSaddleRobustESR.isOptimalRobustESRProfitMax
     {N L S D B : Type*} [Fintype N] [Fintype L] [Fintype S] [Fintype D] [Fintype B]
     [DecidableEq N] {T : ℕ} {M : ESRMarket N L S D B T}
@@ -1062,7 +1081,7 @@ theorem IsLagrangianSaddleRobustESR.isOptimalRobustESRProfitMax
 /-! ### Theorem 2: Charge/Discharge Complementarity under Robust Bound -/
 
 /-- Subtracting $\epsilon_t := \min\{p^c_{b,t}, p^d_{b,t}\}$ simultaneously from charging and
-discharging powers preserves feasibility in `(3.14)` and enforces complementarity
+discharging powers preserves feasibility in `(3.16)` and enforces complementarity
 $(p^c_{b,t} - \epsilon_t)(p^d_{b,t} - \epsilon_t) = 0$ (`main_v4.tex:614-620`). -/
 theorem IsFeasibleRobustESRProfitMax.sub_min {P : ESRParams} (hP : P.WellPosed) {T : ℕ}
     {pC pD : Fin T → ℝ} (hfeas : IsFeasibleRobustESRProfitMax P pC pD) :
@@ -1116,7 +1135,7 @@ theorem robustESRProfitObj_sub_min_sub {T : ℕ} (alphaSC alphaSD piB pC pD : Fi
 
 /-- **Theorem 2 (individual ESR form, `main_v4.tex:308-314, 613-629`)**: whenever an ESR has
 well-posed physical parameters and strictly positive combined service bid
-$\alpha^{sc}_{b,t} + \alpha^{sd}_{b,t} > 0$, every optimal solution `(pCStar, pDStar)` of `(3.14)`
+$\alpha^{sc}_{b,t} + \alpha^{sd}_{b,t} > 0$, every optimal solution `(pCStar, pDStar)` of `(3.16)`
 satisfies charge/discharge complementarity $p^{c*}_{b,t} \cdot p^{d*}_{b,t} = 0$ for every
 $t \in \mathcal{T}$ (independently of the nodal price $\pi_{b,t}$). -/
 theorem robustESRProfitMax_complementarity {P : ESRParams} (hP : P.WellPosed) {T : ℕ}
@@ -1152,7 +1171,7 @@ theorem robustESRProfitMax_complementarity {P : ESRParams} (hP : P.WellPosed) {T
 
 /-- Even when $\alpha^{sc}_{b,t} + \alpha^{sd}_{b,t} \ge 0$ is allowed to vanish, subtracting
 $\epsilon_t := \min\{p^{c*}_{b,t}, p^{d*}_{b,t}\}$ from any optimal solution `(pCStar, pDStar)` of
-`(3.14)` yields an optimal solution satisfying complementarity. -/
+`(3.16)` yields an optimal solution satisfying complementarity. -/
 theorem exists_isOptimalRobustESRProfitMax_compl {P : ESRParams} (hP : P.WellPosed) {T : ℕ}
     {alphaSC alphaSD piB pCStar pDStar : Fin T → ℝ}
     (hbid : ∀ t : Fin T, 0 ≤ alphaSC t + alphaSD t)
@@ -1172,10 +1191,10 @@ theorem exists_isOptimalRobustESRProfitMax_compl {P : ESRParams} (hP : P.WellPos
   change robustESRProfitObj alphaSC alphaSD piB pC' pD' - _ = _ at hdiff
   linarith
 
-/-- **Theorem 2 (, `main_v4.tex:308-311`)**: whenever all ESRs
+/-- **Theorem 2 (`main_v4.tex:308-311`)**: whenever all ESRs
 have well-posed physical parameters and strictly positive combined service bids
 $\alpha^{sc}_{b,t} + \alpha^{sd}_{b,t} > 0$, every optimal market-clearing allocation `xStar` of
-the robust-bound ESR market `(3.13)` satisfies charge/discharge complementarity
+the robust-bound ESR market `(3.15)` satisfies charge/discharge complementarity
 $p^{c*}_{b,t} \cdot p^{d*}_{b,t} = 0$ for all $b \in \mathcal{B}$ and $t \in \mathcal{T}$ (even
 when nodal electricity prices $\pi^*_{n,t}$ are negative). -/
 theorem robustESR_complementarity {N L S D B : Type*}
@@ -1191,7 +1210,7 @@ theorem robustESR_complementarity {N L S D B : Type*}
     (hsaddle.isOptimalRobustESRProfitMax b) t
 
 /-- Under non-negative combined service bids $\alpha^{sc}_{b,t} + \alpha^{sd}_{b,t} \ge 0$, every
-optimal allocation `xStar` of `(3.13)` yields an optimal allocation `x'` of `(3.13)` satisfying
+optimal allocation `xStar` of `(3.15)` yields an optimal allocation `x'` of `(3.15)` satisfying
 charge/discharge complementarity $p'^c_{b,t} \cdot p'^d_{b,t} = 0$ for all $b, t$. -/
 theorem exists_isOptimalRobustESR_compl {N L S D B : Type*}
     [Fintype L] [Fintype S] [Fintype D] [Fintype B] [DecidableEq N] {T : ℕ}
@@ -1253,7 +1272,7 @@ theorem exists_isOptimalRobustESR_compl {N L S D B : Type*}
   exact ⟨x', ⟨hx'Feas, fun x'' hx'' ↦ hobj_le.trans (hopt.2 x'' hx'')⟩, fun b t ↦ (hsub b).2 t⟩
 
 /-- **Sharpness counterexample for zero service bids**: when $\alpha^{sc} = \alpha^{sd} = 0$, a
-well-posed ESR can admit an optimal schedule in `(3.14)` with $p^{c*}_0 \cdot p^{d*}_0 > 0$. -/
+well-posed ESR can admit an optimal schedule in `(3.16)` with $p^{c*}_0 \cdot p^{d*}_0 > 0$. -/
 theorem counterexample_robust_complementarity_zero_bid :
     ∃ (P : ESRParams) (pCStar pDStar : Fin 1 → ℝ),
       P.WellPosed ∧

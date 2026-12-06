@@ -39,7 +39,7 @@ determinant `+1`.
 
 ## Source correspondence
 
-Corresponds to Subsection 4.2 (, lines 904–963) of Chen and Ohlig,
+Corresponds to Subsection 4.2 (Theorem 4.29, lines 904–963) of Chen and Ohlig,
 `arXiv:2210.11117v2`.
 
 ## Formalization Notes

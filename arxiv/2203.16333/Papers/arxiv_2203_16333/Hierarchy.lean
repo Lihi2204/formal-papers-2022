@@ -10,14 +10,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2203_16333.JumpTwo
+public import Papers.arxiv_2203_16333.Basic
+public import Mathlib.Data.Set.Card
 
+import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Compactness.Compact
+import Papers.arxiv_2203_16333.JumpTwo
 
 /-!
 # Hierarchy of Discontinuity Sets and Growth on `[k, k + 1)`
@@ -35,15 +38,18 @@ Formalization of Subsections 3.2 and 3.3 of Luca Onnis,
   bounded interval $[a, b)$ for $n \ge 1$.
 - `Papers.arxiv_2203_16333.pow_inv_mem_discontSetIco` and
   `Papers.arxiv_2203_16333.tendsto_ncard_discontSetIco_atTop`: Subsection 3.2 unlabelled
-  Theorem proving $k + k^{-(n-1)} \in P(k, k+1, f_n) \setminus P(k, k+1, f_{n-1})$ and
+  Theorem (Theorem 6) proving
+  $k + k^{-(n-1)} \in P(k, k+1, f_n) \setminus P(k, k+1, f_{n-1})$ and
   $\lim_{n \to \infty} |P(k, k+1, f_n)| = +\infty$ for $k \ge 2$ (plus
-  `discontSetIco_one_two_eq` proving $|P(1, 2, f_n)| = 1$ at $k = 1$).
+  `discontSetIco_one_two_eq` and `not_tendsto_ncard_discontSetIco_one_atTop` at $k = 1$).
 - `Papers.arxiv_2203_16333.discontSetIco_two_three_three` and
   `Papers.arxiv_2203_16333.discontSetIco_three_four_two_and_three`: explicit discontinuity
   sets $P(2, 3, f_3)$ and $P(3, 4, f_2) \subsetneq P(3, 4, f_3)$.
-- `Papers.arxiv_2203_16333.conjecture7Statement` and
+- `Papers.arxiv_2203_16333.conjecture7Statement`,
+  `Papers.arxiv_2203_16333.conjecture7_set_eq_false`, and
   `Papers.arxiv_2203_16333.conjecture7_false`: faithful formalization of Conjecture `conj7`
-  together with a disproof via $(k, i, p) = (11, 5, 10)$ ($11 + 5/9 \notin P(f_3)$).
+  together with a direct disproof of its set-equality clause via $(k, i, p) = (11, 5, 10)$
+  ($11 + 5/9 \notin P(f_3)$).
 
 ## Source correspondence
 
@@ -52,20 +58,24 @@ Formalization of Subsections 3.2 and 3.3 of Luca Onnis,
   `discontSet_ssubset_succ`.
 - `main.tex` lines 444–526 (Subsection 3.2 Theorem): `finite_discontSetIco`,
   `pow_inv_mem_discontSetIco`, `le_ncard_discontSetIco`, `tendsto_ncard_discontSetIco_atTop`,
-  and `discontSetIco_one_two_eq`.
+  `discontSetIco_one_two_eq`, and `not_tendsto_ncard_discontSetIco_one_atTop`.
 - `main.tex` lines 527–536 (Subsection 3.3 Mathematica example): `discontSetIco_two_three_three`.
 - `main.tex` lines 537–592: `tendsto_nestedFloor_three_thirtyfour_tenths`,
-  `conjecture7Statement`, and `conjecture7_false`.
+  `conjecture7Statement`, `conjecture7_set_eq_false`, and `conjecture7_false`.
 
 ## Formalization Notes
 
 1. In `main.tex` lines 444–450, $\lim_{n \to +\infty} |P(k, k+1, f_n)| = \infty$ is stated for
    all $k \in \mathbb{Z}^+$, whereas for $k = 1$ we have $P(1, 2, f_n) = \{1\}$ and
-   $|P(1, 2, f_n)| = 1$ for every $n \ge 1$.
+   $|P(1, 2, f_n)| = 1$ for every $n \ge 1$ (`discontSetIco_one_two_eq`,
+   `not_tendsto_ncard_discontSetIco_one_atTop`).
 2. Conjecture `conj7` (`main.tex` lines 537–558) fails at $k = 11, i = 5, p = 10$ (where
    $11 + \frac{12 \cdot 5 + 10}{121 + 5} = 11 + \frac{5}{9} > 11 + \frac{6}{11}$ lies in an
    open interval where $f_3 \equiv 1467$) and at $k = 1$ in the jump formula
-   $|J(k, f_3)| = k^2 + k + 1$.
+   $|J(k, f_3)| = k^2 + k + 1$. Its line 556 typo $P(f_3) \setminus P(f_2) \cap P(f_1)$ is
+   normalized to `discontSet 3 \ discontSet 2` matching `main.tex` lines 574–576;
+   `conjecture7_set_eq_false` refutes the set equality independently of all jump-length
+   clauses.
 See `README.md#formalization-notes`.
 -/
 
@@ -206,6 +216,7 @@ every $n \ge 1$. -/
 theorem discontSet_subset_succ {n : ℕ} (hn : 1 ≤ n) :
     discontSet n ⊆ discontSet (n + 1) := by
   intro d hd
+  rw [mem_discontSet_iff] at hd
   rcases hd with ⟨hd1, hnotcont⟩
   rcases eq_or_lt_of_le hd1 with rfl | hd_gt1
   · exact by simpa using nat_mem_discontSet (k := 1) (by omega) (by omega)
@@ -239,7 +250,7 @@ theorem discontSet_subset_succ {n : ℕ} (hn : 1 ≤ n) :
         · exact h₁ x ⟨by linarith [hx.1], hlt⟩
         · omega
         · exact h₂ x ⟨hgt, by linarith [hx.2]⟩
-      · exact ⟨hd1, hnotcont⟩
+      · exact mem_discontSet_iff.mpr ⟨hd1, hnotcont⟩
     have hL₁_ge1 : 1 ≤ L₁ := by
       have hxL_mem : d - δ / 2 ∈ Set.Ioo (d - δ₁) d := ⟨by linarith, by linarith⟩
       have hxL_ge1 : 1 ≤ d - δ / 2 := by linarith
@@ -251,7 +262,7 @@ theorem discontSet_subset_succ {n : ℕ} (hn : 1 ≤ n) :
           (Set.mem_Ici.mpr (by linarith [hδ_le3, hd_gt1])) hxL_ge1
       exact Int.ofNat_le.mp hmono
     have hL₁_pos : (0 : ℝ) < (L₁ : ℝ) := Nat.cast_pos.mpr hL₁_ge1
-    refine ⟨hd1, fun hcont => ?_⟩
+    refine mem_discontSet_iff.mpr ⟨hd1, fun hcont => ?_⟩
     rw [Metric.continuousAt_iff] at hcont
     obtain ⟨η, hη_pos, hη⟩ := hcont (1 / 2) (by norm_num)
     let ε := min (δ / 2) (η / 2)
@@ -319,8 +330,9 @@ theorem finite_discontSetIco (a b : ℝ) {n : ℕ} (hn : 1 ≤ n) :
   let a' := max a 1
   have ha'_pos : 0 < a' := lt_of_lt_of_le zero_lt_one (le_max_right a 1)
   have hsub_Icc : discontSetIco a b n ⊆ discontSet n ∩ Set.Icc a' b := by
-    intro x ⟨hx_disc, hax, hxb⟩
-    exact ⟨hx_disc, max_le hax hx_disc.1, hxb.le⟩
+    intro x hx
+    obtain ⟨hx_disc, hax, hxb⟩ := mem_discontSetIco_iff.mp hx
+    exact ⟨hx_disc, max_le hax (mem_discontSet_iff.mp hx_disc).1, hxb.le⟩
   suffices hfin : (discontSet n ∩ Set.Icc a' b).Finite from hfin.subset hsub_Icc
   have hcov : ∀ d ∈ Set.Icc a' b, ∃ U : Set ℝ, IsOpen U ∧ d ∈ U ∧
       ∀ y ∈ U, y ≠ d → y ∉ discontSet n := by
@@ -469,9 +481,10 @@ theorem pow_inv_mem_discontSetIco {k n : ℕ} (hk : 2 ≤ k) (hn : 2 ≤ n) :
   have hge1 : (1 : ℝ) ≤ (k : ℝ) + 1 / (k : ℝ) ^ (n - 1) := by
     have : 0 < 1 / (k : ℝ) ^ (n - 1) := by positivity
     linarith
-  refine ⟨⟨mem_discontSet_of_tendsto_ne hge1 hlimL hlimR (by linarith),
+  refine ⟨mem_discontSetIco_iff.mpr ⟨mem_discontSet_of_tendsto_ne hge1 hlimL hlimR (by linarith),
     ⟨by linarith, by linarith⟩⟩, ?_⟩
-  rintro ⟨hdisc_prev, _⟩
+  intro hprev
+  obtain ⟨hdisc_prev, _⟩ := mem_discontSetIco_iff.mp hprev
   obtain ⟨hprev_const, _⟩ := nestedFloor_pow_interval_values hk (by omega : 1 ≤ n - 1)
   have h2_le_prev : 2 / (k : ℝ) ^ (n - 1) ≤ 1 / (k : ℝ) ^ (n - 1 - 1) := by
     have hpow_eq : (k : ℝ) ^ (n - 1) = (k : ℝ) * (k : ℝ) ^ (n - 1 - 1) := by
@@ -493,7 +506,8 @@ theorem discontSet_ssubset_succ {n : ℕ} (hn : 1 ≤ n) :
   refine ⟨discontSet_subset_succ hn, fun heq => ?_⟩
   obtain ⟨hmem, hnotmem⟩ := pow_inv_mem_discontSetIco (k := 2) (n := n + 1) (by omega) (by omega)
   simp only [Nat.add_sub_cancel] at hmem hnotmem
-  exact hnotmem ⟨heq ▸ hmem.1, hmem.2⟩
+  let hmem' := mem_discontSetIco_iff.mp hmem
+  exact hnotmem (mem_discontSetIco_iff.mpr ⟨heq ▸ hmem'.1, hmem'.2⟩)
 
 /-- Lower bound $n \le |P(k, k + 1, f_n)|$ for all $k \ge 2$ and $n \ge 1$. -/
 theorem le_ncard_discontSetIco {k n : ℕ} (hk : 2 ≤ k) (hn : 1 ≤ n) :
@@ -502,13 +516,14 @@ theorem le_ncard_discontSetIco {k n : ℕ} (hk : 2 ≤ k) (hn : 1 ≤ n) :
   induction m with
   | zero =>
     have hmem : (k : ℝ) ∈ discontSetIco (k : ℝ) ((k : ℝ) + 1) 1 :=
-      ⟨nat_mem_discontSet (by omega) (by omega), ⟨le_rfl, by linarith⟩⟩
+      mem_discontSetIco_iff.mpr ⟨nat_mem_discontSet (by omega) (by omega), ⟨le_rfl, by linarith⟩⟩
     exact (Set.ncard_pos (finite_discontSetIco _ _ (by omega))).mpr ⟨(k : ℝ), hmem⟩
   | succ m ih =>
     have hsub : discontSetIco (k : ℝ) ((k : ℝ) + 1) (m + 1) ⊂
         discontSetIco (k : ℝ) ((k : ℝ) + 1) (m + 2) := by
       rw [Set.ssubset_iff_subset_ne]
-      refine ⟨fun x hx => ⟨discontSet_subset_succ (by omega) hx.1, hx.2⟩, fun heq => ?_⟩
+      refine ⟨fun x hx => let hx' := mem_discontSetIco_iff.mp hx;
+        mem_discontSetIco_iff.mpr ⟨discontSet_subset_succ (by omega) hx'.1, hx'.2⟩, fun heq => ?_⟩
       obtain ⟨hmem, hnotmem⟩ := pow_inv_mem_discontSetIco hk (n := m + 2) (by omega)
       have hmem' : (k : ℝ) + 1 / (k : ℝ) ^ (m + 1) ∈ discontSetIco (k : ℝ) ((k : ℝ) + 1) (m + 2) :=
         by simpa using hmem
@@ -549,6 +564,20 @@ theorem discontSetIco_one_two_eq {n : ℕ} (hn : 1 ≤ n) :
         ⟨le_rfl, by norm_num⟩⟩
   refine ⟨hset, ?_⟩
   rw [hset, Set.ncard_singleton]
+
+/-- Counterexample at $k = 1$ to the literal $\forall k \in \mathbb{Z}^+$ statement of
+Subsection 3.2 Theorem (`main.tex` lines 444–450): $|P(1, 2, f_n)|$ does not tend to
+$+\infty$ as $n \to \infty$, since $|P(1, 2, f_n)| = 1$ for all $n \ge 1$. -/
+theorem not_tendsto_ncard_discontSetIco_one_atTop :
+    ¬ Tendsto (fun n => (discontSetIco (1 : ℝ) ((1 : ℝ) + 1) n).ncard) atTop atTop := by
+  intro h
+  rw [tendsto_atTop_atTop] at h
+  obtain ⟨N, hN⟩ := h 2
+  have h1 : (discontSetIco (1 : ℝ) ((1 : ℝ) + 1) (max N 1)).ncard = 1 := by
+    rw [show (1 : ℝ) + 1 = 2 by norm_num]
+    exact (discontSetIco_one_two_eq (n := max N 1) (le_max_right N 1)).2
+  have h2 := hN (max N 1) (le_max_left N 1)
+  omega
 
 /-! ### Subsection 3.3: Explicit $f_3$ examples and Conjecture `conj7`
 (`main.tex` lines 361–372, 527–592) -/
@@ -806,7 +835,8 @@ theorem discontSetIco_three_four_two_and_three :
           y ∈ discontSet 3 ∧ 3 ≤ y ∧ y < 4 := by
         intro y hy
         have hy2 : y ∈ discontSetIco 3 4 2 := by rw [hP2]; exact hy
-        exact ⟨discontSet_subset_succ (by omega) hy2.1, hy2.2⟩
+        let hy2' := mem_discontSetIco_iff.mp hy2
+        exact ⟨discontSet_subset_succ (by omega) hy2'.1, hy2'.2⟩
       rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
       · exact hfrom2 _ (by simp)
       · exact hjump3 (i := 0) (a := 3) (b := 3 + 2 / 9) (L₁ := 27) (L₂ := 28)
@@ -853,7 +883,8 @@ theorem discontSetIco_three_four_two_and_three :
           (fun y hy => ⟨by norm_num; linarith [hy.1], by norm_num; linarith [hy.2]⟩)
   have hsub : discontSetIco 3 4 2 ⊂ discontSetIco 3 4 3 := by
     rw [Set.ssubset_iff_subset_ne]
-    refine ⟨fun x hx => ⟨discontSet_subset_succ (by omega) hx.1, hx.2⟩, fun heq => ?_⟩
+    refine ⟨fun x hx => let hx' := mem_discontSetIco_iff.mp hx;
+      mem_discontSetIco_iff.mpr ⟨discontSet_subset_succ (by omega) hx'.1, hx'.2⟩, fun heq => ?_⟩
     have h19 : (3 + 1 / 9 : ℝ) ∈ discontSetIco 3 4 3 := by rw [hP3]; simp
     rw [← heq, hP2] at h19
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h19
@@ -874,7 +905,11 @@ theorem tendsto_nestedFloor_three_thirtyfour_tenths :
   rw [hfl]; norm_num
 
 /-- Faithful statement of Conjecture `conj7` (`main.tex` lines 537–558) for the discontinuity
-set $P(f_3)$ and its jump lengths. -/
+set $P(f_3)$ and its jump lengths. Following `main.tex` lines 574–576
+($P(f_3) \setminus (P(f_1) \cup P(f_2))$ with $P(f_1) \subset P(f_2)$ from Theorem `t5`),
+the ambiguous `main.tex` line 556 expression $P(f_3) \setminus P(f_2) \cap P(f_1)$ is
+normalized to `discontSet 3 \ discontSet 2`. -/
+@[nolint defsWithUnderscore]
 def conjecture7Statement : Prop :=
   (discontSet 3 =
     discontSet 1 ∪ discontSet 2 ∪
@@ -885,13 +920,35 @@ def conjecture7Statement : Prop :=
     jumpLength (nestedFloorReal 3) ((k : ℝ) + (r : ℝ) / (k : ℝ)) = (k : ℝ) + 1) ∧
   (∀ x ∈ discontSet 3 \ discontSet 2, jumpLength (nestedFloorReal 3) x = 1)
 
-/-- Disproof of Conjecture `conj7` (`main.tex` lines 537–558): for $k = 11, i = 5, p = 10$,
-the point
+/-- Unfolding characterization of `conjecture7Statement`. -/
+theorem conjecture7Statement_def :
+    conjecture7Statement ↔
+      (discontSet 3 =
+        discontSet 1 ∪ discontSet 2 ∪
+          {x : ℝ | ∃ (k i p : ℕ), 1 ≤ k ∧ i < k ∧ p < k ∧
+            x = (k : ℝ) +
+              (((k : ℝ) + 1) * (i : ℝ) + (p : ℝ)) / ((k : ℝ) ^ 2 + (i : ℝ))}) ∧
+      (∀ k : ℕ, 1 ≤ k → jumpLength (nestedFloorReal 3) (k : ℝ) = (k : ℝ) ^ 2 + (k : ℝ) + 1) ∧
+      (∀ k r : ℕ, 1 ≤ k → 1 ≤ r → r < k →
+        jumpLength (nestedFloorReal 3) ((k : ℝ) + (r : ℝ) / (k : ℝ)) = (k : ℝ) + 1) ∧
+      (∀ x ∈ discontSet 3 \ discontSet 2, jumpLength (nestedFloorReal 3) x = 1) := by
+  unfold conjecture7Statement
+  rfl
+
+/-- Direct disproof of the set equality in Conjecture `conj7` (`main.tex` lines 540–544),
+independent of all three jump-length clauses (and hence independent of both the
+`main.tex` line 556 typo and the $k = 1$ jump discrepancy at `main.tex` line 548): for
+$k = 11, i = 5, p = 10$, the point
 $x_0 = 11 + \frac{12 \cdot 5 + 10}{121 + 5} = 11 + \frac{5}{9} \in
 (11 + \frac{6}{11}, 11 + \frac{7}{11})$
 lies in the conjectured union yet $f_3 \equiv 1467$ near $x_0$, so $x_0 \notin P(f_3)$. -/
-theorem conjecture7_false : ¬ conjecture7Statement := by
-  rintro ⟨hset, _, _, _⟩
+theorem conjecture7_set_eq_false :
+    discontSet 3 ≠
+      discontSet 1 ∪ discontSet 2 ∪
+        {x : ℝ | ∃ (k i p : ℕ), 1 ≤ k ∧ i < k ∧ p < k ∧
+          x = (k : ℝ) +
+            (((k : ℝ) + 1) * (i : ℝ) + (p : ℝ)) / ((k : ℝ) ^ 2 + (i : ℝ))} := by
+  intro hset
   let x₀ : ℝ := 11 + (((11 : ℝ) + 1) * 5 + 10) / ((11 : ℝ) ^ 2 + 5)
   have hx₀_in_rhs : x₀ ∈ discontSet 1 ∪ discontSet 2 ∪
       {x : ℝ | ∃ (k i p : ℕ), 1 ≤ k ∧ i < k ∧ p < k ∧
@@ -915,6 +972,12 @@ theorem conjecture7_false : ¬ conjecture7Statement := by
     rw [hf3]
     exact Int.floor_eq_iff.mpr ⟨by norm_num; linarith [hy.1], by norm_num; linarith [hy.2]⟩
   exact hnot_in_P3 hx₀_in_P3
+
+/-- Disproof of Conjecture `conj7` (`main.tex` lines 537–558) via
+`conjecture7_set_eq_false`. -/
+theorem conjecture7_false : ¬ conjecture7Statement := by
+  rintro ⟨hset, _, _, _⟩
+  exact conjecture7_set_eq_false hset
 
 end Papers.arxiv_2203_16333
 

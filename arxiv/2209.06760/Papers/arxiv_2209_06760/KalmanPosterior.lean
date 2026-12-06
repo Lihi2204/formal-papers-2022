@@ -25,9 +25,8 @@ Steady-state Kalman predictor gain, innovation covariance, discrete algebraic Ri
 (DARE) existence and uniqueness via Kalman–LQR duality, steady-state Kalman predictor state
 recursions and DARE stationarity bridges, sequential Gaussian innovation likelihood factorization,
 and multiple-model Kalman filter (MMKF) Bayesian posterior probability recursions for Section III
-of `arXiv:2209.06760v1` (`Body.tex` lines 227–248, `\label{eqn:n0j9ahc}` and
-`\label{eqn:posterior}`). Horizon state and output moment identities (`\label{eqn:cna082}`,
-`\label{eqn:outpput}`–`\label{eqn:22}`) live in `Papers.arxiv_2209_06760.KalmanMoments`.
+of `arXiv:2209.06760v1` (`Body.tex` lines 227–248, Eq. (13) and Eq. (14)). Horizon state and
+output moment identities (Eq. (11), Eqs. (18)–(21)) live in `Papers.arxiv_2209_06760.KalmanMoments`.
 
 ## Main declarations
 
@@ -64,12 +63,12 @@ of `arXiv:2209.06760v1` (`Body.tex` lines 227–248, `\label{eqn:n0j9ahc}` and
 
 ## Source correspondence
 
-- `\label{eqn:n0j9ahc}` (`Body.tex` lines 228–237): `steadyFilterGain`, `steadyPredictorGain`,
+- Eq. (13) (`Body.tex` lines 228–237): `steadyFilterGain`, `steadyPredictorGain`,
   `steadyInnovCov`, `riccatiStep_transpose_eq_kalmanCovarianceStep`, `IsKalmanPredictorDARE`,
   `isKalmanPredictorDARE_iff_kalmanCovarianceStep`, `existsUnique_isKalmanPredictorDARE`,
   `existsUnique_isKalmanPredictorDARE_of_posDef_covW`, `steadyPredictorState`,
   `predictedCov_eq_of_kalmanCovarianceStep`, `predictedState_eq_steadyPredictorState`.
-- `\label{eqn:posterior}` (`Body.tex` lines 240–248): `modeStepLikelihood`,
+- Eq. (14) (`Body.tex` lines 240–248): `modeStepLikelihood`,
   `modeStepLikelihood_pos`, `modeStepLikelihood_eq_exp`, `mmkfBayesStep`,
   `mmkfBayesStep_modeStepLikelihood_eq_beta_exp`, `mmkfPosterior`,
   `mmkfPosterior_nonneg_and_sum_eq_one`, `mmkfPosterior_eq_prod_div_sum`, `kalmanLikelihoodSeq`,
@@ -79,7 +78,7 @@ of `arXiv:2209.06760v1` (`Body.tex` lines 227–248, `\label{eqn:n0j9ahc}` and
   `mmkfPosterior_eq_steadyState_of_isKalmanPredictorDARE`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix MeasureTheory ProbabilityTheory TauCeti.Probability WithLp
 open scoped Matrix RealInnerProductSpace
@@ -98,11 +97,11 @@ noncomputable def steadyFilterGain {nx nu nz : Type*} [Fintype nx] [Fintype nz] 
 /-- Definitional unfolding of `steadyFilterGain`. -/
 lemma steadyFilterGain_def {nx nu nz : Type*} [Fintype nx] [Fintype nz] [DecidableEq nz]
     (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) :
-    steadyFilterGain M P = kalmanFilterGain M.C M.covV P := rfl
+    steadyFilterGain M P = kalmanFilterGain M.C M.covV P := by rfl
 
 @[simp, grind =] lemma steadyFilterGain_apply {nx nu nz : Type*} [Fintype nx] [Fintype nz]
     [DecidableEq nz] (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) (i : nx) (j : nz) :
-    steadyFilterGain M P i j = kalmanFilterGain M.C M.covV P i j := rfl
+    steadyFilterGain M P i j = kalmanFilterGain M.C M.covV P i j := by rfl
 
 /-- Steady-state one-step-ahead Kalman predictor gain $K_{p,i}(P) = A_i H_i(P)$. -/
 noncomputable def steadyPredictorGain {nx nu nz : Type*} [Fintype nx] [Fintype nz]
@@ -113,11 +112,11 @@ noncomputable def steadyPredictorGain {nx nu nz : Type*} [Fintype nx] [Fintype n
 /-- Definitional unfolding of `steadyPredictorGain`. -/
 lemma steadyPredictorGain_def {nx nu nz : Type*} [Fintype nx] [Fintype nz] [DecidableEq nz]
     (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) :
-    steadyPredictorGain M P = M.A * steadyFilterGain M P := rfl
+    steadyPredictorGain M P = M.A * steadyFilterGain M P := by rfl
 
 @[simp, grind =] lemma steadyPredictorGain_apply {nx nu nz : Type*} [Fintype nx] [Fintype nz]
     [DecidableEq nz] (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) (i : nx) (j : nz) :
-    steadyPredictorGain M P i j = (M.A * steadyFilterGain M P) i j := rfl
+    steadyPredictorGain M P i j = (M.A * steadyFilterGain M P) i j := by rfl
 
 /-- Steady-state innovation covariance $\Sigma_{y|i}(P) = C_i P C_i^\top + \Sigma_v$. -/
 def steadyInnovCov {nx nu nz : Type*} [Fintype nx] (M : DiscreteStateSpace nx nu nz)
@@ -125,11 +124,11 @@ def steadyInnovCov {nx nu nz : Type*} [Fintype nx] (M : DiscreteStateSpace nx nu
 
 /-- Definitional unfolding of `steadyInnovCov`. -/
 lemma steadyInnovCov_def {nx nu nz : Type*} [Fintype nx] (M : DiscreteStateSpace nx nu nz)
-    (P : Matrix nx nx ℝ) : steadyInnovCov M P = kalmanInnovCov M.C M.covV P := rfl
+    (P : Matrix nx nx ℝ) : steadyInnovCov M P = kalmanInnovCov M.C M.covV P := by rfl
 
 @[simp, grind =] lemma steadyInnovCov_apply {nx nu nz : Type*} [Fintype nx]
     (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) (i j : nz) :
-    steadyInnovCov M P i j = kalmanInnovCov M.C M.covV P i j := rfl
+    steadyInnovCov M P i j = kalmanInnovCov M.C M.covV P i j := by rfl
 
 /-- **Kalman–LQR Riccati duality identity**: the dual LQR Riccati operator
 `Matrix.riccatiStep M.Aᵀ M.Cᵀ M.covW M.covV P` coincides identically with the forward Kalman
@@ -151,12 +150,12 @@ def IsKalmanPredictorDARE {nx nu nz : Type*} [Fintype nx] [DecidableEq nx] [Fint
 /-- Definitional unfolding of `IsKalmanPredictorDARE`. -/
 lemma isKalmanPredictorDARE_def {nx nu nz : Type*} [Fintype nx] [DecidableEq nx] [Fintype nz]
     [DecidableEq nz] (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) :
-    IsKalmanPredictorDARE M P = IsStabilizingDARE M.Aᵀ M.Cᵀ M.covW M.covV P := rfl
+    IsKalmanPredictorDARE M P = IsStabilizingDARE M.Aᵀ M.Cᵀ M.covW M.covV P := by rfl
 
 @[simp, grind =]
 lemma isKalmanPredictorDARE_iff {nx nu nz : Type*} [Fintype nx] [DecidableEq nx] [Fintype nz]
     [DecidableEq nz] {M : DiscreteStateSpace nx nu nz} {P : Matrix nx nx ℝ} :
-    IsKalmanPredictorDARE M P ↔ IsStabilizingDARE M.Aᵀ M.Cᵀ M.covW M.covV P := Iff.rfl
+    IsKalmanPredictorDARE M P ↔ IsStabilizingDARE M.Aᵀ M.Cᵀ M.covW M.covV P := by exact Iff.rfl
 
 /-- Under symmetry of $\Sigma_v$, `IsKalmanPredictorDARE M P` is equivalent to $P \succeq 0$,
 the forward predictor Riccati equation `kalmanCovarianceStep M.A M.C M.covW M.covV P = P`, and
@@ -243,13 +242,14 @@ lemma steadyPredictorState_def {nx nu nz : Type*} [Fintype nx] [Fintype nu] [Fin
     steadyPredictorState M P u z =
       Nat.rec (M.A *ᵥ M.mean0 + M.B *ᵥ u 0) fun k xk ↦
         M.A *ᵥ xk + M.B *ᵥ u (k + 1) + steadyPredictorGain M P *ᵥ (z k - M.C *ᵥ xk) := by
+  have _ := M
   funext k; induction k with | zero => rfl | succ k ih => simp [steadyPredictorState, ih]
 
 @[simp, grind =]
 lemma steadyPredictorState_zero {nx nu nz : Type*} [Fintype nx] [Fintype nu] [Fintype nz]
     [DecidableEq nz] (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) (u : ℕ → nu → ℝ)
     (z : ℕ → nz → ℝ) :
-    steadyPredictorState M P u z 0 = M.A *ᵥ M.mean0 + M.B *ᵥ u 0 := rfl
+    steadyPredictorState M P u z 0 = M.A *ᵥ M.mean0 + M.B *ᵥ u 0 := by rfl
 
 @[simp, grind =]
 lemma steadyPredictorState_succ {nx nu nz : Type*} [Fintype nx] [Fintype nu] [Fintype nz]
@@ -257,7 +257,7 @@ lemma steadyPredictorState_succ {nx nu nz : Type*} [Fintype nx] [Fintype nu] [Fi
     (z : ℕ → nz → ℝ) (k : ℕ) :
     steadyPredictorState M P u z (k + 1) =
       M.A *ᵥ steadyPredictorState M P u z k + M.B *ᵥ u (k + 1) +
-        steadyPredictorGain M P *ᵥ (z k - M.C *ᵥ steadyPredictorState M P u z k) := rfl
+        steadyPredictorGain M P *ᵥ (z k - M.C *ᵥ steadyPredictorState M P u z k) := by rfl
 
 /-- Steady-state filtered state recursion $\hat{x}_{k|k,i}(P)$ initialized at `M.mean0` and
 updated via the constant Kalman filter gain `steadyFilterGain M P`. -/
@@ -277,13 +277,14 @@ lemma steadyFilteredState_def {nx nu nz : Type*} [Fintype nx] [Fintype nu] [Fint
       Nat.rec M.mean0 fun k _ ↦
         steadyPredictorState M P u z k +
           steadyFilterGain M P *ᵥ (z k - M.C *ᵥ steadyPredictorState M P u z k) := by
-  funext k; cases k <;> rfl
+  have _ := M
+  funext k; cases k <;> simp [steadyFilteredState]
 
 @[simp, grind =]
 lemma steadyFilteredState_zero {nx nu nz : Type*} [Fintype nx] [Fintype nu] [Fintype nz]
     [DecidableEq nz] (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) (u : ℕ → nu → ℝ)
     (z : ℕ → nz → ℝ) :
-    steadyFilteredState M P u z 0 = M.mean0 := rfl
+    steadyFilteredState M P u z 0 = M.mean0 := by rfl
 
 @[simp, grind =]
 lemma steadyFilteredState_succ {nx nu nz : Type*} [Fintype nx] [Fintype nu] [Fintype nz]
@@ -291,7 +292,7 @@ lemma steadyFilteredState_succ {nx nu nz : Type*} [Fintype nx] [Fintype nu] [Fin
     (z : ℕ → nz → ℝ) (k : ℕ) :
     steadyFilteredState M P u z (k + 1) =
       steadyPredictorState M P u z k +
-        steadyFilterGain M P *ᵥ (z k - M.C *ᵥ steadyPredictorState M P u z k) := rfl
+        steadyFilterGain M P *ᵥ (z k - M.C *ᵥ steadyPredictorState M P u z k) := by rfl
 
 /-- Time-update relation $\hat{x}_{k+1|k,i}(P) = A_i \hat{x}_{k|k,i}(P) + B_i u_k$ linking
 `steadyPredictorState` and `steadyFilteredState`. -/
@@ -300,9 +301,9 @@ theorem steadyPredictorState_eq_timeUpdate {nx nu nz : Type*} [Fintype nx] [Fint
     (u : ℕ → nu → ℝ) (z : ℕ → nz → ℝ) (k : ℕ) :
     steadyPredictorState M P u z k = M.A *ᵥ steadyFilteredState M P u z k + M.B *ᵥ u k := by
   cases k with
-  | zero => rfl
+  | zero => simp [steadyPredictorState_zero M, steadyFilteredState_zero M]
   | succ k =>
-    rw [steadyPredictorState_succ, steadyFilteredState_succ, mulVec_add,
+    rw [steadyPredictorState_succ M, steadyFilteredState_succ M, mulVec_add,
       steadyPredictorGain_def, mulVec_mulVec]
     abel
 
@@ -468,13 +469,13 @@ noncomputable def modeStepLikelihood {nx nu nz : Type*} [Fintype nx] [Fintype nz
 lemma modeStepLikelihood_def {nx nu nz : Type*} [Fintype nx] [Fintype nz] [DecidableEq nz]
     (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) (xPred : nx → ℝ) (y : nz → ℝ) :
     modeStepLikelihood M P xPred y =
-      multivariateGaussianPDFReal (toLp 2 (M.C *ᵥ xPred)) (steadyInnovCov M P) (toLp 2 y) := rfl
+      multivariateGaussianPDFReal (toLp 2 (M.C *ᵥ xPred)) (steadyInnovCov M P) (toLp 2 y) := by rfl
 
 @[simp, grind =]
 lemma modeStepLikelihood_apply {nx nu nz : Type*} [Fintype nx] [Fintype nz] [DecidableEq nz]
     (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) (xPred : nx → ℝ) (y : nz → ℝ) :
     modeStepLikelihood M P xPred y =
-      multivariateGaussianPDFReal (toLp 2 (M.C *ᵥ xPred)) (steadyInnovCov M P) (toLp 2 y) := rfl
+      multivariateGaussianPDFReal (toLp 2 (M.C *ᵥ xPred)) (steadyInnovCov M P) (toLp 2 y) := by rfl
 
 /-- Strict positivity of `modeStepLikelihood M P xPred y` whenever $P \succeq 0$ and
 $\Sigma_v \succ 0$. -/
@@ -513,12 +514,12 @@ noncomputable def mmkfBayesStep {Θ : Type*} [Fintype Θ] (p : Θ → ℝ) (lik 
 
 /-- Definitional unfolding of `mmkfBayesStep`. -/
 lemma mmkfBayesStep_def {Θ : Type*} [Fintype Θ] (p : Θ → ℝ) (lik : Θ → ℝ) :
-    mmkfBayesStep p lik = fun i ↦ lik i * p i / ∑ j : Θ, lik j * p j := rfl
+    mmkfBayesStep p lik = fun i ↦ lik i * p i / ∑ j : Θ, lik j * p j := by rfl
 
 @[simp, grind =] lemma mmkfBayesStep_apply {Θ : Type*} [Fintype Θ] (p : Θ → ℝ) (lik : Θ → ℝ)
-    (i : Θ) : mmkfBayesStep p lik i = lik i * p i / ∑ j : Θ, lik j * p j := rfl
+    (i : Θ) : mmkfBayesStep p lik i = lik i * p i / ∑ j : Θ, lik j * p j := by rfl
 
-/-- Explicit Gaussian residual density update formula for `mmkfBayesStep` (`\label{eqn:posterior}`,
+/-- Explicit Gaussian residual density update formula for `mmkfBayesStep` (Eq. (14),
 `Body.tex` lines 241–247), supporting heterogeneous mode state dimensions `nx : Θ → Type*`: the
 normalization constant $(2\pi)^{-n_z / 2}$ cancels between numerator and denominator, yielding
 $p_{k+1}(i) = \frac{\beta_i e^{-\alpha_i} p_k(i)}{\sum_j \beta_j e^{-\alpha_j} p_k(j)}$
@@ -566,11 +567,11 @@ lemma mmkfPosterior_def {Θ : Type*} [Fintype Θ] (p₀ : Θ → ℝ) (likSeq : 
   funext k; induction k with | zero => rfl | succ k ih => simp [mmkfPosterior, ih]
 
 @[simp, grind =] lemma mmkfPosterior_zero {Θ : Type*} [Fintype Θ] (p₀ : Θ → ℝ)
-    (likSeq : ℕ → Θ → ℝ) : mmkfPosterior p₀ likSeq 0 = p₀ := rfl
+    (likSeq : ℕ → Θ → ℝ) : mmkfPosterior p₀ likSeq 0 = p₀ := by rfl
 
 @[simp, grind =] lemma mmkfPosterior_succ {Θ : Type*} [Fintype Θ] (p₀ : Θ → ℝ)
     (likSeq : ℕ → Θ → ℝ) (k : ℕ) :
-    mmkfPosterior p₀ likSeq (k + 1) = mmkfBayesStep (mmkfPosterior p₀ likSeq k) (likSeq k) := rfl
+    mmkfPosterior p₀ likSeq (k + 1) = mmkfBayesStep (mmkfPosterior p₀ likSeq k) (likSeq k) := by rfl
 
 private lemma mmkfBayesStep_denom_pos {Θ : Type*} [Fintype Θ] {p lik : Θ → ℝ}
     (hp_nn : ∀ i, 0 ≤ p i) (hp_sum : ∑ i : Θ, p i = 1) (hlik : ∀ i, 0 < lik i) :
@@ -687,7 +688,7 @@ lemma kalmanLikelihoodSeq_def {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
       (predictedCov M.cov0 (fun _ ↦ M.A) (fun _ ↦ 1) (fun _ ↦ M.covW) (fun _ ↦ M.C)
         (fun _ ↦ M.covV) k)
       (predictedState M.mean0 M.cov0 (fun _ ↦ M.A) (fun _ ↦ M.B) u (fun _ ↦ 1) (fun _ ↦ M.covW)
-        (fun _ ↦ M.C) (fun _ ↦ M.covV) z k) (z k) := rfl
+        (fun _ ↦ M.C) (fun _ ↦ M.covV) z k) (z k) := by rfl
 
 @[simp, grind =]
 lemma kalmanLikelihoodSeq_apply {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
@@ -697,7 +698,7 @@ lemma kalmanLikelihoodSeq_apply {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
       (predictedCov M.cov0 (fun _ ↦ M.A) (fun _ ↦ 1) (fun _ ↦ M.covW) (fun _ ↦ M.C)
         (fun _ ↦ M.covV) k)
       (predictedState M.mean0 M.cov0 (fun _ ↦ M.A) (fun _ ↦ M.B) u (fun _ ↦ 1) (fun _ ↦ M.covW)
-        (fun _ ↦ M.C) (fun _ ↦ M.covV) z k) (z k) := rfl
+        (fun _ ↦ M.C) (fun _ ↦ M.covV) z k) (z k) := by rfl
 
 /-- Under DARE stationarity, `kalmanLikelihoodSeq M u z k` reduces to the constant-covariance
 steady-state step likelihood `modeStepLikelihood M P (steadyPredictorState M P u z k) (z k)`. -/
@@ -964,5 +965,10 @@ theorem not_exists_isKalmanPredictorDARE_of_undetectable_fin_two :
       fun k : ℕ ↦ (2 : ℝ) ^ k by ext k; simp [Function.comp_apply, smul_pow],
       Matrix.zero_apply] at hcomp
   linarith [ge_of_tendsto' h00 fun k : ℕ ↦ one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)]
+
+attribute [nolint defsWithUnderscore]
+  steadyFilterGain steadyPredictorGain steadyInnovCov IsKalmanPredictorDARE
+  steadyPredictorState steadyFilteredState modeStepLikelihood mmkfBayesStep
+  mmkfPosterior kalmanLikelihoodSeq
 
 end Papers.arxiv_2209_06760

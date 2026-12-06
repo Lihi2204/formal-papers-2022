@@ -77,12 +77,9 @@ problems* (`arXiv:2204.03893v2`, Sections 3, 4, and 6.1–6.2).
 
 Corresponds to Y. Voet, *On the fast assemblage of finite element matrices with application to
 nonlinear heat transfer problems*, `arXiv:2204.03893v2`:
-- Section 3 (, `\eqref{eq: assemblage_1}`,
-  `\eqref{eq: local_mass_matrix}`, `\eqref{eq: local_stiffness_matrix}`,
-  , lines 103–201).
-- Section 4 (, `\eqref{eq: def_lambda}`,
-  , lines 203–289).
-- Section 6.1–6.2 (, polynomial quadrature exactness line 408 and
+- Section 3 (Eqs. (9), (10), and (12), Algorithm 1, lines 103–201).
+- Section 4 (Eq. (13), Algorithm 2, lines 203–289).
+- Section 6.1–6.2 (polynomial quadrature exactness line 408 and
   matrix-free operator evaluation line 629).
 
 ## Formalization notes
@@ -1321,5 +1318,13 @@ theorem alternativeAssemblage_eq_globalMatrices_of_const_exact
       hxHat_c hquad_c
 
 end Algorithms1And2
+
+attribute [nolint defsWithUnderscore]
+  dofRestriction scatterAdd assembleGlobal affineElemLin affineElemMap basisJacobian
+  elemAbsDetVec elemMetricMatrix refBasisEvalMatrix exactLocalMassMatrix
+  exactLocalConductivityMatrix classicalElemLoop classicalAssemblage massQuadBasisMatrix
+  quadLocalMassMatrix condQuadBasisMatrix quadLocalConductivityMatrix quadWeightMatrix
+  coeffSampleMatrix alternativeMassCols elemMetricStack alternativeCondCols
+  alternativeAssemblage triangleEdgeMatrix
 
 end Papers.arxiv_2204_03893

@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2201_10595.Defs
+public import PaperLib.Combinatorics.SimpleGraph.PhaseColoring
 
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.FinCases

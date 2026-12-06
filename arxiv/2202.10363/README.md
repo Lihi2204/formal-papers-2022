@@ -22,67 +22,87 @@ For the Section 3 `h > 0` characteristic-function derivations (`Content/CF.tex`)
 exact general-fading identities keeping the fading expectation inside
 (`charFun_losInterference_cellGrid_eq_general`, `charFun_losInterference_disk_eq_general`,
 `charFun_losInterference_disk_eq_charFun_fading`, `charFun_losInterference_ucaSectored_eq_general`,
-`charFun_losInterference_ucaContinuum_eq_general`, and `charFun_losInterference_point_eq_general`)
-are proved alongside them. The failure of the paper's general-fading `h > 0` moment formulas on
-non-constant fading laws, together with all compiled source discrepancies across Sections 3–5 and
-Appendices B–C, is documented with adjusted formulations and concrete counterexample / disproof theorems in
+`charFun_losInterference_ucaContinuum_eq_general`, and `charFun_losInterference_point_eq_general`),
+together with their `*_of_nonneg` generalizations handling `u = 0` fading atoms and vanishing
+antenna gains and finite-disk `b`-unrestricted versions (`*_of_finiteDisk`), are proved alongside
+them. Full-plane (`R_max = ∞`) shot noise diverges almost surely at `b = 1`
+(`ae_losInterferenceENNReal_eq_top_of_b_eq_one`, `not_integrable_min_pathLossKernel_one_top`,
+`not_integrableOn_Ioi_r_div_sq_add_sq_one`), confirming why unbounded-domain formulas require `1 < b`.
+The failure of the paper's general-fading `h > 0` moment formulas on non-constant fading laws,
+together with all compiled source discrepancies across Sections 3–5 and Appendices B–C, is
+documented with adjusted formulations and concrete counterexample / disproof theorems in
 `## Formalization Notes`.
 
 ## Module Map
 
-- [Papers/arxiv_2202_10363.lean](Papers/arxiv_2202_10363/): Root entry point publicly exporting all
-  submodules.
-- [Defs.lean](Papers/arxiv_2202_10363/Defs.lean): UCA (`Real.besselJ 0`), ULA (Dirichlet kernel), point (`pointGain`), and
-  UcylA array gains, planar marked-PPP shot-noise interference (`shotNoise`), conditional and
-  disk-averaged service probabilities, `cAlpha`, `regularizedLowerGamma`, mean power gains, and
-  `α`-stable dispersion.
+- [Papers/arxiv_2202_10363/](Papers/arxiv_2202_10363/): Directory containing all 14 submodules of
+  the `Papers_arxiv_2202_10363` library target (`Defs`, `IncompleteGammaIntegral`,
+  `CampbellCharacteristic`, `CharacteristicFunction`, `DiskCharacteristic`, `UcylAErrata`,
+  `FadingMomentErrata`, `ArrayCases`, `ContinuumUCACases`, `GroundStableCases`, `HeightAnalysis`,
+  `CharacterizationSeries`, `Characterization`, `MultipathMRC`).
+- [Defs.lean](Papers/arxiv_2202_10363/Defs.lean): UCA (`Real.besselJ 0`), ULA (Dirichlet kernel
+  continuously extended across removable singularities, including `|sin θ - sin θ₀| = 2`),
+  point (`pointGain`), and UcylA array gains, planar marked-PPP shot-noise interference
+  (`shotNoise`), conditional and disk-averaged service probabilities, `cAlpha`,
+  `regularizedLowerGamma`, mean power gains, and `α`-stable dispersion.
 - [IncompleteGammaIntegral.lean](Papers/arxiv_2202_10363/IncompleteGammaIntegral.lean): Appendix A (`Append_1.tex`)
   singularity-cancellation integral `∫₀^T (1 - exp(i μ t)) / t^(α+1) dt` in terms of
   `regularizedLowerGamma` and its `Ioi 0` stable-law improper integral (`P(-α, -i μ T) → 1`).
 - [CampbellCharacteristic.lean](Papers/arxiv_2202_10363/CampbellCharacteristic.lean): Section 2–3 unconditional and
   disk-averaged service probabilities (`avgServiceProb_eq_ball_average`), truncation-radius
-  antitonicity, Kingman `min |I| 1` integrability, Campbell characteristic functional on `ℂ × ℝ`,
-  and radial change-of-variables lemmas.
+  antitonicity, Kingman `min |I| 1` integrability, `b`-unrestricted finite-disk Campbell formulas
+  (`*_of_finiteDisk`), full-plane `b = 1` divergence (`ae_losInterferenceENNReal_eq_top_of_b_eq_one`),
+  Campbell characteristic functional on `ℂ × ℝ`, and radial change-of-variables lemmas.
 - [CharacteristicFunction.lean](Papers/arxiv_2202_10363/CharacteristicFunction.lean): Section 3.1 repaired cell-discretized
   UcylA characteristic functions (`psiUcylACell`) matched to `charFun (P.map I)` for both general
-  positive fading (`charFun_losInterference_cellGrid_eq_general`) and constant fading.
+  positive and nonnegative fading (`charFun_losInterference_cellGrid_eq_general`,
+  `charFun_losInterference_cellGrid_eq_general_of_nonneg`) and constant fading
+  (`charFun_losInterference_cellGrid_eq_psiUcylACell`,
+  `charFun_losInterference_cellGrid_eq_psiUcylACell_of_nonneg`).
 - [DiskCharacteristic.lean](Papers/arxiv_2202_10363/DiskCharacteristic.lean): Section 3.1 continuum-azimuth and
   continuum-radius UcylA characteristic functions on `‖z‖ ≤ Rmax` (`psiUcylAContinuum`) matched to
   `charFun (P.map I)` for general nonnegative fading (`charFun_losInterference_disk_eq_general`,
-  `charFun_losInterference_disk_eq_charFun_fading`) and constant fading.
-- [UcylAErrata.lean](Papers/arxiv_2202_10363/UcylAErrata.lean): Standard-Lean-axiom disproofs of the Section 3.1
-  `\tilde{G}²` mismatch, negative-frequency substitution `CF.tex:27`, doubled `-2π λ R_max²`
-  prefactor, `|ω|` symmetry failures, and `eq:PgUcylA` bisector/shifted-gain mismatches.
-- [FadingMomentErrata.lean](Papers/arxiv_2202_10363/FadingMomentErrata.lean): Standard-Lean-axiom counterexamples via
-  `twoPointFading` (`(1/2) δ_1 + (1/2) δ_9`) disproving the Section 3 `h > 0` general-fading moment
-  formulas (`eq:CFUcylA`, `eq:PgUcylA`, `eq:PGUcylAAssymptotic`, `eq:CFUCA_h>0`, `eq:PGUCASummation`,
-  `eq:PGUCAAsymptotic`, and `eq:CFpoint_antenna_h>0`).
+  `charFun_losInterference_disk_eq_charFun_fading`, and `b`-unrestricted
+  `charFun_losInterference_disk_eq_charFun_fading_of_finiteDisk`) and constant fading.
+- [UcylAErrata.lean](Papers/arxiv_2202_10363/UcylAErrata.lean): Disproofs under standard Lean axioms
+  of the Section 3.1 `\tilde{G}²` mismatch, negative-frequency substitution `CF.tex:27`, doubled
+  `-2π λ R_max²` prefactor, `|ω|` symmetry failures, and `eq:PgUcylA` bisector/shifted-gain
+  mismatches.
+- [FadingMomentErrata.lean](Papers/arxiv_2202_10363/FadingMomentErrata.lean): Counterexamples via
+  `twoPointFading` (`(1/2) δ_1 + (1/2) δ_9`) under standard Lean axioms disproving the Section 3
+  `h > 0` general-fading moment formulas (`eq:CFUcylA`, `eq:PgUcylA`, `eq:PGUcylAAssymptotic`,
+  `eq:CFUCA_h>0`, `eq:PGUCASummation`, `eq:PGUCAAsymptotic`, and `eq:CFpoint_antenna_h>0`).
 - [ArrayCases.lean](Papers/arxiv_2202_10363/ArrayCases.lean): Section 3.2 UCA periodicity, planar azimuth gain maps,
   half-line radial Campbell integration, and finite-sector UCA characteristic function
-  (`psiUCASectored`, plus general-fading `charFun_losInterference_ucaSectored_eq_general`).
+  (`psiUCASectored`, plus general-fading `charFun_losInterference_ucaSectored_eq_general` and
+  `*_of_nonneg` generalizations for `0 ≤ βSq` and arbitrary sector gains).
 - [ContinuumUCACases.lean](Papers/arxiv_2202_10363/ContinuumUCACases.lean): Section 3.2 continuum-azimuth UCA and
   single-element point-antenna characteristic functions (`h > 0`) for general and constant fading
   (`charFun_losInterference_ucaContinuum_eq_general`, `charFun_losInterference_point_eq_general`,
-  `charFun_losInterference_pointGain_eq_psiPointAntenna`), `h → 0⁺` skewed-stable limit, and
-  disproofs of the paper's `|ω|` sectored and point-antenna formulas.
+  `charFun_losInterference_pointGain_eq_psiPointAntenna`, and `*_of_nonneg` generalizations),
+  `h → 0⁺` skewed-stable limit, and disproofs of the paper's `|ω|` sectored and point-antenna
+  formulas.
 - [GroundStableCases.lean](Papers/arxiv_2202_10363/GroundStableCases.lean): Section 3.2 ground-plane (`h = 0`) sector and
   continuum UCA interference laws identified with `TauCeti.Probability.stableMeasure` and their
   convolution closure.
 - [HeightAnalysis.lean](Papers/arxiv_2202_10363/HeightAnalysis.lean): Section 3.3 repaired mean aggregated interference
   `meanLosInterferenceUCA`, Campbell first-moment verification `expectation_losInterference_uca_eq`,
+  `b = 1` half-line radial divergence `not_integrableOn_Ioi_r_div_sq_add_sq_one`,
   height/density monotonicity, received user power (`eq:UserPower`), and disproof of the negative
   `eq:MeanInterf` formula.
 - [CharacterizationSeries.lean](Papers/arxiv_2202_10363/CharacterizationSeries.lean): Section 4 entire Taylor series
-  `Ξ(α, ω)`, `sectorMeanPowerGain_eq_sectoredMeanPowerGain`, ground-plane `h → 0⁺` limit
-  (`Re(Ξ) < 0`), shift separation `Ξ'`, and interference variance `σ_h²`.
+  `Ξ(α, ω)`, `sectorMeanPowerGain_eq_sectoredMeanPowerGain`, series identification
+  `charFun_losInterference_ucaSectored_eq_exp_xiSeries` (for `0 ≤ βSq` and arbitrary `Gc`),
+  ground-plane `h → 0⁺` limit (`Re(Ξ) < 0`), shift separation `Ξ'`, and interference variance `σ_h²`.
 - [Characterization.lean](Papers/arxiv_2202_10363/Characterization.lean): Section 4 explicit finite-`h` Gaussian cubic
-  remainder bound, standardized `h → ∞` Gaussian CLT limit, two-regime Gaussian–stable mixture
-  (`xiApproxMixture`, `psiApproxDecomposable`), series-term formalization note, complex crossover disproof,
-  and sharp modulus crossover `ω̄`.
+  remainder bound (`norm_charFun_ucaSectored_sub_gaussianReal_le` for `0 ≤ βSq` and arbitrary `Gc`),
+  standardized `h → ∞` Gaussian CLT limit, two-regime Gaussian–stable mixture
+  (`xiApproxMixture`, `psiApproxDecomposable`), series-term exponent disproof, complex crossover
+  disproof, and sharp modulus crossover `ω̄`.
 - [MultipathMRC.lean](Papers/arxiv_2202_10363/MultipathMRC.lean): Section 5 & Appendices B–C NLOS single-bounce reflected
   path geometry, MRC Rayleigh-quotient optimality over arbitrary and selection combiners, MRC outage
   event equivalences with additive noise and dynamic blockage, product characteristic function,
-  denominator and spurious-`\sigma` formalization notes counterexamples, and Appendix C `‖psiAugmented‖ > 1`
+  denominator and spurious-`\sigma` counterexamples, and Appendix C `‖psiAugmented‖ > 1`
   disproof.
 
 ## Formalization Notes
@@ -132,8 +152,8 @@ concrete counterexample / disproof theorems formalized under standard Lean axiom
      `eq:PGUCASummation` (`CF.tex:113`), `eq:PGUCAAsymptotic` (`CF.tex:117`), and
      `eq:CFpoint_antenna_h>0` (`CF.tex:156`). This breaks Hermitian symmetry
      `Ψ(-ω) = conj(Ψ(ω))` and can violate `‖Ψ(ω)‖ ≤ 1` for `ω < 0`.
-   - *Formal disproof & repair*: `UcylAErrata.lean` and `ContinuumUCACases.lean` commit standard
-     Lean axiom disproofs:
+   - *Formal disproof & repair*: `UcylAErrata.lean` and `ContinuumUCACases.lean` commit disproofs
+     under standard Lean axioms:
      - `Papers.arxiv_2202_10363.erratum_pgUcylA_abs_omega_not_hermitian`:
        `‖psiUcylACellAbsOmega ... (-1)‖ < ‖psiUcylACellAbsOmega ... 1‖` (cannot be a `charFun`).
      - `Papers.arxiv_2202_10363.erratum_cfUcylA_abs_omega_not_charFun`:
@@ -173,8 +193,8 @@ concrete counterexample / disproof theorems formalized under standard Lean axiom
      ring boundaries, the UCA and point-antenna formulas converge to
      `exp(π λ h² (1 - \bar{β}^{2α} / (\bar{β}^2)^α)) > 1` as `ω → 0⁺`, and the cell-grid and
      continuum UcylA disk formulas likewise disagree with `charFun (P.map I)`.
-   - *Formal disproof & repair*: `FadingMomentErrata.lean` commits five standard-Lean-axiom
-     disproofs using the two-point fading witness `twoPointFading = (1/2) δ_1 + (1/2) δ_9`
+   - *Formal disproof & repair*: `FadingMomentErrata.lean` commits five disproofs under standard
+     Lean axioms using the two-point fading witness `twoPointFading = (1/2) δ_1 + (1/2) δ_9`
      (`E[|β|] = 2`, `E[|β|²] = 5`):
      - `Papers.arxiv_2202_10363.erratum_nonDirac_fading_point_disproof` (`eq:CFpoint_antenna_h>0`,
        limit `exp(π(1 - 2/√5)) > 1`).
@@ -214,11 +234,11 @@ concrete counterexample / disproof theorems formalized under standard Lean axiom
      `2 ≤ i`, `G_avg^{(i)} ∉ {0, 1}`, and `ω ≠ 0`. `xiSeries_eq_tsum_xiSeriesTerm` proves `Ξ` is
      the sum of the linear-in-`G_avg^{(i)}` terms `xiSeriesTerm`.
 
-9. **Complex crossover equation `S_2(ω) = S_3(ω) / β̄²` and `h = 10` m typo (`Content/Characterization.tex:55`, Fig. 12)**
+9. **Complex crossover equation `S_2(ω) = S_3(ω) / β̄²` and `h = 10` m typo (`Content/Characterization.tex:55`, Fig. 8)**
    - *Source text*: Solves `S_2(ω) = S_3(ω) / β̄²` in `ℂ` and pairs `ω̄ = {32, 355, 13070, 858160}`
      with `h = {2, 5, 10, 100}` m (`Characterization.tex:55`). Because `S_2(ω)` is real and
      `S_3(ω)` is purely imaginary, the complex equation holds only at `ω = 0`. Moreover, at `h = 10`
-     m and `b = 1.3`, `ω̄ < 2200`, whereas Fig. 12 (`MatlabFig/Charac_Point.eps.png`) plots `h = 20`
+     m and `b = 1.3`, `ω̄ < 2200`, whereas Fig. 8 (`MatlabFig/Charac_Point.eps.png`) plots `h = 20`
      m where `13050 < ω̄`.
    - *Formal disproof & repair*: `Papers.arxiv_2202_10363.erratum_crossover_complex_eq_only_zero`
      and `Papers.arxiv_2202_10363.erratum_omegaBar_h10_vs_h20` (`Characterization.lean`); the
@@ -242,10 +262,36 @@ concrete counterexample / disproof theorems formalized under standard Lean axiom
 11. **Augmented NLOS factor `Ψ₂(ω)` in Appendix C (`Content/Append_3.tex:4, 5, 9`)**
     - *Source text*: Prints `+` instead of `-` and mismatched exponents/normalizations in `Ψ₂(ω)`,
       making `Ψ₂(ω) → exp(π λ d √(h² + d²) (2 + β̄^α C_{α/2} / C_α)) > 1` as `ω → 0⁺`. For any
-      `L ≥ 2`, `‖Ψ_I(ω)‖ > 1` for small `ω > 0`, so `psiAugmented` cannot be the characteristic
-      function of any probability distribution.
+      `L ≥ 2` and `h ≠ 0` (`h > 0` in `Content/CF.tex:154`), `‖Ψ_I(ω)‖ > 1` for small `ω > 0`, so
+      `psiAugmented` cannot be the characteristic function of any probability distribution.
     - *Formal disproof*: `Papers.arxiv_2202_10363.erratum_append3_limit_gt_one` and
       `Papers.arxiv_2202_10363.erratum_append3_not_charFun` (`MultipathMRC.lean`).
+
+### Domain and Regularity Clarifications
+
+- **`1 < b` for unbounded-plane formulas (`Content/SystemModel.tex:14`, `Content/CF.tex`)**: Full-plane
+  (`R_max = ∞`) shot noise requires `1 < b` (planar interference diverges almost surely at `b = 1`:
+  `ae_losInterferenceENNReal_eq_top_of_b_eq_one`, `not_integrableOn_Ioi_r_div_sq_add_sq_one`).
+  Bounded-disk formulas (`*_of_finiteDisk` in `CampbellCharacteristic.lean` and
+  `DiskCharacteristic.lean`) hold for every `b : ℝ`.
+- **Removable singularities in `ulaGain` (`Defs.lean`, `Content/SystemModel.tex:33`)**: At
+  `sin(π (sin θ - sin θ₀) / 2) = 0`, `ulaGain` extends continuously across `sin θ - sin θ₀ ∈ 2ℤ`
+  with value `(-1) ^ (k * (N_v + 1))` (giving `(-1) ^ (N_v + 1)` at `sin θ - sin θ₀ = ±2`).
+- **Nonnegative fading & vanishing gains (`*_of_nonneg` and `xiSeries`)**:
+  `charFun_losInterference_cellGrid_eq_general_of_nonneg`,
+  `charFun_losInterference_cellGrid_eq_psiUcylACell_of_nonneg`,
+  `charFun_losInterference_ucaSectored_eq_general_of_nonneg`,
+  `charFun_losInterference_ucaSectored_eq_psiUCASectored_of_nonneg`,
+  `charFun_losInterference_ucaContinuum_eq_general_of_nonneg`,
+  `charFun_losInterference_ucaContinuum_eq_psiUCAContinuum_of_nonneg`, and
+  `charFun_losInterference_point_eq_general_of_nonneg` hold under `0 ≤ u` / `0 ≤ βSq` and
+  arbitrary (possibly vanishing) gains by restricting all `regularizedLowerGamma (-(b⁻¹ : ℂ))`
+  sums and integrals strictly to active gains (`G ≠ 0`) and positive fading (`u ∈ Ioi 0`), with
+  the `π λ h²` / `π λ R_max²` boundary terms weighted by `μβ.real (Ioi 0)` and active-gain
+  fraction (avoiding the `0 ^ (-b⁻¹)` pole at `0`). The entire-series identity
+  `charFun_losInterference_ucaSectored_eq_exp_xiSeries` (and
+  `norm_charFun_ucaSectored_sub_gaussianReal_le`) avoids `regularizedLowerGamma` and holds
+  directly for `0 ≤ βSq` and arbitrary `Gc` without restricting `u` or `Gc`.
 
 ## Source & Attribution
 
@@ -259,6 +305,6 @@ concrete counterexample / disproof theorems formalized under standard Lean axiom
 - **Warranty disclaimer**: The work is provided as-is without warranties (see CC0 1.0 §4,
   <https://creativecommons.org/publicdomain/zero/1.0/legalcode>).
 - **Adaptation / Modification notice**: This Lean 4 formalization and accompanying documentation
-  (`Papers/arxiv_2202_10363.lean` and `Papers/arxiv_2202_10363/*.{lean,md}`) are an
-  AI-generated adapted work derived from the LaTeX source of `arXiv:2202.10363v1`.
+  (`Papers/arxiv_2202_10363/*.lean` and `README.md`) are an AI-generated adapted work derived from
+  the LaTeX source of `arXiv:2202.10363v1`.
 - **Non-endorsement**: No endorsement by the original authors is implied.

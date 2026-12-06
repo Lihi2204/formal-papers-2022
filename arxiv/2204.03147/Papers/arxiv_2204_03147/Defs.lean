@@ -62,7 +62,7 @@ and $\mathscr{B}$, and the self-visibility constants $\Lambda_{d,K}$ and $C_{\ma
   - Sections 4–5 (`eqAv110`, `eqM221`): `avgSqDist`, `secondMomentVis`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_03147
 
@@ -76,7 +76,7 @@ def hypercubeLattice (d N : ℕ) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (0 : ℤ) (N : ℤ)
 
 theorem hypercubeLattice_def (d N : ℕ) :
-    hypercubeLattice d N = Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (0 : ℤ) (N : ℤ) := rfl
+    hypercubeLattice d N = Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (0 : ℤ) (N : ℤ) := by rfl
 
 @[simp]
 theorem mem_hypercubeLattice {d N : ℕ} {v : Fin d → ℤ} :
@@ -99,11 +99,11 @@ noncomputable def toEuclidean {d : ℕ} (v : Fin d → ℤ) : EuclideanSpace ℝ
   (EuclideanSpace.equiv (Fin d) ℝ).symm fun i ↦ (v i : ℝ)
 
 theorem toEuclidean_def {d : ℕ} (v : Fin d → ℤ) :
-    toEuclidean v = (EuclideanSpace.equiv (Fin d) ℝ).symm (fun i ↦ (v i : ℝ)) := rfl
+    toEuclidean v = (EuclideanSpace.equiv (Fin d) ℝ).symm (fun i ↦ (v i : ℝ)) := by rfl
 
 @[simp]
 theorem toEuclidean_apply {d : ℕ} (v : Fin d → ℤ) (i : Fin d) :
-    toEuclidean v i = (v i : ℝ) := rfl
+    toEuclidean v i = (v i : ℝ) := by rfl
 
 @[simp]
 theorem toEuclidean_zero (d : ℕ) : toEuclidean (0 : Fin d → ℤ) = 0 := by
@@ -142,7 +142,7 @@ noncomputable def eucDist {d : ℕ} (v w : Fin d → ℤ) : ℝ :=
   dist (toEuclidean v) (toEuclidean w)
 
 theorem eucDist_def {d : ℕ} (v w : Fin d → ℤ) :
-    eucDist v w = dist (toEuclidean v) (toEuclidean w) := rfl
+    eucDist v w = dist (toEuclidean v) (toEuclidean w) := by rfl
 
 @[simp]
 theorem eucDist_self {d : ℕ} (v : Fin d → ℤ) : eucDist v v = 0 :=
@@ -176,7 +176,7 @@ noncomputable def normDist (d N : ℕ) (v w : Fin d → ℤ) : ℝ :=
   eucDist v w / ((N : ℝ) * Real.sqrt d)
 
 theorem normDist_def (d N : ℕ) (v w : Fin d → ℤ) :
-    normDist d N v w = eucDist v w / ((N : ℝ) * Real.sqrt d) := rfl
+    normDist d N v w = eucDist v w / ((N : ℝ) * Real.sqrt d) := by rfl
 
 theorem normDist_nonneg (d N : ℕ) (v w : Fin d → ℤ) : 0 ≤ normDist d N v w :=
   div_nonneg (eucDist_nonneg v w) (by positivity)
@@ -227,14 +227,15 @@ theorem normDist_le_one {d N : ℕ} {v w : Fin d → ℤ}
 
 /-- Two integer lattice points $\mathbf{v}, \mathbf{w} \in \mathbb{Z}^d$ are *visible from each
 other* if $\gcd(v_1 - w_1, \dots, v_d - w_d) = 1$. -/
-def IsVisible {d : ℕ} (v w : Fin d → ℤ) : Prop :=
+@[expose] def IsVisible {d : ℕ} (v w : Fin d → ℤ) : Prop :=
   (Finset.univ : Finset (Fin d)).gcd (fun i ↦ Int.natAbs (v i - w i)) = 1
 
 theorem isVisible_def {d : ℕ} (v w : Fin d → ℤ) :
     IsVisible v w ↔ (Finset.univ : Finset (Fin d)).gcd (fun i ↦ Int.natAbs (v i - w i)) = 1 :=
   Iff.rfl
 
-instance instDecidableIsVisible {d : ℕ} (v w : Fin d → ℤ) : Decidable (IsVisible v w) :=
+instance instDecidableIsVisible {d : ℕ} (v w : Fin d → ℤ) :
+    Decidable (IsVisible v w) :=
   inferInstanceAs
     (Decidable ((Finset.univ : Finset (Fin d)).gcd (fun i ↦ Int.natAbs (v i - w i)) = 1))
 
@@ -375,12 +376,12 @@ theorem isVisible_iff_no_interior_lattice_point {d : ℕ} (v w : Fin d → ℤ) 
 
 /-- The set $\Omega \subset \mathcal{W} \times \mathcal{W}$ of ordered pairs of mutually visible
 lattice points in $[0, N]^d$. -/
-def visiblePairs (d N : ℕ) : Finset ((Fin d → ℤ) × (Fin d → ℤ)) :=
+@[expose] def visiblePairs (d N : ℕ) : Finset ((Fin d → ℤ) × (Fin d → ℤ)) :=
   (hypercubeLattice d N ×ˢ hypercubeLattice d N).filter fun p ↦ IsVisible p.1 p.2
 
 theorem visiblePairs_def (d N : ℕ) :
     visiblePairs d N =
-      (hypercubeLattice d N ×ˢ hypercubeLattice d N).filter fun p ↦ IsVisible p.1 p.2 := rfl
+      (hypercubeLattice d N ×ˢ hypercubeLattice d N).filter fun p ↦ IsVisible p.1 p.2 := by rfl
 
 @[simp]
 theorem mem_visiblePairs {d N : ℕ} {p : (Fin d → ℤ) × (Fin d → ℤ)} :
@@ -415,7 +416,7 @@ def selfVisiblePolytopes (d N K : ℕ) : Finset (Fin K → Fin d → ℤ) :=
 theorem selfVisiblePolytopes_def (d N K : ℕ) :
     selfVisiblePolytopes d N K =
       (Fintype.piFinset fun _ : Fin K ↦ hypercubeLattice d N).filter fun P ↦
-        ∀ i j : Fin K, i ≠ j → IsVisible (P i) (P j) := rfl
+        ∀ i j : Fin K, i ≠ j → IsVisible (P i) (P j) := by rfl
 
 @[simp]
 theorem mem_selfVisiblePolytopes {d N K : ℕ} {P : Fin K → Fin d → ℤ} :
@@ -478,7 +479,7 @@ noncomputable def raySin {d : ℕ} (v w : Fin d → ℤ) : ℝ :=
   Real.sin (InnerProductGeometry.angle (toEuclidean v) (toEuclidean w))
 
 theorem raySin_def {d : ℕ} (v w : Fin d → ℤ) :
-    raySin v w = Real.sin (InnerProductGeometry.angle (toEuclidean v) (toEuclidean w)) := rfl
+    raySin v w = Real.sin (InnerProductGeometry.angle (toEuclidean v) (toEuclidean w)) := by rfl
 
 theorem raySin_comm {d : ℕ} (v w : Fin d → ℤ) : raySin v w = raySin w v := by
   simp [raySin, InnerProductGeometry.angle_comm]
@@ -495,7 +496,7 @@ noncomputable def unitDirection {d : ℕ} (v : Fin d → ℤ) : EuclideanSpace �
   (‖toEuclidean v‖)⁻¹ • toEuclidean v
 
 theorem unitDirection_def {d : ℕ} (v : Fin d → ℤ) :
-    unitDirection v = (‖toEuclidean v‖)⁻¹ • toEuclidean v := rfl
+    unitDirection v = (‖toEuclidean v‖)⁻¹ • toEuclidean v := by rfl
 
 theorem angle_unitDirection {d : ℕ} {v w : Fin d → ℤ} (hv : v ≠ 0) (hw : w ≠ 0) :
     InnerProductGeometry.angle (unitDirection v) (unitDirection w) =
@@ -529,19 +530,19 @@ theorem mem_visibleRayPairs {d N : ℕ}
 /-- The visual spectrum $\sigma(\mathscr{M}', \mathscr{M}'')$ of sines of angles between rays
 from the origin to distinct points $\mathfrak{m}' \in \mathscr{M}'$ and
 $\mathfrak{m}'' \in \mathscr{M}''$. -/
-def visualSpectrum {d : ℕ} (M₁ M₂ : Set (Fin d → ℤ)) : Set ℝ :=
+@[expose] def visualSpectrum {d : ℕ} (M₁ M₂ : Set (Fin d → ℤ)) : Set ℝ :=
   {s : ℝ | ∃ m₁ ∈ M₁, ∃ m₂ ∈ M₂, m₁ ≠ m₂ ∧ s = raySin m₁ m₂}
 
 theorem visualSpectrum_def {d : ℕ} (M₁ M₂ : Set (Fin d → ℤ)) :
-    visualSpectrum M₁ M₂ = {s : ℝ | ∃ m₁ ∈ M₁, ∃ m₂ ∈ M₂, m₁ ≠ m₂ ∧ s = raySin m₁ m₂} := rfl
+    visualSpectrum M₁ M₂ = {s : ℝ | ∃ m₁ ∈ M₁, ∃ m₂ ∈ M₂, m₁ ≠ m₂ ∧ s = raySin m₁ m₂} := by rfl
 
 /-- The visual spectrum $\sigma(\mathscr{M}) := \sigma(\mathscr{M}, \mathscr{M})$ of a single
 point set $\mathscr{M} \subseteq \mathbb{Z}^d$. -/
-def visualSpectrumSelf {d : ℕ} (M : Set (Fin d → ℤ)) : Set ℝ :=
+@[expose] def visualSpectrumSelf {d : ℕ} (M : Set (Fin d → ℤ)) : Set ℝ :=
   visualSpectrum M M
 
 theorem visualSpectrumSelf_def {d : ℕ} (M : Set (Fin d → ℤ)) :
-    visualSpectrumSelf M = visualSpectrum M M := rfl
+    visualSpectrumSelf M = visualSpectrum M M := by rfl
 
 /-! ### Empirical moments on $\Omega$ -/
 
@@ -552,7 +553,7 @@ noncomputable def avgSqDist (d N : ℕ) : ℝ :=
 
 theorem avgSqDist_def (d N : ℕ) :
     avgSqDist d N =
-      ((visiblePairs d N).card : ℝ)⁻¹ * ∑ p ∈ visiblePairs d N, eucDist p.1 p.2 ^ 2 := rfl
+      ((visiblePairs d N).card : ℝ)⁻¹ * ∑ p ∈ visiblePairs d N, eucDist p.1 p.2 ^ 2 := by rfl
 
 /-- The second moment about the mean $\mathfrak{M}_{2,\mathrm{vis}}(d, N)$ of the squared
 Euclidean distance between mutually visible pairs in $\mathcal{W}$. -/
@@ -563,7 +564,7 @@ noncomputable def secondMomentVis (d N : ℕ) : ℝ :=
 theorem secondMomentVis_def (d N : ℕ) :
     secondMomentVis d N =
       ((visiblePairs d N).card : ℝ)⁻¹ *
-        ∑ p ∈ visiblePairs d N, (eucDist p.1 p.2 ^ 2 - avgSqDist d N) ^ 2 := rfl
+        ∑ p ∈ visiblePairs d N, (eucDist p.1 p.2 ^ 2 - avgSqDist d N) ^ 2 := by rfl
 
 /-! ### Limit sets of families of real subsets -/
 
@@ -606,13 +607,13 @@ def pointC (d : ℕ) (k : Fin (d + 1)) : Fin (d + 1) → ℤ :=
   fun j ↦ (((k.val + j.val) % (d + 1) : ℕ) : ℤ)
 
 theorem pointC_def (d : ℕ) (k : Fin (d + 1)) (j : Fin (d + 1)) :
-    pointC d k j = (((k.val + j.val) % (d + 1) : ℕ) : ℤ) := rfl
+    pointC d k j = (((k.val + j.val) % (d + 1) : ℕ) : ℤ) := by rfl
 
 /-- The polytope $\mathscr{C} = \{\mathfrak{c}_0, \dots, \mathfrak{c}_d\}$. -/
-def polytopeC (d : ℕ) : Finset (Fin (d + 1) → ℤ) :=
+@[expose] def polytopeC (d : ℕ) : Finset (Fin (d + 1) → ℤ) :=
   Finset.univ.image (pointC d)
 
-theorem polytopeC_def (d : ℕ) : polytopeC d = Finset.univ.image (pointC d) := rfl
+theorem polytopeC_def (d : ℕ) : polytopeC d = Finset.univ.image (pointC d) := by rfl
 
 theorem pointC_mem_hypercubeLattice (d : ℕ) (k : Fin (d + 1)) :
     pointC d k ∈ hypercubeLattice (d + 1) d := by
@@ -627,7 +628,7 @@ with the convention that the inverse of $0 \bmod p$ is $0$. -/
 def modInvRep (p n : ℕ) : ℕ :=
   ((n : ZMod p)⁻¹).val
 
-theorem modInvRep_def (p n : ℕ) : modInvRep p n = ((n : ZMod p)⁻¹).val := rfl
+theorem modInvRep_def (p n : ℕ) : modInvRep p n = ((n : ZMod p)⁻¹).val := by rfl
 
 @[simp]
 theorem modInvRep_zero (p : ℕ) : modInvRep p 0 = 0 := by
@@ -642,13 +643,13 @@ def pointG (p : ℕ) (k : Fin p) : Fin p → ℤ :=
   fun j ↦ (modInvRep p (k.val + j.val) : ℤ)
 
 theorem pointG_def (p : ℕ) (k j : Fin p) :
-    pointG p k j = (modInvRep p (k.val + j.val) : ℤ) := rfl
+    pointG p k j = (modInvRep p (k.val + j.val) : ℤ) := by rfl
 
 /-- The polytope $\mathscr{G} = \{\mathfrak{g}_0, \dots, \mathfrak{g}_{p-1}\}$. -/
-def polytopeG (p : ℕ) : Finset (Fin p → ℤ) :=
+@[expose] def polytopeG (p : ℕ) : Finset (Fin p → ℤ) :=
   Finset.univ.image (pointG p)
 
-theorem polytopeG_def (p : ℕ) : polytopeG p = Finset.univ.image (pointG p) := rfl
+theorem polytopeG_def (p : ℕ) : polytopeG p = Finset.univ.image (pointG p) := by rfl
 
 theorem pointG_mem_hypercubeLattice {p : ℕ} (hp : 1 ≤ p) (k : Fin p) :
     pointG p k ∈ hypercubeLattice p (p - 1) := by
@@ -662,7 +663,7 @@ theorem pointG_mem_hypercubeLattice {p : ℕ} (hp : 1 ≤ p) (k : Fin p) :
 /-- The $h$-th vertex $\mathfrak{b}_h \in \{0, \dots, d\}^{d+1}$ of the diagonal-flanking
 polytope $\mathscr{B}$: all entries equal $h$ except the $(h - 1)$-th and $(h + 1)$-th entries
 (modulo $d + 1$), which equal $(h - 1) \bmod (d + 1)$ and $(h + 1) \bmod (d + 1)$, respectively. -/
-def pointB (d : ℕ) (h : Fin (d + 1)) : Fin (d + 1) → ℤ :=
+@[expose] def pointB (d : ℕ) (h : Fin (d + 1)) : Fin (d + 1) → ℤ :=
   fun j ↦
     if j.val = (h.val + d) % (d + 1) then (((h.val + d) % (d + 1) : ℕ) : ℤ)
     else if j.val = (h.val + 1) % (d + 1) then (((h.val + 1) % (d + 1) : ℕ) : ℤ)
@@ -672,13 +673,13 @@ theorem pointB_def (d : ℕ) (h j : Fin (d + 1)) :
     pointB d h j =
       if j.val = (h.val + d) % (d + 1) then (((h.val + d) % (d + 1) : ℕ) : ℤ)
       else if j.val = (h.val + 1) % (d + 1) then (((h.val + 1) % (d + 1) : ℕ) : ℤ)
-      else (h.val : ℤ) := rfl
+      else (h.val : ℤ) := by rfl
 
 /-- The polytope $\mathscr{B} = \{\mathfrak{b}_0, \dots, \mathfrak{b}_d\}$. -/
 def polytopeB (d : ℕ) : Finset (Fin (d + 1) → ℤ) :=
   Finset.univ.image (pointB d)
 
-theorem polytopeB_def (d : ℕ) : polytopeB d = Finset.univ.image (pointB d) := rfl
+theorem polytopeB_def (d : ℕ) : polytopeB d = Finset.univ.image (pointB d) := by rfl
 
 theorem pointB_mem_hypercubeLattice (d : ℕ) (h : Fin (d + 1)) :
     pointB d h ∈ hypercubeLattice (d + 1) d := by
@@ -697,7 +698,7 @@ noncomputable def polytopeNormDist (d : ℕ) (v w : Fin (d + 1) → ℤ) : ℝ :
   eucDist v w / ((d : ℝ) * Real.sqrt d)
 
 theorem polytopeNormDist_def (d : ℕ) (v w : Fin (d + 1) → ℤ) :
-    polytopeNormDist d v w = eucDist v w / ((d : ℝ) * Real.sqrt d) := rfl
+    polytopeNormDist d v w = eucDist v w / ((d : ℝ) * Real.sqrt d) := by rfl
 
 theorem polytopeNormDist_nonneg (d : ℕ) (v w : Fin (d + 1) → ℤ) :
     0 ≤ polytopeNormDist d v w :=
@@ -714,7 +715,7 @@ $d \in \mathbb{N}$. -/
 noncomputable def realZeta (d : ℕ) : ℝ :=
   (riemannZeta (d : ℂ)).re
 
-theorem realZeta_def (d : ℕ) : realZeta d = (riemannZeta (d : ℂ)).re := rfl
+theorem realZeta_def (d : ℕ) : realZeta d = (riemannZeta (d : ℂ)).re := by rfl
 
 /-- The limiting self-visibility constant
 $\Lambda_{d, K} := \prod_{p \text{ prime}} \prod_{k = 1}^{K - 1} \left(1 - \frac{k}{p^d}\right)$
@@ -724,7 +725,7 @@ noncomputable def selfVisibleConst (d K : ℕ) : ℝ :=
 
 theorem selfVisibleConst_def (d K : ℕ) :
     selfVisibleConst d K =
-      ∏' p : Nat.Primes, ∏ k ∈ Finset.Ico 1 K, (1 - (k : ℝ) / ((p : ℕ) : ℝ) ^ d) := rfl
+      ∏' p : Nat.Primes, ∏ k ∈ Finset.Ico 1 K, (1 - (k : ℝ) / ((p : ℕ) : ℝ) ^ d) := by rfl
 
 /-- The Feller–Tornier constant
 $C_{\mathrm{FT}} := \frac{1}{2} \left(1 + \frac{1}{\zeta(2)} \prod_{p}
@@ -734,7 +735,7 @@ noncomputable def fellerTornierConst : ℝ :=
 
 theorem fellerTornierConst_def :
     fellerTornierConst =
-      (1 + (realZeta 2)⁻¹ * ∏' p : Nat.Primes, (1 - 1 / (((p : ℕ) : ℝ) ^ 2 - 1))) / 2 := rfl
+      (1 + (realZeta 2)⁻¹ * ∏' p : Nat.Primes, (1 - 1 / (((p : ℕ) : ℝ) ^ 2 - 1))) / 2 := by rfl
 
 end Papers.arxiv_2204_03147
 

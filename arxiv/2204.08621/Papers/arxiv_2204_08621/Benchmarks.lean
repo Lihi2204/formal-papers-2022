@@ -74,7 +74,7 @@ in Baker et al., *Proximal Implicit ODE Solvers for Accelerating Learning Neural
 ## Source correspondence
 
 - `main_arxiv.tex` (`arXiv:2204.08621v1`):
-  - Section 4.1 (, `Eq. 15`, Sec. 1.1 line 275 and lines 1182–1210):
+  - Section 4.1 (`Eq. (15)`, Sec. 1.1 line 275 and lines 1182–1210):
     `discreteLaplacian1D`, `discreteDirichletEnergy`, `discreteLaplacian1D_mulVec`,
     `discreteLaplacian1D_isSymm`, `discreteLaplacian1D_dotProduct`,
     `discreteLaplacian1D_posSemidef`, `discreteLaplacian1D_const_mem_ker`,
@@ -83,7 +83,7 @@ in Baker et al., *Proximal Implicit ODE Solvers for Accelerating Learning Neural
     `hasGradientAt_discreteDirichletEnergy`, `diffusion128_intended_domain_witness`.
   - Section 4.2 (line 1406): `softplus`, `contDiff_softplus`, `hasDerivAt_softplus`,
     `deriv_softplus_mem_Ioo`, `ffjord_logDet_hasDerivAt`.
-  - Section 4.3 (, `Eq. 16`, Sec. 1.1 line 275 and lines 1451–1455):
+  - Section 4.3 (`Eq. (16)`, Sec. 1.1 line 275 and lines 1451–1455):
     `grandAttention_eigenvalue_re_nonpos`, `grandAttention_spectrum_re_nonpos`,
     `grandAttention_zero_mem_spectrum`.
 -/
@@ -104,6 +104,7 @@ section Diffusion1DBenchmark
 /-- Discrete 1D periodic central finite-difference Laplacian matrix on `N` grid nodes with mesh
 spacing `dx`, realized directly from the canonical `Matrix.periodicLaplacian N` via
 `ZMod.finEquiv N`. -/
+@[nolint defsWithUnderscore]
 def discreteLaplacian1D (N : ℕ) [NeZero N] (dx : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   (1 / dx ^ 2) •
     (Matrix.periodicLaplacian N).reindex
@@ -150,6 +151,7 @@ private lemma discreteLaplacian1D_mulVec_eq_periodicLaplacian (N : ℕ) [NeZero 
 
 /-- Discrete Dirichlet energy `(1 / (2 * dx^2)) * ∑ i, (h (i + 1) - h i)^2` associated with
 1D periodic diffusion on `EuclideanSpace ℝ (Fin N)`. -/
+@[nolint defsWithUnderscore]
 def discreteDirichletEnergy (N : ℕ) [NeZero N] (dx : ℝ) (h : EuclideanSpace ℝ (Fin N)) : ℝ :=
   (1 / (2 * dx ^ 2)) * ∑ i : Fin N, (h (i + 1) - h i) ^ 2
 
@@ -458,7 +460,7 @@ private lemma discreteDirichletEnergy_sub_symm (N : ℕ) [NeZero N] (dx : ℝ)
 and for any `s > 0` and prior states `h_prev, h_k`, admits unique proximal Backward Euler,
 Crank–Nicolson, and `BDF2` updates satisfying both the implicit ODE equations and their discrete
 energy-dissipation inequalities. -/
-theorem diffusion128_intended_domain_witness :
+theorem diffusion128_intended_domain_witness : (
     let F : EuclideanSpace ℝ (Fin 128) → ℝ := discreteDirichletEnergy 128 (1 / 127)
     let f : EuclideanSpace ℝ (Fin 128) → EuclideanSpace ℝ (Fin 128) :=
       fun h ↦ -WithLp.toLp 2 (discreteLaplacian1D 128 (1 / 127) *ᵥ h.ofLp)
@@ -476,7 +478,7 @@ theorem diffusion128_intended_domain_witness :
         (∃! h_bdf2, IsProxBdf2Step F s h_k h_prev h_bdf2 ∧
           IsBdf2Step f s h_k h_prev h_bdf2 ∧
           F h_bdf2 + (1 / (4 * s)) * ‖h_bdf2 - h_k‖ ^ 2 ≤
-            F h_k + (1 / (4 * s)) * ‖h_k - h_prev‖ ^ 2) := by
+            F h_k + (1 / (4 * s)) * ‖h_k - h_prev‖ ^ 2)) := by
   intro F f
   have hc2 : ContDiff ℝ 2 F := contDiff_discreteDirichletEnergy 128 (1 / 127)
   have hconv : ConvexOn ℝ Set.univ F := convexOn_discreteDirichletEnergy 128 (1 / 127)
@@ -644,6 +646,7 @@ theorem diffusion128_intended_domain_witness :
 
 /-- Non-convex smooth coercive double-well potential `F(x) = (1 / 4) * (‖x‖ ^ 2 - 1) ^ 2` on
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 def doubleWell2D (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 4 : ℝ) * (‖x‖ ^ 2 - 1) ^ 2
 
@@ -710,6 +713,7 @@ theorem doubleWell2D_intended_domain_witness (h_k : EuclideanSpace ℝ (Fin 2)) 
   have hgrad_eq : gradient doubleWell2D = fun z : EuclideanSpace ℝ (Fin 2) ↦ (‖z‖ ^ 2 - 1) • z :=
     funext fun z ↦ (hgrad_at z).gradient
   have hhess : HasHessianLowerBound doubleWell2D (-1) := by
+    rw [hasHessianLowerBound_iff]
     refine ⟨hc2, fun z v ↦ ?_⟩
     rw [hgrad_eq]
     have h1 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) ↦ ‖x‖ ^ 2 - 1)
@@ -756,6 +760,7 @@ section ContinuousNormalizingFlows
 
 /-- Softplus activation function $\mathrm{softplus}(x) = \log(1 + e^x)$ used in the FFJORD
 continuous normalizing flow vector field (Section 4.2), reusing canonical `Real.softplus`. -/
+@[nolint defsWithUnderscore]
 abbrev softplus : ℝ → ℝ := Real.softplus
 
 /-- Definitional unfolding of `softplus`. -/

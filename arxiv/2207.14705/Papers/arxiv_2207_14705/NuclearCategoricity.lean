@@ -62,7 +62,7 @@ Haotian Tong and Dag Westerståhl, *"Carnap's problem for intuitionistic proposi
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14705
 
@@ -705,7 +705,7 @@ instance instPartialOrder (W : Type*) : PartialOrder (DiscretePoset W) where
 lemma le_iff {W : Type*} (x y : DiscretePoset W) : x ≤ y ↔ x.val = y.val := Iff.rfl
 
 /-- View any subset `S : Set W` as an upper set of `DiscretePoset W`. -/
-def upperSet {W : Type*} (S : Set W) : UpperSet (DiscretePoset W) where
+@[expose] def upperSet {W : Type*} (S : Set W) : UpperSet (DiscretePoset W) where
   carrier := DiscretePoset.val ⁻¹' S
   upper' _ _ hxy hx := by
     rw [le_iff] at hxy
@@ -737,7 +737,7 @@ variable {P W : Type*}
 
 /-- Compositional semantic evaluation `I.eval v φ : Set W` of `φ : IntFormula P` under a
 classical possible-worlds interpretation `I` and valuation `v : P → Set W`. -/
-def eval (I : ClassicalWorldInterpretation W) (v : P → Set W) : IntFormula P → Set W
+@[expose] def eval (I : ClassicalWorldInterpretation W) (v : P → Set W) : IntFormula P → Set W
   | .var p => v p
   | .bot => I.bot
   | .and φ ψ => I.and (I.eval v φ) (I.eval v ψ)
@@ -770,7 +770,7 @@ lemma eval_imp (I : ClassicalWorldInterpretation W) (v : P → Set W) (φ ψ : I
     I.eval v (φ.imp ψ) = I.imp (I.eval v φ) (I.eval v ψ) := rfl
 
 /-- Consistency of a `ClassicalWorldInterpretation W` with a consequence relation `entails`. -/
-def ConsistentWith (I : ClassicalWorldInterpretation W)
+@[expose] def ConsistentWith (I : ClassicalWorldInterpretation W)
     (entails : Set (IntFormula P) → IntFormula P → Prop) : Prop :=
   ∀ (Γ : Set (IntFormula P)) (φ : IntFormula P), entails Γ φ →
     ∀ v : P → Set W, (⋂ ψ ∈ Γ, I.eval v ψ) ⊆ I.eval v φ
@@ -786,7 +786,8 @@ end ClassicalWorldInterpretation
 
 /-- The standard Boolean classical possible-worlds interpretation on `Set W`, with
 `bot := ∅`, `and := (· ∩ ·)`, `or := (· ∪ ·)`, and `imp U V := Uᶜ ∪ V`. -/
-def standardClassicalWorldInterpretation (W : Type*) : ClassicalWorldInterpretation W where
+@[expose] def standardClassicalWorldInterpretation (W : Type*) :
+    ClassicalWorldInterpretation W where
   bot := ∅
   and := (· ∩ ·)
   or := (· ∪ ·)
@@ -1049,7 +1050,7 @@ variable {P : Type*}
 
 /-- Compositional Boolean semantic evaluation `I.eval v φ : Bool` of `φ : IntFormula P` under a
 two-valued interpretation `I` and valuation `v : P → Bool`. -/
-def eval (I : BoolInterpretation) (v : P → Bool) : IntFormula P → Bool
+@[expose] def eval (I : BoolInterpretation) (v : P → Bool) : IntFormula P → Bool
   | .var p => v p
   | .bot => I.bot
   | .and φ ψ => I.and (I.eval v φ) (I.eval v ψ)
@@ -1083,7 +1084,7 @@ lemma eval_imp (I : BoolInterpretation) (v : P → Bool) (φ ψ : IntFormula P) 
 
 /-- Consistency of a `BoolInterpretation` with a consequence relation `entails`: whenever
 `entails Γ φ`, every valuation making all formulas in `Γ` true also makes `φ` true. -/
-def ConsistentWith (I : BoolInterpretation)
+@[expose] def ConsistentWith (I : BoolInterpretation)
     (entails : Set (IntFormula P) → IntFormula P → Prop) : Prop :=
   ∀ (Γ : Set (IntFormula P)) (φ : IntFormula P), entails Γ φ →
     ∀ v : P → Bool, (∀ ψ ∈ Γ, I.eval v ψ = true) → I.eval v φ = true
@@ -1099,7 +1100,7 @@ end BoolInterpretation
 
 /-- The standard classical two-valued truth-table interpretation on `Bool`, with `bot := false`,
 `and := (· && ·)`, `or := (· || ·)`, and `imp a b := (!a) || b`. -/
-def standardBoolInterpretation : BoolInterpretation where
+@[expose] def standardBoolInterpretation : BoolInterpretation where
   bot := false
   and := (· && ·)
   or := (· || ·)

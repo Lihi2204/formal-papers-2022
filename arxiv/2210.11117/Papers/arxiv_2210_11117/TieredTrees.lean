@@ -37,7 +37,7 @@ witnesses inside `Papers.arxiv_2210_11117`.
 
 ## Source correspondence
 
--  and three-vertex FTT weight examples: Chen and Ohlig, `arXiv:2210.11117v2`,
+- Lemma 4.10 and three-vertex FTT weight examples: Chen and Ohlig, `arXiv:2210.11117v2`,
   Section 4.1.
 
 ## Formalization Notes
@@ -355,7 +355,7 @@ theorem subWeight_eq_weight_of_orderIso {W : Type*} [LinearOrder W]
 
 end WeightInvariance
 
-/-! ### Subtree flattening and the maximum-vertex leaf lemma (`lem:udftt`) -/
+/-! ### Subtree flattening and the maximum-vertex leaf lemma (Lemma 4.10) -/
 
 section MaxVertexLeaf
 

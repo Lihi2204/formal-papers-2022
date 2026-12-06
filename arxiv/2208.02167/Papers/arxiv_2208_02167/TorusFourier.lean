@@ -55,15 +55,17 @@ orthogonality, and approximate-identity limit as $r \to 1^-$.
 * `main.tex` (Section 2, lines 269–304, 423–440, 487, 585):
   - Fourier coefficient convention (line 273 / line 856): `torusFourierCoeff`,
     `torusFourierCoeff_torusChar`, `fourier_coeff_positive_exponent_sign_counterexample`.
-  - `\label{defn:l1-invariant}`: `IsL1Invariant`, `l1FourierCoeff`,
+  - Definition 2.1 (`main.tex` lines 277–283): `IsL1Invariant`, `l1FourierCoeff`,
     `IsL1Invariant.torusFourierCoeffReal_eq`.
-  - `\label{eq:l1-function}`, $\ell^1$-summability, and Dirichlet convolution (lines 286–304):
+  - Eq. (2.1), $\ell^1$-summability, and Dirichlet convolution (`main.tex` lines 286–304):
     `l1ShellSum`, `l1DirichletKernel`, `l1PartialSum`, `l1PartialSum_eq_conv`, `IsL1SummableAt`,
-    `IsL1Invariant.l1PartialSum_eq_sum_l1ShellSum`, `IsL1Invariant.hasSum_l1ShellSum_of_summable`.
-  - $N_d(n)$ (lines 423–440): `l1SphereCard`, `l1ShellSum_zero_apply`, `l1SphereCard_two_eq`,
-    `l1SphereCard_three_eq`, `l1SphereCard_four_eq`, `l1SphereCard_two_zero_ne_paper`,
-    `l1SphereCard_three_one_ne_paper`, `l1SphereCard_four_one_ne_paper`.
-  - `\label{eq:prod-poisson}` and Poisson orthogonality (lines 487, 585):
+    `IsL1Invariant.l1PartialSum_eq_sum_l1ShellSum`,
+    `IsL1Invariant.hasSum_l1ShellSum_of_summable`.
+  - $N_d(n)$ (`main.tex` lines 423–440): `l1SphereCard`, `l1ShellSum_zero_apply`,
+    `l1SphereCard_two_eq`, `l1SphereCard_three_eq`, `l1SphereCard_four_eq`,
+    `l1SphereCard_two_zero_ne_paper`, `l1SphereCard_three_one_ne_paper`,
+    `l1SphereCard_four_one_ne_paper`.
+  - Eq. (2.11) and Poisson orthogonality (`main.tex` lines 487, 585):
     `hasSum_l1ShellSum_mul_pow`, `integral_poissonProd_mul_l1ShellSum`.
 
 ## Formalization notes
@@ -81,7 +83,7 @@ orthogonality, and approximate-identity limit as $r \to 1^-$.
   `l1SphereCard_four_one_ne_paper`).
 -/
 
-@[expose] public section
+public section
 
 open ComplexConjugate Filter Finset MeasureTheory Set Topology
 open scoped ENNReal Real
@@ -97,7 +99,7 @@ abbrev Torus (d : ℕ) : Type := Fin d → AddCircle (2 * Real.pi)
 
 /-- The normalized Haar probability measure on $\mathbb{T}^d$, given as the product of normalized
 Haar measures on each `AddCircle (2 * Real.pi)` factor. -/
-noncomputable def torusMeasure (d : ℕ) : Measure (Torus d) :=
+@[expose] noncomputable def torusMeasure (d : ℕ) : Measure (Torus d) :=
   Measure.pi fun _ : Fin d ↦ @AddCircle.haarAddCircle (2 * Real.pi) ⟨Real.two_pi_pos⟩
 
 /-- Definitional unfolding of `torusMeasure`. -/
@@ -114,7 +116,7 @@ instance instIsAddHaarMeasureTorusMeasure (d : ℕ) : (torusMeasure d).IsAddHaar
   unfold torusMeasure; infer_instance
 
 /-- Cosine descended to the $2\pi$-periodic circle `AddCircle (2 * Real.pi)`. -/
-noncomputable def cosCircle : AddCircle (2 * Real.pi) → ℝ := Real.cos_periodic.lift
+@[expose] noncomputable def cosCircle : AddCircle (2 * Real.pi) → ℝ := Real.cos_periodic.lift
 
 /-- Definitional unfolding of `cosCircle`. -/
 theorem cosCircle_def : cosCircle = Real.cos_periodic.lift := rfl
@@ -156,7 +158,7 @@ theorem cosCircle_eq_one_iff (x : AddCircle (2 * Real.pi)) : cosCircle x = 1 ↔
 
 /-- The Fourier character $\theta \mapsto e^{i \alpha \cdot \theta}$ on `Torus d`, bundled as a
 continuous map. -/
-noncomputable def torusChar {d : ℕ} (α : Fin d → ℤ) : C(Torus d, ℂ) where
+@[expose] noncomputable def torusChar {d : ℕ} (α : Fin d → ℤ) : C(Torus d, ℂ) where
   toFun θ := ∏ i : Fin d, fourier (T := 2 * Real.pi) (α i) (θ i)
   continuous_toFun := by fun_prop
 
@@ -251,7 +253,7 @@ theorem torusChar_nsmul {d : ℕ} (k : ℕ) (α : Fin d → ℤ) (θ : Torus d) 
 
 /-- The canonical scaling topological group isomorphism from `Torus d = (ℝ / 2πℤ)^d` to
 `UnitAddTorus (Fin d) = (ℝ / ℤ)^d`. -/
-noncomputable def torusEquivUnitAddTorus (d : ℕ) : Torus d ≃ₜ+ UnitAddTorus (Fin d) where
+@[expose] noncomputable def torusEquivUnitAddTorus (d : ℕ) : Torus d ≃ₜ+ UnitAddTorus (Fin d) where
   toAddEquiv := AddEquiv.piCongrRight fun _ ↦
     AddCircle.equivAddCircle (2 * Real.pi) 1 Real.two_pi_pos.ne' one_ne_zero
   continuous_toFun := continuous_pi fun i ↦
@@ -370,6 +372,7 @@ theorem integral_torusMeasure_eq_box {d : ℕ} {E : Type*} [NormedAddCommGroup E
   · rw [Set.indicator_of_notMem (mt hmem.mp hy), Set.indicator_of_notMem hy]
 
 /-- The $\alpha$-th Fourier coefficient of `f : Torus d → E` with respect to `torusMeasure d`. -/
+@[expose]
 noncomputable def torusFourierCoeff {d : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (f : Torus d → E) (α : Fin d → ℤ) : E :=
   ∫ θ, torusChar (-α) θ • f θ ∂torusMeasure d
@@ -466,7 +469,7 @@ theorem eq_zero_of_forall_torusFourierCoeff_eq_zero {d : ℕ} {f : Torus d → �
 
 /-- The $\alpha$-th Fourier coefficient of a real-valued function `f : Torus d → ℝ`, computed as
 the complex Fourier coefficient of `θ ↦ (f θ : ℂ)`. -/
-noncomputable def torusFourierCoeffReal {d : ℕ} (f : Torus d → ℝ) (α : Fin d → ℤ) : ℂ :=
+@[expose] noncomputable def torusFourierCoeffReal {d : ℕ} (f : Torus d → ℝ) (α : Fin d → ℤ) : ℂ :=
   torusFourierCoeff (fun θ ↦ (f θ : ℂ)) α
 
 /-- Definitional unfolding of `torusFourierCoeffReal`. -/
@@ -489,7 +492,7 @@ theorem torusFourierCoeffReal_neg {d : ℕ} (f : Torus d → ℝ) (α : Fin d �
 
 /-- The $\ell^1$-norm $|\alpha|_1 = \sum_{i=1}^d |\alpha_i|$ of a multi-index
 $\alpha \in \mathbb{Z}^d$. -/
-def l1Norm {d : ℕ} (α : Fin d → ℤ) : ℕ := ∑ i : Fin d, (α i).natAbs
+@[expose] def l1Norm {d : ℕ} (α : Fin d → ℤ) : ℕ := ∑ i : Fin d, (α i).natAbs
 
 /-- Definitional unfolding of `l1Norm`. -/
 theorem l1Norm_def {d : ℕ} (α : Fin d → ℤ) : l1Norm α = ∑ i : Fin d, (α i).natAbs := rfl
@@ -511,11 +514,11 @@ theorem natAbs_le_l1Norm {d : ℕ} (α : Fin d → ℤ) (i : Fin d) : (α i).nat
   Finset.single_le_sum (f := fun j ↦ (α j).natAbs) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)
 
 /-- The $\ell^1$-ball $\{\alpha \in \mathbb{Z}^d : |\alpha|_1 \le n\}$ as a `Finset`. -/
-def l1Ball (d n : ℕ) : Finset (Fin d → ℤ) :=
+@[expose] def l1Ball (d n : ℕ) : Finset (Fin d → ℤ) :=
   (Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-(n : ℤ)) (n : ℤ)).filter fun α ↦ l1Norm α ≤ n
 
 /-- The $\ell^1$-sphere $\{\alpha \in \mathbb{Z}^d : |\alpha|_1 = n\}$ as a `Finset`. -/
-def l1Sphere (d n : ℕ) : Finset (Fin d → ℤ) := (l1Ball d n).filter fun α ↦ l1Norm α = n
+@[expose] def l1Sphere (d n : ℕ) : Finset (Fin d → ℤ) := (l1Ball d n).filter fun α ↦ l1Norm α = n
 
 @[simp, grind =]
 theorem mem_l1Ball_iff {d n : ℕ} {α : Fin d → ℤ} : α ∈ l1Ball d n ↔ l1Norm α ≤ n := by
@@ -548,7 +551,7 @@ private lemma l1Sphere_disjoint {d : ℕ} {i j : ℕ} (hij : i ≠ j) :
 
 /-- The cardinality $N_d(n) = \#\{\alpha \in \mathbb{Z}^d : |\alpha|_1 = n\}$ of the
 $\ell^1$-sphere. -/
-def l1SphereCard (d n : ℕ) : ℕ := (l1Sphere d n).card
+@[expose] def l1SphereCard (d n : ℕ) : ℕ := (l1Sphere d n).card
 
 /-- Definitional unfolding of `l1SphereCard`. -/
 theorem l1SphereCard_def (d n : ℕ) : l1SphereCard d n = (l1Sphere d n).card := rfl
@@ -735,7 +738,7 @@ theorem nonneg_orthant_sphere_card_ne_l1SphereCard :
 
 /-- A real-valued function $f : \mathbb{T}^d \to \mathbb{R}$ is **$\ell^1$-invariant** if its
 Fourier coefficients depend only on the $\ell^1$-norm $|\alpha|_1$. -/
-def IsL1Invariant {d : ℕ} (f : Torus d → ℝ) : Prop :=
+@[expose] def IsL1Invariant {d : ℕ} (f : Torus d → ℝ) : Prop :=
   ∀ α β : Fin d → ℤ, l1Norm α = l1Norm β →
     torusFourierCoeffReal f α = torusFourierCoeffReal f β
 
@@ -747,7 +750,7 @@ theorem isL1Invariant_iff {d : ℕ} (f : Torus d → ℝ) :
 
 /-- The radial $\ell^1$-Fourier coefficient $\hat{f}_n$ of $f : \mathbb{T}^d \to \mathbb{R}$,
 evaluated at the canonical representative $(n, 0, \dots, 0)$ for $d \ge 1$. -/
-noncomputable def l1FourierCoeff {d : ℕ} (f : Torus d → ℝ) (n : ℕ) : ℂ :=
+@[expose] noncomputable def l1FourierCoeff {d : ℕ} (f : Torus d → ℝ) (n : ℕ) : ℂ :=
   if _ : d = 0 then if n = 0 then torusFourierCoeffReal f 0 else 0
   else torusFourierCoeffReal f (fun i ↦ if i.val = 0 then (n : ℤ) else 0)
 
@@ -784,7 +787,7 @@ theorem IsL1Invariant.l1FourierCoeff_im_eq_zero {d : ℕ} {f : Torus d → ℝ}
 
 /-- The $\ell^1$-shell trigonometric polynomial $E_n(\theta) = \sum_{|\alpha|_1 = n}
 e^{i \alpha \cdot \theta}$, which is real-valued by negation symmetry. -/
-noncomputable def l1ShellSum (d n : ℕ) (θ : Torus d) : ℝ :=
+@[expose] noncomputable def l1ShellSum (d n : ℕ) (θ : Torus d) : ℝ :=
   (∑ α ∈ l1Sphere d n, torusChar α θ).re
 
 /-- Definitional unfolding of `l1ShellSum`. -/
@@ -827,7 +830,7 @@ theorem abs_l1ShellSum_le (d n : ℕ) (θ : Torus d) :
 
 /-- The $\ell^1$-Dirichlet kernel $D_{n,d}(\theta) = \sum_{|\alpha|_1 \le n}
 e^{i \alpha \cdot \theta} = \sum_{k=0}^n E_k(\theta)$. -/
-noncomputable def l1DirichletKernel (d n : ℕ) (θ : Torus d) : ℝ :=
+@[expose] noncomputable def l1DirichletKernel (d n : ℕ) (θ : Torus d) : ℝ :=
   ∑ k ∈ Finset.range (n + 1), l1ShellSum d k θ
 
 /-- Definitional unfolding of `l1DirichletKernel`. -/
@@ -853,7 +856,7 @@ theorem l1ShellSum_eq_dirichlet_sub (d : ℕ) {n : ℕ} (hn : 1 ≤ n) (θ : Tor
 
 /-- The $\ell^1$-Fourier partial sum $S_n^{(1)} f(\theta) = \sum_{|\alpha|_1 \le n}
 \hat{f}_\alpha e^{i \alpha \cdot \theta}$. -/
-noncomputable def l1PartialSum (d n : ℕ) (f : Torus d → ℝ) (θ : Torus d) : ℂ :=
+@[expose] noncomputable def l1PartialSum (d n : ℕ) (f : Torus d → ℝ) (θ : Torus d) : ℂ :=
   ∑ α ∈ l1Ball d n, torusFourierCoeffReal f α * torusChar α θ
 
 /-- Definitional unfolding of `l1PartialSum`. -/
@@ -908,7 +911,7 @@ theorem IsL1Invariant.l1PartialSum_eq_sum_l1ShellSum {d : ℕ} (hd : 1 ≤ d) {f
 /-- Pointwise $\ell^1$-summability of $f : \mathbb{T}^d \to \mathbb{R}$ at
 $\theta \in \mathbb{T}^d$: the $\ell^1$-ball partial sums $S_n^{(1)} f(\theta)$ converge to
 $f(\theta)$ as $n \to \infty$. -/
-def IsL1SummableAt {d : ℕ} (f : Torus d → ℝ) (θ : Torus d) : Prop :=
+@[expose] def IsL1SummableAt {d : ℕ} (f : Torus d → ℝ) (θ : Torus d) : Prop :=
   Filter.Tendsto (fun n : ℕ ↦ l1PartialSum d n f θ) Filter.atTop (𝓝 (f θ : ℂ))
 
 /-- Definitional characterization of `IsL1SummableAt`. -/
@@ -997,7 +1000,7 @@ theorem isL1Invariant_l1ShellSum (d n : ℕ) : IsL1Invariant (l1ShellSum d n) :=
 
 /-- The $d$-dimensional product Poisson kernel
 $P_r(\theta) = \frac{(1 - r^2)^d}{\prod_{i=1}^d (1 - 2r\cos\theta_i + r^2)}$. -/
-noncomputable def poissonProd (d : ℕ) (r : ℝ) (θ : Torus d) : ℝ :=
+@[expose] noncomputable def poissonProd (d : ℕ) (r : ℝ) (θ : Torus d) : ℝ :=
   (1 - r ^ 2) ^ d / ∏ i : Fin d, (1 - 2 * r * cosCircle (θ i) + r ^ 2)
 
 /-- Definitional unfolding of `poissonProd`. -/

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wolfgang Woess, "Some old and basic facts
-   about random walks on groups", arXiv:2209.00319, https://arxiv.org/abs/2209.00319. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   about random walks on groups", arXiv:2209.00319v2, https://arxiv.org/abs/2209.00319v2. Original
+   paper copyright (c) 2022–2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import TauCeti.MeasureTheory.Group.TypeTags
 # Spectral Radius and Root Convergence of Random Walks on Groups
 
 This module formalizes Section 3 of Wolfgang Woess's
-note on random walks on countable discrete groups (`arXiv:2209.00319`):
+note on random walks on countable discrete groups (`arXiv:2209.00319v2`):
 * the walk spectral radius `walkSpectralRadius μ = (multiplicativeWalk μ).spectralRadius 1`, its
   bounds in `[0, 1]`, positivity and state-independence for irreducible walks, and its
   `\limsup_{n \to \infty} \mu^{(n)}(x)^{1/n}` characterization for all group elements `x`;
@@ -28,6 +28,8 @@ note on random walks on countable discrete groups (`arXiv:2209.00319`):
   `((mconvolutionPower μ n) {1}).toReal ≤ (walkSpectralRadius μ) ^ n` for all `n`), and eventual
   strict inequality `((mconvolutionPower μ n) {1}).toReal < (walkSpectralRadius μ) ^ n` on
   nontrivial groups;
+* a formal trivial-group counterexample (`counterexample_lem_roots_trivial_group`) showing the
+  strict-inequality conclusion fails on `Multiplicative Unit` and thus requires `[Nontrivial Γ]`;
 * a concrete nontrivial witness (`exists_nontrivial_lazyWalkInt_lem_roots`) given by the lazy
   nearest-neighbor random walk on `Multiplicative ℤ`.
 
@@ -46,17 +48,18 @@ note on random walks on countable discrete groups (`arXiv:2209.00319`):
   `Papers.arxiv_2209_00319.exists_ne_one_mem_atomSupport_of_nontrivial`,
   `IsAperiodicWalk.eventually_mconvolutionPower_one_lt_walkSpectralRadius_pow`,
   `Papers.arxiv_2209_00319.lem_roots`.
-* `Papers.arxiv_2209_00319.exists_nontrivial_lazyWalkInt_lem_roots`.
+* `Papers.arxiv_2209_00319.counterexample_lem_roots_trivial_group`,
+  `Papers.arxiv_2209_00319.exists_nontrivial_lazyWalkInt_lem_roots`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2209.00319`):
-  * Section 3: spectral radius `\rho(\mu)` (`walkSpectralRadius`),
+* `RWold-2026-02-02.tex` (`arXiv:2209.00319v2`):
+  * Section 3 (`RWold-2026-02-02.tex:355-370`): spectral radius `\rho(\mu)` (`walkSpectralRadius`),
     bounds in `[0, 1]` (`walkSpectralRadius_nonneg`, `walkSpectralRadius_le_one`), positivity and
     state-independence (`walkSpectralRadius_pos`, `walkSpectralRadius_eq_spectralRadius`), and
     the `\limsup` formula (`walkSpectralRadius_eq_limsup`).
-  * Lemma: `n`-th root convergence at every group element
-    (`IsAperiodicWalk.tendsto_mconvolutionPower_rpow`), convergence from below at `1`
+  * Section 3 Lemma (`RWold-2026-02-02.tex:373-411`): `n`-th root convergence at every group
+    element (`IsAperiodicWalk.tendsto_mconvolutionPower_rpow`), convergence from below at `1`
     (`IsAperiodicWalk.mconvolutionPower_one_rpow_le`,
     `IsAperiodicWalk.mconvolutionPower_one_le_walkSpectralRadius_pow`), existence of a non-identity
     support element (`exists_ne_one_mem_atomSupport_of_nontrivial`), eventual strict inequality at
@@ -66,7 +69,17 @@ note on random walks on countable discrete groups (`arXiv:2209.00319`):
 
 ## Formalization Notes
 
-None.
+* `lem_roots` and `IsAperiodicWalk.eventually_mconvolutionPower_one_lt_walkSpectralRadius_pow`
+  make the implicit `[Nontrivial Γ]` hypothesis explicit: part (3) of the Section 3 Lemma fails on
+  the trivial group (`counterexample_lem_roots_trivial_group`), while parts (1)–(2) hold without
+  `[Nontrivial Γ]`.
+* The spectral-radius properties (`walkSpectralRadius_eq_spectralRadius`, `walkSpectralRadius_pos`,
+  `walkSpectralRadius_eq_limsup`) and parts (1)–(2) of the Section 3 Lemma
+  (`IsAperiodicWalk.tendsto_mconvolutionPower_rpow`,
+  `IsAperiodicWalk.mconvolutionPower_one_rpow_le`,
+  `IsAperiodicWalk.mconvolutionPower_one_le_walkSpectralRadius_pow`) reduce `multiplicativeWalk μ`
+  to the general Markov-chain spectral radius and aperiodic Fekete convergence theorems proved
+  under standard Lean axioms in `PaperLib.Probability.MarkovChain.SpectralRadius`.
 -/
 
 public section
@@ -318,9 +331,64 @@ theorem lem_roots {μ : Measure Γ} [IsProbabilityMeasure μ] [Nontrivial Γ]
 
 end RootsLemma
 
-/-! ### Concrete nontrivial witness -/
+/-! ### Trivial-group counterexample and concrete nontrivial witness -/
 
 section Witness
+
+/-- Literal-claim counterexample for the Section 3 Lemma (`RWold-2026-02-02.tex:373-382`) on the
+trivial one-element group `Multiplicative Unit`: `μ = Measure.dirac 1` is an irreducible,
+aperiodic probability measure with `walkSpectralRadius μ = 1`, yet
+`((mconvolutionPower μ n) {1}).toReal = (walkSpectralRadius μ) ^ n` for all `n : ℕ`, so the
+strict inequality `μ^{(n)}(1) < ρ(μ)^n` fails for every `n`. Thus the `[Nontrivial Γ]`
+hypothesis in `lem_roots` is mathematically necessary. -/
+theorem counterexample_lem_roots_trivial_group :
+    ∃ (μ : Measure (Multiplicative Unit)),
+      IsProbabilityMeasure μ ∧
+      IsIrreducibleWalk μ ∧
+      IsAperiodicWalk μ ∧
+      walkSpectralRadius μ = 1 ∧
+      (∀ n : ℕ, ((mconvolutionPower μ n) {1}).toReal = (walkSpectralRadius μ) ^ n) ∧
+      ¬ ∃ k₀ : ℕ, ∀ n ≥ k₀, ((mconvolutionPower μ n) {1}).toReal < (walkSpectralRadius μ) ^ n := by
+  let _ : MeasurableSpace Unit := ⊤
+  have _ : DiscreteMeasurableSpace Unit := ⟨fun _ ↦ trivial⟩
+  have _ : MeasurableSingletonClass (Multiplicative Unit) :=
+    inferInstanceAs (MeasurableSingletonClass Unit)
+  have _ : MeasurableMul₂ (Multiplicative Unit) := ⟨.of_discrete⟩
+  let μ : Measure (Multiplicative Unit) := Measure.dirac 1
+  have hprob : IsProbabilityMeasure μ := by
+    dsimp [μ]
+    infer_instance
+  have hirr : IsIrreducibleWalk μ := by
+    rw [isIrreducibleWalk_iff]
+    intro x
+    refine ⟨1, one_pos, ?_⟩
+    have hx : x = 1 := Subsingleton.elim x 1
+    rw [pow_one, hx, mem_atomSupport_iff]
+    simp [μ]
+  have ha : IsAperiodicWalk μ := by
+    rw [isAperiodicWalk_def]
+    have hret : 1 ∈ walkReturnTimes μ := by
+      refine mem_walkReturnTimes.mpr ⟨one_pos, ?_⟩
+      rw [mconvolutionPower_one]
+      simp [μ]
+    exact Nat.dvd_one.mp (walkPeriod_dvd_of_mem_walkReturnTimes hret)
+  have hpow : ∀ n : ℕ, ((mconvolutionPower μ n) {1}).toReal = 1 := fun n ↦ by
+    rw [show μ = Measure.dirac (1 : Multiplicative Unit) from rfl, mconvolutionPower_dirac,
+      one_pow]
+    simp
+  have hrho : walkSpectralRadius μ = 1 := by
+    have ht := ha.tendsto_mconvolutionPower_rpow hirr 1
+    have hev : (fun n : ℕ ↦ (((mconvolutionPower μ n) {1}).toReal) ^ (n : ℝ)⁻¹) =ᶠ[atTop]
+        fun _ ↦ (1 : ℝ) := by
+      filter_upwards [eventually_ge_atTop 1] with n _
+      rw [hpow n, Real.one_rpow]
+    exact (tendsto_const_nhds_iff.mp (ht.congr' hev)).symm
+  refine ⟨μ, hprob, hirr, ha, hrho, fun n ↦ ?_, ?_⟩
+  · rw [hpow n, hrho, one_pow]
+  · rintro ⟨k₀, hk₀⟩
+    have hlt := hk₀ k₀ le_rfl
+    rw [hpow k₀, hrho, one_pow] at hlt
+    exact lt_irrefl 1 hlt
 
 /-- Concrete nontrivial witness: the lazy nearest-neighbor walk on `Multiplicative ℤ` with step law
 `(1 / 2) • δ₁ + (1 / 4) • δ_{ofAdd 1} + (1 / 4) • δ_{ofAdd (-1)}` is an irreducible, aperiodic

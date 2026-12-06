@@ -60,8 +60,10 @@ and clause complement indicators (and their higher-order Hadamard products).
   `bias1_firstOrder_matrixApprox`, `card_fourierSupport_firstOrder_matrixApprox_le`:
   explicit expansion `ω̂ = a₀ 1 + ∑ a_j k_{j-1}` (`main.tex:157`), its Fourier spectrum,
   degree-1 bit bias, and sparsity bound `≤ 1 + M 2^k`.
-- `firstOrder_unitRHSApprox_eq_smul`, `plancherelUnitRHSApprox_eq_pow_smul`: positive-scale
-  proportionality justifying the heuristic `1ᵀ ω = 1` and Plancherel normalization (`main.tex:141`).
+- `firstOrder_unitRHSApprox_eq_smul`, `pairOrder_unitRHSApprox_eq_smul`,
+  `unitRHSApprox_eq_colProj_of_basis`, `plancherelUnitRHSApprox_eq_pow_smul`: positive-scale
+  proportionality justifying the heuristic `1ᵀ ω = 1`, Plancherel normalization, and
+  rank-independent basis equivalence (`main.tex:141, 162, 186`).
 - `colSubspace_pairOrderCols_mono`, `colProj_error_antitone`: monotonic `ℓ₂`-error reduction and
   overlap increase under column refinement (`main.tex:162, 186`).
 - `oracleFn_eq_alternating_sum_clauseProd`, `fullOrder_colProj_eq_oracleFn`: exact convergence
@@ -82,6 +84,7 @@ variable {ι J : Type*}
 
 /-- Design matrix `A` with rows indexed by spin configurations `ι → Bool` and columns given
 by `cols : J → (ι → Bool) → ℝ` (`main.tex:134-141`). -/
+@[nolint defsWithUnderscore]
 def colMatrix (cols : J → (ι → Bool) → ℝ) : Matrix (ι → Bool) J ℝ :=
   Matrix.of fun s j ↦ cols j s
 
@@ -91,6 +94,7 @@ theorem colMatrix_apply (cols : J → (ι → Bool) → ℝ) (s : ι → Bool) (
   rfl
 
 /-- Column subspace `col(A) ⊆ EuclideanSpace ℝ (ι → Bool)` spanned by `cols`. -/
+@[nolint defsWithUnderscore]
 def colSubspace (cols : J → (ι → Bool) → ℝ) : Submodule ℝ (EuclideanSpace ℝ (ι → Bool)) :=
   Submodule.span ℝ (Set.range fun j : J ↦ WithLp.toLp 2 (cols j))
 
@@ -130,6 +134,7 @@ theorem inner_toLp_eq_sum (f g : (ι → Bool) → ℝ) :
 /-- Orthogonal projection of `target` onto `colSubspace cols` in `EuclideanSpace ℝ (ι → Bool)`.
 This agrees with `matrixApprox cols target` whenever `cols` is linearly independent and remains
 well-defined even when columns are linearly dependent. -/
+@[nolint defsWithUnderscore]
 noncomputable def colProj (cols : J → (ι → Bool) → ℝ) (target : (ι → Bool) → ℝ) :
     (ι → Bool) → ℝ :=
   WithLp.ofLp ((colSubspace cols).starProjection (WithLp.toLp 2 target))
@@ -158,6 +163,7 @@ theorem colMatrix_transpose_mulVec_apply (cols : J → (ι → Bool) → ℝ)
 
 /-- Normalized Fourier (Plancherel) Gram matrix `G_{ij} = ∑_S (cols i)̂(S) (cols j)̂(S)`
 from `main.tex:154`. -/
+@[nolint defsWithUnderscore]
 noncomputable def plancherelGram (cols : J → (ι → Bool) → ℝ) : Matrix J J ℝ :=
   Matrix.of fun i j ↦ ∑ S : Finset ι, fourierCoeff (cols i) S * fourierCoeff (cols j) S
 
@@ -331,22 +337,26 @@ variable {ι J : Type*} [Fintype ι] [DecidableEq ι] [Fintype J] [DecidableEq J
 
 /-- Explicit normal-equation matrix approximation `A (Aᵀ A)⁻¹ Aᵀ target` from
 `main.tex:137` (`eq:approximation`). -/
+@[nolint defsWithUnderscore]
 noncomputable def matrixApprox (cols : J → (ι → Bool) → ℝ) (target : (ι → Bool) → ℝ) :
     (ι → Bool) → ℝ :=
   colMatrix cols *ᵥ (((colMatrix cols)ᵀ * colMatrix cols)⁻¹ *ᵥ ((colMatrix cols)ᵀ *ᵥ target))
 
 /-- Normal-equation weights `(Aᵀ A)⁻¹ e_{j₀}` for the precomputed unit RHS `[1, 0, …, 0]ᵀ`
 (`main.tex:150, 159`). -/
+@[nolint defsWithUnderscore]
 noncomputable def unitRHSWeights (cols : J → (ι → Bool) → ℝ) (j₀ : J) : J → ℝ :=
   ((colMatrix cols)ᵀ * colMatrix cols)⁻¹ *ᵥ Pi.single j₀ 1
 
 /-- Approximation `A (Aᵀ A)⁻¹ e_{j₀}` computed from the unit RHS `[1, 0, …, 0]ᵀ`
 (`main.tex:150-159`). -/
+@[nolint defsWithUnderscore]
 noncomputable def unitRHSApprox (cols : J → (ι → Bool) → ℝ) (j₀ : J) : (ι → Bool) → ℝ :=
   colMatrix cols *ᵥ unitRHSWeights cols j₀
 
 /-- Approximation `A G⁻¹ e_{j₀}` computed using the normalized Plancherel Gram matrix `G`
 (`main.tex:154-159`). -/
+@[nolint defsWithUnderscore]
 noncomputable def plancherelUnitRHSApprox (cols : J → (ι → Bool) → ℝ) (j₀ : J) :
     (ι → Bool) → ℝ :=
   colMatrix cols *ᵥ ((plancherelGram cols)⁻¹ *ᵥ Pi.single j₀ 1)
@@ -604,6 +614,75 @@ theorem firstOrder_unitRHSApprox_eq_smul {k : ℕ} {φ : CNF ι}
       div_eq_inv_mul]
   refine ⟨?_, hproj⟩
   rw [hproj, hsmul, colProj_smul, matrixApprox_eq_colProj hli]
+
+/-- **Second-order unit-RHS proportionality** (`main.tex:141, 162, 186-187`):
+for a satisfiable proper `k`-CNF formula and pair set `pairs` with linearly independent
+`pairOrderCols k φ pairs`, the unit-RHS normal-equation approximation equals
+`N_sat⁻¹ • ω̃` and coincides with `colProj (pairOrderCols k φ pairs) (oraclePMF k φ)`. -/
+theorem pairOrder_unitRHSApprox_eq_smul {k : ℕ} {φ : CNF ι}
+    (hφ : IsProperKCNF k φ) (hsat : φ.Satisfiable)
+    (pairs : Finset (Fin φ.length × Fin φ.length))
+    (hli : LinearIndependent ℝ (pairOrderCols k φ pairs)) :
+    unitRHSApprox (pairOrderCols k φ pairs) (Sum.inl 0) =
+        (((solutionSet φ).card : ℝ)⁻¹) •
+          matrixApprox (pairOrderCols k φ pairs) (oracleFn k φ) ∧
+      unitRHSApprox (pairOrderCols k φ pairs) (Sum.inl 0) =
+        colProj (pairOrderCols k φ pairs) (oraclePMF k φ) := by
+  have hpmf : unitRHSApprox (pairOrderCols k φ pairs) (Sum.inl 0) =
+      matrixApprox (pairOrderCols k φ pairs) (oraclePMF k φ) := by
+    unfold unitRHSApprox unitRHSWeights matrixApprox
+    rw [pairOrderMatrix_transpose_mulVec_oraclePMF hφ hsat pairs]
+  have hproj : unitRHSApprox (pairOrderCols k φ pairs) (Sum.inl 0) =
+      colProj (pairOrderCols k φ pairs) (oraclePMF k φ) := by
+    rw [hpmf, matrixApprox_eq_colProj hli]
+  have hsmul : oraclePMF k φ = (((solutionSet φ).card : ℝ)⁻¹) • oracleFn k φ := by
+    funext s
+    rw [oraclePMF_apply, sum_oracleFn_eq_card_solutionSet hφ, Pi.smul_apply, smul_eq_mul,
+      div_eq_inv_mul]
+  refine ⟨?_, hproj⟩
+  rw [hproj, hsmul, colProj_smul, matrixApprox_eq_colProj hli]
+
+/-- **Rank-independent basis equivalence** (`main.tex:137, 150, 186`):
+whenever duplicate or conflicting pairs in `pairOrderCols k φ pairs` make `Aᵀ A` singular,
+`colProj (pairOrderCols k φ pairs) (oraclePMF k φ)` still agrees identically with
+`unitRHSApprox cols' j₀` for any linearly independent basis `cols'` spanning the same column
+subspace whose `j₀`-th column is `1` and whose remaining columns are orthogonal to `oracleFn`. -/
+theorem unitRHSApprox_eq_colProj_of_basis {k : ℕ} {φ : CNF ι}
+    (hφ : IsProperKCNF k φ) (hsat : φ.Satisfiable)
+    (pairs : Finset (Fin φ.length × Fin φ.length))
+    {J' : Type*} [Fintype J'] [DecidableEq J']
+    (cols' : J' → (ι → Bool) → ℝ) (j₀ : J')
+    (hli : LinearIndependent ℝ cols')
+    (hspan : colSubspace cols' = colSubspace (pairOrderCols k φ pairs))
+    (hj₀ : cols' j₀ = fun _ ↦ 1)
+    (horth : ∀ j ≠ j₀, ∑ s : ι → Bool, cols' j s * oracleFn k φ s = 0) :
+    unitRHSApprox cols' j₀ = colProj (pairOrderCols k φ pairs) (oraclePMF k φ) := by
+  have hpmf : oraclePMF k φ = (((solutionSet φ).card : ℝ)⁻¹) • oracleFn k φ := by
+    funext s
+    rw [oraclePMF_apply, sum_oracleFn_eq_card_solutionSet hφ, Pi.smul_apply, smul_eq_mul,
+      div_eq_inv_mul]
+  have hrhs : (colMatrix cols')ᵀ *ᵥ oraclePMF k φ = Pi.single j₀ 1 := by
+    ext j
+    rw [colMatrix_transpose_mulVec_apply]
+    by_cases hj : j = j₀
+    · subst hj
+      simp only [hj₀, one_mul, Pi.single_eq_same]
+      exact sum_oraclePMF_eq_one hφ hsat
+    · simp only [Pi.single_eq_of_ne hj, hpmf, Pi.smul_apply, smul_eq_mul]
+      calc
+        ∑ s : ι → Bool, cols' j s * (((solutionSet φ).card : ℝ)⁻¹ * oracleFn k φ s)
+          = ((solutionSet φ).card : ℝ)⁻¹ * ∑ s : ι → Bool, cols' j s * oracleFn k φ s := by
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun s _ ↦ by ring
+        _ = 0 := by rw [horth j hj, mul_zero]
+  have hunit : unitRHSApprox cols' j₀ = colProj cols' (oraclePMF k φ) := by
+    have hma : unitRHSApprox cols' j₀ = matrixApprox cols' (oraclePMF k φ) := by
+      unfold unitRHSApprox unitRHSWeights matrixApprox
+      rw [hrhs]
+    rw [hma, matrixApprox_eq_colProj hli]
+  rw [hunit]
+  funext s
+  simp only [colProj, hspan]
 
 /-- Adding second-order pairs monotonically enlarges the approximation column subspace
 (`main.tex:186-188`). -/

@@ -45,7 +45,7 @@ inverter-based power grids (`arXiv:2209.06760v1`, `Body.tex` lines 251–254 and
   unit-bounded mode losses, and scaled upper bound for general nonnegative diagonal-zero losses.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Set TauCeti.Probability
 open scoped ENNReal NNReal
@@ -69,8 +69,7 @@ theorem binaryModeJointMeasure_def {Y : Type*} [MeasurableSpace Y]
     (ph pf : ℝ) (μh μf : Measure Y) :
     binaryModeJointMeasure ph pf μh μf =
       ENNReal.ofReal ph • (Measure.dirac true).prod μh +
-        ENNReal.ofReal pf • (Measure.dirac false).prod μf :=
-  rfl
+        ENNReal.ofReal pf • (Measure.dirac false).prod μf := by rfl
 
 /-- When `0 ≤ ph`, `0 ≤ pf`, `ph + pf = 1`, and `μh, μf` are probability measures,
 `binaryModeJointMeasure ph pf μh μf` is a probability measure on `Bool × Y`. -/
@@ -133,7 +132,7 @@ noncomputable def detectionObjective {Y : Type*} [MeasurableSpace Y]
 theorem detectionObjective_def {Y : Type*} [MeasurableSpace Y]
     (ph pf : ℝ) (μh μf : Measure Y) (loss : Bool → Bool → ℝ) (κHat : Y → Bool) :
     detectionObjective ph pf μh μf loss κHat =
-      ∫ ω, loss ω.1 (κHat ω.2) ∂binaryModeJointMeasure ph pf μh μf :=
+      ∫ ω, loss ω.1 (κHat ω.2) ∂binaryModeJointMeasure ph pf μh μf := by
   rfl
 
 private lemma measurable_loss_comp {Y : Type*} [MeasurableSpace Y]
@@ -186,7 +185,7 @@ theorem bayesModePosterior_def {Y : Type*} (ph pf : ℝ) (fh ff : Y → ℝ) (i 
     bayesModePosterior ph pf fh ff i y =
       (let wh := ph * fh y
        let wf := pf * ff y
-       if wh + wf = 0 then (if i then ph else pf) else (if i then wh else wf) / (wh + wf)) :=
+       if wh + wf = 0 then (if i then ph else pf) else (if i then wh else wf) / (wh + wf)) := by
   rfl
 
 /-- Evaluation of `bayesModePosterior` when the marginal density `ph * fh y + pf * ff y` is
@@ -217,7 +216,7 @@ noncomputable def mapModeDetector {Y : Type*} (ph pf : ℝ) (fh ff : Y → ℝ) 
 /-- Definitional unfolding of `mapModeDetector`. -/
 theorem mapModeDetector_def {Y : Type*} (ph pf : ℝ) (fh ff : Y → ℝ) (y : Y) :
     mapModeDetector ph pf fh ff y =
-      (by classical exact decide (pf * ff y ≤ ph * fh y)) :=
+      (by classical exact decide (pf * ff y ≤ ph * fh y)) := by
   rfl
 
 /-- `mapModeDetector` selects `true` if and only if `pf * ff y ≤ ph * fh y`. -/
@@ -544,5 +543,8 @@ theorem detectionObjective_mapModeDetector_le_mul_hellingerAffinity {Y : Type*}
       (mul_assoc _ _ _).symm
 
 end BinaryModeDetection
+
+attribute [nolint defsWithUnderscore]
+  binaryModeJointMeasure detectionObjective bayesModePosterior mapModeDetector
 
 end Papers.arxiv_2209_06760

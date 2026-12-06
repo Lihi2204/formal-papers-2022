@@ -10,8 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2207_12874.SumsetTools
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Fin
 
+import Papers.arxiv_2207_12874.SumsetTools
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Positivity
@@ -19,7 +23,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Arithmetic Progressions in Integer Sumsets
 
-This module proves the integer sumset arithmetic progression lemma (`\ref{lem: sums of sets}`) from
+This module proves the integer sumset arithmetic progression lemma (Lemma 2.12) from
 Section 2.4 ("Progressions in sumsets") of Eoin Long and Laurențiu Ploscaru
 (`main.tex`, `arXiv:2207.12874v2`).
 
@@ -38,7 +42,7 @@ progression `{a + j * d | 0 ≤ j ≤ B * M ^ 2}` of common difference `1 ≤ d 
 ## Source correspondence
 
 Corresponds to `main.tex`, Section 2.4 ("Progressions in sumsets",
-lines 361–434, `arXiv:2207.12874v2`), Lemma `\label{lem: sums of sets}`.
+lines 361–434, `arXiv:2207.12874v2`), Lemma 2.12.
 
 ## Formalization notes
 
@@ -338,7 +342,7 @@ private lemma lift_arithProg_of_mod {K m d L : ℕ} {J₀ J₁ J₂ : Finset (Fi
 
 end SumsetHelpers
 
-/-! ### 2. Arithmetic Progressions in Sumsets (`\ref{lem: sums of sets}`) -/
+/-! ### 2. Arithmetic Progressions in Sumsets (Lemma 2.12) -/
 
 section MainSumsetLemma
 

@@ -44,7 +44,7 @@ beyond using stochastic geometry* (`arXiv:2202.10363v1`), under standard Lean ax
 ## Source correspondence (`arXiv:2202.10363v1`)
 
 - `Content/Characterization.tex` (`sec:InterfCharact`): large-`h` Gaussian CLT, `eq:MixtureDist`,
-  `eq:WeightGaussian`, `eq:Weight`, `eq:DecomposableCF`, `S_i(ω)`, and `ω̄` (`Fig. 12`
+  `eq:WeightGaussian`, `eq:Weight`, `eq:DecomposableCF`, `S_i(ω)`, and `ω̄` (`Fig. 8`
   `Charac_Point.eps.png`).
 
 ## Formalization Notes
@@ -56,7 +56,7 @@ beyond using stochastic geometry* (`arXiv:2202.10363v1`), under standard Lean ax
   `ω = 0` because `S_2(ω)` is real and `S_3(ω)` is purely imaginary; the intended magnitude balance
   `‖S_2(ω)‖ = ‖S_3(ω)‖ / β̄²` uniquely yields `ω̄ = 3(3 - α)/(2 - α) · h^{2b} · G_avg^{(2)} /
   G_avg^{(3)}` (`norm_xiSeriesTerm_two_eq_three_iff_omegaBar`). Moreover, `Characterization.tex:55`
-  prints `h = {2, 5, 10, 100}m` for `ω̄ = {32, 355, 13070, 858160}`, whereas Fig. 12 uses `h = 20m`
+  prints `h = {2, 5, 10, 100}m` for `ω̄ = {32, 355, 13070, 858160}`, whereas Fig. 8 uses `h = 20m`
   (`ω̄ ≈ 13124`, vs `< 2200` at `h = 10m`; `erratum_omegaBar_h10_vs_h20`).
 -/
 
@@ -304,8 +304,8 @@ private lemma norm_exp_sub_exp_le_of_re_le_zero {A B : ℂ} (hA : A.re ≤ 0) (h
 characteristic function against `gaussianReal μ_h σ_h²` (`Characterization.tex:15`). -/
 theorem norm_charFun_ucaSectored_sub_gaussianReal_le {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {M_ppp : Ω → Measure (ℂ × ℝ)} {K : ℕ} (hK : 0 < K)
-    {lam b h βSq : ℝ} (hlam : 0 ≤ lam) (hb : 1 < b) (hh : h ≠ 0) (hβ : 0 < βSq)
-    {Gc : Fin K → ℝ} (hG_ne : ∀ k, Gc k ≠ 0)
+    {lam b h βSq : ℝ} (hlam : 0 ≤ lam) (hb : 1 < b) (hh : h ≠ 0) (hβ : 0 ≤ βSq)
+    {Gc : Fin K → ℝ}
     (hP : IsPoissonRandomMeasure P M_ppp (planarMarkedIntensity lam (Measure.dirac βSq)))
     (ω : ℝ) :
     let μh := meanLosInterferenceUCA lam b h βSq (sectoredMeanPowerGain Gc 1)
@@ -325,7 +325,7 @@ theorem norm_charFun_ucaSectored_sub_gaussianReal_le {Ω : Type*} [MeasurableSpa
   let B : ℂ := (ω : ℂ) * (μh : ℂ) * Complex.I - ((v : ℝ) : ℂ) * (ω : ℂ) ^ 2 / 2
   have hcf_I : MeasureTheory.charFun (P.map (losInterference M_ppp b h (sectorArrayGain Gc) ⊤)) ω =
       Complex.exp A :=
-    charFun_losInterference_ucaSectored_eq_exp_xiSeries hK hlam hb hh hβ hG_ne hP ω
+    charFun_losInterference_ucaSectored_eq_exp_xiSeries hK hlam hb hh hβ hP ω
   have hcf_G : MeasureTheory.charFun (ProbabilityTheory.gaussianReal μh v) ω = Complex.exp B :=
     ProbabilityTheory.charFun_gaussianReal ω
   have hA_re : A.re ≤ 0 := by
@@ -353,7 +353,7 @@ theorem norm_charFun_ucaSectored_sub_gaussianReal_le {Ω : Type*} [MeasurableSpa
     ring
   rw [hcf_I, hcf_G]
   exact (norm_exp_sub_exp_le_of_re_le_zero hA_re hB_re).trans
-    (h_sub_eq ▸ norm_xiCubicTail_le hK hlam hb hh hβ.le Gc ω)
+    (h_sub_eq ▸ norm_xiCubicTail_le hK hlam hb hh hβ Gc ω)
 
 private lemma charFun_map_sub_div {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : Ω → ℝ} (_hX : Measurable X) (a s t : ℝ) :
@@ -423,7 +423,7 @@ theorem tendsto_charFun_standardized_ucaSectored_atTop {Ω : Type*} [MeasurableS
     have hσ_sq : σh ^ 2 = σSq := Real.sq_sqrt hσSq_pos.le
     rw [charFun_map_sub_div (measurable_losInterference hP.measurable b h
       (measurable_sectorArrayGain Gc) ⊤) μh σh ω,
-      charFun_losInterference_ucaSectored_eq_exp_xiSeries hK hlam.le hb hh.ne' hβ hG_ne hP
+      charFun_losInterference_ucaSectored_eq_exp_xiSeries hK hlam.le hb hh.ne' hβ.le hP
         (ω / σh),
       ← Complex.exp_add, scaled_xiSeries_eq_scaled_xiPrimeSeries_add_mean lam hb hh.ne' Gc (ω / σh),
       scaled_xiPrimeSeries_eq_var_add_tail hb hh.ne' Gc (ω / σh)]
@@ -726,7 +726,7 @@ private lemma summable_and_sum_tsum_eq {ι : Type*} (s : Finset ι) {f : ι → 
 
 /-- Exact identification showing `xiSeries b⁻¹ b h βSq Gc ω` is the `tsum` of
 `xiSeriesTerm (i + 1) b⁻¹ b h βSq (sectoredMeanPowerGain Gc (i + 1)) ω`. -/
-theorem xiSeries_eq_tsum_xiSeriesTerm {K : ℕ} (_hK : 0 < K) {b h βSq : ℝ} (hb : 1 < b)
+theorem xiSeries_eq_tsum_xiSeriesTerm {K : ℕ} {b h βSq : ℝ} (hb : 1 < b)
     (hh : h ≠ 0) (Gc : Fin K → ℝ) (ω : ℝ) :
     xiSeries b⁻¹ b h βSq Gc ω =
       ∑' i : ℕ, xiSeriesTerm (i + 1) b⁻¹ b h βSq (sectoredMeanPowerGain Gc (i + 1)) ω := by
@@ -872,7 +872,7 @@ theorem erratum_crossover_complex_eq_only_zero {b h βSq G2 G3 : ℝ} (hb : 1 < 
     simp [xiSeriesTerm_def]
 
 /-- Sharp crossover frequency `ω̄ = 3(3 - α)/(2 - α) · (h²)^b · (G_avg^{(2)} / G_avg^{(3)})`
-(`Characterization.tex:55`, Fig. 12). -/
+(`Characterization.tex:55`, Fig. 8). -/
 def omegaBar (α b h G2 G3 : ℝ) : ℝ :=
   3 * (3 - α) / (2 - α) * (h ^ 2) ^ b * (G2 / G3)
 
@@ -944,10 +944,10 @@ theorem norm_xiSeriesTerm_two_eq_three_iff_omegaBar {b h βSq G2 G3 : ℝ} (hb :
     field_simp [hpow_ne, hhb_ne, h2α.ne', h3α.ne', hG3.ne', hβ.ne', hω.ne', hb0, hb2, hb3]
     norm_num
 
-/-- Erratum (`Characterization.tex:55` vs Fig. 12 `Charac_Point.eps.png`): for `b = 1.3`
+/-- Erratum (`Characterization.tex:55` vs Fig. 8 `Charac_Point.eps.png`): for `b = 1.3`
 (`α = 10/13`) and unit point gain `G2 = G3 = 1`, the text prints `h = {2, 5, 10, 100}m` for
 `ω̄ = {32, 355, 13070, 858160}`; at `h = 10`, `ω̄ < 2200` (contradicting `13070`), whereas at
-Fig. 12's `h = 20`, `13050 < ω̄`. -/
+Fig. 8's `h = 20`, `13050 < ω̄`. -/
 theorem erratum_omegaBar_h10_vs_h20 :
     omegaBar (10 / 13) (13 / 10) 10 1 1 < 2200 ∧
       13050 < omegaBar (10 / 13) (13 / 10) 20 1 1 := by

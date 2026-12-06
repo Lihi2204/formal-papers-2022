@@ -74,18 +74,18 @@ standard Lean axioms in Izuchukwu, Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`
 ## Source correspondence
 
 Anchored to `IRST.tex` (`arXiv:2208.06871v4`):
-- `\label{AL1}`, `\eqref{a1}`, `\eqref{a11}` (lines 199–212): `anchoredFRBState`,
+- Algorithm 3.2 and Eqs. (3.1)-(3.2) (`IRST.tex:199-212`): `anchoredFRBState`,
   `anchoredFRBState_def`, `anchoredFRBState_zero`, `anchoredFRBState_succ`, `anchoredFRBSeq`,
   `anchoredFRBSeq_def`, `anchoredFRBSeq_zero`, `anchoredFRBSeq_one`, `anchoredFRBSeq_add_two`,
   `anchoredFRBSeq_succ_of_one_le`, `anchoredFRBStep`, `anchoredFRBStep_def`,
   `anchoredFRBStep_zero`, `anchoredFRBStep_one`, `anchoredFRBStep_add_two`,
   `anchoredFRBStep_succ_of_one_le`.
-- `\label{VSS}` (lines 218–221): `anchoredFRBStep_pos`, `exists_tendsto_anchoredFRBStep`,
+- Remark 3.3 (`IRST.tex:218-221`): `anchoredFRBStep_pos`, `exists_tendsto_anchoredFRBStep`,
   `tendsto_div_anchoredFRBStep_one`.
-- `\label{AS1}`, `\label{lem1}` (lines 187–194, 227–302): `isBounded_range_anchoredFRBSeq`,
+- Assumption 3.1 and Lemma 3.4 (`IRST.tex:187-194, 227-302`): `isBounded_range_anchoredFRBSeq`,
   `isBounded_range_anchoredFRBSeq_of_mem_Ioo`.
-- `\label{THM1}` (lines 306–384): `tendsto_anchoredFRBSeq`, `tendsto_anchoredFRBSeq_of_mem_Ioo`.
-- `\label{Se5}` stopping criterion (lines 890, 935, 1015):
+- Theorem 3.5 (`IRST.tex:306-384`): `tendsto_anchoredFRBSeq`, `tendsto_anchoredFRBSeq_of_mem_Ioo`.
+- Section 6 stopping criterion (`IRST.tex:890, 935, 1015`):
   `half_norm_sub_resolvent_forward_sq_eq_zero_iff`,
   `half_norm_sub_resolvent_one_forward_sq_eq_zero_iff`.
 

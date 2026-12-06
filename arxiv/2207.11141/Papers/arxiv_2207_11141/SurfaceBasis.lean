@@ -64,9 +64,8 @@ Jacobian norms, and the exact Jacobian supremum norms over `[0, 1]²`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.11141v2`,
-  , , eqs. (5.8a)–(5.8c) and
-  (5.9), lines 1026–1053).
+* `main.tex` (`arXiv:2207.11141v2`, Section 5.2,
+  eqs. (5.8a)–(5.8c) and (5.9), lines 1026–1053).
 
 ## Formalization notes
 

@@ -17,7 +17,6 @@ public import PaperLib.AlgebraicTopology.PersistentHomology.OneDimSublevel.Local
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Topology.Connected.Basic
-public import Papers.arxiv_2205_14390.Defs
 public import Papers.arxiv_2205_14390.NoiselessEstimation
 public import Papers.arxiv_2205_14390.OdometryAndSampling
 
@@ -27,9 +26,8 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Order.Interval.Set.Infinite
 import Mathlib.Topology.Order.Compact
+import Papers.arxiv_2205_14390.Defs
 import Papers.arxiv_2205_14390.ErrataCounterexamples
-
-import all PaperLib.AlgebraicTopology.PersistentHomology.OneDimSublevel.LocalMinPairing
 
 /-!
 # Odometry Errata Counterexamples (`arXiv:2205.14390v1`)
@@ -49,7 +47,7 @@ under standard Lean axioms:
   `W t = max (-9 / 10) (f (γ t)) - f (γ t)` (`|W t| ≤ ε`) flattens the valley around `t = 1 / 4`
   so that `S = noisySignal f γ W` has infinitely many topological prominent local minima on
   `(9 / 40, 11 / 40)`, violates `HasFiniteLocalExtremaOn 0 1 S`, and leaves
-  `Nat.card (prominentLocalMinSet S τ) = 0 ≠ 2`.
+  `Nat.card (LocalMinSet 0 1 S) = 0 ≠ 2`.
 - **Empty simultaneous two-sided escape radius vs. directional `odometryEscapeBound`
   (`erratum_odometry_escape_radius_empty`)**: for the `1`-periodic continuous piecewise-linear
   asymmetric spike `asymmetricSpike`, `γ t = 2t`, `ε = 1 / 10`, `τ = 1 / 4`, `ν = τ + 2 * ε`, and
@@ -65,15 +63,6 @@ namespace Papers.arxiv_2205_14390
 open AlgebraicTopology
 
 /-! ### Private diagram, trigonometric, continuity, and pairing helpers -/
-
-private lemma deathOfLocalMin_of_not_finite {a b : ℝ} {f : ℝ → ℝ}
-    (hnot : ¬ HasFiniteLocalExtremaOn a b f) (c : LocalMinSet a b f) :
-    deathOfLocalMin a b f c = f c.1 := by
-  classical
-  change (if h : a < b ∧ ContinuousOn f (Set.Icc a b) ∧
-      {x ∈ Set.Icc a b | IsLocalMinOn f (Set.Icc a b) x ∨ IsLocalMaxOn f (Set.Icc a b) x}.Finite
-    then _ else f c.1) = f c.1
-  exact dite_eq_right_iff.mpr fun h ↦ absurd ((hasFiniteLocalExtremaOn_iff a b f).mpr h.2.2) hnot
 
 private lemma card_slot_nsmul_single {n : ℕ} (hn : 0 < n) {p : ℝ × ℝ} (hp : p.1 < p.2) :
     Nat.card (n • LocallyFiniteDiagram.single p hp).Slot = n := by
@@ -221,6 +210,7 @@ private lemma continuous_of_periodic_continuousOn_Icc {g : ℝ → ℝ} (hg : Fu
 
 /-- Periodic extension of the piecewise-linear function on $[0, 1]$ linearly interpolating the
 nodes $(0, 1)$, $(1 / 12, -4 / 5)$, $(1 / 3, -1)$, $(11 / 12, -4 / 5)$, and $(1, 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def asymmetricSpike (x : ℝ) : ℝ :=
   if Int.fract x ≤ 1 / 12 then 1 - (108 / 5) * Int.fract x
   else if Int.fract x ≤ 1 / 3 then -(4 / 5) - (4 / 5) * (Int.fract x - 1 / 12)
@@ -440,8 +430,8 @@ theorem erratum_odometry_boundary_effect :
 bounded noise `W t = max (-9 / 10) (f (γ t)) - f (γ t)` (`|W t| ≤ ε`) produces a continuous signal
 `S = noisySignal f γ W` equal to `-9 / 10` identically on `(9 / 40, 11 / 40)` and satisfying
 `-9 / 10 ≤ S x` everywhere. Consequently `S` admits infinitely many prominent local minima in the
-sublevel-component sense, fails `HasFiniteLocalExtremaOn 0 1 S`, and gives
-`Nat.card (prominentLocalMinSet S τ) = 0 ≠ 2 * Nat.card (LocalMinSet 0 1 f)`. -/
+sublevel-component sense, fails `HasFiniteLocalExtremaOn 0 1 S`, and leaves `LocalMinSet 0 1 S`
+infinite with `Nat.card (LocalMinSet 0 1 S) = 0 ≠ 2 * Nat.card (LocalMinSet 0 1 f)`. -/
 theorem erratum_odometry_continuous_noise_infinite_minima :
     let f : ℝ → ℝ := fun x ↦ Real.cos (2 * Real.pi * x)
     let γ : ℝ → ℝ := fun t ↦ 2 * t
@@ -460,8 +450,9 @@ theorem erratum_odometry_continuous_noise_infinite_minima :
           ∀ y ∈ Set.Icc (S c) 1,
             ∀ x ∈ connectedComponentIn (Set.Icc 0 1 ∩ S ⁻¹' Set.Iic y) c, S c ≤ S x} ∧
       ¬ HasFiniteLocalExtremaOn 0 1 S ∧
-      Nat.card (prominentLocalMinSet S τ) = 0 ∧
-      Nat.card (prominentLocalMinSet S τ) ≠ N * Nat.card (LocalMinSet 0 1 f) := by
+      Set.Infinite (LocalMinSet 0 1 S) ∧
+      Nat.card (LocalMinSet 0 1 S) = 0 ∧
+      Nat.card (LocalMinSet 0 1 S) ≠ N * Nat.card (LocalMinSet 0 1 f) := by
   intro f γ N ε τ W S
   have hf_per : Function.Periodic f 1 := fun x ↦ by dsimp [f]; rw [cos_two_pi_add_one]
   have hf_cont : Continuous f := by fun_prop
@@ -517,14 +508,9 @@ theorem erratum_odometry_continuous_noise_infinite_minima :
     refine Set.Ioo_infinite (by norm_num : (9 / 40 : ℝ) < 11 / 40) (hfin.subset fun c hc ↦ ?_)
     have hc_mem := mem_localMinSet_iff.mp (hsub_min hc).1
     exact ⟨hc_mem.1, Or.inl hc_mem.2⟩
-  have hprom_empty : prominentLocalMinSet S τ = ∅ := by
-    ext t
-    simp only [mem_prominentLocalMinSet_iff, Set.mem_empty_iff_false, iff_false, not_exists,
-      not_and]
-    intro c hct
-    rw [deathOfLocalMin_of_not_finite hnot_fin c, hct, sub_self]
-    dsimp [τ]; norm_num
-  have hcard_prom : Nat.card (prominentLocalMinSet S τ) = 0 := by rw [hprom_empty]; simp
+  have hinf_min : Set.Infinite (LocalMinSet 0 1 S) := hinf_prom.mono (Set.sep_subset _ _)
+  have hcard_min : Nat.card (LocalMinSet 0 1 S) = 0 :=
+    @Nat.card_eq_zero_of_infinite _ hinf_min.to_subtype
   have hcard_f : Nat.card (LocalMinSet 0 1 f) = 1 := by
     obtain ⟨ef, _⟩ := exists_bijection_localMin_slots zero_lt_one hf_cont.continuousOn
       ((hasFiniteLocalExtremaOn_iff 0 1 f).mp hf_fin)
@@ -532,7 +518,7 @@ theorem erratum_odometry_continuous_noise_infinite_minima :
       card_slot_nsmul_single Nat.one_pos]
   exact ⟨hf_per, hf_cont, hf_max, hf_fin, hnd, isReparametrization_two_mul, hsep_f,
     by dsimp [ε]; norm_num, by dsimp [ε, τ]; norm_num, by dsimp [τ]; norm_num, hW_cont, hW_bd,
-    hinf_prom, hnot_fin, hcard_prom, by rw [hcard_prom, hcard_f]; norm_num⟩
+    hinf_prom, hnot_fin, hinf_min, hcard_min, by rw [hcard_min, hcard_f]; norm_num⟩
 
 /-- For `f = asymmetricSpike`, `γ t = 2t` (`N = 2`), `ε = 1 / 10`, `τ = 1 / 4`, `ν = τ + 2 * ε`,
 and `x₀ = 1 / 3`, every non-degeneracy and separation hypothesis holds, yet the simultaneous

@@ -67,6 +67,7 @@ namespace Papers.arxiv_2205_05766
 
 /-- Local classical solution predicate for the KdV equation (`eq3:1`):
 $u_t + 6 u u_x + u_{xxx} = 0$ on $\Omega \subseteq \mathbb{R} \times \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsKdVLocalSol (u : ℝ → ℝ → ℝ) (Ω : Set (ℝ × ℝ)) : Prop :=
   ∀ pt ∈ Ω,
     ∃ ut ux uxx uxxx : ℝ,
@@ -90,6 +91,7 @@ def IsKdVLocalSol (u : ℝ → ℝ → ℝ) (Ω : Set (ℝ × ℝ)) : Prop :=
 
 /-- Traveling-wave ODE predicate (`eq3:2`):
 $-\omega u'(\xi) + 6 u(\xi) u'(\xi) + u'''(\xi) = 0$ on $S \subseteq \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsKdVTravelingODE (ω : ℝ) (u : ℝ → ℝ) (S : Set ℝ) : Prop :=
   ∀ ξ ∈ S,
     ∃ u1 u2 u3 : ℝ,
@@ -180,6 +182,7 @@ private lemma isKdVTravelingODE_congr {ω : ℝ} {u v : ℝ → ℝ} {S : Set �
 
 /-- Truncated $n = 2$ projective Riccati expansion ansatz (`eq3:3`):
 $u(\xi) = a_0 + a_1 F(\xi) + b_1 G(\xi) + a_2 F(\xi)^2 + b_2 F(\xi) G(\xi)$. -/
+@[nolint defsWithUnderscore]
 def kdvAnsatz (a₀ a₁ b₁ a₂ b₂ : ℝ) (F G : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   a₀ + a₁ * F ξ + b₁ * G ξ + a₂ * (F ξ) ^ 2 + b₂ * F ξ * G ξ
 
@@ -438,6 +441,7 @@ private lemma kdvTravelingODE_of_standard_coeffs {p q r ω a₀ a₁ b₁ a₂ b
 /-! ### Algebraic determining systems (1)–(4) (`SD39.tex` lines 238–418) -/
 
 /-- Algebraic determining system for Case (1) (`SD39.tex` lines 238–246). -/
+@[nolint defsWithUnderscore]
 def KdVSystem1 (p q r ω a₀ a₁ b₁ a₂ b₂ : ℝ) : Prop :=
   12 * a₂ ^ 2 * p = 0 ∧
   42 * a₂ * b₂ * r = 0 ∧
@@ -496,6 +500,7 @@ theorem kdvTravelingODE_of_system1 {p q r ω a₀ a₁ b₁ a₂ b₂ : ℝ} (hp
       _ = 0 := e1
 
 /-- Algebraic determining system for Case (2) (`SD39.tex` lines 274–291). -/
+@[nolint defsWithUnderscore]
 def KdVSystem2 (p q r ω a₀ a₁ b₁ a₂ b₂ : ℝ) : Prop :=
   -576 * a₂ * b₂ * r ^ 2 / (25 * q) + 13824 * b₂ * p * r ^ 4 / (625 * q ^ 2) = 0 ∧
   -288 * b₂ ^ 2 * r ^ 2 / (25 * q) - 576 * a₂ * p ^ 2 * r ^ 2 / (25 * q) + 12 * a₂ ^ 2 * p = 0 ∧
@@ -584,6 +589,7 @@ theorem kdvTravelingODE_of_system2 {p q r ω a₀ a₁ b₁ a₂ b₂ : ℝ} (hp
 
 /-- Algebraic determining system for Case (3) (`SD39.tex` lines 327–344, with the four minor
 $b_1, b_2$ coefficient misprints corrected to match $-\omega u' + 6 u u' + u''' = 0$). -/
+@[nolint defsWithUnderscore]
 def KdVSystem3 (p q r ω a₀ a₁ b₁ a₂ b₂ : ℝ) : Prop :=
   12 * a₂ ^ 2 * p -
     (48 * b₂ ^ 2 * r ^ 2 + 96 * a₂ * p ^ 2 * r ^ 2 + 12 * b₂ ^ 2 * r ^ 2 * q +
@@ -697,6 +703,7 @@ theorem kdvTravelingODE_of_system3 {p q r ω a₀ a₁ b₁ a₂ b₂ : ℝ} (hp
       _ = 0 := e2
 
 /-- Algebraic determining system for Case (4) (`SD39.tex` lines 395–418). -/
+@[nolint defsWithUnderscore]
 def KdVSystem4 (p q r ω a₀ a₁ b₁ a₂ b₂ : ℝ) : Prop :=
   -(24 * a₂ * p ^ 6 * r ^ 2 + 96 * a₂ * p ^ 4 * r ^ 2 + 12 * b₂ ^ 2 * p ^ 4 * r ^ 2 +
       48 * b₂ ^ 2 * p ^ 2 * r ^ 2) / (q * (p ^ 2 + 2) ^ 2) + 12 * a₂ ^ 2 * p = 0 ∧
@@ -896,8 +903,32 @@ theorem kdvSystem4_sol {p q r ω ε : ℝ} (hpq : p * q < 0) (hε : ε ^ 2 = 1) 
 
 /-! ### Weierstrass-type traveling-wave KdV solutions (`eq3:5`, `eq3:7`, `eq3:10`, `eq3:12`) -/
 
+private lemma isKdVTravelingODE_of_hasDerivAt {ω : ℝ} {u u1 u2 u3 : ℝ → ℝ} {S : Set ℝ}
+    (hS : IsOpen S)
+    (hu1 : ∀ ξ ∈ S, HasDerivAt u (u1 ξ) ξ)
+    (hu2 : ∀ ξ ∈ S, HasDerivAt u1 (u2 ξ) ξ)
+    (hu3 : ∀ ξ ∈ S, HasDerivAt u2 (u3 ξ) ξ)
+    (hode : ∀ ξ ∈ S, -ω * u1 ξ + 6 * u ξ * u1 ξ + u3 ξ = 0) :
+    IsKdVTravelingODE ω u S := by
+  intro ξ hξ
+  have hd1 := hu1 ξ hξ
+  have hev1 : deriv u =ᶠ[nhds ξ] u1 := by
+    filter_upwards [hS.mem_nhds hξ] with x hx
+    exact (hu1 x hx).deriv
+  have hd2 := (hu2 ξ hξ).congr_of_eventuallyEq hev1
+  have hev2 : (fun z ↦ deriv (deriv u) z) =ᶠ[nhds ξ] u2 := by
+    filter_upwards [hS.mem_nhds hξ] with z hz
+    have hloc : deriv u =ᶠ[nhds z] u1 := by
+      filter_upwards [hS.mem_nhds hz] with x hx
+      exact (hu1 x hx).deriv
+    rw [hloc.deriv_eq]
+    exact (hu2 z hz).deriv
+  have hd3 := (hu3 ξ hξ).congr_of_eventuallyEq hev2
+  exact ⟨_, _, _, hd1, hd2, hd3, hode ξ hξ⟩
+
 /-- First Weierstrass-type KdV solution (`eq3:5`):
 $u(x, t) = \frac{\omega}{6} - 2 w(x - \omega t)$. -/
+@[nolint defsWithUnderscore]
 def kdvWeierstrassSol1 (ω : ℝ) (w : ℝ → ℝ) (x t : ℝ) : ℝ :=
   ω / 6 - 2 * w (x - ω * t)
 
@@ -912,31 +943,137 @@ lemma kdvWeierstrassSol1_def (ω : ℝ) (w : ℝ → ℝ) :
   unfold kdvWeierstrassSol1; rfl
 
 /-- Verification that `kdvWeierstrassSol1` (`eq3:5`) solves the KdV PDE (`eq3:1`). -/
-theorem kdvWeierstrassSol1_isKdVLocalSol {p q ω : ℝ} (hp : p ≠ 0)
+theorem kdvWeierstrassSol1_isKdVLocalSol {g₂ g₃ ω : ℝ}
     {w : ℝ → ℝ} {S : Set ℝ}
     (hS : IsOpen S)
-    (hw : IsWeierstrassODE (weierstrassG2 p q) (weierstrassG3 p q) w S)
-    (hden : ∀ ξ ∈ S, p * q + 12 * w ξ ≠ 0) :
+    (hw : IsWeierstrassODE g₂ g₃ w S) :
     IsKdVLocalSol (kdvWeierstrassSol1 ω w) {pt : ℝ × ℝ | pt.1 - ω * pt.2 ∈ S} := by
-  have hr : (1 : ℝ) ≠ 0 := one_ne_zero
-  have hPR := riccatiSol1_isProjectiveRiccatiSol hp hr hw hden
-  have hsq : ∀ ξ ∈ S,
-      (riccatiG1 p q w (deriv w) ξ) ^ 2 = -q / p + 2 * 1 / p * riccatiF1 p q 1 w ξ :=
-    fun ξ hξ ↦ riccatiSol1_sq hp hr (hden ξ hξ) (isWeierstrassODE_iff.mp hw ξ hξ).2.2
-  have hode := kdvTravelingODE_of_system1 hp hS hPR hsq (kdvSystem1_sol p q 1 ω)
-  have heq : Set.EqOn
-      (kdvAnsatz ((q * p + ω) / 6) (-p * 1) 0 0 0
-        (riccatiF1 p q 1 w) (riccatiG1 p q w (deriv w)))
-      (fun ξ ↦ ω / 6 - 2 * w ξ) S := by
-    intro ξ _
-    simp only [kdvAnsatz_apply, riccatiF1_apply]
+  let u : ℝ → ℝ := fun ξ ↦ ω / 6 - 2 * w ξ
+  have hu1_at : ∀ ξ ∈ S, HasDerivAt u (-2 * deriv w ξ) ξ := by
+    intro ξ hξ
+    obtain ⟨hdiff, _, _⟩ := isWeierstrassODE_iff.mp hw ξ hξ
+    exact ((hdiff.hasDerivAt.const_mul 2).const_sub (ω / 6)).congr_deriv (by ring)
+  have hu2_at : ∀ ξ ∈ S, HasDerivAt (fun x ↦ -2 * deriv w x)
+      (-2 * (6 * (w ξ) ^ 2 - g₂ / 2)) ξ := by
+    intro ξ hξ
+    obtain ⟨_, hd2, _⟩ := isWeierstrassODE_iff.mp hw ξ hξ
+    exact hd2.const_mul (-2)
+  have hu3_at : ∀ ξ ∈ S, HasDerivAt (fun x ↦ -2 * (6 * (w x) ^ 2 - g₂ / 2))
+      (-24 * w ξ * deriv w ξ) ξ := by
+    intro ξ hξ
+    obtain ⟨hdiff, _, _⟩ := isWeierstrassODE_iff.mp hw ξ hξ
+    exact ((((hdiff.hasDerivAt.pow 2).const_mul 6).sub_const (g₂ / 2)).const_mul (-2)).congr_deriv
+      (by ring)
+  exact isKdVLocalSol_of_travelingWave hS (isKdVTravelingODE_of_hasDerivAt hS hu1_at hu2_at hu3_at
+    (fun ξ _ ↦ by dsimp only [u]; ring))
+
+private lemma isKdVTravelingODE_of_weierstrass_rat {g₂ g₃ ω a₂ a₁ a₀ c α β : ℝ}
+    {w : ℝ → ℝ} {S : Set ℝ}
+    (hS : IsOpen S)
+    (hw : IsWeierstrassODE g₂ g₃ w S)
+    (hD : ∀ ξ ∈ S, α * w ξ + β ≠ 0)
+    (hres : ∀ ξ ∈ S,
+      let W := w ξ
+      let Wp := deriv w ξ
+      let D := α * W + β
+      let P₀ := a₂ * W ^ 2 + a₁ * W + a₀ + c * Wp
+      let dP₀ := (2 * a₂ * W + a₁) * Wp + c * (6 * W ^ 2 - g₂ / 2)
+      let ddP₀ := 2 * a₂ * Wp ^ 2 + (2 * a₂ * W + a₁) * (6 * W ^ 2 - g₂ / 2) + 12 * c * W * Wp
+      let dddP₀ := 6 * a₂ * Wp * (6 * W ^ 2 - g₂ / 2) + (2 * a₂ * W + a₁) * (12 * W * Wp) +
+        12 * c * (Wp ^ 2 + W * (6 * W ^ 2 - g₂ / 2))
+      let P₁ := dP₀ * D - 2 * α * Wp * P₀
+      let dP₁ := ddP₀ * D - α * Wp * dP₀ - 2 * α * (6 * W ^ 2 - g₂ / 2) * P₀
+      let ddP₁ := dddP₀ * D - 3 * α * (6 * W ^ 2 - g₂ / 2) * dP₀ - 24 * α * W * Wp * P₀
+      let P₂ := dP₁ * D - 3 * α * Wp * P₁
+      let dP₂ := ddP₁ * D - 2 * α * Wp * dP₁ - 3 * α * (6 * W ^ 2 - g₂ / 2) * P₁
+      let P₃ := dP₂ * D - 4 * α * Wp * P₂
+      (-ω * D ^ 2 + 6 * P₀) * P₁ + P₃ = 0) :
+    IsKdVTravelingODE ω (fun ξ ↦
+      (a₂ * (w ξ) ^ 2 + a₁ * w ξ + a₀ + c * deriv w ξ) / (α * w ξ + β) ^ 2) S := by
+  let Dfn : ℝ → ℝ := fun x ↦ α * w x + β
+  let P0fn : ℝ → ℝ := fun x ↦ a₂ * (w x) ^ 2 + a₁ * w x + a₀ + c * deriv w x
+  let dP0fn : ℝ → ℝ := fun x ↦
+    (2 * a₂ * w x + a₁) * deriv w x + c * (6 * (w x) ^ 2 - g₂ / 2)
+  let ddP0fn : ℝ → ℝ := fun x ↦
+    2 * a₂ * (deriv w x) ^ 2 + (2 * a₂ * w x + a₁) * (6 * (w x) ^ 2 - g₂ / 2) +
+      12 * c * w x * deriv w x
+  let dddP0fn : ℝ → ℝ := fun x ↦
+    6 * a₂ * deriv w x * (6 * (w x) ^ 2 - g₂ / 2) + (2 * a₂ * w x + a₁) * (12 * w x * deriv w x) +
+      12 * c * ((deriv w x) ^ 2 + w x * (6 * (w x) ^ 2 - g₂ / 2))
+  let P1fn : ℝ → ℝ := fun x ↦ dP0fn x * Dfn x - 2 * α * deriv w x * P0fn x
+  let dP1fn : ℝ → ℝ := fun x ↦
+    ddP0fn x * Dfn x - α * deriv w x * dP0fn x - 2 * α * (6 * (w x) ^ 2 - g₂ / 2) * P0fn x
+  let ddP1fn : ℝ → ℝ := fun x ↦
+    dddP0fn x * Dfn x - 3 * α * (6 * (w x) ^ 2 - g₂ / 2) * dP0fn x -
+      24 * α * w x * deriv w x * P0fn x
+  let P2fn : ℝ → ℝ := fun x ↦ dP1fn x * Dfn x - 3 * α * deriv w x * P1fn x
+  let dP2fn : ℝ → ℝ := fun x ↦
+    ddP1fn x * Dfn x - 2 * α * deriv w x * dP1fn x - 3 * α * (6 * (w x) ^ 2 - g₂ / 2) * P1fn x
+  let P3fn : ℝ → ℝ := fun x ↦ dP2fn x * Dfn x - 4 * α * deriv w x * P2fn x
+  let u : ℝ → ℝ := fun x ↦ P0fn x / (Dfn x) ^ 2
+  have hchain : ∀ ξ ∈ S,
+      HasDerivAt P0fn (dP0fn ξ) ξ ∧ HasDerivAt P1fn (dP1fn ξ) ξ ∧ HasDerivAt P2fn (dP2fn ξ) ξ ∧
+      HasDerivAt Dfn (α * deriv w ξ) ξ := by
+    intro ξ hξ
+    obtain ⟨hdiff, hd2, _⟩ := isWeierstrassODE_iff.mp hw ξ hξ
+    have hd1 : HasDerivAt w (deriv w ξ) ξ := hdiff.hasDerivAt
+    have hD1 : HasDerivAt Dfn (α * deriv w ξ) ξ := (hd1.const_mul α).add_const β
+    have hW2 : HasDerivAt (fun x ↦ 6 * (w x) ^ 2 - g₂ / 2) (12 * w ξ * deriv w ξ) ξ :=
+      (((hd1.pow 2).const_mul 6).sub_const (g₂ / 2)).congr_deriv (by ring)
+    have hP0 : HasDerivAt P0fn (dP0fn ξ) ξ :=
+      (((((hd1.pow 2).const_mul a₂).add (hd1.const_mul a₁)).add_const a₀).add
+        (hd2.const_mul c)).congr_deriv (by dsimp only [dP0fn]; ring)
+    have hdP0 : HasDerivAt dP0fn (ddP0fn ξ) ξ :=
+      ((((hd1.const_mul (2 * a₂)).add_const a₁).mul hd2).add (hW2.const_mul c)).congr_deriv
+        (by dsimp only [ddP0fn]; ring)
+    have hddP0 : HasDerivAt ddP0fn (dddP0fn ξ) ξ :=
+      (((((hd2.pow 2).const_mul (2 * a₂)).add
+        (((hd1.const_mul (2 * a₂)).add_const a₁).mul hW2)).add
+        ((hd1.const_mul (12 * c)).mul hd2))).congr_deriv (by dsimp only [dddP0fn]; ring)
+    have hP1 : HasDerivAt P1fn (dP1fn ξ) ξ :=
+      ((hdP0.mul hD1).sub ((hd2.const_mul (2 * α)).mul hP0)).congr_deriv
+        (by dsimp only [dP1fn]; ring)
+    have hdP1 : HasDerivAt dP1fn (ddP1fn ξ) ξ :=
+      (((hddP0.mul hD1).sub ((hd2.const_mul α).mul hdP0)).sub
+        ((hW2.const_mul (2 * α)).mul hP0)).congr_deriv (by dsimp only [ddP1fn]; ring)
+    have hP2 : HasDerivAt P2fn (dP2fn ξ) ξ :=
+      ((hdP1.mul hD1).sub ((hd2.const_mul (3 * α)).mul hP1)).congr_deriv
+        (by dsimp only [dP2fn]; ring)
+    exact ⟨hP0, hP1, hP2, hD1⟩
+  have hu1_at : ∀ ξ ∈ S, HasDerivAt u (P1fn ξ / (Dfn ξ) ^ 3) ξ := by
+    intro ξ hξ
+    obtain ⟨hP0, _, _, hD1⟩ := hchain ξ hξ
+    have hDξ : Dfn ξ ≠ 0 := hD ξ hξ
+    refine (hP0.div (hD1.pow 2) (pow_ne_zero 2 hDξ)).congr_deriv ?_
+    dsimp only [Pi.pow_apply, P1fn]
     field_simp; ring
-  exact isKdVLocalSol_of_travelingWave hS (isKdVTravelingODE_congr hS heq hode)
+  have hu2_at : ∀ ξ ∈ S, HasDerivAt (fun x ↦ P1fn x / (Dfn x) ^ 3) (P2fn ξ / (Dfn ξ) ^ 4) ξ := by
+    intro ξ hξ
+    obtain ⟨_, hP1, _, hD1⟩ := hchain ξ hξ
+    have hDξ : Dfn ξ ≠ 0 := hD ξ hξ
+    refine (hP1.div (hD1.pow 3) (pow_ne_zero 3 hDξ)).congr_deriv ?_
+    dsimp only [Pi.pow_apply, P2fn]
+    field_simp; ring
+  have hu3_at : ∀ ξ ∈ S, HasDerivAt (fun x ↦ P2fn x / (Dfn x) ^ 4) (P3fn ξ / (Dfn ξ) ^ 5) ξ := by
+    intro ξ hξ
+    obtain ⟨_, _, hP2, hD1⟩ := hchain ξ hξ
+    have hDξ : Dfn ξ ≠ 0 := hD ξ hξ
+    refine (hP2.div (hD1.pow 4) (pow_ne_zero 4 hDξ)).congr_deriv ?_
+    dsimp only [Pi.pow_apply, P3fn]
+    field_simp; ring
+  refine isKdVTravelingODE_of_hasDerivAt hS hu1_at hu2_at hu3_at (fun ξ hξ ↦ ?_)
+  have hDξ : Dfn ξ ≠ 0 := hD ξ hξ
+  have hid : -ω * (P1fn ξ / (Dfn ξ) ^ 3) + 6 * u ξ * (P1fn ξ / (Dfn ξ) ^ 3) +
+      P3fn ξ / (Dfn ξ) ^ 5 = ((-ω * (Dfn ξ) ^ 2 + 6 * P0fn ξ) * P1fn ξ + P3fn ξ) / (Dfn ξ) ^ 5 := by
+    dsimp only [u]
+    field_simp
+  rw [hid, hres ξ hξ, zero_div]
 
 /-- Second Weierstrass-type KdV solution (`eq3:7`):
 $u(x, t) = \frac{9 (4 \omega w(\xi) + p^2 q^2) w(\xi) +
   p q (p^2 q^2 - 6 \varepsilon \sqrt{-6pq}\, w'(\xi))}{216 w(\xi)^2}$,
 where $\xi = x - \omega t$. -/
+@[nolint defsWithUnderscore]
 def kdvWeierstrassSol2 (p q ω ε : ℝ) (w w' : ℝ → ℝ) (x t : ℝ) : ℝ :=
   let ξ := x - ω * t
   (9 * (4 * ω * w ξ + p ^ 2 * q ^ 2) * w ξ +
@@ -964,62 +1101,39 @@ theorem kdvWeierstrassSol2_isKdVLocalSol {p q ω ε : ℝ} (hpq : p * q < 0) (h�
     {w : ℝ → ℝ} {S : Set ℝ}
     (hS : IsOpen S)
     (hw : IsWeierstrassODE (weierstrassG2 p q) (weierstrassG3 p q) w S)
-    (hw0 : ∀ ξ ∈ S, w ξ ≠ 0)
-    (hden : ∀ ξ ∈ S, q * p + 12 * w ξ ≠ 0) :
+    (hw0 : ∀ ξ ∈ S, w ξ ≠ 0) :
     IsKdVLocalSol (kdvWeierstrassSol2 p q ω ε w (deriv w)) {pt : ℝ × ℝ | pt.1 - ω * pt.2 ∈ S} := by
-  have hp : p ≠ 0 := left_ne_zero_of_mul hpq.ne
-  have hq : q ≠ 0 := right_ne_zero_of_mul hpq.ne
-  have hr : (1 : ℝ) ≠ 0 := one_ne_zero
-  let ε' : ℝ := if 0 < q then ε else -ε
-  have hε' : ε' ^ 2 = 1 := by
-    dsimp only [ε']
-    split_ifs <;> simp [hε]
-  have hsqrt : ε' * (5 * q * Real.sqrt (-6 * p / (25 * q))) = ε * Real.sqrt (-6 * p * q) := by
+  let c : ℝ := -p * q * ε * Real.sqrt (-6 * p * q) / 36
+  have hc2 : c ^ 2 = -p ^ 3 * q ^ 3 / 216 := by
     have hnonneg : 0 ≤ -6 * p * q := by linarith
-    have hdiv : -6 * p / (25 * q) = (-6 * p * q) / (5 * q) ^ 2 := by field_simp; ring
-    rw [hdiv, Real.sqrt_div hnonneg, Real.sqrt_sq_eq_abs]
-    dsimp only [ε']
-    split_ifs with hqpos
-    · have habs : |5 * q| = 5 * q := abs_of_pos (by linarith)
-      rw [habs]; field_simp
-    · have hqneg : q < 0 := lt_of_le_of_ne (not_lt.mp hqpos) hq
-      have habs : |5 * q| = -(5 * q) := abs_of_neg (by linarith)
-      rw [habs]; field_simp
-  have hPR := riccatiSol2_isProjectiveRiccatiSol hp hq hr hw hw0 hden
-  have hsq : ∀ ξ ∈ S,
-      (riccatiG2 p q w (deriv w) ξ) ^ 2 =
-        -q / p + 2 * 1 / p * riccatiF2 p q 1 w ξ -
-          24 * 1 ^ 2 / (25 * p * q) * (riccatiF2 p q 1 w ξ) ^ 2 :=
-    fun ξ hξ ↦ riccatiSol2_sq hp hq hr (hw0 ξ hξ) (hden ξ hξ)
-      (isWeierstrassODE_iff.mp hw ξ hξ).2.2
-  have hode :=
-    kdvTravelingODE_of_system2 hp hq hS hPR hsq (kdvSystem2_sol (ω := ω) hpq hε')
-  have heq : Set.EqOn
-      (kdvAnsatz ((p * q + ω) / 6) (-p * 1) 0 (24 * p * 1 ^ 2 / (25 * q))
-        (2 * ε' * p * 1 * Real.sqrt (-6 * p / (25 * q)))
-        (riccatiF2 p q 1 w) (riccatiG2 p q w (deriv w)))
-      (fun ξ ↦
-        (9 * (4 * ω * w ξ + p ^ 2 * q ^ 2) * w ξ +
-          p * q * (p ^ 2 * q ^ 2 - 6 * ε * Real.sqrt (-6 * p * q) * deriv w ξ)) /
-          (216 * (w ξ) ^ 2)) S := by
-    intro ξ hξ
-    have hwξ : w ξ ≠ 0 := hw0 ξ hξ
-    have hdenξ : q * p + 12 * w ξ ≠ 0 := hden ξ hξ
-    simp only [kdvAnsatz_apply, riccatiF2_apply, riccatiG2_apply]
-    have hfac : 2 * ε' * p * 1 * Real.sqrt (-6 * p / (25 * q)) *
-        (5 * q / (6 * 1) + 5 * q ^ 2 * p / (72 * 1 * w ξ)) *
-        (-q * deriv w ξ / ((q * p + 12 * w ξ) * w ξ)) =
-        (ε' * (5 * q * Real.sqrt (-6 * p / (25 * q)))) *
-          (-p * q * deriv w ξ / (36 * (w ξ) ^ 2)) := by
-      generalize hD_def : q * p + 12 * w ξ = D at hdenξ ⊢
-      field_simp; subst hD_def; ring
-    rw [hfac, hsqrt]
-    field_simp; ring
-  exact isKdVLocalSol_of_travelingWave hS (isKdVTravelingODE_congr hS heq hode)
+    dsimp only [c]
+    rw [div_pow, mul_pow, mul_pow, mul_pow, hε, Real.sq_sqrt hnonneg]
+    ring
+  have hode := isKdVTravelingODE_of_weierstrass_rat
+    (g₂ := weierstrassG2 p q) (g₃ := weierstrassG3 p q) (ω := ω)
+    (a₂ := ω / 6) (a₁ := p ^ 2 * q ^ 2 / 24) (a₀ := p ^ 3 * q ^ 3 / 216) (c := c)
+    (α := 1) (β := 0) hS hw (fun ξ hξ ↦ by simpa using hw0 ξ hξ) (fun ξ hξ ↦ by
+      have hsq := (isWeierstrassODE_iff.mp hw ξ hξ).2.2
+      simp only [weierstrassG2_apply, weierstrassG3_apply] at hsq ⊢
+      generalize hW : w ξ = W at hsq ⊢
+      generalize hWp : deriv w ξ = Wp at hsq ⊢
+      linear_combination
+        (-(-1296 * W ^ 3 * c + 9 * W * Wp * p ^ 2 * q ^ 2 + 9 * W * c * p ^ 2 * q ^ 2 +
+          864 * Wp ^ 2 * c + 432 * Wp * c ^ 2 + 4 * Wp * p ^ 3 * q ^ 3) / 36) * hsq +
+        (Wp * (12 * W + p * q) * (-36 * W ^ 2 + 3 * W * p * q + 2 * p ^ 2 * q ^ 2) / 36) * hc2)
+  have heq : (fun ξ ↦ (ω / 6 * (w ξ) ^ 2 + p ^ 2 * q ^ 2 / 24 * w ξ +
+      p ^ 3 * q ^ 3 / 216 + c * deriv w ξ) / (1 * w ξ + 0) ^ 2) =
+      fun ξ ↦ (9 * (4 * ω * w ξ + p ^ 2 * q ^ 2) * w ξ +
+        p * q * (p ^ 2 * q ^ 2 - 6 * ε * Real.sqrt (-6 * p * q) * deriv w ξ)) /
+        (216 * (w ξ) ^ 2) := by
+    ext ξ; dsimp only [c]; ring
+  rw [heq] at hode
+  exact isKdVLocalSol_of_travelingWave hS hode
 
 /-- Third Weierstrass-type KdV solution (`eq3:10`, with $q = -4$):
 $u(x, t) = \frac{\omega}{6} - \frac{2p}{3} -
   \frac{2p (p - 3 w(x - \omega t))}{2p + 3 w(x - \omega t)}$. -/
+@[nolint defsWithUnderscore]
 def kdvWeierstrassSol3 (p ω : ℝ) (w : ℝ → ℝ) (x t : ℝ) : ℝ :=
   ω / 6 - 2 * p / 3 - 2 * p * (p - 3 * w (x - ω * t)) / (2 * p + 3 * w (x - ω * t))
 
@@ -1102,36 +1216,18 @@ theorem kdvWeierstrassSol3_isKdVLocalSol {p ω : ℝ}
     field_simp
     subst hD_def
     ring
-  have hode : IsKdVTravelingODE ω u S := by
-    intro ξ hξ
-    have hd1 := hu1_at ξ hξ
-    have hev1 : deriv u =ᶠ[nhds ξ]
-        (fun x ↦ 18 * p ^ 2 * deriv w x / (2 * p + 3 * w x) ^ 2) := by
-      filter_upwards [hS.mem_nhds hξ] with x hx
-      exact (hu1_at x hx).deriv
-    have hd2 := (hu2_at ξ hξ).congr_of_eventuallyEq hev1
-    have hev2 : (fun z ↦ deriv (deriv u) z) =ᶠ[nhds ξ]
-        (fun x ↦ -4 * p ^ 2 * (p - 3 * w x) * (7 * p - 3 * w x) /
-          (2 * p + 3 * w x) ^ 2) := by
-      filter_upwards [hS.mem_nhds hξ] with z hz
-      have hloc : deriv u =ᶠ[nhds z]
-          (fun x ↦ 18 * p ^ 2 * deriv w x / (2 * p + 3 * w x) ^ 2) := by
-        filter_upwards [hS.mem_nhds hz] with x hx
-        exact (hu1_at x hx).deriv
-      rw [hloc.deriv_eq]
-      exact (hu2_at z hz).deriv
-    have hd3 := (hu3_at ξ hξ).congr_of_eventuallyEq hev2
-    refine ⟨_, _, _, hd1, hd2, hd3, ?_⟩
-    have hdξ := hden ξ hξ
-    dsimp only [u]
-    generalize hD_def : 2 * p + 3 * w ξ = D at hdξ ⊢
-    field_simp
-    subst hD_def
-    ring
-  exact isKdVLocalSol_of_travelingWave hS hode
+  exact isKdVLocalSol_of_travelingWave hS (isKdVTravelingODE_of_hasDerivAt hS hu1_at hu2_at hu3_at
+    (fun ξ hξ ↦ by
+      have hdξ := hden ξ hξ
+      dsimp only [u]
+      generalize hD_def : 2 * p + 3 * w ξ = D at hdξ ⊢
+      field_simp
+      subst hD_def
+      ring))
 
 /-- Fourth Weierstrass-type KdV solution (repaired `eq3:12`, replacing the misprinted constant
 term `+ a` with `+ b` in `SD39.tex` line 434). -/
+@[nolint defsWithUnderscore]
 def kdvWeierstrassSol4 (p q ω ε : ℝ) (w w' : ℝ → ℝ) (x t : ℝ) : ℝ :=
   let ξ := x - ω * t
   let a := 24 * q * (p ^ 4 * q + ω * p ^ 3 - 12 * p ^ 2 * q + 12 * ω * p - 72 * q)
@@ -1167,46 +1263,60 @@ theorem kdvWeierstrassSol4_isKdVLocalSol {p q ω ε : ℝ} (hpq : p * q < 0) (h�
     {w : ℝ → ℝ} {S : Set ℝ}
     (hS : IsOpen S)
     (hw : IsWeierstrassODE (weierstrassG2 p q) (weierstrassG3 p q) w S)
-    (hdenA : ∀ ξ ∈ S, p * q + 12 * w ξ ≠ 0)
     (hdenC : ∀ ξ ∈ S, 12 * q + p ^ 2 * q + 12 * p * w ξ ≠ 0) :
     IsKdVLocalSol (kdvWeierstrassSol4 p q ω ε w (deriv w)) {pt : ℝ × ℝ | pt.1 - ω * pt.2 ∈ S} := by
-  have hp : p ≠ 0 := left_ne_zero_of_mul hpq.ne
   have hq : q ≠ 0 := right_ne_zero_of_mul hpq.ne
-  have hr : (1 : ℝ) ≠ 0 := one_ne_zero
-  have hp2 : p ^ 2 + 2 ≠ 0 := by positivity
-  have hPR := riccatiSol4_isProjectiveRiccatiSol hp hq hr hw hdenA hdenC
-  have hsq : ∀ ξ ∈ S,
-      (riccatiG4 p q w (deriv w) ξ) ^ 2 =
-        -q / p + 2 * 1 / p * riccatiF4 p q 1 w ξ -
-          p * 1 ^ 2 * (p ^ 2 + 4) / (q * (p ^ 2 + 2) ^ 2) * (riccatiF4 p q 1 w ξ) ^ 2 :=
-    fun ξ hξ ↦ riccatiSol4_sq hp hq hr (hdenA ξ hξ) (hdenC ξ hξ)
-      (isWeierstrassODE_iff.mp hw ξ hξ).2.2
-  have hode := kdvTravelingODE_of_system4 hp hq hS hPR hsq (kdvSystem4_sol (ω := ω) hpq hε)
-  have hsqrt_eq : Real.sqrt (-p * (p ^ 2 + 4) / q) = Real.sqrt (-(p ^ 3 + 4 * p) / q) := by
-    congr 1; ring
-  have heq : Set.EqOn
-      (kdvAnsatz ((q * p + ω) / 6) (-p * 1) 0
-        (p ^ 3 * 1 ^ 2 * (p ^ 2 + 4) / (q * (p ^ 2 + 2) ^ 2))
-        (ε * 1 * p ^ 2 / (p ^ 2 + 2) * Real.sqrt (-p * (p ^ 2 + 4) / q))
-        (riccatiF4 p q 1 w) (riccatiG4 p q w (deriv w)))
-      (fun ξ ↦
+  let c : ℝ := 144 * q ^ 2 * ε * Real.sqrt (-(p ^ 3 + 4 * p) / q)
+  have hc2 : c ^ 2 = -20736 * p * q ^ 3 * (p ^ 2 + 4) := by
+    have hnonneg : 0 ≤ -(p ^ 3 + 4 * p) / q := by
+      have h1 : 0 ≤ -p * q := by linarith
+      have h2 : 0 ≤ p ^ 2 + 4 := by positivity
+      have hden : 0 < q ^ 2 := by positivity
+      have heq : -(p ^ 3 + 4 * p) / q = (-p * q) * (p ^ 2 + 4) / q ^ 2 := by field_simp
+      rw [heq]
+      exact div_nonneg (mul_nonneg h1 h2) hden.le
+    dsimp only [c]
+    rw [mul_pow, mul_pow, mul_pow, hε, Real.sq_sqrt hnonneg]
+    field_simp; ring
+  let a₁ : ℝ := 4 * q * (p ^ 4 * q + ω * p ^ 3 - 12 * p ^ 2 * q + 12 * ω * p - 72 * q)
+  let a₀ : ℝ := q ^ 2 * (p ^ 5 * q + ω * p ^ 4 - 36 * p ^ 3 * q + 24 * ω * p ^ 2 + 144 * ω) / 6
+  have hode := isKdVTravelingODE_of_weierstrass_rat
+    (g₂ := weierstrassG2 p q) (g₃ := weierstrassG3 p q) (ω := ω)
+    (a₂ := 24 * p * (p ^ 2 * q + ω * p + 12 * q)) (a₁ := a₁) (a₀ := a₀) (c := c)
+    (α := 12 * p) (β := p ^ 2 * q + 12 * q) hS hw
+    (fun ξ hξ ↦ by convert hdenC ξ hξ using 1; ring) (fun ξ hξ ↦ by
+      have hsq := (isWeierstrassODE_iff.mp hw ξ hξ).2.2
+      simp only [weierstrassG2_apply, weierstrassG3_apply] at hsq ⊢
+      dsimp only [a₁, a₀]
+      generalize hW : w ξ = W at hsq ⊢
+      generalize hWp : deriv w ξ = Wp at hsq ⊢
+      linear_combination
+        (-36 * p * (-1728 * W ^ 3 * c * p ^ 2 - 144 * W ^ 2 * c * p ^ 3 * q -
+          1728 * W ^ 2 * c * p * q - 41472 * W * Wp * p ^ 4 * q ^ 2 -
+          248832 * W * Wp * p ^ 2 * q ^ 2 + 12 * W * c * p ^ 4 * q ^ 2 +
+          1152 * Wp ^ 2 * c * p ^ 2 + 4 * Wp * c ^ 2 - 3456 * Wp * p ^ 5 * q ^ 3 +
+          103680 * Wp * p ^ 3 * q ^ 3 + 414720 * Wp * p * q ^ 3 +
+          c * p ^ 5 * q ^ 3 + 12 * c * p ^ 3 * q ^ 3)) * hsq +
+        (Wp * (12 * W + p * q) *
+          (-144 * W ^ 2 * p + 48 * W * p ^ 2 * q + 432 * W * q +
+            5 * p ^ 3 * q ^ 2 - 36 * p * q ^ 2) / 12) * hc2)
+  have heq : (fun ξ ↦ (24 * p * (p ^ 2 * q + ω * p + 12 * q) * (w ξ) ^ 2 + a₁ * w ξ + a₀ +
+      c * deriv w ξ) / (12 * p * w ξ + (p ^ 2 * q + 12 * q)) ^ 2) =
+      fun ξ ↦
         let a := 24 * q * (p ^ 4 * q + ω * p ^ 3 - 12 * p ^ 2 * q + 12 * ω * p - 72 * q)
         let b := q ^ 2 * (p ^ 5 * q + ω * p ^ 4 - 36 * p ^ 3 * q + 24 * ω * p ^ 2 + 144 * ω)
         (144 * p * (p ^ 2 * q + ω * p + 12 * q) * (w ξ) ^ 2 + a * w ξ +
           864 * q ^ 2 * ε * Real.sqrt (-(p ^ 3 + 4 * p) / q) * deriv w ξ + b) /
-          (6 * (p ^ 2 * q + 12 * q + 12 * p * w ξ) ^ 2)) S := by
-    intro ξ hξ
-    have hA : p * q + 12 * w ξ ≠ 0 := hdenA ξ hξ
-    have hC : 12 * q + p ^ 2 * q + 12 * p * w ξ ≠ 0 := hdenC ξ hξ
-    simp only [kdvAnsatz_apply, riccatiF4_apply, riccatiG4_apply, hsqrt_eq]
-    generalize hC_def : 12 * q + p ^ 2 * q + 12 * p * w ξ = C at hC ⊢
-    generalize hA_def : p * q + 12 * w ξ = A at hA ⊢
-    generalize hP2_def : p ^ 2 + 2 = P2 at hp2 ⊢
-    have hfac : (p * w ξ + q / 2 + p ^ 2 * q / 12) ^ 2 - q ^ 2 / 4 = p * A * C / 144 := by
-      subst hA_def hC_def; ring
-    have hC' : p ^ 2 * q + 12 * q + 12 * p * w ξ = C := by subst hC_def; ring
-    rw [hfac, hC']
-    field_simp; subst hA_def hC_def hP2_def; ring
-  exact isKdVLocalSol_of_travelingWave hS (isKdVTravelingODE_congr hS heq hode)
+          (6 * (p ^ 2 * q + 12 * q + 12 * p * w ξ) ^ 2) := by
+    ext ξ; dsimp only [a₁, a₀, c]
+    by_cases hC : 12 * p * w ξ + (p ^ 2 * q + 12 * q) = 0
+    · have hC' : p ^ 2 * q + 12 * q + 12 * p * w ξ = 0 := by linarith
+      simp [hC, hC']
+    · have hC' : 6 * (p ^ 2 * q + 12 * q + 12 * p * w ξ) ^ 2 ≠ 0 :=
+        mul_ne_zero (by norm_num) (pow_ne_zero 2 (by intro h; apply hC; linarith))
+      rw [div_eq_div_iff (pow_ne_zero 2 hC) hC']
+      ring
+  rw [heq] at hode
+  exact isKdVLocalSol_of_travelingWave hS hode
 
 end Papers.arxiv_2205_05766

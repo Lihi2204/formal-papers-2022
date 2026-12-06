@@ -63,7 +63,7 @@ open scoped Interval Topology
 /-! ### Characteristic speed -/
 
 /-- Characteristic wave speed `sqrt (γ * ρ_bar ^ (γ - 1) + 1 / (τ * ρ_bar ^ 2))`. -/
-@[expose] def charSpeed (γ τ ρ_bar : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def charSpeed (γ τ ρ_bar : ℝ) : ℝ :=
   Real.sqrt (γ * ρ_bar ^ (γ - 1) + 1 / (τ * ρ_bar ^ 2))
 
 lemma charSpeed_def (γ τ ρ_bar : ℝ) :
@@ -83,7 +83,8 @@ theorem charSpeed_sq {γ τ ρ_bar : ℝ} (hγ : 0 < γ) (hτ : 0 < τ) (hρ : 0
 /-! ### Linearized matrix and eigenvalues -/
 
 /-- Linearized transport matrix `A_0(\bar U)^{-1} A_1(\bar U)` around `\bar U = (ρ_bar, 0, 0)`. -/
-@[expose] def linearizedMatrix (γ τ ρ_bar : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore]
+def linearizedMatrix (γ τ ρ_bar : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j : Fin 3 ↦ match i, j with
     | 0, 1 => ρ_bar | 1, 0 => γ * ρ_bar ^ (γ - 1) / ρ_bar
     | 1, 2 => -(1 / ρ_bar) | 2, 1 => -(1 / (τ * ρ_bar)) | _, _ => 0
@@ -190,7 +191,8 @@ theorem linearizedMatrix_eigenvalue_iff {γ τ ρ_bar : ℝ}
 /-! ### Friedrichs symmetrized matrices and cone flux positivity -/
 
 /-- Friedrichs symmetrized time-derivative matrix `diag(γ * r^(γ - 2), r, τ * r)`. -/
-@[expose] def symmetrizedA0 (γ τ r : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore]
+def symmetrizedA0 (γ τ r : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal ![γ * r ^ (γ - 2), r, τ * r]
 
 @[simp] lemma symmetrizedA0_apply (γ τ r : ℝ) (i j : Fin 3) :
@@ -199,7 +201,8 @@ theorem linearizedMatrix_eigenvalue_iff {γ τ ρ_bar : ℝ}
   simp [symmetrizedA0, Matrix.diagonal_apply]
 
 /-- Friedrichs symmetrized space-flux matrix. -/
-@[expose] def symmetrizedA1 (γ τ r u : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore]
+def symmetrizedA1 (γ τ r u : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j : Fin 3 ↦ match i, j with
     | 0, 0 => γ * r ^ (γ - 2) * u | 0, 1 => γ * r ^ (γ - 1) | 1, 0 => γ * r ^ (γ - 1)
     | 1, 1 => r * u | 1, 2 => -1 | 2, 1 => -1 | 2, 2 => τ * r * u | _, _ => 0
@@ -309,11 +312,13 @@ theorem coneFlux_sub_nonneg {γ τ ρ_bar : ℝ}
 /-! ### `C^1_b` solutions and PDE system -/
 
 /-- Time partial derivative of `f t x` within a time domain `dom`. -/
-@[expose] def timeDerivWithin (dom : Set ℝ) (f : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def timeDerivWithin (dom : Set ℝ) (f : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
   derivWithin (fun s ↦ f s x) dom t
 
 /-- Spatial partial derivative of `f t x`. -/
-@[expose] def spaceDeriv (f : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ := deriv (fun y ↦ f t y) x
+@[expose, nolint defsWithUnderscore]
+def spaceDeriv (f : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ := deriv (fun y ↦ f t y) x
 
 lemma timeDerivWithin_def (dom : Set ℝ) (f : ℝ → ℝ → ℝ) (t x : ℝ) :
     timeDerivWithin dom f t x = derivWithin (fun s ↦ f s x) dom t := rfl
@@ -955,11 +960,13 @@ theorem finite_speed_of_propagation
 /-! ### Printed system matrices in the source proof -/
 
 /-- Printed `A_0(U)` matrix from the un-symmetrized system in `main.tex` lines `195`–`197`. -/
-@[expose] def printedA0 (τ r : ℝ) : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![1, r, τ * r]
+@[expose, nolint defsWithUnderscore]
+def printedA0 (τ r : ℝ) : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![1, r, τ * r]
 
 /-- Printed `A_1(U)` matrix from the un-symmetrized system in `main.tex` lines `197`–`199`, where
 the `(2, 2)` (0-indexed `(1, 1)`) momentum entry is printed as `u` instead of `r * u`. -/
-@[expose] def printedA1 (γ τ r u : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore]
+def printedA1 (γ τ r u : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j : Fin 3 ↦ match i, j with
     | 0, 0 => u | 0, 1 => r | 1, 0 => γ * r ^ (γ - 1) | 1, 1 => u
     | 1, 2 => -1 | 2, 1 => -1 | 2, 2 => τ * r * u | _, _ => 0

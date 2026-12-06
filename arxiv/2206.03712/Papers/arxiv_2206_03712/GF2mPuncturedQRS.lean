@@ -46,7 +46,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4 (`main.tex`, line 194) and Appendix B (, `main.tex`, line 257).
+* Section 4 (`main.tex`, line 194) and Appendix B (`main.tex`, line 257).
 -/
 
 namespace Papers.arxiv_2206_03712

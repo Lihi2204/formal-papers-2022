@@ -11,14 +11,14 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Analysis.Fourier.ZMod
+public import PaperLib.NumericalAnalysis.FastFourier.DiscreteFractional
 public import TauCeti.Analysis.Bochner.CharFun.Inversion
 public import PaperLib.NumericalAnalysis.Quadrature.TaylorMidpoint
 
 import Mathlib.Analysis.Calculus.FDeriv.Pi
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Taylor
@@ -38,7 +38,7 @@ likelihood optimality conditions, Newton--Raphson iteration, and Fractional Four
 V. T. Montshiwa, *Fitting Generalized Tempered Stable distribution: Fractional Fourier Transform
 (FRFT) Approach* (`arXiv:2205.00586v1`). Specialization to the 7-parameter Generalized Tempered
 Stable (GTS) family, $C^2$ parameter regularity, and density positivity is in
-`Papers.«arxiv-2205.00586».GtsMaximumLikelihood`.
+`Papers.arxiv_2205_00586.GtsMaximumLikelihood`.
 
 ## Main declarations
 
@@ -64,26 +64,27 @@ Stable (GTS) family, $C^2$ parameter regularity, and density positivity is in
 - **Discrete Fractional Fourier Transform (DFRFT), Bluestein chirp-$z$ factorization, and
   quadrature convergence**: `dfrft`, `dfrft_def`, `bluesteinChirp`, `bluesteinChirp_def`,
   `dfrft_add`, `dfrft_smul`, `dfrft_zero_param`, `dfrft_zero_index`, `star_dfrft`,
-  `dfrft_one_div_eq_dft`, `dfrft_succ_one_div_eq_dft`, `dfrft_eq_bluestein`, `frftGridPoint`,
-  `frftGridPoint_def`, `frftDensityGrid`, `frftDensityGrid_def`,
+  `dfrft_one_div_eq_dft`, `dfrft_succ_one_div_eq_dft`, `dfrft_eq_bluestein` (backed by
+  `FastFourier.frft` from `PaperLib.NumericalAnalysis.FastFourier.DiscreteFractional`),
+  `frftGridPoint`, `frftGridPoint_def`, `frftDensityGrid`, `frftDensityGrid_def`,
   `frftDensityGrid_eq_compositeMidpointSum`, `tendsto_frftDensityGrid_of_tendsto_gridPoint`,
   `exists_gridIndex_tendsto`, `tendsto_truncatedCharFunIntegral_atTop`,
   `exists_frftDensityGrid_tendsto_charFunDensity`.
 
 ## Source correspondence
 
-- Section 3.1, Eq. (3.1) (`\label{eq:l31}`): `logReturn`, `sum_logReturn_eq_log_div`,
+- Section 3.1, Eq. (3.1): `logReturn`, `sum_logReturn_eq_log_div`,
   `price_eq_initial_mul_exp_sum_logReturn`, `price_castSucc_eq_initial_mul_exp_sum_logReturn`,
   `logReturn_const_mul`, `logReturn_pos_iff`, `logReturn_nonneg_iff`.
-- Section 3.2, Eq. (3.2) (`\label{eq:l32}`): `likelihood`, `logLikelihood`, `exp_logLikelihood`,
+- Section 3.2, Eq. (3.2): `likelihood`, `logLikelihood`, `exp_logLikelihood`,
   `log_likelihood_eq_logLikelihood`, `likelihood_le_iff_logLikelihood_le`,
   `likelihood_lt_iff_logLikelihood_lt`.
-- Section 3.2, Eq. (3.3)--Eq. (3.4) (`\label{eq:l35}`, `\label{eq:l36}`): `partialParam`,
+- Section 3.2, Eq. (3.3)--Eq. (3.4): `partialParam`,
   `scoreVec`, `hessianMat`, `partialParam_logLikelihood_eq_scoreVec`,
   `hasFDerivAt_logLikelihood`, `partialParam_score_eq_hessianMat`, `isSymm_hessianMat`.
-- Section 3.2, Eq. (3.5) (`\label{eq:l38}`): `scoreVec_eq_zero_of_isLocalMax`,
+- Section 3.2, Eq. (3.5): `scoreVec_eq_zero_of_isLocalMax`,
   `hessianMat_quadForm_nonpos_of_isLocalMax`, `second_order_necessary_of_isLocalMax`.
-- Section 3.2, Eq. (3.6) (`\label{eq:l39}`): `newtonRaphsonStep`, `newtonRaphsonSeq`,
+- Section 3.2, Eq. (3.6): `newtonRaphsonStep`, `newtonRaphsonSeq`,
   `newtonRaphsonStep_eq_self_iff`, and exact one-step convergence on `gaussianLocationDensity`.
 - Section 3.2 (FRFT / Bluestein chirp-$z$ / quadrature density approximation): `dfrft`,
   `bluesteinChirp`, `dfrft_one_div_eq_dft`, `dfrft_eq_bluestein`, `frftGridPoint`,
@@ -96,7 +97,7 @@ Stable (GTS) family, $C^2$ parameter regularity, and density positivity is in
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,7 +114,7 @@ def logReturn {m : ℕ} (S : Fin (m + 1) → ℝ) (j : Fin m) : ℝ :=
   Real.log (S j.succ / S j.castSucc)
 
 theorem logReturn_def {m : ℕ} (S : Fin (m + 1) → ℝ) (j : Fin m) :
-    logReturn S j = Real.log (S j.succ / S j.castSucc) := rfl
+    logReturn S j = Real.log (S j.succ / S j.castSucc) := by rfl
 
 /-- Scale invariance of logarithmic returns under positive rescaling of the price series. -/
 theorem logReturn_const_mul {m : ℕ} {c : ℝ} (hc : 0 < c) (S : Fin (m + 1) → ℝ) :
@@ -189,14 +190,14 @@ def likelihood {m p : ℕ} (f : ℝ → (Fin p → ℝ) → ℝ) (x : Fin m → 
   ∏ i : Fin m, f (x i) V
 
 theorem likelihood_def {m p : ℕ} (f : ℝ → (Fin p → ℝ) → ℝ) (x : Fin m → ℝ) (V : Fin p → ℝ) :
-    likelihood f x V = ∏ i : Fin m, f (x i) V := rfl
+    likelihood f x V = ∏ i : Fin m, f (x i) V := by rfl
 
 /-- Sample log-likelihood function $l(x, V) = \sum_{i=1}^m \log f(x_i, V)$. -/
 def logLikelihood {m p : ℕ} (f : ℝ → (Fin p → ℝ) → ℝ) (x : Fin m → ℝ) (V : Fin p → ℝ) : ℝ :=
   ∑ i : Fin m, Real.log (f (x i) V)
 
 theorem logLikelihood_def {m p : ℕ} (f : ℝ → (Fin p → ℝ) → ℝ) (x : Fin m → ℝ) (V : Fin p → ℝ) :
-    logLikelihood f x V = ∑ i : Fin m, Real.log (f (x i) V) := rfl
+    logLikelihood f x V = ∑ i : Fin m, Real.log (f (x i) V) := by rfl
 
 /-- Exponential of the log-likelihood recovers the likelihood at strictly positive densities. -/
 theorem exp_logLikelihood {m p : ℕ} {f : ℝ → (Fin p → ℝ) → ℝ} {x : Fin m → ℝ} {V : Fin p → ℝ}
@@ -228,7 +229,7 @@ def partialParam {p : ℕ} (g : (Fin p → ℝ) → ℝ) (V : Fin p → ℝ) (j 
   deriv (fun t : ℝ ↦ g (Function.update V j t)) (V j)
 
 theorem partialParam_def {p : ℕ} (g : (Fin p → ℝ) → ℝ) (V : Fin p → ℝ) (j : Fin p) :
-    partialParam g V j = deriv (fun t : ℝ ↦ g (Function.update V j t)) (V j) := rfl
+    partialParam g V j = deriv (fun t : ℝ ↦ g (Function.update V j t)) (V j) := by rfl
 
 /-- Score vector
 $I'(x, V) = \left(\sum_{i=1}^m \frac{\partial_{V_j} f(x_i, V)}{f(x_i, V)}\right)_j$. -/
@@ -237,7 +238,7 @@ def scoreVec {m p : ℕ} (f : ℝ → (Fin p → ℝ) → ℝ) (x : Fin m → �
   fun j ↦ ∑ i : Fin m, partialParam (f (x i)) V j / f (x i) V
 
 theorem scoreVec_def {m p : ℕ} (f : ℝ → (Fin p → ℝ) → ℝ) (x : Fin m → ℝ) (V : Fin p → ℝ) :
-    scoreVec f x V = fun j ↦ ∑ i : Fin m, partialParam (f (x i)) V j / f (x i) V := rfl
+    scoreVec f x V = fun j ↦ ∑ i : Fin m, partialParam (f (x i)) V j / f (x i) V := by rfl
 
 /-- Log-likelihood Hessian matrix
 $I''(x, V)_{k, j} = \sum_{i=1}^m \left(\frac{\partial_{V_k}\partial_{V_j} f(x_i, V)}{f(x_i, V)} -
@@ -252,7 +253,7 @@ theorem hessianMat_def {m p : ℕ} (f : ℝ → (Fin p → ℝ) → ℝ) (x : Fi
     hessianMat f x V = fun k j ↦ ∑ i : Fin m,
       (partialParam (fun W ↦ partialParam (f (x i)) W j) V k / f (x i) V -
         (partialParam (f (x i)) V k / f (x i) V) *
-          (partialParam (f (x i)) V j / f (x i) V)) := rfl
+          (partialParam (f (x i)) V j / f (x i) V)) := by rfl
 
 private lemma update_eq_add_sub_smul_single {p : ℕ} (V : Fin p → ℝ) (j : Fin p) (t : ℝ) :
     Function.update V j t = V + (t - V j) • Pi.single j 1 := by
@@ -322,7 +323,7 @@ private lemma partialParam_comm {p : ℕ} {g : (Fin p → ℝ) → ℝ} {V : Fin
 private lemma contDiffAt_logLikelihood {m p : ℕ} {f : ℝ → (Fin p → ℝ) → ℝ} {x : Fin m → ℝ}
     {V : Fin p → ℝ} (hf : ∀ i, ContDiffAt ℝ 2 (f (x i)) V) (hne : ∀ i, f (x i) V ≠ 0) :
     ContDiffAt ℝ 2 (logLikelihood f x) V := by
-  have hlog : logLikelihood f x = fun W ↦ ∑ i ∈ Finset.univ, Real.log (f (x i) W) := rfl
+  have hlog : logLikelihood f x = fun W ↦ ∑ i ∈ Finset.univ, Real.log (f (x i) W) := by rfl
   rw [hlog]
   exact ContDiffAt.sum fun i _ ↦ (Real.contDiffAt_log.mpr (hne i)).comp V (hf i)
 
@@ -587,7 +588,7 @@ def newtonRaphsonStep {m p : ℕ} (f : ℝ → (Fin p → ℝ) → ℝ) (x : Fin
   V - (hessianMat f x V)⁻¹.mulVec (scoreVec f x V)
 
 theorem newtonRaphsonStep_def {m p : ℕ} (f : ℝ → (Fin p → ℝ) → ℝ) (x : Fin m → ℝ) (V : Fin p → ℝ) :
-    newtonRaphsonStep f x V = V - (hessianMat f x V)⁻¹.mulVec (scoreVec f x V) := rfl
+    newtonRaphsonStep f x V = V - (hessianMat f x V)⁻¹.mulVec (scoreVec f x V) := by rfl
 
 /-- Iterated Newton--Raphson sequence $V^{(n+1)} = V^{(n)} - I''(x, V^{(n)})^{-1} I'(x, V^{(n)})$
 starting from $V_0$. -/
@@ -597,11 +598,11 @@ def newtonRaphsonSeq {m p : ℕ} (f : ℝ → (Fin p → ℝ) → ℝ) (x : Fin 
   | n + 1 => newtonRaphsonStep f x (newtonRaphsonSeq f x V₀ n)
 
 @[simp] theorem newtonRaphsonSeq_zero {m p : ℕ} (f : ℝ → (Fin p → ℝ) → ℝ) (x : Fin m → ℝ)
-    (V₀ : Fin p → ℝ) : newtonRaphsonSeq f x V₀ 0 = V₀ := rfl
+    (V₀ : Fin p → ℝ) : newtonRaphsonSeq f x V₀ 0 = V₀ := by rfl
 
 @[simp] theorem newtonRaphsonSeq_succ {m p : ℕ} (f : ℝ → (Fin p → ℝ) → ℝ) (x : Fin m → ℝ)
     (V₀ : Fin p → ℝ) (n : ℕ) :
-    newtonRaphsonSeq f x V₀ (n + 1) = newtonRaphsonStep f x (newtonRaphsonSeq f x V₀ n) := rfl
+    newtonRaphsonSeq f x V₀ (n + 1) = newtonRaphsonStep f x (newtonRaphsonSeq f x V₀ n) := by rfl
 
 /-- Fixed-point characterization of the Newton--Raphson step at nonsingular Hessian matrices. -/
 theorem newtonRaphsonStep_eq_self_iff {m p : ℕ} {f : ℝ → (Fin p → ℝ) → ℝ} {x : Fin m → ℝ}
@@ -626,7 +627,7 @@ def gaussianLocationDensity (y : ℝ) (θ : Fin 1 → ℝ) : ℝ :=
 
 theorem gaussianLocationDensity_def (y : ℝ) (θ : Fin 1 → ℝ) :
     gaussianLocationDensity y θ =
-      (2 * Real.pi) ^ (-(1 / 2 : ℝ)) * Real.exp (-(y - θ 0) ^ 2 / 2) := rfl
+      (2 * Real.pi) ^ (-(1 / 2 : ℝ)) * Real.exp (-(y - θ 0) ^ 2 / 2) := by rfl
 
 /-- Strict positivity of the Gaussian location density for all observations and parameters. -/
 theorem gaussianLocationDensity_pos (y : ℝ) (θ : Fin 1 → ℝ) :
@@ -802,33 +803,38 @@ theorem isMaxOn_logLikelihood_gaussianLocationDensity {m : ℕ} (hm : 0 < m) (x 
 /-! ### Section 3.2: Discrete Fractional Fourier Transform & Quadrature Approximation -/
 
 /-- Discrete Fractional Fourier Transform (DFRFT) of length $N$ with fractional step $\delta$:
-$\mathrm{DFRFT}_N(g, \delta)(k) = \sum_{j=0}^{N-1} g_j \exp(-2\pi \mathrm{i} \delta j k)$. -/
+$\mathrm{DFRFT}_N(g, \delta)(k) = \sum_{j=0}^{N-1} g_j \exp(-2\pi \mathrm{i} \delta j k)$,
+realized via `FastFourier.frft`. -/
 def dfrft (N : ℕ) (δ : ℝ) (g : Fin N → ℂ) (k : Fin N) : ℂ :=
-  ∑ j : Fin N, g j * Complex.exp (-2 * ↑Real.pi * Complex.I * ↑δ * (j : ℂ) * (k : ℂ))
+  FastFourier.frft g (k : ℂ) (δ : ℂ)
 
 theorem dfrft_def (N : ℕ) (δ : ℝ) (g : Fin N → ℂ) (k : Fin N) :
     dfrft N δ g k =
-      ∑ j : Fin N, g j * Complex.exp (-2 * ↑Real.pi * Complex.I * ↑δ * (j : ℂ) * (k : ℂ)) := rfl
+      ∑ j : Fin N, g j * Complex.exp (-2 * ↑Real.pi * Complex.I * ↑δ * (j : ℂ) * (k : ℂ)) := by
+  simp only [dfrft, FastFourier.frft_apply_complex]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  congr 2
+  ring
 
 /-- Additivity of the discrete fractional Fourier transform in the input signal. -/
 theorem dfrft_add (N : ℕ) (δ : ℝ) (g₁ g₂ : Fin N → ℂ) (k : Fin N) :
-    dfrft N δ (fun j ↦ g₁ j + g₂ j) k = dfrft N δ g₁ k + dfrft N δ g₂ k := by
-  simp only [dfrft_def, add_mul, Finset.sum_add_distrib]
+    dfrft N δ (fun j ↦ g₁ j + g₂ j) k = dfrft N δ g₁ k + dfrft N δ g₂ k :=
+  FastFourier.frft_add g₁ g₂ (k : ℂ) (δ : ℂ)
 
 /-- Complex scalar homogeneity of the discrete fractional Fourier transform. -/
 theorem dfrft_smul (N : ℕ) (δ : ℝ) (c : ℂ) (g : Fin N → ℂ) (k : Fin N) :
-    dfrft N δ (fun j ↦ c * g j) k = c * dfrft N δ g k := by
-  simp only [dfrft_def, Finset.mul_sum, mul_assoc]
+    dfrft N δ (fun j ↦ c * g j) k = c * dfrft N δ g k :=
+  FastFourier.frft_const_mul c g (k : ℂ) (δ : ℂ)
 
 /-- Evaluation of the discrete fractional Fourier transform at $\delta = 0$. -/
 theorem dfrft_zero_param (N : ℕ) (g : Fin N → ℂ) (k : Fin N) :
     dfrft N 0 g k = ∑ j : Fin N, g j := by
-  simp [dfrft_def]
+  simp [dfrft]
 
 /-- Evaluation of the discrete fractional Fourier transform at frequency index $k = 0$. -/
 theorem dfrft_zero_index (N : ℕ) [NeZero N] (δ : ℝ) (g : Fin N → ℂ) :
     dfrft N δ g 0 = ∑ j : Fin N, g j := by
-  simp [dfrft_def]
+  simp [dfrft]
 
 /-- Complex conjugation identity for the discrete fractional Fourier transform. -/
 theorem star_dfrft (N : ℕ) (δ : ℝ) (g : Fin N → ℂ) (k : Fin N) :
@@ -845,27 +851,13 @@ theorem star_dfrft (N : ℕ) (δ : ℝ) (g : Fin N → ℂ) (k : Fin N) :
 theorem dfrft_one_div_eq_dft (N : ℕ) [NeZero N] (g : Fin N → ℂ) (k : Fin N) :
     dfrft N (1 / (N : ℝ)) g k =
       ZMod.dft (fun z : ZMod N ↦ g ⟨z.val, ZMod.val_lt z⟩) (k.val : ZMod N) := by
-  rw [dfrft_def, ZMod.dft_apply]
-  refine Finset.sum_bij (fun (j : Fin N) _ ↦ (j.val : ZMod N))
-    (fun _ _ ↦ Finset.mem_univ _)
-    (fun j₁ _ j₂ _ h ↦ Fin.ext (by
-      have hv := congrArg ZMod.val h
-      rwa [ZMod.val_natCast_of_lt j₁.isLt, ZMod.val_natCast_of_lt j₂.isLt] at hv))
-    (fun z _ ↦ ⟨⟨z.val, ZMod.val_lt z⟩, Finset.mem_univ _, ZMod.natCast_zmod_val z⟩)
-    (fun j _ ↦ ?_)
-  have hval : (⟨(j.val : ZMod N).val, ZMod.val_lt (j.val : ZMod N)⟩ : Fin N) = j :=
-    Fin.ext (ZMod.val_natCast_of_lt j.isLt)
-  rw [hval, smul_eq_mul, mul_comm]
-  congr 1
-  have hchar : -((j.val : ZMod N) * (k.val : ZMod N)) =
-      (((-((j.val * k.val : ℕ) : ℤ)) : ℤ) : ZMod N) := by
-    push_cast
-    ring
-  rw [hchar, ZMod.stdAddChar_coe]
-  congr 1
-  have hN0 : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
-  push_cast
-  field_simp [hN0]
+  have hsig : (fun j : Fin N ↦ g ⟨(j.val : ZMod N).val, ZMod.val_lt (j.val : ZMod N)⟩) = g :=
+    funext fun j ↦ congrArg g (Fin.ext (ZMod.val_natCast_of_lt j.isLt))
+  have hcast : ((1 / (N : ℝ) : ℝ) : ℂ) = 1 / (N : ℂ) := by push_cast; rfl
+  have h := FastFourier.frft_one_div_eq_dft (fun z : ZMod N ↦ g ⟨z.val, ZMod.val_lt z⟩) k
+  rw [hsig] at h
+  rw [dfrft, hcast]
+  exact h
 
 /-- Direct specialization of `dfrft_one_div_eq_dft` on `Fin (m + 1)` via `ZMod.finEquiv`. -/
 theorem dfrft_succ_one_div_eq_dft (m : ℕ) (g : Fin (m + 1) → ℂ) (k : Fin (m + 1)) :
@@ -888,7 +880,7 @@ def bluesteinChirp (δ : ℝ) (m : ℤ) : ℂ :=
   Complex.exp (-↑Real.pi * Complex.I * ↑δ * (m : ℂ) ^ 2)
 
 theorem bluesteinChirp_def (δ : ℝ) (m : ℤ) :
-    bluesteinChirp δ m = Complex.exp (-↑Real.pi * Complex.I * ↑δ * (m : ℂ) ^ 2) := rfl
+    bluesteinChirp δ m = Complex.exp (-↑Real.pi * Complex.I * ↑δ * (m : ℂ) ^ 2) := by rfl
 
 private lemma star_bluesteinChirp (δ : ℝ) (m : ℤ) :
     star (bluesteinChirp δ m) = Complex.exp (↑Real.pi * Complex.I * ↑δ * (m : ℂ) ^ 2) := by
@@ -904,20 +896,16 @@ theorem dfrft_eq_bluestein (N : ℕ) (δ : ℝ) (g : Fin N → ℂ) (k : Fin N) 
       bluesteinChirp δ (k : ℤ) *
         ∑ j : Fin N, (g j * bluesteinChirp δ (j : ℤ)) *
           star (bluesteinChirp δ ((k : ℤ) - (j : ℤ))) := by
-  rw [dfrft_def, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [bluesteinChirp_def, bluesteinChirp_def, star_bluesteinChirp]
-  have hexp :
-      Complex.exp (-↑Real.pi * Complex.I * ↑δ * ((k : ℤ) : ℂ) ^ 2) *
-        (Complex.exp (-↑Real.pi * Complex.I * ↑δ * ((j : ℤ) : ℂ) ^ 2) *
-          Complex.exp (↑Real.pi * Complex.I * ↑δ * (((k : ℤ) - (j : ℤ) : ℤ) : ℂ) ^ 2)) =
-      Complex.exp (-2 * ↑Real.pi * Complex.I * ↑δ * (j : ℂ) * (k : ℂ)) := by
-    rw [← Complex.exp_add, ← Complex.exp_add]
+  have h := FastFourier.frft_eq_chirp_sum g k.val 0 (δ : ℂ)
+  simp only [add_zero] at h
+  rw [dfrft, h, bluesteinChirp_def]
+  congr 1
+  · congr 1; push_cast; ring
+  · refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [bluesteinChirp_def, star_bluesteinChirp]
     congr 1
-    push_cast
-    ring
-  rw [← hexp]
-  ring
+    · congr 1; congr 1; push_cast; ring
+    · congr 1; push_cast; ring
 
 /-- Spatial grid node $x_k = -B + k \frac{2B}{N}$ for the symmetric FRFT inversion grid on
 $[-B, B]$. -/
@@ -925,7 +913,7 @@ def frftGridPoint (B : ℝ) (N : ℕ) (k : Fin N) : ℝ :=
   -B + (k : ℝ) * (2 * B / N)
 
 theorem frftGridPoint_def (B : ℝ) (N : ℕ) (k : Fin N) :
-    frftGridPoint B N k = -B + (k : ℝ) * (2 * B / N) := rfl
+    frftGridPoint B N k = -B + (k : ℝ) * (2 * B / N) := by rfl
 
 /-- Symmetric $N$-panel midpoint FRFT quadrature approximation to the Fourier inversion density
 $(2\pi)^{-1} \mathrm{Re} \int_{-A}^A e^{-\mathrm{i}\xi x_k} \varphi(\xi)\,d\xi$ at
@@ -952,7 +940,7 @@ theorem frftDensityGrid_def (φ : ℝ → ℂ) (A B : ℝ) (N : ℕ) (k : Fin N)
         (Complex.exp (-(↑ξ₀ * ↑xk * Complex.I)) *
           dfrft N (Δξ * Δx / (2 * Real.pi))
             (fun j : Fin N ↦ φ (-A + ((j : ℝ) + 1 / 2) * Δξ) *
-              Complex.exp (↑B * (j : ℂ) * ↑Δξ * Complex.I)) k).re := rfl
+              Complex.exp (↑B * (j : ℂ) * ↑Δξ * Complex.I)) k).re := by rfl
 
 /-- Exact algebraic equivalence between `frftDensityGrid` and the $N$-panel composite midpoint
 quadrature rule on $[-A, A]$. -/
@@ -1104,12 +1092,12 @@ private lemma tendsto_frftDensityGrid_seq {φ : ℝ → ℂ} (hφ : Continuous �
 sequence of grid indices converging to $x \in \mathbb{R}$, for any continuous function $\varphi$
 and $A \ge 0$. -/
 theorem tendsto_frftDensityGrid_of_tendsto_gridPoint {φ : ℝ → ℂ} (hφ : Continuous φ)
-    {A : ℝ} (hA : 0 ≤ A) (B x : ℝ) {k : ℕ → ℕ} (hk : ∀ N, k N < N)
-    (hx : Tendsto (fun N ↦ frftGridPoint B N ⟨k N, hk N⟩) atTop (nhds x)) :
-    Tendsto (fun N ↦ frftDensityGrid φ A B N ⟨k N, hk N⟩) atTop
+    {A : ℝ} (hA : 0 ≤ A) (B x : ℝ) {k : ℕ → ℕ} (hk : ∀ N, k N < N + 1)
+    (hx : Tendsto (fun N ↦ frftGridPoint B (N + 1) ⟨k N, hk N⟩) atTop (nhds x)) :
+    Tendsto (fun N ↦ frftDensityGrid φ A B (N + 1) ⟨k N, hk N⟩) atTop
       (nhds ((2 * Real.pi)⁻¹ *
         ∫ ξ in (-A)..A, (Complex.exp (-(↑ξ * ↑x * Complex.I)) * φ ξ).re)) :=
-  tendsto_frftDensityGrid_seq hφ hA B x tendsto_id hk hx
+  tendsto_frftDensityGrid_seq hφ hA B x (tendsto_add_atTop_nat 1) hk hx
 
 /-- Existence of a sequence of spatial grid indices converging to any target point $x \in [-B, B]$
 for $B > 0$. -/
@@ -1163,9 +1151,19 @@ theorem exists_gridIndex_tendsto {B x : ℝ} (hB : 0 < B) (hx : x ∈ Icc (-B) B
   rw [← hx_eq]
   exact tendsto_const_nhds.add (hratio.mul_const (2 * B))
 
+example {φ : ℝ → ℂ} (hφ : Continuous φ) {A : ℝ} (hA : 0 ≤ A)
+    {B x : ℝ} (hB : 0 < B) (hx : x ∈ Icc (-B) B) :
+    ∃ k : ℕ → ℕ, ∃ hk : ∀ N, k N < N + 1,
+      Tendsto (fun N ↦ frftGridPoint B (N + 1) ⟨k N, hk N⟩) atTop (nhds x) ∧
+      Tendsto (fun N ↦ frftDensityGrid φ A B (N + 1) ⟨k N, hk N⟩) atTop
+        (nhds ((2 * Real.pi)⁻¹ *
+          ∫ ξ in (-A)..A, (Complex.exp (-(↑ξ * ↑x * Complex.I)) * φ ξ).re)) :=
+  let ⟨k, hk, hgrid⟩ := exists_gridIndex_tendsto hB hx
+  ⟨k, hk, hgrid, tendsto_frftDensityGrid_of_tendsto_gridPoint hφ hA B x hk hgrid⟩
+
 /-- Stage 2 convergence of the truncated Fourier inversion integral on $[-A, A]$ to
 `MeasureTheory.Measure.charFunDensity` as $A \to \infty$ when `Integrable (charFun μ)`. -/
-theorem tendsto_truncatedCharFunIntegral_atTop {μ : Measure ℝ} [IsFiniteMeasure μ]
+theorem tendsto_truncatedCharFunIntegral_atTop {μ : Measure ℝ}
     (hφ : Integrable (charFun μ)) (x : ℝ) :
     Tendsto
       (fun A : ℝ ↦ (2 * Real.pi)⁻¹ *

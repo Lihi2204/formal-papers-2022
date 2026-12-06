@@ -84,7 +84,7 @@ differential equations* (`arXiv:2203.04728v1`):
   `permuteSnapshots`, `permuteSnapshots_mul_conjTranspose`, `permuteSnapshots_mul_transpose`,
   `mulVec_mul_conjTranspose_permuteSnapshots_iff`,
   `exists_three_snapshots_pod_invariant_dmd_sensitive`.
-- Section II.A (, , , and Section III.C
+- Section II.A (Eqs. `(1)`, `(2)`, and Section III.C
   background-mode note): `discreteKoopmanOp`, `IsLinearTrajectory`, `dmdFrequency`,
   `dmdAngularFrequency`, `dmdFrequency_exp_of_nyquist`, `norm_pow_smul_lt_succ_iff`,
   `tendsto_norm_pow_smul_atTop`, `norm_pow_succ_smul_lt_iff`, `tendsto_norm_pow_smul_zero`,
@@ -92,14 +92,14 @@ differential equations* (`arXiv:2203.04728v1`):
   `re_conj_pair_mode_eq`, `dmdFrequency_eq_zero_iff`, `dmdFrequency_neg_one`, `snapshotMean`,
   `IsLinearTrajectory.mulVec_snapshotMean_sub`,
   `IsLinearTrajectory.reducedDMDMatrix_mulVec_snapshotMean_of_periodic`.
-- Section II.B (, , SVD, and Exact DMD): `snapshotWindow`,
+- Section II.B (Eqs. `(3)`–`(9)`, SVD, and Exact DMD): `snapshotWindow`,
   `IsLinearTrajectory.snapshotWindow_succ`, `stackedSnapshotMatrix`, `firstBlockProj`,
   `mulVec_shift_eigenvector_eq_pow_smul`, `rank_stackedSnapshotMatrix_cos_le_two`,
   `rank_stackedSnapshotMatrix_sum_pow_eq`, `IsTruncatedSVDFactorization`, `IsCompactSVD`,
   `reducedDMDMatrix`, `exactDMDOperator`, `exactDMDMode`, `exactDMDModeMatrix`,
   `reducedDMDMatrix_eq_conjTranspose_mul_of_linear`, `exactDMDOperator_mulVec_exactDMDMode`,
   `mulVec_exactDMDMode_of_consistent`.
-- Section II.C (, , and Tu amplitudes): `dmdModePower`,
+- Section II.C (Eqs. `(10)`–`(13)`, mode power, and Tu amplitudes): `dmdModePower`,
   `dmdModePower_pow_of_norm_eq_one`, `dmdModePower_pow_of_norm_ne_one`, `tuAmplitudeMatrix`,
   `mul_tuAmplitudeMatrix_eq`, `conjTranspose_mul_exactDMDModeMatrix_mul_tuAmplitudeMatrix`,
   `exactDMDModeMatrix_mul_tuAmplitudeMatrix_of_consistent`.
@@ -131,7 +131,7 @@ differential equations* (`arXiv:2203.04728v1`):
    (`exists_tall_compactSVD_inconsistent_not_eigenpair_and_ne`).
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Matrix ComplexOrder InnerProductSpace Topology
@@ -144,6 +144,7 @@ section SnapshotsAndPermutations
 
 /-- Contiguous `M × n` snapshot window matrix extracted from `v : ℕ → M → 𝕜` starting at index `i`,
 with `j`-th column `v (i + j.val)`. -/
+@[expose, nolint defsWithUnderscore]
 def snapshotWindow {M 𝕜 : Type*} (v : ℕ → M → 𝕜) (i n : ℕ) : Matrix M (Fin n) 𝕜 :=
   Matrix.of fun x j ↦ v (i + j.val) x
 theorem snapshotWindow_def {M 𝕜 : Type*} (v : ℕ → M → 𝕜) (i n : ℕ) :
@@ -152,6 +153,7 @@ theorem snapshotWindow_def {M 𝕜 : Type*} (v : ℕ → M → 𝕜) (i n : ℕ)
     (j : Fin n) : snapshotWindow v i n x j = v (i + j.val) x := rfl
 
 /-- Column-reordered snapshot matrix obtained by permuting `J` along `σ : Equiv.Perm J`. -/
+@[expose, nolint defsWithUnderscore]
 def permuteSnapshots {M J 𝕜 : Type*} (V : Matrix M J 𝕜) (σ : Equiv.Perm J) : Matrix M J 𝕜 :=
   Matrix.of fun x j ↦ V x (σ j)
 theorem permuteSnapshots_def {M J 𝕜 : Type*} (V : Matrix M J 𝕜) (σ : Equiv.Perm J) :
@@ -236,6 +238,7 @@ section KoopmanAndLinearTrajectory
 
 /-- Discrete-time Koopman composition operator `(discreteKoopmanOp F g) x = g (F x)` induced by a
 state-space map `F : X → X`, bundled as a `𝕜`-linear endomorphism on observables `X → 𝕜`. -/
+@[expose, nolint defsWithUnderscore]
 def discreteKoopmanOp {X 𝕜 : Type*} [Semiring 𝕜] (F : X → X) : (X → 𝕜) →ₗ[𝕜] (X → 𝕜) where
   toFun g x := g (F x); map_add' _ _ := rfl; map_smul' _ _ := rfl
 theorem discreteKoopmanOp_def {X 𝕜 : Type*} [Semiring 𝕜] (F : X → X) (g : X → 𝕜) :
@@ -254,6 +257,7 @@ of the underlying nonlinear state map `F`. -/
 
 /-- Predicate asserting that a discrete-time vector sequence `v : ℕ → M → 𝕜` evolves by fixed
 matrix multiplication `v (i + 1) = A *ᵥ v i` for every `i : ℕ`. -/
+@[nolint defsWithUnderscore]
 def IsLinearTrajectory {M 𝕜 : Type*} [Fintype M] [Semiring 𝕜]
     (A : Matrix M M 𝕜) (v : ℕ → M → 𝕜) : Prop := ∀ i : ℕ, v (i + 1) = A *ᵥ v i
 theorem isLinearTrajectory_def {M 𝕜 : Type*} [Fintype M] [Semiring 𝕜]
@@ -326,6 +330,7 @@ section FrequencyAndModes
 
 /-- Cyclic oscillation frequency `\nu = \arg(\lambda) / (2 \pi \Delta t)` associated with a complex
 DMD eigenvalue `lam : ℂ` at uniform sampling interval `dt : ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dmdFrequency (lam : ℂ) (dt : ℝ) : ℝ := Complex.arg lam / (2 * Real.pi * dt)
 theorem dmdFrequency_def (lam : ℂ) (dt : ℝ) :
     dmdFrequency lam dt = Complex.arg lam / (2 * Real.pi * dt) := rfl
@@ -334,6 +339,7 @@ theorem dmdFrequency_def (lam : ℂ) (dt : ℝ) :
 
 /-- Angular frequency `\omega = \arg(\lambda) / \Delta t` associated with a complex DMD eigenvalue
 `lam : ℂ` at uniform sampling interval `dt : ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dmdAngularFrequency (lam : ℂ) (dt : ℝ) : ℝ := Complex.arg lam / dt
 theorem dmdAngularFrequency_def (lam : ℂ) (dt : ℝ) :
     dmdAngularFrequency lam dt = Complex.arg lam / dt := rfl
@@ -470,6 +476,7 @@ theorem dmdFrequency_neg_one {dt : ℝ} (hdt : 0 < dt) :
 
 /-- Temporal sample mean `N⁻¹ • ∑ j ∈ Finset.range N, v j` of the first `N` snapshots of a
 trajectory `v : ℕ → M → 𝕜`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def snapshotMean {M 𝕜 : Type*} [DivisionSemiring 𝕜] (v : ℕ → M → 𝕜) (N : ℕ) :
     M → 𝕜 := (N : 𝕜)⁻¹ • ∑ j ∈ Finset.range N, v j
 theorem snapshotMean_def {M 𝕜 : Type*} [DivisionSemiring 𝕜] (v : ℕ → M → 𝕜) (N : ℕ) :
@@ -519,6 +526,7 @@ section HankelDelayStacking
 
 /-- Hankel time-delay stacked snapshot matrix of depth `m + 1` and `numCols` columns starting at
 snapshot index `i : ℕ`, indexed by `(r, x) : Fin (m + 1) × M` and `j : Fin numCols`. -/
+@[expose, nolint defsWithUnderscore]
 def stackedSnapshotMatrix {M 𝕜 : Type*} (v : ℕ → M → 𝕜) (i m numCols : ℕ) :
     Matrix (Fin (m + 1) × M) (Fin numCols) 𝕜 := Matrix.of fun p j ↦ v (i + p.1.val + j.val) p.2
 theorem stackedSnapshotMatrix_def {M 𝕜 : Type*} (v : ℕ → M → 𝕜) (i m numCols : ℕ) :
@@ -529,6 +537,7 @@ theorem stackedSnapshotMatrix_def {M 𝕜 : Type*} (v : ℕ → M → 𝕜) (i m
 
 /-- Linear projection extracting the leading spatial block `(0, ·) : M → 𝕜` from a delay-stacked
 vector `Fin (m + 1) × M → 𝕜`. -/
+@[expose, nolint defsWithUnderscore]
 def firstBlockProj {M 𝕜 : Type*} [Semiring 𝕜] {m : ℕ} :
     (Fin (m + 1) × M → 𝕜) →ₗ[𝕜] (M → 𝕜) where
   toFun w x := w (0, x); map_add' _ _ := rfl; map_smul' _ _ := rfl
@@ -726,6 +735,7 @@ variable {M J R 𝕜 : Type*} [Fintype M] [Fintype J] [Fintype R] [DecidableEq R
 /-- Rank-`R` truncated singular value factorization of `V : Matrix M J 𝕜` over `[RCLike 𝕜]`:
 orthonormal left singular columns `Uᴴ * U = 1`, orthonormal right singular columns `Wᴴ * W = 1`,
 strictly positive singular values `0 < σ k`, and partial action `V * W = U * diag(σ)`. -/
+@[nolint defsWithUnderscore]
 def IsTruncatedSVDFactorization (V : Matrix M J 𝕜) (U : Matrix M R 𝕜) (σ : R → ℝ)
     (W : Matrix J R 𝕜) : Prop :=
   Uᴴ * U = 1 ∧ Wᴴ * W = 1 ∧ (∀ k : R, 0 < σ k) ∧ V * W = U * Matrix.diagonal (fun k ↦ (σ k : 𝕜))
@@ -743,6 +753,7 @@ theorem isTruncatedSVDFactorization_def (V : Matrix M J 𝕜) (U : Matrix M R �
 /-- Exact compact singular value decomposition `V = U * diag(σ) * Wᴴ` of `V : Matrix M J 𝕜` with
 orthonormal columns `Uᴴ * U = 1` and `Wᴴ * W = 1` and strictly positive singular values `0 < σ k`.
 -/
+@[nolint defsWithUnderscore]
 def IsCompactSVD (V : Matrix M J 𝕜) (U : Matrix M R 𝕜) (σ : R → ℝ) (W : Matrix J R 𝕜) : Prop :=
   Uᴴ * U = 1 ∧ Wᴴ * W = 1 ∧ (∀ k : R, 0 < σ k) ∧
     V = U * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Wᴴ
@@ -845,6 +856,7 @@ theorem IsCompactSVD.pinv_eq {V : Matrix M J 𝕜} {U : Matrix M R 𝕜} {σ : R
 
 /-- Reduced `R × R` DMD matrix `\widetilde{A} = U^\dagger V_1 W S^{-1}` projected onto the POD modes
 `U`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def reducedDMDMatrix (V₁ : Matrix M J 𝕜) (U : Matrix M R 𝕜) (σ : R → ℝ)
     (W : Matrix J R 𝕜) : Matrix R R 𝕜 := Uᴴ * V₁ * W * Matrix.diagonal (fun k ↦ ((σ k : 𝕜))⁻¹)
 theorem reducedDMDMatrix_def (V₁ : Matrix M J 𝕜) (U : Matrix M R 𝕜) (σ : R → ℝ)
@@ -861,6 +873,7 @@ section ExactDMDOperatorsNoFintypeM
 variable {M J R 𝕜 : Type*} [Fintype J] [Fintype R] [DecidableEq R] [RCLike 𝕜]
 
 /-- Full-state `M × M` Exact DMD operator `A_{\mathrm{DMD}} = V_1 W S^{-1} U^\dagger`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def exactDMDOperator (V₁ : Matrix M J 𝕜) (U : Matrix M R 𝕜) (σ : R → ℝ)
     (W : Matrix J R 𝕜) : Matrix M M 𝕜 := V₁ * W * Matrix.diagonal (fun k ↦ ((σ k : 𝕜))⁻¹) * Uᴴ
 theorem exactDMDOperator_def (V₁ : Matrix M J 𝕜) (U : Matrix M R 𝕜) (σ : R → ℝ)
@@ -872,6 +885,7 @@ theorem exactDMDOperator_def (V₁ : Matrix M J 𝕜) (U : Matrix M R 𝕜) (σ 
 
 /-- Exact DMD spatial mode `\varphi = \lambda^{-1} V_1 W S^{-1} w` lifted from a reduced
 eigenvector `w : R → 𝕜` and eigenvalue `lam : 𝕜`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def exactDMDMode (V₁ : Matrix M J 𝕜) (W : Matrix J R 𝕜) (σ : R → ℝ) (lam : 𝕜)
     (w : R → 𝕜) : M → 𝕜 := lam⁻¹ • ((V₁ * W * Matrix.diagonal (fun k ↦ ((σ k : 𝕜))⁻¹)) *ᵥ w)
 theorem exactDMDMode_def (V₁ : Matrix M J 𝕜) (W : Matrix J R 𝕜) (σ : R → ℝ) (lam : 𝕜)
@@ -883,6 +897,7 @@ theorem exactDMDMode_def (V₁ : Matrix M J 𝕜) (W : Matrix J R 𝕜) (σ : R 
 
 /-- Exact DMD mode matrix `\Phi = V_1 W S^{-1} W_{\mathrm{eig}} \Lambda^{-1}` assembling the Exact
 DMD modes associated with columns of `Weig : Matrix R R 𝕜` and eigenvalues `lam : R → 𝕜`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def exactDMDModeMatrix (V₁ : Matrix M J 𝕜) (W : Matrix J R 𝕜) (σ : R → ℝ)
     (Weig : Matrix R R 𝕜) (lam : R → 𝕜) : Matrix M R 𝕜 :=
   V₁ * W * Matrix.diagonal (fun k ↦ ((σ k : 𝕜))⁻¹) * Weig * Matrix.diagonal (fun k ↦ (lam k)⁻¹)
@@ -914,6 +929,7 @@ variable {R J 𝕜 : Type*} [Fintype R] [DecidableEq R] [RCLike 𝕜]
 /-- Tu left-eigenvector amplitude matrix `B = Z^\dagger S W^\dagger` associated with left
 eigenvectors `Z : Matrix R R 𝕜`, singular values `σ : R → ℝ`, and right singular vectors
 `W : Matrix J R 𝕜`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def tuAmplitudeMatrix (Z : Matrix R R 𝕜) (σ : R → ℝ) (W : Matrix J R 𝕜) :
     Matrix R J 𝕜 := Zᴴ * Matrix.diagonal (fun k ↦ (σ k : 𝕜)) * Wᴴ
 theorem tuAmplitudeMatrix_def (Z : Matrix R R 𝕜) (σ : R → ℝ) (W : Matrix J R 𝕜) :
@@ -1146,6 +1162,7 @@ section ModePowerAndWitnesses
 
 /-- Average mode power `P_i = N⁻¹ \sum_{j=0}^{N-1} |B_{ij}|` used to rank DMD modes from the
 time-evolution coefficient matrix `B : Matrix R (Fin N) ℂ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dmdModePower {R : Type*} {N : ℕ} (B : Matrix R (Fin N) ℂ) (i : R) : ℝ :=
   (N : ℝ)⁻¹ * ∑ j : Fin N, ‖B i j‖
 

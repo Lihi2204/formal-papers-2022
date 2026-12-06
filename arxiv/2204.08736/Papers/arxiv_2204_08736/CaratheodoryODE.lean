@@ -23,8 +23,8 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 # Carathéodory ODE Well-Posedness for the Mean Field Game Planning System
 
 Global existence, uniqueness, simplex invariance, exponential positivity, and $C^1$ regularity
-for `(sys:control)` in `PPMarkovMFG_a_arxiv.tex`
-(`arXiv:2204.08736`): `simplexProj`, `kolmogorovSol`, `linearKolmogorovSol`, and `bellmanSol`.
+for `Eq. (22)` in `PPMarkovMFG_a_arxiv.tex`
+(`arXiv:2204.08736v1`): `simplexProj`, `kolmogorovSol`, `linearKolmogorovSol`, and `bellmanSol`.
 -/
 
 public section
@@ -64,6 +64,7 @@ private lemma abs_simplexPre_sub_le (x y : Fin d → ℝ) (i : Fin d) :
     ((mul_le_mul hpre h2 (abs_nonneg _) zero_le_one).trans_eq (one_mul _))]
 
 /-- Globally Lipschitz retraction of `Fin d → ℝ` onto `Convexity.StdSimplex ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 def simplexProj [NeZero d] (x : Fin d → ℝ) : Convexity.StdSimplex ℝ (Fin d) :=
   simplexOfVec (fun i ↦ simplexPre x i + (1 - ∑ j : Fin d, simplexPre x j) / (d : ℝ))
     (fun _ ↦ add_nonneg (div_nonneg (le_max_left 0 _) (zero_lt_one.trans_le (le_max_left 1 _)).le)
@@ -394,6 +395,7 @@ section KolmogorovSolAPI
 variable (G : FiniteStateMFG T U d) (hT : 0 < T) (m₀ : Convexity.StdSimplex ℝ (Fin d))
   (ν : ℝ → Fin d → ProbabilityMeasure U) (hν : IsWeaklyMeasurableStrategy ν)
 /-- The unique global Carathéodory forward Kolmogorov trajectory `m(t) ∈ Σ^d` on `[0, T]`. -/
+@[nolint defsWithUnderscore]
 def kolmogorovSol (t : ℝ) : Convexity.StdSimplex ℝ (Fin d) :=
   simplexProj (kolmogorovSolVec G hT m₀ ν hν t)
 private lemma kolmogorovSol_weights_eq {t : ℝ} (ht : t ∈ Set.Icc 0 T) :
@@ -551,6 +553,7 @@ variable (G : FiniteStateMFG T U d) (hT : 0 < T) (μ₀ : Convexity.StdSimplex �
   (ν : ℝ → Fin d → ProbabilityMeasure U) (hν : IsWeaklyMeasurableStrategy ν)
 /-- The unique global solution `μ(t)` on `[0, T]` to the linear Kolmogorov ODE
 `dμ/dt = μ(t) 𝒬(t, m(t), ν(t))`, `μ(0) = μ₀`. -/
+@[nolint defsWithUnderscore]
 def linearKolmogorovSol (t : ℝ) : Fin d → ℝ := (linKolmLip G hT hm hν).forwardSol (⇑μ₀.weights) t
 theorem continuousOn_linearKolmogorovSol :
     ContinuousOn (G.linearKolmogorovSol hT μ₀ m hm ν hν) (Set.Icc 0 T) :=
@@ -690,6 +693,7 @@ variable (G : FiniteStateMFG T U d) (hT : 0 < T) (m : ℝ → Convexity.StdSimpl
   (hm : ContinuousOn m (Set.Icc 0 T)) (φT : Fin d → ℝ)
 /-- The unique global backward Carathéodory solution `φ(t)` on `[0, T]` to the Bellman ODE
 `dφ/dt = -H(t, m(t), φ(t))` with terminal value `φ(T) = φT`. -/
+@[nolint defsWithUnderscore]
 def bellmanSol (t : ℝ) : Fin d → ℝ := (bellmanLip G hT hm).backwardSol φT t
 @[simp] theorem bellmanSol_terminal : G.bellmanSol hT m hm φT T = φT :=
   (bellmanLip G hT hm).backwardSol_terminal φT

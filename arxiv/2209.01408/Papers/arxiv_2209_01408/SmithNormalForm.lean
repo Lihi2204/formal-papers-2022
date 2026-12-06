@@ -24,6 +24,7 @@ import PaperLib.RingTheory.Bezout.Basic
 import Mathlib.Data.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.RingTheory.Bezout
 import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Equivalence
 
@@ -38,17 +39,22 @@ domains" (arXiv:2209.01408v2):
    `[NormalizationMonoid R]`, together with divisibility, product, and GCD/LCM closure.
 2. **Smith forms and elementary divisor rings (`IsSmithForm`, `IsSmithNormalForm`,
    `IsElementaryDivisorRing`, `IsSmithTransform`)**: rectangular Smith diagonalization for every
-   commutative PID, `2 × 2` Smith normal form existence and uniqueness (`snfPair`, `snfMatrix`),
-   and canonical transforming matrices $A = P_A^{-1} \mathrm{diag}(\alpha_1, \alpha_2) Q_A^{-1}$.
+   commutative PID and elementary divisor ring (`isBezout_of_isElementaryDivisorRing`,
+   `exists_smithNormalForm_of_isElementaryDivisorRing`,
+   `exists_isSmithTransform_of_isElementaryDivisorRing`), `2 × 2` Smith normal form existence
+   and uniqueness (`snfPair`, `snfMatrix`), and canonical transforming matrices
+   $A = P_A^{-1} \mathrm{diag}(\alpha_1, \alpha_2) Q_A^{-1}$.
 3. **Strong right associates, left divisibility, left GCDs, and matrix Bézout property**:
    `IsStrongRightAssociate`, `IsLeftDivisor`, `IsLeftCommonDivisor`, `IsLeftGCD`, `IsLeftCoprime`,
    existence of left GCDs as right linear combinations $D = A X + B Y$ and the left/right Bézout
    property of `Matrix (Fin n) (Fin n) R` over commutative Bézout domains, uniqueness of
    nonsingular left GCDs up to strong right associates, and left divisibility by matrices of
    irreducible determinant (`lemma1`).
-4. **Element and matrix spectra (`elemSpectrum`, `matrixSpectrum`)**: sets of normalized
-   indecomposable divisors (with $1 \in \Sigma(a)$), finiteness for nonzero elements and
-   nonsingular matrices over a PID, and multiplicativity/GCD compatibility.
+4. **Element and matrix spectra (`elemSpectrum`, `matrixSpectrum`, `properElemSpectrum`,
+   `properMatrixSpectrum`)**: sets of normalized indecomposable divisors (with $1 \in \Sigma(a)$ in
+   `elemSpectrum`, and $\Sigma(a) \setminus \{1\} \subseteq R^* \setminus \{1\}$ in
+   `properElemSpectrum`), finiteness for nonzero elements and nonsingular matrices over a PID,
+   and multiplicativity/GCD compatibility.
 
 ## Main declarations
 
@@ -59,11 +65,14 @@ domains" (arXiv:2209.01408v2):
   elementary divisor rings, instantiated on every commutative PID via
   `exists_smithForm_of_isPrincipalIdealRing`,
   `isElementaryDivisorRing_of_isPrincipalIdealRing`, and
-  `exists_smithNormalForm_of_isPrincipalIdealRing`, with `2 × 2` invertible helpers
+  `exists_smithNormalForm_of_isPrincipalIdealRing`, and lifted from arbitrary elementary divisor
+  rings via `isBezout_of_isElementaryDivisorRing` and
+  `exists_smithNormalForm_of_isElementaryDivisorRing`, with `2 × 2` invertible helpers
   `gl_mul_two_eq_one` and `mkGLTwo`.
 * `Papers.arxiv_2209_01408.IsSmithTransform`, `Papers.arxiv_2209_01408.snfPair`,
   `Papers.arxiv_2209_01408.snfMatrix`: canonical `2 × 2` Smith normal form data and uniqueness
-  (`IsSmithTransform.eq_of_isSmithTransform`, `exists_isSmithTransform`).
+  (`IsSmithTransform.eq_of_isSmithTransform`, `exists_isSmithTransform`,
+  `exists_isSmithTransform_of_isElementaryDivisorRing`).
 * `Papers.arxiv_2209_01408.IsStrongRightAssociate`, `Papers.arxiv_2209_01408.IsLeftDivisor`,
   `Papers.arxiv_2209_01408.IsLeftCommonDivisor`, `Papers.arxiv_2209_01408.IsLeftGCD`,
   `Papers.arxiv_2209_01408.IsLeftCoprime`: matrix divisibility and left GCD relations, together
@@ -76,12 +85,14 @@ domains" (arXiv:2209.01408v2):
 ## Source correspondence
 
 * Section 1, Equation `(1)`: `IsSmithForm`, `IsSmithNormalForm`,
-  `IsElementaryDivisorRing`, `isElementaryDivisorRing_of_isPrincipalIdealRing`.
+  `IsElementaryDivisorRing`, `isBezout_of_isElementaryDivisorRing`,
+  `isElementaryDivisorRing_of_isPrincipalIdealRing`.
 * Section 1, spectra and left GCD definitions: `nonAssocSet`, `elemSpectrum`, `matrixSpectrum`,
   `IsStrongRightAssociate`, `IsLeftDivisor`, `IsLeftCommonDivisor`, `IsLeftGCD`, `IsLeftCoprime`,
   `matrix_isStrongRightAssociate_of_isLeftGCD`.
 * Section 1, Equation `(2)`: `IsSmithTransform`, `snfPair`, `snfMatrix`,
-  `exists_isSmithTransform`, `IsSmithTransform.eq_of_isSmithTransform`.
+  `exists_isSmithTransform`, `exists_isSmithTransform_of_isElementaryDivisorRing`,
+  `IsSmithTransform.eq_of_isSmithTransform`.
 * Section 2, Lemma 1: `lemma1` (using `exists_isLeftGCD_bezout_of_isBezout`,
   `matrix_op_isBezout`, `matrix_isBezout`, generalizing $n \ge 2$ to arbitrary $n : \mathbb{N}$).
 -/
@@ -528,17 +539,86 @@ theorem exists_smithForm_of_isPrincipalIdealRing {R : Type*} [CommRing R] [IsDom
           Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]; simp [hLR₁]
     _ = Matrix.rectDiagonal m n d := hrect_d
 
+/-- Every commutative elementary divisor ring is a Bézout ring. -/
+theorem isBezout_of_isElementaryDivisorRing {R : Type*} [CommRing R]
+    (hEDR : IsElementaryDivisorRing R) : IsBezout R := by
+  rw [IsBezout.iff_span_pair_isPrincipal]
+  intro x y
+  let A : Matrix (Fin 1) (Fin 2) R := Matrix.of ![![x, y]]
+  obtain ⟨d, P, Q, hPQ, _⟩ := hEDR.2 1 2 A
+  let g : R := d ⟨0, by decide⟩
+  have hg_mem : g ∈ Ideal.span ({x, y} : Set R) := by
+    have hAQ : A * Q.1 = P⁻¹.1 * Matrix.rectDiagonal 1 2 d := by
+      calc A * Q.1 = ((P⁻¹ * P : GL (Fin 1) R) : Matrix (Fin 1) (Fin 1) R) * (A * Q.1) := by
+            rw [inv_mul_cancel]; simp
+        _ = P⁻¹.1 * (P.1 * A * Q.1) := by
+            rw [Matrix.GeneralLinearGroup.coe_mul, Matrix.mul_assoc, Matrix.mul_assoc]
+        _ = P⁻¹.1 * Matrix.rectDiagonal 1 2 d := by rw [hPQ]
+    have h00 := congrArg (fun M : Matrix (Fin 1) (Fin 2) R => M 0 0) hAQ
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_one,
+      A, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at h00
+    rw [Matrix.rectDiagonal_apply_same 1 2 d 0 0 rfl (by decide)] at h00
+    change x * Q.1 0 0 + y * Q.1 1 0 = P⁻¹.1 0 0 * g at h00
+    have hP00 : P.1 0 0 * P⁻¹.1 0 0 = 1 := by
+      have h1 := congrArg (fun M : Matrix (Fin 1) (Fin 1) R => M 0 0)
+        (show P.1 * P⁻¹.1 = 1 by rw [← Matrix.GeneralLinearGroup.coe_mul, mul_inv_cancel]; simp)
+      simpa [Matrix.mul_apply, Fin.sum_univ_one] using h1
+    have hg_eq : g = (P.1 0 0 * Q.1 0 0) * x + (P.1 0 0 * Q.1 1 0) * y := by
+      calc g = (P.1 0 0 * P⁻¹.1 0 0) * g := by rw [hP00, one_mul]
+        _ = P.1 0 0 * (P⁻¹.1 0 0 * g) := by ring
+        _ = P.1 0 0 * (x * Q.1 0 0 + y * Q.1 1 0) := by rw [← h00]
+        _ = (P.1 0 0 * Q.1 0 0) * x + (P.1 0 0 * Q.1 1 0) * y := by ring
+    rw [hg_eq]
+    exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp)))
+      (Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp)))
+  have hA_eq : A = P⁻¹.1 * Matrix.rectDiagonal 1 2 d * Q⁻¹.1 := by
+    calc A = ((P⁻¹ * P : GL (Fin 1) R) : Matrix (Fin 1) (Fin 1) R) * A *
+          ((Q * Q⁻¹ : GL (Fin 2) R) : Matrix (Fin 2) (Fin 2) R) := by
+          rw [inv_mul_cancel, mul_inv_cancel]; simp
+      _ = P⁻¹.1 * (P.1 * A * Q.1) * Q⁻¹.1 := by
+          rw [Matrix.GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_mul]
+          simp only [Matrix.mul_assoc]
+      _ = P⁻¹.1 * Matrix.rectDiagonal 1 2 d * Q⁻¹.1 := by rw [hPQ]
+  have h00_rect : Matrix.rectDiagonal 1 2 d 0 0 = g :=
+    Matrix.rectDiagonal_apply_same 1 2 d 0 0 rfl (by decide)
+  have h01_rect : Matrix.rectDiagonal 1 2 d 0 1 = 0 :=
+    Matrix.rectDiagonal_apply_ne 1 2 d (by decide)
+  have hgx : g ∣ x := by
+    have h00 := congrArg (fun M : Matrix (Fin 1) (Fin 2) R => M 0 0) hA_eq
+    simp only [A, Matrix.of_apply, Matrix.cons_val_zero, Matrix.mul_apply, Fin.sum_univ_two,
+      Fin.sum_univ_one] at h00
+    rw [h00, h00_rect, h01_rect, mul_zero, zero_mul, add_zero]
+    exact dvd_mul_of_dvd_left (dvd_mul_left g (P⁻¹.1 0 0)) _
+  have hgy : g ∣ y := by
+    have h01 := congrArg (fun M : Matrix (Fin 1) (Fin 2) R => M 0 1) hA_eq
+    simp only [A, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.mul_apply,
+      Fin.sum_univ_two, Fin.sum_univ_one] at h01
+    rw [h01, h00_rect, h01_rect, mul_zero, zero_mul, add_zero]
+    exact dvd_mul_of_dvd_left (dvd_mul_left g (P⁻¹.1 0 0)) _
+  have hspan : Ideal.span ({x, y} : Set R) = Ideal.span ({g} : Set R) := by
+    apply le_antisymm
+    · rw [Ideal.span_le]
+      intro z hz
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+      rcases hz with rfl | rfl
+      · exact Ideal.mem_span_singleton.mpr hgx
+      · exact Ideal.mem_span_singleton.mpr hgy
+    · rw [Ideal.span_singleton_le_iff_mem]
+      exact hg_mem
+  exact ⟨⟨g, hspan⟩⟩
+
 /-- Every commutative principal ideal domain is an elementary divisor ring. -/
 theorem isElementaryDivisorRing_of_isPrincipalIdealRing (R : Type*) [CommRing R] [IsDomain R]
     [IsPrincipalIdealRing R] : IsElementaryDivisorRing R :=
   ⟨inferInstance, fun _ _ A => exists_smithForm_of_isPrincipalIdealRing A⟩
 
-/-- Over a commutative PID with `NormalizationMonoid R`, every rectangular matrix admits a Smith
-normal form. -/
-theorem exists_smithNormalForm_of_isPrincipalIdealRing {R : Type*} [CommRing R] [IsDomain R]
-    [IsPrincipalIdealRing R] [NormalizationMonoid R] {m n : ℕ} (A : Matrix (Fin m) (Fin n) R) :
+/-- Over a commutative elementary divisor ring with `NormalizationMonoid R`, every rectangular
+matrix admits a Smith normal form. -/
+theorem exists_smithNormalForm_of_isElementaryDivisorRing {R : Type*} [CommRing R]
+    [NormalizationMonoid R] (hEDR : IsElementaryDivisorRing R) {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) R) :
     ∃ d : Fin (min m n) → R, IsSmithNormalForm A d := by
-  obtain ⟨d, P, Q, hPQ, hchain⟩ := exists_smithForm_of_isPrincipalIdealRing A
+  obtain ⟨d, P, Q, hPQ, hchain⟩ := hEDR.2 m n A
   let u : Fin m → Rˣ := fun i => if h : (i : ℕ) < min m n then normUnit (d ⟨i, h⟩) else 1
   let U : GL (Fin m) R :=
     ⟨Matrix.diagonal (fun i => (u i : R)), Matrix.diagonal (fun i => (↑(u i)⁻¹ : R)),
@@ -560,6 +640,14 @@ theorem exists_smithNormalForm_of_isPrincipalIdealRing {R : Type*} [CommRing R] 
               Matrix.rectDiagonal_apply_of_ge m n d' (Nat.le_of_not_lt himn), mul_zero]
         · rw [Matrix.diagonal_mul, Matrix.rectDiagonal_apply_ne m n d hij,
             Matrix.rectDiagonal_apply_ne m n d' hij, mul_zero]
+
+/-- Over a commutative PID with `NormalizationMonoid R`, every rectangular matrix admits a Smith
+normal form. -/
+theorem exists_smithNormalForm_of_isPrincipalIdealRing {R : Type*} [CommRing R] [IsDomain R]
+    [IsPrincipalIdealRing R] [NormalizationMonoid R] {m n : ℕ} (A : Matrix (Fin m) (Fin n) R) :
+    ∃ d : Fin (min m n) → R, IsSmithNormalForm A d :=
+  exists_smithNormalForm_of_isElementaryDivisorRing
+    (isElementaryDivisorRing_of_isPrincipalIdealRing R) A
 
 end PIDSmithExistence
 
@@ -662,16 +750,24 @@ theorem IsSmithTransform.eq_of_isSmithTransform {R : Type*} [CommRing R] [IsDoma
       (isSmithTransform_def A P Q α₁ α₂ |>.mp h).2.2.2
       (isSmithTransform_def A P' Q' α₁ β₂ |>.mp h').2.2.2
 
-/-- Every $2 \times 2$ matrix over a commutative PID with normalization admits a Smith
-transformation `IsSmithTransform A P Q α₁ α₂`. -/
-theorem exists_isSmithTransform {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
-    [NormalizationMonoid R] (A : Matrix (Fin 2) (Fin 2) R) :
+/-- Every $2 \times 2$ matrix over a commutative elementary divisor ring with normalization admits a
+Smith transformation `IsSmithTransform A P Q α₁ α₂`. -/
+theorem exists_isSmithTransform_of_isElementaryDivisorRing {R : Type*} [CommRing R]
+    [NormalizationMonoid R] (hEDR : IsElementaryDivisorRing R) (A : Matrix (Fin 2) (Fin 2) R) :
     ∃ (P Q : GL (Fin 2) R) (α₁ α₂ : R), IsSmithTransform A P Q α₁ α₂ := by
-  obtain ⟨d, ⟨P, Q, hPQ, hchain⟩, hnorm⟩ := exists_smithNormalForm_of_isPrincipalIdealRing A
+  obtain ⟨d, ⟨P, Q, hPQ, hchain⟩, hnorm⟩ := exists_smithNormalForm_of_isElementaryDivisorRing hEDR A
   have h01 : d ⟨0, by decide⟩ ∣ d ⟨1, by decide⟩ := hchain ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide)
   refine ⟨P, Q, d ⟨0, by decide⟩, d ⟨1, by decide⟩,
     isSmithTransform_iff.mpr ⟨?_, h01, hnorm ⟨0, by decide⟩, hnorm ⟨1, by decide⟩⟩⟩
   rw [hPQ, Matrix.rectDiagonal_eq_diagonal]; congr 1; ext i; fin_cases i <;> rfl
+
+/-- Every $2 \times 2$ matrix over a commutative PID with normalization admits a Smith
+transformation `IsSmithTransform A P Q α₁ α₂`. -/
+theorem exists_isSmithTransform {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
+    [NormalizationMonoid R] (A : Matrix (Fin 2) (Fin 2) R) :
+    ∃ (P Q : GL (Fin 2) R) (α₁ α₂ : R), IsSmithTransform A P Q α₁ α₂ :=
+  exists_isSmithTransform_of_isElementaryDivisorRing
+    (isElementaryDivisorRing_of_isPrincipalIdealRing R) A
 
 /-- Canonical invariant factor pair `(α₁, α₂)` of a `2 × 2` matrix over a commutative PID. -/
 noncomputable def snfPair {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
@@ -1248,6 +1344,119 @@ theorem matrixSpectrum_eq_elemSpectrum_det {R : Type*} [CommRing R] [IsDomain R]
   exact Set.Subset.antisymm Set.subset_union_right
     (Set.union_subset (elemSpectrum_subset_of_dvd (isSmithTransform_iff.mp hPQ).2.1)
       Set.Subset.rfl)
+
+/-- The proper spectrum $\Sigma(a) \subseteq R^* \setminus \{1\}$ of $a \in R$: normalized
+indecomposable divisors of $a$, excluding $1$. -/
+def properElemSpectrum {R : Type*} [CommRing R] [NormalizationMonoid R] (a : R) : Set R :=
+  {p ∈ nonAssocSet R | Irreducible p ∧ p ∣ a}
+
+theorem properElemSpectrum_def {R : Type*} [CommRing R] [NormalizationMonoid R] (a : R) :
+    properElemSpectrum a = {p ∈ nonAssocSet R | Irreducible p ∧ p ∣ a} := by
+  unfold properElemSpectrum; rfl
+
+@[simp, grind =]
+theorem mem_properElemSpectrum_iff {R : Type*} [CommRing R] [NormalizationMonoid R] {a p : R} :
+    p ∈ properElemSpectrum a ↔ p ∈ nonAssocSet R ∧ Irreducible p ∧ p ∣ a := by
+  rw [properElemSpectrum_def]; rfl
+
+/-- `properElemSpectrum a` is obtained from `elemSpectrum a` by removing `1`. -/
+theorem properElemSpectrum_eq_sdiff_one {R : Type*} [CommRing R] [NormalizationMonoid R] (a : R) :
+    properElemSpectrum a = elemSpectrum a \ {1} := by
+  ext p
+  simp only [mem_properElemSpectrum_iff, Set.mem_sdiff, mem_elemSpectrum_iff,
+    Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨hp_norm, hp_irr, hp_dvd⟩
+    exact ⟨⟨hp_norm, Or.inr ⟨hp_irr, hp_dvd⟩⟩, fun h1 => hp_irr.not_isUnit (h1 ▸ isUnit_one)⟩
+  · rintro ⟨⟨hp_norm, rfl | ⟨hp_irr, hp_dvd⟩⟩, hne1⟩
+    · exact (hne1 rfl).elim
+    · exact ⟨hp_norm, hp_irr, hp_dvd⟩
+
+/-- `elemSpectrum a` is obtained from `properElemSpectrum a` by inserting `1`. -/
+theorem elemSpectrum_eq_insert_properElemSpectrum {R : Type*} [CommRing R] [NormalizationMonoid R]
+    (a : R) : elemSpectrum a = insert 1 (properElemSpectrum a) := by
+  rw [properElemSpectrum_eq_sdiff_one, Set.insert_sdiff_singleton,
+    Set.insert_eq_of_mem (one_mem_elemSpectrum a)]
+
+/-- The identity element $1$ does not belong to `properElemSpectrum a`. -/
+theorem one_notMem_properElemSpectrum {R : Type*} [CommRing R] [NormalizationMonoid R] (a : R) :
+    (1 : R) ∉ properElemSpectrum a :=
+  fun h => (mem_properElemSpectrum_iff.mp h).2.1.not_isUnit isUnit_one
+
+/-- Every element of `properElemSpectrum a` lies in `nonAssocSet R \ {1}`. -/
+theorem properElemSpectrum_subset_nonAssocSet_sdiff_one {R : Type*} [CommRing R]
+    [NormalizationMonoid R] (a : R) : properElemSpectrum a ⊆ nonAssocSet R \ {1} :=
+  fun _ hp =>
+    ⟨(mem_properElemSpectrum_iff.mp hp).1, fun h1 => one_notMem_properElemSpectrum a (h1 ▸ hp)⟩
+
+@[simp] theorem properElemSpectrum_one {R : Type*} [CommRing R] [NormalizationMonoid R] :
+    properElemSpectrum (1 : R) = ∅ := by
+  rw [properElemSpectrum_eq_sdiff_one, elemSpectrum_one, Set.sdiff_self]
+
+/-- Over a commutative PID with normalization, $a \ne 0$ and $b$ are coprime if and only if
+`properElemSpectrum a ∩ properElemSpectrum b = ∅`. -/
+theorem isCoprime_iff_properElemSpectrum_inter_eq_empty {R : Type*} [CommRing R] [IsDomain R]
+    [IsPrincipalIdealRing R] [NormalizationMonoid R] {a b : R} (ha : a ≠ 0) :
+    IsCoprime a b ↔ properElemSpectrum a ∩ properElemSpectrum b = ∅ := by
+  rw [isCoprime_iff_elemSpectrum_inter_eq_singleton_one ha,
+    properElemSpectrum_eq_sdiff_one, properElemSpectrum_eq_sdiff_one]
+  constructor
+  · intro h
+    ext x
+    simp only [Set.mem_inter_iff, Set.mem_sdiff, Set.mem_singleton_iff, Set.mem_empty_iff_false,
+      iff_false]
+    rintro ⟨⟨hxa, hx1⟩, ⟨hxb, _⟩⟩
+    have hx : x ∈ elemSpectrum a ∩ elemSpectrum b := ⟨hxa, hxb⟩
+    rw [h] at hx
+    exact hx1 hx
+  · intro h
+    apply Set.Subset.antisymm
+    · intro x hx
+      by_contra hx1
+      have hmem : x ∈ (elemSpectrum a \ {1}) ∩ (elemSpectrum b \ {1}) :=
+        ⟨⟨hx.1, hx1⟩, ⟨hx.2, hx1⟩⟩
+      rw [h] at hmem
+      exact hmem
+    · exact Set.singleton_subset_iff.mpr ⟨one_mem_elemSpectrum a, one_mem_elemSpectrum b⟩
+
+/-- Over a commutative PID with normalization, $a \ne 0$ and $b$ are coprime if and only if their
+proper spectra are disjoint. -/
+theorem isCoprime_iff_properElemSpectrum_disjoint {R : Type*} [CommRing R] [IsDomain R]
+    [IsPrincipalIdealRing R] [NormalizationMonoid R] {a b : R} (ha : a ≠ 0) :
+    IsCoprime a b ↔ Disjoint (properElemSpectrum a) (properElemSpectrum b) := by
+  rw [Set.disjoint_iff_inter_eq_empty]
+  exact isCoprime_iff_properElemSpectrum_inter_eq_empty ha
+
+/-- The proper spectrum $\Sigma(A) \subseteq R^* \setminus \{1\}$ of a `2 × 2` matrix $A$ over a
+PID is `properElemSpectrum (snfPair A).2`. -/
+noncomputable def properMatrixSpectrum {R : Type*} [CommRing R] [IsDomain R]
+    [IsPrincipalIdealRing R] [NormalizationMonoid R] (A : Matrix (Fin 2) (Fin 2) R) : Set R :=
+  properElemSpectrum (snfPair A).2
+
+theorem properMatrixSpectrum_def {R : Type*} [CommRing R] [IsDomain R]
+    [IsPrincipalIdealRing R] [NormalizationMonoid R] (A : Matrix (Fin 2) (Fin 2) R) :
+    properMatrixSpectrum A = properElemSpectrum (snfPair A).2 := by
+  unfold properMatrixSpectrum; rfl
+
+/-- If `IsSmithTransform A P Q α₁ α₂` holds, then
+`properMatrixSpectrum A = properElemSpectrum α₂`. -/
+theorem IsSmithTransform.properMatrixSpectrum_eq {R : Type*} [CommRing R] [IsDomain R]
+    [IsPrincipalIdealRing R] [NormalizationMonoid R] {A : Matrix (Fin 2) (Fin 2) R}
+    {P Q : GL (Fin 2) R} {α₁ α₂ : R} (h : IsSmithTransform A P Q α₁ α₂) :
+    properMatrixSpectrum A = properElemSpectrum α₂ := by
+  rw [properMatrixSpectrum_def, h.snfPair_eq]
+
+/-- `properMatrixSpectrum A` is obtained from `matrixSpectrum A` by removing `1`. -/
+theorem properMatrixSpectrum_eq_sdiff_one {R : Type*} [CommRing R] [IsDomain R]
+    [IsPrincipalIdealRing R] [NormalizationMonoid R] (A : Matrix (Fin 2) (Fin 2) R) :
+    properMatrixSpectrum A = matrixSpectrum A \ {1} := by
+  rw [properMatrixSpectrum_def, matrixSpectrum_def, properElemSpectrum_eq_sdiff_one]
+
+/-- The identity element $1$ does not belong to `properMatrixSpectrum A`. -/
+theorem one_notMem_properMatrixSpectrum {R : Type*} [CommRing R] [IsDomain R]
+    [IsPrincipalIdealRing R] [NormalizationMonoid R] (A : Matrix (Fin 2) (Fin 2) R) :
+    (1 : R) ∉ properMatrixSpectrum A := by
+  rw [properMatrixSpectrum_def]; exact one_notMem_properElemSpectrum _
 
 end Spectrum
 

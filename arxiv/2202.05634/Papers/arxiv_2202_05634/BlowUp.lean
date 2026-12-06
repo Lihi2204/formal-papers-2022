@@ -60,8 +60,8 @@ preprint errata.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2202.05634v1`, lines 250–407):
-  * Theorem 2.4 (–, –
-    ): `blowUp_of_isC1BoundedSolOn`, `blowUp_of_isH2SolOn`,
+  * Theorem 2.4 (Eqs. `(2.4)`–`(2.9)`, `(2.20)`–`(2.22)`):
+    `blowUp_of_isC1BoundedSolOn`, `blowUp_of_isH2SolOn`,
     `blowUp_maximal_h2_solution`.
 
 ## Formalization Notes
@@ -69,7 +69,7 @@ preprint errata.
 * `main.tex` (`arXiv:2202.05634v1`, line 251 vs. line 159):
   Theorem 2.4 states `(ρ₀, S₀) ∈ C¹(ℝ)` before invoking Lemma 2.1, which requires
   `(ρ₀ - 1, S₀) ∈ H²(ℝ)` (`exists_contDiff_one_not_memH2`).
-* `main.tex` (`arXiv:2202.05634v1`, lines 348–352, ):
+* `main.tex` (`arXiv:2202.05634v1`, lines 348–352, Eq. `(2.19)`):
   the printed pointwise inequality
   `\int S^2(t,x)\,dx \le H_0 + \frac{\max \rho_0}{2} \|u_{L,M}\|_{L^2}^2` fails even at `t = 0`
   for genuine Theorem 2.4 solutions (`exists_printed_S2_bound_failure`); the time-integrated bound
@@ -929,7 +929,7 @@ theorem exists_contDiff_one_not_memH2 :
         _ < (5 / 4 : ℝ) * a := by linarith
     linarith
 
-/-- Disproof of the pointwise-in-time `L²` stress bound printed in eq. `(2.19)` (,
+/-- Disproof of the pointwise-in-time `L²` stress bound printed in Eq. `(2.19)` (`main.tex`,
 `arXiv:2202.05634v1`, lines 348–352): there exist genuine Theorem 2.4 initial data and a maximal
 `H²(ℝ)` solution `(T, ρ, u, S)` with `T < ⊤` satisfying every hypothesis of Theorem 2.4 for which
 `\int S^2(t,x)\,dx > H_0 + \frac{\max \rho_0}{2} \|u_{L,M}\|_{L^2}^2` already at `t = 0`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eloy Garcia, Isaac Weintraub, David W.
    Casbeer, Meir Pachter, "Optimal Strategies for the Game of Protecting a Plane in 3-D",
-   arXiv:2202.01826, https://arxiv.org/abs/2202.01826. Public domain dedication under CC0 1.0
+   arXiv:2202.01826v1, https://arxiv.org/abs/2202.01826. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -13,34 +13,33 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Definitions for the 3-D Plane-Protection Differential Game
 
 Core mathematical definitions for the three-pursuer, one-evader reach-avoid differential game
-of protecting a plane in 3-D Euclidean space (`arXiv:2202.01826`, Sections II–IV).
+of protecting a plane in 3-D Euclidean space (`arXiv:2202.01826v1`, Sections II–IV).
 
 ## Main declarations
 
 - `Point3`, `Point2`, `State`: canonical 3-D and 2-D Euclidean spaces and the 12-dimensional
   joint state `(x_E, (x_1, x_2, x_3))`.
 - `goalPlane`, `gameSet`, `controlSet`, `captureSet`, `goalReachedSet`, `terminationSet`,
-  `terminalPayoff`, `IsAdmissibleTrajectory`: single-integrator kinematics (`\eqref{eq:xD}`),
-  unit-speed control sphere, termination sets (`\eqref{eq:TwoSets}`–`\eqref{eq:Terme}`), and
-  terminal separation payoff (`\eqref{eq:costDG}`).
+  `terminalPayoff`, `IsAdmissibleTrajectory`: single-integrator kinematics (`Eq. (1)`),
+  unit-speed control sphere, termination sets (`Eq. (2)`–`Eq. (5)`), and
+  terminal separation payoff (`Eq. (8)`).
 - `GameOutcome`, `PrefersE`, `PrefersP`: Type $E$ order of preference.
 - `hamiltonian`, `IsHamiltonianOptimalControl`: control Hamiltonian and pointwise saddle-point
   optimality condition.
 - `bisectorPlaneFn`, `evaderHalfSpace`, `evaderReachableRegion`: Voronoi dominance half-spaces
-  (`\eqref{eq:OP-Ei}`–`\eqref{eq:SpyS}`).
+  (`Eq. (11)`–`Eq. (13)`).
 - `nuE`, `nu`, `muE`, `mu`, `etaE`, `eta`, `detLambda`, `xOpt`, `yOpt`, `zOpt`, `valueFn`,
   `interceptionPoint`, `optStrategyE`, `optStrategyP`: closed-form Value function, optimal
-  interception point, and state-feedback strategies (`\eqref{eq:ValueFn}`–`\eqref{eq:yoterms}`).
+  interception point, and state-feedback strategies (`Eq. (14)`–`Eq. (36)`).
 - `barrierCenterX`, `barrierCenterY`, `barrierFn`, `pursuerWinRegion`, `evaderWinRegion`,
   `projectedConvexHull`, `barrierSurface`, `barrierCrossSection`: Barrier function, winning
-  regions, Barrier surface, and fixed-pursuer cross-section (`\eqref{eq:ReDef}`,
-  `\eqref{eq:BarrSurface}`, `\eqref{eq:aPar}`, `\eqref{eq:BarrFn}`).
+  regions, Barrier surface, and fixed-pursuer cross-section (`Eq. (6)`,
+  `Eq. (7)`, `Eq. (53)`, `Eq. (55)`).
 
 ## Source correspondence
 
@@ -108,7 +107,7 @@ lemma controlSet_def : controlSet = Metric.sphere (0 : Point3) 1 := by
 lemma mem_controlSet_iff (u : Point3) : u ∈ controlSet ↔ ‖u‖ = 1 := by
   simp [controlSet]
 
-/-- The capture termination set `𝒯_p = ⋃_{i=1}^3 {x | ‖x_i - x_E‖₂ = 0}` (`\eqref{eq:Termc}`). -/
+/-- The capture termination set `𝒯_p = ⋃_{i=1}^3 {x | ‖x_i - x_E‖₂ = 0}` (`Eq. (4)`). -/
 def captureSet : Set State :=
   {x : State | ∃ i : Fin 3, ‖x.2 i - x.1‖ = 0}
 
@@ -119,7 +118,7 @@ lemma captureSet_def : captureSet = {x : State | ∃ i : Fin 3, ‖x.2 i - x.1�
 lemma mem_captureSet_iff (x : State) : x ∈ captureSet ↔ ∃ i : Fin 3, x.2 i = x.1 := by
   simp [captureSet, sub_eq_zero]
 
-/-- The evader goal-reaching termination set `𝒯_e = {x | z_E = 0}` (`\eqref{eq:Terme}`). -/
+/-- The evader goal-reaching termination set `𝒯_e = {x | z_E = 0}` (`Eq. (5)`). -/
 def goalReachedSet : Set State :=
   {x : State | x.1 2 = 0}
 
@@ -130,7 +129,7 @@ lemma goalReachedSet_def : goalReachedSet = {x : State | x.1 2 = 0} := by
 lemma mem_goalReachedSet_iff (x : State) : x ∈ goalReachedSet ↔ x.1 2 = 0 := by
   unfold goalReachedSet; rfl
 
-/-- The combined two-termination set `𝒯 = 𝒯_p ∪ 𝒯_e` (`\eqref{eq:TwoSets}`). -/
+/-- The combined two-termination set `𝒯 = 𝒯_p ∪ 𝒯_e` (`Eq. (2)`). -/
 def terminationSet : Set State :=
   captureSet ∪ goalReachedSet
 
@@ -142,7 +141,7 @@ lemma mem_terminationSet_iff (x : State) :
     x ∈ terminationSet ↔ (∃ i : Fin 3, x.2 i = x.1) ∨ x.1 2 = 0 := by
   simp [terminationSet]
 
-/-- Terminal performance functional `Φ_p(x_f) = z_{E_f}` (`\eqref{eq:costDG}`). -/
+/-- Terminal performance functional `Φ_p(x_f) = z_{E_f}` (`Eq. (8)`). -/
 def terminalPayoff (x : State) : ℝ :=
   x.1 2
 
@@ -153,7 +152,7 @@ lemma terminalPayoff_def (x : State) : terminalPayoff x = x.1 2 := by
 lemma terminalPayoff_apply (x : State) : terminalPayoff x = x.1 2 := by
   unfold terminalPayoff; rfl
 
-/-- Admissibility of a trajectory `x` under single-integrator kinematics (`\eqref{eq:xD}`) with
+/-- Admissibility of a trajectory `x` under single-integrator kinematics (`Eq. (1)`) with
 unit-norm controls `u_E(t), u_i(t) ∈ 𝒰` on a time interval `I`. -/
 def IsAdmissibleTrajectory (I : Set ℝ) (x : ℝ → State)
     (uE : ℝ → Point3) (uP : ℝ → Fin 3 → Point3) : Prop :=
@@ -246,7 +245,7 @@ lemma isHamiltonianOptimalControl_def (lam : State) (uE : Point3) (uP : Fin 3 �
         hamiltonian lam uE uP' ≤ hamiltonian lam uE uP) := by
   unfold IsHamiltonianOptimalControl; rfl
 
-/-- Bisector hyperplane functional `H_i` between `E` and pursuer `P_i` (`\eqref{eq:OP-Ei}`). -/
+/-- Bisector hyperplane functional `H_i` between `E` and pursuer `P_i` (`Eq. (11)`). -/
 noncomputable def bisectorPlaneFn (x : State) (i : Fin 3) (p : Point3) : ℝ :=
   (x.1 0 - x.2 i 0) * p 0 + (x.1 1 - x.2 i 1) * p 1 + (x.1 2 - x.2 i 2) * p 2 -
     (‖x.1‖ ^ 2 - ‖x.2 i‖ ^ 2) / 2
@@ -257,7 +256,7 @@ lemma bisectorPlaneFn_def (x : State) (i : Fin 3) (p : Point3) :
         (‖x.1‖ ^ 2 - ‖x.2 i‖ ^ 2) / 2 := by
   unfold bisectorPlaneFn; rfl
 
-/-- Evader dominance half-space `ℰ_i = {p ∈ ℝ³ | H_i(p) > 0}` (`\eqref{eq:halfplane}`). -/
+/-- Evader dominance half-space `ℰ_i = {p ∈ ℝ³ | H_i(p) > 0}` (`Eq. (12)`). -/
 def evaderHalfSpace (x : State) (i : Fin 3) : Set Point3 :=
   {p : Point3 | 0 < bisectorPlaneFn x i p}
 
@@ -270,7 +269,7 @@ lemma mem_evaderHalfSpace_iff (x : State) (i : Fin 3) (p : Point3) :
     p ∈ evaderHalfSpace x i ↔ 0 < bisectorPlaneFn x i p := by
   unfold evaderHalfSpace; rfl
 
-/-- Evader joint reachable region `ℰ = ⋂_{i=1}^3 ℰ_i` (`\eqref{eq:SpyS}`). -/
+/-- Evader joint reachable region `ℰ = ⋂_{i=1}^3 ℰ_i` (`Eq. (13)`). -/
 def evaderReachableRegion (x : State) : Set Point3 :=
   ⋂ i : Fin 3, evaderHalfSpace x i
 
@@ -283,7 +282,7 @@ lemma mem_evaderReachableRegion_iff (x : State) (p : Point3) :
     p ∈ evaderReachableRegion x ↔ ∀ i : Fin 3, 0 < bisectorPlaneFn x i p := by
   simp [evaderReachableRegion]
 
-/-- Signed `x`-`y` area determinant `ν_E` of the pursuer triangle (`\eqref{eq:zoterms}`). -/
+/-- Signed `x`-`y` area determinant `ν_E` of the pursuer triangle (`Eq. (18)`). -/
 def nuE (x : State) : ℝ :=
   x.2 0 0 * (x.2 1 1 - x.2 2 1) +
   x.2 1 0 * (x.2 2 1 - x.2 0 1) +
@@ -296,7 +295,7 @@ lemma nuE_def (x : State) :
       x.2 2 0 * (x.2 0 1 - x.2 1 1) := by
   unfold nuE; rfl
 
-/-- Signed `x`-`y` area determinant `ν_i` replacing pursuer `i` by `E` (`\eqref{eq:zoterms}`). -/
+/-- Signed `x`-`y` area determinant `ν_i` replacing pursuer `i` by `E` (`Eq. (18)`). -/
 def nu (x : State) : Fin 3 → ℝ
   | 0 => x.2 1 0 * (x.2 2 1 - x.1 1) + x.2 2 0 * (x.1 1 - x.2 1 1) + x.1 0 * (x.2 1 1 - x.2 2 1)
   | 1 => x.2 2 0 * (x.2 0 1 - x.1 1) + x.2 0 0 * (x.1 1 - x.2 2 1) + x.1 0 * (x.2 2 1 - x.2 0 1)
@@ -317,7 +316,7 @@ lemma nu_two (x : State) :
       x.1 0 * (x.2 0 1 - x.2 1 1) := by
   unfold nu; rfl
 
-/-- Signed `y`-`z` area determinant `μ_E` of the pursuer triangle (`\eqref{eq:xoterms}`). -/
+/-- Signed `y`-`z` area determinant `μ_E` of the pursuer triangle (`Eq. (32)`). -/
 def muE (x : State) : ℝ :=
   x.2 0 1 * (x.2 1 2 - x.2 2 2) +
   x.2 1 1 * (x.2 2 2 - x.2 0 2) +
@@ -330,7 +329,7 @@ lemma muE_def (x : State) :
       x.2 2 1 * (x.2 0 2 - x.2 1 2) := by
   unfold muE; rfl
 
-/-- Signed `y`-`z` area determinant `μ_i` replacing pursuer `i` by `E` (`\eqref{eq:xoterms}`). -/
+/-- Signed `y`-`z` area determinant `μ_i` replacing pursuer `i` by `E` (`Eq. (32)`). -/
 def mu (x : State) : Fin 3 → ℝ
   | 0 => x.2 1 1 * (x.2 2 2 - x.1 2) + x.2 2 1 * (x.1 2 - x.2 1 2) + x.1 1 * (x.2 1 2 - x.2 2 2)
   | 1 => x.2 2 1 * (x.2 0 2 - x.1 2) + x.2 0 1 * (x.1 2 - x.2 2 2) + x.1 1 * (x.2 2 2 - x.2 0 2)
@@ -351,7 +350,7 @@ lemma mu_two (x : State) :
       x.1 1 * (x.2 0 2 - x.2 1 2) := by
   unfold mu; rfl
 
-/-- Signed `z`-`x` area determinant `η_E` of the pursuer triangle (`\eqref{eq:yoterms}`). -/
+/-- Signed `z`-`x` area determinant `η_E` of the pursuer triangle (`Eq. (36)`). -/
 def etaE (x : State) : ℝ :=
   x.2 0 0 * (x.2 2 2 - x.2 1 2) +
   x.2 1 0 * (x.2 0 2 - x.2 2 2) +
@@ -364,7 +363,7 @@ lemma etaE_def (x : State) :
       x.2 2 0 * (x.2 1 2 - x.2 0 2) := by
   unfold etaE; rfl
 
-/-- Signed `z`-`x` area determinant `η_i` replacing pursuer `i` by `E` (`\eqref{eq:yoterms}`). -/
+/-- Signed `z`-`x` area determinant `η_i` replacing pursuer `i` by `E` (`Eq. (36)`). -/
 def eta (x : State) : Fin 3 → ℝ
   | 0 => x.2 1 0 * (x.1 2 - x.2 2 2) + x.2 2 0 * (x.2 1 2 - x.1 2) + x.1 0 * (x.2 2 2 - x.2 1 2)
   | 1 => x.2 2 0 * (x.1 2 - x.2 0 2) + x.2 0 0 * (x.2 2 2 - x.1 2) + x.1 0 * (x.2 0 2 - x.2 2 2)
@@ -386,7 +385,7 @@ lemma eta_two (x : State) :
   unfold eta; rfl
 
 /-- Orientation determinant `Λ` of the relative vectors `(x_E - x_i)_{i=1}^3`
-(`\eqref{eq:Denominator}`). -/
+(`Eq. (22)`). -/
 def detLambda (x : State) : ℝ :=
   x.1 0 * (x.2 2 1 * x.2 0 2 - x.2 0 1 * x.2 2 2) +
   x.1 1 * (x.2 0 0 * x.2 2 2 - x.2 2 0 * x.2 0 2) +
@@ -411,7 +410,7 @@ lemma detLambda_def (x : State) :
         x.1 0 * (x.2 2 1 - x.2 0 1)) := by
   unfold detLambda; rfl
 
-/-- Optimal interception `x`-coordinate `x^*(x)` (`\eqref{eq:Xopt}`). -/
+/-- Optimal interception `x`-coordinate `x^*(x)` (`Eq. (27)`). -/
 noncomputable def xOpt (x : State) : ℝ :=
   (muE x * ‖x.1‖ ^ 2 - mu x 0 * ‖x.2 0‖ ^ 2 - mu x 1 * ‖x.2 1‖ ^ 2 - mu x 2 * ‖x.2 2‖ ^ 2) /
     (2 * detLambda x)
@@ -422,7 +421,7 @@ lemma xOpt_def (x : State) :
         (2 * detLambda x) := by
   unfold xOpt; rfl
 
-/-- Optimal interception `y`-coordinate `y^*(x)` (`\eqref{eq:Yopt}`). -/
+/-- Optimal interception `y`-coordinate `y^*(x)` (`Eq. (28)`). -/
 noncomputable def yOpt (x : State) : ℝ :=
   (etaE x * ‖x.1‖ ^ 2 - eta x 0 * ‖x.2 0‖ ^ 2 - eta x 1 * ‖x.2 1‖ ^ 2 - eta x 2 * ‖x.2 2‖ ^ 2) /
     (2 * detLambda x)
@@ -434,7 +433,7 @@ lemma yOpt_def (x : State) :
   unfold yOpt; rfl
 
 /-- Value function `V(x)` and optimal interception `z`-coordinate `z^*(x)`
-(`\eqref{eq:ValueFn}`). -/
+(`Eq. (14)`). -/
 noncomputable def valueFn (x : State) : ℝ :=
   (nuE x * ‖x.1‖ ^ 2 - nu x 0 * ‖x.2 0‖ ^ 2 - nu x 1 * ‖x.2 1‖ ^ 2 - nu x 2 * ‖x.2 2‖ ^ 2) /
     (2 * detLambda x)
@@ -466,7 +465,7 @@ lemma interceptionPoint_apply_two (x : State) : interceptionPoint x 2 = valueFn 
   unfold interceptionPoint; rfl
 
 /-- Distance `d_E(x) = ‖I^*(x) - x_E‖₂` from the evader to the optimal interception point
-(`\eqref{eq:OptimalInputE}`). -/
+(`Eq. (24)`). -/
 noncomputable def distE (x : State) : ℝ :=
   ‖interceptionPoint x - x.1‖
 
@@ -474,7 +473,7 @@ lemma distE_def (x : State) : distE x = ‖interceptionPoint x - x.1‖ := by
   unfold distE; rfl
 
 /-- Distance `d_i(x) = ‖I^*(x) - x_i‖₂` from pursuer `i` to the optimal interception point
-(`\eqref{eq:OptimalInputsP}`). -/
+(`Eq. (26)`). -/
 noncomputable def distP (x : State) (i : Fin 3) : ℝ :=
   ‖interceptionPoint x - x.2 i‖
 
@@ -482,7 +481,7 @@ lemma distP_def (x : State) (i : Fin 3) : distP x i = ‖interceptionPoint x - x
   unfold distP; rfl
 
 /-- Evader optimal state-feedback strategy `u_E^*(x) = (I^*(x) - x_E) / d_E(x)`
-(`\eqref{eq:OptimalInputE}`). -/
+(`Eq. (24)`). -/
 noncomputable def optStrategyE (x : State) : Point3 :=
   (distE x)⁻¹ • (interceptionPoint x - x.1)
 
@@ -491,7 +490,7 @@ lemma optStrategyE_def (x : State) :
   unfold optStrategyE; rfl
 
 /-- Pursuer `i` optimal state-feedback strategy `u_i^*(x) = (I^*(x) - x_i) / d_i(x)`
-(`\eqref{eq:OptimalInputsP}`). -/
+(`Eq. (26)`). -/
 noncomputable def optStrategyP (x : State) (i : Fin 3) : Point3 :=
   (distP x i)⁻¹ • (interceptionPoint x - x.2 i)
 
@@ -499,7 +498,7 @@ lemma optStrategyP_def (x : State) (i : Fin 3) :
     optStrategyP x i = (distP x i)⁻¹ • (interceptionPoint x - x.2 i) := by
   unfold optStrategyP; rfl
 
-/-- Barrier sphere center `x`-coordinate `a(x)` (`\eqref{eq:aPar}`). -/
+/-- Barrier sphere center `x`-coordinate `a(x)` (`Eq. (53)`). -/
 noncomputable def barrierCenterX (x : State) : ℝ :=
   ((x.2 1 1 - x.2 2 1) * ‖x.2 0‖ ^ 2 +
    (x.2 2 1 - x.2 0 1) * ‖x.2 1‖ ^ 2 +
@@ -512,7 +511,7 @@ lemma barrierCenterX_def (x : State) :
        (x.2 0 1 - x.2 1 1) * ‖x.2 2‖ ^ 2) / (2 * nuE x) := by
   unfold barrierCenterX; rfl
 
-/-- Barrier sphere center `y`-coordinate `b(x)` (`\eqref{eq:aPar}`). -/
+/-- Barrier sphere center `y`-coordinate `b(x)` (`Eq. (53)`). -/
 noncomputable def barrierCenterY (x : State) : ℝ :=
   ((x.2 2 0 - x.2 1 0) * ‖x.2 0‖ ^ 2 +
    (x.2 0 0 - x.2 2 0) * ‖x.2 1‖ ^ 2 +
@@ -546,7 +545,7 @@ lemma barrierCenter_apply_two (x : State) : barrierCenter x 2 = 0 := by
   unfold barrierCenter; rfl
 
 /-- Squared radius `r² = (x_1 - a)² + (y_1 - b)² + z_1²` of the Barrier sphere
-(`\eqref{eq:BarrFn}`). -/
+(`Eq. (55)`). -/
 noncomputable def barrierRadiusSq (x : State) : ℝ :=
   (x.2 0 0 - barrierCenterX x) ^ 2 + (x.2 0 1 - barrierCenterY x) ^ 2 + (x.2 0 2) ^ 2
 
@@ -556,7 +555,7 @@ lemma barrierRadiusSq_def (x : State) :
         (x.2 0 2) ^ 2 := by
   unfold barrierRadiusSq; rfl
 
-/-- Barrier function `B(x)` (`\eqref{eq:BarrFn}`). -/
+/-- Barrier function `B(x)` (`Eq. (55)`). -/
 noncomputable def barrierFn (x : State) : ℝ :=
   (x.1 0 - barrierCenterX x) ^ 2 + (x.1 1 - barrierCenterY x) ^ 2 + (x.1 2) ^ 2 -
     barrierRadiusSq x
@@ -567,7 +566,7 @@ lemma barrierFn_def (x : State) :
         barrierRadiusSq x := by
   unfold barrierFn; rfl
 
-/-- Pursuer-team winning region `ℛ_p = {x | B(x) > 0}` (`\eqref{eq:ReDef}`). -/
+/-- Pursuer-team winning region `ℛ_p = {x | B(x) > 0}` (`Eq. (6)`). -/
 def pursuerWinRegion : Set State :=
   {x : State | 0 < barrierFn x}
 
@@ -578,7 +577,7 @@ lemma pursuerWinRegion_def : pursuerWinRegion = {x : State | 0 < barrierFn x} :=
 lemma mem_pursuerWinRegion_iff (x : State) : x ∈ pursuerWinRegion ↔ 0 < barrierFn x := by
   unfold pursuerWinRegion; rfl
 
-/-- Evader winning region `ℛ_e = {x | B(x) < 0}` (`\eqref{eq:ReDef}`). -/
+/-- Evader winning region `ℛ_e = {x | B(x) < 0}` (`Eq. (6)`). -/
 def evaderWinRegion : Set State :=
   {x : State | barrierFn x < 0}
 

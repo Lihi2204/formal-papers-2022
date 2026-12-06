@@ -115,7 +115,7 @@ structure IsH2SolOn (γ τ ρ_bar : ℝ) (T : WithTop ℝ) (ρ u S : ℝ → ℝ
       u t x * spaceDeriv S t x) - spaceDeriv u t x = -S t x
 
 /-- Definitional characterization of `IsH2SolOn`. -/
-@[simp, grind =] theorem isH2SolOn_iff (γ τ ρ_bar : ℝ) (T : WithTop ℝ) (ρ u S : ℝ → ℝ → ℝ) :
+@[grind =] theorem isH2SolOn_iff (γ τ ρ_bar : ℝ) (T : WithTop ℝ) (ρ u S : ℝ → ℝ → ℝ) :
     IsH2SolOn γ τ ρ_bar T ρ u S ↔
       (0 : WithTop ℝ) < T ∧
       MemC0H2 T (fun t x ↦ ρ t x - ρ_bar) ∧
@@ -210,22 +210,26 @@ theorem IsH2SolOn.isC1BoundedSolOn {γ τ ρ_bar : ℝ} {T : WithTop ℝ} {ρ u 
 /-! ### Complexified Friedrichs symmetrized quasilinear hyperbolic system -/
 
 /-- Open complex state domain `𝒪 = {w : Fin 3 → ℂ | 0 < ρ_bar + (w 0).re}`. -/
-@[expose] def stateDomain (ρ_bar : ℝ) : Set (Fin 3 → ℂ) := {w | 0 < ρ_bar + (w 0).re}
+@[expose, nolint defsWithUnderscore]
+def stateDomain (ρ_bar : ℝ) : Set (Fin 3 → ℂ) := {w | 0 < ρ_bar + (w 0).re}
 
 /-- Membership characterization for `stateDomain`. -/
 @[simp, grind =] theorem mem_stateDomain_iff (ρ_bar : ℝ) (w : Fin 3 → ℂ) :
     w ∈ stateDomain ρ_bar ↔ 0 < ρ_bar + (w 0).re := Iff.rfl
 
 /-- Complexified Friedrichs symmetrized time-derivative matrix `𝒜₀(w)`. -/
-@[expose] def relaxedA0 (γ τ ρ_bar : ℝ) (w : Fin 3 → ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
+@[expose, nolint defsWithUnderscore]
+def relaxedA0 (γ τ ρ_bar : ℝ) (w : Fin 3 → ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
   (symmetrizedA0 γ τ (ρ_bar + (w 0).re)).map Complex.ofReal
 
 /-- Complexified Friedrichs symmetrized spatial flux matrix `𝒜₁(w)`. -/
-@[expose] def relaxedA1 (γ τ ρ_bar : ℝ) (_ : Fin 1) (w : Fin 3 → ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
+@[expose, nolint defsWithUnderscore]
+def relaxedA1 (γ τ ρ_bar : ℝ) (_ : Fin 1) (w : Fin 3 → ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
   (symmetrizedA1 γ τ (ρ_bar + (w 0).re) (w 1).re).map Complex.ofReal
 
 /-- Complexified linear relaxation reaction term `ℱ(w) = (0, 0, -w₂)`. -/
-@[expose] def relaxedF (w : Fin 3 → ℂ) : Fin 3 → ℂ := ![0, 0, -(w 2)]
+@[expose, nolint defsWithUnderscore]
+def relaxedF (w : Fin 3 → ℂ) : Fin 3 → ℂ := ![0, 0, -(w 2)]
 
 private lemma isHermitian_map_ofReal {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsSymm) :
     (A.map Complex.ofReal).IsHermitian := by

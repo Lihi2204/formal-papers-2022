@@ -50,7 +50,7 @@ Conservation Laws and Convection-Diffusion Equations" (`arXiv:2210.14075v1`):
    `CompressibleEuler.eulerFlux` (`d = 1`, `γ = 7 / 5`), exact Fréchet flux Jacobian, right
    eigenvector matrix and its explicit inverse, exact diagonalization, bridge to
    `TauCeti.PDE.CompressibleEuler.normalFluxJacobian` along `n = (1, 0, 0)`, characteristic-wise
-   Lax–Friedrichs splitting `\eqref{eq:char LF}` with identity and consistency proofs, and
+   Lax–Friedrichs splitting (Eq. (5.1)) with identity and consistency proofs, and
    admissibility of the Sod, Lax, and Osher–Shu initial states.
 4. **1D convection-diffusion benchmarks (Section 5.4)**: discontinuous and smooth hyperbolic
    tangent viscosity profiles for viscous Burgers and 1D Buckley–Leverett, strict `(0, 1)` bounds,
@@ -83,7 +83,7 @@ Conservation Laws and Convection-Diffusion Equations" (`arXiv:2210.14075v1`):
 Corresponds to `main.tex`, Section 5 (lines 380–820):
 - Section 5.1: `advectSin4Exact`, `multiWaveInit`.
 - Section 5.2: `burgers1DFlux`, `burgers1D_rankineHugoniot`.
-- Section 5.3 & `\eqref{eq:char LF}`: 1D Euler flux/eigensystem, characteristic Lax–Friedrichs
+- Section 5.3 & Eq. (5.1): 1D Euler flux/eigensystem, characteristic Lax–Friedrichs
   splitting, Sod, Lax, and Osher–Shu initial data.
 - Section 5.4: viscous Burgers and viscous Buckley–Leverett convection-diffusion models.
 - Section 5.5: 2D Buckley–Leverett and 2D Euler isentropic vortex.
@@ -175,52 +175,83 @@ theorem advectSin4Exact_deriv_pde (x t : ℝ) :
     deriv (fun s ↦ advectSin4Exact x s) t + deriv (fun y ↦ advectSin4Exact y t) x = 0 := by
   rw [(hasDerivAt_advectSin4Exact_t x t).deriv, (hasDerivAt_advectSin4Exact_x x t).deriv]; ring
 
-/-- Multi-wave initial profile on $[0, 2\pi]$ combining a smooth $\sin^4(\pi x)$ lobe on $[0, 1]$,
-a unit square step on $[2, 3]$, and a symmetric tent/hat function on $[4, 6] \subset [0, 2\pi]$. -/
-def multiWaveInit (x : ℝ) : ℝ :=
-  if 0 ≤ x ∧ x ≤ 1 then (Real.sin (Real.pi * x)) ^ 4
-  else if 2 ≤ x ∧ x ≤ 3 then 1
-  else if 4 ≤ x ∧ x ≤ 6 then 1 - |x - 5|
+/-- Multi-wave initial profile on `[0, 2π]` parameterized by three subintervals
+`[a₁, b₁]`, `[a₂, b₂]`, `[a₃, b₃]` (`main.tex:436` omits exact subinterval endpoints):
+a $\sin^4(\pi x)$ lobe on `[a₁, b₁]`, a unit step on `[a₂, b₂]`, and a symmetric unit hat function
+`1 - |2 * x - (a₃ + b₃)| / (b₃ - a₃)` on `[a₃, b₃]`. -/
+def multiWaveInit (a₁ b₁ a₂ b₂ a₃ b₃ x : ℝ) : ℝ :=
+  if a₁ ≤ x ∧ x ≤ b₁ then (Real.sin (Real.pi * x)) ^ 4
+  else if a₂ ≤ x ∧ x ≤ b₂ then 1
+  else if a₃ ≤ x ∧ x ≤ b₃ then 1 - |2 * x - (a₃ + b₃)| / (b₃ - a₃)
   else 0
-theorem multiWaveInit_def (x : ℝ) :
-    multiWaveInit x =
-      if 0 ≤ x ∧ x ≤ 1 then (Real.sin (Real.pi * x)) ^ 4
-      else if 2 ≤ x ∧ x ≤ 3 then 1
-      else if 4 ≤ x ∧ x ≤ 6 then 1 - |x - 5|
+theorem multiWaveInit_def (a₁ b₁ a₂ b₂ a₃ b₃ x : ℝ) :
+    multiWaveInit a₁ b₁ a₂ b₂ a₃ b₃ x =
+      if a₁ ≤ x ∧ x ≤ b₁ then (Real.sin (Real.pi * x)) ^ 4
+      else if a₂ ≤ x ∧ x ≤ b₂ then 1
+      else if a₃ ≤ x ∧ x ≤ b₃ then 1 - |2 * x - (a₃ + b₃)| / (b₃ - a₃)
       else 0 := by rfl
-theorem multiWaveInit_of_mem_sin {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
-    multiWaveInit x = (Real.sin (Real.pi * x)) ^ 4 := by
+theorem multiWaveInit_of_mem_sin {a₁ b₁ a₂ b₂ a₃ b₃ x : ℝ} (hx : x ∈ Set.Icc a₁ b₁) :
+    multiWaveInit a₁ b₁ a₂ b₂ a₃ b₃ x = (Real.sin (Real.pi * x)) ^ 4 := by
   rw [multiWaveInit_def]; exact ite_eq_left_iff.mpr fun h ↦ absurd ⟨hx.1, hx.2⟩ h
-theorem multiWaveInit_of_mem_step {x : ℝ} (hx : x ∈ Set.Icc 2 3) : multiWaveInit x = 1 := by
-  rw [multiWaveInit_def, ite_eq_right_iff.mpr fun h ↦ by linarith [hx.1, h.2]]
+theorem multiWaveInit_of_mem_step {a₁ b₁ a₂ b₂ a₃ b₃ x : ℝ}
+    (hd12 : Disjoint (Set.Icc a₁ b₁) (Set.Icc a₂ b₂)) (hx : x ∈ Set.Icc a₂ b₂) :
+    multiWaveInit a₁ b₁ a₂ b₂ a₃ b₃ x = 1 := by
+  have h1 : ¬ (a₁ ≤ x ∧ x ≤ b₁) := fun h ↦ Set.disjoint_right.mp hd12 hx h
+  rw [multiWaveInit_def, ite_eq_right_iff.mpr fun h ↦ absurd h h1]
   exact ite_eq_left_iff.mpr fun h ↦ absurd ⟨hx.1, hx.2⟩ h
-theorem multiWaveInit_of_mem_hat {x : ℝ} (hx : x ∈ Set.Icc 4 6) :
-    multiWaveInit x = 1 - |x - 5| := by
-  rw [multiWaveInit_def, ite_eq_right_iff.mpr fun h ↦ by linarith [hx.1, h.2],
-    ite_eq_right_iff.mpr fun h ↦ by linarith [hx.1, h.2]]
+theorem multiWaveInit_of_mem_hat {a₁ b₁ a₂ b₂ a₃ b₃ x : ℝ}
+    (hd13 : Disjoint (Set.Icc a₁ b₁) (Set.Icc a₃ b₃))
+    (hd23 : Disjoint (Set.Icc a₂ b₂) (Set.Icc a₃ b₃)) (hx : x ∈ Set.Icc a₃ b₃) :
+    multiWaveInit a₁ b₁ a₂ b₂ a₃ b₃ x = 1 - |2 * x - (a₃ + b₃)| / (b₃ - a₃) := by
+  have h1 : ¬ (a₁ ≤ x ∧ x ≤ b₁) := fun h ↦ Set.disjoint_right.mp hd13 hx h
+  have h2 : ¬ (a₂ ≤ x ∧ x ≤ b₂) := fun h ↦ Set.disjoint_right.mp hd23 hx h
+  rw [multiWaveInit_def, ite_eq_right_iff.mpr fun h ↦ absurd h h1,
+    ite_eq_right_iff.mpr fun h ↦ absurd h h2]
   exact ite_eq_left_iff.mpr fun h ↦ absurd ⟨hx.1, hx.2⟩ h
-@[simp, grind =] theorem multiWaveInit_of_neg {x : ℝ} (hx : x < 0) : multiWaveInit x = 0 := by
+@[simp, grind =] theorem multiWaveInit_of_neg {a₁ b₁ a₂ b₂ a₃ b₃ x : ℝ}
+    (ha₁ : 0 ≤ a₁) (ha₂ : 0 ≤ a₂) (ha₃ : 0 ≤ a₃) (hx : x < 0) :
+    multiWaveInit a₁ b₁ a₂ b₂ a₃ b₃ x = 0 := by
   rw [multiWaveInit_def]; split_ifs <;> first | rfl | linarith
-@[simp, grind =] theorem multiWaveInit_of_two_pi_le {x : ℝ} (hx : 2 * Real.pi ≤ x) :
-    multiWaveInit x = 0 := by
-  have h6 : 6 < x := lt_of_lt_of_le (by linarith [Real.pi_gt_three]) hx
+@[simp, grind =] theorem multiWaveInit_of_two_pi_le {a₁ b₁ a₂ b₂ a₃ b₃ x : ℝ}
+    (hb₁ : b₁ < 2 * Real.pi) (hb₂ : b₂ < 2 * Real.pi) (hb₃ : b₃ < 2 * Real.pi)
+    (hx : 2 * Real.pi ≤ x) :
+    multiWaveInit a₁ b₁ a₂ b₂ a₃ b₃ x = 0 := by
   rw [multiWaveInit_def]; split_ifs <;> first | rfl | linarith
-theorem multiWaveInit_nonneg (x : ℝ) : 0 ≤ multiWaveInit x := by
+theorem multiWaveInit_nonneg {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ} (ha₃ : a₃ < b₃) (x : ℝ) :
+    0 ≤ multiWaveInit a₁ b₁ a₂ b₂ a₃ b₃ x := by
   rw [multiWaveInit_def]; split_ifs with h1 h2 h3
   · positivity
   · norm_num
-  · rw [sub_nonneg, abs_le]; constructor <;> linarith [h3.1, h3.2]
+  · rw [sub_nonneg, div_le_one (sub_pos.mpr ha₃), abs_le]; constructor <;> linarith [h3.1, h3.2]
   · norm_num
-theorem multiWaveInit_le_one (x : ℝ) : multiWaveInit x ≤ 1 := by
+theorem multiWaveInit_le_one {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ} (ha₃ : a₃ < b₃) (x : ℝ) :
+    multiWaveInit a₁ b₁ a₂ b₂ a₃ b₃ x ≤ 1 := by
   rw [multiWaveInit_def]; split_ifs with h1 h2 h3
   · have hsq : Real.sin (Real.pi * x) ^ 2 ≤ 1 := by
       nlinarith [Real.sin_sq_add_cos_sq (Real.pi * x), sq_nonneg (Real.cos (Real.pi * x))]
     nlinarith [sq_nonneg (Real.sin (Real.pi * x))]
   · norm_num
-  · linarith [abs_nonneg (x - 5)]
+  · linarith [div_nonneg (abs_nonneg (2 * x - (a₃ + b₃))) (sub_pos.mpr ha₃).le]
   · norm_num
-theorem multiWaveInit_mem_Icc (x : ℝ) : multiWaveInit x ∈ Set.Icc 0 1 :=
-  ⟨multiWaveInit_nonneg x, multiWaveInit_le_one x⟩
+theorem multiWaveInit_mem_Icc {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ} (ha₃ : a₃ < b₃) (x : ℝ) :
+    multiWaveInit a₁ b₁ a₂ b₂ a₃ b₃ x ∈ Set.Icc 0 1 :=
+  ⟨multiWaveInit_nonneg ha₃ x, multiWaveInit_le_one ha₃ x⟩
+
+/-- Non-vacuity witness for `multiWaveInit` on disjoint subintervals `[0, 1]`, `[2, 3]`, `[4, 6]`
+contained in `[0, 2π]`. -/
+example (x : ℝ) :
+    multiWaveInit 0 1 2 3 4 6 x ∈ Set.Icc 0 1 ∧
+    multiWaveInit 0 1 2 3 4 6 (1 / 2) = 1 ∧
+    multiWaveInit 0 1 2 3 4 6 (5 / 2) = 1 ∧
+    multiWaveInit 0 1 2 3 4 6 5 = 1 := by
+  have hd : ∀ {a₁ b₁ a₂ b₂ : ℝ}, b₁ < a₂ → Disjoint (Set.Icc a₁ b₁) (Set.Icc a₂ b₂) :=
+    fun h ↦ Set.disjoint_left.mpr fun _ h1 h2 ↦ by linarith [h1.2, h2.1]
+  refine ⟨multiWaveInit_mem_Icc (by norm_num) x, ?_,
+    multiWaveInit_of_mem_step (hd (by norm_num)) ⟨by norm_num, by norm_num⟩, ?_⟩
+  · rw [multiWaveInit_of_mem_sin ⟨by norm_num, by norm_num⟩,
+      show Real.pi * (1 / 2 : ℝ) = Real.pi / 2 by ring, Real.sin_pi_div_two]; norm_num
+  · rw [multiWaveInit_of_mem_hat (hd (by norm_num)) (hd (by norm_num)) ⟨by norm_num, by norm_num⟩]
+    norm_num
 
 end LinearAdvection
 
@@ -1305,45 +1336,37 @@ private lemma hasDerivAt_euler2D_prim_flux {γ : ℝ} (hγ : γ ≠ 1) {ρ u v p
     ((hp.div_const (γ - 1)).add ((hρ.mul (hu2.add hv2)).div_const 2)).congr_deriv
       (by simp [Pi.add_apply])
   have htoLp : ∀ {a b : ℝ → ℝ} {da db : ℝ}, HasDerivAt a da s → HasDerivAt b db s →
-      HasDerivAt (fun r ↦ WithLp.toLp 2 ![a r, b r]) (WithLp.toLp 2 ![da, db]) s := by
-    intro a b da db ha hb
-    have hpi : HasDerivAt (fun r ↦ ![a r, b r]) ![da, db] s := by
-      rw [hasDerivAt_pi]; intro i; fin_cases i <;> assumption
-    exact ((WithLp.linearEquiv 2 ℝ
-      (Fin 2 → ℝ)).symm.toLinearMap.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt s hpi)
-  have hp_cons : ∀ r, CompressibleEuler.eulerPressureOfCons γ
-      (ρ r, WithLp.toLp 2 ![ρ r * u r, ρ r * v r],
-        p r / (γ - 1) + ρ r * (u r ^ 2 + v r ^ 2) / 2) = p r := fun r ↦ by
+      HasDerivAt (fun r ↦ WithLp.toLp 2 ![a r, b r]) (WithLp.toLp 2 ![da, db]) s :=
+    fun ha hb ↦ (WithLp.linearEquiv 2 ℝ
+      (Fin 2 → ℝ)).symm.toLinearMap.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt s
+      (hasDerivAt_pi.mpr fun i ↦ by fin_cases i <;> assumption)
+  have hp_cons : ∀ r, CompressibleEuler.eulerPressureOfCons γ (ρ r, WithLp.toLp 2 ![ρ r * u r,
+      ρ r * v r], p r / (γ - 1) + ρ r * (u r ^ 2 + v r ^ 2) / 2) = p r := fun r ↦ by
     rw [CompressibleEuler.eulerPressureOfCons_def, EuclideanSpace.real_norm_sq_eq]
     simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
     field_simp [hρ_ne r, hγ1]; ring
-  have hflux0 : ∀ r, CompressibleEuler.eulerFlux γ 0
-      (ρ r, WithLp.toLp 2 ![ρ r * u r, ρ r * v r],
-        p r / (γ - 1) + ρ r * (u r ^ 2 + v r ^ 2) / 2) =
-      (ρ r * u r, WithLp.toLp 2 ![ρ r * u r ^ 2 + p r, (ρ r * u r) * v r],
-        u r * ((p r / (γ - 1) + ρ r * (u r ^ 2 + v r ^ 2) / 2) + p r)) := fun r ↦ by
-    rw [CompressibleEuler.eulerFlux_def, hp_cons r]
-    refine Prod.ext rfl (Prod.ext ?_ ?_)
-    · ext i; fin_cases i <;>
-        simp [PiLp.smul_apply, smul_eq_mul, EuclideanSpace.single] <;> field_simp [hρ_ne r]
-    · dsimp; field_simp [hρ_ne r]
-  have hflux1 : ∀ r, CompressibleEuler.eulerFlux γ 1
-      (ρ r, WithLp.toLp 2 ![ρ r * u r, ρ r * v r],
-        p r / (γ - 1) + ρ r * (u r ^ 2 + v r ^ 2) / 2) =
+  have hflux0 : ∀ r, CompressibleEuler.eulerFlux γ 0 (ρ r, WithLp.toLp 2 ![ρ r * u r, ρ r * v r],
+      p r / (γ - 1) + ρ r * (u r ^ 2 + v r ^ 2) / 2) = (ρ r * u r, WithLp.toLp 2 ![ρ r * u r ^ 2 +
+        p r, (ρ r * u r) * v r], u r * ((p r / (γ - 1) + ρ r * (u r ^ 2 + v r ^ 2) / 2) + p r)) :=
+    fun r ↦ by
+      rw [CompressibleEuler.eulerFlux_def, hp_cons r]
+      refine Prod.ext rfl (Prod.ext (by ext i; fin_cases i <;>
+        simp [PiLp.smul_apply, smul_eq_mul, EuclideanSpace.single] <;> field_simp [hρ_ne r])
+        (by dsimp; field_simp [hρ_ne r]))
+  have hflux1 : ∀ r, CompressibleEuler.eulerFlux γ 1 (ρ r, WithLp.toLp 2 ![ρ r * u r, ρ r * v r],
+      p r / (γ - 1) + ρ r * (u r ^ 2 + v r ^ 2) / 2) =
       (ρ r * v r, WithLp.toLp 2 ![(ρ r * v r) * u r, ρ r * v r ^ 2 + p r],
-        v r * ((p r / (γ - 1) + ρ r * (u r ^ 2 + v r ^ 2) / 2) + p r)) := fun r ↦ by
-    rw [CompressibleEuler.eulerFlux_def, hp_cons r]
-    refine Prod.ext rfl (Prod.ext ?_ ?_)
-    · ext i; fin_cases i <;>
-        simp [PiLp.smul_apply, smul_eq_mul, EuclideanSpace.single] <;> field_simp [hρ_ne r]
-    · dsimp; field_simp [hρ_ne r]
+        v r * ((p r / (γ - 1) + ρ r * (u r ^ 2 + v r ^ 2) / 2) + p r)) :=
+    fun r ↦ by
+      rw [CompressibleEuler.eulerFlux_def, hp_cons r]
+      refine Prod.ext rfl (Prod.ext (by ext i; fin_cases i <;>
+        simp [PiLp.smul_apply, smul_eq_mul, EuclideanSpace.single] <;> field_simp [hρ_ne r])
+        (by dsimp; field_simp [hρ_ne r]))
   refine ⟨hρ.prodMk ((htoLp (hρ.mul hu) (hρ.mul hv)).prodMk hE), ?_, ?_⟩
-  · simp_rw [hflux0]
-    exact (hρ.mul hu).prodMk ((htoLp ((hρ.mul hu2).add hp) ((hρ.mul hu).mul hv)).prodMk
-      (hu.mul (hE.add hp)))
-  · simp_rw [hflux1]
-    exact (hρ.mul hv).prodMk ((htoLp ((hρ.mul hv).mul hu) ((hρ.mul hv2).add hp)).prodMk
-      (hv.mul (hE.add hp)))
+  · simp_rw [hflux0]; exact (hρ.mul hu).prodMk ((htoLp ((hρ.mul hu2).add hp)
+      ((hρ.mul hu).mul hv)).prodMk (hu.mul (hE.add hp)))
+  · simp_rw [hflux1]; exact (hρ.mul hv).prodMk ((htoLp ((hρ.mul hv).mul hu)
+      ((hρ.mul hv2).add hp)).prodMk (hv.mul (hE.add hp)))
 
 private lemma hasDerivAt_vortexLiteral_curve {fξ fη : ℝ → ℝ} {dξ dη s : ℝ}
     (hξ : HasDerivAt fξ dξ s) (hη : HasDerivAt fη dη s) :
@@ -1424,17 +1447,12 @@ theorem vortexLiteral_xMom_residual_at_6_5_0 :
       (vortexLiteral 6 5 0).1 * (25 / (4 * Real.pi ^ 2)) * (2 - 1) := by
   have hηt : HasDerivAt (fun s : ℝ ↦ -s) (-1) 0 := by
     simpa [Pi.neg_def] using (hasDerivAt_id (0 : ℝ)).neg
-  have hdt := (hasDerivAt_vortexLiteral_curve
-    (fξ := fun s ↦ 1 - s) (fη := fun s ↦ -s) (s := 0)
+  have hdt := (hasDerivAt_vortexLiteral_curve (fξ := fun s ↦ 1 - s) (fη := fun s ↦ -s) (s := 0)
     (by simpa using (hasDerivAt_id (0 : ℝ)).const_sub 1) hηt).1
-  have hdx := (hasDerivAt_vortexLiteral_curve
-    (fξ := fun s ↦ s - 5) (fη := fun _ ↦ 0) (s := 6)
-    (by simpa using (hasDerivAt_id (6 : ℝ)).sub_const 5)
-    (hasDerivAt_const 6 (0 : ℝ))).2.1
-  have hdy := (hasDerivAt_vortexLiteral_curve
-    (fξ := fun _ ↦ 1) (fη := fun s ↦ s - 5) (s := 5)
-    (hasDerivAt_const 5 (1 : ℝ))
-    (by simpa using (hasDerivAt_id (5 : ℝ)).sub_const 5)).2.2
+  have hdx := (hasDerivAt_vortexLiteral_curve (fξ := fun s ↦ s - 5) (fη := fun _ ↦ 0) (s := 6)
+    (by simpa using (hasDerivAt_id (6 : ℝ)).sub_const 5) (hasDerivAt_const 6 (0 : ℝ))).2.1
+  have hdy := (hasDerivAt_vortexLiteral_curve (fξ := fun _ ↦ 1) (fη := fun s ↦ s - 5) (s := 5)
+    (hasDerivAt_const 5 (1 : ℝ)) (by simpa using (hasDerivAt_id (5 : ℝ)).sub_const 5)).2.2
   have ht_eq : (fun s ↦ vortexLiteral (1 - s + 5) (-s + 5) 0) = fun s ↦ vortexLiteral 6 5 s :=
     funext fun s ↦ by
       rw [vortexLiteral_advective 6 5 s, show 1 - s + 5 = 6 - s by ring,
@@ -1447,8 +1465,7 @@ theorem vortexLiteral_xMom_residual_at_6_5_0 :
       (vortexLiteral (1 + 5) (s - 5 + 5) 0)) =
       fun s ↦ CompressibleEuler.eulerFlux euler1DGamma 1 (vortexLiteral 6 s 0) :=
     funext fun s ↦ by rw [show (1 + 5 : ℝ) = 6 by ring, show s - 5 + 5 = s by ring]
-  rw [ht_eq] at hdt; rw [hx_eq] at hdx; rw [hy_eq] at hdy
-  rw [hdt.deriv, hdx.deriv, hdy.deriv]
+  rw [ht_eq] at hdt; rw [hx_eq] at hdx; rw [hy_eq] at hdy; rw [hdt.deriv, hdx.deriv, hdy.deriv]
   have hγ : euler1DGamma ≠ 0 := (lt_trans zero_lt_one one_lt_euler1DGamma).ne'
   have hγ1 : euler1DGamma - 1 ≠ 0 := sub_ne_zero.mpr one_lt_euler1DGamma.ne'
   have hπ : Real.pi ≠ 0 := Real.pi_pos.ne'
@@ -1471,8 +1488,8 @@ theorem vortexLiteral_not_eulerSolution :
   refine ⟨vortexLiteral_admissible, vortexLiteral_advective, fun hzero ↦ ?_⟩
   have hm := congrArg (fun V : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ ↦ V.2.1 0) hzero
   rw [vortexLiteral_xMom_residual_at_6_5_0] at hm
-  have hρ : 0 < (vortexLiteral 6 5 0).1 := (vortexLiteral_admissible 6 5 0).1
-  have hpos : 0 < (vortexLiteral 6 5 0).1 * (25 / (4 * Real.pi ^ 2)) * (2 - 1) := by positivity
+  have hpos : 0 < (vortexLiteral 6 5 0).1 * (25 / (4 * Real.pi ^ 2)) * (2 - 1) := by
+    have := (vortexLiteral_admissible 6 5 0).1; positivity
   exact hpos.ne' (by simpa using hm)
 
 end TwoDimensional

@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2202.02831"
     source_category: "arxiv"
     arxiv: "2202.02831"
+    arxiv_version: "v1"
     submitted_date: "2022-02-06"
     updated_date: "2023-05-19"
     venue: "ICML 2022 / arXiv stat.ML (2022, updated 2023-05-19)"
@@ -50,9 +51,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

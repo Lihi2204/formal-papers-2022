@@ -18,7 +18,7 @@ import TauCeti.Analysis.Convex.Majorization
 /-!
 # Cicalese–Gargano–Vaccaro Upper Bound via the Meet Distribution
 
-Formalization of Remark 2 and the upper bounds in Eq. `(1.7)` of
+Formalization of Remark 1.2 and the upper bounds in Eq. `(1.7)` of
 Ya-Jing Ma, Feng Wang, Xian-Yuan Wu, and Kai-Yuan Cai,
 *Minimal Joint Entropy and Order-Preserving Couplings* (`arXiv:2206.03676v1`):
 $$H(\mathbf{p} \wedge \mathbf{q}) \le \inf_{P \in \mathcal{C}_e(\mathbf{p}, \mathbf{q})} H(P)
@@ -666,7 +666,7 @@ theorem exists_mem_isoentropyCouplingSet_entropy_le_meetDist_add_log_two
   exact ⟨P, couplingSet_subset_isoentropyCouplingSet p q hP, hle⟩
 
 /-- Upper bound $\inf_{P \in \mathcal{C}_e(\mathbf{p}, \mathbf{q})} H(P) \le
-H(\mathbf{p} \wedge \mathbf{q}) + \log 2$ (Remark 2, Eq. `(1.7)`). -/
+H(\mathbf{p} \wedge \mathbf{q}) + \log 2$ (Remark 1.2, Eq. `(1.7)`). -/
 theorem sInf_entropy_isoentropyCouplingSet_le_meetDist_add_log_two
     {n : ℕ} {p q : PMF (Fin n)} (hp : IsIsoentropy p) (hq : IsIsoentropy q) :
     sInf (InformationTheory.pmfShannonEntropyReal '' IsoentropyCouplingSet p q) ≤
@@ -677,7 +677,7 @@ theorem sInf_entropy_isoentropyCouplingSet_le_meetDist_add_log_two
   exact (csInf_le hb ⟨P, hP, rfl⟩).trans hle
 
 /-- Upper bound $\inf_{P \in \mathcal{C}_e(\mathbf{p}, \mathbf{q})} H(P) \le
-H(\mathbf{p} \wedge \mathbf{q}) + 1$ (Remark 2, Eq. `(1.7)`). -/
+H(\mathbf{p} \wedge \mathbf{q}) + 1$ (Remark 1.2, Eq. `(1.7)`). -/
 theorem sInf_entropy_isoentropyCouplingSet_le_meetDist_add_one
     {n : ℕ} {p q : PMF (Fin n)} (hp : IsIsoentropy p) (hq : IsIsoentropy q) :
     sInf (InformationTheory.pmfShannonEntropyReal '' IsoentropyCouplingSet p q) ≤
@@ -685,7 +685,7 @@ theorem sInf_entropy_isoentropyCouplingSet_le_meetDist_add_one
   (sInf_entropy_isoentropyCouplingSet_le_meetDist_add_log_two hp hq).trans
     (by linarith [Real.log_le_sub_one_of_pos zero_lt_two])
 
-/-- Cicalese–Gargano–Vaccaro bounds (Remark 2, Eq. `(1.7)`). -/
+/-- Cicalese–Gargano–Vaccaro bounds (Remark 1.2, Eq. `(1.7)`). -/
 theorem entropy_meetDist_bounds
     {n : ℕ} {p q : PMF (Fin n)} (hp : IsIsoentropy p) (hq : IsIsoentropy q) :
     InformationTheory.pmfShannonEntropyReal (meetDist p q hp hq) ≤

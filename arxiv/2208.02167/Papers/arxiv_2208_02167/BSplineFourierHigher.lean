@@ -24,12 +24,12 @@ This module completes the higher-dimensional Section 3 results of Buhmann--Jäge
 (`arXiv:2208.02167v1`) under standard Lean axioms, and publicly re-exports Proposition 3.6 from
 `BSplineFourierHigherSeries`:
 
-1. **Theorem 3.7** (`\label{eq:m0d(u)=}` and Introduction lines 255–256): the closed-form formula
+1. **Theorem 3.7** (Eq. (3.9), `main.tex` lines 255–256 and 743–784): the closed-form formula
    $$m_{0,d}(u) = \frac{\Gamma(\frac{d+1}{2})}{\sqrt{\pi}\,\Gamma(\frac{d}{2})\,(d-1)!}
      (1 - u^2)_+^{\frac{d-2}{2}}$$
    for $d \ge 3$, together with the Fourier--Gegenbauer expansion of $(1 - u^2)^{-(d-1)/2}$ on
    $(-1, 1)$ (lines 771–774).
-2. **Corollary 3.8** (`\label{eq:mnd-recur}`): the $d$-term difference identity
+2. **Corollary 3.8** (Eq. (3.10), `main.tex` lines 793–799): the $d$-term difference identity
    $$(d - 1)! \sum_{j=0}^{d-1} (-1)^j \binom{d-1}{j} m_{n+2j, d}(u) =
      c_{d-1} (1 - u^2)^{d - 3/2} \frac{C_n^{d-1}(u)}{C_n^{d-1}(1)}$$
    for all $d \ge 2$, $n \in \mathbb{N}$, and $u \in [-1, 1]$, plus the non-polynomiality of
@@ -49,11 +49,11 @@ This module completes the higher-dimensional Section 3 results of Buhmann--Jäge
 ## Source correspondence
 
 * `main.tex` (Section 1, lines 253–257; Section 3, lines 743–820):
-  - Theorem 3.7 (`\label{eq:m0d(u)=}`, lines 253–257 and 743–784):
+  - Theorem 3.7 (Eq. (3.9), lines 253–257 and 743–784):
     `bsplineFourierMean_zero_higher`, `integral_torusBSpline_higher`,
     `bsplineFourierMean_zero_higher_all`, `integral_torusBSpline_higher_all`,
     `tendsto_pochhammer_gegenbauer_one_sub_sq_rpow`.
-  - Corollary 3.8 (`\label{eq:mnd-recur}` and non-polynomiality remark, lines 793–820):
+  - Corollary 3.8 (Eq. (3.10) and non-polynomiality remark, lines 793–820):
     `sum_choose_bsplineFourierMean_eq`,
     `not_exists_polynomial_eqOn_bsplineFourierMean_zero_of_odd`,
     `not_exists_polynomial_eqOn_bsplineFourierMean_zero_three`.
@@ -350,7 +350,7 @@ theorem tendsto_pochhammer_gegenbauer_one_sub_sq_rpow {d : ℕ} (hd : 3 ≤ d) {
     rw [← hdiv]; field_simp [hc1_ne, hchalf_ne, hfac_ne, hw_ne]
   rwa [hlim_eq] at h0
 
-/-! ### 2. Corollary 3.8 (`\label{eq:mnd-recur}`) and non-polynomiality of $m_{0,d}$ for odd $d$ -/
+/-! ### 2. Corollary 3.8 (Eq. (3.10)) and non-polynomiality of $m_{0,d}$ for odd $d$ -/
 
 private lemma sum_choose_pochhammer_gegenbauer_partialSum_eq {d : ℕ} (hd : 2 ≤ d) (n : ℕ)
     (u : ℝ) {K : ℕ} (hK : 1 ≤ K) :

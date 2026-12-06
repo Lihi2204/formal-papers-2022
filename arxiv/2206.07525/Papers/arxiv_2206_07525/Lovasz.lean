@@ -32,8 +32,9 @@ from Section 1.2 of Maya Sankar, *Homotopy and the Homomorphism Threshold of Odd
 
 ## Main declarations
 
-* `IsKConnected`, `isKConnected_def`, `IsKConnected.of_homeomorph`: $k$-connectedness of a
-  topological space.
+* `IsKConnected`, `isKConnected_def`, `IsKConnected.of_homeomorph`, `not_isKConnected_of_isEmpty`,
+  `sphereExtension_vacuous_of_isEmpty`, `neighborhoodPrecomplex_bot_isEmpty_and_colorable`:
+  $k$-connectedness of a topological space and empty-space witnesses for Theorem 1.2.
 * `orderComplexMonotoneHomotopy`: continuous homotopy between realizations of comparable monotone
   maps on order complexes.
 * `BipartitePoset`, `bipartiteSwap`, `bipartiteSwapReal`, `bipartiteFstProj`,
@@ -46,12 +47,20 @@ from Section 1.2 of Maya Sankar, *Homotopy and the Homomorphism Threshold of Odd
 
 * `main.tex`, Section 1.2 (lines 205–210):
   * Definition of $k$-connected space (lines 205–206): `IsKConnected`.
-  * `\label{thm:lovasz}` (lines 207–209): `lovasz_chromaticNumber_ge`,
+  * Theorem 1.2 (lines 207–209): `lovasz_chromaticNumber_ge`,
     `lovasz_chromaticNumber_ge_of_neighborhoodComplex`.
 
 ## Formalization notes
 
-None.
+* Section 1.2, lines 205–209 (`arXiv:2206.07525v1`): the prose definition of $k$-connectedness
+  states the sphere-to-ball extension property for $0 \le \ell \le k$ without explicitly stating
+  nonemptiness. Following standard algebraic topology convention (where $k$-connectedness for
+  $k \ge 0$ includes $(-1)$-connectedness / nonemptiness), `IsKConnected` explicitly requires
+  `Nonempty X`. Without `Nonempty X`, any empty space satisfies the extension property vacuously
+  because $S^\ell$ is nonempty (`sphereExtension_vacuous_of_isEmpty`), including the empty
+  neighborhood complex of the edgeless graph `⊥ : SimpleGraph (Fin 2)` whose chromatic number is
+  `1 < k + 3` (`neighborhoodPrecomplex_bot_isEmpty_and_colorable`), which would violate Theorem 1.2.
+  See `README.md#formalization-notes`.
 -/
 
 public section
@@ -98,6 +107,45 @@ theorem IsKConnected.of_homeomorph {k : ℕ} {X Y : Type*} [TopologicalSpace X] 
 theorem IsKConnected.mono {k₁ k₂ : ℕ} {X : Type*} [TopologicalSpace X]
     (h12 : k₁ ≤ k₂) (h : IsKConnected k₂ X) : IsKConnected k₁ X :=
   ⟨h.1, fun l hl ↦ h.2 l (hl.trans h12)⟩
+
+/-- An empty topological space is never `k`-connected. -/
+theorem not_isKConnected_of_isEmpty (k : ℕ) {X : Type*} [TopologicalSpace X] [IsEmpty X] :
+    ¬ IsKConnected k X :=
+  fun h ↦ let ⟨x⟩ := h.1; isEmptyElim x
+
+/-- Every empty topological space satisfies the sphere-to-ball extension property vacuously for all
+`l ≤ k`, because `Metric.sphere 0 1` in `ℝ^{l+1}` is nonempty. -/
+theorem sphereExtension_vacuous_of_isEmpty (k : ℕ) {X : Type*} [TopologicalSpace X] [IsEmpty X] :
+    ∀ l ≤ k,
+      ∀ f : C(Metric.sphere (0 : EuclideanSpace ℝ (Fin (l + 1))) 1, X),
+        ∃ F : C(Metric.closedBall (0 : EuclideanSpace ℝ (Fin (l + 1))) 1, X),
+          ∀ x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (l + 1))) 1,
+            F ⟨x.1, Metric.sphere_subset_closedBall x.2⟩ = f x := by
+  intro l _ f
+  exact False.elim (isEmptyElim (f ⟨EuclideanSpace.single 0 (1 : ℝ), by simp⟩))
+
+/-- Witness showing why `IsKConnected` requires `Nonempty X` for Theorem 1.2: for the edgeless
+graph `G = ⊥` on `Fin 2`, `|(neighborhoodPrecomplex G).Realization|` is empty (`IsEmpty`),
+vacuously satisfies the sphere-to-ball extension property for all `k`, and yet `G` is
+`1`-colorable (`χ(G) = 1 < k + 3`). -/
+theorem neighborhoodPrecomplex_bot_isEmpty_and_colorable (k : ℕ) :
+    let G : SimpleGraph (Fin 2) := ⊥
+    IsEmpty (neighborhoodPrecomplex G).Realization ∧
+      (∀ l ≤ k,
+        ∀ f : C(Metric.sphere (0 : EuclideanSpace ℝ (Fin (l + 1))) 1,
+            (neighborhoodPrecomplex G).Realization),
+          ∃ F : C(Metric.closedBall (0 : EuclideanSpace ℝ (Fin (l + 1))) 1,
+              (neighborhoodPrecomplex G).Realization),
+            ∀ x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (l + 1))) 1,
+              F ⟨x.1, Metric.sphere_subset_closedBall x.2⟩ = f x) ∧
+      G.Colorable 1 := by
+  intro G
+  have hEmpty : IsEmpty (neighborhoodPrecomplex G).Realization :=
+    ⟨fun x ↦ by
+      obtain ⟨⟨v, hv⟩, w, hw⟩ := mem_neighborhoodPrecomplex_iff.mp x.2
+      exact (hw v hv).elim⟩
+  exact ⟨hEmpty, sphereExtension_vacuous_of_isEmpty k,
+    ⟨SimpleGraph.Coloring.mk (fun _ ↦ 0) (fun hadj ↦ hadj.elim)⟩⟩
 
 end KConnected
 

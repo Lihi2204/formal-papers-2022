@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Aydin, Nazim I. Mahmudov, "The
-   $\mu$-neutral fractional multi-delayed differential equations", arXiv:2206.10002,
+   $\mu$-neutral fractional multi-delayed differential equations", arXiv:2206.10002v1,
    https://arxiv.org/abs/2206.10002. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -340,7 +340,7 @@ private lemma homHistory_le_delay_rhs_y {α T : ℝ} {μ : ℝ → ℝ} {d : ℕ
     (hφ.mono (Icc_subset_Icc_left (neg_le_neg (le_delayRadius r m))))
     ⟨by linarith [ht.1], by linarith [ht.2, hTr m]⟩
 
-/-- **Theorem 8** (`\label{thmessential2}`, `main.tex:410-416`, repaired on `[0, T]` with
+/-- **Theorem 8** (`main.tex:410-416`, repaired on `[0, T]` with
 $T \le r_m$): for any $C^1([-r, 0], E)$ initial history $\varphi$ (including $\varphi(0) \ne 0$),
 any strictly increasing affine scale $\mu$, and **arbitrary noncommutative** operators
 $A_m, B, F_m$, `homHistoryKernelSol` is an exact solution of the homogeneous linear $\mu$-neutral

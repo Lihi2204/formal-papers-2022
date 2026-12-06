@@ -60,15 +60,16 @@ reformulation from Section 3.1 (lines 355–386) of
 ## Source correspondence
 
 - `HLPF_Arxiv.tex` Section 3.1 (lines 355–386): Proposition 3.1 (lines 356–364) and Remark 3.1
-  (`Clustered sets of edges`, lines 367–386, constraints `\eqref{1_xi}`–`\eqref{2_xi}`). Note that
+  (`Clustered sets of edges`, lines 367–386, constraints `(2)`–`(4)` at lines 375–379). Note that
   in Remark 3.1 line 368, the backup arc `(k, l)` in `ξ^r_{kls}` ranges over all `(k, l) ∈ A` for
-  each cluster `s = 1, ..., K`, matching display line 372 and `\eqref{1_xi}`–`\eqref{2_xi}`.
+  each cluster `s = 1, ..., K`, matching display line 372 and lines 375–379.
 
 ## Formalization Notes
 
 - Proposition 3.1 (`HLPF_Arxiv.tex`, lines 356–358) literally asserts the existence of an optimal
-  solution to `\eqref{M1}` satisfying `x^r_{lk} = \bar x^r_{lk} = P^r_{lk} = 0` for all `r ∈ R`
-  and `(l, k) ∈ A` with `C^r_{kl} ≤ C^r_{lk}`. Because `A` contains loops `(k, k)` where
+  solution to `(HLPLF-1BP)` (`HLPF_Arxiv.tex:350`) satisfying
+  `x^r_{lk} = \bar x^r_{lk} = P^r_{lk} = 0` for all `r ∈ R` and `(l, k) ∈ A` with
+  `C^r_{kl} ≤ C^r_{lk}`. Because `A` contains loops `(k, k)` where
   `C^r_{kk} ≤ C^r_{kk}` holds trivially, this condition forces `x^r_{kk} = \bar x^r_{kk} = 0` for
   every `k ∈ V`, failing on `prop1LoopNetwork` where every optimal solution uses a loop
   (`prop1_literal_counterexample_loop`). Even when restricted to proper arcs `k ≠ l`, whenever
@@ -1179,25 +1180,26 @@ noncomputable def threeClusterRho : Fin 3 → ℝ := ![1 / 10, 1 / 5, 3 / 10]
 lemma threeClusterRho_def : threeClusterRho = ![1 / 10, 1 / 5, 3 / 10] := by
   rw [threeClusterRho]
 
-/-- Three-node discounted-cost hub network realizing the three-cluster failure probabilities
-`threeClusterRho`. -/
-noncomputable def threeClusterNetwork : HubNetwork (Fin 3) Unit :=
+/-- Three-node multi-commodity discounted-cost hub network realizing the three-cluster failure
+probabilities `threeClusterRho`. -/
+noncomputable def threeClusterNetwork : HubNetwork (Fin 3) (Fin 2) :=
   HubNetwork.ofDiscountedCosts (fun _ ↦ 1) (fun _ ↦ 1) (1 / 2) (fun _ ↦ 1) (fun _ ↦ 1)
-    (fun i j ↦ if i = j then 0 else 1) (fun _ ↦ 0) (fun _ ↦ 2) (fun _ ↦ 1)
+    (fun i j ↦ if i = j then 0 else 1) ![0, 1] ![2, 0] ![1, 2]
     (fun e ↦ if e ∈ threeClusterEdges 0 then 1 / 10
       else if e ∈ threeClusterEdges 1 then 1 / 5 else 3 / 10)
 
 lemma threeClusterNetwork_def :
     threeClusterNetwork =
       HubNetwork.ofDiscountedCosts (fun _ ↦ 1) (fun _ ↦ 1) (1 / 2) (fun _ ↦ 1) (fun _ ↦ 1)
-        (fun i j ↦ if i = j then 0 else 1) (fun _ ↦ 0) (fun _ ↦ 2) (fun _ ↦ 1)
+        (fun i j ↦ if i = j then 0 else 1) ![0, 1] ![2, 0] ![1, 2]
         (fun e ↦ if e ∈ threeClusterEdges 0 then 1 / 10
           else if e ∈ threeClusterEdges 1 then 1 / 5 else 3 / 10) := by
   rw [threeClusterNetwork]
 
-/-- Joint non-vacuity witness on `Fin 3` with three distinct cluster failure probabilities
-`![1/10, 1/5, 3/10]` simultaneously instantiating `IsEdgeClusterPartition`, `IsClusteredProb`,
-`IsHlp1bpInlpFeasible`, `IsClusteredXiFeasible`, and exact objective agreement. -/
+/-- Joint non-vacuity witness on `Fin 3` with two commodities and three distinct cluster failure
+probabilities `![1/10, 1/5, 3/10]` simultaneously instantiating `IsEdgeClusterPartition`,
+`IsClusteredProb`, `IsHlp1bpInlpFeasible`, `IsClusteredXiFeasible`, and exact objective
+agreement. -/
 theorem threeCluster_nonvacuity :
     IsEdgeClusterPartition threeClusterEdges ∧
       IsClusteredProb threeClusterNetwork threeClusterEdges threeClusterRho ∧
@@ -1232,15 +1234,16 @@ theorem threeCluster_nonvacuity :
     rw [threeClusterNetwork_def]
     exact HubNetwork.ofDiscountedCosts_nonnegCosts
       (fun _ ↦ by norm_num) (by norm_num) (fun _ ↦ by norm_num) (fun _ ↦ by norm_num)
-      (fun i j ↦ by split_ifs <;> norm_num) (fun _ ↦ by norm_num)
+      (fun i j ↦ by split_ifs <;> norm_num) (fun w ↦ by fin_cases w <;> norm_num)
   have hcomb :
-      IsComb1bpFeasible ({0, 1, 2} : Finset (Fin 3)) ({s(0, 1), s(1, 2)} : Finset (Sym2 (Fin 3)))
-        (fun _ : Unit ↦ ((0 : Fin 3), (1 : Fin 3)))
-        (fun _ : Unit ↦ ((1 : Fin 3), (2 : Fin 3))) := by
+      IsComb1bpFeasible ({0, 1, 2} : Finset (Fin 3))
+        ({s(0, 1), s(1, 2), s(0, 2)} : Finset (Sym2 (Fin 3)))
+        (fun r : Fin 2 ↦ if r = 0 then ((0 : Fin 3), (1 : Fin 3)) else ((1 : Fin 3), (2 : Fin 3)))
+        (fun r : Fin 2 ↦
+          if r = 0 then ((1 : Fin 3), (2 : Fin 3)) else ((0 : Fin 3), (2 : Fin 3))) := by
     rw [isComb1bpFeasible_iff, isBackbone_iff]
-    refine ⟨fun e _ k _ ↦ by fin_cases k <;> decide, fun _ ↦ ?_⟩
-    simp only [isSingleArcPath_iff]
-    decide
+    refine ⟨fun e _ k _ ↦ by fin_cases k <;> decide, fun r ↦ ?_⟩
+    fin_cases r <;> simp only [isSingleArcPath_iff] <;> decide
   have hinlp := (hcomb.to_inlp threeClusterNetwork).1
   have hxi := hinlp.canonicalClusteredXi_feasible hpart
   exact ⟨hpart, hprob, hnn, hprob.validProbs hpart, _, _, _, _, _, hinlp, hxi,

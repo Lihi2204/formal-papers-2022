@@ -30,18 +30,25 @@ import PaperLib.Dynamics.FixedPoints.EuclideanDegree
 
 This module formalizes the nonlinear algebraic constraint analysis of Section 4 of Hu
 (`arXiv:2203.08747v1`):
-1. The exponential moments $a_i(w_i)$ (`\eqref{64}`) and $a_{ij}(w_i, w_j)$ (`\eqref{65}`),
-   Hölder/Jensen bounds (`\eqref{713}`), the admissible set $\mathscr{A}$ (`\eqref{A}`,
-   `\eqref{69}`), and its strict interior $\mathscr{A}^\circ$.
-2. The homotopy map $\mathbf{f}(\epsilon, \mathbf{t})$ (`\eqref{74}`) and the a priori bounds
-   $0 < a_i t_i \le |V|$ (`\eqref{76}`) and $0 < t_i \le 1$ (`\eqref{77}`).
-3. Existence of a root $\mathbf{t}(\mathbf{w}) \in (0, 1]^n$ of `\eqref{82}` via Euclidean Brouwer
-   degree homotopy invariance, uniqueness via monotonicity and strict
+1. The exponential moments $a_i(w_i)$ (Eq. (4.5)) and $a_{ij}(w_i, w_j)$ (Eq. (4.6)),
+   Hölder/Jensen bounds (Eq. (4.23)), the admissible set $\mathscr{A}$ (Eq. (4.13),
+   Eq. (4.12)), and its strict interior $\mathscr{A}^\circ$.
+2. The homotopy map $\mathbf{f}(\epsilon, \mathbf{t})$ (Eq. (4.17)) and the a priori bounds
+   $0 < a_i t_i \le |V|$ (Eq. (4.18)) and $0 < t_i \le 1$ (Eq. (4.19)).
+3. Existence of a root $\mathbf{t}(\mathbf{w}) \in (0, 1]^n$ of Eq. (4.28) via Euclidean
+   Brouwer degree homotopy invariance, uniqueness via monotonicity and strict
    sub-homogeneity, and the resulting Lagrange multiplier map $\mathbf{c}(\mathbf{w})$
-   satisfying `\eqref{68}` and `\eqref{515}`.
+   satisfying Eqs. (4.10) and (3.11).
+
+## Formalization Notes
+
+- **Exponent typo inside the radical in Lemma 4.1 (`main.tex:431`, Eq. (4.17))**: The display
+  formula omits the square exponent on $\bigl(\frac{R_i a_i}{P_i} + \sum_{j \ne i} t_j R_i R_j
+  \alpha_{ij} a_{ij}\bigr)$ inside the square root (compare Eq. (4.14) at `main.tex:410` and
+  Eq. (4.11) at `main.tex:396`). `constraintDiscriminant` includes the squared linear term.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08747
 
@@ -52,8 +59,8 @@ section MomentsAndAdmissibleSet
 
 variable {V : Type*} [Fintype V] {n : ℕ}
 
-/-- First exponential moment $a_i(w_i) = \int_V e^{u_i^0 + w_i} \, d\mu$ (`\eqref{64}`). -/
-noncomputable def momentA1 (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+/-- First exponential moment $a_i(w_i) = \int_V e^{u_i^0 + w_i} \, d\mu$ (Eq. (4.5)). -/
+@[expose] noncomputable def momentA1 (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V)
     (i : Fin n) (wi : V → ℝ) : ℝ :=
   muIntegral μ (fun x ↦ Real.exp (bgU0 G μ w N p i x + wi x))
@@ -64,8 +71,8 @@ lemma momentA1_def (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     momentA1 G μ w N p i wi = muIntegral μ (fun x ↦ Real.exp (bgU0 G μ w N p i x + wi x)) := rfl
 
 /-- Pairwise exponential moment
-$a_{ij}(w_i, w_j) = \int_V e^{u_i^0 + u_j^0 + w_i + w_j} \, d\mu$ (`\eqref{65}`). -/
-noncomputable def momentA2 (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+$a_{ij}(w_i, w_j) = \int_V e^{u_i^0 + u_j^0 + w_i + w_j} \, d\mu$ (Eq. (4.6)). -/
+@[expose] noncomputable def momentA2 (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V)
     (i j : Fin n) (wi wj : V → ℝ) : ℝ :=
   muIntegral μ (fun x ↦ Real.exp (bgU0 G μ w N p i x + bgU0 G μ w N p j x + wi x + wj x))
@@ -96,7 +103,7 @@ lemma momentA2_symm (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
   congr 1; ext x; congr 1; ring
 
 /-- Cauchy–Schwarz inequality $a_{ij}(w_i, w_j)^2 \le a_{ii}(w_i, w_i) a_{jj}(w_j, w_j)$
-(`\eqref{713}`). -/
+(Eq. (4.23)). -/
 theorem momentA2_sq_le {μ : V → ℝ} (hμ : IsPosVertexMeasure μ) (G : SimpleGraph V) (w : V → V → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V)
     (i j : Fin n) (wi wj : V → ℝ) :
@@ -110,7 +117,7 @@ theorem momentA2_sq_le {μ : V → ℝ} (hμ : IsPosVertexMeasure μ) (G : Simpl
   · simp only [momentA2]; congr 1; ext x; rw [sq, ← Real.exp_add]; congr 1; ring
   · simp only [momentA2]; congr 1; ext x; rw [sq, ← Real.exp_add]; congr 1; ring
 
-/-- Cauchy–Schwarz inequality $a_i(w_i)^2 \le |V| a_{ii}(w_i, w_i)$ (`\eqref{713}`). -/
+/-- Cauchy–Schwarz inequality $a_i(w_i)^2 \le |V| a_{ii}(w_i, w_i)$ (Eq. (4.23)). -/
 theorem momentA1_sq_le {μ : V → ℝ} (hμ : IsPosVertexMeasure μ) (G : SimpleGraph V) (w : V → V → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V)
     (i : Fin n) (wi : V → ℝ) :
@@ -138,11 +145,11 @@ theorem graphVolume_le_momentA1 {G : SimpleGraph V} (hG : G.Connected)
   rw [hmean, zero_div, Real.exp_zero] at hj
   exact (one_le_div hvol).mp hj
 
-/-- The admissible set $\mathscr{A} \subset (H^0)^n$ from `\eqref{A}` and `\eqref{69}`:
+/-- The admissible set $\mathscr{A} \subset (H^0)^n$ from Eqs. (4.13) and (4.12):
 $$\mathscr{A} = \left\{ \mathbf{w} \in (H^0)^n \;\middle|\;
 \frac{a_i(w_i)^2}{a_{ii}(w_i, w_i)} \ge \frac{4\alpha_{ii} P_i^2 b_i}{\lambda},\ i = 1,\dots,n
 \right\}.$$ -/
-def admissibleSetA (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] def admissibleSetA (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (S : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V) (lam : ℝ) :
     Set (Fin n → V → ℝ) :=
@@ -151,8 +158,8 @@ def admissibleSetA (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
       momentA1 G μ w N p i (w_ i) ^ 2 / momentA2 G μ w N p i i (w_ i) (w_ i)}
 
 /-- The strict interior $\mathscr{A}^\circ \subset \mathscr{A}$ where every inequality in
-`\eqref{69}` is strict. -/
-def admissibleInteriorA (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+Eq. (4.12) is strict. -/
+@[expose] def admissibleInteriorA (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (S : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V) (lam : ℝ) :
     Set (Fin n → V → ℝ) :=
@@ -166,8 +173,8 @@ lemma admissibleInteriorA_subset {G : SimpleGraph V} {μ : V → ℝ} {w : V →
     admissibleInteriorA G μ w S P N p lam ⊆ admissibleSetA G μ w S P N p lam :=
   fun _ hw_ ↦ ⟨hw_.1, fun i ↦ (hw_.2 i).le⟩
 
-/-- Boundary characterization `\eqref{450}`: any
-$\mathbf{w} \in \mathscr{A} \setminus \mathscr{A}^\circ$ saturates `\eqref{69}` for at least one
+/-- Boundary characterization (Eq. (4.51)): any
+$\mathbf{w} \in \mathscr{A} \setminus \mathscr{A}^\circ$ saturates Eq. (4.12) for at least one
 index $i \in \{1, \dots, n\}$. -/
 theorem exists_eq_of_mem_admissibleSetA_diff_interior {G : SimpleGraph V} {μ : V → ℝ}
     {w : V → V → ℝ} {S : Matrix (Fin n) (Fin n) ℝ} {P : Fin n → ℝ}
@@ -201,8 +208,8 @@ private lemma continuous_finset_sum_aux {X ι : Type*} [TopologicalSpace X] (s :
 
 /-- Linear off-diagonal + source numerator
 $B_i(\mathbf{w}, \mathbf{t}) = \frac{R_i a_i}{P_i} + \sum_{j \ne i} t_j R_i R_j \alpha_{ij} a_{ij}$
-appearing in `\eqref{74}`. -/
-noncomputable def constraintLinearTerm (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+appearing in Eq. (4.17). -/
+@[expose] noncomputable def constraintLinearTerm (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (K S : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V)
     (w_ : Fin n → V → ℝ) (t : Fin n → ℝ) (i : Fin n) : ℝ :=
@@ -240,8 +247,8 @@ lemma constraintLinearTerm_pos [Nonempty V] (hn : 0 < n) {μ : V → ℝ} (hμ :
 
 /-- Discriminant
 $B_i(\mathbf{w}, \mathbf{t})^2 - \frac{4\epsilon b_i R_i^2 \alpha_{ii} a_{ii}}{\lambda}$
-under the radical in `\eqref{74}`. -/
-noncomputable def constraintDiscriminant (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+under the radical in Eq. (4.17). -/
+@[expose] noncomputable def constraintDiscriminant (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (K S : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V) (lam : ℝ)
     (w_ : Fin n → V → ℝ) (eps : ℝ) (t : Fin n → ℝ) (i : Fin n) : ℝ :=
@@ -310,9 +317,9 @@ theorem constraintDiscriminant_nonneg [Nonempty V] (hn : 0 < n) {μ : V → ℝ}
   dsimp [constraintDiscriminant]
   linarith
 
-/-- The homotopy fixed-point map $\mathbf{f}(\epsilon, \mathbf{t})$ from `\eqref{74}`, with
+/-- The homotopy fixed-point map $\mathbf{f}(\epsilon, \mathbf{t})$ from Eq. (4.17), with
 clamped square-root argument so it is globally continuous on $\mathbb{R} \times \mathbb{R}^n$. -/
-noncomputable def constraintMapF (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] noncomputable def constraintMapF (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (K S : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V) (lam : ℝ)
     (w_ : Fin n → V → ℝ) (eps : ℝ) (t : Fin n → ℝ) (i : Fin n) : ℝ :=
@@ -329,7 +336,7 @@ lemma constraintMapF_def (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → �
         Real.sqrt (max (constraintDiscriminant G μ w K S P N p lam w_ eps t i) 0)) /
         (2 * rowSumInvKT K i ^ 2 * sAlpha S i i * momentA2 G μ w N p i i (w_ i) (w_ i)) := rfl
 
-/-- **A priori bounds (`\eqref{76}` and `\eqref{77}`)**: for any $\mathbf{w} \in \mathscr{A}$ and
+/-- **A priori bounds (Eqs. (4.18) and (4.19))**: for any $\mathbf{w} \in \mathscr{A}$ and
 $\epsilon \in [0, 1]$, every nonnegative fixed point $\mathbf{t} = \mathbf{f}(\epsilon, \mathbf{t})$
 satisfies $0 < t_i \le 1$ and $0 < a_i(w_i) t_i \le |V|$. -/
 theorem constraint_apriori_bounds {G : SimpleGraph V} (hG : G.Connected)
@@ -1009,8 +1016,8 @@ private lemma brouwerDegreeZero_H1_eq_one {G : SimpleGraph V} (hG : G.Connected)
 
 /-- **Existence of a positive constraint root**: for every
 $\mathbf{w} \in \mathscr{A}$, there exists $\mathbf{t} \in (0, \infty)^n$ solving
-$\mathbf{t} = \mathbf{f}(1, \mathbf{t})$ (`\eqref{82}`, `\eqref{611}`), and every such solution
-satisfies $0 < t_i \le 1$ and $a_i(w_i) t_i \le |V|$ (`\eqref{76}`, `\eqref{77}`). -/
+$\mathbf{t} = \mathbf{f}(1, \mathbf{t})$ (Eqs. (4.28), (4.14)), and every such solution
+satisfies $0 < t_i \le 1$ and $a_i(w_i) t_i \le |V|$ (Eqs. (4.18), (4.19)). -/
 theorem exists_constraintRoot {G : SimpleGraph V} (hG : G.Connected)
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ)
     {K S : Matrix (Fin n) (Fin n) ℝ} {P : Fin n → ℝ} (hK : IsCartanDecomposition K P S)
@@ -1049,7 +1056,7 @@ theorem exists_constraintRoot {G : SimpleGraph V} (hG : G.Connected)
 
 /-- Chosen constraint root $\mathbf{t}(\mathbf{w}) \in (0, 1]^n$ for
 $\mathbf{w} \in \mathscr{A}$ (defaulting to $\mathbf{1}$ outside $\mathscr{A}$). -/
-noncomputable def constraintRootT (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] noncomputable def constraintRootT (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (K S : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V) (lam : ℝ)
     (w_ : Fin n → V → ℝ) : Fin n → ℝ :=
@@ -1061,8 +1068,8 @@ noncomputable def constraintRootT (G : SimpleGraph V) (μ : V → ℝ) (w : V �
     else fun _ ↦ 1
 
 /-- The Lagrange multiplier vector $\mathbf{c}(\mathbf{w}) = \ln \mathbf{t}(\mathbf{w})
-\in (-\infty, 0]^n$ (`c_i(w) = ln t_i(w)`, ). -/
-noncomputable def constraintConstC (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+\in (-\infty, 0]^n$ (`c_i(w) = ln t_i(w)`, Lemma 4.3). -/
+@[expose] noncomputable def constraintConstC (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (K S : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V) (lam : ℝ)
     (w_ : Fin n → V → ℝ) (i : Fin n) : ℝ :=
@@ -1126,7 +1133,7 @@ theorem constraintConstC_nonpos {G : SimpleGraph V} (hG : G.Connected)
   obtain ⟨hpos, _, hle1⟩ := constraintRootT_bounds hG hμ hK hlam hw_
   exact Real.log_nonpos (hpos i).le (hle1 i)
 
-/-- **Quadratic constraint equation `\eqref{68}` for any fixed point of $\mathbf{f}(1, \cdot)$**:
+/-- **Quadratic constraint equation (Eq. (4.10)) for any fixed point of $\mathbf{f}(1, \cdot)$**:
 if $\mathbf{w} \in \mathscr{A}$ and $\mathbf{t} \in (0, \infty)^n$ satisfies
 $\mathbf{t} = \mathbf{f}(1, \mathbf{t})$, then
 $$\sum_{j=1}^n \tilde{Q}_{ij}(\mathbf{w}) t_i t_j - \frac{R_i a_i(w_i)}{P_i} t_i
@@ -1202,8 +1209,8 @@ theorem quad_eq_of_fix_constraintMapF [Nonempty V] {G : SimpleGraph V}
   dsimp [constraintLinearTerm] at hquad_i
   linarith
 
-/-- **Quadratic constraint equation `\eqref{68}`**: for every $\mathbf{w} \in \mathscr{A}$,
-$t_i = e^{c_i(\mathbf{w})}$ solves `\eqref{68}`. -/
+/-- **Quadratic constraint equation (Eq. (4.10))**: for every $\mathbf{w} \in \mathscr{A}$,
+$t_i = e^{c_i(\mathbf{w})}$ solves Eq. (4.10). -/
 theorem constraintRootT_quadratic {G : SimpleGraph V} (hG : G.Connected)
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ)
     {K S : Matrix (Fin n) (Fin n) ℝ} {P : Fin n → ℝ} (hK : IsCartanDecomposition K P S)
@@ -1220,8 +1227,8 @@ theorem constraintRootT_quadratic {G : SimpleGraph V} (hG : G.Connected)
   obtain ⟨hpos, hfix⟩ := constraintRootT_spec hG hμ hK hlam hw_
   exact quad_eq_of_fix_constraintMapF hμ hK hlam hw_ hpos hfix i
 
-/-- **Integral balance `\eqref{515}` for any solution
-$\mathbf{t} = e^{\mathbf{c}} \in (0, \infty)^n$ of the quadratic constraint `\eqref{68}`**. -/
+/-- **Integral balance (Eq. (3.11)) for any solution
+$\mathbf{t} = e^{\mathbf{c}} \in (0, \infty)^n$ of the quadratic constraint (Eq. (4.10))**. -/
 theorem integral_constraint_of_quad {G : SimpleGraph V}
     {μ : V → ℝ} {w : V → V → ℝ}
     {K S : Matrix (Fin n) (Fin n) ℝ} {P : Fin n → ℝ} (hK : IsCartanDecomposition K P S)
@@ -1303,7 +1310,7 @@ theorem integral_constraint_of_quad {G : SimpleGraph V}
   rw [hsum_k]
   exact hquad
 
-/-- **Integral balance `\eqref{515}` along the constraint surface**: for every
+/-- **Integral balance (Eq. (3.11)) along the constraint surface**: for every
 $\mathbf{w} \in \mathscr{A}$ and $v_i = w_i + c_i(\mathbf{w})$,
 $$\sum_{k=1}^n \int_V U_i Q_{ik} (U_k - 1) \, d\mu + \frac{b_i}{\lambda} = 0.$$ -/
 theorem integral_constraint_of_constraintConstC {G : SimpleGraph V} (hG : G.Connected)

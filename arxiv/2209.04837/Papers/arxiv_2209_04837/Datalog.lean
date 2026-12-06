@@ -86,7 +86,7 @@ def HasOnlyLiteralGuards (r : DatalogRule L arity) : Prop :=
   r.foGuards = []
 
 theorem hasOnlyLiteralGuards_def (r : DatalogRule L arity) :
-    r.HasOnlyLiteralGuards ↔ r.foGuards = [] := Iff.rfl
+    r.HasOnlyLiteralGuards ↔ r.foGuards = [] := by rfl
 
 /-- Whether the body of `r` is satisfied under extensional `M`, intensional relations `R`, and
 variable assignment `v`. -/
@@ -102,8 +102,7 @@ theorem bodyHolds_def {M : Type w} [L.Structure M] (r : DatalogRule L arity)
     r.BodyHolds R v ↔
       (∀ α ∈ r.body, α.Holds R v) ∧
       (∀ l ∈ r.lits, l.Realize v) ∧
-      (∀ φ ∈ r.foGuards, φ.Realize v) :=
-  Iff.rfl
+      (∀ φ ∈ r.foGuards, φ.Realize v) := by rfl
 
 theorem BodyHolds.mono {M : Type w} [L.Structure M] {r : DatalogRule L arity}
     {R S : RelInterp arity M} (hRS : R ≤ S) {v : Fin r.width → M} (h : r.BodyHolds R v) :
@@ -141,7 +140,7 @@ def IsDatalogR (P : DatalogProgram L) : Prop :=
   ∀ r ∈ P.rules, r.HasOnlyLiteralGuards
 
 theorem isDatalogR_def (P : DatalogProgram L) :
-    P.IsDatalogR ↔ ∀ r ∈ P.rules, r.HasOnlyLiteralGuards := Iff.rfl
+    P.IsDatalogR ↔ ∀ r ∈ P.rules, r.HasOnlyLiteralGuards := by rfl
 
 /-- `DATALOG^{*r}` program (Definition 3, bullet 3): arbitrary revised bodies and first-order
 guards. -/
@@ -171,8 +170,7 @@ theorem mem_step_iff (P : DatalogProgram L) (M : Type w) [L.Structure M]
     t ∈ P.step M R i ↔
       ∃ r ∈ P.rules, ∃ v : Fin r.width → M, r.BodyHolds R v ∧
         (⟨r.head.rel, fun j => (r.head.args j).realize v⟩ :
-          Σ k, Fin (P.arity k) → M) = ⟨i, t⟩ :=
-  Iff.rfl
+          Σ k, Fin (P.arity k) → M) = ⟨i, t⟩ := by rfl
 
 theorem step_apply (P : DatalogProgram L) (M : Type w) [L.Structure M]
     (R : RelInterp P.arity M) (i : Fin P.numIDB) :
@@ -200,7 +198,7 @@ theorem stage_zero (P : DatalogProgram L) (M : Type w) [L.Structure M] :
 
 theorem stage_succ (P : DatalogProgram L) (M : Type w) [L.Structure M] (k : ℕ) :
     P.stage M (k + 1) = P.step M (P.stage M k) := by
-  simp only [stage, Function.iterate_succ_apply']
+  exact Function.iterate_succ_apply' (P.step M) k ⊥
 
 theorem stage_mono (P : DatalogProgram L) (M : Type w) [L.Structure M] :
     Monotone (P.stage M) := by
@@ -352,8 +350,7 @@ def Realize {M : Type w} [L.Structure M] (F : DatalogFormula L free) (a : Fin fr
 
 theorem realize_def {M : Type w} [L.Structure M] (F : DatalogFormula L free)
     (a : Fin free → M) :
-    F.Realize a ↔ a ∘ Fin.cast F.arity_target ∈ F.prog.lfp M F.target :=
-  Iff.rfl
+    F.Realize a ↔ a ∘ Fin.cast F.arity_target ∈ F.prog.lfp M F.target := by rfl
 
 /-- Stage-`k` semantics `a ∈ P_{(k)}`. -/
 @[expose]
@@ -363,8 +360,7 @@ def StageRealize {M : Type w} [L.Structure M] (F : DatalogFormula L free) (k : �
 
 theorem stageRealize_def {M : Type w} [L.Structure M] (F : DatalogFormula L free) (k : ℕ)
     (a : Fin free → M) :
-    F.StageRealize k a ↔ a ∘ Fin.cast F.arity_target ∈ F.prog.stage M k F.target :=
-  Iff.rfl
+    F.StageRealize k a ↔ a ∘ Fin.cast F.arity_target ∈ F.prog.stage M k F.target := by rfl
 
 /-- A Datalog formula is **bounded** (`revisedhorn.tex:630-633`) if there is a uniform stage `k`
 such that `P_{(k)} = P_{(∞)}` on all finite structures. -/
@@ -421,7 +417,7 @@ theorem DatalogRule.bodyHolds_mapRel {M : Type w} [L.Structure M]
     (r : DatalogRule L ar₁) (R : RelInterp ar₂ M) (v : Fin r.width → M) :
     (r.mapRel f hf).BodyHolds R v ↔
       r.BodyHolds (fun i => {t | t ∘ Fin.cast (hf i) ∈ R (f i)}) v := by
-  unfold DatalogRule.BodyHolds DatalogRule.mapRel
+  rw [DatalogRule.bodyHolds_def, r.bodyHolds_def]; dsimp only [DatalogRule.mapRel]
   refine and_congr ?_ Iff.rfl
   simp only [List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
   exact forall₂_congr fun _ _ => Iff.rfl

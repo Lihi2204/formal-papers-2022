@@ -14,11 +14,11 @@ module
 
 public import PaperLib.Analysis.InnerProductSpace.PositivePerturbation
 public import PaperLib.Analysis.SeipSamplingInterpolation.BargmannFock
-public import Papers.arxiv_2207_14407.Defs
 public import Mathlib.MeasureTheory.Measure.Prod
 
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+import Papers.arxiv_2207_14407.Defs
 
 /-!
 # $\eta_+$-Metric Pseudo-Hermiticity and Bargmann–Fock $\mathcal{PT}$ Conjugation

@@ -46,7 +46,6 @@ uniqueness and pure-feedback determinism clauses of Proposition 7.1
 
 ## Module Map
 
-- [Papers/arxiv_2204_08736.lean](Papers/arxiv_2204_08736/) — root umbrella module exporting all submodules.
 - [Defs.lean](Papers/arxiv_2204_08736/Defs.lean) — `(C1)–(C3)`, `FiniteStateMFG`, `relaxedQ`, `relaxedG`, `hamiltonian`,
   `IsOptimalControl`, `IsWeaklyMeasurableStrategy`, `timeProb`, and `YoungStrategy`.
 - [PlanningDefs.lean](Papers/arxiv_2204_08736/PlanningDefs.lean) — Kolmogorov, Bellman, and linear Kolmogorov ODE predicates,
@@ -63,9 +62,9 @@ uniqueness and pure-feedback determinism clauses of Proposition 7.1
 - [ContinuousDependence.lean](Papers/arxiv_2204_08736/ContinuousDependence.lean) — continuous dependence of `kolmogorovAt`,
   `bellmanAt`, `linearKolmogorovAt`, and `regretAt` on `(η, φ(T))`, and compactness of bounded
   admissible slices.
-- [EquivalenceAndRegret.lean](Papers/arxiv_2204_08736/EquivalenceAndRegret.lean) — Section 5 (Theorem 5.1 and
-  Remark 5.3 counterexample); Section 6 existence of bounded minimizers and all three
-  claims of Theorem 6.2.
+- [EquivalenceAndRegret.lean](Papers/arxiv_2204_08736/EquivalenceAndRegret.lean) — Section 5 (`regret_nonneg`,
+  Theorem 5.1, and Remark 5.3 counterexample); Section 6 existence of bounded minimizers and all
+  three claims of Theorem 6.2.
 - [UniquenessAnalysis.lean](Papers/arxiv_2204_08736/UniquenessAnalysis.lean) — Section 7 Lasry–Lions identity, uniqueness of
   population flows $m^1 = m^2$ under `(U1)–(U3)(i)`, convexity of `hamiltonian0`, and impossibility
   of `(U3)(ii)`.
@@ -73,19 +72,43 @@ uniqueness and pure-feedback determinism clauses of Proposition 7.1
   (`uniqExGame`) refuting Proposition 7.1 ($\varphi^1 = \varphi^2$) and both parts of
   Corollary 7.2 under `(U3)(i)`.
 
-See [Formalization Notes](#formalization-notes) for the full source-discrepancy log (including the Section 4 terminal
-distribution typo and Section 6 proof bound repair).
+See [Formalization Notes](#formalization-notes) for the full source-discrepancy and formulation log
+(including the Section 4 terminal distribution typo, Section 6 proof bound repair, Lebesgue-a.e.
+`ArgMax` formulation, and $\ell^\infty$ terminal norm choice).
 
 ## Formalization Notes
 
 Source paper: Yurii Averboukh and Aleksei Volkov, *"Planning problem for continuous-time finite
 state mean field game with compact action space"*, `arXiv:2204.08736v1` (2022-04-19),
-`PPMarkovMFG_a_arxiv.tex`.
+`PPMarkovMFG_a_arxiv.tex` (note that Remark 5.3 and Section 7 are present in this `v1` manuscript).
 
 All counterexamples and refutations below are proved in Lean 4 strictly under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
-### 1. Section 4 Counterexample: Terminal Distribution and Payoff Factor
+### 1. Lebesgue-a.e. `ArgMax` Optimality and Terminal Norm Choice
+
+- **Locations**: `PPMarkovMFG_a_arxiv.tex:322-340` (Definition 3.2), `PPMarkovMFG_a_arxiv.tex:501-524`
+  (proof of Theorem 5.1), and `PPMarkovMFG_a_arxiv.tex:565-573` (Definition 6.1).
+- **Lebesgue-a.e. `ArgMax` optimality**: Definition 3.2(iii) (`PPMarkovMFG_a_arxiv.tex:334-337`)
+  writes $\nu^*(t) \in \ArgMax(\dots)$ without explicitly specifying "a.e.", and the proof of
+  Theorem 5.1 (`PPMarkovMFG_a_arxiv.tex:517-524`) deduces pointwise equality for every
+  $t \in [0, T]$ from $\int_0^T \mu^*(t)[\dots]\,dt = 0$. In the Carathéodory / Lebesgue setting
+  and for Young-measure disintegrations `YoungStrategy.kernel` (unique only up to null sets),
+  integrability and vanishing of a nonpositive integral yield `ArgMax` optimality Lebesgue-a.e. on
+  $(0, T]$. Accordingly, `IsClassicalSolution` and `IsClassicalSolutionWith` formalize condition
+  (iii) Lebesgue-a.e. on `(0, T]`, which is necessary and sufficient for Theorem 5.1
+  (`Papers.arxiv_2204_08736.FiniteStateMFG.isClassicalSolution_iff_exists_isOptimalControlTuple`).
+- **Norm in bounded regret minimization**: Definition 6.1 (`PPMarkovMFG_a_arxiv.tex:568`) imposes
+  $\|\varphi^n(T)\| \le \alpha^n$ without fixing a specific norm on $\mathbb{R}^d$.
+  `IsBoundedOptimalControlTuple` uses Lean's canonical `Pi.norm` ($\ell^\infty$ norm
+  $\max_i |\varphi_i(T)|$).
+- **General nonnegativity of regret**: `Papers.arxiv_2204_08736.FiniteStateMFG.regret_nonneg`
+  proves $J(m, \varphi, \mu, \nu) \ge 0$ for any continuous simplex-valued curve $m$ on $[0, T]$,
+  Bellman solution $\varphi$, weakly measurable strategy $\nu$, and linear Kolmogorov solution $\mu$,
+  with `Papers.arxiv_2204_08736.FiniteStateMFG.regret_nonneg_of_admissible` as its specialization
+  to admissible 4-tuples.
+
+### 2. Section 4 Counterexample: Terminal Distribution and Payoff Factor
 
 - **Location**: `PPMarkovMFG_a_arxiv.tex:362` and `PPMarkovMFG_a_arxiv.tex:368-372,405-407`
   (Section 4).
@@ -108,7 +131,7 @@ All counterexamples and refutations below are proved in Lean 4 strictly under st
   both in `Papers.arxiv_2204_08736.classicalSolutionSet_exampleGame_empty` ($g_1 = -u^2$) and
   `Papers.arxiv_2204_08736.classicalSolutionSet_exampleGameHalf_empty` ($g_1 = -u^2 / 2$).
 
-### 2. Section 6 Proof Detail: Divergence of Terminal Bound Sequence
+### 3. Section 6 Proof Detail: Divergence of Terminal Bound Sequence
 
 - **Location**: `PPMarkovMFG_a_arxiv.tex:628` (proof of Theorem 6.2(3)).
 - **Discrepancy**: The proof sets $\alpha^n = n \|\varphi(T)\|$ to witness $\nu \in \mu_0\text{-}\mathbf{MR}$
@@ -119,7 +142,7 @@ All counterexamples and refutations below are proved in Lean 4 strictly under st
   `Papers.arxiv_2204_08736.FiniteStateMFG.classicalSolutionSet_subset_minimalRegret`, leaving
   Theorem 6.2 true as stated.
 
-### 3. Section 7 Uniqueness Claims: Refuted Statements Under `(U3)(i)` and Impossible `(U3)(ii)`
+### 4. Section 7 Uniqueness Claims: Refuted Statements Under `(U3)(i)` and Impossible `(U3)(ii)`
 
 Under standing assumptions `(C1)–(C4)`, `(U1)`, `(U2)` (continuous $g^0, g^1$), `(U3)(i)`
 (strict Lasry–Lions monotonicity), strictly positive $\mu_0$, and $\mathbf{C} \neq \emptyset$

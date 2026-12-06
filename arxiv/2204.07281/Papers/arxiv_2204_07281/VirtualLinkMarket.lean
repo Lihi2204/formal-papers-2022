@@ -32,9 +32,9 @@ Storage Flexibility Using Virtual Links* (`arXiv:2204.07281v1`).
 - `VirtualLink`, `vlNode`, `vlInNode`, `vlOutNode`, `vlInESR`, `vlOutESR`, `vlOfESR`,
   `IsCompleteVirtualLinks`: virtual link network and partition sum identities (`main_v4.tex:341`).
 - `inducedCharge`, `inducedDischarge`, `sum_esrsAt_inducedCharge_eq`,
-  `sum_esrsAt_inducedDischarge_eq`: operations mapping `(3.15)` and nodal aggregation `(3.16)`.
+  `sum_esrsAt_inducedDischarge_eq`: operations mapping `(3.17)` and nodal aggregation `(3.18)`.
 - `VLAllocation`, `vlMarketObj`, `vlMarketObjFull`, `IsFeasibleVLMarket`,
-  `IsFeasibleVLMarketRobust`, `IsOptimalVLMarketRobust`: virtual link market `(3.17)`.
+  `IsFeasibleVLMarketRobust`, `IsOptimalVLMarketRobust`: virtual link market `(3.19)`.
 - `inducedAlphaDelta`, `toESRAllocation`, `esrMarketObj_induced_eq_vlMarketObjFull`,
   `IsFeasibleVLMarketRobust.to_isFeasibleRobustESR`,
   `exists_isFeasibleVLMarket_of_isFeasibleRobustESR`, `vl_market_equivalence`: Theorem 3, plus
@@ -42,21 +42,23 @@ Storage Flexibility Using Virtual Links* (`arXiv:2204.07281v1`).
   `counterexample_vl_soc_ub_coeff`.
 - `vlESRRemuneration`, `vlESRRemuneration_eq`, `vlESRProfitObj`, `IsFeasibleVLESRProfitMax`,
   `IsOptimalVLESRProfitMax`, `minProfitablePriceDiff`, `vl_marginal_profit_nonneg_iff`,
-  `hasDerivAt_minProfitablePriceDiff`: remuneration `(3.18)`, profit maximization `(3.19)`,
-  activation threshold `(3.20)`, and sensitivity `(3.21)`.
+  `hasDerivAt_minProfitablePriceDiff`: remuneration `(3.20)`, profit maximization `(3.21)`,
+  activation threshold `(3.22)`, and sensitivity `(3.23)`.
 
 ## Formalization Notes
 
-- `(3.17a)` (`main_v4.tex:363`) omits $\sum_{t} (\alpha^{sc}_{b,t} p^{nc}_{b,t} +
-  \alpha^{sd}_{b,t} p^{nd}_{b,t})$, which Appendix `(A.5)` (`main_v4.tex:650-652`) includes.
-- `(3.17e)` (`main_v4.tex:368`) writes $\Delta\bar{s}_b - \eta^c_b \sum_{t'=1}^t p^{nc}_{b,t'}$
-  instead of $\Delta\bar{s}_b - \frac{\eta^c_b}{\eta^d_b} \sum_{t'=1}^t p^{nc}_{b,t'}$ from
-  `(3.13e)` (`counterexample_vl_soc_ub_coeff`).
-- `(3.17g)` (`main_v4.tex:370`) writes only $\delta \ge 0$, omitting $p^{nc}, p^{nd} \ge 0$
-  stated in `main_v4.tex:338` (with typo $p^{nc}_{b,t}, p^{nc}_{b,t}$) and `(3.19e)`.
+- `(3.19a)` (`main_v4.tex:363`) omits $\sum_{t} (\alpha^{sc}_{b,t} p^{nc}_{b,t} +
+  \alpha^{sd}_{b,t} p^{nd}_{b,t})$, which the Appendix proof of Theorem 3 (`main_v4.tex:649-653`)
+  includes.
+- `(3.19e)` (`main_v4.tex:368`) and `(3.21c)` (`main_v4.tex:409`) write
+  $\Delta\bar{s}_b - \eta^c_b \sum_{t'=1}^t p^{nc}_{b,t'}$ instead of
+  $\Delta\bar{s}_b - \frac{\eta^c_b}{\eta^d_b} \sum_{t'=1}^t p^{nc}_{b,t'}$ from `(3.15e)`
+  (`counterexample_vl_soc_ub_coeff`).
+- `(3.19g)` (`main_v4.tex:370`) writes only $\delta \ge 0$, omitting $p^{nc}, p^{nd} \ge 0$
+  stated in `main_v4.tex:338` (with typo $p^{nc}_{b,t}, p^{nc}_{b,t}$) and `(3.21e)`.
 - Theorem 3 requires complete virtual links ($t_c \ne t_d$),
   positive efficiencies, and complementarity $p^c_{b,t} p^d_{b,t} = 0$ (guaranteed at optimality
-  of `(3.13)` by Theorem 2 when $\alpha^{sc}_{b,t} + \alpha^{sd}_{b,t} > 0$; see
+  of `(3.15)` by Theorem 2 when $\alpha^{sc}_{b,t} + \alpha^{sd}_{b,t} > 0$; see
   `counterexample_vl_noncompl_one_step`).
 -/
 
@@ -122,12 +124,14 @@ theorem vlNode_apply {N L S D B V : Type*} {T : ℕ} (M : ESRMarket N L S D B T)
 @[simp] theorem mem_vlInNode_iff {N L S D B V : Type*} [Fintype V] [DecidableEq N] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T) (n : N) (t : Fin T) (v : V) :
     v ∈ vlInNode M linkOf n t ↔ (linkOf v).tDischarge = t ∧ M.esrNode (linkOf v).esr = n := by
-  simp [vlInNode]
+  change v ∈ Finset.univ.filter
+    (fun v ↦ (linkOf v).tDischarge = t ∧ M.esrNode (linkOf v).esr = n) ↔ _; simp
 
 @[simp] theorem mem_vlOutNode_iff {N L S D B V : Type*} [Fintype V] [DecidableEq N] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T) (n : N) (t : Fin T) (v : V) :
     v ∈ vlOutNode M linkOf n t ↔ (linkOf v).tCharge = t ∧ M.esrNode (linkOf v).esr = n := by
-  simp [vlOutNode]
+  change v ∈ Finset.univ.filter
+    (fun v ↦ (linkOf v).tCharge = t ∧ M.esrNode (linkOf v).esr = n) ↔ _; simp
 
 @[simp] theorem mem_vlInESR_iff {B V : Type*} [Fintype V] [DecidableEq B] {T : ℕ}
     (linkOf : V → VirtualLink B T) (b : B) (t : Fin T) (v : V) :
@@ -243,10 +247,10 @@ distinct times $t_c \ne t_d$ is realized by at least one virtual link $v \in \ma
     Prop :=
   ∀ (b : B) (tc td : Fin T) (hne : tc ≠ td), ∃ v : V, linkOf v = ⟨b, tc, td, hne⟩
 
-/-! ### Operations Mapping `(3.15)` and Nodal Aggregation `(3.16)` -/
+/-! ### Operations Mapping `(3.17)` and Nodal Aggregation `(3.18)` -/
 
 /-- Charging power $p^c_{b,t} := \sum_{v \in \mathcal{V}^{\mathrm{out}}_{b,t}} \delta_v +
-p^{nc}_{b,t}$ induced by virtual-link flows and net charging (`(3.15a)`, `main_v4.tex:348`). -/
+p^{nc}_{b,t}$ induced by virtual-link flows and net charging (`(3.17a)`, `main_v4.tex:348`). -/
 @[expose] def inducedCharge {N L S D B V : Type*} [Fintype V] [DecidableEq B] {T : ℕ}
     (_M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
     (delta : V → ℝ) (pNC : B → Fin T → ℝ) (b : B) (t : Fin T) : ℝ :=
@@ -259,7 +263,7 @@ theorem inducedCharge_def {N L S D B V : Type*} [Fintype V] [DecidableEq B] {T :
 
 /-- Discharging power $p^d_{b,t} := \sum_{v \in \mathcal{V}^{\mathrm{in}}_{b,t}} \eta_{b(v)}
 \delta_v + p^{nd}_{b,t}$ induced by virtual-link flows and net discharging
-(`(3.15b)`, `main_v4.tex:349`). -/
+(`(3.17b)`, `main_v4.tex:349`). -/
 @[expose] def inducedDischarge {N L S D B V : Type*} [Fintype V] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
     (delta : V → ℝ) (pND : B → Fin T → ℝ) (b : B) (t : Fin T) : ℝ :=
@@ -279,20 +283,21 @@ theorem inducedDischarge_eq_roundTripEff_mul {N L S D B V : Type*} [Fintype V] [
     (delta : V → ℝ) (pND : B → Fin T → ℝ) (b : B) (t : Fin T) :
     inducedDischarge M linkOf delta pND b t =
       (M.esrParams b).roundTripEff * (∑ v ∈ vlInESR linkOf b t, delta v) + pND b t := by
-  rw [inducedDischarge_def, Finset.mul_sum]; congr 1
+  rw [inducedDischarge_def M linkOf delta pND b t, Finset.mul_sum]; congr 1
   refine Finset.sum_congr rfl fun v hv ↦ ?_
   rw [(mem_vlInESR_iff linkOf b t v).mp hv |>.2]
 
-/-- Nodal charging aggregation identity `(3.16a)` (`main_v4.tex:355`). -/
+/-- Nodal charging aggregation identity `(3.18a)` (`main_v4.tex:355`). -/
 theorem sum_esrsAt_inducedCharge_eq {N L S D B V : Type*} [Fintype B] [Fintype V]
     [DecidableEq N] [DecidableEq B] {T : ℕ} (M : ESRMarket N L S D B T)
     (linkOf : V → VirtualLink B T) (delta : V → ℝ) (pNC : B → Fin T → ℝ)
     (n : N) (t : Fin T) :
     (∑ b ∈ M.esrsAt n, inducedCharge M linkOf delta pNC b t) =
       (∑ v ∈ vlOutNode M linkOf n t, delta v) + ∑ b ∈ M.esrsAt n, pNC b t := by
-  simp only [inducedCharge_def, Finset.sum_add_distrib]; rw [sum_vlOutNode_eq_sum_esrsAt]
+  simp only [inducedCharge_def, Finset.sum_add_distrib]
+  rw [sum_vlOutNode_eq_sum_esrsAt M]
 
-/-- Nodal discharging aggregation identity `(3.16b)` (`main_v4.tex:356`). -/
+/-- Nodal discharging aggregation identity `(3.18b)` (`main_v4.tex:356`). -/
 theorem sum_esrsAt_inducedDischarge_eq {N L S D B V : Type*} [Fintype B] [Fintype V]
     [DecidableEq N] [DecidableEq B] {T : ℕ} (M : ESRMarket N L S D B T)
     (linkOf : V → VirtualLink B T) (delta : V → ℝ) (pND : B → Fin T → ℝ)
@@ -300,12 +305,13 @@ theorem sum_esrsAt_inducedDischarge_eq {N L S D B V : Type*} [Fintype B] [Fintyp
     (∑ b ∈ M.esrsAt n, inducedDischarge M linkOf delta pND b t) =
       (∑ v ∈ vlInNode M linkOf n t, (M.esrParams (linkOf v).esr).roundTripEff * delta v) +
         ∑ b ∈ M.esrsAt n, pND b t := by
-  simp only [inducedDischarge_def, Finset.sum_add_distrib]; rw [sum_vlInNode_eq_sum_esrsAt]
+  simp only [inducedDischarge_def, Finset.sum_add_distrib]
+  rw [sum_vlInNode_eq_sum_esrsAt M]
 
-/-! ### Virtual Link Market Formulation `(3.17)` -/
+/-! ### Virtual Link Market Formulation `(3.19)` -/
 
 /-- Primal allocation $(d, p, f, \theta, \delta, p^{nc}, p^{nd})$ of the virtual link electricity
-market `(3.17)` (`main_v4.tex:363`). -/
+market `(3.19)` (`main_v4.tex:363`). -/
 @[ext]
 structure VLAllocation (N L S D B V : Type*) (T : ℕ) extends BaseAllocation N L S D T where
   /-- Cleared virtual-link power shifts $\delta_v$. -/
@@ -315,7 +321,7 @@ structure VLAllocation (N L S D B V : Type*) (T : ℕ) extends BaseAllocation N 
   /-- Cleared net-discharging powers $p^{nd}_{b,t}$. -/
   pND : B → Fin T → ℝ
 
-/-- Printed objective function `(3.17a)` (`main_v4.tex:363`) of the virtual link market. -/
+/-- Printed objective function `(3.19a)` (`main_v4.tex:363`) of the virtual link market. -/
 @[expose] def vlMarketObj {N L S D B V : Type*} [Fintype L] [Fintype S] [Fintype D] [Fintype V]
     {T : ℕ} (M : ESRMarket N L S D B T) (alphaDelta : V → ℝ)
     (x : VLAllocation N L S D B V T) : ℝ :=
@@ -328,9 +334,9 @@ theorem vlMarketObj_def {N L S D B V : Type*} [Fintype L] [Fintype S] [Fintype D
       baseMarketObj M.toSpaceTimeMarket x.toBaseAllocation + ∑ v : V, alphaDelta v * x.delta v :=
   rfl
 
-/-- Full objective function `(A.5)` (`main_v4.tex:650-652`) including net-charging and
-net-discharging bid costs $\sum_{t \in \mathcal{T}} (\alpha^{sc}_{b,t} p^{nc}_{b,t} +
-\alpha^{sd}_{b,t} p^{nd}_{b,t})$. -/
+/-- Full objective function from the Appendix proof of Theorem 3 (`main_v4.tex:649-653`)
+including net-charging and net-discharging bid costs
+$\sum_{t \in \mathcal{T}} (\alpha^{sc}_{b,t} p^{nc}_{b,t} + \alpha^{sd}_{b,t} p^{nd}_{b,t})$. -/
 @[expose] def vlMarketObjFull {N L S D B V : Type*} [Fintype L] [Fintype S] [Fintype D] [Fintype B]
     [Fintype V] {T : ℕ} (M : ESRMarket N L S D B T) (alphaDelta : V → ℝ)
     (x : VLAllocation N L S D B V T) : ℝ :=
@@ -345,26 +351,27 @@ theorem vlMarketObjFull_def {N L S D B V : Type*} [Fintype L] [Fintype S] [Finty
         ∑ t : Fin T,
           ((∑ b : B, M.alphaSC b t * x.pNC b t) + (∑ b : B, M.alphaSD b t * x.pND b t)) := rfl
 
-/-- `vlMarketObjFull` agrees with the printed `(3.17a)` objective `vlMarketObj` when net-charging
+/-- `vlMarketObjFull` agrees with the printed `(3.19a)` objective `vlMarketObj` when net-charging
 and net-discharging bid prices vanish. -/
 theorem vlMarketObjFull_eq_vlMarketObj_of_alpha_zero {N L S D B V : Type*} [Fintype L]
     [Fintype S] [Fintype D] [Fintype B] [Fintype V] {T : ℕ} (M : ESRMarket N L S D B T)
     (alphaDelta : V → ℝ) (x : VLAllocation N L S D B V T)
     (hSC : ∀ b t, M.alphaSC b t = 0) (hSD : ∀ b t, M.alphaSD b t = 0) :
     vlMarketObjFull M alphaDelta x = vlMarketObj M alphaDelta x := by
-  simp [vlMarketObjFull_def, hSC, hSD]
+  rw [vlMarketObjFull_def M alphaDelta x]; simp [hSC, hSD]
 
-/-- `vlMarketObjFull` agrees with the printed `(3.17a)` objective `vlMarketObj` when net-charging
+/-- `vlMarketObjFull` agrees with the printed `(3.19a)` objective `vlMarketObj` when net-charging
 and net-discharging variables vanish. -/
 theorem vlMarketObjFull_eq_vlMarketObj_of_net_zero {N L S D B V : Type*} [Fintype L]
     [Fintype S] [Fintype D] [Fintype B] [Fintype V] {T : ℕ} (M : ESRMarket N L S D B T)
     (alphaDelta : V → ℝ) (x : VLAllocation N L S D B V T)
     (hpNC : ∀ b t, x.pNC b t = 0) (hpND : ∀ b t, x.pND b t = 0) :
     vlMarketObjFull M alphaDelta x = vlMarketObj M alphaDelta x := by
-  simp [vlMarketObjFull_def, hpNC, hpND]
+  rw [vlMarketObjFull_def M alphaDelta x]; simp [hpNC, hpND]
 
-/-- Feasibility of a primal allocation in the virtual link market `(3.17b)`--`(3.17h)`
-(`main_v4.tex:364-372`), with explicit non-negativity of $p^{nc}, p^{nd}$ (`(3.19e)`). -/
+/-- Feasibility of a primal allocation in the virtual link market `(3.19b)`--`(3.19h)`
+(`main_v4.tex:364-372`), with explicit non-negativity of $p^{nc}, p^{nd}$ (`main_v4.tex:338`,
+`(3.19g)`). -/
 structure IsFeasibleVLMarket {N L S D B V : Type*} [Fintype L] [Fintype S] [Fintype D]
     [Fintype B] [Fintype V] [DecidableEq N] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
@@ -397,9 +404,9 @@ structure IsFeasibleVLMarket {N L S D B V : Type*} [Fintype L] [Fintype S] [Fint
   pND_nonneg : ∀ b t, 0 ≤ x.pND b t
   grid_cap : M.toSpaceTimeMarket.InGridCap x.d x.p x.theta
 
-/-- Refined feasibility of a virtual link market allocation where `(3.17e)` carries the exact
+/-- Refined feasibility of a virtual link market allocation where `(3.19e)` carries the exact
 robust net-charge coefficient $\frac{\eta^c_b}{\eta^d_b}$ on $\sum_{t'=1}^t p^{nc}_{b,t'}$
-matching `(3.13e)` under `(3.15)`. -/
+matching `(3.15e)` under `(3.17)`. -/
 structure IsFeasibleVLMarketRobust {N L S D B V : Type*} [Fintype L] [Fintype S] [Fintype D]
     [Fintype B] [Fintype V] [DecidableEq N] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
@@ -463,7 +470,7 @@ theorem IsFeasibleVLMarketRobust.to_isFeasibleVLMarket {N L S D B V : Type*} [Fi
   pND_nonneg := hx.pND_nonneg
   grid_cap := hx.grid_cap
 
-/-- Primal optimality for the virtual link market `(3.17)` with objective `vlMarketObjFull`. -/
+/-- Primal optimality for the virtual link market `(3.19)` with objective `vlMarketObjFull`. -/
 @[expose] def IsOptimalVLMarketRobust {N L S D B V : Type*} [Fintype L] [Fintype S] [Fintype D]
     [Fintype B] [Fintype V] [DecidableEq N] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
@@ -472,7 +479,7 @@ theorem IsFeasibleVLMarketRobust.to_isFeasibleVLMarket {N L S D B V : Type*} [Fi
     ∀ x', IsFeasibleVLMarketRobust M linkOf x' →
       vlMarketObjFull M alphaDelta x ≤ vlMarketObjFull M alphaDelta x'
 
-/-! ### Theorem 3: Equivalence Between `(3.17)` and `(3.13)` -/
+/-! ### Theorem 3: Equivalence Between `(3.19)` and `(3.15)` -/
 
 /-- Equivalent virtual-link bid price
 $\alpha^\delta_v := \alpha^{sc}_{b(v), t_c(v)} + \eta_{b(v)} \alpha^{sd}_{b(v), t_d(v)}$
@@ -489,7 +496,7 @@ theorem inducedAlphaDelta_def {N L S D B V : Type*} {T : ℕ} (M : ESRMarket N L
         (M.esrParams (linkOf v).esr).roundTripEff *
           M.alphaSD (linkOf v).esr (linkOf v).tDischarge := rfl
 
-/-- ESR allocation induced from a virtual link allocation via `(3.15)`. -/
+/-- ESR allocation induced from a virtual link allocation via `(3.17)`. -/
 @[expose] def toESRAllocation {N L S D B V : Type*} [Fintype V] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
     (x : VLAllocation N L S D B V T) : ESRAllocation N L S D B T where
@@ -497,8 +504,8 @@ theorem inducedAlphaDelta_def {N L S D B V : Type*} {T : ℕ} (M : ESRMarket N L
   pC := inducedCharge M linkOf x.delta x.pNC
   pD := inducedDischarge M linkOf x.delta x.pND
 
-/-- Objective correspondence `(A.5)` (`main_v4.tex:649-653`): under `inducedAlphaDelta`,
-`esrMarketObj` of the induced ESR allocation equals `vlMarketObjFull`. -/
+/-- Objective correspondence from the Appendix proof of Theorem 3 (`main_v4.tex:649-653`):
+under `inducedAlphaDelta`, `esrMarketObj` of the induced ESR allocation equals `vlMarketObjFull`. -/
 theorem esrMarketObj_induced_eq_vlMarketObjFull {N L S D B V : Type*} [Fintype L]
     [Fintype S] [Fintype D] [Fintype B] [Fintype V] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
@@ -532,7 +539,7 @@ theorem esrMarketObj_induced_eq_vlMarketObjFull {N L S D B V : Type*} [Fintype L
   simp only [Finset.sum_add_distrib, inducedAlphaDelta_def, add_mul]; rw [hSC, hSD]; ring
 
 /-- Forward direction of Theorem 3 (`VL → Robust`): every feasible allocation of the robust
-virtual link market induces a feasible allocation of `(3.13)` via `(3.15)`. -/
+virtual link market induces a feasible allocation of `(3.15)` via `(3.17)`. -/
 theorem IsFeasibleVLMarketRobust.to_isFeasibleRobustESR {N L S D B V : Type*} [Fintype L]
     [Fintype S] [Fintype D] [Fintype B] [Fintype V] [DecidableEq N] [DecidableEq B] {T : ℕ}
     {M : ESRMarket N L S D B T} {linkOf : V → VirtualLink B T}
@@ -849,9 +856,9 @@ private lemma sum_vlInESR_liftFlowToVL {B V : Type*} [Fintype V] [DecidableEq V]
 /-! ### Backward Map (`Robust → VL`) and Full Theorem 3 -/
 
 /-- Backward direction of Theorem 3 (`Robust → VL`, `main_v4.tex:633-655`): given a complete
-virtual link family and positive ESR efficiencies, any feasible allocation `y` of `(3.13)`
+virtual link family and positive ESR efficiencies, any feasible allocation `y` of `(3.15)`
 satisfying charge/discharge complementarity $p^c_{b,t} p^d_{b,t} = 0$ lifts to a feasible
-allocation `x` of `(3.17)` (`IsFeasibleVLMarketRobust`, hence also `IsFeasibleVLMarket`) with the
+allocation `x` of `(3.19)` (`IsFeasibleVLMarketRobust`, hence also `IsFeasibleVLMarket`) with the
 exact same base allocation, induced charging/discharging powers, and objective value. -/
 theorem exists_isFeasibleVLMarket_of_isFeasibleRobustESR {N L S D B V : Type*} [Fintype L]
     [Fintype S] [Fintype D] [Fintype B] [Fintype V] [DecidableEq N] [DecidableEq B] {T : ℕ}
@@ -1040,8 +1047,8 @@ theorem exists_isFeasibleVLMarket_of_isFeasibleRobustESR {N L S D B V : Type*} [
     rw [hAlloc]
   exact ⟨x, hxRob, hxPrint, rfl, hCharge, hDischarge, hObj⟩
 
-/-- Complementarity projection lemma for `(3.13)` (from Theorem 2's proof, `main_v4.tex:614`):
-subtracting $\varepsilon_{b,t} := \min\{p^c_{b,t}, p^d_{b,t}\}$ preserves feasibility in `(3.13)`,
+/-- Complementarity projection lemma for `(3.15)` (from Theorem 2's proof, `main_v4.tex:614`):
+subtracting $\varepsilon_{b,t} := \min\{p^c_{b,t}, p^d_{b,t}\}$ preserves feasibility in `(3.15)`,
 enforces $p'^c_{b,t} p'^d_{b,t} = 0$, and decreases the objective by
 $\sum_{t, b} (\alpha^{sc}_{b,t} + \alpha^{sd}_{b,t}) \varepsilon_{b,t}$. -/
 theorem exists_complementary_robust_of_feasible {N L S D B : Type*} [Fintype L] [Fintype S]
@@ -1112,15 +1119,15 @@ theorem exists_complementary_robust_of_feasible {N L S D B : Type*} [Fintype L] 
     simp only [mul_sub, add_mul, Finset.sum_sub_distrib, Finset.sum_add_distrib]; ring
   exact ⟨y', hy'Feas, hcompl, rfl, hObj⟩
 
-/-- **Theorem 3** (, `main_v4.tex:375-381`): under equivalent
+/-- **Theorem 3** (`main_v4.tex:375-381`): under equivalent
 virtual-link bid prices $\alpha^\delta_v = \alpha^{sc}_{b(v), t_c(v)} + \eta_{b(v)}
-\alpha^{sd}_{b(v), t_d(v)}$, the virtual link market `(3.17)` (`IsOptimalVLMarketRobust`) and the
-robust ESR market `(3.13)` (`IsOptimalRobustESR`) are equivalent:
-1. For any feasible virtual-link allocation `x`, `x` is optimal in `(3.17)` if and only if its
-   induced allocation `toESRAllocation M linkOf x` is optimal in `(3.13)` (with identical
+\alpha^{sd}_{b(v), t_d(v)}$, the virtual link market `(3.19)` (`IsOptimalVLMarketRobust`) and the
+robust ESR market `(3.15)` (`IsOptimalRobustESR`) are equivalent:
+1. For any feasible virtual-link allocation `x`, `x` is optimal in `(3.19)` if and only if its
+   induced allocation `toESRAllocation M linkOf x` is optimal in `(3.15)` (with identical
    objective value).
-2. When $\alpha^{sc}_{b,t} + \alpha^{sd}_{b,t} > 0$, every optimal solution `y` of `(3.13)` lifts
-   to an optimal solution `x` of `(3.17)` with identical base allocation, induced
+2. When $\alpha^{sc}_{b,t} + \alpha^{sd}_{b,t} > 0$, every optimal solution `y` of `(3.15)` lifts
+   to an optimal solution `x` of `(3.19)` with identical base allocation, induced
    charging/discharging schedules, and objective value. -/
 theorem vl_market_equivalence {N L S D B V : Type*} [Fintype L] [Fintype S] [Fintype D]
     [Fintype B] [Fintype V] [DecidableEq N] [DecidableEq B] {T : ℕ}
@@ -1183,7 +1190,7 @@ theorem vl_market_equivalence {N L S D B V : Type*} [Fintype L] [Fintype S] [Fin
     rw [hObj, ← esrMarketObj_induced_eq_vlMarketObjFull]
     exact hyOpt (toESRAllocation M linkOf x') (hx'Rob.to_isFeasibleRobustESR hP)
 
-/-! ### Boundary Counterexamples for Complementarity and `(3.17e)` Coefficient -/
+/-! ### Boundary Counterexamples for Complementarity and `(3.19e)` Coefficient -/
 
 private def singleNodeZeroMarket (P : ESRParams) (T : ℕ) :
     ESRMarket Unit Empty Empty Empty Unit T where
@@ -1216,7 +1223,7 @@ private lemma consumersAt_eq {N L S D : Type*} [Fintype D] [DecidableEq N] {T : 
 /-- Counterexample showing that charge/discharge complementarity $p^c_{b,t} p^d_{b,t} = 0$
 (guaranteed at optimality by Theorem 2) is essential in Theorem 3: for $T = 1$, where
 $\mathcal{V} = \emptyset$, a feasible non-complementary allocation $p^c_{b,0} = p^d_{b,0} = 1$ in
-`(3.13)` cannot be represented by any feasible allocation of `(3.17)` because `(3.17d)` enforces
+`(3.15)` cannot be represented by any feasible allocation of `(3.19)` because `(3.19d)` enforces
 $0 \ge \Delta\underline{s}_{b,0} + \frac{1}{\eta^d_b} p^{nd}_{b,0}$. -/
 theorem counterexample_vl_noncompl_one_step :
     ∃ (M : ESRMarket Unit Empty Empty Empty Unit 1)
@@ -1259,10 +1266,10 @@ theorem counterexample_vl_noncompl_one_step :
     simp [M, singleNodeZeroMarket, P, vlOutESR, vlInESR, hpND0, Finset.univ_eq_empty] at hlb
     norm_num at hlb
 
-/-- Counterexample showing why `(3.17e)` as printed with $-\eta^c_b \sum p^{nc}_{b,t'}$ is
-strictly looser than `(3.13e)` when $\eta^d_b < 1$ and $p^{nc}_{b,t'} > 0$: with
+/-- Counterexample showing why `(3.19e)` as printed with $-\eta^c_b \sum p^{nc}_{b,t'}$ is
+strictly looser than `(3.15e)` when $\eta^d_b < 1$ and $p^{nc}_{b,t'} > 0$: with
 $\eta^c = 0.9, \eta^d = 0.8, \Delta\bar{s} = 1$, $p^{nc}_{b,0} = 1$ (balanced by a unit generator)
-satisfies `(3.17e)` ($0 \le 1 - 0.9$) while its induced allocation violates `(3.13e)`
+satisfies `(3.19e)` ($0 \le 1 - 0.9$) while its induced allocation violates `(3.15e)`
 ($\frac{0.9}{0.8} \cdot 1 = 1.125 > 1$). -/
 theorem counterexample_vl_soc_ub_coeff :
     ∃ (M : ESRMarket Unit Empty Unit Empty Unit 1)
@@ -1308,9 +1315,9 @@ theorem counterexample_vl_soc_ub_coeff :
       x, ESRParams.netChargeEff_def, ESRParams.deltaSUb_def] at hub
     norm_num at hub
 
-/-! ### ESR Remuneration `(3.18)`, Profit Maximization `(3.19)`, and Sensitivity -/
+/-! ### ESR Remuneration `(3.20)`, Profit Maximization `(3.21)`, and Sensitivity -/
 
-/-- Total remuneration of ESR $b$ under the virtual link framework (left-hand side of `(3.18)`,
+/-- Total remuneration of ESR $b$ under the virtual link framework (left-hand side of `(3.20)`,
 `main_v4.tex:398`). -/
 @[expose] def vlESRRemuneration {N L S D B V : Type*} [Fintype V] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
@@ -1321,7 +1328,7 @@ theorem counterexample_vl_soc_ub_coeff :
     (∑ t : Fin T, pi (M.esrNode b) t * pNC b t)
 
 /-- Factored remuneration of ESR $b$ separating virtual-link energy transfer revenue from
-net-charging/discharging revenue (right-hand side of `(3.18)`, `main_v4.tex:398`). -/
+net-charging/discharging revenue (right-hand side of `(3.20)`, `main_v4.tex:398`). -/
 @[expose] def vlESRRemunerationFactored {N L S D B V : Type*} [Fintype V] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
     (pi : N → Fin T → ℝ) (delta : V → ℝ) (pNC pND : B → Fin T → ℝ) (b : B) : ℝ :=
@@ -1330,7 +1337,7 @@ net-charging/discharging revenue (right-hand side of `(3.18)`, `main_v4.tex:398`
     pi (M.esrNode (linkOf v).esr) (linkOf v).tCharge) * delta v) +
     ∑ t : Fin T, pi (M.esrNode b) t * (pND b t - pNC b t)
 
-/-- Identity `(3.18)` (`main_v4.tex:398`). -/
+/-- Identity `(3.20)` (`main_v4.tex:398`). -/
 theorem vlESRRemuneration_eq {N L S D B V : Type*} [Fintype V] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
     (pi : N → Fin T → ℝ) (delta : V → ℝ) (pNC pND : B → Fin T → ℝ) (b : B) :
@@ -1347,7 +1354,7 @@ theorem vlESRRemuneration_eq {N L S D B V : Type*} [Fintype V] [DecidableEq B] {
     Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
   rw [hv, hc]; ring
 
-/-- Equivalence between virtual-link remuneration `(3.18)` and physical ESR market remuneration
+/-- Equivalence between virtual-link remuneration `(3.20)` and physical ESR market remuneration
 $\sum_{t \in \mathcal{T}} \pi_{n(b), t} (p^d_{b,t} - p^c_{b,t})$. -/
 theorem vlESRRemuneration_eq_physical {N L S D B V : Type*} [Fintype V] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
@@ -1371,7 +1378,7 @@ theorem vlESRRemuneration_eq_physical {N L S D B V : Type*} [Fintype V] [Decidab
     rcases (mem_vlOutESR_iff linkOf b t v).mp hv with ⟨htc, hesr⟩; rw [htc, hesr, mul_comm]
   rw [hd, hc]; ring
 
-/-- Profit maximization objective `(3.19a)` (`main_v4.tex:407`) for ESR $b$. -/
+/-- Profit maximization objective `(3.21a)` (`main_v4.tex:407`) for ESR $b$. -/
 @[expose] def vlESRProfitObj {N L S D B V : Type*} [Fintype V] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
     (alphaDelta : V → ℝ) (pi : N → Fin T → ℝ)
@@ -1382,8 +1389,11 @@ theorem vlESRRemuneration_eq_physical {N L S D B V : Type*} [Fintype V] [Decidab
     ∑ t : Fin T, ((pi (M.esrNode b) t - M.alphaSD b t) * pND t -
       (pi (M.esrNode b) t + M.alphaSC b t) * pNC t)
 
-/-- Feasibility constraints `(3.19b)`--`(3.19e)` (`main_v4.tex:408-411`) of the per-ESR virtual
-link profit maximization problem. -/
+/-- Feasibility constraints `(3.21b)`--`(3.21e)` (`main_v4.tex:408-411`) of the per-ESR virtual
+link profit maximization problem, using the robust net-charge coefficient
+$\frac{\eta^c_b}{\eta^d_b}$ on $\sum_{t'=1}^t p^{nc}_{b,t'}$ in `soc_ub` (replacing the printed
+$\eta^c_b$ in `(3.21c)` at `main_v4.tex:409`, matching `IsFeasibleVLMarketRobust.vl_soc_ub_robust`
+and `(3.15e)`). -/
 structure IsFeasibleVLESRProfitMax {N L S D B V : Type*} [Fintype V] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
     (delta : V → ℝ) (pNC pND : Fin T → ℝ) (b : B) : Prop where
@@ -1395,7 +1405,7 @@ structure IsFeasibleVLESRProfitMax {N L S D B V : Type*} [Fintype V] [DecidableE
     (M.esrParams b).netChargeEff * (∑ t' ∈ prefixTimes t,
         ((∑ v ∈ vlOutESR linkOf b t', delta v) -
           (∑ v ∈ vlInESR linkOf b t', (M.esrParams b).roundTripEff * delta v))) ≤
-      (M.esrParams b).deltaSUb - (M.esrParams b).etaC * (∑ t' ∈ prefixTimes t, pNC t')
+      (M.esrParams b).deltaSUb - (M.esrParams b).netChargeEff * (∑ t' ∈ prefixTimes t, pNC t')
   power_cap : ∀ t,
     pNC t + pND t + (∑ v ∈ vlOutESR linkOf b t, delta v) +
         (∑ v ∈ vlInESR linkOf b t, (M.esrParams b).roundTripEff * delta v) ≤
@@ -1405,7 +1415,7 @@ structure IsFeasibleVLESRProfitMax {N L S D B V : Type*} [Fintype V] [DecidableE
   pND_nonneg : ∀ t, 0 ≤ pND t
 
 /-- Optimality of $(\delta_b, p^{nc}_b, p^{nd}_b)$ in the per-ESR profit maximization problem
-`(3.19)`. -/
+`(3.21)`. -/
 @[expose] def IsOptimalVLESRProfitMax {N L S D B V : Type*} [Fintype V] [DecidableEq B] {T : ℕ}
     (M : ESRMarket N L S D B T) (linkOf : V → VirtualLink B T)
     (alphaDelta : V → ℝ) (pi : N → Fin T → ℝ)
@@ -1417,7 +1427,7 @@ structure IsFeasibleVLESRProfitMax {N L S D B V : Type*} [Fintype V] [DecidableE
 
 /-- Minimum profitable price difference
 $\hat{\pi}_v := \frac{1 - \eta_b}{\eta_b} \pi^c_v + \frac{1}{\eta_b} \alpha^\delta_v$
-required to activate virtual link $v$ (`(3.20)`, `main_v4.tex:421, 426`). -/
+required to activate virtual link $v$ (`(3.22)`, `main_v4.tex:421, 426`). -/
 @[expose] noncomputable def minProfitablePriceDiff (etaB alphaDeltaV piCV : ℝ) : ℝ :=
   ((1 - etaB) / etaB) * piCV + (1 / etaB) * alphaDeltaV
 
@@ -1429,9 +1439,8 @@ private lemma minProfitablePriceDiff_eq_div_sub {eta alphaDeltaV piCV : ℝ} (he
     minProfitablePriceDiff eta alphaDeltaV piCV = (piCV + alphaDeltaV) / eta - piCV := by
   rw [minProfitablePriceDiff_def]; field_simp [heta]; ring
 
-/-- Activation threshold equivalence `(3.20)` (,
-`main_v4.tex:421`): for $\eta_b > 0$, marginal virtual-link profit
-$\eta_b \pi^d_v - \pi^c_v - \alpha^\delta_v$ is non-negative if and only if
+/-- Activation threshold equivalence `(3.22)` (`main_v4.tex:421`): for $\eta_b > 0$, marginal
+virtual-link profit $\eta_b \pi^d_v - \pi^c_v - \alpha^\delta_v$ is non-negative if and only if
 $\pi^d_v - \pi^c_v \ge \hat{\pi}_v$. -/
 theorem vl_marginal_profit_nonneg_iff {etaB alphaDeltaV piCV piDV : ℝ} (hEta : 0 < etaB) :
     0 ≤ etaB * piDV - piCV - alphaDeltaV ↔
@@ -1439,7 +1448,7 @@ theorem vl_marginal_profit_nonneg_iff {etaB alphaDeltaV piCV piDV : ℝ} (hEta :
   rw [minProfitablePriceDiff_def, div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div,
     div_le_iff₀ hEta]; constructor <;> intro h <;> linarith
 
-/-- Efficiency sensitivity derivative `(3.21)` (`main_v4.tex:428`):
+/-- Efficiency sensitivity derivative `(3.23)` (`main_v4.tex:428`):
 $\frac{\partial \hat{\pi}_v}{\partial \eta_b} = -\frac{1}{\eta_b^2} (\pi^c_v + \alpha^\delta_v)$
 for $\eta_b \ne 0$. -/
 theorem hasDerivAt_minProfitablePriceDiff {etaB alphaDeltaV piCV : ℝ} (hEta : etaB ≠ 0) :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Analysis.ODE.InitialCondition
 
 Formalization of the smooth global characteristic trajectory flow `charTraj`, forward boundedness
 thresholds (Lemma 2 and the `d = 1` contrast), and periodic quadrature structure (Lemma 3 and
-`\eqref{T}`) from Section 2 (Part 1) of Olga S. Rozanova, *On the behavior of multidimensional
+Eq. (15)) from Section 2 (Part 1) of Olga S. Rozanova, *On the behavior of multidimensional
 radially symmetric solutions of the repulsive Euler-Poisson equations* (`arXiv:2201.11099v2`).
 
 ## Main declarations
@@ -41,8 +41,8 @@ radially symmetric solutions of the repulsive Euler-Poisson equations* (`arXiv:2
 
 ## Source correspondence
 
-Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 2 Lemma 2 (`\label{P2}`, lines
-359–370), 1D contrast (lines 372–377), and Lemma 3 (`\label{P3}`, `\eqref{T}`, lines 382–395).
+Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 2 Lemma 2 (lines 359–370),
+1D contrast (lines 372–377), and Lemma 3 (Eq. (15), lines 382–395).
 
 ## Formalization Notes
 
@@ -495,7 +495,7 @@ private lemma not_exists_isCharSolOn_Ici_of_inv_dim_le {d : ℕ} (hd : 1 ≤ d) 
   linarith [Real.arctan_lt_pi_div_two (sd * F 0),
     Real.neg_pi_div_two_lt_arctan (sd * F (Real.pi * sd))]
 
-/-- **Lemma 2 (`\label{P2}`)**: for `2 ≤ d` and initial data `(G₀, F₀)`, there exists a forward
+/-- **Lemma 2**: for `2 ≤ d` and initial data `(G₀, F₀)`, there exists a forward
 characteristic solution on `[0, ∞)` that is bounded on `[0, ∞)` if and only if `G₀ < 1 / d`
 (moreover, for `G₀ ≥ 1 / d` no solution exists on all of `[0, ∞)` at all). -/
 theorem exists_isCharSolOn_Ici_bdd_iff {d : ℕ} (hd : 2 ≤ d) (G₀ F₀ : ℝ) :
@@ -864,7 +864,7 @@ theorem charEnergy_zero_snd_eq_iff {d : ℕ} (hd : 2 ≤ d) {G₀ F₀ G : ℝ}
     exact (strictMonoOn_newtonCoord hd1).injOn hG hpos.2.1 hs_eq
 
 /-- Positive upper velocity branch `F(η) ≥ 0` on the energy curve `charEnergy d η (F(η)) =
-charEnergy d G₀ F₀`, matching `\eqref{fiRad2}` (`d = 2`) and `\eqref{fiRad3}` (`d ≥ 3`). -/
+charEnergy d G₀ F₀`, matching Eq. (12) (`d = 2`) and Eq. (13) (`d ≥ 3`). -/
 noncomputable def charUpperF (d : ℕ) (G₀ F₀ η : ℝ) : ℝ :=
   Real.sqrt (2 * (charEnergy d G₀ F₀ - newtonPotential d (newtonCoord d η))) / newtonCoord d η
 
@@ -1034,7 +1034,7 @@ theorem charTrajectoryPeriod_pos {d : ℕ} (hd : 2 ≤ d) {G₀ F₀ : ℝ} (hG�
     have hUcont : Continuous _ := continuous_iff_continuousAt.mpr fun x ↦ (hU x).continuousAt
     exact mul_pos two_pos (ODE.quadratureTime_pos hyz hUcont hint hlt_Ioo)
 
-/-- **Quadrature period formula `\eqref{T}` (Lemma 3, Part 1)**: for `2 ≤ d`, `G₀ < 1 / d`, and
+/-- **Quadrature period formula Eq. (15) (Lemma 3, Part 1)**: for `2 ≤ d`, `G₀ < 1 / d`, and
 `(G₀, F₀) ≠ (0, 0)`, the characteristic period equals
 `2 * ∫ η in charRootNeg d G₀ F₀..charRootPos d G₀ F₀, ((1 - d * η) * charUpperF d G₀ F₀ η)⁻¹`
 (with the improper integral integrable over `[G_-, G_+]`). -/

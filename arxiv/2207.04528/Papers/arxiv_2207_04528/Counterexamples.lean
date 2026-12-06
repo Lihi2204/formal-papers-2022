@@ -25,7 +25,7 @@ Formalization of:
    infeasible active-power injections that have no limit-respecting exact *DistFlow* solution
    (`socp_overestimates_hosting_capacity`).
 2. Concrete compiling counterexamples on genuine carriers for the three compiled-TeX discrepancies
-   documented in `Papers/arxiv_2207_04528/README.md` (`## Formalization Notes`):
+   documented in `README.md` (`## Formalization Notes`):
    - `erratum_l_upper_counterexample` (`bare_conf.tex:745–747`): `(eq:l_upper)` fails to bound
      `(eq:l_upper_1)` and exact `l(P, Q, v)` at a valid positive-voltage operating box where
      `Jᵀ δ < 0`.
@@ -38,6 +38,9 @@ Formalization of:
      unconstrained voltage vector `v ∈ [9/10, 11/10]` accepts zero slack `s = 0` at `pBid = 1`
      even though `ciaUpperV = 6/5 > 11/10` and both repaired `IsP1Feasible` and exact
      `IsNLPFeasible` are infeasible at `s = 0`.
+3. Sharpness counterexample `branchCurrentFn_exceeds_soundUpper_of_lt_v0` showing that the
+   overvoltage guard `v⁰ ≤ v` in `branchCurrentFn_le_soundUpper_of_v0_le` and
+   `branchCurrent_in_interval` cannot be dropped.
 
 ## Main declarations
 
@@ -53,11 +56,13 @@ Formalization of:
   `Papers.arxiv_2207_04528.erratum_p2_negative_cross_subsidy`,
   `Papers.arxiv_2207_04528.erratum_p1_unexpanded_voltage_counterexample`: Compiling
   counterexamples for the three source discrepancies documented in `README.md`.
+- `Papers.arxiv_2207_04528.branchCurrentFn_exceeds_soundUpper_of_lt_v0`: Sharpness witness for the
+  overvoltage guard `v⁰ ≤ v`.
 
 ## Formalization notes
 
 All three counterexample theorems in this module correspond directly to the three items in
-`Papers/arxiv_2207_04528/README.md` (`## Formalization Notes`, `arXiv:2207.04528v1`).
+`README.md` (`## Formalization Notes`, `arXiv:2207.04528v1`).
 -/
 
 namespace Papers.arxiv_2207_04528
@@ -541,6 +546,51 @@ theorem erratum_p1_unexpanded_voltage_counterexample :
     have hsol : twoNodeFeeder.IsDistFlowSolution (fun _ ↦ 1) 0 v P Q l := by
       simpa only [hp_nlp, hq] using hnlp.1
     exact socp_overestimates_hosting_capacity.2 v P Q l hsol (hnlp.2.1 0)
+
+/-- **Sharpness of the overvoltage guard `v⁰ ≤ v`** in `branchCurrentFn_le_soundUpper_of_v0_le`
+and `IsCIASoundFeasible.branchCurrent_in_interval`: at the flat nominal operating point
+`x⁰ = (0, 0, 1)` (`l⁰ = 0`, `J = 0`) and box `δ ∈ [0, 1] × {0} × [-9/10, 0]`, the sound
+second-order upper bound equals `2`, whereas at `P = 1, Q = 0, v = 1/10 < 1 = v⁰` the positive
+cubic Taylor remainder raises the exact nonlinear branch current to `10 > 2`. -/
+theorem branchCurrentFn_exceeds_soundUpper_of_lt_v0 :
+    let x0 : NominalBranchPoint := ⟨0, 0, 1, by norm_num⟩
+    let δLo : Fin 3 → ℝ :=
+      fun k ↦ match k with | 0 => 0 | 1 => 0 | 2 => -((9 : ℝ) / 10)
+    let δHi : Fin 3 → ℝ := fun k ↦ match k with | 0 => 1 | 1 => 0 | 2 => 0
+    let P : ℝ := 1
+    let Q : ℝ := 0
+    let v : ℝ := (1 : ℝ) / 10
+    0 < v ∧
+    v < x0.v0 ∧
+    (∀ k, δLo k ≤ x0.delta P Q v k ∧ x0.delta P Q v k ≤ δHi k) ∧
+    x0.l0 + max
+      (2 * max |posPartVec x0.jacobian ⬝ᵥ δHi + negPartVec x0.jacobian ⬝ᵥ δLo|
+               |posPartVec x0.jacobian ⬝ᵥ δLo + negPartVec x0.jacobian ⬝ᵥ δHi|)
+      (x0.psi δLo δHi) <
+      branchCurrentFn P Q v := by
+  intro x0 δLo δHi P Q v
+  have hJ0 : x0.jacobian = 0 := by ext k; fin_cases k <;> simp [x0]
+  have hpos : posPartVec x0.jacobian = 0 := by ext k; simp [posPartVec_apply, hJ0]
+  have hneg : negPartVec x0.jacobian = 0 := by ext k; simp [negPartVec_apply, hJ0]
+  have hpsi : x0.psi δLo δHi ≤ 2 := by
+    rw [NominalBranchPoint.psi_def, Finset.sup'_le_iff]
+    intro c _
+    rw [x0.quadForm_eq_sum_sq]
+    simp only [NominalBranchPoint.cornerDelta_apply, x0, δLo, δHi]
+    cases c 0 <;> cases c 1 <;> cases c 2 <;> norm_num
+  have hrhs_le :
+      x0.l0 + max
+        (2 * max |posPartVec x0.jacobian ⬝ᵥ δHi + negPartVec x0.jacobian ⬝ᵥ δLo|
+                 |posPartVec x0.jacobian ⬝ᵥ δLo + negPartVec x0.jacobian ⬝ᵥ δHi|)
+        (x0.psi δLo δHi) ≤ 2 := by
+    have hl0 : x0.l0 = 0 := by rw [NominalBranchPoint.l0_def]; norm_num [x0]
+    rw [hl0, hpos, hneg]
+    simp only [zero_dotProduct, add_zero, abs_zero, max_self, mul_zero, zero_add]
+    exact max_le (by norm_num : (0 : ℝ) ≤ 2) hpsi
+  refine ⟨by norm_num [v], by norm_num [v, x0], fun k ↦ ?_, ?_⟩
+  · fin_cases k <;> simp [x0, δLo, δHi, P, Q, v]; norm_num
+  · have hcurr : branchCurrentFn P Q v = 10 := by rw [branchCurrentFn_def]; norm_num [P, Q, v]
+    linarith
 
 end
 

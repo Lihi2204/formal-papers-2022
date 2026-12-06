@@ -46,12 +46,12 @@ unweighted endpoint divergence at $u = 1$.
 ## Source correspondence
 
 * `main.tex` (Section 3):
-  - `\label{eq:aj-recur}`:
+  - Eq. (3.8) (`main.tex` line 723):
     `sum_neg_one_pow_choose_mul_ascPochhammer_div_factorial`.
   - Connection integrals for $m_{0,d}$:
     `integral_gegenbauerPoly_mul_one_sub_sq_rpow_odd`,
     `integral_gegenbauerPoly_mul_one_sub_sq_rpow_even`.
-  - `\label{eq:mnd-series}` convergence on $(-1, 1)$ and unweighted divergence at $u = 1$:
+  - Eq. (3.6) (`main.tex` line 688) convergence on $(-1, 1)$ and unweighted divergence at $u = 1$:
     `abs_gegenbauerPoly_cos_le_bernstein`,
     `sum_ascPochhammer_div_factorial_mul_gegenbauer_telescoping`,
     `exists_tendsto_pochhammer_gegenbauer_series`,
@@ -60,14 +60,14 @@ unweighted endpoint divergence at $u = 1$.
 
 ## Formalization notes
 
-* Note on `\label{eq:mnd-series}` (line 690): the unweighted inner series converges pointwise on
+* Note on Eq. (3.6) (`main.tex` line 690): the unweighted inner series converges pointwise on
   $(-1, 1)$ (`exists_tendsto_pochhammer_gegenbauer_series`) and diverges at $u = \pm 1$
   (`not_tendsto_pochhammer_gegenbauer_series_at_one`), whereas multiplying each partial sum by
   the prefactor $(1 - u^2)^{d - 3/2}$ makes the weighted partial sums converge to $m_{n,d}(u)$
   for all $u \in [-1, 1]$ ($d \ge 3$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

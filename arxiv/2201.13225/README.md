@@ -11,7 +11,7 @@ The notes below record three typographical discrepancies observed in `Proskuryak
    - **Correction**: By differentiating $\log(1+\|z\|^2)$ with respect to $z_i$ and $\overline{z}_j$, the overall prefactor is $\frac{1}{(1+\|z\|^2)^2}$, matching lines 185–186 of the preprint.
    - **Formalization**: `fubiniStudyHermitianMatrix` (`FubiniStudyRicci.lean`) uses the corrected factor `(1 + ‖z‖²) ^ 2` and is proved equal to the mixed Wirtinger derivative in `wirtingerDel_wirtingerDelBar_fubiniStudyPotential`. `preprintDisplayedHermitianMatrix_ne_hessian` (`Errata.lean`) proves that for $n = 1$ and $z = (1)$, the line-171 expression gives $1/2 \neq 1/4 = \partial_0 \partial_{\overline{0}} \log(1 + \|z\|^2)$.
 
-2. **Extra factor in `b_i` in the specialization of Formula `(1)` (`arXiv:2201.13225v1`, `Proskuryakov308-2022-01-18.tex`, lines 185–187)**:
+2. **Extra factor in `b_i` in the specialization of Formula (2) (`arXiv:2201.13225v1`, `Proskuryakov308-2022-01-18.tex`, lines 185–187)**:
    - **Printed formula**: Lines 185–187 specialize $\det(H)$ to `P308` via
      $$x_i = \frac{1+\|z\|^2-|z_i|^2}{(1+\|z\|^2)^2}, \quad a_i = \frac{-\overline{z}_i}{(1+\|z\|^2)^2}, \quad b_i = \frac{z_i}{(1+\|z\|^2)^2}.$$
    - **Correction**: In `P308`, off-diagonal entries are $a_i b_j$, so putting $(1+\|z\|^2)^{-2}$ in both $a_i$ and $b_i$ produces off-diagonal entries $-\overline{z}_i z_j (1+\|z\|^2)^{-4}$ instead of $-\overline{z}_i z_j (1+\|z\|^2)^{-2}$. Removing the denominator from $b_i$ (setting $b_i = z_i$) yields the exact matrix $H$ and $\det(H) = (1+\|z\|^2)^{-(n+1)}$.
@@ -30,7 +30,7 @@ The notes below record three typographical discrepancies observed in `Proskuryak
 - **Source**: https://arxiv.org/abs/2201.13225 (`arXiv:2201.13225v1`); arXiv math.HO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -44,7 +44,6 @@ All definitions, intermediate calculations, and results from `Proskuryakov308-20
 
 | Module | Contents |
 |:--- |:--- |
-| [`Papers/arxiv_2201_13225.lean`](Papers/arxiv_2201_13225/) | Umbrella module re-exporting all formalization modules |
 | [`ProskuryakovDeterminant.lean`](Papers/arxiv_2201_13225/ProskuryakovDeterminant.lean) | Problem 308 matrix, multilinearity proof of Formula (2), and book-formula counterexample |
 | [`FubiniStudyRicci.lean`](Papers/arxiv_2201_13225/FubiniStudyRicci.lean) | Local Kähler potential, Wirtinger Hessian, determinant via Formula (2), and Kähler–Einstein theorem on $\mathbb{P}^n$ |
 | [`Errata.lean`](Papers/arxiv_2201_13225/Errata.lean) | Counterexamples to typographical discrepancies in the Fubini–Study section of `arXiv:2201.13225v1` |

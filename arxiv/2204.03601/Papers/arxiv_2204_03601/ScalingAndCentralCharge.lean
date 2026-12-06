@@ -69,24 +69,23 @@ Pollmann, and Roy, *"Entanglement entropy and negativity in the Ising model with
 ## Source correspondence
 
 Corresponds to `EE_EN_TFI_defect.tex` (`arXiv:2204.03601v1`):
-* Section  (Eqs. `\eqref{E0_def}`–`\eqref{A2_def}` and Footnote 1):
+* Section 2 (Eqs. (2.2)–(2.3) and Footnote 1):
   `casimirF`, `openCasimirAmplitude`, `periodicCasimirAmplitude`, and their evaluations, bounds,
   and inversion symmetries.
-* Section  (Eq. `\eqref{eq:S_block}` and Footnote 3) and
-  Section : `chordLength`, `chordLength_symm`, `chordLength_half`,
-  `chordLength_pos`, `chordLength_le`, `sub_chordLength_bounds`.
-* Section  (Eqs. `\eqref{eq:symm_EE_offset}`–`\eqref{eq:dS_K}`) and
-  Section  (Eq. `\eqref{eq:DeltaInterfaceEntr}`): `klichRoyDeltaS`,
+* Section 3.1 (Eq. (3.1) and Footnote 3) and Section 4.1 (Eqs. (4.1)–(4.2)): `chordLength`,
+  `chordLength_symm`, `chordLength_half`, `chordLength_pos`, `chordLength_le`,
+  `sub_chordLength_bounds`.
+* Section 3.2.1 (Eqs. (3.6)–(3.7)) and Section 3.2.2 (Eq. (3.9)): `klichRoyDeltaS`,
   `integrableOn_klichRoyIntegrand`, `klichRoyDeltaS_one`, `half_klichRoyDeltaS_half`,
   `klichRoyDeltaS_le_pi_sq_div_twelve_mul_sq`, `tendsto_klichRoyDeltaS_div_sq`.
-* Section  (Eq. `\eqref{ceff}`): `ceffLiteral`, `ceff`,
-  `transmissionParam`, `ceffDefect`, `abs_sin_two_mul_of_cot`, `hasDerivWithinAt_ceff`,
-  `hasDerivWithinAt_ceffDeriv`, `strictConvexOn_ceff`, `strictMonoOn_ceff`, and corollaries.
+* Section 3.2.2 (Eq. (3.8)): `ceffLiteral`, `ceff`, `transmissionParam`, `ceffDefect`,
+  `abs_sin_two_mul_of_cot`, `hasDerivWithinAt_ceff`, `hasDerivWithinAt_ceffDeriv`,
+  `strictConvexOn_ceff`, `strictMonoOn_ceff`, and corollaries.
 
 ## Formalization Notes
 
-* **Missing factor of $3$ in Eq. `\eqref{ceff}` (Section )**:
-  Eq. `\eqref{ceff}` in `arXiv:2204.03601v1` writes
+* **Missing factor of $3$ in Eq. (3.8) (Section 3.2.2, `EE_EN_TFI_defect.tex:229-233`)**:
+  Eq. (3.8) in `arXiv:2204.03601v1` writes
   $c_{\mathrm{eff}}(s) = \frac{s}{6} - \frac{1}{6} - \frac{1}{\pi^2}[(s+1)\ln(s+1)\ln s +
   (s-1)\mathrm{Li}_2(1-s) + (s+1)\mathrm{Li}_2(-s)]$, omitting an overall factor of $3$.
   At $s = 1$ ($b_\epsilon = \pm 1$), the literal formula yields $1/6$ (`ceffLiteral_one_eq`)
@@ -95,7 +94,7 @@ Corresponds to `EE_EN_TFI_defect.tex` (`arXiv:2204.03601v1`):
   satisfying `ceff_one : ceff 1 = 1 / 2`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -114,7 +113,7 @@ def casimirF (b : ℝ) : ℝ :=
   1 / 4 - (1 / Real.pi) * Real.arctan b
 
 /-- Definitional unfolding of `casimirF`. -/
-theorem casimirF_def (b : ℝ) : casimirF b = 1 / 4 - (1 / Real.pi) * Real.arctan b :=
+theorem casimirF_def (b : ℝ) : casimirF b = 1 / 4 - (1 / Real.pi) * Real.arctan b := by
   rfl
 
 /-- Finite-size Casimir ground-state energy amplitude
@@ -125,7 +124,7 @@ def openCasimirAmplitude (b : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `openCasimirAmplitude`. -/
 theorem openCasimirAmplitude_def (b : ℝ) :
-    openCasimirAmplitude b = Real.pi / 6 - 2 * Real.pi * (casimirF b - casimirF 0) ^ 2 :=
+    openCasimirAmplitude b = Real.pi / 6 - 2 * Real.pi * (casimirF b - casimirF 0) ^ 2 := by
   rfl
 
 /-- Finite-size Casimir ground-state energy amplitude
@@ -136,7 +135,7 @@ def periodicCasimirAmplitude (b : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `periodicCasimirAmplitude`. -/
 theorem periodicCasimirAmplitude_def (b : ℝ) :
-    periodicCasimirAmplitude b = Real.pi / 6 - 2 * Real.pi * (casimirF b) ^ 2 :=
+    periodicCasimirAmplitude b = Real.pi / 6 - 2 * Real.pi * (casimirF b) ^ 2 := by
   rfl
 
 /-- Exact value of the Casimir angle function at zero coupling: $F(0) = 1/4$. -/
@@ -246,7 +245,7 @@ def klichRoyDeltaS (x : ℝ) : ℝ :=
 /-- Definitional unfolding of `klichRoyDeltaS`. -/
 theorem klichRoyDeltaS_def (x : ℝ) :
     klichRoyDeltaS x = Real.pi * x *
-      ∫ h in Set.Ioi (0 : ℝ), Real.tanh (Real.pi * x * h) * (Real.coth (Real.pi * h) - 1) :=
+      ∫ h in Set.Ioi (0 : ℝ), Real.tanh (Real.pi * x * h) * (Real.coth (Real.pi * h) - 1) := by
   rfl
 
 private lemma coth_sub_one_eq_two_div_exp_sub_one {u : ℝ} (hu : 0 < u) :
@@ -526,7 +525,7 @@ theorem klichRoyDeltaS_le_pi_sq_div_twelve_mul_sq {x : ℝ} (hx : 0 ≤ x) :
       _ = (2 * Real.pi * x) * (h / (Real.exp (2 * Real.pi * h) - 1)) := by ring_nf
   calc klichRoyDeltaS x
       = Real.pi * x *
-          ∫ h in Set.Ioi (0 : ℝ), Real.tanh (Real.pi * x * h) * (Real.coth (Real.pi * h) - 1) :=
+          ∫ h in Set.Ioi (0 : ℝ), Real.tanh (Real.pi * x * h) * (Real.coth (Real.pi * h) - 1) := by
         rfl
     _ ≤ Real.pi * x *
           ∫ h in Set.Ioi (0 : ℝ), (2 * Real.pi * x) * (h / (Real.exp (2 * Real.pi * h) - 1)) :=
@@ -635,7 +634,7 @@ theorem ceffLiteral_def (s : ℝ) :
     ceffLiteral s = s / 6 - 1 / 6 - (1 / Real.pi ^ 2) *
       ((s + 1) * Real.log (s + 1) * Real.log s +
        (s - 1) * (TauCeti.Polylog.polylog 2 (1 - s)).re +
-       (s + 1) * (TauCeti.Polylog.polylog 2 (-s)).re) :=
+       (s + 1) * (TauCeti.Polylog.polylog 2 (-s)).re) := by
   rfl
 
 /-- Corrected Eisler–Peschel–Brehm–Brunner interface effective central charge
@@ -645,7 +644,7 @@ def ceff (s : ℝ) : ℝ :=
   3 * ceffLiteral s
 
 /-- Definitional unfolding of `ceff`. -/
-theorem ceff_def (s : ℝ) : ceff s = 3 * ceffLiteral s :=
+theorem ceff_def (s : ℝ) : ceff s = 3 * ceffLiteral s := by
   rfl
 
 /-- Transmission parameter $s(b) = \frac{2|b|}{1 + b^2} \in [0, 1]$ associated with a defect
@@ -654,7 +653,7 @@ def transmissionParam (b : ℝ) : ℝ :=
   2 * |b| / (1 + b ^ 2)
 
 /-- Definitional unfolding of `transmissionParam`. -/
-theorem transmissionParam_def (b : ℝ) : transmissionParam b = 2 * |b| / (1 + b ^ 2) :=
+theorem transmissionParam_def (b : ℝ) : transmissionParam b = 2 * |b| / (1 + b ^ 2) := by
   rfl
 
 /-- Interface effective central charge $c_{\mathrm{eff}}(s(b))$ as a function of the defect
@@ -663,11 +662,13 @@ def ceffDefect (b : ℝ) : ℝ :=
   ceff (transmissionParam b)
 
 /-- Definitional unfolding of `ceffDefect`. -/
-theorem ceffDefect_def (b : ℝ) : ceffDefect b = ceff (transmissionParam b) :=
+theorem ceffDefect_def (b : ℝ) : ceffDefect b = ceff (transmissionParam b) := by
   rfl
 
 /-- Trigonometric parametrization of the transmission parameter:
-$|\sin(2\varphi)| = \frac{2|\cot\varphi|}{1 + \cot^2\varphi}$ for all $\varphi \in \mathbb{R}$. -/
+$|\sin(2\varphi)| = \frac{2|\cot\varphi|}{1 + \cot^2\varphi}$ for all $\varphi \in \mathbb{R}$
+(at $\sin\varphi = 0$, Mathlib's $\cot\varphi = 0$ gives $0 = 0$, matching the $b \to \pm\infty$
+limit). -/
 theorem abs_sin_two_mul_of_cot (φ : ℝ) :
     |Real.sin (2 * φ)| = transmissionParam (Real.cot φ) := by
   by_cases hsin : Real.sin φ = 0
@@ -739,7 +740,7 @@ theorem ceffLiteral_one_eq : ceffLiteral 1 = 1 / 6 := by
   field_simp [Real.pi_ne_zero]
   ring
 
-/-- Erratum witness: at $s = 1$, the literal preprint formula yields $1/6 \ne 1/2$. -/
+/-- Preprint discrepancy witness: at $s = 1$, the literal formula yields $1/6 \ne 1/2$. -/
 theorem ceffLiteral_one_ne_half : ceffLiteral 1 ≠ 1 / 2 := by
   rw [ceffLiteral_one_eq]
   norm_num
@@ -778,7 +779,7 @@ theorem ceffDeriv_def (s : ℝ) :
     ceffDeriv s = 1 / 2 - (3 / Real.pi ^ 2) *
       (Real.log (s + 1) * Real.log s +
        (TauCeti.Polylog.polylog 2 (1 - s)).re +
-       (TauCeti.Polylog.polylog 2 (-s)).re) :=
+       (TauCeti.Polylog.polylog 2 (-s)).re) := by
   rfl
 
 /-- Second derivative of the interface effective central charge on $(0, 1)$:
@@ -788,7 +789,7 @@ def ceffSecondDeriv (s : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `ceffSecondDeriv`. -/
 theorem ceffSecondDeriv_def (s : ℝ) :
-    ceffSecondDeriv s = -(6 * Real.log s) / (Real.pi ^ 2 * (1 - s ^ 2)) :=
+    ceffSecondDeriv s = -(6 * Real.log s) / (Real.pi ^ 2 * (1 - s ^ 2)) := by
   rfl
 
 private lemma hasDerivAt_re_polylog_one_sub {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
@@ -1182,7 +1183,7 @@ def chordLength (L l : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `chordLength`. -/
 theorem chordLength_def (L l : ℝ) :
-    chordLength L l = (L / Real.pi) * Real.sin (Real.pi * l / L) :=
+    chordLength L l = (L / Real.pi) * Real.sin (Real.pi * l / L) := by
   rfl
 
 /-- Reflection symmetry of the finite-size chord length under subsystem complementation:

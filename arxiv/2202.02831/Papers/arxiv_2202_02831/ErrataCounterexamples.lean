@@ -14,6 +14,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Topology.MetricSpace.Lipschitz
 public import Papers.arxiv_2202_02831.Defs
+public import Papers.arxiv_2202_02831.ImplicitRegularization
 public import Papers.arxiv_2202_02831.LinearDynamics
 public import Papers.arxiv_2202_02831.WideningValleyLandscape
 
@@ -22,6 +23,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Counterexamples for Source Discrepancies
@@ -53,6 +55,8 @@ sharp repair in `README.md#formalization-notes`.
   `β`-smoothness claim for `L̃` in Appendix B (`appendix.tex:104`) and Theorem 2.1
   (`paper.tex:297`), showing both that Lipschitz 3rd derivatives do not bound the smoothness of
   `L̃` and that global gradient Lipschitzness of `L` is genuinely necessary.
+* `erratum_implicit_reg_unbounded_sigma`: shows on `L(x) = sin (x 0)` that without an upper bound
+  on `|σ|` (`appendix.tex:95`), the uniform `O(ε) + O(|σ|^3)` bound of Theorem 2.1 fails.
 
 ## Source correspondence
 
@@ -553,6 +557,256 @@ theorem erratum_modifiedLoss_not_beta_smooth :
     have hfac : (4 * r ^ 2 + 12) * r ≤ (M : ℝ) * r := by linarith
     have hdiv : 4 * r ^ 2 + 12 ≤ (M : ℝ) := le_of_mul_le_mul_right hfac hr_pos
     nlinarith [M.coe_nonneg]
+
+/-- **Counterexample showing an upper bound on `|σ|` is necessary in Theorem 2.1**
+(`appendix.tex:95`, `paper.tex:299-301`, `arXiv:2202.02831v1`): on `L(x) = sin (x 0)` (`Euc 1`,
+bounded below by `-1`, `C^4`, `1`-Lipschitz gradient, `1`-Lipschitz 3rd derivative) with `z₀ = 0`,
+`ε = 1`, `c₁ = c₂ = 1`, `c₃ = 1 / 16`, for any `C_ε, C_σ : ℝ` independent of `σ`, there exist
+`σ ≠ 0`, `η = 1 / σ^2` (satisfying `η * modifiedLossSmoothnessConst 1 1 1 σ ≤ 1`), and
+`N = ⌈σ^2 / 16⌉ > 0` such that the expected average squared gradient norm of `modifiedLoss L σ`
+strictly exceeds `C_ε * ε + C_σ * |σ|^3`. -/
+theorem erratum_implicit_reg_unbounded_sigma :
+    let L : Euc 1 → ℝ := fun x ↦ Real.sin (x 0)
+    (∀ z, -1 ≤ L z) ∧
+    ContDiff ℝ 4 L ∧
+    LipschitzWith 1 (gradient L) ∧
+    LipschitzWith 1 (iteratedFDeriv ℝ 3 L) ∧
+    ∀ C_ε C_σ : ℝ, ∃ (σ η : ℝ) (N : ℕ),
+      σ ≠ 0 ∧ 0 < N ∧
+      1 * (1 / σ ^ 2) ≤ η ∧ η ≤ 1 * (1 / σ ^ 2) ∧
+      η * (modifiedLossSmoothnessConst 1 1 1 σ : ℝ) ≤ 1 ∧
+      (1 / 16 : ℝ) * σ ^ 2 / 1 ^ 2 ≤ (N : ℝ) ∧
+      C_ε * 1 + C_σ * |σ| ^ 3 <
+        ∫ ω, ((1 / (N : ℝ)) * ∑ n ∈ Finset.range N,
+          ‖gradient (modifiedLoss L σ)
+            (antiPgdZIterates L η 0 (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n)‖ ^ 2)
+          ∂canonicalBernoulliMeasure 1 := by
+  dsimp only
+  let L : Euc 1 → ℝ := fun x ↦ Real.sin (x 0)
+  let p0 : Euc 1 →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 1)
+  let e₀ : Euc 1 := EuclideanSpace.single 0 (1 : ℝ)
+  have he₀_norm : ‖e₀‖ = 1 := by simp [e₀]
+  have hp0_fd : ∀ x : Euc 1, HasFDerivAt (fun y : Euc 1 ↦ y 0) p0 x := fun x ↦ by
+    have hfun : (fun y : Euc 1 ↦ y 0) = p0 := by ext y; simp [p0]
+    rw [hfun]; exact p0.hasFDerivAt
+  have hL_bdd : ∀ z, -1 ≤ L z := fun z ↦ Real.neg_one_le_sin (z 0)
+  have hL_smooth : ContDiff ℝ 4 L := Real.contDiff_sin.comp p0.contDiff
+  have hgrad_eq : ∀ x : Euc 1, gradient L x = Real.cos (x 0) • e₀ := fun x ↦
+    (hasGradientAt_euc1_comp (Real.hasDerivAt_sin (x 0))).gradient
+  have hcos_lip : ∀ x y : Euc 1, |Real.cos (x 0) - Real.cos (y 0)| ≤ ‖x - y‖ := fun x y ↦
+    (by simpa [Real.dist_eq] using Real.lipschitzWith_cos.dist_le_mul (x 0) (y 0) :
+      |Real.cos (x 0) - Real.cos (y 0)| ≤ |x 0 - y 0|).trans <| by
+      simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 0
+  have hL_lipGrad : LipschitzWith 1 (gradient L) := by
+    rw [lipschitzWith_iff_dist_le_mul]; intro x y
+    rw [dist_eq_norm, dist_eq_norm, hgrad_eq x, hgrad_eq y, ← sub_smul, norm_smul, he₀_norm,
+      mul_one, Real.norm_eq_abs, NNReal.coe_one, one_mul]
+    exact hcos_lip x y
+  have hit2 : ∀ x u v : Euc 1,
+      iteratedFDeriv ℝ 2 L x ![u, v] = (-Real.sin (x 0)) * (u 0 * v 0) := by
+    intro x u v
+    rw [iteratedFDeriv_two_eq_inner_fderiv_gradient (hL_smooth.of_le (by norm_num))]
+    have hgrad_fd : HasFDerivAt (gradient L)
+        (ContinuousLinearMap.smulRight p0 (EuclideanSpace.single (0 : Fin 1) (-Real.sin (x 0))))
+        x := by
+      have hfun : gradient L = fun y ↦ Real.cos (y 0) • e₀ := funext hgrad_eq
+      rw [hfun]
+      have hcos : HasFDerivAt (fun y : Euc 1 ↦ Real.cos (y 0)) ((-Real.sin (x 0)) • p0) x := by
+        simpa [Function.comp_def] using
+          HasDerivAt.comp_hasFDerivAt x (Real.hasDerivAt_cos (x 0)) (hp0_fd x)
+      convert hcos.smul_const e₀ using 1
+      ext w i; fin_cases i; simp [p0, e₀, EuclideanSpace.single, mul_comm]
+    rw [hgrad_fd.fderiv]
+    simp only [ContinuousLinearMap.smulRight_apply, inner_smul_left, RCLike.conj_to_real,
+      EuclideanSpace.inner_single_left]
+    change (u 0) * (-Real.sin (x 0) * v 0) = _; ring
+  have hit3 : ∀ x : Euc 1, ∀ m : Fin 3 → Euc 1,
+      iteratedFDeriv ℝ 3 L x m = (-Real.cos (x 0)) * (m 0 0 * m 1 0 * m 2 0) := by
+    intro x m
+    have hdiff2 := diff_iter2_of_contDiff (hL_smooth.of_le (by norm_num)) x
+    rw [hdiff2.iteratedFDeriv_succ_apply_left']
+    have htail : (fun y : Euc 1 ↦ iteratedFDeriv ℝ 2 L y (Fin.tail m)) =
+        fun y ↦ (-Real.sin (y 0)) * (m 1 0 * m 2 0) := by
+      ext y
+      have hmt : Fin.tail m = ![m 1, m 2] := by ext k; fin_cases k <;> rfl
+      rw [hmt, hit2 y (m 1) (m 2)]
+    rw [htail]
+    have hfd : HasFDerivAt (fun y : Euc 1 ↦ (-Real.sin (y 0)) * (m 1 0 * m 2 0))
+        (((-Real.cos (x 0)) * (m 1 0 * m 2 0)) • p0) x := by
+      simpa [Function.comp_def] using
+        HasDerivAt.comp_hasFDerivAt x (((Real.hasDerivAt_sin (x 0)).neg).mul_const _) (hp0_fd x)
+    rw [hfd.fderiv]
+    change ((-Real.cos (x 0)) * (m 1 0 * m 2 0)) * (m 0 0) = _; ring
+  have hL_lip3 : LipschitzWith 1 (iteratedFDeriv ℝ 3 L) := by
+    rw [lipschitzWith_iff_dist_le_mul]; intro x y
+    rw [dist_eq_norm, dist_eq_norm, NNReal.coe_one, one_mul]
+    refine ContinuousMultilinearMap.opNorm_le_bound (norm_nonneg (x - y)) fun m ↦ ?_
+    simp only [sub_apply, hit3, Real.norm_eq_abs, Fin.prod_univ_three]
+    have hfac : (-Real.cos (x 0)) * (m 0 0 * m 1 0 * m 2 0) -
+        (-Real.cos (y 0)) * (m 0 0 * m 1 0 * m 2 0) =
+        -(Real.cos (x 0) - Real.cos (y 0)) * (m 0 0 * m 1 0 * m 2 0) := by ring
+    rw [hfac, abs_mul, abs_neg, abs_mul, abs_mul]
+    have hm0 : |m 0 0| ≤ ‖m 0‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (m 0) 0
+    have hm1 : |m 1 0| ≤ ‖m 1‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (m 1) 0
+    have hm2 : |m 2 0| ≤ ‖m 2‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (m 2) 0
+    have hprod : |m 0 0| * |m 1 0| * |m 2 0| ≤ ‖m 0‖ * ‖m 1‖ * ‖m 2‖ := by gcongr
+    exact mul_le_mul (hcos_lip x y) hprod (by positivity) (norm_nonneg _)
+  have hlap_sin : ∀ x : Euc 1, Δ L x = -Real.sin (x 0) := fun x ↦
+    laplacian_euc1_of_grad (g' := fun t ↦ Real.cos t) (g'' := fun t ↦ -Real.sin t)
+      hgrad_eq Real.hasDerivAt_cos x
+  refine ⟨hL_bdd, hL_smooth, hL_lipGrad, hL_lip3, fun C_ε C_σ ↦ ?_⟩
+  let M : ℝ := max C_ε 0 + max C_σ 0
+  let σ : ℝ := max (128 * M + 10) 10
+  let η : ℝ := 1 / σ ^ 2
+  let N : ℕ := Nat.ceil (σ ^ 2 / 16)
+  have hM_nn : 0 ≤ M := by positivity
+  have hσ_ge : 10 ≤ σ := le_max_right _ _
+  have hσ_pos : 0 < σ := by linarith
+  have hσ_ne : σ ≠ 0 := hσ_pos.ne'
+  have hσ_big : 128 * M + 10 ≤ σ := le_max_left _ _
+  have hN_pos : 0 < N := Nat.ceil_pos.mpr (by positivity)
+  have hN_ge : (1 / 16 : ℝ) * σ ^ 2 / 1 ^ 2 ≤ (N : ℝ) := by
+    calc (1 / 16 : ℝ) * σ ^ 2 / 1 ^ 2 = σ ^ 2 / 16 := by ring
+      _ ≤ (N : ℝ) := Nat.le_ceil _
+  have hstep : η * (modifiedLossSmoothnessConst 1 1 1 σ : ℝ) ≤ 1 := by
+    have h1 : (modifiedLossSmoothnessConst 1 1 1 σ : ℝ) = 1 + σ ^ 2 / 2 := by
+      rw [modifiedLossSmoothnessConst_coe]; simp
+    rw [h1]
+    have hσ2 : 100 ≤ σ ^ 2 := by nlinarith
+    have hdiv : (1 / σ ^ 2) * (1 + σ ^ 2 / 2) = 1 / σ ^ 2 + 1 / 2 := by
+      field_simp [hσ_ne]
+    change (1 / σ ^ 2) * (1 + σ ^ 2 / 2) ≤ 1
+    rw [hdiv]
+    have hle : 1 / σ ^ 2 ≤ 1 / 100 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) hσ2
+    linarith
+  have hgrad_mod : ∀ z : Euc 1,
+      gradient (modifiedLoss L σ) z = ((1 - σ ^ 2 / 2) * Real.cos (z 0)) • e₀ := fun z ↦ by
+    have hfun : modifiedLoss L σ = fun y : Euc 1 ↦ (1 - σ ^ 2 / 2) * Real.sin (y 0) := by
+      ext y; rw [modifiedLoss_apply, hlap_sin y]; simp only [L]; ring
+    rw [hfun]
+    have hderiv : HasDerivAt (fun t : ℝ ↦ (1 - σ ^ 2 / 2) * Real.sin t)
+        ((1 - σ ^ 2 / 2) * Real.cos (z 0)) (z 0) :=
+      (Real.hasDerivAt_sin (z 0)).const_mul _
+    exact (hasGradientAt_euc1_comp hderiv).gradient
+  have hiter_bound : ∀ (ξ : ℕ → Euc 1) (n : ℕ), ‖antiPgdZIterates L η 0 ξ n‖ ≤ (n : ℝ) * η := by
+    intro ξ n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [antiPgdZIterates_succ]
+      have hg_le : ‖gradient L (antiPgdZIterates L η 0 ξ n + ξ n)‖ ≤ 1 := by
+        rw [hgrad_eq, norm_smul, he₀_norm, mul_one, Real.norm_eq_abs]
+        exact Real.abs_cos_le_one _
+      calc ‖antiPgdZIterates L η 0 ξ n - η • gradient L (antiPgdZIterates L η 0 ξ n + ξ n)‖
+          ≤ ‖antiPgdZIterates L η 0 ξ n‖ +
+              ‖η • gradient L (antiPgdZIterates L η 0 ξ n + ξ n)‖ := norm_sub_le _ _
+        _ ≤ (n : ℝ) * η + η * 1 := by
+            gcongr
+            rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ η)]
+            exact mul_le_mul_of_nonneg_left hg_le (by positivity)
+        _ = ((n + 1 : ℕ) : ℝ) * η := by push_cast; ring
+  have hpt_lb : ∀ ω, σ ^ 4 / 64 ≤ (1 / (N : ℝ)) * ∑ n ∈ Finset.range N,
+      ‖gradient (modifiedLoss L σ)
+        (antiPgdZIterates L η 0 (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n)‖ ^ 2 := by
+    intro ω
+    have hterm : ∀ n ∈ Finset.range N, σ ^ 4 / 64 ≤ ‖gradient (modifiedLoss L σ)
+        (antiPgdZIterates L η 0 (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n)‖ ^ 2 := by
+      intro n hn
+      have hn_lt : (n : ℝ) < σ ^ 2 / 16 := Nat.lt_ceil.mp (Finset.mem_range.mp hn)
+      let zn := antiPgdZIterates L η 0 (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n
+      have hzn0 : |zn 0| ≤ 1 / 16 := by
+        have h1 : |zn 0| ≤ ‖zn‖ := by
+          simpa [Real.norm_eq_abs] using PiLp.norm_apply_le zn (0 : Fin 1)
+        have h2 := hiter_bound (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n
+        have h3 : (n : ℝ) * η ≤ (σ ^ 2 / 16) * (1 / σ ^ 2) :=
+          mul_le_mul_of_nonneg_right hn_lt.le (by positivity)
+        have h4 : (σ ^ 2 / 16) * (1 / σ ^ 2) = 1 / 16 := by field_simp [hσ_ne]
+        linarith
+      have hcos : 1 / 2 ≤ Real.cos (zn 0) := by
+        have hdiff : |Real.cos (zn 0) - 1| ≤ |zn 0| := by
+          simpa [Real.dist_eq, Real.cos_zero] using Real.lipschitzWith_cos.dist_le_mul (zn 0) 0
+        have hlow := (abs_le.mp (hdiff.trans hzn0)).1
+        linarith
+      have hcos2 : 1 / 4 ≤ (Real.cos (zn 0)) ^ 2 := by nlinarith
+      have hcoef : σ ^ 2 / 4 ≤ -(1 - σ ^ 2 / 2) := by nlinarith
+      have hcoef2 : σ ^ 4 / 16 ≤ (1 - σ ^ 2 / 2) ^ 2 := by
+        have hsq : (σ ^ 2 / 4) ^ 2 ≤ (-(1 - σ ^ 2 / 2)) ^ 2 := by nlinarith
+        linarith [show (σ ^ 2 / 4) ^ 2 = σ ^ 4 / 16 by ring,
+          show (-(1 - σ ^ 2 / 2)) ^ 2 = (1 - σ ^ 2 / 2) ^ 2 by ring]
+      rw [hgrad_mod zn, norm_smul, he₀_norm, mul_one, Real.norm_eq_abs, sq_abs, mul_pow]
+      nlinarith
+    have hsum : (N : ℝ) * (σ ^ 4 / 64) ≤ ∑ n ∈ Finset.range N, ‖gradient (modifiedLoss L σ)
+        (antiPgdZIterates L η 0 (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n)‖ ^ 2 := by
+      calc (N : ℝ) * (σ ^ 4 / 64) = ∑ _n ∈ Finset.range N, (σ ^ 4 / 64) := by
+            rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+        _ ≤ _ := Finset.sum_le_sum hterm
+    have hN_ne : (N : ℝ) ≠ 0 := (Nat.cast_pos.mpr hN_pos).ne'
+    calc σ ^ 4 / 64 = (1 / (N : ℝ)) * ((N : ℝ) * (σ ^ 4 / 64)) := by field_simp [hN_ne]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hsum (by positivity)
+  have hint_fn : Integrable (fun ω ↦ (1 / (N : ℝ)) * ∑ n ∈ Finset.range N,
+      ‖gradient (modifiedLoss L σ)
+        (antiPgdZIterates L η 0 (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n)‖ ^ 2)
+      (canonicalBernoulliMeasure 1) := by
+    have hterm_meas : ∀ n : ℕ, Measurable (fun ω ↦ ‖gradient (modifiedLoss L σ)
+        (antiPgdZIterates L η 0 (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n)‖ ^ 2) := fun n ↦ by
+      have hm := measurable_antiPgdZIterates hL_lipGrad.continuous
+        (isSymmetricBernoulliNoise_canonical 1 σ) η 0 n
+      have hcont : Continuous (fun z : Euc 1 ↦ ‖gradient (modifiedLoss L σ) z‖ ^ 2) := by
+        have hg : Continuous (gradient (modifiedLoss L σ)) := by
+          rw [show gradient (modifiedLoss L σ) =
+              fun z ↦ ((1 - σ ^ 2 / 2) * Real.cos (z 0)) • e₀ from funext hgrad_mod]
+          exact (continuous_const.mul (Real.continuous_cos.comp (p0.continuous))).smul
+            continuous_const
+        exact hg.norm.pow 2
+      exact hcont.measurable.comp hm
+    have hsum_meas : Measurable (fun ω ↦ (1 / (N : ℝ)) * ∑ n ∈ Finset.range N,
+        ‖gradient (modifiedLoss L σ)
+          (antiPgdZIterates L η 0 (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n)‖ ^ 2) :=
+      measurable_const.mul (Finset.measurable_sum _ fun n _ ↦ hterm_meas n)
+    refine Integrable.of_bound hsum_meas.aestronglyMeasurable ((1 - σ ^ 2 / 2) ^ 2)
+      (Filter.Eventually.of_forall fun ω ↦ ?_)
+    have hterm_le : ∀ n ∈ Finset.range N, ‖gradient (modifiedLoss L σ)
+        (antiPgdZIterates L η 0 (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n)‖ ^ 2 ≤
+        (1 - σ ^ 2 / 2) ^ 2 := fun n _ ↦ by
+      rw [hgrad_mod, norm_smul, he₀_norm, mul_one, Real.norm_eq_abs, sq_abs, mul_pow]
+      exact mul_le_of_le_one_right (sq_nonneg _) (Real.cos_sq_le_one _)
+    have hsum_le : (1 / (N : ℝ)) * ∑ n ∈ Finset.range N, ‖gradient (modifiedLoss L σ)
+        (antiPgdZIterates L η 0 (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n)‖ ^ 2 ≤
+        (1 - σ ^ 2 / 2) ^ 2 := by
+      have hN_ne : (N : ℝ) ≠ 0 := (Nat.cast_pos.mpr hN_pos).ne'
+      calc (1 / (N : ℝ)) * ∑ n ∈ Finset.range N, ‖gradient (modifiedLoss L σ)
+              (antiPgdZIterates L η 0 (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n)‖ ^ 2
+          ≤ (1 / (N : ℝ)) * ∑ _n ∈ Finset.range N, (1 - σ ^ 2 / 2) ^ 2 :=
+            mul_le_mul_of_nonneg_left (Finset.sum_le_sum hterm_le) (by positivity)
+        _ = (1 / (N : ℝ)) * ((N : ℝ) * (1 - σ ^ 2 / 2) ^ 2) := by
+            rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+        _ = (1 - σ ^ 2 / 2) ^ 2 := by field_simp [hN_ne]
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by positivity)
+      (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))]
+    exact hsum_le
+  have hint_lb : σ ^ 4 / 64 ≤ ∫ ω, ((1 / (N : ℝ)) * ∑ n ∈ Finset.range N,
+      ‖gradient (modifiedLoss L σ)
+        (antiPgdZIterates L η 0 (fun k ↦ canonicalBernoulliNoise 1 σ k ω) n)‖ ^ 2)
+      ∂canonicalBernoulliMeasure 1 := by
+    calc σ ^ 4 / 64
+        = ∫ _ω, (σ ^ 4 / 64) ∂canonicalBernoulliMeasure 1 := by simp
+      _ ≤ _ := integral_mono (integrable_const _) hint_fn hpt_lb
+  have hlt_strict : C_ε * 1 + C_σ * |σ| ^ 3 < σ ^ 4 / 64 := by
+    have hCε : C_ε ≤ M := (le_max_left C_ε 0).trans (le_add_of_nonneg_right (le_max_right _ _))
+    have hCσ : C_σ ≤ M := (le_max_left C_σ 0).trans (le_add_of_nonneg_left (le_max_right _ _))
+    rw [abs_of_pos hσ_pos]
+    have hσ3_pos : 0 < σ ^ 3 := pow_pos hσ_pos 3
+    have h1 : C_ε * 1 + C_σ * σ ^ 3 ≤ M * σ ^ 3 + M * σ ^ 3 := by
+      have hσ3_ge1 : 1 ≤ σ ^ 3 := by nlinarith
+      nlinarith
+    have h128 : 128 * M < σ := by linarith
+    have h2 : 2 * M * σ ^ 3 < σ ^ 4 / 64 := by
+      calc 2 * M * σ ^ 3 = (128 * M) * σ ^ 3 / 64 := by ring
+        _ < σ * σ ^ 3 / 64 := by gcongr
+        _ = σ ^ 4 / 64 := by ring
+    linarith
+  exact ⟨σ, η, N, hσ_ne, hN_pos, (one_mul _).le, (one_mul _).ge, hstep, hN_ge,
+    hlt_strict.trans_le hint_lb⟩
 
 end
 

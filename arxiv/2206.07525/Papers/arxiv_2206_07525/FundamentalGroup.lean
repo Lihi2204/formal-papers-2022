@@ -35,8 +35,8 @@ criterion, and the isomorphism with $\pi_1(|\mathcal{N}(G)|)$.
   `edgePathEquiv_evenWalkToEdgePath_of_homotopic`, `homotopic_of_edgePathEquiv`,
   `evenDiscreteFundamentalGroupMulEquivEdgePathGroup`,
   `evenDiscreteFundamentalGroupMulEquivFundamentalGroup`,
-  `fundamentalGroup_neighborhoodComplex_mulEquiv`,
-  `fundamentalGroup_neighborhoodPrecomplex_mulEquiv`,
+  `fundamentalGroupNeighborhoodComplexMulEquiv`,
+  `fundamentalGroupNeighborhoodPrecomplexMulEquiv`,
   `isSimplyConnected_iff_simplyConnectedSpace_neighborhoodComplex`,
   `isSimplyConnected_iff_simplyConnectedSpace_neighborhoodPrecomplex`
 
@@ -44,8 +44,7 @@ criterion, and the isomorphism with $\pi_1(|\mathcal{N}(G)|)$.
 
 * `main.tex`, Section 6 (lines 911–1003):
   `DiscreteFundamentalGroup`, `evenDiscreteFundamentalGroup`,
-  `\label{prop:fg-basepoint-independent}`, `\label{prop:disc-simp-conn}`, `\label{prop:pi1-NG}`,
-  and the concluding corollary (lines 1001–1003).
+  Propositions 6.1, 6.2, and 6.3, and Corollary 6.4 (lines 1001–1003).
 -/
 
 public section
@@ -700,7 +699,7 @@ noncomputable def evenDiscreteFundamentalGroupMulEquivNeighborhoodPrecomplex {G 
 
 /-- For a connected non-bipartite graph `G` and basepoint `v₀`, the topological fundamental group
 of $|\mathcal{N}(G)|$ at `v₀` is isomorphic to $\pi_1^{\mathrm{even}}(G, v_0)$. -/
-noncomputable def fundamentalGroup_neighborhoodComplex_mulEquiv {G : SimpleGraph V}
+noncomputable def fundamentalGroupNeighborhoodComplexMulEquiv {G : SimpleGraph V}
     (hconn : G.Connected) (hnb : ¬ G.IsBipartite) (v₀ : V) :
     FundamentalGroup
         (neighborhoodComplex G (exists_adj_of_connected_of_not_isBipartite hconn hnb)).Realization
@@ -711,7 +710,7 @@ noncomputable def fundamentalGroup_neighborhoodComplex_mulEquiv {G : SimpleGraph
 
 /-- For a connected non-bipartite graph `G`, any basepoint `x₀ ∈ |(neighborhoodPrecomplex G)|`,
 and any vertex `v₀ : V`, $\pi_1(|\mathcal{N}(G)|, x_0) \simeq* \pi_1^{\mathrm{even}}(G, v_0)$. -/
-noncomputable def fundamentalGroup_neighborhoodPrecomplex_mulEquiv {G : SimpleGraph V}
+noncomputable def fundamentalGroupNeighborhoodPrecomplexMulEquiv {G : SimpleGraph V}
     (hconn : G.Connected) (hnb : ¬ G.IsBipartite)
     (x₀ : (neighborhoodPrecomplex G).Realization) (v₀ : V) :
     FundamentalGroup (neighborhoodPrecomplex G).Realization x₀ ≃*
@@ -731,7 +730,7 @@ theorem fundamentalGroup_neighborhoodPrecomplex_equiv_even {G : SimpleGraph V}
     ∀ (x₀ : (neighborhoodPrecomplex G).Realization) (v₀ : V),
       Nonempty (FundamentalGroup (neighborhoodPrecomplex G).Realization x₀ ≃*
         evenDiscreteFundamentalGroup G v₀) :=
-  fun x₀ v₀ ↦ ⟨fundamentalGroup_neighborhoodPrecomplex_mulEquiv hconn hnb x₀ v₀⟩
+  fun x₀ v₀ ↦ ⟨fundamentalGroupNeighborhoodPrecomplexMulEquiv hconn hnb x₀ v₀⟩
 
 private lemma simplyConnectedSpace_iff_subsingleton_fundamentalGroup {X : Type*}
     [TopologicalSpace X] [PathConnectedSpace X] (x₀ : X) :

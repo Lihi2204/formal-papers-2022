@@ -40,7 +40,8 @@ amended statement in the corresponding formalization module.
 - **Amended statements**: Adding the explicit hypothesis $0 \le \mu < 1$ restores Lemma A.1
   (`EnergyBounds.lean`: `seq_energy_momentum_sum_le`, `aegdm_energy_momentum_sum_le`), Theorem 4.1
   (`EnergyBounds.lean`: `aegdm_tsum_step_sq_le`, `aegdm_step_norm_tendsto_zero`), Theorem 4.3
-  (`Regret.lean`: `aegdm_regret_bound_of_mem`, `boxProjectedAegdm_regret_bound`), Theorem 4.5
+  (`Regret.lean`: `aegdm_regret_bound_of_mem`, `projectedAegdm_regret_bound`,
+  `boxProjectedAegdm_regret_bound`), Theorem 4.5
   (`StochasticStability.lean`: `stochAegdm_tsum_integral_step_sq_le`,
   `stochAegdm_integral_step_norm_tendsto_zero`), Theorem 4.6 (`StochasticConvergence.lean`:
   `stochAegdm_convergence_rate`), and Theorem 4.7 (`EnergyLowerBounds.lean`:
@@ -95,9 +96,12 @@ amended statement in the corresponding formalization module.
 - **Amended statements** (`Regret.lean`):
   - `aegdm_regret_bound_of_mem`: proves Eq. (4.3) for unprojected AEGDM under the explicit
     iterate-feasibility hypothesis $\forall t < T,\; \theta_t \in \Theta$.
-  - `boxProjectedAegdm_regret_bound`: proves Eq. (4.3) unconditionally (without an extra
-    iterate-feasibility hypothesis) for the coordinate-box projected AEGDM scheme described in
-    Remark 4.4(ii).
+  - `projectedAegdm_regret_bound`: proves Eq. (4.3) unconditionally for the general Euclidean
+    metric-projected AEGDM scheme (`Optimization.metricProj Θ`) onto an arbitrary closed convex
+    set $\Theta$ of $\ell_\infty$-diameter $D_\infty$ (Remark 4.4(ii), with `IsClosed Θ`
+    guaranteeing existence of the Euclidean projection).
+  - `boxProjectedAegdm_regret_bound`: specializes `projectedAegdm_regret_bound` to
+    coordinatewise clamping onto axis-aligned boxes `boxSet lo hi`.
 
 ### 4. Factor-of-2 omission in Appendix H Table 2 relative to Eq. (H.1) and Eq. (3.3)
 
@@ -118,6 +122,28 @@ amended statement in the corresponding formalization module.
 - **Amended statement** (`Algorithm.lean`): `aegdmStep_theta_eq_genericDiagStep` proves the exact
   identity $\theta_{t+1} = \mathrm{genericDiagStep}(\theta_t, \eta, 2 r_{t+1}, m_{t+1})$.
 
+### Totalization Guards & Domain Hypotheses
+
+- **Positive dimension `0 < n` in Theorem 4.7 and coordinate minima**: In the paper,
+  $\theta \in \mathbb{R}^n$ ranges over coordinates $i \in [n] = \{1, \dots, n\}$ (implicitly
+  $n \ge 1$). In Lean 4, `⨅ i : Fin 0, ...` over `ℝ` totalizes `Real.sInf ∅` to `0`, which
+  would falsify the positive energy lower bound at $n = 0$; therefore `stochAegdm_energy_lower_bound`,
+  `aegdm_energy_lower_bound_noiseless`, `aegdm_energy_pos_lower_bound_of_noiseless`,
+  `aegd_energy_pos_lower_bound_of_noiseless`, and `le_minCoord` take an explicit `0 < n` guard.
+- **Sharp hypotheses in Theorem 4.7 and Remark 4.8(2)**: While Appendix F derives global
+  $L_F$-smoothness `hasLipschitzGrad_sqrt_add_const` of $\sqrt{f + c}$ using a global bound
+  $\|\nabla f(x)\| \le G_\infty$, the quadratic descent inequality needed along the trajectory
+  follows directly from $L$-smoothness of $f$ and concavity of $\sqrt{\cdot}$ without any
+  global mean-gradient hypothesis. Accordingly, `stochAegdm_energy_lower_bound` requires only
+  the iterate-level stochastic gradient bound $\|\nabla f(\theta_t; \xi_t)\| \le G_\infty$
+  (matching Theorem 4.6), and the noiseless Theorem 4.7 Eq. (4.8) and Remark 4.8(2)
+  declarations (`aegdm_energy_lower_bound_noiseless`,
+  `aegdm_energy_pos_lower_bound_of_noiseless`, `aegd_energy_pos_lower_bound_of_noiseless`)
+  hold for any $G_\infty \in \mathbb{R}$ without requiring any gradient-norm bound.
+- **Closedness for general convex projection (`projectedAegdm_regret_bound`)**: Euclidean metric
+  projection `Optimization.metricProj Θ` onto a bounded convex feasible domain $\Theta$ requires
+  $\Theta$ to be closed (`IsClosed Θ`) for projection attainment in $\Theta$.
+
 ## Source & Attribution
 
 - **Title**: *An Adaptive Gradient Method with Energy and Momentum*
@@ -134,13 +160,13 @@ This formalization covers every compiled mathematical definition, algorithm, ass
 lemma, theorem, and theoretical remark in `arXiv:2203.12191` (`AEGDM.tex`, Sections 2–4, Section
 5.1, Section 6, Appendices A–F, and Appendix H):
 
-- **Algorithms & analytical structure**: AEGD (Algorithm 1), AEGDM (Algorithm 2), coordinate-box
-  projected AEGDM (Remark 4.4(ii)), discrete energy identities, classical-momentum reformulation,
-  the continuous-time ODE Lyapunov law (Section 6), and the generic diagonal-preconditioned
-  framework (Appendix H).
+- **Algorithms & analytical structure**: AEGD (Algorithm 1), AEGDM (Algorithm 2), general
+  closed-convex and coordinate-box projected AEGDM (Remark 4.4(ii)), discrete energy identities,
+  classical-momentum reformulation, the continuous-time ODE Lyapunov law (Section 6), and the
+  generic diagonal-preconditioned framework (Appendix H).
 - **Online convex analysis**: Appendix A Lemmas A.1 and A.2, Theorem 4.1 (unconditional energy
   stability and solution properties, Appendix B), Theorem 4.3 (online regret bound, Appendix C),
-  and Remark 4.4(i)–(ii) (asymptotic average regret convergence and box-projected regret).
+  and Remark 4.4(i)–(ii) (asymptotic average regret convergence and projected regret).
 - **Stochastic non-convex analysis**: Finite-sum / `b`-minibatch unbiased sampling (Section 2),
   Theorem 4.5 (stochastic energy stability and solution properties, Appendix D), Assumption 4.1,
   Appendix A Lemma A.3 (all five stochastic variance/deviation estimates), Theorem 4.6 (stochastic
@@ -148,8 +174,9 @@ lemma, theorem, and theoretical remark in `arXiv:2203.12191` (`AEGDM.tex`, Secti
   noiseless positive energy threshold, Appendix F), and Remark 4.8(2) (deterministic AEGD
   recovery).
 - **Benchmark & non-vacuity witnesses**: Analytical properties of the 2D-Rosenbrock test function
-  (Section 5.1) and a non-degenerate 2D non-convex stochastic finite-sum witness jointly inhabiting
-  Assumption 4.1, Theorem 4.5, Theorem 4.6, and Theorem 4.7.
+  (Section 5.1), a non-box closed-ball online regret witness, and a non-degenerate 2D non-convex
+  stochastic finite-sum witness jointly inhabiting Assumption 4.1, Theorem 4.5, Theorem 4.6, and
+  Theorem 4.7.
 - **Documented technical refinements**: Four minor discrepancies between the literal wording in
   `arXiv:2203.12191` and the hypotheses needed for the stated inequalities are documented with
   compiling Lean counterexamples and sharp amended statements in
@@ -164,10 +191,10 @@ experimental benchmarks rather than mathematical theorems and are not formalized
 | Paper Section / Result (`arXiv:2203.12191`) | Lean Module | Key Declarations |
 |---|---|---|
 | Section 2 (Algorithm 1 AEGD, energy identity, power scaling) | [`Algorithm.lean`](Papers/arxiv_2203_12191/Algorithm.lean) | `aegdStep`, `aegdTraj`, `aegd_energy_sq_identity`, `energy_power_linear_discretization_iff` |
-| Section 3 (Algorithm 2 AEGDM, momentum reformulation, product form) | [`Algorithm.lean`](Papers/arxiv_2203_12191/Algorithm.lean) | `AEGDMParams`, `AEGDMState`, `transformedGrad`, `aegdmStep`, `aegdmTraj`, `aegdm_classical_momentum_reformulation`, `aegdm_energy_prod_eq` |
+| Section 3 & Remark 4.4(ii) (Algorithm 2 AEGDM, projected updates, momentum reformulation) | [`Algorithm.lean`](Papers/arxiv_2203_12191/Algorithm.lean) | `AEGDMParams`, `AEGDMState`, `transformedGrad`, `aegdmStep`, `aegdmTraj`, `projectedAegdmStep`, `projectedAegdmTraj`, `metricProj_boxSet_eq_boxClamp`, `aegdm_classical_momentum_reformulation`, `aegdm_energy_prod_eq` |
 | Section 6 (ODE Lyapunov law) & Appendix H (generic framework) | [`Algorithm.lean`](Papers/arxiv_2203_12191/Algorithm.lean) | `aegdm_ode_lyapunov_deriv_zero`, `aegdm_ode_energy_eq`, `genericDiagStep`, `aegdmStep_theta_eq_genericDiagStep` |
-| Appendix A (Lemmas A.1, A.2) & Theorem 4.1 / Appendix B | [`EnergyBounds.lean`](Papers/arxiv_2203_12191/EnergyBounds.lean) | `seq_energy_momentum_sum_le`, `seq_energy_momentum_sum_bound`, `aegdm_tsum_step_sq_le`, `aegdm_step_norm_tendsto_zero`, `aegdm_avg_transformedGrad_abs_le`, box-projected counterparts |
-| Theorem 4.3 / Appendix C & Remark 4.4(i)–(ii) | [`Regret.lean`](Papers/arxiv_2203_12191/Regret.lean) | `onlineRegret`, `regretConstC1`, `regretConstC2`, `aegdm_regret_bound_of_mem`, `boxProjectedAegdm_regret_bound`, `aegdm_max_avg_regret_tendsto_zero_of_subhalf_decay`, `boxProjectedAegdm_max_avg_regret_tendsto_zero_of_subhalf_decay`, `aegdm_avg_regret_tendsto_zero_of_subhalf_decay`, `aegdm_avg_regret_tendsto_zero_of_pos_inf` |
+| Appendix A (Lemmas A.1, A.2) & Theorem 4.1 / Appendix B | [`EnergyBounds.lean`](Papers/arxiv_2203_12191/EnergyBounds.lean) | `seq_energy_momentum_sum_le`, `seq_energy_momentum_sum_bound`, `aegdm_tsum_step_sq_le`, `aegdm_step_norm_tendsto_zero`, `aegdm_avg_transformedGrad_abs_le`, `projectedAegdm_*` and `boxProjectedAegdm_*` counterparts |
+| Theorem 4.3 / Appendix C & Remark 4.4(i)–(ii) | [`Regret.lean`](Papers/arxiv_2203_12191/Regret.lean) | `onlineRegret`, `regretConstC1`, `regretConstC2`, `aegdm_regret_bound_of_mem`, `projectedAegdm_regret_bound`, `boxProjectedAegdm_regret_bound`, `projectedAegdm_max_avg_regret_tendsto_zero_of_subhalf_decay`, `projectedAegdm_avg_regret_tendsto_zero_of_subhalf_decay`, `projectedAegdm_avg_regret_tendsto_zero_of_pos_inf`, `aegdm_*` / `boxProjectedAegdm_*` counterparts |
 | Section 2 (`b`-minibatch sampling) & Theorem 4.5 / Appendix D | [`StochasticStability.lean`](Papers/arxiv_2203_12191/StochasticStability.lean) | `finiteSumObj`, `sampledFiniteSumObj`, `minibatch_sampledFiniteSumObj_avg_eq`, `minibatch_gradient_avg_eq`, `stochAegdmTraj`, `stochAegdm_integral_energy_antitone`, `stochAegdm_tsum_integral_step_sq_le`, `stochAegdm_avg_integral_transformedGrad_abs_le`, `stochAegd_integral_energy_sq_identity` |
 | Assumption 4.1 & Appendix A Lemma A.3 (parts i–v) | [`StochasticAssumptions.lean`](Papers/arxiv_2203_12191/StochasticAssumptions.lean) | `IsStochasticSmoothObj`, `isStochasticSmoothObj_iff`, `stochAegdm_condExp_fStoch_ae_eq`, `stochAegdm_condExp_gradient_ae_eq`, `stochAegdm_gradient_norm_le_of_bound`, `stochAegdm_integral_sqrt_sq_eq`, `stochAegdm_condExp_sqrt_le_ae`, `stochAegdm_integral_sqrt_le`, `stochAegdm_integral_sq_sqrt_sub_le`, `stochAegdm_integral_abs_sqrt_sub_le`, `stochAegdm_integral_norm_transformedGrad_sub_sq_le` |
 | Theorem 4.6 / Appendix E (constants & pathwise/freezing prep) | [`StochasticConvergencePrep.lean`](Papers/arxiv_2203_12191/StochasticConvergencePrep.lean) | `minCoord`, `stochConvConstC1`, `stochConvConstC2`, `stochConvConstC3`, `stochStepScale`, `integral_stochStepScale_inner_eq`, `stochAegdm_pathwise_step_bound`, `stochAegdm_pathwise_sums`, `integral_sum_abs_sum_mul_le` |
@@ -178,7 +205,7 @@ experimental benchmarks rather than mathematical theorems and are not formalized
 
 ## Verification
 
-Build the entire formalization via the umbrella module:
+Build the entire formalization with:
 
 ```bash
 lake build

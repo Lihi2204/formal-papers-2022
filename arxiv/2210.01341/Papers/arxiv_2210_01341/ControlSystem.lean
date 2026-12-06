@@ -99,26 +99,26 @@ Synthesis for Uncertain System Models via Distributionally Robust Optimization*
 
 ## Source correspondence
 
-- `tex/Background.tex` (`\label{sec: prelim}`, §II-A):
-  - `\label{eq: true_dynamic}`: `Papers.arxiv_2210_01341.augmentedControl`,
+- `tex/Background.tex` (Section II-A):
+  - Eq. (1): `Papers.arxiv_2210_01341.augmentedControl`,
     `Papers.arxiv_2210_01341.augmentedInputSet`, `Papers.arxiv_2210_01341.systemMatrix`,
     `Papers.arxiv_2210_01341.systemMatrix_mulVec_augmentedControl`,
     `Papers.arxiv_2210_01341.systemMatrix_mulVec_augmentedControl_apply`.
   - Footnote 1 (line 26): `ODE.IsClassK` (`PaperLib.Analysis.ODE.ControlBarrier`),
     `ODE.IsExtendedClassKInf` (`PaperLib.Analysis.ODE.ExtendedClassK`).
-  - `\label{eq:clf}`, `\label{eq:clc_define}`:
+  - Definition 2.1, Eq. (2), and Eq. (3):
     `Papers.arxiv_2210_01341.clcVal`, `Papers.arxiv_2210_01341.clcVal_augmentedControl`,
     `Papers.arxiv_2210_01341.IsPositiveDefiniteFn`,
     `Papers.arxiv_2210_01341.IsControlLyapunovFunction`,
     `Papers.arxiv_2210_01341.iInf_clcVal_le_zero_iff`,
     `Papers.arxiv_2210_01341.exists_clcVal_nonpos_iff_iInf_le_zero`.
-  - `\label{eq:cbf}`, `\label{eq:cbc_define}`:
+  - Definition 2.2, Eq. (4), and Eq. (5):
     `Papers.arxiv_2210_01341.cbfZeroSuperlevelSet`,
     `Papers.arxiv_2210_01341.cbcVal`, `Papers.arxiv_2210_01341.cbcVal_augmentedControl`,
     `Papers.arxiv_2210_01341.IsControlBarrierFunction`,
     `Papers.arxiv_2210_01341.zero_le_iSup_cbcVal_iff`,
     `Papers.arxiv_2210_01341.exists_cbcVal_nonneg_iff_zero_le_iSup`.
-  - `\label{eq: QP_origin}`: `Papers.arxiv_2210_01341.IsBaselineCLFCBFQPFeasible`,
+  - Eq. (6): `Papers.arxiv_2210_01341.IsBaselineCLFCBFQPFeasible`,
     `Papers.arxiv_2210_01341.baselineCLFCBFQPObj`,
     `Papers.arxiv_2210_01341.IsBaselineCLFCBFQPOptimal`,
     `Papers.arxiv_2210_01341.isBaselineCLFCBFQPOptimal_def`,
@@ -132,19 +132,19 @@ Synthesis for Uncertain System Models via Distributionally Robust Optimization*
   `Papers.arxiv_2210_01341.uncertainSystemMatrix`, `Papers.arxiv_2210_01341.uncertainCBC`,
   `Papers.arxiv_2210_01341.uncertainCLC`.
 - `tex/Approach.tex`:
-  - `\label{eq: F_vectorization}`: `Papers.arxiv_2210_01341.perturbationVecMatrix`,
+  - Eq. (17): `Papers.arxiv_2210_01341.perturbationVecMatrix`,
     `Papers.arxiv_2210_01341.vec_uncertainSystemMatrix`.
-  - `\label{eq: cbc_kronecker}`:
+  - Eq. (18):
     `Papers.arxiv_2210_01341.gradRowMatrix`, `Papers.arxiv_2210_01341.kroneckerNomVec`,
     `Papers.arxiv_2210_01341.kroneckerPertMat`,
     `Papers.arxiv_2210_01341.uncertainCBC_eq_kronecker`,
     `Papers.arxiv_2210_01341.uncertainCLC_eq_kronecker`.
-  - `\label{eq: G_def}`: `Papers.arxiv_2210_01341.affineUncertainConstraint`,
+  - Eq. (20): `Papers.arxiv_2210_01341.affineUncertainConstraint`,
     `Papers.arxiv_2210_01341.dotProduct_mulVec_eq_transpose_mulVec_dotProduct`,
     `Papers.arxiv_2210_01341.neg_uncertainCBC_eq_affineUncertainConstraint`,
     `Papers.arxiv_2210_01341.uncertainCLC_sub_eq_affineUncertainConstraint`.
-  - `\label{eq: CBF_Convex_final}`, `\label{eq: CBF_Affine_Reformulation_final}` (lines 364–365,
-    602–603): `Papers.arxiv_2210_01341.socObjectiveIneq`,
+  - Eq. (21) and Eq. (26) (lines 364–365, 602–603):
+    `Papers.arxiv_2210_01341.socObjectiveIneq`,
     `Papers.arxiv_2210_01341.socObjectiveIneq_iff_norm_sq_le`,
     `Papers.arxiv_2210_01341.socObjectiveIneq_iff_mem_secondOrderCone`,
     `Papers.arxiv_2210_01341.socObjectiveIneq_iff_mem_rotatedSecondOrderCone`.
@@ -154,7 +154,7 @@ Synthesis for Uncertain System Models via Distributionally Robust Optimization*
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01341
 
@@ -167,6 +167,7 @@ section AugmentedControl
 
 /-- Augmented control vector `[1; u]` in `EuclideanSpace ℝ (Fin (m + 1))` associated with an
 unconstrained control input `u : EuclideanSpace ℝ (Fin m)`. -/
+@[expose]
 noncomputable def augmentedControl {m : ℕ} (u : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin (m + 1)) :=
   WithLp.toLp 2 (Fin.cons 1 (WithLp.ofLp u))
@@ -195,6 +196,7 @@ theorem augmentedControl_injective {m : ℕ} : Function.Injective (augmentedCont
 
 /-- Augmented control input hyperplane `{uBar : EuclideanSpace ℝ (Fin (m + 1)) | uBar 0 = 1}`
 representing `{1} × ℝ^m`. -/
+@[expose]
 def augmentedInputSet (m : ℕ) : Set (EuclideanSpace ℝ (Fin (m + 1))) := {uBar | uBar 0 = 1}
 theorem augmentedInputSet_def (m : ℕ) : augmentedInputSet m = {uBar | uBar 0 = 1} := rfl
 @[simp, grind =] theorem mem_augmentedInputSet_iff {m : ℕ} {uBar : EuclideanSpace ℝ (Fin (m + 1))} :
@@ -230,6 +232,7 @@ theorem augmentedInputSet_nonempty (m : ℕ) : (augmentedInputSet m).Nonempty :=
 
 /-- Augmented control-affine system matrix `F(x) = [f(x)  g(x)]` in
 `Matrix (Fin n) (Fin (m + 1)) ℝ`. -/
+@[expose]
 def systemMatrix {n m : ℕ} (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin m) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin (m + 1)) ℝ :=
@@ -279,6 +282,7 @@ section CertificatesAndBaselineQP
 
 /-- Lie derivative `ℒ_f J(x) = ⟨∇J(x), f(x)⟩` of a scalar function `J` along a vector field `f`
 on `EuclideanSpace ℝ (Fin n)`. -/
+@[expose]
 noncomputable def lieDerivVec {n : ℕ} (J : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   inner ℝ (gradient J x) (f x)
@@ -305,6 +309,7 @@ theorem lieDerivVec_eq_dotProduct {n : ℕ} (J : EuclideanSpace ℝ (Fin n) → 
 
 /-- Row vector `ℒ_g J(x) = ∇J(x)ᵀ g(x)` (indexed by `Fin m → ℝ`) of Lie derivatives of `J` along
 the columns of the control matrix `g(x)`. -/
+@[expose]
 noncomputable def lieDerivMat {n m : ℕ} (J : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin m) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Fin m → ℝ :=
@@ -331,6 +336,7 @@ theorem lieDerivMat_dotProduct {n m : ℕ} (J : EuclideanSpace ℝ (Fin n) → �
   rw [lieDerivMat_eq_vecMul, Matrix.dotProduct_mulVec]
 
 /-- Control Lyapunov condition value `CLC(x, uBar) = ∇V(x)ᵀ F(x) uBar + α_V(V(x))`. -/
+@[expose]
 noncomputable def clcVal {n m : ℕ} (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin m) ℝ) (V : EuclideanSpace ℝ (Fin n) → ℝ)
     (αV : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin n)) (uBar : EuclideanSpace ℝ (Fin (m + 1))) : ℝ :=
@@ -364,6 +370,7 @@ theorem clcVal_augmentedControl {n m : ℕ}
 
 /-- Positive definiteness of a scalar function `V : EuclideanSpace ℝ (Fin n) → ℝ`:
 `V 0 = 0` and `0 < V x` for all `x ≠ 0`. -/
+@[expose]
 def IsPositiveDefiniteFn {n : ℕ} (V : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   V 0 = 0 ∧ ∀ x, x ≠ 0 → 0 < V x
 theorem isPositiveDefiniteFn_def {n : ℕ} (V : EuclideanSpace ℝ (Fin n) → ℝ) :
@@ -391,6 +398,7 @@ end IsPositiveDefiniteFn
 differentiable, positive definite, and admitting a class-$\mathcal{K}$ comparison function `αV`
 such that the `EReal`-valued infimum of `Papers.arxiv_2210_01341.clcVal` over
 `Papers.arxiv_2210_01341.augmentedInputSet m` is nonpositive on `X \ {0}`. -/
+@[expose]
 def IsControlLyapunovFunction {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin m) ℝ)
@@ -491,6 +499,7 @@ theorem exists_clcVal_nonpos_iff_iInf_le_zero {n m : ℕ}
 
 /-- Safe set `{x : EuclideanSpace ℝ (Fin n) | 0 ≤ h x}` specified as the zero superlevel set of a
 barrier candidate `h`. -/
+@[expose]
 def cbfZeroSuperlevelSet {n : ℕ} (h : EuclideanSpace ℝ (Fin n) → ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) := {x | 0 ≤ h x}
 theorem cbfZeroSuperlevelSet_def {n : ℕ} (h : EuclideanSpace ℝ (Fin n) → ℝ) :
@@ -504,6 +513,7 @@ theorem isClosed_cbfZeroSuperlevelSet {n : ℕ} {h : EuclideanSpace ℝ (Fin n) 
   isClosed_le continuous_const hh
 
 /-- Control barrier condition value `CBC(x, uBar) = ∇h(x)ᵀ F(x) uBar + α_h(h(x))`. -/
+@[expose]
 noncomputable def cbcVal {n m : ℕ} (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin m) ℝ) (h : EuclideanSpace ℝ (Fin n) → ℝ)
     (αh : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin n)) (uBar : EuclideanSpace ℝ (Fin (m + 1))) : ℝ :=
@@ -542,6 +552,7 @@ theorem cbcVal_augmentedControl {n m : ℕ}
 differentiable and admitting an extended class-$\mathcal{K}_\infty$ function `αh` such that the
 `EReal`-valued supremum of `Papers.arxiv_2210_01341.cbcVal` over
 `Papers.arxiv_2210_01341.augmentedInputSet m` is nonnegative throughout `X`. -/
+@[expose]
 def IsControlBarrierFunction {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin m) ℝ)
@@ -635,6 +646,7 @@ theorem exists_cbcVal_nonneg_iff_zero_le_iSup {n m : ℕ}
 
 /-- Feasibility predicate for the baseline CLF-CBF-QP at state `x`:
 `uBar ∈ U`, `0 ≤ δ`, `clcVal f g V αV x uBar ≤ δ`, and `0 ≤ cbcVal f g h αh x uBar`. -/
+@[expose]
 def IsBaselineCLFCBFQPFeasible {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin m) ℝ)
@@ -663,6 +675,7 @@ theorem isBaselineCLFCBFQPFeasible_def {n m : ℕ}
       uBar ∈ U ∧ 0 ≤ δ ∧ clcVal f g V αV x uBar ≤ δ ∧ 0 ≤ cbcVal f g h αh x uBar := Iff.rfl
 
 /-- Objective `‖uBar - kBar‖ ^ 2 + lam * δ ^ 2` of the baseline CLF-CBF-QP. -/
+@[expose]
 noncomputable def baselineCLFCBFQPObj {m : ℕ} (kBar : EuclideanSpace ℝ (Fin (m + 1))) (lam : ℝ)
     (uBar : EuclideanSpace ℝ (Fin (m + 1))) (δ : ℝ) : ℝ :=
   ‖uBar - kBar‖ ^ 2 + lam * δ ^ 2
@@ -681,6 +694,7 @@ theorem baselineCLFCBFQPObj_nonneg {m : ℕ} (kBar : EuclideanSpace ℝ (Fin (m 
 
 /-- Global optimality predicate for the baseline CLF-CBF-QP at state `x`: `(uBar, δ)` is feasible
 and minimizes `Papers.arxiv_2210_01341.baselineCLFCBFQPObj kBar lam` over all feasible pairs. -/
+@[expose]
 def IsBaselineCLFCBFQPOptimal {n m : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin m) ℝ)
@@ -857,6 +871,7 @@ end CertificatesAndBaselineQP
 section UncertainKronecker
 
 /-- Uncertain control-affine system matrix `F(x, ξ) = Ftilde(x) + ∑ j, ξ_j W_j(x)`. -/
+@[expose]
 def uncertainSystemMatrix {n m k : ℕ}
     (Ftilde : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
     (W : Fin k → EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
@@ -882,6 +897,7 @@ theorem uncertainSystemMatrix_def {n m k : ℕ}
 
 /-- Uncertain control barrier condition
 `CBC(x, uBar, ξ) = ∇h(x)ᵀ F(x, ξ) uBar + α_h(h(x))`. -/
+@[expose]
 noncomputable def uncertainCBC {n m k : ℕ}
     (Ftilde : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
     (W : Fin k → EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
@@ -908,6 +924,7 @@ theorem uncertainCBC_def {n m k : ℕ}
 
 /-- Uncertain control Lyapunov condition
 `CLC(x, uBar, ξ) = ∇V(x)ᵀ F(x, ξ) uBar + α_V(V(x))`. -/
+@[expose]
 noncomputable def uncertainCLC {n m k : ℕ}
     (Ftilde : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
     (W : Fin k → EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
@@ -956,6 +973,7 @@ theorem uncertainCLC_systemMatrix_zero {n m k : ℕ}
 
 /-- Column-stacked perturbation matrix
 `W(x) = [vec(W_1(x)) ⋯ vec(W_k(x))]` in `Matrix (Fin (m + 1) × Fin n) (Fin k) ℝ`. -/
+@[expose]
 def perturbationVecMatrix {n m k : ℕ}
     (W : Fin k → EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin (m + 1) × Fin n) (Fin k) ℝ :=
@@ -980,6 +998,7 @@ theorem vec_uncertainSystemMatrix {n m k : ℕ}
   ext cr; simp [Matrix.mulVec, dotProduct, mul_comm]
 
 /-- `1 × n` gradient row matrix `[∇J(x)]ᵀ` in `Matrix (Fin 1) (Fin n) ℝ`. -/
+@[expose]
 noncomputable def gradRowMatrix {n : ℕ} (J : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin 1) (Fin n) ℝ :=
   Matrix.of fun _ i ↦ gradient J x i
@@ -990,6 +1009,7 @@ theorem gradRowMatrix_def {n : ℕ} (J : EuclideanSpace ℝ (Fin n) → ℝ)
     gradRowMatrix J x r i = gradient J x i := rfl
 
 /-- Nominal Kronecker coefficient vector `q_J(x) = (I_{m+1} ⊗ [∇J(x)]ᵀ) vec(Ftilde(x))`. -/
+@[expose]
 noncomputable def kroneckerNomVec {n m : ℕ} (J : EuclideanSpace ℝ (Fin n) → ℝ)
     (Ftilde : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Fin (m + 1) → ℝ :=
@@ -1009,6 +1029,7 @@ theorem kroneckerNomVec_def {n m : ℕ} (J : EuclideanSpace ℝ (Fin n) → ℝ)
         Matrix.vec (Ftilde x)) (c, 0) := rfl
 
 /-- Perturbation Kronecker coefficient matrix `R_J(x) = (I_{m+1} ⊗ [∇J(x)]ᵀ) W(x)`. -/
+@[expose]
 noncomputable def kroneckerPertMat {n m k : ℕ} (J : EuclideanSpace ℝ (Fin n) → ℝ)
     (W : Fin k → EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin (m + 1)) (Fin k) ℝ :=
@@ -1087,6 +1108,7 @@ theorem uncertainCLC_eq_kronecker {n m k : ℕ}
 
 /-- General bi-affine uncertain constraint function
 `G(uBar, ξ) = uBarᵀ qVec + uBarᵀ RMat ξ + offset`. -/
+@[expose]
 def affineUncertainConstraint {m k : ℕ} (qVec : Fin (m + 1) → ℝ)
     (RMat : Matrix (Fin (m + 1)) (Fin k) ℝ) (offset : ℝ)
     (uBar : EuclideanSpace ℝ (Fin (m + 1))) (ξ : Fin k → ℝ) : ℝ :=
@@ -1178,6 +1200,7 @@ section SOCObjective
 /-- Second-order cone epigraph inequality
 `√(‖2 • (uBar - kBar)‖ ^ 2 + (y - 1) ^ 2) ≤ y + 1` reformulating the quadratic objective bound
 `‖uBar - kBar‖ ^ 2 ≤ y`. -/
+@[expose]
 def socObjectiveIneq {m : ℕ} (kBar uBar : EuclideanSpace ℝ (Fin (m + 1))) (y : ℝ) : Prop :=
   Real.sqrt (‖(2 : ℝ) • (uBar - kBar)‖ ^ 2 + (y - 1) ^ 2) ≤ y + 1
 theorem socObjectiveIneq_def {m : ℕ} (kBar uBar : EuclideanSpace ℝ (Fin (m + 1))) (y : ℝ) :
@@ -1273,6 +1296,7 @@ private lemma gradient_one_sub_half_norm_sq {n : ℕ} (x : EuclideanSpace ℝ (F
   constructor <;> nlinarith [norm_nonneg h, sq_nonneg ‖h‖]
 
 /-- Coupled planar drift `f(x) = (-x₀, x₀)` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose]
 noncomputable def planarCoupledDrift (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-x 0, x 0]
 theorem planarCoupledDrift_def (x : EuclideanSpace ℝ (Fin 2)) :
@@ -1283,6 +1307,7 @@ theorem planarCoupledDrift_def (x : EuclideanSpace ℝ (Fin 2)) :
     planarCoupledDrift x 1 = x 0 := rfl
 
 /-- Unstable unactuated planar drift `f(x) = (x₀, 0)` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose]
 noncomputable def planarUnstableDrift (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x 0, 0]
 theorem planarUnstableDrift_def (x : EuclideanSpace ℝ (Fin 2)) :
@@ -1293,6 +1318,7 @@ theorem planarUnstableDrift_def (x : EuclideanSpace ℝ (Fin 2)) :
     planarUnstableDrift x 1 = 0 := rfl
 
 /-- Outward unactuated planar drift `f(x) = (2 x₀, 0)` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose]
 noncomputable def planarOutwardDrift (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![2 * x 0, 0]
 theorem planarOutwardDrift_def (x : EuclideanSpace ℝ (Fin 2)) :
@@ -1303,6 +1329,7 @@ theorem planarOutwardDrift_def (x : EuclideanSpace ℝ (Fin 2)) :
     planarOutwardDrift x 1 = 0 := rfl
 
 /-- Rank-1 planar input matrix actuating the second coordinate: `g(x) = [0; 1]`. -/
+@[expose]
 def planarSecondInputMat (_ : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 1) ℝ :=
   Matrix.of fun i _ ↦ if i = 0 then 0 else 1
 theorem planarSecondInputMat_def (x : EuclideanSpace ℝ (Fin 2)) :
@@ -1311,6 +1338,7 @@ theorem planarSecondInputMat_def (x : EuclideanSpace ℝ (Fin 2)) :
     (i : Fin 2) (j : Fin 1) : planarSecondInputMat x i j = if i = 0 then 0 else 1 := rfl
 
 /-- Planar quadratic energy `V(x) = (1 / 2) ‖x‖²` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose]
 noncomputable def planarQuadCLF (x : EuclideanSpace ℝ (Fin 2)) : ℝ := (1 / 2 : ℝ) * ‖x‖ ^ 2
 theorem planarQuadCLF_def (x : EuclideanSpace ℝ (Fin 2)) :
     planarQuadCLF x = (1 / 2 : ℝ) * ‖x‖ ^ 2 := rfl
@@ -1318,6 +1346,7 @@ theorem planarQuadCLF_def (x : EuclideanSpace ℝ (Fin 2)) :
     planarQuadCLF x = (1 / 2 : ℝ) * ‖x‖ ^ 2 := rfl
 
 /-- Planar disk barrier function `h(x) = 1 - (1 / 2) ‖x‖²` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose]
 noncomputable def planarDiskCBF (x : EuclideanSpace ℝ (Fin 2)) : ℝ := 1 - (1 / 2 : ℝ) * ‖x‖ ^ 2
 theorem planarDiskCBF_def (x : EuclideanSpace ℝ (Fin 2)) :
     planarDiskCBF x = 1 - (1 / 2 : ℝ) * ‖x‖ ^ 2 := rfl

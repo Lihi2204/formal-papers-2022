@@ -24,6 +24,8 @@ genuine source discrepancies in *Characteristic properties of $\sigma$-A-nuclei 
 (`arXiv:2205.00234`).
 
 ## Main declarations
+- `zmod4_groupoid_witness`: non-quasigroup groupoid `(ZMod 4, *)` witness showing
+  `groupoidIsotope` and `groupoidAutotopySubgroup` are non-trivial outside `Quasigroup`.
 - `zmod5AddMul2`, `zmod5AddMul3`, `ZMod5TQuasigroup`, `zmod5Quasigroup`, `zmod5Mul2RPerm`:
   canonical non-associative, non-commutative, identity-free T-quasigroup `x * y = 2x + 3y` on
   `ZMod 5` (`PaperLib.Algebra.TQuasigroup.Basic`), which is WIP with respect to the
@@ -47,14 +49,15 @@ genuine source discrepancies in *Characteristic properties of $\sigma$-A-nuclei 
 
 ## Source correspondence
 `main.tex` (`arXiv:2205.00234`):
+- Definition 2 (lines 139–149): `zmod4_groupoid_witness`.
 - Lines 92–93: `erratum_lines_92_93_parastrophe_swap`.
 - Equation (1), line 142: `erratum_line_142_eq1_left_vs_right`.
 - Equation (2), line 162: `erratum_line_162_isostrophe_eq2_false`.
 - Line 198: `erratum_line_198_inv_third_coord_typo`.
 - Line 281: `erratum_line_281_trivial_comp_when_empty`.
-- Remark 1 (, line 285): `erratum_line_285_remark1_inv_formula`.
-- Table 4 (, lines 589, 591): `erratum_lines_589_591_table4`.
-- Theorem 4 (, lines 669, 680, 690): `erratum_theorem4_forward_false`.
+- Remark 1 (line 285): `erratum_line_285_remark1_inv_formula`.
+- Table 4 (lines 589, 591): `erratum_lines_589_591_table4`.
+- Theorem 4 (lines 669, 680, 690): `erratum_theorem4_forward_false`.
 - Corollary (lines 799–801): `erratum_corollary_not_subgroup_and_cross_u`.
 - Line 1072: `erratum_line_1072_wip_not_j1j_inverse`.
 -/
@@ -550,6 +553,41 @@ theorem fin4AsymQuasigroup_parastrophe_perm12_perm13_right_comp_nonempty :
 
 end Fin4Witness
 
+/-! ### Non-Quasigroup Groupoid Witness for Definition 2 (`[Mul Q]`) -/
+
+section GroupoidWitness
+
+/-- The negation permutation `x ↦ -x` on `ZMod 4`. -/
+def zmod4NegRPerm : RPerm (ZMod 4) :=
+  MulOpposite.op (Equiv.neg (ZMod 4))
+
+private theorem zmod4NegRPerm_apply (x : ZMod 4) : zmod4NegRPerm.unop x = -x := (rfl)
+
+/-- Non-quasigroup groupoid `(ZMod 4, *)` witness for Definition 2 (`[Mul Q]`): `(ZMod 4, *)`
+does not have bijective left translations, yet admits a non-trivial autotopy
+`(-id, -id, id) ∈ groupoidAutotopySubgroup` and a genuinely distinct isotope
+`groupoidIsotope (triple3 zmod4NegRPerm 1 1)`. -/
+theorem zmod4_groupoid_witness :
+    ¬ Function.Bijective (fun x : ZMod 4 ↦ (0 : ZMod 4) * x) ∧
+      let R := triple3 zmod4NegRPerm zmod4NegRPerm 1
+      R ∈ groupoidAutotopySubgroup (Q := ZMod 4) ∧ R ≠ 1 ∧
+      @Mul.mul (ZMod 4) (groupoidIsotope (triple3 zmod4NegRPerm 1 1)) 1 1 ≠ (1 : ZMod 4) * 1 := by
+  refine ⟨fun hbij ↦ ?_, ?_, ?_, ?_⟩
+  · have h01 : (0 : ZMod 4) = 1 := hbij.1 (by decide : (0 : ZMod 4) * 0 = 0 * 1)
+    revert h01; decide
+  · rw [mem_groupoidAutotopySubgroup_iff]
+    intro x y
+    simp only [triple3_0, triple3_1, triple3_2, zmod4NegRPerm_apply, rperm_one_unop_apply,
+      neg_mul_neg]
+  · intro h
+    have h0 := congrArg (fun (T : Fin 3 → RPerm (ZMod 4)) ↦ (T 0).unop 1) h
+    simp only [triple3_0, zmod4NegRPerm_apply, Pi.one_apply, rperm_one_unop_apply] at h0
+    revert h0; decide
+  · simp only [groupoidIsotope_mul, triple3_0, triple3_1, triple3_2, rperm_one_unop_apply]
+    decide
+
+end GroupoidWitness
+
 /-! ### Formal Counterexamples for Source Discrepancies -/
 
 section SourceErrata
@@ -756,7 +794,7 @@ theorem erratum_line_281_trivial_comp_when_empty :
     fin4AsymQuasigroup_sigmaANucleus_perm12_left_eq_empty]
   exact Set.empty_ne_singleton 1
 
-/-- Remark 1 (, line 285): omits inverses and uses `\sigma^{-1}` instead of `\sigma`
+/-- Remark 1 (line 285): omits inverses and uses `\sigma^{-1}` instead of `\sigma`
 when indexing `\alpha`. -/
 theorem erratum_line_285_remark1_inv_formula :
     ∃ θ ∈ sigmaANucleus zmod5Quasigroup perm123 .left,
@@ -771,7 +809,7 @@ theorem erratum_line_285_remark1_inv_formula :
   revert h1
   decide
 
-/-- Table 4 (, lines 589 and 591): printed $N_l^A$ RHS fails on `(Fin 3, +)` even
+/-- Table 4 (lines 589 and 591): printed $N_l^A$ RHS fails on `(Fin 3, +)` even
 though both LHS $\sigma$-A-nucleus factors are nonempty. -/
 theorem erratum_lines_589_591_table4 :
     (sigmaANucleus fin3AddQuasigroup perm12 .left).Nonempty ∧
@@ -787,7 +825,7 @@ theorem erratum_lines_589_591_table4 :
    table4_printed_line589_counterexample,
    table4_printed_line591_counterexample⟩
 
-/-- Theorem 4 (, lines 669, 680, 690): the forward implication `⇒` of each
+/-- Theorem 4 (lines 669, 680, 690): the forward implication `⇒` of each
 `↔` fails when `θ.triple (σ⁻¹ u.fixedIdx) = θ.triple u.fixedIdx`. -/
 theorem erratum_theorem4_forward_false :
     let θ : Isostrophism (Fin 3) := 1

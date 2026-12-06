@@ -63,7 +63,8 @@ theorem mem_fttBranchRows_iff {n : ℕ} (T : FullyTieredTree n) (hn : 0 < n)
     {u r : Fin n} :
     r ∈ fttBranchRows T hn u ↔
       ∃ x ∈ branchVerts T.graph Finset.univ ⟨0, hn⟩ u, (T.tier x).rev = r := by
-  simp [fttBranchRows]
+  change r ∈ (branchVerts T.graph Finset.univ ⟨0, hn⟩ u).image (fun x ↦ (T.tier x).rev) ↔ _
+  exact Finset.mem_image
 
 theorem card_fttBranchRows_eq {n : ℕ} (T : FullyTieredTree n) (hn : 0 < n)
     (u : Fin n) :
@@ -107,12 +108,12 @@ noncomputable def fttBranchMinRow {n : ℕ} (T : FullyTieredTree n) (hn : 0 < n)
 theorem fttBranchMinRow_mem {n : ℕ} (T : FullyTieredTree n) (hn : 0 < n)
     {u : Fin n} (hu : T.graph.Adj ⟨0, hn⟩ u) :
     fttBranchMinRow T hn hu ∈ fttBranchRows T hn u :=
-  Finset.min'_mem _ _
+  Finset.min'_mem (fttBranchRows T hn u) _
 
 theorem fttBranchMinRow_le {n : ℕ} (T : FullyTieredTree n) (hn : 0 < n)
     {u r : Fin n} (hu : T.graph.Adj ⟨0, hn⟩ u) (hr : r ∈ fttBranchRows T hn u) :
     fttBranchMinRow T hn hu ≤ r :=
-  Finset.min'_le _ r hr
+  Finset.min'_le (fttBranchRows T hn u) r hr
 
 theorem fttBranchMinRow_lt_rev_zero {n : ℕ} (T : FullyTieredTree n) (hn : 0 < n)
     {u : Fin n} (hu : T.graph.Adj ⟨0, hn⟩ u) :
@@ -173,8 +174,10 @@ theorem fttFlattenBranch_graph {n : ℕ} (T : FullyTieredTree n)
     (fttFlattenBranch T hn hu).graph.Adj a b ↔
       T.graph.Adj
         (((branchVerts T.graph Finset.univ ⟨0, hn⟩ u).orderIsoOfFin rfl) a).1
-        (((branchVerts T.graph Finset.univ ⟨0, hn⟩ u).orderIsoOfFin rfl) b).1 :=
-  Iff.rfl
+        (((branchVerts T.graph Finset.univ ⟨0, hn⟩ u).orderIsoOfFin rfl) b).1 := by
+  let _ := T.graph
+  rw [fttFlattenBranch]
+  exact Iff.rfl
 
 theorem fttFlattenBranch_tier_apply {n : ℕ} (T : FullyTieredTree n)
     (hn : 0 < n) {u : Fin n} (hu : T.graph.Adj ⟨0, hn⟩ u)
@@ -186,6 +189,7 @@ theorem fttFlattenBranch_tier_apply {n : ℕ} (T : FullyTieredTree n)
           (mem_fttBranchRows_iff T hn).mpr
             ⟨_, (((branchVerts T.graph Finset.univ ⟨0, hn⟩ u).orderIsoOfFin rfl) b).2,
               rfl⟩⟩).rev := by
+  let _ := T.tier
   dsimp only [fttFlattenBranch]
   rw [Equiv.ofBijective_apply]
 

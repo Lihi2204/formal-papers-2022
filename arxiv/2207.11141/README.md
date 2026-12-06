@@ -21,7 +21,7 @@ Lean 4 (`v4.36.0`) formalization of:
 
 - **Source version**: The staged source is pinned to `arXiv:2207.11141v2` (`main.tex`, 1,444 compiled lines). In `v2`, `main.tex` is self-contained and compiles Sections 1–7, Appendix A, and Appendix B directly; `introduction_new.tex`, `app-norm-estimate-strategies.tex`, and `customcommands.tex` in the source directory are uncompiled legacy files omitted from `main.tex`.
 - **Formalized mathematical scope**:
-  - **Section 2 & Section 5.3 (`main.tex` , , lines 210–413, 1060–1104)**:
+  - **Section 2 & Section 5.3 (`main.tex`, Sections 2.1–2.4 and 5.3, lines 210–413, 1060–1104)**:
     Orientation-preserving diffeomorphism groups $\mathrm{Diff}^+([0, 1])$ and
     $\mathrm{Diff}^+([0, 1]^2)$ (including automatic boundary and interior invariance on
     $[0, 1]^2$), curve and surface immersion pre-shape spaces (modeling eq. (2.5), where
@@ -32,24 +32,31 @@ Lean 4 (`v4.36.0`) formalization of:
     pseudometrics and matching optimization energies, SRVT inversion, SRVT geodesic interpolation
     (including an explicit intended-domain non-vacuity witness for $\tau \in [0, 1]$), and direct /
     reparametrized convex shape interpolation.
-  - **Section 3.1 (`main.tex` , lines 428–546)**: Boundary-fixing
+  - **Section 3.1 (`main.tex`, lines 428–546)**: Boundary-fixing
     diffeomorphisms $\mathrm{Diff}_\partial(\Omega)$ on arbitrary nonempty compact convex subsets
     $\Omega \subseteq E$ with dense interior in a Banach space $E$ (simultaneously covering every
     norm on $\mathbb{R}^d$), the global open-embedding displacement chart
     $\kappa(\varphi) = \varphi - \mathrm{id}_\Omega$ onto its open image in
-    $C^\infty_\partial(\Omega, E)$, equivalence of $\mathrm{Lip}(f) < 1$ and
-    $\|f\|_{\infty,\mathrm{op}} < 1$ defining $\mathcal{U}_1$, the 1D $f' > -1$ interval criterion
-    (Example 3.0.1), Lemma 3.1 perturbation of identity
+    $C^\infty_\partial(\Omega, E)$, the full Michal–Bastiani Fréchet manifold and Fréchet Lie group
+    structure on $\mathrm{Diff}_\partial(\Omega)$ modeled on the infinite-dimensional closed Fréchet
+    subspace $C^\infty_\partial(\Omega, E)$ (Section 3.1, lines 434–449), equivalence of
+    $\mathrm{Lip}(f) < 1$ and $\|f\|_{\infty,\mathrm{op}} < 1$ defining $\mathcal{U}_1$, the 1D
+    $f' > -1$ interval criterion (Example 3.0.1), Lemma 3.1 perturbation of identity
     ($\mathcal{U}_1 \subseteq \kappa(\mathrm{Diff}_\partial(\Omega))$), its $C^\ell$ generalization
-    (Remark 3.2), generation of the identity component of $\mathrm{Diff}_\partial(\Omega)$ by
-    finite compositions from $\kappa^{-1}(\mathcal{U}_1)$, and the canonical group isomorphism
+    (Remark 3.2, lines 543–545), generation of the identity component of $\mathrm{Diff}_\partial(\Omega)$ by finite compositions
+    from $\kappa^{-1}(\mathcal{U}_1)$, and the canonical group isomorphism
     $\mathrm{Diff}_\partial([0, 1]) \cong \mathrm{Diff}^+([0, 1])$.
-  - **Section 3.2 (`main.tex` , lines 549–635)**: Stratified
+  - **Section 3.2 (`main.tex`, lines 549–635)**: Stratified
     (boundary-tangent) vector fields $C^\infty_{\mathrm{str}}([0, 1]^d, \mathbb{R}^d)$ on cubes,
     Lemma 3.3 openness and topological embedding of $\kappa : \mathrm{Diff}([0, 1]^d)_0 \to
-    C^\infty_{\mathrm{str}}([0, 1]^d, \mathbb{R}^d)$ together with submanifold slice
-    compatibility for $\mathrm{Diff}_\partial([0, 1]^d)$, Proposition 3.4 perturbation of identity on
-    the cube ($\mathcal{V}_1 \subseteq \kappa(\mathrm{Diff}([0, 1]^d)_0)$), and generation of
+    C^\infty_{\mathrm{str}}([0, 1]^d, \mathbb{R}^d)$, full Michal–Bastiani Fréchet manifold and
+    Fréchet Lie group structures on $\mathrm{Diff}([0, 1]^d)_0$ and $\mathrm{Diff}([0, 1]^d)$
+    (via the left-coset atlas) together with smooth Lie-subgroup inclusions
+    $\mathrm{Diff}([0, 1]^d)_0 \hookrightarrow \mathrm{Diff}([0, 1]^d)$ and
+    $\mathrm{Diff}_\partial([0, 1]^d) \hookrightarrow \mathrm{Diff}([0, 1]^d)$ and submanifold
+    slice compatibility, explicit infinite-dimensionality witnesses for the model Fréchet spaces,
+    Proposition 3.4 perturbation of identity on the cube
+    ($\mathcal{V}_1 \subseteq \kappa(\mathrm{Diff}([0, 1]^d)_0)$), and generation of
     $\mathrm{Diff}([0, 1]^d)_0$ by $\kappa^{-1}(\mathcal{V}_1)$. For the inclusion diagram on
     lines 598–607 (cf. Footnote 1, line 625), `CubeDiffeos.lean` proves for $d = 1$ the exact
     equalities $\mathcal{U}_1 = \mathcal{V}_1$ and
@@ -63,7 +70,7 @@ Lean 4 (`v4.36.0`) formalization of:
     $\kappa(\mathrm{Diff}([0, 1]^d)_0) \subset C^\infty_{\mathrm{str}}([0, 1]^d, \mathbb{R}^d)
     \subset C^\infty([0, 1]^d, \mathbb{R}^d)$, and
     $\kappa(\mathrm{Diff}_\partial([0, 1]^d)) \subset \kappa(\mathrm{Diff}([0, 1]^d))$.
-  - **Section 4 & Appendix A (`main.tex` , , lines 636–920, 1201–1376)**:
+  - **Section 4 & Appendix A (`main.tex`, Section 4 and Appendix A, lines 636–920, 1201–1376)**:
     Quantitative $C^k$-norm estimates for $L$-fold compositions
     $((\mathrm{id}_\Omega + f_L) \circ \cdots \circ (\mathrm{id}_\Omega + f_1)) - \mathrm{id}_\Omega$
     (Proposition 4.1), exact recursion, partition formulas, monotonicity, and $1 \le k \le 10$
@@ -71,7 +78,7 @@ Lean 4 (`v4.36.0`) formalization of:
     extension (Remark 4.3), unconditional $C^0$ and Lipschitz chains for $k \in \{0, 1\}$ (Remark
     4.4), the unit-cube $\mathrm{Diff}([0, 1]^d)_0$ version (Remark 4.5), and the Appendix A
     local $\mu$-convexity seminorm characterization (Remark A.1).
-  - **Section 5, Section 6.1 & Appendix B (`main.tex` , , , lines 965–1131, 1378–1418)**:
+  - **Section 5, Section 6.1 & Appendix B (`main.tex`, Sections 5.1–5.3, 6.1, and Appendix B, lines 965–1131, 1378–1418)**:
     Discrete curve and surface MSE loss functionals, truncated 1D sine and 2D tensor-product
     Fourier bases (dimension $M = 2(2N^2 + N)$), exact spectral/Frobenius Jacobian norms, feasible
     weight polytopes $\mathcal{W}^\varepsilon$, radial scaling projections $\pi$, end-to-end proofs
@@ -79,39 +86,46 @@ Lean 4 (`v4.36.0`) formalization of:
     $\mathrm{Diff}^+([0, 1])$ and $\mathrm{Diff}^+([0, 1]^2)$ with quantitative $C^k$ bounds, the
     Section 6.1 Lissajous test curve and endpoint-normalized test diffeomorphism, and Appendix B
     unit norm-sum rescaling and grid derivative estimators.
+- **Verification**: All theorems across every module are proved `sorry`-free under standard Lean
+  axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Out-of-scope empirical/computational material**: Heuristic infinite-dimensional Riemannian
   gradient descent motivation (`main.tex` §2.3, lines 325–380), BFGS / PyTorch optimization prose
   (`main.tex` §5.4, lines 1105–1109), and empirical numerical convergence experiments, MNIST image
   plots, and Monte Carlo norm-ratio sampling (`main.tex` §6.1–6.3, lines 1123–1183, and the
   random-sampling protocol of Appendix B, lines 1400–1405) are outside scope.
 - **Reusable foundations**: General locally convex theory of $C^m$/$C^\infty$ maps on compact convex
-  bodies, self-diffeomorphism groups, and Faà di Bruno / Schröder fourth-problem foundations live in
+  bodies, self-diffeomorphism groups, Michal–Bastiani Fréchet manifolds / Lie groups, and Faà di
+  Bruno / Schröder fourth-problem foundations live in
   `PaperLib.Analysis.Calculus.CompactSmoothMap.Basic`,
-  `PaperLib.Analysis.Calculus.CompactSmoothMap.Diffeomorph`, and
+  `PaperLib.Analysis.Calculus.CompactSmoothMap.Diffeomorph`,
+  `PaperLib.Analysis.Calculus.BastianiCalculus`,
+  `PaperLib.Geometry.Lie.FrechetManifold`, and
   `PaperLib.Combinatorics.Enumerative.SchroderFourth`.
 
 ## Module Mapping
 
 | Module | Source Sections (`main.tex`) | Summary |
 | :--- | :--- | :--- |
-| `Papers/arxiv_2207_11141.lean` | All | Top-level re-export umbrella for all 17 modules. |
 | `Papers/arxiv_2207_11141/Defs.lean` | §2.1 (lines 212–238) | Unit interval `[0, 1]`, orientation-preserving curve diffeomorphisms `CurveDiffPlus`, smooth curve immersions `CurveImmersion`, and curve shape orbit setoid `CurveShapeSpace`. |
 | `Papers/arxiv_2207_11141/SurfaceImmersion.lean` | §2.1 (lines 264–312) | Unit square `[0, 1]^2`, partial derivatives, surface cross product, area factor, unit normal, Jacobian determinant, `SurfaceDiffPlus`, `SurfaceImmersion`, and `SurfaceShapeSpace`. |
 | `Papers/arxiv_2207_11141/CurveShapeSpace.lean` | §2.1–2.2 (lines 234–324) | Curve SRVT and `Q`-transform, 1D `L^2` distance and Minkowski inequality, exact reparametrization invariance, curve energies, quotient pseudometrics, and infimum characterizations. |
 | `Papers/arxiv_2207_11141/SurfaceShapeSpace.lean` | §2.1–2.2 (lines 264–324) | Product surface diffeomorphisms, boundary/interior invariance of `SurfaceDiffPlus`, SRNF (including translation non-invertibility) and surface `Q`-transform, 2D `L^2` invariance, quotient pseudometrics, and paraboloid/bump witnesses. |
 | `Papers/arxiv_2207_11141/CurveBasis.lean` | §5.1–5.2 (lines 991–1017, 1056); App. B (lines 1407–1418) | Abstract weighted feasible polytopes and radial scaling projections, 1D sine basis, exact derivative norm `1`, `curveFeasibleSet`, `curveProject`, and Appendix B unit norm-sum rescaling. |
 | `Papers/arxiv_2207_11141/SurfaceBasis.lean` | §5.2 (lines 1026–1058) | `SurfaceBasisIndex` of size `2(2N^2 + N)`, 2D tensor-product Fourier surface basis, boundary tangency, rank-one spectral = Frobenius norm, and exact Jacobian suprema `1` and `max(1/l, 2/k)`. |
-| `Papers/arxiv_2207_11141/BoundaryPerturbation.lean` | §3.1 (, lines 428–546) | Compact convex dense-interior bodies, openness and open-embedding of global chart `κ` on `Diff_∂(Ω)`, Lemma 3.1 perturbation of identity, Remark 3.2 `C^ℓ` extension, and Example 3.0.1 1D `f' > -1` characterization. |
+| `Papers/arxiv_2207_11141/BoundaryPerturbation.lean` | §3.1 (lines 428–546) | Compact convex dense-interior bodies, openness and open-embedding of global chart `κ` on `Diff_∂(Ω)`, Lemma 3.1 perturbation of identity, Remark 3.2 `C^ℓ` extension, and Example 3.0.1 1D `f' > -1` characterization. |
 | `Papers/arxiv_2207_11141/CompositionOperators.lean` | §4 (lines 712–918) | Exponential and operator perturbation chains, `compPerturb` and `compPerturbFin`, global chart `κ` product formulas, Lipschitz constants, and unconditional `C^0`/`C^1` bounds. |
-| `Papers/arxiv_2207_11141/IteratedComposition.lean` | §4, App. A (, lines 642–706, 796–809, 1202–1336) | Within-set Faà di Bruno formula on `UniqueDiffOn` sets and Appendix A binary / `L`-fold higher-order derivative estimates for `k >= 2`. |
+| `Papers/arxiv_2207_11141/IteratedComposition.lean` | §4, App. A (lines 642–706, 796–809, 1202–1336) | Within-set Faà di Bruno formula on `UniqueDiffOn` sets and Appendix A binary / `L`-fold higher-order derivative estimates for `k >= 2`. |
 | `Papers/arxiv_2207_11141/BoundaryDiffeos.lean` | §2.1, §2.4, §3.1, §5.1 (lines 218–263, 388–403, 419, 625, 991–1017) | Identity-component generation of `Diff_∂(Ω)` by `κ⁻¹(U₁)`, group isomorphism `Diff_∂([0, 1]) ≃* Diff⁺([0, 1])`, deep projected 1D curve networks in `CurveDiffPlus`, and 2D unit-disk swirl witness. |
-| `Papers/arxiv_2207_11141/SurfaceProjection.lean` | §5.2 (, lines 1044–1058) | Sharp surface basis Lipschitz constants `surfaceBasisLip`, eq. (5.9) counterexamples (`η₁,₁`, `φ₁,₁`, and projection failure), and sharp projected surface residual Lipschitz bounds. |
-| `Papers/arxiv_2207_11141/CubeStratified.lean` | §3.2 (, lines 549–593) | Cube geometry `[0, 1]^d` under arbitrary norm equivalence, boundary facets, stratified vector fields `C^∞_str`, cube unit-Lipschitz neighborhood `V₁`, and Proposition 3.4 perturbation of identity. |
-| `Papers/arxiv_2207_11141/CubeChart.lean` | §3.2 (, lines 559–593) | Facet invariance across `Diff([0, 1]^d)_0`, Lemma 3.3 open-embedding global chart `κ` on `Diff([0, 1]^d)_0`, and boundary-fixing submanifold slice compatibility. |
+| `Papers/arxiv_2207_11141/SurfaceProjection.lean` | §5.2 (lines 1044–1058) | Sharp surface basis Lipschitz constants `surfaceBasisLip`, eq. (5.9) counterexamples (`η₁,₁`, `φ₁,₁`, and projection failure), and sharp projected surface residual Lipschitz bounds. |
+| `Papers/arxiv_2207_11141/CubeStratified.lean` | §3.2 (lines 549–593) | Cube geometry `[0, 1]^d` under arbitrary norm equivalence, boundary facets, stratified vector fields `C^∞_str`, cube unit-Lipschitz neighborhood `V₁`, and Proposition 3.4 perturbation of identity. |
+| `Papers/arxiv_2207_11141/CubeChart.lean` | §3.2 (lines 559–593) | Facet invariance across `Diff([0, 1]^d)_0`, Lemma 3.3 open-embedding global chart `κ` on `Diff([0, 1]^d)_0`, and boundary-fixing submanifold slice compatibility. |
 | `Papers/arxiv_2207_11141/CurveInterpolation.lean` | §5.3, §6.1 (lines 1060–1084, 1112–1131) | Exact SRVT inversion `R⁻¹`, curve SRVT geodesics (with intended-domain non-vacuity witness), direct and reparametrized convex curve interpolation, Lissajous curve, and Section 6.1 analytic test diffeomorphism with endpoint discrepancy repair. |
 | `Papers/arxiv_2207_11141/MultipleComposition.lean` | §4, App. A, App. B (lines 636–750, 1337–1418) | Proposition 4.1 `C^k` composition bounds, Schröder constants `M_k` decreasing-tuple and `1..10` table, Remarks 4.3–4.5, Remark A.1 explicit local `μ`-convexity, and Appendix B ratio and rescaled curve bounds. |
 | `Papers/arxiv_2207_11141/CubeDiffeos.lean` | §3.2, §5.2 (lines 598–633, 1026–1058) | Full cube inclusion diagram for `d = 1` and `d >= 2` (Footnote 1), connected-component generation by `κ⁻¹(V₁)`, `jacDet > 0` bridge to `SurfaceDiffPlus`, deep 2D projected surface residual networks, and `η₁,₁` boundary-moving witness. |
 | `Papers/arxiv_2207_11141/ShapeOptimization.lean` | §2.2, §4, §5.1–5.3, App. B (lines 317–324, 985–1084, 1384–1418) | Antipodal SRVT non-convexity, discrete curve and surface MSE losses, convex surface shape interpolation, end-to-end deep neural-network `C^k` bounds, and Appendix B `CurveDiffPlus` witness. |
+| `Papers/arxiv_2207_11141/BastianiSmoothOps.lean` | §3.1–3.2 (lines 432–449, 551–564) | Locally convex / Fréchet topologies on `CompactSmoothMap`, `boundaryVanishingSubmodule`, and `cubeStratifiedSmooth`; joint continuity and Bastiani $C^\infty$ smoothness of composition $(f, g) \mapsto f \circ (\mathrm{id}_\Omega + g)$ on open submodules. |
+| `Papers/arxiv_2207_11141/BastianiLieGroup.lean` | §3.1 (lines 432–449) | Bastiani $C^\infty$ inversion in displacement coordinates and `FrechetLie.IsSmoothFrechetManifold` / `FrechetLie.IsFrechetLieGroup` instances on `Diff_∂(Ω)`. |
+| `Papers/arxiv_2207_11141/BastianiCubeLieGroup.lean` | §3.1–3.2, Lemma 3.3 (lines 438–443, 551–564) | `FrechetLie.IsSmoothFrechetManifold` / `FrechetLie.IsFrechetLieGroup` instances on `Diff([0, 1]^d)_0` and `Diff([0, 1]^d)`, Lemma 3.3 smooth subgroup inclusions (`FrechetLie.IsSmooth`), and infinite-dimensionality witnesses for the model Fréchet spaces. |
 
 ## Formalization Notes
 
@@ -122,7 +136,7 @@ documented below remain present in `arXiv:2207.11141v2`.
 
 ---
 
-### 1. Jacobian Frobenius / Lipschitz Constants for the 2D Surface Basis Fields (`arXiv:2207.11141v2`, `main.tex`, , lines 1050–1052)
+### 1. Jacobian Frobenius / Lipschitz Constants for the 2D Surface Basis Fields (`arXiv:2207.11141v2`, `main.tex`, eq. (5.9), lines 1050–1052)
 
 1. **Compiled source location (`arXiv:2207.11141v2`, `main.tex`, lines 1028–1035 and 1044–1058)**:
    For the first-component basis vector fields on $\Omega = [0, 1]^2$,
@@ -184,7 +198,7 @@ documented below remain present in `arXiv:2207.11141v2`.
 
 ---
 
-### 2. Endpoint Normalization of the Analytic Test Diffeomorphism (`arXiv:2207.11141v2`, `main.tex`, , lines 1115–1121)
+### 2. Endpoint Normalization of the Analytic Test Diffeomorphism (`arXiv:2207.11141v2`, `main.tex`, eq. (6.1), lines 1115–1121)
 
 1. **Compiled source location (`arXiv:2207.11141v2`, `main.tex`, lines 1115–1121, eq. (6.1))**:
    As an analytical curve-reparametrization test example on $\Omega = [0, 1]$, line 1118 specifies

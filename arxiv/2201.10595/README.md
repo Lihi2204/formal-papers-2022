@@ -24,20 +24,23 @@ landscape and gradient-descent local-minimum escape mechanism illustrated in Fig
 
 ## Module Overview & Main Formalized Results
 
-- **`Papers/arxiv_2201_10595/Umbrella.lean`**: Public root umbrella re-exporting all paper modules under
-  `namespace Papers.arxiv_2201_10595`.
 - **`Papers/arxiv_2201_10595/Defs.lean`** (`main.tex:61–94, 164–165`):
   - Complex oscillator representation `complexOscillator a θ = a exp(i θ)`, optical-optimizer
     Hamiltonian `generalComplexHamiltonian` (`Eq. (1)`), classical Ising
     Hamiltonian `isingHamiltonian`, and classical XY Hamiltonian `xyHamiltonian`, proving exact
     reductions `generalComplexHamiltonian_eq_isingHamiltonian` (`θ_i ∈ {0, π}`, `a_i = 1`) and
     `generalComplexHamiltonian_eq_xyHamiltonian` (`a_i = 1`).
-  - Gain-dissipative Coherent Ising Machine (`cimVectorField`, `Eq. (2)`),
-    polariton / degenerate laser (`polaritonVectorField`, `Eq. (3)`), and
-    continuous Hopfield (`Eq. (4)`) dynamics, proving exact `HasDerivAt`
-    Lyapunov energy dissipation `hasDerivAt_cimPotential_along_flow` (`dV/dt = -2 ∑ ‖ψ'_i‖² ≤ 0`),
-    polariton-to-CIM specialization (`polaritonVectorField_zero_selfInteraction`), and
-    `hasDerivAt_hopfield_gradient_descent`.
+  - Gain-dissipative Coherent Ising Machine (`cimVectorField`, `cimVectorFieldAt`, `Eq. (2)`),
+    polariton / degenerate laser (`polaritonVectorField`, `polaritonVectorFieldAt`, `Eq. (3)`),
+    and continuous Hopfield (`Eq. (4)`) dynamics with both constant parameters and time-dependent
+    annealing schedules `γ(t), h(t), l(t)`, proving exact `HasDerivAt` Lyapunov energy dissipation
+    (`hasDerivAt_cimPotential_along_flow`, `hasDerivAt_cimPotentialAt_along_flow`),
+    polariton-to-CIM specializations (`polaritonVectorField_zero_selfInteraction`,
+    `polaritonVectorFieldAt_zero_selfInteraction`), explicit Hopfield projections and Hamiltonians
+    (`hopfieldSgn`, `hopfieldTanh`, `hopfieldTanhInv`, `hopfieldHamiltonian`,
+    `hopfieldHamiltonianAt`, `hopfieldVectorField`, `hopfieldVectorFieldAt`), Eq. (4) Hopfield
+    gradient-descent energy dissipation (`hasDerivAt_hopfieldHamiltonian_along_flow`,
+    `hasDerivAt_hopfieldHamiltonian_tanh_along_flow`), and `hasDerivAt_hopfield_gradient_descent`.
   - CFH basis kernels `cfhPhaseKernel` (`φ_k`) and `cfhPairKernel` (`Φ_k`, `Eq. (5)`),
     proving the trigonometric quotient `sin²(k θ / 2) / sin²(θ / 2)`, discrete root locus, algebraic
     Ising universality via `Φ_2` and `π`-phase shifts (`isingHamiltonian_eq_cfhPairKernel_two`), and
@@ -54,12 +57,18 @@ landscape and gradient-descent local-minimum escape mechanism illustrated in Fig
     `\widetilde{H_{GC}} = 0` (`10` oscillators vs. `30` Ising spins) and proves strictly positive
     CFH energy across the entire unit torus for `k = 2`.
 - **`Papers/arxiv_2201_10595/TravellingSalesman.lean`** (`main.tex:117–129`, `Eqs. (6)–(7)`):
-  - Ising TSP tour evaluation (`isingTSPHamiltonian_tourIsingSpins`) and bijective discrete-phase
-    CFH TSP tour evaluation (`cfhTSPHamiltonian_bijective_tour_eq`).
+  - Ising TSP tour evaluation (`isingTSPHamiltonian_tourIsingSpins`), nonnegativity
+    (`isingTSPHamiltonian_nonneg`), and penalty dominance `isingTSPHamiltonian_gt_tour_of_not_tour`
+    (`A > N * \bar{w}`), plus bijective discrete-phase CFH TSP tour evaluation
+    (`cfhTSPHamiltonian_bijective_tour_eq`).
   - Unconstrained constant-phase discrepancy witness (`cfhTSPHamiltonian_const_one_lt_tour` and
     `cfhTSP_triangle_counterexample_witness`) together with the repaired CFH TSP Hamiltonian
     `repairedCfhTSPHamiltonian` and its global-minimum exactness theorem
     `repairedCfhTSPHamiltonian_gt_tour_of_not_injective`.
+- **`Papers/arxiv_2201_10595/ModularQueensKernels.lean`**:
+  - Auxiliary fifth-root orthogonality and Parseval identities, cosine-harmonic expansions and
+    phase derivatives for `cfhPairKernel 5`, and tight rational enclosures for `cos(2π/5)`,
+    `sin(2π/5)`, and `sin(4π/5)` supporting `ModularQueens.lean`.
 - **`Papers/arxiv_2201_10595/ModularQueens.lean`** (`main.tex:131–163`, `Eqs. (8)–(9)`, Figures 1
   & 3):
   - Ising (`exists_isingModularQueensHamiltonian_eq_zero_iff`) and continuous unit-torus CFH
@@ -68,8 +77,12 @@ landscape and gradient-descent local-minimum escape mechanism illustrated in Fig
   - Analytical proofs of the Figure 3 amplitude-annealing local-minimum escape:
     closed-form slice formula `fig3QueensSlice_closed_form`, positive-energy strict local minimum
     `IsLocalMin` at unit amplitude `a₅ = 1, θ₅ = 9π/5` (`fig3QueensSlice_unit_spurious_localMin`),
-    and strictly positive phase derivative `d\widetilde{H_Q}/dθ₅ > 0` across `(4π/5, 9π/5)` for
-    annealed amplitude `a₅ ∈ (0, 1/10]` (`fig3QueensSlice_annealed_deriv_pos`).
+    strictly positive phase derivative `d\widetilde{H_Q}/dθ₅ > 0` across `(4π/5, 9π/5)` for
+    annealed `a₅ ∈ (0, 1/10]` (`fig3QueensSlice_annealed_deriv_pos`) and uniform-row
+    five-amplitude schedules (`fig3QueensSliceFull_uniform_annealed_deriv_pos`), and strictly
+    positive phase derivative across `[6π/5, 3π/2]` for all three simultaneous five-amplitude
+    Figure 3 schedules `fig3BlueAmps`, `fig3OrangeAmps`, `fig3GreenAmps`
+    (`fig3QueensSliceFull_fig3_annealed_deriv_pos`).
   - Multi-oscillator base-`p` phase scaling (`phase_encoding_clog_iff_and_scaling`) and non-power
     floor witness (`not_exists_injective_phase_encoding_floor_log`).
 

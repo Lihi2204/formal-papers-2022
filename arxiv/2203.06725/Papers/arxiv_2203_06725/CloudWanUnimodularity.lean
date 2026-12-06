@@ -2,12 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Changpeng Yang, Jintao You, Xiaoming Yuan,
-   Pengxiang Zhao, "Network Bandwidth Allocation Problem For Cloud Computing", arXiv:2203.06725,
-   https://arxiv.org/abs/2203.06725. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Pengxiang Zhao, "Network Bandwidth Allocation Problem For Cloud Computing", arXiv:2203.06725
+   (v1), https://arxiv.org/abs/2203.06725. Original paper copyright (c) 2022 the author(s),
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2203_06725.BandwidthModel
@@ -81,12 +81,12 @@ traffic-redirection benchmark from Changpeng Yang, Jintao You, Xiaoming Yuan, an
 
 ## Source correspondence
 
-- `main.tex`, Section 4.4 (lines 649–737):
-  - Equations `\ref{equ:cwan1}`–`\ref{pcn: variable}` and surrounding formulation (lines 677–728):
+- `main.tex` (`arXiv:2203.06725v1`), Section 4.4 (`main.tex:649–737`):
+  - Demand/capacity constraints and surrounding formulation (`main.tex:677–728`):
     `cloudWanPopEgress`, `cloudWanTotalCost`, `IsCloudWanFeasible`,
     `IsCloudWanNonnegFeasible`, `IsCloudWanOptimal`, `exists_isCloudWanOptimal_of_feasible`,
     `exists_isCloudWanFeasible_iff`.
-  - Proposition 3 (`\cite{schrijver1998theory}`, lines 730–736):
+  - Proposition 3 (Schrijver 1998, `main.tex:730–736`):
     `isTotallyUnimodular_int_iff_det_submatrix`, `IsBasicSolution`, `IsBasisBasicSolution`,
     `mem_intPoints_of_isBasicSolution_of_isTotallyUnimodular`,
     `mem_intPoints_of_isBasisBasicSolution_of_isTotallyUnimodular`,
@@ -96,10 +96,13 @@ traffic-redirection benchmark from Changpeng Yang, Jintao You, Xiaoming Yuan, an
 
 ## Formalization Notes
 
-None.
+- `IsCloudWanFeasible` models `f^{(t)}_{ij} ∈ ℤ⁺` (`1 ≤ f t i j`) as stated in
+  `main.tex:695, 727`, while `isCloudWanFeasible_iff_isCloudWanNonnegFeasible_sub_one` and
+  `cloudWanRelaxationPolytope ℓ d c` also accommodate the shifted nonnegative domain (`ℓ = 0`)
+  alongside `ℓ = 1`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 open scoped Matrix
@@ -112,6 +115,7 @@ section CloudWanModel
 
 /-- Egress bandwidth of PoP `i : Vd` in time slot `t : Fin p` under Cloud-WAN traffic assignment
 `f : Fin p → Vd → Vr → ℤ`, summing traffic sent from PoP `i` across all clients `j : Vr`. -/
+@[expose]
 def cloudWanPopEgress {Vd Vr : Type*} [Fintype Vr] {p : ℕ} (f : Fin p → Vd → Vr → ℤ)
     (i : Vd) (t : Fin p) : ℝ :=
   ∑ j : Vr, (f t i j : ℝ)
@@ -145,6 +149,7 @@ theorem cloudWanPopEgress_le_of_le {Vd Vr : Type*} [Fintype Vr] {p : ℕ}
 
 /-- Total 95th-percentile bandwidth cost across all PoPs `i : Vd` with unit prices `u : Vd → ℝ`
 under Cloud-WAN traffic assignment `f`. -/
+@[expose]
 noncomputable def cloudWanTotalCost {Vd Vr : Type*} [Fintype Vd] [Fintype Vr] {p : ℕ} [NeZero p]
     (u : Vd → ℝ) (f : Fin p → Vd → Vr → ℤ) : ℝ :=
   ∑ i : Vd, u i * percentile95 (cloudWanPopEgress f i)
@@ -183,6 +188,7 @@ theorem cloudWanTotalCost_le_of_le {Vd Vr : Type*} [Fintype Vd] [Fintype Vr] {p 
 /-- Feasibility predicate for the Cloud-WAN-BA integer program: in every time slot `t`, total
 traffic delivered to each client `j` equals demand `d t j`, total egress from each PoP `i` is at
 most capacity `c i`, and every edge assignment `f t i j` is a positive integer (`1 ≤ f t i j`). -/
+@[expose]
 def IsCloudWanFeasible {Vd Vr : Type*} [Fintype Vd] [Fintype Vr] {p : ℕ}
     (d : Fin p → Vr → ℤ) (c : Vd → ℤ) (f : Fin p → Vd → Vr → ℤ) : Prop :=
   (∀ t j, ∑ i : Vd, f t i j = d t j) ∧
@@ -226,6 +232,7 @@ theorem IsCloudWanFeasible.one_le {Vd Vr : Type*} [Fintype Vd] [Fintype Vr] {p :
 
 /-- Nonnegative-integer Cloud-WAN feasibility predicate, replacing `1 ≤ f t i j` with
 `0 ≤ f t i j`. -/
+@[expose]
 def IsCloudWanNonnegFeasible {Vd Vr : Type*} [Fintype Vd] [Fintype Vr] {p : ℕ}
     (d : Fin p → Vr → ℤ) (c : Vd → ℤ) (f : Fin p → Vd → Vr → ℤ) : Prop :=
   (∀ t j, ∑ i : Vd, f t i j = d t j) ∧
@@ -303,6 +310,7 @@ theorem isCloudWanNonnegFeasible_iff_isCloudWanFeasible_add_one
 
 /-- Optimality predicate for the Cloud-WAN-BA problem: `f` is Cloud-WAN-feasible and achieves
 minimum `cloudWanTotalCost u` among all Cloud-WAN-feasible assignments. -/
+@[expose]
 def IsCloudWanOptimal {Vd Vr : Type*} [Fintype Vd] [Fintype Vr] {p : ℕ} [NeZero p]
     (u : Vd → ℝ) (d : Fin p → Vr → ℤ) (c : Vd → ℤ) (f : Fin p → Vd → Vr → ℤ) : Prop :=
   IsCloudWanFeasible d c f ∧
@@ -583,6 +591,7 @@ theorem isTotallyUnimodular_int_iff_det_submatrix {m n : Type*} (A : Matrix m n 
 /-- A vector `x : n → ℝ` is a basic solution of the linear system `A *ᵥ x = b` when `A *ᵥ x = b`
 and the columns of `A` indexed by the support `{j : n // x j ≠ 0}` are linearly independent over
 `ℝ`. -/
+@[expose]
 def IsBasicSolution {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (x : n → ℝ) : Prop :=
   A *ᵥ x = b ∧ LinearIndependent ℝ (fun j : {j : n // x j ≠ 0} ↦ fun i : m ↦ A i j.1)
@@ -615,6 +624,7 @@ theorem IsBasicSolution.linearIndependent {m n : Type*} [Fintype n] {A : Matrix 
 /-- Square-basis basic solution of `A *ᵥ x = b`: `A *ᵥ x = b` and there exists a subset `B : Set n`
 indexed by an equivalence `e : m ≃ B` such that the square submatrix on columns `B` has unit
 determinant and every variable outside `B` vanishes. -/
+@[expose]
 def IsBasisBasicSolution {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] (A : Matrix m n ℝ)
     (b : m → ℝ) (x : n → ℝ) : Prop :=
   A *ᵥ x = b ∧
@@ -885,6 +895,7 @@ section CloudWanUnimodularity
 /-- Constraint matrix of the single-slot Cloud-WAN-BA demand and capacity system over PoPs `Vd` and
 clients `Vr`: rows `Sum.inl j` encode client demand equalities and rows `Sum.inr i` encode PoP
 egress capacity inequalities. -/
+@[expose]
 def cloudWanConstraintMatrix {Vd Vr : Type*} [DecidableEq Vd] [DecidableEq Vr] :
     Matrix (Vr ⊕ Vd) (Vd × Vr) ℤ :=
   Matrix.of fun r e ↦
@@ -916,6 +927,7 @@ theorem cloudWanConstraintMatrix_apply_inr {Vd Vr : Type*} [DecidableEq Vd] [Dec
 
 /-- Standard-form Cloud-WAN-BA constraint matrix appending one `+1` slack column per PoP `i : Vd`
 to turn the capacity inequalities into equations. -/
+@[expose]
 def cloudWanSlackMatrix {Vd Vr : Type*} [DecidableEq Vd] [DecidableEq Vr] :
     Matrix (Vr ⊕ Vd) ((Vd × Vr) ⊕ Vd) ℤ :=
   Matrix.of fun r k ↦
@@ -1179,6 +1191,7 @@ theorem cloudWanSlackSystem_basisBasicSolution_mem_intPoints {Vd Vr : Type*}
 `ℓ : ℤ`, client demands `d : Vr → ℤ`, and PoP capacities `c : Vd → ℤ`. Setting `ℓ = 1` gives the
 continuous relaxation of the positive-integer formulation, and `ℓ = 0` gives the nonnegative
 variant. -/
+@[expose]
 def cloudWanRelaxationPolytope {Vd Vr : Type*} [Fintype Vd] [Fintype Vr]
     (ℓ : ℤ) (d : Vr → ℤ) (c : Vd → ℤ) : Set (Vd × Vr → ℝ) :=
   {x | (∀ e, (ℓ : ℝ) ≤ x e) ∧ (∀ j, ∑ i : Vd, x (i, j) = (d j : ℝ)) ∧
@@ -1324,10 +1337,12 @@ end CloudWanUnimodularity
 section Benchmark
 
 /-- Uniform positive PoP unit prices `u 0 = 1, u 1 = 1` on `Fin 2`. -/
+@[expose]
 def cwanBenchPrice : Fin 2 → ℝ := fun _ ↦ 1
 
 /-- Client demands over `2` time slots and `2` clients: in slot `0`, client `0` demands `8` and
 client `1` demands `4`; in slot `1`, client `0` demands `4` and client `1` demands `8`. -/
+@[expose]
 def cwanBenchDemand : Fin 2 → Fin 2 → ℤ
   | 0, 0 => 8
   | 0, 1 => 4
@@ -1335,10 +1350,12 @@ def cwanBenchDemand : Fin 2 → Fin 2 → ℤ
   | 1, 1 => 8
 
 /-- Uniform positive PoP egress bandwidth capacity `10` on `Fin 2`. -/
+@[expose]
 def cwanBenchCap : Fin 2 → ℤ := fun _ ↦ 10
 
 /-- Unbalanced nearest-PoP assignment serving most of client `0`'s demand from PoP `0` and most
 of client `1`'s demand from PoP `1` while keeping `1 ≤ f t i j` on every link. -/
+@[expose]
 def cwanBenchNearestPlan : Fin 2 → Fin 2 → Fin 2 → ℤ
   | 0, 0, 0 => 7
   | 0, 1, 0 => 1
@@ -1351,6 +1368,7 @@ def cwanBenchNearestPlan : Fin 2 → Fin 2 → Fin 2 → ℤ
 
 /-- Load-balanced PoP-redirected assignment splitting excess demand across PoPs so that both PoPs
 carry egress `6` in both time slots while satisfying `1 ≤ f t i j`. -/
+@[expose]
 def cwanBenchBalancedPlan : Fin 2 → Fin 2 → Fin 2 → ℤ
   | 0, 0, 0 => 5
   | 0, 1, 0 => 3

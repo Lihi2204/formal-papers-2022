@@ -34,7 +34,7 @@ Dirichlet Laplacian.
 - **Reich's algebraic identities and sufficiency**: `reich_2_identity`, `reich_3_identity`,
   `reich_4_identity`, `reich_6_repaired`, `reich_algebraic_identity`, `reich_6_counterexample`,
   `reich_sufficiency`, `ostrowski_reich_gaussSeidel_iff`, `reich_sufficiency_spectralRadius`,
-  `gauss_seidel_converges`.
+  `reich_sufficiency_lambda`, `gauss_seidel_converges`.
 - **1D finite-difference Dirichlet Laplacian application**: `ahMat`, `ahMat_def`, `ahMat_apply`,
   `ahMat_isSymm`, `ahMat_diag_pos`, `ahMat_isUnit`, `ah_pd_general`, `ah_pd`,
   `gauss_seidel_ah_converges_general`, `gauss_seidel_ah_converges`,
@@ -42,19 +42,25 @@ Dirichlet Laplacian.
 
 ## Source correspondence
 
-- `arXiv:2202.05587v3`, Sections 5 and 6.1:
-  - Eq. (24) (`Ah`): `ahMat`, instantiated via `Matrix.dirichletLaplacian1D`.
-  - Gauss–Seidel splitting `(A1, A2)`: `gsA1`, `gsA2`, with `gsIterMatrix_eq_gaussSeidelMatrix`
-    bridging `-(gsA1 A)⁻¹ * gsA2 A` to `Matrix.gaussSeidelMatrix A`.
-  - Reich proof intermediate steps Eq. (14)–(19), repaired Eq. (20), and Eq. (22):
-    `reich_2_identity`, `reich_3_identity`, `reich_4_identity`, `gsA1_transpose`,
-    `reich_6_repaired`, `reich_algebraic_identity`.
-  - `is_positive_definite`: `isPositiveDefinite` (bridged to `Matrix.PosDef` via
-    `isPositiveDefinite_iff_posDef` and `isPositiveDefinite_iff_real_posDef`).
-  - Theorem 2 (Reich's theorem, `Reich_sufficiency`): `reich_sufficiency` (and Ostrowski–Reich
-    equivalence `ostrowski_reich_gaussSeidel_iff`).
-  - `Gauss_Seidel_converges`: `gauss_seidel_converges`.
-  - `Ah_pd` and `Gauss_seidel_Ah_converges`: `ah_pd` / `ah_pd_general` and
+- `arXiv:2202.05587v3`, Sections 5 and 6.1 (`samplepaper.tex:737-946`):
+  - Eq. (24) (`Ah`, `samplepaper.tex:901-927`): `ahMat`, instantiated via
+    `Matrix.dirichletLaplacian1D`.
+  - Gauss–Seidel splitting `(M_G, N_G)` (`samplepaper.tex:108, 213`): `gsA1`, `gsA2`, with
+    `gsIterMatrix_eq_gaussSeidelMatrix` bridging `-(gsA1 A)⁻¹ * gsA2 A` to
+    `Matrix.gaussSeidelMatrix A`.
+  - Reich proof intermediate steps Eq. (14)–(19) (`samplepaper.tex:758-786`), repaired Eq. (20)
+    (`samplepaper.tex:788-794`), and Eq. (22) (`samplepaper.tex:802-804`): `reich_2_identity`,
+    `reich_3_identity`, `reich_4_identity`, `gsA1_transpose`, `reich_6_repaired`,
+    `reich_algebraic_identity`, with counterexample `reich_6_counterexample`.
+  - `is_positive_definite` (`samplepaper.tex:825`): `isPositiveDefinite` (bridged to
+    `Matrix.PosDef` via `isPositiveDefinite_iff_posDef` and `isPositiveDefinite_iff_real_posDef`).
+  - Theorem 2 (Reich's theorem, `samplepaper.tex:745-747`; `Reich_sufficiency`,
+    `samplepaper.tex:818-823`): `reich_sufficiency`, `reich_sufficiency_lambda`,
+    `reich_sufficiency_spectralRadius`, and Ostrowski–Reich equivalence
+    `ostrowski_reich_gaussSeidel_iff`.
+  - `Gauss_Seidel_converges` (`samplepaper.tex:845-853`): `gauss_seidel_converges`.
+  - Example 1 (`example_pd`, `samplepaper.tex:856-879`), `Ah_pd` (`samplepaper.tex:935`), and
+    `Gauss_seidel_Ah_converges` (`samplepaper.tex:940-943`): `ah_pd` / `ah_pd_general` and
     `gauss_seidel_ah_converges` / `gauss_seidel_ah_converges_general`.
 -/
 
@@ -585,6 +591,17 @@ theorem reich_sufficiency_spectralRadius {n : ℕ} (A : Matrix (Fin (n + 1)) (Fi
     spectralRadius ℂ (RtoCMat (-(gsA1 A)⁻¹ * gsA2 A)) < 1 :=
   (spectralRadius_lt_one_iff_forall_hasEigenvalue _).mpr
     (reich_sufficiency A hdiag hsymm hpd)
+
+/-- Jordan-diagonal indexed form of Reich's sufficiency theorem matching the Coq statement in
+`samplepaper.tex:818-823`: every diagonal entry `lambda S_G i` of the Jordan normal form of
+`S_G = RtoCMat (-(gsA1 A)⁻¹ * gsA2 A)` satisfies `cMod (lambda S_G i) < 1`. -/
+theorem reich_sufficiency_lambda {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
+    (hdiag : ∀ i : Fin (n + 1), 0 < A i i)
+    (hsymm : ∀ i j : Fin (n + 1), A i j = A j i)
+    (hpd : isPositiveDefinite A) :
+    let S_G := RtoCMat (-(gsA1 A)⁻¹ * gsA2 A)
+    ∀ i : Fin (n + 1), cMod (lambda S_G i) < 1 :=
+  (forall_cMod_lambda_lt_one_iff _).mpr (reich_sufficiency A hdiag hsymm hpd)
 
 /-- **Asymptotic convergence of Gauss–Seidel iteration**: for an invertible real symmetric
 matrix `A` with strictly positive diagonal entries and `isPositiveDefinite A`, the Gauss–Seidel

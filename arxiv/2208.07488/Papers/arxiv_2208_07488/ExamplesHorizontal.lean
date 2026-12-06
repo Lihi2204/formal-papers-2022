@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 /-!
 # Horizontal Motion Converse Counterexample for `arXiv:2208.07488`
 
-Formalizes Example 4.14(c) (`eqn:HorzSystem`–`eqn:DubinsCornerAgain`, L1630–1655) of
+Formalizes Example 5.14(c) (`eqn:HorzSystem`–`eqn:DubinsCornerAgain`, L1630–1655) of
 *Kinodynamic Control Systems and Discontinuities in Clearance* (`arXiv:2208.07488` v1),
 together with its Erratum 9 convexification (`horzConvF`).
 
@@ -47,13 +47,13 @@ together with its Erratum 9 convexification (`horzConvF`).
 ## Source correspondence
 
 - `DiscontinuousClearance_ArxivVersion_Aug15_2022.tex`:
-  - `Ex 4.14(c)` (`L1630–1655`):
+  - `Ex 5.14(c)` (`L1630–1655`):
     `horzControl`, `horzF`, `horzObst`, `horzFree`, `horz_clearance_eq`,
     `horz_isEnvelopeGenerator`, `horz_not_envGenH1`.
 
 ## Formalization Notes
 
-- **Erratum 9** (`Ex 4.14(c)`, `L1635–1637`): `horzF x = { (cos u, sin u) | u ∈ [0, π] }` is
+- **Erratum 9** (`Ex 5.14(c)`, `L1635–1637`): `horzF x = { (cos u, sin u) | u ∈ [0, π] }` is
   non-convex (`!₂[1, 0], !₂[-1, 0] ∈ horzF x` while `0 ∉ horzF x`), failing
   `StandingHypotheses.marchaud`. Passing to its convex hull `horzConvF x = {v | ‖v‖ ≤ 1 ∧ 0 ≤ v 1}`
   satisfies `StandingHypotheses horzConvF` while preserving the exact clearance, the envelope
@@ -88,11 +88,11 @@ private lemma norm_eq_one_of_sq_sum {a b : ℝ} (h : a ^ 2 + b ^ 2 = 1) :
 private lemma abs_coord_le (x y : E2) (i : Fin 2) : |x i - y i| ≤ ‖x - y‖ := by
   simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) i
 
-/-! ## 1. System, Convexification, and Corner Obstacle (`Ex 4.14(c)`, Erratum 9) -/
+/-! ## 1. System, Convexification, and Corner Obstacle (`Ex 5.14(c)`, Erratum 9) -/
 
 section HorizontalSystem
 
-/-- Parameterized vector field for Horizontal Motion (`eqn:HorzSystem`, `Ex 4.14(c)`):
+/-- Parameterized vector field for Horizontal Motion (`eqn:HorzSystem`, `Ex 5.14(c)`):
 `(x, u) ↦ (cos u, sin u)`. -/
 noncomputable def horzControl (_ : EuclideanSpace ℝ (Fin 2)) (u : ℝ) :
     EuclideanSpace ℝ (Fin 2) := !₂[Real.cos u, Real.sin u]
@@ -357,7 +357,7 @@ private lemma horz_clearance_le_of_nonpos {x : E2} (hx : x ∈ horzFree) (hx1 : 
   exact (iInf_le _ ⟨!₂[0, x 1], by simp [hx1]⟩).trans
     (by simpa [trajCost_unitCost] using costDist_le_of_isAdmissibleTraj (ψ := fun _ ↦ 1) hadm)
 
-/-- Exact closed-form clearance for the convexified horizontal motion system (`Ex 4.14(c)`,
+/-- Exact closed-form clearance for the convexified horizontal motion system (`Ex 5.14(c)`,
 Erratum 9): `clr(x) = x₁` if `x₂ ≤ 0` and `clr(x) = ⊤` if `x₂ > 0`. -/
 theorem horzConv_clearance_eq {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ horzFree) :
     clearance horzConvF horzObst (fun _ ↦ (1 : ℝ)) x =
@@ -367,7 +367,7 @@ theorem horzConv_clearance_eq {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ horzF
   · exact (clearance_horzConv_le_horz x).trans (horz_clearance_le_of_nonpos hx hx1)
   · exact le_top
 
-/-- Exact closed-form clearance for `horzF` (`Ex 4.14(c)`, L1646–1651):
+/-- Exact closed-form clearance for `horzF` (`Ex 5.14(c)`, L1646–1651):
 `clr(x) = x₁` if `x₂ ≤ 0` and `clr(x) = ⊤` if `x₂ > 0`. -/
 theorem horz_clearance_eq {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ horzFree) :
     clearance horzF horzObst (fun _ ↦ (1 : ℝ)) x =
@@ -379,7 +379,7 @@ theorem horz_clearance_eq {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ horzFree)
 
 end HorizontalClearance
 
-/-! ## 3. Converse Counterexample at `y₀ = 0` (`Ex 4.14(c)`, L1652–1654) -/
+/-! ## 3. Converse Counterexample at `y₀ = 0` (`Ex 5.14(c)`, L1652–1654) -/
 
 section ConverseCounterexample
 
@@ -491,7 +491,7 @@ private lemma tendsto_ofReal_seq :
   simpa only [Function.comp_def, ENNReal.ofReal_zero] using
     (ENNReal.continuous_ofReal.tendsto 0).comp tendsto_one_div_succ
 
-/-- `y₀ = (0, 0)` is an envelope generator for `horzF` (`Ex 4.14(c)`, L1652–1654), checked
+/-- `y₀ = (0, 0)` is an envelope generator for `horzF` (`Ex 5.14(c)`, L1652–1654), checked
 directly along `x_n = (1 / (n + 1), 0)` where `rhoMin(x_n) = 1 / (n + 1) < ⊤ = rhoMax(x_n)`. -/
 theorem horz_isEnvelopeGenerator :
     IsEnvelopeGenerator horzF horzObst (fun _ ↦ (1 : ℝ)) 0 := by
@@ -505,7 +505,7 @@ theorem horz_isEnvelopeGenerator :
   · exact tendsto_ofReal_seq.congr' (Eventually.of_forall fun n ↦
       (horz_rhoMin_eq horz_clearance_eq (by positivity)).symm)
 
-/-- `(H1)` fails at `y₀ = 0` for `horzF` (`Ex 4.14(c)`, L1653) because `(1, 0), (-1, 0) ∈ horzF 0`
+/-- `(H1)` fails at `y₀ = 0` for `horzF` (`Ex 5.14(c)`, L1653) because `(1, 0), (-1, 0) ∈ horzF 0`
 prevent `0 < minimalHamiltonian horzF 0 ξ` for any `ξ`. -/
 theorem horz_not_envGenH1 : ¬ EnvGenH1 horzF horzObst (fun _ ↦ (1 : ℝ)) 0 := by
   intro hH1; obtain ⟨ξ, _, hH1At⟩ := envGenH1_iff.mp hH1
@@ -522,7 +522,7 @@ theorem horz_not_envGenH1 : ¬ EnvGenH1 horzF horzObst (fun _ ↦ (1 : ℝ)) 0 :
   have hi2 : ⟪(!₂[-1, 0] : E2), ξ⟫_ℝ = -ξ 0 := by rw [PiLp.inner_apply, Fin.sum_univ_two]; simp
   linarith
 
-/-- `y₀ = (0, 0)` is an envelope generator for the convexified system `horzConvF` (`Ex 4.14(c)`,
+/-- `y₀ = (0, 0)` is an envelope generator for the convexified system `horzConvF` (`Ex 5.14(c)`,
 Erratum 9), deduced via `horzConv_standingHypotheses`,
 `not_continuousAt_clearance_iff_mem_waveEnvelope`, and `rhoMin_eq_clearance`. -/
 theorem horzConv_isEnvelopeGenerator :
@@ -558,7 +558,7 @@ theorem horzConv_isEnvelopeGenerator :
     fun n ↦ !₂[1 / ((n : ℝ) + 1), 0], fun n ↦ (ha_env (by positivity)).1, tendsto_axis_seq, ?_⟩
   exact tendsto_ofReal_seq.congr' (Eventually.of_forall fun n ↦ (ha_env (by positivity)).2.symm)
 
-/-- `(H1)` fails at `y₀ = 0` for `horzConvF` (`Ex 4.14(c)`, Erratum 9) since `0 ∈ horzConvF 0`
+/-- `(H1)` fails at `y₀ = 0` for `horzConvF` (`Ex 5.14(c)`, Erratum 9) since `0 ∈ horzConvF 0`
 implies `minimalHamiltonian horzConvF 0 ξ ≤ 0` for every `ξ`. -/
 theorem horzConv_not_envGenH1 : ¬ EnvGenH1 horzConvF horzObst (fun _ ↦ (1 : ℝ)) 0 := by
   intro hH1; obtain ⟨ξ, _, hH1At⟩ := envGenH1_iff.mp hH1

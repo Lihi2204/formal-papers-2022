@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bhagyashri Telsang, Seddik Djouadi,
    "Computation of Centroidal Voronoi Tessellations in High Dimensional spaces",
-   arXiv:2203.15507, https://arxiv.org/abs/2203.15507. Original paper copyright (c) 2022 the
+   arXiv:2203.15507v1, https://arxiv.org/abs/2203.15507. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -47,6 +47,8 @@ standard Lean axioms.
   rectangle $[0, a] \times [0, b]$ under uniform density (Fig. 2, Section 2.1).
 - `not_isCVT_nonindependent_uniform_marginals`: sharpness theorem proving that independence of
   densities cannot be dropped from `product_isCVT` (Section 5).
+- `nonconvex_minimizer_not_isCVT`: counterexample showing why convexity of $\Omega$ is necessary
+  when generators are constrained to $\Omega$ (Section 2.1).
 -/
 
 public section
@@ -541,6 +543,132 @@ theorem not_isCVT_nonindependent_uniform_marginals :
   norm_num at hcoord
 
 end IndependenceSharpness
+
+/-! ### Sharpness: Necessity of Convexity on Non-Convex Domains (Section 2.1) -/
+
+section NonconvexSharpness
+
+/-- **Necessity of convexity for constrained minimizers of $\mathcal{F}$ (Section 2.1)**: on the
+non-convex measurable domain `Ω = [-2, -1] ∪ [1, 2] ⊂ ℝ` with positive measure and constant
+density `ρ ≡ 1`, the single-generator configuration `(![1], ![Ω])` minimizes `energyF` over all
+generators in `Ω` and measurable tessellations of `Ω`, yet `IsCVT Ω ρ z` fails because the cell
+mass centroid `0` lies outside `Ω`. -/
+theorem nonconvex_minimizer_not_isCVT :
+    let Ω : Set ℝ := Set.Icc (-2 : ℝ) (-1) ∪ Set.Icc (1 : ℝ) 2
+    let ρ : ℝ → ℝ := fun _ ↦ 1
+    let z : Fin 1 → ℝ := ![1]
+    let V : Fin 1 → Set ℝ := ![Ω]
+    MeasurableSet Ω ∧ 0 < volume Ω ∧
+      (∀ᵐ x ∂(volume.restrict Ω), 0 < ρ x) ∧
+      IntegrableOn ρ Ω volume ∧
+      IntegrableOn (fun x ↦ ρ x • x) Ω volume ∧
+      IntegrableOn (fun x ↦ ρ x * ‖x‖ ^ 2) Ω volume ∧
+      (∀ i, z i ∈ Ω) ∧ IsTessellation Ω V ∧ (∀ i, MeasurableSet (V i)) ∧
+      (∀ (z' : Fin 1 → ℝ) (V' : Fin 1 → Set ℝ), (∀ i, z' i ∈ Ω) →
+        IsTessellation Ω V' → (∀ i, MeasurableSet (V' i)) →
+          energyF ρ z V ≤ energyF ρ z' V') ∧
+      ¬ IsCVT Ω ρ z := by
+  intro Ω ρ z V
+  have hΩ_meas : MeasurableSet Ω := measurableSet_Icc.union measurableSet_Icc
+  have hΩ_pos : 0 < volume Ω := by
+    have h1 : (0 : ENNReal) < volume (Set.Icc (1 : ℝ) 2) := by
+      rw [Real.volume_Icc]
+      norm_num
+    exact lt_of_lt_of_le h1 (measure_mono Set.subset_union_right)
+  have hρ_pos : ∀ᵐ x ∂(volume.restrict Ω), 0 < ρ x :=
+    Filter.Eventually.of_forall fun _ ↦ by norm_num
+  have hρ_int : IntegrableOn ρ Ω volume :=
+    continuousOn_const.integrableOn_Icc.union continuousOn_const.integrableOn_Icc
+  have hρx_int : IntegrableOn (fun x ↦ ρ x • x) Ω volume := by
+    have hEq : (fun x : ℝ ↦ ρ x • x) = id := by funext x; simp [ρ]
+    rw [hEq]
+    exact continuousOn_id.integrableOn_Icc.union continuousOn_id.integrableOn_Icc
+  have hρ2_int : IntegrableOn (fun x ↦ ρ x * ‖x‖ ^ 2) Ω volume := by
+    have hEq : (fun x : ℝ ↦ ρ x * ‖x‖ ^ 2) = fun x ↦ x ^ 2 := by
+      funext x; simp [ρ, Real.norm_eq_abs, sq_abs]
+    rw [hEq]
+    exact (continuousOn_id.pow 2).integrableOn_Icc.union
+      (continuousOn_id.pow 2).integrableOn_Icc
+  have hz_mem : ∀ i, z i ∈ Ω := by
+    intro i
+    fin_cases i
+    exact Or.inr ⟨by norm_num [z], by norm_num [z]⟩
+  have hV_tess : IsTessellation Ω V := by
+    rw [isTessellation_iff]
+    refine ⟨fun a b hab ↦ absurd (Subsingleton.elim a b) hab, ?_⟩
+    ext x
+    simp [V]
+  have hV_meas : ∀ i, MeasurableSet (V i) := fun i ↦ by
+    fin_cases i
+    exact hΩ_meas
+  have hdisj : Disjoint (Set.Icc (-2 : ℝ) (-1)) (Set.Icc (1 : ℝ) 2) :=
+    Set.disjoint_left.mpr fun x h1 h2 ↦ by linarith [h1.2, h2.1]
+  have hsplit : ∀ (f : ℝ → ℝ), ContinuousOn f (Set.Icc (-2 : ℝ) (-1)) →
+      ContinuousOn f (Set.Icc (1 : ℝ) 2) →
+      ∫ x in Ω, f x = (∫ x in (-2 : ℝ)..(-1), f x) + ∫ x in (1 : ℝ)..2, f x := by
+    intro f hf1 hf2
+    rw [show Ω = Set.Icc (-2 : ℝ) (-1) ∪ Set.Icc (1 : ℝ) 2 from rfl,
+      setIntegral_union hdisj measurableSet_Icc hf1.integrableOn_Icc hf2.integrableOn_Icc,
+      ← setIntegral_congr_set Ioc_ae_eq_Icc, ← intervalIntegral.integral_of_le (by norm_num),
+      ← setIntegral_congr_set Ioc_ae_eq_Icc, ← intervalIntegral.integral_of_le (by norm_num)]
+  have henergy_eval : ∀ (z' : Fin 1 → ℝ) (V' : Fin 1 → Set ℝ),
+      IsTessellation Ω V' →
+      energyF ρ z' V' = 2 * (z' 0) ^ 2 + 14 / 3 := by
+    intro z' V' hV'
+    have hV'0 : V' 0 = Ω := by
+      rw [← hV'.iUnion_eq]
+      ext x
+      simp
+    have hEq : (fun x : ℝ ↦ ρ x * ‖x - z' 0‖ ^ 2) = fun x ↦ (x - z' 0) ^ 2 := by
+      funext x; simp [ρ, Real.norm_eq_abs, sq_abs]
+    rw [energyF_eq_sum, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, hV'0, hEq,
+      hsplit (fun x ↦ (x - z' 0) ^ 2) ((continuousOn_id.sub continuousOn_const).pow 2)
+        ((continuousOn_id.sub continuousOn_const).pow 2),
+      intervalIntegral.integral_comp_sub_right (fun u : ℝ ↦ u ^ 2) (z' 0),
+      intervalIntegral.integral_comp_sub_right (fun u : ℝ ↦ u ^ 2) (z' 0),
+      integral_pow, integral_pow]
+    ring
+  have hmin : ∀ (z' : Fin 1 → ℝ) (V' : Fin 1 → Set ℝ), (∀ i, z' i ∈ Ω) →
+      IsTessellation Ω V' → (∀ i, MeasurableSet (V' i)) →
+      energyF ρ z V ≤ energyF ρ z' V' := by
+    intro z' V' hz' hV' _
+    rw [henergy_eval z V hV_tess, henergy_eval z' V' hV']
+    have hz0_sq : 1 ≤ (z' 0) ^ 2 := by
+      rcases hz' 0 with h | h
+      · nlinarith [h.1, h.2]
+      · nlinarith [h.1, h.2]
+    have hz_val : z 0 = 1 := rfl
+    rw [hz_val]
+    linarith
+  have hnot_cvt : ¬ IsCVT Ω ρ z := by
+    intro hcvt
+    have hmc := (isCVT_iff.mp hcvt) 0
+    have hcell : openVoronoiRegion Ω z 0 = Ω := by
+      ext x
+      simp only [mem_openVoronoiRegion_iff, and_iff_left_iff_imp]
+      intro _ j hj
+      exact absurd (Subsingleton.elim j 0) hj
+    rw [hcell, isMassCentroid_iff] at hmc
+    have hmass2 : ∫ x in Ω, ρ x = 2 := by
+      rw [hsplit ρ continuousOn_const continuousOn_const]
+      simp [ρ]
+      norm_num
+    have hmom0 : ∫ x in Ω, x * ρ x = 0 := by
+      rw [hsplit (fun x ↦ x * ρ x) (continuousOn_id.mul continuousOn_const)
+        (continuousOn_id.mul continuousOn_const)]
+      have hEq1 : (fun x : ℝ ↦ x * ρ x) = fun x ↦ x := by funext x; simp [ρ]
+      rw [hEq1]
+      simp
+      norm_num
+    have hcentroid : massCentroid Ω ρ = 0 := by
+      rw [massCentroid_real_eq_div, hmass2, hmom0, zero_div]
+    have hz0 : z 0 = 0 := hmc.2.2.2.trans hcentroid
+    have hz1 : z 0 = 1 := rfl
+    linarith
+  exact ⟨hΩ_meas, hΩ_pos, hρ_pos, hρ_int, hρx_int, hρ2_int,
+    hz_mem, hV_tess, hV_meas, hmin, hnot_cvt⟩
+
+end NonconvexSharpness
 
 end Papers.arxiv_2203_15507
 

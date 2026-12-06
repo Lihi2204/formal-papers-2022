@@ -55,26 +55,52 @@ All declarations below reside in `namespace Papers.arxiv_2207_08721`:
 
 Corresponds to `main.tex` (`arXiv:2207.08721v1`), lines 49–379:
 
+- Section 1, Eq. `(1)` (line 54): `cartesianRe_add_I_smul_cartesianIm`.
+- Section 1, line 58 (accretive predicate): `posDef_cartesianRe_iff_isStrictlyAccretive`.
 - Section 1, line 61 (compactness and convexity of `W(X)`): `isCompact_numericalRange`,
   `convex_numericalRange`.
 - Section 1, line 68 (`\sigma(X) \subset W(X)`): `spectrum_subset_numericalRange`.
 - Section 1, line 77 (index of sectoriality): `sectorialIndex`, `sectorialIndex_def`,
   `sectorialIndex_nonneg`, `IsRotSectorial.isLeast_sectorialIndex`.
-- Section 1, lines 83–84 (forward inclusion and converse boundary counterexample):
+- Section 1, lines 83–84 (forward inclusion, open-cone iff, and boundary counterexample):
+  `isAccretiveDissipative_iff_forall_mem_numericalRange_exp_neg_pi_div_four`,
   `IsAccretiveDissipative.isSectorialIn_exp_neg_pi_div_four`,
+  `IsAccretiveDissipative.isRotSectorial_pi_div_four`,
   `isSectorialIn_diagonal_one_two_and_not_isAccretiveDissipative`,
   `not_forall_isAccretiveDissipative_iff_isSectorialIn_exp_neg_pi_div_four`.
-- Section 2, Theorem 2.1 (`\label{Th-1}`, lines 255–260):
+- Section 1, Eqs. `(2)`–`(8)` and Examples 1.1–1.2 (lines 96–194):
+  `half_mul_l2_opNorm_le_numericalRadius`, `numericalRadius_le_l2_opNorm`,
+  `numericalRadius_eq_l2_opNorm_of_isStarNormal`,
+  `numericalRadius_conjTranspose_mul_mul_unitary`, `example_mul_nonmultiplicative`,
+  `numericalRadius_mul_le_four_mul`, `numericalRadius_hadamard_le_two_mul`,
+  `example_hadamard_nonmultiplicative`, `Commute.numericalRadius_mul_le_two_mul`,
+  `Commute.numericalRadius_mul_le_of_isStarNormal_left`,
+  `Commute.numericalRadius_mul_le_of_isStarNormal_right`,
+  `numericalRadius_hadamard_le_of_isStarNormal_left`,
+  `numericalRadius_hadamard_le_of_isStarNormal_right`,
+  `PosSemidef.numericalRadius_hadamard_le_sup'_re_diag_mul`.
+- Section 2, Lemma 2.1 and Remark 2.1 (lines 205–250):
+  `IsSectorialIn.l2_opNorm_le_sec_mul_cartesianRe`, `numericalRadius_cartesianRe_le`,
+  `IsSectorialIn.numericalRadius_cartesianIm_le_tan_mul_cartesianRe`.
+- Section 2, Theorem 2.1 (lines 255–260):
   `IsRotSectorial.numericalRadius_mul_le_sec_mul`.
-- Section 2, Eq. `(9)` (`\label{B2}`, lines 281–286):
+- Section 2, Eq. `(9)` (lines 281–286):
   `IsRotSectorial.numericalRadius_mul_le_sec_sq_mul` and
   `IsRotSectorial.numericalRadius_mul_le_sec_sq_and_le_four_of_le_pi_div_three`.
 - Section 2, Corollary 2.1 (lines 289–294):
   `IsAccretiveDissipative.numericalRadius_mul_le_two_mul`.
+- Section 2, Remark 2.2 and Eq. `(10)` (lines 300–315):
+  `PosDef.matSpectralRadius_cartesianRe_inv_mul_cartesianIm`,
+  `PosDef.isSectorialIn_accretiveSectorialAngle`, `PosDef.isRotSectorial_accretiveSectorialAngle`,
+  `IsStrictlyDissipativeIm.isSectorialIn_neg_I_smul`,
+  `IsStrictlyDissipativeIm.isRotSectorial_dissipativeSectorialAngle`,
+  `PosDef.accretiveSectorialAngle_eq_arctan_sandwich_norm`,
+  `PosDef.isLeast_unrotated_sectorialAngle`, `PosDef.sectorialIndex_le_accretiveSectorialAngle`,
+  `exists_posDef_cartesianRe_sectorialIndex_lt_accretiveSectorialAngle`.
 - Section 2, Corollary 2.2 (lines 317–326):
   `PosDef.numericalRadius_mul_le_one_add_max_sq` and
   `IsStrictlyDissipativeIm.numericalRadius_mul_le_one_add_max_sq`.
-- Section 2, Theorem 2.2 (`\label{Th-2}`, lines 351–356):
+- Section 2, Theorem 2.2 (lines 351–356):
   `numericalRadius_ofFn_prod_le_prod_sec_mul`.
 - Section 2, Corollary 2.3 (lines 361–367):
   `numericalRadius_ofFn_prod_le_two_rpow_of_isAccretiveDissipative`.
@@ -87,7 +113,7 @@ Corresponds to `main.tex` (`arXiv:2207.08721v1`), lines 49–379:
 In `arXiv:2207.08721v1`:
 - Section 1 (lines 83–84) states `X` is accretive-dissipative iff `W(e^{-\pi i/4} X) \subset
   S_{\pi/4}`, which fails in the converse direction on boundary rays (`diag(1, 2)`).
-- Remark 2.2(1) (`\eqref{Accretive}`, lines 302–308) calls the Arlinskii-Popov angle
+- Remark 2.2(1) (Eq. `(10)`, lines 302–308) calls the Arlinskii-Popov angle
   `accretiveSectorialAngle` the sectorial index, whereas it is the least unrotated sectorial angle
   and can strictly exceed `sectorialIndex X` (`diag(1+i, 2+2i)` has `0 < \pi / 4`).
 - Corollary 2.2 (lines 317–326) and Corollary 2.4 (lines 369–378) write `a` using
@@ -134,6 +160,7 @@ theorem spectrum_subset_numericalRange (X : Matrix n n ℂ) :
 
 /-- The index of sectoriality `sInf {α ∈ Set.Ico 0 (Real.pi / 2) | X.IsRotSectorial α}` of a
 complex square matrix `X`. -/
+@[nolint defsWithUnderscore]
 def sectorialIndex (X : Matrix n n ℂ) : ℝ :=
   sInf {α ∈ Set.Ico (0 : ℝ) (Real.pi / 2) | X.IsRotSectorial α}
 
@@ -751,7 +778,7 @@ theorem numericalRadius_hadamard_le_of_isStarNormal_left (X Y : Matrix n n ℂ) 
 theorem numericalRadius_hadamard_le_of_isStarNormal_right (X Y : Matrix n n ℂ) [IsStarNormal Y] :
     (X ⊙ Y).numericalRadius ≤ X.numericalRadius * Y.numericalRadius :=
   Matrix.numericalRadius_hadamard_le_of_isStarNormal_right X Y
-/-- Positive-semidefinite Hadamard multiplier bound (Eq. `(8)` / `\eqref{I}`). -/
+/-- Positive-semidefinite Hadamard multiplier bound (Eq. `(8)`). -/
 theorem PosSemidef.numericalRadius_hadamard_le_sup'_re_diag_mul [Nonempty n] {A : Matrix n n ℂ}
     (hA : A.PosSemidef) (B : Matrix n n ℂ) : (A ⊙ B).numericalRadius ≤
       (Finset.univ.sup' Finset.univ_nonempty fun j ↦ (A j j).re) * B.numericalRadius :=
@@ -769,8 +796,7 @@ theorem IsSectorialIn.numericalRadius_cartesianIm_le_tan_mul_cartesianRe {α : �
     (hα : α < Real.pi / 2) {X : Matrix n n ℂ} (hX : X.IsSectorialIn α) :
     X.cartesianIm.numericalRadius ≤ Real.tan α * X.cartesianRe.numericalRadius :=
   Matrix.IsSectorialIn.numericalRadius_cartesianIm_le_tan_mul_cartesianRe hα₀ hα hX
-/-- Spectral-radius / Hermitian-sandwich norm identity for accretive matrices (`\eqref{Accretive}`).
--/
+/-- Spectral-radius / Hermitian-sandwich norm identity for accretive matrices (Eq. `(10)`). -/
 theorem PosDef.matSpectralRadius_cartesianRe_inv_mul_cartesianIm {X : Matrix n n ℂ}
     (hX : X.cartesianRe.PosDef) : (X.cartesianRe⁻¹ * X.cartesianIm).matSpectralRadius =
       ‖(CFC.sqrt X.cartesianRe)⁻¹ * X.cartesianIm * (CFC.sqrt X.cartesianRe)⁻¹‖ :=
@@ -814,7 +840,7 @@ private lemma inner_toEuclideanLin_conjTranspose_mul (A M : Matrix n n ℂ) (x :
       Pi.star_apply]; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
   rw [hdot, hdot]; simp only [toEuclideanLin, toLpLin_apply, Matrix.star_mulVec,
     Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, Matrix.vecMul_vecMul, Matrix.mul_assoc]
-/-- Remark 2.2(1) (`\eqref{Accretive}`): `accretiveSectorialAngle` via the Hermitian sandwich. -/
+/-- Remark 2.2(1) (Eq. `(10)`): `accretiveSectorialAngle` via the Hermitian sandwich. -/
 theorem PosDef.accretiveSectorialAngle_eq_arctan_sandwich_norm {X : Matrix n n ℂ}
     (hX : X.cartesianRe.PosDef) : X.accretiveSectorialAngle = Real.arctan
       ‖(CFC.sqrt X.cartesianRe)⁻¹ * X.cartesianIm * (CFC.sqrt X.cartesianRe)⁻¹‖ := by

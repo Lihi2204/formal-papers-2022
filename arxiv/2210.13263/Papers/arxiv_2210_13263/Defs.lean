@@ -241,19 +241,19 @@ theorem height_eq_sub (g : RectGrid) : g.height = g.yMax - g.yMin := rfl
 
 /-- Negative width identity `xMin - xMax = -width`. -/
 theorem xMin_sub_xMax (g : RectGrid) : g.xMin - g.xMax = -g.width := by
-  unfold width; ring
+  rw [g.width_eq_sub]; ring
 
 /-- Negative height identity `yMin - yMax = -height`. -/
 theorem yMin_sub_yMax (g : RectGrid) : g.yMin - g.yMax = -g.height := by
-  unfold height; ring
+  rw [g.height_eq_sub]; ring
 
 /-- Sum of horizontal bounds expressed via `width`: `xMin + xMax = 2 * xMin + width`. -/
 theorem xMin_add_xMax_eq (g : RectGrid) : g.xMin + g.xMax = 2 * g.xMin + g.width := by
-  unfold width; ring
+  rw [g.width_eq_sub]; ring
 
 /-- Sum of vertical bounds expressed via `height`: `yMin + yMax = 2 * yMin + height`. -/
 theorem yMin_add_yMax_eq (g : RectGrid) : g.yMin + g.yMax = 2 * g.yMin + g.height := by
-  unfold height; ring
+  rw [g.height_eq_sub]; ring
 
 /-- Twice the horizontal midpoint expressed as `xMin + xMax`. -/
 theorem centerX2_eq_add (g : RectGrid) : g.centerX2 = g.xMin + g.xMax := rfl
@@ -264,22 +264,22 @@ theorem centerY2_eq_add (g : RectGrid) : g.centerY2 = g.yMin + g.yMax := rfl
 /-- Lower horizontal bound expressed via midpoint and half-width in `ℝ`. -/
 theorem xMin_real_eq (g : RectGrid) :
     (g.xMin : ℝ) = (g.centerX2 : ℝ) / 2 - (g.width : ℝ) / 2 := by
-  unfold centerX2 width; push_cast; ring
+  rw [g.centerX2_eq_add, g.width_eq_sub]; push_cast; ring
 
 /-- Upper horizontal bound expressed via midpoint and half-width in `ℝ`. -/
 theorem xMax_real_eq (g : RectGrid) :
     (g.xMax : ℝ) = (g.centerX2 : ℝ) / 2 + (g.width : ℝ) / 2 := by
-  unfold centerX2 width; push_cast; ring
+  rw [g.centerX2_eq_add, g.width_eq_sub]; push_cast; ring
 
 /-- Lower vertical bound expressed via midpoint and half-height in `ℝ`. -/
 theorem yMin_real_eq (g : RectGrid) :
     (g.yMin : ℝ) = (g.centerY2 : ℝ) / 2 - (g.height : ℝ) / 2 := by
-  unfold centerY2 height; push_cast; ring
+  rw [g.centerY2_eq_add, g.height_eq_sub]; push_cast; ring
 
 /-- Upper vertical bound expressed via midpoint and half-height in `ℝ`. -/
 theorem yMax_real_eq (g : RectGrid) :
     (g.yMax : ℝ) = (g.centerY2 : ℝ) / 2 + (g.height : ℝ) / 2 := by
-  unfold centerY2 height; push_cast; ring
+  rw [g.centerY2_eq_add, g.height_eq_sub]; push_cast; ring
 
 /-- Squared diagonal length `D_diag = width^2 + height^2` of the grid cell (`main.tex:179, 378`). -/
 @[expose] def diagSq (g : RectGrid) : ℤ := g.width ^ 2 + g.height ^ 2
@@ -437,8 +437,7 @@ theorem cornerSqDist_le_maxCornerSqDist (g : RectGrid) (p : ℤ × ℤ) (c : Cor
 theorem britishFlag (g : RectGrid) (p : ℤ × ℤ) :
     g.cornerSqDist p .ll + g.cornerSqDist p .ru =
       g.cornerSqDist p .lu + g.cornerSqDist p .rl := by
-  unfold cornerSqDist sqDist
-  simp only [corner_ll, corner_lu, corner_rl, corner_ru]
+  rw [g.cornerSqDist_ll, g.cornerSqDist_lu, g.cornerSqDist_rl, g.cornerSqDist_ru]
   ring
 
 /-- Horizontal opposite edge differences agree: `D_ll - D_rl = D_lu - D_ru`. -/
@@ -636,30 +635,32 @@ theorem disjoint_containsStrict (sys : GridSystem) {idx₁ idx₂ : ℤ × ℤ} 
 theorem centerX2_sub_two_mul_translatePoint (sys : GridSystem) (src dst p : ℤ × ℤ) :
     (sys.cell dst).centerX2 - 2 * (sys.translatePoint src dst p).1 =
       (sys.cell src).centerX2 - 2 * p.1 := by
-  unfold RectGrid.centerX2 cell translatePoint
+  rw [sys.translatePoint_fst]
+  unfold RectGrid.centerX2 cell
   ring
 
 /-- Translating a point preserves its vertical offset from the cell midline. -/
 theorem centerY2_sub_two_mul_translatePoint (sys : GridSystem) (src dst p : ℤ × ℤ) :
     (sys.cell dst).centerY2 - 2 * (sys.translatePoint src dst p).2 =
       (sys.cell src).centerY2 - 2 * p.2 := by
-  unfold RectGrid.centerY2 cell translatePoint
+  rw [sys.translatePoint_snd]
+  unfold RectGrid.centerY2 cell
   ring
 
 /-- Translating a point between two cells preserves its exact squared distance to every corner. -/
 theorem cornerSqDist_translatePoint (sys : GridSystem) (src dst p : ℤ × ℤ) (c : Corner) :
     (sys.cell dst).cornerSqDist (sys.translatePoint src dst p) c =
       (sys.cell src).cornerSqDist p c := by
-  unfold RectGrid.cornerSqDist sqDist translatePoint cell
-  cases c <;> simp only [RectGrid.corner_ll, RectGrid.corner_lu, RectGrid.corner_rl,
-    RectGrid.corner_ru] <;> ring
+  cases c <;> simp only [RectGrid.cornerSqDist_ll, RectGrid.cornerSqDist_lu,
+    RectGrid.cornerSqDist_rl, RectGrid.cornerSqDist_ru,
+    sys.translatePoint_fst, sys.translatePoint_snd, cell] <;> ring
 
 /-- Translating a point between two cells preserves its corner-distance multiset. -/
 theorem cornerDistMultiset_translatePoint (sys : GridSystem) (src dst p : ℤ × ℤ) :
     (sys.cell dst).cornerDistMultiset (sys.translatePoint src dst p) =
       (sys.cell src).cornerDistMultiset p := by
   unfold RectGrid.cornerDistMultiset
-  simp only [cornerSqDist_translatePoint]
+  simp only [sys.cornerSqDist_translatePoint]
 
 /-- Translating a point between cells preserves closed cell membership. -/
 theorem contains_translatePoint (sys : GridSystem) (src dst p : ℤ × ℤ)
@@ -733,9 +734,33 @@ theorem privateCompare_blindComparison_iff {e : ℤ} (he : 0 < e) (r dThreshold 
   rw [decide_eq_true_iff, g.maxCornerSqDist_lt_iff]
   simp only [blindComparison_vCorner, blindComparison_vThreshold, blind_lt_blind_iff he]
 
-/-- An affine-homomorphic encryption interface over integer plaintexts, abstracting the
-homomorphic ciphertext addition and plaintext-scalar multiplication of the FV SHE scheme used in
-pRide (`main.tex:348, 408-424`). -/
+/-- Permuted blinded comparison payload produced by the SP from `(e, r, σ)`, `dThreshold`, `g`,
+and driver location `p` (`main.tex:408-420, 529, 592-594`). -/
+@[expose, simps] def permutedBlindComparison (e r dThreshold : ℤ) (σ : Equiv.Perm Corner)
+    (g : RectGrid) (p : ℤ × ℤ) : BlindedComparison where
+  vThreshold := blind e r dThreshold
+  vCorner c := blind e r (g.cornerSqDist p (σ c))
+
+/-- Identity permutation recovers the unpermuted `blindComparison` payload. -/
+theorem permutedBlindComparison_refl (e r dThreshold : ℤ) (g : RectGrid) (p : ℤ × ℤ) :
+    permutedBlindComparison e r dThreshold (Equiv.refl Corner) g p =
+      blindComparison e r dThreshold g p := rfl
+
+/-- Private comparison is invariant under arbitrary corner permutations `σ : Equiv.Perm Corner`. -/
+theorem privateCompare_permutedBlindComparison {e : ℤ} (he : 0 < e) (r dThreshold : ℤ)
+    (σ : Equiv.Perm Corner) (g : RectGrid) (p : ℤ × ℤ) :
+    privateCompare (permutedBlindComparison e r dThreshold σ g p) =
+      decide (g.maxCornerSqDist p < dThreshold) := by
+  rw [privateCompare_eq_decide]
+  apply decide_eq_decide.mpr
+  rw [g.maxCornerSqDist_lt_iff]
+  simp only [permutedBlindComparison_vCorner, permutedBlindComparison_vThreshold,
+    blind_lt_blind_iff he]
+  exact ⟨fun h c => by simpa using h (σ.symm c), fun h c => h (σ c)⟩
+
+/-- Data interface for an affine-homomorphic encryption scheme over integer plaintexts, abstracting
+the ciphertext addition and plaintext-scalar multiplication of the FV SHE scheme used in pRide
+(`main.tex:348, 408-424`). Correctness laws are separated into `AffineHE.Sound`. -/
 structure AffineHE (PK SK CT : Type*) where
   /-- Encrypt an integer plaintext under a public key. -/
   enc : PK → ℤ → CT
@@ -745,50 +770,132 @@ structure AffineHE (PK SK CT : Type*) where
   hAdd : PK → CT → CT → CT
   /-- Homomorphic multiplication of a ciphertext by a plaintext integer. -/
   hSMul : PK → ℤ → CT → CT
-  /-- Key-pair validity predicate. -/
-  ValidKeyPair : PK → SK → Prop
-  /-- Decryption correctness for fresh ciphertexts. -/
-  dec_enc : ∀ {pk sk}, ValidKeyPair pk sk → ∀ m, dec sk (enc pk m) = m
-  /-- Correctness of homomorphic ciphertext addition. -/
-  dec_hAdd : ∀ {pk sk}, ValidKeyPair pk sk → ∀ c₁ c₂,
-    dec sk (hAdd pk c₁ c₂) = dec sk c₁ + dec sk c₂
-  /-- Correctness of homomorphic plaintext-scalar multiplication. -/
-  dec_hSMul : ∀ {pk sk}, ValidKeyPair pk sk → ∀ a c,
-    dec sk (hSMul pk a c) = a * dec sk c
+  /-- Decidable key-pair validity check. -/
+  validKeyPair : PK → SK → Bool
 
 namespace AffineHE
 
+/-- Decryption soundness predicate for `AffineHE`: fresh decryption, homomorphic ciphertext
+addition, and homomorphic plaintext-scalar multiplication hold for every valid key pair. -/
+@[expose] def Sound {PK SK CT : Type*} (he : AffineHE PK SK CT) : Prop :=
+  (∀ {pk sk}, he.validKeyPair pk sk = true → ∀ m, he.dec sk (he.enc pk m) = m) ∧
+  (∀ {pk sk}, he.validKeyPair pk sk = true → ∀ c₁ c₂,
+    he.dec sk (he.hAdd pk c₁ c₂) = he.dec sk c₁ + he.dec sk c₂) ∧
+  (∀ {pk sk}, he.validKeyPair pk sk = true → ∀ a c,
+    he.dec sk (he.hSMul pk a c) = a * he.dec sk c)
+
 /-- Homomorphic affine blinding `e · enc(D) + enc(r)` computed by the Service Provider in Step 16
 (Eq. (1), `main.tex:413-417`). -/
-def blindCT {PK SK CT : Type*} (he : AffineHE PK SK CT) (pk : PK) (e r : ℤ) (ctD : CT) : CT :=
+@[expose] def blindCT {PK SK CT : Type*} (he : AffineHE PK SK CT) (pk : PK)
+    (e r : ℤ) (ctD : CT) : CT :=
   he.hAdd pk (he.hSMul pk e ctD) (he.enc pk r)
 
 /-- Decrypting a homomorphically blinded ciphertext yields the plaintext blinded value `e * D + r`
 (`main.tex:413-417, 513-525`). -/
-theorem dec_blindCT {PK SK CT : Type*} (he : AffineHE PK SK CT) {pk sk : _}
-    (hkp : he.ValidKeyPair pk sk) (e r d : ℤ) :
+theorem dec_blindCT {PK SK CT : Type*} (he : AffineHE PK SK CT) (hs : he.Sound) {pk sk : _}
+    (hkp : he.validKeyPair pk sk = true) (e r d : ℤ) :
     he.dec sk (he.blindCT pk e r (he.enc pk d)) = blind e r d := by
+  rcases hs with ⟨h_enc, h_add, h_smul⟩
   unfold blindCT blind
-  rw [he.dec_hAdd hkp, he.dec_hSMul hkp, he.dec_enc hkp, he.dec_enc hkp]
+  rw [h_add hkp, h_smul hkp, h_enc hkp, h_enc hkp]
+
+/-- Decrypting a homomorphically blinded ciphertext `ctD` whose decryption is `d` yields
+`blind e r d`. -/
+theorem dec_blindCT_of_dec {PK SK CT : Type*} (he : AffineHE PK SK CT) (hs : he.Sound) {pk sk : _}
+    (hkp : he.validKeyPair pk sk = true) {e r d : ℤ} {ctD : CT} (hct : he.dec sk ctD = d) :
+    he.dec sk (he.blindCT pk e r ctD) = blind e r d := by
+  rcases hs with ⟨h_enc, h_add, h_smul⟩
+  unfold blindCT blind
+  rw [h_add hkp, h_smul hkp, hct, h_enc hkp]
 
 /-- Concrete non-degenerate instantiation of `AffineHE` over `ℤ × ℤ` where ciphertexts carry a
 linearly masked pair `(m + k * u, u)` and decryption recovers `c.1 - k * c.2`. -/
-def linearMaskInst : AffineHE ℤ ℤ (ℤ × ℤ) where
+@[expose] def linearMaskInst : AffineHE ℤ ℤ (ℤ × ℤ) where
   enc pk m := (m + pk, 1)
   dec sk c := c.1 - sk * c.2
   hAdd _ c₁ c₂ := (c₁.1 + c₂.1, c₁.2 + c₂.2)
   hSMul _ a c := (a * c.1, a * c.2)
-  ValidKeyPair pk sk := pk = sk ∧ sk ≠ 0
-  dec_enc := by
-    rintro pk sk ⟨rfl, _⟩ m
+  validKeyPair pk sk := decide (pk = sk ∧ sk ≠ 0)
+
+/-- Soundness of `AffineHE.linearMaskInst`. -/
+theorem linearMaskInst_sound : linearMaskInst.Sound := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro pk sk hkp m
+    obtain ⟨rfl, _⟩ := of_decide_eq_true hkp
+    dsimp [linearMaskInst]
     ring
-  dec_hAdd := by
-    rintro pk sk ⟨rfl, _⟩ c₁ c₂
+  · intro pk sk hkp c₁ c₂
+    obtain ⟨rfl, _⟩ := of_decide_eq_true hkp
+    dsimp [linearMaskInst]
     ring
-  dec_hSMul := by
-    rintro pk sk ⟨rfl, _⟩ a c
+  · intro pk sk hkp a c
+    obtain ⟨rfl, _⟩ := of_decide_eq_true hkp
+    dsimp [linearMaskInst]
     ring
 
 end AffineHE
+
+/-- Somewhat Homomorphic Encryption (`SHE`) data interface extending `AffineHE` with homomorphic
+ciphertext-ciphertext multiplication (`main.tex:139-149, 370-371`). -/
+structure SHE (PK SK CT : Type*) extends AffineHE PK SK CT where
+  /-- Homomorphic multiplication of two ciphertexts. -/
+  hMul : PK → CT → CT → CT
+
+namespace SHE
+
+/-- Soundness predicate for `SHE`: `toAffineHE.Sound` plus homomorphic ciphertext multiplication. -/
+@[expose] def Sound {PK SK CT : Type*} (he : SHE PK SK CT) : Prop :=
+  he.toAffineHE.Sound ∧
+  ∀ {pk sk}, he.validKeyPair pk sk = true → ∀ c₁ c₂,
+    he.dec sk (he.hMul pk c₁ c₂) = he.dec sk c₁ * he.dec sk c₂
+
+/-- Homomorphic computation of squared Euclidean distance `(x₂ - x₁)^2 + (y₂ - y₁)^2` from
+encrypted coordinates `ctP = (Enc(x₁), Enc(y₁))` and `ctQ = (Enc(x₂), Enc(y₂))`
+(Step 8, `main.tex:370-371`). -/
+@[expose] def sqDistCT {PK SK CT : Type*} (he : SHE PK SK CT) (pk : PK)
+    (ctP ctQ : CT × CT) : CT :=
+  let dx := he.hAdd pk ctQ.1 (he.hSMul pk (-1) ctP.1)
+  let dy := he.hAdd pk ctQ.2 (he.hSMul pk (-1) ctP.2)
+  he.hAdd pk (he.hMul pk dx dx) (he.hMul pk dy dy)
+
+/-- Decrypting `sqDistCT` of two encrypted points yields `sqDist p q`. -/
+theorem dec_sqDistCT {PK SK CT : Type*} (he : SHE PK SK CT) (hs : he.Sound) {pk sk : _}
+    (hkp : he.validKeyPair pk sk = true) (p q : ℤ × ℤ) :
+    he.dec sk (he.sqDistCT pk (he.enc pk p.1, he.enc pk p.2) (he.enc pk q.1, he.enc pk q.2)) =
+      sqDist p q := by
+  rcases hs with ⟨⟨h_enc, h_add, h_smul⟩, h_mul⟩
+  unfold sqDistCT sqDist
+  rw [h_add hkp, h_mul hkp, h_mul hkp, h_add hkp, h_add hkp,
+      h_smul hkp, h_smul hkp, h_enc hkp, h_enc hkp, h_enc hkp, h_enc hkp]
+  ring
+
+/-- Concrete non-degenerate `SHE` instantiation using polynomial evaluation at `sk`
+(`enc pk m x = m + (x - pk)`, `dec sk c = c sk`). -/
+@[expose] def polyEvalInst : SHE ℤ ℤ (ℤ → ℤ) where
+  enc pk m := fun x => m + (x - pk)
+  dec sk c := c sk
+  hAdd _ c₁ c₂ := fun x => c₁ x + c₂ x
+  hSMul _ a c := fun x => a * c x
+  hMul _ c₁ c₂ := fun x => c₁ x * c₂ x
+  validKeyPair pk sk := decide (pk = sk ∧ sk ≠ 0)
+
+/-- Soundness of `SHE.polyEvalInst`. -/
+theorem polyEvalInst_sound : polyEvalInst.Sound := by
+  refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
+  · intro pk sk hkp m
+    obtain ⟨rfl, _⟩ := of_decide_eq_true hkp
+    dsimp [polyEvalInst]
+    ring
+  · intro pk sk hkp c₁ c₂
+    obtain ⟨rfl, _⟩ := of_decide_eq_true hkp
+    dsimp [polyEvalInst]
+  · intro pk sk hkp a c
+    obtain ⟨rfl, _⟩ := of_decide_eq_true hkp
+    dsimp [polyEvalInst]
+  · intro pk sk hkp c₁ c₂
+    obtain ⟨rfl, _⟩ := of_decide_eq_true hkp
+    dsimp [polyEvalInst]
+
+end SHE
 
 end Papers.arxiv_2210_13263

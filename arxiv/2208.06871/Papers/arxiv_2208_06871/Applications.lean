@@ -76,21 +76,21 @@ Shehu, and Taiwo (`arXiv:2208.06871v4`, `IRST.tex`):
 ## Source correspondence
 
 Anchored to `IRST.tex` (`arXiv:2208.06871v4`):
-- Remark at lines 750–752 (strong convergence without strong monotonicity of $S$ or $T$):
+- Remark 5.7 (`IRST.tex:750-752`, strong convergence without strong monotonicity of $S$ or $T$):
   `not_isStronglyMonotoneOperator_l2SkewRot`,
   `exists_zero_inner_convexNormalCone_l2ConstraintSet`,
   `tendsto_all_frb_l2ConstraintSet_l2SkewRot`.
-- `\label{ex2*}` (lines 766–807, image restoration via Algorithms `\label{AL1}`–`\label{AL2V}`):
+- Example 6.1 (`IRST.tex:766-807`, image restoration via Algorithms 3.2, 4.1, and 5.4):
   `tendsto_anchoredFRBSeq_imageRestoration`, `tendsto_inertialAnchoredFRBSeq_imageRestoration`,
   `tendsto_inertialViscosityFRBSeq_imageRestoration`.
-- `\label{OCP}` (lines 814–904, optimal control in $L^2([0, 2]; \mathbb{R})$):
+- Example 6.2 (`IRST.tex:814-904`, optimal control in $L^2([0, 2]; \mathbb{R})$):
   `viscosityFixedPoint_ocp`, `tendsto_anchoredFRBSeq_ocp`,
   `tendsto_constStepAnchoredFRBSeq_ocp`, `tendsto_inertialAnchoredFRBSeq_ocp`,
   `tendsto_inertialViscosityFRBSeq_ocp`.
-- `\label{AE1}` (lines 909–995, 3D $\ell_1$-regularized convex minimization):
+- Example 6.3 (`IRST.tex:909-995`, 3D $\ell_1$-regularized convex minimization):
   `viscosityFixedPoint_academicMin`, `tendsto_anchoredFRBSeq_academicMin`,
   `tendsto_inertialViscosityFRBSeq_academicMin`.
-- `\label{EX2}` (lines 999–1047, infinite-dimensional $\ell^2(\mathbb{R})$ inclusion and anchor):
+- Example 6.4 (`IRST.tex:999-1047`, infinite-dimensional $\ell^2(\mathbb{R})$ inclusion and anchor):
   `memℓp_ex64Anchor`, `ex64Anchor`, `nearestPointProj_zeroSet_ex64`, `viscosityFixedPoint_ex64`,
   `tendsto_anchoredFRBSeq_ex64`, `tendsto_inertialAnchoredFRBSeq_ex64`,
   `tendsto_inertialViscosityFRBSeq_ex64`.

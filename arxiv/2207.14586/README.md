@@ -22,13 +22,13 @@ partition examples in `arXiv:2207.14586v1` are formalized inside
 `MvPowerSeries`) and verified under standard Lean axioms.
 
 Where a literal phrase or intermediate display in `arXiv:2207.14586v1` omits a parameter bound or
-contains a typographical slip (such as $t \ge 2$ in Corollaries 1.11 and 1.12, the weight condition
-$|\mu| = n$ in Theorem 1.8, counting $2$s rather than $1$s at even indices of Bessenrodt's map,
-the Section 2 conjugate diagram caption $(5, 4, 2, 1)' \ne (4, 3, 2, 1, 1)$, appending
-$(\mu_i - 1)t + c_i$ rather than $(t - 1)\mu_i + c_i$ in $\mathrm{C}_{t,r}^{-1}$, and two
-intermediate generating-function displays in Section 4), `## Formalization Notes` below records the
-exact source location alongside a compiling counterexample on genuine carriers and the proved
-statement.
+contains a typographical slip (such as $n > 0$ for the first-part formula in Proposition 1.2,
+$t \ge 2$ in Corollaries 1.11 and 1.12, the weight condition $|\mu| = n$ in Theorem 1.8, counting
+$2$s rather than $1$s at even indices of Bessenrodt's map, the Section 2 conjugate diagram caption
+$(5, 4, 2, 1)' \ne (4, 3, 2, 1, 1)$, appending $(\mu_i - 1)t + c_i$ rather than
+$(t - 1)\mu_i + c_i$ in $\mathrm{C}_{t,r}^{-1}$, and two intermediate generating-function displays in
+Section 4), `## Formalization Notes` below records the exact source location alongside a compiling
+counterexample on genuine carriers and the proved statement.
 
 ## Formalization Notes
 
@@ -46,9 +46,10 @@ statement.
      parts. In particular, at $t = 1, r = 2$ (satisfying $t \ge 1$ and $r > 1$) and $k = 1, n = 1$,
      every column partition $\lambda = (1^m)$ ($m \ge 1$) has $\lambda_1 = 1$ and unskipped sum
      $\lambda_1 = 1$, giving infinitely many partitions on the left-hand side of Corollary 1.12
-     (and a non-summable $z^1 q^1$ fiber in Corollary 1.11, while $(qz; q^0)_\infty = (qz; 1)_\infty$
-     also fails to converge as a formal power series), whereas there are only $2$ constrained
-     $2$-colored partitions of $1$ with $1$ part: $(1^1)$ and $(1^2)$.
+     (and a non-summable $z^1 q^1$ fiber in Corollary 1.11, while $(q^{r-1}z; q^0)_\infty =
+     (q^{r-1}z; 1)_\infty$—in particular $(qz; 1)_\infty$ at $r = 2$—also fails to converge as a
+     formal power series), whereas there are only $2$ constrained $2$-colored partitions of $1$
+     with $1$ part: $(1^1)$ and $(1^2)$.
    - *Counterexamples & formalization*:
      `Papers.arxiv_2207_14586.opposite_schmidt_t_one_counterexample` (`OppositeSchmidt.lean`) and
      `Papers.arxiv_2207_14586.unskipped_corollary_t_one_not_summable` (`UnskippedSeries.lean`);
@@ -143,29 +144,47 @@ statement.
      hook length `6` at cell `(2, 1)` (`(1, 0)` in `0`-based indexing) of `(4, 3, 2, 1, 1)`, and
      `(5, 4, 2, 1).transpose ≠ (4, 3, 2, 1, 1)`.
 
+7. **Section 1, Proposition 1.2 (`proposition:euler_refinement`, `final_draft.tex:111-115`) —
+   implicit positivity condition $n > 0$ for the first-part identity (`arXiv:2207.14586v1`)**:
+   - *Source text*: Proposition 1.2 states that if $\lambda$ is a partition of $n$ with distinct
+     parts, first part $k$, and $\lambda_1 + \lambda_3 + \lambda_5 + \cdots = m$, and $\mu$ is
+     its preimage under Bessenrodt's bijection, then $\mu$ has $2m - n$ parts and first part
+     $1 + 2k + 2n - 4m$ (the proof at `final_draft.tex:488` uses $\mu^*_1 = (\mu_1 - 1)/2$,
+     implicitly assuming $\lambda$ and $\mu$ are nonempty).
+   - *Boundary behavior at $n = 0$*: For the empty partition $\lambda = ()$ ($n = 0$, $k = 0$,
+     $m = 0$), the preimage is $\mu = ()$, which satisfies the part-count identity
+     $\ell(\mu) = 0 = 2m - n$, whereas its first part is $0 \ne 1 = 1 + 2(0) + 2(0) - 4(0)$.
+   - *Counterexample & formalization*:
+     `Papers.arxiv_2207_14586.euler_refinement_zero` and
+     `Papers.arxiv_2207_14586.euler_refinement_zero_counterexample` (`MorkBessenrodt.lean`);
+     the unconditional part-count identity is proved for all $n \ge 0$ in
+     `Papers.arxiv_2207_14586.euler_refinement_colLen`, and the full linear refinement for all
+     $n > 0$ is proved in `Papers.arxiv_2207_14586.euler_refinement`,
+     `Papers.arxiv_2207_14586.euler_refinement_rowLen_nat`, and
+     `Papers.arxiv_2207_14586.euler_refinement_partition`.
+
 ## Module Map
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv-2207.14586/Basic.lean` | Strict and odd partition equivalences on `YoungDiagram`, `shiftLeft`, `dropRows` cardinality helpers, diagonal hook-length sum, `(t, r)`-Schmidt weights, unskipped weights, and bounded-weight finiteness. |
-| `Papers/arxiv-2207.14586/DiagramOps.lean` | Row-splitting bijection `splitAtRowEquiv`, column-multiplicity bijection `colMultEquiv`, $m$-modular diagrams (`modularShape`, `modularEntry`), descending list representation of $t$-colored partitions, and colorwise conjugation `conjColorwise`. |
-| `Papers/arxiv-2207.14586/GeneratingFunctions.lean` | Infinite monomial sums and infinite products in `MvPowerSeries.WithPiTopology`, the $q$-binomial rectangle identity (`sum_rect_eq_qBinom`), and $q$-binomial Cauchy and Euler product identities. |
-| `Papers/arxiv-2207.14586/MorkBijection.lean` | Mork's bijection $\mathrm{M} : \mathcal{P} \simeq \mathcal{D}$ (`morkBijection`), Schmidt's theorem (Theorem 1.1), length-refined Schmidt theorem (Corollary 1.3), polynomial refinement identity, and Figure 1 example. |
-| `Papers/arxiv-2207.14586/MorkBessenrodt.lean` | $2$-modular bijection $\mathrm{D} : \mathcal{P} \simeq \mathcal{O}$ (`diagramToOddEquiv`), Bessenrodt's bijection $\mathrm{B} = \mathrm{M} \circ \mathrm{D}^{-1}$ (`bessenrodtEquiv`), Proposition 1.2 (`euler_refinement`), Table 1, univariate Schmidt series, and Mork's bivariate product identities (Theorem 1.4). |
-| `Papers/arxiv-2207.14586/MorkSumIdentity.lean` | Durfee square / Frobenius hook-length identities via `YoungDiagram.durfeeDecompEquiv` and Mork's modulo-$4$ bivariate sum identities (Theorem 1.5). |
-| `Papers/arxiv-2207.14586/ColorConjugate.lean` | Color-conjugate bijection $\mathrm{C}_{t,r}$ (`colorConjugateEquiv`), refined color-conjugate enumeration theorem (Theorem 1.8), its $r = 1$ corollaries, Li–Yee theorem (Theorem 1.7), and worked examples. |
-| `Papers/arxiv-2207.14586/ColorConjugateSeries.lean` | Color-slice decomposition `coloredPartitionSigmaEquiv`, color-conjugate generating function identities (Theorem 1.9), and Bridges–Uncu identities (Theorem 1.6). |
-| `Papers/arxiv-2207.14586/MainTheorem.lean` | Recurrence for $f_n(q, s)$ (`fPoly_recurrence`), functional equation and $N$-fold iteration for $F(s, q, z)$, row-splitting reduction for $F_r(s, q, z)$, and the main three-variable $(z, s, q)$ product identity (Theorem 1.10). |
-| `Papers/arxiv-2207.14586/UnskippedSeries.lean` | Cone-supported $(s \mapsto q, q \mapsto q^{-1})$ specialization and the unskipped-weight generating function identity (Corollary 1.11). |
-| `Papers/arxiv-2207.14586/OppositeSchmidt.lean` | Opposite Schmidt $2$-colored partition theorem (Corollary 1.12) and explicit modified color-conjugate bijection (`oppositeSchmidtEquiv`). |
-| `Papers/arxiv-2207.14586.lean` | Umbrella module re-exporting all modules above. |
+| `Papers/arxiv_2207_14586/Basic.lean` | Strict and odd partition equivalences on `YoungDiagram`, `shiftLeft`, `dropRows` cardinality helpers, diagonal hook-length sum, `(t, r)`-Schmidt weights, unskipped weights, and bounded-weight finiteness. |
+| `Papers/arxiv_2207_14586/DiagramOps.lean` | Row-splitting bijection `splitAtRowEquiv`, column-multiplicity bijection `colMultEquiv`, $m$-modular diagrams (`modularShape`, `modularEntry`), descending list representation of $t$-colored partitions, and colorwise conjugation `conjColorwise`. |
+| `Papers/arxiv_2207_14586/GeneratingFunctions.lean` | Infinite monomial sums and infinite products in `MvPowerSeries.WithPiTopology`, the $q$-binomial rectangle identity (`sum_rect_eq_qBinom`), and $q$-binomial Cauchy and Euler product identities. |
+| `Papers/arxiv_2207_14586/MorkBijection.lean` | Mork's bijection $\mathrm{M} : \mathcal{P} \simeq \mathcal{D}$ (`morkBijection`), Schmidt's theorem (Theorem 1.1), length-refined Schmidt theorem (Corollary 1.3), polynomial refinement identity, and Figure 1 example. |
+| `Papers/arxiv_2207_14586/MorkBessenrodt.lean` | $2$-modular bijection $\mathrm{D} : \mathcal{P} \simeq \mathcal{O}$ (`diagramToOddEquiv`), Bessenrodt's bijection $\mathrm{B} = \mathrm{M} \circ \mathrm{D}^{-1}$ (`bessenrodtEquiv`), Proposition 1.2 (`euler_refinement`), Table 1, univariate Schmidt series, and Mork's bivariate product identities (Theorem 1.4). |
+| `Papers/arxiv_2207_14586/MorkSumIdentity.lean` | Durfee square / Frobenius hook-length identities via `YoungDiagram.durfeeDecompEquiv` and Mork's modulo-$4$ bivariate sum identities (Theorem 1.5). |
+| `Papers/arxiv_2207_14586/ColorConjugate.lean` | Color-conjugate bijection $\mathrm{C}_{t,r}$ (`colorConjugateEquiv`), refined color-conjugate enumeration theorem (Theorem 1.8), its $r = 1$ corollaries, Li–Yee theorem (Theorem 1.7), and worked examples. |
+| `Papers/arxiv_2207_14586/ColorConjugateSeries.lean` | Color-slice decomposition `coloredPartitionSigmaEquiv`, color-conjugate generating function identities (Theorem 1.9), and Bridges–Uncu identities (Theorem 1.6). |
+| `Papers/arxiv_2207_14586/MainTheorem.lean` | Recurrence for $f_n(q, s)$ (`fPoly_recurrence`), functional equation and $N$-fold iteration for $F(s, q, z)$, row-splitting reduction for $F_r(s, q, z)$, and the main three-variable $(z, s, q)$ product identity (Theorem 1.10). |
+| `Papers/arxiv_2207_14586/UnskippedSeries.lean` | Cone-supported $(s \mapsto q, q \mapsto q^{-1})$ specialization and the unskipped-weight generating function identity (Corollary 1.11). |
+| `Papers/arxiv_2207_14586/OppositeSchmidt.lean` | Opposite Schmidt $2$-colored partition theorem (Corollary 1.12) and explicit modified color-conjugate bijection (`oppositeSchmidtEquiv`). |
 
 ## Paper-to-Lean Correspondence
 
 | Source item (`final_draft.tex`) | Lean declaration(s) |
 | :--- | :--- |
 | Theorem 1.1 (Schmidt) & $n = 5$ example | `schmidtEquiv`, `schmidt_card_eq`, `schmidt_card_eq_sum_distincts`, `schmidt_five_example`, `morkBijection_five_list_check`, `schmidt_gf_mul_tprod` |
-| Proposition 1.2 (`proposition:euler_refinement`) & Table 1 (`table:bessenrodt`) | `euler_refinement`, `euler_refinement_rowLen_nat`, `euler_refinement_colLen`, `euler_refinement_partition`, `bessenrodtPartitionEquiv`, `euler_refinement_seven_example`, `bessenrodt_table_seven`, `bessenrodt_table_seven_weights` |
+| Proposition 1.2 (`proposition:euler_refinement`) & Table 1 (`table:bessenrodt`) | `euler_refinement`, `euler_refinement_rowLen_nat`, `euler_refinement_colLen`, `euler_refinement_partition`, `euler_refinement_zero`, `euler_refinement_zero_counterexample`, `bessenrodtPartitionEquiv`, `euler_refinement_seven_example`, `bessenrodt_table_seven`, `bessenrodt_table_seven_weights` |
 | Corollary 1.3 (`corollary:schmidt_refinement`) & Remark polynomial identity | `schmidtRefinementAddEquiv`, `schmidt_refinement_card_eq_add`, `schmidt_refinement_card_eq_int`, `schmidt_refinement_card_eq`, `schmidt_refinement_partition_card_eq`, `schmidt_refinement_partition_card_eq_add`, `schmidt_refinement_partition_card_eq_int`, `schmidt_refinement_poly_eq` |
 | Theorem 1.4 (`theorem:mork_product_identity`) | `mork_product_identity_1`, `mork_product_identity_1_invOfUnit`, `mork_product_identity_2`, `mork_product_identity_2_invOfUnit` |
 | Theorem 1.5 (`theorem:mork_sum_identity`) | `morkEvenDurfeeEquiv`, `morkOddDurfeeEquiv`, `tsum_durfeeLen_eq`, `mork_sum_identity_1`, `mork_sum_identity_2`, `mork_sum_identity_1_field`, `mork_sum_identity_2_field` |

@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Longjiang Qu, Kangquan Li, "More infinite
+   classes of APN-like Power Functions", arXiv:2209.13456 (v1),
+   https://arxiv.org/abs/2209.13456. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import PaperLib.Algebra.CharP.ArtinSchreier
 public import PaperLib.FieldTheory.Finite.PermutationPolynomial
 
@@ -23,8 +32,8 @@ together with shared finite-field subfield cardinality helpers used across Secti
    $T_1 = \{x \in \mathbb{F}_{2^m}^* \mid \mathrm{Tr}_m(x^{-1}) = 1\}$ by
    $\gcd(k, 2^m + 1) = 1$ (`bijOn_dickson_one_subfieldTraceOneInvSet_iff`,
    `bijOn_dickson_one_traceOneInvSet_iff`).
-2. **Characteristic-$2$ quadratic equations and conjugate roots (Lemma 2.2
-   `\label{quadratic_equation}` and Remark 2.3 `\label{rem_tr_quadratic}`)**:
+2. **Characteristic-$2$ quadratic equations and conjugate roots (Lemma 2.2, line 249, and
+   Remark 2.3, line 255)**:
    solvability of $x^2 + \alpha x + \beta = 0$ ($\alpha \neq 0$) via
    $\mathrm{Tr}_m(\beta / \alpha^2) = 0$
    (`exists_sq_add_mul_add_eq_zero_iff_frobeniusTrace_eq_zero`,
@@ -421,10 +430,10 @@ private lemma bijOn_image_iff_of_injective {α β : Type*} {f : α → α} {g : 
     obtain ⟨x, hx, rfl⟩ := hf.surjOn hy
     exact ⟨φ x, ⟨x, hx, rfl⟩, (hcomm x).symm⟩
 
-/-- **Lemma 2.1(4) (`\label{dickson}`, embedded subfield form)**: over a finite field $K$ of
-characteristic $2$ and cardinality $2^{2m}$, the map $x \mapsto D_k(x, 1)$ induces a permutation of
-`subfieldTraceOneInvSet K m` $= \{x \in K^* \mid x^{2^m} = x \land \mathrm{Tr}_m(x^{-1}) = 1\}$
-if and only if $\gcd(k, 2^m + 1) = 1$. -/
+/-- **Lemma 2.1(4) (`More_APN-like_Power_Functions.tex:245`, embedded subfield form)**: over a
+finite field $K$ of characteristic $2$ and cardinality $2^{2m}$, the map $x \mapsto D_k(x, 1)$
+induces a permutation of `subfieldTraceOneInvSet K m` $= \{x \in K^* \mid x^{2^m} = x \land
+\mathrm{Tr}_m(x^{-1}) = 1\}$ if and only if $\gcd(k, 2^m + 1) = 1$. -/
 theorem bijOn_dickson_one_subfieldTraceOneInvSet_iff [Fintype K] {m : ℕ}
     (hcard : Fintype.card K = 2 ^ (2 * m)) (k : ℕ) :
     Set.BijOn (fun x : K ↦ (Polynomial.dickson 1 (1 : K) k).eval x)

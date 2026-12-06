@@ -30,7 +30,7 @@ and the complete strong monoidal functor `zxToQPath : ZX ⥤ QPath` live in `ZXT
 ## Main definitions
 
 * `Papers.arxiv_2204_12985.dualRailFusion`, `qPairBranch`, `qBellRoute`, `qBellCircuit`,
-  `dualRailBellPlus`, `dualRailBellMinus`, `dualRailBellPlus_bs`: fusion measurements and 4-photon
+  `dualRailBellPlus`, `dualRailBellMinus`, `dualRailBellPlusBS`: fusion measurements and 4-photon
   Bell-state circuits verified via branching and Hong–Ou–Mandel cancellation (`main.tex:706-733`).
 * `Papers.arxiv_2204_12985.loSwap`, `loPBS`, `qPBS`, `zhang2008BellProtocol`: polarizing beam
   splitters in $\mathbf{LO}$/$\mathbf{QPath}$ and the Zhang (2008) Bell-state protocol
@@ -230,6 +230,15 @@ noncomputable def dualRailFusion : dualRailQubit ⊗ dualRailQubit ⟶ dualRailQ
     (qpathMode ◁ (dualRailBraPlus ▷ qpathMode)) ≫
     (qpathMode ◁ (λ_ qpathMode).hom)
 
+/-- Explicit generator factorization of `dualRailFusion`. -/
+theorem dualRailFusion_eq :
+    dualRailFusion =
+      (α_ qpathMode qpathMode (qpathMode ⊗ qpathMode)).hom ≫
+        (qpathMode ◁ (α_ qpathMode qpathMode qpathMode).inv) ≫
+        (qpathMode ◁ (dualRailBraPlus ▷ qpathMode)) ≫
+        (qpathMode ◁ (λ_ qpathMode).hom) := by
+  unfold dualRailFusion; rfl
+
 /-- Typed `ModuleCat` image of `dualRailFusion`. -/
 @[expose] noncomputable def bFusionHom : BQubit ⊗ BQubit ⟶ BQubit :=
   qpathBosonicInterp.map dualRailFusion
@@ -308,6 +317,13 @@ noncomputable def qPairBranch : 𝟙_ QPath ⟶ (qpathMode ⊗ qpathMode) ⊗ qp
   (λ_ (𝟙_ QPath)).inv ≫ (dualRailKetPlus ⊗ₘ dualRailKetPlus) ≫ qMiddleSwap ≫
     (𝟙 (qpathMode ⊗ qpathMode) ⊗ₘ qMu)
 
+/-- Explicit generator factorization of `qPairBranch`. -/
+theorem qPairBranch_eq :
+    qPairBranch =
+      (λ_ (𝟙_ QPath)).inv ≫ (dualRailKetPlus ⊗ₘ dualRailKetPlus) ≫ qMiddleSwap ≫
+        (𝟙 (qpathMode ⊗ qpathMode) ⊗ₘ qMu) := by
+  unfold qPairBranch; rfl
+
 /-- Typed `ModuleCat` image of `qPairBranch`. -/
 noncomputable def bPairBranchHom : 𝟙_ (ModuleCat.{0} ℂ) ⟶ BQubit ⊗ BMode :=
   qpathBosonicInterp.map qPairBranch
@@ -356,6 +372,20 @@ noncomputable def qBellRoute :
     (P ◁ (α_ P qpathMode qpathMode).hom) ≫
     (α_ P P (qpathMode ⊗ qpathMode)).inv ≫
     (qMiddleSwap ▷ (qpathMode ⊗ qpathMode))
+
+/-- Explicit factorization of `qBellRoute`. -/
+theorem qBellRoute_eq :
+    let P := qpathMode ⊗ qpathMode
+    qBellRoute =
+      (α_ P qpathMode (P ⊗ qpathMode)).hom ≫
+        (P ◁ (α_ qpathMode P qpathMode).inv) ≫
+        (P ◁ (((α_ qpathMode qpathMode qpathMode).inv ≫ (qSigma ▷ qpathMode) ≫
+          (α_ qpathMode qpathMode qpathMode).hom ≫ (qpathMode ◁ qSigma) ≫
+          (α_ qpathMode qpathMode qpathMode).inv) ▷ qpathMode)) ≫
+        (P ◁ (α_ P qpathMode qpathMode).hom) ≫
+        (α_ P P (qpathMode ⊗ qpathMode)).inv ≫
+        (qMiddleSwap ▷ (qpathMode ⊗ qpathMode)) := by
+  unfold qBellRoute; rfl
 
 /-- Typed `ModuleCat` image of `qBellRoute`. -/
 noncomputable def bBellRouteHom :
@@ -443,6 +473,14 @@ noncomputable def qBellCircuit (a b c d : ℂ) : 𝟙_ QPath ⟶ dualRailQubit �
     (𝟙 (dualRailQubit ⊗ dualRailQubit) ⊗ₘ qTwoModeHOM a b c d) ≫
     (ρ_ (dualRailQubit ⊗ dualRailQubit)).hom
 
+/-- Explicit generator factorization of `qBellCircuit`. -/
+theorem qBellCircuit_eq (a b c d : ℂ) :
+    qBellCircuit a b c d =
+      (λ_ (𝟙_ QPath)).inv ≫ (qPairBranch ⊗ₘ qPairBranch) ≫ qBellRoute ≫
+        (𝟙 (dualRailQubit ⊗ dualRailQubit) ⊗ₘ qTwoModeHOM a b c d) ≫
+        (ρ_ (dualRailQubit ⊗ dualRailQubit)).hom := by
+  unfold qBellCircuit; rfl
+
 /-- Typed `ModuleCat` image of `qBellCircuit a b c d`. -/
 noncomputable def bBellCircuitHom (a b c d : ℂ) : 𝟙_ (ModuleCat.{0} ℂ) ⟶ BQubit ⊗ BQubit :=
   qpathBosonicInterp.map (qBellCircuit a b c d)
@@ -507,6 +545,13 @@ noncomputable def dualRailBellPlus : 𝟙_ QPath ⟶ dualRailQubit ⊗ dualRailQ
   qBellCircuit (Real.sqrt 2 : ℂ)⁻¹ ((Real.sqrt 2 : ℂ)⁻¹ * Complex.I)
     (Real.sqrt 2 : ℂ)⁻¹ (-(Real.sqrt 2 : ℂ)⁻¹ * Complex.I)
 
+/-- Explicit generator factorization of `dualRailBellPlus`. -/
+theorem dualRailBellPlus_eq :
+    dualRailBellPlus =
+      qBellCircuit (Real.sqrt 2 : ℂ)⁻¹ ((Real.sqrt 2 : ℂ)⁻¹ * Complex.I)
+        (Real.sqrt 2 : ℂ)⁻¹ (-(Real.sqrt 2 : ℂ)⁻¹ * Complex.I) := by
+  unfold dualRailBellPlus; rfl
+
 /-- **Dual-rail Bell state $\ket{\Phi^-} = \ket{H,H} - \ket{V,V}$ in `QPath` (`main.tex:729-732`)**:
 4-photon circuit using the blue-edge ($-1$) Hadamard beam splitter weights
 $\frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$. -/
@@ -516,7 +561,7 @@ noncomputable def dualRailBellMinus : 𝟙_ QPath ⟶ dualRailQubit ⊗ dualRail
 
 /-- Alternative 4-photon Bell state representation using the symmetric 50:50 beam splitter `pathBS`,
 illustrating `main.tex:733` (producing $i(\ket{H,H} + \ket{V,V})$). -/
-noncomputable def dualRailBellPlus_bs : 𝟙_ QPath ⟶ dualRailQubit ⊗ dualRailQubit :=
+noncomputable def dualRailBellPlusBS : 𝟙_ QPath ⟶ dualRailQubit ⊗ dualRailQubit :=
   qBellCircuit ((Real.sqrt 2 : ℂ)⁻¹ * Complex.I) (Real.sqrt 2 : ℂ)⁻¹
     (Real.sqrt 2 : ℂ)⁻¹ ((Real.sqrt 2 : ℂ)⁻¹ * Complex.I)
 
@@ -555,13 +600,13 @@ theorem dualRailBellMinus_eval :
     rw [h1, h2, one_smul, neg_one_smul, sub_eq_add_neg]
   · ring
 
-/-- Exact evaluation of `dualRailBellPlus_bs`: $i(\ket{H,H} + \ket{V,V})$. -/
+/-- Exact evaluation of `dualRailBellPlusBS`: $i(\ket{H,H} + \ket{V,V})$. -/
 theorem dualRailBellPlus_bs_eval :
-    (qpathBosonicInterp.map dualRailBellPlus_bs : 𝟙_ (ModuleCat.{0} ℂ) ⟶ BQubit ⊗ BQubit)
+    (qpathBosonicInterp.map dualRailBellPlusBS : 𝟙_ (ModuleCat.{0} ℂ) ⟶ BQubit ⊗ BQubit)
         (1 : ℂ) =
       Complex.I • (dualRailKetHVec ⊗ₜ[ℂ] dualRailKetHVec +
         dualRailKetVVec ⊗ₜ[ℂ] dualRailKetVVec) := by
-  unfold dualRailBellPlus_bs
+  unfold dualRailBellPlusBS
   rw [qpathBosonicInterp_qBellCircuit]
   · have h1 : (2 : ℂ) * ((Real.sqrt 2 : ℂ)⁻¹ * Complex.I) * (Real.sqrt 2 : ℂ)⁻¹ = Complex.I := by
       calc _ = ((2 : ℂ) * (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹) * Complex.I := by ring

@@ -16,18 +16,18 @@ public import Papers.arxiv_2207_01448.Sequence
 /-!
 # First Bit Appearance and Candidate Pigeonhole Criterion
 
-Formalizes Theorem 2 (`theorem7` in the source) — with the index-range repair `n > 2` (equivalently
-`v ≥ 2`) — and Theorem 3 (`theorem2` in the source) of Nathan Nichols, *The Binary Enots Wolley
-Sequence* (`arXiv:2207.01448v2`).
+Formalizes Theorem 2 (`theorem7` in the source) — with the sharp index-range repair `n > 1`
+(equivalently `v ≥ 1`) — and Theorem 3 (`theorem2` in the source) of Nathan Nichols, *The Binary
+Enots Wolley Sequence* (`arXiv:2207.01448v2`).
 
 ## Main declarations
 
-* `Papers.arxiv_2207_01448.eq_two_pow_add_two_pow_of_isFirstBitAt`: if `n > 2` is the least
+* `Papers.arxiv_2207_01448.eq_two_pow_add_two_pow_of_isFirstBitAt`: if `n > 1` is the least
   positive integer with `v ∈ supp(a(n))`, then `a(n) = 2 ^ v + 2 ^ w` where `w` is the least
   element of `supp(a(n - 1)) \ supp(a(n - 2))`.
 * `Papers.arxiv_2207_01448.popcount_eq_two_of_isFirstBitAt`: repaired Theorem 2 (`theorem7`) — for
-  `n > 2`, the first term containing bit `v` has binary weight `2`.
-* `Papers.arxiv_2207_01448.two_lt_iff_two_le_of_isFirstBitAt`: `2 < n ↔ 2 ≤ v` at first
+  `n > 1`, the first term containing bit `v` has binary weight `2`.
+* `Papers.arxiv_2207_01448.one_lt_iff_one_le_of_isFirstBitAt`: `1 < n ↔ 1 ≤ v` at first
   appearance.
 * `Papers.arxiv_2207_01448.isIntroducedBy_of_isFirstBitAt`: bit introduction witness
   (Definition 7).
@@ -40,7 +40,7 @@ Sequence* (`arXiv:2207.01448v2`).
 
 * `main_enots.tex`:
   * Theorem 2 (`theorem7`) — `eq_two_pow_add_two_pow_of_isFirstBitAt`,
-    `popcount_eq_two_of_isFirstBitAt`, `popcount_eq_two_of_isFirstBitAt_of_two_le`
+    `popcount_eq_two_of_isFirstBitAt`, `popcount_eq_two_of_isFirstBitAt_of_one_le`
   * Theorem 3 (`theorem2`) — `mem_range_of_finset_isCandidateAt`,
     `mem_range_of_encard_isCandidateAt`, `mem_range_of_infinite_isCandidateAt`
 -/
@@ -51,10 +51,10 @@ namespace Papers.arxiv_2207_01448
 
 /-! ### Repaired Theorem 2 (`theorem7`): first appearance of a bit -/
 
-/-- Exact formula for the first term `a(n)` (`n > 2`) containing bit `v`:
+/-- Exact formula for the first term `a(n)` (`n > 1`) containing bit `v`:
 `a(n) = 2 ^ v + 2 ^ w`, where `w` is the least element of
 `supp(a(n - 1)) \ supp(a(n - 2))`. -/
-theorem eq_two_pow_add_two_pow_of_isFirstBitAt {v n : ℕ} (hn : 2 < n)
+theorem eq_two_pow_add_two_pow_of_isFirstBitAt {v n : ℕ} (hn : 1 < n)
     (hfirst : IsFirstBitAt v n) :
     ∃ w, w ∈ Finset.equivBitIndices (binaryEnotsWolley (n - 1)) \
         Finset.equivBitIndices (binaryEnotsWolley (n - 2)) ∧
@@ -75,8 +75,11 @@ theorem eq_two_pow_add_two_pow_of_isFirstBitAt {v n : ℕ} (hn : 2 < n)
     (Finset.mem_sdiff.mp hw_mem).2
   have hv_not_p1 : v ∉ Finset.equivBitIndices (binaryEnotsWolley (n - 1)) :=
     hfirst.2.2 (n - 1) (by omega) (by omega)
-  have hv_not_p2 : v ∉ Finset.equivBitIndices (binaryEnotsWolley (n - 2)) :=
-    hfirst.2.2 (n - 2) (by omega) (by omega)
+  have hv_not_p2 : v ∉ Finset.equivBitIndices (binaryEnotsWolley (n - 2)) := by
+    rcases eq_or_lt_of_le (show 2 ≤ n by omega) with rfl | hn2
+    · have h0 : Finset.equivBitIndices 0 = ∅ := by decide
+      simp [binaryEnotsWolley_zero, h0]
+    · exact hfirst.2.2 (n - 2) (by omega) (by omega)
   have hvw : v ≠ w := fun h ↦ hv_not_p1 (h ▸ hw_p1)
   have hsupp : Finset.equivBitIndices (2 ^ v + 2 ^ w) = {v, w} :=
     equivBitIndices_two_pow_add_two_pow hvw
@@ -126,9 +129,9 @@ theorem eq_two_pow_add_two_pow_of_isFirstBitAt {v n : ℕ} (hn : 2 < n)
     omega
   exact ⟨w, hw_mem, hw_min, hvw, le_antisymm hle hge⟩
 
-/-- If `n > 2` is the least positive integer such that `v ∈ supp(a(n))`, then `a(n)` has binary
+/-- If `n > 1` is the least positive integer such that `v ∈ supp(a(n))`, then `a(n)` has binary
 weight `2`. -/
-theorem popcount_eq_two_of_isFirstBitAt {v n : ℕ} (hn : 2 < n) (hfirst : IsFirstBitAt v n) :
+theorem popcount_eq_two_of_isFirstBitAt {v n : ℕ} (hn : 1 < n) (hfirst : IsFirstBitAt v n) :
     (binaryEnotsWolley n).popcount = 2 := by
   obtain ⟨w, _, _, hvw, heq⟩ := eq_two_pow_add_two_pow_of_isFirstBitAt hn hfirst
   rw [heq, Nat.popcount_def, equivBitIndices_two_pow_add_two_pow hvw, Finset.card_pair hvw]
@@ -139,14 +142,32 @@ theorem isFirstBitAt_zero_one : IsFirstBitAt 0 1 := by
   rw [binaryEnotsWolley_one, show (1 : ℕ) = 2 ^ 0 by rfl, equivBitIndices_two_pow]
   simp
 
-/-- `IsFirstBitAt 1 2` holds for bit `1` at `a(2) = 2`. -/
+/-- `IsFirstBitAt 1 2` holds for bit `1` at `a(2) = 3`. -/
 theorem isFirstBitAt_one_two : IsFirstBitAt 1 2 := by
   refine ⟨by omega, ?_, fun j hj1 hjlt ↦ ?_⟩
-  · rw [binaryEnotsWolley_two, show (2 : ℕ) = 2 ^ 1 by rfl, equivBitIndices_two_pow]
+  · rw [binaryEnotsWolley_two, show (3 : ℕ) = 2 ^ 0 + 2 ^ 1 by rfl,
+      equivBitIndices_two_pow_add_two_pow (by decide)]
     simp
   · obtain rfl : j = 1 := by omega
     rw [binaryEnotsWolley_one, show (1 : ℕ) = 2 ^ 0 by rfl, equivBitIndices_two_pow]
     simp
+
+/-- For a first appearance `IsFirstBitAt v n`, we have `1 < n ↔ 1 ≤ v`. -/
+theorem one_lt_iff_one_le_of_isFirstBitAt {v n : ℕ} (hfirst : IsFirstBitAt v n) :
+    1 < n ↔ 1 ≤ v := by
+  constructor
+  · intro hn
+    by_contra hv
+    obtain rfl : v = 0 := by omega
+    exact absurd (isFirstBitAt_unique hfirst isFirstBitAt_zero_one) (by omega)
+  · intro hv
+    by_contra hn
+    have hn1 : 1 ≤ n := hfirst.1
+    obtain rfl : n = 1 := by omega
+    have hmem := hfirst.2.1
+    rw [binaryEnotsWolley_one, show (1 : ℕ) = 2 ^ 0 by rfl, equivBitIndices_two_pow] at hmem
+    simp only [Finset.mem_singleton] at hmem
+    omega
 
 /-- For a first appearance `IsFirstBitAt v n`, we have `2 < n ↔ 2 ≤ v`. -/
 theorem two_lt_iff_two_le_of_isFirstBitAt {v n : ℕ} (hfirst : IsFirstBitAt v n) :
@@ -168,24 +189,31 @@ theorem two_lt_iff_two_le_of_isFirstBitAt {v n : ℕ} (hfirst : IsFirstBitAt v n
       simp only [Finset.mem_singleton] at hmem
       omega
     · have hmem := hfirst.2.1
-      rw [binaryEnotsWolley_two, show (2 : ℕ) = 2 ^ 1 by rfl, equivBitIndices_two_pow] at hmem
-      simp only [Finset.mem_singleton] at hmem
+      rw [binaryEnotsWolley_two, show (3 : ℕ) = 2 ^ 0 + 2 ^ 1 by rfl,
+        equivBitIndices_two_pow_add_two_pow (by decide)] at hmem
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
       omega
+
+/-- For any `v ≥ 1`, if `n` is the least positive integer with `v ∈ supp(a(n))`, then `a(n)` has
+binary weight `2`. -/
+theorem popcount_eq_two_of_isFirstBitAt_of_one_le {v n : ℕ} (hv : 1 ≤ v)
+    (hfirst : IsFirstBitAt v n) : (binaryEnotsWolley n).popcount = 2 :=
+  popcount_eq_two_of_isFirstBitAt ((one_lt_iff_one_le_of_isFirstBitAt hfirst).mpr hv) hfirst
 
 /-- For any `v ≥ 2`, if `n` is the least positive integer with `v ∈ supp(a(n))`, then `a(n)` has
 binary weight `2`. -/
 theorem popcount_eq_two_of_isFirstBitAt_of_two_le {v n : ℕ} (hv : 2 ≤ v)
     (hfirst : IsFirstBitAt v n) : (binaryEnotsWolley n).popcount = 2 :=
-  popcount_eq_two_of_isFirstBitAt ((two_lt_iff_two_le_of_isFirstBitAt hfirst).mpr hv) hfirst
+  popcount_eq_two_of_isFirstBitAt_of_one_le (by omega) hfirst
 
-/-- If `n > 2` and `IsFirstBitAt v n`, then `2 ^ v` is introduced by `2 ^ w` for the least
+/-- If `n > 1` and `IsFirstBitAt v n`, then `2 ^ v` is introduced by `2 ^ w` for the least
 `w ∈ supp(a(n - 1)) \ supp(a(n - 2))`. -/
-theorem isIntroducedBy_of_isFirstBitAt {v n : ℕ} (hn : 2 < n) (hfirst : IsFirstBitAt v n) :
+theorem isIntroducedBy_of_isFirstBitAt {v n : ℕ} (hn : 1 < n) (hfirst : IsFirstBitAt v n) :
     ∃ w, w ∈ Finset.equivBitIndices (binaryEnotsWolley (n - 1)) \
         Finset.equivBitIndices (binaryEnotsWolley (n - 2)) ∧
       IsIntroducedBy v w := by
   obtain ⟨w, hw, _, _, heq⟩ := eq_two_pow_add_two_pow_of_isFirstBitAt hn hfirst
-  exact ⟨w, hw, n, hn, hfirst, heq⟩
+  exact ⟨w, hw, n, hfirst, heq⟩
 
 /-! ### Theorem 3 (`theorem2`): candidate pigeonhole criterion -/
 
@@ -202,7 +230,8 @@ theorem mem_range_of_finset_isCandidateAt {k : ℕ} (hk_pos : 0 < k)
     obtain ⟨i, hiS, rfl⟩ := hy
     have hcand := hS i hiS
     have hle : binaryEnotsWolley i ≤ k :=
-      binaryEnotsWolley_min_of_candidate hcand.1 (fun j hj1 _ ↦ hnot j hj1) hcand.2.2
+      binaryEnotsWolley_min_of_candidate (by have := hcand.1; omega)
+        (fun j hj1 _ ↦ hnot j hj1) hcand.2.2
     have hne : binaryEnotsWolley i ≠ k := hnot i (by have := hcand.1; omega)
     have hpos : 1 ≤ binaryEnotsWolley i := binaryEnotsWolley_pos (by have := hcand.1; omega)
     exact Finset.mem_Ico.mpr ⟨hpos, lt_of_le_of_ne hle hne⟩

@@ -19,9 +19,9 @@ public import Papers.arxiv_2201_10929.Defs
 # Pipeline Markov Chains and Task-Relevant Information Distortion (Lemma 1)
 
 Formalization of the TOSC-SR pipeline Markov chains (both noiseless and over an independent
-Rayleigh fading channel), data-processing inequalities, and Lemma 1 (,
-, Appendix A ) for *Task-Oriented Image Semantic Communication
-Based on Rate-Distortion Theory* (`arXiv:2201.10929v1`).
+Rayleigh fading channel), data-processing inequalities, and Lemma 1 (Section III-B, Eq. (15),
+`main.tex:337–343`; Appendix A, Eqs. (45)–(50), `main.tex:968–1015`) for *Task-Oriented Image
+Semantic Communication Based on Rate-Distortion Theory* (`arXiv:2201.10929v1`).
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ Based on Rate-Distortion Theory* (`arXiv:2201.10929v1`).
   `isMarkovTriple_label_source_decoder_of_latent`, `isMarkovTriple_rayleigh_channel_rate`,
   `isMarkovTriple_rayleigh_channel_task`, `toReal_mutualInfoRV_reconstruct_le_encoder`,
   `toReal_mutualInfoRV_predict_le_reconstruct`, `toReal_mutualInfoRV_reconstruct_le_source`.
-- **Lemma 1 (random-variable / measure form)** (Eq. (15), , ):
+- **Lemma 1 (random-variable / measure form)** (Eq. (15), `main.tex:337–343`):
   `expectedCondKLDiv_eq_sum_pointwiseTaskDistortion`,
   `condMutualInfoRVReal_eq_sub_mutualInfoRV_of_isMarkovTriple`,
   `taskDistortionRV_eq_condMutualInfo`, `taskDistortionRV_eq_sub_mutualInfo`,
@@ -54,13 +54,13 @@ Based on Rate-Distortion Theory* (`arXiv:2201.10929v1`).
 ## Source correspondence
 
 In `main.tex` (`arXiv:2201.10929v1`):
-- Section III-A (Eqs. (1)–(9), lines 244–289): deterministic pipeline `Z = c.encoder ∘ X`,
+- Section III-A (Eqs. (1)–(9), `main.tex:244–289`): deterministic pipeline `Z = c.encoder ∘ X`,
   `XHat = c.reconstruct ∘ X`, `YHat = c.predict ∘ X`, and noisy transmission through
   `rayleighChannelOutput` under fading/noise independent of `(Y, X)`.
-- Section III-B (Eqs. (15)–(16), , , ):
+- Section III-B (Eqs. (15)–(16), `main.tex:337–352`):
   equivalence of expected conditional KL task distortion $D_T(\bm{X}, \hat{\bm{X}})$ with
   $I(\bm{X}; \bm{Y}) - I(\hat{\bm{X}}; \bm{Y})$ and combined distortion $D_S$.
-- Appendix A (Eqs. (45)–(50), , lines 968–1015): two-step proof via
+- Appendix A (Eqs. (45)–(50), `main.tex:968–1015`): two-step proof via
   $D_T = I(\bm{X}; \bm{Y} \mid \hat{\bm{X}})$ and
   $I(\bm{X}; \bm{Y}) - I(\hat{\bm{X}}; \bm{Y}) = I(\bm{X}; \bm{Y} \mid \hat{\bm{X}})$.
 
@@ -403,7 +403,7 @@ theorem taskDistortionRV_nonneg
     0 ≤ expectedCondKLDiv X XHat Y P :=
   expectedCondKLDiv_nonneg hX hXHat hY hmarkov
 
-/-- **Combined semantic distortion decomposition** (Section III-B, Eq. (16), ):
+/-- **Combined semantic distortion decomposition** (Section III-B, Eq. (16), `main.tex:349–351`):
 under the Markov chain `Y - X - XHat` and pixel embeddings `embedX : ιX → EuclideanSpace ℝ (Fin d)`
 and `embedXHat : ιXHat → EuclideanSpace ℝ (Fin d)`, the expected semantic distortion `D_S = D_R +
 β D_T` equals `D_R(embedX ∘ X, embedXHat ∘ XHat) + β * (I(X; Y) - I(XHat; Y))`. -/

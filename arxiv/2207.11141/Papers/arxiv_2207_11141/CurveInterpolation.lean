@@ -80,11 +80,11 @@ registration benchmark:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2207.11141v2`):
-  * Section 5.3 (, eqs. (5.11)–(5.13),
-    , lines 1061–1085): `srvtInv`, `srvtInv_srvt`, `srvtInvCurve`,
+  * Section 5.3 (eqs. (5.11)–(5.13),
+    lines 1061–1085): `srvtInv`, `srvtInv_srvt`, `srvtInvCurve`,
     `srvt_srvtInvCurve`, `curveSrvtGeodesic`, `srvt_curveSrvtGeodesic`,
     `curveL2Dist_srvt_curveSrvtGeodesic`, `curveLinearInterp`, `curveReparamLinearInterp`.
-  * Section 6.1 (, eq. (6.1) ,
+  * Section 6.1 (eq. (6.1),
     lines 1112–1121): `lissajousCurve`, `section51_log_arg_pos`, `section51StatedPhi`,
     `section51StatedPhi_endpoint_discrepancy`, `section51Phi`, `section51CurveDiff`,
     `section51CurveDiff_ne_one`, `lissajousCurve_reparam_section51CurveDiff_srvtShapeDist`,

@@ -31,9 +31,9 @@ DOI: `10.4204/EPTCS.367.12`).
 ## Main results
 
 * `lem_diff_lower_range`: **Lemma 13** (`main.tex:567-580`).
-* `lem_diff_upper_range_less`: **Lemma 14** (`main.tex:585-597`).
-* `lem_diff_upper_range_n_1`: **Lemma 15** (`main.tex:603-620`).
-* `cor_set_minus`: **Corollary 16** (`main.tex:622-631`).
+* `lem_diff_upper_range_less`: **Lemma 14** (`main.tex:586-598`).
+* `lem_diff_upper_range_n_1`: **Lemma 15** (`main.tex:604-607`).
+* `cor_set_minus`: **Corollary 16** (`main.tex:613-631`).
 -/
 
 public section

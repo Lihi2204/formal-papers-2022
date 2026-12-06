@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2212_13612.Defs
+import Papers.arxiv_2212_13612.Defs
 public import Papers.arxiv_2212_13612.MatrixPrelims
 
 /-!
@@ -23,8 +23,8 @@ standing assumptions of `arXiv:2212.13612v1` for each mathematical error documen
 ## Main declarations
 
 * `erratum1_thm_cs_prec_prior_counterexample`: disproves the transposed posterior shape updates
-  $\alpha_1 \mapsto \alpha_1 + n(d-1)/2$, $\alpha_2 \mapsto \alpha_2 + n/2$ in Theorem 1
-  (`\label{thm:cs_prec_prior}`, `main.tex` lines 231--232).
+  $\alpha_1 \mapsto \alpha_1 + n(d-1)/2$, $\alpha_2 \mapsto \alpha_2 + n/2$ in Theorem 2.1
+  (`main.tex` lines 231--232).
 * `erratum2_thm_distribution_cgamma_args_counterexample` and
   `erratum2_thm_distribution_mgf_interval_counterexample`: disprove the transposed
   $(\beta, \lambda)$ arguments of $C\Gamma$ (`main.tex` lines 1045, 1058) and the MGF upper

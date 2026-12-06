@@ -48,12 +48,12 @@ satisfying every original hypothesis while strictly violating those literal boun
 
 ## Source correspondence
 
-- ,  (`4_Convergence.tex:207–250`):
+- Corollary 4.13 (`4_Convergence.tex:207–250`):
   `Papers.arxiv_2211_05496.paperLiteralSR24Bound`,
   `Papers.arxiv_2211_05496.paperLiteralSR24Bound_def`,
   `Papers.arxiv_2211_05496.exists_counterexample_corr_sr24_multidim`,
   `Papers.arxiv_2211_05496.exists_counterexample_corr_sr24_scalar_nonlinear`.
-- ,  (`4_Convergence.tex:252–302`):
+- Corollary 4.14 (`4_Convergence.tex:252–302`):
   `Papers.arxiv_2211_05496.paperLiteralSR13Bound`,
   `Papers.arxiv_2211_05496.paperLiteralSR13Bound_def`,
   `Papers.arxiv_2211_05496.exists_counterexample_corr_sr13_multidim`,
@@ -61,19 +61,19 @@ satisfying every original hypothesis while strictly violating those literal boun
 
 ## Formalization notes
 
-- **Multi-dimensional $L^\infty$ moment factor (, ,
+- **Multi-dimensional $L^\infty$ moment factor (Corollaries 4.13 and 4.14,
   `4_Convergence.tex:223–227, 249, 275, 301`)**: in $\mathbb{R}^d$ under the $L^\infty$ norm
   (`Fin d → ℝ`), $\kappa_{\mathrm{rule}, d} > 1$ for all $d \ge 2$ ($\kappa_{\mathrm{rule4}, 2} =
   3 / 2$, $\sup_d \kappa_{\mathrm{rule1}, d} = +\infty$), refuted by
   `exists_counterexample_corr_sr24_multidim` and `exists_counterexample_corr_sr13_multidim`.
-- **Peter–Paul $(2 + \Delta T^{-1})$ factor (, ,
+- **Peter–Paul $(2 + \Delta T^{-1})$ factor (Corollaries 4.13 and 4.14,
   `4_Convergence.tex:232–236, 284–288`)**: substituting the bound on $\mathbb{E}[\|W_3\|^2]$ into
   the three-term Peter–Paul estimate drops the factor $(2 + \Delta T^{-1})$, refuted at $d = 1$
   ($\kappa_{\mathrm{rule}, 1} = 1$) by `exists_counterexample_corr_sr24_scalar_nonlinear` and
   `exists_counterexample_corr_sr13_scalar`; see `Papers/arxiv_2211_05496/README.md`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -108,7 +108,7 @@ lemma paperLiteralSR24Bound_def (e₀ C₁ L_G ΔT : ℝ) (p k : ℕ) :
       let Λ₁ := C₁ ^ 2 * ΔT ^ (2 * p + 2) * L_G ^ 2 * (1 + ΔT⁻¹)
       let Λ₂ := C₁ ^ 2 * ΔT ^ (2 * p + 2) * L_G ^ 2 * (1 + ΔT)
       e₀ * ((A + Λ₁ + Real.sqrt ((A + Λ₁) ^ 2 + 4 * Λ₂ * (1 - B))) / (2 * (1 - B))) ^ k :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma paperLiteralSR24Bound_zero (e₀ C₁ L_G ΔT : ℝ) (p : ℕ) :
@@ -145,7 +145,7 @@ lemma paperLiteralSR13Bound_def (e₀ C₁ L_G L_F ΔT : ℝ) (p k : ℕ) :
       let Λ₃ := 4 * C₁ ^ 2 * ΔT ^ (2 * p + 2)
       e₀ * ((A + Λ₁ + Λ₃ + Real.sqrt ((A + Λ₁ + Λ₃) ^ 2 + 4 * Λ₂ * (1 - B))) /
         (2 * (1 - B))) ^ k :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma paperLiteralSR13Bound_zero (e₀ C₁ L_G L_F ΔT : ℝ) (p : ℕ) :

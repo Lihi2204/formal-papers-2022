@@ -23,7 +23,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Intrinsic Properties of Clearance and the Galaga Examples for `arXiv:2208.07488`
 
-Formalizes Section 3 (`sec:CLRProps`, L724–942) of *Kinodynamic Control Systems and Discontinuities
+Formalizes Section 4 (`sec:CLRProps`, L724–942) of *Kinodynamic Control Systems and Discontinuities
 in Clearance* (`arXiv:2208.07488` v1): `prop:ClearanceDistanceBound`, `rem:NotLips`,
 `thm:ClrIncreaseAlongTrajectories`, `lem:ClrToWitness`, `mem_freeSpace_of_optimal_lt`, and
 `ex:GalagaIntro` (Corner Passage and Slanted Wall with repaired point `z' = (1/2, 2)`).

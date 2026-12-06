@@ -43,17 +43,17 @@ $R(2)$, and the explicit atom blocks covering `a(21)..a(97)`.
 
 ## Source correspondence
 
-* Section 2 (`\label{Sec2}`, `\label{Tab18terms}`) — `BinaryTwoUp.binaryTwoUp_initial_19`
-* Section 3 (`\label{SecConstruction}`, `\label{SecAtoms}`, `\label{TableT}`–`\label{TableX}`) —
+* Section 2 (Table 1) — `BinaryTwoUp.binaryTwoUp_initial_19`
+* Section 3 (Sections 3.2–3.3, Tables 6–10) —
   `BinaryTwoUp.binaryTwoUpExps`, `BinaryTwoUp.freeBitsAfterList`, `BinaryTwoUp.isAtomAt_T_1`,
   `BinaryTwoUp.isAtomAt_U_5`, `BinaryTwoUp.isAtomAt_V_9`, `BinaryTwoUp.isAtomAt_W_15`,
   `BinaryTwoUp.isAtomAt_U_21`, `BinaryTwoUp.isAtomAt_X_25`
-* Section 4 (`\label{SecMainTh}`, `\label{MainTh}`, `\label{EqRk}`, `\label{TabTtoTU}`,
-  `\label{SecBase}`) — `BinaryTwoUp.wordS`, `BinaryTwoUp.wordRHalf`, `BinaryTwoUp.wordR`,
-  `BinaryTwoUp.wordPrefix`, `BinaryTwoUp.matchesAtomWord_TU`, `BinaryTwoUp.matchesAtomWord_wordS`,
+* Section 4 (Theorem 4.1, Eq. (3), Table 12, Section 4.2) — `BinaryTwoUp.wordS`,
+  `BinaryTwoUp.wordRHalf`, `BinaryTwoUp.wordR`, `BinaryTwoUp.wordPrefix`,
+  `BinaryTwoUp.matchesAtomWord_TU`, `BinaryTwoUp.matchesAtomWord_wordS`,
   `BinaryTwoUp.matchesAtomWord_wordPrefix_one`, `BinaryTwoUp.matchesAtomWord_wordPrefix_two`,
   `BinaryTwoUp.hasAncestorPropertyAt_67`, `BinaryTwoUp.hasAncestorPropertyAt_91`
-* Sections 5–6 (`\label{Sec5}`, `\label{TableNames}`, `\label{SecSpectra}`) —
+* Sections 5–6 (Table 15) —
   `BinaryTwoUp.wordTermLength_wordR_eq_muSeq`, `BinaryTwoUp.wordTermLength_wordPrefix_eq_muSeq`,
   `BinaryTwoUp.terms_atom_U_1`, `BinaryTwoUp.terms_atom_U_2`, `BinaryTwoUp.terms_atom_U_3`,
   `BinaryTwoUp.terms_atom_V_0_0`, `BinaryTwoUp.terms_atom_W_0_0`, `BinaryTwoUp.terms_atoms_XU_4`,

@@ -16,6 +16,7 @@ public import CslibFrontier.Crypto.Computational.MerkleTree
 public import CslibFrontier.Foundations.Relation.Acyclic
 public import Mathlib.Algebra.Module.ZLattice.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Data.Nat.Pairing
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Tactic.FinCases
@@ -25,9 +26,10 @@ import Mathlib.Tactic.NormNum
 # Post-Quantum Lattices, Merkle Trees, Hash-Linked Blockchains, and DAGs
 
 Formalizes the algebraic and data-structure statements from Section I (line 19), Section III.A.2
-(line 151), Section III.B.4 (Equation (5), lines 234–243), and Section III.B.6 (line 248) of
-Faridi et al., *"Blockchain in the Quantum World"* (`arXiv:2202.00224`), built directly on
-canonical `Mathlib` and `CslibFrontier` carriers under standard Lean axioms.
+(line 151), Section III.A.4 (line 163), Section III.B.2 (line 232), Section III.B.4 (Equation (5),
+lines 234–243), and Section III.B.6 (line 248) of Faridi et al., *"Blockchain in the Quantum
+World"* (`arXiv:2202.00224`), built directly on canonical `Mathlib` and `CslibFrontier` carriers
+under standard Lean axioms.
 
 ## Main definitions
 
@@ -43,10 +45,16 @@ canonical `Mathlib` and `CslibFrontier` carriers under standard Lean axioms.
   `latticeOfBasis_discreteTopology`, `latticeOfBasis_isZLattice`: Equation (5) membership,
   unique integer coordinates, shift periodicity, discreteness, and full-rank `IsZLattice ℝ`
   structure, with concrete witness `latticeOfBasis_witness_2d`.
-* `merkleRoot_ne_of_leaf_change`: under a collision-free hash function, altering any transaction
-  in a Merkle tree strictly changes `Cslib.Crypto.merkleRoot` (Section III.A.2, line 151).
-* `validChain_eq_of_headHash_eq`: under a collision-free block hash, modifying any block forces
-  the chain's terminal hash to change (Section I, line 19), with witness `validChain_witness`.
+* `merkle_collision_of_root_eq`, `merkleRoot_ne_of_leaf_change`, `merkleRoot_fixedLength_witness`:
+  contrapositive collision extraction for `Cslib.Crypto.merkleRoot` (`extractMerkleCollision`),
+  tamper-evidence under local collision-freeness (without global injectivity), and a concrete
+  8-bit fixed-length digest witness (Section III.A.2, line 151; Section III.A.4, line 163).
+* `validChain_collision_or_preimage_of_ne`, `validChain_collision_of_ne_of_length_eq`,
+  `validChain_eq_of_headHash_eq`, `validChain_eq_of_headHash_eq_of_length_eq`,
+  `validChain_diffLength_counterexample`, `validChain_witness`: contrapositive hash-collision /
+  genesis-preimage extraction for arbitrary-length chains, chain tamper-evidence without global
+  injectivity or equal-length assumptions, and a finite 8-bit digest witness
+  (Section I, line 19; Section III.B.2, line 232).
 * `exists_source_and_sink_of_acyclic`, `exists_source_and_sink_of_isDirAcyclic`: every finite
   nonempty DAG has both a source (no parents) and a sink (no children) (Section III.B.6,
   line 248).
@@ -202,21 +210,29 @@ theorem latticeOfBasis_witness_2d :
       exact Int.cast_injective hcast
     omega
 
-/-! ### Merkle Tree Tamper-Evidence (Section III.A.2, line 151) -/
+/-! ### Merkle Tree Tamper-Evidence (Section III.A.2, line 151; Section III.A.4, line 163) -/
 
-/-- **Merkle tree integrity under collision-free hashing** (Section III.A.2, line 151): for
-`Cslib.Crypto.merkleRoot`, if `H k` is injective (collision-free) and two transaction lists of
-equal Merkle depth differ at some index `i < 2 ^ d`, then their Merkle roots are strictly
-different. -/
-theorem merkleRoot_ne_of_leaf_change
+/-- **Merkle tree collision extraction** (Section III.A.2, line 151; Section III.A.4, line 163):
+for any hash function `H k` (including finite fixed-length bitstring digest spaces), if two
+transaction lists of equal Merkle depth differ at some index `i < 2 ^ d` yet produce the same
+`Cslib.Crypto.merkleRoot`, then `Cslib.Crypto.extractMerkleCollision` deterministically finds a
+collision `(x₁, x₂)` of `H k` (`x₁ ≠ x₂` and `H k x₁ = H k x₂`) occurring among the hash
+inputs of the two Merkle openings. -/
+theorem merkle_collision_of_root_eq
     (H : List Bool → List Bool → List Bool) (k : List Bool)
-    (hinj : Function.Injective (H k))
     {leaves₁ leaves₂ : List (List Bool)}
     (hdepth : Nat.clog 2 leaves₁.length = Nat.clog 2 leaves₂.length)
     {i : ℕ} (hi : i < 2 ^ Nat.clog 2 leaves₁.length)
-    (hne : leaves₁.getD i [] ≠ leaves₂.getD i []) :
-    Cslib.Crypto.merkleRoot H k leaves₁ ≠ Cslib.Crypto.merkleRoot H k leaves₂ := by
-  intro hroot
+    (hne : leaves₁.getD i [] ≠ leaves₂.getD i [])
+    (hroot : Cslib.Crypto.merkleRoot H k leaves₁ = Cslib.Crypto.merkleRoot H k leaves₂) :
+    let path₁ := Cslib.Crypto.merklePath H k leaves₁ i
+    let path₂ := Cslib.Crypto.merklePath H k leaves₂ i
+    let coll := Cslib.Crypto.extractMerkleCollision H k
+      (leaves₁.getD i []) (leaves₂.getD i []) i path₁ path₂
+    coll.1 ≠ coll.2 ∧ H k coll.1 = H k coll.2 ∧
+      coll.1 ∈ Cslib.Crypto.merkleInputs H k (leaves₁.getD i []) i path₁ ∧
+      coll.2 ∈ Cslib.Crypto.merkleInputs H k (leaves₂.getD i []) i path₂ := by
+  dsimp only
   have hpathLen : (Cslib.Crypto.merklePath H k leaves₁ i).length =
       (Cslib.Crypto.merklePath H k leaves₂ i).length := by
     rw [Cslib.Crypto.length_merklePath, Cslib.Crypto.length_merklePath, hdepth]
@@ -230,9 +246,65 @@ theorem merkleRoot_ne_of_leaf_change
   have hcoll := Cslib.Crypto.isCollision_extractMerkleCollision (H := H) (k := k) 0
     hpathLen hne hrootPath
   simp only [Cslib.Crypto.isCollision, Bool.and_eq_true, bne_iff_ne, beq_iff_eq] at hcoll
-  exact hcoll.1.2 (hinj hcoll.2)
+  have hmem := Cslib.Crypto.mem_merkleInputs_of_extractMerkleCollision
+    (H := H) (k := k) hcoll.1.2
+  exact ⟨hcoll.1.2, hcoll.2, hmem.1, hmem.2⟩
 
-/-! ### Hash-Linked Blockchain Tamper-Evidence (Section I, line 19) -/
+/-- **Merkle tree integrity under local collision-freeness** (Section III.A.2, line 151): for
+`Cslib.Crypto.merkleRoot`, if two transaction lists of equal Merkle depth differ at index
+`i < 2 ^ d` and `H k` has no collision between the hash inputs of the two Merkle openings
+(applicable to finite fixed-length bitstring digest spaces without global injectivity), then
+their Merkle roots are strictly different. -/
+theorem merkleRoot_ne_of_leaf_change
+    (H : List Bool → List Bool → List Bool) (k : List Bool)
+    {leaves₁ leaves₂ : List (List Bool)}
+    (hdepth : Nat.clog 2 leaves₁.length = Nat.clog 2 leaves₂.length)
+    {i : ℕ} (hi : i < 2 ^ Nat.clog 2 leaves₁.length)
+    (hne : leaves₁.getD i [] ≠ leaves₂.getD i [])
+    (hcf : ∀ x ∈ Cslib.Crypto.merkleInputs H k (leaves₁.getD i []) i
+        (Cslib.Crypto.merklePath H k leaves₁ i),
+      ∀ y ∈ Cslib.Crypto.merkleInputs H k (leaves₂.getD i []) i
+        (Cslib.Crypto.merklePath H k leaves₂ i),
+      H k x = H k y → x = y) :
+    Cslib.Crypto.merkleRoot H k leaves₁ ≠ Cslib.Crypto.merkleRoot H k leaves₂ := by
+  intro hroot
+  obtain ⟨hne_coll, heq_coll, hx, hy⟩ :=
+    merkle_collision_of_root_eq H k hdepth hi hne hroot
+  exact hne_coll (hcf _ hx _ hy heq_coll)
+
+/-- Concrete 8-bit fixed-length digest witness for `merkleRoot_ne_of_leaf_change`: `H []` outputs
+8-bit digests (`(H [] x).length = 8`) and is not globally injective, yet satisfies all hypotheses
+of `merkleRoot_ne_of_leaf_change` on two 2-leaf transaction lists differing at leaf `0`, yielding
+distinct Merkle roots. -/
+theorem merkleRoot_fixedLength_witness :
+    let H : List Bool → List Bool → List Bool := fun _ x ↦
+      let h : ℕ := x.foldl (fun acc b ↦ (acc * 37 + if b then 11 else 7) % 256) 1
+      (List.range 8).map fun j ↦ (h >>> j) % 2 == 1
+    let leaves₁ : List (List Bool) := [[false], [true]]
+    let leaves₂ : List (List Bool) := [[true], [true]]
+    (∀ x, (H [] x).length = 8) ∧
+    ¬ Function.Injective (H []) ∧
+    Nat.clog 2 leaves₁.length = Nat.clog 2 leaves₂.length ∧
+    0 < 2 ^ Nat.clog 2 leaves₁.length ∧
+    leaves₁.getD 0 [] ≠ leaves₂.getD 0 [] ∧
+    (∀ x ∈ Cslib.Crypto.merkleInputs H [] (leaves₁.getD 0 []) 0
+        (Cslib.Crypto.merklePath H [] leaves₁ 0),
+      ∀ y ∈ Cslib.Crypto.merkleInputs H [] (leaves₂.getD 0 []) 0
+        (Cslib.Crypto.merklePath H [] leaves₂ 0),
+      H [] x = H [] y → x = y) ∧
+    Cslib.Crypto.merkleRoot H [] leaves₁ ≠ Cslib.Crypto.merkleRoot H [] leaves₂ := by
+  intro H leaves₁ leaves₂
+  refine ⟨fun x ↦ by simp [H], ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro hinj
+    have hcoll : H [] [false] = H [] [true, true, false, false, true] := by decide
+    exact absurd (hinj hcoll) (by decide)
+  · decide
+  · decide
+  · decide
+  · decide
+  · exact merkleRoot_ne_of_leaf_change H [] (i := 0) (by decide) (by decide) (by decide) (by decide)
+
+/-! ### Hash-Linked Blockchain Tamper-Evidence (Section I, line 19; Section III.B.2, line 232) -/
 
 /-- A blockchain block carrying the hash of the preceding block, a transaction Merkle root, and
 block payload data (Section I, line 19; Section III.A.2, line 151). -/
@@ -267,83 +339,252 @@ private theorem isValidChain_dropLast {Tx Digest : Type*}
     have hi0 : i < init.length := by omega
     simpa [List.getElem_append_left hi, List.getElem_append_left hi0] using h.2 i hi'
 
-/-- **Hash-chain tamper-evidence** (Section I, line 19): under an injective (collision-free)
-block hash function, two nonempty valid blockchains of equal length sharing the same terminal
-block hash must be block-for-block identical (equivalently, altering any earlier block forces the
-terminal chain hash to change). -/
-theorem validChain_eq_of_headHash_eq {Tx Digest : Type*}
-    {blockHash : Block Tx Digest → Digest} (hinj : Function.Injective blockHash)
-    {genesisPrev : Digest} {c₁ c₂ : List (Block Tx Digest)}
-    (hlen : c₁.length = c₂.length) (hne : c₁ ≠ [])
+/-- Helper: link equation for the final pair `(p.getLast _, b)` of a valid chain `p ++ [b]`. -/
+private theorem isValidChain_last_prevHash {Tx Digest : Type*}
+    {blockHash : Block Tx Digest → Digest} {genesisPrev : Digest}
+    {p : List (Block Tx Digest)} {b : Block Tx Digest}
+    (hpne : p ≠ []) (h : IsValidChain blockHash genesisPrev (p ++ [b])) :
+    b.prevHash = blockHash (p.getLast hpne) := by
+  have hppos : 0 < p.length := List.length_pos_of_ne_nil hpne
+  have hm : (p.length - 1) + 1 < (p ++ [b]).length := by simp; omega
+  have hlink := h.2 (p.length - 1) hm
+  have hidx : (p ++ [b])[(p.length - 1) + 1] = b := by
+    rw [List.getElem_append_right (by omega)]
+    have hsub : p.length - 1 + 1 - p.length = 0 := by omega
+    simp [hsub]
+  have hplast : (p ++ [b])[p.length - 1] = p.getLast hpne := by
+    rw [List.getElem_append_left (by omega), List.getLast_eq_getElem]
+  rw [hidx, hplast] at hlink
+  exact hlink
+
+/-- **Hash-chain collision or genesis-preimage extraction** (Section I, line 19; Section III.A.4,
+line 163; Section III.B.2, line 232): for any block hash function `blockHash` (including finite
+fixed-length bitstring digest spaces) and any two distinct nonempty valid blockchains `c₁ ≠ c₂`
+(of potentially different lengths) with the same terminal block hash, either `c₁` and `c₂` exhibit
+a hash collision (`b₁ ∈ c₁`, `b₂ ∈ c₂`, `b₁ ≠ b₂`, `blockHash b₁ = blockHash b₂`) or one of the
+chains contains a block hashing to `genesisPrev` (a preimage of the genesis anchor). -/
+theorem validChain_collision_or_preimage_of_ne {Tx Digest : Type*}
+    {blockHash : Block Tx Digest → Digest} {genesisPrev : Digest}
+    {c₁ c₂ : List (Block Tx Digest)}
+    (hne₁ : c₁ ≠ []) (hne₂ : c₂ ≠ [])
     (h₁ : IsValidChain blockHash genesisPrev c₁)
     (h₂ : IsValidChain blockHash genesisPrev c₂)
-    (hhead : blockHash (c₁.getLast hne) = blockHash (c₂.getLast (by
-      intro h0
-      rw [h0, List.length_nil] at hlen
-      exact hne (List.eq_nil_of_length_eq_zero hlen)))) :
-    c₁ = c₂ := by
+    (hhead : blockHash (c₁.getLast hne₁) = blockHash (c₂.getLast hne₂))
+    (hne : c₁ ≠ c₂) :
+    (∃ b₁ ∈ c₁, ∃ b₂ ∈ c₂, b₁ ≠ b₂ ∧ blockHash b₁ = blockHash b₂) ∨
+      (∃ b, (b ∈ c₁ ∨ b ∈ c₂) ∧ blockHash b = genesisPrev) := by
   induction n : c₁.length generalizing c₁ c₂ with
   | zero =>
-    exact (hne (List.eq_nil_of_length_eq_zero n)).elim
+    exact (hne₁ (List.eq_nil_of_length_eq_zero n)).elim
+  | succ k ih =>
+    rcases List.eq_nil_or_concat c₁ with rfl | ⟨p₁, b₁, rfl⟩
+    · exact (hne₁ rfl).elim
+    rcases List.eq_nil_or_concat c₂ with rfl | ⟨p₂, b₂, rfl⟩
+    · exact (hne₂ rfl).elim
+    simp only [List.concat_eq_append] at h₁ h₂ n hhead hne ⊢
+    simp only [List.getLast_append_singleton] at hhead
+    by_cases hb : b₁ = b₂
+    · subst hb
+      by_cases hp₁ : p₁ = []
+      · subst hp₁
+        by_cases hp₂ : p₂ = []
+        · subst hp₂
+          exact (hne rfl).elim
+        · right
+          have h0 : b₁.prevHash = genesisPrev := h₁.1 (by simp)
+          have hlink := isValidChain_last_prevHash hp₂ h₂
+          refine ⟨p₂.getLast hp₂, Or.inr (List.mem_append_left _ (List.getLast_mem hp₂)),
+            hlink.symm.trans h0⟩
+      · by_cases hp₂ : p₂ = []
+        · subst hp₂
+          right
+          have h0 : b₁.prevHash = genesisPrev := h₂.1 (by simp)
+          have hlink := isValidChain_last_prevHash hp₁ h₁
+          refine ⟨p₁.getLast hp₁, Or.inl (List.mem_append_left _ (List.getLast_mem hp₁)),
+            hlink.symm.trans h0⟩
+        · have hp_ne : p₁ ≠ p₂ := fun heq ↦ hne (by rw [heq])
+          have hlink₁ := isValidChain_last_prevHash hp₁ h₁
+          have hlink₂ := isValidChain_last_prevHash hp₂ h₂
+          have hp_head : blockHash (p₁.getLast hp₁) = blockHash (p₂.getLast hp₂) :=
+            hlink₁.symm.trans hlink₂
+          simp only [List.length_append, List.length_singleton] at n
+          have hk : p₁.length = k := by omega
+          rcases ih hp₁ hp₂ (isValidChain_dropLast h₁) (isValidChain_dropLast h₂)
+              hp_head hp_ne hk with
+            ⟨x₁, hx₁, x₂, hx₂, hxne, hxhash⟩ | ⟨x, hx | hx, hxpre⟩
+          · exact Or.inl ⟨x₁, List.mem_append_left _ hx₁, x₂, List.mem_append_left _ hx₂,
+              hxne, hxhash⟩
+          · exact Or.inr ⟨x, Or.inl (List.mem_append_left _ hx), hxpre⟩
+          · exact Or.inr ⟨x, Or.inr (List.mem_append_left _ hx), hxpre⟩
+    · exact Or.inl ⟨b₁, by simp, b₂, by simp, hb, hhead⟩
+
+/-- **Equal-length hash-chain collision extraction** (Section I, line 19; Section III.A.4,
+line 163): for any block hash function `blockHash`, two distinct valid blockchains of equal
+length sharing the same terminal block hash necessarily exhibit a block hash collision
+`(b₁ ∈ c₁, b₂ ∈ c₂)` with `b₁ ≠ b₂` and `blockHash b₁ = blockHash b₂`. -/
+theorem validChain_collision_of_ne_of_length_eq {Tx Digest : Type*}
+    {blockHash : Block Tx Digest → Digest} {genesisPrev : Digest}
+    {c₁ c₂ : List (Block Tx Digest)}
+    (hlen : c₁.length = c₂.length) (hne₁ : c₁ ≠ [])
+    (h₁ : IsValidChain blockHash genesisPrev c₁)
+    (h₂ : IsValidChain blockHash genesisPrev c₂)
+    (hhead : blockHash (c₁.getLast hne₁) = blockHash (c₂.getLast (by
+      intro h0
+      rw [h0, List.length_nil] at hlen
+      exact hne₁ (List.eq_nil_of_length_eq_zero hlen))))
+    (hne : c₁ ≠ c₂) :
+    ∃ b₁ ∈ c₁, ∃ b₂ ∈ c₂, b₁ ≠ b₂ ∧ blockHash b₁ = blockHash b₂ := by
+  induction n : c₁.length generalizing c₁ c₂ with
+  | zero =>
+    exact (hne₁ (List.eq_nil_of_length_eq_zero n)).elim
   | succ k ih =>
     have hne₂ : c₂ ≠ [] := by
       intro h0
       rw [h0, List.length_nil] at hlen
       omega
-    have hlast_eq : c₁.getLast hne = c₂.getLast hne₂ := hinj hhead
     rcases List.eq_nil_or_concat c₁ with rfl | ⟨p₁, b₁, rfl⟩
-    · exact (hne rfl).elim
+    · exact (hne₁ rfl).elim
     rcases List.eq_nil_or_concat c₂ with rfl | ⟨p₂, b₂, rfl⟩
     · exact (hne₂ rfl).elim
-    simp only [List.concat_eq_append] at h₁ h₂ n hlen hlast_eq ⊢
-    simp only [List.getLast_append_singleton] at hlast_eq
-    subst hlast_eq
-    simp only [List.length_append, List.length_singleton] at n hlen
-    have hp₁len : p₁.length = k := by omega
-    have hp₂len : p₂.length = k := by omega
-    cases k with
-    | zero =>
-      rw [List.eq_nil_of_length_eq_zero hp₁len, List.eq_nil_of_length_eq_zero hp₂len]
-    | succ m =>
-      have hp₁ne : p₁ ≠ [] := by intro h0; rw [h0] at hp₁len; simp at hp₁len
-      have hp₂ne : p₂ ≠ [] := by intro h0; rw [h0] at hp₂len; simp at hp₂len
-      have hm1 : m + 1 < (p₁ ++ [b₁]).length := by simp [hp₁len]
-      have hm2 : m + 1 < (p₂ ++ [b₁]).length := by simp [hp₂len]
-      have hlink₁ := h₁.2 m hm1
-      have hlink₂ := h₂.2 m hm2
-      have hidx₁ : (p₁ ++ [b₁])[m + 1] = b₁ := by
-        rw [List.getElem_append_right (by omega)]
-        simp [hp₁len]
-      have hidx₂ : (p₂ ++ [b₁])[m + 1] = b₁ := by
-        rw [List.getElem_append_right (by omega)]
-        simp [hp₂len]
-      have hp₁last : (p₁ ++ [b₁])[m] = p₁.getLast hp₁ne := by
-        rw [List.getElem_append_left (by omega), List.getLast_eq_getElem]
-        congr 1
-        omega
-      have hp₂last : (p₂ ++ [b₁])[m] = p₂.getLast hp₂ne := by
-        rw [List.getElem_append_left (by omega), List.getLast_eq_getElem]
-        congr 1
-        omega
-      rw [hidx₁, hp₁last] at hlink₁
-      rw [hidx₂, hp₂last] at hlink₂
-      have hp_eq := ih (by omega) hp₁ne (isValidChain_dropLast h₁) (isValidChain_dropLast h₂)
-        (hlink₁.symm.trans hlink₂) hp₁len
-      rw [hp_eq]
+    simp only [List.concat_eq_append] at h₁ h₂ n hlen hhead hne ⊢
+    simp only [List.getLast_append_singleton] at hhead
+    by_cases hb : b₁ = b₂
+    · subst hb
+      simp only [List.length_append, List.length_singleton] at n hlen
+      have hp₁len : p₁.length = k := by omega
+      have hp₂len : p₂.length = k := by omega
+      cases k with
+      | zero =>
+        rw [List.eq_nil_of_length_eq_zero hp₁len, List.eq_nil_of_length_eq_zero hp₂len] at hne
+        exact (hne rfl).elim
+      | succ m =>
+        have hp₁ne : p₁ ≠ [] := by intro h0; rw [h0] at hp₁len; simp at hp₁len
+        have hp₂ne : p₂ ≠ [] := by intro h0; rw [h0] at hp₂len; simp at hp₂len
+        have hp_ne : p₁ ≠ p₂ := fun heq ↦ hne (by rw [heq])
+        have hlink₁ := isValidChain_last_prevHash hp₁ne h₁
+        have hlink₂ := isValidChain_last_prevHash hp₂ne h₂
+        obtain ⟨x₁, hx₁, x₂, hx₂, hxne, hxhash⟩ :=
+          ih (by omega) hp₁ne (isValidChain_dropLast h₁) (isValidChain_dropLast h₂)
+            (hlink₁.symm.trans hlink₂) hp_ne hp₁len
+        exact ⟨x₁, List.mem_append_left _ hx₁, x₂, List.mem_append_left _ hx₂, hxne, hxhash⟩
+    · exact ⟨b₁, by simp, b₂, by simp, hb, hhead⟩
 
-/-- Non-degenerate 2-block witness proving the hypotheses of `validChain_eq_of_headHash_eq` are
-jointly inhabited. -/
+/-- **Hash-chain tamper-evidence** (Section I, line 19; Section III.B.2, line 232): for any two
+nonempty valid blockchains `c₁, c₂` (not necessarily of equal length) sharing the same terminal
+block hash, if `blockHash` has no collision between blocks of `c₁` and `c₂` and no block in
+either chain hashes to the genesis anchor `genesisPrev` (local collision resistance and
+genesis pre-image resistance, applicable to finite fixed-length bitstring digest spaces), then
+`c₁ = c₂`. -/
+theorem validChain_eq_of_headHash_eq {Tx Digest : Type*}
+    {blockHash : Block Tx Digest → Digest}
+    {genesisPrev : Digest} {c₁ c₂ : List (Block Tx Digest)}
+    (hne₁ : c₁ ≠ []) (hne₂ : c₂ ≠ [])
+    (h₁ : IsValidChain blockHash genesisPrev c₁)
+    (h₂ : IsValidChain blockHash genesisPrev c₂)
+    (hhead : blockHash (c₁.getLast hne₁) = blockHash (c₂.getLast hne₂))
+    (hcf : ∀ b₁ ∈ c₁, ∀ b₂ ∈ c₂, blockHash b₁ = blockHash b₂ → b₁ = b₂)
+    (hpre : (∀ b ∈ c₁, blockHash b ≠ genesisPrev) ∧ (∀ b ∈ c₂, blockHash b ≠ genesisPrev)) :
+    c₁ = c₂ := by
+  by_contra hne
+  rcases validChain_collision_or_preimage_of_ne hne₁ hne₂ h₁ h₂ hhead hne with
+    ⟨b₁, hb₁, b₂, hb₂, hne_b, heq_h⟩ | ⟨b, hb | hb, hpre_b⟩
+  · exact hne_b (hcf b₁ hb₁ b₂ hb₂ heq_h)
+  · exact hpre.1 b hb hpre_b
+  · exact hpre.2 b hb hpre_b
+
+/-- **Equal-length hash-chain tamper-evidence** (Section I, line 19): when two nonempty valid
+blockchains have equal length, local collision-freeness alone (without genesis pre-image
+resistance) forces `c₁ = c₂`. -/
+theorem validChain_eq_of_headHash_eq_of_length_eq {Tx Digest : Type*}
+    {blockHash : Block Tx Digest → Digest}
+    {genesisPrev : Digest} {c₁ c₂ : List (Block Tx Digest)}
+    (hlen : c₁.length = c₂.length) (hne₁ : c₁ ≠ [])
+    (h₁ : IsValidChain blockHash genesisPrev c₁)
+    (h₂ : IsValidChain blockHash genesisPrev c₂)
+    (hhead : blockHash (c₁.getLast hne₁) = blockHash (c₂.getLast (by
+      intro h0
+      rw [h0, List.length_nil] at hlen
+      exact hne₁ (List.eq_nil_of_length_eq_zero hlen))))
+    (hcf : ∀ b₁ ∈ c₁, ∀ b₂ ∈ c₂, blockHash b₁ = blockHash b₂ → b₁ = b₂) :
+    c₁ = c₂ := by
+  by_contra hne
+  obtain ⟨b₁, hb₁, b₂, hb₂, hne_b, heq_h⟩ :=
+    validChain_collision_of_ne_of_length_eq hlen hne₁ h₁ h₂ hhead hne
+  exact hne_b (hcf b₁ hb₁ b₂ hb₂ heq_h)
+
+/-- Necessity of genesis pre-image resistance or equal chain lengths: even under a globally
+injective `blockHash : Block ℕ ℕ → ℕ` (via `Nat.pair`), if some block hashes to `genesisPrev`,
+then valid chains `[b]` and `[a, b]` of different lengths share the same terminal hash. -/
+theorem validChain_diffLength_counterexample :
+    let blockHash : Block ℕ ℕ → ℕ :=
+      fun b ↦ Nat.pair b.prevHash (Nat.pair b.txRoot b.payload)
+    let a : Block ℕ ℕ := ⟨0, 0, 0⟩
+    let genesisPrev : ℕ := blockHash a
+    let b : Block ℕ ℕ := ⟨genesisPrev, 1, 1⟩
+    Function.Injective blockHash ∧
+      IsValidChain blockHash genesisPrev [b] ∧
+      IsValidChain blockHash genesisPrev [a, b] ∧
+      blockHash b = blockHash b ∧
+      [b] ≠ [a, b] := by
+  intro blockHash a genesisPrev b
+  refine ⟨?_, ?_, ?_, rfl, ?_⟩
+  · intro x y hxy
+    have h1 := congrArg (fun n ↦ n.unpair.1) hxy
+    have h2 := congrArg (fun n ↦ n.unpair.2.unpair.1) hxy
+    have h3 := congrArg (fun n ↦ n.unpair.2.unpair.2) hxy
+    simp only [blockHash, Nat.unpair_pair] at h1 h2 h3
+    exact Block.ext h1 h2 h3
+  · refine ⟨fun _ ↦ rfl, fun i hi ↦ ?_⟩
+    simp at hi
+  · refine ⟨fun _ ↦ ?_, fun i hi ↦ ?_⟩
+    · simp [genesisPrev, blockHash, a, Nat.pair]
+    · have hi0 : i = 0 := by simp at hi; omega
+      subst hi0
+      rfl
+  · intro hlen
+    have := congrArg List.length hlen
+    simp at this
+
+/-- Non-degenerate 2-block witness proving all hypotheses of `validChain_eq_of_headHash_eq`
+are jointly inhabited on a finite fixed-length bitstring digest space (`BitVec 8`), where
+`blockHash` depends on every block field and is explicitly not globally injective, yet is
+locally collision-free and genesis pre-image-free along `[b₀, b₁]`. -/
 theorem validChain_witness :
-    let blockHash : Block ℕ (ℕ × ℕ × ℕ) → ℕ × ℕ × ℕ :=
-      fun b ↦ (b.prevHash.1 + 1, b.txRoot.1, b.payload)
-    let b₀ : Block ℕ (ℕ × ℕ × ℕ) := ⟨(0, 0, 0), (10, 0, 0), 100⟩
-    let b₁ : Block ℕ (ℕ × ℕ × ℕ) := ⟨blockHash b₀, (20, 0, 0), 200⟩
-    IsValidChain blockHash (0, 0, 0) [b₀, b₁] ∧ [b₀, b₁].length = 2 := by
-  intro blockHash b₀ b₁
-  refine ⟨⟨fun _ ↦ rfl, fun i hi ↦ ?_⟩, rfl⟩
-  have hi0 : i = 0 := by simp at hi; omega
-  subst hi0
-  rfl
+    let blockHash : Block (BitVec 8) (BitVec 8) → BitVec 8 :=
+      fun b ↦ BitVec.ofNat 8 (1 + b.prevHash.toNat + 16 * b.txRoot.toNat + 64 * b.payload.toNat)
+    let genesisPrev : BitVec 8 := 0
+    let b₀ : Block (BitVec 8) (BitVec 8) := ⟨genesisPrev, 1, 1⟩
+    let b₁ : Block (BitVec 8) (BitVec 8) := ⟨blockHash b₀, 2, 1⟩
+    let chain : List (Block (BitVec 8) (BitVec 8)) := [b₀, b₁]
+    chain ≠ [] ∧
+      IsValidChain blockHash genesisPrev chain ∧
+      (∀ x ∈ chain, ∀ y ∈ chain, blockHash x = blockHash y → x = y) ∧
+      (∀ b ∈ chain, blockHash b ≠ genesisPrev) ∧
+      ¬ Function.Injective blockHash ∧
+      chain.length = 2 := by
+  intro blockHash genesisPrev b₀ b₁ chain
+  refine ⟨by decide, ⟨fun _ ↦ rfl, fun i hi ↦ ?_⟩, ?_, ?_, ?_, rfl⟩
+  · have hi0 : i = 0 := by simp [chain] at hi; omega
+    subst hi0
+    rfl
+  · intro x hx y hy hEq
+    simp only [chain, List.mem_cons, List.not_mem_nil, or_false] at hx hy
+    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
+    · rfl
+    · exact absurd hEq (by decide)
+    · exact absurd hEq (by decide)
+    · rfl
+  · intro b hb
+    simp only [chain, List.mem_cons, List.not_mem_nil, or_false] at hb
+    rcases hb with rfl | rfl <;> decide
+  · intro hinj
+    have hcoll :
+        blockHash ⟨(16 : BitVec 8), (0 : BitVec 8), (0 : BitVec 8)⟩ =
+          blockHash ⟨(0 : BitVec 8), (1 : BitVec 8), (0 : BitVec 8)⟩ := by
+      decide
+    have heq := hinj hcoll
+    have hprev := congrArg Block.prevHash heq
+    exact absurd hprev (by decide)
 
 /-! ### Directed Acyclic Graphs: Sources and Sinks (Section III.B.6, line 248) -/
 

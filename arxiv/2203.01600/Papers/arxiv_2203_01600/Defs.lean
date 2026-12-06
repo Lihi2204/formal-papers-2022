@@ -411,8 +411,9 @@ def dual (s : Sequent α) : Sequent α :=
 
 @[simp]
 theorem dual_dual (s : Sequent α) : s.dual.dual = s := by
-  ext <;> simp only [dual, Multiset.map_map, Function.comp_def, Formula.dual_dual,
-    Multiset.map_id']
+  cases s with
+  | mk lhs rhs =>
+    simp only [dual, Multiset.map_map, Function.comp_def, Formula.dual_dual, Multiset.map_id']
 
 /-- Duality preserves sequent subformulas. -/
 theorem hasSubformula_dual_iff {s : Sequent α} {A : Formula α} :
@@ -1099,6 +1100,14 @@ theorem multiset_singleton_eq_add_replicate_of_pos {a c : β} {U : Multiset β} 
   subst hk1; subst hU0
   simp only [Multiset.zero_add, Multiset.replicate_one, Multiset.singleton_inj] at h
   exact ⟨h, rfl, rfl⟩
+
+/-- Addition of multisets preserves `≤` in both arguments. -/
+theorem multiset_add_le_add {a₁ a₂ b₁ b₂ : Multiset β}
+    (h₁ : a₁ ≤ a₂) (h₂ : b₁ ≤ b₂) : a₁ + b₁ ≤ a₂ + b₂ := by
+  classical
+  exact Multiset.le_iff_count.mpr fun x ↦ by
+    simp only [Multiset.count_add]
+    exact Nat.add_le_add (Multiset.le_iff_count.mp h₁ x) (Multiset.le_iff_count.mp h₂ x)
 
 end MultisetHelpers
 

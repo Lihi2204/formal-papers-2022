@@ -66,11 +66,12 @@ In `main_new_AB_Arxiv.tex`:
 
 ## Formalization Notes
 
-- Consistent with Erratum 2 (`SequentialRecovery.lean`) and Erratum 3
-  (`SufficientConditions.lean`), `prop_final_error_bound` and `prop_final_error_bound_of_item2`
-  use the strengthened `(N + 1)`-interval separation condition `S2PlusOneCond` and, when `N ≥ 3`,
-  guard the Item 2 parameter bound with `lambdaH lam h ≤ Real.exp 1 * N * supNorm g` (or
-  `N = 2`).
+- Consistent with `SequentialRecovery.lean` and `SufficientConditions.lean`,
+  `prop_final_error_bound` and `prop_final_error_bound_of_item2` use the strengthened
+  `(N + 1)`-interval separation condition `S2PlusOneCond`; moreover,
+  `prop_final_error_bound_of_item2` discharges the
+  `N = 2 ∨ lambdaH lam h ≤ Real.exp 1 * N * supNorm g` regularity condition automatically from the
+  nonempty fold-list hypothesis `moduloFoldList lam h g τ₀ ≠ []`.
 -/
 
 public section
@@ -770,23 +771,32 @@ theorem prop_final_error_bound_of_folds_nonempty {Ω lam h δ b : ℝ} {g : ℝ 
   exact prop_final_error_bound hΩ hlam hh hh_lt hδ hlamb hN hg_cont hg hτ₀ hpre hs1 hs2 hnyq n
 
 /-- **Item 2 corollary of Proposition 3 (`prop:final_error_bound`)**: when at least one fold occurs
-(`moduloFoldList lam h g τ₀ ≠ []`), `N = 2 ∨ lambdaH lam h ≤ Real.exp 1 * N * supNorm g`, and
+(`moduloFoldList lam h g τ₀ ≠ []`) and
 `δ < (b - lam) * hStar lam h * kappaFactor lam h b N / (2 * (N + 1) * Ω * supNorm g)`, the full
 Algorithm 1 error bound (`eq:final_error_bound`) holds unconditionally of separate `S₁`, `S₂⁺`, or
-Nyquist hypotheses. -/
+Nyquist hypotheses (since `moduloFoldList ≠ []` automatically entails `lam ≤ supNorm g`, hence
+`lambdaH lam h ≤ Real.exp 1 * N * supNorm g`). -/
 theorem prop_final_error_bound_of_item2 {Ω lam h δ b : ℝ} {g : ℝ → ℝ} {τ₀ : ℝ} {N : ℕ}
     (hΩ : 0 < Ω) (hlam : 0 < lam) (hh : 0 < h) (hh_lt : h < lam)
     (hδ : 0 < δ) (hlamb : lam < b) (hN : 2 ≤ N)
     (hg_cont : Continuous g) (hg : IsRealBandLimited Ω g)
     (hτ₀ : |g τ₀| < lam) (hpre : ∀ u ≤ τ₀, |g u| ≤ lam)
     (hne : moduloFoldList lam h g τ₀ ≠ [])
-    (hreg : N = 2 ∨ lambdaH lam h ≤ Real.exp 1 * (N : ℝ) * supNorm g)
     (hδ_lt :
       δ < (b - lam) * hStar lam h * kappaFactor lam h b N / (2 * ((N : ℝ) + 1) * Ω * supNorm g))
     (n : ℕ) :
     MedsL2ErrorBound Ω lam h δ b τ₀ N n g hg := by
-  have hsup_pos : 0 < supNorm g :=
-    hlam.trans_le (supNorm_ge_lam_of_moduloFoldList_ne_nil hΩ hlam hh hh_lt hg_cont hg hτ₀ hne)
+  have hsup_ge : lam ≤ supNorm g :=
+    supNorm_ge_lam_of_moduloFoldList_ne_nil hΩ hlam hh.le hh_lt hg_cont hg hτ₀ hne
+  have hsup_pos : 0 < supNorm g := hlam.trans_le hsup_ge
+  have hreg : N = 2 ∨ lambdaH lam h ≤ Real.exp 1 * (N : ℝ) * supNorm g := by
+    right
+    have hlamh_le : lambdaH lam h ≤ lam := by rw [lambdaH_def]; linarith
+    have he_ge : 1 ≤ Real.exp 1 := Real.one_le_exp zero_le_one
+    have hN_ge : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (show 1 ≤ N by omega)
+    have hmul : supNorm g ≤ Real.exp 1 * (N : ℝ) * supNorm g := by
+      nlinarith [mul_le_mul he_ge hN_ge zero_le_one (Real.exp_pos 1).le]
+    exact (hlamh_le.trans hsup_ge).trans hmul
   obtain ⟨hs1, hs2⟩ := sufficient_conditions_item2_plusOne hΩ hlam hh hh_lt hlamb hδ hN hsup_pos
     hreg hδ_lt
   exact prop_final_error_bound_of_folds_nonempty hΩ hlam hh hh_lt hδ hlamb hN hg_cont hg hτ₀ hpre
@@ -853,9 +863,9 @@ theorem meds_backwards_compatible_of_abs_lt {Ω lam h δ b : ℝ} {g : ℝ → �
   have hsup_lt : supNorm g < lam := supNorm_lt_of_forall_abs_lt hlam hg_cont hg hsub
   have hrange : supNorm g < b - 2 * δ * Ω / Real.pi := hsup_lt.trans_le hlamb_range
   have hnil : moduloFoldList lam h g τ₀ = [] :=
-    moduloFoldList_eq_nil_of_abs_lt hΩ hlam hh hh_lt hg_cont hg fun u _ ↦ hsub u
+    moduloFoldList_eq_nil_of_abs_lt hΩ hlam hh.le hh_lt hg_cont hg fun u _ ↦ hsub u
   have hout : moduloHysteresisOut lam h g τ₀ = g :=
-    moduloHysteresisOut_eq_self_of_abs_lt hΩ hlam hh hh_lt hg_cont hg fun u _ ↦ hsub u
+    moduloHysteresisOut_eq_self_of_abs_lt hΩ hlam hh.le hh_lt hg_cont hg fun u _ ↦ hsub u
   have ht_eq : asdmTriggerSeq δ b (moduloHysteresisOut lam h g τ₀) = t := by rw [hout]
   refine ⟨hsup_lt, hrange, hnil, hout, ht_eq, fun hN hs1 ↦ ?_⟩
   have hlamb : lam < b := by
@@ -1060,6 +1070,6 @@ theorem exists_meds_recovery_witness :
     hsup, by rw [hsup]; dsimp only [lam]; norm_num, hτ₀, hpre, hfold_pos, hs1, hs2, hnyq,
     hlp_pos, fun n ↦ ?_⟩
   exact prop_final_error_bound_of_item2 hΩ hlam hh hh_lt hδ hlamb hN hg_cont hg_bl hτ₀ hpre hne
-    (Or.inl rfl) hδ_lt n
+    hδ_lt n
 
 end Papers.arxiv_2208_10234

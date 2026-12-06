@@ -70,7 +70,7 @@ to 1-based indices `1, 2`:
 ## Source correspondence
 
 Anchored to `output.tex` (Section 4, Numerical Examples, lines
-522–596, `\begin{examp}` 1–6).
+522–596, Examples 4.1–4.6).
 
 ## Formalization Notes
 

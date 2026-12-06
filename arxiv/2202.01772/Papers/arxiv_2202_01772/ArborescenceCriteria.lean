@@ -37,17 +37,22 @@ equations* (`arXiv:2202.01772`), bridging finite directed arc sets `Finset (V ×
 
 ## Source correspondence
 
-Compiled source `Paper_Daniel_Collin.tex` (`arXiv:2202.01772`):
-- : `arcSetToSigma`, `IsSpanningArborescence`.
-- : `lemma_tree_iff_card_and_connected`.
-- : `IsDirectedArcPath`, `lemma_arborescence_tfae`.
+Compiled source `Paper_Daniel_Collin.tex` (`arXiv:2202.01772v1`):
+- Section 3, Definition 3.5: `arcSetToSigma`, `IsSpanningArborescence`.
+- Section 3, Lemma 3.6: `lemma_tree_iff_card_and_connected`.
+- Section 3, Lemma 3.7: `IsDirectedArcPath`, `lemma_arborescence_tfae`,
+  `counterexample_lemma_arborescence_disconnected`.
 
 ## Formalization Notes
 
-None.
+- In `lemma_arborescence_tfae` (Lemma 3.7, item 2), connectedness of the underlying undirected
+  graph `(TauCeti.underlyingMultigraph (arcSetToSigma B)).Connected` is required alongside
+  `TauCeti.IsBranching (arcSetToSigma B)` and `(B.filter fun e ↦ e.2 = r).card = 0`; the
+  necessity of this connectedness hypothesis is proved in
+  `counterexample_lemma_arborescence_disconnected`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Graph
 
@@ -60,6 +65,7 @@ variable {V : Type*}
 /-- Embed a finite arc set `B : Finset (V × V)` into `Finset (Σ _u _v : V, Unit)` so that
 `TauCeti.IsBranching`, `TauCeti.IsArborescence`, and `TauCeti.IsRootedArborescence` apply
 directly. -/
+@[nolint defsWithUnderscore]
 def arcSetToSigma [DecidableEq V] (B : Finset (V × V)) : Finset (Σ _u _v : V, Unit) :=
   B.image fun e ↦ ⟨e.1, e.2, ()⟩
 
@@ -149,13 +155,14 @@ theorem directedReachable_arcSetToSigma_iff [DecidableEq V] {B : Finset (V × V)
 /-- A finite arc subset `B : Finset (V × V)` is a **spanning arborescence** of a directed graph
 `D : Digraph V` rooted at `r : V` if every arc of `B` is an arc of `D` and `arcSetToSigma B` is a
 rooted arborescence with root `r` in the sense of `TauCeti.IsRootedArborescence`. -/
+@[nolint defsWithUnderscore]
 def IsSpanningArborescence [DecidableEq V] (D : Digraph V) (r : V) (B : Finset (V × V)) : Prop :=
   (∀ e ∈ B, D.Adj e.1 e.2) ∧ TauCeti.IsRootedArborescence r (arcSetToSigma B)
 
 /-- Unfolding of `IsSpanningArborescence`. -/
 lemma isSpanningArborescence_def [DecidableEq V] (D : Digraph V) (r : V) (B : Finset (V × V)) :
     IsSpanningArborescence D r B =
-      ((∀ e ∈ B, D.Adj e.1 e.2) ∧ TauCeti.IsRootedArborescence r (arcSetToSigma B)) := rfl
+      ((∀ e ∈ B, D.Adj e.1 e.2) ∧ TauCeti.IsRootedArborescence r (arcSetToSigma B)) := by rfl
 
 /-- Characterization of `IsSpanningArborescence` on finite vertex types via in-degrees and directed
 reachability from `r`. -/
@@ -178,6 +185,7 @@ theorem lemma_tree_iff_card_and_connected [Fintype V] (G : SimpleGraph V) [Decid
 
 /-- A directed walk in `B : Finset (V × V)` from `s` to `t`, represented as a list of arcs in `B`
 forming a chain from `s` to `t`. -/
+@[nolint defsWithUnderscore]
 def IsDirectedArcPath (B : Finset (V × V)) (s t : V) (p : List (V × V)) : Prop :=
   (∀ e ∈ p, e ∈ B) ∧
     p.IsChain (fun e₁ e₂ ↦ e₁.2 = e₂.1) ∧

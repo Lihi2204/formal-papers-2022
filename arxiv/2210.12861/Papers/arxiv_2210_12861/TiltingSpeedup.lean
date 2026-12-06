@@ -25,20 +25,20 @@ the mean of Bernoulli random variables* (`arXiv:2210.12861v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.12861».tiltFactor_gt_one`: strict lower bound `1 < c_tilt(ε)` for
+* `Papers.arxiv_2210_12861.tiltFactor_gt_one`: strict lower bound `1 < c_tilt(ε)` for
   `0 < ε < 1`.
-* `Papers.«arxiv-2210.12861».tiltFactor_sub_quadratic_le`: explicit fourth-order error bound
+* `Papers.arxiv_2210_12861.tiltFactor_sub_quadratic_le`: explicit fourth-order error bound
   `|c_tilt(ε) - (1 + (2 / 3) * ε ^ 2)| ≤ 22 * ε ^ 4` for `0 < ε ≤ 1 / 2`.
-* `Papers.«arxiv-2210.12861».tiltFactor_sub_quadratic_isBigO`: fourth-order asymptotic expansion
+* `Papers.arxiv_2210_12861.tiltFactor_sub_quadratic_isBigO`: fourth-order asymptotic expansion
   `(fun ε : ℝ ↦ tiltFactor ε - (1 + (2 / 3) * ε ^ 2)) =O[𝓝[>] (0 : ℝ)] (fun ε : ℝ ↦ ε ^ 4)`.
-* `Papers.«arxiv-2210.12861».tendsto_speedupEstimate`: optimal speedup limit
+* `Papers.arxiv_2210_12861.tendsto_speedupEstimate`: optimal speedup limit
   `ρ(p, ε, δ) → (1 - p)⁻¹` as `(ε, δ) → (0⁺, 0⁺)` for `p < 1`.
 
 ## Source correspondence
 
-* Section 2.1 (`arXiv:2210.12861v1`, eqs. (15)–(17)): `tiltFactor_gt_one`,
+* Section 2.1 (`arXiv:2210.12861v1`, §2.1, `L392–L395`): `tiltFactor_gt_one`,
   `tiltFactor_sub_quadratic_le`, `tiltFactor_sub_quadratic_isBigO`.
-* Section 2.2 (`arXiv:2210.12861v1`, eqs. (18)–(20)): `tendsto_speedupEstimate`.
+* Section 2.2 (`arXiv:2210.12861v1`, eqs. (14)–(17) & `L424`): `tendsto_speedupEstimate`.
 
 ## Formalization notes
 
@@ -127,7 +127,7 @@ theorem tiltFactor_gt_one {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
   linarith
 
 /-- Fourth-order remainder bound for `c_tilt(ε) = 1 + (2 / 3) ε² + O(ε⁴)` (`arXiv:2210.12861v1`,
-eq. (16)): for `0 < ε ≤ 1 / 2`, `|c_tilt(ε) - (1 + (2 / 3) * ε ^ 2)| ≤ 22 * ε ^ 4`. -/
+§2.1, `L395`): for `0 < ε ≤ 1 / 2`, `|c_tilt(ε) - (1 + (2 / 3) * ε ^ 2)| ≤ 22 * ε ^ 4`. -/
 theorem tiltFactor_sub_quadratic_le {ε : ℝ} (hε0 : 0 < ε) (hε_half : ε ≤ 1 / 2) :
     |tiltFactor ε - (1 + (2 / 3) * ε ^ 2)| ≤ 22 * ε ^ 4 := by
   have hε1 : ε < 1 := by linarith
@@ -268,7 +268,7 @@ theorem tiltFactor_sub_quadratic_le {ε : ℝ} (hε0 : 0 < ε) (hε_half : ε �
         mul_le_mul_of_nonneg_left hden_ge (by positivity)
 
 /-- Fourth-order big-`O` expansion `c_tilt(ε) = 1 + (2 / 3) ε² + O(ε⁴)` as `ε → 0⁺`
-(`arXiv:2210.12861v1`, §2.1, eq. (16)). -/
+(`arXiv:2210.12861v1`, §2.1, `L395`). -/
 theorem tiltFactor_sub_quadratic_isBigO :
     (fun ε : ℝ ↦ tiltFactor ε - (1 + (2 / 3) * ε ^ 2)) =O[𝓝[>] (0 : ℝ)] (fun ε : ℝ ↦ ε ^ 4) := by
   refine Asymptotics.IsBigO.of_bound 22 ?_
@@ -276,8 +276,8 @@ theorem tiltFactor_sub_quadratic_isBigO :
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hε.1.le 4)]
   exact tiltFactor_sub_quadratic_le hε.1 hε.2.le
 
-/-- Optimal speedup limit (`arXiv:2210.12861v1`, §2.2, eq. (20)): for `p < 1`, as `ε → 0⁺` and
-`δ → 0⁺`, the speedup estimate `ρ(p, ε, δ)` approaches the optimal speedup `(1 - p)⁻¹`. -/
+/-- Optimal speedup limit (`arXiv:2210.12861v1`, §2.2, eq. (17) & `L424`): for `p < 1`, as
+`ε → 0⁺` and `δ → 0⁺`, the speedup estimate `ρ(p, ε, δ)` approaches `(1 - p)⁻¹`. -/
 theorem tendsto_speedupEstimate {p : ℝ} (hp1 : p < 1) :
     Tendsto (fun q : ℝ × ℝ ↦ speedupEstimate p q.1 q.2)
       ((𝓝[>] (0 : ℝ)) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 ((1 - p)⁻¹)) := by

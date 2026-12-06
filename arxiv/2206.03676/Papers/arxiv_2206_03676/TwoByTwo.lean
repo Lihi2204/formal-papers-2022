@@ -42,7 +42,7 @@ Formalizes Section 2 of `arXiv:2206.03676v1`.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -54,12 +54,13 @@ section BinaryNegEntropy
 
 /-- Binary negative entropy `h_c(x) = x * log x + (c - x) * log (c - x)` for total mass `c`
 and component `x`. -/
+@[nolint defsWithUnderscore]
 def binaryNegEntropy (c x : ℝ) : ℝ :=
   x * Real.log x + (c - x) * Real.log (c - x)
 
 /-- Unfolding identity for `binaryNegEntropy`. -/
 theorem binaryNegEntropy_def (c x : ℝ) :
-    binaryNegEntropy c x = x * Real.log x + (c - x) * Real.log (c - x) := rfl
+    binaryNegEntropy c x = x * Real.log x + (c - x) * Real.log (c - x) := by rfl
 
 /-- Symmetry of binary negative entropy around `c / 2`. -/
 theorem binaryNegEntropy_symm (c x : ℝ) :
@@ -241,6 +242,7 @@ theorem matrixEntropy_transpose {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
 /-- The `2 × 2` local entropy optimization transformation, shifting mass `b = min (A 0 1) (A 1 0)`
 from `(0, 1)` and `(1, 0)` onto `(0, 0)` and `(1, 1)` while preserving all row and column
 sums. -/
+@[nolint defsWithUnderscore]
 def localOpt2x2 (A : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   let b := min (A 0 1) (A 1 0)
   Matrix.of fun i j =>
@@ -252,19 +254,19 @@ def localOpt2x2 (A : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 @[simp]
 theorem localOpt2x2_zero_zero (A : Matrix (Fin 2) (Fin 2) ℝ) :
-    localOpt2x2 A 0 0 = A 0 0 + min (A 0 1) (A 1 0) := rfl
+    localOpt2x2 A 0 0 = A 0 0 + min (A 0 1) (A 1 0) := by rfl
 
 @[simp]
 theorem localOpt2x2_zero_one (A : Matrix (Fin 2) (Fin 2) ℝ) :
-    localOpt2x2 A 0 1 = A 0 1 - min (A 0 1) (A 1 0) := rfl
+    localOpt2x2 A 0 1 = A 0 1 - min (A 0 1) (A 1 0) := by rfl
 
 @[simp]
 theorem localOpt2x2_one_zero (A : Matrix (Fin 2) (Fin 2) ℝ) :
-    localOpt2x2 A 1 0 = A 1 0 - min (A 0 1) (A 1 0) := rfl
+    localOpt2x2 A 1 0 = A 1 0 - min (A 0 1) (A 1 0) := by rfl
 
 @[simp]
 theorem localOpt2x2_one_one (A : Matrix (Fin 2) (Fin 2) ℝ) :
-    localOpt2x2 A 1 1 = A 1 1 + min (A 0 1) (A 1 0) := rfl
+    localOpt2x2 A 1 1 = A 1 1 + min (A 0 1) (A 1 0) := by rfl
 
 /-- Nonnegativity preservation under `localOpt2x2`. -/
 theorem localOpt2x2_nonneg {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : ∀ i j, 0 ≤ A i j) :
@@ -312,12 +314,13 @@ section DiagDomOptimization
 
 /-- Diagonal entry dominance on a `2 × 2` real matrix: the maximum off-diagonal entry is at
 most the maximum diagonal entry. -/
+@[nolint defsWithUnderscore]
 def IsDiagDom2x2 (A : Matrix (Fin 2) (Fin 2) ℝ) : Prop :=
   max (A 0 1) (A 1 0) ≤ max (A 0 0) (A 1 1)
 
 /-- Unfolding identity for `IsDiagDom2x2`. -/
 theorem IsDiagDom2x2_def (A : Matrix (Fin 2) (Fin 2) ℝ) :
-    IsDiagDom2x2 A = (max (A 0 1) (A 1 0) ≤ max (A 0 0) (A 1 1)) := rfl
+    IsDiagDom2x2 A = (max (A 0 1) (A 1 0) ≤ max (A 0 0) (A 1 1)) := by rfl
 
 @[simp]
 theorem IsDiagDom2x2_iff (A : Matrix (Fin 2) (Fin 2) ℝ) :
@@ -405,6 +408,7 @@ section MarginalOrderedOptimization
 /-- Marginal ordering condition on a `2 × 2` real matrix `A`: the first row sum dominates the
 second row sum, the first column sum dominates the second column sum, and the first row sum
 dominates the first column sum. -/
+@[nolint defsWithUnderscore]
 def IsMarginalOrdered2x2 (A : Matrix (Fin 2) (Fin 2) ℝ) : Prop :=
   A 1 0 + A 1 1 ≤ A 0 0 + A 0 1 ∧
     A 0 1 + A 1 1 ≤ A 0 0 + A 1 0 ∧
@@ -415,9 +419,8 @@ theorem IsMarginalOrdered2x2_def (A : Matrix (Fin 2) (Fin 2) ℝ) :
     IsMarginalOrdered2x2 A =
       (A 1 0 + A 1 1 ≤ A 0 0 + A 0 1 ∧
         A 0 1 + A 1 1 ≤ A 0 0 + A 1 0 ∧
-        A 0 0 + A 1 0 ≤ A 0 0 + A 0 1) := rfl
+        A 0 0 + A 1 0 ≤ A 0 0 + A 0 1) := by rfl
 
-@[simp]
 theorem IsMarginalOrdered2x2_iff (A : Matrix (Fin 2) (Fin 2) ℝ) :
     IsMarginalOrdered2x2 A ↔
       A 1 0 + A 1 1 ≤ A 0 0 + A 0 1 ∧

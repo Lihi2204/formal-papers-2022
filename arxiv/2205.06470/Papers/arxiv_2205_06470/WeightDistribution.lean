@@ -49,7 +49,7 @@ intended sum over $i \in \{0, 1, 2\}$, and `lemma3_1_literal_sum_counterexample`
 See also `Papers/arxiv_2205_06470/WeightDistributionTable32.lean` for Table 3.2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_06470
 
@@ -134,6 +134,7 @@ theorem sum_symmDiffPairCount_zero_eq (m : ℕ) (D E : Finset (Fin m)) :
 /-! ### 2. Table 3.1 Lee Weights and Preimage Frequencies -/
 
 /-- The 13 Lee weights appearing in Table 3.1 for `D, E, F ⊆ Fin m`. -/
+@[nolint defsWithUnderscore]
 def tableLeeWeight (m : ℕ) (D E F : Finset (Fin m)) (k : Fin 13) : ℚ :=
   let L : ℚ := ((definingSet D E F).card : ℚ)
   let d2 : ℚ := (2 : ℚ) ^ D.card
@@ -180,10 +181,11 @@ theorem tableLeeWeight_def (m : ℕ) (D E F : Finset (Fin m)) (k : Fin 13) :
       | 9 => L - (1 / 2 : ℚ) * (d2 * me * f2)
       | 10 => L - (1 / 2 : ℚ) * (d2 * me * f2 - d2 * e2 * f2)
       | 11 => L + (1 / 2 : ℚ) * (d2 * e2 * f2)
-      | 12 => L + d2 * e2 * f2 :=
+      | 12 => L + d2 * e2 * f2 := by
   rfl
 
 /-- The 13 preimage frequencies in `ℤ` corresponding to the rows of Table 3.1. -/
+@[nolint defsWithUnderscore]
 def tablePreimageFreq (m : ℕ) (D E F : Finset (Fin m)) (k : Fin 13) : ℤ :=
   let M : ℤ := (2 : ℤ) ^ m
   let d : ℤ := (2 : ℤ) ^ (m - D.card)
@@ -274,10 +276,11 @@ theorem tablePreimageFreq_def (m : ℕ) (D E F : Finset (Fin m)) (k : Fin 13) :
       | 9 => 2 * (d - 1) * (u * (e1 - 1))
       | 10 => 2 * (d - 1) * (u - 1)
       | 11 => (d - 1) * (2 * (e - 1) * (f - u))
-      | 12 => (d - 1) * ((e - 2) * (u - 1)) :=
+      | 12 => (d - 1) * ((e - 2) * (u - 1)) := by
   rfl
 
 /-- Auxiliary case classifier `(0..6)` for `(q, r)` pairs in Table 3.1. -/
+@[nolint defsWithUnderscore]
 def classifyQR {m : ℕ} (E F : Finset (Fin m)) (q r : Fin m → ZMod 2) : Fin 7 :=
   let χE := fun x ↦ disjointChar (wordSupport x) E
   let χF := disjointChar (wordSupport q) F
@@ -294,6 +297,7 @@ def classifyQR {m : ℕ} (E F : Finset (Fin m)) (q r : Fin m → ZMod 2) : Fin 7
     else 6
 
 /-- Row index `0..12` in Table 3.1 associated with a message vector `a : MixedWord m`. -/
+@[nolint defsWithUnderscore]
 def classifyPiece {m : ℕ} (D E F : Finset (Fin m)) (a : MixedWord m) : Fin 13 :=
   let p := a.bin
   let χD := disjointChar (wordSupport p) D
@@ -319,12 +323,13 @@ def classifyPiece {m : ℕ} (D E F : Finset (Fin m)) (a : MixedWord m) : Fin 13 
   else 1
 
 /-- The `k`-th partition cell of `MixedWord m` corresponding to row `k` of Table 3.1. -/
+@[nolint defsWithUnderscore]
 def piece (m : ℕ) (D E F : Finset (Fin m)) (k : Fin 13) : Finset (MixedWord m) :=
   Finset.univ.filter fun a ↦ classifyPiece D E F a = k
 
 /-- Definitional unfolding of `piece`. -/
 theorem piece_def (m : ℕ) (D E F : Finset (Fin m)) (k : Fin 13) :
-    piece m D E F k = Finset.univ.filter fun a ↦ classifyPiece D E F a = k :=
+    piece m D E F k = Finset.univ.filter fun a ↦ classifyPiece D E F a = k := by
   rfl
 
 private lemma mem_piece_iff {m : ℕ} {D E F : Finset (Fin m)} {k : Fin 13} {a : MixedWord m} :
@@ -1249,8 +1254,8 @@ theorem card_simplicialMixedCode {m : ℕ} {D E F : Finset (Fin m)}
       Nat.card (simplicialMixedCode D E F) := by
     refine Nat.card_congr ?_
     exact
-      { toFun := fun b ↦ ⟨b.1, b.2.1⟩
-        invFun := fun b ↦ ⟨b.1, b.2, trivial⟩
+      { toFun := fun b ↦ ⟨b.1, by rw [simplicialMixedCode_def]; exact b.2.1⟩
+        invFun := fun b ↦ ⟨b.1, by rw [← simplicialMixedCode_def]; exact b.2, trivial⟩
         left_inv := fun _ ↦ rfl
         right_inv := fun _ ↦ rfl }
   rw [hleft, hright, card_ker_codewordMap hD hE hF] at hprod
@@ -1290,7 +1295,7 @@ theorem card_ker_mul_leeWeightDistribution {m : ℕ} {D E F : Finset (Fin m)}
       b ∈ LinearMap.range (codewordMap D E F) ∧ leeWeight b = w} =
       (simplicialMixedCode D E F :
         Set ({l // l ∈ definingSet D E F} → DualNumber (ZMod 2))).leeWeightDistribution w := by
-    rw [Set.leeWeightDistribution_def]
+    rw [Set.leeWeightDistribution_def, simplicialMixedCode_def]
     rfl
   rw [h2, hdist, card_ker_codewordMap hD hE hF] at h1
   by_cases hDE : D.card = m - 1 ∧ E.card = m - 1
@@ -1354,12 +1359,13 @@ theorem leeWeightDistribution_simplicialMixedCode_rat {m : ℕ} {D E F : Finset 
     exact hQ
 
 /-- Natural-number Table 3.1 Lee weight value `(tableLeeWeight m D E F k).num.toNat`. -/
+@[nolint defsWithUnderscore]
 def tableLeeWeightNat (m : ℕ) (D E F : Finset (Fin m)) (k : Fin 13) : ℕ :=
   (tableLeeWeight m D E F k).num.toNat
 
 /-- Definitional unfolding of `tableLeeWeightNat`. -/
 theorem tableLeeWeightNat_def (m : ℕ) (D E F : Finset (Fin m)) (k : Fin 13) :
-    tableLeeWeightNat m D E F k = (tableLeeWeight m D E F k).num.toNat :=
+    tableLeeWeightNat m D E F k = (tableLeeWeight m D E F k).num.toNat := by
   rfl
 
 private lemma tableLeeWeightNat_of_freq_ne_zero {m : ℕ} (D E F : Finset (Fin m)) (k : Fin 13)

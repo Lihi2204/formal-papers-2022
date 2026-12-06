@@ -1488,4 +1488,11 @@ lemma boostedRegularizedSolveScaled_prob_spec (S : ℕ) {m n : ℕ} (hm : m ≤ 
 
 end RegularizedSolve
 
+attribute [nolint defsWithUnderscore] linDualObj penaltyObj optimizePenaltyScaled optimizePenalty
+attribute [nolint defsWithUnderscore] pickBetter bestOfTrials boostedOptimizePenaltyScaled
+attribute [nolint defsWithUnderscore] boostedOptimizePenalty oracleThreshScaled oracleThresh
+attribute [nolint defsWithUnderscore] regularizedPostprocessScaled regularizedPostprocess
+attribute [nolint defsWithUnderscore] regularizedSolve boostedRegularizedSolveScaled
+attribute [nolint defsWithUnderscore] boostedRegularizedSolve
+
 end Papers.arxiv_2206_04549

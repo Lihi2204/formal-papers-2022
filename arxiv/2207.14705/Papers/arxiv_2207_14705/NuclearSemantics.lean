@@ -75,7 +75,7 @@ Haotian Tong and Dag Westerståhl, *"Carnap's problem for intuitionistic proposi
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14705
 
@@ -109,7 +109,7 @@ variable {P X : Type*} [PartialOrder X]
 
 /-- Compositional semantic value `eval I v φ : UpperSet X` of a formula `φ : IntFormula P`
 under an intuitionistic interpretation `I` and valuation `v`. -/
-def eval (I : IntuitionisticInterpretation X) (v : Valuation P X) :
+@[expose] def eval (I : IntuitionisticInterpretation X) (v : Valuation P X) :
     IntFormula P → UpperSet X
   | .var p => I.atom (v p)
   | .bot => I.bot
@@ -147,7 +147,7 @@ lemma eval_imp (I : IntuitionisticInterpretation X) (v : Valuation P X)
 
 /-- An intuitionistic interpretation `I` is consistent with a consequence relation `entails` if
 whenever `entails Γ φ`, every valuation `v` satisfies `⋂ ψ ∈ Γ, I.eval v ψ ⊆ I.eval v φ`. -/
-def ConsistentWith (I : IntuitionisticInterpretation X)
+@[expose] def ConsistentWith (I : IntuitionisticInterpretation X)
     (entails : Set (IntFormula P) → IntFormula P → Prop) : Prop :=
   ∀ (Γ : Set (IntFormula P)) (φ : IntFormula P), entails Γ φ →
     ∀ v : Valuation P X, (⋂ ψ ∈ Γ, (I.eval v ψ : Set X)) ⊆ (I.eval v φ : Set X)
@@ -192,7 +192,7 @@ structure NuclearInterpretation {X : Type*} [PartialOrder X]
 
 /-- Canonical projection sending an upper set `U : UpperSet X` to its `j`-closure in the
 sublocale `j.toSublocale`. -/
-def fixedUpperSet {X : Type*} [PartialOrder X] (j : Nucleus (OrderDual (UpperSet X)))
+@[expose] def fixedUpperSet {X : Type*} [PartialOrder X] (j : Nucleus (OrderDual (UpperSet X)))
     (U : UpperSet X) : j.toSublocale :=
   j.toSublocale.restrict (OrderDual.toDual U)
 
@@ -218,7 +218,8 @@ variable {P X : Type*} [PartialOrder X] {j : Nucleus (OrderDual (UpperSet X))}
 
 /-- View a `NuclearInterpretation j` as an `IntuitionisticInterpretation X` with atomic map
 `U ↦ j U`. -/
-def toIntuitionistic (I : NuclearInterpretation j) : IntuitionisticInterpretation X where
+@[expose] def toIntuitionistic (I : NuclearInterpretation j) :
+    IntuitionisticInterpretation X where
   bot := OrderDual.ofDual I.bot.val
   and U V := OrderDual.ofDual (I.and (fixedUpperSet j U) (fixedUpperSet j V)).val
   or U V := OrderDual.ofDual (I.or (fixedUpperSet j U) (fixedUpperSet j V)).val
@@ -227,7 +228,8 @@ def toIntuitionistic (I : NuclearInterpretation j) : IntuitionisticInterpretatio
 
 /-- Compositional semantic value `I.eval v φ : j.toSublocale` of `φ : IntFormula P` under a
 nuclear interpretation `I` and valuation `v : Valuation P X`. -/
-def eval (I : NuclearInterpretation j) (v : Valuation P X) : IntFormula P → j.toSublocale
+@[expose] def eval (I : NuclearInterpretation j) (v : Valuation P X) :
+    IntFormula P → j.toSublocale
   | .var p => fixedUpperSet j (v p)
   | .bot => I.bot
   | .and φ ψ => I.and (I.eval v φ) (I.eval v ψ)
@@ -284,7 +286,7 @@ theorem coe_eval_eq_toIntuitionistic_eval (I : NuclearInterpretation j) (v : Val
 
 /-- A nuclear interpretation `I` is consistent with `entails` if its induced intuitionistic
 interpretation `I.toIntuitionistic` is consistent with `entails`. -/
-def ConsistentWith (I : NuclearInterpretation j)
+@[expose] def ConsistentWith (I : NuclearInterpretation j)
     (entails : Set (IntFormula P) → IntFormula P → Prop) : Prop :=
   I.toIntuitionistic.ConsistentWith entails
 
@@ -309,7 +311,7 @@ end NuclearInterpretation
 
 /-- The standard nuclear interpretation on `(X, j)`, using the Heyting algebra operations
 `⊥`, `⊓`, `⊔`, `⇨` of the sublocale `j.toSublocale`. -/
-def standardNuclearInterpretation {X : Type*} [PartialOrder X]
+@[expose] def standardNuclearInterpretation {X : Type*} [PartialOrder X]
     (j : Nucleus (OrderDual (UpperSet X))) : NuclearInterpretation j where
   bot := ⊥
   and := (· ⊓ ·)
@@ -353,7 +355,7 @@ theorem coe_standardNuclear_or :
 
 /-- Membership in the implication `A ⇨ B` of `standardNuclearInterpretation j` is Kripke-style
 upward implication between the underlying upper sets. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_standardNuclear_imp_iff (x : X) :
     x ∈ (OrderDual.ofDual ((standardNuclearInterpretation j).imp A B).val : UpperSet X) ↔
       ∀ y, x ≤ y → y ∈ (OrderDual.ofDual A.val : UpperSet X) →
@@ -437,7 +439,7 @@ end NuclearInterpretations
 section KripkeSemantics
 
 /-- The Kripke nucleus on a poset `X` is the identity nucleus `⊥` on `OrderDual (UpperSet X)`. -/
-def kripkeNucleus (X : Type*) [PartialOrder X] : Nucleus (OrderDual (UpperSet X)) := ⊥
+@[expose] def kripkeNucleus (X : Type*) [PartialOrder X] : Nucleus (OrderDual (UpperSet X)) := ⊥
 
 /-- Definitional unfolding of `kripkeNucleus`. -/
 lemma kripkeNucleus_def (X : Type*) [PartialOrder X] :
@@ -453,7 +455,7 @@ abbrev KripkeInterpretation (X : Type*) [PartialOrder X] :=
   NuclearInterpretation (kripkeNucleus X)
 
 /-- The standard Kripke interpretation on a poset `X`. -/
-def standardKripkeInterpretation (X : Type*) [PartialOrder X] : KripkeInterpretation X :=
+@[expose] def standardKripkeInterpretation (X : Type*) [PartialOrder X] : KripkeInterpretation X :=
   standardNuclearInterpretation (kripkeNucleus X)
 
 /-- Soundness of `standardKripkeInterpretation X` with respect to `IntProvable`. -/
@@ -502,7 +504,7 @@ section BethSemantics
 
 /-- A Beth path in a poset `(X, ≤)` is a chain `C : Set X` closed under upper bounds
 (`upperBounds C ⊆ C`). -/
-def IsBethPath (X : Type*) [PartialOrder X] (C : Set X) : Prop :=
+@[expose] def IsBethPath (X : Type*) [PartialOrder X] (C : Set X) : Prop :=
   IsChain (· ≤ ·) C ∧ upperBounds C ⊆ C
 
 /-- Definitional unfolding of `IsBethPath`. -/
@@ -510,7 +512,7 @@ lemma isBethPath_def (X : Type*) [PartialOrder X] (C : Set X) :
     IsBethPath X C = (IsChain (· ≤ ·) C ∧ upperBounds C ⊆ C) := rfl
 
 /-- Characterization of `IsBethPath X C`. -/
-@[simp, grind =]
+@[grind =]
 lemma isBethPath_iff {X : Type*} [PartialOrder X] {C : Set X} :
     IsBethPath X C ↔ IsChain (· ≤ ·) C ∧ upperBounds C ⊆ C := Iff.rfl
 
@@ -528,7 +530,7 @@ private lemma isBethPath_insert_inter_Ici {X : Type*} [PartialOrder X] {C : Set 
     exact Set.mem_insert_of_mem x ⟨huC, hu (Set.mem_insert_of_mem x ⟨hy, le_rfl⟩)⟩
 
 /-- Upper set of worlds `x : X` whose every Beth path intersects a given upper set `U`. -/
-def bethUpperSet {X : Type*} [PartialOrder X] (U : UpperSet X) : UpperSet X where
+@[expose] def bethUpperSet {X : Type*} [PartialOrder X] (U : UpperSet X) : UpperSet X where
   carrier := {x : X | ∀ C : Set X, IsBethPath X C → x ∈ C → (C ∩ (U : Set X)).Nonempty}
   upper' x y hxy hx C hC hyC := by
     obtain ⟨w, hwC', hwU⟩ := hx (insert x (C ∩ Set.Ici y))
@@ -539,7 +541,7 @@ def bethUpperSet {X : Type*} [PartialOrder X] (U : UpperSet X) : UpperSet X wher
 
 /-- The Beth nucleus on a poset `X`, sending an upper set `U` to the set of points `x : X`
 such that every Beth path through `x` intersects `U`. -/
-def bethNucleus (X : Type*) [PartialOrder X] : Nucleus (OrderDual (UpperSet X)) where
+@[expose] def bethNucleus (X : Type*) [PartialOrder X] : Nucleus (OrderDual (UpperSet X)) where
   toFun U := OrderDual.toDual (bethUpperSet (OrderDual.ofDual U))
   map_inf' U V := by
     apply OrderDual.ofDual_inj.mp
@@ -573,7 +575,7 @@ def bethNucleus (X : Type*) [PartialOrder X] : Nucleus (OrderDual (UpperSet X)) 
 
 /-- Pointwise membership characterization for `bethNucleus X`: `x` belongs to `bethNucleus X U`
 if and only if every Beth path through `x` intersects `U`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_bethNucleus_iff {X : Type*} [PartialOrder X]
     (U : OrderDual (UpperSet X)) (x : X) :
     x ∈ (OrderDual.ofDual (bethNucleus X U) : UpperSet X) ↔
@@ -623,7 +625,7 @@ abbrev BethInterpretation (X : Type*) [PartialOrder X] :=
   NuclearInterpretation (bethNucleus X)
 
 /-- The standard Beth interpretation on a poset `X`. -/
-def standardBethInterpretation (X : Type*) [PartialOrder X] : BethInterpretation X :=
+@[expose] def standardBethInterpretation (X : Type*) [PartialOrder X] : BethInterpretation X :=
   standardNuclearInterpretation (bethNucleus X)
 
 /-- Soundness of `standardBethInterpretation X` with respect to `IntProvable`. -/
@@ -658,7 +660,7 @@ structure DragalinFrame (X : Type*) [PartialOrder X] where
     ∃ Z' ∈ developments y, Z' ⊆ Z
 
 /-- Upper set of worlds `x : X` whose every development in `D.developments x` intersects `U`. -/
-def dragalinUpperSet {X : Type*} [PartialOrder X] (D : DragalinFrame X)
+@[expose] def dragalinUpperSet {X : Type*} [PartialOrder X] (D : DragalinFrame X)
     (U : UpperSet X) : UpperSet X where
   carrier := {x : X | ∀ Z ∈ D.developments x, (Z ∩ (U : Set X)).Nonempty}
   upper' x y hxy hx Z hZ := by
@@ -667,7 +669,7 @@ def dragalinUpperSet {X : Type*} [PartialOrder X] (D : DragalinFrame X)
     exact ⟨w, hsub hwZ', hwU⟩
 
 /-- The Dragalin nucleus `j_D` associated to a Dragalin frame `D` on `X`. -/
-def dragalinNucleus {X : Type*} [PartialOrder X] (D : DragalinFrame X) :
+@[expose] def dragalinNucleus {X : Type*} [PartialOrder X] (D : DragalinFrame X) :
     Nucleus (OrderDual (UpperSet X)) where
   toFun U := OrderDual.toDual (dragalinUpperSet D (OrderDual.ofDual U))
   map_inf' U V := by
@@ -709,19 +711,19 @@ def dragalinNucleus {X : Type*} [PartialOrder X] (D : DragalinFrame X) :
 
 /-- Pointwise membership characterization for `dragalinNucleus D`: `x` belongs to
 `dragalinNucleus D U` if and only if every development in `D.developments x` intersects `U`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_dragalinNucleus_iff {X : Type*} [PartialOrder X] (D : DragalinFrame X)
     (U : OrderDual (UpperSet X)) (x : X) :
     x ∈ (OrderDual.ofDual (dragalinNucleus D U) : UpperSet X) ↔
       ∀ Z ∈ D.developments x, (Z ∩ ((OrderDual.ofDual U : UpperSet X) : Set X)).Nonempty :=
-  Iff.rfl
+  by rfl
 
 /-- A Dragalin interpretation on `(X, D)` is a nuclear interpretation for `dragalinNucleus D`. -/
 abbrev DragalinInterpretation {X : Type*} [PartialOrder X] (D : DragalinFrame X) :=
   NuclearInterpretation (dragalinNucleus D)
 
 /-- The standard Dragalin interpretation on `(X, D)`. -/
-def standardDragalinInterpretation {X : Type*} [PartialOrder X] (D : DragalinFrame X) :
+@[expose] def standardDragalinInterpretation {X : Type*} [PartialOrder X] (D : DragalinFrame X) :
     DragalinInterpretation D :=
   standardNuclearInterpretation (dragalinNucleus D)
 
@@ -733,7 +735,7 @@ theorem standardDragalinInterpretation_consistentWith_intProvable (P X : Type*)
 
 /-- The canonical Dragalin frame realizing Kripke semantics on a poset `X`, with
 `developments x = {{y} | y ≥ x}`. -/
-def kripkeDragalinFrame (X : Type*) [PartialOrder X] : DragalinFrame X where
+@[expose] def kripkeDragalinFrame (X : Type*) [PartialOrder X] : DragalinFrame X where
   developments x := {Z | ∃ y ≥ x, Z = {y}}
   nonempty_of_mem := by rintro x Z ⟨y, _, rfl⟩; exact Set.singleton_nonempty y
   subset_Ici_of_mem := by rintro x Z ⟨y, hy, rfl⟩; exact Set.singleton_subset_iff.mpr hy
@@ -760,7 +762,7 @@ theorem dragalinNucleus_kripkeDragalinFrame (X : Type*) [PartialOrder X] :
 
 /-- The canonical Dragalin frame realizing Beth semantics on a poset `X`, with
 `developments x = {C ∩ Set.Ici y | y ≥ x, IsBethPath X C, y ∈ C}`. -/
-def bethDragalinFrame (X : Type*) [PartialOrder X] : DragalinFrame X where
+@[expose] def bethDragalinFrame (X : Type*) [PartialOrder X] : DragalinFrame X where
   developments x := {Z | ∃ y ≥ x, ∃ C, IsBethPath X C ∧ y ∈ C ∧ Z = C ∩ Set.Ici y}
   nonempty_of_mem := by rintro x Z ⟨y, _, C, _, hyC, rfl⟩; exact ⟨y, hyC, le_rfl⟩
   subset_Ici_of_mem := by
@@ -792,7 +794,7 @@ theorem dragalinNucleus_bethDragalinFrame (X : Type*) [PartialOrder X] :
 /-! ### Nontrivial Separation Witness on the Three-Element Fork Poset -/
 
 /-- The upper set `{left, right}` of maximal leaves in `Order.ForkPoset`. -/
-def forkLeavesUpperSet : UpperSet Order.ForkPoset where
+@[expose] def forkLeavesUpperSet : UpperSet Order.ForkPoset where
   carrier := {Order.ForkPoset.left, Order.ForkPoset.right}
   upper' x y hxy hx := by
     rcases hx with rfl | rfl

@@ -81,7 +81,7 @@ Anchored to `arXiv:2201.09000v1` (Sections 1–4):
 - Section 4 (Duality relations): `VectorIntervalPreceq`, `VectorIntervalStrict`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology NNReal Pointwise InnerProductSpace
@@ -92,6 +92,7 @@ namespace Papers.arxiv_2201_09000
 
 /-- Construct an interval-valued map `α → NonemptyInterval ℝ` from lower and upper endpoint maps
 `fL fU : α → ℝ` satisfying `∀ x, fL x ≤ fU x`. -/
+@[expose, nolint defsWithUnderscore]
 def mkIntervalFun {α : Type*} (fL fU : α → ℝ) (hLU : ∀ x, fL x ≤ fU x) :
     α → NonemptyInterval ℝ :=
   fun x ↦ ⟨(fL x, fU x), hLU x⟩
@@ -110,6 +111,7 @@ theorem snd_mkIntervalFun {α : Type*} (fL fU : α → ℝ) (hLU : ∀ x, fL x �
 
 /-- Scalar multiplication `k • A` on closed bounded real intervals `NonemptyInterval ℝ`:
 `[k * A.fst, k * A.snd]` for `k ≥ 0` and `[k * A.snd, k * A.fst]` for `k < 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def intervalSMul (k : ℝ) (A : NonemptyInterval ℝ) : NonemptyInterval ℝ :=
   ⟨if 0 ≤ k then (k * A.fst, k * A.snd) else (k * A.snd, k * A.fst), by
     split_ifs with hk
@@ -170,6 +172,7 @@ theorem snd_add_nonemptyInterval (A B : NonemptyInterval ℝ) :
 /-! ### Lower-Upper (LU) Interval Orders -/
 
 /-- Weak lower-upper interval order `A ≤_{LU} B`: `A.fst ≤ B.fst` and `A.snd ≤ B.snd`. -/
+@[nolint defsWithUnderscore]
 def IntervalLE (A B : NonemptyInterval ℝ) : Prop :=
   A.fst ≤ B.fst ∧ A.snd ≤ B.snd
 
@@ -196,6 +199,7 @@ theorem intervalLE_antisymm {A B : NonemptyInterval ℝ}
   NonemptyInterval.ext (Prod.ext (le_antisymm hab.1 hba.1) (le_antisymm hab.2 hba.2))
 
 /-- Non-strict-endpoints lower-upper interval order `A <_{LU} B`: `A ≤_{LU} B` and `A ≠ B`. -/
+@[nolint defsWithUnderscore]
 def IntervalLt (A B : NonemptyInterval ℝ) : Prop :=
   IntervalLE A B ∧ A ≠ B
 
@@ -239,6 +243,7 @@ theorem intervalLt_irrefl (A : NonemptyInterval ℝ) : ¬ IntervalLt A A := by
   simp
 
 /-- Strict lower-upper interval order `A <^s_{LU} B`: `A.fst < B.fst` and `A.snd < B.snd`. -/
+@[nolint defsWithUnderscore]
 def IntervalStrictLt (A B : NonemptyInterval ℝ) : Prop :=
   A.fst < B.fst ∧ A.snd < B.snd
 
@@ -265,6 +270,7 @@ theorem IntervalLt.intervalLE {A B : NonemptyInterval ℝ} (h : IntervalLt A B) 
   (intervalLt_def A B).1 h |>.1
 
 /-- Componentwise weak-with-one-strict vector LU order `A ⪯_{LU} B`. -/
+@[expose, nolint defsWithUnderscore]
 def VectorIntervalPreceq {ι : Type*} (A B : ι → NonemptyInterval ℝ) : Prop :=
   (∀ i, IntervalLE (A i) (B i)) ∧ ∃ k, IntervalLt (A k) (B k)
 
@@ -279,6 +285,7 @@ theorem vectorIntervalPreceq_iff {ι : Type*} {A B : ι → NonemptyInterval ℝ
   Iff.rfl
 
 /-- Componentwise strict vector LU order `A ≺^s_{LU} B`. -/
+@[expose, nolint defsWithUnderscore]
 def VectorIntervalStrict {ι : Type*} (A B : ι → NonemptyInterval ℝ) : Prop :=
   ∀ i, IntervalStrictLt (A i) (B i)
 
@@ -302,6 +309,7 @@ theorem VectorIntervalStrict.vectorIntervalPreceq {ι : Type*} [Nonempty ι]
 section ProblemAndSolutions
 
 /-- Feasible set `F = {x ∈ Ω | ∀ t, g t x ≤ 0}` of the semi-infinite problem. -/
+@[expose, nolint defsWithUnderscore]
 def feasibleSet {H T : Type*} (Ω : Set H) (g : T → H → ℝ) : Set H :=
   {x ∈ Ω | ∀ t : T, g t x ≤ 0}
 
@@ -323,6 +331,7 @@ theorem isClosed_feasibleSet {H T : Type*} [TopologicalSpace H] {Ω : Set H} {g 
   exact hΩ.inter (isClosed_iInter fun t ↦ isClosed_Iic.preimage (hg t))
 
 /-- Active constraint multiplier cone `A(xBar) = {μ : T →₀ ℝ≥0 | ∀ t, μ t * g t xBar = 0}`. -/
+@[expose, nolint defsWithUnderscore]
 def activeMultipliers {H T : Type*} (g : T → H → ℝ) (xBar : H) : Set (T →₀ ℝ≥0) :=
   {μ | ∀ t : T, (μ t : ℝ) * g t xBar = 0}
 
@@ -343,6 +352,7 @@ variable {H ι T : Type*} [NormedAddCommGroup H]
 
 /-- Type-1 `ε`-quasi Pareto solution (`ε-S_1^q`): `xBar ∈ F` and there is no `x ∈ F` with
 `f(x) ⪯_{LU} f(xBar) - ε * ‖x - xBar‖`. -/
+@[nolint defsWithUnderscore]
 def IsType1QuasiPareto (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ) (Ω : Set H)
     (ε : ι → NonemptyInterval ℝ) (xBar : H) : Prop :=
   xBar ∈ feasibleSet Ω g ∧ ¬ ∃ x ∈ feasibleSet Ω g,
@@ -357,6 +367,7 @@ theorem isType1QuasiPareto_def (f : ι → H → NonemptyInterval ℝ) (g : T �
 
 /-- Type-2 `ε`-quasi Pareto solution (`ε-S_2^q`): `xBar ∈ F` and there is no `x ∈ F` with
 `∀ i, f_i(x) ≤_{LU} f_i(xBar) - ε_i * ‖x - xBar‖` and `∃ k, f_k(x) <^s_{LU} f_k(xBar) - ...`. -/
+@[nolint defsWithUnderscore]
 def IsType2QuasiPareto (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ) (Ω : Set H)
     (ε : ι → NonemptyInterval ℝ) (xBar : H) : Prop :=
   xBar ∈ feasibleSet Ω g ∧ ¬ ∃ x ∈ feasibleSet Ω g,
@@ -373,6 +384,7 @@ theorem isType2QuasiPareto_def (f : ι → H → NonemptyInterval ℝ) (g : T �
 
 /-- Type-1 `ε`-quasi-weakly Pareto solution (`ε-S_1^{qw}`): `xBar ∈ F` and there is no `x ∈ F`
 with `∀ i, f_i(x) <_{LU} f_i(xBar) - ε_i * ‖x - xBar‖`. -/
+@[nolint defsWithUnderscore]
 def IsType1QuasiWeakPareto (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ) (Ω : Set H)
     (ε : ι → NonemptyInterval ℝ) (xBar : H) : Prop :=
   xBar ∈ feasibleSet Ω g ∧ ¬ ∃ x ∈ feasibleSet Ω g,
@@ -387,6 +399,7 @@ theorem isType1QuasiWeakPareto_def (f : ι → H → NonemptyInterval ℝ) (g : 
 
 /-- Type-2 `ε`-quasi-weakly Pareto solution (`ε-S_2^{qw}`): `xBar ∈ F` and there is no `x ∈ F`
 with `f(x) ≺^s_{LU} f(xBar) - ε * ‖x - xBar‖`. -/
+@[nolint defsWithUnderscore]
 def IsType2QuasiWeakPareto (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ) (Ω : Set H)
     (ε : ι → NonemptyInterval ℝ) (xBar : H) : Prop :=
   xBar ∈ feasibleSet Ω g ∧ ¬ ∃ x ∈ feasibleSet Ω g,
@@ -452,6 +465,7 @@ variable {H ι T : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Conic limiting subdifferential sum `∑_{t ∈ supp(μ)} μ_t • ∂g_t(xBar)` for finitely supported
 nonnegative multipliers `μ : T →₀ ℝ≥0`. -/
+@[expose, nolint defsWithUnderscore]
 def subdiffConicSum (g : T → H → ℝ) (xBar : H) (μ : T →₀ ℝ≥0) : Set H :=
   ∑ t ∈ μ.support,
     (μ t : ℝ) • VariationalAnalysis.innerLimitingSubdiff (fun z ↦ (g t z : EReal)) xBar
@@ -517,6 +531,7 @@ theorem mem_subdiffConicSum_iff {g : T → H → ℝ} {xBar : H} {μ : T →₀ 
 
 /-- Limiting constraint qualification `(LCQ)` at `xBar`:
 `N(xBar; F) ⊆ ⋃_{μ ∈ A(xBar)} ∑_{t ∈ supp(μ)} μ_t ∂g_t(xBar) + N(xBar; Ω)`. -/
+@[nolint defsWithUnderscore]
 def IsLimitingCQAt (g : T → H → ℝ) (Ω : Set H) (xBar : H) : Prop :=
   VariationalAnalysis.innerLimitingNormalCone (feasibleSet Ω g) xBar ⊆
     (⋃ μ ∈ activeMultipliers g xBar, subdiffConicSum g xBar μ) +
@@ -531,6 +546,7 @@ theorem isLimitingCQAt_def (g : T → H → ℝ) (Ω : Set H) (xBar : H) :
 
 /-- Approximate KKT optimality multiplier condition at `xBar` for objective `f`, constraints `g`,
 constraint set `Ω`, tolerance intervals `ε`, weights `(lamL, lamU)`, and multiplier `μ`. -/
+@[nolint defsWithUnderscore]
 def IsKKTMultiplierAt [Fintype ι] (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ)
     (Ω : Set H) (ε : ι → NonemptyInterval ℝ) (xBar : H)
     (lamL lamU : ι → ℝ) (μ : T →₀ ℝ≥0) : Prop :=
@@ -641,6 +657,7 @@ variable {H ι T : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 subgradients `zL_i ∈ ∂f_i^L(xBar)`, `zU_i ∈ ∂f_i^U(xBar)`, `xStar_t ∈ ∂g_t(xBar)`, there exists
 `ν ∈ [N(xBar; Ω)]^∘` bounding function increments from below and satisfying `‖ν‖ ≤ ‖x - xBar‖` via
 `∀ bStar ∈ closedBall 0 1, ⟪bStar, ν⟫_ℝ ≤ ‖x - xBar‖`. -/
+@[nolint defsWithUnderscore]
 def IsGeneralizedConvexAt (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ) (Ω : Set H)
     (xBar : H) : Prop :=
   ∀ x ∈ Ω, ∀ (zL zU : ι → H) (xStar : T → H),
@@ -670,6 +687,7 @@ theorem isGeneralizedConvexAt_def (f : ι → H → NonemptyInterval ℝ) (g : T
           (∀ bStar ∈ Metric.closedBall (0 : H) 1, (⟪bStar, ν⟫_ℝ) ≤ ‖x - xBar‖) := Iff.rfl
 
 /-- Strict generalized convexity of `(f, g)` on `Ω` at `xBar`. -/
+@[nolint defsWithUnderscore]
 def IsStrictlyGeneralizedConvexAt (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ) (Ω : Set H)
     (xBar : H) : Prop :=
   ∀ x ∈ Ω \ {xBar}, ∀ (zL zU : ι → H) (xStar : T → H),
@@ -699,6 +717,7 @@ theorem isStrictlyGeneralizedConvexAt_def (f : ι → H → NonemptyInterval ℝ
           (∀ bStar ∈ Metric.closedBall (0 : H) 1, (⟪bStar, ν⟫_ℝ) ≤ ‖x - xBar‖) := Iff.rfl
 
 /-- `ε`-pseudo-quasi generalized convexity of `(f, g)` on `Ω` at `xBar`. -/
+@[nolint defsWithUnderscore]
 def IsEpsPseudoQuasiGenConvexAt (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ) (Ω : Set H)
     (ε : ι → NonemptyInterval ℝ) (xBar : H) : Prop :=
   ∀ x ∈ Ω, ∀ (zL zU : ι → H) (xStar : T → H),
@@ -732,6 +751,7 @@ theorem isEpsPseudoQuasiGenConvexAt_def (f : ι → H → NonemptyInterval ℝ) 
           (∀ bStar ∈ Metric.closedBall (0 : H) 1, (⟪bStar, ν⟫_ℝ) ≤ ‖x - xBar‖) := Iff.rfl
 
 /-- Strict `ε`-pseudo-quasi generalized convexity of `(f, g)` on `Ω` at `xBar`. -/
+@[nolint defsWithUnderscore]
 def IsStrictlyEpsPseudoQuasiGenConvexAt (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ)
     (Ω : Set H) (ε : ι → NonemptyInterval ℝ) (xBar : H) : Prop :=
   ∀ x ∈ Ω \ {xBar}, ∀ (zL zU : ι → H) (xStar : T → H),
@@ -769,6 +789,7 @@ theorem isStrictlyEpsPseudoQuasiGenConvexAt_def (f : ι → H → NonemptyInterv
 to imply strict function improvement `(f i xBar) - ε * ‖x - xBar‖ < f i x`. This is the exact
 hypothesis needed to guarantee type-1 `ε`-quasi Pareto optimality from KKT with strictly positive
 multipliers. -/
+@[nolint defsWithUnderscore]
 def IsStrongEpsPseudoQuasiGenConvexAt (f : ι → H → NonemptyInterval ℝ) (g : T → H → ℝ)
     (Ω : Set H) (ε : ι → NonemptyInterval ℝ) (xBar : H) : Prop :=
   ∀ x ∈ Ω, ∀ (zL zU : ι → H) (xStar : T → H),

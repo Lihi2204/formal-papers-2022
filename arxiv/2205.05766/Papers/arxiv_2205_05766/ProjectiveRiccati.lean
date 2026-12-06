@@ -54,7 +54,9 @@ Formalization of Section 2 (Equations (2)–(12)) of Sirendaoreji,
 
 - In `SD39.tex` Equation (`eq2:2`) (line 94), the Weierstrass ODE is printed without the square on
   the left-hand side as $dw/d\xi = 4w^3 - g_2 w - g_3$; here we formalize the standard squared
-  equation $(dw/d\xi)^2 = 4w^3 - g_2 w - g_3$ used throughout the paper's derivations.
+  equation $(dw/d\xi)^2 = 4w^3 - g_2 w - g_3$ together with its differentiated form
+  $w''(\xi) = 6 w(\xi)^2 - g_2 / 2$ (which excludes spurious constant simple-root solutions such
+  as $w \equiv pq/6$).
 - In `SD39.tex` Equation (`eq2:11`) (line 140), the denominator of the quadratic term is printed as
   $q(p + 2)^2$; the exact algebraic relation satisfied by (`eq2:10`) (and used in Section 3(4),
   line 396) has denominator $q(p^2 + 2)^2$, which is formalized in `riccatiSol4_sq`.
@@ -67,6 +69,7 @@ namespace Papers.arxiv_2205_05766
 /-! ### Weierstrass invariants and differential equation -/
 
 /-- The Weierstrass invariant $g_2 = p^2 q^2 / 12$ (`eq2:12`). -/
+@[nolint defsWithUnderscore]
 def weierstrassG2 (p q : ℝ) : ℝ := p ^ 2 * q ^ 2 / 12
 
 /-- Definitional equation for `weierstrassG2`. -/
@@ -78,6 +81,7 @@ lemma weierstrassG2_def (p q : ℝ) : weierstrassG2 p q = p ^ 2 * q ^ 2 / 12 := 
   unfold weierstrassG2; rfl
 
 /-- The Weierstrass invariant $g_3 = p^3 q^3 / 216$ (`eq2:12`). -/
+@[nolint defsWithUnderscore]
 def weierstrassG3 (p q : ℝ) : ℝ := p ^ 3 * q ^ 3 / 216
 
 /-- Definitional equation for `weierstrassG3`. -/
@@ -107,6 +111,7 @@ theorem weierstrass_secondDeriv_factor (p q w : ℝ) :
 /-- Predicate asserting that $w : \mathbb{R} \to \mathbb{R}$ solves the Weierstrass differential
 equation $(w'(\xi))^2 = 4 w(\xi)^3 - g_2 w(\xi) - g_3$ (`eq2:2`, repaired) together with its
 differentiated form $w''(\xi) = 6 w(\xi)^2 - g_2 / 2$ on $S \subseteq \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsWeierstrassODE (g₂ g₃ : ℝ) (w : ℝ → ℝ) (S : Set ℝ) : Prop :=
   ∀ ξ ∈ S,
     DifferentiableAt ℝ w ξ ∧
@@ -349,6 +354,7 @@ theorem periodPair_weierstrassP_re_isWeierstrassODE (L : PeriodPair) (g₂ g₃ 
 /-- The projective Riccati differential system (`eq2:3`):
 $F'(\xi) = p F(\xi) G(\xi)$ and
 $G'(\xi) = q + p G(\xi)^2 - r F(\xi)$ on $S \subseteq \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsProjectiveRiccatiSol (p q r : ℝ) (F G : ℝ → ℝ) (S : Set ℝ) : Prop :=
   ∀ ξ ∈ S,
     HasDerivAt F (p * F ξ * G ξ) ξ ∧
@@ -366,6 +372,7 @@ def IsProjectiveRiccatiSol (p q r : ℝ) (F G : ℝ → ℝ) (S : Set ℝ) : Pro
 
 /-- First Weierstrass-type $F$-component (`eq2:4`):
 $F_1(\xi) = \frac{q}{6r} + \frac{2}{pr} w(\xi)$. -/
+@[nolint defsWithUnderscore]
 def riccatiF1 (p q r : ℝ) (w : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   q / (6 * r) + 2 / (p * r) * w ξ
 
@@ -381,6 +388,7 @@ lemma riccatiF1_def (p q r : ℝ) (w : ℝ → ℝ) :
 
 /-- First Weierstrass-type $G$-component (`eq2:4`):
 $G_1(\xi) = \frac{12 w'(\xi)}{p (p q + 12 w(\xi))}$. -/
+@[nolint defsWithUnderscore]
 def riccatiG1 (p q : ℝ) (w w' : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   12 * w' ξ / (p * (p * q + 12 * w ξ))
 
@@ -464,6 +472,7 @@ theorem riccatiSol1_isProjectiveRiccatiSol {p q r : ℝ} (hp : p ≠ 0) (hr : r 
 
 /-- Second Weierstrass-type $F$-component (`eq2:6`):
 $F_2(\xi) = \frac{5q}{6r} + \frac{5 q^2 p}{72 r w(\xi)}$. -/
+@[nolint defsWithUnderscore]
 def riccatiF2 (p q r : ℝ) (w : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   5 * q / (6 * r) + 5 * q ^ 2 * p / (72 * r * w ξ)
 
@@ -479,6 +488,7 @@ lemma riccatiF2_def (p q r : ℝ) (w : ℝ → ℝ) :
 
 /-- Second Weierstrass-type $G$-component (`eq2:6`):
 $G_2(\xi) = \frac{-q w'(\xi)}{(q p + 12 w(\xi)) w(\xi)}$. -/
+@[nolint defsWithUnderscore]
 def riccatiG2 (p q : ℝ) (w w' : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   -q * w' ξ / ((q * p + 12 * w ξ) * w ξ)
 
@@ -573,6 +583,7 @@ theorem riccatiSol2_isProjectiveRiccatiSol {p q r : ℝ} (hp : p ≠ 0) (hq : q 
 
 /-- Third Weierstrass-type $F$-component (`eq2:8`):
 $F_3(\xi) = \frac{(2 + q)(p q + 12 w(\xi))}{r (12 p + p q + 12 w(\xi))}$. -/
+@[nolint defsWithUnderscore]
 def riccatiF3 (p q r : ℝ) (w : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   (2 + q) * (p * q + 12 * w ξ) / (r * (12 * p + p * q + 12 * w ξ))
 
@@ -590,6 +601,7 @@ lemma riccatiF3_def (p q r : ℝ) (w : ℝ → ℝ) :
 
 /-- Third Weierstrass-type $G$-component (`eq2:8`):
 $G_3(\xi) = \frac{w'(\xi)}{(w(\xi) + p/2 + pq/12)^2 - p^2/4}$. -/
+@[nolint defsWithUnderscore]
 def riccatiG3 (p q : ℝ) (w w' : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   w' ξ / ((w ξ + p / 2 + p * q / 12) ^ 2 - p ^ 2 / 4)
 
@@ -711,6 +723,7 @@ theorem riccatiSol3_isProjectiveRiccatiSol {p q r : ℝ} (hr : r ≠ 0)
 
 /-- Fourth Weierstrass-type $F$-component (`eq2:10`):
 $F_4(\xi) = \frac{q (p^2 + 2)(p q + 12 w(\xi))}{p r (12 q + p^2 q + 12 p w(\xi))}$. -/
+@[nolint defsWithUnderscore]
 def riccatiF4 (p q r : ℝ) (w : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   q * (p ^ 2 + 2) * (p * q + 12 * w ξ) / (p * r * (12 * q + p ^ 2 * q + 12 * p * w ξ))
 
@@ -728,6 +741,7 @@ lemma riccatiF4_def (p q r : ℝ) (w : ℝ → ℝ) :
 
 /-- Fourth Weierstrass-type $G$-component (`eq2:10`):
 $G_4(\xi) = \frac{q w'(\xi)}{(p w(\xi) + q/2 + p^2 q/12)^2 - q^2/4}$. -/
+@[nolint defsWithUnderscore]
 def riccatiG4 (p q : ℝ) (w w' : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   q * w' ξ / ((p * w ξ + q / 2 + p ^ 2 * q / 12) ^ 2 - q ^ 2 / 4)
 

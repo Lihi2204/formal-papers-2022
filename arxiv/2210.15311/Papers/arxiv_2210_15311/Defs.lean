@@ -54,7 +54,7 @@ extremum, membership, preimage, topological, and inclusion APIs.
 None in the definitions of Section 2 formalized here.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped NNReal
@@ -65,7 +65,7 @@ namespace Papers.arxiv_2210_15311
 
 /-- A continuous map `f : X × X → ℝ≥0` is a *round map* for `X` if for every proper nonempty
 open subset `U ⊆ X` and every `x ∉ U`, the map `y ↦ f (x, y)` has no minimum on `U`. -/
-def IsRoundMap {X : Type*} [TopologicalSpace X] (f : X × X → ℝ≥0) : Prop :=
+@[expose] def IsRoundMap {X : Type*} [TopologicalSpace X] (f : X × X → ℝ≥0) : Prop :=
   Continuous f ∧
     ∀ U : Set X, IsOpen U → U.Nonempty → U ≠ Set.univ →
       ∀ x ∉ U, ∀ y ∈ U, ∃ u ∈ U, f (x, u) < f (x, y)
@@ -114,7 +114,7 @@ lemma IsRoundMap.exists_lt {X : Type*} [TopologicalSpace X] {f : X × X → ℝ�
   (isRoundMap_iff'.1 hf).2 U hU x hx y hy
 
 /-- A topological space `X` is a *round space* if it admits a round map `X × X → ℝ≥0`. -/
-def IsRoundSpace (X : Type*) [TopologicalSpace X] : Prop :=
+@[expose] def IsRoundSpace (X : Type*) [TopologicalSpace X] : Prop :=
   ∃ f : X × X → ℝ≥0, IsRoundMap f
 
 /-- Definitional unfolding of `IsRoundSpace`. -/
@@ -130,7 +130,7 @@ lemma isRoundSpace_iff {X : Type*} [TopologicalSpace X] :
 
 /-- A continuous map `f : X × X → ℝ≥0` is a *sleek map* for `X` if for every nonempty open
 subset `U ⊆ X` and every `x ∈ U`, the map `y ↦ f (x, y)` has no maximum on `U`. -/
-def IsSleekMap {X : Type*} [TopologicalSpace X] (f : X × X → ℝ≥0) : Prop :=
+@[expose] def IsSleekMap {X : Type*} [TopologicalSpace X] (f : X × X → ℝ≥0) : Prop :=
   Continuous f ∧
     ∀ U : Set X, IsOpen U → U.Nonempty → ∀ x ∈ U, ∀ y ∈ U, ∃ u ∈ U, f (x, y) < f (x, u)
 
@@ -176,7 +176,7 @@ lemma IsSleekMap.exists_gt {X : Type*} [TopologicalSpace X] {f : X × X → ℝ�
   (isSleekMap_iff'.1 hf).2 U hU x hx y hy
 
 /-- A topological space `X` is a *sleek space* if it admits a sleek map `X × X → ℝ≥0`. -/
-def IsSleekSpace (X : Type*) [TopologicalSpace X] : Prop :=
+@[expose] def IsSleekSpace (X : Type*) [TopologicalSpace X] : Prop :=
   ∃ f : X × X → ℝ≥0, IsSleekMap f
 
 /-- Definitional unfolding of `IsSleekSpace`. -/
@@ -191,11 +191,11 @@ lemma isSleekSpace_iff {X : Type*} [TopologicalSpace X] :
 /-! ### Generalized open and closed balls -/
 
 /-- The open ball `B_f(x, r) = {y ∈ X | f (x, y) < r}` induced by `f : X × X → ℝ≥0`. -/
-def roundOpenBall {X : Type*} (f : X × X → ℝ≥0) (x : X) (r : ℝ) : Set X :=
+@[expose] def roundOpenBall {X : Type*} (f : X × X → ℝ≥0) (x : X) (r : ℝ) : Set X :=
   {y : X | (f (x, y) : ℝ) < r}
 
 /-- The closed ball `B_f[x, r] = {y ∈ X | f (x, y) ≤ r}` induced by `f : X × X → ℝ≥0`. -/
-def roundClosedBall {X : Type*} (f : X × X → ℝ≥0) (x : X) (r : ℝ) : Set X :=
+@[expose] def roundClosedBall {X : Type*} (f : X × X → ℝ≥0) (x : X) (r : ℝ) : Set X :=
   {y : X | (f (x, y) : ℝ) ≤ r}
 
 /-- Definitional unfolding of `roundOpenBall`. -/

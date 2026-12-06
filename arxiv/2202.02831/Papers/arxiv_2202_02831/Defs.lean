@@ -3,10 +3,10 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Orvieto, Hans Kersting, Frank
    Proske, Francis Bach, Aurelien Lucchi, "Anticorrelated Noise Injection for Improved
-   Generalization", arXiv:2202.02831 (ICML 2022 / updated 2023-05-19),
-   https://arxiv.org/abs/2202.02831. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   Generalization", arXiv:2202.02831 (v1), https://arxiv.org/abs/2202.02831. Original paper
+   copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -27,7 +27,7 @@ public import TauCeti.Probability.Distributions.Rademacher.Basic
 /-!
 # Shared Definitions for Anticorrelated Noise Injection
 
-This module defines the core mathematical objects of `arXiv:2202.02831`:
+This module defines the core mathematical objects of `arXiv:2202.02831v1`:
 gradient descent (GD), perturbed gradient descent (PGD), anticorrelated perturbed gradient descent
 (Anti-PGD), the change-of-variables sequence `z_n = w_n - ξ_n`, the Hessian-trace regularized
 modified loss `L̃(z) = L(z) + (σ^2 / 2) Tr(∇^2 L(z))`, and independent symmetric centered
@@ -54,7 +54,7 @@ Bernoulli (scaled Rademacher) noise processes on Euclidean space `EuclideanSpace
 
 Corresponds to Section 2 (`sec:finding_flat_minima`, Eqs. `eq:def_PGD`, `eq:def_antiPGD`,
 `eq:Anti-PGD_z_formulation`, `def:L_tilde`, and the anticorrelation identity on `paper.tex:259-260`)
-of `arXiv:2202.02831`.
+of `arXiv:2202.02831v1`.
 -/
 
 open MeasureTheory ProbabilityTheory Topology
@@ -65,6 +65,7 @@ namespace Papers.arxiv_2202_02831
 public section
 
 /-- Coordinate space `ℝ^d` equipped with the standard Euclidean inner product. -/
+@[nolint defsWithUnderscore]
 abbrev Euc (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
 /-! ### Symmetric Centered Bernoulli Noise -/
@@ -293,6 +294,7 @@ theorem IsSymmetricBernoulliNoise.integral_inner_eq_zero_of_indepFun {Ω : Type*
 
 /-- Canonical infinite-product probability measure of independent Rademacher coordinates indexed
 by `ℕ × Fin d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def canonicalBernoulliMeasure (d : ℕ) : Measure (ℕ × Fin d → ℝ) :=
   Measure.infinitePi (fun _ : ℕ × Fin d ↦ TauCeti.Probability.rademacherMeasure)
 
@@ -306,6 +308,7 @@ instance instIsProbabilityMeasureCanonicalBernoulliMeasure (d : ℕ) :
   infer_instance
 
 /-- Canonical `σ`-scaled symmetric Bernoulli noise sequence on `(ℕ × Fin d → ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def canonicalBernoulliNoise (d : ℕ) (σ : ℝ) (n : ℕ) (ω : ℕ × Fin d → ℝ) : Euc d :=
   (EuclideanSpace.equiv (Fin d) ℝ).symm (fun i ↦ σ * ω (n, i))
 
@@ -382,6 +385,7 @@ theorem anticorrelated_increment_cov {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
 /-! ### Gradient Descent, PGD, Anti-PGD, and Modified Loss -/
 
 /-- Gradient descent iterates `w_{n+1} = w_n - η ∇ L(w_n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gdIterates {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (L : E → ℝ) (η : ℝ) (w₀ : E) : ℕ → E
   | 0 => w₀
@@ -400,6 +404,7 @@ theorem gdIterates_succ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
 
 /-- Perturbed gradient descent (PGD) iterates (`eq:def_PGD`):
 `w_{n+1} = w_n - η ∇ L(w_n) + ξ_{n+1}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pgdIterates {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (L : E → ℝ) (η : ℝ) (w₀ : E) (ξ : ℕ → E) : ℕ → E
   | 0 => w₀
@@ -418,6 +423,7 @@ theorem pgdIterates_succ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
 
 /-- Zero-indexed PGD iterates (`appendix.tex:227`, `ε_k = ξ_k`):
 `w_{n+1} = w_n - η ∇ L(w_n) + ξ_n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pgdIterates₀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (L : E → ℝ) (η : ℝ) (w₀ : E) (ξ : ℕ → E) : ℕ → E
   | 0 => w₀
@@ -436,6 +442,7 @@ theorem pgdIterates₀_succ {E : Type*} [NormedAddCommGroup E] [InnerProductSpac
 
 /-- Anticorrelated perturbed gradient descent (Anti-PGD) iterates (`eq:def_antiPGD`):
 `w_{n+1} = w_n - η ∇ L(w_n) + (ξ_{n+1} - ξ_n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def antiPgdIterates {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (L : E → ℝ) (η : ℝ) (w₀ : E) (ξ : ℕ → E) : ℕ → E
   | 0 => w₀
@@ -456,6 +463,7 @@ theorem antiPgdIterates_succ {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
 
 /-- Anticorrelated increment sequence `ε_0 = ξ_0`, `ε_{k+1} = ξ_{k+1} - ξ_k`
 (`appendix.tex:258`). -/
+@[nolint defsWithUnderscore]
 def antiNoiseIncrement {E : Type*} [AddGroup E] (ξ : ℕ → E) : ℕ → E
   | 0 => ξ 0
   | k + 1 => ξ (k + 1) - ξ k
@@ -470,6 +478,7 @@ theorem antiNoiseIncrement_succ {E : Type*} [AddGroup E] (ξ : ℕ → E) (k : �
 
 /-- Zero-indexed Anti-PGD iterates (`appendix.tex:258, 454`):
 `w_1 = w_0 - η ∇ L(w_0) + ξ_0` and `w_{k+2} = w_{k+1} - η ∇ L(w_{k+1}) + (ξ_{k+1} - ξ_k)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def antiPgdIterates₀ {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (L : E → ℝ) (η : ℝ) (w₀ : E) (ξ : ℕ → E) : ℕ → E
   | 0 => w₀
@@ -490,6 +499,7 @@ theorem antiPgdIterates₀_succ {E : Type*} [NormedAddCommGroup E] [InnerProduct
 
 /-- Change-of-variables Anti-PGD iterates (`eq:Anti-PGD_z_formulation`):
 `z_{n+1} = z_n - η ∇ L(z_n + ξ_n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def antiPgdZIterates {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (L : E → ℝ) (η : ℝ) (z₀ : E) (ξ : ℕ → E) : ℕ → E
   | 0 => z₀
@@ -522,6 +532,7 @@ theorem antiPgdIterates_sub_eq_antiPgdZIterates {E : Type*} [NormedAddCommGroup 
 
 /-- The Hessian-trace regularized modified loss (`def:L_tilde`):
 `L̃(z) = L(z) + (σ^2 / 2) Tr(∇^2 L(z))`, expressed via the canonical Euclidean Laplacian `Δ L`. -/
+@[nolint defsWithUnderscore]
 noncomputable def modifiedLoss {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (L : E → ℝ) (σ : ℝ) (z : E) : ℝ :=
   L z + (σ ^ 2 / 2) * Δ L z

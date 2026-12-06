@@ -70,7 +70,7 @@ standard Lean axioms.
 ## Source correspondence
 
 Covers `fput_csf_arXiv.tex`, Section 4.2 (`lines 460–490`):
-- `\eqref{theta_1_2}`–`\eqref{equicrit}` (`lines 460–480`): `eqDisc`, `eqDelta1`, `eqDelta2`,
+- Eqs. (21)–(24) (`lines 460–480`): `eqDisc`, `eqDelta1`, `eqDelta2`,
   `eqDelta`, `eqTheta1`, `eqTheta2`, `eqEigSq1`, `eqEigSq2`, `eqEigSq`,
   `reducedVectorField_eqDelta1_eq_zero`, `reducedVectorField_eqDelta2_eq_zero`,
   `eqDisc_nonneg_of_reducedVectorField_eq_zero`, `reducedJacobian`,
@@ -79,9 +79,9 @@ Covers `fput_csf_arXiv.tex`, Section 4.2 (`lines 460–490`):
 
 ## Formalization Notes
 
-In `fput_csf_arXiv.tex` (`lines 461–464`, `\eqref{theta_1_2}`), the phase angles are written with
+In `fput_csf_arXiv.tex` (`lines 461–464`, Eq. (21)), the phase angles are written with
 `θ₂ = π / 2` unconditionally and `θ₁ = 0` (`Btilde > 0`) vs `θ₁ = π / 2` (`Btilde < 0`). Because
-`P - Δ > 0` takes the positive square root `s = √(2 (P - Δ)) > 0` in `\eqref{theta3}`, for general
+`P - Δ > 0` takes the positive square root `s = √(2 (P - Δ)) > 0` in Eq. (20c), for general
 `Atilde ≠ 0` the first equilibrium requires `θ₁ = 0` iff `0 < (√(eqDisc e C) - 1) / Atilde` (which
 agrees with `Btilde > 0` vs `Btilde < 0` whenever `Δ₁ ∈ reducedOpenDomain e C`, proved in
 `eqTheta1_of_mem_reducedOpenDomain`), while the second equilibrium requires `θ₂ = π / 2` for
@@ -662,19 +662,19 @@ theorem hasFDerivAt_reducedVectorField (e : EnvelopeCoeffs) (C Δ θ : ℝ)
 /-- Vanishing trace of `reducedJacobian` at `(eqDelta1 e C, eqTheta1 e C)`. -/
 theorem reducedJacobian_eq1_trace (e : EnvelopeCoeffs) (C : ℝ) :
     (reducedJacobian e C (eqDelta1 e C) (eqTheta1 e C)).trace = 0 := by
-  rw [Matrix.trace_fin_two, reducedJacobian_zero_zero, reducedJacobian_one_one,
+  rw [Matrix.trace_fin_two, reducedJacobian_zero_zero e, reducedJacobian_one_one,
     sin_two_eqTheta1]; ring
 
 /-- Vanishing trace of `reducedJacobian` at `(eqDelta2 e C, eqTheta2 e)`. -/
 theorem reducedJacobian_eq2_trace (e : EnvelopeCoeffs) (C : ℝ) :
     (reducedJacobian e C (eqDelta2 e C) (eqTheta2 e)).trace = 0 := by
-  rw [Matrix.trace_fin_two, reducedJacobian_zero_zero, reducedJacobian_one_one,
+  rw [Matrix.trace_fin_two, reducedJacobian_zero_zero e, reducedJacobian_one_one,
     sin_two_eqTheta2]; ring
 
 /-- Vanishing trace of `reducedJacobian` at `(eqDelta2 e C, π / 2)`. -/
 theorem reducedJacobian_eq2_pi_div_two_trace (e : EnvelopeCoeffs) (C : ℝ) :
     (reducedJacobian e C (eqDelta2 e C) (Real.pi / 2)).trace = 0 := by
-  rw [Matrix.trace_fin_two, reducedJacobian_zero_zero, reducedJacobian_one_one,
+  rw [Matrix.trace_fin_two, reducedJacobian_zero_zero e, reducedJacobian_one_one,
     show 2 * (Real.pi / 2) = Real.pi by ring, Real.sin_pi]; ring
 
 private lemma neg_det_reducedJacobian_of_sin_zero {e : EnvelopeCoeffs}

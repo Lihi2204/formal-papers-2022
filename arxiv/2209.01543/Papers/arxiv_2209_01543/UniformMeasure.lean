@@ -773,6 +773,290 @@ public theorem integrable_fastMaxDistComparisons {a b : ℝ} (ha : 0 < a) (hb : 
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _)]
   exact_mod_cast fastMaxDistComparisons_le_worstCase pts
 
+/-! ### Arbitrary Axis-Aligned Rectangles `[x₀, x₀ + a] × [y₀, y₀ + b]` via Translation -/
+
+/-- Closed translated axis-aligned rectangle `[x₀, x₀ + a] × [y₀, y₀ + b] ⊂ ℝ²`. -/
+public def shiftedRectBox (x₀ y₀ a b : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+  {p | p 0 ∈ Set.Icc x₀ (x₀ + a) ∧ p 1 ∈ Set.Icc y₀ (y₀ + b)}
+
+public lemma measurableSet_shiftedRectBox (x₀ y₀ a b : ℝ) :
+    MeasurableSet (shiftedRectBox x₀ y₀ a b) := by
+  have h0 : Measurable fun p : EuclideanSpace ℝ (Fin 2) ↦ p 0 :=
+    (EuclideanSpace.proj (0 : Fin 2)).continuous.measurable
+  have h1 : Measurable fun p : EuclideanSpace ℝ (Fin 2) ↦ p 1 :=
+    (EuclideanSpace.proj (1 : Fin 2)).continuous.measurable
+  exact (h0 measurableSet_Icc).inter (h1 measurableSet_Icc)
+
+/-- Normalized uniform probability measure on `[x₀, x₀ + a] × [y₀, y₀ + b] ⊂ ℝ²`. -/
+public noncomputable def shiftedRectUniformMeasure (x₀ y₀ a b : ℝ) :
+    MeasureTheory.Measure (EuclideanSpace ℝ (Fin 2)) :=
+  (ENNReal.ofReal (a * b))⁻¹ • MeasureTheory.volume.restrict (shiftedRectBox x₀ y₀ a b)
+
+/-- `N`-fold i.i.d. uniform product measure on `[x₀, x₀ + a] × [y₀, y₀ + b] ⊂ ℝ²`. -/
+public noncomputable def shiftedRectUniformPi (x₀ y₀ a b : ℝ) (N : ℕ) :
+    MeasureTheory.Measure (Fin N → EuclideanSpace ℝ (Fin 2)) :=
+  MeasureTheory.Measure.pi fun _ : Fin N ↦ shiftedRectUniformMeasure x₀ y₀ a b
+
+private lemma preimage_add_mkE2_shiftedRectBox (x₀ y₀ a b : ℝ) :
+    (fun p : EuclideanSpace ℝ (Fin 2) ↦ p + mkE2 x₀ y₀) ⁻¹' shiftedRectBox x₀ y₀ a b =
+      rectBox a b := by
+  ext p
+  have h0 : (p + mkE2 x₀ y₀) 0 = p 0 + x₀ := by simp
+  have h1 : (p + mkE2 x₀ y₀) 1 = p 1 + y₀ := by simp
+  change ((x₀ ≤ (p + mkE2 x₀ y₀) 0 ∧ (p + mkE2 x₀ y₀) 0 ≤ x₀ + a) ∧
+      (y₀ ≤ (p + mkE2 x₀ y₀) 1 ∧ (p + mkE2 x₀ y₀) 1 ≤ y₀ + b)) ↔
+    ((0 ≤ p 0 ∧ p 0 ≤ a) ∧ (0 ≤ p 1 ∧ p 1 ≤ b))
+  rw [h0, h1]
+  constructor
+  · rintro ⟨⟨h0l, h0u⟩, ⟨h1l, h1u⟩⟩
+    exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+  · rintro ⟨⟨h0l, h0u⟩, ⟨h1l, h1u⟩⟩
+    exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+
+public lemma shiftedRectUniformMeasure_eq_map (x₀ y₀ a b : ℝ) :
+    shiftedRectUniformMeasure x₀ y₀ a b =
+      (rectUniformMeasure a b).map (fun p : EuclideanSpace ℝ (Fin 2) ↦ p + mkE2 x₀ y₀) := by
+  have hmeas : Measurable (fun p : EuclideanSpace ℝ (Fin 2) ↦ p + mkE2 x₀ y₀) :=
+    (continuous_id.add continuous_const).measurable
+  have hmp : MeasureTheory.MeasurePreserving
+      (fun p : EuclideanSpace ℝ (Fin 2) ↦ p + mkE2 x₀ y₀)
+      MeasureTheory.volume MeasureTheory.volume :=
+    MeasureTheory.measurePreserving_add_right MeasureTheory.volume (mkE2 x₀ y₀)
+  ext s hs
+  rw [MeasureTheory.Measure.map_apply hmeas hs, shiftedRectUniformMeasure,
+    rectUniformMeasure, FunLike.coe_smul, FunLike.coe_smul,
+    Pi.smul_apply, Pi.smul_apply, MeasureTheory.Measure.restrict_apply hs,
+    MeasureTheory.Measure.restrict_apply (hmeas hs), smul_eq_mul, smul_eq_mul]
+  congr 1
+  rw [← hmp.measure_preimage (hs.inter (measurableSet_shiftedRectBox x₀ y₀ a b)).nullMeasurableSet]
+  rw [Set.preimage_inter, preimage_add_mkE2_shiftedRectBox]
+
+/-- For `a > 0, b > 0`, `shiftedRectUniformMeasure x₀ y₀ a b` is a probability measure. -/
+public theorem isProbabilityMeasure_shiftedRectUniformMeasure {x₀ y₀ a b : ℝ}
+    (ha : 0 < a) (hb : 0 < b) :
+    MeasureTheory.IsProbabilityMeasure (shiftedRectUniformMeasure x₀ y₀ a b) := by
+  have : MeasureTheory.IsProbabilityMeasure (rectUniformMeasure a b) :=
+    isProbabilityMeasure_rectUniformMeasure ha hb
+  have hmeas : Measurable (fun p : EuclideanSpace ℝ (Fin 2) ↦ p + mkE2 x₀ y₀) :=
+    (continuous_id.add continuous_const).measurable
+  rw [shiftedRectUniformMeasure_eq_map]
+  exact ⟨by rw [MeasureTheory.Measure.map_apply hmeas MeasurableSet.univ,
+    Set.preimage_univ, MeasureTheory.measure_univ]⟩
+
+/-- For `a > 0, b > 0`, `shiftedRectUniformPi x₀ y₀ a b N` is a probability measure. -/
+public theorem isProbabilityMeasure_shiftedRectUniformPi {x₀ y₀ a b : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (N : ℕ) :
+    MeasureTheory.IsProbabilityMeasure (shiftedRectUniformPi x₀ y₀ a b N) := by
+  have : MeasureTheory.IsProbabilityMeasure (shiftedRectUniformMeasure x₀ y₀ a b) :=
+    isProbabilityMeasure_shiftedRectUniformMeasure ha hb
+  unfold shiftedRectUniformPi
+  infer_instance
+
+public theorem shiftedRectUniformPi_eq_map_translate {x₀ y₀ a b : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (N : ℕ) :
+    shiftedRectUniformPi x₀ y₀ a b N =
+      (rectUniformPi a b N).map
+        (fun (pts : Fin N → EuclideanSpace ℝ (Fin 2)) i ↦ pts i + mkE2 x₀ y₀) := by
+  have : MeasureTheory.IsProbabilityMeasure (rectUniformMeasure a b) :=
+    isProbabilityMeasure_rectUniformMeasure ha hb
+  have : MeasureTheory.IsProbabilityMeasure (shiftedRectUniformMeasure x₀ y₀ a b) :=
+    isProbabilityMeasure_shiftedRectUniformMeasure ha hb
+  have hmeas : ∀ i : Fin N,
+      AEMeasurable (fun p : EuclideanSpace ℝ (Fin 2) ↦ p + mkE2 x₀ y₀)
+        (rectUniformMeasure a b) :=
+    fun _ ↦ (continuous_id.add continuous_const).measurable.aemeasurable
+  have hpi :
+      MeasureTheory.Measure.pi (fun _ : Fin N ↦
+        (rectUniformMeasure a b).map (fun p ↦ p + mkE2 x₀ y₀)) =
+      (MeasureTheory.Measure.pi (fun _ : Fin N ↦ rectUniformMeasure a b)).map
+        (fun pts i ↦ pts i + mkE2 x₀ y₀) :=
+    (MeasureTheory.Measure.pi_map_pi hmeas).symm
+  unfold shiftedRectUniformPi rectUniformPi
+  simp_rw [shiftedRectUniformMeasure_eq_map]
+  exact hpi
+
+private lemma argminFin_add_const {N : ℕ} (hN : 0 < N) (f : Fin N → ℝ) (d : ℝ) :
+    argminFin hN (fun j ↦ f j + d) = argminFin hN f := by
+  rw [argminFin_eq_iff]
+  refine ⟨fun j ↦ by linarith [argminFin_le hN f j], fun j hj ↦ ?_⟩
+  linarith [argminFin_lt_of_lt hN f hj]
+
+private lemma argmaxFin_add_const {N : ℕ} (hN : 0 < N) (f : Fin N → ℝ) (d : ℝ) :
+    argmaxFin hN (fun j ↦ f j + d) = argmaxFin hN f := by
+  rw [argmaxFin_eq_iff]
+  refine ⟨fun j ↦ by linarith [le_argmaxFin hN f j], fun j hj ↦ ?_⟩
+  linarith [lt_argmaxFin_of_lt hN f hj]
+
+private lemma distSq_add_const {k : ℕ} (p q c : EuclideanSpace ℝ (Fin k)) :
+    distSq (p + c) (q + c) = distSq p q := by
+  rw [distSq_eq_dist_sq, distSq_eq_dist_sq, dist_add_right]
+
+private lemma aabb_ofPts_translate {k N : ℕ} (hN : 0 < N)
+    (pts : Fin N → EuclideanSpace ℝ (Fin k)) (c : EuclideanSpace ℝ (Fin k)) :
+    let B := AABB.ofPts hN pts
+    let B' := AABB.ofPts hN (fun i ↦ pts i + c)
+    (∀ i, B'.lo i = B.lo i + c i) ∧
+    (∀ i, B'.hi i = B.hi i + c i) ∧
+    (∀ i, B'.side i = B.side i) ∧
+    (∀ i, B'.center i = B.center i + c i) ∧
+    (∀ s, B'.corner s = B.corner s + c) ∧
+    (∀ s, B'.oppositeCorner s = B.oppositeCorner s + c) := by
+  intro B B'
+  have hlo : ∀ i, B'.lo i = B.lo i + c i := fun i ↦ by
+    apply le_antisymm
+    · rw [← AABB.ofPts_lo_eq_argmin hN pts i]
+      exact AABB.ofPts_lo_le hN (fun j ↦ pts j + c) (argminFin hN (fun j ↦ pts j i)) i
+    · rw [← AABB.ofPts_lo_eq_argmin hN (fun j ↦ pts j + c) i]
+      have hle := AABB.ofPts_lo_le hN pts
+        (argminFin hN (fun j ↦ (pts j + c) i)) i
+      simp only [PiLp.add_apply] at hle ⊢
+      linarith
+  have hhi : ∀ i, B'.hi i = B.hi i + c i := fun i ↦ by
+    apply le_antisymm
+    · rw [← AABB.ofPts_hi_eq_argmax hN (fun j ↦ pts j + c) i]
+      have hle := AABB.le_ofPts_hi hN pts
+        (argmaxFin hN (fun j ↦ (pts j + c) i)) i
+      simp only [PiLp.add_apply] at hle ⊢
+      linarith
+    · rw [← AABB.ofPts_hi_eq_argmax hN pts i]
+      exact AABB.le_ofPts_hi hN (fun j ↦ pts j + c) (argmaxFin hN (fun j ↦ pts j i)) i
+  have hside : ∀ i, B'.side i = B.side i := fun i ↦ by
+    rw [AABB.side_eq_sub, AABB.side_eq_sub, hlo i, hhi i]; ring
+  have hcenter : ∀ i, B'.center i = B.center i + c i := fun i ↦ by
+    rw [AABB.center_apply, AABB.center_apply, hlo i, hhi i]; ring
+  have hcorner : ∀ s, B'.corner s = B.corner s + c := fun s ↦ by
+    ext i
+    simp only [AABB.corner_apply, PiLp.add_apply, hlo i, hhi i]
+    split_ifs <;> rfl
+  have hopp : ∀ s, B'.oppositeCorner s = B.oppositeCorner s + c := fun s ↦ by
+    rw [AABB.oppositeCorner_eq_corner, AABB.oppositeCorner_eq_corner, hcorner]
+  exact ⟨hlo, hhi, hside, hcenter, hcorner, hopp⟩
+
+/-- `fastMaxDistComparisons` is strictly invariant under shifting all input points by a constant
+vector `c : ℝ²`. -/
+public theorem fastMaxDistComparisons_translate {N : ℕ}
+    (pts : Fin N → EuclideanSpace ℝ (Fin 2)) (c : EuclideanSpace ℝ (Fin 2)) :
+    fastMaxDistComparisons (fun i ↦ pts i + c) = fastMaxDistComparisons pts := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · rw [fastMaxDistComparisons_zero, fastMaxDistComparisons_zero]
+  set pts' : Fin N → EuclideanSpace ℝ (Fin 2) := fun i ↦ pts i + c
+  set B := AABB.ofPts hN pts
+  set B' := AABB.ofPts hN pts'
+  obtain ⟨_, _, hside, hcenter, hcorner, _⟩ := aabb_ofPts_translate hN pts c
+  have hquad : ∀ i : Fin N, B'.quadrantOf (pts' i) = B.quadrantOf (pts i) := fun i ↦ by
+    rw [AABB.quadrantOf_eq_iff]
+    have hq := (B.quadrantOf_eq_iff (pts i) (B.quadrantOf (pts i))).mp rfl
+    have hc0 : B'.center 0 = B.center 0 + c 0 := hcenter 0
+    have hc1 : B'.center 1 = B.center 1 + c 1 := hcenter 1
+    refine ⟨?_, ?_⟩
+    · cases hs0 : (B.quadrantOf (pts i)).toSign 0 <;>
+        simp only [hs0, ↓reduceIte, Bool.false_eq_true] at hq ⊢ <;>
+        simp only [pts', PiLp.add_apply] <;> linarith [hq.1, hc0]
+    · cases hs1 : (B.quadrantOf (pts i)).toSign 1 <;>
+        simp only [hs1, ↓reduceIte, Bool.false_eq_true] at hq ⊢ <;>
+        simp only [pts', PiLp.add_apply] <;> linarith [hq.2, hc1]
+  have hqCorner : ∀ q : Quadrant, B'.quadrantCorner q = B.quadrantCorner q + c := fun q ↦ by
+    rw [AABB.quadrantCorner_eq_corner, AABB.quadrantCorner_eq_corner, hcorner]
+  have hqOpp : ∀ q : Quadrant, B'.quadrantOppositeCorner q = B.quadrantOppositeCorner q + c :=
+    fun q ↦ by
+      rw [AABB.quadrantOppositeCorner_eq_oppositeCorner,
+        AABB.quadrantOppositeCorner_eq_oppositeCorner,
+        AABB.oppositeCorner_eq_corner, AABB.oppositeCorner_eq_corner, hcorner]
+  have hthresh : B'.neighborThresholdSq = B.neighborThresholdSq := by
+    rw [AABB.neighborThresholdSq_eq, AABB.neighborThresholdSq_eq, hside 0, hside 1]
+  have hext : extremeIndices hN pts' = extremeIndices hN pts := by
+    ext idx
+    rw [mem_extremeIndices_iff, mem_extremeIndices_iff]
+    have h0min : argminFin hN (fun i ↦ pts' i 0) = argminFin hN (fun i ↦ pts i 0) := by
+      simpa [pts'] using argminFin_add_const hN (fun i ↦ pts i 0) (c 0)
+    have h0max : argmaxFin hN (fun i ↦ pts' i 0) = argmaxFin hN (fun i ↦ pts i 0) := by
+      simpa [pts'] using argmaxFin_add_const hN (fun i ↦ pts i 0) (c 0)
+    have h1min : argminFin hN (fun i ↦ pts' i 1) = argminFin hN (fun i ↦ pts i 1) := by
+      simpa [pts'] using argminFin_add_const hN (fun i ↦ pts i 1) (c 1)
+    have h1max : argmaxFin hN (fun i ↦ pts' i 1) = argmaxFin hN (fun i ↦ pts i 1) := by
+      simpa [pts'] using argmaxFin_add_const hN (fun i ↦ pts i 1) (c 1)
+    have hcmax : ∀ q : Quadrant,
+        argmaxFin hN (fun i ↦ distSq (pts' i) (B'.quadrantCorner q)) =
+          argmaxFin hN (fun i ↦ distSq (pts i) (B.quadrantCorner q)) := fun q ↦ by
+      congr 1; ext i; exact (hqCorner q ▸ distSq_add_const (pts i) (B.quadrantCorner q) c)
+    have hcmin : ∀ q : Quadrant,
+        argminFin hN (fun i ↦ distSq (pts' i) (B'.quadrantCorner q)) =
+          argminFin hN (fun i ↦ distSq (pts i) (B.quadrantCorner q)) := fun q ↦ by
+      congr 1; ext i; exact (hqCorner q ▸ distSq_add_const (pts i) (B.quadrantCorner q) c)
+    simp only [show AABB.ofPts hN pts' = B' from rfl, show AABB.ofPts hN pts = B from rfl,
+      h0min, h0max, h1min, h1max, hcmax, hcmin]
+  have hsDist : ∀ R₁ R₂ : Finset (Fin N), sDistSqPts pts' R₁ R₂ = sDistSqPts pts R₁ R₂ := by
+    intro R₁ R₂
+    apply le_antisymm
+    · rw [sDistSqPts_le_iff (sDistSqPts_nonneg pts R₁ R₂)]
+      intro i hi j hj
+      rw [show pts' i = pts i + c from rfl, show pts' j = pts j + c from rfl, distSq_add_const]
+      exact distSq_le_sDistSqPts hi hj
+    · rw [sDistSqPts_le_iff (sDistSqPts_nonneg pts' R₁ R₂)]
+      intro i hi j hj
+      rw [← distSq_add_const (pts i) (pts j) c]
+      change distSq (pts' i) (pts' j) ≤ sDistSqPts pts' R₁ R₂
+      exact distSq_le_sDistSqPts hi hj
+  have hd0 : initialDistSq hN pts' = initialDistSq hN pts := by
+    rw [initialDistSq_eq, initialDistSq_eq, hext, hsDist]
+  have hred : ∀ q d R, reduceRegion pts' B' q d R = reduceRegion pts B q d R := by
+    intro q d R
+    ext i
+    simp only [mem_reduceRegion_iff, pts', hqOpp q, distSq_add_const]
+  have hinit : ∀ q, initialRegion hN pts' q = initialRegion hN pts q := fun q ↦ by
+    ext i
+    simp only [mem_initialRegion_iff]
+    change (B'.quadrantOf (pts' i) = q ∧ initialDistSq hN pts' ≤
+        distSq (pts' i) (B'.quadrantOppositeCorner q)) ↔
+      (B.quadrantOf (pts i) = q ∧ initialDistSq hN pts ≤
+        distSq (pts i) (B.quadrantOppositeCorner q))
+    rw [hquad i, hd0, show pts' i = pts i + c from rfl, hqOpp q, distSq_add_const]
+  have hXX : regionExtremes hN pts' = regionExtremes hN pts := by
+    ext idx
+    rw [mem_regionExtremes_iff, mem_regionExtremes_iff]
+    refine exists_congr fun q ↦ ?_
+    have hfun : (fun i ↦ distSq (pts' i) (B'.quadrantOppositeCorner q)) =
+        fun i ↦ distSq (pts i) (B.quadrantOppositeCorner q) := by
+      ext i; exact (hqOpp q ▸ distSq_add_const (pts i) (B.quadrantOppositeCorner q) c)
+    change argmaxIn (initialRegion hN pts' q)
+        (fun i ↦ distSq (pts' i) (B'.quadrantOppositeCorner q)) = some idx ↔
+      argmaxIn (initialRegion hN pts q)
+        (fun i ↦ distSq (pts i) (B.quadrantOppositeCorner q)) = some idx
+    rw [hinit q, hfun]
+  have hd1 : afterStep4DistSq hN pts' = afterStep4DistSq hN pts := by
+    rw [afterStep4DistSq_eq, afterStep4DistSq_eq, hd0, hXX, hsDist]
+  have hω1 : (runStep5 hN pts').omega1 = (runStep5 hN pts).omega1 := by
+    rw [runStep5_omega1_eq, runStep5_omega1_eq]
+    change reduceRegion pts' B' .q1 (afterStep4DistSq hN pts') (initialRegion hN pts' .q1) =
+      reduceRegion pts B .q1 (afterStep4DistSq hN pts) (initialRegion hN pts .q1)
+    rw [hred, hd1, hinit]
+  have hω3 : (runStep5 hN pts').omega3 = (runStep5 hN pts).omega3 := by
+    rw [runStep5_omega3_eq, runStep5_omega3_eq]
+    change reduceRegion pts' B' .q3 (afterStep4DistSq hN pts') (initialRegion hN pts' .q3) =
+      reduceRegion pts B .q3 (afterStep4DistSq hN pts) (initialRegion hN pts .q3)
+    rw [hred, hd1, hinit]
+  have hd2 : (runStep5 hN pts').distSqAfter13 = (runStep5 hN pts).distSqAfter13 := by
+    rw [runStep5_distSqAfter13_eq, runStep5_distSqAfter13_eq, hd1, hω1, hω3, hsDist]
+  have hω2 : (runStep5 hN pts').omega2 = (runStep5 hN pts).omega2 := by
+    rw [runStep5_omega2_eq, runStep5_omega2_eq]
+    change reduceRegion pts' B' .q2 (runStep5 hN pts').distSqAfter13 (initialRegion hN pts' .q2) =
+      reduceRegion pts B .q2 (runStep5 hN pts).distSqAfter13 (initialRegion hN pts .q2)
+    rw [hred, hd2, hinit]
+  have hω4 : (runStep5 hN pts').omega4 = (runStep5 hN pts).omega4 := by
+    rw [runStep5_omega4_eq, runStep5_omega4_eq]
+    change reduceRegion pts' B' .q4 (runStep5 hN pts').distSqAfter13 (initialRegion hN pts' .q4) =
+      reduceRegion pts B .q4 (runStep5 hN pts).distSqAfter13 (initialRegion hN pts .q4)
+    rw [hred, hd2, hinit]
+  have hd3 : (runStep5 hN pts').distSqAfter24 = (runStep5 hN pts).distSqAfter24 := by
+    rw [runStep5_distSqAfter24_eq, runStep5_distSqAfter24_eq, hd2, hω2, hω4, hsDist]
+  have hpre : fastMaxDistPreprocComparisons pts' = fastMaxDistPreprocComparisons pts := by
+    rw [fastMaxDistPreprocComparisons_eq_of_pos hN pts',
+      fastMaxDistPreprocComparisons_eq_of_pos hN pts, hext, hXX]
+  rw [fastMaxDistComparisons_eq_of_pos hN pts', fastMaxDistComparisons_eq_of_pos hN pts,
+    hpre, hω1, hω2, hω3, hω4, hd3]
+  simp only [show AABB.ofPts hN pts' = B' from rfl, show AABB.ofPts hN pts = B from rfl,
+    hinit, hthresh, hred]
+
 end
 
 end Papers.arxiv_2209_01543

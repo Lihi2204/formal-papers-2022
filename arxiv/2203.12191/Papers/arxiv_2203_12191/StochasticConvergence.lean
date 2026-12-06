@@ -13,39 +13,39 @@ Adaptation notice: AI-generated Lean 4 formalization adapted from the source pre
 Non-endorsement: no endorsement by the original authors or publisher is implied.
 See README.md. -/
 
-public import Papers.arxiv_2203_12191.Algorithm
 public import Papers.arxiv_2203_12191.StochasticAssumptions
 public import Papers.arxiv_2203_12191.StochasticConvergencePrep
 public import Papers.arxiv_2203_12191.StochasticStability
 
+import Papers.arxiv_2203_12191.Algorithm
 import Papers.arxiv_2203_12191.EnergyBounds
 
 /-!
 # Stochastic Non-Convex Convergence Rate for AEGDM (Theorem 4.6)
 
-This module formalizes Theorem 4.6 (Stochastic non-convex convergence rate, ,
-Appendix E ) from Hailiang Liu and Xuping Tian, *An Adaptive Gradient Method with
+This module formalizes Theorem 4.6 (Stochastic non-convex convergence rate,
+Appendix E) from Hailiang Liu and Xuping Tian, *An Adaptive Gradient Method with
 Energy and Momentum* (`arXiv:2203.12191`).
 
 ## Main declarations
 
-- **Stochastic convergence rate (Theorem 4.6 , Appendix E )**:
+- **Stochastic convergence rate (Theorem 4.6, Appendix E)**:
   `stochAegdm_convergence_rate`.
 
 ## Source correspondence
 
 Anchored to `AEGDM.tex`:
-- Section 4.2 & Appendix E (, , lines 550–563, 1441–1595):
+- Section 4.2 & Appendix E (Theorem 4.6, lines 550–563, 1441–1595):
   `stochAegdm_convergence_rate`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes`: Theorem 4.6 states `\mu < 1` without
-`0 \le \mu`, whereas the auxiliary energy-momentum bound  uses `0 \le \mu < 1`
+`0 \le \mu`, whereas the auxiliary energy-momentum bound (Lemma A.1–A.2) uses `0 \le \mu < 1`
 (stated explicitly on `stochAegdm_convergence_rate`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal Gradient MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -54,8 +54,8 @@ namespace Papers.arxiv_2203_12191
 
 section Theorem46
 
-/-- **Theorem 4.6 (Stochastic non-convex convergence rate, , Appendix E
-)**: under Assumption 4.1 (`IsStochasticSmoothObj`), `0 < η`, `0 ≤ μ < 1`,
+/-- **Theorem 4.6 (Stochastic non-convex convergence rate, Appendix E)**:
+under Assumption 4.1 (`IsStochasticSmoothObj`), `0 < η`, `0 ≤ μ < 1`,
 trajectory-level bounded stochastic objective `0 < a ≤ fStoch (ξ_t ω) (θ_t ω) + c ≤ B` and
 bounded stochastic gradient `‖∇f(θ_t ω; ξ_t ω)‖ ≤ Ginf` for `t < T`, and global lower bound
 `fMin ≤ f θ`, the energy-weighted gradient-norm average over `T ≥ 1` steps satisfies

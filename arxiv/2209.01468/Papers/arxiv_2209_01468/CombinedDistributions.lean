@@ -15,17 +15,18 @@ public import Papers.arxiv_2209_01468.ContinuousDistributions
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2209_01468.UtilityAndNecessary
 import TauCeti.Probability.Distributions.Gaussian.Basic
 
 /-!
 # Expanding the Search Space with Combined Inverse-Scale Distributions
 
-Formalizes Section 4.5 (`Expanding the Search Space with Combined PDFs`, `main.tex:664–814`) of
+Formalizes Section 4.6 (`Expanding the Search Space with Combined PDFs`, `main.tex:664–814`) of
 Meisam Mohammady, *Randomized Privacy Budget Differential Privacy* (`arXiv:2209.01468v1`):
-- Corollary 4.15 (`\label{thm:mgffin}`, Eq. `\label{mgffin}`): `combined_rv_usefulness`,
+- Corollary 4.15 (Eq. (16), `main.tex:670–683`): `combined_rv_usefulness`,
   `combined_rv_optimal_usefulness_eq`, and `combined_rv_dp_feasible_usefulness_eq`.
-- Equations `\label{objboth}`, $\mathsf{N}$, $\mathsf{D}$, and Algorithm 1
-  (`\label{alg:analyst-actions1}`): `threeComponentNumerator`, `threeComponentDenominator`,
+- Eq. (18), $\mathsf{N}$, $\mathsf{D}$, and Algorithm 1 (`main.tex:693–704, 785–813`):
+  `threeComponentNumerator`, `threeComponentDenominator`,
   `threeComponentPrivacyParam`, `threeComponentUsefulness`, `threeComponentLagrangian`,
   `threeComponent_combinedRandLaplacePrivacyParam_eq`, `threeComponent_randLaplace_isPureDP`, and
   `threeComponent_randLaplace_isUseful`.
@@ -33,7 +34,7 @@ Meisam Mohammady, *Randomized Privacy Budget Differential Privacy* (`arXiv:2209.
   `exists_threeComponent_randLaplace_witness`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set InformationTheory
 open scoped ENNReal NNReal
@@ -45,7 +46,7 @@ namespace Papers.arxiv_2209_01468
 section OptimalCombinedUtility
 
 /-- **Usefulness of a linear combination of independent inverse scales** (Corollary 4.15,
-`\label{thm:mgffin}`): if $X_1, \dots, X_n$ are mutually independent real random variables and
+`main.tex:670–683`): if $X_1, \dots, X_n$ are mutually independent real random variables and
 $Y = \sum_{i=1}^n a_i X_i > 0$ almost surely, then for every $\gamma \ge 0$, the Randomized DP
 Laplace mechanism with inverse-scale law $P \circ Y^{-1}$ is
 $\bigl(\gamma, \prod_{i=1}^n M_{X_i}(-a_i \gamma)\bigr)$-useful. -/
@@ -69,7 +70,7 @@ theorem combined_rv_usefulness {D Ω : Type*} [MeasurableSpace Ω] (q : D → �
   rwa [hmgf] at hu
 
 /-- **Constrained usefulness maximization for combined independent random variables**
-(Corollary 4.15, Eq. `\label{mgffin}`): over any nonempty feasible set $S$ on which
+(Corollary 4.15, Eq. (16), `main.tex:675–683`): over any nonempty feasible set $S$ on which
 $(a, u) \mapsto \prod_{i=1}^n M_{X_u(i)}(-a_i \gamma)$ is bounded below,
 $\sup_{(a, u) \in S} \bigl(1 - \prod_{i=1}^n M_{X_u(i)}(-a_i \gamma)\bigr) =
 1 - \inf_{(a, u) \in S} \prod_{i=1}^n M_{X_u(i)}(-a_i \gamma)$. -/
@@ -122,8 +123,8 @@ end OptimalCombinedUtility
 
 section ThreeComponentCombination
 
-/-- Numerator $\mathsf{N}$ in Equation `\label{objboth}` (`main.tex:700`). -/
-noncomputable def threeComponentNumerator (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ : ℝ) : ℝ :=
+/-- Numerator $\mathsf{N}$ in Eq. (18) (`main.tex:700`). -/
+@[expose] noncomputable def threeComponentNumerator (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ : ℝ) : ℝ :=
   a₁ * (k * θ) + a₂ * ((aᵤ + bᵤ) / 2) +
     a₃ * (μ + σ * (stdNormalPDF ((aₙ - μ) / σ) - stdNormalPDF ((bₙ - μ) / σ)) /
       (stdNormalCDF ((bₙ - μ) / σ) - stdNormalCDF ((aₙ - μ) / σ)))
@@ -141,8 +142,8 @@ lemma threeComponentNumerator_apply (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ b�
         a₃ * (μ + σ * (stdNormalPDF ((aₙ - μ) / σ) - stdNormalPDF ((bₙ - μ) / σ)) /
           (stdNormalCDF ((bₙ - μ) / σ) - stdNormalCDF ((aₙ - μ) / σ))) := rfl
 
-/-- Denominator $\mathsf{D}$ in Equation `\label{objboth}` (`main.tex:703`). -/
-noncomputable def threeComponentDenominator (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ Δq : ℝ) : ℝ :=
+/-- Denominator $\mathsf{D}$ in Eq. (18) (`main.tex:703`). -/
+@[expose] noncomputable def threeComponentDenominator (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ Δq : ℝ) : ℝ :=
   a₁ * deriv (mgf id (ProbabilityTheory.gammaMeasure k θ⁻¹)) (-a₁ * Δq) *
     mgf id (TauCeti.Probability.uniformMeasure aᵤ bᵤ) (-a₂ * Δq) *
     mgf id (truncatedGaussianMeasure μ σ aₙ bₙ) (-a₃ * Δq) +
@@ -179,7 +180,7 @@ lemma threeComponentDenominator_apply (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ 
         deriv (mgf id (truncatedGaussianMeasure μ σ aₙ bₙ)) (-a₃ * Δq) := rfl
 
 /-- Pure differential privacy budget $\ln(\mathsf{N} / \mathsf{D})$ (`main.tex:696–704`). -/
-noncomputable def threeComponentPrivacyParam (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ Δq : ℝ) : ℝ :=
+@[expose] noncomputable def threeComponentPrivacyParam (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ Δq : ℝ) : ℝ :=
   Real.log (threeComponentNumerator a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ /
     threeComponentDenominator a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ Δq)
 
@@ -196,7 +197,7 @@ lemma threeComponentPrivacyParam_apply (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ
 
 /-- Usefulness probability $1 - M_{\Gamma}(-a_1 \gamma) M_U(-a_2 \gamma)
 M_{\mathcal{N}^T}(-a_3 \gamma)$ at error tolerance $\gamma$. -/
-noncomputable def threeComponentUsefulness (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ γ : ℝ) : ℝ :=
+@[expose] noncomputable def threeComponentUsefulness (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ γ : ℝ) : ℝ :=
   1 - mgf id (ProbabilityTheory.gammaMeasure k θ⁻¹) (-a₁ * γ) *
     mgf id (TauCeti.Probability.uniformMeasure aᵤ bᵤ) (-a₂ * γ) *
     mgf id (truncatedGaussianMeasure μ σ aₙ bₙ) (-a₃ * γ)
@@ -214,9 +215,8 @@ lemma threeComponentUsefulness_apply (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ b
         mgf id (TauCeti.Probability.uniformMeasure aᵤ bᵤ) (-a₂ * γ) *
         mgf id (truncatedGaussianMeasure μ σ aₙ bₙ) (-a₃ * γ) := rfl
 
-/-- Lagrange multiplier objective $\mathcal{L}$ in Equation `\label{objboth}`
-(`main.tex:693–697`). -/
-noncomputable def threeComponentLagrangian
+/-- Lagrange multiplier objective $\mathcal{L}$ in Eq. (18) (`main.tex:693–697`). -/
+@[expose] noncomputable def threeComponentLagrangian
     (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ γ Δq ε lam : ℝ) : ℝ :=
   mgf id (ProbabilityTheory.gammaMeasure k θ⁻¹) (-a₁ * γ) *
     mgf id (TauCeti.Probability.uniformMeasure aᵤ bᵤ) (-a₂ * γ) *
@@ -240,7 +240,7 @@ lemma threeComponentLagrangian_apply (a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ b
 
 /-- Product probability measure $\Gamma(k, \theta) \otimes U(a_u, b_u) \otimes
 \mathcal{N}^T(\mu, \sigma, a_n, b_n)$ on $(\mathbb{R} \times \mathbb{R}) \times \mathbb{R}$. -/
-noncomputable def threeComponentProductMeasure (k θ aᵤ bᵤ μ σ aₙ bₙ : ℝ) :
+@[expose] noncomputable def threeComponentProductMeasure (k θ aᵤ bᵤ μ σ aₙ bₙ : ℝ) :
     Measure ((ℝ × ℝ) × ℝ) :=
   ((ProbabilityTheory.gammaMeasure k θ⁻¹).prod
     (TauCeti.Probability.uniformMeasure aᵤ bᵤ)).prod
@@ -261,7 +261,7 @@ lemma threeComponentProductMeasure_apply (k θ aᵤ bᵤ μ σ aₙ bₙ : ℝ) 
 
 /-- Linear combination $1/b_r = a_1 X_1 + a_2 X_2 + a_3 X_3$ on $(\mathbb{R} \times \mathbb{R})
 \times \mathbb{R}$ (`Algorithm 1`, line 807). -/
-def threeComponentInvScale (a₁ a₂ a₃ : ℝ) (ω : (ℝ × ℝ) × ℝ) : ℝ :=
+@[expose] def threeComponentInvScale (a₁ a₂ a₃ : ℝ) (ω : (ℝ × ℝ) × ℝ) : ℝ :=
   a₁ * ω.1.1 + a₂ * ω.1.2 + a₃ * ω.2
 
 lemma threeComponentInvScale_def (a₁ a₂ a₃ : ℝ) (ω : (ℝ × ℝ) × ℝ) :
@@ -273,7 +273,7 @@ lemma threeComponentInvScale_apply (a₁ a₂ a₃ : ℝ) (ω : (ℝ × ℝ) × 
 
 /-- Coordinate projections $(X_1, X_2, X_3)$ on
 $(\mathbb{R} \times \mathbb{R}) \times \mathbb{R}$. -/
-noncomputable def threeComponentVars : Fin 3 → (ℝ × ℝ) × ℝ → ℝ :=
+@[expose] noncomputable def threeComponentVars : Fin 3 → (ℝ × ℝ) × ℝ → ℝ :=
   ![fun ω ↦ ω.1.1, fun ω ↦ ω.1.2, fun ω ↦ ω.2]
 
 lemma threeComponentVars_def :
@@ -442,8 +442,7 @@ theorem threeComponent_combinedRandLaplacePrivacyParam_eq
     Matrix.tail_cons, Matrix.head_cons, Fin.isValue]
   ring
 
-/-- **Pure differential privacy of Algorithm 1**
-(`\label{alg:analyst-actions1}`, `main.tex:785–813`). -/
+/-- **Pure differential privacy of Algorithm 1** (`main.tex:785–813`). -/
 theorem threeComponent_randLaplace_isPureDP {D : Type*} {Adj : D → D → Prop} {q : D → ℝ}
     {a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ Δq : ℝ}
     (ha₁ : 0 ≤ a₁) (ha₂ : 0 ≤ a₂) (ha₃ : 0 ≤ a₃)
@@ -491,7 +490,7 @@ theorem threeComponent_randLaplace_isPureDP {D : Type*} {Adj : D → D → Prop}
     hΔq (fun i ↦ hint_nonpos i 0 le_rfl)
     (fun i ↦ hint_nonpos i _ (by fin_cases i <;> simp <;> nlinarith)) hq
 
-/-- **Usefulness of Algorithm 1** (`\label{alg:analyst-actions1}`, `main.tex:785–813`). -/
+/-- **Usefulness of Algorithm 1** (`main.tex:785–813`). -/
 theorem threeComponent_randLaplace_isUseful {D : Type*} (q : D → ℝ)
     {a₁ a₂ a₃ k θ aᵤ bᵤ μ σ aₙ bₙ γ : ℝ}
     (ha₁ : 0 ≤ a₁) (ha₂ : 0 ≤ a₂) (ha₃ : 0 ≤ a₃)

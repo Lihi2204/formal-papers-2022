@@ -25,9 +25,12 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Borel
 This module formalizes Algorithm 1 (epoch-based zeroth-order optimization in geometrically decaying
 dynamic environments) over its canonical finite-horizon sample-path probability space and proves
 the repaired dynamic gradient-bias bound, repaired expected squared-distance convergence bound, and
-repaired finite-sample epoch threshold for `arXiv:2204.08281v1`, proved in Lean with standard
-axioms. Standing-assumption-compliant counterexamples to the unamended zeroth-order statements
-live in `Papers.arxiv_2204_08281.ZerothOrderCounterexamples`.
+repaired finite-sample epoch threshold for `arXiv:2204.08281v1` under literal `(1 - δ) • X`
+projection (`1 ≤ r`), proved in Lean with standard Lean axioms. Standing-assumption-compliant
+counterexamples to the unamended zeroth-order statements and to `0 < r < 1` under literal
+`(1 - δ) • X` live in `Papers.arxiv_2204_08281.ZerothOrderCounterexamples`, and the
+`(1 - δ / r) • X` rescaled companion removing `1 ≤ r` lives in
+`Papers.arxiv_2204_08281.ZerothOrderRescaled`.
 
 ## Main declarations
 
@@ -41,7 +44,8 @@ live in `Papers.arxiv_2204_08281.ZerothOrderCounterexamples`.
   gradient bias bounds with the dimensional smoothing factor `d / δ` and geometric drift control.
 - `Papers.arxiv_2204_08281.zo_convergence_repaired`,
   `Papers.arxiv_2204_08281.zo_sample_complexity_repaired`: sharp repaired convergence rate and
-  target-accuracy epoch complexity for `1 ≤ r` and `0 < δ ≤ 1`.
+  target-accuracy epoch complexity for `1 ≤ r` and `0 < δ ≤ 1` (see `ZerothOrderRescaled` for
+  arbitrary `r > 0`).
 
 ## Source correspondence
 
@@ -53,13 +57,18 @@ live in `Papers.arxiv_2204_08281.ZerothOrderCounterexamples`.
 
 ## Formalization Notes
 
-- Section 3.1, Lemma 4 (`results_empirical.tex:41–46`, `2022aaai_final.tex:255–318`): omits the
+- Section 3.1, Lemma 2 (`results_empirical.tex:41–46`, `2022aaai_final.tex:255–318`): omits the
   spherical smoothing prefactor `d / δ`, drops the `i = 1` drift term via `(i - 1)`, and omits the
-  query perturbation `2 δ`; repaired in `zo_dynamic_bias_repaired`.
+  query perturbation `2 δ`, and under Algorithm 1's literal unscaled `(1 - δ) • X` projection
+  requires `1 ≤ r` (`exists_counterexample_zo_dynamic_bias_small_r`); repaired for `1 ≤ r` in
+  `zo_dynamic_bias_repaired` and for arbitrary `r > 0` (via `(1 - δ / r) • X`) in
+  `ZerothOrderRescaled.zo_dynamic_bias_rescaled`.
 - Section 3.1, Theorem 1 and Corollary 1 (`results_empirical.tex:52–68`,
-  `2022aaai_final.tex:390–454`): inherit the unguarded `δ ≤ r` regime of Lemma 6, the Lemma 4
-  epoch-length denominator, the Lemma 8 `t₀ = 0` factor of `2`, and `(a + b)^2 ≤ 2 a^2 + 2 b^2`;
-  repaired in `zo_convergence_repaired` and `zo_sample_complexity_repaired`, with counterexamples in
+  `2022aaai_final.tex:390–454`): inherit the unguarded `δ ≤ r` regime of Lemma 8, the Lemma 2
+  epoch-length denominator, the Lemma 9 `t₀ = 0` factor of `2`, and `(a + b)^2 ≤ 2 a^2 + 2 b^2`, as
+  well as `1 ≤ r` under unscaled `(1 - δ) • X`; repaired in `zo_convergence_repaired` and
+  `zo_sample_complexity_repaired` (`1 ≤ r`), and in `ZerothOrderRescaled.zo_convergence_rescaled`
+  and `ZerothOrderRescaled.zo_sample_complexity_rescaled` (`0 < r`), with counterexamples in
   `Papers.arxiv_2204_08281.ZerothOrderCounterexamples`.
 -/
 
@@ -80,7 +89,7 @@ section Algorithm1
 universe u v
 
 /-- Finite-horizon sample-path history space `(sphere (0 : E) 1 × Z)^t` of Algorithm 1. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def zoHistSpace (E : Type u) (Z : Type v) [NormedAddCommGroup E] : ℕ → Type (max u v)
   | 0 => PUnit
   | t + 1 => zoHistSpace E Z t × (sphere (0 : E) 1 × Z)
@@ -94,13 +103,69 @@ theorem zoHistSpace_succ (E : Type u) (Z : Type v) [NormedAddCommGroup E] (t : �
     zoHistSpace E Z (t + 1) = (zoHistSpace E Z t × (sphere (0 : E) 1 × Z)) := by rfl
 
 /-- Product measurable space structure on `zoHistSpace E Z t`. -/
+@[nolint defsWithUnderscore]
 instance instMeasurableSpaceZoHistSpace (E : Type u) (Z : Type v) [NormedAddCommGroup E]
     [MeasurableSpace E] [MeasurableSpace Z] : ∀ t : ℕ, MeasurableSpace (zoHistSpace E Z t)
   | 0 => inferInstanceAs (MeasurableSpace PUnit)
   | t + 1 => @Prod.instMeasurableSpace (zoHistSpace E Z t) (sphere (0 : E) 1 × Z)
       (instMeasurableSpaceZoHistSpace E Z t) inferInstance
 
+/-- Probability measure transport across `zoHistSpace_succ` from a `compProd` equality. -/
+theorem isProbabilityMeasure_of_eq_compProd {E : Type u} {Z : Type v}
+    [NormedAddCommGroup E] [MeasurableSpace E] [MeasurableSpace Z]
+    {k : ℕ} {μ : Measure (zoHistSpace E Z (k + 1))}
+    {μ₀ : Measure (zoHistSpace E Z k)} [IsProbabilityMeasure μ₀]
+    {κ : Kernel (zoHistSpace E Z k) (sphere (0 : E) 1 × Z)} [IsMarkovKernel κ]
+    (h : (μ : Measure (zoHistSpace E Z k × (sphere (0 : E) 1 × Z))) = μ₀ ⊗ₘ κ) :
+    IsProbabilityMeasure μ := by
+  dsimp only [zoHistSpace, instMeasurableSpaceZoHistSpace] at h ⊢
+  rw [h]
+  infer_instance
+
+/-- Iterated `compProd` integration across `zoHistSpace_succ`. -/
+theorem integral_zoHistSpace_eq_compProd {E : Type u} {Z : Type v}
+    [NormedAddCommGroup E] [MeasurableSpace E] [MeasurableSpace Z]
+    {k : ℕ} {μ : Measure (zoHistSpace E Z (k + 1))}
+    {μ₀ : Measure (zoHistSpace E Z k)}
+    {κ : Kernel (zoHistSpace E Z k) (sphere (0 : E) 1 × Z)}
+    [SFinite μ₀] [IsSFiniteKernel κ]
+    (h : (μ : Measure (zoHistSpace E Z k × (sphere (0 : E) 1 × Z))) = μ₀ ⊗ₘ κ)
+    {F : zoHistSpace E Z (k + 1) → ℝ} (hF : Integrable F μ) :
+    (∫ w, F w ∂μ) = ∫ w₀, (∫ vz, F (w₀, vz) ∂κ w₀) ∂μ₀ := by
+  dsimp only [zoHistSpace, instMeasurableSpaceZoHistSpace] at F h hF ⊢
+  rw [h] at hF ⊢
+  exact Measure.integral_compProd hF
+
+/-- Almost-everywhere fiber integrability across `zoHistSpace_succ`. -/
+theorem integrable_zoHistSpace_compProd_snd {E : Type u} {Z : Type v}
+    [NormedAddCommGroup E] [MeasurableSpace E] [MeasurableSpace Z]
+    {k : ℕ} {μ : Measure (zoHistSpace E Z (k + 1))}
+    {μ₀ : Measure (zoHistSpace E Z k)}
+    {κ : Kernel (zoHistSpace E Z k) (sphere (0 : E) 1 × Z)}
+    [SFinite μ₀] [IsSFiniteKernel κ]
+    (h : (μ : Measure (zoHistSpace E Z k × (sphere (0 : E) 1 × Z))) = μ₀ ⊗ₘ κ)
+    {F : zoHistSpace E Z (k + 1) → ℝ} (hF : Integrable F μ) :
+    ∀ᵐ w₀ ∂μ₀, Integrable (fun vz ↦ F (w₀, vz)) (κ w₀) := by
+  dsimp only [zoHistSpace, instMeasurableSpaceZoHistSpace] at F h hF ⊢
+  rw [h] at hF
+  exact ((Measure.integrable_compProd_iff hF.aestronglyMeasurable).mp hF).1
+
+/-- Integrability of the fiberwise `‖·‖` integral across `zoHistSpace_succ`. -/
+theorem integrable_zoHistSpace_compProd_intNorm {E : Type u} {Z : Type v}
+    [NormedAddCommGroup E] [MeasurableSpace E] [MeasurableSpace Z]
+    {k : ℕ} {μ : Measure (zoHistSpace E Z (k + 1))}
+    {μ₀ : Measure (zoHistSpace E Z k)}
+    {κ : Kernel (zoHistSpace E Z k) (sphere (0 : E) 1 × Z)}
+    [SFinite μ₀] [IsSFiniteKernel κ]
+    (h : (μ : Measure (zoHistSpace E Z k × (sphere (0 : E) 1 × Z))) = μ₀ ⊗ₘ κ)
+    {F : zoHistSpace E Z (k + 1) → ℝ} (hF : Integrable F μ) :
+    Integrable (fun w₀ ↦ ∫ vz, ‖F (w₀, vz)‖ ∂κ w₀) μ₀ := by
+  dsimp only [zoHistSpace, instMeasurableSpaceZoHistSpace] at F h hF ⊢
+  rw [h] at hF
+  exact ((Measure.integrable_compProd_iff hF.aestronglyMeasurable).mp hF).2
+
 /-- Post-update decision iterate `x_{k+1}` after `k` completed epochs on `zoHistSpace E Z k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zoPreIter {E : Type u} {Z : Type v} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (X : Set E) (δ : ℝ) (η : ℕ → ℝ)
     (ℓ : E → Z → ℝ) (x₁ : E) : ∀ k : ℕ, zoHistSpace E Z k → E
@@ -126,6 +191,7 @@ theorem zoPreIter_succ {E : Type u} {Z : Type v} [NormedAddCommGroup E] [InnerPr
           (zoPreIter X δ η ℓ x₁ k w.1) (w.2.1 : E) w.2.2) := by rfl
 
 /-- Decision iterate `x_t` of Algorithm 1 at 1-indexed epoch `t` on `zoHistSpace E Z t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zoIter {E : Type u} {Z : Type v} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (X : Set E) (δ : ℝ) (η : ℕ → ℝ) (ℓ : E → Z → ℝ) (x₁ : E) :
     ∀ t : ℕ, zoHistSpace E Z t → E
@@ -145,6 +211,7 @@ theorem zoIter_succ {E : Type u} {Z : Type v} [NormedAddCommGroup E] [InnerProdu
     zoIter X δ η ℓ x₁ (k + 1) w = zoPreIter X δ η ℓ x₁ k w.1 := by rfl
 
 /-- Environment distribution `p_k` of Algorithm 1 after `k` epochs on `zoHistSpace E Z k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zoDist {E : Type u} {Z : Type v} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace Z] (X : Set E) (δ lam : ℝ) (n : ℕ → ℕ)
     (η : ℕ → ℝ) (p₀ : Measure Z) (ℓ : E → Z → ℝ) (D : E → Measure Z) (x₁ : E) :
@@ -171,6 +238,7 @@ theorem zoDist_succ {E : Type u} {Z : Type v} [NormedAddCommGroup E] [InnerProdu
         (zoPreIter X δ η ℓ x₁ k w.1 + δ • (w.2.1 : E)) := by rfl
 
 /-- Step-`(k + 1)` observation measure map `(w, v) ↦ T^{n_{k+1}}(p_k(w), x_{k+1}(w) + δ v)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zoObsMeasureMap {E : Type u} {Z : Type v} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace Z] (X : Set E) (δ lam : ℝ)
     (n : ℕ → ℕ) (η : ℕ → ℝ) (p₀ : Measure Z) (ℓ : E → Z → ℝ) (D : E → Measure Z) (x₁ : E)
@@ -179,6 +247,7 @@ noncomputable def zoObsMeasureMap {E : Type u} {Z : Type v} [NormedAddCommGroup 
     (zoPreIter X δ η ℓ x₁ k p.1 + δ • (p.2 : E))
 
 /-- Adapted Giry sample-path measure `zoPathLaw` of Algorithm 1 on `zoHistSpace E Z t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zoPathLaw {E : Type u} {Z : Type v} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     [MeasurableSpace Z] (X : Set E) (δ lam : ℝ) (n : ℕ → ℕ) (η : ℕ → ℝ) (p₀ : Measure Z)
@@ -205,6 +274,7 @@ theorem zoPathLaw_zero {E : Type u} {Z : Type v} [NormedAddCommGroup E] [InnerPr
 
 /-- Worst-case initial Wasserstein-1 distance `W̄(p₀) = sSup { w : ℝ | ∃ x ∈ X, w = W₁(p₀, D x) }`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def maxWasserstein1On {E : Type u} {Z : Type v} [MeasurableSpace Z]
     [PseudoMetricSpace Z] (X : Set E) (D : E → Measure Z) (p₀ : Measure Z) : ℝ :=
   sSup { w : ℝ | ∃ x ∈ X, w = wasserstein1 p₀ (D x) }
@@ -510,7 +580,7 @@ end Properties
 
 end Algorithm1
 
-/-! ### 2. Dynamic gradient bias (Lemma 4, sharp repair) -/
+/-! ### 2. Dynamic gradient bias (Lemma 2, sharp repair) -/
 
 section DynamicBias
 
@@ -671,10 +741,11 @@ theorem wasserstein1_zoDist_le {X : Set E} {r R L β ξ γ ℓStar δ lam : ℝ}
       field_simp [h1lam.ne']; ring
     linarith [mul_le_of_le_one_left hW₀_nn hlam₁.le]
 
-/-- **Repaired Lemma 4 (`zo_dynamic_bias_repaired`)**: for every epoch `t = k + 1 ≥ 1` and sample
-path `w`, the dynamic gradient bias between `smoothedEpochRisk` and `smoothedRisk` at `x_{k+1}(w)`
-is bounded by
-`(d / δ) * L * lam^(n (k + 1)) * (W̄(p₀) + (γ / (1 - lam)) * (4 d ℓ_* / (α δ) + 2 δ))`. -/
+/-- **Repaired Lemma 2 (`zo_dynamic_bias_repaired`)**: for every epoch `t = k + 1 ≥ 1` and sample
+path `w` under literal `(1 - δ) • X` projection (`1 ≤ r`, `0 < δ ≤ 1`), the dynamic gradient bias
+between `smoothedEpochRisk` and `smoothedRisk` at `x_{k+1}(w)` is bounded by
+`(d / δ) * L * lam^(n (k + 1)) * (W̄(p₀) + (γ / (1 - lam)) * (4 d ℓ_* / (α δ) + 2 δ))`
+(see `ZerothOrderRescaled.zo_dynamic_bias_rescaled` for all `r > 0`). -/
 theorem zo_dynamic_bias_repaired [Nontrivial E] {X : Set E} {r R L β ξ γ G H ℓStar δ lam : ℝ}
     {n : ℕ → ℕ} {η : ℕ → ℝ} {p₀ : Measure Z} {ℓ : E → Z → ℝ} {D : E → Measure Z} {x₁ : E}
     (hX : IsDecisionSet X r R) (hr : 1 ≤ r) (hStand : StandingAssumptions X ℓ D L β ξ γ)
@@ -1082,7 +1153,9 @@ theorem zo_expected_sq_dist_le [Nontrivial E] {X : Set E} {r R L β ξ γ G H δ
 /-- **Repaired Theorem 1 (`zo_convergence_repaired`)**: under `1 ≤ r`, `0 < δ ≤ 1`,
 `H * δ ≤ (ξ - 2 * γ * β) / 2`, `0 < lam < 1`, `x₁ ∈ (1 - δ) • X`, `η t = 4 / (α t)`, `1 ≤ n t`,
 and the repaired epoch-length lower bound (restoring `d / δ` and geometric drift), Algorithm 1
-achieves the `O(d^2 / (t α^2 δ^2) + δ^2)` expected squared distance to `performativeOpt X ℓ D`. -/
+under literal `(1 - δ) • X` projection achieves the `O(d^2 / (t α^2 δ^2) + δ^2)` expected
+squared distance to `performativeOpt X ℓ D` (see `ZerothOrderRescaled.zo_convergence_rescaled`
+for all `r > 0`). -/
 theorem zo_convergence_repaired [Nontrivial E] {X : Set E} {r R L β ξ γ G H ℓStar δ lam : ℝ}
     {n : ℕ → ℕ} {η : ℕ → ℝ} {p₀ : Measure Z} {ℓ : E → Z → ℝ} {D : E → Measure Z} {x₁ : E}
     (hX : IsDecisionSet X r R) (hr : 1 ≤ r) (hStand : StandingAssumptions X ℓ D L β ξ γ)
@@ -1226,9 +1299,10 @@ theorem zo_convergence_repaired [Nontrivial E] {X : Set E} {r R L β ξ γ G H �
     _ = _ := by ring
 
 /-- **Repaired Corollary 1 (`zo_sample_complexity_repaired`)**: under the hypotheses of
-`zo_convergence_repaired`, fixing `0 < ε < 4 * ((1 + G / α) * R + G / α)^2` and setting
-`δ = α * √(ε / 4) / ((α + G) * R + G)` (with `H * δ ≤ α / 2`) yields
-`E[‖x_t - x*‖^2] ≤ ε` for every epoch `t` above the repaired threshold. -/
+`zo_convergence_repaired` (`1 ≤ r` and literal `(1 - δ) • X` projection), fixing
+`0 < ε < 4 * ((1 + G / α) * R + G / α)^2` and setting `δ = α * √(ε / 4) / ((α + G) * R + G)`
+(with `H * δ ≤ α / 2`) yields `E[‖x_t - x*‖^2] ≤ ε` for every epoch `t` above the repaired
+threshold (see `ZerothOrderRescaled.zo_sample_complexity_rescaled` for all `r > 0`). -/
 theorem zo_sample_complexity_repaired [Nontrivial E] {X : Set E}
     {r R L β ξ γ G H ℓStar ε δ lam : ℝ}
     {n : ℕ → ℕ} {η : ℕ → ℝ} {p₀ : Measure Z} {ℓ : E → Z → ℝ} {D : E → Measure Z} {x₁ : E}

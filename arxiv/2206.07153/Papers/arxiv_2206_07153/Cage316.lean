@@ -15,23 +15,29 @@ public import Papers.arxiv_2206_07153.AHMBound
 public import Mathlib.Combinatorics.SimpleGraph.Diam
 
 import Mathlib.Tactic.LinearCombination
+import Papers.arxiv_2206_07153.PrismExistence
 
 /-!
 # Mixed Girth Six, Cage Optimality `f(3, 1, 6) = 30`, and Source Discrepancy Witnesses
 
 This module completes the proof of Theorem 2 from Geoffrey Exoo, *"A Mixed Graph Achieving a
 Moore-like Bound"* (`arXiv:2206.07153v1`), proving that `exooGraph` has mixed girth `6` and hence
-attains equality in the AHM lower bound `f(3, 1, 6) = 30`, and constructs formal witnesses for
-the compiled source discrepancies.
+attains equality in the AHM lower bound `f(3, 1, 6) = 30`, constructs formal witnesses for the
+compiled source discrepancies, and records unconditional non-vacuity witnesses for `g = 1` and
+`g = 2` general mixed graphs.
 
 ## Main declarations
 
 - `Papers.arxiv_2206_07153.mixedEgirth_exooGraph`,
   `Papers.arxiv_2206_07153.mixedGirth_exooGraph`: exact mixed girth `6` of `exooGraph`.
-- `Papers.arxiv_2206_07153.isRZG_exooGraph`,
+- `Papers.arxiv_2206_07153.isSimpleRZG_exooGraph`,
+  `Papers.arxiv_2206_07153.isRZG_exooGraph`,
   `Papers.arxiv_2206_07153.mixedCageOrder_three_one_six`,
-  `Papers.arxiv_2206_07153.exooGraph_isMixedCage`: proof of Theorem 2 ($f(3, 1, 6) = 30$) and
-  that `exooGraph` is a `(3, 1, 6)`-cage.
+  `Papers.arxiv_2206_07153.simpleMixedCageOrder_three_one_six`,
+  `Papers.arxiv_2206_07153.exooGraph_isMixedCage`,
+  `Papers.arxiv_2206_07153.exooGraph_isSimpleMixedCage`:
+  proof of Theorem 2 ($f(3, 1, 6) = 30$) and that `exooGraph` is a `(3, 1, 6)`-cage in both
+  general and simple mixed graphs.
 - `Papers.arxiv_2206_07153.literalExooGraph`,
   `Papers.arxiv_2206_07153.not_isRZG_literalExooGraph`,
   `Papers.arxiv_2206_07153.antipodal_of_digon_zero_of_six_le_mixedEgirth`,
@@ -41,6 +47,9 @@ the compiled source discrepancies.
 - `Papers.arxiv_2206_07153.k33_diameter_two_lt_mooreBoundOdd`,
   `Papers.arxiv_2206_07153.not_eq_one_ge_bound`: $K_{3,3}$ counterexample and direct disproof
   of the reversed inequality sign in Equation (1) (`note.tex`, lines 83–87).
+- `Papers.arxiv_2206_07153.exists_isRZG_one_one_one_fin_two`,
+  `Papers.arxiv_2206_07153.exists_isRZG_one_one_two_fin_two_zmod_two`:
+  unconditional non-vacuity witnesses for general `(1, 1, 1)`- and `(1, 1, 2)`-graphs.
 
 ## Source correspondence
 
@@ -285,23 +294,42 @@ end GirthSix
 
 section TheoremTwo
 
-/-- `exooGraph` is a `(3, 1, 6)`-graph. -/
-theorem isRZG_exooGraph : IsRZG exooGraph 3 1 6 :=
-  isRZG_iff_isRegularParams.mpr ⟨isRegularParams_exooGraph, mixedGirth_exooGraph⟩
+/-- `exooGraph` satisfies `MixedGraph.IsMixedRegularOfGirth 1 3 6`. -/
+theorem isSimpleRZG_exooGraph :
+    Nonempty (Fin 3 × ZMod 10) ∧ exooGraph.IsMixedRegularOfGirth 1 3 6 :=
+  ⟨(isRegularParams_iff.mp isRegularParams_exooGraph).1, MixedGraph.isMixedRegularOfGirth_iff.mpr
+    ⟨(isRegularParams_iff_isMixedRegular.mp isRegularParams_exooGraph).2, mixedGirth_exooGraph⟩⟩
+
+/-- `GeneralMixedGraph.ofMixedGraph exooGraph` is a general `(3, 1, 6)`-graph. -/
+theorem isRZG_exooGraph : IsRZG (GeneralMixedGraph.ofMixedGraph exooGraph) 3 1 6 :=
+  isRZG_ofMixedGraph_iff.mpr isSimpleRZG_exooGraph
 
 /-- The minimum order `mixedCageOrder 3 1 6` of a `(3, 1, 6)`-graph is `30`. -/
 theorem mixedCageOrder_three_one_six : mixedCageOrder 3 1 6 = 30 := by
   have : Nonempty (Fin 3 × ZMod 10) := isRZG_exooGraph.1
   refine le_antisymm ?_ ?_
-  · simpa only [card_exooVertex] using MixedGraph.mixedCageOrder_le_card isRZG_exooGraph.2
-  · simpa only [ahmBound_three_six] using ahm_bound 3 6 (by decide)
+  · simpa only [card_exooVertex] using GeneralMixedGraph.mixedCageOrder_le_card isRZG_exooGraph.2
+  · simpa only [ahmBound_three_six] using ahm_bound 3 6
 
-/-- `exooGraph` is a `(3, 1, 6)`-cage of order `30`. -/
-theorem exooGraph_isMixedCage : IsMixedCage exooGraph 3 1 6 :=
-  MixedGraph.isMixedCage_iff_card_eq_mixedCageOrder.mpr
+/-- Simple-graph counterpart: `MixedGraph.mixedCageOrder 1 3 6 = 30`. -/
+theorem simpleMixedCageOrder_three_one_six : MixedGraph.mixedCageOrder 1 3 6 = 30 := by
+  rw [← mixedCageOrder_one_eq_simple (by decide)]
+  exact mixedCageOrder_three_one_six
+
+/-- `GeneralMixedGraph.ofMixedGraph exooGraph` is a `(3, 1, 6)`-cage of order `30`. -/
+theorem exooGraph_isMixedCage :
+    IsMixedCage (GeneralMixedGraph.ofMixedGraph exooGraph) 3 1 6 :=
+  GeneralMixedGraph.isMixedCage_iff_card_eq_mixedCageOrder.mpr
     ⟨isRZG_exooGraph.1, isRZG_exooGraph.2, by
       rw [card_exooVertex]
       exact mixedCageOrder_three_one_six.symm⟩
+
+/-- `exooGraph` is a simple `(3, 1, 6)`-cage of order `30` in `PaperLib.MixedGraph`. -/
+theorem exooGraph_isSimpleMixedCage : exooGraph.IsMixedCage 1 3 6 :=
+  MixedGraph.isMixedCage_iff_card_eq_mixedCageOrder.mpr
+    ⟨isSimpleRZG_exooGraph.1, isSimpleRZG_exooGraph.2, by
+      rw [card_exooVertex]
+      exact simpleMixedCageOrder_three_one_six.symm⟩
 
 end TheoremTwo
 
@@ -311,7 +339,7 @@ section SourceDiscrepancyWitnesses
 
 /-- Undirected digon relation consisting solely of the inter-layer edges between `V₀`, `V₁`, and
 `V₂`, omitting the antipodal chords on `V₀`. -/
-@[expose] def literalDigonAdj (u v : Fin 3 × ZMod 10) : Prop :=
+@[expose, nolint defsWithUnderscore] def literalDigonAdj (u v : Fin 3 × ZMod 10) : Prop :=
   (u.1 = 0 ∧ v.1 = 1 ∧ v.2 = u.2) ∨
   (u.1 = 1 ∧ v.1 = 0 ∧ u.2 = v.2) ∨
   (u.1 = 0 ∧ v.1 = 2 ∧ v.2 = u.2 + 5) ∨
@@ -322,23 +350,25 @@ section SourceDiscrepancyWitnesses
   (u.1 = 2 ∧ v.1 = 1 ∧ v.2 = u.2 + 2)
 
 /-- Decidability of `literalDigonAdj`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelLiteralDigonAdj : DecidableRel literalDigonAdj := fun u v ↦ by
   unfold literalDigonAdj
   infer_instance
 
 /-- Oriented arc relation placing directed `10`-cycles `v(0, j) → v(0, j + 1)` on layer `V₀`
 only. -/
-@[expose] def literalArc (u v : Fin 3 × ZMod 10) : Prop :=
+@[expose, nolint defsWithUnderscore] def literalArc (u v : Fin 3 × ZMod 10) : Prop :=
   u.1 = 0 ∧ v.1 = 0 ∧ v.2 = u.2 + 1
 
 /-- Decidability of `literalArc`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelLiteralArc : DecidableRel literalArc := fun u v ↦ by
   unfold literalArc
   infer_instance
 
 /-- Mixed graph on `Fin 3 × ZMod 10` with oriented arcs on `V₀` only and inter-layer digons
 `literalDigonAdj` without the antipodal chords in `V₀`. -/
-@[expose] def literalExooGraph : MixedGraph (Fin 3 × ZMod 10) where
+@[expose, nolint defsWithUnderscore] def literalExooGraph : MixedGraph (Fin 3 × ZMod 10) where
   digon := ⟨literalDigonAdj,
     ⟨fun {u v} huv ↦ by
       rcases huv with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ |
@@ -365,10 +395,12 @@ instance instDecidableRelLiteralArc : DecidableRel literalArc := fun u v ↦ by
       exact absurd (h1.symm.trans (ha.1.trans (ha.2.1.symm.trans h2))) (by decide)
 
 /-- Decidability of `literalExooGraph.digon.Adj`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelLiteralDigon : DecidableRel literalExooGraph.digon.Adj :=
   instDecidableRelLiteralDigonAdj
 
 /-- Decidability of `literalExooGraph.arc`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelLiteralGraphArc : DecidableRel literalExooGraph.arc :=
   instDecidableRelLiteralArc
 
@@ -377,7 +409,7 @@ in `V₁` have out-degree `0` (instead of `1`), so `literalExooGraph` is not a `
 theorem not_isRZG_literalExooGraph :
     literalExooGraph.digonDegree (0, 0) = 2 ∧
       literalExooGraph.outArcDegree (1, 0) = 0 ∧
-      ¬ IsRZG literalExooGraph 3 1 6 := by
+      ¬ IsRZG (GeneralMixedGraph.ofMixedGraph literalExooGraph) 3 1 6 := by
   have hdeg : literalExooGraph.digonDegree (0, 0) = 2 := by
     rw [MixedGraph.digonDegree_def, ← SimpleGraph.card_neighborFinset_eq_degree]
     have hset : literalExooGraph.digon.neighborFinset (0, 0) = {(1, 0), (2, 5)} := by
@@ -396,7 +428,8 @@ theorem not_isRZG_literalExooGraph :
       simp [literalExooGraph, literalArc] at hw
     rw [hset, Finset.card_empty]
   refine ⟨hdeg, hout, fun hrzg ↦ ?_⟩
-  have h3 := (isRegularParams_iff.mp (isRZG_iff_isRegularParams.mp hrzg).1).2.1 (0, 0)
+  have h3 := (isGenRegularParams_iff.mp (isRZG_iff_isGenRegularParams.mp hrzg).1).2.1 (0, 0)
+  rw [GeneralMixedGraph.edgeDegree_ofMixedGraph] at h3
   omega
 
 private def layerZeroArcWalk {X : MixedGraph (Fin 3 × ZMod 10)}
@@ -617,5 +650,32 @@ theorem not_eq_one_ge_bound :
   norm_num at hge
 
 end SourceDiscrepancyWitnesses
+
+/-! ### 4. Small-Girth Non-Vacuity Witnesses (`g = 1` and `g = 2`) -/
+
+section SmallGirthWitnesses
+
+/-- Unconditional non-vacuity witness on the nontrivial finite type `Fin 2`: there exists a
+general `(1, 1, 1)`-mixed graph with a `1`-cycle satisfying `(1 : ℕ∞) ≤ G.mixedEgirth`. -/
+theorem exists_isRZG_one_one_one_fin_two :
+    ∃ G : GeneralMixedGraph (Fin 2),
+      IsRZG G 1 1 1 ∧ IsGenRegularParams G 1 1 ∧ (1 : ℕ∞) ≤ G.mixedEgirth := by
+  refine ⟨loopMixedGraph 1, isRZG_loopMixedGraph 1, ?_⟩
+  have hreg := (isRZG_iff_isGenRegularParams.mp (isRZG_loopMixedGraph 1)).1
+  have heg := (isRZG_loopMixedGraph 1).mixedEgirth_eq one_ne_zero
+  exact ⟨hreg, by simp [heg]⟩
+
+/-- Unconditional non-vacuity witness on the nontrivial finite type `Fin 2 × ZMod 2`: there
+exists a general `(1, 1, 2)`-mixed graph with a `2`-cycle satisfying
+`(2 : ℕ∞) ≤ G.mixedEgirth`. -/
+theorem exists_isRZG_one_one_two_fin_two_zmod_two :
+    ∃ G : GeneralMixedGraph (Fin 2 × ZMod 2),
+      IsRZG G 1 1 2 ∧ IsGenRegularParams G 1 1 ∧ (2 : ℕ∞) ≤ G.mixedEgirth := by
+  refine ⟨digonPrismMixedGraph 1, isRZG_digonPrismMixedGraph 1, ?_⟩
+  have hreg := (isRZG_iff_isGenRegularParams.mp (isRZG_digonPrismMixedGraph 1)).1
+  have heg := (isRZG_digonPrismMixedGraph 1).mixedEgirth_eq (by decide)
+  exact ⟨hreg, by simp [heg]⟩
+
+end SmallGirthWitnesses
 
 end Papers.arxiv_2206_07153

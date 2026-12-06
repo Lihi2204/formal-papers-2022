@@ -24,17 +24,19 @@ This module formalizes Section 1 (`Methodology`) and the unrolled error recursio
 from Fouad Maouche, *An hybrid deterministic-stochastic iterative procedure to solve the heat
 equation* (`arXiv:2210.02536v1`):
 
-1. **1-D heat equation PDE operator (`\ref{a}`)**: $\partial_t u(x,t) - D \partial_x^2 u(x,t) = 0$
+1. **1-D heat equation PDE operator (Eq. (1), `articlef.tex:96-104`)**:
+   $\partial_t u(x,t) - D \partial_x^2 u(x,t) = 0$
    with initial condition $u(x,0) = f(x)$ and classical differentiability in $t$ and twice in $x$.
-2. **Crank–Nicolson finite-difference stencil and reduced tridiagonal system (`\ref{ck1}`,
-   `\ref{ck2}`)**: equivalence between the second-order Crank–Nicolson difference equations with
-   mesh ratio $a = D\,\Delta t / \Delta x^2$ and the $(N - 1) \times (N - 1)$ symmetric tridiagonal
-   system $A_{m+1} u_{m+1} + r_{m+1} = B_m u_m + w_m \iff
+2. **Crank–Nicolson finite-difference stencil and reduced tridiagonal system (Eqs. (2)–(3),
+   `articlef.tex:220, 286`)**: equivalence between the second-order Crank–Nicolson difference
+   equations with mesh ratio $a = D\,\Delta t / \Delta x^2$ and the $(N - 1) \times (N - 1)$
+   symmetric tridiagonal system $A_{m+1} u_{m+1} + r_{m+1} = B_m u_m + w_m \iff
    A_{m+1} u_{m+1} = B_m u_m + w_m - r_{m+1}$.
 3. **Coercivity and spectral abscissa lower bound of $A_{m+1}$**: for every $a \ge 0$, the
    Crank–Nicolson left-hand side operator satisfies $\langle v, A_{m+1} v \rangle \ge 2 \|v\|^2$
    and $\mathrm{Re}(z) \ge 2 > 0$ for every $z \in \sigma_{\mathbb{C}}((A_{m+1})_{\mathbb{C}})$.
-4. **Robbins–Monro stochastic iteration (`\ref{cA}`) and unrolled error decomposition (`\ref{e}`)**:
+4. **Robbins–Monro stochastic iteration (Eq. (4), `articlef.tex:294-308`) and unrolled error
+   decomposition (Eq. (6), `articlef.tex:345-349`)**:
    $X_{(k+1)} - X_{(ex)} = \prod_{i=1}^k (I - i^{-1} A)(X_{(1)} - X_{(ex)}) +
    \sum_{i=1}^k \prod_{j=i+1}^k (I - j^{-1} A) i^{-1} \xi_{(i)}$.
 
@@ -42,7 +44,7 @@ equation* (`arXiv:2210.02536v1`):
 
 - `Papers.arxiv_2210_02536.heatEquationResidual` and
   `Papers.arxiv_2210_02536.IsHeatEquationSolution`: the 1-D heat equation initial-value problem
-  (`\ref{a}`).
+  (Eq. (1), `articlef.tex:96-104`).
 - `Papers.arxiv_2210_02536.crankNicolsonRatio`,
   `Papers.arxiv_2210_02536.crankNicolsonStencilResidual`, and
   `Papers.arxiv_2210_02536.crankNicolsonStencilResidual_eq_zero_iff`: Crank–Nicolson difference
@@ -50,28 +52,29 @@ equation* (`arXiv:2210.02536v1`):
 - `Papers.arxiv_2210_02536.crankNicolsonLHS` and `Papers.arxiv_2210_02536.crankNicolsonRHS`:
   bounded linear operators $A_{m+1}$ and $B_m$ on `EuclideanSpace ℝ (Fin M)`.
 - `Papers.arxiv_2210_02536.crankNicolson_matrix_system_iff_stencil`: exact equivalence between
-  the reduced matrix system (`\ref{ck1}`, `\ref{ck2}`) and the interior finite-difference equations.
+  the reduced matrix system (Eqs. (2)–(3)) and the interior finite-difference equations.
 - `Papers.arxiv_2210_02536.crankNicolsonLHS_complexify_spectralAbscissa_ge_two`: proof that
   every $z \in \sigma_{\mathbb{C}}((A_{m+1})_{\mathbb{C}})$ satisfies $2 \le \mathrm{Re}(z)$ for
   $a \ge 0$.
 - `Papers.arxiv_2210_02536.robbinsMonroSeq` and
-  `Papers.arxiv_2210_02536.robbinsMonroSeq_sub_exact`: Robbins–Monro iteration (`\ref{cA}`) and
-  unrolled error expansion (`\ref{e}`).
+  `Papers.arxiv_2210_02536.robbinsMonroSeq_sub_exact`: Robbins–Monro iteration (Eq. (4)) and
+  unrolled error expansion (Eq. (6)).
 
 ## Source correspondence
 
 Corresponds to `articlef.tex` (`arXiv:2210.02536v1`):
-- Introduction `\label{a}` (lines 94–104): `heatEquationResidual`, `IsHeatEquationSolution`.
-- Section 1 `Methodology` (lines 145–288, `\ref{ck2}`): `crankNicolsonRatio`,
+- Introduction Eq. (1) (`articlef.tex:94-104`): `heatEquationResidual`, `IsHeatEquationSolution`.
+- Section 1 `Methodology` (`articlef.tex:145-288`, Eq. (3)): `crankNicolsonRatio`,
   `crankNicolsonStencilResidual`, `crankNicolsonLHS`, `crankNicolsonRHS`,
   `crankNicolson_matrix_system_iff_stencil`,
   `crankNicolsonLHS_complexify_spectralAbscissa_ge_two`.
-- Section 1 `\label{cA}` (lines 294–308) and Section 2 `\label{e}` (lines 345–352):
+- Section 1 Eq. (4) (`articlef.tex:294-308`) and Section 2 Eq. (6) (`articlef.tex:345-352`):
   `robbinsMonroStep`, `robbinsMonroSeq`, `robbinsMonroSeq_sub_exact`.
 
 ## Formalization Notes
 
-None in this module (see `README.md#formalization-notes` for Corollary 1 `\ref{vcon}`).
+None in this module (see `README.md#formalization-notes` for Corollary 1 Eq. (23) and tacit
+hypotheses).
 -/
 
 public section
@@ -80,7 +83,7 @@ open Filter Topology
 
 namespace Papers.arxiv_2210_02536
 
-/-! ### 1. 1-D Heat Equation PDE Operator (`\ref{a}`) -/
+/-! ### 1. 1-D Heat Equation PDE Operator (Eq. (1)) -/
 
 section HeatPDE
 
@@ -94,9 +97,10 @@ theorem heatEquationResidual_def (D : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ)
       deriv (fun s ↦ u x s) t - D * deriv (deriv (fun y ↦ u y t)) x := by
   rfl
 
-/-- Classical solution predicate for the 1-D heat equation initial-value problem (`\ref{a}`):
-$u$ is differentiable in $t$ and twice differentiable in $x$ on $I \times (0, \infty)$,
-$\partial_t u(x,t) - D \partial_x^2 u(x,t) = 0$ on $I \times (0, \infty)$, and $u(x,0) = f(x)$. -/
+/-- Classical solution predicate for the 1-D heat equation initial-value problem (Eq. (1),
+`articlef.tex:96-104`): $u$ is differentiable in $t$ and twice differentiable in $x$ on
+$I \times (0, \infty)$, $\partial_t u(x,t) - D \partial_x^2 u(x,t) = 0$ on $I \times (0, \infty)$,
+and $u(x,0) = f(x)$. -/
 def IsHeatEquationSolution (I : Set ℝ) (D : ℝ) (f : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   (∀ x ∈ I, ∀ t : ℝ, 0 < t →
     DifferentiableAt ℝ (fun s ↦ u x s) t ∧
@@ -117,7 +121,7 @@ theorem isHeatEquationSolution_iff (I : Set ℝ) (D : ℝ) (f : ℝ → ℝ) (u 
 
 end HeatPDE
 
-/-! ### 2. Crank–Nicolson Finite-Difference Discretization (`\ref{ck1}`, `\ref{ck2}`) -/
+/-! ### 2. Crank–Nicolson Finite-Difference Discretization (Eqs. (2)–(3)) -/
 
 section CrankNicolsonDiscretization
 
@@ -423,9 +427,9 @@ private lemma stencil_rhs_coord (M : ℕ) (a : ℝ) (uPrev : Fin (M + 2) → ℝ
   rw [hmid]
   linarith
 
-/-- Exact algebraic equivalence between the two reduced matrix-vector formulations (`\ref{ck1}`) and
-(`\ref{ck2}`) and the $(N - 1)$ interior Crank–Nicolson finite-difference equations
-(`N = M + 1`). -/
+/-- Exact algebraic equivalence between the two reduced matrix-vector formulations (Eq. (2),
+`articlef.tex:220` and Eq. (3), `articlef.tex:286`) and the $(N - 1)$ interior Crank–Nicolson
+finite-difference equations (`N = M + 1`). -/
 theorem crankNicolson_matrix_system_iff_stencil
     (M : ℕ) (a : ℝ) (uPrev uNext : Fin (M + 2) → ℝ) :
     let uₘ : EuclideanSpace ℝ (Fin M) :=
@@ -635,21 +639,23 @@ theorem crankNicolsonLHS_complexify_spectralAbscissa_ge_two
 
 end SpectralAbscissa
 
-/-! ### 4. Robbins–Monro Iterative Procedure (`\ref{cA}`) and Unrolled Error (`\ref{e}`) -/
+/-! ### 4. Robbins–Monro Iterative Procedure (Eq. (4)) and Unrolled Error (Eq. (6)) -/
 
 section RobbinsMonro
 
 variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 
-/-- Single step of the Robbins–Monro stochastic approximation scheme (`\ref{cA}`) at step index
-$k \ge 1$ for solving $A X = \mathrm{rhs}$ with additive noise $\xi$:
+/-- Single step of the Robbins–Monro stochastic approximation scheme (Eq. (4),
+`articlef.tex:294-308`) at step index $k \ge 1$ for solving $A X = \mathrm{rhs}$ with additive
+noise $\xi$:
 $$X_{(k+1)} = X_{(k)} - \frac{1}{k}\bigl[A X_{(k)} - \mathrm{rhs} - \xi_{(k)}\bigr].$$ -/
 noncomputable def robbinsMonroStep (A : H →L[ℝ] H) (rhs : H) (k : ℕ) (x ξ : H) : H :=
   x - (k : ℝ)⁻¹ • (A x - rhs - ξ)
 
-/-- Robbins–Monro sequence $(X_{(k)})_{k \ge 1}$ (`\ref{cA}`) initialized at $X_{(1)} = x_1$
-(`robbinsMonroSeq A rhs x₁ ξ 1 = x₁`, and `robbinsMonroSeq A rhs x₁ ξ 0 = x₁`), satisfying
-$X_{(k+1)} = X_{(k)} - k^{-1}[A X_{(k)} - \mathrm{rhs} - \xi_{(k)}]$ for all $k \ge 1$. -/
+/-- Robbins–Monro sequence $(X_{(k)})_{k \ge 1}$ (Eq. (4), `articlef.tex:294-308`) initialized at
+$X_{(1)} = x_1$ (`robbinsMonroSeq A rhs x₁ ξ 1 = x₁`, and `robbinsMonroSeq A rhs x₁ ξ 0 = x₁`),
+satisfying $X_{(k+1)} = X_{(k)} - k^{-1}[A X_{(k)} - \mathrm{rhs} - \xi_{(k)}]$ for all
+$k \ge 1$. -/
 noncomputable def robbinsMonroSeq (A : H →L[ℝ] H) (rhs x₁ : H) (ξ : ℕ → H) : ℕ → H
   | 0 => x₁
   | 1 => x₁
@@ -686,8 +692,9 @@ private lemma commute_eulerFactor (A : H →L[ℝ] H) (s : Finset ℕ) :
   exact (Commute.one_right _).sub_right
     ((Commute.one_left _).sub_left (((Commute.refl A).smul_left _).smul_right _))
 
-/-- Commutative operator Euler product $\prod_{j = i + 1}^{k} (I - j^{-1} A)$ (`\ref{e}`,
-`\ref{ee}`), equal to $I$ when $i = k$ (`Finset.Ioc k k = ∅`). -/
+/-- Commutative operator Euler product $\prod_{j = i + 1}^{k} (I - j^{-1} A)$ (Eq. (6),
+`articlef.tex:345-349`; Lemma 1 Eq. (7), `articlef.tex:354-364`), equal to $I$ when $i = k$
+(`Finset.Ioc k k = ∅`). -/
 noncomputable def eulerProd (A : H →L[ℝ] H) (i k : ℕ) : H →L[ℝ] H :=
   (Finset.Ioc i k).noncommProd (eulerFactor A) (commute_eulerFactor A (Finset.Ioc i k))
 
@@ -767,8 +774,8 @@ theorem eulerProd_id_eq_prod_smul
     congr 1
     ring
 
-/-- Unrolled error expansion (`\ref{e}`): for any exact solution $x_{\mathrm{ex}}$ satisfying
-$A x_{\mathrm{ex}} = \mathrm{rhs}$ and every $k \ge 1$,
+/-- Unrolled error expansion (Eq. (6), `articlef.tex:345-349`): for any exact solution
+$x_{\mathrm{ex}}$ satisfying $A x_{\mathrm{ex}} = \mathrm{rhs}$ and every $k \ge 1$,
 $$X_{(k+1)} - x_{\mathrm{ex}} =
   \prod_{i=1}^k \Bigl(I - \frac{1}{i} A\Bigr)(X_{(1)} - x_{\mathrm{ex}}) +
   \sum_{i=1}^k \prod_{j=i+1}^k \Bigl(I - \frac{1}{j} A\Bigr) \frac{1}{i} \xi_{(i)}.$$ -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Magnus Hellstrøm-Finnsen, "Hochschild
-   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401,
+   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401v1,
    https://arxiv.org/abs/2201.09401, DOI: https://doi.org/10.1007/s41980-020-00443-0. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,42 +25,42 @@ For a monoid object `M` in a preadditive monoidal category `C` with additive whi
 the Hochschild cosimplicial object `hochschildCosimplicialObject M X` in `AddCommGrpCat.{v}`,
 proves all six cosimplicial identities, and establishes functoriality in `X : Bimod M M`.
 
-All declarations reside in `namespace Papers.«arxiv-2201.09401»`.
+All declarations reside in `namespace Papers.arxiv_2201_09401`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2201.09401».hochschildCosimplicialTerm`: degree-`n` abelian group
+* `Papers.arxiv_2201_09401.hochschildCosimplicialTerm`: degree-`n` abelian group
   `AddCommGrpCat.of (leftTensorPow M.X n ⟶ X.X)`.
-* `Papers.«arxiv-2201.09401».hochschildCosimplicialCoface`: coface homomorphisms `δ^i` in
+* `Papers.arxiv_2201_09401.hochschildCosimplicialCoface`: coface homomorphisms `δ^i` in
   `AddCommGrpCat`.
-* `Papers.«arxiv-2201.09401».hochschildCosimplicialCodegeneracy`: codegeneracy homomorphisms `σ^j`
+* `Papers.arxiv_2201_09401.hochschildCosimplicialCodegeneracy`: codegeneracy homomorphisms `σ^j`
   in `AddCommGrpCat`.
-* `Papers.«arxiv-2201.09401».hochschildCosimplicial_deg0_delta0_comp_delta1`,
-  `Papers.«arxiv-2201.09401».hochschildCosimplicialCoface_comp_coface`,
-  `Papers.«arxiv-2201.09401».hochschildCosimplicialCodegeneracy_comp_codegeneracy`,
-  `Papers.«arxiv-2201.09401».hochschildCosimplicialCoface_comp_codegeneracy_of_le`,
-  `Papers.«arxiv-2201.09401».hochschildCosimplicialCoface_comp_codegeneracy_self`,
-  `Papers.«arxiv-2201.09401».hochschildCosimplicialCoface_comp_codegeneracy_succ`,
-  `Papers.«arxiv-2201.09401».hochschildCosimplicialCoface_comp_codegeneracy_of_gt`: the six
+* `Papers.arxiv_2201_09401.hochschildCosimplicial_deg0_delta0_comp_delta1`,
+  `Papers.arxiv_2201_09401.hochschildCosimplicialCoface_comp_coface`,
+  `Papers.arxiv_2201_09401.hochschildCosimplicialCodegeneracy_comp_codegeneracy`,
+  `Papers.arxiv_2201_09401.hochschildCosimplicialCoface_comp_codegeneracy_of_le`,
+  `Papers.arxiv_2201_09401.hochschildCosimplicialCoface_comp_codegeneracy_self`,
+  `Papers.arxiv_2201_09401.hochschildCosimplicialCoface_comp_codegeneracy_succ`,
+  `Papers.arxiv_2201_09401.hochschildCosimplicialCoface_comp_codegeneracy_of_gt`: the six
   cosimplicial identities.
-* `Papers.«arxiv-2201.09401».hochschildCosimplicialObject`: the resulting
+* `Papers.arxiv_2201_09401.hochschildCosimplicialObject`: the resulting
   `CosimplicialObject AddCommGrpCat.{v}` built via `Cosimplicial.ofIdentities`.
-* `Papers.«arxiv-2201.09401».hochschildCosimplicialMap` and
-  `Papers.«arxiv-2201.09401».hochschildCosimplicialFunctor`: functoriality in `X : Bimod M M`.
+* `Papers.arxiv_2201_09401.hochschildCosimplicialMap` and
+  `Papers.arxiv_2201_09401.hochschildCosimplicialFunctor`: functoriality in `X : Bimod M M`.
 
 ## Source correspondence
 
 Source: `hochschild_bims_jul_rev_submission.tex`
-(`arXiv:2201.09401`), Section 3 (`lines 1552–1705`):
+(`arXiv:2201.09401v1`), Section 3 (`lines 1552–1705`):
 
-* `\label{def:coshoch}` (`lines 1552–1641`): `hochschildCosimplicialTerm`,
+* Definition 3.6 (`lines 1552–1641`): `hochschildCosimplicialTerm`,
   `hochschildCosimplicialCoface`, and `hochschildCosimplicialCodegeneracy`.
-* `\label{thm:coshoch}` (`lines 1645–1705`): `hochschildCosimplicial_deg0_delta0_comp_delta1`,
+* Theorem 3.7 (`lines 1645–1705`): `hochschildCosimplicial_deg0_delta0_comp_delta1`,
   the six cosimplicial identities, `hochschildCosimplicialObject`, `hochschildCosimplicialMap`, and
   `hochschildCosimplicialFunctor`.
 -/
 
-@[expose] public section
+public section
 
 universe v u
 
@@ -74,10 +74,11 @@ section Preadditive
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
 
-/-! ### Degreewise terms and codegeneracy maps (`\label{def:coshoch}`) -/
+/-! ### Degreewise terms and codegeneracy maps (Definition 3.6) -/
 
 /-- The degree-`n` abelian group `Hom_C(M^{\otimes n}, X)` of the Hochschild cosimplicial
 object of a monoid object `M` with coefficients in an `M`-`M`-bimodule `X`. -/
+@[expose, nolint defsWithUnderscore]
 def hochschildCosimplicialTerm (M : Mon C) (X : Bimod M M) (n : ℕ) : AddCommGrpCat.{v} :=
   AddCommGrpCat.of (leftTensorPow M.X n ⟶ X.X)
 
@@ -88,7 +89,8 @@ theorem hochschildCosimplicialTerm_def (M : Mon C) (X : Bimod M M) (n : ℕ) :
 
 /-- The `j`-th codegeneracy homomorphism
 `σ^j : Hom_C(M^{\otimes (n + 1)}, X) ⟶ Hom_C(M^{\otimes n}, X)` of the Hochschild cosimplicial
-object (`\label{def:coshoch}`). -/
+object (Definition 3.6). -/
+@[expose, nolint defsWithUnderscore]
 def hochschildCosimplicialCodegeneracy (M : Mon C) (X : Bimod M M) :
     (n : ℕ) → Fin (n + 1) →
       (hochschildCosimplicialTerm M X (n + 1) ⟶ hochschildCosimplicialTerm M X n)
@@ -108,7 +110,7 @@ theorem hochschildCosimplicialCodegeneracy_succ (M : Mon C) (X : Bimod M M) (k :
   rfl
 
 /-- Second cosimplicial identity (`σ^i ≫ σ^j = σ^{j+1} ≫ σ^i` for `i ≤ j`) for the Hochschild
-cosimplicial object (`\label{thm:coshoch}`). -/
+cosimplicial object (Theorem 3.7). -/
 theorem hochschildCosimplicialCodegeneracy_comp_codegeneracy (M : Mon C) (X : Bimod M M)
     {n : ℕ} {i j : Fin (n + 1)} (hij : i ≤ j) :
     hochschildCosimplicialCodegeneracy M X (n + 1) i.castSucc ≫
@@ -144,10 +146,11 @@ section MonoidalPreadditive
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C] [MonoidalPreadditive C]
 
-/-! ### Coface maps (`\label{def:coshoch}`) -/
+/-! ### Coface maps (Definition 3.6) -/
 
 /-- The `i`-th coface homomorphism `δ^i : Hom_C(M^{\otimes n}, X) ⟶ Hom_C(M^{\otimes (n + 1)}, X)`
-of the Hochschild cosimplicial object (`\label{def:coshoch}`). -/
+of the Hochschild cosimplicial object (Definition 3.6). -/
+@[expose, nolint defsWithUnderscore]
 def hochschildCosimplicialCoface (M : Mon C) (X : Bimod M M) :
     (n : ℕ) → Fin (n + 2) →
       (hochschildCosimplicialTerm M X n ⟶ hochschildCosimplicialTerm M X (n + 1))
@@ -264,7 +267,7 @@ section CosimplicialIdentities
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C] [MonoidalPreadditive C]
 
-/-! ### Cosimplicial identities (`\label{thm:coshoch}`) -/
+/-! ### Cosimplicial identities (Theorem 3.7) -/
 
 private lemma coface_deg0_zero_zero (M : Mon C) (X : Bimod M M)
     (f : hochschildCosimplicialTerm M X 0) :
@@ -310,7 +313,7 @@ private lemma coface_deg0_one_one (M : Mon C) (X : Bimod M M)
   rw [comp_whiskerRight_assoc, comp_whiskerRight_assoc, rightAct_rightAct_assoc,
     ← leftUnitor_tensor_inv_assoc, leftUnitor_inv_naturality_assoc]
 
-/-- The highlighted degree-`0` coface identity `δ^0 ≫ δ^1 = δ^0 ≫ δ^0` from `\label{thm:coshoch}`
+/-- The highlighted degree-`0` coface identity `δ^0 ≫ δ^1 = δ^0 ≫ δ^0` from Theorem 3.7
 (`lines 1650–1702`), corrected for the degree-`0` coface indexing. -/
 theorem hochschildCosimplicial_deg0_delta0_comp_delta1 (M : Mon C) (X : Bimod M M) :
     hochschildCosimplicialCoface M X 0 0 ≫ hochschildCosimplicialCoface M X 1 1 =
@@ -320,7 +323,7 @@ theorem hochschildCosimplicial_deg0_delta0_comp_delta1 (M : Mon C) (X : Bimod M 
   exact coface_deg0_zero_zero M X f
 
 /-- First cosimplicial identity (`δ^i ≫ δ^{j+1} = δ^j ≫ δ^i` for `i ≤ j`) for the Hochschild
-cosimplicial object (`\label{thm:coshoch}`). -/
+cosimplicial object (Theorem 3.7). -/
 theorem hochschildCosimplicialCoface_comp_coface (M : Mon C) (X : Bimod M M)
     {n : ℕ} {i j : Fin (n + 2)} (hij : i ≤ j) :
     hochschildCosimplicialCoface M X n i ≫ hochschildCosimplicialCoface M X (n + 1) j.succ =
@@ -414,7 +417,7 @@ theorem hochschildCosimplicialCoface_comp_coface (M : Mon C) (X : Bimod M M)
           rw [leftMulFin_comp_leftMulFin_assoc M.X hrs]
 
 /-- Third cosimplicial identity, case `i ≤ j.castSucc` (`δ^i ≫ σ^{j+1} = σ^j ≫ δ^i`), for the
-Hochschild cosimplicial object (`\label{thm:coshoch}`). -/
+Hochschild cosimplicial object (Theorem 3.7). -/
 theorem hochschildCosimplicialCoface_comp_codegeneracy_of_le (M : Mon C) (X : Bimod M M)
     {n : ℕ} {i : Fin (n + 2)} {j : Fin (n + 1)} (hij : i ≤ j.castSucc) :
     hochschildCosimplicialCoface M X (n + 1) i.castSucc ≫
@@ -462,7 +465,7 @@ theorem hochschildCosimplicialCoface_comp_codegeneracy_of_le (M : Mon C) (X : Bi
       rw [insertUnitFin_comp_leftMulFin_of_gt_assoc M.X hlt]
 
 /-- Third cosimplicial identity, first diagonal case (`δ^i ≫ σ^i = 𝟙`), for the Hochschild
-cosimplicial object (`\label{thm:coshoch}`). -/
+cosimplicial object (Theorem 3.7). -/
 theorem hochschildCosimplicialCoface_comp_codegeneracy_self (M : Mon C) (X : Bimod M M)
     {n : ℕ} (i : Fin (n + 1)) :
     hochschildCosimplicialCoface M X n i.castSucc ≫ hochschildCosimplicialCodegeneracy M X n i =
@@ -494,7 +497,7 @@ theorem hochschildCosimplicialCoface_comp_codegeneracy_self (M : Mon C) (X : Bim
       rw [insertUnitFin_comp_leftMulFin_succ_assoc]
 
 /-- Third cosimplicial identity, second diagonal case (`δ^{i+1} ≫ σ^i = 𝟙`), for the Hochschild
-cosimplicial object (`\label{thm:coshoch}`). -/
+cosimplicial object (Theorem 3.7). -/
 theorem hochschildCosimplicialCoface_comp_codegeneracy_succ (M : Mon C) (X : Bimod M M)
     {n : ℕ} (i : Fin (n + 1)) :
     hochschildCosimplicialCoface M X n i.succ ≫ hochschildCosimplicialCodegeneracy M X n i =
@@ -519,7 +522,7 @@ theorem hochschildCosimplicialCoface_comp_codegeneracy_succ (M : Mon C) (X : Bim
       rw [insertUnitFin_comp_leftMulFin_self_assoc]
 
 /-- Third cosimplicial identity, case `j.castSucc < i` (`δ^{i+1} ≫ σ^j = σ^j ≫ δ^i`), for the
-Hochschild cosimplicial object (`\label{thm:coshoch}`). -/
+Hochschild cosimplicial object (Theorem 3.7). -/
 theorem hochschildCosimplicialCoface_comp_codegeneracy_of_gt (M : Mon C) (X : Bimod M M)
     {n : ℕ} {i : Fin (n + 2)} {j : Fin (n + 1)} (hij : j.castSucc < i) :
     hochschildCosimplicialCoface M X (n + 1) i.succ ≫
@@ -569,11 +572,12 @@ theorem hochschildCosimplicialCoface_comp_codegeneracy_of_gt (M : Mon C) (X : Bi
         leftMulFin M.X k s ≫ insertUnitFin M.X k j ≫ f'
       rw [insertUnitFin_comp_leftMulFin_of_le_assoc M.X hle]
 
-/-! ### The Hochschild cosimplicial object and functoriality (`\label{thm:coshoch}`) -/
+/-! ### The Hochschild cosimplicial object and functoriality (Theorem 3.7) -/
 
 /-- The Hochschild cosimplicial object of a monoid object `M` with values in an `M`-`M`-bimodule
-`X`, as an object of `CosimplicialObject AddCommGrpCat.{v}` (`\label{def:coshoch}`,
-`\label{thm:coshoch}`). -/
+`X`, as an object of `CosimplicialObject AddCommGrpCat.{v}` (Definition 3.6,
+Theorem 3.7). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCosimplicialObject (M : Mon C) (X : Bimod M M) :
     CosimplicialObject AddCommGrpCat.{v} :=
   Cosimplicial.ofIdentities
@@ -668,6 +672,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C] [Mon
 
 /-- The morphism of Hochschild cosimplicial objects induced by a morphism `φ : X ⟶ Y` in
 `Bimod M M`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCosimplicialMap (M : Mon C) {X Y : Bimod M M} (φ : X ⟶ Y) :
     hochschildCosimplicialObject M X ⟶ hochschildCosimplicialObject M Y :=
   Cosimplicial.natTransOfDeltaSigma
@@ -719,6 +724,7 @@ theorem hochschildCosimplicialMap_comp (M : Mon C) {X Y Z : Bimod M M}
 
 /-- The Hochschild cosimplicial object as a functor
 `Bimod M M ⥤ CosimplicialObject AddCommGrpCat.{v}`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCosimplicialFunctor (M : Mon C) :
     Bimod M M ⥤ CosimplicialObject AddCommGrpCat.{v} where
   obj X := hochschildCosimplicialObject M X

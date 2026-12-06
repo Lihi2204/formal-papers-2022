@@ -21,8 +21,8 @@ import TauCeti.Analysis.Calculus.FDeriv.Norm
 # Pairwise Collision-Avoidance CBF Constraints and Unicycle Feedback Linearization
 
 Formalization of the pairwise dog–sheep collision avoidance control barrier functions
-(Section IV-A, `\eqref{collisioncon1}`–`\eqref{dog_control_with_col}`) and the
-unicycle-to-single-integrator feedback linearization (`\eqref{omega}`, Section V-C) from Grover,
+(Section IV-A, Eqs. (23)–(27)) and the
+unicycle-to-single-integrator feedback linearization (Eq. (29), Section V-C) from Grover,
 Mohanty, Luo, Liu, and Sycara, *Noncooperative Herding With Control Barrier Functions: Theory and
 Experiments* (`arXiv:2204.10945v1`).
 
@@ -33,18 +33,18 @@ Experiments* (`arXiv:2204.10945v1`).
   \|\boldsymbol{x}_{S_i} - \boldsymbol{x}_{D_k}\|^2 - R_S^2$.
 * `Papers.arxiv_2204_10945.collisionConstraint_iff_firstOrderCBF`: equivalence between the
   affine collision constraint
-  $A^C_{ik} \boldsymbol{u}_D^{all} \le b^C_{ik}$ (`\eqref{collisioncon1}`)
+  $A^C_{ik} \boldsymbol{u}_D^{all} \le b^C_{ik}$ (Eq. (24), `root.tex:334-345`)
   and the first-order CBF inequality $\dot{b}^{ik} + \gamma b^{ik} \ge 0$.
 * `Papers.arxiv_2204_10945.collision_avoidance_invariant`: forward invariance of the pairwise
   collision-free set $\|\boldsymbol{x}_{S_i}(t) - \boldsymbol{x}_{D_k}(t)\| \ge R_S$.
 * `Papers.arxiv_2204_10945.combinedFeasibleSet`, `existsUnique_minNorm_combinedControl`, and
   `closedLoop_herding_and_collision_invariant`: joint quadratic program
-  (`\eqref{dog_control_with_col}`) and simultaneous forward invariance of protected zones and
+  (Eq. (27), `root.tex:360-365`) and simultaneous forward invariance of protected zones and
   collision avoidance.
 * `Papers.arxiv_2204_10945.unicycleOffsetPoint`, `unicycleDecouplingMatrix`,
   `unicycleDecouplingInv`, `hasDerivWithinAt_unicycleOffsetPoint`, and
   `unicycle_feedbackLinearization_velocity`: body-frame offset kinematics and feedback linearization
-  $\dot{\boldsymbol{x}} = M(\theta, d)(v, \omega)^T = \tilde{\boldsymbol{u}}$ (`\eqref{omega}`).
+  $\dot{\boldsymbol{x}} = M(\theta, d)(v, \omega)^T = \tilde{\boldsymbol{u}}$ (Eq. (29)).
 * `Papers.arxiv_2204_10945.closedLoop_herding_and_collision_nonvacuity` and
   `unicycle_feedbackLinearization_nonvacuity`: unconditional non-degenerate joint-hypothesis
   non-vacuity witnesses for the combined herding/collision-avoidance controller and unicycle
@@ -53,11 +53,11 @@ Experiments* (`arXiv:2204.10945v1`).
 ## Source correspondence
 
 * `root.tex`, Section IV-A
-  (`\eqref{collisioncon1}`–`\eqref{dog_control_with_col}`, `root.tex:323-367`) and Section V-C
-  (`\eqref{omega}`, `root.tex:547-582`).
+  (Eqs. (23)–(27), `root.tex:323-367`) and Section V-C
+  (Eqs. (28)–(29), `root.tex:547-582`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10945
 
@@ -71,7 +71,7 @@ noncomputable def collisionBarrier (rS : ℝ) (xSi xDk : Vec2) : ℝ :=
   ‖xSi - xDk‖ ^ 2 - rS ^ 2
 
 theorem collisionBarrier_def (rS : ℝ) (xSi xDk : Vec2) :
-    collisionBarrier rS xSi xDk = ‖xSi - xDk‖ ^ 2 - rS ^ 2 := rfl
+    collisionBarrier rS xSi xDk = ‖xSi - xDk‖ ^ 2 - rS ^ 2 := by rfl
 
 /-- For $R_S \ge 0$, $b^{ik}(\boldsymbol{x}_{S_i}, \boldsymbol{x}_{D_k}) \ge 0$ iff
 $\|\boldsymbol{x}_{S_i} - \boldsymbol{x}_{D_k}\| \ge R_S$. -/
@@ -98,7 +98,7 @@ noncomputable def collisionBarrierDot {n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2
 theorem collisionBarrierDot_def {n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2)
     (i : Fin n) (k : Fin m) (xS : Fin n → Vec2) (xD : Fin m → Vec2) (uD : DogVelSpace m) :
     collisionBarrierDot kS kG kD rS xG i k xS xD uD =
-      2 * ⟪xS i - xD k, sheepField kS kG kD rS xG i xS xD - uD k⟫ := rfl
+      2 * ⟪xS i - xD k, sheepField kS kG kD rS xG i xS xD - uD k⟫ := by rfl
 
 /-- Along any trajectory solving $\dot{\boldsymbol{x}}_{S_i} = \boldsymbol{f}_i$ and
 $\dot{\boldsymbol{x}}_{D_k} = \boldsymbol{u}_{D_k}$, $b^{ik}(t)$ has right derivative
@@ -128,18 +128,18 @@ theorem hasDerivWithinAt_collisionBarrier_comp {n m : ℕ} (kS kG kD rS : ℝ) (
 
 /-- Left-hand side $A^C_{ik} \boldsymbol{u}_D^{all} =
 \langle \boldsymbol{x}_{S_i} - \boldsymbol{x}_{D_k}, \boldsymbol{u}_{D_k} \rangle$
-of the affine collision avoidance constraint (`\eqref{collisioncon1}`). -/
+of the affine collision avoidance constraint (Eq. (24), `root.tex:334-345`). -/
 noncomputable def collisionConstraintLHS {n m : ℕ} (i : Fin n) (k : Fin m)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2) (uD : DogVelSpace m) : ℝ :=
   ⟪xS i - xD k, uD k⟫
 
 theorem collisionConstraintLHS_def {n m : ℕ} (i : Fin n) (k : Fin m)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2) (uD : DogVelSpace m) :
-    collisionConstraintLHS i k xS xD uD = ⟪xS i - xD k, uD k⟫ := rfl
+    collisionConstraintLHS i k xS xD uD = ⟪xS i - xD k, uD k⟫ := by rfl
 
 /-- Right-hand side $b^C_{ik} = \frac{\gamma}{2} b^{ik} +
 \langle \boldsymbol{x}_{S_i} - \boldsymbol{x}_{D_k}, \boldsymbol{f}_i \rangle$
-of the affine collision avoidance constraint (`\eqref{collisioncon1}`). -/
+of the affine collision avoidance constraint (Eq. (24), `root.tex:334-345`). -/
 noncomputable def collisionConstraintRHS {n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2) (γ : ℝ)
     (i : Fin n) (k : Fin m) (xS : Fin n → Vec2) (xD : Fin m → Vec2) : ℝ :=
   γ / 2 * collisionBarrier rS (xS i) (xD k) +
@@ -149,11 +149,11 @@ theorem collisionConstraintRHS_def {n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2) (
     (i : Fin n) (k : Fin m) (xS : Fin n → Vec2) (xD : Fin m → Vec2) :
     collisionConstraintRHS kS kG kD rS xG γ i k xS xD =
       γ / 2 * collisionBarrier rS (xS i) (xD k) +
-        ⟪xS i - xD k, sheepField kS kG kD rS xG i xS xD⟫ := rfl
+        ⟪xS i - xD k, sheepField kS kG kD rS xG i xS xD⟫ := by rfl
 
 /-- Equivalence between the affine collision constraint
-$A^C_{ik} \boldsymbol{u}_D^{all} \le b^C_{ik}$ (`\eqref{collisioncon1}`) and the first-order CBF
-inequality $\dot{b}^{ik} + \gamma b^{ik} \ge 0$ (`root.tex:331`). -/
+$A^C_{ik} \boldsymbol{u}_D^{all} \le b^C_{ik}$ (Eq. (24)) and the first-order CBF
+inequality $\dot{b}^{ik} + \gamma b^{ik} \ge 0$ (Eq. (23), `root.tex:331`). -/
 theorem collisionConstraint_iff_firstOrderCBF {n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2) (γ : ℝ)
     (i : Fin n) (k : Fin m) (xS : Fin n → Vec2) (xD : Fin m → Vec2) (uD : DogVelSpace m) :
     collisionConstraintLHS i k xS xD uD ≤
@@ -198,8 +198,8 @@ theorem collision_avoidance_invariant {n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2
   exact (collisionBarrier_nonneg_iff hrS).mp hb_nonneg
 
 /-- Polyhedral feasible velocity set $\{\boldsymbol{u}_D^{all} \in \mathbb{R}^{2m} \mid
-\mathcal{A}^C \boldsymbol{u}_D^{all} \le \boldsymbol{b}^C\}$ (`\eqref{allcol}`) for pairwise
-dog–sheep collision avoidance. -/
+\mathcal{A}^C \boldsymbol{u}_D^{all} \le \boldsymbol{b}^C\}$ (Eq. (26), `root.tex:347-358`) for
+pairwise dog–sheep collision avoidance. -/
 noncomputable def collisionFeasibleSet {n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2) (γ : ℝ)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2) : Set (DogVelSpace m) :=
   {uD : DogVelSpace m | ∀ (i : Fin n) (k : Fin m),
@@ -211,14 +211,14 @@ theorem collisionFeasibleSet_def {n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2) (γ
     collisionFeasibleSet kS kG kD rS xG γ xS xD =
       {uD : DogVelSpace m | ∀ (i : Fin n) (k : Fin m),
         collisionConstraintLHS i k xS xD uD ≤
-          collisionConstraintRHS kS kG kD rS xG γ i k xS xD} := rfl
+          collisionConstraintRHS kS kG kD rS xG γ i k xS xD} := by rfl
 
 @[simp]
 theorem mem_collisionFeasibleSet_iff {n m : ℕ} {kS kG kD rS : ℝ} {xG : Vec2} {γ : ℝ}
     {xS : Fin n → Vec2} {xD : Fin m → Vec2} {uD : DogVelSpace m} :
     uD ∈ collisionFeasibleSet kS kG kD rS xG γ xS xD ↔
       ∀ (i : Fin n) (k : Fin m), collisionConstraintLHS i k xS xD uD ≤
-        collisionConstraintRHS kS kG kD rS xG γ i k xS xD := Iff.rfl
+        collisionConstraintRHS kS kG kD rS xG γ i k xS xD := by exact Iff.rfl
 
 /-- `collisionConstraintLHS` is an ℝ-linear functional on `DogVelSpace m`. -/
 noncomputable def collisionConstraintLinearMap {n m : ℕ} (i : Fin n) (k : Fin m)
@@ -232,7 +232,7 @@ noncomputable def collisionConstraintLinearMap {n m : ℕ} (i : Fin n) (k : Fin 
 
 theorem collisionConstraintLinearMap_apply {n m : ℕ} (i : Fin n) (k : Fin m)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2) (uD : DogVelSpace m) :
-    collisionConstraintLinearMap i k xS xD uD = collisionConstraintLHS i k xS xD uD := rfl
+    collisionConstraintLinearMap i k xS xD uD = collisionConstraintLHS i k xS xD uD := by rfl
 
 /-- The collision avoidance feasible velocity set `collisionFeasibleSet` is closed. -/
 theorem isClosed_collisionFeasibleSet {n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2) (γ : ℝ)
@@ -270,7 +270,7 @@ theorem convex_collisionFeasibleSet {n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2) 
 
 /-- Combined polyhedral feasible velocity set $\{\boldsymbol{u}_D^{all} \in \mathbb{R}^{2m} \mid
 \mathcal{A}^H \boldsymbol{u}_D^{all} \le \boldsymbol{b}^H \wedge
-\mathcal{A}^C \boldsymbol{u}_D^{all} \le \boldsymbol{b}^C\}$ (`\eqref{dog_control_with_col}`). -/
+\mathcal{A}^C \boldsymbol{u}_D^{all} \le \boldsymbol{b}^C\}$ (Eq. (27), `root.tex:360-365`). -/
 noncomputable def combinedFeasibleSet {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
     (rP α β γ : ℝ) (xS : Fin n → Vec2) (xD : Fin m → Vec2) : Set (DogVelSpace m) :=
   herdingFeasibleSet kS kG kD rS xG xP rP α β xS xD ∩
@@ -280,22 +280,22 @@ theorem combinedFeasibleSet_def {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
     (rP α β γ : ℝ) (xS : Fin n → Vec2) (xD : Fin m → Vec2) :
     combinedFeasibleSet kS kG kD rS xG xP rP α β γ xS xD =
       herdingFeasibleSet kS kG kD rS xG xP rP α β xS xD ∩
-        collisionFeasibleSet kS kG kD rS xG γ xS xD := rfl
+        collisionFeasibleSet kS kG kD rS xG γ xS xD := by rfl
 
 theorem isClosed_combinedFeasibleSet {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
     (rP α β γ : ℝ) (xS : Fin n → Vec2) (xD : Fin m → Vec2) :
-    IsClosed (combinedFeasibleSet kS kG kD rS xG xP rP α β γ xS xD) :=
-  (isClosed_herdingFeasibleSet kS kG kD rS xG xP rP α β xS xD).inter
+    IsClosed (combinedFeasibleSet kS kG kD rS xG xP rP α β γ xS xD) := by
+  exact (isClosed_herdingFeasibleSet kS kG kD rS xG xP rP α β xS xD).inter
     (isClosed_collisionFeasibleSet kS kG kD rS xG γ xS xD)
 
 theorem convex_combinedFeasibleSet {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
     (rP α β γ : ℝ) (xS : Fin n → Vec2) (xD : Fin m → Vec2) :
-    Convex ℝ (combinedFeasibleSet kS kG kD rS xG xP rP α β γ xS xD) :=
-  (convex_herdingFeasibleSet kS kG kD rS xG xP rP α β xS xD).inter
+    Convex ℝ (combinedFeasibleSet kS kG kD rS xG xP rP α β γ xS xD) := by
+  exact (convex_herdingFeasibleSet kS kG kD rS xG xP rP α β xS xD).inter
     (convex_collisionFeasibleSet kS kG kD rS xG γ xS xD)
 
 /-- **Existence and uniqueness of the combined herding + collision-avoidance QP controller**
-(`\eqref{dog_control_with_col}`): whenever `combinedFeasibleSet` is nonempty, there exists a unique
+(Eq. (27), `root.tex:360-365`): whenever `combinedFeasibleSet` is nonempty, there exists a unique
 minimum-norm velocity vector $\boldsymbol{u}_D^{*all}$. -/
 theorem existsUnique_minNorm_combinedControl {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
     (rP α β γ : ℝ) (xS : Fin n → Vec2) (xD : Fin m → Vec2)
@@ -308,7 +308,7 @@ theorem existsUnique_minNorm_combinedControl {n m : ℕ} (kS kG kD rS : ℝ) (xG
     (convex_combinedFeasibleSet kS kG kD rS xG xP rP α β γ xS xD)
 
 /-- **Simultaneous protected-zone invariance and collision avoidance**
-(`\eqref{dog_control_with_col}`): when $R_p \ge 0$, $R_S > 0$, all sheep start in $\mathcal{P}^c$
+(Eq. (27), `root.tex:360-365`): when $R_p \ge 0$, $R_S > 0$, all sheep start in $\mathcal{P}^c$
 with $p_1 > -\dot{h}_i(0)/h_i(0)$, all sheep–dog pairs start at distance $\ge R_S$, and the dog
 velocity controller remains in `combinedFeasibleSet`, both protected-zone invariance and
 collision-free separation hold for all $t \ge 0$. -/
@@ -343,31 +343,32 @@ theorem closedLoop_herding_and_collision_invariant {n m : ℕ} (kS kG kD rS : �
 
 /-- Body-frame offset point $\boldsymbol{x}_{\text{off}}(x, y, \theta, d) =
 (x + d\cos\theta,\; y + d\sin\theta)^T \in \mathbb{R}^2$ at distance $d$ along the body $x_b$-axis
-of a unicycle robot (`\eqref{omega}`, `root.tex:563-566`). -/
+of a unicycle robot (Eq. (29), `root.tex:563-566`). -/
 noncomputable def unicycleOffsetPoint (d x y θ : ℝ) : Vec2 :=
   WithLp.toLp 2 ![x + d * Real.cos θ, y + d * Real.sin θ]
 
 theorem unicycleOffsetPoint_def (d x y θ : ℝ) :
-    unicycleOffsetPoint d x y θ = WithLp.toLp 2 ![x + d * Real.cos θ, y + d * Real.sin θ] := rfl
+    unicycleOffsetPoint d x y θ = WithLp.toLp 2 ![x + d * Real.cos θ, y + d * Real.sin θ] := by rfl
 
 /-- Feedback-linearization decoupling matrix
 $M(\theta, d) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}
-\begin{pmatrix} 1 & 0 \\ 0 & d \end{pmatrix}$ (`\eqref{omega}`, `root.tex:567-573`). -/
+\begin{pmatrix} 1 & 0 \\ 0 & d \end{pmatrix}$ (Eq. (29), `root.tex:567-573`). -/
 noncomputable def unicycleDecouplingMatrix (θ d : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![Real.cos θ, -Real.sin θ; Real.sin θ, Real.cos θ] * !![1, 0; 0, d]
 
 theorem unicycleDecouplingMatrix_def (θ d : ℝ) :
     unicycleDecouplingMatrix θ d =
-      !![Real.cos θ, -Real.sin θ; Real.sin θ, Real.cos θ] * !![1, 0; 0, d] := rfl
+      !![Real.cos θ, -Real.sin θ; Real.sin θ, Real.cos θ] * !![1, 0; 0, d] := by rfl
 
 /-- Explicit inverse $M(\theta, d)^{-1} = \begin{pmatrix} \cos\theta & \sin\theta \\
 -\frac{\sin\theta}{d} & \frac{\cos\theta}{d} \end{pmatrix}$ for $d \neq 0$
-(`\eqref{omega}`, `root.tex:580`). -/
+(Eq. (29), `root.tex:580`). -/
 noncomputable def unicycleDecouplingInv (θ d : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![Real.cos θ, Real.sin θ; -Real.sin θ / d, Real.cos θ / d]
 
 theorem unicycleDecouplingInv_def (θ d : ℝ) :
-    unicycleDecouplingInv θ d = !![Real.cos θ, Real.sin θ; -Real.sin θ / d, Real.cos θ / d] := rfl
+    unicycleDecouplingInv θ d =
+      !![Real.cos θ, Real.sin θ; -Real.sin θ / d, Real.cos θ / d] := by rfl
 
 /-- Determinant $\det M(\theta, d) = d$ of the unicycle decoupling matrix. -/
 theorem unicycleDecouplingMatrix_det (θ d : ℝ) :
@@ -427,7 +428,7 @@ theorem unicycleDecouplingInv_mul_matrix (θ : ℝ) {d : ℝ} (hd : d ≠ 0) :
         = Real.cos θ ^ 2 + Real.sin θ ^ 2 := by field_simp [hd]; ring
       _ = 1 := Real.cos_sq_add_sin_sq θ
 
-/-- **Unicycle offset-point kinematics** (`\eqref{omega}`, `root.tex:567-576`): along any trajectory
+/-- **Unicycle offset-point kinematics** (Eq. (29), `root.tex:567-576`): along any trajectory
 solving $\dot{x} = v\cos\theta$, $\dot{y} = v\sin\theta$, $\dot{\theta} = \omega$, the body-frame
 offset point satisfies
 $\dot{\boldsymbol{x}}_{\text{off}}(t) = M(\theta(t), d) (v(t), \omega(t))^T$. -/
@@ -475,7 +476,7 @@ theorem hasDerivWithinAt_unicycleOffsetPoint (d : ℝ) {x y θ v ω : ℝ → �
       Matrix.cons_val_fin_one, e₀, e₁]
     ring
 
-/-- **Feedback-linearized single-integrator tracking** (`\eqref{omega}`, `root.tex:577-581`):
+/-- **Feedback-linearized single-integrator tracking** (Eq. (29), `root.tex:577-581`):
 for $d \neq 0$, mapping the desired single-integrator velocity
 $\tilde{\boldsymbol{u}}(t) \in \mathbb{R}^2$ to
 $(v(t), \omega(t))^T = M(\theta(t), d)^{-1} \tilde{\boldsymbol{u}}(t)$ yields

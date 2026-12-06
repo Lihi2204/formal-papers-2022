@@ -48,23 +48,23 @@ under standard Lean axioms on top of Mathlib:
 
 ## Main declarations
 
-- `Papers.«arxiv-2205.00170».classicalRadon`,
-  `Papers.«arxiv-2205.00170».classicalRadon_eq_arcLength_integral`,
-  `Papers.«arxiv-2205.00170».classicalRadon_nonneg`
-- `Papers.«arxiv-2205.00170».classicalRadon_integrable_and_integral_eq`,
-  `Papers.«arxiv-2205.00170».classicalRadon_fourierSlice`
-- `Papers.«arxiv-2205.00170».classicalRadon_homog`,
-  `Papers.«arxiv-2205.00170».stdGaussian2D`,
-  `Papers.«arxiv-2205.00170».classicalRadon_stdGaussian2D_single_scaling_ne`,
-  `Papers.«arxiv-2205.00170».exists_classicalRadon_single_scaling_counterexample`
+- `Papers.arxiv_2205_00170.classicalRadon`,
+  `Papers.arxiv_2205_00170.classicalRadon_eq_arcLength_integral`,
+  `Papers.arxiv_2205_00170.classicalRadon_nonneg`
+- `Papers.arxiv_2205_00170.classicalRadon_integrable_and_integral_eq`,
+  `Papers.arxiv_2205_00170.classicalRadon_fourierSlice`
+- `Papers.arxiv_2205_00170.classicalRadon_homog`,
+  `Papers.arxiv_2205_00170.stdGaussian2D`,
+  `Papers.arxiv_2205_00170.classicalRadon_stdGaussian2D_single_scaling_ne`,
+  `Papers.arxiv_2205_00170.exists_classicalRadon_single_scaling_counterexample`
 
 ## Source correspondence
 
 - `Tomography_koopman_revision_submitted.tex`:
-  Section 3 (`\label{Q-D_section}`, lines 197–225).
+  Section 3 (*Weyl-Wigner correspondence*, lines 197–225).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_00170
 
@@ -91,7 +91,7 @@ lemma classicalRadon_def (f : ℝ × ℝ → ℝ) (lam mu nu : ℝ) :
       if (mu, nu) = (0, 0) then 0
       else ∫ t : ℝ,
         f ((lam * mu + nu * t) / (mu ^ 2 + nu ^ 2),
-           (lam * nu - mu * t) / (mu ^ 2 + nu ^ 2)) / (mu ^ 2 + nu ^ 2) := rfl
+           (lam * nu - mu * t) / (mu ^ 2 + nu ^ 2)) / (mu ^ 2 + nu ^ 2) := by rfl
 
 /-- Evaluation of `classicalRadon` when `(mu, nu) ≠ (0, 0)`. -/
 @[simp]
@@ -399,7 +399,7 @@ theorem classicalRadon_fourierSlice {f : ℝ × ℝ → ℝ}
     hRsplit, integral_add h3 h4, integral_const_mul, hi3, hi4]
 
 /-- **Planar Radon Fourier Inversion Formula** (`Tomography_koopman_revision_submitted.tex`,
-Section 3, Eq. (12) `\label{Anti-radon transform}`, line 202): for any continuous integrable
+Section 3, Eq. (13), line 202): for any continuous integrable
 $f : \mathbb{R}^2 \to \mathbb{R}$ whose 2D Fourier transform is integrable,
 $$f(q, p) = \frac{1}{(2\pi)^2} \int_{\mathbb{R}^2}
   \left(\int_{\mathbb{R}} \tilde{f}(\lambda; \mu, \nu)\, e^{i\lambda}\,\mathrm{d}\lambda\right)
@@ -726,5 +726,7 @@ theorem classicalRadon_inversion_stdGaussian2D (q p : ℝ) :
   exact classicalRadon_inversion hcont integrable_stdGaussian2D hfourier_int q p
 
 end ClassicalRadonTransform
+
+attribute [nolint defsWithUnderscore] classicalRadon stdGaussian2D unitNormalOfPair
 
 end Papers.arxiv_2205_00170

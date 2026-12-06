@@ -48,7 +48,6 @@ over an arbitrary type `α : Type u` of atomic propositions.
 
 ## Modules
 
-- [`Papers/arxiv_2203_01600.lean`](Papers/arxiv_2203_01600/): Root umbrella importing all submodules.
 - [`Defs.lean`](Papers/arxiv_2203_01600/Defs.lean): `BiInt` syntax, subformulas, duality, sequents, proof trees, local
   analyticity, subformula property, and multiset decomposition helpers.
 - [`BiIntBasic.lean`](Papers/arxiv_2203_01600/BiIntBasic.lean): `BiInt` soundness, consistency, derived structural rules,
@@ -57,14 +56,14 @@ over an arbitrary type `α : Type u` of atomic propositions.
 - [`BiIntSubst.lean`](Papers/arxiv_2203_01600/BiIntSubst.lean): Antecedent/succedent substitution lemmas, irredundance,
   tameness, and critical-subderivation analysis (`δ₁[Ψ]`) for `BiInt`.
 - [`BiIntCutRestriction.lean`](Papers/arxiv_2203_01600/BiIntCutRestriction.lean): Cut-restriction (`thm:main`), analytic
-  cut property, subformula property, and Section 4 invertibility results for `BiInt`.
+  cut property, subformula property, and cut-preserving Section 4 invertibility results for `BiInt`.
 - [`CoreIdeas.lean`](Papers/arxiv_2203_01600/CoreIdeas.lean): Abstract right- and left-compatibility predicates and the
   Section 4 compatibility results for `⊃` and `≺` in `BiInt`.
 - [`S5Defs.lean`](Papers/arxiv_2203_01600/S5Defs.lean): `S5` syntax, sequents, proof trees (`LK` + `T` + `5`), soundness,
   axiom expansion, subset contraction, atomic substitution, subformula property, and
   right-compatibility of `□`.
-- [`S5Subst.lean`](Papers/arxiv_2203_01600/S5Subst.lean): Unified antecedent and succedent substitution lemmas for the
-  non-boxed classical connectives in `S5`.
+- [`S5Subst.lean`](Papers/arxiv_2203_01600/S5Subst.lean): Cut-formula multisets (`cutFormulas`) and unified antecedent
+  and succedent substitution lemmas for the non-boxed classical connectives in `S5`.
 - [`S5Box.lean`](Papers/arxiv_2203_01600/S5Box.lean): Left- and right-premise traces (`transformLeftBox`,
   `transformRightBox`) for boxed cut formulas `□A` in `S5`.
 - [`S5CutRestriction.lean`](Papers/arxiv_2203_01600/S5CutRestriction.lean): Principal cut reductions, finset cut reduction,

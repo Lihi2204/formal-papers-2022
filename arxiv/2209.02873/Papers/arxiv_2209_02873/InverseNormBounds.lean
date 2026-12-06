@@ -11,17 +11,18 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Matrix.Spectrum
 public import PaperLib.LinearAlgebra.Matrix.DiagDominant
-public import PaperLib.Probability.SpikedSampleCovariance.OperatorNormBounds
 public import Papers.arxiv_2209_02873.ConstantCoeffSpectrum
 public import Papers.arxiv_2209_02873.Defs
 public import Papers.arxiv_2209_02873.GramMatrix
 public import Papers.arxiv_2209_02873.SpecialPDEs
+public import TauCeti.Analysis.Matrix.L2OpNorm
 
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
+import PaperLib.Probability.SpikedSampleCovariance.OperatorNormBounds
 import Papers.arxiv_2209_02873.SchemeMatrixEquiv
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
-import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.LinearAlgebra.Eigenspace.Matrix
 
 /-!
@@ -30,7 +31,7 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 Formalization of the singular-value/minimum-eigenvalue formula, the
 Gershgorin inverse-norm upper bound, equality counterexamples for strict `<`
 in line 942, explicit `O(dv)` bounds `‖X⁻¹‖ ≤ (12/7) dv` and `‖X₁⁻¹‖ ≤ √(12/5) dv`, and
-Schur's-test bound `\label{eq:normy}` for `Y` from Section 4 of `arXiv:2209.02873v1`.
+Schur's-test bound Eq. (59) for `Y` from Section 4 of `arXiv:2209.02873v1`.
 
 ## Main declarations (in `Papers.arxiv_2209_02873`)
 
@@ -48,13 +49,13 @@ Schur's-test bound `\label{eq:normy}` for `Y` from Section 4 of `arXiv:2209.0287
 ## Source correspondence
 
 * `revision_1.tex` (`arXiv:2209.02873v1`), Section 4:
-  - `\label{eq:xinvnorm}` -> `l2_opNorm_inv_compactMatX_eq_inv_sqrt_minEigenvalue`
-  - `\label{eq:normx}` -> `l2_opNorm_inv_compactMatX_le_of_pos_le_rowDomMargin`
-  - `\label{eq:normy}` -> `l2_opNorm_compactMatY_le_of_row_col_bounds`
+  - Eq. (55) -> `l2_opNorm_inv_compactMatX_eq_inv_sqrt_minEigenvalue`
+  - Eq. (56) -> `l2_opNorm_inv_compactMatX_le_of_pos_le_rowDomMargin`
+  - Eq. (59) -> `l2_opNorm_compactMatY_le_of_row_col_bounds`
 
 ## Formalization Notes
 
-* `\label{eq:normx}` (line 942) prints strict `<`, whereas equality holds both at `N = 2`
+* Eq. (56) (line 942) prints strict `<`, whereas equality holds both at `N = 2`
   (`eq_normx_equality_benchmark_two`) and at `N = 3` for pure diffusion
   (`eq_normx_equality_pure_diffusion_three`).
 -/
@@ -65,7 +66,7 @@ namespace Papers.arxiv_2209_02873
 
 open scoped BigOperators Matrix Matrix.Norms.L2Operator
 
-/-! ### 1. Spectral Norm of `X⁻¹`, Gershgorin Lower Bound, and `\label{eq:normx}` -/
+/-! ### 1. Spectral Norm of `X⁻¹`, Gershgorin Lower Bound, and Eq. (56) -/
 
 section InverseNormAndGershgorin
 

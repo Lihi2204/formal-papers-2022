@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaskaran Singh Grover, Changliu Liu, Katia
    Sycara, "Control Barrier Functions-based Semi-Definite Programs (CBF-SDPs): Robust Safe
-   Control For Dynamic Systems with Relative Degree Two Safety Indices", arXiv:2208.12252,
+   Control For Dynamic Systems with Relative Degree Two Safety Indices", arXiv:2208.12252v1,
    https://arxiv.org/abs/2208.12252. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -83,26 +83,29 @@ coefficients, smoothness bridges, and second-order scalar comparison forward-inv
 
 ## Source correspondence
 
-* Section 1 (`\label{sheepdynamics}`, lines 71–80): `humanVelocity`,
-  `IsCoupledTrajectoryOn`.
-* Subsection 1.1 (`main.tex`, line 111): `safeSet`.
-* Subsection 1.1 (`main.tex`, lines 114–122): `barrierW`, `barrierV`, `barrierFirstDeriv`,
-  `barrierFirstDeriv_eq_inner_gradient`, `hasDerivAt_barrier_comp`,
+* Section 1 (eqs. (1)–(2), `main.tex`, lines 71–80): `humanVelocity`, `IsCoupledTrajectoryOn`.
+* Subsection 1.1 (eq. (3), `main.tex`, line 111): `safeSet`.
+* Subsection 1.1 (eqs. (4)–(5), `main.tex`, lines 114–122): `barrierW`, `barrierV`,
+  `barrierFirstDeriv`, `barrierFirstDeriv_eq_inner_gradient`, `hasDerivAt_barrier_comp`,
   `hasDerivWithinAt_barrier_comp`.
-* Subsection 1.1 (`\label{cdhfg}`, lines 123–155): `jacobianWA`, `jacobianWR`, `gradVA`, `gradVR`,
-  `cbfMatC`, `cbfVecD`, `cbfMatH`, `cbfVecF`, `cbfScalarG`, `barrierSecondDeriv`,
+* Subsection 1.1 (eqs. (6)–(9), `main.tex`, lines 123–155): `jacobianWA`, `jacobianWR`, `gradVA`,
+  `gradVR`, `cbfMatC`, `cbfVecD`, `cbfMatH`, `cbfVecF`, `cbfScalarG`, `barrierSecondDeriv`,
   `hasDerivAt_barrierFirstDeriv_comp`, `hasDerivWithinAt_barrierFirstDeriv_comp`,
   `cbfSecondOrderIneq_iff_affine_ineq`.
 * Subsection 1.1 (`main.tex`, line 136): `secondOrder_barrier_nonneg_of_real_roots`,
-  `secondOrder_barrier_nonneg_of_discriminant`,
-  `mem_safeSet_of_coupledTrajectory_affine_ineq`,
+  `secondOrder_barrier_nonneg_of_discriminant`, `mem_safeSet_of_coupledTrajectory_affine_ineq`,
   `mem_safeSet_of_coupledTrajectory_affine_ineq_roots`.
 
 ## Formalization Notes
 
-None in the scope of this module (`cbfMatH` is formalized verbatim as
-$\frac{\partial \boldsymbol{w}}{\partial \boldsymbol{x}_A}\boldsymbol{G}(\boldsymbol{x}_A,
-\boldsymbol{x}_R)$ without assuming matrix symmetry).
+* `cbfMatH` is formalized verbatim as $\frac{\partial \boldsymbol{w}}{\partial \boldsymbol{x}_A}
+  \boldsymbol{G}(\boldsymbol{x}_A, \boldsymbol{x}_R)$ without assuming matrix symmetry.
+* For "suitably chosen constants $\alpha, \beta$" in `main.tex` (Subsection 1.1, line 136),
+  `secondOrder_barrier_nonneg_of_discriminant` and `mem_safeSet_of_coupledTrajectory_affine_ineq`
+  explicitly state the real-root condition `4 * β ≤ α ^ 2` and initial barrier-rate inequality
+  `0 ≤ ḣ(0) + ((α - √(α ^ 2 - 4 * β)) / 2) * h(0)` (while
+  `secondOrder_barrier_nonneg_of_real_roots` and
+  `mem_safeSet_of_coupledTrajectory_affine_ineq_roots` handle arbitrary factored real roots).
 -/
 
 public section

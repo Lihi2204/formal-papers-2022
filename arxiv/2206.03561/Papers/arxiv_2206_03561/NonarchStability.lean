@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2206_03561.Defs
-public import Mathlib.NumberTheory.Padics.PadicNumbers
+public import Mathlib.Analysis.Normed.Field.Ultra
 
 import Mathlib.Analysis.Normed.Group.Completeness
 import Mathlib.Tactic.FieldSimp
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Stability of the Generalized Reciprocal Equation in Non-Archimedean Fields
 
 This module formalizes the core non-Archimedean generalized Hyers–Ulam stability theorem
-(Section 4, `Theorem \ref{theo2}`) of Idir Sadani, *"Stability of a new generalized reciprocal type
+(Section 4, Theorem 3) of Idir Sadani, *"Stability of a new generalized reciprocal type
 functional equation"* (`arXiv:2206.03561`), together with its forward-iteration counterpart,
 uniqueness among nowhere-vanishing solutions, and reusable ultrametric iteration helpers.
 
@@ -33,7 +33,7 @@ uniqueness among nowhere-vanishing solutions, and reusable ultrametric iteration
   diagonal evaluation $\Lambda_f(x, x) = f(3x) - 3^{-2} f(x)$ for $l = 2$.
 - `Papers.arxiv_2206_03561.nonarch_stability_general_two`,
   `Papers.arxiv_2206_03561.nonarch_stability_general`:
-  backward-iteration non-Archimedean generalized Hyers–Ulam stability (`Theorem \ref{theo2}`) for
+  backward-iteration non-Archimedean generalized Hyers–Ulam stability (Theorem 3) for
   $l = 2$ and general $l \ge 1$ on the genuine well-defined domain of $\Lambda(x, y)$,
   establishing the explicit limit formula $g(x) = \lim_{m \to \infty} 3^{-lm} f(3^{-m} x)$,
   `IsReciprocalEqNonarch`, scaling compatibility, both the sharp exponent-$k$ supremum bound and
@@ -59,7 +59,7 @@ formalized in `Papers.arxiv_2206_03561.NonarchExamples`.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2206.03561`), Section 4:
-  - `Theorem \ref{theo2}` (lines 288–298): `nonarch_stability_general_two`,
+  - Theorem 3 (lines 288–298): `nonarch_stability_general_two`,
     `nonarch_stability_general`, `nonarch_stability_unique_of_ne_zero`,
     `nonarch_stability_unique_of_ne_zero_two`, `nonarch_stability_forward_two`,
     `nonarch_stability_forward`.

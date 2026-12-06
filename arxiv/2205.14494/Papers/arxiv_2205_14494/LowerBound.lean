@@ -48,25 +48,25 @@ independent balls according to a finite categorical distribution `p`:
 
 ## Source correspondence
 
-Formalizes Section 3 (`\label{sec:lower}`, lines 257–367) of `arXiv:2205.14494`
+Formalizes Section 3 (lines 257–367) of `arXiv:2205.14494`
 (`max-loaded-bin_fin.tex`):
 
-* Fact (`\label{fact:binom-rewrite}`, lines 269–282):
+* Fact 1 (lines 269–282):
   `Papers.«arxiv-2205.14494».binomial_real_Iic_eq_neg_binom_sum`.
-* Lemma (`\label{lemma:lower-case-2}`, lines 284–317):
+* Lemma 1 (lines 284–317):
   `Papers.«arxiv-2205.14494».twoBinLoadNormSimplex`,
   `Papers.«arxiv-2205.14494».binLoad_twoBinLoadNormSimplex_le_maxLoad`,
   `Papers.«arxiv-2205.14494».binomial_loadNorm_le_maxLoad_finTwo`.
-* Lemma (`\label{lemma:modify-step}`, lines 325–352):
+* Lemma 2 (lines 325–352):
   `Papers.«arxiv-2205.14494».modifySimplexAt`,
   `Papers.«arxiv-2205.14494».measureReal_maxLoadFrom_lt_le_modifySimplexAt`.
-* Proposition (`\label{prop:lower-bound}`, lines 262–264, 355–366):
+* Proposition 2 (lines 262–264, 355–366):
   `Papers.«arxiv-2205.14494».prop_lower_bound`,
   `Papers.«arxiv-2205.14494».prop_lower_bound_canonicalBallsMeasure`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -267,13 +267,13 @@ theorem twoBinLoadNormSimplex_weights_one (p : Convexity.StdSimplex ℝ≥0 (Fin
 /-- Real value of bin `0` weight under `twoBinLoadNormSimplex p k hk`. -/
 theorem coe_twoBinLoadNormSimplex_weights_zero (p : Convexity.StdSimplex ℝ≥0 (Fin 2)) (k : ℝ)
     (hk : 1 ≤ k) :
-    ((twoBinLoadNormSimplex p k hk).weights 0 : ℝ) = 1 - loadNorm p k :=
+    ((twoBinLoadNormSimplex p k hk).weights 0 : ℝ) = 1 - loadNorm p k := by
   rfl
 
 /-- Real value of bin `1` weight under `twoBinLoadNormSimplex p k hk`. -/
 theorem coe_twoBinLoadNormSimplex_weights_one (p : Convexity.StdSimplex ℝ≥0 (Fin 2)) (k : ℝ)
     (hk : 1 ≤ k) :
-    ((twoBinLoadNormSimplex p k hk).weights 1 : ℝ) = loadNorm p k :=
+    ((twoBinLoadNormSimplex p k hk).weights 1 : ℝ) = loadNorm p k := by
   rfl
 
 /-- General coordinate formula for `twoBinLoadNormSimplex`. -/

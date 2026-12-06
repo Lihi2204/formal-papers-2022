@@ -11,31 +11,32 @@ module
 -/
 
 public import Papers.arxiv_2209_01468.MGFAndPrivacy
-public import Papers.arxiv_2209_01468.UtilityAndNecessary
 
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Papers.arxiv_2209_01468.UtilityAndNecessary
 
 /-!
 # Discrete Inverse-Scale Distributions for the Randomized DP Laplace Mechanism
 
-This module formalizes Section 4.4.1 of Meisam Mohammady, *Randomized Privacy Budget Differential
-Privacy* (`arXiv:2209.01468v1`, `main.tex`, lines 486–536):
+This module formalizes Section 4.5.1 (`Discrete Probability Distributions`) of Meisam Mohammady,
+*Randomized Privacy Budget Differential Privacy* (`arXiv:2209.01468v1`, `main.tex`, lines 486–536):
 
-1. **Degenerate (Dirac) inverse-scale distribution** (`Theorem 4.7`, `\label{degenerateDP}`):
+1. **Degenerate (Dirac) inverse-scale distribution** (Theorem 4.7, `main.tex:514–517`):
    `degenerateInvScaleMeasure`, `mgf_degenerateInvScaleMeasure`,
    `randLaplacePrivacyParam_degenerate`, `randLaplaceMechanism_degenerate_eq`,
    `degenerate_randLaplace_isPureDP`, and `degenerate_necessary_condition_eq`.
-2. **Bernoulli two-point inverse-scale distribution** (`Theorem 4.8`, `\label{bernoulidp}`):
+2. **Bernoulli two-point inverse-scale distribution** (Theorem 4.8, `main.tex:531–534`):
    `bernoulliInvScaleMeasure`, `mgf_bernoulliInvScaleMeasure`,
    `deriv_mgf_bernoulliInvScaleMeasure`, `randLaplacePrivacyParam_bernoulli`,
    `bernoulli_randLaplace_isPureDP`, `bernoulli_randLaplace_isPureDP_max`,
    `bernoulli_privacyRatio_sub_mgf_eq`, `randLaplacePrivacyParam_bernoulli_le_log_mgf`,
-   `bernoulli_randLaplace_isPureDP_log_mgf`, and `bernoulli_log_mgf_dp_counterexample`.
+   `bernoulli_randLaplace_isPureDP_log_mgf`, `bernoulli_log_mgf_dp_counterexample`, and
+   `bernoulli_log_mgf_dp_nonvacuous`.
 
 ## Formalization notes
 
-In `main.tex` (`arXiv:2209.01468v1`), Theorem 4.8
-(`\label{bernoulidp}`, line 533) states that the Bernoulli inverse-scale Randomized DP Laplace
+In `main.tex` (`arXiv:2209.01468v1`), Theorem 4.8 (`main.tex:531–534`) states that the Bernoulli
+inverse-scale Randomized DP Laplace
 mechanism satisfies $\ln[p e^{\Delta q / b_0} + (1 - p) e^{\Delta q / b_1}]$-DP unconditionally.
 By Theorem 4.3, its exact pure-DP budget is
 $\ln[(p b_0^{-1} + (1 - p) b_1^{-1}) /
@@ -44,11 +45,12 @@ $\ln[(p b_0^{-1} + (1 - p) b_1^{-1}) /
 $\ln[p e^{\Delta q / b_0} + (1 - p) e^{\Delta q / b_1}]$ if and only if
 $b_0^{-1}(e^{\Delta q (b_1^{-1} - b_0^{-1})} - 1) +
   b_1^{-1}(e^{\Delta q (b_0^{-1} - b_1^{-1})} - 1) \ge 0$
-when $0 < p < 1$ (`bernoulli_randLaplace_isPureDP_log_mgf`), and fails at $b_0 = 1$,
-$b_1 = 10/11$, $p = 1/2$, $\Delta q = 1/2$ (`bernoulli_log_mgf_dp_counterexample`).
+when $0 < p < 1$ (`bernoulli_randLaplace_isPureDP_log_mgf`, non-vacuous at $b_0 = 1$,
+$b_1 = 1/2$, $p = 1/2$, $\Delta q = 2$ via `bernoulli_log_mgf_dp_nonvacuous`), and fails at
+$b_0 = 1$, $b_1 = 10/11$, $p = 1/2$, $\Delta q = 1/2$ (`bernoulli_log_mgf_dp_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory InformationTheory
 open scoped ENNReal
@@ -61,7 +63,7 @@ section DegenerateDistribution
 
 /-- Degenerate inverse-scale distribution $\delta_{b_0^{-1}}$ concentrating unit mass at
 $1 / b_0$. -/
-noncomputable def degenerateInvScaleMeasure (b₀ : ℝ) : Measure ℝ :=
+@[expose] noncomputable def degenerateInvScaleMeasure (b₀ : ℝ) : Measure ℝ :=
   Measure.dirac b₀⁻¹
 
 /-- Unfolding formula for `degenerateInvScaleMeasure`. -/
@@ -74,7 +76,7 @@ lemma degenerateInvScaleMeasure_apply (b₀ : ℝ) :
     degenerateInvScaleMeasure b₀ = Measure.dirac b₀⁻¹ := rfl
 
 /-- `degenerateInvScaleMeasure b₀` is a probability measure. -/
-instance isProbabilityMeasure_degenerateInvScaleMeasure (b₀ : ℝ) :
+scoped instance isProbabilityMeasure_degenerateInvScaleMeasure (b₀ : ℝ) :
     IsProbabilityMeasure (degenerateInvScaleMeasure b₀) := by
   rw [degenerateInvScaleMeasure_def]
   infer_instance
@@ -132,7 +134,7 @@ theorem degenerate_randLaplace_isPureDP {D : Type*} {Adj : D → D → Prop} {q 
     simp [integrableExpSet, integrable_dirac]
   rw [← randLaplacePrivacyParam_degenerate hb₀]
   exact randLaplaceMechanism_isPureDP (ae_pos_degenerateInvScaleMeasure hb₀) hΔq
-    (by rw [hint_univ]; simp) (by rw [hint_univ]; simp) hq
+    (by rw [hint_univ]; simp) hq
 
 /-- Equality in the necessary condition for $\nu = \delta_{1/b_0}$ ($b_0 > 0$):
 $\mathbb{E}[u] / M'_{\delta_{1/b_0}}(-\Delta q) = M_{\delta_{1/b_0}}(\Delta q)$, confirming that
@@ -162,7 +164,7 @@ section BernoulliDistribution
 
 /-- Bernoulli inverse-scale distribution $p\,\delta_{b_0^{-1}} + (1 - p)\,\delta_{b_1^{-1}}$
 assigning probability $p$ to $1 / b_0$ and probability $1 - p$ to $1 / b_1$. -/
-noncomputable def bernoulliInvScaleMeasure (b₀ b₁ p : ℝ) : Measure ℝ :=
+@[expose] noncomputable def bernoulliInvScaleMeasure (b₀ b₁ p : ℝ) : Measure ℝ :=
   ENNReal.ofReal p • Measure.dirac b₀⁻¹ + ENNReal.ofReal (1 - p) • Measure.dirac b₁⁻¹
 
 /-- Unfolding formula for `bernoulliInvScaleMeasure`. -/
@@ -276,7 +278,7 @@ theorem bernoulli_randLaplace_isPureDP {D : Type*} {Adj : D → D → Prop} {q :
     isProbabilityMeasure_bernoulliInvScaleMeasure hp0 hp1
   have hint := integrableExpSet_bernoulliInvScaleMeasure b₀ b₁ p
   exact randLaplaceMechanism_isPureDP (ae_pos_bernoulliInvScaleMeasure hb₀ hb₁) hΔq
-    (by rw [hint]; simp) (by rw [hint]; simp) hq
+    (by rw [hint]; simp) hq
 
 private lemma bernoulli_num_den_pos {b₀ b₁ p Δq : ℝ}
     (hb₀ : 0 < b₀) (hb₁ : 0 < b₁) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -532,6 +534,40 @@ theorem bernoulli_log_mgf_dp_counterexample :
   rw [h_lhs_eq, h_rhs_eq] at h_scaled
   linarith [mul_lt_mul_of_pos_left hC_mul
     (by positivity : 0 < (1 / 2 : ℝ) * volume.real (Set.Ioo (-r) r))]
+
+/-- Non-vacuity witness for `bernoulli_randLaplace_isPureDP_log_mgf` in the non-degenerate
+regime ($b_0 = 1$, $b_1 = 1/2$, $p = 1/2$, $\Delta q = 2$): the cross-term condition holds
+strictly, so the log-MGF DP bound applies on `Fin 2 → Bool`. -/
+theorem bernoulli_log_mgf_dp_nonvacuous :
+    let b₀ : ℝ := 1
+    let b₁ : ℝ := 1 / 2
+    let p : ℝ := 1 / 2
+    let Δq : ℝ := 2
+    let q : (Fin 2 → Bool) → ℝ := fun d ↦ if d 0 then 0 else Δq
+    (0 < b₀⁻¹ * (Real.exp (Δq * (b₁⁻¹ - b₀⁻¹)) - 1) +
+      b₁⁻¹ * (Real.exp (Δq * (b₀⁻¹ - b₁⁻¹)) - 1)) ∧
+      IsMechanismPureDP AdjacentDatasets
+        (randLaplaceMechanism q (bernoulliInvScaleMeasure b₀ b₁ p))
+        (Real.log (p * Real.exp (Δq / b₀) + (1 - p) * Real.exp (Δq / b₁))) := by
+  intro b₀ b₁ p Δq q
+  have hexp2 : (7 : ℝ) < Real.exp 2 := by
+    have hpow : (2.7 : ℝ) ^ (2 : ℕ) < (Real.exp 1) ^ (2 : ℕ) :=
+      pow_lt_pow_left₀ (lt_trans (by norm_num) Real.exp_one_gt_d9) (by norm_num) (by norm_num)
+    rw [← Real.exp_nat_mul] at hpow
+    norm_num at hpow
+    linarith
+  have hexp_neg2 : 0 < Real.exp (-2 : ℝ) := Real.exp_pos _
+  have hcross : 0 < b₀⁻¹ * (Real.exp (Δq * (b₁⁻¹ - b₀⁻¹)) - 1) +
+      b₁⁻¹ * (Real.exp (Δq * (b₀⁻¹ - b₁⁻¹)) - 1) := by
+    rw [show Δq * (b₁⁻¹ - b₀⁻¹) = 2 by norm_num [b₀, b₁, Δq],
+      show Δq * (b₀⁻¹ - b₁⁻¹) = -2 by norm_num [b₀, b₁, Δq],
+      show b₀⁻¹ = 1 by norm_num [b₀], show b₁⁻¹ = 2 by norm_num [b₁]]
+    linarith
+  refine ⟨hcross, bernoulli_randLaplace_isPureDP_log_mgf (by norm_num [b₀]) (by norm_num [b₁])
+    (by norm_num [p]) (by norm_num [p]) (by norm_num [Δq]) ?_ hcross.le⟩
+  intro d d' _
+  dsimp [q, Δq]
+  cases d 0 <;> cases d' 0 <;> norm_num
 
 end BernoulliDistribution
 

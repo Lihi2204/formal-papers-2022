@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Magnus Hellstrøm-Finnsen, "Hochschild
-   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401,
+   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401v1,
    https://arxiv.org/abs/2201.09401, DOI: https://doi.org/10.1007/s41980-020-00443-0. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,69 +18,69 @@ public import Papers.arxiv_2201_09401.HochschildCosimplicial
 /-!
 # Comparison of the Hochschild Cosimplicial Object and Cochain Complex
 
-Formalization of Theorem `\label{def:comp1}` (`lines 1709–1722`) of Magnus Hellstrøm-Finnsen,
-*Hochschild Cohomology, Monoid Objects and Monoidal Categories* (`arXiv:2201.09401`,
+Formalization of Theorem 3.8 (`lines 1709–1722`) of Magnus Hellstrøm-Finnsen,
+*Hochschild Cohomology, Monoid Objects and Monoidal Categories* (`arXiv:2201.09401v1`,
 `hochschild_bims_jul_rev_submission.tex`), built on top of
 `HochschildCochainComplex.lean` and `HochschildCosimplicial.lean`.
 
-All declarations reside in `namespace Papers.«arxiv-2201.09401»`.
+All declarations reside in `namespace Papers.arxiv_2201_09401`.
 
 ## Main declarations
 
 - **Coface and differential comparison (`lines 1709–1720`)**:
-  - `Papers.«arxiv-2201.09401».hochschildCosimplicialCoface_eq_hochschildCoface`: identification of
+  - `Papers.arxiv_2201_09401.hochschildCosimplicialCoface_eq_hochschildCoface`: identification of
     the cosimplicial cofaces `hochschildCosimplicialCoface` with `hochschildCoface`.
-  - `Papers.«arxiv-2201.09401».alternatingCofaceMapComplex_hochschildCosimplicialObject_d_eq_sum`,
-    `Papers.«arxiv-2201.09401».alternatingCofaceMapComplex_hochschildCosimplicialObject_d_zero`,
-    `Papers.«arxiv-2201.09401».alternatingCofaceMapComplex_hochschildCosimplicialObject_d`:
+  - `Papers.arxiv_2201_09401.alternatingCofaceMapComplex_hochschildCosimplicialObject_d_eq_sum`,
+    `Papers.arxiv_2201_09401.alternatingCofaceMapComplex_hochschildCosimplicialObject_d_zero`,
+    `Papers.arxiv_2201_09401.alternatingCofaceMapComplex_hochschildCosimplicialObject_d`:
     identification of the differentials of the alternating coface map complex of
     `hochschildCosimplicialObject` with `hochschildNatDiff` and the explicit degree-`0` and
     degree-`n` alternating-sum formulas.
-  - `Papers.«arxiv-2201.09401».hochschildAlternatingNatIso`: explicit isomorphism of `ℕ`-indexed
+  - `Papers.arxiv_2201_09401.hochschildAlternatingNatIso`: explicit isomorphism of `ℕ`-indexed
     cochain complexes between the alternating coface map complex of `hochschildCosimplicialObject`
     and `hochschildNatCochainComplex`.
-- **Zero-extension to `ℤ` and comparison theorem (`\label{def:comp1}`, `lines 1711–1722`)**:
-  - `Papers.«arxiv-2201.09401».hochschildCosimplicialComplex`: extension of the alternating coface
+- **Zero-extension to `ℤ` and comparison theorem (Theorem 3.8, `lines 1711–1722`)**:
+  - `Papers.arxiv_2201_09401.hochschildCosimplicialComplex`: extension of the alternating coface
     map complex of `hochschildCosimplicialObject` by `0` in negative degrees via
     `ComplexShape.embeddingUpNat`.
-  - `Papers.«arxiv-2201.09401».isZero_hochschildCosimplicialComplex_X_of_neg`,
-    `Papers.«arxiv-2201.09401».hochschildCosimplicialComplex_d_of_neg`,
-    `Papers.«arxiv-2201.09401».hochschildCosimplicialComplex_d_zero`,
-    `Papers.«arxiv-2201.09401».hochschildCosimplicialComplex_d_ofNat`: explicit piecewise formulas
+  - `Papers.arxiv_2201_09401.isZero_hochschildCosimplicialComplex_X_of_neg`,
+    `Papers.arxiv_2201_09401.hochschildCosimplicialComplex_d_of_neg`,
+    `Papers.arxiv_2201_09401.hochschildCosimplicialComplex_d_zero`,
+    `Papers.arxiv_2201_09401.hochschildCosimplicialComplex_d_ofNat`: explicit piecewise formulas
     for objects and differentials on `hochschildCosimplicialComplex`.
-  - `Papers.«arxiv-2201.09401».hochschildCosimplicialComplexIso`: canonical isomorphism
+  - `Papers.arxiv_2201_09401.hochschildCosimplicialComplexIso`: canonical isomorphism
     `hochschildCosimplicialComplex M X ≅ hochschildCochainComplex M X`.
-  - `Papers.«arxiv-2201.09401».hochschildCosimplicialComplexNatIso`: naturality of the comparison
+  - `Papers.arxiv_2201_09401.hochschildCosimplicialComplexNatIso`: naturality of the comparison
     isomorphism in `X : Bimod M M`.
-  - `Papers.«arxiv-2201.09401».hochschildCosimplicialCohomologyIso`,
-    `Papers.«arxiv-2201.09401».hochschildCosimplicialCohomologyNatIso`,
-    `Papers.«arxiv-2201.09401».hochschildAlternatingNatHomologyIso`,
-    `Papers.«arxiv-2201.09401».isZero_hochschildCosimplicialComplex_homology_of_neg`: induced
+  - `Papers.arxiv_2201_09401.hochschildCosimplicialCohomologyIso`,
+    `Papers.arxiv_2201_09401.hochschildCosimplicialCohomologyNatIso`,
+    `Papers.arxiv_2201_09401.hochschildAlternatingNatHomologyIso`,
+    `Papers.arxiv_2201_09401.isZero_hochschildCosimplicialComplex_homology_of_neg`: induced
     isomorphisms on cohomology groups, naturality, and negative-degree vanishing.
 - **Non-degenerate `ModuleCat ℤ` witness**:
-  - `Papers.«arxiv-2201.09401».matrixTwoInt_comparison_witness`: transport of nontriviality in
+  - `Papers.arxiv_2201_09401.matrixTwoInt_comparison_witness`: transport of nontriviality in
     degree `0` on `Matrix (Fin 2) (Fin 2) ℤ` across the comparison isomorphism.
 
 ## Source correspondence
 
 - `hochschild_bims_jul_rev_submission.tex`, Section 3:
-  - Comparison theorem (`\label{def:comp1}`, `lines 1709–1722`):
-    `Papers.«arxiv-2201.09401».hochschildCosimplicialCoface_eq_hochschildCoface`,
-    `Papers.«arxiv-2201.09401».alternatingCofaceMapComplex_hochschildCosimplicialObject_d_zero`,
-    `Papers.«arxiv-2201.09401».alternatingCofaceMapComplex_hochschildCosimplicialObject_d`,
-    `Papers.«arxiv-2201.09401».hochschildAlternatingNatIso`,
-    `Papers.«arxiv-2201.09401».hochschildCosimplicialComplex`,
-    `Papers.«arxiv-2201.09401».isZero_hochschildCosimplicialComplex_X_of_neg`,
-    `Papers.«arxiv-2201.09401».hochschildCosimplicialComplex_d_of_neg`,
-    `Papers.«arxiv-2201.09401».hochschildCosimplicialComplex_d_zero`,
-    `Papers.«arxiv-2201.09401».hochschildCosimplicialComplex_d_ofNat`,
-    `Papers.«arxiv-2201.09401».hochschildCosimplicialComplexIso`,
-    `Papers.«arxiv-2201.09401».hochschildCosimplicialComplexNatIso`,
-    `Papers.«arxiv-2201.09401».hochschildCosimplicialCohomologyIso`, and
-    `Papers.«arxiv-2201.09401».hochschildAlternatingNatHomologyIso`.
+  - Comparison theorem (Theorem 3.8, `lines 1709–1722`):
+    `Papers.arxiv_2201_09401.hochschildCosimplicialCoface_eq_hochschildCoface`,
+    `Papers.arxiv_2201_09401.alternatingCofaceMapComplex_hochschildCosimplicialObject_d_zero`,
+    `Papers.arxiv_2201_09401.alternatingCofaceMapComplex_hochschildCosimplicialObject_d`,
+    `Papers.arxiv_2201_09401.hochschildAlternatingNatIso`,
+    `Papers.arxiv_2201_09401.hochschildCosimplicialComplex`,
+    `Papers.arxiv_2201_09401.isZero_hochschildCosimplicialComplex_X_of_neg`,
+    `Papers.arxiv_2201_09401.hochschildCosimplicialComplex_d_of_neg`,
+    `Papers.arxiv_2201_09401.hochschildCosimplicialComplex_d_zero`,
+    `Papers.arxiv_2201_09401.hochschildCosimplicialComplex_d_ofNat`,
+    `Papers.arxiv_2201_09401.hochschildCosimplicialComplexIso`,
+    `Papers.arxiv_2201_09401.hochschildCosimplicialComplexNatIso`,
+    `Papers.arxiv_2201_09401.hochschildCosimplicialCohomologyIso`, and
+    `Papers.arxiv_2201_09401.hochschildAlternatingNatHomologyIso`.
 -/
 
-@[expose] public section
+public section
 
 universe v u
 
@@ -191,6 +191,7 @@ theorem alternatingCofaceMapComplex_hochschildCosimplicialObject_d
 
 /-- Explicit isomorphism of `ℕ`-indexed cochain complexes between the alternating coface map
 complex of `hochschildCosimplicialObject M X` and `hochschildNatCochainComplex M X`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildAlternatingNatIso (M : Mon C) (X : Bimod M M) :
     (AlgebraicTopology.alternatingCofaceMapComplex AddCommGrpCat.{v}).obj
         (hochschildCosimplicialObject M X) ≅
@@ -228,8 +229,9 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
   [MonoidalPreadditive C]
 
 /-- The `ℤ`-indexed cochain complex obtained by extending the alternating coface map complex of
-`hochschildCosimplicialObject M X` by `0` in negative degrees (`\label{def:comp1}`,
+`hochschildCosimplicialObject M X` by `0` in negative degrees (Theorem 3.8,
 `lines 1712–1720`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCosimplicialComplex (M : Mon C) (X : Bimod M M) :
     CochainComplex AddCommGrpCat.{v} ℤ :=
   ((AlgebraicTopology.alternatingCofaceMapComplex AddCommGrpCat.{v}).obj
@@ -286,9 +288,10 @@ theorem hochschildCosimplicialComplex_d_ofNat (M : Mon C) (X : Bimod M M) (n : �
   refine congrArg (_ ≫ ·) (congrArg (· ≫ _) ?_)
   exact alternatingCofaceMapComplex_hochschildCosimplicialObject_d_eq_sum M X n
 
-/-- Comparison isomorphism (`\label{def:comp1}`, `lines 1709–1722`) identifying the extended
+/-- Comparison isomorphism (Theorem 3.8, `lines 1709–1722`) identifying the extended
 alternating coface map complex of `hochschildCosimplicialObject M X` with
 `hochschildCochainComplex M X`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCosimplicialComplexIso (M : Mon C) (X : Bimod M M) :
     hochschildCosimplicialComplex M X ≅ hochschildCochainComplex M X :=
   ((ComplexShape.embeddingUpNat.extendFunctor AddCommGrpCat.{v}).mapIso
@@ -367,7 +370,8 @@ theorem hochschildCosimplicialComplexIso_inv_f_of_neg (M : Mon C) (X : Bimod M M
     (hochschildCosimplicialComplexIso M X).inv.f i = 0 :=
   (isZero_hochschildCosimplicialComplex_X_of_neg M X hi).eq_of_tgt _ _
 
-/-- Naturality of the comparison isomorphism `\label{def:comp1}` in the bimodule `X : Bimod M M`. -/
+/-- Naturality of the comparison isomorphism Theorem 3.8 in the bimodule `X : Bimod M M`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCosimplicialComplexNatIso (M : Mon C) :
     hochschildCosimplicialFunctor M ⋙
         AlgebraicTopology.alternatingCofaceMapComplex AddCommGrpCat.{v} ⋙
@@ -420,12 +424,15 @@ theorem isZero_hochschildCosimplicialComplex_homology_of_neg (M : Mon C) (X : Bi
     (isZero_hochschildCosimplicialComplex_X_of_neg M X hi)).isZero_homology
 
 /-- Isomorphism on degree-`k` cohomology (`k : ℤ`) induced by `hochschildCosimplicialComplexIso`
-(`\label{def:comp1}`). -/
-noncomputable def hochschildCosimplicialCohomologyIso (M : Mon C) (X : Bimod M M) (k : ℤ) :
+(Theorem 3.8). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def hochschildCosimplicialCohomologyIso (M : Mon C) (X : Bimod M M)
+    (k : ℤ) :
     (hochschildCosimplicialComplex M X).homology k ≅ hochschildCohomology M X k :=
   HomologicalComplex.homologyMapIso (hochschildCosimplicialComplexIso M X) k
 
 /-- Naturality of `hochschildCosimplicialCohomologyIso` in `X : Bimod M M`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCosimplicialCohomologyNatIso (M : Mon C) (k : ℤ) :
     hochschildCosimplicialFunctor M ⋙
         AlgebraicTopology.alternatingCofaceMapComplex AddCommGrpCat.{v} ⋙
@@ -450,6 +457,7 @@ theorem hochschildCosimplicialCohomologyNatIso_inv_app (M : Mon C) (k : ℤ) (X 
 /-- Isomorphism between the degree-`n` cohomology of the `ℕ`-indexed alternating coface map
 complex of `hochschildCosimplicialObject M X` and `hochschildCohomology M X n`, via
 `HomologicalComplex.extendHomologyIso`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hochschildAlternatingNatHomologyIso (M : Mon C) (X : Bimod M M) (n : ℕ) :
     ((AlgebraicTopology.alternatingCofaceMapComplex AddCommGrpCat.{v}).obj
         (hochschildCosimplicialObject M X)).homology n ≅

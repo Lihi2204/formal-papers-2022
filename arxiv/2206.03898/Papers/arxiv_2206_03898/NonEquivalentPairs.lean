@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simona Boyadzhiyska, Dennis Clemens,
    Pranshu Gupta, Jonathan Rollin, "Ramsey Equivalence for Asymmetric Pairs of Graphs",
-   arXiv:2206.03898, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
+   arXiv:2206.03898v1, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,23 +25,22 @@ import Papers.arxiv_2206_03898.WovenCaterpillar
 /-!
 # Bundled Non-Equivalence Theorem and Path Characterization
 
-This module bundles Theorem 1.7 (`\label{thm:non-equivalentpairs}`) and formalizes the exact path
-Ramsey equivalence dichotomy (`paper.tex:260`) of Simona Boyadzhiyska, Dennis Clemens, Pranshu
-Gupta, and Jonathan Rollin, *Ramsey equivalence for asymmetric pairs of graphs*
-(`arXiv:2206.03898`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms.
+This module bundles Theorem 1.7 and formalizes the exact path Ramsey equivalence dichotomy
+(`paper.tex:260`) of Simona Boyadzhiyska, Dennis Clemens, Pranshu Gupta, and Jonathan Rollin,
+*Ramsey equivalence for asymmetric pairs of graphs* (`arXiv:2206.03898v1`,
+DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03898».thm_nonEquivalentPairs`: Theorem 1.7
-  (`\label{thm:non-equivalentpairs}`), bundling parts (a) `thm_diameterTrees`, (b) the sharp
-  repaired `thm_noExternalCycle`, and (c) `thm_connectedG`.
-- `Papers.«arxiv-2206.03898».path_ramseyEquiv_iff`: characterization of Ramsey equivalence for
+- `Papers.arxiv_2206_03898.thm_nonEquivalentPairs`: Theorem 1.7, bundling parts
+  (a) `thm_diameterTrees`, (b) the sharp repaired `thm_noExternalCycle`, and (c) `thm_connectedG`.
+- `Papers.arxiv_2206_03898.path_ramseyEquiv_iff`: characterization of Ramsey equivalence for
   paths (`paper.tex:260`): for sufficiently large `t` and a path `P` with `m ≥ 2` edges,
   `(P, K_t) ~ (P, K_t · K_2)` if and only if `m = 2 ∨ m = 4`.
 
 ## Source correspondence
 
-- `paper.tex:248-257` (`\label{thm:non-equivalentpairs}`): `thm_nonEquivalentPairs`.
+- `paper.tex:248-257` (Theorem 1.7): `thm_nonEquivalentPairs`.
 - `paper.tex:260`: `path_ramseyEquiv_iff`.
 
 ## Formalization notes
@@ -219,7 +218,7 @@ end PathHelpers
 
 section MainTheorems
 
-/-- **Theorem 1.7** (`\label{thm:non-equivalentpairs}`, `paper.tex:248-257`):
+/-- **Theorem 1.7** (`paper.tex:248-257`):
 Let `T` be a finite tree, `t ≥ 3`, and let `G` and `H` be finite graphs with `(G, H) ≠ (T, K_t)`.
 Then `(T, K_t) ≁ (G, H)` if any of the following holds:
 (a) `G = T`, `T ∈ \mathcal{T}`, and `H` is connected (`thm_diameterTrees`);

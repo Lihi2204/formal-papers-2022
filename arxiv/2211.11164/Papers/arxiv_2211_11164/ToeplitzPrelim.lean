@@ -43,7 +43,7 @@ used directly from `Mathlib` and `PaperLib.LinearAlgebra.Matrix.ToeplitzInversio
 
 ## Source correspondence
 
-- Section 2 (`\label{sec:pre}`, `main_arxiv.tex` lines 152–274):
+- Section 2 (`main_arxiv.tex` lines 152–274):
   - Toeplitz matrix $T = (a_{i-j})_{i,j=1}^n$ and Theorem 2.1: lines 186–236.
   - Corollary 2.2 and its Toeplitz-inversion proof: lines 237–273
     (general ring/field forms in `Matrix.det_smul_one_add_smul_ones`,
@@ -52,14 +52,14 @@ used directly from `Mathlib` and `PaperLib.LinearAlgebra.Matrix.ToeplitzInversio
 
 ## Formalization Notes
 
-- Theorem 2.1 (`\label{thm:Toe}`, `main_arxiv.tex` lines 198–236): transposing Theorem 1 of Lv and
+- Theorem 2.1 (`main_arxiv.tex` lines 198–236): transposing Theorem 1 of Lv and
   Huang (*Appl. Math. Lett.* 20(12), 2007, 1189–1193) from $T = (t_{j-i})$ to $T = (a_{i-j})$
   requires substituting $t_m = a_{-m}$ in the right-hand side vector, giving
   $f = (0, a_{-(n-1)} - a_1, \dots, a_{-1} - a_{n-1})^T$ (`repairedToeplitzRhs`) rather than the
   printed $f = (0, a_{n-1} - a_{-1}, \dots, a_1 - a_{-(n-1)})^T$ (`printedToeplitzRhs`). With
   `printedToeplitzRhs`, part (a) fails at $n = 3$ (`printed_thm_toe_part_a_counterexample`) and
   part (b) fails even for invertible $T$ at $n = 2$ (`printed_thm_toe_part_b_counterexample`).
-- Corollary 2.2(b) (`\label{coro:detinv}`, `main_arxiv.tex` line 242): at $n = 1, a = 0, b = 1$,
+- Corollary 2.2(b) (`main_arxiv.tex` line 242): at $n = 1, a = 0, b = 1$,
   $a I_1 + b J_1 = [1]$ is invertible while $a(a + n b) = 0$ and $(a + n b) I_1 - b J_1 = [0]$
   (`coro_detinv_part_b_counterexample`). The formula holds whenever $a \ne 0$
   (`Matrix.inv_smul_one_add_smul_ones_of_isUnit_of_ne_zero` and

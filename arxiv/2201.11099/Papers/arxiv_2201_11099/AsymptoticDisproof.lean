@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -35,8 +35,8 @@ Formalization of:
 1. **Section 6 Remark** (`Radial_EP_5.tex`, lines 1044–1048): admissible simple-wave initial data
    `(F₀, G₀)` have constant characteristic energy `charEnergy d (G₀ r) (F₀ r)` on `[0, ∞)` and
    cannot vanish at infinity or be compactly supported unless `(F₀, G₀) ≡ (0, 0)`.
-2. **Disproof of asymptotic affinity** (`Theorem \ref{MT}` Part 2, lines 235–238;
-   `Proposition \ref{Pr1}` Part 2, lines 816–818 & 823–824; Section 6, lines 948–951 & 1046–1048):
+2. **Disproof of asymptotic affinity** (Theorem 1 Part 2, lines 235–238;
+   Proposition 1 Part 2, lines 816–818; Section 6, lines 948–951 & 1046–1048):
    for every `d ≥ 2` and every `ε > 0`, there exist `C²` simple-wave initial data `(F₀, G₀)` whose
    `C²`-norm on `[0, ∞)` is strictly less than `ε`, generating a global `C²` solution `(F, G, n, Φ)`
    in the polar, radial cold-plasma, simple-wave, and repulsive Euler–Poisson formulations with
@@ -54,13 +54,12 @@ Formalization of:
 * `contDiffOn_two_of_phaseShift`: `C²([0, ∞) × [0, ∞))` regularity upgrade for phase-shift
   simple-wave solutions when `τ ∈ C²(ℝ)`.
 * `not_proposition1_asymptotic_affine`, `not_mainTheorem_asymptotic_affine`: counterexamples
-  refuting asymptotic affinity in Theorem `\ref{MT}` Part 2 and Proposition `\ref{Pr1}` Part 2.
+  refuting asymptotic affinity in Theorem 1 Part 2 and Proposition 1 Part 2.
 
 ## Source correspondence
 
-Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Theorem `\ref{MT}` Part 2 (lines
-235–238), Proposition `\ref{Pr1}` Part 2 (lines 816–818, 823–824), and Section 6 (lines 948–951,
-1044–1048).
+Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Theorem 1 Part 2 (lines 235–238),
+Proposition 1 Part 2 (lines 816–818), and Section 6 (lines 948–951, 1044–1048).
 
 ## Formalization Notes
 
@@ -385,7 +384,7 @@ theorem contDiffOn_two_of_phaseShift {d : ℕ} (hd : 2 ≤ d) {G_b F_b : ℝ}
   exact ⟨fun ⟨t₀, r_pt⟩ ⟨ht₀, hr_pt⟩ ↦ (hpoint t₀ ht₀ r_pt hr_pt).choose_spec.2.2.1,
     fun ⟨t₀, r_pt⟩ ⟨ht₀, hr_pt⟩ ↦ (hpoint t₀ ht₀ r_pt hr_pt).choose_spec.2.2.2⟩
 
-/-! ### 4. Disproof of Asymptotic Affinity (`\ref{MT}` Part 2 & `\ref{Pr1}` Part 2) -/
+/-! ### 4. Disproof of Asymptotic Affinity (Theorem 1 Part 2 & Proposition 1 Part 2) -/
 
 private lemma smoothTransition_deriv_eq_zero_of_nonpos' {x : ℝ} (hx : x ≤ 0) :
     deriv Real.smoothTransition x = 0 :=
@@ -451,8 +450,8 @@ private lemma smoothTransition_c2_bounds :
       · exact (Real.norm_eq_abs _ ▸ hC₂ x ⟨hx0.le, hx1.le⟩).trans
           ((le_max_right _ _).trans (le_max_right _ _))
 
-/-- **Disproof of asymptotic affinity (`Proposition \ref{Pr1}` Part 2 &
-`Theorem \ref{MT}` Part 2)**: for every spatial dimension `d ≥ 2` and every `ε > 0`, there exist
+/-- **Disproof of asymptotic affinity (Proposition 1 Part 2 & Theorem 1 Part 2)**:
+for every spatial dimension `d ≥ 2` and every `ε > 0`, there exist
 `C²` simple-wave initial data `(F₀, G₀)` whose `C²`-norm on `[0, ∞)` is strictly less than `ε`,
 generating a global `C²` solution `(F, G, n, Φ)` of the polar, cold-plasma, simple-wave, and
 repulsive Euler–Poisson systems with `n > 0` and global amplitude `|F|, |G| < ε` that:
@@ -952,7 +951,7 @@ theorem not_proposition1_asymptotic_affine {d : ℕ} (hd : 2 ≤ d) {ε : ℝ} (
     exact hsep_mat k (𝔙 ((k : ℝ) * T)) (𝔈 ((k : ℝ) * T)) ⟨hk1, hk2, hk3, hk4⟩
   · rw [(hderiv_kT k).1, (hderiv_kT k).2]
 
-/-- **Disproof of asymptotic affinity (`Theorem \ref{MT}` Part 2)**: for every
+/-- **Disproof of asymptotic affinity (Theorem 1 Part 2)**: for every
 `d ≥ 2` (`d ≠ 4` included), there exist `C²` simple-wave initial data `(F₀, G₀)` generating a
 global `C²` solution `(F, G, n, Φ)` of the polar, cold-plasma, simple-wave, and repulsive
 Euler–Poisson systems with strictly positive density (`n > 0`) that is neither affine nor converges

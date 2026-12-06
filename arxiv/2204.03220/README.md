@@ -17,9 +17,8 @@ Budi Surodjo (`arXiv:2204.03220v1`).
 - **Disclaimer of Warranties**: Consistent with Section 4(b) of the CC0 1.0 Universal legal code,
   the source work is provided `"as-is"`, without warranties or conditions of any kind, express or
   implied.
-- **Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2204_03220.lean` and
-  `Papers/arxiv_2204_03220/`, together with this `README.md`, constitute an AI-generated formal
-  mathematical adaptation of `arXiv:2204.03220v1`.
+- **Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2204_03220/`, together with this
+  `README.md`, constitute an AI-generated formal mathematical adaptation of `arXiv:2204.03220v1`.
 - **Non-Endorsement**: Nothing in this formalization implies any endorsement, sponsorship, or
   review by the original authors or by arXiv.
 
@@ -47,7 +46,6 @@ theorems, non-degenerate witnesses, and counterexamples reside strictly inside
 
 | Source Section (`arXiv:2204.03220v1`) | Lean Module | Highlights |
 | :--- | :--- | :--- |
-| Umbrella export | `Papers/arxiv_2204_03220.lean` | Re-exports all paper modules |
 | Shared definitions & classes | `Papers/arxiv_2204_03220/Defs.lean` | `IsCleanComodule`, `IsCleanLeftComodule`, `IsCleanCoalgebra`, `IsInvariant`, `restrict`, `IsEssentialMono`, `IsCoHopfian`, `IsEssentiallyCoHopfian`, `IsConvNonsingular`, `HasAlphaStar`, `orbitSubcomodule`, and `CleanPair` |
 | Section 1 (*Introduction*, lines 107–135) & Section 2 (*The Necessary and Sufficient Condition of Clean Comodules*, lines 136–287) | `Papers/arxiv_2204_03220/CleanCriteria.lean` | Convolution product and `C*`-scalar action bridges; `convModuleEndSubring` and `ℤ ↪ ℝ` non-descent; `(WithConv (C →ₗ[R] R))ᵐᵒᵖ ≃+* Comodule.End R C C`, `convDualRingEquivLeftComodEnd`, and `isCleanCoalgebra_iff_isCleanLeftComodule`; unit-perturbation and clean decomposition criteria (`isUnit_sub_iff_exists_compl_bijective`, `isCleanElem_iff_exists_compl_bijective`, `isCleanComodule_iff_forall_exists_compl_equiv`) |
 | Section 3 (*Essential Subcomodules and Continuous Comodules*, lines 288–418) | `Papers/arxiv_2204_03220/ContinuousComodules.lean` | `{0}`-intersection and induced-comodule characterizations of `IsEssential`, `IsEssentialIn`, `IsClosed`, and `IsClosureOf`; transitivity (`isEssential_iff_of_le`) and non-flat counterexample `exists_not_isEssentialIn_trans`; closures (`exists_isClosureOf`), closed relative complements, and Tuganbaev closed enlargements (`exists_isClosed_enlargements_of_disjoint`) with counterexample `not_forall_disjoint_exists_le_isEssential_sup`; `(CM₁)–(CM₃)` characterizations, summand permanence, and idempotent extension (`exists_isIdempotentElem_extension`) |
@@ -58,22 +56,19 @@ theorems, non-degenerate witnesses, and counterexamples reside strictly inside
 
 ## Formalization Notes
 
-Three minor statement discrepancies in `arXiv:2204.03220v1`—each paired with compiling
+Four minor statement discrepancies in `arXiv:2204.03220v1`—each paired with compiling
 counterexamples on genuine coalgebra and comodule carriers satisfying the paper's standing
 assumptions and the sharp repaired theorem used by the paper's own proofs—are documented below
 (in addition, `Proposition 1`, `Continuous_Comodules.tex:250` prints
 $f(A) \subseteq C$ as a minor typographic slip for $f(A) \subseteq X$ as written on line 284;
 `Remark 1`, line 531 prints $e \in \mathrm{End}^C(M)$ for $e \in
-\mathrm{End}^C(W)$ as used on lines 560, 604, and 634; the standing flatness hypothesis
-`[Module.Flat R C]` from Sections 2 and 4 is made explicit where binary subcomodule meets or
-induced subcomodule coactions are formed in Section 3—without flatness, both relative-essentiality
-transitivity in Lemma 2 and the Zorn-maximality closure step in Lemma 3(1) fail, as witnessed by `Papers.arxiv_2204_03220.exists_not_isEssentialIn_trans`;
-and the informal introduction overview on line 134 parenthetically mentions quasi-continuous
-comodules, whereas Theorem 1 applies to continuous left $C^*$-nonsingular comodules—as witnessed
-by `Papers.arxiv_2204_03220.isQuasiContinuousComodule_int_not_isCleanComodule`, `ℤ` over `ℤ` is
+\mathrm{End}^C(W)$ as used on lines 560, 604, and 634; and the informal introduction overview on
+line 134 parenthetically mentions quasi-continuous comodules, whereas Theorem 1 applies to
+continuous left $C^*$-nonsingular comodules—as witnessed by
+`Papers.arxiv_2204_03220.isQuasiContinuousComodule_int_not_isCleanComodule`, `ℤ` over `ℤ` is
 quasi-continuous and left `ℤ*`-nonsingular yet not clean):
 
-1. **Reversed inclusions in Lemma 3(3) (`\label{clossubcom}`, `Continuous_Comodules.tex:311`
+1. **Reversed inclusions in Lemma 3(3) (`Continuous_Comodules.tex:311`
    and line 341 of its proof, `arXiv:2204.03220v1`)**:
    Line 311 states *"If $N_1$ and $N_2$ are two subcomodules of $M$ such that $M_1 \subseteq N_1$,
    $M_2 \subseteq N_2$, $M_1 \cap M_2 = 0$, then $M$ is an essential extension of $M_1 \oplus M_2$,
@@ -82,7 +77,7 @@ quasi-continuous and left `ℤ*`-nonsingular yet not clean):
    $M_2 \subseteq N_2$, and the disjointness hypothesis $N_1 \cap N_2 = \{0\}$ is omitted. Both
    the proof (lines 339–344, taking $M_2$ to be a closed complement of $N_1$ containing $N_2$ via
    part (2) and $M_1$ to be a closure of $N_1$ via part (1), concluding $N_1 \oplus M_2 \subseteq
-   M_1 \oplus M_2 \subseteq M$) and Lemma 4 (`\label{idemcom}`, line 369: *"there exist closed
+   M_1 \oplus M_2 \subseteq M$) and Lemma 4 (`Continuous_Comodules.tex:369`: *"there exist closed
    subcomodules $Q_1, Q_2 \subseteq M$ such that $N_1 \subseteq Q_1$ and $N_2 \subseteq Q_2,
    Q_1 \cap Q_2 = \{0\}$ and $Q_1 \oplus Q_2 \subseteq^e M$"*) follow Remark 19.4(3) of
    A. Tuganbaev, *Rings Close to Regular* (2002), enlarging disjoint subcomodules $N_1, N_2$ to
@@ -100,8 +95,8 @@ quasi-continuous and left `ℤ*`-nonsingular yet not clean):
      `PaperLib/Algebra/Coalgebra/Comodule/Essential.lean`), used downstream in Lemma 4
      (`Papers.arxiv_2204_03220.exists_isIdempotentElem_extension`).
 
-2. **Omission of `"essential"` in the $C^*$-annihilator hypothesis of Theorem 1 (`\label{37}`,
-   `Continuous_Comodules.tex:614` and line 679 of its proof, `arXiv:2204.03220v1`)**:
+2. **Omission of `"essential"` in the $C^*$-annihilator hypothesis of Theorem 1
+   (`Continuous_Comodules.tex:614` and line 679 of its proof, `arXiv:2204.03220v1`)**:
    Line 614 states *"Let $C$-comodule $M$ be either a semisimple $C$-comodule or a continuous
    comodule. No nonzero element of $M$ is annihilated by a left ideal of $C^*$."* Literally, the
    zero ideal $\{0\} \subseteq C^*$ annihilates every element of $M$, restricting the statement to
@@ -131,8 +126,8 @@ quasi-continuous and left `ℤ*`-nonsingular yet not clean):
      `Papers.arxiv_2204_03220.isCleanComodule_of_isCompletelyReducible_or_isContinuousComodule`
      (in `Papers/arxiv_2204_03220/CleanContinuousComodules.lean`).
 
-3. **Unit vs. idempotent restriction clause in Theorem 1(C) (`\label{37}`,
-   `Continuous_Comodules.tex:620–621` and lines 631 and 637–645 of its proof,
+3. **Unit vs. idempotent restriction clause in Theorem 1(C)
+   (`Continuous_Comodules.tex:620–621` and lines 631 and 637–645 of its proof,
    `arXiv:2204.03220v1`)**:
    Lines 620–621 state *"Then there exists a clean decomposition $f = u + e$ where $e$ is an
    idempotent element of $\mathrm{End}^C(M)$ and $u$ is a unit of $\mathrm{End}^C(M)$ restricted
@@ -154,3 +149,29 @@ quasi-continuous and left `ℤ*`-nonsingular yet not clean):
      (in `Papers/arxiv_2204_03220/CleanContinuousComodules.lean`), together with the non-trivial
      positive witness `Papers.arxiv_2204_03220.exists_clean_decomposition_rat_prod_bool` in
      `Papers/arxiv_2204_03220/Witnesses.lean`.
+
+4. **Omission of the standing $R$-flatness hypothesis on $C$ in Section 3 (Lemma 2 and Lemma 3,
+   `Continuous_Comodules.tex:297–313` and lines 314–346, `arXiv:2204.03220v1`)**:
+   Whereas Sections 1–2, Lemma 4 (`Continuous_Comodules.tex:362`), and Section 4 explicitly assume
+   that $C$ is a flat $R$-module, Lemma 2 (`Continuous_Comodules.tex:297–299`, which also prints
+   *"$R$-coalgebra $R$"* for *"$R$-coalgebra $C$"*) and Lemma 3 (`Continuous_Comodules.tex:307–313`)
+   omit flatness, even though their proofs form binary subcomodule intersections ($K \cap L$,
+   $L \cap N$, $G \cap K$, $M_1 \cap M_2$) and use induced subcomodule coactions. While the
+   forward implication of Lemma 2 (`Papers.arxiv_2204_03220.isEssentialIn_and_isEssential_of_isEssential`)
+   holds without flatness, the converse implication of Lemma 2 and all three parts of Lemma 3
+   require `[Module.Flat R C]`.
+   - **Counterexample**: `Papers.arxiv_2204_03220.exists_not_isEssentialIn_trans` (in
+     `Papers/arxiv_2204_03220/ContinuousComodules.lean`) constructs a non-flat $\mathbb{Z}$-coalgebra
+     $C = \mathbb{Z} \times (\mathbb{Z}/2\mathbb{Z})^2$ and right $C$-comodule
+     $M = (\mathbb{Z}/2\mathbb{Z})^2 \times \mathbb{Z}/8\mathbb{Z}$ with subcomodules
+     $K \subseteq^e N \subseteq^e P$ such that $K \not\subseteq^e P$ (refuting relative-essentiality
+     transitivity and the converse step of Lemma 2 without flatness), and such that $N$ is maximal
+     among subcomodules in which $K$ is essential yet $N$ is not closed (refuting the
+     Zorn-maximality closure step in the proof of Lemma 3(1) at `Continuous_Comodules.tex:320`
+     without flatness).
+   - **Repaired theorems**: `Papers.arxiv_2204_03220.isEssential_iff_of_le`,
+     `Papers.arxiv_2204_03220.isEssential_iff_isEssential_comap_subtype_of_le`,
+     `Papers.arxiv_2204_03220.exists_isClosureOf`,
+     `Papers.arxiv_2204_03220.exists_isClosed_complement_of_disjoint`, and
+     `Papers.arxiv_2204_03220.exists_isClosed_enlargements_of_disjoint` (in
+     `Papers/arxiv_2204_03220/ContinuousComodules.lean`), each making `[Module.Flat R C]` explicit.

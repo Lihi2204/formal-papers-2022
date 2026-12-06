@@ -21,9 +21,9 @@ This module formalizes the background definitions and results of Section 2 of Sh
 `PaperLib.Combinatorics.HadamardMatrix.BentSequence`:
 
 1. **Bent and self-dual bent sequence sets**: `bentSeqSet`, `selfDualBentSet`, and the scoped
-   notation `S(H)`, together with duality (`dualSeq_isBentSeq`) and Boolean-function
-   specializations (`sylvester_bent_iff_bool`, `sylvester_selfDualBent_iff_bool`) on
-   `Matrix.sylvesterZMod2 h`.
+   notation `S(H)`, together with duality (`dualSeq_isBentSeq`, `dualSeq_dualSeq`) and
+   Boolean-function specializations (`sylvester_bent_iff_bool`, `sylvester_selfDualBent_iff_bool`)
+   on `Matrix.sylvesterZMod2 h`.
 2. **Order and regularity constraints**: `hadamard_order_four_dvd`, `bentSeq_order_isSquare`,
    `bentSeq_order_four_mul_sq`, and `regularHadamard_order_and_lineSum`.
 3. **Section 2.4 Lemma 1 (column vs. row code erratum and repair)**:

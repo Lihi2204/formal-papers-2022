@@ -28,7 +28,7 @@ import TauCeti.Analysis.SpecialFunctions.OrdinaryHypergeometric
 Formalizes the analytic properties of the Pfaff-continued Gauss hypergeometric function
 `gaussHypergeomNeg` on `(-∞, 1)` and the positivity, real Mellin moments, and probability
 normalization of the Design and Structure Dependent (DSD) prior density `dsdPDFReal`
-(`3_Balanced_priors.tex` Section 3.2, `\eqref{eq:dens_balpri}`).
+(`3_Balanced_priors.tex` Section 3.2, Eq. (15)).
 
 ## Main results
 

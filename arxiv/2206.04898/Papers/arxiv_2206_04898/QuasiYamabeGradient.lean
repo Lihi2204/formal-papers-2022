@@ -29,18 +29,18 @@ import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 /-!
 # Quasi Yamabe Gradient Solitons and Scalar Curvature Constancy
 
-Curvature identities for quasi Yamabe gradient solitons (Lemma 3.1, Equations (3.8) and (3.9)),
-Huang–Li scalar curvature constancy on compact boundaryless manifolds of dimension at least `3`,
-and vanishing of compact constant-scalar-curvature non-gradient quasi Yamabe solitons (`m ≠ 0`)
-in dimension at least `2`, proved directly under standard Lean axioms.
+Curvature identities for quasi Yamabe gradient solitons (Lemma 3.1, Equations (18) and (19),
+`484.tex:161-167`), Huang–Li scalar curvature constancy on compact boundaryless manifolds of
+dimension at least `3`, and vanishing of compact constant-scalar-curvature non-gradient quasi Yamabe
+solitons (`m ≠ 0`) in dimension at least `2`, proved directly under standard Lean axioms.
 
 ## Main declarations
 - `curvatureTensor_mgradient_of_isQuasiYamabeGradientSoliton`,
-  `curvatureTensor_mgradient_of_isYamabeGradientSoliton`: Equation (3.8) and its `m = ∞` Yamabe
-  gradient counterpart.
+  `curvatureTensor_mgradient_of_isYamabeGradientSoliton`: Equation (18) (`484.tex:164`) and its
+  `m = ∞` Yamabe gradient counterpart.
 - `ricciTensor_mgradient_of_isQuasiYamabeGradientSoliton`,
-  `ricciTensor_mgradient_of_isYamabeGradientSoliton`: Equation (3.9) and its `m = ∞` counterpart
-  in dimension `3`.
+  `ricciTensor_mgradient_of_isYamabeGradientSoliton`: Equation (19) (`484.tex:165`) and its
+  `m = ∞` counterpart in dimension `3`.
 - `scalarCurvature_eq_of_isQuasiYamabeGradientSoliton_of_compactSpace`,
   `scalarCurvature_eq_of_isYamabeGradientSoliton_of_compactSpace`: Huang–Li scalar curvature
   constancy (`r = λ`) on compact boundaryless manifolds (`dim ≥ 3`).
@@ -50,8 +50,8 @@ in dimension at least `2`, proved directly under standard Lean axioms.
 
 ## Source correspondence
 - `484.tex` (`arXiv:2206.04898v1`):
-  - Section 3: Lemma 3.1 and `IsYamabeGradientSoliton` analogues.
-  - Section 3 (`\cite{Huang}`): Huang–Li scalar curvature constancy (`r = λ`).
+  - Section 3 (`484.tex:161-167`): Lemma 3.1 and `IsYamabeGradientSoliton` analogues.
+  - Section 3 (`484.tex:201`): Huang–Li scalar curvature constancy (`r = λ`).
   - Section 3: compact non-gradient constant-scalar-curvature
     triviality.
 
@@ -139,8 +139,8 @@ private theorem secondCovariantDerivative_mgradient_of_isQuasiYamabeGradientSoli
   simp only [a, b, hVx, inner_add_right, inner_smul_right, inner_mgradient_right]
   module
 
-/-- **Lemma 3.1 (i), Equation (3.8)**: curvature of the gradient of a quasi Yamabe gradient
-soliton: `R(u, v) Df = (u r) v - (v r) u + ((r - λ) / m) (df(v) u - df(u) v)`. -/
+/-- **Lemma 3.1 (i), Equation (18)** (`484.tex:164`): curvature of the gradient of a quasi Yamabe
+gradient soliton: `R(u, v) Df = (u r) v - (v r) u + ((r - λ) / m) (df(v) u - df(u) v)`. -/
 theorem curvatureTensor_mgradient_of_isQuasiYamabeGradientSoliton
     {f : M → ℝ} {lam m : ℝ} (hsol : IsQuasiYamabeGradientSoliton I f lam m)
     (x : M) (u v : TangentSpace I x) :
@@ -191,8 +191,8 @@ private theorem secondCovariantDerivative_mgradient_of_isYamabeGradientSoliton
     cov.covariantDerivative_smul_section_apply ha_md hV_md u, hcov_eq x (cov V x u), hda, hVx]
   module
 
-/-- `m = ∞` counterpart of Equation (3.8): curvature of the gradient of a Yamabe gradient
-soliton: `R(u, v) Df = (u r) v - (v r) u`. -/
+/-- `m = ∞` counterpart of Equation (18) (`484.tex:164`): curvature of the gradient of a Yamabe
+gradient soliton: `R(u, v) Df = (u r) v - (v r) u`. -/
 theorem curvatureTensor_mgradient_of_isYamabeGradientSoliton
     {f : M → ℝ} {lam : ℝ} (hsol : IsYamabeGradientSoliton I f lam)
     (x : M) (u v : TangentSpace I x) :
@@ -278,8 +278,8 @@ private theorem ricciTensor_mgradient_of_isQuasiYamabeGradientSoliton_finrank
   rw [h1, h2']
   ring
 
-/-- **Lemma 3.1 (ii), Equation (3.9)**: in dimension `3`, for a quasi Yamabe gradient soliton,
-`Ric(v, Df) = -2 (v r) + (2 (r - λ) / m) (v f)`. -/
+/-- **Lemma 3.1 (ii), Equation (19)** (`484.tex:165`): in dimension `3`, for a quasi Yamabe gradient
+soliton, `Ric(v, Df) = -2 (v r) + (2 (r - λ) / m) (v f)`. -/
 theorem ricciTensor_mgradient_of_isQuasiYamabeGradientSoliton
     (hdim : Module.finrank ℝ E = 3)
     {f : M → ℝ} {lam m : ℝ} (hsol : IsQuasiYamabeGradientSoliton I f lam m)
@@ -307,7 +307,8 @@ private theorem ricciTensor_mgradient_of_isYamabeGradientSoliton_finrank
   simp_rw [hcurv]
   exact sum_inner_mvfderiv_smul_sub x (leviCivitaConnection I M).scalarCurvature v b
 
-/-- `m = ∞` counterpart of Equation (3.9) in dimension `3`: `Ric(v, Df) = -2 (v r)`. -/
+/-- `m = ∞` counterpart of Equation (19) (`484.tex:165`) in dimension `3`:
+`Ric(v, Df) = -2 (v r)`. -/
 theorem ricciTensor_mgradient_of_isYamabeGradientSoliton
     (hdim : Module.finrank ℝ E = 3)
     {f : M → ℝ} {lam : ℝ} (hsol : IsYamabeGradientSoliton I f lam)

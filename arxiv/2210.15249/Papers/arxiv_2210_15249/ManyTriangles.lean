@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ademir Hujdurović, Đorđe Mitrović, "Some
-   conditions implying stability of graphs", arXiv:2210.15249, https://arxiv.org/abs/2210.15249,
+   conditions implying stability of graphs", arXiv:2210.15249v1, https://arxiv.org/abs/2210.15249,
    DOI: https://doi.org/10.1002/jgt.23018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -10,6 +10,7 @@ module
 -/
 
 public import Mathlib.Data.Set.Card
+public import PaperLib.Combinatorics.SimpleGraph.JohnsonMetric
 public import Papers.arxiv_2210_15249.Preliminaries
 public import Papers.arxiv_2210_15249.TriangleFree
 
@@ -20,7 +21,7 @@ This module formalizes the common-neighbor stability criterion for graphs whose 
 a triangle, Surowski's stability theorem and the nontrivial-instability parameter constraint for
 strongly regular graphs, and the common-neighbor, bipartiteness, twin, trivial-instability, and
 analytic stability theory of Johnson graphs from Ademir Hujdurović and Đorđe Mitrović, *Some
-conditions implying stability of graphs* (`arXiv:2210.15249`), under standard Lean axioms.
+conditions implying stability of graphs* (`arXiv:2210.15249v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -71,18 +72,18 @@ conditions implying stability of graphs* (`arXiv:2210.15249`), under standard Le
 ## Source correspondence
 
 * `StabilityConditions2.tex`:
-  * `\label{StableSRGLambdaMu}` (lines 328–330 and 373–380):
+  * Proposition 3.4 (lines 328–330 and 373–380):
     `isStable_of_isStronglyRegularGraph`, `isStable_of_isSRGWith_pos_mu`.
   * Stabilizer coincidence remark (line 332):
     `stabilizer_inl_eq_stabilizer_inr_of_isStable`.
-  * `\label{StableTriangleEdgeNonEdge}` (lines 343–369):
+  * Proposition 3.5 (lines 343–369):
     `isStable_of_commonNeighbors_adj_ne_dist_two`,
     `isStable_of_card_commonNeighbors_adj_ne_dist_two`,
     `isStable_of_card_inter_neighborFinset_adj_ne_dist_two`.
-  * `\label{JohnsonDefn}` and recall paragraph (lines 385–390):
+  * Definition 3.6 and recall paragraph (lines 385–390):
     `SimpleGraph.johnsonGraph`, `johnsonGraphFinComplIso`, `connected_johnsonGraph_fin`,
     `diam_johnsonGraph_fin`, `johnsonGraph_adj_iff_card_inter_eq_sub`.
-  * `\label{JohnsonStable}` (lines 391–407, analytic stability and trivial instability parts):
+  * Theorem 3.7 (lines 391–407, analytic stability and trivial instability parts):
     `ncard_commonNeighbors_johnsonGraph_fin_of_adj`,
     `ncard_commonNeighbors_johnsonGraph_fin_of_dist_two`,
     `isBipartite_johnsonGraph_iff`, `isBipartite_johnsonGraph_of_lt_iff`,
@@ -90,7 +91,7 @@ conditions implying stability of graphs* (`arXiv:2210.15249`), under standard Le
     `isGraphTriviallyUnstable_johnsonGraph_four_two`,
     `isStable_johnsonGraph_of_ne_six`, `isStable_johnsonGraph_six_one`,
     `isStable_johnsonGraph_six_five`, `isStable_johnsonGraph_of_not_exceptional`.
-  * `\label{SRGStable}` (lines 464–470):
+  * Proposition 4.3 (lines 464–470):
     `lam_eq_mu_and_pos_of_isStronglyRegularGraph_nontriviallyUnstable`,
     `not_isGraphNontriviallyUnstable_of_isStronglyRegularGraph`,
     `lam_eq_mu_and_pos_of_isSRGWith_nontriviallyUnstable`.
@@ -100,7 +101,7 @@ conditions implying stability of graphs* (`arXiv:2210.15249`), under standard Le
 None.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph
 
@@ -385,13 +386,13 @@ def johnsonGraphFinComplIso {n k : ℕ} (hk : k ≤ n) :
 @[simp, grind =]
 theorem johnsonGraphFinComplIso_apply_val {n k : ℕ} (hk : k ≤ n)
     (s : {s : Finset (Fin n) // s.card = k}) :
-    (johnsonGraphFinComplIso hk s).1 = s.1ᶜ := rfl
+    (johnsonGraphFinComplIso hk s).1 = s.1ᶜ := by rfl
 
 /-- Underlying subset of the inverse image under `johnsonGraphFinComplIso`. -/
 @[simp, grind =]
 theorem johnsonGraphFinComplIso_symm_apply_val {n k : ℕ} (hk : k ≤ n)
     (t : {t : Finset (Fin n) // t.card = n - k}) :
-    ((johnsonGraphFinComplIso hk).symm t).1 = t.1ᶜ := rfl
+    ((johnsonGraphFinComplIso hk).symm t).1 = t.1ᶜ := by rfl
 
 /-- For `k ≤ n`, the Johnson graph `johnsonGraph (Fin n) k` is connected. -/
 theorem connected_johnsonGraph_fin {n k : ℕ} (hk : k ≤ n) :

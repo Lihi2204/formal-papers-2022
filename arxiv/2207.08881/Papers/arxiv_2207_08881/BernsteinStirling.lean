@@ -52,9 +52,9 @@ Sections 3.1 and 5):
 
 ## Source correspondence
 - `FMO2022_2.tex` (`arXiv:2207.08881v1`):
-  `\label{coeff_final}` (`sum_gaussLegendreSymWeight`,
+  Eq. (3.6) (`FMO2022_2.tex:245–248`, `sum_gaussLegendreSymWeight`,
   `integral_eval_eq_sum_gaussLegendreSymWeight`),
-  Section 5 proof of `\label{theo1}` (`intervalBernstein_symm_le_one`,
+  Section 5 proof of Theorem 3.2 (`FMO2022_2.tex:356–367`, `intervalBernstein_symm_le_one`,
   `intervalBernstein_symm_max_eq`, `intervalSupNorm_intervalBernstein_symm_eq`,
   `intervalBernstein_symm_le_sqrt_div`,
   `abs_iteratedDeriv_oscillatoryKernel_subinterval_le`,

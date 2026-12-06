@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Tomasz Witczak, "Some remarks on
-anti-topological spaces", arXiv:2202.10013 (v1), https://arxiv.org/abs/2202.10013v1.
+anti-topological spaces", arXiv:2202.10013 (v2), https://arxiv.org/abs/2202.10013v2.
 Original paper copyright (c) 2022 Tomasz Witczak, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_2202_10013.InteriorClosure
 This module formalizes Section 6 (*Density and nowhere density*, lines 458–538) together with the
 remaining concrete interior, closure, pseudo-anti-open, and anti-genuine benchmarks from Section 3
 (Example 3.2(2)–(3) and lines 339, 363–365) of Tomasz Witczak, *Some remarks on anti-topological
-spaces* (`arXiv:2202.10013v1`).
+spaces* (`arXiv:2202.10013v2`).
 
 We first compute anti-interiors and anti-closures on the five-point partition anti-topology
 `Papers.arxiv_2202_10013.finFivePartSets` and on the fixed-cardinality families
@@ -80,12 +80,12 @@ intersections of anti-dense sets and sets disjoint from all anti-open sets.
 
 ## Source correspondence
 
-* Section 3, Example 3.2(2) (`\label{wnetrze}`, line 264) and line 339:
+* Section 3, Example 3.2(2) (`main.tex`, line 264) and line 339:
   `Papers.arxiv_2202_10013.antiInterior_finFivePartSets_zero_one_two`,
   `Papers.arxiv_2202_10013.antiClosure_finFivePartSets_zero_one_two`,
   `Papers.arxiv_2202_10013.isAntiGenuine_finFivePartSets_zero_one_two`, and
   `Papers.arxiv_2202_10013.not_isPseudoAntiOpen_finFivePartSets_zero_one_two`.
-* Section 3, Example 3.2(3) (`\label{wnetrze}`, line 266):
+* Section 3, Example 3.2(3) (`main.tex`, line 266):
   `Papers.arxiv_2202_10013.antiInterior_finiteCardSets_eq_self_of_exists_subset`,
   `Papers.arxiv_2202_10013.antiInterior_finiteCardSets_eq_self_of_ncard_le`,
   `Papers.arxiv_2202_10013.isPseudoAntiOpen_finiteCardSets_of_ncard_le`,
@@ -145,7 +145,7 @@ intersections of anti-dense sets and sets disjoint from all anti-open sets.
   `Papers.arxiv_2202_10013.exists_nonempty_forall_inter_nonempty_pnatConsecutiveSets`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_10013
 
@@ -416,6 +416,7 @@ section AntiDensity
 variable {X : Type u}
 
 /-- A subset `A` of `X` is anti-dense with respect to `𝒯` if `antiClosure 𝒯 A = Set.univ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAntiDense (𝒯 : Set (Set X)) (A : Set X) : Prop :=
   antiClosure 𝒯 A = Set.univ
 
@@ -613,6 +614,7 @@ variable {X : Type u}
 
 /-- A subset `A` of `X` is anti-nowhere-dense with respect to `𝒯` if
 `antiInterior 𝒯 (antiClosure 𝒯 A) = ∅`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAntiNowhereDense (𝒯 : Set (Set X)) (A : Set X) : Prop :=
   antiInterior 𝒯 (antiClosure 𝒯 A) = ∅
 
@@ -728,6 +730,7 @@ theorem not_exists_antiOpen_subset_disjoint_finFourChainSets_zero_three :
 
 /-- Six-element anti-topology `{{0, 1}, {2, 3}, {4}}` on `Fin 6` leaving point `5` outside every
 anti-open set. -/
+@[expose, nolint defsWithUnderscore]
 def finSixIsolatedSets : Set (Set (Fin 6)) :=
   {{0, 1}, {2, 3}, {4}}
 
@@ -779,6 +782,7 @@ theorem isAntiNowhereDense_finSixIsolatedSets_five :
     singleton_five_inter_eq_empty_of_mem_finSixIsolatedSets
 
 /-- Family `{{4k + 1, 4k + 3} | k : ℕ}` of disjoint consecutive-odd pairs in `ℕ+`. -/
+@[expose, nolint defsWithUnderscore]
 def pnatOddPairSets : Set (Set ℕ+) :=
   {U | ∃ k : ℕ, U = {⟨4 * k + 1, by omega⟩, ⟨4 * k + 3, by omega⟩}}
 

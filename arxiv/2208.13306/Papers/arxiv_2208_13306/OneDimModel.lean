@@ -40,7 +40,7 @@ standard Lean axioms.
 
 ## Source correspondence
 * `main.tex` (`arXiv:2208.13306v2`, Section 3, lines 276–536:
-  `\label{1d-eq}`, Fig. 2 `\label{1-d}`, `\label{1d1}`–`\label{right}`).
+  Eq. (4), Fig. 2, Eq. (5)–Eq. (19)).
 
 ## Formalization Notes
 * None in this module.

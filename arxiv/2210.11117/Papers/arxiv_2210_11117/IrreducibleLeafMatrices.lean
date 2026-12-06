@@ -39,10 +39,10 @@ non-ambiguous matrices (CNMs) via `Dynamics.IsIrreduciblePerm`
 
 ## Source correspondence
 
-Corresponds to Section 3 (Definition 3.1, Theorem 3.3 , and Remark 3.6
-) of Daniel Chen and Sebastian Ohlig, *Associated Permutations of Complete
-Non-Ambiguous Trees*, `arXiv:2210.11117v2` (`0 < n` makes the nonempty matrix domain explicit, as
-`CNM 0` is empty while `Dynamics.IsIrreduciblePerm (1 : Equiv.Perm (Fin 0))` holds vacuously).
+Corresponds to Section 3 (Definition 3.1, Theorem 3.3, and Remark 3.6) of Daniel Chen and
+Sebastian Ohlig, *Associated Permutations of Complete Non-Ambiguous Trees*, `arXiv:2210.11117v2`
+(`0 < n` makes the nonempty matrix domain explicit, as `CNM 0` is empty while
+`Dynamics.IsIrreduciblePerm (1 : Equiv.Perm (Fin 0))` holds vacuously).
 
 ## Formalization Notes
 
@@ -995,6 +995,7 @@ theorem mem_mkStepCNM_vertices {n : ℕ} (hn : 2 ≤ n) (σ : Equiv.Perm (Fin n)
     (hirr : Dynamics.IsIrreduciblePerm σ) (M' : CNM (stepSize hn σ))
     (hM' : M'.perm = stepPerm hn σ hirr) (choice : enclosedRows hn σ → Bool) (p : Fin n × Fin n) :
     p ∈ (mkStepCNM hn σ hirr M' hM' choice).vertices ↔ p ∈ mkStepVerts hn σ M' choice := by
+  let _ := M'.vertices
   rw [mkStepCNM]
 
 /-- The inductive step construction `mkStepCNM` produces a CNM whose associated permutation is

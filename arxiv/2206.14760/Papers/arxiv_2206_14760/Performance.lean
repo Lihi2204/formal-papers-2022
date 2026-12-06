@@ -19,28 +19,28 @@ import Papers.arxiv_2206_14760.CardinalitySupport
 /-!
 # Benchmark Feasibility, Dynamic Drift Weights, Transaction Costs, and Ex-Post Measures
 
-Formalization of Section 4 (`\label{sec:experiments}`, Subsections `\label{subsec:algo_comparisons}`
-and Section 4.2) of Kaucic, Piccotto, Sbaiz, and Valentinuz (`arXiv:2206.14760v1`):
+Formalization of Section 4 (`ArXiv_KPS.tex:645-940`, Subsections 4.1 and 4.2) of Kaucic, Piccotto,
+Sbaiz, and Valentinuz (`arXiv:2206.14760v1`):
 
-1. **Benchmark universes & box-simplex feasibility (Section 4.1–4.2, Table `\ref{Table:1}`)**:
+1. **Benchmark universes & box-simplex feasibility (Section 4.1–4.2, Table 1)**:
    - Concrete market universe sizes `sp500Count` (`457`), `russell2000Count` (`1318`),
      `russell3000Count` (`2151`), and `msciWorldCount` (`1119`) with cardinalities
      `msciCardinalities` (`{335, 167, 55, 22}`), verifying non-emptiness of `cardBoxSimplexSet`
      under `l_i = 0.001` and `u_i = 0.05` (`experiment_box_bounds_feasible`,
      `orlib_boxSimplex_feasible_witness`, `msci_boxSimplex_feasible_witness`).
-2. **Dynamic rebalancing & self-financing drift weights (Eq. `\eqref{turn_t}`–`\eqref{norm}`)**:
-   - Pre-rebalance drifted weight vector `driftedWeights` ($\vec x_{t^-}$ in `\eqref{norm}`),
+2. **Dynamic rebalancing & self-financing drift weights (Eqs. (4.1)–(4.2))**:
+   - Pre-rebalance drifted weight vector `driftedWeights` ($\vec x_{t^-}$ in Eq. (4.2)),
      preserving nonnegativity and `SatisfiesBudget` (`driftedWeights_budget`,
      `driftedWeights_nonneg`).
-3. **Piecewise transaction cost schedule (Table `\ref{tab:cost}`)**:
+3. **Piecewise transaction cost schedule (Table 6)**:
    - Asset-level trading commission `segmentCost` across dollar thresholds `8000`, `50000`,
      `100000`, `200000` and total portfolio rebalancing cost `transactionCost`, with nonnegativity,
      `500`-dollar per-asset cap, and zero-cost identity at zero turnover.
-4. **Ex-post profitability & risk-adjusted measures (Eq. `\eqref{sr}`–`\eqref{EQ:costs1}`)**:
-   - `exPostMean`, `exPostStd`, `exPostSharpe` (`\eqref{sr}`), `omegaRatio` (`\eqref{omega}`),
-     recursive `netWealth` (`\eqref{wealth}`), `portfolioCAGR` (`\eqref{cagr}`), running
-     `peakWealth` and `drawdown` (`\eqref{dd}`), percentage cost drag `costImpactPct`
-     (`\eqref{EQ:costs1}`), and multi-period witness `exPost_performance_witness`.
+4. **Ex-post profitability & risk-adjusted measures (Eqs. (4.3)–(4.8))**:
+   - `exPostMean`, `exPostStd`, `exPostSharpe` (Eq. (4.3)), `omegaRatio` (Eq. (4.4)),
+     recursive `netWealth` (Eq. (4.5)), `portfolioCAGR` (Eq. (4.6)), running `peakWealth` and
+     `drawdown` (Eq. (4.7)), percentage cost drag `costImpactPct` (Eq. (4.8)), and multi-period
+     witness `exPost_performance_witness`.
 
 ## Main declarations
 
@@ -61,24 +61,29 @@ and Section 4.2) of Kaucic, Piccotto, Sbaiz, and Valentinuz (`arXiv:2206.14760v1
 ## Source correspondence
 
 - `ArXiv_KPS.tex` (`arXiv:2206.14760v1`), Section 4:
-  - Table `\ref{Table:1}` & Sec. 4.1 (ll. 650–670):
+  - Table 1 & Sec. 4.1 (ll. 650–670):
     `Papers.arxiv_2206_14760.sp500Count`, `Papers.arxiv_2206_14760.russell2000Count`,
     `Papers.arxiv_2206_14760.russell3000Count`,
     `Papers.arxiv_2206_14760.orlib_boxSimplex_feasible_witness`
-  - Sec. 4.2.1, Eq. `\eqref{turn_t}`–`\eqref{norm}`, Table `\ref{tab:cost}` (ll. 823–856):
+  - Sec. 4.2.1, Eqs. (4.1)–(4.2), Table 6 (ll. 823–856):
     `Papers.arxiv_2206_14760.msciWorldCount`, `Papers.arxiv_2206_14760.msciCardinalities`,
     `Papers.arxiv_2206_14760.msci_boxSimplex_feasible_witness`,
     `Papers.arxiv_2206_14760.driftedWeights`, `Papers.arxiv_2206_14760.segmentCost`,
     `Papers.arxiv_2206_14760.transactionCost`
-  - Sec. 4.2.2, Eq. `\eqref{sr}`–`\eqref{EQ:costs1}` (ll. 860–889):
+  - Sec. 4.2.2, Eqs. (4.3)–(4.8) (ll. 860–889):
     `Papers.arxiv_2206_14760.exPostSharpe`, `Papers.arxiv_2206_14760.omegaRatio`,
     `Papers.arxiv_2206_14760.netWealth`, `Papers.arxiv_2206_14760.portfolioCAGR`,
     `Papers.arxiv_2206_14760.drawdown`, `Papers.arxiv_2206_14760.costImpactPct`
 
 ## Formalization Notes
 
-None for Section 4 (continuous boundary conventions for Table `\ref{tab:cost}` are documented on
-`segmentCost`).
+- `segmentCost` resolves the integer-dollar bracket gaps of Table 6 (`ArXiv_KPS.tex:841-856`) on
+  `ℝ` using half-open intervals `(0, 8000)`, `[8000, 50000)`, `[50000, 100000)`,
+  `[100000, 200000)`, and `[200000, ∞)`, with `0` for `tradeAmt ≤ 0` so zero-turnover assets
+  incur no fee.
+- `exPostStd` uses the unbiased sample standard deviation denominator `(T - 1)` (guarded to `0` for
+  `T ≤ 1`) for `σ^{out}` in Eq. (4.3) (`ArXiv_KPS.tex:860-864`). See
+  `README.md#formalization-notes` (Item 7).
 -/
 
 public section
@@ -90,18 +95,23 @@ namespace Papers.arxiv_2206_14760
 section BenchmarksAndFeasibility
 
 /-- Constituent count `457` of the S&P 500 benchmark universe. -/
+@[nolint defsWithUnderscore]
 def sp500Count : ℕ := 457
 
 /-- Constituent count `1318` of the Russell 2000 benchmark universe. -/
+@[nolint defsWithUnderscore]
 def russell2000Count : ℕ := 1318
 
 /-- Constituent count `2151` of the Russell 3000 benchmark universe. -/
+@[nolint defsWithUnderscore]
 def russell3000Count : ℕ := 2151
 
 /-- Constituent count `1119` of the MSCI World investible universe. -/
+@[nolint defsWithUnderscore]
 def msciWorldCount : ℕ := 1119
 
 /-- Tested portfolio cardinalities `{335, 167, 55, 22}` for the MSCI World universe. -/
+@[nolint defsWithUnderscore]
 def msciCardinalities : Finset ℕ := {335, 167, 55, 22}
 
 /-- Any cardinality `k ∈ [20, 1000]` in an `n`-asset universe (`k ≤ n`) admits a `k`-element
@@ -173,6 +183,7 @@ variable {n : ℕ}
 /-- Self-financing drifted pre-rebalancing weight vector
 $x_{t^-, i} = (x_{t-1, i} R^g_{t-1, i}) / \sum_j x_{t-1, j} R^g_{t-1, j}$, guarded to `0` when the
 gross portfolio return denominator vanishes. -/
+@[nolint defsWithUnderscore]
 noncomputable def driftedWeights (xPrev : EuclideanSpace ℝ (Fin n)) (grossRet : Fin n → ℝ) :
     EuclideanSpace ℝ (Fin n) :=
   let den := ∑ j : Fin n, xPrev j * grossRet j
@@ -206,6 +217,7 @@ lemma driftedWeights_nonneg {xPrev : EuclideanSpace ℝ (Fin n)} {grossRet : Fin
 /-- Piecewise dollar transaction cost schedule on traded dollar amount `tradeAmt` (returning `0`
 for `tradeAmt ≤ 0`, fixed fee `40` on `(0, 8000)`, `0.5%` on `[8000, 50000)`, `0.4%` on
 `[50000, 100000)`, `0.25%` on `[100000, 200000)`, and fixed fee `400` on `[200000, ∞)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def segmentCost (tradeAmt : ℝ) : ℝ :=
   if tradeAmt ≤ 0 then 0
   else if tradeAmt < 8000 then 40
@@ -233,6 +245,7 @@ lemma segmentCost_le_500 {tradeAmt : ℝ} : segmentCost tradeAmt ≤ 500 := by
 
 /-- Total portfolio rebalancing transaction cost $\lambda(x_t, x_{t^-})$ summed across all `n`
 assets at portfolio wealth `wealth`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transactionCost (wealth : ℝ) (xCurr xDrift : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin n, segmentCost (wealth * |xCurr i - xDrift i|)
 
@@ -258,6 +271,7 @@ section ExPostPerformance
 
 /-- Sample arithmetic mean $\mu^{out} = \frac{1}{T} \sum_{t} r_t$ over `T` realized periods (`0`
 when `T = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def exPostMean {T : ℕ} (r : Fin T → ℝ) : ℝ :=
   if T = 0 then 0 else (∑ t : Fin T, r t) / T
 
@@ -266,6 +280,7 @@ lemma exPostMean_def {T : ℕ} (r : Fin T → ℝ) :
 
 /-- Sample standard deviation $\sigma^{out} = \sqrt{\frac{1}{T - 1} \sum_t (r_t - \mu^{out})^2}$
 over `T` realized periods (guarded to `0` when `T ≤ 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def exPostStd {T : ℕ} (r : Fin T → ℝ) : ℝ :=
   if T ≤ 1 then 0
   else Real.sqrt ((∑ t : Fin T, (r t - exPostMean r) ^ 2) / ((T : ℝ) - 1))
@@ -282,6 +297,7 @@ lemma exPostStd_nonneg {T : ℕ} (r : Fin T → ℝ) : 0 ≤ exPostStd r := by
 
 /-- Ex-post Sharpe ratio $SR^{out} = \mu^{out} / \sigma^{out}$, guarded to `0` when
 `exPostStd r = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exPostSharpe {T : ℕ} (r : Fin T → ℝ) : ℝ :=
   if exPostStd r = 0 then 0 else exPostMean r / exPostStd r
 
@@ -290,6 +306,7 @@ lemma exPostSharpe_def {T : ℕ} (r : Fin T → ℝ) :
 
 /-- Zero-threshold Omega ratio $(\sum_{r_t > 0} r_t) / (-\sum_{r_t < 0} r_t)$, guarded to `0` when
 total losses vanish. -/
+@[nolint defsWithUnderscore]
 noncomputable def omegaRatio {T : ℕ} (r : Fin T → ℝ) : ℝ :=
   let gains := ∑ t : Fin T, if 0 < r t then r t else 0
   let losses := -∑ t : Fin T, if r t < 0 then r t else 0
@@ -318,6 +335,7 @@ lemma omegaRatio_nonneg {T : ℕ} (r : Fin T → ℝ) : 0 ≤ omegaRatio r := by
 
 /-- Recursive net wealth evolution $W_{t+1} = W_t (1 + r_t) - \mathrm{cost}_t$ starting from `w₀`.
 -/
+@[nolint defsWithUnderscore]
 def netWealth (w₀ : ℝ) (r cost : ℕ → ℝ) : ℕ → ℝ
   | 0 => w₀
   | t + 1 => netWealth w₀ r cost t * (1 + r t) - cost t
@@ -331,6 +349,7 @@ lemma netWealth_succ (w₀ : ℝ) (r cost : ℕ → ℝ) (t : ℕ) :
 
 /-- Monthly compound annual growth rate $(W_T / W_0)^{12 / T} - 1$, guarded to `0` if `w₀ ≤ 0`,
 `wEnd < 0`, or `periods = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def portfolioCAGR (w₀ wEnd : ℝ) (periods : ℕ) : ℝ :=
   if 0 < w₀ ∧ 0 ≤ wEnd ∧ 0 < periods then
     (wEnd / w₀) ^ ((12 : ℝ) / periods) - 1
@@ -355,6 +374,7 @@ theorem portfolioCAGR_netWealth_pos_of_lt {w₀ : ℝ} {r cost : ℕ → ℝ} {p
   exact Real.one_lt_rpow hbase hexp
 
 /-- Running peak wealth $W_{peak}(t) = \max_{0 \le s \le t} W_s$. -/
+@[nolint defsWithUnderscore]
 def peakWealth (w : ℕ → ℝ) : ℕ → ℝ
   | 0 => w 0
   | t + 1 => max (peakWealth w t) (w (t + 1))
@@ -378,6 +398,7 @@ lemma le_peakWealth {w : ℕ → ℝ} {s t : ℕ} (hst : s ≤ t) : w s ≤ peak
 
 /-- Relative drawdown $DD_t = \min\{0, (W_t - W_{peak}(t)) / W_{peak}(t)\}$, guarded to `0` when
 `peakWealth w t ≤ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def drawdown (w : ℕ → ℝ) (t : ℕ) : ℝ :=
   let wPeak := peakWealth w t
   if wPeak ≤ 0 then 0 else min 0 ((w t - wPeak) / wPeak)
@@ -402,6 +423,7 @@ lemma drawdown_eq_zero_of_eq_peak {w : ℕ → ℝ} {t : ℕ} (h : w t = peakWea
 /-- Mean percentage transaction-cost drag $\Lambda_{\%} = \frac{1}{T} \sum_{t=0}^{T-1}
 \frac{\mathrm{cost}_t}{W_t} \cdot 100$ over `T` rebalancing periods (`0` when `T = 0` or `w t ≤ 0`).
 -/
+@[nolint defsWithUnderscore]
 noncomputable def costImpactPct {T : ℕ} (cost w : ℕ → ℝ) : ℝ :=
   if T = 0 then 0
   else (1 / (T : ℝ)) * ∑ t ∈ Finset.range T,

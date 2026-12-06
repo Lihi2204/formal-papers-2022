@@ -153,6 +153,7 @@ private lemma hasDerivAt_alphaOne_of_continuous {P : StemCellParams} (hα : P.al
 
 /-- Integration constant $C = I_1(1) / K_1(1)$ for the second linearly independent Bessel
 solution $T(w) = \sqrt{w}(I_0(\sqrt{w}) + C K_0(\sqrt{w}))$ when $\mu = 1$ ($\theta = 0$). -/
+@[nolint defsWithUnderscore]
 def bicriticalMuOneConstC : ℝ :=
   Real.besselI 1 1 / Real.besselK 1 1
 
@@ -172,6 +173,7 @@ private def bicriticalFAMuOneReal (w : ℝ) : ℝ :=
 /-- Closed-form $A$-cell generating function $F_A(0, 0, t)$ in the bi-critical case at the
 boundary $\mu = 4\lambda_A / \lambda_B = 1$, using the $K_0, K_1$ second linearly independent
 Bessel solution. -/
+@[nolint defsWithUnderscore]
 def bicriticalFAMuOne (P : StemCellParams) (t : ℝ) : ℂ :=
   (bicriticalFAMuOneReal (P.lamB * t / 4 + 1) : ℂ)
 
@@ -476,6 +478,7 @@ theorem witness_theorem1a_and_2a_mu_eq_one_interior :
 
 /-- Closed-form $A$-cell generating function $F_A(0, 0, t)$ at the boundary $\alpha = 1$, $p = 1/2$,
 solving the linear backward ODE $F_A'(t) = -\lambda_A F_A(t) + \lambda_A F_B(t)^2$. -/
+@[nolint defsWithUnderscore]
 def subcriticalAAlphaOneFA (P : StemCellParams) (t : ℝ) : ℂ :=
   Complex.exp (-(P.lamA : ℂ) * (t : ℂ)) *
     ∫ s in (0 : ℝ)..t, (P.lamA : ℂ) * Complex.exp ((P.lamA : ℂ) * (s : ℂ)) *
@@ -812,6 +815,7 @@ theorem theorem2c_supercriticalB_backward_asymptotics_of_p_eq_zero {P : StemCell
 /-- Closed-form $A$-cell generating function $F_A(0, 0, t)$ in the supercritical-$B$ regime at the
 boundary $\alpha = 1$, solving the linear backward ODE $F_A'(t) = -\lambda_A F_A(t) +
 \lambda_A F_B(t)^2$. -/
+@[nolint defsWithUnderscore]
 def supercriticalBAlphaOneFA (P : StemCellParams) (t : ℝ) : ℂ :=
   Complex.exp (-(P.lamA : ℂ) * (t : ℂ)) *
     ∫ s in (0 : ℝ)..t, (P.lamA : ℂ) * Complex.exp ((P.lamA : ℂ) * (s : ℂ)) *

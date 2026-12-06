@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S Hitarth, M. Praveen, "WEX: Formal
-   Specifications for Windows in Stream Processing", arXiv:2209.04244,
-   https://arxiv.org/abs/2209.04244. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: M. Praveen, S. Hitarth, "Window Expressions
+   for Stream Data Processing", arXiv:2209.04244v1, https://arxiv.org/abs/2209.04244v1. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2209_04244.AlphabetTheory
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes Definition 2 (`k`-SLA), runs, languages, determinism, totality,
 cleanliness, dead states, and prefix-closed input specifiers from Sections 2 and 5 of
-arXiv:2209.04244 (*WEX: Formal Specifications for Windows in Stream Processing*).
+arXiv:2209.04244v1 (*Window Expressions for Stream Data Processing*).
 
 ## Main definitions
 
@@ -309,18 +309,19 @@ def Reachable (S : KSLA k 𝒜 Q) : Q → List (Fin (k + 1) → α) → Q → Pr
 @[simp]
 theorem reachable_nil (S : KSLA k 𝒜 Q) (q q' : Q) :
     S.Reachable q [] q' ↔ q = q' :=
-  Iff.rfl
+  show S.Reachable q [] q' ↔ q = q' from Iff.rfl
 
 /-- `Reachable` on a cons list. -/
 @[simp]
 theorem reachable_cons (S : KSLA k 𝒜 Q) (q q' : Q) (b : Fin (k + 1) → α)
     (bs : List (Fin (k + 1) → α)) :
     S.Reachable q (b :: bs) q' ↔ ∃ q₁, 𝒜.models b (S.delta q q₁) ∧ S.Reachable q₁ bs q' :=
-  Iff.rfl
+  show S.Reachable q (b :: bs) q' ↔ _ from Iff.rfl
 
 /-- `Reachable` on a single block is a single satisfied transition guard. -/
 theorem reachable_singleton (S : KSLA k 𝒜 Q) (q q' : Q) (b : Fin (k + 1) → α) :
     S.Reachable q [b] q' ↔ 𝒜.models b (S.delta q q') := by
+  show S.Reachable q [b] q' ↔ 𝒜.models b (S.delta q q')
   simp [Reachable]
 
 /-- `Reachable` splits across list concatenation. -/
@@ -395,12 +396,12 @@ def language (S : KSLA k 𝒜 Q) : Set (List α) :=
 /-- Acceptance characterization in terms of `Reachable`. -/
 theorem accepts_iff (S : KSLA k 𝒜 Q) (w : List α) :
     S.Accepts w ↔ ∃ qf ∈ S.final, k + 1 ≤ w.length ∧ S.Reachable S.init (blockList k w) qf :=
-  Iff.rfl
+  show S.Accepts w ↔ _ from Iff.rfl
 
 /-- Language membership characterization in terms of `Reachable`. -/
 theorem mem_language_iff (S : KSLA k 𝒜 Q) (w : List α) :
     w ∈ S.language ↔ ∃ qf ∈ S.final, k + 1 ≤ w.length ∧ S.Reachable S.init (blockList k w) qf :=
-  Iff.rfl
+  show w ∈ S.language ↔ _ from Iff.rfl
 
 /-- Every word accepted by a `k`-SLA has length at least `k + 1` (`main.tex:352-354`). -/
 theorem length_ge_of_mem_language (S : KSLA k 𝒜 Q) {w : List α} (hw : w ∈ S.language) :
@@ -415,7 +416,7 @@ def LangNonempty (S : KSLA k 𝒜 Q) : Prop :=
 /-- Unfolding characterization of `LangNonempty`. -/
 theorem langNonempty_iff (S : KSLA k 𝒜 Q) :
     S.LangNonempty ↔ (S.language).Nonempty :=
-  Iff.rfl
+  show S.LangNonempty ↔ (S.language).Nonempty from Iff.rfl
 
 /-- A `k`-SLA is deterministic if for every `q` and distinct `q₁ ≠ q₂`, the conjunction
 `δ(q, q₁) ∧ δ(q, q₂)` is unsatisfiable (`main.tex:358-360`). -/
@@ -442,7 +443,7 @@ def IsTotal (S : KSLA k 𝒜 Q) : Prop :=
 /-- Characterization of totality. -/
 theorem isTotal_iff (S : KSLA k 𝒜 Q) :
     S.IsTotal ↔ ∀ q : Q, ∀ b : Fin (k + 1) → α, ∃ q', 𝒜.models b (S.delta q q') :=
-  Iff.rfl
+  show S.IsTotal ↔ _ from Iff.rfl
 
 /-- A `k`-SLA is clean if every transition guard is either `⊥` or satisfiable
 (`main.tex:361-362`). -/
@@ -534,7 +535,7 @@ noncomputable def step (S : KSLA k 𝒜 Q) (htot : S.IsTotal)
 theorem models_delta_step (S : KSLA k 𝒜 Q) (htot : S.IsTotal)
     (q : Q) (b : Fin (k + 1) → α) :
     𝒜.models b (S.delta q (S.step htot q b)) :=
-  Classical.choose_spec (htot q b)
+  show 𝒜.models b (S.delta q (S.step htot q b)) from Classical.choose_spec (htot q b)
 
 /-- `step` uniquely characterizes enabled transitions in a deterministic total `k`-SLA. -/
 theorem step_eq_iff (S : KSLA k 𝒜 Q) (hdet : S.IsDeterministic) (htot : S.IsTotal)
@@ -554,22 +555,20 @@ noncomputable def runBlocks (S : KSLA k 𝒜 Q) (htot : S.IsTotal)
 /-- `runBlocks` on empty block list. -/
 @[simp]
 theorem runBlocks_nil (S : KSLA k 𝒜 Q) (htot : S.IsTotal) (q : Q) :
-    S.runBlocks htot q [] = q := by
-  rfl
+    S.runBlocks htot q [] = q := by rfl
 
 /-- `runBlocks` on a cons list. -/
 @[simp]
 theorem runBlocks_cons (S : KSLA k 𝒜 Q) (htot : S.IsTotal) (q : Q)
     (b : Fin (k + 1) → α) (bs : List (Fin (k + 1) → α)) :
-    S.runBlocks htot q (b :: bs) = S.runBlocks htot (S.step htot q b) bs := by
-  rfl
+    S.runBlocks htot q (b :: bs) = S.runBlocks htot (S.step htot q b) bs := by rfl
 
 /-- `runBlocks` distributes over list append. -/
 theorem runBlocks_append (S : KSLA k 𝒜 Q) (htot : S.IsTotal) (q : Q)
     (bs₁ bs₂ : List (Fin (k + 1) → α)) :
     S.runBlocks htot q (bs₁ ++ bs₂) =
       S.runBlocks htot (S.runBlocks htot q bs₁) bs₂ :=
-  List.foldl_append
+  List.foldl_append (f := S.step htot)
 
 /-- `Reachable` in a deterministic total `k`-SLA is equivalent to `runBlocks = q'`. -/
 theorem reachable_iff_runBlocks (S : KSLA k 𝒜 Q) (hdet : S.IsDeterministic) (htot : S.IsTotal)
@@ -606,7 +605,7 @@ def NonBotPath (S : KSLA k 𝒜 Q) : Q → Q → Prop :=
 /-- Unfolding characterization of `NonBotPath`. -/
 theorem nonBotPath_iff (S : KSLA k 𝒜 Q) (q₁ q₂ : Q) :
     S.NonBotPath q₁ q₂ ↔ Relation.ReflTransGen (fun a b ↦ S.delta a b ≠ 𝒜.bot) q₁ q₂ :=
-  Iff.rfl
+  show S.NonBotPath q₁ q₂ ↔ _ from Iff.rfl
 
 /-- A state `q` is a dead state if there is no path from `q` to any final state using only
 transitions with guard `≠ ⊥` (`main.tex:1160-1162`). -/
@@ -616,7 +615,7 @@ def IsDeadState (S : KSLA k 𝒜 Q) (q : Q) : Prop :=
 /-- Unfolding characterization of `IsDeadState`. -/
 theorem isDeadState_iff (S : KSLA k 𝒜 Q) (q : Q) :
     S.IsDeadState q ↔ ¬ ∃ qf ∈ S.final, S.NonBotPath q qf :=
-  Iff.rfl
+  show S.IsDeadState q ↔ _ from Iff.rfl
 
 /-- No final state is a dead state. -/
 theorem not_isDeadState_of_mem_final (S : KSLA k 𝒜 Q) {q : Q} (hq : q ∈ S.final) :
@@ -662,7 +661,7 @@ def ConformsTo (S : KSLA k 𝒜 Q) (w : ℕ → α) : Prop :=
 /-- Unfolding characterization of `ConformsTo`. -/
 theorem conformsTo_iff (S : KSLA k 𝒜 Q) (w : ℕ → α) :
     S.ConformsTo w ↔ ∀ n : ℕ, k ≤ n → S.Accepts (streamSlice w 0 n) :=
-  Iff.rfl
+  show S.ConformsTo w ↔ _ from Iff.rfl
 
 /-- For an input specifier `S`, if a prefix `w[0:m]` ends in an accepting state, then every
 shorter prefix `w[0:n]` (`k ≤ n ≤ m`) also ends in an accepting state. -/

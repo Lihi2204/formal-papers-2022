@@ -51,26 +51,26 @@ CVaR Criterion"* (`arXiv:2210.08740v1`):
 
 ## Source correspondence
 
-- `\label{eq_diff_delta}`: `mixedPolicy`, `mixedPolicy_cvar_diff`.
-- `\label{lemma4}` (and Appendix): `hasDerivWithinAt_mixedPolicy_pseudoCVaR`,
-  `exists_eventually_longRunVaR_eq_of_cdf_gt`, `hasDerivWithinAt_mixedPolicy_longRunCVaR`,
-  `hasDerivWithinAt_mixedPolicy_longRunCVaR_general`.
+- Eq. (23) (`CVaR_MDP_v16.tex:705-711`): `mixedPolicy`, `mixedPolicy_cvar_diff`.
+- Lemma 4 (`CVaR_MDP_v16.tex:718-728`) and Appendix (`CVaR_MDP_v16.tex:1523-1624`):
+  `hasDerivWithinAt_mixedPolicy_pseudoCVaR`, `exists_eventually_longRunVaR_eq_of_cdf_gt`,
+  `hasDerivWithinAt_mixedPolicy_longRunCVaR`, `hasDerivWithinAt_mixedPolicy_longRunCVaR_general`.
 
 ## Formalization notes
 
-In `\label{lemma4}` (`CVaR_MDP_v16.tex:718-728`; Appendix `CVaR_MDP_v16.tex:1590-1614`), the paper
+In Lemma 4 (`CVaR_MDP_v16.tex:718-728`; Appendix `CVaR_MDP_v16.tex:1590-1614`), the paper
 assumes that $\mathrm{VaR}^{d^{\delta, d'}}$ varies continuously at $\delta = 0$ and that
 $\mathbb{P}^\delta(C \ge \mathrm{VaR}^\delta) = 1 - \alpha$. For discrete cost distributions where
 the stationary CDF hits $\alpha$ with equality at $\mathrm{VaR}^d$ ($F^d(\mathrm{VaR}^d) = \alpha$),
 $\mathrm{VaR}^{d^{\delta, d'}}$ can jump discontinuously at $\delta = 0^+$, shifting the right-hand
 derivative (`counterexample_lemma4_and_theorem5` and `counterexample_lemma4_deriv` in
 `Witnesses.lean`). Under the quantile non-degeneracy hypothesis $F^d(\mathrm{VaR}^d) > \alpha$,
-`\label{lemma4}` holds verbatim (`hasDerivWithinAt_mixedPolicy_longRunCVaR`); in general, the
+Lemma 4 holds verbatim (`hasDerivWithinAt_mixedPolicy_longRunCVaR`); in general, the
 right-hand directional derivative equals the minimum over all active minimizers in `costRange c`
 (`hasDerivWithinAt_mixedPolicy_longRunCVaR_general`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_08740
 
@@ -91,14 +91,14 @@ noncomputable def mixedPolicy {S A : Type*} (d d' : S → A) (δ : ℝ) : Matrix
 lemma mixedPolicy_def {S A : Type*} (d d' : S → A) (δ : ℝ) :
     mixedPolicy d d' δ = Matrix.of fun s a ↦
       (1 - δ) * deterministicPolicyMatrix d s a + δ * deterministicPolicyMatrix d' s a :=
-  rfl
+  by rfl
 
 /-- Entrywise evaluation of `Papers.arxiv_2210_08740.mixedPolicy`. -/
 @[simp, grind =]
 lemma mixedPolicy_apply {S A : Type*} (d d' : S → A) (δ : ℝ) (s : S) (a : A) :
     mixedPolicy d d' δ s a =
       (1 - δ) * deterministicPolicyMatrix d s a + δ * deterministicPolicyMatrix d' s a :=
-  rfl
+  by rfl
 
 /-- At $\delta = 0$, `mixedPolicy d d' 0` reduces to `deterministicPolicyMatrix d`. -/
 @[simp]

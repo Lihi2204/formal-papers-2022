@@ -64,8 +64,12 @@ paper's errata.
   $c(d, d - j)$ ($0 \le j \le 4$) and the constant term $c(d, 0) = 1$.
 * `Papers.arxiv_2210_00408.walkCoeffVec_five`, `card_walkPosSet_five`: explicit $d = 5$
   formulas and verification for $1 \le d \le 5$.
-* `Papers.arxiv_2210_00408.OpenProblemGeneralCoeff`, `openProblemGeneralCoeff_holds`:
-  formalization and unconditional proof of the general coefficient-comparison problem.
+* `Papers.arxiv_2210_00408.OpenProblemGeneralCoeff`, `openProblemGeneralCoeff_holds`,
+  `Papers.arxiv_2210_00408.walkCoeffVec_eq_walkCoeffClosedForm`,
+  `Papers.arxiv_2210_00408.symmSum_eq_walkCoeffClosedForm`,
+  `Papers.arxiv_2210_00408.openProblemGeneralCoeff_closedForm`: formalization, explicit
+  $\min(j + 1, d)$-term Stirling closed form, and unconditional proof of the general
+  coefficient-comparison problem.
 * `Papers.arxiv_2210_00408.erratum_section5_coeff_d_sub_three_counterexample`,
   `Papers.arxiv_2210_00408.erratum_section5_coeff_d_sub_three_ne_forall`: formal counterexamples
   to the Section 5.4 source erratum.
@@ -88,7 +92,8 @@ paper's errata.
   * Section 5.4 (Eq. (20)–(25) and Open Problem 1): `coeff_sub_three_walkPosPoly`,
     `coeff_sub_three_methods_agree`, `coeff_sub_three_eq_symmSum`, `coeff_sub_four_walkPosPoly`,
     `coeff_sub_four_methods_agree`, `coeff_sub_four_eq_symmSum`, `OpenProblemGeneralCoeff`,
-    `openProblemGeneralCoeff_holds`.
+    `openProblemGeneralCoeff_holds`, `walkCoeffVec_eq_walkCoeffClosedForm`,
+    `symmSum_eq_walkCoeffClosedForm`, `openProblemGeneralCoeff_closedForm`.
 
 ## Formalization Notes
 
@@ -101,7 +106,7 @@ paper's errata.
   $2^{d-3} d / (3 (d-3)!)$ (`walkCoeffVec_three_idx`, `coeff_sub_three_walkPosPoly`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_00408
 
@@ -120,7 +125,7 @@ def walkPosGenFun (d : ℕ) : PowerSeries ℚ :=
 /-- Definitional expansion of `walkPosGenFun`. -/
 theorem walkPosGenFun_def (d : ℕ) :
     walkPosGenFun d = seqGenFun (fun k n ↦ (walkPosSet k n).card) d :=
-  rfl
+  (rfl)
 
 /-- The $n$th coefficient of `walkPosGenFun d` equals $|P_n^d|$. -/
 @[simp, grind =]
@@ -423,7 +428,7 @@ theorem openProblemGeneralCoeff_def (d j : ℕ) :
         walkCoeffVec d ⟨j, Nat.lt_succ_of_le hj⟩ =
           ((1 : ℚ) / (d ! : ℚ)) * ∑ k ∈ Finset.range d, ((d - 1).choose k : ℚ) * (-1) ^ j *
             ∑ s ∈ Finset.powersetCard j (Finset.Icc 1 d), ∏ i ∈ s, ((k : ℚ) - i)) :=
-  Iff.rfl
+  (Iff.rfl)
 
 /-- Characterization of `OpenProblemGeneralCoeff d j` as equality with
 `(walkPosPoly d).coeff (d - j)`. -/
@@ -443,6 +448,36 @@ theorem openProblemGeneralCoeff_holds (d j : ℕ) : OpenProblemGeneralCoeff d j 
   rw [openProblemGeneralCoeff_iff]
   intro hd hj
   exact walkCoeffVec_eq_coeff_walkPosPoly hd hj
+
+/-- Explicit Stirling closed form for the Faulhaber-matrix coefficients: for all $d \ge 1$ and
+$0 \le j \le d$, `walkCoeffVec d ⟨j, _⟩ = walkCoeffClosedForm d j`. -/
+theorem walkCoeffVec_eq_walkCoeffClosedForm {d j : ℕ} (hd : 1 ≤ d) (hj : j ≤ d) :
+    walkCoeffVec d ⟨j, Nat.lt_succ_of_le hj⟩ = walkCoeffClosedForm d j := by
+  rw [walkCoeffVec_eq_coeff_walkPosPoly hd hj, coeff_sub_walkPosPoly_eq_walkCoeffClosedForm hd hj]
+
+/-- Explicit Stirling closed form for the generating-function binomial/elementary-symmetric sum
+expression (Eq. (25)): for all $d \ge 1$ and $0 \le j \le d$, it equals
+`walkCoeffClosedForm d j`. -/
+theorem symmSum_eq_walkCoeffClosedForm {d j : ℕ} (hd : 1 ≤ d) (hj : j ≤ d) :
+    ((1 : ℚ) / (d ! : ℚ)) * ∑ k ∈ Finset.range d, ((d - 1).choose k : ℚ) * (-1) ^ j *
+      ∑ s ∈ Finset.powersetCard j (Finset.Icc 1 d), ∏ i ∈ s, ((k : ℚ) - i) =
+      walkCoeffClosedForm d j := by
+  rw [← coeff_sub_walkPosPoly hj, coeff_sub_walkPosPoly_eq_walkCoeffClosedForm hd hj]
+
+/-- Complete closed-form resolution of Open Problem 1: for every $d \ge 1$ and $0 \le j \le d$,
+both the Faulhaber-matrix coefficient `walkCoeffVec d ⟨j, _⟩` and the generating-function
+elementary-symmetric binomial sum (Eq. (25)) equal the explicit $\min(j + 1, d)$-term Stirling
+closed form `walkCoeffClosedForm d j`, and hence agree with each other. -/
+theorem openProblemGeneralCoeff_closedForm {d j : ℕ} (hd : 1 ≤ d) (hj : j ≤ d) :
+    walkCoeffVec d ⟨j, Nat.lt_succ_of_le hj⟩ = walkCoeffClosedForm d j ∧
+      ((1 : ℚ) / (d ! : ℚ)) * ∑ k ∈ Finset.range d, ((d - 1).choose k : ℚ) * (-1) ^ j *
+        ∑ s ∈ Finset.powersetCard j (Finset.Icc 1 d), ∏ i ∈ s, ((k : ℚ) - i) =
+        walkCoeffClosedForm d j ∧
+      walkCoeffVec d ⟨j, Nat.lt_succ_of_le hj⟩ =
+        ((1 : ℚ) / (d ! : ℚ)) * ∑ k ∈ Finset.range d, ((d - 1).choose k : ℚ) * (-1) ^ j *
+          ∑ s ∈ Finset.powersetCard j (Finset.Icc 1 d), ∏ i ∈ s, ((k : ℚ) - i) :=
+  ⟨walkCoeffVec_eq_walkCoeffClosedForm hd hj, symmSum_eq_walkCoeffClosedForm hd hj,
+    openProblemGeneralCoeff_holds d j hd hj⟩
 
 end HigherCoefficientsAndOpenProblem
 

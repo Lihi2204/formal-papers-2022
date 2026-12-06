@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 Formalizes Section 5.3 (Nonlinear Schrödinger Equation, eqs. (36)–(37), lines 461–521; eqs./text
 in lines 464–484 and Fig. 4 in lines 485–521) of Marat S. Mukhametzhanov, *High Precision
 Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by Physics-Informed Neural
-Networks* (`arXiv:2210.00518`):
+Networks* (`arXiv:2210.00518v1`):
 
 1. **Complex-to-real NLS equivalence**: defines `Papers.arxiv_2210_00518.nlsComplexResidual`,
    the 2-component real RHS `Papers.arxiv_2210_00518.nlsRealRHS`, and the Euclidean residual
@@ -64,13 +64,13 @@ Networks* (`arXiv:2210.00518`):
 
 ## Source correspondence
 
-`pde_diff.tex` (`arXiv:2210.00518`, Section 5.3, lines 461–521;
+`pde_diff.tex` (`arXiv:2210.00518v1`, Section 5.3, lines 461–521;
 eqs./text 464–484, Fig. 4 485–521):
-- Eq. (36) `\label{eq:schrodinger}` (464–466) and real/imaginary system decomposition (478):
+- Eq. (36) (lines 464–466) and real/imaginary system decomposition (line 478):
   `nlsComplexResidual`, `nlsRealRHS`, `nlsRealOp`, `nlsComplexResidual_eq_zero_iff`,
   `nlsComplexResidual_eq_zero_iff_realSystem`, `nlsStandingWave_solves_complexResidual`.
-- Eq. (37) `\label{eq:schrodinger_icbc}` (468–476) and PINN / Taylor `PointSetBC` training
-  (478–483): `nlsIC`, `nlsPeriodicTrace`, `nlsFieldPINNLoss`, `nlsFieldTaylorPINNLoss`,
+- Eq. (37) (lines 468–476) and PINN / Taylor `PointSetBC` training
+  (lines 478–483): `nlsIC`, `nlsPeriodicTrace`, `nlsFieldPINNLoss`, `nlsFieldTaylorPINNLoss`,
   `nlsPINNLoss`, `nlsTaylorPINNLoss`, `nlsFieldTaylorPINNLoss_exact_le`, `nls_paperAlgDeriv_one`,
   `nlsFieldPINNLoss_zero_pos`, `nlsPINNLoss_zeroPaperPINN_pos`.
 
@@ -79,7 +79,7 @@ eqs./text 464–484, Fig. 4 485–521):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_00518
 
@@ -102,7 +102,7 @@ private lemma mul_dirichletLoss_pos {X Y : Type*} [NormedAddCommGroup Y] {ι : T
 section NonlinearSchrodinger
 
 /-- Complex Nonlinear Schrödinger residual `i h_t + 0.5 h_{xx} + |h|^2 h` (eq. 36). -/
-noncomputable def nlsComplexResidual (h : ℝ × ℝ → ℂ) (p : ℝ × ℝ) : ℂ :=
+@[expose] noncomputable def nlsComplexResidual (h : ℝ × ℝ → ℂ) (p : ℝ × ℝ) : ℂ :=
   Complex.I * partialFst h p + (0.5 : ℂ) * partialSnd (partialSnd h) p +
     ((Complex.normSq (h p) : ℝ) : ℂ) * h p
 
@@ -112,7 +112,7 @@ theorem nlsComplexResidual_def (h : ℝ × ℝ → ℂ) (p : ℝ × ℝ) : nlsCo
       ((Complex.normSq (h p) : ℝ) : ℂ) * h p := rfl
 
 /-- Real two-component right-hand side for the NLS system `h = U + i V`. -/
-def nlsRealRHS : (Fin 2 → ℝ) → (Fin 2 → ℝ) → (Fin 2 → ℝ) → ℝ → ℝ → Fin 2 → ℝ :=
+@[expose] def nlsRealRHS : (Fin 2 → ℝ) → (Fin 2 → ℝ) → (Fin 2 → ℝ) → ℝ → ℝ → Fin 2 → ℝ :=
   fun w _ wxx _ _ ↦
     ![-0.5 * wxx 1 - (w 0 ^ 2 + w 1 ^ 2) * w 1, 0.5 * wxx 0 + (w 0 ^ 2 + w 1 ^ 2) * w 0]
 
@@ -122,6 +122,7 @@ theorem nlsRealRHS_def (w wx wxx : Fin 2 → ℝ) (t x : ℝ) : nlsRealRHS w wx 
 
 /-- Euclidean residual operator `w_t - nlsRealRHS(w, w_x, w_{xx}, t, x)` in
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose]
 noncomputable def nlsRealOp (w : ℝ × ℝ → Fin 2 → ℝ) (p : ℝ × ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 (partialFst w p -
     nlsRealRHS (w p) (partialSnd w p) (partialSnd (partialSnd w) p) p.1 p.2)
@@ -217,12 +218,13 @@ theorem nlsComplexResidual_eq_zero_iff_realSystem {Ω : Set (ℝ × ℝ)} (hΩ :
   simp only [hw_fst, hw_snd2, nlsRealRHS_def, w, Matrix.cons_val_zero, Matrix.cons_val_one]
 
 /-- NLS initial condition `h(0, x) = 2 sech x + 0 i` (`pde_diff.tex`, eq. 37). -/
-noncomputable def nlsIC (x : ℝ) : Fin 2 → ℝ := ![2 / Real.cosh x, 0]
+@[expose] noncomputable def nlsIC (x : ℝ) : Fin 2 → ℝ := ![2 / Real.cosh x, 0]
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.nlsIC`. -/
 theorem nlsIC_def (x : ℝ) : nlsIC x = ![2 / Real.cosh x, 0] := rfl
 
 /-- Periodic boundary trace `(w(t, 5) - w(t, -5), w_x(t, 5) - w_x(t, -5))` for NLS. -/
+@[expose]
 noncomputable def nlsPeriodicTrace (w : ℝ × ℝ → Fin 2 → ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 ![w (t, 5) 0 - w (t, -5) 0, w (t, 5) 1 - w (t, -5) 1,
     partialSnd w (t, 5) 0 - partialSnd w (t, -5) 0,
@@ -241,7 +243,7 @@ variable {ι_p ι_b ι_ic ι_x : Type*} [Fintype ι_p] [Fintype ι_b] [Fintype �
   (pts_ic : ι_ic → ℝ) (pts_x : ι_x → ℝ)
 
 /-- Field-level PINN loss for the 2-component Nonlinear Schrödinger system (eqs. 36–37). -/
-noncomputable def nlsFieldPINNLoss (w : ℝ × ℝ → Fin 2 → ℝ) : ℝ :=
+@[expose] noncomputable def nlsFieldPINNLoss (w : ℝ × ℝ → Fin 2 → ℝ) : ℝ :=
   NeuralNetwork.pinnLoss w_p w_b nlsRealOp 0 (fun v p ↦ nlsPeriodicTrace v p.1) 0
       pts_p (fun j ↦ (pts_b j, 0)) w +
     w_ic * NeuralNetwork.dirichletBoundaryLoss (fun x ↦ WithLp.toLp 2 (nlsIC x)) pts_ic
@@ -256,7 +258,7 @@ theorem nlsFieldPINNLoss_def (w : ℝ × ℝ → Fin 2 → ℝ) :
           (fun x ↦ WithLp.toLp 2 (w (0, x))) := rfl
 
 /-- Field-level Taylor `PointSetBC`-augmented PINN loss for the NLS system. -/
-noncomputable def nlsFieldTaylorPINNLoss (w : ℝ × ℝ → Fin 2 → ℝ) : ℝ :=
+@[expose] noncomputable def nlsFieldTaylorPINNLoss (w : ℝ × ℝ → Fin 2 → ℝ) : ℝ :=
   nlsFieldPINNLoss w_p w_b w_ic pts_p pts_b pts_ic w +
     w_t * NeuralNetwork.dataLoss (taylorPointSetGrid pts_x)
       (fun p ↦ WithLp.toLp 2 (taylorPointSetObs nlsRealRHS nlsIC K pts_x p))
@@ -272,7 +274,7 @@ theorem nlsFieldTaylorPINNLoss_def (w : ℝ × ℝ → Fin 2 → ℝ) :
 
 /-- Standard PINN loss for a 2-output `[2, 64, 64, 64, 64, 64, 2]` ANN solving NLS via
 `evalVecPINN 2`. -/
-noncomputable def nlsPINNLoss (Φ : NeuralNetwork.ANN) (hΦ : IsPaperPINNArch 2 Φ) : ℝ :=
+@[expose] noncomputable def nlsPINNLoss (Φ : NeuralNetwork.ANN) (hΦ : IsPaperPINNArch 2 Φ) : ℝ :=
   nlsFieldPINNLoss w_p w_b w_ic pts_p pts_b pts_ic (evalVecPINN 2 Φ hΦ.inDim_eq hΦ.outDim_eq)
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.nlsPINNLoss`. -/
@@ -283,6 +285,7 @@ theorem nlsPINNLoss_def (Φ : NeuralNetwork.ANN) (hΦ : IsPaperPINNArch 2 Φ) :
 
 /-- Taylor `PointSetBC`-augmented PINN loss for a 2-output `[2, 64, 64, 64, 64, 64, 2]` ANN
 solving NLS via `evalVecPINN 2`. -/
+@[expose]
 noncomputable def nlsTaylorPINNLoss (Φ : NeuralNetwork.ANN) (hΦ : IsPaperPINNArch 2 Φ) : ℝ :=
   nlsFieldTaylorPINNLoss w_p w_b w_ic w_t K pts_p pts_b pts_ic pts_x
     (evalVecPINN 2 Φ hΦ.inDim_eq hΦ.outDim_eq)

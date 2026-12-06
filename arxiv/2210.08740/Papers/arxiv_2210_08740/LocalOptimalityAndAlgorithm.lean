@@ -19,7 +19,7 @@ Formalizes the local optimality and policy-iteration portions of Sections 3 and 
 Peter W. Glynn, *"Risk-Sensitive Markov Decision Processes with Long-Run CVaR Criterion"*
 (`arXiv:2210.08740v1`):
 
-- Local optimality in the mixed policy space (`\label{definition1}`,
+- Local optimality in the mixed policy space (Definition 1, `CVaR_MDP_v16.tex:732-737`,
   Remark 3): uniform quantifier definition (`IsLocalOptimalCVaR`), equivalence with per-direction
   local optimality (`isLocalOptimalCVaR_iff_forall_exists`), sufficiency of Bellman local optimality
   under the quantile-continuity condition $F^{d^*}(\mathrm{VaR}^{d^*}) > \alpha$
@@ -58,33 +58,35 @@ Peter W. Glynn, *"Risk-Sensitive Markov Decision Processes with Long-Run CVaR Cr
 
 ## Source correspondence
 
-- `\label{definition1}`: `IsLocalOptimalCVaR`, `isLocalOptimalCVaR_iff_forall_exists`.
-- `\label{theorem5}`, Remark 3: `isLocalOptimalCVaR_of_bellmanLocalOptimality`,
+- Definition 1 (`CVaR_MDP_v16.tex:732-737`): `IsLocalOptimalCVaR`,
+  `isLocalOptimalCVaR_iff_forall_exists`.
+- Theorem 4 (`CVaR_MDP_v16.tex:741-745`), Remark 3 (`CVaR_MDP_v16.tex:782-785`):
+  `isLocalOptimalCVaR_of_bellmanLocalOptimality`,
   `isBellmanLocalOptimalCVaR_of_isLocalOptimalCVaR`,
   `isLocalOptimalCVaR_iff_bellmanLocalOptimality_of_cdf_gt`,
   `isLocalOptimalCVaR_iff_forall_active_bellman`.
-- `\label{algo1}`, `\label{theorem6}`: `cvarPolicyIterStep`,
-  `cvarPolicyIterStep_def`, `cvarPolicyIter`, `exists_cvarPolicyIter_fixedPoint`,
-  `exists_first_cvarPolicyIter_fixedPoint`, `exists_cvarPolicyIter_fixedPoint_and_localOptimal`,
-  `cvarPolicyIter_converges_localOptimal`.
+- Algorithm 1 (`CVaR_MDP_v16.tex:797-828`), Theorem 5 (`CVaR_MDP_v16.tex:848-851`):
+  `cvarPolicyIterStep`, `cvarPolicyIterStep_def`, `cvarPolicyIter`,
+  `exists_cvarPolicyIter_fixedPoint`, `exists_first_cvarPolicyIter_fixedPoint`,
+  `exists_cvarPolicyIter_fixedPoint_and_localOptimal`, `cvarPolicyIter_converges_localOptimal`.
 
 ## Formalization notes
 
-In `\label{theorem5}` (`CVaR_MDP_v16.tex:741-779`) and `\label{theorem6}`
-(`CVaR_MDP_v16.tex:848-878`), the paper assumes that $\mathrm{VaR}^{d^{\delta, d'}}$ varies
-continuously at $\delta = 0$ and that $\mathbb{P}^\delta(C \ge \mathrm{VaR}^\delta) = 1 - \alpha$.
-For discrete cost distributions where the stationary CDF hits $\alpha$ with equality at
-$\mathrm{VaR}^d$ ($F^d(\mathrm{VaR}^d) = \alpha$), $\mathrm{VaR}^{d^{\delta, d'}}$ can jump
-discontinuously at $\delta = 0^+$, allowing a Bellman-stationary policy (including a fixed point
-of Algorithm 1) to fail local optimality (`counterexample_lemma4_and_theorem5`,
-`counterexample_theorem6`, and `counterexample_theorem6_strict_step` in `Witnesses.lean`). Under
-$F^{d^*}(\mathrm{VaR}^{d^*}) > \alpha$, Remark 3, and `\label{theorem6}`
-hold verbatim; unconditionally, Remark 3 necessity holds for ergodic MDPs, `IsLocalOptimalCVaR`
-holds iff Bellman local optimality holds at every active minimizer in `costRange c`, and
-Algorithm 1 terminates finitely at a Bellman fixed point.
+In Theorem 4 (`CVaR_MDP_v16.tex:741-779`) and Theorem 5 (`CVaR_MDP_v16.tex:848-878`), the paper
+assumes that $\mathrm{VaR}^{d^{\delta, d'}}$ varies continuously at $\delta = 0$ and that
+$\mathbb{P}^\delta(C \ge \mathrm{VaR}^\delta) = 1 - \alpha$. For discrete cost distributions where
+the stationary CDF hits $\alpha$ with equality at $\mathrm{VaR}^d$ ($F^d(\mathrm{VaR}^d) = \alpha$),
+$\mathrm{VaR}^{d^{\delta, d'}}$ can jump discontinuously at $\delta = 0^+$, allowing a
+Bellman-stationary policy (including a fixed point of Algorithm 1) to fail local optimality
+(`counterexample_lemma4_and_theorem5`, `counterexample_theorem6`, and
+`counterexample_theorem6_strict_step` in `Witnesses.lean`). Under
+$F^{d^*}(\mathrm{VaR}^{d^*}) > \alpha$, Theorem 4, Remark 3, and Theorem 5 hold verbatim;
+unconditionally, Remark 3 necessity holds for ergodic MDPs, `IsLocalOptimalCVaR` holds iff
+Bellman local optimality holds at every active minimizer in `costRange c`, and Algorithm 1
+terminates finitely at a Bellman fixed point.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_08740
 
@@ -114,7 +116,7 @@ lemma isLocalOptimalCVaR_def {P : S → A → S → ℝ} (hU : IsUnichainMDP P) 
       (∃ ε > 0, ∀ (d' : S → A) {δ : ℝ} (hδ : δ ∈ Set.Icc (0 : ℝ) 1), δ ≤ ε →
         longRunCVaR c α (hU.isUnichain_deterministic d) ≤
           longRunCVaR c α (hU.isUnichain_stochastic (isStochasticMatrix_mixedPolicy d d' hδ))) :=
-  rfl
+  by rfl
 
 /-- Equivalence between uniform local optimality (`IsLocalOptimalCVaR`)
 and directional local optimality along each deterministic direction $d' : S \to A$, using finiteness
@@ -189,6 +191,7 @@ theorem isLocalOptimalCVaR_of_bellmanLocalOptimality [Nonempty A] {P : S → A �
   refine ⟨ε, hε, fun {δ} hδ hδ_le ↦ ?_⟩
   let hPδ := hU.isUnichain_stochastic (isStochasticMatrix_mixedPolicy dStar d' hδ)
   have hvar := (hev hδ hδ_le).1
+  rw [isBellmanLocalOptimalCVaR_def] at hbell
   calc
     longRunCVaR c α hPd
       = pseudoCVaR c α hPd y₀ :=
@@ -372,6 +375,7 @@ theorem isBellmanLocalOptimalCVaR_of_isLocalOptimalCVaR {P : S → A → S → �
     {d : S → A} (hloc : IsLocalOptimalCVaR hE.isUnichainMDP c α d) :
     IsBellmanLocalOptimalCVaR c α (hE.isUnichainMDP.isUnichain_deterministic d) := by
   let hPd := hE.isUnichainMDP.isUnichain_deterministic d
+  rw [isBellmanLocalOptimalCVaR_def]
   exact fun i₀ a₀ ↦ bellmanAtThreshold_of_isLocalOptimalCVaR hE c hα hloc
     (longRunVaR_mem_costRange c hα (isStochasticMatrix_deterministicPolicyMatrix d) hPd)
     (longRunCVaR_eq_pseudoCVaR_longRunVaR c hα
@@ -379,8 +383,8 @@ theorem isBellmanLocalOptimalCVaR_of_isLocalOptimalCVaR {P : S → A → S → �
     i₀ a₀
 
 /-- **Necessary and sufficient Bellman characterization of local optimality under
-$F^d(\mathrm{VaR}^d) > \alpha$ (`\label{theorem5}` and Remark 3)**: in an ergodic MDP, when
-$F^d(\mathrm{VaR}^d) > \alpha$, mixed-policy local optimality (`IsLocalOptimalCVaR`) is
+$F^d(\mathrm{VaR}^d) > \alpha$ (Theorem 4 and Remark 3, `CVaR_MDP_v16.tex:741-785`)**: in an ergodic
+MDP, when $F^d(\mathrm{VaR}^d) > \alpha$, mixed-policy local optimality (`IsLocalOptimalCVaR`) is
 equivalent to the Bellman local optimality condition (`IsBellmanLocalOptimalCVaR`). -/
 theorem isLocalOptimalCVaR_iff_bellmanLocalOptimality_of_cdf_gt [Nonempty A]
     {P : S → A → S → ℝ} (hE : IsErgodicMDP P) (c : S → A → ℝ)
@@ -467,7 +471,7 @@ lemma cvarPolicyIterStep_def (P : S → A → S → ℝ) (c : S → A → ℝ) (
       exact if pseudoQValue P c α y g i (d i) ≤ minVal then d i
         else (Finset.exists_min_image Finset.univ (fun a : A ↦ pseudoQValue P c α y g i a)
           Finset.univ_nonempty).choose :=
-  rfl
+  by rfl
 
 /-- `cvarPolicyIterStep` achieves the minimum Q-value at every state `i : S`. -/
 theorem cvarPolicyIterStep_spec (P : S → A → S → ℝ) (c : S → A → ℝ) (α : ℝ)
@@ -518,6 +522,7 @@ theorem cvarPolicyIterStep_eq_self_iff (P : S → A → S → ℝ) (c : S → A 
     cvarPolicyIterStep P c α hU d = d ↔
       IsBellmanLocalOptimalCVaR c α (hU.isUnichain_deterministic d) := by
   classical
+  rw [isBellmanLocalOptimalCVaR_def]
   constructor
   · intro heq i a
     have hspec := cvarPolicyIterStep_spec P c α hU d i
@@ -589,7 +594,7 @@ noncomputable def cvarPolicyIter (P : S → A → S → ℝ) (c : S → A → �
 lemma cvarPolicyIter_zero (P : S → A → S → ℝ) (c : S → A → ℝ) (α : ℝ)
     (hU : IsUnichainMDP P) (d₀ : S → A) :
     cvarPolicyIter P c α hU d₀ 0 = d₀ :=
-  rfl
+  by rfl
 
 /-- Step recurrence of `cvarPolicyIter`. -/
 @[simp]
@@ -597,13 +602,13 @@ lemma cvarPolicyIter_succ (P : S → A → S → ℝ) (c : S → A → ℝ) (α 
     (hU : IsUnichainMDP P) (d₀ : S → A) (l : ℕ) :
     cvarPolicyIter P c α hU d₀ (l + 1) =
       cvarPolicyIterStep P c α hU (cvarPolicyIter P c α hU d₀ l) :=
-  rfl
+  by rfl
 
 /-- **Finite convergence of Algorithm 1 to a Bellman local optimality fixed point**
-(`\label{theorem6}`, part 1): in an ergodic MDP (`IsErgodicMDP P`), from any initial deterministic
-policy `d₀ : S → A`, Algorithm 1 terminates in at most $|A|^{|S|}$ iterations at a deterministic
-policy $d^*$ satisfying both Bellman local optimality equations (`\label{eq_BellmanEq1}` and
-`\label{eq_BellmanEq2}`). -/
+(Theorem 5, part 1, `CVaR_MDP_v16.tex:848-878`): in an ergodic MDP (`IsErgodicMDP P`), from any
+initial deterministic policy `d₀ : S → A`, Algorithm 1 terminates in at most $|A|^{|S|}$ iterations
+at a deterministic policy $d^*$ satisfying both Bellman local optimality equations (Eq. (21) and
+Eq. (22), `CVaR_MDP_v16.tex:636-645`). -/
 theorem exists_cvarPolicyIter_fixedPoint {P : S → A → S → ℝ} (hE : IsErgodicMDP P)
     (c : S → A → ℝ) {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) (d₀ : S → A) :
     ∃ L ≤ Fintype.card (S → A),
@@ -659,7 +664,7 @@ in an ergodic MDP (`IsErgodicMDP P`), from any initial deterministic policy `d�
 exists a first stopping index $L \le |A|^{|S|}$ such that:
 - every preceding step $l < L$ strictly changes the policy and strictly decreases long-run
   $\mathrm{CVaR}$;
-- the `\Until{d^{(l)} = d^{(l-1)}}` stopping condition holds at $L + 1$
+- the stopping condition $d^{(l)} = d^{(l-1)}$ (`CVaR_MDP_v16.tex:823`) holds at $L + 1$
   (`cvarPolicyIter ... (L + 1) = cvarPolicyIter ... L`);
 - $d^* := d^{(L)}$ satisfies both Bellman local optimality equations (`IsBellmanLocalOptimalCVaR`
   and `IsBellmanLocalOptimalCVaREq`); and
@@ -727,10 +732,10 @@ theorem exists_cvarPolicyIter_fixedPoint_and_localOptimal {P : S → A → S →
   exact ⟨L, hL, hfix, hbell1, hbell2, fun hcdf ↦
     isLocalOptimalCVaR_of_bellmanLocalOptimality hE.isUnichainMDP c hα hbell1 hcdf⟩
 
-/-- **Convergence of Algorithm 1 to a mixed-policy local optimum (`\label{theorem6}`, part 2)**:
-whenever the terminal policy $d^*$ of Algorithm 1 satisfies the quantile-continuity condition
-$F^{d^*}(\mathrm{VaR}^{d^*}) > \alpha$, $d^*$ is a local optimum of long-run $\mathrm{CVaR}$ in
-the mixed policy space. -/
+/-- **Convergence of Algorithm 1 to a mixed-policy local optimum (Theorem 5, part 2,
+`CVaR_MDP_v16.tex:848-878`)**: whenever the terminal policy $d^*$ of Algorithm 1 satisfies the
+quantile-continuity condition $F^{d^*}(\mathrm{VaR}^{d^*}) > \alpha$, $d^*$ is a local optimum
+of long-run $\mathrm{CVaR}$ in the mixed policy space. -/
 theorem cvarPolicyIter_converges_localOptimal {P : S → A → S → ℝ} (hE : IsErgodicMDP P)
     (c : S → A → ℝ) {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) (d₀ : S → A)
     (hcdf_all : ∀ d : S → A,

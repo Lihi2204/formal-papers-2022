@@ -85,7 +85,7 @@ standard Lean axioms.
   `IsDPath` therefore pairs `IsProductTypeHypFunOn` with `IsDContinuousHypOn`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,21 +97,21 @@ open scoped QuadraticAlgebra
 
 /-- The commutative ring $\mathbb{D}$ of hyperbolic (duplex) numbers $x + \mathbf{j}y$ with
 $\mathbf{j}^2 = 1$, realized as `SplitComplex ℝ = QuadraticAlgebra ℝ 1 0`. -/
-abbrev Hyperbolic : Type := SplitComplex ℝ
+@[nolint defsWithUnderscore] abbrev Hyperbolic : Type := SplitComplex ℝ
 /-- The commutative ring $\mathbb{BC}$ of bicomplex numbers $z_1 + \mathbf{i}_2 z_2$ with
 $z_1, z_2 \in \mathbb{C}$ and $\mathbf{i}_2^2 = -1$, realized as `QuadraticAlgebra ℂ (-1) 0`. -/
-abbrev Bicomplex : Type := QuadraticAlgebra ℂ (-1 : ℂ) (0 : ℂ)
+@[nolint defsWithUnderscore] abbrev Bicomplex : Type := QuadraticAlgebra ℂ (-1 : ℂ) (0 : ℂ)
 
 @[simp] private lemma re_algebraMap_real_bc (r : ℝ) : (algebraMap ℝ Bicomplex r).re = r := rfl
 @[simp] private lemma im_algebraMap_real_bc (r : ℝ) : (algebraMap ℝ Bicomplex r).im = 0 := rfl
 
 /-- The first imaginary unit $\mathbf{i}_1 = \langle i, 0 \rangle \in \mathbb{BC}$. -/
-def bcI₁ : Bicomplex := ⟨Complex.I, 0⟩
+@[nolint defsWithUnderscore] def bcI₁ : Bicomplex := ⟨Complex.I, 0⟩
 /-- The second imaginary unit $\mathbf{i}_2 = \langle 0, 1 \rangle \in \mathbb{BC}$. -/
-def bcI₂ : Bicomplex := ⟨0, 1⟩
+@[nolint defsWithUnderscore] def bcI₂ : Bicomplex := ⟨0, 1⟩
 /-- The hyperbolic unit $\mathbf{j} = \mathbf{i}_1 \mathbf{i}_2 = \langle 0, i \rangle \in
 \mathbb{BC}$. -/
-def bcJ : Bicomplex := ⟨0, Complex.I⟩
+@[nolint defsWithUnderscore] def bcJ : Bicomplex := ⟨0, Complex.I⟩
 
 @[simp] private lemma re_bcI₁ : bcI₁.re = Complex.I := rfl
 @[simp] private lemma im_bcI₁ : bcI₁.im = 0 := rfl
@@ -194,7 +194,7 @@ def complexPlaneI₂Equiv : complexPlaneI₂ ≃ₐ[ℝ] ℂ :=
   (AlgEquiv.ofInjective complexToBicomplexI₂ complexToBicomplexI₂_injective).symm
 
 /-- Canonical $\mathbb{R}$-algebra embedding $\mathbb{D} \hookrightarrow \mathbb{BC}$. -/
-def hypToBicomplex : Hyperbolic →ₐ[ℝ] Bicomplex where
+@[nolint defsWithUnderscore] def hypToBicomplex : Hyperbolic →ₐ[ℝ] Bicomplex where
   toFun ζ := ⟨(ζ.re : ℂ), (ζ.im : ℂ) * Complex.I⟩
   map_one' := by ext <;> simp
   map_mul' ζ η := by
@@ -227,13 +227,13 @@ theorem mem_hyperbolicSubalgebra_iff (w : Bicomplex) :
     fun ⟨x, y, hw⟩ ↦ ⟨⟨x, y⟩, by subst hw; ext <;> simp⟩⟩
 
 /-- Zero divisors together with $0$ in $\mathbb{BC}$. -/
-def bcZeroDivisorsZero : Set Bicomplex := {w | w.re ^ 2 + w.im ^ 2 = 0}
+@[nolint defsWithUnderscore] def bcZeroDivisorsZero : Set Bicomplex := {w | w.re ^ 2 + w.im ^ 2 = 0}
 /-- Nonzero zero divisors in $\mathbb{BC}$. -/
-def bcZeroDivisors : Set Bicomplex := bcZeroDivisorsZero \ {0}
+@[nolint defsWithUnderscore] def bcZeroDivisors : Set Bicomplex := bcZeroDivisorsZero \ {0}
 /-- Zero divisors together with $0$ in $\mathbb{D}$. -/
 def hypZeroDivisorsZero : Set Hyperbolic := {ζ | ζ.re ^ 2 - ζ.im ^ 2 = 0}
 /-- Nonzero zero divisors in $\mathbb{D}$. -/
-def hypZeroDivisors : Set Hyperbolic := hypZeroDivisorsZero \ {0}
+@[nolint defsWithUnderscore] def hypZeroDivisors : Set Hyperbolic := hypZeroDivisorsZero \ {0}
 
 @[simp] private lemma mem_bcZeroDivisorsZero_iff (w : Bicomplex) :
     w ∈ bcZeroDivisorsZero ↔ w.re ^ 2 + w.im ^ 2 = 0 := Iff.rfl
@@ -274,13 +274,13 @@ theorem mem_hypZeroDivisors_iff (ζ : Hyperbolic) :
 /-! ### 2. Idempotent representations of hyperbolic and bicomplex numbers -/
 
 /-- The first hyperbolic orthogonal idempotent $\mathbf{e}_1 = \frac{1 + \mathbf{j}}{2}$. -/
-def dE₁ : Hyperbolic := SplitComplex.ePlus
+@[nolint defsWithUnderscore] def dE₁ : Hyperbolic := SplitComplex.ePlus
 /-- The second hyperbolic orthogonal idempotent $\mathbf{e}_2 = \frac{1 - \mathbf{j}}{2}$. -/
-def dE₂ : Hyperbolic := SplitComplex.eMinus
+@[nolint defsWithUnderscore] def dE₂ : Hyperbolic := SplitComplex.eMinus
 /-- First idempotent coordinate $\nu_1 = x + y$ of $\zeta = x + \mathbf{j}y \in \mathbb{D}$. -/
-def hypCoord₁ (ζ : Hyperbolic) : ℝ := ζ.re + ζ.im
+@[nolint defsWithUnderscore] def hypCoord₁ (ζ : Hyperbolic) : ℝ := ζ.re + ζ.im
 /-- Second idempotent coordinate $\nu_2 = x - y$ of $\zeta = x + \mathbf{j}y \in \mathbb{D}$. -/
-def hypCoord₂ (ζ : Hyperbolic) : ℝ := ζ.re - ζ.im
+@[nolint defsWithUnderscore] def hypCoord₂ (ζ : Hyperbolic) : ℝ := ζ.re - ζ.im
 
 private def hc₁ : Hyperbolic →ₐ[ℝ] ℝ := (AlgHom.snd ℝ ℝ ℝ).comp SplitComplex.toNullCoordsAlgHom
 private def hc₂ : Hyperbolic →ₐ[ℝ] ℝ := (AlgHom.fst ℝ ℝ ℝ).comp SplitComplex.toNullCoordsAlgHom
@@ -362,7 +362,7 @@ theorem ext_hypCoord {ζ₁ ζ₂ : Hyperbolic}
   rw [← hypCoord_decomp ζ₁, ← hypCoord_decomp ζ₂, h₁, h₂]
 
 /-- The $\mathbb{R}$-algebra isomorphism $\mathbb{D} \simeq \mathbb{R} \times \mathbb{R}$. -/
-def hypIdempEquiv : Hyperbolic ≃ₐ[ℝ] ℝ × ℝ where
+@[expose, nolint defsWithUnderscore] def hypIdempEquiv : Hyperbolic ≃ₐ[ℝ] ℝ × ℝ where
   toFun ζ := (hypCoord₁ ζ, hypCoord₂ ζ)
   invFun p := p.1 • dE₁ + p.2 • dE₂
   left_inv ζ := by exact hypCoord_decomp ζ
@@ -391,9 +391,9 @@ theorem mem_hypZeroDivisorsZero_iff_coords (ζ : Hyperbolic) :
   rw [mem_hypZeroDivisorsZero_iff, hfac, mul_eq_zero]
 
 /-- The first bicomplex orthogonal idempotent $\mathbf{e}_1 \in \mathbb{BC}$. -/
-def bcE₁ : Bicomplex := hypToBicomplex dE₁
+@[nolint defsWithUnderscore] def bcE₁ : Bicomplex := hypToBicomplex dE₁
 /-- The second bicomplex orthogonal idempotent $\mathbf{e}_2 \in \mathbb{BC}$. -/
-def bcE₂ : Bicomplex := hypToBicomplex dE₂
+@[nolint defsWithUnderscore] def bcE₂ : Bicomplex := hypToBicomplex dE₂
 /-- Explicit formula $\mathbf{e}_1 = 2^{-1}(1 + \mathbf{j})$ in $\mathbb{BC}$. -/
 theorem bcE₁_eq : bcE₁ = (2 : ℂ)⁻¹ • (1 + bcJ) := by ext <;> simp [bcE₁, dE₁, invOf_eq_inv]
 /-- Explicit formula $\mathbf{e}_2 = 2^{-1}(1 - \mathbf{j})$ in $\mathbb{BC}$. -/
@@ -413,11 +413,11 @@ theorem bcE₂_eq : bcE₂ = (2 : ℂ)⁻¹ • (1 - bcJ) := by ext <;> simp [bc
   rw [bcE₁, bcE₂, ← map_add, dE₁_add_dE₂, map_one]
 
 /-- First complex idempotent coordinate $w_1 = z_1 - i z_2$ of $w \in \mathbb{BC}$. -/
-def bcCoord₁ (w : Bicomplex) : ℂ := w.re - Complex.I * w.im
+@[expose, nolint defsWithUnderscore] def bcCoord₁ (w : Bicomplex) : ℂ := w.re - Complex.I * w.im
 /-- Unfolding formula for `bcCoord₁`. -/
 theorem bcCoord₁_def (w : Bicomplex) : bcCoord₁ w = w.re - Complex.I * w.im := rfl
 /-- Second complex idempotent coordinate $w_2 = z_1 + i z_2$ of $w \in \mathbb{BC}$. -/
-def bcCoord₂ (w : Bicomplex) : ℂ := w.re + Complex.I * w.im
+@[expose, nolint defsWithUnderscore] def bcCoord₂ (w : Bicomplex) : ℂ := w.re + Complex.I * w.im
 /-- Unfolding formula for `bcCoord₂`. -/
 theorem bcCoord₂_def (w : Bicomplex) : bcCoord₂ w = w.re + Complex.I * w.im := rfl
 
@@ -454,7 +454,7 @@ theorem ext_bcCoord {w₁ w₂ : Bicomplex}
   rw [← bcCoord_decomp w₁, ← bcCoord_decomp w₂, h₁, h₂]
 
 /-- The $\mathbb{C}$-algebra isomorphism $\mathbb{BC} \simeq \mathbb{C} \times \mathbb{C}$. -/
-def bcIdempEquiv : Bicomplex ≃ₐ[ℂ] ℂ × ℂ where
+@[expose, nolint defsWithUnderscore] def bcIdempEquiv : Bicomplex ≃ₐ[ℂ] ℂ × ℂ where
   toFun w := (bcCoord₁ w, bcCoord₂ w)
   invFun p := p.1 • bcE₁ + p.2 • bcE₂
   left_inv w := by exact bcCoord_decomp w
@@ -542,7 +542,7 @@ theorem mem_bcZeroDivisorsZero_iff_coords (w : Bicomplex) :
 
 /-- The cone $\mathbb{D}^+ = \{\nu_1 \mathbf{e}_1 + \nu_2 \mathbf{e}_2 : \nu_1, \nu_2 \ge 0\}$ of
 nonnegative hyperbolic numbers. -/
-def dNonneg : Set Hyperbolic := {ζ | 0 ≤ hypCoord₁ ζ ∧ 0 ≤ hypCoord₂ ζ}
+@[nolint defsWithUnderscore] def dNonneg : Set Hyperbolic := {ζ | 0 ≤ hypCoord₁ ζ ∧ 0 ≤ hypCoord₂ ζ}
 /-- Coordinate criterion for membership in $\mathbb{D}^+$. -/
 @[simp] theorem mem_dNonneg_iff (ζ : Hyperbolic) :
     ζ ∈ dNonneg ↔ 0 ≤ hypCoord₁ ζ ∧ 0 ≤ hypCoord₂ ζ := Iff.rfl
@@ -552,11 +552,11 @@ theorem mem_dNonneg_iff_re_im (ζ : Hyperbolic) :
   rw [mem_dNonneg_iff]; simp only [hypCoord₁, hypCoord₂]
   exact ⟨fun ⟨h₁, h₂⟩ ↦ ⟨by nlinarith, by linarith⟩, fun ⟨_, _⟩ ↦ ⟨by nlinarith, by nlinarith⟩⟩
 /-- The set $\mathbb{D}^+ \setminus \{0\}$ of nonzero nonnegative hyperbolic numbers. -/
-def dPos : Set Hyperbolic := dNonneg \ {0}
+@[nolint defsWithUnderscore] def dPos : Set Hyperbolic := dNonneg \ {0}
 /-- Membership criterion for `dPos`. -/
 @[simp] theorem mem_dPos_iff (ζ : Hyperbolic) : ζ ∈ dPos ↔ ζ ∈ dNonneg ∧ ζ ≠ 0 := Iff.rfl
 /-- The cone $\mathbb{D}^+ \setminus \mathbb{O}_0$ of strongly positive hyperbolic numbers. -/
-def dStrongPos : Set Hyperbolic := dNonneg \ hypZeroDivisorsZero
+@[nolint defsWithUnderscore] def dStrongPos : Set Hyperbolic := dNonneg \ hypZeroDivisorsZero
 /-- Coordinate characterization of $\mathbb{D}^+ \setminus \mathbb{O}_0$. -/
 @[simp] theorem mem_dStrongPos_iff (ζ : Hyperbolic) :
     ζ ∈ dStrongPos ↔ 0 < hypCoord₁ ζ ∧ 0 < hypCoord₂ ζ := by
@@ -768,7 +768,7 @@ theorem IsDBounded.bddAbove_proj₂ {A : Set Hyperbolic} (hA : IsDBounded A) :
 
 /-- The hyperbolic supremum $\sup_{\mathbb{D}} A = (\sup A_1)\mathbf{e}_1 + (\sup A_2)\mathbf{e}_2$
 of $A \subseteq \mathbb{D}$. -/
-def dSup (A : Set Hyperbolic) : Hyperbolic :=
+@[expose, nolint defsWithUnderscore] def dSup (A : Set Hyperbolic) : Hyperbolic :=
   sSup (hypSetProj₁ A) • dE₁ + sSup (hypSetProj₂ A) • dE₂
 /-- Unfolding formula for `dSup`. -/
 theorem dSup_def (A : Set Hyperbolic) :
@@ -804,7 +804,7 @@ theorem isLUB_dSup {A : Set Hyperbolic}
 
 /-- The hyperbolic-valued distance $d_{\mathbb{D}}(x, y) = |x - y|_{\mathbb{D}}$ on
 $\mathbb{BC}$. -/
-def dDist (x y : Bicomplex) : Hyperbolic := dModulus (x - y)
+@[nolint defsWithUnderscore] def dDist (x y : Bicomplex) : Hyperbolic := dModulus (x - y)
 /-- Coordinate formula $d_{\mathbb{D}}(x, y) = \mathrm{dist}(x_1, y_1)\mathbf{e}_1 +
 \mathrm{dist}(x_2, y_2)\mathbf{e}_2$. -/
 theorem dDist_eq_coords (x y : Bicomplex) :
@@ -846,7 +846,7 @@ theorem continuous_hypIdempEquiv : Continuous hypIdempEquiv := continuous_induce
 theorem continuous_bcIdempEquiv : Continuous bcIdempEquiv := continuous_induced_dom
 
 /-- Homeomorphism $\mathbb{D} \simeq_t \mathbb{R} \times \mathbb{R}$ induced by `hypIdempEquiv`. -/
-def homeomorph_hypIdempEquiv : Hyperbolic ≃ₜ ℝ × ℝ where
+@[nolint defsWithUnderscore] def homeomorph_hypIdempEquiv : Hyperbolic ≃ₜ ℝ × ℝ where
   toEquiv := hypIdempEquiv.toEquiv
   continuous_toFun := by exact continuous_hypIdempEquiv
   continuous_invFun := by
@@ -855,7 +855,7 @@ def homeomorph_hypIdempEquiv : Hyperbolic ≃ₜ ℝ × ℝ where
     exact continuous_induced_rng.mpr (hcomp ▸ continuous_id)
 
 /-- Homeomorphism $\mathbb{BC} \simeq_t \mathbb{C} \times \mathbb{C}$ induced by `bcIdempEquiv`. -/
-def homeomorph_bcIdempEquiv : Bicomplex ≃ₜ ℂ × ℂ where
+@[expose, nolint defsWithUnderscore] def homeomorph_bcIdempEquiv : Bicomplex ≃ₜ ℂ × ℂ where
   toEquiv := bcIdempEquiv.toEquiv
   continuous_toFun := by exact continuous_bcIdempEquiv
   continuous_invFun := by
@@ -920,7 +920,7 @@ private lemma coord_abs_lt_of_dHypModulus_lt {ζ : Hyperbolic} {r : ℝ} (hr : 0
 
 /-- Hyperbolic sequence convergence to $\zeta \in \mathbb{D}$, quantified over
 $\varepsilon \in \mathbb{D}^+ \setminus \mathbb{O}_0$. -/
-def IsDConvergentTo (u : ℕ → Hyperbolic) (ζ : Hyperbolic) : Prop :=
+@[nolint defsWithUnderscore] def IsDConvergentTo (u : ℕ → Hyperbolic) (ζ : Hyperbolic) : Prop :=
   ∀ ε ∈ dStrongPos, ∃ N : ℕ, ∀ n ≥ N, dHypModulus (u n - ζ) < ε
 
 /-- Equivalence between `IsDConvergentTo` and coordinatewise convergence in $\mathbb{R}$. -/
@@ -953,7 +953,7 @@ theorem isDConvergentTo_iff_tendsto (u : ℕ → Hyperbolic) (ζ : Hyperbolic) :
   rfl
 
 /-- $\mathbb{D}$-Cauchy sequence predicate on $\mathbb{D}$. -/
-def IsDCauchySeq (u : ℕ → Hyperbolic) : Prop :=
+@[nolint defsWithUnderscore] def IsDCauchySeq (u : ℕ → Hyperbolic) : Prop :=
   ∀ ε ∈ dStrongPos, ∃ N : ℕ, ∀ m : ℕ, 1 ≤ m → dHypModulus (u (N + m) - u N) < ε
 
 private lemma real_cauchySeq_of_inc {a : ℕ → ℝ}
@@ -994,7 +994,7 @@ theorem exists_isDConvergentTo_iff_isDCauchySeq (u : ℕ → Hyperbolic) :
   exact ⟨x₁ • dE₁ + x₂ • dE₂, by simpa using hx₁, by simpa using hx₂⟩
 
 /-- Convergence of a hyperbolic series $\sum_n u_n$ via the $\mathbb{D}$-Cauchy tail criterion. -/
-def IsDSeriesConvergent (u : ℕ → Hyperbolic) : Prop :=
+@[nolint defsWithUnderscore] def IsDSeriesConvergent (u : ℕ → Hyperbolic) : Prop :=
   ∀ ε ∈ dStrongPos, ∃ N : ℕ, ∀ m : ℕ, 1 ≤ m →
     dHypModulus (∑ k ∈ Finset.Icc 1 m, u (N + k)) < ε
 
@@ -1024,7 +1024,7 @@ theorem isDSeriesConvergent_iff_exists_sum (u : ℕ → Hyperbolic) :
   exact Filter.tendsto_add_atTop_iff_nat (f := fun n ↦ ∑ k ∈ Finset.range n, u k) 1
 
 /-- $\mathbb{D}$-absolute convergence of a hyperbolic series $\sum_n u_n$. -/
-def IsDSeriesAbsConvergent (u : ℕ → Hyperbolic) : Prop :=
+@[nolint defsWithUnderscore] def IsDSeriesAbsConvergent (u : ℕ → Hyperbolic) : Prop :=
   IsDSeriesConvergent (fun n ↦ dHypModulus (u n))
 
 /-- Every $\mathbb{D}$-absolutely convergent hyperbolic series is convergent. -/
@@ -1038,11 +1038,11 @@ theorem isDSeriesConvergent_of_isDSeriesAbsConvergent {u : ℕ → Hyperbolic}
 /-! ### 6. Intervals, partitions, product-type sets and functions, continuity, and paths -/
 
 /-- Closed hyperbolic interval $[\alpha, \beta]_{\mathbb{D}}$. -/
-def dIcc (α β : Hyperbolic) : Set Hyperbolic := Set.Icc α β
+@[expose, nolint defsWithUnderscore] def dIcc (α β : Hyperbolic) : Set Hyperbolic := Set.Icc α β
 /-- Open hyperbolic interval $(\alpha, \beta)_{\mathbb{D}}$. -/
-def dIoo (α β : Hyperbolic) : Set Hyperbolic := Set.Ioo α β
+@[expose, nolint defsWithUnderscore] def dIoo (α β : Hyperbolic) : Set Hyperbolic := Set.Ioo α β
 /-- Hyperbolic interval length $l_{\mathbb{D}}([\alpha, \beta]_{\mathbb{D}}) = \beta - \alpha$. -/
-def dIntervalLength (α β : Hyperbolic) : Hyperbolic := β - α
+@[nolint defsWithUnderscore] def dIntervalLength (α β : Hyperbolic) : Hyperbolic := β - α
 
 /-- Membership in `dIcc α β`. -/
 @[simp] theorem mem_dIcc_iff (α β ζ : Hyperbolic) : ζ ∈ dIcc α β ↔ α ≤ ζ ∧ ζ ≤ β := Iff.rfl
@@ -1056,7 +1056,7 @@ def dIntervalLength (α β : Hyperbolic) : Hyperbolic := β - α
     hypCoord₂ (dIntervalLength α β) = hypCoord₂ β - hypCoord₂ α := by simp [dIntervalLength]
 
 /-- Degenerate closed $\mathbb{D}$-interval predicate. -/
-def IsDegenerateDInterval (α β : Hyperbolic) : Prop :=
+@[nolint defsWithUnderscore] def IsDegenerateDInterval (α β : Hyperbolic) : Prop :=
   α ≤ β ∧ β - α ∈ dNonneg ∩ hypZeroDivisorsZero
 /-- Nondegenerate closed $\mathbb{D}$-interval predicate $\beta - \alpha \in \mathbb{D}^+ \setminus
 \mathbb{O}_0$. -/
@@ -1072,25 +1072,28 @@ theorem IsNondegenerateDInterval.le {α β : Hyperbolic} (h : IsNondegenerateDIn
   rw [isNondegenerateDInterval_iff] at h; exact (le_iff_hypCoord _ _).mpr ⟨h.1.le, h.2.le⟩
 
 /-- Product-type subset $A_1 \mathbf{e}_1 + A_2 \mathbf{e}_2 \subseteq \mathbb{D}$. -/
-def hypProductSet (A₁ A₂ : Set ℝ) : Set Hyperbolic :=
+@[expose, nolint defsWithUnderscore] def hypProductSet (A₁ A₂ : Set ℝ) : Set Hyperbolic :=
   {ζ | hypCoord₁ ζ ∈ A₁ ∧ hypCoord₂ ζ ∈ A₂}
 /-- Membership in `hypProductSet A₁ A₂`. -/
 @[simp] theorem mem_hypProductSet_iff (A₁ A₂ : Set ℝ) (ζ : Hyperbolic) :
     ζ ∈ hypProductSet A₁ A₂ ↔ hypCoord₁ ζ ∈ A₁ ∧ hypCoord₂ ζ ∈ A₂ := Iff.rfl
 /-- Product-type subset predicate on $\mathbb{D}$. -/
-def IsProductTypeHypSet (A : Set Hyperbolic) : Prop := ∃ A₁ A₂ : Set ℝ, A = hypProductSet A₁ A₂
+@[expose, nolint defsWithUnderscore] def IsProductTypeHypSet (A : Set Hyperbolic) : Prop :=
+  ∃ A₁ A₂ : Set ℝ, A = hypProductSet A₁ A₂
 /-- Closed hyperbolic intervals are product sets of real closed intervals. -/
 theorem dIcc_eq_hypProductSet (α β : Hyperbolic) :
     dIcc α β = hypProductSet (Set.Icc (hypCoord₁ α) (hypCoord₁ β))
       (Set.Icc (hypCoord₂ α) (hypCoord₂ β)) := by ext ζ; simp [and_left_comm, and_assoc]
 
 /-- Product-type subset $E_1 \mathbf{e}_1 + E_2 \mathbf{e}_2 \subseteq \mathbb{BC}$. -/
-def bcProductSet (E₁ E₂ : Set ℂ) : Set Bicomplex := {w | bcCoord₁ w ∈ E₁ ∧ bcCoord₂ w ∈ E₂}
+@[expose, nolint defsWithUnderscore] def bcProductSet (E₁ E₂ : Set ℂ) : Set Bicomplex :=
+  {w | bcCoord₁ w ∈ E₁ ∧ bcCoord₂ w ∈ E₂}
 /-- Membership in `bcProductSet E₁ E₂`. -/
 @[simp] theorem mem_bcProductSet_iff (E₁ E₂ : Set ℂ) (w : Bicomplex) :
     w ∈ bcProductSet E₁ E₂ ↔ bcCoord₁ w ∈ E₁ ∧ bcCoord₂ w ∈ E₂ := Iff.rfl
 /-- Product-type subset predicate on $\mathbb{BC}$. -/
-def IsProductTypeBCSet (E : Set Bicomplex) : Prop := ∃ E₁ E₂ : Set ℂ, E = bcProductSet E₁ E₂
+@[expose, nolint defsWithUnderscore] def IsProductTypeBCSet (E : Set Bicomplex) : Prop :=
+  ∃ E₁ E₂ : Set ℂ, E = bcProductSet E₁ E₂
 
 /-- A partition $P = \{\zeta_0, \zeta_1, \dots, \zeta_n\}$ of $[\alpha, \beta]_{\mathbb{D}}$ with
 strongly positive steps $\zeta_k - \zeta_{k-1} \in \mathbb{D}^+ \setminus \mathbb{O}_0$. -/
@@ -1114,7 +1117,7 @@ namespace DPartition
 variable {α β : Hyperbolic}
 
 /-- Finite point set $\{\zeta_0, \dots, \zeta_n\} \subseteq \mathbb{D}$ of a partition. -/
-def support (P : DPartition α β) : Finset Hyperbolic := Finset.univ.image P.pts
+@[expose] def support (P : DPartition α β) : Finset Hyperbolic := Finset.univ.image P.pts
 
 /-- First coordinates of partition points are strictly increasing. -/
 theorem strictMono_coord₁ (P : DPartition α β) : StrictMono (fun i ↦ hypCoord₁ (P.pts i)) :=
@@ -1145,7 +1148,7 @@ theorem isNondegenerateDInterval (P : DPartition α β) : IsNondegenerateDInterv
   exact (isNondegenerateDInterval_iff _ _).mpr ⟨h₁, h₂⟩
 
 /-- The two-point partition $\{\alpha, \beta\}$ of a nondegenerate closed $\mathbb{D}$-interval. -/
-def twoPoint (h : IsNondegenerateDInterval α β) : DPartition α β where
+@[nolint defsWithUnderscore] def twoPoint (h : IsNondegenerateDInterval α β) : DPartition α β where
   n := 1
   hn := by omega
   pts := ![α, β]
@@ -1212,7 +1215,7 @@ theorem ext_support {P Q : DPartition α β} (h : P.support = Q.support) : P = Q
 end DPartition
 
 /-- The hyperbolic mesh $\|P\|_{\mathbb{D}}$ of a partition $P$. -/
-def dMesh {α β : Hyperbolic} (P : DPartition α β) : Hyperbolic :=
+@[nolint defsWithUnderscore] def dMesh {α β : Hyperbolic} (P : DPartition α β) : Hyperbolic :=
   dSup (Set.range fun k : Fin P.n ↦ dIntervalLength (P.pts k.castSucc) (P.pts k.succ))
 /-- First coordinate of `dMesh P`. -/
 theorem hypCoord₁_dMesh {α β : Hyperbolic} (P : DPartition α β) :
@@ -1232,7 +1235,8 @@ theorem dIntervalLength_le_dMesh {α β : Hyperbolic} (P : DPartition α β) (k 
 
 /-- Product-type function $\Gamma(\tau) = \gamma_1(\tau_1)\mathbf{e}_1 +
 \gamma_2(\tau_2)\mathbf{e}_2$ from $\mathbb{D}$ to $\mathbb{BC}$. -/
-def mkProductHypFun (γ₁ γ₂ : ℝ → ℂ) (τ : Hyperbolic) : Bicomplex :=
+@[expose, nolint defsWithUnderscore] def mkProductHypFun (γ₁ γ₂ : ℝ → ℂ)
+    (τ : Hyperbolic) : Bicomplex :=
   γ₁ (hypCoord₁ τ) • bcE₁ + γ₂ (hypCoord₂ τ) • bcE₂
 /-- First coordinate of `mkProductHypFun γ₁ γ₂ τ`. -/
 @[simp] theorem bcCoord₁_mkProductHypFun (γ₁ γ₂ : ℝ → ℂ) (τ : Hyperbolic) :
@@ -1242,7 +1246,8 @@ def mkProductHypFun (γ₁ γ₂ : ℝ → ℂ) (τ : Hyperbolic) : Bicomplex :=
     bcCoord₂ (mkProductHypFun γ₁ γ₂ τ) = γ₂ (hypCoord₂ τ) := by simp [mkProductHypFun]
 
 /-- Product-type function $f(w) = f_1(w_1)\mathbf{e}_1 + f_2(w_2)\mathbf{e}_2$ on $\mathbb{BC}$. -/
-def mkProductBCFun (f₁ f₂ : ℂ → ℂ) (w : Bicomplex) : Bicomplex :=
+@[expose, nolint defsWithUnderscore] def mkProductBCFun (f₁ f₂ : ℂ → ℂ)
+    (w : Bicomplex) : Bicomplex :=
   f₁ (bcCoord₁ w) • bcE₁ + f₂ (bcCoord₂ w) • bcE₂
 /-- First coordinate of `mkProductBCFun f₁ f₂ w`. -/
 @[simp] theorem bcCoord₁_mkProductBCFun (f₁ f₂ : ℂ → ℂ) (w : Bicomplex) :
@@ -1252,10 +1257,10 @@ def mkProductBCFun (f₁ f₂ : ℂ → ℂ) (w : Bicomplex) : Bicomplex :=
     bcCoord₂ (mkProductBCFun f₁ f₂ w) = f₂ (bcCoord₂ w) := by simp [mkProductBCFun]
 
 /-- Product-type function predicate for $\Gamma : \mathbb{D} \to \mathbb{BC}$ on $A$. -/
-def IsProductTypeHypFunOn (Γ : Hyperbolic → Bicomplex) (A : Set Hyperbolic) : Prop :=
+@[expose] def IsProductTypeHypFunOn (Γ : Hyperbolic → Bicomplex) (A : Set Hyperbolic) : Prop :=
   ∃ γ₁ γ₂ : ℝ → ℂ, Set.EqOn Γ (mkProductHypFun γ₁ γ₂) A
 /-- Product-type function predicate for $f : \mathbb{BC} \to \mathbb{BC}$ on $E$. -/
-def IsProductTypeBCFunOn (f : Bicomplex → Bicomplex) (E : Set Bicomplex) : Prop :=
+@[expose] def IsProductTypeBCFunOn (f : Bicomplex → Bicomplex) (E : Set Bicomplex) : Prop :=
   ∃ f₁ f₂ : ℂ → ℂ, Set.EqOn f (mkProductBCFun f₁ f₂) E
 
 private lemma dist_hypIdempEquiv_lt {η τ : Hyperbolic} {s : ℝ} (hs : 0 < s)
@@ -1392,7 +1397,7 @@ def IsDContinuousBCOn (f : Bicomplex → Bicomplex) (E : Set Bicomplex) : Prop :
     exact dDist_lt_of_dist_lt hout
 
 /-- Openness predicate in the hyperbolic-valued metric space $(\mathbb{BC}, d_{\mathbb{D}})$. -/
-def IsDOpen (G : Set Bicomplex) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsDOpen (G : Set Bicomplex) : Prop :=
   ∀ z ∈ G, ∃ r ∈ dStrongPos, ∀ w : Bicomplex, dDist w z < r → w ∈ G
 
 /-- Equivalence between `IsDOpen` and `IsOpen` on $\mathbb{BC}$. -/
@@ -1450,7 +1455,7 @@ theorem continuous_non_productType_counterexample :
 
 /-- A hyperbolic path ($\mathbb{D}$-path) on $[\alpha, \beta]_{\mathbb{D}}$ is a product-type
 $\mathbb{D}$-continuous map $\Gamma : [\alpha, \beta]_{\mathbb{D}} \to \mathbb{BC}$. -/
-def IsDPath (Γ : Hyperbolic → Bicomplex) (α β : Hyperbolic) : Prop :=
+@[expose] def IsDPath (Γ : Hyperbolic → Bicomplex) (α β : Hyperbolic) : Prop :=
   IsProductTypeHypFunOn Γ (dIcc α β) ∧ IsDContinuousHypOn Γ (dIcc α β)
 /-- Every $\mathbb{D}$-path on $[\alpha, \beta]_{\mathbb{D}}$ is a product-type function. -/
 theorem IsDPath.isProductTypeHypFunOn {Γ : Hyperbolic → Bicomplex} {α β : Hyperbolic}
@@ -1480,6 +1485,13 @@ theorem isDPath_iff_exists_continuousOn {Γ : Hyperbolic → Bicomplex} {α β :
       rw [dIcc_eq_hypProductSet, isDContinuousHypOn_mkProductHypFun_iff hne₁ hne₂]; exact ⟨hc₁, hc₂⟩
     exact ⟨⟨γ₁, γ₂, heq⟩, (isDContinuousHypOn_iff_continuousOn _ _).mpr
       (((isDContinuousHypOn_iff_continuousOn _ _).mp hcont').congr heq)⟩
+
+attribute [nolint defsWithUnderscore] complexToBicomplexI₁ complexToBicomplexI₂ complexPlaneI₁
+  complexPlaneI₂ complexPlaneI₁Equiv complexPlaneI₂Equiv hypZeroDivisorsZero dHypModulus dModulus
+  instPartialOrderHyperbolic IsDBounded hypSetProj₁ hypSetProj₂ instTopologicalSpaceHyperbolic
+  instTopologicalSpaceBicomplex IsDLiteralConvergentTo DPartition.n DPartition.pts
+  DPartition.support IsProductTypeHypFunOn IsProductTypeBCFunOn IsDContinuousHypOn
+  IsDContinuousBCOn IsDPath hyperbolicSubalgebra IsNondegenerateDInterval
 
 end Papers.arxiv_2207_08354
 

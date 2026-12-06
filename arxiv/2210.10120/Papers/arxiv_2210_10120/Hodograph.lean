@@ -724,34 +724,57 @@ theorem hodographToElements_right_inv {μ R cq : ℝ} (hμ : 0 < μ) (hR : 0 < R
       div_div_cancel₀ (ne_of_gt hμ), eccFromHodograph_apply, hnorm,
       mul_div_cancel₀ cq (ne_of_gt hR)]
 
-/-- Explicit one-to-one correspondence (`Equiv`) between valid elliptic in-plane orbital elements
-$\{(h, e) \mid h > 0 \wedge 0 \le e < 1\}$ and valid elliptic hodograph parameters
-$\{(R, c_q) \mid R > 0 \wedge 0 \le c_q < R\}$ along $\hat{\mathbf{q}}$ (`main.tex:185–198`,
+/-- Explicit one-to-one correspondence (`Equiv`) between valid in-plane orbital elements
+$\{(h, e) \mid h > 0 \wedge e \ge 0\}$ and valid hodograph parameters
+$\{(R, c_q) \mid R > 0 \wedge c_q \ge 0\}$ along $\hat{\mathbf{q}}$ (`main.tex:129–130, 185–198`,
 Section 2.1: *"There is a one-to-one mapping between the hodograph parameters and the in-plane
-orbital elements"*). -/
+orbital elements"*), valid for every conic (circle, ellipse, parabola, or hyperbola). -/
 noncomputable def inPlaneElementsEquivHodograph (μ : ℝ) (hμ : 0 < μ) :
-    { p : ℝ × ℝ // 0 < p.1 ∧ 0 ≤ p.2 ∧ p.2 < 1 } ≃
-      { p : ℝ × ℝ // 0 < p.1 ∧ 0 ≤ p.2 ∧ p.2 < p.1 } where
+    { p : ℝ × ℝ // 0 < p.1 ∧ 0 ≤ p.2 } ≃
+      { p : ℝ × ℝ // 0 < p.1 ∧ 0 ≤ p.2 } where
   toFun p :=
     ⟨(μ / p.1.1, (μ / p.1.1) * p.1.2), by
-      rcases p with ⟨⟨h, e⟩, hh, he0, he1⟩
+      rcases p with ⟨⟨h, e⟩, hh, he0⟩
       have hR : 0 < μ / h := div_pos hμ hh
-      refine ⟨hR, mul_nonneg (le_of_lt hR) he0, ?_⟩
-      simpa using mul_lt_mul_of_pos_left he1 hR⟩
+      exact ⟨hR, mul_nonneg (le_of_lt hR) he0⟩⟩
   invFun p :=
     ⟨(μ / p.1.1, p.1.2 / p.1.1), by
-      rcases p with ⟨⟨R, cq⟩, hR, hcq0, hcqR⟩
-      exact ⟨div_pos hμ hR, div_nonneg hcq0 (le_of_lt hR), (div_lt_one hR).mpr hcqR⟩⟩
+      rcases p with ⟨⟨R, cq⟩, hR, hcq0⟩
+      exact ⟨div_pos hμ hR, div_nonneg hcq0 (le_of_lt hR)⟩⟩
   left_inv p := by
-    rcases p with ⟨⟨h, e⟩, hh, he0, he1⟩
+    rcases p with ⟨⟨h, e⟩, hh, he0⟩
     have hR_ne : μ / h ≠ 0 := ne_of_gt (div_pos hμ hh)
     ext <;> dsimp
     · exact div_div_cancel₀ (ne_of_gt hμ)
     · exact mul_div_cancel_left₀ e hR_ne
   right_inv p := by
-    rcases p with ⟨⟨R, cq⟩, hR, hcq0, hcqR⟩
+    rcases p with ⟨⟨R, cq⟩, hR, hcq0⟩
     ext <;> dsimp
     · exact div_div_cancel₀ (ne_of_gt hμ)
     · rw [div_div_cancel₀ (ne_of_gt hμ), mul_div_cancel₀ cq (ne_of_gt hR)]
+
+/-- Under `inPlaneElementsEquivHodograph`, the conic regime of $(h, e)$ corresponds identically to
+the hodograph circle regime of $(R, c_q)$: circular ($e = 0 \iff c_q = 0$), elliptic
+($e < 1 \iff c_q < R$), parabolic ($e = 1 \iff c_q = R$), and hyperbolic ($1 < e \iff R < c_q$)
+(`main.tex:129–130, 185–198`). -/
+theorem inPlaneElementsEquivHodograph_conic_iff (μ : ℝ) (hμ : 0 < μ)
+    (p : { p : ℝ × ℝ // 0 < p.1 ∧ 0 ≤ p.2 }) :
+    let q := inPlaneElementsEquivHodograph μ hμ p
+    (p.1.2 = 0 ↔ q.1.2 = 0) ∧
+      (p.1.2 < 1 ↔ q.1.2 < q.1.1) ∧
+      (p.1.2 = 1 ↔ q.1.2 = q.1.1) ∧
+      (1 < p.1.2 ↔ q.1.1 < q.1.2) := by
+  rcases p with ⟨⟨h, e⟩, hh, he0⟩
+  have hR : 0 < μ / h := div_pos hμ hh
+  dsimp [inPlaneElementsEquivHodograph]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · constructor <;> intro h0
+    · simp [h0]
+    · exact (mul_eq_zero.mp h0).resolve_left (ne_of_gt hR)
+  · simpa using (mul_lt_mul_iff_of_pos_left hR (b := e) (c := 1)).symm
+  · constructor <;> intro h1
+    · simp [h1]
+    · exact mul_left_cancel₀ (ne_of_gt hR) (by simpa using h1)
+  · simpa using (mul_lt_mul_iff_of_pos_left hR (b := 1) (c := e)).symm
 
 end Papers.arxiv_2210_10120

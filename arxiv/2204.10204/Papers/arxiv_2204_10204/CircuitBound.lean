@@ -15,6 +15,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2204_10204.Defs
 public import Papers.arxiv_2204_10204.SmallCircuits
 
 /-!
@@ -23,11 +24,11 @@ public import Papers.arxiv_2204_10204.SmallCircuits
 Formalizes the second part of Section 3 (`Rauzy graph and small circuits`) of S. Brlek and S. Li,
 *"On the number of squares in a finite word"* (`arXiv:2204.10204v2`,
 `number-of-squares-2.tex:89-196`): circuit indicator `1`-chains,
-lexicographically maximal edges of small circuits (Lemma ), the Circuit
-Arrangement Order $\prec_{\mathrm{CAO}}$ and linear independence of small circuits (Lemma
-), the per-order complexity bound $sc_r \le C_w(r+1) - C_w(r) + 1$ (Lemma
-), and the global telescoping bound $sc(w) \le |w| - |\mathrm{Alph}(w)|$ (Lemma
-) under standard Lean axioms.
+lexicographically maximal edges of small circuits (Lemma 7), the Circuit
+Arrangement Order $\prec_{\mathrm{CAO}}$ and linear independence of small circuits
+(Lemma 8), the per-order complexity bound $sc_r \le C_w(r+1) - C_w(r) + 1$
+(Lemma 10), and the global telescoping bound $sc(w) \le |w| - |\mathrm{Alph}(w)|$
+(Lemma 11) under standard Lean axioms.
 
 ## Main declarations
 

@@ -10,11 +10,11 @@ module
 -/
 
 public import Papers.arxiv_2212_05887.ConicsSidon
-public import Papers.arxiv_2212_05887.CurveLemmas
 
 import Mathlib.Algebra.CharP.Two
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.Tactic.FinCases
+import Papers.arxiv_2212_05887.CurveLemmas
 
 /-!
 # Completeness of Non-Divisible Conic Sidon Sets Over $\mathbb{F}_{2^m}$
@@ -91,7 +91,7 @@ $q = 16$ complete Sidon set witness of size $18$.
   (`exists_completeSidonSet_ellipse_fin4`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05887
 
@@ -160,7 +160,7 @@ private lemma exists_three_sum_eq_implies_not_isSidonSet_insert
       _ = (p₁ + p₂ + p₃) + p₃ := by abel
       _ = p + p₃ := by rw [hadd]
       _ = p₃ + p := add_comm p p₃
-  exact hSidon (Set.mem_insert_of_mem p hp1) (Set.mem_insert_of_mem p hp2)
+  exact (isSidonSet_def _).mp hSidon (Set.mem_insert_of_mem p hp1) (Set.mem_insert_of_mem p hp2)
     (Set.mem_insert_of_mem p hp3) (Set.mem_insert p S) hcard heq
 
 end DivisibilityHelpers
@@ -198,9 +198,12 @@ private lemma hyperbolaAction_transport_three_sum {F : Type*} [Field F]
     simpa [← hyperbolaAction_mul, hyperbolaAction_one] using h1
   refine ⟨hyperbolaAction g q₁, ?_, hyperbolaAction g q₂, ?_, hyperbolaAction g q₃, ?_,
     fun h ↦ h12 (hg_inj h), fun h ↦ h13 (hg_inj h), fun h ↦ h23 (hg_inj h), ?_⟩
-  · rw [mem_hyperbolaSet_iff]; exact (hyperbolaAction_preserves_quad g q₁).trans hq1
-  · rw [mem_hyperbolaSet_iff]; exact (hyperbolaAction_preserves_quad g q₂).trans hq2
-  · rw [mem_hyperbolaSet_iff]; exact (hyperbolaAction_preserves_quad g q₃).trans hq3
+  · rw [mem_hyperbolaSet_iff]
+    exact (hyperbolaAction_preserves_quad g q₁).trans (mem_hyperbolaSet_iff.mp hq1)
+  · rw [mem_hyperbolaSet_iff]
+    exact (hyperbolaAction_preserves_quad g q₂).trans (mem_hyperbolaSet_iff.mp hq2)
+  · rw [mem_hyperbolaSet_iff]
+    exact (hyperbolaAction_preserves_quad g q₃).trans (mem_hyperbolaSet_iff.mp hq3)
   · calc hyperbolaAction g q₁ + hyperbolaAction g q₂ + hyperbolaAction g q₃
         = hyperbolaAction g (q₁ + q₂ + q₃) := by rw [← hlin, ← hlin]
       _ = p := hg
@@ -282,7 +285,7 @@ theorem hyperbolaSet_exists_three_sum_eq {F : Type*} [Field F] [Fintype F] [Char
   classical
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have hp0 : p ≠ (0, 0) := fun h ↦ hp (by simp [h])
-  have hpH : p.1 * p.2 ≠ 1 := fun h ↦ hp (Set.mem_insert_of_mem _ h)
+  have hpH : p.1 * p.2 ≠ 1 := fun h ↦ hp (Set.mem_insert_of_mem _ (mem_hyperbolaSet_iff.mpr h))
   by_cases hs0 : p.1 * p.2 = 0
   · exact hyperbolaSet_exists_three_sum_eq_of_mul_eq_zero (by omega : 5 ≤ Fintype.card F) hp0 hs0
   · let s : F := p.1 * p.2
@@ -321,7 +324,8 @@ theorem ellipseSet_exists_three_sum_eq {F : Type*} [Field F] [Finite F] [CharP F
   classical
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have hp0 : p ≠ (0, 0) := fun h ↦ hp (by simp [h])
-  have hpE : p.1 ^ 2 + γ * p.1 * p.2 + p.2 ^ 2 ≠ 1 := fun h ↦ hp (Set.mem_insert_of_mem _ h)
+  have hpE : p.1 ^ 2 + γ * p.1 * p.2 + p.2 ^ 2 ≠ 1 :=
+    fun h ↦ hp (Set.mem_insert_of_mem _ (mem_ellipseSet_iff.mpr h))
   let s : F := p.1 ^ 2 + γ * p.1 * p.2 + p.2 ^ 2
   have hs0 : s ≠ 0 := fun h ↦ by
     have hmem : p ∈ ({q : F × F | q.1 ^ 2 + γ * q.1 * q.2 + q.2 ^ 2 = 0} : Set _) := h
@@ -342,15 +346,16 @@ theorem ellipseSet_exists_three_sum_eq {F : Type*} [Field F] [Finite F] [CharP F
   let q₁ : F × F := ellipseParamMap γ x
   let q₂ : F × F := ellipseParamMap γ y
   let q₃ : F × F := (0, 1)
-  have hq1_mem : q₁ ∈ ellipseSet γ := ((ellipseSetEquivOption hγ) (some x)).2
-  have hq2_mem : q₂ ∈ ellipseSet γ := ((ellipseSetEquivOption hγ) (some y)).2
-  have hq3_mem : q₃ ∈ ellipseSet γ := ((ellipseSetEquivOption hγ) none).2
-  have hq12 : q₁ ≠ q₂ := fun h ↦
-    hxy (Option.some.inj ((ellipseSetEquivOption hγ).injective (Subtype.ext h)))
-  have hq13 : q₁ ≠ q₃ := fun h ↦
-    div_ne_zero hγ0 (quad_ne_zero_of_irreducible hγ x) (congrArg Prod.fst h)
-  have hq23 : q₂ ≠ q₃ := fun h ↦
-    div_ne_zero hγ0 (quad_ne_zero_of_irreducible hγ y) (congrArg Prod.fst h)
+  have hq1_mem : q₁ ∈ ellipseSet γ := ellipseParamMap_mem hγ x
+  have hq2_mem : q₂ ∈ ellipseSet γ := ellipseParamMap_mem hγ y
+  have hq3_mem : q₃ ∈ ellipseSet γ := by simp [q₃, mem_ellipseSet_iff]
+  have hq12 : q₁ ≠ q₂ := fun h ↦ hxy (Option.some.inj ((ellipseSetEquivOption hγ).injective
+    (Subtype.ext (by
+      rw [ellipseSetEquivOption_apply_some, ellipseSetEquivOption_apply_some]; exact h))))
+  have hq13 : q₁ ≠ q₃ := fun h ↦ div_ne_zero hγ0 (quad_ne_zero_of_irreducible hγ x)
+    (by simpa [q₁, q₃, ellipseParamMap_def] using congrArg Prod.fst h)
+  have hq23 : q₂ ≠ q₃ := fun h ↦ div_ne_zero hγ0 (quad_ne_zero_of_irreducible hγ y)
+    (by simpa [q₂, q₃, ellipseParamMap_def] using congrArg Prod.fst h)
   let Qx : F := x ^ 2 + γ * x + 1
   let Qy : F := y ^ 2 + γ * y + 1
   have hQx0 : Qx ≠ 0 := quad_ne_zero_of_irreducible hγ x
@@ -358,11 +363,12 @@ theorem ellipseSet_exists_three_sum_eq {F : Type*} [Field F] [Finite F] [CharP F
   let A : F := (q₁ + q₂ + q₃).1
   let B : F := (q₁ + q₂ + q₃).2
   have hA : A = (γ * Qx + γ * Qy) / (Qx * Qy) := by
-    change γ / Qx + γ / Qy + 0 = _
-    rw [add_zero]; field_simp [hQx0, hQy0]; ring
+    have hA_eq : A = γ / Qx + γ / Qy + 0 := by simp [A, q₁, q₂, q₃, ellipseParamMap_def, Qx, Qy]
+    rw [hA_eq, add_zero]; field_simp [hQx0, hQy0]; ring
   have hB : B = ((y ^ 2 + 1) * Qx + γ * x * Qy) / (Qx * Qy) := by
-    change (x ^ 2 + 1) / Qx + (y ^ 2 + 1) / Qy + 1 = _
-    field_simp [hQx0, hQy0]
+    have hB_eq : B = (x ^ 2 + 1) / Qx + (y ^ 2 + 1) / Qy + 1 := by
+      simp [B, q₁, q₂, q₃, ellipseParamMap_def, Qx, Qy]
+    rw [hB_eq]; field_simp [hQx0, hQy0]
     have hid : (x ^ 2 + 1) * Qy + (y ^ 2 + 1) * Qx + Qx * Qy -
         ((y ^ 2 + 1) * Qx + γ * x * Qy) = 2 * ((x ^ 2 + 1) * Qy) := by
       dsimp only [Qx]; ring
@@ -523,7 +529,7 @@ theorem isCompleteSidonSet_hyperbolaSet_of_even {F : Type*} [Field F] [Finite F]
     rw [hcard']
     calc 16 = 2 ^ 4 := by decide
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by decide) hm4
-  refine ⟨isSidonSet_hyperbolaSet, fun p hp ↦ ?_⟩
+  refine isCompleteSidonSet_iff.mpr ⟨isSidonSet_hyperbolaSet, fun p hp ↦ ?_⟩
   by_cases hp0 : p = 0
   · subst hp0
     have h3 : 3 ∣ (hyperbolaSet F).ncard := by
@@ -553,15 +559,13 @@ theorem isCompleteSidonSet_insert_zero_hyperbolaSet_of_odd {F : Type*} [Field F]
     have hge : 1 ≤ 2 ^ m := Nat.one_le_two_pow
     rw [Set.ncard_insert_of_notMem h0_not, ncard_hyperbolaSet, hcard']
     omega
-  refine ⟨⟨isSidonSet_insert_zero_hyperbolaSet_iff.mpr hnot3, fun p hp hS ↦ ?_⟩, hncard⟩
+  refine ⟨isCompleteSidonSet_iff.mpr ⟨isSidonSet_insert_zero_hyperbolaSet_iff.mpr hnot3,
+    fun p hp hS ↦ ?_⟩, hncard⟩
   have hmem_sub : insert p (hyperbolaSet F) ⊆ insert p (insert 0 (hyperbolaSet F)) := by
     rintro u (rfl | hu)
     · exact Set.mem_insert _ _
     · exact Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ hu)
-  have hsub : IsSidonSet (insert p (hyperbolaSet F)) :=
-    fun x hx y hy z hz w hw hc ↦
-      hS (hmem_sub hx) (hmem_sub hy) (hmem_sub hz) (hmem_sub hw) hc
-  exact hyperbolaSet_not_isSidonSet_insert h16 hp hsub
+  exact hyperbolaSet_not_isSidonSet_insert h16 hp (hS.mono hmem_sub)
 
 /-- If `F` is a finite field of order `2 ^ m` with `Odd m` and `X ^ 2 + γ X + 1` irreducible over
 `F`, then `ellipseSet γ` is a complete Sidon set in `F × F`. -/
@@ -571,7 +575,7 @@ theorem isCompleteSidonSet_ellipseSet_of_odd {F : Type*} [Field F] [Finite F] [C
     IsCompleteSidonSet (ellipseSet γ) := by
   let _ : Fintype F := Fintype.ofFinite F
   have hcard' : Fintype.card F = 2 ^ m := by rwa [← Nat.card_eq_fintype_card]
-  refine ⟨isSidonSet_ellipseSet hγ, fun p hp ↦ ?_⟩
+  refine isCompleteSidonSet_iff.mpr ⟨isSidonSet_ellipseSet hγ, fun p hp ↦ ?_⟩
   by_cases hp0 : p = 0
   · subst hp0
     have h3 : 3 ∣ (ellipseSet γ).ncard := by
@@ -596,15 +600,13 @@ theorem isCompleteSidonSet_insert_zero_ellipseSet_of_even {F : Type*} [Field F] 
   have h0_not : (0 : F × F) ∉ ellipseSet γ := by simp [mem_ellipseSet_iff]
   have hncard : (insert (0 : F × F) (ellipseSet γ)).ncard = 2 ^ m + 2 := by
     rw [Set.ncard_insert_of_notMem h0_not, ncard_ellipseSet hγ, hcard']
-  refine ⟨⟨(isSidonSet_insert_zero_ellipseSet_iff hγ).mpr hnot3, fun p hp hS ↦ ?_⟩, hncard⟩
+  refine ⟨isCompleteSidonSet_iff.mpr ⟨(isSidonSet_insert_zero_ellipseSet_iff hγ).mpr hnot3,
+    fun p hp hS ↦ ?_⟩, hncard⟩
   have hmem_sub : insert p (ellipseSet γ) ⊆ insert p (insert 0 (ellipseSet γ)) := by
     rintro u (rfl | hu)
     · exact Set.mem_insert _ _
     · exact Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ hu)
-  have hsub : IsSidonSet (insert p (ellipseSet γ)) :=
-    fun x hx y hy z hz w hw hc ↦
-      hS (hmem_sub hx) (hmem_sub hy) (hmem_sub hz) (hmem_sub hw) hc
-  exact ellipseSet_not_isSidonSet_insert hγ hp hsub
+  exact ellipseSet_not_isSidonSet_insert hγ hp (hS.mono hmem_sub)
 
 end MainTheoremConics
 
@@ -647,10 +649,12 @@ is not a complete Sidon set in `ZMod 2 × ZMod 2` (extending by `(1, 0)` gives a
 theorem not_isCompleteSidonSet_insert_zero_hyperbolaSet_fin2 :
     ¬ IsCompleteSidonSet (insert (0 : ZMod 2 × ZMod 2) (hyperbolaSet (ZMod 2))) := by
   let _ : Module (ZMod 2) (ZMod 2 × ZMod 2) := (ZMod.algebra (ZMod 2 × ZMod 2) 2).toModule
-  intro ⟨_, hmax⟩
+  rw [isCompleteSidonSet_iff]
+  rintro ⟨_, hmax⟩
   have hnot : (1, 0) ∉ insert (0 : ZMod 2 × ZMod 2) (hyperbolaSet (ZMod 2)) := by
     simp [mem_hyperbolaSet_iff]
   refine hmax (1, 0) hnot ?_
+  rw [isSidonSet_def]
   intro x hx y hy z hz w hw hcard3 hsum
   have hle3 : ({x, y, z, w} : Set (ZMod 2 × ZMod 2)).ncard ≤ 3 := by
     have hsub : ({x, y, z, w} : Set (ZMod 2 × ZMod 2)) ⊆
@@ -683,7 +687,8 @@ theorem not_isCompleteSidonSet_hyperbolaSet_fin4 :
   let _ : Module (ZMod 2) (F × F) := (ZMod.algebra (F × F) 2).toModule
   have hcard : Fintype.card F = 4 := by
     rw [← Nat.card_eq_fintype_card, GaloisField.card 2 2 (by decide)]; rfl
-  intro ⟨_, hmax⟩
+  rw [isCompleteSidonSet_iff]
+  rintro ⟨_, hmax⟩
   have hnot : ((1 : F), (0 : F)) ∉ hyperbolaSet F := by simp [mem_hyperbolaSet_iff]
   refine hmax (1, 0) hnot ?_
   have hdvd : 3 ∣ Fintype.card Fˣ := by rw [Fintype.card_units, hcard]
@@ -737,6 +742,7 @@ theorem not_isCompleteSidonSet_hyperbolaSet_fin4 :
     have h1 : (1 : F) + (1 + (a : F) + (a : F) ^ 2) = 0 := by linear_combination hf
     rw [ha_sum, add_zero] at h1
     exact one_ne_zero h1
+  rw [isSidonSet_def]
   intro x hx y hy z hz w hw hcard3 hsum
   obtain ⟨hxy, hxz, hxw, hyz, hyw, hzw⟩ := four_distinct_of_add_eq hcard3 hsum
   have hfin_eq : ({x, y, z, w} : Finset (F × F)) = {q, p₁, p₂, p₃} := by
@@ -842,10 +848,11 @@ theorem isCompleteSidonSet_insert_zero_hyperbolaSet_of_card_eight
     rw [ncard_hyperbolaSet, hcard']; decide
   have hncard : (insert (0 : F × F) (hyperbolaSet F)).ncard = 8 := by
     rw [Set.ncard_insert_of_notMem h0_not, ncard_hyperbolaSet, hcard']
-  refine ⟨⟨isSidonSet_insert_zero_hyperbolaSet_iff.mpr hnot3, fun p hp ↦ ?_⟩, hncard⟩
+  refine ⟨isCompleteSidonSet_iff.mpr ⟨isSidonSet_insert_zero_hyperbolaSet_iff.mpr hnot3,
+    fun p hp ↦ ?_⟩, hncard⟩
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have hp0 : p ≠ (0, 0) := fun h ↦ hp (by simp [h])
-  have hpH : p.1 * p.2 ≠ 1 := fun h ↦ hp (Set.mem_insert_of_mem _ h)
+  have hpH : p.1 * p.2 ≠ 1 := fun h ↦ hp (Set.mem_insert_of_mem _ (mem_hyperbolaSet_iff.mpr h))
   by_cases hs0 : p.1 * p.2 = 0
   · obtain ⟨p₁, hp1, p₂, hp2, p₃, hp3, h12, h13, h23, hsum⟩ :=
       hyperbolaSet_exists_three_sum_eq_of_mul_eq_zero (by omega : 5 ≤ Fintype.card F) hp0 hs0
@@ -886,7 +893,8 @@ theorem isCompleteSidonSet_insert_zero_hyperbolaSet_of_card_eight
           hyperbolaAction g q ∈ insert (0 : F × F) (hyperbolaSet F) := by
         rintro q (rfl | hq)
         · exact Set.mem_insert_iff.mpr (Or.inl (hyperbolaAction_zero g))
-        · exact Set.mem_insert_of_mem _ ((hyperbolaAction_preserves_quad g q).trans hq)
+        · exact Set.mem_insert_of_mem _ (mem_hyperbolaSet_iff.mpr
+            ((hyperbolaAction_preserves_quad g q).trans (mem_hyperbolaSet_iff.mp hq)))
       exact exists_three_sum_eq_implies_not_isSidonSet_insert hp
         ⟨hyperbolaAction g q₁, hpres q₁ hq1, hyperbolaAction g q₂, hpres q₂ hq2,
           hyperbolaAction g q₃, hpres q₃ hq3,
@@ -902,8 +910,9 @@ theorem isCompleteSidonSet_insert_zero_hyperbolaSet_of_card_eight
         exact (mul_left_cancel₀ hs0 h1).symm)
       have hs0' : s ≠ 0 := hs0
       refine htransport_ins (s, s⁻¹) (s ^ 2, (s ^ 2)⁻¹) (1, 1)
-        (Set.mem_insert_of_mem _ (mul_inv_cancel₀ hs0'))
-        (Set.mem_insert_of_mem _ (mul_inv_cancel₀ (pow_ne_zero 2 hs0')))
+        (Set.mem_insert_of_mem _ (mem_hyperbolaSet_iff.mpr (mul_inv_cancel₀ hs0')))
+        (Set.mem_insert_of_mem _
+          (mem_hyperbolaSet_iff.mpr (mul_inv_cancel₀ (pow_ne_zero 2 hs0'))))
         (Set.mem_insert_of_mem _ (by simp))
         (fun h ↦ hs_s2 (congrArg Prod.fst h))
         (fun h ↦ hs1 (congrArg Prod.fst h))
@@ -1018,7 +1027,7 @@ theorem exists_completeSidonSet_ellipse_fin4 :
   have h0_not : (0 : GaloisField 2 2 × GaloisField 2 2) ∉ ellipseSet γ := by
     simp [mem_ellipseSet_iff]
   have hnot_comp : ¬ IsCompleteSidonSet (ellipseSet γ) := fun hE ↦
-    hE.2 0 h0_not hc.1
+    (isCompleteSidonSet_iff.mp hE).2 0 h0_not (isCompleteSidonSet_iff.mp hc).1
   exact ⟨γ, hγ, hc, hnc, hnot_comp, hnc5⟩
 
 /-- Remark `19` (a) and source clarification witness at `m = 3` (`q = 8`): over `GaloisField 2 3`,

@@ -50,15 +50,14 @@ counterexample disproving the sign error in the printed entropy flux.
 
 ## Source correspondence
 
-- `main.tex` (`\section{Compressible Navier-Stokes equations with
-  relaxation in divergence form}`):
-  - Equations `(1.1)`: `IsDivFormSol`
-  - Equation `(1.2)`: `pressure`, `pressureDeriv`, `hasDerivAt_pressure`
-  - Equations `(1.3)`–`(1.5)` (–): `IsNonDivFormSol`,
+- `main.tex` (Section 1, lines 94–146):
+  - Equations `(1.1)` (lines 96–102): `IsDivFormSol`
+  - Equation `(1.2)` (lines 104–106): `pressure`, `pressureDeriv`, `hasDerivAt_pressure`
+  - Equations `(1.3)`–`(1.5)` (lines 108–112): `IsNonDivFormSol`,
     `isDivFormSol_iff_isNonDivFormSol`
-  - Equations `(1.7)`–`(1.9)`:
+  - Equations `(1.7)`–`(1.9)` (lines 132–145):
     `pressure_advection_identity`, `kinetic_energy_identity`, `stress_dissipation_identity`
-  - Equation `(1.6)`: `entropyDensity`, `entropyFlux`,
+  - Equation `(1.6)` (lines 121–126): `entropyDensity`, `entropyFlux`,
     `entropyDissipation_eq_zero`, `printedEntropyFlux`, `printedEntropyDissipation_eq`,
     `exists_printedEntropyDissipation_ne_zero`
 
@@ -75,7 +74,7 @@ time-derivative term contains `- \frac{\gamma}{\gamma - 1} \rho` (via `- \gamma 
 `C^1` solution on `(0, \infty) × \mathbb{R}` with `\gamma = 2, \tau = 1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,7 +85,7 @@ open Set
 section PressureLaw
 
 /-- Polytropic constitutive pressure law $p(\rho) = \rho^\gamma$. -/
-def pressure (γ ρ : ℝ) : ℝ := ρ ^ γ
+@[expose, nolint defsWithUnderscore] def pressure (γ ρ : ℝ) : ℝ := ρ ^ γ
 
 /-- Definitional equality for `pressure`. -/
 theorem pressure_def (γ : ℝ) : pressure γ = fun ρ ↦ ρ ^ γ := rfl
@@ -96,7 +95,7 @@ theorem pressure_def (γ : ℝ) : pressure γ = fun ρ ↦ ρ ^ γ := rfl
 theorem pressure_apply (γ ρ : ℝ) : pressure γ ρ = ρ ^ γ := rfl
 
 /-- Derivative $p'(\rho) = \gamma \rho^{\gamma - 1}$ of the polytropic pressure law. -/
-def pressureDeriv (γ ρ : ℝ) : ℝ := γ * ρ ^ (γ - 1)
+@[expose, nolint defsWithUnderscore] def pressureDeriv (γ ρ : ℝ) : ℝ := γ * ρ ^ (γ - 1)
 
 /-- Definitional equality for `pressureDeriv`. -/
 theorem pressureDeriv_def (γ : ℝ) : pressureDeriv γ = fun ρ ↦ γ * ρ ^ (γ - 1) := rfl
@@ -433,6 +432,7 @@ section EntropyDissipation
 /-- Mathematical entropy density
 $\frac{p(\rho) - p(\bar{\rho}) - \gamma(\rho - \bar{\rho})}{\gamma - 1} +
 \frac{\tau \rho S^2}{2} + \frac{\rho u^2}{2}$. -/
+@[expose, nolint defsWithUnderscore]
 def entropyDensity (γ τ ρ_bar ρ u S : ℝ) : ℝ :=
   (pressure γ ρ - pressure γ ρ_bar - γ * (ρ - ρ_bar)) / (γ - 1) +
     τ * ρ * S ^ 2 / 2 + ρ * u ^ 2 / 2
@@ -455,6 +455,7 @@ theorem entropyDensity_apply (γ τ ρ_bar ρ u S : ℝ) :
 /-- Repaired mathematical entropy flux
 $\frac{\gamma}{\gamma - 1} u p(\rho) - \frac{\gamma}{\gamma - 1} \rho u +
 \frac{\rho u^3}{2} + \frac{\tau \rho u S^2}{2} - u S$. -/
+@[expose, nolint defsWithUnderscore]
 def entropyFlux (γ τ ρ u S : ℝ) : ℝ :=
   γ / (γ - 1) * u * pressure γ ρ - γ / (γ - 1) * ρ * u + ρ * u ^ 3 / 2 +
     τ * ρ * u * S ^ 2 / 2 - u * S
@@ -553,6 +554,7 @@ section PrintedFluxErratum
 
 /-- Printed entropy flux with the erroneous `+ \frac{\gamma}{\gamma - 1} \rho u` term from
 the source manuscript. -/
+@[expose, nolint defsWithUnderscore]
 def printedEntropyFlux (γ τ ρ u S : ℝ) : ℝ :=
   γ / (γ - 1) * u * pressure γ ρ + γ / (γ - 1) * ρ * u + ρ * u ^ 3 / 2 +
     τ * ρ * u * S ^ 2 / 2 - u * S

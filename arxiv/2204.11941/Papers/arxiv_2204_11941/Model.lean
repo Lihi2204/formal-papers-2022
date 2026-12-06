@@ -107,7 +107,7 @@ count) differential equations and closed-form solutions of Nam H. Nguyen and Mar
   derived from `hasDerivAt_progenyPGFA_y_one`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -146,8 +146,10 @@ structure StemCellParams where
 
 namespace StemCellParams
 
+attribute [nolint defsWithUnderscore] lamA lamB alpha p
+
 /-- Complementary probability $q = 1 - p$. -/
-def q (P : StemCellParams) : ℝ := 1 - P.p
+@[expose, nolint defsWithUnderscore] def q (P : StemCellParams) : ℝ := 1 - P.p
 
 /-- Definitional unfolding of `StemCellParams.q`. -/
 theorem q_def (P : StemCellParams) : P.q = 1 - P.p := rfl
@@ -155,7 +157,7 @@ theorem q_def (P : StemCellParams) : P.q = 1 - P.p := rfl
 /-- Sum $p + q = 1$. -/
 @[simp, grind =]
 theorem p_add_q (P : StemCellParams) : P.p + P.q = 1 := by
-  rw [q_def]; ring
+  rw [P.q_def]; ring
 
 /-- Nonnegativity $0 \le q$. -/
 theorem q_nonneg (P : StemCellParams) : 0 ≤ P.q := by
@@ -167,62 +169,63 @@ theorem q_le_one (P : StemCellParams) : P.q ≤ 1 := by
 
 /-- Bi-criticality regime: both $A$-cells and $B$-cells are critical ($\alpha = 1 / 2$ and
 $p = 1 / 2$). -/
-def IsBicritical (P : StemCellParams) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsBicritical (P : StemCellParams) : Prop :=
   P.alpha = 1 / 2 ∧ P.p = 1 / 2
 
 /-- Characterization of `StemCellParams.IsBicritical`. -/
 @[simp, grind =]
 theorem isBicritical_iff (P : StemCellParams) :
-    P.IsBicritical ↔ P.alpha = 1 / 2 ∧ P.p = 1 / 2 := Iff.rfl
+    P.IsBicritical ↔ P.alpha = 1 / 2 ∧ P.p = 1 / 2 := by rfl
 
 /-- Regime with non-critical $A$-cells ($\alpha \ne 1 / 2$) and critical $B$-cells
 ($p = 1 / 2$). -/
-def IsNoncriticalACriticalB (P : StemCellParams) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsNoncriticalACriticalB (P : StemCellParams) : Prop :=
   P.alpha ≠ 1 / 2 ∧ P.p = 1 / 2
 
 /-- Characterization of `StemCellParams.IsNoncriticalACriticalB`. -/
 @[simp, grind =]
 theorem isNoncriticalACriticalB_iff (P : StemCellParams) :
-    P.IsNoncriticalACriticalB ↔ P.alpha ≠ 1 / 2 ∧ P.p = 1 / 2 := Iff.rfl
+    P.IsNoncriticalACriticalB ↔ P.alpha ≠ 1 / 2 ∧ P.p = 1 / 2 := by rfl
 
 /-- Regime with critical $B$-cells ($p = 1 / 2$). -/
-def IsCriticalB (P : StemCellParams) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsCriticalB (P : StemCellParams) : Prop :=
   P.p = 1 / 2
 
 /-- Characterization of `StemCellParams.IsCriticalB`. -/
 @[simp, grind =]
 theorem isCriticalB_iff (P : StemCellParams) :
-    P.IsCriticalB ↔ P.p = 1 / 2 := Iff.rfl
+    P.IsCriticalB ↔ P.p = 1 / 2 := by rfl
 
 /-- Regime with non-critical $B$-cells ($p \ne q$, equivalently $p \ne 1 / 2$). -/
-def IsNoncriticalB (P : StemCellParams) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsNoncriticalB (P : StemCellParams) : Prop :=
   P.p ≠ P.q
 
 /-- Characterization of `StemCellParams.IsNoncriticalB`. -/
 @[simp, grind =]
 theorem isNoncriticalB_iff (P : StemCellParams) :
-    P.IsNoncriticalB ↔ P.p ≠ P.q := Iff.rfl
+    P.IsNoncriticalB ↔ P.p ≠ P.q := by rfl
 
 /-- Regime with supercritical $B$-cells under $h_B(x, y) = (p + q y)^2$ ($p < q$). -/
-def IsSupercriticalB (P : StemCellParams) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSupercriticalB (P : StemCellParams) : Prop :=
   P.p < P.q
 
 /-- Characterization of `StemCellParams.IsSupercriticalB`. -/
 @[simp, grind =]
 theorem isSupercriticalB_iff (P : StemCellParams) :
-    P.IsSupercriticalB ↔ P.p < P.q := Iff.rfl
+    P.IsSupercriticalB ↔ P.p < P.q := by rfl
 
 /-- Regime with subcritical $B$-cells under $h_B(x, y) = (p + q y)^2$ ($p > q$). -/
-def IsSubcriticalB (P : StemCellParams) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSubcriticalB (P : StemCellParams) : Prop :=
   P.q < P.p
 
 /-- Characterization of `StemCellParams.IsSubcriticalB`. -/
 @[simp, grind =]
 theorem isSubcriticalB_iff (P : StemCellParams) :
-    P.IsSubcriticalB ↔ P.q < P.p := Iff.rfl
+    P.IsSubcriticalB ↔ P.q < P.p := by rfl
 
 /-- Construct a `StemCellParams` from strict interior bounds `0 < lamA`, `0 < lamB`,
 `0 < alpha < 1`, and `0 < p < 1`. -/
+@[expose, nolint defsWithUnderscore]
 def ofStrict (lamA lamB alpha p : ℝ) (hlamA : 0 < lamA) (hlamB : 0 < lamB)
     (hα0 : 0 < alpha) (hα1 : alpha < 1) (hp0 : 0 < p) (hp1 : p < 1) :
     StemCellParams where
@@ -294,24 +297,27 @@ end StemCellParams
 
 /-- Joint progeny probability generating function for $A$-cells (eq. `(eq:progeny_A)`):
 $h_A(x, y) = ((1 - \alpha) x + \alpha y)^2$, valid over any commutative ring $R$. -/
+@[expose, nolint defsWithUnderscore]
 def progenyPGFA {R : Type*} [CommRing R] (alpha x y : R) : R :=
   ((1 - alpha) * x + alpha * y) ^ 2
 
 /-- Definitional unfolding of `progenyPGFA`. -/
 theorem progenyPGFA_def {R : Type*} [CommRing R] (alpha x y : R) :
-    progenyPGFA alpha x y = ((1 - alpha) * x + alpha * y) ^ 2 := rfl
+    progenyPGFA alpha x y = ((1 - alpha) * x + alpha * y) ^ 2 := by rfl
 
 /-- Joint progeny probability generating function for $B$-cells (eq. `(eq:progeny_B)`):
 $h_B(x, y) = (p + q y)^2$, independent of $x$, valid over any commutative ring $R$. -/
+@[expose, nolint defsWithUnderscore]
 def progenyPGFB {R : Type*} [CommRing R] (p q _x y : R) : R :=
   (p + q * y) ^ 2
 
 /-- Definitional unfolding of `progenyPGFB`. -/
 theorem progenyPGFB_def {R : Type*} [CommRing R] (p q x y : R) :
-    progenyPGFB p q x y = (p + q * y) ^ 2 := rfl
+    progenyPGFB p q x y = (p + q * y) ^ 2 := by rfl
 
 /-- Canonical `Measure ℕ` offspring distribution on $\mathbb{N}$ whose PGF equals `progenyPGFB`
 via `ProbabilityTheory.binaryOffspringMeasure`. -/
+@[nolint defsWithUnderscore]
 def progenyMeasureB (P : StemCellParams) : Measure ℕ :=
   ProbabilityTheory.binaryOffspringMeasure (P.p ^ 2) (2 * P.p * P.q) (P.q ^ 2)
 
@@ -361,7 +367,7 @@ theorem hasDerivAt_progenyPGFB_y_one (P : StemCellParams) :
 2 (1 - \alpha)$: $\lambda_A (2(1 - \alpha) - 1) = \lambda_A (1 - 2\alpha)$. -/
 theorem meanDriftA_eq (P : StemCellParams) :
     P.lamA * (2 * (1 - P.alpha) - 1) = P.lamA * (1 - 2 * P.alpha) := by
-  ring
+  rw [show 2 * (1 - P.alpha) - 1 = 1 - 2 * P.alpha by ring]
 
 /-- Exact mean-ODE drift coefficient for $B$-cells obtained from $\partial_y h_B(1, 1) = 2 q$
 and $p + q = 1$: $\lambda_B (2 q - 1) = \lambda_B (q^2 - p^2)$. -/
@@ -375,6 +381,7 @@ theorem meanDriftB_eq (P : StemCellParams) :
 /-- Backward Kolmogorov differential equation system (eqs. `(eq:backward_A)`–`(eq:backward_B)`)
 on a time set $S \subseteq \mathbb{R}$ for complex-valued generating functions
 $F_A, F_B : \mathbb{R} \to \mathbb{C}$ initialized at $(x, y) \in \mathbb{C}^2$. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesBackwardSystem (P : StemCellParams) (x y : ℂ) (S : Set ℝ)
     (FA FB : ℝ → ℂ) : Prop :=
   FA 0 = x ∧ FB 0 = y ∧
@@ -602,6 +609,7 @@ theorem satisfiesBackwardSystem_unique_of_Ici {P : StemCellParams} {x y : ℂ}
 
 /-- Expected number of $A$-cells at time $t$ starting from one $A$-cell (Section 4.1):
 $E_A(t) = \exp(\lambda_A (1 - 2\alpha) t)$. -/
+@[nolint defsWithUnderscore]
 def meanCellA (P : StemCellParams) (t : ℝ) : ℝ :=
   Real.exp (P.lamA * (1 - 2 * P.alpha) * t)
 
@@ -625,6 +633,7 @@ theorem hasDerivAt_meanCellA (P : StemCellParams) (t : ℝ) :
 
 /-- Expected number of $B$-cells at time $t$ in the bi-critical case $\alpha = 1 / 2$,
 $p = q = 1 / 2$ (Section 4.1): $E_B(t) = \lambda_A t$. -/
+@[nolint defsWithUnderscore]
 def meanCellBBicritical (P : StemCellParams) (t : ℝ) : ℝ :=
   P.lamA * t
 
@@ -650,6 +659,7 @@ theorem hasDerivAt_meanCellBBicritical {P : StemCellParams} (h : P.IsBicritical)
 $\lambda_A (1 - 2\alpha) \ne \lambda_B (q^2 - p^2)$ (Section 4.1):
 $E_B(t) = \frac{2\lambda_A(1 - \alpha)}{\lambda_A(1 - 2\alpha) - \lambda_B(q^2 - p^2)}
 (e^{\lambda_A(1 - 2\alpha)t} - e^{\lambda_B(q^2 - p^2)t})$. -/
+@[expose, nolint defsWithUnderscore]
 def meanCellBGeneral (P : StemCellParams) (t : ℝ) : ℝ :=
   (2 * P.lamA * (1 - P.alpha) / (P.lamA * (1 - 2 * P.alpha) - P.lamB * (P.q ^ 2 - P.p ^ 2))) *
     (Real.exp (P.lamA * (1 - 2 * P.alpha) * t) - Real.exp (P.lamB * (P.q ^ 2 - P.p ^ 2) * t))
@@ -690,6 +700,7 @@ theorem hasDerivAt_meanCellBGeneral {P : StemCellParams}
 (`arxiv.tex:148`):
 $E_B(t) = \frac{2\lambda_A(1 - \alpha)}{\lambda_A(1 - 2\alpha) - \lambda_B(q^2 - p^2)}
 e^{\lambda_A(1 - 2\alpha)t} + C e^{\lambda_B(q^2 - p^2)t}$. -/
+@[nolint defsWithUnderscore]
 def meanCellBGeneralWithConst (P : StemCellParams) (C t : ℝ) : ℝ :=
   ((2 * P.lamA * (1 - P.alpha)) /
       (P.lamA * (1 - 2 * P.alpha) - P.lamB * (P.q ^ 2 - P.p ^ 2))) *
@@ -702,7 +713,7 @@ theorem meanCellBGeneralWithConst_def (P : StemCellParams) (C t : ℝ) :
       ((2 * P.lamA * (1 - P.alpha)) /
         (P.lamA * (1 - 2 * P.alpha) - P.lamB * (P.q ^ 2 - P.p ^ 2))) *
         Real.exp (P.lamA * (1 - 2 * P.alpha) * t) +
-        C * Real.exp (P.lamB * (P.q ^ 2 - P.p ^ 2) * t) := rfl
+        C * Real.exp (P.lamB * (P.q ^ 2 - P.p ^ 2) * t) := by rfl
 
 /-- Differential equation $E_B'(t) = 2\lambda_A(1 - \alpha) e^{\lambda_A(1 - 2\alpha)t} +
 \lambda_B(q^2 - p^2) E_B(t)$ for `meanCellBGeneralWithConst` when
@@ -735,6 +746,7 @@ theorem hasDerivAt_meanCellBGeneralWithConst {P : StemCellParams}
 $\lambda_A (1 - 2\alpha) \ne \lambda_B (q^2 - p^2)$:
 $E_B^{\mathrm{exact}}(t) = \frac{2\lambda_A \alpha}{\lambda_A(1 - 2\alpha) - \lambda_B(q^2 - p^2)}
 (e^{\lambda_A(1 - 2\alpha)t} - e^{\lambda_B(q^2 - p^2)t})$. -/
+@[nolint defsWithUnderscore]
 def meanCellBExact (P : StemCellParams) (t : ℝ) : ℝ :=
   (2 * P.lamA * P.alpha / (P.lamA * (1 - 2 * P.alpha) - P.lamB * (P.q ^ 2 - P.p ^ 2))) *
     (Real.exp (P.lamA * (1 - 2 * P.alpha) * t) - Real.exp (P.lamB * (P.q ^ 2 - P.p ^ 2) * t))
@@ -744,7 +756,7 @@ theorem meanCellBExact_def (P : StemCellParams) (t : ℝ) :
     meanCellBExact P t =
       (2 * P.lamA * P.alpha / (P.lamA * (1 - 2 * P.alpha) - P.lamB * (P.q ^ 2 - P.p ^ 2))) *
         (Real.exp (P.lamA * (1 - 2 * P.alpha) * t) -
-          Real.exp (P.lamB * (P.q ^ 2 - P.p ^ 2) * t)) := rfl
+          Real.exp (P.lamB * (P.q ^ 2 - P.p ^ 2) * t)) := by rfl
 
 /-- Initial condition $E_B^{\mathrm{exact}}(0) = 0$. -/
 @[simp, grind =]
@@ -781,13 +793,14 @@ theorem hasDerivAt_meanCellBExact {P : StemCellParams}
 /-- Repaired expected number of $B$-cells at time $t$ in the resonant case
 $\lambda_A (1 - 2\alpha) = \lambda_B (q^2 - p^2)$:
 $E_B^{\mathrm{res}}(t) = 2\lambda_A \alpha t e^{\lambda_A(1 - 2\alpha)t}$. -/
+@[nolint defsWithUnderscore]
 def meanCellBResonant (P : StemCellParams) (t : ℝ) : ℝ :=
   2 * P.lamA * P.alpha * t * Real.exp (P.lamA * (1 - 2 * P.alpha) * t)
 
 /-- Definitional unfolding of `meanCellBResonant`. -/
 theorem meanCellBResonant_def (P : StemCellParams) (t : ℝ) :
     meanCellBResonant P t =
-      2 * P.lamA * P.alpha * t * Real.exp (P.lamA * (1 - 2 * P.alpha) * t) := rfl
+      2 * P.lamA * P.alpha * t * Real.exp (P.lamA * (1 - 2 * P.alpha) * t) := by rfl
 
 /-- Initial condition $E_B^{\mathrm{res}}(0) = 0$. -/
 @[simp, grind =]
@@ -828,6 +841,7 @@ $E_B'(t) = 2\lambda_A \alpha E_A(t) + \lambda_B(q^2 - p^2) E_B(t)$ when
 $\lambda_A(1 - 2\alpha) \ne \lambda_B(q^2 - p^2)$ (cf. Section 4.1):
 $E_B(t) = \frac{2\lambda_A \alpha}{\lambda_A(1 - 2\alpha) - \lambda_B(q^2 - p^2)}
 e^{\lambda_A(1 - 2\alpha)t} + C e^{\lambda_B(q^2 - p^2)t}$. -/
+@[nolint defsWithUnderscore]
 def meanCellBExactWithConst (P : StemCellParams) (C t : ℝ) : ℝ :=
   ((2 * P.lamA * P.alpha) / (P.lamA * (1 - 2 * P.alpha) - P.lamB * (P.q ^ 2 - P.p ^ 2))) *
     Real.exp (P.lamA * (1 - 2 * P.alpha) * t) +
@@ -839,7 +853,7 @@ theorem meanCellBExactWithConst_def (P : StemCellParams) (C t : ℝ) :
       ((2 * P.lamA * P.alpha) /
         (P.lamA * (1 - 2 * P.alpha) - P.lamB * (P.q ^ 2 - P.p ^ 2))) *
         Real.exp (P.lamA * (1 - 2 * P.alpha) * t) +
-        C * Real.exp (P.lamB * (P.q ^ 2 - P.p ^ 2) * t) := rfl
+        C * Real.exp (P.lamB * (P.q ^ 2 - P.p ^ 2) * t) := by rfl
 
 /-- True mean-ODE verification for `meanCellBExactWithConst`:
 $E_B'(t) = 2\lambda_A \alpha E_A(t) + \lambda_B(q^2 - p^2) E_B(t)$ for any constant $C$ when

@@ -40,6 +40,8 @@ This module formalizes all lemmas and the full case analysis of Section 4 of
   deriving Case 5 by player-swap symmetry (`StationaryDualData.swap`).
 * `nonvacuity_stationaryDualData`: unconditional non-degenerate witness showing the hypotheses
   of the main theorems are jointly inhabited on a nontrivial normalized bimatrix game.
+* `counterexample_TS_lambda_mu_bound_game`: genuine `2 × 2` normalized-game counterexample to
+  the literal Lemma `lem:TS-lambda-mu-bound` (`main.tex:323–326`) without `λ > 0, μ > 0`.
 -/
 
 public section
@@ -763,6 +765,7 @@ section ImprovedConstruction
 variable {M N : Type*} [Fintype M] [Fintype N] [Nonempty M] [Nonempty N]
 
 /-- Select the profile with smaller maximum regret among `(x₁, y₁)` and `(x₂, y₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def betterProfile (G : BimatrixGame M N) (x₁ : M → ℝ) (y₁ : N → ℝ)
     (x₂ : M → ℝ) (y₂ : N → ℝ) : (M → ℝ) × (N → ℝ) := by
   classical
@@ -788,6 +791,7 @@ theorem isApproxNash_betterProfile {G : BimatrixGame M N} {ε : ℝ}
 
 /-- Case 4 of the Improved Strategy-construction Phase (`main.tex:387–398`), given any best
 response `wHat` against `ŷ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def improvedCase4 (G : BimatrixGame M N) (x_s w wHat : M → ℝ) (y_s z : N → ℝ) :
     (M → ℝ) × (N → ℝ) := by
   classical
@@ -847,6 +851,7 @@ theorem improvedCase4_approx_nash {G : BimatrixGame M N} (hG : IsNormalized G) {
 
 /-- Complete Improved Strategy-construction Phase (`main.tex:379–414`), parameterized by
 best-response witnesses `wHat` against `ŷ` (for Case 4) and `zHat` against `x̂` (for Case 5). -/
+@[nolint defsWithUnderscore]
 noncomputable def improvedStrategyConstruction (G : BimatrixGame M N)
     (x_s w wHat : M → ℝ) (y_s z zHat : N → ℝ) : (M → ℝ) × (N → ℝ) := by
   classical
@@ -997,6 +1002,101 @@ theorem nonvacuity_stationaryDualData :
           have hxs := hx'.sum_eq_one; simp [Fin.sum_univ_two] at hxs; linarith
         rw [h1, h2]; norm_num }
   exact ⟨G, D, hG, rfl, rfl⟩
+
+/-- Genuine-game counterexample to the literal statement of Lemma `lem:TS-lambda-mu-bound`
+(`main.tex:323–326`) without positivity `0 < λ` and `0 < μ`: on a normalized `2 × 2` game with
+equalized regrets, a `δ`-stationary profile `(x_s, y_s)` (`δ = 1/5 < 1/3`) and any optimal dual
+solution `(p, q, a, b)` satisfy `λ = -1/10`, `μ = 1/5` (`λ + μ > 0`), yet both
+`min {P λ, (1 - P) μ} + δ ≤ λ μ / (λ + μ) + δ` and `g(x_s, y_s) ≤ λ μ / (λ + μ) + δ` fail. -/
+theorem counterexample_TS_lambda_mu_bound_game :
+    ∃ (G : BimatrixGame (Fin 2) (Fin 2)) (x_s y_s p q : Fin 2 → ℝ) (a b δ : ℝ),
+      IsNormalized G ∧ 0 < δ ∧ δ < 1 / 3 ∧
+      rowRegret G x_s y_s = colRegret G x_s y_s ∧
+      IsDeltaStationary G δ x_s y_s ∧ IsDualOptimal G x_s y_s p q a b ∧
+      let w := dualRowStrategy G y_s p
+      let z := dualColStrategy G x_s q
+      let lam := lambdaParam G x_s w z
+      let mu := muParam G w y_s z
+      0 < lam + mu ∧
+      (lam * mu) / (lam + mu) + δ < min ((∑ i, p i) * lam) ((1 - ∑ i, p i) * mu) + δ ∧
+      (lam * mu) / (lam + mu) + δ < maxRegret G x_s y_s := by
+  let R : Matrix (Fin 2) (Fin 2) ℝ := ![![1, 0], ![4 / 5, 1 / 5]]
+  let C : Matrix (Fin 2) (Fin 2) ℝ := ![![0, 1 / 5], ![0, 0]]
+  let G : BimatrixGame (Fin 2) (Fin 2) := ⟨R, C⟩
+  let x_s : Fin 2 → ℝ := fun _ => 1 / 2
+  let y_s : Fin 2 → ℝ := Pi.single (0 : Fin 2) 1
+  have hx_s : IsMixedStrategy x_s :=
+    isMixedStrategy_iff.2 ⟨fun _ => by norm_num, by simp [x_s]⟩
+  have hy_s : IsMixedStrategy y_s := isMixedStrategy_single 0
+  have hG : IsNormalized G := isNormalized_iff.2 ⟨fun i j => by
+    match i, j with
+    | ⟨0, _⟩, ⟨0, _⟩ | ⟨0, _⟩, ⟨1, _⟩ => simp [G, R]
+    | ⟨1, _⟩, ⟨0, _⟩ | ⟨1, _⟩, ⟨1, _⟩ => simp [G, R]; norm_num, fun i j => by
+    match i, j with
+    | ⟨0, _⟩, ⟨0, _⟩ | ⟨1, _⟩, ⟨0, _⟩ | ⟨1, _⟩, ⟨1, _⟩ => simp [G, C]
+    | ⟨0, _⟩, ⟨1, _⟩ => simp [G, C]; norm_num⟩
+  have hAy0 : (G.A *ᵥ y_s) 0 = 1 := by simp [G, R, y_s, mulVec, dotProduct, Fin.sum_univ_two]
+  have hAy1 : (G.A *ᵥ y_s) 1 = 4 / 5 := by simp [G, R, y_s, mulVec, dotProduct, Fin.sum_univ_two]
+  have hxB0 : (x_s ᵥ* G.B) 0 = 0 := by simp [G, C, x_s, vecMul, dotProduct, Fin.sum_univ_two]
+  have hxB1 : (x_s ᵥ* G.B) 1 = 1 / 10 := by
+    simp [G, C, x_s, vecMul, dotProduct, Fin.sum_univ_two]; norm_num
+  have hmaxR : maxRowPayoff G y_s = 1 := le_antisymm
+    (maxRowPayoff_le_iff.2 (Fin.forall_fin_two.2 ⟨hAy0.le, by linarith [hAy1]⟩))
+    (by linarith [mulVec_A_le_maxRowPayoff G y_s 0])
+  have hmaxC : maxColPayoff G x_s = 1 / 10 := le_antisymm
+    (maxColPayoff_le_iff.2 (Fin.forall_fin_two.2 ⟨by linarith [hxB0], hxB1.le⟩))
+    (by linarith [vecMul_B_le_maxColPayoff G x_s 1])
+  have hrr : rowRegret G x_s y_s = 1 / 10 := by
+    rw [rowRegret_eq, hmaxR]
+    simp [G, R, x_s, y_s, BimatrixGame.payoff₁_eq_dotProduct, mulVec, dotProduct, Fin.sum_univ_two]
+    norm_num
+  have hcr : colRegret G x_s y_s = 1 / 10 := by
+    rw [colRegret_eq, hmaxC]
+    simp [G, C, x_s, y_s, BimatrixGame.payoff₂_eq_dotProduct, vecMul, dotProduct, Fin.sum_univ_two]
+  have hstat : IsDeltaStationary G (1 / 5) x_s y_s := by
+    refine isDeltaStationary_iff.2 ⟨hx_s, hy_s, fun x' y' γ hP => ?_⟩
+    obtain ⟨hx', hy', -, hJ⟩ := primalFeasibleOn_iff.1 (primalFeasible_iff.1 hP)
+    have hc1 := hJ 1 (isPureBestResponse₂_iff_eq_maxColPayoff.2 (by rw [hmaxC, hxB1]))
+    have hval : (x' ᵥ* G.B) 1 - G.payoff₂ x' y_s - G.payoff₂ x_s y' + G.payoff₂ x_s y_s =
+        (1 / 5) * x' 0 - (1 / 10) * y' 1 := by
+      simp [G, C, x_s, y_s, BimatrixGame.payoff₂_eq_dotProduct, vecMul, dotProduct,
+        Fin.sum_univ_two]; ring
+    have := hx'.nonneg 0; have := hy'.nonneg 0
+    have := by simpa [Fin.sum_univ_two] using hy'.sum_eq_one
+    rw [maxRegret_eq, hrr, hcr, max_self]; linarith
+  obtain ⟨-, -, -, p, q, a, b, -, hDopt, -⟩ := exists_primal_dual_optimal G x_s y_s
+  obtain ⟨hp0, hq0, hpI, hqJ, hpq, -, -⟩ :=
+    dualFeasibleOn_iff.1 (dualFeasible_iff.1 (isDualOptimal_iff.1 hDopt).1)
+  let w := dualRowStrategy G y_s p; let z := dualColStrategy G x_s q
+  have hw_m := isMixedStrategy_dualRowStrategy G y_s hp0
+  have hz_m := isMixedStrategy_dualColStrategy G x_s hq0
+  have hw_c : w 0 = 1 ∧ w 1 = 0 := by
+    have hsum : w 0 + w 1 = 1 := by simpa [Fin.sum_univ_two] using hw_m.sum_eq_one
+    have hp := isBestResponse₁_payoff₁_eq_maxRowPayoff
+      (isBestResponse₁_dualRowStrategy G y_s hp0 hpI)
+    rw [hmaxR, G.payoff₁_eq_dotProduct, dotProduct, Fin.sum_univ_two, hAy0, hAy1] at hp
+    have := hw_m.nonneg 0; have := hw_m.nonneg 1; exact ⟨by linarith, by linarith⟩
+  have hz_c : z 0 = 0 ∧ z 1 = 1 := by
+    have hsum : z 0 + z 1 = 1 := by simpa [Fin.sum_univ_two] using hz_m.sum_eq_one
+    have hp := isBestResponse₂_payoff₂_eq_maxColPayoff
+      (isBestResponse₂_dualColStrategy G x_s hq0 hqJ)
+    rw [hmaxC, G.payoff₂_eq_dotProduct, dotProduct, Fin.sum_univ_two, hxB0, hxB1] at hp
+    have := hz_m.nonneg 0; have := hz_m.nonneg 1; exact ⟨by linarith, by linarith⟩
+  have hlam : lambdaParam G x_s w z = -1 / 10 := by
+    simp [lambdaParam_eq, G, R, x_s, BimatrixGame.payoff₁_eq_dotProduct, mulVec, dotProduct,
+      Fin.sum_univ_two, hw_c.1, hw_c.2, hz_c.1, hz_c.2]; norm_num
+  have hmu : muParam G w y_s z = 1 / 5 := by
+    simp [muParam_eq, G, C, y_s, BimatrixGame.payoff₂_eq_dotProduct, vecMul, dotProduct,
+      Fin.sum_univ_two, hw_c.1, hw_c.2, hz_c.1, hz_c.2]
+  have hP0 : 0 ≤ ∑ i, p i := Finset.sum_nonneg fun i _ => hp0 i
+  have hP1 : ∑ i, p i ≤ 1 := by linarith [Finset.sum_nonneg fun j (_ : j ∈ univ) => hq0 j]
+  refine ⟨G, x_s, y_s, p, q, a, b, 1 / 5, hG, by norm_num, by norm_num,
+    by rw [hrr, hcr], hstat, hDopt, by rw [hlam, hmu]; norm_num, ?_, ?_⟩
+  · rw [hlam, hmu]
+    have hmin : (-1 / 10 : ℝ) ≤ min ((∑ i, p i) * (-1 / 10)) ((1 - ∑ i, p i) * (1 / 5)) :=
+      le_min (by nlinarith) (by nlinarith)
+    linarith [hmin, show ((-1 / 10 : ℝ) * (1 / 5)) / (-1 / 10 + 1 / 5) = -1 / 5 by norm_num]
+  · rw [hlam, hmu, maxRegret_eq, hrr, hcr, max_self]; norm_num
 
 end ImprovedConstruction
 

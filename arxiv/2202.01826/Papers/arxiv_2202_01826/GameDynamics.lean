@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eloy Garcia, Isaac Weintraub, David W.
    Casbeer, Meir Pachter, "Optimal Strategies for the Game of Protecting a Plane in 3-D",
-   arXiv:2202.01826, https://arxiv.org/abs/2202.01826. Public domain dedication under CC0 1.0
+   arXiv:2202.01826v1, https://arxiv.org/abs/2202.01826. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -16,7 +16,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Order of Preference and Straight-Line Optimal Trajectories
 
-Formalizes Section II of `arXiv:2202.01826`: the Type $E$ order of
+Formalizes Section II of `arXiv:2202.01826v1`: the Type $E$ order of
 preference, the control Hamiltonian saddle-point characterization on the
 unit velocity sphere, and Theorem 1 proving that optimal headings are
 constant and optimal trajectories are straight lines.
@@ -37,8 +37,7 @@ constant and optimal trajectories are straight lines.
 
 ## Source correspondence
 
-- `GPlane3D.tex`: Section II (,
-  , lines 173–204).
+- `GPlane3D.tex`: Section II (Definition 1, Theorem 1, lines 173–204).
 
 ## Formalization Notes
 
@@ -86,6 +85,19 @@ theorem isStrictOrder_prefersP : IsStrictOrder GameOutcome PrefersP where
   trans o₁ o₂ o₃ h₁₂ h₂₃ := by
     cases o₁ <;> cases o₂ <;> cases o₃ <;> simp_all
     linarith
+
+private example :
+    ∃ x : State, x ∈ terminationSet ∧ ¬ (∃ i : Fin 3, x.2 i = x.1) ∧ x.1 2 = 0 := by
+  refine ⟨(!₂[0, 0, 0], fun _ ↦ !₂[1, 0, 1]), ?_, ?_, by simp⟩
+  · rw [mem_terminationSet_iff]; right; simp
+  · rintro ⟨i, hi⟩
+    have h0 := congrArg (fun p : Point3 ↦ p 0) hi
+    simp at h0
+
+private example :
+    ∃ x : State, x ∈ terminationSet ∧ (∃ i : Fin 3, x.2 i = x.1) ∧ x.1 2 ≠ 0 := by
+  refine ⟨(!₂[0, 0, 1], fun _ ↦ !₂[0, 0, 1]), ?_, ⟨0, rfl⟩, by simp⟩
+  rw [mem_terminationSet_iff]; left; exact ⟨0, rfl⟩
 
 /-! ### Hamiltonian Saddle-Point Characterization and Straight-Line Trajectories -/
 

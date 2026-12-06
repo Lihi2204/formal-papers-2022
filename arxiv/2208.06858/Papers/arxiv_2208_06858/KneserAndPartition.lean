@@ -33,18 +33,18 @@ import Mathlib.Tactic.Positivity
 Formalization of Subsections 2.1–2.3 and `p_{intersecting}(2) ≤ 3/8` from
 Alon–Friedgut–Kalai–Kindler (`arXiv:2208.06858`), all under standard Lean axioms:
 
-1. **Looped Kneser cubes and `Kneser2Conjecture` (`main.tex:318–342`)**:
+1. **Looped Kneser cubes and `Kneser2Conjecture` (`main.tex:292–321`)**:
    Using `LoopedGraph`, `kneserCubeGraph`, and `Kneser2Conjecture` from
    `Papers.arxiv_2208_06858.LoopedGraphDefs`, proves
    `pIntersectingFin_eq_barAlpha_kneserCubeGraph`, fixed-`n` decay
    `tendsto_barAlpha_kneserCubeGraph_boxPower_fixed`, and
    `kneserHatConjecture_iff_kneser2Conjecture`.
-2. **Partition Lemma `\ref{p(t+1)}` (`main.tex:343–368`)**:
+2. **Partition Lemma 2.7 (`main.tex:341–346`)**:
    `lemma_p_succ` via `IndStrategy`, plus `lemma_p_succ_dict` and `lemma_p_succ_intersecting`.
-3. **Harris's inequality and `p_{intersecting}(2) ≤ 3/8` (`main.tex:252, 377–380`)**:
+3. **Harris's inequality and `p_{intersecting}(2) ≤ 3/8` (`main.tex:236, 369`)**:
    `fkg_cube_upperSet`, `fkg_cube_lowerSet`, `pIntersectingFin_two_le_three_eighths`, and
    `pIntersecting_two_le_three_eighths`.
-4. **Maximal intersecting distribution and Inequality `\eqref{1}` (`main.tex:369–394`)**:
+4. **Maximal intersecting distribution and Inequality (1) (`main.tex:358–380`)**:
    `maxIntersectingFamily`, `InducedMaxInterDist`, `marginal_inducedMaxInterDist`,
    `half_le_cond_inducedMaxInterDist`, `isUpperSet_corr_inducedMaxInterDist`,
    `pIntersectingFin_succ_le`, `pIntersectingFin_succ_le_posCorr`, and `pMonotoneFin_succ_le`.
@@ -102,7 +102,7 @@ theorem mem_winningSetFamily_intersecting_iff_isIndepSet {t n : ℕ} (ht : 1 ≤
         funext fun k ↦ by by_cases h : k = i <;> simp [h]
       simp only [f, fiber, Finset.mem_filter, Finset.mem_univ, true_and]; rwa [hrep]
 
-/-- Observation (`main.tex:333–336`):
+/-- Observation (`main.tex:312–315`):
 `pIntersectingFin t n = ((kneserCubeGraph n).boxPower t).barAlpha` for all `1 ≤ t`. -/
 theorem pIntersectingFin_eq_barAlpha_kneserCubeGraph {t n : ℕ} (ht : 1 ≤ t) :
     pIntersectingFin t n = ((kneserCubeGraph n).boxPower t).barAlpha := by
@@ -142,8 +142,8 @@ theorem tendsto_barAlpha_kneserCubeGraph_boxPower_fixed (n : ℕ) :
     (fun t ↦ ((kneserCubeGraph n).boxPower t).barAlpha_nonneg)
     (fun t ↦ barAlpha_kneserCubeGraph_boxPower_le_pow t n)
 
-/-- Equivalence between `KneserHatConjecture` (`Conjecture \ref{Kneser}`) and `Kneser2Conjecture`
-(`Conjecture \ref{Kneser2}`). -/
+/-- Equivalence between `KneserHatConjecture` (Conjecture 2.1) and `Kneser2Conjecture`
+(Conjecture 2.6). -/
 theorem kneserHatConjecture_iff_kneser2Conjecture :
     KneserHatConjecture ↔ Kneser2Conjecture := by
   rw [kneserHatConjecture_iff, kneser2Conjecture_iff]
@@ -227,7 +227,7 @@ private theorem inner_winning_nonempty {B : Type*} [Fintype B] [DecidableEq B]
   let ⟨W₁, hW₁⟩ := winningSetFamily_nonempty h𝒲 t
   ⟨unifProb (W₁ ∩ S), W₁, hW₁, rfl⟩
 
-/-- **Lemma `\ref{p(t+1)}` (`main.tex:361–366`)**: for finite nonempty `B`, nonempty `𝒲`,
+/-- **Lemma 2.7 (`main.tex:341–346`)**: for finite nonempty `B`, nonempty `𝒲`,
 and `1 ≤ t`, `gameProb B 𝒲 (t + 1)` equals the supremum over partitions `V` of `B^t` indexed by
 `𝒲` of the expected maximum overlap with `W₁ ∈ winningSetFamily B 𝒲 t`. -/
 theorem lemma_p_succ {B : Type*} [Fintype B] [DecidableEq B] [Nonempty B]
@@ -416,7 +416,7 @@ theorem unifProb_eq_half_of_isBalancedMonotoneCube {n : ℕ} {W : Finset (Fin n 
   have hpow : (0 : ℝ) < ((2 ^ n : ℕ) : ℝ) := by positivity
   rw [div_eq_iff hpow.ne']; linarith
 
-/-- Two-player folklore bound (`main.tex:252`): `pIntersectingFin 2 n ≤ 3 / 8` for all `n`. -/
+/-- Two-player folklore bound (`main.tex:236`): `pIntersectingFin 2 n ≤ 3 / 8` for all `n`. -/
 theorem pIntersectingFin_two_le_three_eighths (n : ℕ) : pIntersectingFin 2 n ≤ 3 / 8 := by
   rcases n with _ | m
   · rw [pIntersectingFin_zero_right (by omega)]; norm_num
@@ -540,7 +540,7 @@ theorem pIntersectingFin_two_le_three_eighths (n : ℕ) : pIntersectingFin 2 n �
   have hpos1 : (0 : ℝ) < (Fintype.card (Fin 1 → Fin (m + 1) → Bool) : ℝ) := by positivity
   rw [hunif_s, div_le_iff₀ hpos1]; linarith
 
-/-- Two-player asymptotic upper bound (`main.tex:252`): `pIntersecting 2 ≤ 3 / 8`. -/
+/-- Two-player asymptotic upper bound (`main.tex:236`): `pIntersecting 2 ≤ 3 / 8`. -/
 theorem pIntersecting_two_le_three_eighths : pIntersecting 2 ≤ 3 / 8 := by
   rw [pIntersecting_def]
   exact csSup_le (Set.range_nonempty _) fun _ ⟨n, hn⟩ ↦
@@ -721,7 +721,7 @@ theorem inducedMaxInterSet_all_true (n : ℕ) :
   ext W; simp [all_true_mem_of_mem_maxIntersectingFamily W.2]
 
 /-- The distribution `InducedMaxInterDist n` on `Finset (maxIntersectingFamily n)`
-(`main.tex:372–380`). -/
+(`main.tex:351–363`). -/
 noncomputable def InducedMaxInterDist (n : ℕ) (R : Finset (maxIntersectingFamily n)) : ℝ :=
   unifProb (Finset.univ.filter fun v : Fin n → Bool ↦ inducedMaxInterSet n v = R)
 
@@ -783,7 +783,7 @@ theorem isUpperSet_corr_inducedMaxInterDist {n : ℕ}
   exact isUpperSet_corr_inducedCubeDist (maxIntersectingFamily n)
     (fun _ hW ↦ isBalancedMonotoneCube_of_mem_maxIntersectingFamily hW) hU₁ hU₂
 
-/-- Conditional marginal lower bound (`main.tex:379`): `1 / 2 ≤ Pr[W₀ ∈ R_v | J ⊆ R_v]`. -/
+/-- Conditional marginal lower bound (`main.tex:369–372`): `1 / 2 ≤ Pr[W₀ ∈ R_v | J ⊆ R_v]`. -/
 theorem half_le_cond_inducedMaxInterDist {n : ℕ} (W₀ : maxIntersectingFamily n)
     (J : Finset (maxIntersectingFamily n)) :
     1 / 2 ≤ (∑ R : Finset (maxIntersectingFamily n) with insert W₀ J ⊆ R,
@@ -804,7 +804,7 @@ theorem half_le_cond_inducedMaxInterDist {n : ℕ} (W₀ : maxIntersectingFamily
   rw [hinter, marginal_inducedMaxInterDist W₀] at hcorr
   exact (le_div_iff₀ (pos_sum_superset_inducedMaxInterDist J)).mpr hcorr
 
-/-- Witness-partition form of Inequality `\eqref{1}` (`main.tex:383–386`). -/
+/-- Witness-partition form of Inequality (1) (`main.tex:358–363`). -/
 theorem exists_partition_pIntersectingFin_succ_le {t n : ℕ} (ht : 1 ≤ t) (hn : 1 ≤ n) :
     ∃ V : maxIntersectingFamily n → Finset (Fin t → Fin n → Bool),
       (∀ x₁ : Fin t → Fin n → Bool, ∃! W, x₁ ∈ V W) ∧
@@ -842,7 +842,7 @@ theorem exists_partition_pIntersectingFin_succ_le {t n : ℕ} (ht : 1 ≤ t) (hn
   rw [Finset.mem_filter] at hW hVx₁
   exact hsub_M x₁ (hVx₁.2 ▸ hW.2)
 
-/-- **Inequality `\eqref{1}` (`main.tex:383–386`)**: `InducedMaxInterDist n` partition-supremum
+/-- **Inequality (1) (`main.tex:358–363`)**: `InducedMaxInterDist n` partition-supremum
 upper bound on `pIntersectingFin (t + 1) n`. -/
 theorem pIntersectingFin_succ_le {t n : ℕ} (ht : 1 ≤ t) (hn : 1 ≤ n) :
     pIntersectingFin (t + 1) n ≤
@@ -865,7 +865,7 @@ theorem pIntersectingFin_succ_le {t n : ℕ} (ht : 1 ≤ t) (hn : 1 ≤ n) :
     _ = 1 := by simp [sum_inducedMaxInterDist_eq_one]
 
 /-- General `𝒟 = ⋃_r 𝒟_r` positively-correlated `1/2`-marginal formulation of
-**Inequality `\eqref{1}` (`main.tex:383–386`)**. -/
+**Inequality (1) (`main.tex:358–379`)**. -/
 theorem pIntersectingFin_succ_le_posCorr {t n : ℕ} (ht : 1 ≤ t) (hn : 1 ≤ n) :
     pIntersectingFin (t + 1) n ≤
       sSup {x : ℝ | ∃ (r : ℕ) (D : Finset (Fin r) → ℝ)
@@ -972,7 +972,7 @@ theorem mem_inducedMonotoneSet_iff {n : ℕ} {v : Fin n → Bool} {W : balancedM
   rw [inducedMonotoneSet_def, Finset.mem_filter, and_iff_right (Finset.mem_univ _)]
 
 /-- Distribution `InducedMonotoneDist n` on `Finset (balancedMonotoneFamily n)`
-(`main.tex:392`). -/
+(`main.tex:272–274, 341–363`). -/
 noncomputable def InducedMonotoneDist (n : ℕ) (R : Finset (balancedMonotoneFamily n)) : ℝ :=
   unifProb (Finset.univ.filter fun v : Fin n → Bool ↦ inducedMonotoneSet n v = R)
 
@@ -1027,7 +1027,8 @@ theorem isUpperSet_corr_inducedMonotoneDist {n : ℕ}
   exact isUpperSet_corr_inducedCubeDist (balancedMonotoneFamily n)
     (fun _ hW ↦ mem_balancedMonotoneFamily_iff.mp hW) hU₁ hU₂
 
-/-- Analogous partition-expectation bound for `pMonotoneFin (t + 1) n` (`main.tex:392`). -/
+/-- Analogous partition-expectation bound for `pMonotoneFin (t + 1) n`
+(`main.tex:272–274, 341–363`). -/
 theorem pMonotoneFin_succ_le {t n : ℕ} (ht : 1 ≤ t) (hn : 1 ≤ n) :
     pMonotoneFin (t + 1) n ≤
       sSup {x : ℝ | ∃ V : balancedMonotoneFamily n → Finset (Fin t → Fin n → Bool),

@@ -19,7 +19,7 @@ import Mathlib.Data.Fintype.Pi
 /-!
 # First Moment of Squared Distances Between Visible Lattice Points
 
-This module formalizes Section 4 (`\label{SectionAv}`) of *Visibility phenomena in hypercubes*
+This module formalizes Section 4 of *Visibility phenomena in hypercubes*
 (`arXiv:2204.03147`), establishing the asymptotic formulas for the average squared Euclidean
 distance $A_{\mathrm{vis}}(d, N)$ (`LemmaAvisOmega` and `LemmaEstimateAvis`), together with
 reusable Möbius-inversion and coordinate-factorization lemmas used in Section 5.

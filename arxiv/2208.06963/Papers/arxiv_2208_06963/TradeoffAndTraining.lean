@@ -11,8 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2208_06963.OptimalSignaling
-public import Papers.arxiv_2208_06963.SignalingLDP
+public import PaperLib.InformationTheory.DifferentialPrivacy.Indistinguishability
+public import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
+import PaperLib.Probability.Distributions.GaussianSum
+import Papers.arxiv_2208_06963.SignalingLDP
 import TauCeti.Probability.Distributions.Gaussian.Affine
 
 /-!
@@ -71,15 +74,15 @@ proved under standard Lean axioms:
 
 From `main.tex` (`arXiv:2208.06963v1`):
 
--  (`(20)`), `Definition 3`,  (`(21)`),
-  , `Fig. 2`: `aircompTradeoffFn`, `AircompAchievablePair`,
-  `PrivacyLimitedRegion`, `SNRLimitedRegion`, `aircompTradeoffFn_continuousOn`,
+- `Section 4.3` (`(20)`), `Definition 3`, `Section 4.3` (`(21)`), `Fig. 2`:
+  `aircompTradeoffFn`, `AircompAchievablePair`, `PrivacyLimitedRegion`,
+  `SNRLimitedRegion`, `aircompTradeoffFn_continuousOn`,
   `aircompTradeoffFn_monotoneOn`, `aircompAchievablePair_iff_exists_feasible`,
   `aircompAchievable_partition`.
-- ,  (`(22)`): `aircompTrainingAgg`,
+- `Section 5`, `(22)`: `aircompTrainingAgg`,
   `aircompTrainingAgg_first_eq_receivedDiv`, `aircompTrainingAgg_succ_eq_receivedDiv`,
   `hasLaw_aircompTrainingAgg_first`, `hasLaw_aircompTrainingAgg_succ`.
-- , `Fig. 5`,  (`(30)`):
+- `Section 7.1`, `Fig. 5`, `(30)`:
   `d2dInterferenceGraph`, `d2dSINR`, `d2dSumRate`, `exists_intended_d2d_aircomp_network`.
 
 ## Formalization Notes
@@ -100,7 +103,7 @@ namespace Papers.arxiv_2208_06963
 
 section BudgetHelper
 
-variable {V : Type*} {G : SimpleGraph V}
+variable {V : Type*} {G : Digraph V}
 
 /-- Replace the uniform target privacy budget `εStar` of a `WirelessNetwork` with a positive
 scalar budget `ε > 0`, preserving channel gains, power limits, noise variances, and `δ`. -/
@@ -115,7 +118,7 @@ def netWithBudget (net : WirelessNetwork G) (ε : ℝ) (hε : 0 < ε) : Wireless
   hσ := net.hσ
   hε := fun _ ↦ hε
   hδ_pos := net.hδ_pos
-  hδ_lt := net.hδ_lt
+  hδ_le := net.hδ_le
 
 @[simp] lemma netWithBudget_g (net : WirelessNetwork G) (ε : ℝ) (hε : 0 < ε) :
     (netWithBudget net ε hε).g = net.g := by rfl
@@ -140,10 +143,10 @@ end BudgetHelper
 
 section NetworkBridges
 
-variable {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+variable {V : Type*} [Fintype V] {G : Digraph V} [DecidableRel G.Adj]
 
 @[simp] lemma minNeighborPower_netWithBudget (net : WirelessNetwork G) (ε : ℝ) (hε : 0 < ε)
-    (v : V) (hv : (G.neighborFinset v).Nonempty) :
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) :
     minNeighborPower (netWithBudget net ε hε) v hv = minNeighborPower net v hv := by rfl
 
 @[simp] lemma aircompReceivedFirstMean_netWithBudget {K dNode dEdge dHidden : ℕ}
@@ -162,17 +165,17 @@ variable {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
 
 @[simp] lemma aircompPrivacyBudget_netWithBudget (net : WirelessNetwork G) (ε : ℝ) (hε : 0 < ε)
     (C : ℝ) (β : V → ℝ) (v : V) :
-    aircompPrivacyBudget (netWithBudget net ε hε) C β v = aircompPrivacyBudget net C β v := by
-  rfl
+    aircompPrivacyBudget (netWithBudget net ε hε) C β v =
+      aircompPrivacyBudget net C β v := by rfl
 
 private lemma epsThresholdZero_eq (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     epsThresholdZero net v hv =
       Real.sqrt (8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv / net.σSq v) :=
   epsThresholdZero_def net v hv
 
 private lemma optimalAircompSNR_eq (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     optimalAircompSNR net v hv =
       min (minNeighborPower net v hv / net.σSq v)
         (net.εStar v ^ 2 / (8 * Real.log (1.25 / net.δ))) :=
@@ -181,11 +184,11 @@ private lemma optimalAircompSNR_eq (net : WirelessNetwork G) (v : V)
 omit [Fintype V] [DecidableRel G.Adj] in
 private lemma eight_log_pos_local (net : WirelessNetwork G) :
     0 < 8 * Real.log (1.25 / net.δ) := by
-  have h1 : 1 < 1.25 / net.δ := (one_lt_div net.hδ_pos).mpr (by linarith [net.hδ_lt])
+  have h1 : 1 < 1.25 / net.δ := (one_lt_div net.hδ_pos).mpr (by linarith [net.hδ_le])
   exact mul_pos (by norm_num) (Real.log_pos h1)
 
 private lemma epsThresholdZero_sq_local (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     epsThresholdZero net v hv ^ 2 =
       8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv / net.σSq v := by
   rw [epsThresholdZero_eq, Real.sq_sqrt]
@@ -194,7 +197,7 @@ private lemma epsThresholdZero_sq_local (net : WirelessNetwork G) (v : V)
     (net.hσ v).le
 
 private lemma epsThresholdZero_sq_div_eight_log (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     epsThresholdZero net v hv ^ 2 / (8 * Real.log (1.25 / net.δ)) =
       minNeighborPower net v hv / net.σSq v := by
   have hL := eight_log_pos_local net
@@ -207,14 +210,14 @@ end NetworkBridges
 
 section Tradeoff
 
-variable {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+variable {V : Type*} [Fintype V] {G : Digraph V} [DecidableRel G.Adj]
 
 /-- SNR-privacy trade-off function $\rho_v^{\max}(\epsilon_v)$ (`Definition 3`, `(21)`):
 equals $\epsilon_v^2 / (8 \ln(1.25 / \delta))$ for $\epsilon_v \le \epsilon_v^{(0)}$, and
 saturates at the wireless channel ceiling $\min_{u \in N(v)} |g_{uv}|^2 P_u / \sigma_v^2$ for
 $\epsilon_v > \epsilon_v^{(0)}$. -/
 def aircompTradeoffFn (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (ε : ℝ) : ℝ :=
+    (hv : (inNeighborFinset G v).Nonempty) (ε : ℝ) : ℝ :=
   if ε ≤ epsThresholdZero net v hv then
     ε ^ 2 / (8 * Real.log (1.25 / net.δ))
   else
@@ -222,7 +225,7 @@ def aircompTradeoffFn (net : WirelessNetwork G) (v : V)
 
 /-- Unapplied definitional equation for `aircompTradeoffFn`. -/
 lemma aircompTradeoffFn_def (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     aircompTradeoffFn net v hv = fun ε ↦
       if ε ≤ epsThresholdZero net v hv then
         ε ^ 2 / (8 * Real.log (1.25 / net.δ))
@@ -231,7 +234,7 @@ lemma aircompTradeoffFn_def (net : WirelessNetwork G) (v : V)
 
 /-- Pointwise evaluation formula `(21)` for `aircompTradeoffFn`. -/
 @[simp] lemma aircompTradeoffFn_apply (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (ε : ℝ) :
+    (hv : (inNeighborFinset G v).Nonempty) (ε : ℝ) :
     aircompTradeoffFn net v hv ε =
       if ε ≤ epsThresholdZero net v hv then
         ε ^ 2 / (8 * Real.log (1.25 / net.δ))
@@ -241,7 +244,7 @@ lemma aircompTradeoffFn_def (net : WirelessNetwork G) (v : V)
 /-- Closed-form equivalence `aircompTradeoffFn net v hv ε = min (P_min / σ_v^2) (ε^2 / (8 ln))`
 for all `ε ≥ 0`. -/
 theorem aircompTradeoffFn_eq_min (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {ε : ℝ} (hε : 0 ≤ ε) :
+    (hv : (inNeighborFinset G v).Nonempty) {ε : ℝ} (hε : 0 ≤ ε) :
     aircompTradeoffFn net v hv ε =
       min (minNeighborPower net v hv / net.σSq v) (ε ^ 2 / (8 * Real.log (1.25 / net.δ))) := by
   have hL := eight_log_pos_local net
@@ -264,14 +267,14 @@ theorem aircompTradeoffFn_eq_min (net : WirelessNetwork G) (v : V)
 /-- Agreement between the trade-off curve `(21)` evaluated at `net.εStar v` and the optimal
 achievable SNR `optimalAircompSNR` (`(20)`). -/
 theorem aircompTradeoffFn_at_εStar (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     aircompTradeoffFn net v hv (net.εStar v) = optimalAircompSNR net v hv := by
   rw [aircompTradeoffFn_eq_min net v hv (net.hε v).le, optimalAircompSNR_eq]
 
 /-- Agreement between `aircompTradeoffFn net v hv ε` and `optimalAircompSNR` on the budget-replaced
 network `netWithBudget net ε hε` for any `ε > 0`. -/
 theorem aircompTradeoffFn_eq_optimalAircompSNR (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {ε : ℝ} (hε : 0 < ε) :
+    (hv : (inNeighborFinset G v).Nonempty) {ε : ℝ} (hε : 0 < ε) :
     aircompTradeoffFn net v hv ε = optimalAircompSNR (netWithBudget net ε hε) v hv := by
   rw [aircompTradeoffFn_eq_min net v hv hε.le, optimalAircompSNR_eq]
   simp only [minNeighborPower_netWithBudget, netWithBudget_σSq, netWithBudget_εStar,
@@ -279,7 +282,7 @@ theorem aircompTradeoffFn_eq_optimalAircompSNR (net : WirelessNetwork G) (v : V)
 
 /-- Nonnegativity of `aircompTradeoffFn` on `ℝ`. -/
 theorem aircompTradeoffFn_nonneg (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (ε : ℝ) :
+    (hv : (inNeighborFinset G v).Nonempty) (ε : ℝ) :
     0 ≤ aircompTradeoffFn net v hv ε := by
   rw [aircompTradeoffFn_apply]
   split_ifs
@@ -288,7 +291,7 @@ theorem aircompTradeoffFn_nonneg (net : WirelessNetwork G) (v : V)
 
 /-- Strict positivity of `aircompTradeoffFn` for positive privacy budgets `ε > 0`. -/
 theorem aircompTradeoffFn_pos (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {ε : ℝ} (hε : 0 < ε) :
+    (hv : (inNeighborFinset G v).Nonempty) {ε : ℝ} (hε : 0 < ε) :
     0 < aircompTradeoffFn net v hv ε := by
   rw [aircompTradeoffFn_apply]
   split_ifs
@@ -298,7 +301,7 @@ theorem aircompTradeoffFn_pos (net : WirelessNetwork G) (v : V)
 /-- Continuity of `aircompTradeoffFn` everywhere on `ℝ`, matching the privacy-limited and
 SNR-limited branches at `epsThresholdZero net v hv`. -/
 theorem continuous_aircompTradeoffFn (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     Continuous (aircompTradeoffFn net v hv) := by
   rw [aircompTradeoffFn_def]
   refine Continuous.if ?_ ?_ continuous_const
@@ -311,19 +314,19 @@ theorem continuous_aircompTradeoffFn (net : WirelessNetwork G) (v : V)
 
 /-- Continuity of `aircompTradeoffFn` on `(0, ∞)`. -/
 theorem aircompTradeoffFn_continuousOn (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     ContinuousOn (aircompTradeoffFn net v hv) (Set.Ioi 0) :=
   (continuous_aircompTradeoffFn net v hv).continuousOn
 
 /-- Continuity of `aircompTradeoffFn` at the critical threshold `epsThresholdZero net v hv`. -/
 theorem continuousAt_aircompTradeoffFn_thresholdZero (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     ContinuousAt (aircompTradeoffFn net v hv) (epsThresholdZero net v hv) :=
   (continuous_aircompTradeoffFn net v hv).continuousAt
 
 /-- Monotonicity of `aircompTradeoffFn` on `[0, ∞)`. -/
 theorem aircompTradeoffFn_monotoneOn (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     MonotoneOn (aircompTradeoffFn net v hv) (Set.Ici 0) := by
   intro ε₁ hε₁ ε₂ hε₂ hle
   rw [aircompTradeoffFn_eq_min net v hv hε₁, aircompTradeoffFn_eq_min net v hv hε₂]
@@ -336,7 +339,7 @@ theorem aircompTradeoffFn_monotoneOn (net : WirelessNetwork G) (v : V)
 /-- Strict monotonicity of `aircompTradeoffFn` on the privacy-limited interval
 `[0, epsThresholdZero net v hv]`. -/
 theorem aircompTradeoffFn_strictMonoOn_Icc (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     StrictMonoOn (aircompTradeoffFn net v hv) (Set.Icc 0 (epsThresholdZero net v hv)) := by
   intro ε₁ hε₁ ε₂ hε₂ hlt
   rw [aircompTradeoffFn_apply, aircompTradeoffFn_apply,
@@ -348,7 +351,7 @@ theorem aircompTradeoffFn_strictMonoOn_Icc (net : WirelessNetwork G) (v : V)
 /-- Constancy of `aircompTradeoffFn` on the SNR-limited half-line
 `[epsThresholdZero net v hv, ∞)`. -/
 theorem aircompTradeoffFn_eq_of_ge_epsThresholdZero (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {ε : ℝ} (hε : epsThresholdZero net v hv ≤ ε) :
+    (hv : (inNeighborFinset G v).Nonempty) {ε : ℝ} (hε : epsThresholdZero net v hv ≤ ε) :
     aircompTradeoffFn net v hv ε = minNeighborPower net v hv / net.σSq v := by
   rw [aircompTradeoffFn_apply]
   split_ifs with hle
@@ -359,39 +362,39 @@ theorem aircompTradeoffFn_eq_of_ge_epsThresholdZero (net : WirelessNetwork G) (v
 /-- Achievable `(ρ, ε)` SNR-privacy pair at node `v` (`Definition 3`, `main.tex:487`):
 `0 < ε`, `0 ≤ ρ`, and `ρ ≤ aircompTradeoffFn net v hv ε`. -/
 def AircompAchievablePair (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (ρ ε : ℝ) : Prop :=
+    (hv : (inNeighborFinset G v).Nonempty) (ρ ε : ℝ) : Prop :=
   0 < ε ∧ 0 ≤ ρ ∧ ρ ≤ aircompTradeoffFn net v hv ε
 
 @[simp] lemma aircompAchievablePair_iff (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (ρ ε : ℝ) :
+    (hv : (inNeighborFinset G v).Nonempty) (ρ ε : ℝ) :
     AircompAchievablePair net v hv ρ ε ↔
-      0 < ε ∧ 0 ≤ ρ ∧ ρ ≤ aircompTradeoffFn net v hv ε := Iff.rfl
+      0 < ε ∧ 0 ≤ ρ ∧ ρ ≤ aircompTradeoffFn net v hv ε := by rfl
 
 /-- Privacy-limited sub-region of achievable `(ρ, ε)` pairs (`ε ≤ epsThresholdZero net v hv`). -/
 def PrivacyLimitedRegion (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (ρ ε : ℝ) : Prop :=
+    (hv : (inNeighborFinset G v).Nonempty) (ρ ε : ℝ) : Prop :=
   AircompAchievablePair net v hv ρ ε ∧ ε ≤ epsThresholdZero net v hv
 
 @[simp] lemma privacyLimitedRegion_iff (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (ρ ε : ℝ) :
+    (hv : (inNeighborFinset G v).Nonempty) (ρ ε : ℝ) :
     PrivacyLimitedRegion net v hv ρ ε ↔
-      AircompAchievablePair net v hv ρ ε ∧ ε ≤ epsThresholdZero net v hv := Iff.rfl
+      AircompAchievablePair net v hv ρ ε ∧ ε ≤ epsThresholdZero net v hv := by rfl
 
 /-- SNR-limited sub-region of achievable `(ρ, ε)` pairs (`epsThresholdZero net v hv < ε`). -/
 def SNRLimitedRegion (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (ρ ε : ℝ) : Prop :=
+    (hv : (inNeighborFinset G v).Nonempty) (ρ ε : ℝ) : Prop :=
   AircompAchievablePair net v hv ρ ε ∧ epsThresholdZero net v hv < ε
 
 @[simp] lemma snrLimitedRegion_iff (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (ρ ε : ℝ) :
+    (hv : (inNeighborFinset G v).Nonempty) (ρ ε : ℝ) :
     SNRLimitedRegion net v hv ρ ε ↔
-      AircompAchievablePair net v hv ρ ε ∧ epsThresholdZero net v hv < ε := Iff.rfl
+      AircompAchievablePair net v hv ρ ε ∧ epsThresholdZero net v hv < ε := by rfl
 
 /-- Operational characterization of achievable `(ρ, ε)` pairs (`main.tex:487`): for `0 < ρ` and
 `0 < ε`, `AircompAchievablePair net v hv ρ ε` holds if and only if there exists a feasible AirComp
 signal-design scheme `(C, α, β)` satisfying the privacy budget `ε` and attaining exact SNR `ρ`. -/
 theorem aircompAchievablePair_iff_exists_feasible (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {ρ ε : ℝ} (hρ : 0 < ρ) (hε : 0 < ε) :
+    (hv : (inNeighborFinset G v).Nonempty) {ρ ε : ℝ} (hρ : 0 < ρ) (hε : 0 < ε) :
     AircompAchievablePair net v hv ρ ε ↔
       ∃ C α β, AircompFeasible (netWithBudget net ε hε) v C α β ∧
         aircompSNR net C β v = ρ := by
@@ -442,7 +445,7 @@ theorem aircompAchievablePair_iff_exists_feasible (net : WirelessNetwork G) (v :
     · have hpb0 : 0 ≤ aircompPrivacyBudget net' (optimalAlignedAmp net' v hv) β v := by
         rw [aircompPrivacyBudget_def]
         exact mul_nonneg (div_nonneg (mul_nonneg zero_le_two hC_opt.le) (Real.sqrt_nonneg _))
-          (privacyLogFactor_pos net'.hδ_pos net'.hδ_lt).le
+          (privacyLogFactor_pos net'.hδ_pos net'.hδ_le).le
       have hpb_eq : aircompPrivacyBudget net' C β v =
           r * aircompPrivacyBudget net' (optimalAlignedAmp net' v hv) β v := by
         dsimp [C]
@@ -482,7 +485,7 @@ signal-design scheme `(C, α, β)` achieving exact SNR `ρ` and `(ε, δ)`-clien
 all `ClientAdjacent` feature assignments. -/
 theorem aircompAchievablePair_exists_clientLDP {K dNode dEdge dHidden : ℕ}
     (gnn : WirelessGNN G K dNode dEdge dHidden) (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {ρ ε : ℝ} (hρ : 0 < ρ)
+    (hv : (inNeighborFinset G v).Nonempty) {ρ ε : ℝ} (hρ : 0 < ρ)
     (hpair : AircompAchievablePair net v hv ρ ε) (hε1 : ε ≤ 1) :
     ∃ C α β,
       AircompFeasible (netWithBudget net ε ((aircompAchievablePair_iff net v hv ρ ε).mp hpair).1)
@@ -499,7 +502,7 @@ theorem aircompAchievablePair_exists_clientLDP {K dNode dEdge dHidden : ℕ}
     (aircompAchievablePair_iff_exists_feasible net v hv hρ hε).mp hpair
   rcases hfeas with ⟨hC, halign, hbounds, hpriv⟩
   refine ⟨C, α, β, ⟨hC, halign, hbounds, hpriv⟩, hsnr, fun hadj ↦ ?_⟩
-  have hβ : ∀ u ∈ G.neighborFinset v, 0 ≤ β u := fun u hu ↦ (hbounds u hu).2.2.1
+  have hβ : ∀ u ∈ inNeighborFinset G v, 0 ≤ β u := fun u hu ↦ (hbounds u hu).2.2.1
   have hres := theorem1_aircomp_targetBudget gnn (netWithBudget net ε hε) hC halign hβ hpriv hε1
     hadj
   simpa only [aircompReceivedFirstMean_netWithBudget, aircompNoiseVariance_netWithBudget,
@@ -508,7 +511,7 @@ theorem aircompAchievablePair_exists_clientLDP {K dNode dEdge dHidden : ℕ}
 /-- Partition of the achievable region into the disjoint `PrivacyLimitedRegion`
 (`ε ≤ epsThresholdZero`) and `SNRLimitedRegion` (`epsThresholdZero < ε`) (`Fig. 2`). -/
 theorem aircompAchievable_partition (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (ρ ε : ℝ) :
+    (hv : (inNeighborFinset G v).Nonempty) (ρ ε : ℝ) :
     (AircompAchievablePair net v hv ρ ε ↔
       PrivacyLimitedRegion net v hv ρ ε ∨ SNRLimitedRegion net v hv ρ ε) ∧
     ¬ (PrivacyLimitedRegion net v hv ρ ε ∧ SNRLimitedRegion net v hv ρ ε) := by
@@ -521,7 +524,7 @@ theorem aircompAchievable_partition (net : WirelessNetwork G) (v : V)
 /-- In the privacy-limited region (`0 ≤ ε < ε' ≤ epsThresholdZero`), increasing `ε` strictly
 increases the SNR ceiling `aircompTradeoffFn`. -/
 theorem aircompTradeoffFn_strictMono_privacyLimited (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {ε ε' : ℝ} (hε : 0 ≤ ε) (hlt : ε < ε')
+    (hv : (inNeighborFinset G v).Nonempty) {ε ε' : ℝ} (hε : 0 ≤ ε) (hlt : ε < ε')
     (hlim : ε' ≤ epsThresholdZero net v hv) :
     aircompTradeoffFn net v hv ε < aircompTradeoffFn net v hv ε' :=
   aircompTradeoffFn_strictMonoOn_Icc net v hv ⟨hε, hlt.le.trans hlim⟩
@@ -530,7 +533,7 @@ theorem aircompTradeoffFn_strictMono_privacyLimited (net : WirelessNetwork G) (v
 /-- In the SNR-limited region (`epsThresholdZero ≤ ε ≤ ε'`), increasing `ε` preserves the SNR
 ceiling `aircompTradeoffFn`. -/
 theorem aircompTradeoffFn_const_snrLimited (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {ε ε' : ℝ}
+    (hv : (inNeighborFinset G v).Nonempty) {ε ε' : ℝ}
     (hlim : epsThresholdZero net v hv ≤ ε) (hle : ε ≤ ε') :
     aircompTradeoffFn net v hv ε' = aircompTradeoffFn net v hv ε := by
   rw [aircompTradeoffFn_eq_of_ge_epsThresholdZero net v hv (hlim.trans hle),
@@ -539,7 +542,7 @@ theorem aircompTradeoffFn_const_snrLimited (net : WirelessNetwork G) (v : V)
 /-- In the SNR-limited region of `net₁`, strictly increasing `minNeighborPower` (at fixed `δ`
 and `σSq v`) strictly increases `aircompTradeoffFn net _ v hv ε`. -/
 theorem aircompTradeoffFn_strictLt_of_power_snrLimited (net₁ net₂ : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {ε : ℝ}
+    (hv : (inNeighborFinset G v).Nonempty) {ε : ℝ}
     (hδ : net₁.δ = net₂.δ) (hlim : epsThresholdZero net₁ v hv < ε)
     (hσ : net₂.σSq v = net₁.σSq v)
     (hpwr : minNeighborPower net₁ v hv < minNeighborPower net₂ v hv) :
@@ -563,7 +566,7 @@ theorem aircompTradeoffFn_strictLt_of_power_snrLimited (net₁ net₂ : Wireless
 /-- In the SNR-limited region of `net₁`, strictly decreasing `σSq v` (at fixed `δ` and
 `minNeighborPower`) strictly increases `aircompTradeoffFn net _ v hv ε`. -/
 theorem aircompTradeoffFn_strictLt_of_sigma_snrLimited (net₁ net₂ : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {ε : ℝ}
+    (hv : (inNeighborFinset G v).Nonempty) {ε : ℝ}
     (hδ : net₁.δ = net₂.δ) (hlim : epsThresholdZero net₁ v hv < ε)
     (hpwr : minNeighborPower net₂ v hv = minNeighborPower net₁ v hv)
     (hσ : net₂.σSq v < net₁.σSq v) :
@@ -590,7 +593,7 @@ end Tradeoff
 
 section TrainingForward
 
-variable {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+variable {V : Type*} [Fintype V] {G : Digraph V} [DecidableRel G.Adj]
   {K dNode dEdge dHidden : ℕ}
 
 /-- Modified neighborhood aggregation `(22)` in the privacy-guaranteed
@@ -600,13 +603,13 @@ training algorithm:
 - at layers `k > 0`, adds `(√(minNeighborPower net v hv))⁻¹ n` to `aggMessage`. -/
 def aircompTrainingAgg (gnn : WirelessGNN G K dNode dEdge dHidden) (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) (C : ℝ) (β : V → ℝ)
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) (C : ℝ) (β : V → ℝ)
     (x : V → EuclideanSpace ℝ (Fin dNode))
     (mNoise : V → EuclideanSpace ℝ (Fin dHidden))
     (nNoise : EuclideanSpace ℝ (Fin dHidden)) (k : Fin K) :
     EuclideanSpace ℝ (Fin dHidden) :=
   if k.1 = 0 then
-    ∑ u ∈ G.neighborFinset v,
+    ∑ u ∈ inNeighborFinset G v,
       (gnn.fM1Norm (x u) (gnn.edgeFeat v u) +
         (‖net.g u v‖ / C * Real.sqrt (β u * net.P u)) • mNoise u) +
       C⁻¹ • nNoise
@@ -616,30 +619,29 @@ def aircompTrainingAgg (gnn : WirelessGNN G K dNode dEdge dHidden) (net : Wirele
 /-- Unapplied definitional equation for `aircompTrainingAgg`. -/
 lemma aircompTrainingAgg_def (gnn : WirelessGNN G K dNode dEdge dHidden) (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) (C : ℝ) (β : V → ℝ)
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) (C : ℝ) (β : V → ℝ)
     (x : V → EuclideanSpace ℝ (Fin dNode))
     (mNoise : V → EuclideanSpace ℝ (Fin dHidden))
     (nNoise : EuclideanSpace ℝ (Fin dHidden)) :
     aircompTrainingAgg gnn net embed v hv C β x mNoise nNoise = fun k ↦
       if k.1 = 0 then
-        ∑ u ∈ G.neighborFinset v,
+        ∑ u ∈ inNeighborFinset G v,
           (gnn.fM1Norm (x u) (gnn.edgeFeat v u) +
             (‖net.g u v‖ / C * Real.sqrt (β u * net.P u)) • mNoise u) +
           C⁻¹ • nNoise
       else
-        aggMessage gnn embed x k v + (Real.sqrt (minNeighborPower net v hv))⁻¹ • nNoise := by
-  rfl
+        aggMessage gnn embed x k v + (Real.sqrt (minNeighborPower net v hv))⁻¹ • nNoise := by rfl
 
 /-- Evaluation of `aircompTrainingAgg` at layer `0` (first layer `k = 1` in `(22)`). -/
 @[simp] lemma aircompTrainingAgg_zero (gnn : WirelessGNN G K dNode dEdge dHidden)
     (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) (C : ℝ) (β : V → ℝ)
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) (C : ℝ) (β : V → ℝ)
     (x : V → EuclideanSpace ℝ (Fin dNode))
     (mNoise : V → EuclideanSpace ℝ (Fin dHidden))
     (nNoise : EuclideanSpace ℝ (Fin dHidden)) (hK : 0 < K) :
     aircompTrainingAgg gnn net embed v hv C β x mNoise nNoise ⟨0, hK⟩ =
-      ∑ u ∈ G.neighborFinset v,
+      ∑ u ∈ inNeighborFinset G v,
         (gnn.fM1Norm (x u) (gnn.edgeFeat v u) +
           (‖net.g u v‖ / C * Real.sqrt (β u * net.P u)) • mNoise u) +
         C⁻¹ • nNoise := by rfl
@@ -648,13 +650,14 @@ lemma aircompTrainingAgg_def (gnn : WirelessGNN G K dNode dEdge dHidden) (net : 
 @[simp] lemma aircompTrainingAgg_succ (gnn : WirelessGNN G K dNode dEdge dHidden)
     (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) (C : ℝ) (β : V → ℝ)
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) (C : ℝ) (β : V → ℝ)
     (x : V → EuclideanSpace ℝ (Fin dNode))
     (mNoise : V → EuclideanSpace ℝ (Fin dHidden))
     (nNoise : EuclideanSpace ℝ (Fin dHidden)) {k : Fin K} (hk : 0 < k.1) :
     aircompTrainingAgg gnn net embed v hv C β x mNoise nNoise k =
       aggMessage gnn embed x k v + (Real.sqrt (minNeighborPower net v hv))⁻¹ • nNoise := by
-  rw [aircompTrainingAgg, ite_eq_right_iff.mpr fun h ↦ absurd h hk.ne']
+  rw [aircompTrainingAgg_def gnn]
+  simp only [hk.ne', ↓reduceIte]
 
 /-- Exact signal-recovery identity at layer 1 (`k = 0`): whenever neighbor amplitudes satisfy
 `|g_{uv}| √(α_u P_u) = C > 0`, the modified training forward pass `(22)` equals `C⁻¹ •` the
@@ -662,26 +665,26 @@ actual noisy first-iteration AirComp received vector `(8)`. -/
 theorem aircompTrainingAgg_first_eq_receivedDiv
     (gnn : WirelessGNN G K dNode dEdge dHidden) (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) {C : ℝ} (hC : 0 < C) {α : V → ℝ} (β : V → ℝ)
-    (halign : ∀ u ∈ G.neighborFinset v, ‖net.g u v‖ * Real.sqrt (α u * net.P u) = C)
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) {C : ℝ} (hC : 0 < C) {α : V → ℝ} (β : V → ℝ)
+    (halign : ∀ u ∈ inNeighborFinset G v, ‖net.g u v‖ * Real.sqrt (α u * net.P u) = C)
     (x : V → EuclideanSpace ℝ (Fin dNode))
     (mNoise : V → EuclideanSpace ℝ (Fin dHidden))
     (nNoise : EuclideanSpace ℝ (Fin dHidden)) (hK : 0 < K) :
     aircompTrainingAgg gnn net embed v hv C β x mNoise nNoise ⟨0, hK⟩ =
       C⁻¹ • (aircompReceivedFirstMean gnn net α v x +
-        (∑ u ∈ G.neighborFinset v, (‖net.g u v‖ * Real.sqrt (β u * net.P u)) • mNoise u) +
+        (∑ u ∈ inNeighborFinset G v, (‖net.g u v‖ * Real.sqrt (β u * net.P u)) • mNoise u) +
         nNoise) := by
   rw [aircompTrainingAgg_zero, aircompReceivedFirstMean_def]
   have hmean :
-      C⁻¹ • (∑ u ∈ G.neighborFinset v,
+      C⁻¹ • (∑ u ∈ inNeighborFinset G v,
         (‖net.g u v‖ * Real.sqrt (α u * net.P u)) • gnn.fM1Norm (x u) (gnn.edgeFeat v u)) =
-      ∑ u ∈ G.neighborFinset v, gnn.fM1Norm (x u) (gnn.edgeFeat v u) := by
+      ∑ u ∈ inNeighborFinset G v, gnn.fM1Norm (x u) (gnn.edgeFeat v u) := by
     rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun u hu ↦ ?_
     rw [halign u hu, smul_smul, inv_mul_cancel₀ hC.ne', one_smul]
   have hnoise :
-      C⁻¹ • (∑ u ∈ G.neighborFinset v, (‖net.g u v‖ * Real.sqrt (β u * net.P u)) • mNoise u) =
-      ∑ u ∈ G.neighborFinset v,
+      C⁻¹ • (∑ u ∈ inNeighborFinset G v, (‖net.g u v‖ * Real.sqrt (β u * net.P u)) • mNoise u) =
+      ∑ u ∈ inNeighborFinset G v,
         (‖net.g u v‖ / C * Real.sqrt (β u * net.P u)) • mNoise u := by
     rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun u _ ↦ ?_
@@ -696,18 +699,18 @@ forward pass `(22)`. -/
 theorem aircompTrainingAgg_succ_eq_receivedDiv
     (gnn : WirelessGNN G K dNode dEdge dHidden) (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) (C : ℝ) (β : V → ℝ)
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) (C : ℝ) (β : V → ℝ)
     (x : V → EuclideanSpace ℝ (Fin dNode))
     (mNoise : V → EuclideanSpace ℝ (Fin dHidden))
     (nNoise : EuclideanSpace ℝ (Fin dHidden)) {k : Fin K} (hk : 0 < k.1) :
     aircompTrainingAgg gnn net embed v hv C β x mNoise nNoise k =
       (Real.sqrt (minNeighborPower net v hv))⁻¹ •
-        ((∑ u ∈ G.neighborFinset v,
+        ((∑ u ∈ inNeighborFinset G v,
           (‖net.g u v‖ * Real.sqrt (aircompOptimalGamma net v hv u * net.P u)) •
             (gnn.layers k).fM (hiddenState gnn embed x k.1 u) (gnn.edgeFeat v u)) +
           nNoise) := by
-  rw [aircompTrainingAgg_succ _ _ _ _ _ _ _ _ _ _ hk, smul_add,
-    aircompSubsequent_unbiased net v hv, aggMessage_def]
+  rw [aircompTrainingAgg_succ gnn _ _ _ _ _ _ _ _ _ hk, smul_add,
+    aircompSubsequent_unbiased net v hv, aggMessage_def gnn]
 
 private lemma hasLaw_smul_multivariateGaussian_gen {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : Ω → EuclideanSpace ℝ (Fin dHidden)} {μ : EuclideanSpace ℝ (Fin dHidden)}
@@ -726,28 +729,28 @@ private lemma hasLaw_smul_multivariateGaussian_gen {Ω : Type*} [MeasurableSpace
 theorem hasLaw_aircompTrainingAgg_first {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (gnn : WirelessGNN G K dNode dEdge dHidden) (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) {C : ℝ} (hC : 0 < C) {β : V → ℝ}
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) {C : ℝ} (hC : 0 < C) {β : V → ℝ}
     (x : V → EuclideanSpace ℝ (Fin dNode))
     {m : V → Ω → EuclideanSpace ℝ (Fin dHidden)} {n : Ω → EuclideanSpace ℝ (Fin dHidden)}
     (hm_indep : iIndepFun m P)
-    (hm_law : ∀ u ∈ G.neighborFinset v, HasLaw (m u) (multivariateGaussian 0 1) P)
+    (hm_law : ∀ u ∈ inNeighborFinset G v, HasLaw (m u) (multivariateGaussian 0 1) P)
     (hn_law : HasLaw n
       (multivariateGaussian 0 (net.σSq v • (1 : Matrix (Fin dHidden) (Fin dHidden) ℝ))) P)
     (hmn_indep : IndepFun
-      (fun ω ↦ ∑ u ∈ G.neighborFinset v,
+      (fun ω ↦ ∑ u ∈ inNeighborFinset G v,
         (‖net.g u v‖ * Real.sqrt (β u * net.P u)) • m u ω) n P)
-    (hβ : ∀ u ∈ G.neighborFinset v, 0 ≤ β u) (hK : 0 < K) :
+    (hβ : ∀ u ∈ inNeighborFinset G v, 0 ≤ β u) (hK : 0 < K) :
     HasLaw
       (fun ω ↦ aircompTrainingAgg gnn net embed v hv C β x (fun u ↦ m u ω) (n ω) ⟨0, hK⟩)
       (multivariateGaussian
-        (∑ u ∈ G.neighborFinset v, gnn.fM1Norm (x u) (gnn.edgeFeat v u))
+        (∑ u ∈ inNeighborFinset G v, gnn.fM1Norm (x u) (gnn.edgeFeat v u))
         ((aircompNoiseVariance net β v / C ^ 2) •
           (1 : Matrix (Fin dHidden) (Fin dHidden) ℝ))) P := by
   let α : V → ℝ := fun u ↦ C ^ 2 / receivedPower net u v
-  have halign : ∀ u ∈ G.neighborFinset v, ‖net.g u v‖ * Real.sqrt (α u * net.P u) = C := by
+  have halign : ∀ u ∈ inNeighborFinset G v, ‖net.g u v‖ * Real.sqrt (α u * net.P u) = C := by
     intro u hu
-    rw [SimpleGraph.mem_neighborFinset] at hu
-    have hg_ne : ‖net.g u v‖ ≠ 0 := norm_ne_zero_iff.mpr (net.hg u v hu.symm)
+    rw [mem_inNeighborFinset] at hu
+    have hg_ne : ‖net.g u v‖ ≠ 0 := norm_ne_zero_iff.mpr (net.hg u v hu)
     have hPu_ne : net.P u ≠ 0 := (net.hP u).ne'
     have hterm : α u * net.P u = (C / ‖net.g u v‖) ^ 2 := by
       dsimp [α]
@@ -761,7 +764,7 @@ theorem hasLaw_aircompTrainingAgg_first {Ω : Type*} [MeasurableSpace Ω] {P : M
   have hscaled := hasLaw_smul_multivariateGaussian_gen hlaw_rec hpsd C⁻¹
   have hmean :
       C⁻¹ • aircompReceivedFirstMean gnn net α v x =
-        ∑ u ∈ G.neighborFinset v, gnn.fM1Norm (x u) (gnn.edgeFeat v u) := by
+        ∑ u ∈ inNeighborFinset G v, gnn.fM1Norm (x u) (gnn.edgeFeat v u) := by
     rw [aircompReceivedFirstMean_def, Finset.smul_sum]
     refine Finset.sum_congr rfl fun u hu ↦ ?_
     rw [halign u hu, smul_smul, inv_mul_cancel₀ hC.ne', one_smul]
@@ -772,7 +775,7 @@ theorem hasLaw_aircompTrainingAgg_first {Ω : Type*} [MeasurableSpace Ω] {P : M
     rw [smul_smul, inv_pow, div_eq_mul_inv, mul_comm]
   have hfn :
       (fun ω ↦ C⁻¹ • (aircompReceivedFirstMean gnn net α v x +
-        (∑ u ∈ G.neighborFinset v, (‖net.g u v‖ * Real.sqrt (β u * net.P u)) • m u ω) + n ω)) =
+        (∑ u ∈ inNeighborFinset G v, (‖net.g u v‖ * Real.sqrt (β u * net.P u)) • m u ω) + n ω)) =
       fun ω ↦ aircompTrainingAgg gnn net embed v hv C β x (fun u ↦ m u ω) (n ω) ⟨0, hK⟩ := by
     funext ω
     exact (aircompTrainingAgg_first_eq_receivedDiv gnn net embed v hv hC β halign x
@@ -784,19 +787,19 @@ equals `∑_{u ∈ N(v)} fM1Norm (x u) (e_{vu})`. -/
 theorem integral_aircompTrainingAgg_first {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (gnn : WirelessGNN G K dNode dEdge dHidden) (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) {C : ℝ} (hC : 0 < C) {β : V → ℝ}
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) {C : ℝ} (hC : 0 < C) {β : V → ℝ}
     (x : V → EuclideanSpace ℝ (Fin dNode))
     {m : V → Ω → EuclideanSpace ℝ (Fin dHidden)} {n : Ω → EuclideanSpace ℝ (Fin dHidden)}
     (hm_indep : iIndepFun m P)
-    (hm_law : ∀ u ∈ G.neighborFinset v, HasLaw (m u) (multivariateGaussian 0 1) P)
+    (hm_law : ∀ u ∈ inNeighborFinset G v, HasLaw (m u) (multivariateGaussian 0 1) P)
     (hn_law : HasLaw n
       (multivariateGaussian 0 (net.σSq v • (1 : Matrix (Fin dHidden) (Fin dHidden) ℝ))) P)
     (hmn_indep : IndepFun
-      (fun ω ↦ ∑ u ∈ G.neighborFinset v,
+      (fun ω ↦ ∑ u ∈ inNeighborFinset G v,
         (‖net.g u v‖ * Real.sqrt (β u * net.P u)) • m u ω) n P)
-    (hβ : ∀ u ∈ G.neighborFinset v, 0 ≤ β u) (hK : 0 < K) :
+    (hβ : ∀ u ∈ inNeighborFinset G v, 0 ≤ β u) (hK : 0 < K) :
     ∫ ω, aircompTrainingAgg gnn net embed v hv C β x (fun u ↦ m u ω) (n ω) ⟨0, hK⟩ ∂P =
-      ∑ u ∈ G.neighborFinset v, gnn.fM1Norm (x u) (gnn.edgeFeat v u) :=
+      ∑ u ∈ inNeighborFinset G v, gnn.fM1Norm (x u) (gnn.edgeFeat v u) :=
   TauCeti.Probability.integral_of_hasLaw_multivariateGaussian
     (hasLaw_aircompTrainingAgg_first gnn net embed v hv hC x hm_indep hm_law hn_law hmn_indep hβ
       hK)
@@ -806,17 +809,17 @@ equals `(aircompNoiseVariance net β v / C^2) • 1 = (aircompSNR net C β v)⁻
 theorem covMatrix_aircompTrainingAgg_first {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (gnn : WirelessGNN G K dNode dEdge dHidden) (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) {C : ℝ} (hC : 0 < C) {β : V → ℝ}
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) {C : ℝ} (hC : 0 < C) {β : V → ℝ}
     (x : V → EuclideanSpace ℝ (Fin dNode))
     {m : V → Ω → EuclideanSpace ℝ (Fin dHidden)} {n : Ω → EuclideanSpace ℝ (Fin dHidden)}
     (hm_indep : iIndepFun m P)
-    (hm_law : ∀ u ∈ G.neighborFinset v, HasLaw (m u) (multivariateGaussian 0 1) P)
+    (hm_law : ∀ u ∈ inNeighborFinset G v, HasLaw (m u) (multivariateGaussian 0 1) P)
     (hn_law : HasLaw n
       (multivariateGaussian 0 (net.σSq v • (1 : Matrix (Fin dHidden) (Fin dHidden) ℝ))) P)
     (hmn_indep : IndepFun
-      (fun ω ↦ ∑ u ∈ G.neighborFinset v,
+      (fun ω ↦ ∑ u ∈ inNeighborFinset G v,
         (‖net.g u v‖ * Real.sqrt (β u * net.P u)) • m u ω) n P)
-    (hβ : ∀ u ∈ G.neighborFinset v, 0 ≤ β u) (hK : 0 < K) :
+    (hβ : ∀ u ∈ inNeighborFinset G v, 0 ≤ β u) (hK : 0 < K) :
     TauCeti.covMatrix
       (P.map (fun ω ↦
         aircompTrainingAgg gnn net embed v hv C β x (fun u ↦ m u ω) (n ω) ⟨0, hK⟩)) =
@@ -836,17 +839,17 @@ theorem covMatrix_aircompTrainingAgg_first {Ω : Type*} [MeasurableSpace Ω] {P 
 theorem covMatrix_aircompTrainingAgg_first_eq_noiseVarDiv {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} (gnn : WirelessGNN G K dNode dEdge dHidden) (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) {C : ℝ} (hC : 0 < C) {β : V → ℝ}
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) {C : ℝ} (hC : 0 < C) {β : V → ℝ}
     (x : V → EuclideanSpace ℝ (Fin dNode))
     {m : V → Ω → EuclideanSpace ℝ (Fin dHidden)} {n : Ω → EuclideanSpace ℝ (Fin dHidden)}
     (hm_indep : iIndepFun m P)
-    (hm_law : ∀ u ∈ G.neighborFinset v, HasLaw (m u) (multivariateGaussian 0 1) P)
+    (hm_law : ∀ u ∈ inNeighborFinset G v, HasLaw (m u) (multivariateGaussian 0 1) P)
     (hn_law : HasLaw n
       (multivariateGaussian 0 (net.σSq v • (1 : Matrix (Fin dHidden) (Fin dHidden) ℝ))) P)
     (hmn_indep : IndepFun
-      (fun ω ↦ ∑ u ∈ G.neighborFinset v,
+      (fun ω ↦ ∑ u ∈ inNeighborFinset G v,
         (‖net.g u v‖ * Real.sqrt (β u * net.P u)) • m u ω) n P)
-    (hβ : ∀ u ∈ G.neighborFinset v, 0 ≤ β u) (hK : 0 < K) :
+    (hβ : ∀ u ∈ inNeighborFinset G v, 0 ≤ β u) (hK : 0 < K) :
     TauCeti.covMatrix
       (P.map (fun ω ↦
         aircompTrainingAgg gnn net embed v hv C β x (fun u ↦ m u ω) (n ω) ⟨0, hK⟩)) =
@@ -860,7 +863,7 @@ theorem covMatrix_aircompTrainingAgg_first_eq_noiseVarDiv {Ω : Type*} [Measurab
 theorem hasLaw_aircompTrainingAgg_succ {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (gnn : WirelessGNN G K dNode dEdge dHidden) (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) (C : ℝ) (β : V → ℝ)
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) (C : ℝ) (β : V → ℝ)
     (x : V → EuclideanSpace ℝ (Fin dNode))
     (m : V → Ω → EuclideanSpace ℝ (Fin dHidden)) {n : Ω → EuclideanSpace ℝ (Fin dHidden)}
     (hn_law : HasLaw n
@@ -899,7 +902,7 @@ theorem hasLaw_aircompTrainingAgg_succ {Ω : Type*} [MeasurableSpace Ω] {P : Me
 theorem integral_aircompTrainingAgg_succ {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (gnn : WirelessGNN G K dNode dEdge dHidden) (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) (C : ℝ) (β : V → ℝ)
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) (C : ℝ) (β : V → ℝ)
     (x : V → EuclideanSpace ℝ (Fin dNode))
     (m : V → Ω → EuclideanSpace ℝ (Fin dHidden)) {n : Ω → EuclideanSpace ℝ (Fin dHidden)}
     (hn_law : HasLaw n
@@ -914,7 +917,7 @@ theorem integral_aircompTrainingAgg_succ {Ω : Type*} [MeasurableSpace Ω] {P : 
 theorem covMatrix_aircompTrainingAgg_succ {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (gnn : WirelessGNN G K dNode dEdge dHidden) (net : WirelessNetwork G)
     (embed : EuclideanSpace ℝ (Fin dNode) → EuclideanSpace ℝ (Fin dHidden))
-    (v : V) (hv : (G.neighborFinset v).Nonempty) (C : ℝ) (β : V → ℝ)
+    (v : V) (hv : (inNeighborFinset G v).Nonempty) (C : ℝ) (β : V → ℝ)
     (x : V → EuclideanSpace ℝ (Fin dNode))
     (m : V → Ω → EuclideanSpace ℝ (Fin dHidden)) {n : Ω → EuclideanSpace ℝ (Fin dHidden)}
     (hn_law : HasLaw n
@@ -940,10 +943,12 @@ end TrainingForward
 section SumRateModel
 
 /-- Complete interference graph on `N` mutually interfering D2D pairs (`Fig. 5(b)`). -/
-abbrev d2dInterferenceGraph (N : ℕ) : SimpleGraph (Fin N) := ⊤
+abbrev d2dInterferenceGraph (N : ℕ) : Digraph (Fin N) :=
+  simpleGraphToDigraph (⊤ : SimpleGraph (Fin N))
 
-/-- Definitional equality `d2dInterferenceGraph N = ⊤`. -/
-lemma d2dInterferenceGraph_eq_top (N : ℕ) : d2dInterferenceGraph N = ⊤ := by rfl
+/-- Definitional equality `d2dInterferenceGraph N = simpleGraphToDigraph ⊤`. -/
+lemma d2dInterferenceGraph_eq_simpleGraphToDigraph (N : ℕ) :
+    d2dInterferenceGraph N = simpleGraphToDigraph (⊤ : SimpleGraph (Fin N)) := by rfl
 
 /-- Adjacency characterization in `d2dInterferenceGraph N`: distinct D2D pairs interfere. -/
 lemma d2dInterferenceGraph_adj_iff {N : ℕ} (i j : Fin N) :
@@ -951,20 +956,20 @@ lemma d2dInterferenceGraph_adj_iff {N : ℕ} (i j : Fin N) :
 
 /-- Nonemptiness of every neighborhood in `d2dInterferenceGraph N` whenever `2 ≤ N`. -/
 theorem d2dInterferenceGraph_neighborFinset_nonempty {N : ℕ} (hN : 2 ≤ N) (v : Fin N) :
-    ((d2dInterferenceGraph N).neighborFinset v).Nonempty := by
+    (inNeighborFinset (d2dInterferenceGraph N) v).Nonempty := by
   by_cases hv : v.1 = 0
   · refine ⟨⟨1, by omega⟩, ?_⟩
-    rw [SimpleGraph.mem_neighborFinset, d2dInterferenceGraph_adj_iff]
+    rw [mem_inNeighborFinset, d2dInterferenceGraph_adj_iff]
     intro heq
     have h0 := congrArg Fin.val heq
     dsimp at h0
     omega
   · refine ⟨⟨0, by omega⟩, ?_⟩
-    rw [SimpleGraph.mem_neighborFinset, d2dInterferenceGraph_adj_iff]
+    rw [mem_inNeighborFinset, d2dInterferenceGraph_adj_iff]
     intro heq
     have h0 := congrArg Fin.val heq
     dsimp at h0
-    exact hv h0
+    exact hv h0.symm
 
 /-- Signal-to-interference-plus-noise ratio `SINR_i` (`Section 7.1`, `main.tex:705`) for D2D
 receiver `i` with channel matrix `g j i` (transmitter `j` to receiver `i`), noise variances
@@ -988,7 +993,7 @@ theorem d2dSINR_nonneg {N : ℕ} (g : Fin N → Fin N → ℂ) {σSq p : Fin N �
     Finset.sum_nonneg fun j _ ↦ mul_nonneg (sq_nonneg _) (hp j)
   exact div_nonneg hnum (by linarith [hσ i])
 
-/-- Sum-rate objective `∑ i, log (1 + SINR_i)` (`(30)`, ). -/
+/-- Sum-rate objective `∑ i, log (1 + SINR_i)` (`Section 7.1`, `(30)`). -/
 def d2dSumRate {N : ℕ} (g : Fin N → Fin N → ℂ) (σSq p : Fin N → ℝ) : ℝ :=
   ∑ i : Fin N, Real.log (1 + d2dSINR g σSq p i)
 
@@ -1015,7 +1020,7 @@ theorem exists_intended_d2d_aircomp_network :
       (∀ v : Fin 3, net.εStar v = 1 / 2) ∧
       net.δ = 1 / 4 ∧
       0 < d2dSumRate net.g net.σSq (fun _ ↦ 1) ∧
-      ∀ (v : Fin 3) (hv : ((d2dInterferenceGraph 3).neighborFinset v).Nonempty),
+      ∀ (v : Fin 3) (hv : (inNeighborFinset (d2dInterferenceGraph 3) v).Nonempty),
         AircompFeasible net v (optimalAlignedAmp net v hv)
           (optimalAlpha net v hv) (optimalBeta net v hv) ∧
         PrivacyLimitedRegion net v hv (optimalAircompSNR net v hv) (net.εStar v) ∧
@@ -1055,7 +1060,7 @@ theorem exists_intended_d2d_aircomp_network :
       hσ := fun _ ↦ one_pos
       hε := fun _ ↦ by norm_num
       hδ_pos := by norm_num
-      hδ_lt := by norm_num }
+      hδ_le := by norm_num }
   let gnn : WirelessGNN (d2dInterferenceGraph 3) 2 2 2 2 :=
     { layers := fun _ ↦ ⟨fun h e ↦ h + e, fun h hhat ↦ h + hhat⟩
       edgeFeat := fun u v ↦ WithLp.toLp 2 ![‖g0 u v‖, ‖g0 v u‖]

@@ -345,7 +345,7 @@ theorem comp_heq_congr (O : Operad.{u}) {n : ℕ} (o : O.carrier n)
   subst hk
   have heq : q₁ = q₂ := funext fun i ↦ eq_of_heq (hq i)
   subst heq
-  rfl
+  exact HEq.refl (O.comp o q₁)
 
 private theorem cast_heq {α : ℕ → Type u} {a b : ℕ} (h : a = b) (x : α a) :
     HEq (h ▸ x) x := by

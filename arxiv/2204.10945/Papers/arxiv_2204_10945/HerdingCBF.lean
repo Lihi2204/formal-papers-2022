@@ -57,23 +57,23 @@ multi-zone compositionality from Section IV of Grover, Mohanty, Luo, Liu, and Sy
 * `Papers.arxiv_2204_10945.secondOrderCBF_and_multiZone_nonvacuity`: unconditional non-degenerate
   joint-hypothesis witness for the second-order CBF and multi-zone herding QP.
 * `Papers.arxiv_2204_10945.paper_eq_hdd_index_typo_counterexample`: explicit two-sheep,
-  one-dog counterexample refuting the printed index $\boldsymbol{f}_i$ in `\eqref{hdd}`.
+  one-dog counterexample refuting the printed index $\boldsymbol{f}_i$ in Eq. (14).
 
 ## Source correspondence
 
 * `root.tex`, Section IV,
-  equations `\eqref{hdot}`–`\eqref{dog_control}` (`root.tex:180-272`).
+  Eqs. (6)–(17) (`root.tex:180-272`).
 
 ## Formalization Notes
 
-In `root.tex:230-231` (equation `\eqref{hdd}`), the inner summation writes $\mathbb{J}_{ji}^S
-\boldsymbol{f}_i$ instead of $\mathbb{J}_{ji}^S \boldsymbol{f}_j$; equation `\eqref{herdingcon1}`
+In `root.tex:230-231` (Eq. (14)), the inner summation writes $\mathbb{J}_{ji}^S
+\boldsymbol{f}_i$ instead of $\mathbb{J}_{ji}^S \boldsymbol{f}_j$; Eq. (15)
 (`root.tex:249`) uses the exact chain-rule term $\sum_{j=1}^n \mathbb{J}_{ji}^S \boldsymbol{f}_j$,
 which is formalized in `zoneBarrierDDot` and separated from the printed formula by
 `paper_eq_hdd_index_typo_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10945
 
@@ -94,7 +94,7 @@ noncomputable def zoneBarrierDot {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2) 
 theorem zoneBarrierDot_def {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2) (i : Fin n)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2) :
     zoneBarrierDot kS kG kD rS xG xP i xS xD =
-      2 * ⟪xS i - xP, sheepField kS kG kD rS xG i xS xD⟫ := rfl
+      2 * ⟪xS i - xP, sheepField kS kG kD rS xG i xS xD⟫ := by rfl
 
 /-- Along any forward trajectory solving $\dot{\boldsymbol{x}}_{S_i} = \boldsymbol{f}_i$,
 the safety index $h_i(\boldsymbol{x}_{S_i}(t))$ has right derivative `zoneBarrierDot`. -/
@@ -120,9 +120,9 @@ noncomputable def auxZoneBarrier {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2) 
 theorem auxZoneBarrier_def {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2) (rP p₁ : ℝ)
     (i : Fin n) (xS : Fin n → Vec2) (xD : Fin m → Vec2) :
     auxZoneBarrier kS kG kD rS xG xP rP p₁ i xS xD =
-      zoneBarrierDot kS kG kD rS xG xP i xS xD + p₁ * zoneBarrier xP rP (xS i) := rfl
+      zoneBarrierDot kS kG kD rS xG xP i xS xD + p₁ * zoneBarrier xP rP (xS i) := by rfl
 
-/-- Initial pole condition on $p_1$ (equation `\eqref{eq:condition_on_p1}`): for $h_i(0) > 0$,
+/-- Initial pole condition on $p_1$ (Eq. (8), `root.tex:198`): for $h_i(0) > 0$,
 $p_1 > -\dot{h}_i(0) / h_i(0)$ holds iff $v_i(0) > 0$. -/
 theorem pole1_cond_iff {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2) (rP p₁ : ℝ) (i : Fin n)
     (xS₀ : Fin n → Vec2) (xD₀ : Fin m → Vec2) (hh₀ : 0 < zoneBarrier xP rP (xS₀ i)) :
@@ -151,9 +151,9 @@ theorem zoneBarrierDDot_def {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2) (i : 
         2 * ⟪xS i - xP,
           (∑ j : Fin n, (jacobianSheep kS kG kD rS j i xS xD).toEuclideanLin
             (sheepField kS kG kD rS xG j xS xD)) +
-          (∑ k : Fin m, (jacobianDog kD (xS i) (xD k)).toEuclideanLin (uD k))⟫ := rfl
+          (∑ k : Fin m, (jacobianDog kD (xS i) (xD k)).toEuclideanLin (uD k))⟫ := by rfl
 
-/-- Initial pole condition on $p_2$ (equation `\eqref{eq:condition_on_p2}`): for $v_i(0) > 0$,
+/-- Initial pole condition on $p_2$ (Eq. (11), `root.tex:213`): for $v_i(0) > 0$,
 $p_2 > -(\ddot{h}_i(0) + p_1 \dot{h}_i(0)) / v_i(0)$ holds iff
 $\ddot{h}_i(0) + (p_1 + p_2)\dot{h}_i(0) + p_1 p_2 h_i(0) > 0$. -/
 theorem pole2_cond_iff {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2) (rP p₁ p₂ : ℝ) (i : Fin n)
@@ -267,6 +267,11 @@ private lemma hasDerivWithinAt_sheepField_comp {n m : ℕ} (kS kG kD rS : ℝ) (
         (sheepField kS kG kD rS xG i (xS t) (xD t) - uD t k) (Ici 0) t :=
       (hxS i t ht).sub (hxD k t ht)
     have hd := (hasFDerivAt_invCubeForce kD hne).comp_hasDerivWithinAt t hdiff
+    have hfun : (fun s ↦ repulsionForce kD (xS s i) (xD s k)) =
+        (fun y ↦ (kD / ‖y‖ ^ 3) • y) ∘ fun s ↦ xS s i - xD s k := by
+      ext s
+      simp only [Function.comp_apply, repulsionForce_def]
+    rw [hfun]
     refine hd.congr_deriv ?_
     simp only [jacobianDog_def, FunLike.coe_smul, LinearMap.coe_toContinuousLinearMap',
       LinearMap.smul_apply, LinearMap.neg_apply, Pi.smul_apply, map_smul, neg_smul,
@@ -405,13 +410,13 @@ theorem secondOrderCBF_exp_lower_bound {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : 
     (fun s hs ↦ ((hh_deriv s hs).neg).mono (Ici_subset_Ici.mpr hs))
     (fun s hs ↦ by
       have hv_ge := hv_nonneg s hs
-      have hv_def : v s = zoneBarrierDot kS kG kD rS xG xP i (xS s) (xD s) + p₁ * h s := rfl
+      have hv_def : v s = zoneBarrierDot kS kG kD rS xG xP i (xS s) (xD s) + p₁ * h s := by rfl
       linarith)
     ht
   exact ⟨hv_nonneg t ht, by linarith [hnegh.1]⟩
 
 /-- **Protected-zone forward invariance under the second-order CBF**: if $R_p \ge 0$, every
-sheep starts in $\mathcal{P}^c$, $p_1 > -\dot{h}_i(0) / h_i(0)$ (eq. `\eqref{eq:condition_on_p1}`),
+sheep starts in $\mathcal{P}^c$, $p_1 > -\dot{h}_i(0) / h_i(0)$ (Eq. (8), `root.tex:198`),
 and $\ddot{h}_i + (p_1 + p_2)\dot{h}_i + p_1 p_2 h_i \ge 0$ for all $t \ge 0$, then
 $\boldsymbol{x}_{S_i}(t) \in \mathcal{P}^c$ for all $t \ge 0$ and all $i$. -/
 theorem secondOrderCBF_protectedZone_invariant {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
@@ -429,6 +434,7 @@ theorem secondOrderCBF_protectedZone_invariant {n m : ℕ} (kS kG kD rS : ℝ) (
         (p₁ + p₂) * zoneBarrierDot kS kG kD rS xG xP i (xS t) (xD t) +
         (p₁ * p₂) * zoneBarrier xP rP (xS t i)) :
     IsProtectedZoneInvariant xP rP xS := by
+  rw [isProtectedZoneInvariant_iff]
   intro hinit t ht i
   have hh₀ : 0 < zoneBarrier xP rP (xS 0 i) := (zoneBarrier_pos_iff hrP).mpr (hinit i)
   have hv₀ : 0 ≤ auxZoneBarrier kS kG kD rS xG xP rP p₁ i (xS 0) (xD 0) :=
@@ -441,7 +447,7 @@ theorem secondOrderCBF_protectedZone_invariant {n m : ℕ} (kS kG kD rS : ℝ) (
 
 /-- Left-hand side $A_i^H \boldsymbol{u}_D^{all} = \sum_{k=1}^m (\boldsymbol{x}_p -
 \boldsymbol{x}_{S_i})^T \mathbb{J}_{ki}^D \boldsymbol{u}_{D_k}$ of the affine herding
-constraint `\eqref{herdingcon1}`. -/
+constraint (Eq. (15), `root.tex:239-247`). -/
 noncomputable def herdingConstraintLHS {n m : ℕ} (kD : ℝ) (xP : Vec2) (i : Fin n)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2) (uD : DogVelSpace m) : ℝ :=
   ∑ k : Fin m, ⟪xP - xS i, (jacobianDog kD (xS i) (xD k)).toEuclideanLin (uD k)⟫
@@ -449,12 +455,12 @@ noncomputable def herdingConstraintLHS {n m : ℕ} (kD : ℝ) (xP : Vec2) (i : F
 theorem herdingConstraintLHS_def {n m : ℕ} (kD : ℝ) (xP : Vec2) (i : Fin n)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2) (uD : DogVelSpace m) :
     herdingConstraintLHS kD xP i xS xD uD =
-      ∑ k : Fin m, ⟪xP - xS i, (jacobianDog kD (xS i) (xD k)).toEuclideanLin (uD k)⟫ := rfl
+      ∑ k : Fin m, ⟪xP - xS i, (jacobianDog kD (xS i) (xD k)).toEuclideanLin (uD k)⟫ := by rfl
 
 /-- Right-hand side $b_i^H = \|\boldsymbol{f}_i\|^2 + (\boldsymbol{x}_{S_i} -
 \boldsymbol{x}_p)^T \sum_{j=1}^n \mathbb{J}_{ji}^S \boldsymbol{f}_j +
 \alpha(\boldsymbol{x}_{S_i} - \boldsymbol{x}_p)^T \boldsymbol{f}_i + \beta \frac{h_i}{2}$
-of the affine herding constraint `\eqref{herdingcon1}`. -/
+of the affine herding constraint (Eq. (15), `root.tex:239-251`). -/
 noncomputable def herdingConstraintRHS {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
     (rP α β : ℝ) (i : Fin n) (xS : Fin n → Vec2) (xD : Fin m → Vec2) : ℝ :=
   let fi := sheepField kS kG kD rS xG i xS xD
@@ -471,11 +477,11 @@ theorem herdingConstraintRHS_def {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
         ⟪xS i - xP, ∑ j : Fin n, (jacobianSheep kS kG kD rS j i xS xD).toEuclideanLin
           (sheepField kS kG kD rS xG j xS xD)⟫ +
         α * ⟪xS i - xP, sheepField kS kG kD rS xG i xS xD⟫ +
-        β * (zoneBarrier xP rP (xS i) / 2) := rfl
+        β * (zoneBarrier xP rP (xS i) / 2) := by rfl
 
 /-- Exact equivalence between the affine dog-velocity inequality $A_i^H \boldsymbol{u}_D^{all}
-\le b_i^H$ (`\eqref{herdingcon1}`) and the second-order CBF inequality
-$\ddot{h}_i + \alpha \dot{h}_i + \beta h_i \ge 0$ (`\eqref{timederivatives}`). -/
+\le b_i^H$ (Eq. (15), `root.tex:239-251`) and the second-order CBF inequality
+$\ddot{h}_i + \alpha \dot{h}_i + \beta h_i \ge 0$ (Eq. (12), `root.tex:219`). -/
 theorem herdingConstraint_iff_secondOrderCBF {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
     (rP α β : ℝ) (i : Fin n) (xS : Fin n → Vec2) (xD : Fin m → Vec2) (uD : DogVelSpace m) :
     herdingConstraintLHS kD xP i xS xD uD ≤
@@ -494,7 +500,7 @@ theorem herdingConstraint_iff_secondOrderCBF {n m : ℕ} (kS kG kD rS : ℝ) (xG
   constructor <;> intro h <;> linarith
 
 /-- Polyhedral feasible velocity set $\{\boldsymbol{u}_D^{all} \in \mathbb{R}^{2m} \mid
-\mathcal{A}^H \boldsymbol{u}_D^{all} \le \boldsymbol{b}^H\}$ (`\eqref{allherd}`) for
+\mathcal{A}^H \boldsymbol{u}_D^{all} \le \boldsymbol{b}^H\}$ (Eq. (16), `root.tex:253-264`) for
 defending a single protected zone $(\boldsymbol{x}_p, R_p)$ against all $n$ sheep. -/
 noncomputable def herdingFeasibleSet {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
     (rP α β : ℝ) (xS : Fin n → Vec2) (xD : Fin m → Vec2) : Set (DogVelSpace m) :=
@@ -507,14 +513,14 @@ theorem herdingFeasibleSet_def {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
     herdingFeasibleSet kS kG kD rS xG xP rP α β xS xD =
       {uD : DogVelSpace m | ∀ i : Fin n,
         herdingConstraintLHS kD xP i xS xD uD ≤
-          herdingConstraintRHS kS kG kD rS xG xP rP α β i xS xD} := rfl
+          herdingConstraintRHS kS kG kD rS xG xP rP α β i xS xD} := by rfl
 
 @[simp]
 theorem mem_herdingFeasibleSet_iff {n m : ℕ} {kS kG kD rS : ℝ} {xG xP : Vec2}
     {rP α β : ℝ} {xS : Fin n → Vec2} {xD : Fin m → Vec2} {uD : DogVelSpace m} :
     uD ∈ herdingFeasibleSet kS kG kD rS xG xP rP α β xS xD ↔
       ∀ i : Fin n, herdingConstraintLHS kD xP i xS xD uD ≤
-        herdingConstraintRHS kS kG kD rS xG xP rP α β i xS xD := Iff.rfl
+        herdingConstraintRHS kS kG kD rS xG xP rP α β i xS xD := by exact Iff.rfl
 
 /-- `herdingConstraintLHS` is an ℝ-linear functional on `DogVelSpace m`. -/
 noncomputable def herdingConstraintLinearMap {n m : ℕ} (kD : ℝ) (xP : Vec2) (i : Fin n)
@@ -529,7 +535,7 @@ noncomputable def herdingConstraintLinearMap {n m : ℕ} (kD : ℝ) (xP : Vec2) 
 
 theorem herdingConstraintLinearMap_apply {n m : ℕ} (kD : ℝ) (xP : Vec2) (i : Fin n)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2) (uD : DogVelSpace m) :
-    herdingConstraintLinearMap kD xP i xS xD uD = herdingConstraintLHS kD xP i xS xD uD := rfl
+    herdingConstraintLinearMap kD xP i xS xD uD = herdingConstraintLHS kD xP i xS xD uD := by rfl
 
 /-- The herding feasible velocity set `herdingFeasibleSet` is closed in `DogVelSpace m`. -/
 theorem isClosed_herdingFeasibleSet {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
@@ -617,9 +623,9 @@ theorem existsUnique_minNorm_of_isClosed_convex {H : Type*} [NormedAddCommGroup 
   exact sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm
     (le_of_sq_le_sq (by simpa using hsq_zero) le_rfl) (norm_nonneg _)))
 
-/-- **Existence and uniqueness of the minimum-norm herding QP controller** (`\eqref{dog_control}`):
-whenever `herdingFeasibleSet` is nonempty, there exists a unique velocity vector
-$\boldsymbol{u}_D^{*all}$ minimizing $\|\boldsymbol{u}_D^{all}\|^2$. -/
+/-- **Existence and uniqueness of the minimum-norm herding QP controller** (Eq. (17),
+`root.tex:266-270`): whenever `herdingFeasibleSet` is nonempty, there exists a unique velocity
+vector $\boldsymbol{u}_D^{*all}$ minimizing $\|\boldsymbol{u}_D^{all}\|^2$. -/
 theorem existsUnique_minNorm_herdingControl {n m : ℕ} (kS kG kD rS : ℝ) (xG xP : Vec2)
     (rP α β : ℝ) (xS : Fin n → Vec2) (xD : Fin m → Vec2)
     (hne : (herdingFeasibleSet kS kG kD rS xG xP rP α β xS xD).Nonempty) :
@@ -631,24 +637,25 @@ theorem existsUnique_minNorm_herdingControl {n m : ℕ} (kS kG kD rS : ℝ) (xG 
     (convex_herdingFeasibleSet kS kG kD rS xG xP rP α β xS xD)
 
 /-- Composed feasible velocity set for simultaneously defending $L$ circular protected zones
-$(\boldsymbol{x}_{p,\ell}, R_{p,\ell})_{\ell \in \mathrm{Fin}\, L}$ (`root.tex:272`). -/
+$(\boldsymbol{x}_{p,\ell}, R_{p,\ell})_{\ell \in \mathrm{Fin}\, L}$ with zone-indexed
+CBF parameters $(\alpha_\ell, \beta_\ell)_{\ell \in \mathrm{Fin}\, L}$ (`root.tex:272`). -/
 noncomputable def multiZoneHerdingFeasibleSet {L n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2)
-    (xP : Fin L → Vec2) (rP : Fin L → ℝ) (α β : ℝ)
+    (xP : Fin L → Vec2) (rP α β : Fin L → ℝ)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2) : Set (DogVelSpace m) :=
-  ⋂ l : Fin L, herdingFeasibleSet kS kG kD rS xG (xP l) (rP l) α β xS xD
+  ⋂ l : Fin L, herdingFeasibleSet kS kG kD rS xG (xP l) (rP l) (α l) (β l) xS xD
 
 theorem multiZoneHerdingFeasibleSet_def {L n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2)
-    (xP : Fin L → Vec2) (rP : Fin L → ℝ) (α β : ℝ)
+    (xP : Fin L → Vec2) (rP α β : Fin L → ℝ)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2) :
     multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP α β xS xD =
-      ⋂ l : Fin L, herdingFeasibleSet kS kG kD rS xG (xP l) (rP l) α β xS xD := rfl
+      ⋂ l : Fin L, herdingFeasibleSet kS kG kD rS xG (xP l) (rP l) (α l) (β l) xS xD := by rfl
 
 /-- **Multi-zone compositionality** (`root.tex:272`): any dog velocity controller remaining in
-`multiZoneHerdingFeasibleSet` with $\alpha = p_1 + p_2$ and $\beta = p_1 p_2$ simultaneously
-guarantees forward invariance of $\mathcal{P}_\ell^c$ for all $\ell \in \mathrm{Fin}\, L$ and
-all $n$ sheep. -/
+`multiZoneHerdingFeasibleSet` with zone-indexed parameters $\alpha_\ell = p_{1,\ell} + p_{2,\ell}$
+and $\beta_\ell = p_{1,\ell} p_{2,\ell}$ simultaneously guarantees forward invariance of
+$\mathcal{P}_\ell^c$ for all $\ell \in \mathrm{Fin}\, L$ and all $n$ sheep. -/
 theorem multiZone_herding_invariant {L n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2)
-    (xP : Fin L → Vec2) (rP : Fin L → ℝ) (p₁ p₂ : ℝ) (hrP : ∀ l : Fin L, 0 ≤ rP l)
+    (xP : Fin L → Vec2) (rP p₁ p₂ : Fin L → ℝ) (hrP : ∀ l : Fin L, 0 ≤ rP l)
     {xS : ℝ → Fin n → Vec2} {xD : ℝ → Fin m → Vec2} {uD : ℝ → DogVelSpace m}
     (hxS : ∀ j, ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt (fun s ↦ xS s j)
       (sheepField kS kG kD rS xG j (xS t) (xD t)) (Ici 0) t)
@@ -657,19 +664,20 @@ theorem multiZone_herding_invariant {L n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2
     (hSD : ∀ t ∈ Ici (0 : ℝ), ∀ j : Fin n, ∀ k : Fin m, xS t j ≠ xD t k)
     (hp₁ : ∀ l : Fin L, ∀ i : Fin n,
       -zoneBarrierDot kS kG kD rS xG (xP l) i (xS 0) (xD 0) /
-        zoneBarrier (xP l) (rP l) (xS 0 i) < p₁)
+        zoneBarrier (xP l) (rP l) (xS 0 i) < p₁ l)
     (hfeas : ∀ t ∈ Ici (0 : ℝ),
-      uD t ∈ multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP (p₁ + p₂) (p₁ * p₂) (xS t) (xD t)) :
+      uD t ∈ multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP
+        (fun l ↦ p₁ l + p₂ l) (fun l ↦ p₁ l * p₂ l) (xS t) (xD t)) :
     ∀ l : Fin L, IsProtectedZoneInvariant (xP l) (rP l) xS := by
   intro l
-  refine secondOrderCBF_protectedZone_invariant kS kG kD rS xG (xP l) (rP l) p₁ p₂
+  refine secondOrderCBF_protectedZone_invariant kS kG kD rS xG (xP l) (rP l) (p₁ l) (p₂ l)
     (hrP l) hxS hxD hSS hSD (hp₁ l) ?_
   intro t ht i
-  have hmem : uD t ∈ herdingFeasibleSet kS kG kD rS xG (xP l) (rP l) (p₁ + p₂) (p₁ * p₂)
-      (xS t) (xD t) :=
+  have hmem : uD t ∈ herdingFeasibleSet kS kG kD rS xG (xP l) (rP l) (p₁ l + p₂ l)
+      (p₁ l * p₂ l) (xS t) (xD t) :=
     mem_iInter.mp (hfeas t ht) l
   exact (herdingConstraint_iff_secondOrderCBF kS kG kD rS xG (xP l) (rP l)
-    (p₁ + p₂) (p₁ * p₂) i (xS t) (xD t) (uD t)).mp (mem_herdingFeasibleSet_iff.mp hmem i)
+    (p₁ l + p₂ l) (p₁ l * p₂ l) i (xS t) (xD t) (uD t)).mp (mem_herdingFeasibleSet_iff.mp hmem i)
 
 /-- Boundary-inclusive forward non-negativity of the safety index (`root.tex:183`): if
 $h_i(0) \ge 0$, $v_i(0) \ge 0$, and $\ddot{h}_i + (p_1 + p_2)\dot{h}_i + p_1 p_2 h_i \ge 0$ along
@@ -698,26 +706,28 @@ theorem secondOrderCBF_zoneBarrier_nonneg {n m : ℕ} (kS kG kD rS : ℝ) (xG xP
 /-- The multi-zone herding feasible velocity set `multiZoneHerdingFeasibleSet` is closed in
 `DogVelSpace m`. -/
 theorem isClosed_multiZoneHerdingFeasibleSet {L n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2)
-    (xP : Fin L → Vec2) (rP : Fin L → ℝ) (α β : ℝ)
+    (xP : Fin L → Vec2) (rP α β : Fin L → ℝ)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2) :
     IsClosed (multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP α β xS xD) := by
   rw [multiZoneHerdingFeasibleSet_def]
-  exact isClosed_iInter fun l ↦ isClosed_herdingFeasibleSet kS kG kD rS xG (xP l) (rP l) α β xS xD
+  exact isClosed_iInter fun l ↦
+    isClosed_herdingFeasibleSet kS kG kD rS xG (xP l) (rP l) (α l) (β l) xS xD
 
 /-- The multi-zone herding feasible velocity set `multiZoneHerdingFeasibleSet` is convex in
 `DogVelSpace m`. -/
 theorem convex_multiZoneHerdingFeasibleSet {L n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2)
-    (xP : Fin L → Vec2) (rP : Fin L → ℝ) (α β : ℝ)
+    (xP : Fin L → Vec2) (rP α β : Fin L → ℝ)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2) :
     Convex ℝ (multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP α β xS xD) := by
   rw [multiZoneHerdingFeasibleSet_def]
-  exact convex_iInter fun l ↦ convex_herdingFeasibleSet kS kG kD rS xG (xP l) (rP l) α β xS xD
+  exact convex_iInter fun l ↦
+    convex_herdingFeasibleSet kS kG kD rS xG (xP l) (rP l) (α l) (β l) xS xD
 
 /-- **Existence and uniqueness of the minimum-norm multi-zone herding QP controller**
 (`root.tex:272`): whenever `multiZoneHerdingFeasibleSet` is nonempty, there exists a unique
 velocity vector $\boldsymbol{u}_D^{*all}$ minimizing $\|\boldsymbol{u}_D^{all}\|^2$. -/
 theorem existsUnique_minNorm_multiZoneHerdingControl {L n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2)
-    (xP : Fin L → Vec2) (rP : Fin L → ℝ) (α β : ℝ)
+    (xP : Fin L → Vec2) (rP α β : Fin L → ℝ)
     (xS : Fin n → Vec2) (xD : Fin m → Vec2)
     (hne : (multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP α β xS xD).Nonempty) :
     ∃! uStar : DogVelSpace m,
@@ -784,11 +794,11 @@ private lemma toEuclideanLin_one_apply (w : Vec2) :
     simp
 
 /-- Concrete counterexample documenting the typographical index $\boldsymbol{f}_i$ in
-`root.tex:230-231` (`\eqref{hdd}`): for $n = 2$ sheep at $\boldsymbol{x}_{S_0} = (2, 0)$ and
+`root.tex:230-231` (Eq. (14)): for $n = 2$ sheep at $\boldsymbol{x}_{S_0} = (2, 0)$ and
 $\boldsymbol{x}_{S_1} = (4, 0)$, $m = 1$ dog at $\boldsymbol{x}_{D_0} = (1, 0)$ with
 $\boldsymbol{u}_D = \boldsymbol{0}$, $k_S = k_G = k_D = r_S = R_p = 1$, and
 $\boldsymbol{x}_G = \boldsymbol{x}_p = (0, 0)$, all non-collision and protected-zone
-conditions hold, yet `zoneBarrierDDot` differs from the printed `\eqref{hdd}` sum by
+conditions hold, yet `zoneBarrierDDot` differs from the printed Eq. (14) sum by
 $2\langle \boldsymbol{x}_{S_0} - \boldsymbol{x}_p, \mathbb{J}_{10}^S (\boldsymbol{f}_1 -
 \boldsymbol{f}_0)\rangle = -575/18 \neq 0$. -/
 theorem paper_eq_hdd_index_typo_counterexample :
@@ -867,7 +877,8 @@ theorem paper_eq_hdd_index_typo_counterexample :
 /-- Unconditional non-degenerate joint-hypothesis witness for
 `secondOrderCBF_protectedZone_invariant` and `multiZone_herding_invariant` (`root.tex:272`):
 exhibits $L = 2$ protected zones, $n = 2$ sheep, $m = 2$ dogs, strictly positive gains
-$(k_S, k_G, k_D, r_S, p_1, p_2) = (64, 1, 1854, 1, 1, 1)$, and a stationary equilibrium
+$(k_S, k_G, k_D, r_S) = (64, 1, 1854, 1)$, distinct zone-indexed poles
+$(p_{1,0}, p_{2,0}) = (1, 1)$ and $(p_{1,1}, p_{2,1}) = (2, 3)$, and a stationary equilibrium
 configuration satisfying all hypotheses of `multiZone_herding_invariant`, initial safe-exterior
 membership, nonemptiness of `multiZoneHerdingFeasibleSet` (witnessed by $\boldsymbol{0}$), and
 simultaneous forward invariance of both protected zones. -/
@@ -876,8 +887,8 @@ theorem secondOrderCBF_and_multiZone_nonvacuity :
     let kG : ℝ := 1
     let kD : ℝ := 1854
     let rS : ℝ := 1
-    let p₁ : ℝ := 1
-    let p₂ : ℝ := 1
+    let p₁ : Fin 2 → ℝ := ![1, 2]
+    let p₂ : Fin 2 → ℝ := ![1, 3]
     let xG : Vec2 := 0
     let xP : Fin 2 → Vec2 := ![0, WithLp.toLp 2 ![0, 5]]
     let rP : Fin 2 → ℝ := ![1, 1]
@@ -892,11 +903,13 @@ theorem secondOrderCBF_and_multiZone_nonvacuity :
       (∀ t ∈ Ici (0 : ℝ), ∀ j : Fin 2, ∀ k : Fin 2, xS t j ≠ xD t k) ∧
       (∀ l : Fin 2, ∀ i : Fin 2,
         -zoneBarrierDot kS kG kD rS xG (xP l) i (xS 0) (xD 0) /
-          zoneBarrier (xP l) (rP l) (xS 0 i) < p₁) ∧
+          zoneBarrier (xP l) (rP l) (xS 0 i) < p₁ l) ∧
       (∀ t ∈ Ici (0 : ℝ), uD t ∈
-        multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP (p₁ + p₂) (p₁ * p₂) (xS t) (xD t))) ∧
+        multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP
+          (fun l ↦ p₁ l + p₂ l) (fun l ↦ p₁ l * p₂ l) (xS t) (xD t))) ∧
     (∀ l : Fin 2, ∀ i : Fin 2, xS 0 i ∈ protectedZoneCompl (xP l) (rP l)) ∧
-    (multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP (p₁ + p₂) (p₁ * p₂) (xS 0) (xD 0)).Nonempty ∧
+    (multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP
+      (fun l ↦ p₁ l + p₂ l) (fun l ↦ p₁ l * p₂ l) (xS 0) (xD 0)).Nonempty ∧
     (∀ l : Fin 2, IsProtectedZoneInvariant (xP l) (rP l) xS) := by
   intro kS kG kD rS p₁ p₂ xG xP rP xS xD uD
   have hxG0 : xG = WithLp.toLp 2 ![0, 0] := vec2_zero
@@ -942,11 +955,12 @@ theorem secondOrderCBF_and_multiZone_nonvacuity :
     fun l i ↦ (zoneBarrier_pos_iff (hrP l)).mp (hzone_pos 0 l i)
   have hp₁ : ∀ l : Fin 2, ∀ i : Fin 2,
       -zoneBarrierDot kS kG kD rS xG (xP l) i (xS 0) (xD 0) /
-        zoneBarrier (xP l) (rP l) (xS 0 i) < p₁ := fun l i ↦ by
+        zoneBarrier (xP l) (rP l) (xS 0 i) < p₁ l := fun l i ↦ by
     rw [zoneBarrierDot_def, hsheep_zero 0 i, inner_zero_right, mul_zero, neg_zero, zero_div]
-    norm_num [p₁]
+    fin_cases l <;> norm_num [p₁]
   have hzero_mem : ∀ t : ℝ, (0 : DogVelSpace 2) ∈
-      multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP (p₁ + p₂) (p₁ * p₂) (xS t) (xD t) := by
+      multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP
+        (fun l ↦ p₁ l + p₂ l) (fun l ↦ p₁ l * p₂ l) (xS t) (xD t) := by
     intro t
     rw [multiZoneHerdingFeasibleSet_def, mem_iInter]
     intro l
@@ -954,13 +968,16 @@ theorem secondOrderCBF_and_multiZone_nonvacuity :
     intro i
     have hlhs : herdingConstraintLHS kD (xP l) i (xS t) (xD t) 0 = 0 := by
       simp [herdingConstraintLHS_def]
-    have hrhs : herdingConstraintRHS kS kG kD rS xG (xP l) (rP l) (p₁ + p₂) (p₁ * p₂) i
-        (xS t) (xD t) = zoneBarrier (xP l) (rP l) (xS t i) / 2 := by
-      simp [herdingConstraintRHS_def, hsheep_zero t, p₁, p₂]
+    have hrhs : herdingConstraintRHS kS kG kD rS xG (xP l) (rP l) (p₁ l + p₂ l) (p₁ l * p₂ l) i
+        (xS t) (xD t) = (p₁ l * p₂ l) * (zoneBarrier (xP l) (rP l) (xS t i) / 2) := by
+      simp [herdingConstraintRHS_def, hsheep_zero t]
+    have hprod_pos : 0 ≤ p₁ l * p₂ l := by
+      fin_cases l <;> norm_num [p₁, p₂]
     rw [hlhs, hrhs]
-    linarith [hzone_pos t l i]
+    exact mul_nonneg hprod_pos (div_nonneg (hzone_pos t l i).le (by norm_num))
   have hfeas : ∀ t ∈ Ici (0 : ℝ), uD t ∈
-      multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP (p₁ + p₂) (p₁ * p₂) (xS t) (xD t) :=
+      multiZoneHerdingFeasibleSet kS kG kD rS xG xP rP
+        (fun l ↦ p₁ l + p₂ l) (fun l ↦ p₁ l * p₂ l) (xS t) (xD t) :=
     fun t _ ↦ hzero_mem t
   exact ⟨⟨hrP, hxS, hxD, hSS, hSD, hp₁, hfeas⟩, hinit_compl, ⟨0, hzero_mem 0⟩,
     multiZone_herding_invariant kS kG kD rS xG xP rP p₁ p₂ hrP hxS hxD hSS hSD hp₁ hfeas⟩

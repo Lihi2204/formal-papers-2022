@@ -18,42 +18,40 @@ import Mathlib.Tactic.Linarith
 /-!
 # Solution Count Lower Bounds for Binary Constant Weight Codes
 
-Formalization of Section III-C-2 (`\label{THM:LOWER_BOUNDS_SOLUTION}`) and Appendix A of
+Formalization of Section III-C-2 (Theorem 4) and Appendix A of
 Kein Yukiyoshi and Naoki Ishikawa, *Quantum Search Algorithm for Binary Constant Weight Codes*
 (`arXiv:2211.04637v1`), with repairs and counterexamples for the $w = d$ boundary case:
 
 1. **Canonical first codeword and solution code set**:
-   - `Papers.«arxiv-2211.04637».canonicalFirstCodeword`,
-     `Papers.«arxiv-2211.04637».solutionCodeSet`, `Papers.«arxiv-2211.04637».solutionCount`.
+   - `Papers.arxiv_2211_04637.canonicalFirstCodeword`,
+     `Papers.arxiv_2211_04637.solutionCodeSet`, `Papers.arxiv_2211_04637.solutionCount`.
 2. **Column density and prefix/suffix structure (Lemmas 1–4 and Corollary 1)**:
-   - `Papers.«arxiv-2211.04637».col_exists_one_of_maxCard_lt` (Lemma 1),
-     `Papers.«arxiv-2211.04637».two_le_col_ones_of_maxCard_lt_sub` (Lemma 2),
-     `Papers.«arxiv-2211.04637».prefix_ones_le_of_mem_code` (Lemma 3),
-     `Papers.«arxiv-2211.04637».suffix_ones_ge_of_mem_code` (Corollary 1),
-     `Papers.«arxiv-2211.04637».eq_of_suffix_eq_of_lt` (repaired Lemma 4).
+   - `Papers.arxiv_2211_04637.col_exists_one_of_maxCard_lt` (Lemma 1),
+     `Papers.arxiv_2211_04637.two_le_col_ones_of_maxCard_lt_sub` (Lemma 2),
+     `Papers.arxiv_2211_04637.prefix_ones_le_of_mem_code` (Lemma 3),
+     `Papers.arxiv_2211_04637.suffix_ones_ge_of_mem_code` (Corollary 1),
+     `Papers.arxiv_2211_04637.eq_of_suffix_eq_of_lt` (repaired Lemma 4).
 3. **Solution count lower bounds (repaired Lemma 5 and Theorem 4) and $w = d$ counterexamples**:
-   - `Papers.«arxiv-2211.04637».factorial_le_solutionCount_of_sub_eq_one` (repaired Lemma 5),
-     `Papers.«arxiv-2211.04637».solutionCountLowerBound_le_solutionCount` (repaired Theorem 4),
-     `Papers.«arxiv-2211.04637».erratum_lemma4_and_thm4_branch1_counterexample`,
-     `Papers.«arxiv-2211.04637».erratum_thm4_branch2_counterexample`.
+   - `Papers.arxiv_2211_04637.factorial_le_solutionCount_of_sub_eq_one` (repaired Lemma 5),
+     `Papers.arxiv_2211_04637.solutionCountLowerBound_le_solutionCount` (repaired Theorem 4),
+     `Papers.arxiv_2211_04637.erratum_lemma4_and_thm4_branch1_counterexample`,
+     `Papers.arxiv_2211_04637.erratum_thm4_branch2_counterexample`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.04637v1`):
-  - Section III-C-2 (`\label{THM:LOWER_BOUNDS_SOLUTION}`, eq. `(50)` / `\label{eq:tlower}`):
+  - Section III-C-2 (Theorem 4, eq. `(50)`):
     `solutionCountLowerBound`, `solutionCountLowerBound_le_solutionCount`.
-  - Appendix A (Lemmas 1–5 / `\label{lem:two_1}`, `\label{lem:lowerbound_of_1}`,
-    `\label{lem:unexist}`, `\label{lem:special_case}`, Corollary 1 / `\label{cor:upperbound_of_1}`,
-    eqs. `(64)`–`(65)`): `col_exists_one_of_maxCard_lt`, `two_le_col_ones_of_maxCard_lt_sub`,
+  - Appendix A (Lemmas 1–5, Corollary 1, eqs. `(64)`–`(65)`):
+    `col_exists_one_of_maxCard_lt`, `two_le_col_ones_of_maxCard_lt_sub`,
     `prefix_ones_le_of_mem_code`, `suffix_ones_ge_of_mem_code`, `eq_of_suffix_eq_of_lt`,
     `factorial_le_solutionCount_of_sub_eq_one`, `erratum_lemma4_and_thm4_branch1_counterexample`,
     `erratum_thm4_branch2_counterexample`.
 
 ## Formalization notes
 
-- In `main.tex` (`arXiv:2211.04637v1`), Appendix A Lemma 4
-  (`\label{lem:unexist}`) and Section III-C-2 / Appendix A Theorem 4
-  (`\label{THM:LOWER_BOUNDS_SOLUTION}`, eq. `(50)`) assume $w \le d$ instead of $w < d$. When
+- In `main.tex` (`arXiv:2211.04637v1`), Appendix A Lemma 4 and Section III-C-2 / Appendix A
+  Theorem 4 (eq. `(50)`) assume $w \le d$ instead of $w < d$. When
   $w = d$ with $d$ even, distinct codewords other than $\mathbf{p}_0$ can share their last
   $n - w$ coordinates, falsifying both suffix uniqueness and the solution-count lower bound
   (`erratum_lemma4_and_thm4_branch1_counterexample` at $(4, 2, 6, 2)$ and
@@ -61,7 +59,7 @@ Kein Yukiyoshi and Naoki Ishikawa, *Quantum Search Algorithm for Binary Constant
   (`eq_of_suffix_eq_of_lt` and `solutionCountLowerBound_le_solutionCount`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_04637
 
@@ -76,11 +74,11 @@ $\mathbf{P}(n, w)$, having `1` in the first `w` coordinates and `0` in the remai
 def canonicalFirstCodeword (n w : ℕ) : Fin n → ZMod 2 := fun i ↦ if i.val < w then 1 else 0
 
 lemma canonicalFirstCodeword_def (n w : ℕ) :
-    canonicalFirstCodeword n w = fun i ↦ if i.val < w then 1 else 0 := rfl
+    canonicalFirstCodeword n w = fun i ↦ if i.val < w then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma canonicalFirstCodeword_apply (n w : ℕ) (i : Fin n) :
-    canonicalFirstCodeword n w i = if i.val < w then 1 else 0 := rfl
+    canonicalFirstCodeword n w i = if i.val < w then 1 else 0 := by rfl
 
 /-- Identification of `canonicalFirstCodeword n w` with the first row of $\mathbf{P}(n, w)$. -/
 theorem canonicalFirstCodeword_eq_combRow_zero (n w : ℕ) (hwn : w ≤ n) :
@@ -107,7 +105,7 @@ lemma solutionCodeSet_def (n w M d : ℕ)
   classical unfold solutionCodeSet; congr!
 
 /-- Membership characterization for `solutionCodeSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_solutionCodeSet {n w M d : ℕ} {C : Finset (Fin n → ZMod 2)} :
     C ∈ solutionCodeSet n w M d ↔
       IsConstantWeightCode n w M d C ∧ canonicalFirstCodeword n w ∈ C := by
@@ -118,11 +116,11 @@ contain `canonicalFirstCodeword n w`. -/
 noncomputable def solutionCount (n w M d : ℕ) : ℕ := (solutionCodeSet n w M d).card
 
 lemma solutionCount_def (n w M d : ℕ) :
-    solutionCount n w M d = (solutionCodeSet n w M d).card := rfl
+    solutionCount n w M d = (solutionCodeSet n w M d).card := by rfl
 
 @[simp, grind =]
 lemma solutionCount_eq_card (n w M d : ℕ) :
-    solutionCount n w M d = (solutionCodeSet n w M d).card := rfl
+    solutionCount n w M d = (solutionCodeSet n w M d).card := by rfl
 
 end SolutionSetDefs
 
@@ -530,7 +528,7 @@ lemma solutionCountLowerBound_def (w d : ℕ) :
       if w - (d + 1) / 2 = 1 then Nat.factorial w
       else if h : 2 ≤ w - (d + 1) / 2 then
         (Finset.Icc 2 (w - (d + 1) / 2)).inf' (Finset.nonempty_Icc.mpr h) (fun i ↦ Nat.choose w i)
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =]
 lemma solutionCountLowerBound_of_sub_eq_one {w d : ℕ} (h : w - (d + 1) / 2 = 1) :

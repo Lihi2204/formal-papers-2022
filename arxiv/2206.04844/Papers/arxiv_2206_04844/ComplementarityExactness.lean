@@ -11,7 +11,9 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2206_04844.FullExactPenalty
+public import Papers.arxiv_2206_04844.GeneralExactPenalty
+public import Papers.arxiv_2206_04844.PolyhedralProducts
+import Papers.arxiv_2206_04844.FullExactPenalty
 
 /-!
 # Exact $\ell_1$ Penalty Theory for MPGCCs
@@ -74,28 +76,27 @@ extension.
 
 ## Source correspondence
 
-Source: `L1EP-submit.tex` (`arXiv:2206.04844`):
-- , , ,
-  : `mpgccOmega`, `compPenalty`, `compPenalty_finTwo`,
-  `compPenalty_finThree`, `mpgccFeasibleSet`, `mpgccOptSet`, `mpgccPenaltyOptSet`,
-  `mpgccExtremeOptSet`, `mpgccExtremePenaltyOptSet`, `mpgccExactThreshold`.
-- : `isCompact_mpgccOmega_of_isCompact`.
-- : `mpgcc_penaltyOptSet_nonempty`, `mpgcc_extreme_optimal`.
-- : `mpgcc_partial_exact_penalty_of_threshold_le`,
+Source: `L1EP-submit.tex` (`arXiv:2206.04844v1`):
+- Section 1 (Eq. (1.4), Eq. (P), Eq. (P$_\beta$)), Section 1.3 (`L1EP-submit.tex:133–181, 208`):
+  `mpgccOmega`, `compPenalty`, `compPenalty_finTwo`, `compPenalty_finThree`,
+  `mpgccFeasibleSet`, `mpgccOptSet`, `mpgccPenaltyOptSet`, `mpgccExtremeOptSet`,
+  `mpgccExtremePenaltyOptSet`, `mpgccExactThreshold`.
+- Assumption 1 (`L1EP-submit.tex:321–323`): `isCompact_mpgccOmega_of_isCompact`.
+- Lemma 1 (`L1EP-submit.tex:329–345`): `mpgcc_penaltyOptSet_nonempty`, `mpgcc_extreme_optimal`.
+- Theorem 2 (`L1EP-submit.tex:349–368`): `mpgcc_partial_exact_penalty_of_threshold_le`,
   `mpgcc_partial_exact_penalty`, `mpgcc_extremeOptSet_eq_extremePenaltyOptSet`.
-- : `mpgcc_atMostOne_not_extreme`,
+- Lemma 2 (`L1EP-submit.tex:372–382`): `mpgcc_atMostOne_not_extreme`,
   `mpgcc_one_not_extreme_of_partial`, `mpgcc_one_not_extreme`.
-- : `mpgcc_exact_penalty_of_partial`,
+- Theorem 3 (`L1EP-submit.tex:386–401`): `mpgcc_exact_penalty_of_partial`,
   `mpgcc_exact_penalty_of_threshold_le`, `mpgcc_exact_penalty`.
-- , ,  (LPCC
-  coverage and general multi-affine extension): `lpcc_exact_penalty`,
-  `conclusions_multiaffine_exact_penalty`.
+- Section 1 (Eq. (1.1), `L1EP-submit.tex:109, 196, 202`), Section 4
+  (`L1EP-submit.tex:405, 409–415`) (LPCC coverage and general multi-affine extension):
+  `lpcc_exact_penalty`, `conclusions_multiaffine_exact_penalty`.
 
 ## Formalization notes
 
-- In , , and
-   (`L1EP-submit.tex`, `arXiv:2206.04844`), the proof selects a
-  feasible point to bound the penalty threshold while  states only
+- In Theorem 2, Lemma 2, and Theorem 3 (`L1EP-submit.tex`, `arXiv:2206.04844v1`), the proof
+  selects a feasible point to bound the penalty threshold while Assumption 1 states only
   nonemptiness and compactness of $\Omega$; accordingly,
   `mpgcc_partial_exact_penalty_of_threshold_le`, `mpgcc_partial_exact_penalty`,
   `mpgcc_extremeOptSet_eq_extremePenaltyOptSet`, `mpgcc_atMostOne_not_extreme`,
@@ -103,14 +104,14 @@ Source: `L1EP-submit.tex` (`arXiv:2206.04844`):
   include `(mpgccFeasibleSet Ω).Nonempty` explicitly, while `mpgcc_one_not_extreme_of_partial`
   and `mpgcc_exact_penalty_of_partial` isolate the face-induction step directly from the
   partial-exactness inclusions without a separate feasibility assumption.
-- In  (`L1EP-submit.tex`, `arXiv:2206.04844`), the multi-constraint
+- In Section 4 (`L1EP-submit.tex:409–415`, `arXiv:2206.04844v1`), the multi-constraint
   extension indexes the equality constraints as $j = 1, \ldots, p$ in place of $q$ and leaves
   domain nonemptiness, compactness, and feasibility implicit;
   `conclusions_multiaffine_exact_penalty` indexes the constraints by `Fin q` and states all
   hypotheses explicitly.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_04844
 
@@ -124,6 +125,7 @@ section ProblemDefinitions
 
 /-- Product domain $\Omega = \prod_{i=1}^n \Omega_i^+$ of `(P_\beta)`, where
 $\Omega_i^+ = \Omega_i \cap \mathbb{R}^m_+$. -/
+@[expose, nolint defsWithUnderscore]
 def mpgccOmega {n m : ℕ} (Ω : Fin n → Set (EuclideanSpace ℝ (Fin m))) :
     Set (PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin m))) :=
   productSet (fun i ↦ nonnegSlice (Ω i))
@@ -151,6 +153,7 @@ theorem isCompact_mpgccOmega_of_isCompact {n m : ℕ}
 
 /-- The $\ell_1$ complementarity penalty term
 $p(\mathbf{z}) = \sum_{i=1}^n \sum_{j > i} \langle \mathbf{x}_i, \mathbf{x}_j \rangle$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def compPenalty {n m : ℕ}
     (z : PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin m))) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin n with i < j, ⟪z i, z j⟫_ℝ
@@ -223,6 +226,7 @@ theorem compPenalty_eq_zero_iff {n m : ℕ}
       hzero i j (Finset.mem_filter.mp hj).2.ne
 
 /-- Feasible region $\mathcal{F}$ of the MPGCC `(P)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpgccFeasibleSet {n m : ℕ} (Ω : Fin n → Set (EuclideanSpace ℝ (Fin m))) :
     Set (PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin m))) :=
   feasibleSet (fun i ↦ nonnegSlice (Ω i)) compPenalty
@@ -247,6 +251,7 @@ theorem mpgccFeasibleSet_eq_complementarity {n m : ℕ}
     fun ⟨hz, horth⟩ ↦ ⟨hz, (compPenalty_eq_zero_iff fun i ↦ (hz i).2).mpr horth⟩⟩
 
 /-- Optimal solution set $S^{\mathrm{opt}}$ of the MPGCC `(P)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpgccOptSet {n m : ℕ} (Ω : Fin n → Set (EuclideanSpace ℝ (Fin m)))
     (f : PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin m)) → ℝ) :
     Set (PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin m))) :=
@@ -265,6 +270,7 @@ theorem mpgccOptSet_def {n m : ℕ} (Ω : Fin n → Set (EuclideanSpace ℝ (Fin
     z ∈ mpgccOptSet Ω f ↔ z ∈ mpgccFeasibleSet Ω ∧ IsMinOn f (mpgccFeasibleSet Ω) z := Iff.rfl
 
 /-- Optimal solution set $S_\beta^{\mathrm{opt}}$ of the penalized MPGCC `(P_\beta)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpgccPenaltyOptSet {n m : ℕ} (Ω : Fin n → Set (EuclideanSpace ℝ (Fin m)))
     (f : PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin m)) → ℝ) (β : ℝ) :
     Set (PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin m))) :=
@@ -284,6 +290,7 @@ theorem mpgccPenaltyOptSet_def {n m : ℕ} (Ω : Fin n → Set (EuclideanSpace �
       z ∈ mpgccOmega Ω ∧ IsMinOn (penaltyObj f compPenalty β) (mpgccOmega Ω) z := Iff.rfl
 
 /-- Extreme-point optimal solution set $\bar{S}^{\mathrm{opt}}$ of `(P)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpgccExtremeOptSet {n m : ℕ} (Ω : Fin n → Set (EuclideanSpace ℝ (Fin m)))
     (f : PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin m)) → ℝ) :
     Set (PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin m))) :=
@@ -303,6 +310,7 @@ theorem mpgccExtremeOptSet_def {n m : ℕ} (Ω : Fin n → Set (EuclideanSpace �
       z ∈ (mpgccOmega Ω).extremePoints ℝ ∧ z ∈ mpgccOptSet Ω f := Iff.rfl
 
 /-- Extreme-point optimal solution set $\bar{S}_\beta^{\mathrm{opt}}$ of `(P_\beta)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpgccExtremePenaltyOptSet {n m : ℕ}
     (Ω : Fin n → Set (EuclideanSpace ℝ (Fin m)))
     (f : PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin m)) → ℝ) (β : ℝ) :
@@ -325,6 +333,7 @@ theorem mpgccExtremePenaltyOptSet_def {n m : ℕ} (Ω : Fin n → Set (Euclidean
 
 /-- Canonical positive penalty threshold $\bar{\beta} > 0$ for the MPGCC `(P)` with objective
 `f`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpgccExactThreshold {n m : ℕ} (Ω : Fin n → Set (EuclideanSpace ℝ (Fin m)))
     (f : PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin m)) → ℝ) : ℝ :=
   exactPenaltyThreshold (fun i ↦ nonnegSlice (Ω i)) f compPenalty

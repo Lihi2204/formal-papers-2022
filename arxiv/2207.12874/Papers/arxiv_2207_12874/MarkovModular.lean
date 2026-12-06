@@ -20,8 +20,8 @@ import TauCeti.Probability.MarkovChain.Examples.Cycle
 /-!
 # Markov Chain Stability and Modular Cardinality of Random Subsets
 
-This module formalizes the Markov-chain convergence theorem (`\ref{stability-lemma}`) and the
-modular subset-cardinality estimate (`\ref{markov-chain-setresult}`) from Section 2.3
+This module formalizes the Markov-chain convergence theorem (Theorem 2.11) and the
+modular subset-cardinality estimate (Proposition 2.10) from Section 2.3
 ("Probabilistic tools") of Eoin Long and Laurențiu Ploscaru
 (`main.tex`, `arXiv:2207.12874v2`).
 
@@ -36,9 +36,9 @@ modular subset-cardinality estimate (`\ref{markov-chain-setresult}`) from Sectio
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2207.12874v2`), Section 2.3:
-- Theorem `\ref{stability-lemma}` (lines 351–353): `markovChain_tendsto_stationary`,
+- Theorem 2.11 (lines 351–353): `markovChain_tendsto_stationary`,
   `markovChain_pow_comp_tendsto_stationary`.
-- Proposition `\ref{markov-chain-setresult}` (lines 337–359):
+- Proposition 2.10 (lines 337–359):
   `exists_card_uniformSubset_modEq_bounds`, `exists_card_uniformSubset_finset_modEq_bounds`.
 
 ## Formalization notes
@@ -53,7 +53,7 @@ namespace Papers.arxiv_2207_12874
 open Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal Finset NNReal Topology
 
-/-! ### 1. Convergence of Irreducible Aperiodic Markov Chains (`\ref{stability-lemma}`) -/
+/-! ### 1. Convergence of Irreducible Aperiodic Markov Chains (Theorem 2.11) -/
 
 section MarkovStability
 
@@ -99,7 +99,7 @@ theorem markovChain_tendsto_stationary {Ω : Type*} [MeasurableSpace Ω] {P : Me
 
 end MarkovStability
 
-/-! ### 2. Modular Cardinality of Random Subsets (`\ref{markov-chain-setresult}`) -/
+/-! ### 2. Modular Cardinality of Random Subsets (Proposition 2.10) -/
 
 section ModularSubsetCount
 

@@ -51,11 +51,13 @@ of Bollati, Natale, Semitiel, and Tarzia (`arXiv:2201.04436v1`).
     and coercivity of $\varphi_1$ on $[0, \infty)$ and existence/uniqueness of the root
     $\lambda > 0$.
   - `PDE.similaritySourceProfile`, `PDE.exists_unique_similaritySource_functional_sol`,
+    `PDE.contDiffOn_infty_similaritySourceProfile_Ico`,
     `PDE.contDiffOn_infty_similaritySourceProfile_nat`,
-    `PDE.not_contDiffOn_two_similaritySourceProfile_zero_half`: explicit profile
+    `PDE.not_contDiffOn_two_similaritySourceProfile_zero_half`,
+    `PDE.not_contDiffOn_infty_similaritySourceProfile_zero_half`: explicit profile
     $y(\eta) = \Phi^{-1}(\Psi_1(\eta))$, sharp $C^1[0, \lambda]$ and $C^\infty[0, \lambda)$
     regularity for arbitrary $p > 0$, $C^\infty[0, \lambda]$ smoothness for natural exponents, and
-    refutation of $C^2[0, \lambda]$ regularity at $p = 1 / 2$.
+    refutation of $C^2[0, \lambda]$ / $C^\infty[0, \lambda]$ regularity at $p = 1 / 2$.
 - **Main PDE existence, uniqueness, temperature bounds, and exponential specialization**:
   - `PDE.isOnePhaseStefanSol_similaritySourceProfile`,
     `PDE.exists_unique_similaritySource_stefan_sol`: existence and uniqueness of the classical
@@ -65,6 +67,7 @@ of Bollati, Natale, Semitiel, and Tarzia (`arXiv:2201.04436v1`).
     temperature bounds $\theta_f < \theta(x, t) < \theta_0$.
   - `PDE.expSimilarityBeta`, `PDE.expSimilarityCharFn`, `PDE.expSimilarityPsi`,
     `PDE.exists_unique_expSimilarity_stefan_sol`, `PDE.expSimilarityProfile_one_eq_sqrt`,
+    `PDE.contDiffOn_infty_expSimilarityProfile_Ico`,
     `PDE.not_literal_expSimilarity_char_eq`,
     `PDE.exists_concrete_expSimilarity_stefan_witness`,
     `PDE.exists_concrete_smooth_expSimilarity_stefan_witness`: closed-form exponential source
@@ -73,35 +76,36 @@ of Bollati, Natale, Semitiel, and Tarzia (`arXiv:2201.04436v1`).
 
 ## Source correspondence
 
-- Section 1 `\label{H1}` and Section 2.1 `\label{T1}`–`\label{eclambda1}`:
+- Section 1 (1.11) and Section 2.1 (2.1)–(2.6):
   `PDE.similarityHeatSource`, `PDE.similaritySourceODERhs`,
   `PDE.isOnePhaseStefanSol_similaritySource_iff`.
-- Section 2.1 `\label{Hbeta}` (`line 187`): `PDE.IsAdmissibleSimilaritySource`,
+- Section 2.1, hypothesis $H_\beta$ (`main.tex:187`): `PDE.IsAdmissibleSimilaritySource`,
   `PDE.IsAdmissibleSimilaritySource.intervalIntegrable_mul_exp`,
   `PDE.IsAdmissibleSimilaritySource.integrableOn_Ioi_mul_exp`.
-- Section 2.1 `\label{ProbAux1}` (`lines 203–265`), `\label{7-1}`, `\label{8-1}`,
-  `\label{yprima01}`: `PDE.similaritySourceCharFn`, `PDE.similaritySourcePsi`,
+- Section 2.1, Lemma 2.1 (`main.tex:203–265`) and Equations (2.7), (2.8), (2.12):
+  `PDE.similaritySourceCharFn`, `PDE.similaritySourcePsi`,
   `PDE.IsReducedStefanODESol.similaritySource_derivWithin_zero`,
   `PDE.isReducedStefanODESol_similaritySource_iff`,
   `PDE.not_literal_similaritySource_kirchhoff_eq`.
-- Section 2.1 `\label{ProbAux11}` (`lines 269–299`): `PDE.strictMonoOn_similaritySourceCharFn`,
+- Section 2.1, Lemma 2.2 (`main.tex:269–299`): `PDE.strictMonoOn_similaritySourceCharFn`,
   `PDE.tendsto_similaritySourceCharFn_atTop`, `PDE.similaritySourceLambda`,
   `PDE.existsUnique_similaritySourceLambda`, `PDE.similaritySourceProfile`,
   `PDE.exists_unique_similaritySource_functional_sol`,
+  `PDE.contDiffOn_infty_similaritySourceProfile_Ico`,
   `PDE.contDiffOn_infty_similaritySourceProfile_nat`,
   `PDE.not_contDiffOn_two_similaritySourceProfile_zero_half`.
-- Section 2.1 `\label{ExistenciaDirichlet-1}` (`lines 303–305`) and `\label{2.4-1}`
-  (`lines 308–315`): `PDE.isOnePhaseStefanSol_similaritySourceProfile`,
+- Section 2.1, Theorem 2.3 (`main.tex:303–305`) and Remark 2.4 (`main.tex:308–315`):
+  `PDE.isOnePhaseStefanSol_similaritySourceProfile`,
   `PDE.exists_unique_similaritySource_stefan_sol`, `PDE.similaritySourceProfile_mem_Icc`,
   `PDE.similaritySourceProfile_mem_Ioo`, `PDE.similaritySource_temp_bounds`.
-- Section 2.2 `\label{ExistenciaDirichlet-11}` (`lines 322–335`), `\label{7-1-1}`,
-  `\label{8-1-1}`, and Remark (`lines 337–343`): `PDE.expSimilarityBeta`,
-  `PDE.expSimilarityCharFn`, `PDE.expSimilarityPsi`,
-  `PDE.exists_unique_expSimilarity_stefan_sol`, `PDE.expSimilarityProfile_one_eq_sqrt`,
+- Section 2.2, Theorem 2.5 (`main.tex:322–335`), Equations (2.16)–(2.17), and Remark 2.6
+  (`main.tex:337–343`): `PDE.expSimilarityBeta`, `PDE.expSimilarityCharFn`,
+  `PDE.expSimilarityPsi`, `PDE.exists_unique_expSimilarity_stefan_sol`,
+  `PDE.expSimilarityProfile_one_eq_sqrt`, `PDE.contDiffOn_infty_expSimilarityProfile_Ico`,
   `PDE.not_literal_expSimilarity_char_eq`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -115,7 +119,7 @@ namespace Papers.arxiv_2201_04436.PDE
 /-- Similarity-type heat source
 $H_1(x, t) = \frac{\rho l}{t} \beta\left(\frac{x}{2 a \sqrt{t}}\right)$
 for a dimensionless source profile $\beta : \mathbb{R} \to \mathbb{R}$. -/
-def similarityHeatSource (ρ l a : ℝ) (β : ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def similarityHeatSource (ρ l a : ℝ) (β : ℝ → ℝ) (x t : ℝ) : ℝ :=
   (ρ * l / t) * β (similarityEta a x t)
 theorem similarityHeatSource_def (ρ l a : ℝ) (β : ℝ → ℝ) (x t : ℝ) :
     similarityHeatSource ρ l a β x t = (ρ * l / t) * β (similarityEta a x t) := rfl
@@ -125,7 +129,7 @@ theorem similarityHeatSource_apply (ρ l a : ℝ) (β : ℝ → ℝ) (x t : ℝ)
 
 /-- Reduced ODE right-hand side $\mathrm{rhs}(\eta) = \frac{4}{\mathrm{Ste}} \beta(\eta)$
 corresponding to the similarity-type heat source $H_1$. -/
-def similaritySourceODERhs (Ste : ℝ) (β : ℝ → ℝ) (η : ℝ) : ℝ := (4 / Ste) * β η
+@[expose] def similaritySourceODERhs (Ste : ℝ) (β : ℝ → ℝ) (η : ℝ) : ℝ := (4 / Ste) * β η
 theorem similaritySourceODERhs_def (Ste : ℝ) (β : ℝ → ℝ) (η : ℝ) :
     similaritySourceODERhs Ste β η = (4 / Ste) * β η := rfl
 @[simp, grind =]
@@ -158,7 +162,7 @@ theorem isOnePhaseStefanSol_similaritySource_iff
 /-- Admissibility hypothesis $H_\beta$ on the similarity source profile $\beta$: $\beta$ is
 integrable on $(0, \varepsilon)$ for all $\varepsilon > 0$, and
 $\eta \mapsto \beta(\eta) e^{\eta^2}$ is integrable on $(M, +\infty)$ for all $M > 0$. -/
-def IsAdmissibleSimilaritySource (β : ℝ → ℝ) : Prop :=
+@[expose] def IsAdmissibleSimilaritySource (β : ℝ → ℝ) : Prop :=
   (∀ ε > 0, IntegrableOn β (Set.Ioo 0 ε) MeasureTheory.volume) ∧
   (∀ M > 0, IntegrableOn (fun η ↦ β η * Real.exp (η ^ 2)) (Set.Ioi M) MeasureTheory.volume)
 theorem isAdmissibleSimilaritySource_def (β : ℝ → ℝ) :
@@ -182,34 +186,26 @@ theorem intervalIntegrable_mul_exp (hβ : IsAdmissibleSimilaritySource β) {x : 
     IntervalIntegrable (fun η ↦ β η * Real.exp (η ^ 2)) MeasureTheory.volume 0 x := by
   rcases eq_or_lt_of_le hx with rfl | hx_pos
   · exact IntervalIntegrable.refl
-  · have hioo : IntegrableOn β (Set.Ioo 0 x) MeasureTheory.volume := hβ.1 x hx_pos
-    have hioc : IntegrableOn β (Set.Ioc 0 x) MeasureTheory.volume := by
+  · have hioc : IntegrableOn β (Set.Ioc 0 x) MeasureTheory.volume := by
       have hunion : Set.Ioc 0 x = Set.Ioo 0 x ∪ {x} := by
         ext u; simp only [Set.mem_Ioc, Set.mem_union, Set.mem_Ioo, Set.mem_singleton_iff]
-        exact ⟨fun ⟨h0, hle⟩ ↦ (lt_or_eq_of_le hle).imp (fun hlt ↦ ⟨h0, hlt⟩) id,
+        exact ⟨fun ⟨h0, hle⟩ ↦ (lt_or_eq_of_le hle).imp (fun h ↦ ⟨h0, h⟩) id,
           fun h ↦ h.elim (fun ⟨h0, hlt⟩ ↦ ⟨h0, hlt.le⟩) fun h ↦ by subst h; exact ⟨hx_pos, le_rfl⟩⟩
       rw [hunion]
-      exact hioo.union (integrableOn_singleton (f := β) (x := x) (hx := by simp) (hfx := by simp))
-    have hint : IntervalIntegrable β MeasureTheory.volume 0 x :=
-      (intervalIntegrable_iff_integrableOn_Ioc_of_le hx).mpr hioc
-    have hmul : IntervalIntegrable (fun η ↦ Real.exp (η ^ 2) * β η) MeasureTheory.volume 0 x :=
-      hint.continuousOn_mul (by fun_prop : Continuous fun η : ℝ ↦ Real.exp (η ^ 2)).continuousOn
-    exact hmul.congr fun η _ ↦ mul_comm _ _
+      exact (hβ.1 x hx_pos).union (integrableOn_singleton (x := x) (hx := by simp) (hfx := by simp))
+    have hint := (intervalIntegrable_iff_integrableOn_Ioc_of_le hx).mpr hioc
+    exact (hint.continuousOn_mul
+      (by fun_prop : Continuous fun η : ℝ ↦ Real.exp (η ^ 2)).continuousOn).congr
+      fun η _ ↦ mul_comm _ _
 
 /-- Under $H_\beta$, $\eta \mapsto \beta(\eta) e^{\eta^2}$ is integrable on the whole open half-line
 $(0, +\infty)$. -/
 theorem integrableOn_Ioi_mul_exp (hβ : IsAdmissibleSimilaritySource β) :
     IntegrableOn (fun η ↦ β η * Real.exp (η ^ 2)) (Set.Ioi 0) MeasureTheory.volume := by
-  have h1 : IntegrableOn (fun η ↦ β η * Real.exp (η ^ 2)) (Set.Ioc 0 1) MeasureTheory.volume :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp
-      (hβ.intervalIntegrable_mul_exp zero_le_one)
-  have h2 : IntegrableOn (fun η ↦ β η * Real.exp (η ^ 2)) (Set.Ioi 1) MeasureTheory.volume :=
-    hβ.2 1 zero_lt_one
-  have hunion : Set.Ioi (0 : ℝ) = Set.Ioc 0 1 ∪ Set.Ioi 1 := by
-    ext η; simp only [Set.mem_Ioi, Set.mem_union, Set.mem_Ioc]
-    exact ⟨fun h0 ↦ (le_or_gt η 1).imp (fun h1 ↦ ⟨h0, h1⟩) id,
-      fun h ↦ h.elim And.left (lt_trans zero_lt_one)⟩
-  rw [hunion]; exact h1.union h2
+  have h1 := (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp
+    (hβ.intervalIntegrable_mul_exp zero_le_one)
+  rw [← Set.Ioc_union_Ioi_eq_Ioi (zero_le_one : (0 : ℝ) ≤ 1)]
+  exact h1.union (hβ.2 1 zero_lt_one)
 
 end IsAdmissibleSimilaritySource
 
@@ -217,7 +213,7 @@ end IsAdmissibleSimilaritySource
 $\lambda > 0$ for the similarity-type heat source $H_1$:
 $\varphi_1(x) = \frac{\sqrt{\pi}}{\mathrm{Ste}} x\,\mathrm{erf}(x) e^{x^2} +
 \frac{2 \sqrt{\pi}}{\mathrm{Ste}} \int_0^x e^{\xi^2} \mathrm{erf}(\xi) \beta(\xi)\,d\xi$. -/
-def similaritySourceCharFn (Ste : ℝ) (β : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] def similaritySourceCharFn (Ste : ℝ) (β : ℝ → ℝ) (x : ℝ) : ℝ :=
   (Real.sqrt Real.pi / Ste) * x * Real.exp (x ^ 2) * TauCeti.Real.erf x +
     (2 * Real.sqrt Real.pi / Ste) *
       (∫ ξ in (0 : ℝ)..x, Real.exp (ξ ^ 2) * TauCeti.Real.erf ξ * β ξ)
@@ -242,7 +238,7 @@ $\Psi_1(\eta) = 1 + \frac{\delta}{p + 1} - \frac{\sqrt{\pi}\,\mathrm{erf}(\eta)}
 \left(2 \int_0^\lambda \beta(\xi) e^{\xi^2}\,d\xi + \lambda e^{\lambda^2}\right) +
 \frac{2 \sqrt{\pi}}{\mathrm{Ste}} \int_0^\eta \beta(\xi) e^{\xi^2}
 (\mathrm{erf}(\eta) - \mathrm{erf}(\xi))\,d\xi$. -/
-def similaritySourcePsi (δ p Ste : ℝ) (β : ℝ → ℝ) (lam η : ℝ) : ℝ :=
+@[expose] def similaritySourcePsi (δ p Ste : ℝ) (β : ℝ → ℝ) (lam η : ℝ) : ℝ :=
   1 + δ / (p + 1) -
     (Real.sqrt Real.pi * TauCeti.Real.erf η / Ste) *
       (2 * (∫ ξ in (0 : ℝ)..lam, β ξ * Real.exp (ξ ^ 2)) + lam * Real.exp (lam ^ 2)) +
@@ -398,15 +394,8 @@ private lemma hasDerivAt_simBaseCharFn (Ste x : ℝ) :
   have hprod := (hxexp.mul (TauCeti.Real.hasDerivAt_erf x)).const_mul (Real.sqrt Real.pi / Ste)
   refine (hprod.congr_of_eventuallyEq (Eventually.of_forall fun u ↦ by
     dsimp [simBaseCharFn]; ring)).congr_deriv ?_
-  have hcancel : Real.exp (x ^ 2) * Real.exp (-x ^ 2) = 1 := by
-    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
-  calc
-    (Real.sqrt Real.pi / Ste) * ((1 + 2 * x ^ 2) * Real.exp (x ^ 2) * TauCeti.Real.erf x +
-        x * Real.exp (x ^ 2) * (2 / Real.sqrt Real.pi * Real.exp (-x ^ 2)))
-      = (Real.sqrt Real.pi / Ste) * ((1 + 2 * x ^ 2) * Real.exp (x ^ 2) * TauCeti.Real.erf x +
-          (2 / Real.sqrt Real.pi) * x * (Real.exp (x ^ 2) * Real.exp (-x ^ 2))) := by ring
-    _ = (Real.sqrt Real.pi / Ste) * ((1 + 2 * x ^ 2) * Real.exp (x ^ 2) * TauCeti.Real.erf x +
-          (2 / Real.sqrt Real.pi) * x) := by rw [hcancel, mul_one]
+  have hπ : Real.sqrt Real.pi ≠ 0 := by positivity
+  rw [Real.exp_neg]; field_simp
 
 private lemma strictMonoOn_simBaseCharFn {Ste : ℝ} (hSte : 0 < Ste) :
     StrictMonoOn (simBaseCharFn Ste) (Set.Ici 0) := by
@@ -419,28 +408,18 @@ private lemma strictMonoOn_simBaseCharFn {Ste : ℝ} (hSte : 0 < Ste) :
 
 private lemma two_mul_sq_div_le_simBaseCharFn {Ste x : ℝ} (hSte : 0 < Ste) (hx : 0 ≤ x) :
     2 * x ^ 2 / Ste ≤ simBaseCharFn Ste x := by
-  have hint_const : IntervalIntegrable (fun _ : ℝ ↦ Real.exp (-x ^ 2)) MeasureTheory.volume 0 x :=
-    intervalIntegrable_const
-  have hint_gauss : IntervalIntegrable (fun z : ℝ ↦ Real.exp (-z ^ 2)) MeasureTheory.volume 0 x :=
-    (by fun_prop : Continuous fun z : ℝ ↦ Real.exp (-z ^ 2)).intervalIntegrable 0 x
   have hmono_int : (∫ _ in (0 : ℝ)..x, Real.exp (-x ^ 2)) ≤
-      ∫ z in (0 : ℝ)..x, Real.exp (-z ^ 2) := by
-    refine intervalIntegral.integral_mono_on hx hint_const hint_gauss fun z hz ↦ ?_
-    refine Real.exp_le_exp.mpr ?_
-    nlinarith [hz.1, hz.2]
+      ∫ z in (0 : ℝ)..x, Real.exp (-z ^ 2) :=
+    intervalIntegral.integral_mono_on hx intervalIntegrable_const
+      ((by fun_prop : Continuous fun z : ℝ ↦ Real.exp (-z ^ 2)).intervalIntegrable 0 x)
+      fun z hz ↦ Real.exp_le_exp.mpr (by nlinarith [hz.1, hz.2])
   rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero, integral_exp_neg_sq] at hmono_int
-  have hfac_nonneg : 0 ≤ (2 / Ste) * x * Real.exp (x ^ 2) := by positivity
-  have hmul := mul_le_mul_of_nonneg_left hmono_int hfac_nonneg
-  have hcancel : Real.exp (x ^ 2) * Real.exp (-x ^ 2) = 1 := by
-    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have hmul := mul_le_mul_of_nonneg_left hmono_int
+    (by positivity : 0 ≤ (2 / Ste) * x * Real.exp (x ^ 2))
   have hlhs : (2 / Ste) * x * Real.exp (x ^ 2) * (x * Real.exp (-x ^ 2)) = 2 * x ^ 2 / Ste := by
-    calc
-      (2 / Ste) * x * Real.exp (x ^ 2) * (x * Real.exp (-x ^ 2))
-        = (2 / Ste) * x ^ 2 * (Real.exp (x ^ 2) * Real.exp (-x ^ 2)) := by ring
-      _ = 2 * x ^ 2 / Ste := by rw [hcancel]; ring
+    rw [Real.exp_neg]; field_simp [Real.exp_ne_zero]
   have hrhs : (2 / Ste) * x * Real.exp (x ^ 2) * ((Real.sqrt Real.pi / 2) * TauCeti.Real.erf x) =
-      simBaseCharFn Ste x := by
-    dsimp [simBaseCharFn]; ring
+      simBaseCharFn Ste x := by dsimp [simBaseCharFn]; ring
   linarith
 
 private lemma intervalIntegrable_exp_mul_erf_mul {β : ℝ → ℝ} {b : ℝ}
@@ -501,12 +480,8 @@ private lemma monotoneOn_simSourceIntFn {Ste : ℝ} {β : ℝ → ℝ}
 $\xi \mapsto \beta(\xi) e^{\xi^2}$ is integrable on $[0, b]$ for every $b > 0$. -/
 theorem continuousOn_similaritySourceCharFn {Ste : ℝ} {β : ℝ → ℝ}
     (hint : ∀ b > 0, IntervalIntegrable (fun ξ ↦ β ξ * Real.exp (ξ ^ 2)) MeasureTheory.volume 0 b) :
-    ContinuousOn (similaritySourceCharFn Ste β) (Set.Ici 0) := by
-  have heq : similaritySourceCharFn Ste β =
-      fun x ↦ simBaseCharFn Ste x + simSourceIntFn Ste β x := by
-    ext x; rfl
-  rw [heq]
-  exact ContinuousOn.add
+    ContinuousOn (similaritySourceCharFn Ste β) (Set.Ici 0) :=
+  ContinuousOn.add
     (fun x _ ↦ (hasDerivAt_simBaseCharFn Ste x).continuousAt.continuousWithinAt)
     (continuousOn_simSourceIntFn hint)
 
@@ -516,9 +491,8 @@ for every $b > 0$. -/
 theorem strictMonoOn_similaritySourceCharFn {Ste : ℝ} {β : ℝ → ℝ}
     (hSte : 0 < Ste) (hβ_nonneg : ∀ η ≥ 0, 0 ≤ β η)
     (hint : ∀ b > 0, IntervalIntegrable (fun ξ ↦ β ξ * Real.exp (ξ ^ 2)) MeasureTheory.volume 0 b) :
-    StrictMonoOn (similaritySourceCharFn Ste β) (Set.Ici 0) := by
-  intro a ha b hb hab
-  exact add_lt_add_of_lt_of_le (strictMonoOn_simBaseCharFn hSte ha hb hab)
+    StrictMonoOn (similaritySourceCharFn Ste β) (Set.Ici 0) := fun _ ha _ hb hab ↦
+  add_lt_add_of_lt_of_le (strictMonoOn_simBaseCharFn hSte ha hb hab)
     (monotoneOn_simSourceIntFn hSte hβ_nonneg hint ha hb hab.le)
 
 /-- Quadratic lower bound $\frac{2 x^2}{\mathrm{Ste}} \le \varphi_1(x)$ for all $x \ge 0$ when
@@ -532,8 +506,7 @@ theorem two_mul_sq_div_le_similaritySourceCharFn {Ste x : ℝ} {β : ℝ → ℝ
   have hmono := monotoneOn_simSourceIntFn hSte hβ_nonneg hint (le_rfl : (0 : ℝ) ≤ 0) hx hx
   have h0 : simSourceIntFn Ste β 0 = 0 := by simp [simSourceIntFn]
   have hbase := two_mul_sq_div_le_simBaseCharFn hSte hx
-  change 2 * x ^ 2 / Ste ≤ simBaseCharFn Ste x + simSourceIntFn Ste β x
-  linarith
+  change 2 * x ^ 2 / Ste ≤ simBaseCharFn Ste x + simSourceIntFn Ste β x; linarith
 
 /-- Coercivity $\lim_{x \to +\infty} \varphi_1(x) = +\infty$ when $\mathrm{Ste} > 0$,
 $\beta \ge 0$ on $[0, \infty)$, and $\xi \mapsto \beta(\xi) e^{\xi^2}$ is integrable on $[0, b]$
@@ -575,7 +548,7 @@ private lemma exists_similaritySourceCharFn_eq {δ p Ste : ℝ} {β : ℝ → �
 /-- Unique positive root $\lambda > 0$ of the characteristic equation
 $\varphi_1(\lambda) = 1 + \frac{\delta}{p + 1}$ for the similarity-type heat source $H_1$,
 extended by $0$ outside the admissible parameter domain. -/
-def similaritySourceLambda (δ p Ste : ℝ) (β : ℝ → ℝ) : ℝ := by
+@[expose] def similaritySourceLambda (δ p Ste : ℝ) (β : ℝ → ℝ) : ℝ := by
   classical
   exact if 0 ≤ δ ∧ 0 < p ∧ 0 < Ste ∧ (∀ η ≥ 0, 0 ≤ β η) ∧
       (∀ b > 0, IntervalIntegrable (fun ξ ↦ β ξ * Real.exp (ξ ^ 2)) MeasureTheory.volume 0 b) then
@@ -795,7 +768,7 @@ theorem similaritySourcePsi_mem_Ioo {δ p Ste η : ℝ} {β : ℝ → ℝ}
 /-- Dimensionless similarity temperature profile $y(\eta) = \Phi^{-1}(\Psi_1(\eta))$ for the
 similarity-type heat source $H_1$, where
 $\lambda = \mathrm{similaritySourceLambda}(\delta, p, \mathrm{Ste}, \beta)$. -/
-def similaritySourceProfile (δ p Ste : ℝ) (β : ℝ → ℝ) (η : ℝ) : ℝ :=
+@[expose] def similaritySourceProfile (δ p Ste : ℝ) (β : ℝ → ℝ) (η : ℝ) : ℝ :=
   kirchhoffPhiInv δ p (similaritySourcePsi δ p Ste β (similaritySourceLambda δ p Ste β) η)
 theorem similaritySourceProfile_def (δ p Ste : ℝ) (β : ℝ → ℝ) (η : ℝ) :
     similaritySourceProfile δ p Ste β η =
@@ -884,6 +857,34 @@ theorem contDiffOn_one_similaritySourceProfile {δ p Ste : ℝ} {β : ℝ → �
     (contDiffOn_one_similaritySourcePsi hlam (hint _ hlam))
     fun _ hη ↦ (similaritySourcePsi_mem_Icc hδ hp hSte hβ_nonneg hint hη).1
 
+/-- $C^\infty([0, \lambda))$ smoothness of `similaritySourceProfile` up to $\eta = 0$ and across
+$(0, \lambda)$ for arbitrary $p > 0$ whenever $\beta \in C^\infty([0, \lambda))$. -/
+theorem contDiffOn_infty_similaritySourceProfile_Ico {δ p Ste : ℝ} {β : ℝ → ℝ}
+    (hδ : 0 ≤ δ) (hp : 0 < p) (hSte : 0 < Ste) (hβ_nonneg : ∀ η ≥ 0, 0 ≤ β η)
+    (hint : ∀ b > 0, IntervalIntegrable (fun ξ ↦ β ξ * Real.exp (ξ ^ 2)) MeasureTheory.volume 0 b)
+    (hβ_smooth : ContDiffOn ℝ ∞ β (Set.Ico 0 (similaritySourceLambda δ p Ste β))) :
+    ContDiffOn ℝ ∞ (similaritySourceProfile δ p Ste β)
+      (Set.Ico 0 (similaritySourceLambda δ p Ste β)) := by
+  set lam := similaritySourceLambda δ p Ste β
+  have hlam : 0 < lam := similaritySourceLambda_pos hδ hp hSte hβ_nonneg hint
+  have hconv : ContDiffOn ℝ ∞ (fun η ↦ ∫ ξ in (0 : ℝ)..η, β ξ * Real.exp (ξ ^ 2) *
+      (TauCeti.Real.erf η - TauCeti.Real.erf ξ)) (Set.Ico 0 lam) := fun x hx ↦ by
+    let b := (x + lam) / 2
+    have hb0 : 0 < b := by dsimp [b]; linarith [hx.1, hx.2]
+    have hxb : x < b := by dsimp [b]; linarith [hx.2]
+    have hblam : b < lam := by dsimp [b]; linarith [hx.2]
+    have hg : ContDiffOn ℝ ∞ (fun ξ ↦ β ξ * Real.exp (ξ ^ 2)) (Set.Icc 0 b) :=
+      (hβ_smooth.mono (fun u hu ↦ ⟨hu.1, hu.2.trans_lt hblam⟩ : Set.Icc 0 b ⊆ Set.Ico 0 lam)).mul
+        (by fun_prop : ContDiff ℝ ∞ fun ξ : ℝ ↦ Real.exp (ξ ^ 2)).contDiffOn
+    have hnhds : Set.Icc 0 b ∈ 𝓝[Set.Ico 0 lam] x :=
+      mem_nhdsWithin.mpr ⟨Set.Iio b, isOpen_Iio, hxb, fun u hu ↦ ⟨hu.2.1, hu.1.le⟩⟩
+    exact (contDiffOn_infty_erf_conv hb0 hg x ⟨hx.1, hxb.le⟩).mono_of_mem_nhdsWithin hnhds
+  have hpsi : ContDiffOn ℝ ∞ (similaritySourcePsi δ p Ste β lam) (Set.Ico 0 lam) :=
+    (contDiffOn_const.sub (((contDiffOn_const.mul contDiff_erf.contDiffOn).div_const Ste).mul
+      contDiffOn_const)).add (contDiffOn_const.mul hconv)
+  exact (contDiffOn_infty_kirchhoffPhiInv_Ioi hδ hp).comp hpsi
+    fun _ hη ↦ similaritySourcePsi_pos_of_mem_Ico hδ hp hSte hβ_nonneg hint hη
+
 /-- Global $C^\infty([0, \lambda])$ smoothness of `similaritySourceProfile` when
 $p = m \in \mathbb{N}$ is positive and $\beta \in C^\infty([0, \lambda])$. -/
 theorem contDiffOn_infty_similaritySourceProfile_nat {δ Ste : ℝ} {m : ℕ} {β : ℝ → ℝ}
@@ -957,7 +958,7 @@ theorem exists_unique_similaritySource_functional_sol {δ p Ste : ℝ} {β : ℝ
     (similaritySourcePsi_mem_Icc hδ.le hp hSte hβ_nonneg hint hη).1).mp hphi'
 
 /-- Counterexample refuting the sign `- \lambda \exp(\lambda^2)` in the paper's Kirchhoff
-integral formula (`\label{8-1}`, line 215): for the admissible zero source $\beta = 0$,
+integral formula (Equation (2.8), `main.tex:215`): for the admissible zero source $\beta = 0$,
 $\delta = 1$, $p = 1$, $\mathrm{Ste} = 1$, and $\lambda = \mathrm{similaritySourceLambda}$, at
 $\eta = \lambda$ (where $y(\lambda) = 0$) the literal right-hand side with `- lam * exp (lam ^ 2)`
 evaluates to $3 \ne 0$. -/
@@ -977,8 +978,7 @@ theorem not_literal_similaritySource_kirchhoff_eq :
             (TauCeti.Real.erf lam - TauCeti.Real.erf ξ)) := by
   dsimp only
   have hint : ∀ b > 0, IntervalIntegrable (fun x : ℝ ↦ (0 : ℝ) * Real.exp (x ^ 2))
-      MeasureTheory.volume 0 b := fun b _ ↦ by
-    simp
+      MeasureTheory.volume 0 b := fun b _ ↦ by simp
   set lam := similaritySourceLambda 1 1 1 (fun _ ↦ 0)
   have hchar := similaritySourceCharFn_similaritySourceLambda (δ := 1) (p := 1) (Ste := 1)
     (β := fun _ ↦ 0) zero_le_one zero_lt_one zero_lt_one (fun _ _ ↦ le_rfl) hint
@@ -1001,8 +1001,7 @@ theorem not_contDiffOn_two_similaritySourceProfile_zero_of_lt_one {δ p Ste : �
       (Set.Icc 0 (similaritySourceLambda δ p Ste (fun _ ↦ 0))) := by
   intro hy2
   have hint : ∀ b > 0, IntervalIntegrable (fun x : ℝ ↦ (0 : ℝ) * Real.exp (x ^ 2))
-      MeasureTheory.volume 0 b := fun b _ ↦ by
-    simp
+      MeasureTheory.volume 0 b := fun b _ ↦ by simp
   set lam := similaritySourceLambda δ p Ste (fun _ ↦ 0)
   set y := similaritySourceProfile δ p Ste (fun _ ↦ 0)
   set Ψ := similaritySourcePsi δ p Ste (fun _ ↦ 0) lam
@@ -1043,14 +1042,7 @@ theorem not_contDiffOn_two_similaritySourceProfile_zero_of_lt_one {δ p Ste : �
     have hΨ2 := ((hpow.mul (hy1_hasDerivAt η hη)).congr_of_eventuallyEq hev.symm).deriv
     have hrpow_cancel : y η ^ (1 - p) * y η ^ (p - 1) = 1 := by
       rw [← Real.rpow_add hy_pos, sub_add_sub_cancel, sub_self, Real.rpow_zero]
-    calc
-      y η ^ (1 - p) * deriv (deriv Ψ) η
-        = y η ^ (1 - p) * (δ * (p * y η ^ (p - 1) * y₁ η) * y₁ η +
-            (1 + δ * y η ^ p) * y₂ η) := by rw [hΨ2]
-      _ = δ * p * (y η ^ (1 - p) * y η ^ (p - 1)) * y₁ η ^ 2 +
-            y η ^ (1 - p) * (1 + δ * y η ^ p) * y₂ η := by ring
-      _ = δ * p * y₁ η ^ 2 + y η ^ (1 - p) * (1 + δ * y η ^ p) * y₂ η := by
-            rw [hrpow_cancel, mul_one]
+    rw [hΨ2]; linear_combination (δ * p * y₁ η ^ 2) * hrpow_cancel
   have hneBot : (𝓝[Set.Ioo 0 lam] lam).NeBot := by
     rw [← mem_closure_iff_nhdsWithin_neBot, closure_Ioo hlam.ne]; exact right_mem_Icc.mpr hlam.le
   have hlam_mem : lam ∈ Set.Icc 0 lam := right_mem_Icc.mpr hlam.le
@@ -1068,28 +1060,21 @@ theorem not_contDiffOn_two_similaritySourceProfile_zero_of_lt_one {δ p Ste : �
         (Real.sqrt Real.pi * TauCeti.Real.erf η / Ste) * (lam * Real.exp (lam ^ 2)) := by
       ext η; simp [Ψ]
     rw [heq]; have := contDiff_erf; fun_prop
-  have hΨ2_cont : Continuous (deriv (deriv Ψ)) := (hΨ_smooth.iterate_deriv 2).continuous
   have hlhs_lim : Tendsto (fun η ↦ y η ^ (1 - p) * deriv (deriv Ψ) η)
       (𝓝[Set.Ioo 0 lam] lam) (𝓝 0) := by
-    simpa using hy_sub_lim.mul (hΨ2_cont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+    simpa using hy_sub_lim.mul
+      ((hΨ_smooth.iterate_deriv 2).continuous.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
   have hy1_lim : Tendsto y₁ (𝓝[Set.Ioo 0 lam] lam) (𝓝 (-(2 * lam / Ste))) := by
     have h := ((hy1.continuousOn lam hlam_mem).mono Set.Ioo_subset_Icc_self).tendsto
     rwa [show y₁ lam = -(2 * lam / Ste) from hode.derivWithin_lam] at h
-  have hy2_lim : Tendsto y₂ (𝓝[Set.Ioo 0 lam] lam) (𝓝 (y₂ lam)) :=
-    ((hy2_cont lam hlam_mem).mono Set.Ioo_subset_Icc_self).tendsto
   have hrhs_lim :
       Tendsto (fun η ↦ δ * p * y₁ η ^ 2 + y η ^ (1 - p) * (1 + δ * y η ^ p) * y₂ η)
       (𝓝[Set.Ioo 0 lam] lam) (𝓝 (δ * p * (-(2 * lam / Ste)) ^ 2)) := by
-    have ht1 : Tendsto (fun η ↦ δ * p * y₁ η ^ 2) (𝓝[Set.Ioo 0 lam] lam)
-        (𝓝 (δ * p * (-(2 * lam / Ste)) ^ 2)) := tendsto_const_nhds.mul (hy1_lim.pow 2)
-    have ht2 : Tendsto (fun η ↦ y η ^ (1 - p) * (1 + δ * y η ^ p) * y₂ η)
-        (𝓝[Set.Ioo 0 lam] lam) (𝓝 0) := by
-      simpa using (hy_sub_lim.mul
-        (tendsto_const_nhds.add (tendsto_const_nhds.mul hy_p_lim))).mul hy2_lim
-    simpa using ht1.add ht2
+    simpa using (tendsto_const_nhds.mul (hy1_lim.pow 2)).add
+      ((hy_sub_lim.mul (tendsto_const_nhds.add (tendsto_const_nhds.mul hy_p_lim))).mul
+        ((hy2_cont lam hlam_mem).mono Set.Ioo_subset_Icc_self).tendsto)
   have heq_lim := tendsto_nhds_unique hlhs_lim
-    (hrhs_lim.congr'
-      (eventually_nhdsWithin_of_forall fun η hη ↦ (hrel η hη).symm))
+    (hrhs_lim.congr' (eventually_nhdsWithin_of_forall fun η hη ↦ (hrel η hη).symm))
   have hpos_rhs : 0 < δ * p * (-(2 * lam / Ste)) ^ 2 := by
     have hne : -(2 * lam / Ste) ≠ 0 := neg_ne_zero.mpr (by positivity); positivity
   linarith
@@ -1102,6 +1087,63 @@ theorem not_contDiffOn_two_similaritySourceProfile_zero_half :
       (Set.Icc 0 (similaritySourceLambda 1 (1 / 2) 1 (fun _ ↦ 0))) :=
   not_contDiffOn_two_similaritySourceProfile_zero_of_lt_one zero_lt_one
     (by norm_num) (by norm_num) zero_lt_one
+
+/-- Concrete counterexample showing that `similaritySourceProfile 1 (1 / 2) 1 0` is not
+$C^\infty([0, \lambda])$. -/
+theorem not_contDiffOn_infty_similaritySourceProfile_zero_half :
+    ¬ ContDiffOn ℝ ∞ (similaritySourceProfile 1 (1 / 2) 1 (fun _ ↦ 0))
+      (Set.Icc 0 (similaritySourceLambda 1 (1 / 2) 1 (fun _ ↦ 0))) :=
+  fun h ↦ not_contDiffOn_two_similaritySourceProfile_zero_half (h.of_le (by simp))
+
+/-- Pointwise continuity of $\beta$ is necessary for classical ODE/PDE solvability under $H_\beta$:
+modifying $\beta = 0$ at the single interior point $\eta = \lambda / 2$ preserves
+`IsAdmissibleSimilaritySource β` ($H_\beta$) and the functional equations (2.7)–(2.8), yet the
+zero-source solution fails `IsReducedStefanODESol` and `IsOnePhaseStefanSol`. -/
+theorem not_isReducedStefanODESol_of_discontinuous_beta :
+    let lam := similaritySourceLambda 1 1 1 (fun _ ↦ 0)
+    let y := similaritySourceProfile 1 1 1 (fun _ ↦ 0)
+    let β : ℝ → ℝ := fun η ↦ if η = lam / 2 then 1 else 0
+    IsAdmissibleSimilaritySource β ∧
+      ¬ IsReducedStefanODESol 1 1 1 lam (similaritySourceODERhs 1 β) y ∧
+      ¬ IsOnePhaseStefanSol 1 1 1 1 0 1 1 1 (similarityHeatSource 1 1 1 β)
+          (similarityTemp 0 1 1 y) (similarityFreeBoundary 1 lam) := by
+  dsimp only
+  let lam := similaritySourceLambda 1 1 1 (fun _ ↦ 0)
+  let y := similaritySourceProfile 1 1 1 (fun _ ↦ 0)
+  let β : ℝ → ℝ := fun η ↦ if η = lam / 2 then 1 else 0
+  have hint0 : ∀ b > 0, IntervalIntegrable (fun ξ : ℝ ↦ (0 : ℝ) * Real.exp (ξ ^ 2))
+      MeasureTheory.volume 0 b := fun _ _ ↦ by simp
+  have hlam : 0 < lam := similaritySourceLambda_pos zero_le_one zero_lt_one zero_lt_one
+    (fun _ _ ↦ le_rfl) hint0
+  have hη : lam / 2 ∈ Set.Ioo 0 lam := ⟨by positivity, half_lt_self hlam⟩
+  have hβ_ae : β =ᵐ[MeasureTheory.volume] (0 : ℝ → ℝ) :=
+    Filter.eventually_of_mem (compl_mem_ae_iff.mpr (measure_singleton (lam / 2))) fun η hne ↦ by
+      simp [β, mem_compl_singleton_iff.mp hne]
+  have h_adm : IsAdmissibleSimilaritySource β :=
+    ⟨fun _ _ ↦ (integrableOn_zero).congr_fun_ae (hβ_ae.symm.filter_mono ae_restrict_le),
+     fun _ _ ↦ (integrableOn_zero).congr_fun_ae
+       ((hβ_ae.symm.mono fun η h ↦ by simp [← h]).filter_mono ae_restrict_le)⟩
+  have h_not_ode : ¬ IsReducedStefanODESol 1 1 1 lam (similaritySourceODERhs 1 β) y := fun hbad ↦ by
+    have h0 := (isReducedStefanODESol_similaritySourceProfile zero_le_one zero_lt_one zero_lt_one
+      (fun _ _ ↦ le_rfl) hint0 continuousOn_const).ode hη
+    have h1 := hbad.ode hη
+    have hβ1 : β (lam / 2) = 1 := by simp [β]
+    rw [similaritySourceODERhs_apply] at h0; rw [similaritySourceODERhs_apply, hβ1] at h1
+    linarith
+  have h_not_pde : ¬ IsOnePhaseStefanSol 1 1 1 1 0 1 1 1 (similarityHeatSource 1 1 1 β)
+      (similarityTemp 0 1 1 y) (similarityFreeBoundary 1 lam) := fun hpde ↦ by
+    have ha : thermalDiffusivity 1 1 1 = 1 := by simp
+    have hSte : stefanNumber 1 1 0 1 = 1 := by simp
+    have hy_reg := contDiffOn_one_similaritySourceProfile zero_le_one zero_lt_one zero_lt_one
+      (fun _ _ ↦ le_rfl) hint0
+    have hpde' : IsOnePhaseStefanSol 1 1 1 1 0 1 1 1
+        (similarityHeatSource 1 1 (thermalDiffusivity 1 1 1) β)
+        (similarityTemp 0 1 (thermalDiffusivity 1 1 1) y)
+        (similarityFreeBoundary (thermalDiffusivity 1 1 1) lam) := by simp only [ha]; exact hpde
+    have hode := (isOnePhaseStefanSol_similaritySource_iff zero_lt_one zero_lt_one zero_lt_one
+      zero_lt_one zero_lt_one hlam hy_reg).mp hpde'
+    rw [hSte] at hode; exact h_not_ode hode
+  exact ⟨h_adm, h_not_ode, h_not_pde⟩
 
 /-! ### 4. Main Section 2.1 PDE existence, uniqueness, and temperature bounds -/
 
@@ -1188,7 +1230,7 @@ theorem similaritySource_temp_bounds {ρ l k₀ c₀ θf θ₀ δ p : ℝ} {β :
 
 /-- Particular Gaussian similarity source profile $\beta_{\exp}(\eta) = \frac{1}{2} \exp(-\eta^2)$
 studied in Section 2.2 of `arXiv:2201.04436v1`. -/
-def expSimilarityBeta (η : ℝ) : ℝ := (1 / 2) * Real.exp (-η ^ 2)
+@[expose] def expSimilarityBeta (η : ℝ) : ℝ := (1 / 2) * Real.exp (-η ^ 2)
 theorem expSimilarityBeta_def (η : ℝ) : expSimilarityBeta η = (1 / 2) * Real.exp (-η ^ 2) := rfl
 @[simp, grind =]
 theorem expSimilarityBeta_apply (η : ℝ) : expSimilarityBeta η = (1 / 2) * Real.exp (-η ^ 2) := rfl
@@ -1209,7 +1251,7 @@ theorem intervalIntegrable_expSimilarityBeta_mul_exp (b : ℝ) :
       MeasureTheory.volume 0 b := by
   simp_rw [expSimilarityBeta_mul_exp]; exact intervalIntegrable_const
 /-- Counterexample showing that $\eta \mapsto \beta_{\exp}(\eta) e^{\eta^2} = \frac{1}{2}$ is not
-integrable on $(M, +\infty)$ for any $M \in \mathbb{R}$ (`\label{Hbeta}` far-field clause). -/
+integrable on $(M, +\infty)$ for any $M \in \mathbb{R}$ (far-field clause of $H_\beta$). -/
 theorem not_integrableOn_Ioi_expSimilarityBeta_mul_exp {M : ℝ} :
     ¬ IntegrableOn (fun η ↦ expSimilarityBeta η * Real.exp (η ^ 2)) (Set.Ioi M)
       MeasureTheory.volume := by
@@ -1225,7 +1267,7 @@ theorem not_integrableOn_Ioi_expSimilarityBeta_mul_exp {M : ℝ} :
 $\beta_{\exp}(\eta) = \frac{1}{2} \exp(-\eta^2)$:
 $\varphi_{1,\exp}(x) = \frac{1}{\mathrm{Ste}} (e^{-x^2} - 1) +
 \frac{\sqrt{\pi}}{\mathrm{Ste}} x\,\mathrm{erf}(x) (e^{x^2} + 1)$. -/
-def expSimilarityCharFn (Ste x : ℝ) : ℝ :=
+@[expose] def expSimilarityCharFn (Ste x : ℝ) : ℝ :=
   (1 / Ste) * (Real.exp (-x ^ 2) - 1) +
     (Real.sqrt Real.pi / Ste) * x * TauCeti.Real.erf x * (Real.exp (x ^ 2) + 1)
 theorem expSimilarityCharFn_def (Ste x : ℝ) :
@@ -1258,7 +1300,7 @@ theorem similaritySourceCharFn_expSimilarityBeta_eq (Ste x : ℝ) :
 $\beta_{\exp}(\eta) = \frac{1}{2} \exp(-\eta^2)$:
 $\Psi_{1,\exp}(\eta) = 1 + \frac{\delta}{p + 1} + \frac{1}{\mathrm{Ste}} (1 - e^{-\eta^2}) -
 \frac{\sqrt{\pi}}{\mathrm{Ste}} \lambda\,\mathrm{erf}(\eta) (1 + e^{\lambda^2})$. -/
-def expSimilarityPsi (δ p Ste lam η : ℝ) : ℝ :=
+@[expose] def expSimilarityPsi (δ p Ste lam η : ℝ) : ℝ :=
   1 + δ / (p + 1) + (1 / Ste) * (1 - Real.exp (-η ^ 2)) -
     (Real.sqrt Real.pi / Ste) * lam * TauCeti.Real.erf η * (1 + Real.exp (lam ^ 2))
 theorem expSimilarityPsi_def (δ p Ste lam η : ℝ) :
@@ -1306,10 +1348,18 @@ theorem expSimilarityProfile_one_eq_sqrt {δ Ste η : ℝ} (hδ : 0 < δ) (hSte 
   rw [similaritySourceProfile_def, similaritySourcePsi_expSimilarityBeta_eq]
   exact kirchhoffPhiInv_one_eq_sqrt hδ hpsi_nonneg
 
+/-- $C^\infty([0, \lambda))$ smoothness of the exponential-source profile for arbitrary $p > 0$. -/
+theorem contDiffOn_infty_expSimilarityProfile_Ico {δ p Ste : ℝ}
+    (hδ : 0 ≤ δ) (hp : 0 < p) (hSte : 0 < Ste) :
+    ContDiffOn ℝ ∞ (similaritySourceProfile δ p Ste expSimilarityBeta)
+      (Set.Ico 0 (similaritySourceLambda δ p Ste expSimilarityBeta)) :=
+  contDiffOn_infty_similaritySourceProfile_Ico hδ hp hSte (fun _ _ ↦ expSimilarityBeta_nonneg _)
+    (fun b _ ↦ intervalIntegrable_expSimilarityBeta_mul_exp b) contDiff_expSimilarityBeta.contDiffOn
+
 /-- Counterexample refuting the sign typos in the paper's exponential-source equations
-(`\label{7-1-1}`, line 326, and `\label{8-1-1}`, line 330): at $\delta = 1$, $p = 1$,
+(Equation (2.16), `main.tex:326`, and Equation (2.17), `main.tex:330`): at $\delta = 1$, $p = 1$,
 $\mathrm{Ste} = 1$, and the unique positive root $\lambda$ of the true characteristic equation,
-the literal left-hand side of `\label{7-1-1}` does not equal $1 + \delta / (p + 1)$. -/
+the literal left-hand side of Equation (2.16) does not equal $1 + \delta / (p + 1)$. -/
 theorem not_literal_expSimilarity_char_eq :
     let lam := similaritySourceLambda 1 1 1 expSimilarityBeta
     (1 / (1 : ℝ)) * (1 - Real.exp (-lam ^ 2)) +
@@ -1327,44 +1377,30 @@ theorem not_literal_expSimilarity_char_eq :
   rw [similaritySourceCharFn_expSimilarityBeta_eq, expSimilarityCharFn_def] at hchar
   let g : ℝ → ℝ := fun x ↦ Real.sqrt Real.pi * x * TauCeti.Real.erf x - (1 - Real.exp (-x ^ 2))
   have hg_mono : StrictMonoOn g (Set.Ici 0) := by
-    refine strictMonoOn_of_deriv_pos (convex_Ici 0) ?_ fun x hx ↦ ?_
-    · have := contDiff_erf; dsimp [g]; fun_prop
-    · rw [interior_Ici, Set.mem_Ioi] at hx
-      have h1 : HasDerivAt (fun u : ℝ ↦ Real.sqrt Real.pi * u * TauCeti.Real.erf u)
-          (Real.sqrt Real.pi * TauCeti.Real.erf x +
-            Real.sqrt Real.pi * x * ((2 / Real.sqrt Real.pi) * Real.exp (-x ^ 2))) x :=
-        (((hasDerivAt_id x).const_mul (Real.sqrt Real.pi)).mul
-          (TauCeti.Real.hasDerivAt_erf x)).congr_deriv (by dsimp; ring)
-      have h2 : HasDerivAt (fun u : ℝ ↦ (1 : ℝ) - Real.exp (-u ^ 2))
-          (Real.exp (-x ^ 2) * (2 * x)) x := by
-        have he := ((hasDerivAt_pow 2 x).neg.exp).const_sub (1 : ℝ)
-        exact he.congr_deriv (by dsimp; ring)
-      have hd := h1.sub h2
-      rw [show g = (fun u : ℝ ↦ Real.sqrt Real.pi * u * TauCeti.Real.erf u) -
-        fun u : ℝ ↦ (1 : ℝ) - Real.exp (-u ^ 2) from rfl, hd.deriv]
-      have hπ : Real.sqrt Real.pi ≠ 0 := by positivity
-      have herf_pos : 0 < TauCeti.Real.erf x := TauCeti.Real.erf_pos hx
-      have hcancel : Real.sqrt Real.pi * TauCeti.Real.erf x +
-          Real.sqrt Real.pi * x * ((2 / Real.sqrt Real.pi) * Real.exp (-x ^ 2)) -
-          Real.exp (-x ^ 2) * (2 * x) = Real.sqrt Real.pi * TauCeti.Real.erf x := by
-        field_simp; ring
-      rw [hcancel]; positivity
+    refine strictMonoOn_of_deriv_pos (convex_Ici 0)
+      (by have := contDiff_erf; dsimp [g]; fun_prop) fun x hx ↦ ?_
+    rw [interior_Ici, Set.mem_Ioi] at hx
+    have h1 := (((hasDerivAt_id x).const_mul (Real.sqrt Real.pi)).mul
+      (TauCeti.Real.hasDerivAt_erf x)).sub (((hasDerivAt_pow 2 x).neg.exp).const_sub (1 : ℝ))
+    have hπ : Real.sqrt Real.pi ≠ 0 := by positivity
+    have herf_pos : 0 < TauCeti.Real.erf x := TauCeti.Real.erf_pos hx
+    have hd : HasDerivAt g (Real.sqrt Real.pi * TauCeti.Real.erf x) x :=
+      (h1.congr_of_eventuallyEq (Eventually.of_forall fun _ ↦ rfl)).congr_deriv
+        (by dsimp; field_simp; ring)
+    rw [hd.deriv]; positivity
   have hg_pos : 0 < g lam := by
-    have hg0 : g 0 = 0 := by simp [g]
-    rw [← hg0]; exact hg_mono (le_rfl : (0 : ℝ) ≤ 0) hlam.le hlam
-  dsimp [g] at hg_pos
-  intro hbad
+    simpa [g] using hg_mono (le_rfl : (0 : ℝ) ≤ 0) hlam.le hlam
+  dsimp [g] at hg_pos; intro hbad
   change (1 / (1 : ℝ)) * (Real.exp (-lam ^ 2) - 1) +
       (Real.sqrt Real.pi / 1) * lam * TauCeti.Real.erf lam * (Real.exp (lam ^ 2) + 1) =
     1 + 1 / ((1 : ℝ) + 1) at hchar
-  simp only [div_one, one_mul] at hchar hbad
-  ring_nf at hchar hbad
-  linarith
+  simp only [div_one, one_mul] at hchar hbad; ring_nf at hchar hbad; linarith
 
-/-- Existence, uniqueness, explicit characteristic/Kirchhoff equations, and sharp regularity
-($C^1([0, \lambda])$, and $C^\infty([0, \lambda])$ when $p \in \mathbb{N}_{>0}$) for the one-phase
-Stefan problem with the exponential similarity heat source
-$\beta(\eta) = \frac{1}{2} \exp(-\eta^2)$. -/
+/-- Existence, uniqueness, explicit characteristic/Kirchhoff equations, and $C^1([0, \lambda])$
+regularity for the one-phase Stefan problem with the exponential similarity heat source
+$\beta(\eta) = \frac{1}{2} \exp(-\eta^2)$ (see `contDiffOn_infty_expSimilarityProfile_Ico` for
+$C^\infty([0, \lambda))$ regularity and `contDiffOn_infty_similaritySourceProfile_nat` with
+`contDiff_expSimilarityBeta` for $C^\infty([0, \lambda])$ when $p \in \mathbb{N}_{>0}$). -/
 theorem exists_unique_expSimilarity_stefan_sol {ρ l k₀ c₀ θf θ₀ δ p : ℝ}
     (hρ : 0 < ρ) (hl : 0 < l) (hk₀ : 0 < k₀) (hc₀ : 0 < c₀)
     (hθ : θf < θ₀) (hδ : 0 < δ) (hp : 0 < p) :
@@ -1409,19 +1445,19 @@ private lemma expSimilarityWitness_sol_bounds {p : ℝ} (hp : 0 < p) :
       ∀ t > 0, ∀ x ∈ Set.Ioo 0 (similarityFreeBoundary a lam t),
         273 < similarityTemp 273 373 a y x t ∧ similarityTemp 273 373 a y x t < 373 := by
   dsimp only
-  have ha : 0 < thermalDiffusivity 5 2 7 :=
-    thermalDiffusivity_pos (by norm_num) (by norm_num) (by norm_num)
-  have hSte : 0 < stefanNumber 7 3 273 373 :=
-    stefanNumber_pos (by norm_num) (by norm_num) (by norm_num)
-  have hβ_nonneg : ∀ η ≥ 0, 0 ≤ expSimilarityBeta η := fun _ _ ↦ expSimilarityBeta_nonneg _
+  have ha := thermalDiffusivity_pos (k₀ := 5) (ρ := 2) (c₀ := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+  have hSte := stefanNumber_pos (c₀ := 7) (l := 3) (θf := 273) (θ₀ := 373)
+    (by norm_num) (by norm_num) (by norm_num)
+  have hβ : ∀ η ≥ 0, 0 ≤ expSimilarityBeta η := fun _ _ ↦ expSimilarityBeta_nonneg _
   have hint : ∀ b > 0, IntervalIntegrable (fun η ↦ expSimilarityBeta η * Real.exp (η ^ 2))
       MeasureTheory.volume 0 b := fun b _ ↦ intervalIntegrable_expSimilarityBeta_mul_exp b
-  exact ⟨ha, hSte, similaritySourceLambda_pos (by norm_num) hp hSte hβ_nonneg hint,
+  exact ⟨ha, hSte, similaritySourceLambda_pos (by norm_num) hp hSte hβ hint,
     isOnePhaseStefanSol_similaritySourceProfile (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) hp hβ_nonneg
+      (by norm_num) (by norm_num) (by norm_num) hp hβ
       contDiff_expSimilarityBeta.continuous.continuousOn hint,
     similaritySource_temp_bounds (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) hp hβ_nonneg hint⟩
+      (by norm_num) (by norm_num) hp hβ hint⟩
 
 /-- Non-degenerate intended-domain witness with concrete non-unit physical parameters
 ($\rho = 2$, $l = 3$, $k_0 = 5$, $c_0 = 7$, $\theta_f = 273$, $\theta_0 = 373$, $\delta = 2$,

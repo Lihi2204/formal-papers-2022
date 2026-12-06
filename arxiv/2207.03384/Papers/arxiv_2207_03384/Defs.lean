@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ehud Aharoni, Moran Baruch, Pradip Bose,
    Alper Buyuktosunoglu, Nir Drucker, Subhankar Pal, Tomer Pelleg, Kanthi Sarpatwar, Hayim
    Shaul, Omri Soceanu, Roman Vaculin, "Efficient Pruning for Machine Learning Under Homomorphic
-   Encryption", arXiv:2207.03384, https://arxiv.org/abs/2207.03384, DOI:
+   Encryption", arXiv:2207.03384 (v1), https://arxiv.org/abs/2207.03384, DOI:
    https://doi.org/10.1007/978-3-031-51482-1_11. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Core Definitions for HE-PEx Tile Tensors, Pruning Masks, and FC Networks
 
 Shared foundational definitions for the Lean 4 formalization of *Efficient Pruning for Machine
-Learning Under Homomorphic Encryption* (`arXiv:2207.03384`, Aharoni et al., 2022).
+Learning Under Homomorphic Encryption* (`arXiv:2207.03384v1`, Aharoni et al., 2022).
 
 ## Main definitions
 
@@ -673,8 +673,7 @@ def evalNetPrefix {R : Type*} [NonUnitalNonAssocSemiring R] {L : ℕ} {dims : Fi
 /-- Zero-layer prefix evaluation is the identity. -/
 @[simp] theorem evalNetPrefix_zero {R : Type*} [NonUnitalNonAssocSemiring R]
     {L : ℕ} {dims : Fin (L + 1) → ℕ} (net : FCNetwork R L dims) (x : Fin (dims 0) → R) :
-    evalNetPrefix net 0 (Nat.zero_le L) x = x := by
-  rfl
+    evalNetPrefix net 0 (Nat.zero_le L) x = x := by rfl
 
 /-- Recursive step equation for `evalNetPrefix`. -/
 theorem evalNetPrefix_succ {R : Type*} [NonUnitalNonAssocSemiring R]
@@ -682,8 +681,7 @@ theorem evalNetPrefix_succ {R : Type*} [NonUnitalNonAssocSemiring R]
     {k : ℕ} (hk : k + 1 ≤ L) (x : Fin (dims 0) → R) :
     evalNetPrefix net (k + 1) hk x =
       evalLayer (net.weights ⟨k, hk⟩) (net.biases ⟨k, hk⟩) (net.activations ⟨k, hk⟩)
-        (evalNetPrefix net k (Nat.le_of_succ_le hk) x) := by
-  rfl
+        (evalNetPrefix net k (Nat.le_of_succ_le hk) x) := by rfl
 
 /-- Full forward-pass inference of an `L`-layer fully connected neural network (`main.tex:520-528`).
 -/
@@ -694,8 +692,7 @@ def evalNet {R : Type*} [NonUnitalNonAssocSemiring R] {L : ℕ} {dims : Fin (L +
 /-- Equation relating `evalNet` to `evalNetPrefix`. -/
 theorem evalNet_eq_prefix {R : Type*} [NonUnitalNonAssocSemiring R]
     {L : ℕ} {dims : Fin (L + 1) → ℕ} (net : FCNetwork R L dims) (x : Fin (dims 0) → R) :
-    evalNet net x = evalNetPrefix net L le_rfl x := by
-  rfl
+    evalNet net x = evalNetPrefix net L le_rfl x := by rfl
 
 /-- Total number of scalar weights across all layers of an `FCNetwork`. -/
 def networkTotalWeights {L : ℕ} (dims : Fin (L + 1) → ℕ) : ℕ :=
@@ -724,8 +721,7 @@ def networkZeroTileCount {R : Type*} [Zero R] [DecidableEq R] {L : ℕ} {dims : 
 /-- Explicit formula for `networkZeroTileCount`. -/
 theorem networkZeroTileCount_eq {R : Type*} [Zero R] [DecidableEq R]
     {L : ℕ} {dims : Fin (L + 1) → ℕ} (net : FCNetwork R L dims) (t₁ t₂ : ℕ) :
-    networkZeroTileCount net t₁ t₂ = ∑ k : Fin L, zeroTileCount (net.weights k) t₁ t₂ := by
-  rfl
+    networkZeroTileCount net t₁ t₂ = ∑ k : Fin L, zeroTileCount (net.weights k) t₁ t₂ := by rfl
 
 /-- Total network zero-tile count never exceeds total network tiles. -/
 theorem networkZeroTileCount_le_totalTiles {R : Type*} [Zero R] [DecidableEq R]
@@ -737,6 +733,11 @@ theorem networkZeroTileCount_le_totalTiles {R : Type*} [Zero R] [DecidableEq R]
 (`main.tex:601`). Guard `0 < d` in theorems to prevent totalized division by zero. -/
 noncomputable def mseLoss {d : ℕ} (x y : Fin d → ℝ) : ℝ :=
   (∑ i : Fin d, (x i - y i) ^ 2) / (d : ℝ)
+
+/-- Defining formula for `mseLoss`. -/
+theorem mseLoss_eq {d : ℕ} (x y : Fin d → ℝ) :
+    mseLoss x y = (∑ i : Fin d, (x i - y i) ^ 2) / (d : ℝ) := by
+  rfl
 
 /-- MSE loss is always nonnegative. -/
 theorem mseLoss_nonneg {d : ℕ} (x y : Fin d → ℝ) : 0 ≤ mseLoss x y := by

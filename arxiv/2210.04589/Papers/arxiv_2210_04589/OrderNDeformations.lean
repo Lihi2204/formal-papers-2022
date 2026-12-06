@@ -22,11 +22,11 @@ Systems* (`arXiv:2210.04589v1`) on canonical truncated power-series quotient car
 - **Order-`n` deformations** (Definition 5.11, Remark 5.12): `truncSeq`, `formalRBCoeffEq_congr`,
   `extendSeqAt`, `IsOrderNDeformation` formulated literally via `truncRep` and `truncExtend` on
   `TruncSeriesModule`, and the degree-by-degree equivalence `isOrderNDeformation_iff_coeff`
-  (Eq. `\label{284.8}`).
+  (Eq. (5.8)).
 - **Extendability and obstruction cochain** (Definition 5.13): `IsExtendable`,
   `obstructionEval`, `obstructionCochain`, `obstructionCochain_apply`, and the degree-`(n + 1)`
-  splitting identity `coeff_extendSeqAt_eq_obstruction_add_coboundary1` (Eq. `\label{284.18}`).
-- **Obstruction cohomology theory** (Theorem 5.14 `\label{thm284.15}`, Definition 5.15,
+  splitting identity `coeff_extendSeqAt_eq_obstruction_add_coboundary1` (Eq. (5.10)).
+- **Obstruction cohomology theory** (Theorem 5.14, Definition 5.15,
   Corollary 5.16): the `3`-cocycle theorem `obstructionCochain_mem_relRBCocycle3` derived from the
   universal Bianchi identities, the obstruction class `obstructionClass`, the vanishing criterion
   `isExtendable_iff_obstructionClass_eq_zero`, and the integration theorem
@@ -61,9 +61,9 @@ Systems* (`arXiv:2210.04589v1`) on canonical truncated power-series quotient car
 ## Source correspondence
 
 - `main.tex`, Section 5.2, Definition 5.11, Remark 5.12, and
-  Eq. `\label{284.8}`: `truncSeq`, `IsOrderNDeformation`, `isOrderNDeformation_iff_coeff`.
+  Eq. (5.8): `truncSeq`, `IsOrderNDeformation`, `isOrderNDeformation_iff_coeff`.
 - Section 5.2, Definition 5.13: `extendSeqAt`, `IsExtendable`.
-- Section 5.2, Eq. `\label{284.18}`, Theorem 5.14, and Definition 5.15:
+- Section 5.2, Eq. (5.10), Theorem 5.14, and Definition 5.15:
   `obstructionEval`, `obstructionCochain`, `obstructionCochain_apply`,
   `coeff_extendSeqAt_eq_obstruction_add_coboundary1`, `obstructionCochain_mem_relRBCocycle3`,
   `obstructionClass`, `isExtendable_iff_obstructionClass_eq_zero`.
@@ -184,7 +184,7 @@ theorem isOrderNDeformation_iff {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Re
     IsOrderNDeformation ρ T n Tseq ↔
       (Tseq 0 = T ∧ IsRelRotaBaxter (truncRep ρ n) (truncExtend n Tseq)) := by rfl
 
-/-- Eq. `\label{284.8}`: `Tseq` defines an order-`n` deformation of `T` if and only if
+/-- Eq. (5.8): `Tseq` defines an order-`n` deformation of `T` if and only if
 `Tseq 0 = T` and `FormalRBCoeffEq ρ Tseq s` holds for all degrees `s ≤ n`. -/
 theorem isOrderNDeformation_iff_coeff {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
     {T : V →ₗ[R] L} {n : ℕ} {Tseq : ℕ → (V →ₗ[R] L)} :
@@ -310,7 +310,7 @@ theorem obstructionCochain_apply {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.R
   change obstructionEval ρ n Tseq u v w = _
   exact coeff_formalDefect_inl ρ (truncSeq n Tseq) u v w (n + 1)
 
-/-- Key algebraic splitting (Eq. `\label{284.18}`): for any `Tnext : V →ₗ[R] L`, the
+/-- Key algebraic splitting (Eq. (5.10)): for any `Tnext : V →ₗ[R] L`, the
 degree-`(n + 1)` defect of `extendSeqAt n Tseq Tnext` equals `Ob_T + ∂¹(Tnext)`. -/
 theorem coeff_extendSeqAt_eq_obstruction_add_coboundary1 {𝒯 : LeibnizTriple.Algebra R L}
     (ρ : 𝒯.Rep V) {T : V →ₗ[R] L} (hT : IsRelRotaBaxter ρ T) {n : ℕ}
@@ -791,5 +791,9 @@ theorem exists_formalDeformation_of_subsingleton_cohomology3 {𝒯 : LeibnizTrip
     rfl
 
 end OrderNDeformations
+
+attribute [nolint defsWithUnderscore]
+  IsExtendable IsOrderNDeformation extendSeqAt obstructionClass
+  obstructionCochain obstructionEval truncSeq
 
 end Papers.arxiv_2210_04589

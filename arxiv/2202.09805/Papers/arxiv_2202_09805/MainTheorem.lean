@@ -55,7 +55,7 @@ standard Lean axioms.
   `mahlerRem_eq_zero_iff_isMahlerSummable`, `mahlerRem_smul`, `mahlerReduction_not_additive`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_09805
 
@@ -221,6 +221,7 @@ noncomputable def treeCert {p : ℕ}
 
 /-- Unified tree Mahler remainder `\bar{f}_τ^{(h)} = f_τ + Δ(g_τ^{(h)})`
 (`rem:tree-remainder`, `eq:last-f-bar`). -/
+@[expose]
 noncomputable def treeRem {p : ℕ}
     (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) : RatFunc K :=
@@ -736,5 +737,8 @@ theorem mahlerReduction_not_additive (sys : CompatibleRootsOfUnity K 2) :
   simp at hdeg
 
 end MahlerReduction
+
+attribute [nolint defsWithUnderscore]
+  treeResidue treeCert treeRem mahlerCert mahlerRem
 
 end Papers.arxiv_2202_09805

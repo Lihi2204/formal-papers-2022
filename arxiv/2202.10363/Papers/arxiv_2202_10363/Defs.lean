@@ -119,16 +119,23 @@ theorem measurable_ucaGain (Nc : ℕ) (φ₀ : ℝ) : Measurable (ucaGain Nc φ�
   (continuous_ucaGain Nc φ₀).measurable
 
 /-- Vertical uniform linear array (ULA) Dirichlet-kernel gain
-`sin(π (sin θ - sin θ₀) N_v / 2) / (N_v sin(π (sin θ - sin θ₀) / 2))`, guarding removable
-singularities by `1`. -/
+`sin(π (sin θ - sin θ₀) N_v / 2) / (N_v sin(π (sin θ - sin θ₀) / 2))`, extending removable
+singularities `sin(π (sin θ - sin θ₀) / 2) = 0` continuously via `cos(N_v u) / cos(u)` (with
+fallback `1` at `N_v = 0`). -/
 def ulaGain (Nv : ℕ) (θ₀ θ : ℝ) : ℝ :=
-  if Nv = 0 ∨ Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) = 0 then 1
+  if Nv = 0 then 1
+  else if Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) = 0 then
+    Real.cos (Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2) /
+      Real.cos (Real.pi * (Real.sin θ - Real.sin θ₀) / 2)
   else Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2) /
     (Nv * Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2))
 
 theorem ulaGain_def (Nv : ℕ) (θ₀ θ : ℝ) :
     ulaGain Nv θ₀ θ =
-      if Nv = 0 ∨ Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) = 0 then 1
+      if Nv = 0 then 1
+      else if Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) = 0 then
+        Real.cos (Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2) /
+          Real.cos (Real.pi * (Real.sin θ - Real.sin θ₀) / 2)
       else Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2) /
         (Nv * Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2)) := by
   rfl
@@ -142,9 +149,15 @@ theorem ulaGain_self (Nv : ℕ) (θ₀ : ℝ) : ulaGain Nv θ₀ θ₀ = 1 := by
 @[simp]
 theorem ulaGain_one (θ₀ θ : ℝ) : ulaGain 1 θ₀ θ = 1 := by
   rw [ulaGain_def]
-  by_cases hs : Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) = 0
-  · simp [hs]
-  · simp [hs]
+  simp only [one_ne_zero, ↓reduceIte, Nat.cast_one, mul_one, one_mul]
+  split_ifs with hs
+  · have hcos : Real.cos (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) ≠ 0 := by
+      intro hc
+      have h1 := Real.sin_sq_add_cos_sq (Real.pi * (Real.sin θ - Real.sin θ₀) / 2)
+      rw [hs, hc] at h1
+      norm_num at h1
+    exact div_self hcos
+  · exact div_self hs
 
 private lemma abs_sin_nat_mul_le (n : ℕ) (x : ℝ) :
     |Real.sin ((n : ℝ) * x)| ≤ (n : ℝ) * |Real.sin x| := by
@@ -170,15 +183,95 @@ private lemma abs_sin_nat_mul_le (n : ℕ) (x : ℝ) :
 /-- Uniform bound `|ulaGain Nv θ₀ θ| ≤ 1` for all element counts and elevation angles. -/
 theorem abs_ulaGain_le_one (Nv : ℕ) (θ₀ θ : ℝ) : |ulaGain Nv θ₀ θ| ≤ 1 := by
   rw [ulaGain_def]
-  split_ifs with h
+  split_ifs with hN hs
   · norm_num
-  · rcases not_or.mp h with ⟨hN, hs⟩
-    have hNpos : (0 : ℝ) < Nv := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN)
+  · have hcos_abs : |Real.cos (Real.pi * (Real.sin θ - Real.sin θ₀) / 2)| = 1 := by
+      have h1 := Real.sin_sq_add_cos_sq (Real.pi * (Real.sin θ - Real.sin θ₀) / 2)
+      rw [hs, zero_pow two_ne_zero, zero_add] at h1
+      rcases sq_eq_one_iff.mp h1 with hc | hc <;> simp [hc]
+    rw [abs_div, hcos_abs, div_one]
+    exact Real.abs_cos_le_one _
+  · have hNpos : (0 : ℝ) < Nv := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN)
     have hspos : 0 < |Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2)| := abs_pos.mpr hs
     have harg : Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2 =
         (Nv : ℝ) * (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) := by ring
     rw [abs_div, abs_mul, abs_of_pos hNpos, harg, div_le_one (mul_pos hNpos hspos)]
     exact abs_sin_nat_mul_le Nv _
+
+/-- At the extreme `|sin θ - sin θ₀| = 2` (with `N_v > 0`), `ulaGain` equals `(-1)^(N_v + 1)`
+(specifically `-1` when `N_v` is even and `1` when `N_v` is odd), matching the Dirichlet-kernel
+limit. -/
+theorem ulaGain_of_abs_sin_sub_eq_two {Nv : ℕ} (hN : Nv ≠ 0) {θ₀ θ : ℝ}
+    (hdiff : |Real.sin θ - Real.sin θ₀| = 2) :
+    ulaGain Nv θ₀ θ = (-1 : ℝ) ^ (Nv + 1) := by
+  rw [ulaGain_def]
+  simp only [hN, ↓reduceIte]
+  rcases abs_eq (by positivity : (0 : ℝ) ≤ 2) |>.mp hdiff with h2 | h2
+  · have hu : Real.pi * (Real.sin θ - Real.sin θ₀) / 2 = Real.pi := by rw [h2]; ring
+    have hNu : Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2 = (Nv : ℝ) * Real.pi := by
+      rw [h2]; ring
+    rw [hu, hNu, Real.sin_pi]
+    simp only [↓reduceIte, Real.cos_pi, Real.cos_nat_mul_pi]
+    rw [pow_succ]; ring
+  · have hu : Real.pi * (Real.sin θ - Real.sin θ₀) / 2 = -Real.pi := by rw [h2]; ring
+    have hNu : Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2 = -((Nv : ℝ) * Real.pi) := by
+      rw [h2]; ring
+    rw [hu, hNu, Real.sin_neg, Real.sin_pi, neg_zero]
+    simp only [↓reduceIte, Real.cos_neg, Real.cos_pi, Real.cos_nat_mul_pi]
+    rw [pow_succ]; ring
+
+/-- For all angles with `|sin θ - sin θ₀| < 2` (in particular all physical elevations
+`θ, θ₀ ∈ [0, π / 2)`), every zero of `sin(π (sin θ - sin θ₀) / 2)` satisfies
+`sin θ = sin θ₀` and `ulaGain Nv θ₀ θ = 1`. -/
+theorem ulaGain_eq_one_of_abs_sin_sub_lt_two (Nv : ℕ) {θ₀ θ : ℝ}
+    (hlt : |Real.sin θ - Real.sin θ₀| < 2)
+    (hs : Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) = 0) :
+    ulaGain Nv θ₀ θ = 1 := by
+  have habs : |Real.pi * (Real.sin θ - Real.sin θ₀) / 2| < Real.pi := by
+    rw [abs_div, abs_mul, abs_of_pos Real.pi_pos, abs_of_pos (by positivity : (0 : ℝ) < 2)]
+    nlinarith [Real.pi_pos]
+  have hmem : Real.pi * (Real.sin θ - Real.sin θ₀) / 2 ∈ Set.Ioo (-Real.pi) Real.pi :=
+    abs_lt.mp habs
+  have hzero : Real.pi * (Real.sin θ - Real.sin θ₀) / 2 = 0 := by
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hneg | hpos
+    · have hsin_neg : Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) < 0 := by
+        rw [← neg_pos, ← Real.sin_neg]
+        exact Real.sin_pos_of_pos_of_lt_pi (neg_pos.mpr hneg) (by linarith [hmem.1])
+      linarith
+    · have hsin_pos : 0 < Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) :=
+        Real.sin_pos_of_pos_of_lt_pi hpos hmem.2
+      linarith
+  have hdiff0 : Real.sin θ - Real.sin θ₀ = 0 :=
+    (mul_eq_zero.mp (by linarith : Real.pi * (Real.sin θ - Real.sin θ₀) = 0)).resolve_left
+      Real.pi_ne_zero
+  rw [ulaGain_def]
+  split_ifs <;> simp [hdiff0]
+
+/-- At any removable singularity `sin(π (sin θ - sin θ₀) / 2) = 0`, the squared power gain
+`(ulaGain Nv θ₀ θ) ^ 2` equals `1`. -/
+theorem ulaGain_sq_of_sin_eq_zero (Nv : ℕ) {θ₀ θ : ℝ}
+    (hs : Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) = 0) :
+    (ulaGain Nv θ₀ θ) ^ 2 = 1 := by
+  rw [ulaGain_def]
+  split_ifs with hN
+  · norm_num
+  · have hcos_sq : Real.cos (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) ^ 2 = 1 := by
+      have h1 := Real.sin_sq_add_cos_sq (Real.pi * (Real.sin θ - Real.sin θ₀) / 2)
+      rw [hs, zero_pow two_ne_zero, zero_add] at h1
+      exact h1
+    have hsin_Nu : Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2) = 0 := by
+      have harg : Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2 =
+          (Nv : ℝ) * (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) := by ring
+      rw [harg]
+      have hle := abs_sin_nat_mul_le Nv (Real.pi * (Real.sin θ - Real.sin θ₀) / 2)
+      rw [hs, abs_zero, mul_zero] at hle
+      exact abs_eq_zero.mp (le_antisymm hle (abs_nonneg _))
+    have hcos_Nu_sq : Real.cos (Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2) ^ 2 = 1 := by
+      have h1 := Real.sin_sq_add_cos_sq (Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2)
+      rw [hsin_Nu, zero_pow two_ne_zero, zero_add] at h1
+      exact h1
+    rw [div_pow, hcos_Nu_sq, hcos_sq, div_one]
 
 /-- Measurability of the ULA elevation gain pattern. -/
 @[fun_prop]
@@ -190,7 +283,9 @@ theorem measurable_ulaGain (Nv : ℕ) (θ₀ : ℝ) : Measurable (ulaGain Nv θ�
     rw [heq]
     exact measurable_const
   · have heq : ulaGain Nv θ₀ = fun θ ↦
-        if Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) = 0 then 1
+        if Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) = 0 then
+          Real.cos (Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2) /
+            Real.cos (Real.pi * (Real.sin θ - Real.sin θ₀) / 2)
         else Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2) /
           (Nv * Real.sin (Real.pi * (Real.sin θ - Real.sin θ₀) / 2)) := by
       ext θ
@@ -204,8 +299,16 @@ theorem measurable_ulaGain (Nv : ℕ) (θ₀ : ℝ) : Measurable (ulaGain Nv θ�
       Real.continuous_sin.comp
         (((continuous_const.mul (Real.continuous_sin.sub continuous_const)).mul
           continuous_const).div_const 2)
+    have hcont3 : Continuous fun θ : ℝ ↦ Real.cos (Real.pi * (Real.sin θ - Real.sin θ₀) / 2) :=
+      Real.continuous_cos.comp
+        ((continuous_const.mul (Real.continuous_sin.sub continuous_const)).div_const 2)
+    have hcont4 :
+        Continuous fun θ : ℝ ↦ Real.cos (Real.pi * (Real.sin θ - Real.sin θ₀) * Nv / 2) :=
+      Real.continuous_cos.comp
+        (((continuous_const.mul (Real.continuous_sin.sub continuous_const)).mul
+          continuous_const).div_const 2)
     refine Measurable.ite ((measurableSet_singleton 0).preimage hcont1.measurable)
-      measurable_const ?_
+      (hcont4.measurable.div hcont3.measurable) ?_
     exact hcont2.measurable.div (measurable_const.mul hcont1.measurable)
 
 /-- Separable uniform cylindrical array (UcylA) gain `G(φ, θ) = G_c(φ) * G_v(θ)` for `N_c × N_v`

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Creators: Jean Pierre Allamaa, Panagiotis Patrinos, Herman Van der Auweraer, Tong Duy Son.
    Title: Safety Envelope for Orthogonal Collocation Methods in Embedded Optimal Control.
-   Source: arXiv:2211.14853 (v1) (https://arxiv.org/abs/2211.14853).
+   Source: arXiv:2211.14853 (v2) (https://arxiv.org/abs/2211.14853).
    Copyright: Copyright (c) 2022 Jean Pierre Allamaa, Panagiotis Patrinos,
      Herman Van der Auweraer, Tong Duy Son.
    License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/;
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 Formalizes the constrained analytical academic optimal control problem of Section 4.2 of
 Jean Pierre Allamaa, Panagiotis Patrinos, Herman Van der Auweraer, and Tong Duy Son,
 *Safety Envelope for Orthogonal Collocation Methods in Embedded Optimal Control*
-(`arXiv:2211.14853v1`), proved under standard Lean axioms:
+(`arXiv:2211.14853v2`), proved under standard Lean axioms:
 
 - Exact two-switching-time Pontryagin–Mangasarian global optimal solution
   (`Papers.arxiv_2211_14853.exists_academic_optimal_process`).

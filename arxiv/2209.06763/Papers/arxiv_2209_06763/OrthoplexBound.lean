@@ -16,21 +16,21 @@ public import Papers.arxiv_2209_06763.BukhCoxBound
 # Orthoplex / Rankin Bound
 
 Formalization of the Orthoplex / Rankin bound (Theorem 3.6(ii) of K. Mahesh Krishna, *"p-adic
-Welch Bounds and p-adic Zauner Conjecture"*, `arXiv:2209.06763`) over `ℝ` or `ℂ`: whenever
+Welch Bounds and p-adic Zauner Conjecture"*, `arXiv:2209.06763v1`) over `ℝ` or `ℂ`: whenever
 `n > gerzonBound d 𝕜`, any `n` unit vectors `τ₁, …, τₙ ∈ 𝕜^d` satisfy
 `max_{j ≠ k} ‖⟪τ_j, τ_k⟫‖ ≥ 1 / √d`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.06763».orthoplex_bound`: Orthoplex / Rankin bound for `n > gerzonBound d 𝕜`.
+- `Papers.arxiv_2209_06763.orthoplex_bound`: Orthoplex / Rankin bound for `n > gerzonBound d 𝕜`.
 
 ## Source correspondence
 
 - `P-ADIC_WELCH.tex`:
-  - Theorem 3.6(ii) (`\label{LEVENSTEINBOUND}`): `Papers.«arxiv-2209.06763».orthoplex_bound`.
+  - Theorem 3.6(ii) (`P-ADIC_WELCH.tex:312-315`): `Papers.arxiv_2209_06763.orthoplex_bound`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_06763
 

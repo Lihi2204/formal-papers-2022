@@ -969,12 +969,14 @@ noncomputable def enblFormula [Fintype P] (N : PetriNet P T) (t : T) : QFLIAForm
 `ENBL_t(p) = GEQ_{H(t)}(p)`. -/
 theorem enblFormula_eq_geqFormula_hurdle [Fintype P] (N : PetriNet P T) (t : T) :
     enblFormula N t = geqFormula (N.hurdle [t]) := by
-  simp [enblFormula, geqFormula]
+  change QFLIAFormula.conjList (Finset.univ.toList.map fun p ↦
+    QFLIAFormula.atom .ge (.var p) (.const (N.pre t p : ℤ))) = geqFormula (N.hurdle [t])
+  simp [geqFormula, PetriNet.hurdle_singleton]
 
 /-- Semantic characterization of `ENBL_t`: `m ⊨ ENBL_t ↔ t` is enabled at `m`. -/
 theorem models_enblFormula [Fintype P] (N : PetriNet P T) (t : T) (m : Marking P) :
     (enblFormula N t).models m ↔ N.IsEnabled t m := by
-  rw [enblFormula_eq_geqFormula_hurdle, models_geqFormula, PetriNet.hurdle_singleton,
+  rw [enblFormula_eq_geqFormula_hurdle N t, models_geqFormula, PetriNet.hurdle_singleton,
     PetriNet.isEnabled_iff]
   rfl
 
@@ -1064,7 +1066,7 @@ theorem models_fireFormula [Fintype P] (N : PetriNet P T) (t : T) (m m' : Markin
     (fireFormula N t).models (pairMarking m m') ↔ m = m' ∨ N.Fires m t m' := by
   unfold fireFormula
   rw [QFLIAFormula.models_or, QFLIAFormula.models_and, models_eqFormula,
-    QFLIAFormula.models_onLeft, models_enblFormula, models_deltaFormula,
+    QFLIAFormula.models_onLeft, models_enblFormula N t m, models_deltaFormula N t m m',
     PetriNet.fires_iff_displacement]
 
 /-- **Equation (6)** (`main.tex:544-547`):

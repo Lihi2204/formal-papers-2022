@@ -23,8 +23,8 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 Formalizes Section 3 local results of `main.tex`:
 the 5-block 4D degree-of-freedom index type `DofIdx4D` and functional family `dof4DLM`,
 exact block and total dimension counts matching `dof4Total` and `dimPoly 4 k`, the non-unisolvency
-consequence of the unedited face-tetrahedron polynomial , single-facet and full 4D
-bubble factorization (`\eqref{B4}`), and Theorem 3.1 (4D unisolvency) under standard Lean axioms.
+consequence of the unedited face-tetrahedron polynomial `(3.4)`, single-facet and full 4D
+bubble factorization (`(3.10)`), and Theorem 3.1 (4D unisolvency) under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,8 +41,7 @@ bubble factorization (`\eqref{B4}`), and Theorem 3.1 (4D unisolvency) under stan
 
 ## Source correspondence
 
-* `main.tex`: Section 3 (--,
-  `\eqref{B4}`, and Theorem 3.1, lines 410--568).
+* `main.tex`: Section 3 (`(3.1)`--`(3.6)`, `(3.10)`, and Theorem 3.1, lines 410--568).
 
 ## Formalization Notes
 
@@ -59,9 +58,11 @@ open scoped ContDiff RealInnerProductSpace Topology
 /-! ### 1. 4D Sub-Simplices, Degree-of-Freedom Index Type, and Linear Functional Family -/
 
 /-- Unordered 2-faces (face-triangles) of a 4-simplex (`3`-element subsets of `Fin 5`). -/
+@[nolint defsWithUnderscore]
 abbrev SimplexFaceTri4D : Type := {F : Finset (Fin 5) // F.card = 3}
 
 /-- Unordered 3-faces (face-tetrahedra) of a 4-simplex (`4`-element subsets of `Fin 5`). -/
+@[nolint defsWithUnderscore]
 abbrev SimplexFaceTet4D : Type := {T : Finset (Fin 5) // T.card = 4}
 
 private lemma card_fin5_subset (r : ℕ) :
@@ -85,34 +86,41 @@ theorem card_simplexFaceTet4D : Fintype.card SimplexFaceTet4D = 5 := by
   rw [card_fin5_subset 4]; decide
 
 /-- Block 1: vertex jet indices (`< 8 * m + 1`) on the 5 vertices of a 4-simplex. -/
+@[nolint defsWithUnderscore]
 abbrev DofIdx4DVertex (m : ℕ) : Type := Fin 5 × VertexJetMulti 4 (8 * m + 1)
 
 /-- Block 2: edge normal jet indices (`< 4 * m + 1`) on the 10 edges of a 4-simplex. -/
+@[nolint defsWithUnderscore]
 abbrev DofIdx4DEdge (m k : ℕ) : Type :=
   Σ (_e : SimplexEdge 4) (j' : Fin (4 * m + 1)),
     SimplexBaryIndex 2 j' × EdgeInteriorIdx (Int.toNat ((k : ℤ) - 16 * m - 1 + j'))
 
 /-- Block 3: face-triangle normal jet indices (`< 2 * m + 1`) on the 10 face-triangles. -/
+@[nolint defsWithUnderscore]
 abbrev DofIdx4DFaceTri (m k : ℕ) : Type :=
   SimplexFaceTri4D × Σ (i : Fin (2 * m + 1)),
     SimplexBaryIndex 1 i.1 × TruncSet2D (k - 12 * m - 3 + 2 * i) (i - 1)
 
 /-- Block 4: face-tetrahedron normal jet indices (`≤ m`) on the 5 face-tetrahedra. -/
+@[nolint defsWithUnderscore]
 abbrev DofIdx4DFaceTet (m k : ℕ) : Type :=
   SimplexFaceTet4D × Σ (i : Fin (m + 1)),
     TruncSet3D (k - 8 * m - 4 + 3 * i) (2 * m + 2 * i - 2) (i - 1)
 
 /-- Block 5: interior 4-simplex value indices. -/
+@[nolint defsWithUnderscore]
 abbrev DofIdx4DSimplex (m k : ℕ) : Type :=
   TruncSet4D (k - 5 * m - 5) (4 * m - 3) (m - 2)
 
 /-- Disjoint union of all 5 blocks of 4D $C^m$-$P_k^{(4)}$ degrees of freedom. -/
+@[nolint defsWithUnderscore]
 abbrev DofIdx4D (m k : ℕ) : Type :=
   DofIdx4DVertex m ⊕ DofIdx4DEdge m k ⊕ DofIdx4DFaceTri m k ⊕
     DofIdx4DFaceTet m k ⊕ DofIdx4DSimplex m k
 
 /-- Linear projection from all functions `EuclideanSpace ℝ (Fin 4) → ℝ` onto
 `smoothFunSubmodule (EuclideanSpace ℝ (Fin 4))`, acting as identity on smooth functions. -/
+@[nolint defsWithUnderscore]
 noncomputable def smoothFunProj4D :
     (EuclideanSpace ℝ (Fin 4) → ℝ) →ₗ[ℝ] smoothFunSubmodule (EuclideanSpace ℝ (Fin 4)) :=
   (smoothFunSubmodule (EuclideanSpace ℝ (Fin 4))).projectionOnto _
@@ -124,6 +132,7 @@ theorem smoothFunProj4D_of_mem {f : EuclideanSpace ℝ (Fin 4) → ℝ}
   (smoothFunSubmodule (EuclideanSpace ℝ (Fin 4))).projectionOnto_apply_left _ ⟨f, hf⟩
 
 /-- Extension of `dirJetLM x vs` to all functions `EuclideanSpace ℝ (Fin 4) → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def extDirJetLM4D (x : EuclideanSpace ℝ (Fin 4))
     (vs : List (EuclideanSpace ℝ (Fin 4))) : (EuclideanSpace ℝ (Fin 4) → ℝ) →ₗ[ℝ] ℝ :=
   (dirJetLM x vs).comp smoothFunProj4D
@@ -147,6 +156,7 @@ theorem extDirJetLM4D_apply_of_mem_polyFunSubmodule (x : EuclideanSpace ℝ (Fin
   extDirJetLM4D_apply_of_contDiff x vs (contDiff_of_mem_polyFunSubmodule hf ∞)
 
 /-- Evaluation node of a 4D degree of freedom `idx : DofIdx4D m k` on `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dof4DNode (S : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 4)) 4)
     (m k : ℕ) : DofIdx4D m k → EuclideanSpace ℝ (Fin 4)
   | Sum.inl ⟨v, _⟩ => S.points v
@@ -161,6 +171,7 @@ noncomputable def dof4DNode (S : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 4))
       baryPoint S (truncWeights4D (k - 5 * m - 5) (4 * m - 3) (m - 2) b.1)
 
 /-- Differentiation direction list of a 4D degree of freedom `idx : DofIdx4D m k` on `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dof4DDirs (S : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 4)) 4)
     (m k : ℕ) : DofIdx4D m k → List (EuclideanSpace ℝ (Fin 4))
   | Sum.inl ⟨_, α⟩ => axisDirList (EuclideanSpace.basisFun (Fin 4) ℝ) α.1
@@ -240,6 +251,7 @@ theorem dof4DDirs_simplex (S : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 4)) 4
     dof4DDirs S m k (Sum.inr (Sum.inr (Sum.inr (Sum.inr b)))) = [] := by rfl
 
 /-- Local 4D $C^m$-$P_k^{(4)}$ degree-of-freedom linear functional family on `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dof4DLM (S : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 4)) 4) (m k : ℕ) :
     DofIdx4D m k → ((EuclideanSpace ℝ (Fin 4) → ℝ) →ₗ[ℝ] ℝ) :=
   fun idx ↦ extDirJetLM4D (dof4DNode S m k idx) (dof4DDirs S m k idx)
@@ -263,7 +275,7 @@ theorem dof4DLM_apply_of_mem_polyFunSubmodule (S : Affine.Simplex ℝ (Euclidean
       TauCeti.iteratedFDerivAlong ℝ (dof4DDirs S m k idx) f (dof4DNode S m k idx) :=
   dof4DLM_apply_of_contDiff S m k idx (contDiff_of_mem_polyFunSubmodule hf ∞)
 
-/-! ### 2. Exact Block Counts (--) and Erratum Consequence -/
+/-! ### 2. Exact Block Counts (`(3.1)`--`(3.6)`) and Erratum Consequence -/
 
 theorem card_dof4D_vertex (m : ℕ) :
     Fintype.card (DofIdx4DVertex m) = 5 * dof4Vertex m := by
@@ -574,9 +586,8 @@ private lemma baryCoord_faceOpposite_simplexParamMap4D {n m' : ℕ}
       (simplexParamMap ((stdSimplex n).face hF) y) = 0 := by
   let B := simplexParamMap ((stdSimplex n).face hF)
   have h0 : baryCoord (stdSimplex n) (Module.finrank_fin_fun ℝ) v (B 0) = 0 := by
-    rw [← stdSimplexPts_last m', simplexParamMap_face_stdSimplex_pts4D hF]
-    change baryCoord (stdSimplex n) _ v ((stdSimplex n).points _) = 0
-    rw [baryCoord_apply_vertex]
+    rw [← stdSimplexPts_last m', simplexParamMap_face_stdSimplex_pts4D hF, ← stdSimplex_points n,
+      baryCoord_apply_vertex]
     exact ite_eq_right_iff.mpr fun h ↦ (hFv (h ▸ Finset.orderEmbOfFin_mem F hF (Fin.last m'))).elim
   have hlin : ∀ w : Fin m' → ℝ,
       (baryCoord (stdSimplex n) (Module.finrank_fin_fun ℝ) v).linear (B.contLinear w) = 0 := by
@@ -593,14 +604,12 @@ private lemma baryCoord_faceOpposite_simplexParamMap4D {n m' : ℕ}
         add_zero, add_sub_cancel_left, Affine.Simplex.face_points, stdSimplex_points]
     rw [hmap, map_sum]
     refine Finset.sum_eq_zero fun j _ ↦ ?_
-    rw [map_smul, smul_eq_mul, ← vsub_eq_sub, AffineMap.linear_apply_vsub]
-    change w j * (baryCoord (stdSimplex n) _ v ((stdSimplex n).points _) -
-      baryCoord (stdSimplex n) _ v ((stdSimplex n).points _)) = 0
+    rw [map_smul, smul_eq_mul, ← vsub_eq_sub, AffineMap.linear_apply_vsub, ← stdSimplex_points n]
     have hne1 : v ≠ F.orderEmbOfFin hF (Fin.castSucc j) :=
       fun h ↦ hFv (h ▸ Finset.orderEmbOfFin_mem F hF _)
     have hne2 : v ≠ F.orderEmbOfFin hF (Fin.last m') :=
       fun h ↦ hFv (h ▸ Finset.orderEmbOfFin_mem F hF _)
-    simp [baryCoord_apply_vertex, hne1, hne2]
+    simp [vsub_eq_sub, baryCoord_apply_vertex, hne1, hne2]
   have hvadd : B y = B.contLinear y +ᵥ B 0 := by
     change B.toAffineMap y = B.toAffineMap.linear y +ᵥ B.toAffineMap 0
     rw [← B.toAffineMap.map_vadd 0 y, vadd_eq_add, add_zero]
@@ -877,7 +886,7 @@ theorem facet_bubble_factor_of_dof4D_face_zero
         ⟨fun y₃ ↦ g (B_T y₃), comp_simplexParamMap_mem_polyFunSubmodule _ hg_mem⟩
       have hg_T_ker : g_T ∈ LinearMap.ker
           (simplexJetLM 3 (by decide) (k - i) (8 * m + 1 - i) (4 * m + 1 - i)) := by
-        rw [mem_ker_simplexJetLM_iff (by decide)]
+        rw [mem_ker_simplexJetLM_iff (by decide), vanishesAtVertices_iff]
         refine ⟨fun j us hus ↦ ?_, fun e₃ j' r us huslen _ ↦ ?_⟩
         · let u := T.orderEmbOfFin hT j
           have huT : u ∈ T := Finset.orderEmbOfFin_mem T hT j
@@ -894,17 +903,20 @@ theorem facet_bubble_factor_of_dof4D_face_zero
           have hg0 : TauCeti.iteratedFDerivAlong ℝ (us.map B_T.contLinear) g
               (B_T (stdSimplexPts 3 j)) = 0 := by
             rw [hBT_j]; exact hpow.resolve_left hfac_ne
-          change TauCeti.iteratedFDerivAlong ℝ us (fun y₃ ↦ g (B_T y₃)) (stdSimplexPts 3 j) = 0
-          rw [TauCeti.iteratedFDerivAlong_comp_of_hasFDerivAt (fun _ ↦ B_T.hasFDerivAt) hg_cd us
-            (WithTop.coe_le_coe.mpr le_top)]
+          change TauCeti.iteratedFDerivAlong ℝ us (fun y₃ ↦ g (B_T y₃))
+            ((stdSimplex 3).points j) = 0
+          rw [stdSimplex_points, TauCeti.iteratedFDerivAlong_comp_of_hasFDerivAt
+            (fun _ ↦ B_T.hasFDerivAt) hg_cd us (WithTop.coe_le_coe.mpr le_top)]
           exact hg0
         · let e₄ : SimplexEdge 4 := ⟨e₃.1.map (T.orderEmbOfFin hT).toEmbedding, by simp [e₃.2]⟩
           have he₄T : e₄.1 ⊆ T := fun x hx ↦ by
             obtain ⟨j, _, rfl⟩ := Finset.mem_map.mp hx; exact Finset.orderEmbOfFin_mem T hT j
-          have he0 : e₄.endpoints.1 = T.orderEmbOfFin hT e₃.endpoints.1 :=
-            orderEmbOfFin_map4D hT e₃.2 e₄.2 0
-          have he1 : e₄.endpoints.2 = T.orderEmbOfFin hT e₃.endpoints.2 :=
-            orderEmbOfFin_map4D hT e₃.2 e₄.2 1
+          have he0 : e₄.endpoints.1 = T.orderEmbOfFin hT e₃.endpoints.1 := by
+            rw [SimplexEdge.endpoints_fst, SimplexEdge.endpoints_fst]
+            exact orderEmbOfFin_map4D hT e₃.2 e₄.2 0
+          have he1 : e₄.endpoints.2 = T.orderEmbOfFin hT e₃.endpoints.2 := by
+            rw [SimplexEdge.endpoints_snd, SimplexEdge.endpoints_snd]
+            exact orderEmbOfFin_map4D hT e₃.2 e₄.2 1
           let N' := Int.toNat (((k - i : ℕ) : ℤ) - 2 * ↑(8 * m + 1 - i) + 1 + j'.1)
           let r' : Fin N' := r
           let t : ℝ := ((r'.1 : ℝ) + 1) / ((N' : ℝ) + 1)
@@ -1199,10 +1211,9 @@ theorem facet_bubble_factor_of_dof4D_face_zero
           have hv3 : ∀ j : Fin 4,
               (μ j).linear (stdSimplexPts 3 j - stdSimplexPts 3 (j + 1)) ≠ 0 := fun j ↦ by
             have h := (μ j).linear_apply_vsub (stdSimplexPts 3 j) (stdSimplexPts 3 (j + 1))
-            rw [vsub_eq_sub] at h; rw [h]
-            change μ j ((stdSimplex 3).points j) - μ j ((stdSimplex 3).points (j + 1)) ≠ 0
+            rw [vsub_eq_sub] at h; rw [h, ← stdSimplex_points 3]
             have hne : j ≠ j + 1 := by fin_cases j <;> decide
-            simp [μ, hne]
+            simp [vsub_eq_sub, μ, hne]
           obtain ⟨⟨q', hq'mem, hqq'⟩, _⟩ := exists_polyFunSubmodule_bubble_mul_of_faceOpposite
             (r := 1) (stdSimplex 3) (Module.finrank_fin_fun ℝ) q_sub.2
             (fun j ↦ stdSimplexPts 3 j - stdSimplexPts 3 (j + 1)) hv3 hface_van
@@ -1321,7 +1332,7 @@ theorem facet_bubble_factor_of_dof4D_face_zero
     (baryCoord_eq_zero_of_mem_faceOpposite S finrank_euclideanSpace_fin v hx)
     (by omega) (contDiff_of_mem_polyFunSubmodule hq_mem _).contDiffAt
 
-/-- **Full 4D bubble factorization (`\eqref{B4}`)**: if `1 ≤ m`, `16 * m + 1 ≤ k`, and
+/-- **Full 4D bubble factorization (`(3.10)`)**: if `1 ≤ m`, `16 * m + 1 ≤ k`, and
 `p ∈ Module.polyFunSubmodule (EuclideanSpace ℝ (Fin 4)) k` vanishes on blocks 1–4 of `dof4DLM S m k`
 (vertices, edges, face-triangles, and face-tetrahedra), then `p` is divisible by
 `∏ v : Fin 5, (baryCoord S _ v) ^ (m + 1)` with quotient in `polyFunSubmodule _ (k - 5 * m - 5)`,
@@ -1462,6 +1473,7 @@ theorem theorem3_1_isUnisolvent_4D (S : Affine.Simplex ℝ (EuclideanSpace ℝ (
 
 /-- Dual nodal basis of `Module.polyFunSubmodule (EuclideanSpace ℝ (Fin 4)) k` for
 4D $C^m$-$P_k^{(4)}$ (`1 ≤ m`, `16 * m + 1 ≤ k`). -/
+@[nolint defsWithUnderscore]
 noncomputable def nodalBasis4D (S : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 4)) 4)
     {m k : ℕ} (hm : 1 ≤ m) (hk : 16 * m + 1 ≤ k) :
     Module.Basis (DofIdx4D m k) ℝ (Module.polyFunSubmodule (EuclideanSpace ℝ (Fin 4)) k) :=

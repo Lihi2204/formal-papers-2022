@@ -66,7 +66,7 @@ $\ell^1$-invariant functions on $\mathbb{T}^d$ via the one-dimensional Skolem--M
 
 -/
 
-@[expose] public section
+public section
 
 open ComplexConjugate Filter Finset MeasureTheory Set Topology
 open scoped ComplexOrder ENNReal Real
@@ -94,6 +94,7 @@ theorem isPositiveDefiniteSub_torusChar {d : ℕ} (α : Fin d → ℤ) :
 /-- A real-valued function $f : \mathbb{T}^d \to \mathbb{R}$ is **positive definite** on
 $\mathbb{T}^d$ if its complex lift $\theta \mapsto (f(\theta) : \mathbb{C})$ is positive definite
 in the sense of `TauCeti.IsPositiveDefiniteSub`. -/
+@[expose]
 def IsPosDefOnTorus {d : ℕ} (f : Torus d → ℝ) : Prop :=
   TauCeti.IsPositiveDefiniteSub fun θ ↦ (f θ : ℂ)
 
@@ -105,6 +106,7 @@ theorem isPosDefOnTorus_iff {d : ℕ} (f : Torus d → ℝ) :
 /-- A real-valued function $f : \mathbb{T}^d \to \mathbb{R}$ is **strictly positive definite** on
 $\mathbb{T}^d$ if its complex lift $\theta \mapsto (f(\theta) : \mathbb{C})$ is strictly positive
 definite in the sense of `TauCeti.IsStrictlyPositiveDefiniteSub`. -/
+@[expose]
 def IsStrictlyPosDefOnTorus {d : ℕ} (f : Torus d → ℝ) : Prop :=
   TauCeti.IsStrictlyPositiveDefiniteSub fun θ ↦ (f θ : ℂ)
 
@@ -462,6 +464,7 @@ theorem posDefOnTorus_nonneg_orthant_counterexample :
 
 /-- The index-set condition characterizing strict positive definiteness for continuous
 $\ell^1$-invariant positive definite functions on $\mathbb{T}^d$. -/
+@[expose]
 def L1SpdfCond (S : Set ℕ) : Prop :=
   ∀ n l : ℕ, n < l → ∃ m : ℕ, n + m * l ∈ S ∨ (l - n) + m * l ∈ S
 

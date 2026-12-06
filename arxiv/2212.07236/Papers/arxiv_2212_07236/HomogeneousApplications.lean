@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Ruzhansky, Anjali Shriwastawa,
    Bankteshwar Tiwari, "Hardy inequalities on metric measure spaces, IV: The case $p=1$",
-   arXiv:2212.07236, https://arxiv.org/abs/2212.07236, DOI:
+   arXiv:2212.07236 (v1), https://arxiv.org/abs/2212.07236, DOI:
    https://doi.org/10.1515/forum-2023-0319. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,12 +28,12 @@ Formalizes Sections 2.1 and 3.2(a) of Ruzhansky, Shriwastawa, and Tiwari (`arXiv
     $|D_\lambda(\omega)| = \lambda^Q |\omega|$ (`homogeneous_group_haar_dilation_measure`) and
     change of variables
     $\int_{\mathbb{G}} f(\lambda x)\,dx = \lambda^{-Q} \int_{\mathbb{G}} f(x)\,dx$
-    (`homogeneous_group_lintegral_dilation`, `homogeneous_group_integral_dilation`, Eq. (2.2)).
+    (`homogeneous_group_lintegral_dilation`, `homogeneous_group_integral_dilation`, Eq. (2.3)).
   - Quasi-norms $|\cdot|$ (`HomogeneousGroup.IsHomogQuasiNorm`), unit sphere $\mathfrak{S}$
     (`HomogeneousGroup.unitQuasiSphere`), unique finite Radon surface measure $\sigma$
     (`HomogeneousGroup.quasiSphereMeasure`, `homogeneous_group_quasiSphereMeasure_unique`),
     and polar decomposition (`homogeneous_group_polar_lintegral`,
-    `homogeneous_group_polar_integral`, Eq. (2.3) `\label{polar}`).
+    `homogeneous_group_polar_integral`, Eq. (2.4)).
 - **Section 3.2(a) (Power-Weight Endpoint Hardy Inequality on Homogeneous Lie Groups)**:
   - Explicit evaluation of the outer radial integral $U(R)$, inner essential supremum $V(R)$,
     and $R$-slice product in Eqs. (3.14)–(3.15) (`homogeneous_power_outer_integral_eq`,
@@ -55,9 +55,8 @@ Formalizes Sections 2.1 and 3.2(a) of Ruzhansky, Shriwastawa, and Tiwari (`arXiv
 ## Source correspondence
 
 - `main.tex` (compiled lines 216–378):
-  - Section 2.1 (lines 216–242): Eq. (2.2), Eq. (2.3).
-  - Section 3.2(a) (lines 350–378): Eqs. (3.14)–(3.15), Corollary 3.3
-    (`\label{cor4.1}`, Eq. (3.16) `\label{eq4.3}`).
+  - Section 2.1 (lines 216–242): Eq. (2.3), Eq. (2.4).
+  - Section 3.2(a) (lines 350–378): Eqs. (3.14)–(3.15), Corollary 3.3 (Eq. (3.16)).
 -/
 
 public section
@@ -74,15 +73,16 @@ section Section2_1
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [MeasurableSpace G] [BorelSpace G] [HomogeneousGroup G]
 
-/-- **Haar measure scaling under dilations** (Eq. (2.2), first identity): for $\lambda > 0$ and
-any set $\omega \subseteq \mathbb{G}$, $|D_\lambda(\omega)| = \lambda^Q |\omega|$. -/
+/-- **Haar measure scaling under dilations** (Eq. (2.3), `main.tex:229`, first identity):
+for $\lambda > 0$ and any set $\omega \subseteq \mathbb{G}$,
+$|D_\lambda(\omega)| = \lambda^Q |\omega|$. -/
 theorem homogeneous_group_haar_dilation_measure {r : ℝ} (hr : 0 < r) (ω : Set G) :
     HomogeneousGroup.haarMeasure G (HomogeneousGroup.dilation r '' ω) =
       ENNReal.ofReal (r ^ HomogeneousGroup.homDim G) * HomogeneousGroup.haarMeasure G ω :=
   HomogeneousGroup.haarMeasure_image_dilation hr ω
 
-/-- **Change of variables under dilations** (Eq. (2.2), second identity, `ℝ≥0∞` form):
-for $\lambda > 0$ and $f : \mathbb{G} \to [0, \infty]$,
+/-- **Change of variables under dilations** (Eq. (2.3), `main.tex:229`, second identity,
+`ℝ≥0∞` form): for $\lambda > 0$ and $f : \mathbb{G} \to [0, \infty]$,
 $$\int_{\mathbb{G}} f(\lambda x)\,dx = \lambda^{-Q} \int_{\mathbb{G}} f(x)\,dx.$$ -/
 theorem homogeneous_group_lintegral_dilation {r : ℝ} (hr : 0 < r) (f : G → ℝ≥0∞) :
     ∫⁻ x : G, f (HomogeneousGroup.dilation r x) ∂HomogeneousGroup.haarMeasure G =
@@ -90,8 +90,8 @@ theorem homogeneous_group_lintegral_dilation {r : ℝ} (hr : 0 < r) (f : G → �
         ∫⁻ x : G, f x ∂HomogeneousGroup.haarMeasure G :=
   HomogeneousGroup.lintegral_comp_dilation hr f
 
-/-- **Change of variables under dilations** (Eq. (2.2), second identity, Bochner form):
-for $\lambda > 0$ and $f : \mathbb{G} \to E$,
+/-- **Change of variables under dilations** (Eq. (2.3), `main.tex:229`, second identity, Bochner
+form): for $\lambda > 0$ and $f : \mathbb{G} \to E$,
 $$\int_{\mathbb{G}} f(\lambda x)\,dx = \lambda^{-Q} \int_{\mathbb{G}} f(x)\,dx.$$ -/
 theorem homogeneous_group_integral_dilation {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {r : ℝ} (hr : 0 < r) (f : G → E) :
@@ -113,7 +113,7 @@ theorem homogeneous_group_quasiSphereMeasure_unique [Nontrivial G] {N : G → �
     ν = HomogeneousGroup.quasiSphereMeasure hN :=
   HomogeneousGroup.eq_quasiSphereMeasure_of_integral_polar hN hν
 
-/-- **Polar decomposition on homogeneous Lie groups** (`\label{polar}`, `ℝ≥0∞` form):
+/-- **Polar decomposition on homogeneous Lie groups** (Eq. (2.4), `main.tex:239-240`, `ℝ≥0∞` form):
 $$\int_{\mathbb{G}} f(x)\,dx = \int_0^\infty \int_{\mathfrak{S}} f(ry) r^{Q-1}\,d\sigma(y)\,dr.$$ -/
 theorem homogeneous_group_polar_lintegral [Nontrivial G] {N : G → ℝ}
     (hN : HomogeneousGroup.IsHomogQuasiNorm N) {f : G → ℝ≥0∞} (hf : Measurable f) :
@@ -125,8 +125,8 @@ theorem homogeneous_group_polar_lintegral [Nontrivial G] {N : G → ℝ}
           ∂HomogeneousGroup.quasiSphereMeasure hN :=
   HomogeneousGroup.lintegral_eq_polar_quasiSphere' hN hf
 
-/-- **Polar decomposition on homogeneous Lie groups** (`\label{polar}`, Bochner form):
-for $f \in L^1(\mathbb{G}; E)$,
+/-- **Polar decomposition on homogeneous Lie groups** (Eq. (2.4), `main.tex:239-240`, Bochner
+form): for $f \in L^1(\mathbb{G}; E)$,
 $$\int_{\mathbb{G}} f(x)\,dx = \int_0^\infty r^{Q-1} \int_{\mathfrak{S}} f(ry)\,d\sigma(y)\,dr.$$ -/
 theorem homogeneous_group_polar_integral [Nontrivial G] {N : G → ℝ}
     (hN : HomogeneousGroup.IsHomogQuasiNorm N) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -612,7 +612,7 @@ private lemma aemeasurable_power_weight {N : G → ℝ} (hN : HomogeneousGroup.I
     AEMeasurable (fun x : G ↦ ENNReal.ofReal (N x ^ γ)) (HomogeneousGroup.haarMeasure G) :=
   (ENNReal.measurable_ofReal.comp (hN.measurable.pow_const _)).aemeasurable
 
-/-- **Corollary 3.3** (`\label{cor4.1,eq4.3}`, complex-valued `f : G → ℂ` characterization):
+/-- **Corollary 3.3** (Eq. (3.16), `main.tex:367-378`, complex-valued `f : G → ℂ` characterization):
 for $1 \le q < \infty$ and $\alpha, \beta \in \mathbb{R}$ on a nontrivial homogeneous Lie group
 $\mathbb{G}$ of homogeneous dimension $Q$ with quasi-norm $|\cdot|$, the weighted $p = 1$ radial
 Hardy inequality holds for all measurable $f : \mathbb{G} \to \mathbb{C}$ if and only if
@@ -632,7 +632,7 @@ theorem corollary3_3_complex_iff {N : G → ℝ} (hN : HomogeneousGroup.IsHomogQ
     (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   exact homogeneous_power_endpointConst_lt_top_iff hN hq
 
-/-- **Corollary 3.3** (`\label{cor4.1,eq4.3}`, `ℝ≥0∞` characterization):
+/-- **Corollary 3.3** (Eq. (3.16), `main.tex:367-378`, `ℝ≥0∞` characterization):
 for $1 \le q < \infty$ and $\alpha, \beta \in \mathbb{R}$, the weighted $p = 1$ radial Hardy
 inequality holds for all a.e. measurable $f : \mathbb{G} \to [0, \infty]$ if and only if
 $\beta q > Q$, $\alpha < 0$, and $\alpha + \beta = Q / q$. -/

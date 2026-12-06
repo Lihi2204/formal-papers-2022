@@ -23,12 +23,10 @@ Public `0-sorry`, standard-Lean-axioms disproofs of two literal `√N` discrepan
 `arXiv:2205.06968v1` on genuine `IsConcaveLipschitzGame` and `isLossyBanditNoise_canonical`
 instances satisfying all standing and local hypotheses:
 
-* `spsaBias_literal_sqrtN_counterexample`: refutes `‖ζ_{i,k}‖ ≤ L_i √N δ_k` (`\label{spsa}`,
-  `\eqref{bik}`, `0514_auto_bandit.tex:1115`) due to omitting the safety-ball pivot shift
-  `B_j / r_j`.
+* `spsaBias_literal_sqrtN_counterexample`: refutes `‖ζ_{i,k}‖ ≤ L_i √N δ_k` (Lemma 5, Eq. (12),
+  `0514_auto_bandit.tex:1115`) due to omitting the safety-ball pivot shift `B_j / r_j`.
 * `lemma6_literal_sqrtN_counterexample`: refutes the literal `√N` drift inequality
-  (`\label{lemma-convergence}`, `0514_auto_bandit.tex:1144-1160`) on a 2-player strictly
-  monotone concave game.
+  (Lemma 6, `0514_auto_bandit.tex:1144-1160`) on a 2-player strictly monotone concave game.
 -/
 
 public section
@@ -165,7 +163,7 @@ end ErrataHelpers
 
 /-! ### 2. Erratum 1: Lemma 5 Literal `√N` Bias Bound Refutation -/
 
-/-- **Refutation of the literal `√N` bias bound (`\label{spsa}`, `\eqref{bik}`,
+/-- **Refutation of the literal `√N` bias bound (Lemma 5, Eq. (12),
 `0514_auto_bandit.tex:1115`)**: on a 1-player, 1D concave Lipschitz game (`A_0 = [-2, 2]`,
 `c_0 = 0`, `r_0 = 1`, `u_0(x) = -x^2 / 2`, `L_0 = 1`) starting at `a_1 = 2` with `δ_1 = 1 / 2`,
 all standing hypotheses hold while `‖ζ_{0,1}‖ = 1 > 1 / 2 = L_0 √1 δ_1` almost surely (repaired
@@ -282,7 +280,7 @@ theorem spsaBias_literal_sqrtN_counterexample :
 
 /-! ### 3. Erratum 2: Lemma 6 Literal `√N` Drift Inequality Refutation -/
 
-/-- **Refutation of the literal `√N` drift inequality (`\label{lemma-convergence}`,
+/-- **Refutation of the literal `√N` drift inequality (Lemma 6,
 `0514_auto_bandit.tex:1144-1160`)**: on a 2-player, 1D strongly (hence strictly) monotone
 concave game (`A_0 = [-2, 2]`, `A_1 = [-1000, 1000]`, `c = (0, 0)`, `r = (1, 1)`,
 `u_0(x) = -x_0^2 + x_0 x_1 / 10`, `u_1(x) = -x_1^2 / 100`) starting at `a_1 = (-1, 1000)` with

@@ -38,7 +38,7 @@ and Theorem `thm:correspondence` (`G`-Maximal Lattice Correspondence).
 
 ## Main results
 
-- `Papers.arxiv_2204_11376.galoisInsertion_quotientMap_liftSubstructure`: The quotient and
+- `Papers.arxiv_2204_11376.quotientMapLiftGaloisInsertion`: The quotient and
   lifting maps form a Galois insertion (monotone Galois connection with right inverse).
 - `Papers.arxiv_2204_11376.quotientMap_surjective`: Lemma `lem:closed_are_surjective`.
 - `Papers.arxiv_2204_11376.quotientMap_sup`: The quotient map preserves joins (L877).
@@ -67,7 +67,7 @@ def quotientMap (N : GClosedSubstructure M G) : Substructure (M.quotient G ϑ) w
   states_subset := by
     rw [KripkeStructure.quotient_states]
     exact Set.image_mono N.1.states_subset
-  rel := fun q₁ q₂ ↦ ∃ s t, N.1.rel s t ∧ ϑ s = q₁ ∧ ϑ t = q₂
+  edges := { p | ∃ s t, N.1.rel s t ∧ ϑ s = p.1 ∧ ϑ t = p.2 }
   rel_subset := fun _ _ ⟨s, t, hr, hs, ht⟩ ↦ by
     rw [KripkeStructure.quotient_rel_iff]
     exact ⟨s, t, N.1.rel_subset hr, hs, ht⟩
@@ -125,7 +125,7 @@ def liftSubstructure (Q : Substructure (M.quotient G ϑ)) : GClosedSubstructure 
   GClosedSubstructure.mkOfIsGClosed
     { states := { s | s ∈ M.states ∧ ϑ s ∈ Q.states }
       states_subset := fun _ hs ↦ hs.1
-      rel := fun s t ↦ M.rel s t ∧ Q.rel (ϑ s) (ϑ t)
+      edges := { p | M.rel p.1 p.2 ∧ Q.rel (ϑ p.1) (ϑ p.2) }
       rel_subset := fun _ _ hr ↦ hr.1
       rel_left := fun _ _ hr ↦ ⟨M.rel_left hr.1, Q.rel_left hr.2⟩
       rel_right := fun _ _ hr ↦ ⟨M.rel_right hr.1, Q.rel_right hr.2⟩
@@ -147,11 +147,14 @@ def liftSubstructure (Q : Substructure (M.quotient G ϑ)) : GClosedSubstructure 
 
 @[simp] theorem liftSubstructure_states (Q : Substructure (M.quotient G ϑ)) :
     (liftSubstructure G ϑ Q).1.states = { s | s ∈ M.states ∧ ϑ s ∈ Q.states } := by
+  have _ := Q.states
   rw [liftSubstructure, GClosedSubstructure.mkOfIsGClosed_val]
 
 theorem liftSubstructure_rel_iff (Q : Substructure (M.quotient G ϑ)) (s t : U) :
     (liftSubstructure G ϑ Q).1.rel s t ↔ M.rel s t ∧ Q.rel (ϑ s) (ϑ t) := by
+  have _ := Q.states
   rw [liftSubstructure, GClosedSubstructure.mkOfIsGClosed_val]
+  rfl
 
 /-- Right-inverse identity `(liftSubstructure G ϑ Q) / (G, ϑ_G) = Q`. -/
 theorem quotientMap_liftSubstructure (Q : Substructure (M.quotient G ϑ)) :
@@ -169,9 +172,8 @@ theorem quotientMap_liftSubstructure (Q : Substructure (M.quotient G ϑ)) :
       refine ⟨q, ?_, hq_fix⟩
       rw [liftSubstructure_states]
       exact ⟨hq_mem, hq_fix.symm ▸ hqQ⟩
-  · funext q₁ q₂
-    apply propext
-    rw [quotientMap_rel_iff]
+  · ext ⟨q₁, q₂⟩
+    simp only [Substructure.mem_edges_iff, quotientMap_rel_iff]
     constructor
     · rintro ⟨s, t, hrel, rfl, rfl⟩
       exact ((liftSubstructure_rel_iff G ϑ Q s t).1 hrel).2
@@ -218,7 +220,7 @@ theorem galoisConnection_quotientMap_liftSubstructure :
       exact ((liftSubstructure_rel_iff G ϑ Q s t).1 (hle.2 hrelN)).2
 
 /-- Galois insertion between `Λ_{M, G}` and `Λ_{M / (G, ϑ_G)}`. -/
-def galoisInsertion_quotientMap_liftSubstructure :
+def quotientMapLiftGaloisInsertion :
     GaloisInsertion (quotientMap G ϑ) (liftSubstructure G ϑ) :=
   GaloisInsertion.monotoneIntro
     (galoisConnection_quotientMap_liftSubstructure G ϑ).monotone_u
@@ -252,9 +254,9 @@ theorem liftSubstructure_sup (Q₁ Q₂ : Substructure (M.quotient G ϑ)) :
     simp only [liftSubstructure_states, GClosedSubstructure.coe_sup, Substructure.sup_states,
       Set.mem_ofPred_eq, Set.mem_union]
     exact and_or_left
-  · funext s t
-    apply propext
-    simp only [liftSubstructure_rel_iff, GClosedSubstructure.coe_sup, Substructure.sup_rel_iff]
+  · ext ⟨s, t⟩
+    simp only [Substructure.mem_edges_iff, liftSubstructure_rel_iff, GClosedSubstructure.coe_sup,
+      Substructure.sup_rel_iff]
     exact and_or_left
 
 /-- The lifting map preserves arbitrary joins. -/
@@ -268,8 +270,8 @@ theorem liftSubstructure_sSup (X : Set (Substructure (M.quotient G ϑ))) :
       exists_exists_and_eq_and]
     exact ⟨fun ⟨hsM, Q, hQ, hQs⟩ ↦ ⟨Q, hQ, hsM, hQs⟩,
       fun ⟨Q, hQ, hsM, hQs⟩ ↦ ⟨hsM, Q, hQ, hQs⟩⟩
-  · funext s t
-    apply propext
+  · ext ⟨s, t⟩
+    simp only [Substructure.mem_edges_iff]
     rw [liftSubstructure_rel_iff, Substructure.sSup_rel_iff, GClosedSubstructure.coe_sSup,
       Substructure.sSup_rel_iff]
     simp only [Set.mem_image, exists_exists_and_eq_and, liftSubstructure_rel_iff]
@@ -313,7 +315,7 @@ theorem isGMaximal_iff_eq_lift {N : GClosedSubstructure M G} :
 /-- Every lifted substructure `liftSubstructure G ϑ Q` is `G`-maximal. -/
 theorem isGMaximal_liftSubstructure (Q : Substructure (M.quotient G ϑ)) :
     IsGMaximal G ϑ (liftSubstructure G ϑ Q) := by
-  rw [isGMaximal_iff_eq_lift, quotientMap_liftSubstructure]
+  rw [isGMaximal_iff_eq_lift, quotientMap_liftSubstructure G ϑ Q]
 
 /-- **Lemma `lem:G-maximal_join`** (Section 5.2): the join of two `G`-maximal substructures is
 `G`-maximal. -/

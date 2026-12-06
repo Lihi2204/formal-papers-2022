@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Longjiang Qu, Kangquan Li, "More infinite
+   classes of APN-like Power Functions", arXiv:2209.13456 (v1),
+   https://arxiv.org/abs/2209.13456. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2209_13456.Defs
 
 import PaperLib.Algebra.CharP.Two
@@ -8,14 +17,14 @@ import Mathlib.GroupTheory.SpecificGroups.Cyclic
 /-!
 # Three Infinite Classes of $0$-APN Power Functions over $\mathbb{F}_{2^{2m + 1}}$
 
-This module formalizes Theorem 3.2 (`\label{Th-0-APN-odd}`, lines 745–836) of Longjiang Qu and
-Kangquan Li, *"More infinite classes of APN-like Power Functions"* (`arXiv:2209.13456v1`), proving
-that three explicit infinite families of power functions $F(x) = x^d$ over
+This module formalizes Theorem 3.2 (`More_APN-like_Power_Functions.tex:745-836`) of Longjiang Qu
+and Kangquan Li, *"More infinite classes of APN-like Power Functions"* (`arXiv:2209.13456v1`),
+proving that three explicit infinite families of power functions $F(x) = x^d$ over
 $\mathbb{F}_{2^{2m + 1}}$ are $0$-APN (`IsZeroAPN`):
 
 1. **Class 3.2(1)** (`add_one_pow_add_pow_add_one_ne_zero_odd_class1`,
    `isZeroAPN_pow_two_pow_sub_two_pow_sub_one_odd`):
-   $m > 0$ (ensuring $d > 0$), $m \not\equiv 1 \pmod 3$, and $d = 2^{2m} - 2^m - 1$.
+   $m \not\equiv 1 \pmod 3$ and $d = 2^{2m} - 2^m - 1$.
 2. **Class 3.2(2)** (`add_one_pow_add_pow_add_one_ne_zero_odd_class2`,
    `isZeroAPN_pow_two_pow_pred_sub_two_pow_pred_sub_one_odd`):
    $m \ge 2$ (ensuring $d > 0$) and $d = 2^{2m - 1} - 2^{m - 1} - 1$.
@@ -24,7 +33,9 @@ $\mathbb{F}_{2^{2m + 1}}$ are $0$-APN (`IsZeroAPN`):
    $m \ge 2$ (ensuring $d > 0$) and $d = 2^{2m - 1} - 2^m - 1$.
 4. **Combined Theorem 3.2**
    (`add_one_pow_add_pow_add_one_ne_zero_of_card_eq_two_pow_two_mul_add_one`,
-   `isZeroAPN_pow_of_card_eq_two_pow_two_mul_add_one`) and concrete `GaloisField 2 7` non-vacuity
+   `isZeroAPN_pow_of_card_eq_two_pow_two_mul_add_one`), $m = 1$ counterexamples over
+   `GaloisField 2 3` (`not_isZeroAPN_galoisField_two_three_odd_class2`,
+   `not_isZeroAPN_galoisField_two_three_odd_class3`), and concrete `GaloisField 2 7` non-vacuity
    instantiations ($d = 55, 27, 23$).
 
 ## Main declarations
@@ -37,6 +48,8 @@ $\mathbb{F}_{2^{2m + 1}}$ are $0$-APN (`IsZeroAPN`):
 * `isZeroAPN_pow_two_pow_pred_sub_two_pow_sub_one_odd`
 * `add_one_pow_add_pow_add_one_ne_zero_of_card_eq_two_pow_two_mul_add_one`
 * `isZeroAPN_pow_of_card_eq_two_pow_two_mul_add_one`
+* `not_isZeroAPN_galoisField_two_three_odd_class2`
+* `not_isZeroAPN_galoisField_two_three_odd_class3`
 * `isZeroAPN_galoisField_two_seven_pow_55`
 * `isZeroAPN_galoisField_two_seven_pow_27`
 * `isZeroAPN_galoisField_two_seven_pow_23`
@@ -45,7 +58,7 @@ $\mathbb{F}_{2^{2m + 1}}$ are $0$-APN (`IsZeroAPN`):
 
 * Paper: Longjiang Qu and Kangquan Li, *"More infinite classes of APN-like Power Functions"*,
   `arXiv:2209.13456v1` (`More_APN-like_Power_Functions.tex`).
-* Theorem 3.2 (`\label{Th-0-APN-odd}`, lines 745–836):
+* Theorem 3.2 (`More_APN-like_Power_Functions.tex:745-836`):
   * Class 1 (line 749): `add_one_pow_add_pow_add_one_ne_zero_odd_class1`,
     `isZeroAPN_pow_two_pow_sub_two_pow_sub_one_odd`.
   * Class 2 (line 750): `add_one_pow_add_pow_add_one_ne_zero_odd_class2`,
@@ -57,7 +70,15 @@ $\mathbb{F}_{2^{2m + 1}}$ are $0$-APN (`IsZeroAPN`):
 
 ## Formalization Notes
 
-None.
+* In Theorem 3.2(1) (`More_APN-like_Power_Functions.tex:749`), at $m = 0$ ($n = 1$,
+  $\mathbb{F}_2$), the integer expression $2^{2m} - 2^m - 1 = -1$ truncates in $\mathbb{N}$ to $0$,
+  and every function on $\mathbb{F}_2$ is vacuously $0$-APN, so no extra $m > 0$ guard is needed.
+* In Theorems 3.2(2) and 3.2(3) (`More_APN-like_Power_Functions.tex:750-751`), $m = 0$ makes
+  $2m - 1 = -1 < 0$, and $m = 1$ ($n = 3$, $\mathbb{F}_8$) gives $d = 0$ in (2) and $d = -1$
+  ($\mathbb{N}$-truncated to $0$) in (3), producing the constant map $x \mapsto x^0 = 1$ which is
+  not $0$-APN over $\mathbb{F}_8$ (`not_isZeroAPN_galoisField_two_three_odd_class2`,
+  `not_isZeroAPN_galoisField_two_three_odd_class3`). The formalized statements therefore include the
+  sharp guard $2 \le m$, ensuring $d > 0$ without $\mathbb{N}$-subtraction underflow.
 -/
 
 public section
@@ -374,6 +395,23 @@ private lemma resultant_cofactor_odd_class3_eq_zero {x y : K}
 
 /-! ### Theorem 3.2: Three Infinite Classes -/
 
+omit [CharP K 2] in
+private lemma eq_zero_or_one_of_card_eq_two_odd [Fintype K] (hcard : Fintype.card K = 2)
+    (x : K) : x = 0 ∨ x = 1 := by
+  classical
+  have hsub : ({0, 1} : Finset K) = Finset.univ := Finset.eq_univ_of_card _ (by
+    rw [Finset.card_pair zero_ne_one, hcard])
+  have hx : x ∈ ({0, 1} : Finset K) := hsub ▸ Finset.mem_univ x
+  simpa only [Finset.mem_insert, Finset.mem_singleton] using hx
+
+private lemma isZeroAPN_of_card_eq_two_odd [Fintype K] (hcard : Fintype.card K = 2)
+    (F : K → K) : IsZeroAPN F := by
+  rw [isZeroAPN_iff, isPartialAPN_iff]
+  intro x y _
+  rcases eq_zero_or_one_of_card_eq_two_odd hcard x with rfl | rfl <;>
+    rcases eq_zero_or_one_of_card_eq_two_odd hcard y with rfl | rfl <;>
+    simp [TauCeti.add_self_eq_zero_of_charTwo K]
+
 private lemma two_pow_add_one_lt_two_pow_two_mul {m : ℕ} (hm : 0 < m) :
     2 ^ m + 1 < 2 ^ (2 * m) := by
   have h1 : m + 1 ≤ 2 * m := by omega
@@ -399,64 +437,69 @@ private lemma two_pow_add_one_lt_two_pow_two_mul_sub_one_odd {m : ℕ} (hm : 2 �
   have h4 : 2 ^ (m + 1) = 2 ^ m + 2 ^ m := by rw [pow_succ, mul_two]
   omega
 
-/-- **Theorem 3.2(1), reduced-equation form (`\label{Th-0-APN-odd}`, line 749)**: over a finite
-field $K$ of characteristic $2$ and cardinality $2^{2m + 1}$ with $m > 0$ and
-$m \not\equiv 1 \pmod 3$, the equation $(x + 1)^d + x^d + 1 = 0$ with $d = 2^{2m} - 2^m - 1 > 0$
-has no solution in $K \setminus \{0, 1\}$. -/
+/-- **Theorem 3.2(1), reduced-equation form (`More_APN-like_Power_Functions.tex:749`)**: over a
+finite field $K$ of characteristic $2$ and cardinality $2^{2m + 1}$ with $m \not\equiv 1 \pmod 3$,
+the equation $(x + 1)^d + x^d + 1 = 0$ with $d = 2^{2m} - 2^m - 1$ has no solution in
+$K \setminus \{0, 1\}$. -/
 theorem add_one_pow_add_pow_add_one_ne_zero_odd_class1 [Fintype K] {m : ℕ}
-    (hcard : Fintype.card K = 2 ^ (2 * m + 1)) (hm_pos : 0 < m) (hm_mod : m % 3 ≠ 1) :
+    (hcard : Fintype.card K = 2 ^ (2 * m + 1)) (hm_mod : m % 3 ≠ 1) :
     ∀ x : K, x ≠ 0 → x ≠ 1 →
       (x + 1) ^ (2 ^ (2 * m) - 2 ^ m - 1) + x ^ (2 ^ (2 * m) - 2 ^ m - 1) + 1 ≠ 0 := by
-  have hlt := two_pow_add_one_lt_two_pow_two_mul hm_pos
-  have hexp : 2 * (2 ^ (2 * m) - 2 ^ m - 1) + (2 ^ (m + 1) + 1) = 2 ^ (2 * m + 1) - 1 := by
-    have h2m1 : 2 ^ (2 * m + 1) = 2 * 2 ^ (2 * m) := by rw [pow_succ, mul_comm]
-    have hm1 : 2 ^ (m + 1) = 2 * 2 ^ m := by rw [pow_succ, mul_comm]
-    omega
-  intro x hx0 hx1 heq
-  have hclr := clear_denom_of_pow_add_eq_odd hcard hexp hx0 hx1 (sq_add_pow_eq_zero_odd heq)
-  set y : K := x ^ 2 ^ (m + 1)
-  have hy_pow : y ^ 2 ^ (m + 1) = x ^ 2 := by
-    dsimp only [y]
-    rw [← pow_mul, ← pow_add, show m + 1 + (m + 1) = (2 * m + 1) + 1 by omega, pow_succ,
-      pow_mul, pow_two_pow_eq_self_odd hcard]
-  have hxr : x ^ (2 ^ (m + 1) + 1) = y * x := by rw [pow_add, pow_one]
-  have hx1r : (x + 1) ^ (2 ^ (m + 1) + 1) = (y + 1) * (x + 1) := by
-    dsimp only [y]
-    rw [pow_add, pow_one, add_pow_expChar_pow, one_pow]
-  have hF1 : x ^ 2 * y ^ 2 + x * y ^ 2 + x ^ 2 * y + x * y + y + x + 1 = 0 := by
-    have hpoly : x ^ 2 * y ^ 2 + x * y ^ 2 + x ^ 2 * y + x * y + y + x + 1 =
-        y * x + (y + 1) * (x + 1) + (y + 1) * (x + 1) * (y * x) :=
-      eq_of_sub_eq_mul_two_odd (r := -(x * y)) (by ring)
-    rw [hpoly, ← hxr, ← hx1r]
-    exact hclr
-  have hF2 : y ^ 2 * x ^ 4 + y * x ^ 4 + y ^ 2 * x ^ 2 + y * x ^ 2 + x ^ 2 + y + 1 = 0 := by
-    have hpow := congrArg (fun z : K ↦ z ^ 2 ^ (m + 1)) hF1
-    rw [zero_pow (Nat.two_pow_pos (m + 1)).ne'] at hpow
-    have hy2 : (y ^ 2) ^ 2 ^ (m + 1) = x ^ 4 := by
-      rw [pow_right_comm, hy_pow, ← pow_mul]
-    simpa only [add_pow_expChar_pow, mul_pow, one_pow, hy2, hy_pow,
-      pow_right_comm x 2 (2 ^ (m + 1))] using hpow
-  have hres := (resultant_cofactor_odd_class1 x y).symm
-  rw [hF1, hF2, mul_zero, mul_zero, add_zero] at hres
-  have hx7 : x ^ 7 = 1 :=
-    (TauCeti.add_eq_zero_iff_eq_of_charTwo K).mp ((mul_eq_zero.mp hres).resolve_left hx0)
-  have hnot3 : ¬ 3 ∣ 2 * m + 1 := by omega
-  have hcop := coprime_seven_two_pow_sub_one_of_not_three_dvd_odd hnot3
-  exact hx1 (eq_one_of_pow_eq_one_of_coprime_odd hcop hx7
-    (pow_two_pow_sub_one_eq_one_odd hcard hx0))
+  rcases Nat.eq_zero_or_pos m with rfl | hm_pos
+  · intro x hx0 hx1 _
+    exact (eq_zero_or_one_of_card_eq_two_odd (by simpa using hcard) x).elim hx0 hx1
+  · have hlt := two_pow_add_one_lt_two_pow_two_mul hm_pos
+    have hexp : 2 * (2 ^ (2 * m) - 2 ^ m - 1) + (2 ^ (m + 1) + 1) = 2 ^ (2 * m + 1) - 1 := by
+      have h2m1 : 2 ^ (2 * m + 1) = 2 * 2 ^ (2 * m) := by rw [pow_succ, mul_comm]
+      have hm1 : 2 ^ (m + 1) = 2 * 2 ^ m := by rw [pow_succ, mul_comm]
+      omega
+    intro x hx0 hx1 heq
+    have hclr := clear_denom_of_pow_add_eq_odd hcard hexp hx0 hx1 (sq_add_pow_eq_zero_odd heq)
+    set y : K := x ^ 2 ^ (m + 1)
+    have hy_pow : y ^ 2 ^ (m + 1) = x ^ 2 := by
+      dsimp only [y]
+      rw [← pow_mul, ← pow_add, show m + 1 + (m + 1) = (2 * m + 1) + 1 by omega, pow_succ,
+        pow_mul, pow_two_pow_eq_self_odd hcard]
+    have hxr : x ^ (2 ^ (m + 1) + 1) = y * x := by rw [pow_add, pow_one]
+    have hx1r : (x + 1) ^ (2 ^ (m + 1) + 1) = (y + 1) * (x + 1) := by
+      dsimp only [y]
+      rw [pow_add, pow_one, add_pow_expChar_pow, one_pow]
+    have hF1 : x ^ 2 * y ^ 2 + x * y ^ 2 + x ^ 2 * y + x * y + y + x + 1 = 0 := by
+      have hpoly : x ^ 2 * y ^ 2 + x * y ^ 2 + x ^ 2 * y + x * y + y + x + 1 =
+          y * x + (y + 1) * (x + 1) + (y + 1) * (x + 1) * (y * x) :=
+        eq_of_sub_eq_mul_two_odd (r := -(x * y)) (by ring)
+      rw [hpoly, ← hxr, ← hx1r]
+      exact hclr
+    have hF2 : y ^ 2 * x ^ 4 + y * x ^ 4 + y ^ 2 * x ^ 2 + y * x ^ 2 + x ^ 2 + y + 1 = 0 := by
+      have hpow := congrArg (fun z : K ↦ z ^ 2 ^ (m + 1)) hF1
+      rw [zero_pow (Nat.two_pow_pos (m + 1)).ne'] at hpow
+      have hy2 : (y ^ 2) ^ 2 ^ (m + 1) = x ^ 4 := by
+        rw [pow_right_comm, hy_pow, ← pow_mul]
+      simpa only [add_pow_expChar_pow, mul_pow, one_pow, hy2, hy_pow,
+        pow_right_comm x 2 (2 ^ (m + 1))] using hpow
+    have hres := (resultant_cofactor_odd_class1 x y).symm
+    rw [hF1, hF2, mul_zero, mul_zero, add_zero] at hres
+    have hx7 : x ^ 7 = 1 :=
+      (TauCeti.add_eq_zero_iff_eq_of_charTwo K).mp ((mul_eq_zero.mp hres).resolve_left hx0)
+    have hnot3 : ¬ 3 ∣ 2 * m + 1 := by omega
+    have hcop := coprime_seven_two_pow_sub_one_of_not_three_dvd_odd hnot3
+    exact hx1 (eq_one_of_pow_eq_one_of_coprime_odd hcop hx7
+      (pow_two_pow_sub_one_eq_one_odd hcard hx0))
 
-/-- **Theorem 3.2(1) (`\label{Th-0-APN-odd}`, line 749)**: over a finite field $K$ of
-characteristic $2$ and cardinality $2^{2m + 1}$ where $m > 0$ and $m \not\equiv 1 \pmod 3$, the
-power function $F(x) = x^d$ with $d = 2^{2m} - 2^m - 1$ is $0$-APN. -/
+/-- **Theorem 3.2(1) (`More_APN-like_Power_Functions.tex:749`)**: over a finite field $K$ of
+characteristic $2$ and cardinality $2^{2m + 1}$ where $m \not\equiv 1 \pmod 3$, the power function
+$F(x) = x^d$ with $d = 2^{2m} - 2^m - 1$ is $0$-APN. -/
 theorem isZeroAPN_pow_two_pow_sub_two_pow_sub_one_odd [Fintype K] {m : ℕ}
-    (hcard : Fintype.card K = 2 ^ (2 * m + 1)) (hm_pos : 0 < m) (hm_mod : m % 3 ≠ 1) :
+    (hcard : Fintype.card K = 2 ^ (2 * m + 1)) (hm_mod : m % 3 ≠ 1) :
     IsZeroAPN (fun x : K ↦ x ^ (2 ^ (2 * m) - 2 ^ m - 1)) := by
-  have hlt := two_pow_add_one_lt_two_pow_two_mul hm_pos
-  rw [isZeroAPN_pow_iff (by omega)]
-  exact add_one_pow_add_pow_add_one_ne_zero_odd_class1 hcard hm_pos hm_mod
+  rcases Nat.eq_zero_or_pos m with rfl | hm_pos
+  · exact isZeroAPN_of_card_eq_two_odd (by simpa using hcard) _
+  · have hlt := two_pow_add_one_lt_two_pow_two_mul hm_pos
+    rw [isZeroAPN_pow_iff (by omega)]
+    exact add_one_pow_add_pow_add_one_ne_zero_odd_class1 hcard hm_mod
 
-/-- **Theorem 3.2(2), reduced-equation form (`\label{Th-0-APN-odd}`, line 750)**: over a finite
-field $K$ of characteristic $2$ and cardinality $2^{2m + 1}$ with $m \ge 2$, the equation
+/-- **Theorem 3.2(2), reduced-equation form (`More_APN-like_Power_Functions.tex:750`)**: over a
+finite field $K$ of characteristic $2$ and cardinality $2^{2m + 1}$ with $m \ge 2$, the equation
 $(x + 1)^d + x^d + 1 = 0$ with $d = 2^{2m - 1} - 2^{m - 1} - 1 > 0$ has no solution in
 $K \setminus \{0, 1\}$. -/
 theorem add_one_pow_add_pow_add_one_ne_zero_odd_class2 [Fintype K] {m : ℕ}
@@ -512,7 +555,7 @@ theorem add_one_pow_add_pow_add_one_ne_zero_odd_class2 [Fintype K] {m : ℕ}
     (coprime_fifteen_two_pow_two_mul_add_one_sub_one m) hx15
     (pow_two_pow_sub_one_eq_one_odd hcard hx0))
 
-/-- **Theorem 3.2(2) (`\label{Th-0-APN-odd}`, line 750)**: over a finite field $K$ of
+/-- **Theorem 3.2(2) (`More_APN-like_Power_Functions.tex:750`)**: over a finite field $K$ of
 characteristic $2$ and cardinality $2^{2m + 1}$ with $m \ge 2$, the power function $F(x) = x^d$
 with $d = 2^{2m - 1} - 2^{m - 1} - 1$ is $0$-APN. -/
 theorem isZeroAPN_pow_two_pow_pred_sub_two_pow_pred_sub_one_odd [Fintype K] {m : ℕ}
@@ -522,8 +565,8 @@ theorem isZeroAPN_pow_two_pow_pred_sub_two_pow_pred_sub_one_odd [Fintype K] {m :
   rw [isZeroAPN_pow_iff (by omega)]
   exact add_one_pow_add_pow_add_one_ne_zero_odd_class2 hcard hm
 
-/-- **Theorem 3.2(3), reduced-equation form (`\label{Th-0-APN-odd}`, line 751)**: over a finite
-field $K$ of characteristic $2$ and cardinality $2^{2m + 1}$ with $m \ge 2$, the equation
+/-- **Theorem 3.2(3), reduced-equation form (`More_APN-like_Power_Functions.tex:751`)**: over a
+finite field $K$ of characteristic $2$ and cardinality $2^{2m + 1}$ with $m \ge 2$, the equation
 $(x + 1)^d + x^d + 1 = 0$ with $d = 2^{2m - 1} - 2^m - 1 > 0$ has no solution in
 $K \setminus \{0, 1\}$. -/
 theorem add_one_pow_add_pow_add_one_ne_zero_odd_class3 [Fintype K] {m : ℕ}
@@ -585,7 +628,7 @@ theorem add_one_pow_add_pow_add_one_ne_zero_odd_class3 [Fintype K] {m : ℕ}
     (coprime_three_two_pow_two_mul_add_one_sub_one m) hx3
     (pow_two_pow_sub_one_eq_one_odd hcard hx0))
 
-/-- **Theorem 3.2(3) (`\label{Th-0-APN-odd}`, line 751)**: over a finite field $K$ of
+/-- **Theorem 3.2(3) (`More_APN-like_Power_Functions.tex:751`)**: over a finite field $K$ of
 characteristic $2$ and cardinality $2^{2m + 1}$ with $m \ge 2$, the power function $F(x) = x^d$
 with $d = 2^{2m - 1} - 2^m - 1$ is $0$-APN. -/
 theorem isZeroAPN_pow_two_pow_pred_sub_two_pow_sub_one_odd [Fintype K] {m : ℕ}
@@ -595,41 +638,89 @@ theorem isZeroAPN_pow_two_pow_pred_sub_two_pow_sub_one_odd [Fintype K] {m : ℕ}
   rw [isZeroAPN_pow_iff (by omega)]
   exact add_one_pow_add_pow_add_one_ne_zero_odd_class3 hcard hm
 
-/-- **Theorem 3.2, combined reduced-equation form (`\label{Th-0-APN-odd}`, lines 745–753)**: over
-a finite field $K$ of characteristic $2$ and cardinality $2^{2m + 1}$, if one of the three exponent
-conditions of Theorem 3.2 holds (with $m > 0$ in Class 1 and $m \ge 2$ in Classes 2 and 3 ensuring
-$d > 0$), then $(x + 1)^d + x^d + 1 = 0$ has no solution in $K \setminus \{0, 1\}$. -/
+/-- **Theorem 3.2, combined reduced-equation form (`More_APN-like_Power_Functions.tex:745-753`)**:
+over a finite field $K$ of characteristic $2$ and cardinality $2^{2m + 1}$, if one of the three
+exponent conditions of Theorem 3.2 holds (with $m \ge 2$ in Classes 2 and 3 ensuring $d > 0$ without
+$\mathbb{N}$-subtraction underflow), then $(x + 1)^d + x^d + 1 = 0$ has no solution in
+$K \setminus \{0, 1\}$. -/
 theorem add_one_pow_add_pow_add_one_ne_zero_of_card_eq_two_pow_two_mul_add_one [Fintype K]
     {m d : ℕ} (hcard : Fintype.card K = 2 ^ (2 * m + 1))
-    (hd : (0 < m ∧ m % 3 ≠ 1 ∧ d = 2 ^ (2 * m) - 2 ^ m - 1) ∨
+    (hd : (m % 3 ≠ 1 ∧ d = 2 ^ (2 * m) - 2 ^ m - 1) ∨
       (2 ≤ m ∧ d = 2 ^ (2 * m - 1) - 2 ^ (m - 1) - 1) ∨
       (2 ≤ m ∧ d = 2 ^ (2 * m - 1) - 2 ^ m - 1)) :
     ∀ x : K, x ≠ 0 → x ≠ 1 → (x + 1) ^ d + x ^ d + 1 ≠ 0 := by
-  rcases hd with ⟨hm_pos, hm_mod, rfl⟩ | ⟨hm, rfl⟩ | ⟨hm, rfl⟩
-  · exact add_one_pow_add_pow_add_one_ne_zero_odd_class1 hcard hm_pos hm_mod
+  rcases hd with ⟨hm_mod, rfl⟩ | ⟨hm, rfl⟩ | ⟨hm, rfl⟩
+  · exact add_one_pow_add_pow_add_one_ne_zero_odd_class1 hcard hm_mod
   · exact add_one_pow_add_pow_add_one_ne_zero_odd_class2 hcard hm
   · exact add_one_pow_add_pow_add_one_ne_zero_odd_class3 hcard hm
 
-/-- **Theorem 3.2 (`\label{Th-0-APN-odd}`, lines 745–753)**: over a finite field $K$ of
+/-- **Theorem 3.2 (`More_APN-like_Power_Functions.tex:745-753`)**: over a finite field $K$ of
 characteristic $2$ and cardinality $2^{2m + 1}$, $F(x) = x^d$ is $0$-APN whenever one of the three
-infinite-class conditions of Theorem 3.2 holds (with $m > 0$ in Class 1 and $m \ge 2$ in Classes 2
-and 3 ensuring $d > 0$). -/
+infinite-class conditions of Theorem 3.2 holds (with $m \ge 2$ in Classes 2 and 3 ensuring $d > 0$
+without $\mathbb{N}$-subtraction underflow). -/
 theorem isZeroAPN_pow_of_card_eq_two_pow_two_mul_add_one [Fintype K] {m d : ℕ}
     (hcard : Fintype.card K = 2 ^ (2 * m + 1))
-    (hd : (0 < m ∧ m % 3 ≠ 1 ∧ d = 2 ^ (2 * m) - 2 ^ m - 1) ∨
+    (hd : (m % 3 ≠ 1 ∧ d = 2 ^ (2 * m) - 2 ^ m - 1) ∨
       (2 ≤ m ∧ d = 2 ^ (2 * m - 1) - 2 ^ (m - 1) - 1) ∨
       (2 ≤ m ∧ d = 2 ^ (2 * m - 1) - 2 ^ m - 1)) :
     IsZeroAPN (fun x : K ↦ x ^ d) := by
-  rcases hd with ⟨hm_pos, hm_mod, rfl⟩ | ⟨hm, rfl⟩ | ⟨hm, rfl⟩
-  · exact isZeroAPN_pow_two_pow_sub_two_pow_sub_one_odd hcard hm_pos hm_mod
+  rcases hd with ⟨hm_mod, rfl⟩ | ⟨hm, rfl⟩ | ⟨hm, rfl⟩
+  · exact isZeroAPN_pow_two_pow_sub_two_pow_sub_one_odd hcard hm_mod
   · exact isZeroAPN_pow_two_pow_pred_sub_two_pow_pred_sub_one_odd hcard hm
   · exact isZeroAPN_pow_two_pow_pred_sub_two_pow_sub_one_odd hcard hm
 
+private lemma not_isZeroAPN_pow_zero_of_two_lt_card_odd {F : Type*} [Field F] [Fintype F]
+    [CharP F 2] (hcard : 2 < Fintype.card F) :
+    ¬ IsZeroAPN (fun x : F ↦ x ^ 0) := by
+  classical
+  have hlt : ({0, 1} : Finset F).card < (Finset.univ : Finset F).card := by
+    rw [Finset.card_pair zero_ne_one, Finset.card_univ]
+    exact hcard
+  obtain ⟨x, -, hx_not⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx_not
+  intro h0
+  rw [isZeroAPN_iff, isPartialAPN_iff] at h0
+  have hsum : (0 : F) ^ 0 + x ^ 0 + (1 : F) ^ 0 + (0 + x + 1) ^ 0 = 0 := by
+    simp only [pow_zero]
+    rw [add_assoc (1 : F), TauCeti.add_self_eq_zero_of_charTwo F, add_zero,
+      TauCeti.add_self_eq_zero_of_charTwo F]
+  have hprod := h0 x 1 hsum
+  simp only [zero_add, mul_one, mul_eq_zero] at hprod
+  rcases hprod with hx0 | hx1
+  · exact hx_not.1 hx0
+  · exact hx_not.2 ((TauCeti.add_eq_zero_iff_eq_of_charTwo F).mp hx1)
+
 end OddZeroAPN
 
-/-! ### Concrete Intended-Domain Non-Vacuity Benchmarks on `GaloisField 2 7` -/
+/-! ### Concrete Intended-Domain Non-Vacuity Benchmarks on `GaloisField 2 n` -/
 
 section Benchmarks
+
+/-- Counterexample at $m = 1$ to the unguarded statement of Theorem 3.2(2)
+(`More_APN-like_Power_Functions.tex:750`): over `GaloisField 2 3` ($\mathbb{F}_8$),
+$d = 2^{2 \cdot 1 - 1} - 2^{1 - 1} - 1 = 0$, and the constant map $x \mapsto x^0 = 1$ is not
+$0$-APN. -/
+theorem not_isZeroAPN_galoisField_two_three_odd_class2 :
+    ¬ IsZeroAPN (fun x : GaloisField 2 3 ↦ x ^ (2 ^ (2 * 1 - 1) - 2 ^ (1 - 1) - 1)) := by
+  let _ : Fintype (GaloisField 2 3) := Fintype.ofFinite (GaloisField 2 3)
+  have hcard : 2 < Fintype.card (GaloisField 2 3) := by
+    rw [← Nat.card_eq_fintype_card, GaloisField.card 2 3 (by decide)]
+    decide
+  rw [show 2 ^ (2 * 1 - 1) - 2 ^ (1 - 1) - 1 = 0 by decide]
+  exact not_isZeroAPN_pow_zero_of_two_lt_card_odd hcard
+
+/-- Counterexample at $m = 1$ to the unguarded statement of Theorem 3.2(3)
+(`More_APN-like_Power_Functions.tex:751`): over `GaloisField 2 3` ($\mathbb{F}_8$), the
+$\mathbb{N}$-truncated exponent $d = 2^{2 \cdot 1 - 1} - 2^1 - 1 = 0$ gives the constant map
+$x \mapsto x^0 = 1$, which is not $0$-APN. -/
+theorem not_isZeroAPN_galoisField_two_three_odd_class3 :
+    ¬ IsZeroAPN (fun x : GaloisField 2 3 ↦ x ^ (2 ^ (2 * 1 - 1) - 2 ^ 1 - 1)) := by
+  let _ : Fintype (GaloisField 2 3) := Fintype.ofFinite (GaloisField 2 3)
+  have hcard : 2 < Fintype.card (GaloisField 2 3) := by
+    rw [← Nat.card_eq_fintype_card, GaloisField.card 2 3 (by decide)]
+    decide
+  rw [show 2 ^ (2 * 1 - 1) - 2 ^ 1 - 1 = 0 by decide]
+  exact not_isZeroAPN_pow_zero_of_two_lt_card_odd hcard
 
 /-- Concrete instantiation of Theorem 3.2(1) on `GaloisField 2 7` ($m = 3, n = 7, d = 55$). -/
 theorem isZeroAPN_galoisField_two_seven_pow_55 :
@@ -637,7 +728,7 @@ theorem isZeroAPN_galoisField_two_seven_pow_55 :
   let _ : Fintype (GaloisField 2 7) := Fintype.ofFinite (GaloisField 2 7)
   have hcard : Fintype.card (GaloisField 2 7) = 2 ^ (2 * 3 + 1) := by
     rw [← Nat.card_eq_fintype_card, GaloisField.card 2 7 (by decide)]
-  exact isZeroAPN_pow_two_pow_sub_two_pow_sub_one_odd hcard (by decide) (by decide)
+  exact isZeroAPN_pow_two_pow_sub_two_pow_sub_one_odd hcard (by decide)
 
 /-- Concrete instantiation of Theorem 3.2(2) on `GaloisField 2 7` ($m = 3, n = 7, d = 27$). -/
 theorem isZeroAPN_galoisField_two_seven_pow_27 :

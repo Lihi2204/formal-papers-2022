@@ -49,6 +49,7 @@ private lemma norm_sq_fin_three (v : EuclideanSpace ℝ (Fin 3)) :
 
 /-- Weighted Euclidean magnitude `√(‖x.1‖² + σ * ‖x.2‖²)` of a six-dimensional motion
 `x = (r, t) : Motion` with translation weight `σ : ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def motionNorm (σ : ℝ) (x : Motion) : ℝ :=
   Real.sqrt (‖x.1‖ ^ 2 + σ * ‖x.2‖ ^ 2)
 
@@ -116,6 +117,7 @@ theorem motionNorm_eq_zero_iff {σ : ℝ} (hσ : 0 < σ) (x : Motion) :
 
 /-- Linear equivalence between `Motion` and `EuclideanSpace ℝ (Fin 6)` scaling the three
 translation coordinates by `√σ` for `0 < σ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def motionLinearEquivSix (σ : ℝ) (hσ : 0 < σ) :
     Motion ≃ₗ[ℝ] EuclideanSpace ℝ (Fin 6) where
   toFun x :=
@@ -210,6 +212,7 @@ section MotionVecNorm
 
 /-- Weighted Euclidean norm `√(∑ i, motionNorm σ (x i) ^ 2)` on `n`-component motion vectors
 `x : Fin n → Motion`. -/
+@[nolint defsWithUnderscore]
 noncomputable def motionVecNorm (σ : ℝ) {n : ℕ} (x : Fin n → Motion) : ℝ :=
   Real.sqrt (∑ i : Fin n, motionNorm σ (x i) ^ 2)
 
@@ -282,6 +285,7 @@ theorem motionVecNorm_eq_zero_iff {σ : ℝ} (hσ : 0 < σ) {n : ℕ} (x : Fin n
 
 /-- Linear equivalence realizing the `n`-component motion vector space `Fin n → Motion` as the
 `6n`-dimensional Euclidean space `EuclideanSpace ℝ (Fin n × Fin 6)` for `0 < σ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def motionVecLinearEquiv (σ : ℝ) (hσ : 0 < σ) (n : ℕ) :
     (Fin n → Motion) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin n × Fin 6) where
   toFun x := WithLp.toLp 2 fun p : Fin n × Fin 6 ↦ motionLinearEquivSix σ hσ (x p.1) p.2

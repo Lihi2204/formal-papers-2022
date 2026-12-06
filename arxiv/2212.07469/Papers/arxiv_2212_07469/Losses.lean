@@ -80,33 +80,33 @@ loss assumptions `(A1)`, `(A2)`, `(A2+)`, and `(A3)` with their elementary conse
 ## Source correspondence
 
 `main_neurips.tex` (Sections 3.1, 3.2, and Appendix C):
-- `\label{A:cvx_lips}`: `IsSingleNeuronLoss`.
-- `\label{A:origin_rate}`: `HasOriginRate`, `hasOriginRate_coe_iff`, `hasOriginRate_top_iff`.
-- `\label{eq:A3}`: `HasLowerOriginRate`.
-- `\label{eq:hessian_lxy}`: `singleNeuronHessian`, `hasFDerivAt_gradient_singleNeuronObj`,
+- Assumption `(A1)`: `IsSingleNeuronLoss`.
+- Assumption `(A2)`: `HasOriginRate`, `hasOriginRate_coe_iff`, `hasOriginRate_top_iff`.
+- Assumption `(A3)` (`main_neurips.tex:1331`): `HasLowerOriginRate`.
+- Eq. (14): `singleNeuronHessian`, `hasFDerivAt_gradient_singleNeuronObj`,
   `maxEigenvalue_hessian_singleNeuronObj_zero_left`.
-- `\label{eq:y_update}`: `gdStepX`, `gdStepY`, `gdIterate`, `gdX`, `gdY`, `gdIterate_eq_vec_gd`.
-- `\label{lemma:conserverd_quantity}`: `conserved_quantity_singleNeuron`,
+- Eq. (15): `gdStepX`, `gdStepY`, `gdIterate`, `gdX`, `gdY`, `gdIterate_eq_vec_gd`.
+- Lemma 1: `conserved_quantity_singleNeuron`,
   `conserved_quantity_gradientFlow`.
-- `\label{lemma:invariant_lines}`: `invariant_line_pos`, `invariant_line_neg`,
+- Lemma 4: `invariant_line_pos`, `invariant_line_neg`,
   `invariant_line_reduced_gd`, `invariant_line_neg_reduced_gd`.
-- `\label{lemma:properties_ell}`: `minimal_at_zero`, `deriv_zero_eq_zero`,
+- Lemma 5: `minimal_at_zero`, `deriv_zero_eq_zero`,
   `fourthDeriv_nonpos_of_hasOriginRate`, `hasOriginRate_two_local_of_fourthDeriv_neg`,
   `hasOriginRate_two_of_fourthDeriv_neg`.
-- `\label{eq:A2_strong}`: `hasOriginRate_strong`, `hasOriginRate_strong_of_lipschitz_deriv`.
+- Eq. (A2+): `hasOriginRate_strong`, `hasOriginRate_strong_of_lipschitz_deriv`.
 
 ## Formalization Notes
 
 Two statements in `arXiv:2212.07469v1` are slightly stronger than `(A1)` alone implies without an
 additional global bound away from the origin (such as `LipschitzWith 1 (deriv ℓ)` or direct
 bounds on `deriv ℓ s / s`):
-1. `main_neurips.tex` (`\label{lemma:properties_ell}` part 2, converse direction): `(A1)` and
+1. `main_neurips.tex` (Lemma 5, part 2, converse direction): `(A1)` and
    `ℓ^{(4)}(0) < 0` yield the quadratic decay `ℓ'(s)/s ≤ 1 - c |s|^2` locally near `0`
    (`hasOriginRate_two_local_of_fourthDeriv_neg`), whereas global `(A2)` requires
    `ℓ'(s)/s ≤ 1` for all `s ≠ 0`; `counterexample_hasOriginRate_two_of_fourthDeriv_neg` exhibits
    a $C^\infty$ strictly convex even $1$-Lipschitz function with `ℓ''(0) = 1` and
    `ℓ^{(4)}(0) = -3 < 0` yet `ℓ'(1/2)/(1/2) = √2 > 1`.
-2. `main_neurips.tex` (`\label{eq:A2_strong}`, `(A2+)`): the remark invokes "1-Lipschitzness of
+2. `main_neurips.tex` (Eq. (A2+), `(A2+)` remark): the remark invokes "1-Lipschitzness of
    `ℓ'`", whereas `(A1)` only assumes `ℓ` itself is `1`-Lipschitz (`|ℓ'(s)| ≤ 1`). Under `(A1)`
    and `(A2)` with `β = 2`, `ℓ'(s)/s` can still reach `1` at an intermediate `s ∈ (c, 1)`
    (`counterexample_hasOriginRate_strong`). Adding `∀ s ≠ 0, ℓ'(s)/s < 1` (sharp iff) or
@@ -114,7 +114,7 @@ bounds on `deriv ℓ s / s`):
    `hasOriginRate_strong_of_lipschitz_deriv`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -134,13 +134,13 @@ def singleNeuronObj (ℓ : ℝ → ℝ) (z : EuclideanSpace ℝ (Fin 2)) : ℝ :
 
 /-- Definitional unfolding of `singleNeuronObj`. -/
 theorem singleNeuronObj_def (ℓ : ℝ → ℝ) :
-    singleNeuronObj ℓ = fun z : EuclideanSpace ℝ (Fin 2) ↦ ℓ (z 0 * z 1) :=
+    singleNeuronObj ℓ = fun z : EuclideanSpace ℝ (Fin 2) ↦ ℓ (z 0 * z 1) := by
   rfl
 
 /-- Evaluation formula for `singleNeuronObj`. -/
 @[simp]
 theorem singleNeuronObj_apply (ℓ : ℝ → ℝ) (z : EuclideanSpace ℝ (Fin 2)) :
-    singleNeuronObj ℓ z = ℓ (z 0 * z 1) :=
+    singleNeuronObj ℓ z = ℓ (z 0 * z 1) := by
   rfl
 
 /-- Coordinate swap linear operator $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ on
@@ -159,7 +159,7 @@ def swapVec : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) wh
 /-- Pointwise evaluation of `swapVec`. -/
 @[simp]
 theorem swapVec_apply (v : EuclideanSpace ℝ (Fin 2)) :
-    swapVec v = !₂[v 1, v 0] :=
+    swapVec v = !₂[v 1, v 0] := by
   rfl
 
 /-- Hessian operator of the single-neuron objective at `z`:
@@ -177,7 +177,7 @@ theorem singleNeuronHessian_apply (ℓ : ℝ → ℝ) (z v : EuclideanSpace ℝ 
     singleNeuronHessian ℓ z v =
       deriv (deriv ℓ) (z 0 * z 1) •
           (⟪!₂[z 1, z 0], v⟫_ℝ • (!₂[z 1, z 0] : EuclideanSpace ℝ (Fin 2))) +
-        deriv ℓ (z 0 * z 1) • !₂[v 1, v 0] :=
+        deriv ℓ (z 0 * z 1) • !₂[v 1, v 0] := by
   rfl
 
 private theorem hasGradientAt_prod_coord (z : EuclideanSpace ℝ (Fin 2)) :
@@ -329,7 +329,7 @@ def gdStepX (ℓ : ℝ → ℝ) (η x y : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `gdStepX`. -/
 theorem gdStepX_def (ℓ : ℝ → ℝ) (η x y : ℝ) :
-    gdStepX ℓ η x y = x - η * deriv ℓ (x * y) * y :=
+    gdStepX ℓ η x y = x - η * deriv ℓ (x * y) * y := by
   rfl
 
 /-- One gradient descent update step for the second coordinate $y$. -/
@@ -338,7 +338,7 @@ def gdStepY (ℓ : ℝ → ℝ) (η x y : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `gdStepY`. -/
 theorem gdStepY_def (ℓ : ℝ → ℝ) (η x y : ℝ) :
-    gdStepY ℓ η x y = y - η * deriv ℓ (x * y) * x :=
+    gdStepY ℓ η x y = y - η * deriv ℓ (x * y) * x := by
   rfl
 
 /-- Gradient descent trajectory $(x_t, y_t)_{t \ge 0}$ on $(x, y) \mapsto \ell(x y)$ with step
@@ -359,18 +359,18 @@ def gdY (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) (t : ℕ) : ℝ :=
 
 /-- Definitional characterization of `gdX`. -/
 theorem gdX_def (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) (t : ℕ) :
-    gdX ℓ η x₀ y₀ t = (gdIterate ℓ η x₀ y₀ t).1 :=
+    gdX ℓ η x₀ y₀ t = (gdIterate ℓ η x₀ y₀ t).1 := by
   rfl
 
 /-- Definitional characterization of `gdY`. -/
 theorem gdY_def (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) (t : ℕ) :
-    gdY ℓ η x₀ y₀ t = (gdIterate ℓ η x₀ y₀ t).2 :=
+    gdY ℓ η x₀ y₀ t = (gdIterate ℓ η x₀ y₀ t).2 := by
   rfl
 
 /-- Initial pair of `gdIterate`. -/
 @[simp]
 theorem gdIterate_zero (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) :
-    gdIterate ℓ η x₀ y₀ 0 = (x₀, y₀) :=
+    gdIterate ℓ η x₀ y₀ 0 = (x₀, y₀) := by
   rfl
 
 /-- Recurrence relation for `gdIterate`. -/
@@ -378,7 +378,7 @@ theorem gdIterate_zero (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) :
 theorem gdIterate_succ (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) (t : ℕ) :
     gdIterate ℓ η x₀ y₀ (t + 1) =
       (gdStepX ℓ η (gdX ℓ η x₀ y₀ t) (gdY ℓ η x₀ y₀ t),
-       gdStepY ℓ η (gdX ℓ η x₀ y₀ t) (gdY ℓ η x₀ y₀ t)) :=
+       gdStepY ℓ η (gdX ℓ η x₀ y₀ t) (gdY ℓ η x₀ y₀ t)) := by
   rfl
 
 /-- Definitional recurrence form for `gdIterate`. -/
@@ -391,24 +391,24 @@ theorem gdIterate_def (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) (t : ℕ) :
 
 /-- Initial value of `gdX`. -/
 @[simp]
-theorem gdX_zero (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) : gdX ℓ η x₀ y₀ 0 = x₀ :=
+theorem gdX_zero (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) : gdX ℓ η x₀ y₀ 0 = x₀ := by
   rfl
 
 /-- Recurrence step for `gdX`. -/
 @[simp]
 theorem gdX_succ (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) (t : ℕ) :
-    gdX ℓ η x₀ y₀ (t + 1) = gdStepX ℓ η (gdX ℓ η x₀ y₀ t) (gdY ℓ η x₀ y₀ t) :=
+    gdX ℓ η x₀ y₀ (t + 1) = gdStepX ℓ η (gdX ℓ η x₀ y₀ t) (gdY ℓ η x₀ y₀ t) := by
   rfl
 
 /-- Initial value of `gdY`. -/
 @[simp]
-theorem gdY_zero (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) : gdY ℓ η x₀ y₀ 0 = y₀ :=
+theorem gdY_zero (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) : gdY ℓ η x₀ y₀ 0 = y₀ := by
   rfl
 
 /-- Recurrence step for `gdY`. -/
 @[simp]
 theorem gdY_succ (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) (t : ℕ) :
-    gdY ℓ η x₀ y₀ (t + 1) = gdStepY ℓ η (gdX ℓ η x₀ y₀ t) (gdY ℓ η x₀ y₀ t) :=
+    gdY ℓ η x₀ y₀ (t + 1) = gdStepY ℓ η (gdX ℓ η x₀ y₀ t) (gdY ℓ η x₀ y₀ t) := by
   rfl
 
 /-- Equivalence between the coordinate GD recurrence and Euclidean vector gradient descent on
@@ -487,12 +487,12 @@ def eosRateExponent (β : WithTop ℝ) : ℝ :=
 
 /-- Simplification of `eosRateExponent` at a finite exponent `b : ℝ`. -/
 @[simp]
-theorem eosRateExponent_coe (b : ℝ) : eosRateExponent (b : WithTop ℝ) = 1 / (b - 1) :=
+theorem eosRateExponent_coe (b : ℝ) : eosRateExponent (b : WithTop ℝ) = 1 / (b - 1) := by
   rfl
 
 /-- Simplification of `eosRateExponent` at `⊤`. -/
 @[simp]
-theorem eosRateExponent_top : eosRateExponent ⊤ = 0 :=
+theorem eosRateExponent_top : eosRateExponent ⊤ = 0 := by
   rfl
 
 end Assumptions

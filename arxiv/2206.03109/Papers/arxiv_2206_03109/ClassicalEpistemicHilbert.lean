@@ -26,45 +26,44 @@ meta-rule `(RR)`, and concrete `W`-models establishing universal consistency, sh
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03109».IsAxiomCPC`, `Papers.«arxiv-2206.03109».HilbertCL`: classical
+- `Papers.arxiv_2206_03109.IsAxiomCPC`, `Papers.arxiv_2206_03109.HilbertCL`: classical
   propositional axioms and Hilbert derivability `⊢_CL φ` with `□_L`-lifted `L`-rules and the
   Bridge Rule `(BR)`.
-- `Papers.«arxiv-2206.03109».evalClassical`, `Papers.«arxiv-2206.03109».IsClassicalTautology`,
-  `Papers.«arxiv-2206.03109».hilbertCL_of_isClassicalTautology`,
-  `Papers.«arxiv-2206.03109».hilbertCL_imp_imp_iff_and_imp`: truth-table evaluation, Kalmár
+- `Papers.arxiv_2206_03109.evalClassical`, `Papers.arxiv_2206_03109.IsClassicalTautology`,
+  `Papers.arxiv_2206_03109.hilbertCL_of_isClassicalTautology`,
+  `Papers.arxiv_2206_03109.hilbertCL_imp_imp_iff_and_imp`: truth-table evaluation, Kalmár
   completeness of the `CPC` fragment inside `HilbertCL C`, and classical exportation/importation.
-- `Papers.«arxiv-2206.03109».WModel.substModel`, `Papers.«arxiv-2206.03109».ValidCL`,
-  `Papers.«arxiv-2206.03109».hilbertCL_sound`, `Papers.«arxiv-2206.03109».validCL_of_hilbertCL`:
+- `Papers.arxiv_2206_03109.WModel.substModel`, `Papers.arxiv_2206_03109.ValidCL`,
+  `Papers.arxiv_2206_03109.hilbertCL_sound`, `Papers.arxiv_2206_03109.validCL_of_hilbertCL`:
   valuation pullbacks on `W`-models, semantic validity over `W`-frames, and soundness of `CL`.
-- `Papers.«arxiv-2206.03109».not_validCL_boxL_boxDPaperAxiom`,
-  `Papers.«arxiv-2206.03109».not_hilbertCL_var`: `W`-model counterexample for `□_L(□¬p → ¬□p)`
+- `Papers.arxiv_2206_03109.not_validCL_boxL_boxDPaperAxiom`,
+  `Papers.arxiv_2206_03109.not_hilbertCL_var`: `W`-model counterexample for `□_L(□¬p → ¬□p)`
   under `(□D)` alone and universal consistency of `HilbertCL C`.
-- `Papers.«arxiv-2206.03109».hilbertCL_boxL_of_hilbertL`,
-  `Papers.«arxiv-2206.03109».hilbertCL_of_hilbertL_no_nec`,
-  `Papers.«arxiv-2206.03109».hilbertCL_relevant_reasoning`: `□_L`-embedding of `HilbertL`,
+- `Papers.arxiv_2206_03109.hilbertCL_boxL_of_hilbertL`,
+  `Papers.arxiv_2206_03109.hilbertCL_of_hilbertL_no_nec`,
+  `Papers.arxiv_2206_03109.hilbertCL_relevant_reasoning`: `□_L`-embedding of `HilbertL`,
   direct theorem inclusion without `(Nec)`, and the relevant reasoning meta-rule `(RR)`.
-- `Papers.«arxiv-2206.03109».hilbertCL_imp_weakening_and_not_hilbertL_rmC`,
-  `Papers.«arxiv-2206.03109».hilbertCL_imp_weakening_and_not_hilbertL`,
-  `Papers.«arxiv-2206.03109».hilbertL_and_not_hilbertCL_of_condNec`,
-  `Papers.«arxiv-2206.03109».not_hilbertCL_cr_rmC`,
-  `Papers.«arxiv-2206.03109».not_hilbertCL_nec_rmC`,
-  `Papers.«arxiv-2206.03109».not_hilbertCL_nec`: non-converse, `(Nec)` sharpness, and
+- `Papers.arxiv_2206_03109.hilbertCL_imp_weakening_and_not_hilbertL_rmC`,
+  `Papers.arxiv_2206_03109.hilbertCL_imp_weakening_and_not_hilbertL`,
+  `Papers.arxiv_2206_03109.hilbertL_and_not_hilbertCL_of_condNec`,
+  `Papers.arxiv_2206_03109.not_hilbertCL_cr_rmC`,
+  `Papers.arxiv_2206_03109.not_hilbertCL_nec_rmC`,
+  `Papers.arxiv_2206_03109.not_hilbertCL_nec`: non-converse, `(Nec)` sharpness, and
   non-omniscience witnesses in `CL`.
 
 ## Source correspondence
 
 Corresponds to Section 3 (`main.tex:267, 287`), Footnote 4 (`main.tex:414`), and Section 5
-(`\label{sec: axiomatisation}`, `main.tex:399–456`) of `arXiv:2206.03109v1`:
+(`main.tex:399–456`) of `arXiv:2206.03109v1`:
 - Section 3, Footnote 2 (`main.tex:267`): `hilbertCL_imp_imp_iff_and_imp`.
 - Definition 5.1 (`main.tex:399–407`): `IsAxiomCPC`, `HilbertCL`.
-- Lemma 5.2 (`\label{lem:CL_sound}`, `main.tex:410–421`): `hilbertCL_sound`,
-  `validCL_of_hilbertCL`.
+- Lemma 5.2 (`main.tex:410–421`): `hilbertCL_sound`, `validCL_of_hilbertCL`.
 - Footnote 4 (`main.tex:414`): `not_validCL_boxL_boxDPaperAxiom`.
-- Lemma 5.3 (`\label{lem:L-CL}`, forward direction, `main.tex:423–428`):
+- Lemma 5.3 (`main.tex:423–428`, forward direction):
   `hilbertCL_boxL_of_hilbertL`, `hilbertCL_imp_of_hilbertL_imp`.
 - Proposition 5.4(1) & non-converse (`main.tex:434–445`): `hilbertCL_of_hilbertL_no_nec`,
   `hilbertCL_imp_weakening_and_not_hilbertL_rmC`, `hilbertL_and_not_hilbertCL_of_condNec`.
-- Proposition 5.5 (`\label{eq:RR}`, `main.tex:447–456`): `hilbertCL_relevant_reasoning`.
+- Proposition 5.5 (`main.tex:447–456`, `(RR)`): `hilbertCL_relevant_reasoning`.
 - Section 3 (`main.tex:287`): `not_hilbertCL_cr_rmC`, `not_hilbertCL_nec_rmC`,
   `not_hilbertCL_nec`.
 -/
@@ -768,7 +767,7 @@ private lemma hilbertCL_sound_aux {C : Set Condition} {S : Type*} [PartialOrder 
 theorem hilbertCL_sound {C : Set Condition} {φ : Formula Pr} (h : HilbertCL C φ) :
     ∀ {S : Type*} [PartialOrder S] [BoundedOrder S] (F : WFrame S),
       F.SatisfiesConds C → ∀ (M : WModel S Pr), M.frame = F → M.Valid φ :=
-  fun _ hFC _ hMF => hilbertCL_sound_aux hFC h hMF
+  fun F hFC M hMF => hilbertCL_sound_aux (F := F) (M := M) hFC h hMF
 
 /-- Soundness of `HilbertCL` stated in terms of `ValidCL`: `Th(CL) ⊆ CL`. -/
 theorem validCL_of_hilbertCL {C : Set Condition} {φ : Formula Pr} (h : HilbertCL C φ) :
@@ -790,10 +789,10 @@ omit [Infinite Pr] in
 private def liftLModel {S : Type} [PartialOrder S] (M : LModel S Pr) :
     LModel (LiftL.{u} S) Pr where
   frame :=
-    { R := fun a b c => M.frame.R a.val b.val c.val
+    { RSet := { p | M.frame.R p.1.val p.2.1.val p.2.2.val }
       star := fun a => ⟨M.frame.star a.val, ⟨⟩⟩
-      Q := fun a b => M.frame.Q a.val b.val
-      QL := fun a b => M.frame.QL a.val b.val
+      QSet := { p | M.frame.Q p.1.val p.2.val }
+      QLSet := { p | M.frame.QL p.1.val p.2.val }
       R_anti_left := fun h hr => M.frame.R_anti_left h hr
       R_anti_mid := fun h hr => M.frame.R_anti_mid h hr
       R_mono_right := fun h hr => M.frame.R_mono_right h hr
@@ -853,10 +852,10 @@ theorem not_validCL_boxL_boxDPaperAxiom :
 `HilbertCL C` for any set `C` of modular frame conditions. -/
 theorem not_hilbertCL_var (C : Set Condition) (p : Pr) : ¬ HilbertCL C (.var p) := by
   let F : LFrame Unit :=
-    { R := fun _ _ _ => True
+    { RSet := Set.univ
       star := id
-      Q := fun _ _ => True
-      QL := fun _ _ => True
+      QSet := Set.univ
+      QLSet := Set.univ
       R_anti_left := fun _ h => h
       R_anti_mid := fun _ h => h
       R_mono_right := fun _ h => h
@@ -1010,10 +1009,10 @@ private def necDiamondQLB : NecDiamond → NecDiamond → Bool
   | _, _ => false
 
 private def necDiamondWFrame : WFrame NecDiamond where
-  R x y z := necDiamondRB x y z = true
+  RSet := { p | necDiamondRB p.1 p.2.1 p.2.2 = true }
   star := necDiamondStar
-  Q x y := necDiamondQB x y = true
-  QL x y := necDiamondQLB x y = true
+  QSet := { p | necDiamondQB p.1 p.2 = true }
+  QLSet := { p | necDiamondQLB p.1 p.2 = true }
   R_anti_left {s s' t u} := by cases s <;> cases s' <;> cases t <;> cases u <;> decide
   R_anti_mid {s t t' u} := by cases s <;> cases t <;> cases t' <;> cases u <;> decide
   R_mono_right {s t u u'} := by cases s <;> cases t <;> cases u <;> cases u' <;> decide
@@ -1033,10 +1032,14 @@ private def necDiamondWFrame : WFrame NecDiamond where
   W := {.wd}
   W_worlds w hw := by
     obtain rfl : w = .wd := hw
-    exact ⟨rfl, rfl, fun {s t} => by cases s <;> cases t <;> decide,
-      fun {s t} => by cases s <;> cases t <;> decide⟩
+    exact ⟨rfl, rfl,
+      fun {s t} => by dsimp only [Frame.R_def, Set.mem_ofPred_eq]; cases s <;> cases t <;> decide,
+      fun {s t} => by
+        dsimp only [Frame.R_def, Frame.QL_def, Set.mem_ofPred_eq]
+        cases s <;> cases t <;> decide⟩
   QL_world_order {w u s t} hw := by
     obtain rfl : w = .wd := hw
+    dsimp only [Frame.R_def, Set.mem_ofPred_eq]
     cases u <;> cases s <;> cases t <;> decide
   QL_world_refl s := ⟨.wd, rfl, .l, rfl, by cases s <;> decide⟩
 
@@ -1059,17 +1062,18 @@ theorem hilbertL_and_not_hilbertCL_of_condNec :
     rintro x s ⟨w, hw, hwx⟩ hq
     obtain rfl : w = .wd := by simpa [necDiamondWFrame] using hw
     refine ⟨.wd, by simp [necDiamondWFrame], ?_⟩
-    simp only [necDiamondWFrame] at hwx hq ⊢
+    simp only [necDiamondWFrame, Frame.Q_def, Frame.QL_def, Set.mem_ofPred_eq] at hwx hq ⊢
     revert hwx hq; cases x <;> cases s <;> decide
   intro hprov
   have hval := hilbertCL_sound hprov necDiamondWFrame hC M rfl
   have hw : M.toModel.Satisfies .wd (.box (.imp (.var pVar0) (.var pVar0))) :=
     (M.valid_iff _).mp hval .wd (by simp [M, necDiamondWFrame])
   have ha : M.toModel.Satisfies .a (.imp (.var pVar0) (.var pVar0)) :=
-    (M.toModel.satisfies_box .wd _).mp hw .a (by simp [M, necDiamondWFrame, necDiamondQB])
+    (M.toModel.satisfies_box .wd _).mp hw .a
+      (by simp [M, necDiamondWFrame, necDiamondQB, Frame.Q_def])
   have hfalse : M.toModel.Satisfies .a (.var pVar0) :=
     (M.toModel.satisfies_imp .a _ _).mp ha .l .a
-      (by simp [M, necDiamondWFrame, necDiamondRB]) (Or.inl rfl)
+      (by simp [M, necDiamondWFrame, necDiamondRB, Frame.R_def]) (Or.inl rfl)
   rcases hfalse with h | h <;> cases h
 
 /-- Closure of every `HilbertCL C` under the relevant reasoning meta-rule `(RR)`: from
@@ -1090,15 +1094,15 @@ private def worldRedirectQ {S : Type*} [PartialOrder S] (F : Frame S) (s₀ : S)
 private def worldRedirectWFrame {S : Type*} [PartialOrder S] (F : LFrame S) (s₀ : S) :
     WFrame (PlusState S) :=
   { plusWFrame F with
-    Q := worldRedirectQ F.toFrame s₀
+    QSet := { p | worldRedirectQ F.toFrame s₀ p.1 p.2 }
     Q_anti_left := fun {a a' b} ha hq => by
       cases a <;> cases a' <;> cases b <;>
-        simp only [LE.le, PlusState.le_def, worldRedirectQ] at ha hq ⊢
+        simp only [LE.le, PlusState.le_def, worldRedirectQ, Set.mem_ofPred_eq] at ha hq ⊢
       · exact F.Q_anti_left ha hq
       · exact hq
     Q_mono_right := fun {a b b'} hb hq => by
       cases a <;> cases b <;> cases b' <;>
-        simp only [LE.le, PlusState.le_def, worldRedirectQ] at hb hq ⊢
+        simp only [LE.le, PlusState.le_def, worldRedirectQ, Set.mem_ofPred_eq] at hb hq ⊢
       · exact F.Q_mono_right hb hq
       · exact F.Q_mono_right hb hq
     Q_bot_bot := trivial
@@ -1210,19 +1214,21 @@ private lemma rm3_mono_left :
     ∀ {a a' : Fin 3}, a' ≤ a → ∀ b : Fin 3, rm3Fusion a' b ≤ rm3Fusion a b := by decide
 
 private def rm3LFrame : LFrame (Fin 3) where
-  R s t u := rm3Fusion s t ≤ u
+  RSet := { p | rm3Fusion p.1 p.2.1 ≤ p.2.2 }
   star := rm3Star
-  Q _ _ := True
-  QL _ t := 1 ≤ t.1
+  QSet := Set.univ
+  QLSet := { p | 1 ≤ p.2.1 }
   R_anti_left hs hr := le_trans (rm3_mono_left hs _) hr
-  R_anti_mid {s t t' _} ht hr := by
+  R_anti_mid {s t t' u} ht hr := by
+    change rm3Fusion s t' ≤ u
+    change rm3Fusion s t ≤ u at hr
     rw [rm3_comm s t']; rw [rm3_comm s t] at hr; exact le_trans (rm3_mono_left ht s) hr
   R_mono_right hu hr := le_trans hr hu
   star_anti a b hab := by have h : a.1 ≤ b.1 := hab; change 2 - b.1 ≤ 2 - a.1; omega
   Q_anti_left _ h := h
   Q_mono_right _ h := h
   QL_anti_left _ h := h
-  QL_mono_right {s t t'} ht h := le_trans h (ht : t.1 ≤ t'.1)
+  QL_mono_right {s t t'} ht h := show 1 ≤ t'.1 from le_trans h (ht : t.1 ≤ t'.1)
   L := { s | 1 ≤ s.1 }
   L_upper a b hst hs := show 1 ≤ b.1 from le_trans hs (hst : a.1 ≤ b.1)
   L_refl_witness s := ⟨⟨1, by decide⟩, by simp, (by decide : ∀ s : Fin 3, rm3Fusion 1 s ≤ s) s⟩
@@ -1232,7 +1238,8 @@ private def rm3LFrame : LFrame (Fin 3) where
 private lemma rm3LFrame_satisfies_rmC : rm3LFrame.SatisfiesConds Condition.rmC := by
   intro c hc
   rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp only [LFrame.satisfiesCond_def, Frame.satisfiesCondWith_def, rm3LFrame]
+    simp only [LFrame.satisfiesCond_def, Frame.satisfiesCondWith_def, rm3LFrame, Frame.R_def,
+      Set.mem_ofPred_eq]
   · exact (by decide : ∀ s : Fin 3, rm3Star (rm3Star s) = s)
   · exact fun hr =>
       (by decide : ∀ {s t u : Fin 3}, rm3Fusion s t ≤ u → rm3Fusion s (rm3Star u) ≤ rm3Star t) hr
@@ -1271,7 +1278,7 @@ theorem not_hilbertCL_nec_rmC :
     (worldRedirectWModel_satisfies_world_box M ⟨1, by decide⟩ _).mp
       ((M'.valid_iff _).mp hval .world rfl)
   have h0 : M.toModel.Satisfies ⟨0, by decide⟩ (.or (.var pVar0) (.neg (.var pVar0))) :=
-    (M.toModel.satisfies_box _ _).mp hbox ⟨0, by decide⟩ trivial
+    (M.toModel.satisfies_box _ _).mp hbox ⟨0, by decide⟩ (by simp [M, rm3LFrame, Frame.Q_def])
   rcases h0 with hp | hnp
   · simp [M] at hp
   · simp [M, rm3LFrame, rm3Star] at hnp
@@ -1285,15 +1292,15 @@ private def necAllQ : PlusState (Fin 3) → PlusState (Fin 3) → Prop
 
 private def necAllWFrame : WFrame (PlusState (Fin 3)) :=
   { plusWFrame rm3LFrame with
-    Q := necAllQ
+    QSet := { p | necAllQ p.1 p.2 }
     Q_anti_left := by
       intro a a' b haa' h
       cases a <;> cases a' <;> cases b <;>
-        simp only [LE.le, PlusState.le_def, necAllQ] at haa' h ⊢
+        simp only [LE.le, PlusState.le_def, necAllQ, Set.mem_ofPred_eq] at haa' h ⊢
     Q_mono_right := by
       intro a b b' hbb' h
       cases a <;> cases b <;> cases b' <;>
-        simp only [LE.le, PlusState.le_def, necAllQ] at hbb' h ⊢
+        simp only [LE.le, PlusState.le_def, necAllQ, Set.mem_ofPred_eq] at hbb' h ⊢
     Q_bot_bot := trivial
     Q_top_eq := by
       intro a ha
@@ -1307,6 +1314,12 @@ private lemma necAllWFrame_satisfies_of_rmC (c : Condition) (hc : c ∈ Conditio
   have hplus := plusWFrame_satisfiesCond rm3LFrame c (rm3LFrame_satisfies_rmC c hc)
   rw [WFrame.satisfiesCond_def, Frame.satisfiesCondWith_def] at hplus ⊢
   rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact hplus
+
+private lemma necAllWFrame_toFrame_R (a b c : PlusState (Fin 3)) :
+    necAllWFrame.toFrame.R a b c = PlusState.plusR rm3LFrame.toFrame a b c := rfl
+
+private lemma necAllWFrame_toFrame_Q (a b : PlusState (Fin 3)) :
+    necAllWFrame.toFrame.Q a b = necAllQ a b := rfl
 
 private lemma necAllWFrame_satisfiesConds :
     necAllWFrame.SatisfiesConds { c | c ≠ .condNec } := by
@@ -1344,16 +1357,18 @@ private lemma necAllWFrame_satisfiesConds :
   | condBox4 =>
     rw [WFrame.satisfiesCond_def, Frame.satisfiesCondWith_def]
     intro a b c h1 h2
-    cases a <;> cases b <;> cases c <;> simp only [necAllWFrame, necAllQ] at h1 h2 ⊢
+    cases a <;> cases b <;> cases c <;>
+      simp only [necAllWFrame_toFrame_Q, necAllQ] at h1 h2 ⊢
   | condBox5 =>
     rw [WFrame.satisfiesCond_def, Frame.satisfiesCondWith_def]
     intro a b c h1 h2
     cases a <;> cases b <;> cases c <;>
-      simp only [necAllWFrame, plusWFrame_star, PlusState.plusStar_def, necAllQ] at h1 h2 ⊢
+      simp only [necAllWFrame, plusWFrame_star, PlusState.plusStar_def, necAllQ, Frame.Q_def,
+        Set.mem_ofPred_eq] at h1 h2 ⊢
   | condBoxK =>
     rw [WFrame.satisfiesCond_def, Frame.satisfiesCondWith_def]
     intro a b c x h1 h2
-    simp only [necAllWFrame, plusWFrame_R] at h1 h2 ⊢
+    simp only [necAllWFrame_toFrame_R, necAllWFrame_toFrame_Q] at h1 h2 ⊢
     cases c with
     | one =>
       exact ⟨.one, .one, necAllQ_one_right b, necAllQ_one_right a,
@@ -1416,8 +1431,9 @@ private lemma necAllWFrame_satisfiesConds :
           subst hx
           exact False.elim h2
         | world | of t =>
-          exact ⟨.of ⟨0, by decide⟩, .of ⟨0, by decide⟩, trivial, trivial,
-            (by decide : ∀ u : Fin 3, rm3Fusion ⟨0, by decide⟩ ⟨0, by decide⟩ ≤ u) u⟩
+          refine ⟨.of ⟨0, by decide⟩, .of ⟨0, by decide⟩, trivial, trivial, ?_⟩
+          change rm3Fusion ⟨0, by decide⟩ ⟨0, by decide⟩ ≤ u
+          exact (by decide : ∀ u : Fin 3, rm3Fusion ⟨0, by decide⟩ ⟨0, by decide⟩ ≤ u) u
 
 /-- Failure of necessitation `(Nec)` in `CL` for every modular condition set `C` not containing
 `Condition.condNec`: `p ∨ ¬p` is provable in `HilbertCL C`, whereas `□(p ∨ ¬p)` is not. -/

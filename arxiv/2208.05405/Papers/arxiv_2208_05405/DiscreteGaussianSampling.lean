@@ -26,10 +26,11 @@ the black-box shifted-theta oracle reduction of Section 2.4 (`blackBoxGaussianSa
 sampling theorem (`discreteGaussianSamplerWithCost`, `theorem_7_4`) from Alexander Barvinok,
 *Computing the theta function* (`arXiv:2208.05405`).
 
-The black-box reduction `discrete_gaussian_sampling_of_theta_oracle` is proved under standard Lean
-axioms (`propext`, `Classical.choice`, `Quot.sound`); `theorem_7_4` instantiates the oracle via
-`reciprocal_theta_fpras_amplified`, which depends on the allowlisted pillar
-`MeasureTheory.lovasz_vempala_logConcave_integration`.
+All results in this module—both the black-box reduction
+`discrete_gaussian_sampling_of_theta_oracle` and `theorem_7_4` (which instantiates the oracle via
+`reciprocal_theta_fpras_amplified` and `MeasureTheory.exists_amplified_logConcave_integration`,
+derived from `MeasureTheory.lovasz_vempala_logConcave_integration`)—are proved unconditionally
+under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
 -/
 
 namespace Papers.arxiv_2208_05405
@@ -41,6 +42,7 @@ public section
 
 /-- Constructive coordinate-slicing sampler with explicit accumulated query-cost counter,
 parameterized by a black-box shifted-theta oracle family (`Section 2.4` / `Section 7.3`). -/
+@[nolint defsWithUnderscore]
 noncomputable def blackBoxCoordSamplerWithCost (l : ℕ)
     (thetaOracle : ∀ k : ℕ, Matrix (Fin k) (Fin k) ℝ → EuclideanSpace ℝ (Fin k) → PMF (ℝ × ℕ)) :
     ∀ {m : ℕ}, Matrix (Fin m) (Fin m) ℝ → EuclideanSpace ℝ (Fin m) → PMF ((Fin m → ℤ) × ℕ)
@@ -59,6 +61,7 @@ noncomputable def blackBoxCoordSamplerWithCost (l : ℕ)
 
 /-- Constructive lattice discrete Gaussian sampler parameterized by a shifted-theta oracle family
 (`Section 2.4`, `main.tex:159-165`), returning `(sampled_point, total_oracle_queries)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def blackBoxGaussianSamplerWithCost {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {Λ : Submodule ℤ E} [DiscreteTopology Λ]
     [IsZLattice ℝ Λ] {n : ℕ} (u : Module.Basis (Fin n) ℤ Λ) (l : ℕ)
@@ -725,6 +728,7 @@ theorem discrete_gaussian_sampling_of_theta_oracle {E : Type*} [NormedAddCommGro
 
 /-- Constructive Algorithm 7.3 discrete Gaussian sampler (`main.tex:649-683`) instantiated with
 `evalReciprocalThetaTree` and decision-tree distributions `oracleTrees`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteGaussianSamplerWithCost {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {Λ : Submodule ℤ E} [DiscreteTopology Λ]
     [IsZLattice ℝ Λ] {n : ℕ} (u : Module.Basis (Fin n) ℤ Λ) (s lamMin ε : ℝ)

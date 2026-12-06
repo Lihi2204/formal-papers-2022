@@ -47,7 +47,7 @@ $\mathcal{C}(\tau)$, and cycle lengths $e(\tau)$ over a field `K` under standard
   `defn:trees`, `defn:cycles`, `eg:trees`, and `rem:cycle-facts`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_09805
 
@@ -64,7 +64,7 @@ inductive Trajectory (p : ℕ) : Type
   deriving DecidableEq
 
 /-- Membership of an integer `j` in a maximal trajectory `θ : Trajectory p`. -/
-def memTrajectory {p : ℕ} (j : ℤ) : Trajectory p → Prop
+@[expose] def memTrajectory {p : ℕ} (j : ℤ) : Trajectory p → Prop
   | .zero => j = 0
   | .orbit i _ => ∃ n : ℕ, j = i * (p : ℤ) ^ n
 
@@ -275,6 +275,7 @@ variable {K : Type*} [Field K]
 
 /-- The `θ`-subspace `K[x, x⁻¹]_θ` of Laurent polynomials supported inside the maximal
 trajectory `θ : Trajectory p`. -/
+@[expose]
 def trajectorySubspace (p : ℕ) (θ : Trajectory p) :
     Submodule K (LaurentPolynomial K) where
   carrier := {f : LaurentPolynomial K | ∀ j : ℤ, ¬ memTrajectory j θ → f.coeff j = 0}
@@ -443,6 +444,7 @@ section TreesAndCycles
 
 /-- The Mahler equivalence relation `α ~ γ` on `Kˣ`: there exist `r, s : ℕ` such that
 `α ^ (p ^ r) = γ ^ (p ^ s)`. -/
+@[expose]
 def mahlerRel {K : Type*} [Field K] (p : ℕ) (α γ : Kˣ) : Prop :=
   ∃ r s : ℕ, α ^ (p ^ r) = γ ^ (p ^ s)
 
@@ -463,18 +465,18 @@ lemma mahlerRel_equivalence {K : Type*} [Field K] (p : ℕ) :
       _ = γ ^ (p ^ (s₂ + s₁)) := by rw [← pow_mul, ← pow_add]
 
 /-- The setoid on `Kˣ` defined by `mahlerRel p` for `1 ≤ p`. -/
-def mahlerSetoid (K : Type*) [Field K] (p : ℕ) (_hp : 1 ≤ p) : Setoid Kˣ where
+@[expose] def mahlerSetoid (K : Type*) [Field K] (p : ℕ) (_hp : 1 ≤ p) : Setoid Kˣ where
   r := mahlerRel p
   iseqv := mahlerRel_equivalence p
 
 /-- The set `𝒯_M` of Mahler trees: equivalence classes of `Kˣ` under `mahlerRel p`. -/
-def MahlerTree (K : Type*) [Field K] (p : ℕ) (hp : 1 ≤ p) : Type _ :=
+@[expose] def MahlerTree (K : Type*) [Field K] (p : ℕ) (hp : 1 ≤ p) : Type _ :=
   Quotient (mahlerSetoid K p hp)
 
 variable {K : Type*} [Field K]
 
 /-- The canonical projection `τ : Kˣ → MahlerTree K p hp` sending `α` to its Mahler tree. -/
-def mahlerTreeOf (p : ℕ) (hp : 1 ≤ p) (α : Kˣ) : MahlerTree K p hp :=
+@[expose] def mahlerTreeOf (p : ℕ) (hp : 1 ≤ p) (α : Kˣ) : MahlerTree K p hp :=
   Quotient.mk (mahlerSetoid K p hp) α
 
 @[simp]
@@ -519,6 +521,7 @@ lemma isOfFinOrder_iff_of_mahlerRel {p : ℕ} (hp : 1 ≤ p) {α γ : Kˣ} (h : 
 
 /-- A Mahler tree `τ` is a *torsion tree* if every element `α ∈ τ` has finite multiplicative
 order (`τ ⊂ Kˣ_t`). -/
+@[expose]
 def IsTorsionTree {p : ℕ} {hp : 1 ≤ p} (τ : MahlerTree K p hp) : Prop :=
   ∀ α : Kˣ, mahlerTreeOf p hp α = τ → IsOfFinOrder α
 
@@ -998,5 +1001,10 @@ theorem mahlerCycle_mahlerTreeOf_primitiveRoot_four {ζ₄ : Kˣ} (hζ₄ : IsPr
     · exact ⟨1, by omega, by simp⟩
 
 end ExampleTrees
+
+attribute [nolint defsWithUnderscore]
+  instDecidableEqTrajectory.decEq instDecidableEqTrajectory memTrajectory
+  decidablePredMemTrajectory trajectoryOf trajectorySubspace trajectoryProj mahlerRel mahlerSetoid
+  MahlerTree mahlerTreeOf IsTorsionTree mahlerCycle cycleLength cyclePow
 
 end Papers.arxiv_2202_09805

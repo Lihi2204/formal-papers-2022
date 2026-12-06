@@ -12,11 +12,11 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Papers.arxiv_2206_07525.BorsukGraph
 public import Papers.arxiv_2206_07525.ClosureBound
-public import Papers.arxiv_2206_07525.DegenerateRadius
 public import Papers.arxiv_2206_07525.FundamentalGroup
 public import Papers.arxiv_2206_07525.OddCycleEars
 
 import Mathlib.Tactic.Abel
+import Papers.arxiv_2206_07525.DegenerateRadius
 
 /-!
 # Generalizations, Cyclic Fundamental Group Thresholds, and Concluding Results
@@ -35,14 +35,13 @@ Sankar, *Homotopy and the Homomorphism Threshold of Odd Cycles* (`arXiv:2206.075
 3. Cyclic-fundamental-group minimum-degree threshold (`IsCycAdmissible`, `cycThreshold`), the
    balanced blowup of `C₅` (`balancedBlowupC5 m`), and the proof that `balancedBlowupC5 m` (`m ≥ 1`)
    is triangle-free with minimum degree `2m = (2/5)|V|`, discrete fundamental group isomorphic to
-   `ℤ` (`discreteFundamentalGroup_balancedBlowupC5_mulEquiv`), cyclic `π₁`, and is not simply
+   `ℤ` (`discreteFundamentalGroupBalancedBlowupC5MulEquiv`), cyclic `π₁`, and is not simply
    connected.
 
 ## Source correspondence
 
 * `main.tex`, Section 7 (lines 1008–1050):
-  `\label{conj:mainthm-strong}`, `\label{mainthm-gen}`, `IsCycAdmissible`, `cycThreshold`, and
-  `balancedBlowupC5`.
+  Conjecture 7.1, Theorem 7.3, `IsCycAdmissible`, `cycThreshold`, and `balancedBlowupC5`.
 -/
 
 public section
@@ -1053,7 +1052,7 @@ private lemma homotopic_c5Proj0 {m : ℕ} (hm : 0 < m) :
 
 /-- For `m ≥ 1`, the discrete fundamental group of `balancedBlowupC5 m` is isomorphic to `ℤ`
 (`Multiplicative ℤ`). -/
-noncomputable def discreteFundamentalGroup_balancedBlowupC5_mulEquiv (m : ℕ) (hm : 0 < m) :
+noncomputable def discreteFundamentalGroupBalancedBlowupC5MulEquiv (m : ℕ) (hm : 0 < m) :
     DiscreteFundamentalGroup (balancedBlowupC5 m) (0, ⟨0, hm⟩) ≃* Multiplicative ℤ := by
   let gen : DiscreteFundamentalGroup (balancedBlowupC5 m) (0, ⟨0, hm⟩) :=
     DiscreteFundamentalGroup.mk (c5Lift0Walk hm c5Step5)
@@ -1128,7 +1127,7 @@ theorem hasCyclicFundamentalGroup_balancedBlowupC5 {m : ℕ} (hm : 1 ≤ m) :
       (Adj.reachable (show (balancedBlowupC5 m).Adj (y.1, x.2) (y.1 + 1, x.2) from h1)).trans
         (Adj.reachable (show (balancedBlowupC5 m).Adj (y.1 + 1, x.2) y from h1.symm))
   exact hasCyclicFundamentalGroup_iff_exists.mpr ⟨hconn, (0, ⟨0, hm⟩),
-    (discreteFundamentalGroup_balancedBlowupC5_mulEquiv m hm).isCyclic.mpr inferInstance⟩
+    (discreteFundamentalGroupBalancedBlowupC5MulEquiv m hm).isCyclic.mpr inferInstance⟩
 
 /-- For `m ≥ 1`, `balancedBlowupC5 m` is not simply connected (its `5`-cycle generator has
 nontrivial winding `10` when traversed twice). -/

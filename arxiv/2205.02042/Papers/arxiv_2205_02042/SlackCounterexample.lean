@@ -16,7 +16,7 @@ public import Papers.arxiv_2205_02042.Boundedness
 # `R₀`-Tensor Counterexample for Sharpness of Slack Boundedness
 
 Formalization under standard Lean axioms of the `R₀`-tensor counterexample demonstrating
-sharpness of the slack-boundedness hypothesis `hslacks` in Theorem `\label{001}`
+sharpness of the slack-boundedness hypothesis `hslacks` in Theorem 3.3
 (`bounded_homotopyZeroSet_of_isR0Tensor` / `bounded_homotopyCurve_of_isR0Tensor` in
 `GlobalBoundedness.lean`):
 
@@ -37,7 +37,7 @@ sharpness of the slack-boundedness hypothesis `hslacks` in Theorem `\label{001}`
 
 ## Source correspondence
 
-Anchored to `output.tex`, Section 3, Theorem `\label{001}` (lines
+Anchored to `output.tex`, Section 3, Theorem 3.3 (lines
 301–358).
 -/
 
@@ -1323,7 +1323,7 @@ theorem exists_bounded_x_not_isBounded_z2_slackCounterexample {v₀ : StateSpace
     exact h2.trans (h3.trans hnorm)
   exact ⟨⟨s, hs_mem, hx_bdd, hz2_unb⟩, hcurve_unb⟩
 
-/-- **Sharpness of slack boundedness in Theorem `\label{001}`**: there exist an `R₀`-tensor
+/-- **Sharpness of slack boundedness in Theorem 3.3**: there exist an `R₀`-tensor
 `A` of order `m = 2`, vector `q`, and initial point `v₀ ∈ interiorDomain (Fin 1)` such that `0`
 is a regular value of `H_{v₀}` on `interiorDomain (Fin 1) ×ˢ Set.Ioo (0 : ℝ) 2`, yet
 `homotopyCurve A q v₀` contains a sequence with bounded `x`-coordinates and unbounded

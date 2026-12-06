@@ -19,14 +19,14 @@ public import Papers.arxiv_2204_03192.TopologyConnectivity
 Formalizes the four concrete relative homologous entropy (RHE) examples of `RHE_revised.tex`
 (`arXiv:2204.03192v1`) Section 5:
 
-* §5.1 Strong Subadditivity (SSA, Table `\ref{tab1}`, lines 1147–1174): `rhe_ssa`.
-* §5.2 Monogamy of Mutual Information (MMI, Table `\ref{tab2}`, `\label{sect5.2}`,
-  lines 1178–1222): explicit step-by-step narrowing derivation on `[100, 010, 001, 111]`
+* §5.1 Strong Subadditivity (SSA, Table 1, `RHE_revised.tex:1147-1174`): `rhe_ssa`.
+* §5.2 Monogamy of Mutual Information (MMI, Table 2, `RHE_revised.tex:1178-1222`):
+  explicit step-by-step narrowing derivation on `[100, 010, 001, 111]`
   (`mmi_narrowing_steps`) and `rhe_mmi`.
-* §5.3 Inequality of Four Regions (Tables `\ref{tab3}`, `\ref{tab4}`, lines 1224–1288):
+* §5.3 Inequality of Four Regions (Tables 3–4, `RHE_revised.tex:1224-1288`):
   18 admissible bitstrings (`fourRegion_admissibleBitstrings_card`), contraction on `B`, and
-  `rhe_fourRegion` via `contraction_inequality_of_directlyConnected`.
-* §5.4 Inequality of Five Regions (Tables `\ref{tab5}`, `\ref{tab6}`, lines 1296–1352):
+  `rhe_fourRegion` via a full `{0, 1}^5` contraction extension without `IsUniqueMinCut`.
+* §5.4 Inequality of Five Regions (Tables 5–6, `RHE_revised.tex:1296-1352`):
   all 32 admissible bitstrings, Table 6 contraction map, and `rhe_fiveRegion`.
 
 -/
@@ -61,14 +61,18 @@ private lemma forall_bit5_iff (P : Bitstring 5 → Prop) :
 section SSA
 
 /-- Left boundary regions for SSA (`I_1 = AC = {0, 2}`, `I_2 = BC = {1, 2}`). -/
+@[nolint defsWithUnderscore]
 def ssaI : Fin 2 → Finset (Fin 4) := ![{0, 2}, {1, 2}]
 lemma ssaI_def : ssaI = ![{0, 2}, {1, 2}] := by rfl
 
 /-- Right boundary regions for SSA (`J_1 = C = {2}`, `J_2 = ABC = {0, 1, 2}`). -/
+@[nolint defsWithUnderscore]
 def ssaJ : Fin 2 → Finset (Fin 4) := ![{2}, {0, 1, 2}]
 lemma ssaJ_def : ssaJ = ![{2}, {0, 1, 2}] := by rfl
 
-/-- Contraction map for SSA (Table 1, `\ref{tab1}`): `(x_0, x_1) ↦ (x_0 ∧ x_1, x_0 ∨ x_1)`. -/
+/-- Contraction map for SSA (Table 1, `RHE_revised.tex:1158-1170`):
+`(x_0, x_1) ↦ (x_0 ∧ x_1, x_0 ∨ x_1)`. -/
+@[nolint defsWithUnderscore]
 def ssaMap (x : Bitstring 2) : Bitstring 2 := ![x 0 && x 1, x 0 || x 1]
 lemma ssaMap_def (x : Bitstring 2) : ssaMap x = ![x 0 && x 1, x 0 || x 1] := by rfl
 
@@ -76,7 +80,7 @@ lemma ssaMap_def (x : Bitstring 2) : ssaMap x = ![x 0 && x 1, x 0 || x 1] := by 
 theorem ssa_admissibleBitstrings : admissibleBitstrings ssaI = Finset.univ := by
   ext x; simp only [mem_admissible_iff_disjoint, Finset.mem_univ, iff_true]; revert x; decide
 
-/-- Table 1 (`\ref{tab1}`) boundary constraints for `ssaMap`. -/
+/-- Table 1 (`RHE_revised.tex:1158-1170`) boundary constraints for `ssaMap`. -/
 theorem ssaMap_boundary (i : Fin 4) (r : Fin 2) :
     ssaMap (charBitstring ssaI i) r = decide (i ∈ ssaJ r) := by
   rw [charBitstring_def]; revert i r; decide
@@ -108,14 +112,17 @@ end SSA
 section MMI
 
 /-- Left boundary regions for MMI (`I_1 = AB, I_2 = AC, I_3 = BC`). -/
+@[nolint defsWithUnderscore]
 def mmiI : Fin 3 → Finset (Fin 4) := ![{0, 1}, {0, 2}, {1, 2}]
 lemma mmiI_def : mmiI = ![{0, 1}, {0, 2}, {1, 2}] := by rfl
 
 /-- Right boundary regions for MMI (`J_1 = A, J_2 = B, J_3 = C, J_4 = ABC`). -/
+@[nolint defsWithUnderscore]
 def mmiJ : Fin 4 → Finset (Fin 4) := ![{0}, {1}, {2}, {0, 1, 2}]
 lemma mmiJ_def : mmiJ = ![{0}, {1}, {2}, {0, 1, 2}] := by rfl
 
-/-- Contraction map for MMI (`RHE_revised.tex:1198-1220`, Table `\ref{tab2}` + `0001`). -/
+/-- Contraction map for MMI (`RHE_revised.tex:1198-1220`, Table 2 + `0001`). -/
+@[nolint defsWithUnderscore]
 def mmiMap (x : Bitstring 3) : Bitstring 4 :=
   ![x 0 && x 1 && !x 2, x 0 && !x 1 && x 2, !x 0 && x 1 && x 2, x 0 || x 1 || x 2]
 lemma mmiMap_def (x : Bitstring 3) : mmiMap x =
@@ -126,6 +133,7 @@ theorem mmi_admissibleBitstrings : admissibleBitstrings mmiI = Finset.univ := by
   ext x; simp only [mem_admissible_iff_disjoint, Finset.mem_univ, iff_true]; revert x; decide
 
 /-- The Section 5.2 narrowing order `[100, 010, 001, 111]` on uncertain bitstrings. -/
+@[nolint defsWithUnderscore]
 def mmiOrder : List (Bitstring 3) :=
   [![true, false, false], ![false, true, false], ![false, false, true], ![true, true, true]]
 lemma mmiOrder_def : mmiOrder =
@@ -297,7 +305,7 @@ theorem mmi_narrowing_steps :
     ext y; simp only [mmiCandAt, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
     revert y; revert x; decide
 
-/-- Table 2 (`\ref{tab2}`) boundary constraints for `mmiMap`. -/
+/-- Table 2 (`RHE_revised.tex:1192-1204`) boundary constraints for `mmiMap`. -/
 theorem mmiMap_boundary (i : Fin 4) (r : Fin 4) :
     mmiMap (charBitstring mmiI i) r = decide (i ∈ mmiJ r) := by
   rw [charBitstring_def]; revert i r; decide
@@ -334,14 +342,17 @@ section FourRegions
 
 /-- Left boundary regions for the 4-region inequality
 (`AB, AC, AD, BC, BD`). -/
+@[nolint defsWithUnderscore]
 def fourRegionI : Fin 5 → Finset (Fin 5) := ![{0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}]
 lemma fourRegionI_def : fourRegionI = ![{0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}] := by rfl
 
 /-- Right boundary regions for the 4-region inequality (`A, B, CD, ABC, ABD`). -/
+@[nolint defsWithUnderscore]
 def fourRegionJ : Fin 5 → Finset (Fin 5) := ![{0}, {1}, {2, 3}, {0, 1, 2}, {0, 1, 3}]
 lemma fourRegionJ_def : fourRegionJ = ![{0}, {1}, {2, 3}, {0, 1, 2}, {0, 1, 3}] := by rfl
 
-/-- The 18 admissible bitstrings of Table 4 (`\ref{tab4}`). -/
+/-- The 18 admissible bitstrings of Table 4 (`RHE_revised.tex:1266-1284`). -/
+@[nolint defsWithUnderscore]
 def fourRegionAdmissible : Finset (Bitstring 5) :=
   { ![true, true, true, false, false], ![true, true, false, true, false],
     ![true, true, false, false, false], ![true, false, true, false, true],
@@ -353,8 +364,9 @@ def fourRegionAdmissible : Finset (Bitstring 5) :=
     ![false, false, false, true, true], ![false, false, false, true, false],
     ![false, false, false, false, true], ![false, false, false, false, false] }
 
-/-- Contraction map for the 4-region inequality (Tables `\ref{tab3}` and `\ref{tab4}`), sending
-the 18 admissible bitstrings to Table 4 entries and off-`B` bitstrings to `00000`. -/
+/-- Contraction map for the 4-region inequality (Tables 3 and 4, `RHE_revised.tex:1247-1284`),
+sending the 18 admissible bitstrings to Table 4 entries and off-`B` bitstrings to `00000`. -/
+@[nolint defsWithUnderscore]
 def fourRegionMap (x : Bitstring 5) : Bitstring 5 :=
   match x 0, x 1, x 2, x 3, x 4 with
   | true, true, true, false, false => ![true, false, false, true, true]
@@ -376,6 +388,24 @@ def fourRegionMap (x : Bitstring 5) : Bitstring 5 :=
   | false, false, false, false, true => ![false, false, false, false, true]
   | false, false, false, false, false => ![false, false, false, false, false]
   | _, _, _, _, _ => ![false, false, false, false, false]
+
+private def fourRegionMapFull (x : Bitstring 5) : Bitstring 5 :=
+  match x 0, x 1, x 2, x 3, x 4 with
+  | false, false, true, true, false => ![false, false, false, false, false]
+  | false, false, true, true, true => ![false, false, false, false, true]
+  | false, true, false, false, true => ![false, false, false, false, false]
+  | false, true, false, true, true => ![false, false, false, true, false]
+  | false, true, true, false, true => ![false, false, false, false, true]
+  | false, true, true, true, false => ![false, false, false, true, false]
+  | false, true, true, true, true => ![false, false, false, false, false]
+  | true, false, true, true, false => ![false, false, false, true, false]
+  | true, false, true, true, true => ![false, false, false, true, true]
+  | true, true, false, false, true => ![false, false, false, true, false]
+  | true, true, false, true, true => ![false, false, false, true, true]
+  | true, true, true, false, true => ![false, false, false, true, true]
+  | true, true, true, true, false => ![false, false, false, true, true]
+  | true, true, true, true, true => ![false, false, false, false, true]
+  | _, _, _, _, _ => fourRegionMap x
 
 private def fourRegionInB (x : Bitstring 5) : Bool :=
   match x 0, x 1, x 2, x 3, x 4 with
@@ -417,14 +447,18 @@ theorem fourRegion_admissibleBitstrings_card :
     (admissibleBitstrings fourRegionI).card = 18 := by
   rw [fourRegion_admissibleBitstrings_eq]; decide
 
-/-- Membership characterization matching Table 4 (`\ref{tab4}`). -/
+/-- Membership characterization matching Table 4 (`RHE_revised.tex:1266-1284`). -/
 theorem fourRegion_mem_admissibleBitstrings (x : Bitstring 5) :
     x ∈ admissibleBitstrings fourRegionI ↔ x ∈ fourRegionAdmissible := by
   rw [fourRegion_admissibleBitstrings_eq]
 
-/-- Table 3 (`\ref{tab3}`) boundary constraints for `fourRegionMap`. -/
+/-- Table 3 (`RHE_revised.tex:1247-1260`) boundary constraints for `fourRegionMap`. -/
 theorem fourRegionMap_boundary (i : Fin 5) (r : Fin 5) :
     fourRegionMap (charBitstring fourRegionI i) r = decide (i ∈ fourRegionJ r) := by
+  rw [charBitstring_def]; revert i r; decide
+
+private lemma fourRegionMapFull_boundary (i : Fin 5) (r : Fin 5) :
+    fourRegionMapFull (charBitstring fourRegionI i) r = decide (i ∈ fourRegionJ r) := by
   rw [charBitstring_def]; revert i r; decide
 
 /-- `fourRegionMap` contracts unweighted Hamming distance on all pairs in `B × B`. -/
@@ -444,11 +478,17 @@ theorem fourRegionMap_contraction_on_directlyConnected {x x' : Bitstring 5}
   rw [isDirectlyConnected_iff] at hdc
   exact fourRegionMap_contraction_on_admissible hdc.1 hdc.2.1
 
+private lemma fourRegionMapFull_contraction (x x' : Bitstring 5) :
+    weightedHammingDist (fun _ ↦ 1) (fourRegionMapFull x) (fourRegionMapFull x') ≤
+      weightedHammingDist (fun _ ↦ 1) x x' := by
+  rw [weightedHammingDist_one_le_iff]; revert x' x; rw [forall_bit5_iff]
+  intro b0 b1 b2; cases b0 <;> cases b1 <;> cases b2 <;> decide
+
 /-- Section 5.3 inequality of four regions (`RHE_revised.tex:1235-1236`) via
-`contraction_inequality_of_directlyConnected`. -/
+`contraction_inequality` and the full `{0, 1}^5` extension `fourRegionMapFull`. -/
 theorem rhe_fourRegion {M : Type*} [MetricSpace M] [MeasurableSpace M] [BorelSpace M] {M' : Set M}
     (hM' : IsOpen M') {W : Fin 5 → Set M} (hW : ∀ i, IsOpen (W i)) {σ : Fin 5 → Set M}
-    (hCut : ∀ l, IsRelHomCut M' W (fourRegionI l) (σ l)) {d : ℝ} (huniq : IsUniqueMinCut M' W d)
+    (hCut : ∀ l, IsRelHomCut M' W (fourRegionI l) (σ l)) {d : ℝ}
     (hmin : ∀ l, relHomEEntropy M' W d (fourRegionI l) = eArea d (interiorFrontier M' (σ l)))
     (hreg : ∀ l, IsRegularIn M' (σ l)) (hfin : ∀ l, eArea d (interiorFrontier M' (σ l)) ≠ ⊤)
     (hnull : ∀ i j : Fin 5, i ≠ j →
@@ -457,9 +497,9 @@ theorem rhe_fourRegion {M : Type*} [MetricSpace M] [MeasurableSpace M] [BorelSpa
         relHomEntropy M' W d {2, 3} + relHomEntropy M' W d {0, 1, 2} +
         relHomEntropy M' W d {0, 1, 3} ≤
       ∑ l : Fin 5, relHomEntropy M' W d (fourRegionI l) := by
-  have h := contraction_inequality_of_directlyConnected hM' hW hCut huniq hmin hreg hfin hnull
-    (α := fun _ ↦ 1) (β := fun _ ↦ 1) (fun _ ↦ zero_le_one) fourRegionMap_boundary
-    (fun _ _ hdc ↦ fourRegionMap_contraction_on_directlyConnected hdc)
+  have h := contraction_inequality hM' hW hCut hmin hreg hfin hnull (α := fun _ ↦ 1)
+    (β := fun _ ↦ 1) (fun _ ↦ zero_le_one) fourRegionMapFull_boundary
+    (fun x x' _ ↦ fourRegionMapFull_contraction x x')
   simpa [Fin.sum_univ_five, fourRegionJ_def, add_assoc] using h
 
 end FourRegions
@@ -469,18 +509,21 @@ end FourRegions
 section FiveRegions
 
 /-- Left boundary regions for the 5-region inequality (`ABC, ABD, ACE, BDE, CDE`). -/
+@[nolint defsWithUnderscore]
 def fiveRegionI : Fin 5 → Finset (Fin 6) :=
   ![{0, 1, 2}, {0, 1, 3}, {0, 2, 4}, {1, 3, 4}, {2, 3, 4}]
 lemma fiveRegionI_def : fiveRegionI =
     ![{0, 1, 2}, {0, 1, 3}, {0, 2, 4}, {1, 3, 4}, {2, 3, 4}] := by rfl
 
 /-- Right boundary regions for the 5-region inequality (`AB, AC, BD, CE, DE, ABCDE`). -/
+@[nolint defsWithUnderscore]
 def fiveRegionJ : Fin 6 → Finset (Fin 6) :=
   ![{0, 1}, {0, 2}, {1, 3}, {2, 4}, {3, 4}, {0, 1, 2, 3, 4}]
 lemma fiveRegionJ_def : fiveRegionJ =
     ![{0, 1}, {0, 2}, {1, 3}, {2, 4}, {3, 4}, {0, 1, 2, 3, 4}] := by rfl
 
-/-- Contraction map for the 5-region inequality (Tables `\ref{tab5}` and `\ref{tab6}`). -/
+/-- Contraction map for the 5-region inequality (Tables 5 and 6, `RHE_revised.tex:1311-1349`). -/
+@[nolint defsWithUnderscore]
 def fiveRegionMap (x : Bitstring 5) : Bitstring 6 :=
   match x 0, x 1, x 2, x 3, x 4 with
   | true, true, true, true, true => ![false, false, false, false, false, true]
@@ -528,7 +571,7 @@ theorem fiveRegion_admissibleBitstrings_card :
   rw [fiveRegion_admissibleBitstrings, Finset.card_univ, Fintype.card_fun, Fintype.card_bool,
     Fintype.card_fin]; norm_num
 
-/-- Table 5 (`\ref{tab5}`) boundary constraints for `fiveRegionMap`. -/
+/-- Table 5 (`RHE_revised.tex:1311-1325`) boundary constraints for `fiveRegionMap`. -/
 theorem fiveRegionMap_boundary (i : Fin 6) (r : Fin 6) :
     fiveRegionMap (charBitstring fiveRegionI i) r = decide (i ∈ fiveRegionJ r) := by
   rw [charBitstring_def]; revert i r; decide

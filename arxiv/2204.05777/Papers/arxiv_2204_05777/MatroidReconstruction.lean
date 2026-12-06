@@ -27,7 +27,7 @@ Formalizes Lemma 5.4 and Theorem 5.5 of William Bitsch and Alexandru Constantine
   **Theorem 5.5**, reconstructing any non-discrete matroid from the graded dimensions of `T^1`.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial
 
@@ -341,7 +341,7 @@ private lemma exists_two_of_natCard_eq_two {α : Type*} [Finite α] (h : Nat.car
   · exact Or.inl hxa
   · exact Or.inr (congrArg Subtype.val (hsub.elim ⟨x, hxa⟩ ⟨b, hba⟩))
 
-/-- **Lemma 5.4 (, with non-rigidity `T^1(M) ≠ 0`)**:
+/-- **Lemma 5.4 (repaired with non-rigidity `T^1(M) ≠ 0`)**:
 Two non-discrete rank-1 matroid complexes `M₁, M₂` on `ι` whose multigraded first cotangent
 cohomology modules have the same `K`-dimensions in all degrees are equal (`M₁ = M₂`). -/
 theorem IsMatroidComplex.eq_of_complexRank_eq_one_of_finrank_gradedFirstCotangent_eq

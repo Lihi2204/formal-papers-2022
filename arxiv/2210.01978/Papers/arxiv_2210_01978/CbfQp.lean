@@ -13,7 +13,8 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2210_01978.Defs
-public import Papers.arxiv_2210_01978.LocallyLipschitz
+
+import Papers.arxiv_2210_01978.LocallyLipschitz
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.ODE.ExistUnique
@@ -51,10 +52,10 @@ Complementarity Problem* (`arXiv:2210.01978v3`), using standard Lean axioms.
 ## Source correspondence
 
 * `tex/Problem.tex` (`arXiv:2210.01978v3`):
-  - Proposition 1 (`\label{sol: QP}`, eq. `\label{sol: CBF-QP}`):
+  - Proposition 1 (Eq. (6)):
     `cbfQpControl_eq_affineSafetyFilter`, `cbfQp_isSafetyFilterMinimizer`,
     `cbfQp_unique_minimizer`, `prop_cbfQp_unique_closed_form`, `cbfQp_mem_cbfInputSet`.
-  - Proposition 2 (`\label{prop: local_equi}`, eq. `\label{criteria: LE-QP}`):
+  - Proposition 2 (Eq. (8)):
     `nominalClosedLoop_zero_eq_zero`, `cbfQpClosedLoop_zero_eq_zero`, `prop_cbfQp_equilibria`.
 * `tex/Background.tex` (`arXiv:2210.01978v3`):
   - Forward invariance of $\mathcal{C}$ under safe feedback laws:

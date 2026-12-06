@@ -71,13 +71,13 @@ two-resource Experience-Weighted Attraction (EWA) congestion game dynamics from
 ## Source correspondence
 
 - `sigma-jet-arxiv.tex` (`arXiv:2201.10992v1`):
-  - Remark, Eq., lines 533--549, 1268--1270:
+  - Remark 4.1, Eq. (13) (`sigma-jet-arxiv.tex:533-549, 1268-1270`):
     `ewaConjugateMap`, `continuous_ewaConjugateMap`, `ewaConjugateMap_one_sub_neg`,
     `iterate_ewaConjugateMap_one_sub_neg`.
-  - Lemma, lines 561--595: `hasDerivAt_ewaConjugateMap`,
+  - Lemma 4.2 (`sigma-jet-arxiv.tex:561-595`): `hasDerivAt_ewaConjugateMap`,
     `deriv_ewaConjugateMap`, `deriv2_ewaConjugateMap`, `deriv3_ewaConjugateMap`,
     `hasNegSchwarzianOn_ewaConjugateMap`.
-  - Section 4.2 & Lemma, lines 587--594, 1219--1255:
+  - Section 4.2 & Lemma 4.22 (`sigma-jet-arxiv.tex:587-594, 1219-1255`):
     `ewaConjugateCritLeft`, `ewaConjugateCritRight`, `strictMonoOn_ewaConjugateMap_Iic`,
     `strictAntiOn_ewaConjugateMap_Icc`, `strictMonoOn_ewaConjugateMap_Ici`,
     `tendsto_ewaConjugateCritLeft_atTop`, `tendsto_ewaConjugateCritRight_atTop`,
@@ -98,6 +98,7 @@ section ConjugateMapAndSchwarzian
 
 /-- The conjugate EWA map $F_{a,b,\sigma}(y) = (1 - \sigma) y + \frac{1}{\exp(a y) + 1} - b$ on
 $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaConjugateMap (a b σ y : ℝ) : ℝ :=
   (1 - σ) * y + 1 / (Real.exp (a * y) + 1) - b
 
@@ -302,6 +303,7 @@ section CriticalPointsAndAsymptotics
 /-- The left critical point
 $c_- = \frac{1}{a} \log \frac{a - 2(1 - \sigma) - \sqrt{a^2 - 4a(1 - \sigma)}}{2(1 - \sigma)}$
 of `ewaConjugateMap a b σ` when $a \ge 4(1 - \sigma) > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaConjugateCritLeft (a σ : ℝ) : ℝ :=
   (1 / a) * Real.log ((a - 2 * (1 - σ) - Real.sqrt (a ^ 2 - 4 * a * (1 - σ))) / (2 * (1 - σ)))
 
@@ -320,6 +322,7 @@ theorem ewaConjugateCritLeft_apply (a σ : ℝ) :
 /-- The right critical point
 $c_+ = \frac{1}{a} \log \frac{a - 2(1 - \sigma) + \sqrt{a^2 - 4a(1 - \sigma)}}{2(1 - \sigma)}$
 of `ewaConjugateMap a b σ` when $a \ge 4(1 - \sigma) > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaConjugateCritRight (a σ : ℝ) : ℝ :=
   (1 / a) * Real.log ((a - 2 * (1 - σ) + Real.sqrt (a ^ 2 - 4 * a * (1 - σ))) / (2 * (1 - σ)))
 

@@ -78,10 +78,10 @@ characteristic `2` used to prove the completeness of non-divisible conic Sidon s
 
 ## Source correspondence
 
-* `\label{lm:hyperbolacomplete}` (`arXiv:2212.05887v1`):
+* Lemma `lm:hyperbolacomplete` (`arXiv:2212.05887v1`):
   `Papers.arxiv_2212_05887.exists_hyperbola_completeness_sol`,
   `Papers.arxiv_2212_05887.exists_hyperbola_completeness_sol_distinct`.
-* `\label{lm:ellipsecomplete}` (`arXiv:2212.05887v1`):
+* Lemma `lm:ellipsecomplete` (`arXiv:2212.05887v1`):
   `Papers.arxiv_2212_05887.ellipseCompletenessHomPoly`,
   `Papers.arxiv_2212_05887.ellipseCompletenessAffPoly`,
   `Papers.arxiv_2212_05887.forall_aeval_pderiv_ellipseCompletenessHomPoly_eq_zero_iff`,
@@ -102,7 +102,7 @@ characteristic `2` used to prove the completeness of non-divisible conic Sidon s
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05887
 
@@ -329,7 +329,7 @@ noncomputable def ellipseCompletenessHomPoly {R : Type*} [CommSemiring R] (γ c 
 theorem ellipseCompletenessHomPoly_def {R : Type*} [CommSemiring R] (γ c : R) :
     ellipseCompletenessHomPoly γ c =
       (X 0 ^ 2 + C γ * X 0 * X 2 + X 2 ^ 2) * (X 1 ^ 2 + C γ * X 1 * X 2 + X 2 ^ 2) +
-        C c * (X 0 + X 1) * X 2 ^ 3 := rfl
+        C c * (X 0 + X 1) * X 2 ^ 3 := by rfl
 
 /-- The affine plane polynomial
 `f_c(X_0, X_1) = (X_0 ^ 2 + γ X_0 + 1)(X_1 ^ 2 + γ X_1 + 1) + c (X_0 + X_1)` obtained from
@@ -341,7 +341,7 @@ noncomputable def ellipseCompletenessAffPoly {R : Type*} [CommSemiring R] (γ c 
 /-- Definitional unfolding of `ellipseCompletenessAffPoly`. -/
 theorem ellipseCompletenessAffPoly_def {R : Type*} [CommSemiring R] (γ c : R) :
     ellipseCompletenessAffPoly γ c =
-      (X 0 ^ 2 + C γ * X 0 + 1) * (X 1 ^ 2 + C γ * X 1 + 1) + C c * (X 0 + X 1) := rfl
+      (X 0 ^ 2 + C γ * X 0 + 1) * (X 1 ^ 2 + C γ * X 1 + 1) + C c * (X 0 + X 1) := by rfl
 
 @[simp, grind =]
 theorem aeval_ellipseCompletenessHomPoly {R A : Type*} [CommSemiring R] [CommSemiring A]

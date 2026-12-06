@@ -11,11 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.MeasureTheory.Integral.Pi
-public import Papers.arxiv_2201_10929.SelfConsistent
 public import Papers.arxiv_2201_10929.VariationalLoss
+
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
+import PaperLib.Statistics.Bayesian.NormalInverseGamma
+import Papers.arxiv_2201_10929.SelfConsistent
 
 /-!
 # Source Discrepancy Counterexamples and Sharp Repaired Statements (`arXiv:2201.10929v1`)
@@ -26,33 +27,33 @@ corresponding sharp repaired theorems for the four compiled mathematical discrep
 
 ## Main declarations
 
-- **Blahut–Arimoto downstream conditional update** (Eq. (23), , line 410):
+- **Blahut–Arimoto downstream conditional update** (Eq. (23), `main.tex:410`):
   `paperRawDownstreamUpdate`, `paperStaleDenomDownstreamUpdate`,
   `exists_blahutArimoto_downstreamUpdate_erratum_counterexample`,
   `repaired_blahutArimoto_downstreamUpdate`.
-- **Gaussian mixture entropy model density** (Section IV-A, Eq. (25), line 450):
+- **Gaussian mixture entropy model density** (Section IV-A, Eq. (25), `main.tex:450`):
   `paperRawGmmDensity`, `paperSquaredGmmDensity`,
   `paperRawGmmDensity_not_integrable`, `integral_paperSquaredGmmDensity_eq`,
   `integral_paperSquaredGmmDensity_ne_one`, `repaired_gaussianMixturePDFReal_properties`.
 - **Isotropic Gaussian decoder likelihood and MSE scaling** (Section IV-B2, Eqs. (40)–(41),
-  , lines 557 and 568):
+  `main.tex:557, 568`):
   `paperRawGaussianDecoderDensity`, `paperRawGaussianNegLogLik`,
   `integral_paperRawGaussianDecoderDensity_eq`, `integral_paperRawGaussianDecoderDensity_ne_one`,
   `paperRawGaussianNegLogLik_ne_true`, `repaired_multivariateGaussianPDFReal_decoder`.
-- **Contrastive Log-Ratio Upper Bound `I_CLUB`** (Section IV-B2, Eq. (44), line 605):
+- **Contrastive Log-Ratio Upper Bound `I_CLUB`** (Section IV-B2, Eq. (44), `main.tex:605`):
   `paperRawClubProduct`, `paperRawClubProduct_pos_at_uniform_indep`,
   `exists_paperRawClubProduct_lt_mutualInfoSum`, `repaired_clubUpperBound_holds`.
 
 ## Source correspondence
 
 In `main.tex` (`arXiv:2201.10929v1`):
-- Section III-B (Eq. (23), , line 410): literal summation over `y` instead
+- Section III-B (Eq. (23), `main.tex:410`): literal summation over `y` instead
   of `x` and stale denominator `p_k(\hat{x})` instead of `p_{k+1}(\hat{x})`.
-- Section IV-A (Eq. (25), line 450): missing square in the Gaussian exponent and `2π` in place of
-  `√(2π)`.
-- Section IV-B2 (Eqs. (40)–(41), , lines 557 and 568): division by `σ^2` inside
+- Section IV-A (Eq. (25), `main.tex:450`): missing square in the Gaussian exponent and `2π` in
+  place of `√(2π)`.
+- Section IV-B2 (Eqs. (40)–(41), `main.tex:557, 568`): division by `σ^2` inside
   the squared Euclidean norm yields `σ^4` variance scaling instead of `σ^2`.
-- Section IV-B2 (Eq. (44), line 605): omitted subtraction sign between the joint and product
+- Section IV-B2 (Eq. (44), `main.tex:605`): omitted subtraction sign between the joint and product
   expectations in `I_CLUB` (cf. Algorithm 4 line 10 at `main.tex:695`).
 
 ## Formalization notes
@@ -72,8 +73,8 @@ namespace Papers.arxiv_2201_10929
 section BlahutArimotoUpdateErratum
 
 /-- Literal summation-index form of the Blahut–Arimoto downstream conditional update (Eq. (23),
-line 410) with summation taken over the output label `y'` and previous marginal `rPrev xHat` in
-the denominator. -/
+`main.tex:410`) with summation taken over the output label `y'` and previous marginal `rPrev xHat`
+in the denominator. -/
 def paperRawDownstreamUpdate {ιX ιXHat ιY : Type*} [Fintype ιY]
     (pX : ιX → ℝ) (pYGivenX : ιX → ιY → ℝ) (q : ιX → ιXHat → ℝ) (rPrev : ιXHat → ℝ)
     (x : ιX) (xHat : ιXHat) (_y : ιY) : ℝ :=
@@ -186,8 +187,8 @@ end BlahutArimotoUpdateErratum
 
 section GaussianMixtureErratum
 
-/-- Literal continuous mixture formula from Section IV-A Eq. (25) (line 450), with `2π` in the
-denominator and linear, unsquared normalized residual in the exponent. -/
+/-- Literal continuous mixture formula from Section IV-A Eq. (25) (`main.tex:450`), with `2π` in
+the denominator and linear, unsquared normalized residual in the exponent. -/
 def paperRawGmmDensity {ι : Type*} [Fintype ι] (p : StdSimplex ℝ≥0 ι) (m σ : ι → ℝ) (z : ℝ) : ℝ :=
   ∑ i : ι, (p.weights i : ℝ) * (1 / (σ i * (2 * Real.pi))) *
     Real.exp (- (1 / 2 : ℝ) * ((z - m i) / σ i))
@@ -222,6 +223,11 @@ def singleGmmSimplex : StdSimplex ℝ≥0 (Fin 1) where
   total := by
     rw [Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_one]
     simp
+
+/-- Definitional unfolding of `singleGmmSimplex` weights. -/
+lemma singleGmmSimplex_def :
+    singleGmmSimplex.weights = Finsupp.equivFunOnFinite.symm ![1] := by
+  unfold singleGmmSimplex; rfl
 
 /-- On a single standard component (`ι = Fin 1, α₀ = 1, μ₀ = 0, σ₀ = 1`), the literal unsquared
 formula `paperRawGmmDensity` fails to be Lebesgue integrable on `ℝ` (bounded below by `(2π)⁻¹` on
@@ -326,8 +332,8 @@ end GaussianMixtureErratum
 
 section GaussianDecoderErratum
 
-/-- Literal isotropic Gaussian decoder density formula from Section IV-B2 Eq. (40) (line 557) on
-`EuclideanSpace ℝ (Fin D)`, dividing `x - μ` by `σ^2` inside the squared Euclidean norm rather
+/-- Literal isotropic Gaussian decoder density formula from Section IV-B2 Eq. (40) (`main.tex:557`)
+on `EuclideanSpace ℝ (Fin D)`, dividing `x - μ` by `σ^2` inside the squared Euclidean norm rather
 than `σ` (yielding `σ^4` effective coordinate variance in the exponent). -/
 def paperRawGaussianDecoderDensity {D : ℕ} (μ : EuclideanSpace ℝ (Fin D)) (σ : ℝ)
     (x : EuclideanSpace ℝ (Fin D)) : ℝ :=
@@ -343,7 +349,7 @@ lemma paperRawGaussianDecoderDensity_def {D : ℕ} (μ : EuclideanSpace ℝ (Fin
   unfold paperRawGaussianDecoderDensity; rfl
 
 /-- Literal isotropic negative log-likelihood formula from Section IV-B2 Eq. (41)
-(, line 568) on `EuclideanSpace ℝ (Fin D)`, dividing `x - μ` by `σ^2` inside the
+(`main.tex:568`) on `EuclideanSpace ℝ (Fin D)`, dividing `x - μ` by `σ^2` inside the
 squared Euclidean norm. -/
 def paperRawGaussianNegLogLik {D : ℕ} (μ : EuclideanSpace ℝ (Fin D)) (σ : ℝ)
     (x : EuclideanSpace ℝ (Fin D)) : ℝ :=
@@ -462,7 +468,7 @@ end GaussianDecoderErratum
 
 section ClubDefinitionErratum
 
-/-- Literal `I_CLUB` formula from Section IV-B2 Eq. (44) (line 605) multiplying the joint and
+/-- Literal `I_CLUB` formula from Section IV-B2 Eq. (44) (`main.tex:605`) multiplying the joint and
 product expectations instead of subtracting them. -/
 def paperRawClubProduct {ιX ιY : Type*} [Fintype ιX] [Fintype ιY]
     (p : ιX × ιY → ℝ) (q : ιX → ιY → ℝ) : ℝ :=

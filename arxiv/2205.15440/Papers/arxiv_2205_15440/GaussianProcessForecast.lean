@@ -59,18 +59,20 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 * `Papers.arxiv_2205_15440.polyVandermonde`, `Papers.arxiv_2205_15440.evalPolyCoeffs`,
   `Papers.arxiv_2205_15440.coeffsToPolynomial`,
   `Papers.arxiv_2205_15440.polyLeastSquaresResidual`,
-  `Papers.arxiv_2205_15440.avgConsumerObjective`,
-  `Papers.arxiv_2205_15440.riskAverseObjective`,
-  `Papers.arxiv_2205_15440.worstCaseSampleIdx`,
+  `Papers.arxiv_2205_15440.avgConsumerObjective`, `Papers.arxiv_2205_15440.selectedSampleObjective`,
+  `Papers.arxiv_2205_15440.riskAverseObjective`, `Papers.arxiv_2205_15440.worstCaseSampleIdx`,
   `Papers.arxiv_2205_15440.exists_nontrivial_gpForecast_witness`.
 ## Source correspondence
 * `Write_Up.tex`, Subsections "Cost Model Prediction", "Curve
   Sampling", and "Consumer Modelling".
 ## Formalization Notes
-None.
+* `Write_Up.tex` (line 255) states that the risk-averse consumer takes `n_s` samples and
+  optimizes over the worst case; lines 259, 344, 349, and 400 clarify that the experiments
+  pre-select one worst-case sample trajectory (`selectedSampleObjective`), whereas
+  `riskAverseObjective` formalizes the joint minimax objective over all `n_s` samples.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_15440
 
@@ -83,7 +85,7 @@ section PriorMean
 /-- Two integer hour timestamps fall in the same hour of a 24-hour day. -/
 def sameHourOfDay (t₁ t₂ : ℤ) : Prop := t₁ % 24 = t₂ % 24
 lemma sameHourOfDay_def (t₁ t₂ : ℤ) : sameHourOfDay t₁ t₂ ↔ t₁ % 24 = t₂ % 24 := Iff.rfl
-lemma sameHourOfDay_refl (t : ℤ) : sameHourOfDay t t := rfl
+lemma sameHourOfDay_refl (t : ℤ) : sameHourOfDay t t := by rw [sameHourOfDay_def]
 lemma sameHourOfDay_symm {t₁ t₂ : ℤ} (h : sameHourOfDay t₁ t₂) : sameHourOfDay t₂ t₁ := h.symm
 lemma sameHourOfDay_trans {t₁ t₂ t₃ : ℤ} (h₁ : sameHourOfDay t₁ t₂) (h₂ : sameHourOfDay t₂ t₃) :
     sameHourOfDay t₁ t₃ := h₁.trans h₂
@@ -100,7 +102,7 @@ lemma sameHourOfDay_trans {t₁ t₂ t₃ : ℤ} (h₁ : sameHourOfDay t₁ t₂
 def matchingHourIndices {m : ℕ} (histHours : Fin m → ℕ) (h : ℕ) : Finset (Fin m) :=
   Finset.univ.filter (fun j ↦ histHours j = h)
 lemma matchingHourIndices_def {m : ℕ} (histHours : Fin m → ℕ) (h : ℕ) :
-    matchingHourIndices histHours h = Finset.univ.filter (fun j ↦ histHours j = h) := rfl
+    matchingHourIndices histHours h = Finset.univ.filter (fun j ↦ histHours j = h) := by rfl
 @[simp, grind =] lemma mem_matchingHourIndices {m : ℕ} (histHours : Fin m → ℕ) (h : ℕ)
     (j : Fin m) : j ∈ matchingHourIndices histHours h ↔ histHours j = h := by
   simp [matchingHourIndices_def]
@@ -112,7 +114,7 @@ noncomputable def hourlyPriorMean {m : ℕ} (histHours : Fin m → ℕ) (histEne
 lemma hourlyPriorMean_def {m : ℕ} (histHours : Fin m → ℕ) (histEnergy : Fin m → ℝ) (h : ℕ) :
     hourlyPriorMean histHours histEnergy h =
       ((Finset.univ.filter (fun j ↦ histHours j = h)).sum histEnergy) /
-        ((Finset.univ.filter (fun j ↦ histHours j = h)).card : ℝ) := rfl
+        ((Finset.univ.filter (fun j ↦ histHours j = h)).card : ℝ) := by rfl
 /-- When at least one observation matches `h`, the matching-index count is positive. -/
 theorem hourlyPriorMean_nonempty_card_pos {m : ℕ} {histHours : Fin m → ℕ} {h : ℕ}
     (hex : ∃ j : Fin m, histHours j = h) : 0 < (matchingHourIndices histHours h).card := by
@@ -182,7 +184,7 @@ noncomputable def periodicHourlyPriorMean {m : ℕ} (histHours : Fin m → ℕ)
 lemma periodicHourlyPriorMean_def {m : ℕ} (histHours : Fin m → ℕ)
     (histEnergy : Fin m → ℝ) (t : ℕ) :
     periodicHourlyPriorMean histHours histEnergy t =
-      hourlyPriorMean (fun j ↦ histHours j % 24) histEnergy (t % 24) := rfl
+      hourlyPriorMean (fun j ↦ histHours j % 24) histEnergy (t % 24) := by rfl
 /-- When `histHours` stores classes `< 24`, `periodicHourlyPriorMean` agrees with
 `hourlyPriorMean` at `t % 24`. -/
 theorem periodicHourlyPriorMean_eq_of_lt {m : ℕ} {histHours : Fin m → ℕ}
@@ -210,7 +212,7 @@ noncomputable def periodicRealPriorMean {m : ℕ} (histHours : Fin m → ℕ)
 lemma periodicRealPriorMean_def {m : ℕ} (histHours : Fin m → ℕ)
     (histEnergy : Fin m → ℝ) (x : ℝ) :
     periodicRealPriorMean histHours histEnergy x =
-      periodicHourlyPriorMean histHours histEnergy (Int.floor x % 24).toNat := rfl
+      periodicHourlyPriorMean histHours histEnergy (Int.floor x % 24).toNat := by rfl
 /-- At natural-number timestamps `(t : ℝ)`, `periodicRealPriorMean` equals
 `periodicHourlyPriorMean`. -/
 @[simp, grind =] theorem periodicRealPriorMean_natCast {m : ℕ} (histHours : Fin m → ℕ)
@@ -250,15 +252,15 @@ section LocallyPeriodicKernel
 def IsPhysicalKernelParams (kp : LocallyPeriodicParams) : Prop :=
   0 < kp.lExp ∧ 0 < kp.lPer ∧ 0 < kp.period ∧ 0 < kp.sigma
 lemma isPhysicalKernelParams_def (kp : LocallyPeriodicParams) :
-    IsPhysicalKernelParams kp ↔ 0 < kp.lExp ∧ 0 < kp.lPer ∧ 0 < kp.period ∧ 0 < kp.sigma := Iff.rfl
-@[simp, grind =] lemma isPhysicalKernelParams_iff (kp : LocallyPeriodicParams) :
-    IsPhysicalKernelParams kp ↔ 0 < kp.lExp ∧ 0 < kp.lPer ∧ 0 < kp.period ∧ 0 < kp.sigma := Iff.rfl
+    IsPhysicalKernelParams kp ↔ 0 < kp.lExp ∧ 0 < kp.lPer ∧ 0 < kp.period ∧ 0 < kp.sigma := by rfl
+@[grind =] lemma isPhysicalKernelParams_iff (kp : LocallyPeriodicParams) :
+    IsPhysicalKernelParams kp ↔ 0 < kp.lExp ∧ 0 < kp.lPer ∧ 0 < kp.period ∧ 0 < kp.sigma := by rfl
 /-- Paper hyperparameters: `l_exp = 24`, `l_per = 3/7`, `ρ = 24`, `σ = 1000`. -/
 noncomputable def paperKernelParams : LocallyPeriodicParams := ⟨24, 3 / 7, 24, 1000⟩
-@[simp, grind =] lemma paperKernelParams_lExp : paperKernelParams.lExp = 24 := rfl
-@[simp, grind =] lemma paperKernelParams_lPer : paperKernelParams.lPer = 3 / 7 := rfl
-@[simp, grind =] lemma paperKernelParams_period : paperKernelParams.period = 24 := rfl
-@[simp, grind =] lemma paperKernelParams_sigma : paperKernelParams.sigma = 1000 := rfl
+@[simp, grind =] lemma paperKernelParams_lExp : paperKernelParams.lExp = 24 := by rfl
+@[simp, grind =] lemma paperKernelParams_lPer : paperKernelParams.lPer = 3 / 7 := by rfl
+@[simp, grind =] lemma paperKernelParams_period : paperKernelParams.period = 24 := by rfl
+@[simp, grind =] lemma paperKernelParams_sigma : paperKernelParams.sigma = 1000 := by rfl
 /-- The paper's concrete hyperparameters satisfy `IsPhysicalKernelParams`. -/
 theorem isPhysicalKernelParams_paperKernelParams : IsPhysicalKernelParams paperKernelParams := by
   simp only [isPhysicalKernelParams_def, paperKernelParams_lExp, paperKernelParams_lPer,
@@ -266,7 +268,7 @@ theorem isPhysicalKernelParams_paperKernelParams : IsPhysicalKernelParams paperK
 /-- Squared-exponential kernel factor $\exp(-(x - x')^2 / (2 l_{\mathrm{exp}}^2))$. -/
 noncomputable def sqExpKernel (lExp x x' : ℝ) : ℝ := Real.exp (-((x - x') ^ 2 / (2 * lExp ^ 2)))
 lemma sqExpKernel_def (lExp x x' : ℝ) :
-    sqExpKernel lExp x x' = Real.exp (-((x - x') ^ 2 / (2 * lExp ^ 2))) := rfl
+    sqExpKernel lExp x x' = Real.exp (-((x - x') ^ 2 / (2 * lExp ^ 2))) := by rfl
 /-- Symmetry of `sqExpKernel`. -/
 theorem sqExpKernel_symm (lExp x x' : ℝ) : sqExpKernel lExp x x' = sqExpKernel lExp x' x := by
   simp [sqExpKernel_def, sub_sq_comm]
@@ -295,7 +297,7 @@ noncomputable def periodicKernelFactor (lPer period x x' : ℝ) : ℝ :=
   Real.exp (-2 * Real.sin (Real.pi * |x - x'| / period) ^ 2 / lPer ^ 2)
 lemma periodicKernelFactor_def (lPer period x x' : ℝ) :
     periodicKernelFactor lPer period x x' =
-      Real.exp (-2 * Real.sin (Real.pi * |x - x'| / period) ^ 2 / lPer ^ 2) := rfl
+      Real.exp (-2 * Real.sin (Real.pi * |x - x'| / period) ^ 2 / lPer ^ 2) := by rfl
 /-- Smooth expression for `periodicKernelFactor` without `|x - x'|`. -/
 theorem periodicKernelFactor_eq_noAbs (lPer period x x' : ℝ) :
     periodicKernelFactor lPer period x x' =
@@ -357,7 +359,8 @@ noncomputable def locallyPeriodicKernel (kp : LocallyPeriodicParams) (x x' : ℝ
   kp.sigma ^ 2 * periodicKernelFactor kp.lPer kp.period x x' * sqExpKernel kp.lExp x x'
 lemma locallyPeriodicKernel_def (kp : LocallyPeriodicParams) (x x' : ℝ) :
     locallyPeriodicKernel kp x x' =
-      kp.sigma ^ 2 * periodicKernelFactor kp.lPer kp.period x x' * sqExpKernel kp.lExp x x' := rfl
+      kp.sigma ^ 2 * periodicKernelFactor kp.lPer kp.period x x' *
+        sqExpKernel kp.lExp x x' := by rfl
 /-- Symmetry of `locallyPeriodicKernel`. -/
 theorem locallyPeriodicKernel_symm (kp : LocallyPeriodicParams) (x x' : ℝ) :
     locallyPeriodicKernel kp x x' = locallyPeriodicKernel kp x' x := by
@@ -438,13 +441,13 @@ theorem locallyPeriodicKernel_shift_period_left {kp : LocallyPeriodicParams} (hp
 noncomputable def kernelGramMatrix (kp : LocallyPeriodicParams) {ι : Type*} (pts : ι → ℝ) :
     Matrix ι ι ℝ := Matrix.of fun i j ↦ locallyPeriodicKernel kp (pts i) (pts j)
 lemma kernelGramMatrix_def (kp : LocallyPeriodicParams) {ι : Type*} (pts : ι → ℝ) :
-    kernelGramMatrix kp pts = Matrix.of fun i j ↦ locallyPeriodicKernel kp (pts i) (pts j) := rfl
+    kernelGramMatrix kp pts = Matrix.of fun i j ↦ locallyPeriodicKernel kp (pts i) (pts j) := by rfl
 @[simp, grind =] lemma kernelGramMatrix_apply (kp : LocallyPeriodicParams) {ι : Type*}
     (pts : ι → ℝ) (i j : ι) :
-    kernelGramMatrix kp pts i j = locallyPeriodicKernel kp (pts i) (pts j) := rfl
+    kernelGramMatrix kp pts i j = locallyPeriodicKernel kp (pts i) (pts j) := by rfl
 /-- Symmetry of `kernelGramMatrix`. -/
 theorem isSymm_kernelGramMatrix (kp : LocallyPeriodicParams) {ι : Type*} (pts : ι → ℝ) :
-    (kernelGramMatrix kp pts).IsSymm := by ext i j; simp [locallyPeriodicKernel_symm]
+    (kernelGramMatrix kp pts).IsSymm := by ext i j; simp [locallyPeriodicKernel_symm kp]
 private theorem posSemidef_entrywise_exp {ι : Type*} [Finite ι] {A : Matrix ι ι ℝ}
     (hA : A.PosSemidef) : (Matrix.of fun i j ↦ Real.exp (A i j)).PosSemidef := by
   have := Fintype.ofFinite ι
@@ -573,9 +576,9 @@ section GPPosterior
 noncomputable def covMat (K : ℝ → ℝ → ℝ) {ι κ : Type*} (x : ι → ℝ) (y : κ → ℝ) :
     Matrix ι κ ℝ := Matrix.of fun i j ↦ K (x i) (y j)
 lemma covMat_def (K : ℝ → ℝ → ℝ) {ι κ : Type*} (x : ι → ℝ) (y : κ → ℝ) :
-    covMat K x y = Matrix.of fun i j ↦ K (x i) (y j) := rfl
+    covMat K x y = Matrix.of fun i j ↦ K (x i) (y j) := by rfl
 @[simp, grind =] lemma covMat_apply (K : ℝ → ℝ → ℝ) {ι κ : Type*} (x : ι → ℝ) (y : κ → ℝ)
-    (i : ι) (j : κ) : covMat K x y i j = K (x i) (y j) := rfl
+    (i : ι) (j : κ) : covMat K x y i j = K (x i) (y j) := by rfl
 /-- Transposing `covMat K x y` swaps `x` and `y` when `K` is symmetric. -/
 theorem covMat_transpose_of_symm {K : ℝ → ℝ → ℝ} (hK : ∀ a b, K a b = K b a)
     {ι κ : Type*} (x : ι → ℝ) (y : κ → ℝ) : (covMat K x y)ᵀ = covMat K y x := by
@@ -584,7 +587,7 @@ theorem covMat_transpose_of_symm {K : ℝ → ℝ → ℝ} (hK : ∀ a b, K a b 
 theorem isSymm_covMat_of_symm {K : ℝ → ℝ → ℝ} (hK : ∀ a b, K a b = K b a)
     {ι : Type*} (x : ι → ℝ) : (covMat K x x).IsSymm := covMat_transpose_of_symm hK x x
 @[simp, grind =] lemma covMat_locallyPeriodicKernel_eq (kp : LocallyPeriodicParams) {ι : Type*}
-    (pts : ι → ℝ) : covMat (locallyPeriodicKernel kp) pts pts = kernelGramMatrix kp pts := rfl
+    (pts : ι → ℝ) : covMat (locallyPeriodicKernel kp) pts pts = kernelGramMatrix kp pts := by rfl
 /-- Gaussian process posterior mean vector
 $\mu = m(H^*) + K(H^*, H) K(H, H)^{-1} (E - m(H))$. -/
 noncomputable def gpPosteriorMean (priorMean : ℝ → ℝ) (K : ℝ → ℝ → ℝ) {m n : ℕ}
@@ -596,13 +599,13 @@ lemma gpPosteriorMean_def (priorMean : ℝ → ℝ) (K : ℝ → ℝ → ℝ) {m
     gpPosteriorMean priorMean K hTrain hTest eObs =
       (fun i ↦ priorMean (hTest i)) +
         covMat K hTest hTrain *ᵥ
-          ((covMat K hTrain hTrain)⁻¹ *ᵥ (eObs - fun j ↦ priorMean (hTrain j))) := rfl
+          ((covMat K hTrain hTrain)⁻¹ *ᵥ (eObs - fun j ↦ priorMean (hTrain j))) := by rfl
 @[grind =] lemma gpPosteriorMean_apply (priorMean : ℝ → ℝ) (K : ℝ → ℝ → ℝ) {m n : ℕ}
     (hTrain : Fin m → ℝ) (hTest : Fin n → ℝ) (eObs : Fin m → ℝ) (i : Fin n) :
     gpPosteriorMean priorMean K hTrain hTest eObs i =
       priorMean (hTest i) +
         (covMat K hTest hTrain *ᵥ
-          ((covMat K hTrain hTrain)⁻¹ *ᵥ (eObs - fun j ↦ priorMean (hTrain j)))) i := rfl
+          ((covMat K hTrain hTrain)⁻¹ *ᵥ (eObs - fun j ↦ priorMean (hTrain j)))) i := by rfl
 /-- Gaussian process posterior covariance matrix
 $\Sigma = K(H^*, H^*) - K(H^*, H) K(H, H)^{-1} K(H, H^*)$. -/
 noncomputable def gpPosteriorCov (K : ℝ → ℝ → ℝ) {m n : ℕ}
@@ -613,12 +616,12 @@ lemma gpPosteriorCov_def (K : ℝ → ℝ → ℝ) {m n : ℕ}
     (hTrain : Fin m → ℝ) (hTest : Fin n → ℝ) :
     gpPosteriorCov K hTrain hTest =
       covMat K hTest hTest -
-        covMat K hTest hTrain * (covMat K hTrain hTrain)⁻¹ * covMat K hTrain hTest := rfl
+        covMat K hTest hTrain * (covMat K hTrain hTrain)⁻¹ * covMat K hTrain hTest := by rfl
 @[grind =] lemma gpPosteriorCov_apply (K : ℝ → ℝ → ℝ) {m n : ℕ}
     (hTrain : Fin m → ℝ) (hTest : Fin n → ℝ) (i j : Fin n) :
     gpPosteriorCov K hTrain hTest i j =
       (covMat K hTest hTest -
-        covMat K hTest hTrain * (covMat K hTrain hTrain)⁻¹ * covMat K hTrain hTest) i j := rfl
+        covMat K hTest hTrain * (covMat K hTrain hTrain)⁻¹ * covMat K hTrain hTest) i j := by rfl
 /-- Symmetry of `gpPosteriorCov` for any symmetric kernel `K`. -/
 theorem isSymm_gpPosteriorCov {K : ℝ → ℝ → ℝ} (hK : ∀ a b, K a b = K b a) {m n : ℕ}
     (hTrain : Fin m → ℝ) (hTest : Fin n → ℝ) : (gpPosteriorCov K hTrain hTest).IsSymm := by
@@ -669,7 +672,7 @@ theorem gpPosteriorMean_eq_obs_of_mem_train (priorMean : ℝ → ℝ) {K : ℝ �
   have hrow : (covMat K hTest hTrain) i = KHH j := by ext k; simp [KHH, hij]
   have hmul : (covMat K hTest hTrain *ᵥ (KHH⁻¹ *ᵥ r)) i = r j := by
     calc (covMat K hTest hTrain *ᵥ (KHH⁻¹ *ᵥ r)) i
-        = (covMat K hTest hTrain) i ⬝ᵥ (KHH⁻¹ *ᵥ r) := rfl
+        = (covMat K hTest hTrain) i ⬝ᵥ (KHH⁻¹ *ᵥ r) := by rfl
       _ = KHH j ⬝ᵥ (KHH⁻¹ *ᵥ r) := by rw [hrow]
       _ = (KHH *ᵥ (KHH⁻¹ *ᵥ r)) j := rfl
       _ = r j := by
@@ -712,7 +715,7 @@ lemma gpPosteriorLaw_def (priorMean : ℝ → ℝ) (K : ℝ → ℝ → ℝ) {m 
     gpPosteriorLaw priorMean K hTrain hTest eObs =
       ProbabilityTheory.multivariateGaussian
         (WithLp.toLp 2 (gpPosteriorMean priorMean K hTrain hTest eObs))
-        (gpPosteriorCov K hTrain hTest) := rfl
+        (gpPosteriorCov K hTrain hTest) := by rfl
 /-- `gpPosteriorLaw` is a multivariate Gaussian probability measure. -/
 instance isGaussian_gpPosteriorLaw (priorMean : ℝ → ℝ) (K : ℝ → ℝ → ℝ) {m n : ℕ}
     (hTrain : Fin m → ℝ) (hTest : Fin n → ℝ) (eObs : Fin m → ℝ) :
@@ -1009,7 +1012,7 @@ section PriceAndCurveFitting
 
 /-- Supply-and-demand scaling converting energy usage $E$ (MW) to price $p = E / 80000$. -/
 noncomputable def energyToPrice (e : ℝ) : ℝ := e / 80000
-lemma energyToPrice_def (e : ℝ) : energyToPrice e = e / 80000 := rfl
+lemma energyToPrice_def (e : ℝ) : energyToPrice e = e / 80000 := by rfl
 @[simp, grind =] lemma energyToPrice_add (e₁ e₂ : ℝ) :
     energyToPrice (e₁ + e₂) = energyToPrice e₁ + energyToPrice e₂ := by
   simp [energyToPrice_def, add_div]
@@ -1026,11 +1029,11 @@ noncomputable def gpPricePosteriorMean (priorMean : ℝ → ℝ) (K : ℝ → �
 lemma gpPricePosteriorMean_def (priorMean : ℝ → ℝ) (K : ℝ → ℝ → ℝ) {m n : ℕ}
     (hTrain : Fin m → ℝ) (hTest : Fin n → ℝ) (eObs : Fin m → ℝ) :
     gpPricePosteriorMean priorMean K hTrain hTest eObs =
-      fun i ↦ energyToPrice (gpPosteriorMean priorMean K hTrain hTest eObs i) := rfl
+      fun i ↦ energyToPrice (gpPosteriorMean priorMean K hTrain hTest eObs i) := by rfl
 @[simp, grind =] lemma gpPricePosteriorMean_apply (priorMean : ℝ → ℝ) (K : ℝ → ℝ → ℝ)
     {m n : ℕ} (hTrain : Fin m → ℝ) (hTest : Fin n → ℝ) (eObs : Fin m → ℝ) (i : Fin n) :
     gpPricePosteriorMean priorMean K hTrain hTest eObs i =
-      energyToPrice (gpPosteriorMean priorMean K hTrain hTest eObs i) := rfl
+      energyToPrice (gpPosteriorMean priorMean K hTrain hTest eObs i) := by rfl
 /-- Scaled price posterior covariance matrix `(1 / 80000)^2 • Σ`. -/
 noncomputable def gpPricePosteriorCov (K : ℝ → ℝ → ℝ) {m n : ℕ}
     (hTrain : Fin m → ℝ) (hTest : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
@@ -1038,11 +1041,11 @@ noncomputable def gpPricePosteriorCov (K : ℝ → ℝ → ℝ) {m n : ℕ}
 lemma gpPricePosteriorCov_def (K : ℝ → ℝ → ℝ) {m n : ℕ}
     (hTrain : Fin m → ℝ) (hTest : Fin n → ℝ) :
     gpPricePosteriorCov K hTrain hTest =
-      (1 / 80000 : ℝ) ^ 2 • gpPosteriorCov K hTrain hTest := rfl
+      (1 / 80000 : ℝ) ^ 2 • gpPosteriorCov K hTrain hTest := by rfl
 @[simp, grind =] lemma gpPricePosteriorCov_apply (K : ℝ → ℝ → ℝ) {m n : ℕ}
     (hTrain : Fin m → ℝ) (hTest : Fin n → ℝ) (i j : Fin n) :
     gpPricePosteriorCov K hTrain hTest i j =
-      (1 / 80000 : ℝ) ^ 2 * gpPosteriorCov K hTrain hTest i j := rfl
+      (1 / 80000 : ℝ) ^ 2 * gpPosteriorCov K hTrain hTest i j := by rfl
 /-- Scaling preserves positive semidefiniteness of `gpPricePosteriorCov`. -/
 theorem posSemidef_gpPricePosteriorCov {K : ℝ → ℝ → ℝ} {m n : ℕ}
     {hTrain : Fin m → ℝ} {hTest : Fin n → ℝ}
@@ -1060,7 +1063,7 @@ lemma gpPricePosteriorLaw_def (priorMean : ℝ → ℝ) (K : ℝ → ℝ → ℝ
     gpPricePosteriorLaw priorMean K hTrain hTest eObs =
       ProbabilityTheory.multivariateGaussian
         (WithLp.toLp 2 (gpPricePosteriorMean priorMean K hTrain hTest eObs))
-        (gpPricePosteriorCov K hTrain hTest) := rfl
+        (gpPricePosteriorCov K hTrain hTest) := by rfl
 /-- Pushing forward the energy GP posterior law by `x ↦ (1 / 80000) • x` yields
 `gpPricePosteriorLaw`. -/
 theorem map_energyToPrice_gpPosteriorLaw (priorMean : ℝ → ℝ) {K : ℝ → ℝ → ℝ} {m n : ℕ}
@@ -1110,10 +1113,10 @@ theorem map_energyToPrice_gpPosteriorLaw (priorMean : ℝ → ℝ) {K : ℝ → 
 noncomputable def polyVandermonde {n : ℕ} (deg : ℕ) (hTest : Fin n → ℝ) :
     Matrix (Fin n) (Fin (deg + 1)) ℝ := Matrix.of fun i k ↦ (hTest i) ^ k.val
 lemma polyVandermonde_def {n : ℕ} (deg : ℕ) (hTest : Fin n → ℝ) :
-    polyVandermonde deg hTest = Matrix.of fun i k ↦ (hTest i) ^ k.val := rfl
+    polyVandermonde deg hTest = Matrix.of fun i k ↦ (hTest i) ^ k.val := by rfl
 @[simp, grind =] lemma polyVandermonde_apply {n : ℕ} (deg : ℕ) (hTest : Fin n → ℝ)
     (i : Fin n) (k : Fin (deg + 1)) :
-    polyVandermonde deg hTest i k = (hTest i) ^ k.val := rfl
+    polyVandermonde deg hTest i k = (hTest i) ^ k.val := by rfl
 /-- When `n = deg + 1`, `polyVandermonde` coincides with `Matrix.vandermonde`. -/
 theorem polyVandermonde_square_eq_vandermonde (deg : ℕ) (hTest : Fin (deg + 1) → ℝ) :
     polyVandermonde deg hTest = Matrix.vandermonde hTest := by ext i k; simp
@@ -1121,13 +1124,13 @@ theorem polyVandermonde_square_eq_vandermonde (deg : ℕ) (hTest : Fin (deg + 1)
 noncomputable def evalPolyCoeffs {deg : ℕ} (coeffs : Fin (deg + 1) → ℝ) (x : ℝ) : ℝ :=
   ∑ k : Fin (deg + 1), coeffs k * x ^ k.val
 lemma evalPolyCoeffs_def {deg : ℕ} (coeffs : Fin (deg + 1) → ℝ) (x : ℝ) :
-    evalPolyCoeffs coeffs x = ∑ k : Fin (deg + 1), coeffs k * x ^ k.val := rfl
+    evalPolyCoeffs coeffs x = ∑ k : Fin (deg + 1), coeffs k * x ^ k.val := by rfl
 /-- Embeds a coefficient vector `coeffs : Fin (deg + 1) → ℝ` as a Mathlib `Polynomial ℝ`. -/
 noncomputable def coeffsToPolynomial {deg : ℕ} (coeffs : Fin (deg + 1) → ℝ) : Polynomial ℝ :=
   ∑ k : Fin (deg + 1), Polynomial.C (coeffs k) * Polynomial.X ^ k.val
 lemma coeffsToPolynomial_def {deg : ℕ} (coeffs : Fin (deg + 1) → ℝ) :
     coeffsToPolynomial coeffs =
-      ∑ k : Fin (deg + 1), Polynomial.C (coeffs k) * Polynomial.X ^ k.val := rfl
+      ∑ k : Fin (deg + 1), Polynomial.C (coeffs k) * Polynomial.X ^ k.val := by rfl
 /-- Evaluating `coeffsToPolynomial coeffs` agrees with `evalPolyCoeffs coeffs`. -/
 @[simp, grind =] theorem eval_coeffsToPolynomial {deg : ℕ} (coeffs : Fin (deg + 1) → ℝ)
     (x : ℝ) : (coeffsToPolynomial coeffs).eval x = evalPolyCoeffs coeffs x := by
@@ -1152,7 +1155,8 @@ noncomputable def polyLeastSquaresResidual {n : ℕ} (deg : ℕ) (hTest : Fin n 
 lemma polyLeastSquaresResidual_def {n : ℕ} (deg : ℕ) (hTest : Fin n → ℝ)
     (y : Fin n → ℝ) (coeffs : Fin (deg + 1) → ℝ) :
     polyLeastSquaresResidual deg hTest y coeffs =
-      (polyVandermonde deg hTest *ᵥ coeffs - y) ⬝ᵥ (polyVandermonde deg hTest *ᵥ coeffs - y) := rfl
+      (polyVandermonde deg hTest *ᵥ coeffs - y) ⬝ᵥ (polyVandermonde deg hTest *ᵥ coeffs - y) :=by
+  rfl
 /-- Nonnegativity of `polyLeastSquaresResidual`. -/
 theorem polyLeastSquaresResidual_nonneg {n : ℕ} (deg : ℕ) (hTest : Fin n → ℝ)
     (y : Fin n → ℝ) (coeffs : Fin (deg + 1) → ℝ) :
@@ -1246,56 +1250,62 @@ theorem exists_unique_poly_interp (deg : ℕ) {hTest : Fin (deg + 1) → ℝ}
       ext i; rw [← polyVandermonde_square_eq_vandermonde, polyVandermonde_mulVec, hc i]
     simpa [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet.isUnit] using
       congrArg ((Matrix.vandermonde hTest)⁻¹ *ᵥ ·) hmul
-
 end PriceAndCurveFitting
-
 /-! ### 5. Consumer Models and Non-Vacuity Witness -/
-
 section ConsumerModels
-
 /-- Average consumer objective: evaluates `J` at the GP predicted mean price forecast `μPrice`. -/
 def avgConsumerObjective {T : ℕ} (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ)
     (μPrice P : Fin T → ℝ) : ℝ := J μPrice P
 lemma avgConsumerObjective_def {T : ℕ} (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ)
-    (μPrice P : Fin T → ℝ) : avgConsumerObjective J μPrice P = J μPrice P := rfl
-/-- Risk-averse consumer objective: worst-case objective over `ns + 1` sampled price forecasts. -/
+    (μPrice P : Fin T → ℝ) : avgConsumerObjective J μPrice P = J μPrice P := by rfl
+/-- Pre-selected worst-case sample objective: evaluates `J` at a chosen forecast `samples sStar`. -/
+def selectedSampleObjective {T ns : ℕ} (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ)
+    (samples : Fin (ns + 1) → Fin T → ℝ) (sStar : Fin (ns + 1)) (P : Fin T → ℝ) : ℝ :=
+  J (samples sStar) P
+lemma selectedSampleObjective_def {T ns : ℕ} (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ)
+    (samples : Fin (ns + 1) → Fin T → ℝ) (sStar : Fin (ns + 1)) (P : Fin T → ℝ) :
+    selectedSampleObjective J samples sStar P = J (samples sStar) P := by rfl
+/-- Risk-averse minimax consumer objective over `ns + 1` sampled price forecasts. -/
 noncomputable def riskAverseObjective {T ns : ℕ} (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ)
     (samples : Fin (ns + 1) → Fin T → ℝ) (P : Fin T → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun s ↦ J (samples s) P)
 lemma riskAverseObjective_def {T ns : ℕ} (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ)
     (samples : Fin (ns + 1) → Fin T → ℝ) (P : Fin T → ℝ) :
     riskAverseObjective J samples P =
-      Finset.univ.sup' Finset.univ_nonempty (fun s ↦ J (samples s) P) := rfl
+      Finset.univ.sup' Finset.univ_nonempty (fun s ↦ J (samples s) P) := by rfl
 /-- Every sampled scenario objective is bounded above by `riskAverseObjective`. -/
 theorem le_riskAverseObjective {T ns : ℕ} (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ)
     (samples : Fin (ns + 1) → Fin T → ℝ) (P : Fin T → ℝ) (s : Fin (ns + 1)) :
     J (samples s) P ≤ riskAverseObjective J samples P :=
   Finset.le_sup' (fun s ↦ J (samples s) P) (Finset.mem_univ s)
+/-- Pre-selected single-sample objective is bounded above by minimax `riskAverseObjective`. -/
+theorem selectedSampleObjective_le_riskAverseObjective {T ns : ℕ}
+    (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ) (samples : Fin (ns + 1) → Fin T → ℝ)
+    (sStar : Fin (ns + 1)) (P : Fin T → ℝ) :
+    selectedSampleObjective J samples sStar P ≤ riskAverseObjective J samples P :=
+  le_riskAverseObjective J samples P sStar
 /-- Existence of a sample index realizing the worst-case risk-averse objective. -/
 theorem exists_riskAverseObjective_eq {T ns : ℕ} (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ)
     (samples : Fin (ns + 1) → Fin T → ℝ) (P : Fin T → ℝ) :
-    ∃ s : Fin (ns + 1), riskAverseObjective J samples P = J (samples s) P := by
-  obtain ⟨s, _, hs⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (fun s ↦ J (samples s) P)
-  exact ⟨s, hs⟩
+    ∃ s : Fin (ns + 1), riskAverseObjective J samples P = J (samples s) P :=
+  let ⟨s, _, hs⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (fun s ↦ J (samples s) P)
+  ⟨s, hs⟩
 /-- Canonical smallest sample index achieving `riskAverseObjective`. -/
 noncomputable def worstCaseSampleIdx {T ns : ℕ} (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ)
     (samples : Fin (ns + 1) → Fin T → ℝ) (P : Fin T → ℝ) : Fin (ns + 1) :=
   let S : Finset (Fin (ns + 1)) :=
     Finset.univ.filter (fun s ↦ J (samples s) P = riskAverseObjective J samples P)
-  have hS : S.Nonempty := by
-    obtain ⟨s, hs⟩ := exists_riskAverseObjective_eq J samples P
-    exact ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_univ s, hs.symm⟩⟩
+  have hS : S.Nonempty := let ⟨s, hs⟩ := exists_riskAverseObjective_eq J samples P
+    ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_univ s, hs.symm⟩⟩
   S.min' hS
 /-- The canonical `worstCaseSampleIdx` achieves `riskAverseObjective`. -/
 theorem worstCaseSampleIdx_spec {T ns : ℕ} (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ)
     (samples : Fin (ns + 1) → Fin T → ℝ) (P : Fin T → ℝ) :
     riskAverseObjective J samples P = J (samples (worstCaseSampleIdx J samples P)) P := by
-  dsimp only [worstCaseSampleIdx]
-  have hmem := Finset.min'_mem
-    (Finset.univ.filter (fun s ↦ J (samples s) P = riskAverseObjective J samples P))
-    (by obtain ⟨s, hs⟩ := exists_riskAverseObjective_eq J samples P
-        exact ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_univ s, hs.symm⟩⟩)
-  exact (Finset.mem_filter.mp hmem).2.symm
+  symm
+  exact (Finset.mem_filter.mp (Finset.min'_mem _ (by
+    obtain ⟨s, hs⟩ := exists_riskAverseObjective_eq J samples P
+    exact ⟨s, Finset.mem_filter.mpr ⟨Finset.mem_univ s, hs.symm⟩⟩))).2
 /-- `worstCaseSampleIdx` is the least index achieving the worst-case objective. -/
 theorem worstCaseSampleIdx_le {T ns : ℕ} (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ)
     (samples : Fin (ns + 1) → Fin T → ℝ) (P : Fin T → ℝ) {s : Fin (ns + 1)}
@@ -1313,9 +1323,7 @@ theorem convexOn_riskAverseObjective {T ns : ℕ} {J : (Fin T → ℝ) → (Fin 
   calc J (samples s) (a • P₁ + b • P₂)
       ≤ a • J (samples s) P₁ + b • J (samples s) P₂ := (hJ s).2 hP₁ hP₂ ha hb hab
     _ ≤ a • riskAverseObjective J samples P₁ + b • riskAverseObjective J samples P₂ := by
-        gcongr
-        · exact le_riskAverseObjective J samples P₁ s
-        · exact le_riskAverseObjective J samples P₂ s
+        gcongr <;> exact le_riskAverseObjective J samples _ s
 /-- Enlarging the sample ensemble cannot decrease the worst-case risk-averse objective. -/
 theorem riskAverseObjective_le_of_map {T ns₁ ns₂ : ℕ} (J : (Fin T → ℝ) → (Fin T → ℝ) → ℝ)
     (samples₁ : Fin (ns₁ + 1) → Fin T → ℝ) (samples₂ : Fin (ns₂ + 1) → Fin T → ℝ)

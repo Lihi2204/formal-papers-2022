@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 This module formalizes Examples 3 and 4 from Section 4 of Silvia Noschese and Lothar Reichel,
 *On the banded Toeplitz structured distance to symmetric positive semidefiniteness*
-(`arXiv:2204.05812`, *Electron. J. Linear Algebra* 38 (2022), pp. 260–273):
+(`arXiv:2204.05812v1`, *Electron. J. Linear Algebra* 38 (2022), pp. 260–273):
 
 - **Example 3**: downshift matrix
   `T_{(1)} = (n; 1; 1, 0, 0)`, its squared banded normality distance `(n - 1) / 2`, its squared
@@ -55,7 +55,7 @@ This module formalizes Examples 3 and 4 from Section 4 of Silvia Noschese and Lo
 ## Source correspondence
 
 Corresponds to `paperfinal.tex`, Section 4 examples:
-- , ,  (Example 3):
+- Subsection 4.1, Eqs. (12)–(13) (Example 3):
   `Papers.arxiv_2204_05812.downshift`,
   `Papers.arxiv_2204_05812.downshiftCirculant`,
   `Papers.arxiv_2204_05812.downshift_bandedNormalDist_sq`,
@@ -63,7 +63,7 @@ Corresponds to `paperfinal.tex`, Section 4 examples:
   `Papers.arxiv_2204_05812.downshiftCirculant_dist_sq`,
   `Papers.arxiv_2204_05812.downshift_toeplitzNormalDist_sq_ge`,
   `Papers.arxiv_2204_05812.downshift_example_properties`.
--  (Example 4):
+- Subsection 4.2 (Example 4):
   `Papers.arxiv_2204_05812.ex3Matrix`,
   `Papers.arxiv_2204_05812.ex3D1`,
   `Papers.arxiv_2204_05812.ex3D2Banded`,
@@ -74,10 +74,12 @@ Corresponds to `paperfinal.tex`, Section 4 examples:
 
 ## Formalization Notes
 
-None.
+In Example 4 (`paperfinal.tex:726-727`), the printed value `d₂ = 0.0695` at `p = 0.03`
+rounds `15 * (0.1 * cos(π / 16) - 0.03)² ≈ 0.069527`; `ex3_at_0_03` formalizes the exact
+interval enclosure `0.06950 < ex3D2Tridiag 0.03 < 0.06955`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -101,14 +103,14 @@ private lemma cos_pi_div_add_one_nonneg {n : ℕ} (hn : 1 ≤ n) :
 section Example3
 
 /-- The `n × n` downshift matrix `T_{(1)} = (n; 1; 1, 0, 0)`. -/
-def downshift (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] def downshift (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   tridiagToeplitz n 1 0 0
 
 theorem downshift_def (n : ℕ) : downshift n = tridiagToeplitz n 1 0 0 := rfl
 
 /-- Nearest normal Toeplitz circulant to the downshift matrix (`((n - 1) / n)` on the
 subdiagonal `i ≡ j + 1 (mod n)`). -/
-def downshiftCirculant (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] def downshiftCirculant (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if i.1 = (j.1 + 1) % n then ((n - 1 : ℕ) : ℝ) / n else 0
 
 theorem downshiftCirculant_def (n : ℕ) :
@@ -512,7 +514,7 @@ theorem downshift_toeplitzNormalDist_sq_ge {n : ℕ} (hn : 1 ≤ n) {N : Matrix 
 /-- Suite of distance and spectral identities for the `n × n` downshift matrix `downshift n`
 (`1 ≤ n`), comparing non-banded normal Toeplitz distance, unstructured and structured PSD
 distances, spectral-shift PSD approximation, and zero-matrix distance. -/
-theorem downshift_example_properties {n : ℕ} (hn : 1 ≤ n) :
+theorem downshift_example_properties {n : ℕ} (hn : 1 ≤ n) : (
     let T : Matrix (Fin n) (Fin n) ℝ := downshift n
     let T₁ : Matrix (Fin n) (Fin n) ℝ :=
       bandedToeplitzSymPart n 1 (fun _ ↦ (1 : ℝ)) 0 (fun _ ↦ 0)
@@ -536,7 +538,7 @@ theorem downshift_example_properties {n : ℕ} (hn : 1 ≤ n) :
       ∑ i : Fin (Fintype.card (Fin n)), (hT₁.eigenvalues₀ i - 0) ^ 2 =
         ((n - 1 : ℕ) : ℝ) / 2 ∧
       psdDist T ^ 2 ≤ bandedToeplitzPsdDist n 1 T ^ 2 ∧
-      bandedToeplitzPsdDist n 1 T ^ 2 ≤ ‖T‖ ^ 2 := by
+      bandedToeplitzPsdDist n 1 T ^ 2 ≤ ‖T‖ ^ 2) := by
   intro T T₁ Tapprox hT₁ hTapprox toeplitzNormalSet
   have hcos_nn : 0 ≤ Real.cos (Real.pi / ((n : ℝ) + 1)) := cos_pi_div_add_one_nonneg hn
   have htoep_dist_sq :
@@ -663,7 +665,7 @@ end Example3
 section Example4
 
 /-- Symmetric tridiagonal Toeplitz matrix `T_{(1)}(p) = (15; 1; 0.05, p, 0.05)`. -/
-def ex3Matrix (p : ℝ) : Matrix (Fin 15) (Fin 15) ℝ :=
+@[expose] def ex3Matrix (p : ℝ) : Matrix (Fin 15) (Fin 15) ℝ :=
   tridiagToeplitz 15 (1 / 20) p (1 / 20)
 
 theorem ex3Matrix_def (p : ℝ) : ex3Matrix p = tridiagToeplitz 15 (1 / 20) p (1 / 20) := rfl
@@ -677,14 +679,14 @@ theorem ex3D1_eq : ex3D1 = 7 / 100 := by
   norm_num
 
 /-- General banded-shift bound `d₂(p) = 15 max(0, |0.05 + 0.05| - p)²` for `ex3Matrix p`. -/
-def ex3D2Banded (p : ℝ) : ℝ := (15 : ℝ) * max 0 (|((1 / 20 : ℝ) + 1 / 20)| - p) ^ 2
+@[expose] def ex3D2Banded (p : ℝ) : ℝ := (15 : ℝ) * max 0 (|((1 / 20 : ℝ) + 1 / 20)| - p) ^ 2
 
 theorem ex3D2Banded_def (p : ℝ) :
     ex3D2Banded p = (15 : ℝ) * max 0 (|((1 / 20 : ℝ) + 1 / 20)| - p) ^ 2 := rfl
 
 /-- Refined tridiagonal-shift bound `d₂'(p) = 15 max(0, |0.05 + 0.05| cos(π / 16) - p)²` for
 `ex3Matrix p`. -/
-def ex3D2Tridiag (p : ℝ) : ℝ :=
+@[expose] def ex3D2Tridiag (p : ℝ) : ℝ :=
   (15 : ℝ) * max 0 (|((1 / 20 : ℝ) + 1 / 20)| * Real.cos (Real.pi / 16) - p) ^ 2
 
 theorem ex3D2Tridiag_def (p : ℝ) :

@@ -46,7 +46,6 @@ counterexamples in [Formalization Notes](#formalization-notes).
 
 ### Paper Formalization (`Papers.arxiv_2204_10503`)
 
-- `Papers/arxiv_2204_10503.lean`: Umbrella module exporting all paper modules below.
 - `Papers/arxiv_2204_10503/SubsetSemiring.lean`: Example 1.1 (`FiveSemigroup` and its
   `32`-element `SubsetSemiring`).
 - `Papers/arxiv_2204_10503/Example25.lean`: Corollary 2.4 at rank `3` (`M_3(ℤ)`, `T_3(ℤ)`) and
@@ -61,7 +60,7 @@ counterexamples in [Formalization Notes](#formalization-notes).
   `nnratToRatQ8`, tuple Wedderburn isomorphism `wedderburnEquiv`, orthogonal central idempotents
   `ePlus`/`eMinus`, and Theorem 1.2 witness.
 - `Papers/arxiv_2204_10503/MainResults.lean`: Paper-level theorems, propositions, corollaries,
-  remarks, and erratum counterexamples covering Sections 1–4.
+  remarks, and discrepancy counterexamples covering Sections 1–4.
 
 ## Correspondence With `main.tex`
 

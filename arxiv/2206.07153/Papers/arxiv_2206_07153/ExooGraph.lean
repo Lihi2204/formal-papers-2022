@@ -73,7 +73,7 @@ section Construction
 
 /-- Adjacency predicate for the unoriented digons of Exoo's `30`-vertex mixed graph on
 `Fin 3 × ZMod 10`, combining edges `(b)–(e)` with the antipodal matching on `V₀`. -/
-@[expose] def exooDigonAdj (u v : Fin 3 × ZMod 10) : Prop :=
+@[expose, nolint defsWithUnderscore] def exooDigonAdj (u v : Fin 3 × ZMod 10) : Prop :=
   (u.1 = 0 ∧ v.1 = 0 ∧ v.2 = u.2 + 5) ∨
   (u.1 = 0 ∧ v.1 = 1 ∧ v.2 = u.2) ∨
   (u.1 = 1 ∧ v.1 = 0 ∧ u.2 = v.2) ∨
@@ -98,13 +98,14 @@ lemma exooDigonAdj_def (u v : Fin 3 × ZMod 10) :
       (u.1 = 2 ∧ v.1 = 1 ∧ v.2 = u.2 + 2)) := rfl
 
 /-- Decidability of `exooDigonAdj`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelExooDigonAdj : DecidableRel exooDigonAdj := fun u v ↦ by
   unfold exooDigonAdj
   infer_instance
 
 /-- Directed arc relation on `Fin 3 × ZMod 10`: each layer `Vᵢ` induces a directed `10`-cycle
 `v(i, j) → v(i, j + 1)`. -/
-@[expose] def exooArc (u v : Fin 3 × ZMod 10) : Prop :=
+@[expose, nolint defsWithUnderscore] def exooArc (u v : Fin 3 × ZMod 10) : Prop :=
   u.1 = v.1 ∧ v.2 = u.2 + 1
 
 /-- Definitional unfolding of `exooArc`. -/
@@ -112,12 +113,13 @@ lemma exooArc_def (u v : Fin 3 × ZMod 10) :
     exooArc u v = (u.1 = v.1 ∧ v.2 = u.2 + 1) := rfl
 
 /-- Decidability of `exooArc`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelExooArc : DecidableRel exooArc := fun u v ↦ by
   unfold exooArc
   infer_instance
 
 /-- Exoo's `30`-vertex mixed graph on `Fin 3 × ZMod 10`. -/
-@[expose] def exooGraph : MixedGraph (Fin 3 × ZMod 10) where
+@[expose, nolint defsWithUnderscore] def exooGraph : MixedGraph (Fin 3 × ZMod 10) where
   digon := ⟨exooDigonAdj,
     ⟨fun {u v} huv ↦ by
       rcases huv with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ |
@@ -171,10 +173,12 @@ instance instDecidableRelExooArc : DecidableRel exooArc := fun u v ↦ by
     exooGraph.arc u v ↔ exooArc u v := .rfl
 
 /-- Decidability of `exooGraph.digon.Adj`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelExooGraphDigonAdj : DecidableRel exooGraph.digon.Adj :=
   instDecidableRelExooDigonAdj
 
 /-- Decidability of `exooGraph.arc`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelExooGraphArc : DecidableRel exooGraph.arc :=
   instDecidableRelExooArc
 
@@ -279,7 +283,7 @@ end Regularity
 section Automorphisms
 
 /-- Rotation automorphism of `exooGraph` by `π / 5` on each cycle (`(i, j) ↦ (i, j + 1)`). -/
-@[expose] def exooRot : exooGraph.Iso exooGraph where
+@[expose, nolint defsWithUnderscore] def exooRot : exooGraph.Iso exooGraph where
   toFun v := (v.1, v.2 + 1)
   invFun v := (v.1, v.2 - 1)
   left_inv v := by ext <;> simp
@@ -304,7 +308,7 @@ section Automorphisms
 
 /-- Layer-transposing involution of `exooGraph`: fixes `V₀` pointwise and exchanges `V₁` and `V₂`
 with a half-turn shift (`(1, j) ↔ (2, j + 5)`). -/
-@[expose] def exooSwap : exooGraph.Iso exooGraph where
+@[expose, nolint defsWithUnderscore] def exooSwap : exooGraph.Iso exooGraph where
   toFun
     | (0, j) => (0, j)
     | (1, j) => (2, j + 5)
@@ -482,6 +486,7 @@ private lemma aut_fixing_zero_eq (ψ : exooGraph.Iso exooGraph)
 
 /-- The automorphism group structure on `exooGraph.Iso exooGraph`, with multiplication `φ * ψ`
 given by composition `ψ.trans φ` (so `(φ * ψ) v = φ (ψ v)`). -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instGroupExooAut : Group (exooGraph.Iso exooGraph) where
   mul φ ψ := ψ.trans φ
   mul_assoc _ _ _ := DFunLike.ext _ _ fun _ ↦ rfl
@@ -528,7 +533,7 @@ theorem exooRot_pow_apply (n : ℕ) (i : Fin 3) (j : ZMod 10) :
 
 /-- Explicit group isomorphism identifying the automorphism group of `exooGraph` with
 `ℤ₂ × ℤ₁₀` (`Multiplicative (ZMod 2 × ZMod 10)`). -/
-@[expose] noncomputable def exooAutEquiv :
+@[expose, nolint defsWithUnderscore] noncomputable def exooAutEquiv :
     Multiplicative (ZMod 2 × ZMod 10) ≃* exooGraph.Iso exooGraph where
   toFun x := exooSwap ^ x.toAdd.1.val * exooRot ^ x.toAdd.2.val
   invFun φ :=
@@ -652,6 +657,7 @@ theorem exooAutEquiv_ofAdd_zero_one :
   simp [(by decide : ((1 : ZMod 10).val) = 1)]
 
 /-- Fintype instance on the automorphism group of `exooGraph`. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instFintypeExooAut : Fintype (exooGraph.Iso exooGraph) :=
   Fintype.ofEquiv (Multiplicative (ZMod 2 × ZMod 10)) exooAutEquiv.toEquiv
 

@@ -25,14 +25,14 @@ import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 /-!
 # Mirror Pantograph Equation, Cycloidal Mirror, and Collinearity of Caustic Cusps
 
-Formalization of the second half of Section 4 (, ll. 385–432) of Sergiy Koshkin
+Formalization of the second half of Section 4 (ll. 385–432) of Sergiy Koshkin
 and Ivan Rocha, *Caustics of light rays and Euler's angle of inclination* (`arXiv:2206.09510v1`),
 on `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
 
 ## Main declarations
 
-- **Mirror pantograph equation and reflection similarity (`\eqref{RefSimi}`, `\eqref{RefPant}`,
-  `Definition \ref{MirPant}`)**:
+- **Mirror pantograph equation and reflection similarity (Eq. (18), Eq. (19),
+  Definition 9)**:
   `Papers.arxiv_2206_09510.IsMirrorPantographSolOn`,
   `Papers.arxiv_2206_09510.isMirrorPantographSolOn_def`,
   `Papers.arxiv_2206_09510.isMirrorPantographSolOn_iff`,
@@ -47,7 +47,7 @@ on `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
   `Papers.arxiv_2206_09510.isMirrorPantographSolOn_iff_simEq`,
   `Papers.arxiv_2206_09510.isCausticSimilarOn_reflectionCaustic_iff`,
   `Papers.arxiv_2206_09510.isCausticSimilarOn_reflectionCaustic_iff_on`.
-- **Auxiliary substitution (`\eqref{RefPantQ}`), parabolic mirror (`a = 0`), and local series
+- **Auxiliary substitution (Eq. (20)), parabolic mirror (`a = 0`), and local series
   mirrors**:
   `Papers.arxiv_2206_09510.isMirrorPantographSolOn_sin_mul_iff`,
   `Papers.arxiv_2206_09510.isMirrorPantographSolOn_sin_mul_iff_on`,
@@ -71,7 +71,7 @@ on `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
   `Papers.arxiv_2206_09510.reflectionCausticRadius_cycloidMirrorCurve`,
   `Papers.arxiv_2206_09510.cycloidMirrorCurve_reflectionCaustic_second_arc`,
   `Papers.arxiv_2206_09510.cycloidMirrorCurve_reflectionCaustic_cusps`.
-- **Collinearity of caustic cusps (`Corollary \ref{CuspLine}`)**:
+- **Collinearity of caustic cusps (Corollary 6)**:
   `Papers.arxiv_2206_09510.pantograph_caustic_pos_rel_on_Ici`,
   `Papers.arxiv_2206_09510.pantograph_caustic_pos_rel`,
   `Papers.arxiv_2206_09510.pantograph_caustic_cusp_mem_affineSpan_on_Ici`,
@@ -82,16 +82,16 @@ on `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (, ll. 385–432):
-  - Reflection similarity equation (`\eqref{RefSimi}`, ll. 385–388): `reflection_simEq_iff`,
+- `main.tex` (Section 4, ll. 385–432):
+  - Reflection similarity equation (Eq. (18), ll. 385–388): `reflection_simEq_iff`,
     `isCausticSimilarOn_reflectionCaustic_iff`, `isCausticSimilarOn_reflectionCaustic_iff_on`.
   - Parabolic mirror as the `a = 0` mirror pantograph solution (ll. 389–394):
     `isMirrorPantographSolOn_parabolaRadius`, `isMirrorPantographSolOn_zero_iff_parabolaRadius`,
     `isMirrorPantographSolOn_zero_eq_parabolaRadius`.
-  - Mirror pantograph equation (`\eqref{RefPant}`, `Definition \ref{MirPant}`, ll. 396–402):
+  - Mirror pantograph equation (Eq. (19), Definition 9, ll. 396–402):
     `IsMirrorPantographSolOn`, `IsMirrorPantographSol`, `mirrorPantograph_simEq_iff`,
     `isMirrorPantographSolOn_iff_simEq`.
-  - Auxiliary substitution `R = Q * sin θ` (`\eqref{RefPantQ}`, ll. 413–416) and local series
+  - Auxiliary substitution `R = Q * sin θ` (Eq. (20), ll. 413–416) and local series
     mirrors: `isMirrorPantographSolOn_sin_mul_iff`, `isMirrorPantographSolOn_sin_mul_iff_on`,
     `isMirrorPantographSolOn_auxPantographSol_mul_sin`.
   - Cycloidal mirror (`a = 1 / 2`, ll. 417–424): `cycloid_isMirrorPantographSol`,
@@ -99,7 +99,7 @@ on `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
     `cycloidMirrorCurve_reflectionCaustic`, `isCausticSimilarOn_cycloidMirrorCurve_reflection`,
     `isVerticalCurveOn_cycloidMirrorCurve`, `cycloidMirrorCurve_reflectionCaustic_second_arc`,
     `cycloidMirrorCurve_reflectionCaustic_cusps`.
-  - Collinearity of caustic cusps (`Corollary \ref{CuspLine}`, ll. 425–432):
+  - Collinearity of caustic cusps (Corollary 6, ll. 425–432):
     `pantograph_caustic_pos_rel_on_Ici`, `pantograph_caustic_pos_rel`,
     `pantograph_caustic_cusp_mem_affineSpan_on_Ici`, `pantograph_caustic_cusp_mem_affineSpan`,
     `pantograph_caustic_cusps_collinear_on_Ici`, `pantograph_caustic_cusps_collinear`,

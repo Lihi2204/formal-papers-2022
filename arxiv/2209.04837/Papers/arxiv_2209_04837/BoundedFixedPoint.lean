@@ -760,11 +760,11 @@ theorem sdatalog_to_foBFP {L : Language.{u, v}} {free : ℕ}
       (Fin.cast F.final.arity_target)
   refine ⟨φ, fun M inst a => ?_⟩
   simp only [φ, BFPFormula.realize_relabel]
-  have hfunMid : ∀ {n} (f : F.L_mid.Functions n) (xs : Fin n → M),
-      @Structure.funMap F.L_mid M (@StratifiedProg.eval _ _ F.prefixProg M inst) n f xs =
+  have hfunMid : ∀ {n} (f : F.midLang.Functions n) (xs : Fin n → M),
+      @Structure.funMap F.midLang M (@StratifiedProg.eval _ _ F.prefixProg M inst) n f xs =
         @Structure.funMap L M inst n (F.prefixProg.castFun n f) xs :=
     fun f xs => F.prefixProg.castFun_eval M (inst := inst) f xs
-  exact @realize_datalogProgramToBFP L F.L_mid M inst
+  exact @realize_datalogProgramToBFP L F.midLang M inst
     (@StratifiedProg.eval _ _ F.prefixProg M inst) F.prefixProg.castFun hfunMid relDef
     (fun r v => hrel M r v) F.final.prog hF.2 F.final.target (a ∘ Fin.cast F.final.arity_target)
 

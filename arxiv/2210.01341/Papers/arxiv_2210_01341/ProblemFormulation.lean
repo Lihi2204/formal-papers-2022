@@ -11,8 +11,10 @@ module
    preprint; no endorsement by the original authors is implied.
 -/
 
-public import Papers.arxiv_2210_01341.ChanceConstrained
+public import PaperLib.Optimization.DistributionallyRobust.WassersteinTailRisk
 public import Papers.arxiv_2210_01341.ControlSystem
+
+import Papers.arxiv_2210_01341.ChanceConstrained
 
 /-!
 # DR-CLF-CBF Problem Formulation, Closed-Loop Synthesis, and Multi-Constraint Program
@@ -79,18 +81,18 @@ System Models via Distributionally Robust Optimization* (`arXiv:2210.01341v1`):
 
 ## Source correspondence
 
-- `tex/Background.tex` (`\label{eq:cbf}`,
+- `tex/Background.tex` (Definition 2.2, Eq. (4),
   lines 51–80): `Papers.arxiv_2210_01341.mem_cbfZeroSuperlevelSet_of_hasDerivWithinAt` (forward
   invariance of `Papers.arxiv_2210_01341.cbfZeroSuperlevelSet` under
   `Papers.arxiv_2210_01341.cbcVal` nonnegativity along a right-differentiable closed-loop
   trajectory of `Papers.arxiv_2210_01341.systemMatrix`).
-- `tex/Problem_formulation.tex` (`\label{sec: problem}`, lines 8–61):
-  - `\label{prob: data_driven_safety_stability}`:
+- `tex/Problem_formulation.tex` (Section III, lines 8–61):
+  - Problem 1:
     `Papers.arxiv_2210_01341.IsDRSafetyStabilityController`,
     `Papers.arxiv_2210_01341.isDRSafetyStabilityController_def`,
     `Papers.arxiv_2210_01341.isDRSafetyStabilityController_iff`,
     `Papers.arxiv_2210_01341.isDRSafetyStabilityController_iff_le_iInf`.
-  - `\label{eq: clc_cbc_cvar_approximate}`:
+  - Eq. (16):
     `Papers.arxiv_2210_01341.IsCLFCBFCVaRDRCCPFeasible`,
     `Papers.arxiv_2210_01341.isCLFCBFCVaRDRCCPFeasible_def`,
     `Papers.arxiv_2210_01341.isCLFCBFCVaRDRCCPFeasible_iff`,
@@ -108,8 +110,8 @@ System Models via Distributionally Robust Optimization* (`arXiv:2210.01341v1`):
     `Papers.arxiv_2210_01341.IsCLFCBFCVaRDRCCPOptimal.feasible`,
     `Papers.arxiv_2210_01341.isDRSafetyStabilityController_of_forall_isCLFCBFCVaRDRCCPFeasible`,
     `Papers.arxiv_2210_01341.IsCLFCBFCVaRDRCCPOptimal.isDRSafetyStabilityController`.
-- `tex/Approach.tex` (`\label{sec: method}`, lines 42–61):
-  - `\label{eq: general_control_synthesis}`, `\label{eq: G_def}`:
+- `tex/Approach.tex` (Section IV, lines 42–61):
+  - Eq. (19) and Eq. (20):
     `Papers.arxiv_2210_01341.IsGeneralControlSynthesisFeasible`,
     `Papers.arxiv_2210_01341.isGeneralControlSynthesisFeasible_def`,
     `Papers.arxiv_2210_01341.isGeneralControlSynthesisFeasible_iff`,
@@ -134,7 +136,7 @@ System Models via Distributionally Robust Optimization* (`arXiv:2210.01341v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01341
 
@@ -215,6 +217,7 @@ Uncertain Systems**: at every state `x ∈ X`, the feedback law `kStar x` belong
 the uncertain CLF chance constraint up to `δ x` across `empiricalWassersteinBall p Ξ ξ r₁`, and
 satisfies the uncertain CBF chance constraint across `empiricalWassersteinBall p Ξ ξ r₂` with
 probability at least `1 - ε`. -/
+@[expose]
 def IsDRSafetyStabilityController {n m k N : ℕ} (pNorm p : ℝ≥0∞) [Fact (1 ≤ pNorm)]
     (Ftilde : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
     (W : Fin k → EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
@@ -307,6 +310,7 @@ theorem isDRSafetyStabilityController_iff_le_iInf {n m k N : ℕ} (pNorm p : ℝ
 `uBar ∈ U`, worst-case CVaR feasibility of `CLC(x, uBar, ζ) - δ` over
 `empiricalWassersteinBall p Ξ ξ r₁`, and worst-case CVaR feasibility of `-CBC(x, uBar, ζ)` over
 `empiricalWassersteinBall p Ξ ξ r₂`. -/
+@[expose]
 def IsCLFCBFCVaRDRCCPFeasible {n m k N : ℕ} (pNorm p : ℝ≥0∞) [Fact (1 ≤ pNorm)]
     (Ftilde : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
     (W : Fin k → EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
@@ -455,6 +459,7 @@ theorem isCLFCBFCVaRDRCCPFeasible_one_iff_iSup_iInf_ereal_le_zero {n m k N : ℕ
     fun ⟨hu, hs₁, hs₂⟩ ↦ ⟨hu, ⟨hInt₁, hs₁⟩, ⟨hInt₂, hs₂⟩⟩⟩
 
 /-- Quadratic objective `‖uBar - kBar‖ ^ 2 + lam * δ ^ 2` of the CVaR-approximated CLF-CBF DRCCP. -/
+@[expose]
 noncomputable def clfCbfCVaRDRCCPObj {m : ℕ} (kBar : EuclideanSpace ℝ (Fin (m + 1))) (lam : ℝ)
     (uBar : EuclideanSpace ℝ (Fin (m + 1))) (δ : ℝ) : ℝ :=
   ‖uBar - kBar‖ ^ 2 + lam * δ ^ 2
@@ -535,6 +540,7 @@ theorem convex_clfCbfCVaRDRCCPFeasibleSet {n m k N : ℕ} (pNorm p : ℝ≥0∞)
 /-- Global optimality predicate at state `x` for the CVaR-approximated CLF-CBF DRCCP: `(uBar, δ)`
 is feasible for `Papers.arxiv_2210_01341.IsCLFCBFCVaRDRCCPFeasible` and minimizes
 `Papers.arxiv_2210_01341.clfCbfCVaRDRCCPObj kBar lam` over all feasible `(uBar', δ')` pairs. -/
+@[expose]
 def IsCLFCBFCVaRDRCCPOptimal {n m k N : ℕ} (pNorm p : ℝ≥0∞) [Fact (1 ≤ pNorm)]
     (Ftilde : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
     (W : Fin k → EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
@@ -724,6 +730,7 @@ section GeneralControlSynthesis
 /-- Feasibility predicate for the general multi-constraint distributionally robust control synthesis
 program: `uBar ∈ U` and each affine uncertain constraint `l : Fin M` is worst-case CVaR-feasible
 over `empiricalWassersteinBall p Ξ ξ r` at risk level `ε`. -/
+@[expose]
 def IsGeneralControlSynthesisFeasible {m k N M : ℕ} (pNorm p : ℝ≥0∞) [Fact (1 ≤ pNorm)]
     (U : Set (EuclideanSpace ℝ (Fin (m + 1))))
     (Ξ : Set (PiLp pNorm (fun _ : Fin k ↦ ℝ)))
@@ -862,6 +869,7 @@ theorem convex_generalControlSynthesisFeasibleSet {m k N M : ℕ} (pNorm p : ℝ
 
 /-- Quadratic tracking objective `‖uBar - kBar‖ ^ 2` of the general multi-constraint control
 synthesis program. -/
+@[expose]
 noncomputable def generalControlSynthesisObj {m : ℕ}
     (kBar uBar : EuclideanSpace ℝ (Fin (m + 1))) : ℝ :=
   ‖uBar - kBar‖ ^ 2
@@ -908,6 +916,7 @@ theorem socObjectiveIneq_iff_generalControlSynthesisObj_le {m : ℕ}
 /-- Global optimality predicate for the general multi-constraint control synthesis program: `uBar`
 is feasible and minimizes `Papers.arxiv_2210_01341.generalControlSynthesisObj kBar` over all
 feasible controls. -/
+@[expose]
 def IsGeneralControlSynthesisOptimal {m k N M : ℕ} (pNorm p : ℝ≥0∞) [Fact (1 ≤ pNorm)]
     (U : Set (EuclideanSpace ℝ (Fin (m + 1))))
     (kBar : EuclideanSpace ℝ (Fin (m + 1)))
@@ -976,6 +985,7 @@ theorem isGeneralControlSynthesisOptimal_self_of_feasible {m k N M : ℕ} {pNorm
 /-- Two-constraint (`M = 2`) nominal Kronecker vector family pairing the CLF coefficient
 `Papers.arxiv_2210_01341.kroneckerNomVec V Ftilde x` at index `0` with the negated CBF coefficient
 `-Papers.arxiv_2210_01341.kroneckerNomVec h Ftilde x` at index `1`. -/
+@[expose]
 noncomputable def clfCbfSynthesisQVec {n m : ℕ}
     (Ftilde : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
     (V h : EuclideanSpace ℝ (Fin n) → ℝ)
@@ -1009,6 +1019,7 @@ theorem clfCbfSynthesisQVec_one {n m : ℕ}
 /-- Two-constraint (`M = 2`) perturbation Kronecker matrix family pairing the CLF matrix
 `Papers.arxiv_2210_01341.kroneckerPertMat V W x` at index `0` with the negated CBF matrix
 `-Papers.arxiv_2210_01341.kroneckerPertMat h W x` at index `1`. -/
+@[expose]
 noncomputable def clfCbfSynthesisRMat {n m k : ℕ}
     (W : Fin k → EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin (m + 1)) ℝ)
     (V h : EuclideanSpace ℝ (Fin n) → ℝ)
@@ -1041,6 +1052,7 @@ theorem clfCbfSynthesisRMat_one {n m k : ℕ}
 
 /-- Two-constraint (`M = 2`) scalar offset family pairing the slack-shifted CLF offset
 `αV (V x) - δ` at index `0` with the negated CBF offset `-αh (h x)` at index `1`. -/
+@[expose]
 def clfCbfSynthesisOffset {n : ℕ}
     (V : EuclideanSpace ℝ (Fin n) → ℝ) (αV : ℝ → ℝ)
     (h : EuclideanSpace ℝ (Fin n) → ℝ) (αh : ℝ → ℝ)

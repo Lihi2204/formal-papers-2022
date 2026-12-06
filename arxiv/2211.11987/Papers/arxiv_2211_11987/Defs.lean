@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrè van Renssen, Yuan Sha, Yucheng Sun,
    Sampson Wong, "The Tight Spanning Ratio of the Rectangle Delaunay Triangulation",
-   arXiv:2211.11987, https://arxiv.org/abs/2211.11987. Original paper copyright (c) 2022 the
+   arXiv:2211.11987v1, https://arxiv.org/abs/2211.11987. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ This module defines the geometric primitives, general-position assumptions, the 
 Delaunay triangulation graph, shortest-path distances (via `SimpleGraph.vertexDist` from
 `CslibFrontier`), geometric spanners and spanning ratios, clockwise boundary distance along
 homothet rectangles, gentle/steep edges, and coordinate isometry invariances for
-`arXiv:2211.11987` (Sections 2 and 3, `main.tex:101-140`).
+`arXiv:2211.11987v1` (Sections 2 and 3, `main.tex:101-140`).
 
 ## Main definitions
 
@@ -260,19 +260,19 @@ theorem yS_lt_yN (H : Homothet L) (hL : 0 < L) : H.yS < H.yN := by
 
 /-- Membership characterization for `Homothet.interiorSet`. -/
 theorem mem_interiorSet_iff (H : Homothet L) (p : Point2D) :
-    p ∈ H.interiorSet ↔ H.xW < p 0 ∧ p 0 < H.xE ∧ H.yS < p 1 ∧ p 1 < H.yN := Iff.rfl
+    p ∈ H.interiorSet ↔ H.xW < p 0 ∧ p 0 < H.xE ∧ H.yS < p 1 ∧ p 1 < H.yN := by rfl
 
 /-- Membership characterization for `Homothet.sideE`. -/
 theorem mem_sideE_iff (H : Homothet L) (p : Point2D) :
-    p ∈ H.sideE ↔ p 0 = H.xE ∧ H.yS ≤ p 1 ∧ p 1 ≤ H.yN := Iff.rfl
+    p ∈ H.sideE ↔ p 0 = H.xE ∧ H.yS ≤ p 1 ∧ p 1 ≤ H.yN := by rfl
 
 /-- Membership characterization for `Homothet.sideS`. -/
 theorem mem_sideS_iff (H : Homothet L) (p : Point2D) :
-    p ∈ H.sideS ↔ H.xW ≤ p 0 ∧ p 0 ≤ H.xE ∧ p 1 = H.yS := Iff.rfl
+    p ∈ H.sideS ↔ H.xW ≤ p 0 ∧ p 0 ≤ H.xE ∧ p 1 = H.yS := by rfl
 
 /-- Membership characterization for `Homothet.sideN`. -/
 theorem mem_sideN_iff (H : Homothet L) (p : Point2D) :
-    p ∈ H.sideN ↔ H.xW ≤ p 0 ∧ p 0 ≤ H.xE ∧ p 1 = H.yN := Iff.rfl
+    p ∈ H.sideN ↔ H.xW ≤ p 0 ∧ p 0 ≤ H.xE ∧ p 1 = H.yN := by rfl
 
 /-- A homothet is empty of a finite point set `P` if no point of `P` lies in its open interior
 (`main.tex:102`). -/
@@ -370,7 +370,8 @@ sides of `H` (`main.tex:139`). -/
 /-- Exact `cwPos` formula on the West side. -/
 theorem cwPos_of_sideW (H : Homothet L) {p : Point2D} (hp : p ∈ H.sideW) :
     H.cwPos p = p 1 - H.yS := by
-  simp [cwPos, hp.1]
+  have hx : p 0 = H.xW := hp.1
+  simp [cwPos, hx]
 
 /-- Exact `cwPos` formula on the North side (agrees at corners). -/
 theorem cwPos_of_sideN (H : Homothet L) {p : Point2D} (hp : p ∈ H.sideN) :

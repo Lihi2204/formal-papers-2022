@@ -19,21 +19,20 @@ Stackelberg Mean Field Games with single leader"*, `arXiv:2201.05959v1`
 1. **Multi-stage commitment vs. stagewise feedback Stackelberg recursion (Sections III-A, IV-A, V,
    and Appendix D, `Main2.tex` lines 340–363, 427–431, 465–487, 504–560, 1427–1480,
    `arXiv:2201.05959v1`)**:
-   - In Definition 1 (, `Main2.tex` lines 353–363), the leader's optimality
-     condition $\tilde{\sigma}^l \in BR^l(z)$ compares $(\tilde{\sigma}^l, \tilde{\sigma}^f)$
-     against arbitrary multi-period leader strategies $\sigma^l = (\sigma_t^l)_{t \in [T]}$ paired
-     with multi-period follower best responses $\hat{\sigma}^f \in BR^f(z, \sigma^l)$ that
-     anticipate the entire future leader strategy $\sigma_{t+1:T}^l$ (`IsCommitmentSMFE`). By
-     contrast, the backward-recursion fixed-point equation `\eqref{eq:FP2}` (`Main2.tex` lines
-     427–431) and the inductive step `\eqref{l_eq:T3}`–`\eqref{l_eq:T4}` in Appendix D
-     (`Main2.tex` lines 1462–1478) evaluate a unilateral stage-$t$ prescription $\gamma_t^l$ against
-     stage-$t$ follower best responses $\hat{\gamma}_t^f \in \bar{BR}_t^f(\pi_t, z_t, \gamma_t^l)$
-     computed under the *equilibrium* continuation value $V_{t+1}^f$ (holding future leader play at
-     $\tilde{\sigma}_{t+1:T}^l$, as explicitly written in `Main2.tex` line 1478). When $T \ge 2$, a
-     multi-period leader commitment $\sigma_{t+1:T}^l$ can alter followers' continuation incentives
-     at stage $t + 1$ and induce a stage-$t$ follower action outside
-     $\bar{BR}_t^f(\pi_t, z_t, \gamma_t^l)$, strictly improving the leader's cumulative payoff
-     relative to every solution of the backward-forward recursion.
+   - In Definition 1 (`Main2.tex` lines 353–363), the leader's optimality condition
+     $\tilde{\sigma}^l \in BR^l(z)$ compares $(\tilde{\sigma}^l, \tilde{\sigma}^f)$ against
+     arbitrary multi-period leader strategies $\sigma^l = (\sigma_t^l)_{t \in [T]}$ paired with
+     multi-period follower best responses $\hat{\sigma}^f \in BR^f(z, \sigma^l)$ that anticipate
+     the entire future leader strategy $\sigma_{t+1:T}^l$ (`IsCommitmentSMFE`). By contrast, the
+     backward-recursion fixed-point equation (`Main2.tex` lines 427–431) and the inductive step in
+     Appendix D (`Main2.tex` lines 1462–1478) evaluate a unilateral stage-$t$ prescription
+     $\gamma_t^l$ against stage-$t$ follower best responses
+     $\hat{\gamma}_t^f \in \bar{BR}_t^f(\pi_t, z_t, \gamma_t^l)$ computed under the *equilibrium*
+     continuation value $V_{t+1}^f$ (holding future leader play at $\tilde{\sigma}_{t+1:T}^l$, as
+     explicitly written in `Main2.tex` line 1478). When $T \ge 2$, a multi-period leader commitment
+     $\sigma_{t+1:T}^l$ can alter followers' continuation incentives at stage $t + 1$ and induce a
+     stage-$t$ follower action outside $\bar{BR}_t^f(\pi_t, z_t, \gamma_t^l)$, strictly improving the
+     leader's cumulative payoff relative to every solution of the backward-forward recursion.
    - **Formalized counterexample**: `Papers.arxiv_2201_05959.counterexampleGame`
      (`Papers/arxiv_2201_05959/Counterexample.lean`) is a two-stage (`T = 2`) game on `Fin 2` with
      discount $\delta = 4 / 5 \in (0, 1)$ satisfying all standing model assumptions. Every solution
@@ -76,11 +75,11 @@ Stackelberg Mean Field Games with single leader"*, `arXiv:2201.05959v1`
    Lemma 4, `Main2.tex` lines 283, 338, 378, 523, 1055–1093, 1329–1368, `arXiv:2201.05959v1`)**:
    - Section II eq. (1) (`Main2.tex` line 283) writes $x_{t-1}^l$ inside the follower transition
      kernel $Q(x_t^{f,i} \mid z_{t-1}, a_{t-1}, x_{t-1}^l, x_{t-1}^f)$, whereas the mean-field law
-     $\Lambda$ (line 338), the common-agent update $\phi$ (`\eqref{eq:phi_def}`, line 378), Section
-     V (line 523), the factorization in Claim 1 (lines 1071–1085), and Lemma 4 (lines 1357–1368)
-     omit $x_{t-1}^l$ from $Q^f$. If $Q^f$ depends directly on the leader's unobserved private state
-     $x_{t-1}^l$, conditional independence of leader and follower state histories given common
-     observations fails.
+     $\Lambda$ (line 338), the common-agent update $\phi$ (line 378), Section V (line 523), the
+     factorization in Claim 1 (lines 1071–1085), and Lemma 4 (lines 1357–1368) omit $x_{t-1}^l$
+     from $Q^f$. If $Q^f$ depends directly on the leader's unobserved private state $x_{t-1}^l$,
+     conditional independence of leader and follower state histories given common observations
+     fails.
    - **Formalized counterexample & sharp formalization**: Section II eq. (1) is formalized directly
      on `GeneralFollowerKernel` (`finitePopTransitionDist` and its finite-$N$ marginals in
      `Model.lean`), and `Papers.arxiv_2201_05959.not_condIndep_of_leaderStateDependent_followerKernel`
@@ -91,28 +90,57 @@ Stackelberg Mean Field Games with single leader"*, `arXiv:2201.05959v1`
      `followerRewardToGo_step_conditioning`, `followerRewardToGo_succ_decomposition`) hold
      unconditionally.
 
-3. **Numerical examples and illustrative plots (Section VI, `Main2.tex` lines 875–1006)**:
-   - All analytical transition kernels, mean-field update laws, stage payoffs, healthy-state
-     stationarity and geometric convergence ($z_t(0) \to 1$ for $q < 1$), preference-stickiness
-     inequalities, network-externality monotonicity, and concrete two-stage equilibrium witnesses
-     for both the infection spread game (`infectionExampleGame`, `infectionExamplePolicy`,
+3. **Discount factor bounds (Section II, `Main2.tex` line 295)**:
+   - `Main2.tex` line 295 states that players discount rewards by a discount factor $\delta \le 1$.
+     Following the standard dynamic-programming convention that a discount factor lies in $[0, 1]$,
+     both `StackelbergMFG` (`Model.lean`) and `StateFreeStackelbergMFG` (`NoLeaderState.lean`)
+     record `0 ≤ discount` (`discount_nonneg`) alongside `discount ≤ 1` (`discount_le_one`).
+     Nonnegativity $0 \le \delta$ is required for Bellman-operator monotonicity
+     (`stageFollowerBellmanObj_mono`, `stageLeaderBellmanObj_mono`) and Theorem 1 when $T \ge 2$.
+
+4. **Bayes belief update conditioning and Lemma 1 (Section I-A & Section III-B, `Main2.tex` lines
+   274, 383–396)**:
+   - Under the standing *a.s.* convention (`Main2.tex` line 274), the Bayes quotient in Lemma 1
+     (`Main2.tex` lines 392–393) requires positive-probability conditioning events (`phiVal ≠ 0` and
+     `0 < leaderActionProb π γl al` in `beliefUpdate_cancel_phi` and
+     `exists_beliefUpdate_independent_of_theta`, `CommonAgent.lean`). On zero-probability off-path
+     leader actions (`leaderActionProb π γl al = 0`), `beliefUpdate` totalizes via the prior-weighted
+     transition pushforward `beliefPriorPush`.
+   - In addition, the Lemma 1 statement (`Main2.tex` line 386) specifies
+     $F(\pi_t, z_t, \gamma_t^l, a_t^l)$ conditioned on the observed leader action $a_t^l$ (used
+     throughout Section IV and Appendices B–F), whereas the displayed proof quotient (`Main2.tex`
+     lines 392–393) sums over $a_t^l$; both `beliefUpdate` and `marginalizedBeliefUpdate` are
+     formalized in `CommonAgent.lean`.
+
+5. **Numerical examples and illustrative plots (Section VI, `Main2.tex` lines 875–1006)**:
+   - Section VI-A poses an infinite-horizon game with continuous leader action $c_t^l \in [0, C]$
+     (`Main2.tex` lines 892–899), whereas Sections II–V develop the finite-horizon finite-action
+     model (`StateFreeStackelbergMFG`, whose `leaderReward` takes `(t, z, al)` rather than
+     $\gamma_t^f$). In `Examples.lean`, all analytical transition kernels, mean-field update laws,
+     general stage payoffs (`infectionLeaderStageReward`, `techLeaderReward`), healthy-state
+     stationarity and geometric convergence ($z_t(0) \to 1$, $z_t(1) \to 0$ for $q < 1$ as
+     $t \to \infty$, clarifying `Main2.tex` line 900's phrasing "stationary mean-field value of 1
+     i.e. all agents get healthy"), preference-stickiness inequalities, and network-externality
+     monotonicity are formalized in full generality for arbitrary leader action space `Al`, paired
+     with explicit finite-action two-stage (`T = 2`, `Al = Fin 2`) SMFE witnesses for both the
+     infection spread game (`infectionExampleGame`, `infectionExamplePolicy`,
      `exists_nondegenerate_stateFree_infection_smfe`) and the technology adoption game
      (`techAdoptionExampleGame`, `techAdoptionExamplePolicy`,
-     `exists_nondegenerate_stateFree_techAdoption_smfe`) are formalized in `Examples.lean`. In
-     Section VI-B (`Main2.tex` line 963), the profit expression writes $z_t(0)$ for the population
-     mass at preference $-1$, which corresponds to `(z 0).toReal` under `techSign` (`0 ↦ -1`,
-     `1 ↦ +1`). The numerical root-finding simulation plots in Figures 1–9 (`1_*.eps`, `b_*.eps`)
-     are illustrative numerical outputs and are not formalized.
+     `exists_nondegenerate_stateFree_techAdoption_smfe`).
+   - In Section VI-B (`Main2.tex` line 963), the profit expression writes $z_t(0)$ for the
+     population mass at preference $-1$, which corresponds to `(z 0).toReal` under `techSign`
+     (`0 ↦ -1`, `1 ↦ +1`). The numerical root-finding simulation plots in Figures 1–9 (`1_*.eps`,
+     `b_*.eps`) are illustrative numerical outputs and are not formalized.
 
 ## Section-to-Module Mapping
 
 | Paper section (`Main2.tex`) | Module | Principal declarations |
 | :--- | :--- | :--- |
-| Section I-A & Section II (, eqs. (1)–(2)) | `Papers/arxiv_2201_05959/Model.lean` | `mkPMF`, `pmfExpect`, `empiricalDist`, `iidProdDist`, `expect_empiricalDist_eq`, `variance_empiricalDist_eq`, `tendsto_variance_empiricalDist_zero`, `finitePopTransitionDist`, `StackelbergMFG` |
-| Section III-B & Appendix A (, Lemma 1 , Claim 1 ) | `Papers/arxiv_2201_05959/CommonAgent.lean` | `equivCommonAgentLeader`, `equivCommonAgentFollower`, `meanFieldUpdate`, `beliefUpdate`, `marginalizedBeliefUpdate`, `beliefUpdate_cancel_phi`, `exists_beliefUpdate_independent_of_theta`, `condJointHistoryDist`, `toReal_condJointHistoryDist_eq_mul` |
-| Section IV-A (, –, eq. (23)) | `Papers/arxiv_2201_05959/BackwardRecursion.lean` | `stageFollowerBellmanObj`, `IsStageFollowerBR`, `stageLeaderBellmanObj`, `IsStageStackelbergFixedPoint`, `backwardFollowerValue`, `backwardLeaderValue`, `IsBackwardEquilibriumGeneratingFn`, `socialWelfareLeaderReward` |
-| Section III-A (, Definition 1 ) & Section IV-A forward pass | `Papers/arxiv_2201_05959/Equilibrium.lean` | `forwardLeaderStrategy`, `forwardFollowerStrategy`, `forwardBeliefTraj`, `forwardMeanFieldTraj`, `followerRewardToGo`, `followerHistoryRewardToGo`, `leaderRewardToGo`, `leaderHistoryRewardToGo`, `IsFollowerBestResponse`, `IsHistoryFollowerBestResponse`, `IsCommitmentSMFE`, `IsSubgameCommitmentSMFE`, `IsFeedbackSMFE`, `IsHistoryFeedbackSMFE` |
-| Section IV-A Theorems 1–2 & Appendices B–F (Lemmas 2–6) | `Papers/arxiv_2201_05959/MasterEquation.lean` | `posterior_leader_state_eq_beliefUpdate`, `followerRewardToGo_succ_decomposition`, `isHistoryFollowerBestResponse_of_backwardRecursion`, `isFeedbackSMFE_of_backwardForwardRecursion`, `isHistoryFeedbackSMFE_of_backwardForwardRecursion`, `isHistoryFeedbackSMFE_iff_isFeedbackSMFE`, `isCommitmentSMFE_of_backwardForwardRecursion_of_le_one`, `exists_equilibriumGeneratingFn_of_isFeedbackSMFE`, `isFeedbackSMFE_iff_isBackwardEquilibriumGeneratingFn`, `exists_equilibriumGeneratingFn_of_isSubgameCommitmentSMFE` |
-| Section V | `Papers/arxiv_2201_05959/NoLeaderState.lean` | `StateFreeStackelbergMFG`, `stateFreeMeanFieldUpdate`, `IsStateFreeEquilibriumGeneratingFn`, `IsStateFreeCommitmentSMFE`, `IsStateFreeFeedbackSMFE`, `isStateFreeFeedbackSMFE_of_backwardForwardRecursion`, `isStateFreeFeedbackSMFE_iff_isStateFreeEquilibriumGeneratingFn`, `isStateFreeCommitmentSMFE_iff_isStateFreeFeedbackSMFE_of_le_one`, `exists_stateFreeEquilibriumGeneratingFn_of_isStateFreeSubgameCommitmentSMFE` |
+| Section I-A & Section II (`Main2.tex` lines 271–296, eqs. (1)–(2)) | `Papers/arxiv_2201_05959/Model.lean` | `mkPMF`, `pmfExpect`, `empiricalDist`, `iidProdDist`, `expect_empiricalDist_eq`, `variance_empiricalDist_eq`, `tendsto_variance_empiricalDist_zero`, `finitePopTransitionDist`, `StackelbergMFG` |
+| Section III-B & Appendix A (`Main2.tex` lines 370–396, 1055–1093; Lemma 1, Claim 1) | `Papers/arxiv_2201_05959/CommonAgent.lean` | `equivCommonAgentLeader`, `equivCommonAgentFollower`, `meanFieldUpdate`, `beliefUpdate`, `marginalizedBeliefUpdate`, `beliefUpdate_cancel_phi`, `exists_beliefUpdate_independent_of_theta`, `condJointHistoryDist`, `toReal_condJointHistoryDist_eq_mul` |
+| Section IV-A (`Main2.tex` lines 404–447, 499–502) | `Papers/arxiv_2201_05959/BackwardRecursion.lean` | `stageFollowerBellmanObj`, `IsStageFollowerBR`, `stageLeaderBellmanObj`, `IsStageStackelbergFixedPoint`, `backwardFollowerValue`, `backwardLeaderValue`, `IsBackwardEquilibriumGeneratingFn`, `socialWelfareLeaderReward` |
+| Section III-A (`Main2.tex` lines 301–364, Definition 1) & Section IV-A forward pass (`Main2.tex` lines 450–462) | `Papers/arxiv_2201_05959/Equilibrium.lean` | `forwardLeaderStrategy`, `forwardFollowerStrategy`, `forwardBeliefTraj`, `forwardMeanFieldTraj`, `followerRewardToGo`, `followerHistoryRewardToGo`, `leaderRewardToGo`, `leaderHistoryRewardToGo`, `IsFollowerBestResponse`, `IsHistoryFollowerBestResponse`, `IsCommitmentSMFE`, `IsSubgameCommitmentSMFE`, `IsFeedbackSMFE`, `IsHistoryFeedbackSMFE` |
+| Section IV-A Theorems 1–2 (`Main2.tex` lines 465–497) & Appendices B–F (Lemmas 2–6, lines 1095–1796) | `Papers/arxiv_2201_05959/MasterEquation.lean` | `posterior_leader_state_eq_beliefUpdate`, `followerRewardToGo_succ_decomposition`, `isHistoryFollowerBestResponse_of_backwardRecursion`, `isFeedbackSMFE_of_backwardForwardRecursion`, `isHistoryFeedbackSMFE_of_backwardForwardRecursion`, `isHistoryFeedbackSMFE_iff_isFeedbackSMFE`, `isCommitmentSMFE_of_backwardForwardRecursion_of_le_one`, `exists_equilibriumGeneratingFn_of_isFeedbackSMFE`, `isFeedbackSMFE_iff_isBackwardEquilibriumGeneratingFn`, `exists_equilibriumGeneratingFn_of_isSubgameCommitmentSMFE` |
+| Section V (`Main2.tex` lines 504–560) | `Papers/arxiv_2201_05959/NoLeaderState.lean` | `StateFreeStackelbergMFG`, `stateFreeMeanFieldUpdate`, `IsStateFreeEquilibriumGeneratingFn`, `IsStateFreeCommitmentSMFE`, `IsStateFreeFeedbackSMFE`, `isStateFreeFeedbackSMFE_of_backwardForwardRecursion`, `isStateFreeFeedbackSMFE_iff_isStateFreeEquilibriumGeneratingFn`, `isStateFreeCommitmentSMFE_iff_isStateFreeFeedbackSMFE_of_le_one`, `exists_stateFreeEquilibriumGeneratingFn_of_isStateFreeSubgameCommitmentSMFE` |
 | Non-vacuity witness & counterexamples (`## Formalization Notes`) | `Papers/arxiv_2201_05959/Counterexample.lean` | `witnessGame`, `exists_nondegenerate_privateState_smfe`, `counterexampleGame`, `not_isCommitmentSMFE_of_isBackwardEquilibriumGeneratingFn_counterexampleGame`, `exists_counterexample_commitmentSMFE_backwardRecursion`, `not_condIndep_of_leaderStateDependent_followerKernel` |
-| Section V `Unit` bridges & Section VI numerical examples | `Papers/arxiv_2201_05959/Examples.lean` | `isBackwardEquilibriumGeneratingFn_toStackelbergMFG_iff`, `isHistoryFollowerBestResponse_toStackelbergMFG`, `infectionKernel`, `stateFreeMeanFieldUpdate_infectionKernel_pure_zero`, `tendsto_healthy_mass_infectionMeanFieldIter_one`, `infectionExampleGame`, `exists_nondegenerate_stateFree_infection_smfe`, `techAdoptionKernel`, `toReal_techAdoptionKernel_stickiness`, `toReal_stateFreeMeanFieldUpdate_techAdoptionKernel_one`, `techAdoptionExampleGame`, `exists_nondegenerate_stateFree_techAdoption_smfe` |
+| Section V `Unit` bridges & Section VI numerical examples (`Main2.tex` lines 875–1006) | `Papers/arxiv_2201_05959/Examples.lean` | `isBackwardEquilibriumGeneratingFn_toStackelbergMFG_iff`, `isHistoryFollowerBestResponse_toStackelbergMFG`, `infectionKernel`, `stateFreeMeanFieldUpdate_infectionKernel_pure_zero`, `tendsto_healthy_mass_infectionMeanFieldIter_one`, `infectionExampleGame`, `exists_nondegenerate_stateFree_infection_smfe`, `techAdoptionKernel`, `toReal_techAdoptionKernel_stickiness`, `toReal_stateFreeMeanFieldUpdate_techAdoptionKernel_one`, `techAdoptionExampleGame`, `exists_nondegenerate_stateFree_techAdoption_smfe` |

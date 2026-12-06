@@ -57,6 +57,7 @@ open AlgebraicTopology
 /-- Predicate stating that $\gamma : \mathbb{R} \to \mathbb{R}$ restricts to a continuous,
 strictly increasing bijection from $[0, 1]$ onto $[0, N]$ with $N \in \mathbb{N}_{> 0}$,
 $\gamma(0) = 0$, and $\gamma(1) = N$. -/
+@[nolint defsWithUnderscore]
 def IsReparametrization (γ : ℝ → ℝ) (N : ℕ) : Prop :=
   0 < N ∧ StrictMonoOn γ (Set.Icc 0 1) ∧ ContinuousOn γ (Set.Icc 0 1) ∧ γ 0 = 0 ∧ γ 1 = (N : ℝ)
 
@@ -118,6 +119,7 @@ theorem IsReparametrization.bijOn {γ : ℝ → ℝ} {N : ℕ} (h : IsReparametr
 
 /-- Inverse map $\gamma^{-1} : \mathbb{R} \to \mathbb{R}$ of a reparametrization $\gamma$ on
 $[0, N]$, clamped to $0$ below $0$ and $1$ above $N$. -/
+@[nolint defsWithUnderscore]
 noncomputable def reparamInv (γ : ℝ → ℝ) (N : ℕ) (y : ℝ) : ℝ := by
   classical
   exact if h : y ∈ Set.Icc 0 (N : ℝ) ∧ ∃ t ∈ Set.Icc (0 : ℝ) 1, γ t = y then h.2.choose
@@ -231,6 +233,7 @@ theorem IsReparametrization.continuousOn_reparamInv {γ : ℝ → ℝ} {N : ℕ}
       hγ.apply_reparamInv hz_Icc⟩
 
 /-- Observed noisy signal $S(t) = f(\gamma(t)) + W(t)$. -/
+@[nolint defsWithUnderscore]
 def noisySignal (f γ W : ℝ → ℝ) (t : ℝ) : ℝ :=
   f (γ t) + W t
 
@@ -260,6 +263,7 @@ lemma noisySignal_sub_comp_apply (f γ W : ℝ → ℝ) (t : ℝ) :
 /-- Predicate stating that $t : \mathrm{Fin}\,N \to \mathbb{R}$ is an odometric sequence in
 $[0, 1]$ for $\gamma$, satisfying $\gamma(t_{i + 1}) - \gamma(t_i) = 1$ for all
 $i + 1 < N$. -/
+@[nolint defsWithUnderscore]
 def IsOdometricSequence (γ : ℝ → ℝ) (N : ℕ) (t : Fin N → ℝ) : Prop :=
   (∀ i : Fin N, t i ∈ Set.Icc 0 1) ∧
     ∀ (i : Fin N) (h : i.1 + 1 < N), γ (t ⟨i.1 + 1, h⟩) - γ (t i) = 1
@@ -340,6 +344,7 @@ theorem IsOdometricSequence.strictMono {γ : ℝ → ℝ} {N : ℕ} {t : Fin N �
 
 /-- Empirical step estimator $\hat{\gamma}(s) = \sum_{i = 0}^{N - 1} \mathbf{1}_{t_i \le s}$
 built from a sequence $t : \mathrm{Fin}\,N \to \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def odometricStepEstimator {N : ℕ} (t : Fin N → ℝ) (s : ℝ) : ℝ :=
   ∑ i : Fin N, if t i ≤ s then 1 else 0
 
@@ -390,6 +395,7 @@ lemma odometricStepEstimator_le_nat {N : ℕ} (t : Fin N → ℝ) (s : ℝ) :
 
 /-- Greatest common divisor of a set $A \subseteq \mathbb{N}$ with the convention
 $\gcd(\emptyset) = 1$ (and value $1$ on infinite subsets). -/
+@[nolint defsWithUnderscore]
 noncomputable def natSetGcd (A : Set ℕ) : ℕ := by
   classical
   exact if h : A.Nonempty ∧ A.Finite then h.2.toFinset.gcd id else 1
@@ -487,6 +493,7 @@ theorem natSetGcd_image_mul {A : Set ℕ} (hA : A.Nonempty) (hfin : A.Finite) (N
 /-- Noiseless multiplicity-GCD estimator
 $N(D) = \gcd\{\langle p \rangle_D \mid p \in \mathrm{supp}(D)\}$ of a persistence diagram $D$,
 taking value $1$ when $D = 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def diagramGcd (D : LocallyFiniteDiagram) : ℕ :=
   natSetGcd (D.mult '' D.supp)
 
@@ -545,6 +552,7 @@ theorem diagramGcd_smul_nat {N : ℕ} (hN : 0 < N) {D : LocallyFiniteDiagram}
 
 /-- Set of pairwise off-diagonal $L^\infty$ distances and $L^\infty$ distances to the diagonal
 among all points in the support of a persistence diagram $D$. -/
+@[nolint defsWithUnderscore]
 def diagramSepSet (D : LocallyFiniteDiagram) : Set ℝ :=
   {r | ∃ p ∈ D.supp, ∃ q ∈ D.supp, p ≠ q ∧ r = dist p q} ∪
     {r | ∃ p ∈ D.supp, r = dist p (diagonalProj p)}
@@ -571,6 +579,7 @@ private lemma diagramSepSet_elem_nonneg {D : LocallyFiniteDiagram} {r : ℝ}
 /-- Separation constant $\delta(D) = \inf(\mathrm{diagramSepSet}(D))$ of a persistence diagram
 $D$, measuring the minimum $L^\infty$ distance among distinct off-diagonal points and between
 off-diagonal points and the diagonal $\Delta$. -/
+@[nolint defsWithUnderscore]
 noncomputable def diagramSeparation (D : LocallyFiniteDiagram) : ℝ :=
   sInf (diagramSepSet D)
 
@@ -704,6 +713,7 @@ theorem half_diagramSeparation_le_of_isBottleneckMatched {D₁ D₂ : LocallyFin
 
 /-- Membership in the $\tau$-thickened diagonal
 $\Delta_\tau = \{(b, d) \in \mathbb{R}^2 \mid d - b \le 2\tau\}$. -/
+@[nolint defsWithUnderscore]
 def inThickenedDiag (τ : ℝ) (p : ℝ × ℝ) : Prop :=
   p.2 - p.1 ≤ 2 * τ
 
@@ -736,6 +746,7 @@ lemma exists_mem_diagonal_dist_le_iff_inThickenedDiag {D : LocallyFiniteDiagram}
 
 /-- Closed $L^\infty$-ball multiplicity $\langle p \rangle_{D, \tau} = \mu_D(B_\infty(p, \tau))$,
 defined as the slot count of $D$ in the closed $L^\infty$-ball of radius $\tau$ around $p$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ballMult (D : LocallyFiniteDiagram) (p : ℝ × ℝ) (τ : ℝ) : ℕ :=
   Nat.card {s : D.Slot // dist (D.point s) p ≤ τ}
 
@@ -882,6 +893,7 @@ theorem ballMult_eq_of_isBottleneckMatched {D₀ D : LocallyFiniteDiagram} {δ �
 $\hat{N}(D, \tau) =
 \gcd\{\langle p \rangle_{D, \tau} \mid p \in \mathrm{supp}(D) \setminus \Delta_\tau\}$
 with the empty-set convention $\gcd(\emptyset) = 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def noisyDiagramGcd (D : LocallyFiniteDiagram) (τ : ℝ) : ℕ :=
   natSetGcd ((fun p ↦ ballMult D p τ) '' {p ∈ D.supp | ¬ inThickenedDiag τ p})
 
@@ -988,6 +1000,7 @@ theorem noisyDiagramGcd_eq_diagramGcd_of_isBottleneckMatched {D₀ D : LocallyFi
 
 /-- Direct single-linkage $\tau$-step relation on $\mathrm{supp}(D)$: two off-diagonal support
 points $x, y \in \mathrm{supp}(D)$ are linked in one step when $\|x - y\|_\infty \le \tau$. -/
+@[nolint defsWithUnderscore]
 def SingleLinkageStep (D : LocallyFiniteDiagram) (τ : ℝ) (x y : ℝ × ℝ) : Prop :=
   x ∈ D.supp ∧ y ∈ D.supp ∧ dist x y ≤ τ
 
@@ -1005,6 +1018,7 @@ lemma SingleLinkageStep.symm {D : LocallyFiniteDiagram} {τ : ℝ} {x y : ℝ ×
 /-- Off-diagonal single-linkage equivalence relation on $\mathrm{supp}(D)$ at scale $\tau$:
 $p$ and $q$ lie in `D.supp` and are connected by a finite chain of `SingleLinkageStep D τ`
 edges. -/
+@[nolint defsWithUnderscore]
 def SingleLinkageRel (D : LocallyFiniteDiagram) (τ : ℝ) (p q : ℝ × ℝ) : Prop :=
   p ∈ D.supp ∧ q ∈ D.supp ∧ Relation.ReflTransGen (SingleLinkageStep D τ) p q
 
@@ -1042,6 +1056,7 @@ lemma SingleLinkageRel.trans {D : LocallyFiniteDiagram} {τ : ℝ} {p q r : ℝ 
 /-- Single-linkage off-diagonal cluster
 $\{q \in \mathrm{supp}(D) \mid \mathrm{SingleLinkageRel}(D, \tau, p, q)\}$ generated by $p$ at
 scale $\tau$. -/
+@[nolint defsWithUnderscore]
 def singleLinkageCluster (D : LocallyFiniteDiagram) (τ : ℝ) (p : ℝ × ℝ) : Set (ℝ × ℝ) :=
   {q | SingleLinkageRel D τ p q}
 
@@ -1076,6 +1091,7 @@ lemma singleLinkageCluster_eq_of_singleLinkageRel {D : LocallyFiniteDiagram} {τ
 /-- Predicate stating that $p \in \mathrm{supp}(D)$ generates a single-linkage cluster at scale
 $\tau$ in $D \cup \Delta$ that is disjoint from $\Delta$, meaning no point in
 `singleLinkageCluster D τ p` lies in $\Delta_\tau$. -/
+@[nolint defsWithUnderscore]
 def IsDiagFreeClusterPoint (D : LocallyFiniteDiagram) (τ : ℝ) (p : ℝ × ℝ) : Prop :=
   p ∈ D.supp ∧ ∀ q ∈ singleLinkageCluster D τ p, ¬ inThickenedDiag τ q
 
@@ -1111,6 +1127,7 @@ lemma finite_singleLinkageCluster_of_isDiagFreeClusterPoint {D : LocallyFiniteDi
 
 /-- Total multiplicity $\mu_D(A_p)$ of the single-linkage cluster generated by $p$ at scale
 $\tau$, defined as the slot count over `singleLinkageCluster D τ p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def clusterMult (D : LocallyFiniteDiagram) (τ : ℝ) (p : ℝ × ℝ) : ℕ :=
   Nat.card {s : D.Slot // D.point s ∈ singleLinkageCluster D τ p}
 
@@ -1142,6 +1159,7 @@ lemma clusterMult_eq_sum_of_finite {D : LocallyFiniteDiagram} {τ : ℝ} {p : �
 /-- Single-linkage clustering multiplicity-GCD estimator
 $\hat{N}_c(D, \tau) = \gcd\{\mu_D(A) \mid A \in \mathcal{A}_\tau,\, A \cap \Delta = \emptyset\}$,
 with empty-set convention $\gcd(\emptyset) = 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def clusteringDiagramGcd (D : LocallyFiniteDiagram) (τ : ℝ) : ℕ :=
   natSetGcd ((fun p ↦ clusterMult D τ p) '' {p | IsDiagFreeClusterPoint D τ p})
 

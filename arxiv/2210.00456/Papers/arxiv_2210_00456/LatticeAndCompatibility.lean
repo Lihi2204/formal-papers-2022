@@ -77,20 +77,20 @@ Lean with standard axioms.
 ## Source correspondence
 
 - `main.tex` (`lines 569-674`):
-  - Section 4 (`Remark`, `lines 578-589`): `standardMoritaContext_idempotents_of_mul`,
+  - Section 4 (`Remark 4.1`, `lines 578-589`): `standardMoritaContext_idempotents_of_mul`,
     `IsZelmanowitzRegular.exists_standardMoritaContext_idempotents`.
-  - Section 4 (, `lines 603-628`): `eq_of_mitschLE_of_isLeftInvertible`,
+  - Section 4 (`Theorem 4.2`, `lines 603-628`): `eq_of_mitschLE_of_isLeftInvertible`,
     `eq_of_mitschLE_of_isRightInvertible`, `eq_of_mitschLE_of_mem_span_right`,
     `eq_of_mitschLE_of_mem_span_end`, `mem_submodule_of_mitschLE`, `mitschLE_sub_left`,
     `maxicin`.
   - Section 4 (`line 630`): `mitschLE_eq_zero_iff`, `mitschOrderBot`.
-  - Section 4 (, `lines 634-654`): `IsLeftInvertible.isMitschMaximal`,
+  - Section 4 (`Theorem 4.3`, `lines 634-654`): `IsLeftInvertible.isMitschMaximal`,
     `IsRightInvertible.isMitschMaximal`,
     `isMitschMaximal_of_forall_isUnit_add_one_rightAnnihilator`,
     `isMitschMaximal_of_forall_isUnit_add_one_leftAnnihilator`,
     `isMitschMaximal_of_rightAnnihilator_eq_bot`,
     `isMitschMaximal_of_leftAnnihilator_eq_bot`.
-  - Section 4 (`lines 659-665`): `isMitschMaximal_of_span_right_eq_top`,
+  - Section 4 (`Corollary 4.4`, `lines 659-665`): `isMitschMaximal_of_span_right_eq_top`,
     `isMitschMaximal_of_span_end_eq_top`, `cor_part1_faithful_right_counterexample`,
     `cor_part1_faithful_end_counterexample`, `not_faithful_right_nonzero_isMitschMaximal`,
     `not_faithful_end_nonzero_isMitschMaximal`,
@@ -101,7 +101,7 @@ Lean with standard axioms.
     `isMitschMaximal_of_isDomain_of_regular_smul_ne_zero`,
     `cor_part3_repair_rightAnnihilator`, `standing_hypotheses_nonvacuous`,
     `standing_orders_nonvacuous`.
-  - Section 4 (`lines 671-674`):
+  - Section 4 (`Remark 4.5`, `lines 671-674`):
     `IsRegularModule.isUpperBound_minusLE_of_isUpperBound_mitschLE`,
     `IsRegularModule.isLUB_minusLE_of_isLUB_mitschLE`,
     `IsRegularModule.exists_lattice_mitschLE_iff_exists_lattice_minusLE`,
@@ -155,15 +155,16 @@ theorem standardMoritaContext_idempotents_of_mul {φ : M →ₗ[Rᵐᵒᵖ] R} {
       MulOpposite.unop_op, MulOpposite.op_mul, mul_smul, hφ]
 
 /-- Every Zelmanowitz-regular element $m \in M$ produces a dual functional $\varphi \in M^*$
-whose standard Morita context products $\varphi m \in R$ and $m \varphi \in \mathrm{End}_R(M)$
-are idempotent. -/
+satisfying $m \cdot \varphi(m) = m$ whose standard Morita context products $\varphi m \in R$ and
+$m \varphi \in \mathrm{End}_R(M)$ are idempotent. -/
 theorem IsZelmanowitzRegular.exists_standardMoritaContext_idempotents {m : M}
     (hm : IsZelmanowitzRegular R m) :
     ∃ φ : M →ₗ[Rᵐᵒᵖ] R,
-      IsIdempotentElem ((standardMoritaContext R M).fstPairing φ m) ∧
+      MulOpposite.op (φ m) • m = m ∧
+        IsIdempotentElem ((standardMoritaContext R M).fstPairing φ m) ∧
         IsIdempotentElem ((standardMoritaContext R M).sndPairing m φ) := by
   obtain ⟨φ, hφ⟩ := isZelmanowitzRegular_iff.mp hm
-  exact ⟨φ, standardMoritaContext_idempotents_of_mul hφ⟩
+  exact ⟨φ, hφ, standardMoritaContext_idempotents_of_mul hφ⟩
 
 end StandardMoritaIdempotents
 

@@ -61,7 +61,7 @@ mean-square error analysis of the stochastic parareal (SParareal) algorithm:
   `Papers.arxiv_2211_05496.tsum_doubleRecBound_mul_pow`,
   `Papers.arxiv_2211_05496.exists_counterexample_double_rec_literal`: two-parameter double
   recurrence closed form, Pascal recurrence, comparison theorems, generating function, and
-  Erratum 4 counterexample.
+  index-range counterexample.
 - `Papers.arxiv_2211_05496.affine_rec_le`, `Papers.arxiv_2211_05496.first_sweep_rec_le`:
   finite-horizon affine scalar recurrence bounds.
 - `Papers.arxiv_2211_05496.charRoot`, `Papers.arxiv_2211_05496.charRoot_sq`,
@@ -69,25 +69,25 @@ mean-square error analysis of the stochastic parareal (SParareal) algorithm:
   `Papers.arxiv_2211_05496.two_step_rec_le_pow_charRoot`,
   `Papers.arxiv_2211_05496.two_step_rec_le_max_mul_pow_charRoot`,
   `Papers.arxiv_2211_05496.exists_counterexample_two_step_rec_literal`: dominant
-  characteristic root, two-step recurrence bounds, and Erratum 2 counterexample.
+  characteristic root, two-step recurrence bounds, and initial-step counterexample.
 
 ## Source correspondence
 
-- , ,  (`7_Appendix.tex:8-16`), and
-  `\eqref{eq:ET1ET2ET3}` (`4_Convergence.tex:110-126, 266-271`):
+- Lemma A.1 and Eq. (A.1) (`7_Appendix.tex:8–16`), and
+  Eq. (4.9) (`4_Convergence.tex:110–126, 266–271`):
   `two_mul_norm_mul_le`, `norm_add_sq_le`, `norm_add_sq_le_two_mul`, `norm_add_three_sq_le`,
   `norm_add_three_sq_le_step`.
-- ,  (`7_Appendix.tex:18-23`):
+- Theorem A.2 and Eq. (A.2) (`7_Appendix.tex:18–23`):
   `hasSum_choose_mul_pow`, `summable_choose_mul_pow`, `inv_one_sub_pow_eq_tsum`.
-- , ,  (`7_Appendix.tex:25-98`):
+- Section B and Lemma B.1 (`7_Appendix.tex:25–98`):
   `doubleRecBound`, `doubleRecBound_def`, `doubleRecBound_zero_right`, `doubleRecBound_one_iter`,
   `doubleRecBound_one_succ`, `doubleRecBound_succ_succ`, `doubleRecBound_nonneg`,
   `doubleRecBound_eq_paper_sum`, `double_rec_le`, `double_rec_le_paper_sum`,
   `hasSum_doubleRecBound_mul_pow`, `summable_doubleRecBound_mul_pow`,
   `tsum_doubleRecBound_mul_pow`, `exists_counterexample_double_rec_literal`.
-- `\eqref{eq:single_rec}` (`4_Convergence.tex:147-155`) and `\eqref{eq:remark1}`
-  (`4_Convergence.tex:160-163`): `affine_rec_le`, `first_sweep_rec_le`.
-- ,  (`7_Appendix.tex:103-139`):
+- Eq. (4.14) (`4_Convergence.tex:147–155`) and Eq. (4.15)
+  (`4_Convergence.tex:160–163`): `affine_rec_le`, `first_sweep_rec_le`.
+- Lemma B.2 and Eq. (B.3) (`7_Appendix.tex:103–139`):
   `charRoot`, `charRoot_def`, `charRoot_zero_right`, `charRoot_zero_zero`, `le_charRoot`,
   `charRoot_nonneg`, `charRoot_pos`, `charRoot_sq`, `two_step_rec_le_pow_charRoot_of_le`,
   `two_step_rec_le_pow_charRoot`, `two_step_rec_le_max_mul_pow_charRoot`,
@@ -95,7 +95,7 @@ mean-square error analysis of the stochastic parareal (SParareal) algorithm:
 
 ## Formalization notes
 
-- **Two-step recurrence (, `7_Appendix.tex:103-139`)**: the published lemma
+- **Two-step recurrence (Lemma B.2, `7_Appendix.tex:103–139`)**: the published lemma
   omits the initial-step compatibility condition $\hat{e}^1 \le \lambda_1 \hat{e}^0$ (at line 134,
   replacing $\lambda_2^k$ by $\lambda_1^k$ requires a non-negative coefficient on $\lambda_2^k$,
   and even when non-negative the prefactors do not sum to $\hat{e}^0$ unless $\hat{e}^1 \le
@@ -103,7 +103,7 @@ mean-square error analysis of the stochastic parareal (SParareal) algorithm:
   $e_0 = 1$, $e_1 = 3$, $e_2 = 4 > (3 + \sqrt{5}) / 2 = e_0 \lambda_1^2$) and repaired both
   conditionally via `two_step_rec_le_pow_charRoot_of_le` / `two_step_rec_le_pow_charRoot` and
   unconditionally via `two_step_rec_le_max_mul_pow_charRoot`.
-- **Double recurrence (, `7_Appendix.tex:28-37, 51`)**: imposing the
+- **Double recurrence (Lemma B.1, `7_Appendix.tex:28–37, 51`)**: imposing the
   recurrence inequalities only on $2 \le k < n \le N$ leaves $e^2_n$ (requiring the step from
   $k = 1$) and the sub-diagonal entries $e^k_n$ ($1 \le n \le k$) unconstrained. Refuted by
   `exists_counterexample_double_rec_literal` ($N = 3$, $A = D = 1$, $B = \Lambda = 0$,
@@ -114,7 +114,7 @@ mean-square error analysis of the stochastic parareal (SParareal) algorithm:
   convergence radii altogether).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -290,7 +290,7 @@ lemma doubleRecBound_def (D A B Λ : ℝ) (k n : ℕ) :
           (∑ ℓ ∈ Finset.range (n + 1 - k), (Nat.choose (ℓ + k - 1) ℓ : ℝ) * B ^ ℓ) +
         Λ * ∑ j ∈ Finset.range (k - 1), ∑ ℓ ∈ Finset.range (n - j),
           (Nat.choose (ℓ + j) ℓ : ℝ) * A ^ j * B ^ ℓ :=
-  rfl
+  by rfl
 
 private lemma doubleRecBound_eq_binomGeomSum (D A B Λ : ℝ) {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
     doubleRecBound D A B Λ k n =
@@ -664,7 +664,7 @@ def charRoot (a b : ℝ) : ℝ :=
 /-- Definitional unfolding of `charRoot`. -/
 lemma charRoot_def (a b : ℝ) :
     charRoot a b = (a + Real.sqrt (a ^ 2 + 4 * b)) / 2 :=
-  rfl
+  by rfl
 
 /-- When $b = 0$ and $a \ge 0$, the dominant characteristic root reduces to $a$. -/
 @[simp, grind =]
@@ -788,7 +788,7 @@ theorem two_step_rec_le_max_mul_pow_charRoot {e : ℕ → ℝ} {a b : ℝ} {K : 
   have hrec' : ∀ j, 1 ≤ j → j < K → e' (j + 1) ≤ a * e' j + b * e' (j - 1) := by
     intro j hj1 hjK
     calc
-      e' (j + 1) = e (j + 1) := rfl
+      e' (j + 1) = e (j + 1) := by rfl
       _ ≤ a * e j + b * e (j - 1) := hrec j hj1 hjK
       _ ≤ a * e' j + b * e' (j - 1) :=
         add_le_add (mul_le_mul_of_nonneg_left (he'_ge j) ha)

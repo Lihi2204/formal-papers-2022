@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,22 +29,36 @@ import TauCeti.Analysis.Calculus.PeriodicDeriv
 /-!
 # Radon Linearization, Hill Equation Reduction, and Secular Blow-Up Mechanism
 
-Sections 4–5 (`Radial_EP_5.tex`, `arXiv:2201.11099v2`): Radon lemma (`\label{T2}`), vector
-Riccati/linear/Hill reductions (`\eqref{uv}`, `\eqref{matr}`, `\eqref{P}`, `\eqref{q}`),
-periodic Hill solution `z(t)` with `z(T) = 1` and discriminant `2`, and blow-up (`T'(G_+) ≠ 0`).
+Sections 4–5 (`Radial_EP_5.tex`, `arXiv:2201.11099v2`): Theorem 2 (Radon lemma, lines 592–620),
+vector Riccati/linear/Hill reductions (Eqs. (21)–(24), (40)–(41)), periodic Hill solution `z(t)`
+with `z(T) = 1` and discriminant `2`, and finite-time blow-up (`T'(G_+) ≠ 0`).
+
+## Main declarations
+
+* `radonLemma_matrixRiccati`, `radonLemma_matrixRiccati_iff_on_Icc`,
+  `radonLemma_matrixRiccati_eqOn_Icc`: Theorem 2 (Radon lemma, `Radial_EP_5.tex:592-620`) recalled
+  from `PaperLib.Analysis.ODE.MatrixRiccati`.
+* `IsUVSolOn`, `radonSysMat`, `IsRadonCharSolOn`, `IsRadonCharSol`, `charHillCoeff`,
+  `hillTransformP`: Riccati/linear/Hill reductions (Eqs. (21), (24), (40)).
+* `hillFundamentalZ`, `periodic_hillFundamentalZ`, `hillFundamentalZ_period_eq_one`,
+  `not_hillFundamentalZ_period_gt_one`, `hillDiscriminant_radon_eq_two`: proof that `z(T) = 1`
+  and Hill discriminant equals `2` identically.
+* `exists_pos_radon_q_eq_zero_of_deriv_ampPeriod_ne_zero`,
+  `not_exists_isUVSolOn_Ici_of_deriv_ampPeriod_ne_zero`: secular linear growth and finite-time
+  zero of `q(t)` whenever `T'(G_+) ≠ 0`.
 -/
 namespace Papers.arxiv_2201_11099
 public noncomputable section
 open Filter MeasureTheory Set Topology
 open scoped ContDiff Matrix Matrix.Norms.Operator
 
-/-! ### 1. The Radon Lemma (`\label{T2}`, `\eqref{Ric}`--`\eqref{Lin}`) -/
+/-! ### 1. The Radon Lemma (Theorem 2, Eqs. (22)–(23)) -/
 
 section RadonLemma
 variable {m n : Type*} [Fintype m] [Fintype n] {M₁₁ : ℝ → Matrix n n ℝ}
   {M₁₂ : ℝ → Matrix n m ℝ} {M₂₁ : ℝ → Matrix m n ℝ} {M₂₂ : ℝ → Matrix m m ℝ}
 
-/-- **The Radon Lemma (`\label{T2}`, forward)**: `P * Q⁻¹` solves `\eqref{Ric}` on `S`. -/
+/-- **The Radon Lemma (Theorem 2, forward)**: `P * Q⁻¹` solves Eq. (22) on `S`. -/
 theorem radonLemma_matrixRiccati [DecidableEq n] {Q : ℝ → Matrix n n ℝ} {P : ℝ → Matrix m n ℝ}
     {S : Set ℝ} {t₀ : ℝ} {W₀ : Matrix m n ℝ}
     (hQP : ODE.IsRadonLinearSolOn M₁₁ M₁₂ M₂₁ M₂₂ Q P S) (hdet : ∀ t ∈ S, (Q t).det ≠ 0)
@@ -52,7 +66,7 @@ theorem radonLemma_matrixRiccati [DecidableEq n] {Q : ℝ → Matrix n n ℝ} {P
     ODE.IsMatrixRiccatiSolOn M₁₁ M₁₂ M₂₁ M₂₂ (fun t ↦ P t * (Q t)⁻¹) S ∧ P t₀ * (Q t₀)⁻¹ = W₀ :=
   ODE.isMatrixRiccatiSolOn_mul_inv_and_eq_of_isRadonLinearSolOn hQP hdet hQ₀ hP₀
 
-/-- **The Radon Lemma (`\label{T2}`, equivalence on `[a, b]`)**. -/
+/-- **The Radon Lemma (Theorem 2, equivalence on `[a, b]`)**. -/
 theorem radonLemma_matrixRiccati_iff_on_Icc [DecidableEq n] {a b t₀ : ℝ}
     {W : ℝ → Matrix m n ℝ} {W₀ : Matrix m n ℝ} (hM₁₁ : ContinuousOn M₁₁ (Icc a b))
     (hM₁₂ : ContinuousOn M₁₂ (Icc a b)) (ht₀ : t₀ ∈ Icc a b) :
@@ -62,7 +76,7 @@ theorem radonLemma_matrixRiccati_iff_on_Icc [DecidableEq n] {a b t₀ : ℝ}
         (∀ t ∈ Icc a b, (Q t).det ≠ 0) ∧ ∀ t ∈ Icc a b, W t = P t * (Q t)⁻¹ :=
   ODE.isMatrixRiccatiSolOn_Icc_iff_exists_isRadonLinearSolOn hM₁₁ hM₁₂ ht₀
 
-/-- Uniqueness for `\eqref{Ric}` on `[a, b]`. -/
+/-- Uniqueness for Eq. (22) on `[a, b]`. -/
 theorem radonLemma_matrixRiccati_eqOn_Icc {a b t₀ : ℝ} {W₁ W₂ : ℝ → Matrix m n ℝ}
     (hM₁₁ : ContinuousOn M₁₁ (Icc a b)) (hM₁₂ : ContinuousOn M₁₂ (Icc a b))
     (hM₂₁ : ContinuousOn M₂₁ (Icc a b)) (hM₂₂ : ContinuousOn M₂₂ (Icc a b)) (ht₀ : t₀ ∈ Icc a b)
@@ -72,11 +86,11 @@ theorem radonLemma_matrixRiccati_eqOn_Icc {a b t₀ : ℝ} {W₁ W₂ : ℝ → 
   ODE.eqOn_Icc_of_isMatrixRiccatiSolOn hM₁₁ hM₁₂ hM₂₁ hM₂₂ ht₀ hW₁ hW₂ h0
 end RadonLemma
 
-/-! ### 2. Vector Riccati `\eqref{uv}`, Linear System `\eqref{matr}`, and Hill ODE `\eqref{P}` -/
+/-! ### 2. Vector Riccati Eq. (21), Linear System Eq. (24), and Hill ODE Eq. (40) -/
 
 section VectorAndLinearSystem
 
-/-- Solution predicate for `\eqref{uv}` along `(G, F)` on `I`. -/
+/-- Solution predicate for Eq. (21) along `(G, F)` on `I`. -/
 def IsUVSolOn (d : ℕ) (I : Set ℝ) (G F u v : ℝ → ℝ) : Prop :=
   ∀ t ∈ I, HasDerivWithinAt u (-u t ^ 2 - 2 * F t * u t - v t) I t ∧
     HasDerivWithinAt v (-u t * v t + (1 - (d : ℝ) * G t) * u t - (d : ℝ) * F t * v t) I t
@@ -91,7 +105,7 @@ theorem IsUVSolOn.mono {d : ℕ} {I J : Set ℝ} {G F u v : ℝ → ℝ} (h : Is
     (hIJ : I ⊆ J) : IsUVSolOn d I G F u v :=
   fun t ht ↦ ⟨(h t (hIJ ht)).1.mono hIJ, (h t (hIJ ht)).2.mono hIJ⟩
 
-/-- Coefficient matrix `M₂₂` in `\eqref{matr}`. -/
+/-- Coefficient matrix `M₂₂` in Eq. (24). -/
 def radonSysMat (d : ℕ) (G F : ℝ → ℝ) (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![-2 * F t, -1], ![1 - (d : ℝ) * G t, -(d : ℝ) * F t]]
 section
@@ -112,7 +126,7 @@ theorem continuousOn_radonSysMat {d : ℕ} {I : Set ℝ} {G F : ℝ → ℝ}
       | exact continuousOn_const.mul hF | exact continuousOn_const
       | exact continuousOn_const.sub (continuousOn_const.mul hG)
 
-/-- Solution predicate for `\eqref{matr}` on `I`. -/
+/-- Solution predicate for Eq. (24) on `I`. -/
 def IsRadonCharSolOn (d : ℕ) (I : Set ℝ) (G F q p₁ p₂ : ℝ → ℝ) : Prop :=
   ∀ t ∈ I, HasDerivWithinAt q (p₁ t) I t ∧ HasDerivWithinAt p₁ (-2 * F t * p₁ t - p₂ t) I t ∧
     HasDerivWithinAt p₂ ((1 - (d : ℝ) * G t) * p₁ t - (d : ℝ) * F t * p₂ t) I t
@@ -137,7 +151,7 @@ theorem IsRadonCharSolOn.continuousOn_p₂ (h : IsRadonCharSolOn d I G F q p₁ 
     ContinuousOn p₂ I := fun t ht ↦ (h t ht).2.2.continuousWithinAt
 end
 
-/-- Global solution predicate for `\eqref{matr}` on `ℝ`. -/
+/-- Global solution predicate for Eq. (24) on `ℝ`. -/
 def IsRadonCharSol (d : ℕ) (G F q p₁ p₂ : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, HasDerivAt q (p₁ t) t ∧ HasDerivAt p₁ (-2 * F t * p₁ t - p₂ t) t ∧
     HasDerivAt p₂ ((1 - (d : ℝ) * G t) * p₁ t - (d : ℝ) * F t * p₂ t) t
@@ -172,7 +186,7 @@ theorem isUVSolOn_iff_isVectorRiccatiSolOn {d : ℕ} {I : Set ℝ} {G F u v : �
     sub_zero, one_mul, add_zero]
   constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨h1.congr_deriv (by ring), h2.congr_deriv (by ring)⟩
 
-/-- Forward Radon linearization for `\eqref{uv}`: `(p₁ / q, p₂ / q)` solves `\eqref{uv}`. -/
+/-- Forward Radon linearization for Eq. (21): `(p₁ / q, p₂ / q)` solves Eq. (21). -/
 theorem isUVSolOn_of_isRadonCharSolOn {d : ℕ} {I : Set ℝ} {G F q p₁ p₂ : ℝ → ℝ}
     (hsol : IsRadonCharSolOn d I G F q p₁ p₂) (hq0 : ∀ t ∈ I, q t ≠ 0) :
     IsUVSolOn d I G F (fun t ↦ p₁ t / q t) (fun t ↦ p₂ t / q t) :=
@@ -208,7 +222,7 @@ private lemma intervalIntegral_eq_sub_of_hasDerivWithinAt {I : Set ℝ} (hI : Co
     (Ioo_subset_Icc_self h))).hasDerivAt (mem_of_superset (Icc_mem_nhds h.1 h.2)
       hs)).hasDerivWithinAt) ((hf'.mono hs).intervalIntegrable (μ := volume))
 
-/-- Integral formula `\eqref{q}`: `q(t) = 1 + ∫ τ in 0..t, p₁ τ` when `q 0 = 1`. -/
+/-- Integral formula Eq. (41): `q(t) = 1 + ∫ τ in 0..t, p₁ τ` when `q 0 = 1`. -/
 theorem radon_q_eq_one_add_integral {d : ℕ} {I : Set ℝ} (hI : Convex ℝ I)
     {G F q p₁ p₂ : ℝ → ℝ} (hsol : IsRadonCharSolOn d I G F q p₁ p₂)
     (h0 : (0 : ℝ) ∈ I) (hq0 : q 0 = 1) {t : ℝ} (ht : t ∈ I) :
@@ -216,7 +230,7 @@ theorem radon_q_eq_one_add_integral {d : ℕ} {I : Set ℝ} (hI : Convex ℝ I)
   linarith [intervalIntegral_eq_sub_of_hasDerivWithinAt hI hsol.continuousOn_q
     hsol.continuousOn_p₁ (fun s hs ↦ (hsol s hs).1) h0 ht]
 
-/-- Linear ODE uniqueness for the `(p₁, p₂)` subsystem of `\eqref{matr}` on a convex interval. -/
+/-- Linear ODE uniqueness for the `(p₁, p₂)` subsystem of Eq. (24) on a convex interval. -/
 theorem radon_p_eq_zero_of_eq_zero {d : ℕ} {I : Set ℝ} (hI : Convex ℝ I) {G F : ℝ → ℝ}
     (hG : ContinuousOn G I) (hF : ContinuousOn F I) {p₁ p₂ : ℝ → ℝ}
     (hp : ∀ t ∈ I, HasDerivWithinAt p₁ (-2 * F t * p₁ t - p₂ t) I t ∧
@@ -240,7 +254,7 @@ theorem radon_p_eq_zero_of_eq_zero {d : ℕ} {I : Set ℝ} (hI : Convex ℝ I) {
   exact ⟨by simpa [P₁] using congrFun (congrFun hEq 0) 0,
     by simpa [P₁] using congrFun (congrFun hEq 1) 0⟩
 
-/-- Uniqueness for the full linear system `\eqref{matr}` on a convex interval `I`. -/
+/-- Uniqueness for the full linear system Eq. (24) on a convex interval `I`. -/
 theorem isRadonCharSolOn_eqOn_of_eq_at {d : ℕ} {I : Set ℝ} (hI : Convex ℝ I) {G F : ℝ → ℝ}
     (hG : ContinuousOn G I) (hF : ContinuousOn F I) {q₁ q₂ p₁₁ p₁₂ p₂₁ p₂₂ : ℝ → ℝ}
     (h1 : IsRadonCharSolOn d I G F q₁ p₁₁ p₂₁) (h2 : IsRadonCharSolOn d I G F q₂ p₁₂ p₂₂)
@@ -283,7 +297,7 @@ theorem hasDerivAt_hillTransformP {d : ℕ} {G F q p₁ p₂ : ℝ → ℝ} (hGF
   ((hsol t).2.1.mul (hasDerivAt_exp_integral hGF.continuous_F (((d : ℝ) + 2) / 2) t)).congr_deriv
     (by ring)
 
-/-- **Hill ODE reduction `\eqref{P}`**: `P'' + Q P = 0` along `IsCharSol` and `IsRadonCharSol`. -/
+/-- **Hill ODE reduction Eq. (40)**: `P'' + Q P = 0` along `IsCharSol` and `IsRadonCharSol`. -/
 theorem hasDerivAt_hillTransformP_snd {d : ℕ} {G F q p₁ p₂ : ℝ → ℝ}
     (hGF : IsCharSol d G F) (hsol : IsRadonCharSol d G F q p₁ p₂) (t : ℝ) :
     HasDerivAt (deriv (hillTransformP d F p₁))
@@ -299,16 +313,16 @@ end VectorAndLinearSystem
 
 section TangentAndHillSolution
 
-/-- First component `-F(t)^2 - G(t) = F'(t)` of the tangent solution to `\eqref{matr}`. -/
+/-- First component `-F(t)^2 - G(t) = F'(t)` of the tangent solution to Eq. (24). -/
 def tangentLinSol1 (G F : ℝ → ℝ) (t : ℝ) : ℝ := -F t ^ 2 - G t
 theorem tangentLinSol1_def (G F : ℝ → ℝ) (t : ℝ) : tangentLinSol1 G F t = -F t ^ 2 - G t := by rfl
 
-/-- Second component `F(t) (1 - d G(t)) = G'(t)` of the tangent solution to `\eqref{matr}`. -/
+/-- Second component `F(t) (1 - d G(t)) = G'(t)` of the tangent solution to Eq. (24). -/
 def tangentLinSol2 (d : ℕ) (G F : ℝ → ℝ) (t : ℝ) : ℝ := F t * (1 - (d : ℝ) * G t)
 theorem tangentLinSol2_def (d : ℕ) (G F : ℝ → ℝ) (t : ℝ) :
     tangentLinSol2 d G F t = F t * (1 - (d : ℝ) * G t) := by rfl
 
-/-- Along `IsCharSol d G F`, `(1 + F - F(0), -F^2 - G, F(1 - d G))` solves `\eqref{matr}`. -/
+/-- Along `IsCharSol d G F`, `(1 + F - F(0), -F^2 - G, F(1 - d G))` solves Eq. (24). -/
 theorem isRadonCharSol_tangentLinSol {d : ℕ} {G F : ℝ → ℝ} (hGF : IsCharSol d G F) :
     IsRadonCharSol d G F (fun t ↦ 1 + F t - F 0) (tangentLinSol1 G F)
       (tangentLinSol2 d G F) := fun t ↦ by
@@ -317,7 +331,7 @@ theorem isRadonCharSol_tangentLinSol {d : ℕ} {G F : ℝ → ℝ} (hGF : IsChar
     ((h.2.pow 2).neg.sub h.1).congr_deriv ?_, (h.2.mul ((hasDerivAt_const t (1 : ℝ)).fun_sub
       (h.1.const_mul _))).congr_deriv ?_⟩ <;> simp [tangentLinSol1_def, tangentLinSol2_def] <;> ring
 
-/-- Normalized fundamental solution `z(t)` of `\eqref{P}` with `z(0) = 1`, `z'(0) = 0`. -/
+/-- Normalized fundamental solution `z(t)` of Eq. (40) with `z(0) = 1`, `z'(0) = 0`. -/
 def hillFundamentalZ (d : ℕ) (Gp t : ℝ) : ℝ :=
   let c := charTraj d Gp 0 t
   (c.2 ^ 2 + c.1) / Gp * Real.exp (((d : ℝ) + 2) / 2 * ∫ τ in (0 : ℝ)..t, (charTraj d Gp 0 τ).2)
@@ -508,7 +522,7 @@ private lemma hasDerivAt_charTraj_turn {d : ℕ} (hd : 2 ≤ d) {Gp : ℝ} (hGp 
     ((contDiffAt_charTraj_turn hd hGp u).differentiableAt (by simp)).comp Gp
       (differentiableAt_id.prodMk (differentiableAt_const u))).hasDerivAt
 
-/-- Variational ODE along `charTraj d Gp 0`: `turnVariation` solves `\eqref{matr}`. -/
+/-- Variational ODE along `charTraj d Gp 0`: `turnVariation` solves Eq. (24). -/
 theorem isRadonCharSol_turnVariation {d : ℕ} (hd : 2 ≤ d) {Gp : ℝ} (hGp : Gp < 1 / (d : ℝ)) :
     let G := fun t ↦ (charTraj d Gp 0 t).1; let F := fun t ↦ (charTraj d Gp 0 t).2
     IsRadonCharSol d G F (fun u ↦ 1 + ∫ τ in (0 : ℝ)..u, (turnVariation d Gp τ).2)
@@ -798,7 +812,7 @@ theorem exists_pos_radon_q_eq_zero_of_deriv_ampPeriod_ne_zero
         dsimp [γ₂]; rwa [h])
     (neg_ne_zero.mpr (div_ne_zero (mul_ne_zero (hc2.mpr hnoncol) hT'_ne) hTp.ne'))
 
-/-- **Finite-time blow-up of `\eqref{uv}` whenever `T'(G_+) ≠ 0`** (non-collinear data). -/
+/-- **Finite-time blow-up of Eq. (21) whenever `T'(G_+) ≠ 0`** (non-collinear data). -/
 theorem not_exists_isUVSolOn_Ici_of_deriv_ampPeriod_ne_zero
     {d : ℕ} (hd : 2 ≤ d) {G₀ F₀ T' : ℝ} (hG₀ : G₀ < 1 / (d : ℝ)) (hne : (G₀, F₀) ≠ (0, 0))
     (hT' : HasDerivAt (ampPeriod d) T' (charRootPos d G₀ F₀)) (hT'_ne : T' ≠ 0) :

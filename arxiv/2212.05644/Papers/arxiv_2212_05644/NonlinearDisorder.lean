@@ -28,7 +28,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 Formalization of the nonlinear-only disordered FPUT-`α` lattice in physical and normal-mode
 coordinates, together with an exact Schwarz cross-partial obstruction showing that no `C²`
 diagonal-weighted (or unweighted) potential exists whenever `α ≠ 0` and two adjacent tolerances
-differ (Section 3, `\eqref{varnonlin}`–`\eqref{eqnmfsvarnonlin}`, lines 202–255 and line 685) of
+differ (Section 3, Eqs. (11)–(12), lines 202–255 and line 685) of
 Zulkarnain, H. Susanto, and C. G. Antonopoulos (`arXiv:2212.05644v1`).
 
 ## Main declarations
@@ -55,7 +55,7 @@ Zulkarnain, H. Susanto, and C. G. Antonopoulos (`arXiv:2212.05644v1`).
 ## Source correspondence
 
 * `fput_csf_arXiv.tex`, lines 202–255 and line 685:
-  * `\eqref{varnonlin}`, `\eqref{eqnmfsvarnonlin}`: `nonlinDisorderNonlinearForce`,
+  * Eqs. (11)–(12): `nonlinDisorderNonlinearForce`,
     `nonlinDisorderForce`, `IsNonlinDisorderSol`, `IsNonlinDisorderNormalSol`,
     `isNonlinDisorderSol_iff_isNonlinDisorderNormalSol`,
     `not_exists_diagWeightedPotential_nonlinDisorderForce`,
@@ -63,11 +63,11 @@ Zulkarnain, H. Susanto, and C. G. Antonopoulos (`arXiv:2212.05644v1`).
 
 ## Formalization Notes
 
-* Line 243 (`Section 3`): "applying a two normal-mode approximation to Eqs. \eqref{eqnmotions}" is a
-  minor cross-reference slip for `\eqref{varnonlin}` / `\eqref{eqnmfsvarnonlin}`.
+* Line 243 (`Section 3`): "applying a two normal-mode approximation to Eqs. (2)" is a
+  minor cross-reference slip for Eqs. (11)–(12).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -87,14 +87,14 @@ theorem nonlinDisorderNonlinearForce_def {N : ℕ} (α : ℝ) (v x : Fin N → �
     nonlinDisorderNonlinearForce α v x =
       fun j ↦ α * ((symDisorderStretch v x j.succ) ^ 2 -
         (symDisorderStretch v x j.castSucc) ^ 2) :=
-  rfl
+  by rfl
 
 /-- Component formula for `nonlinDisorderNonlinearForce`. -/
 @[simp, grind =]
 theorem nonlinDisorderNonlinearForce_apply {N : ℕ} (α : ℝ) (v x : Fin N → ℝ) (j : Fin N) :
     nonlinDisorderNonlinearForce α v x j =
       α * ((symDisorderStretch v x j.succ) ^ 2 - (symDisorderStretch v x j.castSucc) ^ 2) :=
-  rfl
+  by rfl
 
 /-- Homogeneous specialization (`v = 1`) of `nonlinDisorderNonlinearForce`. -/
 theorem nonlinDisorderNonlinearForce_one {N : ℕ} (α : ℝ) (x : Fin N → ℝ) (j : Fin N) :
@@ -110,7 +110,7 @@ theorem nonlinDisorderForce_def {N : ℕ} (α : ℝ) (v x : Fin N → ℝ) :
     nonlinDisorderForce α v x =
       fun j ↦ (bondStretch x j.succ - bondStretch x j.castSucc) +
         nonlinDisorderNonlinearForce α v x j :=
-  rfl
+  by rfl
 
 /-- Component formula for `nonlinDisorderForce`. -/
 @[simp, grind =]
@@ -118,7 +118,7 @@ theorem nonlinDisorderForce_apply {N : ℕ} (α : ℝ) (v x : Fin N → ℝ) (j 
     nonlinDisorderForce α v x j =
       (bondStretch x j.succ - bondStretch x j.castSucc) +
         nonlinDisorderNonlinearForce α v x j :=
-  rfl
+  by rfl
 
 /-- Homogeneous specialization (`v = 1`) of `nonlinDisorderForce`. -/
 theorem nonlinDisorderForce_one {N : ℕ} (α : ℝ) (x : Fin N → ℝ) (j : Fin N) :
@@ -150,7 +150,7 @@ theorem isNonlinDisorderSol_def (N : ℕ) (α : ℝ) (v : Fin N → ℝ) (x p : 
     IsNonlinDisorderSol N α v x p =
       (∀ t j, HasDerivAt (fun s ↦ x s j) (p t j) t ∧
         HasDerivAt (fun s ↦ p s j) (nonlinDisorderForce α v (x t) j) t) :=
-  rfl
+  by rfl
 
 /-- Characterization of `IsNonlinDisorderSol`. -/
 @[simp, grind =]
@@ -210,7 +210,7 @@ theorem isNonlinDisorderNormalSol_def (N : ℕ) (α : ℝ) (v : Fin N → ℝ) (
           (-(fputFreq N k) ^ 2 * Q t k +
             ((Matrix.dstOneMatrix N)⁻¹ *ᵥ
               nonlinDisorderNonlinearForce α v (fromNormalMode (Q t))) k) t) :=
-  rfl
+  by rfl
 
 /-- Characterization of `IsNonlinDisorderNormalSol`. -/
 @[simp, grind =]
@@ -258,10 +258,10 @@ theorem isNonlinDisorderSol_iff_isNonlinDisorderNormalSol {N : ℕ} {α : ℝ} {
   · intro hsol t k
     refine ⟨by simpa only [toNormalMode_apply] using
       hasDerivAt_dstOne_mulVec (x := x) (w := p) (fun j ↦ (hsol t j).1) k, ?_⟩
-    refine (hasDerivAt_dstOne_mulVec (x := p) (w := fun s j ↦ nonlinDisorderForce α v (x s) j)
-      (fun j ↦ (hsol t j).2) k).congr_deriv ?_
-    rw [← toNormalMode_apply]
-    exact toNormalMode_nonlinDisorderForce α v (x t) k
+    simpa only [toNormalMode_apply] using
+      (hasDerivAt_dstOne_mulVec (x := p) (w := fun s j ↦ nonlinDisorderForce α v (x s) j)
+        (fun j ↦ (hsol t j).2) k).congr_deriv (by
+          simpa only [toNormalMode_apply] using toNormalMode_nonlinDisorderForce α v (x t) k)
   · intro hnsol t j
     have hx := hasDerivAt_dstOne_mulVec (x := fun s ↦ toNormalMode (x s))
       (w := fun s ↦ toNormalMode (p s)) (fun k ↦ (hnsol t k).1) j
@@ -514,6 +514,7 @@ tolerance profile `v`. -/
 theorem isNonlinDisorderSol_harmonicMode {N : ℕ} (v : Fin N → ℝ) (k : Fin N) (c : ℝ) :
     IsNonlinDisorderSol N 0 v (harmonicModeDisp N k c) (harmonicModeMom N k c) := fun t j ↦ by
   have h0 := isFputSol_harmonicMode k c
+  rw [isFputSol_iff] at h0
   have hforce : nonlinDisorderForce 0 v (harmonicModeDisp N k c t) j =
       fputForce 0 (harmonicModeDisp N k c t) j := by
     rw [nonlinDisorderForce_apply, nonlinDisorderNonlinearForce_apply, zero_mul, add_zero,
@@ -537,7 +538,7 @@ theorem disorder_ham_and_nonlin_witness :
         ¬ ∃ V : (Fin 3 → ℝ) → ℝ, ContDiff ℝ 2 V ∧
           ∀ x j, w j * nonlinDisorderForce (1 / 4) v₀ x j = -fderiv ℝ V x (Pi.single j 1) := by
   intro v₀
-  have htol : IsToleranceProfile 20 v₀ := fun j ↦ by
+  have htol : IsToleranceProfile 20 v₀ := (isToleranceProfile_iff 20 v₀).mpr fun j ↦ by
     fin_cases j <;> norm_num [v₀, Set.mem_Icc]
   have hv_ne : ∀ j, v₀ j ≠ 0 := fun j ↦ by fin_cases j <;> norm_num [v₀]
   have hHpos : 0 < symDisorderHamiltonian (1 / 4) v₀ (Pi.single 0 1) (Pi.single 1 1) := by

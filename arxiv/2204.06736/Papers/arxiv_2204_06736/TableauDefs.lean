@@ -126,7 +126,7 @@ theorem satisfiable_augment_iff {PropVar : Type u} {Idx : Type v} [Nonempty Idx]
       State := M.State
       root := M.root
       succ := M.succ
-      val := fun s p ↦ M.val s (Sum.inl p)
+      val := fun s ↦ Sum.inl ⁻¹' M.val s
       noPredRoot := M.noPredRoot
     }
     have hreach : ∀ s, M'.Reachable M'.root s → M.Reachable M.root s := by
@@ -213,7 +213,7 @@ theorem satisfiable_augment_iff {PropVar : Type u} {Idx : Type v} [Nonempty Idx]
       State := M.State
       root := M.root
       succ := M.succ
-      val := fun s p ↦ match p with | Sum.inl q => M.val s q | Sum.inr _ => True
+      val := fun s ↦ { p | match p with | Sum.inl q => q ∈ M.val s | Sum.inr _ => True }
       noPredRoot := M.noPredRoot
     }
     have hreach : ∀ s, M'.Reachable M'.root s → M.Reachable M.root s := by
@@ -979,5 +979,11 @@ theorem bnfReducedTableau_eq {PropVar : Type u} {Idx : Type v} [Nonempty Idx]
     bnfReducedTableau C =
       reducedTableau (bnfInitGlobalFormula (augment (restrictToActiveIdx C))) := by
   rfl
+
+attribute [nolint defsWithUnderscore]
+  instDecidableEqEventuality instDecidableEqEventuality.decEq AugProp augmentClause augment
+  subformulasList gflCoreList gflList gfl TableauNode.formulas TableauEdge IsAFPseudoFulfilledIn
+  IsAFPseudoFulfilled IsEFPseudoFulfilledIn IsEFPseudoFulfilled tableauSurvivalOp
+  reducedTableauCore reducedTableauInit reducedTableau bnfReducedTableau
 
 end Papers.arxiv_2204_06736

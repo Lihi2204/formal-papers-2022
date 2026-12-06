@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Svyatoslav Gryaznov, Pavel Pudlák, Navid
-   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997,
+   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997v1,
    https://arxiv.org/abs/2201.10997, DOI: https://doi.org/10.4230/LIPIcs.CCC.2022.4. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,11 +23,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Formalization Notes Witnesses for Lemma `lem:full_bp`
+# Formalization Notes Witnesses for Lemma 15 (`mixedness.tex:485-497`)
 
-This module provides concrete witnesses documenting two boundary subtleties in Lemma `lem:full_bp`
-of Gryaznov, Pudlák, and Talebanfard, "Linear Branching Programs and Directional Affine Extractors"
-(`arXiv:2201.10997`):
+This module provides concrete witnesses documenting two boundary subtleties in Lemma 15
+(`mixedness.tex:485-497`) of Gryaznov, Pudlák, and Talebanfard, "Linear Branching Programs and
+Directional Affine Extractors" (`arXiv:2201.10997v1`):
 
 - `exists_stronglyReadOnce_n0_no_size_le_three_mul_zero`: for `n = 0`, `3 * n * s = 0` while every
   linear branching program has at least one vertex (`source`).
@@ -35,7 +35,7 @@ of Gryaznov, Pudlák, and Talebanfard, "Linear Branching Programs and Directiona
   `(Fin 8 → ZMod 2)` where no query `r ∈ pre 12` completing edge `10 → 12` preserves literal
   `pre v ⊓ (post v ⊔ span {r}) = ⊥` at both ancestors `4` and `7`, explaining why multipath
   completion preserves `IsEffectivelyStronglyReadOnce` (which suffices unconditionally for
-  Theorem `thm:avg_case_full`).
+  Theorem 16, `mixedness.tex:501-503`).
 -/
 
 public section
@@ -44,9 +44,9 @@ namespace Papers.arxiv_2201_10997
 
 section FullBPNotes
 
-/-- Boundary witness for Lemma `lem:full_bp`: when `n = 0`, `3 * n * s = 0`, whereas every linear
-branching program has at least one vertex (`source`). Thus the size bound `≤ 3 * n * s` requires
-`1 ≤ n` (while `≤ s + 2 * n * s` holds unconditionally). -/
+/-- Boundary witness for Lemma 15 (`mixedness.tex:485-497`): when `n = 0`, `3 * n * s = 0`, whereas
+every linear branching program has at least one vertex (`source`). Thus the size bound `≤ 3 * n * s`
+requires `1 ≤ n` (while `≤ s + 2 * n * s` holds unconditionally). -/
 theorem exists_stronglyReadOnce_n0_no_size_le_three_mul_zero :
     ∃ (P : LinearBP (Fin 0 → ZMod 2) (ZMod 2) Unit),
       P.IsStronglyReadOnce ∧
@@ -330,11 +330,11 @@ private theorem ceBP_isStronglyReadOnce : ceBP.IsStronglyReadOnce := by
     rw [maskVec_xor, maskVec_single, map_add, h1, add_zero] at h2
     exact h2
 
-/-- Counterexample witness for Lemma `lem:full_bp`'s multipath proof on strongly read-once BPs:
-there exists a strongly read-once linear BP `P` on `Fin 8 → ZMod 2` with an inner node `w`
-(`12`), a parent `u` (`10`) of `w`, and two ancestors `v₁` (`4`) and `v₂` (`7`) of `u` such that
-NO query `r ∈ P.pre w` making `(P.pre u ⊔ span {q_u}) ⊔ span {r} = P.pre w` can keep both
-`P.pre v₁ ⊓ (P.post v₁ ⊔ span {r}) = ⊥` and `P.pre v₂ ⊓ (P.post v₂ ⊔ span {r}) = ⊥`.
+/-- Counterexample witness for Lemma 15's (`mixedness.tex:485-497`) multipath proof on strongly
+read-once BPs: there exists a strongly read-once linear BP `P` on `Fin 8 → ZMod 2` with an inner
+node `w` (`12`), a parent `u` (`10`) of `w`, and two ancestors `v₁` (`4`) and `v₂` (`7`) of `u`
+such that NO query `r ∈ P.pre w` making `(P.pre u ⊔ span {q_u}) ⊔ span {r} = P.pre w` can keep
+both `P.pre v₁ ⊓ (P.post v₁ ⊔ span {r}) = ⊥` and `P.pre v₂ ⊓ (P.post v₂ ⊔ span {r}) = ⊥`.
 Hence edge-multipath completion preserves `IsEffectivelyStronglyReadOnce` (excluding ignored
 multipath queries from `post`) rather than literal `pre ⊓ post = ⊥`. -/
 theorem exists_stronglyReadOnce_no_literal_edgeMultipath :

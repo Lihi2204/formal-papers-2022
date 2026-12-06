@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Battarbee, Delaram Kahrobaei,
    Siamak F. Shahandashti, "Semidirect Product Key Exchange: the State of Play",
-   arXiv:2202.05178, https://arxiv.org/abs/2202.05178. Original paper copyright (c) 2022 the
+   arXiv:2202.05178v1, https://arxiv.org/abs/2202.05178v1. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,12 +27,12 @@ the main algebraic structures, protocols, and attacks formalized in `Papers.arxi
   SDPKE key agreement, telescoping equality, and MR decryption correctness.
 - `witness_conjugation_noncommuting`: non-commuting matrices `H, M ∈ M_2(ℤ_5)` with invertible
   `H`, witnessing `conjugation_sdpke_closed_form` and `dimension_attack_breaks_mr_gl`.
-- `witness_freeNilpotentPGroup`: concrete `FreeNilpotentPGroup 2 3 2` witness (order-`9`
-  element and characteristic-`3` representation dimension lower bound `4 ≤ d`).
+- `witness_freeNilpotentPGroup`: concrete `FreeNilpotentPGroup 2 3 2` witness (finite `3`-group,
+  order-`9` element, and characteristic-`3` representation dimension lower bound `4 ≤ d`).
 - `witness_tropical_adjoint`: nontrivial `2 × 2` tropical matrices witnessing tropical adjoint
   SDPKE agreement and Rudy-Monico monotonicity.
 - `witness_make_noninvertible`: non-commuting, non-invertible matrices `H₁, H₂ ∈ M_2(ℤ_5)`
-  witnessing MAKE key agreement and Cayley-Hamilton key recovery.
+  witnessing MAKE semidirect product exponentiation, key agreement, and Cayley-Hamilton recovery.
 - `witness_mobs_separating`: nontrivial `2 × 2` MOBS matrix over `3`-bit strings separating
   all bit positions under a `3`-cycle permutation, witnessing `mobsPermAut_orderOf`,
   `mobs_perm_recovery`, and `generalized_telescoping_attack`.
@@ -92,17 +92,21 @@ theorem witness_conjugation_noncommuting :
   decide
 
 /-- Concrete non-degenerate witness for `FreeNilpotentPGroup 2 3 2` (rank `2`, prime `p = 3`,
-nilpotency class `≤ 2`): nilpotent, contains an element of exact order `9`, and every faithful
-representation over `ZMod 3` has dimension `≥ 4`. -/
+nilpotency class `≤ 2`): finite nilpotent `3`-group containing an element of exact order `9`,
+and every faithful representation over `ZMod 3` has dimension `≥ 4`. -/
 theorem witness_freeNilpotentPGroup :
     have : Fact (Nat.Prime 3) := ⟨by decide⟩
-    Group.IsNilpotent (FreeNilpotentPGroup 2 3 2) ∧
+    Finite (FreeNilpotentPGroup 2 3 2) ∧
+      IsPGroup 3 (FreeNilpotentPGroup 2 3 2) ∧
+      Group.IsNilpotent (FreeNilpotentPGroup 2 3 2) ∧
       Group.nilpotencyClass (FreeNilpotentPGroup 2 3 2) ≤ 2 ∧
       (∃ x : FreeNilpotentPGroup 2 3 2, orderOf x = 9) ∧
       (∀ (d : ℕ) (ρ : FreeNilpotentPGroup 2 3 2 →* Matrix.GeneralLinearGroup (Fin d) (ZMod 3)),
         Function.Injective ρ → 4 ≤ d) := by
   have : Fact (Nat.Prime 3) := ⟨by decide⟩
-  refine ⟨freeNilpotentPGroup_isNilpotent 2 3 2,
+  refine ⟨freeNilpotentPGroup_finite 2 3 2 (by decide),
+    freeNilpotentPGroup_isPGroup 2 3 2,
+    freeNilpotentPGroup_isNilpotent 2 3 2,
     freeNilpotentPGroup_nilpotencyClass_le 2 3 2,
     ?_, fun d ρ hinj ↦ ?_⟩
   · simpa using freeNilpotentPGroup_exists_orderOf_sq (r := 2) (p := 3) (c := 2)
@@ -132,7 +136,8 @@ theorem witness_tropical_adjoint :
   simp [M, H] at hval
 
 /-- Concrete non-degenerate MAKE witness over `M_2(ℤ_5)` (`main.tex:112`, `159`) with
-non-invertible, non-commuting `H₁, H₂` and exact Cayley-Hamilton key recovery. -/
+non-invertible, non-commuting `H₁, H₂`, exact semidirect product exponentiation, and
+Cayley-Hamilton key recovery. -/
 theorem witness_make_noninvertible :
     let H₁ : Matrix (Fin 2) (Fin 2) (ZMod 5) :=
       Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then 2 else if i = 0 ∧ j = 1 then 1 else 0
@@ -140,14 +145,18 @@ theorem witness_make_noninvertible :
       Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then 3 else if i = 1 ∧ j = 0 then 1 else 0
     let M : Matrix (Fin 2) (Fin 2) (ZMod 5) :=
       Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 1 else if i = 1 ∧ j = 0 then 2 else 0
+    let x : RightSemidirectProduct (makeRightAction H₁ H₂) :=
+      ⟨Multiplicative.ofAdd M, ⟨(H₁, H₂), Submonoid.mem_powers (H₁, H₂)⟩⟩
     ¬ IsUnit H₁ ∧ ¬ IsUnit H₂ ∧ H₁ * H₂ ≠ H₂ * H₁ ∧
+      (Multiplicative.toAdd (semigroupPow x 2).left = makeExchangeValue H₁ H₂ M 3 ∧
+        (semigroupPow x 2).right.val = (H₁ ^ 3, H₂ ^ 3)) ∧
       ∃ t : Fin 2 × Fin 2 → ZMod 5,
         makeL H₁ H₂ M *ᵥ t =
           makeVec (H₁ * makeExchangeValue H₁ H₂ M 3 * H₂ + M - makeExchangeValue H₁ H₂ M 3) ∧
         makeUnvec (makeL H₁ H₂ (makeExchangeValue H₁ H₂ M 2) *ᵥ t) +
             makeExchangeValue H₁ H₂ M 3 =
           H₁ ^ 3 * makeExchangeValue H₁ H₂ M 2 * H₂ ^ 3 + makeExchangeValue H₁ H₂ M 3 := by
-  intro H₁ H₂ M
+  intro H₁ H₂ M x
   have hnu1 : ¬ IsUnit H₁ := by
     intro hu
     rcases hu with ⟨u, hu⟩
@@ -173,7 +182,8 @@ theorem witness_make_noninvertible :
   have hts : makeL H₁ H₂ M *ᵥ s =
       makeVec (H₁ * makeExchangeValue H₁ H₂ M 3 * H₂ + M - makeExchangeValue H₁ H₂ M 3) := by
     rw [← make_recover_conjugate H₁ H₂ M 3, hs M]
-  exact ⟨hnu1, hnu2, hnc, s, hts, (make_key_recovery H₁ H₂ M 3 2 s hts).2⟩
+  exact ⟨hnu1, hnu2, hnc, make_semidirect_pow H₁ H₂ M 2, s, hts,
+    (make_key_recovery H₁ H₂ M 3 2 s hts).2⟩
 
 /-- Concrete non-degenerate MOBS witness (`main.tex:118`, `178-179`): a `2 × 2` matrix over
 `3`-bit strings separating all `3` bit positions, with `3`-cycle permutation `finRotate 3`,

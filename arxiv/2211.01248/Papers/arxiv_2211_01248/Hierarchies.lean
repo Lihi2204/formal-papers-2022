@@ -53,15 +53,12 @@ under standard Lean axioms.
 ## Source correspondence
 
 - `prelim.tex` lines 17–23 (`arXiv:2211.01248v1`): additive characters and word indicators.
-- `kraw_completeness.tex` Figures `\label{lp:unsym_klp}`, equation `\eqref{eq:aCcalt}`, and
-  lines 50–76: unsymmetrized
+- `kraw_completeness.tex` Figure 3, Equation (1), and lines 50–76: unsymmetrized
   and pseudoprobability formulations of
   $\mathrm{KrawtchoukLP}^{\mathbb{F}_q}_{\mathrm{Lin}}(n,d,\ell)$, true solutions, and
   $\mathrm{GL}_\ell(\mathbb{F}_q)$-invariance.
-- `partial_completeness.tex` Figures `\label{program:partial_kt}`,
-  `\label{fig:pseudoprobabilities_partial_orig}`
-  and lines 6–23, 212–255: partial Fourier basis, subset spans, and unsymmetrized and
-  pseudoprobability formulations of
+- `partial_completeness.tex` Figures 6 and 9 and lines 6–23, 212–255: partial Fourier basis,
+  subset spans, and unsymmetrized and pseudoprobability formulations of
   $\mathrm{PartialKrawtchoukLP}^{\mathbb{F}_q}_{\mathrm{Lin}}(n,d,\ell)$ and
   $\mathrm{FullKrawtchoukLP}^{\mathbb{F}_q}_{\mathrm{Lin}}(n,d,\ell)$.
 

@@ -29,7 +29,7 @@ Foundational quantum-state, reduced-density-matrix, and spin-chain Hamiltonian c
 Section 4.1 of Dong, Le, Zhang, Tao, Wang, Han, and Guo,
 *Generalization to the Natural Gradient Descent* (`arXiv:2210.02764`):
 
-1. **Pure Quantum States & Two-Site Reduced Density Matrices** (, Eq. (299)):
+1. **Pure Quantum States & Two-Site Reduced Density Matrices** (Section 4.1, Eq. (17)):
    `SpinConfig L`, `replaceTwoSites`, `stateNormSq` ($Z^2 = \sum_s W_s^2$),
    `reducedDensityMatrix` ($D_{i, i+1}$), symmetry (`reducedDensityMatrix_isSymm`), Gram
    quadratic-form identity (`dotProduct_mulVec_reducedDensityMatrix`), positive semidefiniteness
@@ -41,7 +41,7 @@ Section 4.1 of Dong, Le, Zhang, Tao, Wang, Han, and Guo,
    `unnormReducedDensityMatrix_eq_partialTraceLeft`,
    `reducedDensityMatrix_eq_partialTraceLeft`,
    `partialTraceRight_reducedDensityMatrix_eq_marginal`, and `reducedDensityMatrix_smul`.
-3. **1D Antiferromagnetic Heisenberg Chain** (`NG.tex` lines 285–290):
+3. **1D Antiferromagnetic Heisenberg Chain** (`NG.tex:285-290`, Eq. (15)):
    `pureSpinChainState`, `norm_sq_pureSpinChainState`, `heisenbergBondOp`, `heisenbergChainOp`,
    Hermiticity (`isSelfAdjoint_heisenbergChainOp`), reality in the computational basis
    (`matrixElem_heisenbergChainOp_im_eq_zero`), quadratic-form expectation value
@@ -52,7 +52,7 @@ Section 4.1 of Dong, Le, Zhang, Tao, Wang, Han, and Guo,
    `exists_real_eigenvector_of_heisenbergChainOp`, `exists_real_rayleigh_le_heisenbergChainOp`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,19 +73,22 @@ private lemma sum_swap_univ_left {α β : Type*} [Fintype α] (t : Finset β) (f
 section ReducedDensityMatrix
 
 /-- Computational-basis spin configuration $s = (s_1, \dots, s_L) \in \{0, 1\}^L$. -/
+@[nolint defsWithUnderscore]
 abbrev SpinConfig (L : ℕ) : Type := Fin L → Fin 2
 
 /-- Cardinality of `SpinConfig L` is $2^L$. -/
 theorem card_spinConfig (L : ℕ) : Fintype.card (SpinConfig L) = 2 ^ L := by simp
 
 /-- Configuration $\tilde{s}$ replacing spins at adjacent sites `i` and `i + 1` with `a, b`. -/
+@[nolint defsWithUnderscore]
 def replaceTwoSites {L : ℕ} (s : SpinConfig L) (i : ℕ) (a b : Fin 2) : SpinConfig L :=
   fun k ↦ if k.1 = i then a else if k.1 = i + 1 then b else s k
 
 /-- Definitional unfolding of `replaceTwoSites`. -/
 theorem replaceTwoSites_def {L : ℕ} (s : SpinConfig L) (i : ℕ) (a b : Fin 2) :
     replaceTwoSites s i a b =
-      fun k ↦ if k.1 = i then a else if k.1 = i + 1 then b else s k := rfl
+      fun k ↦ if k.1 = i then a else if k.1 = i + 1 then b else s k := by
+  funext k; rw [replaceTwoSites]
 
 /-- Evaluation of `replaceTwoSites s i a b` at site `i`. -/
 @[simp] theorem replaceTwoSites_apply_left {L : ℕ} (s : SpinConfig L) (i : ℕ) (hi : i < L)
@@ -121,11 +124,12 @@ theorem replaceTwoSites_self {L : ℕ} (s : SpinConfig L) (i : ℕ) (hi : i + 1 
     · exact replaceTwoSites_apply_of_ne s i _ _ hk0 hk1
 
 /-- Squared norm $Z^2 = \sum_s W_s^2$ of an unnormalized real pure quantum state `W`. -/
+@[nolint defsWithUnderscore]
 def stateNormSq {L : ℕ} (W : SpinConfig L → ℝ) : ℝ := ∑ s : SpinConfig L, (W s) ^ 2
 
 /-- Definitional unfolding of `stateNormSq`. -/
 theorem stateNormSq_def {L : ℕ} (W : SpinConfig L → ℝ) :
-    stateNormSq W = ∑ s : SpinConfig L, (W s) ^ 2 := rfl
+    stateNormSq W = ∑ s : SpinConfig L, (W s) ^ 2 := by rw [stateNormSq]
 
 /-- `stateNormSq W` is always nonnegative. -/
 theorem stateNormSq_nonneg {L : ℕ} (W : SpinConfig L → ℝ) : 0 ≤ stateNormSq W :=
@@ -141,6 +145,7 @@ theorem stateNormSq_pos_iff {L : ℕ} (W : SpinConfig L → ℝ) : 0 < stateNorm
   rw [lt_iff_le_and_ne, ne_comm]; simp [stateNormSq_eq_zero_iff, stateNormSq_nonneg]
 
 /-- Unnormalized two-site reduced density matrix numerator for adjacent sites `(i, i + 1)`. -/
+@[nolint defsWithUnderscore]
 def unnormReducedDensityMatrix {L : ℕ} (W : SpinConfig L → ℝ) (i : ℕ) (hi : i + 1 < L) :
     Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ :=
   Matrix.of fun p q ↦ ∑ s : SpinConfig L,
@@ -151,9 +156,11 @@ def unnormReducedDensityMatrix {L : ℕ} (W : SpinConfig L → ℝ) (i : ℕ) (h
 @[simp, grind =] theorem unnormReducedDensityMatrix_apply {L : ℕ} (W : SpinConfig L → ℝ)
     (i : ℕ) (hi : i + 1 < L) (p q : Fin 2 × Fin 2) :
     unnormReducedDensityMatrix W i hi p q = ∑ s : SpinConfig L, if s ⟨i, by omega⟩ = p.1 ∧
-      s ⟨i + 1, hi⟩ = p.2 then W s * W (replaceTwoSites s i q.1 q.2) else 0 := rfl
+      s ⟨i + 1, hi⟩ = p.2 then W s * W (replaceTwoSites s i q.1 q.2) else 0 := by
+  rw [unnormReducedDensityMatrix]; rfl
 
 /-- Two-site reduced density matrix $D_{i, i+1}$ for adjacent sites `i` and `i + 1`. -/
+@[nolint defsWithUnderscore]
 def reducedDensityMatrix {L : ℕ} (W : SpinConfig L → ℝ) (i : ℕ) (hi : i + 1 < L) :
     Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ :=
   Matrix.of fun p q ↦ (∑ s : SpinConfig L,
@@ -164,23 +171,26 @@ def reducedDensityMatrix {L : ℕ} (W : SpinConfig L → ℝ) (i : ℕ) (hi : i 
 theorem reducedDensityMatrix_def {L : ℕ} (W : SpinConfig L → ℝ) (i : ℕ) (hi : i + 1 < L) :
     reducedDensityMatrix W i hi = Matrix.of fun p q ↦ (∑ s : SpinConfig L,
       if s ⟨i, by omega⟩ = p.1 ∧ s ⟨i + 1, hi⟩ = p.2 then
-        W s * W (replaceTwoSites s i q.1 q.2) else 0) / stateNormSq W := rfl
+        W s * W (replaceTwoSites s i q.1 q.2) else 0) / stateNormSq W := by
+  rw [reducedDensityMatrix]
 
 /-- Entrywise coordinate formula for `reducedDensityMatrix`. -/
 @[simp, grind =] theorem reducedDensityMatrix_apply {L : ℕ} (W : SpinConfig L → ℝ) (i : ℕ)
     (hi : i + 1 < L) (p q : Fin 2 × Fin 2) :
     reducedDensityMatrix W i hi p q = (∑ s : SpinConfig L, if s ⟨i, by omega⟩ = p.1 ∧
       s ⟨i + 1, hi⟩ = p.2 then W s * W (replaceTwoSites s i q.1 q.2) else 0) /
-      stateNormSq W := rfl
+      stateNormSq W := by rw [reducedDensityMatrix_def]; rfl
 
 /-- Environment configurations obtained by fixing sites `i` and `i + 1` to `0`. -/
+@[nolint defsWithUnderscore]
 def twoSiteEnvFinset (L i : ℕ) (hi : i + 1 < L) : Finset (SpinConfig L) :=
   Finset.univ.filter fun u ↦ u ⟨i, by omega⟩ = 0 ∧ u ⟨i + 1, hi⟩ = 0
 
 /-- Definitional unfolding of `twoSiteEnvFinset`. -/
 theorem twoSiteEnvFinset_def (L i : ℕ) (hi : i + 1 < L) :
     twoSiteEnvFinset L i hi =
-      Finset.univ.filter fun u ↦ u ⟨i, by omega⟩ = 0 ∧ u ⟨i + 1, hi⟩ = 0 := rfl
+      Finset.univ.filter fun u ↦ u ⟨i, by omega⟩ = 0 ∧ u ⟨i + 1, hi⟩ = 0 := by
+  rw [twoSiteEnvFinset]
 
 /-- Membership characterization for `twoSiteEnvFinset`. -/
 @[simp] theorem mem_twoSiteEnvFinset {L i : ℕ} {hi : i + 1 < L} {u : SpinConfig L} :
@@ -309,13 +319,15 @@ end ReducedDensityMatrix
 section DensityMatrixAndPartialTrace
 
 /-- Normalized pure-state density matrix $\rho_W = Z^{-2} |W\rangle\langle W|$ on `SpinConfig L`. -/
+@[nolint defsWithUnderscore]
 def pureStateDensityMatrix {L : ℕ} (W : SpinConfig L → ℝ) :
     Matrix (SpinConfig L) (SpinConfig L) ℝ :=
   (stateNormSq W)⁻¹ • Matrix.pureVecDensity W
 
 /-- Definitional unfolding of `pureStateDensityMatrix`. -/
 theorem pureStateDensityMatrix_def {L : ℕ} (W : SpinConfig L → ℝ) :
-    pureStateDensityMatrix W = (stateNormSq W)⁻¹ • Matrix.pureVecDensity W := rfl
+    pureStateDensityMatrix W = (stateNormSq W)⁻¹ • Matrix.pureVecDensity W := by
+  rw [pureStateDensityMatrix]
 
 /-- Entrywise coordinate formula for `pureStateDensityMatrix`. -/
 @[simp, grind =] theorem pureStateDensityMatrix_apply {L : ℕ} (W : SpinConfig L → ℝ)
@@ -341,6 +353,7 @@ theorem reducedDensityMatrix_isDensityMatrix {L : ℕ} {W : SpinConfig L → ℝ
 
 /-- Equivalence splitting `SpinConfig L` into environment spins outside `{i, i + 1}` and
 `(s i, s (i + 1))`. -/
+@[nolint defsWithUnderscore]
 def twoSiteEnvEquiv (L i : ℕ) (hi : i + 1 < L) :
     SpinConfig L ≃ ({k : Fin L // k.1 ≠ i ∧ k.1 ≠ i + 1} → Fin 2) × (Fin 2 × Fin 2) where
   toFun s := (fun k ↦ s k.1, (s ⟨i, by omega⟩, s ⟨i + 1, hi⟩))
@@ -469,17 +482,18 @@ end DensityMatrixAndPartialTrace
 section HeisenbergChain
 
 /-- Embedding of `W : SpinConfig L → ℝ` into `QuantumInformation.SpinChainSpace L 2`. -/
+@[nolint defsWithUnderscore]
 def pureSpinChainState {L : ℕ} (W : SpinConfig L → ℝ) : QuantumInformation.SpinChainSpace L 2 :=
   WithLp.toLp 2 (fun s ↦ (W s : ℂ))
 
 /-- Definitional unfolding of `pureSpinChainState`. -/
 theorem pureSpinChainState_def {L : ℕ} (W : SpinConfig L → ℝ) :
-    pureSpinChainState W = WithLp.toLp 2 (fun s ↦ (W s : ℂ)) := rfl
+    pureSpinChainState W = WithLp.toLp 2 (fun s ↦ (W s : ℂ)) := by rw [pureSpinChainState]
 
 /-- Coordinate evaluation of `pureSpinChainState`. -/
 @[simp, grind =] theorem pureSpinChainState_apply {L : ℕ} (W : SpinConfig L → ℝ)
     (s : SpinConfig L) :
-    (pureSpinChainState W).ofLp s = (W s : ℂ) := rfl
+    (pureSpinChainState W).ofLp s = (W s : ℂ) := by rw [pureSpinChainState_def]
 
 /-- Squared Hilbert norm of `pureSpinChainState W` equals `stateNormSq W`. -/
 theorem norm_sq_pureSpinChainState {L : ℕ} (W : SpinConfig L → ℝ) :
@@ -515,30 +529,35 @@ private lemma localOpOfMatrix_one : localOpOfMatrix (1 : Matrix (Fin 2) (Fin 2) 
 
 /-- Single-site Pauli-$X$ operator on `SpinChainSpace L 2` via `pauliXMat` and
 `Matrix.toEuclideanLin`. -/
+@[nolint defsWithUnderscore]
 def heisenbergSiteX {L : ℕ} (i : Fin L) : QuantumInformation.SpinChainOp L 2 :=
   QuantumInformation.embedSiteOp i
     (Matrix.toEuclideanLin (QuantumInformation.pauliXMat.map Complex.ofReal)).toContinuousLinearMap
 
 /-- Single-site Pauli-$Y$ operator on `SpinChainSpace L 2` via `pauliYMat` and
 `Matrix.toEuclideanLin`. -/
+@[nolint defsWithUnderscore]
 def heisenbergSiteY {L : ℕ} (i : Fin L) : QuantumInformation.SpinChainOp L 2 :=
   QuantumInformation.embedSiteOp i
     (Matrix.toEuclideanLin QuantumInformation.pauliYMat).toContinuousLinearMap
 
 /-- Single-site Pauli-$Z$ operator on `SpinChainSpace L 2` via `pauliZMat` and
 `Matrix.toEuclideanLin`. -/
+@[nolint defsWithUnderscore]
 def heisenbergSiteZ {L : ℕ} (i : Fin L) : QuantumInformation.SpinChainOp L 2 :=
   QuantumInformation.embedSiteOp i
     (Matrix.toEuclideanLin (QuantumInformation.pauliZMat.map Complex.ofReal)).toContinuousLinearMap
 
 /-- Nearest-neighbor two-site antiferromagnetic Heisenberg bond interaction
 $\sigma_i^x \sigma_{i+1}^x + \sigma_i^y \sigma_{i+1}^y + \sigma_i^z \sigma_{i+1}^z$. -/
+@[nolint defsWithUnderscore]
 def heisenbergBondOp (L i : ℕ) (hi : i + 1 < L) : QuantumInformation.SpinChainOp L 2 :=
   heisenbergSiteX ⟨i, by omega⟩ * heisenbergSiteX ⟨i + 1, hi⟩ +
     heisenbergSiteY ⟨i, by omega⟩ * heisenbergSiteY ⟨i + 1, hi⟩ +
     heisenbergSiteZ ⟨i, by omega⟩ * heisenbergSiteZ ⟨i + 1, hi⟩
 
-/-- Total 1D open-boundary antiferromagnetic Heisenberg chain Hamiltonian (`NG.tex` Eq. (287)). -/
+/-- Total 1D open-boundary antiferromagnetic Heisenberg chain Hamiltonian (`NG.tex` Eq. (15)). -/
+@[nolint defsWithUnderscore]
 def heisenbergChainOp (L : ℕ) : QuantumInformation.SpinChainOp L 2 :=
   ∑ i : Fin L, if hi : i.1 + 1 < L then heisenbergBondOp L i.1 hi else 0
 
@@ -679,6 +698,7 @@ theorem expectationValue_heisenbergChainOp_pureSpinChainState {L : ℕ} (W : Spi
 
 /-- Unnormalized two-qubit singlet amplitude $W_{\mathrm{singlet}}(0,1) = 1,
 W_{\mathrm{singlet}}(1,0) = -1$. -/
+@[nolint defsWithUnderscore]
 def singletState2 (s : SpinConfig 2) : ℝ :=
   if s 0 = 0 ∧ s 1 = 1 then 1 else if s 0 = 1 ∧ s 1 = 0 then -1 else 0
 
@@ -759,7 +779,7 @@ private lemma embedLocal_sq_eq_one {L : ℕ} (i : Fin L) {M : Matrix (Fin 2) (Fi
     localOpOfMatrix_one, QuantumInformation.embedSiteOp_one]
 
 /-- The literal on-site sum $\sum_{i=0}^{L-1} ((\sigma_i^x)^2 + (\sigma_i^y)^2 + (\sigma_i^z)^2)$
-in `NG.tex` Eq. (287) equals $(3 L) \cdot I$, confirming the missing $i + 1$ subscript on the
+in `NG.tex` Eq. (15) equals $(3 L) \cdot I$, confirming the missing $i + 1$ subscript on the
 second factor. -/
 theorem literalOnSiteHeisenberg_eq_smul_one (L : ℕ) :
     (∑ i : Fin L, (heisenbergSiteX i ^ 2 + heisenbergSiteY i ^ 2 + heisenbergSiteZ i ^ 2)) =

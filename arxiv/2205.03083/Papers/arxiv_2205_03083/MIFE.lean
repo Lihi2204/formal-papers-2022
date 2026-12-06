@@ -32,13 +32,13 @@ Analytics* (`arXiv:2205.03083`, `main.tex`).
 * `Papers.arxiv_2205_03083.SymmetricMIFE`: Definition 1 (`main.tex:314-323`), symmetric-key
   multi-input functional encryption for `n`-ary integer functions `Fin n → ℤ → ℤ`.
 * `Papers.arxiv_2205_03083.mifeL1Enc`, `mifeL1KeyGen`, `mifeL1Dec`, `mifeL1`: Figure 1
-  (`main.tex:327-353`, ), the symmetric MIFE scheme for coordinate sums /
+  (`main.tex:327-353`), the symmetric MIFE scheme for coordinate sums /
   `ℓ₁` norms on nonnegative vectors.
 * `Papers.arxiv_2205_03083.mifeLinearKeyGen`, `mifeLinearDec`, `mifeLinear`: weighted linear
   combination extension used by the Master Authority in `PSFE.Read` (`main.tex:503`).
 * `Papers.arxiv_2205_03083.CellValue`, `EncryptedCell`, `Dataset`, `EncryptedDataset`,
   `MAKeyTables`, `encryptDataset`: structured datasets (Section 2, `main.tex:235-273`) and
-  Algorithm 1 (`main.tex:446-476`, ).
+  Algorithm 1 (`main.tex:446-476`).
 
 ## Main results
 
@@ -115,7 +115,7 @@ def mifeL1KeyGen {n : ℕ} (K : Fin n → ℤ) : ℤ :=
 def mifeL1Dec {n : ℕ} (sk : ℤ) (ct : Fin n → ℤ) : ℤ :=
   (∑ i : Fin n, ct i) - sk
 
-/-- The `MIFE_{ℓ₁}` scheme of Figure 1 (`main.tex:327-353`, ), parameterized by
+/-- The `MIFE_{ℓ₁}` scheme of Figure 1 (`main.tex:327-353`), parameterized by
 a key-sampling distribution `setup : ℕ → PMF (Fin n → ℤ)`. -/
 @[expose, simps]
 def mifeL1 {n : ℕ} (setup : ℕ → PMF (Fin n → ℤ)) : SymmetricMIFE n Unit ℤ ℤ where
@@ -268,7 +268,7 @@ structure MAKeyTables : Type where
   keyIndexMap : List (ℤ × List Bool)
   deriving DecidableEq
 
-/-- Output of Algorithm 1 (, `main.tex:446-476`): the encrypted
+/-- Output of Algorithm 1 (`main.tex:446-476`): the encrypted
 dataset `EDS` outsourced to the CSP and the tables `(L_{MA_s}, L_{MA_k})` outsourced to MA. -/
 @[ext]
 structure DatasetEncryptionOutput (r c : ℕ) : Type where
@@ -307,7 +307,7 @@ def buildKeyIndexList {r c : ℕ} (H : List Bool → List Bool) (encKey : ℤ �
       | .ordinal _ => none
       | .numerical _ => some (keys i j, H (encKey (keys i j)))
 
-/-- Algorithm 1 (`Dataset Encryption`, , `main.tex:446-476`):
+/-- Algorithm 1 (`Dataset Encryption`, `main.tex:446-476`):
 given a plaintext dataset `ds`, cryptographic hash `H`, deterministic salt concatenation and
 key encoding maps, salts `salts`, and MIFE keys `keys`, produces the encrypted dataset `EDS`
 and the Master Authority tables `L_{MA_s}` and `L_{MA_k}`. -/
@@ -474,5 +474,17 @@ theorem table1_mifeL1_witness :
         (∑ i ∈ ({1, 2} : Finset (Fin 4)), K i) = 99 ∧
       ([false, true], [true, false, true]) ∈ out.maTables.saltedHashes := by
   decide
+
+attribute [nolint defsWithUnderscore]
+  SymmetricMIFE.eval SymmetricMIFE.setup SymmetricMIFE.enc SymmetricMIFE.keyGen SymmetricMIFE.dec
+  SymmetricMIFE.Correct SymmetricMIFE.UniversalCorrect
+  mifeL1Enc mifeL1KeyGen mifeL1Dec mifeL1 mifeLinearKeyGen mifeLinearDec mifeLinear
+  instDecidableEqCellValue instDecidableEqCellValue.decEq
+  instDecidableEqEncryptedCell instDecidableEqEncryptedCell.decEq
+  EncryptedCell.ciphertextOrZero EncryptedCell.keyIndexOrEmpty Dataset EncryptedDataset
+  MAKeyTables.saltedHashes MAKeyTables.keyIndexMap
+  instDecidableEqMAKeyTables instDecidableEqMAKeyTables.decEq
+  DatasetEncryptionOutput.eds DatasetEncryptionOutput.maTables
+  encryptCell buildSaltedHashList buildKeyIndexList encryptDataset table1Ages table1Dataset
 
 end Papers.arxiv_2205_03083

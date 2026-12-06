@@ -49,9 +49,8 @@ three-variable ethnogenesis models of Piunovskiy and Vasiev (`arXiv:2201.12873v1
 
 ## Formalization notes
 
-See `Papers/arxiv_2201_12873/README.md` (`## Formalization Notes`) for compiled
-typographical discrepancies in `arXiv:2201.12873v1` (notably `v_3(0) = z(0)` instead of
-`v_3(0) = \ln z(0)` on line 261).
+See `README.md` (`## Formalization Notes`) for compiled typographical discrepancies in
+`arXiv:2201.12873v1` (notably `v_3(0) = z(0)` instead of `v_3(0) = \ln z(0)` on line 261).
 -/
 
 public section

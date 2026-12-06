@@ -31,21 +31,22 @@ S.-H. Kye):
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.09324».exists_basis_fin1_paulsenShultzM_eq_adMap_not_ketBra`,
-  `Papers.«arxiv-2206.09324».exists_basis_fin2_paulsenShultzM_eq_adMap_not_ketBra`,
-  `Papers.«arxiv-2206.09324».not_forall_paulsenShultz_basis_ketBra_fin2`,
-  `Papers.«arxiv-2206.09324».exists_basis_fin2_paulsenShultzM_eq_adMap_isUnit_entry`,
-  `Papers.«arxiv-2206.09324».exists_basis_fin2_isCompletelyPositive_paulsenShultzC_not_ketBra`:
+- `Papers.arxiv_2206_09324.exists_basis_fin1_paulsenShultzM_eq_adMap_not_ketBra`,
+  `Papers.arxiv_2206_09324.exists_basis_fin2_paulsenShultzM_eq_adMap_not_ketBra`,
+  `Papers.arxiv_2206_09324.not_forall_paulsenShultz_basis_ketBra_fin2`,
+  `Papers.arxiv_2206_09324.not_forall_paulsenShultz_basis_tfae_fin2`,
+  `Papers.arxiv_2206_09324.exists_basis_fin2_paulsenShultzM_eq_adMap_isUnit_entry`,
+  `Papers.arxiv_2206_09324.exists_basis_fin2_isCompletelyPositive_paulsenShultzC_not_ketBra`:
   counterexamples for the pointwise ket-bra basis condition and non-redundancy of the repaired
   hypotheses.
-- `Papers.«arxiv-2206.09324».upperTriangularWitness`,
-  `Papers.«arxiv-2206.09324».upperTriangularWitness_def`,
-  `Papers.«arxiv-2206.09324».upperTriangularWitness_apply`,
-  `Papers.«arxiv-2206.09324».isUnit_upperTriangularWitness`,
-  `Papers.«arxiv-2206.09324».upperTriangularWitness_mul_stdBasis_ne_comm`,
-  `Papers.«arxiv-2206.09324».star_upperTriangularWitness_mul_self_ne_one`,
-  `Papers.«arxiv-2206.09324».choi_correspondence_nonvacuity_fin2`,
-  `Papers.«arxiv-2206.09324».not_satisfiesChoiCorrespondence_adMap_stdBasis_fin2`: non-abelian
+- `Papers.arxiv_2206_09324.upperTriangularWitness`,
+  `Papers.arxiv_2206_09324.upperTriangularWitness_def`,
+  `Papers.arxiv_2206_09324.upperTriangularWitness_apply`,
+  `Papers.arxiv_2206_09324.isUnit_upperTriangularWitness`,
+  `Papers.arxiv_2206_09324.upperTriangularWitness_mul_stdBasis_ne_comm`,
+  `Papers.arxiv_2206_09324.star_upperTriangularWitness_mul_self_ne_one`,
+  `Papers.arxiv_2206_09324.choi_correspondence_nonvacuity_fin2`,
+  `Papers.arxiv_2206_09324.not_satisfiesChoiCorrespondence_adMap_stdBasis_fin2`: non-abelian
   $M_2(\mathbb{C})$ joint non-vacuity and singularity witnesses.
 
 ## Source correspondence
@@ -179,6 +180,21 @@ theorem not_forall_paulsenShultz_basis_ketBra_fin2 :
   intro hall
   obtain ⟨B, hchoi, _, hnot⟩ := exists_basis_fin2_paulsenShultzM_eq_adMap_not_ketBra
   exact hnot (hall B hchoi)
+
+/-- Direct refutation on $M_2(\mathbb{C})$ of the full four-way equivalence claimed in Theorem 2
+(`main.tex`, lines 329–342). -/
+theorem not_forall_paulsenShultz_basis_tfae_fin2 :
+    ¬ ∀ B : Module.Basis (Fin 2 × Fin 2) ℂ (CStarMatrix (Fin 2) (Fin 2) ℂ),
+      List.TFAE
+        [ ∀ (m : ℕ) [NeZero m]
+              (φ : CStarMatrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] CStarMatrix (Fin m) (Fin m) ℂ),
+            IsCompletelyPositive φ ↔ 0 ≤ basisChoi B φ,
+          ∃ s : CStarMatrix (Fin 2) (Fin 2) ℂ, IsUnit s ∧ paulsenShultzM B = adMap s,
+          ∃ s : CStarMatrix (Fin 2) (Fin 2) ℂ, paulsenShultzM B = adMap s,
+          ∃ ζ : Module.Basis (Fin 2) ℂ (Fin 2 → ℂ),
+            ∀ i j : Fin 2, B (i, j) = ketBra (ζ i) (ζ j) ] := by
+  intro hall
+  exact not_forall_paulsenShultz_basis_ketBra_fin2 fun B hchoi ↦ ((hall B).out 1 4).mp hchoi
 
 /-- Orthogonal-rotation counterexample on $M_2(\mathbb{C})$: rotating $E_{00}$ and $E_{11}$ by
 $(3/5, 4/5)$ while fixing $E_{01}$ and $E_{10}$ yields a $\mathbb{C}$-basis $\mathcal{B}$ of
@@ -339,6 +355,7 @@ section NonVacuityWitnesses
 
 /-- Non-unitary upper-triangular invertible matrix
 $\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix} \in M_2(\mathbb{C})$. -/
+@[nolint defsWithUnderscore]
 def upperTriangularWitness : CStarMatrix (Fin 2) (Fin 2) ℂ :=
   stdBasis 0 0 + stdBasis 0 1 + (2 : ℂ) • stdBasis 1 1
 

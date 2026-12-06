@@ -64,7 +64,7 @@ $d = 1, 2, 3, 4$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_00408
 

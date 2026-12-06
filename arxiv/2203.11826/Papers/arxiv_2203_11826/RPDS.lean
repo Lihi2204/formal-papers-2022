@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiaki Takata, Ryoma Senda, Hiroyuki
    Seki, "Reduction of Register Pushdown Systems with Freshness Property to Pushdown Systems in
-   LTL Model Checking", arXiv:2203.11826, https://arxiv.org/abs/2203.11826, DOI:
+   LTL Model Checking", arXiv:2203.11826v1, https://arxiv.org/abs/2203.11826, DOI:
    https://doi.org/10.1587/transinf.2022EDL8030. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ public import Papers.arxiv_2203_11826.RegEquiv
 # Register Pushdown Systems, Register Automata, and the Freshness Property
 
 Formalization of Sections 3, 4 (Definitions 4–8), and 5 (*Freshness property*) of Takata, Senda,
-and Seki (`arXiv:2203.11826`, `main.tex:552-793, 880-987`).
+and Seki (`arXiv:2203.11826v1`, `main.tex:552-793, 880-987`).
 
 ## Main definitions
 
@@ -171,7 +171,7 @@ def baseRPDS (A : RA k Q) : RPDS k Q where
 
 theorem mem_baseRPDS_rules_iff (A : RA k Q) (r : RPDSRule k Q) :
     r ∈ A.baseRPDS.rules ↔ r.cmd = .pop ∧ ⟨r.src, r.guard, r.dst⟩ ∈ A.rules :=
-  Iff.rfl
+  by rfl
 
 /-- One-step general transition relation `⊢_A` of a `k`-RA (`main.tex:661-663`). -/
 abbrev Step (A : RA k Q) : RPDSConfig k Q D → RPDSConfig k Q D → Prop :=
@@ -203,7 +203,7 @@ def Accepting (A : RA k Q) (c : RPDSConfig k Q D) : Prop :=
 theorem accepting_iff (A : RA k Q) (c : RPDSConfig k Q D) :
     A.Accepting c ↔
       c.stack = [] ∧ ∃ ψ : RegAssignRel k, (c.state, ψ) ∈ A.accept ∧ ψ.Satisfies c.assign :=
-  Iff.rfl
+  by rfl
 
 /-- Language `L(A) ⊆ ID_A` of a general `k`-RA (Definition 5, `main.tex:668-675`). -/
 def language (A : RA k Q) : Set (RPDSConfig k Q D) :=
@@ -211,7 +211,7 @@ def language (A : RA k Q) : Set (RPDSConfig k Q D) :=
 
 theorem mem_language_iff (A : RA k Q) (c : RPDSConfig k Q D) :
     c ∈ A.language ↔ c.state ∈ A.init ∧ ∃ c', A.Steps c c' ∧ A.Accepting c' :=
-  Iff.rfl
+  by rfl
 
 end RA
 
@@ -231,7 +231,7 @@ theorem isRegular_iff {k : ℕ} {P D : Type*} (C : Set (RPDSConfig k P D)) :
         A.init = Set.range Sum.inl ∧
         ∀ p θ w, (⟨p, θ, w⟩ : RPDSConfig k P D) ∈ C ↔
           (⟨Sum.inl p, θ, w⟩ : RPDSConfig k (P ⊕ QExt) D) ∈ A.language :=
-  Iff.rfl
+  by rfl
 
 /-- Regularity of a valuation `Λ : ID_P → 2^At` for a general `k`-RPDS
 (Definition 8, `main.tex:777-781`). -/
@@ -241,7 +241,7 @@ def IsRegularValuation {k : ℕ} {P D At : Type*} (Λ : RPDSConfig k P D → Set
 /-- Characterization of `RPDS.IsRegularValuation`. -/
 theorem isRegularValuation_iff {k : ℕ} {P D At : Type*} (Λ : RPDSConfig k P D → Set At) :
     IsRegularValuation Λ ↔ ∀ a : At, RPDS.IsRegular { c : RPDSConfig k P D | a ∈ Λ c } :=
-  Iff.rfl
+  by rfl
 
 end RPDS
 
@@ -312,6 +312,7 @@ abbrev FreshSteps (M : RPDS k P) :
 /-- No fresh RPDS transition is enabled when the stack is empty (`main.tex:1438`). -/
 theorem not_freshStep_nil (M : RPDS k P) (p : P) (θ : Assignment k D)
     (c : FreshRPDSConfig k P D) : ¬ M.FreshStep ⟨p, θ, []⟩ c := by
+  cases c
   intro h
   cases h
 
@@ -321,7 +322,7 @@ def IsFreshRun (M : RPDS k P) (ρ : ωSequence (FreshRPDSConfig k P D)) : Prop :
 
 theorem isFreshRun_iff (M : RPDS k P) (ρ : ωSequence (FreshRPDSConfig k P D)) :
     M.IsFreshRun ρ ↔ ∀ i : ℕ, M.FreshStep (ρ i) (ρ (i + 1)) :=
-  Iff.rfl
+  by rfl
 
 /-- LTL model checking predicate under freshness semantics (`main.tex:753-769, 883-986`). -/
 def SatisfiesFreshLTL {At : Type*} (M : RPDS k P) (Λ : FreshRPDSConfig k P D → Set At)
@@ -334,7 +335,7 @@ theorem satisfiesFreshLTL_iff {At : Type*} (M : RPDS k P) (Λ : FreshRPDSConfig 
     M.SatisfiesFreshLTL Λ φ c₀ ↔
       ∀ ρ : ωSequence (FreshRPDSConfig k P D), M.IsFreshRun ρ → ρ 0 = c₀ →
         LTLFormula.satisfies (ρ.map Λ) φ :=
-  Iff.rfl
+  by rfl
 
 end RPDS
 
@@ -374,7 +375,7 @@ def FreshAccepting (A : RA k Q) (c : FreshRPDSConfig k Q D) : Prop :=
 theorem freshAccepting_iff (A : RA k Q) (c : FreshRPDSConfig k Q D) :
     A.FreshAccepting c ↔
       c.stack = [] ∧ ∃ ψ : RegAssignRel k, (c.state, ψ) ∈ A.accept ∧ ψ.Satisfies c.assign :=
-  Iff.rfl
+  by rfl
 
 /-- Language `L(A)` of a freshness-constrained `k`-RA (`main.tex:668-675, 884-922`). -/
 def freshLanguage (A : RA k Q) : Set (FreshRPDSConfig k Q D) :=
@@ -382,7 +383,7 @@ def freshLanguage (A : RA k Q) : Set (FreshRPDSConfig k Q D) :=
 
 theorem mem_freshLanguage_iff (A : RA k Q) (c : FreshRPDSConfig k Q D) :
     c ∈ A.freshLanguage ↔ c.state ∈ A.init ∧ ∃ c', A.FreshSteps c c' ∧ A.FreshAccepting c' :=
-  Iff.rfl
+  by rfl
 
 end RA
 
@@ -402,7 +403,7 @@ theorem isFreshRegular_iff {k : ℕ} {P D : Type*} (C : Set (FreshRPDSConfig k P
         A.init = Set.range Sum.inl ∧
         ∀ p θ u, (⟨p, θ, u⟩ : FreshRPDSConfig k P D) ∈ C ↔
           (⟨Sum.inl p, θ, u⟩ : FreshRPDSConfig k (P ⊕ QExt) D) ∈ A.freshLanguage :=
-  Iff.rfl
+  by rfl
 
 /-- Regularity of a valuation `Λ : ID_P → 2^At` under freshness semantics. -/
 def IsFreshRegularValuation {k : ℕ} {P D At : Type*}
@@ -414,7 +415,7 @@ theorem isFreshRegularValuation_iff {k : ℕ} {P D At : Type*}
     (Λ : FreshRPDSConfig k P D → Set At) :
     IsFreshRegularValuation Λ ↔
       ∀ a : At, RPDS.IsFreshRegular { c : FreshRPDSConfig k P D | a ∈ Λ c } :=
-  Iff.rfl
+  by rfl
 
 end RPDS
 
@@ -439,6 +440,7 @@ def dataList (c : FreshRPDSConfig k P D) : List D :=
 
 @[simp] theorem dataList_length (c : FreshRPDSConfig k P D) :
     c.dataList.length = c.stack.length := by
+  cases c
   simp [dataList]
 
 theorem getElem_assignList_last (c : FreshRPDSConfig k P D) :
@@ -453,6 +455,7 @@ theorem getElem_assignList_lt (c : FreshRPDSConfig k P D) {i : ℕ} (hi : i < c.
 
 theorem getElem_dataList (c : FreshRPDSConfig k P D) {i : ℕ} (hi : i < c.stack.length) :
     c.dataList[i]'(by simp; omega) = (c.stack.reverse[i]'(by simp; omega)).1 := by
+  cases c
   simp [dataList]
 
 /-- Properness of a fresh ID `(p, θ_n, (d_{n-1}, θ_{n-1}) ... (d_1, θ_1))` (`main.tex:945-959`):
@@ -719,12 +722,12 @@ def HasBottomOrEmpty (bot : D × Assignment k D) (c : FreshRPDSConfig k P D) : P
 
 theorem hasBottomOrEmpty_iff (bot : D × Assignment k D) (c : FreshRPDSConfig k P D) :
     c.HasBottomOrEmpty bot ↔ c.stack.getLast? = some bot ∨ c.stack = [] :=
-  Iff.rfl
+  by rfl
 
 /-- Properness depends only on the assignment and stack, not on the control state. -/
 theorem isProper_mapState {Q : Type*} (f : P → Q) (c : FreshRPDSConfig k P D) :
     (⟨f c.state, c.assign, c.stack⟩ : FreshRPDSConfig k Q D).IsProper ↔ c.IsProper :=
-  Iff.rfl
+  by rfl
 
 /-- Every fresh RPDS transition preserves `HasBottomOrEmpty bot` (`main.tex:1436-1439`). -/
 theorem HasBottomOrEmpty.step {M : RPDS k P} {bot : D × Assignment k D}

@@ -63,7 +63,7 @@ $n$ is known, and strong unidentifiability of $(\tau, n)$ when $\gamma$ is given
   $\tau n r_\infty + \gamma \ln(1 - r_\infty) = 0$; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_07543
 
@@ -73,7 +73,7 @@ section CompartmentalSirOde
 
 /-- Right-hand side of the compartmental SIR model on `Fin 2 → ℝ`, with `x 0 = S` and
 `x 1 = I`. -/
-noncomputable def compartmentalSirField (τ γ n N : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
+@[expose] noncomputable def compartmentalSirField (τ γ n N : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![-τ * n * x 1 * (x 0 / N), τ * n * x 1 * (x 0 / N) - γ * x 1]
 
 theorem compartmentalSirField_def (τ γ n N : ℝ) (x : Fin 2 → ℝ) :
@@ -92,7 +92,7 @@ theorem compartmentalSirField_one (τ γ n N : ℝ) (x : Fin 2 → ℝ) :
   rfl
 
 /-- Disease-free equilibrium `(S, I) = (N, 0)` of the compartmental SIR model. -/
-def compartmentalSirDfe (N : ℝ) : Fin 2 → ℝ :=
+@[expose] def compartmentalSirDfe (N : ℝ) : Fin 2 → ℝ :=
   ![N, 0]
 
 theorem compartmentalSirDfe_def (N : ℝ) :
@@ -123,7 +123,7 @@ theorem compartmentalSirDfe_isOdeSolution (τ γ n N : ℝ) :
   exact hasDerivAt_const t (compartmentalSirDfe N)
 
 /-- Jacobian matrix of `compartmentalSirField` at the disease-free equilibrium `(N, 0)`. -/
-def compartmentalSirJacobian (τ γ n : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def compartmentalSirJacobian (τ γ n : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
     | 0, 0 => 0
@@ -224,7 +224,7 @@ end CompartmentalSirOde
 section CompartmentalSirIdentifiability
 
 /-- Implicit final epidemic size equation `R_inf = N - S0 * exp(-τ * n * R_inf / (N * γ))`. -/
-def compartmentalSirFinalSizeRaw (τ γ n N S0 R_inf : ℝ) : Prop :=
+@[expose] def compartmentalSirFinalSizeRaw (τ γ n N S0 R_inf : ℝ) : Prop :=
   R_inf = N - S0 * Real.exp (-τ * n * R_inf / (N * γ))
 
 theorem compartmentalSirFinalSizeRaw_def (τ γ n N S0 R_inf : ℝ) :
@@ -234,7 +234,7 @@ theorem compartmentalSirFinalSizeRaw_def (τ γ n N S0 R_inf : ℝ) :
 
 /-- Dimensionless final epidemic size relation `τ * n * r_inf + γ * log (1 - r_inf) = 0` for
 `r_inf = R_inf / N`. -/
-def compartmentalSirFinalSizeRel (τ γ n r_inf : ℝ) : Prop :=
+@[expose] def compartmentalSirFinalSizeRel (τ γ n r_inf : ℝ) : Prop :=
   τ * n * r_inf + γ * Real.log (1 - r_inf) = 0
 
 theorem compartmentalSirFinalSizeRel_def (τ γ n r_inf : ℝ) :
@@ -259,6 +259,7 @@ theorem compartmentalSir_firstIntegral_finalSize {τ γ n N S0 R_inf : ℝ} {x :
   let I : ℝ → ℝ := fun t ↦ x t 1
   let c : ℝ := τ * n / (N * γ)
   let V : ℝ → ℝ := fun t ↦ Real.log (S t) - c * (S t + I t)
+  rw [isOdeSolution_def] at hode
   have hS_deriv : ∀ t : ℝ, HasDerivAt S (-τ * n * I t * (S t / N)) t := by
     intro t
     have ht := hasDerivAt_pi.mp (hode t) 0
@@ -353,7 +354,7 @@ theorem compartmentalSirFinalSizeRel_iff {τ γ n N R_inf : ℝ}
 
 /-- Coupled parameter identification system for the compartmental SIR model given observed
 leading eigenvalue `lam` and final epidemic fraction `r_inf`. -/
-def compartmentalSirSystem (lam r_inf τ γ n : ℝ) : Prop :=
+@[expose] def compartmentalSirSystem (lam r_inf τ γ n : ℝ) : Prop :=
   τ * n - γ = lam ∧ τ * n * r_inf + γ * Real.log (1 - r_inf) = 0
 
 theorem compartmentalSirSystem_def (lam r_inf τ γ n : ℝ) :

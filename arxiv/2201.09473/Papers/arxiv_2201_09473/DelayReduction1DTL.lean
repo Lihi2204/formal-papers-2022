@@ -50,9 +50,14 @@ non-vacuity witnesses for both the 1-soliton delay 1DTL solution (`N = 1`) and t
   `Papers.arxiv_2201_09473.isDelay2DToda2Bilinear_constS_iff`: exact reduction of `s`-independent
   solutions of Delay Reduction II (eqs. (24), (27)) to the delay 1DTL equation (eqs. (38), (41)).
 * `Papers.arxiv_2201_09473.sWaveCoeff_eq_zero_iff`,
-  `Papers.arxiv_2201_09473.no_orderedWaveNumbers_reciprocal_twoSoliton`: exact parameter
-  characterization showing that `s`-independence forces `q_j = p_j⁻¹` (eq. (43)) on ordered wave
-  numbers and that no `N ≥ 2` ordered-wave-number soliton survives for `h ≠ 0`.
+  `Papers.arxiv_2201_09473.reciprocal_p_eq_of_delayReductionCond2`,
+  `Papers.arxiv_2201_09473.no_reciprocal_twoSoliton_of_injective`,
+  `Papers.arxiv_2201_09473.no_orderedWaveNumbers_reciprocal_twoSoliton`,
+  `Papers.arxiv_2201_09473.delayGramTau2_reciprocal_eq_oneSoliton`: exact parameter
+  characterization showing that `s`-independence forces `q_j = p_j⁻¹` (eq. (43)) on distinct wave
+  numbers, all reciprocal wave numbers `p_j` must coincide for `h ≠ 0` (so no `N ≥ 2` soliton with
+  injective `P.p` survives, and any general `N ≥ 1` reciprocal determinant collapses to a
+  1-soliton).
 * `Papers.arxiv_2201_09473.Delay1DReductionCond`, `Papers.arxiv_2201_09473.delay1DSolitonTau`,
   `Papers.arxiv_2201_09473.delay1DSolitonW`,
   `Papers.arxiv_2201_09473.delayGramTau2_oneSoliton_eq_delay1DSolitonTau`,
@@ -60,8 +65,11 @@ non-vacuity witnesses for both the 1-soliton delay 1DTL solution (`N = 1`) and t
   `Papers.arxiv_2201_09473.isDelay1DToda_oneSoliton_of_one_lt`: the surviving 1-soliton solution
   (eqs. (43)–(45)) under `2 log p₁ = h (p₁ - p₁⁻¹)`.
 * `Papers.arxiv_2201_09473.exists_delay1DSoliton_witness`,
-  `Papers.arxiv_2201_09473.exists_delay2DToda1_twoSoliton_witness`: constructive joint
-  non-vacuity witnesses (`N = 1` for delay 1DTL and `N = 2` ordered wave numbers for delay 2DTL I).
+  `Papers.arxiv_2201_09473.exists_delay2DToda1_twoSoliton_witness`,
+  `Papers.arxiv_2201_09473.exists_delay2DToda2_twoSoliton_witness`,
+  `Papers.arxiv_2201_09473.exists_delay2DToda3_twoSoliton_witness`: constructive joint
+  non-vacuity witnesses (`N = 1` for delay 1DTL and `N = 2` ordered wave numbers for delay
+  2DTL I, II, and III).
 
 ## Source correspondence
 
@@ -72,10 +80,11 @@ non-vacuity witnesses for both the 1-soliton delay 1DTL solution (`N = 1`) and t
     `isDelay1DTodaV_and_potential_eq_of_bilinear`, `isDelay2DToda2V_constS_iff`,
     `isDelay2DToda2Bilinear_constS_iff`
   - Surviving 1-soliton remark & eqs. (43)–(45) (L405–L420) -> `sWaveCoeff_eq_zero_iff`,
-    `no_orderedWaveNumbers_reciprocal_twoSoliton`, `Delay1DReductionCond`,
-    `delay1DSolitonTau`, `delay1DSolitonW`, `delayGramTau2_oneSoliton_eq_delay1DSolitonTau`,
-    `delayReductionCond2_oneSoliton_iff`, `isDelay1DToda_oneSoliton`,
-    `isDelay1DToda_oneSoliton_of_one_lt`
+    `reciprocal_p_eq_of_delayReductionCond2`, `no_reciprocal_twoSoliton_of_injective`,
+    `no_orderedWaveNumbers_reciprocal_twoSoliton`, `delayGramTau2_reciprocal_eq_oneSoliton`,
+    `Delay1DReductionCond`, `delay1DSolitonTau`, `delay1DSolitonW`,
+    `delayGramTau2_oneSoliton_eq_delay1DSolitonTau`, `delayReductionCond2_oneSoliton_iff`,
+    `isDelay1DToda_oneSoliton`, `isDelay1DToda_oneSoliton_of_one_lt`
 -/
 
 public section
@@ -88,10 +97,10 @@ open ContDiff
 
 /-- Smoothness (`C^∞`) of a one-variable real function `f : ℝ → ℝ`. -/
 def Smooth1D (f : ℝ → ℝ) : Prop :=
-  ContDiff ℝ ⊤ f
+  ContDiff ℝ ∞ f
 
 @[simp]
-theorem smooth1D_iff (f : ℝ → ℝ) : Smooth1D f ↔ ContDiff ℝ ⊤ f := by rfl
+theorem smooth1D_iff (f : ℝ → ℝ) : Smooth1D f ↔ ContDiff ℝ ∞ f := by rfl
 
 /-- First derivative `df/dz` of a real function `f : ℝ → ℝ`. -/
 noncomputable def deriv1 (f : ℝ → ℝ) (z : ℝ) : ℝ :=
@@ -232,7 +241,6 @@ def IsDelay1DTodaV (h : ℝ) (w : ℝ → ℝ) : Prop :=
   (∀ z, 0 < 1 + w z) ∧
     ∀ z, deriv2 (fun z' ↦ Real.log (1 + w z')) z = w (z + h) - 2 * w z + w (z - h)
 
-@[simp]
 theorem isDelay1DTodaV_iff (h : ℝ) (w : ℝ → ℝ) :
     IsDelay1DTodaV h w ↔
       (∀ z, 0 < 1 + w z) ∧
@@ -243,7 +251,6 @@ theorem isDelay1DTodaV_iff (h : ℝ) (w : ℝ → ℝ) :
 def IsDelay1DTodaR (h : ℝ) (r : ℝ → ℝ) : Prop :=
   ∀ z, deriv2 r z = Real.exp (r (z + h)) - 2 * Real.exp (r z) + Real.exp (r (z - h))
 
-@[simp]
 theorem isDelay1DTodaR_iff (h : ℝ) (r : ℝ → ℝ) :
     IsDelay1DTodaR h r ↔
       ∀ z, deriv2 r z = Real.exp (r (z + h)) - 2 * Real.exp (r z) + Real.exp (r (z - h)) := by rfl
@@ -253,7 +260,6 @@ theorem isDelay1DTodaR_iff (h : ℝ) (r : ℝ → ℝ) :
 def IsDelay1DTodaU (h : ℝ) (u : ℝ → ℝ) : Prop :=
   ∀ z, deriv2 u z = Real.exp (u (z - h) - u z) - Real.exp (u z - u (z + h))
 
-@[simp]
 theorem isDelay1DTodaU_iff (h : ℝ) (u : ℝ → ℝ) :
     IsDelay1DTodaU h u ↔
       ∀ z, deriv2 u z = Real.exp (u (z - h) - u z) - Real.exp (u z - u (z + h)) := by rfl
@@ -263,7 +269,6 @@ theorem isDelay1DTodaU_iff (h : ℝ) (u : ℝ → ℝ) :
 def IsDelay1DTodaBilinear (h : ℝ) (f : ℝ → ℝ) : Prop :=
   ∀ z, hirotaDz 2 f f z = 2 * (f (z + h) * f (z - h) - (f z) ^ 2)
 
-@[simp]
 theorem isDelay1DTodaBilinear_iff (h : ℝ) (f : ℝ → ℝ) :
     IsDelay1DTodaBilinear h f ↔
       ∀ z, hirotaDz 2 f f z = 2 * (f (z + h) * f (z - h) - (f z) ^ 2) := by rfl
@@ -514,56 +519,97 @@ private lemma strictConvex_recDisp_on_Ioi (h : ℝ) (hh : 0 < h) :
   · linarith
   · nlinarith
 
-/-- **Non-existence of `N ≥ 2` reciprocal-wave-number solitons** (`main.tex` L405):
-for `h ≠ 0`, no `N ≥ 2` `OrderedWaveNumbers` parameter family with `q_j = p_j⁻¹` satisfies
-`DelayReductionCond2 h P`. Together with `sWaveCoeff_eq_zero_iff`, this proves why only the
-1-soliton solution survives under the 1D reduction `q_1 = 1 / p_1`. -/
+private lemma eq_of_recDisp_gt_one {h : ℝ} (hh : h ≠ 0) {r₁ r₂ : ℝ}
+    (hr₁ : 1 < r₁) (hr₂ : 1 < r₂)
+    (h1 : h * (r₁ - r₁⁻¹) - 2 * Real.log r₁ = 0)
+    (h2 : h * (r₂ - r₂⁻¹) - 2 * Real.log r₂ = 0) : r₁ = r₂ := by
+  rcases lt_trichotomy h 0 with hh_neg | rfl | hh_pos
+  · have hlog : 0 < 2 * Real.log r₁ := mul_pos zero_lt_two (Real.log_pos hr₁)
+    have hdiff : 0 < r₁ - r₁⁻¹ := by
+      have hinv : r₁⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr₁
+      linarith
+    have hneg : h * (r₁ - r₁⁻¹) < 0 := mul_neg_of_neg_of_pos hh_neg hdiff
+    linarith
+  · exact absurd rfl hh
+  · rcases lt_trichotomy r₁ r₂ with hlt | rfl | hgt
+    · exact absurd hlt (fun hlt' ↦ strictConvex_recDisp_on_Ioi h hh_pos hr₁ hlt' h1 h2)
+    · rfl
+    · exact absurd hgt (fun hgt' ↦ strictConvex_recDisp_on_Ioi h hh_pos hr₂ hgt' h2 h1)
+
+/-- **Rigidity of reciprocal wave numbers** (`main.tex` L405): for `h ≠ 0`, any
+`P : SolitonParams N` satisfying `q_j = p_j⁻¹` and `DelayReductionCond2 h P` must have all
+wave numbers `p_j` equal. -/
+theorem reciprocal_p_eq_of_delayReductionCond2 {h : ℝ} (hh : h ≠ 0)
+    {N : ℕ} {P : SolitonParams N}
+    (hrecip : ∀ j : Fin N, P.q j = (P.p j)⁻¹)
+    (hcond : DelayReductionCond2 h P) (i j : Fin N) :
+    P.p i = P.p j := by
+  rw [delayReductionCond2_iff] at hcond
+  have hdisp : ∀ k : Fin N, h * (P.p k - (P.p k)⁻¹) - 2 * Real.log (P.p k) = 0 := by
+    intro k
+    have hk := hcond k
+    rw [hrecip k, Real.log_inv, inv_inv] at hk
+    linarith
+  have hdisp_inv : ∀ k : Fin N,
+      h * ((P.p k)⁻¹ - ((P.p k)⁻¹)⁻¹) - 2 * Real.log (P.p k)⁻¹ = 0 := by
+    intro k
+    rw [inv_inv, Real.log_inv]
+    linarith [hdisp k]
+  have hp_ne_one : ∀ k : Fin N, P.p k ≠ 1 := by
+    intro k hk
+    exact P.p_ne_q k k (hk.trans (by rw [hrecip k, hk, inv_one]))
+  let r : Fin N → ℝ := fun k ↦ if 1 < P.p k then P.p k else (P.p k)⁻¹
+  have hr_gt_one : ∀ k : Fin N, 1 < r k := by
+    intro k
+    dsimp [r]
+    split_ifs with hk
+    · exact hk
+    · exact (one_lt_inv₀ (P.p_pos k)).mpr (lt_of_le_of_ne (not_lt.mp hk) (hp_ne_one k))
+  have hr_disp : ∀ k : Fin N, h * (r k - (r k)⁻¹) - 2 * Real.log (r k) = 0 := by
+    intro k
+    dsimp [r]
+    split_ifs
+    · exact hdisp k
+    · exact hdisp_inv k
+  have hreq : r i = r j :=
+    eq_of_recDisp_gt_one hh (hr_gt_one i) (hr_gt_one j) (hr_disp i) (hr_disp j)
+  have h_eq_or_inv : ∀ k : Fin N, P.p k = r k ∨ P.p k = (r k)⁻¹ := by
+    intro k
+    dsimp [r]
+    split_ifs
+    · exact Or.inl rfl
+    · exact Or.inr (inv_inv (P.p k)).symm
+  rcases h_eq_or_inv i with hi | hi <;> rcases h_eq_or_inv j with hj | hj
+  · exact hi.trans (hreq.trans hj.symm)
+  · exfalso
+    apply P.p_ne_q i j
+    rw [hi, hrecip j, hj, hreq, inv_inv]
+  · exfalso
+    apply P.p_ne_q j i
+    rw [hj, hrecip i, hi, hreq, inv_inv]
+  · exact hi.trans (congrArg Inv.inv hreq |>.trans hj.symm)
+
+/-- **Non-existence of `N ≥ 2` reciprocal-wave-number solitons for injective `P.p`**
+(`main.tex` L405): for `h ≠ 0`, no `N ≥ 2` parameter family with injective `P.p` and
+`q_j = p_j⁻¹` satisfies `DelayReductionCond2 h P`. Together with `sWaveCoeff_eq_zero_iff`, this
+proves why only the 1-soliton solution survives under the 1D reduction `q_1 = 1 / p_1`. -/
+theorem no_reciprocal_twoSoliton_of_injective {h : ℝ} (hh : h ≠ 0)
+    {N : ℕ} (hN : 2 ≤ N) {P : SolitonParams N}
+    (hinj : Function.Injective P.p) (hrecip : ∀ j : Fin N, P.q j = (P.p j)⁻¹)
+    (hcond : DelayReductionCond2 h P) : False := by
+  let i0 : Fin N := ⟨0, lt_of_lt_of_le Nat.zero_lt_two hN⟩
+  let i1 : Fin N := ⟨1, lt_of_lt_of_le (by decide : 1 < 2) hN⟩
+  have hne : i0 ≠ i1 := by simp [i0, i1, Fin.ext_iff]
+  exact hne (hinj (reciprocal_p_eq_of_delayReductionCond2 hh hrecip hcond i0 i1))
+
+/-- **Non-existence of `N ≥ 2` ordered-wave-number reciprocal solitons** (`main.tex` L405):
+specialization of `no_reciprocal_twoSoliton_of_injective` to `OrderedWaveNumbers`. -/
 theorem no_orderedWaveNumbers_reciprocal_twoSoliton {h : ℝ} (hh : h ≠ 0)
     {N : ℕ} (hN : 2 ≤ N) {P : SolitonParams N}
     (hord : P.OrderedWaveNumbers) (hrecip : ∀ j : Fin N, P.q j = (P.p j)⁻¹)
-    (hcond : DelayReductionCond2 h P) : False := by
-  rw [SolitonParams.orderedWaveNumbers_iff] at hord
-  rw [delayReductionCond2_iff] at hcond
-  let i0 : Fin N := ⟨0, lt_of_lt_of_le Nat.zero_lt_two hN⟩
-  let i1 : Fin N := ⟨1, lt_of_lt_of_le (by decide : 1 < 2) hN⟩
-  have hi01 : i0 < i1 := Nat.zero_lt_one
-  have hp0_pos : 0 < P.p i0 := P.p_pos i0
-  have hp1_pos : 0 < P.p i1 := P.p_pos i1
-  have hp01 : P.p i0 < P.p i1 := hord.1 hi01
-  have hq0_lt_p1 : P.q i0 < P.p i1 := hord.2.2 i1 i0
-  rw [hrecip i0] at hq0_lt_p1
-  have hp0p1_gt_one : 1 < P.p i0 * P.p i1 := by
-    have := mul_lt_mul_of_pos_left hq0_lt_p1 hp0_pos
-    rwa [mul_inv_cancel₀ hp0_pos.ne'] at this
-  have hp1_gt_one : 1 < P.p i1 := by
-    nlinarith [sq_nonneg (P.p i1 - P.p i0)]
-  have hdisp : ∀ j : Fin N, 2 * Real.log (P.p j) = h * (P.p j - (P.p j)⁻¹) := by
-    intro j
-    have hj := hcond j
-    rw [hrecip j, Real.log_inv, inv_inv] at hj
-    linarith
-  rcases lt_trichotomy h 0 with hh_neg | rfl | hh_pos
-  · have hlog_pos : 0 < 2 * Real.log (P.p i1) :=
-      mul_pos zero_lt_two (Real.log_pos hp1_gt_one)
-    have hdiff_pos : 0 < P.p i1 - (P.p i1)⁻¹ := by
-      have hinv_lt : (P.p i1)⁻¹ < 1 := inv_lt_one_of_one_lt₀ hp1_gt_one
-      linarith
-    have hneg : h * (P.p i1 - (P.p i1)⁻¹) < 0 := mul_neg_of_neg_of_pos hh_neg hdiff_pos
-    linarith [hdisp i1]
-  · exact hh rfl
-  · by_cases hp0_gt_one : 1 < P.p i0
-    · exact strictConvex_recDisp_on_Ioi h hh_pos hp0_gt_one hp01
-        (by linarith [hdisp i0]) (by linarith [hdisp i1])
-    · push Not at hp0_gt_one
-      rcases eq_or_lt_of_le hp0_gt_one with hp0_eq_one | hp0_lt_one
-      · exact P.p_ne_q i0 i0 (hp0_eq_one.trans (by rw [hrecip i0, hp0_eq_one, inv_one]))
-      · have hdisp_inv : h * ((P.p i0)⁻¹ - ((P.p i0)⁻¹)⁻¹) - 2 * Real.log (P.p i0)⁻¹ = 0 := by
-          rw [inv_inv, Real.log_inv]
-          linarith [hdisp i0]
-        have hp0_inv_gt_one : 1 < (P.p i0)⁻¹ := (one_lt_inv₀ hp0_pos).mpr hp0_lt_one
-        have hp0_inv_lt_p1 : (P.p i0)⁻¹ < P.p i1 := hq0_lt_p1
-        exact strictConvex_recDisp_on_Ioi h hh_pos hp0_inv_gt_one hp0_inv_lt_p1
-          hdisp_inv (by linarith [hdisp i1])
+    (hcond : DelayReductionCond2 h P) : False :=
+  no_reciprocal_twoSoliton_of_injective hh hN
+    ((SolitonParams.orderedWaveNumbers_iff P).mp hord).1.injective hrecip hcond
 
 /-- **1D soliton dispersion condition** (eq. (45)): `2 log p₁ = h (p₁ - p₁⁻¹)`. -/
 def Delay1DReductionCond (h p₁ : ℝ) : Prop :=
@@ -601,6 +647,45 @@ theorem delayGramTau2_oneSoliton_eq_delay1DSolitonTau {P : SolitonParams 1}
   congr 2
   congr 1
   ring
+
+/-- **1-soliton collapse of general `N ≥ 1` reciprocal determinants** (`main.tex` L405):
+even without assuming injectivity of `P.p`, for `h ≠ 0` and `N ≥ 1`, any `P : SolitonParams N`
+satisfying `q_j = p_j⁻¹` and `DelayReductionCond2 h P` yields a `delayGramTau2 P z s` that
+collapses identically to the `s`-independent 1-soliton `delay1DSolitonTau`. -/
+theorem delayGramTau2_reciprocal_eq_oneSoliton {h : ℝ} (hh : h ≠ 0)
+    {N : ℕ} (hN : 1 ≤ N) {P : SolitonParams N}
+    (hrecip : ∀ j : Fin N, P.q j = (P.p j)⁻¹)
+    (hcond : DelayReductionCond2 h P) (z s : ℝ) :
+    delayGramTau2 P z s =
+      delay1DSolitonTau (P.p ⟨0, hN⟩)
+        (Real.log (∑ j : Fin N, Real.exp (P.phi0 j + P.psi0 j))) z := by
+  let i0 : Fin N := ⟨0, hN⟩
+  have hp_eq : ∀ j : Fin N, P.p j = P.p i0 :=
+    fun j ↦ reciprocal_p_eq_of_delayReductionCond2 hh hrecip hcond j i0
+  have hq_eq : ∀ j : Fin N, P.q j = (P.p i0)⁻¹ := fun j ↦ by
+    rw [hrecip j, hp_eq j]
+  have hphi : ∀ j : Fin N,
+      delayGramPhi2 P z s j =
+        Real.exp ((P.p i0 - (P.p i0)⁻¹) * z) * Real.exp (P.phi0 j + P.psi0 j) := by
+    intro j
+    rw [delayGramPhi2_def, hp_eq j, hq_eq j, inv_inv, ← Real.exp_add]
+    congr 1
+    ring
+  let u : Fin N → ℝ := fun _ ↦ (P.p i0 - (P.p i0)⁻¹)⁻¹
+  let v : Fin N → ℝ := fun j ↦ delayGramPhi2 P z s j
+  have hmat : delayGramMatrix2 P z s = 1 + Matrix.vecMulVec u v := by
+    ext i j
+    rw [delayGramMatrix2_def, Matrix.of_apply, Matrix.add_apply, Matrix.one_apply,
+      Matrix.vecMulVec_apply, hp_eq i, hq_eq j, div_eq_mul_inv, mul_comm (v j) (u i)]
+  rw [delayGramTau2_def, hmat, det_add_vecMulVec, Matrix.det_one, Matrix.adjugate_one,
+    Matrix.one_mulVec]
+  have hdot : dotProduct v u =
+      (Real.exp ((P.p i0 - (P.p i0)⁻¹) * z) * ∑ j : Fin N, Real.exp (P.phi0 j + P.psi0 j)) /
+        (P.p i0 - (P.p i0)⁻¹) := by
+    simp only [dotProduct, u, v, hphi, div_eq_mul_inv, ← Finset.sum_mul, ← Finset.mul_sum]
+  have hsum_pos : 0 < ∑ j : Fin N, Real.exp (P.phi0 j + P.psi0 j) :=
+    Finset.sum_pos (fun j _ ↦ Real.exp_pos _) ⟨i0, Finset.mem_univ i0⟩
+  rw [hdot, delay1DSolitonTau_def, Real.exp_add, Real.exp_log hsum_pos]
 
 /-- Under `q₁ = 1 / p₁` (eq. (43)), `DelayReductionCond2 h P` on `N = 1` is equivalent to
 `2 log p₁ = h (p₁ - p₁⁻¹)` (eq. (45)). -/
@@ -883,5 +968,230 @@ theorem exists_delay2DToda1_twoSoliton_witness :
       linarith
   exact ⟨P, hord, hcond, delayGramTau1_ge_one_of_orderedWaveNumbers hord,
     (isDelay2DToda1_gramSoliton_of_orderedWaveNumbers hcond hord).2.2⟩
+
+private lemma continuousOn_logSubLinInv (a b : ℝ) {u v : ℝ} (hu : 0 < u) :
+    ContinuousOn (fun x : ℝ ↦ Real.log x - a * x + b * x⁻¹) (Set.Icc u v) := by
+  have hnz : ∀ x ∈ Set.Icc u v, x ≠ 0 := fun x hx ↦ ne_of_gt (lt_of_lt_of_le hu hx.1)
+  exact ((Real.continuousOn_log.mono hnz).sub (continuousOn_const.mul continuousOn_id)).add
+    (continuousOn_const.mul (continuousOn_inv₀.mono hnz))
+
+private lemma hasDerivAt_logSubLinInv (a b x : ℝ) (hx : x ≠ 0) :
+    HasDerivAt (fun t : ℝ ↦ Real.log t - a * t + b * t⁻¹)
+      (x⁻¹ - a - b * x⁻¹ ^ 2) x := by
+  have h1 : HasDerivAt (fun t : ℝ ↦ Real.log t - a * t) (x⁻¹ - a * 1) x :=
+    (Real.hasDerivAt_log hx).sub ((hasDerivAt_id x).const_mul a)
+  have h2 : HasDerivAt (fun t : ℝ ↦ b * t⁻¹) (b * (-(x ^ 2)⁻¹)) x :=
+    (hasDerivAt_inv hx).const_mul b
+  convert h1.add h2 using 1
+  field_simp
+  ring
+
+private lemma exists_ordered_twoSoliton_logSubLinInv {a b M c₀ c₁ : ℝ}
+    (hM : 4 < M) (hc : c₁ < c₀)
+    (hL0 : Real.log (1 / 2) - a * (1 / 2) + b * (1 / 2)⁻¹ < c₁)
+    (hL1 : c₀ < Real.log 1 - a * 1 + b * 1⁻¹)
+    (hR1 : c₀ < Real.log 4 - a * 4 + b * 4⁻¹)
+    (hR2 : Real.log M - a * M + b * M⁻¹ < c₁)
+    (hmonoL : StrictMonoOn (fun x : ℝ ↦ Real.log x - a * x + b * x⁻¹) (Set.Ioo (1 / 2) 1))
+    (hantiR : StrictAntiOn (fun x : ℝ ↦ Real.log x - a * x + b * x⁻¹) (Set.Ioo 4 M)) :
+    ∃ P : SolitonParams 2, P.OrderedWaveNumbers ∧
+      ∀ i : Fin 2, Real.log (P.p i) - Real.log (P.q i) =
+        a * P.p i - b * (P.p i)⁻¹ - (a * P.q i - b * (P.q i)⁻¹) := by
+  let φ : ℝ → ℝ := fun x ↦ Real.log x - a * x + b * x⁻¹
+  have hφL0 : φ (1 / 2) < c₁ := hL0
+  have hφL1 : c₀ < φ 1 := hL1
+  have hφR1 : c₀ < φ 4 := hR1
+  have hφR2 : φ M < c₁ := hR2
+  have hcontL : ContinuousOn φ (Set.Icc (1 / 2) 1) :=
+    continuousOn_logSubLinInv a b (by norm_num)
+  have hcontR : ContinuousOn φ (Set.Icc 4 M) :=
+    continuousOn_logSubLinInv a b (by norm_num)
+  obtain ⟨q₀, hq0_mem, hq0_eq⟩ :=
+    intermediate_value_Ioo (by norm_num : (1 / 2 : ℝ) ≤ 1) hcontL ⟨by linarith, hφL1⟩
+  obtain ⟨q₁, hq1_mem, hq1_eq⟩ :=
+    intermediate_value_Ioo (by norm_num : (1 / 2 : ℝ) ≤ 1) hcontL ⟨hφL0, by linarith⟩
+  obtain ⟨p₀, hp0_mem, hp0_eq⟩ :=
+    intermediate_value_Ioo' (le_of_lt hM) hcontR ⟨by linarith, hφR1⟩
+  obtain ⟨p₁, hp1_mem, hp1_eq⟩ :=
+    intermediate_value_Ioo' (le_of_lt hM) hcontR ⟨hφR2, by linarith⟩
+  have hq1_lt_q0 : q₁ < q₀ := by
+    by_contra hle
+    push Not at hle
+    have := hmonoL.monotoneOn hq0_mem hq1_mem hle
+    linarith
+  have hp0_lt_p1 : p₀ < p₁ := by
+    by_contra hle
+    push Not at hle
+    have := hantiR.antitoneOn hp1_mem hp0_mem hle
+    linarith
+  let pFun : Fin 2 → ℝ := ![p₀, p₁]
+  let qFun : Fin 2 → ℝ := ![q₀, q₁]
+  have hp_pos : ∀ i : Fin 2, 0 < pFun i := by
+    intro i
+    fin_cases i <;> simp [pFun] <;> linarith [hp0_mem.1, hp1_mem.1]
+  have hq_pos : ∀ i : Fin 2, 0 < qFun i := by
+    intro i
+    fin_cases i <;> simp [qFun] <;> linarith [hq0_mem.1, hq1_mem.1]
+  have hq_lt_p : ∀ i j : Fin 2, qFun j < pFun i := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [pFun, qFun] <;>
+      linarith [hq0_mem.2, hq1_mem.2, hp0_mem.1, hp1_mem.1]
+  let P : SolitonParams 2 :=
+    { p := pFun
+      q := qFun
+      phi0 := fun _ ↦ 0
+      psi0 := fun _ ↦ 0
+      p_pos := hp_pos
+      q_pos := hq_pos
+      p_ne_q := fun i j ↦ ne_of_gt (hq_lt_p i j) }
+  have hord : P.OrderedWaveNumbers := by
+    rw [SolitonParams.orderedWaveNumbers_iff]
+    refine ⟨?_, ?_, hq_lt_p⟩
+    · intro i j hij
+      fin_cases i <;> fin_cases j <;> simp_all [P, pFun]
+    · intro i j hij
+      fin_cases i <;> fin_cases j <;> simp_all [P, qFun]
+  refine ⟨P, hord, fun i ↦ ?_⟩
+  fin_cases i
+  · dsimp [P, pFun, qFun]
+    dsimp [φ] at hp0_eq hq0_eq
+    linarith
+  · dsimp [P, pFun, qFun]
+    dsimp [φ] at hp1_eq hq1_eq
+    linarith
+
+/-- **Non-vacuity witness for the 2-soliton Delay Reduction II solution**: for `h = 1 / 2`, there
+exists an `N = 2` parameter configuration `P : SolitonParams 2` satisfying `P.OrderedWaveNumbers`
+and `DelayReductionCond2 (1 / 2) P`, yielding a globally positive (`1 ≤ f(z, s)`) 2-soliton
+solution to `IsDelay2DToda2V (1 / 2)`. -/
+theorem exists_delay2DToda2_twoSoliton_witness :
+    ∃ P : SolitonParams 2, P.OrderedWaveNumbers ∧ DelayReductionCond2 (1 / 2) P ∧
+      (∀ z s, 1 ≤ delayGramTau2 P z s) ∧
+      IsDelay2DToda2V (1 / 2) (delayPotential2FromTau (delayGramTau2 P)) := by
+  have hlog2_gt : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
+  have hlog2_lt : Real.log 2 < (0.6931471808 : ℝ) := Real.log_two_lt_d9
+  have hlogHalf : Real.log (1 / 2 : ℝ) = -Real.log 2 := by
+    rw [one_div, Real.log_inv]
+  have hlog4 : Real.log (4 : ℝ) = 2 * Real.log 2 := by
+    have hpow : (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) := by norm_num
+    rw [hpow, Real.log_pow]
+    push_cast
+    ring
+  have hlog16 : Real.log (16 : ℝ) = 4 * Real.log 2 := by
+    have hpow : (16 : ℝ) = (2 : ℝ) ^ (4 : ℕ) := by norm_num
+    rw [hpow, Real.log_pow]
+    push_cast
+    ring
+  have hmonoL : StrictMonoOn
+      (fun x : ℝ ↦ Real.log x - (1 / 4) * x + (1 / 4) * x⁻¹) (Set.Ioo (1 / 2) 1) := by
+    refine strictMonoOn_of_deriv_pos (convex_Ioo (1 / 2) 1)
+      ((continuousOn_logSubLinInv (1 / 4) (1 / 4) (by norm_num)).mono Set.Ioo_subset_Icc_self) ?_
+    intro x hx
+    simp only [interior_Ioo, Set.mem_Ioo] at hx
+    have hx_pos : 0 < x := by linarith [hx.1]
+    rw [(hasDerivAt_logSubLinInv (1 / 4) (1 / 4) x hx_pos.ne').deriv]
+    have hnum : 0 < 4 * x - x ^ 2 - 1 := by nlinarith [hx.1, hx.2]
+    have hden : 0 < 4 * x ^ 2 := by positivity
+    have hid : x⁻¹ - 1 / 4 - (1 / 4) * x⁻¹ ^ 2 = (4 * x - x ^ 2 - 1) / (4 * x ^ 2) := by
+      field_simp
+    rw [hid]
+    exact div_pos hnum hden
+  have hantiR : StrictAntiOn
+      (fun x : ℝ ↦ Real.log x - (1 / 4) * x + (1 / 4) * x⁻¹) (Set.Ioo 4 16) := by
+    refine strictAntiOn_of_deriv_neg (convex_Ioo 4 16)
+      ((continuousOn_logSubLinInv (1 / 4) (1 / 4) (by norm_num)).mono Set.Ioo_subset_Icc_self) ?_
+    intro x hx
+    simp only [interior_Ioo, Set.mem_Ioo] at hx
+    have hx_pos : 0 < x := by linarith [hx.1]
+    rw [(hasDerivAt_logSubLinInv (1 / 4) (1 / 4) x hx_pos.ne').deriv]
+    have hnum : 0 < x ^ 2 - 4 * x + 1 := by nlinarith [hx.1]
+    have hden : 0 < 4 * x ^ 2 := by positivity
+    have hid : x⁻¹ - 1 / 4 - (1 / 4) * x⁻¹ ^ 2 = -((x ^ 2 - 4 * x + 1) / (4 * x ^ 2)) := by
+      field_simp
+      ring
+    rw [hid, neg_lt_zero]
+    exact div_pos hnum hden
+  obtain ⟨P, hord, hrel⟩ := exists_ordered_twoSoliton_logSubLinInv
+    (a := 1 / 4) (b := 1 / 4) (M := 16) (c₀ := -1 / 10) (c₁ := -1 / 5)
+    (by norm_num) (by norm_num)
+    (by rw [hlogHalf]; norm_num; linarith)
+    (by norm_num)
+    (by rw [hlog4]; norm_num; linarith)
+    (by rw [hlog16]; norm_num; linarith)
+    hmonoL hantiR
+  have hcond : DelayReductionCond2 (1 / 2) P := by
+    rw [delayReductionCond2_iff]
+    intro i
+    have hi := hrel i
+    linarith
+  exact ⟨P, hord, hcond, delayGramTau2_ge_one_of_orderedWaveNumbers hord,
+    (isDelay2DToda2_gramSoliton_of_orderedWaveNumbers hcond hord).2.2⟩
+
+/-- **Non-vacuity witness for the 2-soliton Delay Reduction III solution**: for `h₁ = 1 / 2` and
+`h₂ = 1 / 4`, there exists an `N = 2` parameter configuration `P : SolitonParams 2` satisfying
+`P.OrderedWaveNumbers` and `DelayReductionCond3 (1 / 2) (1 / 4) P`, yielding a globally positive
+(`1 ≤ f(z₁, z₂)`) 2-soliton solution to `IsDelay2DToda3V (1 / 2) (1 / 4)`. -/
+theorem exists_delay2DToda3_twoSoliton_witness :
+    ∃ P : SolitonParams 2, P.OrderedWaveNumbers ∧ DelayReductionCond3 (1 / 2) (1 / 4) P ∧
+      (∀ z₁ z₂, 1 ≤ delayGramTau3 P z₁ z₂) ∧
+      IsDelay2DToda3V (1 / 2) (1 / 4) (delayPotential3FromTau (delayGramTau3 P)) := by
+  have hlog2_gt : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
+  have hlog2_lt : Real.log 2 < (0.6931471808 : ℝ) := Real.log_two_lt_d9
+  have hlogHalf : Real.log (1 / 2 : ℝ) = -Real.log 2 := by
+    rw [one_div, Real.log_inv]
+  have hlog4 : Real.log (4 : ℝ) = 2 * Real.log 2 := by
+    have hpow : (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) := by norm_num
+    rw [hpow, Real.log_pow]
+    push_cast
+    ring
+  have hlog8 : Real.log (8 : ℝ) = 3 * Real.log 2 := by
+    have hpow : (8 : ℝ) = (2 : ℝ) ^ (3 : ℕ) := by norm_num
+    rw [hpow, Real.log_pow]
+    push_cast
+    ring
+  have hmonoL : StrictMonoOn
+      (fun x : ℝ ↦ Real.log x - (3 / 8) * x + (1 / 8) * x⁻¹) (Set.Ioo (1 / 2) 1) := by
+    refine strictMonoOn_of_deriv_pos (convex_Ioo (1 / 2) 1)
+      ((continuousOn_logSubLinInv (3 / 8) (1 / 8) (by norm_num)).mono Set.Ioo_subset_Icc_self) ?_
+    intro x hx
+    simp only [interior_Ioo, Set.mem_Ioo] at hx
+    have hx_pos : 0 < x := by linarith [hx.1]
+    rw [(hasDerivAt_logSubLinInv (3 / 8) (1 / 8) x hx_pos.ne').deriv]
+    have hnum : 0 < 8 * x - 3 * x ^ 2 - 1 := by nlinarith [hx.1, hx.2]
+    have hden : 0 < 8 * x ^ 2 := by positivity
+    have hid : x⁻¹ - 3 / 8 - (1 / 8) * x⁻¹ ^ 2 = (8 * x - 3 * x ^ 2 - 1) / (8 * x ^ 2) := by
+      field_simp
+    rw [hid]
+    exact div_pos hnum hden
+  have hantiR : StrictAntiOn
+      (fun x : ℝ ↦ Real.log x - (3 / 8) * x + (1 / 8) * x⁻¹) (Set.Ioo 4 8) := by
+    refine strictAntiOn_of_deriv_neg (convex_Ioo 4 8)
+      ((continuousOn_logSubLinInv (3 / 8) (1 / 8) (by norm_num)).mono Set.Ioo_subset_Icc_self) ?_
+    intro x hx
+    simp only [interior_Ioo, Set.mem_Ioo] at hx
+    have hx_pos : 0 < x := by linarith [hx.1]
+    rw [(hasDerivAt_logSubLinInv (3 / 8) (1 / 8) x hx_pos.ne').deriv]
+    have hnum : 0 < 3 * x ^ 2 - 8 * x + 1 := by nlinarith [hx.1]
+    have hden : 0 < 8 * x ^ 2 := by positivity
+    have hid : x⁻¹ - 3 / 8 - (1 / 8) * x⁻¹ ^ 2 = -((3 * x ^ 2 - 8 * x + 1) / (8 * x ^ 2)) := by
+      field_simp
+      ring
+    rw [hid, neg_lt_zero]
+    exact div_pos hnum hden
+  obtain ⟨P, hord, hrel⟩ := exists_ordered_twoSoliton_logSubLinInv
+    (a := 3 / 8) (b := 1 / 8) (M := 8) (c₀ := -3 / 10) (c₁ := -2 / 5)
+    (by norm_num) (by norm_num)
+    (by rw [hlogHalf]; norm_num; linarith)
+    (by norm_num)
+    (by rw [hlog4]; norm_num; linarith)
+    (by rw [hlog8]; norm_num; linarith)
+    hmonoL hantiR
+  have hcond : DelayReductionCond3 (1 / 2) (1 / 4) P := by
+    rw [delayReductionCond3_iff]
+    intro i
+    have hi := hrel i
+    linarith
+  exact ⟨P, hord, hcond, delayGramTau3_ge_one_of_orderedWaveNumbers hord,
+    (isDelay2DToda3_gramSoliton_of_orderedWaveNumbers hcond hord).2.2⟩
 
 end Papers.arxiv_2201_09473

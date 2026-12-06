@@ -18,7 +18,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 # Mixed Progressive/Simultaneous Freezing PDE Example
 
-Formalization of Example 4.6 (, lines 654–745) of Burdzy and Ostaszewski,
+Formalization of Example 4.6 (lines 654–745) of Burdzy and Ostaszewski,
 *"Freezing in space-time: A functional equation linked with a PDE system"* (`arXiv:2205.03141`),
 covering the mixed piecewise-linear freezing example on $[-2, 2]$, formal disproof of the
 constant-$1$ terminal velocity typo, functional-equation involution correspondence, five-region
@@ -46,18 +46,18 @@ regions (smooth progressive approximations are formalized in `MixedFreezingAppro
 ## Source correspondence
 
 - `main.tex`:
-  - Example 4.6 (, lines 654–745).
+  - Example 4.6 (lines 654–745).
 
 ## Formalization Notes
 
-- **Example 4.6 (, line 657)**: writes $h(x) \equiv 1$, which is neither odd nor
+- **Example 4.6 (line 657)**: writes $h(x) \equiv 1$, which is neither odd nor
   strictly increasing, yields $\tfrac{1}{2} h(g^{-1}(x - T(x))) + \tfrac{1}{2} h(g^{-1}(-x - T(x)))
   = 1 \neq 0$, and contradicts lines 700, 731 ($f(z) = \tfrac{1}{2} g^{-1}(z)$ and $\mu(0, 1/2) =
   0 \neq 1$, refuted in `not_mixed_const_one_terminal_profile`). Restoring $h(x) = x$ matches
   every displayed formula in lines 667–737.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_03141
 
@@ -67,6 +67,7 @@ section MixedExample
 
 /-- Mixed progressive/simultaneous freezing-time profile on $[-2, 2]$: equal to $1 - |x| / 2$ for
 $|x| \ge 1$ and $1 / 2$ for $|x| < 1$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mixedT (x : ℝ) : ℝ :=
   if 1 ≤ |x| then 1 - |x| / 2 else 1 / 2
 
@@ -85,6 +86,7 @@ theorem mixedT_of_abs_lt_one {x : ℝ} (hx : |x| < 1) : mixedT x = 1 / 2 :=
 /-- Piecewise-linear inverse $g^{-1}$ of $x \mapsto x - \mathrm{mixedT}(x)$: equal to
 $\tfrac{2}{3}(z + 1)$ for $z \ge 1/2$, $z + 1/2$ for $-3/2 < z < 1/2$, and $2(z + 1)$ for
 $z \le -3/2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mixedGInv (z : ℝ) : ℝ :=
   if 1 / 2 ≤ z then (2 / 3) * (z + 1) else if -3 / 2 < z then z + 1 / 2 else 2 * (z + 1)
 
@@ -97,6 +99,7 @@ theorem mixedGInv_def :
 
 /-- Traveling-wave profile $f(z) = \tfrac{1}{2} \mathrm{mixedGInv}(z)$ for mixed freezing with
 repaired terminal velocity $h(x) = x$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mixedWaveProfile (z : ℝ) : ℝ :=
   (1 / 2) * mixedGInv z
 
@@ -110,6 +113,7 @@ theorem mixedWaveProfile_apply (z : ℝ) : mixedWaveProfile z = (1 / 2) * mixedG
   rfl
 
 /-- Space-time standard deviation $\sigma(x, t)$ for mixed freezing on $[-2, 2]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mixedStdDev (p : ℝ × ℝ) : ℝ :=
   if p.2 < mixedT p.1 then mixedWaveProfile (p.1 - p.2) + mixedWaveProfile (-p.1 - p.2) else 0
 
@@ -134,6 +138,7 @@ theorem mixedStdDev_of_ge {p : ℝ × ℝ} (hp : mixedT p.1 ≤ p.2) :
 
 /-- Space-time mean velocity $\mu(x, t)$ for mixed freezing on $[-2, 2]$ with terminal velocity
 $h(x) = x$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mixedMeanVel (p : ℝ × ℝ) : ℝ :=
   if p.2 < mixedT p.1 then mixedWaveProfile (p.1 - p.2) - mixedWaveProfile (-p.1 - p.2) else p.1
 

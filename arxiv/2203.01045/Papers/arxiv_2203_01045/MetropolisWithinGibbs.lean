@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2203_01045.BayesianModel
 public import Papers.arxiv_2203_01045.FanBeamGeometry
+public import Papers.arxiv_2203_01045.ProjectionComplexity
 public import Papers.arxiv_2203_01045.StochasticOptimization
 
 import TauCeti.Analysis.Matrix.EuclideanLin
@@ -23,24 +24,27 @@ import TauCeti.Probability.Distributions.Gaussian.Sum
 /-!
 # Truncated-FISTA Metropolis-within-Gibbs Sampler, Non-Stationarity, and SparseBeads Benchmark
 
-This module formalizes the implementation, truncation analysis, computational complexity,
-post-burn-in posterior estimators, and end-to-end 2D fan-beam CT benchmark from Sections 4.2 and 5
-of Pedersen, Jørgensen, and Andersen (`arXiv:2203.01045v1`):
+This module formalizes the realized-sequence Algorithm 2 recursions, truncation analysis,
+non-stationarity, computational complexity, post-burn-in posterior estimators, and end-to-end 2D
+fan-beam CT benchmark from Sections 4.2 and 5 of Pedersen, Jørgensen, and Andersen
+(`arXiv:2203.01045v1`) (with the fully coupled four-block Algorithm 2 Markov kernels proved in
+`Papers.arxiv_2203_01045.Alg2Kernels` and instrumented primitives in
+`Papers.arxiv_2203_01045.ProjectionComplexity`):
 1. **Cross-module bridges**: identity between `rtoPrecision` and `xCondPrecision`, pushforward
    and `HasLaw` bridges between `rtoSol` and `xCondMeasure`, `ctNonnegOrthant` concentration of
    `nonnegRtoMeasure`, and uniqueness of `tikhonovReconMinimizer (A c) b (δ / lam)` as the
    nonnegative MAP maximizer of both the conditional Gaussian PDF and `posteriorKernel`.
-2. **Algorithm 2**: warm-started unconstrained and
-   nonnegativity-constrained truncated-FISTA transitions and chains (`alg2FistaStep`,
-   `alg2FistaChain`, `alg2NonnegFistaStep`, `alg2NonnegFistaChain`), nonnegativity invariance,
-   `O(1 / (k_{\mathrm{FISTA}} + 2))` warm-start error bounds, and exactness as
-   `k_{\mathrm{FISTA}} \to \infty`.
+2. **Algorithm 2 realized-sequence recursions & convergence**: warm-started truncated-FISTA
+   recursions (`alg2FistaStep`, `alg2FistaChain`, `alg2NonnegFistaStep`, `alg2NonnegFistaChain`),
+   nonnegativity invariance, `O(1 / (k_{\mathrm{FISTA}} + 2))` warm-start error bounds, and
+   exactness as `k_{\mathrm{FISTA}} \to \infty`.
 3. **Truncated-FISTA non-stationarity**: for every `0 < τ < 1 / 2` in the interior of the FISTA
    step-size interval of the 1D unit problem, one warm-started FISTA step from the stationary
    conditional `xCondMeasure` has strictly smaller second moment `(1 / 2) - 2 * τ * (1 - 2 * τ) <
    1 / 2` and hence differs strictly (`≠`) from `xCondMeasure` (with equality at `τ = 1 / 2`).
-4. **Projection complexity & post-burn-in estimators**: forward/back-projection counts, the
-   `(5 / 2) * k_{\mathrm{Gibbs}} * k_{\mathrm{FISTA}}` scaling law when
+4. **Projection complexity & post-burn-in estimators**: forward/back-projection counts derived from
+   instrumented executions (`alg2FistaChainInstrumented`, `alg2NonnegFistaChainInstrumented`),
+   the `(5 / 2) * k_{\mathrm{Gibbs}} * k_{\mathrm{FISTA}}` scaling law when
    `2 * k_{\mathrm{Metro}} = k_{\mathrm{FISTA}}`, post-burn-in sample mean `postBurnInMean`, and
    empirical Tikhonov ratio `postBurnInAlpha`.
 5. **SparseBeads fan-beam CT benchmark**: concrete `2 × 2` misaligned fan-beam Radon operator
@@ -50,34 +54,38 @@ of Pedersen, Jørgensen, and Andersen (`arXiv:2203.01045v1`):
 
 ## Main declarations
 
-- `ProbabilityTheory.BayesianCT.rtoPrecision_eq_xCondPrecision`,
-  `ProbabilityTheory.BayesianCT.map_rtoSol_eq_xCondMeasure`,
-  `ProbabilityTheory.BayesianCT.hasLaw_rtoSol_xCondMeasure`,
-  `ProbabilityTheory.BayesianCT.nonnegRtoMeasure_ctNonnegOrthant`,
-  `ProbabilityTheory.BayesianCT.tikhonovReconMinimizer_is_unique_nonneg_map`,
-  `ProbabilityTheory.BayesianCT.tikhonovReconMinimizer_is_unique_nonneg_map_posteriorKernel`.
-- `ProbabilityTheory.BayesianCT.alg2FistaStep`, `ProbabilityTheory.BayesianCT.alg2FistaChain`,
-  `ProbabilityTheory.BayesianCT.alg2NonnegFistaStep`,
-  `ProbabilityTheory.BayesianCT.alg2NonnegFistaChain`,
-  `ProbabilityTheory.BayesianCT.alg2NonnegFistaChain_fst_mem_ctNonnegOrthant`,
-  `ProbabilityTheory.BayesianCT.norm_alg2FistaStep_fst_sub_rtoSol_le`,
-  `ProbabilityTheory.BayesianCT.norm_alg2NonnegFistaStep_fst_sub_nonnegRtoSol_le`,
-  `ProbabilityTheory.BayesianCT.tendsto_alg2FistaStep_fst`,
-  `ProbabilityTheory.BayesianCT.tendsto_alg2NonnegFistaStep_fst`.
-- `ProbabilityTheory.BayesianCT.rtoGradLip_one_one`,
-  `ProbabilityTheory.BayesianCT.xCondMeasure_const_one_zero`,
-  `ProbabilityTheory.BayesianCT.map_rtoFistaIter_one_eq_multivariateGaussian`,
-  `ProbabilityTheory.BayesianCT.map_rtoFistaIter_one_ne_xCondMeasure`,
-  `ProbabilityTheory.BayesianCT.hasLaw_rtoFistaIter_one_not_xCondMeasure`,
-  `ProbabilityTheory.BayesianCT.map_rtoFistaIter_one_half_eq_xCondMeasure`.
-- `ProbabilityTheory.BayesianCT.mhForwardProjections`,
-  `ProbabilityTheory.BayesianCT.fistaForwardProjections`,
-  `ProbabilityTheory.BayesianCT.fistaBackProjections`,
-  `ProbabilityTheory.BayesianCT.totalEquivalentForwardProjections`,
-  `ProbabilityTheory.BayesianCT.cast_totalEquivalentForwardProjections_of_two_mul_eq`,
-  `ProbabilityTheory.BayesianCT.postBurnInMean`, `ProbabilityTheory.BayesianCT.postBurnInAlpha`,
-  `ProbabilityTheory.BayesianCT.sparseBeadsFanBeamMatrix`,
-  `ProbabilityTheory.BayesianCT.sparseBeads_fanBeam_bayesian_benchmark`.
+- `Papers.arxiv_2203_01045.rtoPrecision_eq_xCondPrecision`,
+  `Papers.arxiv_2203_01045.map_rtoSol_eq_xCondMeasure`,
+  `Papers.arxiv_2203_01045.hasLaw_rtoSol_xCondMeasure`,
+  `Papers.arxiv_2203_01045.nonnegRtoMeasure_ctNonnegOrthant`,
+  `Papers.arxiv_2203_01045.tikhonovReconMinimizer_is_unique_nonneg_map`,
+  `Papers.arxiv_2203_01045.tikhonovReconMinimizer_is_unique_nonneg_map_posteriorKernel`.
+- `Papers.arxiv_2203_01045.alg2FistaStep`, `Papers.arxiv_2203_01045.alg2FistaChain`,
+  `Papers.arxiv_2203_01045.alg2NonnegFistaStep`,
+  `Papers.arxiv_2203_01045.alg2NonnegFistaChain`,
+  `Papers.arxiv_2203_01045.alg2NonnegFistaChain_fst_mem_ctNonnegOrthant`,
+  `Papers.arxiv_2203_01045.norm_alg2FistaStep_fst_sub_rtoSol_le`,
+  `Papers.arxiv_2203_01045.norm_alg2NonnegFistaStep_fst_sub_nonnegRtoSol_le`,
+  `Papers.arxiv_2203_01045.tendsto_alg2FistaStep_fst`,
+  `Papers.arxiv_2203_01045.tendsto_alg2NonnegFistaStep_fst`.
+- `Papers.arxiv_2203_01045.rtoGradLip_one_one`,
+  `Papers.arxiv_2203_01045.xCondMeasure_const_one_zero`,
+  `Papers.arxiv_2203_01045.map_rtoFistaIter_one_eq_multivariateGaussian`,
+  `Papers.arxiv_2203_01045.map_rtoFistaIter_one_ne_xCondMeasure`,
+  `Papers.arxiv_2203_01045.hasLaw_rtoFistaIter_one_not_xCondMeasure`,
+  `Papers.arxiv_2203_01045.map_rtoFistaIter_one_half_eq_xCondMeasure`.
+- `Papers.arxiv_2203_01045.mhForwardProjections`,
+  `Papers.arxiv_2203_01045.fistaForwardProjections`,
+  `Papers.arxiv_2203_01045.fistaBackProjections`,
+  `Papers.arxiv_2203_01045.totalEquivalentForwardProjections`,
+  `Papers.arxiv_2203_01045.alg2FistaChainInstrumented`,
+  `Papers.arxiv_2203_01045.alg2NonnegFistaChainInstrumented`,
+  `Papers.arxiv_2203_01045.equivForward_alg2FistaChainInstrumented`,
+  `Papers.arxiv_2203_01045.equivForward_alg2NonnegFistaChainInstrumented`,
+  `Papers.arxiv_2203_01045.cast_totalEquivalentForwardProjections_of_two_mul_eq`,
+  `Papers.arxiv_2203_01045.postBurnInMean`, `Papers.arxiv_2203_01045.postBurnInAlpha`,
+  `Papers.arxiv_2203_01045.sparseBeadsFanBeamMatrix`,
+  `Papers.arxiv_2203_01045.sparseBeads_fanBeam_bayesian_benchmark`.
 
 ## Source correspondence
 
@@ -89,7 +97,7 @@ Read against `main.tex` (`arXiv:2203.01045v1`):
   `nonnegRtoSol_mem_ctNonnegOrthant`, `nonnegRtoMeasure_ctNonnegOrthant`,
   `eq_tikhonovReconMinimizer_iff_isMaxOn_xCondPDF`, `tikhonovReconMinimizer_is_unique_nonneg_map`,
   `tikhonovReconMinimizer_is_unique_nonneg_map_posteriorKernel`.
-- Section 4.2, Algorithm 2 (, lines 211–235):
+- Section 4.2, Algorithm 2 (lines 211–235):
   `alg2FistaStep`, `alg2FistaChain`, `alg2NonnegFistaStep`, `alg2NonnegFistaChain`,
   `alg2NonnegFistaStep_fst_mem_ctNonnegOrthant`,
   `alg2NonnegFistaChain_succ_fst_mem_ctNonnegOrthant`,
@@ -101,9 +109,12 @@ Read against `main.tex` (`arXiv:2203.01045v1`):
   `rtoGradLip_one_one`, `xCondMeasure_const_one_zero`, `rtoFistaIter_one_one_step_one`,
   `map_rtoFistaIter_one_eq_multivariateGaussian`, `integral_norm_sq_xCondMeasure_const_one_zero`,
   `integral_norm_sq_map_rtoFistaIter_one`, `map_rtoFistaIter_one_ne_xCondMeasure`,
-  `hasLaw_rtoFistaIter_one_not_xCondMeasure`, `map_rtoFistaIter_one_half_eq_xCondMeasure`.
+  `hasLaw_rtoFistaIter_one_not_xCondMeasure`,
+  `map_rtoFistaIter_one_half_eq_xCondMeasure`.
 - Section 4.2 (lines 237–238) & Section 5.1 (lines 253–263): `mhForwardProjections`,
   `fistaForwardProjections`, `fistaBackProjections`, `totalEquivalentForwardProjections`,
+  `alg2FistaChainInstrumented`, `alg2NonnegFistaChainInstrumented`,
+  `equivForward_alg2FistaChainInstrumented`, `equivForward_alg2NonnegFistaChainInstrumented`,
   `totalEquivalentForwardProjections_eq_mul_add`,
   `cast_totalEquivalentForwardProjections_of_two_mul_eq`,
   `totalEquivalentForwardProjections_default`,
@@ -126,7 +137,7 @@ noncomputable section
 open Filter InnerProductSpace MeasureTheory ProbabilityTheory Set Topology
 open scoped BigOperators ENNReal Matrix MatrixOrder NNReal
 
-namespace ProbabilityTheory.BayesianCT
+namespace Papers.arxiv_2203_01045
 
 /-! ### 1. Cross-Module Unification Bridges (Bayesian Conditionals ↔ RTO ↔ Nonnegative MAP) -/
 
@@ -742,6 +753,218 @@ theorem totalEquivalentForwardProjections_sparseBeads_fullScan :
     totalEquivalentForwardProjections 5000 20 10 = 250000 := by
   rw [totalEquivalentForwardProjections_apply]
 
+/-- Instrumented `k_Gibbs`-sweep recursion for unconstrained Algorithm 2 (`main.tex` Section 4.2,
+Algorithm 2 & Computational remarks, line 237): runs `k_Metro` cached Metropolis–Hastings steps
+on `c` via `mhCorLoopInstrumented` and `k_FISTA` FISTA iterations on `x` via
+`rtoFistaStateInstrumented` per sweep, accumulating exact `ProjCounts`. -/
+def alg2FistaChainInstrumented {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ)
+    (k_Metro k_FISTA : ℕ) (τ : ℕ → ℝ) (init : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ)
+    (lamSeq δSeq : ℕ → ℝ) (mhStreams : ℕ → ℕ → ℝ × ℝ)
+    (ξmSeq : ℕ → EuclideanSpace ℝ (Fin m)) (ξnSeq : ℕ → EuclideanSpace ℝ (Fin n)) :
+    ℕ → (EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) × ProjCounts
+  | 0 => (init, ProjCounts.zero)
+  | k + 1 =>
+    let (state_k, cnt_k) := alg2FistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init
+      lamSeq δSeq mhStreams ξmSeq ξnSeq k
+    let ((c_next, _), cnt_mh) := mhCorLoopInstrumented A b μ_c σ_c (lamSeq k) state_k.1
+      state_k.2.1 (mhStreams k) k_Metro
+    let ((x_next, _), cnt_fista) := rtoFistaStateInstrumented (A c_next) S_x b (lamSeq k)
+      (δSeq k) (ξmSeq k) (ξnSeq k) (τ k) state_k.1 k_FISTA
+    ((x_next, c_next, lamSeq k, δSeq k), ProjCounts.add cnt_k (ProjCounts.add cnt_mh cnt_fista))
+
+@[simp, grind =] theorem alg2FistaChainInstrumented_zero {m n : ℕ}
+    (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (S_x : Matrix (Fin n) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (k_Metro k_FISTA : ℕ) (τ : ℕ → ℝ)
+    (init : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) (lamSeq δSeq : ℕ → ℝ)
+    (mhStreams : ℕ → ℕ → ℝ × ℝ) (ξmSeq : ℕ → EuclideanSpace ℝ (Fin m))
+    (ξnSeq : ℕ → EuclideanSpace ℝ (Fin n)) :
+    alg2FistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init lamSeq δSeq mhStreams
+      ξmSeq ξnSeq 0 = (init, ProjCounts.zero) := by rfl
+
+@[simp, grind =] theorem alg2FistaChainInstrumented_succ {m n : ℕ}
+    (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (S_x : Matrix (Fin n) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (k_Metro k_FISTA : ℕ) (τ : ℕ → ℝ)
+    (init : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) (lamSeq δSeq : ℕ → ℝ)
+    (mhStreams : ℕ → ℕ → ℝ × ℝ) (ξmSeq : ℕ → EuclideanSpace ℝ (Fin m))
+    (ξnSeq : ℕ → EuclideanSpace ℝ (Fin n)) (k : ℕ) :
+    alg2FistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init lamSeq δSeq mhStreams
+        ξmSeq ξnSeq (k + 1) =
+      let (state_k, cnt_k) := alg2FistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init
+        lamSeq δSeq mhStreams ξmSeq ξnSeq k
+      let ((c_next, _), cnt_mh) := mhCorLoopInstrumented A b μ_c σ_c (lamSeq k) state_k.1
+        state_k.2.1 (mhStreams k) k_Metro
+      let ((x_next, _), cnt_fista) := rtoFistaStateInstrumented (A c_next) S_x b (lamSeq k)
+        (δSeq k) (ξmSeq k) (ξnSeq k) (τ k) state_k.1 k_FISTA
+      ((x_next, c_next, lamSeq k, δSeq k),
+        ProjCounts.add cnt_k (ProjCounts.add cnt_mh cnt_fista)) := by rfl
+
+/-- Exact accumulated projection count of `alg2FistaChainInstrumented`: `k_Gibbs * (k_Metro +
+k_FISTA)` forward projections and `k_Gibbs * k_FISTA` back projections. -/
+@[simp, grind =] theorem alg2FistaChainInstrumented_snd {m n : ℕ}
+    (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (S_x : Matrix (Fin n) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (k_Metro k_FISTA : ℕ) (τ : ℕ → ℝ)
+    (init : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) (lamSeq δSeq : ℕ → ℝ)
+    (mhStreams : ℕ → ℕ → ℝ × ℝ) (ξmSeq : ℕ → EuclideanSpace ℝ (Fin m))
+    (ξnSeq : ℕ → EuclideanSpace ℝ (Fin n)) (k_Gibbs : ℕ) :
+    (alg2FistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init lamSeq δSeq mhStreams
+      ξmSeq ξnSeq k_Gibbs).2 = ⟨k_Gibbs * (k_Metro + k_FISTA), k_Gibbs * k_FISTA⟩ := by
+  induction k_Gibbs with
+  | zero =>
+    rw [alg2FistaChainInstrumented_zero, zero_mul, zero_mul]
+    exact congrArg₂ ProjCounts.mk ProjCounts.zero_fwd ProjCounts.zero_back
+  | succ k ih =>
+    rw [alg2FistaChainInstrumented_succ]; dsimp only
+    rw [ih, mhCorLoopInstrumented_snd, rtoFistaStateInstrumented_snd,
+      ProjCounts.add_mk, ProjCounts.add_mk]
+    congr 1 <;> ring
+
+/-- Derived equivalent forward-projection cost of `alg2FistaChainInstrumented`: equals
+`totalEquivalentForwardProjections k_Gibbs k_FISTA k_Metro`. -/
+theorem equivForward_alg2FistaChainInstrumented {m n : ℕ}
+    (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (S_x : Matrix (Fin n) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (k_Metro k_FISTA : ℕ) (τ : ℕ → ℝ)
+    (init : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) (lamSeq δSeq : ℕ → ℝ)
+    (mhStreams : ℕ → ℕ → ℝ × ℝ) (ξmSeq : ℕ → EuclideanSpace ℝ (Fin m))
+    (ξnSeq : ℕ → EuclideanSpace ℝ (Fin n)) (k_Gibbs : ℕ) :
+    (alg2FistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init lamSeq δSeq mhStreams
+        ξmSeq ξnSeq k_Gibbs).2.equivForward =
+      totalEquivalentForwardProjections k_Gibbs k_FISTA k_Metro := by
+  rw [alg2FistaChainInstrumented_snd, ProjCounts.equivForward_mk,
+    totalEquivalentForwardProjections_apply]
+  ring
+
+/-- Functional equivalence between `alg2FistaChainInstrumented` and `alg2FistaChain` driven by the
+instrumented MH sequence `cSeq`. -/
+theorem alg2FistaChainInstrumented_fst_eq {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ)
+    (k_Metro k_FISTA : ℕ) (τ : ℕ → ℝ) (init : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ)
+    (lamSeq δSeq : ℕ → ℝ) (mhStreams : ℕ → ℕ → ℝ × ℝ)
+    (ξmSeq : ℕ → EuclideanSpace ℝ (Fin m)) (ξnSeq : ℕ → EuclideanSpace ℝ (Fin n)) (k : ℕ) :
+    (alg2FistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init lamSeq δSeq mhStreams
+        ξmSeq ξnSeq k).1 =
+      alg2FistaChain A S_x b k_FISTA τ init lamSeq δSeq
+        (fun j ↦ (alg2FistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init lamSeq δSeq
+          mhStreams ξmSeq ξnSeq (j + 1)).1.2.1)
+        ξmSeq ξnSeq k := by
+  induction k with
+  | zero => rfl
+  | succ j ih =>
+    rw [alg2FistaChainInstrumented_succ, alg2FistaChain_succ, alg2FistaStep_apply]
+    dsimp only
+    rw [rtoFistaStateInstrumented_fst_fst]
+    refine Prod.ext ?_ rfl
+    exact congr_arg
+      (rtoFistaIter (A _) S_x b (lamSeq j) (δSeq j) (ξmSeq j) (ξnSeq j) (τ j) · k_FISTA)
+      (congr_arg Prod.fst ih)
+
+/-- Instrumented `k_Gibbs`-sweep recursion for nonnegativity-constrained Algorithm 2 (`main.tex`
+Section 4.2, line 231 & line 237): runs `k_Metro` cached Metropolis–Hastings steps on `c` via
+`mhCorLoopInstrumented` and `k_FISTA` projected FISTA iterations on `x` via
+`nonnegRtoFistaStateInstrumented` per sweep, accumulating exact `ProjCounts`. -/
+def alg2NonnegFistaChainInstrumented {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ)
+    (k_Metro k_FISTA : ℕ) (τ : ℕ → ℝ) (init : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ)
+    (lamSeq δSeq : ℕ → ℝ) (mhStreams : ℕ → ℕ → ℝ × ℝ)
+    (ξmSeq : ℕ → EuclideanSpace ℝ (Fin m)) (ξnSeq : ℕ → EuclideanSpace ℝ (Fin n)) :
+    ℕ → (EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) × ProjCounts
+  | 0 => (init, ProjCounts.zero)
+  | k + 1 =>
+    let (state_k, cnt_k) := alg2NonnegFistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ
+      init lamSeq δSeq mhStreams ξmSeq ξnSeq k
+    let ((c_next, _), cnt_mh) := mhCorLoopInstrumented A b μ_c σ_c (lamSeq k) state_k.1
+      state_k.2.1 (mhStreams k) k_Metro
+    let ((x_next, _), cnt_fista) := nonnegRtoFistaStateInstrumented (A c_next) S_x b (lamSeq k)
+      (δSeq k) (ξmSeq k) (ξnSeq k) (τ k) state_k.1 k_FISTA
+    ((x_next, c_next, lamSeq k, δSeq k), ProjCounts.add cnt_k (ProjCounts.add cnt_mh cnt_fista))
+
+@[simp, grind =] theorem alg2NonnegFistaChainInstrumented_zero {m n : ℕ}
+    (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (S_x : Matrix (Fin n) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (k_Metro k_FISTA : ℕ) (τ : ℕ → ℝ)
+    (init : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) (lamSeq δSeq : ℕ → ℝ)
+    (mhStreams : ℕ → ℕ → ℝ × ℝ) (ξmSeq : ℕ → EuclideanSpace ℝ (Fin m))
+    (ξnSeq : ℕ → EuclideanSpace ℝ (Fin n)) :
+    alg2NonnegFistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init lamSeq δSeq
+      mhStreams ξmSeq ξnSeq 0 = (init, ProjCounts.zero) := by rfl
+
+@[simp, grind =] theorem alg2NonnegFistaChainInstrumented_succ {m n : ℕ}
+    (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (S_x : Matrix (Fin n) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (k_Metro k_FISTA : ℕ) (τ : ℕ → ℝ)
+    (init : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) (lamSeq δSeq : ℕ → ℝ)
+    (mhStreams : ℕ → ℕ → ℝ × ℝ) (ξmSeq : ℕ → EuclideanSpace ℝ (Fin m))
+    (ξnSeq : ℕ → EuclideanSpace ℝ (Fin n)) (k : ℕ) :
+    alg2NonnegFistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init lamSeq δSeq
+        mhStreams ξmSeq ξnSeq (k + 1) =
+      let (state_k, cnt_k) := alg2NonnegFistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA
+        τ init lamSeq δSeq mhStreams ξmSeq ξnSeq k
+      let ((c_next, _), cnt_mh) := mhCorLoopInstrumented A b μ_c σ_c (lamSeq k) state_k.1
+        state_k.2.1 (mhStreams k) k_Metro
+      let ((x_next, _), cnt_fista) := nonnegRtoFistaStateInstrumented (A c_next) S_x b (lamSeq k)
+        (δSeq k) (ξmSeq k) (ξnSeq k) (τ k) state_k.1 k_FISTA
+      ((x_next, c_next, lamSeq k, δSeq k),
+        ProjCounts.add cnt_k (ProjCounts.add cnt_mh cnt_fista)) := by rfl
+
+/-- Exact accumulated projection count of `alg2NonnegFistaChainInstrumented`: `k_Gibbs * (k_Metro +
+k_FISTA)` forward projections and `k_Gibbs * k_FISTA` back projections. -/
+@[simp, grind =] theorem alg2NonnegFistaChainInstrumented_snd {m n : ℕ}
+    (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (S_x : Matrix (Fin n) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (k_Metro k_FISTA : ℕ) (τ : ℕ → ℝ)
+    (init : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) (lamSeq δSeq : ℕ → ℝ)
+    (mhStreams : ℕ → ℕ → ℝ × ℝ) (ξmSeq : ℕ → EuclideanSpace ℝ (Fin m))
+    (ξnSeq : ℕ → EuclideanSpace ℝ (Fin n)) (k_Gibbs : ℕ) :
+    (alg2NonnegFistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init lamSeq δSeq
+      mhStreams ξmSeq ξnSeq k_Gibbs).2 = ⟨k_Gibbs * (k_Metro + k_FISTA), k_Gibbs * k_FISTA⟩ := by
+  induction k_Gibbs with
+  | zero =>
+    rw [alg2NonnegFistaChainInstrumented_zero, zero_mul, zero_mul]
+    exact congrArg₂ ProjCounts.mk ProjCounts.zero_fwd ProjCounts.zero_back
+  | succ k ih =>
+    rw [alg2NonnegFistaChainInstrumented_succ]; dsimp only
+    rw [ih, mhCorLoopInstrumented_snd, nonnegRtoFistaStateInstrumented_snd,
+      ProjCounts.add_mk, ProjCounts.add_mk]
+    congr 1 <;> ring
+
+/-- Derived equivalent forward-projection cost of `alg2NonnegFistaChainInstrumented`: equals
+`totalEquivalentForwardProjections k_Gibbs k_FISTA k_Metro`. -/
+theorem equivForward_alg2NonnegFistaChainInstrumented {m n : ℕ}
+    (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (S_x : Matrix (Fin n) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (k_Metro k_FISTA : ℕ) (τ : ℕ → ℝ)
+    (init : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) (lamSeq δSeq : ℕ → ℝ)
+    (mhStreams : ℕ → ℕ → ℝ × ℝ) (ξmSeq : ℕ → EuclideanSpace ℝ (Fin m))
+    (ξnSeq : ℕ → EuclideanSpace ℝ (Fin n)) (k_Gibbs : ℕ) :
+    (alg2NonnegFistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init lamSeq δSeq
+        mhStreams ξmSeq ξnSeq k_Gibbs).2.equivForward =
+      totalEquivalentForwardProjections k_Gibbs k_FISTA k_Metro := by
+  rw [alg2NonnegFistaChainInstrumented_snd, ProjCounts.equivForward_mk,
+    totalEquivalentForwardProjections_apply]
+  ring
+
+/-- Functional equivalence (`∀ k, 0 < τ k`) between `alg2NonnegFistaChainInstrumented` and
+`alg2NonnegFistaChain` driven by the instrumented MH sequence `cSeq`. -/
+theorem alg2NonnegFistaChainInstrumented_fst_eq {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
+    (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ)
+    (k_Metro k_FISTA : ℕ) {τ : ℕ → ℝ} (hτ : ∀ j, 0 < τ j)
+    (init : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) (lamSeq δSeq : ℕ → ℝ)
+    (mhStreams : ℕ → ℕ → ℝ × ℝ) (ξmSeq : ℕ → EuclideanSpace ℝ (Fin m))
+    (ξnSeq : ℕ → EuclideanSpace ℝ (Fin n)) (k : ℕ) :
+    (alg2NonnegFistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init lamSeq δSeq
+        mhStreams ξmSeq ξnSeq k).1 =
+      alg2NonnegFistaChain A S_x b k_FISTA τ init lamSeq δSeq
+        (fun j ↦ (alg2NonnegFistaChainInstrumented A S_x b μ_c σ_c k_Metro k_FISTA τ init lamSeq
+          δSeq mhStreams ξmSeq ξnSeq (j + 1)).1.2.1)
+        ξmSeq ξnSeq k := by
+  induction k with
+  | zero => rfl
+  | succ j ih =>
+    rw [alg2NonnegFistaChainInstrumented_succ, alg2NonnegFistaChain_succ,
+      alg2NonnegFistaStep_apply]
+    dsimp only
+    rw [nonnegRtoFistaStateInstrumented_fst_fst _ _ _ _ _ _ _ (hτ j)]
+    refine Prod.ext ?_ rfl
+    exact congr_arg
+      (nonnegRtoFistaIter (A _) S_x b (lamSeq j) (δSeq j) (ξmSeq j) (ξnSeq j) (τ j) · k_FISTA)
+      (congr_arg Prod.fst ih)
+
 /-- Post-burn-in posterior sample mean `(k_kept : ℝ)⁻¹ • ∑ i ∈ range k_kept, chain (k_burn + 1 + i)`
 over `k_kept` retained samples after `k_burn` burn-in samples. -/
 def postBurnInMean {E : Type*} [AddCommMonoid E] [Module ℝ E]
@@ -984,4 +1207,4 @@ theorem sparseBeads_fanBeam_bayesian_benchmark (b : EuclideanSpace ℝ (Fin 2)) 
 
 end SparseBeadsFanBeamBenchmark
 
-end ProbabilityTheory.BayesianCT
+end Papers.arxiv_2203_01045

@@ -17,8 +17,8 @@ public import Papers.arxiv_2211_10857.LocalContraction
 /-!
 # Local Linear Convergence of RTSMRAA and Error Corollaries
 
-Formalization of the main local linear convergence theorem (`\label{add0}`) and iterate error
-corollary (`\label{fe2}`) from Section 4 of *Restarted Nonnegativity Preserving Tensor Splitting
+Formalization of the main local linear convergence theorem (Theorem 4.7) and iterate error
+corollary (Corollary 4.8) from Section 4 of *Restarted Nonnegativity Preserving Tensor Splitting
 Methods via Relaxed Anderson Acceleration for Solving Multilinear Systems* (`arXiv:2211.10857`).
 
 ## Main declarations
@@ -26,13 +26,13 @@ Methods via Relaxed Anderson Acceleration for Solving Multilinear Systems* (`arX
 - `exists_isRtsmraaTrajectory_weightedInfNorm`: unconditional existence of Algorithm 1
   trajectories optimizing step 7 in the $\mathbf{x}^*$-weighted $\ell_\infty$ norm
   `weightedInfNorm xStar`.
-- `rtsmraa_local_linear_convergence` (Theorem `\label{add0}`): local linear residual decay
+- `rtsmraa_local_linear_convergence` (Theorem 4.7): local linear residual decay
   $\|f_{\mathcal{E}}(\mathbf{z}_k)\|_{\mathbf{x}^*,\infty} \le
   \tau \overline{c}^k \|f_{\mathcal{E}}(\mathbf{z}_0)\|_{\mathbf{x}^*,\infty}$ with
   $\tau = \frac{1 + c}{1 - c}$ for every $\overline{c} \in (c, 1)$, invariance of the ball
   $\mathbb{U}_{\hat{\delta}_1}$ for $(\mathbf{z}_k, \boldsymbol{\mu}_k)$ (and for accepted
   candidates $\mathbf{y}_{k+1}$), whenever $\mathbf{z}_0 \in \mathbb{U}_{\hat{\delta}_0}$.
-- `rtsmraa_error_linear_convergence` (Corollary `\label{fe2}`): local linear iterate error decay
+- `rtsmraa_error_linear_convergence` (Corollary 4.8): local linear iterate error decay
   $\|\mathbf{z}_k - \mathbf{x}^*\|_{\mathbf{x}^*,\infty} \le
   \tau^2 \overline{c}^k \|\mathbf{z}_0 - \mathbf{x}^*\|_{\mathbf{x}^*,\infty}$.
 - `rtsmraa_error_linear_convergence_euclidean`: transfer of the iterate error bound to the
@@ -40,16 +40,16 @@ Methods via Relaxed Anderson Acceleration for Solving Multilinear Systems* (`arX
 
 ## Source correspondence
 
-- Theorem `\label{add0}` (`anderson.tex`, Section 4):
+- Theorem 4.7 (`anderson.tex`, Section 4):
   `rtsmraa_local_linear_convergence` (proved for radii $0 < \hat{\delta}_0 \le \hat{\delta}_1
   \le \delta$,
   with Step 7 minimizing `weightedInfNorm xStar`; see `README.md#formalization-notes` and
   `Examples.lean`).
-- Corollary (`\eqref{fe2}`, `anderson.tex`, Section 4):
+- Corollary 4.8 ((4.31), `anderson.tex`, Section 4):
   `rtsmraa_error_linear_convergence`, `rtsmraa_error_linear_convergence_euclidean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_10857
 
@@ -78,7 +78,7 @@ theorem exists_isRtsmraaTrajectory_weightedInfNorm {ord n : ℕ}
 
 end WeightedTrajectoryExistence
 
-/-! ### 2. Theorem `\ref{add0}` and Corollary `\ref{fe2}`: Local linear convergence -/
+/-! ### 2. Theorem 4.7 and Corollary 4.8: Local linear convergence -/
 
 section MainConvergence
 
@@ -206,7 +206,7 @@ private lemma weightedInfNorm_mulVec_jacobian_le {ord n : ℕ} [NeZero n]
       have h1 := hlittle (δ' / ‖v‖) (div_pos hδ'_pos hv_norm_pos)
       rwa [div_mul_cancel₀ _ hv0] at h1
 
-/-- **Theorem `\ref{add0}`**: Under the assumptions of Lemma `\ref{map}` (a strong
+/-- **Theorem 4.7**: Under the assumptions of Lemma 4.4 (a strong
 $\mathcal{M}$-tensor $\mathcal{A}$ of order $ord + 2$ on $\mathrm{Fin}\,n$ with `[NeZero n]`,
 $\mathbf{b} \in \mathbb{R}_{++}^n$, weak regular splitting $\mathcal{A} = \mathcal{E} -
 \mathcal{F}$, unique positive solution $\mathbf{x}^* \in \mathbb{R}_{++}^n$, local contraction
@@ -967,7 +967,7 @@ theorem rtsmraa_local_linear_convergence {ord n : ℕ} [NeZero n]
     fun k hk hy hα ↦ (hind (k + 1)).2.2.1 k hk le_rfl hy hα,
     fun k ↦ (hind k).2.2.2 k le_rfl⟩
 
-/-- **Corollary `\ref{fe2}`**: Under the hypotheses of Theorem `\ref{add0}`, for the same
+/-- **Corollary 4.8**: Under the hypotheses of Theorem 4.7, for the same
 radii $0 < \hat{\delta}_0 \le \hat{\delta}_1 \le \delta$, every RTSMRAA trajectory starting at
 $\mathbf{z}_0 \in \mathbb{U}_{\hat{\delta}_0}$ satisfies the local linear iterate error
 bound
@@ -1027,7 +1027,7 @@ theorem rtsmraa_error_linear_convergence {ord n : ℕ} [NeZero n]
         exact mul_le_mul_of_nonneg_left hb0.2 (by positivity)
     _ = ((1 + c) / (1 - c)) ^ 2 * cBar ^ k * weightedInfNorm xStar (z 0 - xStar) := by ring
 
-/-- **Euclidean $\ell_2$ iterate error convergence**: transferring Corollary `\ref{fe2}` to the
+/-- **Euclidean $\ell_2$ iterate error convergence**: transferring Corollary 4.8 to the
 Euclidean $\ell_2$ norm on `EuclideanSpace ℝ (Fin n)` via norm equivalence yields a constant
 $K > 0$ such that
 $$\|\mathbf{z}_k - \mathbf{x}^*\|_2 \le K \tau^2 \overline{c}^k \|\mathbf{z}_0 -

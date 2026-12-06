@@ -188,7 +188,7 @@ theorem PerfectMatching.mem_edgeSet_iff {n : ℕ} (M : PerfectMatching n) (e : E
 theorem PerfectMatching.edge_injective {n : ℕ} (M : PerfectMatching n) :
     Function.Injective M.edge := by
   intro u₁ u₂ h
-  exact congrArg Edge.u h
+  rw [← M.edge_u u₁, ← M.edge_u u₂, h]
 
 /-- The characteristic vector `χ^M ∈ ℝ^{Edge n}` of a perfect matching `M`. -/
 def PerfectMatching.charVec {n : ℕ} (M : PerfectMatching n) : Edge n → ℝ :=
@@ -201,7 +201,7 @@ theorem PerfectMatching.charVec_eq_ite {n : ℕ} (M : PerfectMatching n) (e : Ed
 /-- `M.charVec e` is nonnegative. -/
 theorem PerfectMatching.charVec_nonneg {n : ℕ} (M : PerfectMatching n) (e : Edge n) :
     0 ≤ M.charVec e := by
-  simp only [charVec]; split_ifs <;> norm_num
+  by_cases h : M.memEdge e <;> simp [charVec, h]
 
 /-- `M.charVec e = 0` when `¬ M.memEdge e`. -/
 theorem PerfectMatching.charVec_of_not_memEdge {n : ℕ} {M : PerfectMatching n} {e : Edge n}
@@ -367,8 +367,7 @@ def Labeling.violates {n : ℕ} (L : Labeling n) (e : Edge n) : Prop :=
 
 /-- Characterization of `Labeling.violates`. -/
 theorem Labeling.violates_iff {n : ℕ} (L : Labeling n) (e : Edge n) :
-    L.violates e ↔ (L.u e.u = L.v e.v ∧ e.c = .blue) ∨ (L.u e.u ≠ L.v e.v ∧ e.c = .red) := by
-  rfl
+    L.violates e ↔ (L.u e.u = L.v e.v ∧ e.c = .blue) ∨ (L.u e.u ≠ L.v e.v ∧ e.c = .red) := by rfl
 
 /-- Decidability of `Labeling.violates`. -/
 instance {n : ℕ} (L : Labeling n) (e : Edge n) : Decidable (L.violates e) :=
@@ -407,8 +406,7 @@ def violationCount {n : ℕ} (M : PerfectMatching n) (L : Labeling n) : ℕ :=
 
 /-- Formula for `violationCount M L` as a filtered cardinality over `Fin n`. -/
 theorem violationCount_eq_card {n : ℕ} (M : PerfectMatching n) (L : Labeling n) :
-    violationCount M L = (Finset.univ.filter fun u : Fin n ↦ L.violates (M.edge u)).card := by
-  rfl
+    violationCount M L = (Finset.univ.filter fun u : Fin n ↦ L.violates (M.edge u)).card := by rfl
 
 /-- `violationCount M L` equals `(M.edgeSet ∩ L.violatingEdges).card`. -/
 theorem violationCount_eq_card_inter {n : ℕ} (M : PerfectMatching n) (L : Labeling n) :

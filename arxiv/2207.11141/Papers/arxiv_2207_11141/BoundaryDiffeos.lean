@@ -51,11 +51,11 @@ residual neural networks with $L^2$ SRVT / $Q$-transform distance invariance, an
 ## Source correspondence
 
 * `main.tex` (`arXiv:2207.11141v2`):
-  * Section 2.1 (, eq. (2.2), lines 218–222) and
-    Section 2.3 (, eq. (2.9), lines 387–403): orientation-preserving group
+  * Section 2.1 (eq. (2.2), lines 218–222) and
+    Section 2.3 (eq. (2.9), lines 387–403): orientation-preserving group
     $\mathrm{Diff}^+([0, 1])$, deep residual composition, and SRVT / $Q$-transform invariance.
-  * Section 3 (, non-polytopal disk example on line 419; Footnote 1 on
-    line 625) and Section 5.1 (, eqs. (5.3)–(5.6), lines 991–1016):
+  * Section 3 (non-polytopal disk example on line 419; Footnote 1 on
+    line 625) and Section 5.1 (eqs. (5.3)–(5.6), lines 991–1016):
     subgroup generation of the identity component, curve residual diffeomorphism layers, and
     unit-disk witness.
 

@@ -10,12 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2208_08394.Cubes
-public import Papers.arxiv_2208_08394.Techniques
+public import Papers.arxiv_2208_08394.Basic
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Linarith
+import Papers.arxiv_2208_08394.Cubes
+import Papers.arxiv_2208_08394.Techniques
 
 /-!
 # Depth-3 Sorting Networks: Exact Optimal Arity
@@ -96,6 +97,7 @@ theorem minArity_depth3_two : minArity 3 2 = 2 := by
 1. Sort row 0 (`k % 2 = 0`) and row 1 (`k % 2 = 1`) (arity `h`).
 2. Sort diagonal sets `T₀` (`(k / 2 + k % 2) % 2 = 0`) and `T₁` (`= 1`) (arity `h`).
 3. Sort every 2-element column `k / 2` (arity `2`). -/
+@[nolint defsWithUnderscore]
 def depth3NetworkEven (h : ℕ) : ComparatorNetwork (2 * h) 3 where
   layers
     | ⟨0, _⟩ => layerOfFun fun k : Fin (2 * h) ↦ k.val % 2
@@ -551,7 +553,8 @@ theorem depth3_last_layer_lower_bound {n : ℕ} (hn : 3 ≤ n)
         exact hD (hx ▸ P1.part_mem.mpr (Finset.mem_univ x))
       rw [hzero]
       omega
-  obtain ⟨r₁, hr₁_le, w₁, hw₁, hw₁0, hAB⟩ := cubes_first_step hn cfg0 htot0 hstacks0 hcolors0
+  obtain ⟨r₁, hr₁_le, w₁, hw₁, hw₁0, hAB⟩ :=
+    cubes_first_step (by omega) cfg0 htot0 hstacks0 hcolors0
   have hcol_mid : ∀ D : Finset (Fin n), colorCount (w₁ (Fin.last r₁)) D < m := by
     have hmono : ∀ t : Fin (r₁ + 1), ∀ D, colorCount (w₁ t) D ≤ colorCount (w₁ 0) D := by
       intro t
@@ -563,7 +566,7 @@ theorem depth3_last_layer_lower_bound {n : ℕ} (hn : 3 ≤ n)
     intro D
     exact lt_of_le_of_lt (hmono (Fin.last r₁) D) (hw₁0.symm ▸ hcolors0 D)
   obtain ⟨r₂, w₂, hw₂, hw₂0, hr₂_rem, htop₂⟩ :=
-    cubes_second_step (by dsimp [m]; omega) (w₁ (Fin.last r₁)) hcol_mid hAB
+    cubes_second_step (w₁ (Fin.last r₁)) hcol_mid hAB
   obtain ⟨w, hw, hw0, _, _, hw_ge⟩ := concat_cubeWalk hw₁ hw₂ hw₂0.symm
   have hr₂_ge : n / 2 + 1 ≤ r₂ + 1 := by
     have h1 := totalCubes_cubeWalk hw₁

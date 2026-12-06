@@ -17,10 +17,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Simulation Regressors, Hyperparameters, and Intended-Domain Non-Vacuity Witnesses
 
-This module formalizes Section 5 (*Numerical Simulations*, ) of Yingnan Cui and
+This module formalizes Section 5 (*Numerical Simulations*, `main.tex:632-668`) of Yingnan Cui and
 Anuradha M. Annaswamy, "Accelerated Performance and Accelerated Learning with Discrete-Time
 High-Order Tuners" (`arXiv:2203.16438`), together with concrete intended-domain instantiations of
-Theorems 1 and 2 on `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
+Theorems 3.1 and 4.1 on `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
 
 ## Main declarations
 
@@ -29,8 +29,10 @@ Theorems 1 and 2 on `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
   `Papers.arxiv_2203_16438.simTrueParam_apply`, `Papers.arxiv_2203_16438.simConstRegressor`,
   `Papers.arxiv_2203_16438.simConstRegressor_def`,
   `Papers.arxiv_2203_16438.simConstRegressor_apply`, `Papers.arxiv_2203_16438.simBeta`,
-  `Papers.arxiv_2203_16438.simGamma`, `Papers.arxiv_2203_16438.simAlpha`,
-  `Papers.arxiv_2203_16438.simAlpha_eq_mul`, `Papers.arxiv_2203_16438.simAlpha_mem_Ioo`,
+  `Papers.arxiv_2203_16438.simBeta_def`, `Papers.arxiv_2203_16438.simGamma`,
+  `Papers.arxiv_2203_16438.simGamma_def`, `Papers.arxiv_2203_16438.simAlpha`,
+  `Papers.arxiv_2203_16438.simAlpha_def`, `Papers.arxiv_2203_16438.simAlpha_eq_mul`,
+  `Papers.arxiv_2203_16438.simAlpha_mem_Ioo`,
   `Papers.arxiv_2203_16438.memℓp_infty_simConstRegressor`,
   `Papers.arxiv_2203_16438.not_isPersistentlyExciting_simConstRegressor`,
   `Papers.arxiv_2203_16438.simConst_ngdTrajectory_memℓp_infty`.
@@ -38,7 +40,7 @@ Theorems 1 and 2 on `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
   `Papers.arxiv_2203_16438.simPeRegressor`, `Papers.arxiv_2203_16438.simPeRegressor_def`,
   `Papers.arxiv_2203_16438.simPeRegressor_apply`,
   `Papers.arxiv_2203_16438.memℓp_infty_simPeRegressor`.
-- **Joint intended-domain non-vacuity witnesses for Theorems 1 and 2**:
+- **Joint intended-domain non-vacuity witnesses for Theorems 3.1 and 4.1**:
   `Papers.arxiv_2203_16438.supSqrtNormalizingSignal_altBasis2_eq`,
   `Papers.arxiv_2203_16438.witness_theorem1_altBasis2`,
   `Papers.arxiv_2203_16438.witness_theorem2_altBasis2`.
@@ -47,14 +49,14 @@ Theorems 1 and 2 on `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
 
 Anchored to `main.tex`:
 
-- Section 5.1: `Papers.arxiv_2203_16438.simTrueParam`,
+- Section 5.1 (`main.tex:635-653`): `Papers.arxiv_2203_16438.simTrueParam`,
   `Papers.arxiv_2203_16438.simConstRegressor`, `Papers.arxiv_2203_16438.simBeta`,
   `Papers.arxiv_2203_16438.simGamma`, `Papers.arxiv_2203_16438.simAlpha`,
   `Papers.arxiv_2203_16438.memℓp_infty_simConstRegressor`, and
   `Papers.arxiv_2203_16438.not_isPersistentlyExciting_simConstRegressor`.
-- Section 5.2: `Papers.arxiv_2203_16438.simPeRegressor` and
+- Section 5.2 (`main.tex:655-668`): `Papers.arxiv_2203_16438.simPeRegressor` and
   `Papers.arxiv_2203_16438.memℓp_infty_simPeRegressor`.
-- Intended-domain non-vacuity for  and :
+- Intended-domain non-vacuity for `Theorem 3.1` and `Theorem 4.1`:
   `Papers.arxiv_2203_16438.witness_theorem1_altBasis2` and
   `Papers.arxiv_2203_16438.witness_theorem2_altBasis2`.
 
@@ -63,7 +65,7 @@ Anchored to `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace ENNReal
 
@@ -74,42 +76,59 @@ namespace Papers.arxiv_2203_16438
 section ConstantInputs
 
 /-- True parameter vector `θ^* = [20, -3, 1]ᵀ ∈ EuclideanSpace ℝ (Fin 3)` used in Section 5. -/
+@[nolint defsWithUnderscore]
 def simTrueParam : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![20, -3, 1]
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.simTrueParam`. -/
-theorem simTrueParam_def : simTrueParam = WithLp.toLp 2 ![20, -3, 1] :=
+theorem simTrueParam_def : simTrueParam = WithLp.toLp 2 ![20, -3, 1] := by
   rfl
 
 @[simp, grind =]
-theorem simTrueParam_apply (i : Fin 3) : simTrueParam i = (![20, -3, 1] : Fin 3 → ℝ) i :=
+theorem simTrueParam_apply (i : Fin 3) : simTrueParam i = (![20, -3, 1] : Fin 3 → ℝ) i := by
   rfl
 
 /-- Piecewise-constant regressor sequence `φ_k ∈ EuclideanSpace ℝ (Fin 3)` from Section 5.1,
 taking value `[1, -2, 1]ᵀ` for `k < 251` and jumping to `[2, -1, -2]ᵀ` for `k ≥ 251`. -/
+@[nolint defsWithUnderscore]
 def simConstRegressor (k : ℕ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (if k < 251 then ![1, -2, 1] else ![2, -1, -2])
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.simConstRegressor`. -/
 theorem simConstRegressor_def :
-    simConstRegressor = fun k ↦ WithLp.toLp 2 (if k < 251 then ![1, -2, 1] else ![2, -1, -2]) :=
+    simConstRegressor = fun k ↦ WithLp.toLp 2 (if k < 251 then ![1, -2, 1] else ![2, -1, -2]) := by
   rfl
 
 @[simp, grind =]
 theorem simConstRegressor_apply (k : ℕ) :
-    simConstRegressor k = WithLp.toLp 2 (if k < 251 then ![1, -2, 1] else ![2, -1, -2]) :=
+    simConstRegressor k = WithLp.toLp 2 (if k < 251 then ![1, -2, 1] else ![2, -1, -2]) := by
   rfl
 
 /-- Hyperparameter `β = 0.5`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simBeta : ℝ := 1 / 2
 
+/-- Definitional equality for `Papers.arxiv_2203_16438.simBeta`. -/
+theorem simBeta_def : simBeta = 1 / 2 := by
+  rfl
+
 /-- Hyperparameter `γ = 0.0938`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simGamma : ℝ := 938 / 10000
 
+/-- Definitional equality for `Papers.arxiv_2203_16438.simGamma`. -/
+theorem simGamma_def : simGamma = 938 / 10000 := by
+  rfl
+
 /-- Normalized gradient descent step size `α = γ * β = 0.0469`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simAlpha : ℝ := 469 / 10000
 
-/-- Verification of the hyperparameter relation `α = γ * β` in . -/
+/-- Definitional equality for `Papers.arxiv_2203_16438.simAlpha`. -/
+theorem simAlpha_def : simAlpha = 469 / 10000 := by
+  rfl
+
+/-- Verification of the hyperparameter relation `α = γ * β` in `Eq. (35)` (`main.tex:637-644`). -/
 theorem simAlpha_eq_mul : simAlpha = simGamma * simBeta := by
   norm_num [simAlpha, simGamma, simBeta]
 
@@ -170,19 +189,20 @@ section SinusoidalInputs
 
 /-- Sinusoidal regressor sequence `φ_k = [1, 2 sin(k), 2 sin(2k)]ᵀ ∈ EuclideanSpace ℝ (Fin 3)`
 used in Section 5.2. -/
+@[nolint defsWithUnderscore]
 noncomputable def simPeRegressor (k : ℕ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![1, 2 * Real.sin (k : ℝ), 2 * Real.sin (2 * (k : ℝ))]
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.simPeRegressor`. -/
 theorem simPeRegressor_def :
     simPeRegressor = fun k : ℕ ↦
-      WithLp.toLp 2 ![1, 2 * Real.sin (k : ℝ), 2 * Real.sin (2 * (k : ℝ))] :=
+      WithLp.toLp 2 ![1, 2 * Real.sin (k : ℝ), 2 * Real.sin (2 * (k : ℝ))] := by
   rfl
 
 @[simp, grind =]
 theorem simPeRegressor_apply (k : ℕ) :
     simPeRegressor k =
-      WithLp.toLp 2 ![1, 2 * Real.sin (k : ℝ), 2 * Real.sin (2 * (k : ℝ))] :=
+      WithLp.toLp 2 ![1, 2 * Real.sin (k : ℝ), 2 * Real.sin (2 * (k : ℝ))] := by
   rfl
 
 /-- The sinusoidal regressor `simPeRegressor` belongs to `ℓ^∞` (`‖φ_k‖ ≤ 3`). -/

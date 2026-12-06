@@ -34,11 +34,10 @@ Udi Wieder, *"KL Divergence Estimation with Multi-group Attribution"* (`arXiv:22
    `symmSupNormReal` ($\|w\|_\infty = \max_{x \in \mathcal{X}}(w(x), 1/w(x))$),
    together with the bound $\mathrm{KL}(Q \| P) \in [0, \log(\|w\|_\infty)]$.
 3. **Ideal, exact, and $(\alpha, \beta)$ multi-group attribution**:
-   `Papers.arxiv_2202_13576.IsIdealMultiGroupAttribution` (`\label{def:id-attr}`),
-   `Papers.arxiv_2202_13576.IsMultiGroupAttribution` (`\label{def:attr}`), and
-   `Papers.arxiv_2202_13576.IsApproxMultiGroupAttribution` (`\label{def:ab-attr}`), along with their
-   soundness (`\eqref{eq:att2.1}`, `\eqref{eq:ab-att2.1}`) and improvement
-   (`\eqref{eq:att2.2}`, `\eqref{eq:ab-att2.2}`) consequences.
+   `Papers.arxiv_2202_13576.IsIdealMultiGroupAttribution` (Definition 1.2),
+   `Papers.arxiv_2202_13576.IsMultiGroupAttribution` (Definition 1.3), and
+   `Papers.arxiv_2202_13576.IsApproxMultiGroupAttribution` (Definition 3.1), along with their
+   soundness (Eqs. `(7)` and `(16)`) and improvement (Eqs. `(8)` and `(17)`) consequences.
 4. **Multiaccuracy and the multiaccuracy polytope**: `Papers.arxiv_2202_13576.IsMultiaccurate` and
    `multiaccuracyPolytope` ($K^\alpha(R, \mathcal{C})$), including convexity and
    nonemptiness for $\alpha \ge 0$.
@@ -46,7 +45,7 @@ Udi Wieder, *"KL Divergence Estimation with Multi-group Attribution"* (`arXiv:22
    `Papers.arxiv_2202_13576.IsPartition`, `Papers.arxiv_2202_13576.partitionReweighting`
    (wrapping `InformationTheory.partitionRecoveryMeasure`), the norm contraction
    $\|w\|_\infty \le \|w^*\|_\infty$, `Papers.arxiv_2202_13576.IsApproxMulticalibratedPartition`
-   (`\label{def:mcab}`), and `Papers.arxiv_2202_13576.IsMulticalibratedPartition`.
+   (Definition 3.4), and `Papers.arxiv_2202_13576.IsMulticalibratedPartition`.
 
 ## Main declarations
 
@@ -68,10 +67,9 @@ Udi Wieder, *"KL Divergence Estimation with Multi-group Attribution"* (`arXiv:22
 
 ## Source correspondence
 
-* `new_introduction.tex`: `\label{eq:def-kl}`, `\label{eq:bkl}`,
-  `\label{def:id-attr}`, `\label{def:attr}`, `\label{eq:att2.1}`, `\label{eq:att2.2}`.
-* `newdefs.tex`: lines 5–7, `\label{def:ab-attr}`,
-  `\label{eq:ab-att2.1}`, `\label{eq:ab-att2.2}`, lines 31–41, `\label{def:mcab}`, lines 69–73.
+* `new_introduction.tex`: Eqs. `(1)`, `(2)`, `(7)`, `(8)`, Definitions 1.2 and 1.3.
+* `newdefs.tex`: lines 5–7, Definition 3.1, Eqs. `(16)` and `(17)`, lines 31–41,
+  Definition 3.4, lines 69–73.
 * `multiacc.tex`: line 6 (convexity and nonemptiness of $K^\alpha$).
 -/
 
@@ -377,7 +375,7 @@ section AttributionDefs
 
 variable {α : Type*} [MeasurableSpace α]
 
-/-- **Ideal multi-group attribution** (`\label{def:id-attr}`): for every `C ∈ Cset`,
+/-- **Ideal multi-group attribution** (Definition 1.2): for every `C ∈ Cset`,
 `Q.real C = R.real C` and `klDiv (Q[|C]) (P[|C]) = klDiv (R[|C]) (P[|C])`. -/
 def IsIdealMultiGroupAttribution (P R Q : Measure α) (Cset : Set (Set α)) : Prop :=
   ∀ C ∈ Cset, Q.real C = R.real C ∧ klDiv (Q[|C]) (P[|C]) = klDiv (R[|C]) (P[|C])
@@ -388,7 +386,7 @@ theorem isIdealMultiGroupAttribution_iff (P R Q : Measure α) (Cset : Set (Set �
       ∀ C ∈ Cset, Q.real C = R.real C ∧ klDiv (Q[|C]) (P[|C]) = klDiv (R[|C]) (P[|C]) := by
   rfl
 
-/-- **Exact multi-group attribution** (`\label{def:attr}`): for every `C ∈ Cset`,
+/-- **Exact multi-group attribution** (Definition 1.3): for every `C ∈ Cset`,
 `Q.real C = R.real C` and
 `klDiv (R[|C]) (Q[|C]) + klDiv (Q[|C]) (P[|C]) = klDiv (R[|C]) (P[|C])`. -/
 def IsMultiGroupAttribution (P R Q : Measure α) (Cset : Set (Set α)) : Prop :=
@@ -402,7 +400,7 @@ theorem isMultiGroupAttribution_iff (P R Q : Measure α) (Cset : Set (Set α)) :
         klDiv (R[|C]) (Q[|C]) + klDiv (Q[|C]) (P[|C]) = klDiv (R[|C]) (P[|C]) := by
   rfl
 
-/-- **Soundness** (`\eqref{eq:att2.1}`): exact multi-group attribution implies
+/-- **Soundness** (Eq. `(7)`): exact multi-group attribution implies
 `klDiv (Q[|C]) (P[|C]) ≤ klDiv (R[|C]) (P[|C])` for every `C ∈ Cset`. -/
 theorem klDiv_cond_le_of_isMultiGroupAttribution {P R Q : Measure α} {Cset : Set (Set α)}
     (h : IsMultiGroupAttribution P R Q Cset) {C : Set α} (hC : C ∈ Cset) :
@@ -410,7 +408,7 @@ theorem klDiv_cond_le_of_isMultiGroupAttribution {P R Q : Measure α} {Cset : Se
   rw [← (h C hC).2]
   exact le_add_self
 
-/-- **Improvement** (`\eqref{eq:att2.2}`): exact multi-group attribution implies
+/-- **Improvement** (Eq. `(8)`): exact multi-group attribution implies
 `klDiv (R[|C]) (Q[|C]) ≤ klDiv (R[|C]) (P[|C])` for every `C ∈ Cset`. -/
 theorem klDiv_cond_target_le_of_isMultiGroupAttribution {P R Q : Measure α} {Cset : Set (Set α)}
     (h : IsMultiGroupAttribution P R Q Cset) {C : Set α} (hC : C ∈ Cset) :
@@ -434,7 +432,7 @@ theorem klDivReal_cond_target_le_of_isMultiGroupAttribution {P R Q : Measure α}
     klDivReal (R[|C]) (Q[|C]) ≤ klDivReal (R[|C]) (P[|C]) :=
   ENNReal.toReal_mono hfin (klDiv_cond_target_le_of_isMultiGroupAttribution h hC)
 
-/-- **Approximate `(a, b)` multi-group attribution** (`\label{def:ab-attr}`): for every `C ∈ Cset`,
+/-- **Approximate `(a, b)` multi-group attribution** (Definition 3.1): for every `C ∈ Cset`,
 `|Q.real C - R.real C| ≤ a` and, whenever `0 < R.real C`, `0 < Q.real C`,
 `klDiv (R[|C]) (Q[|C]) ≠ ∞`, and
 `|klDivReal (R[|C]) (Q[|C]) + klDivReal (Q[|C]) (P[|C]) - klDivReal (R[|C]) (P[|C])| ≤
@@ -494,7 +492,7 @@ theorem isApproxMultiGroupAttribution_of_isMultiGroupAttribution [Finite α]
   refine ⟨hQC, hRQ_fin, ?_⟩
   simp [sub_eq_zero.mpr hreal]
 
-/-- **Approximate soundness** (`\eqref{eq:ab-att2.1}`): for `C ∈ Cset` with `0 < R.real C`,
+/-- **Approximate soundness** (Eq. `(16)`): for `C ∈ Cset` with `0 < R.real C`,
 `klDivReal (Q[|C]) (P[|C]) - b / R.real C ≤ klDivReal (R[|C]) (P[|C])`. -/
 theorem klDivReal_cond_le_of_isApproxMultiGroupAttribution {a b : ℝ} {P R Q : Measure α}
     {Cset : Set (Set α)} (h : IsApproxMultiGroupAttribution a b P R Q Cset)
@@ -503,7 +501,7 @@ theorem klDivReal_cond_le_of_isApproxMultiGroupAttribution {a b : ℝ} {P R Q : 
   have hpyth := (abs_le.mp ((h C hC).2 hRC).2.2).2
   linarith [klDivReal_nonneg (R[|C]) (Q[|C])]
 
-/-- **Approximate improvement** (`\eqref{eq:ab-att2.2}`): for `C ∈ Cset` with `0 < R.real C`,
+/-- **Approximate improvement** (Eq. `(17)`): for `C ∈ Cset` with `0 < R.real C`,
 `klDivReal (R[|C]) (Q[|C]) - b / R.real C ≤ klDivReal (R[|C]) (P[|C])`. -/
 theorem klDivReal_cond_target_le_of_isApproxMultiGroupAttribution {a b : ℝ} {P R Q : Measure α}
     {Cset : Set (Set α)} (h : IsApproxMultiGroupAttribution a b P R Q Cset)
@@ -835,7 +833,7 @@ theorem symmSupNormReal_partitionReweighting_le [Fintype α] [MeasurableSingleto
     exact (ENNReal.ofReal_le_ofReal_iff (zero_le_one.trans
       (one_le_symmSupNormReal_of_pos (hwstar_pos x₀)))).mp hle
 
-/-- **`a`-Approximate multicalibration** (`\label{def:mcab}`, `newdefs.tex`, lines 60–67):
+/-- **`a`-Approximate multicalibration** (Definition 3.4, `newdefs.tex`, lines 60–67):
 the partition `S` is `a`-approximately multi-calibrated for `(P, R, Cset)` if for all `C ∈ Cset`,
 `∑ i, R.real (S i) * |(R[|S i]).real C - (P[|S i]).real C| ≤ a`. -/
 def IsApproxMulticalibratedPartition (a : ℝ) (P R : Measure α) (S : ι → Set α)

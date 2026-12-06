@@ -19,30 +19,34 @@ import Mathlib.MeasureTheory.Integral.Pi
 /-!
 # Periodic Sobolev Jacobi Projection Error and Source Erratum Disproof
 
-Formalizes Section 3 (Theorem 4, , `\eqref{Eq3.20}`–`\eqref{Eq3.21}`) of
-BenSaber, Dabo-Niang, and Karoui (`arXiv:2202.01283v1`), together with the source-erratum
-counterexample for the omitted Sobolev norm factor.
+Formalizes Section 3 (Theorem 4, Eqs. (63)–(64)) of BenSaber, Dabo-Niang, and Karoui
+(`arXiv:2202.01283v1`), together with the source-erratum counterexample for the omitted Sobolev
+norm factor.
 
 ## Main declarations
 
-* Repaired Theorem 4 (, `\eqref{Eq3.20}`–`\eqref{Eq3.21}`):
-  `sobolev_jacobiProj_L2_error`, `sobolev_jacobiProj_sup_error`, `sobolev_jacobiProj_error`.
+* Repaired Theorem 4 (Eqs. (63)–(64)):
+  `sobolev_jacobiProj_L2_error`, `sobolev_jacobiProj_sup_error`,
+  `sobolev_jacobiProj_sup_error_of_pos`, `sobolev_jacobiProj_error`.
 * Source erratum disproof: `not_theorem4_literal_missing_norm`.
 
 ## Source correspondence
 (`Multivariate_Regression_Final_02-02-2022.tex`)
 
-* Theorem 4 (, `\eqref{Eq3.20}`–`\eqref{Eq3.21}`):
+* Theorem 4 (Eqs. (63)–(64)):
   `sobolev_jacobiProj_L2_error`, `sobolev_jacobiProj_sup_error`, `sobolev_jacobiProj_error`.
 
 ## Formalization Notes
 
-* Theorem 4 (`\eqref{Eq3.20}`–`\eqref{Eq3.21}`): omits the Sobolev norm factor `‖f‖_{H^{s+d/2}}`
-  on the right-hand side (and writes `‖f‖_{H^s}` in intermediate steps `\eqref{Eq4.9}`–
-  `\eqref{Eq4.13}`); disproved by `not_theorem4_literal_missing_norm` via scaling `u ↦ c • u`.
-  In the proof, splitting frequencies at `N / (2 e π)` handles all `α ≥ -1 / 2` (avoiding the
-  unweighted Bessel inequality at `α = -1 / 2`) at the cost of an explicit `Real.exp s` factor
-  and replacing `d / (s - d(α + 1))` by `√(d / (2s))` via `abs_jacobiProj_le_of_sup`.
+* Theorem 4 (Eqs. (63)–(64)): omits the Sobolev norm factor `‖f‖_{H^{s+d/2}}` on the right-hand
+  side (and writes `‖f‖_{H^s}` in intermediate proof steps); disproved by
+  `not_theorem4_literal_missing_norm` via scaling `u ↦ c • u`.
+  In the proof, a three-way frequency split at `M₁ = 2 ⌊N / (2 e π)⌋` and
+  `M₂ = 2 ⌊3 N / (5 π)⌋` handles all `α ≥ -1 / 2` (avoiding the unweighted Bessel inequality at
+  `α = -1 / 2`) while preserving the exact `s`-independent prefactor `C(α, d)` and both
+  `√(d / (2 s))` (Eq. (63)) and `d / (s - d * (α + 1))` (Eq. (64), for `s > d * (α + 1)`),
+  plus an unconditional `√(d / (2 s))` `L^∞` bound for all `s > 0`
+  (`sobolev_jacobiProj_sup_error_of_pos`).
 -/
 
 public section
@@ -67,15 +71,70 @@ private lemma jacobiProj_zero_dim_eq {α : ℝ} (N : ℕ) (f : (Fin 0 → ℝ) �
   simp_rw [hb0, hwt0, mul_one, h0_eq]
   simp [Measure.real, hvol0]
 
-/-- **Theorem 4 (, `\eqref{Eq3.20}`, repaired)**: weighted `L²(ω_α)` Jacobi
-projection error for periodic Sobolev functions `u ∈ H^{s + d / 2}([0, 1]^d)` (`α ≥ -1 / 2`,
-`N ≥ 2`, `N / log N ≥ (s + d + 1 / 2) / log 2`). -/
+private def splitLow {d : ℕ} {s : ℝ} (N : ℕ)
+    (u : PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2)) :
+    PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2) :=
+  PeriodicBox.proj (unitLen d) (s + (d : ℝ) / 2)
+    (2 * Nat.floor ((N : ℝ) / (2 * Real.exp 1 * Real.pi))) u
+
+private def splitMid {d : ℕ} {s : ℝ} (N : ℕ)
+    (u : PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2)) :
+    PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2) :=
+  PeriodicBox.proj (unitLen d) (s + (d : ℝ) / 2)
+    (2 * Nat.floor (3 * (N : ℝ) / (5 * Real.pi))) u - splitLow N u
+
+private def splitHigh {d : ℕ} {s : ℝ} (N : ℕ)
+    (u : PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2)) :
+    PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2) :=
+  u - PeriodicBox.proj (unitLen d) (s + (d : ℝ) / 2)
+    (2 * Nat.floor (3 * (N : ℝ) / (5 * Real.pi))) u
+
+private lemma sobolev_three_way_split_eq {d : ℕ} {α s : ℝ} (hα_gt : -1 < α) (hs : 0 < s)
+    (N : ℕ) (u : PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2)) :
+    ContinuousOn (realBoxEval (splitLow N u)) (unitCube d) ∧
+      ContinuousOn (realBoxEval (splitMid N u)) (unitCube d) ∧
+      ContinuousOn (realBoxEval (splitHigh N u)) (unitCube d) ∧
+      (fun x ↦ realBoxEval u x - jacobiProj d α N (realBoxEval u) x) =
+        fun x ↦
+          (realBoxEval (splitLow N u) x - jacobiProj d α N (realBoxEval (splitLow N u)) x) +
+            ((realBoxEval (splitMid N u) x -
+                jacobiProj d α N (realBoxEval (splitMid N u)) x) +
+              (realBoxEval (splitHigh N u) x -
+                jacobiProj d α N (realBoxEval (splitHigh N u)) x)) := by
+  have hsplit_u : u = splitLow N u + (splitMid N u + splitHigh N u) := by
+    dsimp [splitLow, splitMid, splitHigh]; abel
+  have hr : (d : ℝ) / 2 < s + (d : ℝ) / 2 := by linarith
+  have hcl : ContinuousOn (realBoxEval (splitLow N u)) (unitCube d) :=
+    (continuous_realBoxEval hr _).continuousOn
+  have hcm : ContinuousOn (realBoxEval (splitMid N u)) (unitCube d) :=
+    (continuous_realBoxEval hr _).continuousOn
+  have hch : ContinuousOn (realBoxEval (splitHigh N u)) (unitCube d) :=
+    (continuous_realBoxEval hr _).continuousOn
+  have hcmh : ContinuousOn (fun x ↦ realBoxEval (splitMid N u) x + realBoxEval (splitHigh N u) x)
+      (unitCube d) := hcm.add hch
+  refine ⟨hcl, hcm, hch, funext fun x ↦ ?_⟩
+  have ha1 : realBoxEval u x =
+      realBoxEval (splitLow N u) x +
+        (realBoxEval (splitMid N u) x + realBoxEval (splitHigh N u) x) := by
+    conv_lhs => rw [hsplit_u, realBoxEval_add hr _ (_ + _) x, realBoxEval_add hr _ _ x]
+  have ha2 : jacobiProj d α N (realBoxEval u) x =
+      jacobiProj d α N (realBoxEval (splitLow N u)) x +
+        (jacobiProj d α N (realBoxEval (splitMid N u)) x +
+          jacobiProj d α N (realBoxEval (splitHigh N u)) x) := by
+    rw [← jacobiProj_add hα_gt N hcm hch x, ← jacobiProj_add hα_gt N hcl hcmh x]
+    congr 1; ext y
+    conv_lhs => rw [hsplit_u, realBoxEval_add hr _ (_ + _) y, realBoxEval_add hr _ _ y]
+  linarith
+
+/-- **Theorem 4 (Eq. (63), repaired)**: weighted `L²(ω_α)` Jacobi projection error for periodic
+Sobolev functions `u ∈ H^{s + d / 2}([0, 1]^d)` (`α ≥ -1 / 2`, `s > 0`, `N ≥ 2`,
+`N / log N ≥ (s + d + 1 / 2) / log 2`). -/
 theorem sobolev_jacobiProj_L2_error (d : ℕ) {α : ℝ} (hα : -1 / 2 ≤ α) :
     ∃ C : ℝ, 0 < C ∧ ∀ {s : ℝ}, 0 < s → ∀ {N : ℕ}, 2 ≤ N →
       (s + (d : ℝ) + 1 / 2) / Real.log 2 ≤ (N : ℝ) / Real.log N →
       ∀ (u : PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2)),
         jacobiWeightedNorm d α (fun x ↦ realBoxEval u x - jacobiProj d α N (realBoxEval u) x) ≤
-          C * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by
+          C * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · refine ⟨1, zero_lt_one, fun {s} hs {N} _ _ u ↦ ?_⟩
     have hz : (fun x : Fin 0 → ℝ ↦ realBoxEval u x - jacobiProj 0 α N (realBoxEval u) x) =
@@ -85,120 +144,123 @@ theorem sobolev_jacobiProj_L2_error (d : ℕ) {α : ℝ} (hα : -1 / 2 ≤ α) :
   · have hα_gt : -1 < α := by linarith
     set C_low : ℝ := (2 : ℝ) ^ ((d : ℝ) / 2) * (d : ℝ) * (1 + lowFreqTailConst α) ^ d *
       lowFreqTailConst α
+    set C_mid : ℝ := Real.sqrt 2 * (d : ℝ) * (1 + midFreqTailConst α) ^ d *
+      midFreqTailConst α * Real.exp ((d : ℝ) / 2) * midDecayConst
     set C_high : ℝ := Real.sqrt (2 * (d : ℝ) * (3 : ℝ) ^ (d - 1) *
-      (2 * Real.pi) ^ (-(d : ℝ)) * (2 * Real.exp 1 * Real.pi + 1))
-    set C : ℝ := max 1 (Real.sqrt (gammaConst d α) * (C_low + C_high))
+      (2 * Real.pi) ^ (-(d : ℝ)) * (5 * Real.pi / 3 + 1))
+    set C : ℝ := max 1 (Real.sqrt (gammaConst d α) * (C_low + C_mid + C_high))
     refine ⟨C, lt_of_lt_of_le zero_lt_one (le_max_left _ _), fun {s} hs {N} hN hlog u ↦ ?_⟩
-    set M := 2 * Nat.floor ((N : ℝ) / (2 * Real.exp 1 * Real.pi))
-    set u_low := PeriodicBox.proj (unitLen d) (s + (d : ℝ) / 2) M u
-    set u_high := u - u_low
-    have hsplit_u : u = u_low + u_high := by dsimp [u_high]; abel
-    have hr : (d : ℝ) / 2 < s + (d : ℝ) / 2 := by linarith
-    have hcl : ContinuousOn (realBoxEval u_low) (unitCube d) :=
-      (continuous_realBoxEval hr u_low).continuousOn
-    have hch : ContinuousOn (realBoxEval u_high) (unitCube d) :=
-      (continuous_realBoxEval hr u_high).continuousOn
+    set u_low := splitLow N u
+    set u_mid := splitMid N u
+    set u_high := splitHigh N u
+    obtain ⟨hcl, hcm, hch, hlin⟩ := sobolev_three_way_split_eq hα_gt hs N u
     have hclp : ContinuousOn (fun x ↦ realBoxEval u_low x - jacobiProj d α N (realBoxEval u_low) x)
         (unitCube d) := hcl.sub (continuous_jacobiProj α N (realBoxEval u_low)).continuousOn
+    have hcmp : ContinuousOn (fun x ↦ realBoxEval u_mid x - jacobiProj d α N (realBoxEval u_mid) x)
+        (unitCube d) := hcm.sub (continuous_jacobiProj α N (realBoxEval u_mid)).continuousOn
     have hchp : ContinuousOn
         (fun x ↦ realBoxEval u_high x - jacobiProj d α N (realBoxEval u_high) x) (unitCube d) :=
       hch.sub (continuous_jacobiProj α N (realBoxEval u_high)).continuousOn
-    have hlin : (fun x ↦ realBoxEval u x - jacobiProj d α N (realBoxEval u) x) =
-        fun x ↦ (realBoxEval u_low x - jacobiProj d α N (realBoxEval u_low) x) +
-          (realBoxEval u_high x - jacobiProj d α N (realBoxEval u_high) x) := by
-      ext x
-      have ha1 : realBoxEval u x = realBoxEval u_low x + realBoxEval u_high x := by
-        conv_lhs => rw [hsplit_u, realBoxEval_add hr u_low u_high x]
-      have ha2 : jacobiProj d α N (realBoxEval u) x =
-          jacobiProj d α N (realBoxEval u_low) x + jacobiProj d α N (realBoxEval u_high) x := by
-        rw [← jacobiProj_add hα_gt N hcl hch x]
-        congr 1; ext y; conv_lhs => rw [hsplit_u, realBoxEval_add hr u_low u_high y]
+    have hcmhp : ContinuousOn
+        (fun x ↦ (realBoxEval u_mid x - jacobiProj d α N (realBoxEval u_mid) x) +
+          (realBoxEval u_high x - jacobiProj d α N (realBoxEval u_high) x)) (unitCube d) :=
+      hcmp.add hchp
+    have htri' : jacobiWeightedNorm d α
+        (fun x ↦ realBoxEval u x - jacobiProj d α N (realBoxEval u) x) ≤
+        jacobiWeightedNorm d α
+            (fun x ↦ realBoxEval u_low x - jacobiProj d α N (realBoxEval u_low) x) +
+          jacobiWeightedNorm d α
+            (fun x ↦ realBoxEval u_mid x - jacobiProj d α N (realBoxEval u_mid) x) +
+          jacobiWeightedNorm d α
+            (fun x ↦ realBoxEval u_high x - jacobiProj d α N (realBoxEval u_high) x) := by
+      have h1 := hlin ▸ jacobiWeightedNorm_add_le hα_gt hclp hcmhp
+      have h2 := jacobiWeightedNorm_add_le hα_gt hcmp hchp
       linarith
-    have htri := (hlin ▸ jacobiWeightedNorm_add_le hα_gt hclp hchp)
     have hB_low : 0 ≤ C_low * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by
       dsimp [C_low]; positivity [lowFreqTailConst_nonneg α]
     have h1 := jacobiWeightedNorm_le_of_sup hα_gt hB_low hclp
       (fun x hx ↦ low_freq_eval_sub_proj_le hd hN hα hs hlog u hx)
-    have hB_high :
-        0 ≤ C_high * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by
+    have hB_mid : 0 ≤ C_mid * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by
+      dsimp [C_mid]; positivity [midFreqTailConst_nonneg α, midDecayConst_pos.le]
+    have h2 := jacobiWeightedNorm_le_of_sup hα_gt hB_mid hcmp
+      (fun x hx ↦ mid_freq_eval_sub_proj_le hd hN hα hs hlog u hx)
+    have hB_high : 0 ≤ C_high * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by
       dsimp [C_high]; positivity
-    have h2 : jacobiWeightedNorm d α
+    have h56_le : (5 / 6 : ℝ) ^ s ≤ 1 :=
+      Real.rpow_le_one (by norm_num) (by norm_num) hs.le
+    have h3 : jacobiWeightedNorm d α
         (fun x ↦ realBoxEval u_high x - jacobiProj d α N (realBoxEval u_high) x) ≤
-        C_high * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ *
+        C_high * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ *
           Real.sqrt (gammaConst d α) :=
       (jacobiWeightedNorm_sub_jacobiProj_le hα_gt N hch).trans
-        (jacobiWeightedNorm_le_of_sup hα_gt hB_high hch
-          (fun x _ ↦ high_freq_eval_le hd hN hs hlog u x))
-    have h1_le : C_low * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ *
-        Real.sqrt (gammaConst d α) ≤
-        (Real.sqrt (gammaConst d α) * C_low) * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) *
-          (N : ℝ) ^ (-s) * ‖u‖ := by
-      have hexp1 : 1 ≤ Real.exp s := Real.one_le_exp hs.le
-      calc _ = (Real.sqrt (gammaConst d α) * C_low) * 1 * Real.sqrt ((d : ℝ) / (2 * s)) *
-              (N : ℝ) ^ (-s) * ‖u‖ := by ring
-        _ ≤ (Real.sqrt (gammaConst d α) * C_low) * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) *
-              (N : ℝ) ^ (-s) * ‖u‖ := by
-            gcongr; dsimp [C_low]; positivity [lowFreqTailConst_nonneg α]
+        (jacobiWeightedNorm_le_of_sup hα_gt hB_high hch fun x _ ↦ by
+          refine (high_freq_outer_eval_le hd hN hs hlog u x).trans ?_
+          dsimp [C_high]
+          calc C_high * (5 / 6 : ℝ) ^ s * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖
+              ≤ C_high * 1 * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by
+                gcongr
+            _ = C_high * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by ring)
     calc jacobiWeightedNorm d α (fun x ↦ realBoxEval u x - jacobiProj d α N (realBoxEval u) x)
-        ≤ Real.sqrt (gammaConst d α) * (C_low + C_high) * Real.exp s *
+        ≤ Real.sqrt (gammaConst d α) * (C_low + C_mid + C_high) *
             Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by
-          linarith [htri, h1.trans h1_le, h2]
-      _ ≤ C * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by
+          linarith [htri', h1, h2, h3]
+      _ ≤ C * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by
           gcongr; exact le_max_right _ _
 
-/-- **Theorem 4 (, `\eqref{Eq3.21}`, repaired)**: uniform `L^∞` Jacobi projection
-error on `[0, 1]^d` for periodic Sobolev functions `u ∈ H^{s + d / 2}([0, 1]^d)`.
-Note: applying `abs_jacobiProj_le_of_sup` gives the `√(d / (2s))` prefactor unconditionally for
-all `s > 0`; when `s > d * (α + 1)`, the exponent `-s + d * (α + 1)` is strictly negative. -/
+/-- **Theorem 4 (Eq. (64), repaired)**: uniform `L^∞` Jacobi projection error on `[0, 1]^d` for
+periodic Sobolev functions `u ∈ H^{s + d / 2}([0, 1]^d)` (`α ≥ -1 / 2`, `s > d * (α + 1)`,
+`N ≥ 2`, `N / log N ≥ (s + d + 1 / 2) / log 2`). -/
 theorem sobolev_jacobiProj_sup_error (d : ℕ) {α : ℝ} (hα : -1 / 2 ≤ α) :
-    ∃ C : ℝ, 0 < C ∧ ∀ {s : ℝ}, 0 < s → ∀ {N : ℕ}, 2 ≤ N →
+    ∃ C : ℝ, 0 < C ∧ ∀ {s : ℝ}, (d : ℝ) * (α + 1) < s → ∀ {N : ℕ}, 2 ≤ N →
       (s + (d : ℝ) + 1 / 2) / Real.log 2 ≤ (N : ℝ) / Real.log N →
       ∀ (u : PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2)),
         ∀ x ∈ unitCube d,
           |realBoxEval u x - jacobiProj d α N (realBoxEval u) x| ≤
-            C * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) *
+            C * ((d : ℝ) / (s - (d : ℝ) * (α + 1))) *
               (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u‖ := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · refine ⟨1, zero_lt_one, fun {s} _ {N} _ _ u x _ ↦ ?_⟩
+  · refine ⟨1, zero_lt_one, fun {s} hs {N} _ _ u x _ ↦ ?_⟩
     rw [jacobiProj_zero_dim_eq, sub_self, abs_zero]
     simp
   · have hα_gt : -1 < α := by linarith
     set C_low : ℝ := (2 : ℝ) ^ ((d : ℝ) / 2) * (d : ℝ) * (1 + lowFreqTailConst α) ^ d *
       lowFreqTailConst α
+    set C_mid : ℝ := (d : ℝ) * (1 + midFreqTailConst α) ^ d *
+      midFreqTailConst α * Real.exp ((d : ℝ) / 2) * midDecayConst
     set C_high : ℝ := Real.sqrt (2 * (d : ℝ) * (3 : ℝ) ^ (d - 1) *
-      (2 * Real.pi) ^ (-(d : ℝ)) * (2 * Real.exp 1 * Real.pi + 1))
+      (2 * Real.pi) ^ (-(d : ℝ)) * (5 * Real.pi / 3 + 1))
     set C_p : ℝ := 1 + Real.sqrt ((christoffelConstant α) ^ d) * (2 : ℝ) ^ ((d : ℝ) * (α + 1))
-    set C : ℝ := max 1 (C_low + C_p * C_high)
-    refine ⟨C, lt_of_lt_of_le zero_lt_one (le_max_left _ _), fun {s} hs {N} hN hlog u x hx ↦ ?_⟩
-    set M := 2 * Nat.floor ((N : ℝ) / (2 * Real.exp 1 * Real.pi))
-    set u_low := PeriodicBox.proj (unitLen d) (s + (d : ℝ) / 2) M u
-    set u_high := u - u_low
-    have hsplit_u : u = u_low + u_high := by dsimp [u_high]; abel
-    have hr : (d : ℝ) / 2 < s + (d : ℝ) / 2 := by linarith
-    have hcl : ContinuousOn (realBoxEval u_low) (unitCube d) :=
-      (continuous_realBoxEval hr u_low).continuousOn
-    have hch : ContinuousOn (realBoxEval u_high) (unitCube d) :=
-      (continuous_realBoxEval hr u_high).continuousOn
-    have hlin : realBoxEval u x - jacobiProj d α N (realBoxEval u) x =
-        (realBoxEval u_low x - jacobiProj d α N (realBoxEval u_low) x) +
-          (realBoxEval u_high x - jacobiProj d α N (realBoxEval u_high) x) := by
-      have ha1 : realBoxEval u x = realBoxEval u_low x + realBoxEval u_high x := by
-        conv_lhs => rw [hsplit_u, realBoxEval_add hr u_low u_high x]
-      have ha2 : jacobiProj d α N (realBoxEval u) x =
-          jacobiProj d α N (realBoxEval u_low) x + jacobiProj d α N (realBoxEval u_high) x := by
-        rw [← jacobiProj_add hα_gt N hcl hch x]
-        congr 1; ext y; conv_lhs => rw [hsplit_u, realBoxEval_add hr u_low u_high y]
-      linarith
+    set C : ℝ := max 1 (C_low + C_mid + 6 * C_p * C_high)
+    refine ⟨C, lt_of_lt_of_le zero_lt_one (le_max_left _ _),
+      fun {s} hs_cond {N} hN hlog u x hx ↦ ?_⟩
+    have hdal : 0 ≤ (d : ℝ) * (α + 1) := mul_nonneg (Nat.cast_nonneg d) (by linarith)
+    have hs : 0 < s := hdal.trans_lt hs_cond
+    set u_low := splitLow N u
+    set u_mid := splitMid N u
+    set u_high := splitHigh N u
+    obtain ⟨_, _, hch, hlin_fn⟩ := sobolev_three_way_split_eq hα_gt hs N u
+    have hlin := congrFun hlin_fn x
+    have hlow_le := low_freq_eval_sub_proj_sup_le hd hN hα hs_cond hlog u hx
+    have hmid_le := mid_freq_eval_sub_proj_sup_le hd hN hα hs_cond hlog u hx
+    have hden : 0 < s - (d : ℝ) * (α + 1) := sub_pos.mpr hs_cond
     have hB_high :
-        0 ≤ C_high * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by
+        0 ≤ 6 * C_high * ((d : ℝ) / (s - (d : ℝ) * (α + 1))) * (N : ℝ) ^ (-s) * ‖u‖ := by
       dsimp [C_high]; positivity
     have hhigh_sup : ∀ y ∈ unitCube d,
-        |realBoxEval u_high y| ≤ C_high * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) *
-          (N : ℝ) ^ (-s) * ‖u‖ := fun y _ ↦ high_freq_eval_le hd hN hs hlog u y
+        |realBoxEval u_high y| ≤
+          6 * C_high * ((d : ℝ) / (s - (d : ℝ) * (α + 1))) * (N : ℝ) ^ (-s) * ‖u‖ := fun y _ ↦ by
+      refine (high_freq_outer_eval_le hd hN hs hlog u y).trans ?_
+      have hout := outer_decay_sup_le hd hα hs_cond
+      dsimp [C_high]
+      calc C_high * (5 / 6 : ℝ) ^ s * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖
+          = C_high * ((5 / 6 : ℝ) ^ s * Real.sqrt ((d : ℝ) / (2 * s))) *
+              (N : ℝ) ^ (-s) * ‖u‖ := by ring
+        _ ≤ C_high * (6 * ((d : ℝ) / (s - (d : ℝ) * (α + 1)))) * (N : ℝ) ^ (-s) * ‖u‖ := by
+            gcongr
+        _ = 6 * C_high * ((d : ℝ) / (s - (d : ℝ) * (α + 1))) * (N : ℝ) ^ (-s) * ‖u‖ := by ring
     have hproj_high := abs_jacobiProj_le_of_sup hα hB_high N hch hhigh_sup hx
     have hN_pos : (0 : ℝ) < N := by positivity
     have hN_ge1 : (1 : ℝ) ≤ N := by exact_mod_cast (by omega : 1 ≤ N)
-    have hdal : 0 ≤ (d : ℝ) * (α + 1) := mul_nonneg (Nat.cast_nonneg d) (by linarith)
     have hN1_pow : ((N : ℝ) + 1) ^ ((d : ℝ) * (α + 1)) ≤
         (2 : ℝ) ^ ((d : ℝ) * (α + 1)) * (N : ℝ) ^ ((d : ℝ) * (α + 1)) :=
       (Real.rpow_le_rpow (by positivity) (by linarith) hdal).trans_eq
@@ -207,29 +269,8 @@ theorem sobolev_jacobiProj_sup_error (d : ℕ) {α : ℝ} (hα : -1 / 2 ≤ α) 
     have hrpow_split : (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) =
         (N : ℝ) ^ ((d : ℝ) * (α + 1)) * (N : ℝ) ^ (-s) := by
       rw [← Real.rpow_add hN_pos]; congr 1; ring
-    have hlow_le : |realBoxEval u_low x - jacobiProj d α N (realBoxEval u_low) x| ≤
-        C_low * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) *
-          (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u‖ := by
-      have hexp1 : 1 ≤ Real.exp s := Real.one_le_exp hs.le
-      have hClow_nn : 0 ≤ C_low := by dsimp [C_low]; positivity [lowFreqTailConst_nonneg α]
-      have h1 : (N : ℝ) ^ (-s) ≤ Real.exp s * ((N : ℝ) ^ ((d : ℝ) * (α + 1)) * (N : ℝ) ^ (-s)) :=
-        (show (N : ℝ) ^ (-s) = 1 * (1 * (N : ℝ) ^ (-s)) by ring).trans_le
-          (mul_le_mul hexp1 (mul_le_mul_of_nonneg_right hN_dal (by positivity))
-            (by positivity) (by positivity))
-      have h2 : C_low * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ ≤
-          C_low * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) *
-            (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u‖ := by
-        rw [hrpow_split]
-        calc C_low * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖
-            = (C_low * Real.sqrt ((d : ℝ) / (2 * s)) * ‖u‖) * (N : ℝ) ^ (-s) := by ring
-          _ ≤ (C_low * Real.sqrt ((d : ℝ) / (2 * s)) * ‖u‖) *
-                (Real.exp s * ((N : ℝ) ^ ((d : ℝ) * (α + 1)) * (N : ℝ) ^ (-s))) :=
-              mul_le_mul_of_nonneg_left h1 (by positivity)
-          _ = C_low * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) *
-                ((N : ℝ) ^ ((d : ℝ) * (α + 1)) * (N : ℝ) ^ (-s)) * ‖u‖ := by ring
-      exact (low_freq_eval_sub_proj_le hd hN hα hs hlog u hx).trans h2
     have hhigh_le : |realBoxEval u_high x - jacobiProj d α N (realBoxEval u_high) x| ≤
-        (C_p * C_high) * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) *
+        (6 * C_p * C_high) * ((d : ℝ) / (s - (d : ℝ) * (α + 1))) *
           (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u‖ := by
       have htri_h := (abs_sub _ _).trans (add_le_add (hhigh_sup x hx) hproj_high)
       have hfactor : (1 + Real.sqrt ((christoffelConstant α) ^ d) *
@@ -243,13 +284,111 @@ theorem sobolev_jacobiProj_sup_error (d : ℕ) {α : ℝ} (hα : -1 / 2 ≤ α) 
       exact (htri_h.trans (mul_le_mul_of_nonneg_right hfactor hB_high)).trans_eq
         (by rw [hrpow_split]; ring)
     have hsum_le : |realBoxEval u x - jacobiProj d α N (realBoxEval u) x| ≤
-        (C_low + C_p * C_high) * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) *
+        (C_low + C_mid + 6 * C_p * C_high) * ((d : ℝ) / (s - (d : ℝ) * (α + 1))) *
           (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u‖ := by
-      have h1 := (hlin ▸ abs_add_le _ _).trans (add_le_add hlow_le hhigh_le)
-      linarith
+      have h1 : |realBoxEval u x - jacobiProj d α N (realBoxEval u) x| ≤
+          |realBoxEval u_low x - jacobiProj d α N (realBoxEval u_low) x| +
+            (|realBoxEval u_mid x - jacobiProj d α N (realBoxEval u_mid) x| +
+              |realBoxEval u_high x - jacobiProj d α N (realBoxEval u_high) x|) := by
+        rw [hlin]
+        exact (abs_add_le _ _).trans (add_le_add le_rfl (abs_add_le _ _))
+      exact (h1.trans (add_le_add hlow_le (add_le_add hmid_le hhigh_le))).trans_eq
+        (by dsimp [C_low, C_mid]; ring)
     exact hsum_le.trans (by gcongr; exact le_max_right _ _)
 
-/-- **Combined Theorem 4 (, `\eqref{Eq3.20}` and `\eqref{Eq3.21}`, repaired)**:
+/-- **Theorem 4 (`L^∞`, unconditional `s > 0` variant)**: uniform `L^∞` Jacobi projection error
+on `[0, 1]^d` for all `s > 0` with the `s`-independent constant `C(α, d)` and prefactor
+`√(d / (2 s))`. -/
+theorem sobolev_jacobiProj_sup_error_of_pos (d : ℕ) {α : ℝ} (hα : -1 / 2 ≤ α) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {s : ℝ}, 0 < s → ∀ {N : ℕ}, 2 ≤ N →
+      (s + (d : ℝ) + 1 / 2) / Real.log 2 ≤ (N : ℝ) / Real.log N →
+      ∀ (u : PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2)),
+        ∀ x ∈ unitCube d,
+          |realBoxEval u x - jacobiProj d α N (realBoxEval u) x| ≤
+            C * Real.sqrt ((d : ℝ) / (2 * s)) *
+              (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u‖ := by
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · refine ⟨1, zero_lt_one, fun {s} _ {N} _ _ u x _ ↦ ?_⟩
+    rw [jacobiProj_zero_dim_eq, sub_self, abs_zero]
+    simp
+  · have hα_gt : -1 < α := by linarith
+    set C_low : ℝ := (2 : ℝ) ^ ((d : ℝ) / 2) * (d : ℝ) * (1 + lowFreqTailConst α) ^ d *
+      lowFreqTailConst α
+    set C_mid : ℝ := Real.sqrt 2 * (d : ℝ) * (1 + midFreqTailConst α) ^ d *
+      midFreqTailConst α * Real.exp ((d : ℝ) / 2) * midDecayConst
+    set C_high : ℝ := Real.sqrt (2 * (d : ℝ) * (3 : ℝ) ^ (d - 1) *
+      (2 * Real.pi) ^ (-(d : ℝ)) * (5 * Real.pi / 3 + 1))
+    set C_p : ℝ := 1 + Real.sqrt ((christoffelConstant α) ^ d) * (2 : ℝ) ^ ((d : ℝ) * (α + 1))
+    set C : ℝ := max 1 (C_low + C_mid + C_p * C_high)
+    refine ⟨C, lt_of_lt_of_le zero_lt_one (le_max_left _ _), fun {s} hs {N} hN hlog u x hx ↦ ?_⟩
+    set u_low := splitLow N u
+    set u_mid := splitMid N u
+    set u_high := splitHigh N u
+    obtain ⟨_, _, hch, hlin_fn⟩ := sobolev_three_way_split_eq hα_gt hs N u
+    have hlin := congrFun hlin_fn x
+    have hN_pos : (0 : ℝ) < N := by positivity
+    have hN_ge1 : (1 : ℝ) ≤ N := by exact_mod_cast (by omega : 1 ≤ N)
+    have hdal : 0 ≤ (d : ℝ) * (α + 1) := mul_nonneg (Nat.cast_nonneg d) (by linarith)
+    have hN1_pow : ((N : ℝ) + 1) ^ ((d : ℝ) * (α + 1)) ≤
+        (2 : ℝ) ^ ((d : ℝ) * (α + 1)) * (N : ℝ) ^ ((d : ℝ) * (α + 1)) :=
+      (Real.rpow_le_rpow (by positivity) (by linarith) hdal).trans_eq
+        (Real.mul_rpow zero_le_two hN_pos.le)
+    have hN_dal : (1 : ℝ) ≤ (N : ℝ) ^ ((d : ℝ) * (α + 1)) := Real.one_le_rpow hN_ge1 hdal
+    have hrpow_split : (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) =
+        (N : ℝ) ^ ((d : ℝ) * (α + 1)) * (N : ℝ) ^ (-s) := by
+      rw [← Real.rpow_add hN_pos]; congr 1; ring
+    have hN_le_dal : (N : ℝ) ^ (-s) ≤ (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) :=
+      Real.rpow_le_rpow_of_exponent_le hN_ge1 (by linarith)
+    have hlow_le : |realBoxEval u_low x - jacobiProj d α N (realBoxEval u_low) x| ≤
+        C_low * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u‖ := by
+      refine (low_freq_eval_sub_proj_le hd hN hα hs hlog u hx).trans ?_
+      have hClow : 0 ≤ C_low := by dsimp [C_low]; positivity [lowFreqTailConst_nonneg α]
+      gcongr
+    have hmid_le : |realBoxEval u_mid x - jacobiProj d α N (realBoxEval u_mid) x| ≤
+        C_mid * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u‖ := by
+      refine (mid_freq_eval_sub_proj_le hd hN hα hs hlog u hx).trans ?_
+      have hCmid : 0 ≤ C_mid := by
+        dsimp [C_mid]; positivity [midFreqTailConst_nonneg α, midDecayConst_pos.le]
+      gcongr
+    have hB_high : 0 ≤ C_high * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by
+      dsimp [C_high]; positivity
+    have h56_le : (5 / 6 : ℝ) ^ s ≤ 1 := Real.rpow_le_one (by norm_num) (by norm_num) hs.le
+    have hhigh_sup : ∀ y ∈ unitCube d,
+        |realBoxEval u_high y| ≤
+          C_high * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := fun y _ ↦ by
+      refine (high_freq_outer_eval_le hd hN hs hlog u y).trans ?_
+      dsimp [C_high]
+      calc C_high * (5 / 6 : ℝ) ^ s * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖
+          ≤ C_high * 1 * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by gcongr
+        _ = C_high * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ := by ring
+    have hproj_high := abs_jacobiProj_le_of_sup hα hB_high N hch hhigh_sup hx
+    have hhigh_le : |realBoxEval u_high x - jacobiProj d α N (realBoxEval u_high) x| ≤
+        (C_p * C_high) * Real.sqrt ((d : ℝ) / (2 * s)) *
+          (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u‖ := by
+      have htri_h := (abs_sub _ _).trans (add_le_add (hhigh_sup x hx) hproj_high)
+      have hfactor : (1 + Real.sqrt ((christoffelConstant α) ^ d) *
+          ((N : ℝ) + 1) ^ ((d : ℝ) * (α + 1))) ≤ C_p * (N : ℝ) ^ ((d : ℝ) * (α + 1)) := by
+        calc 1 + Real.sqrt ((christoffelConstant α) ^ d) * ((N : ℝ) + 1) ^ ((d : ℝ) * (α + 1))
+            ≤ (N : ℝ) ^ ((d : ℝ) * (α + 1)) + Real.sqrt ((christoffelConstant α) ^ d) *
+                ((2 : ℝ) ^ ((d : ℝ) * (α + 1)) * (N : ℝ) ^ ((d : ℝ) * (α + 1))) :=
+              add_le_add hN_dal (mul_le_mul_of_nonneg_left hN1_pow (Real.sqrt_nonneg _))
+          _ = C_p * (N : ℝ) ^ ((d : ℝ) * (α + 1)) := by dsimp [C_p]; ring
+      rw [← one_add_mul] at htri_h
+      exact (htri_h.trans (mul_le_mul_of_nonneg_right hfactor hB_high)).trans_eq
+        (by rw [hrpow_split]; ring)
+    have hsum_le : |realBoxEval u x - jacobiProj d α N (realBoxEval u) x| ≤
+        (C_low + C_mid + C_p * C_high) * Real.sqrt ((d : ℝ) / (2 * s)) *
+          (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u‖ := by
+      have h1 : |realBoxEval u x - jacobiProj d α N (realBoxEval u) x| ≤
+          |realBoxEval u_low x - jacobiProj d α N (realBoxEval u_low) x| +
+            (|realBoxEval u_mid x - jacobiProj d α N (realBoxEval u_mid) x| +
+              |realBoxEval u_high x - jacobiProj d α N (realBoxEval u_high) x|) := by
+        rw [hlin]
+        exact (abs_add_le _ _).trans (add_le_add le_rfl (abs_add_le _ _))
+      linarith [h1, hlow_le, hmid_le, hhigh_le]
+    exact hsum_le.trans (by gcongr; exact le_max_right _ _)
+
+/-- **Combined Theorem 4 (Eqs. (63) and (64), repaired)**:
 joint existence of constants depending only on `α, d` bounding both the `L²(ω_α)` and `L^∞`
 Jacobi projection errors. -/
 theorem sobolev_jacobiProj_error (d : ℕ) {α : ℝ} (hα : -1 / 2 ≤ α) :
@@ -257,15 +396,15 @@ theorem sobolev_jacobiProj_error (d : ℕ) {α : ℝ} (hα : -1 / 2 ≤ α) :
       (s + (d : ℝ) + 1 / 2) / Real.log 2 ≤ (N : ℝ) / Real.log N →
       ∀ (u : PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2)),
         jacobiWeightedNorm d α (fun x ↦ realBoxEval u x - jacobiProj d α N (realBoxEval u) x) ≤
-            C₁ * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ ∧
+            C₁ * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u‖ ∧
         ((d : ℝ) * (α + 1) < s → ∀ x ∈ unitCube d,
           |realBoxEval u x - jacobiProj d α N (realBoxEval u) x| ≤
-            C₂ * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) *
+            C₂ * ((d : ℝ) / (s - (d : ℝ) * (α + 1))) *
               (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u‖) := by
   obtain ⟨C₁, hC₁, hL2⟩ := sobolev_jacobiProj_L2_error d hα
   obtain ⟨C₂, hC₂, hsup⟩ := sobolev_jacobiProj_sup_error d hα
   exact ⟨C₁, C₂, hC₁, hC₂, fun {s} hs {N} hN hlog u ↦
-    ⟨hL2 hs hN hlog u, fun _ x hx ↦ hsup hs hN hlog u x hx⟩⟩
+    ⟨hL2 hs hN hlog u, fun hs_cond x hx ↦ hsup hs_cond hN hlog u x hx⟩⟩
 
 /-! ### Source Erratum Disproof (`not_theorem4_literal_missing_norm`) -/
 
@@ -285,7 +424,7 @@ private lemma quadratic_second_diff_eq {p : Polynomial ℝ} (hp : p.natDegree �
     ring
   simp_rw [hrep]; ring
 
-/-- **Source Erratum Disproof (Theorem 4, `\eqref{Eq3.20}` omitting `‖f‖_{H^{s+d/2}}`)**:
+/-- **Source Erratum Disproof (Theorem 4, Eq. (63) omitting `‖f‖_{H^{s+d/2}}`)**:
 at `d = 1, α = -1/2, s = 1/2, N = 2`, the real periodic mode `f(x) = cos(2π x)` satisfies
 `PeriodicBox.conj u₀ = u₀` and `2 / log 2 ≥ (1/2 + 1 + 1/2) / log 2`, yet `f - π₂ f ≠ 0` so
 scaling `u := c • u₀` refutes every unnormalized bound `C * √(1 / (2s)) * N ^ (-s)`. -/

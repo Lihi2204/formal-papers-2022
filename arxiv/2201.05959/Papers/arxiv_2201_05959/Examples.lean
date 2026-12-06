@@ -67,11 +67,11 @@ leader"* (`arXiv:2201.05959v1`):
 
 ## Source correspondence
 
-- Section V (, `Main2.tex` lines 504–560):
+- Section V (`Main2.tex` lines 504–560):
   `backwardFollowerValue_toStackelbergMFG_eq`, `backwardLeaderValue_toStackelbergMFG_eq`,
   `isBackwardEquilibriumGeneratingFn_toStackelbergMFG_iff`,
   `isHistoryFollowerBestResponse_toStackelbergMFG`.
-- Section VI-A (`Infection spread`, , `Main2.tex` lines 877–934):
+- Section VI-A (`Infection spread`, `Main2.tex` lines 877–934):
   `infectionKernel`, `toReal_stateFreeMeanFieldUpdate_infectionKernel_one`,
   `toReal_stateFreeMeanFieldUpdate_infectionKernel_zero`,
   `stateFreeMeanFieldUpdate_infectionKernel_pure_zero`, `infectionMeanFieldIter`,
@@ -96,12 +96,23 @@ leader"* (`arXiv:2201.05959v1`):
 
 ## Formalization notes
 
-In Section VI-B line 963, the leader's profit utility writes $z_t(0)$ for the population mass at
-preference $-1$, which corresponds to `(z 0).toReal` under the canonical `Fin 2` encoding `0 ↔ -1`,
-`1 ↔ +1` (`techSign`).
+1. **Section VI-A and VI-B scope (`Main2.tex` lines 875–1006)**: Section VI-A poses an
+   infinite-horizon game with continuous leader action $c_t^l \in [0, C]$, whereas Sections II–V
+   develop the finite-horizon finite-action model (`StateFreeStackelbergMFG`, whose `leaderReward`
+   takes `(t, z, al)` rather than `γf`). Here, all general transition kernels, mean-field updates,
+   general stage payoffs (`infectionLeaderStageReward`, `techLeaderReward`), stickiness/externality
+   properties, and infinite-horizon healthy convergence
+   (`tendsto_healthy_mass_infectionMeanFieldIter_one`, resolving `Main2.tex` line 900's phrasing
+   "stationary mean-field value of 1 i.e. all agents get healthy" as $z_t(0) \to 1$,
+   $z_t(1) \to 0$) are proved for arbitrary `Al`, while
+   `infectionExampleGame` and `techAdoptionExampleGame` provide explicit two-stage (`T = 2`),
+   finite-action (`Al = Fin 2`) equilibrium witnesses within `StateFreeStackelbergMFG`.
+2. **Section VI-B index convention (`Main2.tex` line 963)**: The leader's profit utility writes
+   $z_t(0)$ for the population mass at preference $-1$, corresponding to `(z 0).toReal` under the
+   canonical `Fin 2` encoding `0 ↔ -1`, `1 ↔ +1` (`techSign`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_05959
 
@@ -116,6 +127,7 @@ variable {T : ℕ} {Xf Al Af : Type*} [Fintype Xf] [Fintype Al] [Fintype Af]
 variable (G : StateFreeStackelbergMFG T Xf Al Af) (θ : StateFreeCommonAgentPolicy T Xf Al Af)
 
 /-- Embeds a `StateFreeCommonAgentPolicy` into a `MarkovCommonAgentPolicy` on `Xl = Unit`. -/
+@[expose, nolint defsWithUnderscore]
 def StateFreeCommonAgentPolicy.toUnitPolicy : MarkovCommonAgentPolicy T Unit Xf Al Af :=
   fun t _ z ↦ (fun _ ↦ (θ t z).1, (θ t z).2)
 
@@ -238,6 +250,7 @@ private lemma mul_le_one_of_bounds {a b : ℝ} (ha : a ≤ 1) (hb0 : 0 ≤ b) (h
 `1` = infected; action `0` = do nothing, `1` = repair) with transmission rate $q \in [0, 1]$:
 repairing resets the next state to `0`, an infected un-repaired node stays at `1`, and a healthy
 un-repaired node becomes infected with probability $q z(1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def infectionKernel {Al : Type*} (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
     FollowerKernel (Fin 2) Al (Fin 2) :=
   fun z xf _ af ↦
@@ -330,6 +343,7 @@ theorem stateFreeMeanFieldUpdate_infectionKernel_pure_zero {Al : Type*} [Fintype
 
 /-- Iterated mean-field population trajectory under stationary state-free policies `(σl, σf)` in
 the infection spread model. -/
+@[nolint defsWithUnderscore]
 noncomputable def infectionMeanFieldIter {Al : Type*} [Fintype Al]
     (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     (σl : MeanFieldState (Fin 2) → PMF Al)
@@ -396,6 +410,7 @@ theorem tendsto_healthy_mass_infectionMeanFieldIter_one {Al : Type*} [Fintype Al
 
 /-- Follower stage reward $R_t^f(z_t, x_t^i, a_t^l, a_t^{f,i}) = -k x_t^i - c_t^l a_t^{f,i}$ in the
 infection spread game, with infection cost `k` and leader-set repair cost `cost al`. -/
+@[nolint defsWithUnderscore]
 def infectionFollowerReward {Al : Type*} (k : ℝ) (cost : Al → ℝ)
     (_z : MeanFieldState (Fin 2)) (xf : Fin 2) (al : Al) (af : Fin 2) : ℝ :=
   -k * (if xf = 1 then 1 else 0) - cost al * (if af = 1 then 1 else 0)
@@ -403,6 +418,7 @@ def infectionFollowerReward {Al : Type*} (k : ℝ) (cost : Al → ℝ)
 /-- Social-welfare plus vaccine-revenue stage reward of the leader in the infection spread game:
 $R^l(z_t, c_t^l, \gamma_t^f) = \sum_{x, a \in \{0, 1\}} z_t(x) R^f(x, a) \gamma_t^f(a \mid x) +
 (c_t^l - c)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def infectionLeaderStageReward {Al : Type*} (k c : ℝ) (cost : Al → ℝ)
     (z : MeanFieldState (Fin 2)) (al : Al) (γf : FollowerPrescription (Fin 2) (Fin 2)) : ℝ :=
   (z 0).toReal * infectionFollowerReward k cost z 0 al 0 * (γf 0 0).toReal +
@@ -421,10 +437,12 @@ theorem infectionLeaderStageReward_eq_socialWelfare {Al : Type*} (k c : ℝ) (co
 
 /-- Repair price schedule on `Fin 2` (`0` = subsidized price `9 / 50`, `1` = unsubsidized `1 / 2`)
 for the concrete two-stage infection spread game. -/
+@[nolint defsWithUnderscore]
 noncomputable def infectionExampleCost (al : Fin 2) : ℝ := if al = 0 then 9 / 50 else 1 / 2
 
 /-- Concrete two-stage state-free infection spread `StateFreeStackelbergMFG` with parameters
 $k = 1/5$, $\delta = 9/10$, and $q = 9/10$. -/
+@[nolint defsWithUnderscore]
 noncomputable def infectionExampleGame : StateFreeStackelbergMFG 2 (Fin 2) (Fin 2) (Fin 2) :=
   StateFreeStackelbergMFG.stationary
     (isProbDist_binaryPrior (p := 1 / 2) (by norm_num) (by norm_num)).toPMF
@@ -436,6 +454,7 @@ noncomputable def infectionExampleGame : StateFreeStackelbergMFG 2 (Fin 2) (Fin 
 /-- Threshold-subsidy common-agent policy for `infectionExampleGame`: at stage `0`, subsidizes
 repair (`al = 0`) inducing infected nodes to repair whenever infection prevalence satisfies
 $z(1) \ge 1 / 18$, and withdraws subsidy (`al = 1`) otherwise and at the terminal stage `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def infectionExamplePolicy : StateFreeCommonAgentPolicy 2 (Fin 2) (Fin 2) (Fin 2) :=
   fun t z ↦ by
     classical
@@ -662,6 +681,7 @@ theorem exists_nondegenerate_stateFree_infection_smfe :
 
 /-- Maps `Fin 2` (`0` and `1`) to the signed technology preference/action space $\{-1, +1\} \subset
 \mathbb{R}$ (`0 ↦ -1`, `1 ↦ 1`). -/
+@[expose, nolint defsWithUnderscore]
 def techSign (i : Fin 2) : ℝ := if i = 1 then 1 else -1
 
 @[simp] theorem techSign_zero : techSign 0 = -1 := rfl
@@ -671,6 +691,7 @@ def techSign (i : Fin 2) : ℝ := if i = 1 then 1 else -1
 probabilities $p_1, p_2 \in [0, 1]$: when action matches current preference ($a_t^f = x_t^f$),
 preference switches with probability $p_1$; when $a_t^f \neq x_t^f$, preference switches with
 probability $p_2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def techAdoptionKernel {Al : Type*} (p₁ p₂ : ℝ)
     (hp₁0 : 0 ≤ p₁) (hp₁1 : p₁ ≤ 1) (hp₂0 : 0 ≤ p₂) (hp₂1 : p₂ ≤ 1) :
     FollowerKernel (Fin 2) Al (Fin 2) :=
@@ -766,6 +787,7 @@ theorem toReal_stateFreeMeanFieldUpdate_techAdoptionKernel_one {Al : Type*} [Fin
 /-- Follower stage utility $r_t^{f,i}(z_t, x_t^{f,i}, a_t^{f,i}) = x_t^{f,i} a_t^{f,i} +
 (2 z_t(1) - 1) a_t^{f,i} - c_{a_t^{f,i}}$ in the technology adoption game, parameterized by leader
 price `price1 al` for technology `+1` and exogenous competitor price `cNeg1` for technology `-1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def techFollowerReward {Al : Type*} (price1 : Al → ℝ) (cNeg1 : ℝ)
     (z : MeanFieldState (Fin 2)) (xf : Fin 2) (al : Al) (af : Fin 2) : ℝ :=
   techSign xf * techSign af + (2 * (z 1).toReal - 1) * techSign af -
@@ -774,6 +796,7 @@ noncomputable def techFollowerReward {Al : Type*} (price1 : Al → ℝ) (cNeg1 :
 /-- Profit-maximizing leader stage utility $r_t^l(z_t, a_t^l, \gamma_t^f) =
 c_1 \gamma_t^f(1 \mid 1) z_t(1) + c_1 \gamma_t^f(1 \mid -1) z_t(-1)$ proportional to total adoption
 of technology `+1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def techLeaderReward {Al : Type*} (price1 : Al → ℝ)
     (z : MeanFieldState (Fin 2)) (al : Al) (γf : FollowerPrescription (Fin 2) (Fin 2)) : ℝ :=
   price1 al * (γf 1 1).toReal * (z 1).toReal + price1 al * (γf 0 1).toReal * (z 0).toReal
@@ -819,12 +842,14 @@ theorem techLeaderReward_nonneg {Al : Type*} {price1 : Al → ℝ}
 
 /-- Leader price schedule on `Fin 2` (`0` = low introductory price `1 / 2`, `1` = high regular
 price `5 / 2`) for the concrete two-stage technology adoption game. -/
+@[nolint defsWithUnderscore]
 noncomputable def techAdoptionExamplePrice (al : Fin 2) : ℝ := if al = 0 then 1 / 2 else 5 / 2
 
 /-- Stagewise follower best-response prescription against pure leader price `al` in the concrete
 two-stage technology adoption game: low-preference agents (`xf = 0`) choose technology `-1`
 (`af = 0`), while high-preference agents (`xf = 1`) adopt technology `+1` (`af = 1`) above the
 stage-dependent adoption threshold. -/
+@[nolint defsWithUnderscore]
 noncomputable def techAdoptionExampleFollowerBR (t : Fin 2) (z : MeanFieldState (Fin 2))
     (al : Fin 2) : FollowerPrescription (Fin 2) (Fin 2) :=
   fun xf ↦ by
@@ -840,6 +865,7 @@ noncomputable def techAdoptionExampleFollowerBR (t : Fin 2) (z : MeanFieldState 
 
 /-- Reduced-form profit-maximizing leader stage utility in the concrete two-stage technology
 adoption game, defined as `techLeaderReward` evaluated at `techAdoptionExampleFollowerBR`. -/
+@[nolint defsWithUnderscore]
 noncomputable def techAdoptionExampleLeaderReward (t : Fin 2) (z : MeanFieldState (Fin 2))
     (al : Fin 2) : ℝ :=
   techLeaderReward techAdoptionExamplePrice z al (techAdoptionExampleFollowerBR t z al)
@@ -867,6 +893,7 @@ theorem techAdoptionExampleLeaderReward_apply (t : Fin 2) (z : MeanFieldState (F
 /-- Concrete two-stage state-free technology adoption `StateFreeStackelbergMFG` with stickiness
 parameters $p_1 = 1 / 10$, $p_2 = 2 / 5$, discount $\delta = 1 / 2$, uniform initial population
 $(1 / 2, 1 / 2)$, and induced adoption profit for the leader. -/
+@[nolint defsWithUnderscore]
 noncomputable def techAdoptionExampleGame :
     StateFreeStackelbergMFG 2 (Fin 2) (Fin 2) (Fin 2) where
   initMeanField := (isProbDist_binaryPrior (p := 1 / 2) (by norm_num) (by norm_num)).toPMF
@@ -881,6 +908,7 @@ noncomputable def techAdoptionExampleGame :
 /-- Threshold-pricing common-agent policy for `techAdoptionExampleGame`: charges the high price
 `al = 1` (`5 / 2`) when adoption share exceeds the high-price threshold and the low introductory
 price `al = 0` (`1 / 2`) otherwise, paired with `techAdoptionExampleFollowerBR`. -/
+@[nolint defsWithUnderscore]
 noncomputable def techAdoptionExamplePolicy :
     StateFreeCommonAgentPolicy 2 (Fin 2) (Fin 2) (Fin 2) :=
   fun t z ↦ by

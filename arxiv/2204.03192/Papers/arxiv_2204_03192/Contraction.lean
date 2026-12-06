@@ -25,10 +25,10 @@ non-overlapping subsystems, and the exclusion theorem for empty bulk pieces.
 * `eArea_inter_surfaceFragment_eq_zero`: distinct unordered bitstring pairs yield
   `μH[d]`-disjoint surface fragments under pairwise null intersections of minimal surfaces.
 * `eArea_interiorFrontier_eq_sum_surfaceFragment`, `relHomEntropy_eq_half_sum_surfaceFragment`:
-  exact area decomposition `\eqref{sil}` of minimal RH surfaces into surface fragments.
-* `relHomEntropy_le_half_sum_pasted`: area upper bound `\eqref{sjr}` on pasted open cuts.
-* `contraction_inequality`: sufficiency of weighted Hamming contraction `\eqref{inequality
-  equivalence}` for RHE inequalities.
+  exact area decomposition (Eq. (3.8)) of minimal RH surfaces into surface fragments.
+* `relHomEntropy_le_half_sum_pasted`: area upper bound (Eq. (3.16)) on pasted open cuts.
+* `contraction_inequality`: sufficiency of weighted Hamming contraction (Eq. (3.20)) for
+  RHE inequalities.
 * `exclusionMap`, `admissibleBitstrings`: Definition 1 (`g(x)`) and the admissible supset `B`.
 * `area_uncrossing_le`, `exists_disjoint_min_cuts_of_disjoint`,
   `disjoint_of_disjoint_subsystems`: uncrossing inequality and Lemma 1 (non-crossing bulk
@@ -37,15 +37,17 @@ non-overlapping subsystems, and the exclusion theorem for empty bulk pieces.
 
 ## Source correspondence
 
-* `RHE_revised.tex` Section 3.2 (`\eqref{sil}`): `eArea_interiorFrontier_eq_sum_surfaceFragment`,
-  `relHomEntropy_eq_half_sum_surfaceFragment`.
-* `RHE_revised.tex` Section 3.3 (`\eqref{sjr}`): `relHomEntropy_le_half_sum_pasted`.
-* `RHE_revised.tex` Section 3.4 (`\eqref{inequality equivalence}`): `contraction_inequality`.
-* `RHE_revised.tex` Section 4.1 Definition 1 (`\label{def gx}`): `exclusionMap`,
+* `RHE_revised.tex` Section 3.2 (Eq. (3.8), `RHE_revised.tex:459-464`):
+  `eArea_interiorFrontier_eq_sum_surfaceFragment`, `relHomEntropy_eq_half_sum_surfaceFragment`.
+* `RHE_revised.tex` Section 3.3 (Eq. (3.16), `RHE_revised.tex:583-588`):
+  `relHomEntropy_le_half_sum_pasted`.
+* `RHE_revised.tex` Section 3.4 (Eq. (3.20), `RHE_revised.tex:619-624`):
+  `contraction_inequality`.
+* `RHE_revised.tex` Section 4.1 Definition 1 (`RHE_revised.tex:677-690`): `exclusionMap`,
   `admissibleBitstrings`.
-* `RHE_revised.tex` Section 4.1 Lemma 1 (`\label{intersection lemma}`): `area_uncrossing_le`,
+* `RHE_revised.tex` Section 4.1 Lemma 1 (`RHE_revised.tex:691-695`): `area_uncrossing_le`,
   `disjoint_of_disjoint_subsystems`.
-* `RHE_revised.tex` Section 4.1 Theorem 1 (`\label{gx theorem}`):
+* `RHE_revised.tex` Section 4.1 Theorem 1 (`RHE_revised.tex:722-726`):
   `empty_bulkPiece_of_exclusionMap_ne_ones`.
 
 -/
@@ -272,8 +274,8 @@ private lemma ne_of_bit_true_false {L : ℕ} {a b : Bitstring L} {l : Fin L}
   rw [he] at h
   exact Bool.noConfusion (h.1.symm.trans h.2)
 
-/-- Exact area decomposition `\eqref{sil}` in `ℝ≥0∞` of `interiorFrontier M' (σ l)` into
-surface fragments `(x, x')` with `x_l = true` and `x'_l = false`. -/
+/-- Exact area decomposition (Eq. (3.8), `RHE_revised.tex:459-464`) in `ℝ≥0∞` of
+`interiorFrontier M' (σ l)` into surface fragments `(x, x')` with `x_l = true`, `x'_l = false`. -/
 theorem eArea_interiorFrontier_eq_sum_surfaceFragment {L : ℕ} {M' : Set M} (hM' : IsOpen M')
     {σ : Fin L → Set M} (hσ : ∀ l, IsOpen (σ l)) (hreg : ∀ l, IsRegularIn M' (σ l))
     (d : ℝ) (hnull : ∀ i j : Fin L, i ≠ j →
@@ -353,8 +355,8 @@ private lemma eArea_surfaceFragment_ne_top {L : ℕ} {M' : Set M} {σ : Fin L �
     by_contra h; push Not at h; exact hne (funext h)
   exact ne_top_of_le_ne_top (hfin l) (eArea_mono (surfaceFragment_subset_interiorFrontier hσ hl))
 
-/-- Real-valued area decomposition `\eqref{sil}` of minimal RH surfaces into surface
-fragments. -/
+/-- Real-valued area decomposition (Eq. (3.8), `RHE_revised.tex:459-464`) of minimal RH
+surfaces into surface fragments. -/
 theorem relHomEntropy_eq_half_sum_surfaceFragment {n L : ℕ} {M' : Set M} (hM' : IsOpen M')
     {W : Fin n → Set M} {I : Fin L → Finset (Fin n)} {σ : Fin L → Set M}
     (hCut : ∀ l, IsRelHomCut M' W (I l) (σ l)) {d : ℝ}
@@ -379,7 +381,8 @@ theorem relHomEntropy_eq_half_sum_surfaceFragment {n L : ℕ} {M' : Set M} (hM' 
     simp only [Bool.and_eq_true, Bool.not_eq_true'] at hp'
     exact eArea_surfaceFragment_ne_top hσ hfin (ne_of_bit_true_false hp')
 
-/-- Upper bound `\eqref{sjr}` on the RHE of `J_r` via the pasted open cut `pastedOpenCut`. -/
+/-- Upper bound (Eq. (3.16), `RHE_revised.tex:583-588`) on the RHE of `J_r` via the pasted open
+cut `pastedOpenCut`. -/
 theorem relHomEntropy_le_half_sum_pasted {n L R : ℕ} {M' : Set M} (hM' : IsOpen M')
     {W : Fin n → Set M} (hW : ∀ i, IsOpen (W i)) {I : Fin L → Finset (Fin n)}
     {J : Fin R → Finset (Fin n)} {σ : Fin L → Set M} (hCut : ∀ l, IsRelHomCut M' W (I l) (σ l))
@@ -457,8 +460,8 @@ private lemma sum_weighted_abs_swap {K m : ℕ} (w : Fin m → ℝ) (y : Bitstri
   refine Finset.sum_congr rfl fun x' _ ↦ ?_
   rw [weightedHammingDist_eq_sum_abs, Finset.sum_mul]
 
-/-- Weighted Hamming contraction equivalence `\eqref{inequality equivalence}`: if `f` respects
-the boundary conditions `f(x^{(i)})_r = decide (i ∈ J_r)` and contracts weighted Hamming
+/-- Weighted Hamming contraction equivalence (Eq. (3.20), `RHE_revised.tex:619-624`): if `f`
+respects the boundary conditions `f(x^{(i)})_r = decide (i ∈ J_r)` and contracts weighted Hamming
 distances on every pair `(x, x')` whose surface fragment has nonzero area, then the RHE
 inequality `∑ β_r S~_{J_r} ≤ ∑ α_l S~_{I_l}` holds. -/
 theorem contraction_inequality {n L R : ℕ} {M' : Set M} (hM' : IsOpen M')
@@ -503,6 +506,7 @@ end MeasureDecomposition
 /-! ### Exclusion Map `g(x)`, Uncrossing Lemma, and Empty Bulk Piece Theorem -/
 
 /-- Signed subset `I_l^b`: `I_l` if `b = true`, and `[n] \ I_l` if `b = false`. -/
+@[nolint defsWithUnderscore]
 def regionSigned {n : ℕ} (S : Finset (Fin n)) (b : Bool) : Finset (Fin n) :=
   if b then S else Finset.univ \ S
 
@@ -517,8 +521,9 @@ lemma regionSigned_true {n : ℕ} (S : Finset (Fin n)) :
 lemma regionSigned_false {n : ℕ} (S : Finset (Fin n)) :
     regionSigned S false = Finset.univ \ S := by rfl
 
-/-- Definition 1 (`\label{def gx}`): exclusion map `g : {0, 1}^L → {0, 1}^{L × L}` sending `x`
-to the matrix checking whether `I_l^{x_l} ∩ I_{l'}^{x_{l'}}` is nonempty. -/
+/-- Definition 1 (Eq. (4.1), `RHE_revised.tex:677-690`): exclusion map
+`g : {0, 1}^L → {0, 1}^{L × L}` sending `x` to the matrix testing `I_l^{x_l} ∩ I_{l'}^{x_{l'}}`. -/
+@[nolint defsWithUnderscore]
 def exclusionMap {n L : ℕ} (I : Fin L → Finset (Fin n)) (x : Bitstring L)
     (p : Fin L × Fin L) : Bool :=
   decide ¬Disjoint (regionSigned (I p.1) (x p.1)) (regionSigned (I p.2) (x p.2))
@@ -544,6 +549,7 @@ lemma exclusionMap_eq_false_iff {n L : ℕ} (I : Fin L → Finset (Fin n)) (x : 
 
 /-- Admissible supset `B = {x ∈ {0, 1}^L | g(x) = {1}^{L^2}}` of candidate bitstrings for
 nonempty bulk pieces. -/
+@[nolint defsWithUnderscore]
 def admissibleBitstrings {n L : ℕ} (I : Fin L → Finset (Fin n)) : Finset (Bitstring L) :=
   Finset.univ.filter (fun x ↦ ∀ p, exclusionMap I x p = true)
 
@@ -750,6 +756,7 @@ theorem exists_disjoint_min_cuts_of_disjoint {n : ℕ} {M' : Set M} (hM' : IsOpe
 
 /-- Uniqueness condition on minimal RH cuts up to their regular open core `interior (closure U)`.
 -/
+@[nolint defsWithUnderscore]
 def IsUniqueMinCut {n : ℕ} (M' : Set M) (W : Fin n → Set M) (d : ℝ) : Prop :=
   ∀ S : Finset (Fin n), ∀ U₁ U₂ : Set M,
     IsRelHomCut M' W S U₁ → eArea d (interiorFrontier M' U₁) = relHomEEntropy M' W d S →
@@ -762,7 +769,7 @@ lemma isUniqueMinCut_def {n : ℕ} (M' : Set M) (W : Fin n → Set M) (d : ℝ) 
       IsRelHomCut M' W S U₂ → eArea d (interiorFrontier M' U₂) = relHomEEntropy M' W d S →
       interior (closure U₁) = interior (closure U₂) := by rfl
 
-/-- Lemma 1 (`\label{intersection lemma}`): under uniqueness of minimal RH cuts, the minimal
+/-- Lemma 1 (`RHE_revised.tex:691-695`): under uniqueness of minimal RH cuts, the minimal
 open RH bulk regions `U₁, U₂` of two non-overlapping subsystems `S₁, S₂` are disjoint. -/
 theorem disjoint_of_disjoint_subsystems {n : ℕ} {M' : Set M} (hM' : IsOpen M')
     {W : Fin n → Set M} (hW : ∀ i, IsOpen (W i)) {d : ℝ} (huniq : IsUniqueMinCut M' W d)
@@ -811,7 +818,7 @@ theorem disjoint_of_disjoint_subsystems {n : ℕ} {M' : Set M} (hM' : IsOpen M')
     exact hq₁.2 (subset_closure hq₂)
   exact hnot (hV_sub hpV)
 
-/-- Theorem 1 (`\label{gx theorem}`): if `g(x) ≠ {1}^{L^2}`, then the bulk piece `σ(x)` is
+/-- Theorem 1 (`RHE_revised.tex:722-726`): if `g(x) ≠ {1}^{L^2}`, then the bulk piece `σ(x)` is
 empty. -/
 theorem empty_bulkPiece_of_exclusionMap_ne_ones {n L : ℕ} {M' : Set M} (hM' : IsOpen M')
     {W : Fin n → Set M} (hW : ∀ i, IsOpen (W i)) {I : Fin L → Finset (Fin n)}

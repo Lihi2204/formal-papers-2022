@@ -67,6 +67,7 @@ namespace Papers.arxiv_2205_05766
 
 /-- Hyperbolic secant degenerate Weierstrass conversion formula (`eq2:13`, $\theta > 0$):
 $\frac{\theta}{12} - \frac{\theta}{4} \mathrm{sech}^2\left(\frac{\sqrt{\theta}}{2}\xi\right)$. -/
+@[nolint defsWithUnderscore]
 def degenerateWeierstrassSech (θ ξ : ℝ) : ℝ :=
   θ / 12 - θ / 4 * (1 / Real.cosh (Real.sqrt θ / 2 * ξ)) ^ 2
 
@@ -84,6 +85,7 @@ lemma degenerateWeierstrassSech_def (θ : ℝ) :
 
 /-- Hyperbolic cosecant degenerate Weierstrass conversion formula (`eq2:14`, $\theta > 0$):
 $\frac{\theta}{12} + \frac{\theta}{4} \mathrm{csch}^2\left(\frac{\sqrt{\theta}}{2}\xi\right)$. -/
+@[nolint defsWithUnderscore]
 def degenerateWeierstrassCsch (θ ξ : ℝ) : ℝ :=
   θ / 12 + θ / 4 * (1 / Real.sinh (Real.sqrt θ / 2 * ξ)) ^ 2
 
@@ -101,6 +103,7 @@ lemma degenerateWeierstrassCsch_def (θ : ℝ) :
 
 /-- Trigonometric secant degenerate Weierstrass conversion formula (`eq2:15`, $\theta < 0$):
 $\frac{\theta}{12} - \frac{\theta}{4} \sec^2\left(\frac{\sqrt{-\theta}}{2}\xi\right)$. -/
+@[nolint defsWithUnderscore]
 def degenerateWeierstrassSec (θ ξ : ℝ) : ℝ :=
   θ / 12 - θ / 4 * (1 / Real.cos (Real.sqrt (-θ) / 2 * ξ)) ^ 2
 
@@ -118,6 +121,7 @@ lemma degenerateWeierstrassSec_def (θ : ℝ) :
 
 /-- Trigonometric cosecant degenerate Weierstrass conversion formula (`eq2:16`, $\theta < 0$):
 $\frac{\theta}{12} - \frac{\theta}{4} \csc^2\left(\frac{\sqrt{-\theta}}{2}\xi\right)$. -/
+@[nolint defsWithUnderscore]
 def degenerateWeierstrassCsc (θ ξ : ℝ) : ℝ :=
   θ / 12 - θ / 4 * (1 / Real.sin (Real.sqrt (-θ) / 2 * ξ)) ^ 2
 
@@ -679,6 +683,7 @@ theorem isWeierstrassODE_weierstrassPQ_degenerateWeierstrassCsc {p q : ℝ} (hpq
 
 /-- General truncated projective Riccati traveling-wave ansatz (`eq2:20`):
 $u(\xi) = a_0 + \sum_{i=1}^n F^{i-1}(\xi)\bigl(a_i F(\xi) + b_i G(\xi)\bigr)$. -/
+@[nolint defsWithUnderscore]
 def riccatiAnsatz (a₀ : ℝ) (a b : ℕ → ℝ) (n : ℕ) (F G : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   a₀ + ∑ i ∈ Finset.Icc 1 n, (F ξ) ^ (i - 1) * (a i * F ξ + b i * G ξ)
 
@@ -710,6 +715,7 @@ theorem riccatiAnsatz_succ (a₀ : ℝ) (a b : ℕ → ℝ) (n : ℕ) (F G : ℝ
 /-- Second-order ($n = 2$) truncated projective Riccati expansion ansatz (`eq3:3`) for the KdV
 equation:
 $u(\xi) = a_0 + a_1 F(\xi) + b_1 G(\xi) + a_2 F^2(\xi) + b_2 F(\xi) G(\xi)$. -/
+@[nolint defsWithUnderscore]
 def riccatiAnsatz2 (a₀ a₁ b₁ a₂ b₂ : ℝ) (F G : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   a₀ + a₁ * F ξ + b₁ * G ξ + a₂ * (F ξ) ^ 2 + b₂ * F ξ * G ξ
 

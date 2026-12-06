@@ -102,8 +102,7 @@ theorem isRun_iff (T : BranchingTree B.degrees) (L : T.Node → Alpha) (run : T.
       run T.root ∈ B.init ∧
         ∀ x : T.Node,
           (fun k : Fin (T.deg x) ↦ run (T.child x k)) ∈
-            B.trans (run x) (L x) (T.deg x) (T.deg_mem x) :=
-  Iff.rfl
+            B.trans (run x) (L x) (T.deg x) (T.deg_mem x) := by rfl
 
 /-- Characterization of `B.IsAcceptingRun`. -/
 theorem isAcceptingRun_iff (T : BranchingTree B.degrees) (L : T.Node → Alpha)
@@ -111,20 +110,17 @@ theorem isAcceptingRun_iff (T : BranchingTree B.degrees) (L : T.Node → Alpha)
     B.IsAcceptingRun T L run ↔
       B.IsRun T L run ∧
         ∀ π : ωSequence T.Node, T.IsFullpath π →
-          ∃ s ∈ B.accept, s ∈ (π.map run).infOcc :=
-  Iff.rfl
+          ∃ s ∈ B.accept, s ∈ (π.map run).infOcc := by rfl
 
 /-- Characterization of `B.Accepts`. -/
 theorem accepts_iff (T : BranchingTree B.degrees) (L : T.Node → Alpha) :
-    B.Accepts T L ↔ ∃ run : T.Node → State, B.IsAcceptingRun T L run :=
-  Iff.rfl
+    B.Accepts T L ↔ ∃ run : T.Node → State, B.IsAcceptingRun T L run := by rfl
 
 /-- Characterization of `B.HasAcceptingRun`. -/
 theorem hasAcceptingRun_iff :
     B.HasAcceptingRun ↔
       ∃ (T : BranchingTree B.degrees) (L : T.Node → Alpha) (run : T.Node → State),
-        B.IsAcceptingRun T L run :=
-  Iff.rfl
+        B.IsAcceptingRun T L run := by rfl
 
 /-- For a finite state space, an accepting run is equivalently a run whose every fullpath visits
 `B.accept` infinitely often (`∀ n, ∃ m ≥ n, run (π m) ∈ B.accept`). -/
@@ -161,5 +157,10 @@ theorem degrees_nonempty_of_hasAcceptingRun (h : B.HasAcceptingRun) : B.degrees.
   exact ⟨T.deg T.root, T.deg_mem T.root⟩
 
 end BuchiTreeAutomaton
+
+attribute [nolint defsWithUnderscore]
+  BuchiTreeAutomaton.degrees BuchiTreeAutomaton.init BuchiTreeAutomaton.trans
+  BuchiTreeAutomaton.accept BuchiTreeAutomaton.IsRun BuchiTreeAutomaton.IsAcceptingRun
+  BuchiTreeAutomaton.Accepts BuchiTreeAutomaton.HasAcceptingRun
 
 end Papers.arxiv_2204_06736

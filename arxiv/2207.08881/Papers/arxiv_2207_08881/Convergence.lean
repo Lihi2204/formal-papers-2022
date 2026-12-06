@@ -63,13 +63,22 @@ Mezzanotte, and Donatella Occorsio (`arXiv:2207.08881v1`, Sections 3 and 5):
 
 ## Source correspondence
 - `FMO2022_2.tex` (`arXiv:2207.08881v1`):
-  `\label{theo0}`, and Section 5 proof of `\label{theo0}`
-  (`theorem31_stability`, `intervalSupNorm_bernsteinProductRemainder_le_sobolev_sharp`,
+  Theorem 3.1 (`FMO2022_2.tex:222–231`, Eqs. (3.4)–(3.5)) and Section 5 proof of Theorem 3.1
+  (`FMO2022_2.tex:335–346`, `theorem31_stability`,
+  `intervalSupNorm_bernsteinProductRemainder_le_sobolev_sharp`,
   `abs_bernsteinProductRemainder_le_sobolev`, `theorem31_convergence`,
   `theorem31_stability_and_convergence`),
-  Section 3.1 combined error estimate following `\label{formula_prodotto}`
-  (`discreteProductRule_error_sobolev`, `tendsto_intervalSupNorm_discreteProductRule_error`,
+  Section 3.1 combined error estimate following Eq. (3.7) (`FMO2022_2.tex:261–263`,
+  `discreteProductRule_error_sobolev`, `tendsto_intervalSupNorm_discreteProductRule_error`,
   `tendstoUniformlyOn_discreteProductRule`).
+
+## Formalization Notes
+- The hypotheses `1 ≤ m` (in `theorem31_convergence`, `discreteProductRule_error_sobolev`, etc.)
+  and `0 ≤ ω` (in the Section 3.1 discrete estimates) make explicit the implicit domain conditions
+  avoiding division by $(\sqrt{0})^r$ or $2 \cdot 0 - 1$ and ensuring
+  $N = \lfloor \omega a / \pi \rfloor + 1 \ge 1$ and $m + \omega \ge 0$ (`FMO2022_2.tex:165,
+  227–263`); moreover `discreteProductRule_error_sobolev` holds for every $m \ge 1$, strengthening
+  the asymptotic $m > m_0$ phrasing in `FMO2022_2.tex:261`. See `README.md#formalization-notes`.
 -/
 
 public section

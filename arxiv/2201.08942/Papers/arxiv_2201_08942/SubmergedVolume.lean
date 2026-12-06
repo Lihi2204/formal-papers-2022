@@ -47,7 +47,7 @@ From `bare_jrnl_new_sample4.tex` (`arXiv:2201.08942v2`):
   `exists_submergedVolSum_diff_lt`, `exactSubmergedVol_undeformed_sphere`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08942
 
@@ -84,10 +84,11 @@ def diskHeight {n : ℕ} (r_dms3 : ℝ → ℝ) (φ_part : Fin (n + 1) → ℝ) 
   r_dms3 (φ_part i.castSucc) - r_dms3 (φ_part i.succ)
 
 theorem diskHeight_def {n : ℕ} (r_dms3 : ℝ → ℝ) (φ_part : Fin (n + 1) → ℝ) :
-    diskHeight r_dms3 φ_part = fun i ↦ r_dms3 (φ_part i.castSucc) - r_dms3 (φ_part i.succ) := rfl
+    diskHeight r_dms3 φ_part = fun i ↦ r_dms3 (φ_part i.castSucc) - r_dms3 (φ_part i.succ)  :=
+  by rfl
 @[simp, grind =] theorem diskHeight_apply {n : ℕ} (r_dms3 : ℝ → ℝ) (φ_part : Fin (n + 1) → ℝ)
     (i : Fin n) :
-    diskHeight r_dms3 φ_part i = r_dms3 (φ_part i.castSucc) - r_dms3 (φ_part i.succ) := rfl
+    diskHeight r_dms3 φ_part i = r_dms3 (φ_part i.castSucc) - r_dms3 (φ_part i.succ)  := by rfl
 
 /-- Telescoping sum of `diskHeight` across a partition equals `r_dms3(φ_0) - r_dms3(φ_n)`. -/
 theorem sum_diskHeight_eq {n : ℕ} (r_dms3 : ℝ → ℝ) (φ_part : Fin (n + 1) → ℝ) :
@@ -135,7 +136,7 @@ def printedDiskHeight {n : ℕ} (r_dms3 : ℝ → ℝ) (φ_part : Fin (n + 1) �
 
 theorem printedDiskHeight_def {n : ℕ} (r_dms3 : ℝ → ℝ) (φ_part : Fin (n + 1) → ℝ) :
     printedDiskHeight r_dms3 φ_part =
-      fun i ↦ r_dms3 (φ_part i.succ) - r_dms3 (φ_part i.castSucc) := rfl
+      fun i ↦ r_dms3 (φ_part i.succ) - r_dms3 (φ_part i.castSucc)  := by rfl
 
 /-- Supremum outer radius `\bar{R}_i` of `r_{dms_1}` on slice `i`. -/
 noncomputable def diskSupRadius {n : ℕ} (r_dms1 : ℝ → ℝ) (φ_part : Fin (n + 1) → ℝ)
@@ -143,7 +144,7 @@ noncomputable def diskSupRadius {n : ℕ} (r_dms1 : ℝ → ℝ) (φ_part : Fin 
 
 theorem diskSupRadius_def {n : ℕ} (r_dms1 : ℝ → ℝ) (φ_part : Fin (n + 1) → ℝ) (i : Fin n) :
     diskSupRadius r_dms1 φ_part i =
-      sSup (r_dms1 '' Set.Icc (φ_part i.castSucc) (φ_part i.succ)) := rfl
+      sSup (r_dms1 '' Set.Icc (φ_part i.castSucc) (φ_part i.succ))  := by rfl
 
 /-- Infimum inner radius `\bar{r}_i` of `r_{dms_1}` on slice `i`. -/
 noncomputable def diskInfRadius {n : ℕ} (r_dms1 : ℝ → ℝ) (φ_part : Fin (n + 1) → ℝ)
@@ -151,7 +152,7 @@ noncomputable def diskInfRadius {n : ℕ} (r_dms1 : ℝ → ℝ) (φ_part : Fin 
 
 theorem diskInfRadius_def {n : ℕ} (r_dms1 : ℝ → ℝ) (φ_part : Fin (n + 1) → ℝ) (i : Fin n) :
     diskInfRadius r_dms1 φ_part i =
-      sInf (r_dms1 '' Set.Icc (φ_part i.castSucc) (φ_part i.succ)) := rfl
+      sInf (r_dms1 '' Set.Icc (φ_part i.castSucc) (φ_part i.succ))  := by rfl
 
 /-- Upper Darboux disk sum `U(r_{dms_3}, V_s) = ∑ π \bar{R}_i^2 Δh_i`. -/
 noncomputable def upperSubmergedVolSum {n : ℕ} (r_dms1 r_dms3 : ℝ → ℝ)
@@ -160,7 +161,8 @@ noncomputable def upperSubmergedVolSum {n : ℕ} (r_dms1 r_dms3 : ℝ → ℝ)
 
 theorem upperSubmergedVolSum_def {n : ℕ} (r_dms1 r_dms3 : ℝ → ℝ) (φ_part : Fin (n + 1) → ℝ) :
     upperSubmergedVolSum r_dms1 r_dms3 φ_part =
-      ∑ i : Fin n, Real.pi * diskSupRadius r_dms1 φ_part i ^ 2 * diskHeight r_dms3 φ_part i := rfl
+      ∑ i : Fin n, Real.pi * diskSupRadius r_dms1 φ_part i ^ 2 * diskHeight r_dms3 φ_part i  :=
+  by rfl
 
 /-- Lower Darboux disk sum `L(r_{dms_3}, V_s) = ∑ π \bar{r}_i^2 Δh_i`. -/
 noncomputable def lowerSubmergedVolSum {n : ℕ} (r_dms1 r_dms3 : ℝ → ℝ)
@@ -169,7 +171,8 @@ noncomputable def lowerSubmergedVolSum {n : ℕ} (r_dms1 r_dms3 : ℝ → ℝ)
 
 theorem lowerSubmergedVolSum_def {n : ℕ} (r_dms1 r_dms3 : ℝ → ℝ) (φ_part : Fin (n + 1) → ℝ) :
     lowerSubmergedVolSum r_dms1 r_dms3 φ_part =
-      ∑ i : Fin n, Real.pi * diskInfRadius r_dms1 φ_part i ^ 2 * diskHeight r_dms3 φ_part i := rfl
+      ∑ i : Fin n, Real.pi * diskInfRadius r_dms1 φ_part i ^ 2 * diskHeight r_dms3 φ_part i  :=
+  by rfl
 
 /-- Printed upper volume sum using `printedDiskHeight`. -/
 noncomputable def printedUpperSubmergedVolSum {n : ℕ} (r_dms1 r_dms3 : ℝ → ℝ)
@@ -179,7 +182,7 @@ noncomputable def printedUpperSubmergedVolSum {n : ℕ} (r_dms1 r_dms3 : ℝ →
 theorem printedUpperSubmergedVolSum_def {n : ℕ} (r_dms1 r_dms3 : ℝ → ℝ)
     (φ_part : Fin (n + 1) → ℝ) :
     printedUpperSubmergedVolSum r_dms1 r_dms3 φ_part = ∑ i : Fin n,
-      Real.pi * diskSupRadius r_dms1 φ_part i ^ 2 * printedDiskHeight r_dms3 φ_part i := rfl
+      Real.pi * diskSupRadius r_dms1 φ_part i ^ 2 * printedDiskHeight r_dms3 φ_part i  := by rfl
 
 /-- Printed lower volume sum using `printedDiskHeight`. -/
 noncomputable def printedLowerSubmergedVolSum {n : ℕ} (r_dms1 r_dms3 : ℝ → ℝ)
@@ -189,7 +192,7 @@ noncomputable def printedLowerSubmergedVolSum {n : ℕ} (r_dms1 r_dms3 : ℝ →
 theorem printedLowerSubmergedVolSum_def {n : ℕ} (r_dms1 r_dms3 : ℝ → ℝ)
     (φ_part : Fin (n + 1) → ℝ) :
     printedLowerSubmergedVolSum r_dms1 r_dms3 φ_part = ∑ i : Fin n,
-      Real.pi * diskInfRadius r_dms1 φ_part i ^ 2 * printedDiskHeight r_dms3 φ_part i := rfl
+      Real.pi * diskInfRadius r_dms1 φ_part i ^ 2 * printedDiskHeight r_dms3 φ_part i  := by rfl
 
 /-- Exact axisymmetric submerged volume `∫_{φ_top}^π π r_{dms_1}(φ)^2 (-r_{dms_3}'(φ)) dφ`. -/
 noncomputable def exactSubmergedVol (r_dms1 r_dms3 : ℝ → ℝ) (φ_top : ℝ) : ℝ :=
@@ -197,7 +200,7 @@ noncomputable def exactSubmergedVol (r_dms1 r_dms3 : ℝ → ℝ) (φ_top : ℝ)
 
 theorem exactSubmergedVol_def (r_dms1 r_dms3 : ℝ → ℝ) (φ_top : ℝ) :
     exactSubmergedVol r_dms1 r_dms3 φ_top =
-      ∫ φ in φ_top..Real.pi, Real.pi * r_dms1 φ ^ 2 * (-deriv r_dms3 φ) := rfl
+      ∫ φ in φ_top..Real.pi, Real.pi * r_dms1 φ ^ 2 * (-deriv r_dms3 φ)  := by rfl
 
 /-- Uniform colatitude partition of `[φ_top, π]` into `n` subintervals. -/
 noncomputable def uniformColatitudePart (φ_top : ℝ) (n : ℕ) (k : Fin (n + 1)) : ℝ :=
@@ -205,7 +208,7 @@ noncomputable def uniformColatitudePart (φ_top : ℝ) (n : ℕ) (k : Fin (n + 1
 
 theorem uniformColatitudePart_def (φ_top : ℝ) (n : ℕ) :
     uniformColatitudePart φ_top n =
-      fun k : Fin (n + 1) ↦ φ_top + (k : ℝ) / (n : ℝ) * (Real.pi - φ_top) := rfl
+      fun k : Fin (n + 1) ↦ φ_top + (k : ℝ) / (n : ℝ) * (Real.pi - φ_top)  := by rfl
 @[simp, grind =] theorem uniformColatitudePart_zero (φ_top : ℝ) (n : ℕ) :
     uniformColatitudePart φ_top n 0 = φ_top := by simp [uniformColatitudePart]
 @[simp, grind =] theorem uniformColatitudePart_last (φ_top : ℝ) {n : ℕ} (hn : 1 ≤ n) :
@@ -723,5 +726,10 @@ theorem undeformed_sphere_submergedVol_sandwich {r φ_top : ℝ} (hr : 0 ≤ r)
   rwa [exactSubmergedVol_undeformed_sphere] at hs
 
 end SubmergedVolume
+
+attribute [nolint defsWithUnderscore]
+  diskHeight printedDiskHeight diskSupRadius diskInfRadius upperSubmergedVolSum
+  lowerSubmergedVolSum printedUpperSubmergedVolSum printedLowerSubmergedVolSum
+  exactSubmergedVol uniformColatitudePart
 
 end Papers.arxiv_2201_08942

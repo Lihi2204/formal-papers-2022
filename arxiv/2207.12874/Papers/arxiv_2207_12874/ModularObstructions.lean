@@ -11,14 +11,15 @@ module
 -/
 
 public import Papers.arxiv_2207_12874.Neighborhoods
-public import Papers.arxiv_2207_12874.MarkovModular
+public import PaperLib.Probability.Combinatorics.LittlewoodOfford
 
+import Papers.arxiv_2207_12874.MarkovModular
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Breaking Modular Obstructions in Random Vertex Subsets
 
-This module formalizes Lemma `\ref{modular-lem}` from Section 3.3 ("Breaking modular
+This module formalizes Lemma 3.5 from Section 3.3 ("Breaking modular
 obstructions") of Eoin Long and Laurențiu Ploscaru (`main.tex`,
 `arXiv:2207.12874v2`), under standard Lean axioms.
 
@@ -33,7 +34,7 @@ obstructions") of Eoin Long and Laurențiu Ploscaru (`main.tex`,
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2207.12874v2`), Section 3.3:
-- Lemma `\ref{modular-lem}` (lines 566–584): `modular_lem`.
+- Lemma 3.5 (lines 566–584): `modular_lem`.
 
 ## Formalization notes
 
@@ -313,7 +314,7 @@ private lemma measureReal_avoidSet_le_pow {d m k n₀ L : ℕ} (hm : 2 ≤ m) (h
           mul_le_mul_of_nonneg_left ih' hp0
       _ = (1 - (1 : ℝ) / ((d : ℝ) + 1)) ^ (l + 1) := by rw [pow_succ']
 
-/-- Lemma `\ref{modular-lem}`: given `d > 1` and `ε > 0`, there exist `L, D > 0` such that
+/-- Lemma 3.5: given `d > 1` and `ε > 0`, there exist `L, D > 0` such that
 for any bipartite graph `G` on `V₁ ⊕ V₂` and vertices `u : Fin L → V₁` whose disjoint private
 neighborhoods `N_G(u i) \ ⋃_{j < i} N_G(u j)` each have size at least `D`, a uniformly random
 subset `W ⊆ V₂` hits every congruence class `k (mod m)` (`2 ≤ m ≤ d`, `0 ≤ k ≤ m`) among the

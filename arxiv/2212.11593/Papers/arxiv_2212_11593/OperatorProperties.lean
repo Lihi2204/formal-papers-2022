@@ -506,6 +506,7 @@ theorem exists_nontrivial_udqOp_neg_eq_inv :
 
 /-- Concrete rigid motion `((π, 0, 0), (0, 1, 0))` combining a half-turn about the first coordinate
 axis with a unit translation along the orthogonal second coordinate axis. -/
+@[nolint defsWithUnderscore]
 noncomputable def inverseMotionCounterexample : Motion :=
   (WithLp.toLp 2 ![Real.pi, 0, 0], WithLp.toLp 2 ![0, 1, 0])
 
@@ -580,6 +581,7 @@ theorem not_forall_basic_udqOp_neg_eq_inv :
 
 /-- Concrete non-exceptional unit dual quaternion `udqOp inverseMotionCounterexample` witnessing
 `motionOp q⁻¹ ≠ -motionOp q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inverseUDQCounterexample : unitary ℍ[ℝ[ε]] :=
   udqOp inverseMotionCounterexample
 

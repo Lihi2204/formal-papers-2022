@@ -19,8 +19,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 # Generalization to the Natural Gradient Descent: Pushforward Projection, Alignment & Clarifications
 
 Formalization of Section 2.2 (Pushforward Projection & Target-Direction Alignment Criteria),
-Appendix A (, Figs. `\ref{fig:constraint_x}`, `\ref{fig:relation_dy_simp}`,
-and `\ref{fig:relation_dy}`), and Compiled-Source Statement Clarifications 1 and 2 from Dong,
+Appendix A (Figs. 1, 2, and 8), and Compiled-Source Statement Clarifications 1 and 2 from Dong,
 Le, Zhang, Tao, Wang, Han, and Guo, *Generalization to the Natural Gradient Descent*
 (`arXiv:2210.02764`).
 
@@ -35,7 +34,7 @@ Le, Zhang, Tao, Wang, Han, and Guo, *Generalization to the Natural Gradient Desc
 * **Section 2.2 (Rank-Deficient Pullback NGD & Target-Direction Alignment)**:
   `pullbackNgd_pushforward_rankDeficient`, `pullbackNgd_target_pythagoras`,
   `pullbackNgd_target_error_bound`, `pullbackNgd_target_exact_of_aligned`, and
-  `witnessRankDeficientPullback_fin_two` (Eqs. `\ref{eqn:criterion_y}` and `\ref{eqn:criterion_y2}`
+  `witnessRankDeficientPullback_fin_two` (Eqs. (8) and (11)
   and the three alignment conditions).
 * **Compiled-Source Statement Clarifications 1 and 2**:
   `erratum_appendix_projection_transpose_counterexample`, `repaired_appendix_projection_equations`,
@@ -43,7 +42,7 @@ Le, Zhang, Tao, Wang, Han, and Guo, *Generalization to the Natural Gradient Desc
   `repaired_steepest_descent_first_order`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -58,8 +57,7 @@ open scoped ContDiff InnerProductSpace Manifold Matrix RealInnerProductSpace Top
 section PushforwardProjection
 
 /-- Orthogonal direct-sum decomposition `T_y Y = im(df_x) ⊕ (im(df_x))ᗮ` with respect to the
-Riemannian inner product at `f x` (`NG.tex` Appendix A, , Fig.
-`\ref{fig:relation_dy}`). -/
+Riemannian inner product at `f x` (`NG.tex` Appendix A, Fig. 8). -/
 theorem tangentSpaceOrthDecomp
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -75,10 +73,10 @@ theorem tangentSpaceOrthDecomp
         ((tangentImageSubmodule I J f x)ᗮ.starProjection w) = 0 :=
   Optimization.NaturalGradient.tangentSpace_orth_decomp f x w
 
-/-- Pushforward projection theorem on Riemannian manifolds (`NG.tex` Eq. `\ref{eqn:criterion_y2}`,
-Fig. `\ref{fig:relation_dy_simp}`): for an immersion `f : X → Y` into `(Y, g_Y)`, the pushforward
-of `-mgradient` under `f* g_Y` equals `-P_{im(df_x)}(grad_{g_Y} Lbar (f x))`, with directional
-derivative equal to `-‖P_{im(df_x)}(grad_{g_Y} Lbar (f x))‖ ^ 2`. -/
+/-- Pushforward projection theorem on Riemannian manifolds (`NG.tex` Eq. (11), Fig. 2):
+for an immersion `f : X → Y` into `(Y, g_Y)`, the pushforward of `-mgradient` under `f* g_Y`
+equals `-P_{im(df_x)}(grad_{g_Y} Lbar (f x))`, with directional derivative equal to
+`-‖P_{im(df_x)}(grad_{g_Y} Lbar (f x))‖ ^ 2`. -/
 theorem pullbackNgd_pushforward_manifold
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -156,7 +154,7 @@ theorem pullbackNgd_pushforward_coord {n m : ℕ} {J : Matrix (Fin n) (Fin m) �
       -metricOrthProjMatrix J G_Y *ᵥ (G_Y⁻¹ *ᵥ g_Lbar) :=
   Optimization.NaturalGradient.mulVec_neg_inv_pullbackMetricMatrix hG hJ g_Lbar
 
-/-- Variational steepest-descent optimality inside `im(df_x)` (`NG.tex` Eq. `\ref{eqn:pre_dir_y}`):
+/-- Variational steepest-descent optimality inside `im(df_x)` (`NG.tex` Eq. (30)):
 when `dy = -P_{im(df_x)}(grad Lbar (f x))` is nonzero, `(ε / ‖dy‖) • dy` minimizes
 `mvfderiv J Lbar (f x) w` over all `w ∈ tangentImageSubmodule I J f x` with `‖w‖ = ε`. -/
 theorem pullbackNgd_variational_equiv
@@ -211,7 +209,7 @@ theorem pullbackNgd_pushforward_variational_optimality
   exact pullbackNgd_variational_equiv f Lbar x.ofWithMetric hpush hdy_ne hε hw_mem hw_norm
 
 /-- Non-surjective immersion witness `ℝ → ℝ²` illustrating strict orthogonal projection onto
-`im(df_x)` (Fig. `\ref{fig:relation_dy_simp}`). -/
+`im(df_x)` (Fig. 2). -/
 theorem pullbackNgd_immersion_witness :
     let gN := riemannianMetricVectorSpace (EuclideanSpace ℝ (Fin 2))
     let hf := contMDiff_parabolaImmersion
@@ -264,7 +262,8 @@ theorem generalizedNgdDirection_pushforward_proj {n m : ℕ}
       -metricOrthProjMatrix J G_Y *ᵥ (G_Y⁻¹ *ᵥ g_Lbar) := by
   have hvec : (generalizedNgdDirection J G_Y
       ((WithLp.equiv 2 (Fin m → ℝ)).symm (Jᵀ *ᵥ g_Lbar))).ofLp =
-      (pullbackMetric J G_Y)⁻¹ *ᵥ (Jᵀ *ᵥ g_Lbar) := rfl
+      (pullbackMetric J G_Y)⁻¹ *ᵥ (Jᵀ *ᵥ g_Lbar) := by
+    rw [generalizedNgdDirection_def]; rfl
   rw [hvec, ← Matrix.neg_mulVec]
   exact pullbackNgd_pushforward_coord hG hJ g_Lbar
 
@@ -299,7 +298,7 @@ theorem pullbackNgd_pushforward_rankDeficient {n m : ℕ}
         hG g_Lbar dx' hdx'⟩
 
 /-- `G_Y`-Pythagorean decomposition for projected updates `dy = rangeOrthProjMatrix J G_Y *ᵥ dy_nat`
-relative to an ambient target direction (`NG.tex` Eq. `\ref{eqn:criterion_y2}`). -/
+relative to an ambient target direction (`NG.tex` Eq. (11)). -/
 theorem pullbackNgd_target_pythagoras {n m : ℕ} (J : Matrix (Fin n) (Fin m) ℝ)
     {G_Y : Matrix (Fin n) (Fin n) ℝ} (hG : G_Y.PosDef) (dy dy_nat target : Fin n → ℝ)
     (hdy : dy = rangeOrthProjMatrix J G_Y *ᵥ dy_nat) :
@@ -309,7 +308,7 @@ theorem pullbackNgd_target_pythagoras {n m : ℕ} (J : Matrix (Fin n) (Fin m) �
   Optimization.NaturalGradient.pullbackNgd_target_pythagoras J hG dy dy_nat target hdy
 
 /-- Three-term `G_Y`-metric target-direction alignment error bound corresponding to the three
-design conditions (`NG.tex` Eqs. `\ref{eqn:criterion_y}` and `\ref{eqn:criterion_y2}`):
+design conditions (`NG.tex` Eqs. (8) and (11)):
 (1) ambient natural-gradient alignment `dy_nat - (y_min - y)`,
 (2) relative surjectivity residual `(1 - rangeOrthProjMatrix J G_Y) *ᵥ dy_nat`, and
 (3) minimizer closeness `y_fxmin - y_min`. -/
@@ -358,7 +357,7 @@ end RankDeficientAndAlignment
 
 section StatementClarifications
 
-/-- **Erratum 1 Counterexample (Appendix A projection transpose omission)**:
+/-- **Clarification 1 Counterexample (Appendix A projection transpose omission)**:
 For the positive-definite metric `G_Y = [[2, 1], [1, 2]]`, injective column Jacobian `J = [1; 0]`,
 and `G_Y`-orthogonal projections `P = metricOrthProjMatrix J G_Y = [[1, 1/2], [0, 0]]` and
 `Q = 1 - P`, the literal Appendix A identities `P * G_Y * Q = 0` and
@@ -503,7 +502,7 @@ theorem repaired_appendix_projection_equations {n m : ℕ}
   dsimp only [A, P]
   exact pullbackNgd_pushforward_coord hG hJ g_Lbar
 
-/-- **Erratum 2 Counterexample (Finite-radius nonlinear sphere maximizer vs. gradient)**:
+/-- **Clarification 2 Counterexample (Finite-radius nonlinear sphere maximizer vs. gradient)**:
 For `L(x) = (1 / 2) * (x₀ ^ 2 + 10 * x₁ ^ 2)` on `EuclideanSpace ℝ (Fin 2)` at `x₀ = (1, 0)` and
 step radius `ε = 1`, the exact unit-sphere maximizer of `dx ↦ L (x₀ + dx)` is
 `dx_max = (1 / 9) • e₀ + (4 * √5 / 9) • e₁` (`‖dx_max‖ = 1`), whereas `gradient L x₀ = x₀ = e₀`
@@ -572,7 +571,7 @@ theorem erratum_steepest_descent_nonlinear_max_counterexample :
     rw [hgrad]; simp only [L, PiLp.add_apply, hx₀0, hx₀1, he₁0, he₁1]; norm_num
   exact ⟨hnorm_dx, hmax, hgrad, hnot_prop, hnorm_e1, hinner_orth, hlt⟩
 
-/-- **Sharp Repaired Steepest Descent Theorem** (Fig. `\ref{fig:constraint_x}`):
+/-- **Sharp Repaired Steepest Descent Theorem** (Fig. 1):
 1. On any smooth Riemannian manifold `(X, g_X)`, for `mgradient I L x ≠ 0` and `ε > 0`, the
    normalized negative gradient `steepestDescentDir I L x ε = -(ε / ‖grad L x‖) • grad L x`
    has norm `ε` and uniquely minimizes the linearized objective `mvfderiv I L x v` over

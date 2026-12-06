@@ -1475,6 +1475,10 @@ theorem exists_pawGraph_fin4_strict_bounds_witness :
 
 end Witnesses
 
+attribute [nolint defsWithUnderscore]
+  incidentOtherLinks componentDeletedVertexCount componentDeletedEdgeCount
+  componentDeletedPairCount pairComponentCut
+
 end Papers.arxiv_2201_06385
 
 end

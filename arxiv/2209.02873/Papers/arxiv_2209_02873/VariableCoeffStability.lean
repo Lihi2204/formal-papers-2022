@@ -44,19 +44,19 @@ concrete `N = 3` non-vacuity witnesses, and Section 2.1 errata counterexamples.
 ## Source correspondence
 
 * `revision_1.tex` (`arXiv:2209.02873v1`), Section 2.1:
-  - `\label{theorem:real part_v}` -> `eval_compactCharD1_eq_zero_iff_mem_spectrum`,
+  - Theorem 3 -> `eval_compactCharD1_eq_zero_iff_mem_spectrum`,
     `CompactConvDiffPDE.eval_compactCharD1_eq_zero_iff_mem_spectrum`
-  - `\label{theorem:stability_B_v}` -> `backwardEuler_compact_stability`,
+  - Theorem 5 -> `backwardEuler_compact_stability`,
     `backwardEuler_compact_stability_pde`
-  - `\label{theorem:stability_v}` -> `crankNicolson_compact_stability`,
+  - Theorem 8 -> `crankNicolson_compact_stability`,
     `crankNicolson_compact_stability_pde`
 
 ## Formalization Notes
 
-* Scalar-set indexing in `\label{lem2}` (lines 268–284) collapses distinct branches when weights
+* Scalar-set indexing in Lemma 2 (lines 268–284) collapses distinct branches when weights
   coincide (`lem2_scalar_set_collapse_counterexample`).
 * The 2D solution-space step `\beta_0' = \beta_0'' = 1, \beta_1' \neq \beta_1''` in the proof
-  of `\label{theorem:real part_v}` (lines 324–327) fails when `A_1 = 0` and `B_1 \neq 0`
+  of Theorem 3 (lines 324–327) fails when `A_1 = 0` and `B_1 \neq 0`
   (`real_part_v_proof_step_counterexample`); the full equivalence holds via
   `compactPolyD1_eq_neg_one_pow_mul_det` whenever `IsUnit X`.
 -/
@@ -523,8 +523,8 @@ private lemma bench3_vals :
     rw [CompactConvDiffPDE.rCoeff_def, paperBenchmarkPDE_dz, hg1]; norm_num
   have hp2 : paperBenchmarkPDE.pCoeff 3 (1 / 10) 2 = 5 / 4 := by
     rw [CompactConvDiffPDE.pCoeff_def, paperBenchmarkPDE_dz, hg2]; norm_num
-  have ha : paperBenchmarkPDE.a = fun z ↦ z + 1 := rfl
-  have hb : paperBenchmarkPDE.b = fun z ↦ (z + 1) ^ 2 := rfl
+  have ha : paperBenchmarkPDE.a = fun z ↦ z + 1 := paperBenchmarkPDE_a
+  have hb : paperBenchmarkPDE.b = fun z ↦ (z + 1) ^ 2 := paperBenchmarkPDE_b
   have hz1 : paperBenchmarkPDE.zetaCoeff 3 1 = 187 / 144 := by
     rw [CompactConvDiffPDE.zetaCoeff_def, ha, hb]
     simp [paperBenchmarkPDE_dz, paperBenchmarkPDE_gridPoint, centralDiff1_apply,

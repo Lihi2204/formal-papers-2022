@@ -23,8 +23,8 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 Probabilistic and moment theory for the state-dependent SParareal sampling rules of Pentland,
 Tamborrino, and Sullivan (arXiv:2211.05496, Sections 3.2 and 4.2): unified Gaussian/uniform noise
 vectors and Hadamard sup-norm bounds, product-measure pushforwards, closed-form and asymptotic
-evaluation of $\kappa_{\mathrm{rule}, d}$ (`samplingMomentFactor`) for Erratum 1, and canonical draw
-spaces, step-independence, and factored $L^2$ bounds for `spararealSamplingIter`.
+evaluation of $\kappa_{\mathrm{rule}, d}$ (`samplingMomentFactor`), and canonical draw spaces,
+step-independence, and factored $L^2$ bounds for `spararealSamplingIter`.
 
 ## Main declarations
 
@@ -61,11 +61,11 @@ spaces, step-independence, and factored $L^2$ bounds for `spararealSamplingIter`
 
 ## Source correspondence
 
-- ,  (`3_SParareal.tex:56–84`):
+- Section 3.2 and Table 3.1 (`3_SParareal.tex:56–84`):
   `Papers.arxiv_2211_05496.samplingNoiseVec`, `Papers.arxiv_2211_05496.HasSamplingNoiseLaw`,
   `Papers.arxiv_2211_05496.HasIndependentSamplingDraws`,
   `Papers.arxiv_2211_05496.samplingDrawMeasure`.
-- ,  (`4_Convergence.tex:220–227, 248–250, 263–278,
+- Corollaries 4.13 and 4.14 (`4_Convergence.tex:220–227, 248–250, 263–278,
   300–302`): `Papers.arxiv_2211_05496.norm_mul_pi_le`,
   `Papers.arxiv_2211_05496.norm_samplingStd_mul_le`,
   `Papers.arxiv_2211_05496.samplingMomentFactor`,
@@ -75,7 +75,7 @@ spaces, step-independence, and factored $L^2$ bounds for `spararealSamplingIter`
 
 ## Formalization notes
 
-- **Multi-dimensional $L^\infty$ moment factor (, ,
+- **Multi-dimensional $L^\infty$ moment factor (Corollaries 4.13 and 4.14,
   `4_Convergence.tex:223–227, 249, 275, 301`)**: in $\mathbb{R}^d$ under the $L^\infty$ norm
   (`Fin d → ℝ`), the paper states $\mathbb{E}[\|\bm{z}^k_n\|^2] = 1$ and
   $\mathbb{E}[\|\sqrt{3}(2\bm{w}^k_n - \bm{1})\|^2] = 1$ for all $d$. We prove
@@ -88,7 +88,7 @@ spaces, step-independence, and factored $L^2$ bounds for `spararealSamplingIter`
   (`Papers.arxiv_2211_05496.exists_gt_samplingMomentFactor_rule1`); see `README.md`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped ENNReal NNReal
@@ -109,12 +109,14 @@ lemma samplingNoiseVec_def (rule : SamplingRule) (raw : Fin d → ℝ) : samplin
     match rule with | .rule1 | .rule2 => raw | .rule3 | .rule4 => uniformRescale raw := by
   cases rule <;> rfl
 
-@[simp, grind =] lemma samplingNoiseVec_rule1 (z : Fin d → ℝ) : samplingNoiseVec .rule1 z = z := rfl
-@[simp, grind =] lemma samplingNoiseVec_rule2 (z : Fin d → ℝ) : samplingNoiseVec .rule2 z = z := rfl
+@[simp, grind =] lemma samplingNoiseVec_rule1 (z : Fin d → ℝ) : samplingNoiseVec .rule1 z = z :=
+  by rfl
+@[simp, grind =] lemma samplingNoiseVec_rule2 (z : Fin d → ℝ) : samplingNoiseVec .rule2 z = z :=
+  by rfl
 @[simp, grind =] lemma samplingNoiseVec_rule3 (w : Fin d → ℝ) :
-    samplingNoiseVec .rule3 w = uniformRescale w := rfl
+    samplingNoiseVec .rule3 w = uniformRescale w := by rfl
 @[simp, grind =] lemma samplingNoiseVec_rule4 (w : Fin d → ℝ) :
-    samplingNoiseVec .rule4 w = uniformRescale w := rfl
+    samplingNoiseVec .rule4 w = uniformRescale w := by rfl
 
 /-- For rules `2` and `4`, `sampledAlpha` perturbs $u_{\mathrm{curr}}$ by
 `samplingStd G uCurrSlice uPrevSlice * samplingNoiseVec rule raw`. -/
@@ -193,13 +195,13 @@ lemma hasSamplingNoiseLaw_def (P : Measure Ω) (rule : SamplingRule) (X : Ω →
   cases rule <;> rfl
 
 @[simp, grind =] lemma hasSamplingNoiseLaw_rule1 (P : Measure Ω) (X : Ω → Fin d → ℝ) :
-    HasSamplingNoiseLaw P .rule1 X ↔ IsStdGaussianVec P X := Iff.rfl
+    HasSamplingNoiseLaw P .rule1 X ↔ IsStdGaussianVec P X := by exact Iff.rfl
 @[simp, grind =] lemma hasSamplingNoiseLaw_rule2 (P : Measure Ω) (X : Ω → Fin d → ℝ) :
-    HasSamplingNoiseLaw P .rule2 X ↔ IsStdGaussianVec P X := Iff.rfl
+    HasSamplingNoiseLaw P .rule2 X ↔ IsStdGaussianVec P X := by exact Iff.rfl
 @[simp, grind =] lemma hasSamplingNoiseLaw_rule3 (P : Measure Ω) (X : Ω → Fin d → ℝ) :
-    HasSamplingNoiseLaw P .rule3 X ↔ IsUnitUniformVec P X := Iff.rfl
+    HasSamplingNoiseLaw P .rule3 X ↔ IsUnitUniformVec P X := by exact Iff.rfl
 @[simp, grind =] lemma hasSamplingNoiseLaw_rule4 (P : Measure Ω) (X : Ω → Fin d → ℝ) :
-    HasSamplingNoiseLaw P .rule4 X ↔ IsUnitUniformVec P X := Iff.rfl
+    HasSamplingNoiseLaw P .rule4 X ↔ IsUnitUniformVec P X := by exact Iff.rfl
 
 /-- Every random vector satisfying `HasSamplingNoiseLaw P rule X` is measurable. -/
 theorem HasSamplingNoiseLaw.measurable {P : Measure Ω} {rule : SamplingRule}
@@ -292,7 +294,7 @@ theorem exists_not_hasSamplingNoiseLaw (P : Measure Ω) [IsProbabilityMeasure P]
 
 end HasSamplingNoiseLaw
 
-/-! ### 3. Sup-Norm Second-Moment Factor `samplingMomentFactor` and Erratum 1 Analysis -/
+/-! ### 3. Sup-Norm Second-Moment Factor `samplingMomentFactor` and Multi-Dimensional Growth -/
 
 section SamplingMomentFactor
 
@@ -331,13 +333,13 @@ lemma samplingMomentFactor_def (rule : SamplingRule) (d : ℕ) :
   cases rule <;> rfl
 
 @[simp, grind =] lemma samplingMomentFactor_rule1 (d : ℕ) :
-    samplingMomentFactor .rule1 d = ∫ x, ‖x‖ ^ 2 ∂stdGaussianPiMeasure d := rfl
+    samplingMomentFactor .rule1 d = ∫ x, ‖x‖ ^ 2 ∂stdGaussianPiMeasure d := by rfl
 @[simp, grind =] lemma samplingMomentFactor_rule2 (d : ℕ) :
-    samplingMomentFactor .rule2 d = ∫ x, ‖x‖ ^ 2 ∂stdGaussianPiMeasure d := rfl
+    samplingMomentFactor .rule2 d = ∫ x, ‖x‖ ^ 2 ∂stdGaussianPiMeasure d := by rfl
 @[simp, grind =] lemma samplingMomentFactor_rule3 (d : ℕ) :
-    samplingMomentFactor .rule3 d = ∫ x, ‖uniformRescale x‖ ^ 2 ∂unitUniformPiMeasure d := rfl
+    samplingMomentFactor .rule3 d = ∫ x, ‖uniformRescale x‖ ^ 2 ∂unitUniformPiMeasure d := by rfl
 @[simp, grind =] lemma samplingMomentFactor_rule4 (d : ℕ) :
-    samplingMomentFactor .rule4 d = ∫ x, ‖uniformRescale x‖ ^ 2 ∂unitUniformPiMeasure d := rfl
+    samplingMomentFactor .rule4 d = ∫ x, ‖uniformRescale x‖ ^ 2 ∂unitUniformPiMeasure d := by rfl
 
 private lemma norm_sq_le_sum_sq {d : ℕ} (x : Fin d → ℝ) : ‖x‖ ^ 2 ≤ ∑ i : Fin d, (x i) ^ 2 := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
@@ -711,19 +713,19 @@ variable {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {rule : Sa
 /-- Mutually independent raw-noise draw hypothesis across all $(k, n) \in \mathbb{N} \times
 \mathbb{N}$ under $P$: `Function.uncurry raw` is mutually independent and each `raw k n` satisfies
 `HasSamplingNoiseLaw P rule (raw k n)`. -/
-def HasIndependentSamplingDraws (P : Measure Ω) (rule : SamplingRule)
+@[expose] def HasIndependentSamplingDraws (P : Measure Ω) (rule : SamplingRule)
     (raw : ℕ → ℕ → Ω → Fin d → ℝ) : Prop :=
   ProbabilityTheory.iIndepFun (Function.uncurry raw) P ∧ ∀ k n, HasSamplingNoiseLaw P rule (raw k n)
 
 lemma hasIndependentSamplingDraws_def (P : Measure Ω) (rule : SamplingRule)
     (raw : ℕ → ℕ → Ω → Fin d → ℝ) : HasIndependentSamplingDraws P rule raw =
       (ProbabilityTheory.iIndepFun (Function.uncurry raw) P ∧
-        ∀ k n, HasSamplingNoiseLaw P rule (raw k n)) := rfl
+        ∀ k n, HasSamplingNoiseLaw P rule (raw k n)) := by rfl
 
 @[grind =] lemma hasIndependentSamplingDraws_iff (P : Measure Ω) (rule : SamplingRule)
     (raw : ℕ → ℕ → Ω → Fin d → ℝ) : HasIndependentSamplingDraws P rule raw ↔
       ProbabilityTheory.iIndepFun (Function.uncurry raw) P ∧
-        ∀ k n, HasSamplingNoiseLaw P rule (raw k n) := Iff.rfl
+        ∀ k n, HasSamplingNoiseLaw P rule (raw k n) := by exact Iff.rfl
 
 lemma HasIndependentSamplingDraws.iIndepFun (h : HasIndependentSamplingDraws P rule raw) :
     ProbabilityTheory.iIndepFun (Function.uncurry raw) P := h.1

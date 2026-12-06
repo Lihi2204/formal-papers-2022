@@ -10,7 +10,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.InformationTheory.DifferentialPrivacy.MultivariateGaussianMechanism
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import PaperLib.InformationTheory.DifferentialPrivacy.Indistinguishability
+
+import PaperLib.InformationTheory.DifferentialPrivacy.MultivariateGaussianMechanism
 
 /-!
 # Multivariate Isotropic Gaussian Mechanism for Client-Level LDP
@@ -50,7 +53,7 @@ open MeasureTheory ProbabilityTheory InformationTheory
 namespace Papers.arxiv_2208_06963
 
 /-- Explicit Dwork--Roth square-root-logarithm calibration for isotropic multivariate Gaussian
-distributions (`Definition 2`, `main.tex:194-200`): for $0 < \varepsilon \le 1$, $0 < \delta < 1$,
+distributions (`Definition 2`, `main.tex:194-200`): for $0 < \varepsilon \le 1$, $0 < \delta \le 1$,
 $\|\mu_1 - \mu_2\|_2 \le \Delta$ ($\Delta > 0$), and
 $\sigma \ge \Delta \sqrt{2 \ln(1.25 / \delta)} / \varepsilon$, the laws
 $\mathcal{N}(\mu_1, \sigma^2 I)$ and $\mathcal{N}(\mu_2, \sigma^2 I)$ are
@@ -59,7 +62,7 @@ theorem isApproxIndistinguishable_multivariateGaussian_isotropic_sqrtLog
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     {μ₁ μ₂ : EuclideanSpace ℝ ι} {Δ ε δ σ : ℝ}
     (hμ : ‖μ₁ - μ₂‖ ≤ Δ) (hΔ : 0 < Δ) (hε : 0 < ε) (hε1 : ε ≤ 1)
-    (hδ : 0 < δ) (hδ1 : δ < 1)
+    (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hσ : Δ * Real.sqrt (2 * Real.log (1.25 / δ)) / ε ≤ σ) :
     IsApproxIndistinguishable ε δ
       (multivariateGaussian μ₁ (σ ^ 2 • (1 : Matrix ι ι ℝ)))

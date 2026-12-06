@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simona Boyadzhiyska, Dennis Clemens,
    Pranshu Gupta, Jonathan Rollin, "Ramsey Equivalence for Asymmetric Pairs of Graphs",
-   arXiv:2206.03898, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
+   arXiv:2206.03898v1, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,6 +15,7 @@ public import PaperLib.Combinatorics.Caterpillar.Parameterized
 public import PaperLib.Combinatorics.GirthRamseyTheory.RamseyArrows
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Diam
+public import Mathlib.Combinatorics.SimpleGraph.Subgraph
 
 import Mathlib.Data.Finset.Card
 
@@ -23,48 +24,52 @@ import Mathlib.Data.Finset.Card
 
 This module defines the graph constructions, Ramsey equivalence relations, tree classes, and
 open problems studied in Simona Boyadzhiyska, Dennis Clemens, Pranshu Gupta, and Jonathan Rollin,
-*Ramsey equivalence for asymmetric pairs of graphs* (`arXiv:2206.03898`,
+*Ramsey equivalence for asymmetric pairs of graphs* (`arXiv:2206.03898v1`,
 DOI `10.1137/23m1558239`, CC BY 4.0), reusing canonical `SimpleGraph`, `IsEdgeRamsey₂`,
 `edgeRamseyNumber₂`, `cliqueNum`, `diam`, `center`, `starGraph`, `IsLeaf`, and `caterpillarGraph`
 carriers from `Mathlib` and `PaperLib`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03898».AreRamseyEquiv`,
-  `Papers.«arxiv-2206.03898».AreSymmRamseyEquiv`,
-  `Papers.«arxiv-2206.03898».IsRamseyMinimal`: asymmetric and symmetric Ramsey equivalence and
-  Ramsey-minimality, with equivalence across universes and via Ramsey-minimal graphs.
-- `Papers.«arxiv-2206.03898».cliqueAttachedCliques`: the graph `K_t · a K_b` obtained from `K_t`
+- `Papers.arxiv_2206_03898.AreRamseyEquiv`,
+  `Papers.arxiv_2206_03898.AreSymmRamseyEquiv`,
+  `Papers.arxiv_2206_03898.IsRamseyMinimal`,
+  `Papers.arxiv_2206_03898.exists_isRamseyMinimal_le`,
+  `Papers.arxiv_2206_03898.areRamseyEquiv_iff_ramseyMinimal`,
+  `Papers.arxiv_2206_03898.IsRamseyMinimal.exists_adj`: asymmetric and symmetric Ramsey equivalence
+  and Ramsey-minimality over all proper subgraphs, with universe transfer and isolation exclusion.
+- `Papers.arxiv_2206_03898.cliqueAttachedCliques`: the graph `K_t · a K_b` obtained from `K_t`
   by attaching `a` vertex-disjoint copies of `K_b` at distinct vertices of `K_t`.
-- `Papers.«arxiv-2206.03898».IsSuitableCaterpillarFor`,
-  `Papers.«arxiv-2206.03898».IsSuitableCaterpillar`: `s`-suitable caterpillars and their
+- `Papers.arxiv_2206_03898.IsSuitableCaterpillarFor`,
+  `Papers.arxiv_2206_03898.IsSuitableCaterpillar`: `s`-suitable caterpillars and their
   isomorphism characterization via `SimpleGraph.caterpillarGraph ![s, s', s]`.
-- `Papers.«arxiv-2206.03898».IsKWoven`: `k`-woven graphs.
-- `Papers.«arxiv-2206.03898».OnLongestPath`, `Papers.«arxiv-2206.03898».InClassT`,
-  `Papers.«arxiv-2206.03898».InClassT'`: the tree classes `\mathcal{T}` and `\mathcal{T}'`.
-- `Papers.«arxiv-2206.03898».IsDeterminer`,
-  `Papers.«arxiv-2206.03898».IsWellBehavedDeterminer`: `(G, H, β)`-determiners and
+- `Papers.arxiv_2206_03898.IsKWoven`: `k`-woven graphs.
+- `Papers.arxiv_2206_03898.OnLongestPath`, `Papers.arxiv_2206_03898.InClassT`,
+  `Papers.arxiv_2206_03898.InClassT'`: the tree classes `\mathcal{T}` and `\mathcal{T}'`.
+- `Papers.arxiv_2206_03898.IsDeterminer`,
+  `Papers.arxiv_2206_03898.IsWellBehavedDeterminer`: `(G, H, β)`-determiners and
   well-behaved determiners.
-- `Papers.«arxiv-2206.03898».QuestMain`, `Papers.«arxiv-2206.03898».QuestClique`:
+- `Papers.arxiv_2206_03898.QuestMain`, `Papers.arxiv_2206_03898.QuestClique`:
   Questions 1.2 and 5.1 stated as canonical `Prop` definitions.
 
 ## Source correspondence
 
-- `paper.tex:147-149`, `169-173`: `AreSymmRamseyEquiv`, `AreRamseyEquiv`, `IsRamseyMinimal`.
-- `paper.tex:156-158` (`\label{quest:main}`): `QuestMain`.
+- `paper.tex:147-149`, `167`, `169-173`: `AreSymmRamseyEquiv`, `AreRamseyEquiv`,
+  `IsRamseyMinimal`, `areRamseyEquiv_iff_ramseyMinimal`.
+- `paper.tex:156-158` (Question 1.2): `QuestMain`.
 - `paper.tex:206`: `cliqueAttachedCliques`.
 - `paper.tex:207`: `IsSuitableCaterpillarFor`, `IsSuitableCaterpillar`.
 - `paper.tex:233-237`: `InClassT`.
 - `paper.tex:515-518`: `IsKWoven`.
 - `paper.tex:687-691`: `InClassT'` (literal source definition, without `3 ≤ T.diam`).
 - `paper.tex:827-828`: `IsDeterminer`, `IsWellBehavedDeterminer`.
-- `paper.tex:869-871` (`\label{quest:clique}`): `QuestClique`.
+- `paper.tex:869-871` (Question 5.1): `QuestClique`.
 
 ## Formalization notes
 
 None in this definitions module; `InClassT'` faithfully records the literal definition at
-`paper.tex:687-691` (whose missing `3 ≤ T.diam` hypothesis in `thm:non-equivalent_trees` is
-analyzed in `DiameterTreesEven.lean` and `README.md#formalization-notes`).
+`paper.tex:687-691` (whose missing `3 ≤ T.diam` hypothesis in Theorem 4.1 is analyzed in
+`DiameterTreesEven.lean` and `README.md#formalization-notes`).
 -/
 
 public section
@@ -79,6 +84,7 @@ section RamseyEquivalence
 
 /-- Two pairs of graphs `(G, H)` and `(G', H')` are **Ramsey equivalent** if every finite graph
 `F` satisfies `F.IsEdgeRamsey₂ G H ↔ F.IsEdgeRamsey₂ G' H'`. -/
+@[nolint defsWithUnderscore]
 def AreRamseyEquiv {W₀ W₁ W₀' W₁' : Type*} (G : SimpleGraph W₀) (H : SimpleGraph W₁)
     (G' : SimpleGraph W₀') (H' : SimpleGraph W₁') : Prop :=
   ∀ {V : Type} [Finite V] (F : SimpleGraph V),
@@ -101,6 +107,7 @@ lemma areRamseyEquiv_iff {W₀ W₁ W₀' W₁' : Type*} {G : SimpleGraph W₀} 
 
 /-- Two graphs `H` and `H'` are **(symmetrically) Ramsey equivalent** if `H` and `H'` have the
 same finite Ramsey graphs. -/
+@[nolint defsWithUnderscore]
 def AreSymmRamseyEquiv {W W' : Type*} (H : SimpleGraph W) (H' : SimpleGraph W') : Prop :=
   AreRamseyEquiv H H H' H'
 
@@ -172,69 +179,160 @@ theorem areRamseyEquiv_iff_forall_fin {W₀ W₁ W₀' W₁' : Type*}
   exact h (Fintype.card V) F'
 
 /-- A graph `F` is **Ramsey-minimal** for `(G, H)` if `F` is edge-Ramsey for `(G, H)` and no
-proper subgraph `F' < F` is edge-Ramsey for `(G, H)`. -/
+proper subgraph `F' < ⊤` of `F` is edge-Ramsey for `(G, H)`. -/
+@[nolint defsWithUnderscore]
 def IsRamseyMinimal {V W₀ W₁ : Type*} (F : SimpleGraph V) (G : SimpleGraph W₀)
     (H : SimpleGraph W₁) : Prop :=
-  F.IsEdgeRamsey₂ G H ∧ ∀ F' : SimpleGraph V, F' < F → ¬ F'.IsEdgeRamsey₂ G H
+  F.IsEdgeRamsey₂ G H ∧ ∀ F' : F.Subgraph, F' < ⊤ → ¬ F'.coe.IsEdgeRamsey₂ G H
 
 /-- Definitional unfolding of `IsRamseyMinimal`. -/
 lemma isRamseyMinimal_def {V W₀ W₁ : Type*} (F : SimpleGraph V) (G : SimpleGraph W₀)
     (H : SimpleGraph W₁) :
     IsRamseyMinimal F G H =
-      (F.IsEdgeRamsey₂ G H ∧ ∀ F' : SimpleGraph V, F' < F → ¬ F'.IsEdgeRamsey₂ G H) := by rfl
+      (F.IsEdgeRamsey₂ G H ∧ ∀ F' : F.Subgraph, F' < ⊤ → ¬ F'.coe.IsEdgeRamsey₂ G H) := by
+  rfl
 
 /-- Characterization of `IsRamseyMinimal`. -/
-@[simp, grind =]
+@[grind =]
 lemma isRamseyMinimal_iff {V W₀ W₁ : Type*} {F : SimpleGraph V} {G : SimpleGraph W₀}
     {H : SimpleGraph W₁} :
     IsRamseyMinimal F G H ↔
-      F.IsEdgeRamsey₂ G H ∧ ∀ F' : SimpleGraph V, F' < F → ¬ F'.IsEdgeRamsey₂ G H := by rfl
+      F.IsEdgeRamsey₂ G H ∧ ∀ F' : F.Subgraph, F' < ⊤ → ¬ F'.coe.IsEdgeRamsey₂ G H := by
+  rfl
 
-private lemma card_edgeFinset_lt_of_lt {V : Type*} [Fintype V] {F' F : SimpleGraph V}
-    [DecidableRel F'.Adj] [DecidableRel F.Adj] (hlt : F' < F) :
-    F'.edgeFinset.card < F.edgeFinset.card := by
+private def subgraphLift {V : Type*} {F : SimpleGraph V} {K : F.Subgraph}
+    (M : K.coe.Subgraph) : F.Subgraph where
+  verts := {v : V | ∃ hv : v ∈ K.verts, ⟨v, hv⟩ ∈ M.verts}
+  Adj u v := ∃ hu : u ∈ K.verts, ∃ hv : v ∈ K.verts, M.Adj ⟨u, hu⟩ ⟨v, hv⟩
+  adj_sub h := by
+    obtain ⟨_, _, hadj⟩ := h
+    exact K.adj_sub (M.adj_sub hadj)
+  edge_vert h := by
+    obtain ⟨hu, _, hadj⟩ := h
+    exact ⟨hu, M.edge_vert hadj⟩
+  symm := ⟨fun _ _ h ↦ by
+    obtain ⟨hu, hv, hadj⟩ := h
+    exact ⟨hv, hu, M.symm.symm _ _ hadj⟩⟩
+
+private lemma subgraphLift_le {V : Type*} {F : SimpleGraph V} {K : F.Subgraph}
+    (M : K.coe.Subgraph) : subgraphLift M ≤ K :=
+  ⟨fun _ h ↦ h.1, fun {u v} h ↦ by
+    obtain ⟨_, _, hadj⟩ := h
+    exact M.adj_sub hadj⟩
+
+private lemma subgraphLift_lt_of_lt_top {V : Type*} {F : SimpleGraph V} {K : F.Subgraph}
+    {M : K.coe.Subgraph} (hM : M < ⊤) : subgraphLift M < K := by
+  refine lt_of_le_of_ne (subgraphLift_le M) fun heq ↦ hM.ne ?_
+  ext x y
+  · constructor
+    · intro _; trivial
+    · intro _
+      have hx : x.1 ∈ (subgraphLift M).verts := heq.symm ▸ x.2
+      obtain ⟨_, hxm⟩ := hx
+      exact hxm
+  · constructor
+    · intro h
+      exact M.adj_sub h
+    · intro h
+      have hadj : (subgraphLift M).Adj x.1 y.1 := by
+        rw [heq]
+        exact h
+      obtain ⟨_, _, hadj'⟩ := hadj
+      exact hadj'
+
+private def subgraphLiftIso {V : Type*} {F : SimpleGraph V} {K : F.Subgraph}
+    (M : K.coe.Subgraph) : M.coe ≃g (subgraphLift M).coe where
+  toEquiv :=
+    { toFun := fun ⟨⟨v, hv⟩, hm⟩ ↦ ⟨v, ⟨hv, hm⟩⟩
+      invFun := fun ⟨v, h⟩ ↦ ⟨⟨v, h.1⟩, h.2⟩
+      left_inv := fun ⟨⟨_, _⟩, _⟩ ↦ rfl
+      right_inv := fun ⟨_, _⟩ ↦ rfl }
+  map_rel_iff' := by
+    intro ⟨⟨u, hu⟩, hm⟩ ⟨⟨v, hv⟩, hm'⟩
+    constructor
+    · intro h
+      obtain ⟨_, _, hadj⟩ := h
+      exact hadj
+    · intro h
+      exact ⟨hu, hv, h⟩
+
+private noncomputable def subgraphMeasure {V : Type*} [Fintype V] {F : SimpleGraph V}
+    (K : F.Subgraph) : ℕ := by
   classical
-  refine Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨?_, fun heq ↦ hlt.ne ?_⟩)
-  · intro e he
-    rw [mem_edgeFinset] at he ⊢
-    exact edgeSet_mono hlt.le he
-  · ext u v
-    have hmem := Finset.ext_iff.mp heq s(u, v)
-    simpa [mem_edgeFinset] using hmem
+  exact (Finset.univ.filter fun v : V ↦ v ∈ K.verts).card +
+    (Finset.univ.filter fun e : Sym2 V ↦ e ∈ K.edgeSet).card
+
+private lemma subgraphMeasure_lt_of_lt {V : Type*} [Fintype V] {F : SimpleGraph V}
+    {K' K : F.Subgraph} (hlt : K' < K) : subgraphMeasure K' < subgraphMeasure K := by
+  classical
+  let V' : Finset V := Finset.univ.filter fun v : V ↦ v ∈ K'.verts
+  let V₀ : Finset V := Finset.univ.filter fun v : V ↦ v ∈ K.verts
+  let E' : Finset (Sym2 V) := Finset.univ.filter fun e : Sym2 V ↦ e ∈ K'.edgeSet
+  let E₀ : Finset (Sym2 V) := Finset.univ.filter fun e : Sym2 V ↦ e ∈ K.edgeSet
+  have hV_sub : V' ⊆ V₀ := by
+    intro v hv
+    simp only [V', V₀, Finset.mem_filter, Finset.mem_univ, true_and] at hv ⊢
+    exact Subgraph.verts_mono hlt.le hv
+  have hE_sub : E' ⊆ E₀ := by
+    intro e he
+    simp only [E', E₀, Finset.mem_filter, Finset.mem_univ, true_and] at he ⊢
+    rcases e with ⟨u, v⟩
+    exact hlt.le.2 he
+  have hV_card : V'.card ≤ V₀.card := Finset.card_le_card hV_sub
+  have hE_card : E'.card ≤ E₀.card := Finset.card_le_card hE_sub
+  by_contra hnot
+  have hV_eq_card : V'.card = V₀.card := by
+    change ¬ (V'.card + E'.card < V₀.card + E₀.card) at hnot
+    omega
+  have hE_eq_card : E'.card = E₀.card := by
+    change ¬ (V'.card + E'.card < V₀.card + E₀.card) at hnot
+    omega
+  have hV_eq : V' = V₀ := Finset.eq_of_subset_of_card_le hV_sub (by omega)
+  have hE_eq : E' = E₀ := Finset.eq_of_subset_of_card_le hE_sub (by omega)
+  apply hlt.ne
+  ext u v
+  · have hu := Finset.ext_iff.mp hV_eq u
+    simpa [V', V₀] using hu
+  · have he := Finset.ext_iff.mp hE_eq s(u, v)
+    simpa [E', E₀, Subgraph.mem_edgeSet] using he
 
 private lemma exists_isRamseyMinimal_le_aux {V W₀ W₁ : Type*} [Fintype V]
-    {G : SimpleGraph W₀} {H : SimpleGraph W₁} :
-    ∀ (m : ℕ) (F : SimpleGraph V) [DecidableRel F.Adj],
-      F.edgeFinset.card ≤ m → F.IsEdgeRamsey₂ G H →
-      ∃ F' : SimpleGraph V, F' ≤ F ∧ IsRamseyMinimal F' G H := by
+    {F : SimpleGraph V} {G : SimpleGraph W₀} {H : SimpleGraph W₁} :
+    ∀ (m : ℕ) (K : F.Subgraph),
+      subgraphMeasure K ≤ m → K.coe.IsEdgeRamsey₂ G H →
+      ∃ K' : F.Subgraph, IsRamseyMinimal K'.coe G H := by
   intro m
   induction m with
   | zero =>
-    intro F _ hcard hR
-    refine ⟨F, le_rfl, hR, fun F' hlt _ ↦ ?_⟩
-    classical
-    have hcard_lt := card_edgeFinset_lt_of_lt hlt
+    intro K hm hR
+    refine ⟨K, hR, fun M hM hMR ↦ ?_⟩
+    have hlt := subgraphLift_lt_of_lt_top hM
+    have hm_lt := subgraphMeasure_lt_of_lt hlt
     omega
   | succ m ih =>
-    intro F _ hcard hR
-    classical
-    by_cases hmin : ∀ F' : SimpleGraph V, F' < F → ¬ F'.IsEdgeRamsey₂ G H
-    · exact ⟨F, le_rfl, hR, hmin⟩
+    intro K hm hR
+    by_cases hmin : ∀ K' : F.Subgraph, K' < K → ¬ K'.coe.IsEdgeRamsey₂ G H
+    · refine ⟨K, hR, fun M hM hMR ↦ ?_⟩
+      exact hmin (subgraphLift M) (subgraphLift_lt_of_lt_top hM)
+        ((subgraphLiftIso M).isEdgeRamsey₂_iff.mp hMR)
     · push Not at hmin
-      obtain ⟨F', hlt, hR'⟩ := hmin
-      have hcard' : F'.edgeFinset.card ≤ m := by
-        have hlt_card := card_edgeFinset_lt_of_lt hlt
+      obtain ⟨K', hlt, hR'⟩ := hmin
+      have hm' : subgraphMeasure K' ≤ m := by
+        have hlt_m := subgraphMeasure_lt_of_lt hlt
         omega
-      obtain ⟨F'', hle'', hmin''⟩ := ih F' hcard' hR'
-      exact ⟨F'', hle''.trans hlt.le, hmin''⟩
+      exact ih K' hm' hR'
 
-/-- Every finite Ramsey graph contains a spanning Ramsey-minimal subgraph. -/
+/-- Every finite Ramsey graph contains a Ramsey-minimal subgraph. -/
 theorem exists_isRamseyMinimal_le {V W₀ W₁ : Type*} [Finite V] {F : SimpleGraph V}
     {G : SimpleGraph W₀} {H : SimpleGraph W₁} (hR : F.IsEdgeRamsey₂ G H) :
-    ∃ F' : SimpleGraph V, F' ≤ F ∧ IsRamseyMinimal F' G H := by
+    ∃ F' : F.Subgraph, IsRamseyMinimal F'.coe G H := by
   classical
   have := Fintype.ofFinite V
-  exact exists_isRamseyMinimal_le_aux F.edgeFinset.card F le_rfl hR
+  let iso : (⊤ : F.Subgraph).coe ≃g F :=
+    { toEquiv := Equiv.Set.univ V
+      map_rel_iff' := by intro a b; rfl }
+  exact exists_isRamseyMinimal_le_aux (subgraphMeasure (⊤ : F.Subgraph)) ⊤ le_rfl
+    (iso.isEdgeRamsey₂_iff.mpr hR)
 
 /-- Two pairs of graphs are Ramsey equivalent if and only if they have the same finite
 Ramsey-minimal graphs. -/
@@ -245,15 +343,76 @@ theorem areRamseyEquiv_iff_ramseyMinimal {W₀ W₁ W₀' W₁' : Type*}
         IsRamseyMinimal F G H ↔ IsRamseyMinimal F G' H' := by
   refine ⟨fun h V _ F ↦ ?_, fun h V _ F ↦ ?_⟩
   · constructor <;> rintro ⟨hR, hmin⟩
-    · refine ⟨(h F).mp hR, fun F' hlt hR' ↦ hmin F' hlt ((h F').mpr hR')⟩
-    · refine ⟨(h F).mpr hR, fun F' hlt hR' ↦ hmin F' hlt ((h F').mp hR')⟩
+    · refine ⟨(h F).mp hR, fun F' hlt hR' ↦ ?_⟩
+      exact hmin F' hlt ((h.isEdgeRamsey₂_iff F'.coe).mpr hR')
+    · refine ⟨(h F).mpr hR, fun F' hlt hR' ↦ ?_⟩
+      exact hmin F' hlt ((h.isEdgeRamsey₂_iff F'.coe).mp hR')
   · constructor <;> intro hR
-    · obtain ⟨F', hle, hmin⟩ := exists_isRamseyMinimal_le hR
-      have hmin' := (h F').mp hmin
-      exact (Copy.ofLE F' F hle).isContained.isEdgeRamsey₂ hmin'.1
-    · obtain ⟨F', hle, hmin⟩ := exists_isRamseyMinimal_le hR
-      have hmin' := (h F').mpr hmin
-      exact (Copy.ofLE F' F hle).isContained.isEdgeRamsey₂ hmin'.1
+    · obtain ⟨F', hmin⟩ := exists_isRamseyMinimal_le hR
+      have hmin' := (h F'.coe).mp hmin
+      exact (⟨F'.hom, Subtype.val_injective⟩ : F'.coe.Copy F).isContained.isEdgeRamsey₂ hmin'.1
+    · obtain ⟨F', hmin⟩ := exists_isRamseyMinimal_le hR
+      have hmin' := (h F'.coe).mpr hmin
+      exact (⟨F'.hom, Subtype.val_injective⟩ : F'.coe.Copy F).isContained.isEdgeRamsey₂ hmin'.1
+
+/-- Every Ramsey-minimal graph for graphs without isolated vertices has no isolated vertices. -/
+theorem IsRamseyMinimal.exists_adj {V W₀ W₁ : Type*} {F : SimpleGraph V}
+    {G : SimpleGraph W₀} {H : SimpleGraph W₁} (hmin : IsRamseyMinimal F G H)
+    (hG : ∀ x : W₀, ∃ y : W₀, G.Adj x y) (hH : ∀ x : W₁, ∃ y : W₁, H.Adj x y)
+    (v : V) : ∃ u : V, F.Adj v u := by
+  by_contra hvis
+  push Not at hvis
+  let F' : F.Subgraph :=
+    { verts := {w : V | w ≠ v}
+      Adj := fun x y ↦ F.Adj x y
+      adj_sub := id
+      edge_vert := by
+        intro x y hxy hxv
+        subst hxv
+        exact hvis y hxy
+      symm := ⟨fun _ _ hxy ↦ hxy.symm⟩ }
+  have hlt : F' < ⊤ := by
+    refine lt_of_le_of_ne le_top fun heq ↦ ?_
+    have hv : v ∈ F'.verts := by
+      rw [heq]
+      trivial
+    exact hv rfl
+  refine hmin.2 F' hlt (isEdgeRamsey₂_iff.mpr fun C' ↦ ?_)
+  let C : F.EdgeLabeling (Fin 2) :=
+    EdgeLabeling.mk (fun x y hxy ↦
+      have hx : x ∈ F'.verts := fun hx ↦ hvis y (hx ▸ hxy)
+      have hy : y ∈ F'.verts := fun hy ↦ hvis x (hy ▸ hxy.symm)
+      C'.get ⟨x, hx⟩ ⟨y, hy⟩ hxy)
+      (by
+        intro x y hxy
+        simp [EdgeLabeling.get, Sym2.eq_swap])
+  rcases isEdgeRamsey₂_iff.mp hmin.1 C with h0 | h1
+  · obtain ⟨f⟩ := h0
+    refine Or.inl ⟨⟨⟨fun x ↦ ⟨f x, ?_⟩, ?_⟩, ?_⟩⟩
+    · obtain ⟨y, hxy⟩ := hG x
+      have hf : (C.labelGraph 0).Adj (f x) (f y) := f.toHom.map_rel hxy
+      have hadj : F.Adj (f x) (f y) := (EdgeLabeling.labelGraph_adj (f x) (f y)).mp hf |>.1
+      intro hfx
+      exact hvis (f y) (hfx ▸ hadj)
+    · intro x y hxy
+      have hf : (C.labelGraph 0).Adj (f x) (f y) := f.toHom.map_rel hxy
+      obtain ⟨hF, hc⟩ := (EdgeLabeling.labelGraph_adj (f x) (f y)).mp hf
+      exact (EdgeLabeling.labelGraph_adj _ _).mpr ⟨hF, hc⟩
+    · intro x y hxy
+      exact f.injective (Subtype.ext_iff.mp hxy)
+  · obtain ⟨f⟩ := h1
+    refine Or.inr ⟨⟨⟨fun x ↦ ⟨f x, ?_⟩, ?_⟩, ?_⟩⟩
+    · obtain ⟨y, hxy⟩ := hH x
+      have hf : (C.labelGraph 1).Adj (f x) (f y) := f.toHom.map_rel hxy
+      have hadj : F.Adj (f x) (f y) := (EdgeLabeling.labelGraph_adj (f x) (f y)).mp hf |>.1
+      intro hfx
+      exact hvis (f y) (hfx ▸ hadj)
+    · intro x y hxy
+      have hf : (C.labelGraph 1).Adj (f x) (f y) := f.toHom.map_rel hxy
+      obtain ⟨hF, hc⟩ := (EdgeLabeling.labelGraph_adj (f x) (f y)).mp hf
+      exact (EdgeLabeling.labelGraph_adj _ _).mpr ⟨hF, hc⟩
+    · intro x y hxy
+      exact f.injective (Subtype.ext_iff.mp hxy)
 
 end RamseyEquivalence
 
@@ -264,6 +423,7 @@ section CliqueAttachedCliques
 /-- The graph `K_t · a K_b`, consisting of a base `t`-clique on `Fin t` and `a` pairwise
 vertex-disjoint `b`-cliques sharing their first `min a t` vertices with distinct vertices of `Fin t`
 (and having `b - 1` private vertices each). -/
+@[nolint defsWithUnderscore]
 def cliqueAttachedCliques (t a b : ℕ) : SimpleGraph (Fin t ⊕ (Fin a × Fin (b - 1))) where
   Adj u v := match u, v with
     | .inl i, .inl j => i ≠ j
@@ -282,6 +442,7 @@ def cliqueAttachedCliques (t a b : ℕ) : SimpleGraph (Fin t ⊕ (Fin a × Fin (
     · exact h.2 rfl⟩
 
 /-- Decidability of adjacency in `cliqueAttachedCliques`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelCliqueAttachedCliquesAdj (t a b : ℕ) :
     DecidableRel (cliqueAttachedCliques t a b).Adj := by
   intro u v
@@ -477,6 +638,7 @@ section SuitableCaterpillars
 /-- A finite tree `T` is an **`s`-suitable caterpillar** if it consists of a path `a - b - c` on
 three vertices together with pendant leaves such that `a` and `c` have degree `s + 1`, `b` has
 degree at most `s + 1`, and every vertex outside `{a, b, c}` is a leaf. -/
+@[nolint defsWithUnderscore]
 def IsSuitableCaterpillarFor {V : Type*} (T : SimpleGraph V) (s : ℕ) : Prop :=
   Finite V ∧ T.IsTree ∧ ∃ a b c : V, a ≠ b ∧ b ≠ c ∧ a ≠ c ∧
     T.Adj a b ∧ T.Adj b c ∧
@@ -496,6 +658,7 @@ lemma isSuitableCaterpillarFor_def {V : Type*} (T : SimpleGraph V) (s : ℕ) :
         ∀ v : V, v ≠ a → v ≠ b → v ≠ c → T.IsLeaf v) := by rfl
 
 /-- A finite tree `T` is a **suitable caterpillar** if it is `s`-suitable for some `s`. -/
+@[nolint defsWithUnderscore]
 def IsSuitableCaterpillar {V : Type*} (T : SimpleGraph V) : Prop :=
   ∃ s : ℕ, IsSuitableCaterpillarFor T s
 
@@ -785,6 +948,7 @@ section Woven
 contained in every copy of `G` in `F`, there exists a set `Y ⊆ E(F) \ {uv}` of edges incident to
 `u` or `v`, with at most `k` incident to `u` and at most `k` incident to `v`, meeting every copy
 of `G` in `F`. -/
+@[nolint defsWithUnderscore]
 def IsKWoven {W : Type*} (G : SimpleGraph W) (k : ℕ) : Prop :=
   ∀ {V : Type} [Finite V] (F : SimpleGraph V) (u v : V),
     F.Adj u v →
@@ -908,6 +1072,7 @@ section TreeClasses
 
 /-- A vertex `v` lies on a longest path of `T` if there exists a path in `T` of length `T.diam`
 whose vertex support contains `v`. -/
+@[nolint defsWithUnderscore]
 def OnLongestPath {V : Type*} (T : SimpleGraph V) (v : V) : Prop :=
   ∃ (a b : V) (p : T.Walk a b), p.IsPath ∧ p.length = T.diam ∧ v ∈ p.support
 
@@ -925,6 +1090,7 @@ lemma onLongestPath_iff {V : Type*} {T : SimpleGraph V} {v : V} :
 /-- The tree class `\mathcal{T}`: finite trees `T` of diameter at least `3` such that whenever
 `T.diam` is even, every neighbor of a central vertex has degree at most `2`, and if `T.diam = 4`
 then every central vertex has degree at least `3`. -/
+@[nolint defsWithUnderscore]
 def InClassT {V : Type*} (T : SimpleGraph V) : Prop :=
   Finite V ∧ T.IsTree ∧ 3 ≤ T.diam ∧
     (Even T.diam →
@@ -943,6 +1109,7 @@ lemma inClassT_def {V : Type*} (T : SimpleGraph V) :
 literally without the `3 ≤ T.diam` lower bound: finite trees `T` of odd diameter, or of even
 diameter such that each central vertex has at most one neighbor of degree at least `3` lying on a
 longest path and (when `T.diam = 4`) has degree at least `3`. -/
+@[nolint defsWithUnderscore]
 def InClassT' {V : Type*} (T : SimpleGraph V) : Prop :=
   Finite V ∧ T.IsTree ∧
     (Odd T.diam ∨
@@ -988,6 +1155,7 @@ section Determiners
 /-- A graph `D` with a distinguished edge `uv` (`D.Adj u v`) is a **`(G, H, uv)`-determiner**
 if `D` is not edge-Ramsey for `(G, H)` and every `(G, H)`-free two-coloring of `E(D)` colors
 `uv` red (color `0`). -/
+@[nolint defsWithUnderscore]
 def IsDeterminer {V W₀ W₁ : Type*} (D : SimpleGraph V) (u v : V)
     (G : SimpleGraph W₀) (H : SimpleGraph W₁) : Prop :=
   ∃ huv : D.Adj u v, ¬ D.IsEdgeRamsey₂ G H ∧
@@ -1004,6 +1172,7 @@ lemma isDeterminer_def {V W₀ W₁ : Type*} (D : SimpleGraph V) (u v : V)
 
 /-- A `(G, H, uv)`-determiner `D` is **well-behaved** if it admits a `(G, H)`-free two-coloring
 in which every edge incident to `uv` (other than `uv` itself) is colored blue (color `1`). -/
+@[nolint defsWithUnderscore]
 def IsWellBehavedDeterminer {V W₀ W₁ : Type*} (D : SimpleGraph V) (u v : V)
     (G : SimpleGraph W₀) (H : SimpleGraph W₁) : Prop :=
   IsDeterminer D u v G H ∧
@@ -1028,15 +1197,17 @@ end Determiners
 
 section OpenQuestions
 
-/-- **Question 1.2** (`\label{quest:main}`, Fox, Grinshpun, Liebenau, Person, and Szabó 2014):
+/-- **Question 1.2** (Fox, Grinshpun, Liebenau, Person, and Szabó 2014):
 Are there two non-isomorphic connected finite graphs that are symmetrically Ramsey equivalent? -/
+@[nolint defsWithUnderscore]
 def QuestMain : Prop :=
   ∃ (V₁ V₂ : Type) (_ : Finite V₁) (_ : Finite V₂)
     (H₁ : SimpleGraph V₁) (H₂ : SimpleGraph V₂),
     H₁.Connected ∧ H₂.Connected ∧ IsEmpty (H₁ ≃g H₂) ∧ AreSymmRamseyEquiv H₁ H₂
 
-/-- **Question 5.1** (`\label{quest:clique}`): Are there connected finite graphs `G` and `H`
+/-- **Question 5.1**: Are there connected finite graphs `G` and `H`
 forming an asymmetric pair (`G ≄g H`) and an integer `t ≥ 3` such that `(G, H) ~ (K_t, K_t)`? -/
+@[nolint defsWithUnderscore]
 def QuestClique : Prop :=
   ∃ (t : ℕ) (V₁ V₂ : Type) (_ : Finite V₁) (_ : Finite V₂)
     (G : SimpleGraph V₁) (H : SimpleGraph V₂),

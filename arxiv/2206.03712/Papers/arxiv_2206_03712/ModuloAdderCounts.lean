@@ -60,7 +60,7 @@ in `arXiv:2206.03712v1`.
   Table I's $d - 1 = 4$ and $\sum_{i=5}^8 H_D(i, i \bmod 5) = 10$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03712
 

@@ -60,23 +60,23 @@ axioms.
 ## Source correspondence
 
 * `Athero.tex`:
-  - Section 2 (`\label{s1}`), equations `\label{eq:1}`–`\label{eq:4}` and decoupling of foam cells
-    `F`: `fullField4D`, `fullField3D`, `isLocalForwardODESol_fullField4D_iff`,
+  - Section 2 (Model formulation), Eqs. (1)–(4) and decoupling of foam cells `F`:
+    `fullField4D`, `fullField3D`, `isLocalForwardODESol_fullField4D_iff`,
     `isGlobalForwardODESol_fullField4D_iff`.
-  - Section 2.1 (`\label{ss1}`), Table 1 (`\label{table:t1}`), QSSA steady-state `L_s`, and reduced
-    planar ODE `\label{eq:5}`–`\label{eq:6}`: `AtheroParams`, `table1Params`,
-    `defaultTable1Params`, `qssaLDL`, `reducedDenom`, `admissibleDom`, `reducedField1`,
-    `reducedField2`, `reducedField`, `reducedField_eq_fullField3D_qssa`,
-    `reducedField1_eq_div_reducedDenom`, `reducedField2_eq_div_reducedDenom`.
-  - Section 2.2 (`\label{ss2}`), reaction-diffusion PDE `\label{eq:m}`–`\label{eq:M}` with
-    zero-flux Neumann boundary conditions: `IsAtheroPDESol`, `isTwoSpeciesRDSol_of_atheroRescale`,
+  - Section 2.1 (Model reduction), Table 1, QSSA steady-state `L_s`, and reduced planar ODE
+    Eqs. (5)–(6): `AtheroParams`, `table1Params`, `defaultTable1Params`, `qssaLDL`,
+    `reducedDenom`, `admissibleDom`, `reducedField1`, `reducedField2`, `reducedField`,
+    `reducedField_eq_fullField3D_qssa`, `reducedField1_eq_div_reducedDenom`,
+    `reducedField2_eq_div_reducedDenom`.
+  - Section 2.2 (PDE formulation), reaction-diffusion PDE Eqs. (7)–(8) with zero-flux Neumann
+    boundary conditions: `IsAtheroPDESol`, `isTwoSpeciesRDSol_of_atheroRescale`,
     `isAtheroPDESol_const_space_iff`, `isAtheroPDESol_const_iff`, `neumannEigenpair_zero_L`.
-  - Section 4 (`\label{s3}`), initial profile `\label{eq:initial}` and centered Gaussian
-    perturbation `\label{eq:gauss}` on `[-L, L]`: `gaussPerturbation`, `perturbedInitial`,
+  - Section 4 (Spatiotemporal dynamics), initial profile Eq. (18) and centered Gaussian
+    perturbation Eq. (19) on `[-L, L]`: `gaussPerturbation`, `perturbedInitial`,
     `symmNeumannCosMode`, `symmNeumannCosMode_neumann_eigenpair`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14982
 
@@ -109,13 +109,13 @@ structure AtheroParams where
   σ : ℝ
 
 /-- Nonnegativity of all eight dimensionless atherosclerosis model parameters. -/
-def AtheroParams.IsNonneg (p : AtheroParams) : Prop :=
+@[expose] def AtheroParams.IsNonneg (p : AtheroParams) : Prop :=
   0 ≤ p.a ∧ 0 ≤ p.b ∧ 0 ≤ p.c ∧ 0 ≤ p.d ∧ 0 ≤ p.e ∧ 0 ≤ p.f ∧ 0 ≤ p.ε ∧ 0 ≤ p.σ
 
 theorem AtheroParams.isNonneg_def (p : AtheroParams) :
     p.IsNonneg =
       (0 ≤ p.a ∧ 0 ≤ p.b ∧ 0 ≤ p.c ∧ 0 ≤ p.d ∧ 0 ≤ p.e ∧ 0 ≤ p.f ∧ 0 ≤ p.ε ∧ 0 ≤ p.σ) := rfl
-@[simp, grind =] theorem AtheroParams.isNonneg_iff {p : AtheroParams} :
+@[grind =] theorem AtheroParams.isNonneg_iff {p : AtheroParams} :
     p.IsNonneg ↔
       0 ≤ p.a ∧ 0 ≤ p.b ∧ 0 ≤ p.c ∧ 0 ≤ p.d ∧ 0 ≤ p.e ∧ 0 ≤ p.f ∧ 0 ≤ p.ε ∧ 0 ≤ p.σ := Iff.rfl
 
@@ -133,13 +133,13 @@ theorem AtheroParams.IsNonneg.σ_nonneg {p : AtheroParams} (hp : p.IsNonneg) : 0
   hp.2.2.2.2.2.2.2
 
 /-- Strict positivity of all eight dimensionless atherosclerosis model parameters. -/
-def AtheroParams.IsPositive (p : AtheroParams) : Prop :=
+@[expose] def AtheroParams.IsPositive (p : AtheroParams) : Prop :=
   0 < p.a ∧ 0 < p.b ∧ 0 < p.c ∧ 0 < p.d ∧ 0 < p.e ∧ 0 < p.f ∧ 0 < p.ε ∧ 0 < p.σ
 
 theorem AtheroParams.isPositive_def (p : AtheroParams) :
     p.IsPositive =
       (0 < p.a ∧ 0 < p.b ∧ 0 < p.c ∧ 0 < p.d ∧ 0 < p.e ∧ 0 < p.f ∧ 0 < p.ε ∧ 0 < p.σ) := rfl
-@[simp, grind =] theorem AtheroParams.isPositive_iff {p : AtheroParams} :
+@[grind =] theorem AtheroParams.isPositive_iff {p : AtheroParams} :
     p.IsPositive ↔
       0 < p.a ∧ 0 < p.b ∧ 0 < p.c ∧ 0 < p.d ∧ 0 < p.e ∧ 0 < p.f ∧ 0 < p.ε ∧ 0 < p.σ := Iff.rfl
 
@@ -165,6 +165,7 @@ theorem AtheroParams.IsPositive.one_add_σ_pos {p : AtheroParams} (hp : p.IsPosi
 
 /-- Baseline parameter family fixing `a = 1`, `c = 1/20`, `f = 1`, `ε = 1/100`, `σ = 1` with free
 bifurcation parameters `(b, d, e)`. -/
+@[expose]
 noncomputable def table1Params (b d e : ℝ) : AtheroParams := ⟨1, b, 1 / 20, d, e, 1, 1 / 100, 1⟩
 theorem table1Params_def (b d e : ℝ) :
     table1Params b d e = ⟨1, b, 1 / 20, d, e, 1, 1 / 100, 1⟩ := rfl
@@ -178,7 +179,7 @@ theorem table1Params_def (b d e : ℝ) :
 @[simp, grind =] theorem table1Params_σ (b d e : ℝ) : (table1Params b d e).σ = 1 := rfl
 
 /-- Default benchmark parameter tuple `table1Params (1 / 5) 3 1` (`b = 0.2, d = 3, e = 1`). -/
-noncomputable def defaultTable1Params : AtheroParams := table1Params (1 / 5) 3 1
+@[expose] noncomputable def defaultTable1Params : AtheroParams := table1Params (1 / 5) 3 1
 theorem defaultTable1Params_def : defaultTable1Params = table1Params (1 / 5) 3 1 := rfl
 @[simp, grind =] theorem defaultTable1Params_a : defaultTable1Params.a = 1 := rfl
 @[simp, grind =] theorem defaultTable1Params_b : defaultTable1Params.b = 1 / 5 := rfl
@@ -208,7 +209,7 @@ theorem isNonneg_defaultTable1Params : defaultTable1Params.IsNonneg :=
 
 /-- Decoupled 3D vector field `(m', M', L')` for monocyte, macrophage, and oxidized LDL
 concentrations `(m, M, L) = (x.1, x.2.1, x.2.2)`. -/
-noncomputable def fullField3D (p : AtheroParams) (x : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+@[expose] noncomputable def fullField3D (p : AtheroParams) (x : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   ((p.a * x.2.2 / ((1 + p.σ) * (1 + x.2.2)) - p.ε - p.c) * x.1,
    p.c * x.1 - p.b * x.2.1 * x.2.2 / (1 + x.2.2),
    p.d * x.1 / (p.f + x.1) - p.e * x.2.2 * x.2.1 - x.2.2)
@@ -225,7 +226,7 @@ theorem fullField3D_def (p : AtheroParams) (x : ℝ × ℝ × ℝ) :
 
 /-- Full 4D vector field `(m', M', L', F')` for monocytes `m`, macrophages `M`, oxidized LDL `L`,
 and foam cells `F` represented as `(m, M, L, F) = (x.1, x.2.1, x.2.2.1, x.2.2.2)`. -/
-noncomputable def fullField4D (p : AtheroParams) (x : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
+@[expose] noncomputable def fullField4D (p : AtheroParams) (x : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
   let y := fullField3D p (x.1, x.2.1, x.2.2.1)
   (y.1, y.2.1, y.2.2, p.b * x.2.2.1 * x.2.1 / (1 + x.2.2.1))
 theorem fullField4D_def (p : AtheroParams) (x : ℝ × ℝ × ℝ × ℝ) :
@@ -242,6 +243,7 @@ theorem fullField4D_def (p : AtheroParams) (x : ℝ × ℝ × ℝ × ℝ) :
        p.b * L * M / (1 + L)) := rfl
 
 /-- Open admissible domain `{x | 0 < p.f + m ∧ 0 < 1 + L}` of `fullField3D p`. -/
+@[expose]
 def admissibleDom3D (p : AtheroParams) : Set (ℝ × ℝ × ℝ) := {x | 0 < p.f + x.1 ∧ 0 < 1 + x.2.2}
 theorem admissibleDom3D_def (p : AtheroParams) :
     admissibleDom3D p = {x | 0 < p.f + x.1 ∧ 0 < 1 + x.2.2} := rfl
@@ -249,7 +251,7 @@ theorem admissibleDom3D_def (p : AtheroParams) :
     x ∈ admissibleDom3D p ↔ 0 < p.f + x.1 ∧ 0 < 1 + x.2.2 := Iff.rfl
 
 /-- Open admissible domain `{x | 0 < p.f + m ∧ 0 < 1 + L}` of `fullField4D p`. -/
-def admissibleDom4D (p : AtheroParams) : Set (ℝ × ℝ × ℝ × ℝ) :=
+@[expose] def admissibleDom4D (p : AtheroParams) : Set (ℝ × ℝ × ℝ × ℝ) :=
   {x | 0 < p.f + x.1 ∧ 0 < 1 + x.2.2.1}
 theorem admissibleDom4D_def (p : AtheroParams) :
     admissibleDom4D p = {x | 0 < p.f + x.1 ∧ 0 < 1 + x.2.2.1} := rfl
@@ -513,7 +515,7 @@ theorem fullField3D_nonneg_Ici {p : AtheroParams} {m₀ M₀ L₀ : ℝ} {m M L 
 /-! ### 3. Quasi-Steady-State Approximation (QSSA) and Reduced 2D Planar System -/
 
 /-- Quasi-steady-state oxidized LDL concentration `L_s(m, M) = d * m / ((f + m) * (M * e + 1))`. -/
-noncomputable def qssaLDL (p : AtheroParams) (m M : ℝ) : ℝ :=
+@[expose] noncomputable def qssaLDL (p : AtheroParams) (m M : ℝ) : ℝ :=
   p.d * m / ((p.f + m) * (M * p.e + 1))
 theorem qssaLDL_def (p : AtheroParams) (m M : ℝ) :
     qssaLDL p m M = p.d * m / ((p.f + m) * (M * p.e + 1)) := rfl
@@ -541,7 +543,8 @@ theorem fullField3D_ldl_eq_zero_iff_mul {p : AtheroParams} {m M L : ℝ} (hfm : 
 
 /-- Desingularized common denominator `D(m, M) = (f + m) * (M * e + 1) + d * m` of the reduced
 planar atherosclerosis ODE. -/
-def reducedDenom (p : AtheroParams) (m M : ℝ) : ℝ := (p.f + m) * (M * p.e + 1) + p.d * m
+@[expose] def reducedDenom (p : AtheroParams) (m M : ℝ) : ℝ :=
+  (p.f + m) * (M * p.e + 1) + p.d * m
 theorem reducedDenom_def (p : AtheroParams) (m M : ℝ) :
     reducedDenom p m M = (p.f + m) * (M * p.e + 1) + p.d * m := rfl
 @[simp, grind =] theorem reducedDenom_apply (p : AtheroParams) (m M : ℝ) :
@@ -549,7 +552,7 @@ theorem reducedDenom_def (p : AtheroParams) (m M : ℝ) :
 
 /-- Open admissible domain `{q | 0 < f + m ∧ 0 < M * e + 1 ∧ 0 < D(m, M)}` of the reduced planar
 system. -/
-def admissibleDom (p : AtheroParams) : Set (ℝ × ℝ) :=
+@[expose] def admissibleDom (p : AtheroParams) : Set (ℝ × ℝ) :=
   {q | 0 < p.f + q.1 ∧ 0 < q.2 * p.e + 1 ∧ 0 < reducedDenom p q.1 q.2}
 theorem admissibleDom_def (p : AtheroParams) :
     admissibleDom p = {q | 0 < p.f + q.1 ∧ 0 < q.2 * p.e + 1 ∧ 0 < reducedDenom p q.1 q.2} := rfl
@@ -589,7 +592,7 @@ theorem nonneg_quadrant_subset_admissibleDom {p : AtheroParams} (hp : p.IsPositi
 
 /-- First component `dm/dt` of the QSSA-reduced planar atherosclerosis ODE, in literal source
 form. -/
-noncomputable def reducedField1 (p : AtheroParams) (m M : ℝ) : ℝ :=
+@[expose] noncomputable def reducedField1 (p : AtheroParams) (m M : ℝ) : ℝ :=
   (p.a * p.d * m / ((p.f + m) * (M * p.e + 1) * (1 + p.σ)) *
     (1 + p.d * m / ((p.f + m) * (M * p.e + 1)))⁻¹ - p.ε - p.c) * m
 theorem reducedField1_def (p : AtheroParams) (m M : ℝ) :
@@ -603,7 +606,7 @@ theorem reducedField1_def (p : AtheroParams) (m M : ℝ) :
 
 /-- Second component `dM/dt` of the QSSA-reduced planar atherosclerosis ODE, in literal source
 form. -/
-noncomputable def reducedField2 (p : AtheroParams) (m M : ℝ) : ℝ :=
+@[expose] noncomputable def reducedField2 (p : AtheroParams) (m M : ℝ) : ℝ :=
   p.c * m - p.b * M * p.d * m / ((p.f + m) * (M * p.e + 1)) *
     (1 + p.d * m / ((p.f + m) * (M * p.e + 1)))⁻¹
 theorem reducedField2_def (p : AtheroParams) (m M : ℝ) :
@@ -616,7 +619,7 @@ theorem reducedField2_def (p : AtheroParams) (m M : ℝ) :
         (1 + p.d * m / ((p.f + m) * (M * p.e + 1)))⁻¹ := rfl
 
 /-- Planar autonomous vector field `reducedField p (m, M)` for the QSSA-reduced model. -/
-noncomputable def reducedField (p : AtheroParams) (q : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def reducedField (p : AtheroParams) (q : ℝ × ℝ) : ℝ × ℝ :=
   (reducedField1 p q.1 q.2, reducedField2 p q.1 q.2)
 theorem reducedField_def (p : AtheroParams) (q : ℝ × ℝ) :
     reducedField p q = (reducedField1 p q.1 q.2, reducedField2 p q.1 q.2) := rfl
@@ -817,7 +820,7 @@ theorem reducedField_nonneg_Ici {p : AtheroParams} {m₀ M₀ : ℝ} {x : ℝ �
 * `∂_t m(t, x) = D₁ * ∂_xx m(t, x) + reducedField1 p (m(t, x)) (M(t, x))`,
 * `∂_t M(t, x) = D₂ * ∂_xx M(t, x) + reducedField2 p (m(t, x)) (M(t, x))`,
 * `∂_x m(t, a_dom) = ∂_x m(t, b_dom) = ∂_x M(t, a_dom) = ∂_x M(t, b_dom) = 0`. -/
-def IsAtheroPDESol (p : AtheroParams) (D₁ D₂ a_dom b_dom : ℝ) (I : Set ℝ)
+@[expose] def IsAtheroPDESol (p : AtheroParams) (D₁ D₂ a_dom b_dom : ℝ) (I : Set ℝ)
     (m M : ℝ → ℝ → ℝ) : Prop :=
   a_dom < b_dom ∧ ∀ t ∈ I,
     (∀ x ∈ Icc a_dom b_dom,
@@ -837,7 +840,7 @@ theorem isAtheroPDESol_def (p : AtheroParams) (D₁ D₂ a_dom b_dom : ℝ) (I :
         deriv (fun s ↦ M s x) t = D₂ * deriv (deriv (M t)) x + reducedField2 p (m t x) (M t x)) ∧
       deriv (m t) a_dom = 0 ∧ deriv (m t) b_dom = 0 ∧
       deriv (M t) a_dom = 0 ∧ deriv (M t) b_dom = 0) := rfl
-@[simp, grind =] theorem isAtheroPDESol_iff {p : AtheroParams} {D₁ D₂ a_dom b_dom : ℝ} {I : Set ℝ}
+@[grind =] theorem isAtheroPDESol_iff {p : AtheroParams} {D₁ D₂ a_dom b_dom : ℝ} {I : Set ℝ}
     {m M : ℝ → ℝ → ℝ} :
     IsAtheroPDESol p D₁ D₂ a_dom b_dom I m M ↔ a_dom < b_dom ∧ ∀ t ∈ I,
       (∀ x ∈ Icc a_dom b_dom,
@@ -906,6 +909,7 @@ theorem isTwoSpeciesRDSol_of_atheroRescale {p : AtheroParams} {D₁ D₂ : ℝ} 
     have hne : D₁ ≠ 0 := hD₁.ne'; field_simp [hne]; ring
 
 /-- Centered Gaussian spatial perturbation `F(x) = ψ * exp (-x ^ 2 / (2 * σ_g ^ 2))`. -/
+@[expose]
 noncomputable def gaussPerturbation (ψ σ_g x : ℝ) : ℝ := ψ * Real.exp (-x ^ 2 / (2 * σ_g ^ 2))
 theorem gaussPerturbation_def (ψ σ_g x : ℝ) :
     gaussPerturbation ψ σ_g x = ψ * Real.exp (-x ^ 2 / (2 * σ_g ^ 2)) := rfl
@@ -913,7 +917,7 @@ theorem gaussPerturbation_def (ψ σ_g x : ℝ) :
     gaussPerturbation ψ σ_g x = ψ * Real.exp (-x ^ 2 / (2 * σ_g ^ 2)) := rfl
 
 /-- Initial state profile `(m* + F(x), M* + F(x))` perturbing a homogeneous steady state. -/
-noncomputable def perturbedInitial (m_star M_star ψ σ_g x : ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def perturbedInitial (m_star M_star ψ σ_g x : ℝ) : ℝ × ℝ :=
   (m_star + gaussPerturbation ψ σ_g x, M_star + gaussPerturbation ψ σ_g x)
 theorem perturbedInitial_def (m_star M_star ψ σ_g x : ℝ) :
     perturbedInitial m_star M_star ψ σ_g x =
@@ -1034,7 +1038,7 @@ theorem neumannEigenpair_zero_L {L : ℝ} (hL : 0 < L) (n : ℕ) :
   TauCeti.PDE.neumannCosMode_neumann_eigenpair hL n
 
 /-- Zero-flux Neumann cosine eigenmode `cos ((n * π / (2 * L)) * (x + L))` on `[-L, L]`. -/
-noncomputable def symmNeumannCosMode (L : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def symmNeumannCosMode (L : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   Real.cos ((n : ℝ) * Real.pi / (2 * L) * (x + L))
 theorem symmNeumannCosMode_def (L : ℝ) (n : ℕ) (x : ℝ) :
     symmNeumannCosMode L n x = Real.cos ((n : ℝ) * Real.pi / (2 * L) * (x + L)) := rfl

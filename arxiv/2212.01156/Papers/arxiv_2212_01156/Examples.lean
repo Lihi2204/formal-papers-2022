@@ -597,6 +597,40 @@ theorem fig1_bcr_witness :
   · rw [bcr_base_zero_sap]
     rfl
 
+/-- Concrete witness of operational BCR step `j = 1` (`Section 3.3`, `main.tex:457-460`) on
+`fig1Collection`: inserting slice 1 (`G, A` before `A` and `C, C, C` before `T`) merges into
+`BWT_1 = AATTTGACCC`, `SAP_1 = 0111101011`, and zeroes the monochromatic `T`-interval in
+`SAP_{red,1} = 0111101000`. -/
+theorem fig1_bcr_step1_witness :
+    bcrBWT fig1Collection 1 =
+        [↑DNA.A, ↑DNA.A, ↑DNA.T, ↑DNA.T, ↑DNA.T, ↑DNA.G, ↑DNA.A, ↑DNA.C, ↑DNA.C, ↑DNA.C] ∧
+      bcrSAP fig1Collection 1 =
+        [false, true, true, true, true, false, true, false, true, true] ∧
+      bcrReducedSAP fig1Collection 1 =
+        [false, true, true, true, true, false, true, false, false, false] := by
+  have hbwt : bcrBWT fig1Collection 1 =
+      [↑DNA.A, ↑DNA.A, ↑DNA.T, ↑DNA.T, ↑DNA.T, ↑DNA.G, ↑DNA.A, ↑DNA.C, ↑DNA.C, ↑DNA.C] := by
+    rw [bcrBWT_eq_spec, bcrSortedSuffixes_eq, sortedSuffixList_eq_insertionSort]
+    rfl
+  have hsap : bcrSAP fig1Collection 1 =
+      [false, true, true, true, true, false, true, false, true, true] := by
+    rw [bcrSAP_eq_spec, bcrSortedSuffixes_eq, sortedSuffixList_eq_insertionSort]
+    rfl
+  refine ⟨hbwt, hsap, ?_⟩
+  rw [bcrReducedSAP_eq_spec, bcrSapIntervals_eq, hbwt, hsap]
+  rfl
+
+/-- Concrete witness of SAIS L/S-type classification and bucket ordering (`Section 3.2`,
+`main.tex:449`) on `tab1Collection`: in the `C`-bucket, `CACAA` (`(1, 0)`) is L-type while
+`CGAGT` (`(4, 0)`) is S-type, so `CACAA` precedes `CGAGT`. -/
+theorem tab1_ls_type_witness :
+    isLType tab1Collection ⟨1, ⟨0, by decide⟩⟩ = true ∧
+      isSType tab1Collection ⟨4, ⟨0, by decide⟩⟩ = true ∧
+      termSuffix tab1Collection ⟨1, ⟨0, by decide⟩⟩ <
+        termSuffix tab1Collection ⟨4, ⟨0, by decide⟩⟩ := by
+  refine ⟨by decide, by decide, ?_⟩
+  exact lType_lt_sType_same_head tab1Collection rfl rfl (by decide) (by decide)
+
 end SAISAndBCRWitnesses
 
 end Papers.arxiv_2212_01156

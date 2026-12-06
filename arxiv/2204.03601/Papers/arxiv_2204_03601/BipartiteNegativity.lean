@@ -37,7 +37,7 @@ matrix, and concrete `Fin 2 × Fin 2` Bell-state and product-state witnesses.
   `Papers.arxiv_2204_03601.negativity`, `Papers.arxiv_2204_03601.logNegativity`,
   `negativity_eq_of_isDensityMatrix`, `re_trace_le_traceNorm_partialTransposeRight`,
   `negativity_nonneg`, `one_le_traceNorm_partialTransposeRight`, `logNegativity_nonneg`,
-  `negativity_symm`, `logNegativity_symm`, `posSemidef_partialTransposeRight_kronecker`,
+  `negativity_symm`, `logNegativity_symm`,
   `negativity_eq_zero_of_posSemidef_partialTransposeRight`,
   `logNegativity_eq_zero_of_posSemidef_partialTransposeRight`, `negativity_kronecker`,
   `logNegativity_kronecker`, `traceNorm_partialTransposeRight_kronecker_isometry`,
@@ -65,7 +65,7 @@ identity.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -136,7 +136,8 @@ theorem traceNorm_partialTransposeLeft [Fintype n]
     {Y : Matrix (m × n) (m × n) 𝕜} (hY : Y.IsHermitian) :
     (partialTransposeLeft Y).traceNorm = (partialTransposeRight Y).traceNorm := by
   classical
-  have hR : (partialTransposeRight Y).IsHermitian := isHermitian_partialTransposeRight hY
+  have hR : (partialTransposeRight Y).IsHermitian :=
+    PaperLib.Matrix.isHermitian_partialTransposeRight_iff.mpr hY
   set R : Matrix (m × n) (m × n) 𝕜 := partialTransposeRight Y
   set U : Matrix (m × n) (m × n) 𝕜 := ↑hR.eigenvectorUnitary
   set V : Matrix (m × n) (m × n) 𝕜 := U.map star
@@ -152,7 +153,7 @@ theorem traceNorm_partialTransposeLeft [Fintype n]
         ((star W : unitaryGroup _ 𝕜) : Matrix _ _ 𝕜) := by
     have hspec : R = U * diagonal (RCLike.ofReal ∘ hR.eigenvalues) * Uᴴ := by
       simpa only [U, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using hR.spectral_theorem
-    rw [← transpose_partialTransposeRight Y]
+    rw [partialTransposeLeft_eq, ← PaperLib.Matrix.transpose_partialTransposeRight Y]
     change Rᵀ = _
     conv_lhs => rw [hspec]
     ext p q
@@ -203,8 +204,8 @@ theorem re_trace_le_traceNorm_partialTransposeRight
     RCLike.re ρ.trace ≤ (partialTransposeRight ρ).traceNorm := by
   classical
   have hpt : (partialTransposeRight ρ).IsHermitian :=
-    isHermitian_partialTransposeRight hρ.isHermitian
-  rw [← trace_partialTransposeRight ρ, hpt.trace_eq_sum_eigenvalues,
+    PaperLib.Matrix.isHermitian_partialTransposeRight_iff.mpr hρ.isHermitian
+  rw [← PaperLib.Matrix.trace_partialTransposeRight ρ, hpt.trace_eq_sum_eigenvalues,
     hpt.traceNorm_eq_sum_abs_eigenvalues, map_sum]
   refine Finset.sum_le_sum fun i _ ↦ ?_
   simpa only [RCLike.ofReal_re] using le_abs_self (hpt.eigenvalues i)
@@ -235,45 +236,49 @@ theorem negativity_symm {ρ : Matrix (m × n) (m × n) 𝕜} (hρ : ρ.IsHermiti
   have htr : (ρ.submatrix Prod.swap Prod.swap).trace = ρ.trace := by
     simp only [trace, diag_apply, submatrix_apply]
     exact Equiv.sum_comp (Equiv.prodComm n m) fun p ↦ ρ p p
-  rw [negativity_def, negativity_def, partialTransposeRight_submatrix_swap]
-  change (((partialTransposeLeft ρ).submatrix
-      (Equiv.prodComm n m) (Equiv.prodComm n m)).traceNorm -
-      RCLike.re (ρ.submatrix Prod.swap Prod.swap).trace) / 2 = _
-  rw [traceNorm_submatrix_equiv, traceNorm_partialTransposeLeft hρ, htr]
+  have hpt : partialTransposeRight (ρ.submatrix Prod.swap Prod.swap) =
+      (partialTransposeLeft ρ).submatrix (Equiv.prodComm n m) (Equiv.prodComm n m) := by
+    have h := (PaperLib.Matrix.blockSwap_partialTransposeLeft ρ).symm
+    rw [PaperLib.Matrix.blockSwap_def, PaperLib.Matrix.blockSwap_def] at h
+    simpa only [Equiv.coe_prodComm] using h
+  rw [negativity_def, negativity_def, hpt, traceNorm_submatrix_equiv,
+    traceNorm_partialTransposeLeft hρ, htr]
 
 /-- Subsystem-exchange symmetry of logarithmic negativity for Hermitian matrices: swapping the two
 subsystems via `Prod.swap` preserves `logNegativity`. -/
 theorem logNegativity_symm {ρ : Matrix (m × n) (m × n) 𝕜} (hρ : ρ.IsHermitian) :
     logNegativity (ρ.submatrix Prod.swap Prod.swap) = logNegativity ρ := by
-  rw [logNegativity_def, logNegativity_def, partialTransposeRight_submatrix_swap]
-  change Real.log ((partialTransposeLeft ρ).submatrix
-      (Equiv.prodComm n m) (Equiv.prodComm n m)).traceNorm = _
-  rw [traceNorm_submatrix_equiv, traceNorm_partialTransposeLeft hρ]
+  have hpt : partialTransposeRight (ρ.submatrix Prod.swap Prod.swap) =
+      (partialTransposeLeft ρ).submatrix (Equiv.prodComm n m) (Equiv.prodComm n m) := by
+    have h := (PaperLib.Matrix.blockSwap_partialTransposeLeft ρ).symm
+    rw [PaperLib.Matrix.blockSwap_def, PaperLib.Matrix.blockSwap_def] at h
+    simpa only [Equiv.coe_prodComm] using h
+  rw [logNegativity_def, logNegativity_def, hpt, traceNorm_submatrix_equiv,
+    traceNorm_partialTransposeLeft hρ]
 
 omit [Fintype m] [Fintype n] in
 /-- Right partial transposition of a Kronecker product of positive semidefinite matrices is
 positive semidefinite. -/
-theorem posSemidef_partialTransposeRight_kronecker [Finite m] [Finite n]
+theorem posSemidef_partialTransposeRight_kronecker
     {A : Matrix m m 𝕜} {B : Matrix n n 𝕜} (hA : A.PosSemidef) (hB : B.PosSemidef) :
-    (partialTransposeRight (A ⊗ₖ B)).PosSemidef := by
-  rw [partialTransposeRight_kronecker]
-  exact hA.kronecker hB.transpose
+    (partialTransposeRight (A ⊗ₖ B)).PosSemidef :=
+  (PaperLib.Matrix.IsPPT.kronecker hA hB).posSemidef_partialTransposeRight
 
 omit [Fintype m] [Fintype n] in
 /-- Left partial transposition of a Kronecker product of positive semidefinite matrices is
 positive semidefinite. -/
-theorem posSemidef_partialTransposeLeft_kronecker [Finite m] [Finite n]
+theorem posSemidef_partialTransposeLeft_kronecker
     {A : Matrix m m 𝕜} {B : Matrix n n 𝕜} (hA : A.PosSemidef) (hB : B.PosSemidef) :
-    (partialTransposeLeft (A ⊗ₖ B)).PosSemidef := by
-  rw [partialTransposeLeft_kronecker]
-  exact hA.transpose.kronecker hB
+    (partialTransposeLeft (A ⊗ₖ B)).PosSemidef :=
+  (PaperLib.Matrix.IsPPT.kronecker hA hB).posSemidef_partialTransposeLeft
 
 /-- **Peres–Horodecki PPT criterion (negativity)**: if `partialTransposeRight ρ` is positive
 semidefinite, then `negativity ρ = 0`. -/
 theorem negativity_eq_zero_of_posSemidef_partialTransposeRight
     {ρ : Matrix (m × n) (m × n) 𝕜} (hPPT : (partialTransposeRight ρ).PosSemidef) :
     negativity ρ = 0 := by
-  rw [negativity_def, hPPT.traceNorm_eq_re_trace, trace_partialTransposeRight, sub_self, zero_div]
+  rw [negativity_def, hPPT.traceNorm_eq_re_trace, PaperLib.Matrix.trace_partialTransposeRight,
+    sub_self, zero_div]
 
 /-- **Peres–Horodecki PPT criterion (logarithmic negativity)**: if `ρ` is a density matrix whose
 partial transpose `partialTransposeRight ρ` is positive semidefinite, then `logNegativity ρ = 0`.
@@ -282,7 +287,7 @@ theorem logNegativity_eq_zero_of_posSemidef_partialTransposeRight
     {ρ : Matrix (m × n) (m × n) 𝕜} (hρ : ρ.IsDensityMatrix)
     (hPPT : (partialTransposeRight ρ).PosSemidef) :
     logNegativity ρ = 0 := by
-  rw [logNegativity_def, hPPT.traceNorm_eq_re_trace, trace_partialTransposeRight,
+  rw [logNegativity_def, hPPT.traceNorm_eq_re_trace, PaperLib.Matrix.trace_partialTransposeRight,
     hρ.re_trace, Real.log_one]
 
 /-- The Kronecker product of two density matrices is a density matrix. -/
@@ -295,18 +300,18 @@ theorem isDensityMatrix_kronecker {A : Matrix m m 𝕜} {B : Matrix n n 𝕜}
 theorem negativity_kronecker {A : Matrix m m 𝕜} {B : Matrix n n 𝕜}
     (hA : A.PosSemidef) (hB : B.PosSemidef) : negativity (A ⊗ₖ B) = 0 :=
   negativity_eq_zero_of_posSemidef_partialTransposeRight
-    (posSemidef_partialTransposeRight_kronecker hA hB)
+    (PaperLib.Matrix.IsPPT.kronecker hA hB).posSemidef_partialTransposeRight
 
 /-- Every product of density matrices has zero logarithmic negativity. -/
 theorem logNegativity_kronecker {A : Matrix m m 𝕜} {B : Matrix n n 𝕜}
     (hA : A.IsDensityMatrix) (hB : B.IsDensityMatrix) : logNegativity (A ⊗ₖ B) = 0 :=
   logNegativity_eq_zero_of_posSemidef_partialTransposeRight (isDensityMatrix_kronecker hA hB)
-    (posSemidef_partialTransposeRight_kronecker hA.posSemidef hB.posSemidef)
+    (PaperLib.Matrix.IsPPT.kronecker hA.posSemidef hB.posSemidef).posSemidef_partialTransposeRight
 
 omit [Fintype m] [Fintype n] in
 /-- Any nonnegative finite sum of Kronecker products of positive semidefinite matrices has
 positive semidefinite partial transpose (PPT). -/
-theorem posSemidef_partialTransposeRight_sum_smul_kronecker [Finite m] [Finite n]
+theorem posSemidef_partialTransposeRight_sum_smul_kronecker
     {ι : Type*} (s : Finset ι)
     (p : ι → ℝ) (A : ι → Matrix m m 𝕜) (B : ι → Matrix n n 𝕜)
     (hp : ∀ i ∈ s, 0 ≤ p i) (hA : ∀ i ∈ s, (A i).PosSemidef)
@@ -315,16 +320,19 @@ theorem posSemidef_partialTransposeRight_sum_smul_kronecker [Finite m] [Finite n
   classical
   have hsum : partialTransposeRight (∑ i ∈ s, p i • (A i ⊗ₖ B i)) =
       ∑ i ∈ s, p i • partialTransposeRight (A i ⊗ₖ B i) := by
+    simp_rw [partialTransposeRight_eq]
     induction s using Finset.induction_on with
-    | empty => simp
+    | empty => simp [PaperLib.Matrix.partialTransposeRight_zero]
     | insert a t hat ih =>
-      rw [Finset.sum_insert hat, Finset.sum_insert hat, partialTransposeRight_add,
-        partialTransposeRight_smul, ih (fun i hi ↦ hp i (Finset.mem_insert_of_mem hi))
+      rw [Finset.sum_insert hat, Finset.sum_insert hat,
+        PaperLib.Matrix.partialTransposeRight_add, PaperLib.Matrix.partialTransposeRight_smul,
+        ih (fun i hi ↦ hp i (Finset.mem_insert_of_mem hi))
         (fun i hi ↦ hA i (Finset.mem_insert_of_mem hi))
         (fun i hi ↦ hB i (Finset.mem_insert_of_mem hi))]
   rw [hsum]
   exact posSemidef_sum s fun i hi ↦
-    (posSemidef_partialTransposeRight_kronecker (hA i hi) (hB i hi)).smul (hp i hi)
+    (PaperLib.Matrix.IsPPT.kronecker (hA i hi) (hB i hi)).posSemidef_partialTransposeRight.smul
+      (hp i hi)
 
 /-- Every separable positive semidefinite operator has zero entanglement negativity. -/
 theorem negativity_sum_smul_kronecker_eq_zero {ι : Type*} (s : Finset ι)
@@ -339,9 +347,11 @@ theorem negativity_sum_smul_kronecker_eq_zero {ι : Type*} (s : Finset ι)
 `negativity (ρ₁ + ρ₂) ≤ negativity ρ₁ + negativity ρ₂`. -/
 theorem negativity_add_le (ρ₁ ρ₂ : Matrix (m × n) (m × n) 𝕜) :
     negativity (ρ₁ + ρ₂) ≤ negativity ρ₁ + negativity ρ₂ := by
-  rw [negativity_def, negativity_def, negativity_def, partialTransposeRight_add, trace_add,
-    map_add]
-  linarith [traceNorm_add_le (partialTransposeRight ρ₁) (partialTransposeRight ρ₂)]
+  rw [negativity_def, negativity_def, negativity_def]
+  simp_rw [partialTransposeRight_eq]
+  rw [PaperLib.Matrix.partialTransposeRight_add, trace_add, map_add]
+  linarith [traceNorm_add_le (PaperLib.Matrix.partialTransposeRight ρ₁)
+    (PaperLib.Matrix.partialTransposeRight ρ₂)]
 
 /-- Local isometric conjugation `(W₁ ⊗ₖ W₂) * ρ * (W₁ ⊗ₖ W₂)ᴴ` (`W₁ᴴ * W₁ = 1`, `W₂ᴴ * W₂ = 1`)
 preserves the trace norm of `partialTransposeRight ρ` for any Hermitian `ρ`. -/
@@ -362,7 +372,8 @@ theorem traceNorm_partialTransposeRight_kronecker_isometry
   have hV : Vᴴ * V = 1 := by
     rw [← hV_adj, ← mul_kronecker_mul, hW₁, hW₂_iso, one_kronecker_one]
   rw [hV_adj]
-  exact traceNorm_conj_of_conjTranspose_mul_self hV (isHermitian_partialTransposeRight hρ)
+  exact traceNorm_conj_of_conjTranspose_mul_self hV
+    (PaperLib.Matrix.isHermitian_partialTransposeRight_iff.mpr hρ)
 
 /-- Local isometric conjugation `(W₁ ⊗ₖ W₂) * ρ * (W₁ ⊗ₖ W₂)ᴴ` preserves entanglement negativity
 for any Hermitian `ρ`. -/
@@ -448,7 +459,7 @@ theorem pureBipartiteState_apply [Mul 𝕜] [Star 𝕜] (M : Matrix m n 𝕜) (p
   rfl
 
 /-- For any coefficient matrix `M`, `pureBipartiteState M` is positive semidefinite. -/
-theorem posSemidef_pureBipartiteState [RCLike 𝕜] [Finite m] [Finite n] (M : Matrix m n 𝕜) :
+theorem posSemidef_pureBipartiteState [RCLike 𝕜] (M : Matrix m n 𝕜) :
     (pureBipartiteState M).PosSemidef := by
   simpa only [pureBipartiteState_def, star_star] using
     Matrix.posSemidef_vecMulVec_star_self (star (pureBipartiteKet M))
@@ -506,8 +517,8 @@ theorem partialTransposeRight_pureBipartiteState_mul_self (M : Matrix m n 𝕜) 
       (M * Mᴴ) ⊗ₖ (Mᴴ * M) := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   simp only [Matrix.mul_apply, Fintype.sum_prod_type, kronecker_apply,
-    Finset.sum_mul, Finset.mul_sum, partialTransposeRight_apply, pureBipartiteState_apply,
-    conjTranspose_apply]
+    Finset.sum_mul, Finset.mul_sum, PaperLib.Matrix.partialTransposeRight_apply,
+    pureBipartiteState_apply, conjTranspose_apply]
   refine Finset.sum_congr rfl fun k₁ _ ↦ Finset.sum_congr rfl fun k₂ _ ↦ ?_
   ring
 
@@ -567,7 +578,8 @@ theorem traceNorm_partialTransposeRight_pureBipartiteState [DecidableEq m]
   classical
   set T : Matrix (m × n) (m × n) 𝕜 := partialTransposeRight (pureBipartiteState M)
   have hT : T.IsHermitian :=
-    isHermitian_partialTransposeRight (posSemidef_pureBipartiteState M).isHermitian
+    PaperLib.Matrix.isHermitian_partialTransposeRight_iff.mpr
+      (posSemidef_pureBipartiteState M).isHermitian
   set UT : Matrix (m × n) (m × n) 𝕜 := ↑hT.eigenvectorUnitary
   have hUT : UTᴴ * UT = 1 := Unitary.coe_star_mul_self hT.eigenvectorUnitary
   have hTT_spec :
@@ -777,7 +789,8 @@ theorem exists_bellState_and_productState_negativity_witnesses (𝕜 : Type*) [R
     simpa [σ₁] using (isDensityMatrix_inv_card_smul_one (𝕜 := 𝕜) (m := Fin 2))
   refine ⟨⟨hρ_bell, hmargR, hmargL, hlog, ?_, hneg, ?_, hnot_ppt⟩,
     ⟨isDensityMatrix_kronecker hσ₀ hσ₁,
-      posSemidef_partialTransposeRight_kronecker hσ₀.posSemidef hσ₁.posSemidef,
+      (PaperLib.Matrix.IsPPT.kronecker hσ₀.posSemidef
+        hσ₁.posSemidef).posSemidef_partialTransposeRight,
       negativity_kronecker hσ₀.posSemidef hσ₁.posSemidef,
       logNegativity_kronecker hσ₀ hσ₁⟩⟩
   · change 0 < logNegativity ρ_bell

@@ -17,6 +17,7 @@ public import TauCeti.Geometry.Manifold.Instances.Sphere
 public import TauCeti.Geometry.Manifold.Riemannian.Restriction.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import TauCeti.Geometry.Manifold.MFDeriv.Constancy
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Hessian.ChainRule
 import TauCeti.Geometry.Manifold.Riemannian.Hessian.Isometry
@@ -27,7 +28,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Sphere.Gradient
 import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 
 /-!
-# Non-Vacuity Witnesses and Counterexamples for Errata
+# Non-Vacuity Witnesses and Statement Counterexamples
 
 Establishes joint satisfiability of the main theorem hypotheses and verifies the concrete
 counterexamples documented in `README.md#formalization-notes`:
@@ -46,19 +47,22 @@ counterexamples documented in `README.md#formalization-notes`:
   `counterexample_remark_upperHemisphere`: on the connected open upper hemisphere
   `U = {p ∈ S³ | 0 < p₀}`, the restricted Sasakian structure gives a connected 3D contact metric
   manifold with `Q φ = φ Q`, constant scalar curvature `r = 6`, and a quasi Yamabe gradient
-  soliton `f(p) = -log(p₀)` (`λ = 5`, `m = 1`) that is neither flat nor constant, refuting the
-  Remark of `484.tex:231-233` when `tr l = 2(r - λ) / m` and `r = 3 tr l`.
+  soliton `f(p) = -log(p₀)` (`λ = 5`, `m = 1`) that is neither flat nor constant, refuting
+  Remark 3.3 (`484.tex:231-233`) when `tr l = 2(r - λ) / m` and `r = 3 tr l`.
+- `witness_isQuasiYamabeSoliton_upperHemisphere`: nonzero non-collapse witness for
+  `IsQuasiYamabeSoliton` via `mgradient (𝓡 3) upperHemispherePotential ≠ 0`.
 
 ## Source correspondence
 - `484.tex` (`arXiv:2206.04898v1`):
-  - Section 1 / 3.1: `witness_theorem_1_1_stdSphere`.
-  - Section 1 / 3.2: `witness_theorem_1_2_stdSphere`,
+  - Section 1 / 3.1 (`484.tex:61-63`): `witness_theorem_1_1_stdSphere`.
+  - Section 1 / 3.2 (`484.tex:65-67`): `witness_theorem_1_2_stdSphere`,
     `counterexample_theorem_1_2_nonGradient_yamabeSoliton_stdSphere`.
-  - Section 3: `upperHemisphereS3`, `upperHemisphereSasakian`,
-    `upperHemispherePotential`, `counterexample_remark_upperHemisphere`.
+  - Section 3 (Remark 3.3, `484.tex:231-233`): `upperHemisphereS3`, `upperHemisphereSasakian`,
+    `upperHemispherePotential`, `counterexample_remark_upperHemisphere`,
+    `witness_isQuasiYamabeSoliton_upperHemisphere`.
 
 ## Formalization Notes
-Formal counterexamples for `README.md#formalization-notes`.
+Formal counterexamples and non-vacuity witnesses for `README.md#formalization-notes`.
 -/
 
 public section
@@ -85,6 +89,7 @@ private theorem ricciOperator_stdSphere_one
 /-- The standard Sasakian structure on `S³` satisfies `Q φ = φ Q`. -/
 theorem ricciCommutesPhi_stdSphereSasakianStructure_one :
     RicciCommutesPhi (stdSphereSasakianStructure 1) := by
+  rw [ricciCommutesPhi_def]
   intro p u
   rw [ricciOperator_stdSphere_one, ricciOperator_stdSphere_one, map_smul]
 
@@ -125,6 +130,7 @@ theorem witness_theorem_1_1_stdSphere :
   have hk : S.IsKContact := isKContact_stdSphereSasakianStructure 1
   have hdim : Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 3 := finrank_euclideanSpace_fin
   have hsol : IsYamabeSoliton (𝓡 3) S.ξ 6 := by
+    rw [isYamabeSoliton_def]
     refine ⟨S.contMDiff_ξ, fun p u v ↦ ?_⟩
     have hkill := ((isKillingField_iff_lieDerivMetric_eq_zero (I := 𝓡 3)
       (V := S.ξ)).1 hk.2).2 p
@@ -183,8 +189,10 @@ theorem witness_theorem_1_2_stdSphere :
     rw [mvfderiv_const, zero_apply]
   refine ⟨isContactMetric_stdSphereSasakianStructure 1, hdim,
     ricciCommutesPhi_stdSphereSasakianStructure_one,
-    ⟨one_ne_zero, contMDiff_const, fun p u v ↦ ?_⟩,
-    ⟨contMDiff_const, fun p u v ↦ ?_⟩, nonflat_stdSphere_one⟩
+    (isQuasiYamabeGradientSoliton_def (𝓡 3) _ 6 1).mpr
+      ⟨one_ne_zero, contMDiff_const, fun p u v ↦ ?_⟩,
+    (isYamabeGradientSoliton_def (𝓡 3) _ 6).mpr ⟨contMDiff_const, fun p u v ↦ ?_⟩,
+    nonflat_stdSphere_one⟩
   · rw [hhess, hr, hdm, hdm]
     ring
   · rw [hhess, hr]
@@ -214,10 +222,15 @@ end SphereWitnesses
 section RemarkCounterexample
 
 /-- The open upper hemisphere `U = {p ∈ S³ | 0 < p₀}` in the unit 3-sphere `S³`. -/
+@[nolint defsWithUnderscore]
 def upperHemisphereS3 : Opens (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :=
   ⟨{p | 0 < (p : EuclideanSpace ℝ (Fin 4)) 0},
     isOpen_lt continuous_const ((EuclideanSpace.proj (𝕜 := ℝ) 0).continuous.comp
       continuous_subtype_val)⟩
+
+/-- Membership characterization for `upperHemisphereS3`. -/
+theorem upperHemisphereS3_def (p : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :
+    p ∈ upperHemisphereS3 ↔ 0 < (p : EuclideanSpace ℝ (Fin 4)) 0 := by exact Iff.rfl
 
 private theorem upperHemisphereS3_isLocalRiemannianIsometry :
     IsLocalRiemannianIsometry (𝓡 3) (𝓡 3)
@@ -504,6 +517,7 @@ private theorem contMDiff_upperHemisphereXi :
   exact upperHemisphereS3_isLocalRiemannianIsometry.contMDiff_mpullback (V := stdS3.ξ) hξ_cm
 
 /-- The restricted Sasakian almost contact metric structure on `upperHemisphereS3`. -/
+@[nolint defsWithUnderscore]
 def upperHemisphereSasakian : AlmostContactMetricStructure (𝓡 3) upperHemisphereS3 where
   toAlmostContact x :=
     { φ := upperHemispherePhi x
@@ -514,6 +528,21 @@ def upperHemisphereSasakian : AlmostContactMetricStructure (𝓡 3) upperHemisph
   contMDiff_ξ := contMDiff_upperHemisphereXi
   contMDiff_φ_apply _ hX := contMDiff_upperHemispherePhi_apply hX
   inner_φ_φ := upperHemispherePhi_inner_phi
+
+/-- Unfolding formula for `upperHemisphereSasakian.φ`. -/
+theorem upperHemisphereSasakian_φ_eq (x : upperHemisphereS3) (u : TangentSpace (𝓡 3) x) :
+    upperHemisphereSasakian.φ x u = (tangentSpaceOpenEquiv (I := 𝓡 3) x).symm
+      ((stdSphereSasakianStructure 1).φ x.1 (tangentSpaceOpenEquiv (I := 𝓡 3) x u)) := by rfl
+
+/-- Unfolding formula for `upperHemisphereSasakian.ξ`. -/
+theorem upperHemisphereSasakian_ξ_eq (x : upperHemisphereS3) :
+    upperHemisphereSasakian.ξ x =
+      (tangentSpaceOpenEquiv (I := 𝓡 3) x).symm ((stdSphereSasakianStructure 1).ξ x.1) := by rfl
+
+/-- Unfolding formula for `upperHemisphereSasakian.η`. -/
+theorem upperHemisphereSasakian_η_eq (x : upperHemisphereS3) (u : TangentSpace (𝓡 3) x) :
+    upperHemisphereSasakian.η x u =
+      (stdSphereSasakianStructure 1).η x.1 (tangentSpaceOpenEquiv (I := 𝓡 3) x u) := by rfl
 
 private theorem covDerivPhi_stdS3_eq
     {X Y : Π p : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1, TangentSpace (𝓡 3) p}
@@ -664,8 +693,13 @@ private theorem isSasakian_upperHemisphereSasakian :
   module
 
 /-- The non-constant soliton potential `f(p) = -Real.log p₀` on `upperHemisphereS3`. -/
+@[nolint defsWithUnderscore]
 def upperHemispherePotential (p : upperHemisphereS3) : ℝ :=
   -Real.log ((p.1 : EuclideanSpace ℝ (Fin 4)) 0)
+
+/-- Unfolding formula for `upperHemispherePotential`. -/
+theorem upperHemispherePotential_def (p : upperHemisphereS3) :
+    upperHemispherePotential p = -Real.log ((p.1 : EuclideanSpace ℝ (Fin 4)) 0) := by rfl
 
 private theorem scalarCurvature_upperHemisphereS3 (p : upperHemisphereS3) :
     (leviCivitaConnection (𝓡 3) upperHemisphereS3).scalarCurvature p = 6 := by
@@ -674,6 +708,7 @@ private theorem scalarCurvature_upperHemisphereS3 (p : upperHemisphereS3) :
 
 private theorem ricciCommutesPhi_upperHemisphereSasakian :
     RicciCommutesPhi upperHemisphereSasakian := by
+  rw [ricciCommutesPhi_def]
   let hiso := upperHemisphereS3_isLocalRiemannianIsometry
   intro x u_vec
   have hric : ricciOperator (𝓡 3) x u_vec = (2 : ℝ) • u_vec := by
@@ -691,6 +726,7 @@ private theorem ricciCommutesPhi_upperHemisphereSasakian :
 
 private theorem isQuasiYamabeGradientSoliton_upperHemispherePotential :
     IsQuasiYamabeGradientSoliton (𝓡 3) upperHemispherePotential 5 1 := by
+  rw [isQuasiYamabeGradientSoliton_def]
   let hiso := upperHemisphereS3_isLocalRiemannianIsometry
   let e₀ : EuclideanSpace ℝ (Fin 4) := EuclideanSpace.single 0 1
   let u : Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 → ℝ :=
@@ -760,7 +796,7 @@ private theorem isQuasiYamabeGradientSoliton_upperHemispherePotential :
   rw [hhess, scalarCurvature_upperHemisphereS3 x, show (6 : ℝ) - 5 = 1 by norm_num,
     inv_one, one_mul, one_mul]
 
-/-- **Counterexample to the Remark (`\label{rem}`, `484.tex:231-233`) for finite `m`**:
+/-- **Counterexample to Remark 3.3 (`484.tex:231-233`) for finite `m`**:
 on the connected open upper hemisphere `upperHemisphereS3 = {p ∈ S³ | 0 < p₀}` equipped with
 `upperHemisphereSasakian`, the manifold is a connected `3`-dimensional contact metric manifold
 with `Q φ = φ Q` and constant scalar curvature `r = 6`, and `upperHemispherePotential`
@@ -825,6 +861,32 @@ theorem counterexample_remark_upperHemisphere :
     rw [hf1, hf2] at heq
     have hlog_neg : Real.log (3 / 5) < 0 := Real.log_neg (by norm_num) (by norm_num)
     linarith
+
+/-- Nonzero non-collapse witness for `IsQuasiYamabeSoliton` (`m ≠ 0`): on `upperHemisphereS3`,
+the gradient vector field `mgradient (𝓡 3) upperHemispherePotential` is a non-zero quasi Yamabe
+soliton (`λ = 5`, `m = 1`). -/
+theorem witness_isQuasiYamabeSoliton_upperHemisphere :
+    IsQuasiYamabeSoliton (𝓡 3) (mgradient (𝓡 3) upperHemispherePotential) 5 1 ∧
+      mgradient (𝓡 3) upperHemispherePotential ≠ 0 := by
+  have hgrad := isQuasiYamabeGradientSoliton_upperHemispherePotential
+  have hcm : ContMDiff (𝓡 3) 𝓘(ℝ) ∞ upperHemispherePotential :=
+    ((isQuasiYamabeGradientSoliton_def (𝓡 3) upperHemispherePotential 5 1).mp hgrad).2.1
+  have hsol : IsQuasiYamabeSoliton (𝓡 3) (mgradient (𝓡 3) upperHemispherePotential) 5 1 :=
+    (isQuasiYamabeGradientSoliton_iff_isQuasiYamabeSoliton (𝓡 3) hcm 5 1).1 hgrad
+  refine ⟨hsol, fun h0 ↦ ?_⟩
+  have hmd : MDifferentiable (𝓡 3) 𝓘(ℝ) upperHemispherePotential :=
+    hcm.mdifferentiable (by simp)
+  have hzero : ∀ x : upperHemisphereS3,
+      mfderiv (𝓡 3) 𝓘(ℝ) upperHemispherePotential x = 0 := by
+    intro x
+    refine TauCeti.mvfderiv_eq_zero_iff.mp ?_
+    ext u
+    rw [zero_apply, ← inner_mgradient, h0, Pi.zero_apply, inner_zero_left]
+  have hconst : ∀ x y : upperHemisphereS3,
+      upperHemispherePotential x = upperHemispherePotential y :=
+    let _ := preconnectedSpace_upperHemisphereS3
+    fun x y ↦ hmd.apply_eq_of_mfderiv_eq_zero hzero x y
+  exact counterexample_remark_upperHemisphere.2.2.2.2.2.2 (Or.inr hconst)
 
 end RemarkCounterexample
 

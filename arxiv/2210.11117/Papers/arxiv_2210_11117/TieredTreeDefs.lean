@@ -30,9 +30,9 @@ branch decompositions (`branchVerts`), the recursive weight function (`subWeight
   `Equiv.Perm (Fin n)` tiering, `DecidableEq`, `Fintype`, and equivalence with
   `{T : TieredTree n // T.IsFullyTiered}`.
 - `Papers.arxiv_2210_11117.branchVerts`, `isTree_induce_branchVerts`, `branchLocalWeight`,
-  `subWeight`, `FullyTieredTree.weight`: branch decomposition and recursive weight (`def:weight`).
+  `subWeight`, `FullyTieredTree.weight`: branch decomposition and recursive weight (Definition 4.5).
 - `Papers.arxiv_2210_11117.FullyTieredTree.IsUpperDiagonal`, `UpperDiagonalFTT`: upper-diagonal
-  FTTs (`def:udftt`).
+  FTTs (Definition 4.9).
 
 ## Source correspondence
 
@@ -48,7 +48,7 @@ namespace Papers.arxiv_2210_11117
 
 open SimpleGraph
 
-@[expose] public section
+public section
 
 /-! ### Tiered trees and fully-tiered trees -/
 
@@ -70,8 +70,8 @@ def TieredTree.IsFullyTiered {n : ℕ} (T : TieredTree n) : Prop :=
   Function.Bijective T.tier
 
 theorem TieredTree.isFullyTiered_def {n : ℕ} (T : TieredTree n) :
-    T.IsFullyTiered ↔ Function.Bijective T.tier :=
-  Iff.rfl
+    T.IsFullyTiered ↔ Function.Bijective T.tier := by
+  let _ := T.tier; rw [TieredTree.IsFullyTiered]
 
 /-- A fully-tiered tree (FTT) on `n` vertices is a tree on `Fin n` equipped with a bijective
 tiering `tier : Equiv.Perm (Fin n)` strictly increasing along edges from smaller to larger
@@ -98,12 +98,12 @@ def FullyTieredTree.toTieredTree {n : ℕ} (T : FullyTieredTree n) : TieredTree 
 @[simp]
 theorem FullyTieredTree.toTieredTree_graph {n : ℕ} (T : FullyTieredTree n) :
     T.toTieredTree.graph = T.graph := by
-  rw [FullyTieredTree.toTieredTree]
+  let _ := T.graph; rw [FullyTieredTree.toTieredTree]
 
 @[simp]
 theorem FullyTieredTree.toTieredTree_tier {n : ℕ} (T : FullyTieredTree n) :
     T.toTieredTree.tier = T.tier := by
-  rw [FullyTieredTree.toTieredTree]
+  let _ := T.tier; rw [FullyTieredTree.toTieredTree]
 
 theorem FullyTieredTree.isFullyTiered_toTieredTree {n : ℕ} (T : FullyTieredTree n) :
     T.toTieredTree.IsFullyTiered :=
@@ -120,7 +120,7 @@ noncomputable def fullyTieredEquiv (n : ℕ) :
 @[simp]
 theorem fullyTieredEquiv_symm_apply_val {n : ℕ} (T : FullyTieredTree n) :
     ((fullyTieredEquiv n).symm T).1 = T.toTieredTree := by
-  rw [fullyTieredEquiv]; rfl
+  let _ := T.graph; rw [fullyTieredEquiv]; rfl
 
 noncomputable instance instDecidableEqFullyTieredTree (n : ℕ) :
     DecidableEq (FullyTieredTree n) :=
@@ -332,7 +332,7 @@ noncomputable def FullyTieredTree.weight {n : ℕ} (T : FullyTieredTree n) : ℕ
 
 theorem FullyTieredTree.weight_def {n : ℕ} (T : FullyTieredTree n) :
     T.weight = subWeight T.graph T.tier Finset.univ (isTree_induce_univ T.isTree) := by
-  rw [FullyTieredTree.weight]
+  let _ := T.graph; rw [FullyTieredTree.weight]
 
 /-- The unfolding equation for the weight of a fully-tiered tree `T`. -/
 theorem FullyTieredTree.weight_eq_sum {n : ℕ} (T : FullyTieredTree n) (hn : 0 < n)
@@ -358,8 +358,8 @@ def FullyTieredTree.IsUpperDiagonal {n : ℕ} (T : FullyTieredTree n) : Prop :=
   T.weight = 0 ∧ T.tier = 1
 
 theorem FullyTieredTree.isUpperDiagonal_def {n : ℕ} (T : FullyTieredTree n) :
-    T.IsUpperDiagonal ↔ T.weight = 0 ∧ T.tier = 1 :=
-  Iff.rfl
+    T.IsUpperDiagonal ↔ T.weight = 0 ∧ T.tier = 1 := by
+  let _ := T.tier; rw [FullyTieredTree.IsUpperDiagonal]
 
 theorem FullyTieredTree.isUpperDiagonal_iff {n : ℕ} (T : FullyTieredTree n) :
     T.IsUpperDiagonal ↔ T.weight = 0 ∧ ∀ v : Fin n, T.tier v = v :=

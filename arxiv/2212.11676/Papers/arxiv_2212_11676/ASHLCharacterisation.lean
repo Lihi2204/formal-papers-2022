@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cian O'Brien, "Weighted Projections of
-   Alternating Sign Matrices: Latin-Like Squares and the ASM Polytope", arXiv:2212.11676,
+   Alternating Sign Matrices: Latin-Like Squares and the ASM Polytope", arXiv:2212.11676v2,
    https://arxiv.org/abs/2212.11676, DOI: https://doi.org/10.37236/11741. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Zify
 This module formalizes the `3 × 3 × 3` motivating example from Section 1 (`main.tex`,
 lines 124–219) and all results, constructions, counterexamples, and multiplicity bounds from
 Section 4 (`main.tex`, lines 718–870) of Cian O'Brien, *Weighted projections of alternating sign
-matrices: Latin-like squares and the ASM polytope* (`arXiv:2212.11676`):
+matrices: Latin-like squares and the ASM polytope* (`arXiv:2212.11676v2`):
 
 * **Section 1 Example**: the `3 × 3 × 3` alternating sign hypermatrix `exampleASHM3` and its
   Latin-like square `ashlOfASHM exampleASHM3 = [[3, 2, 1], [2, 2, 2], [1, 2, 3]]`.
@@ -79,7 +79,7 @@ All results are proved under standard Lean axioms.
 
 * Section 1 (`main.tex`, lines 124–219): `exampleASHM3`,
   `exampleASHM3_planes`, `ashlOfASHM_exampleASHM3`.
-* Section 4, Corollary `\label{major_cor}` (`main.tex`, lines 720–722) and line 724:
+* Section 4, Corollary 4.1 (`main.tex`, lines 720–722) and line 724:
   `ashl_row_majorizedBy`, `ashl_col_majorizedBy`, `ashl_row_natMajorizedBy`,
   `ashl_col_natMajorizedBy`, `ashlRowCount_bounds_of_pos`, `ashlColCount_bounds_of_pos`.
 * Section 4 (`main.tex`, lines 725–737): `ashl_first_row_existsUnique`,
@@ -92,7 +92,7 @@ All results are proved under standard Lean axioms.
 
 ## Formalization Notes
 
-In the informal summary display at lines 862–865 of `arXiv:2212.11676` ("Returning to the general
+In the informal summary display at lines 862–865 of `arXiv:2212.11676v2` ("Returning to the general
 case of `n` odd or even, let `k = (n+1)/2` and let `m_i` be the maximum possible number of
 occurrences of `⌊k⌋` in row `i` or column `i` of any `n × n` ASHL ... `m_2 ≤ n - 1`, ...,
 `m_{⌊k⌋} = n`, `m_{⌈k⌉} = n`"):
@@ -138,7 +138,8 @@ lemma ASHM.transposePlanes_apply {n : ℕ} (A : ASHM n) (i j k : Fin n) :
 theorem ashlOfASHM_transposePlanes {n : ℕ} (A : ASHM n) :
     ashlOfASHM A.transposePlanes = (ashlOfASHM A)ᵀ := by
   ext i j
-  simp [ashlOfASHM_apply]
+  rw [Matrix.transpose_apply, ashlOfASHM_apply A, ashlOfASHM_apply A.transposePlanes]
+  simp
 
 /-- The transpose of an ASHL is an ASHL. -/
 theorem IsASHL.transpose {n : ℕ} {L : Matrix (Fin n) (Fin n) ℤ} (hL : IsASHL L) :

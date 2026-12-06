@@ -27,8 +27,8 @@ import Mathlib.Tactic.Positivity
 # Predictive GAN-Powered Multi-Objective Optimization and Hypervolume
 
 Formalizes Section 4 and the Hypervolume evaluation metric of Section 5.2
-(`\label{sim}`, eq. `(34)`) of *Predictive GAN-powered Multi-Objective Optimization for Hybrid
-Federated Split Learning* (`arXiv:2209.02428v1`):
+(`fed_split.tex:603–607`, eq. `(34)`) of *Predictive GAN-powered Multi-Objective Optimization for
+Hybrid Federated Split Learning* (`arXiv:2209.02428v1`):
 
 - **Pareto dominance and NSGA-III selection (Section 4.1.2, Definition 1)**: `paretoDominates`,
   `paretoIncomparable`, `IsParetoOptimal`, `hfslParetoFront`, bridged directly to
@@ -82,7 +82,7 @@ None; `distToRefLine` explicitly handles the degenerate single-anchor limit `V(�
 `objDist ψ y`, matching affine projection onto the spanned affine subspace.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_02428
 
@@ -97,6 +97,7 @@ variable {U : Type*}
 
 /-- Strict Pareto dominance `φ ≺ φ'` for bi-objective `V : U → Fin 2 → ℝ` (Definition 1):
 both objectives of `φ` are `≤` those of `φ'`, and at least one is strictly `<`. -/
+@[expose, nolint defsWithUnderscore]
 def paretoDominates (V : U → Fin 2 → ℝ) (φ φ' : U) : Prop :=
   (V φ 0 ≤ V φ' 0 ∧ V φ 1 ≤ V φ' 1) ∧ (V φ 0 < V φ' 0 ∨ V φ 1 < V φ' 1)
 
@@ -133,6 +134,7 @@ theorem stronglyDominates_imp_paretoDominates {V : U → Fin 2 → ℝ} {φ φ' 
 
 /-- Pareto incomparability (Definition 1): one objective of `φ` is strictly larger than `φ'`
 while the other is strictly smaller. -/
+@[expose, nolint defsWithUnderscore]
 def paretoIncomparable (V : U → Fin 2 → ℝ) (φ φ' : U) : Prop :=
   (V φ' 0 < V φ 0 ∧ V φ 1 < V φ' 1) ∨ (V φ 0 < V φ' 0 ∧ V φ' 1 < V φ 1)
 
@@ -194,6 +196,7 @@ theorem pareto_trichotomy (V : U → Fin 2 → ℝ) (φ φ' : U) :
       · exact Or.inr (Or.inr (Or.inl ((paretoIncomparable_iff V φ φ').mpr ⟨h12, h21, heq⟩)))
 
 /-- Pareto optimality over a feasible set `S` (Definition 1). -/
+@[expose, nolint defsWithUnderscore]
 def IsParetoOptimal (S : Set U) (V : U → Fin 2 → ℝ) (φ : U) : Prop :=
   φ ∈ S ∧ ∀ φ' ∈ S, ¬ paretoDominates V φ' φ
 
@@ -208,6 +211,7 @@ theorem isParetoOptimal_iff_isEfficient {S : Set U} {V : U → Fin 2 → ℝ} {�
   simp only [isParetoOptimal_def, Multiobjective.isEfficient_iff, paretoDominates_iff_lt]
 
 /-- Pareto front of `S` under `V` (Definition 1). -/
+@[expose, nolint defsWithUnderscore]
 def hfslParetoFront (S : Set U) (V : U → Fin 2 → ℝ) : Set (Fin 2 → ℝ) :=
   {y | ∃ φ, IsParetoOptimal S V φ ∧ V φ = y}
 
@@ -223,10 +227,12 @@ theorem hfslParetoFront_eq_paretoFront (S : Set U) (V : U → Fin 2 → ℝ) :
     isParetoOptimal_iff_isEfficient]
 
 /-- Union of the first `r` non-dominated layers in `layers`. -/
+@[expose, nolint defsWithUnderscore]
 def nsgaLayerUnion [DecidableEq U] (layers : List (Finset U)) (r : ℕ) : Finset U :=
   (Finset.range r).biUnion fun s ↦ layers[s]?.getD ∅
 
 /-- Cumulative cardinality of the first `r` layers in `layers`. -/
+@[expose, nolint defsWithUnderscore]
 def nsgaCumulativeCard (layers : List (Finset U)) (r : ℕ) : ℕ :=
   ∑ s ∈ Finset.range r, (layers[s]?.getD ∅).card
 
@@ -285,6 +291,7 @@ theorem nsgaLayerUnion_card_of_pairwise [DecidableEq U] {layers : List (Finset U
     exact Finset.disjoint_empty_left _
 
 /-- First cutoff layer count `r` where `R ≤ nsgaCumulativeCard layers r` (Section 4.1.2). -/
+@[expose, nolint defsWithUnderscore]
 def nsgaCutoffCount (layers : List (Finset U)) (R : ℕ) : ℕ :=
   let S := (Finset.range (layers.length + 1)).filter fun r ↦ R ≤ nsgaCumulativeCard layers r
   if h : S.Nonempty then S.min' h else layers.length
@@ -506,6 +513,7 @@ end ParetoAndNsga
 section ReferenceLineAndAlg2
 
 /-- Ideal reference point `ψ = (min_{φ ∈ P} V₁(φ), min_{φ ∈ P} V₂(φ))` (Algorithm 2, line 3). -/
+@[expose, nolint defsWithUnderscore]
 def refPoint {U : Type*} (P : Finset U) (hP : P.Nonempty) (V : U → Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![P.inf' hP fun φ ↦ V φ 0, P.inf' hP fun φ ↦ V φ 1]
 
@@ -554,6 +562,7 @@ theorem refPoint_eq_minMaxMin {U : Type*} (P : Finset U) (hP : P.Nonempty) (V : 
         1
 
 /-- Canonical embedding of `Fin 2 → ℝ` into `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def toEuclidean2 (y : Fin 2 → ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm y
 
@@ -576,6 +585,7 @@ theorem toEuclidean2_sub (y z : Fin 2 → ℝ) :
 
 /-- Euclidean `L²` objective-space distance `‖y - z‖₂` on `Fin 2 → ℝ` via
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def objDist (y z : Fin 2 → ℝ) : ℝ :=
   dist (toEuclidean2 y) (toEuclidean2 z)
 
@@ -611,6 +621,7 @@ theorem objDist_le_iff_sq {y z : Fin 2 → ℝ} {γ : ℝ} (hγ : 0 ≤ γ) :
 
 /-- Reference line `Ψ(ψ, v)` in `EuclideanSpace ℝ (Fin 2)` spanned by the reference point `ψ`
 and anchor point `v` (`Fig. 4`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def refLine (ψ v : Fin 2 → ℝ) : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 2)) :=
   affineSpan ℝ ({toEuclidean2 ψ, toEuclidean2 v} : Set (EuclideanSpace ℝ (Fin 2)))
 
@@ -620,11 +631,12 @@ theorem refLine_def (ψ v : Fin 2 → ℝ) :
       affineSpan ℝ ({toEuclidean2 ψ, toEuclidean2 v} : Set (EuclideanSpace ℝ (Fin 2))) := rfl
 
 /-- Nonempty instance for the reference line `refLine ψ v` (containing `toEuclidean2 ψ`). -/
-noncomputable instance instNonemptyRefLine (ψ v : Fin 2 → ℝ) : Nonempty (refLine ψ v) :=
+noncomputable scoped instance instNonemptyRefLine (ψ v : Fin 2 → ℝ) : Nonempty (refLine ψ v) :=
   ⟨⟨toEuclidean2 ψ, mem_affineSpan ℝ (by simp)⟩⟩
 
 /-- Perpendicular distance from an objective point `y` to the reference line `Ψ(ψ, v)`
 (handling the degenerate case `v = ψ` via `objDist ψ y`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def distToRefLine (ψ v y : Fin 2 → ℝ) : ℝ :=
   if v = ψ then objDist ψ y
   else |(v 0 - ψ 0) * (y 1 - ψ 1) - (v 1 - ψ 1) * (y 0 - ψ 0)| / objDist ψ v
@@ -658,6 +670,7 @@ theorem distToRefLine_self_right (ψ v : Fin 2 → ℝ) : distToRefLine ψ v v =
 
 /-- Affine projection of objective point `y` onto the reference line `Ψ(ψ, v)` via
 `Submodule.starProjection` onto `(refLine ψ v).direction`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def refLineProj (ψ v y : Fin 2 → ℝ) : EuclideanSpace ℝ (Fin 2) :=
   toEuclidean2 ψ +
     (refLine ψ v).direction.starProjection (toEuclidean2 y - toEuclidean2 ψ)
@@ -787,6 +800,7 @@ theorem distToRefLine_eq_infDist (ψ v y : Fin 2 → ℝ) :
 
 /-- Candidate dominated solutions for anchor `φ ∈ P_{j+1}` in Algorithm 2 (lines 6–10):
 `φ' ∈ cand` with `φ ≺ φ'` and Euclidean objective distance `‖V(φ) - V(φ')‖₂ ≤ γ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dominancePairCandidates {U : Type*} (V : U → Fin 2 → ℝ)
     (cand : Finset U) (γ : ℝ) (φ : U) : Finset U := by
   classical exact cand.filter fun φ' ↦ paretoDominates V φ φ' ∧ objDist (V φ) (V φ') ≤ γ
@@ -808,17 +822,20 @@ theorem mem_dominancePairCandidates_iff {U : Type*} {V : U → Fin 2 → ℝ} {c
 
 /-- Retained dominated targets for `φ` in Algorithm 2 (lines 11–14): at most `κ` candidates from
 `dominancePairCandidates V cand γ φ` with smallest distance to the reference line `Ψ(ψ, V(φ))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def selectDomTargets {U : Type*} [LinearOrder U] (V : U → Fin 2 → ℝ)
     (ψ : Fin 2 → ℝ) (cand : Finset U) (γ : ℝ) (κ : ℕ) (φ : U) : Finset U :=
   let Zφ := dominancePairCandidates V cand γ φ
   ((Multiobjective.coordSorted Zφ fun φ' ↦ distToRefLine ψ (V φ) (V φ')).take κ).toFinset
 
 /-- Dominance pairs retained for anchor `φ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def selectDomPairsFor {U : Type*} [LinearOrder U] (V : U → Fin 2 → ℝ)
     (ψ : Fin 2 → ℝ) (cand : Finset U) (γ : ℝ) (κ : ℕ) (φ : U) : Finset (U × U) :=
   (selectDomTargets V ψ cand γ κ φ).image (φ, ·)
 
 /-- Complete dominance-pair training dataset `Z` returned by Algorithm 2. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def searchDominancePairs {U : Type*} [LinearOrder U] (P : Finset U)
     (hP : P.Nonempty) (cand : Finset U) (V : U → Fin 2 → ℝ) (γ : ℝ) (κ : ℕ) :
     Finset (U × U) :=
@@ -826,6 +843,7 @@ noncomputable def searchDominancePairs {U : Type*} [LinearOrder U] (P : Finset U
   P.biUnion fun φ ↦ selectDomPairsFor V ψ cand γ κ φ
 
 /-- Next-generation comparison set `Y_{j+1}` returned by Algorithm 2 (line 15). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def searchDomNextPool {U : Type*} [LinearOrder U] (P : Finset U) (hP : P.Nonempty)
     (cand : Finset U) (V : U → Fin 2 → ℝ) (γ : ℝ) (κ : ℕ) : Finset U :=
   let ψ := refPoint P hP V
@@ -959,6 +977,7 @@ section GanAndCovariance
 
 /-- Standard GAN minimax objective (eq. `(30)`):
 `𝔼_{x ~ P_data}[log D(x)] + 𝔼_{z ~ P_z}[log (1 - D(G(z)))]`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ganValue {Ω₁ Ω₂ X Z : Type*} [MeasureSpace Ω₁] [MeasureSpace Ω₂]
     (Pdata : Measure Ω₁) (Pz : Measure Ω₂) (D : X → ℝ) (G : Z → X)
     (xData : Ω₁ → X) (zNoise : Ω₂ → Z) : ℝ :=
@@ -989,6 +1008,7 @@ theorem ganValue_nonpos {Ω₁ Ω₂ X Z : Type*} [MeasureSpace Ω₁] [MeasureS
 
 /-- Binary cross-entropy loss of the pairwise dominance discriminator (eq. `(31)`):
 `F_D = -(1 / |Z|) * ∑ (φ, φ') ∈ Z, (log D(φ ‖ φ') + log (1 - D(φ' ‖ φ)))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def discriminatorLoss {U : Type*} (D : U → U → ℝ) (Z : Finset (U × U)) : ℝ :=
   -(Z.card : ℝ)⁻¹ * ∑ p ∈ Z, (Real.log (D p.1 p.2) + Real.log (1 - D p.2 p.1))
 
@@ -1057,6 +1077,7 @@ theorem discriminatorLoss_eq_zero_iff {U : Type*} (D : U → U → ℝ) {Z : Fin
 
 /-- Generator training loss (eq. `(33)`):
 `F_G = -(1 / |P|) * ∑ φ ∈ P, log D(G(z) ‖ φ)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def generatorLoss {U : Type*} (D : U → U → ℝ) (P : Finset U) (genZ : U) : ℝ :=
   -(P.card : ℝ)⁻¹ * ∑ φ ∈ P, Real.log (D genZ φ)
 
@@ -1086,6 +1107,7 @@ theorem generatorLoss_eq_zero_iff {U : Type*} (D : U → U → ℝ) {P : Finset 
     exact neg_log_nonneg_of_mem_Ioc (hD φ hφ)
 
 /-- Empirical mean vector `μ_j = (1 / |P|) ∑_{φ ∈ P} embed φ` (eq. `(32)`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def popMean {U d : Type*} (P : Finset U) (embed : U → d → ℝ) : d → ℝ :=
   (P.card : ℝ)⁻¹ • ∑ φ ∈ P, embed φ
 
@@ -1100,6 +1122,7 @@ theorem popMean_apply {U d : Type*} (P : Finset U) (embed : U → d → ℝ) (i 
   simp [popMean_def]
 
 /-- Empirical covariance matrix `σ_j = (1 / |P|) ∑_{φ ∈ P} (φ - μ_j)(φ - μ_j)^T` (eq. `(32)`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def popCov {U d : Type*} (P : Finset U) (embed : U → d → ℝ) : Matrix d d ℝ :=
   let μ := popMean P embed
   (P.card : ℝ)⁻¹ • ∑ φ ∈ P, Matrix.vecMulVec (embed φ - μ) (embed φ - μ)
@@ -1111,7 +1134,7 @@ theorem popCov_def {U d : Type*} (P : Finset U) (embed : U → d → ℝ) :
       (P.card : ℝ)⁻¹ • ∑ φ ∈ P, Matrix.vecMulVec (embed φ - μ) (embed φ - μ) := rfl
 
 /-- The empirical population covariance matrix `popCov P embed` is positive semidefinite. -/
-theorem popCov_posSemidef {U d : Type*} [Finite d] (P : Finset U) (embed : U → d → ℝ) :
+theorem popCov_posSemidef {U d : Type*} (P : Finset U) (embed : U → d → ℝ) :
     (popCov P embed).PosSemidef := by
   rw [popCov_def]
   refine Matrix.PosSemidef.smul ?_ (inv_nonneg.mpr (Nat.cast_nonneg _))
@@ -1119,7 +1142,7 @@ theorem popCov_posSemidef {U d : Type*} [Finite d] (P : Finset U) (embed : U →
   simpa using Matrix.posSemidef_vecMulVec_self_star (embed φ - popMean P embed)
 
 /-- The empirical population covariance matrix `popCov P embed` is symmetric. -/
-theorem popCov_isSymm {U d : Type*} [Finite d] (P : Finset U) (embed : U → d → ℝ) :
+theorem popCov_isSymm {U d : Type*} (P : Finset U) (embed : U → d → ℝ) :
     (popCov P embed).IsSymm :=
   (popCov_posSemidef P embed).isHermitian
 
@@ -1151,6 +1174,7 @@ section HfslHypervolume
 
 /-- Hypervolume indicator `HV(Ω, ω*)` (eq. `(34)`) evaluated on the Pareto front of a finite
 policy population `P : Finset (SplitPolicy ι)` relative to reference point `ref : Fin 2 → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hfslHypervolume {ι : Type*} [Fintype ι] [Nonempty ι]
     (P : Finset (SplitPolicy ι)) (layers : LayerCost) (w : ι → WorkerCapabilities)
     (ch : NetworkChannel ι) (τ : ℕ) (ref : Fin 2 → ℝ) : ℝ :=
@@ -1169,8 +1193,9 @@ theorem hfslHypervolume_def {ι : Type*} [Fintype ι] [Nonempty ι]
 theorem hfslHypervolume_nonneg {ι : Type*} [Fintype ι] [Nonempty ι]
     (P : Finset (SplitPolicy ι)) (layers : LayerCost) (w : ι → WorkerCapabilities)
     (ch : NetworkChannel ι) (τ : ℕ) (ref : Fin 2 → ℝ) :
-    0 ≤ hfslHypervolume P layers w ch τ ref :=
-  Multiobjective.hypervolume_nonneg _ _
+    0 ≤ hfslHypervolume P layers w ch τ ref := by
+  rw [hfslHypervolume_def P layers w ch τ ref]
+  exact Multiobjective.hypervolume_nonneg _ ref
 
 /-- Hypervolume evaluated on `paretoFrontFinset` equals hypervolume evaluated on the full
 objective image `objImageFinset`. -/
@@ -1180,7 +1205,7 @@ theorem hfslHypervolume_eq_objImage {ι : Type*} [Fintype ι] [Nonempty ι]
     hfslHypervolume P layers w ch τ ref =
       Multiobjective.hypervolume
         (Multiobjective.objImageFinset P (hfslObjectives layers w ch τ)) ref := by
-  rw [hfslHypervolume_def, Multiobjective.hypervolume_paretoFrontFinset]
+  rw [hfslHypervolume_def P layers w ch τ ref, Multiobjective.hypervolume_paretoFrontFinset]
 
 /-- Positivity characterization of `hfslHypervolume`. -/
 theorem hfslHypervolume_pos_iff {ι : Type*} [Fintype ι] [Nonempty ι]

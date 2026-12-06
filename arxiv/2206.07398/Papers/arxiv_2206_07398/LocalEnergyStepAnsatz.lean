@@ -59,21 +59,19 @@ Hillen, Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean axioms, re-e
 ## Source correspondence
 
 - `ems_giuntaetal.tex` (`arXiv:2206.07398v1`):
-  - Section 4 (, `Eqs. \eqref{eq:energy-local}`, `\eqref{ssssl}`,
-    `\eqref{ci2}`, `\eqref{eq:uih}`).
-  - Section 4.1 & 4.1.1 (, , `Eqs. \eqref{eq:ui}`,
-    `\eqref{uic}`, `\eqref{eq:energyloc0}`, `\eqref{eq:mathcalE}`, `\eqref{ssssic}`,
-    `\eqref{eq:constr}`, `\eqref{eq:minimum}`, `\eqref{eq:mathcalEs0}`, `\eqref{eq:constr2}`,
-    `\eqref{eq:minimum2}`, `\eqref{eq:St}`).
-  - Section 4.2 & 4.2.1 (, , `Eqs. \eqref{eq:ui1}`,
-    `\eqref{eq:energyloc1}`, `\eqref{argmin_neg_gamma}`).
+  - Section 4 (lines 481–593: local energy functional on line 501 and step-ansatz steady-state
+    relations on lines 537–565).
+  - Section 4.1 & 4.1.1 (lines 594–745: zero self-interaction mutual-avoidance step ansatz,
+    energy reduction, and boundary minima on lines 600–718).
+  - Section 4.2 & 4.2.1 (lines 770–898: zero self-interaction mutual-attraction nested-support
+    step ansatz and blow-down on lines 776–792).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2206_07398
 open MeasureTheory Filter Topology
@@ -89,7 +87,7 @@ def localEnergyFunctional {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)
 theorem localEnergyFunctional_def {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)] (D : Fin N → ℝ)
     (γ : Matrix (Fin N) (Fin N) ℝ) (u : Fin N → PeriodicTorus L → ℝ) :
     localEnergyFunctional D γ u = ∫ x : PeriodicTorus L, ∑ i : Fin N,
-      u i x * (D i * Real.log (u i x) + (1 / 2 : ℝ) * ∑ j : Fin N, γ i j * u j x) := rfl
+      u i x * (D i * Real.log (u i x) + (1 / 2 : ℝ) * ∑ j : Fin N, γ i j * u j x) := by rfl
 
 /-- Pointwise dichotomy for vanishing one-dimensional local energy dissipation density. -/
 theorem local_zero_dissipation_dichotomy {N : ℕ} (D : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ)
@@ -118,7 +116,7 @@ def multiStepProfile {L : ℝ} {N h : ℕ} (uVal : Fin N → Fin h → ℝ)
   ∑ l : Fin h, Set.indicator (S i l) (fun _ ↦ uVal i l) x
 theorem multiStepProfile_def {L : ℝ} {N h : ℕ} (uVal : Fin N → Fin h → ℝ)
     (S : Fin N → Fin h → Set (PeriodicTorus ![L])) (i : Fin N) (x : PeriodicTorus ![L]) :
-    multiStepProfile uVal S i x = ∑ l : Fin h, Set.indicator (S i l) (fun _ ↦ uVal i l) x := rfl
+    multiStepProfile uVal S i x = ∑ l : Fin h, Set.indicator (S i l) (fun _ ↦ uVal i l) x := by rfl
 
 /-- Pointwise value of `multiStepProfile` on a pairwise-disjoint piece `S i l`. -/
 theorem multiStepProfile_apply_of_mem {L : ℝ} {N h : ℕ} (uVal : Fin N → Fin h → ℝ)
@@ -143,10 +141,10 @@ theorem speciesMass_multiStepProfile {L : ℝ} [Fact (0 < L)] {N h : ℕ} (uVal 
 def stepProfile {L : ℝ} (uC : Fin 2 → ℝ) (S : Fin 2 → Set (PeriodicTorus ![L])) (i : Fin 2)
     (x : PeriodicTorus ![L]) : ℝ := Set.indicator (S i) (fun _ ↦ uC i) x
 theorem stepProfile_def {L : ℝ} (uC : Fin 2 → ℝ) (S : Fin 2 → Set (PeriodicTorus ![L])) (i : Fin 2)
-    (x : PeriodicTorus ![L]) : stepProfile uC S i x = Set.indicator (S i) (fun _ ↦ uC i) x := rfl
+    (x : PeriodicTorus ![L]) : stepProfile uC S i x = Set.indicator (S i) (fun _ ↦ uC i) x := by rfl
 @[simp, grind =] theorem stepProfile_apply {L : ℝ} (uC : Fin 2 → ℝ)
     (S : Fin 2 → Set (PeriodicTorus ![L])) (i : Fin 2) (x : PeriodicTorus ![L]) :
-    stepProfile uC S i x = Set.indicator (S i) (fun _ ↦ uC i) x := rfl
+    stepProfile uC S i x = Set.indicator (S i) (fun _ ↦ uC i) x := by rfl
 
 /-- Total mass of a single-step `stepProfile`. -/
 theorem speciesMass_stepProfile {L : ℝ} [Fact (0 < L)] (uC : Fin 2 → ℝ)
@@ -156,9 +154,11 @@ theorem speciesMass_stepProfile {L : ℝ} [Fact (0 < L)] (uC : Fin 2 → ℝ)
     integral_indicator hS, setIntegral_const, smul_eq_mul, ← setMeasure_def, mul_comm]
 
 private lemma setMeasure_le_period {L : ℝ} [Fact (0 < L)] (S : Set (PeriodicTorus ![L])) :
-    setMeasure S ≤ L := (measureReal_mono (Set.subset_univ S)).trans_eq (by
-  rw [← setMeasure_def, setMeasure_univ_periodicTorus, torusVolume_def, Fin.prod_univ_one,
-    Matrix.cons_val_zero])
+    setMeasure S ≤ L := by
+  rw [setMeasure_def]
+  exact (measureReal_mono (Set.subset_univ S)).trans_eq (by
+    rw [← setMeasure_def, setMeasure_univ_periodicTorus, torusVolume_def, Fin.prod_univ_one,
+      Matrix.cons_val_zero])
 
 /-- Positivity and height bounds implied by $u_i^c |S_i| = p_i > 0$ on `PeriodicTorus ![L]`. -/
 theorem stepProfile_bounds_of_mass {L : ℝ} [hL : Fact (0 < L)] {uC p : Fin 2 → ℝ}
@@ -213,14 +213,16 @@ theorem setMeasure_inter_bounds {L : ℝ} [Fact (0 < L)] {S₀ S₁ : Set (Perio
       ← ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _),
       ← ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _),
       measure_union_add_inter S₀ hS₁]
-  exact ⟨max_le measureReal_nonneg (by linarith [setMeasure_le_period (S₀ ∪ S₁)]),
+  have hsup : setMeasure (S₀ ∪ S₁) ≤ L := setMeasure_le_period (S₀ ∪ S₁)
+  simp only [setMeasure_def] at hadd hsup ⊢
+  exact ⟨max_le measureReal_nonneg (by linarith),
     le_min (measureReal_mono Set.inter_subset_left) (measureReal_mono Set.inter_subset_right)⟩
 
 /-- Quotient image of a real subset `J ⊆ [0, L)` in `PeriodicTorus ![L]`. -/
 def torusIntervalSet (L : ℝ) (J : Set ℝ) : Set (PeriodicTorus ![L]) :=
   {x | x 0 ∈ ((↑) : ℝ → AddCircle L) '' J}
 theorem torusIntervalSet_def (L : ℝ) (J : Set ℝ) :
-    torusIntervalSet L J = {x | x 0 ∈ ((↑) : ℝ → AddCircle L) '' J} := rfl
+    torusIntervalSet L J = {x | x 0 ∈ ((↑) : ℝ → AddCircle L) '' J} := by rfl
 
 private lemma mem_coe_image_iff_equivIco {L : ℝ} [Fact (0 < L)] {J : Set ℝ}
     (hsub : J ⊆ Set.Ico 0 L) (u : AddCircle L) :
@@ -317,7 +319,7 @@ section MutualAvoidance
 def admissibleHeights (L : ℝ) (p : Fin 2 → ℝ) : Set (Fin 2 → ℝ) :=
   {u | p 0 / L ≤ u 0 ∧ p 1 / L ≤ u 1}
 theorem admissibleHeights_def (L : ℝ) (p : Fin 2 → ℝ) :
-    admissibleHeights L p = {u | p 0 / L ≤ u 0 ∧ p 1 / L ≤ u 1} := rfl
+    admissibleHeights L p = {u | p 0 / L ≤ u 0 ∧ p 1 / L ≤ u 1} := by rfl
 @[simp, grind =] theorem mem_admissibleHeights_iff (L : ℝ) (p u : Fin 2 → ℝ) :
     u ∈ admissibleHeights L p ↔ p 0 / L ≤ u 0 ∧ p 1 / L ≤ u 1 := Iff.rfl
 
@@ -338,7 +340,7 @@ theorem stepAvoidanceEnergy_def (L : ℝ) (p D : Fin 2 → ℝ) (γ₁₁ γ₁�
     stepAvoidanceEnergy L p D γ₁₁ γ₁₂ u =
       (∑ i : Fin 2, p i * (D i * Real.log (u i) + (1 / 2 : ℝ) * γ₁₁ * u i)) +
         if p 0 / u 0 + p 1 / u 1 ≤ L then 0
-        else γ₁₂ * u 0 * u 1 * (p 0 / u 0 + p 1 / u 1 - L) := rfl
+        else γ₁₂ * u 0 * u 1 * (p 0 / u 0 + p 1 / u 1 - L) := by rfl
 
 private lemma stepAvoidance0_of_le {L : ℝ} {p D u : Fin 2 → ℝ} {γ₁₂ : ℝ}
     (h : p 0 / u 0 + p 1 / u 1 ≤ L) : stepAvoidanceEnergy L p D 0 γ₁₂ u =
@@ -357,12 +359,12 @@ private lemma stepAvoidance0_of_gt {L : ℝ} {p D u : Fin 2 → ℝ} {γ₁₂ :
 def segregationPoint (L : ℝ) (p D : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![(p 0 * D 0 + p 1 * D 1) / (D 0 * L), (p 0 * D 0 + p 1 * D 1) / (D 1 * L)]
 theorem segregationPoint_def (L : ℝ) (p D : Fin 2 → ℝ) : segregationPoint L p D =
-    ![(p 0 * D 0 + p 1 * D 1) / (D 0 * L), (p 0 * D 0 + p 1 * D 1) / (D 1 * L)] := rfl
+    ![(p 0 * D 0 + p 1 * D 1) / (D 0 * L), (p 0 * D 0 + p 1 * D 1) / (D 1 * L)] := by rfl
 
 /-- Homogeneous candidate $\mathcal{M}_H = (p_1 / L, p_2 / L)$. -/
 def homogeneousPoint (L : ℝ) (p : Fin 2 → ℝ) : Fin 2 → ℝ := ![p 0 / L, p 1 / L]
 theorem homogeneousPoint_def (L : ℝ) (p : Fin 2 → ℝ) :
-    homogeneousPoint L p = ![p 0 / L, p 1 / L] := rfl
+    homogeneousPoint L p = ![p 0 / L, p 1 / L] := by rfl
 
 /-- `homogeneousPoint L p` belongs to `admissibleHeights L p`. -/
 theorem mem_admissibleHeights_homogeneousPoint (L : ℝ) (p : Fin 2 → ℝ) :
@@ -408,7 +410,8 @@ theorem stepAvoidanceEnergy_le_localEnergyFunctional {L : ℝ} [Fact (0 < L)] {p
   rw [localEnergyFunctional_stepProfile D p uC γ hγ01 hS0 hS1 hmass, sum_diag_eq hγ00,
     stepAvoidanceEnergy_def]
   have hnn := mul_nonneg (mul_nonneg hγ12 hb0.2.2.1.le) hb1.2.2.1.le
-  gcongr; split_ifs <;> [exact mul_nonneg hnn measureReal_nonneg;
+  have hs01 : 0 ≤ setMeasure (S 0 ∩ S 1) := by rw [setMeasure_def]; exact measureReal_nonneg
+  gcongr; split_ifs <;> [exact mul_nonneg hnn hs01;
     exact mul_le_mul_of_nonneg_left ((le_max_right _ _).trans hfr) hnn]
 
 private lemma stepProfile_exists_with_overlap {L : ℝ} [hL : Fact (0 < L)] {p D uC : Fin 2 → ℝ}
@@ -909,7 +912,7 @@ def stepAttractionEnergy (p D : Fin 2 → ℝ) (γ₁₁ γ₁₂ : ℝ) (u : Fi
 theorem stepAttractionEnergy_def (p D : Fin 2 → ℝ) (γ₁₁ γ₁₂ : ℝ) (u : Fin 2 → ℝ) :
     stepAttractionEnergy p D γ₁₁ γ₁₂ u =
       (∑ i : Fin 2, p i * (D i * Real.log (u i) + (1 / 2 : ℝ) * γ₁₁ * u i)) +
-        γ₁₂ * min (p 0 * u 1) (p 1 * u 0) := rfl
+        γ₁₂ * min (p 0 * u 1) (p 1 * u 0) := by rfl
 
 private lemma stepAttraction0_eq (p D : Fin 2 → ℝ) (γ₁₂ : ℝ) (u : Fin 2 → ℝ) :
     stepAttractionEnergy p D 0 γ₁₂ u =

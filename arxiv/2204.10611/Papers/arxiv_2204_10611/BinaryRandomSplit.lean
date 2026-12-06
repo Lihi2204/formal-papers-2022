@@ -66,6 +66,7 @@ open scoped ENNReal
 
 /-- Uniform probability mass function on `{0, 1, …, M}` (`Finset.range (M + 1)`), built on
 `Cslib.Probability.PMF.uniformOfFinset`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformUpTo (M : ℕ) : PMF ℕ :=
   uniformOfFinset (Finset.range (M + 1))
     (show (Finset.range (M + 1)).Nonempty from ⟨0, Finset.mem_range.mpr (Nat.succ_pos M)⟩)
@@ -139,6 +140,7 @@ theorem uniformUpTo_map_sub (M : ℕ) :
 
 /-- Number of `1`-bits in the binary expansion of `n : ℕ`. Since `n < 2 ^ n`, all nonzero bits
 lie strictly below `n`. -/
+@[nolint defsWithUnderscore]
 def bitCount (n : ℕ) : ℕ :=
   ((Finset.range n).filter (fun j ↦ n.testBit j)).card
 
@@ -315,6 +317,7 @@ theorem sum_two_pow_filter_testBit {n B : ℕ} (h : n < 2 ^ B) :
 /-! ### Bit Probabilities and Lemma 5.1 (`lem:binary-random-split`) -/
 
 /-- Probability that the `j`-th bit (0-indexed, weight `2^j`) of `i ~ uniformUpTo M` equals `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bitOneProb (M j : ℕ) : ℝ :=
   (((uniformUpTo M).map (fun i ↦ i.testBit j)) true).toReal
 
@@ -511,6 +514,7 @@ theorem binary_random_split_any_bit_le {c a j : ℕ} (ha : a < 2 ^ c) :
     norm_num
 
 /-- Expected number of `1`-bits in the binary expansion of `i ~ uniformUpTo M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedBitCount (M : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (M + 1), (uniformUpTo M i).toReal * (bitCount i : ℝ)
 

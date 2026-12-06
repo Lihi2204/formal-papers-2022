@@ -27,7 +27,7 @@ import Mathlib.Topology.MetricSpace.Sequences
 
 This module develops the discrete analysis infrastructure on finite weighted graphs in Lean with
 standard axioms for Yuanyang Hu's paper on Bogomol'nyi-Prasad-Sommerfeld (BPS) vortex systems on
-connected finite graphs (`arXiv:2202.09546v1`).
+connected finite graphs (`arXiv:2202.09546v2`, `BPSairxiv.tex`).
 
 ## Main declarations
 
@@ -57,17 +57,23 @@ connected finite graphs (`arXiv:2202.09546v1`).
 
 ## Source correspondence
 
-* Section 2 discrete calculus definitions: `graphVolume`,
+* Section 2 discrete calculus definitions (Eqs. (1)–(2), `BPSairxiv.tex:96–114`): `graphVolume`,
   `graphIntegral`, `diracMass`, `graphLaplacian`, `graphGradient`, `carrDuChamp`, `gradLength`.
-* Section 2 Sobolev space and compactness: `GraphSobolev`, `graphSobolev_norm_eq`,
-  `sobolev_isCompact_closure_of_isBounded`, `sobolev_exists_subseq_tendsto`.
-* Section 2 Poincaré inequality: `poincare_inequality`.
-* Mean-zero decomposition and vortex background:
-  `meanValue`, `zeroMeanPart`, `vortexSource`, `greenBackground`.
+* Section 2 Sobolev space and precompactness (Lemma 2.3, `BPSairxiv.tex:146–156`):
+  `GraphSobolev`, `graphSobolev_norm_eq`, `sobolev_isCompact_closure_of_isBounded`,
+  `sobolev_exists_subseq_tendsto`.
+* Section 2 Poincaré inequality (Lemma 2.4, `BPSairxiv.tex:158–161`): `poincare_inequality`.
+* Mean-zero decomposition and vortex background (Eq. (7), `BPSairxiv.tex:168–171`; Eq. (22),
+  `BPSairxiv.tex:311–313`; Eq. (34), `BPSairxiv.tex:387–390`): `meanValue`, `zeroMeanPart`,
+  `vortexSource`, `greenBackground`.
 
 ## Formalization Notes
 
-None.
+* `poincare_inequality` states the standing connectedness assumption `G.Connected`
+  (`BPSairxiv.tex:96`) explicitly, as the Poincaré inequality fails on disconnected graphs.
+* `graphLaplacian`, `graphGradient`, and `carrDuChamp` sum only over adjacent pairs `G.Adj x y`,
+  so only symmetry (`w x y = w y x`) and positivity on edges (`G.Adj x y → 0 < w x y`) are
+  needed rather than `w x y = 0` on non-edges (`BPSairxiv.tex:98–99`).
 -/
 
 public section

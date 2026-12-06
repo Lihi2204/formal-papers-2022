@@ -40,18 +40,18 @@ Formalizes Section 3 (Theorems 2 and 3) of BenSaber, Dabo-Niang, and Karoui
 * `jacobiWeightedInner_sub_jacobiProj_basis`, `jacobiWeightedNormSq_sub_estimator`: weighted
   orthogonality and Pythagorean risk decomposition.
 * `ols_coeff_diff_norm_sq_le`: deterministic OLS perturbation bounds
-  (`\eqref{Eq3.10}`–`\eqref{Eq3.12}`).
+  (Eqs. (44)–(46)).
 * `jacobiOlsEstimator_weighted_error_prob`, `jacobiOlsEstimator_weighted_error_prob_posDef`:
-  repaired Theorem 2 weighted `L²` error concentration (`\eqref{Eq3.18}`).
-* `truncJacobiEstimator_l2_risk`: repaired Theorem 3 truncated `L²`-risk (`\eqref{L2risk}`).
+  repaired Theorem 2 weighted `L²` error concentration (Eq. (42)).
+* `truncJacobiEstimator_l2_risk`: repaired Theorem 3 truncated `L²`-risk (Eq. (55)).
 
 ## Source correspondence
 (`Multivariate_Regression_Final_02-02-2022.tex`)
 
-* `\eqref{Eq3.10}`–`\eqref{Eq3.12}`: `ols_coeff_diff_norm_sq_le`.
-* Theorem 2 (, `\eqref{Eq3.17}`–`\eqref{Eq3.18}`):
+* Eqs. (44)–(46): `ols_coeff_diff_norm_sq_le`.
+* Theorem 2 (Eqs. (41)–(42)):
   `jacobiOlsEstimator_weighted_error_prob`, `jacobiOlsEstimator_weighted_error_prob_posDef`.
-* Theorem 3 (, `\eqref{Eq0.3}`): `truncJacobiEstimator_l2_risk`.
+* Theorem 3 (Eq. (55), cf. Eq. (16)): `truncJacobiEstimator_l2_risk`.
 
 ## Formalization notes
 
@@ -392,10 +392,10 @@ theorem jacobiWeightedNormSq_sub_estimator {d n : ℕ} {α : ℝ} (hα : -1 < α
     jacobiWeightedNormSq_linComb hα N cD]
   congr 1; exact Finset.sum_congr rfl fun _ _ ↦ by dsimp only [cD]; ring
 
-/-! ### 2. Deterministic OLS Perturbation Bounds (`\eqref{Eq3.10}`–`\eqref{Eq3.12}`) -/
+/-! ### 2. Deterministic OLS Perturbation Bounds (Eqs. (44)–(46)) -/
 
 /-- Deterministic OLS perturbation bounds for `Ĉ_N - C_N(f)` when `G = Fᵀ F` is positive
-definite (`\eqref{Eq3.10}` and `\eqref{Eq3.12}`). -/
+definite (Eq. (44) and Eq. (46)). -/
 theorem ols_coeff_diff_norm_sq_le {d n : ℕ} (α : ℝ) (N : ℕ) (f : (Fin d → ℝ) → ℝ)
     (X : Fin n → Fin d → ℝ) (ε : Fin n → ℝ)
     (hG : (ProbabilityTheory.gramMatrix (designMatrix α N X)).PosDef) :

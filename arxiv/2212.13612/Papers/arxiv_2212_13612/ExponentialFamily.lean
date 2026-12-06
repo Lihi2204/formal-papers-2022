@@ -223,8 +223,8 @@ theorem CanonicalExpFamily.linearSubmodel_def {k d ℓ : ℕ}
 @[simp, grind =]
 theorem CanonicalExpFamily.linearSubmodel_Theta {k d ℓ : ℕ}
     (fam : CanonicalExpFamily k d) (M : Matrix (Fin ℓ) (Fin k) ℝ) :
-    (fam.linearSubmodel M).Theta = {η | Matrix.toEuclideanLin M.transpose η ∈ fam.Theta} := by
-  simp [CanonicalExpFamily.linearSubmodel_def]
+    (fam.linearSubmodel M).Theta =
+      {η | Matrix.toEuclideanLin M.transpose η ∈ fam.Theta} := by rfl
 
 /-- Membership characterization for `(fam.linearSubmodel M).Theta`. -/
 theorem CanonicalExpFamily.mem_linearSubmodel_Theta_iff {k d ℓ : ℕ}
@@ -237,23 +237,21 @@ theorem CanonicalExpFamily.mem_linearSubmodel_Theta_iff {k d ℓ : ℕ}
 @[simp, grind =]
 theorem CanonicalExpFamily.linearSubmodel_h {k d ℓ : ℕ}
     (fam : CanonicalExpFamily k d) (M : Matrix (Fin ℓ) (Fin k) ℝ) :
-    (fam.linearSubmodel M).h = fam.h := by simp [CanonicalExpFamily.linearSubmodel_def]
+    (fam.linearSubmodel M).h = fam.h := by rfl
 
 /-- Sufficient statistic of `CanonicalExpFamily.linearSubmodel`. -/
 @[simp, grind =]
 theorem CanonicalExpFamily.linearSubmodel_T {k d ℓ : ℕ}
     (fam : CanonicalExpFamily k d) (M : Matrix (Fin ℓ) (Fin k) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
-    (fam.linearSubmodel M).T x = Matrix.toEuclideanLin M (fam.T x) := by
-  simp [CanonicalExpFamily.linearSubmodel_def]
+    (fam.linearSubmodel M).T x = Matrix.toEuclideanLin M (fam.T x) := by rfl
 
 /-- Log-partition function of `CanonicalExpFamily.linearSubmodel`. -/
 @[simp, grind =]
 theorem CanonicalExpFamily.linearSubmodel_A {k d ℓ : ℕ}
     (fam : CanonicalExpFamily k d) (M : Matrix (Fin ℓ) (Fin k) ℝ)
     (η : EuclideanSpace ℝ (Fin ℓ)) :
-    (fam.linearSubmodel M).A η = fam.A (Matrix.toEuclideanLin M.transpose η) := by
-  simp [CanonicalExpFamily.linearSubmodel_def]
+    (fam.linearSubmodel M).A η = fam.A (Matrix.toEuclideanLin M.transpose η) := by rfl
 
 /-- Adjoint inner-product identity $\langle \boldsymbol{\eta}, \mathbf{M}\mathbf{T}(\mathbf{x})
 \rangle = \langle \mathbf{M}^\top \boldsymbol{\eta}, \mathbf{T}(\mathbf{x}) \rangle$. -/

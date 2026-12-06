@@ -9,10 +9,10 @@ Every compiled definition, lemma, proposition, theorem, corollary, and remark in
 - **Title**: *Invariance of Schur multiplier, Bogomolov multiplier and the minimal number of generators under a variant of isoclinism*
 - **Author(s)**: Ammu E. Antony, Sathasivam K, Viji Z. Thomas
 - **Copyright**: Copyright © 2022 Ammu E. Antony, Sathasivam K, Viji Z. Thomas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2207.06005v1 (`arXiv:2207.06005v1`); arXiv math.GR (2022)
+- **Source**: https://arxiv.org/abs/2207.06005 (`arXiv:2207.06005`, `AKTQBogo9.tex`); arXiv math.GR (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -25,13 +25,12 @@ Every compiled definition, lemma, proposition, theorem, corollary, and remark in
 
 ## Module Architecture
 
-- `Papers/arxiv-2207.06005.lean`: Top-level umbrella importing all six paper modules.
-- `Papers/arxiv-2207.06005/Defs.lean`: Power-commutator subgroup `powCommutatorSubgroup` ($G^q [G, G]$), $q = 0$ identifications (`schurMultiplierModZeroMulEquiv`, `exteriorQPowerCenter_zero_eq_exteriorCenter`), Section 3 predicates (`IsQExteriorIsoclinic`, `IsExteriorIsoclinic`, `IsWeakQExteriorIsoclinic`, `IsInternalCentralProduct`, `IsUnicentral`), and Section 4 objects (`commutingWedgeSubgroup`, `bogomolovMultiplierMod`, `commutingWedgePowSubgroup`, `hatBogomolovMultiplierMod`, `qCenter`, `hatQCenter`, `IsQIsoclinic`, `IsHatQIsoclinic`, `IsRelativeQIsoclinic`, `IsRelativeHatQIsoclinic`).
-- `Papers/arxiv-2207.06005/TensorIdentities.lean`: Section 2 defining relations of $G \otimes^q G$, canonical $q = 0$ Brown–Loday isomorphism `tensorSquareModZeroMulEquiv` and natural maps `naturalTensorHom` / `naturalTensorHomOfTensorProduct`, and all 13 parts `(i)`–`(xiii)` of Lemma 2.2 (`L:1.2.3`) with separation witnesses.
-- `Papers/arxiv-2207.06005/SchurInvariance.lean`: Classical Hall isoclinism (`IsIsoclinic`, `isIsoclinic_comm_diagram`), equivalence-relation properties and cyclic collapse (`isExteriorIsoclinic_punit_of_isCyclic`), Theorem 3.3 (`T:5.1`), and Corollaries 3.4, 3.5 (`C:5.1`), 3.7, and 3.8.
-- `Papers/arxiv-2207.06005/ExteriorCenterAndRank.lean`: Lemma 3.9 (`P:5:1`), Corollaries 3.10 (`C:5.3`) and 3.11, and Theorem 3.12 (`unicentral_finite_abelian_isCyclic`, `rank_eq_of_quotient_exteriorCenter_mulEquiv`, `rank_eq_of_isExteriorIsoclinic`) with non-vacuity and sharpness witnesses.
-- `Papers/arxiv-2207.06005/Bogomolov.lean`: Section 4 equivalence properties, exact-sequence diagrams (`bogomolovMultiplierMod_exact`, `hatBogomolovMultiplierMod_exact`), Theorem 4.3 (`T:4.2`), Remarks 1–3, and separation witnesses.
-- `Papers/arxiv-2207.06005/TensorSplitting.lean`: Section 5 Lemma 5.1 (`L:5.1`), Theorem 5.2 (`T:5.3`), Corollary 5.3 (`C:5.4`), and Proposition 5.4 (`T:6.3`) with splitting and non-splitting witnesses.
+- `Papers/arxiv_2207_06005/Defs.lean`: Power-commutator subgroup `powCommutatorSubgroup` ($G^q [G, G]$), $q = 0$ identifications (`schurMultiplierModZeroMulEquiv`, `exteriorQPowerCenter_zero_eq_exteriorCenter`), Section 3 predicates (`IsQExteriorIsoclinic`, `IsExteriorIsoclinic`, `IsWeakQExteriorIsoclinic`, `IsInternalCentralProduct`, `IsUnicentral`), and Section 4 objects (`commutingWedgeSubgroup`, `bogomolovMultiplierMod`, `commutingWedgePowSubgroup`, `hatBogomolovMultiplierMod`, `qCenter`, `hatQCenter`, `IsQIsoclinic`, `IsHatQIsoclinic`, `IsRelativeQIsoclinic`, `IsRelativeHatQIsoclinic`).
+- `Papers/arxiv_2207_06005/TensorIdentities.lean`: Section 2 defining relations of $G \otimes^q G$, canonical $q = 0$ Brown–Loday isomorphism `tensorSquareModZeroMulEquiv` and natural maps `naturalTensorHom` / `naturalTensorHomOfTensorProduct`, and all 13 parts `(i)`–`(xiii)` of Lemma 2.2 (`L:1.2.3`) with separation witnesses.
+- `Papers/arxiv_2207_06005/SchurInvariance.lean`: Classical Hall isoclinism (`IsIsoclinic`, `isIsoclinic_comm_diagram`), equivalence-relation properties and cyclic collapse (`isExteriorIsoclinic_punit_of_isCyclic`), Theorem 3.3 (`T:5.1`), and Corollaries 3.4, 3.5 (`C:5.1`), 3.7, and 3.8.
+- `Papers/arxiv_2207_06005/ExteriorCenterAndRank.lean`: Lemma 3.9 (`P:5:1`), Corollaries 3.10 (`C:5.3`) and 3.11, and Theorem 3.12 (`unicentral_finite_abelian_isCyclic`, `rank_eq_of_quotient_exteriorCenter_mulEquiv`, `rank_eq_of_isExteriorIsoclinic`) with non-vacuity and sharpness witnesses.
+- `Papers/arxiv_2207_06005/Bogomolov.lean`: Section 4 equivalence properties, exact-sequence diagrams (`bogomolovMultiplierMod_exact`, `hatBogomolovMultiplierMod_exact`), Theorem 4.3 (`T:4.2`), Remarks 1–3, and separation witnesses.
+- `Papers/arxiv_2207_06005/TensorSplitting.lean`: Section 5 Lemma 5.1 (`L:5.1`), Theorem 5.2 (`T:5.3`), Corollary 5.3 (`C:5.4`), and Proposition 5.4 (`T:6.3`) with splitting and non-splitting witnesses.
 
 Supporting reusable group-theoretic carriers and textbook results reside in `PaperLib`:
 

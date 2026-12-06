@@ -22,45 +22,45 @@ modular frame conditions.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03109».BoundedFrame`, `Papers.«arxiv-2206.03109».BoundedModel`:
+- `Papers.arxiv_2206_03109.BoundedFrame`, `Papers.arxiv_2206_03109.BoundedModel`:
   bounded Routley–Meyer frames and models with top `⊤` verifying all formulas and bottom `⊥`
   falsifying all formulas.
-- `Papers.«arxiv-2206.03109».boundedModel_satisfies_top`,
-  `Papers.«arxiv-2206.03109».boundedModel_not_satisfies_bot`: universal truth at `⊤` and
+- `Papers.arxiv_2206_03109.boundedModel_satisfies_top`,
+  `Papers.arxiv_2206_03109.boundedModel_not_satisfies_bot`: universal truth at `⊤` and
   universal falsity at `⊥` in bounded models.
-- `Papers.«arxiv-2206.03109».BoundedFrame.IsPossibleWorld`: predicate characterizing states that
+- `Papers.arxiv_2206_03109.BoundedFrame.IsPossibleWorld`: predicate characterizing states that
   behave classically with respect to negation and implication.
-- `Papers.«arxiv-2206.03109».WFrame`, `Papers.«arxiv-2206.03109».WModel`: bounded frames and models
+- `Papers.arxiv_2206_03109.WFrame`, `Papers.arxiv_2206_03109.WModel`: bounded frames and models
   equipped with a designated set `W` of possible worlds such that `(F, Q_L(W))` is an `L`-frame.
-- `Papers.«arxiv-2206.03109».wModel_valid_boxL_iff_toLModel_valid`,
-  `Papers.«arxiv-2206.03109».wModel_valid_boxL_imp_iff`: reduction of `□_L`-validity in a `W`-model
+- `Papers.arxiv_2206_03109.wModel_valid_boxL_iff_toLModel_valid`,
+  `Papers.arxiv_2206_03109.wModel_valid_boxL_imp_iff`: reduction of `□_L`-validity in a `W`-model
   to validity in its induced `L`-model and semantic deduction for `□_L (φ → ψ)`.
-- `Papers.«arxiv-2206.03109».isPossibleWorld_satisfies_neg_iff`,
-  `Papers.«arxiv-2206.03109».isPossibleWorld_satisfies_imp_iff`,
-  `Papers.«arxiv-2206.03109».WModel.satisfies_world_neg_iff`,
-  `Papers.«arxiv-2206.03109».WModel.satisfies_world_imp_iff`: classical truth tables for `¬`
+- `Papers.arxiv_2206_03109.isPossibleWorld_satisfies_neg_iff`,
+  `Papers.arxiv_2206_03109.isPossibleWorld_satisfies_imp_iff`,
+  `Papers.arxiv_2206_03109.WModel.satisfies_world_neg_iff`,
+  `Papers.arxiv_2206_03109.WModel.satisfies_world_imp_iff`: classical truth tables for `¬`
   and `→` at possible worlds.
-- `Papers.«arxiv-2206.03109».WFrame.SatisfiesCond`,
-  `Papers.«arxiv-2206.03109».WFrame.SatisfiesConds`: C-variants of modular frame conditions on
+- `Papers.arxiv_2206_03109.WFrame.SatisfiesCond`,
+  `Papers.arxiv_2206_03109.WFrame.SatisfiesConds`: C-variants of modular frame conditions on
   `W`-frames.
 
 ## Source correspondence
 
-Corresponds to Section 4 (`\label{sec:framework}`) of `arXiv:2206.03109v1`:
-- Definition 4.1: `BoundedFrame`, `BoundedModel`.
-- Lemma 4.2 (`\label{lem:0empty1full}`): `boundedModel_satisfies_top`,
+Corresponds to Section 4 (`main.tex:289–392`) of `arXiv:2206.03109v1`:
+- Definition 4.1 (`main.tex:293–305`): `BoundedFrame`, `BoundedModel`.
+- Lemma 4.2 (`main.tex:309–320`): `boundedModel_satisfies_top`,
   `boundedModel_not_satisfies_bot`.
-- Definition 4.3: `BoundedFrame.IsPossibleWorld`.
-- Definition 4.4 (`\label{def:W-frame}`): `WFrame`, `WModel`, `WFrame.qlImage`, `WFrame.toLFrame`.
-- Definition 4.5: `WModel.Valid`.
-- Lemma 4.6 (`\label{lem:ded_BoxL}`): `wModel_valid_boxL_imp_iff`.
-- Proposition 4.7 (`\label{prop:classconn}`): `isPossibleWorld_satisfies_neg_iff`,
+- Definition 4.3 (`main.tex:323–331`): `BoundedFrame.IsPossibleWorld`.
+- Definition 4.4 (`main.tex:333–340`): `WFrame`, `WModel`, `WFrame.qlImage`, `WFrame.toLFrame`.
+- Definition 4.5 (`main.tex:344–346`): `WModel.Valid`.
+- Lemma 4.6 (`main.tex:348–356`): `wModel_valid_boxL_imp_iff`.
+- Proposition 4.7 (`main.tex:358–367`): `isPossibleWorld_satisfies_neg_iff`,
   `isPossibleWorld_satisfies_imp_iff`, `WModel.satisfies_world_neg_iff`,
   `WModel.satisfies_world_imp_iff`.
-- Definition 4.8 (C-variants): `WFrame.SatisfiesCond`, `WFrame.SatisfiesConds`.
+- Definition 4.8 (C-variants, `main.tex:371–375`): `WFrame.SatisfiesCond`, `WFrame.SatisfiesConds`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03109
 
@@ -76,17 +76,17 @@ structure BoundedFrame (S : Type*) [PartialOrder S] [BoundedOrder S] extends Fra
   /-- Routley star maps bottom to top: `⊥* = ⊤`. -/
   star_bot : star ⊥ = ⊤
   /-- Bottom is `Q`-accessible from bottom: `Q ⊥ ⊥`. -/
-  Q_bot_bot : Q ⊥ ⊥
+  Q_bot_bot : (⊥, ⊥) ∈ QSet
   /-- Bottom is `Q_L`-accessible from bottom: `Q_L ⊥ ⊥`. -/
-  QL_bot_bot : QL ⊥ ⊥
+  QL_bot_bot : (⊥, ⊥) ∈ QLSet
   /-- Only top is `Q`-accessible from top: `Q ⊤ s → s = ⊤`. -/
-  Q_top_eq : ∀ {s}, Q ⊤ s → s = ⊤
+  Q_top_eq : ∀ {s}, (⊤, s) ∈ QSet → s = ⊤
   /-- Only top is `Q_L`-accessible from top: `Q_L ⊤ s → s = ⊤`. -/
-  QL_top_eq : ∀ {s}, QL ⊤ s → s = ⊤
+  QL_top_eq : ∀ {s}, (⊤, s) ∈ QLSet → s = ⊤
   /-- Ternary combination holds on `(⊥, ⊤, ⊥)`: `R ⊥ ⊤ ⊥`. -/
-  R_bot_top_bot : R ⊥ ⊤ ⊥
+  R_bot_top_bot : (⊥, ⊤, ⊥) ∈ RSet
   /-- Ternary combination at `⊤` forces `s = ⊥` or `t = ⊤`: `R ⊤ s t → s = ⊥ ∨ t = ⊤`. -/
-  R_top_eq : ∀ {s t}, R ⊤ s t → s = ⊥ ∨ t = ⊤
+  R_top_eq : ∀ {s t}, (⊤, s, t) ∈ RSet → s = ⊥ ∨ t = ⊤
 
 namespace BoundedFrame
 
@@ -107,7 +107,7 @@ lemma QL_bot_right (s : S) : F.QL ⊥ s :=
 
 /-- An element `w : S` of a bounded frame `F` is a possible world iff `w* = w`, `R w w w`,
 and `R w s t` implies `s = ⊥ ∨ w ≤ t` as well as `t = ⊤ ∨ s ≤ w*`. -/
-def IsPossibleWorld (w : S) : Prop :=
+@[expose] def IsPossibleWorld (w : S) : Prop :=
   F.star w = w ∧ F.R w w w ∧
     (∀ {s t}, F.R w s t → s = ⊥ ∨ w ≤ t) ∧
     (∀ {s t}, F.R w s t → t = ⊤ ∨ s ≤ F.star w)
@@ -150,7 +150,7 @@ section Projections
 variable {S Pr : Type*} [PartialOrder S] [BoundedOrder S] (M : BoundedModel S Pr)
 
 /-- Underlying `Model` of a `BoundedModel`. -/
-def toModel : Model S Pr := ⟨M.frame.toFrame, M.val, M.val_upper⟩
+@[expose] def toModel : Model S Pr := ⟨M.frame.toFrame, M.val, M.val_upper⟩
 
 /-- Definitional unfolding of `BoundedModel.toModel`. -/
 lemma toModel_def : M.toModel = ⟨M.frame.toFrame, M.val, M.val_upper⟩ := rfl
@@ -221,9 +221,9 @@ structure WFrame (S : Type*) [PartialOrder S] [BoundedOrder S] extends BoundedFr
   /-- Every state in `W` is a possible world. -/
   W_worlds : ∀ w ∈ W, toBoundedFrame.IsPossibleWorld w
   /-- Order compatibility via `Q_L`-access from `W`: `w ∈ W ∧ Q_L w u ∧ R u s t → s ≤ t`. -/
-  QL_world_order : ∀ {w u s t}, w ∈ W → QL w u → R u s t → s ≤ t
+  QL_world_order : ∀ {w u s t}, w ∈ W → (w, u) ∈ QLSet → (u, s, t) ∈ RSet → s ≤ t
   /-- Local reflexivity witness via `Q_L`-access from `W`. -/
-  QL_world_refl : ∀ s, ∃ w ∈ W, ∃ u, QL w u ∧ R u s s
+  QL_world_refl : ∀ s, ∃ w ∈ W, ∃ u, (w, u) ∈ QLSet ∧ (u, s, s) ∈ RSet
 
 namespace WFrame
 
@@ -231,7 +231,7 @@ section InducedLFrame
 variable {S : Type*} [PartialOrder S] [BoundedOrder S] (F : WFrame S)
 
 /-- Image `Q_L(W) = { u | ∃ w ∈ W, Q_L w u }` of the designated world set `W` under `Q_L`. -/
-def qlImage : Set S := { u | ∃ w ∈ F.W, F.QL w u }
+@[expose] def qlImage : Set S := { u | ∃ w ∈ F.W, F.QL w u }
 
 /-- Definitional unfolding of `WFrame.qlImage`. -/
 lemma qlImage_def : F.qlImage = { u | ∃ w ∈ F.W, F.QL w u } := rfl
@@ -246,7 +246,7 @@ lemma isUpperSet_qlImage : IsUpperSet F.qlImage := by
   exact ⟨w, hwW, F.QL_mono_right huu' hwu⟩
 
 /-- Underlying `L`-frame `(F, Q_L(W))` induced by a `W`-frame `F`. -/
-def toLFrame : LFrame S where
+@[expose] def toLFrame : LFrame S where
   toFrame := F.toFrame
   L := F.qlImage
   L_upper := F.isUpperSet_qlImage
@@ -298,7 +298,7 @@ section Validity
 variable {S Pr : Type*} [PartialOrder S] [BoundedOrder S] (M : WModel S Pr)
 
 /-- Underlying `BoundedModel` of a `WModel`. -/
-def toBoundedModel : BoundedModel S Pr :=
+@[expose] def toBoundedModel : BoundedModel S Pr :=
   ⟨M.frame.toBoundedFrame, M.val, M.val_upper, M.val_bot, M.val_top⟩
 
 /-- Definitional unfolding of `WModel.toBoundedModel`. -/
@@ -313,7 +313,7 @@ lemma toBoundedModel_def :
 @[simp, grind =] lemma toBoundedModel_val : M.toBoundedModel.val = M.val := rfl
 
 /-- Underlying `Model` of a `WModel`. -/
-def toModel : Model S Pr := ⟨M.frame.toFrame, M.val, M.val_upper⟩
+@[expose] def toModel : Model S Pr := ⟨M.frame.toFrame, M.val, M.val_upper⟩
 
 /-- Definitional unfolding of `WModel.toModel`. -/
 lemma toModel_def : M.toModel = ⟨M.frame.toFrame, M.val, M.val_upper⟩ := rfl
@@ -328,7 +328,7 @@ lemma toModel_def : M.toModel = ⟨M.frame.toFrame, M.val, M.val_upper⟩ := rfl
 @[simp, grind =] lemma toBoundedModel_toModel : M.toBoundedModel.toModel = M.toModel := rfl
 
 /-- Induced `LModel` of a `WModel` over `Q_L(W)`. -/
-def toLModel : LModel S Pr := ⟨M.frame.toLFrame, M.val, M.val_upper⟩
+@[expose] def toLModel : LModel S Pr := ⟨M.frame.toLFrame, M.val, M.val_upper⟩
 
 /-- Definitional unfolding of `WModel.toLModel`. -/
 lemma toLModel_def : M.toLModel = ⟨M.frame.toLFrame, M.val, M.val_upper⟩ := rfl
@@ -343,7 +343,7 @@ lemma toLModel_def : M.toLModel = ⟨M.frame.toLFrame, M.val, M.val_upper⟩ := 
 @[simp, grind =] lemma toLModel_toModel : M.toLModel.toModel = M.toModel := rfl
 
 /-- Validity of a formula `φ` in a `W`-model `M`: `W ⊆ ⟦φ⟧_M`. -/
-def Valid (φ : Formula Pr) : Prop := M.frame.W ⊆ M.toModel.interp φ
+@[expose] def Valid (φ : Formula Pr) : Prop := M.frame.W ⊆ M.toModel.interp φ
 
 /-- Definitional unfolding of `WModel.Valid`. -/
 lemma valid_def (φ : Formula Pr) : M.Valid φ = (M.frame.W ⊆ M.toModel.interp φ) := rfl
@@ -425,7 +425,7 @@ variable {S : Type*} [PartialOrder S] [BoundedOrder S] (F : WFrame S)
 
 /-- Satisfaction of the C-variant of a modular frame condition `c` in a `W`-frame `F`,
 interpreting `L` via `F.qlImage = Q_L(W)`. -/
-def SatisfiesCond (c : Condition) : Prop :=
+@[expose] def SatisfiesCond (c : Condition) : Prop :=
   F.toFrame.SatisfiesCondWith F.qlImage c
 
 /-- Definitional unfolding of `WFrame.SatisfiesCond`. -/
@@ -437,7 +437,7 @@ lemma satisfiesCond_def (c : Condition) :
     F.SatisfiesCond c ↔ F.toLFrame.SatisfiesCond c := Iff.rfl
 
 /-- Satisfaction of the C-variants of a set `C : Set Condition` of modular frame conditions. -/
-def SatisfiesConds (C : Set Condition) : Prop :=
+@[expose] def SatisfiesConds (C : Set Condition) : Prop :=
   ∀ c ∈ C, F.SatisfiesCond c
 
 /-- Definitional unfolding of `WFrame.SatisfiesConds`. -/

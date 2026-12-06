@@ -12,8 +12,9 @@ module
 -/
 
 public import PaperLib.Probability.Kernel.DensityFilter
-public import PaperLib.Statistics.Bayesian.NormalInverseGamma
 public import Papers.arxiv_2201_10929.TaskDistortion
+
+import PaperLib.Statistics.Bayesian.NormalInverseGamma
 
 /-!
 # Variational Loss Relaxation and Mutual Information Interpretation
@@ -45,18 +46,18 @@ Communication Based on Rate-Distortion Theory* (`arXiv:2201.10929v1`):
 ## Source correspondence
 
 In `main.tex` (`arXiv:2201.10929v1`):
-- Section IV-A (Eqs. (24)–(27), , lines 445–459):
+- Section IV-A (Eqs. (24)–(27), `main.tex:445–459`):
   `quantizer_noise_expectation_zero`, `quantizer_unbiased_integral`, `quantizer_rv_unbiased`,
   `integrable_gaussianMixturePDFReal`, `integral_gaussianMixturePDFReal_eq_one`,
   `gmmBinProb_pos_and_le_one`, `gmmRateLossBase2_eq_sum_neg_logb`, `gmmRateLossBase2_nonneg`.
-- Section IV-B1 (Eqs. (28)–(35), , ,
-  lines 474–515): `rate_le_latentEntropy_of_deterministic_encoder`,
+- Section IV-B1 (Eqs. (28)–(35), `main.tex:474–515`):
+  `rate_le_latentEntropy_of_deterministic_encoder`,
   `neg_expectedLogCondRV_eq_condKL_add_condEntropy_paper`,
   `downstreamMutualInfo_ge_entropy_add_expectedLogCond`, `taskDistortion_le_variational_upper`,
   `toscSrObjective_le_relaxedLoss`, `toscSrObjective_eq_relaxedLoss_of_latent_recovery`,
   `toscSrObjective_eq_relaxedLoss`.
-- Section IV-B2 & Section V-C (Eqs. (36)–(44), , ,
-  , lines 523–609 and 918–932): `gaussianDecoder_negLogLik_eq_pixelDistortion`,
+- Section IV-B2 & Section V-C (Eqs. (36)–(44), `main.tex:523–609`, `918–932`):
+  `gaussianDecoder_negLogLik_eq_pixelDistortion`,
   `gaussianDecoder_negLogLik_eq_expectedPixelDistortion`, `downstream_task_dpi_chain`,
   `mineLowerBound_rv_le_toReal_mutualInfo`, `mine_and_club_bounds`.
 
@@ -80,7 +81,7 @@ namespace Papers.arxiv_2201_10929
 section QuantizerAndRate
 
 /-- Zero expectation of the uniform additive quantization noise $\mathcal{U}(-1/2, 1/2)$
-(Section IV-A, Eq. (24), , line 446). -/
+(Section IV-A, Eq. (24), `main.tex:445–447`). -/
 theorem quantizer_noise_expectation_zero :
     ∫ u in Set.Icc (-1 / 2 : ℝ) (1 / 2 : ℝ), u = 0 := by
   rw [MeasureTheory.integral_Icc_eq_integral_Ioc,
@@ -94,7 +95,7 @@ theorem quantizer_noise_expectation_zero :
 
 /-- Unbiasedness of the uniform-noise proxy quantizer $\bm{z} = \bm{e} + \mathcal{U}(-1/2, 1/2)$:
 integrating $e + u$ against Lebesgue measure on $[-1/2, 1/2]$ recovers $e$ (Section IV-A,
-Eq. (24), ). -/
+Eq. (24), `main.tex:445–447`). -/
 theorem quantizer_unbiased_integral (e : ℝ) :
     ∫ u in Set.Icc (-1 / 2 : ℝ) (1 / 2 : ℝ), (e + u) = e := by
   have hs : IntegrableOn (fun _ : ℝ ↦ e) (Set.Icc (-1 / 2 : ℝ) (1 / 2 : ℝ)) :=
@@ -306,7 +307,7 @@ theorem taskDistortion_le_variational_upper
   linarith
 
 /-- **Headline Section IV-B1 TOSC-SR variational relaxation inequality** (Eqs. (28), (34)–(35),
-, , lines 474–515): for `0 ≤ β` and
+`main.tex:474–515`): for `0 ≤ β` and
 coupled pixel embeddings `embedX : ιX → EuclideanSpace ℝ (Fin d)` and
 `embedXHat : ιXHat → EuclideanSpace ℝ (Fin d)`, combining the deterministic-encoder rate bound
 `I(X; XHat) ≤ H(Z)` with the variational upper bound on `D_T(X, XHat)` bounds the TOSC-SR
@@ -346,7 +347,7 @@ theorem toscSrObjective_le_relaxedLoss
   linarith
 
 /-- **Exact attainment in the Section IV-B1 TOSC-SR variational relaxation** (Eqs. (28), (34)–(35),
-, ) under lossless latent recovery
+`main.tex:474–515`) under lossless latent recovery
 `Z = inv ∘ XHat` (`XHat = dec ∘ Z`, `Z = enc ∘ X`) and exact variational posterior
 `qVar xHat y = condProbRV Y XHat P y xHat`. -/
 theorem toscSrObjective_eq_relaxedLoss_of_latent_recovery
@@ -398,7 +399,7 @@ theorem toscSrObjective_eq_relaxedLoss_of_latent_recovery
   ring
 
 /-- **Exact attainment in the Section IV-B1 TOSC-SR variational relaxation** (Eqs. (28), (34)–(35),
-, ): when `Z = enc ∘ X`, `XHat = dec ∘ Z`
+`main.tex:474–515`): when `Z = enc ∘ X`, `XHat = dec ∘ Z`
 with injective `dec`, and `qVar xHat y = condProbRV Y XHat P y xHat`, the coupled relaxed TOSC-SR
 objective matches the exact TOSC-SR objective up to the data constant `β * (I(X; Y) - H(Y))`. -/
 theorem toscSrObjective_eq_relaxedLoss
@@ -436,7 +437,7 @@ end VariationalRelaxation
 section MutualInfoInterpretation
 
 /-- **Pointwise isotropic Gaussian semantic decoder negative log-likelihood** (Section IV-B2,
-Eq. (39) & repaired Eq. (41), , lines 544–570): on `EuclideanSpace ℝ (Fin D)` with
+Eq. (39) & repaired Eq. (41), `main.tex:544–570`): on `EuclideanSpace ℝ (Fin D)` with
 canonical `TauCeti.Probability.multivariateGaussianPDFReal μ ((σ ^ 2) • 1) x` and `0 < σ`,
 `-\ln \mathcal{N}(\bm{x}; \bm{\mu}, \sigma^2 I_D) = \frac{D}{2}\ln(2\pi\sigma^2) +
 \frac{1}{2\sigma^2} \|\bm{x} - \bm{\mu}\|^2$. -/
@@ -452,8 +453,8 @@ theorem gaussianDecoder_negLogLik_eq_pixelDistortion {D : ℕ}
   ring
 
 /-- **Expected isotropic Gaussian semantic decoder negative log-likelihood and MSE identity**
-(Section IV-B2, Eqs. (38)–(39) & repaired Eq. (41), , ,
-lines 532–570): for `X, XHatVec : Ω → EuclideanSpace ℝ (Fin D)` and `0 < σ`, expected negative
+(Section IV-B2, Eqs. (38)–(39) & repaired Eq. (41), `main.tex:532–570`):
+for `X, XHatVec : Ω → EuclideanSpace ℝ (Fin D)` and `0 < σ`, expected negative
 log-likelihood under `multivariateGaussianPDFReal (XHatVec ω) ((σ ^ 2) • 1) (X ω)` equals
 $\frac{D}{2}\ln(2\pi\sigma^2) + \frac{1}{2\sigma^2} D_R(\bm{X}, \hat{\bm{X}})$. -/
 theorem gaussianDecoder_negLogLik_eq_expectedPixelDistortion {Ω : Type*} [MeasurableSpace Ω]

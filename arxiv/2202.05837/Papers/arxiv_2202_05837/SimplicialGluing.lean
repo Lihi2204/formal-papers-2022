@@ -10,13 +10,13 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2202_05837.JetCalculus
 public import PaperLib.NumericalAnalysis.FiniteElement.CrouzeixRaviart
 public import PaperLib.NumericalAnalysis.FiniteElement.SimplexLattice
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.Topology.Algebra.ContinuousAffineMap
 public import TauCeti.Analysis.Calculus.IteratedFDeriv.DirectionList
 
+import Papers.arxiv_2202_05837.JetCalculus
 import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
@@ -50,6 +50,7 @@ sub-simplex parametrizations `simplexParamMap`, simplicial facet bubble factoriz
 * `Papers.arxiv_2202_05837.IsSimplicialGrid`, `contDiffOn_of_finite_closed_cover`,
   `contDiffOn_of_locallyFinite_closed_cover`,
   `IsSimplicialGrid.contDiffOn_of_face_iteratedFDeriv_eq`, `gluedGridFun`,
+  `IsSimplicialGrid.memLp_of_contDiffOn_of_isBounded`,
   `IsSimplicialGrid.memLp_of_contDiffOn_of_finite`: global $C^m$ gluing and
   $L^p(\Omega)$ membership on conforming simplicial grids.
 * `Papers.arxiv_2202_05837.exists_nonempty_isSimplicialGrid_euclidean_three`: 3D non-vacuity.
@@ -57,15 +58,15 @@ sub-simplex parametrizations `simplexParamMap`, simplicial facet bubble factoriz
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2, Theorem  (`\eqref{B}`) and Theorem : simplicial bubble
+  * Section 2, Theorem 2.1 (bubble identity `(2.7)`) and Theorem 2.2: simplicial bubble
     factorization and global $C^m$ conformity across shared faces.
-  * Section 3, `\eqref{B4}` and 4D $C^m$ conformity theorem.
+  * Section 3, bubble identity `(3.10)` and Theorem 3.2 (4D $C^m$ conformity).
 
 ## Formalization Notes
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05837
 
@@ -80,6 +81,7 @@ section SimplicialTransport
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Explicit continuous affine parametrization `(Fin m' → ℝ) →ᴬ[ℝ] E` of an `m'`-simplex `F`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simplexParamMap {m' : ℕ} (F : Affine.Simplex ℝ E m') : (Fin m' → ℝ) →ᴬ[ℝ] E :=
   let f : (Fin m' → ℝ) →ᵃ[ℝ] E :=
     { toFun := fun y ↦ F.points (Fin.last m') +
@@ -95,7 +97,7 @@ noncomputable def simplexParamMap {m' : ℕ} (F : Affine.Simplex ℝ E m') : (Fi
 
 @[simp, grind =] theorem simplexParamMap_apply {m' : ℕ} (F : Affine.Simplex ℝ E m')
     (y : Fin m' → ℝ) : simplexParamMap F y = F.points (Fin.last m') +
-      ∑ j : Fin m', y j • (F.points (Fin.castSucc j) - F.points (Fin.last m')) := rfl
+      ∑ j : Fin m', y j • (F.points (Fin.castSucc j) - F.points (Fin.last m')) := by rfl
 
 theorem simplexParamMap_injective {m' : ℕ} (F : Affine.Simplex ℝ E m') :
     Function.Injective (simplexParamMap F) := fun y₁ y₂ h ↦ by
@@ -131,6 +133,7 @@ theorem simplexParamMap_mem_closedInterior_iff {m' : ℕ} (F : Affine.Simplex �
 variable [FiniteDimensional ℝ E]
 
 /-- Intrinsic barycentric affine basis of an affine `d`-simplex `T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simplexBaryBasis {d : ℕ} (T : Affine.Simplex ℝ E d)
     (hdim : Module.finrank ℝ E = d) : AffineBasis (Fin (d + 1)) ℝ E :=
   AffineBasis.mk T.points T.independent <|
@@ -138,9 +141,20 @@ noncomputable def simplexBaryBasis {d : ℕ} (T : Affine.Simplex ℝ E d)
       (by rw [Fintype.card_fin, hdim])
 
 /-- The `i`-th intrinsic barycentric coordinate `baryCoord T hdim i : E →ᵃ[ℝ] ℝ` of `T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def baryCoord {d : ℕ} (T : Affine.Simplex ℝ E d)
     (hdim : Module.finrank ℝ E = d) (i : Fin (d + 1)) : E →ᵃ[ℝ] ℝ :=
   (simplexBaryBasis T hdim).coord i
+
+theorem baryCoord_def {d : ℕ} (T : Affine.Simplex ℝ E d)
+    (hdim : Module.finrank ℝ E = d) (i : Fin (d + 1)) :
+    baryCoord T hdim i = (simplexBaryBasis T hdim).coord i := by rfl
+
+theorem baryCoord_affineCombination_of_mem {d : ℕ} (T : Affine.Simplex ℝ E d)
+    (hdim : Module.finrank ℝ E = d) {w : Fin (d + 1) → ℝ}
+    (hw : ∑ i : Fin (d + 1), w i = 1) (i : Fin (d + 1)) :
+    baryCoord T hdim i (Finset.univ.affineCombination ℝ T.points w) = w i :=
+  (simplexBaryBasis T hdim).coord_apply_combination_of_mem (Finset.mem_univ i) hw
 
 theorem affineCombination_baryCoord_eq_self {d : ℕ} (T : Affine.Simplex ℝ E d)
     (hdim : Module.finrank ℝ E = d) (x : E) :
@@ -170,7 +184,7 @@ theorem baryCoord_linear_ne_zero {d : ℕ} [NeZero d] (T : Affine.Simplex ℝ E 
 
 theorem baryCoord_eq_barycentricCoord {d : ℕ}
     (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d) (i : Fin (d + 1)) :
-    baryCoord T finrank_euclideanSpace_fin i = FiniteElement.barycentricCoord T i := rfl
+    baryCoord T finrank_euclideanSpace_fin i = FiniteElement.barycentricCoord T i := by rfl
 
 theorem mem_closedInterior_iff_baryCoord_nonneg {d : ℕ} (T : Affine.Simplex ℝ E d)
     (hdim : Module.finrank ℝ E = d) {x : E} :
@@ -505,6 +519,7 @@ theorem IsSimplicialGrid.contDiffOn_of_face_iteratedFDeriv_eq [FiniteDimensional
   · exact hface t₁ t₂ heq m' hm' I₁ I₂ h₁ h₂ hpts hinter k hk x (hinter ▸ ⟨hx₁, hx₂⟩)
 
 /-- Canonical glued function associated to `p : ι → E → ℝ` on a simplicial grid `T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gluedGridFun {d : ℕ} {ι : Type*} (T : ι → Affine.Simplex ℝ E d)
     (p : ι → E → ℝ) (x : E) : ℝ := by
   classical
@@ -518,23 +533,62 @@ theorem gluedGridFun_eq_of_agree {d : ℕ} {ι : Type*} (T : ι → Affine.Simpl
   have hex : ∃ t' : ι, x ∈ (T t').closedInterior := ⟨t, hx⟩
   simp only [gluedGridFun, dite_eq_left hex]; exact hagree hex.choose t x ⟨hex.choose_spec, hx⟩
 
-/-- Boundedness and $L^p(\Omega)$ membership on finite simplicial grids. -/
-theorem IsSimplicialGrid.exists_bound_of_finite [FiniteDimensional ℝ E] {d : ℕ} {ι : Type*}
-    [Finite ι] {Ω : Set E} {T : ι → Affine.Simplex ℝ E d} (hgrid : IsSimplicialGrid Ω T)
-    (p : ι → E → ℝ) (hp : ∀ t, Continuous (p t)) {f : E → ℝ}
+/-- Boundedness of `Ω` for any finite simplicial grid covering `Ω`. -/
+theorem IsSimplicialGrid.isBounded_of_finite [FiniteDimensional ℝ E] {d : ℕ} {ι : Type*}
+    [Finite ι] {Ω : Set E} {T : ι → Affine.Simplex ℝ E d} (hgrid : IsSimplicialGrid Ω T) :
+    Bornology.IsBounded Ω :=
+  (isCompact_iUnion fun t ↦ isCompact_closedInterior_finiteDim (T t)).isBounded.subset
+    hgrid.subset_iUnion
+
+/-- Uniform bound on `Ω` for piecewise continuous functions on any locally finite simplicial grid
+over a bounded domain `Ω`. -/
+theorem IsSimplicialGrid.exists_bound_of_isBounded [FiniteDimensional ℝ E] {d : ℕ} {ι : Type*}
+    {Ω : Set E} {T : ι → Affine.Simplex ℝ E d} (hgrid : IsSimplicialGrid Ω T)
+    (hΩ : Bornology.IsBounded Ω) (p : ι → E → ℝ) (hp : ∀ t, Continuous (p t)) {f : E → ℝ}
     (hf : ∀ t, ∀ x ∈ (T t).closedInterior ∩ Ω, f x = p t x) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ Ω, ‖f x‖ ≤ C := by
   classical
-  let _ : Fintype ι := Fintype.ofFinite ι
+  have hfin : {t : ι | ((T t).closedInterior ∩ closure Ω).Nonempty}.Finite := by
+    choose U hUx hUfin using hgrid.locallyFinite
+    obtain ⟨c, _, hcU⟩ := hΩ.isCompact_closure.elim_nhds_subcover U fun x _ ↦ hUx x
+    refine (c.finite_toSet.biUnion fun x _ ↦ hUfin x).subset fun t ⟨y, hyT, hyΩ⟩ ↦ ?_
+    obtain ⟨x, hxc, hxU⟩ := Set.mem_iUnion₂.mp (hcU hyΩ)
+    exact Set.mem_biUnion hxc ⟨y, hyT, hxU⟩
+  let s := hfin.toFinset
   have hbdd : ∀ t : ι, ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ (T t).closedInterior, ‖p t x‖ ≤ C := fun t ↦ by
     obtain ⟨C, hC⟩ := (isCompact_closedInterior_finiteDim (T t)).exists_bound_of_continuousOn
       (hp t).continuousOn
     exact ⟨max C 0, le_max_right _ _, fun x hx ↦ (hC x hx).trans (le_max_left _ _)⟩
   choose C hC0 hC using hbdd
-  refine ⟨∑ t : ι, C t, Finset.sum_nonneg fun t _ ↦ hC0 t, fun x hxΩ ↦ ?_⟩
+  refine ⟨∑ t ∈ s, C t, Finset.sum_nonneg fun t _ ↦ hC0 t, fun x hxΩ ↦ ?_⟩
   obtain ⟨t, htx⟩ := Set.mem_iUnion.mp (hgrid.subset_iUnion hxΩ)
+  have hts : t ∈ s := hfin.mem_toFinset.mpr ⟨x, htx, subset_closure hxΩ⟩
   rw [hf t x ⟨htx, hxΩ⟩]
-  exact (hC t x htx).trans (Finset.single_le_sum (fun t' _ ↦ hC0 t') (Finset.mem_univ t))
+  exact (hC t x htx).trans (Finset.single_le_sum (fun t' _ ↦ hC0 t') hts)
+
+/-- Boundedness on finite simplicial grids. -/
+theorem IsSimplicialGrid.exists_bound_of_finite [FiniteDimensional ℝ E] {d : ℕ} {ι : Type*}
+    [Finite ι] {Ω : Set E} {T : ι → Affine.Simplex ℝ E d} (hgrid : IsSimplicialGrid Ω T)
+    (p : ι → E → ℝ) (hp : ∀ t, Continuous (p t)) {f : E → ℝ}
+    (hf : ∀ t, ∀ x ∈ (T t).closedInterior ∩ Ω, f x = p t x) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ Ω, ‖f x‖ ≤ C :=
+  hgrid.exists_bound_of_isBounded hgrid.isBounded_of_finite p hp hf
+
+/-- **$L^p(\Omega)$ membership** (in particular $L^2(\Omega)$ for `p_exp = 2`) on any locally
+finite simplicial grid over a bounded domain `Ω`. -/
+theorem IsSimplicialGrid.memLp_of_contDiffOn_of_isBounded [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [OpensMeasurableSpace E]
+    (μ : Measure E) [IsFiniteMeasureOnCompacts μ] {d : ℕ} {ι : Type*} {Ω : Set E}
+    {T : ι → Affine.Simplex ℝ E d} (hgrid : IsSimplicialGrid Ω T)
+    (hΩ : Bornology.IsBounded Ω) {m : ℕ} (p : ι → E → ℝ)
+    (hp : ∀ t, Continuous (p t)) {f : E → ℝ}
+    (hf : ∀ t, ∀ x ∈ (T t).closedInterior ∩ Ω, f x = p t x)
+    (hcd : ContDiffOn ℝ (m : ℕ∞ω) f Ω) (p_exp : ℝ≥0∞) : MemLp f p_exp (μ.restrict Ω) := by
+  have : Fact (μ Ω < ⊤) := ⟨(measure_mono subset_closure).trans_lt
+    hΩ.isCompact_closure.measure_lt_top⟩
+  obtain ⟨C, _, hC⟩ := hgrid.exists_bound_of_isBounded hΩ p hp hf
+  exact MemLp.of_bound (ContinuousOn.aestronglyMeasurable hcd.continuousOn
+    hgrid.isOpen.measurableSet) C (ae_restrict_of_forall_mem hgrid.isOpen.measurableSet hC)
 
 /-- **$L^p(\Omega)$ membership** (in particular $L^2(\Omega)$ for `p_exp = 2`) on finite grids. -/
 theorem IsSimplicialGrid.memLp_of_contDiffOn_of_finite [FiniteDimensional ℝ E]
@@ -543,12 +597,8 @@ theorem IsSimplicialGrid.memLp_of_contDiffOn_of_finite [FiniteDimensional ℝ E]
     {T : ι → Affine.Simplex ℝ E d} (hgrid : IsSimplicialGrid Ω T) {m : ℕ} (p : ι → E → ℝ)
     (hp : ∀ t, Continuous (p t)) {f : E → ℝ}
     (hf : ∀ t, ∀ x ∈ (T t).closedInterior ∩ Ω, f x = p t x)
-    (hcd : ContDiffOn ℝ (m : ℕ∞ω) f Ω) (p_exp : ℝ≥0∞) : MemLp f p_exp (μ.restrict Ω) := by
-  have : Fact (μ Ω < ⊤) := ⟨(measure_mono hgrid.subset_iUnion).trans_lt
-    (isCompact_iUnion fun t ↦ isCompact_closedInterior_finiteDim (T t)).measure_lt_top⟩
-  obtain ⟨C, _, hC⟩ := hgrid.exists_bound_of_finite p hp hf
-  exact MemLp.of_bound (ContinuousOn.aestronglyMeasurable hcd.continuousOn
-    hgrid.isOpen.measurableSet) C (ae_restrict_of_forall_mem hgrid.isOpen.measurableSet hC)
+    (hcd : ContDiffOn ℝ (m : ℕ∞ω) f Ω) (p_exp : ℝ≥0∞) : MemLp f p_exp (μ.restrict Ω) :=
+  hgrid.memLp_of_contDiffOn_of_isBounded μ hgrid.isBounded_of_finite p hp hf hcd p_exp
 end SimplicialGridAndGluing
 
 /-! ### 6. Non-Vacuity Witness -/
@@ -556,6 +606,7 @@ end SimplicialGridAndGluing
 section Witnesses
 
 /-- Vertices of the 3D tetrahedron witness with apex `(0, 0, s)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessTetPts (s : ℝ) : Fin 4 → EuclideanSpace ℝ (Fin 3)
   | 0 => 0 | 1 => EuclideanSpace.single 0 (1 : ℝ)
   | 2 => EuclideanSpace.single 1 (1 : ℝ) | 3 => EuclideanSpace.single 2 s
@@ -572,9 +623,25 @@ lemma witnessTetIndep {s : ℝ} (hs : s ≠ 0) : AffineIndependent ℝ (witnessT
     exact (mul_eq_zero.mp (by simpa using hj : g 2 * s = 0)).resolve_right hs]
 
 /-- Reflection-symmetric 3D two-tetrahedron family `witnessTet`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessTet (b : Bool) : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3 :=
   if b then ⟨witnessTetPts 1, witnessTetIndep one_ne_zero⟩
   else ⟨witnessTetPts (-1), witnessTetIndep (neg_ne_zero.mpr one_ne_zero)⟩
+
+theorem witnessTet_points_zero (b : Bool) : (witnessTet b).points 0 = 0 := by
+  cases b <;> rfl
+
+theorem witnessTet_points_one (b : Bool) :
+    (witnessTet b).points 1 = EuclideanSpace.single 0 (1 : ℝ) := by
+  cases b <;> rfl
+
+theorem witnessTet_points_two (b : Bool) :
+    (witnessTet b).points 2 = EuclideanSpace.single 1 (1 : ℝ) := by
+  cases b <;> rfl
+
+theorem witnessTet_points_three (b : Bool) :
+    (witnessTet b).points 3 = EuclideanSpace.single 2 (if b then (1 : ℝ) else -1) := by
+  cases b <;> rfl
 
 private lemma witnessTet_points_ne_three {b₁ b₂ : Bool} {j : Fin 4} (hj : j ≠ 3) :
     (witnessTet b₁).points j = (witnessTet b₂).points j := by

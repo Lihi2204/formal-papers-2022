@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Themba Dube, Amartya Goswami, "Ideal
-   spaces: An extension of structure spaces of rings", arXiv:2203.09586,
+   spaces: An extension of structure spaces of rings", arXiv:2203.09586v2,
    https://arxiv.org/abs/2203.09586, DOI: https://doi.org/10.1142/s0219498823502456. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2203_09586.HullKernel
 /-!
 # Structure Spaces, the Meet-Irreducibility Property, and Non-Kuratowski Spectra
 
-Formalization (inside `namespace Papers.«arxiv-2203.09586»`, under standard Lean axioms) of
+Formalization (inside `namespace Papers.arxiv_2203_09586`, under standard Lean axioms) of
 Section 2 (Structure spaces) and the opening examples and topology-coincidence
 remark of Section 3 (Ideal spaces) of *Ideal spaces: An extension
 of structure spaces of rings* by Themba Dube and Amartya Goswami (`arXiv:2203.09586v2`,
@@ -25,7 +25,7 @@ of structure spaces of rings* by Themba Dube and Amartya Goswami (`arXiv:2203.09
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2203.09586»` under `IdealSpace`:
+All declarations reside in `namespace Papers.arxiv_2203_09586` under `IdealSpace`:
 
 - **Meet-irreducibility & Kuratowski closure**: `IdealSpace.SatisfiesMIP`,
   `IdealSpace.satisfiesMIP_def`, `IdealSpace.satisfiesMIP_iff`,
@@ -123,7 +123,7 @@ Two statement discrepancies occur in Section 2 of `hull-kernel.tex`:
    (`isClosedBasis_hull_principalIdeals_primeIdeals`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_09586
 
@@ -148,7 +148,7 @@ def SatisfiesMIP (X : Set (Ideal R)) : Prop :=
 lemma satisfiesMIP_def (X : Set (Ideal R)) :
     SatisfiesMIP X =
       (∀ a ∈ Set.range (kernel (X := X)), ∀ b ∈ Set.range (kernel (X := X)),
-        ∀ s ∈ X, a ⊓ b ≤ s → a ≤ s ∨ b ≤ s) := rfl
+        ∀ s ∈ X, a ⊓ b ≤ s → a ≤ s ∨ b ≤ s) := by rfl
 
 /-- Unfolding characterization of `IdealSpace.SatisfiesMIP`. -/
 @[grind =]
@@ -276,7 +276,7 @@ def hullKernelTopology (X : Set (Ideal R)) (hX : (⊤ : Ideal R) ∉ X) (h : Sat
 lemma hullKernelTopology_def (X : Set (Ideal R)) (hX : (⊤ : Ideal R) ∉ X) (h : SatisfiesMIP X) :
     hullKernelTopology X hX h =
       cechClosureTopology (hullKernel X)
-        ((isKuratowskiClosureOp_hullKernel_iff_satisfiesMIP hX).mpr h).isCechClosureOp := rfl
+        ((isKuratowskiClosureOp_hullKernel_iff_satisfiesMIP hX).mpr h).isCechClosureOp := by rfl
 
 /-- Open sets of `hullKernelTopology X hX h` are those whose complements are fixed by
 `hullKernel X`. -/

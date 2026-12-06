@@ -761,8 +761,8 @@ end ThreeVarStability
 
 section ItoDriftErratum
 
-/-- Drift written in `Gumilev9.tex`, equations (11) (, lines 280–282) and (12)
-(, lines 323–332), placing `σ_i^2 / 2` inside the `γ_i` factor. -/
+/-- Drift written in `Gumilev9.tex`, equations (11) (lines 280–282) and (12)
+(lines 323–332), placing `σ_i^2 / 2` inside the `γ_i` factor. -/
 def printedItoDrift (p : ThreeVarParams) (σ u : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
   threeVarRate p i * u i * (threeVarBracket p u i + (σ i) ^ 2 / 2)
 
@@ -778,7 +778,7 @@ theorem printedItoDrift_apply (p : ThreeVarParams) (σ u : Fin 3 → ℝ) (i : F
       threeVarRate p i * u i * (threeVarBracket p u i + (σ i) ^ 2 / 2) := by rfl
 
 /-- Exact Itô drift obtained by applying Itô's formula to `X_i = exp V_i` in equation (10)
-(, `Gumilev9.tex`, lines 264–269), keeping `σ_i^2 / 2` outside the `γ_i` factor. -/
+(`Gumilev9.tex`, lines 264–269), keeping `σ_i^2 / 2` outside the `γ_i` factor. -/
 def trueItoDrift (p : ThreeVarParams) (σ u : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
   u i * (threeVarRate p i * threeVarBracket p u i + (σ i) ^ 2 / 2)
 

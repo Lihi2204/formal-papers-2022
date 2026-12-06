@@ -593,6 +593,11 @@ theorem truncExtend_mk {A B : Type*}
 
 end TruncSeriesLemmas
 
+attribute [nolint defsWithUnderscore]
+  TruncSeriesRing instCommRingTruncSeriesRing instAlgebraTruncSeriesRing truncRingMk
+  TruncSeriesModule instAddCommGroupTruncSeriesModule instModulePowerSeriesTruncSeriesModule
+  instModuleTruncSeriesRing truncMk truncLiftTri truncLTS truncRep truncExtend
+
 end TruncatedQuotients
 
 end Papers.arxiv_2210_04589

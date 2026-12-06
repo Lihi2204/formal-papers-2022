@@ -13,7 +13,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.Pi
 
 /-!
@@ -41,18 +40,18 @@ multi-dimensional rectangular real tensors.
 
 - `RTensor`, `obsIndices`, `unobsIndices`, `SubtensorIdx`, `latentScale`, `logLatentShift`,
   `IsLLISolution`, `IsLogLLISolution`: `main.tex` Section 3.1
-  (`\label{constraints}` and log-space equivalence).
-- `IsFullySupported`: `main.tex` Section 3.3.1.
+  (Eq. (5) at `main.tex:138–144` and log-space Eq. (6) at `main.tex:148–150`).
+- `IsFullySupported`: `main.tex` Section 3.3.1, Definition 1 (`main.tex:233–236`).
 
 ## Source notes
 
 In `main.tex`, Section 3.1 line 123 sentence 1 and line 272
 accidentally write "`k` non-null" components, whereas line 123 sentence 2 ("A `k`-dimensional
-subtensor ... spans all the `k` null components"), Eq. (132) (`D = 3, k = 1`), Theorem 4
-(`k = D - 1`), Definition 3 (`k = D - 1`), Corollaries 1 & 3 (`D = 3, k = 2`), and Section 5.2
-(`D = 3, k = 2`) consistently treat `k` as the number of free (`none`) modes (the subtensor
-dimension). `SubtensorIdx I k` follows this primary convention of `k` free (`none`) modes and
-`D - k` fixed (`some`) modes.
+subtensor ... spans all the `k` null components"), Eq. (4) (`main.tex:130–135`, `D = 3, k = 1`),
+Theorem 4 (`k = D - 1`), Definition 3 (`k = D - 1`), Corollaries 1 & 3 (`D = 3, k = 2`), and
+Section 5.2 (`D = 3, k = 2`) consistently treat `k` as the number of free (`none`) modes (the
+subtensor dimension). `SubtensorIdx I k` follows this primary convention of `k` free (`none`)
+modes and `D - k` fixed (`some`) modes.
 -/
 
 namespace Papers.arxiv_2206_13355
@@ -162,8 +161,7 @@ def memSubtensor {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
 
 theorem memSubtensor_def {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
     (i : (d : Fin D) → Fin (I d)) (p : SubtensorIdx I k) :
-    memSubtensor i p = ∀ d v, p.coords d = some v → i d = v := by
-  rfl
+    memSubtensor i p = ∀ d v, p.coords d = some v → i d = v := by rfl
 
 @[simp]
 theorem memSubtensor_iff {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
@@ -180,8 +178,7 @@ noncomputable def subtensorObsIndices {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
 theorem subtensorObsIndices_def {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
     (A : RTensor I) (p : SubtensorIdx I k) :
     subtensorObsIndices A p =
-      by classical exact (obsIndices A).filter fun i ↦ memSubtensor i p := by
-  rfl
+      by classical exact (obsIndices A).filter fun i ↦ memSubtensor i p := by rfl
 
 @[simp]
 theorem mem_subtensorObsIndices {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
@@ -216,14 +213,12 @@ noncomputable def latentScale {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
 
 theorem latentScale_def {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
     (Z : SubtensorIdx I k → ℝ) (A : RTensor I) :
-    latentScale Z A = fun i ↦ (∏ p ∈ containingSubtensors k i, Z p) * A i := by
-  rfl
+    latentScale Z A = fun i ↦ (∏ p ∈ containingSubtensors k i, Z p) * A i := by rfl
 
 @[simp]
 theorem latentScale_apply {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
     (Z : SubtensorIdx I k → ℝ) (A : RTensor I) (i : (d : Fin D) → Fin (I d)) :
-    latentScale Z A i = (∏ p ∈ containingSubtensors k i, Z p) * A i := by
-  rfl
+    latentScale Z A i = (∏ p ∈ containingSubtensors k i, Z p) * A i := by rfl
 
 @[simp]
 theorem latentScale_one {D : ℕ} {I : Fin D → ℕ} {k : ℕ} (A : RTensor I) :
@@ -281,8 +276,7 @@ theorem subtensorObsIndices_latentScale {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
     {Z : SubtensorIdx I k → ℝ} (hZ : ∀ p, Z p ≠ 0)
     (A : RTensor I) (q : SubtensorIdx I k) :
     subtensorObsIndices (latentScale Z A) q = subtensorObsIndices A q := by
-  ext i
-  simp [obsIndices_latentScale hZ]
+  rw [subtensorObsIndices_def _ q, subtensorObsIndices_def A q, obsIndices_latentScale hZ]
 
 /-- The additive log-space latent shift `a[i] + ∑_{p : i ∈ A[p]} z[p]`. -/
 noncomputable def logLatentShift {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
@@ -291,14 +285,12 @@ noncomputable def logLatentShift {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
 
 theorem logLatentShift_def {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
     (z : SubtensorIdx I k → ℝ) (a : RTensor I) :
-    logLatentShift z a = fun i ↦ a i + ∑ p ∈ containingSubtensors k i, z p := by
-  rfl
+    logLatentShift z a = fun i ↦ a i + ∑ p ∈ containingSubtensors k i, z p := by rfl
 
 @[simp]
 theorem logLatentShift_apply {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
     (z : SubtensorIdx I k → ℝ) (a : RTensor I) (i : (d : Fin D) → Fin (I d)) :
-    logLatentShift z a i = a i + ∑ p ∈ containingSubtensors k i, z p := by
-  rfl
+    logLatentShift z a i = a i + ∑ p ∈ containingSubtensors k i, z p := by rfl
 
 theorem exp_logLatentShift_eq_latentScale {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
     {A : RTensor I} (hA : IsPosOnObs A) (z : SubtensorIdx I k → ℝ)
@@ -306,7 +298,7 @@ theorem exp_logLatentShift_eq_latentScale {D : ℕ} {I : Fin D → ℕ} {k : ℕ
     Real.exp (logLatentShift z (fun j ↦ Real.log (A j)) i) =
       latentScale (fun p ↦ Real.exp (z p)) A i := by
   have hpos : 0 < A i := hA i (mem_obsIndices.mp hi)
-  rw [logLatentShift_apply, Real.exp_add, Real.exp_log hpos, Real.exp_sum,
+  rw [logLatentShift_apply z, Real.exp_add, Real.exp_log hpos, Real.exp_sum,
     latentScale_apply, mul_comm]
 
 /-- A pair `(A', Z)` solves the Learning Latent Invariance (LLI) constraint system for `(A, k)`
@@ -321,8 +313,7 @@ theorem isLLISolution_def {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ
     (A' : RTensor I) (Z : SubtensorIdx I k → ℝ) :
     IsLLISolution A k A' Z =
       (A' = latentScale Z A ∧ (∀ p, 0 < Z p) ∧
-        ∀ p : SubtensorIdx I k, ∏ i ∈ subtensorObsIndices A p, A' i = 1) := by
-  rfl
+        ∀ p : SubtensorIdx I k, ∏ i ∈ subtensorObsIndices A p, A' i = 1) := by rfl
 
 theorem isLLISolution_iff {D : ℕ} {I : Fin D → ℕ} {A : RTensor I} {k : ℕ}
     {A' : RTensor I} {Z : SubtensorIdx I k → ℝ} :
@@ -372,8 +363,7 @@ theorem isLogLLISolution_def {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : 
     (a' : RTensor I) (z : SubtensorIdx I k → ℝ) :
     IsLogLLISolution A k a' z =
       ((∀ i ∈ obsIndices A, a' i = logLatentShift z (fun j ↦ Real.log (A j)) i) ∧
-        ∀ p : SubtensorIdx I k, ∑ i ∈ subtensorObsIndices A p, a' i = 0) := by
-  rfl
+        ∀ p : SubtensorIdx I k, ∑ i ∈ subtensorObsIndices A p, a' i = 0) := by rfl
 
 theorem isLogLLISolution_iff {D : ℕ} {I : Fin D → ℕ} {A : RTensor I} {k : ℕ}
     {a' : RTensor I} {z : SubtensorIdx I k → ℝ} :
@@ -437,8 +427,7 @@ def IsKernelScaling {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ)
 theorem isKernelScaling_def {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ)
     (T : SubtensorIdx I k → ℝ) :
     IsKernelScaling A k T =
-      ((∀ p, 0 < T p) ∧ ∀ i ∈ obsIndices A, ∏ p ∈ containingSubtensors k i, T p = 1) := by
-  rfl
+      ((∀ p, 0 < T p) ∧ ∀ i ∈ obsIndices A, ∏ p ∈ containingSubtensors k i, T p = 1) := by rfl
 
 theorem isKernelScaling_iff {D : ℕ} {I : Fin D → ℕ} {A : RTensor I} {k : ℕ}
     {T : SubtensorIdx I k → ℝ} :

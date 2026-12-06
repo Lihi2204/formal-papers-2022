@@ -1118,6 +1118,11 @@ theorem hexGraph_isEdgeTransitive : ProbabilityTheory.hexGraph.IsEdgeTransitive 
 
 end PlanarLatticeEdgeTransitivity
 
+attribute [nolint defsWithUnderscore]
+  freeEffectiveResistance freeRelativeResistance freeNodeCurvature freeLinkCurvature
+  hexGraphNeighbors instFintypeHexGraphNeighborSet hexGraphTranslateIso hexGraphNegIso
+  hexGraphRot120Iso
+
 end Papers.arxiv_2201_06385
 
 end

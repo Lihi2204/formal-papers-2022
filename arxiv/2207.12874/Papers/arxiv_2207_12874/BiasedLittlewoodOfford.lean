@@ -18,7 +18,7 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 # Biased Littlewood–Offord Anti-Concentration
 
 This module formalizes the biased Bernoulli product cube `biasedBoolCubeMeasure` and the
-biased Littlewood–Offord anti-concentration theorem (`\ref{problitoff}`) from Section 2.3
+biased Littlewood–Offord anti-concentration theorem (Theorem 2.9) from Section 2.3
 ("Probabilistic tools") of Eoin Long and Laurențiu Ploscaru
 (`main.tex`, `arXiv:2207.12874v2`).
 
@@ -37,7 +37,7 @@ biased Littlewood–Offord anti-concentration theorem (`\ref{problitoff}`) from 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2207.12874v2`), Section 2.3,
-Theorem `\ref{problitoff}` (lines 329–331).
+Theorem 2.9 (lines 329–331).
 
 ## Formalization notes
 
@@ -197,7 +197,7 @@ theorem hasLaw_of_iIndepFun_bool {Ω ι : Type*} [MeasurableSpace Ω] [Fintype �
 
 end BiasedBoolCube
 
-/-! ### 2. Biased Littlewood–Offord Theorem (`\ref{problitoff}`) -/
+/-! ### 2. Biased Littlewood–Offord Theorem (Theorem 2.9) -/
 
 section BiasedLittlewoodOfford
 

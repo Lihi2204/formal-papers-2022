@@ -13,12 +13,14 @@ module
 public import PaperLib.Algebra.GeneralisedGaussKuzmin.Equidistribution
 public import PaperLib.Algebra.GeneralisedGaussKuzmin.KhinchinLaw
 public import PaperLib.NumberTheory.DiophantineApproximation.BadlyApproximable
-public import PaperLib.NumberTheory.DiophantineApproximation.Roth
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
+import PaperLib.NumberTheory.DiophantineApproximation.Roth
+import Papers.arxiv_2208_14359.LevyBound
 import Mathlib.NumberTheory.Height.NumberField
+import Mathlib.NumberTheory.Transcendental.Liouville.Basic
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 import Mathlib.RingTheory.Polynomial.Eisenstein.Basic
 import TauCeti.InformationTheory.KullbackLeibler.Basic
@@ -28,17 +30,17 @@ import TauCeti.InformationTheory.KullbackLeibler.Basic
 
 This module formalizes Sections 3 and 4 of Sibbertsen, Lampert, Müller, and Taktikos,
 *"Do algebraic numbers follow Khinchin's Law?"* (`arXiv:2208.14359v1`), in Lean with standard
-axioms:
+Lean axioms:
 
 1. **Standard Gauss–Kuzmin distribution**: builds on `GenContFract.gaussKuzminProb` and
    `GenContFract.gaussKuzminPMF` (`-log_2 (1 - 1 / (k + 1) ^ 2)` for `k ≥ 1`, `0` at `k = 0`),
    establishing unbounded support, Borel `Measure ℕ` packaging (`gaussKuzminMeasure`), and
-   asymptotic digit and Lévy CDF convergence derived from `GenContFract`.
+   asymptotic digit and Lévy `0.7 ^ n` CDF convergence derived from `GenContFract`.
 2. **Diophantine bounds and finite-part partial quotients**: Liouville's rational approximation
-   lower bound for real algebraic numbers of degree `d > 2` (derived from
-   `IsAlgebraic.inv_le_norm_ratCast_sub`), the resulting explicit upper bound on continued-fraction
-   partial quotients over finite prefixes, Roth's sharper `q ^ ε` partial-quotient growth bound,
-   and an explicit verification for `∛2` (`(2 : ℝ) ^ ((1 : ℝ) / 3)`).
+   lower bound for irrational real algebraic numbers of degree `d ≥ 2` (derived from
+   Mathlib's `Liouville.exists_pos_real_of_irrational_root`), the resulting explicit upper bound on
+   continued-fraction partial quotients over finite prefixes, Roth's sharper `q ^ ε`
+   partial-quotient growth bound, and an explicit verification for `∛2` (`(2 : ℝ) ^ ((1 : ℝ) / 3)`).
 3. **Truncated Gauss–Kuzmin distribution**: `truncGaussKuzminProb maxn k`, exact normalization on
    `{1, ..., maxn}`, `PMF ℕ` packaging, strict dominance over `GenContFract.gaussKuzminProb` on
    `{1, ..., maxn}`, and both pointwise and exact `L¹` / total-variation convergence to
@@ -209,39 +211,36 @@ theorem abs_volume_gaussDigit_iterate_sub_gaussKuzminProb_le (n : ℕ) {k : ℕ}
   exact GenContFract.abs_volume_gaussDigit_iterate_sub_le n hk
 
 /-- Quantitative Gauss–Kuzmin–Lévy CDF convergence for the Gauss map iterates in base-2
-logarithm form `Real.logb 2 (1 + s)`. -/
+logarithm form `Real.logb 2 (1 + s)` with Lévy's explicit geometric contraction base `0.7`. -/
 theorem abs_volume_preimage_iterate_gaussMap_Iic_sub_logb_le (n : ℕ) {s : ℝ}
     (hs : s ∈ Icc (0 : ℝ) 1) :
     |(volume.restrict (Icc 0 1)).real ((GenContFract.gaussMap : ℝ → ℝ)^[n] ⁻¹' Iic s) -
         Real.logb 2 (1 + s)| ≤
-      (23 / 24 : ℝ) ^ n * Real.log (1 + s) := by
-  rw [Real.logb]
-  exact GenContFract.abs_volume_preimage_iterate_gaussMap_Iic_sub_gaussCDF_le n hs
+      (0.7 : ℝ) ^ n * (2 * Real.log 2 * Real.log (1 + s)) :=
+  levy_gaussMap_Iic_sub_logb_le n hs
 
-/-- Uniform geometric Gauss–Kuzmin–Lévy CDF error bound: there exist `C > 0` and `θ ∈ [0, 1)`
-such that `|(volume.restrict [0, 1]).real (gaussMap^[n] ⁻¹' (-∞, s]) - log_2 (1 + s)| ≤ C * θ ^ n`
+/-- Uniform geometric Gauss–Kuzmin–Lévy CDF error bound with Lévy's explicit base `0.7`:
+there exists `C > 0` such that
+`|(volume.restrict [0, 1]).real (gaussMap^[n] ⁻¹' (-∞, s]) - log_2 (1 + s)| ≤ C * 0.7 ^ n`
 for all `n : ℕ` and `s ∈ [0, 1]`. -/
 theorem exists_levy_bound_gaussMap_Iic :
-    ∃ C > (0 : ℝ), ∃ θ ∈ Ico (0 : ℝ) 1, ∀ (n : ℕ) {s : ℝ}, s ∈ Icc (0 : ℝ) 1 →
+    ∃ C > (0 : ℝ), ∀ (n : ℕ) {s : ℝ}, s ∈ Icc (0 : ℝ) 1 →
       |(volume.restrict (Icc 0 1)).real ((GenContFract.gaussMap : ℝ → ℝ)^[n] ⁻¹' Iic s) -
           Real.logb 2 (1 + s)| ≤
-        C * θ ^ n := by
-  refine ⟨Real.log 2, Real.log_pos one_lt_two, 23 / 24, ⟨by norm_num, by norm_num⟩,
+        C * (0.7 : ℝ) ^ n := by
+  refine ⟨2 * (Real.log 2) ^ 2, mul_pos two_pos (sq_pos_of_pos (Real.log_pos one_lt_two)),
     fun n s hs ↦ ?_⟩
-  have h1 :
-      |(volume.restrict (Icc 0 1)).real ((GenContFract.gaussMap : ℝ → ℝ)^[n] ⁻¹' Iic s) -
-          Real.logb 2 (1 + s)| ≤
-        (23 / 24 : ℝ) ^ n * Real.log (1 + s) :=
-    abs_volume_preimage_iterate_gaussMap_Iic_sub_logb_le n hs
+  have h1 := abs_volume_preimage_iterate_gaussMap_Iic_sub_logb_le n hs
   have hlog : Real.log (1 + s) ≤ Real.log 2 :=
     Real.log_le_log (by linarith [hs.1]) (by linarith [hs.2])
-  have hpow : (0 : ℝ) ≤ (23 / 24 : ℝ) ^ n := by positivity
+  have hpow : (0 : ℝ) ≤ (0.7 : ℝ) ^ n := by positivity
   calc
     |(volume.restrict (Icc 0 1)).real ((GenContFract.gaussMap : ℝ → ℝ)^[n] ⁻¹' Iic s) -
         Real.logb 2 (1 + s)|
-        ≤ (23 / 24 : ℝ) ^ n * Real.log (1 + s) := h1
-    _ ≤ (23 / 24 : ℝ) ^ n * Real.log 2 := mul_le_mul_of_nonneg_left hlog hpow
-    _ = Real.log 2 * (23 / 24 : ℝ) ^ n := mul_comm _ _
+        ≤ (0.7 : ℝ) ^ n * (2 * Real.log 2 * Real.log (1 + s)) := h1
+    _ ≤ (0.7 : ℝ) ^ n * (2 * Real.log 2 * Real.log 2) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hlog (by positivity)) hpow
+    _ = 2 * (Real.log 2) ^ 2 * (0.7 : ℝ) ^ n := by ring
 
 /-- Pointwise Gauss–Kuzmin–Lévy CDF convergence to `Real.logb 2 (1 + s)` on `s ∈ [0, 1]`. -/
 theorem tendsto_volume_preimage_iterate_gaussMap_Iic_logb {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
@@ -249,10 +248,11 @@ theorem tendsto_volume_preimage_iterate_gaussMap_Iic_logb {s : ℝ} (hs : s ∈ 
       (fun n ↦ (volume.restrict (Icc 0 1)).real
         ((GenContFract.gaussMap : ℝ → ℝ)^[n] ⁻¹' Iic s))
       atTop (𝓝 (Real.logb 2 (1 + s))) := by
-  have hlim : Tendsto (fun n : ℕ ↦ (23 / 24 : ℝ) ^ n * Real.log (1 + s)) atTop (𝓝 0) := by
+  have hlim :
+      Tendsto (fun n : ℕ ↦ (0.7 : ℝ) ^ n * (2 * Real.log 2 * Real.log (1 + s))) atTop (𝓝 0) := by
     simpa only [zero_mul] using
       (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).mul
-        (tendsto_const_nhds (x := Real.log (1 + s)))
+        (tendsto_const_nhds (x := 2 * Real.log 2 * Real.log (1 + s)))
   rw [Metric.tendsto_atTop]
   intro ε hε
   obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hlim ε hε
@@ -260,8 +260,9 @@ theorem tendsto_volume_preimage_iterate_gaussMap_Iic_logb {s : ℝ} (hs : s ∈ 
   rw [Real.dist_eq]
   have hbd := abs_volume_preimage_iterate_gaussMap_Iic_sub_logb_le n hs
   have hN' := hN n hn
+  have hlog2_nn : 0 ≤ Real.log 2 := (Real.log_pos one_lt_two).le
   rw [Real.dist_0_eq_abs, abs_of_nonneg (mul_nonneg (by positivity)
-    (Real.log_nonneg (by linarith [hs.1])))] at hN'
+    (mul_nonneg (mul_nonneg two_pos.le hlog2_nn) (Real.log_nonneg (by linarith [hs.1]))))] at hN'
   exact hbd.trans_lt hN'
 
 end GaussKuzmin
@@ -270,50 +271,97 @@ end GaussKuzmin
 
 section DiophantineAndPartialQuotients
 
-private lemma irrational_of_two_lt_natDegree_minpoly {a : ℝ}
-    (hdeg : 2 < (minpoly ℚ a).natDegree) : Irrational a := by
+private lemma irrational_of_two_le_natDegree_minpoly {a : ℝ}
+    (hdeg : 2 ≤ (minpoly ℚ a).natDegree) : Irrational a := by
   rintro ⟨r, rfl⟩
   have h1 : (minpoly ℚ (r : ℝ)).natDegree = 1 :=
     minpoly.natDegree_eq_one_iff.mpr ⟨r, eq_ratCast (algebraMap ℚ ℝ) r⟩
   omega
 
-/-- **Liouville's theorem for real algebraic numbers of degree `> 2`**: if `a : ℝ` is algebraic
-over `ℚ` and `2 < (minpoly ℚ a).natDegree`, then there exists a constant `C > 0` such that
-`C / (q : ℝ) ^ (minpoly ℚ a).natDegree < |a - (p : ℝ) / (q : ℝ)|` for all `p : ℤ` and `q : ℕ`
-with `1 ≤ q`. Derived from `IsAlgebraic.inv_le_norm_ratCast_sub`. -/
+/-- **Liouville's theorem for irrational real algebraic numbers (`degree ≥ 2`)**: if `a : ℝ` is
+algebraic over `ℚ` and `2 ≤ (minpoly ℚ a).natDegree`, then there exists a constant `C > 0` such
+that `C / (q : ℝ) ^ (minpoly ℚ a).natDegree < |a - (p : ℝ) / (q : ℝ)|` for all `p : ℤ` and `q : ℕ`
+with `1 ≤ q`. Proved directly via Mathlib's elementary
+`Liouville.exists_pos_real_of_irrational_root`. -/
 theorem liouville_algebraic_gt_div_pow {a : ℝ} (ha : IsAlgebraic ℚ a)
-    (hdeg : 2 < (minpoly ℚ a).natDegree) :
+    (hdeg : 2 ≤ (minpoly ℚ a).natDegree) :
     ∃ C > (0 : ℝ), ∀ (p : ℤ) (q : ℕ), 1 ≤ q →
       C / (q : ℝ) ^ (minpoly ℚ a).natDegree < |a - (p : ℝ) / (q : ℝ)| := by
-  have hirr : Irrational a := irrational_of_two_lt_natDegree_minpoly hdeg
-  set d : ℕ := (minpoly ℚ a).natDegree
-  have hε : (0 : ℝ) < (d : ℝ) - 2 := by
-    have hd : (2 : ℝ) < (d : ℝ) := by exact_mod_cast hdeg
-    linarith
-  obtain ⟨c, hc, hroth⟩ := ha.exists_pos_mul_rpow_neg_le_abs_sub_div hirr hε
-  refine ⟨c / 2, half_pos hc, fun p q hq ↦ ?_⟩
+  have hirr : Irrational a := irrational_of_two_le_natDegree_minpoly hdeg
+  let P : Polynomial ℚ := minpoly ℚ a
+  have hP_ne : P ≠ 0 := minpoly.ne_zero ha.isIntegral
+  have hP_root : Polynomial.aeval a P = 0 := minpoly.aeval ℚ a
+  let D : ℕ := ∏ i ∈ P.support, (P.coeff i).den
+  have hD_pos : 0 < D := Finset.prod_pos fun i _ ↦ (P.coeff i).den_pos
+  have hD_ne : (D : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hD_pos.ne'
+  let f : Polynomial ℤ :=
+    ∑ i ∈ P.support, Polynomial.monomial i ((P.coeff i).num * ((D / (P.coeff i).den : ℕ) : ℤ))
+  have hf_coeff : ∀ i : ℕ, ((f.coeff i : ℤ) : ℚ) = (D : ℚ) * P.coeff i := by
+    intro i
+    simp only [f, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply]
+    by_cases hi : i ∈ P.support
+    · rw [Finset.sum_eq_single i (fun j _ hji ↦ ite_eq_right hji) (fun hi' ↦ absurd hi hi'),
+        ite_eq_left rfl]
+      have hdvd : (P.coeff i).den ∣ D := Finset.dvd_prod_of_mem _ hi
+      have hden_ne : ((P.coeff i).den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (P.coeff i).den_pos.ne'
+      rw [Int.cast_mul, Int.cast_natCast, Nat.cast_div hdvd hden_ne, ← Rat.mul_den_eq_num]
+      field_simp [hden_ne]
+    · rw [Finset.sum_eq_zero fun j hj ↦ ite_eq_right (fun (hji : j = i) ↦ hi (hji ▸ hj))]
+      have hP0 : P.coeff i = 0 := Polynomial.notMem_support_iff.mp hi
+      simp [hP0]
+  have hf_map : f.map (algebraMap ℤ ℚ) = Polynomial.C (D : ℚ) * P := by
+    ext i
+    simp [Polynomial.coeff_map, hf_coeff i]
+  have hf0 : f ≠ 0 := by
+    intro hf0
+    have hmul : Polynomial.C (D : ℚ) * P = 0 := by rw [← hf_map, hf0, Polynomial.map_zero]
+    rcases mul_eq_zero.mp hmul with hC0 | hP0
+    · exact hD_ne (Polynomial.C_eq_zero.mp hC0)
+    · exact hP_ne hP0
+  have hf_deg : f.natDegree = P.natDegree := by
+    rw [← Polynomial.natDegree_map_eq_of_injective (algebraMap ℤ ℚ).injective_int f,
+      hf_map, Polynomial.natDegree_C_mul hD_ne]
+  have hf_root : Polynomial.eval a (Polynomial.map (algebraMap ℤ ℝ) f) = 0 := by
+    have hcomp : algebraMap ℤ ℝ = (algebraMap ℚ ℝ).comp (algebraMap ℤ ℚ) := by ext; simp
+    rw [hcomp, ← Polynomial.map_map, hf_map, Polynomial.map_mul, Polynomial.map_C,
+      Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_map]
+    change (algebraMap ℚ ℝ (D : ℚ)) * Polynomial.aeval a P = 0
+    rw [hP_root, mul_zero]
+  obtain ⟨A, hA, hliouv⟩ := Liouville.exists_pos_real_of_irrational_root hirr hf0 hf_root
+  refine ⟨1 / (2 * A), by positivity, fun p q hq ↦ ?_⟩
   have hq_pos : (0 : ℝ) < q := Nat.cast_pos.mpr hq
-  have hlow := hroth p q hq
-  have hpow : (q : ℝ) ^ (-(2 + ((d : ℝ) - 2))) = ((q : ℝ) ^ d)⁻¹ := by
-    have h2 : -(2 + ((d : ℝ) - 2)) = -((d : ℕ) : ℝ) := by ring
-    rw [h2, Real.rpow_neg hq_pos.le, Real.rpow_natCast]
-  rw [hpow, ← div_eq_mul_inv] at hlow
-  have hlt : (c / 2) / (q : ℝ) ^ d < c / (q : ℝ) ^ d :=
-    div_lt_div_of_pos_right (half_lt_self hc) (pow_pos hq_pos d)
+  have h1 := hliouv p (q - 1)
+  have hq_eq : ((q - 1 : ℕ) : ℝ) + 1 = (q : ℝ) := by
+    have : (q - 1) + 1 = q := Nat.sub_add_cancel hq
+    exact_mod_cast this
+  rw [hq_eq, hf_deg] at h1
+  have hlow : (1 / A) / (q : ℝ) ^ P.natDegree ≤ |a - (p : ℝ) / (q : ℝ)| := by
+    rw [div_le_iff₀ (pow_pos hq_pos _)]
+    have h1' : 1 ≤ ((q : ℝ) ^ P.natDegree * |a - (p : ℝ) / (q : ℝ)|) * A := by linarith
+    calc
+      1 / A = 1 * A⁻¹ := by rw [one_div, one_mul]
+      _ ≤ ((q : ℝ) ^ P.natDegree * |a - (p : ℝ) / (q : ℝ)|) * A * A⁻¹ :=
+          mul_le_mul_of_nonneg_right h1' (inv_nonneg.mpr hA.le)
+      _ = |a - (p : ℝ) / (q : ℝ)| * (q : ℝ) ^ P.natDegree := by
+          field_simp [hA.ne']
+  have hlt : (1 / (2 * A)) / (q : ℝ) ^ P.natDegree < (1 / A) / (q : ℝ) ^ P.natDegree := by
+    refine div_lt_div_of_pos_right ?_ (pow_pos hq_pos _)
+    rw [one_div_lt_one_div (by positivity) hA]
+    linarith
   exact hlt.trans_le hlow
 
 /-- **Liouville upper bound on continued-fraction partial quotients**: if `a : ℝ` is algebraic
-over `ℚ` of degree `d = (minpoly ℚ a).natDegree > 2` and `C > 0` satisfies the Liouville lower
+over `ℚ` of degree `d = (minpoly ℚ a).natDegree ≥ 2` and `C > 0` satisfies the Liouville lower
 bound `C / q ^ d < |a - p / q|` for all `p : ℤ`, `q ≥ 1`, then for every `k : ℕ`,
 `(a.partialQuotient k : ℝ) < (1 / C) * ((a.convergent k).den : ℝ) ^ (d - 2)`. -/
-theorem partialQuotient_lt_of_liouville {a : ℝ} (hdeg : 2 < (minpoly ℚ a).natDegree)
+theorem partialQuotient_lt_of_liouville {a : ℝ} (hdeg : 2 ≤ (minpoly ℚ a).natDegree)
     {C : ℝ} (hC : 0 < C)
     (hliouv : ∀ (p : ℤ) (q : ℕ), 1 ≤ q →
       C / (q : ℝ) ^ (minpoly ℚ a).natDegree < |a - (p : ℝ) / (q : ℝ)|)
     (k : ℕ) :
     (a.partialQuotient k : ℝ) <
       (1 / C) * ((a.convergent k).den : ℝ) ^ ((minpoly ℚ a).natDegree - 2) := by
-  have hirr : Irrational a := irrational_of_two_lt_natDegree_minpoly hdeg
+  have hirr : Irrational a := irrational_of_two_le_natDegree_minpoly hdeg
   set d := (minpoly ℚ a).natDegree
   set q := (a.convergent k).den
   set p := (a.convergent k).num
@@ -341,10 +389,10 @@ theorem partialQuotient_lt_of_liouville {a : ℝ} (hdeg : 2 < (minpoly ℚ a).na
     _ = (1 / C) * (q : ℝ) ^ (d - 2) := by ring
 
 /-- **Finite-part boundedness of continued-fraction partial quotients via Liouville's theorem**:
-for any algebraic real number `a` of degree `d > 2`, any finite prefix `k ≤ N` of its partial
+for any algebraic real number `a` of degree `d ≥ 2`, any finite prefix `k ≤ N` of its partial
 quotients is bounded in terms of the Liouville constant `C` and `(a.convergent N).den`. -/
 theorem partialQuotient_lt_on_prefix_of_liouville {a : ℝ} (ha : IsAlgebraic ℚ a)
-    (hdeg : 2 < (minpoly ℚ a).natDegree) (N : ℕ) :
+    (hdeg : 2 ≤ (minpoly ℚ a).natDegree) (N : ℕ) :
     ∃ C > (0 : ℝ), ∀ k ≤ N,
       (a.partialQuotient k : ℝ) <
         (1 / C) * ((a.convergent N).den : ℝ) ^ ((minpoly ℚ a).natDegree - 2) := by
@@ -445,7 +493,7 @@ theorem natDegree_minpoly_cubeRootTwo :
   rw [hmin, ← map_ofNat (Polynomial.C : ℚ →+* Polynomial ℚ) 2, Polynomial.natDegree_X_pow_sub_C]
 
 private lemma irrational_cubeRootTwo : Irrational ((2 : ℝ) ^ ((1 : ℝ) / 3)) :=
-  irrational_of_two_lt_natDegree_minpoly (by rw [natDegree_minpoly_cubeRootTwo]; norm_num)
+  irrational_of_two_le_natDegree_minpoly (by rw [natDegree_minpoly_cubeRootTwo]; norm_num)
 
 end DiophantineAndPartialQuotients
 

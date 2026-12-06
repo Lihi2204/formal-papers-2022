@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 # Counterexamples to Three Statement Discrepancies in Li and Su (`arXiv:2202.09804`)
 
 This module constructs explicit, verified counterexamples on canonical carriers demonstrating that
-three literal statements in Section III (`\label{convergence}`) and the Appendix (`\label{gra}`) of
+three literal statements in Section III and the Appendix (Lemma 4) of
 `work8.tex` are false without repair:
 
 1. **`errata_min_smooth_counterexample`**: Defining the aggregate smoothness parameter as
@@ -30,10 +30,10 @@ three literal statements in Section III (`\label{convergence}`) and the Appendix
    sizes satisfying all conditions of Theorem 1 while CTA-UGT diverges geometrically.
 2. **`errata_min_contract_counterexample`**: Defining the centralized gradient contraction factor
    as $\eta = \min\{|1 - \alpha \mu|, |1 - \alpha \bar{l}|\}$ instead of
-   $\max\{|1 - \alpha \mu|, |1 - \alpha \bar{l}|\}$ falsifies Lemma 4 (`\label{gra}`).
+   $\max\{|1 - \alpha \mu|, |1 - \alpha \bar{l}|\}$ falsifies Lemma 4.
 3. **`errata_primitive_doublyStochastic_unit_singular_counterexample`**: A non-symmetric primitive
    doubly stochastic matrix $W$ can satisfy $\|W - \frac{1}{n}\mathbf{1}\mathbf{1}^\top\| = 1
-   \notin (0, 1)$, contrary to the claim following Assumption 1 (`\label{W}`).
+   \notin (0, 1)$, contrary to the claim following Assumption 1.
 
 ## Main declarations
 
@@ -44,13 +44,14 @@ three literal statements in Section III (`\label{convergence}`) and the Appendix
 ## Source correspondence
 
 * `work8.tex` (`arXiv:2202.09804`):
-  - Section III (`\label{convergence}`), line 923 ($l = \min_{i \in \mathcal{V}} l_i$):
+  - Section III, line 923 ($l = \min_{i \in \mathcal{V}} l_i$):
     `errata_min_smooth_counterexample`.
-  - Section III (`\label{convergence}`), line 923 and Appendix (`\label{gra}`), line 1057
+  - Section III, line 923 and Appendix (Lemma 4), line 1057
     ($\eta = \min\{|1 - \alpha \mu|, |1 - \alpha \bar{l}|\}$):
     `errata_min_contract_counterexample`.
-  - Section III (`\label{W}`), lines 908--910 ($\|W_r - \frac{1}{n}\mathbf{1}\mathbf{1}^\top\|
-    \in (0, 1)$): `errata_primitive_doublyStochastic_unit_singular_counterexample`.
+  - Section III (following Assumption 1), lines 908--910
+    ($\|W_r - \frac{1}{n}\mathbf{1}\mathbf{1}^\top\| \in (0, 1)$):
+    `errata_primitive_doublyStochastic_unit_singular_counterexample`.
 -/
 
 namespace Papers.arxiv_2202_09804
@@ -235,9 +236,9 @@ private lemma ce_invariant (k : ℕ) :
 
 end Helpers
 
-/-- **Erratum 1 (`work8.tex`, Section III `\label{convergence}`, line 923)**:
+/-- **Discrepancy 1 (`work8.tex`, Section III, line 923)**:
 Defining the aggregate smoothness parameter as $l = \min_{i \in \mathcal{V}} l_i$ instead of
-$l = \max_{i \in \mathcal{V}} l_i$ falsifies Theorem 1 (`\label{the1}`). On $n = 2, m = 1$ with
+$l = \max_{i \in \mathcal{V}} l_i$ falsifies Theorem 1. On $n = 2, m = 1$ with
 $f_0(x) = \frac{1}{2}\|x\|^2$ ($l_0 = 1$), $f_1(x) = 50\|x\|^2$ ($l_1 = 100$), doubly stochastic
 primitive matrix $W = \begin{bmatrix} 3/4 & 1/4 \\ 1/4 & 3/4 \end{bmatrix}$ ($\sigma_1 =
 \sigma_2 = 1/2$), $\beta = 0$, and $\alpha = 1/10$, the step sizes satisfy the paper's literal
@@ -394,10 +395,9 @@ theorem errata_min_smooth_counterexample :
   exact ⟨hW_ds, hW_prim, hW_norm, hF_sc, hgrad, hlip, hmin, hlMin, le_rfl, hbeta_pos,
     by norm_num, halpha_lt, hne, hdiv⟩
 
-/-- **Erratum 2 (`work8.tex`, Section III `\label{convergence}` line 923 & Appendix
-`\label{gra}` line 1057)**:
+/-- **Discrepancy 2 (`work8.tex`, Section III, line 923 & Appendix Lemma 4, line 1057)**:
 Defining $\eta = \min\{|1 - \alpha\mu|, |1 - \alpha\bar{l}|\}$ instead of
-$\max\{|1 - \alpha\mu|, |1 - \alpha\bar{l}|\}$ makes Lemma 4 (`\label{gra}`) false. For
+$\max\{|1 - \alpha\mu|, |1 - \alpha\bar{l}|\}$ makes Lemma 4 false. For
 $F(x) = \frac{1}{2}\|x\|^2$ on $\mathbb{R}^1$ ($\mu = 1$, $\bar{l} = 10$, $x^* = 0$),
 $\alpha = 1/10$, and $x = e_0$, the minimum formula gives $\eta = 0$ whereas
 $\|x - \alpha \nabla F(x) - x^*\| = 9/10 > 0$. -/
@@ -442,7 +442,7 @@ theorem errata_min_contract_counterexample :
     rw [hx]
     norm_num
 
-/-- **Erratum 3 (`work8.tex`, Section III `\label{W}`, lines 908--910)**:
+/-- **Discrepancy 3 (`work8.tex`, Section III, following Assumption 1, lines 908--910)**:
 A non-symmetric primitive doubly stochastic matrix $W$ need not satisfy
 $\|W - \frac{1}{n}\mathbf{1}\mathbf{1}^\top\| \in (0, 1)$. For the $4 \times 4$ doubly stochastic
 matrix $W$ with rows $(\frac{1}{2}, \frac{1}{2}, 0, 0)$ and $(0, 0, \frac{1}{2}, \frac{1}{2})$

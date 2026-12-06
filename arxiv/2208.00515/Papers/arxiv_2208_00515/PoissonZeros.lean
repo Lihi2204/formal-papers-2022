@@ -9,13 +9,15 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2208_00515.ElementaryFactors
+public import PaperLib.Analysis.Complex.HadamardFactorization.WeierstrassFactor
 public import PaperLib.Probability.PointProcess.PoissonConfigMeasure
 public import PaperLib.Probability.PointProcess.PointConfiguration.Basic
 public import PaperLib.Probability.PointProcess.PointConfiguration.MeasureBridge
 public import PaperLib.Probability.StochasticGeometry.CampbellMecke.Basic
 public import TauCeti.Probability.PointProcess.Poisson.Laplace
 
+import Papers.arxiv_2208_00515.ElementaryFactors
+import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Function.Floor
@@ -30,7 +32,7 @@ ball decomposition, Theorem 2.3, and Remarks 2.4–2.6) of Yuri Kondratiev,
 *Random zeros entire functions* (`arXiv:2208.00515`), using the canonical configuration space
 `ProbabilityTheory.PointConfig ℂ`, the Poisson configuration measure
 `ProbabilityTheory.poissonConfigMeasure 1 σ`, and the canonical genus-`p` Weierstrass product
-`Complex.divisorCanonicalProduct`. All proofs rely only on standard Lean axioms.
+`PaperLib.Complex.divisorCanonicalProduct`. All proofs rely only on standard Lean axioms.
 
 ## Main declarations
 
@@ -58,7 +60,10 @@ ball decomposition, Theorem 2.3, and Remarks 2.4–2.6) of Yuri Kondratiev,
   `Papers.arxiv_2208_00515.theorem_poisson_zeros_entire`: Theorem 2.3 (`main.tex:300–335`).
 - `Papers.arxiv_2208_00515.remark_log_series_tail_converges`,
   `Papers.arxiv_2208_00515.remark_general_intensity_entire`,
-  `Papers.arxiv_2208_00515.remark_simple_zeros_ae`: Remarks 2.4, 2.5, and 2.6
+  `Papers.arxiv_2208_00515.remark_general_intensity_counterexample_atomic`,
+  `Papers.arxiv_2208_00515.remark_general_intensity_counterexample_infinite_tail`,
+  `Papers.arxiv_2208_00515.remark_simple_zeros_ae`: Remarks 2.4, 2.5 (with necessity
+  counterexamples for the diffuse-measure and finite-tail-integral hypotheses), and 2.6
   (`main.tex:340–363`).
 -/
 
@@ -518,7 +523,7 @@ theorem integral_exp_liftedFun_poissonConfigMeasure (σ : Measure ℂ) [IsLocall
     integral_exp_liftedFun_simple σ (hAb n) (hAm n) (hAσ n) (hdisj n)
   exact tendsto_nhds_unique (hlhs_tendsto.congr fun n ↦ heq_n n) hrhs_tendsto
 
-/-- Equation (2) (`\label{linear}`, `main.tex:242–245`) in `ℝ≥0∞`:
+/-- Equation (2) (`main.tex:242–245`) in `ℝ≥0∞`:
 `∫⁻ γ, ∑' x : γ.pts, f x dπ_σ(γ) = ∫⁻ z, f z dσ(z)`. -/
 theorem lintegral_liftedFunENN_poissonConfigMeasure (σ : Measure ℂ) [IsLocallyFiniteMeasure σ]
     [NullSingletonClass σ] {f : ℂ → ℝ≥0∞} (hf : Measurable f) :
@@ -531,7 +536,7 @@ theorem lintegral_liftedFunENN_poissonConfigMeasure (σ : Measure ℂ) [IsLocall
           lintegral_congr fun γ ↦ liftedFunENN_eq_lintegral γ hf
     _ = ∫⁻ z, f z ∂σ := hP.lintegral_lintegral_eq hf
 
-/-- Equation (2) (`\label{linear}`, `main.tex:242–245`) for `f ∈ L¹(ℂ, σ)`:
+/-- Equation (2) (`main.tex:242–245`) for `f ∈ L¹(ℂ, σ)`:
 `∫ γ, ⟨f, γ⟩ dπ_σ(γ) = ∫ z, f z dσ(z)`. -/
 theorem integral_liftedFun_poissonConfigMeasure (σ : Measure ℂ) [IsLocallyFiniteMeasure σ]
     [NullSingletonClass σ] {f : ℂ → ℝ} (hf : Measurable f) (hint : Integrable f σ) :
@@ -613,8 +618,8 @@ theorem simpleDivisor_of_mem_support (γ : PointConfig ℂ) {w : ℂ}
 
 /-- Every configuration `γ ∈ Γ(ℂ)` defines a canonical divisor `simpleDivisor γ`. -/
 theorem isCanonicalDivisor_simpleDivisor (γ : PointConfig ℂ) :
-    Complex.IsCanonicalDivisor (simpleDivisor γ) := by
-  rw [Complex.isCanonicalDivisor_iff]
+    PaperLib.Complex.IsCanonicalDivisor (simpleDivisor γ) := by
+  rw [PaperLib.Complex.isCanonicalDivisor_def]
   refine ⟨simpleDivisor_zero γ, fun R ↦ ?_⟩
   refine (finite_inter_closedBall γ R).subset fun w hw ↦ ?_
   rw [Set.mem_ofPred_eq, mem_support_simpleDivisor_iff] at hw
@@ -622,26 +627,28 @@ theorem isCanonicalDivisor_simpleDivisor (γ : PointConfig ℂ) :
 
 /-- The canonical genus-`p` random Weierstrass product `Π_p(z, γ)` (`main.tex:291`). -/
 noncomputable def poissonWeierstrassProduct (p : ℕ) (γ : PointConfig ℂ) (z : ℂ) : ℂ :=
-  Complex.divisorCanonicalProduct p (simpleDivisor γ) z
+  PaperLib.Complex.divisorCanonicalProduct p (simpleDivisor γ) z
 
 /-- Defining equation for `poissonWeierstrassProduct`. -/
 theorem poissonWeierstrassProduct_def (p : ℕ) (γ : PointConfig ℂ) (z : ℂ) :
-    poissonWeierstrassProduct p γ z = Complex.divisorCanonicalProduct p (simpleDivisor γ) z := (rfl)
+    poissonWeierstrassProduct p γ z =
+      PaperLib.Complex.divisorCanonicalProduct p (simpleDivisor γ) z := (rfl)
 
 /-- Function-level defining equation for `poissonWeierstrassProduct`. -/
 theorem poissonWeierstrassProduct_eq_divisorCanonicalProduct (p : ℕ) (γ : PointConfig ℂ) :
-    poissonWeierstrassProduct p γ = Complex.divisorCanonicalProduct p (simpleDivisor γ) := (rfl)
+    poissonWeierstrassProduct p γ = PaperLib.Complex.divisorCanonicalProduct p (simpleDivisor γ) :=
+  (rfl)
 
 /-- Explicit infinite-product formula `Π_p(z, γ) = ∏' x : {x // x ∈ γ.pts ∧ x ≠ 0}, E_p(z / x)`
 (`main.tex:291`). -/
 theorem poissonWeierstrassProduct_eq_tprod (p : ℕ) (γ : PointConfig ℂ) (z : ℂ) :
     poissonWeierstrassProduct p γ z =
       ∏' x : {x : ℂ // x ∈ γ.pts ∧ x ≠ 0},
-        Complex.weierstrassFactorWeierstrassFactor p (z / x.1) := by
-  rw [poissonWeierstrassProduct_def, Complex.divisorCanonicalProduct_def]
+        Complex.weierstrassFactor p (z / x.1) := by
+  rw [poissonWeierstrassProduct_def, PaperLib.Complex.divisorCanonicalProduct_def]
   let e : Function.support (simpleDivisor γ) ≃ {x : ℂ // x ∈ γ.pts ∧ x ≠ 0} :=
     Equiv.subtypeEquivRight fun _ ↦ mem_support_simpleDivisor_iff γ
-  rw [← e.tprod_eq (fun x ↦ Complex.weierstrassFactorWeierstrassFactor p (z / x.1))]
+  rw [← e.tprod_eq (fun x ↦ Complex.weierstrassFactor p (z / x.1))]
   refine tprod_congr fun ρ ↦ ?_
   rw [simpleDivisor_of_mem_support γ ρ.2, pow_one]
   rfl
@@ -665,9 +672,9 @@ theorem poissonWeierstrassProduct_ball_decomp (p : ℕ) (γ : PointConfig ℂ) {
     (hsum : Summable (fun x : {x : ℂ // x ∈ γ.pts ∧ x ≠ 0} ↦ ‖x.1‖ ^ (-(p + 1 : ℝ)))) :
     poissonWeierstrassProduct p γ z =
       (∏' x : {x : ℂ // x ∈ γ.pts ∧ x ≠ 0 ∧ ‖x‖ ≤ R},
-          Complex.weierstrassFactorWeierstrassFactor p (z / x.1)) *
+          Complex.weierstrassFactor p (z / x.1)) *
         (∏' x : {x : ℂ // x ∈ γ.pts ∧ R < ‖x‖},
-          Complex.weierstrassFactorWeierstrassFactor p (z / x.1)) := by
+          Complex.weierstrassFactor p (z / x.1)) := by
   classical
   let D₁ : ℂ → ℕ := fun w ↦ if w ∈ γ.pts ∧ w ≠ 0 ∧ ‖w‖ ≤ R then 1 else 0
   let D₂ : ℂ → ℕ := fun w ↦ if w ∈ γ.pts ∧ R < ‖w‖ then 1 else 0
@@ -687,13 +694,13 @@ theorem poissonWeierstrassProduct_ball_decomp (p : ℕ) (γ : PointConfig ℂ) {
     dsimp only [D₁]; rw [Function.mem_support]; split_ifs with h <;> simp [h]
   have hsupp₂ : ∀ w, w ∈ Function.support D₂ ↔ w ∈ γ.pts ∧ R < ‖w‖ := fun w ↦ by
     dsimp only [D₂]; rw [Function.mem_support]; split_ifs with h <;> simp [h]
-  have hD₁ : Complex.IsCanonicalDivisor D₁ := by
-    rw [Complex.isCanonicalDivisor_iff]
+  have hD₁ : PaperLib.Complex.IsCanonicalDivisor D₁ := by
+    rw [PaperLib.Complex.isCanonicalDivisor_def]
     refine ⟨by simp [D₁], fun r ↦ (finite_inter_closedBall γ r).subset fun w hw ↦ ?_⟩
     rw [Set.mem_ofPred_eq, hsupp₁] at hw
     exact ⟨hw.1.1, by simpa [Metric.mem_closedBall, dist_zero_right] using hw.2⟩
-  have hD₂ : Complex.IsCanonicalDivisor D₂ := by
-    rw [Complex.isCanonicalDivisor_iff]
+  have hD₂ : PaperLib.Complex.IsCanonicalDivisor D₂ := by
+    rw [PaperLib.Complex.isCanonicalDivisor_def]
     refine ⟨by simp [D₂, not_lt.mpr hR], fun r ↦ (finite_inter_closedBall γ r).subset fun w hw ↦ ?_⟩
     rw [Set.mem_ofPred_eq, hsupp₂] at hw
     exact ⟨hw.1.1, by simpa [Metric.mem_closedBall, dist_zero_right] using hw.2⟩
@@ -717,18 +724,18 @@ theorem poissonWeierstrassProduct_ball_decomp (p : ℕ) (γ : PointConfig ℂ) {
     have hρ : D₂ ρ = 1 := ite_eq_left_iff.mpr fun h ↦ absurd ((hsupp₂ ρ.1).mp ρ.2) h
     simp [f, hρ]
   rw [poissonWeierstrassProduct_def, hD_add,
-    Complex.divisorCanonicalProduct_add hD₁ hD₂ hsum₁ hsum₂ z,
-    Complex.divisorCanonicalProduct_def, Complex.divisorCanonicalProduct_def]
+    PaperLib.Complex.divisorCanonicalProduct_add hD₁ hD₂ hsum₁ hsum₂ z,
+    PaperLib.Complex.divisorCanonicalProduct_def, PaperLib.Complex.divisorCanonicalProduct_def]
   congr 1
   · let e₁ : Function.support D₁ ≃ {x : ℂ // x ∈ γ.pts ∧ x ≠ 0 ∧ ‖x‖ ≤ R} :=
       Equiv.subtypeEquivRight hsupp₁
-    rw [← e₁.tprod_eq (fun x ↦ Complex.weierstrassFactorWeierstrassFactor p (z / x.1))]
+    rw [← e₁.tprod_eq (fun x ↦ Complex.weierstrassFactor p (z / x.1))]
     refine tprod_congr fun ρ ↦ ?_
     have hρ : D₁ ρ = 1 := ite_eq_left_iff.mpr fun h ↦ absurd ((hsupp₁ ρ.1).mp ρ.2) h
     simp [e₁, hρ]
   · let e₂ : Function.support D₂ ≃ {x : ℂ // x ∈ γ.pts ∧ R < ‖x‖} :=
       Equiv.subtypeEquivRight hsupp₂
-    rw [← e₂.tprod_eq (fun x ↦ Complex.weierstrassFactorWeierstrassFactor p (z / x.1))]
+    rw [← e₂.tprod_eq (fun x ↦ Complex.weierstrassFactor p (z / x.1))]
     refine tprod_congr fun ρ ↦ ?_
     have hρ : D₂ ρ = 1 := ite_eq_left_iff.mpr fun h ↦ absurd ((hsupp₂ ρ.1).mp ρ.2) h
     simp [e₂, hρ]
@@ -837,20 +844,19 @@ Campbell identity (Equation (2)) with Rudin's bound (Lemma 2.1), for any `p : �
 theorem lintegral_tail_one_sub_weierstrassFactor_le (p : ℕ) {R : ℝ} (hR : 0 < R)
     {z : ℂ} (hz : z ∈ Metric.closedBall (0 : ℂ) R) :
     ∫⁻ γ, (∑' x : (γ.window (Metric.closedBall 0 R)ᶜ).pts,
-        ENNReal.ofReal ‖1 - Complex.weierstrassFactorWeierstrassFactor p (z / x.1)‖)
+        ENNReal.ofReal ‖1 - Complex.weierstrassFactor p (z / x.1)‖)
       ∂(poissonConfigMeasure 1 volume) ≤
       ENNReal.ofReal (‖z‖ ^ (p + 1)) *
         ∫⁻ x in (Metric.closedBall (0 : ℂ) R)ᶜ, ENNReal.ofReal (‖x‖ ^ (-(p + 1 : ℝ))) ∂volume := by
   let Bc : Set ℂ := (Metric.closedBall (0 : ℂ) R)ᶜ
   have hBc : MeasurableSet Bc := measurableSet_closedBall.compl
   let F : ℂ → ℝ≥0∞ :=
-    fun x ↦ ENNReal.ofReal ‖1 - Complex.weierstrassFactorWeierstrassFactor p (z / x)‖
+    fun x ↦ ENNReal.ofReal ‖1 - Complex.weierstrassFactor p (z / x)‖
   have hF_meas : Measurable F := by
     refine ENNReal.measurable_ofReal.comp (continuous_norm.measurable.comp ?_)
     have hdiv : Measurable (fun x : ℂ ↦ z / x) := measurable_const.div measurable_id
     exact measurable_const.sub
-      ((Complex.differentiable_weierstrassFactor_weierstrass_factor p).continuous.measurable.comp
-        hdiv)
+      ((Complex.differentiable_weierstrassFactor p).continuous.measurable.comp hdiv)
   have hcongr : ∀ γ : PointConfig ℂ,
       (∑' x : (γ.window Bc).pts, F x.1) = liftedFunENN (Bc.indicator F) γ :=
     fun γ ↦ tsum_window_eq_liftedFunENN γ Bc F
@@ -886,7 +892,7 @@ theorem lintegral_tail_one_sub_weierstrassFactor_le (p : ℕ) {R : ℝ} (hR : 0 
 theorem lintegral_tail_one_sub_weierstrassFactor_lt_top {p : ℕ} (hp : 2 ≤ p) {R : ℝ} (hR : 0 < R)
     {z : ℂ} (hz : z ∈ Metric.closedBall (0 : ℂ) R) :
     ∫⁻ γ, (∑' x : (γ.window (Metric.closedBall 0 R)ᶜ).pts,
-        ENNReal.ofReal ‖1 - Complex.weierstrassFactorWeierstrassFactor p (z / x.1)‖)
+        ENNReal.ofReal ‖1 - Complex.weierstrassFactor p (z / x.1)‖)
       ∂(poissonConfigMeasure 1 volume) < ⊤ :=
   lt_of_le_of_lt (lintegral_tail_one_sub_weierstrassFactor_le p hR hz)
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
@@ -964,24 +970,24 @@ theorem theorem_poisson_zeros_entire {p : ℕ} (hp : 2 ≤ p) :
     ∀ᵐ γ ∂(poissonConfigMeasure 1 (volume : Measure ℂ)),
       Differentiable ℂ (poissonWeierstrassProduct p γ) ∧
         (∀ z : ℂ, Multipliable (fun x : {x : ℂ // x ∈ γ.pts ∧ x ≠ 0} ↦
-          Complex.weierstrassFactorWeierstrassFactor p (z / x.1))) ∧
+          Complex.weierstrassFactor p (z / x.1))) ∧
         (∀ R : ℝ, HasProdLocallyUniformlyOn
           (fun (ρ : Function.support (simpleDivisor γ)) (z : ℂ) ↦
-            Complex.weierstrassFactorWeierstrassFactor p (z / (ρ : ℂ)) ^ simpleDivisor γ ρ)
+            Complex.weierstrassFactor p (z / (ρ : ℂ)) ^ simpleDivisor γ ρ)
           (poissonWeierstrassProduct p γ) (Metric.ball 0 R)) := by
   have htail := lintegral_inv_norm_pow_compl_closedBall_lt_top hp zero_lt_one
   filter_upwards [ae_summable_inv_norm_pow_poissonConfigMeasure volume p htail]
     with γ hsum
   have hD := isCanonicalDivisor_simpleDivisor γ
   have hsumD := (summable_divisor_mul_iff p γ).mpr hsum
-  refine ⟨Complex.differentiable_divisorCanonicalProduct hD hsumD, fun z ↦ ?_, fun R ↦ ?_⟩
-  · have hm := Complex.multipliable_divisorCanonicalProduct hD hsumD z
+  refine ⟨PaperLib.Complex.differentiable_divisorCanonicalProduct hD hsumD, fun z ↦ ?_, fun R ↦ ?_⟩
+  · have hm := PaperLib.Complex.multipliable_divisorCanonicalProduct hD hsumD z
     let e : Function.support (simpleDivisor γ) ≃ {x : ℂ // x ∈ γ.pts ∧ x ≠ 0} :=
       Equiv.subtypeEquivRight fun _ ↦ mem_support_simpleDivisor_iff γ
     refine e.multipliable_iff.mp (hm.congr fun ρ ↦ ?_)
     rw [simpleDivisor_of_mem_support γ ρ.2, pow_one]
     rfl
-  · exact Complex.hasProdLocallyUniformlyOn_divisorCanonicalProduct hD hsumD R
+  · exact PaperLib.Complex.hasProdLocallyUniformlyOn_divisorCanonicalProduct hD hsumD R
 
 /-! ### 6. Remarks 2.4, 2.5, and 2.6 (`main.tex:340–363`) -/
 
@@ -994,18 +1000,18 @@ theorem remark_log_series_tail_converges {p : ℕ} (hp : 2 ≤ p) :
       ∀ R : ℝ, 0 < R →
         (∀ z ∈ Metric.closedBall (0 : ℂ) R,
           Summable (fun x : {x : ℂ // x ∈ γ.pts ∧ 2 * R < ‖x‖} ↦
-            ‖Complex.log (Complex.weierstrassFactorWeierstrassFactor p (z / x.1))‖)) ∧
+            ‖Complex.log (Complex.weierstrassFactor p (z / x.1))‖)) ∧
         HasSumUniformlyOn
           (fun (x : {x : ℂ // x ∈ γ.pts ∧ 2 * R < ‖x‖}) (z : ℂ) ↦
-            Complex.log (Complex.weierstrassFactorWeierstrassFactor p (z / x.1)))
+            Complex.log (Complex.weierstrassFactor p (z / x.1)))
           (fun z ↦ ∑' x : {x : ℂ // x ∈ γ.pts ∧ 2 * R < ‖x‖},
-            Complex.log (Complex.weierstrassFactorWeierstrassFactor p (z / x.1)))
+            Complex.log (Complex.weierstrassFactor p (z / x.1)))
           (Metric.closedBall 0 R) ∧
         (∀ z ∈ Metric.closedBall (0 : ℂ) R,
           Complex.exp (∑' x : {x : ℂ // x ∈ γ.pts ∧ 2 * R < ‖x‖},
-              Complex.log (Complex.weierstrassFactorWeierstrassFactor p (z / x.1))) =
+              Complex.log (Complex.weierstrassFactor p (z / x.1))) =
             ∏' x : {x : ℂ // x ∈ γ.pts ∧ 2 * R < ‖x‖},
-              Complex.weierstrassFactorWeierstrassFactor p (z / x.1)) := by
+              Complex.weierstrassFactor p (z / x.1)) := by
   have htail := lintegral_inv_norm_pow_compl_closedBall_lt_top hp zero_lt_one
   filter_upwards [ae_summable_inv_norm_pow_poissonConfigMeasure volume p htail]
     with γ hsum R hR
@@ -1017,7 +1023,7 @@ theorem remark_log_series_tail_converges {p : ℕ} (hp : 2 ≤ p) :
   have hu : Summable (fun x : T ↦ 2 * R ^ (p + 1) * ‖x.1‖ ^ (-(p + 1 : ℝ))) :=
     (hsum.comp_injective hι_inj).mul_left (2 * R ^ (p + 1))
   have hbound : ∀ (x : T) (z : ℂ), z ∈ Metric.closedBall (0 : ℂ) R →
-      ‖Complex.log (Complex.weierstrassFactorWeierstrassFactor p (z / x.1))‖ ≤
+      ‖Complex.log (Complex.weierstrassFactor p (z / x.1))‖ ≤
         2 * R ^ (p + 1) * ‖x.1‖ ^ (-(p + 1 : ℝ)) := by
     intro x z hz
     have hx_pos : 0 < ‖x.1‖ := by linarith [x.2.2]
@@ -1037,25 +1043,25 @@ theorem remark_log_series_tail_converges {p : ℕ} (hp : 2 ≤ p) :
       (mul_le_mul_of_nonneg_right hpow hrpow_nonneg) (by norm_num)
   have hunif : HasSumUniformlyOn
       (fun (x : T) (z : ℂ) ↦
-        Complex.log (Complex.weierstrassFactorWeierstrassFactor p (z / x.1)))
-      (fun z ↦ ∑' x : T, Complex.log (Complex.weierstrassFactorWeierstrassFactor p (z / x.1)))
+        Complex.log (Complex.weierstrassFactor p (z / x.1)))
+      (fun z ↦ ∑' x : T, Complex.log (Complex.weierstrassFactor p (z / x.1)))
       (Metric.closedBall 0 R) :=
     HasSumUniformlyOn.of_norm_le_summable hu hbound
   refine ⟨fun z hz ↦ hu.of_nonneg_of_le (fun x ↦ norm_nonneg _) (fun x ↦ hbound x z hz),
     hunif, fun z hz ↦ ?_⟩
   have hsum_z : HasSum
-      (fun x : T ↦ Complex.log (Complex.weierstrassFactorWeierstrassFactor p (z / x.1)))
-      (∑' x : T, Complex.log (Complex.weierstrassFactorWeierstrassFactor p (z / x.1))) :=
+      (fun x : T ↦ Complex.log (Complex.weierstrassFactor p (z / x.1)))
+      (∑' x : T, Complex.log (Complex.weierstrassFactor p (z / x.1))) :=
     hunif.hasSum hz
-  have hprod : HasProd (fun x : T ↦ Complex.weierstrassFactorWeierstrassFactor p (z / x.1))
+  have hprod : HasProd (fun x : T ↦ Complex.weierstrassFactor p (z / x.1))
       (Complex.exp
-        (∑' x : T, Complex.log (Complex.weierstrassFactorWeierstrassFactor p (z / x.1)))) := by
+        (∑' x : T, Complex.log (Complex.weierstrassFactor p (z / x.1)))) := by
     rw [HasProd]
     have hexp_tend : Tendsto (fun s : Finset T ↦
         Complex.exp
-          (∑ x ∈ s, Complex.log (Complex.weierstrassFactorWeierstrassFactor p (z / x.1)))) atTop
+          (∑ x ∈ s, Complex.log (Complex.weierstrassFactor p (z / x.1)))) atTop
         (𝓝 (Complex.exp
-          (∑' x : T, Complex.log (Complex.weierstrassFactorWeierstrassFactor p (z / x.1))))) :=
+          (∑' x : T, Complex.log (Complex.weierstrassFactor p (z / x.1))))) :=
       (Complex.continuous_exp.tendsto _).comp hsum_z
     refine hexp_tend.congr fun s ↦ ?_
     rw [Complex.exp_sum]
@@ -1065,8 +1071,8 @@ theorem remark_log_series_tail_converges {p : ℕ} (hp : 2 ≤ p) :
     have hzx_lt : ‖z / x.1‖ < 1 := by
       rw [norm_div, div_lt_one hx_pos]
       linarith [x.2.2]
-    have hne : Complex.weierstrassFactorWeierstrassFactor p (z / x.1) ≠ 0 := by
-      rw [ne_eq, Complex.weierstrassFactor_eq_zero_iff_weierstrass_factor]
+    have hne : Complex.weierstrassFactor p (z / x.1) ≠ 0 := by
+      rw [ne_eq, Complex.weierstrassFactor_eq_zero_iff]
       intro h1
       rw [h1, norm_one] at hzx_lt
       exact lt_irrefl _ hzx_lt
@@ -1083,7 +1089,7 @@ theorem remark_general_intensity_entire (σ : Measure ℂ) [IsLocallyFiniteMeasu
       Differentiable ℂ (poissonWeierstrassProduct p γ) ∧
         (∀ R : ℝ, HasProdLocallyUniformlyOn
           (fun (ρ : Function.support (simpleDivisor γ)) (z : ℂ) ↦
-            Complex.weierstrassFactorWeierstrassFactor p (z / (ρ : ℂ)) ^ simpleDivisor γ ρ)
+            Complex.weierstrassFactor p (z / (ρ : ℂ)) ^ simpleDivisor γ ρ)
           (poissonWeierstrassProduct p γ) (Metric.ball 0 R)) ∧
         {z : ℂ | poissonWeierstrassProduct p γ z = 0} = γ.pts ∧
         (∀ z ∈ γ.pts, analyticOrderNatAt (poissonWeierstrassProduct p γ) z = 1) := by
@@ -1094,18 +1100,382 @@ theorem remark_general_intensity_entire (σ : Measure ℂ) [IsLocallyFiniteMeasu
     with γ hsum hzero
   have hD := isCanonicalDivisor_simpleDivisor γ
   have hsumD := (summable_divisor_mul_iff p γ).mpr hsum
-  refine ⟨Complex.differentiable_divisorCanonicalProduct hD hsumD,
-    fun R ↦ Complex.hasProdLocallyUniformlyOn_divisorCanonicalProduct hD hsumD R, ?_, ?_⟩
+  refine ⟨PaperLib.Complex.differentiable_divisorCanonicalProduct hD hsumD,
+    fun R ↦ PaperLib.Complex.hasProdLocallyUniformlyOn_divisorCanonicalProduct hD hsumD R, ?_, ?_⟩
   · ext z
     rw [Set.mem_ofPred_eq, poissonWeierstrassProduct_def,
-      Complex.divisorCanonicalProduct_eq_zero_iff hD hsumD, ← Function.mem_support,
+      PaperLib.Complex.divisorCanonicalProduct_eq_zero_iff hD hsumD, ← Function.mem_support,
       mem_support_simpleDivisor_iff]
     exact ⟨fun h ↦ h.1, fun hz ↦ ⟨hz, fun h0 ↦ hzero (h0 ▸ hz)⟩⟩
   · intro z hz
     rw [poissonWeierstrassProduct_eq_divisorCanonicalProduct,
-      Complex.analyticOrderNatAt_divisorCanonicalProduct hD hsumD z]
+      PaperLib.Complex.analyticOrderNatAt_divisorCanonicalProduct hD hsumD z]
     exact simpleDivisor_of_mem_support γ
       ((mem_support_simpleDivisor_iff γ).mpr ⟨hz, fun h0 ↦ hzero (h0 ▸ hz)⟩)
+
+private lemma poissonWeierstrassProduct_zero_eval (p : ℕ) (γ : PointConfig ℂ) :
+    poissonWeierstrassProduct p γ 0 = 1 := by
+  rw [poissonWeierstrassProduct_eq_tprod]
+  simp [Complex.weierstrassFactor_eq_mul_exp_sum]
+
+/-- Counterexample showing Remark 2.5 (`main.tex:354–358`) fails without `[NullSingletonClass σ]`:
+taking the finite Dirac measure `σ = Measure.dirac 0` (locally finite, finite tail integral on
+`(closedBall 0 1)ᶜ` for every `p : ℕ`), `(0 : ℂ) ∈ γ.pts` occurs with positive probability under
+`poissonConfigMeasure 1 σ`, whereas `Π_p(0, γ) = 1 ≠ 0` everywhere. -/
+theorem remark_general_intensity_counterexample_atomic (p : ℕ) :
+    (∫⁻ x in (Metric.closedBall (0 : ℂ) 1)ᶜ,
+        ENNReal.ofReal (‖x‖ ^ (-(p + 1 : ℝ))) ∂(Measure.dirac (0 : ℂ))) < ⊤ ∧
+      ¬ (∀ᵐ γ ∂(poissonConfigMeasure 1 (Measure.dirac (0 : ℂ))),
+        {z : ℂ | poissonWeierstrassProduct p γ z = 0} = γ.pts) := by
+  refine ⟨?_, fun hae ↦ ?_⟩
+  · have h0 : (0 : ℂ) ∉ (Metric.closedBall (0 : ℂ) 1)ᶜ := by simp
+    rw [Measure.restrict_eq_zero.mpr (by simp [h0]), lintegral_zero_measure]
+    exact ENNReal.zero_lt_top
+  · have hprm := Measure.isPoissonRandomMeasure_poissonLaw (Measure.dirac (0 : ℂ))
+    have hcompl : ∀ᵐ μ ∂(Measure.dirac (0 : ℂ)).poissonLaw, μ ({0}ᶜ) = 0 :=
+      hprm.ae_eq_zero (by simp)
+    have hlaw : HasLaw (fun μ : Measure ℂ ↦ μ {0})
+        ((poissonMeasure 1).map (Nat.cast : ℕ → ℝ≥0∞)) (Measure.dirac (0 : ℂ)).poissonLaw := by
+      simpa using hprm.hasLaw (measurableSet_singleton 0) (by simp)
+    let E₁ : Set (Measure ℂ) := {μ | μ {0} = 1}
+    have hE₁_ne : (Measure.dirac (0 : ℂ)).poissonLaw E₁ ≠ 0 := by
+      have hmap := congrArg (fun ν : Measure ℝ≥0∞ ↦ ν {1}) hlaw.map_eq
+      rw [Measure.map_apply (Measure.measurable_coe (measurableSet_singleton 0))
+          (measurableSet_singleton 1),
+        Measure.map_apply measurable_from_top (measurableSet_singleton 1)] at hmap
+      have hpre : (Nat.cast : ℕ → ℝ≥0∞) ⁻¹' {1} = {1} := by ext n; simp
+      change (Measure.dirac (0 : ℂ)).poissonLaw E₁ = _ at hmap
+      rw [hmap, hpre]
+      exact (poissonMeasure_singleton_ne_zero_iff 1 1).mpr (Or.inl one_ne_zero)
+    let S₀ : Set (Measure ℂ) := {μ | μ {0} = 1 ∧ μ ({0}ᶜ) = 0}
+    have hS₀_ne : (Measure.dirac (0 : ℂ)).poissonLaw S₀ ≠ 0 := by
+      have hdiff : (Measure.dirac (0 : ℂ)).poissonLaw (E₁ \ S₀) = 0 :=
+        measure_mono_null (t := {μ : Measure ℂ | ¬ μ {0}ᶜ = 0})
+          (fun μ hμ hzero ↦ hμ.2 ⟨hμ.1, hzero⟩) (ae_iff.mp hcompl)
+      have hsub : E₁ ⊆ S₀ ∪ (E₁ \ S₀) := fun μ hμ ↦
+        (em (μ ∈ S₀)).imp_right fun hn ↦ ⟨hμ, hn⟩
+      exact fun hzero ↦ hE₁_ne (le_antisymm ((measure_mono hsub).trans
+        ((measure_union_le _ _).trans (by rw [hzero, hdiff, add_zero]))) zero_le)
+    have hsub_of : S₀ ⊆ PointConfig.ofMeasure ⁻¹' {γ : PointConfig ℂ | (0 : ℂ) ∈ γ.pts} := by
+      rintro μ ⟨hμ0, hμc⟩
+      have heq_dirac : μ = Measure.dirac (0 : ℂ) := Measure.ext fun s hs ↦ by
+        have hadd := measure_inter_add_sdiff s (measurableSet_singleton (0 : ℂ)) (μ := μ)
+        have hsc : μ (s \ {0}) = 0 :=
+          le_antisymm ((measure_mono fun _ hx ↦ by exact hx.2).trans hμc.le) zero_le
+        rw [hsc, add_zero] at hadd
+        by_cases h0s : (0 : ℂ) ∈ s <;> simp [← hadd, hμ0, h0s, hs]
+      subst heq_dirac
+      have hint : (Measure.dirac (0 : ℂ)).IsIntegerValued := by
+        rw [Measure.isIntegerValued_def]; intro A hA _
+        by_cases h0A : (0 : ℂ) ∈ A
+        · exact ⟨1, by simp [Measure.dirac_apply' _ hA, h0A]⟩
+        · exact ⟨0, by simp [Measure.dirac_apply' _ hA, h0A]⟩
+      have hval : (PointConfig.ofMeasure (Measure.dirac (0 : ℂ))).toMeasure {0} = 1 := by
+        rw [PointConfig.toMeasure_ofMeasure hint fun x ↦ by by_cases hx : x = 0 <;> simp [hx]]; simp
+      by_contra hnot
+      change (0 : ℂ) ∉ (PointConfig.ofMeasure (Measure.dirac (0 : ℂ))).pts at hnot
+      rw [(PointConfig.ofMeasure (Measure.dirac (0 : ℂ))).toMeasure_apply
+          (measurableSet_singleton 0), Set.inter_singleton_eq_empty.mpr hnot] at hval
+      simp at hval
+    have hpos_pts : poissonConfigMeasure 1 (Measure.dirac (0 : ℂ))
+        {γ : PointConfig ℂ | (0 : ℂ) ∈ γ.pts} ≠ 0 := by
+      have h0_mem_meas : MeasurableSet {γ : PointConfig ℂ | (0 : ℂ) ∈ γ.pts} :=
+        (measurableSet_mem_pts (S := ℂ)).preimage (measurable_const.prodMk measurable_id)
+      have h1m : ((1 : ℝ≥0) • Measure.dirac (0 : ℂ)).poissonLaw =
+          (Measure.dirac (0 : ℂ)).poissonLaw := by simp
+      rw [poissonConfigMeasure_def,
+        Measure.map_apply PointConfig.measurable_ofMeasure h0_mem_meas, h1m]
+      exact fun hzero ↦ hS₀_ne (measure_mono_null hsub_of hzero)
+    have hzero_ae : ∀ᵐ γ ∂(poissonConfigMeasure 1 (Measure.dirac (0 : ℂ))), (0 : ℂ) ∉ γ.pts := by
+      filter_upwards [hae] with γ hγ h0_mem
+      rw [← hγ] at h0_mem
+      exact one_ne_zero ((poissonWeierstrassProduct_zero_eval p γ).symm.trans h0_mem)
+    exact hpos_pts (by simpa using ae_iff.mp hzero_ae)
+
+private lemma lintegral_Ici_inv_eq_top (R₁ : ℝ) (hR₁ : 1 ≤ R₁) :
+    ∫⁻ t in Set.Ici R₁, ENNReal.ofReal t⁻¹ ∂(volume : Measure ℝ) = ⊤ := by
+  let N : ℕ := Nat.ceil R₁
+  have hRN : R₁ ≤ (N : ℝ) := Nat.le_ceil R₁
+  have hN1 : 1 ≤ N := by
+    by_contra hlt; have hN0 : N = 0 := by omega
+    linarith [show (N : ℝ) = 0 from by simp [hN0]]
+  let A : ℕ → Set ℝ := fun n ↦ Set.Ico ((N + n : ℕ) : ℝ) ((N + n + 1 : ℕ) : ℝ)
+  have hAm : ∀ n : ℕ, MeasurableSet (A n) := fun _ ↦ measurableSet_Ico
+  have hAdisj : Pairwise (Function.onFun Disjoint A) := fun m n hmn ↦ by
+    rw [Function.onFun, Set.disjoint_left]; rintro t ⟨hm1, hm2⟩ ⟨hn1, hn2⟩
+    rcases lt_or_gt_of_ne hmn with hlt | hgt
+    · linarith [Nat.cast_le (α := ℝ).mpr (show N + m + 1 ≤ N + n by omega)]
+    · linarith [Nat.cast_le (α := ℝ).mpr (show N + n + 1 ≤ N + m by omega)]
+  have hAsub : (⋃ n : ℕ, A n) ⊆ Set.Ici R₁ := by
+    rintro t ⟨_, ⟨n, rfl⟩, ht⟩
+    exact hRN.trans ((Nat.cast_le.mpr (Nat.le_add_right N n)).trans ht.1)
+  have hterm : ∀ n : ℕ, ENNReal.ofReal (((N + n + 1 : ℕ) : ℝ)⁻¹) ≤
+      ∫⁻ t in A n, ENNReal.ofReal t⁻¹ ∂(volume : Measure ℝ) := fun n ↦ by
+    refine le_trans ?_ (setLIntegral_mono' (hAm n) fun t ht ↦ ENNReal.ofReal_le_ofReal
+      (inv_anti₀ (lt_of_lt_of_le (Nat.cast_pos.mpr (by omega)) ht.1) ht.2.le))
+    have hvol : (volume : Measure ℝ) (A n) = 1 := by
+      simp only [A, Real.volume_Ico, Nat.cast_add, Nat.cast_one]; ring_nf; simp
+    rw [setLIntegral_const, hvol, mul_one]
+  have hsum_top : (∑' n : ℕ, ENNReal.ofReal (((N + n + 1 : ℕ) : ℝ)⁻¹)) = ⊤ := by
+    by_contra hne
+    have hsum : Summable fun n : ℕ ↦ ((n + (N + 1) : ℕ) : ℝ)⁻¹ :=
+      (ENNReal.summable_toReal hne).congr fun n ↦ by
+        rw [ENNReal.toReal_ofReal (by positivity)]
+        exact congrArg (Inv.inv : ℝ → ℝ) (congrArg Nat.cast (by omega : N + n + 1 = n + (N + 1)))
+    exact Real.not_summable_natCast_inv ((summable_nat_add_iff (N + 1)).mp hsum)
+  refine eq_top_iff.mpr (calc
+    ⊤ = ∑' n : ℕ, ENNReal.ofReal (((N + n + 1 : ℕ) : ℝ)⁻¹) := hsum_top.symm
+    _ ≤ ∑' n : ℕ, ∫⁻ t in A n, ENNReal.ofReal t⁻¹ ∂(volume : Measure ℝ) := tsum_le_tsum hterm
+    _ = ∫⁻ t in ⋃ n : ℕ, A n, ENNReal.ofReal t⁻¹ ∂(volume : Measure ℝ) :=
+          (lintegral_iUnion hAm hAdisj _).symm
+    _ ≤ ∫⁻ t in Set.Ici R₁, ENNReal.ofReal t⁻¹ ∂(volume : Measure ℝ) := lintegral_mono_set hAsub)
+
+/-- Counterexample showing Remark 2.5 (`main.tex:354–358`) fails without the finite tail-integral
+hypothesis `htail`, for every genus `p : ℕ`: pushing forward `volume.restrict (Ici 2)` weighted
+by `t ^ p` onto `ℝ ⊂ ℂ` yields a locally finite atomless intensity `σ` whose exterior tail integral
+diverges while `Π_p(1, γ) = 0` almost surely despite `1 ∉ γ.pts`. -/
+theorem remark_general_intensity_counterexample_infinite_tail (p : ℕ) :
+    ∃ (σ : Measure ℂ) (_ : IsLocallyFiniteMeasure σ) (_ : NullSingletonClass σ),
+      (∀ R₀ : ℝ,
+        ∫⁻ x in (Metric.closedBall (0 : ℂ) R₀)ᶜ,
+          ENNReal.ofReal (‖x‖ ^ (-(p + 1 : ℝ))) ∂σ = ⊤) ∧
+      ¬ (∀ᵐ γ ∂(poissonConfigMeasure 1 σ),
+        {z : ℂ | poissonWeierstrassProduct p γ z = 0} = γ.pts) := by
+  let dens : ℝ → ℝ≥0∞ := fun t ↦ ENNReal.ofReal (t ^ p)
+  have hdens_meas : Measurable dens := by fun_prop
+  let μ₀ : Measure ℝ := ((volume : Measure ℝ).restrict (Set.Ici (2 : ℝ))).withDensity dens
+  let σ : Measure ℂ := μ₀.map (Complex.ofReal : ℝ → ℂ)
+  have hσ_loc : IsLocallyFiniteMeasure σ := by
+    refine ⟨fun z ↦ ⟨Metric.ball z 1, Metric.ball_mem_nhds z zero_lt_one, ?_⟩⟩
+    let R : ℝ := ‖z‖ + 1
+    have hsub : (Complex.ofReal : ℝ → ℂ) ⁻¹' Metric.ball z 1 ⊆ Set.Icc (-R) R := fun t ht ↦ by
+      have hdist : ‖(t : ℂ) - z‖ < 1 := by simpa [Metric.mem_ball, dist_eq_norm] using ht
+      have hnorm : ‖(t : ℂ)‖ < R := by
+        linarith [norm_add_le ((t : ℂ) - z) z, show ‖((t : ℂ) - z) + z‖ = ‖(t : ℂ)‖ by ring_nf]
+      rw [Complex.norm_real, Real.norm_eq_abs] at hnorm
+      exact abs_le.mp hnorm.le
+    rw [Measure.map_apply Complex.continuous_ofReal.measurable measurableSet_ball]
+    refine lt_of_le_of_lt (measure_mono hsub) ?_
+    rw [withDensity_apply _ measurableSet_Icc]
+    have hmono : ∫⁻ t in Set.Icc (-R) R, dens t ∂((volume : Measure ℝ).restrict (Set.Ici (2 : ℝ))) ≤
+        ∫⁻ _ in Set.Icc (-R) R, ENNReal.ofReal (R ^ p)
+          ∂((volume : Measure ℝ).restrict (Set.Ici (2 : ℝ))) :=
+      setLIntegral_mono' measurableSet_Icc fun t ht ↦ ENNReal.ofReal_le_ofReal
+        ((le_abs_self (t ^ p)).trans ((abs_pow t p).le.trans
+          (pow_le_pow_left₀ (abs_nonneg t) (abs_le.mpr ht) p)))
+    refine lt_of_le_of_lt hmono ?_
+    rw [setLIntegral_const, Measure.restrict_apply measurableSet_Icc]
+    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+      (lt_of_le_of_lt (measure_mono Set.inter_subset_left) measure_Icc_lt_top)
+  have hσ_null : NullSingletonClass σ := ⟨fun z ↦ by
+    rw [Measure.map_apply Complex.continuous_ofReal.measurable (measurableSet_singleton z)]
+    refine measure_mono_null (t := {z.re}) (fun t ht ↦ by simpa using congrArg Complex.re ht) ?_
+    rw [withDensity_apply _ (measurableSet_singleton z.re)]
+    have hzero : ((volume : Measure ℝ).restrict (Set.Ici (2 : ℝ))).restrict {z.re} = 0 := by
+      rw [Measure.restrict_eq_zero, Measure.restrict_apply (measurableSet_singleton z.re)]
+      exact measure_mono_null Set.inter_subset_left
+        (measure_singleton (μ := (volume : Measure ℝ)) z.re)
+    rw [hzero, lintegral_zero_measure]⟩
+  have htail_eq_top : ∀ R₀ : ℝ, ∫⁻ x in (Metric.closedBall (0 : ℂ) R₀)ᶜ,
+      ENNReal.ofReal (‖x‖ ^ (-(p + 1 : ℝ))) ∂σ = ⊤ := fun R₀ ↦ by
+    let R₁ : ℝ := max 2 (R₀ + 1)
+    have hR₁2 : 2 ≤ R₁ := le_max_left 2 (R₀ + 1)
+    have hR₁0 : R₀ < R₁ := lt_of_lt_of_le (lt_add_one R₀) (le_max_right 2 (R₀ + 1))
+    let g : ℂ → ℝ≥0∞ := fun x ↦ ENNReal.ofReal (‖x‖ ^ (-(p + 1 : ℝ)))
+    have hg_meas : Measurable g :=
+      ENNReal.measurable_ofReal.comp (continuous_norm.measurable.pow_const _)
+    let Bc : Set ℂ := (Metric.closedBall (0 : ℂ) R₀)ᶜ
+    have hBc : MeasurableSet Bc := measurableSet_closedBall.compl
+    have heq : ∫⁻ x in Bc, g x ∂σ =
+        ∫⁻ t in Set.Ici (2 : ℝ), (dens * ((Bc.indicator g) ∘ Complex.ofReal)) t
+          ∂(volume : Measure ℝ) := by
+      rw [← lintegral_indicator hBc, lintegral_map (hg_meas.indicator hBc)
+          Complex.continuous_ofReal.measurable]
+      exact lintegral_withDensity_eq_lintegral_mul _ hdens_meas
+        ((hg_meas.indicator hBc).comp Complex.continuous_ofReal.measurable)
+    rw [heq]
+    have hle : ∫⁻ t in Set.Ici R₁, ENNReal.ofReal t⁻¹ ∂(volume : Measure ℝ) ≤
+        ∫⁻ t in Set.Ici (2 : ℝ), (dens * ((Bc.indicator g) ∘ Complex.ofReal)) t
+          ∂(volume : Measure ℝ) := by
+      refine le_trans ?_ (lintegral_mono_set (Set.Ici_subset_Ici.mpr hR₁2))
+      refine setLIntegral_mono' measurableSet_Ici fun t ht ↦ ?_
+      have ht_pos : 0 < t := lt_of_lt_of_le (by norm_num) (hR₁2.trans ht)
+      have htBc : (t : ℂ) ∈ Bc := by
+        simp only [Bc, Set.mem_compl_iff, Metric.mem_closedBall, dist_zero_right,
+          Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht_pos, not_le]
+        exact lt_of_lt_of_le hR₁0 ht
+      dsimp only [Pi.mul_apply, Function.comp_apply, dens, g]
+      rw [Set.indicator_of_mem htBc, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht_pos,
+        ← ENNReal.ofReal_mul (pow_nonneg ht_pos.le _)]
+      refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
+      rw [← Real.rpow_neg_one t, show (-1 : ℝ) = (p : ℝ) + -(p + 1 : ℝ) by ring,
+        Real.rpow_add ht_pos, Real.rpow_natCast]
+    rw [lintegral_Ici_inv_eq_top R₁ (le_trans (by norm_num) hR₁2)] at hle
+    exact top_unique hle
+  refine ⟨σ, hσ_loc, hσ_null, htail_eq_top, fun hae ↦ ?_⟩
+  let S_supp : Set ℂ := {z : ℂ | z.im = 0 ∧ 2 ≤ z.re}
+  have hS_supp_meas : MeasurableSet S_supp :=
+    ((isClosed_eq Complex.continuous_im continuous_const).inter
+      (isClosed_le continuous_const Complex.continuous_re)).measurableSet
+  have hσ_compl : σ S_suppᶜ = 0 := by
+    rw [Measure.map_apply Complex.continuous_ofReal.measurable hS_supp_meas.compl,
+      show (Complex.ofReal : ℝ → ℂ) ⁻¹' S_suppᶜ = (Set.Ici (2 : ℝ))ᶜ from by ext t; simp [S_supp],
+      withDensity_apply _ measurableSet_Ici.compl,
+      Measure.restrict_restrict measurableSet_Ici.compl, Set.compl_inter_self,
+      Measure.restrict_empty, lintegral_zero_measure]
+  have hcompl_ae : ∀ᵐ γ ∂(poissonConfigMeasure 1 σ), γ.toMeasure S_suppᶜ = 0 :=
+    (isPoissonRandomMeasure_toMeasure_poissonConfigMeasure (S := ℂ) 1 σ).ae_eq_zero
+      (by simpa using hσ_compl)
+  have hpts_ae : ∀ᵐ γ ∂(poissonConfigMeasure 1 σ), ∀ x ∈ γ.pts, x.im = 0 ∧ 2 ≤ x.re := by
+    filter_upwards [hcompl_ae] with γ hγ x hx
+    by_contra hnot
+    have h1 : (1 : ℝ≥0∞) ≤ γ.toMeasure S_suppᶜ := calc
+      (1 : ℝ≥0∞) = γ.toMeasure {x} := by
+        rw [γ.toMeasure_apply (measurableSet_singleton x),
+          Set.inter_eq_right.mpr (Set.singleton_subset_iff.mpr hx), Set.encard_singleton]; simp
+      _ ≤ γ.toMeasure S_suppᶜ := measure_mono (Set.singleton_subset_iff.mpr hnot)
+    exact one_ne_zero (le_zero_iff.mp (hγ ▸ h1))
+  let f : ℂ → ℝ≥0∞ := S_supp.indicator (fun x ↦ ENNReal.ofReal (x.re ^ (-(p + 1 : ℝ))))
+  have hf_meas : Measurable f := (ENNReal.measurable_ofReal.comp
+    ((Complex.continuous_re.measurable).pow_const _)).indicator hS_supp_meas
+  have hlap := laplaceFunctional_poissonConfigMeasure σ hf_meas
+  have hexp_int_top : ∫⁻ x, 1 - (ENNReal.expNeg (f x) : ℝ≥0∞) ∂σ = ⊤ := by
+    have hmeas1 : Measurable (fun x : ℂ ↦ 1 - (ENNReal.expNeg (f x) : ℝ≥0∞)) :=
+      measurable_const.sub (ENNReal.continuous_coe.measurable.comp
+        (ENNReal.measurable_expNeg.comp hf_meas))
+    rw [lintegral_map hmeas1 Complex.continuous_ofReal.measurable]
+    change ∫⁻ t, ((fun x : ℂ ↦ 1 - (ENNReal.expNeg (f x) : ℝ≥0∞)) ∘ Complex.ofReal) t ∂μ₀ = _
+    rw [lintegral_withDensity_eq_lintegral_mul _ hdens_meas
+        (hmeas1.comp Complex.continuous_ofReal.measurable)]
+    have hlow : ENNReal.ofReal (1 / 2 : ℝ) *
+        ∫⁻ t in Set.Ici (2 : ℝ), ENNReal.ofReal t⁻¹ ∂(volume : Measure ℝ) ≤
+        ∫⁻ t in Set.Ici (2 : ℝ),
+          (dens * ((fun x : ℂ ↦ 1 - (ENNReal.expNeg (f x) : ℝ≥0∞)) ∘ Complex.ofReal)) t
+          ∂(volume : Measure ℝ) := by
+      rw [← lintegral_const_mul _ (by fun_prop : Measurable fun t : ℝ ↦ ENNReal.ofReal t⁻¹)]
+      refine setLIntegral_mono' measurableSet_Ici fun t ht ↦ ?_
+      have ht_pos : 0 < t := by linarith [show (2 : ℝ) ≤ t from ht]
+      let u : ℝ := t ^ (-(p + 1 : ℝ))
+      have hu0 : 0 ≤ u := Real.rpow_nonneg ht_pos.le _
+      have hexp_bound : Real.exp (-u) ≤ 1 - u / 2 := by
+        have h1u : 0 < 1 + u := by linarith
+        have hu1 : u ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos
+          (by linarith [show (2 : ℝ) ≤ t from ht]) (by linarith)
+        have hexp_inv : Real.exp (-u) ≤ (1 + u)⁻¹ :=
+          (Real.exp_neg u).symm ▸ inv_anti₀ h1u (by linarith [Real.add_one_le_exp u])
+        exact hexp_inv.trans ((inv_le_iff_one_le_mul₀ h1u).mpr (by nlinarith))
+      have hsub_bound : ENNReal.ofReal (u / 2) ≤ 1 - (ENNReal.expNeg (f (t : ℂ)) : ℝ≥0∞) := by
+        have hfu : f (t : ℂ) = ENNReal.ofReal u := by
+          simp [f, Set.indicator_of_mem (show (t : ℂ) ∈ S_supp from by
+            simp [S_supp, show (2 : ℝ) ≤ t from ht]), u]
+        have hcoe :
+            (ENNReal.expNeg (ENNReal.ofReal u) : ℝ≥0∞) = ENNReal.ofReal (Real.exp (-u)) := by
+          rw [show ENNReal.ofReal u = ((u.toNNReal : ℝ≥0) : ℝ≥0∞) from rfl, ENNReal.expNeg_coe,
+            Real.coe_toNNReal u hu0]; rfl
+        rw [hfu, hcoe, ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 (Real.exp_pos _).le]
+        exact ENNReal.ofReal_le_ofReal (by linarith)
+      have hmul_le : ENNReal.ofReal (1 / 2) * ENNReal.ofReal t⁻¹ ≤
+          dens t * ENNReal.ofReal (u / 2) := by
+        rw [← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_mul (pow_nonneg ht_pos.le _)]
+        refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
+        have hut : t ^ p * u = t⁻¹ := by
+          rw [show u = t ^ (-(p + 1 : ℝ)) from rfl, ← Real.rpow_natCast t p,
+            ← Real.rpow_add ht_pos, show (p : ℝ) + -(p + 1 : ℝ) = (-1 : ℝ) by ring,
+            Real.rpow_neg_one]
+        linarith [hut]
+      exact hmul_le.trans (by dsimp only [Pi.mul_apply, Function.comp_apply]; gcongr)
+    rw [lintegral_Ici_inv_eq_top 2 (by norm_num),
+      ENNReal.mul_top (ENNReal.ofReal_pos.mpr (by norm_num)).ne'] at hlow
+    exact top_unique hlow
+  rw [hexp_int_top, ENNReal.expNeg_top, ENNReal.coe_zero] at hlap
+  have hmeas_exp :
+      Measurable (fun γ : PointConfig ℂ ↦ (ENNReal.expNeg (liftedFunENN f γ) : ℝ≥0∞)) := by
+    refine ENNReal.continuous_coe.measurable.comp (ENNReal.measurable_expNeg.comp ?_)
+    rw [show liftedFunENN f = fun γ ↦ ∫⁻ x, f x ∂γ.toMeasure from
+      funext fun γ ↦ liftedFunENN_eq_lintegral γ hf_meas]
+    exact (Measure.measurable_lintegral hf_meas).comp PointConfig.measurable_toMeasure
+  have hlifted_top : ∀ᵐ γ ∂(poissonConfigMeasure 1 σ), liftedFunENN f γ = ⊤ := by
+    filter_upwards [(lintegral_eq_zero_iff hmeas_exp).mp hlap] with γ hγ
+    exact ENNReal.expNeg_eq_zero_iff.mp (ENNReal.coe_eq_zero.mp hγ)
+  have hbad : ∀ᵐ γ ∂(poissonConfigMeasure 1 σ), False := by
+    filter_upwards [hae, hpts_ae, hlifted_top] with γ hzero_set hpts htop
+    have h1_notMem : (1 : ℂ) ∉ γ.pts := fun h1 ↦ by
+      have hre := (hpts 1 h1).2; norm_num at hre
+    have hprod_zero : poissonWeierstrassProduct p γ 1 = 0 := by
+      rw [poissonWeierstrassProduct_def, PaperLib.Complex.divisorCanonicalProduct_def]
+      refine HasProd.tprod_eq ?_
+      rw [HasProd, SummationFilter.unconditional_filter, Metric.tendsto_nhds]
+      intro ε hε
+      let M : ℝ := max 1 (((p : ℝ) + 1) * (-Real.log (ε / 2)))
+      have hM : 0 < M ∧ Real.exp (-M / ((p : ℝ) + 1)) < ε := by
+        refine ⟨lt_of_lt_of_le zero_lt_one (le_max_left _ _), ?_⟩
+        have hdiv : -M / ((p : ℝ) + 1) ≤ Real.log (ε / 2) := by
+          rw [neg_div, neg_le, le_div_iff₀ (by positivity)]
+          linarith [le_max_right 1 (((p : ℝ) + 1) * (-Real.log (ε / 2)))]
+        linarith [(Real.exp_le_exp.mpr hdiv).trans_eq (Real.exp_log (half_pos hε))]
+      let ι : Function.support (simpleDivisor γ) → γ.pts :=
+        fun ρ ↦ ⟨ρ.1, ((mem_support_simpleDivisor_iff γ).mp ρ.2).1⟩
+      have hι_surj : Function.Surjective ι := fun ⟨x, hx⟩ ↦
+        ⟨⟨x, (mem_support_simpleDivisor_iff γ).mpr ⟨hx, fun hz ↦ by
+          have hre := (hpts x hx).2; rw [hz, Complex.zero_re] at hre; norm_num at hre⟩⟩,
+          Subtype.ext rfl⟩
+      let e := Equiv.ofBijective ι
+        ⟨fun _ _ h ↦ Subtype.ext (congrArg (Subtype.val : γ.pts → ℂ) h), hι_surj⟩
+      have hsum_top : (∑' ρ : Function.support (simpleDivisor γ),
+          ENNReal.ofReal ((ρ : ℂ).re ^ (-(p + 1 : ℝ)))) = ⊤ := by
+        rw [← htop, liftedFunENN_def, ← e.tsum_eq]
+        refine tsum_congr fun ρ ↦ ?_
+        have hmem : (e ρ : ℂ) ∈ S_supp := hpts _ (e ρ).2
+        dsimp only [f]; rw [Set.indicator_of_mem hmem]; rfl
+      have hfind : ∃ s₀ : Finset (Function.support (simpleDivisor γ)),
+          M ≤ ∑ ρ ∈ s₀, (ρ : ℂ).re ^ (-(p + 1 : ℝ)) := by
+        by_contra hnot; push Not at hnot
+        rw [tsum_eq_iSup_sum] at hsum_top
+        have hle_M : ⨆ s : Finset (Function.support (simpleDivisor γ)),
+            ∑ ρ ∈ s, ENNReal.ofReal ((ρ : ℂ).re ^ (-(p + 1 : ℝ))) ≤ ENNReal.ofReal M :=
+          iSup_le fun s ↦ by
+            rw [← ENNReal.ofReal_sum_of_nonneg fun ρ _ ↦
+              Real.rpow_nonneg (by linarith [(hpts (ι ρ).1 (ι ρ).2).2]) _]
+            exact ENNReal.ofReal_le_ofReal (hnot s).le
+        rw [hsum_top] at hle_M
+        exact ENNReal.coe_lt_top.ne (top_unique hle_M)
+      rcases hfind with ⟨s₀, hs₀⟩
+      rw [Filter.eventually_atTop]; refine ⟨s₀, fun s hs ↦ ?_⟩
+      rw [dist_zero_right, norm_prod]
+      have hfactor_bound : ∀ ρ : Function.support (simpleDivisor γ),
+          ‖Complex.weierstrassFactor p (1 / (ρ : ℂ)) ^ simpleDivisor γ ρ‖ ≤
+            Real.exp (-((ρ : ℂ).re ^ (-(p + 1 : ℝ))) / ((p : ℝ) + 1)) := fun ρ ↦ by
+        have hρ_S : (ρ : ℂ) ∈ S_supp := hpts _ (ι ρ).2
+        let u : ℝ := ((ρ : ℂ).re)⁻¹
+        have h1ρ : (1 : ℂ) / (ρ : ℂ) = (u : ℂ) := by
+          rw [show (ρ : ℂ) = ((ρ : ℂ).re : ℂ) from Complex.ext rfl hρ_S.1, one_div,
+            ← Complex.ofReal_inv]
+        rw [simpleDivisor_of_mem_support γ ρ.2, pow_one, h1ρ]
+        refine (norm_weierstrassFactor_le_exp_neg_ofReal (inv_nonneg.mpr (by linarith [hρ_S.2]))
+          (inv_lt_one_iff₀.mpr (Or.inr (by linarith [hρ_S.2])))).trans_eq ?_
+        congr 2
+        rw [← Real.rpow_natCast u (p + 1), Real.inv_rpow (by linarith [hρ_S.2]),
+          ← Real.rpow_neg (by linarith [hρ_S.2])]
+        push_cast; rfl
+      have hle_one : ∀ ρ : Function.support (simpleDivisor γ),
+          ‖Complex.weierstrassFactor p (1 / (ρ : ℂ)) ^ simpleDivisor γ ρ‖ ≤ 1 := fun ρ ↦
+        (hfactor_bound ρ).trans (Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg
+          (neg_nonpos.mpr (Real.rpow_nonneg (by linarith [(hpts _ (ι ρ).2).2]) _)) (by positivity)))
+      calc
+        ∏ ρ ∈ s, ‖Complex.weierstrassFactor p (1 / (ρ : ℂ)) ^ simpleDivisor γ ρ‖
+          ≤ ∏ ρ ∈ s₀, ‖Complex.weierstrassFactor p (1 / (ρ : ℂ)) ^ simpleDivisor γ ρ‖ :=
+              Finset.prod_le_prod_of_subset_of_le_one₀ hs (fun _ _ ↦ norm_nonneg _)
+                fun ρ _ _ ↦ hle_one ρ
+        _ ≤ ∏ ρ ∈ s₀, Real.exp (-((ρ : ℂ).re ^ (-(p + 1 : ℝ))) / ((p : ℝ) + 1)) :=
+              Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun ρ _ ↦ hfactor_bound ρ
+        _ = Real.exp (-(∑ ρ ∈ s₀, (ρ : ℂ).re ^ (-(p + 1 : ℝ))) / ((p : ℝ) + 1)) := by
+              rw [← Real.exp_sum, ← Finset.sum_div, ← Finset.sum_neg_distrib]
+        _ ≤ Real.exp (-M / ((p : ℝ) + 1)) := Real.exp_le_exp.mpr (by
+              rw [neg_div, neg_div, neg_le_neg_iff]
+              exact div_le_div_of_nonneg_right hs₀ (by positivity))
+        _ < ε := hM.2
+    rw [← hzero_set] at h1_notMem; exact h1_notMem hprod_zero
+  exact hbad.exists.elim fun _ h ↦ h
 
 /-- **Remark 2.6** (`main.tex:361–363`): for every `p ≥ 2` and `π_m`-almost every `γ ∈ Γ(ℂ)`,
 the zero set of `Π_p(z, γ)` equals `γ.pts` and every zero is simple (analytic order `1`). -/

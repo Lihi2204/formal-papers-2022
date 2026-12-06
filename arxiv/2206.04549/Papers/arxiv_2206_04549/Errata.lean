@@ -85,7 +85,7 @@ lines 586--610), Algorithm 1 (`algo:opt-actual`, lines 652--691), and Theorem A.
 (`thm:sparse-coloring`, lines 720--727).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal
@@ -102,11 +102,11 @@ $\delta = 0$. -/
 def allOnesRowMatrix (n : ℕ) : Matrix (Fin 1) (Fin n) ℝ := Matrix.of fun _ _ ↦ 1
 
 /-- Definitional formula for `allOnesRowMatrix`. -/
-lemma allOnesRowMatrix_def (n : ℕ) : allOnesRowMatrix n = Matrix.of fun _ _ ↦ 1 := rfl
+lemma allOnesRowMatrix_def (n : ℕ) : allOnesRowMatrix n = Matrix.of fun _ _ ↦ 1 := by rfl
 
 /-- Entrywise evaluation of `allOnesRowMatrix`. -/
 @[simp, grind =] lemma allOnesRowMatrix_apply (n : ℕ) (i : Fin 1) (j : Fin n) :
-    allOnesRowMatrix n i j = 1 := rfl
+    allOnesRowMatrix n i j = 1 := by rfl
 
 /-- The $1 \times n$ all-ones matrix satisfies $\lVert A \rVert_{1 \to \infty} \le 1$. -/
 theorem maxEntryNorm_allOnesRowMatrix_le (n : ℕ) : maxEntryNorm (allOnesRowMatrix n) ≤ 1 := by
@@ -246,7 +246,7 @@ theorem optProgram_allOnesRowMatrix_lt_add {C ε C' : ℝ} (hC : 0 < C) (hε : 0
         _ ≤ ∑ j : Fin n, g j * yStar j := by
           refine Finset.sum_le_sum fun j _ ↦ ?_
           dsimp [yStar]; nlinarith [(hg j).1, div_pos (hR₁_pos.trans hR_lt) hn_pos]
-        _ = dotProd g yStar := rfl
+        _ = dotProd g yStar := by rfl
     linarith
   let μ := Discrepancy.gaussianPiFin n
   have hint1 : Integrable (lpMax A C') μ := integrable_lpMax A hC'_pos.le
@@ -313,11 +313,11 @@ def rescaledCube (n : ℕ) : Set (Fin n → ℝ) :=
 
 /-- Definitional formula for `rescaledCube`. -/
 lemma rescaledCube_def (n : ℕ) :
-    rescaledCube n = {x : Fin n → ℝ | ∀ j : Fin n, |x j| ≤ 1 / √(n : ℝ)} := rfl
+    rescaledCube n = {x : Fin n → ℝ | ∀ j : Fin n, |x j| ≤ 1 / √(n : ℝ)} := by rfl
 
 /-- Membership characterization for `rescaledCube`. -/
 @[simp, grind =] lemma mem_rescaledCube_iff (n : ℕ) (x : Fin n → ℝ) :
-    x ∈ rescaledCube n ↔ ∀ j : Fin n, |x j| ≤ 1 / √(n : ℝ) := Iff.rfl
+    x ∈ rescaledCube n ↔ ∀ j : Fin n, |x j| ≤ 1 / √(n : ℝ) := by exact Iff.rfl
 
 /-- `lraStep` always lands inside `rescaledCube n`. -/
 theorem lraStep_mem_rescaledCube (n : ℕ) (η : ℝ) (xPrev v : Fin n → ℝ) :
@@ -353,15 +353,15 @@ noncomputable def literalLraSeq (n : ℕ) (η : ℝ) (v : ℕ → Fin n → ℝ)
   | k + 2 => lraStep n η (literalLraSeq n η v xInit k) (v (k + 1))
 
 @[simp] lemma literalLraSeq_zero (n : ℕ) (η : ℝ) (v : ℕ → Fin n → ℝ) (xInit : Fin n → ℝ) :
-    literalLraSeq n η v xInit 0 = 0 := rfl
+    literalLraSeq n η v xInit 0 = 0 := by rfl
 
 @[simp] lemma literalLraSeq_one (n : ℕ) (η : ℝ) (v : ℕ → Fin n → ℝ) (xInit : Fin n → ℝ) :
-    literalLraSeq n η v xInit 1 = xInit := rfl
+    literalLraSeq n η v xInit 1 = xInit := by rfl
 
 @[simp] lemma literalLraSeq_succ_succ (n : ℕ) (η : ℝ) (v : ℕ → Fin n → ℝ) (xInit : Fin n → ℝ)
     (k : ℕ) :
     literalLraSeq n η v xInit (k + 2) =
-      lraStep n η (literalLraSeq n η v xInit k) (v (k + 1)) := rfl
+      lraStep n η (literalLraSeq n η v xInit k) (v (k + 1)) := by rfl
 
 /-- Intended online mirror descent recurrence from `main.tex:601-602`: $x_0 = 0$ and
 $x_{t+1} = \mathrm{LRA}(v_{t+1}, x_t)$ for $t \ge 0$. -/
@@ -370,10 +370,10 @@ noncomputable def intendedLraSeq (n : ℕ) (η : ℝ) (v : ℕ → Fin n → ℝ
   | t + 1 => lraStep n η (intendedLraSeq n η v t) (v (t + 1))
 
 @[simp] lemma intendedLraSeq_zero (n : ℕ) (η : ℝ) (v : ℕ → Fin n → ℝ) :
-    intendedLraSeq n η v 0 = 0 := rfl
+    intendedLraSeq n η v 0 = 0 := by rfl
 
 @[simp] lemma intendedLraSeq_succ (n : ℕ) (η : ℝ) (v : ℕ → Fin n → ℝ) (t : ℕ) :
-    intendedLraSeq n η v (t + 1) = lraStep n η (intendedLraSeq n η v t) (v (t + 1)) := rfl
+    intendedLraSeq n η v (t + 1) = lraStep n η (intendedLraSeq n η v t) (v (t + 1)) := by rfl
 
 private lemma eta_eight_eq_half : √(2 / (8 : ℝ)) = 1 / 2 := by
   have h : (2 / (8 : ℝ)) = (1 / 2 : ℝ) ^ 2 := by norm_num
@@ -435,7 +435,7 @@ theorem erratum_lemma_5_2_recurrence_counterexample :
       have hih := ih (by omega)
       rw [show k + 1 + 2 = (k + 2) + 1 by omega, intendedLraSeq_succ, lraStep_apply, hih, hη]
       dsimp [v]; norm_num
-  have hlit0_1 : literalLraSeq 1 η v 0 1 0 = 0 := rfl
+  have hlit0_1 : literalLraSeq 1 η v 0 1 0 = 0 := by rfl
   have hlit0_2 : literalLraSeq 1 η v 0 2 0 = -(1 / 2) := by
     simp [literalLraSeq_succ_succ, lraStep_apply, hη, v]; norm_num
   have hlit0_3 : literalLraSeq 1 η v 0 3 0 = -(1 / 2) := by
@@ -450,7 +450,7 @@ theorem erratum_lemma_5_2_recurrence_counterexample :
     simp [literalLraSeq_succ_succ, lraStep_apply, hη, v]; norm_num
   have hlit0_8 : literalLraSeq 1 η v 0 8 0 = -1 := by
     simp [literalLraSeq_succ_succ, lraStep_apply, hη, v]; norm_num
-  have hlit1_1 : literalLraSeq 1 η v xMax 1 0 = 1 := rfl
+  have hlit1_1 : literalLraSeq 1 η v xMax 1 0 = 1 := by rfl
   have hlit1_2 : literalLraSeq 1 η v xMax 2 0 = -(1 / 2) := by
     simp [literalLraSeq_succ_succ, lraStep_apply, hη, v]; norm_num
   have hlit1_3 : literalLraSeq 1 η v xMax 3 0 = 1 / 2 := by
@@ -465,7 +465,7 @@ theorem erratum_lemma_5_2_recurrence_counterexample :
     simp [literalLraSeq_succ_succ, lraStep_apply, hη, v]; norm_num
   have hlit1_8 : literalLraSeq 1 η v xMax 8 0 = -1 := by
     simp [literalLraSeq_succ_succ, lraStep_apply, hη, v]; norm_num
-  have hlitw_1 : literalLraSeq 1 η w 0 1 0 = 0 := rfl
+  have hlitw_1 : literalLraSeq 1 η w 0 1 0 = 0 := by rfl
   have hlitw_2 : literalLraSeq 1 η w 0 2 0 = -(1 / 2) := by
     simp [literalLraSeq_succ_succ, lraStep_apply, hη, w]; norm_num
   have hlitw_3 : literalLraSeq 1 η w 0 3 0 = 1 / 2 := by
@@ -771,7 +771,7 @@ theorem erratum_sparse_coloring_unit_dim_counterexample (C : ℝ) {n : ℕ}
   have hsum_eq : matVec A v 0 = (2 * (k : ℤ) - (n : ℤ) : ℤ) := by
     rw [matVec_apply]
     have h1 : ∀ j : Fin n, A 0 j * v j = if v j = 1 then (1 : ℝ) else (-1 : ℝ) := fun j ↦ by
-      dsimp [A]; rw [one_mul]
+      dsimp [A]; rw [allOnesRowMatrix_apply, one_mul]
       rcases hv j with h | h
       · simp [h]
       · simp [h, show (-1 : ℝ) ≠ 1 by norm_num]
@@ -821,5 +821,7 @@ theorem erratum_algorithm_1_steps_and_weight_counterexample :
   norm_num; linarith
 
 end Algorithm1Erratum
+
+attribute [nolint defsWithUnderscore] allOnesRowMatrix rescaledCube literalLraSeq intendedLraSeq
 
 end Papers.arxiv_2206_04549

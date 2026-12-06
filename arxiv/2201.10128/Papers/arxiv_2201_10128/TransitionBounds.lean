@@ -18,7 +18,7 @@ import Mathlib.Topology.Order.Basic
 /-!
 # Bounds on Transition Temperatures
 
-This module formalizes Section 3A of José Madrid, Barry Simon, and Daniel R. Wells,
+This module formalizes Section 4 of José Madrid, Barry Simon, and Daniel R. Wells,
 *Comparison of Ising Models Under Change of Apriori Measure* (`arXiv:2201.10128v1`),
 establishing finite-volume and infinite-volume correlation scaling under measure dilation
 $\nu^{(s)}$, comparison of two-point correlation functions under Wells domination, and lower and
@@ -31,25 +31,24 @@ $T_-(\mu)$ and $T_+(\mu)$.
   finite-volume pair-interaction ferromagnetic Ising Hamiltonians, Gibbs measures, and correlation
   functions on $\mathbb{Z}^d$.
 - `pairGibbsSpinMonomial_scaleMeasure` and
-  `pairGibbsSpinMonomial_ge_of_wellsDominatesReal_scaleMeasure`: exact rescaling identity `(3A.2)`
-  and correlation comparison `(3A.3)`.
+  `pairGibbsSpinMonomial_ge_of_wellsDominatesReal_scaleMeasure`: exact rescaling identity `(4.2)`
+  and correlation comparison `(4.3)`.
 - `twoPointFreeBC`, `highTempDecaySet`, `criticalTemp`: infinite-volume free-boundary-condition
-  two-point correlation function and transition temperature $T_c(\mu)$ defined via `(3A.1)`.
+  two-point correlation function and transition temperature $T_c(\mu)$ defined via `(4.1)`.
 - `criticalTemp_ge_of_wellsDominatesReal_scaleMeasure`,
   `criticalTemp_ge_wellsLowerThreshold_sq_mul`,
   `criticalTemp_ge_second_moment_mul`,
-  `criticalTemp_le_wellsUpperThreshold_sq_mul`: Proposition 3A.1 (`(3A.4)`–`(3A.6)`) and the upper
+  `criticalTemp_le_wellsUpperThreshold_sq_mul`: Proposition 4.1 (`(4.4)`–`(4.6)`) and the upper
   transition-temperature bound from $T_+(\mu)$.
 
 ## Source correspondence
 
-- `main.tex`, Section 3A (,
-  eqs. `\eqref{3A.1}`–`\eqref{3A.6}`):
-  - `\eqref{3A.1}`: `twoPointFreeBC`, `highTempDecaySet`, `criticalTemp`.
-  - `\eqref{3A.2}`: `pairGibbsSpinMonomial_scaleMeasure`.
-  - `\eqref{3A.3}`: `pairGibbsSpinMonomial_ge_of_wellsDominatesReal_scaleMeasure`,
+- `main.tex`, Section 4 (eqs. `(4.1)`–`(4.6)`):
+  - `(4.1)`: `twoPointFreeBC`, `highTempDecaySet`, `criticalTemp`.
+  - `(4.2)`: `pairGibbsSpinMonomial_scaleMeasure`.
+  - `(4.3)`: `pairGibbsSpinMonomial_ge_of_wellsDominatesReal_scaleMeasure`,
     `twoPointFreeBC_ge_of_wellsDominatesReal_scaleMeasure`.
-  - Proposition `\ref{P3A.1}` (`\eqref{3A.4}`, `\eqref{3A.5}`, `\eqref{3A.6}`):
+  - Proposition `4.1` (`(4.4)`, `(4.5)`, `(4.6)`):
     `criticalTemp_ge_of_wellsDominatesReal_scaleMeasure`,
     `criticalTemp_ge_wellsLowerThreshold_sq_mul`,
     `criticalTemp_ge_second_moment_mul`.
@@ -59,7 +58,7 @@ $T_-(\mu)$ and $T_+(\mu)$.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,15 +80,33 @@ def pairFerromagneticNegH (J : (Fin d → ℤ) → ℝ) (T : ℝ) (Λ : Finset (
     (σ : Λ → ℝ) : ℝ :=
   (1 / (2 * T)) * ∑ i : Λ, ∑ j : Λ, J (i.1 - j.1) * σ i * σ j
 
+/-- Definitional unfolding of `pairFerromagneticNegH`. -/
+theorem pairFerromagneticNegH_def (J : (Fin d → ℤ) → ℝ) (T : ℝ) (Λ : Finset (Fin d → ℤ))
+    (σ : Λ → ℝ) :
+    pairFerromagneticNegH J T Λ σ =
+      (1 / (2 * T)) * ∑ i : Λ, ∑ j : Λ, J (i.1 - j.1) * σ i * σ j := by rfl
+
 /-- Finite-volume pair-interaction Gibbs measure at temperature `T` with apriori measure `μ`. -/
 def pairGibbsMeasure (J : (Fin d → ℤ) → ℝ) (T : ℝ) (μ : Measure ℝ)
     (Λ : Finset (Fin d → ℤ)) : Measure (Λ → ℝ) :=
   gibbsMeasure (Measure.pi fun _ : Λ ↦ μ) (pairFerromagneticNegH J T Λ)
 
+/-- Definitional unfolding of `pairGibbsMeasure`. -/
+theorem pairGibbsMeasure_def (J : (Fin d → ℤ) → ℝ) (T : ℝ) (μ : Measure ℝ)
+    (Λ : Finset (Fin d → ℤ)) :
+    pairGibbsMeasure J T μ Λ =
+      gibbsMeasure (Measure.pi fun _ : Λ ↦ μ) (pairFerromagneticNegH J T Λ) := by rfl
+
 /-- Finite-volume Gibbs expectation of $\sigma^A$ for $A \subseteq \Lambda$. -/
 def pairGibbsSpinMonomial (J : (Fin d → ℤ) → ℝ) (T : ℝ) (μ : Measure ℝ)
     (Λ : Finset (Fin d → ℤ)) (A : Finset Λ) : ℝ :=
   ∫ σ, spinMonomial A σ ∂(pairGibbsMeasure J T μ Λ)
+
+/-- Definitional unfolding of `pairGibbsSpinMonomial`. -/
+theorem pairGibbsSpinMonomial_def (J : (Fin d → ℤ) → ℝ) (T : ℝ) (μ : Measure ℝ)
+    (Λ : Finset (Fin d → ℤ)) (A : Finset Λ) :
+    pairGibbsSpinMonomial J T μ Λ A =
+      ∫ σ, spinMonomial A σ ∂(pairGibbsMeasure J T μ Λ) := by rfl
 
 /-- Finite-volume free-boundary-condition two-point correlation $\langle \sigma_0 \sigma_j \rangle$
 on $\Lambda$ (defined to be `0` if `0 ∉ Λ` or `j ∉ Λ`). -/
@@ -98,6 +115,14 @@ def pairGibbsTwoPoint (J : (Fin d → ℤ) → ℝ) (T : ℝ) (μ : Measure ℝ)
   if h : 0 ∈ Λ ∧ j ∈ Λ then
     ∫ σ, σ ⟨0, h.1⟩ * σ ⟨j, h.2⟩ ∂(pairGibbsMeasure J T μ Λ)
   else 0
+
+/-- Definitional unfolding of `pairGibbsTwoPoint`. -/
+theorem pairGibbsTwoPoint_def (J : (Fin d → ℤ) → ℝ) (T : ℝ) (μ : Measure ℝ)
+    (Λ : Finset (Fin d → ℤ)) (j : Fin d → ℤ) :
+    pairGibbsTwoPoint J T μ Λ j =
+      if h : 0 ∈ Λ ∧ j ∈ Λ then
+        ∫ σ, σ ⟨0, h.1⟩ * σ ⟨j, h.2⟩ ∂(pairGibbsMeasure J T μ Λ)
+      else 0 := by rfl
 
 private lemma pairFerromagneticNegH_mem_cone {J : (Fin d → ℤ) → ℝ} (hJ : ∀ x, 0 ≤ J x)
     {T : ℝ} (hT : 0 < T) (Λ : Finset (Fin d → ℤ)) :
@@ -112,8 +137,8 @@ private lemma pairFerromagneticNegH_mem_cone {J : (Fin d → ℤ) → ℝ} (hJ :
   refine smul_mem_ginibreCone (by positivity) (sum_mem_ginibreCone Finset.univ fun i _ ↦ ?_)
   refine sum_mem_ginibreCone Finset.univ fun j _ ↦ smul_mem_ginibreCone (hJ _) ?_
   exact mul_mem_ginibreCone
-    (subset_ginibreCone _ ⟨i, id, Set.mem_singleton id, rfl⟩)
-    (subset_ginibreCone _ ⟨j, id, Set.mem_singleton id, rfl⟩)
+    (subset_ginibreCone _ (by rw [piLiftFamily_def]; exact ⟨i, id, Set.mem_singleton id, rfl⟩))
+    (subset_ginibreCone _ (by rw [piLiftFamily_def]; exact ⟨j, id, Set.mem_singleton id, rfl⟩))
 
 private lemma twoPoint_prod_mem_cone (Λ : Finset (Fin d → ℤ)) (u v : Λ) :
     (fun σ : Λ → ℝ ↦ σ u * σ v) ∈
@@ -121,8 +146,8 @@ private lemma twoPoint_prod_mem_cone (Λ : Finset (Fin d → ℤ)) (u v : Λ) :
   have hpi : (fun σ : Λ → ℝ ↦ σ u * σ v) = (fun σ : Λ → ℝ ↦ σ u) * (fun σ : Λ → ℝ ↦ σ v) := rfl
   rw [hpi]
   exact mul_mem_ginibreCone
-    (subset_ginibreCone _ ⟨u, id, Set.mem_singleton id, rfl⟩)
-    (subset_ginibreCone _ ⟨v, id, Set.mem_singleton id, rfl⟩)
+    (subset_ginibreCone _ (by rw [piLiftFamily_def]; exact ⟨u, id, Set.mem_singleton id, rfl⟩))
+    (subset_ginibreCone _ (by rw [piLiftFamily_def]; exact ⟨v, id, Set.mem_singleton id, rfl⟩))
 
 private lemma ae_abs_pairFerromagneticNegH_le {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {R : ℝ} (hμR : μ (Set.Icc (-R) R)ᶜ = 0) (J : (Fin d → ℤ) → ℝ) (T : ℝ)
@@ -204,7 +229,7 @@ private lemma pairFerromagneticNegH_scale (J : (Fin d → ℤ) → ℝ) {T s : �
         field_simp [hs]
     _ = pairFerromagneticNegH J (T / s ^ 2) Λ τ := rfl
 
-/-- Exact finite-volume scaling identity `(3A.2)`: for $s > 0$ and $T > 0$,
+/-- Exact finite-volume scaling identity `(4.2)`: for $s > 0$ and $T > 0$,
 $\langle \sigma^A \rangle_{T, \nu^{(s)}, \Lambda} =
 s^{|A|} \langle \sigma^A \rangle_{T/s^2, \nu, \Lambda}$. -/
 theorem pairGibbsSpinMonomial_scaleMeasure (J : (Fin d → ℤ) → ℝ) {T s : ℝ} (hs : 0 < s)
@@ -246,7 +271,7 @@ theorem pairGibbsSpinMonomial_scaleMeasure (J : (Fin d → ℤ) → ℝ) {T s : 
   rw [hH_eq, hF_eq, integral_const_mul]
   rfl
 
-/-- Exact finite-volume scaling identity `(3A.2)` for the two-point correlation function. -/
+/-- Exact finite-volume scaling identity `(4.2)` for the two-point correlation function. -/
 theorem pairGibbsTwoPoint_scaleMeasure (J : (Fin d → ℤ) → ℝ) {T s : ℝ} (hs : 0 < s)
     {ν : Measure ℝ} [IsProbabilityMeasure ν] {R : ℝ} (hνR : ν (Set.Icc (-R) R)ᶜ = 0)
     (Λ : Finset (Fin d → ℤ)) (j : Fin d → ℤ) :
@@ -284,7 +309,7 @@ theorem pairGibbsTwoPoint_scaleMeasure (J : (Fin d → ℤ) → ℝ) {T s : ℝ}
     rfl
   · ring
 
-/-- Finite-volume correlation comparison `(3A.3)`: if $\nu^{(s)} \triangleleft \mu$ with $s > 0$,
+/-- Finite-volume correlation comparison `(4.3)`: if $\nu^{(s)} \triangleleft \mu$ with $s > 0$,
 then for every ferromagnetic pair interaction $J \ge 0$, temperature $T > 0$, finite set
 $\Lambda \subset \mathbb{Z}^d$, and $A \subseteq \Lambda$, $s^{|A|} \langle \sigma^A
 \rangle_{T/s^2, \nu, \Lambda} \le \langle \sigma^A \rangle_{T, \mu, \Lambda}$. -/
@@ -297,7 +322,8 @@ theorem pairGibbsSpinMonomial_ge_of_wellsDominatesReal_scaleMeasure
     s ^ A.card * pairGibbsSpinMonomial J (T / s ^ 2) ν Λ A ≤
       pairGibbsSpinMonomial J T μ Λ A := by
   rw [← pairGibbsSpinMonomial_scaleMeasure J hs hνR Λ A]
-  have hW_cone := wellsDominates_ginibreCone (wellsDominates_pi fun _ : Λ ↦ hW)
+  have hW_cone := wellsDominates_ginibreCone
+    (wellsDominates_pi fun _ : Λ ↦ wellsDominatesReal_def.mp hW)
   rcases ae_abs_pairFerromagneticNegH_le
     (scaleMeasure_support_subset (le_of_lt hs) hνR) J T Λ with ⟨Mν, hMν⟩
   rcases ae_abs_pairFerromagneticNegH_le hμR J T Λ with ⟨Mμ, hMμ⟩
@@ -310,14 +336,15 @@ theorem pairGibbsSpinMonomial_ge_of_wellsDominatesReal_scaleMeasure
     rw [hdef]
     have hpi : (fun σ : Λ → ℝ ↦ ∏ i ∈ A, σ i) = ∏ i ∈ A, fun σ : Λ → ℝ ↦ σ i := by ext σ; simp
     rw [hpi]
-    exact prod_mem_ginibreCone A fun i _ ↦ subset_ginibreCone _ ⟨i, id, Set.mem_singleton id, rfl⟩
+    exact prod_mem_ginibreCone A fun i _ ↦
+      subset_ginibreCone _ (by rw [piLiftFamily_def]; exact ⟨i, id, Set.mem_singleton id, rfl⟩)
   exact integral_le_of_wellsDominates
     (wellsDominates_gibbsMeasure_ae hW_cone hH_idem
       (hMν.mono fun _ h ↦ le_trans h (le_max_left Mν Mμ))
       (hMμ.mono fun _ h ↦ le_trans h (le_max_right Mν Mμ)))
     hF_cone
 
-/-- Finite-volume two-point comparison `(3A.3)` under $\nu^{(s)} \triangleleft \mu$. -/
+/-- Finite-volume two-point comparison `(4.3)` under $\nu^{(s)} \triangleleft \mu$. -/
 theorem pairGibbsTwoPoint_ge_of_wellsDominatesReal_scaleMeasure
     {J : (Fin d → ℤ) → ℝ} (hJ : ∀ x, 0 ≤ J x) {T s : ℝ} (hT : 0 < T) (hs : 0 < s)
     {μ ν : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
@@ -329,7 +356,8 @@ theorem pairGibbsTwoPoint_ge_of_wellsDominatesReal_scaleMeasure
   rw [← pairGibbsTwoPoint_scaleMeasure J hs hνR Λ j]
   dsimp [pairGibbsTwoPoint]
   split_ifs with h
-  · have hW_cone := wellsDominates_ginibreCone (wellsDominates_pi fun _ : Λ ↦ hW)
+  · have hW_cone := wellsDominates_ginibreCone
+      (wellsDominates_pi fun _ : Λ ↦ wellsDominatesReal_def.mp hW)
     rcases ae_abs_pairFerromagneticNegH_le
       (scaleMeasure_support_subset (le_of_lt hs) hνR) J T Λ with ⟨Mν, hMν⟩
     rcases ae_abs_pairFerromagneticNegH_le hμR J T Λ with ⟨Mμ, hMμ⟩
@@ -450,7 +478,7 @@ theorem pairGibbsTwoPoint_le_sq (J : (Fin d → ℤ) → ℝ) (T : ℝ)
 
 end PairInteractions
 
-/-! ### Infinite-volume two-point correlations and Proposition 3A.1 -/
+/-! ### Infinite-volume two-point correlations and Proposition 4.1 -/
 
 section TransitionTemperatures
 
@@ -462,6 +490,11 @@ $\langle \sigma_0 \sigma_j \rangle_{T,\mu} =
 def twoPointFreeBC (J : (Fin d → ℤ) → ℝ) (T : ℝ) (μ : Measure ℝ) (j : Fin d → ℤ) : ℝ :=
   ⨆ Λ : Finset (Fin d → ℤ), pairGibbsTwoPoint J T μ Λ j
 
+/-- Definitional unfolding of `twoPointFreeBC`. -/
+theorem twoPointFreeBC_def (J : (Fin d → ℤ) → ℝ) (T : ℝ) (μ : Measure ℝ) (j : Fin d → ℤ) :
+    twoPointFreeBC J T μ j = ⨆ Λ : Finset (Fin d → ℤ), pairGibbsTwoPoint J T μ Λ j := by
+  rfl
+
 /-- Non-negativity of the infinite-volume free-BC two-point correlation function. -/
 theorem twoPointFreeBC_nonneg {J : (Fin d → ℤ) → ℝ} (hJ : ∀ x, 0 ≤ J x) {T : ℝ} (hT : 0 < T)
     {μ : Measure ℝ} [IsProbabilityMeasure μ] (hμ_even : IsEvenMeasure μ)
@@ -471,7 +504,7 @@ theorem twoPointFreeBC_nonneg {J : (Fin d → ℤ) → ℝ} (hJ : ∀ x, 0 ≤ J
     ⟨(max R 0) ^ 2, by rintro _ ⟨Λ, rfl⟩; exact pairGibbsTwoPoint_le_sq J T hμR Λ j⟩
   exact (pairGibbsTwoPoint_nonneg hJ hT hμ_even hμR ∅ j).trans (le_ciSup hbdd ∅)
 
-/-- Infinite-volume two-point comparison `(3A.3)` under $\nu^{(s)} \triangleleft \mu$:
+/-- Infinite-volume two-point comparison `(4.3)` under $\nu^{(s)} \triangleleft \mu$:
 $s^2 \langle \sigma_0 \sigma_j \rangle_{T/s^2, \nu} \le
 \langle \sigma_0 \sigma_j \rangle_{T, \mu}$. -/
 theorem twoPointFreeBC_ge_of_wellsDominatesReal_scaleMeasure
@@ -491,18 +524,24 @@ theorem twoPointFreeBC_ge_of_wellsDominatesReal_scaleMeasure
     (le_ciSup hbdd_μ Λ)
 
 /-- Set of positive temperatures $T > 0$ at which the infinite-volume free-BC two-point
-correlation decays as $|j| \to \infty$ (`\eqref{3A.1}`). -/
+correlation decays as $|j| \to \infty$ (`(4.1)`). -/
 def highTempDecaySet (J : (Fin d → ℤ) → ℝ) (μ : Measure ℝ) : Set ℝ :=
   {T : ℝ | 0 < T ∧ Tendsto (twoPointFreeBC J T μ) cofinite (nhds 0)}
 
-/-- Transition temperature $T_c(\mu)$ defined via `(3A.1)` as the infimum of positive temperatures
+/-- Definitional unfolding of `highTempDecaySet`. -/
+theorem highTempDecaySet_def (J : (Fin d → ℤ) → ℝ) (μ : Measure ℝ) :
+    highTempDecaySet J μ =
+      {T : ℝ | 0 < T ∧ Tendsto (twoPointFreeBC J T μ) cofinite (nhds 0)} := by
+  rfl
+
+/-- Transition temperature $T_c(\mu)$ defined via `(4.1)` as the infimum of positive temperatures
 at which $\lim_{j \to \infty} \langle \sigma_0 \sigma_j \rangle_{T,\mu} = 0$. -/
 def criticalTemp (J : (Fin d → ℤ) → ℝ) (μ : Measure ℝ) : ℝ :=
   sInf (highTempDecaySet J μ)
 
 /-- Definitional unfolding of `criticalTemp`. -/
 theorem criticalTemp_def (J : (Fin d → ℤ) → ℝ) (μ : Measure ℝ) :
-    criticalTemp J μ = sInf (highTempDecaySet J μ) :=
+    criticalTemp J μ = sInf (highTempDecaySet J μ) := by
   rfl
 
 /-- `criticalTemp J μ` is always non-negative. -/
@@ -510,7 +549,7 @@ theorem criticalTemp_nonneg (J : (Fin d → ℤ) → ℝ) (μ : Measure ℝ) :
     0 ≤ criticalTemp J μ :=
   Real.sInf_nonneg fun _ hT ↦ le_of_lt hT.1
 
-/-- Proposition 3A.1 (`(3A.4)`): if $\nu^{(s)} \triangleleft \mu$ for two compactly supported
+/-- Proposition 4.1 (`(4.4)`): if $\nu^{(s)} \triangleleft \mu$ for two compactly supported
 even probability measures $\mu, \nu$ with $s > 0$, then $T_c(\mu) \ge s^2 T_c(\nu)$. -/
 theorem criticalTemp_ge_of_wellsDominatesReal_scaleMeasure
     {J : (Fin d → ℤ) → ℝ} (hJ : ∀ x, 0 ≤ J x) {s : ℝ} (hs : 0 < s)
@@ -545,7 +584,7 @@ theorem criticalTemp_ge_of_wellsDominatesReal_scaleMeasure
     exact hle
   exact le_csInf ⟨T₀, hT₀⟩ hle_all
 
-/-- Proposition 3A.1 (`(3A.5)`): for any compactly supported even probability measure
+/-- Proposition 4.1 (`(4.5)`): for any compactly supported even probability measure
 $\mu \ne \delta_0$, $T_c(\mu) \ge T_-(\mu)^2 T_c(b_1)$. -/
 theorem criticalTemp_ge_wellsLowerThreshold_sq_mul
     {J : (Fin d → ℤ) → ℝ} (hJ : ∀ x, 0 ≤ J x)
@@ -562,7 +601,7 @@ theorem criticalTemp_ge_wellsLowerThreshold_sq_mul
   exact criticalTemp_ge_of_wellsDominatesReal_scaleMeasure hJ hT_pos
     (isEvenMeasure_bernoulliMeasure 1) hμR (bernoulliMeasure_support_subset zero_le_one) hW hdecay
 
-/-- Proposition 3A.1 (`(3A.6)`): if $T_-$ is canonical for $\mu$, then
+/-- Proposition 4.1 (`(4.6)`): if $T_-$ is canonical for $\mu$, then
 $T_c(\mu) \ge \langle x^2 \rangle_\mu T_c(b_1)$. -/
 theorem criticalTemp_ge_second_moment_mul
     {J : (Fin d → ℤ) → ℝ} (hJ : ∀ x, 0 ≤ J x)
@@ -571,7 +610,7 @@ theorem criticalTemp_ge_second_moment_mul
     (hcan : IsCanonicalLowerBound μ)
     (hdecay : (highTempDecaySet J μ).Nonempty) :
     (∫ x, x ^ 2 ∂μ) * criticalTemp J (bernoulliMeasure 1) ≤ criticalTemp J μ := by
-  rw [← hcan]
+  rw [← (isCanonicalLowerBound_def μ).mp hcan]
   exact (criticalTemp_ge_wellsLowerThreshold_sq_mul hJ hμ_even hμR hne0 hdecay).2
 
 /-- Upper bound on $T_c(\mu)$ from the upper Wells threshold $T_+(\mu)$:
@@ -590,7 +629,7 @@ theorem criticalTemp_le_wellsUpperThreshold_sq_mul
       (hcomp.2.2.1 (le_of_lt hT_pos)).mpr le_rfl
     have hscale := (wellsDominatesReal_scaleMeasure_iff
       (by
-        rintro f hf; rw [Set.mem_singleton_iff.mp hf]
+        rw [hasFiniteMoments_def]; rintro f hf; rw [Set.mem_singleton_iff.mp hf]
         let R₀ := max R 0
         refine ⟨aestronglyMeasurable_id, fun m ↦
           (integrable_const (R₀ ^ m)).mono' (aestronglyMeasurable_id.norm.pow m) ?_⟩

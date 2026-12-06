@@ -23,11 +23,11 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
 
 Formalizes the vertical-line integrability (`Complex.VerticalIntegrable`) and Bromwich inverse
 Mellin transform (`mellinInv`) representations used in the proofs of Proposition 3.1
-(`3_Balanced_priors.tex` lines 96–102, `\eqref{eq:mellin_inv}`) and Theorem 3.1
-(`3_Balanced_priors.tex` lines 158–165, `\eqref{eq:mellin_inv}`), together with the
+(`3_Balanced_priors.tex` lines 96–102, Eq. (21)) and Theorem 3.1
+(`3_Balanced_priors.tex` lines 158–165, Eq. (21)), together with the
 Mellin–Barnes representation of Kummer's confluent hypergeometric function `U` (DLMF 13.4.17) and
 Mellin-transform uniqueness for the DSD prior multiplicative convolution equation
-(`\eqref{eq:inteqth}`), of Gardini, Greco, and Trivisano (`arXiv:2212.09544v1`) under standard
+(Eq. (14)), of Gardini, Greco, and Trivisano (`arXiv:2212.09544v1`) under standard
 Lean axioms.
 
 ## Main results

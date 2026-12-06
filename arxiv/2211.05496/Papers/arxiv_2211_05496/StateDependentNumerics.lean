@@ -54,7 +54,7 @@ Sullivan (arXiv:2211.05496):
   `Papers.arxiv_2211_05496.linearSystem_sampling_fiveTerm_sandwich_rule24`,
   `Papers.arxiv_2211_05496.linearSystem_sampling_fiveTerm_sandwich_rule13`,
   `Papers.arxiv_2211_05496.exists_witness_linearSystem_stateDependent`: Section 5.1 linear ODE
-  bounds, exact scalar  realization, five-term sandwiches, and $2$-D witness.
+  bounds, exact scalar Corollary 4.13 realization, five-term sandwiches, and $2$-D witness.
 - `Papers.arxiv_2211_05496.nonlinearScalarVecSol`,
   `Papers.arxiv_2211_05496.nonlinearExactVecFlow`,
   `Papers.arxiv_2211_05496.nonlinearForwardEulerVec`,
@@ -72,7 +72,7 @@ Sullivan (arXiv:2211.05496):
 
 ## Source correspondence
 
--  (`5_Numerics.tex:49–55, 102–105`):
+- Figure 5.3 (`5_Numerics.tex:49–55, 102–105`):
   `integral_norm_sampledPerturbation_sq_le_pow_of_rule24`,
   `tendsto_sampledPerturbation_sq_atTop_zero_of_rule24`,
   `sup_sampledPerturbation_sq_le_pow_of_rule24`,
@@ -81,15 +81,15 @@ Sullivan (arXiv:2211.05496):
   `tendsto_sampledPerturbation_sq_atTop_zero_of_rule13`,
   `sup_sampledPerturbation_sq_le_pow_of_rule13`,
   `tendsto_sup_sampledPerturbation_sq_atTop_zero_of_rule13`.
-- , , ,
-   (`5_Numerics.tex:56–71, 80–115`):
+- Corollaries 4.13 and 4.14, Eqs. (4.19) and (4.22), and Section 5.1
+  (`5_Numerics.tex:56–71, 80–115`):
   `linearSystem_sampling_rule24_bound`, `linearSystem_sampling_rule13_bound`,
   `linearExactFlow_sub_linearForwardEuler_dim_one`, `linearSystem_sampling_rule24_paper_dim_one`,
   `linearSystem_sampling_mse_le_fiveTermNumBound_rule24`,
   `linearSystem_sampling_mse_le_fiveTermNumBound_rule13`,
   `linearSystem_sampling_fiveTerm_sandwich_rule24`,
   `linearSystem_sampling_fiveTerm_sandwich_rule13`, `exists_witness_linearSystem_stateDependent`.
-- ,  (`5_Numerics.tex:144–159, 168–177`):
+- Section 5.2 and Eq. (5.3) (`5_Numerics.tex:144–159, 168–177`):
   `nonlinearScalarVecSol`, `nonlinearExactVecFlow`, `nonlinearForwardEulerVec`,
   `isExactFlowOn_nonlinearScalarVecSol`, `hasPropagatorLipschitz_nonlinearForwardEulerVec`,
   `hasPropagatorLipschitz_nonlinearExactVecFlow`, `one_lt_spararealConstB_nonlinearForwardEulerVec`,
@@ -102,10 +102,10 @@ Sullivan (arXiv:2211.05496):
 
 - None beyond those recorded in `LinearSystemNumerics.lean`, `NonlinearScalarNumerics.lean`,
   `StateDependent.lean`, and `Papers/arxiv_2211_05496/README.md` (`meshStep 0 2 20 = 1 / 10` and
-  $B > 1$ on Section 5.2 restricting  to `fiveTermNumBound`).
+  $B > 1$ on Section 5.2 restricting Corollaries 4.13 and 4.14 to `fiveTermNumBound`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -731,11 +731,11 @@ private lemma norm_fin_one (v : Fin 1 → ℝ) : ‖v‖ = |v 0| :=
 def nonlinearScalarVecSol (t : ℝ) : Fin 1 → ℝ := fun _ ↦ nonlinearScalarSol t
 
 lemma nonlinearScalarVecSol_def (t : ℝ) :
-    nonlinearScalarVecSol t = fun _ ↦ nonlinearScalarSol t := rfl
+    nonlinearScalarVecSol t = fun _ ↦ nonlinearScalarSol t := by rfl
 
 @[simp, grind =]
 lemma nonlinearScalarVecSol_apply (t : ℝ) (i : Fin 1) :
-    nonlinearScalarVecSol t i = nonlinearScalarSol t := rfl
+    nonlinearScalarVecSol t i = nonlinearScalarSol t := by rfl
 
 /-- Initial condition `nonlinearScalarVecSol (-1) = fun _ ↦ 5`. -/
 @[simp, grind =]
@@ -747,11 +747,11 @@ def nonlinearExactVecFlow (ΔT : ℝ) (u : Fin 1 → ℝ) : Fin 1 → ℝ :=
   fun _ ↦ nonlinearExactFlow ΔT (u 0)
 
 lemma nonlinearExactVecFlow_def (ΔT : ℝ) :
-    nonlinearExactVecFlow ΔT = fun u _ ↦ nonlinearExactFlow ΔT (u 0) := rfl
+    nonlinearExactVecFlow ΔT = fun u _ ↦ nonlinearExactFlow ΔT (u 0) := by rfl
 
 @[simp, grind =]
 lemma nonlinearExactVecFlow_apply (ΔT : ℝ) (u : Fin 1 → ℝ) (i : Fin 1) :
-    nonlinearExactVecFlow ΔT u i = nonlinearExactFlow ΔT (u 0) := rfl
+    nonlinearExactVecFlow ΔT u i = nonlinearExactFlow ΔT (u 0) := by rfl
 
 /-- Vector-lifted forward Euler coarse propagator on `Fin 1 → ℝ` for the autonomous scalar ODE
 $u'(t) = \sqrt{u(t)^2 + 2}$. -/
@@ -759,11 +759,11 @@ def nonlinearForwardEulerVec (ΔT : ℝ) (u : Fin 1 → ℝ) : Fin 1 → ℝ :=
   fun _ ↦ nonlinearForwardEuler ΔT (u 0)
 
 lemma nonlinearForwardEulerVec_def (ΔT : ℝ) :
-    nonlinearForwardEulerVec ΔT = fun u _ ↦ nonlinearForwardEuler ΔT (u 0) := rfl
+    nonlinearForwardEulerVec ΔT = fun u _ ↦ nonlinearForwardEuler ΔT (u 0) := by rfl
 
 @[simp, grind =]
 lemma nonlinearForwardEulerVec_apply (ΔT : ℝ) (u : Fin 1 → ℝ) (i : Fin 1) :
-    nonlinearForwardEulerVec ΔT u i = nonlinearForwardEuler ΔT (u 0) := rfl
+    nonlinearForwardEulerVec ΔT u i = nonlinearForwardEuler ΔT (u 0) := by rfl
 
 /-- Sampling `nonlinearScalarVecSol` on $t_n = -1 + n \Delta T$ satisfies `IsExactFlowOn` for
 `nonlinearExactVecFlow ΔT` over any horizon $N \in \mathbb{N}$. -/

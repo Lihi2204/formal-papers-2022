@@ -34,6 +34,9 @@ formalization of *Trace Refinement in B and Event-B* (`arXiv:2207.14043`).
 - `Papers.arxiv_2207_14043.EventBRefinesFrom`: Event-B trace refinement permitting `alt`
   operation renaming/1:n refinement, `skip`-refining events, and abstract-state-preserving
   stuttering (`sec:descriptionEventB`, `main.tex:174–178`).
+- `Papers.arxiv_2207_14043.HiddenOp`, `Papers.arxiv_2207_14043.hideEventBLTS`: CSP-style
+  transition hiding turning `skip` and stuttering transitions into `HasTau.τ` (Section 7,
+  `main.tex:427`).
 
 ## Main results
 
@@ -46,9 +49,8 @@ formalization of *Trace Refinement in B and Event-B* (`arXiv:2207.14043`).
   `EventBRefinesFrom.exists_strictMono_embedding`: every Event-B trace refinement yields a valid
   concrete execution whose length is at least that of the abstract trace, with a strictly
   order-preserving embedding of abstract steps into concrete steps.
-- `EventBRefinesFrom.to_sMTr`: connection between `skip`-based Event-B trace refinement and
-  weak multistep transitions `Cslib.LTS.SMTr` (hiding internal transitions, Section 7,
-  `main.tex:427`).
+- `EventBRefinesFrom.to_sMTr`: unconditional connection between Event-B trace refinement and
+  weak multistep transitions `Cslib.LTS.SMTr` in `hideEventBLTS` (Section 7, `main.tex:427`).
 - `EventBRefinesFrom.trans`: transitivity of Event-B trace refinement across multi-step
   refinement chains (Section 5, `main.tex:313, 356`).
 -/
@@ -103,6 +105,7 @@ theorem lastState_cons {Op : Type u} {State : Type v} (root : State)
 theorem lastState_append_singleton {Op : Type u} {State : Type v} (root : State)
     (T : Trace Op State) (t : Transition Op State) :
     lastState root (T ++ [t]) = t.state := by
+  cases t
   simp [lastState]
 
 theorem lastState_append {Op : Type u} {State : Type v} (root : State)
@@ -118,6 +121,14 @@ execution `Cslib.LTS.Execution` in `lts`. -/
 def ValidTrace {State : Type u} {Op : Type v} (lts : LTS State Op) (root : State)
     (T : Trace Op State) : Prop :=
   lts.Execution root (T.map Transition.op) (lastState root T) (root :: T.map Transition.state)
+
+/-- Characterization of `ValidTrace` in terms of `Cslib.LTS.Execution`. -/
+theorem validTrace_iff {State : Type u} {Op : Type v} {lts : LTS State Op} {root : State}
+    {T : Trace Op State} :
+    ValidTrace lts root T ↔
+      lts.Execution root (T.map Transition.op) (lastState root T)
+        (root :: T.map Transition.state) :=
+  Iff.rfl
 
 @[simp]
 theorem validTrace_nil {State : Type u} {Op : Type v} (lts : LTS State Op) (root : State) :
@@ -512,30 +523,73 @@ theorem isBTraceRefinement_iff_eventBRefinesFrom_eq_length {StateA : Type u} {St
       simp only [List.length_cons] at hlen hle
       omega
 
-/-- Connection to transition hiding and `Cslib.LTS.SMTr` (Section 7, `main.tex:427`): when
-hidden steps are labelled by `HasTau.τ` (i.e. `skip = {τ}` and hidden concrete steps carry `τ`)
-and direct steps preserve labels, an Event-B trace refinement yields a weak multistep transition
-`Cslib.LTS.SMTr` in `ltsC`. -/
-theorem EventBRefinesFrom.to_sMTr {StateA : Type u} {StateC : Type v} {Op : Type w}
-    (ltsC : LTS StateC Op) [HasTau Op] {sub : StateA → StateC → Prop}
-    {stutter : StateC → StateC → Prop} {cS : StateC}
-    {T : Trace Op StateA} {T' : Trace Op StateC}
-    (h : EventBRefinesFrom ltsC sub stutter (fun op ↦ {op}) {HasTau.τ} cS T T')
-    (hnostut : ∀ c₁ c₂, stutter c₁ c₂ → ∀ op, ltsC.Tr c₁ op c₂ → op = HasTau.τ) :
-    ltsC.SMTr cS (T.map Transition.op) (lastState cS T') := by
+/-- Operation label type for CSP-style transition hiding (Section 7, `main.tex:427`): direct
+abstract operations remain visible (`visible op`), while `skip` and stuttering concrete transitions
+are hidden as internal `tau` (`HasTau.τ`). -/
+inductive HiddenOp (OpA : Type w) where
+  /-- A visible abstract operation matched by a direct concrete transition. -/
+  | visible (op : OpA)
+  /-- An internal hidden (`skip` or stuttering) transition. -/
+  | tau
+deriving DecidableEq, Repr
+
+instance instHasTauHiddenOp {OpA : Type w} : HasTau (HiddenOp OpA) := ⟨.tau⟩
+
+/-- Transition-hiding LTS (`main.tex:427`): turns every concrete `skip` or abstract-stuttering
+transition into `HasTau.τ`, while exposing direct `alt op` transitions under `HiddenOp.visible op`.
+-/
+def hideEventBLTS {StateC : Type v} {OpA : Type w} {OpC : Type z}
+    (ltsC : LTS StateC OpC) (stutter : StateC → StateC → Prop)
+    (alt : OpA → Set OpC) (skip : Set OpC) : LTS StateC (HiddenOp OpA) where
+  Tr c₁ lbl c₂ :=
+    match lbl with
+    | .visible op => ∃ op' ∈ alt op, ltsC.Tr c₁ op' c₂
+    | .tau => ∃ op', ltsC.Tr c₁ op' c₂ ∧ (op' ∈ skip ∨ (stutter c₁ c₂ ∧ ∃ op, op' ∈ alt op))
+
+/-- Visible transition characterization in `hideEventBLTS`. -/
+theorem hideEventBLTS_tr_visible_iff {StateC : Type v} {OpA : Type w} {OpC : Type z}
+    {ltsC : LTS StateC OpC} {stutter : StateC → StateC → Prop}
+    {alt : OpA → Set OpC} {skip : Set OpC} {c₁ c₂ : StateC} {op : OpA} :
+    (hideEventBLTS ltsC stutter alt skip).Tr c₁ (.visible op) c₂ ↔
+      ∃ op' ∈ alt op, ltsC.Tr c₁ op' c₂ :=
+  Iff.rfl
+
+/-- Hidden `τ`-transition characterization in `hideEventBLTS`. -/
+theorem hideEventBLTS_tr_tau_iff {StateC : Type v} {OpA : Type w} {OpC : Type z}
+    {ltsC : LTS StateC OpC} {stutter : StateC → StateC → Prop}
+    {alt : OpA → Set OpC} {skip : Set OpC} {c₁ c₂ : StateC} :
+    (hideEventBLTS ltsC stutter alt skip).Tr c₁ HasTau.τ c₂ ↔
+      ∃ op', ltsC.Tr c₁ op' c₂ ∧ (op' ∈ skip ∨ (stutter c₁ c₂ ∧ ∃ op, op' ∈ alt op)) :=
+  Iff.rfl
+
+/-- Connection to CSP-style transition hiding and `Cslib.LTS.SMTr` (Section 7, `main.tex:427`):
+hiding `skip` and stuttering transitions as `HasTau.τ` via `hideEventBLTS`, every Event-B trace
+refinement projects to a weak multistep transition `Cslib.LTS.SMTr` matching the abstract operation
+sequence without any artificial label restriction on stuttering steps. -/
+theorem EventBRefinesFrom.to_sMTr {StateA : Type u} {StateC : Type v} {OpA : Type w}
+    {OpC : Type z} {ltsC : LTS StateC OpC} {sub : StateA → StateC → Prop}
+    {stutter : StateC → StateC → Prop} {alt : OpA → Set OpC} {skip : Set OpC}
+    {cS : StateC} {T : Trace OpA StateA} {T' : Trace OpC StateC}
+    (h : EventBRefinesFrom ltsC sub stutter alt skip cS T T') :
+    (hideEventBLTS ltsC stutter alt skip).SMTr cS
+      (T.map (fun t ↦ HiddenOp.visible t.op)) (lastState cS T') := by
   induction h with
   | nil cS =>
-    simpa using LTS.SMTr.refl ltsC cS
+    simpa using LTS.SMTr.refl (hideEventBLTS ltsC stutter alt skip) cS
   | @direct cS s' op s op' T T' halt htr _ _ ih =>
-    have hop : op' = op := halt
-    subst hop
-    have h1 : ltsC.SMTr cS [op'] s' := LTS.SMTr.fromMTr (LTS.MTr.single ltsC htr)
+    have hvis : (hideEventBLTS ltsC stutter alt skip).Tr cS (.visible op) s' :=
+      ⟨op', halt, htr⟩
+    have h1 : (hideEventBLTS ltsC stutter alt skip).SMTr cS [.visible op] s' :=
+      LTS.SMTr.fromMTr (LTS.MTr.single (hideEventBLTS ltsC stutter alt skip) hvis)
     simpa using h1.comp ih
-  | @hidden cS s' op s op' T T' _ htr hstut _ ih =>
-    have hτ : op' = HasTau.τ := hnostut cS s' hstut op' htr
-    subst hτ
-    have h1 : ltsC.SMTr cS [] s' :=
-      LTS.sMTr_τSTr_iff.mp (Relation.ReflTransGen.single htr)
+  | @hidden cS s' op s op' T T' hkind htr hstut _ ih =>
+    have hτ : (hideEventBLTS ltsC stutter alt skip).Tr cS HasTau.τ s' := by
+      refine ⟨op', htr, ?_⟩
+      rcases hkind with hskip | halt
+      · exact Or.inl hskip
+      · exact Or.inr ⟨hstut, op, halt⟩
+    have h1 : (hideEventBLTS ltsC stutter alt skip).SMTr cS [] s' :=
+      LTS.sMTr_τSTr_iff.mp (Relation.ReflTransGen.single hτ)
     simpa using h1.comp ih
 
 /-- Transitivity of Event-B trace refinement along a multi-step refinement chain

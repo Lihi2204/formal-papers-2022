@@ -52,12 +52,14 @@ namespace Papers.arxiv_2208_08394
 
 /-- One-step directed edge in the cell graph of `N`: cell `(a, i)` connects to `(a + 1, j)` iff
 `i` and `j` lie in the same comparator of layer `a`. -/
+@[nolint defsWithUnderscore]
 def ComparatorNetwork.CellStep {n d : ℕ} (N : ComparatorNetwork n d)
     (u v : Fin (d + 1) × Fin n) : Prop :=
   ∃ a : Fin d, u.1 = a.castSucc ∧ v.1 = a.succ ∧ v.2 ∈ (N.layers a).part u.2
 
 /-- Two cells are *connected* if there is a directed path between them in the comparator graph
 (`cubes_main.tex:273`). -/
+@[nolint defsWithUnderscore]
 def ComparatorNetwork.Connected {n d : ℕ} (N : ComparatorNetwork n d) :
     Fin (d + 1) × Fin n → Fin (d + 1) × Fin n → Prop :=
   Relation.ReflTransGen N.CellStep
@@ -379,6 +381,7 @@ theorem ComparatorNetwork.sorting_unique_output_flip {n d : ℕ}
 /-- We have *access* to cell `(a, b)` on binary input `x` if its value on `x` is `false` (`0`)
 and some input bit can be flipped from `false` to `true` to change `(a, b)` to `true` (`1`)
 (`cubes_main.tex:282`). -/
+@[nolint defsWithUnderscore]
 def ComparatorNetwork.HasAccess {n d : ℕ} (N : ComparatorNetwork n d)
     (x : Fin n → Bool) (a : Fin (d + 1)) (b : Fin n) : Prop :=
   N.evalArray x a b = false ∧
@@ -440,11 +443,27 @@ theorem ComparatorNetwork.hasAccess_succ_of_hasAccess {n d : ℕ} (N : Comparato
 /-! ### Arbitrary-Depth Lower Bound (`cubes_main.tex:304-319`) -/
 
 /-- Exact natural-number form of the arbitrary-depth lower bound (`cubes_main.tex:304-306`):
-for every sorting network of positive depth `d` on `n` inputs, `n ≤ 2 * k ^ ⌈d / 2⌉`. -/
+for every sorting network of depth `d` on `n` inputs, `n ≤ 2 * k ^ ⌈d / 2⌉`. -/
 theorem ComparatorNetwork.two_mul_arity_pow_ceil_half_ge {n d : ℕ}
-    (N : ComparatorNetwork n d) (hN : N.IsSorting) (hd : 0 < d) :
+    (N : ComparatorNetwork n d) (hN : N.IsSorting) :
     n ≤ 2 * N.arity ^ ((d + 1) / 2) := by
   classical
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · rcases le_or_gt n 1 with hn1 | hn2
+    · simp only [Nat.zero_add, Nat.reduceDiv, pow_zero, mul_one]; omega
+    · exfalso
+      let x : Fin n → Bool := fun i ↦ decide (i.val = 0)
+      have hmono := (N.isSorting_iff_bool.mp hN) x
+      have heval : N.eval x = x := by
+        rw [ComparatorNetwork.eval_eq_evalArray_last]
+        exact N.evalArray_zero x
+      rw [heval] at hmono
+      have hle := hmono (Fin.le_def.mpr (by decide : (0 : ℕ) ≤ 1) :
+        (⟨0, by omega⟩ : Fin n) ≤ ⟨1, by omega⟩)
+      have h0 : x ⟨0, by omega⟩ = true := by simp [x]
+      have h1 : x ⟨1, by omega⟩ = false := by simp [x]
+      rw [h0, h1] at hle
+      exact absurd hle (by decide)
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · omega
   let m : Fin (d + 1) := ⟨d / 2, by omega⟩
@@ -609,7 +628,7 @@ with `n` inputs, arity `k`, and depth `d ≥ 1`, we have `k ≥ (n / 2) ^ (1 / �
 theorem ComparatorNetwork.arity_ge_arbitrary_depth {n d : ℕ}
     (N : ComparatorNetwork n d) (hN : N.IsSorting) (hd : 0 < d) :
     ((n : ℝ) / 2) ^ (1 / (((d + 1) / 2 : ℕ) : ℝ)) ≤ (N.arity : ℝ) := by
-  have hnat : n ≤ 2 * N.arity ^ ((d + 1) / 2) := N.two_mul_arity_pow_ceil_half_ge hN hd
+  have hnat : n ≤ 2 * N.arity ^ ((d + 1) / 2) := N.two_mul_arity_pow_ceil_half_ge hN
   set q : ℕ := (d + 1) / 2
   have hq : 0 < q := by dsimp [q]; omega
   have hqR : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr hq
@@ -627,6 +646,7 @@ theorem ComparatorNetwork.arity_ge_arbitrary_depth {n d : ℕ}
 /-- **Definition (Growing branch, `cubes_main.tex:325-327`)**: A sequence `xs` of `m` binary inputs
 is a *growing branch* if each consecutive input `xs (t + 1)` is obtained from `xs t` by changing
 one input bit from `0` (`false`) to `1` (`true`). -/
+@[nolint defsWithUnderscore]
 def IsGrowingBranch {n m : ℕ} (xs : Fin m → Fin n → Bool) : Prop :=
   ∀ (t : ℕ) (ht : t + 1 < m),
     ∃ j : Fin n,

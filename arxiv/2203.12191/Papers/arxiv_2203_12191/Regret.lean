@@ -14,7 +14,8 @@ Non-endorsement: no endorsement by the original authors or publisher is implied.
 See README.md. -/
 
 public import Papers.arxiv_2203_12191.Algorithm
-public import Papers.arxiv_2203_12191.EnergyBounds
+
+import Papers.arxiv_2203_12191.EnergyBounds
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -25,8 +26,7 @@ import TauCeti.Analysis.Convex.Strong
 
 This module formalizes the online convex optimization regret analysis of AEGDM from Hailiang Liu
 and Xuping Tian, *An Adaptive Gradient Method with Energy and Momentum* (`arXiv:2203.12191`,
-Section 4.1 Theorem 4.3  / , Remark 4.4(i)–(ii), and Appendix C
-).
+Section 4.1 Theorem 4.3, Remark 4.4(i)–(ii), and Appendix C).
 
 ## Main declarations
 
@@ -35,30 +35,35 @@ Section 4.1 Theorem 4.3  / , Remark 4.4(i)–(ii), and Appendix C
 - **Box diameter helper**: `abs_sub_le_of_mem_boxSet`.
 - **General Appendix C regret bound**: `traj_onlineRegret_le`,
   `traj_onlineRegret_le_of_energy_ge`.
-- **Unprojected & box-projected regret guarantees (Theorem 4.3 & Remark 4.4(ii))**:
-  `aegdm_regret_bound_of_mem`, `boxProjectedAegdm_regret_bound`.
+- **Unprojected & projected regret guarantees (Theorem 4.3 & Remark 4.4(ii))**:
+  `aegdm_regret_bound_of_mem`, `projectedAegdm_regret_bound`, `boxProjectedAegdm_regret_bound`.
 - **Asymptotic average regret convergence (Remark 4.4(i))**:
   `aegdm_max_avg_regret_tendsto_zero_of_subhalf_decay`,
+  `projectedAegdm_max_avg_regret_tendsto_zero_of_subhalf_decay`,
   `boxProjectedAegdm_max_avg_regret_tendsto_zero_of_subhalf_decay`,
   `aegdm_max_avg_regret_tendsto_zero_of_pos_inf`,
+  `projectedAegdm_max_avg_regret_tendsto_zero_of_pos_inf`,
   `boxProjectedAegdm_max_avg_regret_tendsto_zero_of_pos_inf`,
   `aegdm_avg_regret_tendsto_zero_of_subhalf_decay`,
+  `projectedAegdm_avg_regret_tendsto_zero_of_subhalf_decay`,
   `boxProjectedAegdm_avg_regret_tendsto_zero_of_subhalf_decay`,
   `aegdm_avg_regret_tendsto_zero_of_pos_inf`,
+  `projectedAegdm_avg_regret_tendsto_zero_of_pos_inf`,
   `boxProjectedAegdm_avg_regret_tendsto_zero_of_pos_inf`.
-- **Non-vacuity witness**: `boxProjectedAegdm_regret_nontrivial_fin2`.
+- **Non-vacuity witnesses**: `projectedAegdm_regret_nontrivial_fin2`,
+  `boxProjectedAegdm_regret_nontrivial_fin2`.
 
 ## Source correspondence
 
 Anchored to `AEGDM.tex`:
-- Section 4.1 (, , Remark 4.4(i)–(ii), lines 441–491):
+- Section 4.1 (Theorem 4.3, Remark 4.4(i)–(ii), lines 441–491):
   `onlineRegret`, `regretConstC1`, `regretConstC2`,
-  `aegdm_regret_bound_of_mem`, `boxProjectedAegdm_regret_bound`,
+  `aegdm_regret_bound_of_mem`, `projectedAegdm_regret_bound`, `boxProjectedAegdm_regret_bound`,
   `aegdm_max_avg_regret_tendsto_zero_of_pos_inf`,
   `aegdm_max_avg_regret_tendsto_zero_of_subhalf_decay`,
   `aegdm_avg_regret_tendsto_zero_of_pos_inf`,
   `aegdm_avg_regret_tendsto_zero_of_subhalf_decay`.
-- Appendix C (, lines 1315–1432):
+- Appendix C (lines 1315–1432):
   `traj_onlineRegret_le`, `traj_onlineRegret_le_of_energy_ge`.
 
 ## Formalization Notes
@@ -66,9 +71,10 @@ Anchored to `AEGDM.tex`:
 See `README.md#formalization-notes` (`Errata.lean`): Theorem 4.3 states
 `\mu < 1` without `0 \le \mu` and omits an explicit iterate feasibility assumption
 `\theta_t \in \Theta` for the unprojected update. Here `aegdm_regret_bound_of_mem` makes
-`0 \le \mu`, `\theta_t \in \Theta`, and differentiability explicit, while
-`boxProjectedAegdm_regret_bound` establishes the same regret bound unconditionally on a coordinate
-box `boxSet lo hi`.
+`0 \le \mu`, `\theta_t \in \Theta`, and differentiability explicit; `projectedAegdm_regret_bound`
+establishes the same regret bound unconditionally for metric-projected AEGDM onto an arbitrary
+closed convex bounded set `\Theta`; and `boxProjectedAegdm_regret_bound` specializes to a
+coordinate box `boxSet lo hi`.
 
 For Remark 4.4(i) ("convergence in the sense that `\lim_{T \to \infty} R(T) / T = 0`" deduced from
 the upper bound `R(T) = O(T^{(\alpha + 1) / 2})` for `\alpha < 1 / 2`), we state both the
@@ -78,7 +84,7 @@ corollary `R(T) / T \to 0` whenever `0 \le R(T)` (`*_avg_regret_tendsto_zero_*`,
 `f_t = f` with `\theta^* = \mathrm{argmin}_{\theta \in \Theta} f(\theta)`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Topology
 open scoped RealInnerProductSpace
@@ -93,6 +99,7 @@ variable {n : ℕ}
 
 /-- Cumulative online regret over `T` rounds relative to comparator `θStar`:
 `R(T) = ∑ t ∈ Finset.range T, (f t (traj t) - f t θStar)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def onlineRegret (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
     (traj : ℕ → EuclideanSpace ℝ (Fin n)) (θStar : EuclideanSpace ℝ (Fin n)) (T : ℕ) : ℝ :=
   ∑ t ∈ Finset.range T, (f t (traj t) - f t θStar)
@@ -100,7 +107,7 @@ noncomputable def onlineRegret (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
 /-- Definitional unfolding of `onlineRegret`. -/
 theorem onlineRegret_def (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
     (traj : ℕ → EuclideanSpace ℝ (Fin n)) (θStar : EuclideanSpace ℝ (Fin n)) (T : ℕ) :
-    onlineRegret f traj θStar T = ∑ t ∈ Finset.range T, (f t (traj t) - f t θStar) := rfl
+    onlineRegret f traj θStar T = ∑ t ∈ Finset.range T, (f t (traj t) - f t θStar) := by rfl
 
 @[simp, grind =]
 theorem onlineRegret_zero (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -139,6 +146,7 @@ section Constants
 
 /-- Leading regret constant `C₁ = √(2 n) (1 + μ) / (1 - μ) √B (f₀(θ₀) + c)^{1/4} D_∞` from
 Theorem 4.3. -/
+@[nolint defsWithUnderscore]
 noncomputable def regretConstC1 (n : ℕ) (μ Dinf B f0c : ℝ) : ℝ :=
   Real.sqrt (2 * n) * (1 + μ) / (1 - μ) * Real.sqrt B * Real.sqrt (Real.sqrt f0c) * Dinf
 
@@ -146,7 +154,7 @@ noncomputable def regretConstC1 (n : ℕ) (μ Dinf B f0c : ℝ) : ℝ :=
 theorem regretConstC1_def (n : ℕ) (μ Dinf B f0c : ℝ) :
     regretConstC1 n μ Dinf B f0c =
       Real.sqrt (2 * n) * (1 + μ) / (1 - μ) * Real.sqrt B *
-        Real.sqrt (Real.sqrt f0c) * Dinf := rfl
+        Real.sqrt (Real.sqrt f0c) * Dinf := by rfl
 
 @[simp, grind =]
 theorem regretConstC1_zero (μ Dinf B f0c : ℝ) :
@@ -163,12 +171,13 @@ theorem regretConstC1_nonneg {μ Dinf : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ < 1) (
   positivity
 
 /-- Additive regret constant `C₂ = n / (1 - μ)^2 √B √(f₀(θ₀) + c)` from Theorem 4.3. -/
+@[nolint defsWithUnderscore]
 noncomputable def regretConstC2 (n : ℕ) (μ B f0c : ℝ) : ℝ :=
   n / (1 - μ) ^ 2 * Real.sqrt B * Real.sqrt f0c
 
 /-- Definitional unfolding of `regretConstC2`. -/
 theorem regretConstC2_def (n : ℕ) (μ B f0c : ℝ) :
-    regretConstC2 n μ B f0c = n / (1 - μ) ^ 2 * Real.sqrt B * Real.sqrt f0c := rfl
+    regretConstC2 n μ B f0c = n / (1 - μ) ^ 2 * Real.sqrt B * Real.sqrt f0c := by rfl
 
 @[simp, grind =]
 theorem regretConstC2_zero (μ B f0c : ℝ) :
@@ -501,7 +510,7 @@ theorem traj_onlineRegret_le (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
         rw [hsqrt_eta]
 
 /-- Quantitative polynomial regret bound under a coordinatewise energy lower bound
-`c_r * T ^ (-α) ≤ (traj T).energy i` for `1 ≤ T` (Remark 4.4(i) after ):
+`c_r * T ^ (-α) ≤ (traj T).energy i` for `1 ≤ T` (Remark 4.4(i) after Theorem 4.3):
 `R(T) ≤ C₁ √(n / (η c_r)) T ^ ((α + 1) / 2) + C₂`. -/
 theorem traj_onlineRegret_le_of_energy_ge (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
     {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ) (hμ1 : μ < 1) (c : ℝ)
@@ -604,10 +613,46 @@ theorem aegdm_regret_bound_of_mem (f : ℕ → EuclideanSpace ℝ (Fin n) → �
   simp only [aegdmTraj_zero, AEGDMState.init_theta] at hsharp
   exact le_add_of_le_of_nonneg hsharp (regretConstC2_nonneg n μ B _)
 
-/-- **Theorem 4.3 and Remark 4.4(ii) for box-projected AEGDM**:
-on a coordinate box `boxSet lo hi` with `∀ i, lo i ≤ hi i` and side widths `hi i - lo i ≤ Dinf`,
-every iterate starting from `θ₀ ∈ boxSet lo hi` automatically remains feasible, yielding the
-unconditional regret bound without assuming trajectory feasibility. -/
+/-- **Theorem 4.3 and Remark 4.4(ii) for general closed-convex projected AEGDM**:
+for an arbitrary closed convex set `Θ` with coordinate diameter `Dinf` (`∀ x ∈ Θ, ∀ y ∈ Θ, ∀ i,
+|x i - y i| ≤ Dinf`), every iterate of `projectedAegdmTraj` starting from `θ₀ ∈ Θ` automatically
+remains in `Θ`, yielding the unconditional Theorem 4.3 regret bound without an extra iterate
+feasibility assumption. -/
+theorem projectedAegdm_regret_bound {Θ : Set (EuclideanSpace ℝ (Fin n))}
+    (hclosed : IsClosed Θ) (hconv : Convex ℝ Θ) {Dinf : ℝ}
+    (hDinf : ∀ x ∈ Θ, ∀ y ∈ Θ, ∀ i, |x i - y i| ≤ Dinf)
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
+    (hμ1 : μ < 1) (c : ℝ) {θ₀ θStar : EuclideanSpace ℝ (Fin n)}
+    (hθ₀ : θ₀ ∈ Θ) (hθStar : θStar ∈ Θ)
+    {B : ℝ} (T : ℕ)
+    (hf_conv : ∀ t < T, ConvexOn ℝ Θ (f t))
+    (hf_diff : ∀ t < T, DifferentiableAt ℝ (f t)
+      (projectedAegdmTraj Θ f η μ c θ₀ t).theta)
+    (hf_pos : ∀ t < T, 0 < f t (projectedAegdmTraj Θ f η μ c θ₀ t).theta + c)
+    (hf_le : ∀ t < T, f t (projectedAegdmTraj Θ f η μ c θ₀ t).theta + c ≤ B) :
+    onlineRegret f (fun t ↦ (projectedAegdmTraj Θ f η μ c θ₀ t).theta) θStar T ≤
+      regretConstC1 n μ Dinf B (f 0 θ₀ + c) *
+        Real.sqrt (∑ i : Fin n,
+          (η * (projectedAegdmTraj Θ f η μ c θ₀ T).energy i)⁻¹) *
+          Real.sqrt T +
+        regretConstC2 n μ B (f 0 θ₀ + c) := by
+  have hsharp := traj_onlineRegret_le f hη hμ0 hμ1 c
+    (projectedAegdmTraj Θ f η μ c θ₀) T
+    (fun i ↦ by simp)
+    (fun t i ↦ by simp)
+    (fun i ↦ by simp)
+    (fun t i ↦ by simp)
+    hθStar
+    (fun t _ ↦ projectedAegdmTraj_mem hclosed hconv f η μ c hθ₀ t)
+    hDinf hf_conv hf_diff hf_pos hf_le
+  simp only [projectedAegdmTraj_zero, AEGDMState.init_theta] at hsharp
+  exact le_add_of_le_of_nonneg hsharp (regretConstC2_nonneg n μ B _)
+
+/-- **Theorem 4.3 and Remark 4.4(ii) for box-projected AEGDM**: specialization of
+`projectedAegdm_regret_bound` to a coordinate box `boxSet lo hi` with `∀ i, lo i ≤ hi i` and
+side widths `hi i - lo i ≤ Dinf`; every iterate starting from `θ₀ ∈ boxSet lo hi` automatically
+remains feasible, yielding the unconditional regret bound without assuming trajectory
+feasibility. -/
 theorem boxProjectedAegdm_regret_bound {lo hi : Fin n → ℝ} (hlo : ∀ i, lo i ≤ hi i)
     {Dinf : ℝ} (hwidth : ∀ i, hi i - lo i ≤ Dinf)
     (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
@@ -625,18 +670,13 @@ theorem boxProjectedAegdm_regret_bound {lo hi : Fin n → ℝ} (hlo : ∀ i, lo 
           (η * (boxProjectedAegdmTraj lo hi f η μ c θ₀ T).energy i)⁻¹) *
           Real.sqrt T +
         regretConstC2 n μ B (f 0 θ₀ + c) := by
-  have hsharp := traj_onlineRegret_le f hη hμ0 hμ1 c
-    (boxProjectedAegdmTraj lo hi f η μ c θ₀) T
-    (fun i ↦ by simp)
-    (fun t i ↦ by simp)
-    (fun i ↦ by simp)
-    (fun t i ↦ by simp)
-    hθStar
-    (fun t _ ↦ boxProjectedAegdmTraj_mem hlo f η μ c hθ₀ t)
+  have heq : boxProjectedAegdmTraj lo hi f η μ c θ₀ =
+      projectedAegdmTraj (boxSet lo hi) f η μ c θ₀ :=
+    funext fun t ↦ (projectedAegdmTraj_boxSet_eq_boxProjectedAegdmTraj hlo f η μ c θ₀ t).symm
+  rw [heq] at hf_diff hf_pos hf_le ⊢
+  exact projectedAegdm_regret_bound (isClosed_boxSet lo hi) (convex_boxSet lo hi)
     (fun _ hx _ hy i ↦ abs_sub_le_of_mem_boxSet hwidth hx hy i)
-    hf_conv hf_diff hf_pos hf_le
-  simp only [boxProjectedAegdmTraj_zero, AEGDMState.init_theta] at hsharp
-  exact le_add_of_le_of_nonneg hsharp (regretConstC2_nonneg n μ B _)
+    f hη hμ0 hμ1 c hθ₀ hθStar T hf_conv hf_diff hf_pos hf_le
 
 end RegretBounds
 
@@ -734,7 +774,7 @@ private theorem traj_avg_regret_tendsto_zero_of_decay
   refine hmax.congr fun T ↦ max_eq_left ?_
   exact div_nonneg (onlineRegret_nonneg_of_sum_le (h_sum T)) (Nat.cast_nonneg T)
 
-/-- **Unconditional Remark 4.4(i) after  for unprojected AEGDM**: under an algebraic
+/-- **Unconditional Remark 4.4(i) after Theorem 4.3 for unprojected AEGDM**: under an algebraic
 energy decay lower bound `c_r * T ^ (-α) ≤ r_{T, i}` for large `T` with `α < 1 / 2`, the positive
 part `max (R(T) / T) 0` of time-averaged regret converges to `0` (`limsup_{T → ∞} R(T) / T ≤ 0`)
 without assuming `0 ≤ R(T)`. -/
@@ -786,7 +826,7 @@ theorem boxProjectedAegdm_max_avg_regret_tendsto_zero_of_subhalf_decay
     (fun _ hx _ hy i ↦ abs_sub_le_of_mem_boxSet hwidth hx hy i)
     hf_conv hf_diff hf_pos hf_le h_r_ge
 
-/-- **Unconditional Remark 4.4(i) after  for unprojected AEGDM (`r^*_i > 0`)**:
+/-- **Unconditional Remark 4.4(i) after Theorem 4.3 for unprojected AEGDM (`r^*_i > 0`)**:
 when energies stay bounded below by `rmin > 0`, `max (R(T) / T) 0 → 0`. -/
 theorem aegdm_max_avg_regret_tendsto_zero_of_pos_inf
     (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
@@ -831,7 +871,7 @@ theorem boxProjectedAegdm_max_avg_regret_tendsto_zero_of_pos_inf
     hrmin (by norm_num : (0 : ℝ) < 1 / 2) hθStar hf_conv hf_diff hf_pos hf_le
     (Eventually.of_forall fun (T : ℕ) i ↦ by simpa using h_r_ge T i)
 
-/-- **Remark 4.4(i) after  for unprojected AEGDM**: when the coordinate energies
+/-- **Remark 4.4(i) after Theorem 4.3 for unprojected AEGDM**: when the coordinate energies
 satisfy an algebraic decay lower bound `c_r * T ^ (-α) ≤ r_{T, i}` for large `T` with
 `α < 1 / 2` (covering the paper's `0 < α < 1 / 2` regime), and `0 ≤ R(T)`, the time-averaged
 regret `R(T) / T` converges to `0`. -/
@@ -887,7 +927,7 @@ theorem boxProjectedAegdm_avg_regret_tendsto_zero_of_subhalf_decay
     (fun _ hx _ hy i ↦ abs_sub_le_of_mem_boxSet hwidth hx hy i)
     hf_conv hf_diff hf_pos hf_le h_sum h_r_ge
 
-/-- **Remark 4.4(i) after  for unprojected AEGDM (`r^*_i > 0`)**: when energies
+/-- **Remark 4.4(i) after Theorem 4.3 for unprojected AEGDM (`r^*_i > 0`)**: when energies
 stay bounded below by `rmin > 0` and `0 ≤ R(T)`, `R(T)` is `O(√T)` and `R(T) / T → 0`. -/
 theorem aegdm_avg_regret_tendsto_zero_of_pos_inf
     (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
@@ -936,11 +976,232 @@ theorem boxProjectedAegdm_avg_regret_tendsto_zero_of_pos_inf
     (by norm_num : (0 : ℝ) < 1 / 2) hθStar hf_conv hf_diff hf_pos hf_le h_sum
     (Eventually.of_forall fun (T : ℕ) i ↦ by simpa using h_r_ge T i)
 
+/-- **Unconditional Remark 4.4(i)–(ii) for general closed-convex projected AEGDM under sub-half
+energy decay**: `max (R(T) / T) 0 → 0` when `c_r * T ^ (-α) ≤ r_{T, i}` for large `T` with
+`α < 1 / 2`. -/
+theorem projectedAegdm_max_avg_regret_tendsto_zero_of_subhalf_decay
+    {Θ : Set (EuclideanSpace ℝ (Fin n))} (hclosed : IsClosed Θ) (hconv : Convex ℝ Θ)
+    {Dinf : ℝ} (hDinf : ∀ x ∈ Θ, ∀ y ∈ Θ, ∀ i, |x i - y i| ≤ Dinf)
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
+    (hμ1 : μ < 1) (c : ℝ) {θ₀ : EuclideanSpace ℝ (Fin n)} (hθ₀ : θ₀ ∈ Θ)
+    {θStar : ℕ → EuclideanSpace ℝ (Fin n)} {B c_r α : ℝ} (hc_r : 0 < c_r)
+    (hα : α < 1 / 2) (hθStar : ∀ T, θStar T ∈ Θ)
+    (hf_conv : ∀ t, ConvexOn ℝ Θ (f t))
+    (hf_diff : ∀ t, DifferentiableAt ℝ (f t) (projectedAegdmTraj Θ f η μ c θ₀ t).theta)
+    (hf_pos : ∀ t, 0 < f t (projectedAegdmTraj Θ f η μ c θ₀ t).theta + c)
+    (hf_le : ∀ t, f t (projectedAegdmTraj Θ f η μ c θ₀ t).theta + c ≤ B)
+    (h_r_ge : ∀ᶠ (T : ℕ) in atTop, ∀ i, c_r * (T : ℝ) ^ (-α) ≤
+      (projectedAegdmTraj Θ f η μ c θ₀ T).energy i) :
+    Tendsto (fun T : ℕ ↦
+      max (onlineRegret f (fun t ↦ (projectedAegdmTraj Θ f η μ c θ₀ t).theta)
+        (θStar T) T / (T : ℝ)) 0)
+      atTop (𝓝 0) :=
+  traj_max_avg_regret_tendsto_zero_of_decay f hη hμ0 hμ1 c
+    (projectedAegdmTraj Θ f η μ c θ₀) hc_r hα
+    (fun i ↦ by simp) (fun t i ↦ by simp) (fun i ↦ by simp) (fun t i ↦ by simp)
+    hθStar (fun t ↦ projectedAegdmTraj_mem hclosed hconv f η μ c hθ₀ t)
+    hDinf hf_conv hf_diff hf_pos hf_le h_r_ge
+
+/-- **Unconditional Remark 4.4(i)–(ii) for general closed-convex projected AEGDM (`r^*_i > 0`)**:
+when energies stay bounded below by `rmin > 0`, `max (R(T) / T) 0 → 0`. -/
+theorem projectedAegdm_max_avg_regret_tendsto_zero_of_pos_inf
+    {Θ : Set (EuclideanSpace ℝ (Fin n))} (hclosed : IsClosed Θ) (hconv : Convex ℝ Θ)
+    {Dinf : ℝ} (hDinf : ∀ x ∈ Θ, ∀ y ∈ Θ, ∀ i, |x i - y i| ≤ Dinf)
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
+    (hμ1 : μ < 1) (c : ℝ) {θ₀ : EuclideanSpace ℝ (Fin n)} (hθ₀ : θ₀ ∈ Θ)
+    {θStar : ℕ → EuclideanSpace ℝ (Fin n)} {B rmin : ℝ} (hrmin : 0 < rmin)
+    (hθStar : ∀ T, θStar T ∈ Θ)
+    (hf_conv : ∀ t, ConvexOn ℝ Θ (f t))
+    (hf_diff : ∀ t, DifferentiableAt ℝ (f t) (projectedAegdmTraj Θ f η μ c θ₀ t).theta)
+    (hf_pos : ∀ t, 0 < f t (projectedAegdmTraj Θ f η μ c θ₀ t).theta + c)
+    (hf_le : ∀ t, f t (projectedAegdmTraj Θ f η μ c θ₀ t).theta + c ≤ B)
+    (h_r_ge : ∀ T i, rmin ≤ (projectedAegdmTraj Θ f η μ c θ₀ T).energy i) :
+    Tendsto (fun T : ℕ ↦
+      max (onlineRegret f (fun t ↦ (projectedAegdmTraj Θ f η μ c θ₀ t).theta)
+        (θStar T) T / (T : ℝ)) 0)
+      atTop (𝓝 0) :=
+  projectedAegdm_max_avg_regret_tendsto_zero_of_subhalf_decay hclosed hconv hDinf f hη hμ0 hμ1 c
+    hθ₀ hrmin (by norm_num : (0 : ℝ) < 1 / 2) hθStar hf_conv hf_diff hf_pos hf_le
+    (Eventually.of_forall fun (T : ℕ) i ↦ by simpa using h_r_ge T i)
+
+/-- **Remark 4.4(i)–(ii) for general closed-convex projected AEGDM under sub-half energy decay**:
+`R(T) / T → 0` when `c_r * T ^ (-α) ≤ r_{T, i}` for large `T` with `α < 1 / 2` and `0 ≤ R(T)`. -/
+theorem projectedAegdm_avg_regret_tendsto_zero_of_subhalf_decay
+    {Θ : Set (EuclideanSpace ℝ (Fin n))} (hclosed : IsClosed Θ) (hconv : Convex ℝ Θ)
+    {Dinf : ℝ} (hDinf : ∀ x ∈ Θ, ∀ y ∈ Θ, ∀ i, |x i - y i| ≤ Dinf)
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
+    (hμ1 : μ < 1) (c : ℝ) {θ₀ : EuclideanSpace ℝ (Fin n)} (hθ₀ : θ₀ ∈ Θ)
+    {θStar : ℕ → EuclideanSpace ℝ (Fin n)} {B c_r α : ℝ} (hc_r : 0 < c_r)
+    (hα : α < 1 / 2) (hθStar : ∀ T, θStar T ∈ Θ)
+    (hf_conv : ∀ t, ConvexOn ℝ Θ (f t))
+    (hf_diff : ∀ t, DifferentiableAt ℝ (f t) (projectedAegdmTraj Θ f η μ c θ₀ t).theta)
+    (hf_pos : ∀ t, 0 < f t (projectedAegdmTraj Θ f η μ c θ₀ t).theta + c)
+    (hf_le : ∀ t, f t (projectedAegdmTraj Θ f η μ c θ₀ t).theta + c ≤ B)
+    (h_sum : ∀ T, ∑ t ∈ Finset.range T, f t (θStar T) ≤
+      ∑ t ∈ Finset.range T, f t (projectedAegdmTraj Θ f η μ c θ₀ t).theta)
+    (h_r_ge : ∀ᶠ (T : ℕ) in atTop, ∀ i, c_r * (T : ℝ) ^ (-α) ≤
+      (projectedAegdmTraj Θ f η μ c θ₀ T).energy i) :
+    Tendsto (fun T : ℕ ↦
+      onlineRegret f (fun t ↦ (projectedAegdmTraj Θ f η μ c θ₀ t).theta)
+        (θStar T) T / (T : ℝ))
+      atTop (𝓝 0) :=
+  traj_avg_regret_tendsto_zero_of_decay f hη hμ0 hμ1 c
+    (projectedAegdmTraj Θ f η μ c θ₀) hc_r hα
+    (fun i ↦ by simp) (fun t i ↦ by simp) (fun i ↦ by simp) (fun t i ↦ by simp)
+    hθStar (fun t ↦ projectedAegdmTraj_mem hclosed hconv f η μ c hθ₀ t)
+    hDinf hf_conv hf_diff hf_pos hf_le h_sum h_r_ge
+
+/-- **Remark 4.4(i)–(ii) for general closed-convex projected AEGDM (`r^*_i > 0`)**:
+when energies stay bounded below by `rmin > 0` and `0 ≤ R(T)`, `R(T) / T → 0`. -/
+theorem projectedAegdm_avg_regret_tendsto_zero_of_pos_inf
+    {Θ : Set (EuclideanSpace ℝ (Fin n))} (hclosed : IsClosed Θ) (hconv : Convex ℝ Θ)
+    {Dinf : ℝ} (hDinf : ∀ x ∈ Θ, ∀ y ∈ Θ, ∀ i, |x i - y i| ≤ Dinf)
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
+    (hμ1 : μ < 1) (c : ℝ) {θ₀ : EuclideanSpace ℝ (Fin n)} (hθ₀ : θ₀ ∈ Θ)
+    {θStar : ℕ → EuclideanSpace ℝ (Fin n)} {B rmin : ℝ} (hrmin : 0 < rmin)
+    (hθStar : ∀ T, θStar T ∈ Θ)
+    (hf_conv : ∀ t, ConvexOn ℝ Θ (f t))
+    (hf_diff : ∀ t, DifferentiableAt ℝ (f t) (projectedAegdmTraj Θ f η μ c θ₀ t).theta)
+    (hf_pos : ∀ t, 0 < f t (projectedAegdmTraj Θ f η μ c θ₀ t).theta + c)
+    (hf_le : ∀ t, f t (projectedAegdmTraj Θ f η μ c θ₀ t).theta + c ≤ B)
+    (h_sum : ∀ T, ∑ t ∈ Finset.range T, f t (θStar T) ≤
+      ∑ t ∈ Finset.range T, f t (projectedAegdmTraj Θ f η μ c θ₀ t).theta)
+    (h_r_ge : ∀ T i, rmin ≤ (projectedAegdmTraj Θ f η μ c θ₀ T).energy i) :
+    Tendsto (fun T : ℕ ↦
+      onlineRegret f (fun t ↦ (projectedAegdmTraj Θ f η μ c θ₀ t).theta)
+        (θStar T) T / (T : ℝ))
+      atTop (𝓝 0) :=
+  projectedAegdm_avg_regret_tendsto_zero_of_subhalf_decay hclosed hconv hDinf f hη hμ0 hμ1 c hθ₀
+    hrmin (by norm_num : (0 : ℝ) < 1 / 2) hθStar hf_conv hf_diff hf_pos hf_le h_sum
+    (Eventually.of_forall fun (T : ℕ) i ↦ by simpa using h_r_ge T i)
+
 end AverageRegret
 
-/-! ### Non-vacuity witness on `EuclideanSpace ℝ (Fin 2)` -/
+/-! ### Non-vacuity witnesses on `EuclideanSpace ℝ (Fin 2)` -/
 
 section Witness
+
+/-- Non-vacuity witness for Theorem 4.3 and Remark 4.4(ii) on a non-box closed convex set: for
+`Θ = Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 2`, `f t θ = (1 / 2) * ‖θ - !₂[1, 0]‖ ^ 2`,
+`θ₀ = !₂[0, 0]`, `θStar = !₂[1, 0]`, and `aegdmDefaultParams`, all hypotheses of
+`projectedAegdm_regret_bound` hold simultaneously for every horizon `T` with `Dinf = 4`, `B = 6`,
+strictly positive regret at `T = 1`, and the `C₁`-`C₂` regret bound. -/
+theorem projectedAegdm_regret_nontrivial_fin2 :
+    let f : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ :=
+      fun _ θ ↦ (1 / 2 : ℝ) * ‖θ - !₂[1, 0]‖ ^ 2
+    let Θ : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 2
+    let θ₀ : EuclideanSpace ℝ (Fin 2) := !₂[0, 0]
+    let θStar : EuclideanSpace ℝ (Fin 2) := !₂[1, 0]
+    let cfg := aegdmDefaultParams
+    let traj := projectedAegdmTraj Θ f cfg.lr cfg.momentum cfg.shift θ₀
+    IsClosed Θ ∧ Convex ℝ Θ ∧
+      (∀ x ∈ Θ, ∀ y ∈ Θ, ∀ i : Fin 2, |x i - y i| ≤ (4 : ℝ)) ∧
+      cfg.IsAdmissible ∧
+      θ₀ ∈ Θ ∧
+      θStar ∈ Θ ∧
+      (∀ t, ConvexOn ℝ Θ (f t)) ∧
+      (∀ t θ, DifferentiableAt ℝ (f t) θ) ∧
+      (∀ t, 0 < f t (traj t).theta + cfg.shift) ∧
+      (∀ t, f t (traj t).theta + cfg.shift ≤ (6 : ℝ)) ∧
+      0 < onlineRegret f (fun t ↦ (traj t).theta) θStar 1 ∧
+      (∀ T, onlineRegret f (fun t ↦ (traj t).theta) θStar T ≤
+        regretConstC1 2 cfg.momentum 4 6 (f 0 θ₀ + cfg.shift) *
+          Real.sqrt (∑ i : Fin 2, (cfg.lr * (traj T).energy i)⁻¹) * Real.sqrt T +
+          regretConstC2 2 cfg.momentum 6 (f 0 θ₀ + cfg.shift)) := by
+  intro f Θ θ₀ θStar cfg traj
+  have hclosed : IsClosed Θ := Metric.isClosed_closedBall
+  have hconv : Convex ℝ Θ := convex_closedBall 0 2
+  have hDinf : ∀ x ∈ Θ, ∀ y ∈ Θ, ∀ i : Fin 2, |x i - y i| ≤ (4 : ℝ) := by
+    intro x hx y hy i
+    have hx' : ‖x‖ ≤ 2 := by simpa [Θ] using hx
+    have hy' : ‖y‖ ≤ 2 := by simpa [Θ] using hy
+    have hcoord : |x i - y i| ≤ ‖x - y‖ := by
+      simpa [Real.norm_eq_abs, PiLp.sub_apply] using PiLp.norm_apply_le (x - y) i
+    exact hcoord.trans ((norm_sub_le x y).trans (by linarith))
+  have hadm : cfg.IsAdmissible := aegdmDefaultParams_isAdmissible
+  have hθ₀ : θ₀ ∈ Θ := by
+    have h0 : θ₀ = 0 := by ext i; fin_cases i <;> rfl
+    rw [h0]; simp [Θ]
+  have hθStar : θStar ∈ Θ := by
+    have hnorm : ‖θStar‖ = 1 := by
+      rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+      simp [θStar]
+    change dist θStar 0 ≤ 2
+    rw [dist_zero_right, hnorm]
+    norm_num
+  have hf_conv : ∀ t, ConvexOn ℝ Θ (f t) := by
+    intro t
+    refine ⟨hconv, fun x _ y _ a b ha hb hab ↦ ?_⟩
+    dsimp [f]
+    let u := x - θStar
+    let v := y - θStar
+    have hsplit : a • x + b • y - θStar = a • u + b • v := by
+      have h1 : (a + b) • θStar = θStar := by rw [hab, one_smul]
+      calc a • x + b • y - θStar
+          = a • x + b • y - (a + b) • θStar := by rw [h1]
+        _ = a • u + b • v := by rw [add_smul, smul_sub, smul_sub]; abel
+    have hquad : a * ‖u‖ ^ 2 + b * ‖v‖ ^ 2 - ‖a • u + b • v‖ ^ 2 =
+        a * b * ‖u - v‖ ^ 2 := by
+      rw [norm_add_sq_real, norm_sub_sq_real u v, norm_smul, norm_smul,
+        real_inner_smul_left, real_inner_smul_right, Real.norm_of_nonneg ha,
+        Real.norm_of_nonneg hb, mul_pow, mul_pow]
+      obtain rfl : b = 1 - a := by linarith
+      ring
+    have hnonneg : 0 ≤ a * b * ‖u - v‖ ^ 2 := by positivity
+    change (1 / 2 : ℝ) * ‖a • x + b • y - θStar‖ ^ 2 ≤
+      a * ((1 / 2 : ℝ) * ‖u‖ ^ 2) + b * ((1 / 2 : ℝ) * ‖v‖ ^ 2)
+    rw [hsplit]
+    linarith
+  have hf_diff : ∀ t θ, DifferentiableAt ℝ (f t) θ := by
+    intro t θ
+    have hsub : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 2) ↦ y - θStar) θ :=
+      differentiableAt_id.sub_const θStar
+    have hsq : DifferentiableAt ℝ (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y‖ ^ 2) (θ - θStar) :=
+      (hasStrictFDerivAt_norm_sq (θ - θStar)).differentiableAt
+    exact (hsq.comp θ hsub).const_mul (1 / 2 : ℝ)
+  have hf_pos : ∀ t, 0 < f t (traj t).theta + cfg.shift := by
+    intro t
+    have hsq : 0 ≤ f t (traj t).theta := mul_nonneg (by positivity) (sq_nonneg _)
+    have hc : cfg.shift = 1 := aegdmDefaultParams_shift
+    linarith
+  have hf_le : ∀ t, f t (traj t).theta + cfg.shift ≤ (6 : ℝ) := by
+    intro t
+    have hmem : (traj t).theta ∈ Θ :=
+      projectedAegdmTraj_mem hclosed hconv f cfg.lr cfg.momentum cfg.shift hθ₀ t
+    have hnorm_t : ‖(traj t).theta‖ ≤ 2 := by simpa [Θ] using hmem
+    have hnorm_star : ‖θStar‖ = 1 := by
+      rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+      simp [θStar]
+    have hdiff : ‖(traj t).theta - θStar‖ ≤ 3 :=
+      (norm_sub_le _ _).trans (by linarith)
+    have hsq : ‖(traj t).theta - θStar‖ ^ 2 ≤ 9 := by
+      have := pow_le_pow_left₀ (norm_nonneg _) hdiff 2
+      linarith
+    have hc : cfg.shift = 1 := aegdmDefaultParams_shift
+    dsimp [f]
+    linarith
+  have hreg_pos : 0 < onlineRegret f (fun t ↦ (traj t).theta) θStar 1 := by
+    rw [onlineRegret_succ, onlineRegret_zero, zero_add]
+    have hθ_zero : (traj 0).theta = θ₀ := by simp [traj]
+    have h0_norm : ‖θ₀ - !₂[1, 0]‖ ^ 2 = 1 := by
+      rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+      norm_num [θ₀]
+    have hstar_norm : ‖θStar - !₂[1, 0]‖ ^ 2 = 0 := by
+      rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+      norm_num [θStar]
+    rw [hθ_zero]
+    dsimp [f]
+    rw [h0_norm, hstar_norm]
+    norm_num
+  have hbound : ∀ T, onlineRegret f (fun t ↦ (traj t).theta) θStar T ≤
+      regretConstC1 2 cfg.momentum 4 6 (f 0 θ₀ + cfg.shift) *
+        Real.sqrt (∑ i : Fin 2, (cfg.lr * (traj T).energy i)⁻¹) * Real.sqrt T +
+        regretConstC2 2 cfg.momentum 6 (f 0 θ₀ + cfg.shift) := fun T ↦
+    projectedAegdm_regret_bound hclosed hconv hDinf f hadm.lr_pos hadm.momentum_nonneg
+      hadm.momentum_lt_one cfg.shift hθ₀ hθStar T
+      (fun t _ ↦ hf_conv t) (fun t _ ↦ hf_diff t _) (fun t _ ↦ hf_pos t) (fun t _ ↦ hf_le t)
+  exact ⟨hclosed, hconv, hDinf, hadm, hθ₀, hθStar, hf_conv, hf_diff, hf_pos, hf_le, hreg_pos,
+    hbound⟩
 
 /-- Non-vacuity witness for Theorem 4.3 and Remark 4.4(ii) on `EuclideanSpace ℝ (Fin 2)`:
 for `f t θ = (1 / 2) * ‖θ - !₂[1, -1]‖ ^ 2`, `Θ = boxSet (fun _ ↦ -2) (fun _ ↦ 2)`,

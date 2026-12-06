@@ -541,6 +541,167 @@ private lemma polar_cell_annulus_eval {b h βSq ω g ρ₁ ρ₂ : ℝ} (hb : 1 
     _ = _ := by
         simp only [α, Complex.ofReal_inv]
 
+private lemma cellGrid_polar_integral_eq_of_pos {K M : ℕ} (hK : 0 < K)
+    {b h u : ℝ} (hb : 1 < b) (hh : h ≠ 0) (hu : 0 < u)
+    {ρ : Fin (M + 1) → ℝ} (hρ0 : ρ 0 = 0) (hρ : StrictMono ρ)
+    (Gcell : Fin K → Fin M → ℝ) {ω : ℝ} (hω : ω ≠ 0) :
+    (∫ r in (0 : ℝ)..(ρ (Fin.last M)),
+        (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
+          (Complex.exp (Complex.I * (ω : ℂ) *
+            ((u * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
+              (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) =
+      ((2 * Real.pi / K : ℝ) : ℂ) * ∑ k : Fin K, ∑ m : Fin M,
+        (if Gcell k m = 0 then (0 : ℂ) else
+          -((1 / 2 * (ρ m.succ ^ 2 - ρ m.castSucc ^ 2) : ℝ) : ℂ) -
+            ((1 / (2 * cAlpha b⁻¹) * |ω| ^ b⁻¹ * u ^ b⁻¹ * |Gcell k m| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+              (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+              (regularizedLowerGamma (-(b⁻¹ : ℂ))
+                  (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                    (((h ^ 2 + ρ m.castSucc ^ 2) ^ b : ℝ) : ℂ)) -
+                regularizedLowerGamma (-(b⁻¹ : ℂ))
+                  (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                    (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ)))) := by
+  have hG_meas : Measurable (cellGridGain ρ Gcell) := measurable_cellGridGain ρ Gcell
+  let rf : ℝ → ℂ := fun r ↦ (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
+    (Complex.exp (Complex.I * (ω : ℂ) *
+      ((u * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
+        (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)
+  have h_rad_split :
+      (∫ r in (0 : ℝ)..(ρ (Fin.last M)), rf r) =
+      ∑ m : Fin M, ∫ r in (ρ m.castSucc)..(ρ m.succ), rf r := by
+    let g_r : ℕ → ℝ := fun m ↦ if hm : m ≤ M then ρ ⟨m, Nat.lt_succ_of_le hm⟩ else 0
+    have h_sum_rng := intervalIntegral.sum_integral_adjacent_intervals (a := g_r) (n := M)
+      (f := rf) (fun m _ ↦ intervalIntegrable_polar_cell ρ Gcell b h u ω _ _ _ _)
+    have h_cast :
+        (fun m : Fin M ↦ ∫ r in (ρ m.castSucc)..(ρ m.succ), rf r) =
+        fun m : Fin M ↦ ∫ r in (g_r (m : ℕ))..(g_r ((m : ℕ) + 1)), rf r := by
+      ext m
+      simp only [g_r, m.isLt.le, ↓reduceDIte, Nat.succ_le_of_lt m.isLt]
+      rfl
+    rw [h_cast, Fin.sum_univ_eq_sum_range (fun j ↦ ∫ r in (g_r j)..(g_r (j + 1)), rf r) M,
+      h_sum_rng]
+    simp only [g_r, Nat.zero_le, le_rfl, ↓reduceDIte]
+    rw [show ρ ⟨0, Nat.zero_lt_succ M⟩ = 0 from hρ0,
+      show ρ ⟨M, Nat.lt_succ_self M⟩ = ρ (Fin.last M) from rfl]
+  have h_ring_eval : ∀ m : Fin M,
+      (∫ r in (ρ m.castSucc)..(ρ m.succ), rf r) =
+        ((2 * Real.pi / K : ℝ) : ℂ) * ∑ k : Fin K,
+          (if Gcell k m = 0 then (0 : ℂ) else
+            -((1 / 2 * (ρ m.succ ^ 2 - ρ m.castSucc ^ 2) : ℝ) : ℂ) -
+              ((1 / (2 * cAlpha b⁻¹) * |ω| ^ b⁻¹ * u ^ b⁻¹ * |Gcell k m| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+                (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+                (regularizedLowerGamma (-(b⁻¹ : ℂ))
+                    (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                      (((h ^ 2 + ρ m.castSucc ^ 2) ^ b : ℝ) : ℂ)) -
+                  regularizedLowerGamma (-(b⁻¹ : ℂ))
+                    (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                      (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ)))) := by
+    intro m
+    have hm_le : ρ m.castSucc ≤ ρ m.succ := (hρ Fin.castSucc_lt_succ).le
+    have hm0 : 0 ≤ ρ m.castSucc := hρ0 ▸ hρ.monotone (Fin.zero_le _)
+    have h_cell_r : EqOn rf
+        (fun r : ℝ ↦ ((2 * Real.pi / K : ℝ) : ℂ) * ∑ k : Fin K,
+          (r : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) *
+            ((u * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1))
+        (Ioc (ρ m.castSucc) (ρ m.succ)) := by
+      intro r hr
+      dsimp only [rf]
+      have hr_pos : 0 < r := hm0.trans_lt hr.1
+      have h_ang_int : ∀ k : ℕ, k < K →
+          IntervalIntegrable (fun φ : ℝ ↦ Complex.exp (Complex.I * (ω : ℂ) *
+            ((u * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
+              (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)
+            volume (sectorLower K k) (sectorLower K (k + 1)) := by
+        intro k _
+        refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := (2 : ℝ)))
+          (Measurable.aestronglyMeasurable ?_) (ae_of_all _ fun φ ↦ ?_)
+        · exact (measurable_const.mul ((measurable_const.mul ((hG_meas.comp
+            (measurable_circleMap 0 r)).pow_const 2)).div
+            measurable_const).complex_ofReal).cexp.sub measurable_const
+        · refine (norm_sub_le _ _).trans ?_
+          rw [norm_one]
+          have h1 : ‖Complex.exp (Complex.I * (ω : ℂ) *
+              ((u * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
+                (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ))‖ = 1 := by
+            rw [show Complex.I * (ω : ℂ) *
+                  ((u * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
+                    (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ) =
+                ((ω * (u * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
+                  (r ^ 2 + h ^ 2) ^ b) : ℝ) : ℂ) * Complex.I by push_cast; ring,
+              Complex.norm_exp_ofReal_mul_I]
+          linarith
+      have h_ang_sum :
+          (∫ φ in (-Real.pi)..Real.pi,
+            (Complex.exp (Complex.I * (ω : ℂ) *
+              ((u * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
+                (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) =
+          ∑ k : Fin K, ∫ φ in (sectorLower K k)..(sectorLower K (k + 1)),
+            (Complex.exp (Complex.I * (ω : ℂ) *
+              ((u * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) := by
+        rw [← sectorLower_zero K, ← sectorLower_self hK,
+          ← intervalIntegral.sum_integral_adjacent_intervals h_ang_int,
+          ← Fin.sum_univ_eq_sum_range _ K]
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
+        have h_sl : sectorLower K k ≤ sectorLower K (k + 1) :=
+          (sectorLower_strictMono hK (Nat.lt_succ_self k)).le
+        refine intervalIntegral.integral_congr_ae (ae_of_all _ fun φ hφ ↦ ?_)
+        rw [uIoc_of_le h_sl] at hφ
+        rw [cellGridGain_on_cell hρ hK Gcell k m hr_pos hr hφ]
+      rw [h_ang_sum]
+      have h_len : ∀ k : Fin K,
+          (∫ _ in (sectorLower K k)..(sectorLower K (k + 1)),
+            (Complex.exp (Complex.I * (ω : ℂ) *
+              ((u * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) =
+          ((2 * Real.pi / K : ℝ) : ℂ) *
+            (Complex.exp (Complex.I * (ω : ℂ) *
+              ((u * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) := fun k ↦ by
+        rw [intervalIntegral.integral_const, Complex.real_smul]
+        congr 1
+        rw [sectorLower_def, sectorLower_def]
+        push_cast
+        ring
+      simp_rw [h_len, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      ring
+    have h_ring_congr :
+        (∫ r in (ρ m.castSucc)..(ρ m.succ), rf r) =
+        ((2 * Real.pi / K : ℝ) : ℂ) * ∑ k : Fin K,
+          ∫ r in (ρ m.castSucc)..(ρ m.succ),
+            (r : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) *
+              ((u * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) := by
+      have h_ae_r :
+          (∫ r in (ρ m.castSucc)..(ρ m.succ), rf r) =
+          ∫ r in (ρ m.castSucc)..(ρ m.succ),
+            ((2 * Real.pi / K : ℝ) : ℂ) * ∑ k : Fin K,
+              (r : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) *
+                ((u * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) := by
+        refine intervalIntegral.integral_congr_ae (ae_of_all _ fun r hr ↦ ?_)
+        rw [uIoc_of_le hm_le] at hr
+        exact h_cell_r hr
+      rw [h_ae_r, intervalIntegral.integral_const_mul, intervalIntegral_finset_sum]
+      intro k _
+      refine ContinuousOn.intervalIntegrable ?_
+      rw [uIcc_of_le hm_le]
+      refine ContinuousOn.mul Complex.continuous_ofReal.continuousOn
+        (ContinuousOn.sub (ContinuousOn.cexp (continuousOn_const.mul ?_)) continuousOn_const)
+      refine Complex.continuous_ofReal.continuousOn.comp
+        (ContinuousOn.div continuousOn_const ?_ ?_) (Set.mapsTo_univ _ _)
+      · exact ((continuousOn_pow 2).add continuousOn_const).rpow continuousOn_const
+          fun r _ ↦ Or.inl (by positivity : r ^ 2 + h ^ 2 ≠ 0)
+      · intro r _
+        exact (Real.rpow_pos_of_pos (by positivity : 0 < r ^ 2 + h ^ 2) b).ne'
+    rw [h_ring_congr]
+    congr 1
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    by_cases hg : Gcell k m = 0
+    · simp [hg]
+    · rw [ite_eq_right hg]
+      simpa only [Complex.ofReal_inv] using polar_cell_annulus_eval hb hh hu hω hg hm0 hm_le
+  change (∫ r in (0 : ℝ)..(ρ (Fin.last M)), rf r) = _
+  rw [h_rad_split]
+  simp_rw [h_ring_eval, ← Finset.mul_sum]
+  rw [Finset.sum_comm]
+
 /-- Exact complex exponent identity matching the cell-discretized polar integral to `pgUcylACell`
 and `-π λ R_max²` (`CF.tex:44, 48`). -/
 theorem cellGrid_polar_exponent_eq {K M : ℕ} (hK : 0 < K)
@@ -556,235 +717,53 @@ theorem cellGrid_polar_exponent_eq {K M : ℕ} (hK : 0 < K)
         ((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
           (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
           pgUcylACell b⁻¹ b h βSq ρ Gcell ω := by
-  have hb0 : 0 < b := zero_lt_one.trans hb
-  set α : ℝ := b⁻¹
-  have hG_meas : Measurable (cellGridGain ρ Gcell) := measurable_cellGridGain ρ Gcell
-  have h_rad_split :
-      (∫ r in (0 : ℝ)..(ρ (Fin.last M)), (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
-        (Complex.exp (Complex.I * (ω : ℂ) *
-          ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) -
-          1)) =
-      ∑ m : Fin M, ∫ r in (ρ m.castSucc)..(ρ m.succ),
-        (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
-          (Complex.exp (Complex.I * (ω : ℂ) *
-            ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) -
-            1) := by
-    let g_r : ℕ → ℝ := fun m ↦ if hm : m ≤ M then ρ ⟨m, Nat.lt_succ_of_le hm⟩ else 0
-    have h_sum_rng := intervalIntegral.sum_integral_adjacent_intervals (a := g_r) (n := M)
-      (f := fun r : ℝ ↦ (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
-        (Complex.exp (Complex.I * (ω : ℂ) *
-          ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) -
-          1))
-      (fun m hm ↦ intervalIntegrable_polar_cell ρ Gcell b h βSq ω _ _ _ _)
-    have h_cast :
-        (fun m : Fin M ↦ ∫ r in (ρ m.castSucc)..(ρ m.succ),
-          (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
-            (Complex.exp (Complex.I * (ω : ℂ) *
-              ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
-                (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) =
-        fun m : Fin M ↦ ∫ r in (g_r (m : ℕ))..(g_r ((m : ℕ) + 1)),
-          (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
-            (Complex.exp (Complex.I * (ω : ℂ) *
-              ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
-                (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) := by
-      ext m
-      simp only [g_r, m.isLt.le, ↓reduceDIte, Nat.succ_le_of_lt m.isLt]
-      rfl
-    rw [h_cast, Fin.sum_univ_eq_sum_range (fun j ↦ ∫ r in (g_r j)..(g_r (j + 1)),
-      (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
-        (Complex.exp (Complex.I * (ω : ℂ) *
-          ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) -
-          1)) M, h_sum_rng]
-    simp only [g_r, Nat.zero_le, le_rfl, ↓reduceDIte]
-    rw [show ρ ⟨0, Nat.zero_lt_succ M⟩ = 0 from hρ0,
-      show ρ ⟨M, Nat.lt_succ_self M⟩ = ρ (Fin.last M) from rfl]
-  have h_ring_eval : ∀ m : Fin M,
-      (∫ r in (ρ m.castSucc)..(ρ m.succ),
-        (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
-          (Complex.exp (Complex.I * (ω : ℂ) *
-            ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) -
-            1)) =
-      -((Real.pi * ((ρ m.succ) ^ 2 - (ρ m.castSucc) ^ 2) : ℝ) : ℂ) -
-        ((Real.pi / (K * cAlpha α) * |ω| ^ α * βSq ^ α : ℝ) : ℂ) *
-          (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
-          ∑ k : Fin K, ((|Gcell k m| ^ (2 * α) : ℝ) : ℂ) *
-            (regularizedLowerGamma (-α)
+  rw [cellGrid_polar_integral_eq_of_pos hK hb hh hβ hρ0 hρ Gcell hω]
+  have h_sum_eq :
+      (∑ k : Fin K, ∑ m : Fin M,
+        (if Gcell k m = 0 then (0 : ℂ) else
+          -((1 / 2 * (ρ m.succ ^ 2 - ρ m.castSucc ^ 2) : ℝ) : ℂ) -
+            ((1 / (2 * cAlpha b⁻¹) * |ω| ^ b⁻¹ * βSq ^ b⁻¹ * |Gcell k m| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+              (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+              (regularizedLowerGamma (-(b⁻¹ : ℂ))
+                  (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                    (((h ^ 2 + ρ m.castSucc ^ 2) ^ b : ℝ) : ℂ)) -
+                regularizedLowerGamma (-(b⁻¹ : ℂ))
+                  (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                    (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ))))) =
+      ∑ k : Fin K, ∑ m : Fin M,
+        (-((1 / 2 * (ρ m.succ ^ 2 - ρ m.castSucc ^ 2) : ℝ) : ℂ) -
+          ((1 / (2 * cAlpha b⁻¹) * |ω| ^ b⁻¹ * βSq ^ b⁻¹ * |Gcell k m| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+            (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+            (regularizedLowerGamma (-(b⁻¹ : ℂ))
                 (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
                   (((h ^ 2 + ρ m.castSucc ^ 2) ^ b : ℝ) : ℂ)) -
-              regularizedLowerGamma (-α)
+              regularizedLowerGamma (-(b⁻¹ : ℂ))
                 (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
-                  (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ))) := by
-    intro m
-    have hm_le : ρ m.castSucc ≤ ρ m.succ := (hρ Fin.castSucc_lt_succ).le
-    have hm0 : 0 ≤ ρ m.castSucc := hρ0 ▸ hρ.monotone (Fin.zero_le _)
-    have h_cell_r : EqOn
-        (fun r : ℝ ↦ (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
-          (Complex.exp (Complex.I * (ω : ℂ) *
-            ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) -
-            1))
-        (fun r : ℝ ↦ ((2 * Real.pi / K : ℝ) : ℂ) * ∑ k : Fin K,
-          (r : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) *
-            ((βSq * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1))
-        (Ioc (ρ m.castSucc) (ρ m.succ)) := by
-      intro r hr
-      dsimp only
-      have hr_pos : 0 < r := hm0.trans_lt hr.1
-      have h_ang_int : ∀ k : ℕ, k < K →
-          IntervalIntegrable (fun φ : ℝ ↦ Complex.exp (Complex.I * (ω : ℂ) *
-            ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) -
-            1) volume (sectorLower K k) (sectorLower K (k + 1)) := by
-        intro k _
-        refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := (2 : ℝ)))
-          (Measurable.aestronglyMeasurable ?_) (ae_of_all _ fun φ ↦ ?_)
-        · exact (measurable_const.mul ((measurable_const.mul ((hG_meas.comp
-            (measurable_circleMap 0 r)).pow_const 2)).div measurable_const).complex_ofReal).cexp.sub
-            measurable_const
-        · refine (norm_sub_le _ _).trans ?_
-          rw [norm_one]
-          have h1 : ‖Complex.exp (Complex.I * (ω : ℂ) *
-              ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
-                (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ))‖ = 1 := by
-            rw [show Complex.I * (ω : ℂ) *
-                  ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
-                    (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ) =
-                ((ω * (βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
-                  (r ^ 2 + h ^ 2) ^ b) : ℝ) : ℂ) * Complex.I by push_cast; ring,
-              Complex.norm_exp_ofReal_mul_I]
-          linarith
-      have h_ang_sum :
-          (∫ φ in (-Real.pi)..Real.pi,
-            (Complex.exp (Complex.I * (ω : ℂ) *
-              ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
-                (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) =
-          ∑ k : Fin K, ∫ φ in (sectorLower K k)..(sectorLower K (k + 1)),
-            (Complex.exp (Complex.I * (ω : ℂ) *
-              ((βSq * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) := by
-        rw [← sectorLower_zero K, ← sectorLower_self hK,
-          ← intervalIntegral.sum_integral_adjacent_intervals h_ang_int,
-          ← Fin.sum_univ_eq_sum_range _ K]
-        refine Finset.sum_congr rfl fun k _ ↦ ?_
-        have h_sl : sectorLower K k ≤ sectorLower K (k + 1) :=
-          (sectorLower_strictMono hK (Nat.lt_succ_self k)).le
-        refine intervalIntegral.integral_congr_ae (ae_of_all _ fun φ hφ ↦ ?_)
-        rw [uIoc_of_le h_sl] at hφ
-        rw [cellGridGain_on_cell hρ hK Gcell k m hr_pos hr hφ]
-      rw [h_ang_sum]
-      have h_len : ∀ k : Fin K,
-          (∫ _ in (sectorLower K k)..(sectorLower K (k + 1)),
-            (Complex.exp (Complex.I * (ω : ℂ) *
-              ((βSq * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) =
-          ((2 * Real.pi / K : ℝ) : ℂ) *
-            (Complex.exp (Complex.I * (ω : ℂ) *
-              ((βSq * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) := by
-        intro k
-        rw [intervalIntegral.integral_const, Complex.real_smul]
-        congr 1
-        rw [sectorLower_def, sectorLower_def]
-        push_cast
-        ring
-      simp_rw [h_len, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun k _ ↦ ?_
-      ring
-    have h_ring_congr :
-        (∫ r in (ρ m.castSucc)..(ρ m.succ),
-          (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
-            (Complex.exp (Complex.I * (ω : ℂ) *
-              ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
-                (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) =
-        ((2 * Real.pi / K : ℝ) : ℂ) * ∑ k : Fin K,
-          ∫ r in (ρ m.castSucc)..(ρ m.succ),
-            (r : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) *
-              ((βSq * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) := by
-      have h_ae :
-          (∫ r in (ρ m.castSucc)..(ρ m.succ),
-            (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
-              (Complex.exp (Complex.I * (ω : ℂ) *
-                ((βSq * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
-                  (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) =
-          ∫ r in (ρ m.castSucc)..(ρ m.succ),
-            ((2 * Real.pi / K : ℝ) : ℂ) * ∑ k : Fin K,
-              (r : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) *
-                ((βSq * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) := by
-        refine intervalIntegral.integral_congr_ae (ae_of_all _ fun r hr ↦ ?_)
-        rw [uIoc_of_le hm_le] at hr
-        exact h_cell_r hr
-      rw [h_ae, intervalIntegral.integral_const_mul, intervalIntegral_finset_sum]
-      intro k _
-      refine ContinuousOn.intervalIntegrable ?_
-      rw [uIcc_of_le hm_le]
-      refine ContinuousOn.mul Complex.continuous_ofReal.continuousOn ?_
-      refine ContinuousOn.sub ?_ continuousOn_const
-      refine ContinuousOn.cexp (continuousOn_const.mul ?_)
-      refine Complex.continuous_ofReal.continuousOn.comp (ContinuousOn.div continuousOn_const ?_ ?_)
-        (Set.mapsTo_univ _ _)
-      · exact ((continuousOn_pow 2).add continuousOn_const).rpow continuousOn_const
-          fun r _ ↦ Or.inl (by positivity : r ^ 2 + h ^ 2 ≠ 0)
-      · intro r _
-        exact (Real.rpow_pos_of_pos (by positivity : 0 < r ^ 2 + h ^ 2) b).ne'
-    rw [h_ring_congr]
-    have h_km_eval : ∀ k : Fin K,
-        (∫ r in (ρ m.castSucc)..(ρ m.succ),
-          (r : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) *
-            ((βSq * Gcell k m ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) =
-        -((1 / 2 * ((ρ m.succ) ^ 2 - (ρ m.castSucc) ^ 2) : ℝ) : ℂ) -
-          ((1 / (2 * cAlpha α) * |ω| ^ α * βSq ^ α * |Gcell k m| ^ (2 * α) : ℝ) : ℂ) *
-            (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
-            (regularizedLowerGamma (-α)
-                (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
-                  (((h ^ 2 + ρ m.castSucc ^ 2) ^ b : ℝ) : ℂ)) -
-              regularizedLowerGamma (-α)
-                (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
-                  (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ))) := fun k ↦ by
-      simpa only [α, Complex.ofReal_inv] using
-        polar_cell_annulus_eval hb hh hβ hω (hG_ne k m) hm0 hm_le
-    simp_rw [h_km_eval, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul]
-    rw [mul_sub]
-    have hK_ne : (K : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hK.ne'
-    have h_boundary :
-        ((2 * Real.pi / K : ℝ) : ℂ) *
-            ((K : ℂ) * -((1 / 2 * (ρ m.succ ^ 2 - ρ m.castSucc ^ 2) : ℝ) : ℂ)) =
-          -((Real.pi * (ρ m.succ ^ 2 - ρ m.castSucc ^ 2) : ℝ) : ℂ) := by
-      push_cast
-      field_simp [hK_ne]
-    have h_main :
-        ((2 * Real.pi / K : ℝ) : ℂ) *
-            ∑ k : Fin K,
-              ((1 / (2 * cAlpha α) * |ω| ^ α * βSq ^ α * |Gcell k m| ^ (2 * α) : ℝ) : ℂ) *
-                (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
-                (regularizedLowerGamma (-↑α)
-                    (-Complex.I * ↑ω * ↑βSq * ↑(Gcell k m ^ 2) /
-                      ↑((h ^ 2 + ρ m.castSucc ^ 2) ^ b)) -
-                  regularizedLowerGamma (-↑α)
-                    (-Complex.I * ↑ω * ↑βSq * ↑(Gcell k m ^ 2) /
-                      ↑((h ^ 2 + ρ m.succ ^ 2) ^ b))) =
-          ((Real.pi / (K * cAlpha α) * |ω| ^ α * βSq ^ α : ℝ) : ℂ) *
-            (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
-            ∑ k : Fin K, ((|Gcell k m| ^ (2 * α) : ℝ) : ℂ) *
-              (regularizedLowerGamma (-↑α)
-                  (-Complex.I * ↑ω * ↑βSq * ↑(Gcell k m ^ 2) /
-                    ↑((h ^ 2 + ρ m.castSucc ^ 2) ^ b)) -
-                regularizedLowerGamma (-↑α)
-                  (-Complex.I * ↑ω * ↑βSq * ↑(Gcell k m ^ 2) /
-                    ↑((h ^ 2 + ρ m.succ ^ 2) ^ b))) := by
-      rw [Finset.mul_sum, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun k _ ↦ ?_
-      push_cast
-      ring
-    rw [h_boundary, h_main]
-  rw [h_rad_split]
-  simp_rw [h_ring_eval, Finset.sum_sub_distrib]
+                  (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ)))) := by
+    refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun m _ ↦ ?_
+    simp [hG_ne k m]
+  rw [h_sum_eq]
+  simp only [Finset.sum_sub_distrib]
+  rw [mul_sub, mul_sub]
   have h_tele :
-      (∑ m : Fin M, -((Real.pi * (ρ m.succ ^ 2 - ρ m.castSucc ^ 2) : ℝ) : ℂ)) =
-        -((Real.pi * (ρ (Fin.last M)) ^ 2 : ℝ) : ℂ) := by
+      (∑ _k : Fin K, ∑ m : Fin M, -((1 / 2 * (ρ m.succ ^ 2 - ρ m.castSucc ^ 2) : ℝ) : ℂ)) =
+        -((K : ℂ) * ((1 / 2 * (ρ (Fin.last M)) ^ 2 : ℝ) : ℂ)) := by
     have h_rng := sum_fin_telescoping (fun j ↦ (ρ j) ^ 2)
-    rw [hρ0] at h_rng
-    rw [Finset.sum_neg_distrib, ← Complex.ofReal_sum, ← Finset.mul_sum, h_rng]
-    simp
-  rw [h_tele, ← Finset.mul_sum, Finset.sum_comm, pgUcylACell_def]
+    rw [hρ0, zero_pow two_ne_zero, sub_zero] at h_rng
+    have hm : (∑ m : Fin M, -((1 / 2 * (ρ m.succ ^ 2 - ρ m.castSucc ^ 2) : ℝ) : ℂ)) =
+        -((1 / 2 * (ρ (Fin.last M)) ^ 2 : ℝ) : ℂ) := by
+      simp only [Finset.sum_neg_distrib, ← Complex.ofReal_sum, ← Finset.mul_sum]
+      rw [h_rng]
+    rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul, hm, mul_neg]
+  rw [h_tele, pgUcylACell_def]
   have hK_ne : (K : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hK.ne'
-  push_cast
-  field_simp [hK_ne]
+  simp_rw [Finset.mul_sum]
+  congr 1
+  · push_cast
+    field_simp [hK_ne]
+  · refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun m _ ↦ ?_
+    push_cast
+    field_simp [hK_ne]
 
 private lemma integrable_cell_rpow_regularizedLowerGamma_diff {b h ω g ρ₁ ρ₂ : ℝ}
     (hb : 1 < b) (hh : h ≠ 0) (hω : ω ≠ 0) (hg : g ≠ 0) (hρ₁ : 0 ≤ ρ₁) (hρ : ρ₁ ≤ ρ₂)
@@ -1057,5 +1036,288 @@ theorem charFun_losInterference_cellGrid_eq_psiUcylACell {Ω : Type*} [Measurabl
     rw [integral_dirac _ βSq, max_eq_left hβ.le,
       cellGrid_polar_exponent_eq hK hb hh hβ hρ0 hρ hG_ne hω]
     ring
+
+private lemma integrable_cell_rpow_regularizedLowerGamma_diff_of_nonneg {b h ω g ρ₁ ρ₂ : ℝ}
+    (hb : 1 < b) (hh : h ≠ 0) (hω : ω ≠ 0) (hg : g ≠ 0) (hρ₁ : 0 ≤ ρ₁) (hρ : ρ₁ ≤ ρ₂)
+    {μβ : Measure ℝ} [IsProbabilityMeasure μβ] :
+    IntegrableOn (fun u : ℝ ↦ ((u ^ b⁻¹ : ℝ) : ℂ) *
+      (regularizedLowerGamma (-(b⁻¹ : ℂ))
+          (-Complex.I * (ω : ℂ) * (u : ℂ) * ((g ^ 2 : ℝ) : ℂ) /
+            (((h ^ 2 + ρ₁ ^ 2) ^ b : ℝ) : ℂ)) -
+        regularizedLowerGamma (-(b⁻¹ : ℂ))
+          (-Complex.I * (ω : ℂ) * (u : ℂ) * ((g ^ 2 : ℝ) : ℂ) /
+            (((h ^ 2 + ρ₂ ^ 2) ^ b : ℝ) : ℂ)))) (Ioi (0 : ℝ)) μβ := by
+  by_cases hc : μβ (Ioi (0 : ℝ)) = 0
+  · rw [IntegrableOn, Measure.restrict_eq_zero.mpr hc]
+    exact integrable_zero_measure
+  · have hc_top : μβ (Ioi (0 : ℝ)) ≠ ⊤ := measure_ne_top μβ _
+    let μ' : Measure ℝ := (μβ (Ioi (0 : ℝ)))⁻¹ • (μβ.restrict (Ioi (0 : ℝ)))
+    have hμ'_prob : IsProbabilityMeasure μ' := ⟨by
+      simp only [μ', smul_apply, smul_eq_mul,
+        Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]
+      exact ENNReal.inv_mul_cancel hc hc_top⟩
+    have hμ'_pos : ∀ᵐ u ∂μ', 0 < u := by
+      rw [ae_iff]
+      have hms : MeasurableSet {a : ℝ | a ≤ 0} := measurableSet_Iic
+      have hempty : {a : ℝ | a ≤ 0} ∩ Ioi 0 = ∅ := by ext x; simp
+      simp only [not_lt, μ', smul_apply, smul_eq_mul, Measure.restrict_apply hms, hempty,
+        measure_empty, mul_zero]
+    have h_int_μ' := integrable_cell_rpow_regularizedLowerGamma_diff hb hh hω hg hρ₁ hρ hμ'_pos
+    have hsm := h_int_μ'.smul_measure hc_top
+    have heq : μβ (Ioi (0 : ℝ)) • μ' = μβ.restrict (Ioi (0 : ℝ)) := by
+      simp only [μ', smul_smul, ENNReal.mul_inv_cancel hc hc_top, one_smul]
+    rwa [heq] at hsm
+
+/-- Repaired general-fading cell-discretized UcylA characteristic function identity
+(`CF.tex:44, 48`) valid for **any** nonnegative fading distribution `μβ` (including `u = 0` atoms,
+with no `b⁻¹`-moment needed on a finite disk) and **arbitrary** cell gains `Gcell` (possibly
+vanishing on some cells). All `regularizedLowerGamma (-(b⁻¹ : ℂ))` terms are restricted strictly
+to active cells (`Gcell k m ≠ 0`) and positive fading (`u ∈ Ioi 0`), avoiding the `0 ^ (-b⁻¹)`
+singularity at `0`. -/
+theorem charFun_losInterference_cellGrid_eq_general_of_nonneg {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {M_ppp : Ω → Measure (ℂ × ℝ)} {K M : ℕ} (hK : 0 < K)
+    {lam b h : ℝ} (hlam : 0 ≤ lam) (hb : 1 < b) (hh : h ≠ 0)
+    {μβ : Measure ℝ} [IsProbabilityMeasure μβ] (hμβ : ∀ᵐ u ∂μβ, 0 ≤ u)
+    {ρ : Fin (M + 1) → ℝ} (hρ0 : ρ 0 = 0) (hρ : StrictMono ρ)
+    (Gcell : Fin K → Fin M → ℝ)
+    (hP : IsPoissonRandomMeasure P M_ppp (planarMarkedIntensity lam μβ))
+    {ω : ℝ} (hω : ω ≠ 0) :
+    MeasureTheory.charFun
+        (P.map (losInterference M_ppp b h (cellGridGain ρ Gcell)
+          (ENNReal.ofReal (ρ (Fin.last M))))) ω =
+      Complex.exp
+        (-((Real.pi * lam * μβ.real (Ioi (0 : ℝ)) / K *
+            ∑ k : Fin K, ∑ m : Fin M,
+              if Gcell k m = 0 then 0 else ρ m.succ ^ 2 - ρ m.castSucc ^ 2 : ℝ) : ℂ)) *
+        Complex.exp
+          (-((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+            (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+            (((K : ℝ)⁻¹ : ℝ) : ℂ) *
+            ∑ k : Fin K, ∑ m : Fin M,
+              if Gcell k m = 0 then (0 : ℂ) else
+                ((|Gcell k m| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+                  ∫ u in Ioi (0 : ℝ), ((u ^ b⁻¹ : ℝ) : ℂ) *
+                    (regularizedLowerGamma (-(b⁻¹ : ℂ))
+                        (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                          (((h ^ 2 + ρ m.castSucc ^ 2) ^ b : ℝ) : ℂ)) -
+                      regularizedLowerGamma (-(b⁻¹ : ℂ))
+                        (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                          (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ))) ∂μβ) := by
+  let _ := hP.isProbabilityMeasure
+  have hb0 : 0 < b := zero_lt_one.trans hb
+  set α : ℝ := b⁻¹
+  have hR_nonneg : 0 ≤ ρ (Fin.last M) := hρ0 ▸ hρ.monotone (Fin.zero_le _)
+  have hG_meas : Measurable (cellGridGain ρ Gcell) := measurable_cellGridGain ρ Gcell
+  rw [charFun_losInterference_disk_eq_polar_of_finiteDisk hlam b h hP hG_meas hR_nonneg ω,
+    ← Complex.exp_add]
+  rcases eq_or_lt_of_le hlam with rfl | _
+  · simp
+  congr 1
+  let Bsum : ℝ := ∑ k : Fin K, ∑ m : Fin M,
+    if Gcell k m = 0 then 0 else ρ m.succ ^ 2 - ρ m.castSucc ^ 2
+  let A : ℂ := -((Real.pi * lam / cAlpha α * |ω| ^ α : ℝ) : ℂ) *
+    (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
+    (((K : ℝ)⁻¹ : ℝ) : ℂ)
+  let T : Fin K → Fin M → ℝ → ℂ := fun k m u ↦
+    if Gcell k m = 0 then (0 : ℂ) else
+      ((|Gcell k m| ^ (2 * α) : ℝ) : ℂ) * (((u ^ α : ℝ) : ℂ) *
+        (regularizedLowerGamma (-α)
+            (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+              (((h ^ 2 + ρ m.castSucc ^ 2) ^ b : ℝ) : ℂ)) -
+          regularizedLowerGamma (-α)
+            (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+              (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ))))
+  have hint_T : ∀ k : Fin K, ∀ m : Fin M,
+      Integrable (T k m) (μβ.restrict (Ioi (0 : ℝ))) := fun k m ↦ by
+    by_cases hg : Gcell k m = 0
+    · have h0 : T k m = 0 := by ext u; simp [T, hg]
+      rw [h0]
+      exact integrable_zero _ _ _
+    · have hm0 : 0 ≤ ρ m.castSucc := hρ0 ▸ hρ.monotone (Fin.zero_le _)
+      have hm_le : ρ m.castSucc ≤ ρ m.succ := (hρ Fin.castSucc_lt_succ).le
+      have h1 := integrable_cell_rpow_regularizedLowerGamma_diff_of_nonneg
+        hb hh hω hg hm0 hm_le (μβ := μβ)
+      refine (h1.const_mul ((|Gcell k m| ^ (2 * α) : ℝ) : ℂ)).congr (ae_of_all _ fun u ↦ ?_)
+      simp [T, hg, α, Complex.ofReal_inv]
+  have hint_sum : Integrable (fun u : ℝ ↦ A * ∑ k : Fin K, ∑ m : Fin M, T k m u)
+      (μβ.restrict (Ioi (0 : ℝ))) :=
+    Integrable.const_mul
+      (integrable_finsetSum _ fun k _ ↦ integrable_finsetSum _ fun m _ ↦ hint_T k m) A
+  let F : ℝ → ℂ := fun u ↦ (lam : ℂ) * (∫ r in (0 : ℝ)..(ρ (Fin.last M)),
+    (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
+      (Complex.exp (Complex.I * (ω : ℂ) *
+        ((max u 0 * cellGridGain ρ Gcell (circleMap 0 r φ) ^ 2 /
+          (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1))
+  have hF_ind : ∀ᵐ u ∂μβ, F u = (Ioi (0 : ℝ)).indicator F u := by
+    filter_upwards [hμβ] with u hu
+    by_cases hpos : 0 < u
+    · simp [Set.indicator_of_mem (mem_Ioi.mpr hpos)]
+    · have hu0 : u = 0 := le_antisymm (not_lt.mp hpos) hu
+      rw [Set.indicator_of_notMem (mem_Ioi.not.mpr hpos)]
+      simp [F, hu0]
+  have h_ae : ∀ᵐ u ∂(μβ.restrict (Ioi (0 : ℝ))),
+      F u = -((Real.pi * lam / K * Bsum : ℝ) : ℂ) + A * ∑ k : Fin K, ∑ m : Fin M, T k m u := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with u (hupos : 0 < u)
+    dsimp only [F]
+    rw [max_eq_left hupos.le,
+      cellGrid_polar_integral_eq_of_pos hK hb hh hupos hρ0 hρ Gcell hω]
+    have h_split_sum :
+        (lam : ℂ) * (((2 * Real.pi / K : ℝ) : ℂ) * ∑ k : Fin K, ∑ m : Fin M,
+          (if Gcell k m = 0 then (0 : ℂ) else
+            -((1 / 2 * (ρ m.succ ^ 2 - ρ m.castSucc ^ 2) : ℝ) : ℂ) -
+              ((1 / (2 * cAlpha α) * |ω| ^ α * u ^ α * |Gcell k m| ^ (2 * α) : ℝ) : ℂ) *
+                (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
+                (regularizedLowerGamma (-α)
+                    (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                      (((h ^ 2 + ρ m.castSucc ^ 2) ^ b : ℝ) : ℂ)) -
+                  regularizedLowerGamma (-α)
+                    (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                      (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ))))) =
+        ∑ k : Fin K, ∑ m : Fin M,
+          ((if Gcell k m = 0 then (0 : ℂ) else
+            -((Real.pi * lam / K * (ρ m.succ ^ 2 - ρ m.castSucc ^ 2) : ℝ) : ℂ)) +
+            A * T k m u) := by
+      rw [Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      rw [Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun m _ ↦ ?_
+      by_cases hg : Gcell k m = 0
+      · simp [hg, T]
+      · simp only [hg, ↓reduceIte, A, T]
+        have hK_ne : (K : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hK.ne'
+        push_cast
+        field_simp [hK_ne]
+        ring
+    simp only [α, Complex.ofReal_inv] at h_split_sum
+    rw [h_split_sum]
+    simp_rw [Finset.sum_add_distrib]
+    congr 1
+    · dsimp only [Bsum]
+      rw [Finset.mul_sum, Complex.ofReal_sum, ← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      rw [Finset.mul_sum, Complex.ofReal_sum, ← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun m _ ↦ ?_
+      split_ifs
+      · simp
+      · push_cast; ring
+    · simp_rw [Finset.mul_sum]
+  rw [← integral_const_mul]
+  change (∫ u : ℝ, F u ∂μβ) = _
+  rw [integral_congr_ae hF_ind, integral_indicator measurableSet_Ioi, integral_congr_ae h_ae,
+    integral_add (integrable_const _) hint_sum, setIntegral_const, Complex.real_smul,
+    integral_const_mul,
+    integral_finsetSum _ fun k _ ↦ integrable_finsetSum _ fun m _ ↦ hint_T k m]
+  have h_push2 : ∀ k : Fin K, ∀ m : Fin M,
+      (∫ u in Ioi (0 : ℝ), T k m u ∂μβ) =
+        if Gcell k m = 0 then (0 : ℂ) else
+          ((|Gcell k m| ^ (2 * α) : ℝ) : ℂ) *
+            ∫ u in Ioi (0 : ℝ), ((u ^ α : ℝ) : ℂ) *
+              (regularizedLowerGamma (-α)
+                  (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                    (((h ^ 2 + ρ m.castSucc ^ 2) ^ b : ℝ) : ℂ)) -
+                regularizedLowerGamma (-α)
+                  (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                    (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ))) ∂μβ := fun k m ↦ by
+    by_cases hg : Gcell k m = 0
+    · simp [T, hg]
+    · simp only [T, hg, ↓reduceIte]
+      exact integral_const_mul _ _
+  have h_sum_swap :
+      (∑ k : Fin K, ∫ u in Ioi (0 : ℝ), ∑ m : Fin M, T k m u ∂μβ) =
+        ∑ k : Fin K, ∑ m : Fin M, ∫ u in Ioi (0 : ℝ), T k m u ∂μβ :=
+    Finset.sum_congr rfl fun k _ ↦ integral_finsetSum _ fun m _ ↦ hint_T k m
+  rw [h_sum_swap]
+  simp_rw [h_push2]
+  dsimp only [A, Bsum]
+  simp only [α, Complex.ofReal_inv]
+  congr 1
+  push_cast
+  ring
+
+/-- Exact characteristic function identity (`CF.tex:44, 48`, repaired) for the cell-discretized
+UcylA interference with nonnegative constant fading `|β|² = βSq ≥ 0` and arbitrary cell gains
+`Gcell` (possibly vanishing on some cells). Sums are restricted strictly to active cells
+`Gcell k m ≠ 0` so `regularizedLowerGamma (-(b⁻¹ : ℂ))` is never evaluated at `0`. -/
+theorem charFun_losInterference_cellGrid_eq_psiUcylACell_of_nonneg {Ω : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω} {M_ppp : Ω → Measure (ℂ × ℝ)} {K M : ℕ} (hK : 0 < K)
+    {lam b h βSq : ℝ} (hlam : 0 ≤ lam) (hb : 1 < b) (hh : h ≠ 0) (hβ : 0 ≤ βSq)
+    {ρ : Fin (M + 1) → ℝ} (hρ0 : ρ 0 = 0) (hρ : StrictMono ρ)
+    (Gcell : Fin K → Fin M → ℝ)
+    (hP : IsPoissonRandomMeasure P M_ppp (planarMarkedIntensity lam (Measure.dirac βSq)))
+    (ω : ℝ) :
+    MeasureTheory.charFun
+        (P.map (losInterference M_ppp b h (cellGridGain ρ Gcell)
+          (ENNReal.ofReal (ρ (Fin.last M))))) ω =
+      if ω = 0 ∨ βSq = 0 then 1 else
+        Complex.exp
+          (-((Real.pi * lam / K * ∑ k : Fin K, ∑ m : Fin M,
+              if Gcell k m = 0 then 0 else ρ m.succ ^ 2 - ρ m.castSucc ^ 2 : ℝ) : ℂ)) *
+          Complex.exp
+            (-((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+              (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+              (((βSq ^ b⁻¹ / K : ℝ) : ℂ) *
+                ∑ k : Fin K, ∑ m : Fin M,
+                  if Gcell k m = 0 then (0 : ℂ) else
+                    ((|Gcell k m| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+                      (regularizedLowerGamma (-(b⁻¹ : ℂ))
+                          (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                            (((h ^ 2 + ρ m.castSucc ^ 2) ^ b : ℝ) : ℂ)) -
+                        regularizedLowerGamma (-(b⁻¹ : ℂ))
+                          (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                            (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ))))) := by
+  let _ := hP.isProbabilityMeasure
+  have hb0 : 0 < b := zero_lt_one.trans hb
+  have hG_meas : Measurable (cellGridGain ρ Gcell) := measurable_cellGridGain ρ Gcell
+  rcases eq_or_ne ω 0 with rfl | hω
+  · rw [MeasureTheory.charFun_zero, measureReal_def, Measure.map_apply
+      (measurable_losInterference hP.measurable b h hG_meas _) MeasurableSet.univ,
+      Set.preimage_univ, measure_univ, ENNReal.toReal_one]
+    simp
+  · have hμβ : ∀ᵐ u ∂Measure.dirac βSq, 0 ≤ u := by
+      rw [ae_dirac_iff (measurableSet_Ici : MeasurableSet (Ici (0 : ℝ)))]
+      exact hβ
+    rw [charFun_losInterference_cellGrid_eq_general_of_nonneg hK hlam hb hh hμβ hρ0 hρ Gcell hP hω]
+    rcases eq_or_lt_of_le hβ with rfl | hβpos
+    · have hreal0 : (Measure.dirac (0 : ℝ)).real (Ioi 0) = 0 := by
+        simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Ioi]
+      have h_restr0 : (Measure.dirac (0 : ℝ)).restrict (Ioi (0 : ℝ)) = 0 := by
+        rw [Measure.restrict_eq_zero]
+        simp [Measure.dirac_apply' _ measurableSet_Ioi]
+      simp [hω, hreal0, h_restr0]
+    · have hreal1 : (Measure.dirac βSq).real (Ioi 0) = 1 := by
+        simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Ioi, hβpos]
+      have hne : ¬ (ω = 0 ∨ βSq = 0) := by
+        rintro (rfl | rfl)
+        · exact hω rfl
+        · exact hβpos.ne' rfl
+      rw [ite_eq_right hne, hreal1, mul_one]
+      congr 1
+      have hdir : ∀ k : Fin K, ∀ m : Fin M,
+          (∫ u in Ioi (0 : ℝ), ((u ^ b⁻¹ : ℝ) : ℂ) *
+            (regularizedLowerGamma (-(b⁻¹ : ℂ))
+                (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                  (((h ^ 2 + ρ m.castSucc ^ 2) ^ b : ℝ) : ℂ)) -
+              regularizedLowerGamma (-(b⁻¹ : ℂ))
+                (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                  (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ))) ∂Measure.dirac βSq) =
+            ((βSq ^ b⁻¹ : ℝ) : ℂ) *
+              (regularizedLowerGamma (-(b⁻¹ : ℂ))
+                  (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                    (((h ^ 2 + ρ m.castSucc ^ 2) ^ b : ℝ) : ℂ)) -
+                regularizedLowerGamma (-(b⁻¹ : ℂ))
+                  (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gcell k m ^ 2 : ℝ) : ℂ) /
+                    (((h ^ 2 + ρ m.succ ^ 2) ^ b : ℝ) : ℂ))) := fun k m ↦ by
+        rw [← integral_indicator measurableSet_Ioi, integral_dirac,
+          Set.indicator_of_mem (mem_Ioi.mpr hβpos)]
+      simp_rw [hdir]
+      congr 1
+      rw [mul_assoc]
+      congr 1
+      simp_rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun m _ ↦ ?_
+      split_ifs
+      · simp
+      · push_cast
+        ring
 
 end Papers.arxiv_2202_10363

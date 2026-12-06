@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Stability of the Generalized Reciprocal Equation in Non-Zero Real Numbers
 
-This module formalizes Section 3 (`Theorem \ref{theo1}`, `main.tex` lines 159–224) of Idir
+This module formalizes Section 3 (Theorem 2, `main.tex` lines 159–224) of Idir
 Sadani, *"Stability of a new generalized reciprocal type functional equation"*
 (`arXiv:2206.03561`), together with forward-iteration counterparts. Non-degenerate real
 witnesses and an explicit vanishing-support counterexample documenting the exact uniqueness
@@ -39,12 +39,12 @@ hypothesis required on $\mathbb{R}^*$ live in `Papers.arxiv_2206_03561.RealExamp
   `Papers.arxiv_2206_03561.real_stability_unique_of_ne_zero`,
   `Papers.arxiv_2206_03561.real_stability_forward_of_not_four_dvd`,
   `Papers.arxiv_2206_03561.real_stability_forward_of_pos`:
-  generalized Hyers–Ulam stability (`Theorem \ref{theo1}`) and its forward-scaling counterpart on
+  generalized Hyers–Ulam stability (Theorem 2) and its forward-scaling counterpart on
   $\mathbb{R}^*$ in both the $\neg (4 \mid l)$ and strictly positive regimes, guarded on the
   genuine well-defined domain of $\Lambda(x, y)$ and including the explicit limit formula.
 - `Papers.arxiv_2206_03561.counterexample_sec3_theo1_vanishing`
   (in `Papers.arxiv_2206_03561.RealExamples`):
-  complete counterexample to unrestricted uniqueness in Section 3 (`Theorem \ref{theo1}`) even
+  complete counterexample to unrestricted uniqueness in Section 3 (Theorem 2) even
   when $l = 2$ ($\neg (4 \mid 2)$) and $0 < f$: if solutions with zeros are permitted, two
   distinct solutions $g_1 \equiv 0$ and $g_2$ satisfy `IsReciprocalEqReal 2` and the exact series
   bound for a summable control $Q$, while $g_2$ violates $g(3x) = 3^{-2} g(x)$.
@@ -56,7 +56,7 @@ hypothesis required on $\mathbb{R}^*$ live in `Papers.arxiv_2206_03561.RealExamp
 ## Source correspondence
 
 - `main.tex` (`arXiv:2206.03561`), Section 3:
-  - `Theorem \ref{theo1}` (lines 159–170): `real_stability_general_of_not_four_dvd`,
+  - Theorem 2 (lines 159–170): `real_stability_general_of_not_four_dvd`,
     `real_stability_general_of_pos`, `real_stability_unique_of_ne_zero`,
     `real_stability_forward_of_not_four_dvd`, `real_stability_forward_of_pos`, and
     `counterexample_sec3_theo1_vanishing` (in `Papers.arxiv_2206_03561.RealExamples`).
@@ -64,7 +64,7 @@ hypothesis required on $\mathbb{R}^*$ live in `Papers.arxiv_2206_03561.RealExamp
 ## Formalization notes
 
 See `## Formalization Notes` in `Papers/arxiv_2206_03561/README.md` for details on the domain,
-sign, and uniqueness conditions in Section 3 `Theorem \ref{theo1}`.
+sign, and uniqueness conditions in Section 3 Theorem 2.
 -/
 
 public section
@@ -698,7 +698,7 @@ private theorem real_fwd_limit_core {l : ℕ} (hl : 0 < l)
     exact squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) hnorm_le hbound_lim
   exact diffOpReal_tendsto hl s g hdom hg_lim' hdiff_lim
 
-/-! ### Section 3 Theorem 1 (`\ref{theo1}`) and Forward Stability -/
+/-! ### Section 3 Theorem 2 and Forward Stability -/
 
 /-- Any two nowhere-vanishing solutions `g₁, g₂ : ℝˣ → ℝ` of `IsReciprocalEqReal l`
 (with `¬ 4 ∣ l` or `0 < gᵢ`) within the backward series bound of `f` coincide. -/

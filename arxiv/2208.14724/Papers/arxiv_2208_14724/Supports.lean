@@ -526,6 +526,17 @@ noncomputable def linCombSupport (A : Type u) : ExpressiveSupport (LinComb K) A 
       linComb_weight_toExp, pure_bind, ProperExpr.weight_func]
     congr 1; funext i; exact ProperExpr.weight_eq_series_coeff w (linCombToExp K (ms i))
 
+@[simp]
+theorem linCombSupport_toExp (A : Type u) :
+    (linCombSupport K A).toExp = linCombToExp K := by rfl
+
+@[simp]
+theorem linCombSupport_opAct {A : Type u} {n : ℕ}
+    (f : (Fin n → LinComb K PUnit.{u + 1}) → LinComb K PUnit.{u + 1})
+    (ms : Fin n → LinComb K (ProperExpr (LinComb K) A)) :
+    (linCombSupport K A).opAct f ms =
+      pure (ProperExpr.func f (fun i ↦ linCombToExp K (ms i))) := by rfl
+
 end LinCombSupport
 
 /-! ## Formalization Note Counterexamples: Strict Semimodule Laws on Concrete Carriers -/

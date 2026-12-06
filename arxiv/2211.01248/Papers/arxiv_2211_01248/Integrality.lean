@@ -57,14 +57,14 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `integrality_prop.tex` lines 13–59 (`arXiv:2211.01248v1`, Proposition `\ref{prop:notintegral}`):
+- `integrality_prop.tex` lines 13–59 (`arXiv:2211.01248v1`, Proposition 1):
   `nonintegralPseudoprob`, `isKrawtchoukPseudoprobOrigFeasible_nonintegralPseudoprob`,
   `isKrawtchoukPseudoprobDimFeasible_nonintegralPseudoprob`, and
   `exists_not_integral_krawtchoukPseudoprobOrig`.
-- `integrality_prop.tex` lines 66–82 (Proposition `\ref{prop:intersectionintegral}`):
+- `integrality_prop.tex` lines 66–82 (Proposition 2):
   `exists_level_not_origFeasible_of_exists_neg` and
   `exists_level_not_origFeasible_of_not_probDist`.
-- `integrality_prop.tex` lines 88–109 (Proposition `\ref{prop:integ_ll_hier}`):
+- `integrality_prop.tex` lines 88–109 (Proposition 3):
   `isSubspaceProbDist_of_partialKrawtchoukPseudoprobOrigFeasible`,
   `isIntegralSubspaceSolution_of_partialKrawtchoukPseudoprobOrigFeasible`,
   `isIntegralTupleSolution_of_partialKrawtchoukPseudoprobOrigFeasible`,
@@ -73,13 +73,12 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-- In `integrality_prop.tex` lines 28–29 and 50 of `arXiv:2211.01248v1`, the proof of Proposition
-  `\ref{prop:notintegral}` writes $|S|^\ell$ in the branch $S = T$ (and in the cancellation on
-  line 50) where $|T'|^\ell$ is intended so that $\widetilde{\mathbb{P}}[T] +
-  \widetilde{\mathbb{P}}[T'] = 1 - \epsilon$; `sum_literalNonintegralPseudoprob_ne_one` shows on
-  the $[3, 2, 2]_2$ parity-check code ($\ell = 3$, $\epsilon = 1/2$) that literal $|S|^\ell$ sums
-  to $121/128 \neq 1$, whereas `nonintegralPseudoprob` uses $|T'|^\ell$ and proves Proposition
-  `\ref{prop:notintegral}` verbatim.
+- In `integrality_prop.tex` lines 28–29 and 50 of `arXiv:2211.01248v1`, the proof of Proposition 1
+  writes $|S|^\ell$ in the branch $S = T$ (and in the cancellation on line 50) where $|T'|^\ell$
+  is intended so that $\widetilde{\mathbb{P}}[T] + \widetilde{\mathbb{P}}[T'] = 1 - \epsilon$;
+  `sum_literalNonintegralPseudoprob_ne_one` shows on the $[3, 2, 2]_2$ parity-check code
+  ($\ell = 3$, $\epsilon = 1/2$) that literal $|S|^\ell$ sums to $121/128 \neq 1$, whereas
+  `nonintegralPseudoprob` uses $|T'|^\ell$ and proves Proposition 1 verbatim.
 - In `prelim.tex` lines 13–14 of `arXiv:2211.01248v1`, after defining code rate as
   $r(\mathcal{C}) \coloneqq \log_q(|\mathcal{C}|)/n$, the prose writes
   $r(\mathcal{C}) = \dim_{\mathbb{F}_q}(\mathcal{C})$ for linear codes without dividing by $n$;

@@ -653,6 +653,7 @@ theorem mem_flattenCol0Block_iff {n : ℕ} (M : CNM n) {i : Fin n} (hi : i ∈ c
     (a, b) ∈ (flattenCol0Block M hi).vertices ↔
       (((col0Rows M i).orderIsoOfFin (card_col0Rows_eq hi) a).1,
         ((col0Cols M i).orderIsoOfFin rfl b).1) ∈ M.vertices := by
+  let _ := M.vertices
   rw [flattenCol0Block]
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 

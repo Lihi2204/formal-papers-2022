@@ -10,14 +10,17 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.Function
-public import Mathlib.Analysis.Convex.Slope
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Convex.Slope
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
@@ -47,8 +50,8 @@ half-grids and symmetric grids.
   `[0, M]`.
 - `Papers.arxiv_2201_10128.majorizes_of_single_crossing`: single-crossing sufficient condition
   for majorization.
-- `Papers.arxiv_2201_10128.convex_symmetric_pair_le`: monotonicity of symmetric averages
-  $\frac{1}{2}(\psi(a) + \psi(2c - a))$ for convex $\psi$ on $[0, 1]$.
+- `Papers.arxiv_2201_10128.convex_symmetric_pair_le`: monotonicity and strictness of symmetric
+  averages $\frac{1}{2}(\psi(a) + \psi(2c - a))$ for convex $\psi$ on $[0, 1]$.
 - `Papers.arxiv_2201_10128.grid_average_bounds`: upper and lower bounds for the uniform grid
   average $\overline{\psi}$ and lower bound on the count of points below $\overline{\psi}$.
 - `Papers.arxiv_2201_10128.majorization_bound_half_grid`: non-negativity of
@@ -62,31 +65,31 @@ half-grids and symmetric grids.
 
 ## Source correspondence
 
-- Equations `(A.4)`–`(A.5)`: `IsNonnegSorted`, `partialSum`, `Majorizes`.
-- Theorem `TA.3`, equation `(A.6)`: `karamata_inequality`.
-- Proposition `PA.4`, equation `(A.7)`: `majorizes_of_single_crossing`.
-- Lemma `LA.5`, equations `(A.8)`–`(A.9)`: `convex_symmetric_pair_le`.
-- Proposition `PA.6`, equations `(A.1A)`–`(A.1B)`: `grid_average_bounds`,
+- Equations `(A.8)`–`(A.9)`: `IsNonnegSorted`, `partialSum`, `Majorizes`.
+- Theorem `A.3`, equation `(A.10)`: `karamata_inequality`.
+- Proposition `A.4`, equation `(A.11)`: `majorizes_of_single_crossing`.
+- Lemma `A.5`, equations `(A.12)`–`(A.13)`: `convex_symmetric_pair_le`.
+- Proposition `A.6`, equations `(A.15)`–`(A.16)`: `grid_average_bounds`,
   `grid_average_strict_bounds`.
-- Theorem `TA.1`, equations `(A.1)`–`(A.2)`: `majorization_bound_half_grid`,
+- Theorem `A.1`, equations `(A.1)`–`(A.2)`: `majorization_bound_half_grid`,
   `majorization_bound_half_grid_pos`.
-- Theorem `TA.2`, equations `(A.3A)`–`(A.3)`: `majorization_bound_symmetric_grid`.
-- Example `EA.7`, equation `(A.22)`: `spin6X`, `spin6Y`, `spin6W`, `example_spin6_majorizes`.
+- Theorem `A.2`, equations `(A.3)`–`(A.6)`: `majorization_bound_symmetric_grid`.
+- Example `A.7`, equation `(A.22)`: `spin6X`, `spin6Y`, `spin6W`, `example_spin6_majorizes`.
 
 ## Formalization Notes
 
-- In Theorem `TA.1` (`arXiv:2201.10128v1`, equation `(A.2)`), the lower index of summation is
-  written as $j = 1$ rather than $j = 0$, although the proof (`(A.13)`–`(A.15)`) sums over all
+- In Theorem `A.1` (`arXiv:2201.10128v1`, equation `(A.2)`), the lower index of summation is
+  written as $j = 1$ rather than $j = 0$, although the proof (`(A.18)`–`(A.20)`) sums over all
   $N + 1$ points $j = 0, \dots, N$. Without assuming $\Phi \ge 0$ on $[0, M]$ (which holds in
   the paper's application $\Phi(y) = y^{2m+1}$), the sum starting at $j = 1$ can be strictly
   negative (e.g., $N = 1$, $\psi(x) = x$, $\Phi(t) = -t$; see
   `majorization_bound_half_grid_pos_counterexample`). Both the $(N+1)$-term bound and the
   repaired $N$-term bound assuming $\Phi \ge 0$ on $[0, M]$ are proved.
-- In Theorem `TA.2` (`arXiv:2201.10128v1`), the proof invokes the upper bound
-  $\overline{\psi} \le \frac{1}{2}(\psi(0) + \psi(1))$ from `(A.1B)` to deduce
-  $w_1 = x_1 \ge y_1$. For the $(2N+1)$-point symmetric average `(A.3A)`, where $\pm 1$ carry
-  twice the weight of $0$, `(A.3B)` alone does not imply
-  $\overline{\psi} \le \frac{1}{2}(\psi(0) + \psi(1))$, and `(A.3)` can fail without it
+- In Theorem `A.2` (`arXiv:2201.10128v1`), the proof invokes the upper bound
+  $\overline{\psi} \le \frac{1}{2}(\psi(0) + \psi(1))$ from `(A.16)` to deduce
+  $w_1 = x_1 \ge y_1$. For the $(2N+1)$-point symmetric average `(A.3)`, where $\pm 1$ carry
+  twice the weight of $0$, `(A.4)` alone does not imply
+  $\overline{\psi} \le \frac{1}{2}(\psi(0) + \psi(1))$, and `(A.6)` can fail without it
   (e.g., $N = 2$, $\psi(x) = \max(\frac{4}{5}|x|, \frac{6}{5}|x| - \frac{1}{5})$,
   $\Phi(t) = t^5$; see `majorization_bound_symmetric_grid_counterexample`). Adding
   $2\overline{\psi} \le \psi(0) + \psi(1)$ (which holds in the paper's application
@@ -104,9 +107,17 @@ the cone $\mathbb{R}^n_{+,\ge}$. -/
 def IsNonnegSorted {n : ℕ} (x : Fin n → ℝ) : Prop :=
   Antitone x ∧ ∀ i : Fin n, 0 ≤ x i
 
+/-- Definitional characterization of `IsNonnegSorted`. -/
+theorem IsNonnegSorted_iff {n : ℕ} (x : Fin n → ℝ) :
+    IsNonnegSorted x ↔ Antitone x ∧ ∀ i : Fin n, 0 ≤ x i := by rfl
+
 /-- The $k$-th prefix sum $S_k(\mathbf{x}) = \sum_{j < k} x_j$ of a tuple `x : Fin n → ℝ`. -/
 def partialSum {n : ℕ} (x : Fin n → ℝ) (k : ℕ) : ℝ :=
   ∑ j ∈ Finset.univ.filter (fun j : Fin n ↦ j.val < k), x j
+
+/-- Definitional unfolding of `partialSum`. -/
+theorem partialSum_def {n : ℕ} (x : Fin n → ℝ) (k : ℕ) :
+    partialSum x k = ∑ j ∈ Finset.univ.filter (fun j : Fin n ↦ j.val < k), x j := by rfl
 
 /-- The zero-length prefix sum vanishes. -/
 @[simp]
@@ -447,12 +458,15 @@ private theorem partialSum_le_of_step_crossing {m : ℕ} {z u : Fin m → ℝ} {
 /-! ### Convex Symmetric Pair Bounds and Grid Averages -/
 
 /-- For a convex function `ψ` on `[0, 1]`, the symmetric average
-$\frac{1}{2}(\psi(a) + \psi(2c - a))$ increases as `a` moves outward from `c` toward `b`. -/
+$\frac{1}{2}(\psi(a) + \psi(2c - a))$ increases as `a` moves outward from `c` toward `b`, and the
+increase is strict unless `ψ'` is constant on `(2 * c - a, a)`. -/
 theorem convex_symmetric_pair_le {ψ : ℝ → ℝ} (hψ : ConvexOn ℝ (Set.Icc 0 1) ψ)
     {a b c : ℝ} (hb0 : 0 ≤ 2 * c - b) (hba : 2 * c - b < 2 * c - a)
     (hac : 2 * c - a ≤ c) (hca : c ≤ a) (hab : a < b) (hb1 : b ≤ 1) :
     ψ c ≤ (1 / 2 : ℝ) * (ψ a + ψ (2 * c - a)) ∧
-      (1 / 2 : ℝ) * (ψ a + ψ (2 * c - a)) ≤ (1 / 2 : ℝ) * (ψ b + ψ (2 * c - b)) := by
+      (1 / 2 : ℝ) * (ψ a + ψ (2 * c - a)) ≤ (1 / 2 : ℝ) * (ψ b + ψ (2 * c - b)) ∧
+      ((¬ ∃ m : ℝ, ∀ x ∈ Set.Ioo (2 * c - a) a, HasDerivAt ψ m x) →
+        (1 / 2 : ℝ) * (ψ a + ψ (2 * c - a)) < (1 / 2 : ℝ) * (ψ b + ψ (2 * c - b))) := by
   have hb_mem : b ∈ Set.Icc (0 : ℝ) 1 := ⟨by linarith only [hb0, hba, hac], hb1⟩
   have hbt_mem : 2 * c - b ∈ Set.Icc (0 : ℝ) 1 := ⟨hb0, by linarith only [hba, hac, hab, hb1]⟩
   have ha_mem : a ∈ Set.Icc (0 : ℝ) 1 :=
@@ -477,11 +491,70 @@ theorem convex_symmetric_pair_le {ψ : ℝ → ℝ} (hψ : ConvexOn ℝ (Set.Icc
       simp only [smul_eq_mul, t]; field_simp [hden.ne']; ring
     rw [hpt1] at hconv1; rw [hpt2] at hconv2
     simp only [smul_eq_mul] at hconv1 hconv2
-    linarith
+    have hle_ab : (1 / 2 : ℝ) * (ψ a + ψ (2 * c - a)) ≤
+        (1 / 2 : ℝ) * (ψ b + ψ (2 * c - b)) := by linarith
+    refine ⟨hle_ab, fun hnot ↦ ?_⟩
+    by_contra hlt
+    have heq : ψ a + ψ (2 * c - a) = ψ b + ψ (2 * c - b) := by linarith
+    have hψa : ψ a = t * ψ b + (1 - t) * ψ (2 * c - b) := by linarith
+    set m : ℝ := (ψ b - ψ (2 * c - b)) / (b - (2 * c - b))
+    set k : ℝ := ψ (2 * c - b) - m * (2 * c - b)
+    have hL_b : m * b + k = ψ b := by simp only [m, k]; field_simp [hden.ne']; ring
+    have hL_bt : m * (2 * c - b) + k = ψ (2 * c - b) := by simp only [m, k]; ring
+    have hL_a : m * a + k = ψ a := by
+      have : m * a + k = t * (m * b + k) + (1 - t) * (m * (2 * c - b) + k) := by
+        simp only [t]; field_simp [hden.ne']; ring
+      rw [this, hL_b, hL_bt, hψa]
+    have h_eq_on : ∀ y ∈ Set.Ioo (2 * c - a) a, ψ y = m * y + k := by
+      intro y hy
+      have hy_mem : y ∈ Set.Icc (0 : ℝ) 1 :=
+        ⟨by linarith [hb0, hba, hy.1], by linarith [hy.2, hab, hb1]⟩
+      have hupper : ψ y ≤ m * y + k := by
+        set u := (y - (2 * c - b)) / (b - (2 * c - b))
+        have hu0 : 0 ≤ u := div_nonneg (by linarith [hba, hy.1]) hden.le
+        have h1u0 : 0 ≤ 1 - u := by
+          have : u ≤ 1 := (div_le_one hden).mpr (by linarith [hy.2, hab])
+          linarith
+        have hc := hψ.2 hb_mem hbt_mem hu0 h1u0 (by ring)
+        have hpt : u • b + (1 - u) • (2 * c - b) = y := by
+          simp only [smul_eq_mul, u]; field_simp [hden.ne']; ring
+        rw [hpt] at hc
+        simp only [smul_eq_mul] at hc
+        have hL_y : m * y + k = u * ψ b + (1 - u) * ψ (2 * c - b) := by
+          rw [← hL_b, ← hL_bt]; simp only [u]; field_simp [hden.ne']; ring
+        linarith
+      have hlower : m * y + k ≤ ψ y := by
+        have hby : 0 < b - y := by linarith [hy.2, hab]
+        set s := (b - a) / (b - y)
+        have hs0 : 0 < s := div_pos (by linarith) hby
+        have h1s0 : 0 ≤ 1 - s := by
+          have : s ≤ 1 := (div_le_one hby).mpr (by linarith [hy.2])
+          linarith
+        have hc := hψ.2 hy_mem hb_mem hs0.le h1s0 (by ring)
+        have hpt : s • y + (1 - s) • b = a := by
+          simp only [smul_eq_mul, s]; field_simp [hby.ne']; ring
+        rw [hpt] at hc
+        simp only [smul_eq_mul] at hc
+        have hL_comb : s * (m * y + k) + (1 - s) * ψ b = ψ a := by
+          rw [← hL_b, ← hL_a]; simp only [s]; field_simp [hby.ne']; ring
+        nlinarith
+      exact le_antisymm hupper hlower
+    apply hnot
+    refine ⟨m, fun x hx ↦ ?_⟩
+    have h_ev : ψ =ᶠ[nhds x] (fun y ↦ m * y + k) :=
+      Filter.eventually_of_mem (isOpen_Ioo.mem_nhds hx) h_eq_on
+    have hderiv : HasDerivAt (fun y : ℝ ↦ m * y + k) m x := by
+      simpa using ((hasDerivAt_id x).const_mul m).add_const k
+    exact hderiv.congr_of_eventuallyEq h_ev
 
 /-- Uniform average of `ψ` over the `N + 1` grid points `j / N` for `j = 0, ..., N`. -/
 noncomputable def halfGridAvg (ψ : ℝ → ℝ) (N : ℕ) : ℝ :=
   ((N + 1 : ℝ))⁻¹ * ∑ j ∈ Finset.range (N + 1), ψ ((j : ℝ) / (N : ℝ))
+
+/-- Definitional unfolding of `halfGridAvg`. -/
+theorem halfGridAvg_def (ψ : ℝ → ℝ) (N : ℕ) :
+    halfGridAvg ψ N =
+      ((N + 1 : ℝ))⁻¹ * ∑ j ∈ Finset.range (N + 1), ψ ((j : ℝ) / (N : ℝ)) := by rfl
 
 private theorem symmetric_pair_on_unit {ψ : ℝ → ℝ} (hψ : ConvexOn ℝ (Set.Icc 0 1) ψ)
     {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
@@ -502,13 +575,13 @@ private theorem symmetric_pair_on_unit {ψ : ℝ → ℝ} (hψ : ConvexOn ℝ (S
           (by norm_num) (by linarith) (by linarith) hhalf hx1' le_rfl
         rw [show 2 * (1 / 2 : ℝ) - 1 = 0 by norm_num,
           show 2 * (1 / 2 : ℝ) - x = 1 - x by ring, add_comm (ψ 1) (ψ 0)] at hpair
-        exact hpair
+        exact ⟨hpair.1, hpair.2.1⟩
       · have hpair := convex_symmetric_pair_le hψ (a := 1 - x) (b := 1) (c := 1 / 2)
           (by norm_num) (by linarith) (by linarith) (by linarith) (by linarith) le_rfl
         rw [show 2 * (1 / 2 : ℝ) - 1 = 0 by norm_num,
           show 2 * (1 / 2 : ℝ) - (1 - x) = x by ring,
           add_comm (ψ (1 - x)) (ψ x), add_comm (ψ 1) (ψ 0)] at hpair
-        exact hpair
+        exact ⟨hpair.1, hpair.2.1⟩
 
 private theorem half_grid_reflect_sum {N : ℕ} (hN : 1 ≤ N) (ψ : ℝ → ℝ) :
     ∑ j ∈ Finset.range (N + 1), ψ (1 - (j : ℝ) / (N : ℝ)) =
@@ -871,8 +944,11 @@ theorem majorization_bound_half_grid_pos_counterexample :
     ∃ (N : ℕ) (ψ Φ : ℝ → ℝ) (M : ℝ),
       1 ≤ N ∧
       (∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ ψ x) ∧
+      Continuous ψ ∧
       StrictMonoOn ψ (Set.Icc 0 1) ∧
       ConvexOn ℝ (Set.Icc 0 1) ψ ∧
+      (∀ x ∈ Set.Icc (0 : ℝ) 1, |ψ x| ≤ M) ∧
+      Continuous Φ ∧
       (∀ t : ℝ, Φ (-t) = -Φ t) ∧
       ConvexOn ℝ (Set.Icc 0 M) Φ ∧
       (∀ j ∈ Finset.range (N + 1), |ψ ((j : ℝ) / (N : ℝ)) - halfGridAvg ψ N| ≤ M) ∧
@@ -880,8 +956,10 @@ theorem majorization_bound_half_grid_pos_counterexample :
   have hΦ_conv : ConvexOn ℝ (Set.Icc (0 : ℝ) 1) (fun t : ℝ ↦ -t) :=
     ⟨convex_Icc 0 1, fun x _ y _ a b _ _ hab ↦ by simp only [smul_eq_mul]; linarith⟩
   have havg : halfGridAvg id 1 = 1 / 2 := by unfold halfGridAvg; norm_num [Finset.sum_range_succ]
-  refine ⟨1, id, fun t ↦ -t, 1, le_rfl, fun _ hx ↦ hx.1, strictMonoOn_id,
-    convexOn_id (convex_Icc 0 1), fun t ↦ by ring, hΦ_conv, ?_, ?_⟩
+  refine ⟨1, id, fun t ↦ -t, 1, le_rfl, fun _ hx ↦ hx.1, continuous_id, strictMonoOn_id,
+    convexOn_id (convex_Icc 0 1),
+    fun x hx ↦ abs_le.mpr ⟨by simp only [id_eq]; linarith [hx.1], by simpa using hx.2⟩,
+    continuous_neg, fun t ↦ by ring, hΦ_conv, ?_, ?_⟩
   · intro j hj; rw [havg]; simp only [Finset.mem_range] at hj
     interval_cases j <;> norm_num [abs_le]
   · rw [havg]; norm_num
@@ -891,6 +969,11 @@ theorem majorization_bound_half_grid_pos_counterexample :
 /-- Uniform average of `ψ` over the `2N + 1` symmetric grid points `j / N` for `j = -N, ..., N`. -/
 noncomputable def symGridAvg (ψ : ℝ → ℝ) (N : ℕ) : ℝ :=
   ((2 * (N : ℝ) + 1))⁻¹ * ∑ j ∈ Finset.Icc (-(N : ℤ)) N, ψ ((j : ℝ) / (N : ℝ))
+
+/-- Definitional unfolding of `symGridAvg`. -/
+theorem symGridAvg_def (ψ : ℝ → ℝ) (N : ℕ) :
+    symGridAvg ψ N =
+      ((2 * (N : ℝ) + 1))⁻¹ * ∑ j ∈ Finset.Icc (-(N : ℤ)) N, ψ ((j : ℝ) / (N : ℝ)) := by rfl
 
 private theorem even_convexOn_monotoneOn_Icc {ψ : ℝ → ℝ}
     (hψ_even : ∀ t : ℝ, ψ (-t) = ψ t) (hψ_conv : ConvexOn ℝ (Set.Icc (-1) 1) ψ) :
@@ -983,7 +1066,7 @@ private theorem sym_grid_sum_eq_sorted {N : ℕ} {ψ : ℝ → ℝ}
     show (2 * m + 1) / 2 = m by omega, two_mul]
 
 /-- Symmetric-grid majorization bound: for `N ≥ 2`, an even convex function `ψ` on `[-1, 1]`
-satisfying `(A.3B)`, `2 * symGridAvg ψ N ≤ ψ 0 + ψ 1`, and `(A.3C)` for odd `N`, and an odd
+satisfying `(A.4)`, `2 * symGridAvg ψ N ≤ ψ 0 + ψ 1`, and `(A.5)` for odd `N`, and an odd
 function `Φ` convex on `[0, M]`, the sum of `Φ (ψ (j / N) - symGridAvg ψ N)` over `j = -N, ..., N`
 is non-negative. -/
 theorem majorization_bound_symmetric_grid {N : ℕ} (hN : 2 ≤ N) {ψ : ℝ → ℝ}
@@ -1275,7 +1358,7 @@ theorem majorization_bound_symmetric_grid {N : ℕ} (hN : 2 ≤ N) {ψ : ℝ →
     linarith
 
 /-- Counterexample showing that the symmetric-grid majorization bound can fail without the upper
-bound `2 * symGridAvg ψ N ≤ ψ 0 + ψ 1`, even when `(A.3B)` and `(A.3C)` hold (`N = 2`,
+bound `2 * symGridAvg ψ N ≤ ψ 0 + ψ 1`, even when `(A.4)` and `(A.5)` hold (`N = 2`,
 `ψ(x) = max((4/5)|x|, (6/5)|x| - 1/5)`, `Φ(t) = t^5`). -/
 theorem majorization_bound_symmetric_grid_counterexample :
     ∃ (N : ℕ) (ψ Φ : ℝ → ℝ) (M : ℝ),
@@ -1289,6 +1372,7 @@ theorem majorization_bound_symmetric_grid_counterexample :
       (∀ t : ℝ, Φ (-t) = -Φ t) ∧
       Continuous Φ ∧
       ConvexOn ℝ (Set.Icc 0 M) Φ ∧
+      (∀ x ∈ Set.Icc (-1 : ℝ) 1, |ψ x| ≤ M) ∧
       (∀ j ∈ Finset.Icc (-(N : ℤ)) N, |ψ ((j : ℝ) / (N : ℝ)) - symGridAvg ψ N| ≤ M) ∧
       ∑ j ∈ Finset.Icc (-(N : ℤ)) N, Φ (ψ ((j : ℝ) / (N : ℝ)) - symGridAvg ψ N) < 0 := by
   let ψ : ℝ → ℝ := fun x ↦ max ((4 / 5 : ℝ) * |x|) ((6 / 5 : ℝ) * |x| - 1 / 5)
@@ -1338,7 +1422,14 @@ theorem majorization_bound_symmetric_grid_counterexample :
         (z ^ 3 + z ^ 2 * x + z * x ^ 2 + x ^ 3 + y * (z ^ 2 + z * x + x ^ 2) +
           y ^ 2 * (z + x) + y ^ 3) := mul_nonneg (by linarith) (by positivity)
     linarith
-  refine ⟨2, ψ, Φ, 1, le_rfl, hψ_even, hψ_cont, hψ_conv, hψ_mono, ?_, ?_, ?_, ?_, hΦ_conv, ?_, ?_⟩
+  have hψ_bdd : ∀ x ∈ Set.Icc (-1 : ℝ) 1, |ψ x| ≤ 1 := by
+    intro x hx
+    have habs : |x| ≤ 1 := abs_le.mpr hx
+    have hnn : 0 ≤ ψ x := le_max_of_le_left (by positivity)
+    rw [abs_of_nonneg hnn]
+    exact max_le (by linarith [abs_nonneg x]) (by linarith [abs_nonneg x])
+  refine ⟨2, ψ, Φ, 1, le_rfl, hψ_even, hψ_cont, hψ_conv, hψ_mono, ?_, ?_, ?_, ?_, hΦ_conv,
+    hψ_bdd, ?_, ?_⟩
   · rw [havg, hvals.1, hvals.2.2, show ψ (1 / ((2 : ℕ) : ℝ)) = 2 / 5 by norm_num [hvals.2.1]]
     norm_num
   · rintro ⟨k, hk⟩; omega
@@ -1357,12 +1448,21 @@ theorem majorization_bound_symmetric_grid_counterexample :
 /-- The positive deviation vector $\mathbf{x} = (22, 22, 11, 11, 2, 2, 0)$ for spin $S = 6$. -/
 def spin6X : Fin 7 → ℝ := ![22, 22, 11, 11, 2, 2, 0]
 
+/-- Definitional unfolding of `spin6X`. -/
+theorem spin6X_def : spin6X = ![22, 22, 11, 11, 2, 2, 0] := by rfl
+
 /-- The negative deviation vector $\mathbf{y} = (14, 13, 13, 10, 10, 5, 5)$ for spin $S = 6$. -/
 def spin6Y : Fin 7 → ℝ := ![14, 13, 13, 10, 10, 5, 5]
+
+/-- Definitional unfolding of `spin6Y`. -/
+theorem spin6Y_def : spin6Y = ![14, 13, 13, 10, 10, 5, 5] := by rfl
 
 /-- The shift-zero intermediate vector $\mathbf{w} = (22, 22, 0, 11, 11, 2, 2)$ obtained by moving
 the zero coordinate of `spin6X` to the third position. -/
 def spin6W : Fin 7 → ℝ := ![22, 22, 0, 11, 11, 2, 2]
+
+/-- Definitional unfolding of `spin6W`. -/
+theorem spin6W_def : spin6W = ![22, 22, 0, 11, 11, 2, 2] := by rfl
 
 /-- Verification that `spin6X` majorizes `spin6Y` via the intermediate prefix dominance of
 `spin6W`. -/

@@ -36,16 +36,16 @@ repaired theorems for Errata 3 and 6:
 
 ## Main declarations
 
-* `Papers.«arxiv-2205.00170».bisectionFramePinv`,
-  `Papers.«arxiv-2205.00170».permDualChi`, `Papers.«arxiv-2205.00170».bisectionDualChi`,
-  `Papers.«arxiv-2205.00170».radonMap`, `Papers.«arxiv-2205.00170».radon_reconstruction_eq`,
-  `Papers.«arxiv-2205.00170».exists_frameOp_ne_paperFormula`,
-  `Papers.«arxiv-2205.00170».exists_reconstruction_ne_normalFunctional`.
-* `Papers.«arxiv-2205.00170».eigenbasisTomogram`,
-  `Papers.«arxiv-2205.00170».eigenbasisTomogram_isProbability`,
-  `Papers.«arxiv-2205.00170».exists_paperTomogramReconstruction_trace_ne_one`,
-  `Papers.«arxiv-2205.00170».exists_normalizedTomogramReconstruction_posDef_unrealizable`,
-  `Papers.«arxiv-2205.00170».tomogram_realizable_iff`.
+* `Papers.arxiv_2205_00170.bisectionFramePinv`,
+  `Papers.arxiv_2205_00170.permDualChi`, `Papers.arxiv_2205_00170.bisectionDualChi`,
+  `Papers.arxiv_2205_00170.radonMap`, `Papers.arxiv_2205_00170.radon_reconstruction_eq`,
+  `Papers.arxiv_2205_00170.exists_frameOp_ne_paperFormula`,
+  `Papers.arxiv_2205_00170.exists_reconstruction_ne_normalFunctional`.
+* `Papers.arxiv_2205_00170.eigenbasisTomogram`,
+  `Papers.arxiv_2205_00170.eigenbasisTomogram_isProbability`,
+  `Papers.arxiv_2205_00170.exists_paperTomogramReconstruction_trace_ne_one`,
+  `Papers.arxiv_2205_00170.exists_normalizedTomogramReconstruction_posDef_unrealizable`,
+  `Papers.arxiv_2205_00170.tomogram_realizable_iff`.
 
 ## Source correspondence
 
@@ -53,7 +53,7 @@ repaired theorems for Errata 3 and 6:
   Section 4.3 (*Spin Tomography and frames on `𝒢(Ω)`*, lines 520–566 and 637–641).
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory
 open scoped Matrix ComplexOrder InnerProductSpace
@@ -73,13 +73,13 @@ noncomputable def bisectionFramePinv (Ω : Type*) [Fintype Ω] :
 /-- Definitional equation for `bisectionFramePinv`. -/
 theorem bisectionFramePinv_def (Ω : Type*) [Fintype Ω] :
     bisectionFramePinv Ω =
-      blockProj00 Ω + (((Fintype.card Ω : ℕ) - 1 : ℝ) : ℂ) • blockProj11 Ω := rfl
+      blockProj00 Ω + (((Fintype.card Ω : ℕ) - 1 : ℝ) : ℂ) • blockProj11 Ω := by rfl
 
 /-- Evaluation of `bisectionFramePinv Ω` on `ψ`. -/
 @[simp, grind =]
 theorem bisectionFramePinv_apply (Ω : Type*) [Fintype Ω] (ψ : L2PairGroupoid Ω) :
     bisectionFramePinv Ω ψ =
-      blockProj00 Ω ψ + (((Fintype.card Ω : ℕ) - 1 : ℝ) : ℂ) • blockProj11 Ω ψ := rfl
+      blockProj00 Ω ψ + (((Fintype.card Ω : ℕ) - 1 : ℝ) : ℂ) • blockProj11 Ω ψ := by rfl
 
 /-- `bisectionFramePinv Ω` is self-adjoint. -/
 theorem isSelfAdjoint_bisectionFramePinv (Ω : Type*) [Fintype Ω] :
@@ -101,7 +101,7 @@ noncomputable def permDualChi (Ω : Type*) [Fintype Ω] [DecidableEq Ω] (σ : E
 
 /-- Definitional equation for `permDualChi`. -/
 theorem permDualChi_def (Ω : Type*) [Fintype Ω] [DecidableEq Ω] (σ : Equiv.Perm Ω) :
-    permDualChi Ω σ = bisectionFramePinv Ω (permChi σ) := rfl
+    permDualChi Ω σ = bisectionFramePinv Ω (permChi σ) := by rfl
 
 /-- Expansion of `permDualChi Ω σ` in terms of `permChi σ` and `avgProj Ω`. -/
 theorem permDualChi_apply (Ω : Type*) [Fintype Ω] [DecidableEq Ω] (σ : Equiv.Perm Ω) :
@@ -111,7 +111,8 @@ theorem permDualChi_apply (Ω : Type*) [Fintype Ω] [DecidableEq Ω] (σ : Equiv
           ofFunL2 (fun p : Ω × Ω ↦ avgProj Ω p.1 p.2) := by
   have h00 : blockProj00 Ω (permChi σ) = ofFunL2 (fun p : Ω × Ω ↦ avgProj Ω p.1 p.2) := by
     apply toMatrix_injective
-    rw [toMatrix_blockProj00, toMatrix_permChi, avgProj_mul_permMatrix, avgProj_mul_self]; rfl
+    rw [toMatrix_blockProj00, toMatrix_permChi, avgProj_mul_permMatrix, avgProj_mul_self]
+    ext j k; simp
   have h01 : blockProj01 Ω (permChi σ) = 0 :=
     ((mem_balancedSubspace_iff_blockProj_eq_zero (permChi σ)).mp
       (permChi_mem_balancedSubspace σ)).1
@@ -143,7 +144,7 @@ noncomputable def bisectionDualChi (Ω : Type*) [Fintype Ω]
 /-- Definitional equation for `bisectionDualChi`. -/
 theorem bisectionDualChi_def (Ω : Type*) [Fintype Ω]
     (b : GroupoidBisection (Codiscrete Ω)) :
-    bisectionDualChi Ω b = bisectionFramePinv Ω (bisectionChi b) := rfl
+    bisectionDualChi Ω b = bisectionFramePinv Ω (bisectionChi b) := by rfl
 
 /-- `bisectionDualChi Ω b` equals `permDualChi Ω (pairGroupoidBisectionEquiv Ω b)`. -/
 theorem bisectionDualChi_eq_permDualChi (Ω : Type*) [Fintype Ω] [DecidableEq Ω]
@@ -166,13 +167,13 @@ noncomputable def radonMap {Ω : Type*} [Fintype Ω]
 /-- Definitional equation for `radonMap`. -/
 theorem radonMap_def {Ω : Type*} [Fintype Ω]
     (φ : L2PairGroupoid Ω) (b : GroupoidBisection (Codiscrete Ω)) :
-    radonMap φ b = ((Fintype.card Ω : ℂ)⁻¹) * ⟪φ, bisectionChi b⟫_ℂ := rfl
+    radonMap φ b = ((Fintype.card Ω : ℂ)⁻¹) * ⟪φ, bisectionChi b⟫_ℂ := by rfl
 
 /-- Evaluation of `radonMap φ b`. -/
 @[simp, grind =]
 theorem radonMap_apply {Ω : Type*} [Fintype Ω]
     (φ : L2PairGroupoid Ω) (b : GroupoidBisection (Codiscrete Ω)) :
-    radonMap φ b = ((Fintype.card Ω : ℂ)⁻¹) * ⟪φ, bisectionChi b⟫_ℂ := rfl
+    radonMap φ b = ((Fintype.card Ω : ℂ)⁻¹) * ⟪φ, bisectionChi b⟫_ℂ := by rfl
 
 private lemma card_sub_one_ne_zero {Ω : Type*} [Fintype Ω] (hΩ : 2 ≤ Fintype.card Ω) :
     ((Fintype.card Ω : ℂ) - 1) ≠ 0 :=
@@ -247,8 +248,9 @@ theorem radon_reconstruction_eq_of_mem_balanced {Ω : Type*} [Fintype Ω] [Decid
           ⟪permDualChi Ω g.1, f⟫_ℂ =
       normalFunctional φ (PairGroupoidAlgebra.ofFun f) := by
   rw [radon_reconstruction_eq G hΩ φ f, normalFunctional_eq_inner]
-  change ((Fintype.card Ω : ℂ)⁻¹) * ⟪(blockProj00 Ω + blockProj11 Ω) φ, f⟫_ℂ =
-    ((Fintype.card Ω : ℂ)⁻¹) * ⟪φ, f⟫_ℂ
+  have hφ_l2 : ofFunL2 (φ : Ω × Ω → ℂ) = φ := by ext p; simp
+  have hf_l2 : ofFunL2 (PairGroupoidAlgebra.ofFun (f : Ω × Ω → ℂ)) = f := by ext p; simp
+  rw [hφ_l2, hf_l2]
   congr 1
   rcases hmem with hφ | hf
   · rw [(mem_balancedSubspace_iff φ).mp hφ]
@@ -425,7 +427,7 @@ theorem eigenbasisTomogram_def (Ω : Type*) [Fintype Ω] [DecidableEq Ω]
     (φ : L2PairGroupoid Ω)
     (e : OrthonormalBasis Ω ℂ (EuclideanSpace ℂ Ω)) :
     eigenbasisTomogram Ω φ e =
-      fun m ↦ ((Fintype.card Ω : ℝ)⁻¹) * (⟪e m, (toMatrix φ).toEuclideanLin (e m)⟫_ℂ).re := rfl
+      fun m ↦ ((Fintype.card Ω : ℝ)⁻¹) * (⟪e m, (toMatrix φ).toEuclideanLin (e m)⟫_ℂ).re := by rfl
 
 /-- Evaluation of `eigenbasisTomogram Ω φ e` at `m : Ω`. -/
 @[simp, grind =]
@@ -433,7 +435,7 @@ theorem eigenbasisTomogram_apply (Ω : Type*) [Fintype Ω] [DecidableEq Ω]
     (φ : L2PairGroupoid Ω)
     (e : OrthonormalBasis Ω ℂ (EuclideanSpace ℂ Ω)) (m : Ω) :
     eigenbasisTomogram Ω φ e m =
-      ((Fintype.card Ω : ℝ)⁻¹) * (⟪e m, (toMatrix φ).toEuclideanLin (e m)⟫_ℂ).re := rfl
+      ((Fintype.card Ω : ℝ)⁻¹) * (⟪e m, (toMatrix φ).toEuclideanLin (e m)⟫_ℂ).re := by rfl
 
 /-- When `toMatrix φ` is positive semidefinite and
 `tracialState Ω (PairGroupoidAlgebra.ofFun φ) = 1`,
@@ -487,7 +489,7 @@ theorem tomogramReconstruct_def {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     tomogramReconstruct μ p =
       ((Fintype.card Ω : ℂ) * ((Nat.factorial (Fintype.card Ω) : ℂ)⁻¹)) •
         ∑ b : GroupoidBisection (Codiscrete Ω),
-          star (∑ m : Ω, (p b m : ℂ) * μ b m) • bisectionDualChi Ω b := rfl
+          star (∑ m : Ω, (p b m : ℂ) * μ b m) • bisectionDualChi Ω b := by rfl
 
 private lemma bisectionDualChi_mem_balancedSubspace {Ω : Type*} [Fintype Ω]
     (b : GroupoidBisection (Codiscrete Ω)) :
@@ -573,8 +575,9 @@ theorem exists_paperTomogramReconstruction_trace_ne_one :
     congr 1; norm_num
   refine ⟨hpsd, htr, ?_, by norm_num⟩
   rw [hpaper_eq]
-  change tracialState (Fin 3) ((1 / 3 : ℂ) • PairGroupoidAlgebra.ofFun φ) = 1 / 3
-  rw [map_smul, htr, smul_eq_mul, mul_one]
+  have hsmul : PairGroupoidAlgebra.ofFun ((1 / 3 : ℂ) • φ : L2PairGroupoid (Fin 3)) =
+      (1 / 3 : ℂ) • PairGroupoidAlgebra.ofFun φ := by ext p; simp
+  rw [hsmul, map_smul, htr, smul_eq_mul, mul_one]
 
 private lemma perm_fin3_eq_cases (σ : Equiv.Perm (Fin 3)) :
     σ = 1 ∨ σ = Equiv.swap 0 1 ∨ σ = Equiv.swap 0 2 ∨ σ = Equiv.swap 1 2 ∨
@@ -1156,18 +1159,20 @@ private lemma tracialState_of_balancedProj_eq_zero {Ω : Type*} [Fintype Ω]
       _ = blockProj01 Ω ψ + blockProj10 Ω ψ := by rw [hψ', zero_add]
   have htr01 : tracialState Ω (PairGroupoidAlgebra.ofFun (blockProj01 Ω ψ)) = 0 := by
     rw [tracialState_eq_trace]
-    change ((Fintype.card Ω : ℂ)⁻¹) * (toMatrix (blockProj01 Ω ψ)).trace = 0
-    rw [toMatrix_blockProj01, Matrix.trace_mul_cycle, orthAvgProj_mul_avgProj,
+    have hmat : pairGroupoidStarAlgEquiv Ω (PairGroupoidAlgebra.ofFun (blockProj01 Ω ψ)) =
+        toMatrix (blockProj01 Ω ψ) := by ext j k; simp
+    rw [hmat, toMatrix_blockProj01, Matrix.trace_mul_cycle, orthAvgProj_mul_avgProj,
       Matrix.zero_mul, Matrix.trace_zero, mul_zero]
   have htr10 : tracialState Ω (PairGroupoidAlgebra.ofFun (blockProj10 Ω ψ)) = 0 := by
     rw [tracialState_eq_trace]
-    change ((Fintype.card Ω : ℂ)⁻¹) * (toMatrix (blockProj10 Ω ψ)).trace = 0
-    rw [toMatrix_blockProj10, Matrix.trace_mul_cycle, avgProj_mul_orthAvgProj,
+    have hmat : pairGroupoidStarAlgEquiv Ω (PairGroupoidAlgebra.ofFun (blockProj10 Ω ψ)) =
+        toMatrix (blockProj10 Ω ψ) := by ext j k; simp
+    rw [hmat, toMatrix_blockProj10, Matrix.trace_mul_cycle, avgProj_mul_orthAvgProj,
       Matrix.zero_mul, Matrix.trace_zero, mul_zero]
   have hof : PairGroupoidAlgebra.ofFun (ψ : Ω × Ω → ℂ) =
       PairGroupoidAlgebra.ofFun (blockProj01 Ω ψ : Ω × Ω → ℂ) +
         PairGroupoidAlgebra.ofFun (blockProj10 Ω ψ : Ω × Ω → ℂ) := by
-    ext p; exact congrArg (fun x : L2PairGroupoid Ω ↦ x p) hsum
+    ext p; simp [congrArg (fun x : L2PairGroupoid Ω ↦ x p) hsum]
   rw [hof, map_add, htr01, htr10, add_zero]
 
 /-- Repaired tomogram realizability characterization on `balancedSubspace Ω`: a family `p`
@@ -1239,7 +1244,7 @@ theorem tomogram_realizable_iff {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     have hof : PairGroupoidAlgebra.ofFun (φ : Ω × Ω → ℂ) =
         PairGroupoidAlgebra.ofFun (tomogramReconstruct μ p : Ω × Ω → ℂ) +
           PairGroupoidAlgebra.ofFun (φ_unbal : Ω × Ω → ℂ) := by
-      ext q; exact congrArg (fun x : L2PairGroupoid Ω ↦ x q) hsum
+      ext q; simp [congrArg (fun x : L2PairGroupoid Ω ↦ x q) hsum]
     have htr0 : tracialState Ω (PairGroupoidAlgebra.ofFun (tomogramReconstruct μ p)) = 1 := by
       rw [hof, map_add, htr_unbal, add_zero] at htr
       exact htr
@@ -1250,9 +1255,13 @@ theorem tomogram_realizable_iff {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
         PairGroupoidAlgebra.ofFun ((tomogramReconstruct μ p + φ_unbal : L2PairGroupoid Ω) :
           Ω × Ω → ℂ) =
           PairGroupoidAlgebra.ofFun (tomogramReconstruct μ p : Ω × Ω → ℂ) +
-            PairGroupoidAlgebra.ofFun (φ_unbal : Ω × Ω → ℂ) := rfl
+            PairGroupoidAlgebra.ofFun (φ_unbal : Ω × Ω → ℂ) := by
+      ext q; simp
     rw [hof, map_add, htr0, tracialState_of_balancedProj_eq_zero hunbal, add_zero]
 
 end EigenbasisTomogramsAndRealizability
+
+attribute [nolint defsWithUnderscore] bisectionDualChi bisectionFramePinv eigenbasisTomogram
+  permDualChi radonMap tomogramReconstruct
 
 end Papers.arxiv_2205_00170

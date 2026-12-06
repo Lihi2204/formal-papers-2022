@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Svyatoslav Gryaznov, Pavel Pudlák, Navid
-   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997,
+   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997v1,
    https://arxiv.org/abs/2201.10997, DOI: https://doi.org/10.4230/LIPIcs.CCC.2022.4. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,10 +25,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # Weakly Read-Once Linear Branching Programs and `Res[⊕]`
 
-This module formalizes Section 6 (`thm:res-bp`) of Gryaznov, Pudlák, and Talebanfard, "Linear
-Branching Programs and Directional Affine Extractors" (`arXiv:2201.10997`): the bidirectional
-correspondence between `Res[⊕]` refutations of unsatisfiable (linear) CNFs and linear branching
-programs solving the associated search problem.
+This module formalizes Section 6 (Theorem 19, `mixedness.tex:623-665`) of Gryaznov, Pudlák, and
+Talebanfard, "Linear Branching Programs and Directional Affine Extractors" (`arXiv:2201.10997v1`):
+the bidirectional correspondence between `Res[⊕]` refutations of unsatisfiable (linear) CNFs and
+linear branching programs solving the associated search problem.
 
 ## Main declarations
 
@@ -41,15 +41,15 @@ programs solving the associated search problem.
   and linear resolution rules) and regularity.
 - `ResLinRefutation.toLinearBP`, `ResLinRefutation.toLinearBP_solvesSearch`,
   `ResLinRefutation.toLinearBP_card_le`, `ResLinRefutation.toLinearBP_isWeaklyReadOnce`:
-  Theorem `thm:res-bp` (Part 1), translating any `Res[⊕]` refutation into a linear BP solving
-  the search problem without increasing size (and preserving weak read-once when regular).
+  Theorem 19 Part 1 (`mixedness.tex:625`), translating any `Res[⊕]` refutation into a linear BP
+  solving the search problem without increasing size (and preserving weak read-once when regular).
 - `LinearBP.toRegularResLin`, `LinearBP.toRegularResLin_isRegular`,
   `LinearBP.toRegularResLin_card_le`, `LinearBP.toRegularResLin_card_le_ten_mul`:
-  Theorem `thm:res-bp` (Part 2), translating any weakly read-once linear BP of size `s` solving
-  the search problem for a CNF in `n` variables into a regular `Res[⊕]` refutation of size
+  Theorem 19 Part 2 (`mixedness.tex:627`), translating any weakly read-once linear BP of size `s`
+  solving the search problem for a CNF in `n` variables into a regular `Res[⊕]` refutation of size
   `O(n * s)` (`≤ 10 * n * s` for `n ≥ 1`, unconditionally `≤ 3 * (s + 2 * n * s) + 1`).
-- `resLin_correspondence_nonvacuous`: concrete joint non-vacuity witness instantiating both
-  directions of Theorem `thm:res-bp` on an unsatisfiable 1-variable CNF.
+- `resLin_correspondence_nonvacuous`, `resLin_dag_reuse_nonvacuous`: concrete joint non-vacuity
+  witnesses instantiating Theorem 19 (including multi-literal DAG clause reuse without weakening).
 -/
 
 public section
@@ -198,12 +198,14 @@ structure ResLinRefutation (E : Type*) [AddCommGroup E] [Module (ZMod 2) E] {m :
   root_empty : clause root = []
   /-- Acyclicity of the proof DAG. -/
   acyclic : ∀ v, ¬ Relation.TransGen (ResLinHasEdge step) v v
-  /-- Soundness of every derivation step. -/
+  /-- Soundness of every derivation step (order-independent over literals in each clause). -/
   valid : ∀ v, match step v with
-    | .axiom_ idx => clause v = F idx
+    | .axiom_ idx => ∀ lit, lit ∈ clause v ↔ lit ∈ F idx
     | .weaken u => (clause u).SemImplies (clause v)
     | .resolve u₀ u₁ q C₀ C₁ =>
-        clause u₀ = (q, 0) :: C₀ ∧ clause u₁ = (q, 1) :: C₁ ∧ clause v = C₀ ++ C₁
+        (∀ lit, lit ∈ clause u₀ ↔ lit = (q, 0) ∨ lit ∈ C₀) ∧
+        (∀ lit, lit ∈ clause u₁ ↔ lit = (q, 1) ∨ lit ∈ C₁) ∧
+        (∀ lit, lit ∈ clause v ↔ lit ∈ C₀ ∨ lit ∈ C₁)
 
 namespace ResLinRefutation
 
@@ -234,7 +236,7 @@ theorem wf_revEdge [Finite V] (π : ResLinRefutation E F V) :
   exact Subrelation.wf (fun {u v} h ↦ Relation.TransGen.single h)
     (Finite.wellFounded_of_trans_of_irrefl r)
 
-/-! ### Theorem `thm:res-bp` (Part 1): `Res[⊕]` refutation → linear BP -/
+/-! ### Theorem 19 Part 1 (`mixedness.tex:625`): `Res[⊕]` refutation → linear BP -/
 
 /-- Contract chains of weakening edges starting from `v` to reach a non-weakening vertex. -/
 noncomputable def skipWeaken [Finite V] (π : ResLinRefutation E F V) (v : V) : V :=
@@ -394,7 +396,7 @@ private theorem hasEdge_bpLabel_imp [Finite V] (π : ResLinRefutation E F V) {u 
     · exact Or.inl rfl
     · exact Or.inr rfl
 
-/-- Theorem `thm:res-bp` (Part 1): the linear branching program extracted from a `Res[⊕]`
+/-- Theorem 19 Part 1 (`mixedness.tex:625`): the linear branching program extracted from a `Res[⊕]`
 refutation `π` by labeling resolution branches and contracting weakening edges. -/
 noncomputable def toLinearBP [Finite V] (π : ResLinRefutation E F V) :
     LinearBP E (Fin m) (BPVert π) where
@@ -433,13 +435,13 @@ noncomputable def toLinearBP [Finite V] (π : ResLinRefutation E F V) :
           · exact Or.inr rfl
     exact hlift v hv
 
-/-- Theorem `thm:res-bp` (Part 1, size bound): `π.toLinearBP` has size at most `|V|`. -/
+/-- Theorem 19 Part 1 (`mixedness.tex:625`, size bound): `π.toLinearBP` has size at most `|V|`. -/
 theorem toLinearBP_card_le [Fintype V] (π : ResLinRefutation E F V)
     [Fintype (BPVert π)] : Fintype.card (BPVert π) ≤ Fintype.card V := by
   exact Fintype.card_subtype_le _
 
-/-- Theorem `thm:res-bp` (Part 1, correctness): `π.toLinearBP` solves the search problem for
-`F`. -/
+/-- Theorem 19 Part 1 (`mixedness.tex:625`, correctness): `π.toLinearBP` solves the search problem
+for `F`. -/
 theorem toLinearBP_solvesSearch [Finite V] (π : ResLinRefutation E F V) :
     (π.toLinearBP).SolvesSearch F := by
   intro x
@@ -456,12 +458,12 @@ theorem toLinearBP_solvesSearch [Finite V] (π : ResLinRefutation E F V) :
         rw [LinearBP.evalFrom_sink _ hl]
         have hval := π.valid u.1
         rw [hsu] at hval
-        rwa [← hval]
+        intro lit hlit
+        exact hfals lit ((hval lit).mpr hlit)
       | resolve u₀ u₁ q C₀ C₁ =>
         have hval := π.valid u.1
         rw [hsu] at hval
         rcases hval with ⟨hcu₀, hcu₁, hcu⟩
-        rw [hcu, LinearClause.falsifies_append] at hfals
         let z : BPVert π := ⟨π.skipWeaken u₁,
           u.2.tail ⟨q, π.skipWeaken u₁, π.skipWeaken u₀, by simp [rawBPLabel, hsu], Or.inl rfl⟩⟩
         let o : BPVert π := ⟨π.skipWeaken u₀,
@@ -470,16 +472,20 @@ theorem toLinearBP_solvesSearch [Finite V] (π : ResLinRefutation E F V) :
         rw [LinearBP.evalFrom_query _ hl]
         split_ifs with hq
         · have hu₁_fals : (π.clause u₁).Falsifies x := by
-            rw [hcu₁, LinearClause.falsifies_cons]
-            exact ⟨by rw [hq]; exact zero_ne_one, hfals.2⟩
+            intro lit hlit
+            rcases (hcu₁ lit).mp hlit with rfl | hC₁
+            · simp [hq]
+            · exact hfals lit ((hcu lit).mpr (Or.inr hC₁))
           exact ih z ⟨q, z, o, hl, Or.inl rfl⟩ (π.skipWeaken_falsifies hu₁_fals)
         · have hq1 : q x = 1 := by
             have h01 : q x = 0 ∨ q x = 1 := by
               generalize q x = b; fin_cases b <;> first | exact Or.inl rfl | exact Or.inr rfl
             exact h01.resolve_left hq
           have hu₀_fals : (π.clause u₀).Falsifies x := by
-            rw [hcu₀, LinearClause.falsifies_cons]
-            exact ⟨by rw [hq1]; exact one_ne_zero, hfals.1⟩
+            intro lit hlit
+            rcases (hcu₀ lit).mp hlit with rfl | hC₀
+            · simp [hq1]
+            · exact hfals lit ((hcu lit).mpr (Or.inl hC₀))
           exact ih o ⟨q, z, o, hl, Or.inr rfl⟩ (π.skipWeaken_falsifies hu₀_fals)
   have hroot : (π.clause π.root).Falsifies x := by
     rw [π.root_empty]; exact LinearClause.falsifies_nil x
@@ -525,7 +531,7 @@ end ResLinRefutation
 
 end ResLinDefs
 
-/-! ### Theorem `thm:res-bp` (Part 2): Weakly read-once linear BP → regular `Res[⊕]` refutation -/
+/-! ### Theorem 19 Part 2 (`mixedness.tex:627`): Weakly read-once BP → regular `Res[⊕]` -/
 
 section BPToResLin
 
@@ -891,22 +897,24 @@ noncomputable def fullBPToResLin {W : Type*} [Finite W] (Q : LinearBP E (Fin m) 
     · fin_cases i
       · simp only [fullRefStep, fullRefClause]
         cases hlv : Q.label v with
-        | sink idx => exact fullNodeClause_sink F Q hlv
+        | sink idx =>
+          rw [fullNodeClause_sink F Q hlv]
+          exact fun _ ↦ Iff.rfl
         | query q z o =>
-          refine ⟨?_, ?_, ?_⟩
-          · simp [hlv]
-          · simp [hlv]
-          · exact fullNodeClause_query F Q hlv
+          refine ⟨fun lit ↦ ?_, fun lit ↦ ?_, fun lit ↦ ?_⟩
+          · simp [hlv, List.mem_cons]
+          · simp [hlv, List.mem_cons]
+          · rw [fullNodeClause_query F Q hlv, List.mem_append]
       · simp only [fullRefStep, fullRefClause]
         cases hlv : Q.label v with
-        | sink idx => rfl
+        | sink idx => exact fun _ ↦ Iff.rfl
         | query q z o =>
           have h11 : (1 + 1 : ZMod 2) = 0 := rfl
           simpa only [h11] using
             projectClause_semImplies (Q.pre v) q 1 (fullNodeClause F Q o)
       · simp only [fullRefStep, fullRefClause]
         cases hlv : Q.label v with
-        | sink idx => rfl
+        | sink idx => exact fun _ ↦ Iff.rfl
         | query q z o =>
           have h01 : (0 + 1 : ZMod 2) = 1 := rfl
           simpa only [h01] using
@@ -951,7 +959,7 @@ private theorem fullBPToResLin_isRegular {W : Type*} [Finite W] (Q : LinearBP E 
     · simp only [fullBPToResLin, fullRefStep] at hx
       cases hlv : Q.label v <;> simp [hlv] at hx
 
-/-- Theorem `thm:res-bp` (Part 2): every weakly read-once linear BP `P` solving the search
+/-- Theorem 19 Part 2 (`mixedness.tex:627`): every weakly read-once linear BP `P` solving the search
 problem for `F` can be translated into a regular `Res[⊕]` refutation of `F`. -/
 noncomputable def LinearBP.toRegularResLin {V : Type*} [Finite V]
     (P : LinearBP E (Fin m) V) (hP : P.IsWeaklyReadOnce) (hsolves : P.SolvesSearch F) :
@@ -966,7 +974,7 @@ theorem LinearBP.toRegularResLin_isRegular {V : Type*} [Finite V]
   fullBPToResLin_isRegular (P.toFull hP) (LinearBP.toFull_isWeaklyReadOnce P hP)
     (LinearBP.toFull_isFull P hP) (fun x ↦ by rw [LinearBP.toFull_eval]; exact hsolves x)
 
-/-- Unconditional size bound for Theorem `thm:res-bp` (Part 2):
+/-- Unconditional size bound for Theorem 19 Part 2 (`mixedness.tex:627`):
 `≤ 3 * (s + 2 * n * s) + 1`. -/
 theorem LinearBP.toRegularResLin_card_le {V : Type*} [Fintype V]
     (P : LinearBP E (Fin m) V) (hP : P.IsWeaklyReadOnce) :
@@ -980,8 +988,8 @@ theorem LinearBP.toRegularResLin_card_le {V : Type*} [Fintype V]
   have h2 := LinearBP.toFull_card_le P hP
   omega
 
-/-- `O(n * s)` size bound for Theorem `thm:res-bp` (Part 2) whenever `1 ≤ n`: at most `10 * n * s`
-vertices (and `≤ 10 * n * s` for `E = Fin n → ZMod 2`). -/
+/-- `O(n * s)` size bound for Theorem 19 Part 2 (`mixedness.tex:627`) whenever `1 ≤ n`: at most
+`10 * n * s` vertices (and `≤ 10 * n * s` for `E = Fin n → ZMod 2`). -/
 theorem LinearBP.toRegularResLin_card_le_ten_mul {V : Type*} [Fintype V]
     (P : LinearBP E (Fin m) V) (hP : P.IsWeaklyReadOnce)
     (hn : 1 ≤ Module.finrank (ZMod 2) E) :
@@ -1007,14 +1015,14 @@ theorem LinearBP.toRegularResLin_card_le_ten_mul {V : Type*} [Fintype V]
 
 end BPToResLin
 
-/-! ### Non-vacuity witness for Theorem `thm:res-bp` -/
+/-! ### Non-vacuity witness for Theorem 19 (`mixedness.tex:623-665`) -/
 
 section ResLinNonvacuity
 
-/-- Joint non-vacuity witness for Theorem `thm:res-bp`: on the 1-variable unsatisfiable standard
-CNF `(x₀ = 0) ∧ (x₀ = 1)`, a 3-node weakly read-once linear BP solves the search problem, yields
-a regular `Res[⊕]` refutation via Part 2, and translates back to a weakly read-once linear BP via
-Part 1. -/
+/-- Joint non-vacuity witness for Theorem 19 (`mixedness.tex:623-665`): on the 1-variable
+unsatisfiable standard CNF `(x₀ = 0) ∧ (x₀ = 1)`, a 3-node weakly read-once linear BP solves the
+search problem, yields a regular `Res[⊕]` refutation via Part 2, and translates back to a weakly
+read-once linear BP via Part 1. -/
 theorem resLin_correspondence_nonvacuous :
     ∃ (F : Fin 2 → LinearClause (Fin 1 → ZMod 2))
       (P : LinearBP (Fin 1 → ZMod 2) (Fin 2) (Fin 3)),
@@ -1079,6 +1087,99 @@ theorem resLin_correspondence_nonvacuous :
     simp [q₀] at h1
   exact ⟨F, P, hstd, hsolves.unsatisfiable, hw, hsolves⟩
 
+/-- DAG-reuse witness for `ResLinRefutation`: a single multi-literal clause `[(x₀, 0), (x₁, 0)]`
+at vertex `5` is reused directly by two resolution steps resolving on `x₀` and `x₁` respectively,
+without inserting any `.weaken` reordering vertex. -/
+theorem resLin_dag_reuse_nonvacuous :
+    ∃ (F : Fin 5 → LinearClause (Fin 3 → ZMod 2))
+      (π : ResLinRefutation (Fin 3 → ZMod 2) F (Fin 10)),
+      IsStandardCNF F ∧
+      (∀ v, match π.step v with | .weaken _ => False | _ => True) ∧
+      (π.toLinearBP).SolvesSearch F := by
+  let q₀ : Module.Dual (ZMod 2) (Fin 3 → ZMod 2) := LinearMap.proj 0
+  let q₁ : Module.Dual (ZMod 2) (Fin 3 → ZMod 2) := LinearMap.proj 1
+  let q₂ : Module.Dual (ZMod 2) (Fin 3 → ZMod 2) := LinearMap.proj 2
+  let F : Fin 5 → LinearClause (Fin 3 → ZMod 2)
+    | 0 => [(q₀, 0), (q₁, 0)]
+    | 1 => [(q₀, 1), (q₂, 0)]
+    | 2 => [(q₁, 1)]
+    | 3 => [(q₂, 1), (q₁, 1)]
+    | 4 => [(q₀, 1)]
+  let cls : Fin 10 → LinearClause (Fin 3 → ZMod 2)
+    | 0 => []
+    | 1 => [(q₂, 0)]
+    | 2 => [(q₁, 0), (q₂, 0)]
+    | 3 => [(q₂, 1)]
+    | 4 => [(q₀, 0), (q₂, 1)]
+    | 5 => F 0
+    | 6 => F 1
+    | 7 => F 2
+    | 8 => F 3
+    | 9 => F 4
+  let stp : Fin 10 → ResLinStep (Fin 3 → ZMod 2) 5 (Fin 10)
+    | 0 => .resolve 1 3 q₂ [] []
+    | 1 => .resolve 2 7 q₁ [(q₂, 0)] []
+    | 2 => .resolve 5 6 q₀ [(q₁, 0)] [(q₂, 0)]
+    | 3 => .resolve 4 9 q₀ [(q₂, 1)] []
+    | 4 => .resolve 5 8 q₁ [(q₀, 0)] [(q₂, 1)]
+    | 5 => .axiom_ 0
+    | 6 => .axiom_ 1
+    | 7 => .axiom_ 2
+    | 8 => .axiom_ 3
+    | 9 => .axiom_ 4
+  have hlt : ∀ {u v : Fin 10}, ResLinHasEdge stp u v → u.1 < v.1 := by
+    rintro u v (hw | ⟨u₀, u₁, q, C₀, C₁, hr, hmem⟩)
+    · fin_cases u <;> simp [stp] at hw
+    · fin_cases u <;> simp only [stp] at hr <;> cases hr
+      all_goals rcases hmem with rfl | rfl <;> decide
+  have htr : ∀ {u v : Fin 10}, Relation.TransGen (ResLinHasEdge stp) u v → u.1 < v.1 := fun h ↦ by
+    induction h with
+    | single he => exact hlt he
+    | tail _ he ih => exact ih.trans (hlt he)
+  let π : ResLinRefutation (Fin 3 → ZMod 2) F (Fin 10) :=
+    { root := 0
+      clause := cls
+      step := stp
+      root_empty := rfl
+      acyclic := fun v hv ↦ Nat.lt_irrefl _ (htr hv)
+      valid := fun v ↦ by
+        fin_cases v
+        · refine ⟨fun lit ↦ ?_, fun lit ↦ ?_, fun lit ↦ ?_⟩ <;> simp [cls]
+        · refine ⟨fun lit ↦ ?_, fun lit ↦ ?_, fun lit ↦ ?_⟩ <;>
+            simp [cls, F, or_comm]
+        · refine ⟨fun lit ↦ ?_, fun lit ↦ ?_, fun lit ↦ ?_⟩ <;>
+            simp [cls, F, or_comm]
+        · refine ⟨fun lit ↦ ?_, fun lit ↦ ?_, fun lit ↦ ?_⟩ <;>
+            simp [cls, F, or_comm]
+        · refine ⟨fun lit ↦ ?_, fun lit ↦ ?_, fun lit ↦ ?_⟩
+          · simp [cls, F, or_comm]
+          · simp [cls, F, or_comm]
+          · simp [cls, or_comm]
+        · exact fun _ ↦ Iff.rfl
+        · exact fun _ ↦ Iff.rfl
+        · exact fun _ ↦ Iff.rfl
+        · exact fun _ ↦ Iff.rfl
+        · exact fun _ ↦ Iff.rfl }
+  have hstd : IsStandardCNF F := by
+    intro i lit hlit
+    fin_cases i <;> simp only [F, List.mem_cons, List.not_mem_nil, or_false] at hlit
+    · rcases hlit with rfl | rfl <;> [exact ⟨0, rfl⟩; exact ⟨1, rfl⟩]
+    · rcases hlit with rfl | rfl <;> [exact ⟨0, rfl⟩; exact ⟨2, rfl⟩]
+    · subst hlit; exact ⟨1, rfl⟩
+    · rcases hlit with rfl | rfl <;> [exact ⟨2, rfl⟩; exact ⟨1, rfl⟩]
+    · subst hlit; exact ⟨0, rfl⟩
+  have hnw : ∀ v, match π.step v with | .weaken _ => False | _ => True := by
+    intro v; fin_cases v <;> trivial
+  exact ⟨F, π, hstd, hnw, π.toLinearBP_solvesSearch⟩
+
 end ResLinNonvacuity
+
+attribute [nolint defsWithUnderscore]
+  LinearLiteral LinearClause LinearClause.Satisfies LinearClause.Falsifies
+  LinearClause.SemImplies LinearClause.rowSpace IsCNFClause IsStandardCNF Unsatisfiable
+  LinearBP.SolvesSearch ResLinHasEdge ResLinRefutation.root ResLinRefutation.clause
+  ResLinRefutation.step ResLinRefutation.resPre ResLinRefutation.IsRegular
+  ResLinRefutation.skipWeaken ResLinRefutation.rawBPLabel ResLinRefutation.BPVert
+  ResLinRefutation.toLinearBP FullRefVert fullBPToResLin LinearBP.toRegularResLin
 
 end Papers.arxiv_2201_10997

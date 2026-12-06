@@ -46,7 +46,7 @@ continuous $\varphi$, and proves continuity on $(-1, 1)$ in the critical dimensi
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -30,18 +30,17 @@ in Kein Yukiyoshi and Naoki Ishikawa, *Quantum Search Algorithm for Binary Const
 (`arXiv:2211.04637v1`):
 
 1. **Exact solution-set bijection (`solutionFastQuboSet`, `solutionRedQuboSet`)**:
-   - `Papers.«arxiv-2211.04637».solutionFastQuboSet_card_eq_solutionCount` and
-     `Papers.«arxiv-2211.04637».solutionRedQuboSet_card_eq_solutionCount`: exact cardinality
-     preservation between `solutionCodeSet n w M d` and
+   - `solutionFastQuboSet_card_eq_solutionCount` and `solutionRedQuboSet_card_eq_solutionCount`:
+     exact cardinality preservation between `solutionCodeSet n w M d` and
      $\{\mathbf{x} \in \mathbb{F}_2^{q_1} \mid E''(\mathbf{x}) < \overline{E}'_{\mathrm{min}}
      + 1\}$ (resp. $E'(\mathbf{x}) < \overline{E}'_{\mathrm{min}} + 1$).
 2. **Circuit specialization (`quboObjFastInt`, `twoComplementSignOracle_mulVec_quboObjFast`)**:
-   - `Papers.«arxiv-2211.04637».quboObjFastInt_twoComplement_range`: verification that $q_2''$
-     objective qubits satisfy $-2^{q_2'' - 1} \le E''(\mathbf{x}) - y_0 < 2^{q_2'' - 1}$ for
+   - `quboObjFastInt_twoComplement_range`: verification that $q_2''$ objective qubits satisfy
+     $-2^{q_2'' - 1} \le E''(\mathbf{x}) - y_0 < 2^{q_2'' - 1}$ for
      $y_0 = \overline{E}'_{\mathrm{min}} + 1$.
-   - `Papers.«arxiv-2211.04637».twoComplementSignOracle_mulVec_quboObjFast`: verification that
-     Gilliam's Pauli-$\mathbf{Z}$ oracle flips signs on $\mathbf{A}_{y_0} \Ket{0}_{q_1 + q_2''}$
-     if and only if $\mathbf{x} \in \mathrm{solutionFastQuboSet}(n, w, M, d)$.
+   - `twoComplementSignOracle_mulVec_quboObjFast`: verification that Gilliam's Pauli-$\mathbf{Z}$
+     oracle flips signs on $\mathbf{A}_{y_0} \Ket{0}_{q_1 + q_2''}$ if and only if
+     $\mathbf{x} \in \mathrm{solutionFastQuboSet}(n, w, M, d)$.
 
 ## Source correspondence
 
@@ -56,17 +55,17 @@ in Kein Yukiyoshi and Naoki Ishikawa, *Quantum Search Algorithm for Binary Const
 
 - In `main.tex` (`arXiv:2211.04637v1`), Section II-B eq. `(4)` states
   $\max_{\mathbf{x}} E(\mathbf{x}) < 2^{q_2 - 1}$ using $q_2' = \lceil \log_2
-  \overline{E}'_{\mathrm{max}} \rceil + 1$ (Section III-B eq. `(38)` / `\label{eq:bit_num2_order}`)
-  and $q_2'' = \lceil \log_2 \overline{E}''_{\mathrm{max}} \rceil + 1$ (Section III-C-1 eq. `(48)` /
-  `\label{eq:bit_num3}`). When $\overline{E}''_{\mathrm{max}}$ is an exact power of $2$,
-  $\max_{\mathbf{x}} E''(\mathbf{x})$ can equal $2^{q_2'' - 1}$ (verified in
-  `erratum_twoComplement_strict_counterexample` at $(3, 2, 2, 2)$), whereas the threshold-shifted
-  objective $E''(\mathbf{x}) - y_0$ with $y_0 = \overline{E}'_{\mathrm{min}} + 1 \ge 1$ satisfies
+  \overline{E}'_{\mathrm{max}} \rceil + 1$ (Section III-B eq. `(38)`) and
+  $q_2'' = \lceil \log_2 \overline{E}''_{\mathrm{max}} \rceil + 1$ (Section III-C-1 eq. `(48)`).
+  When $\overline{E}''_{\mathrm{max}}$ is an exact power of $2$, $\max_{\mathbf{x}} E''(\mathbf{x})$
+  can equal $2^{q_2'' - 1}$ (verified in `erratum_twoComplement_strict_counterexample` at
+  $(3, 2, 2, 2)$), whereas the threshold-shifted objective $E''(\mathbf{x}) - y_0$ with
+  $y_0 = \overline{E}'_{\mathrm{min}} + 1 \ge 1$ satisfies
   $-2^{q_2'' - 1} \le E''(\mathbf{x}) - y_0 < 2^{q_2'' - 1}$ unconditionally
   (`quboObjFastInt_twoComplement_range`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_04637
 
@@ -451,7 +450,7 @@ lemma quboObjFastInt_def (n w M d : ℕ) (x : Fin (reducedCombNumVars n w d) →
             ((x r).val : ℤ) * ((x r').val : ℤ)) +
       ((Nat.choose (M - 1) 2 : ℤ) * ((w - d / 2 : ℕ) : ℤ) ^ quboExp w M d + 1) *
         (((∑ r : Fin (reducedCombNumVars n w d), (x r).val : ℕ) : ℤ) -
-          ((M - 1 : ℕ) : ℤ)) ^ 2 := rfl
+          ((M - 1 : ℕ) : ℤ)) ^ 2 := by rfl
 
 private lemma sub_div_two_cast_real {w d : ℕ} (hdeven : Even d) (hdw : d ≤ 2 * w) :
     (((w - d / 2 : ℕ) : ℝ)) = (w : ℝ) - (d : ℝ) / 2 := by
@@ -471,18 +470,24 @@ theorem quboObjFastInt_cast_real {n w M d : ℕ} (hdeven : Even d) (hdw : d ≤ 
   push_cast
   rw [sub_div_two_cast_real hdeven hdw]
 
+/-- Integer threshold $y_0 = \overline{E}'_{\mathrm{min}} + 1$ used by Gilliam's oracle for the
+fast QUBO objective. -/
+noncomputable abbrev quboFastThresholdInt (w M d : ℕ) : ℤ :=
+  (Nat.choose (M - 1) 2 : ℤ) * ((w - d / 2 : ℕ) : ℤ) ^ quboExp w M d + 1
+
 /-- Two's-complement range verification: for $q_2'' = \mathrm{quboBitsFast}(n, w, M, d)$ and
 threshold $y_0 = \overline{E}'_{\mathrm{min}} + 1$, every $E''(\mathbf{x}) - y_0$ lies in
 $[-2^{q_2'' - 1}, 2^{q_2'' - 1} - 1]$. -/
 theorem quboObjFastInt_twoComplement_range {n w M d : ℕ} (hdeven : Even d) (hdw : d ≤ 2 * w)
     (hM : 2 ≤ M) (hq₁ : M - 1 ≤ reducedCombNumVars n w d) (hwn : w ≤ n)
     (hU : 1 ≤ quboMaxUpperBoundFast n w M d) :
-    let q₂ := quboBitsFast n w M d
-    let y₀ : ℤ := (Nat.choose (M - 1) 2 : ℤ) * ((w - d / 2 : ℕ) : ℤ) ^ quboExp w M d + 1
-    1 ≤ q₂ ∧ ∀ x : Fin (reducedCombNumVars n w d) → ZMod 2,
-      -(2 : ℤ) ^ (q₂ - 1) ≤ quboObjFastInt n w M d x - y₀ ∧
-        quboObjFastInt n w M d x - y₀ < (2 : ℤ) ^ (q₂ - 1) := by
-  intro q₂ y₀
+    1 ≤ quboBitsFast n w M d ∧ ∀ x : Fin (reducedCombNumVars n w d) → ZMod 2,
+      -(2 : ℤ) ^ (quboBitsFast n w M d - 1) ≤
+          quboObjFastInt n w M d x - quboFastThresholdInt w M d ∧
+        quboObjFastInt n w M d x - quboFastThresholdInt w M d <
+          (2 : ℤ) ^ (quboBitsFast n w M d - 1) := by
+  let q₂ := quboBitsFast n w M d
+  let y₀ : ℤ := quboFastThresholdInt w M d
   have hq₂ : 1 ≤ q₂ := by
     change 1 ≤ quboBitsFast n w M d
     rw [quboBitsFast_def]
@@ -490,7 +495,7 @@ theorem quboObjFastInt_twoComplement_range {n w M d : ℕ} (hdeven : Even d) (hd
   refine ⟨hq₂, fun x ↦ ?_⟩
   have hy₀_real : (y₀ : ℝ) = objMinUpperBound w M d + 1 := by
     rw [objMinUpperBound_def]
-    dsimp only [y₀]
+    dsimp only [y₀, quboFastThresholdInt]
     push_cast
     rw [sub_div_two_cast_real hdeven hdw]
   have hy₀_ge_one : (1 : ℝ) ≤ (y₀ : ℝ) := by
@@ -565,21 +570,25 @@ decoded assignment lies in `solutionFastQuboSet n w M d`. -/
 theorem twoComplementSignOracle_mulVec_quboObjFast {n w M d : ℕ}
     (hdeven : Even d) (hdw : d ≤ 2 * w) (hM : 2 ≤ M)
     (hq₁ : M - 1 ≤ reducedCombNumVars n w d) (hwn : w ≤ n)
-    (hU : 1 ≤ quboMaxUpperBoundFast n w M d) :
-    let q₁ := reducedCombNumVars n w d
-    let q₂ := quboBitsFast n w M d
-    let y₀ : ℤ := (Nat.choose (M - 1) 2 : ℤ) * ((w - d / 2 : ℕ) : ℤ) ^ quboExp w M d + 1
-    let hq₂ : 1 ≤ q₂ := (quboObjFastInt_twoComplement_range hdeven hdw hM hq₁ hwn hU).1
-    ∀ k : Fin (2 ^ (q₁ + q₂)),
-      (twoComplementSignOracle q₁ q₂ hq₂ *ᵥ
-          (gilliamStatePrepMatrix q₁ q₂ (quboObjFastInt n w M d) y₀ *ᵥ
-            basisState (q₁ + q₂) ⟨0, Nat.two_pow_pos _⟩)) k =
-        (if ((bitsToFin q₁).symm ((qubitSplitEquiv q₁ q₂).symm k).1) ∈
-            solutionFastQuboSet n w M d then (-1 : ℂ) else 1) *
-          (gilliamStatePrepMatrix q₁ q₂ (quboObjFastInt n w M d) y₀ *ᵥ
-            basisState (q₁ + q₂) ⟨0, Nat.two_pow_pos _⟩) k := by
-  intro q₁ q₂ y₀ hq₂ k
-  obtain ⟨_, hrange⟩ := quboObjFastInt_twoComplement_range hdeven hdw hM hq₁ hwn hU
+    (hU : 1 ≤ quboMaxUpperBoundFast n w M d)
+    (k : Fin (2 ^ (reducedCombNumVars n w d + quboBitsFast n w M d))) :
+    (twoComplementSignOracle (reducedCombNumVars n w d) (quboBitsFast n w M d)
+          (quboObjFastInt_twoComplement_range hdeven hdw hM hq₁ hwn hU).1 *ᵥ
+        (gilliamStatePrepMatrix (reducedCombNumVars n w d) (quboBitsFast n w M d)
+            (quboObjFastInt n w M d) (quboFastThresholdInt w M d) *ᵥ
+          basisState (reducedCombNumVars n w d + quboBitsFast n w M d)
+            ⟨0, Nat.two_pow_pos _⟩)) k =
+      (if ((bitsToFin (reducedCombNumVars n w d)).symm
+            ((qubitSplitEquiv (reducedCombNumVars n w d) (quboBitsFast n w M d)).symm k).1) ∈
+          solutionFastQuboSet n w M d then (-1 : ℂ) else 1) *
+        (gilliamStatePrepMatrix (reducedCombNumVars n w d) (quboBitsFast n w M d)
+            (quboObjFastInt n w M d) (quboFastThresholdInt w M d) *ᵥ
+          basisState (reducedCombNumVars n w d + quboBitsFast n w M d)
+            ⟨0, Nat.two_pow_pos _⟩) k := by
+  let q₁ := reducedCombNumVars n w d
+  let q₂ := quboBitsFast n w M d
+  let y₀ : ℤ := quboFastThresholdInt w M d
+  obtain ⟨hq₂, hrange⟩ := quboObjFastInt_twoComplement_range hdeven hdw hM hq₁ hwn hU
   have hstep := twoComplementSignOracle_mulVec_statePrep q₁ q₂ hq₂ (quboObjFastInt n w M d) y₀
     (fun x ↦ (hrange x).1) (fun x ↦ (hrange x).2) k
   set xb := (bitsToFin q₁).symm ((qubitSplitEquiv q₁ q₂).symm k).1
@@ -587,12 +596,12 @@ theorem twoComplementSignOracle_mulVec_quboObjFast {n w M d : ℕ}
     rw [mem_solutionFastQuboSet, ← quboObjFastInt_cast_real hdeven hdw xb]
     have hy₀_real : (y₀ : ℝ) = objMinUpperBound w M d + 1 := by
       rw [objMinUpperBound_def]
-      dsimp only [y₀]
+      dsimp only [y₀, quboFastThresholdInt]
       push_cast
       rw [sub_div_two_cast_real hdeven hdw]
     rw [← hy₀_real]
     exact Int.cast_lt.symm
-  simpa [hiff] using hstep
+  simpa only [hiff] using hstep
 
 private lemma binaryDot_eq_one_of_fin3_wt2
     {u v : Fin 3 → ZMod 2} (hu : hammingNorm u = 2) (hv : hammingNorm v = 2) (huv : u ≠ v) :
@@ -603,15 +612,19 @@ private lemma binaryDot_eq_one_of_fin3_wt2
   have hsum := hammingDist_add_two_mul_binaryDot hu hv
   omega
 
+private lemma reducedCombNumVars_322 : reducedCombNumVars 3 2 2 = 2 := by
+  rw [reducedCombNumVars_eq_sum_choose (by decide) (by decide)]
+  decide
+
 private lemma binaryDot_reducedCombRow_322 :
-    binaryDot (reducedCombRow 3 2 2 ⟨0, by decide⟩)
-      (reducedCombRow 3 2 2 ⟨1, by decide⟩) = 1 := by
+    binaryDot (reducedCombRow 3 2 2 ⟨0, by rw [reducedCombNumVars_322]; decide⟩)
+      (reducedCombRow 3 2 2 ⟨1, by rw [reducedCombNumVars_322]; decide⟩) = 1 := by
   refine binaryDot_eq_one_of_fin3_wt2 ?_ ?_ ?_
   · rw [reducedCombRow_apply]
     exact hammingNorm_combRow (by omega) _
   · rw [reducedCombRow_apply]
     exact hammingNorm_combRow (by omega) _
-  · exact (reducedCombRow_injective_qb 3 2 2).ne (by decide)
+  · exact (reducedCombRow_injective_qb 3 2 2).ne (by simp [Fin.ext_iff])
 
 /-- Strict two's-complement bit-width counterexample at exact powers of two: at the valid
 constant-weight code parameters $(n, w, M, d) = (3, 2, 2, 2)$, we have $q_1 = 2$,
@@ -638,7 +651,7 @@ theorem erratum_twoComplement_strict_counterexample :
       · rw [Finset.mem_singleton.mp hx']; decide
       · rw [Finset.mem_singleton.mp hx', Finset.mem_singleton.mp hy'] at hxy
         exact absurd rfl hxy
-  have hq1 : reducedCombNumVars 3 2 2 = 2 := by decide
+  have hq1 : reducedCombNumVars 3 2 2 = 2 := reducedCombNumVars_322
   have hexp : quboExp 2 2 2 = 1 := by
     rw [quboExp_def]
     simp
@@ -662,14 +675,24 @@ theorem erratum_twoComplement_strict_counterexample :
           (∑ r : Fin (reducedCombNumVars 3 2 2), f r) = ∑ r : Fin 2, f (e.symm r) :=
         fun f ↦ (Equiv.sum_comp e.symm f).symm
       rw [hcast, Fin.sum_univ_two]
-      have he0 : e.symm 0 = ⟨0, by decide⟩ := Fin.ext rfl
-      have he1 : e.symm 1 = ⟨1, by decide⟩ := Fin.ext rfl
+      have h0lt : 0 < reducedCombNumVars 3 2 2 := by rw [hq1]; decide
+      have h1lt : 1 < reducedCombNumVars 3 2 2 := by rw [hq1]; decide
+      have he0 : e.symm 0 = ⟨0, h0lt⟩ := Fin.ext rfl
+      have he1 : e.symm 1 = ⟨1, h1lt⟩ := Fin.ext rfl
       have hfilter0 : Finset.univ.filter (fun r' : Fin (reducedCombNumVars 3 2 2) ↦
-          (⟨0, by decide⟩ : Fin (reducedCombNumVars 3 2 2)) < r') = {⟨1, by decide⟩} := by
-        decide
+          (⟨0, h0lt⟩ : Fin (reducedCombNumVars 3 2 2)) < r') = {⟨1, h1lt⟩} := by
+        ext r'
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Fin.ext_iff]
+        have hr' : r'.val < 2 := by have hlt := r'.isLt; omega
+        change (0 < r'.val ↔ r'.val = 1)
+        omega
       have hfilter1 : Finset.univ.filter (fun r' : Fin (reducedCombNumVars 3 2 2) ↦
-          (⟨1, by decide⟩ : Fin (reducedCombNumVars 3 2 2)) < r') = ∅ := by
-        decide
+          (⟨1, h1lt⟩ : Fin (reducedCombNumVars 3 2 2)) < r') = ∅ := by
+        ext r'
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
+        have hr' : r'.val < 2 := by have hlt := r'.isLt; omega
+        change ¬ (1 < r'.val)
+        omega
       rw [he0, he1, hfilter0, hfilter1, Finset.sum_singleton, Finset.sum_empty, add_zero,
         binaryDot_reducedCombRow_322]
       have hval1 : ((1 : ZMod 2).val : ℕ) = 1 := by decide

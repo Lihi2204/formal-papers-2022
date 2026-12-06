@@ -35,7 +35,7 @@ problem* (`arXiv:2209.10202v1`), verified under standard Lean axioms:
 3. **Implicit viscosity curve & strong convergence (`existsUnique_implicitViscosityStep`,
    `implicitViscosityCurve`, `tendsto_implicitViscosityCurve`, Theorem 3.1)**: for any
    `t ∈ (0, 1]` and `\mu ∈ [0, 2\nu]`, the implicit equation `x = T_{t,\mu}(x)` admits a unique
-   solution `x ∈ Q` (covering both Introduction eq. `(1.6)` and Theorem 3.1). For any step-size
+   solution `x ∈ Q` (covering both Introduction Eq. `(1.7)` and Theorem 3.1). For any step-size
    function `\lambda : \mathbb{R} \to \mathbb{R}` mapping `(0, 1)` into `[a, b] \subset (0, 2\nu)`,
    the family `{x_t}_{0 < t < 1}` of solutions to `x_t = T_{t,\lambda(t)}(x_t)` is bounded and
    converges strongly in `H` as `t \to 0^+` to the unique solution `q* = variationalSol ...` of
@@ -66,7 +66,7 @@ Anchored to
   `norm_viscosityOp_sub_le`, `viscosityContractionCoeff_nonneg`,
   `viscosityContractionCoeff_lt_one`.
 - Identity: `viscosityOp_eq_of_mem_commonSolSet`.
-- Introduction eq. `(1.6)` and Theorem 3.1:
+- Introduction Eq. `(1.7)` and Theorem 3.1:
   `existsUnique_implicitViscosityStep` (for `t ∈ (0, 1]`, `\mu ∈ [0, 2\nu]`),
   `implicitViscosityCurve`, `implicitViscosityCurve_mem`, `implicitViscosityCurve_eq`,
   `implicitViscosityCurve_unique`, `norm_implicitViscosityCurve_sub_le`,
@@ -77,7 +77,7 @@ Anchored to
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_10202
 
@@ -90,7 +90,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 
 /-- Viscosity forward-backward operator
 `T_{t,\mu}(x) = t • f x + (1 - t) • S (P_Q(x - \mu • A x))`. -/
-noncomputable def viscosityOp (Q : Set H) (hQ_ne : Q.Nonempty) (hQ_cl : IsClosed Q)
+@[expose] noncomputable def viscosityOp (Q : Set H) (hQ_ne : Q.Nonempty) (hQ_cl : IsClosed Q)
     (hQ_conv : Convex ℝ Q) (S A f : H → H) (t μ : ℝ) (x : H) : H :=
   t • f x + (1 - t) • S (projGradientStep Q hQ_ne hQ_cl hQ_conv A μ x)
 

@@ -67,20 +67,20 @@ $b$-metric spaces equipped with generalized $c$-distances, following Nazir, Abba
 ## Source correspondence
 
 - `main.tex` (`arXiv:2208.12575v1`), Section 3:
-  - Theorem 3.1 (`\label{2.1}`, Perov $THR_1$ fixed-point theorem):
+  - Theorem 3.1 (Perov $THR_1$ fixed-point theorem):
     `existsUnique_fixedPt_perovTHR1`, `existsUnique_fixedPt_perovTHR1_of_seqConvergent`,
     `existsUnique_fixedPt_perovTHR1_of_comp_seqContinuous`.
   - Example 3.2 (planar unit-interval $THR_1$ example): `example2_2_norm_A`,
     `example2_2_perovTHR1`, `example2_2_fixedPoint`, `example2_2_concrete`.
-  - Corollary 3.3 (`\label{2.33}`, Perov $HR_1$ specialization):
+  - Corollary 3.3 (Perov $HR_1$ specialization):
     `existsUnique_fixedPt_perovHR1`, `existsUnique_fixedPt_perovHR1_of_seqContinuous`.
-  - Example 3.4 (`\label{2.44}`, planar unit-interval $HR_1$ example): `example2_44_norm_A`,
+  - Example 3.4 (planar unit-interval $HR_1$ example): `example2_44_norm_A`,
     `example2_44_perovHR1`, `example2_44_fixedPoint`.
-  - Corollary 3.5 (`\label{c2.5}`, Perov $T$-contraction specialization):
+  - Corollary 3.5 (Perov $T$-contraction specialization):
     `existsUnique_fixedPt_perovTContraction`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set PaperLib
 open scoped Topology
@@ -737,7 +737,7 @@ end FixedPointTheorems
 section UnitIntervalExamples
 
 /-- Scaling self-map $T_\lambda(x) = \lambda x$ on $[0, 1]$ for $0 \le \lambda \le 1$. -/
-def unitIntervalScale (lam : ℝ) (hlam0 : 0 ≤ lam) (hlam1 : lam ≤ 1) :
+@[expose] def unitIntervalScale (lam : ℝ) (hlam0 : 0 ≤ lam) (hlam1 : lam ≤ 1) :
     Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 :=
   fun x ↦ ⟨lam * (x : ℝ), Set.mem_Icc.mpr
     ⟨mul_nonneg hlam0 x.2.1, (mul_le_mul hlam1 x.2.2 x.2.1 zero_le_one).trans_eq (one_mul 1)⟩⟩
@@ -757,7 +757,7 @@ lemma unitIntervalScale_coe (lam : ℝ) (hlam0 : 0 ≤ lam) (hlam1 : lam ≤ 1)
 
 /-- Piecewise quadratic-linear self-map on $[0, 1]$ sending $x \mapsto \beta x$ if $x = 1$ and
 $x \mapsto \beta x^2$ if $x \ne 1$, for $0 \le \beta \le 1$. -/
-noncomputable def unitIntervalQuadPiecewise (β : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) :
+@[expose] noncomputable def unitIntervalQuadPiecewise (β : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) :
     Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 :=
   fun x ↦ if (x : ℝ) = 1 then
     ⟨β * (x : ℝ), Set.mem_Icc.mpr
@@ -897,23 +897,19 @@ theorem example2_2_T_seqConvergent {α p lam : ℝ} (hα : 0 ≤ α) (hp : 1 ≤
     fin_cases i <;> rfl
   simpa only [Function.comp_def, h0, ← unitIntervalRpowDist_def] using hcomp
 
-/-- Verification of the Perov $THR_1$-contraction condition for the piecewise quadratic-linear
-self-map on $[0, 1]$ relative to $T_\lambda(x) = \lambda x$. -/
-theorem example2_2_perovTHR1 {a η p lam β a₁₁ a₁₂ a₂₁ a₂₂ : ℝ}
+private lemma example2_2_tContraction_ineq {a η p lam β a₁₁ a₁₂ a₂₁ a₂₂ : ℝ}
     (ha : 0 < a) (hη : 1 ≤ η) (hp : 1 < p)
     (hlam0 : 0 < lam) (hlam1 : lam ≤ 1) (hβ0 : 0 < β) (hβ1 : β ≤ 1)
-    (h₁₁ : 0 ≤ a₁₁) (h₁₂ : 0 ≤ a₁₂) (h₂₁ : 0 ≤ a₂₁) (h₂₂ : 0 ≤ a₂₂)
     (hrow1 : β ^ p ≤ a₁₁ + η * a₁₂) (hrow2 : η * β ^ p ≤ a₂₁ + η * a₂₂)
-    (hr : gelfandRadius (((2 : ℝ) ^ (p - 1)) • ConeMetric.mat2CLM a₁₁ a₁₂ a₂₁ a₂₂) < 1) :
-    IsPerovTHR1ContractionWith ConeMetric.posConePiLpTwo ((2 : ℝ) ^ (p - 1))
-      (unitIntervalCDist a η p) (unitIntervalScale lam hlam0.le hlam1)
-      (unitIntervalQuadPiecewise β hβ0.le hβ1)
-      (ConeMetric.mat2CLM a₁₁ a₁₂ a₂₁ a₂₂) := by
-  refine ⟨hr, ConeMetric.mat2CLM_mapsTo_posCone h₁₁ h₁₂ h₂₁ h₂₂, fun x y ↦ Or.inl ?_⟩
+    (x y : Set.Icc (0 : ℝ) 1) :
+    let T := unitIntervalScale lam hlam0.le hlam1
+    let f := unitIntervalQuadPiecewise β hβ0.le hβ1
+    ConeMetric.coneLe ConeMetric.posConePiLpTwo
+      (unitIntervalCDist a η p (T (f x)) (T (f y)))
+      (ConeMetric.mat2CLM a₁₁ a₁₂ a₂₁ a₂₂ (unitIntervalCDist a η p (T x) (T y))) := by
   rw [ConeMetric.coneLe_posConePiLpTwo_iff]
   have hp_pos : 0 < p := zero_lt_one.trans hp
   have hη_pos : 0 < η := zero_lt_one.trans_le hη
-  let T := unitIntervalScale lam hlam0.le hlam1
   let f := unitIntervalQuadPiecewise β hβ0.le hβ1
   have hfy_rpow : (lam * (f y : ℝ)) ^ p ≤ β ^ p * (lam * (y : ℝ)) ^ p := by
     by_cases hy1 : (y : ℝ) = 1
@@ -951,14 +947,29 @@ theorem example2_2_perovTHR1 {a η p lam β a₁₁ a₁₂ a₂₁ a₂₂ : �
           mul_le_mul_of_nonneg_right hrow2 hbase_nonneg
       _ = a₂₁ * (a * (lam * (y : ℝ)) ^ p) + a₂₂ * (η * a * (lam * (y : ℝ)) ^ p) := by ring
 
-/-- Fixed-point existence, uniqueness at $0$, Picard orbit convergence, and vanishing self-distance
-for the unit-interval $THR_1$ example. -/
-theorem example2_2_fixedPoint {α a η p lam β a₁₁ a₁₂ a₂₁ a₂₂ : ℝ}
-    (hα : 1 ≤ α) (ha : 0 < a) (hη : 1 ≤ η) (hp : 1 < p)
+/-- Verification of the Perov $THR_1$-contraction condition for the piecewise quadratic-linear
+self-map on $[0, 1]$ relative to $T_\lambda(x) = \lambda x$ and parameter $b$. -/
+theorem example2_2_perovTHR1 {a η p b lam β a₁₁ a₁₂ a₂₁ a₂₂ : ℝ}
+    (ha : 0 < a) (hη : 1 ≤ η) (hp : 1 < p)
     (hlam0 : 0 < lam) (hlam1 : lam ≤ 1) (hβ0 : 0 < β) (hβ1 : β ≤ 1)
     (h₁₁ : 0 ≤ a₁₁) (h₁₂ : 0 ≤ a₁₂) (h₂₁ : 0 ≤ a₂₁) (h₂₂ : 0 ≤ a₂₂)
     (hrow1 : β ^ p ≤ a₁₁ + η * a₁₂) (hrow2 : η * β ^ p ≤ a₂₁ + η * a₂₂)
-    (hr : gelfandRadius (((2 : ℝ) ^ (p - 1)) • ConeMetric.mat2CLM a₁₁ a₁₂ a₂₁ a₂₂) < 1) :
+    (hr : gelfandRadius (b • ConeMetric.mat2CLM a₁₁ a₁₂ a₂₁ a₂₂) < 1) :
+    IsPerovTHR1ContractionWith ConeMetric.posConePiLpTwo b
+      (unitIntervalCDist a η p) (unitIntervalScale lam hlam0.le hlam1)
+      (unitIntervalQuadPiecewise β hβ0.le hβ1)
+      (ConeMetric.mat2CLM a₁₁ a₁₂ a₂₁ a₂₂) :=
+  ⟨hr, ConeMetric.mat2CLM_mapsTo_posCone h₁₁ h₁₂ h₂₁ h₂₂, fun x y ↦
+    Or.inl (example2_2_tContraction_ineq ha hη hp hlam0 hlam1 hβ0 hβ1 hrow1 hrow2 x y)⟩
+
+/-- Fixed-point existence, uniqueness at $0$, Picard orbit convergence, and vanishing self-distance
+for the unit-interval $THR_1$ example for every $b \ge 2^{p - 1}$. -/
+theorem example2_2_fixedPoint {α a η p b lam β a₁₁ a₁₂ a₂₁ a₂₂ : ℝ}
+    (hα : 1 ≤ α) (ha : 0 < a) (hη : 1 ≤ η) (hp : 1 < p) (hb : (2 : ℝ) ^ (p - 1) ≤ b)
+    (hlam0 : 0 < lam) (hlam1 : lam ≤ 1) (hβ0 : 0 < β) (hβ1 : β ≤ 1)
+    (h₁₁ : 0 ≤ a₁₁) (h₁₂ : 0 ≤ a₁₂) (h₂₁ : 0 ≤ a₂₁) (h₂₂ : 0 ≤ a₂₂)
+    (hrow1 : β ^ p ≤ a₁₁ + η * a₁₂) (hrow2 : η * β ^ p ≤ a₂₁ + η * a₂₂)
+    (hr : gelfandRadius (b • ConeMetric.mat2CLM a₁₁ a₁₂ a₂₁ a₂₂) < 1) :
     let u₀ : Set.Icc (0 : ℝ) 1 := ⟨0, left_mem_Icc.mpr zero_le_one⟩
     let T := unitIntervalScale lam hlam0.le hlam1
     let f := unitIntervalQuadPiecewise β hβ0.le hβ1
@@ -974,9 +985,9 @@ theorem example2_2_fixedPoint {α a η p lam β a₁₁ a₁₂ a₂₁ a₂₂ 
   obtain ⟨uStar, huStar_fix, huStar_uniq, huStar_conv, huStar_zero⟩ :=
     existsUnique_fixedPt_perovTHR1_of_seqConvergent
       ConeMetric.isCone_posConePiLpTwo ConeMetric.interior_posConePiLpTwo_nonempty
-      (unitIntervalRpowDist_isConeBMetric hα0 hp1)
+      (unitIntervalRpowDist_isConeBMetric_of_le hα0 hp1 hb)
       (unitIntervalRpowDist_isComplete hα0 hp1)
-      (unitIntervalCDist_isGeneralizedCDistance hα ha hη hp)
+      (unitIntervalCDist_isGeneralizedCDistance hα ha hη hp hb)
       (fun u v x y hu hv ↦ unitIntervalCDist_seqContinuous hα0 hp1 hu hv)
       (example2_2_T_injective hlam0 hlam1)
       (example2_2_T_seqContinuous hα0 hp1 hlam0 hlam1)
@@ -993,7 +1004,7 @@ theorem example2_2_fixedPoint {α a η p lam β a₁₁ a₁₂ a₂₁ a₂₂ 
   exact ⟨hu₀_fix, huStar_uniq, huStar_conv, huStar_zero⟩
 
 /-- Concrete unconditional rational instantiation of the unit-interval $THR_1$ example with
-$\alpha = 1$, $p = 2$, $\eta = 1$, $a = 1$, $\lambda = 1/2$, $\beta = 1/4$, and
+$\alpha = 1$, $p = 2$, $b = 2$, $\eta = 1$, $a = 1$, $\lambda = 1/2$, $\beta = 1/4$, and
 $a_{11} = a_{12} = a_{21} = a_{22} = 1/8$. -/
 theorem example2_2_concrete :
     let u₀ : Set.Icc (0 : ℝ) 1 := ⟨0, left_mem_Icc.mpr zero_le_one⟩
@@ -1005,14 +1016,15 @@ theorem example2_2_concrete :
       ConeMetric.ConvergesTo ConeMetric.posConePiLpTwo (unitIntervalRpowDist 1 2)
         (fun n ↦ (f^[n]) x₀) u₀) ∧
     unitIntervalCDist 1 1 2 (T u₀) (T u₀) = 0 := by
-  have hr : gelfandRadius (((2 : ℝ) ^ ((2 : ℝ) - 1)) •
+  have hr : gelfandRadius ((2 : ℝ) •
       ConeMetric.mat2CLM (1 / 8) (1 / 8) (1 / 8) (1 / 8)) < 1 :=
     gelfandRadius_smul_mat2CLM_lt_one (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num)
-  exact example2_2_fixedPoint (α := 1) (a := 1) (η := 1) (p := 2) (lam := 1 / 2) (β := 1 / 4)
-    (a₁₁ := 1 / 8) (a₁₂ := 1 / 8) (a₂₁ := 1 / 8) (a₂₂ := 1 / 8)
+  exact example2_2_fixedPoint (α := 1) (a := 1) (η := 1) (p := 2) (b := 2) (lam := 1 / 2)
+    (β := 1 / 4) (a₁₁ := 1 / 8) (a₁₂ := 1 / 8) (a₂₁ := 1 / 8) (a₂₂ := 1 / 8)
     le_rfl zero_lt_one le_rfl one_lt_two (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hr
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) hr
 
 /-- Exact operator norm $\|A\| = 4 / 10$ for the $2 \times 2$ matrix
 $\left[\begin{smallmatrix} 2/10 & 1/10 \\ 3/10 & 1/10 \end{smallmatrix}\right]$ on
@@ -1028,20 +1040,19 @@ theorem example2_44_perovHR1 {α : ℝ} (hα : 1 ≤ α) :
     IsPerovHR1ContractionWith ConeMetric.posConePiLpTwo 2 (unitIntervalCDist 1 α 2)
       (unitIntervalQuadPiecewise (1 / 10) (by norm_num) (by norm_num))
       (ConeMetric.mat2CLM (2 / 10) (1 / 10) (3 / 10) (1 / 10)) := by
-  have hb : (2 : ℝ) ^ ((2 : ℝ) - 1) = 2 := by norm_num
   have hT : unitIntervalScale 1 zero_le_one le_rfl = id := by
     ext x
     simp
-  have hr : gelfandRadius (((2 : ℝ) ^ ((2 : ℝ) - 1)) •
+  have hr : gelfandRadius ((2 : ℝ) •
       ConeMetric.mat2CLM (2 / 10) (1 / 10) (3 / 10) (1 / 10)) < 1 :=
     gelfandRadius_smul_mat2CLM_lt_one (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num)
-  have hthr1 := example2_2_perovTHR1 (a := 1) (η := α) (p := 2) (lam := 1) (β := 1 / 10)
+  have hthr1 := example2_2_perovTHR1 (a := 1) (η := α) (p := 2) (b := 2) (lam := 1) (β := 1 / 10)
     (a₁₁ := 2 / 10) (a₁₂ := 1 / 10) (a₂₁ := 3 / 10) (a₂₂ := 1 / 10)
     zero_lt_one hα one_lt_two zero_lt_one le_rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by nlinarith) (by nlinarith) hr
-  rwa [hb, hT] at hthr1
+  rwa [hT] at hthr1
 
 /-- Fixed-point existence, uniqueness at $0$, Picard orbit convergence, and vanishing self-distance
 for the unit-interval $HR_1$ example for arbitrary $\alpha \ge 1$. -/
@@ -1054,13 +1065,13 @@ theorem example2_44_fixedPoint {α : ℝ} (hα : 1 ≤ α) :
       ConeMetric.ConvergesTo ConeMetric.posConePiLpTwo (unitIntervalRpowDist α 2)
         (fun n ↦ (f^[n]) x₀) u₀) ∧
     unitIntervalCDist 1 α 2 u₀ u₀ = 0 := by
-  have hr : gelfandRadius (((2 : ℝ) ^ ((2 : ℝ) - 1)) •
+  have hr : gelfandRadius ((2 : ℝ) •
       ConeMetric.mat2CLM (2 / 10) (1 / 10) (3 / 10) (1 / 10)) < 1 :=
     gelfandRadius_smul_mat2CLM_lt_one (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num)
-  have hfix := example2_2_fixedPoint (α := α) (a := 1) (η := α) (p := 2) (lam := 1) (β := 1 / 10)
-    (a₁₁ := 2 / 10) (a₁₂ := 1 / 10) (a₂₁ := 3 / 10) (a₂₂ := 1 / 10)
-    hα zero_lt_one hα one_lt_two zero_lt_one le_rfl (by norm_num) (by norm_num)
+  have hfix := example2_2_fixedPoint (α := α) (a := 1) (η := α) (p := 2) (b := 2) (lam := 1)
+    (β := 1 / 10) (a₁₁ := 2 / 10) (a₁₂ := 1 / 10) (a₂₁ := 3 / 10) (a₂₂ := 1 / 10)
+    hα zero_lt_one hα one_lt_two (by norm_num) zero_lt_one le_rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by nlinarith) (by nlinarith) hr
   have h0 : unitIntervalScale 1 zero_le_one le_rfl ⟨0, left_mem_Icc.mpr zero_le_one⟩ =
@@ -1068,6 +1079,36 @@ theorem example2_44_fixedPoint {α : ℝ} (hα : 1 ≤ α) :
     ext
     simp
   simpa only [h0] using hfix
+
+-- Non-vacuity witness for `existsUnique_fixedPt_perovTContraction` on `[0, 1]`.
+private example :
+    let T := unitIntervalScale (1 / 2) (by norm_num) (by norm_num)
+    let f := unitIntervalQuadPiecewise (1 / 4) (by norm_num) (by norm_num)
+    ∃ uStar : Set.Icc (0 : ℝ) 1,
+      f uStar = uStar ∧
+      (∀ y : Set.Icc (0 : ℝ) 1, f y = y → y = uStar) ∧
+      (∀ x₀ : Set.Icc (0 : ℝ) 1,
+        ConeMetric.ConvergesTo ConeMetric.posConePiLpTwo (unitIntervalRpowDist 1 2)
+          (fun n ↦ (f^[n]) x₀) uStar) ∧
+      unitIntervalCDist 1 1 2 (T uStar) (T uStar) = 0 := by
+  have hr : gelfandRadius ((2 : ℝ) •
+      ConeMetric.mat2CLM (1 / 8) (1 / 8) (1 / 8) (1 / 8)) < 1 :=
+    gelfandRadius_smul_mat2CLM_lt_one (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  exact existsUnique_fixedPt_perovTContraction
+    ConeMetric.isCone_posConePiLpTwo ConeMetric.interior_posConePiLpTwo_nonempty
+    (unitIntervalRpowDist_isConeBMetric_of_le zero_le_one one_le_two (by norm_num))
+    (unitIntervalRpowDist_isComplete zero_le_one one_le_two)
+    (unitIntervalCDist_isGeneralizedCDistance le_rfl zero_lt_one le_rfl one_lt_two (by norm_num))
+    (example2_2_T_injective (by norm_num) (by norm_num))
+    (example2_2_T_seqContinuous zero_le_one one_le_two (by norm_num) (by norm_num))
+    (ConeMetric.IsConeSequentiallyConvergent.isConeSubsequentiallyConvergent
+      (example2_2_T_seqConvergent zero_le_one one_le_two (by norm_num) (by norm_num)))
+    hr (ConeMetric.mat2CLM_mapsTo_posCone (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+    (fun x₁ x₂ ↦ example2_2_tContraction_ineq (a := 1) (η := 1) (p := 2) (lam := 1 / 2)
+      (β := 1 / 4) (a₁₁ := 1 / 8) (a₁₂ := 1 / 8) (a₂₁ := 1 / 8) (a₂₂ := 1 / 8)
+      zero_lt_one le_rfl one_lt_two (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) x₁ x₂)
 
 end UnitIntervalExamples
 

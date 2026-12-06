@@ -53,8 +53,8 @@ Corresponds to `Introduction.tex` and
 * Section 4 second example and index-1 local-to-global injection
   (`number-of-squares-2.tex:227-280`) — `ex4Word_squares`, `ex4Word_squareClasses`,
   `ex4Word_lemma2_witnesses`, `ex4Word_injection_image`.
-* Sharpness of Lemma  (`number-of-squares-2.tex:182-196`) and Theorem
-   (`Introduction.tex:43-46`, `number-of-squares-2.tex:246-249`) —
+* Sharpness of Lemma 11 (`number-of-squares-2.tex:182-196`) and Theorem 1
+  (`Introduction.tex:43-46`, `number-of-squares-2.tex:246-249`) —
   `wordSquareCount_tight_witness`.
 
 ## Formalization Notes

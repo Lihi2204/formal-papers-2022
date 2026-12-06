@@ -41,15 +41,15 @@ $G_{n,d}^{(d-1)} = \sum_{m=0}^n h_{m,d}$.
 ## Source correspondence
 
 * `main.tex` (Section 2):
-  - `\label{eq:Gnd=}`: `GPoly`, `GPoly_eval_cos`.
-  - `\label{eq:Hnd=}`: `HPoly`, `HPoly_eval_cos`,
+  - Eq. (2.2) (`main.tex` line 311): `GPoly`, `GPoly_eval_cos`.
+  - Eq. (2.5) (`main.tex` line 382): `HPoly`, `HPoly_eval_cos`,
     `GPoly_sub_eq_HPoly`.
   - `H_{n,d}^{(d-1)} = h_{n,d}` (`n ≥ 1`): `iterate_derivative_HPoly`,
     `iterate_derivative_GPoly_zero`, `iterate_derivative_GPoly`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,6 +63,7 @@ section PolynomialsGAndH
 /-- Explicit polynomial form of $G_{n,d}(u)$:
 for even $d = 2k$, $(-1)^{k-1} (1 - X^2)^{k-1} (T_{n+1}(X) + T_n(X))$;
 for odd $d = 2k+1$, $(-1)^k (1 - X^2)^k (U_n(X) + U_{n-1}(X))$. -/
+@[expose]
 def GPoly (d n : ℕ) : ℝ[X] :=
   if Even d then
     Polynomial.C ((-1 : ℝ) ^ (d / 2 - 1)) * (1 - X ^ 2) ^ (d / 2 - 1) *
@@ -84,6 +85,7 @@ theorem GPoly_def (d n : ℕ) :
 /-- Explicit polynomial form of $H_{n,d}(u)$:
 for even $d = 2k$, $0$ if $n = 0$ and $2(-1)^k (1 - X^2)^k U_{n-1}(X)$ if $n \ge 1$;
 for odd $d = 2k+1$, $2(-1)^k (1 - X^2)^k T_n(X)$. -/
+@[expose]
 def HPoly (d n : ℕ) : ℝ[X] :=
   if Even d then
     if n = 0 then 0

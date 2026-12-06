@@ -19,6 +19,7 @@ public import Papers.arxiv_2208_08394.Techniques
 public import Papers.arxiv_2208_08394.TwoLayerCubes
 
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -286,9 +287,9 @@ private theorem witness_prob_lemma_of (l : ℕ) (hl : 10 ^ 6 ≤ l) :
     rw [hneg, ← div_eq_mul_inv, div_lt_one (Real.exp_pos _)]
     exact hmt_lt
 
-/-- Non-degenerate joint-hypothesis witness for `prob_lemma` (`cubes_main.tex:805-807`), confirming
-all quantitative hypotheses are jointly satisfiable on concrete left stacks. -/
-theorem witness_prob_lemma :
+/-- Non-degenerate joint-hypothesis witness for `prob_lemma_explicit` (`cubes_main.tex:805-807`),
+confirming finite-`n` quantitative hypotheses are jointly satisfiable on concrete left stacks. -/
+theorem witness_prob_lemma_explicit :
     ∃ (m a t l : ℕ) (left : Fin m → List (Fin a)),
       0 < t ∧ 0 < l ∧ 2 * l ≤ t ∧
       (∀ j : Fin m, t ≤ (left j).length) ∧
@@ -297,5 +298,59 @@ theorem witness_prob_lemma :
       ((∑ j : Fin m, (left j).length : ℕ) : ℝ) *
         Real.exp (-2 * (l : ℝ) ^ 2 / (m : ℝ)) < 1 :=
   witness_prob_lemma_of (10 ^ 6) le_rfl
+
+/-- Non-degenerate joint-hypothesis witness for `prob_lemma` (`cubes_main.tex:805-807`): for
+every threshold `N₀`, there exists a valid Second Cubes Problem configuration on `n ≥ N₀` cubes
+satisfying all size and label-count hypotheses of `prob_lemma`. -/
+theorem witness_prob_lemma (N₀ : ℕ) :
+    ∃ (n m a : ℕ) (left : Fin m → List (Fin a)),
+      N₀ ≤ n ∧
+      ∑ j : Fin m, (left j).length = n ∧
+      (∀ j : Fin m,
+        (n : ℝ) ^ ((2 : ℝ) / 3) / 100 ≤ ((left j).length : ℝ) ∧
+        ((left j).length : ℝ) ≤ 3 * ((n : ℝ) ^ ((2 : ℝ) / 3) / 100)) ∧
+      (∀ i : Fin a,
+        ((∑ j : Fin m, (left j).count i : ℕ) : ℝ) ≤ (n : ℝ) ^ ((2 : ℝ) / 3) / 100) := by
+  let k : ℕ := N₀ + 1
+  let l : ℕ := 10 * k
+  let n : ℕ := l ^ 3
+  let m : ℕ := 1000 * k
+  let left : Fin m → List (Fin m) := fun j ↦ List.replicate (k ^ 2) j
+  have hrpow : (n : ℝ) ^ ((2 : ℝ) / 3) / 100 = ((k ^ 2 : ℕ) : ℝ) := by
+    have hnR : (n : ℝ) = ((l : ℝ) ^ 3) := by dsimp [n]; push_cast; ring
+    rw [hnR, ← Real.rpow_natCast (l : ℝ) 3, ← Real.rpow_mul (Nat.cast_nonneg l)]
+    have hexp : ((3 : ℕ) : ℝ) * ((2 : ℝ) / 3) = ((2 : ℕ) : ℝ) := by norm_num
+    rw [hexp, Real.rpow_natCast]
+    have hlR : (l : ℝ) = 10 * (k : ℝ) := by dsimp [l]; push_cast; ring
+    rw [hlR]
+    push_cast
+    ring
+  refine ⟨n, m, m, left, ?_, ?_, ?_, ?_⟩
+  · have hkl : k ≤ l := by dsimp [l]; omega
+    have hln : l ≤ n := by
+      dsimp [n]
+      exact Nat.le_self_pow (by decide : 3 ≠ 0) l
+    dsimp [k] at hkl
+    omega
+  · have hlen : ∀ j : Fin m, (left j).length = k ^ 2 := fun j ↦ by simp [left]
+    simp_rw [hlen]
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+    dsimp [m, n, l]
+    ring
+  · intro j
+    rw [hrpow]
+    have hlen : ((left j).length : ℝ) = ((k ^ 2 : ℕ) : ℝ) := by simp [left]
+    rw [hlen]
+    refine ⟨le_rfl, ?_⟩
+    have hnn : (0 : ℝ) ≤ ((k ^ 2 : ℕ) : ℝ) := Nat.cast_nonneg _
+    linarith
+  · intro i
+    rw [hrpow]
+    have hcnt : ∀ j : Fin m, (left j).count i = if j = i then k ^ 2 else 0 := fun j ↦ by
+      by_cases h : j = i
+      · subst h; simp [left]
+      · simp [left, List.count_replicate, h]
+    simp_rw [hcnt]
+    simp
 
 end Papers.arxiv_2208_08394

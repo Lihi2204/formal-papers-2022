@@ -53,6 +53,7 @@ public section
 /-! ## Section 5.1: Kernel Subspace and Subspace Lattice -/
 
 /-- The real kernel subspace `L = ker (A : ℝⁿ → ℝᵐ)` of an `m × n` integer matrix `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kerSubspace {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) :
     Submodule ℝ (EuclideanSpace ℝ (Fin n)) :=
   LinearMap.ker (Matrix.toEuclideanLin (A.map (Int.cast : ℤ → ℝ)))
@@ -89,6 +90,7 @@ theorem zVec_mem_kerSubspace_iff {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) (x
     fun h ↦ funext fun i ↦ by simp [h]⟩
 
 /-- The integer lattice `Λ = ℤⁿ ∩ ker A` of integer points in `kerSubspace A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kerLattice {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℤ) :
     Submodule ℤ (EuclideanSpace ℝ (Fin n)) :=
   stdZLattice n ⊓ (kerSubspace A).restrictScalars ℤ
@@ -537,6 +539,7 @@ theorem tsum_exp_neg_mul_norm_zVec_sq_ge_le (n : ℕ) {s k : ℝ} (_hs : 0 < s)
 /-! ## Section 5.5: Subspace-Splitting Matrix and Theorem 5.1 -/
 
 /-- The `n × n` real matrix `s I + t P_{Lᗮ}` having eigenvalue `s` on `L` and `s + t` on `Lᗮ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subspaceSplitMatrix {n : ℕ}
     (L : Submodule ℝ (EuclideanSpace ℝ (Fin n))) (s t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   s • (1 : Matrix (Fin n) (Fin n) ℝ) + t • Lᗮ.starProjectionMatrix
@@ -1070,6 +1073,7 @@ theorem tendsto_shiftedTheta_kerLattice_one_of_no_short_vec {δ : ℝ} (hδ₀ :
 
 /-- Coordinate subspace of `EuclideanSpace ℝ (Fin n)` spanned by the standard basis vectors
 indexed by `I : Finset (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordSubspace {n : ℕ} (I : Finset (Fin n)) :
     Submodule ℝ (EuclideanSpace ℝ (Fin n)) :=
   Submodule.span ℝ ((EuclideanSpace.basisFun (Fin n) ℝ) '' (I : Set (Fin n)))

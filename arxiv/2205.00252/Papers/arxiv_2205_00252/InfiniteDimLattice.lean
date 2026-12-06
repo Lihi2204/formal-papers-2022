@@ -68,34 +68,33 @@ Corresponds to `main.tex` (arXiv:2205.00252v1, Section 3, lines 684–800; Theor
 lines 805–1031 are in
 `Papers.arxiv_2205_00252.InfiniteDimPowers` and
 `Papers.arxiv_2205_00252.InfiniteDimCubeJoint`):
-- Definitions and Remark 3.2 (`\label{rem 3.2}`, lines 687–701): `IsOmegaIndependent`,
+- Definitions and Remark 3.2 (lines 687–701): `IsOmegaIndependent`,
   `not_isOmegaIndependent_zero`, `omegaIndependent_forwardWeightedShift_orbit`,
   `isOmegaIndependent_forwardWeightedShift_orbit_iff`, `AreQuadraticallyClose`,
   `IsBoundedVariationSeq`.
 - Bari's Theorem (cited at line 736):
   `isRieszBasis_of_areQuadraticallyClose_of_isOmegaIndependent`.
-- Condition, Theorem 3.5, and Theorem 3.6
-  (`\label{thm 3.6}`, lines 703–743): `IsYadavChatterjeeWeight`,
+- Condition (3.1), Theorem 3.5, and Theorem 3.6 (lines 703–743): `IsYadavChatterjeeWeight`,
   `latOp_forwardWeightedShift_of_yadavChatterjee`,
   `latOp_forwardWeightedShift_of_boundedVariation_of_yadavChatterjee`,
   `isUnicellular_forwardWeightedShift_of_yadavChatterjee`.
-- Condition and Nikolskii's Theorem (lines 745–747, 936–939):
+- Condition (3.4) and Nikolskii's Theorem (lines 745–747, 936–939):
   `IsNikolskiiWeight`, `latOp_forwardWeightedShift_of_nikolskii`,
   `isUnicellular_forwardWeightedShift_of_nikolskii`.
-- Example 3.7 (`\label{ex 3.7}`, lines 748–767): `harmonicShiftWeight`,
+- Example 3.7 (lines 748–767): `harmonicShiftWeight`,
   `harmonicShiftWeight_nikolskii_not_yadavChatterjee`.
-- Example 3.8 (`\label{ex 3.8}`, lines 769–800): `alternatingDyadicWeight`,
+- Example 3.8 (lines 769–800): `alternatingDyadicWeight`,
   `isBoundedVariationSeq_alternatingDyadicWeight`,
   `alternatingDyadicWeight_yadavChatterjee_not_nikolskii`.
 
 ## Formalization Notes
 
-In Remark 3.2 (`\label{rem 3.2}`, lines 692–694), $\omega$-independence of $\{T^k x\}_{k \ge 0}$
+In Remark 3.2 (lines 692–694), $\omega$-independence of $\{T^k x\}_{k \ge 0}$
 requires $x \neq 0$ (`not_isOmegaIndependent_zero`,
 `isOmegaIndependent_forwardWeightedShift_orbit_iff`, since for $x = 0$ the coefficients
 $\alpha_0 = 1, \alpha_{k \ge 1} = 0$ give zero partial sums). The minor arithmetic slip
 $17 + 15/16 = 272/16$ in Example 3.8 (line 796) affects only the numerical bound while leaving
-$\delta < \infty$ valid. Errata for Theorems 3.9–3.11 are documented in
+$\delta < \infty$ valid. Discrepancy notes for Theorems 3.9–3.11 are documented in
 `Papers.arxiv_2205_00252.InfiniteDimPowers` and
 `Papers.arxiv_2205_00252.InfiniteDimCubeJoint`.
 -/

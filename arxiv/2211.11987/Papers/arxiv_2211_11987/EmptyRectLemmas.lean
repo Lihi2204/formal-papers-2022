@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrè van Renssen, Yuan Sha, Yucheng Sun,
    Sampson Wong, "The Tight Spanning Ratio of the Rectangle Delaunay Triangulation",
-   arXiv:2211.11987, https://arxiv.org/abs/2211.11987. Original paper copyright (c) 2022 the
+   arXiv:2211.11987v1, https://arxiv.org/abs/2211.11987. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,15 +17,15 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# First-Inductive and NE/SE-Path Lemmas (Section 3, Lemmas 8 and 9)
+# First-Inductive and NE/SE-Path Lemmas (Section 3, Lemmas 4 and 5)
 
 This module proves the remaining two structural lemmas for a crossing sequence `S` when `R(u, v)`
 is empty and `(u, v)` is not an edge of `rectDelaunayGraph L P`:
 
-* **Lemma 8** (`\label{lem:firstInductive}`, `main.tex:238-376`):
+* **Lemma 4** (`main.tex:238-376`):
   `firstInductive_prop1`, `firstInductive_prop2a`, `firstInductive_prop2b`,
   `firstInductive_prop2c`, `firstInductive_prop2d`.
-* **Lemma 9** (`\label{lem:NEDown}`, `main.tex:380-392`, sharp repaired form using running
+* **Lemma 5** (`main.tex:380-392`, sharp repaired form using running
   coordinates `y_{h_j}` / `y_{l_j}` and terminal vertex `v` at index `k` for the low path;
   see `Witnesses.lean` and `README.md` `## Formalization Notes`): `neDown_high`, `neDown_low`.
 -/
@@ -38,9 +38,9 @@ namespace CrossingSequence
 
 variable {L : ℝ} {P : Finset Point2D} {u v : P}
 
-/-! ### Lemma 8 (`\label{lem:firstInductive}`, `main.tex:238-376`) -/
+/-! ### Lemma 4 (`main.tex:238-376`) -/
 
-/-- **Lemma 8, Property 1 (`\label{lem:firstInductive}`, `main.tex:242-243`)**: if no rectangle
+/-- **Lemma 4, Property 1 (`main.tex:242-243`)**: if no rectangle
 in `R_1, …, R_{k-1}` is inductive, then `d_t(u, v) ≤ (L + √(L² + 1)) x + y`. -/
 public theorem firstInductive_prop1 (S : CrossingSequence L P u v) (hL : 0 < L)
     (hgp : InGeneralPosition L P) (hu0 : u.1 = 0) (hvx : 0 < v.1 0) (hvy : 0 < v.1 1)
@@ -89,7 +89,7 @@ private theorem dist_start_high_le (S : CrossingSequence L P u v) (hL : 0 < L)
     exact ⟨S.dist_le_of_hasPotential_sideE hL hvy hi1 (by omega) hpot (Or.inl rfl) hE,
       by linarith only [hy, hvy]⟩
 
-/-- **Lemma 8, Property 2a (`\label{lem:firstInductive}`, `main.tex:246-247`)**: `R_j` is the
+/-- **Lemma 4, Property 2a (`main.tex:246-247`)**: `R_j` is the
 first inductive rectangle, `h_j` is its inductive point, and `L = A` (`1 ≤ A`). -/
 public theorem firstInductive_prop2a {A : ℝ} (hA : 1 ≤ A)
     (S : CrossingSequence A P u v) (hgp : InGeneralPosition A P)
@@ -151,7 +151,7 @@ public theorem firstInductive_prop2a {A : ℝ} (hA : 1 ≤ A)
   nlinarith only [htri1, htri2, hedge, hd_ui, hd_il, hd_edge, hg_slope, hx_il, hy_li,
     hxlj_pos, hsqrt_ge, hApos, hvy]
 
-/-- **Lemma 8, Property 2b (`\label{lem:firstInductive}`, `main.tex:248-249`)**: `R_j` is the
+/-- **Lemma 4, Property 2b (`main.tex:248-249`)**: `R_j` is the
 first inductive rectangle, `h_j` is its inductive point, and `L = 1 / A` (`1 ≤ A`). -/
 public theorem firstInductive_prop2b {A : ℝ} (hA : 1 ≤ A)
     (S : CrossingSequence (1 / A) P u v) (hgp : InGeneralPosition (1 / A) P)
@@ -220,7 +220,7 @@ public theorem firstInductive_prop2b {A : ℝ} (hA : 1 ≤ A)
   nlinarith only [htri1, htri2, hedge, hd_ui, hd_il, hd_edge, hg_slope, hx_il, hy_il,
     hy_li, hxli_nonneg, hxlj_nonneg, hsqrt_ge, hinv_le, hA, hApos, hvy]
 
-/-- **Lemma 8, Property 2c (`\label{lem:firstInductive}`, `main.tex:250-251`)**: `R_j` is the
+/-- **Lemma 4, Property 2c (`main.tex:250-251`)**: `R_j` is the
 first inductive rectangle, `l_j` is its inductive point, and `L = A` (`1 ≤ A`). -/
 public theorem firstInductive_prop2c {A : ℝ} (hA : 1 ≤ A)
     (S : CrossingSequence A P u v) (hgp : InGeneralPosition A P)
@@ -276,7 +276,7 @@ public theorem firstInductive_prop2c {A : ℝ} (hA : 1 ≤ A)
   nlinarith only [htri1, htri2, hedge, hd_ui, hd_ih, hd_edge, hg_slope, hx_ih, hy_hi,
     hxhj_nonneg, hsqrt_ge, hApos]
 
-/-- **Lemma 8, Property 2d (`\label{lem:firstInductive}`, `main.tex:252-253`)**: `R_j` is the
+/-- **Lemma 4, Property 2d (`main.tex:252-253`)**: `R_j` is the
 first inductive rectangle, `l_j` is its inductive point, and `L = 1 / A` (`1 ≤ A`). -/
 public theorem firstInductive_prop2d {A : ℝ} (hA : 1 ≤ A)
     (S : CrossingSequence (1 / A) P u v) (hgp : InGeneralPosition (1 / A) P)
@@ -339,10 +339,10 @@ public theorem firstInductive_prop2d {A : ℝ} (hA : 1 ≤ A)
   nlinarith only [htri1, htri2, hedge, hd_ui, hd_ih, hd_edge, hg_slope, hx_ih, hy_ih,
     hy_hi, hxhi_nonneg, hxhj_nonneg, hsqrt_ge, hinv_le, hA, hApos]
 
-/-! ### Lemma 9 (`\label{lem:NEDown}`, `main.tex:380-392`, Sharp Repaired Form) -/
+/-! ### Lemma 5 (`main.tex:380-392`, Sharp Repaired Form) -/
 
 /-- Terminal-aware low sequence vertex (`lowVert S m = S.l m` for `m < S.k`, `v` for `m = S.k`).
-Required for Lemma 9 bullet 2 (`main.tex:385`); see `README.md` `## Formalization Notes`. -/
+Required for Lemma 5 bullet 2 (`main.tex:385`); see `README.md` `## Formalization Notes`. -/
 @[expose] public def lowVert (S : CrossingSequence L P u v) (m : ℕ) : P :=
   if m = S.k then v else S.l m
 
@@ -536,7 +536,7 @@ private theorem step_isSEEdge_of_cond (S : CrossingSequence L P u v) (hL : 0 < L
       (hgp.distinct_y w.2 lm_pt.2 (Subtype.coe_ne_coe.mpr hne))
   · exfalso; linarith only [wN.2.2, hhB.1.2.2.2, hw_y_lt]
 
-/-- **Lemma 9, bullet 1 (`\label{lem:NEDown}`, `main.tex:380-384`, sharp repaired form)**:
+/-- **Lemma 5, bullet 1 (`main.tex:380-384`, sharp repaired form)**:
 if `0 < L * (x - x_{h_i}) < y_{h_i} - y`, then there exists a smallest index `j > i` (`j ≤ k`)
 satisfying `0 ≤ y_{h_j} - y ≤ L * (x - x_{h_j})`, every non-degenerate step `(h_m, h_{m+1})`
 (`i ≤ m < j`) is an NE edge in `R_{m+1}`, `x_{h_i} ≤ x_{h_j}`, `y_{h_j} ≤ y_{h_i}`, and
@@ -611,7 +611,7 @@ public theorem neDown_high (S : CrossingSequence L P u v) (hL : 0 < L)
   have ht := htele j hj.1.le le_rfl
   exact ⟨j, hj.1, hj.2.1, hy_nonneg, hj.2.2, hmin, hNE, ht.1, ht.2.1, ht.2.2⟩
 
-/-- **Lemma 9, bullet 2 (`\label{lem:NEDown}`, `main.tex:380-386`, sharp repaired form)**:
+/-- **Lemma 5, bullet 2 (`main.tex:380-386`, sharp repaired form)**:
 if `0 < L * (x - x_{l_i}) < y - y_{l_i}`, then along `lowVert S` (ending at `v` at index `k`)
 there exists a smallest index `j > i` (`j ≤ k`) satisfying
 `0 ≤ y - y_{lowVert j} ≤ L * (x - x_{lowVert j})`, every non-degenerate step

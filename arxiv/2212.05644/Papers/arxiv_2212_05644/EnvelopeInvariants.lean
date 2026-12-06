@@ -66,7 +66,7 @@ Covers `fput_csf_arXiv.tex`, Section 4.1 (`lines 364–405`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05644
 
@@ -80,11 +80,11 @@ noncomputable def invI1 (e : EnvelopeCoeffs) (q₁ q₂ : ℂ) : ℝ :=
 
 /-- Definitional formula for `invI1`. -/
 theorem invI1_def (e : EnvelopeCoeffs) :
-    invI1 e = fun q₁ q₂ ↦ e.Btilde * ‖q₁‖ ^ 2 + e.Atilde * ‖q₂‖ ^ 2 := rfl
+    invI1 e = fun q₁ q₂ ↦ e.Btilde * ‖q₁‖ ^ 2 + e.Atilde * ‖q₂‖ ^ 2 := by rfl
 
 /-- Pointwise evaluation formula for `invI1`. -/
 @[simp, grind =] theorem invI1_apply (e : EnvelopeCoeffs) (q₁ q₂ : ℂ) :
-    invI1 e q₁ q₂ = e.Btilde * ‖q₁‖ ^ 2 + e.Atilde * ‖q₂‖ ^ 2 := rfl
+    invI1 e q₁ q₂ = e.Btilde * ‖q₁‖ ^ 2 + e.Atilde * ‖q₂‖ ^ 2 := by rfl
 
 /-- Second exact conserved quantity `‖q₁‖^2 + 2 * Atilde * Re((conj q₁)^2 * q₂)` of the
 envelope ODE. -/
@@ -93,11 +93,11 @@ noncomputable def invI2 (e : EnvelopeCoeffs) (q₁ q₂ : ℂ) : ℝ :=
 
 /-- Definitional formula for `invI2`. -/
 theorem invI2_def (e : EnvelopeCoeffs) :
-    invI2 e = fun q₁ q₂ ↦ ‖q₁‖ ^ 2 + 2 * e.Atilde * (star q₁ ^ 2 * q₂).re := rfl
+    invI2 e = fun q₁ q₂ ↦ ‖q₁‖ ^ 2 + 2 * e.Atilde * (star q₁ ^ 2 * q₂).re := by rfl
 
 /-- Pointwise evaluation formula for `invI2`. -/
 @[simp, grind =] theorem invI2_apply (e : EnvelopeCoeffs) (q₁ q₂ : ℂ) :
-    invI2 e q₁ q₂ = ‖q₁‖ ^ 2 + 2 * e.Atilde * (star q₁ ^ 2 * q₂).re := rfl
+    invI2 e q₁ q₂ = ‖q₁‖ ^ 2 + 2 * e.Atilde * (star q₁ ^ 2 * q₂).re := by rfl
 
 /-- Third exact conserved quantity `‖q₂‖^2 - 2 * Btilde * Re((conj q₁)^2 * q₂)` of the
 envelope ODE. -/
@@ -106,11 +106,11 @@ noncomputable def invI3 (e : EnvelopeCoeffs) (q₁ q₂ : ℂ) : ℝ :=
 
 /-- Definitional formula for `invI3`. -/
 theorem invI3_def (e : EnvelopeCoeffs) :
-    invI3 e = fun q₁ q₂ ↦ ‖q₂‖ ^ 2 - 2 * e.Btilde * (star q₁ ^ 2 * q₂).re := rfl
+    invI3 e = fun q₁ q₂ ↦ ‖q₂‖ ^ 2 - 2 * e.Btilde * (star q₁ ^ 2 * q₂).re := by rfl
 
 /-- Pointwise evaluation formula for `invI3`. -/
 @[simp, grind =] theorem invI3_apply (e : EnvelopeCoeffs) (q₁ q₂ : ℂ) :
-    invI3 e q₁ q₂ = ‖q₂‖ ^ 2 - 2 * e.Btilde * (star q₁ ^ 2 * q₂).re := rfl
+    invI3 e q₁ q₂ = ‖q₂‖ ^ 2 - 2 * e.Btilde * (star q₁ ^ 2 * q₂).re := by rfl
 
 private lemma hasDerivAt_complex_re {f : ℝ → ℂ} {f' : ℂ} {t : ℝ} (hf : HasDerivAt f f' t) :
     HasDerivAt (fun s ↦ (f s).re) f'.re t := by
@@ -279,43 +279,52 @@ private lemma hasDerivAt_invI3_zero {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → �
 /-- Exact conservation of `invI1` along any local solution `IsEnvelopeSolOn`. -/
 theorem invI1_eq_on {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ} {T : ℝ}
     (hsol : IsEnvelopeSolOn e q₁ q₂ T) :
-    ∀ t ∈ Ico 0 T, invI1 e (q₁ t) (q₂ t) = invI1 e (q₁ 0) (q₂ 0) :=
-  eq_initial_on_Ico_of_deriv_zero ((continuousOn_const.mul (hsol.1.norm.pow 2)).add
+    ∀ t ∈ Ico 0 T, invI1 e (q₁ t) (q₂ t) = invI1 e (q₁ 0) (q₂ 0) := by
+  rw [isEnvelopeSolOn_iff] at hsol
+  exact eq_initial_on_Ico_of_deriv_zero ((continuousOn_const.mul (hsol.1.norm.pow 2)).add
       (continuousOn_const.mul (hsol.2.1.norm.pow 2)))
     fun t ht ↦ hasDerivAt_invI1_zero (hsol.2.2 t ht).1 (hsol.2.2 t ht).2
 
 /-- Exact conservation of `invI2` along any local solution `IsEnvelopeSolOn`. -/
 theorem invI2_eq_on {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ} {T : ℝ}
     (hsol : IsEnvelopeSolOn e q₁ q₂ T) :
-    ∀ t ∈ Ico 0 T, invI2 e (q₁ t) (q₂ t) = invI2 e (q₁ 0) (q₂ 0) :=
-  eq_initial_on_Ico_of_deriv_zero
+    ∀ t ∈ Ico 0 T, invI2 e (q₁ t) (q₂ t) = invI2 e (q₁ 0) (q₂ 0) := by
+  rw [isEnvelopeSolOn_iff] at hsol
+  exact eq_initial_on_Ico_of_deriv_zero
     ((hsol.1.norm.pow 2).add (continuousOn_const.mul (continuousOn_cubicTerm_re hsol.1 hsol.2.1)))
     fun t ht ↦ hasDerivAt_invI2_zero (hsol.2.2 t ht).1 (hsol.2.2 t ht).2
 
 /-- Exact conservation of `invI3` along any local solution `IsEnvelopeSolOn`. -/
 theorem invI3_eq_on {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ} {T : ℝ}
     (hsol : IsEnvelopeSolOn e q₁ q₂ T) :
-    ∀ t ∈ Ico 0 T, invI3 e (q₁ t) (q₂ t) = invI3 e (q₁ 0) (q₂ 0) :=
-  eq_initial_on_Ico_of_deriv_zero ((hsol.2.1.norm.pow 2).sub
+    ∀ t ∈ Ico 0 T, invI3 e (q₁ t) (q₂ t) = invI3 e (q₁ 0) (q₂ 0) := by
+  rw [isEnvelopeSolOn_iff] at hsol
+  exact eq_initial_on_Ico_of_deriv_zero ((hsol.2.1.norm.pow 2).sub
       (continuousOn_const.mul (continuousOn_cubicTerm_re hsol.1 hsol.2.1)))
     fun t ht ↦ hasDerivAt_invI3_zero (hsol.2.2 t ht).1 (hsol.2.2 t ht).2
 
 /-- Exact global conservation of `invI1` along any global solution `IsEnvelopeSol`. -/
 theorem invI1_eq {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ} (hsol : IsEnvelopeSol e q₁ q₂) (t : ℝ) :
-    invI1 e (q₁ t) (q₂ t) = invI1 e (q₁ 0) (q₂ 0) :=
-  is_const_of_deriv_eq_zero (fun s ↦ (hasDerivAt_invI1_zero (hsol s).1 (hsol s).2).differentiableAt)
+    invI1 e (q₁ t) (q₂ t) = invI1 e (q₁ 0) (q₂ 0) := by
+  rw [isEnvelopeSol_iff] at hsol
+  exact is_const_of_deriv_eq_zero
+    (fun s ↦ (hasDerivAt_invI1_zero (hsol s).1 (hsol s).2).differentiableAt)
     (fun s ↦ (hasDerivAt_invI1_zero (hsol s).1 (hsol s).2).deriv) t 0
 
 /-- Exact global conservation of `invI2` along any global solution `IsEnvelopeSol`. -/
 theorem invI2_eq {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ} (hsol : IsEnvelopeSol e q₁ q₂) (t : ℝ) :
-    invI2 e (q₁ t) (q₂ t) = invI2 e (q₁ 0) (q₂ 0) :=
-  is_const_of_deriv_eq_zero (fun s ↦ (hasDerivAt_invI2_zero (hsol s).1 (hsol s).2).differentiableAt)
+    invI2 e (q₁ t) (q₂ t) = invI2 e (q₁ 0) (q₂ 0) := by
+  rw [isEnvelopeSol_iff] at hsol
+  exact is_const_of_deriv_eq_zero
+    (fun s ↦ (hasDerivAt_invI2_zero (hsol s).1 (hsol s).2).differentiableAt)
     (fun s ↦ (hasDerivAt_invI2_zero (hsol s).1 (hsol s).2).deriv) t 0
 
 /-- Exact global conservation of `invI3` along any global solution `IsEnvelopeSol`. -/
 theorem invI3_eq {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ} (hsol : IsEnvelopeSol e q₁ q₂) (t : ℝ) :
-    invI3 e (q₁ t) (q₂ t) = invI3 e (q₁ 0) (q₂ 0) :=
-  is_const_of_deriv_eq_zero (fun s ↦ (hasDerivAt_invI3_zero (hsol s).1 (hsol s).2).differentiableAt)
+    invI3 e (q₁ t) (q₂ t) = invI3 e (q₁ 0) (q₂ 0) := by
+  rw [isEnvelopeSol_iff] at hsol
+  exact is_const_of_deriv_eq_zero
+    (fun s ↦ (hasDerivAt_invI3_zero (hsol s).1 (hsol s).2).differentiableAt)
     (fun s ↦ (hasDerivAt_invI3_zero (hsol s).1 (hsol s).2).deriv) t 0
 
 /-! ### 2. Energy Localization, Uniform Bounds, and Exact Witnesses -/
@@ -348,7 +357,8 @@ theorem localization_global {A : ℝ} {q₁ q₂ : ℝ → ℂ}
     have hexp : HasDerivAt (fun x : ℝ ↦ Complex.exp (Complex.I * x))
         (Complex.I * Complex.exp (Complex.I * s)) s := by
       simpa using (hasDerivAt_exp_I_mul (Ω := 1) (t := s))
-    have hprod := (hsol s).1.mul hexp
+    have hsol' := (isEnvelopeSol_iff ⟨A, 0⟩ q₁ q₂).mp hsol
+    have hprod := (hsol' s).1.mul hexp
     have hq1' : (envelopeRHS ⟨A, 0⟩ (q₁ s) (q₂ s)).1 = -Complex.I * q₁ s := by
       simp [envelopeRHS_apply, hq2_zero s]
     rw [hq1'] at hprod
@@ -392,6 +402,7 @@ theorem norm_sq_le_of_mul_pos {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ}
 /-- Active witness of exact energy localization when `Btilde = 0`. -/
 theorem isEnvelopeSol_localized_witness (A : ℝ) (q₁₀ : ℂ) :
     IsEnvelopeSol ⟨A, 0⟩ (fun T ↦ q₁₀ * Complex.exp (-Complex.I * T)) (fun _ ↦ 0) := by
+  rw [isEnvelopeSol_iff]
   intro T
   refine ⟨?_, by simpa [envelopeRHS_apply] using hasDerivAt_const T (0 : ℂ)⟩
   have hlin : HasDerivAt (fun s : ℝ ↦ -(Complex.I * (s : ℂ))) (-Complex.I) T := by
@@ -405,6 +416,7 @@ theorem isEnvelopeSol_localized_witness (A : ℝ) (q₁₀ : ℂ) :
 theorem isEnvelopeSol_rotatingWave_witness :
     IsEnvelopeSol ⟨1, 1⟩ (fun T ↦ (Real.sqrt 3 : ℂ) * Complex.exp (-2 * Complex.I * T))
       (fun T ↦ Complex.exp (-4 * Complex.I * T)) := by
+  rw [isEnvelopeSol_iff]
   intro T
   refine ⟨?_, ?_⟩
   · have hlin : HasDerivAt (fun s : ℝ ↦ -2 * Complex.I * (s : ℂ)) (-2 * Complex.I) T := by

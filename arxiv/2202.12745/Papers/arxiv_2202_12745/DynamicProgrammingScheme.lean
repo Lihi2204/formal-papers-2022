@@ -11,9 +11,14 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import PaperLib.Probability.StochasticCalculus.ItoFormula.ItoProcess.Basic
+public import PaperLib.Probability.StochasticCalculus.MultidimItoFormula.EuclideanTaylor
 public import Papers.arxiv_2202_12745.DensityExpansion
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
+import PaperLib.Probability.StochasticCalculus.ItoFormula.ItoProcess
+import PaperLib.Probability.StochasticCalculus.MultidimItoFormula.EuclideanDiffusionIto
+import TauCeti.Analysis.Calculus.Gradient
 
 /-!
 # Delta Family Dynamic Programming Scheme
@@ -24,25 +29,29 @@ stochastic optimal control problems.
 
 ## Main declarations
 
-- `Papers.«arxiv-2202.12745».projCoeff` and
-  `Papers.«arxiv-2202.12745».dynkin_expectation_expansion`: Basis projection coefficients and the
-  Dynkin infinitesimal generator expansion of one-step conditional expectations.
-- `Papers.«arxiv-2202.12745».firstOrder_timeStep_error_bound` and
-  `Papers.«arxiv-2202.12745».firstOrder_truncatedSeries_error_bound`: Local $O(h^2)$ time-stepping
+- `Papers.arxiv_2202_12745.projCoeff`, `Papers.arxiv_2202_12745.dynkin_expectation_expansion`,
+  `Papers.arxiv_2202_12745.itoProcess_dynkin_formula`, and
+  `Papers.arxiv_2202_12745.itoProcess_dynkin_expectation_expansion`: Basis projection coefficients
+  and both the abstract Dynkin expectation expansion and its derivation directly from a
+  1D continuous Brownian Itô process (`ProbabilityTheory.IsItoProcess`) via the $C^2$ Itô formula
+  (`itoProcess_dynkin_formula`, with multi-dimensional Euclidean diffusion counterparts
+  `multiItoProcess_dynkin_formula` and `multiItoProcess_dynkin_expectation_expansion`).
+- `Papers.arxiv_2202_12745.firstOrder_timeStep_error_bound` and
+  `Papers.arxiv_2202_12745.firstOrder_truncatedSeries_error_bound`: Local $O(h^2)$ time-stepping
   approximation error bounds replacing time-integrated generator expectations with endpoint
   generator evaluations.
-- `Papers.«arxiv-2202.12745».timeGridStep`, `Papers.«arxiv-2202.12745».timeGridPoint`,
-  `Papers.«arxiv-2202.12745».oneDimGalerkinStep`,
-  `Papers.«arxiv-2202.12745».oneDimTerminalCoeffs`,
-  `Papers.«arxiv-2202.12745».oneDimBackwardCoeffs`, and
-  `Papers.«arxiv-2202.12745».oneDimApproxValue`: One-dimensional delta family backward recursion
+- `Papers.arxiv_2202_12745.timeGridStep`, `Papers.arxiv_2202_12745.timeGridPoint`,
+  `Papers.arxiv_2202_12745.oneDimGalerkinStep`,
+  `Papers.arxiv_2202_12745.oneDimTerminalCoeffs`,
+  `Papers.arxiv_2202_12745.oneDimBackwardCoeffs`, and
+  `Papers.arxiv_2202_12745.oneDimApproxValue`: One-dimensional delta family backward recursion
   (Algorithm 1), together with $L^2(\mu)$-orthonormal coefficient recovery
   (`oneDimApproxValue_orthonormal_coeff`) and finite-rank Parseval identity
   (`oneDimApproxValue_l2_parseval`).
-- `Papers.«arxiv-2202.12745».MultiIndex`, `Papers.«arxiv-2202.12745».multiDimGalerkinStep`,
-  `Papers.«arxiv-2202.12745».multiDimTerminalCoeffs`,
-  `Papers.«arxiv-2202.12745».multiDimBackwardCoeffs`, and
-  `Papers.«arxiv-2202.12745».multiDimApproxValue`: Multi-dimensional tensor-product delta family
+- `Papers.arxiv_2202_12745.MultiIndex`, `Papers.arxiv_2202_12745.multiDimGalerkinStep`,
+  `Papers.arxiv_2202_12745.multiDimTerminalCoeffs`,
+  `Papers.arxiv_2202_12745.multiDimBackwardCoeffs`, and
+  `Papers.arxiv_2202_12745.multiDimApproxValue`: Multi-dimensional tensor-product delta family
   backward recursion (Algorithm 2), with product-measure orthonormal coefficient recovery
   (`multiDimApproxValue_orthonormal_coeff`) and Parseval identity
   (`multiDimApproxValue_l2_parseval`).
@@ -114,6 +123,384 @@ theorem multi_dynkin_expectation_expansion {Ω : Type*} [MeasurableSpace Ω] (�
         projCoeff (Measure.pi μ) V (tensorBasisFun g k) *
           (tensorBasisFun g k x + ∫ u in t..(t + h), genExpectation k u) :=
   dynkin_expectation_expansion ℙ (Measure.pi μ) X_next hb hV hf x t h genExpectation hdynkin
+
+open ProbabilityTheory TauCeti TauCeti.Probability
+open scoped Gradient NNReal
+
+private lemma map_coe_nnvolume_Ioc (u v : ℝ≥0) :
+    (TauCeti.nnvolume.restrict (Set.Ioc u v)).map (fun s : ℝ≥0 ↦ (s : ℝ)) =
+      volume.restrict (Set.Ioc (u : ℝ) v) := by
+  have hpre : ((fun s : ℝ≥0 ↦ (s : ℝ)) ⁻¹' Set.Ioc (u : ℝ) v) = Set.Ioc u v := by
+    ext s
+    simp only [Set.mem_preimage, Set.mem_Ioc, NNReal.coe_lt_coe, NNReal.coe_le_coe]
+  rw [← hpre, ← Measure.restrict_map NNReal.continuous_coe.measurable measurableSet_Ioc,
+    TauCeti.map_coe_nnvolume,
+    Measure.restrict_restrict_of_subset fun _ (hx : _ ∈ Set.Ioc (u : ℝ) v) ↦
+      le_trans u.coe_nonneg hx.1.le]
+
+private lemma integral_nnvolume_Ioc_eq_intervalIntegral {t h : ℝ≥0} (f : ℝ≥0 → ℝ) :
+    ∫ s in Set.Ioc t (t + h), f s ∂TauCeti.nnvolume =
+      ∫ u in (t : ℝ)..((t : ℝ) + (h : ℝ)), f u.toNNReal := by
+  have hmap := NNReal.isClosedEmbedding_coe.measurableEmbedding.integral_map
+    (μ := TauCeti.nnvolume.restrict (Set.Ioc t (t + h))) (g := fun x : ℝ ↦ f x.toNNReal)
+  rw [map_coe_nnvolume_Ioc] at hmap
+  have hcoe : ((t + h : ℝ≥0) : ℝ) = (t : ℝ) + (h : ℝ) := NNReal.coe_add t h
+  have hle : (t : ℝ) ≤ (t : ℝ) + (h : ℝ) := le_add_of_nonneg_right h.coe_nonneg
+  rw [intervalIntegral.integral_of_le hle, ← hcoe, hmap]
+  exact integral_congr_ae (Filter.Eventually.of_forall fun s ↦ by simp [Real.toNNReal_coe])
+
+/-- **One-dimensional Dynkin formula derived from a continuous Brownian Itô process**:
+given `hX : IsItoProcess ℱ W P X μ σ` with `X t = x` `P`-almost surely, and any `C²` test function
+`g : ℝ → ℝ` whose martingale integrand `g'(X) σ` is `BrownianIntegrable` and whose generator drift
+`Lg(s, ω) = g'(X_s) μ_s + ½ g''(X_s) σ_s²` is product-integrable on `(t, t + h] × Ω`, Itô's
+formula (`IsItoProcess.comp_contDiff`), martingale zero-expectation, and Fubini's theorem imply
+`𝔼[g(X_{t+h})] = g(x) + ∫_t^{t+h} 𝔼[Lg(X_u)] du`. -/
+theorem itoProcess_dynkin_formula {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P]
+    {X μ σ : ℝ≥0 → Ω → ℝ} (hX : IsItoProcess ℱ W P X μ σ)
+    {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g) (x : ℝ) (t h : ℝ≥0)
+    (hXt : (fun ω ↦ X t ω) =ᵐ[P] fun _ ↦ x)
+    (hdiff : BrownianIntegrable ℱ P (fun s ω ↦ deriv g (X s ω) * σ s ω))
+    (hLg : Integrable (Function.uncurry fun s ω ↦
+      deriv g (X s ω) * μ s ω + (1 / 2) * deriv (deriv g) (X s ω) * (σ s ω) ^ 2)
+      ((TauCeti.nnvolume.restrict (Set.Ioc t (t + h))).prod P)) :
+    ∫ ω, g (X (t + h) ω) ∂P =
+      g x + ∫ u in (t : ℝ)..((t : ℝ) + (h : ℝ)),
+        (∫ ω, deriv g (X u.toNNReal ω) * μ u.toNNReal ω +
+          (1 / 2) * deriv (deriv g) (X u.toNNReal ω) * (σ u.toNNReal ω) ^ 2 ∂P) := by
+  let Lg : ℝ≥0 → Ω → ℝ := fun s ω ↦
+    deriv g (X s ω) * μ s ω + (1 / 2) * deriv (deriv g) (X s ω) * (σ s ω) ^ 2
+  let H : ℝ≥0 → Ω → ℝ := fun s ω ↦ deriv g (X s ω) * σ s ω
+  have hG := hX.comp_contDiff hg
+  have hloc_eq := hX.isFilteredPreBrownian.localItoIntegral_eq_itoIntegral_indist
+    hX.ae_continuous_W hdiff
+  have hae : (fun ω ↦ g (X (t + h) ω)) =ᵐ[P] fun ω ↦
+      g x + (∫ s in Set.Ioc t (t + h), Lg s ω ∂TauCeti.nnvolume) +
+        (hX.isFilteredPreBrownian.itoIntegral H (t + h) ω -
+          hX.isFilteredPreBrownian.itoIntegral H t ω) := by
+    filter_upwards [hG.eq_indist, hG.ae_integrableOn_drift, hloc_eq, hXt] with ω hω hdω hlω hxt
+    have h1 := hω (t + h)
+    have h2 := hω t
+    have hint_all : IntegrableOn (fun s ↦ Lg s ω) (Set.Ioc 0 (t + h)) TauCeti.nnvolume :=
+      hdω (t + h)
+    have hint1 : IntegrableOn (fun s ↦ Lg s ω) (Set.Ioc 0 t) TauCeti.nnvolume :=
+      hint_all.mono_set (Set.Ioc_subset_Ioc_right le_self_add)
+    have hint2 : IntegrableOn (fun s ↦ Lg s ω) (Set.Ioc t (t + h)) TauCeti.nnvolume :=
+      hint_all.mono_set (Set.Ioc_subset_Ioc_left (zero_le : (0 : ℝ≥0) ≤ t))
+    have hsplit :
+        ∫ s in Set.Ioc 0 (t + h), Lg s ω ∂TauCeti.nnvolume =
+          (∫ s in Set.Ioc 0 t, Lg s ω ∂TauCeti.nnvolume) +
+            ∫ s in Set.Ioc t (t + h), Lg s ω ∂TauCeti.nnvolume := by
+      rw [← Set.Ioc_union_Ioc_eq_Ioc (zero_le : (0 : ℝ≥0) ≤ t) le_self_add]
+      exact setIntegral_union (Set.disjoint_left.mpr fun _ h1 h2 ↦ h2.1.not_ge h1.2)
+        measurableSet_Ioc hint1 hint2
+    have hm1 := hlω (t + h)
+    have hm2 := hlω t
+    have hgx : g (X t ω) = g x := congrArg g hxt
+    change g (X (t + h) ω) =
+      g x + (∫ s in Set.Ioc t (t + h), Lg s ω ∂TauCeti.nnvolume) +
+        (hX.isFilteredPreBrownian.itoIntegral H (t + h) ω -
+          hX.isFilteredPreBrownian.itoIntegral H t ω)
+    linarith [h1, h2, hsplit, hm1, hm2, hgx]
+  have hint_const : Integrable (fun _ : Ω ↦ g x) P := integrable_const (g x)
+  have hint_drift : Integrable (fun ω ↦ ∫ s in Set.Ioc t (t + h), Lg s ω ∂TauCeti.nnvolume) P :=
+    hLg.integral_prod_right
+  have hint_lhs : Integrable (fun ω ↦ g x + ∫ s in Set.Ioc t (t + h), Lg s ω ∂TauCeti.nnvolume) P :=
+    hint_const.add hint_drift
+  have hint_m1 : Integrable (hX.isFilteredPreBrownian.itoIntegral H (t + h)) P :=
+    (hX.isFilteredPreBrownian.memLp_itoIntegral hX.ae_continuous_W hdiff (t + h)).integrable
+      one_le_two
+  have hint_m2 : Integrable (hX.isFilteredPreBrownian.itoIntegral H t) P :=
+    (hX.isFilteredPreBrownian.memLp_itoIntegral hX.ae_continuous_W hdiff t).integrable one_le_two
+  have hint_m : Integrable (fun ω ↦
+      hX.isFilteredPreBrownian.itoIntegral H (t + h) ω -
+        hX.isFilteredPreBrownian.itoIntegral H t ω) P :=
+    hint_m1.sub hint_m2
+  have hzero : (∫ ω, (hX.isFilteredPreBrownian.itoIntegral H (t + h) ω -
+      hX.isFilteredPreBrownian.itoIntegral H t ω) ∂P) = 0 := by
+    rw [integral_sub hint_m1 hint_m2,
+      hX.isFilteredPreBrownian.integral_itoIntegral_eq_zero hX.ae_continuous_W hdiff (t + h),
+      hX.isFilteredPreBrownian.integral_itoIntegral_eq_zero hX.ae_continuous_W hdiff t, sub_self]
+  rw [integral_congr_ae hae,
+    integral_add (f := fun ω ↦ g x + ∫ s in Set.Ioc t (t + h), Lg s ω ∂TauCeti.nnvolume)
+      (g := fun ω ↦ hX.isFilteredPreBrownian.itoIntegral H (t + h) ω -
+        hX.isFilteredPreBrownian.itoIntegral H t ω) hint_lhs hint_m,
+    hzero, add_zero,
+    integral_add (f := fun _ : Ω ↦ g x)
+      (g := fun ω ↦ ∫ s in Set.Ioc t (t + h), Lg s ω ∂TauCeti.nnvolume) hint_const hint_drift,
+    integral_const, smul_eq_mul]
+  simp only [measureReal_def, measure_univ, ENNReal.toReal_one, one_mul]
+  have hfub :
+      ∫ ω, (∫ s in Set.Ioc t (t + h), Lg s ω ∂TauCeti.nnvolume) ∂P =
+        ∫ s in Set.Ioc t (t + h), (∫ ω, Lg s ω ∂P) ∂TauCeti.nnvolume :=
+    (MeasureTheory.integral_integral_swap hLg).symm
+  rw [hfub, integral_nnvolume_Ioc_eq_intervalIntegral]
+
+/-- **One-dimensional Dynkin expectation expansion derived directly from an SDE**:
+discharges the `hdynkin` hypothesis of `dynkin_expectation_expansion` via
+`itoProcess_dynkin_formula` for any continuous Brownian Itô process `IsItoProcess` and `C²`
+basis `{g k}`. -/
+theorem itoProcess_dynkin_expectation_expansion {Ω ι : Type*} [MeasurableSpace Ω]
+    {ℱ : Filtration ℝ≥0 (inferInstance : MeasurableSpace Ω)}
+    {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P]
+    (ν : Measure ℝ) {X μ σ : ℝ≥0 → Ω → ℝ} (hX : IsItoProcess ℱ W P X μ σ)
+    {g : ι → ℝ → ℝ} (hg : ∀ k : ι, ContDiff ℝ 2 (g k))
+    {b : HilbertBasis ι ℝ (Lp ℝ 2 ν)} (hb : IsL2Basis ν g b)
+    (x : ℝ) (t h : ℝ≥0) [HasPDF (X (t + h)) P ν]
+    {V : ℝ → ℝ} (hV : MemLp V 2 ν)
+    (hf : MemLp (fun y ↦ (pdf (X (t + h)) P ν y).toReal) 2 ν)
+    (hXt : (fun ω ↦ X t ω) =ᵐ[P] fun _ ↦ x)
+    (hdiff : ∀ k : ι, BrownianIntegrable ℱ P (fun s ω ↦ deriv (g k) (X s ω) * σ s ω))
+    (hLg : ∀ k : ι, Integrable (Function.uncurry fun s ω ↦
+      deriv (g k) (X s ω) * μ s ω +
+        (1 / 2) * deriv (deriv (g k)) (X s ω) * (σ s ω) ^ 2)
+      ((TauCeti.nnvolume.restrict (Set.Ioc t (t + h))).prod P)) :
+    ∫ ω, V (X (t + h) ω) ∂P =
+      ∑' k, projCoeff ν V (g k) * (g k x + ∫ u in (t : ℝ)..((t : ℝ) + (h : ℝ)),
+        (∫ ω, deriv (g k) (X u.toNNReal ω) * μ u.toNNReal ω +
+          (1 / 2) * deriv (deriv (g k)) (X u.toNNReal ω) * (σ u.toNNReal ω) ^ 2 ∂P)) :=
+  dynkin_expectation_expansion P ν (X (t + h)) hb hV hf x (t : ℝ) (h : ℝ)
+    (fun k u ↦ ∫ ω, deriv (g k) (X u.toNNReal ω) * μ u.toNNReal ω +
+      (1 / 2) * deriv (deriv (g k)) (X u.toNNReal ω) * (σ u.toNNReal ω) ^ 2 ∂P)
+    fun k ↦ itoProcess_dynkin_formula hX (hg k) x t h hXt (hdiff k) (hLg k)
+
+private lemma nnvolume_restrict_Iic_eq_Ioc (t : ℝ≥0) :
+    TauCeti.nnvolume.restrict (Set.Iic t) = TauCeti.nnvolume.restrict (Set.Ioc 0 t) := by
+  rw [← Set.Icc_bot, ← MeasureTheory.restrict_Ioc_eq_restrict_Icc]; rfl
+
+private lemma ae_integrableOn_euclidean_drift {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ} {F : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hF : ContDiff ℝ 2 F) (T : ℝ≥0)
+    {X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)} {σ : Fin d → ℝ≥0 → Ω → ℝ}
+    {b : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)}
+    (hX_cont : ∀ᵐ ω ∂P, Continuous (fun t ↦ X t ω))
+    (hσ : ∀ i, LocallyBrownianIntegrable ℱ P (σ i))
+    (hb : ∀ᵐ ω ∂P, IntegrableOn (fun s ↦ b s ω) (Set.Iic T) TauCeti.nnvolume) :
+    ∀ᵐ ω ∂P, IntegrableOn (fun s ↦ ⟪∇ F (X s ω), b s ω⟫_ℝ +
+      (1 / 2) * ∑ i : Fin d, hessianMatrix F (X s ω) i i * (σ i s ω) ^ 2)
+      (Set.Ioc 0 T) TauCeti.nnvolume := by
+  have hgrad_cont : Continuous (∇ F) := ContDiff.continuous_gradient hF two_ne_zero
+  filter_upwards [hX_cont, hb, ae_all_iff.mpr fun i ↦ (hσ i).ae_integrableOn_sq] with
+    ω hcω hbω hσω
+  have hIcc : ContinuousOn (fun s ↦ ∇ F (X s ω)) (Set.Icc 0 T) :=
+    (hgrad_cont.comp hcω).continuousOn
+  obtain ⟨C₁, hC₁⟩ := isCompact_Icc.exists_bound_of_continuousOn hIcc
+  have hg₁_sm : AEStronglyMeasurable (fun s ↦ ∇ F (X s ω))
+      (TauCeti.nnvolume.restrict (Set.Iic T)) :=
+    (hIcc.mono fun _ hs ↦ ⟨zero_le, hs⟩).aestronglyMeasurable measurableSet_Iic
+  have h1 : IntegrableOn (fun s ↦ ⟪∇ F (X s ω), b s ω⟫_ℝ) (Set.Iic T) TauCeti.nnvolume :=
+    (hbω.norm.const_mul C₁).mono' (hg₁_sm.inner hbω.aestronglyMeasurable)
+      ((ae_restrict_mem measurableSet_Iic).mono fun s hs ↦ by
+        rw [Real.norm_eq_abs]
+        exact (abs_real_inner_le_norm _ _).trans
+          (mul_le_mul_of_nonneg_right (hC₁ s ⟨zero_le, hs⟩) (norm_nonneg _)))
+  have h1' : IntegrableOn (fun s ↦ ⟪∇ F (X s ω), b s ω⟫_ℝ) (Set.Ioc 0 T) TauCeti.nnvolume := by
+    simpa [IntegrableOn, nnvolume_restrict_Iic_eq_Ioc T] using h1
+  have hcoord (i : Fin d) :
+      IntegrableOn (fun s ↦ hessianMatrix F (X s ω) i i * (σ i s ω) ^ 2)
+        (Set.Ioc 0 T) TauCeti.nnvolume := by
+    have hhi : ContinuousOn (fun s ↦ hessianMatrix F (X s ω) i i) (Set.Icc 0 T) :=
+      ((continuous_hessianMatrix_entry hF i i).comp hcω).continuousOn
+    obtain ⟨C₂, hC₂⟩ := isCompact_Icc.exists_bound_of_continuousOn hhi
+    have hh_sm : AEStronglyMeasurable (fun s ↦ hessianMatrix F (X s ω) i i)
+        (TauCeti.nnvolume.restrict (Set.Ioc 0 T)) :=
+      (hhi.mono Set.Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
+    have hσi : IntegrableOn (fun s ↦ (σ i s ω) ^ 2) (Set.Ioc 0 T) TauCeti.nnvolume := hσω i T
+    exact (hσi.norm.const_mul C₂).mono' (hh_sm.mul hσi.aestronglyMeasurable)
+      ((ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦ by
+        rw [Real.norm_eq_abs, abs_mul, Real.norm_of_nonneg (sq_nonneg (σ i s ω)),
+          abs_of_nonneg (sq_nonneg (σ i s ω))]
+        exact mul_le_mul_of_nonneg_right
+          (by simpa [Real.norm_eq_abs] using hC₂ s ⟨hs.1.le, hs.2⟩) (sq_nonneg _))
+  have h2 : IntegrableOn
+      (fun s ↦ (1 / 2) * ∑ i : Fin d, hessianMatrix F (X s ω) i i * (σ i s ω) ^ 2)
+      (Set.Ioc 0 T) TauCeti.nnvolume := by
+    simpa only [IntegrableOn] using
+      (integrable_finsetSum Finset.univ fun i _ ↦ hcoord i).const_mul (1 / 2 : ℝ)
+  exact h1'.add h2
+
+/-- **Multi-dimensional Dynkin formula derived from a Euclidean Brownian diffusion SDE**:
+given `X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)` solving
+`X_t = X_0 + ∫_0^t b_s ds + ∑_i ∫_0^t σ_i(s) dB_i(s)` driven by mutually independent filtered
+Brownian motions `IsFilteredIndepPreBrownian ℱ B P`, and any `C²(ℝᵈ)` test function `F` whose
+stopped gradient-diffusion integrands `(Iic (t + h)).indicator (∇ F(X)ᵢ σᵢ)` are
+`BrownianIntegrable` and whose generator drift
+`LF(s, ω) = ⟪∇ F(X_s), b_s⟫ + ½ ∑_i (∇² F(X_s))_{ii} σ_{i,s}²` is product-integrable on
+`(t, t + h] × Ω`, `ito_formula_contDiff_euclidean_predictable`, `indepMultiIto` zero expectation,
+and Fubini's theorem yield `𝔼[F(X_{t+h})] = F(x) + ∫_t^{t+h} 𝔼[LF(X_u)] du`. -/
+theorem multiItoProcess_dynkin_formula {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ}
+    {B : Fin d → ℝ≥0 → Ω → ℝ} (hB : IsFilteredIndepPreBrownian ℱ B P)
+    (hcB : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ B i t ω))
+    {F : EuclideanSpace ℝ (Fin d) → ℝ} (hF : ContDiff ℝ 2 F)
+    (x : EuclideanSpace ℝ (Fin d)) (t h : ℝ≥0)
+    {X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)} {σ : Fin d → ℝ≥0 → Ω → ℝ}
+    {b : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)}
+    (hX_pred : IsStronglyPredictable ℱ X) (hX_cont : ∀ᵐ ω ∂P, Continuous (fun t ↦ X t ω))
+    (hσ : ∀ i, LocallyBrownianIntegrable ℱ P (σ i))
+    (hb : ∀ᵐ ω ∂P, IntegrableOn (fun s ↦ b s ω) (Set.Iic (t + h)) TauCeti.nnvolume)
+    (hX : ∀ i : Fin d, ∀ᵐ ω ∂P, ∀ s ≤ t + h,
+      X s ω i = X 0 ω i + (hB.coord_isFilteredPreBrownianReal i).localItoIntegral (σ i) s ω +
+        ∫ u in Set.Iic s, b u ω i ∂TauCeti.nnvolume)
+    (hXt : (fun ω ↦ X t ω) =ᵐ[P] fun _ ↦ x)
+    (hdiff : ∀ i : Fin d, BrownianIntegrable ℱ P
+      (fun s ω ↦ (Set.Iic (t + h)).indicator (fun _ ↦ ∇ F (X s ω) i * σ i s ω) s))
+    (hLF : Integrable (Function.uncurry fun s ω ↦ ⟪∇ F (X s ω), b s ω⟫_ℝ +
+      (1 / 2) * ∑ i : Fin d, hessianMatrix F (X s ω) i i * (σ i s ω) ^ 2)
+      ((TauCeti.nnvolume.restrict (Set.Ioc t (t + h))).prod P)) :
+    ∫ ω, F (X (t + h) ω) ∂P =
+      F x + ∫ u in (t : ℝ)..((t : ℝ) + (h : ℝ)),
+        (∫ ω, ⟪∇ F (X u.toNNReal ω), b u.toNNReal ω⟫_ℝ +
+          (1 / 2) * ∑ i : Fin d, hessianMatrix F (X u.toNNReal ω) i i *
+            (σ i u.toNNReal ω) ^ 2 ∂P) := by
+  let LF : ℝ≥0 → Ω → ℝ := fun s ω ↦ ⟪∇ F (X s ω), b s ω⟫_ℝ +
+    (1 / 2) * ∑ i : Fin d, hessianMatrix F (X s ω) i i * (σ i s ω) ^ 2
+  let H : Fin d → ℝ≥0 → Ω → ℝ :=
+    fun i s ω ↦ (Set.Iic (t + h)).indicator (fun _ ↦ ∇ F (X s ω) i * σ i s ω) s
+  have hito := hB.ito_formula_contDiff_euclidean_predictable hcB hF (t + h)
+    hX_pred hX_cont hσ hb hX
+  have hloc_eq := hB.multiLocalItoIntegral_eq_indepMultiIto_indist hcB hdiff
+  have hae_int := ae_integrableOn_euclidean_drift hF (t + h) hX_cont hσ hb
+  have hae : (fun ω ↦ F (X (t + h) ω)) =ᵐ[P] fun ω ↦
+      F x + (∫ s in Set.Ioc t (t + h), LF s ω ∂TauCeti.nnvolume) +
+        (indepMultiIto hB H (t + h) ω - indepMultiIto hB H t ω) := by
+    filter_upwards [hito, hae_int, hloc_eq, hXt] with ω hω hdω hlω hxt
+    have h1 := hω (t + h) (le_refl (t + h))
+    have h2 := hω t le_self_add
+    have hint1 : IntegrableOn (fun s ↦ LF s ω) (Set.Ioc 0 t) TauCeti.nnvolume :=
+      hdω.mono_set (Set.Ioc_subset_Ioc_right le_self_add)
+    have hint2 : IntegrableOn (fun s ↦ LF s ω) (Set.Ioc t (t + h)) TauCeti.nnvolume :=
+      hdω.mono_set (Set.Ioc_subset_Ioc_left (zero_le : (0 : ℝ≥0) ≤ t))
+    have hsplit :
+        ∫ s in Set.Iic (t + h), LF s ω ∂TauCeti.nnvolume =
+          (∫ s in Set.Iic t, LF s ω ∂TauCeti.nnvolume) +
+            ∫ s in Set.Ioc t (t + h), LF s ω ∂TauCeti.nnvolume := by
+      rw [nnvolume_restrict_Iic_eq_Ioc (t + h), nnvolume_restrict_Iic_eq_Ioc t,
+        ← Set.Ioc_union_Ioc_eq_Ioc (zero_le : (0 : ℝ≥0) ≤ t) le_self_add]
+      exact setIntegral_union (Set.disjoint_left.mpr fun _ h1 h2 ↦ h2.1.not_ge h1.2)
+        measurableSet_Ioc hint1 hint2
+    have hm1 := hlω (t + h)
+    have hm2 := hlω t
+    have hfx : F (X t ω) = F x := congrArg F hxt
+    change F (X (t + h) ω) =
+      F x + (∫ s in Set.Ioc t (t + h), LF s ω ∂TauCeti.nnvolume) +
+        (indepMultiIto hB H (t + h) ω - indepMultiIto hB H t ω)
+    linarith [h1, h2, hsplit, hm1, hm2, hfx]
+  have hint_const : Integrable (fun _ : Ω ↦ F x) P := integrable_const (F x)
+  have hint_drift : Integrable (fun ω ↦ ∫ s in Set.Ioc t (t + h), LF s ω ∂TauCeti.nnvolume) P :=
+    hLF.integral_prod_right
+  have hint_lhs : Integrable (fun ω ↦ F x + ∫ s in Set.Ioc t (t + h), LF s ω ∂TauCeti.nnvolume) P :=
+    hint_const.add hint_drift
+  have hint_m1 : Integrable (indepMultiIto hB H (t + h)) P :=
+    (hB.memLp_indepMultiIto hcB hdiff (t + h)).integrable one_le_two
+  have hint_m2 : Integrable (indepMultiIto hB H t) P :=
+    (hB.memLp_indepMultiIto hcB hdiff t).integrable one_le_two
+  have hint_m : Integrable (fun ω ↦ indepMultiIto hB H (t + h) ω - indepMultiIto hB H t ω) P :=
+    hint_m1.sub hint_m2
+  have hzero : (∫ ω, (indepMultiIto hB H (t + h) ω - indepMultiIto hB H t ω) ∂P) = 0 := by
+    rw [integral_sub hint_m1 hint_m2,
+      hB.integral_indepMultiIto_eq_zero hcB hdiff (t + h),
+      hB.integral_indepMultiIto_eq_zero hcB hdiff t, sub_self]
+  rw [integral_congr_ae hae,
+    integral_add (f := fun ω ↦ F x + ∫ s in Set.Ioc t (t + h), LF s ω ∂TauCeti.nnvolume)
+      (g := fun ω ↦ indepMultiIto hB H (t + h) ω - indepMultiIto hB H t ω) hint_lhs hint_m,
+    hzero, add_zero,
+    integral_add (f := fun _ : Ω ↦ F x)
+      (g := fun ω ↦ ∫ s in Set.Ioc t (t + h), LF s ω ∂TauCeti.nnvolume) hint_const hint_drift,
+    integral_const, smul_eq_mul]
+  simp only [measureReal_def, measure_univ, ENNReal.toReal_one, one_mul]
+  have hfub :
+      ∫ ω, (∫ s in Set.Ioc t (t + h), LF s ω ∂TauCeti.nnvolume) ∂P =
+        ∫ s in Set.Ioc t (t + h), (∫ ω, LF s ω ∂P) ∂TauCeti.nnvolume :=
+    (MeasureTheory.integral_integral_swap hLF).symm
+  rw [hfub, integral_nnvolume_Ioc_eq_intervalIntegral]
+
+private lemma contDiff_tensorBasisFun_euclidean {d : ℕ} {ι : Fin d → Type*}
+    {g : ∀ i : Fin d, ι i → ℝ → ℝ} (hg : ∀ (i : Fin d) (m : ι i), ContDiff ℝ 2 (g i m))
+    (k : ∀ i : Fin d, ι i) :
+    ContDiff ℝ 2 (fun z : EuclideanSpace ℝ (Fin d) ↦ tensorBasisFun g k (fun i ↦ z i)) := by
+  have hcoord : ∀ i : Fin d, ContDiff ℝ 2 (fun z : EuclideanSpace ℝ (Fin d) ↦ g i (k i) (z i)) :=
+    fun i ↦ (hg i (k i)).comp
+      (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) i).comp
+        (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin d ↦ ℝ)).toContinuousLinearMap).contDiff)
+  have hrewr :
+      (fun z : EuclideanSpace ℝ (Fin d) ↦ tensorBasisFun g k (fun i ↦ z i)) =
+        fun z ↦ ∏ i ∈ (Finset.univ : Finset (Fin d)), g i (k i) (z i) := by
+    ext z
+    simp [tensorBasisFun_apply]
+  rw [hrewr]
+  induction (Finset.univ : Finset (Fin d)) using Finset.induction with
+  | empty => simpa using contDiff_const
+  | @insert a s ha ih =>
+      have hfn :
+          (fun z : EuclideanSpace ℝ (Fin d) ↦ ∏ i ∈ insert a s, g i (k i) (z i)) =
+            fun z ↦ g a (k a) (z a) * ∏ i ∈ s, g i (k i) (z i) := by
+        ext z
+        exact Finset.prod_insert ha
+      rw [hfn]
+      exact (hcoord a).mul ih
+
+/-- **Multi-dimensional Dynkin expectation expansion derived directly from a Euclidean SDE**:
+discharges the `hdynkin` hypothesis of `multi_dynkin_expectation_expansion` via
+`multiItoProcess_dynkin_formula` for a `d`-dimensional Euclidean diffusion driven by independent
+filtered Brownian motions and `C²` coordinate basis functions `{g i m}`. -/
+theorem multiItoProcess_dynkin_expectation_expansion {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ}
+    {B : Fin d → ℝ≥0 → Ω → ℝ} (hB : IsFilteredIndepPreBrownian ℱ B P)
+    (hcB : ∀ i, ∀ᵐ ω ∂P, Continuous (fun t ↦ B i t ω))
+    (ν : Fin d → Measure ℝ) {ι : Fin d → Type*}
+    {g : ∀ i : Fin d, ι i → ℝ → ℝ} (hg : ∀ (i : Fin d) (m : ι i), ContDiff ℝ 2 (g i m))
+    {bBasis : HilbertBasis (∀ i : Fin d, ι i) ℝ (Lp ℝ 2 (Measure.pi ν))}
+    (hbBasis : IsL2Basis (Measure.pi ν) (tensorBasisFun g) bBasis)
+    (x : EuclideanSpace ℝ (Fin d)) (t h : ℝ≥0)
+    {X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)} {σ : Fin d → ℝ≥0 → Ω → ℝ}
+    {b : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)}
+    [HasPDF (fun ω i ↦ X (t + h) ω i) P (Measure.pi ν)]
+    {V : (Fin d → ℝ) → ℝ} (hV : MemLp V 2 (Measure.pi ν))
+    (hf : MemLp (fun y ↦ (pdf (fun ω i ↦ X (t + h) ω i) P (Measure.pi ν) y).toReal) 2
+      (Measure.pi ν))
+    (hX_pred : IsStronglyPredictable ℱ X) (hX_cont : ∀ᵐ ω ∂P, Continuous (fun t ↦ X t ω))
+    (hσ : ∀ i, LocallyBrownianIntegrable ℱ P (σ i))
+    (hb : ∀ᵐ ω ∂P, IntegrableOn (fun s ↦ b s ω) (Set.Iic (t + h)) TauCeti.nnvolume)
+    (hX : ∀ i : Fin d, ∀ᵐ ω ∂P, ∀ s ≤ t + h,
+      X s ω i = X 0 ω i + (hB.coord_isFilteredPreBrownianReal i).localItoIntegral (σ i) s ω +
+        ∫ u in Set.Iic s, b u ω i ∂TauCeti.nnvolume)
+    (hXt : (fun ω ↦ X t ω) =ᵐ[P] fun _ ↦ x)
+    (hdiff : ∀ (k : ∀ i : Fin d, ι i) (i : Fin d), BrownianIntegrable ℱ P
+      (fun s ω ↦ (Set.Iic (t + h)).indicator
+        (fun _ ↦ ∇ (fun z : EuclideanSpace ℝ (Fin d) ↦
+          tensorBasisFun g k (fun j ↦ z j)) (X s ω) i * σ i s ω) s))
+    (hLF : ∀ k : ∀ i : Fin d, ι i,
+      Integrable (Function.uncurry fun s ω ↦
+        ⟪∇ (fun z : EuclideanSpace ℝ (Fin d) ↦
+            tensorBasisFun g k (fun j ↦ z j)) (X s ω), b s ω⟫_ℝ +
+          (1 / 2) * ∑ i : Fin d,
+            hessianMatrix (fun z : EuclideanSpace ℝ (Fin d) ↦
+              tensorBasisFun g k (fun j ↦ z j)) (X s ω) i i * (σ i s ω) ^ 2)
+        ((TauCeti.nnvolume.restrict (Set.Ioc t (t + h))).prod P)) :
+    ∫ ω, V (fun i ↦ X (t + h) ω i) ∂P =
+      ∑' k : ∀ i : Fin d, ι i,
+        projCoeff (Measure.pi ν) V (tensorBasisFun g k) *
+          (tensorBasisFun g k (fun i ↦ x i) +
+            ∫ u in (t : ℝ)..((t : ℝ) + (h : ℝ)),
+              (∫ ω,
+                ⟪∇ (fun z : EuclideanSpace ℝ (Fin d) ↦
+                    tensorBasisFun g k (fun j ↦ z j)) (X u.toNNReal ω), b u.toNNReal ω⟫_ℝ +
+                  (1 / 2) * ∑ i : Fin d,
+                    hessianMatrix (fun z : EuclideanSpace ℝ (Fin d) ↦
+                      tensorBasisFun g k (fun j ↦ z j)) (X u.toNNReal ω) i i *
+                        (σ i u.toNNReal ω) ^ 2 ∂P)) :=
+  multi_dynkin_expectation_expansion P ν (fun ω i ↦ X (t + h) ω i) hbBasis hV hf
+    (fun i ↦ x i) (t : ℝ) (h : ℝ)
+    (fun k u ↦ ∫ ω,
+      ⟪∇ (fun z : EuclideanSpace ℝ (Fin d) ↦
+          tensorBasisFun g k (fun j ↦ z j)) (X u.toNNReal ω), b u.toNNReal ω⟫_ℝ +
+        (1 / 2) * ∑ i : Fin d,
+          hessianMatrix (fun z : EuclideanSpace ℝ (Fin d) ↦
+            tensorBasisFun g k (fun j ↦ z j)) (X u.toNNReal ω) i i *
+              (σ i u.toNNReal ω) ^ 2 ∂P)
+    fun k ↦ multiItoProcess_dynkin_formula hB hcB (contDiff_tensorBasisFun_euclidean hg k) x t h
+      hX_pred hX_cont hσ hb hX hXt (hdiff k) (hLF k)
 
 end DynkinExpectationExpansion
 

@@ -11,13 +11,13 @@ module
 -/
 
 public import PaperLib.Algebra.ContinuedFractions.Evaluation
-public import PaperLib.Algebra.ContinuedFractions.Approximation
 public import PaperLib.Algebra.ContinuedFractions.QuadraticPeriodic
 public import PaperLib.Algebra.GeneralisedGaussKuzmin.KhinchinLaw
 public import PaperLib.NumberTheory.DiophantineApproximation.BadlyApproximable
-public import TauCeti.NumberTheory.DiophantineApproximation.ContinuedFractions.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
+import PaperLib.Algebra.ContinuedFractions.Approximation
+import TauCeti.NumberTheory.DiophantineApproximation.ContinuedFractions.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
@@ -79,6 +79,7 @@ Khinchin's Law?*, `arXiv:2208.14359v1`) under standard Lean axioms:
   `not_levy_error_bound_point_of_hasLinearPartialQuotientBound`,
   `not_levy_error_bound_empirical_of_hasLinearPartialQuotientBound`
 - `partialQuotient_infEvalInt`, `eq_infEvalInt_zero_of_gaussBranch_rec`,
+  `hasBoundedPartialQuotients_of_isQuadraticIrrational`,
   `unreachableKhinchinSpeedAt_of_isQuadraticIrrational`,
   `sqrt_two_approximationSpeed_witness`
 
@@ -113,7 +114,7 @@ See `README.md#formalization-notes`. In particular:
   `Real.tanh 1` and `Real.exp 1` in `SpecialApproximationExamples.lean`).
 -/
 
-@[expose] public section
+public section
 
 open Filter GenContFract MeasureTheory Set Topology
 open scoped Nat
@@ -187,7 +188,7 @@ theorem langClassicalSpeedAt_def (a : ℝ) :
         Tendsto (fun n ↦ (A n : ℝ) / (B n : ℝ)) atTop (𝓝 a) →
         ∀ ε : ℝ, 0 < ε → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n in atTop,
           c ≤ |a - (A n : ℝ) / (B n : ℝ)| * (B n : ℝ) ^ 2 *
-            (Real.log (B n : ℝ)) ^ (1 + ε)) := rfl
+            (Real.log (B n : ℝ)) ^ (1 + ε)) := by rfl
 
 theorem langClassicalSpeedAt_iff (a : ℝ) :
     LangClassicalSpeedAt a ↔
@@ -195,7 +196,7 @@ theorem langClassicalSpeedAt_iff (a : ℝ) :
         Tendsto (fun n ↦ (A n : ℝ) / (B n : ℝ)) atTop (𝓝 a) →
         ∀ ε : ℝ, 0 < ε → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n in atTop,
           c ≤ |a - (A n : ℝ) / (B n : ℝ)| * (B n : ℝ) ^ 2 *
-            (Real.log (B n : ℝ)) ^ (1 + ε) := Iff.rfl
+            (Real.log (B n : ℝ)) ^ (1 + ε) := by rfl
 
 /-- For irrational `a`, `Tendsto B atTop atTop` is automatic in `LangClassicalSpeedAt a`. -/
 theorem langClassicalSpeedAt_iff_of_irrational {a : ℝ} (ha : Irrational a) :
@@ -239,13 +240,13 @@ theorem strongKhinchinBoundedAwayAt_def (a : ℝ) :
     StrongKhinchinBoundedAwayAt a =
       (∀ (A : ℕ → ℤ) (B : ℕ → ℕ), (∀ n, 0 < B n) →
         Tendsto (fun n ↦ (A n : ℝ) / (B n : ℝ)) atTop (𝓝 a) → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n in atTop,
-          c ≤ |a - (A n : ℝ) / (B n : ℝ)| * (B n : ℝ) ^ 2 * Real.log (B n : ℝ)) := rfl
+          c ≤ |a - (A n : ℝ) / (B n : ℝ)| * (B n : ℝ) ^ 2 * Real.log (B n : ℝ)) := by rfl
 
 theorem strongKhinchinBoundedAwayAt_iff (a : ℝ) :
     StrongKhinchinBoundedAwayAt a ↔
       ∀ (A : ℕ → ℤ) (B : ℕ → ℕ), (∀ n, 0 < B n) →
         Tendsto (fun n ↦ (A n : ℝ) / (B n : ℝ)) atTop (𝓝 a) → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n in atTop,
-          c ≤ |a - (A n : ℝ) / (B n : ℝ)| * (B n : ℝ) ^ 2 * Real.log (B n : ℝ) := Iff.rfl
+          c ≤ |a - (A n : ℝ) / (B n : ℝ)| * (B n : ℝ) ^ 2 * Real.log (B n : ℝ) := by rfl
 
 /-- Every real number satisfying `StrongKhinchinBoundedAwayAt` is irrational. -/
 theorem StrongKhinchinBoundedAwayAt.irrational {a : ℝ} (h : StrongKhinchinBoundedAwayAt a) :
@@ -286,14 +287,14 @@ theorem unreachableKhinchinSpeedAt_def (a : ℝ) :
       (∀ (A : ℕ → ℤ) (B : ℕ → ℕ), (∀ n, 0 < B n) →
         Tendsto (fun n ↦ (A n : ℝ) / (B n : ℝ)) atTop (𝓝 a) →
         Tendsto (fun n ↦ |a - (A n : ℝ) / (B n : ℝ)| * (B n : ℝ) ^ 2 * Real.log (B n : ℝ))
-          atTop atTop) := rfl
+          atTop atTop) := by rfl
 
 theorem unreachableKhinchinSpeedAt_iff (a : ℝ) :
     UnreachableKhinchinSpeedAt a ↔
       ∀ (A : ℕ → ℤ) (B : ℕ → ℕ), (∀ n, 0 < B n) →
         Tendsto (fun n ↦ (A n : ℝ) / (B n : ℝ)) atTop (𝓝 a) →
         Tendsto (fun n ↦ |a - (A n : ℝ) / (B n : ℝ)| * (B n : ℝ) ^ 2 * Real.log (B n : ℝ))
-          atTop atTop := Iff.rfl
+          atTop atTop := by rfl
 
 /-- Every real number satisfying `UnreachableKhinchinSpeedAt` is irrational. -/
 theorem UnreachableKhinchinSpeedAt.irrational {a : ℝ} (h : UnreachableKhinchinSpeedAt a) :
@@ -319,7 +320,7 @@ noncomputable def proposedSpeedScale (B : ℕ) : ℝ :=
 
 theorem proposedSpeedScale_def (B : ℕ) :
     proposedSpeedScale B =
-      (B : ℝ) ^ 2 * (Real.sqrt (Real.log (B : ℝ)) / Real.log (Real.log (B : ℝ))) := rfl
+      (B : ℝ) ^ 2 * (Real.sqrt (Real.log (B : ℝ)) / Real.log (Real.log (B : ℝ))) := by rfl
 
 private lemma tendsto_sqrt_log_mul_log_log_atTop :
     Tendsto (fun B : ℕ ↦ Real.sqrt (Real.log (B : ℝ)) * Real.log (Real.log (B : ℝ)))
@@ -419,7 +420,7 @@ noncomputable def langTrotterRatio (a : ℝ) (n : ℕ) : ℝ :=
 theorem langTrotterRatio_def (a : ℝ) (n : ℕ) :
     langTrotterRatio a n =
       ((a.convergent (n + 1)).den : ℝ) /
-        (((a.convergent n).den : ℝ) * Real.log ((a.convergent n).den : ℝ)) := rfl
+        (((a.convergent n).den : ℝ) * Real.log ((a.convergent n).den : ℝ)) := by rfl
 
 /-! ### 2. Legendre Reduction and Continued-Fraction Characterization of C3 -/
 
@@ -703,13 +704,13 @@ def HasLinearPartialQuotientBound (a : ℝ) : Prop :=
 
 theorem hasLinearPartialQuotientBound_def (a : ℝ) :
     HasLinearPartialQuotientBound a =
-      (Irrational a ∧ ∃ K : ℝ, 0 < K ∧ ∀ n : ℕ, (a.partialQuotient n : ℝ) < K * ((n : ℝ) + 1)) :=
+      (Irrational a ∧ ∃ K : ℝ, 0 < K ∧ ∀ n : ℕ, (a.partialQuotient n : ℝ) < K * ((n : ℝ) + 1)) := by
   rfl
 
 theorem hasLinearPartialQuotientBound_iff (a : ℝ) :
     HasLinearPartialQuotientBound a ↔
-      Irrational a ∧ ∃ K : ℝ, 0 < K ∧ ∀ n : ℕ, (a.partialQuotient n : ℝ) < K * ((n : ℝ) + 1) :=
-  Iff.rfl
+      Irrational a ∧ ∃ K : ℝ, 0 < K ∧ ∀ n : ℕ, (a.partialQuotient n : ℝ) < K * ((n : ℝ) + 1) := by
+  rfl
 
 /-- Every real number satisfying `HasLinearPartialQuotientBound` is irrational. -/
 theorem HasLinearPartialQuotientBound.irrational {a : ℝ}
@@ -723,12 +724,12 @@ def HasBoundedArithmeticMeans (a : ℝ) : Prop :=
 theorem hasBoundedArithmeticMeans_def (a : ℝ) :
     HasBoundedArithmeticMeans a =
       (∃ M : ℝ, 0 < M ∧ ∀ N : ℕ, 1 ≤ N →
-        (∑ j ∈ Finset.range N, (a.partialQuotient j : ℝ)) / (N : ℝ) < M) := rfl
+        (∑ j ∈ Finset.range N, (a.partialQuotient j : ℝ)) / (N : ℝ) < M) := by rfl
 
 theorem hasBoundedArithmeticMeans_iff (a : ℝ) :
     HasBoundedArithmeticMeans a ↔
       ∃ M : ℝ, 0 < M ∧ ∀ N : ℕ, 1 ≤ N →
-        (∑ j ∈ Finset.range N, (a.partialQuotient j : ℝ)) / (N : ℝ) < M := Iff.rfl
+        (∑ j ∈ Finset.range N, (a.partialQuotient j : ℝ)) / (N : ℝ) < M := by rfl
 
 /-- Bounded partial quotients imply a linear partial-quotient bound. -/
 theorem hasLinearPartialQuotientBound_of_hasBoundedPartialQuotients {a : ℝ}
@@ -987,7 +988,7 @@ noncomputable def completeQuotRem (a : ℝ) (n : ℕ) : ℝ :=
   GenContFract.gaussMap^[n] (Int.fract a)
 
 theorem completeQuotRem_def (a : ℝ) (n : ℕ) :
-    completeQuotRem a n = GenContFract.gaussMap^[n] (Int.fract a) := rfl
+    completeQuotRem a n = GenContFract.gaussMap^[n] (Int.fract a) := by rfl
 
 private lemma cfDigit_fract_eq_partialQuotient {a : ℝ} (ha : Irrational a) (n : ℕ) :
     GenContFract.cfDigit (Int.fract a) (n + 1) = a.partialQuotient n := by
@@ -1066,7 +1067,7 @@ noncomputable def empiricalPrefixProb (a : ℝ) (n : ℕ) (s : ℝ) : ℝ :=
 theorem empiricalPrefixProb_def (a : ℝ) (n : ℕ) (s : ℝ) :
     empiricalPrefixProb a n s =
       (((Finset.range (n + 1)).filter fun i ↦ completeQuotRem a i ≤ s).card : ℝ) /
-        ((n : ℝ) + 1) := rfl
+        ((n : ℝ) + 1) := by rfl
 
 /-- At `s_n = 1 / (K * (n + 1) + 1)`, the empirical prefix frequency `empiricalPrefixProb a n s_n`
 vanishes identically under a linear partial-quotient bound. -/

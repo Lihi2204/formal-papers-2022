@@ -21,14 +21,14 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# 3D $C^m$-$P_k^{(3)}$ Global Finite Element Space and $C^m(\Omega)$ Conformity (Theorem 2.3)
+# 3D $C^m$-$P_k^{(3)}$ Global Finite Element Space and $C^m(\Omega)$ Conformity (Theorem 2.2)
 
-Formalizes Section 2 global finite-element theory from `main.tex`
-under standard Lean axioms: inter-element DOF compatibility `IsDofCompatible3D`, dual nodal basis
-expansion `poly_eq_sum_dof3DLM_nodalBasis3D`, the global finite element space `feSpace3D`, canonical
-simplicial gluing `gluedGridFun_mem_feSpace3D`, Theorem 2.3 (, `theorem2_3_contDiffOn`
-and `theorem2_3_memLp`), and an explicit non-polynomial witness `exists_nonpoly_mem_feSpace3D` on
-`witnessTet`.
+Formalizes Section 2 global finite-element theory from `main.tex` under standard Lean axioms:
+inter-element DOF compatibility `IsDofCompatible3D`, dual nodal basis expansion
+`poly_eq_sum_dof3DLM_nodalBasis3D`, the global finite element space `feSpace3D`, canonical
+simplicial gluing `gluedGridFun_mem_feSpace3D`, Theorem 2.2 of `main.tex` (named `theorem2_3_*`
+here: `theorem2_3_contDiffOn`, `theorem2_3_memLp_of_isBounded`, `theorem2_3_memLp`), and an
+explicit non-polynomial witness `exists_nonpoly_mem_feSpace3D` on `witnessTet`.
 
 ## Main declarations
 
@@ -38,15 +38,15 @@ and `theorem2_3_memLp`), and an explicit non-polynomial witness `exists_nonpoly_
   `poly_apply_eq_sum_dof3DLM_nodalBasis3D`: local expansion in the dual nodal basis `nodalBasis3D`.
 * `Papers.arxiv_2202_05837.feSpace3D`, `mem_feSpace3D_iff`, `mem_feSpace3D_iff_poly`:
   global 3D $C^m$-$P_k^{(3)}$ finite element space `Submodule ℝ (EuclideanSpace ℝ (Fin 3) → ℝ)`.
-* `Papers.arxiv_2202_05837.gluedGridFun_mem_feSpace3D`,
-  `theorem2_3_contDiffOn`, `theorem2_3_memLp`: Theorem 2.3 $C^m(\Omega)$
-  regularity and $L^2(\Omega)$ membership.
+* `Papers.arxiv_2202_05837.gluedGridFun_mem_feSpace3D`, `theorem2_3_contDiffOn`,
+  `theorem2_3_memLp_of_isBounded`, `theorem2_3_memLp`: Theorem 2.2 of `main.tex` ($C^m(\Omega)$
+  regularity and $L^2(\Omega)$ membership).
 * `Papers.arxiv_2202_05837.witnessFePoly3D`, `witnessFeFun3D`,
   `exists_nonpoly_mem_feSpace3D`: non-polynomial $C^m(\Omega) \cap L^2(\Omega)$ witness on
   `witnessTet`.
 
 ## Formalization Notes
-None.
+See `README.md#formalization-notes`.
 -/
 
 public section
@@ -63,6 +63,7 @@ section GlobalSpace3D
 /-- Compatibility of local 3D $C^m$-$P_k^{(3)}$ polynomial families across shared vertices
 (`4m + 1`), edges (`2m + 1`, equivariant under `sharedFacePerm`), and face-triangles (`m + 1`,
 equivariant under `sharedFacePerm`). -/
+@[nolint defsWithUnderscore]
 def IsDofCompatible3D {ι : Type*}
     (T : ι → Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3) (m k : ℕ)
     (p : ι → Module.polyFunSubmodule (EuclideanSpace ℝ (Fin 3)) k) : Prop :=
@@ -165,7 +166,8 @@ theorem poly_apply_eq_sum_dof3DLM_nodalBasis3D {ι : Type*}
     congrFun (poly_eq_sum_dof3DLM_nodalBasis3D T hm hk p t) x
 
 /-- The global 3D $C^m$-$P_k^{(3)}$ finite element space `V_h` on a simplicial family `T` over
-`Ω`, matching  in `main.tex`. -/
+`Ω`, matching Theorem 2.2 in `main.tex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def feSpace3D (Ω : Set (EuclideanSpace ℝ (Fin 3))) {ι : Type*}
     (T : ι → Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3) (m k : ℕ)
     (hm : 1 ≤ m) (hk : 8 * m + 1 ≤ k) : Submodule ℝ (EuclideanSpace ℝ (Fin 3) → ℝ) where
@@ -211,7 +213,7 @@ theorem mem_feSpace3D_iff_poly {Ω : Set (EuclideanSpace ℝ (Fin 3))} {ι : Typ
 
 end GlobalSpace3D
 
-/-! ### 2. Shared Sub-Simplex Jet Vanishing and Theorem 2.3 -/
+/-! ### 2. Shared Sub-Simplex Jet Vanishing and Theorem 2.2 (`theorem2_3_*`) -/
 
 section Theorem23Conformity
 
@@ -417,8 +419,8 @@ theorem gluedGridFun_mem_feSpace3D {ι : Type*} {Ω : Set (EuclideanSpace ℝ (F
     fun t x hx ↦ gluedGridFun_eq_of_agree T (fun s ↦ (p s).1) hagree t hx
   refine ⟨hglue, mem_feSpace3D_iff_poly.mpr ⟨p, hp, fun t x hx ↦ hglue t x hx.1⟩⟩
 
-/-- **Theorem 2.3 (, $C^m(\Omega)$ regularity)**: every `v ∈ feSpace3D Ω T m k hm hk`
-on a conforming 3D simplicial grid `hgrid` belongs to `C^m(Ω)`. -/
+/-- **Theorem 2.2 of `main.tex` (`theorem2_3_contDiffOn`, $C^m(\Omega)$ regularity)**: every
+`v ∈ feSpace3D Ω T m k hm hk` on a conforming 3D simplicial grid `hgrid` belongs to `C^m(Ω)`. -/
 theorem theorem2_3_contDiffOn {ι : Type*} {Ω : Set (EuclideanSpace ℝ (Fin 3))}
     {T : ι → Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3}
     (hgrid : IsSimplicialGrid Ω T) {m k : ℕ} (hm : 1 ≤ m) (hk : 8 * m + 1 ≤ k)
@@ -430,17 +432,28 @@ theorem theorem2_3_contDiffOn {ι : Type*} {Ω : Set (EuclideanSpace ℝ (Fin 3)
     fun t₁ t₂ _ m' hm' I₁ I₂ h₁ h₂ hpts _ r hr x hx ↦
       iteratedFDeriv_sub_eq_zero_of_shared_subsimplex hm hk hp hm' h₁ h₂ hpts r hr x hx
 
-/-- **Theorem 2.3 (, $L^2(\Omega)$ membership)**: on a finite conforming 3D
-simplicial grid `hgrid`, every `v ∈ feSpace3D Ω T m k hm hk` belongs to `L^2(Ω)`. -/
+/-- **Theorem 2.2 of `main.tex` (`theorem2_3_memLp_of_isBounded`, $L^2(\Omega)$ membership)**:
+on any locally finite conforming 3D simplicial grid `hgrid` over a bounded domain `Ω`, every
+`v ∈ feSpace3D Ω T m k hm hk` belongs to `L^2(Ω)`. -/
+theorem theorem2_3_memLp_of_isBounded {ι : Type*} {Ω : Set (EuclideanSpace ℝ (Fin 3))}
+    {T : ι → Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3}
+    (hgrid : IsSimplicialGrid Ω T) (hΩ : Bornology.IsBounded Ω)
+    {m k : ℕ} (hm : 1 ≤ m) (hk : 8 * m + 1 ≤ k)
+    {v : EuclideanSpace ℝ (Fin 3) → ℝ} (hv : v ∈ feSpace3D Ω T m k hm hk) :
+    MeasureTheory.MemLp v 2 (MeasureTheory.volume.restrict Ω) := by
+  obtain ⟨p, _, hv_eq⟩ := mem_feSpace3D_iff_poly.mp hv
+  exact hgrid.memLp_of_contDiffOn_of_isBounded MeasureTheory.volume hΩ (fun t ↦ (p t).1)
+    (fun t ↦ (contDiff_of_mem_polyFunSubmodule (p t).2 (m : ℕ∞ω)).continuous)
+    hv_eq (theorem2_3_contDiffOn hgrid hm hk hv) 2
+
+/-- **Theorem 2.2 of `main.tex` (`theorem2_3_memLp`, $L^2(\Omega)$ membership)**: on a finite
+conforming 3D simplicial grid `hgrid`, every `v ∈ feSpace3D Ω T m k hm hk` belongs to `L^2(Ω)`. -/
 theorem theorem2_3_memLp {ι : Type*} [Finite ι] {Ω : Set (EuclideanSpace ℝ (Fin 3))}
     {T : ι → Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3}
     (hgrid : IsSimplicialGrid Ω T) {m k : ℕ} (hm : 1 ≤ m) (hk : 8 * m + 1 ≤ k)
     {v : EuclideanSpace ℝ (Fin 3) → ℝ} (hv : v ∈ feSpace3D Ω T m k hm hk) :
-    MeasureTheory.MemLp v 2 (MeasureTheory.volume.restrict Ω) := by
-  obtain ⟨p, _, hv_eq⟩ := mem_feSpace3D_iff_poly.mp hv
-  exact hgrid.memLp_of_contDiffOn_of_finite MeasureTheory.volume (fun t ↦ (p t).1)
-    (fun t ↦ (contDiff_of_mem_polyFunSubmodule (p t).2 (m : ℕ∞ω)).continuous)
-    hv_eq (theorem2_3_contDiffOn hgrid hm hk hv) 2
+    MeasureTheory.MemLp v 2 (MeasureTheory.volume.restrict Ω) :=
+  theorem2_3_memLp_of_isBounded hgrid hgrid.isBounded_of_finite hm hk hv
 
 end Theorem23Conformity
 
@@ -448,20 +461,28 @@ end Theorem23Conformity
 
 section NonPolyWitness3D
 
-private lemma witnessTet_true_points_zero : (witnessTet true).points 0 = 0 := rfl
+private lemma witnessTet_true_points_zero : (witnessTet true).points 0 = 0 :=
+  witnessTet_points_zero true
 private lemma witnessTet_true_points_one :
-    (witnessTet true).points 1 = EuclideanSpace.single 0 (1 : ℝ) := rfl
+    (witnessTet true).points 1 = EuclideanSpace.single 0 (1 : ℝ) :=
+  witnessTet_points_one true
 private lemma witnessTet_true_points_two :
-    (witnessTet true).points 2 = EuclideanSpace.single 1 (1 : ℝ) := rfl
+    (witnessTet true).points 2 = EuclideanSpace.single 1 (1 : ℝ) :=
+  witnessTet_points_two true
 private lemma witnessTet_true_points_three :
-    (witnessTet true).points 3 = EuclideanSpace.single 2 (1 : ℝ) := rfl
-private lemma witnessTet_false_points_zero : (witnessTet false).points 0 = 0 := rfl
+    (witnessTet true).points 3 = EuclideanSpace.single 2 (1 : ℝ) := by
+  simpa using witnessTet_points_three true
+private lemma witnessTet_false_points_zero : (witnessTet false).points 0 = 0 :=
+  witnessTet_points_zero false
 private lemma witnessTet_false_points_one :
-    (witnessTet false).points 1 = EuclideanSpace.single 0 (1 : ℝ) := rfl
+    (witnessTet false).points 1 = EuclideanSpace.single 0 (1 : ℝ) :=
+  witnessTet_points_one false
 private lemma witnessTet_false_points_two :
-    (witnessTet false).points 2 = EuclideanSpace.single 1 (1 : ℝ) := rfl
+    (witnessTet false).points 2 = EuclideanSpace.single 1 (1 : ℝ) :=
+  witnessTet_points_two false
 private lemma witnessTet_false_points_three :
-    (witnessTet false).points 3 = EuclideanSpace.single 2 (-1 : ℝ) := rfl
+    (witnessTet false).points 3 = EuclideanSpace.single 2 (-1 : ℝ) := by
+  simpa using witnessTet_points_three false
 
 private lemma witnessTet_points_coord2 (b : Bool) (v : Fin 4) :
     ((witnessTet b).points v) 2 = if v = 3 then (if b then 1 else -1) else 0 := by
@@ -526,6 +547,7 @@ private lemma witnessCoord2Pow_dirJet_eq_zero {d : ℕ} {x : EuclideanSpace ℝ 
   rfl
 
 /-- Local polynomial family on `witnessTet`: `(x 2) ^ (4m + 1)` on `true` and `0` on `false`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessFePoly3D (m k : ℕ) (hk : 8 * m + 1 ≤ k) :
     Bool → Module.polyFunSubmodule (EuclideanSpace ℝ (Fin 3)) k
   | true => ⟨fun x ↦ (x 2) ^ (4 * m + 1), witnessCoord2Pow_mem_polyFunSubmodule (by omega)⟩
@@ -623,6 +645,7 @@ theorem isDofCompatible3D_witnessFePoly3D {m k : ℕ} (hk : 8 * m + 1 ≤ k) :
         hvan_b b₂ b₁ (Ne.symm heq) hc2 hlen2]
 
 /-- Canonical glued global piecewise-polynomial spline on `witnessTet`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessFeFun3D (m k : ℕ) (hk : 8 * m + 1 ≤ k) :
     EuclideanSpace ℝ (Fin 3) → ℝ :=
   gluedGridFun witnessTet fun b ↦ (witnessFePoly3D m k hk b).1

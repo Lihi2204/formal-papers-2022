@@ -50,8 +50,7 @@ Berry, *"Master Equation for Discrete-Time Stackelberg Mean Field Games with sin
 - Section III-A Footnote 1 (`Main2.tex` line 303):
   `isHistoryFollowerBestResponse_of_stageFollowerBR`,
   `isHistoryFollowerBestResponse_of_backwardRecursion`, `isHistoryFollowerBestResponse_markov_iff`.
-- Section IV-A Theorems 1–2 (, , `Main2.tex` lines 465–497) and
-  Appendix F (, lines 1703–1796):
+- Section IV-A Theorems 1–2 (`Main2.tex` lines 465–497) and Appendix F (lines 1703–1796):
   `isFeedbackSMFE_of_backwardForwardRecursion`, `isHistoryFeedbackSMFE_of_backwardForwardRecursion`,
   `isCommitmentSMFE_iff_isFeedbackSMFE_of_le_one`,
   `isCommitmentSMFE_of_backwardForwardRecursion_of_le_one`, `oneStepFollowerDeviation`,
@@ -66,8 +65,7 @@ Berry, *"Master Equation for Discrete-Time Stackelberg Mean Field Games with sin
   `exists_equilibriumGeneratingFn_of_isSubgameCommitmentSMFE`,
   `exists_stageFixedPoint_of_isSubgameCommitmentSMFE`,
   `exists_equilibriumGeneratingFn_of_isCommitmentSMFE_of_le_one`.
-- Appendices B–E (–, Lemmas 2–6 –
-  , `Main2.tex` lines 1095–1599): `follower_bellman_ineq`,
+- Appendices B–E (Lemmas 2–6, `Main2.tex` lines 1095–1599): `follower_bellman_ineq`,
   `backwardFollowerValue_eq_rewardToGo`, `backwardFollowerValue_eq_historyRewardToGo`,
   `posterior_leader_state_eq_beliefUpdate`, `followerRewardToGo_step_conditioning`,
   `followerRewardToGo_succ_decomposition`, `followerHistoryRewardToGo_le_backwardFollowerValue`,
@@ -79,13 +77,13 @@ Berry, *"Master Equation for Discrete-Time Stackelberg Mean Field Games with sin
 
 ## Formalization notes
 
-See `Papers/arxiv_2201_05959/README.md` (`## Formalization Notes`). Backward-forward recursion
-yields `IsFeedbackSMFE` and `IsHistoryFeedbackSMFE` for all $T$ and `IsCommitmentSMFE` /
-`IsSubgameCommitmentSMFE` for $T \le 1$; necessity of the master equation holds for
-`IsFeedbackSMFE`, `IsHistoryFeedbackSMFE`, and `IsSubgameCommitmentSMFE` for all $T$.
+See `README.md` (`## Formalization Notes`). Backward-forward recursion yields `IsFeedbackSMFE` and
+`IsHistoryFeedbackSMFE` for all $T$ and `IsCommitmentSMFE` / `IsSubgameCommitmentSMFE` for
+$T \le 1$; necessity of the master equation holds for `IsFeedbackSMFE`, `IsHistoryFeedbackSMFE`, and
+`IsSubgameCommitmentSMFE` for all $T$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_05959
 
@@ -124,17 +122,20 @@ section OneStepDeviations
 variable {T : ℕ} {Xl Xf Al Af : Type*}
 
 /-- One-step Markovian follower deviation playing `df` at stage `t` and following `θ` elsewhere. -/
+@[nolint defsWithUnderscore]
 def oneStepFollowerDeviation (θ : MarkovCommonAgentPolicy T Xl Xf Al Af) (t : Fin T)
     (df : PMF Af) : MarkovFollowerStrategy T Xl Xf Af :=
   fun s π z xf ↦ if s = t then df else (θ s π z).2 xf
 
 /-- One-step Markovian leader deviation playing `γl'` at `(t, π₀, z₀)` and `θ` elsewhere. -/
+@[nolint defsWithUnderscore]
 noncomputable def oneStepLeaderDeviation (θ : MarkovCommonAgentPolicy T Xl Xf Al Af) (t : Fin T)
     (π₀ : LeaderBelief Xl) (z₀ : MeanFieldState Xf) (γl' : LeaderPrescription Xl Al) :
     MarkovLeaderStrategy T Xl Xf Al :=
   fun s π z ↦ by classical exact if s = t ∧ π = π₀ ∧ z = z₀ then γl' else (θ s π z).1
 
 /-- One-step Markovian follower response playing `γf'` at `(t, π₀, z₀)` and `θ` elsewhere. -/
+@[nolint defsWithUnderscore]
 noncomputable def oneStepFollowerResponse (θ : MarkovCommonAgentPolicy T Xl Xf Al Af) (t : Fin T)
     (π₀ : LeaderBelief Xl) (z₀ : MeanFieldState Xf) (γf' : FollowerPrescription Xf Af) :
     MarkovFollowerStrategy T Xl Xf Af :=

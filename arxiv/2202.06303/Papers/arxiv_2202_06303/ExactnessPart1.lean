@@ -11,13 +11,13 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Papers.arxiv_2202_06303.Convexity
 public import Papers.arxiv_2202_06303.Models
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Papers.arxiv_2202_06303.Convexity
 
 /-!
 # Global Convexity and Hyperbolic Relaxation Exactness (Part 1)
@@ -67,20 +67,16 @@ Optimization* (`arXiv:2202.06303v1`, lines 295–484).
 
 ## Source correspondence
 
-* `arXiv:2202.06303v1`, Subsection 2.3 (, line 302):
+* `arXiv:2202.06303v1`, Subsection 2.3 (line 302):
   `Papers.arxiv_2202_06303.convex_setOf_isRelaxedFeasible`,
   `Papers.arxiv_2202_06303.convex_setOf_isFullRelaxedFeasible`,
   `Papers.arxiv_2202_06303.convexOn_relaxedObjective`,
   `Papers.arxiv_2202_06303.convexOn_fullRelaxedObjective`.
-* `arXiv:2202.06303v1`, Section 3 (, , lines 323–343):
+* `arXiv:2202.06303v1`, Section 3 (Assumption 1 and Remark 1, lines 323–343):
   `Papers.arxiv_2202_06303.firstSegWork_eq_of_flatStart`,
   `Papers.arxiv_2202_06303.firstSegWork_pos_of_flatStart`,
   `Papers.arxiv_2202_06303.firstSegForce_pos_of_flatStart`.
-* `arXiv:2202.06303v1`, Subsection 3.1 (, ,
-  , , ,
-  , , ,
-  , , ,
-  , lines 354–484):
+* `arXiv:2202.06303v1`, Subsection 3.1 (Equations (25)–(35) and Remarks 2–5, lines 354–484):
   `Papers.arxiv_2202_06303.part1InitBetaVar`, `Papers.arxiv_2202_06303.part1VelStep`,
   `Papers.arxiv_2202_06303.part1BetaStep`,
   `Papers.arxiv_2202_06303.part1AlphaStep`, `Papers.arxiv_2202_06303.part1BetaChain`,
@@ -97,8 +93,8 @@ Optimization* (`arXiv:2202.06303v1`, lines 295–484).
 
 ## Formalization Notes
 
-In `arXiv:2202.06303v1`, Subsection 3.1 (, lines 356–484) and Remark
- (lines 340–343), the perturbation for segment `i > 1` (`0 < i.val` in
+In `arXiv:2202.06303v1`, Subsection 3.1 (Equations (25)–(35), lines 356–484) and Remark 1
+(lines 340–343), the perturbation for segment `i > 1` (`0 < i.val` in
 0-indexed `Fin N`) maintains `F_i \Delta d` constant while decreasing `\alpha_i` to
 `\tilde{\alpha}_i = \alpha_i - \varepsilon_{i,\alpha}` in order to
 offset the increases in `\alpha_1, \dots, \alpha_{i-1}`. While increasing `\alpha_n` (`1 \le n < i`)
@@ -115,7 +111,7 @@ even when all physical
 conditions, `M g \Delta H_1 = 0`, and `v_N^2 < \beta_N` hold.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_06303
 
@@ -223,14 +219,14 @@ set `{S : RelaxedTraj N | IsRelaxedFeasible P S}`. -/
 theorem convexOn_relaxedObjective {N : ℕ} (P : TrainParams N) :
     ConvexOn ℝ {S : RelaxedTraj N | IsRelaxedFeasible P S} RelaxedTraj.objective :=
   (RelaxedTraj.objectiveLinearMap.convexOn (convex_setOf_isRelaxedFeasible P)).congr
-    fun _ _ ↦ rfl
+    fun S _ ↦ RelaxedTraj.objectiveLinearMap_apply S
 
 /-- The total energy objective `RelaxedTraj.objective` is convex on the full-horizon relaxed
 feasible set `{S : RelaxedTraj N | IsFullRelaxedFeasible P S}`. -/
 theorem convexOn_fullRelaxedObjective {N : ℕ} (P : TrainParams N) :
     ConvexOn ℝ {S : RelaxedTraj N | IsFullRelaxedFeasible P S} RelaxedTraj.objective :=
   (RelaxedTraj.objectiveLinearMap.convexOn (convex_setOf_isFullRelaxedFeasible P)).congr
-    fun _ _ ↦ rfl
+    fun S _ ↦ RelaxedTraj.objectiveLinearMap_apply S
 
 /-! ### 2. First-Segment Flat-Start Mechanics -/
 
@@ -289,11 +285,11 @@ noncomputable def part1InitBetaVar {N : ℕ} (P : TrainParams N) (εv : ℝ) : �
 
 /-- Definitional equation for `Papers.arxiv_2202_06303.part1InitBetaVar`. -/
 theorem part1InitBetaVar_def {N : ℕ} (P : TrainParams N) (εv : ℝ) :
-    part1InitBetaVar P εv = P.segLen * P.davisB / (0.5 * P.mass) * εv := rfl
+    part1InitBetaVar P εv = P.segLen * P.davisB / (0.5 * P.mass) * εv := by rfl
 
 @[simp, grind =]
 theorem part1InitBetaVar_zero {N : ℕ} (P : TrainParams N) : part1InitBetaVar P 0 = 0 := by
-  simp [part1InitBetaVar_def]
+  simp [part1InitBetaVar_def P]
 
 /-- Work-compensation identity `0.5 * P.mass * part1InitBetaVar P εv = P.segLen * P.davisB * εv`
 when `P.mass ≠ 0`. -/
@@ -327,7 +323,7 @@ theorem continuous_part1InitBetaVar {N : ℕ} (P : TrainParams N) :
 noncomputable def part1VelStep (vn εβ : ℝ) : ℝ := vn - √(vn ^ 2 - εβ)
 
 /-- Definitional equation for `Papers.arxiv_2202_06303.part1VelStep`. -/
-theorem part1VelStep_def (vn εβ : ℝ) : part1VelStep vn εβ = vn - √(vn ^ 2 - εβ) := rfl
+theorem part1VelStep_def (vn εβ : ℝ) : part1VelStep vn εβ = vn - √(vn ^ 2 - εβ) := by rfl
 
 @[simp, grind =]
 theorem part1VelStep_zero_right (vn : ℝ) (hvn : 0 ≤ vn) : part1VelStep vn 0 = 0 := by
@@ -397,12 +393,12 @@ noncomputable def part1BetaStep {N : ℕ} (P : TrainParams N) (εβ εv : ℝ) :
 theorem part1BetaStep_def {N : ℕ} (P : TrainParams N) (εβ εv : ℝ) :
     part1BetaStep P εβ εv =
       ((0.5 * P.mass + P.davisC * P.segLen) * εβ + P.davisB * P.segLen * εv) / (0.5 * P.mass) :=
-  rfl
+  by rfl
 
 /-- Zero-variation evaluation `part1BetaStep P 0 0 = 0`. -/
 @[grind =]
 theorem part1BetaStep_zero {N : ℕ} (P : TrainParams N) : part1BetaStep P 0 0 = 0 := by
-  simp [part1BetaStep_def]
+  simp [part1BetaStep_def P]
 
 /-- Work-invariance identity for `Papers.arxiv_2202_06303.part1BetaStep` when `P.mass ≠ 0`. -/
 theorem half_mass_mul_part1BetaStep {N : ℕ} {P : TrainParams N} (hM : P.mass ≠ 0) (εβ εv : ℝ) :
@@ -455,7 +451,7 @@ theorem continuous_part1BetaStep {N : ℕ} (P : TrainParams N) :
 noncomputable def part1AlphaStep (vn αn εv : ℝ) : ℝ := αn * εv / (vn - εv)
 
 /-- Definitional equation for `Papers.arxiv_2202_06303.part1AlphaStep`. -/
-theorem part1AlphaStep_def (vn αn εv : ℝ) : part1AlphaStep vn αn εv = αn * εv / (vn - εv) := rfl
+theorem part1AlphaStep_def (vn αn εv : ℝ) : part1AlphaStep vn αn εv = αn * εv / (vn - εv) := by rfl
 
 @[simp, grind =]
 theorem part1AlphaStep_zero (vn αn : ℝ) : part1AlphaStep vn αn 0 = 0 := by
@@ -503,7 +499,7 @@ theorem continuousOn_part1AlphaStep (vn αn : ℝ) :
 @[simp]
 theorem part1BetaStep_zero_left {N : ℕ} (P : TrainParams N) (εv : ℝ) :
     part1BetaStep P 0 εv = part1InitBetaVar P εv := by
-  rw [part1BetaStep_def, part1InitBetaVar_def]; ring
+  rw [part1BetaStep_def P, part1InitBetaVar_def P]; ring
 
 /-! ### Backward-propagated recurrence chain and strict-descent perturbation -/
 
@@ -527,7 +523,7 @@ noncomputable def part1BetaChain {N : ℕ} (P : TrainParams N) (S : RelaxedTraj 
 theorem part1BetaChain_def {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
     (i : Fin N) (εiv : ℝ) (n : Fin N) :
     part1BetaChain P S i εiv n =
-      if n.val ≤ i.val then (part1ChainPair P S i εiv (i.val - n.val)).1 else 0 := rfl
+      if n.val ≤ i.val then (part1ChainPair P S i εiv (i.val - n.val)).1 else 0 := by rfl
 
 /-- Backward-propagated speed variation `ε_{n,v}` at segment `n` induced by `ε_{i,v} = εiv`. -/
 noncomputable def part1VelChain {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
@@ -538,7 +534,7 @@ noncomputable def part1VelChain {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N
 theorem part1VelChain_def {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
     (i : Fin N) (εiv : ℝ) (n : Fin N) :
     part1VelChain P S i εiv n =
-      if n.val ≤ i.val then (part1ChainPair P S i εiv (i.val - n.val)).2 else 0 := rfl
+      if n.val ≤ i.val then (part1ChainPair P S i εiv (i.val - n.val)).2 else 0 := by rfl
 
 /-- Backward-propagated reciprocal-speed increase `ε_{n,α}` for `n < i` (and `0` for `n ≥ i`). -/
 noncomputable def part1AlphaChain {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
@@ -550,7 +546,7 @@ theorem part1AlphaChain_def {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
     (i : Fin N) (εiv : ℝ) (n : Fin N) :
     part1AlphaChain P S i εiv n =
       if n.val < i.val then part1AlphaStep (S.v n.succ) (S.α n) (part1VelChain P S i εiv n)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Total offsetting reduction `ε_{i,α} = ∑_{n < i} ε_{n,α}` applied to `α_i`. -/
 noncomputable def part1AlphaSum {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
@@ -560,35 +556,35 @@ noncomputable def part1AlphaSum {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N
 /-- Definitional equation for `Papers.arxiv_2202_06303.part1AlphaSum`. -/
 theorem part1AlphaSum_def {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
     (i : Fin N) (εiv : ℝ) :
-    part1AlphaSum P S i εiv = ∑ n : Fin N, part1AlphaChain P S i εiv n := rfl
+    part1AlphaSum P S i εiv = ∑ n : Fin N, part1AlphaChain P S i εiv n := by rfl
 
 @[simp, grind =]
 theorem part1BetaChain_self {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
     (i : Fin N) (εiv : ℝ) : part1BetaChain P S i εiv i = 0 := by
-  simp [part1BetaChain_def, part1ChainPair]
+  simp [part1BetaChain_def P S, part1ChainPair]
 
 @[simp, grind =]
 theorem part1VelChain_self {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
     (i : Fin N) (εiv : ℝ) : part1VelChain P S i εiv i = εiv := by
-  simp [part1VelChain_def, part1ChainPair]
+  simp [part1VelChain_def P S, part1ChainPair]
 
 @[simp]
 theorem part1AlphaChain_of_ge {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
     (i : Fin N) (εiv : ℝ) {n : Fin N} (h : i.val ≤ n.val) :
     part1AlphaChain P S i εiv n = 0 := by
-  rw [part1AlphaChain_def, ite_eq_right_iff]; intro hlt; omega
+  rw [part1AlphaChain_def P S, ite_eq_right_iff]; intro hlt; omega
 
 /-- For `i < n`, `part1BetaChain` vanishes. -/
 theorem part1BetaChain_of_gt {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
     (i : Fin N) (εiv : ℝ) {n : Fin N} (h : i.val < n.val) :
     part1BetaChain P S i εiv n = 0 := by
-  rw [part1BetaChain_def, ite_eq_right_iff]; intro hle; omega
+  rw [part1BetaChain_def P S, ite_eq_right_iff]; intro hle; omega
 
 /-- For `i < n`, `part1VelChain` vanishes. -/
 theorem part1VelChain_of_gt {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
     (i : Fin N) (εiv : ℝ) {n : Fin N} (h : i.val < n.val) :
     part1VelChain P S i εiv n = 0 := by
-  rw [part1VelChain_def, ite_eq_right_iff]; intro hle; omega
+  rw [part1VelChain_def P S, ite_eq_right_iff]; intro hle; omega
 
 /-- Stepwise recurrence for `part1BetaChain` at `n < i` in terms of `n + 1`. -/
 theorem part1BetaChain_step {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
@@ -599,7 +595,8 @@ theorem part1BetaChain_step {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
   have hle' : n.val + 1 ≤ i.val := hn
   have hsub : i.val - n.val = (i.val - (n.val + 1)) + 1 := by omega
   have hd : i.val - (n.val + 1) < i.val := by omega
-  simp only [part1BetaChain_def, part1VelChain_def, hn.le, hle', ite_true, hsub, part1ChainPair]
+  simp only [part1BetaChain_def P S, part1VelChain_def P S, hn.le, hle', ite_true, hsub,
+    part1ChainPair]
   split_ifs; rfl
 
 /-- Stepwise formula for `part1VelChain` at `n < i` via `part1VelStep`. -/
@@ -839,7 +836,7 @@ theorem part1PerturbTraj_def {N : ℕ} (P : TrainParams N) (S : RelaxedTraj N)
         (fun k ↦ S.v k.succ - part1VelChain P S i εiv k)
         (fun k ↦ if k = i then S.α i - part1AlphaSum P S i εiv
           else S.α k + part1AlphaChain P S i εiv k)
-        (fun k ↦ S.β k.succ - part1BetaChain P S i εiv k) := rfl
+        (fun k ↦ S.β k.succ - part1BetaChain P S i εiv k) := by rfl
 
 private theorem part1_relaxedWork_orig {N : ℕ} {P : TrainParams N} {S : RelaxedTraj N}
     (hS : IsRelaxedFeasible P S) (k : Fin N) :
@@ -1249,7 +1246,7 @@ def part1CounterParams : TrainParams 2 where
 /-- Definitional equation for `Papers.arxiv_2202_06303.part1CounterParams`. -/
 theorem part1CounterParams_def :
     part1CounterParams =
-      ⟨1, 2, 2, 15, ![0, -5], 1, 10, 1, 500, 20, 500, 1, 1, ![10, 7]⟩ := rfl
+      ⟨1, 2, 2, 15, ![0, -5], 1, 10, 1, 500, 20, 500, 1, 1, ![10, 7]⟩ := by rfl
 
 /-- `part1CounterParams` satisfies every physical positivity and efficiency condition. -/
 theorem part1CounterParams_isPhysical : part1CounterParams.IsPhysical := by
@@ -1273,13 +1270,13 @@ noncomputable def part1CounterRelaxedWitness : RelaxedTraj 2 :=
 /-- Definitional equation for `Papers.arxiv_2202_06303.part1CounterRelaxedWitness`. -/
 theorem part1CounterRelaxedWitness_def :
     part1CounterRelaxedWitness =
-      RelaxedTraj.ofVars part1CounterParams ![1, 6] ![1, 1] ![1, 145 / 4] := rfl
+      RelaxedTraj.ofVars part1CounterParams ![1, 6] ![1, 1] ![1, 145 / 4] := by rfl
 
 private theorem fin2_cases_castSucc_one (v : Fin 2 → ℝ) :
-    Fin.cases (motive := fun _ ↦ ℝ) 0 v (⟨1, by decide⟩ : Fin 2).castSucc = v 0 := rfl
+    Fin.cases (motive := fun _ ↦ ℝ) 0 v (⟨1, by decide⟩ : Fin 2).castSucc = v 0 := by rfl
 
 private theorem fin2_cases_castSucc_one' (v : Fin 2 → ℝ) :
-    Fin.cases (motive := fun _ ↦ ℝ) 0 v (1 : Fin 2).castSucc = v 0 := rfl
+    Fin.cases (motive := fun _ ↦ ℝ) 0 v (1 : Fin 2).castSucc = v 0 := by rfl
 
 private theorem part1Counter_nonconvex_feasible :
     IsNonconvexFeasible part1CounterParams
@@ -1428,7 +1425,7 @@ theorem part1Counterexample :
       simp only [NonconvexTraj.toRelaxedTraj_alpha, NonconvexTraj.toRelaxedTraj_v]
       change 1 / S₁.v 2 * S₁.v 2 = 1; field_simp [hv2_S₁.ne']
     have hS₁_lb := part1Counter_exact_lower_bound hS₁.isRelaxedFeasible_toRelaxedTraj hlt1
-    have hobj_eq : S₁.toRelaxedTraj.objective = S₁.objective := rfl
+    have hobj_eq : S₁.toRelaxedTraj.objective = S₁.objective := S₁.toRelaxedTraj_objective
     linarith
   have h_sat : ∀ S₂ : RelaxedTraj 2, IsRelaxedFeasible part1CounterParams S₂ → S₂.F 1 < 0 →
       ¬ (-part1CounterParams.maxBrakePower * S₂.α 1 < S₂.F 1 ∧

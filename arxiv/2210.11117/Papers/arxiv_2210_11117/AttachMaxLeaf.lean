@@ -34,8 +34,8 @@ that they are mutual inverses and establish the decomposition equivalence
 
 ## Source correspondence
 
-- , , and the recursive decomposition step of
-  : Chen and Ohlig, `arXiv:2210.11117v2`, Section 4.1.
+- Lemma 4.11, Remark 4.12, and the recursive decomposition step of Theorem 4.13:
+  Chen and Ohlig, `arXiv:2210.11117v2`, Section 4.1.
 
 ## Formalization Notes
 
@@ -48,7 +48,7 @@ open SimpleGraph
 
 public section
 
-/-! ### Attaching the maximum-label leaf (`lem:leafmeansudftt`) -/
+/-! ### Attaching the maximum-label leaf (Lemma 4.11) -/
 
 section AttachMax
 
@@ -266,12 +266,12 @@ def attachMaxFTT {n : ℕ} (T : FullyTieredTree n) (a : Fin n) : FullyTieredTree
 @[simp]
 theorem attachMaxFTT_graph {n : ℕ} (T : FullyTieredTree n) (a : Fin n) :
     (attachMaxFTT T a).graph = attachMaxGraph T.graph a := by
-  rw [attachMaxFTT]
+  let _ := T.graph; rw [attachMaxFTT]
 
 @[simp]
 theorem attachMaxFTT_tier {n : ℕ} (T : FullyTieredTree n) (a : Fin n) :
     (attachMaxFTT T a).tier = 1 := by
-  rw [attachMaxFTT]
+  let _ := T.tier; rw [attachMaxFTT]
 
 /-- Weight preservation under attaching the maximum-label leaf to an upper-diagonal FTT. -/
 theorem weight_attachMaxFTT_eq_zero :
@@ -478,7 +478,7 @@ theorem attachMaxLeaf_val {n : ℕ} (T : UpperDiagonalFTT n) (a : Fin n) :
 
 end AttachMax
 
-/-! ### Removing the maximum-label leaf (`rem:workstoo`) and successor equivalence -/
+/-! ### Removing the maximum-label leaf (Remark 4.12) and successor equivalence -/
 
 section RemoveMax
 

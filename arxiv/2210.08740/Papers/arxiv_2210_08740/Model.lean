@@ -57,30 +57,40 @@ Markov Decision Processes with Long-Run CVaR Criterion"* (`arXiv:2210.08740v1`),
 
 ## Source correspondence
 
-- Section 2: `IsErgodicMDP`,
+- Section 2 (`CVaR_MDP_v16.tex:257-304`): `IsErgodicMDP`,
   `isErgodicMDP_iff_forall_isStochasticMatrix`, `isProbDist_policyStateActionOccupancy`,
   `policyStateActionOccupancy_flow_balance`, `steadyCostMeasure`,
   `tendsto_timeMarginalState_ergodic`.
-- `\label{eq_CVaRdef0}`, `\label{eq_VaR1}`: `longRunVaR`, `longRunCVaR`,
-  `timeMarginalCostMeasure`, `eventually_timeMarginalVaR_eq`, `tendsto_timeMarginalVaR`,
-  `tendsto_timeMarginalCVaR`, `tendsto_cesaro_timeMarginalCVaR`.
-- `\label{eq_CVaRf}`, `\label{eq_CVaR3}`: `pseudoCost`, `pseudoCVaR`,
-  `pseudoCVaR_eq_rockafellarUryasevObj`, `pseudoCVaR_eq_policyAverageCost`,
+- Eq. (1) (`CVaR_MDP_v16.tex:317-325`) and Eq. (2) (`CVaR_MDP_v16.tex:327-329`): `longRunVaR`,
+  `longRunCVaR`, `timeMarginalCostMeasure`, `eventually_timeMarginalVaR_eq`,
+  `tendsto_timeMarginalVaR`, `tendsto_timeMarginalCVaR`, `tendsto_cesaro_timeMarginalCVaR`.
+- Eq. (4) (`CVaR_MDP_v16.tex:345-348`) and Eq. (6) (`CVaR_MDP_v16.tex:365-367`): `pseudoCost`,
+  `pseudoCVaR`, `pseudoCVaR_eq_rockafellarUryasevObj`, `pseudoCVaR_eq_policyAverageCost`,
   `longRunCVaR_eq_pseudoCVaR_longRunVaR`.
 
 ## Formalization notes
 
-In `\label{eq_VaR1}` (`CVaR_MDP_v16.tex:327-329`), the paper states
-$\mathrm{VaR}^\pi = \lim_{t \to \infty} \mathrm{VaR}(C_t^\pi)$ unconditionally for ergodic MDPs.
-Because the state-action space is finite, if the steady-state cost CDF hits $\alpha$ with
-equality at $\mathrm{VaR}^\pi$ ($F^\pi(\mathrm{VaR}^\pi) = \alpha$), $\mathrm{VaR}(C_t^\pi)$ can
-jump to the next larger cost atom when $F_{C_t^\pi}(\mathrm{VaR}^\pi) < \alpha$ (see
-`Papers.arxiv_2210_08740.counterexample_eq_VaR1` in `Witnesses.lean`). Under the quantile
-non-degeneracy hypothesis $F^\pi(\mathrm{VaR}^\pi) > \alpha$, `eventually_timeMarginalVaR_eq` and
-`tendsto_timeMarginalVaR` establish the limit.
+1. **Discrete-atom $\mathrm{CVaR}$ definition (`CVaR_MDP_v16.tex:305-308`)**: Section 2 writes the
+   informal conditional expectation $\mathrm{CVaR}(C_t^d) := \mathbb{E}\{C_t^d \mid C_t^d \ge
+   F_{C_t^d}^{-1}(\alpha)\}$, which omits tail-splitting when the discrete cost law has a positive
+   atom at $\mathrm{VaR}$ and therefore disagrees with Eq. (6) (`CVaR_MDP_v16.tex:365-367`) and
+   Lemma 1 (`CVaR_MDP_v16.tex:389-397`) (see
+   `Papers.arxiv_2210_08740.counterexample_conditionalExpectation_eq_CVaR3` in `Witnesses.lean`).
+   We define `longRunCVaR` via the standard Rockafellar–Uryasev expected shortfall
+   `ProbabilityTheory.expectedShortfall (steadyCostMeasure c hPπ) α`, matching Eq. (1), Eq. (6),
+   and Lemma 1 unconditionally for all discrete steady-state laws.
+2. **Time-marginal $\mathrm{VaR}$ convergence (Eq. (2), `CVaR_MDP_v16.tex:327-329`)**: the paper
+   states $\mathrm{VaR}^\pi = \lim_{t \to \infty} \mathrm{VaR}(C_t^\pi)$ unconditionally for
+   ergodic MDPs. Because the state-action space is finite, if the steady-state cost CDF hits
+   $\alpha$ with equality at $\mathrm{VaR}^\pi$ ($F^\pi(\mathrm{VaR}^\pi) = \alpha$),
+   $\mathrm{VaR}(C_t^\pi)$ can jump to the next larger cost atom when
+   $F_{C_t^\pi}(\mathrm{VaR}^\pi) < \alpha$ (see `Papers.arxiv_2210_08740.counterexample_eq_VaR1`
+   in `Witnesses.lean`). Under the sharp quantile non-degeneracy hypothesis
+   $F^\pi(\mathrm{VaR}^\pi) > \alpha$, `eventually_timeMarginalVaR_eq` and `tendsto_timeMarginalVaR`
+   establish the limit.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set Topology
 open scoped BigOperators ENNReal Matrix Topology
@@ -109,7 +119,7 @@ lemma isErgodicMDP_def (P : S → A → S → ℝ) :
         ∀ d : S → A,
           (mdpPolicyTransitionMatrix P (deterministicPolicyMatrix d)).IsIrreducible ∧
             (mdpPolicyTransitionMatrix P (deterministicPolicyMatrix d)).IsAperiodic) :=
-  rfl
+  by rfl
 
 /-- Characterization of `Papers.arxiv_2210_08740.IsErgodicMDP`. -/
 @[simp, grind =]
@@ -338,7 +348,7 @@ lemma steadyCostMeasure_def {P : S → A → S → ℝ} (c : S → A → ℝ) {�
     steadyCostMeasure c hPπ =
       Measure.sum fun sa : S × A ↦
         ENNReal.ofReal (policyStateActionOccupancy hPπ sa) • Measure.dirac (c sa.1 sa.2) :=
-  rfl
+  by rfl
 
 /-- Evaluation of `steadyCostMeasure c hPπ` on a set `B : Set ℝ`. -/
 @[simp, grind =]
@@ -460,13 +470,13 @@ noncomputable def pseudoCost {S A : Type*} (c : S → A → ℝ) (α y : ℝ) (s
 /-- Definitional equality for `Papers.arxiv_2210_08740.pseudoCost`. -/
 lemma pseudoCost_def {S A : Type*} (c : S → A → ℝ) (α y : ℝ) :
     pseudoCost c α y = fun s a ↦ y + (1 - α)⁻¹ * max (c s a - y) 0 :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2210_08740.pseudoCost`. -/
 @[simp, grind =]
 lemma pseudoCost_apply {S A : Type*} (c : S → A → ℝ) (α y : ℝ) (s : S) (a : A) :
     pseudoCost c α y s a = y + (1 - α)⁻¹ * max (c s a - y) 0 :=
-  rfl
+  by rfl
 
 end PseudoCostDefs
 
@@ -485,7 +495,7 @@ noncomputable def longRunVaR {P : S → A → S → ℝ} (c : S → A → ℝ) (
 lemma longRunVaR_def {P : S → A → S → ℝ} (c : S → A → ℝ) (α : ℝ)
     {π : Matrix S A ℝ} (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain) :
     longRunVaR c α hPπ = valueAtRisk (steadyCostMeasure c hPπ) α :=
-  rfl
+  by rfl
 
 /-- **Long-run Conditional Value-at-Risk** $\mathrm{CVaR}^\pi$ at confidence
 level $\alpha$ under stationary policy `π`: the expected shortfall of the steady-state cost law
@@ -498,7 +508,7 @@ noncomputable def longRunCVaR {P : S → A → S → ℝ} (c : S → A → ℝ) 
 lemma longRunCVaR_def {P : S → A → S → ℝ} (c : S → A → ℝ) (α : ℝ)
     {π : Matrix S A ℝ} (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain) :
     longRunCVaR c α hPπ = expectedShortfall (steadyCostMeasure c hPπ) α :=
-  rfl
+  by rfl
 
 /-- **Long-run pseudo-CVaR** $\widetilde{\mathrm{CVaR}}^\pi(y) := \sum_{i, a} \pi^\pi(i, a)\,
 \tilde{c}(y, i, a)$ under stationary policy `π` at pseudo-VaR `y`. -/
@@ -511,7 +521,7 @@ lemma pseudoCVaR_def {P : S → A → S → ℝ} (c : S → A → ℝ) (α : ℝ
     {π : Matrix S A ℝ} (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain) :
     pseudoCVaR c α hPπ =
       fun y ↦ ∑ sa : S × A, policyStateActionOccupancy hPπ sa * pseudoCost c α y sa.1 sa.2 :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2210_08740.pseudoCVaR`. -/
 @[simp, grind =]
@@ -519,7 +529,7 @@ lemma pseudoCVaR_apply {P : S → A → S → ℝ} (c : S → A → ℝ) (α : �
     {π : Matrix S A ℝ} (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain) (y : ℝ) :
     pseudoCVaR c α hPπ y =
       ∑ sa : S × A, policyStateActionOccupancy hPπ sa * pseudoCost c α y sa.1 sa.2 :=
-  rfl
+  by rfl
 
 /-- `pseudoCVaR c α hPπ y` equals the Rockafellar–Uryasev excess-loss functional
 `rockafellarUryasevObj (steadyCostMeasure c hPπ) α y`. -/
@@ -578,7 +588,7 @@ noncomputable def timeMarginalStateAction (P : S → A → S → ℝ) (ν : S �
 lemma timeMarginalStateAction_def (P : S → A → S → ℝ) (ν : S → ℝ) (π : Matrix S A ℝ) (t : ℕ) :
     timeMarginalStateAction P ν π t =
       fun sa ↦ (ν ᵥ* (mdpPolicyTransitionMatrix P π) ^ t) sa.1 * π sa.1 sa.2 :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2210_08740.timeMarginalStateAction`. -/
 @[simp, grind =]
@@ -586,7 +596,7 @@ lemma timeMarginalStateAction_apply (P : S → A → S → ℝ) (ν : S → ℝ)
     (t : ℕ) (s : S) (a : A) :
     timeMarginalStateAction P ν π t (s, a) =
       (ν ᵥ* (mdpPolicyTransitionMatrix P π) ^ t) s * π s a :=
-  rfl
+  by rfl
 
 /-- Time-`t` instantaneous cost distribution on `ℝ` starting from initial distribution `ν` under
 stationary policy `π`. -/
@@ -601,7 +611,7 @@ lemma timeMarginalCostMeasure_def (P : S → A → S → ℝ) (c : S → A → �
     timeMarginalCostMeasure P c ν π t =
       Measure.sum fun sa : S × A ↦
         ENNReal.ofReal (timeMarginalStateAction P ν π t sa) • Measure.dirac (c sa.1 sa.2) :=
-  rfl
+  by rfl
 
 private lemma isStochasticMatrix_pow {M : Matrix S S ℝ} (hM : IsStochasticMatrix M) (t : ℕ) :
     IsStochasticMatrix (M ^ t) := by

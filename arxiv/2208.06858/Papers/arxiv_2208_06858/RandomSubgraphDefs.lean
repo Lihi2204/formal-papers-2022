@@ -16,7 +16,7 @@ public import PaperLib.Combinatorics.SimpleGraph.AvgInducedIndep
 public import PaperLib.Combinatorics.SimpleGraph.Kneser
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Order.Monotone.Basic
-public import Papers.arxiv_2208_06858.Defs
+import Papers.arxiv_2208_06858.Defs
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Combinatorics.SetFamily.FourFunctions
 import Mathlib.Data.Finset.Max
@@ -486,7 +486,7 @@ theorem partUnion_eq_biUnion {V : Type*} [Fintype V] [DecidableEq V] {r : ℕ}
     partUnion U R = R.biUnion U := by
   ext v; simp
 
-/-- The random-subgraph parameter `α*(G)` (`main.tex:404`), taking the supremum over positively
+/-- The random-subgraph parameter `α*(G)` (`main.tex:398`), taking the supremum over positively
 correlated `1/2`-marginal distributions `D` and vertex partitions `U : Fin r → Finset V`
 (`∀ v, ∃! i, v ∈ U i`). -/
 noncomputable def alphaStar {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
@@ -655,7 +655,7 @@ theorem alphaStar_eq_of_iso {V W : Type*} [Fintype V] [Fintype W]
     alphaStar G = alphaStar H :=
   le_antisymm (alphaStar_le_of_iso e) (alphaStar_le_of_iso e.symm)
 
-/-- The binomial random-subset parameter `α**(G)` (`main.tex:405`), reusing
+/-- The binomial random-subset parameter `α**(G)` (`main.tex:399`), reusing
 `SimpleGraph.avgInducedIndepRatio`. -/
 noncomputable abbrev alphaStarStar {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
   G.avgInducedIndepRatio
@@ -994,12 +994,12 @@ end RandomSubgraphParams
 
 section EpsilonAndConjectures
 
-/-- Extremal gap `ε*(α)` (`main.tex:406`). -/
+/-- Extremal gap `ε*(α)` (`main.tex:400`). -/
 noncomputable def epsStar (α : ℝ) : ℝ :=
   sInf {x : ℝ | ∃ (n : ℕ) (_ : NeZero n) (G : SimpleGraph (Fin n)),
     α ≤ barAlpha G ∧ x = barAlpha G - alphaStar G}
 
-/-- Extremal gap `ε**(α)` (`main.tex:407`). -/
+/-- Extremal gap `ε**(α)` (`main.tex:401`). -/
 noncomputable def epsStarStar (α : ℝ) : ℝ :=
   sInf {x : ℝ | ∃ (n : ℕ) (_ : NeZero n) (G : SimpleGraph (Fin n)),
     α ≤ barAlpha G ∧ x = barAlpha G - alphaStarStar G}
@@ -1142,8 +1142,7 @@ theorem epsStar_le_one_eighth {α : ℝ} (hα : α ≤ 1 / 2) : epsStar α ≤ 1
   rw [hbar, alphaStar_top_fin_two] at hle
   linarith
 
-/-- Conjecture `\ref{randomindset}` (`main.tex:409–411`): `ε*(α) > 0` for all
-`α ∈ (0, 1/2)`. -/
+/-- Conjecture 2.8 (`main.tex:403–405`): `ε*(α) > 0` for all `α ∈ (0, 1/2)`. -/
 def RandomIndSetConjecture : Prop :=
   ∀ α : ℝ, 0 < α → α < 1 / 2 → 0 < epsStar α
 
@@ -1155,7 +1154,7 @@ theorem randomIndSetConjecture_def :
 theorem randomIndSetConjecture_iff :
     RandomIndSetConjecture ↔ ∀ α : ℝ, 0 < α → α < 1 / 2 → 0 < epsStar α := by exact Iff.rfl
 
-/-- Conjecture `\ref{alphastar}` (`main.tex:431–432`): `ε**(α) > 0` for all `α ∈ (0, 1/2)`. -/
+/-- Conjecture 2.9 (`main.tex:427–428`): `ε**(α) > 0` for all `α ∈ (0, 1/2)`. -/
 def AlphaStarConjecture : Prop :=
   ∀ α : ℝ, 0 < α → α < 1 / 2 → 0 < epsStarStar α
 
@@ -1174,7 +1173,7 @@ theorem randomIndSetConjecture_imp_alphaStarConjecture :
 
 universe u in
 /-- Equivalence of `AlphaStarConjecture` with the explicit monotone-function formulation
-in `main.tex:434–438` (`barAlpha G = α → alphaStarStar G ≤ α - f α`). -/
+in `main.tex:429–435` (`barAlpha G = α → alphaStarStar G ≤ α - f α`). -/
 theorem exists_monotone_fn_iff_alphaStarConjecture :
     (∃ f : ℝ → ℝ, MonotoneOn f (Set.Ioo 0 (1 / 2)) ∧
       (∀ α ∈ Set.Ioo 0 (1 / 2), 0 < f α ∧ f α < 1 / 2) ∧

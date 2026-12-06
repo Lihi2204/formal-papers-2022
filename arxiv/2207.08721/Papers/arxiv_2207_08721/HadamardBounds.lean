@@ -64,12 +64,13 @@ All declarations below reside in `namespace Papers.arxiv_2207_08721`:
 ## Source correspondence
 
 - Lemma 2.2: `IsSectorialIn.posSemidef_fromBlocks_sec`.
-- Pairwise block Hadamard positivity and Eq. `\eqref{AA}`:
+- Pairwise block Hadamard positivity and Eq. `(11)` (`main.tex:445`):
   `IsSectorialIn.posSemidef_fromBlocks_hadamard_sec` and
   `IsSectorialIn.numericalRadius_hadamard_le_sec_mul_cartesianRe`.
-- Pairwise secant bound:
+- Pairwise secant bound (Theorem 2.3, `main.tex:400`):
   `IsRotSectorial.numericalRadius_hadamard_le_sec_mul`.
-- Equal-angle specialization (`\eqref{C2}`) and accretive-dissipative / Arlinskii–Popov remarks:
+- Equal-angle specialization (Eq. `(12)`, `main.tex:456`) and accretive-dissipative /
+  Arlinskii–Popov remarks:
   `IsRotSectorial.numericalRadius_hadamard_le_sec_sq_mul`,
   `IsRotSectorial.numericalRadius_hadamard_le_sec_sq_and_lt_two_of_lt_pi_div_four`,
   `IsAccretiveDissipative.numericalRadius_hadamard_le_two_mul`,
@@ -83,8 +84,9 @@ All declarations below reside in `namespace Papers.arxiv_2207_08721`:
 
 ## Formalization notes
 
-- In the source statement `\label{H1}`, the RHS prints `\sec(\alpha_1)\sec(\alpha_1)` instead of
-  `\sec(\alpha_1)\sec(\alpha_2)` (the proof uses `\sec(\alpha_1)\sec(\alpha_2)`).
+- In the source statement Theorem 2.3 (`main.tex:403`), the RHS prints
+  `\sec(\alpha_1)\sec(\alpha_1)` instead of `\sec(\alpha_1)\sec(\alpha_2)` (the proof uses
+  `\sec(\alpha_1)\sec(\alpha_2)`).
 - In the dissipative cases of the Arlinskii–Popov corollaries, the source reuses the accretive
   formula `|\lambda_1(\mathrm{Re}(X)^{-1}\mathrm{Im}(X))|`; for strictly dissipative matrices
   ($\mathrm{Im}(X) > 0$), rotating by $-i$ requires

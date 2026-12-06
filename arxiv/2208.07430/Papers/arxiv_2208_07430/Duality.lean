@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph McDonald, Katalin Bimbó,
-   "Topological duality for orthomodular lattices", arXiv:2208.07430,
+   "Topological duality for orthomodular lattices", arXiv:2208.07430v2,
    https://arxiv.org/abs/2208.07430. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2208_07430.Representation
 # Functorial Topological Duality for Orthomodular Lattices
 
 This module formalizes Section 4 of Joseph McDonald and Katalin Bimbó, *"Topological duality for
-orthomodular lattices"* (`arXiv:2208.07430`), under standard Lean axioms.
+orthomodular lattices"* (`arXiv:2208.07430v2`), under standard Lean axioms.
 
 Building on the topological representation and algebraic realization theorems of Section 3, we
 define orthomodular lattice homomorphisms and the concrete category $\mathbb{OML}$ (`OMLCat`),
@@ -33,31 +33,31 @@ hom-sets, and assemble the categorical dual equivalences $\mathbb{OML}^{\mathrm{
 
 ## Main declarations
 
-- `Papers.«arxiv-2208.07430».IsOMLHom`, `Papers.«arxiv-2208.07430».OMLHom`,
-  `Papers.«arxiv-2208.07430».omlHomOfReduced`, `Papers.«arxiv-2208.07430».OMLIso`,
-  `Papers.«arxiv-2208.07430».repOMLHom`, `Papers.«arxiv-2208.07430».repOMLIso`,
-  `Papers.«arxiv-2208.07430».OMLCat`: orthomodular lattice homomorphisms (`OrtholatticeHom`) and
+- `Papers.arxiv_2208_07430.IsOMLHom`, `Papers.arxiv_2208_07430.OMLHom`,
+  `Papers.arxiv_2208_07430.omlHomOfReduced`, `Papers.arxiv_2208_07430.OMLIso`,
+  `Papers.arxiv_2208_07430.repOMLHom`, `Papers.arxiv_2208_07430.repOMLIso`,
+  `Papers.arxiv_2208_07430.OMLCat`: orthomodular lattice homomorphisms (`OrtholatticeHom`) and
   isomorphisms (`OrtholatticeEquiv`), Definition 4.1's reduced-signature constructor
   $\langle \cdot, -, 0 \rangle$, canonical representation isomorphism, and bundled category
   $\mathbb{OML}$.
-- `Papers.«arxiv-2208.07430».IsWeakPMorphism`, `Papers.«arxiv-2208.07430».WeakPMorphism`,
-  `Papers.«arxiv-2208.07430».IsStrongPMorphism`,
-  `Papers.«arxiv-2208.07430».OMSRelHomeomorph.toWeakPMorphism`,
-  `Papers.«arxiv-2208.07430».realizationWeakPMorphism`, `Papers.«arxiv-2208.07430».OMSCat`:
+- `Papers.arxiv_2208_07430.IsWeakPMorphism`, `Papers.arxiv_2208_07430.WeakPMorphism`,
+  `Papers.arxiv_2208_07430.IsStrongPMorphism`,
+  `Papers.arxiv_2208_07430.OMSRelHomeomorph.toWeakPMorphism`,
+  `Papers.arxiv_2208_07430.realizationWeakPMorphism`, `Papers.arxiv_2208_07430.OMSCat`:
   continuous weak $p$-morphisms between orthomodular spaces, relation to modal $B$-frame
   $p$-morphisms on proper states, and bundled category $\mathbb{OMS}$.
-- `Papers.«arxiv-2208.07430».FilterSpectrum.comap`, `Papers.«arxiv-2208.07430».FilterSpectrum.map`,
-  `Papers.«arxiv-2208.07430».spectrumMap`, `Papers.«arxiv-2208.07430».spectrumFunctorOp`,
-  `Papers.«arxiv-2208.07430».spectrumFunctorToOp`: contravariant filter-spectrum functor
+- `Papers.arxiv_2208_07430.FilterSpectrum.comap`, `Papers.arxiv_2208_07430.FilterSpectrum.map`,
+  `Papers.arxiv_2208_07430.spectrumMap`, `Papers.arxiv_2208_07430.spectrumFunctorOp`,
+  `Papers.arxiv_2208_07430.spectrumFunctorToOp`: contravariant filter-spectrum functor
   $\mathscr{S}_F$ on morphisms and categories.
-- `Papers.«arxiv-2208.07430».ClopenOrthoStable.comap`, `Papers.«arxiv-2208.07430».algebraMap`,
-  `Papers.«arxiv-2208.07430».algebraFunctorToOp`, `Papers.«arxiv-2208.07430».algebraFunctorOp`:
+- `Papers.arxiv_2208_07430.ClopenOrthoStable.comap`, `Papers.arxiv_2208_07430.algebraMap`,
+  `Papers.arxiv_2208_07430.algebraFunctorToOp`, `Papers.arxiv_2208_07430.algebraFunctorOp`:
   contravariant clopen $\perp$-stable preimage functor $\mathscr{A}_F$ on morphisms and categories.
-- `Papers.«arxiv-2208.07430».repClopen_naturality`,
-  `Papers.«arxiv-2208.07430».realizationMap_naturality`,
-  `Papers.«arxiv-2208.07430».omlHomEquivWeakPMorphism`,
-  `Papers.«arxiv-2208.07430».weakPMorphismEquivOMLHom`,
-  `Papers.«arxiv-2208.07430».omlOpEquivOMS`, `Papers.«arxiv-2208.07430».omsOpEquivOML`: naturality
+- `Papers.arxiv_2208_07430.repClopen_naturality`,
+  `Papers.arxiv_2208_07430.realizationMap_naturality`,
+  `Papers.arxiv_2208_07430.omlHomEquivWeakPMorphism`,
+  `Papers.arxiv_2208_07430.weakPMorphismEquivOMLHom`,
+  `Papers.arxiv_2208_07430.omlOpEquivOMS`, `Papers.arxiv_2208_07430.omsOpEquivOML`: naturality
   squares, hom-set bijections, and functorial dual equivalences between $\mathbb{OML}$ and
   $\mathbb{OMS}$.
 
@@ -67,25 +67,25 @@ hom-sets, and assemble the categorical dual equivalences $\mathbb{OML}^{\mathrm{
   `isOMLHom_iff_exists_omlHom`, `omlHom_isOMLHom`, `omlHom_map_sasakiProj`,
   `omlHom_map_sasakiHook`, `OMLIso` (`OrtholatticeEquiv`), `omlIso_isOrthomodularIso`,
   `repOMLHom`, `repOMLIso`, `OMLCat`.
-- Definition 4.2 (`\label{p-morphism}`) & modal $B$-frame remark: `IsWeakPMorphism`,
+- Definition 4.2 & modal $B$-frame remark: `IsWeakPMorphism`,
   `WeakPMorphism`, `WeakPMorphism.map_top`, `WeakPMorphism.preimage_singleton_top`,
   `WeakPMorphism.preimage_orthoCompl`, `WeakPMorphism.monotone`,
   `not_ortho_refl_on_ne_top`, `not_ortho_symm`, `IsStrongPMorphism`,
   `OMSRelHomeomorph.toWeakPMorphism`, `OMSCat`.
-- Lemma 4.3 (`\label{homomorphism to continuous map}`): `FilterSpectrum.comap`,
+- Lemma 4.3: `FilterSpectrum.comap`,
   `FilterSpectrum.continuous_comap`, `FilterSpectrum.not_ortho_comap`,
   `FilterSpectrum.map`, `FilterSpectrum.exists_not_ortho_le_comap`, `spectrumMap`,
   `spectrumMap_id`, `spectrumMap_comp`, `spectrumFunctorOp`, `spectrumFunctorToOp`.
-- Lemma 4.4 (`\label{continuous map to homomorphism}`):
+- Lemma 4.4:
   `WeakPMorphism.isClopenOrthoStable_preimage`, `ClopenOrthoStable.comap`, `algebraMap`,
   `algebraMap_id`, `algebraMap_comp`, `algebraFunctorToOp`, `algebraFunctorOp`.
-- Theorem 4.5 (`\label{duality}`) & commutative diagrams: `repClopen_naturality`,
+- Theorem 4.5 & commutative diagrams: `repClopen_naturality`,
   `repOMLHom_naturality`, `realizationMap_naturality`, `realizationWeakPMorphism_naturality`,
   `omlHomEquivWeakPMorphism`, `spectrumMap_bijective`, `weakPMorphismEquivOMLHom`,
   `algebraMap_bijective`, `omlOpEquivOMS`, `omsOpEquivOML`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_07430
 
@@ -98,7 +98,7 @@ open scoped Papers.arxiv_2208_07430
 
 /-- Predicate characterizing an orthomodular lattice homomorphism $\phi \colon \mathfrak{A} \to
 \mathfrak{A}'$ preserving binary meets, orthocomplements, and the least element. -/
-def IsOMLHom {A B : Type*} [ComplOrthomodularLattice A] [ComplOrthomodularLattice B]
+@[expose] def IsOMLHom {A B : Type*} [ComplOrthomodularLattice A] [ComplOrthomodularLattice B]
     (f : A → B) : Prop :=
   (∀ a b : A, f (a ⊓ b) = f a ⊓ f b) ∧ (∀ a : A, f aᶜ = (f a)ᶜ) ∧ f ⊥ = ⊥
 /-- Definitional unfolding of `IsOMLHom`. -/
@@ -106,7 +106,7 @@ lemma isOMLHom_def {A B : Type*} [ComplOrthomodularLattice A] [ComplOrthomodular
     (f : A → B) :
     IsOMLHom f = ((∀ a b : A, f (a ⊓ b) = f a ⊓ f b) ∧ (∀ a : A, f aᶜ = (f a)ᶜ) ∧ f ⊥ = ⊥) := rfl
 /-- Equivalence unpacking `IsOMLHom f`. -/
-@[simp, grind =] lemma isOMLHom_iff {A B : Type*} [ComplOrthomodularLattice A]
+@[grind =] lemma isOMLHom_iff {A B : Type*} [ComplOrthomodularLattice A]
     [ComplOrthomodularLattice B] {f : A → B} :
     IsOMLHom f ↔ (∀ a b : A, f (a ⊓ b) = f a ⊓ f b) ∧ (∀ a : A, f aᶜ = (f a)ᶜ) ∧ f ⊥ = ⊥ :=
   Iff.rfl
@@ -129,7 +129,8 @@ abbrev OMLIso (A B : Type*) [ComplOrthomodularLattice A] [ComplOrthomodularLatti
 
 /-- Construct an `OMLHom` from Definition 4.1's reduced signature $\langle \cdot, -, 0 \rangle$
 preserving binary meets, orthocomplementation, and the least element. -/
-def omlHomOfReduced {A B : Type*} [ComplOrthomodularLattice A] [ComplOrthomodularLattice B]
+@[expose] def omlHomOfReduced {A B : Type*}
+    [ComplOrthomodularLattice A] [ComplOrthomodularLattice B]
     (f : A → B) (hinf : ∀ a b : A, f (a ⊓ b) = f a ⊓ f b)
     (hcompl : ∀ a : A, f aᶜ = (f a)ᶜ) (hbot : f ⊥ = ⊥) : OMLHom A B :=
   OrtholatticeHom.ofMapInfSupCompl f
@@ -192,7 +193,7 @@ homomorphism. -/
 
 /-- Canonical topological representation homomorphism $h \colon \mathfrak{A} \to
 \mathscr{A}_0(\mathscr{S}_0(\mathfrak{A}))$ bundled as an `OMLHom`. -/
-def repOMLHom (A : Type*) [ComplOrthomodularLattice A] :
+@[expose] def repOMLHom (A : Type*) [ComplOrthomodularLattice A] :
     OMLHom A (ClopenOrthoStable (FilterSpectrum A)) :=
   omlHomOfReduced repClopen repClopen_inf repClopen_compl repClopen_bot
 /-- Definitional unfolding of `repOMLHom` to `repClopen`. -/
@@ -204,7 +205,7 @@ lemma repOMLHom_def (A : Type*) [ComplOrthomodularLattice A] :
 
 /-- Canonical topological representation isomorphism $h \colon \mathfrak{A} \xrightarrow{\sim}
 \mathscr{A}_0(\mathscr{S}_0(\mathfrak{A}))$ bundled as an `OMLIso`. -/
-noncomputable def repOMLIso (A : Type*) [ComplOrthomodularLattice A] :
+@[expose] noncomputable def repOMLIso (A : Type*) [ComplOrthomodularLattice A] :
     OMLIso A (ClopenOrthoStable (FilterSpectrum A)) where
   toRelIso := repOrderIso A
   map_compl' := repOrderIso_compl
@@ -284,7 +285,7 @@ abbrev ofHom {A B : Type u} [ComplOrthomodularLattice A] [ComplOrthomodularLatti
 instance instInhabited : Inhabited OMLCat.{u} := ⟨of PUnit⟩
 
 /-- Construct a categorical isomorphism in `OMLCat.{u}` from a bundled `OMLIso`. -/
-def Iso.mk {A B : OMLCat.{u}} (e : OMLIso A B) : A ≅ B where
+@[expose] def Iso.mk {A B : OMLCat.{u}} (e : OMLIso A B) : A ≅ B where
   hom := ofHom e.toOrtholatticeHom; inv := ofHom e.symm.toOrtholatticeHom
   hom_inv_id := ext e.symm_apply_apply; inv_hom_id := ext e.apply_symm_apply
 /-- Forward morphism of `OMLCat.Iso.mk e`. -/
@@ -303,7 +304,7 @@ noncomputable def Iso.toOMLIso {A B : OMLCat.{u}} (e : A ≅ B) : OMLIso A B :=
      fun b ↦ ⟨e.inv.hom b, by change Hom.hom (e.inv ≫ e.hom) b = b; rw [e.inv_hom_id]; rfl⟩⟩
 /-- Pointwise evaluation of `OMLCat.Iso.toOMLIso`. -/
 @[simp, grind =] lemma Iso.toOMLIso_apply {A B : OMLCat.{u}} (e : A ≅ B) (a : A) :
-    Iso.toOMLIso e a = e.hom a := rfl
+    Iso.toOMLIso e a = e.hom a := by rfl
 
 end OMLCat
 
@@ -311,7 +312,7 @@ end OMLCat
 
 /-- Predicate characterizing a continuous weak $p$-morphism $\psi \colon \mathcal{X} \to
 \mathcal{X}'$ between orthomodular spaces. -/
-def IsWeakPMorphism {X Y : Type*} [TopologicalSpace X] [OrthomodularSpace X]
+@[expose] def IsWeakPMorphism {X Y : Type*} [TopologicalSpace X] [OrthomodularSpace X]
     [TopologicalSpace Y] [OrthomodularSpace Y] (ψ : X → Y) : Prop :=
   Continuous ψ ∧
     (∀ ⦃x y : X⦄, ¬ OrthomodularFrame.ortho x y → ¬ OrthomodularFrame.ortho (ψ x) (ψ y)) ∧
@@ -326,7 +327,7 @@ lemma isWeakPMorphism_def {X Y : Type*} [TopologicalSpace X] [OrthomodularSpace 
         (∀ ⦃z' : Y⦄ ⦃y : X⦄, ¬ OrthomodularFrame.ortho z' (ψ y) →
           ∃ x : X, ¬ OrthomodularFrame.ortho x y ∧ z' ≤ ψ x)) := rfl
 /-- Equivalence unpacking `IsWeakPMorphism ψ`. -/
-@[simp, grind =] lemma isWeakPMorphism_iff {X Y : Type*} [TopologicalSpace X] [OrthomodularSpace X]
+@[grind =] lemma isWeakPMorphism_iff {X Y : Type*} [TopologicalSpace X] [OrthomodularSpace X]
     [TopologicalSpace Y] [OrthomodularSpace Y] {ψ : X → Y} :
     IsWeakPMorphism ψ ↔
       Continuous ψ ∧
@@ -392,7 +393,7 @@ theorem isWeakPMorphism (ψ : WeakPMorphism X Y) : IsWeakPMorphism ψ :=
   ⟨ψ.continuous, ψ.not_ortho_map', ψ.exists_not_ortho_le_map'⟩
 
 /-- Construct a `WeakPMorphism` from a map satisfying `IsWeakPMorphism`. -/
-def ofIsWeakPMorphism (f : X → Y) (hf : IsWeakPMorphism f) : WeakPMorphism X Y :=
+@[expose] def ofIsWeakPMorphism (f : X → Y) (hf : IsWeakPMorphism f) : WeakPMorphism X Y :=
   ⟨f, hf.1, hf.2.1, hf.2.2⟩
 /-- Evaluation of `WeakPMorphism.ofIsWeakPMorphism` reduces to `f x`. -/
 @[simp, grind =] lemma ofIsWeakPMorphism_apply (f : X → Y) (hf : IsWeakPMorphism f) (x : X) :
@@ -468,7 +469,8 @@ theorem monotone (ψ : WeakPMorphism X Y) : Monotone ψ := by
 variable (X) in
 /-- Identity continuous weak $p$-morphism $\mathrm{id}_{\mathcal{X}} \colon \mathcal{X} \to
 \mathcal{X}$. -/
-def id : WeakPMorphism X X := ⟨_root_.id, continuous_id, fun _ _ h ↦ h, fun z _ h ↦ ⟨z, h, le_rfl⟩⟩
+@[expose] def id : WeakPMorphism X X :=
+  ⟨_root_.id, continuous_id, fun _ _ h ↦ h, fun z _ h ↦ ⟨z, h, le_rfl⟩⟩
 variable (X) in
 /-- Definitional unfolding of `WeakPMorphism.id`. -/
 lemma id_def : (WeakPMorphism.id X : X → X) = _root_.id := rfl
@@ -476,7 +478,7 @@ lemma id_def : (WeakPMorphism.id X : X → X) = _root_.id := rfl
 @[simp, grind =] lemma id_apply (x : X) : WeakPMorphism.id X x = x := rfl
 
 /-- Composition $\psi_2 \circ \psi_1$ of continuous weak $p$-morphisms. -/
-def comp (ψ₂ : WeakPMorphism Y Z) (ψ₁ : WeakPMorphism X Y) : WeakPMorphism X Z where
+@[expose] def comp (ψ₂ : WeakPMorphism Y Z) (ψ₁ : WeakPMorphism X Y) : WeakPMorphism X Z where
   toFun x := ψ₂ (ψ₁ x)
   continuous_toFun := ψ₂.continuous.comp ψ₁.continuous
   not_ortho_map' _ _ h := ψ₂.not_ortho_map (ψ₁.not_ortho_map h)
@@ -517,7 +519,7 @@ theorem not_ortho_symm {X : Type*} [OrthomodularFrame X] {x y : X}
 
 /-- Strengthened modal $p$-morphism condition obtained by replacing $\preceq$ with $=$ in the
 second condition of a weak $p$-morphism. -/
-def IsStrongPMorphism {X Y : Type*} [TopologicalSpace X] [OrthomodularSpace X]
+@[expose] def IsStrongPMorphism {X Y : Type*} [TopologicalSpace X] [OrthomodularSpace X]
     [TopologicalSpace Y] [OrthomodularSpace Y] (ψ : X → Y) : Prop :=
   Continuous ψ ∧
     (∀ ⦃x y : X⦄, ¬ OrthomodularFrame.ortho x y → ¬ OrthomodularFrame.ortho (ψ x) (ψ y)) ∧
@@ -553,8 +555,9 @@ theorem IsStrongPMorphism.toWeakPMorphism_and_proper_pMorphism {X Y : Type*}
   exact ⟨x, fun htop ↦ hxy (htop ▸ OrthomodularFrame.top_ortho y), hxy, heq⟩
 
 /-- Convert a relational homeomorphism `e : OMSRelHomeomorph X Y` into a `WeakPMorphism X Y`. -/
-def RelHomeomorph.toWeakPMorphism {X Y : Type*} [TopologicalSpace X] [OrthomodularSpace X]
-    [TopologicalSpace Y] [OrthomodularSpace Y] (e : OMSRelHomeomorph X Y) : WeakPMorphism X Y where
+@[expose] def RelHomeomorph.toWeakPMorphism {X Y : Type*} [TopologicalSpace X]
+    [OrthomodularSpace X] [TopologicalSpace Y] [OrthomodularSpace Y]
+    (e : OMSRelHomeomorph X Y) : WeakPMorphism X Y where
   toFun := e
   continuous_toFun := e.toHomeomorph.continuous
   not_ortho_map' {_ _} h hmap := h (e.map_rel₂_iff.mp hmap)
@@ -607,8 +610,8 @@ theorem OMSRelHomeomorph.isStrongPMorphism {X Y : Type*} [TopologicalSpace X] [O
 
 /-- Canonical algebraic realization map $f \colon \mathcal{X} \to
 \mathscr{S}_0(\mathscr{A}_0(\mathcal{X}))$ bundled as a continuous weak $p$-morphism. -/
-noncomputable def realizationWeakPMorphism (X : Type*) [TopologicalSpace X] [OrthomodularSpace X] :
-    WeakPMorphism X (FilterSpectrum (ClopenOrthoStable X)) :=
+@[expose] noncomputable def realizationWeakPMorphism (X : Type*) [TopologicalSpace X]
+    [OrthomodularSpace X] : WeakPMorphism X (FilterSpectrum (ClopenOrthoStable X)) :=
   (realizationRelHomeomorph X).toWeakPMorphism
 /-- Evaluation of `realizationWeakPMorphism X` at `x` equals `realizationMap x`. -/
 @[simp, grind =] lemma realizationWeakPMorphism_apply {X : Type*} [TopologicalSpace X]
@@ -683,7 +686,7 @@ instance instInhabited : Inhabited OMSCat.{u} := ⟨of (FilterSpectrum PUnit.{u 
 
 /-- Construct a categorical isomorphism in `OMSCat.{u}` from a relational homeomorphism
 `OMSRelHomeomorph X Y`. -/
-def Iso.mk {X Y : OMSCat.{u}} (e : OMSRelHomeomorph X Y) : X ≅ Y where
+@[expose] def Iso.mk {X Y : OMSCat.{u}} (e : OMSRelHomeomorph X Y) : X ≅ Y where
   hom := ofHom e.toWeakPMorphism; inv := ofHom e.symm.toWeakPMorphism
   hom_inv_id := ext e.symm_apply_apply; inv_hom_id := ext e.apply_symm_apply
 /-- Forward morphism of `OMSCat.Iso.mk e`. -/
@@ -716,7 +719,7 @@ def Iso.toOMSRelHomeomorph {X Y : OMSCat.{u}} (e : X ≅ Y) : OMSRelHomeomorph X
        fun hmap ↦ e.hom.hom.ortho_of_ortho_map hmap⟩ }
 /-- Pointwise evaluation of `OMSCat.Iso.toOMSRelHomeomorph`. -/
 @[simp, grind =] lemma Iso.toOMSRelHomeomorph_apply {X Y : OMSCat.{u}} (e : X ≅ Y) (x : X) :
-    Iso.toOMSRelHomeomorph e x = e.hom x := rfl
+    Iso.toOMSRelHomeomorph e x = e.hom x := by rfl
 
 end OMSCat
 
@@ -731,7 +734,7 @@ variable {A A' A'' : Type*} [ComplOrthomodularLattice A] [ComplOrthomodularLatti
 
 /-- Contravariant preimage of a filter $x \in \mathfrak{F}(\mathfrak{A}')$ along an orthomodular
 lattice homomorphism $\phi \colon \mathfrak{A} \to \mathfrak{A}'$, sending $x$ to $\phi^{-1}[x]$. -/
-def comap (φ : OMLHom A A') (x : FilterSpectrum A') : FilterSpectrum A :=
+@[expose] def comap (φ : OMLHom A A') (x : FilterSpectrum A') : FilterSpectrum A :=
   ofSet (φ ⁻¹' (x : Set A'))
     (by change φ ⊤ ∈ x; rw [map_top φ]; exact top_mem x)
     (fun {a b} ha hb ↦ by change φ (a ⊓ b) ∈ x; rw [map_inf φ]; exact inf_mem ha hb)
@@ -825,7 +828,8 @@ end FilterSpectrum
 /-- Action $\mathscr{S}_1(\phi) := \phi^{-1}$ of the contravariant spectrum functor on an
 orthomodular lattice homomorphism $\phi \colon \mathfrak{A} \to \mathfrak{A}'$, bundled as a
 continuous weak $p$-morphism $\mathscr{S}_0(\mathfrak{A}') \to \mathscr{S}_0(\mathfrak{A})$. -/
-def spectrumMap {A A' : Type*} [ComplOrthomodularLattice A] [ComplOrthomodularLattice A']
+@[expose] def spectrumMap {A A' : Type*}
+    [ComplOrthomodularLattice A] [ComplOrthomodularLattice A']
     (φ : OMLHom A A') : WeakPMorphism (FilterSpectrum A') (FilterSpectrum A) where
   toFun := FilterSpectrum.comap φ
   continuous_toFun := FilterSpectrum.continuous_comap φ
@@ -878,7 +882,7 @@ theorem spectrumMap_surjective_iff_injective {A A' : Type*} [ComplOrthomodularLa
 
 /-- Contravariant filter-spectrum functor $\mathscr{S}_F \colon \mathbb{OML}^{\mathrm{op}} \to
 \mathbb{OMS}$. -/
-def spectrumFunctorOp : OMLCat.{u}ᵒᵖ ⥤ OMSCat.{u} where
+@[expose] def spectrumFunctorOp : OMLCat.{u}ᵒᵖ ⥤ OMSCat.{u} where
   obj A := OMSCat.of (FilterSpectrum A.unop)
   map φ := OMSCat.ofHom (spectrumMap φ.unop.hom)
   map_id A := OMSCat.hom_ext (spectrumMap_id A.unop)
@@ -892,7 +896,7 @@ def spectrumFunctorOp : OMLCat.{u}ᵒᵖ ⥤ OMSCat.{u} where
 
 /-- Contravariant filter-spectrum functor presented as $\mathscr{S}_F \colon \mathbb{OML} \to
 \mathbb{OMS}^{\mathrm{op}}$. -/
-def spectrumFunctorToOp : OMLCat.{u} ⥤ OMSCat.{u}ᵒᵖ where
+@[expose] def spectrumFunctorToOp : OMLCat.{u} ⥤ OMSCat.{u}ᵒᵖ where
   obj A := Opposite.op (OMSCat.of (FilterSpectrum A))
   map φ := (OMSCat.ofHom (spectrumMap φ.hom)).op
   map_id A := Quiver.Hom.unop_inj (OMSCat.hom_ext (spectrumMap_id A))
@@ -909,7 +913,7 @@ def spectrumFunctorToOp : OMLCat.{u} ⥤ OMSCat.{u}ᵒᵖ where
 /-- Contravariant preimage homomorphism $\mathscr{A}_1(\psi) := \psi^{-1} \colon
 \mathscr{A}_0(\mathcal{X}') \to \mathscr{A}_0(\mathcal{X})$ induced by a continuous weak
 $p$-morphism $\psi \colon \mathcal{X} \to \mathcal{X}'$. -/
-def ClopenOrthoStable.comap {X X' : Type*} [TopologicalSpace X] [OrthomodularSpace X]
+@[expose] def ClopenOrthoStable.comap {X X' : Type*} [TopologicalSpace X] [OrthomodularSpace X]
     [TopologicalSpace X'] [OrthomodularSpace X'] (ψ : WeakPMorphism X X') :
     OMLHom (ClopenOrthoStable X') (ClopenOrthoStable X) :=
   omlHomOfReduced
@@ -963,7 +967,7 @@ $\mathscr{A}_1(\psi_2 \circ \psi_1) = \mathscr{A}_1(\psi_1) \circ \mathscr{A}_1(
 
 /-- Contravariant dual-algebra functor $\mathscr{A}_F \colon \mathbb{OMS} \to
 \mathbb{OML}^{\mathrm{op}}$. -/
-def algebraFunctorToOp : OMSCat.{u} ⥤ OMLCat.{u}ᵒᵖ where
+@[expose] def algebraFunctorToOp : OMSCat.{u} ⥤ OMLCat.{u}ᵒᵖ where
   obj X := Opposite.op (OMLCat.of (ClopenOrthoStable X))
   map ψ := (OMLCat.ofHom (algebraMap ψ.hom)).op
   map_id X := Quiver.Hom.unop_inj (OMLCat.hom_ext (algebraMap_id X))
@@ -977,7 +981,7 @@ def algebraFunctorToOp : OMSCat.{u} ⥤ OMLCat.{u}ᵒᵖ where
 
 /-- Contravariant dual-algebra functor presented as $\mathscr{A}_F \colon
 \mathbb{OMS}^{\mathrm{op}} \to \mathbb{OML}$. -/
-def algebraFunctorOp : OMSCat.{u}ᵒᵖ ⥤ OMLCat.{u} where
+@[expose] def algebraFunctorOp : OMSCat.{u}ᵒᵖ ⥤ OMLCat.{u} where
   obj X := OMLCat.of (ClopenOrthoStable X.unop)
   map ψ := OMLCat.ofHom (algebraMap ψ.unop.hom)
   map_id X := OMLCat.hom_ext (algebraMap_id X.unop)
@@ -1062,7 +1066,7 @@ theorem algebraMap_injective_iff_surjective {X X' : Type*} [TopologicalSpace X]
 /-- Contravariant bijection (`1-1` correspondence) between orthomodular lattice homomorphisms
 $\mathfrak{A} \to \mathfrak{A}'$ and continuous weak $p$-morphisms
 $\mathscr{S}_0(\mathfrak{A}') \to \mathscr{S}_0(\mathfrak{A})$. -/
-noncomputable def omlHomEquivWeakPMorphism (A A' : Type*) [ComplOrthomodularLattice A]
+@[expose] noncomputable def omlHomEquivWeakPMorphism (A A' : Type*) [ComplOrthomodularLattice A]
     [ComplOrthomodularLattice A'] :
     OMLHom A A' ≃ WeakPMorphism (FilterSpectrum A') (FilterSpectrum A) where
   toFun := spectrumMap
@@ -1097,7 +1101,7 @@ theorem spectrumMap_surjective (A A' : Type*) [ComplOrthomodularLattice A]
 /-- Contravariant bijection (`1-1` correspondence) between continuous weak $p$-morphisms
 $\mathcal{X} \to \mathcal{X}'$ and orthomodular lattice homomorphisms
 $\mathscr{A}_0(\mathcal{X}') \to \mathscr{A}_0(\mathcal{X})$. -/
-noncomputable def weakPMorphismEquivOMLHom (X X' : Type*) [TopologicalSpace X]
+@[expose] noncomputable def weakPMorphismEquivOMLHom (X X' : Type*) [TopologicalSpace X]
     [OrthomodularSpace X] [TopologicalSpace X'] [OrthomodularSpace X'] :
     WeakPMorphism X X' ≃ OMLHom (ClopenOrthoStable X') (ClopenOrthoStable X) where
   toFun := algebraMap
@@ -1140,7 +1144,7 @@ theorem algebraMap_surjective (X X' : Type*) [TopologicalSpace X] [OrthomodularS
 
 /-- Double-dual hom-set bijection `φ ↦ algebraMap (spectrumMap φ)` corresponding to the composite
 `1-1` correspondence in the first duality diagram. -/
-noncomputable def doubleDualOMLHomEquiv (A A' : Type*) [ComplOrthomodularLattice A]
+@[expose] noncomputable def doubleDualOMLHomEquiv (A A' : Type*) [ComplOrthomodularLattice A]
     [ComplOrthomodularLattice A'] :
     OMLHom A A' ≃
       OMLHom (ClopenOrthoStable (FilterSpectrum A)) (ClopenOrthoStable (FilterSpectrum A')) :=
@@ -1153,7 +1157,7 @@ noncomputable def doubleDualOMLHomEquiv (A A' : Type*) [ComplOrthomodularLattice
 
 /-- Double-dual hom-set bijection `ψ ↦ spectrumMap (algebraMap ψ)` corresponding to the composite
 `1-1` correspondence in the second duality diagram. -/
-noncomputable def doubleDualWeakPMorphismEquiv (X X' : Type*) [TopologicalSpace X]
+@[expose] noncomputable def doubleDualWeakPMorphismEquiv (X X' : Type*) [TopologicalSpace X]
     [OrthomodularSpace X] [TopologicalSpace X'] [OrthomodularSpace X'] :
     WeakPMorphism X X' ≃
       WeakPMorphism (FilterSpectrum (ClopenOrthoStable X))
@@ -1169,7 +1173,7 @@ noncomputable def doubleDualWeakPMorphismEquiv (X X' : Type*) [TopologicalSpace 
 /-- Functorial topological duality between orthomodular lattices and orthomodular spaces:
 categorical equivalence $\mathbb{OML}^{\mathrm{op}} \simeq \mathbb{OMS}$ implemented by
 $\mathscr{S}_F$ and $\mathscr{A}_F$. -/
-noncomputable def omlOpEquivOMS : OMLCat.{u}ᵒᵖ ≌ OMSCat.{u} where
+@[expose] noncomputable def omlOpEquivOMS : OMLCat.{u}ᵒᵖ ≌ OMSCat.{u} where
   functor := spectrumFunctorOp
   inverse := algebraFunctorToOp
   unitIso := NatIso.ofComponents
@@ -1216,7 +1220,7 @@ noncomputable def omlOpEquivOMS : OMLCat.{u}ᵒᵖ ≌ OMSCat.{u} where
 /-- Symmetric presentation of functorial topological duality: categorical equivalence
 $\mathbb{OMS}^{\mathrm{op}} \simeq \mathbb{OML}$ implemented by $\mathscr{A}_F$ and
 $\mathscr{S}_F$. -/
-noncomputable def omsOpEquivOML : OMSCat.{u}ᵒᵖ ≌ OMLCat.{u} where
+@[expose] noncomputable def omsOpEquivOML : OMSCat.{u}ᵒᵖ ≌ OMLCat.{u} where
   functor := algebraFunctorOp
   inverse := spectrumFunctorToOp
   unitIso := NatIso.ofComponents
@@ -1264,7 +1268,7 @@ noncomputable def omsOpEquivOML : OMSCat.{u}ᵒᵖ ≌ OMLCat.{u} where
 /-- Underlying map of the canonical orthomodular lattice embedding
 $\mathrm{O}_{2 \times 2} \hookrightarrow \mathrm{OML}_6$ identifying the Boolean subalgebra
 $\{0, a, -a, 1\}$ inside the six-element Chinese-lantern orthomodular lattice. -/
-def embedO2x2ToOML6Fun : LatticeO2x2 → LatticeOML6
+@[expose] def embedO2x2ToOML6Fun : LatticeO2x2 → LatticeOML6
   | .bot => .bot
   | .a => .a
   | .aCompl => .negA
@@ -1272,7 +1276,7 @@ def embedO2x2ToOML6Fun : LatticeO2x2 → LatticeOML6
 
 /-- Non-trivial orthomodular lattice homomorphism $\mathrm{O}_{2 \times 2} \hookrightarrow
 \mathrm{OML}_6$. -/
-def embedO2x2ToOML6 : OMLHom LatticeO2x2 LatticeOML6 :=
+@[expose] def embedO2x2ToOML6 : OMLHom LatticeO2x2 LatticeOML6 :=
   omlHomOfReduced embedO2x2ToOML6Fun
     (fun x y ↦ by cases x <;> cases y <;> decide)
     (fun x ↦ by cases x <;> rfl)
@@ -1310,12 +1314,12 @@ theorem spectrumMap_embedO2x2ToOML6_not_injective :
 
 /-- Bundled object of `OMLCat.{0}` given by the non-distributive projection lattice of closed
 subspaces of $\ell^2(\mathbb{N}, \mathbb{C})$. -/
-noncomputable def hilbertLpOMLObj : OMLCat.{0} :=
+@[expose] noncomputable def hilbertLpOMLObj : OMLCat.{0} :=
   OMLCat.of (ClosedSubmodule ℂ (lp (fun _ : ℕ ↦ ℂ) 2))
 
 /-- Bundled object of `OMSCat.{0}` given by the dual orthomodular Stone space of the projection
 lattice of $\ell^2(\mathbb{N}, \mathbb{C})$. -/
-noncomputable def hilbertLpOMSObj : OMSCat.{0} :=
+@[expose] noncomputable def hilbertLpOMSObj : OMSCat.{0} :=
   spectrumFunctorOp.obj (Opposite.op hilbertLpOMLObj)
 
 /-- Joint non-vacuity witness for `OMLCat.{0}`, `OMSCat.{0}`, non-isomorphic morphisms under

@@ -39,18 +39,17 @@ for every `2 ≤ n`.
 
 ## Source correspondence
 
-Corresponds to the second half of Section 3 (, ,
-, , , and
-) of Daniel Chen and Sebastian Ohlig, *Associated Permutations of
-Complete Non-Ambiguous Trees*, `arXiv:2210.11117v2`.
+Corresponds to the second half of Section 3 (Definition 3.7, Lemma 3.8, Remark 3.9,
+Lemma 3.10, Theorem 3.11, and Corollary 3.12) of Daniel Chen and Sebastian Ohlig,
+*Associated Permutations of Complete Non-Ambiguous Trees*, `arXiv:2210.11117v2`.
 
 ## Formalization Notes
 
-- Lemma 3.8 (, `main.tex`, line 345), Theorem 3.11 (,
-  `main.tex`, line 382), and Corollary 3.12 (, `main.tex`, line 400) omit
-  the standing hypothesis `2 ≤ n`: for `n = 1`, `CNM.one` is the unique `1 × 1` CNM and its
-  associated permutation fixes `0`, witnessed by `existsUnique_cnm_one_fixedPoint` and
-  `card_perm_existsUnique_cnm_one` (`1` unique-CNM permutation rather than `2⁻¹`).
+- Lemma 3.8 (`main.tex`, line 345), Theorem 3.11 (`main.tex`, line 382), and
+  Corollary 3.12 (`main.tex`, line 400) omit the standing hypothesis `2 ≤ n`: for `n = 1`,
+  `CNM.one` is the unique `1 × 1` CNM and its associated permutation fixes `0`, witnessed by
+  `existsUnique_cnm_one_fixedPoint` and `card_perm_existsUnique_cnm_one` (`1` unique-CNM
+  permutation rather than `2⁻¹`).
 -/
 
 namespace Papers.arxiv_2210_11117

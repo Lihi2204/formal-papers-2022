@@ -126,7 +126,7 @@ Two minor statement discrepancies in `arXiv:2203.05702v1` are recorded and resol
    (`exists_pos_mu_uniform_on_bounded_delay`, `empiricalBigM_bilinear_iff_linearized`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_05702
 
@@ -140,8 +140,8 @@ section CapacityAndSelection
 /-- Entrywise strict positivity $G \in \mathbb{R}_{++}^{m \times n}$ of a real matrix `G`. -/
 def IsPositiveMatrix {m n : ℕ} (G : Matrix (Fin m) (Fin n) ℝ) : Prop := ∀ i j, 0 < G i j
 lemma isPositiveMatrix_def {m n : ℕ} (G : Matrix (Fin m) (Fin n) ℝ) :
-    IsPositiveMatrix G = ∀ i j, 0 < G i j := rfl
-@[simp, grind =] lemma isPositiveMatrix_iff {m n : ℕ} {G : Matrix (Fin m) (Fin n) ℝ} :
+    IsPositiveMatrix G = ∀ i j, 0 < G i j := by rfl
+@[grind =] lemma isPositiveMatrix_iff {m n : ℕ} {G : Matrix (Fin m) (Fin n) ℝ} :
     IsPositiveMatrix G ↔ ∀ i j, 0 < G i j := Iff.rfl
 
 /-- Every entry of a positive matrix is strictly positive. -/
@@ -161,8 +161,8 @@ and each row `G i` is strictly increasing across capacity options. -/
 def IsNonnegOrderedCapacityGrid {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) ℝ) : Prop :=
   (∀ i j, 0 ≤ G i j) ∧ ∀ i, StrictMono (G i)
 lemma isNonnegOrderedCapacityGrid_def {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    IsNonnegOrderedCapacityGrid G = ((∀ i j, 0 ≤ G i j) ∧ ∀ i, StrictMono (G i)) := rfl
-@[simp, grind =] lemma isNonnegOrderedCapacityGrid_iff {n_v n_c : ℕ}
+    IsNonnegOrderedCapacityGrid G = ((∀ i j, 0 ≤ G i j) ∧ ∀ i, StrictMono (G i)) := by rfl
+@[grind =] lemma isNonnegOrderedCapacityGrid_iff {n_v n_c : ℕ}
     {G : Matrix (Fin n_v) (Fin n_c) ℝ} :
     IsNonnegOrderedCapacityGrid G ↔ (∀ i j, 0 ≤ G i j) ∧ ∀ i, StrictMono (G i) := Iff.rfl
 
@@ -171,8 +171,8 @@ $0 < G_{i,0} < G_{i,1} < \dots < G_{i, n_c - 1}$ for every candidate vertiport `
 def IsOrderedCapacityGrid {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) ℝ) : Prop :=
   (∀ i j, 0 < G i j) ∧ ∀ i, StrictMono (G i)
 lemma isOrderedCapacityGrid_def {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    IsOrderedCapacityGrid G = ((∀ i j, 0 < G i j) ∧ ∀ i, StrictMono (G i)) := rfl
-@[simp, grind =] lemma isOrderedCapacityGrid_iff {n_v n_c : ℕ}
+    IsOrderedCapacityGrid G = ((∀ i j, 0 < G i j) ∧ ∀ i, StrictMono (G i)) := by rfl
+@[grind =] lemma isOrderedCapacityGrid_iff {n_v n_c : ℕ}
     {G : Matrix (Fin n_v) (Fin n_c) ℝ} :
     IsOrderedCapacityGrid G ↔ (∀ i j, 0 < G i j) ∧ ∀ i, StrictMono (G i) := Iff.rfl
 
@@ -210,8 +210,9 @@ theorem IsOrderedCapacityGrid.le_last {n_v n_c : ℕ}
 def IsDiscreteCapacityVec {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) ℝ)
     (g : Fin n_v → ℝ) : Prop := ∀ i, g i = 0 ∨ ∃ j : Fin n_c, g i = G i j
 lemma isDiscreteCapacityVec_def {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) ℝ)
-    (g : Fin n_v → ℝ) : IsDiscreteCapacityVec G g = ∀ i, g i = 0 ∨ ∃ j : Fin n_c, g i = G i j := rfl
-@[simp, grind =] lemma isDiscreteCapacityVec_iff {n_v n_c : ℕ} {G : Matrix (Fin n_v) (Fin n_c) ℝ}
+    (g : Fin n_v → ℝ) :
+    IsDiscreteCapacityVec G g = ∀ i, g i = 0 ∨ ∃ j : Fin n_c, g i = G i j := by rfl
+@[grind =] lemma isDiscreteCapacityVec_iff {n_v n_c : ℕ} {G : Matrix (Fin n_v) (Fin n_c) ℝ}
     {g : Fin n_v → ℝ} :
     IsDiscreteCapacityVec G g ↔ ∀ i, g i = 0 ∨ ∃ j : Fin n_c, g i = G i j := Iff.rfl
 
@@ -231,8 +232,8 @@ theorem IsDiscreteCapacityVec.nonneg_of_nonneg {n_v n_c : ℕ}
 /-- Binary matrix predicate $B \in \{0, 1\}^{m \times n}$: every entry of `B` is `0` or `1`. -/
 def IsBinaryMatrix {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) : Prop := ∀ i j, B i j = 0 ∨ B i j = 1
 lemma isBinaryMatrix_def {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) :
-    IsBinaryMatrix B = ∀ i j, B i j = 0 ∨ B i j = 1 := rfl
-@[simp, grind =] lemma isBinaryMatrix_iff {m n : ℕ} {B : Matrix (Fin m) (Fin n) ℝ} :
+    IsBinaryMatrix B = ∀ i j, B i j = 0 ∨ B i j = 1 := by rfl
+@[grind =] lemma isBinaryMatrix_iff {m n : ℕ} {B : Matrix (Fin m) (Fin n) ℝ} :
     IsBinaryMatrix B ↔ ∀ i j, B i j = 0 ∨ B i j = 1 := Iff.rfl
 
 /-- `IsBinaryMatrix B` holds iff every entry `B i j` satisfies `Optimization.IsBinary`. -/
@@ -296,7 +297,7 @@ noncomputable instance instFintypeSubtypeIsBinaryMatrix (m n : ℕ) :
 def selectedCapacity {n_v n_c : ℕ} (G B : Matrix (Fin n_v) (Fin n_c) ℝ) : Fin n_v → ℝ :=
   (G ⊙ B) *ᵥ 1
 lemma selectedCapacity_def {n_v n_c : ℕ} (G B : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    selectedCapacity G B = (G ⊙ B) *ᵥ 1 := rfl
+    selectedCapacity G B = (G ⊙ B) *ᵥ 1 := by rfl
 @[simp, grind =] lemma selectedCapacity_apply {n_v n_c : ℕ}
     (G B : Matrix (Fin n_v) (Fin n_c) ℝ) (i : Fin n_v) :
     selectedCapacity G B i = ∑ j : Fin n_c, G i j * B i j := by
@@ -327,8 +328,8 @@ capacity option is chosen per candidate vertiport). -/
 def IsSelectionMatrix {n_v n_c : ℕ} (B : Matrix (Fin n_v) (Fin n_c) ℝ) : Prop :=
   IsBinaryMatrix B ∧ B *ᵥ (1 : Fin n_c → ℝ) ≤ 1
 lemma isSelectionMatrix_def {n_v n_c : ℕ} (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    IsSelectionMatrix B = (IsBinaryMatrix B ∧ B *ᵥ (1 : Fin n_c → ℝ) ≤ 1) := rfl
-@[simp, grind =] lemma isSelectionMatrix_iff {n_v n_c : ℕ} {B : Matrix (Fin n_v) (Fin n_c) ℝ} :
+    IsSelectionMatrix B = (IsBinaryMatrix B ∧ B *ᵥ (1 : Fin n_c → ℝ) ≤ 1) := by rfl
+@[grind =] lemma isSelectionMatrix_iff {n_v n_c : ℕ} {B : Matrix (Fin n_v) (Fin n_c) ℝ} :
     IsSelectionMatrix B ↔ IsBinaryMatrix B ∧ B *ᵥ (1 : Fin n_c → ℝ) ≤ 1 := Iff.rfl
 
 /-- Extract `IsBinaryMatrix B` from `IsSelectionMatrix B`. -/
@@ -544,7 +545,7 @@ section BudgetVectorizationAndLogical
 def matrixSum {m n : ℕ} (Y : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   (1 : Fin m → ℝ) ⬝ᵥ (Y *ᵥ (1 : Fin n → ℝ))
 lemma matrixSum_def {m n : ℕ} (Y : Matrix (Fin m) (Fin n) ℝ) :
-    matrixSum Y = (1 : Fin m → ℝ) ⬝ᵥ (Y *ᵥ (1 : Fin n → ℝ)) := rfl
+    matrixSum Y = (1 : Fin m → ℝ) ⬝ᵥ (Y *ᵥ (1 : Fin n → ℝ)) := by rfl
 /-- `matrixSum Y` equals the double sum `∑ i, ∑ j, Y i j`. -/
 @[simp, grind =] theorem matrixSum_eq_sum {m n : ℕ} (Y : Matrix (Fin m) (Fin n) ℝ) :
     matrixSum Y = ∑ i : Fin m, ∑ j : Fin n, Y i j := by
@@ -555,11 +556,11 @@ associated with cost matrix `K` and selection matrix `B`. -/
 def selectionCost {n_v n_c : ℕ} (K B : Matrix (Fin n_v) (Fin n_c) ℝ) : ℝ :=
   (1 : Fin n_v → ℝ) ⬝ᵥ ((K ⊙ B) *ᵥ (1 : Fin n_c → ℝ))
 lemma selectionCost_def {n_v n_c : ℕ} (K B : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    selectionCost K B = (1 : Fin n_v → ℝ) ⬝ᵥ ((K ⊙ B) *ᵥ (1 : Fin n_c → ℝ)) := rfl
+    selectionCost K B = (1 : Fin n_v → ℝ) ⬝ᵥ ((K ⊙ B) *ᵥ (1 : Fin n_c → ℝ)) := by rfl
 
 /-- `selectionCost K B` agrees with `matrixSum (K ⊙ B)`. -/
 theorem selectionCost_eq_matrixSum {n_v n_c : ℕ} (K B : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    selectionCost K B = matrixSum (K ⊙ B) := rfl
+    selectionCost K B = matrixSum (K ⊙ B) := by rfl
 
 /-- `selectionCost K B` equals the double sum `∑ i, ∑ j, K i j * B i j`. -/
 @[simp, grind =] theorem selectionCost_eq_sum {n_v n_c : ℕ} (K B : Matrix (Fin n_v) (Fin n_c) ℝ) :
@@ -584,13 +585,13 @@ theorem IsSelectionMatrix.selectionCost_row_eq_of_eq_one {n_v n_c : ℕ}
 def IsBudgetFeasible {n_v n_c : ℕ} (K : Matrix (Fin n_v) (Fin n_c) ℝ) (γ : ℝ)
     (B : Matrix (Fin n_v) (Fin n_c) ℝ) : Prop := selectionCost K B ≤ γ
 lemma isBudgetFeasible_def {n_v n_c : ℕ} (K : Matrix (Fin n_v) (Fin n_c) ℝ) (γ : ℝ)
-    (B : Matrix (Fin n_v) (Fin n_c) ℝ) : IsBudgetFeasible K γ B = (selectionCost K B ≤ γ) := rfl
-@[simp, grind =] lemma isBudgetFeasible_iff {n_v n_c : ℕ} {K : Matrix (Fin n_v) (Fin n_c) ℝ} {γ : ℝ}
+    (B : Matrix (Fin n_v) (Fin n_c) ℝ) : IsBudgetFeasible K γ B = (selectionCost K B ≤ γ) := by rfl
+@[grind =] lemma isBudgetFeasible_iff {n_v n_c : ℕ} {K : Matrix (Fin n_v) (Fin n_c) ℝ} {γ : ℝ}
     {B : Matrix (Fin n_v) (Fin n_c) ℝ} : IsBudgetFeasible K γ B ↔ selectionCost K B ≤ γ := Iff.rfl
 
 /-- Selecting zero vertiports (`B = 0`) is budget-feasible if and only if `0 ≤ γ`. -/
 theorem isBudgetFeasible_zero_iff {n_v n_c : ℕ} (K : Matrix (Fin n_v) (Fin n_c) ℝ) (γ : ℝ) :
-    IsBudgetFeasible K γ 0 ↔ 0 ≤ γ := by simp
+    IsBudgetFeasible K γ 0 ↔ 0 ≤ γ := by simp [isBudgetFeasible_iff]
 
 /-- Row-major vectorization $\mathrm{vec} : \mathbb{R}^{n_v \times n_c} \to \mathbb{R}^{n_v n_c}$
 defined by composing `Matrix.vecRow B` with `finProdFinEquiv.symm`, placing entry `B i j` at flat
@@ -598,29 +599,29 @@ defined by composing `Matrix.vecRow B` with `finProdFinEquiv.symm`, placing entr
 def vecMat {n_v n_c : ℕ} (B : Matrix (Fin n_v) (Fin n_c) ℝ) : Fin (n_v * n_c) → ℝ :=
   Matrix.vecRow B ∘ finProdFinEquiv.symm
 lemma vecMat_def {n_v n_c : ℕ} (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    vecMat B = Matrix.vecRow B ∘ finProdFinEquiv.symm := rfl
+    vecMat B = Matrix.vecRow B ∘ finProdFinEquiv.symm := by rfl
 lemma vecMat_apply {n_v n_c : ℕ} (B : Matrix (Fin n_v) (Fin n_c) ℝ) (k : Fin (n_v * n_c)) :
-    vecMat B k = B (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2 := rfl
+    vecMat B k = B (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2 := by rfl
 
 /-- Evaluating `vecMat B` at `finProdFinEquiv (i, j)` recovers `B i j`. -/
 @[simp, grind =] theorem vecMat_finProdFinEquiv {n_v n_c : ℕ} (B : Matrix (Fin n_v) (Fin n_c) ℝ)
     (i : Fin n_v) (j : Fin n_c) : vecMat B (finProdFinEquiv (i, j)) = B i j := by simp [vecMat]
 
-@[simp, grind =] lemma vecMat_zero (n_v n_c : ℕ) : vecMat (0 : Matrix (Fin n_v) (Fin n_c) ℝ) = 0 :=
-  rfl
+@[simp, grind =] lemma vecMat_zero (n_v n_c : ℕ) :
+    vecMat (0 : Matrix (Fin n_v) (Fin n_c) ℝ) = 0 := by rfl
 @[simp, grind =] lemma vecMat_add {n_v n_c : ℕ} (B₁ B₂ : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    vecMat (B₁ + B₂) = vecMat B₁ + vecMat B₂ := rfl
+    vecMat (B₁ + B₂) = vecMat B₁ + vecMat B₂ := by rfl
 @[simp, grind =] lemma vecMat_smul {n_v n_c : ℕ} (c : ℝ) (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    vecMat (c • B) = c • vecMat B := rfl
+    vecMat (c • B) = c • vecMat B := by rfl
 
 /-- Inverse of `vecMat`, reshaping a flat vector `v : Fin (n_v * n_c) → ℝ` into a row-major
 `n_v × n_c` matrix. -/
 def unvecMat {n_v n_c : ℕ} (v : Fin (n_v * n_c) → ℝ) : Matrix (Fin n_v) (Fin n_c) ℝ :=
   Matrix.unvecRow (v ∘ finProdFinEquiv)
 lemma unvecMat_def {n_v n_c : ℕ} (v : Fin (n_v * n_c) → ℝ) :
-    unvecMat v = Matrix.unvecRow (v ∘ finProdFinEquiv) := rfl
+    unvecMat v = Matrix.unvecRow (v ∘ finProdFinEquiv) := by rfl
 @[simp, grind =] lemma unvecMat_apply {n_v n_c : ℕ} (v : Fin (n_v * n_c) → ℝ)
-    (i : Fin n_v) (j : Fin n_c) : unvecMat v i j = v (finProdFinEquiv (i, j)) := rfl
+    (i : Fin n_v) (j : Fin n_c) : unvecMat v i j = v (finProdFinEquiv (i, j)) := by rfl
 
 @[simp, grind =] lemma unvecMat_vecMat {n_v n_c : ℕ} (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
     unvecMat (vecMat B) = B := by ext i j; simp
@@ -645,11 +646,11 @@ lemma vecMatLinearEquiv_def (n_v n_c : ℕ) :
     vecMatLinearEquiv n_v n_c =
       { toFun := vecMat, invFun := unvecMat,
         map_add' := vecMat_add, map_smul' := vecMat_smul,
-        left_inv := unvecMat_vecMat, right_inv := vecMat_unvecMat } := rfl
+        left_inv := unvecMat_vecMat, right_inv := vecMat_unvecMat } := by rfl
 @[simp, grind =] lemma vecMatLinearEquiv_apply {n_v n_c : ℕ} (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    vecMatLinearEquiv n_v n_c B = vecMat B := rfl
+    vecMatLinearEquiv n_v n_c B = vecMat B := by rfl
 @[simp, grind =] lemma vecMatLinearEquiv_symm_apply {n_v n_c : ℕ} (v : Fin (n_v * n_c) → ℝ) :
-    (vecMatLinearEquiv n_v n_c).symm v = unvecMat v := rfl
+    (vecMatLinearEquiv n_v n_c).symm v = unvecMat v := by rfl
 
 /-- `vecMat B` is a binary vector if and only if `B` is a binary matrix. -/
 theorem isBinaryVec_vecMat_iff {n_v n_c : ℕ} {B : Matrix (Fin n_v) (Fin n_c) ℝ} :
@@ -707,8 +708,8 @@ def IsLogicalFeasible {n_b n_v n_c : ℕ} (A : Matrix (Fin n_b) (Fin (n_v * n_c)
     (b : Fin n_b → ℝ) (B : Matrix (Fin n_v) (Fin n_c) ℝ) : Prop := A *ᵥ vecMat B ≤ b
 lemma isLogicalFeasible_def {n_b n_v n_c : ℕ} (A : Matrix (Fin n_b) (Fin (n_v * n_c)) ℝ)
     (b : Fin n_b → ℝ) (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    IsLogicalFeasible A b B = (A *ᵥ vecMat B ≤ b) := rfl
-@[simp, grind =] lemma isLogicalFeasible_iff {n_b n_v n_c : ℕ}
+    IsLogicalFeasible A b B = (A *ᵥ vecMat B ≤ b) := by rfl
+@[grind =] lemma isLogicalFeasible_iff {n_b n_v n_c : ℕ}
     {A : Matrix (Fin n_b) (Fin (n_v * n_c)) ℝ} {b : Fin n_b → ℝ}
     {B : Matrix (Fin n_v) (Fin n_c) ℝ} : IsLogicalFeasible A b B ↔ A *ᵥ vecMat B ≤ b := Iff.rfl
 
@@ -723,11 +724,11 @@ theorem isLogicalFeasible_iff_mem_matrixPolyhedron {n_b n_v n_c : ℕ}
 one vertiport among two candidates with two capacity options (`n_v = n_c = 2`). -/
 def example2A : Matrix (Fin 2) (Fin (2 * 2)) ℝ :=
   Matrix.of ![![1, 1, 1, 1], ![-1, -1, -1, -1]]
-lemma example2A_def : example2A = Matrix.of ![![1, 1, 1, 1], ![-1, -1, -1, -1]] := rfl
+lemma example2A_def : example2A = Matrix.of ![![1, 1, 1, 1], ![-1, -1, -1, -1]] := by rfl
 
 /-- Right-hand side vector `![1, -1]` paired with `example2A`. -/
 def example2b : Fin 2 → ℝ := ![1, -1]
-lemma example2b_def : example2b = ![1, -1] := rfl
+lemma example2b_def : example2b = ![1, -1] := by rfl
 
 /-- For any `2 × 2` real matrix `B`, `IsLogicalFeasible example2A example2b B` holds if and only
 if `B 0 0 + B 0 1 + B 1 0 + B 1 1 = 1`. -/
@@ -767,8 +768,8 @@ theorem isLogicalFeasible_example2_selection_iff {B : Matrix (Fin 2) (Fin 2) ℝ
 def IsVertiportSelected {n_v n_c : ℕ} (B : Matrix (Fin n_v) (Fin n_c) ℝ) (i : Fin n_v) : Prop :=
   ∃ j : Fin n_c, B i j = 1
 lemma isVertiportSelected_def {n_v n_c : ℕ} (B : Matrix (Fin n_v) (Fin n_c) ℝ) (i : Fin n_v) :
-    IsVertiportSelected B i = ∃ j : Fin n_c, B i j = 1 := rfl
-@[simp, grind =] lemma isVertiportSelected_iff {n_v n_c : ℕ} {B : Matrix (Fin n_v) (Fin n_c) ℝ}
+    IsVertiportSelected B i = ∃ j : Fin n_c, B i j = 1 := by rfl
+@[grind =] lemma isVertiportSelected_iff {n_v n_c : ℕ} {B : Matrix (Fin n_v) (Fin n_c) ℝ}
     {i : Fin n_v} : IsVertiportSelected B i ↔ ∃ j : Fin n_c, B i j = 1 := Iff.rfl
 
 /-- For `IsSelectionMatrix B`, `IsVertiportSelected B i` holds iff `∑ j, B i j = 1`. -/
@@ -783,11 +784,11 @@ def vertiportRowIndicator {n_v n_c : ℕ} (i₀ : Fin n_v) : Fin (n_v * n_c) →
   fun k ↦ if (finProdFinEquiv.symm k).1 = i₀ then 1 else 0
 lemma vertiportRowIndicator_def {n_v n_c : ℕ} (i₀ : Fin n_v) :
     vertiportRowIndicator (n_c := n_c) i₀ =
-      fun k ↦ if (finProdFinEquiv.symm k).1 = i₀ then 1 else 0 := rfl
-@[simp, grind =] lemma vertiportRowIndicator_apply {n_v n_c : ℕ} (i₀ : Fin n_v)
+      fun k ↦ if (finProdFinEquiv.symm k).1 = i₀ then 1 else 0 := by rfl
+@[grind =] lemma vertiportRowIndicator_apply {n_v n_c : ℕ} (i₀ : Fin n_v)
     (k : Fin (n_v * n_c)) :
     vertiportRowIndicator (n_c := n_c) i₀ k =
-      if (finProdFinEquiv.symm k).1 = i₀ then 1 else 0 := rfl
+      if (finProdFinEquiv.symm k).1 = i₀ then 1 else 0 := by rfl
 
 /-- Dot product of `vertiportRowIndicator i₀` with `vecMat B` equals the row sum `∑ j, B i₀ j`. -/
 theorem vertiportRowIndicator_dotProduct_vecMat {n_v n_c : ℕ} (i₀ : Fin n_v)
@@ -809,8 +810,8 @@ selected. -/
 def BothSelected {n_v n_c : ℕ} (i₁ i₂ : Fin n_v) (B : Matrix (Fin n_v) (Fin n_c) ℝ) : Prop :=
   IsVertiportSelected B i₁ ∧ IsVertiportSelected B i₂
 lemma bothSelected_def {n_v n_c : ℕ} (i₁ i₂ : Fin n_v) (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    BothSelected i₁ i₂ B = (IsVertiportSelected B i₁ ∧ IsVertiportSelected B i₂) := rfl
-@[simp, grind =] lemma bothSelected_iff {n_v n_c : ℕ} {i₁ i₂ : Fin n_v}
+    BothSelected i₁ i₂ B = (IsVertiportSelected B i₁ ∧ IsVertiportSelected B i₂) := by rfl
+@[grind =] lemma bothSelected_iff {n_v n_c : ℕ} {i₁ i₂ : Fin n_v}
     {B : Matrix (Fin n_v) (Fin n_c) ℝ} :
     BothSelected i₁ i₂ B ↔ IsVertiportSelected B i₁ ∧ IsVertiportSelected B i₂ := Iff.rfl
 
@@ -819,8 +820,8 @@ selected. -/
 def AtLeastOneSelected {n_v n_c : ℕ} (i₁ i₂ : Fin n_v) (B : Matrix (Fin n_v) (Fin n_c) ℝ) : Prop :=
   IsVertiportSelected B i₁ ∨ IsVertiportSelected B i₂
 lemma atLeastOneSelected_def {n_v n_c : ℕ} (i₁ i₂ : Fin n_v) (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    AtLeastOneSelected i₁ i₂ B = (IsVertiportSelected B i₁ ∨ IsVertiportSelected B i₂) := rfl
-@[simp, grind =] lemma atLeastOneSelected_iff {n_v n_c : ℕ} {i₁ i₂ : Fin n_v}
+    AtLeastOneSelected i₁ i₂ B = (IsVertiportSelected B i₁ ∨ IsVertiportSelected B i₂) := by rfl
+@[grind =] lemma atLeastOneSelected_iff {n_v n_c : ℕ} {i₁ i₂ : Fin n_v}
     {B : Matrix (Fin n_v) (Fin n_c) ℝ} :
     AtLeastOneSelected i₁ i₂ B ↔ IsVertiportSelected B i₁ ∨ IsVertiportSelected B i₂ := Iff.rfl
 
@@ -832,8 +833,8 @@ def ExactlyOneSelected {n_v n_c : ℕ} (i₁ i₂ : Fin n_v) (B : Matrix (Fin n_
 lemma exactlyOneSelected_def {n_v n_c : ℕ} (i₁ i₂ : Fin n_v) (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
     ExactlyOneSelected i₁ i₂ B =
       ((IsVertiportSelected B i₁ ∧ ¬ IsVertiportSelected B i₂) ∨
-        (¬ IsVertiportSelected B i₁ ∧ IsVertiportSelected B i₂)) := rfl
-@[simp, grind =] lemma exactlyOneSelected_iff {n_v n_c : ℕ} {i₁ i₂ : Fin n_v}
+        (¬ IsVertiportSelected B i₁ ∧ IsVertiportSelected B i₂)) := by rfl
+@[grind =] lemma exactlyOneSelected_iff {n_v n_c : ℕ} {i₁ i₂ : Fin n_v}
     {B : Matrix (Fin n_v) (Fin n_c) ℝ} :
     ExactlyOneSelected i₁ i₂ B ↔
       (IsVertiportSelected B i₁ ∧ ¬ IsVertiportSelected B i₂) ∨
@@ -845,11 +846,11 @@ def bothSelectedA {n_v n_c : ℕ} (i₁ i₂ : Fin n_v) : Matrix (Fin 1) (Fin (n
   Matrix.of fun _ ↦ -(vertiportRowIndicator i₁ + vertiportRowIndicator i₂)
 lemma bothSelectedA_def {n_v n_c : ℕ} (i₁ i₂ : Fin n_v) :
     bothSelectedA (n_c := n_c) i₁ i₂ =
-      Matrix.of fun _ ↦ -(vertiportRowIndicator i₁ + vertiportRowIndicator i₂) := rfl
+      Matrix.of fun _ ↦ -(vertiportRowIndicator i₁ + vertiportRowIndicator i₂) := by rfl
 
 /-- Right-hand side `![-2]` paired with `bothSelectedA`. -/
 def bothSelectedb : Fin 1 → ℝ := ![-2]
-lemma bothSelectedb_def : bothSelectedb = ![-2] := rfl
+lemma bothSelectedb_def : bothSelectedb = ![-2] := by rfl
 
 /-- Single-row linear constraint matrix encoding `AtLeastOneSelected i₁ i₂ B` via
 `-(∑_j B_{i₁, j} + ∑_j B_{i₂, j}) ≤ -1`. -/
@@ -857,11 +858,11 @@ def atLeastOneSelectedA {n_v n_c : ℕ} (i₁ i₂ : Fin n_v) : Matrix (Fin 1) (
   Matrix.of fun _ ↦ -(vertiportRowIndicator i₁ + vertiportRowIndicator i₂)
 lemma atLeastOneSelectedA_def {n_v n_c : ℕ} (i₁ i₂ : Fin n_v) :
     atLeastOneSelectedA (n_c := n_c) i₁ i₂ =
-      Matrix.of fun _ ↦ -(vertiportRowIndicator i₁ + vertiportRowIndicator i₂) := rfl
+      Matrix.of fun _ ↦ -(vertiportRowIndicator i₁ + vertiportRowIndicator i₂) := by rfl
 
 /-- Right-hand side `![-1]` paired with `atLeastOneSelectedA`. -/
 def atLeastOneSelectedb : Fin 1 → ℝ := ![-1]
-lemma atLeastOneSelectedb_def : atLeastOneSelectedb = ![-1] := rfl
+lemma atLeastOneSelectedb_def : atLeastOneSelectedb = ![-1] := by rfl
 
 /-- Two-row linear constraint matrix encoding `ExactlyOneSelected i₁ i₂ B` via
 `∑_j B_{i₁, j} + ∑_j B_{i₂, j} ≤ 1` and `-(∑_j B_{i₁, j} + ∑_j B_{i₂, j}) ≤ -1`. -/
@@ -871,11 +872,11 @@ def exactlyOneSelectedA {n_v n_c : ℕ} (i₁ i₂ : Fin n_v) : Matrix (Fin 2) (
 lemma exactlyOneSelectedA_def {n_v n_c : ℕ} (i₁ i₂ : Fin n_v) :
     exactlyOneSelectedA (n_c := n_c) i₁ i₂ =
       Matrix.of ![vertiportRowIndicator i₁ + vertiportRowIndicator i₂,
-        -(vertiportRowIndicator i₁ + vertiportRowIndicator i₂)] := rfl
+        -(vertiportRowIndicator i₁ + vertiportRowIndicator i₂)] := by rfl
 
 /-- Right-hand side `![1, -1]` paired with `exactlyOneSelectedA`. -/
 def exactlyOneSelectedb : Fin 2 → ℝ := ![1, -1]
-lemma exactlyOneSelectedb_def : exactlyOneSelectedb = ![1, -1] := rfl
+lemma exactlyOneSelectedb_def : exactlyOneSelectedb = ![1, -1] := by rfl
 
 /-- On `(n_v, n_c) = (2, 2)` at locations `0` and `1`, `exactlyOneSelectedA 0 1` coincides with
 `example2A`. -/
@@ -947,8 +948,8 @@ def IsBilinearProductEq {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) ℝ)
 lemma isBilinearProductEq_def {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) ℝ)
     (δ : ℝ) (q : Fin n_v → ℝ) (B : Matrix (Fin n_v) (Fin n_c) ℝ) (g : Fin n_v → ℝ) :
     IsBilinearProductEq G δ q B g =
-      (δ = g ⬝ᵥ q ∧ g = selectedCapacity G B ∧ IsSelectionMatrix B ∧ 0 ≤ q) := rfl
-@[simp, grind =] lemma isBilinearProductEq_iff {n_v n_c : ℕ} {G : Matrix (Fin n_v) (Fin n_c) ℝ}
+      (δ = g ⬝ᵥ q ∧ g = selectedCapacity G B ∧ IsSelectionMatrix B ∧ 0 ≤ q) := by rfl
+@[grind =] lemma isBilinearProductEq_iff {n_v n_c : ℕ} {G : Matrix (Fin n_v) (Fin n_c) ℝ}
     {δ : ℝ} {q : Fin n_v → ℝ} {B : Matrix (Fin n_v) (Fin n_c) ℝ} {g : Fin n_v → ℝ} :
     IsBilinearProductEq G δ q B g ↔
       δ = g ⬝ᵥ q ∧ g = selectedCapacity G B ∧ IsSelectionMatrix B ∧ 0 ≤ q := Iff.rfl
@@ -989,8 +990,8 @@ lemma isLinearizedProductEq_def {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) 
     IsLinearizedProductEq G μ δ q B Y =
       (δ = matrixSum Y ∧ (∀ i j, 0 ≤ Y i j) ∧ (∀ i j, Y i j ≤ μ * B i j) ∧ IsSelectionMatrix B ∧
         (∀ i j, 0 ≤ G i j * q i - Y i j) ∧
-        (∀ i j, G i j * q i - Y i j ≤ μ * (1 - B i j)) ∧ 0 ≤ q) := rfl
-@[simp, grind =] lemma isLinearizedProductEq_iff {n_v n_c : ℕ} {G : Matrix (Fin n_v) (Fin n_c) ℝ}
+        (∀ i j, G i j * q i - Y i j ≤ μ * (1 - B i j)) ∧ 0 ≤ q) := by rfl
+@[grind =] lemma isLinearizedProductEq_iff {n_v n_c : ℕ} {G : Matrix (Fin n_v) (Fin n_c) ℝ}
     {μ δ : ℝ} {q : Fin n_v → ℝ} {B Y : Matrix (Fin n_v) (Fin n_c) ℝ} :
     IsLinearizedProductEq G μ δ q B Y ↔
       δ = matrixSum Y ∧ (∀ i j, 0 ≤ Y i j) ∧ (∀ i j, Y i j ≤ μ * B i j) ∧ IsSelectionMatrix B ∧
@@ -1041,10 +1042,10 @@ def bilinearAuxMatrix {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) ℝ)
   Matrix.of fun i j ↦ G i j * q i * B i j
 lemma bilinearAuxMatrix_def {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) ℝ)
     (q : Fin n_v → ℝ) (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    bilinearAuxMatrix G q B = Matrix.of fun i j ↦ G i j * q i * B i j := rfl
-@[simp, grind =] lemma bilinearAuxMatrix_apply {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) ℝ)
+    bilinearAuxMatrix G q B = Matrix.of fun i j ↦ G i j * q i * B i j := by rfl
+@[grind =] lemma bilinearAuxMatrix_apply {n_v n_c : ℕ} (G : Matrix (Fin n_v) (Fin n_c) ℝ)
     (q : Fin n_v → ℝ) (B : Matrix (Fin n_v) (Fin n_c) ℝ) (i : Fin n_v) (j : Fin n_c) :
-    bilinearAuxMatrix G q B i j = G i j * q i * B i j := rfl
+    bilinearAuxMatrix G q B i j = G i j * q i * B i j := by rfl
 
 /-- For any selection matrix `B`, `bilinearAuxMatrix G q B i j` equals
 `selectedCapacity G B i * q i * B i j`. -/
@@ -1053,7 +1054,7 @@ theorem bilinearAuxMatrix_eq_selectedCapacity_mul {n_v n_c : ℕ}
     {B : Matrix (Fin n_v) (Fin n_c) ℝ} (hB : IsSelectionMatrix B) (i : Fin n_v) (j : Fin n_c) :
     bilinearAuxMatrix G q B i j = selectedCapacity G B i * q i * B i j := by
   rcases hB.isBinaryMatrix i j with h0 | h1
-  · simp [h0]
+  · simp [bilinearAuxMatrix_apply, h0]
   · rw [bilinearAuxMatrix_apply, hB.selectedCapacity_eq_of_eq_one G h1]
 
 /-- Summing all entries of `bilinearAuxMatrix G q B` recovers `selectedCapacity G B ⬝ᵥ q`. -/
@@ -1240,7 +1241,7 @@ lemma empiricalBigM_def {n_v n_c : ℕ} (hn_v : 0 < n_v) (hn_c : 0 < n_c)
     (G : Matrix (Fin n_v) (Fin n_c) ℝ) (qBar : ℝ) :
     empiricalBigM hn_v hn_c G qBar =
       qBar * Finset.univ.sup' ⟨⟨0, hn_v⟩, Finset.mem_univ _⟩
-        (fun i : Fin n_v ↦ G i ⟨n_c - 1, Nat.sub_lt hn_c zero_lt_one⟩) := rfl
+        (fun i : Fin n_v ↦ G i ⟨n_c - 1, Nat.sub_lt hn_c zero_lt_one⟩) := by rfl
 
 /-- For `IsPositiveMatrix G` and `0 < qBar`, `empiricalBigM hn_v hn_c G qBar` is strictly
 positive. -/

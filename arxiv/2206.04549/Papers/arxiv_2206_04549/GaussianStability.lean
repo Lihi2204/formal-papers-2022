@@ -42,8 +42,8 @@ body have linearly many coordinates near $\pm 1$, using standard Lean axioms onl
 
 ## Source correspondence
 
-`arXiv:2206.04549v1` (`main.tex`), Sections 2--3:
-`\eqref{eq:lin-prog}`, Lemmas 3.1--3.4, Corollary 3.5 (`\delta \in (0, 1]`), and Proposition 2.3.
+`arXiv:2206.04549v1` (`main.tex`), Sections 2--3: Equation (3.1) (`eq:lin-prog`), Lemmas 3.1--3.4,
+Corollary 3.5 (`\delta \in (0, 1]`), and Proposition 2.3.
 -/
 
 public section
@@ -1343,7 +1343,7 @@ private lemma largeN_good_subset_target {m n : ℕ} (hn_large : 2 ^ 24 ≤ n)
   have h1 : dotProd g z' / √(n : ℝ) ≤ lpMax A (C_Alg + C_Alg * ε) g / √(n : ℝ) :=
     div_le_div_of_nonneg_right
       (le_lpMax_of_mem (g := g) (spencerBody_add_smul_mem hx hz hε_pos.le hz'_box)) hsqrt_pos.le
-  rw [hdot_z', add_div, mul_div_assoc, hz_eq, dotProd_apply] at h1
+  rw [hdot_z', add_div, mul_div_assoc, hz_eq] at h1
   have h2 := mul_le_mul_of_nonneg_left hrest_ge hε_pos.le
   exact not_lt_of_ge (by dsimp [η_gp] at hopt; linarith [mul_pos hε_pos hsqrt_pos] :
     (3 / 16) * ε * √(n : ℝ) ≤
@@ -1483,5 +1483,7 @@ theorem gaussProgram_spec :
         ((le_max_left _ _).trans (le_max_right _ _)) ((le_max_right _ _).trans (le_max_right _ _))
 
 end GaussianProgramStability
+
+attribute [nolint defsWithUnderscore] lpMax optProgram spencerOptDeficit
 
 end Papers.arxiv_2206_04549

@@ -102,7 +102,7 @@ theorem card_toFinset (L : CrossSection n) :
 coordinates. -/
 theorem card_toFinset_unif {d m : ℕ} (L : CrossSection (fun _ : Fin d ↦ m)) :
     #L.toFinset = m ^ L.dim := by
-  rw [card_toFinset, Finset.prod_const, Finset.card_compl, Fintype.card_fin, dim_def]
+  rw [L.card_toFinset, Finset.prod_const, Finset.card_compl, Fintype.card_fin, L.dim_def]
 
 /-- Every coordinate hyperplane `hyperplane j c` has dimension `d - 1`. -/
 @[simp, grind =]
@@ -410,16 +410,24 @@ theorem ssat_le_sat_of_isNonzero {P : ZeroOneMatrix l} (hP : IsNonzero P) :
     ssat n P ≤ sat n P :=
   ssat_le_sat ⟨zeroMatrix n, avoids_zeroMatrix_of_isNonzero hP⟩
 
-/-- Whenever an `n₁ × ⋯ × n_d` matrix avoiding `P` exists, `sat n P ≤ ex n P`. -/
-theorem sat_le_ex {P : ZeroOneMatrix l} (h : ∃ M : ZeroOneMatrix n, Avoids M P) :
+/-- For every grid shape `n` and pattern `P`, `sat n P ≤ ex n P`. -/
+theorem sat_le_ex {P : ZeroOneMatrix l} :
     sat n P ≤ ex n P := by
-  obtain ⟨M, hM, -⟩ := exists_isSaturating_weight_eq_sat h
-  exact (sat_le_weight_of_isSaturating hM).trans (weight_le_ex_of_isSaturating hM)
+  by_cases h : ∃ M : ZeroOneMatrix n, Avoids M P
+  · obtain ⟨M, hM, -⟩ := exists_isSaturating_weight_eq_sat h
+    exact (sat_le_weight_of_isSaturating hM).trans (weight_le_ex_of_isSaturating hM)
+  · have hsat_empty : {M : ZeroOneMatrix n | IsSaturating M P} = ∅ := by
+      ext M
+      exact ⟨fun hM ↦ h ⟨M, ((isSaturating_def _ _).mp hM).1⟩, False.elim⟩
+    rw [sat_def, hsat_empty, Set.image_empty, Nat.sInf_empty]
+    exact Nat.zero_le _
 
 /-- For every nonzero pattern `P`, `sat n P ≤ ex n P`. -/
 theorem sat_le_ex_of_isNonzero {P : ZeroOneMatrix l} (hP : IsNonzero P) :
-    sat n P ≤ ex n P :=
-  sat_le_ex ⟨zeroMatrix n, avoids_zeroMatrix_of_isNonzero hP⟩
+    sat n P ≤ ex n P := by
+  obtain ⟨M, hM, -⟩ :=
+    exists_isSaturating_weight_eq_sat ⟨zeroMatrix n, avoids_zeroMatrix_of_isNonzero hP⟩
+  exact (sat_le_weight_of_isSaturating hM).trans (weight_le_ex_of_isSaturating hM)
 
 /-- When `l i ≤ n i` for every axis `i`, no `n₁ × ⋯ × n_d` 0-1 matrix is saturating for the
 all-zero pattern `zeroMatrix l`, because every `n₁ × ⋯ × n_d` matrix already contains

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohit Tekriwal, Joshua Miller,
    Jean-Baptiste Jeannin, "Formalization of Asymptotic Convergence for Stationary Iterative
-   Methods", arXiv:2202.05587, https://arxiv.org/abs/2202.05587. Original paper copyright (c)
+   Methods", arXiv:2202.05587v3, https://arxiv.org/abs/2202.05587v3. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,8 +18,8 @@ import PaperLib.Analysis.Matrix.OperatorNormFrobenius
 # Preliminaries: Complex Modulus, Conjugates, and Vector/Matrix Norms
 
 This module formalizes the foundational complex number, complex matrix, vector norm, and
-matrix norm definitions and lemmas from Sections 2, 3, and 7 (Tables 1--4) of Tekriwal, Miller,
-and Jeannin (`arXiv:2202.05587`), bridged to Mathlib's `Norm ℂ`, `EuclideanSpace`,
+matrix norm definitions and lemmas from Sections 4.1--4.2 (Tables 1--4) of Tekriwal, Miller,
+and Jeannin (`arXiv:2202.05587v3`), bridged to Mathlib's `Norm ℂ`, `EuclideanSpace`,
 `Matrix.Norms.L2Operator`, and `Matrix.Norms.Frobenius`.
 
 ## Main declarations
@@ -45,13 +45,13 @@ and Jeannin (`arXiv:2202.05587`), bridged to Mathlib's `Norm ℂ`, `EuclideanSpa
   `RtoCVec_zero`, `RtoCVec_add`, `RtoCVec_sub`, `RtoCVec_neg`, `RtoCVec_smul`, `RtoCVec_mulVec`,
   `RtoCVec_inj`, `RtoCVec_eq_zero_iff`, `eVec`, `eVec_def`, `eVec_apply`, `eVec_apply_self`,
   `eVec_apply_ne`, `eVec_eq_single`, `eVec_ne_zero`, `norm_eVec`, `vec_eq_sum_smul_eVec`.
-- **Vector 2-norms (Table 4)**: `vecNorm`, `vecNorm_def`, `vecNorm_eq_norm`,
+- **Vector 2-norms (Table 3)**: `vecNorm`, `vecNorm_def`, `vecNorm_eq_norm`,
   `vecNorm_eq_vecNormC`, `vecNorm_nonneg`, `vecNorm_zero`, `vecNorm_eq_zero_iff`, `vecNorm_smul`,
   `vecNorm_add_le`, `abs_apply_le_vecNorm`, `vecNormC`, `vecNormC_def`, `vecNormC_eq_norm`,
   `vecNormC_zero`, `vecNormC_nonneg`, `vecNormC_smul`, `vecNormC_add_le`,
   `vecNormC_ne_zero_of_ne_zero`, `vecNormC_eq_zero_iff`, `vecNormC_pos_of_ne_zero`,
   `vecNormC_eVec`, `vecNormC_sum_le`, `abs_apply_le_vecNormC`.
-- **Matrix 2-norm and Frobenius norm (Table 3)**: `matrixNorm`, `matrixNorm_def`, `matFrobNorm`,
+- **Matrix 2-norm and Frobenius norm (Table 4)**: `matrixNorm`, `matrixNorm_def`, `matFrobNorm`,
   `matFrobNorm_def`, `matFrobNorm_nonneg`, `matFrobNorm_sq`, `matFrobNorm_eq_frobeniusNorm`,
   `cMod_apply_le_matFrobNorm`, `matrixNorm_isFinite`, `matrixNorm_eq_l2OpNorm`,
   `matrixNorm_nonneg`, `matrixNorm_compat`, `matrixNorm_mulVec_le`, `matrixNorm_mul_le`,
@@ -62,17 +62,19 @@ and Jeannin (`arXiv:2202.05587`), bridged to Mathlib's `Norm ℂ`, `EuclideanSpa
 
 ## Source correspondence
 
-- Compiled `sn-article.tex`, Section 2 (`Complex modulus`, `Matrix and vector norms`), Section 3
-  (`RtoC_mat`, `RtoC_vec`, `e_i`), and Section 7:
-  - Table 1 (`modulus`): `cMod_zero`, `cMod_nonneg`, `cMod_mul`, `cMod_div`, `cMod_ne_zero`,
-    `cMod_one`, `cMod_pow`, `cMod_add_le`, `cMod_inv`, `cMod_mul_sq`, `cMod_neg`, `cMod_sum_le`.
-  - Table 2 (`conjugate`): `conjc_mul`, `conjc_add`, `cMod_conjc`, `conjc_conjc`,
+- `arXiv:2202.05587v3`, Sections 4.1--4.2 (`samplepaper.tex:293-585`):
+  - Table 1 (`samplepaper.tex:306-392`): `cMod_zero`, `cMod_nonneg`, `cMod_mul`, `cMod_div`,
+    `cMod_ne_zero`, `cMod_one`, `cMod_pow`, `cMod_add_le`, `cMod_inv`, `cMod_mul_sq`, `cMod_neg`,
+    `cMod_sum_le`.
+  - Table 2 (`samplepaper.tex:396-447`): `conjc_mul`, `conjc_add`, `cMod_conjc`, `conjc_conjc`,
     `conjc_mul_self`, `re_add_re_conjc`, `conjc_sum`.
-  - Complex matrix lemmas: `conj_scal_mat_mul`, `conj_matrix_mul`, `conj_of_conj`.
-  - Table 3 (`matrix_norm_table`) & `matrix_norm_is_finite`: `matrixNorm_nonneg`,
-    `matrixNorm_compat`, `matrixNorm_mul_le`, `matrixNorm_le_matFrobNorm`, `matrixNorm_isFinite`.
-  - Table 4 (`vector_norm_table`): `vecNormC_nonneg`, `vecNormC_smul`, `vecNormC_add_le`,
+  - Complex matrix operations (`samplepaper.tex:395`): `conj_scal_mat_mul`, `conj_matrix_mul`,
+    `conj_of_conj`, `RtoCMat`, `RtoCVec`, `eVec`.
+  - Table 3 (`samplepaper.tex:491-529`): `vecNormC_nonneg`, `vecNormC_smul`, `vecNormC_add_le`,
     `vecNormC_ne_zero_of_ne_zero`.
+  - Table 4 (`samplepaper.tex:531-572`) and `matrix_norm_is_finite` (`samplepaper.tex:575`):
+    `matrixNorm_nonneg`, `matrixNorm_compat`, `matrixNorm_mul_le`, `matrixNorm_le_matFrobNorm`,
+    `matrixNorm_isFinite`.
 
 ## Formalization Notes
 
@@ -609,7 +611,7 @@ theorem vec_eq_sum_smul_eVec {n : ℕ} (x : Fin n → ℂ) :
 
 end RealToComplexAndBasis
 
-/-! ### 4. Real and Complex Vector 2-Norms (Table 4) -/
+/-! ### 4. Real and Complex Vector 2-Norms (Table 3) -/
 
 section VectorNorms
 
@@ -745,7 +747,7 @@ theorem abs_apply_le_vecNormC {n : ℕ} (v : Fin (n + 1) → ℂ) (j : Fin (n + 
 
 end VectorNorms
 
-/-! ### 5. Matrix 2-Norm and Frobenius Norm (Table 3) -/
+/-! ### 5. Matrix 2-Norm and Frobenius Norm (Table 4) -/
 
 section MatrixNorms
 

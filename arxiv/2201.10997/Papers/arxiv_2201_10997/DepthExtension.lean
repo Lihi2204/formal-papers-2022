@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Svyatoslav Gryaznov, Pavel Pudlák, Navid
-   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997,
+   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997v1,
    https://arxiv.org/abs/2201.10997, DOI: https://doi.org/10.4230/LIPIcs.CCC.2022.4. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,9 +33,10 @@ import Mathlib.Tactic.NormNum
 /-!
 # Leaf Depth Extension for Full Linear Branching Programs
 
-This module formalizes the uniform leaf-depth extension used in Section 5 of Gryaznov, Pudlák,
-and Talebanfard, "Linear Branching Programs and Directional Affine Extractors" (`arXiv:2201.10997`)
-to obtain a uniform layer of vertices of query-space dimension `m` with size bounded by `2 * s`.
+This module formalizes the uniform leaf-depth extension used in Section 5 (`mixedness.tex:505-507`)
+of Gryaznov, Pudlák, and Talebanfard, "Linear Branching Programs and Directional Affine Extractors"
+(`arXiv:2201.10997v1`) to obtain a uniform layer of vertices of query-space dimension `m` with size
+bounded by `2 * s`.
 
 ## Main declarations
 
@@ -797,5 +798,8 @@ theorem extendToDepth_depthLayer_card_le [Fintype V] {P : LinearBP E α V}
 end ExtendToDepth
 
 end LinearBP
+
+attribute [nolint defsWithUnderscore]
+  LinearBP.leafExtList LinearBP.ExtVert LinearBP.extendToDepth
 
 end Papers.arxiv_2201_10997

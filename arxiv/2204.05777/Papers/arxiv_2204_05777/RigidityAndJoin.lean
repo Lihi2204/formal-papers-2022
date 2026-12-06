@@ -32,7 +32,7 @@ Formalizes the Altmann–Christophersen join decomposition results (`[AC16, Prop
   (`[AC16, Proposition 2.3]`).
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial
 
@@ -355,6 +355,7 @@ lemma empty_disjSum_mem_nDel {Λ₁ : LowerSet (Finset ι₁)} {Λ₂ : LowerSet
 
 /-- Connected-component equivalence between `subsetGraph (nDel B₁ Λ₁)` and
 `subsetGraph (nDel (B₁.disjSum ∅) (complexSumJoin Λ₁ Λ₂))` when `∅ ∈ Λ₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subsetGraphConnectedComponentEquivInl [DecidableEq ι₁] [DecidableEq ι₂]
     {Λ₁ : LowerSet (Finset ι₁)} {Λ₂ : LowerSet (Finset ι₂)}
     (h0₂ : (∅ : Finset ι₂) ∈ Λ₂) (B₁ : Finset ι₁) :
@@ -426,6 +427,7 @@ lemma subsetGraphConnectedComponentEquivInl_avoids_iff [DecidableEq ι₁] [Deci
 
 /-- Connected-component equivalence between `subsetGraph (nDel B₂ Λ₂)` and
 `subsetGraph (nDel (∅.disjSum B₂) (complexSumJoin Λ₁ Λ₂))` when `∅ ∈ Λ₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subsetGraphConnectedComponentEquivInr [DecidableEq ι₁] [DecidableEq ι₂]
     {Λ₁ : LowerSet (Finset ι₁)} {Λ₂ : LowerSet (Finset ι₂)}
     (h0₁ : (∅ : Finset ι₁) ∈ Λ₁) (B₂ : Finset ι₂) :

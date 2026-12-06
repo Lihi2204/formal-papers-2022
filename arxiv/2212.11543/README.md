@@ -35,8 +35,8 @@ downstream results.
 
 ## Module Structure
 
-All declarations live strictly inside `namespace Papers.arxiv_2212_11543` and are re-exported by
-[`Papers/arxiv_2212_11543.lean`](Papers/arxiv_2212_11543/).
+All declarations live strictly inside `namespace Papers.arxiv_2212_11543` across the concrete leaf
+modules in [`Papers/arxiv_2212_11543/`](Papers/arxiv_2212_11543/):
 
 | Module | Paper Coverage | Key Declarations |
 | --- | --- | --- |
@@ -99,10 +99,10 @@ in `SOPKA.lean`, `SOPKU.lean`, `CombinatoricsAndIntegrals.lean`, `ESRSS.lean`, a
 
 ### 1. Omitted factorial in `\Upsilon` for the exact SS KA CDF
 
-- **Location:** `main.tex:300` (compiled Eq. (12), ), inherited in Eq. (11) (, line 292), Eq. (25) (, line 430), Eq. (29) (, line 482), and Eq. (63) (, line 742).
+- **Location:** `main.tex:300` (compiled Eq. (12), `main.tex:297–301`), inherited in Eq. (11) (`main.tex:292`), Eq. (25) (`main.tex:430`), Eq. (29) (`main.tex:482`), and Eq. (63) (`main.tex:742`).
 - **Printed statement:** The denominator of `\Upsilon` prints
   `\prod_{i=1}^{n} m_E^{(i)}` without factorials (and divides by `0` whenever some `m_E^{(i)} = 0`).
-- **Correction:** The expansion of `\big(\sum_{m_E=0}^{M_E-1} \frac{1}{m_E!} (y/\lambda_E)^{m_E}\big)^n` produces `\prod_{i=1}^{n} m_E^{(i)}!` in the denominator (consistent with the OS formula in  at line 383 and the high-SNR SS formula in  at line 525).
+- **Correction:** The expansion of `\big(\sum_{m_E=0}^{M_E-1} \frac{1}{m_E!} (y/\lambda_E)^{m_E}\big)^n` produces `\prod_{i=1}^{n} m_E^{(i)}!` in the denominator (consistent with the OS formula in Eq. (21) at `main.tex:383` and the high-SNR SS formula in Eq. (36) at `main.tex:525`).
 - **Formal counterexamples (standard Lean axioms):**
   - `Papers.arxiv_2212_11543.erratum_eq12_upsilon_mismatch` (at `k = 1, N = 2, M_D = 1, M_E = 4, \lambda_D = \lambda_E = 1, n = 1, m_E^{(1)} = 3`, where all denominator factors are nonzero).
   - `Papers.arxiv_2212_11543.erratum_eq12_sop_mismatch` (exact SOP on `CanonicalCSCGSpace` at `K = 1, N = 2, M_D = 1, M_E = 4, \zeta = 1, \lambda_D = \lambda_E = 1, R_{\mathrm{th}} = 1` differs from the printed formula by `(11 / 2048) e^{-1} > 0`).
@@ -112,10 +112,10 @@ in `SOPKA.lean`, `SOPKU.lean`, `CombinatoricsAndIntegrals.lean`, `ESRSS.lean`, a
 
 ### 2. Omitted `\zeta` factor and misaligned Taylor expansion of `F_{\hat{\gamma}_D^{(k)}}(x)`
 
-- **Location:** `main.tex:331-334` (compiled Eq. (15), ).
+- **Location:** `main.tex:331–334` (compiled Eq. (15)).
 - **Printed statement:**
   `F_{\hat{\gamma}_D^{(k)}}(x) = 1 - \zeta + \sum_{i=1}^{\infty} \sum_{m_D=0}^{M_D-1} \frac{(-1)^i}{m_D!\, i!} (x/\lambda_D)^{i+m_D}`.
-- **Correction:** Expanding `\exp(-x/\lambda_D) = \sum_{i=0}^{\infty} \frac{(-1)^i}{i!} (x/\lambda_D)^i` in Eq. (8) (, line 266) yields
+- **Correction:** Expanding `\exp(-x/\lambda_D) = \sum_{i=0}^{\infty} \frac{(-1)^i}{i!} (x/\lambda_D)^i` in Eq. (8) (`main.tex:266`) yields
   `F_{\hat{\gamma}_D^{(k)}}(x) = 1 - \zeta + \zeta \big(1 - \exp(-x/\lambda_D) \sum_{m_D=0}^{M_D-1} \frac{(x/\lambda_D)^{m_D}}{m_D!}\big) = 1 - \zeta + \zeta \exp(-x/\lambda_D) \sum_{j=M_D}^{\infty} \frac{(x/\lambda_D)^j}{j!}`.
   The printed series omits the factor `\zeta`, drops the `i = 0` terms for `m_D \ge 1`, and has the opposite sign on the series.
 - **Formal counterexamples (standard Lean axioms):**
@@ -127,10 +127,10 @@ in `SOPKA.lean`, `SOPKU.lean`, `CombinatoricsAndIntegrals.lean`, `ESRSS.lean`, a
 
 ### 3. Omitted `\Gamma(M_E)` denominator factor in perfect-backhaul asymptotic OS KA SOP
 
-- **Location:** `main.tex:401-405` (compiled Eq. (22), ).
+- **Location:** `main.tex:401–405` (compiled Eq. (22)).
 - **Printed statement:** The denominator inside the `K`-th power prints
   `\lambda_D^{M_D} (M_D!) (\prod_{i=1}^n m_E^{(i)}!) (n+1)^{\varphi^{(n)}}`, omitting `\Gamma(M_E)`.
-- **Correction:** Integrating against `f_{\gamma_E^{(k)}}(y)` carries the normalization factor `1 / \Gamma(M_E)` (present in the corresponding SS formula  at line 356), so the denominator must include `\Gamma(M_E)`.
+- **Correction:** Integrating against `f_{\gamma_E^{(k)}}(y)` carries the normalization factor `1 / \Gamma(M_E)` (present in the corresponding SS formula Eq. (17) at `main.tex:356`), so the denominator must include `\Gamma(M_E)`.
 - **Formal counterexample (standard Lean axioms):**
   - `Papers.arxiv_2212_11543.erratum_eq24_const_mismatch` (at `K = 1, N = 1, M_D = 1, M_E = 3, \lambda_E = 1, \rho = 2`, the printed constant evaluates to `14`, whereas the true scaled asymptotic limit `\lim_{\lambda_D \to \infty} \lambda_D P_{\mathrm{out}}` equals `7`).
 - **Repaired formalization:** `osKAPerfectAsympConst`, `tendsto_scaled_sop_osKA_perfect`, `tendsto_secrecyDiversityOrder_osKA` (`SOPKA.lean`). Note that the secrecy diversity order `d = K M_D` is unaffected.
@@ -139,7 +139,7 @@ in `SOPKA.lean`, `SOPKU.lean`, `CombinatoricsAndIntegrals.lean`, `ESRSS.lean`, a
 
 ### 4. Omitted `\widehat{m}_D^{(k)}` in the `(1 + a)` exponent of high-SNR SS `\mathcal{I}_1^{(k)}`
 
-- **Location:** `main.tex:554-556` (compiled Eq. (41), ), also referenced in Section VI.B (line 760).
+- **Location:** `main.tex:554–556` (compiled Eq. (41)), also referenced in Section VI.B (`main.tex:760`).
 - **Printed statement:** The denominator of the `j`-th term prints
   `(\phi^{(k,n)} - j - 1) (1 + \frac{(n+1)\lambda_D}{k\lambda_E})^{M_E + \widehat{m}_E^{(n)} - j - 1}`.
 - **Correction:** Substituting `u = x + a` into `\int_1^\infty x^{\widehat{m}_D^{(k)} - 1} (x + a)^{-\phi^{(k,n)}}\,dx` yields
@@ -153,10 +153,10 @@ in `SOPKA.lean`, `SOPKU.lean`, `CombinatoricsAndIntegrals.lean`, `ESRSS.lean`, a
 
 ### 5. Wrong exponent `\widehat{m}_E^{(k)} - \widehat{\beta}^{(k)}` in asymptotic OS equal-pole `\mathcal{I}_1^{(k)}`
 
-- **Location:** `main.tex:723-726` (compiled Eq. (61), ), also referenced in Section VI.D (line 817).
+- **Location:** `main.tex:723–726` (compiled Eq. (61)), also referenced in Section VI.D (`main.tex:817`).
 - **Printed statement:** The power of `\frac{(n^{(q)}+1)\lambda_D}{\lambda_E}` is printed as
   `\widehat{m}_E^{(k)} - \widehat{\beta}^{(k)}`.
-- **Correction:** Substituting `1 + a \approx a` into the exact equal-pole formula  (line 704) combines `a^{\widehat{m}_D^{(k)} - 1 - j}` in the numerator with `a^{\widehat{\beta}^{(k)} - j - 1}` in the denominator to give
+- **Correction:** Substituting `1 + a \approx a` into the exact equal-pole formula Eq. (58) (`main.tex:704`) combines `a^{\widehat{m}_D^{(k)} - 1 - j}` in the numerator with `a^{\widehat{\beta}^{(k)} - j - 1}` in the denominator to give
   `a^{\widehat{m}_D^{(k)} - \widehat{\beta}^{(k)}}`.
 - **Formal counterexample (standard Lean axioms):**
   - `Papers.arxiv_2212_11543.erratum_eq63_asymp_limit_mismatch` (at `M_D = 2, M_E = 1, \widehat{m}_D^{(k)} = 1, \widehat{m}_E^{(k)} = 0, \widehat{\beta}^{(k)} = 2`, the scaled integral `\lambda_D \int_1^\infty (x + \lambda_D)^{-2}\,dx \to 1`, whereas the printed expression scales as `\lambda_D^{-2}` so `\lambda_D` times it converges to `0 \neq 1`, and at `a = 2` it evaluates to `1/4 \neq 1/2`).
@@ -167,12 +167,12 @@ in `SOPKA.lean`, `SOPKU.lean`, `CombinatoricsAndIntegrals.lean`, `ESRSS.lean`, a
 ### Minor Typographical / Notational Notes (Non-Substantive)
 
 For completeness, the following purely notational typesetting slips in `main.tex` were resolved silently in the Lean definitions:
-- Line 226: LHS argument is `y` while RHS prints `x`.
-- Lines 286, 290 (intermediate step of ): prints `x^{m_D-1}` for `x^{m_D-l}` and `\rho` for `x` (line 293 has the intended `x^{\widehat{m}_D^{(k)} - \widehat{l}^{(k)}}` and `k x / \lambda_D`).
-- Line 461 (prose in Section IV.C): refers to the KA OS asymptotic SOP as `1 - \zeta` rather than `(1 - \zeta)^K` (correctly stated in Section III.E, line 395).
-- Lines 604, 771: braces place `\binom{\widehat{m}_D^{(k)}-1}{j}` inside the exponent of `(-1)`.
-- Line 649 (prose in Section V.C): writes that `\bar{\mathcal{Q}}` is empty when all `n^{(q)}` are distinct (rather than `\mathcal{Q}` being empty).
-- Line 661: stray upper limit `\mathcal{Z}` on `\sum_{q \in \bar{\mathcal{Q}}}`.
-- Lines 677, 805: omits `\prod_{q=1}^k` in the denominator (restored in lines 694, 696).
-- Line 731: prints `q \in \mathcal{Q}` instead of `q \in \bar{\mathcal{Q}}` (as in line 708).
-- Lines 701, 707, 717, 729: the `t = 1` logarithmic partial-fraction terms carry a minus sign under standard partial-fraction sign conventions (`\int_1^\infty (\frac{A}{x} + \sum_v \frac{B_{v,1}}{x+a_v})\,dx = -\sum_v B_{v,1} \ln(1 + a_v)` since `A + \sum_v B_{v,1} = 0`), which is formalized with explicit partial-fraction coefficients `pfCoeffZero` / `pfCoeffProd` in `CombinatoricsAndIntegrals.lean` and `ESROS.lean`.
+- `main.tex:226` (Eq. (3)): LHS argument is `y` while RHS prints `x`.
+- `main.tex:286, 290` (intermediate unnumbered lines between Eq. (10) and Eq. (11)): prints `x^{m_D-1}` for `x^{m_D-l}` and `\rho` for `x` (`main.tex:293` has the intended `x^{\widehat{m}_D^{(k)} - \widehat{l}^{(k)}}` and `k x / \lambda_D`).
+- `main.tex:461` (prose in Section IV.C): refers to the KA OS asymptotic SOP as `1 - \zeta` rather than `(1 - \zeta)^K` (correctly stated in Section III.E, `main.tex:395`).
+- `main.tex:604, 771`: braces place `\binom{\widehat{m}_D^{(k)}-1}{j}` inside the exponent of `(-1)`.
+- `main.tex:649` (prose in Section V.C): writes that `\bar{\mathcal{Q}}` is empty when all `n^{(q)}` are distinct (rather than `\mathcal{Q}` being empty).
+- `main.tex:661`: stray upper limit `\mathcal{Z}` on `\sum_{q \in \bar{\mathcal{Q}}}`.
+- `main.tex:677, 805`: omits `\prod_{q=1}^k` in the denominator (restored in `main.tex:694, 696`).
+- `main.tex:731`: prints `q \in \mathcal{Q}` instead of `q \in \bar{\mathcal{Q}}` (as in `main.tex:708`).
+- `main.tex:701, 707, 717, 729`: the `t = 1` logarithmic partial-fraction terms carry a minus sign under standard partial-fraction sign conventions (`\int_1^\infty (\frac{A}{x} + \sum_v \frac{B_{v,1}}{x+a_v})\,dx = -\sum_v B_{v,1} \ln(1 + a_v)` since `A + \sum_v B_{v,1} = 0`), which is formalized with explicit partial-fraction coefficients `pfCoeffZero` / `pfCoeffProd` in `CombinatoricsAndIntegrals.lean` and `ESROS.lean`.

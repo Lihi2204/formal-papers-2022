@@ -62,20 +62,24 @@ Processes with Long-Run CVaR Criterion"* (`arXiv:2210.08740v1`), under standard 
 
 ## Source correspondence
 
-- Section 2 (`\label{section_model}`,
-  `CVaR_MDP_v16.tex:290-360`): `mdpStateLaw`, `mdpSAMatrix`, `mdpStateActionLaw`,
+- Section 2 (`CVaR_MDP_v16.tex:290-360`): `mdpStateLaw`, `mdpSAMatrix`, `mdpStateActionLaw`,
   `hasLaw_cost_mdpStateActionLaw`, `rvExpectedShortfall_cost_mdpStateActionLaw`,
   `rvValueAtRisk_cost_mdpStateActionLaw`, `tendsto_rvExpectedShortfall_cost_mdpStateActionLaw`,
   `tendsto_cesaro_rvExpectedShortfall_cost_mdpStateActionLaw`,
   `tendsto_rvValueAtRisk_cost_mdpStateActionLaw`, `ae_tendsto_cesaro_pseudoCost_deterministic`,
   `ae_tendsto_cesaro_pseudoCost`.
-- Section 3 (`\label{eq_g0}`, `CVaR_MDP_v16.tex:524-531`):
+- Section 3, Eq. (15) (`CVaR_MDP_v16.tex:524-531`):
   `integral_pseudoCost_sub_mdpStateActionLaw`,
   `tendsto_integral_sum_pseudoCost_sub_eq_pseudoPotential`.
 
 ## Formalization notes
 
-None.
+In `tendsto_rvValueAtRisk_cost_mdpStateActionLaw` (corresponding to Eq. (2),
+`CVaR_MDP_v16.tex:327-329`), the sharp quantile non-degeneracy hypothesis
+$F^\pi(\mathrm{VaR}^\pi) > \alpha$ is required because discrete time-marginal $\mathrm{VaR}$ can
+oscillate when $F^\pi(\mathrm{VaR}^\pi) = \alpha$ (see `Model.lean` and
+`Papers.arxiv_2210_08740.counterexample_eq_VaR1` in `Witnesses.lean`). Time-marginal and
+Cesàro $\mathrm{CVaR}$ limits use `ProbabilityTheory.rvExpectedShortfall` as in `Model.lean`.
 -/
 
 public section

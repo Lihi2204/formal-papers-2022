@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simona Boyadzhiyska, Dennis Clemens,
    Pranshu Gupta, Jonathan Rollin, "Ramsey Equivalence for Asymmetric Pairs of Graphs",
-   arXiv:2206.03898, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
+   arXiv:2206.03898v1, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,22 +20,22 @@ import PaperLib.Combinatorics.ExtremalGraphTheory.WeakSaturation.EndStar
 # Greedy Tree Embeddings and Well-Behaved Tree Determiners
 
 Formalization of greedy tree embedding under minimum degree and the construction of well-behaved
-tree determiners (Section 4, Proposition `prop:treeDeterminer`) in Boyadzhiyska, Clemens, Gupta,
-and Rollin, *Ramsey equivalence for asymmetric pairs of graphs* (`arXiv:2206.03898`,
+tree determiners (Section 4, Proposition 4.4) in Boyadzhiyska, Clemens, Gupta,
+and Rollin, *Ramsey equivalence for asymmetric pairs of graphs* (`arXiv:2206.03898v1`,
 DOI `10.1137/23m1558239`, CC BY 4.0):
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03898».greedy_tree_embedding_of_minDegree`,
-  `Papers.«arxiv-2206.03898».greedy_tree_isContained_of_minDegree`: greedy embedding of any
+- `Papers.arxiv_2206_03898.greedy_tree_embedding_of_minDegree`,
+  `Papers.arxiv_2206_03898.greedy_tree_isContained_of_minDegree`: greedy embedding of any
   finite `n`-vertex tree into any finite graph of minimum degree at least `n - 1`.
-- `Papers.«arxiv-2206.03898».exists_wellBehaved_tree_determiner`: construction of a finite
+- `Papers.arxiv_2206_03898.exists_wellBehaved_tree_determiner`: construction of a finite
   well-behaved `(T, K_t, uv)`-determiner whose closed edge neighborhood `N[u] ∪ N[v]` induces
   `K_t`, for every integer `t ≥ 3` and every finite tree `T` with `|V(T)| ≥ 3`.
 
 ## Source correspondence
 
-- `paper.tex:829-832` (`\label{prop:treeDeterminer}`): `exists_wellBehaved_tree_determiner`.
+- `paper.tex:829-832` (Proposition 4.4): `exists_wellBehaved_tree_determiner`.
 
 -/
 
@@ -71,7 +71,7 @@ private lemma exists_top_isContained_of_pred_and_adj {V : Type*} {G : SimpleGrap
   · simp only [K, h₁, h₂, ↓reduceDIte]; exact (hz ⟨m₂.1, h₂⟩).symm
   · exact absurd (Fin.ext (by omega) : m₁ = m₂) hmm
 
-/-! ### Greedy Tree Embedding and Well-Behaved Determiners (`prop:treeDeterminer`) -/
+/-! ### Greedy Tree Embedding and Well-Behaved Determiners (Proposition 4.4) -/
 
 section Determiners
 
@@ -489,7 +489,7 @@ private lemma detGraph_determined {t : ℕ} (ht : 3 ≤ t) {W : Type*} [Finite W
         exact (labelGraph_adj_iff_get.mpr
           ⟨detGraph_adj_inl_inl.mpr (Fin.ne_of_val_ne Nat.zero_ne_one), h1⟩).symm
 
-/-- **Well-behaved tree determiners** (`prop:treeDeterminer`, `paper.tex:829-832`). -/
+/-- **Well-behaved tree determiners** (Proposition 4.4, `paper.tex:829-832`). -/
 theorem exists_wellBehaved_tree_determiner {t : ℕ} (ht : 3 ≤ t)
     {W : Type*} [Finite W] {T : SimpleGraph W} (hT : T.IsTree) (hW : 3 ≤ Nat.card W) :
     ∃ (V : Type) (_ : Fintype V) (D : SimpleGraph V) (u v : V),

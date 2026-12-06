@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmet Batal, "Bounding the multiplicities
    of eigenvalues of graph matrices in terms of circuit rank using a new approach",
-   arXiv:2212.11643, https://arxiv.org/abs/2212.11643. Original paper copyright (c) 2022 the
+   arXiv:2212.11643v1, https://arxiv.org/abs/2212.11643. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,6 +21,7 @@ import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Data.Rat.Lemmas
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linter.Lint
 import Mathlib.Tactic.Ring
 
 /-!
@@ -89,7 +90,7 @@ lowest-terms case reduces modulo $2$ to the zero matrix.
 - Section 2 introductory specializations (`main.tex` line 300):
   `eigMultiplicity_convexAdjMatrix_eq_count_convexAdjSpectrum`,
   `eigMultiplicity_convexAdjMatrix_zero`, `eigMultiplicity_convexAdjMatrix_half`.
-- Section 2, Theorem 2.1 (`\label{thmalpha}`, Table 1 `\label{table1}`, `main.tex` lines 302–337):
+- Section 2, Theorem 2.1 and Table 1 (`main.tex` lines 302–337):
   `scaledConvexMatrix`, `realCastMatrix_scaledConvexMatrix`,
   `ker_convexAdjMatrix_sub_eq_ker_scaledConvexMatrix`,
   `eigMultiplicity_convexAdjMatrix_rat_eq_realNullity`,
@@ -103,7 +104,7 @@ lowest-terms case reduces modulo $2$ to the zero matrix.
   `twoNullity_scaledConvexMatrix_of_even_even`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -152,6 +153,7 @@ theorem eigMultiplicity_convexAdjMatrix_half
 
 /-- Integer-scaled matrix $M = q a D(G) + q (b - a) A(G) - b p I$ clearing the denominators of
 $A_{a/b}(G) - (p/q) I$ for integers $a, b, p, q \in \mathbb{Z}$. -/
+@[expose, nolint defsWithUnderscore]
 def scaledConvexMatrix (G : SimpleGraph V) [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
     (a b p q : ℤ) : Matrix V V ℤ :=
   (q * a) • G.degMatrix ℤ + (q * (b - a)) • G.adjMatrix ℤ - (b * p) • 1

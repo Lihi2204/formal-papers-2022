@@ -2,12 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Changpeng Yang, Jintao You, Xiaoming Yuan,
-   Pengxiang Zhao, "Network Bandwidth Allocation Problem For Cloud Computing", arXiv:2203.06725,
-   https://arxiv.org/abs/2203.06725. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Pengxiang Zhao, "Network Bandwidth Allocation Problem For Cloud Computing", arXiv:2203.06725
+   (v1), https://arxiv.org/abs/2203.06725. Original paper copyright (c) 2022 the author(s),
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2203_06725.BandwidthModel
@@ -77,14 +77,14 @@ Pengxiang Zhao, *Network Bandwidth Allocation Problem For Cloud Computing* (`arX
 ## Source correspondence
 
 - `main.tex` (`arXiv:2203.06725v1`):
-  - Section 3.1 (, lines 245–292, equations `\ref{equ:no_in_source}`–
-    `\ref{equ:pass}`): in-degree predicates `HasZeroSourceInDegree` and `HasAtMostOneInDegree`,
-    subplan reduction `exists_nbaIpFeasible_subplan_of_isNbaFeasible`, and source-reachable
-    out-tree reduction `exists_rootedTree_subplan_of_routesDestsFromSource`.
-  - Section 3.2 (, lines 308–331): `isRootedForest_nbaPlanDigraph`,
+  - Section 3.1 (Observation 1, `main.tex:245–292`, Eqs. (9)–(15)): in-degree predicates
+    `HasZeroSourceInDegree` and `HasAtMostOneInDegree`, subplan reduction
+    `exists_nbaIpFeasible_subplan_of_isNbaFeasible`, and source-reachable out-tree reduction
+    `exists_rootedTree_subplan_of_routesDestsFromSource`.
+  - Section 3.2 (Proposition 1, `main.tex:308–331`): `isRootedForest_nbaPlanDigraph`,
     `isRootedForest_nbaActiveDigraph`, `isAcyclic_nbaActiveDigraph`, and
     `isAcyclic_toSimpleGraphInclusive_nbaActiveDigraph`.
-  - Section 3.2 (, lines 332–341):
+  - Section 3.2 (Proposition 2, `main.tex:332–341`):
     `isTree_toSimpleGraphInclusive_nbaActiveDigraph` and `isRootedTree_nbaActiveDigraph`.
 
 ## Formalization Notes
@@ -103,7 +103,7 @@ In `arXiv:2203.06725v1` (Section 3.1–3.2, lines 245–341):
   occur unless active nodes are assumed reachable from `s` (`IsSourceReachablePlan`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -116,7 +116,7 @@ section Predicates
 variable {V : Type*} {p : ℕ}
 
 /-- Every active source `s ∈ sources t` has zero incoming arcs in slot `t` under plan `f`. -/
-def HasZeroSourceInDegree [Fintype V] (sources : Fin p → Set V)
+@[expose] def HasZeroSourceInDegree [Fintype V] (sources : Fin p → Set V)
     (f : Fin p → V → V → V → ℕ) : Prop :=
   ∀ t, ∀ s ∈ sources t, ∑ i : V, f t s i s = 0
 
@@ -134,6 +134,7 @@ theorem hasZeroSourceInDegree_iff [Fintype V] {sources : Fin p → Set V}
       ∀ t, ∀ s ∈ sources t, ∑ i : V, f t s i s = 0 := .rfl
 
 /-- Every node `j ≠ s` receives at most one incoming arc from source `s` in slot `t` under `f`. -/
+@[expose]
 def HasAtMostOneInDegree [Fintype V] (sources : Fin p → Set V)
     (f : Fin p → V → V → V → ℕ) : Prop :=
   ∀ t, ∀ s ∈ sources t, ∀ j, j ≠ s → ∑ i : V, f t s i j ≤ 1
@@ -153,6 +154,7 @@ theorem hasAtMostOneInDegree_iff [Fintype V] {sources : Fin p → Set V}
 
 /-- Every non-isolated vertex of `nbaPlanDigraph f t s` is reachable by a directed walk from `s`
 for each `t` and `s ∈ sources t`. -/
+@[expose]
 def IsSourceReachablePlan (sources : Fin p → Set V) (f : Fin p → V → V → V → ℕ) : Prop :=
   ∀ t, ∀ s ∈ sources t, ∀ v : V, (nbaPlanDigraph f t s).IsActive v →
     ReflTransGen (nbaPlanDigraph f t s).Adj s v
@@ -172,6 +174,7 @@ theorem isSourceReachablePlan_iff {sources : Fin p → Set V} {f : Fin p → V �
 
 /-- Every active source `s ∈ sources t` has a nonempty destination set `dests t s`, all of whose
 members are reachable from `s` by directed walks in `nbaPlanDigraph f t s`. -/
+@[expose]
 def RoutesDestsFromSource (sources : Fin p → Set V) (dests : Fin p → V → Set V)
     (f : Fin p → V → V → V → ℕ) : Prop :=
   ∀ t, ∀ s ∈ sources t, (dests t s).Nonempty ∧

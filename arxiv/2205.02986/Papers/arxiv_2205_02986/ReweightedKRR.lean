@@ -32,7 +32,7 @@ bounded covariate shift (`IsMomentBoundedLR`), combining convex two-ball localiz
 3. **Regular, finite-rank, and polynomial-decay spectra (`reweightedMFun_le_of_regular`,
    `reweightedKRR_regular`, `reweightedKRR_finiteRank`, `reweightedKRR_polyDecay`)**:
    explicit critical inequalities and estimation rates for regular eigenvalue sequences
-   (`\eqref{EqnComplexBound}`, `\eqref{EqnTwoInequal}`), rank-`D` kernels, and `α`-polynomially
+   (eqs. (23) and (24), `CovariateShift.tex:1406-1417`), rank-`D` kernels, and `α`-polynomially
    decaying Mercer spectra.
 
 ## Source correspondence
@@ -229,8 +229,8 @@ theorem reweightedKRR_upper {H : Type*} [NormedAddCommGroup H] [InnerProductSpac
   simpa only [Set.mem_ofPred_eq, hr_reg_sq] using hl2
 
 /-- High-probability $L^2(Q)$ prediction error bound for truncated importance-reweighted KRR across
-all noise levels `σ ≥ 0` (`\label{ThmReweightedKRRNew}`, Appendix D): without any lower bound on `σ`
-or kernel bound `κ`, choosing truncation `τ = √(n * V_sq)` and regularization
+all noise levels `σ ≥ 0` (Theorem 5, Appendix D, `CovariateShift.tex:3385-3396`): without any
+lower bound on `σ` or kernel bound `κ`, choosing truncation `τ = √(n * V_sq)` and regularization
 `lam * R ^ 2 = r_crit ^ 2 / 3` for a positive solution `r_crit > 0` to
 `reweightedMFunNew 25000 n V_sq σ μ R r_crit ≤ r_crit ^ 2 / 2` yields
 `l2ErrorSq Q f_hat f_star ≤ r_crit ^ 2` with joint sample probability at least `1 - 3 / n ^ 10`. -/
@@ -323,7 +323,7 @@ theorem reweightedMFun_le_of_regular_sqrt {μ : ℕ → ℝ} {c_reg : ℝ}
   exact (reweightedMFun_le_of_regular hreg hn hV hδ).2 hcond
 
 /-- Regular-kernel specialization of `reweightedKRR_upper` at radius `R = 1`
-(`\eqref{EqnComplexBound}`, `\eqref{EqnTwoInequal}`): whenever `RKHS.IsRegularEigenvalues μ c_reg`
+(eqs. (23) and (24), `CovariateShift.tex:1406-1417`): whenever `RKHS.IsRegularEigenvalues μ c_reg`
 and `100000 ^ 2 * (1 + c_reg) * σ ^ 2 * V_sq * (Real.log n) ^ 3 * d(r_crit) / n ≤ r_crit ^ 2`,
 any regularization `r_crit ^ 2 / 3 ≤ lam` achieves `l2ErrorSq Q f_hat f_star ≤ r_crit ^ 2 + 3 * lam`
 with joint sample probability at least `1 - 3 / n ^ 10`. -/

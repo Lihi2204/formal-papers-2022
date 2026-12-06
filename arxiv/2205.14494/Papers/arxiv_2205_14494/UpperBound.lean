@@ -51,19 +51,19 @@ into bins according to a categorical probability distribution `p`:
 Formalizes the collision upper bound of `arXiv:2205.14494`
 (`max-loaded-bin_fin.tex`):
 
-* Section 2 (`\label{sec:upper}`, Proposition 1 `\label{prop:collision-upper}`, lines 232–255):
+* Section 2 (Proposition 1, lines 232–255):
   `Papers.«arxiv-2205.14494».collisionCount`,
   `Papers.«arxiv-2205.14494».integral_collisionCount_eq`,
   `Papers.«arxiv-2205.14494».prop_collision_upper`,
   `Papers.«arxiv-2205.14494».prop_collision_upper_canonicalBallsMeasure`.
-* Section 6(1) (`\label{sec:inf}`, lines 576–580): `Papers.«arxiv-2205.14494».collisionCountIn`,
+* Section 6(1) (lines 576–580): `Papers.«arxiv-2205.14494».collisionCountIn`,
   `Papers.«arxiv-2205.14494».integral_collisionCountIn_eq`,
   `Papers.«arxiv-2205.14494».measureReal_maxLoadIn_ge_le`,
   `Papers.«arxiv-2205.14494».measureReal_maxLoadIn_ge_le_canonicalBallsMeasure`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -24,12 +24,12 @@ under standard Lean axioms:
 - **Bipartite richness**: `IsBipartiteRichOneSide`, `IsBipartiteRich`, filter characterizations
   (`isBipartiteRichOneSide_iff_filter`, `isBipartiteRich_iff_filter`), and symmetries under
   `bipartiteSwap` and `bipartiteCompl`.
-- **Richness lemma** (`\ref{rich-lemma}`): `rich_lemma_uniform` (giving `ε := (200 * max C 1)⁻¹`
+- **Richness lemma** (Lemma 2.5): `rich_lemma_uniform` (giving `ε := (200 * max C 1)⁻¹`
   independent of `δ`) and `rich_lemma`, derived from
   `IsBipartiteRamsey.bipartiteInduce_of_rpow_div_le` and `density_lemma`.
 - **Vertex and pair diversity**: `IsBipartiteDiverseOneSide`, `IsBipartiteDiverse`,
   `IsPairDiverseOneSide`, `IsPairDiverse`, together with filter, complement, and swap lemmas.
-- **Diversity from richness** (`\ref{rich-properties}`): `rich_properties_one`,
+- **Diversity from richness** (Lemma 2.8): `rich_properties_one`,
   `rich_properties_two`, and `rich_properties`.
 
 ## Source correspondence
@@ -38,10 +38,10 @@ Corresponds to Section 2.2 of `main.tex` (`arXiv:2207.12874v2`):
 - Definition of `(δ, ε)`-bipartite-rich: `IsBipartiteRichOneSide`, `IsBipartiteRich` (repaired
   threshold `ε * |W|` and non-strict inequality on both `N` and `Nᶜ`; see
   `Papers/arxiv_2207_12874/README.md`).
-- Lemma `\ref{rich-lemma}`: `rich_lemma_uniform`, `rich_lemma`.
+- Lemma 2.5: `rich_lemma_uniform`, `rich_lemma`.
 - Definition of `c`-bipartite-diverse: `IsBipartiteDiverseOneSide`, `IsBipartiteDiverse`.
 - Definition of `(c, α)`-pair-diverse: `IsPairDiverseOneSide`, `IsPairDiverse`.
-- Lemma `\ref{rich-properties}`: `rich_properties_one`, `rich_properties_two`, `rich_properties`.
+- Lemma 2.8: `rich_properties_one`, `rich_properties_two`, `rich_properties`.
 
 ## Formalization notes
 
@@ -219,7 +219,7 @@ theorem IsBipartiteRich.bipartiteCompl {V₁ V₂ : Type*} [Fintype V₁] [Finty
 
 end BipartiteRichness
 
-/-! ### 3. Richness Lemma (`\ref{rich-lemma}`) -/
+/-! ### 3. Richness Lemma (Lemma 2.5) -/
 
 section RichLemma
 
@@ -385,7 +385,7 @@ private lemma rich_oneSide_swap_uniform.{u₁, u₂} {C δ : ℝ} (hC : 0 < C) (
       hn₁_dens hn₁_sqrt hn₂_230 hn₂_pow hW S_G (by linarith) fun v hv ↦
       (Finset.mem_filter.mp hv).2
 
-/-- **Uniform Richness Lemma** (`\ref{rich-lemma}`, uniform in `δ`): for every `C > 0`, taking
+/-- **Uniform Richness Lemma** (Lemma 2.5, uniform in `δ`): for every `C > 0`, taking
 `ε = (200 * max C 1)⁻¹ > 0` independent of `δ`, for every `δ > 0` there exists `n₀ : ℕ` such that
 every `C`-bipartite-Ramsey graph `G` with `|V₁|, |V₂| ≥ n₀` is `(δ, ε)`-bipartite-rich. -/
 theorem rich_lemma_uniform.{u₁, u₂} :
@@ -406,7 +406,7 @@ theorem rich_lemma_uniform.{u₁, u₂} :
   exact ⟨hleft, hn₀ G hG_le hG_ram ((le_max_left _ _).trans hV₁)
     ((le_max_left _ _).trans hV₂)⟩
 
-/-- **Richness Lemma** (`\ref{rich-lemma}`): given `C, δ > 0`, there exist `ε > 0` and `n₀ : ℕ`
+/-- **Richness Lemma** (Lemma 2.5): given `C, δ > 0`, there exist `ε > 0` and `n₀ : ℕ`
 such that every `C`-bipartite-Ramsey graph `G` with `|V₁|, |V₂| ≥ n₀` is `(δ, ε)`-bipartite-rich.
 -/
 theorem rich_lemma :
@@ -643,7 +643,7 @@ theorem IsPairDiverse.bipartiteSwap {V₁ V₂ : Type*} [Fintype V₁] [Fintype 
 
 end BipartiteDiversity
 
-/-! ### 5. Diversity Properties of Rich Graphs (`\ref{rich-properties}`) -/
+/-! ### 5. Diversity Properties of Rich Graphs (Lemma 2.8) -/
 
 section RichProperties
 
@@ -702,7 +702,7 @@ private lemma rich_properties_one_side {V₁ V₂ : Type*} [Fintype V₁] [Finty
     rw [bipDiv_bipartiteCompl]
     exact hS w hw
 
-/-- **Rich Properties (i)** (`\ref{rich-properties}`): every `(δ, ε)`-bipartite-rich graph with
+/-- **Rich Properties (i)** (Lemma 2.8): every `(δ, ε)`-bipartite-rich graph with
 `δ ≤ 1 / 2` and `0 ≤ ε` is `(ε / 2)`-bipartite-diverse. -/
 theorem rich_properties_one {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂]
     {G : SimpleGraph (V₁ ⊕ V₂)} {δ ε : ℝ} (hδ : δ ≤ 1 / 2) (hε : 0 ≤ ε)
@@ -758,7 +758,7 @@ private lemma rich_properties_two_side {V₁ V₂ : Type*} [Fintype V₁] [Finty
       _ ≤ ε * (W.card : ℝ) := mul_le_mul_of_nonneg_left hW_half hε
   simpa [hS_card] using hS_rich
 
-/-- **Rich Properties (ii)** (`\ref{rich-properties}`): every `(δ, ε)`-bipartite-rich graph with
+/-- **Rich Properties (ii)** (Lemma 2.8): every `(δ, ε)`-bipartite-rich graph with
 `0 ≤ ε` is `(α * ε / 2, α)`-pair-diverse for all `α ≥ 2 * δ`. -/
 theorem rich_properties_two {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂]
     {G : SimpleGraph (V₁ ⊕ V₂)} {δ ε : ℝ} (hε : 0 ≤ ε)
@@ -767,7 +767,7 @@ theorem rich_properties_two {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂]
   intro α hα
   exact ⟨rich_properties_two_side hε hα hG.1, rich_properties_two_side hε hα hG.2⟩
 
-/-- **Rich Properties** (`\ref{rich-properties}`): every `(δ, ε)`-bipartite-rich graph with
+/-- **Rich Properties** (Lemma 2.8): every `(δ, ε)`-bipartite-rich graph with
 `δ ≤ 1 / 2` and `0 ≤ ε` is `(ε / 2)`-bipartite-diverse and `(α * ε / 2, α)`-pair-diverse for
 all `α ≥ 2 * δ`. -/
 theorem rich_properties {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂]

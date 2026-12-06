@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Intrinsic GMRFs, Prior Elicitation, and Linear Predictor Variance Decomposition
 
-Formalizes Sections 2.2, 3.3 (`sec:IGMRF`), 3.4 (`sec:elicit`), and 3.5 of Gardini, Greco, and
+Formalizes Sections 2.2, 3.3, 3.4, and 3.5 of Gardini, Greco, and
 Trivisano (`arXiv:2212.09544v1`), together with the concrete RW1, connected CAR / graph Laplacian,
 and RW2 rank-deficiency properties referenced in Sections 3.3 and 5.
 
@@ -36,12 +36,16 @@ and RW2 rank-deficiency properties referenced in Sections 3.3 and 5.
   spectral blocks and Moore–Penrose pseudoinverse `K_ν⁻ = U_+ Λ_+⁻¹ U_+ᵀ` of a rank-deficient
   intrinsic GMRF precision matrix `K_ν`.
 * `igmrf_orthogonal_decomp`, `igmrf_spectral_decomp`, `igmrf_eq_UPos_mulVec_of_constraint`:
-  the trend/residual decomposition `\eqref{eq:dec_igmrf}` and linear identifiability constraint
+  the trend/residual decomposition Eq. (17) and linear identifiability constraint
   `U_0ᵀ ν = 0`.
 * `igmrf_constrained_samplingVariance_eq`, `igmrf_constrained_law_and_eigenvalues`,
-  `igmrf_design_constrained_decomp`: constrained IGMRF sampling variance, law
-  `U_+ ν_+ ~ 𝒩(0, σ² K_ν⁻)`, and eigenvalue coincidence `eig(U_+ᵀ M U_+ Λ_+⁻¹) = eig(M K_ν⁻)`
-  (both for `Z = I_n` and general design `Z`).
+  `igmrf_design_law_and_eigenvalues`, `igmrf_design_trace_pow_eq`,
+  `igmrf_design_samplingVariance_of_null_constraint`, `igmrf_design_constrained_decomp`,
+  `igmrf_design_constrained_decomp_iff_orth`, `igmrf_design_erratum_n_two`:
+  constrained IGMRF sampling variance, law `U_+ ν_+ ~ 𝒩(0, σ² K_ν⁻)`, unconditional
+  eigenvalue coincidence `eig(U_+ᵀ M U_+ Λ_+⁻¹) = eig(M K_ν⁻)` (both for `Z = I_n` and general
+  design `Z`), sharp orthogonality condition for `U_{γ0}ᵀ Zᵀ (Z γ) = 0`, and counterexample
+  for general unbalanced design matrices.
 * `connected_lapMatrix_finrank_ker`, `rw1PrecisionMatrix_posSemidef_and_ker`,
   `rw2PrecisionMatrix_posSemidef_and_ker`: null-space characterizations and rank deficiencies
   `κ = 1` (connected CAR / RW1) and `κ = 2` (RW2).
@@ -77,7 +81,7 @@ section SorbyeRueScaling
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Positive Sørbye–Rue scaling (`sec:str`, `sec:distr_V` L38–41): scaling a PSD covariance
+/-- Positive Sørbye–Rue scaling (Section 2.2, Section 3.1 L38–41): scaling a PSD covariance
 matrix `S` by `c = (n - 1) / ∑_k λ_k` (where `λ = eig((CFC.sqrt S) M (CFC.sqrt S))` has
 positive trace) yields a PSD matrix `c • S` with `𝔼[V_ν | σ²] = σ²` identically. -/
 theorem sorbyeRue_normalize_expectation {S : Matrix ι ι ℝ} (hS : S.PosSemidef)
@@ -102,7 +106,7 @@ theorem sorbyeRue_normalize_expectation {S : Matrix ι ι ℝ} (hS : S.PosSemide
 
 end SorbyeRueScaling
 
-/-! ### 2. Intrinsic GMRFs: spectral decomposition, pseudoinverse, and constraints (`sec:IGMRF`) -/
+/-! ### 2. Intrinsic GMRFs: spectral decomposition, pseudoinverse, and constraints (Section 3.3) -/
 
 section IntrinsicGMRF
 
@@ -117,12 +121,12 @@ abbrev igmrfNullIdx {K : Matrix ι ι ℝ} (hK : K.IsHermitian) : Type _ :=
   {i : ι // hK.eigenvalues i = 0}
 
 /-- Matrix `U_+` whose columns are the orthonormal eigenvectors of `K` with positive eigenvalues
-(`\eqref{eq:dec_igmrf}`). -/
+(Eq. (17)). -/
 def igmrfUPos {K : Matrix ι ι ℝ} (hK : K.IsHermitian) : Matrix ι (igmrfPosIdx hK) ℝ :=
   fun r c ↦ (hK.eigenvectorBasis c.1).ofLp r
 
 /-- Matrix `U_0` whose columns are the orthonormal eigenvectors of `K` with zero eigenvalues,
-spanning the null space of `K` (`\eqref{eq:dec_igmrf}`). -/
+spanning the null space of `K` (Eq. (17)). -/
 def igmrfUNull {K : Matrix ι ι ℝ} (hK : K.IsHermitian) : Matrix ι (igmrfNullIdx hK) ℝ :=
   fun r c ↦ (hK.eigenvectorBasis c.1).ofLp r
 
@@ -187,7 +191,7 @@ lemma igmrfUPos_transpose_mul_igmrfUNull {K : Matrix ι ι ℝ} (hK : K.IsHermit
   rw [← Matrix.transpose_transpose (igmrfUNull hK), ← Matrix.transpose_mul,
     igmrfUNull_transpose_mul_igmrfUPos, Matrix.transpose_zero]
 
-/-- Orthogonal trend/residual decomposition (`\eqref{eq:dec_igmrf}`): every vector `ν` splits
+/-- Orthogonal trend/residual decomposition (Eq. (17)): every vector `ν` splits
 uniquely into `U_0 (U_0ᵀ ν) + U_+ (U_+ᵀ ν)`. -/
 theorem igmrf_orthogonal_decomp {K : Matrix ι ι ℝ} (hK : K.PosSemidef) (ν : ι → ℝ) :
     ν = igmrfUNull hK.1 *ᵥ ((igmrfUNull hK.1)ᵀ *ᵥ ν) +
@@ -223,7 +227,7 @@ theorem igmrf_orthogonal_decomp {K : Matrix ι ι ℝ} (hK : K.PosSemidef) (ν :
       (fun i _ ↦ by dsimp only [b]; rw [hrepr i]; ring)
 
 /-- Spectral factorization `K = U_+ Λ_+ U_+ᵀ` of a symmetric PSD precision matrix `K`
-(`\eqref{eq:dec_igmrf}`). -/
+(Eq. (17)). -/
 theorem igmrf_spectral_decomp {K : Matrix ι ι ℝ} (hK : K.PosSemidef) :
     K = igmrfUPos hK.1 * igmrfLambdaPos hK.1 * (igmrfUPos hK.1)ᵀ := by
   let b := hK.1.eigenvectorBasis
@@ -457,22 +461,37 @@ theorem igmrf_constrained_law_and_eigenvalues {K : Matrix ι ι ℝ} (hK : K.Pos
   · have hfilt := filter_map_eigenvalues_sandwich_eq_sqrt L posSemidef_centeringMatrix
     simpa [hLTL] using hfilt
 
-/-- Design-matrix extension for constrained IGMRFs (`3_Balanced_priors.tex` L230–236):
-for `ν = Z γ` with `K_γ.PosSemidef`, if `Z` is injective on `ker(K_γ)` and `Zᵀ Z` preserves
-orthogonality between `ker(K_γ)` and `range(K_γ)`, then the linear constraint
-`U_{γ0}ᵀ Zᵀ (Z γ) = 0` forces `U_{γ0}ᵀ γ = 0` and `ν = (Z U_{γ+}) γ_+`, and the nonzero
+private lemma trace_mul_pow_comm_local {m n : Type*} [Fintype m] [DecidableEq m]
+    [Fintype n] [DecidableEq n] (U : Matrix m n ℝ) (V : Matrix n m ℝ) {k : ℕ} (hk : 1 ≤ k) :
+    ((U * V) ^ k).trace = ((V * U) ^ k).trace := by
+  cases k with
+  | zero => exact absurd hk (by decide)
+  | succ k =>
+    rw [pow_succ', Matrix.mul_assoc, Matrix.trace_mul_comm]
+    congr 1
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      calc V * (U * V) ^ (k + 1) * U
+          = (V * (U * V) ^ k * U) * (V * U) := by
+            rw [pow_succ]; simp only [Matrix.mul_assoc]
+        _ = (V * U) ^ (k + 1) * (V * U) := by rw [ih (by omega)]
+        _ = (V * U) ^ (k + 1 + 1) := (pow_succ _ _).symm
+
+/-- Unconditional design-matrix law and eigenvalue equivalence (`3_Balanced_priors.tex`
+L227–236): for `ν = Z γ` with `K_γ.PosSemidef` and `γ_+ | σ² ~ 𝒩(0, σ² Λ_{γ+}⁻¹)`, the
+projected random effect `(Z U_{γ+}) γ_+` has law `𝒩(0, σ² Z K_γ⁻ Zᵀ)`, and the nonzero
 eigenvalues of `(Z U_{γ+} Λ_{γ+}^{-1/2})ᵀ M (Z U_{γ+} Λ_{γ+}^{-1/2})` coincide with those of
-`CFC.sqrt (Z K_γ⁻ Zᵀ) * M * CFC.sqrt (Z K_γ⁻ Zᵀ)`. -/
-theorem igmrf_design_constrained_decomp {m : Type*} [Fintype m] [DecidableEq m]
+`CFC.sqrt (Z K_γ⁻ Zᵀ) * M * CFC.sqrt (Z K_γ⁻ Zᵀ)` unconditionally for every design matrix `Z`
+(without requiring `Z` to be balanced or injective on `ker K_γ`). -/
+theorem igmrf_design_law_and_eigenvalues {m : Type*} [Fintype m] [DecidableEq m]
     (Z : Matrix ι m ℝ) {Kγ : Matrix m m ℝ} (hKγ : Kγ.PosSemidef)
-    (hinj : ∀ u : igmrfNullIdx hKγ.1 → ℝ, Z *ᵥ (igmrfUNull hKγ.1 *ᵥ u) = 0 → u = 0)
-    (horth : ∀ u : igmrfPosIdx hKγ.1 → ℝ,
-      (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ (igmrfUPos hKγ.1 *ᵥ u))) = 0) :
-    (∀ γ : m → ℝ, (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ γ)) = 0 →
-      (igmrfUNull hKγ.1)ᵀ *ᵥ γ = 0 ∧
-        Z *ᵥ γ = (Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)) ∧
+    {σSq : ℝ} (hσ : 0 < σSq) :
     let L : Matrix (igmrfPosIdx hKγ.1) ι ℝ :=
       CFC.sqrt (igmrfLambdaPosInv hKγ.1) * (igmrfUPos hKγ.1)ᵀ * Zᵀ
+    (ProbabilityTheory.multivariateGaussian 0 (σSq • igmrfLambdaPosInv hKγ.1)).map
+        (Z * igmrfUPos hKγ.1).toEuclideanLin =
+      ProbabilityTheory.multivariateGaussian 0 (σSq • (Z * igmrfPseudoinverse hKγ.1 * Zᵀ)) ∧
     (Finset.univ.val.map
         (Matrix.isHermitian_mul_mul_conjTranspose L isHermitian_centeringMatrix).eigenvalues).filter
         (· ≠ 0) =
@@ -480,53 +499,253 @@ theorem igmrf_design_constrained_decomp {m : Type*} [Fintype m] [DecidableEq m]
         (Matrix.isHermitian_sqrt_mul_mul_sqrt
           (Z * igmrfPseudoinverse hKγ.1 * Zᵀ) isHermitian_centeringMatrix).eigenvalues).filter
         (· ≠ 0) := by
-  refine ⟨fun γ hcons ↦ ?_, ?_⟩
-  · have hdec := igmrf_orthogonal_decomp hKγ γ
-    have hcons0 : (igmrfUNull hKγ.1)ᵀ *ᵥ
-        (Zᵀ *ᵥ (Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ)))) = 0 := by
-      have h1 := congrArg (fun v ↦ (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ v))) hdec
-      simp only [Matrix.mulVec_add, horth, add_zero] at h1
-      exact h1.symm.trans hcons
-    have hdot : (Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ))) ⬝ᵥ
-        (Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ))) = 0 := by
-      have h0 : ((igmrfUNull hKγ.1)ᵀ *ᵥ
-          (Zᵀ *ᵥ (Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ))))) ⬝ᵥ
-          ((igmrfUNull hKγ.1)ᵀ *ᵥ γ) = 0 := by
-        rw [hcons0, zero_dotProduct]
-      rwa [← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec,
-        ← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec] at h0
-    have hvec0 : Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ)) = 0 := by
-      simp only [dotProduct, ← sq] at hdot
-      ext x
-      have hx := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hdot
-        x (Finset.mem_univ _)
-      exact sq_eq_zero_iff.mp hx
-    have hu0 : (igmrfUNull hKγ.1)ᵀ *ᵥ γ = 0 := hinj _ hvec0
-    refine ⟨hu0, ?_⟩
+  intro L
+  have hΛinv_psd : (igmrfLambdaPosInv hKγ.1).PosSemidef := by
+    rw [igmrfLambdaPosInv, Matrix.posSemidef_diagonal_iff]
+    intro c
+    exact inv_nonneg.mpr c.2.le
+  have hsqrt_symm :
+      (CFC.sqrt (igmrfLambdaPosInv hKγ.1))ᵀ = CFC.sqrt (igmrfLambdaPosInv hKγ.1) := by
+    rw [← Matrix.conjTranspose_eq_transpose_of_trivial,
+      (Matrix.nonneg_iff_posSemidef.1 (CFC.sqrt_nonneg _)).isHermitian.eq]
+  have hLTL : Lᵀ * L = Z * igmrfPseudoinverse hKγ.1 * Zᵀ := by
+    simp only [L, igmrfPseudoinverse, Matrix.transpose_mul, Matrix.transpose_transpose,
+      Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc (CFC.sqrt _)ᵀ, hsqrt_symm,
+      CFC.sqrt_mul_sqrt_self _ hΛinv_psd.nonneg]
+  let L₁ : Matrix (igmrfPosIdx hKγ.1) (igmrfPosIdx hKγ.1) ℝ :=
+    √σSq • CFC.sqrt (igmrfLambdaPosInv hKγ.1)
+  let L₂ : Matrix (igmrfPosIdx hKγ.1) ι ℝ := √σSq • L
+  have hL₁ : L₁ᵀ * L₁ = σSq • igmrfLambdaPosInv hKγ.1 := by
+    dsimp only [L₁]
+    rw [Matrix.transpose_smul, hsqrt_symm, smul_mul_smul_comm, ← sq, Real.sq_sqrt hσ.le,
+      CFC.sqrt_mul_sqrt_self _ hΛinv_psd.nonneg]
+  have hL₂ : L₂ᵀ * L₂ = σSq • (Z * igmrfPseudoinverse hKγ.1 * Zᵀ) := by
+    dsimp only [L₂]
+    rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← sq,
+      Real.sq_sqrt hσ.le, hLTL]
+  refine ⟨?_, ?_⟩
+  · rw [← hL₁, ← hL₂, multivariateGaussian_zero_eq_map_transpose L₁,
+      multivariateGaussian_zero_eq_map_transpose L₂]
+    have hL₁_meas : Measurable (L₁ᵀ.toEuclideanLin :
+        EuclideanSpace ℝ (igmrfPosIdx hKγ.1) → EuclideanSpace ℝ (igmrfPosIdx hKγ.1)) :=
+      L₁ᵀ.toEuclideanLin.continuous_of_finiteDimensional.measurable
+    have hZU_meas : Measurable ((Z * igmrfUPos hKγ.1).toEuclideanLin :
+        EuclideanSpace ℝ (igmrfPosIdx hKγ.1) → EuclideanSpace ℝ ι) :=
+      (Z * igmrfUPos hKγ.1).toEuclideanLin.continuous_of_finiteDimensional.measurable
+    rw [Measure.map_map hZU_meas hL₁_meas]
+    congr 1
+    ext x r
+    simp [L₂, L₁, L, Matrix.transpose_mul, Matrix.toEuclideanLin, Matrix.toLpLin_apply,
+      Matrix.mulVec_mulVec]
+  · have hfilt := filter_map_eigenvalues_sandwich_eq_sqrt L posSemidef_centeringMatrix
+    simpa [hLTL] using hfilt
+
+/-- Unconditional trace-power coincidence (`3_Balanced_priors.tex` L236): for every design
+matrix `Z`, PSD precision `K_γ`, and `k ≥ 1`,
+`tr((L M Lᵀ)^k) = tr((Zᵀ M Z K_γ⁻)^k)` where `L = √(Λ_{γ+}⁻¹) U_{γ+}ᵀ Zᵀ`. -/
+theorem igmrf_design_trace_pow_eq {m : Type*} [Fintype m] [DecidableEq m]
+    (Z : Matrix ι m ℝ) {Kγ : Matrix m m ℝ} (hKγ : Kγ.PosSemidef)
+    {k : ℕ} (hk : 1 ≤ k) :
+    let L : Matrix (igmrfPosIdx hKγ.1) ι ℝ :=
+      CFC.sqrt (igmrfLambdaPosInv hKγ.1) * (igmrfUPos hKγ.1)ᵀ * Zᵀ
+    ((L * centeringMatrix ι * Lᵀ) ^ k).trace =
+      ((Zᵀ * centeringMatrix ι * Z * igmrfPseudoinverse hKγ.1) ^ k).trace := by
+  intro L
+  have hΛinv_psd : (igmrfLambdaPosInv hKγ.1).PosSemidef := by
+    rw [igmrfLambdaPosInv, Matrix.posSemidef_diagonal_iff]
+    intro c
+    exact inv_nonneg.mpr c.2.le
+  have hsqrt_symm :
+      (CFC.sqrt (igmrfLambdaPosInv hKγ.1))ᵀ = CFC.sqrt (igmrfLambdaPosInv hKγ.1) := by
+    rw [← Matrix.conjTranspose_eq_transpose_of_trivial,
+      (Matrix.nonneg_iff_posSemidef.1 (CFC.sqrt_nonneg _)).isHermitian.eq]
+  let A : Matrix (igmrfPosIdx hKγ.1) m ℝ :=
+    CFC.sqrt (igmrfLambdaPosInv hKγ.1) * (igmrfUPos hKγ.1)ᵀ
+  let B : Matrix m (igmrfPosIdx hKγ.1) ℝ :=
+    Zᵀ * centeringMatrix ι * Z * igmrfUPos hKγ.1 * CFC.sqrt (igmrfLambdaPosInv hKγ.1)
+  have hAB : A * B = L * centeringMatrix ι * Lᵀ := by
+    simp only [A, B, L, Matrix.transpose_mul, Matrix.transpose_transpose, hsqrt_symm,
+      Matrix.mul_assoc]
+  have hBA : B * A = Zᵀ * centeringMatrix ι * Z * igmrfPseudoinverse hKγ.1 := by
+    simp only [A, B, igmrfPseudoinverse, Matrix.mul_assoc]
+    congr 4
+    rw [← Matrix.mul_assoc (CFC.sqrt _), CFC.sqrt_mul_sqrt_self _ hΛinv_psd.nonneg]
+  rw [← hAB, ← hBA]
+  exact trace_mul_pow_comm_local A B hk
+
+/-- Unconditional sampling variance under the direct null-space constraint `U_{γ0}ᵀ γ = 0`
+(`3_Balanced_priors.tex` L227–235): for every design matrix `Z` and every `γ` satisfying
+`U_{γ0}ᵀ γ = 0` (which holds a.s. under `γ | σ² ~ 𝒩_m(0, σ² K_γ⁻)`), we have
+`Z γ = (Z U_{γ+}) γ_+` and `V_{Z γ} = γ_+ᵀ (U_{γ+}ᵀ Zᵀ M Z U_{γ+}) γ_+ / (n - 1)`. -/
+theorem igmrf_design_samplingVariance_of_null_constraint {m : Type*} [Fintype m] [DecidableEq m]
+    (Z : Matrix ι m ℝ) {Kγ : Matrix m m ℝ} (hKγ : Kγ.PosSemidef)
+    {γ : m → ℝ} (hcons : (igmrfUNull hKγ.1)ᵀ *ᵥ γ = 0) :
+    let γPos : EuclideanSpace ℝ (igmrfPosIdx hKγ.1) :=
+      WithLp.toLp 2 ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)
+    Z *ᵥ γ = (Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ) ∧
+      samplingVariance (Z *ᵥ γ) =
+        ⟪γPos, ((Z * igmrfUPos hKγ.1)ᵀ * centeringMatrix ι *
+            (Z * igmrfUPos hKγ.1)).toEuclideanLin γPos⟫ /
+          ((Fintype.card ι : ℝ) - 1) := by
+  intro γPos
+  have hZ : Z *ᵥ γ = (Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ) := by
     calc Z *ᵥ γ = Z *ᵥ (igmrfUPos hKγ.1 *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)) :=
-          congrArg (Z *ᵥ ·) (igmrf_eq_UPos_mulVec_of_constraint hKγ hu0)
+          congrArg (Z *ᵥ ·) (igmrf_eq_UPos_mulVec_of_constraint hKγ hcons)
       _ = (Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ) :=
           Matrix.mulVec_mulVec _ _ _
-  · intro L
-    have hΛinv_psd : (igmrfLambdaPosInv hKγ.1).PosSemidef := by
-      rw [igmrfLambdaPosInv, Matrix.posSemidef_diagonal_iff]
-      intro c
-      exact inv_nonneg.mpr c.2.le
-    have hsqrt_symm :
-        (CFC.sqrt (igmrfLambdaPosInv hKγ.1))ᵀ = CFC.sqrt (igmrfLambdaPosInv hKγ.1) := by
-      rw [← Matrix.conjTranspose_eq_transpose_of_trivial,
-        (Matrix.nonneg_iff_posSemidef.1 (CFC.sqrt_nonneg _)).isHermitian.eq]
-    have hLTL : Lᵀ * L = Z * igmrfPseudoinverse hKγ.1 * Zᵀ := by
-      simp only [L, igmrfPseudoinverse, Matrix.transpose_mul, Matrix.transpose_transpose,
-        Matrix.mul_assoc]
-      rw [← Matrix.mul_assoc (CFC.sqrt _)ᵀ, hsqrt_symm,
-        CFC.sqrt_mul_sqrt_self _ hΛinv_psd.nonneg]
-    have hfilt := filter_map_eigenvalues_sandwich_eq_sqrt L posSemidef_centeringMatrix
-    simpa [hLTL] using hfilt
+  refine ⟨hZ, ?_⟩
+  have hZ' : Z *ᵥ γ = ((Z * igmrfUPos hKγ.1).toEuclideanLin γPos).ofLp := hZ
+  rw [hZ', samplingVariance_mulVec_eq]
+
+/-- Design-matrix extension for constrained IGMRFs (`3_Balanced_priors.tex` L230–236; see
+`README.md#formalization-notes` item 4): when `Zᵀ Z` preserves orthogonality between `ker(K_γ)`
+and `range(K_γ)` (`horth : U_{γ0}ᵀ Zᵀ Z U_{γ+} = 0`), the linear constraint
+`U_{γ0}ᵀ Zᵀ (Z γ) = 0` forces `Z γ = (Z U_{γ+}) γ_+` and hence
+`V_{Z γ} = γ_+ᵀ (U_{γ+}ᵀ Zᵀ M Z U_{γ+}) γ_+ / (n - 1)`, without requiring `Z` to be injective
+on `ker(K_γ)`. Note that `horth` is sharp (`igmrf_design_constrained_decomp_iff_orth` and
+`igmrf_design_erratum_n_two`), while the eigenvalue coincidence and `𝒩(0, σ² Z K_γ⁻ Zᵀ)` law
+hold unconditionally for every `Z` (`igmrf_design_law_and_eigenvalues`). -/
+theorem igmrf_design_constrained_decomp {m : Type*} [Fintype m] [DecidableEq m]
+    (Z : Matrix ι m ℝ) {Kγ : Matrix m m ℝ} (hKγ : Kγ.PosSemidef)
+    (horth : ∀ u : igmrfPosIdx hKγ.1 → ℝ,
+      (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ (igmrfUPos hKγ.1 *ᵥ u))) = 0)
+    {γ : m → ℝ} (hcons : (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ γ)) = 0) :
+    let γPos : EuclideanSpace ℝ (igmrfPosIdx hKγ.1) :=
+      WithLp.toLp 2 ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)
+    Z *ᵥ γ = (Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ) ∧
+      samplingVariance (Z *ᵥ γ) =
+        ⟪γPos, ((Z * igmrfUPos hKγ.1)ᵀ * centeringMatrix ι *
+            (Z * igmrfUPos hKγ.1)).toEuclideanLin γPos⟫ /
+          ((Fintype.card ι : ℝ) - 1) := by
+  intro γPos
+  have hdec := igmrf_orthogonal_decomp hKγ γ
+  have hcons0 : (igmrfUNull hKγ.1)ᵀ *ᵥ
+      (Zᵀ *ᵥ (Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ)))) = 0 := by
+    have h1 := congrArg (fun v ↦ (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ v))) hdec
+    simp only [Matrix.mulVec_add, horth, add_zero] at h1
+    exact h1.symm.trans hcons
+  have hdot : (Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ))) ⬝ᵥ
+      (Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ))) = 0 := by
+    have h0 : ((igmrfUNull hKγ.1)ᵀ *ᵥ
+        (Zᵀ *ᵥ (Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ))))) ⬝ᵥ
+        ((igmrfUNull hKγ.1)ᵀ *ᵥ γ) = 0 := by
+      rw [hcons0, zero_dotProduct]
+    rwa [← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec,
+      ← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec] at h0
+  have hvec0 : Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ)) = 0 := by
+    simp only [dotProduct, ← sq] at hdot
+    ext x
+    have hx := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hdot
+      x (Finset.mem_univ _)
+    exact sq_eq_zero_iff.mp hx
+  have hZ : Z *ᵥ γ = (Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ) := by
+    calc Z *ᵥ γ = Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ) +
+            igmrfUPos hKγ.1 *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)) :=
+          congrArg (Z *ᵥ ·) hdec
+      _ = Z *ᵥ (igmrfUPos hKγ.1 *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)) := by
+          rw [Matrix.mulVec_add, hvec0, zero_add]
+      _ = (Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ) :=
+          Matrix.mulVec_mulVec _ _ _
+  refine ⟨hZ, ?_⟩
+  have hZ' : Z *ᵥ γ = ((Z * igmrfUPos hKγ.1).toEuclideanLin γPos).ofLp := hZ
+  rw [hZ', samplingVariance_mulVec_eq]
+
+omit [DecidableEq ι] in
+/-- When `Z` is additionally injective on `ker(K_γ)` (`hinj`), `U_{γ0}ᵀ Zᵀ (Z γ) = 0` also
+identifies the null-space coefficients `U_{γ0}ᵀ γ = 0`. -/
+theorem igmrf_design_null_eq_zero_of_inj_orth {m : Type*} [Fintype m] [DecidableEq m]
+    (Z : Matrix ι m ℝ) {Kγ : Matrix m m ℝ} (hKγ : Kγ.PosSemidef)
+    (hinj : ∀ u : igmrfNullIdx hKγ.1 → ℝ, Z *ᵥ (igmrfUNull hKγ.1 *ᵥ u) = 0 → u = 0)
+    (horth : ∀ u : igmrfPosIdx hKγ.1 → ℝ,
+      (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ (igmrfUPos hKγ.1 *ᵥ u))) = 0)
+    {γ : m → ℝ} (hcons : (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ γ)) = 0) :
+    (igmrfUNull hKγ.1)ᵀ *ᵥ γ = 0 := by
+  have hdec := igmrf_orthogonal_decomp hKγ γ
+  have hcons0 : (igmrfUNull hKγ.1)ᵀ *ᵥ
+      (Zᵀ *ᵥ (Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ)))) = 0 := by
+    have h1 := congrArg (fun v ↦ (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ v))) hdec
+    simp only [Matrix.mulVec_add, horth, add_zero] at h1
+    exact h1.symm.trans hcons
+  have hdot : (Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ))) ⬝ᵥ
+      (Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ))) = 0 := by
+    have h0 : ((igmrfUNull hKγ.1)ᵀ *ᵥ
+        (Zᵀ *ᵥ (Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ))))) ⬝ᵥ
+        ((igmrfUNull hKγ.1)ᵀ *ᵥ γ) = 0 := by
+      rw [hcons0, zero_dotProduct]
+    rwa [← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec,
+      ← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec] at h0
+  have hvec0 : Z *ᵥ (igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ)) = 0 := by
+    simp only [dotProduct, ← sq] at hdot
+    ext x
+    have hx := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hdot
+      x (Finset.mem_univ _)
+    exact sq_eq_zero_iff.mp hx
+  exact hinj _ hvec0
+
+omit [DecidableEq ι] in
+/-- Sharpness of `horth` (`README.md#formalization-notes` item 4): the literal implication
+`U_{γ0}ᵀ Zᵀ (Z γ) = 0 → Z γ = (Z U_{γ+}) (U_{γ+}ᵀ γ)` holds for all `γ` if and only if
+`U_{γ0}ᵀ Zᵀ Z U_{γ+} = 0`. -/
+theorem igmrf_design_constrained_decomp_iff_orth {m : Type*} [Fintype m] [DecidableEq m]
+    (Z : Matrix ι m ℝ) {Kγ : Matrix m m ℝ} (hKγ : Kγ.PosSemidef) :
+    (∀ γ : m → ℝ, (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ γ)) = 0 →
+      Z *ᵥ γ = (Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)) ↔
+    (∀ u : igmrfPosIdx hKγ.1 → ℝ,
+      (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ (igmrfUPos hKγ.1 *ᵥ u))) = 0) := by
+  classical
+  refine ⟨fun himp u ↦ ?_, fun horth γ hcons ↦
+    (igmrf_design_constrained_decomp Z hKγ horth hcons).1⟩
+  let A : Matrix ι (igmrfNullIdx hKγ.1) ℝ := Z * igmrfUNull hKγ.1
+  let v : ι → ℝ := Z *ᵥ (igmrfUPos hKγ.1 *ᵥ u)
+  let W : Submodule ℝ (EuclideanSpace ℝ ι) := LinearMap.range A.toEuclideanLin
+  let y : EuclideanSpace ℝ ι := WithLp.toLp 2 (-v)
+  let p : EuclideanSpace ℝ ι := W.starProjection y
+  have hp_mem : p ∈ W := Submodule.starProjection_apply_mem W y
+  obtain ⟨x, hx⟩ := hp_mem
+  let γ : m → ℝ := igmrfUNull hKγ.1 *ᵥ x.ofLp + igmrfUPos hKγ.1 *ᵥ u
+  have hγ_pos : (igmrfUPos hKγ.1)ᵀ *ᵥ γ = u := by
+    simp only [γ, Matrix.mulVec_add, Matrix.mulVec_mulVec, igmrfUPos_transpose_mul_igmrfUNull,
+      igmrfUPos_transpose_mul_self, Matrix.zero_mulVec, Matrix.one_mulVec, zero_add]
+  have hZγ : Z *ᵥ γ = A *ᵥ x.ofLp + v := by
+    simp only [γ, A, v, Matrix.mulVec_add, Matrix.mulVec_mulVec]
+  have hAT : Aᵀ *ᵥ (A *ᵥ x.ofLp + v) = 0 := by
+    ext j
+    let ej : EuclideanSpace ℝ (igmrfNullIdx hKγ.1) := WithLp.toLp 2 (Pi.single j 1)
+    have hproj : ⟪y - p, A.toEuclideanLin ej⟫ = 0 :=
+      Submodule.starProjection_inner_eq_zero y _ (LinearMap.mem_range_self A.toEuclideanLin ej)
+    have hpx : p.ofLp = A *ᵥ x.ofLp := by
+      simpa [Matrix.toEuclideanLin, Matrix.toLpLin_apply] using congrArg WithLp.ofLp hx.symm
+    have hej : (A.toEuclideanLin ej).ofLp = fun i ↦ A i j := by
+      ext i
+      simp [ej, Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec_single]
+    have hinner : ⟪y - p, A.toEuclideanLin ej⟫ = -(Aᵀ *ᵥ (A *ᵥ x.ofLp + v)) j := by
+      simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, PiLp.sub_apply, y, hpx,
+        Pi.neg_apply, hej, Matrix.mulVec, dotProduct, Matrix.transpose_apply, Pi.add_apply]
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      ring
+    have hneg : -(Aᵀ *ᵥ (A *ᵥ x.ofLp + v)) j = 0 := hinner.symm.trans hproj
+    simpa using hneg
+  have hcons : (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ γ)) = 0 := by
+    rw [hZγ]
+    simpa [A, Matrix.transpose_mul, Matrix.mulVec_mulVec] using hAT
+  have hEq := himp γ hcons
+  rw [hZγ, hγ_pos] at hEq
+  have hAx : A *ᵥ x.ofLp = 0 := by
+    have hEq' : A *ᵥ x.ofLp + v = 0 + v := by
+      rw [zero_add]
+      simpa [v, Matrix.mulVec_mulVec] using hEq
+    exact add_right_cancel hEq'
+  have hAv : Aᵀ *ᵥ v = 0 := by
+    rw [Matrix.mulVec_add, hAx, Matrix.mulVec_zero, zero_add] at hAT
+    exact hAT
+  dsimp only [A, v] at hAv
+  rwa [Matrix.transpose_mul, ← Matrix.mulVec_mulVec] at hAv
 
 end IntrinsicGMRF
 
-/-! ### 3. Canonical IGMRF precision matrices: connected CAR, RW1, and RW2 (`sec:IGMRF` L219) -/
+/-! ### 3. Canonical IGMRF precision matrices: connected CAR, RW1, and RW2 (Section 3.3 L219) -/
 
 section CanonicalIGMRFExamples
 
@@ -614,6 +833,116 @@ theorem rw1PrecisionMatrix_posSemidef_and_ker (n : ℕ) :
       ext i
       rw [Pi.zero_apply, hdiff, hconst ⟨i.1 + 1, by omega⟩ ⟨i.1, by omega⟩, sub_self]
     rw [rw1PrecisionMatrix, ← Matrix.mulVec_mulVec, hd0, Matrix.mulVec_zero]
+
+/-- Counterexample to the literal design-matrix constraint implication (`3_Balanced_priors.tex`
+L232–235, `README.md#formalization-notes` item 4): for `n = m = 2`, `K_γ = rw1PrecisionMatrix 2`,
+unbalanced design `Z = diag(2, 1)`, and `γ = ![1, -4]`, the constraint `U_{γ0}ᵀ Zᵀ (Z γ) = 0`
+holds, yet `Z γ ≠ (Z U_{γ+}) (U_{γ+}ᵀ γ)` and
+`V_{Z γ} = 18 ≠ 225 / 8 = V_{Z U_{γ+} γ_+}`. -/
+theorem igmrf_design_erratum_n_two :
+    let Kγ := rw1PrecisionMatrix 2
+    let hKγ : Kγ.PosSemidef := (rw1PrecisionMatrix_posSemidef_and_ker 2).1
+    let Z : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 1]
+    let γ : Fin 2 → ℝ := ![1, -4]
+    (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ γ)) = 0 ∧
+      Z *ᵥ γ ≠ (Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ) ∧
+      samplingVariance (Z *ᵥ γ) = 18 ∧
+      samplingVariance ((Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)) = 225 / 8 ∧
+      samplingVariance (Z *ᵥ γ) ≠
+        samplingVariance ((Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)) := by
+  intro Kγ hKγ Z γ
+  have hker := (rw1PrecisionMatrix_posSemidef_and_ker 2).2
+  have hZTZγ : Zᵀ *ᵥ (Z *ᵥ γ) = ![4, -4] := by
+    ext j
+    fin_cases j
+    · simp [Z, γ, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; norm_num
+    · simp [Z, γ, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  have hcons : (igmrfUNull hKγ.1)ᵀ *ᵥ (Zᵀ *ᵥ (Z *ᵥ γ)) = 0 := by
+    ext i
+    have hKbi : Kγ *ᵥ (hKγ.1.eigenvectorBasis i.1).ofLp = 0 := by
+      have hmul := hKγ.1.mulVec_eigenvectorBasis i.1
+      rw [i.2, zero_smul] at hmul
+      simpa [Kγ] using hmul
+    have hconst : (hKγ.1.eigenvectorBasis i.1).ofLp 0 =
+        (hKγ.1.eigenvectorBasis i.1).ofLp 1 := (hker _).mp hKbi 0 1
+    rw [hZTZγ]
+    simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, igmrfUNull,
+      Fin.sum_univ_two, Pi.zero_apply]
+    rw [hconst]
+    norm_num
+  let u : Fin 2 → ℝ := igmrfUNull hKγ.1 *ᵥ ((igmrfUNull hKγ.1)ᵀ *ᵥ γ)
+  let w : Fin 2 → ℝ := igmrfUPos hKγ.1 *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)
+  have hdec : γ = u + w := igmrf_orthogonal_decomp hKγ γ
+  have hu_const : u 0 = u 1 := by
+    have hKu : Kγ *ᵥ u = 0 := by
+      dsimp only [u]
+      rw [Matrix.mulVec_mulVec, igmrf_mul_UNull_eq_zero hKγ, Matrix.zero_mulVec]
+    exact (hker u).mp hKu 0 1
+  have hw_sum : w 0 + w 1 = 0 := by
+    have h1 : Kγ *ᵥ ![1, 1] = 0 :=
+      (hker ![1, 1]).mpr (fun a b ↦ by fin_cases a <;> fin_cases b <;> rfl)
+    have hUP1 : (igmrfUPos hKγ.1)ᵀ *ᵥ ![1, 1] = 0 :=
+      (igmrf_mulVec_eq_zero_iff hKγ ![1, 1]).mp h1
+    have h1w : (![1, 1] : Fin 2 → ℝ) ᵥ* igmrfUPos hKγ.1 = (igmrfUPos hKγ.1)ᵀ *ᵥ ![1, 1] :=
+      (Matrix.mulVec_transpose (igmrfUPos hKγ.1) ![1, 1]).symm
+    have hdot : (![1, 1] : Fin 2 → ℝ) ⬝ᵥ w = 0 := by
+      dsimp only [w]
+      rw [Matrix.dotProduct_mulVec, h1w, hUP1, zero_dotProduct]
+    simpa [dotProduct, Fin.sum_univ_two] using hdot
+  have hγ0 : γ 0 = u 0 + w 0 := congrFun hdec 0
+  have hγ1 : γ 1 = u 1 + w 1 := congrFun hdec 1
+  have hw0 : w 0 = 5 / 2 := by
+    have h0 : (1 : ℝ) = u 0 + w 0 := by simpa [γ] using hγ0
+    have h1 : (-4 : ℝ) = u 1 + w 1 := by simpa [γ] using hγ1
+    linarith
+  have hw1 : w 1 = -5 / 2 := by linarith
+  have hZw : (Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ) = ![5, -5 / 2] := by
+    have hZw' : (Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ) = Z *ᵥ w :=
+      (Matrix.mulVec_mulVec _ _ _).symm
+    rw [hZw']
+    ext j
+    fin_cases j
+    · simp [Z, hw0, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; norm_num
+    · simp [Z, hw1, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  have hZγ : Z *ᵥ γ = ![2, -4] := by
+    ext j
+    fin_cases j <;> simp [Z, γ, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  have hne : Z *ᵥ γ ≠ (Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ) := by
+    intro h
+    have h0 := congrFun h 0
+    rw [hZγ, hZw] at h0
+    norm_num at h0
+  have hsv1 : samplingVariance (Z *ᵥ γ) = 18 := by
+    have h1 : samplingVariance (WithLp.toLp 2 (Z *ᵥ γ)).ofLp =
+        ⟪WithLp.toLp 2 (Z *ᵥ γ),
+          (centeringMatrix (Fin 2)).toEuclideanLin (WithLp.toLp 2 (Z *ᵥ γ))⟫ /
+          ((Fintype.card (Fin 2) : ℝ) - 1) :=
+      samplingVariance_eq_inner_centeringMatrix (WithLp.toLp 2 (Z *ᵥ γ))
+    have hcard : (Fintype.card (Fin 2) : ℝ) - 1 = 1 := by norm_num
+    rw [WithLp.ofLp_toLp, hcard, div_one] at h1
+    rw [h1]
+    simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Matrix.toEuclideanLin,
+      Matrix.toLpLin_apply, hZγ, Fin.sum_univ_two, Matrix.mulVec, dotProduct,
+      centeringMatrix_apply]
+    norm_num
+  have hsv2 : samplingVariance ((Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)) = 225 / 8 := by
+    have h1 : samplingVariance (WithLp.toLp 2
+          ((Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ))).ofLp =
+        ⟪WithLp.toLp 2 ((Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)),
+          (centeringMatrix (Fin 2)).toEuclideanLin
+            (WithLp.toLp 2 ((Z * igmrfUPos hKγ.1) *ᵥ ((igmrfUPos hKγ.1)ᵀ *ᵥ γ)))⟫ /
+          ((Fintype.card (Fin 2) : ℝ) - 1) :=
+      samplingVariance_eq_inner_centeringMatrix _
+    have hcard : (Fintype.card (Fin 2) : ℝ) - 1 = 1 := by norm_num
+    rw [WithLp.ofLp_toLp, hcard, div_one] at h1
+    rw [h1]
+    simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Matrix.toEuclideanLin,
+      Matrix.toLpLin_apply, hZw, Fin.sum_univ_two, Matrix.mulVec, dotProduct,
+      centeringMatrix_apply]
+    norm_num
+  refine ⟨hcons, hne, hsv1, hsv2, ?_⟩
+  rw [hsv1, hsv2]
+  norm_num
 
 /-- Second-order difference matrix `D₂ : Matrix (Fin (n - 2)) (Fin n) ℝ` with
 `(D₂ v)_i = v_i - 2 v_{i+1} + v_{i+2}`. -/
@@ -722,7 +1051,7 @@ theorem rw2PrecisionMatrix_posSemidef_and_ker (n : ℕ) :
 
 end CanonicalIGMRFExamples
 
-/-! ### 4. Prior elicitation defaults and calibrated scale monotonicity (`sec:elicit`) -/
+/-! ### 4. Prior elicitation defaults and calibrated scale monotonicity (Section 3.4) -/
 
 section PriorElicitation
 
@@ -746,7 +1075,7 @@ theorem dsd_default_half_t_and_existence {ι : Type*} [Fintype ι] {lam : ι →
   simp only [Function.comp_apply, Real.sqrt_sq_eq_abs, abs_mul,
     abs_of_pos (Real.sqrt_pos.mpr (by positivity : 0 < b / 3))]
 
-/-- Quantile calibration (`\eqref{eq:pi0}`, `3_Balanced_priors.tex` L251–255): for any `c > 0`
+/-- Quantile calibration (Eq. (20), `3_Balanced_priors.tex` L251–255): for any `c > 0`
 and target probability `π₀ ∈ (0, 1)`, there is a unique scale `b > 0` such that
 `ℙ_{₂ℱ₀(α, β / b, p, q)}[V ≤ c] = π₀`. -/
 theorem existsUnique_dsd_calibrated_scale {α β p q c π₀ : ℝ}

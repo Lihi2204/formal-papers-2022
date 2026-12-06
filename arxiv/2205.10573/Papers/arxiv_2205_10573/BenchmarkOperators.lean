@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Ivan Oseledets,
-   "Spectral Neural Operators", arXiv:2205.10573 (v1), https://arxiv.org/abs/2205.10573.
+   "Spectral Neural Operators", arXiv:2205.10573 (v2), https://arxiv.org/abs/2205.10573.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization of the normalized random harmonic ensemble `R(k_min, k_max, σ)`, the elementary
 linear and nonlinear benchmark operators on `[-1, 1]`, and the parametric ODE high-frequency
 super-resolution triviality theorem from V. Fanaskov and I. Oseledets, *Spectral Neural Operators*
-(`arXiv:2205.10573v1`):
+(`arXiv:2205.10573v2`):
 
 1. **Normalized random harmonic ensemble**: band-limited real harmonic polynomials
    `realHarmonicBand` (`x ↦ Re(∑_{k = kmin}^{kmax} d_k exp(i π k x))`), global `C^n` smoothness,
@@ -60,7 +60,7 @@ super-resolution triviality theorem from V. Fanaskov and I. Oseledets, *Spectral
 
 ## Source correspondence
 
-* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v1`
+* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v2`
   (`https://arxiv.org/abs/2205.10573`, CC0 1.0): Section 5.1 and
   Appendix B.
 
@@ -69,7 +69,7 @@ super-resolution triviality theorem from V. Fanaskov and I. Oseledets, *Spectral
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_10573
 
@@ -78,18 +78,19 @@ open Filter Set Topology MeasureTheory intervalIntegral
 /-! ### Section 1: Normalized Random Harmonic Ensemble & Elementary Operators -/
 
 /-- Real-part harmonic band `x ↦ Re(∑_{k = kmin}^{kmax} d_k exp(i π k x))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def realHarmonicBand (kmin kmax : ℕ) (d : ℕ → ℂ) (x : ℝ) : ℝ :=
   (∑ k ∈ Finset.Icc kmin kmax, d k * trigHarmonic (k : ℤ) x).re
 
 /-- Unfolding equation for `realHarmonicBand`. -/
 theorem realHarmonicBand_def (kmin kmax : ℕ) (d : ℕ → ℂ) :
     realHarmonicBand kmin kmax d =
-      fun x ↦ (∑ k ∈ Finset.Icc kmin kmax, d k * trigHarmonic (k : ℤ) x).re := rfl
+      fun x ↦ (∑ k ∈ Finset.Icc kmin kmax, d k * trigHarmonic (k : ℤ) x).re := by rfl
 
 /-- Pointwise evaluation of `realHarmonicBand`. -/
 @[simp, grind =] theorem realHarmonicBand_apply (kmin kmax : ℕ) (d : ℕ → ℂ) (x : ℝ) :
     realHarmonicBand kmin kmax d x =
-      (∑ k ∈ Finset.Icc kmin kmax, d k * trigHarmonic (k : ℤ) x).re := rfl
+      (∑ k ∈ Finset.Icc kmin kmax, d k * trigHarmonic (k : ℤ) x).re := by rfl
 
 /-- Global `C^n` smoothness of `realHarmonicBand kmin kmax d`. -/
 @[fun_prop] theorem contDiff_realHarmonicBand (kmin kmax : ℕ) (d : ℕ → ℂ) (n : WithTop ℕ∞) :
@@ -104,18 +105,19 @@ theorem realHarmonicBand_def (kmin kmax : ℕ) (d : ℕ → ℂ) :
 
 /-- Normalized random harmonic sample `Re(∑_{k=kmin}^{kmax} d_k e^{i π k x}) / √(∑ ‖d_k‖^2)` from
 `R(k_min, k_max, σ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizedHarmonicSample (kmin kmax : ℕ) (d : ℕ → ℂ) (x : ℝ) : ℝ :=
   realHarmonicBand kmin kmax d x / Real.sqrt (∑ k ∈ Finset.Icc kmin kmax, ‖d k‖ ^ 2)
 
 /-- Unfolding equation for `normalizedHarmonicSample`. -/
 theorem normalizedHarmonicSample_def (kmin kmax : ℕ) (d : ℕ → ℂ) :
     normalizedHarmonicSample kmin kmax d = fun x ↦
-      realHarmonicBand kmin kmax d x / Real.sqrt (∑ k ∈ Finset.Icc kmin kmax, ‖d k‖ ^ 2) := rfl
+      realHarmonicBand kmin kmax d x / Real.sqrt (∑ k ∈ Finset.Icc kmin kmax, ‖d k‖ ^ 2) := by rfl
 
 /-- Pointwise evaluation of `normalizedHarmonicSample`. -/
 @[simp, grind =] theorem normalizedHarmonicSample_apply (kmin kmax : ℕ) (d : ℕ → ℂ) (x : ℝ) :
     normalizedHarmonicSample kmin kmax d x =
-      realHarmonicBand kmin kmax d x / Real.sqrt (∑ k ∈ Finset.Icc kmin kmax, ‖d k‖ ^ 2) := rfl
+      realHarmonicBand kmin kmax d x / Real.sqrt (∑ k ∈ Finset.Icc kmin kmax, ‖d k‖ ^ 2) := by rfl
 
 /-- Positive scalar invariance of `normalizedHarmonicSample` (`α > 0`). -/
 theorem normalizedHarmonicSample_scale_pos {kmin kmax : ℕ} {α : ℝ} (hα : 0 < α)
@@ -222,34 +224,37 @@ theorem integral_normalizedHarmonicSample_sq {kmin kmax : ℕ} (hk : 1 ≤ kmin)
     intervalIntegral.integral_const_mul, integral_realHarmonicBand_sq hk, one_div_mul_cancel hd]
 
 /-- Section 5.1.1 indefinite integration operator `f ↦ (x ↦ ∫_{-1}^x f(y) dy)` anchored at `-1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def indefiniteIntegralOp (f : ℝ → ℝ) (x : ℝ) : ℝ := ∫ y in (-1 : ℝ)..x, f y
 
 /-- Unfolding equation for `indefiniteIntegralOp`. -/
 theorem indefiniteIntegralOp_def (f : ℝ → ℝ) :
-    indefiniteIntegralOp f = fun x ↦ ∫ y in (-1 : ℝ)..x, f y := rfl
+    indefiniteIntegralOp f = fun x ↦ ∫ y in (-1 : ℝ)..x, f y := by rfl
 
 /-- Pointwise evaluation of `indefiniteIntegralOp`. -/
 @[simp, grind =] theorem indefiniteIntegralOp_apply (f : ℝ → ℝ) (x : ℝ) :
-    indefiniteIntegralOp f x = ∫ y in (-1 : ℝ)..x, f y := rfl
+    indefiniteIntegralOp f x = ∫ y in (-1 : ℝ)..x, f y := by rfl
 
 /-- Section 5.1.1 nonlinear shift-product operator `f ↦ (x ↦ f(x) * f(x + 1))`. -/
+@[nolint defsWithUnderscore]
 def shiftProductOp (f : ℝ → ℝ) (x : ℝ) : ℝ := f x * f (x + 1)
 
 /-- Unfolding equation for `shiftProductOp`. -/
-theorem shiftProductOp_def (f : ℝ → ℝ) : shiftProductOp f = fun x ↦ f x * f (x + 1) := rfl
+theorem shiftProductOp_def (f : ℝ → ℝ) : shiftProductOp f = fun x ↦ f x * f (x + 1) := by rfl
 
 /-- Pointwise evaluation of `shiftProductOp`. -/
 @[simp, grind =] theorem shiftProductOp_apply (f : ℝ → ℝ) (x : ℝ) :
-    shiftProductOp f x = f x * f (x + 1) := rfl
+    shiftProductOp f x = f x * f (x + 1) := by rfl
 
 /-- Section 5.1.1 differentiation operator `f ↦ deriv f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def derivOp (f : ℝ → ℝ) (x : ℝ) : ℝ := deriv f x
 
 /-- Unfolding equation for `derivOp`. -/
-theorem derivOp_def (f : ℝ → ℝ) : derivOp f = deriv f := rfl
+theorem derivOp_def (f : ℝ → ℝ) : derivOp f = deriv f := by rfl
 
 /-- Pointwise evaluation of `derivOp`. -/
-@[simp, grind =] theorem derivOp_apply (f : ℝ → ℝ) (x : ℝ) : derivOp f x = deriv f x := rfl
+@[simp, grind =] theorem derivOp_apply (f : ℝ → ℝ) (x : ℝ) : derivOp f x = deriv f x := by rfl
 
 /-- Half-period spatial shift `+ 1` on `realHarmonicBand` flips odd harmonics by `(-1)^k`. -/
 theorem realHarmonicBand_add_one (kmin kmax : ℕ) (d : ℕ → ℂ) (x : ℝ) :
@@ -328,6 +333,7 @@ theorem shiftProductOp_realHarmonicBand (kmin kmax : ℕ) (d : ℕ → ℂ) (x :
 
 /-- Spectral antiderivative `Re(∑_{j = kmin}^{kmax} (c_j / (i j π)) exp(i j π t))` for the
 parametric ODE `y'(t) = y(t) f(t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def parametricODEAntideriv (kmin kmax : ℕ) (c : ℕ → ℂ) (t : ℝ) : ℝ :=
   (∑ j ∈ Finset.Icc kmin kmax,
     (c j / (Complex.I * (j : ℂ) * Real.pi)) * trigHarmonic (j : ℤ) t).re
@@ -335,29 +341,30 @@ noncomputable def parametricODEAntideriv (kmin kmax : ℕ) (c : ℕ → ℂ) (t 
 /-- Unfolding equation for `parametricODEAntideriv`. -/
 theorem parametricODEAntideriv_def (kmin kmax : ℕ) (c : ℕ → ℂ) :
     parametricODEAntideriv kmin kmax c = fun t ↦ (∑ j ∈ Finset.Icc kmin kmax,
-      (c j / (Complex.I * (j : ℂ) * Real.pi)) * trigHarmonic (j : ℤ) t).re := rfl
+      (c j / (Complex.I * (j : ℂ) * Real.pi)) * trigHarmonic (j : ℤ) t).re := by rfl
 
 /-- Pointwise evaluation of `parametricODEAntideriv`. -/
 @[simp, grind =] theorem parametricODEAntideriv_apply (kmin kmax : ℕ) (c : ℕ → ℂ) (t : ℝ) :
     parametricODEAntideriv kmin kmax c t = (∑ j ∈ Finset.Icc kmin kmax,
-      (c j / (Complex.I * (j : ℂ) * Real.pi)) * trigHarmonic (j : ℤ) t).re := rfl
+      (c j / (Complex.I * (j : ℂ) * Real.pi)) * trigHarmonic (j : ℤ) t).re := by rfl
 
 /-- Exact closed-form classical solution `y(t) = exp(parametricODEAntideriv kmin kmax c t)` of the
 parametric ODE `y'(t) = y(t) f(t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def parametricODESol (kmin kmax : ℕ) (c : ℕ → ℂ) (t : ℝ) : ℝ :=
   Real.exp (parametricODEAntideriv kmin kmax c t)
 
 /-- Unfolding equation for `parametricODESol`. -/
 theorem parametricODESol_def (kmin kmax : ℕ) (c : ℕ → ℂ) :
-    parametricODESol kmin kmax c = fun t ↦ Real.exp (parametricODEAntideriv kmin kmax c t) := rfl
+    parametricODESol kmin kmax c = fun t ↦ Real.exp (parametricODEAntideriv kmin kmax c t) := by rfl
 
 /-- Pointwise evaluation of `parametricODESol`. -/
 @[simp, grind =] theorem parametricODESol_apply (kmin kmax : ℕ) (c : ℕ → ℂ) (t : ℝ) :
-    parametricODESol kmin kmax c t = Real.exp (parametricODEAntideriv kmin kmax c t) := rfl
+    parametricODESol kmin kmax c t = Real.exp (parametricODEAntideriv kmin kmax c t) := by rfl
 
 /-- Initial value identity `parametricODESol kmin kmax c 0 = exp(parametricODEAntideriv ... 0)`. -/
-@[simp] theorem parametricODESol_zero (kmin kmax : ℕ) (c : ℕ → ℂ) :
-    parametricODESol kmin kmax c 0 = Real.exp (parametricODEAntideriv kmin kmax c 0) := rfl
+theorem parametricODESol_zero (kmin kmax : ℕ) (c : ℕ → ℂ) :
+    parametricODESol kmin kmax c 0 = Real.exp (parametricODEAntideriv kmin kmax c 0) := by rfl
 
 /-- Strict positivity of `parametricODESol kmin kmax c t`. -/
 theorem parametricODESol_pos (kmin kmax : ℕ) (c : ℕ → ℂ) (t : ℝ) :
@@ -479,7 +486,7 @@ theorem abs_parametricODEAntideriv_shifted_le (Δk : ℕ) {c : ℕ → ℂ}
   exact h1.trans (hcs.trans (hconst_sq ▸
     (mul_le_mul_of_nonneg_right hnorm_le (by positivity)).trans (one_mul _).le))
 
-/-- **Appendix B Quadratic Linearization Bound (Eq. 20)**: for `∑_{j=1+Δk}^{30+Δk} ‖c_j‖^2 ≤ 1`,
+/-- **Appendix B Quadratic Linearization Bound (Eq. (18))**: for `∑_{j=1+Δk}^{30+Δk} ‖c_j‖^2 ≤ 1`,
 `|y(t) - (1 + Φ(t))| ≤ (30 * exp(√30 / π)) / ((1 + Δk) * π)^2`. -/
 theorem abs_parametricODESol_sub_linearization_le (Δk : ℕ) {c : ℕ → ℂ}
     (hc : ∑ j ∈ Finset.Icc (1 + Δk) (30 + Δk), ‖c j‖ ^ 2 ≤ 1) (t : ℝ) :
@@ -502,12 +509,13 @@ theorem abs_parametricODESol_sub_linearization_le (Δk : ℕ) {c : ℕ → ℂ}
 
 /-- Explicit positive constant governing the `O((1 + Δk)^{-1})` relative `L^2([-1, 1])` error of the
 constant-`1` predictor on `parametricODESol (1 + Δk) (30 + Δk) c`. -/
+@[nolint defsWithUnderscore]
 noncomputable def highFreqODEConst : ℝ :=
   Real.sqrt 30 * Real.exp (2 * Real.sqrt 30 / Real.pi) / Real.pi
 
 /-- Unfolding equation for `highFreqODEConst`. -/
 theorem highFreqODEConst_def :
-    highFreqODEConst = Real.sqrt 30 * Real.exp (2 * Real.sqrt 30 / Real.pi) / Real.pi := rfl
+    highFreqODEConst = Real.sqrt 30 * Real.exp (2 * Real.sqrt 30 / Real.pi) / Real.pi := by rfl
 
 /-- Strict positivity of `highFreqODEConst`. -/
 theorem highFreqODEConst_pos : 0 < highFreqODEConst := by rw [highFreqODEConst_def]; positivity

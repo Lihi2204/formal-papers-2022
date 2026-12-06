@@ -101,6 +101,7 @@ end TensorProd
 section TensorToBlock
 /-- Canonical $\star$-algebra equivalence identifying the algebraic tensor product
 $M_n(\mathbb{C}) \otimes_{\mathbb{C}} M_m(\mathbb{C})$ with $M_n(M_m(\mathbb{C}))$. -/
+@[nolint defsWithUnderscore]
 def tensorToBlock (n m : Type*) [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m] :
     (CStarMatrix n n ℂ ⊗[ℂ] CStarMatrix m m ℂ) ≃⋆ₐ[ℂ] CStarMatrix n n (CStarMatrix m m ℂ) :=
   (StarAlgEquiv.ofAlgEquiv
@@ -243,6 +244,7 @@ section Bipartite
 /-- Canonical $\mathbb{C}$-linear coordinate equivalence
 $(\mathbb{C}^n \otimes_{\mathbb{C}} \mathbb{C}^n) \simeq_{\mathbb{C}} (n \times n \to \mathbb{C})$
 sending $\xi \otimes \eta$ to $(i, j) \mapsto \xi_i \eta_j$. -/
+@[nolint defsWithUnderscore]
 def bipartiteCoordEquiv (n : Type*) [Fintype n] [DecidableEq n] :
     ((n → ℂ) ⊗[ℂ] (n → ℂ)) ≃ₗ[ℂ] (n × n → ℂ) :=
   LinearEquiv.ofLinearMap
@@ -312,6 +314,7 @@ theorem bipartiteCoordEquiv_apply_eq_dualEvalLeft (Ψ : (n → ℂ) ⊗[ℂ] (n 
 
 /-- Bipartite rank-one operator $|\Psi\rangle\langle\Phi| \in M_n(M_n(\mathbb{C}))$ associated to
 $\Psi, \Phi \in \mathbb{C}^n \otimes_{\mathbb{C}} \mathbb{C}^n$. -/
+@[nolint defsWithUnderscore]
 def bipartiteKetBra (Ψ Φ : (n → ℂ) ⊗[ℂ] (n → ℂ)) : CStarMatrix n n (CStarMatrix n n ℂ) :=
   blockNonUnitalStarAlgEquiv.symm (ketBra (bipartiteCoordEquiv n Ψ) (bipartiteCoordEquiv n Φ))
 
@@ -350,6 +353,7 @@ theorem bipartiteKetBra_self_nonneg (Ψ : (n → ℂ) ⊗[ℂ] (n → ℂ)) : 0 
 
 /-- Linear endomorphism of $\mathbb{C}^n \otimes_{\mathbb{C}} \mathbb{C}^n$ induced by a bipartite
 block matrix $S \in M_n(M_n(\mathbb{C}))$ via `bipartiteCoordEquiv`. -/
+@[nolint defsWithUnderscore]
 def bipartiteEnd (S : CStarMatrix n n (CStarMatrix n n ℂ)) :
     ((n → ℂ) ⊗[ℂ] (n → ℂ)) →ₗ[ℂ] ((n → ℂ) ⊗[ℂ] (n → ℂ)) :=
   (bipartiteCoordEquiv n).symm.toLinearMap.comp
@@ -391,6 +395,7 @@ end BipartiteOps
 
 /-- Maximally entangled unnormalized vector $|\omega\rangle = \sum_{i} |i\rangle \otimes |i\rangle$
 in $\mathbb{C}^n \otimes_{\mathbb{C}} \mathbb{C}^n$. -/
+@[nolint defsWithUnderscore]
 def omegaVec (n : Type*) [Fintype n] [DecidableEq n] : (n → ℂ) ⊗[ℂ] (n → ℂ) :=
   ∑ i : n, Pi.single i 1 ⊗ₜ[ℂ] Pi.single i 1
 
@@ -424,6 +429,7 @@ theorem choiMatrix_eq_map_bipartiteKetBra_omegaVec {A : Type*} [AddCommMonoid A]
 /-- Vector $|\tilde{s}\rangle = \sum_{i,j} \overline{s_{ij}} |i\rangle \otimes |j\rangle$ in
 $\mathbb{C}^n \otimes_{\mathbb{C}} \mathbb{C}^n$ whose dual bra is
 $\langle\tilde{s}| = \sum_{i,j} s_{ij} \langle i| \langle j|$. -/
+@[nolint defsWithUnderscore]
 def tildeVec (s : CStarMatrix n n ℂ) : (n → ℂ) ⊗[ℂ] (n → ℂ) :=
   ∑ i : n, ∑ j : n, star (s i j) • (Pi.single i 1 ⊗ₜ[ℂ] Pi.single j 1)
 
@@ -674,6 +680,7 @@ C_{\varphi \circ \sigma}$. -/
 
 /-- Vector-induced generalized Choi matrix $C^s_\varphi = (\mathrm{id}_n \otimes \varphi)
 (|\tilde{s}\rangle\langle\tilde{s}|)$ associated to $s \in M_n(\mathbb{C})$. -/
+@[nolint defsWithUnderscore]
 def vecChoi {n m : Type*} [Fintype n] [DecidableEq n] (s : CStarMatrix n n ℂ)
     (φ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix m m ℂ) : CStarMatrix n n (CStarMatrix m m ℂ) :=
   genChoi (bipartiteKetBra (tildeVec s) (tildeVec s)) φ
@@ -738,6 +745,7 @@ theorem isCompleteOrderIso_iff_exists_inv {n : Type*} [Fintype n]
 
 /-- Linear equivalence $M_n(\mathbb{C}) \simeq_{\mathbb{C}} M_n(\mathbb{C})$ induced by
 $\mathrm{Ad}_u$ for $u \in M_n(\mathbb{C})^\times$, with inverse $\mathrm{Ad}_{u^{-1}}$. -/
+@[nolint defsWithUnderscore]
 def adMapUnitEquiv {n : Type*} [Fintype n] [DecidableEq n] (u : (CStarMatrix n n ℂ)ˣ) :
     CStarMatrix n n ℂ ≃ₗ[ℂ] CStarMatrix n n ℂ :=
   LinearEquiv.ofLinearMap (adMap (u : CStarMatrix n n ℂ)) (adMap (↑u⁻¹ : CStarMatrix n n ℂ))

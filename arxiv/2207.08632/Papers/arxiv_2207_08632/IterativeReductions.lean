@@ -18,8 +18,9 @@ public import Papers.arxiv_2207_08632.IterativeApproximants
 This module formalizes fixed-point stationarity of the exact reaction-diffusion-advection
 solution `exactSol a`, special-case parameter reductions among the Picard, Mann, Ishikawa, and
 Hybrid Picard--Krasnoselskii VIM and BLUES recurrences, the counterexample for the literal printed
-sign in `\label{eq:ramos_VIM_ishikawa}`, and the hybrid geometric contraction rate dominance from
-Jonas Berx, *Convergence acceleration for the BLUES function method* (`arXiv:2207.08632`).
+sign in Eq. (15) (`BLUES_convergence.tex:241`), and the hybrid geometric contraction rate
+dominance from Jonas Berx, *Convergence acceleration for the BLUES function method*
+(`arXiv:2207.08632`).
 
 ## Main declarations
 
@@ -44,19 +45,20 @@ Jonas Berx, *Convergence acceleration for the BLUES function method* (`arXiv:220
 ## Source correspondence
 
 `BLUES_convergence.tex`:
-* Section 4 (`\label{subsec:other_procedures_ramos}` and `\label{subsec:hybrid}`): special-case
-  reductions among Ishikawa, Mann, Hybrid Picard--Krasnoselskii, and Picard schemes, and
-  geometric contraction-rate comparison.
+* Section 4 (`BLUES_convergence.tex:205`) and Section 3.3 (`BLUES_convergence.tex:193`):
+  special-case reductions among Ishikawa, Mann, Hybrid Picard--Krasnoselskii, and Picard
+  schemes, and geometric contraction-rate comparison.
 
 ## Source notes
 
-* In Section 4, `\label{eq:ramos_VIM_ishikawa}` writes
+* In Section 4 (`BLUES_convergence.tex:241`), Eq. (15) writes
   $+\alpha_n \int_0^t \mathrm{d}s\,(\cdots)$ instead of $-\alpha_n \int_0^t \mathrm{d}s\,(\cdots)$
   in the second update equation for $u_{n+1}(x,t)$, breaking the $\beta_n = 0$ reduction to
-  `\label{eq:ramos_VIM_mann}` (witnessed by `vimIshikawaLiteralSeq_one_zero_ne_vimMannSeq`).
+  Eq. (12) (`BLUES_convergence.tex:218`, witnessed by
+  `vimIshikawaLiteralSeq_one_zero_ne_vimMannSeq`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

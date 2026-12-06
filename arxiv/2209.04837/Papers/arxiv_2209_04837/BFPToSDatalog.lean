@@ -1168,7 +1168,7 @@ theorem foBFP_to_sdatalog {L : Language.{u, v}} {free : ℕ}
   let P := oneRuleStratum (fun j : Fin free => .var j)
       [⟨true, .rel s.relSym (fun j => .var j)⟩]
   let F : StratifiedFormula L free :=
-    { L_mid := s.L_out
+    { midLang := s.L_out
       prefixProg := s.SP
       final := ⟨P, 0, rfl⟩ }
   refine ⟨F, ⟨s.isSDatalog, isDatalog_oneRuleStratum _ _⟩, fun M inst a => ?_⟩

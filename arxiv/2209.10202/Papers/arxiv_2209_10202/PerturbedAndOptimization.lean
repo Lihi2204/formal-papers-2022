@@ -14,13 +14,16 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import PaperLib.Optimization.FirstOrder.ConvexGradient
 public import Papers.arxiv_2209_10202.ExplicitConvergence
 
+import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+import Papers.arxiv_2209_10202.TangentialBaillonHaddad
+
 /-!
 # Perturbed Viscosity Algorithm and Constrained Convex Minimization (Section 4)
 
-Formalization of the perturbed viscosity iterative method (Theorem 4.2, ) and its
+Formalization of the perturbed viscosity iterative method (Theorem 4.2, Eq. `(4.5)`) and its
 application to constrained convex optimization over fixed-point sets (Corollary 4.1,
-and ) from Section 4 of Ramzi May, *Viscosity approximation method for a variational
-problem* (`arXiv:2209.10202v1`), verified under standard Lean axioms:
+Eq. `(4.6)` and Eq. `(4.7)`) from Section 4 of Ramzi May, *Viscosity approximation method for a
+variational problem* (`arXiv:2209.10202v1`), verified under standard Lean axioms:
 
 1. **Perturbed viscosity iteration (`perturbedViscositySeq`)**: recursive sequence
    `x 0 = x₀`, `x (n + 1) = P_Q(α n • f (x n) + (1 - α n) • S (P_Q(x n - λ n • A (x n))) + e n)`,
@@ -31,15 +34,18 @@ problem* (`arXiv:2209.10202v1`), verified under standard Lean axioms:
    converges strongly in `H` to `variationalSol ...`.
 3. **Variational characterization & constrained convex minimization (`viSolSet_grad_eq_argMinOn`,
    `tendsto_perturbedViscositySeq_convexMin_of_cocoerciveOn`,
-   `tendsto_perturbedViscositySeq_convexMin`, Corollary 4.1)**: for a convex differentiable
-   functional `φ : H → ℝ` with gradient `∇φ`, `S_{VI(∇φ, Q)} = arg min_Q φ`; assuming
-   `(1 / L)`-cocoercivity of `∇φ` on `Q` directly (or global convexity and global
-   `L`-Lipschitzness of `∇φ` on `H`, which implies `(1 / L)`-cocoercivity via the Baillon–Haddad
-   theorem) yields strong convergence of the perturbed gradient-projection viscosity algorithm to
-   the unique solution of `(VP)` on `Fix_Q(S) ∩ arg min_Q φ`.
-4. **Baillon–Haddad domain counterexample (`exists_convex_grad_lipschitzOn_not_cocoerciveOn`)**:
-   explicit witness in `ℝ²` showing that `L`-Lipschitzness of `∇φ` on a closed convex subset
-   `Q ⊂ ℝ²` alone does not imply `(1 / L)`-cocoercivity of `∇φ` on `Q`.
+   `tendsto_perturbedViscositySeq_convexMin`, Corollary 4.1)**: for a differentiable functional
+   `φ : H → ℝ` that is convex on `Q` with `L`-Lipschitz gradient `∇φ` on `Q`,
+   `S_{VI(∇φ, Q)} = arg min_Q φ` and the perturbed gradient-projection viscosity algorithm
+   converges strongly to the unique solution of `(VP)` on `Fix_Q(S) ∩ arg min_Q φ`. Although `∇φ`
+   itself need not be `(1 / L)`-cocoercive on `Q`, its orthogonal projection
+   `A_V = P_V ∘ ∇φ` onto `V = closure (span ℝ (Q - q₀))` is `(1 / L)`-cocoercive on `Q` and
+   produces the exact same iterates and variational inequality solutions, so Theorem 4.2 applies.
+4. **Baillon–Haddad intermediate step counterexample
+   (`exists_convex_grad_lipschitzOn_not_cocoerciveOn`)**: explicit witness in `ℝ²` showing that
+   the paper's proof step claiming `L`-Lipschitzness of `∇φ` on `Q` yields `(1 / L)`-cocoercivity
+   of the unprojected ambient gradient `∇φ` on `Q` via Baillon–Haddad is false when `Q` has empty
+   interior, even though Corollary 4.1's local-on-`Q` statement itself holds.
 
 ## Main declarations
 
@@ -62,27 +68,29 @@ Anchored to
   `perturbedViscositySeq`, `perturbedViscositySeq_zero`, `perturbedViscositySeq_succ`,
   `perturbedViscositySeq_mem`, `tendsto_perturbedViscositySeq`.
 - Constrained convex optimization Corollary 4.1:
-  `viSolSet_grad_eq_argMinOn`, `tendsto_perturbedViscositySeq_convexMin_of_cocoerciveOn`,
-  `tendsto_perturbedViscositySeq_convexMin`,
+  `viSolSet_grad_eq_argMinOn`, `tendsto_perturbedViscositySeq_convexMin`,
+  `tendsto_perturbedViscositySeq_convexMin_of_cocoerciveOn`,
   `exists_convex_grad_lipschitzOn_not_cocoerciveOn`.
 
 ## Formalization notes
 
-- **Corollary 4.1 Baillon–Haddad domain hypothesis**
-  (`Viscosity_approximation_method_for_a_variational_prblem.tex:864-866, 904-907`,
-  `arXiv:2209.10202v1`): Corollary 4.1 assumes only that `φ` is convex and `∇φ` is `L`-Lipschitz
-  on `Q` (also written with the minor codomain typo `\varphi : Q \to \mathcal{H}` for `\mathbb{R}`),
-  and its proof invokes the Baillon–Haddad theorem to conclude that `∇φ : Q → H` is
-  `(1 / L)`-inverse strongly monotone (`(1 / L)`-cocoercive) on `Q`. That deduction does not hold
-  on a proper subset `Q ⊂ H`, even when `φ` is globally smooth and convex on `H`, as shown by
+- **Corollary 4.1 proof step vs. theorem statement**
+  (`Viscosity_approximation_method_for_a_variational_prblem.tex:863-913`,
+  `arXiv:2209.10202v1`): Corollary 4.1 is stated with the minor codomain typo
+  `\varphi : Q \to \mathcal{H}` for `\mathbb{R}`, and assumes that `φ` is convex and `C¹` on `Q`
+  with `L`-Lipschitz gradient `∇φ` on `Q`. Its proof (lines 904–907) invokes the Baillon–Haddad
+  theorem directly on `∇φ : Q → H` to assert `(1 / L)`-cocoercivity on `Q`. That intermediate
+  assertion fails on proper subsets `Q ⊂ H` with empty interior, as witnessed by
   `exists_convex_grad_lipschitzOn_not_cocoerciveOn` on `Q = {(x, 0) | x ∈ ℝ} ⊂ ℝ²` with
-  `φ(x, y) = (x + y)² / 2` and `L = √2`. Two sharp formulations are proved:
-  `tendsto_perturbedViscositySeq_convexMin_of_cocoerciveOn` (assuming `(1 / L)`-cocoercivity of
-  `∇φ` on `Q` directly) and `tendsto_perturbedViscositySeq_convexMin` (assuming global convexity
-  and global `L`-Lipschitzness of `∇φ` on `H`, where Baillon–Haddad applies).
+  `φ(x, y) = (x + y)² / 2` and `L = √2`. Nevertheless, Corollary 4.1 holds as stated under the
+  exact local-on-`Q` hypotheses (`tendsto_perturbedViscositySeq_convexMin`), proved by replacing
+  `∇φ` with its tangential projection `A_V = P_V ∘ ∇φ` onto `V = closure (span ℝ (Q - q₀))`
+  (which preserves `P_Q(z - λ • ∇φ z)` and `viSolSet Q ∇φ` while being `(1 / L)`-cocoercive on
+  `Q`). The direct cocoercive-gradient form
+  `tendsto_perturbedViscositySeq_convexMin_of_cocoerciveOn` is also retained.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_10202
 
@@ -97,6 +105,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 /-- Perturbed explicit viscosity iterative sequence
 `x (n + 1) = P_Q(α n • f (x n) + (1 - α n) • S (P_Q(x n - λ n • A (x n))) + e n)`
 starting from `x 0 = x₀`. -/
+@[expose]
 noncomputable def perturbedViscositySeq (Q : Set H) (hQ_ne : Q.Nonempty) (hQ_cl : IsClosed Q)
     (hQ_conv : Convex ℝ Q) (S A f : H → H) (α lam : ℕ → ℝ) (e : ℕ → H) (x₀ : H) : ℕ → H
   | 0 => x₀
@@ -236,7 +245,7 @@ theorem tendsto_perturbedViscositySeq {Q : Set H} (hQ_ne : Q.Nonempty) (hQ_cl : 
   simpa using hxy_tendsto.add hy_tendsto
 
 /-- **Variational characterization of constrained convex minimizers**
-(Corollary 4.1, ): if `φ : H → ℝ` is convex on a convex set `Q` and admits a gradient
+(Corollary 4.1): if `φ : H → ℝ` is convex on a convex set `Q` and admits a gradient
 `gradφ x` at every `x ∈ Q`, then `viSolSet Q gradφ = {q ∈ Q | IsMinOn φ Q q}`. -/
 theorem viSolSet_grad_eq_argMinOn {Q : Set H} (hQ_conv : Convex ℝ Q)
     {φ : H → ℝ} {gradφ : H → H} (hφ_conv : ConvexOn ℝ Q φ)
@@ -279,7 +288,7 @@ theorem viSolSet_grad_eq_argMinOn {Q : Set H} (hQ_conv : Convex ℝ Q)
       mem_closure_iff_nhdsWithin_neBot.mp (by simp [closure_Ioo zero_ne_one])
     exact ge_of_tendsto hsl_tendsto hsl_nonneg
 
-/-- **Corollary 4.1, sharp local-cocoercive variant**: let
+/-- **Corollary 4.1 (direct cocoercive-gradient helper)**: let
 `φ : H → ℝ` be convex on `Q` with gradient `gradφ x` at every `x ∈ Q` such that `gradφ` is
 `(1 / L)`-cocoercive on `Q` (`L > 0`), and suppose `Fix_Q(S) ∩ arg min_Q φ` is nonempty. Under
 conditions (i)–(v) (with `2 / L` in place of `2 * ν`), for every initial point `z₀ ∈ Q`, the
@@ -339,10 +348,10 @@ theorem tendsto_perturbedViscositySeq_convexMin_of_cocoerciveOn {Q : Set H}
       hgrad_coco hf_maps hf hΩ_ne hα_mem (fun n ↦ by rw [h2L]; exact hlam_mem n) hα_lim hα_div
       hlam_liminf (by rwa [h2L]) hα_reg hlam_reg he_reg hz₀
 
-/-- **Corollary 4.1**: let `φ : H → ℝ` be convex with `L`-Lipschitz
-gradient `gradφ : H → H` (`L > 0`), and suppose `Fix_Q(S) ∩ arg min_Q φ` is nonempty. Under
-conditions (i)–(v) (with `2 / L` in place of `2 * ν`), for every initial point `z₀ ∈ Q`, the
-perturbed gradient-projection viscosity sequence
+/-- **Corollary 4.1**: let `φ : H → ℝ` be convex on `Q` with gradient `gradφ x` at every
+`x ∈ Q` such that `gradφ` is `L`-Lipschitz on `Q` (`L > 0`), and suppose
+`Fix_Q(S) ∩ arg min_Q φ` is nonempty. Under conditions (i)–(v) (with `2 / L` in place of
+`2 * ν`), for every initial point `z₀ ∈ Q`, the perturbed gradient-projection viscosity sequence
 `perturbedViscositySeq Q ... S gradφ f α lam e z₀` converges strongly in `H` to the unique
 element `q* ∈ Fix_Q(S) ∩ arg min_Q φ` satisfying `⟪f q* - q*, x - q*⟫_ℝ ≤ 0` for all
 `x ∈ Fix_Q(S) ∩ arg min_Q φ`. -/
@@ -350,9 +359,9 @@ theorem tendsto_perturbedViscositySeq_convexMin {Q : Set H} (hQ_ne : Q.Nonempty)
     (hQ_cl : IsClosed Q)
     (hQ_conv : Convex ℝ Q) {S f : H → H}
     (hS_maps : ∀ x ∈ Q, S x ∈ Q) (hS : IsNonexpansiveOn Q S)
-    {φ : H → ℝ} {gradφ : H → H} (hφ_conv : ConvexOn ℝ Set.univ φ)
-    (hφ_grad : ∀ x : H, HasGradientAt φ (gradφ x) x)
-    {L : ℝ} (hL : 0 < L) (hgrad_lip : ∀ x y : H, ‖gradφ x - gradφ y‖ ≤ L * ‖x - y‖)
+    {φ : H → ℝ} {gradφ : H → H} (hφ_conv : ConvexOn ℝ Q φ)
+    (hφ_grad : ∀ x ∈ Q, HasGradientAt φ (gradφ x) x)
+    {L : ℝ} (hL : 0 < L) (hgrad_lip : ∀ x ∈ Q, ∀ y ∈ Q, ‖gradφ x - gradφ y‖ ≤ L * ‖x - y‖)
     (hf_maps : ∀ x ∈ Q, f x ∈ Q) {ρ : ℝ} (hf : IsContractionOn Q ρ f)
     (hΩ_min_ne : (fixedPointsOn Q S ∩ {q ∈ Q | IsMinOn φ Q q}).Nonempty)
     {α lam : ℕ → ℝ} (hα_mem : ∀ n, α n ∈ Set.Ioc (0 : ℝ) 1)
@@ -374,18 +383,96 @@ theorem tendsto_perturbedViscositySeq_convexMin {Q : Set H} (hQ_ne : Q.Nonempty)
         y = qStar) ∧
       Tendsto (perturbedViscositySeq Q hQ_ne hQ_cl hQ_conv S gradφ f α lam e z₀) atTop
         (nhds qStar) := by
-  have hcoco_all : IsCocoercive (1 / L) gradφ :=
-    (baillon_haddad_isCocoercive_iff_of_hasGradientAt hL hφ_grad).mp ⟨hφ_conv, hgrad_lip⟩
-  have hcoco : MonotoneOperator.IsCocoerciveOn Q (1 / L) gradφ :=
-    fun x y _ _ ↦ isCocoercive_iff.mp hcoco_all x y
-  exact tendsto_perturbedViscositySeq_convexMin_of_cocoerciveOn hQ_ne hQ_cl hQ_conv hS_maps hS
-    (hφ_conv.subset (Set.subset_univ Q) hQ_conv) (fun x _ ↦ hφ_grad x) hL hcoco hf_maps hf
-    hΩ_min_ne hα_mem hlam_mem hα_lim hα_div hlam_liminf hlam_limsup hα_reg hlam_reg he_reg hz₀
+  have ⟨q₀, hq₀⟩ := hQ_ne
+  let V : Submodule ℝ H := (Submodule.span ℝ ((fun x ↦ x - q₀) '' Q)).topologicalClosure
+  let A_V : H → H := fun x ↦ V.starProjection (gradφ x)
+  have hA_coco : MonotoneOperator.IsCocoerciveOn Q (1 / L) A_V :=
+    isCocoerciveOn_starProjection_grad hQ_conv hφ_conv hφ_grad hL hgrad_lip hq₀
+  have hdiff_mem_V : ∀ {x z : H}, x ∈ Q → z ∈ Q → x - z ∈ V := fun {x z} hx hz ↦ by
+    have hx' : x - q₀ ∈ V := Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨x, hx, rfl⟩)
+    have hz' : z - q₀ ∈ V := Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨z, hz, rfl⟩)
+    simpa using V.sub_mem hx' hz'
+  have hinner_eq : ∀ {x z : H}, x ∈ Q → z ∈ Q → ⟪A_V z, x - z⟫_ℝ = ⟪gradφ z, x - z⟫_ℝ := by
+    intro x z hx hz
+    have h0 := Submodule.starProjection_inner_eq_zero (gradφ z) (x - z) (hdiff_mem_V hx hz)
+    rw [inner_sub_left] at h0
+    change ⟪gradφ z, x - z⟫_ℝ - ⟪A_V z, x - z⟫_ℝ = 0 at h0
+    linarith
+  have hvi_eq : viSolSet Q A_V = {q ∈ Q | IsMinOn φ Q q} := by
+    rw [← viSolSet_grad_eq_argMinOn hQ_conv hφ_conv hφ_grad]
+    ext q
+    simp only [mem_viSolSet_iff]
+    constructor
+    · rintro ⟨hqQ, hvi⟩
+      exact ⟨hqQ, fun x hx ↦ by rw [← hinner_eq hx hqQ]; exact hvi x hx⟩
+    · rintro ⟨hqQ, hvi⟩
+      exact ⟨hqQ, fun x hx ↦ by rw [hinner_eq hx hqQ]; exact hvi x hx⟩
+  have hΩ_eq : commonSolSet Q S A_V = fixedPointsOn Q S ∩ {q ∈ Q | IsMinOn φ Q q} := by
+    rw [commonSolSet_def, hvi_eq]
+  have hΩ_ne : (commonSolSet Q S A_V).Nonempty := by rwa [hΩ_eq]
+  have hproj_eq : ∀ {z : H} (hz : z ∈ Q) (μ : ℝ),
+      projSet Q hQ_ne hQ_cl hQ_conv (z - μ • gradφ z) =
+        projSet Q hQ_ne hQ_cl hQ_conv (z - μ • A_V z) := by
+    intro z hz μ
+    let p := projSet Q hQ_ne hQ_cl hQ_conv (z - μ • A_V z)
+    have hpQ : p ∈ Q := projSet_mem Q hQ_ne hQ_cl hQ_conv _
+    have hp_char : ∀ w ∈ Q, ⟪(z - μ • A_V z) - p, w - p⟫_ℝ ≤ 0 := fun w hw ↦ by
+      have h0 :=
+        ((eq_projSet_iff hQ_ne hQ_cl hQ_conv (x := z - μ • A_V z) (p := p)).mp rfl).2 w hw
+      simpa only [← neg_sub (z - μ • A_V z) p, ← neg_sub w p, inner_neg_left, inner_neg_right,
+        neg_neg] using h0
+    symm
+    refine (eq_projSet_iff hQ_ne hQ_cl hQ_conv).mpr ⟨hpQ, fun w hw ↦ ?_⟩
+    rw [← neg_sub (z - μ • gradφ z) p, ← neg_sub w p, inner_neg_left, inner_neg_right, neg_neg]
+    have hwp : w - p ∈ V := hdiff_mem_V hw hpQ
+    have horth : ⟪gradφ z - A_V z, w - p⟫_ℝ = 0 :=
+      Submodule.starProjection_inner_eq_zero (gradφ z) (w - p) hwp
+    have hdiff : (z - μ • gradφ z) - p =
+        (z - μ • A_V z) - p - μ • (gradφ z - A_V z) := by
+      rw [smul_sub]
+      abel
+    rw [hdiff, inner_sub_left, inner_smul_left, starRingEnd_apply, star_trivial, horth,
+      mul_zero, sub_zero]
+    exact hp_char w hw
+  have hseq_eq : ∀ n,
+      perturbedViscositySeq Q hQ_ne hQ_cl hQ_conv S gradφ f α lam e z₀ n =
+        perturbedViscositySeq Q hQ_ne hQ_cl hQ_conv S A_V f α lam e z₀ n := by
+    intro n
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      rw [perturbedViscositySeq_succ, viscosityOp_def, projGradientStep_def]
+      have hmem :
+          perturbedViscositySeq Q hQ_ne hQ_cl hQ_conv S A_V f α lam e z₀ n ∈ Q :=
+        perturbedViscositySeq_mem hQ_ne hQ_cl hQ_conv S A_V f α lam e hz₀ n
+      rw [ih, hproj_eq hmem (lam n), ← projGradientStep_def, ← viscosityOp_def,
+        ← perturbedViscositySeq_succ]
+  have h2L : 2 * (1 / L) = 2 / L := by ring
+  set qStar := variationalSol hQ_ne hQ_cl hQ_conv hS (one_div_pos.mpr hL) hA_coco hf hΩ_ne
+  refine ⟨qStar, ?_, ?_, ?_, ?_⟩
+  · rw [← hΩ_eq]
+    exact variationalSol_mem hQ_ne hQ_cl hQ_conv hS (one_div_pos.mpr hL) hA_coco hf hΩ_ne
+  · intro x hx
+    rw [← hΩ_eq] at hx
+    exact variationalSol_spec hQ_ne hQ_cl hQ_conv hS (one_div_pos.mpr hL) hA_coco hf hΩ_ne hx
+  · intro y hy hyVI
+    rw [← hΩ_eq] at hy
+    refine variationalSol_unique hQ_ne hQ_cl hQ_conv hS (one_div_pos.mpr hL) hA_coco hf hΩ_ne
+      hy ?_
+    intro x hx
+    rw [hΩ_eq] at hx
+    exact hyVI x hx
+  · have hconv := tendsto_perturbedViscositySeq hQ_ne hQ_cl hQ_conv hS_maps hS
+      (one_div_pos.mpr hL) hA_coco hf_maps hf hΩ_ne hα_mem
+      (fun n ↦ by rw [h2L]; exact hlam_mem n) hα_lim hα_div
+      hlam_liminf (by rwa [h2L]) hα_reg hlam_reg he_reg hz₀
+    exact hconv.congr (fun n ↦ (hseq_eq n).symm)
 
-/-- **Baillon–Haddad domain counterexample (Corollary 4.1 proof)**: even for a globally convex
-smooth function `φ : ℝ² → ℝ` whose gradient `gradφ` is `L`-Lipschitz on a nonempty closed
-convex subset `Q ⊂ ℝ²`, `gradφ` need not be `(1 / L)`-cocoercive on `Q`. Witness:
-`Q = {(x, 0) | x ∈ ℝ}`, `φ(x, y) = (x + y)² / 2`, `gradφ(x, y) = (x + y, x + y)`, `L = √2`. -/
+/-- **Baillon–Haddad domain counterexample (Corollary 4.1 intermediate step)**: even for a
+globally convex smooth function `φ : ℝ² → ℝ` whose gradient `gradφ` is `L`-Lipschitz on a nonempty
+closed convex subset `Q ⊂ ℝ²`, the unprojected ambient gradient `gradφ` need not be
+`(1 / L)`-cocoercive on `Q`. Witness: `Q = {(x, 0) | x ∈ ℝ}`, `φ(x, y) = (x + y)² / 2`,
+`gradφ(x, y) = (x + y, x + y)`, `L = √2`. -/
 theorem exists_convex_grad_lipschitzOn_not_cocoerciveOn :
     ∃ (Q : Set (EuclideanSpace ℝ (Fin 2)))
       (φ : EuclideanSpace ℝ (Fin 2) → ℝ)

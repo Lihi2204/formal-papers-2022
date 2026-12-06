@@ -26,8 +26,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 /-!
 # Skew-Evolutes: Point-by-Point and Inverse-Position Classifications
 
-Formalization of Sections 3.1–3.2 (, `Def \ref{Skew-ev}`, `\eqref{SkewSimi}`,
-`Def \ref{SkewCases}`, `Corollary \ref{Skew12}`, and the Section 3 remarks at l. 291) of
+Formalization of Section 3 (Definition 6, Eq. (13), Definition 7, Corollary 2,
+and the Section 3 remarks at l. 291) of
 Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's angle of inclination*
 (`arXiv:2206.09510v1`), on `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
 
@@ -45,7 +45,7 @@ Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's angle of incl
   `isCausticSimilarOn_reconstructCurve_of_isInversePosSkewSol`,
   `isCausticSimilarOn_of_isDelaySkewSol`,
   `isCausticSimilarOn_reconstructCurve_of_isDelaySkewSol`.
-- **Point-by-point and inverse-position classifications (`Corollary \ref{Skew12}` and l. 291)**:
+- **Point-by-point and inverse-position classifications (Corollary 2 and l. 291)**:
   `isPointByPointSkewSol_iff`, `isPointByPointSkewSol_circle_iff`,
   `isPointByPointSkewSol_zero_iff`, `skewEvolute_const_of_isPointByPointSkewSol_zero`,
   `reconstructCurve_exp_eq`, `reconstructCurve_exp_neg_eq_logSpiralCurve`,
@@ -62,11 +62,11 @@ Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's angle of incl
 
 ## Source correspondence
 
-- `main.tex` (, ll. 230–292):
-  - `Def \ref{Skew-ev}`, `\eqref{SkewSimi}`, `Def \ref{SkewCases}` (ll. 234–245):
+- `main.tex` (Section 3, ll. 230–292):
+  - Definition 6, Eq. (13), Definition 7 (ll. 234–245):
     `skewEvolute`, `skewCausticRadius`, `simEq_const_tilt_iff`, `IsPointByPointSkewSol`,
     `IsInversePosSkewSol`, `IsDelaySkewSol`, `isDelaySkewSol_neg_iff`.
-  - `Corollary \ref{Skew12}` (ll. 266–280): `isPointByPointSkewSol_iff`,
+  - Corollary 2 (ll. 266–280): `isPointByPointSkewSol_iff`,
     `isPointByPointSkewSol_circle_iff`, `isPointByPointSkewSol_zero_iff`,
     `reconstructCurve_exp_eq`, `inversePosSkewSol_firstOrderSystem`,
     `inversePosSkewSol_secondOrderODE`, `inversePosSkewSol_classification`,
@@ -77,12 +77,11 @@ Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's angle of incl
 
 ## Formalization notes
 
-In `main.tex` (, l. 240), the shift parameter in
-the skew-evolute similarity equation `\eqref{SkewSimi}` is written as `\alpha = \beta - \pi/2`;
-substituting constant `\phi` into `\eqref{SimEq}` gives `\alpha = \beta - \pi/2 + \phi` (see
-`Papers/arxiv_2206_09510/README.md`, `## Formalization Notes`). Because `\beta \in \mathbb{R}`
-is arbitrary, `\alpha` still ranges over all of `\mathbb{R}` and the classification over `\alpha`
-is unaffected; `simEq_const_tilt_iff` states the exact shift `\beta - \pi / 2 + \varphi₀`.
+In `main.tex` (Section 3, l. 240), the shift parameter in the skew-evolute similarity
+equation Eq. (13) is written as `α = β - π / 2`; substituting constant `φ` into Eq. (12)
+gives `α = β - π / 2 + φ` (see `Papers/arxiv_2206_09510/README.md`, `## Formalization Notes`).
+Because `β ∈ ℝ` is arbitrary, `α` still ranges over all of `ℝ` and the classification over
+`α` is unaffected; `simEq_const_tilt_iff` states the exact shift `β - π / 2 + φ₀`.
 -/
 
 public section

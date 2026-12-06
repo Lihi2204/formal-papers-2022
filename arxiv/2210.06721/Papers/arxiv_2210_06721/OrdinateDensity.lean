@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Daniel Abreu, "Local maxima of white
-   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721,
+   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721v1,
    https://arxiv.org/abs/2210.06721, DOI: https://doi.org/10.1007/s00041-022-09979-7. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Ordinate Value Densities for Planar Gaussian Entire Functions and Spectrograms
 
 This module formalizes Theorem 2 and Section 4.3 from Luis Daniel Abreu, *Local maxima of white
-noise spectrograms and Gaussian Entire Functions* (`arXiv:2210.06721`), under standard Lean axioms
+noise spectrograms and Gaussian Entire Functions* (`arXiv:2210.06721v1`), under standard Lean axioms
 only: radial and planar ordinate densities (`D^{\max}`, `D^{sadd}`, `D^{crit}` and `D^\wedge`),
 polar integration, exact total masses (`1/3`, `4/3`, `5/3`), weak planar and radial `ENNReal`
 identities, and Bochner-integral Theorem 2 formulations for `weightedModSq (gef a)` and
@@ -1410,7 +1410,7 @@ theorem integral_spectrogram_ordinate_crit {Ω : Set ℂ} (hΩ_comp : IsCompact 
     exact h1.trans (tsum_real_set_eq (φ := fun z ↦ ψ (Real.sqrt (weightedModSq (gef a) z))) hset)
   rw [integral_congr_ae hae, integral_ordinate_crit hΩ_comp hΩ hψ_m hψ_b]
 
-/-- Theorem 2 (Abreu, `arXiv:2210.06721`) for `weightedModSq (gef a)`: weak ordinate-value
+/-- Theorem 2 (Abreu, `arXiv:2210.06721v1`) for `weightedModSq (gef a)`: weak ordinate-value
 densities `D^{\max}`, `D^{sadd}`, and `D^{crit} = D^{sadd} + D^{\max}` for local maxima, saddle
 points, and Chern critical points, together with their exact total masses `1/3`, `4/3`, and `5/3`.
 -/
@@ -1444,7 +1444,7 @@ theorem theorem2_ordinate_densities :
     ⟨integral_Ioi_ordinateDensityMax, integral_Ioi_ordinateDensitySadd,
       integral_Ioi_ordinateDensityCrit⟩⟩
 
-/-- Theorem 2 (Abreu, `arXiv:2210.06721`) for the Gaussian white-noise spectrogram
+/-- Theorem 2 (Abreu, `arXiv:2210.06721v1`) for the Gaussian white-noise spectrogram
 `(whiteNoiseSpectrogram (hermiteFunLp 0) a)^{1/2}`: weak ordinate-value densities `D^{\max}`,
 `D^{sadd}`, and `D^{crit} = D^{sadd} + D^{\max}`, together with their total masses. -/
 theorem theorem2_spectrogram_ordinate_densities :

@@ -44,14 +44,14 @@ sufficient criteria for infinite one-dimensional Lebesgue measure of sublevel se
 
 ## Source correspondence
 
-- `param_unindent_cikk_arxiv.tex` (, Section 2).
+- `param_unindent_cikk_arxiv.tex`, Section 2 (lines 143–185).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_07543
 
@@ -63,7 +63,7 @@ variable {E P F : Type*}
 
 /-- A differentiable curve `x : ℝ → E` solves the parameterized autonomous ODE
 `x'(t) = f (x t) μ` for all `t : ℝ`. -/
-def IsOdeSolution [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def IsOdeSolution [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → P → E) (μ : P) (x : ℝ → E) : Prop :=
   ∀ t : ℝ, HasDerivAt x (f (x t) μ) t
 
@@ -74,7 +74,7 @@ theorem isOdeSolution_def [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The observation trajectory `y(t) = h(x(t), μ)` associated to a state trajectory `x` and
 parameter `μ`. -/
-def observedTrajectory (h : E → P → F) (x : ℝ → E) (μ : P) (t : ℝ) : F :=
+@[expose] def observedTrajectory (h : E → P → F) (x : ℝ → E) (μ : P) (t : ℝ) : F :=
   h (x t) μ
 
 @[simp]
@@ -84,7 +84,7 @@ theorem observedTrajectory_apply (h : E → P → F) (x : ℝ → E) (μ : P) (t
 
 /-- Parameter identifiability on a domain `D : Set P`: the equation `F μ = 0` has at most one
 solution in `D`. -/
-def IdentifiableOn [Zero F] (D : Set P) (F_map : P → F) : Prop :=
+@[expose] def IdentifiableOn [Zero F] (D : Set P) (F_map : P → F) : Prop :=
   {μ ∈ D | F_map μ = 0}.Subsingleton
 
 theorem identifiableOn_def [Zero F] (D : Set P) (F_map : P → F) :
@@ -95,7 +95,7 @@ theorem identifiableOn_def [Zero F] (D : Set P) (F_map : P → F) :
 
 /-- Strong unidentifiability on a domain `D : Set P`: the equation `F μ = 0` has at least two
 distinct solutions in `D`. -/
-def StronglyUnidentifiableOn [Zero F] (D : Set P) (F_map : P → F) : Prop :=
+@[expose] def StronglyUnidentifiableOn [Zero F] (D : Set P) (F_map : P → F) : Prop :=
   {μ ∈ D | F_map μ = 0}.Nontrivial
 
 theorem stronglyUnidentifiableOn_def [Zero F] (D : Set P) (F_map : P → F) :
@@ -110,7 +110,7 @@ theorem stronglyUnidentifiableOn_not_identifiableOn [Zero F] {D : Set P} {F_map 
 
 /-- Infinite strong unidentifiability on `D : Set P`: the exact solution set `{μ ∈ D | F μ = 0}`
 is infinite. -/
-def InfinitelyStronglyUnidentifiableOn [Zero F] (D : Set P) (F_map : P → F) : Prop :=
+@[expose] def InfinitelyStronglyUnidentifiableOn [Zero F] (D : Set P) (F_map : P → F) : Prop :=
   {μ ∈ D | F_map μ = 0}.Infinite
 
 theorem infinitelyStronglyUnidentifiableOn_def [Zero F] (D : Set P) (F_map : P → F) :
@@ -124,7 +124,7 @@ theorem InfinitelyStronglyUnidentifiableOn.stronglyUnidentifiableOn [Zero F]
 
 /-- Weak unidentifiability on `D : Set P` with respect to a measure `ν`: for every `ε > 0`, the
 approximate solution set `{μ ∈ D | ‖F μ‖ < ε}` has infinite measure (`⊤`). -/
-def WeaklyUnidentifiableOn [MeasurableSpace P] [NormedAddCommGroup F]
+@[expose] def WeaklyUnidentifiableOn [MeasurableSpace P] [NormedAddCommGroup F]
     (ν : Measure P) (D : Set P) (F_map : P → F) : Prop :=
   ∀ ε : ℝ, 0 < ε → ν {μ ∈ D | ‖F_map μ‖ < ε} = ⊤
 
@@ -135,7 +135,7 @@ theorem weaklyUnidentifiableOn_def [MeasurableSpace P] [NormedAddCommGroup F]
 
 /-- Weak unidentifiability around a reference parameter `μStar` at tolerance `ε`: the set of
 parameters `μ ∈ D` with `‖F μ - F μStar‖ < ε` has infinite measure (`⊤`). -/
-def WeaklyUnidentifiableAt [MeasurableSpace P] [NormedAddCommGroup F]
+@[expose] def WeaklyUnidentifiableAt [MeasurableSpace P] [NormedAddCommGroup F]
     (ν : Measure P) (D : Set P) (F_map : P → F) (μStar : P) (ε : ℝ) : Prop :=
   ν {μ ∈ D | ‖F_map μ - F_map μStar‖ < ε} = ⊤
 
@@ -151,7 +151,7 @@ section AffineLinearSystem
 
 /-- The general two-equation parameter identification system
 `τ * l n - γ = lam` and `τ - A n * γ = 0`. -/
-def affineLinearSystem (l A : ℝ → ℝ) (lam n τ γ : ℝ) : Prop :=
+@[expose] def affineLinearSystem (l A : ℝ → ℝ) (lam n τ γ : ℝ) : Prop :=
   τ * l n - γ = lam ∧ τ - A n * γ = 0
 
 theorem affineLinearSystem_def (l A : ℝ → ℝ) (lam n τ γ : ℝ) :

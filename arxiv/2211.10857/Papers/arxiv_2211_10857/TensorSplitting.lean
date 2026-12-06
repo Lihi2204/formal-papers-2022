@@ -37,28 +37,27 @@ for Solving Multilinear Systems* (`arXiv:2211.10857`).
 - `IsZTensor`, `IsMTensor`, `IsStrongMTensor`: $\mathcal{Z}$-tensors, $\mathcal{M}$-tensors, and
   strong $\mathcal{M}$-tensors on `Hypermatrix r (Fin n) ℝ`.
 - `IsLeftNonsingular`, `IsTensorSplitting`, `IsRegularSplitting`, `IsWeakRegularSplitting`,
-  `IsConvergentSplitting`: left-nonsingular tensors and tensor splittings (`\label{myspitting}`).
+  `IsConvergentSplitting`: left-nonsingular tensors and tensor splittings (Definition 2.1).
 - `tsmStep`, `tsmResidual`, `tsmStep_eq_self_iff_contract_eq`: tensor splitting iteration map
   $g_{\mathcal{E}}(\mathbf{x}) = (M(\mathcal{E})^{-1}\mathcal{F}\mathbf{x}^{l-1} +
   M(\mathcal{E})^{-1}\mathbf{b})^{[\frac{1}{l-1}]}$, residual $f_{\mathcal{E}}(\mathbf{x}) =
   g_{\mathcal{E}}(\mathbf{x}) - \mathbf{x}$, and fixed-point equivalence
-  (`\eqref{ax=b}`–`\eqref{sp1}`).
+  ((1.1)–(1.4)).
 - `tsmStep_mem_posOrthant`, `tsmStep_monotoneOn_nonnegOrthant`: strict positivity and monotonicity
-  of $g_{\mathcal{E}}$ on $\mathbb{R}_+^n$ (`\label{lemma0}`).
+  of $g_{\mathcal{E}}$ on $\mathbb{R}_+^n$ (Lemma 4.1).
 
 ## Source correspondence
 
-- Equations `\eqref{ax=b}`–`\eqref{sp1}` (`anderson.tex`, Section 1):
+- Equations (1.1)–(1.4) (`anderson.tex`, Section 1):
   `majorizationMatrix`, `rpowVec`, `tsmStep`, `tsmStep_eq_self_iff_contract_eq`.
-- Section 2 definitions & Definition `\label{myspitting}`
-  (`anderson.tex`, Section 2):
+- Section 2 definitions & Definition 2.1 (`anderson.tex`, Section 2, lines 203–212):
   `IsZTensor`, `IsMTensor`, `IsStrongMTensor`, `mode1Mul`, `IsLeftNonsingular`,
   `IsTensorSplitting`, `IsRegularSplitting`, `IsWeakRegularSplitting`, `IsConvergentSplitting`.
-- Lemma `\label{lemma0}` (`anderson.tex`, Section 4):
+- Lemma 4.1 (`anderson.tex`, Section 4, lines 314–320):
   `tsmStep_mem_posOrthant`, `tsmStep_monotoneOn_nonnegOrthant`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_10857
 
@@ -72,6 +71,7 @@ section BasicOperations
 /-- Mode-$1$ matrix–tensor product $(M \mathcal{B})_{j i_2 \cdots i_{k+1}} =
 \sum_{j_2} M_{j, j_2} b_{j_2 i_2 \cdots i_{k+1}}$ for $M \in \mathbb{R}^{n \times n}$ and
 $\mathcal{B} \in \mathbb{R}^{[k+1, n]}$. -/
+@[expose, nolint defsWithUnderscore]
 def mode1Mul {k n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (B : Hypermatrix (k + 1) (Fin n) ℝ) : Hypermatrix (k + 1) (Fin n) ℝ :=
   fun idx ↦ ∑ j₂ : Fin n, M (idx 0) j₂ * B (Fin.cons j₂ (Fin.tail idx))
@@ -79,14 +79,14 @@ def mode1Mul {k n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
 /-- Definitional unfolding of `mode1Mul`. -/
 lemma mode1Mul_def {k n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (B : Hypermatrix (k + 1) (Fin n) ℝ) :
-    mode1Mul M B = fun idx ↦ ∑ j₂ : Fin n, M (idx 0) j₂ * B (Fin.cons j₂ (Fin.tail idx)) :=
+    mode1Mul M B = fun idx ↦ ∑ j₂ : Fin n, M (idx 0) j₂ * B (Fin.cons j₂ (Fin.tail idx)) := by
   rfl
 
 /-- Entrywise evaluation of `mode1Mul` on a `Fin.cons` multi-index. -/
 @[simp, grind =]
 lemma mode1Mul_apply_cons {k n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (B : Hypermatrix (k + 1) (Fin n) ℝ) (i : Fin n) (t : Fin k → Fin n) :
-    mode1Mul M B (Fin.cons i t) = ∑ j₂ : Fin n, M i j₂ * B (Fin.cons j₂ t) :=
+    mode1Mul M B (Fin.cons i t) = ∑ j₂ : Fin n, M i j₂ * B (Fin.cons j₂ t) := by
   rfl
 
 /-- Associativity of `mode1Mul` with matrix multiplication: `(M₁ * M₂) ℬ = M₁ (M₂ ℬ)`. -/
@@ -161,18 +161,19 @@ theorem isNonneg_mode1Mul {k n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
 
 /-- Componentwise real power $\mathbf{y}^{[p]} = (y_1^p, \dots, y_n^p)^T$ for $y \in \mathbb{R}^n$
 and $p \in \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rpowVec {n : ℕ} (p : ℝ) (y : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ (y i) ^ p
 
 /-- Definitional unfolding of `rpowVec`. -/
 lemma rpowVec_def {n : ℕ} (p : ℝ) (y : Fin n → ℝ) :
-    rpowVec p y = fun i ↦ (y i) ^ p :=
+    rpowVec p y = fun i ↦ (y i) ^ p := by
   rfl
 
 /-- Coordinate evaluation of `rpowVec`. -/
 @[simp, grind =]
 lemma rpowVec_apply {n : ℕ} (p : ℝ) (y : Fin n → ℝ) (i : Fin n) :
-    rpowVec p y i = (y i) ^ p :=
+    rpowVec p y i = (y i) ^ p := by
   rfl
 
 /-- Raising `rpowVec (1 / (k : ℝ)) y` entrywise to the `k`-th natural power recovers `y` when
@@ -202,6 +203,7 @@ section MTensorsAndSplittings
 /-- An order-`r` real hypermatrix $\mathcal{A}$ is a **$\mathcal{Z}$-tensor** if all its
 off-diagonal entries are nonpositive: $a_{i_1 \cdots i_r} \le 0$ whenever not all indices are
 equal. -/
+@[expose, nolint defsWithUnderscore]
 def IsZTensor {r n : ℕ} (A : Hypermatrix r (Fin n) ℝ) : Prop :=
   ∀ m : Fin r → Fin n, (∃ j k : Fin r, m j ≠ m k) → A m ≤ 0
 
@@ -221,6 +223,7 @@ theorem IsZTensor.isZMatrix_majorizationMatrix {m n : ℕ} {A : Hypermatrix (m +
 /-- An order-`r` real hypermatrix $\mathcal{A}$ is an **$\mathcal{M}$-tensor** if it is a
 $\mathcal{Z}$-tensor and $\mathcal{A} = \eta \mathcal{I}_r - \mathcal{B}$ for some nonnegative
 hypermatrix $\mathcal{B}$ and $\eta > 0$ with $\eta \ge \rho(\mathcal{B})$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMTensor {r n : ℕ} (A : Hypermatrix r (Fin n) ℝ) : Prop :=
   IsZTensor A ∧
     ∃ (B : Hypermatrix r (Fin n) ℝ) (η : ℝ),
@@ -238,6 +241,7 @@ lemma isMTensor_iff {r n : ℕ} {A : Hypermatrix r (Fin n) ℝ} :
 /-- An order-`r` real hypermatrix $\mathcal{A}$ is a **strong $\mathcal{M}$-tensor** if it is a
 $\mathcal{Z}$-tensor and $\mathcal{A} = \eta \mathcal{I}_r - \mathcal{B}$ for some nonnegative
 hypermatrix $\mathcal{B}$ and $\eta > 0$ with $\eta > \rho(\mathcal{B})$. -/
+@[expose, nolint defsWithUnderscore]
 def IsStrongMTensor {r n : ℕ} (A : Hypermatrix r (Fin n) ℝ) : Prop :=
   IsZTensor A ∧
     ∃ (B : Hypermatrix r (Fin n) ℝ) (η : ℝ),
@@ -260,6 +264,7 @@ theorem IsStrongMTensor.isMTensor {r n : ℕ} {A : Hypermatrix r (Fin n) ℝ}
 
 /-- An order-$(m + 2)$ tensor $\mathcal{E}$ is **left-nonsingular** if
 $\mathcal{E} = M(\mathcal{E}) \mathcal{I}_{m+2}$ and $M(\mathcal{E})$ is nonsingular. -/
+@[expose, nolint defsWithUnderscore]
 def IsLeftNonsingular {m n : ℕ} (E : Hypermatrix (m + 2) (Fin n) ℝ) : Prop :=
   E = mode1Mul (majorizationMatrix E) (unitTensor (m + 2) (Fin n)) ∧
     IsUnit (majorizationMatrix E)
@@ -277,8 +282,9 @@ theorem isLeftNonsingular_mode1Mul_unitTensor {m n : ℕ} {M : Matrix (Fin n) (F
     (hM : IsUnit M) : IsLeftNonsingular (mode1Mul M (unitTensor (m + 2) (Fin n))) := by
   refine ⟨?_, ?_⟩ <;> simp [hM]
 
-/-- Definition `\label{myspitting}` (1): $\mathcal{A} = \mathcal{E} - \mathcal{F}$ is a
+/-- Definition 2.1 (1): $\mathcal{A} = \mathcal{E} - \mathcal{F}$ is a
 **splitting** of $\mathcal{A}$ if $\mathcal{E}$ is left-nonsingular. -/
+@[expose, nolint defsWithUnderscore]
 def IsTensorSplitting {m n : ℕ} (A E F : Hypermatrix (m + 2) (Fin n) ℝ) : Prop :=
   A = E - F ∧ IsLeftNonsingular E
 
@@ -288,9 +294,10 @@ lemma isTensorSplitting_iff {m n : ℕ} {A E F : Hypermatrix (m + 2) (Fin n) ℝ
     IsTensorSplitting A E F ↔ A = E - F ∧ IsLeftNonsingular E :=
   Iff.rfl
 
-/-- Definition `\label{myspitting}` (2): $\mathcal{A} = \mathcal{E} - \mathcal{F}$ is a
+/-- Definition 2.1 (2): $\mathcal{A} = \mathcal{E} - \mathcal{F}$ is a
 **regular splitting** of $\mathcal{A}$ if $\mathcal{E}$ is left-nonsingular,
 $M(\mathcal{E})^{-1} \ge 0$ entrywise, and $\mathcal{F} \ge 0$ entrywise. -/
+@[expose, nolint defsWithUnderscore]
 def IsRegularSplitting {m n : ℕ} (A E F : Hypermatrix (m + 2) (Fin n) ℝ) : Prop :=
   IsTensorSplitting A E F ∧
     (∀ i j : Fin n, 0 ≤ (majorizationMatrix E)⁻¹ i j) ∧ F.IsNonneg
@@ -303,9 +310,10 @@ lemma isRegularSplitting_iff {m n : ℕ} {A E F : Hypermatrix (m + 2) (Fin n) �
         (∀ i j : Fin n, 0 ≤ (majorizationMatrix E)⁻¹ i j) ∧ F.IsNonneg :=
   Iff.rfl
 
-/-- Definition `\label{myspitting}` (3): $\mathcal{A} = \mathcal{E} - \mathcal{F}$ is a
+/-- Definition 2.1 (3): $\mathcal{A} = \mathcal{E} - \mathcal{F}$ is a
 **weak regular splitting** of $\mathcal{A}$ if $\mathcal{E}$ is left-nonsingular,
 $M(\mathcal{E})^{-1} \ge 0$ entrywise, and $M(\mathcal{E})^{-1} \mathcal{F} \ge 0$ entrywise. -/
+@[expose, nolint defsWithUnderscore]
 def IsWeakRegularSplitting {m n : ℕ} (A E F : Hypermatrix (m + 2) (Fin n) ℝ) : Prop :=
   IsTensorSplitting A E F ∧
     (∀ i j : Fin n, 0 ≤ (majorizationMatrix E)⁻¹ i j) ∧
@@ -326,9 +334,10 @@ theorem IsRegularSplitting.isWeakRegularSplitting {m n : ℕ}
     IsWeakRegularSplitting A E F :=
   ⟨h.1, h.2.1, isNonneg_mode1Mul h.2.1 h.2.2⟩
 
-/-- Definition `\label{myspitting}` (4): $\mathcal{A} = \mathcal{E} - \mathcal{F}$ is a
+/-- Definition 2.1 (4): $\mathcal{A} = \mathcal{E} - \mathcal{F}$ is a
 **convergent splitting** if $\mathcal{E}$ is left-nonsingular and
 $\rho(M(\mathcal{E})^{-1}\mathcal{F}) < 1$. -/
+@[expose, nolint defsWithUnderscore]
 def IsConvergentSplitting {m n : ℕ} (A E F : Hypermatrix (m + 2) (Fin n) ℝ) : Prop :=
   IsTensorSplitting A E F ∧ (mode1Mul (majorizationMatrix E)⁻¹ F).spectralRadius < 1
 
@@ -341,14 +350,15 @@ lemma isConvergentSplitting_iff {m n : ℕ} {A E F : Hypermatrix (m + 2) (Fin n)
 
 end MTensorsAndSplittings
 
-/-! ### 3. Tensor splitting iteration map and Lemma `\ref{lemma0}` -/
+/-! ### 3. Tensor splitting iteration map and Lemma 4.1 -/
 
 section SplittingIteration
 
-/-- The tensor splitting iteration function (`\eqref{sp1}`)
+/-- The tensor splitting iteration function ((1.4))
 $$g_{\mathcal{E}}(\mathbf{x}) = \left( M(\mathcal{E})^{-1}\mathcal{F}\mathbf{x}^{m+1} +
 M(\mathcal{E})^{-1}\mathbf{b} \right)^{[\frac{1}{m+1}]}$$
 associated to a splitting $\mathcal{A} = \mathcal{E} - \mathcal{F}$ of an order-$(m + 2)$ tensor. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def tsmStep {m n : ℕ} (E F : Hypermatrix (m + 2) (Fin n) ℝ)
     (b x : Fin n → ℝ) : Fin n → ℝ :=
   rpowVec ((1 : ℝ) / ((m + 1 : ℕ) : ℝ))
@@ -358,25 +368,26 @@ noncomputable def tsmStep {m n : ℕ} (E F : Hypermatrix (m + 2) (Fin n) ℝ)
 lemma tsmStep_def {m n : ℕ} (E F : Hypermatrix (m + 2) (Fin n) ℝ) (b x : Fin n → ℝ) :
     tsmStep E F b x =
       rpowVec ((1 : ℝ) / ((m + 1 : ℕ) : ℝ))
-        (contract (mode1Mul (majorizationMatrix E)⁻¹ F) x + (majorizationMatrix E)⁻¹ *ᵥ b) :=
+        (contract (mode1Mul (majorizationMatrix E)⁻¹ F) x + (majorizationMatrix E)⁻¹ *ᵥ b) := by
   rfl
 
 /-- Fixed-point residual $f_{\mathcal{E}}(\mathbf{x}) = g_{\mathcal{E}}(\mathbf{x}) - \mathbf{x}$
-of the tensor splitting map (`\section{als}`). -/
+of the tensor splitting map (Section 3). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def tsmResidual {m n : ℕ} (E F : Hypermatrix (m + 2) (Fin n) ℝ)
     (b x : Fin n → ℝ) : Fin n → ℝ :=
   tsmStep E F b x - x
 
 /-- Definitional unfolding of `tsmResidual`. -/
 lemma tsmResidual_def {m n : ℕ} (E F : Hypermatrix (m + 2) (Fin n) ℝ) (b x : Fin n → ℝ) :
-    tsmResidual E F b x = tsmStep E F b x - x :=
+    tsmResidual E F b x = tsmStep E F b x - x := by
   rfl
 
 /-- Coordinate evaluation of `tsmResidual`. -/
 @[simp, grind =]
 lemma tsmResidual_apply {m n : ℕ} (E F : Hypermatrix (m + 2) (Fin n) ℝ) (b x : Fin n → ℝ)
     (i : Fin n) :
-    tsmResidual E F b x i = tsmStep E F b x i - x i :=
+    tsmResidual E F b x i = tsmStep E F b x i - x i := by
   rfl
 
 /-- For any weak regular splitting $\mathcal{A} = \mathcal{E} - \mathcal{F}$, nonnegative right-hand
@@ -454,7 +465,7 @@ theorem mulVec_mem_posOrthant_of_isUnit_of_nonneg {n : ℕ} {M : Matrix (Fin n) 
   refine lt_of_lt_of_le (mul_pos hj₀_pos (hb j₀)) ?_
   exact Finset.single_le_sum (fun j _ ↦ mul_nonneg (hM_nn i j) (hb j).le) (Finset.mem_univ j₀)
 
-/-- **Lemma `\ref{lemma0}` (1)**: For any weak regular splitting $\mathcal{A} = \mathcal{E} -
+/-- **Lemma 4.1 (1)**: For any weak regular splitting $\mathcal{A} = \mathcal{E} -
 \mathcal{F}$ and $\mathbf{b} \in \mathbb{R}_{++}^n$, $g_{\mathcal{E}}(\mathbf{x}) \in
 \mathbb{R}_{++}^n$ for every $\mathbf{x} \in \mathbb{R}_+^n$. -/
 theorem tsmStep_mem_posOrthant {m n : ℕ} {A E F : Hypermatrix (m + 2) (Fin n) ℝ}
@@ -485,7 +496,7 @@ private lemma prod_le_prod_of_nonneg {ι : Type*} (s : Finset ι) {f g : ι → 
       (Finset.prod_nonneg fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
       ((hf a (Finset.mem_insert_self a s)).trans (hfg a (Finset.mem_insert_self a s)))
 
-/-- **Lemma `\ref{lemma0}` (2)**: For any weak regular splitting $\mathcal{A} = \mathcal{E} -
+/-- **Lemma 4.1 (2)**: For any weak regular splitting $\mathcal{A} = \mathcal{E} -
 \mathcal{F}$ and $\mathbf{b} \in \mathbb{R}_{++}^n$, $g_{\mathcal{E}}$ is monotone increasing on
 $\mathbb{R}_+^n$: if $0 \le \mathbf{x} \le \mathbf{y}$ componentwise, then
 $g_{\mathcal{E}}(\mathbf{x}) \le g_{\mathcal{E}}(\mathbf{y})$ componentwise. -/

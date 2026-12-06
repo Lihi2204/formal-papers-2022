@@ -10,12 +10,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.InformationTheory.Entropy.Conditional
+import PaperLib.InformationTheory.Entropy.Conditional
 public import PaperLib.InformationTheory.Entropy.Shannon
 public import Papers.arxiv_2208_05704.Defs
 public import Papers.arxiv_2208_05704.GumbelMax
 public import Papers.arxiv_2208_05704.ImageLoss
 public import Papers.arxiv_2208_05704.VariationalBound
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 import PaperLib.InformationTheory.KullbackLeibler.ConditionalMutualInfo
 
@@ -26,8 +27,11 @@ This module provides concrete, non-degenerate instances verifying that the hypot
 Lemma 1 (`variational_lower_bound_lemma`), Theorem 1 (`vilb_theorem` and
 `vilb_bpsk_awgn_theorem`), Corollary 1 (`gaussian_refCrossEntropy_eq_mse`,
 `categorical_refCrossEntropy_eq_sum`, `image_vilb_population_bound`), the sharp empirical-limit
-repair (`image_vilb_empirical_limit_bound`, `mse_lln_limit_ne_mean_mse`), and Gumbel-max random
-coding (`map_gumbelMaxCodeword_eq_bpskEncoderPMF`) are jointly satisfiable:
+repair (`image_vilb_empirical_limit_bound`, `mse_lln_limit_ne_mean_mse`), Gumbel-max random
+coding (`map_gumbelMaxCodeword_eq_bpskEncoderPMF`), and vector-parameter Gumbel-Softmax
+gradient reparameterization (`gradient_integral_gumbelSoftmax_eq`,
+`gradient_integral_gumbelSoftmax_eq_integral_gradient`, `tendsto_integral_gumbelSoftmax_zero`)
+are jointly satisfiable:
 
 - Explicit evaluation of `bpskEncoderPMF` and `gumbelMaxCodeword` for a 2-bit BPSK encoder with
   unequal symbol probabilities `(1/4, 3/4)`.
@@ -43,6 +47,10 @@ coding (`map_gumbelMaxCodeword_eq_bpskEncoderPMF`) are jointly satisfiable:
 - Joint satisfiability of `image_vilb_population_bound` and `image_vilb_empirical_limit_bound` on
   a correlated logistic-Gaussian image model `(S, X)` on `Fin 2 x (Fin 2 -> R)` with BPSK
   encoder `bpskEncoderKernel`, together with an explicit witness for `mse_lln_limit_ne_mean_mse`.
+- Joint satisfiability of `hasGradientAt_integral_gumbelSoftmax`,
+  `gradient_integral_gumbelSoftmax_eq`, `gradient_integral_gumbelSoftmax_eq_integral_gradient`,
+  and `tendsto_integral_gumbelSoftmax_zero` for a 2D vector parameter
+  `theta : EuclideanSpace R (Fin 2)` and logistic BPSK encoder probabilities.
 
 ## Main declarations
 
@@ -64,10 +72,12 @@ coding (`map_gumbelMaxCodeword_eq_bpskEncoderPMF`) are jointly satisfiable:
   `image_vilb_population_bound` and `image_vilb_empirical_limit_bound`.
 - `Papers.arxiv_2208_05704.example_mse_lln_gap_witness`: concrete witness for
   `mse_lln_limit_ne_mean_mse` and `expected_sample_mse_eq` at `m = 2, sigma_1 = 2`.
+- `Papers.arxiv_2208_05704.example_gumbelSoftmax_gradient_nonvacuous`: joint non-vacuity witness
+  for vector-parameter Gumbel-Softmax gradient reparameterization on `EuclideanSpace R (Fin 2)`.
 
 ## Source correspondence
 
-- `conference_101719.tex` Section III-A, Section III-B (`\label{co1}`, `\label{mse}` Eq. (15)),
+- `conference_101719.tex` Section III-A, Section III-B (Corollary 1, Eq. (15)),
   and Section III-C.
 
 ## Formalization Notes
@@ -78,8 +88,8 @@ coding (`map_gumbelMaxCodeword_eq_bpskEncoderPMF`) are jointly satisfiable:
 
 public section
 
-open scoped ENNReal NNReal
-open MeasureTheory ProbabilityTheory InformationTheory
+open scoped ENNReal NNReal Topology
+open MeasureTheory ProbabilityTheory InformationTheory Filter
 
 namespace Papers.arxiv_2208_05704
 
@@ -671,6 +681,164 @@ theorem example_mse_lln_gap_witness :
   have hexp := expected_sample_mse_eq P_Zhat μ f_psi 2 κ_X (fun _ ↦ rfl) hint_int
   rw [show ((2 : ℕ) : ℝ) * (2 : ℝ) ^ 2 = 8 by norm_num] at hexp
   exact hexp
+
+private lemma gumbelSoftmax_logistic_eq (t g₁ g₂ : ℝ) :
+    gumbelSoftmaxBpsk 1 ((1 + Real.exp (-t))⁻¹) g₁ g₂ =
+      (Real.exp (t + g₁) - Real.exp g₂) / (Real.exp (t + g₁) + Real.exp g₂) := by
+  have hp0 : 0 < (1 + Real.exp (-t))⁻¹ := by positivity
+  have h1p0 : 0 < 1 - (1 + Real.exp (-t))⁻¹ := by
+    rw [sub_pos]
+    exact inv_lt_one_of_one_lt₀ (by linarith [Real.exp_pos (-t)])
+  have h1p_eq : 1 - (1 + Real.exp (-t))⁻¹ = Real.exp (-t) * (1 + Real.exp (-t))⁻¹ := by
+    have hden : 1 + Real.exp (-t) ≠ 0 := by positivity
+    field_simp [hden]
+    ring
+  rw [gumbelSoftmaxBpsk_def, div_one, div_one, Real.exp_add, Real.exp_add,
+    Real.exp_log hp0, Real.exp_log h1p0, h1p_eq]
+  have hfac : (1 + Real.exp (-t))⁻¹ * Real.exp (-t) ≠ 0 := by positivity
+  have hexp : Real.exp (-t) * Real.exp t = 1 := by
+    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+  rw [Real.exp_add]
+  symm
+  rw [← mul_div_mul_left _ _ hfac]
+  congr 1
+  · calc
+      (1 + Real.exp (-t))⁻¹ * Real.exp (-t) * (Real.exp t * Real.exp g₁ - Real.exp g₂)
+        = (1 + Real.exp (-t))⁻¹ * (Real.exp (-t) * Real.exp t) * Real.exp g₁ -
+            Real.exp (-t) * (1 + Real.exp (-t))⁻¹ * Real.exp g₂ := by ring
+      _ = (1 + Real.exp (-t))⁻¹ * Real.exp g₁ -
+            Real.exp (-t) * (1 + Real.exp (-t))⁻¹ * Real.exp g₂ := by rw [hexp, mul_one]
+  · calc
+      (1 + Real.exp (-t))⁻¹ * Real.exp (-t) * (Real.exp t * Real.exp g₁ + Real.exp g₂)
+        = (1 + Real.exp (-t))⁻¹ * (Real.exp (-t) * Real.exp t) * Real.exp g₁ +
+            Real.exp (-t) * (1 + Real.exp (-t))⁻¹ * Real.exp g₂ := by ring
+      _ = (1 + Real.exp (-t))⁻¹ * Real.exp g₁ +
+            Real.exp (-t) * (1 + Real.exp (-t))⁻¹ * Real.exp g₂ := by rw [hexp, mul_one]
+
+private lemma hasDerivAt_gumbelSoftmax_logistic (g₁ g₂ t : ℝ) :
+    HasDerivAt (fun x ↦ gumbelSoftmaxBpsk 1 ((1 + Real.exp (-x))⁻¹) g₁ g₂)
+      (2 * Real.exp (t + g₁) * Real.exp g₂ / (Real.exp (t + g₁) + Real.exp g₂) ^ 2) t := by
+  have hfun : (fun x ↦ gumbelSoftmaxBpsk 1 ((1 + Real.exp (-x))⁻¹) g₁ g₂) =
+      fun x ↦ (Real.exp (x + g₁) - Real.exp g₂) / (Real.exp (x + g₁) + Real.exp g₂) :=
+    funext fun x ↦ gumbelSoftmax_logistic_eq x g₁ g₂
+  rw [hfun]
+  have hexp : HasDerivAt (fun x ↦ Real.exp (x + g₁)) (Real.exp (t + g₁)) t := by
+    have ha : HasDerivAt (fun x : ℝ ↦ x + g₁) 1 t := (hasDerivAt_id t).add_const g₁
+    simpa using ha.exp
+  have hnum : HasDerivAt (fun x ↦ Real.exp (x + g₁) - Real.exp g₂) (Real.exp (t + g₁)) t :=
+    hexp.sub_const _
+  have hden : HasDerivAt (fun x ↦ Real.exp (x + g₁) + Real.exp g₂) (Real.exp (t + g₁)) t :=
+    hexp.add_const _
+  have hne : Real.exp (t + g₁) + Real.exp g₂ ≠ 0 := by positivity
+  convert hnum.div hden hne using 1
+  ring
+
+private lemma abs_logistic_gumbelSoftmax_deriv_le (t g₁ g₂ : ℝ) :
+    |2 * Real.exp (t + g₁) * Real.exp g₂ / (Real.exp (t + g₁) + Real.exp g₂) ^ 2| ≤ 1 / 2 := by
+  have hpos : 0 < 2 * Real.exp (t + g₁) * Real.exp g₂ / (Real.exp (t + g₁) + Real.exp g₂) ^ 2 := by
+    positivity
+  rw [abs_of_pos hpos, div_le_iff₀ (by positivity)]
+  nlinarith [sq_nonneg (Real.exp (t + g₁) - Real.exp g₂)]
+
+/-- Joint non-vacuity witness for the vector-parameter Gumbel-Softmax gradient
+reparameterization theorems (`hasGradientAt_integral_gumbelSoftmax`,
+`gradient_integral_gumbelSoftmax_eq`, `gradient_integral_gumbelSoftmax_eq_integral_gradient`, and
+`tendsto_integral_gumbelSoftmax_zero`) on `Theta = EuclideanSpace R (Fin 2)` with logistic
+BPSK encoder probabilities `p(theta)_i = (1 + exp(-theta_i))⁻¹` and linear readout
+`h(z) = z_0 + z_1`. -/
+theorem example_gumbelSoftmax_gradient_nonvacuous :
+    let p : EuclideanSpace ℝ (Fin 2) → Fin 2 → ℝ :=
+      fun θ i ↦ (1 + Real.exp (-θ i))⁻¹
+    let h : (Fin 2 → ℝ) → ℝ := fun z ↦ z 0 + z 1
+    let F' : EuclideanSpace ℝ (Fin 2) → (Fin 2 → ℝ × ℝ) → EuclideanSpace ℝ (Fin 2) :=
+      fun θ g ↦
+        (2 * Real.exp (θ 0 + (g 0).1) * Real.exp (g 0).2 /
+            (Real.exp (θ 0 + (g 0).1) + Real.exp (g 0).2) ^ 2) •
+          EuclideanSpace.single 0 (1 : ℝ) +
+          (2 * Real.exp (θ 1 + (g 1).1) * Real.exp (g 1).2 /
+            (Real.exp (θ 1 + (g 1).1) + Real.exp (g 1).2) ^ 2) •
+          EuclideanSpace.single 1 (1 : ℝ)
+    (gradient (fun θ : EuclideanSpace ℝ (Fin 2) ↦
+        ∫ g, h (gumbelSoftmaxCodeword 1 (p θ) g) ∂gumbelPairPiMeasure 2) 0 =
+      ∫ g, F' 0 g ∂gumbelPairPiMeasure 2) ∧
+    (gradient (fun θ : EuclideanSpace ℝ (Fin 2) ↦
+        ∫ g, h (gumbelSoftmaxCodeword 1 (p θ) g) ∂gumbelPairPiMeasure 2) 0 =
+      ∫ g, gradient (fun t ↦ h (gumbelSoftmaxCodeword 1 (p t) g)) 0 ∂gumbelPairPiMeasure 2) ∧
+    Tendsto (fun τ ↦ ∫ g, h (gumbelSoftmaxCodeword τ (p 0) g) ∂gumbelPairPiMeasure 2)
+      (𝓝[>] (0 : ℝ))
+      (𝓝 (∫ g, h (gumbelMaxBpskVec (p 0) g) ∂gumbelPairPiMeasure 2)) := by
+  intro p h F'
+  have hh : Continuous h := (continuous_apply 0).add (continuous_apply 1)
+  have hF'_meas : AEStronglyMeasurable (F' 0) (gumbelPairPiMeasure 2) := by
+    have hcoord : ∀ i : Fin 2, Measurable (fun g : Fin 2 → ℝ × ℝ ↦
+        (2 * Real.exp (((0 : EuclideanSpace ℝ (Fin 2)) i) + (g i).1) * Real.exp (g i).2 /
+          (Real.exp (((0 : EuclideanSpace ℝ (Fin 2)) i) + (g i).1) + Real.exp (g i).2) ^ 2) •
+          EuclideanSpace.single i (1 : ℝ)) := fun i ↦ by
+      have hg1 : Measurable (fun g : Fin 2 → ℝ × ℝ ↦ (g i).1) :=
+        measurable_fst.comp (measurable_pi_apply i)
+      have hg2 : Measurable (fun g : Fin 2 → ℝ × ℝ ↦ (g i).2) :=
+        measurable_snd.comp (measurable_pi_apply i)
+      have hsc : Measurable (fun g : Fin 2 → ℝ × ℝ ↦
+          2 * Real.exp (((0 : EuclideanSpace ℝ (Fin 2)) i) + (g i).1) * Real.exp (g i).2 /
+            (Real.exp (((0 : EuclideanSpace ℝ (Fin 2)) i) + (g i).1) + Real.exp (g i).2) ^ 2) :=
+        (((measurable_const.add hg1).exp.const_mul 2).mul hg2.exp).div
+          (((measurable_const.add hg1).exp.add hg2.exp).pow_const 2)
+      exact hsc.smul_const _
+    exact ((hcoord 0).add (hcoord 1)).aestronglyMeasurable
+  have h_bound : ∀ᵐ g ∂gumbelPairPiMeasure 2, ∀ θ ∈ (Set.univ : Set (EuclideanSpace ℝ (Fin 2))),
+      ‖F' θ g‖ ≤ (1 : ℝ) := by
+    refine Filter.Eventually.of_forall fun g θ _ ↦ ?_
+    have hle : ∀ i : Fin 2,
+        ‖(2 * Real.exp (θ i + (g i).1) * Real.exp (g i).2 /
+            (Real.exp (θ i + (g i).1) + Real.exp (g i).2) ^ 2) •
+            EuclideanSpace.single i (1 : ℝ)‖ ≤ 1 / 2 := fun i ↦ by
+      rw [norm_smul, Real.norm_eq_abs, PiLp.norm_single, norm_one, mul_one]
+      exact abs_logistic_gumbelSoftmax_deriv_le (θ i) (g i).1 (g i).2
+    calc
+      ‖F' θ g‖ ≤
+          ‖(2 * Real.exp (θ 0 + (g 0).1) * Real.exp (g 0).2 /
+              (Real.exp (θ 0 + (g 0).1) + Real.exp (g 0).2) ^ 2) •
+            EuclideanSpace.single 0 (1 : ℝ)‖ +
+          ‖(2 * Real.exp (θ 1 + (g 1).1) * Real.exp (g 1).2 /
+              (Real.exp (θ 1 + (g 1).1) + Real.exp (g 1).2) ^ 2) •
+            EuclideanSpace.single 1 (1 : ℝ)‖ := norm_add_le _ _
+      _ ≤ 1 / 2 + 1 / 2 := add_le_add (hle 0) (hle 1)
+      _ = 1 := by norm_num
+  have h_diff : ∀ᵐ g ∂gumbelPairPiMeasure 2, ∀ θ ∈ (Set.univ : Set (EuclideanSpace ℝ (Fin 2))),
+      HasGradientAt (fun t ↦ h (gumbelSoftmaxCodeword 1 (p t) g)) (F' θ g) θ := by
+    refine Filter.Eventually.of_forall fun g θ _ ↦ ?_
+    have hcomp : ∀ i : Fin 2,
+        HasFDerivAt (fun t : EuclideanSpace ℝ (Fin 2) ↦
+            gumbelSoftmaxBpsk 1 (p t i) (g i).1 (g i).2)
+          ((2 * Real.exp (θ i + (g i).1) * Real.exp (g i).2 /
+              (Real.exp (θ i + (g i).1) + Real.exp (g i).2) ^ 2) •
+            (EuclideanSpace.proj i : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ)) θ := fun i ↦ by
+      have hd := hasDerivAt_gumbelSoftmax_logistic (g i).1 (g i).2 (θ i)
+      exact hd.comp_hasFDerivAt θ (@EuclideanSpace.proj (Fin 2) ℝ _ i).hasFDerivAt
+    have hsum : HasFDerivAt (fun t : EuclideanSpace ℝ (Fin 2) ↦
+          h (gumbelSoftmaxCodeword 1 (p t) g))
+        ((2 * Real.exp (θ 0 + (g 0).1) * Real.exp (g 0).2 /
+            (Real.exp (θ 0 + (g 0).1) + Real.exp (g 0).2) ^ 2) •
+          (@EuclideanSpace.proj (Fin 2) ℝ _ 0) +
+          (2 * Real.exp (θ 1 + (g 1).1) * Real.exp (g 1).2 /
+            (Real.exp (θ 1 + (g 1).1) + Real.exp (g 1).2) ^ 2) •
+          (@EuclideanSpace.proj (Fin 2) ℝ _ 1)) θ := by
+      simpa only [h, gumbelSoftmaxCodeword_apply] using (hcomp 0).fun_add (hcomp 1)
+    rw [hasGradientAt_iff_hasFDerivAt]
+    convert hsum using 1
+    ext v
+    simp only [F', map_add, map_smul, InnerProductSpace.toDual_apply_apply,
+      EuclideanSpace.inner_single_left, FunLike.coe_add, Pi.add_apply,
+      FunLike.coe_smul, Pi.smul_apply, EuclideanSpace.coe_proj, smul_eq_mul,
+      conj_trivial, one_mul]
+  refine ⟨?_, ?_, ?_⟩
+  · exact gradient_integral_gumbelSoftmax_eq Filter.univ_mem hh hF'_meas h_bound
+      (integrable_const (1 : ℝ)) h_diff
+  · exact gradient_integral_gumbelSoftmax_eq_integral_gradient Filter.univ_mem hh hF'_meas h_bound
+      (integrable_const (1 : ℝ)) h_diff
+  · refine tendsto_integral_gumbelSoftmax_zero (fun i ↦ ?_) (fun i ↦ ?_) hh
+    · positivity
+    · exact inv_lt_one_of_one_lt₀ (by linarith [Real.exp_pos (-(0 : EuclideanSpace ℝ (Fin 2)) i)])
 
 end ConcreteExamples
 

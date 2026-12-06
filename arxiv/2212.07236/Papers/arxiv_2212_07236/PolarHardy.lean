@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Ruzhansky, Anjali Shriwastawa,
    Bankteshwar Tiwari, "Hardy inequalities on metric measure spaces, IV: The case $p=1$",
-   arXiv:2212.07236, https://arxiv.org/abs/2212.07236, DOI:
+   arXiv:2212.07236 (v1), https://arxiv.org/abs/2212.07236, DOI:
    https://doi.org/10.1515/forum-2023-0319. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -53,8 +53,7 @@ private lemma lintegral_Ioi_rpow_neg_eq {p t : ℝ} (hp : 1 < p) (ht : 0 < t) :
   rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, integral_Ioi_rpow_of_lt (by linarith) ht]
   congr 1
   have hneg : -p + 1 = -(p - 1) := by ring
-  rw [hneg, div_neg, neg_div, neg_neg]
-  congr 1; ring
+  rw [hneg, div_neg, neg_div, neg_neg, show -(p - 1) = 1 - p by ring]
 
 private lemma classical_hardy_bradleyConst_le {p b : ℝ} (hp : 1 < p) :
     hardyBradleyConst p p ((Ioi b).indicator fun t ↦ ENNReal.ofReal (t ^ (-p)))
@@ -97,8 +96,8 @@ private lemma classical_hardy_bradleyConst_le {p b : ℝ} (hp : 1 < p) :
         rw [← Real.rpow_add ht, show (1 - p) / p + (p - 1) / p = 0 by ring, Real.rpow_zero,
           one_mul]
 
-/-- **Classical $L^p$ Hardy inequality on $(b, \infty)$** (`eq1.1`, `ℝ≥0∞` form): for $p > 1$,
-$b > 0$, and measurable $f : \mathbb{R} \to [0, \infty]$,
+/-- **Classical $L^p$ Hardy inequality on $(b, \infty)$** (Eq. (1.1), `main.tex:111-114`, `ℝ≥0∞`
+form): for $p > 1$, $b > 0$, and measurable $f : \mathbb{R} \to [0, \infty]$,
 $$\int_b^\infty \left(\frac{\int_b^x f(t)\,dt}{x}\right)^p dx \le
   \left(\frac{p}{p-1}\right)^p \int_b^\infty f(x)^p\,dx.$$ -/
 theorem classical_hardy_lintegral {p b : ℝ} (hp : 1 < p) (hb : 0 < b)
@@ -203,9 +202,9 @@ private lemma integrableOn_Ioo_of_integrableOn_Ioi_rpow {p b x : ℝ} (hp : 1 < 
         _ ≤ f t ^ p := Real.rpow_le_rpow_of_exponent_le hgt1 hp.le
     linarith
 
-/-- **Classical $L^p$ Hardy inequality on $(b, \infty)$** (`eq1.1`, real Bochner form): for
-$p > 1$, $b > 0$, and measurable $f : \mathbb{R} \to \mathbb{R}$ with $f \ge 0$ a.e. on
-$(b, \infty)$ and $f^p \in L^1(b, \infty)$,
+/-- **Classical $L^p$ Hardy inequality on $(b, \infty)$** (Eq. (1.1), `main.tex:111-114`, real
+Bochner form): for $p > 1$, $b > 0$, and measurable $f : \mathbb{R} \to \mathbb{R}$ with $f \ge 0$
+a.e. on $(b, \infty)$ and $f^p \in L^1(b, \infty)$,
 $$\int_b^\infty \left(\frac{\int_b^x f(t)\,dt}{x}\right)^p dx \le
   \left(\frac{p}{p-1}\right)^p \int_b^\infty f(x)^p\,dx.$$ -/
 theorem classical_hardy_integral {p b : ℝ} (hp : 1 < p) (hb : 0 < b)
@@ -306,16 +305,16 @@ section Section1Polar
 
 variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X] {μ : Measure X} {a : X}
 
-/-- **Polar decomposition on metric measure spaces** (`EQ:polarintro` / `polarform`): for any
-metric measure space `(X, d, μ)` equipped with a polar decomposition `P : PolarDecomposition μ a`
-at `a : X` and any measurable `f : X → ℝ≥0∞`,
+/-- **Polar decomposition on metric measure spaces** (Eqs. (1.2), (2.1),
+`main.tex:118-120, 172-174`): for any metric measure space `(X, d, μ)` equipped with a polar
+decomposition `P : PolarDecomposition μ a` at `a : X` and any measurable `f : X → ℝ≥0∞`,
 $$\int_{\mathbb{X}} f(x)\,d\mu(x) =
   \int_0^\infty \int_{\Sigma_r} f(y)\,\lambda(r, y)\,d\omega_r(y)\,dr.$$ -/
 theorem polar_lintegral_formula (P : PolarDecomposition μ a) {f : X → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ x, f x ∂μ = ∫⁻ r in Ioi (0 : ℝ), ∫⁻ y, f y * P.jacobian r y ∂P.sphereMeasure r :=
   P.lintegral_eq_polar hf
 
-/-- **Theorem 1.1** (`\label{IntHar1,EQ:Hardy1}`, citing Ruzhansky–Verma `[RV]`, `ℝ≥0∞` form):
+/-- **Theorem 1.1** (Eq. (1.3), `main.tex:122-139`, citing Ruzhansky–Verma `[RV]`, `ℝ≥0∞` form):
 for $1 < p \le q < \infty$ on a metric measure space `(X, d, μ)` with a polar decomposition `P` at
 `a`, and a.e. measurable weights `u, v : X → ℝ≥0∞`, the two-weight $L^p \to L^q$ radial Hardy
 inequality holds for all a.e. measurable `f : X → ℝ≥0∞` if and only if
@@ -338,7 +337,7 @@ theorem theorem1_1_lintegral_iff (P : PolarDecomposition μ a) {p q : ℝ} (hp :
   rw [iSup_radialHardyBradley_eq P hp hq0 hu v]
   exact exists_radialHardyOp_bound_iff_of_one_lt P hp hpq hu hv
 
-/-- **Theorem 1.1** (`\label{IntHar1,EQ:Hardy1}`, complex-valued `f : X → ℂ` form):
+/-- **Theorem 1.1** (Eq. (1.3), `main.tex:122-139`, complex-valued `f : X → ℂ` form):
 for $1 < p \le q < \infty$ on a metric measure space `(X, d, μ)` with a polar decomposition `P` at
 `a`, and a.e. measurable weights `u, v : X → ℝ≥0∞`, the two-weight $L^p \to L^q$ radial Hardy
 inequality holds for all measurable `f : X → ℂ` if and only if
@@ -346,7 +345,7 @@ $$\sup_{x \ne a} U(x)^{1/q} V(x)^{1/p'} < \infty.$$ -/
 theorem theorem1_1_complex_iff (P : PolarDecomposition μ a) {p q : ℝ} (hp : 1 < p) (hpq : p ≤ q)
     {u v : X → ℝ≥0∞} (hu : AEMeasurable u μ) (hv : AEMeasurable v μ) :
     (∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : X → ℂ, Measurable f →
-      (∫⁻ x, ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ₑ ^ q * u x ∂μ) ^ (1 / q) ≤
+      (∫⁻ x, (∫⁻ z in Metric.closedBall a (dist x a), ‖f z‖ₑ ∂μ) ^ q * u x ∂μ) ^ (1 / q) ≤
         C * (∫⁻ x, ‖f x‖ₑ ^ p * v x ∂μ) ^ (1 / p)) ↔
       (⨆ x : {x : X // 0 < dist x a},
         (∫⁻ y in (Metric.closedBall a (dist x.1 a))ᶜ, u y ∂μ) ^ (1 / q) *
@@ -359,11 +358,20 @@ theorem theorem1_1_complex_iff (P : PolarDecomposition μ a) {p q : ℝ} (hp : 1
     ext y; exact not_le (a := dist y a) (b := r)
   simp_rw [hcompl, hball]
   rw [iSup_radialHardyBradley_eq P hp hq0 hu v]
-  exact exists_complex_radialHardy_bound_iff_of_one_lt P hp hpq hu hv
+  constructor
+  · rintro ⟨C, hC, hbound⟩
+    rw [← exists_complex_radialHardy_bound_iff_of_one_lt P hp hpq hu hv]
+    refine ⟨C, hC, fun f hf ↦ le_trans ?_ (hbound f hf)⟩
+    gcongr with x
+    exact eNorm_integral_le_lintegral_eNorm _
+  · intro hB
+    obtain ⟨C, hC, hbound⟩ := (exists_radialHardyOp_bound_iff_of_one_lt P hp hpq hu hv).mpr hB
+    refine ⟨C, hC, fun f hf ↦ ?_⟩
+    simpa only [radialHardyOp_def] using hbound (fun z ↦ ‖f z‖ₑ) hf.eNorm.aemeasurable
 
-/-- **Theorem 1.2** (`\label{Th1intr}`, introduction announcement of the $p = 1$ theorem):
-for $1 \le q < \infty$ on a metric measure space `(X, d, μ)` with polar decomposition `P` at `a`,
-and a.e. measurable weights `u, v : X → ℝ≥0∞` with `v < ⊤` a.e., the $p = 1$ radial Hardy
+/-- **Theorem 1.2** (Eqs. (1.5)–(1.6), `main.tex:144-154`, introduction announcement of the $p = 1$
+theorem): for $1 \le q < \infty$ on a metric measure space `(X, d, μ)` with polar decomposition `P`
+at `a`, and a.e. measurable weights `u, v : X → ℝ≥0∞` with `v < ⊤` a.e., the $p = 1$ radial Hardy
 inequality holds for all measurable `f : X → ℂ` if and only if
 $$A := \sup_{R > 0} \left(\int_{\mathbb{X} \setminus \mathbb{B}(a, R)} u(y)\,dy\right)^{1/q}
   \left(\mathrm{ess\,sup}_{y \in \mathbb{B}(a, R)} v^{-1}(y)\right) < \infty.$$ -/
@@ -371,13 +379,22 @@ theorem theorem1_2_announcement (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 
     {u v : X → ℝ≥0∞} (hu : AEMeasurable u μ) (hv : AEMeasurable v μ)
     (hv_lt : ∀ᵐ x ∂μ, v x < ⊤) :
     (∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : X → ℂ, Measurable f →
-      (∫⁻ x, ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ₑ ^ q * u x ∂μ) ^ (1 / q) ≤
+      (∫⁻ x, (∫⁻ z in Metric.closedBall a (dist x a), ‖f z‖ₑ ∂μ) ^ q * u x ∂μ) ^ (1 / q) ≤
         C * ∫⁻ x, ‖f x‖ₑ * v x ∂μ) ↔
       radialHardyEndpointConst μ (fun x ↦ dist x a) q u v < ⊤ := by
   have hball (r : ℝ) : Metric.closedBall a r = {z : X | dist z a ≤ r} := by
     ext z; simp [Metric.mem_closedBall]
   simp_rw [hball]
-  exact exists_complex_radialHardy_bound_iff P hq hu hv hv_lt
+  constructor
+  · rintro ⟨C, hC, hbound⟩
+    rw [← exists_complex_radialHardy_bound_iff P hq hu hv hv_lt]
+    refine ⟨C, hC, fun f hf ↦ le_trans ?_ (hbound f hf)⟩
+    gcongr with x
+    exact eNorm_integral_le_lintegral_eNorm _
+  · intro hA
+    obtain ⟨C, hC, hbound⟩ := (exists_radialHardyOp_bound_iff P hq hu hv hv_lt).mpr hA
+    refine ⟨C, hC, fun f hf ↦ ?_⟩
+    simpa only [radialHardyOp_def] using hbound (fun z ↦ ‖f z‖ₑ) hf.eNorm.aemeasurable
 
 end Section1Polar
 
@@ -411,7 +428,7 @@ theorem homogeneous_group_polar_example {G : Type*} [Group G] [TopologicalSpace 
         HomogeneousGroup.quasiSphereMeasure hN Set.univ :=
   quasiNormPolarDecomposition_radialWeight hN r
 
-/-- **Section 2(iii) — Hyperbolic space $\mathbb{H}^n$ ($n = m + 1 \ge 2$):** `HypSpace m` is a
+/-- **Section 2(iii) — Hyperbolic space $\mathbb{H}^n$ ($n = m + 1 \ge 1$):** `HypSpace m` is a
 Cartan–Hadamard manifold of constant sectional curvature $-1$ and possesses a polar decomposition
 at every point $a \in \mathbb{H}^n$ with radial weight $(\sinh r)^{n-1} |\mathbb{S}^{n-1}|$. -/
 theorem hyperbolic_space_polar_example (m : ℕ) :
@@ -465,10 +482,42 @@ section Section3_1
 
 variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X] {μ : Measure X} {a : X}
 
-/-- **Theorem 3.1** (`\label{Th1,eq1,eq2}`, `ℝ≥0∞` characterization): for $1 \le q < \infty$ on a
-metric measure space `(X, d, μ)` with polar decomposition `P` at `a`, and a.e. measurable weights
-`u, v : X → ℝ≥0∞` with `v < ⊤` a.e., the $p = 1$ radial Hardy inequality holds for all a.e.
-measurable `f : X → ℝ≥0∞` if and only if
+omit [PseudoMetricSpace X] in
+private lemma aemeasurable_setLIntegral_rel [SigmaFinite μ]
+    {R : X → X → Prop} (hRm : MeasurableSet {p : X × X | R p.1 p.2})
+    {g : X → ℝ≥0∞} (hg : AEMeasurable g μ) :
+    AEMeasurable (fun x ↦ ∫⁻ z in {z : X | R x z}, g z ∂μ) μ := by
+  let g₀ := hg.mk g
+  have hmeas_prod : Measurable (fun p : X × X ↦
+      ({p : X × X | R p.1 p.2}.indicator (fun q ↦ g₀ q.2) p)) :=
+    (hg.measurable_mk.comp measurable_snd).indicator hRm
+  have hmeas_int : Measurable (fun x ↦ ∫⁻ z,
+      ({p : X × X | R p.1 p.2}.indicator (fun q ↦ g₀ q.2) (x, z)) ∂μ) :=
+    hmeas_prod.lintegral_prod_right'
+  have heq : (fun x ↦ ∫⁻ z in {z : X | R x z}, g z ∂μ) =
+      fun x ↦ ∫⁻ z, ({p : X × X | R p.1 p.2}.indicator (fun q ↦ g₀ q.2) (x, z)) ∂μ := by
+    ext x
+    rw [lintegral_congr_ae (ae_restrict_of_ae hg.ae_eq_mk)]
+    have hx_meas : MeasurableSet {z : X | R x z} :=
+      hRm.preimage (measurable_const.prodMk measurable_id)
+    rw [← lintegral_indicator hx_meas]
+    refine lintegral_congr fun z ↦ ?_
+    by_cases hxz : R x z
+    · rw [Set.indicator_of_mem hxz, Set.indicator_of_mem (a := (x, z)) hxz]
+    · rw [Set.indicator_of_notMem hxz, Set.indicator_of_notMem (a := (x, z)) hxz]
+  rw [heq]
+  exact hmeas_int.aemeasurable
+
+omit [PseudoMetricSpace X] in
+private lemma setIntegral_norm_eq_lintegral_eNorm_toReal {f : X → ℂ} (hf : AEMeasurable f μ)
+    {S : Set X} :
+    ∫ z in S, ‖f z‖ ∂μ = (∫⁻ z in S, ‖f z‖ₑ ∂μ).toReal :=
+  integral_norm_eq_lintegral_eNorm (hf.mono_measure Measure.restrict_le_self).aestronglyMeasurable
+
+/-- **Theorem 3.1** (Eqs. (3.1)–(3.2), `main.tex:258-269`, `ℝ≥0∞` characterization):
+for $1 \le q < \infty$ on a metric measure space `(X, d, μ)` with polar decomposition `P` at `a`,
+and a.e. measurable weights `u, v : X → ℝ≥0∞` with `v < ⊤` a.e., the $p = 1$ radial Hardy
+inequality holds for all a.e. measurable `f : X → ℝ≥0∞` if and only if
 $$A := \sup_{R > 0} \left(\int_{\mathbb{X} \setminus \mathbb{B}(a, R)} u(y)\,dy\right)^{1/q}
   \left(\mathrm{ess\,sup}_{y \in \mathbb{B}(a, R)} v^{-1}(y)\right) < \infty.$$ -/
 theorem theorem3_1_lintegral_iff (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 ≤ q)
@@ -483,7 +532,7 @@ theorem theorem3_1_lintegral_iff (P : PolarDecomposition μ a) {q : ℝ} (hq : 1
   simp_rw [hball]
   exact exists_radialHardyOp_bound_iff P hq hu hv hv_lt
 
-/-- **Theorem 3.1** (`\label{Th1,eq1,eq2}`, complex `f : X → ℂ` characterization):
+/-- **Theorem 3.1** (Eqs. (3.1)–(3.2), `main.tex:258-269`, complex `f : X → ℂ` characterization):
 for $1 \le q < \infty$ and a.e. measurable weights `u, v` with `v < ⊤` a.e., the complex $p = 1$
 radial Hardy inequality holds for all measurable `f : X → ℂ` if and only if
 `radialHardyEndpointConst μ (fun x ↦ dist x a) q u v < ⊤`. -/
@@ -491,7 +540,7 @@ theorem theorem3_1_complex_iff (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 �
     {u v : X → ℝ≥0∞} (hu : AEMeasurable u μ) (hv : AEMeasurable v μ)
     (hv_lt : ∀ᵐ x ∂μ, v x < ⊤) :
     (∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : X → ℂ, Measurable f →
-      (∫⁻ x, ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ₑ ^ q * u x ∂μ) ^ (1 / q) ≤
+      (∫⁻ x, (∫⁻ z in Metric.closedBall a (dist x a), ‖f z‖ₑ ∂μ) ^ q * u x ∂μ) ^ (1 / q) ≤
         C * ∫⁻ x, ‖f x‖ₑ * v x ∂μ) ↔
       radialHardyEndpointConst μ (fun x ↦ dist x a) q u v < ⊤ :=
   theorem1_2_announcement P hq hu hv hv_lt
@@ -511,24 +560,29 @@ theorem theorem3_1_bestConstant (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 
   exact isLeast_radialHardyEndpointConst P hq hu hv hv_pos hv_lt
 
 /-- **Theorem 3.1, sharp best constant** (complex `f : X → ℂ` form): when `0 < v < ⊤` a.e., the
-sharp best constant $C$ in \eqref{eq1} is $C = A$ (`IsLeast`). -/
+sharp best constant $C$ in Eq. (3.1) is $C = A$ (`IsLeast`). -/
 theorem theorem3_1_bestConstant_complex (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 ≤ q)
     {u v : X → ℝ≥0∞} (hu : AEMeasurable u μ) (hv : AEMeasurable v μ)
     (hv_pos : ∀ᵐ x ∂μ, 0 < v x) (hv_lt : ∀ᵐ x ∂μ, v x < ⊤) :
     IsLeast {C : ℝ≥0∞ | ∀ f : X → ℂ, Measurable f →
-      (∫⁻ x, ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ₑ ^ q * u x ∂μ) ^ (1 / q) ≤
+      (∫⁻ x, (∫⁻ z in Metric.closedBall a (dist x a), ‖f z‖ₑ ∂μ) ^ q * u x ∂μ) ^ (1 / q) ≤
         C * ∫⁻ x, ‖f x‖ₑ * v x ∂μ}
       (radialHardyEndpointConst μ (fun x ↦ dist x a) q u v) := by
   have hball (r : ℝ) : Metric.closedBall a r = {z : X | dist z a ≤ r} := by
     ext z; simp [Metric.mem_closedBall]
-  simp_rw [hball]
-  exact isLeast_radialHardyEndpointConst_complex P hq hu hv hv_pos hv_lt
+  have hleast_lin := isLeast_radialHardyEndpointConst P hq hu hv hv_pos hv_lt
+  have hleast_out := isLeast_radialHardyEndpointConst_complex P hq hu hv hv_pos hv_lt
+  refine ⟨fun f hf ↦ ?_, fun C hC ↦ hleast_out.2 fun f hf ↦ le_trans ?_ (hC f hf)⟩
+  · simpa only [radialHardyOp_def, ← hball] using hleast_lin.1 (fun z ↦ ‖f z‖ₑ) hf.eNorm
+  · gcongr with x
+    rw [← hball (dist x a)]
+    exact eNorm_integral_le_lintegral_eNorm _
 
 /-- **Theorem 3.1, Bochner `∫` form** for complex-valued functions `f : X → ℂ` and nonnegative
 real weights `u, v : X → ℝ`: when $A < \infty$ and
 $\int_{\mathbb{X}} \|f(x)\| v(x)\,d\mu < \infty$,
 $$\left(\int_{\mathbb{X}}
-  \left\|\int_{\mathbb{B}(a, |x|_a)} f(z)\,dz\right\|^q u(x)\,dx\right)^{1/q}
+  \left(\int_{\mathbb{B}(a, |x|_a)} \|f(z)\|\,dz\right)^q u(x)\,dx\right)^{1/q}
   \le A \int_{\mathbb{X}} \|f(x)\| v(x)\,dx.$$ -/
 theorem theorem3_1_bochner (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 ≤ q)
     {u v : X → ℝ} (hu : AEMeasurable u μ) (hu0 : ∀ᵐ x ∂μ, 0 ≤ u x)
@@ -536,15 +590,14 @@ theorem theorem3_1_bochner (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 ≤ q
     (hA : radialHardyEndpointConst μ (fun x ↦ dist x a) q
       (fun x ↦ ENNReal.ofReal (u x)) (fun x ↦ ENNReal.ofReal (v x)) < ⊤)
     {f : X → ℂ} (hf : AEMeasurable f μ)
-    (hfv : Integrable (fun x ↦ ‖f x‖ * v x) μ)
-    (hmeas_H : AEMeasurable
-      (fun x ↦ ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ ^ q * u x) μ) :
-    Integrable (fun x ↦ ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ ^ q * u x) μ ∧
-      (∫ x, ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ ^ q * u x ∂μ) ^ (1 / q) ≤
+    (hfv : Integrable (fun x ↦ ‖f x‖ * v x) μ) :
+    Integrable (fun x ↦ (∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ) ^ q * u x) μ ∧
+      (∫ x, (∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ) ^ q * u x ∂μ) ^ (1 / q) ≤
         (radialHardyEndpointConst μ (fun x ↦ dist x a) q
           (fun x ↦ ENNReal.ofReal (u x)) (fun x ↦ ENNReal.ofReal (v x))).toReal *
           ∫ x, ‖f x‖ * v x ∂μ := by
   have hq0 : 0 < q := zero_lt_one.trans_le hq
+  have : SigmaFinite μ := P.sigmaFinite
   set A := radialHardyEndpointConst μ (fun x ↦ dist x a) q
     (fun x ↦ ENNReal.ofReal (u x)) (fun x ↦ ENNReal.ofReal (v x))
   have hfv_enn : ∫⁻ x, ‖f x‖ₑ * ENNReal.ofReal (v x) ∂μ =
@@ -557,40 +610,60 @@ theorem theorem3_1_bochner (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 ≤ q
     (by rw [hfv_enn]; exact ENNReal.ofReal_lt_top)
   have hball (x : X) : Metric.closedBall a (dist x a) = {z : X | dist z a ≤ dist x a} := by
     ext z; simp [Metric.mem_closedBall]
-  have hbound : (∫⁻ x, ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ₑ ^ q *
+  have hinner_nn (x : X) : 0 ≤ ∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ :=
+    integral_nonneg fun _ ↦ norm_nonneg _
+  have hinner_le (x : X) :
+      ENNReal.ofReal (∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ) ≤
+        radialHardyOp μ (fun y ↦ dist y a) (fun z ↦ ‖f z‖ₑ) x := by
+    rw [setIntegral_norm_eq_lintegral_eNorm_toReal hf, hball x, radialHardyOp_def]
+    exact ENNReal.ofReal_toReal_le
+  have hbound : (∫⁻ x, ENNReal.ofReal (∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ) ^ q *
       ENNReal.ofReal (u x) ∂μ) ^ (1 / q) ≤ A * ENNReal.ofReal (∫ x, ‖f x‖ * v x ∂μ) := by
     rw [← hfv_enn]
     refine le_trans ?_ hmain
     gcongr with x
-    rw [hball x, radialHardyOp_def]
-    exact eNorm_integral_le_lintegral_eNorm _
+    exact hinner_le x
+  have hmeas_H : AEMeasurable
+      (fun x ↦ (∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ) ^ q * u x) μ := by
+    have hRm : MeasurableSet {p : X × X | dist p.2 a ≤ dist p.1 a} :=
+      measurableSet_le (P.measurable_radius.comp measurable_snd)
+        (P.measurable_radius.comp measurable_fst)
+    have hm_int : AEMeasurable
+        (fun x ↦ ∫⁻ z in {z : X | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) μ :=
+      aemeasurable_setLIntegral_rel hRm hf.eNorm
+    have hfun_eq (x : X) : ∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ =
+        (∫⁻ z in {z : X | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ).toReal := by
+      rw [setIntegral_norm_eq_lintegral_eNorm_toReal hf, hball x]
+    simp_rw [hfun_eq]
+    exact ((hm_int.ennreal_toReal.pow_const q).mul hu)
   have hint : Integrable
-      (fun x ↦ ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ ^ q * u x) μ := by
+      (fun x ↦ (∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ) ^ q * u x) μ := by
     refine ⟨hmeas_H.aestronglyMeasurable, ?_⟩
     rw [HasFiniteIntegral,
-      show ∫⁻ x, ‖‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ ^ q * u x‖ₑ ∂μ =
-        ∫⁻ x, ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ₑ ^ q * ENNReal.ofReal (u x) ∂μ from
+      show ∫⁻ x, ‖(∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ) ^ q * u x‖ₑ ∂μ =
+        ∫⁻ x, ENNReal.ofReal (∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ) ^ q *
+          ENNReal.ofReal (u x) ∂μ from
       lintegral_congr_ae (hu0.mono fun x hx ↦ by
         dsimp only
-        rw [Real.eNorm_eq_ofReal (mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) hx),
-          ENNReal.ofReal_mul (Real.rpow_nonneg (norm_nonneg _) _),
-          ← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hq0.le])]
+        rw [Real.eNorm_eq_ofReal (mul_nonneg (Real.rpow_nonneg (hinner_nn x) _) hx),
+          ENNReal.ofReal_mul (Real.rpow_nonneg (hinner_nn x) _),
+          ENNReal.ofReal_rpow_of_nonneg (hinner_nn x) hq0.le])]
     exact lt_top_iff_ne_top.mpr <| (ENNReal.rpow_eq_top_iff_of_pos (one_div_pos.mpr hq0)).not.mp
       (hbound.trans_lt (ENNReal.mul_lt_top hA ENNReal.ofReal_lt_top)).ne
   refine ⟨hint, ?_⟩
-  have hLHS_nn : 0 ≤ ∫ x, ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ ^ q * u x ∂μ :=
-    integral_nonneg_of_ae (hu0.mono fun _ hx ↦ mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) hx)
+  have hLHS_nn : 0 ≤ ∫ x, (∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ) ^ q * u x ∂μ :=
+    integral_nonneg_of_ae (hu0.mono fun x hx ↦ mul_nonneg (Real.rpow_nonneg (hinner_nn x) _) hx)
   have hRHS_nn : 0 ≤ ∫ x, ‖f x‖ * v x ∂μ :=
     integral_nonneg_of_ae (hv0.mono fun _ hx ↦ mul_nonneg (norm_nonneg _) hx)
-  have hLHS_eq : ∫⁻ x, ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ₑ ^ q *
+  have hLHS_eq : ∫⁻ x, ENNReal.ofReal (∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ) ^ q *
       ENNReal.ofReal (u x) ∂μ =
-      ENNReal.ofReal (∫ x, ‖∫ z in Metric.closedBall a (dist x a), f z ∂μ‖ ^ q * u x ∂μ) := by
+      ENNReal.ofReal (∫ x, (∫ z in Metric.closedBall a (dist x a), ‖f z‖ ∂μ) ^ q * u x ∂μ) := by
     rw [ofReal_integral_eq_lintegral_ofReal hint
-      (hu0.mono fun _ hx ↦ mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) hx)]
+      (hu0.mono fun x hx ↦ mul_nonneg (Real.rpow_nonneg (hinner_nn x) _) hx)]
     exact lintegral_congr_ae (hu0.mono fun x _ ↦ by
       dsimp only
-      rw [ENNReal.ofReal_mul (Real.rpow_nonneg (norm_nonneg _) _),
-        ← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hq0.le])
+      rw [ENNReal.ofReal_mul (Real.rpow_nonneg (hinner_nn x) _),
+        ENNReal.ofReal_rpow_of_nonneg (hinner_nn x) hq0.le])
   rw [hLHS_eq, ENNReal.ofReal_rpow_of_nonneg hLHS_nn (one_div_pos.mpr hq0).le,
     ← ENNReal.ofReal_toReal hA.ne, ← ENNReal.ofReal_mul ENNReal.toReal_nonneg] at hbound
   exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg ENNReal.toReal_nonneg hRHS_nn)).mp hbound
@@ -660,11 +733,11 @@ theorem euclidean_endpoint_witness_unit_const {d : ℕ} (hd : 0 < d) {q : ℝ} (
     (by rw [hconst]; exact ENNReal.one_ne_top)
   rwa [hconst, one_mul] at hmain
 
-/-- **Theorem 3.2** (`\label{conj,eqconj}`, conjugate $p = 1$ radial Hardy inequality, `ℝ≥0∞`
-characterization, proof supplied in full): for $1 \le q < \infty$ on a metric measure space
-`(X, d, μ)` with polar decomposition `P` at `a`, and a.e. measurable weights `u, v : X → ℝ≥0∞`
-with `v < ⊤` a.e., the conjugate $p = 1$ radial Hardy inequality holds for all a.e. measurable
-`f : X → ℝ≥0∞` if and only if
+/-- **Theorem 3.2** (Eqs. (3.12)–(3.13), `main.tex:331-342`, conjugate $p = 1$ radial Hardy
+inequality, `ℝ≥0∞` characterization, proof supplied in full): for $1 \le q < \infty$ on a metric
+measure space `(X, d, μ)` with polar decomposition `P` at `a`, and a.e. measurable weights
+`u, v : X → ℝ≥0∞` with `v < ⊤` a.e., the conjugate $p = 1$ radial Hardy inequality holds for all
+a.e. measurable `f : X → ℝ≥0∞` if and only if
 $$A^* := \sup_{R > 0} \left(\int_{\mathbb{B}(a, R)} u(y)\,dy\right)^{1/q}
   \left(\mathrm{ess\,sup}_{y \in \mathbb{X} \setminus \mathbb{B}(a, R)}
     v^{-1}(y)\right) < \infty.$$ -/
@@ -680,7 +753,7 @@ theorem theorem3_2_lintegral_iff (P : PolarDecomposition μ a) {q : ℝ} (hq : 1
   simp_rw [hcompl]
   exact exists_radialConjHardyOp_bound_iff P hq hu hv hv_lt
 
-/-- **Theorem 3.2** (`\label{conj,eqconj}`, complex `f : X → ℂ` characterization):
+/-- **Theorem 3.2** (Eqs. (3.12)–(3.13), `main.tex:331-342`, complex `f : X → ℂ` characterization):
 for $1 \le q < \infty$ and a.e. measurable weights `u, v` with `v < ⊤` a.e., the complex conjugate
 $p = 1$ radial Hardy inequality holds for all measurable `f : X → ℂ` if and only if
 `radialConjHardyEndpointConst μ (fun x ↦ dist x a) q u v < ⊤`. -/
@@ -688,13 +761,22 @@ theorem theorem3_2_complex_iff (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 �
     {u v : X → ℝ≥0∞} (hu : AEMeasurable u μ) (hv : AEMeasurable v μ)
     (hv_lt : ∀ᵐ x ∂μ, v x < ⊤) :
     (∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : X → ℂ, Measurable f →
-      (∫⁻ x, ‖∫ z in (Metric.closedBall a (dist x a))ᶜ, f z ∂μ‖ₑ ^ q * u x ∂μ) ^ (1 / q) ≤
+      (∫⁻ x, (∫⁻ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ₑ ∂μ) ^ q * u x ∂μ) ^ (1 / q) ≤
         C * ∫⁻ x, ‖f x‖ₑ * v x ∂μ) ↔
       radialConjHardyEndpointConst μ (fun x ↦ dist x a) q u v < ⊤ := by
   have hcompl (r : ℝ) : (Metric.closedBall a r)ᶜ = {z : X | r < dist z a} := by
     ext z; exact not_le (a := dist z a) (b := r)
   simp_rw [hcompl]
-  exact exists_complex_radialConjHardy_bound_iff P hq hu hv hv_lt
+  constructor
+  · rintro ⟨C, hC, hbound⟩
+    rw [← exists_complex_radialConjHardy_bound_iff P hq hu hv hv_lt]
+    refine ⟨C, hC, fun f hf ↦ le_trans ?_ (hbound f hf)⟩
+    gcongr with x
+    exact eNorm_integral_le_lintegral_eNorm _
+  · intro hA
+    obtain ⟨C, hC, hbound⟩ := (exists_radialConjHardyOp_bound_iff P hq hu hv hv_lt).mpr hA
+    refine ⟨C, hC, fun f hf ↦ ?_⟩
+    simpa only [radialConjHardyOp_def] using hbound (fun z ↦ ‖f z‖ₑ) hf.eNorm.aemeasurable
 
 /-- **Theorem 3.2, sharp best constant** (`ℝ≥0∞` form): when `0 < v < ⊤` a.e., the sharp best
 constant $C$ in the conjugate $p = 1$ radial Hardy inequality is $C = A^*$ (`IsLeast`). -/
@@ -711,24 +793,29 @@ theorem theorem3_2_bestConstant (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 
   exact isLeast_radialConjHardyEndpointConst P hq hu hv hv_pos hv_lt
 
 /-- **Theorem 3.2, sharp best constant** (complex `f : X → ℂ` form): when `0 < v < ⊤` a.e., the
-sharp best constant $C$ in \eqref{eqconj} is $C = A^*$ (`IsLeast`). -/
+sharp best constant $C$ in Eq. (3.12) is $C = A^*$ (`IsLeast`). -/
 theorem theorem3_2_bestConstant_complex (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 ≤ q)
     {u v : X → ℝ≥0∞} (hu : AEMeasurable u μ) (hv : AEMeasurable v μ)
     (hv_pos : ∀ᵐ x ∂μ, 0 < v x) (hv_lt : ∀ᵐ x ∂μ, v x < ⊤) :
     IsLeast {C : ℝ≥0∞ | ∀ f : X → ℂ, Measurable f →
-      (∫⁻ x, ‖∫ z in (Metric.closedBall a (dist x a))ᶜ, f z ∂μ‖ₑ ^ q * u x ∂μ) ^ (1 / q) ≤
+      (∫⁻ x, (∫⁻ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ₑ ∂μ) ^ q * u x ∂μ) ^ (1 / q) ≤
         C * ∫⁻ x, ‖f x‖ₑ * v x ∂μ}
       (radialConjHardyEndpointConst μ (fun x ↦ dist x a) q u v) := by
   have hcompl (r : ℝ) : (Metric.closedBall a r)ᶜ = {z : X | r < dist z a} := by
     ext z; exact not_le (a := dist z a) (b := r)
-  simp_rw [hcompl]
-  exact isLeast_radialConjHardyEndpointConst_complex P hq hu hv hv_pos hv_lt
+  have hleast_lin := isLeast_radialConjHardyEndpointConst P hq hu hv hv_pos hv_lt
+  have hleast_out := isLeast_radialConjHardyEndpointConst_complex P hq hu hv hv_pos hv_lt
+  refine ⟨fun f hf ↦ ?_, fun C hC ↦ hleast_out.2 fun f hf ↦ le_trans ?_ (hC f hf)⟩
+  · simpa only [radialConjHardyOp_def, ← hcompl] using hleast_lin.1 (fun z ↦ ‖f z‖ₑ) hf.eNorm
+  · gcongr with x
+    rw [← hcompl (dist x a)]
+    exact eNorm_integral_le_lintegral_eNorm _
 
 /-- **Theorem 3.2, Bochner `∫` form** for complex-valued functions `f : X → ℂ` and nonnegative
 real weights `u, v : X → ℝ`: when $A^* < \infty$ and
 $\int_{\mathbb{X}} \|f(x)\| v(x)\,d\mu < \infty$,
 $$\left(\int_{\mathbb{X}}
-  \left\|\int_{\mathbb{X} \setminus \mathbb{B}(a, |x|_a)} f(z)\,dz\right\|^q u(x)\,dx\right)^{1/q}
+  \left(\int_{\mathbb{X} \setminus \mathbb{B}(a, |x|_a)} \|f(z)\|\,dz\right)^q u(x)\,dx\right)^{1/q}
   \le A^* \int_{\mathbb{X}} \|f(x)\| v(x)\,dx.$$ -/
 theorem theorem3_2_bochner (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 ≤ q)
     {u v : X → ℝ} (hu : AEMeasurable u μ) (hu0 : ∀ᵐ x ∂μ, 0 ≤ u x)
@@ -736,15 +823,14 @@ theorem theorem3_2_bochner (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 ≤ q
     (hA : radialConjHardyEndpointConst μ (fun x ↦ dist x a) q
       (fun x ↦ ENNReal.ofReal (u x)) (fun x ↦ ENNReal.ofReal (v x)) < ⊤)
     {f : X → ℂ} (hf : AEMeasurable f μ)
-    (hfv : Integrable (fun x ↦ ‖f x‖ * v x) μ)
-    (hmeas_H : AEMeasurable
-      (fun x ↦ ‖∫ z in (Metric.closedBall a (dist x a))ᶜ, f z ∂μ‖ ^ q * u x) μ) :
-    Integrable (fun x ↦ ‖∫ z in (Metric.closedBall a (dist x a))ᶜ, f z ∂μ‖ ^ q * u x) μ ∧
-      (∫ x, ‖∫ z in (Metric.closedBall a (dist x a))ᶜ, f z ∂μ‖ ^ q * u x ∂μ) ^ (1 / q) ≤
+    (hfv : Integrable (fun x ↦ ‖f x‖ * v x) μ) :
+    Integrable (fun x ↦ (∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ) ^ q * u x) μ ∧
+      (∫ x, (∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ) ^ q * u x ∂μ) ^ (1 / q) ≤
         (radialConjHardyEndpointConst μ (fun x ↦ dist x a) q
           (fun x ↦ ENNReal.ofReal (u x)) (fun x ↦ ENNReal.ofReal (v x))).toReal *
           ∫ x, ‖f x‖ * v x ∂μ := by
   have hq0 : 0 < q := zero_lt_one.trans_le hq
+  have : SigmaFinite μ := P.sigmaFinite
   set A := radialConjHardyEndpointConst μ (fun x ↦ dist x a) q
     (fun x ↦ ENNReal.ofReal (u x)) (fun x ↦ ENNReal.ofReal (v x))
   have hfv_enn : ∫⁻ x, ‖f x‖ₑ * ENNReal.ofReal (v x) ∂μ =
@@ -757,40 +843,65 @@ theorem theorem3_2_bochner (P : PolarDecomposition μ a) {q : ℝ} (hq : 1 ≤ q
     (by rw [hfv_enn]; exact ENNReal.ofReal_lt_top)
   have hcompl (x : X) : (Metric.closedBall a (dist x a))ᶜ = {z : X | dist x a < dist z a} := by
     ext z; exact not_le (a := dist z a) (b := dist x a)
-  have hbound : (∫⁻ x, ‖∫ z in (Metric.closedBall a (dist x a))ᶜ, f z ∂μ‖ₑ ^ q *
-      ENNReal.ofReal (u x) ∂μ) ^ (1 / q) ≤ A * ENNReal.ofReal (∫ x, ‖f x‖ * v x ∂μ) := by
+  have hinner_nn (x : X) : 0 ≤ ∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ :=
+    integral_nonneg fun _ ↦ norm_nonneg _
+  have hinner_le (x : X) :
+      ENNReal.ofReal (∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ) ≤
+        radialConjHardyOp μ (fun y ↦ dist y a) (fun z ↦ ‖f z‖ₑ) x := by
+    rw [setIntegral_norm_eq_lintegral_eNorm_toReal hf, hcompl x, radialConjHardyOp_def]
+    exact ENNReal.ofReal_toReal_le
+  have hbound : (∫⁻ x,
+      ENNReal.ofReal (∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ) ^ q *
+        ENNReal.ofReal (u x) ∂μ) ^ (1 / q) ≤
+      A * ENNReal.ofReal (∫ x, ‖f x‖ * v x ∂μ) := by
     rw [← hfv_enn]
     refine le_trans ?_ hmain
     gcongr with x
-    rw [hcompl x, radialConjHardyOp_def]
-    exact eNorm_integral_le_lintegral_eNorm _
+    exact hinner_le x
+  have hmeas_H : AEMeasurable
+      (fun x ↦ (∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ) ^ q * u x) μ := by
+    have hRm : MeasurableSet {p : X × X | dist p.1 a < dist p.2 a} :=
+      measurableSet_lt (P.measurable_radius.comp measurable_fst)
+        (P.measurable_radius.comp measurable_snd)
+    have hm_int : AEMeasurable
+        (fun x ↦ ∫⁻ z in {z : X | dist x a < dist z a}, ‖f z‖ₑ ∂μ) μ :=
+      aemeasurable_setLIntegral_rel hRm hf.eNorm
+    have hfun_eq (x : X) : ∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ =
+        (∫⁻ z in {z : X | dist x a < dist z a}, ‖f z‖ₑ ∂μ).toReal := by
+      rw [setIntegral_norm_eq_lintegral_eNorm_toReal hf, hcompl x]
+    simp_rw [hfun_eq]
+    exact ((hm_int.ennreal_toReal.pow_const q).mul hu)
   have hint : Integrable
-      (fun x ↦ ‖∫ z in (Metric.closedBall a (dist x a))ᶜ, f z ∂μ‖ ^ q * u x) μ := by
+      (fun x ↦ (∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ) ^ q * u x) μ := by
     refine ⟨hmeas_H.aestronglyMeasurable, ?_⟩
     rw [HasFiniteIntegral,
-      show ∫⁻ x, ‖‖∫ z in (Metric.closedBall a (dist x a))ᶜ, f z ∂μ‖ ^ q * u x‖ₑ ∂μ =
-        ∫⁻ x, ‖∫ z in (Metric.closedBall a (dist x a))ᶜ, f z ∂μ‖ₑ ^ q * ENNReal.ofReal (u x) ∂μ from
+      show ∫⁻ x, ‖(∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ) ^ q * u x‖ₑ ∂μ =
+        ∫⁻ x, ENNReal.ofReal (∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ) ^ q *
+          ENNReal.ofReal (u x) ∂μ from
       lintegral_congr_ae (hu0.mono fun x hx ↦ by
         dsimp only
-        rw [Real.eNorm_eq_ofReal (mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) hx),
-          ENNReal.ofReal_mul (Real.rpow_nonneg (norm_nonneg _) _),
-          ← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hq0.le])]
+        rw [Real.eNorm_eq_ofReal (mul_nonneg (Real.rpow_nonneg (hinner_nn x) _) hx),
+          ENNReal.ofReal_mul (Real.rpow_nonneg (hinner_nn x) _),
+          ENNReal.ofReal_rpow_of_nonneg (hinner_nn x) hq0.le])]
     exact lt_top_iff_ne_top.mpr <| (ENNReal.rpow_eq_top_iff_of_pos (one_div_pos.mpr hq0)).not.mp
       (hbound.trans_lt (ENNReal.mul_lt_top hA ENNReal.ofReal_lt_top)).ne
   refine ⟨hint, ?_⟩
-  have hLHS_nn : 0 ≤ ∫ x, ‖∫ z in (Metric.closedBall a (dist x a))ᶜ, f z ∂μ‖ ^ q * u x ∂μ :=
-    integral_nonneg_of_ae (hu0.mono fun _ hx ↦ mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) hx)
+  have hLHS_nn :
+      0 ≤ ∫ x, (∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ) ^ q * u x ∂μ :=
+    integral_nonneg_of_ae (hu0.mono fun x hx ↦ mul_nonneg (Real.rpow_nonneg (hinner_nn x) _) hx)
   have hRHS_nn : 0 ≤ ∫ x, ‖f x‖ * v x ∂μ :=
     integral_nonneg_of_ae (hv0.mono fun _ hx ↦ mul_nonneg (norm_nonneg _) hx)
-  have hLHS_eq : ∫⁻ x, ‖∫ z in (Metric.closedBall a (dist x a))ᶜ, f z ∂μ‖ₑ ^ q *
-      ENNReal.ofReal (u x) ∂μ =
-      ENNReal.ofReal (∫ x, ‖∫ z in (Metric.closedBall a (dist x a))ᶜ, f z ∂μ‖ ^ q * u x ∂μ) := by
+  have hLHS_eq : ∫⁻ x,
+      ENNReal.ofReal (∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ) ^ q *
+        ENNReal.ofReal (u x) ∂μ =
+      ENNReal.ofReal
+        (∫ x, (∫ z in (Metric.closedBall a (dist x a))ᶜ, ‖f z‖ ∂μ) ^ q * u x ∂μ) := by
     rw [ofReal_integral_eq_lintegral_ofReal hint
-      (hu0.mono fun _ hx ↦ mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) hx)]
+      (hu0.mono fun x hx ↦ mul_nonneg (Real.rpow_nonneg (hinner_nn x) _) hx)]
     exact lintegral_congr_ae (hu0.mono fun x _ ↦ by
       dsimp only
-      rw [ENNReal.ofReal_mul (Real.rpow_nonneg (norm_nonneg _) _),
-        ← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hq0.le])
+      rw [ENNReal.ofReal_mul (Real.rpow_nonneg (hinner_nn x) _),
+        ENNReal.ofReal_rpow_of_nonneg (hinner_nn x) hq0.le])
   rw [hLHS_eq, ENNReal.ofReal_rpow_of_nonneg hLHS_nn (one_div_pos.mpr hq0).le,
     ← ENNReal.ofReal_toReal hA.ne, ← ENNReal.ofReal_mul ENNReal.toReal_nonneg] at hbound
   exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg ENNReal.toReal_nonneg hRHS_nn)).mp hbound

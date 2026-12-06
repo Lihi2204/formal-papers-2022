@@ -51,13 +51,13 @@ Calbert and Ryan E. Dougherty, *Upper Bounds for Covering Arrays of Higher Index
 ## Source correspondence
 
 Source file: `ex_article.tex` (`arXiv:2211.01209v1`):
-- Section 4, Theorem 4.1 (`\label{thm:standard_prob_analysis}`, lines 241–290):
+- Section 4, Theorem 4.1 (lines 241–290):
   `sljLambertBound`, `binomialFailureSum_le_sljFactor_mul_pow_div`,
   `coveringArrayNumber_le_slj_lambertWNeg`, `coveringArrayNumber_le_sljLambertBound`.
-- Section 4, Corollary 4.2 (`\label{cor:phrase_first_bound_without_lambert}`, lines 313–328):
+- Section 4, Corollary 4.2 (lines 313–328):
   `sljLogBound`, `sljLambertBound_lt_sljLogBound`, `sljLambertBound_le_sljLogBound`,
   `coveringArrayNumber_le_slj_log`, `coveringArrayNumber_le_sljLogBound`.
-- Section 4, Corollary 4.3 (`\label{cor:ca_tight_bound_first}`, lines 360–380):
+- Section 4, Corollary 4.3 (lines 360–380):
   `one_div_log_inv_one_sub_interactionProb_le_pow`, `log_cols_add_index_lower_bound`,
   `div_two_mul_log_mul_add_le_coveringArrayNumber`,
   `coveringArrayNumber_le_nine_mul_pow_log_choose_add`,
@@ -72,7 +72,14 @@ Source file: `ex_article.tex` (`arXiv:2211.01209v1`):
 
 ## Formalization Notes
 
-None.
+- **Standing alphabet hypothesis $2 \le v$ in Theorem 4.1 and Corollary 4.2 (`ex_article.tex`,
+  lines 242, 314)**: Lemma 3.1 (line 163) and Corollary 4.3 (line 366) explicitly assume
+  $2 \le v$, whereas Theorem 4.1 omits repeating $2 \le v$ and Corollary 4.2 inherits its
+  hypotheses from Theorem 4.1. At $v = 1$, $p = 1$, making $\log(1 - p) = \log 0$ undefined in
+  $\mathbb{R}$ and collapsing the totalized Lean bounds `sljLambertBound` and `sljLogBound` to
+  $1 < \lambda \le \mathsf{CAN}_\lambda(t, k, 1)$ for all $\lambda \ge 2$ and $t \le k$
+  (`slj_bound_eq_one_at_alphabet_one`, `slj_bounds_lt_coveringArrayNumber_at_alphabet_one`).
+  Accordingly, all SLJ bounds in this module retain the explicit hypothesis `(hv : 2 ≤ v)`.
 -/
 
 public section
@@ -368,6 +375,32 @@ theorem coveringArrayNumber_le_slj_log {t k v lam : ℕ} (ht : 2 ≤ t) (htk : t
   rw [← sljLogBound_def]
   exact coveringArrayNumber_le_sljLogBound ht htk hv hlam
 
+/-- At alphabet size $v = 1$, $p = 1$, so $\log(1 - p) = \log 0$ is undefined on $\mathbb{R}$ and
+both totalized Stein--Lovász--Johnson bounds collapse identically to $1$. -/
+theorem slj_bound_eq_one_at_alphabet_one (t k lam : ℕ) :
+    1 - interactionProb t 1 = 0 ∧
+      Real.log (1 - interactionProb t 1) = 0 ∧
+      sljLambertBound t k 1 lam = 1 ∧
+      sljLogBound t k 1 lam = 1 := by
+  have hp : interactionProb t 1 = 1 := by simp [interactionProb_def]
+  refine ⟨by linarith, by simp [hp], ?_, ?_⟩
+  · simp [sljLambertBound_def, hp]
+  · simp [sljLogBound_def, hp]
+
+/-- For every $t \le k$ and $\lambda \ge 2$, the totalized Stein--Lovász--Johnson bounds at $v = 1$
+evaluate to $1 < \lambda \le \mathsf{CAN}_\lambda(t, k, 1)$, demonstrating that `2 ≤ v` (from
+Lemma 3.1) is mathematically required in Theorem 4.1 and Corollary 4.2. -/
+theorem slj_bounds_lt_coveringArrayNumber_at_alphabet_one {t k lam : ℕ}
+    (htk : t ≤ k) (hlam : 2 ≤ lam) :
+    sljLambertBound t k 1 lam < (coveringArrayNumber lam t k 1 : ℝ) ∧
+      sljLogBound t k 1 lam < (coveringArrayNumber lam t k 1 : ℝ) := by
+  obtain ⟨_, _, h1, h2⟩ := slj_bound_eq_one_at_alphabet_one t k lam
+  have hcan : (2 : ℝ) ≤ (coveringArrayNumber lam t k 1 : ℝ) := by
+    have hmul := mul_pow_le_coveringArrayNumber lam htk (by norm_num : 1 ≤ 1)
+    rw [one_pow, mul_one] at hmul
+    exact_mod_cast hlam.trans hmul
+  constructor <;> linarith
+
 end LogarithmicBound
 
 /-! ### 4. Explicit Constant Analysis and Asymptotic Optimality $\Theta_{v, t}(\log k + \lambda)$ -/
@@ -660,7 +693,7 @@ theorem compatibleArrays_def {N k v : ℕ} (F : Finset (Fin N × Fin k))
     compatibleArrays F f =
       Finset.univ.filter fun A : Fin N → Fin k → Fin v ↦ ∀ p ∈ F, A p.1 p.2 = f p.1 p.2 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_compatibleArrays_iff {N k v : ℕ} {F : Finset (Fin N × Fin k)}
     {f A : Fin N → Fin k → Fin v} :
     A ∈ compatibleArrays F f ↔ ∀ p ∈ F, A p.1 p.2 = f p.1 p.2 := by

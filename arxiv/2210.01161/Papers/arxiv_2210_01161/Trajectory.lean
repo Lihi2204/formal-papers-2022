@@ -15,12 +15,12 @@ public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
+public import Mathlib.Probability.ProductMeasure
 public import Papers.arxiv_2210_01161.Algorithm
 
 import PaperLib.Optimization.FirstOrder.Smoothness
 import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.Probability.Independence.InfinitePi
-public import Mathlib.Probability.ProductMeasure
+import Mathlib.Probability.Independence.InfinitePi
 import Papers.arxiv_2210_01161.Preliminaries
 
 /-!
@@ -49,7 +49,7 @@ trajectory law `batchMeasure`.
 ## Source correspondence
 
 - Local client trajectory measurability and Fubini identities supporting Equations `(12)`,
-  `(16)`–`(18)`, and `(21)`–`(24)` in Section `3` of Toghani and Uribe (*Unbounded Gradients in
+  `(16)`–`(18)`, and `(21)`–`(25)` in Section `3` of Toghani and Uribe (*Unbounded Gradients in
   Federated Learning with Buffered Asynchronous Aggregation*, `arXiv:2210.01161v1`).
 
 ## Formalization Notes
@@ -57,7 +57,7 @@ trajectory law `batchMeasure`.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Topology ENNReal
@@ -76,7 +76,7 @@ noncomputable def batchMeasure {S : Type*} [MeasurableSpace S] (p : Measure S)
 
 /-- Evaluation lemma for `batchMeasure`. -/
 theorem batchMeasure_apply {S : Type*} [MeasurableSpace S] (p : Measure S) (Q m : ℕ) :
-    batchMeasure p Q m = Measure.pi (fun _ : Fin Q ↦ Measure.pi (fun _ : Fin m ↦ p)) := rfl
+    batchMeasure p Q m = Measure.pi (fun _ : Fin Q ↦ Measure.pi (fun _ : Fin m ↦ p)) := by rfl
 
 /-- On a finite index type `ι`, `Measure.infinitePi ν` coincides with `Measure.pi ν`. -/
 theorem infinitePi_eq_pi {ι : Type*} [Fintype ι] {X : ι → Type*}
@@ -134,7 +134,8 @@ theorem measurable_localIterate_uncurry {n d Q m : ℕ} {S : Fin n → Type*}
     (hreg : DifferentiableStochasticLoss p ℓ) (i : Fin n) (η : ℝ) (q : ℕ) :
     Measurable (fun z : EuclideanSpace ℝ (Fin d) × (Fin Q → Fin m → S i) ↦
       localIterate (ℓ i) η m z.1 z.2 q) := by
-  have hbg := measurable_batchGradient_single (m := m) (hreg.1 i) (hreg.2.1 i) (hreg.2.2.1 i)
+  have hreg' := (differentiableStochasticLoss_iff p ℓ).mp hreg
+  have hbg := measurable_batchGradient_single (m := m) (hreg'.1 i) (hreg'.2.1 i) (hreg'.2.2.1 i)
   induction q with
   | zero =>
     have h0 : (fun z : EuclideanSpace ℝ (Fin d) × (Fin Q → Fin m → S i) ↦
@@ -239,7 +240,7 @@ theorem measurable_serverIterate {n d Q K : ℕ} {S : Fin n → Type*}
                 let s := min (delay t i ω) t
                 clientUpdate (ℓ i) η (b i)
                   (serverIterate ℓ b η β w₀ clientSel delay batches ω s)
-                  (fun q r ↦ batches s i q r ω)
+                  (fun q r ↦ batches t i q r ω)
               else (0 : EuclideanSpace ℝ (Fin d)) := by
         refine funext fun ω ↦ ?_
         rw [serverIterate_succ]
@@ -258,12 +259,8 @@ theorem measurable_serverIterate {n d Q K : ℕ} {S : Fin n → Type*}
         measurable_select_nat
           (fun r ω ↦ serverIterate ℓ b η β w₀ clientSel delay batches ω r) t
           (fun r hr ↦ ih r (Nat.lt_succ_of_le hr)) _ hs_meas (fun ω ↦ min_le_right _ _)
-      have hb_meas : Measurable (fun ω q r ↦ batches (min (delay t i ω) t) i q r ω) := by
-        rw [measurable_pi_iff]
-        intro q
-        rw [measurable_pi_iff]
-        intro r
-        exact measurable_batch_at (fun s ω ↦ batches s i q r ω) (fun s ↦ hbat s i q r) _ hs_meas
+      have hb_meas : Measurable (fun ω q r ↦ batches t i q r ω) :=
+        measurable_pi_iff.mpr fun q ↦ measurable_pi_iff.mpr fun r ↦ hbat t i q r
       exact (measurable_clientUpdate_uncurry hreg i η).comp (hw_meas.prodMk hb_meas)
 
 /-- Measurability of `serverIterateWithout ... ω t` for every server round `t : ℕ`. -/
@@ -276,9 +273,9 @@ theorem measurable_serverIterateWithout {n d Q K : ℕ} {S : Fin n → Type*}
     {clientSel : ℕ → Fin K → Ω → Fin n} (hcs : ∀ t k, Measurable (clientSel t k))
     {delay : ℕ → Fin n → Ω → ℕ} (hdel : ∀ t i, Measurable (delay t i))
     {batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i}
-    (hbat : ∀ s i q r, Measurable (batches s i q r)) (i₀ : Fin n) (s₀ t : ℕ) :
+    (hbat : ∀ s i q r, Measurable (batches s i q r)) (i₀ : Fin n) (t₀ t : ℕ) :
     Measurable (fun ω ↦
-      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω t) := by
+      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω t) := by
   induction t using Nat.strongRecOn with
   | ind t ih =>
     cases t with
@@ -287,20 +284,20 @@ theorem measurable_serverIterateWithout {n d Q K : ℕ} {S : Fin n → Type*}
       exact measurable_const
     | succ t =>
       have heq : (fun ω ↦
-          serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω (t + 1)) =
-          fun ω ↦ serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω t -
+          serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω (t + 1)) =
+          fun ω ↦ serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω t -
             β • ∑ k : Fin K, ∑ i : Fin n,
               if clientSel t k ω = i then
                 let s := min (delay t i ω) t
-                if i = i₀ ∧ s = s₀ then 0
+                if i = i₀ ∧ t = t₀ then 0
                 else clientUpdate (ℓ i) η (b i)
-                  (serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω s)
-                  (fun q r ↦ batches s i q r ω)
+                  (serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω s)
+                  (fun q r ↦ batches t i q r ω)
               else (0 : EuclideanSpace ℝ (Fin d)) := by
         refine funext fun ω ↦ ?_
         rw [serverIterateWithout_succ]
         refine congrArg
-          (serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω t - ·)
+          (serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω t - ·)
           (congrArg (β • ·) (Finset.sum_congr rfl fun k _ ↦ ?_))
         simp
       rw [heq]
@@ -308,31 +305,21 @@ theorem measurable_serverIterateWithout {n d Q K : ℕ} {S : Fin n → Type*}
         ((Finset.measurable_sum (Finset.univ : Finset (Fin K)) fun k _ ↦
           Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ ↦ ?_).const_smul β)
       refine Measurable.ite ((hcs t k) (measurableSet_singleton i)) ?_ measurable_const
-      have hs_meas : Measurable (fun ω ↦ min (delay t i ω) t) :=
-        (hdel t i).min measurable_const
-      have hw_meas : Measurable (fun ω ↦
-          serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω
-            (min (delay t i ω) t)) :=
-        measurable_select_nat
-          (fun r ω ↦ serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω r) t
-          (fun r hr ↦ ih r (Nat.lt_succ_of_le hr)) _ hs_meas (fun ω ↦ min_le_right _ _)
-      have hb_meas : Measurable (fun ω q r ↦ batches (min (delay t i ω) t) i q r ω) := by
-        rw [measurable_pi_iff]
-        intro q
-        rw [measurable_pi_iff]
-        intro r
-        exact measurable_batch_at (fun s ω ↦ batches s i q r ω) (fun s ↦ hbat s i q r) _ hs_meas
-      have hupd : Measurable (fun ω ↦ clientUpdate (ℓ i) η (b i)
-          (serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω
-            (min (delay t i ω) t))
-          (fun q r ↦ batches (min (delay t i ω) t) i q r ω)) :=
-        (measurable_clientUpdate_uncurry hreg i η).comp (hw_meas.prodMk hb_meas)
-      by_cases hi : i = i₀
-      · subst hi
-        have hcond : MeasurableSet {ω | min (delay t i ω) t = s₀} :=
-          hs_meas (measurableSet_singleton s₀)
-        simpa [and_comm] using Measurable.ite hcond measurable_const hupd
-      · simpa [hi] using hupd
+      by_cases hcond : i = i₀ ∧ t = t₀
+      · simp only [hcond]
+        exact measurable_const
+      · simp only [hcond]
+        have hs_meas : Measurable (fun ω ↦ min (delay t i ω) t) :=
+          (hdel t i).min measurable_const
+        have hw_meas : Measurable (fun ω ↦
+            serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω
+              (min (delay t i ω) t)) :=
+          measurable_select_nat
+            (fun r ω ↦ serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω r) t
+            (fun r hr ↦ ih r (Nat.lt_succ_of_le hr)) _ hs_meas (fun ω ↦ min_le_right _ _)
+        have hb_meas : Measurable (fun ω q r ↦ batches t i q r ω) :=
+          measurable_pi_iff.mpr fun q ↦ measurable_pi_iff.mpr fun r ↦ hbat t i q r
+        exact (measurable_clientUpdate_uncurry hreg i η).comp (hw_meas.prodMk hb_meas)
 
 /-- Measurability of the delayed local trajectory iterate `w_{i, q}^{\tau_i^t}` for all `t, i, q`.
 -/
@@ -349,20 +336,15 @@ theorem measurable_localIterate_delayed {n d Q K : ℕ} {S : Fin n → Type*}
     (t : ℕ) (hbound : ∀ r i ω, delay r i ω ≤ r) (i : Fin n) (q : ℕ) :
     Measurable (fun ω ↦ localIterate (ℓ i) η (b i)
       (serverIterate ℓ b η β w₀ clientSel delay batches ω (delay t i ω))
-      (fun q' r ↦ batches (delay t i ω) i q' r ω) q) := by
+      (fun q' r ↦ batches t i q' r ω) q) := by
   have hw_meas : Measurable (fun ω ↦
       serverIterate ℓ b η β w₀ clientSel delay batches ω (delay t i ω)) :=
     measurable_select_nat
       (fun r ω ↦ serverIterate ℓ b η β w₀ clientSel delay batches ω r) t
       (fun r _ ↦ measurable_serverIterate hreg b η β w₀ hcs hdel hbat r)
       (delay t i) (hdel t i) (hbound t i)
-  have hb_meas : Measurable (fun ω q' r ↦ batches (delay t i ω) i q' r ω) := by
-    rw [measurable_pi_iff]
-    intro q'
-    rw [measurable_pi_iff]
-    intro r
-    exact measurable_batch_at (fun s ω ↦ batches s i q' r ω) (fun s ↦ hbat s i q' r)
-      (delay t i) (hdel t i)
+  have hb_meas : Measurable (fun ω q' r ↦ batches t i q' r ω) :=
+    measurable_pi_iff.mpr fun q' ↦ measurable_pi_iff.mpr fun r ↦ hbat t i q' r
   exact (measurable_localIterate_uncurry hreg i η q).comp (hw_meas.prodMk hb_meas)
 
 end Measurability
@@ -417,7 +399,8 @@ theorem localTrajectory_step_variance_le {n d Q m bmin : ℕ} {S : Fin n → Typ
   let F : (Fin (k + 1) → Fin m → S i) → ℝ := fun y ↦
     ‖gradient (fun x ↦ batchObjective (ℓ i) m x (y q)) (localIterate (ℓ i) η m v y q.1) -
       gradient (localObjective p ℓ i) (localIterate (ℓ i) η m v y q.1)‖ ^ 2
-  have hbg := measurable_batchGradient_single (m := m) (hreg.1 i) (hreg.2.1 i) (hreg.2.2.1 i)
+  have hreg' := (differentiableStochasticLoss_iff p ℓ).mp hreg
+  have hbg := measurable_batchGradient_single (m := m) (hreg'.1 i) (hreg'.2.1 i) (hreg'.2.2.1 i)
   have hloc_meas : Measurable (fun y : Fin (k + 1) → Fin m → S i ↦
       localIterate (ℓ i) η m v y q.1) :=
     (measurable_localIterate_uncurry hreg i η q.1).comp (measurable_const.prodMk measurable_id)
@@ -426,7 +409,7 @@ theorem localTrajectory_step_variance_le {n d Q m bmin : ℕ} {S : Fin n → Typ
         fun w ↦ ∫ ξ, gradient (fun u ↦ ℓ i u ξ) w ∂(p i) :=
       funext (gradient_localObjective_eq hreg i)
     rw [hfun]
-    have hunc := measurable_uncurry_gradient (hreg.1 i) (hreg.2.1 i) (hreg.2.2.1 i)
+    have hunc := measurable_uncurry_gradient (hreg'.1 i) (hreg'.2.1 i) (hreg'.2.2.1 i)
     exact hunc.stronglyMeasurable.integral_prod_right.measurable
   have hF_meas : Measurable F := by
     have hdiff_meas : Measurable (fun y : Fin (k + 1) → Fin m → S i ↦
@@ -511,6 +494,7 @@ theorem localTrajectory_secondMoment_bound {n d Q m bmin : ℕ} {S : Fin n → T
         (batchMeasure (p i) Q m) ∧
       (∫ y : Fin Q → Fin m → S i, ‖localIterate (ℓ i) η m v y r‖ ^ 2
         ∂(batchMeasure (p i) Q m)) ≤ A * ‖v‖ ^ 2 + B := by
+  have hsmooth' := (smoothObjectives_iff p ℓ L f_star).mp hsmooth
   have : IsProbabilityMeasure (batchMeasure (p i) Q m) :=
     isProbabilityMeasure_batchMeasure (p i) Q m
   induction r with
@@ -561,7 +545,7 @@ theorem localTrajectory_secondMoment_bound {n d Q m bmin : ℕ} {S : Fin n → T
         rw [hstep]
         have h4 := norm_four_add_sq_le u (-η • (g_batch - g_loc)) (-η • (g_loc - g₀)) (-η • g₀)
         have hlip : ‖g_loc - g₀‖ ≤ L * ‖u‖ := by
-          simpa [g_loc, g₀] using (hsmooth.2.1 i).lipschitz u 0
+          simpa [g_loc, g₀] using (hsmooth'.2.1 i).lipschitz u 0
         have hlip_sq : ‖g_loc - g₀‖ ^ 2 ≤ L ^ 2 * ‖u‖ ^ 2 := by
           calc
             ‖g_loc - g₀‖ ^ 2 ≤ (L * ‖u‖) ^ 2 :=
@@ -750,12 +734,14 @@ theorem localTrajectory_step_unbiased {n d Q m bmin : ℕ} {S : Fin n → Type*}
     ⟪u, gradient (fun x ↦ batchObjective (ℓ i) m x (y q)) (localIterate (ℓ i) η m v y q.1)⟫_ℝ
   let G : (Fin (k + 1) → Fin m → S i) → ℝ := fun y ↦
     ⟪u, gradient (localObjective p ℓ i) (localIterate (ℓ i) η m v y q.1)⟫_ℝ
-  have hbg := measurable_batchGradient_single (m := m) (hreg.1 i) (hreg.2.1 i) (hreg.2.2.1 i)
+  have hreg' := (differentiableStochasticLoss_iff p ℓ).mp hreg
+  have hsmooth' := (smoothObjectives_iff p ℓ L f_star).mp hsmooth
+  have hbg := measurable_batchGradient_single (m := m) (hreg'.1 i) (hreg'.2.1 i) (hreg'.2.2.1 i)
   have hloc_meas : Measurable (fun y : Fin (k + 1) → Fin m → S i ↦
       localIterate (ℓ i) η m v y q.1) :=
     (measurable_localIterate_uncurry hreg i η q.1).comp (measurable_const.prodMk measurable_id)
   have hgrad_loc_meas : Measurable (gradient (localObjective p ℓ i)) :=
-    (hsmooth.2.1 i).continuous_grad.measurable
+    (hsmooth'.2.1 i).continuous_grad.measurable
   have hF_meas : Measurable F :=
     continuous_inner.measurable.comp
       (measurable_const.prodMk (hbg.comp (hloc_meas.prodMk (measurable_pi_apply q))))
@@ -847,9 +833,9 @@ theorem localTrajectory_step_unbiased {n d Q m bmin : ℕ} {S : Fin n → Type*}
             gradient (localObjective p ℓ i) (w_g g)‖ ^ 2 :=
         norm_le_one_add_norm_sq _
       have h4 : ‖gradient (localObjective p ℓ i) (w_g g) - g₀‖ ≤ L * (1 + ‖w_g g‖ ^ 2) := by
-        have hlip := (hsmooth.2.1 i).lipschitz (w_g g) 0
+        have hlip := (hsmooth'.2.1 i).lipschitz (w_g g) 0
         rw [sub_zero] at hlip
-        exact hlip.trans (mul_le_mul_of_nonneg_left (norm_le_one_add_norm_sq (w_g g)) hsmooth.1.le)
+        exact hlip.trans (mul_le_mul_of_nonneg_left (norm_le_one_add_norm_sq (w_g g)) hsmooth'.1.le)
       have hu0 : 0 ≤ ‖u‖ := norm_nonneg u
       nlinarith
     have hint_x1 : Integrable (fun x : Fin m → S i ↦

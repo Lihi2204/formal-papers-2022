@@ -22,7 +22,7 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 This module formalizes the parametric first-order stochastic gradient estimator `foGradEst`,
 epoch risk `foEpochRisk`, constructive Markov-kernel trajectory probability laws `foPathLaw` for
 Algorithm 2 of `arXiv:2204.08281v1`, and Assumption 6 (`HasFiniteGradVariance`) together with
-Lemma 5 (`sufficient_variance_foGradEst`), proved under standard Lean axioms.
+Lemma 4 (`sufficient_variance_foGradEst`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,8 +35,9 @@ Lemma 5 (`sufficient_variance_foGradEst`), proved under standard Lean axioms.
   Markov-kernel trajectory laws via `Measure.compProd` with `IsProbabilityMeasure (foPathLaw ...)`.
 - `Papers.arxiv_2204_08281.HasFiniteGradVariance`,
   `Papers.arxiv_2204_08281.sufficient_variance_foGradEst`,
+  `Papers.arxiv_2204_08281.hasFiniteGradVariance_of_sufficient_variance`,
   `Papers.arxiv_2204_08281.hasFiniteGradVariance_of_standingAssumptions`: Assumption 6 and
-  Lemma 5 variance bound `2 (s₁² + ‖A‖² s₂²)`.
+  Lemma 4 variance bound `2 (s₁² + ‖A‖² s₂²)`.
 
 ## Source correspondence
 
@@ -44,7 +45,8 @@ Lemma 5 (`sufficient_variance_foGradEst`), proved under standard Lean axioms.
   `foGradEst`, `foExpectedGrad`, `foEpochRisk`, `hasGradientAt_foEpochRisk`, `foIter`, `foDist`,
   `foPathLaw`.
 - Section 3.2 (`results_empirical.tex:102–113`): `HasFiniteGradVariance`,
-  `sufficient_variance_foGradEst`, `hasFiniteGradVariance_of_standingAssumptions`.
+  `sufficient_variance_foGradEst`, `hasFiniteGradVariance_of_sufficient_variance`,
+  `hasFiniteGradVariance_of_standingAssumptions`.
 -/
 
 public section
@@ -65,6 +67,7 @@ variable {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Complet
 
 /-- Parametric first-order stochastic gradient estimator at `(x, z)`:
 `foGradEst lam n A ℓ x z = gradX ℓ x z + (1 - lam ^ n) • A.adjoint (gradZ ℓ x z)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def foGradEst (lam : ℝ) (n : ℕ) (A : E →L[ℝ] Z) (ℓ : E → Z → ℝ)
     (x : E) (z : Z) : E :=
   gradX ℓ x z + (1 - lam ^ n) • A.adjoint (gradZ ℓ x z)
@@ -226,6 +229,7 @@ theorem integrable_foGradEst [MeasurableSpace Z] [OpensMeasurableSpace Z]
       hStand.lip_jointLoss x z)
 
 /-- Expected first-order stochastic gradient `μ(x) = E_{z ~ p}[foGradEst lam n A ℓ x z]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def foExpectedGrad [MeasurableSpace Z] (lam : ℝ) (n : ℕ) (A : E →L[ℝ] Z)
     (ℓ : E → Z → ℝ) (p : Measure Z) (x : E) : E :=
   ∫ z, foGradEst lam n A ℓ x z ∂p
@@ -254,6 +258,7 @@ theorem foExpectedGrad_eq [MeasurableSpace Z] [OpensMeasurableSpace Z] [SecondCo
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [CompleteSpace Z] in
 /-- Epoch expected risk `L_t(x) = expectedLoss ℓ (transitionIter lam D n pPrev x) x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def foEpochRisk [MeasurableSpace Z] (lam : ℝ) (D : E → Measure Z) (n : ℕ)
     (pPrev : Measure Z) (ℓ : E → Z → ℝ) (x : E) : ℝ :=
   expectedLoss ℓ (transitionIter lam D n pPrev x) x
@@ -348,7 +353,7 @@ universe u_fo
 variable {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
 /-- History space `(z₁, ..., z_T)` of noise realizations up to epoch `T` for Algorithm 2. -/
-@[expose] def foHistSpace (Z : Type u_fo) : ℕ → Type u_fo
+@[expose, nolint defsWithUnderscore] def foHistSpace (Z : Type u_fo) : ℕ → Type u_fo
   | 0 => PUnit.{u_fo + 1}
   | T + 1 => foHistSpace Z T × Z
 
@@ -360,6 +365,7 @@ theorem foHistSpace_succ (Z : Type u_fo) (T : ℕ) :
     foHistSpace Z (T + 1) = (foHistSpace Z T × Z) := rfl
 
 /-- Canonical measurable space on `foHistSpace Z T`. -/
+@[nolint defsWithUnderscore]
 instance instMeasurableSpaceFoHistSpace {Z : Type u_fo} [MeasurableSpace Z] :
     (T : ℕ) → MeasurableSpace (foHistSpace Z T)
   | 0 => inferInstanceAs (MeasurableSpace PUnit.{u_fo + 1})
@@ -370,7 +376,8 @@ instance instMeasurableSpaceFoHistSpace {Z : Type u_fo} [MeasurableSpace Z] :
 /-- Deterministic recursion for Algorithm 2 iterates `(x_t, p_{t-1})` indexed by `k : ℕ` where
 `k = 0` gives `(x₁, p₀)` and epoch step `k ↦ k + 1` updates using `η (k + 1)` and `n (k + 1)`:
 `foState X lam D A ℓ η n x₁ p₀ T ω = (x_{T+1}, p_T)`. -/
-@[expose] noncomputable def foState [MeasurableSpace Z] [NormedAddCommGroup Z]
+@[expose, nolint defsWithUnderscore]
+noncomputable def foState [MeasurableSpace Z] [NormedAddCommGroup Z]
     [InnerProductSpace ℝ Z] [CompleteSpace Z] (X : Set E) (lam : ℝ) (D : E → Measure Z)
     (A : E →L[ℝ] Z) (ℓ : E → Z → ℝ) (η : ℕ → ℝ) (n : ℕ → ℕ) (x₁ : E) (p₀ : Measure Z) :
     (T : ℕ) → foHistSpace Z T → E × Measure Z
@@ -383,7 +390,8 @@ instance instMeasurableSpaceFoHistSpace {Z : Type u_fo} [MeasurableSpace Z] :
 
 /-- Algorithm 2 decision iterate `x_{t}` (`foIter ... (t - 1) ω`, so `foIter ... 0 _ = x₁`,
 `foIter ... 1 (_, z₁) = x₂`, etc.). -/
-@[expose] noncomputable def foIter [MeasurableSpace Z] [NormedAddCommGroup Z]
+@[expose, nolint defsWithUnderscore]
+noncomputable def foIter [MeasurableSpace Z] [NormedAddCommGroup Z]
     [InnerProductSpace ℝ Z] [CompleteSpace Z] (X : Set E) (lam : ℝ) (D : E → Measure Z)
     (A : E →L[ℝ] Z) (ℓ : E → Z → ℝ) (η : ℕ → ℝ) (n : ℕ → ℕ) (x₁ : E) (p₀ : Measure Z)
     (T : ℕ) (ω : foHistSpace Z T) : E :=
@@ -391,7 +399,8 @@ instance instMeasurableSpaceFoHistSpace {Z : Type u_fo} [MeasurableSpace Z] :
 
 /-- Algorithm 2 distribution state `p_t` (`foDist ... 0 _ = p₀`,
 `foDist ... (T + 1) (ω, z) = transitionIter lam D (n (T + 1)) (foDist ... T ω) ...`). -/
-@[expose] noncomputable def foDist [MeasurableSpace Z] [NormedAddCommGroup Z]
+@[expose, nolint defsWithUnderscore]
+noncomputable def foDist [MeasurableSpace Z] [NormedAddCommGroup Z]
     [InnerProductSpace ℝ Z] [CompleteSpace Z] (X : Set E) (lam : ℝ) (D : E → Measure Z)
     (A : E →L[ℝ] Z) (ℓ : E → Z → ℝ) (η : ℕ → ℝ) (n : ℕ → ℕ) (x₁ : E) (p₀ : Measure Z)
     (T : ℕ) (ω : foHistSpace Z T) : Measure Z :=
@@ -431,7 +440,8 @@ theorem foDist_succ [MeasurableSpace Z] [NormedAddCommGroup Z] [InnerProductSpac
 
 /-- The distribution `p_{T+1}` depends only on the history `ω : foHistSpace Z T` before drawing
 `z_{T+1}`; we expose it directly as `foNextDist`. -/
-@[expose] noncomputable def foNextDist [MeasurableSpace Z] [NormedAddCommGroup Z]
+@[expose, nolint defsWithUnderscore]
+noncomputable def foNextDist [MeasurableSpace Z] [NormedAddCommGroup Z]
     [InnerProductSpace ℝ Z] [CompleteSpace Z] (X : Set E) (lam : ℝ) (D : E → Measure Z)
     (A : E →L[ℝ] Z) (ℓ : E → Z → ℝ) (η : ℕ → ℝ) (n : ℕ → ℕ) (x₁ : E) (p₀ : Measure Z)
     (T : ℕ) (ω : foHistSpace Z T) : Measure Z :=
@@ -646,7 +656,8 @@ theorem measurable_foNextDist [MeasurableSpace E] [BorelSpace E] [SecondCountabl
 
 /-- Step transition kernel sampling `z_{T+1} ~ foNextDist ... T ω` given history
 `ω : foHistSpace Z T`. -/
-@[expose] noncomputable def foStepKernel [MeasurableSpace E] [BorelSpace E]
+@[expose, nolint defsWithUnderscore]
+noncomputable def foStepKernel [MeasurableSpace E] [BorelSpace E]
     [SecondCountableTopology E] [MeasurableSpace Z] [NormedAddCommGroup Z]
     [InnerProductSpace ℝ Z] [CompleteSpace Z] [BorelSpace Z] [SecondCountableTopology Z]
     (X : Set E) (hXne : X.Nonempty) (hXcl : IsClosed X) (hXconv : Convex ℝ X)
@@ -690,7 +701,7 @@ theorem isMarkovKernel_foStepKernel [MeasurableSpace E] [BorelSpace E]
 
 /-- Constructive joint probability law on `foHistSpace Z T` of the first `T` draws
 `(z₁, ..., z_T)` generated by Algorithm 2 via `Measure.compProd`. -/
-@[expose] noncomputable def foPathLaw [MeasurableSpace E] [BorelSpace E]
+@[expose, nolint defsWithUnderscore] noncomputable def foPathLaw [MeasurableSpace E] [BorelSpace E]
     [SecondCountableTopology E] [MeasurableSpace Z] [NormedAddCommGroup Z]
     [InnerProductSpace ℝ Z] [CompleteSpace Z] [BorelSpace Z] [SecondCountableTopology Z]
     (X : Set E) (hXne : X.Nonempty) (hXcl : IsClosed X) (hXconv : Convex ℝ X)
@@ -823,46 +834,73 @@ theorem integral_foPathLaw_succ [MeasurableSpace E] [BorelSpace E] [SecondCounta
 
 end TrajectoryMeasurability
 
-/-! ### 3. Assumption 6 (finite gradient variance) and Lemma 5 -/
+/-! ### 3. Assumption 6 (finite gradient variance) and Lemma 4 -/
 
 section FiniteVariance
 
 variable {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [CompleteSpace Z] [MeasurableSpace Z]
 
-/-- **Assumption 6 (`a:finite_variance`)**: the first-order gradient estimator `foGradEst` has
-uniformly bounded conditional variance `≤ σ^2` (`0 < σ`) over all finite-first-moment
-distributions `p` (covering every iterate distribution `p_t`), epoch lengths `n : ℕ`, and
-decisions `x ∈ X`. -/
-def HasFiniteGradVariance (X : Set E) (lam : ℝ) (A : E →L[ℝ] Z) (ℓ : E → Z → ℝ) (σ : ℝ) : Prop :=
-  0 < σ ∧ ∀ p : Measure Z, IsFiniteFirstMomentProb p → ∀ n : ℕ, ∀ x ∈ X,
-    ∫ z, ‖foGradEst lam n A ℓ x z - foExpectedGrad lam n A ℓ p x‖ ^ 2 ∂p ≤ σ ^ 2
+/-- **Assumption 6 (`a:finite_variance`)**: along the Algorithm 2 trajectory driven by
+`(X, lam, D, A, ℓ, η, n, x₁, p₀)`, the first-order gradient estimator `foGradEst` at epoch
+`t = T + 1` has conditional variance `≤ σ^2` (`0 < σ`) under every realized epoch distribution
+`p_t = foNextDist X lam D A ℓ η n x₁ p₀ T ω` and for all `x ∈ X`. -/
+@[nolint defsWithUnderscore]
+def HasFiniteGradVariance (X : Set E) (lam : ℝ) (D : E → Measure Z) (A : E →L[ℝ] Z)
+    (ℓ : E → Z → ℝ) (η : ℕ → ℝ) (n : ℕ → ℕ) (x₁ : E) (p₀ : Measure Z) (σ : ℝ) : Prop :=
+  0 < σ ∧ ∀ (T : ℕ) (ω : foHistSpace Z T) (x : E), x ∈ X →
+    ∫ z, ‖foGradEst lam (n (T + 1)) A ℓ x z -
+      foExpectedGrad lam (n (T + 1)) A ℓ (foNextDist X lam D A ℓ η n x₁ p₀ T ω) x‖ ^ 2
+      ∂(foNextDist X lam D A ℓ η n x₁ p₀ T ω) ≤ σ ^ 2
 
 /-- Definitional unfolding of `HasFiniteGradVariance`. -/
-theorem hasFiniteGradVariance_def (X : Set E) (lam : ℝ) (A : E →L[ℝ] Z) (ℓ : E → Z → ℝ) (σ : ℝ) :
-    HasFiniteGradVariance X lam A ℓ σ ↔
-      0 < σ ∧ ∀ p : Measure Z, IsFiniteFirstMomentProb p → ∀ n : ℕ, ∀ x ∈ X,
-        ∫ z, ‖foGradEst lam n A ℓ x z - foExpectedGrad lam n A ℓ p x‖ ^ 2 ∂p ≤ σ ^ 2 := Iff.rfl
+theorem hasFiniteGradVariance_def (X : Set E) (lam : ℝ) (D : E → Measure Z) (A : E →L[ℝ] Z)
+    (ℓ : E → Z → ℝ) (η : ℕ → ℝ) (n : ℕ → ℕ) (x₁ : E) (p₀ : Measure Z) (σ : ℝ) :
+    HasFiniteGradVariance X lam D A ℓ η n x₁ p₀ σ ↔
+      0 < σ ∧ ∀ (T : ℕ) (ω : foHistSpace Z T) (x : E), x ∈ X →
+        ∫ z, ‖foGradEst lam (n (T + 1)) A ℓ x z -
+          foExpectedGrad lam (n (T + 1)) A ℓ (foNextDist X lam D A ℓ η n x₁ p₀ T ω) x‖ ^ 2
+          ∂(foNextDist X lam D A ℓ η n x₁ p₀ T ω) ≤ σ ^ 2 := Iff.rfl
 
 /-- Equivalence characterization of `HasFiniteGradVariance`. -/
-@[simp, grind =]
-theorem hasFiniteGradVariance_iff {X : Set E} {lam : ℝ} {A : E →L[ℝ] Z} {ℓ : E → Z → ℝ} {σ : ℝ} :
-    HasFiniteGradVariance X lam A ℓ σ ↔
-      0 < σ ∧ ∀ p : Measure Z, IsFiniteFirstMomentProb p → ∀ n : ℕ, ∀ x ∈ X,
-        ∫ z, ‖foGradEst lam n A ℓ x z - foExpectedGrad lam n A ℓ p x‖ ^ 2 ∂p ≤ σ ^ 2 := Iff.rfl
+theorem hasFiniteGradVariance_iff {X : Set E} {lam : ℝ} {D : E → Measure Z} {A : E →L[ℝ] Z}
+    {ℓ : E → Z → ℝ} {η : ℕ → ℝ} {n : ℕ → ℕ} {x₁ : E} {p₀ : Measure Z} {σ : ℝ} :
+    HasFiniteGradVariance X lam D A ℓ η n x₁ p₀ σ ↔
+      0 < σ ∧ ∀ (T : ℕ) (ω : foHistSpace Z T) (x : E), x ∈ X →
+        ∫ z, ‖foGradEst lam (n (T + 1)) A ℓ x z -
+          foExpectedGrad lam (n (T + 1)) A ℓ (foNextDist X lam D A ℓ η n x₁ p₀ T ω) x‖ ^ 2
+          ∂(foNextDist X lam D A ℓ η n x₁ p₀ T ω) ≤ σ ^ 2 := Iff.rfl
 
 /-- Positivity extractor for `HasFiniteGradVariance`. -/
-theorem HasFiniteGradVariance.sigma_pos {X : Set E} {lam : ℝ} {A : E →L[ℝ] Z} {ℓ : E → Z → ℝ}
-    {σ : ℝ} (h : HasFiniteGradVariance X lam A ℓ σ) : 0 < σ := h.1
+theorem HasFiniteGradVariance.sigma_pos {X : Set E} {lam : ℝ} {D : E → Measure Z}
+    {A : E →L[ℝ] Z} {ℓ : E → Z → ℝ} {η : ℕ → ℝ} {n : ℕ → ℕ} {x₁ : E} {p₀ : Measure Z}
+    {σ : ℝ} (h : HasFiniteGradVariance X lam D A ℓ η n x₁ p₀ σ) : 0 < σ := h.1
 
 /-- Variance bound extractor for `HasFiniteGradVariance`. -/
-theorem HasFiniteGradVariance.variance_le {X : Set E} {lam : ℝ} {A : E →L[ℝ] Z} {ℓ : E → Z → ℝ}
-    {σ : ℝ} (h : HasFiniteGradVariance X lam A ℓ σ) {p : Measure Z}
-    (hp : IsFiniteFirstMomentProb p) (n : ℕ) {x : E} (hx : x ∈ X) :
-    ∫ z, ‖foGradEst lam n A ℓ x z - foExpectedGrad lam n A ℓ p x‖ ^ 2 ∂p ≤ σ ^ 2 :=
-  h.2 p hp n x hx
+theorem HasFiniteGradVariance.variance_le {X : Set E} {lam : ℝ} {D : E → Measure Z}
+    {A : E →L[ℝ] Z} {ℓ : E → Z → ℝ} {η : ℕ → ℝ} {n : ℕ → ℕ} {x₁ : E} {p₀ : Measure Z}
+    {σ : ℝ} (h : HasFiniteGradVariance X lam D A ℓ η n x₁ p₀ σ)
+    (T : ℕ) (ω : foHistSpace Z T) {x : E} (hx : x ∈ X) :
+    ∫ z, ‖foGradEst lam (n (T + 1)) A ℓ x z -
+      foExpectedGrad lam (n (T + 1)) A ℓ (foNextDist X lam D A ℓ η n x₁ p₀ T ω) x‖ ^ 2
+      ∂(foNextDist X lam D A ℓ η n x₁ p₀ T ω) ≤ σ ^ 2 :=
+  h.2 T ω x hx
 
-/-- **Lemma 5 (`lem:sufficient_variance`)**: if the partial gradient variances under `p` are
+/-- Uniform variance bounds over all finite-first-moment measures imply trajectory-wise
+`HasFiniteGradVariance`. -/
+theorem hasFiniteGradVariance_of_uniform [OpensMeasurableSpace Z]
+    {X : Set E} {lam : ℝ} (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1)
+    {D : E → Measure Z} (hD : ∀ x : E, IsFiniteFirstMomentProb (D x))
+    {A : E →L[ℝ] Z} {ℓ : E → Z → ℝ} (η : ℕ → ℝ) (n : ℕ → ℕ) (x₁ : E)
+    {p₀ : Measure Z} (hp₀ : IsFiniteFirstMomentProb p₀) {σ : ℝ} (hσ : 0 < σ)
+    (hunif : ∀ p : Measure Z, IsFiniteFirstMomentProb p → ∀ m : ℕ, ∀ x ∈ X,
+      ∫ z, ‖foGradEst lam m A ℓ x z - foExpectedGrad lam m A ℓ p x‖ ^ 2 ∂p ≤ σ ^ 2) :
+    HasFiniteGradVariance X lam D A ℓ η n x₁ p₀ σ :=
+  ⟨hσ, fun T ω x hx ↦
+    hunif _ (isFiniteFirstMomentProb_foNextDist hlam₀ hlam₁ hD A ℓ X η n x₁ hp₀ T ω)
+      (n (T + 1)) x hx⟩
+
+/-- **Lemma 4 (`lem:sufficient_variance`)**: if the partial gradient variances under `p` are
 bounded by `s₁^2` and `s₂^2` (`0 ≤ s₁, s₂`), then the variance of `foGradEst` under `p` is bounded
 by `2 * (s₁^2 + ‖A‖^2 * s₂^2)`. -/
 theorem sufficient_variance_foGradEst [OpensMeasurableSpace Z] [SecondCountableTopology Z]
@@ -987,15 +1025,43 @@ private lemma integral_norm_sub_sq_le_integral_norm_sq {Z' F : Type*} [Measurabl
   rw [hid]
   exact sub_le_self _ (sq_nonneg _)
 
+/-- Trajectory-level **Lemma 4 (`lem:sufficient_variance`)**: if partial gradient variances along
+every realized epoch distribution `p_t = foNextDist X lam D A ℓ η n x₁ p₀ T ω` are bounded by
+`s₁^2` and `s₂^2` with `0 < 2 * (s₁^2 + ‖A‖^2 * s₂^2)`, then `HasFiniteGradVariance` holds with
+`σ = √(2 * (s₁^2 + ‖A‖^2 * s₂^2))`. -/
+theorem hasFiniteGradVariance_of_sufficient_variance [OpensMeasurableSpace Z]
+    [SecondCountableTopology Z] {X : Set E} {ℓ : E → Z → ℝ} {D : E → Measure Z} {L β ξ γ : ℝ}
+    (hStand : StandingAssumptions X ℓ D L β ξ γ) {lam : ℝ} (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1)
+    (A : E →L[ℝ] Z) (η : ℕ → ℝ) (n : ℕ → ℕ) (x₁ : E) {p₀ : Measure Z}
+    (hp₀ : IsFiniteFirstMomentProb p₀) {s₁ s₂ : ℝ} (hs₁ : 0 ≤ s₁) (hs₂ : 0 ≤ s₂)
+    (hσ_pos : 0 < 2 * (s₁ ^ 2 + ‖A‖ ^ 2 * s₂ ^ 2))
+    (hvarX : ∀ (T : ℕ) (ω : foHistSpace Z T) (x : E), x ∈ X →
+      ∫ z, ‖gradX ℓ x z - ∫ z', gradX ℓ x z' ∂(foNextDist X lam D A ℓ η n x₁ p₀ T ω)‖ ^ 2
+        ∂(foNextDist X lam D A ℓ η n x₁ p₀ T ω) ≤ s₁ ^ 2)
+    (hvarZ : ∀ (T : ℕ) (ω : foHistSpace Z T) (x : E), x ∈ X →
+      ∫ z, ‖gradZ ℓ x z - ∫ z', gradZ ℓ x z' ∂(foNextDist X lam D A ℓ η n x₁ p₀ T ω)‖ ^ 2
+        ∂(foNextDist X lam D A ℓ η n x₁ p₀ T ω) ≤ s₂ ^ 2) :
+    HasFiniteGradVariance X lam D A ℓ η n x₁ p₀
+      (Real.sqrt (2 * (s₁ ^ 2 + ‖A‖ ^ 2 * s₂ ^ 2))) := by
+  refine ⟨Real.sqrt_pos.mpr hσ_pos, fun T ω x hx ↦ ?_⟩
+  rw [Real.sq_sqrt hσ_pos.le]
+  exact sufficient_variance_foGradEst hStand hlam₀ hlam₁ (n (T + 1)) A
+    (isFiniteFirstMomentProb_foNextDist hlam₀ hlam₁ hStand.prob_D A ℓ X η n x₁ hp₀ T ω)
+    x hs₁ hs₂ (hvarX T ω x hx) (hvarZ T ω x hx)
+
 /-- Every `StandingAssumptions` instance with `0 < L` automatically satisfies Assumption 6
 (`HasFiniteGradVariance`) with `σ = √(2 * (L ^ 2 + ‖A‖ ^ 2 * L ^ 2))`. -/
 theorem hasFiniteGradVariance_of_standingAssumptions [OpensMeasurableSpace Z]
     [SecondCountableTopology Z] {X : Set E} {ℓ : E → Z → ℝ} {D : E → Measure Z} {L β ξ γ : ℝ}
     (hStand : StandingAssumptions X ℓ D L β ξ γ) (_hLpos : 0 < L) {lam : ℝ}
-    (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) (A : E →L[ℝ] Z) :
-    HasFiniteGradVariance X lam A ℓ (Real.sqrt (2 * (L ^ 2 + ‖A‖ ^ 2 * L ^ 2))) := by
+    (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) (A : E →L[ℝ] Z) (η : ℕ → ℝ) (n : ℕ → ℕ) (x₁ : E)
+    {p₀ : Measure Z} (hp₀ : IsFiniteFirstMomentProb p₀) :
+    HasFiniteGradVariance X lam D A ℓ η n x₁ p₀ (Real.sqrt (2 * (L ^ 2 + ‖A‖ ^ 2 * L ^ 2))) := by
   have hσ2 : 0 < 2 * (L ^ 2 + ‖A‖ ^ 2 * L ^ 2) := by positivity
-  refine ⟨Real.sqrt_pos.mpr hσ2, fun p hp n x _ ↦ ?_⟩
+  refine ⟨Real.sqrt_pos.mpr hσ2, fun T ω x _ ↦ ?_⟩
+  set p := foNextDist X lam D A ℓ η n x₁ p₀ T ω
+  have hp : IsFiniteFirstMomentProb p :=
+    isFiniteFirstMomentProb_foNextDist hlam₀ hlam₁ hStand.prob_D A ℓ X η n x₁ hp₀ T ω
   have _ := hp.isProbabilityMeasure
   rw [Real.sq_sqrt hσ2.le]
   have hvarX : ∫ z, ‖gradX ℓ x z - ∫ z', gradX ℓ x z' ∂p‖ ^ 2 ∂p ≤ L ^ 2 := by
@@ -1024,8 +1090,8 @@ theorem hasFiniteGradVariance_of_standingAssumptions [OpensMeasurableSpace Z]
             pow_le_pow_left₀ (norm_nonneg _)
               (norm_gradZ_le hStand.L_nonneg hStand.lip_jointLoss x z) 2
       _ = L ^ 2 := by rw [integral_const, probReal_univ, one_smul]
-  exact sufficient_variance_foGradEst hStand hlam₀ hlam₁ n A hp x hStand.L_nonneg hStand.L_nonneg
-    hvarX hvarZ
+  exact sufficient_variance_foGradEst hStand hlam₀ hlam₁ (n (T + 1)) A hp x hStand.L_nonneg
+    hStand.L_nonneg hvarX hvarZ
 
 end FiniteVariance
 

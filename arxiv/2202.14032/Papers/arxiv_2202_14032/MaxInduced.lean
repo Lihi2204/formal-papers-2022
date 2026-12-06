@@ -80,13 +80,13 @@ lemma pattern132_one : pattern132 1 = 2 := by rfl
 lemma pattern132_two : pattern132 2 = 1 := by rfl
 
 /-- Order-isomorphism preserves `≤` on linear orders. -/
-lemma IsOrderIsomorphic.le_iff {ι α β : Type*} [LinearOrder α] [LinearOrder β]
+private lemma IsOrderIsomorphic.le_iff {ι α β : Type*} [LinearOrder α] [LinearOrder β]
     {a : ι → α} {b : ι → β} (h : IsOrderIsomorphic a b) (i j : ι) :
     a i ≤ a j ↔ b i ≤ b j := by
   rw [← not_lt, ← not_lt, (isOrderIsomorphic_def a b).mp h j i]
 
 /-- Order-isomorphism preserves equality on linear orders. -/
-lemma IsOrderIsomorphic.eq_iff {ι α β : Type*} [LinearOrder α] [LinearOrder β]
+private lemma IsOrderIsomorphic.eq_iff {ι α β : Type*} [LinearOrder α] [LinearOrder β]
     {a : ι → α} {b : ι → β} (h : IsOrderIsomorphic a b) (i j : ι) :
     a i = a j ↔ b i = b j := by
   simp only [le_antisymm_iff, IsOrderIsomorphic.le_iff h]

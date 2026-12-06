@@ -11,7 +11,9 @@ module
    original authors is implied. See README.md.
 -/
 
+public import PaperLib.Geometry.Convex.Zonotope
 public import Papers.arxiv_2206_04844.GeneralExactPenalty
+import Papers.arxiv_2206_04844.PolyhedralProducts
 
 /-!
 # Optimal-Face Reduction and Full Multi-Affine Exact $\ell_1$ Penalty Theory
@@ -55,19 +57,19 @@ Mathematical Programs with Generalized Complementarity Constraints*:
 
 ## Source correspondence
 
-Source: `L1EP-submit.tex` (`arXiv:2206.04844`):
-- : `general_one_not_extreme_of_partial`, `general_one_not_extreme`,
-  `general_atMostOne_not_extreme`.
-- : `nonExtremeBlocks`, `mem_optSet_of_card_nonExtremeBlocks_le`,
-  `exact_penalty_of_partial`, `exact_penalty_of_exactPenaltyThreshold_le`,
-  `general_exact_penalty`.
--  (general multi-constraint exactness):
+Source: `L1EP-submit.tex` (`arXiv:2206.04844v1`):
+- Lemma 2 (`L1EP-submit.tex:372–382`): `general_one_not_extreme_of_partial`,
+  `general_one_not_extreme`, `general_atMostOne_not_extreme`.
+- Theorem 3 (`L1EP-submit.tex:386–401`): `nonExtremeBlocks`,
+  `mem_optSet_of_card_nonExtremeBlocks_le`, `exact_penalty_of_partial`,
+  `exact_penalty_of_exactPenaltyThreshold_le`, `general_exact_penalty`.
+- Section 4 (`L1EP-submit.tex:409–415`, general multi-constraint exactness):
   `general_multiaffine_penaltySum_exact`.
 
 ## Formalization notes
 
-- In , , and
-  (`L1EP-submit.tex`, `arXiv:2206.04844`), the full exactness and one-non-extreme-block theorems
+- In Lemma 2, Theorem 3, and Section 4 (`L1EP-submit.tex`, `arXiv:2206.04844v1`), the full
+  exactness and one-non-extreme-block theorems
   inherit nonemptiness of the feasible region `(feasibleSet P p).Nonempty` from partial exactness
   (and compactness of the product domain in the multi-constraint extension); the reductions
   `general_one_not_extreme_of_partial` and `exact_penalty_of_partial` isolate the face-induction
@@ -75,7 +77,7 @@ Source: `L1EP-submit.tex` (`arXiv:2206.04844`):
   hypothesis.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_04844
 
@@ -91,6 +93,7 @@ variable {ι : Type*} [Fintype ι] {E : ι → Type*}
   [∀ i, AddCommGroup (E i)] [∀ i, Module ℝ (E i)]
 
 /-- The finset of block indices `i : ι` at which `z i` is not an extreme point of `P i`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nonExtremeBlocks (P : ∀ i, Set (E i)) (z : PiLp 2 E) : Finset ι :=
   @Finset.filter ι (fun i ↦ z i ∉ (P i).extremePoints ℝ) (Classical.decPred _) Finset.univ
 

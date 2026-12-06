@@ -819,4 +819,9 @@ theorem prob_position_not_authenticated_le_sum {Ω : Type*} [MeasurableSpace Ω]
   rw [hset]
   exact measure_iUnion_fintype_le P _
 
+attribute [nolint defsWithUnderscore]
+  authThreshold measAuthIndicator paperAnnexAGenAuthVariance paperEq25AuthVariance
+  positionAuthProduct repairedAuthVariance repairedAuthVarianceNNReal
+  residualCoeffs residualRV sevenGaussianMeasure
+
 end Papers.arxiv_2204_14026

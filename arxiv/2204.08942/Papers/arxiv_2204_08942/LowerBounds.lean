@@ -42,28 +42,33 @@ boundary omissions in the source text.
 
 ## Source correspondence
 
-- `circulant_block.tex` (`\label{sec:lower}`, `arXiv:2204.08942v2`):
-  - `\label{thm:ni=ki+di}`: `Papers.arxiv_2204_08942.rank_add_one_le_binaryRank_of_eq_add_gcd`,
+- `circulant_block.tex` (Section 4, `circulant_block.tex:802-928`, `arXiv:2204.08942v2`):
+  - Theorem 4.6 (`circulant_block.tex:807-823`):
+    `Papers.arxiv_2204_08942.rank_add_one_le_binaryRank_of_eq_add_gcd`,
     `Papers.arxiv_2204_08942.erratum_thm_ni_eq_ki_add_di_counterexample`.
-  - `\label{lemma:weighted_rec}`:
+  - Lemma 4.7 (`circulant_block.tex:827-853`):
     `Papers.arxiv_2204_08942.rank_add_one_le_or_exists_rect_weight_lt`.
-  - `\label{thm:ki_divides_ni+1}`: `Papers.arxiv_2204_08942.rank_add_one_le_binaryRank_of_dvd`.
-  - `\label{thm:common_k_d}`:
+  - Theorem 1.6 (`circulant_block.tex:273-278, 858-873`):
+    `Papers.arxiv_2204_08942.rank_add_one_le_binaryRank_of_dvd`.
+  - Theorem 4.8 (`circulant_block.tex:877-891`):
     `Papers.arxiv_2204_08942.rank_add_one_le_binaryRank_of_dvd_gcd_of_lt_rank`.
-  - `\label{thm:common_k_d_same}`: `Papers.arxiv_2204_08942.rank_add_one_le_binaryRank_of_gcd_eq`.
-  - `\label{thm:D_n_k}`: `Papers.arxiv_2204_08942.min_rank_add_one_le_binaryRank_circulantZeros`.
-  - `\label{thm:prime}`: `Papers.arxiv_2204_08942.min_rank_add_one_le_binaryRank_of_prime_sub`,
+  - Theorem 4.9 (`circulant_block.tex:895-906`):
+    `Papers.arxiv_2204_08942.rank_add_one_le_binaryRank_of_gcd_eq`.
+  - Theorem 1.7 (`circulant_block.tex:282-284, 910-915`):
+    `Papers.arxiv_2204_08942.min_rank_add_one_le_binaryRank_circulantZeros`.
+  - Theorem 4.10 (`circulant_block.tex:919-928`):
+    `Papers.arxiv_2204_08942.min_rank_add_one_le_binaryRank_of_prime_sub`,
     `Papers.arxiv_2204_08942.erratum_thm_prime_counterexample`.
 
 ## Formalization notes
 
-- `\label{thm:ni=ki+di}` (lines 807-823) omits `k_j > 0` on block `j` with
+- Theorem 4.6 (`circulant_block.tex:807-823`) omits `k_j > 0` on block `j` with
   `n_j = k_j + gcd(n_j, k_j)` and `gcd(n_j, k_j) > 1`: at `m = 1, k_1 = 0, n_1 = 2`, the
   complement is all-ones with `binaryRank = rank = 1`
   (`Papers.arxiv_2204_08942.erratum_thm_ni_eq_ki_add_di_counterexample`), repaired by `0 < k j`
   (`Papers.arxiv_2204_08942.rank_add_one_le_binaryRank_of_eq_add_gcd`).
-- `\label{thm:prime}` (lines 919-928) omits `k = 1 ∨ ∀ i, k < n i`: at `m = 2, k = 2, n = (2, 2)`,
-  `n - k = 2` is prime and `min(rank + 1, n) = 3 > 2 = binaryRank`
+- Theorem 4.10 (`circulant_block.tex:919-928`) omits `k = 1 ∨ ∀ i, k < n i`: at
+  `m = 2, k = 2, n = (2, 2)`, `n - k = 2` is prime and `min(rank + 1, n) = 3 > 2 = binaryRank`
   (`Papers.arxiv_2204_08942.erratum_thm_prime_counterexample`), repaired in
   `Papers.arxiv_2204_08942.min_rank_add_one_le_binaryRank_of_prime_sub`.
 -/

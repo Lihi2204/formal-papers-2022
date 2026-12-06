@@ -14,7 +14,6 @@ module
 public import PaperLib.InformationTheory.QuantumEntropy.Gibbs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Papers.arxiv_2204_03601.BipartiteNegativity
-public import Papers.arxiv_2204_03601.EntanglementScaling
 
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Data.Fintype.BigOperators
@@ -22,6 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2204_03601.EntanglementScaling
 import Papers.arxiv_2204_03601.PauliAndMajorana
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 import TauCeti.Analysis.Matrix.Kronecker
@@ -42,10 +42,10 @@ Rogerson, Pollmann, and Roy, *Entanglement entropy and negativity in the Ising m
 - **Canonical MPS tensors and isometric chain contractions**:
   `Papers.arxiv_2204_03601.IsLeftCanonical`, `Papers.arxiv_2204_03601.IsRightCanonical`,
   `Papers.arxiv_2204_03601.IsSchmidtCanonical`, `isRightCanonical_of_isSchmidtCanonical`,
-  `Papers.arxiv_2204_03601.mpsChainProd`, `isLeftCanonical_mpsChainProd`,
-  `isRightCanonical_mpsChainProd`, `Papers.arxiv_2204_03601.mpsLeftIsometry`,
-  `Papers.arxiv_2204_03601.mpsRightIsometry`, `conjTranspose_mul_self_mpsLeftIsometry`, and
-  `conjTranspose_mul_self_mpsRightIsometry`.
+  `exists_isSchmidtCanonical_witness`, `Papers.arxiv_2204_03601.mpsChainProd`,
+  `isLeftCanonical_mpsChainProd`, `isRightCanonical_mpsChainProd`,
+  `Papers.arxiv_2204_03601.mpsLeftIsometry`, `Papers.arxiv_2204_03601.mpsRightIsometry`,
+  `conjTranspose_mul_self_mpsLeftIsometry`, and `conjTranspose_mul_self_mpsRightIsometry`.
 - **Tripartite MPS compression and witnesses**:
   `Papers.arxiv_2204_03601.mpsKetBipartite`, `Papers.arxiv_2204_03601.segmentTransferMatrix`,
   `Papers.arxiv_2204_03601.compressedReducedDensity`,
@@ -68,7 +68,7 @@ Corresponds to `Appendix.tex` (`arXiv:2204.03601v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,18 +85,18 @@ $\sum_s A_s^\dagger A_s = I_{\chi_R}$. -/
 def IsLeftCanonical {D χL χR : ℕ} (A : Fin D → Matrix (Fin χL) (Fin χR) ℂ) : Prop :=
   ∑ s : Fin D, (A s)ᴴ * A s = 1
 theorem isLeftCanonical_def {D χL χR : ℕ} (A : Fin D → Matrix (Fin χL) (Fin χR) ℂ) :
-    IsLeftCanonical A = (∑ s : Fin D, (A s)ᴴ * A s = 1) := rfl
+    IsLeftCanonical A = (∑ s : Fin D, (A s)ᴴ * A s = 1) := by rfl
 theorem isLeftCanonical_iff {D χL χR : ℕ} (A : Fin D → Matrix (Fin χL) (Fin χR) ℂ) :
-    IsLeftCanonical A ↔ ∑ s : Fin D, (A s)ᴴ * A s = 1 := Iff.rfl
+    IsLeftCanonical A ↔ ∑ s : Fin D, (A s)ᴴ * A s = 1 := by exact Iff.rfl
 
 /-- Right-canonical condition for a site tensor `B : Fin D → Matrix (Fin χL) (Fin χR) ℂ`:
 $\sum_s B_s B_s^\dagger = I_{\chi_L}$. -/
 def IsRightCanonical {D χL χR : ℕ} (B : Fin D → Matrix (Fin χL) (Fin χR) ℂ) : Prop :=
   ∑ s : Fin D, B s * (B s)ᴴ = 1
 theorem isRightCanonical_def {D χL χR : ℕ} (B : Fin D → Matrix (Fin χL) (Fin χR) ℂ) :
-    IsRightCanonical B = (∑ s : Fin D, B s * (B s)ᴴ = 1) := rfl
+    IsRightCanonical B = (∑ s : Fin D, B s * (B s)ᴴ = 1) := by rfl
 theorem isRightCanonical_iff {D χL χR : ℕ} (B : Fin D → Matrix (Fin χL) (Fin χR) ℂ) :
-    IsRightCanonical B ↔ ∑ s : Fin D, B s * (B s)ᴴ = 1 := Iff.rfl
+    IsRightCanonical B ↔ ∑ s : Fin D, B s * (B s)ᴴ = 1 := by exact Iff.rfl
 
 /-- Schmidt-canonical right-contraction condition relating a site tensor `A` to adjacent bond
 Schmidt spectra `ΛL` and `ΛR`:
@@ -109,12 +109,12 @@ theorem isSchmidtCanonical_def {D χL χR : ℕ} (A : Fin D → Matrix (Fin χL)
     (ΛL : Fin χL → ℝ) (ΛR : Fin χR → ℝ) :
     IsSchmidtCanonical A ΛL ΛR =
       (∑ s : Fin D, A s * Matrix.diagonal (fun β ↦ ((ΛR β ^ 2 : ℝ) : ℂ)) * (A s)ᴴ =
-        Matrix.diagonal (fun α ↦ ((ΛL α ^ 2 : ℝ) : ℂ))) := rfl
+        Matrix.diagonal (fun α ↦ ((ΛL α ^ 2 : ℝ) : ℂ))) := by rfl
 theorem isSchmidtCanonical_iff {D χL χR : ℕ} (A : Fin D → Matrix (Fin χL) (Fin χR) ℂ)
     (ΛL : Fin χL → ℝ) (ΛR : Fin χR → ℝ) :
     IsSchmidtCanonical A ΛL ΛR ↔
       ∑ s : Fin D, A s * Matrix.diagonal (fun β ↦ ((ΛR β ^ 2 : ℝ) : ℂ)) * (A s)ᴴ =
-        Matrix.diagonal (fun α ↦ ((ΛL α ^ 2 : ℝ) : ℂ)) := Iff.rfl
+        Matrix.diagonal (fun α ↦ ((ΛL α ^ 2 : ℝ) : ℂ)) := by exact Iff.rfl
 
 /-- Gauge transformation from Schmidt-canonical tensors to right-canonical tensors: when all left
 Schmidt values $\Lambda_L(\alpha)$ are nonzero, setting $B_s = \Lambda_L^{-1} A_s \Lambda_R$
@@ -161,6 +161,28 @@ theorem isRightCanonical_of_isSchmidtCanonical {D χL χR : ℕ}
     simp only [Matrix.diagonal_apply_eq, Matrix.one_apply_eq]; push_cast; field_simp [hne]
   · simp [h]
 
+/-- Non-degenerate ($D = 2$, $\chi_L = \chi_R = 2$) witness that `IsSchmidtCanonical` and
+$\forall \alpha, \Lambda_L(\alpha) \ne 0$ hold simultaneously with distinct right-bond Schmidt
+values, ensuring `isRightCanonical_of_isSchmidtCanonical` is non-vacuous. -/
+theorem exists_isSchmidtCanonical_witness :
+    ∃ (A : Fin 2 → Matrix (Fin 2) (Fin 2) ℂ) (ΛL ΛR : Fin 2 → ℝ),
+      IsSchmidtCanonical A ΛL ΛR ∧ (∀ α, ΛL α ≠ 0) ∧ (∀ β, ΛR β ≠ 0) ∧ ΛR 0 ≠ ΛR 1 := by
+  let c : ℂ := ((1 / Real.sqrt 2 : ℝ) : ℂ)
+  let A : Fin 2 → Matrix (Fin 2) (Fin 2) ℂ := fun s ↦
+    if s = 0 then c • (1 : Matrix (Fin 2) (Fin 2) ℂ) else c • pauliX
+  let ΛL : Fin 2 → ℝ := ![1 / Real.sqrt 2, 1 / Real.sqrt 2]
+  let ΛR : Fin 2 → ℝ := ![3 / 5, 4 / 5]
+  refine ⟨A, ΛL, ΛR, ?_, ?_, ?_, by norm_num [ΛR]⟩
+  · rw [isSchmidtCanonical_iff, Fin.sum_univ_two]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [A, c, ΛL, ΛR, pauliX_def, Matrix.mul_apply, Fin.sum_univ_two] <;>
+      ring_nf
+  · intro α
+    fin_cases α <;> simp [ΛL]
+  · intro β
+    fin_cases β <;> norm_num [ΛR]
+
 /-- Matrix product contraction along an $m$-site MPS chain with bond dimensions `d : Fin (m + 1)
 → ℕ`, site tensors `A`, and physical configuration `s : Fin m → Fin D`. -/
 def mpsChainProd (D : ℕ) : (m : ℕ) → (d : Fin (m + 1) → ℕ) →
@@ -178,7 +200,7 @@ theorem mpsChainProd_zero (D : ℕ) (d : Fin 1 → ℕ)
     (A : (k : Fin 0) → Fin D → Matrix (Fin (d k.castSucc)) (Fin (d k.succ)) ℂ)
     (s : Fin 0 → Fin D) :
     mpsChainProd D 0 d A s =
-      (1 : Matrix (Fin (d 0)) (Fin (d 0)) ℂ).submatrix id (Fin.cast rfl) := rfl
+      (1 : Matrix (Fin (d 0)) (Fin (d 0)) ℂ).submatrix id (Fin.cast rfl) := by rfl
 
 theorem mpsChainProd_succ (D m : ℕ) (d : Fin (m + 2) → ℕ)
     (A : (k : Fin (m + 1)) → Fin D → Matrix (Fin (d k.castSucc)) (Fin (d k.succ)) ℂ)
@@ -186,7 +208,7 @@ theorem mpsChainProd_succ (D m : ℕ) (d : Fin (m + 2) → ℕ)
     mpsChainProd D (m + 1) d A s =
       (A 0 (s 0) *
         mpsChainProd D m (fun i ↦ d i.succ) (fun k ↦ A k.succ) (fun k ↦ s k.succ)).submatrix
-        (Fin.cast (by simp)) (Fin.cast rfl) := rfl
+        (Fin.cast (by simp)) (Fin.cast rfl) := by rfl
 
 private def piSuccEquiv (D m : ℕ) : Fin D × (Fin m → Fin D) ≃ (Fin (m + 1) → Fin D) where
   toFun p := Fin.cases p.1 p.2
@@ -361,7 +383,7 @@ def mpsLeftIsometry (D m : ℕ) (d : Fin (m + 1) → ℕ) (hd0 : d 0 = 1)
 theorem mpsLeftIsometry_def (D m : ℕ) (d : Fin (m + 1) → ℕ) (hd0 : d 0 = 1)
     (A : (k : Fin m) → Fin D → Matrix (Fin (d k.castSucc)) (Fin (d k.succ)) ℂ) :
     mpsLeftIsometry D m d hd0 A =
-      Matrix.of fun s α ↦ mpsChainProd D m d A s ⟨0, by omega⟩ α := rfl
+      Matrix.of fun s α ↦ mpsChainProd D m d A s ⟨0, by omega⟩ α := by rfl
 
 /-- When all site tensors in the left block are left-canonical and `d 0 = 1`, `mpsLeftIsometry`
 satisfies the exact isometric relation $V_L^\dagger V_L = I$. -/
@@ -392,7 +414,7 @@ theorem mpsRightIsometry_def (D m : ℕ) (d : Fin (m + 1) → ℕ)
     (hdm : d ⟨m, Nat.lt_succ_self m⟩ = 1)
     (B : (k : Fin m) → Fin D → Matrix (Fin (d k.castSucc)) (Fin (d k.succ)) ℂ) :
     mpsRightIsometry D m d hdm B =
-      Matrix.of fun s β ↦ mpsChainProd D m d B s β ⟨0, by omega⟩ := rfl
+      Matrix.of fun s β ↦ mpsChainProd D m d B s β ⟨0, by omega⟩ := by rfl
 
 /-- When all site tensors in the right block are right-canonical and `d ⟨m, _⟩ = 1`,
 `mpsRightIsometry` satisfies the exact isometric relation $V_R^\dagger V_R = I$. -/
@@ -432,13 +454,13 @@ theorem mpsKetBipartite_def {χ₁ χ₂ : ℕ} {ιL ιA ιR : Type*} (VL : Matr
     (VR : Matrix ιR (Fin χ₂) ℂ) :
     mpsKetBipartite VL MA Λ VR =
       Matrix.of fun p sA ↦
-        ∑ α : Fin χ₁, ∑ β : Fin χ₂, VL p.1 α * MA sA α β * Λ β * VR p.2 β := rfl
+        ∑ α : Fin χ₁, ∑ β : Fin χ₂, VL p.1 α * MA sA α β * Λ β * VR p.2 β := by rfl
 @[simp, grind =]
 theorem mpsKetBipartite_apply {χ₁ χ₂ : ℕ} {ιL ιA ιR : Type*} (VL : Matrix ιL (Fin χ₁) ℂ)
     (MA : ιA → Matrix (Fin χ₁) (Fin χ₂) ℂ) (Λ : Fin χ₂ → ℂ)
     (VR : Matrix ιR (Fin χ₂) ℂ) (p : ιL × ιR) (sA : ιA) :
     mpsKetBipartite VL MA Λ VR p sA =
-      ∑ α : Fin χ₁, ∑ β : Fin χ₂, VL p.1 α * MA sA α β * Λ β * VR p.2 β := rfl
+      ∑ α : Fin χ₁, ∑ β : Fin χ₂, VL p.1 α * MA sA α β * Λ β * VR p.2 β := by rfl
 
 /-- Segment transfer matrix $T_A$ obtained by contracting the physical index $s_A$ of the central
 segment tensors $M_A(s_A)$ with their conjugates $M_A(s_A)^\ast$. -/
@@ -449,12 +471,12 @@ def segmentTransferMatrix {χ₁ χ₂ : ℕ} {ιA : Type*} [Fintype ιA]
 theorem segmentTransferMatrix_def {χ₁ χ₂ : ℕ} {ιA : Type*} [Fintype ιA]
     (MA : ιA → Matrix (Fin χ₁) (Fin χ₂) ℂ) :
     segmentTransferMatrix MA =
-      Matrix.of fun p q ↦ ∑ sA : ιA, MA sA p.1 q.1 * star (MA sA p.2 q.2) := rfl
+      Matrix.of fun p q ↦ ∑ sA : ιA, MA sA p.1 q.1 * star (MA sA p.2 q.2) := by rfl
 @[simp, grind =]
 theorem segmentTransferMatrix_apply {χ₁ χ₂ : ℕ} {ιA : Type*} [Fintype ιA]
     (MA : ιA → Matrix (Fin χ₁) (Fin χ₂) ℂ) (p : Fin χ₁ × Fin χ₁) (q : Fin χ₂ × Fin χ₂) :
     segmentTransferMatrix MA p q =
-      ∑ sA : ιA, MA sA p.1 q.1 * star (MA sA p.2 q.2) := rfl
+      ∑ sA : ιA, MA sA p.1 q.1 * star (MA sA p.2 q.2) := by rfl
 
 /-- Bond-compressed reduced density operator $\tilde{\rho}_{B_1 \cup B_2}$ of dimension
 $\chi_1 \chi_2 \times \chi_1 \chi_2$ formed by contracting the segment transfer matrix $T_A$
@@ -468,12 +490,12 @@ theorem compressedReducedDensity_def {χ₁ χ₂ : ℕ} {ιA : Type*} [Fintype 
     (MA : ιA → Matrix (Fin χ₁) (Fin χ₂) ℂ) (Λ : Fin χ₂ → ℂ) :
     compressedReducedDensity MA Λ =
       Matrix.of fun p q ↦
-        Λ p.2 * segmentTransferMatrix MA (p.1, q.1) (p.2, q.2) * star (Λ q.2) := rfl
+        Λ p.2 * segmentTransferMatrix MA (p.1, q.1) (p.2, q.2) * star (Λ q.2) := by rfl
 @[simp, grind =]
 theorem compressedReducedDensity_apply {χ₁ χ₂ : ℕ} {ιA : Type*} [Fintype ιA]
     (MA : ιA → Matrix (Fin χ₁) (Fin χ₂) ℂ) (Λ : Fin χ₂ → ℂ) (p q : Fin χ₁ × Fin χ₂) :
     compressedReducedDensity MA Λ p q =
-      Λ p.2 * segmentTransferMatrix MA (p.1, q.1) (p.2, q.2) * star (Λ q.2) := rfl
+      Λ p.2 * segmentTransferMatrix MA (p.1, q.1) (p.2, q.2) * star (Λ q.2) := by rfl
 
 /-- Bond-compressed partial transpose $\tilde{\rho}_{B_1 \cup B_2}^{T_{B_2}}$ obtained by twisting
 the right virtual bond indices $(p_2 \leftrightarrow q_2)$ on `compressedReducedDensity MA Λ`. -/
@@ -486,12 +508,12 @@ theorem compressedPartialTranspose_def {χ₁ χ₂ : ℕ} {ιA : Type*} [Fintyp
     (MA : ιA → Matrix (Fin χ₁) (Fin χ₂) ℂ) (Λ : Fin χ₂ → ℂ) :
     compressedPartialTranspose MA Λ =
       Matrix.of fun p q ↦
-        Λ q.2 * segmentTransferMatrix MA (p.1, q.1) (q.2, p.2) * star (Λ p.2) := rfl
+        Λ q.2 * segmentTransferMatrix MA (p.1, q.1) (q.2, p.2) * star (Λ p.2) := by rfl
 @[simp, grind =]
 theorem compressedPartialTranspose_apply {χ₁ χ₂ : ℕ} {ιA : Type*} [Fintype ιA]
     (MA : ιA → Matrix (Fin χ₁) (Fin χ₂) ℂ) (Λ : Fin χ₂ → ℂ) (p q : Fin χ₁ × Fin χ₂) :
     compressedPartialTranspose MA Λ p q =
-      Λ q.2 * segmentTransferMatrix MA (p.1, q.1) (q.2, p.2) * star (Λ p.2) := rfl
+      Λ q.2 * segmentTransferMatrix MA (p.1, q.1) (q.2, p.2) * star (Λ p.2) := by rfl
 
 /-- Twisting the right virtual legs in `compressedPartialTranspose` coincides identically with
 `partialTransposeRight (compressedReducedDensity MA Λ)`. -/
@@ -499,7 +521,8 @@ theorem compressedPartialTranspose_eq_partialTransposeRight {χ₁ χ₂ : ℕ} 
     [Fintype ιA] (MA : ιA → Matrix (Fin χ₁) (Fin χ₂) ℂ) (Λ : Fin χ₂ → ℂ) :
     compressedPartialTranspose MA Λ =
       partialTransposeRight (compressedReducedDensity MA Λ) := by
-  ext ⟨p₁, p₂⟩ ⟨q₁, q₂⟩; rw [partialTransposeRight_apply]; rfl
+  ext ⟨p₁, p₂⟩ ⟨q₁, q₂⟩
+  rw [partialTransposeRight_eq, PaperLib.Matrix.partialTransposeRight_apply]; rfl
 
 /-- Exact isometric compression of the reduced density operator
 $\mathrm{Tr}_A \ket{\Psi}\bra{\Psi} = (V_L \otimes V_R)\,\tilde{\rho}_{B_1 \cup B_2}\,

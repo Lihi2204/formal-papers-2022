@@ -62,7 +62,7 @@ with its existence for `[IsConnected G]`.
 
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory
 
@@ -81,13 +81,13 @@ def anchorFunctor (G : Type u) [Category.{v} G] : G ⥤ Codiscrete G where
   map _ := default
 
 theorem anchorFunctor_def (G : Type u) [Category.{v} G] :
-    anchorFunctor G = { obj := Codiscrete.mk, map := fun _ ↦ default } := rfl
+    anchorFunctor G = { obj := Codiscrete.mk, map := fun _ ↦ default } := by rfl
 
 @[simp, grind =] theorem anchorFunctor_obj (G : Type u) [Category.{v} G] (x : G) :
-    (anchorFunctor G).obj x = Codiscrete.mk x := rfl
+    (anchorFunctor G).obj x = Codiscrete.mk x := by rfl
 
 @[simp, grind =] theorem anchorFunctor_map (G : Type u) [Category.{v} G] {x y : G} (f : x ⟶ y) :
-    (anchorFunctor G).map f = default := rfl
+    (anchorFunctor G).map f = default := by rfl
 
 /-- `anchorFunctor G` is bijective on objects. -/
 theorem anchorFunctor_obj_bijective (G : Type u) [Category.{v} G] :
@@ -99,7 +99,7 @@ def isotropySubgroupoid (G : Type u) [Groupoid.{v} G] : Subgroupoid G :=
   Subgroupoid.ker (anchorFunctor G)
 
 theorem isotropySubgroupoid_def (G : Type u) [Groupoid.{v} G] :
-    isotropySubgroupoid G = Subgroupoid.ker (anchorFunctor G) := rfl
+    isotropySubgroupoid G = Subgroupoid.ker (anchorFunctor G) := by rfl
 
 /-- An arrow `f : x ⟶ y` belongs to `isotropySubgroupoid G` if and only if `x = y`. -/
 @[simp, grind =]
@@ -196,7 +196,7 @@ variable {G : Type u} [Groupoid.{v} G] (x₀ : G) (α : ∀ x : G, (x₀ ⟶ x))
 /-- Forward splitting functor `SingleObj (End x₀) × Codiscrete G ⥤ G` determined by a basepoint
 `x₀ : G` and a section `α : ∀ x : G, (x₀ ⟶ x)`, sending `(★, y) ↦ y.as` and
 `(γ, _) ↦ (α y₁)⁻¹ ≫ γ ≫ α y₂`. -/
-def splitIsoFunctor : SingleObj (End x₀) × Codiscrete G ⥤ G where
+@[expose] def splitIsoFunctor : SingleObj (End x₀) × Codiscrete G ⥤ G where
   obj p := p.2.as
   map {p₁ p₂} φ := Groupoid.inv (α p₁.2.as) ≫ φ.1.asHom ≫ α p₂.2.as
   map_id p := by change Groupoid.inv (α p.2.as) ≫ 𝟙 x₀ ≫ α p.2.as = 𝟙 p.2.as; simp
@@ -206,7 +206,7 @@ def splitIsoFunctor : SingleObj (End x₀) × Codiscrete G ⥤ G where
 
 /-- Inverse splitting functor `G ⥤ SingleObj (End x₀) × Codiscrete G` determined by `x₀` and
 `α`, sending `x ↦ (★, Codiscrete.mk x)` and `f : x ⟶ y` to `(α x ≫ f ≫ (α y)⁻¹, default)`. -/
-def splitIsoInv : G ⥤ SingleObj (End x₀) × Codiscrete G where
+@[expose] def splitIsoInv : G ⥤ SingleObj (End x₀) × Codiscrete G where
   obj x := (SingleObj.star (End x₀), Codiscrete.mk x)
   map {x y} f := (End.of (α x ≫ f ≫ Groupoid.inv (α y)), default)
   map_id x := by
@@ -225,27 +225,27 @@ theorem splitIsoFunctor_def :
       { obj := fun p ↦ p.2.as
         map := fun {p₁ p₂} φ ↦ Groupoid.inv (α p₁.2.as) ≫ φ.1.asHom ≫ α p₂.2.as
         map_id := (splitIsoFunctor x₀ α).map_id
-        map_comp := (splitIsoFunctor x₀ α).map_comp } := rfl
+        map_comp := (splitIsoFunctor x₀ α).map_comp } := by rfl
 
 @[simp, grind =] theorem splitIsoFunctor_obj (p : SingleObj (End x₀) × Codiscrete G) :
-    (splitIsoFunctor x₀ α).obj p = p.2.as := rfl
+    (splitIsoFunctor x₀ α).obj p = p.2.as := by rfl
 
 @[simp, grind =] theorem splitIsoFunctor_map {p₁ p₂ : SingleObj (End x₀) × Codiscrete G}
     (φ : p₁ ⟶ p₂) :
-    (splitIsoFunctor x₀ α).map φ = Groupoid.inv (α p₁.2.as) ≫ φ.1.asHom ≫ α p₂.2.as := rfl
+    (splitIsoFunctor x₀ α).map φ = Groupoid.inv (α p₁.2.as) ≫ φ.1.asHom ≫ α p₂.2.as := by rfl
 
 theorem splitIsoInv_def :
     splitIsoInv x₀ α =
       { obj := fun x ↦ (SingleObj.star (End x₀), Codiscrete.mk x)
         map := fun {x y} f ↦ (End.of (α x ≫ f ≫ Groupoid.inv (α y)), default)
         map_id := (splitIsoInv x₀ α).map_id
-        map_comp := (splitIsoInv x₀ α).map_comp } := rfl
+        map_comp := (splitIsoInv x₀ α).map_comp } := by rfl
 
 @[simp, grind =] theorem splitIsoInv_obj (x : G) :
-    (splitIsoInv x₀ α).obj x = (SingleObj.star (End x₀), Codiscrete.mk x) := rfl
+    (splitIsoInv x₀ α).obj x = (SingleObj.star (End x₀), Codiscrete.mk x) := by rfl
 
 @[simp, grind =] theorem splitIsoInv_map {x y : G} (f : x ⟶ y) :
-    (splitIsoInv x₀ α).map f = (End.of (α x ≫ f ≫ Groupoid.inv (α y)), default) := rfl
+    (splitIsoInv x₀ α).map f = (End.of (α x ≫ f ≫ Groupoid.inv (α y)), default) := by rfl
 
 /-- `splitIsoFunctor x₀ α ⋙ splitIsoInv x₀ α` is strictly equal to the identity functor. -/
 @[simp]
@@ -294,7 +294,7 @@ theorem splitIsoFunctor_map_bijective (p₁ p₂ : SingleObj (End x₀) × Codis
       End.of (α x₁ ≫ (Groupoid.inv (α x₁) ≫ ψ.1.asHom ≫ α x₂) ≫ Groupoid.inv (α x₂)) at hfst
     rw [hred φ.1.asHom, hred ψ.1.asHom] at hfst
     exact Prod.ext hfst rfl
-  · dsimp only [splitIsoFunctor_obj] at f
+  · dsimp only [splitIsoFunctor] at f
     refine ⟨(End.of (α x₁ ≫ f ≫ Groupoid.inv (α x₂)), default), ?_⟩
     change Groupoid.inv (α x₁) ≫ (α x₁ ≫ f ≫ Groupoid.inv (α x₂)) ≫ α x₂ = f
     rw [← Category.assoc, ← Category.assoc, Groupoid.inv_comp, Category.id_comp,
@@ -305,6 +305,7 @@ theorem splitIsoInv_map_bijective (x y : G) :
     Function.Bijective (fun f : x ⟶ y ↦ (splitIsoInv x₀ α).map f) := by
   refine ⟨fun f g h ↦ ?_, fun φ ↦ ?_⟩
   · have h' := congrArg (splitIsoFunctor x₀ α).map h
+    dsimp only [splitIsoFunctor, splitIsoInv] at h'
     simpa [Category.assoc] using h'
   · rcases φ with ⟨⟨γ⟩, u⟩
     have hu : u = default := Subsingleton.elim _ _; subst hu
@@ -320,15 +321,15 @@ def splitEquivalence : SingleObj (End x₀) × Codiscrete G ≌ G :=
     (eqToIso (splitIsoInv_comp_splitIsoFunctor x₀ α))
 
 @[simp, grind =] theorem splitEquivalence_functor :
-    (splitEquivalence x₀ α).functor = splitIsoFunctor x₀ α := rfl
+    (splitEquivalence x₀ α).functor = splitIsoFunctor x₀ α := by rfl
 
 @[simp, grind =] theorem splitEquivalence_inverse :
-    (splitEquivalence x₀ α).inverse = splitIsoInv x₀ α := rfl
+    (splitEquivalence x₀ α).inverse = splitIsoInv x₀ α := by rfl
 
 /-- `splitIsoInv x₀ α` splits the projection `anchorFunctor G : G ⥤ Codiscrete G`. -/
 theorem splitIsoInv_comp_snd :
     splitIsoInv x₀ α ⋙ CategoryTheory.Prod.snd (SingleObj (End x₀)) (Codiscrete G) =
-      anchorFunctor G := rfl
+      anchorFunctor G := by rfl
 
 /-- When `α x₀ = 𝟙 x₀`, `splitIsoFunctor x₀ α` restricts on the basepoint fiber to `End x₀`. -/
 theorem splitIsoFunctor_map_at_basepoint (hα : α x₀ = 𝟙 x₀)
@@ -338,7 +339,7 @@ theorem splitIsoFunctor_map_at_basepoint (hα : α x₀ = 𝟙 x₀)
         (Y := (SingleObj.star (End x₀), Codiscrete.mk x₀))
         (γ, 𝟙 (Codiscrete.mk x₀)) =
       γ.asHom := by
-  simp [hα]
+  simp [hα]; rfl
 
 /-- When `α x₀ = 𝟙 x₀`, `splitIsoInv x₀ α` sends any loop `γ : x₀ ⟶ x₀` to
 `(End.of γ, 𝟙 (Codiscrete.mk x₀))`. -/
@@ -371,5 +372,8 @@ theorem exists_connected_groupoid_splitting (G : Type u) [Groupoid.{v} G] [IsCon
     splitIsoInv_comp_splitIsoFunctor x₀ α, splitIsoInv_comp_snd x₀ α⟩
 
 end GroupoidExactSequence
+
+attribute [nolint defsWithUnderscore] anchorFunctor isotropySubgroupoid splitEquivalence
+  splitIsoFunctor splitIsoInv
 
 end Papers.arxiv_2205_00170

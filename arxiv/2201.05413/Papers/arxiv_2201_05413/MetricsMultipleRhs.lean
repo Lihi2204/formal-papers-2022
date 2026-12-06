@@ -63,44 +63,58 @@ for Sparse Linear Systems with Applications to PDEs* (`arXiv:2201.05413v1`,
   `precondOpCostBreakEven`, `iterExactOpCost_le_iterMaxOpCost`, `directOpCost_lt_iterMaxOpCost_iff`,
   `iterMaxOpCost_le_directOpCost_iff`, `iterMaxOpCost_lt_directOpCost_of_kMax_le_one`,
   `opCostBreakEven_strictAnti_kMax`, `directOpCost_lt_precondIterOpCost_iff`,
-  `precondOpCostBreakEven_eq_sub`, `precondOpCostBreakEven_linear_phi`,
+  `directOpCost_eq_precondIterOpCost_iff`, `precondOpCostBreakEven_eq_sub`,
+  `precondOpCostBreakEven_linear_phi`, `precondOpCostBreakEven_ne_literal_shift`,
+  `precondOpCostBreakEven_literal_shift_counterexample`,
   `precondOpCostBreakEven_eq_multiRhsBreakEvenTime`.
 
 ## Source correspondence
 
-- Section 2.3 (`\label{sec:metrics}`, lines 154–163), Section 3.1 (`\label{sec:DIRECT-METHODS}`,
-  lines 214–218 & Table 3 `\label{tab:DMFact}`), and Section 3.2 (`\label{sec:ITERATIVE-METHODS}`,
-  line 251 & Table 4 `\label{tab:iterativeSolve}`): `parallelSpeedup`,
-  `relativeParallelEfficiency`, `parallelEfficiency`, `flopsRate`, `flopsEfficiency`,
-  `relativeFlopsEfficiency`, `flopsEfficiency_eq_parallelEfficiency`,
+- Section 2.3 (`HPC-PDE-PAPER.tex:154-163`), Section 3.1 (`HPC-PDE-PAPER.tex:214-218` and
+  Table 3, `HPC-PDE-PAPER.tex:220-240`), and Section 3.2 (`HPC-PDE-PAPER.tex:251` and Table 4,
+  `HPC-PDE-PAPER.tex:253-274`): `parallelSpeedup`, `relativeParallelEfficiency`,
+  `parallelEfficiency`, `flopsRate`, `flopsEfficiency`, `relativeFlopsEfficiency`,
+  `flopsEfficiency_eq_parallelEfficiency`,
   `relativeFlopsEfficiency_two_eq_relativeParallelEfficiency`,
   `parallelEfficiency_eq_iter_ratio_mul_flopsEfficiency`,
   `parallelEfficiency_lt_flopsEfficiency_of_iter_lt`, `superluModelTime`, `superluSeqFraction`,
   `superluSeqFraction_strictMono_pos`, `tendsto_superluSeqFraction_atTop_one`,
   `parallelSpeedup_superluModelTime_lt`.
-- Section 2.3 (`\label{eq:ERROR-METRIC}` and `\label{eq:relativeError}`, lines 164–178) and
-  Section 4.2 (`\label{sec:ERROR-ANALYSIS}`, lines 344–362): `relSolutionError`, `relResidual`,
-  `relResidual_rightPrecond`, `relResidual_rightPrecond_blockJacobi`,
-  `relSolutionError_sandwich_l2CondNumber`,
+- Section 2.3 (Eqs. (1)–(2), `HPC-PDE-PAPER.tex:164-178`) and Section 4.2
+  (`HPC-PDE-PAPER.tex:344-362`): `relSolutionError`, `relResidual`, `relResidual_rightPrecond`,
+  `relResidual_rightPrecond_blockJacobi`, `relSolutionError_sandwich_l2CondNumber`,
   `relSolutionError_le_l2CondNumber_mul_of_relResidual_le`,
   `coupledMultiscale_rightPrecond_error_bound_lt`,
   `exists_coupledMultiscaleMatrix_relSolutionError_eq_cond_mul`.
-- Section 4.3 (`\label{sec:MULTIPLE-RHS-TERMS}`, lines 384–446, Eq. `\label{eq:MRH-TERMS}`, and
-  Table 8 `\label{tab:rsh}`): `mul_eq_iff_forall_col_mulVec`, `luBlockSolve`, `colPermBlockSolve`,
+- Section 4.3 (`HPC-PDE-PAPER.tex:384-446`, Eq. (3), and Table 8, `HPC-PDE-PAPER.tex:421-444`):
+  `mul_eq_iff_forall_col_mulVec`, `luBlockSolve`, `colPermBlockSolve`,
   `IsLUFactorization.mul_eq_iff_eq_luBlockSolve`, `IsLUFactorization.colPermBlockSolve_eq_iff`,
   `directMultiRhsTime`, `iterMultiRhsTime`, `multiRhsBreakEvenTime`,
   `directMultiRhsTime_eq_iterMultiRhsTime_iff`, `directMultiRhsTime_lt_iterMultiRhsTime_iff`,
   `iterMultiRhsTime_lt_directMultiRhsTime_iff`, `affineMultiRhsTime_lt_of_dom`,
   `multiRhsBreakEvenTime_strictAnti_isSolve`.
-- Section 5 (`\label{sec:DISCUSSION}`, lines 500–506): `directOpCost`, `iterExactOpCost`,
-  `iterMaxOpCost`, `opCostBreakEven`, `precondIterOpCost`, `precondOpCostBreakEven`,
+- Section 5 (`HPC-PDE-PAPER.tex:500-506`): `directOpCost`, `iterExactOpCost`, `iterMaxOpCost`,
+  `opCostBreakEven`, `precondIterOpCost`, `precondOpCostBreakEven`,
   `iterExactOpCost_le_iterMaxOpCost`, `directOpCost_lt_iterMaxOpCost_iff`,
   `iterMaxOpCost_le_directOpCost_iff`, `iterMaxOpCost_lt_directOpCost_of_kMax_le_one`,
   `opCostBreakEven_strictAnti_kMax`, `directOpCost_lt_precondIterOpCost_iff`,
-  `precondOpCostBreakEven_eq_sub`, `precondOpCostBreakEven_linear_phi`.
+  `directOpCost_eq_precondIterOpCost_iff`, `precondOpCostBreakEven_eq_sub`,
+  `precondOpCostBreakEven_linear_phi`, `precondOpCostBreakEven_ne_literal_shift`,
+  `precondOpCostBreakEven_literal_shift_counterexample`.
+
+## Formalization Notes
+
+Section 5 (`HPC-PDE-PAPER.tex:505`) states that preconditioning of cost $\varphi(n)$ affects
+$t_0 = m / (n (k_{\max} - 1))$ by $\varphi(n) / (k_{\max} - 1)$ (omitting $n$ in the denominator).
+Equating `directOpCost m n t = m + t * n` with `precondIterOpCost phi n kMax t = phi + kMax * t * n`
+yields `precondOpCostBreakEven m phi n kMax = opCostBreakEven m n kMax - phi / (n * (kMax - 1))`
+(`precondOpCostBreakEven_eq_sub`), which specializes to `-c / (kMax - 1)` when `phi = c * n`
+(`precondOpCostBreakEven_linear_phi`). The discrepancy with the unnormalized expression
+`opCostBreakEven m n kMax - phi / (kMax - 1)` is recorded in
+`precondOpCostBreakEven_ne_literal_shift` and `precondOpCostBreakEven_literal_shift_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_05413
 
@@ -114,7 +128,7 @@ section ParallelMetrics
 comparing baseline execution time `tBase` against parallel execution time `tPar`. -/
 noncomputable def parallelSpeedup (tBase tPar : ℝ) : ℝ := tBase / tPar
 
-theorem parallelSpeedup_def (tBase tPar : ℝ) : parallelSpeedup tBase tPar = tBase / tPar := rfl
+theorem parallelSpeedup_def (tBase tPar : ℝ) : parallelSpeedup tBase tPar = tBase / tPar := by rfl
 
 @[simp, grind =] theorem parallelSpeedup_zero_left (tPar : ℝ) : parallelSpeedup 0 tPar = 0 := by
   simp [parallelSpeedup_def]
@@ -140,7 +154,7 @@ noncomputable def relativeParallelEfficiency (pBase p : ℕ) (tBase tPar : ℝ) 
 
 theorem relativeParallelEfficiency_def (pBase p : ℕ) (tBase tPar : ℝ) :
     relativeParallelEfficiency pBase p tBase tPar =
-      parallelSpeedup tBase tPar / ((p : ℝ) / (pBase : ℝ)) := rfl
+      parallelSpeedup tBase tPar / ((p : ℝ) / (pBase : ℝ)) := by rfl
 
 @[simp, grind =] theorem relativeParallelEfficiency_zero_procs (pBase : ℕ) (tBase tPar : ℝ) :
     relativeParallelEfficiency pBase 0 tBase tPar = 0 := by
@@ -156,7 +170,7 @@ noncomputable def parallelEfficiency (p : ℕ) (tOne tPar : ℝ) : ℝ :=
   parallelSpeedup tOne tPar / (p : ℝ)
 
 theorem parallelEfficiency_def (p : ℕ) (tOne tPar : ℝ) :
-    parallelEfficiency p tOne tPar = parallelSpeedup tOne tPar / (p : ℝ) := rfl
+    parallelEfficiency p tOne tPar = parallelSpeedup tOne tPar / (p : ℝ) := by rfl
 
 @[simp, grind =] theorem parallelEfficiency_zero_procs (tOne tPar : ℝ) :
     parallelEfficiency 0 tOne tPar = 0 := by simp [parallelEfficiency_def]
@@ -184,7 +198,7 @@ theorem relativeParallelEfficiency_pos {pBase p : ℕ} (hpBase : 0 < pBase) (hp 
 /-- Floating-point operation rate $F = W / T$ (total floating-point work divided by time). -/
 noncomputable def flopsRate (work time : ℝ) : ℝ := work / time
 
-theorem flopsRate_def (work time : ℝ) : flopsRate work time = work / time := rfl
+theorem flopsRate_def (work time : ℝ) : flopsRate work time = work / time := by rfl
 
 @[simp, grind =] theorem flopsRate_zero_work (time : ℝ) : flopsRate 0 time = 0 := by
   simp [flopsRate_def]
@@ -199,7 +213,7 @@ theorem flopsRate_def (work time : ℝ) : flopsRate work time = work / time := r
 noncomputable def flopsEfficiency (p : ℕ) (fOne fPar : ℝ) : ℝ := (fPar / fOne) / (p : ℝ)
 
 theorem flopsEfficiency_def (p : ℕ) (fOne fPar : ℝ) :
-    flopsEfficiency p fOne fPar = (fPar / fOne) / (p : ℝ) := rfl
+    flopsEfficiency p fOne fPar = (fPar / fOne) / (p : ℝ) := by rfl
 
 @[simp, grind =] theorem flopsEfficiency_zero_procs (fOne fPar : ℝ) :
     flopsEfficiency 0 fOne fPar = 0 := by simp [flopsEfficiency_def]
@@ -217,7 +231,7 @@ noncomputable def relativeFlopsEfficiency (pBase p : ℕ) (fBase fPar : ℝ) : �
 
 theorem relativeFlopsEfficiency_def (pBase p : ℕ) (fBase fPar : ℝ) :
     relativeFlopsEfficiency pBase p fBase fPar =
-      (fPar / fBase) / ((p : ℝ) / (pBase : ℝ)) := rfl
+      (fPar / fBase) / ((p : ℝ) / (pBase : ℝ)) := by rfl
 
 @[simp, grind =] theorem relativeFlopsEfficiency_one_base (p : ℕ) (fOne fPar : ℝ) :
     relativeFlopsEfficiency 1 p fOne fPar = flopsEfficiency p fOne fPar := by
@@ -324,7 +338,7 @@ factorization (`tSeq`) plus scalable numerical factorization and triangular solv
 noncomputable def superluModelTime (tSeq tPar : ℝ) (p : ℕ) : ℝ := tSeq + tPar / (p : ℝ)
 
 theorem superluModelTime_def (tSeq tPar : ℝ) (p : ℕ) :
-    superluModelTime tSeq tPar p = tSeq + tPar / (p : ℝ) := rfl
+    superluModelTime tSeq tPar p = tSeq + tPar / (p : ℝ) := by rfl
 
 @[simp, grind =] theorem superluModelTime_zero_procs (tSeq tPar : ℝ) :
     superluModelTime tSeq tPar 0 = tSeq := by simp [superluModelTime_def]
@@ -338,7 +352,7 @@ noncomputable def superluSeqFraction (tSeq tPar : ℝ) (p : ℕ) : ℝ :=
   tSeq / superluModelTime tSeq tPar p
 
 theorem superluSeqFraction_def (tSeq tPar : ℝ) (p : ℕ) :
-    superluSeqFraction tSeq tPar p = tSeq / superluModelTime tSeq tPar p := rfl
+    superluSeqFraction tSeq tPar p = tSeq / superluModelTime tSeq tPar p := by rfl
 
 @[simp, grind =] theorem superluSeqFraction_zero_seq (tPar : ℝ) (p : ℕ) :
     superluSeqFraction 0 tPar p = 0 := by simp [superluSeqFraction_def]
@@ -419,7 +433,7 @@ noncomputable def relSolutionError {I : Type*} [Fintype I]
   ‖xTruth - xComp‖ / ‖xTruth‖
 
 theorem relSolutionError_def {I : Type*} [Fintype I] (xTruth xComp : EuclideanSpace ℝ I) :
-    relSolutionError xTruth xComp = ‖xTruth - xComp‖ / ‖xTruth‖ := rfl
+    relSolutionError xTruth xComp = ‖xTruth - xComp‖ / ‖xTruth‖ := by rfl
 
 @[simp, grind =] theorem relSolutionError_self {I : Type*} [Fintype I]
     (x : EuclideanSpace ℝ I) : relSolutionError x x = 0 := by simp [relSolutionError_def]
@@ -445,7 +459,7 @@ noncomputable def relResidual {I : Type*} [Fintype I] [DecidableEq I] (A : Matri
   ‖A.toEuclideanLin x - b‖ / ‖b‖
 
 theorem relResidual_def {I : Type*} [Fintype I] [DecidableEq I] (A : Matrix I I ℝ)
-    (b x : EuclideanSpace ℝ I) : relResidual A b x = ‖A.toEuclideanLin x - b‖ / ‖b‖ := rfl
+    (b x : EuclideanSpace ℝ I) : relResidual A b x = ‖A.toEuclideanLin x - b‖ / ‖b‖ := by rfl
 
 /-- Bridge expressing `relResidual` via `Matrix.linearResidual`. -/
 theorem relResidual_eq_norm_linearResidual_div {I : Type*} [Fintype I] [DecidableEq I]
@@ -672,21 +686,21 @@ def luBlockSolve {𝕜 : Type*} [Field 𝕜] {n : ℕ} {J : Type*}
 
 theorem luBlockSolve_def {𝕜 : Type*} [Field 𝕜] {n : ℕ} {J : Type*}
     (L U : Matrix (Fin n) (Fin n) 𝕜) (B : Matrix (Fin n) J 𝕜) :
-    luBlockSolve L U B = Matrix.of fun i k ↦ luDirectSolve L U (B.col k) i := rfl
+    luBlockSolve L U B = Matrix.of fun i k ↦ luDirectSolve L U (B.col k) i := by rfl
 
 @[simp, grind =] theorem luBlockSolve_apply {𝕜 : Type*} [Field 𝕜] {n : ℕ} {J : Type*}
     (L U : Matrix (Fin n) (Fin n) 𝕜) (B : Matrix (Fin n) J 𝕜) (i : Fin n) (k : J) :
-    luBlockSolve L U B i k = luDirectSolve L U (B.col k) i := rfl
+    luBlockSolve L U B i k = luDirectSolve L U (B.col k) i := by rfl
 
 @[simp, grind =] theorem col_luBlockSolve {𝕜 : Type*} [Field 𝕜] {n : ℕ} {J : Type*}
     (L U : Matrix (Fin n) (Fin n) 𝕜) (B : Matrix (Fin n) J 𝕜) (k : J) :
-    (luBlockSolve L U B).col k = luDirectSolve L U (B.col k) := rfl
+    (luBlockSolve L U B).col k = luDirectSolve L U (B.col k) := by rfl
 
 @[simp, grind =] theorem luBlockSolve_zero_right {𝕜 : Type*} [Field 𝕜] {n : ℕ} {J : Type*}
     (L U : Matrix (Fin n) (Fin n) 𝕜) :
     luBlockSolve L U (0 : Matrix (Fin n) J 𝕜) = 0 := by
   ext i k
-  have hcol : (0 : Matrix (Fin n) J 𝕜).col k = 0 := rfl
+  have hcol : (0 : Matrix (Fin n) J 𝕜).col k = 0 := by rfl
   simp [luBlockSolve_apply, hcol]
 
 /-- Constructive column-permuted 5-step SuperLU multi-RHS block solver reusing the column
@@ -697,22 +711,22 @@ def colPermBlockSolve {𝕜 : Type*} [Field 𝕜] {n : ℕ} {J : Type*} (σ : Eq
 
 theorem colPermBlockSolve_def {𝕜 : Type*} [Field 𝕜] {n : ℕ} {J : Type*} (σ : Equiv.Perm (Fin n))
     (L U : Matrix (Fin n) (Fin n) 𝕜) (B : Matrix (Fin n) J 𝕜) :
-    colPermBlockSolve σ L U B = Matrix.of fun i k ↦ colPermSolve σ L U (B.col k) i := rfl
+    colPermBlockSolve σ L U B = Matrix.of fun i k ↦ colPermSolve σ L U (B.col k) i := by rfl
 
 @[simp, grind =] theorem colPermBlockSolve_apply {𝕜 : Type*} [Field 𝕜] {n : ℕ} {J : Type*}
     (σ : Equiv.Perm (Fin n)) (L U : Matrix (Fin n) (Fin n) 𝕜) (B : Matrix (Fin n) J 𝕜)
     (i : Fin n) (k : J) :
-    colPermBlockSolve σ L U B i k = colPermSolve σ L U (B.col k) i := rfl
+    colPermBlockSolve σ L U B i k = colPermSolve σ L U (B.col k) i := by rfl
 
 @[simp, grind =] theorem col_colPermBlockSolve {𝕜 : Type*} [Field 𝕜] {n : ℕ} {J : Type*}
     (σ : Equiv.Perm (Fin n)) (L U : Matrix (Fin n) (Fin n) 𝕜) (B : Matrix (Fin n) J 𝕜) (k : J) :
-    (colPermBlockSolve σ L U B).col k = colPermSolve σ L U (B.col k) := rfl
+    (colPermBlockSolve σ L U B).col k = colPermSolve σ L U (B.col k) := by rfl
 
 @[simp, grind =] theorem colPermBlockSolve_zero_right {𝕜 : Type*} [Field 𝕜] {n : ℕ} {J : Type*}
     (σ : Equiv.Perm (Fin n)) (L U : Matrix (Fin n) (Fin n) 𝕜) :
     colPermBlockSolve σ L U (0 : Matrix (Fin n) J 𝕜) = 0 := by
   ext i k
-  have hcol : (0 : Matrix (Fin n) J 𝕜).col k = 0 := rfl
+  have hcol : (0 : Matrix (Fin n) J 𝕜).col k = 0 := by rfl
   simp [colPermBlockSolve_apply, hcol]
 
 /-- Block LU direct solver correctness: `A * luBlockSolve L U B = B` for any `IsLUFactorization`
@@ -753,7 +767,7 @@ side systems with a single LU factorization. -/
 def directMultiRhsTime (tFact tSluSolve t : ℝ) : ℝ := tFact + t * tSluSolve
 
 theorem directMultiRhsTime_def (tFact tSluSolve t : ℝ) :
-    directMultiRhsTime tFact tSluSolve t = tFact + t * tSluSolve := rfl
+    directMultiRhsTime tFact tSluSolve t = tFact + t * tSluSolve := by rfl
 
 @[simp, grind =] theorem directMultiRhsTime_zero_rhs (tFact tSluSolve : ℝ) :
     directMultiRhsTime tFact tSluSolve 0 = tFact := by simp [directMultiRhsTime_def]
@@ -767,7 +781,7 @@ side systems iteratively while reusing one preconditioner setup. -/
 def iterMultiRhsTime (tPc tIsSolve t : ℝ) : ℝ := tPc + t * tIsSolve
 
 theorem iterMultiRhsTime_def (tPc tIsSolve t : ℝ) :
-    iterMultiRhsTime tPc tIsSolve t = tPc + t * tIsSolve := rfl
+    iterMultiRhsTime tPc tIsSolve t = tPc + t * tIsSolve := by rfl
 
 @[simp, grind =] theorem iterMultiRhsTime_zero_rhs (tPc tIsSolve : ℝ) :
     iterMultiRhsTime tPc tIsSolve 0 = tPc := by simp [iterMultiRhsTime_def]
@@ -784,7 +798,7 @@ noncomputable def multiRhsBreakEvenTime (tFact tPc tIsSolve tSluSolve : ℝ) : �
 
 theorem multiRhsBreakEvenTime_def (tFact tPc tIsSolve tSluSolve : ℝ) :
     multiRhsBreakEvenTime tFact tPc tIsSolve tSluSolve =
-      (tFact - tPc) / (tIsSolve - tSluSolve) := rfl
+      (tFact - tPc) / (tIsSolve - tSluSolve) := by rfl
 
 @[simp, grind =] theorem multiRhsBreakEvenTime_self_setup (tSetup tIsSolve tSluSolve : ℝ) :
     multiRhsBreakEvenTime tSetup tSetup tIsSolve tSluSolve = 0 := by
@@ -874,7 +888,7 @@ section OperationCountCrossover
 combining factorization cost `m` with `t` triangular solves of cost `n`. -/
 def directOpCost (m n t : ℝ) : ℝ := m + t * n
 
-theorem directOpCost_def (m n t : ℝ) : directOpCost m n t = m + t * n := rfl
+theorem directOpCost_def (m n t : ℝ) : directOpCost m n t = m + t * n := by rfl
 
 @[simp, grind =] theorem directOpCost_zero_rhs (m n : ℝ) : directOpCost m n 0 = m := by
   simp [directOpCost_def]
@@ -887,7 +901,7 @@ right-hand side solves requiring `k i` iterations on the `i`-th system. -/
 def iterExactOpCost {t : ℕ} (n : ℝ) (k : Fin t → ℝ) : ℝ := ∑ i : Fin t, k i * n
 
 theorem iterExactOpCost_def {t : ℕ} (n : ℝ) (k : Fin t → ℝ) :
-    iterExactOpCost n k = ∑ i : Fin t, k i * n := rfl
+    iterExactOpCost n k = ∑ i : Fin t, k i * n := by rfl
 
 @[simp, grind =] theorem iterExactOpCost_zero_rhs (n : ℝ) (k : Fin 0 → ℝ) :
     iterExactOpCost n k = 0 := by simp [iterExactOpCost_def]
@@ -896,7 +910,7 @@ theorem iterExactOpCost_def {t : ℕ} (n : ℝ) (k : Fin t → ℝ) :
 $\mathcal{C}_{\mathrm{is}}(t) = k_{\max} t n$. -/
 def iterMaxOpCost (n kMax t : ℝ) : ℝ := kMax * t * n
 
-theorem iterMaxOpCost_def (n kMax t : ℝ) : iterMaxOpCost n kMax t = kMax * t * n := rfl
+theorem iterMaxOpCost_def (n kMax t : ℝ) : iterMaxOpCost n kMax t = kMax * t * n := by rfl
 
 @[simp, grind =] theorem iterMaxOpCost_zero_rhs (n kMax : ℝ) : iterMaxOpCost n kMax 0 = 0 := by
   simp [iterMaxOpCost_def]
@@ -913,7 +927,8 @@ theorem iterMaxOpCost_def (n kMax t : ℝ) : iterMaxOpCost n kMax t = kMax * t *
 /-- Operation-count break-even threshold $t_0 = m / (n (k_{\max} - 1))$. -/
 noncomputable def opCostBreakEven (m n kMax : ℝ) : ℝ := m / (n * (kMax - 1))
 
-theorem opCostBreakEven_def (m n kMax : ℝ) : opCostBreakEven m n kMax = m / (n * (kMax - 1)) := rfl
+theorem opCostBreakEven_def (m n kMax : ℝ) :
+    opCostBreakEven m n kMax = m / (n * (kMax - 1)) := by rfl
 
 @[simp, grind =] theorem opCostBreakEven_zero_nnz (n kMax : ℝ) : opCostBreakEven 0 n kMax = 0 := by
   simp [opCostBreakEven_def]
@@ -926,7 +941,7 @@ $\mathcal{C}_{\mathrm{is,pc}}(t) = \varphi + k_{\max} t n$ including setup cost 
 def precondIterOpCost (phi n kMax t : ℝ) : ℝ := phi + kMax * t * n
 
 theorem precondIterOpCost_def (phi n kMax t : ℝ) :
-    precondIterOpCost phi n kMax t = phi + kMax * t * n := rfl
+    precondIterOpCost phi n kMax t = phi + kMax * t * n := by rfl
 
 @[simp, grind =] theorem precondIterOpCost_zero_phi (n kMax t : ℝ) :
     precondIterOpCost 0 n kMax t = iterMaxOpCost n kMax t := by
@@ -936,12 +951,13 @@ theorem precondIterOpCost_def (phi n kMax t : ℝ) :
     precondIterOpCost phi n kMax 0 = phi := by simp [precondIterOpCost_def]
 
 /-- Preconditioned operation-count break-even threshold
-$t_{0,\mathrm{pc}} = (m - \varphi) / (n (k_{\max} - 1))$. -/
+$t_{0,\mathrm{pc}} = (m - \varphi) / (n (k_{\max} - 1))$ (normalizing the Section 5 shift
+$\varphi(n) / (k_{\max} - 1)$ at `HPC-PDE-PAPER.tex:505` by $1 / n$). -/
 noncomputable def precondOpCostBreakEven (m phi n kMax : ℝ) : ℝ :=
   (m - phi) / (n * (kMax - 1))
 
 theorem precondOpCostBreakEven_def (m phi n kMax : ℝ) :
-    precondOpCostBreakEven m phi n kMax = (m - phi) / (n * (kMax - 1)) := rfl
+    precondOpCostBreakEven m phi n kMax = (m - phi) / (n * (kMax - 1)) := by rfl
 
 @[simp, grind =] theorem precondOpCostBreakEven_zero_phi (m n kMax : ℝ) :
     precondOpCostBreakEven m 0 n kMax = opCostBreakEven m n kMax := by
@@ -1014,6 +1030,20 @@ theorem directOpCost_lt_precondIterOpCost_iff {n kMax : ℝ} (hn : 0 < n) (hkMax
   simp only [directOpCost_def, precondIterOpCost_def, directMultiRhsTime_def, iterMultiRhsTime_def]
   ring_nf
 
+/-- Exact preconditioned break-even equality: for `0 < n` and `1 < kMax`,
+`directOpCost m n t = precondIterOpCost phi n kMax t` iff `t = precondOpCostBreakEven m phi n kMax`.
+-/
+theorem directOpCost_eq_precondIterOpCost_iff {n kMax : ℝ} (hn : 0 < n) (hkMax : 1 < kMax)
+    (m phi t : ℝ) :
+    directOpCost m n t = precondIterOpCost phi n kMax t ↔
+      t = precondOpCostBreakEven m phi n kMax := by
+  have hSlope : n < kMax * n := by
+    simpa [one_mul] using mul_lt_mul_of_pos_right hkMax hn
+  rw [precondOpCostBreakEven_eq_multiRhsBreakEvenTime,
+    ← directMultiRhsTime_eq_iterMultiRhsTime_iff hSlope]
+  simp only [directOpCost_def, precondIterOpCost_def, directMultiRhsTime_def, iterMultiRhsTime_def]
+  ring_nf
+
 /-- Exact additive shift of the break-even RHS threshold induced by preconditioning cost `phi`. -/
 theorem precondOpCostBreakEven_eq_sub (m phi n kMax : ℝ) :
     precondOpCostBreakEven m phi n kMax = opCostBreakEven m n kMax - phi / (n * (kMax - 1)) := by
@@ -1024,6 +1054,42 @@ the break-even RHS threshold shifts by `-c / (kMax - 1)`. -/
 theorem precondOpCostBreakEven_linear_phi (m c : ℝ) {n : ℝ} (hn : n ≠ 0) (kMax : ℝ) :
     precondOpCostBreakEven m (c * n) n kMax = opCostBreakEven m n kMax - c / (kMax - 1) := by
   rw [precondOpCostBreakEven_eq_sub, mul_comm c n, mul_div_mul_left c (kMax - 1) hn]
+
+/-- Discrepancy witness for Section 5 (`HPC-PDE-PAPER.tex:505`): subtracting the unnormalized
+preconditioning cost ratio `phi / (kMax - 1)` from `opCostBreakEven m n kMax` differs from the
+true preconditioned break-even threshold `precondOpCostBreakEven m phi n kMax` whenever `phi ≠ 0`,
+`n ≠ 0`, `n ≠ 1`, and `kMax ≠ 1`. -/
+theorem precondOpCostBreakEven_ne_literal_shift {m phi n kMax : ℝ} (hphi : phi ≠ 0)
+    (hn0 : n ≠ 0) (hn1 : n ≠ 1) (hkMax : kMax ≠ 1) :
+    precondOpCostBreakEven m phi n kMax ≠ opCostBreakEven m n kMax - phi / (kMax - 1) := by
+  rw [precondOpCostBreakEven_eq_sub]
+  intro heq
+  have hdiv : phi / (n * (kMax - 1)) = phi / (kMax - 1) := by linarith
+  have hksub : kMax - 1 ≠ 0 := sub_ne_zero.mpr hkMax
+  have hmul : phi = phi * n := by
+    calc phi = (phi / (n * (kMax - 1))) * (n * (kMax - 1)) := by
+          field_simp [hn0, hksub]
+      _ = (phi / (kMax - 1)) * (n * (kMax - 1)) := by rw [hdiv]
+      _ = phi * n := by field_simp [hksub]
+  have hprod : phi * (n - 1) = 0 := by linarith
+  rcases mul_eq_zero.mp hprod with h0 | h1
+  · exact hphi h0
+  · exact hn1 (sub_eq_zero.mp h1)
+
+/-- Concrete counterexample to the unnormalized Section 5 (`HPC-PDE-PAPER.tex:505`) shift
+`t₀ - φ(n) / (kMax - 1)` on a valid `10 × 10` matrix (`m = 64 ≤ 10^2 = 100` nonzeros): with
+`m = 64`, `n = 10`, `phi = 4`, and `kMax = 3`, the literal shifted value `tLit = 6 / 5` strictly
+favors iterative solving (`40 < 76`), whereas the true break-even threshold is
+`precondOpCostBreakEven 64 4 10 3 = 3` (with exact cost equality `94 = 94`). -/
+theorem precondOpCostBreakEven_literal_shift_counterexample :
+    let tLit := opCostBreakEven 64 10 3 - 4 / (3 - 1)
+    tLit = 6 / 5 ∧ precondOpCostBreakEven 64 4 10 3 = 3 ∧
+      precondIterOpCost 4 10 3 tLit < directOpCost 64 10 tLit ∧
+      directOpCost 64 10 (precondOpCostBreakEven 64 4 10 3) =
+        precondIterOpCost 4 10 3 (precondOpCostBreakEven 64 4 10 3) := by
+  simp only [opCostBreakEven_def, precondOpCostBreakEven_def, precondIterOpCost_def,
+    directOpCost_def]
+  norm_num
 
 end OperationCountCrossover
 

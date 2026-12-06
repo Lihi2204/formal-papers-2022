@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erhan Bayraktar, Ibrahim Ekren, Xin Zhang,
-   "A PDE approach for regret bounds under partial monitoring", arXiv:2209.01256,
+   "A PDE approach for regret bounds under partial monitoring", arXiv:2209.01256 (v1),
    https://arxiv.org/abs/2209.01256. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,13 +27,15 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 This module establishes the dominated-convergence limits for the spatial second-order integral
 (`tendsto_spatial_secondOrder`) and double measure second-order integral
 (`tendsto_double_secondOrder`) used in Proposition 3.2 of Bayraktar,
-Ekren, and Zhang, *A PDE approach for regret bounds under partial monitoring* (`arXiv:2209.01256`),
-under standard Lean axioms.
+Ekren, and Zhang, *A PDE approach for regret bounds under partial monitoring* (`arXiv:2209.01256v1`,
+`arXiv:2209.01256`), under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2209_01256.d2InnerInt`: inner directional integral of $D^2_{mm} u$ along
   perturbed directions.
+- `Papers.arxiv_2209_01256.integral_wassersteinConvexComb_sub_left`: difference of integrals
+  against `wassersteinConvexComb s μ ν` and `μ`.
 - `Papers.arxiv_2209_01256.tendsto_spatial_secondOrder`: dominated-convergence limit of the
   spatial Hessian integral along $A^{a, m}_{y, \sqrt{T}}$.
 - `Papers.arxiv_2209_01256.tendsto_double_secondOrder`: dominated-convergence limit of the
@@ -41,15 +43,17 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- Sec. 3, Prop. `\label{p:secondorder}` (Eqs. `\label{eq:exp1}`):
-  `d2InnerInt`, `tendsto_spatial_secondOrder`, `tendsto_double_secondOrder`.
+- `BEZ_verification_sep1.tex` (`arXiv:2209.01256v1`):
+  - Sec. 3, Prop. 3.2 (Eqs. (3.3)–(3.4), L496–536):
+    `d2InnerInt`, `integral_wassersteinConvexComb_sub_left`, `tendsto_spatial_secondOrder`,
+    `tendsto_double_secondOrder`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -385,7 +389,7 @@ theorem secondOrder_taylor_1d {K : ℕ}
   dsimp only [f]; simp only [zero_mul, zero_smul, add_zero, one_mul]; ring
 
 /-- Spatial Hessian Taylor remainder integrand along `wassersteinConvexComb s m μ`. -/
-def spatialQuadInt {K : ℕ}
+@[expose] def spatialQuadInt {K : ℕ}
     (DxDmu : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K)) →
       EuclideanSpace ℝ (Fin K) → Matrix (Fin K) (Fin K) ℝ)
     (m : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K)))
@@ -512,7 +516,7 @@ theorem tendsto_spatial_secondOrder {K : ℕ}
   rwa [← hlim]
 
 /-- Inner directional integral of $D^2_{mm} u$ along perturbed directions. -/
-def d2InnerInt {K : ℕ}
+@[expose] def d2InnerInt {K : ℕ}
     (D2mmu : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K)) →
       EuclideanSpace ℝ (Fin K) → EuclideanSpace ℝ (Fin K) → Matrix (Fin K) (Fin K) ℝ)
     (m : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K)))

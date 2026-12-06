@@ -96,7 +96,7 @@ Formalized under standard Lean axioms from `arXiv:2212.02369v1`:
    (`secondImage11_dim_two_erratum_witness`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset PowerSeries PowerSeries.WithPiTopology
 

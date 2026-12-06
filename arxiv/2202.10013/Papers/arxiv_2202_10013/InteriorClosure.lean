@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Tomasz Witczak, "Some remarks on
-anti-topological spaces", arXiv:2202.10013 (v1), https://arxiv.org/abs/2202.10013v1.
+anti-topological spaces", arXiv:2202.10013 (v2), https://arxiv.org/abs/2202.10013v2.
 Original paper copyright (c) 2022 Tomasz Witczak, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ import Mathlib.Tactic.FinCases
 # Anti-Interior, Anti-Closure, Pseudo-Anti-Open, Anti-Genuine, and Semi-Open Sets
 
 This module formalizes Section 3 (lines 241–380) of Tomasz Witczak, *Some remarks on
-anti-topological spaces* (`arXiv:2202.10013v1`), covering the anti-interior and anti-closure
+anti-topological spaces* (`arXiv:2202.10013v2`), covering the anti-interior and anti-closure
 operators, their fundamental algebraic and order-theoretic properties, their behavior under
 intersections and unions, and the resulting classes of pseudo-anti-open, anti-genuine, and
 semi-open sets.
@@ -76,13 +76,13 @@ anti-topology axioms.
 
 * Section 3, Definition 3.1 (lines 245–255): `Papers.arxiv_2202_10013.antiInterior` and
   `Papers.arxiv_2202_10013.antiClosure`.
-* Section 3, Example 3.2(1) (`\label{wnetrze}`, lines 261–263):
+* Section 3, Example 3.2(1) (`main.tex`, lines 261–263):
   `Papers.arxiv_2202_10013.antiInterior_finFourChainSets_zero_one_two`,
   `Papers.arxiv_2202_10013.antiInterior_finFourChainSets_zero_one_two_notMem`, and
   `Papers.arxiv_2202_10013.antiClosure_finFourChainSets_zero_one_two` (items (2) and (3) of
   Example 3.2, which use the five-point partition and fixed-cardinality families from
   `Examples.lean`, are formalized in `Density.lean`).
-* Section 3, Theorem 3.3 (`\label{properties}`, lines 273–295):
+* Section 3, Theorem 3.3 (`main.tex`, lines 273–295):
   (1) `Papers.arxiv_2202_10013.antiInterior_subset`,
   (2) `Papers.arxiv_2202_10013.antiInterior_eq_self_of_mem`,
   (3) `Papers.arxiv_2202_10013.antiInterior_mono`,
@@ -96,7 +96,7 @@ anti-topology axioms.
   (10) `Papers.arxiv_2202_10013.antiInterior_compl` and `Papers.arxiv_2202_10013.compl_antiClosure`,
   (11) `Papers.arxiv_2202_10013.mem_antiInterior_iff`,
   (12) `Papers.arxiv_2202_10013.mem_antiClosure_iff`.
-* Section 3, Lemma 3.4 (`\label{inter}`, lines 297–304) and line 306 counterexample:
+* Section 3, Lemma 3.4 (`main.tex`, lines 297–304) and line 306 counterexample:
   `Papers.arxiv_2202_10013.antiInterior_inter_subset`,
   `Papers.arxiv_2202_10013.interConverseCounterSets`,
   `Papers.arxiv_2202_10013.instIsAntiTopologyInterConverseCounterSets`, and
@@ -130,7 +130,7 @@ anti-topology axioms.
   `Papers.arxiv_2202_10013.semiOpenAntiSets_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_10013
 
@@ -144,6 +144,7 @@ variable {X : Type u}
 
 /-- The anti-interior of `A` with respect to a set family `𝒯`, defined as the union of all members
 of `𝒯` contained in `A`. -/
+@[expose, nolint defsWithUnderscore]
 def antiInterior (𝒯 : Set (Set X)) (A : Set X) : Set X :=
   ⋃₀ {U : Set X | U ⊆ A ∧ U ∈ 𝒯}
 
@@ -162,6 +163,7 @@ theorem mem_antiInterior_iff {𝒯 : Set (Set X)} {A : Set X} {x : X} :
 
 /-- The anti-closure of `A` with respect to a set family `𝒯`, defined as the intersection of all
 anti-closed sets containing `A`. -/
+@[expose, nolint defsWithUnderscore]
 def antiClosure (𝒯 : Set (Set X)) (A : Set X) : Set X :=
   ⋂₀ {F : Set X | A ⊆ F ∧ F ∈ antiCloseds 𝒯}
 
@@ -455,6 +457,7 @@ end IntersectionsAndUnions
 
 /-- Five-point anti-topology `{{0, 2}, {1}, {2, 3}}` on `Fin 5` witnessing that `antiInterior` does
 not distribute over binary intersections in general. -/
+@[expose, nolint defsWithUnderscore]
 def interConverseCounterSets : Set (Set (Fin 5)) :=
   {{0, 2}, {1}, {2, 3}}
 
@@ -576,6 +579,7 @@ section PseudoAntiOpenAndAntiGenuine
 variable {X : Type u}
 
 /-- A set `A` is pseudo-anti-open with respect to `𝒯` if `antiInterior 𝒯 A = A`. -/
+@[expose, nolint defsWithUnderscore]
 def IsPseudoAntiOpen (𝒯 : Set (Set X)) (A : Set X) : Prop :=
   antiInterior 𝒯 A = A
 
@@ -597,6 +601,7 @@ theorem isPseudoAntiOpen_iff_subset {𝒯 : Set (Set X)} {A : Set X} :
     fun h ↦ isPseudoAntiOpen_iff.mpr (Set.Subset.antisymm (antiInterior_subset 𝒯 A) h)⟩
 
 /-- A set `A` is anti-genuine with respect to `𝒯` if its anti-interior belongs to `𝒯`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAntiGenuine (𝒯 : Set (Set X)) (A : Set X) : Prop :=
   antiInterior 𝒯 A ∈ 𝒯
 
@@ -734,6 +739,7 @@ section SemiAntiOpen
 variable {X : Type u}
 
 /-- A set `A` is semi-open with respect to `𝒯` if `A ⊆ antiClosure 𝒯 (antiInterior 𝒯 A)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSemiAntiOpen (𝒯 : Set (Set X)) (A : Set X) : Prop :=
   A ⊆ antiClosure 𝒯 (antiInterior 𝒯 A)
 
@@ -775,6 +781,7 @@ end SemiAntiOpen
 
 /-- Weak structure `{∅, {0}}` on `Fin 3` used to exhibit a nonempty semi-open set with empty
 interior. -/
+@[expose, nolint defsWithUnderscore]
 def semiOpenWeakSets : Set (Set (Fin 3)) :=
   {∅, {0}}
 
@@ -841,6 +848,7 @@ theorem semiOpenWeakSets_counterexample :
 
 /-- Anti-topology `{{0}}` on `Fin 3` exhibiting a nonempty semi-open set `{1, 2}` whose
 anti-interior is `∅`. -/
+@[expose, nolint defsWithUnderscore]
 def semiOpenAntiSets : Set (Set (Fin 3)) :=
   {{0}}
 

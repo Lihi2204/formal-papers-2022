@@ -1,7 +1,7 @@
-# Constant-Depth Sorting Networks (`arXiv:2208.08394`)
+# Constant-Depth Sorting Networks (`arXiv:2208.08394v1`)
 
 Lean 4 (`v4.36.0`) formalization of *Constant-Depth Sorting Networks* by Natalia
-Dobrokhotova-Maikova, Alexander Kozachinskiy, and Vladimir Podolskii (`arXiv:2208.08394`). All
+Dobrokhotova-Maikova, Alexander Kozachinskiy, and Vladimir Podolskii (`arXiv:2208.08394v1`). All
 definitions and theorems are proved unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
@@ -10,15 +10,15 @@ definitions and theorems are proved unconditionally under standard Lean axioms (
 - **Title**: *Constant-Depth Sorting Networks*
 - **Author(s)**: Natalia Dobrokhotova-Maikova, Alexander Kozachinskiy, Vladimir Podolskii
 - **Copyright**: © 2022 Natalia Dobrokhotova-Maikova, Alexander Kozachinskiy, and Vladimir Podolskii
-- **Source**: https://arxiv.org/abs/2208.08394 (`arXiv:2208.08394`)
+- **Source**: https://arxiv.org/abs/2208.08394 (`arXiv:2208.08394v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Module Map
 
-All declarations live in `namespace Papers.arxiv_2208_08394` and are exported via
-`Papers/arxiv_2208_08394.lean`.
+All declarations live in `namespace Papers.arxiv_2208_08394` across the modules in
+`Papers/arxiv_2208_08394/`.
 
 | Module | Contents |
 | :--- | :--- |
@@ -27,7 +27,7 @@ All declarations live in `namespace Papers.arxiv_2208_08394` and are exported vi
 | `Papers/arxiv_2208_08394/Cubes.lean` | First Cubes Problem (`CubeConfig`, `CondA`, `CondB`, `IsCubeWalk`), Lemma 8 (`lem:first_step`), Lemma 9 (`lem:second_step`) |
 | `Papers/arxiv_2208_08394/Depth3.lean` | Depth-3 upper bound, depth-3 lower bound, `n = 2` boundary analysis, sharp theorem `minArity 3 n = ⌈n / 2⌉` (`n ≠ 2`) and `max 2 ⌈n / 2⌉` (`n ≥ 2`) |
 | `Papers/arxiv_2208_08394/ColumnSort.lean` | Leighton's 4-layer ColumnSort network and explicit depth-4 upper bound `arity ≤ 8 n^{2/3}` |
-| `Papers/arxiv_2208_08394/TwoLayerCubes.lean` | Second Cubes Problem (`TwoLayerCubesConfig`), Lemma 11 (`prob_lemma`) via finite-PMF Hoeffding (`CslibFrontier.Probability.Concentration`), greedy substack removal walk |
+| `Papers/arxiv_2208_08394/TwoLayerCubes.lean` | Second Cubes Problem (`TwoLayerCubesConfig`), Lemma 11 (`prob_lemma`, plus finite-`n` `prob_lemma_explicit`) via finite-PMF Hoeffding (`CslibFrontier.Probability.Concentration`), greedy substack removal walk |
 | `Papers/arxiv_2208_08394/Depth4.lean` | First-layer merging into `[t, 3t]`, depth-4 `Ω(n^{2/3})` lower bound, tight `minArity 4 n = Θ(n^{2/3})` theorem |
 | `Papers/arxiv_2208_08394/Witnesses.lean` | Concrete non-degenerate intended-domain witnesses (`n = 8` depth-3, `n = 16` ColumnSort, growing branch, cube configurations, `prob_lemma`) |
 
@@ -54,7 +54,7 @@ All declarations live in `namespace Papers.arxiv_2208_08394` and are exported vi
 
 ## Formalization Notes
 
-- **Boundary case `n = 2` for depth `d = 3` (`cubes_main.tex:372-374`, `cubes_main.tex:589`, `arXiv:2208.08394`)**:
+- **Boundary case `n = 2` for depth `d = 3` (`cubes_main.tex:372-374`, `cubes_main.tex:589`, `arXiv:2208.08394v1`)**:
   The depth-3 theorem (Theorem 7, `cubes_main.tex:372-374`) states that the minimal arity of a depth-3
   sorting network on `n` inputs is `k = ⌈n / 2⌉` (with footnote 2 at `cubes_main.tex:589` noting
   `n ≥ 2`). At `n = 2`, however, `⌈2 / 2⌉ = 1`, whereas every comparator network of arity `1`
@@ -68,9 +68,25 @@ All declarations live in `namespace Papers.arxiv_2208_08394` and are exported vi
     (`∀ {n}, n ≠ 2 → minArity 3 n = (n + 1) / 2`) and
     `Papers.arxiv_2208_08394.minArity_depth3_ge_two`
     (`∀ {n}, 2 ≤ n → minArity 3 n = max 2 ((n + 1) / 2)`).
-  - Similarly, in the proof of Lemma 9 (`lem:second_step`, `cubes_main.tex:588`), the bound
-    `⌊m / 2⌋ + 1 ≥ 2` holds for all `m = ⌈n / 2⌉ ≥ 2` (i.e., `n ≥ 3`).
-- **Positive depth convention (`cubes_main.tex:183`)**:
-  Throughout the paper, network layers are numbered `1, …, d` (`d ≥ 1`). The theorems for
-  arbitrary depth and `d ≤ 2` (`ComparatorNetwork.arity_ge_arbitrary_depth`,
-  `ComparatorNetwork.arity_eq_of_depth_le_two`) include the standing hypothesis `1 ≤ d`.
+  - In Lemma 8 (`lem:first_step`, `cubes_main.tex:538-541`), `cubes_first_step` requires only `0 < n`
+    (the stack-size bound `< ⌈n / 2⌉` automatically forces `3 ≤ n` for any `n ≥ 1` configuration).
+    In Lemma 9 (`lem:second_step`, `cubes_main.tex:555-558`), `cubes_second_step` derives `2 ≤ m`
+    directly from the Cubes Problem color-count bound (`colorCount cfg c < m`) and `(A) ∨ (B)`;
+    at `cubes_main.tex:589`, the inequality written as `⌈m / 2⌉ + 1 ≥ 2` stands for
+    `⌊m / 2⌋ + 1 ≥ 2`, which holds for all `m ≥ 2`.
+- **Standing depth and branch-length conventions (`cubes_main.tex:183`, `cubes_main.tex:304-306`, `cubes_main.tex:330-333`, `cubes_main.tex:354-356`)**:
+  Throughout the paper, network layers are numbered `1, …, d` (`d ≥ 1`). The real-exponent
+  arbitrary-depth lower bound `ComparatorNetwork.arity_ge_arbitrary_depth` (`cubes_main.tex:304-306`)
+  and the `d ≤ 2` characterization `ComparatorNetwork.arity_eq_of_depth_le_two`
+  (`cubes_main.tex:354-356`) include `0 < d` / `1 ≤ d` (matching `cubes_main.tex:183` and guarding
+  Lean's totalized `1 / 0 = 0` exponent and the vacuous depth-0 `n = 1` case where `arity = 0 ≠ 1`),
+  whereas the integer form `ComparatorNetwork.two_mul_arity_pow_ceil_half_ge` holds for all `d ≥ 0`.
+  Likewise, `ComparatorNetwork.last_layer_arity_ge_of_growing_branch` (`lem:method`,
+  `cubes_main.tex:330-333`) takes depth `d + 1 ≥ 1` (so a last layer exists) and `2 ≤ k` (so the
+  growing branch of length `k - 1` is non-empty rather than totalizing `0 - 1 = 0`).
+- **Large-`n` regime in `prob_lemma` (`cubes_main.tex:805-818`)**:
+  Lemma 11 (`prob_lemma`, `cubes_main.tex:805-807`) is stated in the paper's asymptotic Second Cubes
+  Problem regime (`t = n^{2/3} / 100`, `l = ⌊n^{1/3}⌋`, for all sufficiently large `n`); the
+  explicit finite-`n` Hoeffding lemma `prob_lemma_explicit` (with corollary
+  `exists_good_substacks_explicit`) is also retained for the quantitative threshold `n ≥ (10 ^ 12) ^ 3`
+  in `depth4_lower_bound_large`.

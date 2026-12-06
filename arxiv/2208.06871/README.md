@@ -23,11 +23,11 @@ monotone inclusions in $\ell^2(\mathbb{R})$.
   - Arbitrary real Hilbert spaces `{H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]`, together with weak-topology sequential compactness on `TauCeti.toWeakSpace ℝ H`.
   - Monotone and variational operators `MonotoneOperator.IsMaximalMonotone`, `IsMonotoneOperator`, `IsCocoercive`, `IsStronglyMonotoneOperator`, `MonotoneOperator.resolvent`, `MonotoneOperator.opAdd`, `MonotoneOperator.ofFun`, `MonotoneOperator.zeroSet`, `Metric.nearestPointProj`, `TauCeti.subdifferential`, and `VariationalAnalysis.convexNormalCone`.
   - Concrete function and sequence spaces `EuclideanSpace ℝ (Fin d)`, $L^2([0, 2]; \mathbb{R})$ (`MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 2))`), and $\ell^2(\mathbb{N}; \mathbb{R})$ (`lp (fun _ : ℕ ↦ ℝ) 2`).
-- **Empirical Plots & Tables**: The numerical timing tables and empirical error plots in Section 6 (`IRST.tex` Figures 1–5 and Tables 1–3) are computational benchmarks; all underlying mathematical optimization problems, state/costate operators, closed-form solutions, parameter schedules, stopping criteria, and infinite-dimensional strong-convergence guarantees in Section 6 are formalized.
+- **Empirical Plots & Tables**: The numerical timing tables and empirical error plots in Section 6 (`IRST.tex` Figures 1–6 and Tables 1–4) are computational benchmarks; all underlying mathematical optimization problems, state/costate operators, closed-form solutions, parameter schedules, stopping criteria, and infinite-dimensional strong-convergence guarantees in Section 6 are formalized.
 
 ## Module & Theorem Map
 
-All paper declarations live inside `namespace Papers.arxiv_2208_06871` and are re-exported by `Papers/arxiv_2208_06871.lean`:
+All paper declarations live inside `namespace Papers.arxiv_2208_06871` across the concrete modules under `Papers/arxiv_2208_06871/`:
 
 | Source section & results (`IRST.tex`) | Module | Key Lean declarations |
 | :--- | :--- | :--- |

@@ -28,24 +28,24 @@ import TauCeti.Probability.Distributions.Beta.Basic
 Formalizes the foundational mathematical objects of BenSaber, Dabo-Niang, and Karoui
 (`arXiv:2202.01283v1`, Sections 1–3):
 
-1. **Univariate and tensor-product Jacobi polynomials (`\eqref{Eq0.1}`–`\eqref{Eq1.4}`)**:
+1. **Univariate and tensor-product Jacobi polynomials (Eqs. (3)–(6))**:
    the symmetric Jacobi weight `omegaWeight α x = x ^ α * (1 - x) ^ α` on `[0, 1]`, the product
    weight `tensorWeight d α x`, the normalization constant
    `gammaConst d α = (B(α + 1, α + 1)) ^ d`, the multivariate symmetric Beta product measure
    `betaProdMeasure d α`, the weighted `L²([0, 1]^d, ω_α)` inner product and norm, the
    `L²([0, 1], ω_α)`-orthonormal shifted Jacobi polynomials `normShiftedJacobi α k`, and their
    tensor-product basis `tensorJacobiBasis d α m` (`m : Fin d → ℕ`).
-2. **Orthogonal projection onto `ℋ_N` (`\eqref{Eq1.2}`, `\eqref{expansion_coeffs}`)**:
+2. **Orthogonal projection onto `ℋ_N` (Eqs. (5), (31))**:
    Fourier–Jacobi coefficients `jacobiCoeff d α f m`, orthogonal projection
    `jacobiProj d α N f`, and finite-dimensional Parseval identity.
 3. **Random design matrix, Gram matrix, and least-squares estimator
-   (`\eqref{Eq1.3}`–`\eqref{minimization}`, `\eqref{1'}`)**:
+   (Eqs. (7)–(10), (54))**:
    the rescaled design matrix `designMatrix α N X`, the Gram matrix
    `ProbabilityTheory.gramMatrix (designMatrix α N X)`, the least-squares coefficient vector
    `jacobiOlsCoeffs α N X Y`, the regression estimator `jacobiOlsEstimator α N X Y`, equivalence
    with minimizing the empirical sum of squares on `ℋ_N`, and the truncated estimator
    `truncJacobiEstimator α N M_f X Y`.
-4. **Shepard scattered data interpolation (`\eqref{Ineq2.2}`–`\eqref{Ineq2.4}`)**:
+4. **Shepard scattered data interpolation (Eqs. (24)–(26))**:
    classical Shepard interpolation `shepardInterp`, modified compactly-supported Shepard
    interpolation `modShepardInterp`, and combined Shepard–Taylor interpolation
    `shepardTaylorInterp` on `Fin d → ℝ` via `Shepard.classicalOp`,
@@ -67,13 +67,13 @@ Formalizes the foundational mathematical objects of BenSaber, Dabo-Niang, and Ka
 ## Source correspondence
 (`Multivariate_Regression_Final_02-02-2022.tex`)
 
-* `\eqref{notation}`, `\eqref{Eq0.1}`–`\eqref{Eq1.4}`: `omegaWeight`, `tensorWeight`,
+* Eqs. (2)–(6): `omegaWeight`, `tensorWeight`,
   `unitCube`, `gammaConst`, `betaProdMeasure`, `normShiftedJacobi`, `tensorJacobiBasis`.
-* `\eqref{Eq1.3}`–`\eqref{minimization}`: `designMatrix`, `jacobiOlsCoeffs`,
+* Eqs. (7)–(10): `designMatrix`, `jacobiOlsCoeffs`,
   `jacobiOlsEstimator`, `isMinOn_sq_err_iff_eq_jacobiOlsCoeffs`.
-* `\eqref{Ineq2.1}`, `\eqref{Ineq2.2}`–`\eqref{Ineq2.4}`: `etaConstant`, `shepardInterp`,
+* Eq. (22), Eqs. (24)–(26): `etaConstant`, `shepardInterp`,
   `modShepardInterp`, `shepardTaylorInterp`.
-* `\eqref{expansion_coeffs}`, `\eqref{1'}`: `jacobiCoeff`, `jacobiProj`,
+* Eqs. (31), (54): `jacobiCoeff`, `jacobiProj`,
   `truncJacobiEstimator`.
 
 ## Formalization notes
@@ -362,7 +362,7 @@ lemma integral_betaProdMeasure_tensorJacobiBasis_mul {d : ℕ} {α : ℝ} (hα :
     right
     exact Finset.prod_eq_zero (Finset.mem_univ j₀) (by simp [hj₀])
 
-/-- Multivariate `L²([0, 1]^d, ω_α)`-orthonormality of `tensorJacobiBasis d α` (`\eqref{Eq1.1}`). -/
+/-- Multivariate `L²([0, 1]^d, ω_α)`-orthonormality of `tensorJacobiBasis d α` (Eq. (4)). -/
 theorem jacobiWeightedInner_tensorJacobiBasis {d : ℕ} {α : ℝ} (hα : -1 < α)
     (m₁ m₂ : Fin d → ℕ) :
     jacobiWeightedInner d α (tensorJacobiBasis d α m₁) (tensorJacobiBasis d α m₂) =
@@ -400,7 +400,7 @@ theorem jacobiCoeff_def (d : ℕ) (α : ℝ) (f : (Fin d → ℝ) → ℝ) (m : 
     jacobiCoeff d α f m = jacobiWeightedInner d α f (tensorJacobiBasis d α m) := by rfl
 
 /-- The orthogonal projection `π_N f` onto `ℋ_N = span { Φ_m^α : m ∈ [[0, N]]^d }`
-(`\eqref{Eq1.2}`, `\eqref{Eq3.9}`). -/
+(Eqs. (5), (43)). -/
 def jacobiProj (d : ℕ) (α : ℝ) (N : ℕ) (f : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : ℝ :=
   ∑ m : Fin d → Fin (N + 1),
     jacobiCoeff d α f (fun j ↦ (m j).val) * tensorJacobiBasis d α (fun j ↦ (m j).val) x
@@ -543,7 +543,7 @@ lemma christoffelConstant_pos (α : ℝ) : 0 < christoffelConstant α := by
   rw [christoffelConstant_def]; split_ifs <;> norm_num
 
 /-- The uniform Jacobi supremum constant `η_α = (√2 / Γ(α + 1)) exp(max(0, α)/6 + α^2 / 4)`
-(`\eqref{Ineq2.1}`). -/
+(Eq. (22)). -/
 def etaConstant (α : ℝ) : ℝ :=
   Real.sqrt 2 / Real.Gamma (α + 1) * Real.exp (max 0 α / 6 + α ^ 2 / 4)
 
@@ -557,7 +557,7 @@ lemma etaConstant_pos {α : ℝ} (hα : -1 < α) : 0 < etaConstant α := by
   exact mul_pos (div_pos (Real.sqrt_pos.mpr (by norm_num))
     (Real.Gamma_pos_of_pos (by linarith))) (Real.exp_pos _)
 
-/-- The `n × (N + 1)^d` rescaled random design matrix `F_{d, N}^α` (`\eqref{matrixG}`). -/
+/-- The `n × (N + 1)^d` rescaled random design matrix `F_{d, N}^α` (Eq. (9)). -/
 def designMatrix {d n : ℕ} (α : ℝ) (N : ℕ) (X : Fin n → Fin d → ℝ) :
     Matrix (Fin n) (Fin d → Fin (N + 1)) ℝ :=
   Matrix.of fun i m ↦
@@ -577,7 +577,7 @@ theorem designMatrix_apply {d n : ℕ} (α : ℝ) (N : ℕ) (X : Fin n → Fin d
   rfl
 
 /-- The least-squares expansion coefficient vector `Ĉ = (G_{d, N}^α)⁻¹ (F_{d, N}^α)^T y`
-(`\eqref{solution1}`) via `ProbabilityTheory.multipleOlsEstimate`. -/
+(Eq. (8)) via `ProbabilityTheory.multipleOlsEstimate`. -/
 def jacobiOlsCoeffs {d n : ℕ} (α : ℝ) (N : ℕ) (X : Fin n → Fin d → ℝ) (Y : Fin n → ℝ) :
     (Fin d → Fin (N + 1)) → ℝ :=
   ProbabilityTheory.multipleOlsEstimate (designMatrix α N X)
@@ -589,7 +589,7 @@ theorem jacobiOlsCoeffs_def {d n : ℕ} (α : ℝ) (N : ℕ) (X : Fin n → Fin 
         (fun i : Fin n ↦ Real.sqrt (gammaConst d α / (n : ℝ)) * Y i) := by rfl
 
 /-- The least-squares Jacobi polynomial regression estimator
-`f̂_N^α(x) = ∑_{m ∈ [[0, N]]^d} Ĉ_m Φ_m^α(x)` (`\eqref{Eq1.3}`). -/
+`f̂_N^α(x) = ∑_{m ∈ [[0, N]]^d} Ĉ_m Φ_m^α(x)` (Eq. (7)). -/
 def jacobiOlsEstimator {d n : ℕ} (α : ℝ) (N : ℕ) (X : Fin n → Fin d → ℝ) (Y : Fin n → ℝ)
     (x : Fin d → ℝ) : ℝ :=
   ∑ m : Fin d → Fin (N + 1),
@@ -602,7 +602,7 @@ theorem jacobiOlsEstimator_def {d n : ℕ} (α : ℝ) (N : ℕ) (X : Fin n → F
         jacobiOlsCoeffs α N X Y m * tensorJacobiBasis d α (fun j ↦ (m j).val) x := by rfl
 
 /-- Equivalence between `jacobiOlsCoeffs` and minimizing the empirical squared error
-`∑_{i=1}^n (∑_m C_m Φ_m^α(X_i) - Y_i)^2` (`\eqref{minimization}`). -/
+`∑_{i=1}^n (∑_m C_m Φ_m^α(X_i) - Y_i)^2` (Eq. (10)). -/
 theorem isMinOn_sq_err_iff_eq_jacobiOlsCoeffs {d n : ℕ} (hn : 0 < n) {α : ℝ} (hα : -1 < α)
     (N : ℕ) (X : Fin n → Fin d → ℝ) (Y : Fin n → ℝ)
     (hG : IsUnit (ProbabilityTheory.gramMatrix (designMatrix α N X)).det)
@@ -646,7 +646,7 @@ theorem isMinOn_sq_err_iff_eq_jacobiOlsCoeffs {d n : ℕ} (hn : 0 < n) {α : ℝ
   exact hmin_iff.trans (ProbabilityTheory.isMinOn_olsObjective_iff_eq_multipleOlsEstimate hG y c)
 
 /-- The truncated least-squares Jacobi estimator
-`F̂_N(x) = sign(f̂_N^α(x)) * min(M_f, |f̂_N^α(x)|)` (`\eqref{1'}`). -/
+`F̂_N(x) = sign(f̂_N^α(x)) * min(M_f, |f̂_N^α(x)|)` (Eq. (54)). -/
 def truncJacobiEstimator {d n : ℕ} (α : ℝ) (N : ℕ) (M_f : ℝ)
     (X : Fin n → Fin d → ℝ) (Y : Fin n → ℝ) (x : Fin d → ℝ) : ℝ :=
   Real.sign (jacobiOlsEstimator α N X Y x) * min M_f (|jacobiOlsEstimator α N X Y x|)
@@ -698,7 +698,7 @@ lemma abs_sub_truncJacobiEstimator_le {d n : ℕ} (α : ℝ) (N : ℕ) {M_f : �
     · push Not at hle
       rw [min_eq_right hle.le]
 
-/-! ### 5. Shepard Scattered Data Interpolation Operators (`\eqref{Ineq2.2}`–`\eqref{Ineq2.4}`) -/
+/-! ### 5. Shepard Scattered Data Interpolation Operators (Eqs. (24)–(26)) -/
 
 /-- Canonical embedding of `Fin d → ℝ` into `EuclideanSpace ℝ (Fin d)` via `WithLp.equiv`. -/
 def toEuclid {d : ℕ} (x : Fin d → ℝ) : EuclideanSpace ℝ (Fin d) :=
@@ -712,7 +712,7 @@ lemma toEuclid_injective (d : ℕ) : Function.Injective (toEuclid (d := d)) := b
   rw [show (toEuclid (d := d)) = (WithLp.equiv 2 (Fin d → ℝ)).symm from funext toEuclid_def]
   exact (WithLp.equiv 2 (Fin d → ℝ)).symm.injective
 
-/-- Classical Shepard scattered interpolation `S_μ(f)(x)` (`\eqref{Ineq2.2}`) via
+/-- Classical Shepard scattered interpolation `S_μ(f)(x)` (Eq. (24)) via
 `Shepard.classicalOp`. -/
 def shepardInterp {d n : ℕ} (nodes : Fin n → Fin d → ℝ) (μ : ℝ)
     (f : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : ℝ :=
@@ -736,7 +736,7 @@ theorem shepardInterp_node {d n : ℕ} {nodes : Fin n → Fin d → ℝ}
   simp [toEuclid_def]
 
 /-- Modified compactly-supported Franke–Nielson Shepard interpolation `S_μ^R(f)(x)`
-(`\eqref{Ineq2.3}`) via `Shepard.frankeNielsonWeight`. -/
+(Eq. (25)) via `Shepard.frankeNielsonWeight`. -/
 def modShepardInterp {d n : ℕ} (nodes : Fin n → Fin d → ℝ) (R μ : ℝ)
     (f : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : ℝ :=
   ∑ i : Fin n,
@@ -765,7 +765,7 @@ theorem modShepardInterp_node {d n : ℕ} {nodes : Fin n → Fin d → ℝ}
   · intro hj
     exact absurd (Finset.mem_univ j) hj
 
-/-- Combined Shepard–multivariate Taylor interpolation `S_{μ, r}(f)(x)` (`\eqref{Ineq2.4}`)
+/-- Combined Shepard–multivariate Taylor interpolation `S_{μ, r}(f)(x)` (Eq. (26))
 via `Shepard.classicalWeight` and `Shepard.taylorPoly`. -/
 def shepardTaylorInterp {d n : ℕ} (nodes : Fin n → Fin d → ℝ) (μ : ℝ) (r : ℕ)
     (f : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : ℝ :=

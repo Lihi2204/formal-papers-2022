@@ -94,7 +94,7 @@ def mutex2Kripke : KripkeStructure M2State (Fin 2 × Mutex2Loc) where
   init := {⟨fun _ ↦ .N, fun x ↦ x.elim⟩}
   init_subset := Set.subset_univ _
   init_nonempty := ⟨⟨fun _ ↦ .N, fun x ↦ x.elim⟩, rfl⟩
-  rel := mutex2Rel
+  edges := { p | mutex2Rel p.1 p.2 }
   rel_left := fun _ _ _ ↦ trivial
   rel_right := fun _ _ _ ↦ trivial
   label := GlobalState.globalLabel mutex2LocLabel
@@ -213,9 +213,9 @@ noncomputable def mutex2SafeSub : GClosedSubstructure mutex2Kripke mutex2Group :
   GClosedSubstructure.mkOfIsGClosed
     { states := { s | ¬ (s.localState 0 = .C ∧ s.localState 1 = .C) }
       states_subset := Set.subset_univ _
-      rel := fun s t ↦ mutex2Rel s t ∧
-        ¬ (s.localState 0 = .C ∧ s.localState 1 = .C) ∧
-        ¬ (t.localState 0 = .C ∧ t.localState 1 = .C)
+      edges := { p | mutex2Rel p.1 p.2 ∧
+        ¬ (p.1.localState 0 = .C ∧ p.1.localState 1 = .C) ∧
+        ¬ (p.2.localState 0 = .C ∧ p.2.localState 1 = .C) }
       rel_subset := fun _ _ h ↦ h.1
       rel_left := fun _ _ h ↦ h.2.1
       rel_right := fun _ _ h ↦ h.2.2
@@ -236,21 +236,21 @@ noncomputable def mutex2SafeSub : GClosedSubstructure mutex2Kripke mutex2Group :
                   (fun ⟨_, hc1⟩ ↦ by simp at hc1),
                   ⟨1, by simp [h1, locStep],
                     isSingleProcessStep_iff.2 fun j hj ↦ by simp [Function.update_of_ne hj]⟩,
-                  (fun ⟨hc0, _⟩ ↦ by cases hc0),
+                  (fun ⟨hc0, _⟩ ↦ by simp [h0] at hc0),
                   (fun ⟨_, hc1⟩ ↦ by simp at hc1)⟩
             | N | T =>
                 refine ⟨⟨Function.update s.localState 0 .C, s.sharedVal⟩,
                   (fun ⟨_, hc1⟩ ↦ by simp [h1] at hc1),
                   ⟨0, by simp [h0, locStep],
                     isSingleProcessStep_iff.2 fun j hj ↦ by simp [Function.update_of_ne hj]⟩,
-                  (fun ⟨hc0, _⟩ ↦ by cases hc0),
+                  (fun ⟨hc0, _⟩ ↦ by simp [h0] at hc0),
                   (fun ⟨_, hc1⟩ ↦ by simp [h1] at hc1)⟩
         | N =>
             refine ⟨⟨Function.update s.localState 0 .T, s.sharedVal⟩,
               (fun ⟨hc0, _⟩ ↦ by simp at hc0),
               ⟨0, by simp [h0, locStep],
                 isSingleProcessStep_iff.2 fun j hj ↦ by simp [Function.update_of_ne hj]⟩,
-              (fun ⟨hc0, _⟩ ↦ by cases hc0),
+              (fun ⟨hc0, _⟩ ↦ by simp [h0] at hc0),
               (fun ⟨hc0, _⟩ ↦ by simp at hc0)⟩
       nonempty_init := fun _ ↦ ⟨⟨fun _ ↦ .N, fun x ↦ x.elim⟩, rfl, fun ⟨h, _⟩ ↦ by cases h⟩ }
     { states_closed := fun g hg s hs ↦ by
@@ -503,7 +503,7 @@ def mutexNKripke (N : ℕ) (hN : 1 ≤ N) : KripkeStructure (MNState N) (Fin N �
   init := {canonState N 0}
   init_subset := Set.subset_univ _
   init_nonempty := ⟨canonState N 0, rfl⟩
-  rel := mutexNRel
+  edges := { p | mutexNRel p.1 p.2 }
   rel_left := fun _ _ _ ↦ trivial
   rel_right := fun _ _ _ ↦ trivial
   label := GlobalState.globalLabel mutexNLocLabel
@@ -762,8 +762,8 @@ def mutexNRepairedQuotient (N : ℕ) (hN : 1 ≤ N) :
       refine ⟨canonState N 1, trivial, ?_⟩
       change canonState N (critCount (canonState N 1)) = canonState N 1
       rw [critCount_canonState hN]
-  rel q₁ q₂ := (q₁ = canonState N 0 ∧ q₂ = canonState N 1) ∨
-    (q₁ = canonState N 1 ∧ q₂ = canonState N 0)
+  edges := { p | (p.1 = canonState N 0 ∧ p.2 = canonState N 1) ∨
+    (p.1 = canonState N 1 ∧ p.2 = canonState N 0) }
   rel_subset := by
     let i0 : Fin N := ⟨0, hN⟩
     rintro q₁ q₂ (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
@@ -906,6 +906,169 @@ theorem mutexN_end_to_end_repair (N : ℕ) (hN : 1 ≤ N) :
       rw [hc0]
     · change canonState N (critCount t) = canonState N 1
       rw [hcrit_succ, hc0]
+
+/-- The literal mutual exclusion CTL specification `⋀_{i ≠ j} AG ¬(Cᵢ ∧ Cⱼ)` from
+Section `sec:mutex3` (L1332). Note that for `N ≥ 3`, its individual maximal propositional
+subformulae `¬(Cᵢ ∧ Cⱼ)` are not `S_N`-invariant under Definition 5.17 (`IsGInvariant`),
+though it is CTL-equivalent on every Kripke structure to the `S_N`-invariant formula
+`mutexNSpec N = AG (⋀_{i ≠ j} ¬(Cᵢ ∧ Cⱼ))`. -/
+noncomputable def mutexNSpecLiteral (N : ℕ) : CTLFormula (Fin N × MutexNLoc) :=
+  ctlConjList
+    ((Finset.univ : Finset (Fin N × Fin N)).toList.filterMap fun p ↦
+      if p.1 = p.2 then none
+      else some (.AG (.neg (.and (.atom (p.1, .C)) (.atom (p.2, .C))))))
+
+theorem satisfies_mutexNSpecLiteral_iff_mutexNSpec {U : Type*} {N : ℕ}
+    (M : KripkeStructure U (Fin N × MutexNLoc)) (s : U) :
+    M.Satisfies s (mutexNSpecLiteral N) ↔ M.Satisfies s (mutexNSpec N) := by
+  rw [mutexNSpecLiteral, satisfies_ctlConjList_iff, mutexNSpec, KripkeStructure.satisfies_AG_iff]
+  constructor
+  · intro h π hπ hstart k
+    rw [mutexNProp, satisfies_ctlConjList_iff]
+    intro φ hφ
+    rw [List.mem_filterMap] at hφ
+    rcases hφ with ⟨⟨i, j⟩, _, hsome⟩
+    by_cases hij : i = j
+    · simp [hij] at hsome
+    · simp only [hij, ↓reduceIte, Option.some.injEq] at hsome
+      subst hsome
+      have hmem : CTLFormula.AG (.neg (.and (.atom (i, MutexNLoc.C)) (.atom (j, MutexNLoc.C)))) ∈
+          (Finset.univ : Finset (Fin N × Fin N)).toList.filterMap fun p ↦
+            if p.1 = p.2 then none
+            else some (.AG (.neg (.and (.atom (p.1, .C)) (.atom (p.2, .C))))) := by
+        rw [List.mem_filterMap]
+        exact ⟨(i, j), by simp, by simp [hij]⟩
+      have hAG := (M.satisfies_AG_iff s _).1 (h _ hmem)
+      exact hAG π hπ hstart k
+  · intro h φ hφ
+    rw [List.mem_filterMap] at hφ
+    rcases hφ with ⟨⟨i, j⟩, _, hsome⟩
+    by_cases hij : i = j
+    · simp [hij] at hsome
+    · simp only [hij, ↓reduceIte, Option.some.injEq] at hsome
+      subst hsome
+      rw [KripkeStructure.satisfies_AG_iff]
+      intro π hπ hstart k
+      have hprop := h π hπ hstart k
+      rw [mutexNProp, satisfies_ctlConjList_iff] at hprop
+      have hmem : CTLFormula.neg (.and (.atom (i, MutexNLoc.C)) (.atom (j, MutexNLoc.C))) ∈
+          (Finset.univ : Finset (Fin N × Fin N)).toList.filterMap fun p ↦
+            if p.1 = p.2 then none
+            else some (.neg (.and (.atom (p.1, .C)) (.atom (p.2, .C)))) := by
+        rw [List.mem_filterMap]
+        exact ⟨(i, j), by simp, by simp [hij]⟩
+      exact hprop _ hmem
+
+theorem models_mutexNSpecLiteral_iff_mutexNSpec {U : Type*} {N : ℕ}
+    (M : KripkeStructure U (Fin N × MutexNLoc)) :
+    M.Models (mutexNSpecLiteral N) ↔ M.Models (mutexNSpec N) := by
+  simp only [M.models_iff, satisfies_mutexNSpecLiteral_iff_mutexNSpec M]
+
+private theorem mem_maxPropSubformulae_ctlConjList {AP : Type*}
+    {φs : List (CTLFormula AP)} (hnp : ∀ φ ∈ φs, ¬ φ.IsPropositional)
+    {φ : CTLFormula AP} (hφ : φ ∈ φs) {P : CTLFormula AP}
+    (hP : P ∈ φ.maxPropSubformulae) : P ∈ (ctlConjList φs).maxPropSubformulae := by
+  induction φs with
+  | nil => cases hφ
+  | cons ψ ψs ih =>
+      have hψ : ¬ ψ.IsPropositional := hnp ψ List.mem_cons_self
+      have hand : ¬ (CTLFormula.and ψ (ctlConjList ψs)).IsPropositional := by
+        rw [CTLFormula.isPropositional_and_iff]
+        exact fun ⟨h, _⟩ ↦ hψ h
+      rw [ctlConjList, CTLFormula.maxPropSubformulae_and_of_not_isPropositional hand]
+      rcases List.mem_cons.1 hφ with rfl | hmem
+      · exact List.mem_append_left _ hP
+      · exact List.mem_append_right _
+          (ih (fun χ hχ ↦ hnp χ (List.mem_cons_of_mem ψ hχ)) hmem)
+
+/-- For `N ≥ 3`, the literal conjunction `⋀_{i ≠ j} AG ¬(Cᵢ ∧ Cⱼ)` (`mutexNSpecLiteral N`)
+is **not** `S_N`-invariant under Definition 5.17 (`IsGInvariant`), because permuting indices swaps
+individual maximal propositional subformulae `¬(C₀ ∧ C₁)` to `¬(C₀ ∧ C₂)`. -/
+theorem not_isGInvariant_mutexNSpecLiteral (N : ℕ) (hN : 3 ≤ N) :
+    ¬ IsGInvariant (mutexNKripke N (by omega)) (mutexNGroup N (by omega))
+      (mutexNSpecLiteral N) := by
+  intro hinv
+  let i0 : Fin N := ⟨0, by omega⟩
+  let i1 : Fin N := ⟨1, by omega⟩
+  let i2 : Fin N := ⟨2, by omega⟩
+  have h01 : i0 ≠ i1 := by intro h; have := congrArg Fin.val h; simp [i0, i1] at this
+  let P : CTLFormula (Fin N × MutexNLoc) := .neg (.and (.atom (i0, .C)) (.atom (i1, .C)))
+  let φ01 : CTLFormula (Fin N × MutexNLoc) := .AG P
+  let φs : List (CTLFormula (Fin N × MutexNLoc)) :=
+    (Finset.univ : Finset (Fin N × Fin N)).toList.filterMap fun p ↦
+      if p.1 = p.2 then none
+      else some (CTLFormula.AG (.neg (.and (.atom (p.1, .C)) (.atom (p.2, .C)))))
+  have hnp : ∀ φ ∈ φs, ¬ φ.IsPropositional := by
+    intro φ hφ
+    rw [List.mem_filterMap] at hφ
+    rcases hφ with ⟨⟨i, j⟩, _, hsome⟩
+    by_cases hij : i = j
+    · simp [hij] at hsome
+    · simp only [hij, ↓reduceIte, Option.some.injEq] at hsome
+      subst hsome
+      exact CTLFormula.not_isPropositional_AR _ _
+  have hφ01 : φ01 ∈ φs := by
+    rw [List.mem_filterMap]
+    exact ⟨(i0, i1), by simp, by simp [h01, φ01, P]⟩
+  have hP_isProp : P.IsPropositional :=
+    CTLFormula.isPropositional_neg_iff.2
+      (CTLFormula.isPropositional_and_iff.2
+        ⟨CTLFormula.isPropositional_atom _, CTLFormula.isPropositional_atom _⟩)
+  have hP_max : P ∈ φ01.maxPropSubformulae := by
+    rw [show φ01 = .AG P from rfl, CTLFormula.maxPropSubformulae_AG,
+      CTLFormula.maxPropSubformulae_of_isPropositional hP_isProp]
+    exact List.mem_append_right _ List.mem_cons_self
+  have hP_mem : P ∈ (mutexNSpecLiteral N).maxPropSubformulae :=
+    mem_maxPropSubformulae_ctlConjList hnp hφ01 hP_max
+  let π : Equiv.Perm (Fin N) := Equiv.swap i1 i2
+  let g := permStateMapping (mutexN_isPermSymmetry N (by omega)) ⟨π, trivial⟩
+  have hiff := isGInvariant_iff.1 hinv P hP_mem (canonState N 2) trivial g
+    (permStateMapping_mem_permSubgroup _ _)
+  rw [permStateMapping_apply_of_mem (mutexN_isPermSymmetry N (by omega)) ⟨π, trivial⟩ trivial]
+    at hiff
+  have hnot_s : ¬ (mutexNKripke N (by omega)).Satisfies (canonState N 2) P := by
+    simp only [P, KripkeStructure.satisfies_neg_iff, KripkeStructure.satisfies_and_iff,
+      KripkeStructure.satisfies_atom_iff, mutexNKripke, GlobalState.mem_globalLabel_iff,
+      mutexNLocLabel, Set.mem_singleton_iff, not_not]
+    exact ⟨by simp [canonState, i0], by simp [canonState, i1]⟩
+  have hsat_gs : (mutexNKripke N (by omega)).Satisfies (π • canonState N 2) P := by
+    simp only [P, KripkeStructure.satisfies_neg_iff, KripkeStructure.satisfies_and_iff,
+      KripkeStructure.satisfies_atom_iff, mutexNKripke, GlobalState.mem_globalLabel_iff,
+      mutexNLocLabel, Set.mem_singleton_iff, GlobalState.perm_smul_localState]
+    intro ⟨_, h1⟩
+    have hinv1 : π⁻¹ i1 = i2 := by
+      simp [π, Equiv.swap_apply_left]
+    rw [hinv1] at h1
+    simp [canonState, i2] at h1
+  exact hnot_s (hiff.2 hsat_gs)
+
+/-- For `N ≥ 2`, the naive `N`-process hypercube violates the literal mutual exclusion
+specification `⋀_{i ≠ j} AG ¬(Cᵢ ∧ Cⱼ)`. -/
+theorem mutexN_not_models_specLiteral (N : ℕ) (hN : 2 ≤ N) :
+    ¬ (mutexNKripke N (by omega)).Models (mutexNSpecLiteral N) := by
+  rw [models_mutexNSpecLiteral_iff_mutexNSpec]
+  exact mutexN_not_models_spec N hN
+
+/-- **Section `sec:mutex3` end-to-end verification (`⋀_{i ≠ j} AG ¬(Cᵢ ∧ Cⱼ)`)**:
+for any `N ≥ 1`, the repaired quotient, its `G`-maximal lift, and the extracted concurrent program
+`P'` all satisfy `mutexNSpecLiteral N` (`main.tex:1332`). -/
+theorem mutexN_end_to_end_repair_literal (N : ℕ) (hN : 1 ≤ N) :
+    IsRepair ((mutexNKripke N hN).quotient (mutexNGroup N hN) (mutexNRepMap N hN))
+        (mutexNSpecLiteral N) (mutexNRepairedQuotient N hN) ∧
+      IsRepair (mutexNKripke N hN) (mutexNSpecLiteral N)
+        (liftSubstructure (mutexNGroup N hN) (mutexNRepMap N hN)
+          (mutexNRepairedQuotient N hN)).1 ∧
+      (extractedKripke mutexNLocLabel_injective (mutexN_isPermSymmetry N hN)
+        (mutexNRepMap N hN) (mutexNRepairedQuotient N hN) (mutexNRepairedQuotient_nonempty N hN)
+        (allLifts_valid (mutexN_isPermSymmetry N hN) (mutexNRepMap N hN) _
+          (fun _ _ hrel ↦ by rcases hrel with ⟨i, _, hi⟩; exact ⟨i, hi⟩))).Models
+        (mutexNSpecLiteral N) := by
+  rcases mutexN_end_to_end_repair N hN with ⟨hQRep, hLRep, hExt, _⟩
+  obtain ⟨hQne, hQmod⟩ := isRepair_iff.1 hQRep
+  obtain ⟨hLne, hLmod⟩ := isRepair_iff.1 hLRep
+  refine ⟨isRepair_iff.2 ⟨hQne, (models_mutexNSpecLiteral_iff_mutexNSpec _).2 hQmod⟩,
+    isRepair_iff.2 ⟨hLne, (models_mutexNSpecLiteral_iff_mutexNSpec _).2 hLmod⟩,
+    (models_mutexNSpecLiteral_iff_mutexNSpec _).2 hExt⟩
 
 end MutexNExample
 

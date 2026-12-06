@@ -19,6 +19,7 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2203_16709.PellStructure
 import TauCeti.Algebra.QuadraticDiscriminant
 
 /-!
@@ -95,8 +96,8 @@ $x^2 + 105 y^2 = z^2$:
 
 ## Source correspondence
 
-* Section 2 (, lines 547–888 of `arXiv:2203.16709v1`):
-  * Claim 2.1 (, lines 555–561): `claim_order_le_two_iff`,
+* Section 2 ("Proof of the Main Results", lines 547–888 of `arXiv:2203.16709v1`):
+  * Claim 2.1 (lines 555–561): `claim_order_le_two_iff`,
     `picClass_four_mul_sq_eq_one_iff`, `orderOf_picClass_420_le_two_iff`.
   * Claim 2.2 (lines 562–573): `primitiveReducedForms_420_eq`, `card_primitiveReducedForms_420`,
     `forall_pic_420_sq_eq_one`, `nonempty_pic_420_mulEquiv_zmod_two_cube`,
@@ -130,15 +131,15 @@ $x^2 + 105 y^2 = z^2$:
   formula still holds at $D = 8$ by reduction to $D = 2$ (`card_normalizedPellSolutions_eight`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_16709
 
-attribute [local instance] instFactNotIsSquareNegNatCastRat instFactNotIsSquareNegOneRat
-  instMulActionKleinUnitary
-
 open Finset NumberField TauCeti TauCeti.GlobalNumberFields QuadraticAlgebra
 open scoped NumberField QuadraticAlgebra
+
+attribute [local instance] instFactNotIsSquareNegNatCastRatNormOneSplitting
+  instFactNotIsSquareNegOneRatNormOneSplitting instMulActionKleinUnitary
 
 /-- `-420 : ℤ` is negative and hence not a square in `ℤ`. -/
 local instance instFactNotIsSquareNeg420Int : Fact (¬ IsSquare (-420 : ℤ)) :=
@@ -150,6 +151,7 @@ local instance instFactNotIsSquareNeg420Rat : Fact (¬ IsSquare ((-420 : ℤ) : 
 
 /-- Restriction of the Klein `4`-group action `Γ = {±1} × {id, star}` to the finite set
 `normOnePointsOfDenom D c` of norm-one points of reduced denominator `c`. -/
+@[nolint defsWithUnderscore]
 local instance instMulActionKleinNormOnePointsOfDenom {D c : ℕ} [NeZero D] :
     MulAction (Multiplicative (ZMod 2 × ZMod 2)) (normOnePointsOfDenom D c) where
   smul g z := ⟨g • z.1, by
@@ -410,15 +412,15 @@ theorem canonPrimeSol_105_19 :
   canonPrimeSol_105_eq isSplitOddPrime_105_19 isNormalizedPellSolution_105_16_1_19
 
 /-- The prime generator `ζ₁₁ = (4 + √(-105)) / 11` in `G₁₀₅(ℚ)`. -/
-def zeta11 : unitary (QuadraticAlgebra ℚ (-(105 : ℕ) : ℚ) 0) :=
+@[expose, nolint defsWithUnderscore] def zeta11 : unitary (QuadraticAlgebra ℚ (-(105 : ℕ) : ℚ) 0) :=
   ofPellSolution 105 4 1 11 isNormalizedPellSolution_105_4_1_11
 
 /-- The prime generator `ζ₁₃ = (8 + √(-105)) / 13` in `G₁₀₅(ℚ)`. -/
-def zeta13 : unitary (QuadraticAlgebra ℚ (-(105 : ℕ) : ℚ) 0) :=
+@[expose, nolint defsWithUnderscore] def zeta13 : unitary (QuadraticAlgebra ℚ (-(105 : ℕ) : ℚ) 0) :=
   ofPellSolution 105 8 1 13 isNormalizedPellSolution_105_8_1_13
 
 /-- The prime generator `ζ₁₉ = (16 + √(-105)) / 19` in `G₁₀₅(ℚ)`. -/
-def zeta19 : unitary (QuadraticAlgebra ℚ (-(105 : ℕ) : ℚ) 0) :=
+@[expose, nolint defsWithUnderscore] def zeta19 : unitary (QuadraticAlgebra ℚ (-(105 : ℕ) : ℚ) 0) :=
   ofPellSolution 105 16 1 19 isNormalizedPellSolution_105_16_1_19
 
 @[simp] theorem zeta11_re : (zeta11 : QuadraticAlgebra ℚ (-(105 : ℕ) : ℚ) 0).re = 4 / 11 := rfl
@@ -467,7 +469,8 @@ section QuotientBijection
 
 /-- Canonical bijection between the Klein `4`-group orbit quotient of `normOnePointsOfDenom D c`
 (`T₂ / Γ`) and `normalizedPellSolutions D c` whenever `¬ IsSquare D` and `1 < c`. -/
-def normOneQuotientEquiv {D c : ℕ} [NeZero D] (hns : ¬ IsSquare D) (hc : 1 < c) :
+@[expose, nolint defsWithUnderscore] def normOneQuotientEquiv
+    {D c : ℕ} [NeZero D] (hns : ¬ IsSquare D) (hc : 1 < c) :
     MulAction.orbitRel.Quotient (Multiplicative (ZMod 2 × ZMod 2))
       (normOnePointsOfDenom D c) ≃ normalizedPellSolutions D c where
   toFun := Quotient.lift
@@ -513,14 +516,15 @@ theorem normOneQuotientEquiv_mk {D c : ℕ} [NeZero D] (hns : ¬ IsSquare D) (hc
         (reducedIm (z.1 : QuadraticAlgebra ℚ (-(D : ℚ)) 0)).natAbs) := rfl
 
 /-- Specialization of `normOneQuotientEquiv` to `D = 105` (`T₂ / Γ ≃ normalizedPellSolutions`). -/
-def t2QuotientEquiv105 {c : ℕ} (hc : 1 < c) :
+@[expose, nolint defsWithUnderscore] def t2QuotientEquiv105 {c : ℕ} (hc : 1 < c) :
     MulAction.orbitRel.Quotient (Multiplicative (ZMod 2 × ZMod 2))
       (normOnePointsOfDenom 105 c) ≃ normalizedPellSolutions 105 c :=
   normOneQuotientEquiv not_isSquare_105 hc
 
 /-- Projects a norm-one point `z ∈ G₁₀₅(ℚ)` of reduced denominator `c` to its `Γ`-coset in
 `T₂ / Γ`. -/
-def t2Coset105 {c : ℕ} (z : unitary (QuadraticAlgebra ℚ (-(105 : ℕ) : ℚ) 0))
+@[expose, nolint defsWithUnderscore] def t2Coset105
+    {c : ℕ} (z : unitary (QuadraticAlgebra ℚ (-(105 : ℕ) : ℚ) 0))
     (hz : reducedDenom (z : QuadraticAlgebra ℚ (-(105 : ℕ) : ℚ) 0) = c) :
     MulAction.orbitRel.Quotient (Multiplicative (ZMod 2 × ZMod 2))
       (normOnePointsOfDenom 105 c) :=
@@ -927,13 +931,13 @@ end Example5
 section ConvenientList
 
 /-- The 35 values of `D` listed at the end of Section 2 of `arXiv:2203.16709v1`. -/
-def paperConvenientDList : List ℕ :=
+@[expose, nolint defsWithUnderscore] def paperConvenientDList : List ℕ :=
   [1, 2, 5, 6, 8, 10, 13, 21, 22, 30, 33, 37, 42, 57, 58, 70, 78, 85, 93,
    102, 105, 130, 133, 165, 177, 190, 210, 253, 273, 330, 345, 357, 385, 462, 1365]
 
 /-- The 34 entries of `paperConvenientDList` that are squarefree and congruent to `1` or
 `2 (mod 4)` (obtained by removing `8`). -/
-def squarefreeConvenientDList : List ℕ :=
+@[expose, nolint defsWithUnderscore] def squarefreeConvenientDList : List ℕ :=
   [1, 2, 5, 6, 10, 13, 21, 22, 30, 33, 37, 42, 57, 58, 70, 78, 85, 93,
    102, 105, 130, 133, 165, 177, 190, 210, 253, 273, 330, 345, 357, 385, 462, 1365]
 

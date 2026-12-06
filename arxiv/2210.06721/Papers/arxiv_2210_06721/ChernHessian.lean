@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Daniel Abreu, "Local maxima of white
-   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721,
+   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721v1,
    https://arxiv.org/abs/2210.06721, DOI: https://doi.org/10.1007/s00041-022-09979-7. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ This module formalizes the normalized planar measure `nuMeasure`, Bargmann–Foc
 operators (`chernRaise`, `chernLower`, `chernConn`), spectrogram potentials (`weightedModSq`,
 `logSpectrogram`, `IsSaddlePoint`), critical-point and superharmonicity theorems, and the real vs.
 complex Hessian determinant classification of local maxima and saddle points from Abreu
-(arXiv:2210.06721). All proofs rely only on standard Lean axioms.
+(arXiv:2210.06721v1). All proofs rely only on standard Lean axioms.
 -/
 
 public section

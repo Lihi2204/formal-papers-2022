@@ -60,7 +60,8 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `nesterovTrajectory_eq_velTrajectory`, `centralDiffNesterovStep`,
   `centralDiffNesterovTrajectory`, `centralDiffNesterovTrajectory_beta_zero`,
   `centralDiffNesterovStep_fixedPoint_iff`, `centralDiffNesterovTrajectory_isotropic_quad_eq`,
-  `tendsto_centralDiffNesterovTrajectory_isotropic_quad`.
+  `tendsto_centralDiffNesterovTrajectory_isotropic_quad`,
+  `tendsto_centralDiffNesterovTrajectory_isotropic_quad_of_momentum`.
 
 ## Source correspondence
 
@@ -77,12 +78,16 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-None.
+- `Write_Up.tex` describes central-difference Nesterov momentum gradient descent without stating
+  an analytical convergence theorem; `PenaltyOptimization.lean` proves exact one-step
+  convergence (`α = 1 / μ`, arbitrary `β`) and asymptotic convergence (`Filter.Tendsto`,
+  `0 ≤ β < 1`, `0 < α < 2 * (1 + β) / (μ * (1 + 2 * β))`, including `β = 0` for
+  `0 < α < 2 / μ`) on strongly convex isotropic quadratics.
 -/
 
 namespace Papers.arxiv_2205_15440
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators Matrix
@@ -380,7 +385,7 @@ lemma stepQuadPenalty_def (bp : BatteryParams) (soc0 : ℝ) {T : ℕ}
     stepQuadPenalty bp soc0 P t =
       max (socTrajectory bp soc0 P t.succ - 100) 0 ^ 2 +
         min (socTrajectory bp soc0 P t.succ) 0 ^ 2 +
-        max (|P t| - bp.pMax) 0 ^ 2 := rfl
+        max (|P t| - bp.pMax) 0 ^ 2 := by rfl
 
 /-- Total quadratic constraint penalty `p_q(P)` summed across all steps `t : Fin T`. -/
 noncomputable def quadPenalty (bp : BatteryParams) (soc0 : ℝ) {T : ℕ}
@@ -388,29 +393,29 @@ noncomputable def quadPenalty (bp : BatteryParams) (soc0 : ℝ) {T : ℕ}
   ∑ t : Fin T, stepQuadPenalty bp soc0 P t
 
 lemma quadPenalty_def (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin T → ℝ) :
-    quadPenalty bp soc0 P = ∑ t : Fin T, stepQuadPenalty bp soc0 P t := rfl
+    quadPenalty bp soc0 P = ∑ t : Fin T, stepQuadPenalty bp soc0 P t := by rfl
 
 /-- Twelve-interval (`T = 12`) quadratic constraint penalty specialization. -/
 noncomputable def quadPenalty12 (bp : BatteryParams) (soc0 : ℝ) (P : Fin 12 → ℝ) : ℝ :=
   quadPenalty bp soc0 P
 
 lemma quadPenalty12_def (bp : BatteryParams) (soc0 : ℝ) (P : Fin 12 → ℝ) :
-    quadPenalty12 bp soc0 P = quadPenalty bp soc0 P := rfl
+    quadPenalty12 bp soc0 P = quadPenalty bp soc0 P := by rfl
 
 /-- Unconstrained penalized objective `f(P) + ρ * p_q(P)`. -/
 noncomputable def penalizedObjective {T : ℕ} (f : (Fin T → ℝ) → ℝ) (bp : BatteryParams)
     (soc0 ρ : ℝ) (P : Fin T → ℝ) : ℝ :=
   f P + ρ * quadPenalty bp soc0 P
 
-@[simp, grind =]
+@[grind =]
 lemma penalizedObjective_def {T : ℕ} (f : (Fin T → ℝ) → ℝ) (bp : BatteryParams)
     (soc0 ρ : ℝ) (P : Fin T → ℝ) :
-    penalizedObjective f bp soc0 ρ P = f P + ρ * quadPenalty bp soc0 P := rfl
+    penalizedObjective f bp soc0 ρ P = f P + ρ * quadPenalty bp soc0 P := by rfl
 
 /-- Each per-step quadratic penalty term is nonnegative. -/
 theorem stepQuadPenalty_nonneg (bp : BatteryParams) (soc0 : ℝ) {T : ℕ}
     (P : Fin T → ℝ) (t : Fin T) : 0 ≤ stepQuadPenalty bp soc0 P t := by
-  rw [stepQuadPenalty_def]
+  rw [stepQuadPenalty_def bp]
   positivity
 
 /-- The total quadratic constraint penalty `p_q(P)` is unconditionally nonnegative. -/
@@ -639,7 +644,9 @@ theorem penalizedObjective_eq_of_mem_feasibleScheduleSet {T : ℕ} (f : (Fin T �
     (bp : BatteryParams) (soc0 ρ : ℝ) {P : Fin T → ℝ}
     (hP : P ∈ feasibleScheduleSet bp soc0 T) :
     penalizedObjective f bp soc0 ρ P = f P := by
-  rw [penalizedObjective_def, (quadPenalty_eq_zero_iff bp soc0 P).mpr hP, mul_zero, add_zero]
+  rw [penalizedObjective_def,
+    (quadPenalty_eq_zero_iff bp soc0 P).mpr ((mem_feasibleScheduleSet_iff bp soc0 T P).mp hP),
+    mul_zero, add_zero]
 
 /-- Courant penalty monotonicity of constraint violation: if `P₁` minimizes `f + ρ₁ p_q` and `P₂`
 minimizes `f + ρ₂ p_q` on `U` with `ρ₁ < ρ₂`, then `p_q(P₂) ≤ p_q(P₁)`. -/
@@ -748,7 +755,8 @@ theorem courant_penalty_clusterPt_isMinOn {T : ℕ} {f : (Fin T → ℝ) → ℝ
   have hq_Pstar_zero : quadPenalty bp soc0 Pstar = 0 :=
     tendsto_nhds_unique h_q_sub_lim h_q_sub_zero
   have hPstar_feas : Pstar ∈ feasibleScheduleSet bp soc0 T :=
-    (quadPenalty_eq_zero_iff bp soc0 Pstar).mp hq_Pstar_zero
+    (mem_feasibleScheduleSet_iff bp soc0 T Pstar).mpr
+      ((quadPenalty_eq_zero_iff bp soc0 Pstar).mp hq_Pstar_zero)
   have hPstar_min : IsMinOn f (feasibleScheduleSet bp soc0 T ∩ U) Pstar := by
     rintro Q ⟨hQ_feas, hQ_U⟩
     have hle_sub : ∀ᶠ n in atTop, f (P_seq (φ n)) ≤ f Q := by
@@ -882,7 +890,7 @@ noncomputable def centralDiffCoord {T : ℕ} (g : (Fin T → ℝ) → ℝ) (h : 
 
 lemma centralDiffCoord_def {T : ℕ} (g : (Fin T → ℝ) → ℝ) (h : ℝ) (P : Fin T → ℝ) (t : Fin T) :
     centralDiffCoord g h P t =
-      (g (P + h • Pi.single t 1) - g (P - h • Pi.single t 1)) / (2 * h) := rfl
+      (g (P + h • Pi.single t 1) - g (P - h • Pi.single t 1)) / (2 * h) := by rfl
 
 /-- Full central-difference numerical gradient vector `∇_h g(P)`. -/
 noncomputable def centralDiffGrad {T : ℕ} (g : (Fin T → ℝ) → ℝ) (h : ℝ)
@@ -891,7 +899,7 @@ noncomputable def centralDiffGrad {T : ℕ} (g : (Fin T → ℝ) → ℝ) (h : �
 
 @[simp, grind =]
 lemma centralDiffGrad_apply {T : ℕ} (g : (Fin T → ℝ) → ℝ) (h : ℝ) (P : Fin T → ℝ) (t : Fin T) :
-    centralDiffGrad g h P t = centralDiffCoord g h P t := rfl
+    centralDiffGrad g h P t = centralDiffCoord g h P t := by rfl
 
 /-- Exactness on quadratics: if `g` behaves quadratically (`a s^2 + b s + c`) along coordinate `t`,
 the central difference equals `b` identically for every `h ≠ 0`. -/
@@ -1087,7 +1095,7 @@ lemma nesterovStep_def {T : ℕ} (gradOracle : (Fin T → ℝ) → (Fin T → �
     (state : (Fin T → ℝ) × (Fin T → ℝ)) :
     nesterovStep gradOracle α β state =
       let y := state.1 + β • (state.1 - state.2)
-      (y - α • gradOracle y, state.1) := rfl
+      (y - α • gradOracle y, state.1) := by rfl
 
 /-- Standard position-velocity form of Nesterov accelerated gradient descent:
 `v_{k+1} = β v_k - α ∇ g(x_k + β v_k)`, `x_{k+1} = x_k + v_{k+1}`. -/
@@ -1100,7 +1108,7 @@ lemma nesterovVelStep_def {T : ℕ} (gradOracle : (Fin T → ℝ) → (Fin T →
     (state : (Fin T → ℝ) × (Fin T → ℝ)) :
     nesterovVelStep gradOracle α β state =
       let vNext := β • state.2 - α • gradOracle (state.1 + β • state.2)
-      (state.1 + vNext, vNext) := rfl
+      (state.1 + vNext, vNext) := by rfl
 
 private lemma nesterovStep_vel_invariant {T : ℕ} (gradOracle : (Fin T → ℝ) → (Fin T → ℝ))
     (α β : ℝ) (P0 : Fin T → ℝ) (k : ℕ) :
@@ -1113,7 +1121,8 @@ private lemma nesterovStep_vel_invariant {T : ℕ} (gradOracle : (Fin T → ℝ)
   | succ k ih =>
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
       rcases ih with ⟨ih1, ih2⟩
-      dsimp only [nesterovStep_def, nesterovVelStep_def]
+      rw [nesterovStep_def, nesterovVelStep_def]
+      dsimp only
       rw [← ih1, ← ih2]
       refine ⟨?_, ?_⟩ <;> abel
 
@@ -1132,7 +1141,7 @@ noncomputable def centralDiffNesterovStep {T : ℕ} (g : (Fin T → ℝ) → ℝ
 
 lemma centralDiffNesterovStep_def {T : ℕ} (g : (Fin T → ℝ) → ℝ) (h α β : ℝ)
     (state : (Fin T → ℝ) × (Fin T → ℝ)) :
-    centralDiffNesterovStep g h α β state = nesterovStep (centralDiffGrad g h) α β state := rfl
+    centralDiffNesterovStep g h α β state = nesterovStep (centralDiffGrad g h) α β state := by rfl
 
 /-- Trajectory `k ↦ P_k` generated by `k` steps of central-difference Nesterov momentum gradient
 descent starting from `(P0, P0)`. -/
@@ -1143,7 +1152,7 @@ noncomputable def centralDiffNesterovTrajectory {T : ℕ} (g : (Fin T → ℝ) �
 lemma centralDiffNesterovTrajectory_def {T : ℕ} (g : (Fin T → ℝ) → ℝ)
     (h α β : ℝ) (P0 : Fin T → ℝ) (k : ℕ) :
     centralDiffNesterovTrajectory g h α β P0 k =
-      ((centralDiffNesterovStep g h α β)^[k] (P0, P0)).1 := rfl
+      ((centralDiffNesterovStep g h α β)^[k] (P0, P0)).1 := by rfl
 
 /-- When `β = 0`, central-difference Nesterov momentum gradient descent reduces identically to
 vanilla central-difference gradient descent `P_{k+1} = P_k - α ∇_h g(P_k)`. -/
@@ -1159,7 +1168,8 @@ theorem centralDiffNesterovTrajectory_beta_zero {T : ℕ} (g : (Fin T → ℝ) �
     | zero => rfl
     | succ n ih =>
         rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-        dsimp only [centralDiffNesterovStep_def, nesterovStep_def]
+        rw [centralDiffNesterovStep_def, nesterovStep_def]
+        dsimp only
         rw [zero_smul, add_zero, ih]
   exact hpair k
 
@@ -1228,13 +1238,14 @@ theorem centralDiffNesterovTrajectory_isotropic_quad_eq {T : ℕ} {μ c h β : �
         rcases eq_or_lt_of_le (Nat.zero_le n) with h0 | hpos
         · have hn0 : n = 0 := h0.symm
           subst hn0
-          dsimp only [Function.iterate_zero, id_eq, centralDiffNesterovStep_def, nesterovStep_def]
+          rw [Function.iterate_zero, id_eq, centralDiffNesterovStep_def, nesterovStep_def]
+          dsimp only
           rw [sub_self, smul_zero, add_zero, hgrad P0, smul_smul, one_div, inv_mul_cancel₀ hμ,
             one_smul]
           ext <;> simp
         · have h1n : 1 ≤ n := hpos
-          rw [ih h1n]
-          dsimp only [centralDiffNesterovStep_def, nesterovStep_def]
+          rw [ih h1n, centralDiffNesterovStep_def, nesterovStep_def]
+          dsimp only
           have heq : ∀ y : Fin T → ℝ, y - (1 / μ) • centralDiffGrad g h y = Pstar := by
             intro y
             rw [hgrad y, smul_smul, one_div, inv_mul_cancel₀ hμ, one_smul]
@@ -1244,9 +1255,9 @@ theorem centralDiffNesterovTrajectory_isotropic_quad_eq {T : ℕ} {μ c h β : �
           simp [hne]
   rw [centralDiffNesterovTrajectory_def, hstate k hk]
 
-/-- General geometric convergence of central-difference Nesterov gradient descent (with `β = 0`
-and step size `0 < α < 2 / μ`, valid for every finite-difference step `h ≠ 0`) on any strongly
-convex isotropic quadratic `g(P) = (μ / 2) ∑ t, (P t - P* t)^2 + c`. -/
+/-- Asymptotic convergence (`Filter.Tendsto`) of central-difference Nesterov gradient descent
+(with `β = 0` and step size `0 < α < 2 / μ`, valid for every finite-difference step `h ≠ 0`) on
+any strongly convex isotropic quadratic `g(P) = (μ / 2) ∑ t, (P t - P* t)^2 + c`. -/
 theorem tendsto_centralDiffNesterovTrajectory_isotropic_quad {T : ℕ} {μ c h α : ℝ}
     (hμ : 0 < μ) (hh : h ≠ 0) (hα_pos : 0 < α) (hα_lt : α < 2 / μ)
     (P0 Pstar : Fin T → ℝ) :
@@ -1282,6 +1293,179 @@ theorem tendsto_centralDiffNesterovTrajectory_isotropic_quad {T : ℕ} {μ c h �
   have hsmul : Tendsto (fun k : ℕ => (1 - α * μ) ^ k • (P0 - Pstar)) atTop (𝓝 0) := by
     simpa using hpow.smul (tendsto_const_nhds : Tendsto (fun _ : ℕ => P0 - Pstar) atTop (𝓝 _))
   simpa using (tendsto_const_nhds (x := Pstar)).add hsmul
+
+private lemma tendsto_nat_mul_pow_sub_one_zero {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) :
+    Tendsto (fun k : ℕ => (k : ℝ) * θ ^ (k - 1)) atTop (𝓝 0) := by
+  obtain ⟨N0, hN0⟩ := exists_nat_ge (2 / (1 - θ))
+  let N : ℕ := max N0 1
+  have hN1 : 1 ≤ N := le_max_right N0 1
+  have hN_ge : 2 / (1 - θ) ≤ (N : ℝ) := hN0.trans (Nat.cast_le.mpr (le_max_left N0 1))
+  let ρ : ℝ := (1 + θ) / 2
+  have hρ0 : 0 ≤ ρ := by dsimp [ρ]; linarith
+  have hρ1 : ρ < 1 := by dsimp [ρ]; linarith
+  have hstep : ∀ k : ℕ, N ≤ k →
+      ((k + 1 : ℕ) : ℝ) * θ ^ k ≤ ρ * ((k : ℝ) * θ ^ (k - 1)) := by
+    intro k hk
+    have hk1 : 1 ≤ k := hN1.trans hk
+    have hmul : 2 ≤ (k : ℝ) * (1 - θ) :=
+      (div_le_iff₀ (sub_pos.mpr hθ1)).mp (hN_ge.trans (Nat.cast_le.mpr hk))
+    have hlin : ((k + 1 : ℕ) : ℝ) * θ ≤ ρ * (k : ℝ) := by push_cast; dsimp [ρ]; nlinarith
+    have hpow : θ ^ k = θ * θ ^ (k - 1) := by
+      conv_lhs => rw [show k = k - 1 + 1 by omega, pow_succ']
+    calc ((k + 1 : ℕ) : ℝ) * θ ^ k = (((k + 1 : ℕ) : ℝ) * θ) * θ ^ (k - 1) := by rw [hpow]; ring
+      _ ≤ (ρ * (k : ℝ)) * θ ^ (k - 1) := mul_le_mul_of_nonneg_right hlin (pow_nonneg hθ0 _)
+      _ = ρ * ((k : ℝ) * θ ^ (k - 1)) := by ring
+  have hbound : ∀ m : ℕ,
+      ((N + m : ℕ) : ℝ) * θ ^ (N + m - 1) ≤ ρ ^ m * ((N : ℝ) * θ ^ (N - 1)) := by
+    intro m; induction m with
+    | zero => simp
+    | succ m ih =>
+        have h1 := hstep (N + m) (Nat.le_add_right N m)
+        rw [show N + (m + 1) - 1 = N + m by omega, show N + (m + 1) = (N + m) + 1 by omega]
+        calc ((N + m + 1 : ℕ) : ℝ) * θ ^ (N + m)
+            ≤ ρ * ((N + m : ℕ) : ℝ) * θ ^ (N + m - 1) := by simpa [mul_assoc] using h1
+          _ ≤ ρ * (ρ ^ m * ((N : ℝ) * θ ^ (N - 1))) := by
+              simpa [mul_assoc] using mul_le_mul_of_nonneg_left ih hρ0
+          _ = ρ ^ (m + 1) * ((N : ℝ) * θ ^ (N - 1)) := by rw [pow_succ']; ring
+  rw [← tendsto_add_atTop_iff_nat N]
+  refine squeeze_zero (fun m => mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hθ0 _))
+    (fun m => by simpa [Nat.add_comm] using hbound m) ?_
+  simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hρ0 hρ1).mul_const ((N : ℝ) * θ ^ (N - 1))
+
+private lemma tendsto_zero_of_twoStep_rec {s q : ℝ} (hq : |q| < 1) (hs : |s| < 1 + q)
+    {e : ℕ → ℝ} (hrec : ∀ k : ℕ, e (k + 2) = s * e (k + 1) - q * e k) :
+    Tendsto e atTop (𝓝 0) := by
+  by_cases hΔ : 0 ≤ s ^ 2 - 4 * q
+  · let d : ℝ := Real.sqrt (s ^ 2 - 4 * q)
+    let z₁ : ℝ := (s + d) / 2; let z₂ : ℝ := (s - d) / 2; let θ : ℝ := (|s| + d) / 2
+    have hd0 : 0 ≤ d := Real.sqrt_nonneg _
+    have hdsq : d ^ 2 = s ^ 2 - 4 * q := Real.sq_sqrt hΔ
+    have hz_sum : z₁ + z₂ = s := by dsimp [z₁, z₂]; ring
+    have hz_prod : z₁ * z₂ = q := by
+      dsimp [z₁, z₂]; linarith [show ((s + d) / 2) * ((s - d) / 2) = (s ^ 2 - d ^ 2) / 4 by ring]
+    have hz1_le : |z₁| ≤ θ := by
+      dsimp [z₁, θ]; rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+      gcongr; exact (abs_add_le s d).trans_eq (by rw [abs_of_nonneg hd0])
+    have hz2_le : |z₂| ≤ θ := by
+      dsimp [z₂, θ]; rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+      gcongr; exact (abs_sub_le s 0 d).trans_eq (by simp [abs_of_nonneg hd0])
+    have hθ0 : 0 ≤ θ := by dsimp [θ]; positivity
+    have hθ1 : θ < 1 := by
+      have hq_lt : q < 1 := (abs_lt.mp hq).2
+      have hs2_lt : |s| < 2 := by linarith
+      have hd_lt : d < 2 - |s| := by
+        have hsq_lt : d ^ 2 < (2 - |s|) ^ 2 := by rw [hdsq]; nlinarith [sq_abs s]
+        nlinarith
+      dsimp [θ]; linarith
+    let w : ℕ → ℝ := fun k => e (k + 1) - z₁ * e k
+    have hw_rec : ∀ k : ℕ, w (k + 1) = z₂ * w k := fun k => by
+      dsimp [w]; rw [hrec k, ← hz_sum, ← hz_prod]; ring
+    have hw_eq : ∀ k : ℕ, w k = z₂ ^ k * w 0 := fun k => by
+      induction k with | zero => simp | succ k ih => rw [hw_rec k, ih, pow_succ']; ring
+    have he_bound : ∀ k : ℕ, |e k| ≤ θ ^ k * |e 0| + (k : ℝ) * θ ^ (k - 1) * |w 0| := by
+      intro k; induction k with
+      | zero => simp
+      | succ k ih =>
+          have htri : |e (k + 1)| ≤ θ * |e k| + θ ^ k * |w 0| := by
+            calc |e (k + 1)| = |z₁ * e k + w k| := by dsimp [w]; ring_nf
+              _ ≤ |z₁ * e k| + |w k| := abs_add_le _ _
+              _ = |z₁| * |e k| + |z₂| ^ k * |w 0| := by rw [abs_mul, hw_eq k, abs_mul, abs_pow]
+              _ ≤ θ * |e k| + θ ^ k * |w 0| := by gcongr
+          cases k with
+          | zero => simpa using htri
+          | succ m =>
+              rw [Nat.add_sub_cancel] at ih
+              have hpow_m : θ * θ ^ m = θ ^ (m + 1) := by rw [pow_succ']
+              have halg : θ * (θ ^ (m + 1) * |e 0| + ((m + 1 : ℕ) : ℝ) * θ ^ m * |w 0|) +
+                  θ ^ (m + 1) * |w 0| =
+                  θ ^ (m + 2) * |e 0| + ((m + 2 : ℕ) : ℝ) * θ ^ (m + 1) * |w 0| := by
+                push_cast; rw [pow_succ' θ (m + 1), ← hpow_m]; ring
+              rw [Nat.add_sub_cancel]
+              calc |e (m + 2)|
+                  ≤ θ * |e (m + 1)| + θ ^ (m + 1) * |w 0| := htri
+                _ ≤ θ * (θ ^ (m + 1) * |e 0| + ((m + 1 : ℕ) : ℝ) * θ ^ m * |w 0|) +
+                      θ ^ (m + 1) * |w 0| := by gcongr
+                _ = θ ^ (m + 2) * |e 0| + ((m + 2 : ℕ) : ℝ) * θ ^ (m + 1) * |w 0| := halg
+    have hlim_abs : Tendsto (fun k : ℕ => ‖e k‖) atTop (𝓝 0) := by
+      refine squeeze_zero (fun _ => norm_nonneg _)
+        (fun k => by simpa [Real.norm_eq_abs] using he_bound k) ?_
+      have h1 := (tendsto_pow_atTop_nhds_zero_of_lt_one hθ0 hθ1).mul_const |e 0|
+      have h2 := (tendsto_nat_mul_pow_sub_one_zero hθ0 hθ1).mul_const |w 0|
+      simpa using h1.add h2
+    exact tendsto_zero_iff_norm_tendsto_zero.mpr hlim_abs
+  · have hΔ_neg : s ^ 2 - 4 * q < 0 := lt_of_not_ge hΔ
+    have hq_pos : 0 < q := by nlinarith [sq_nonneg s]
+    have hq_lt : q < 1 := (abs_lt.mp hq).2
+    let V : ℝ → ℝ → ℝ := fun u v => u ^ 2 - s * u * v + q * v ^ 2
+    have hV_step : ∀ u v : ℝ, V (s * u - q * v) u = q * V u v := fun u v => by dsimp [V]; ring
+    have hV_lb : ∀ u v : ℝ, ((4 * q - s ^ 2) / 4) * v ^ 2 ≤ V u v := fun u v => by
+      dsimp [V]; linarith [sq_nonneg (u - (s / 2) * v)]
+    have hV_eq : ∀ k : ℕ, V (e (k + 1)) (e k) = q ^ k * V (e 1) (e 0) := fun k => by
+      induction k with
+      | zero => simp
+      | succ k ih => rw [show k + 1 + 1 = k + 2 from rfl, hrec k, hV_step, ih, pow_succ']; ring
+    have hc_pos : 0 < (4 * q - s ^ 2) / 4 := by linarith
+    have he_sq_bound : ∀ k : ℕ,
+        (e k) ^ 2 ≤ (q ^ k * V (e 1) (e 0)) / ((4 * q - s ^ 2) / 4) := fun k => by
+      rw [le_div_iff₀ hc_pos, mul_comm, ← hV_eq k]; exact hV_lb (e (k + 1)) (e k)
+    have hlim_sq : Tendsto (fun k : ℕ => (e k) ^ 2) atTop (𝓝 0) := by
+      refine squeeze_zero (fun _ => sq_nonneg _) he_sq_bound ?_
+      simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one hq_pos.le hq_lt).mul_const
+        (V (e 1) (e 0))).div_const ((4 * q - s ^ 2) / 4)
+    have hlim_norm : Tendsto (fun k : ℕ => ‖e k‖) atTop (𝓝 0) := by
+      simpa [Function.comp_def, Real.sqrt_sq_eq_abs, Real.norm_eq_abs] using
+        (Real.continuous_sqrt.tendsto 0).comp hlim_sq
+    exact tendsto_zero_iff_norm_tendsto_zero.mpr hlim_norm
+
+/-- Asymptotic convergence (`Filter.Tendsto`) of central-difference Nesterov momentum gradient
+descent (for any momentum `0 ≤ β < 1` and step size `0 < α < 2 * (1 + β) / (μ * (1 + 2 * β))`,
+valid for every finite-difference step `h ≠ 0`) on any strongly convex isotropic quadratic
+`g(P) = (μ / 2) ∑ t, (P t - P* t)^2 + c`. -/
+theorem tendsto_centralDiffNesterovTrajectory_isotropic_quad_of_momentum {T : ℕ}
+    {μ c h α β : ℝ} (hμ : 0 < μ) (hh : h ≠ 0) (hβ0 : 0 ≤ β) (hβ1 : β < 1)
+    (hα_pos : 0 < α) (hα_lt : α < 2 * (1 + β) / (μ * (1 + 2 * β)))
+    (P0 Pstar : Fin T → ℝ) :
+    Tendsto (fun k => centralDiffNesterovTrajectory
+      (fun Q : Fin T → ℝ => (μ / 2) * (∑ t : Fin T, (Q t - Pstar t) ^ 2) + c)
+      h α β P0 k) atTop (𝓝 Pstar) := by
+  let g : (Fin T → ℝ) → ℝ := fun Q => (μ / 2) * (∑ t : Fin T, (Q t - Pstar t) ^ 2) + c
+  have hgrad : ∀ Q : Fin T → ℝ, centralDiffGrad g h Q = μ • (Q - Pstar) :=
+    centralDiffGrad_isotropic_quad hh Pstar
+  let r : ℝ := 1 - α * μ; let s : ℝ := r * (1 + β); let q : ℝ := r * β
+  have hr_lt : r < 1 := by dsimp [r]; nlinarith
+  have hαμ : α * μ * (1 + 2 * β) < 2 * (1 + β) := by
+    linarith [(lt_div_iff₀ (mul_pos hμ (by linarith))).mp hα_lt]
+  have hr_lb : -1 < r * (1 + 2 * β) := by dsimp [r]; linarith
+  have hr_gt : -1 < r := by
+    by_contra hle; push Not at hle; linarith [show r * (1 + 2 * β) ≤ -1 * 1 by nlinarith]
+  have hq_abs : |q| < 1 := by
+    dsimp [q]; rw [abs_mul, abs_of_nonneg hβ0]
+    nlinarith [abs_lt.mpr ⟨hr_gt, hr_lt⟩, abs_nonneg r]
+  have hs_lt : |s| < 1 + q := by
+    dsimp [s, q]; rcases le_or_gt 0 r with hr0 | hr0
+    · rw [abs_of_nonneg (mul_nonneg hr0 (by linarith))]; linarith
+    · rw [abs_of_nonpos (mul_nonpos_of_nonpos_of_nonneg hr0.le (by linarith))]; linarith
+  have hprev : ∀ k : ℕ, ((centralDiffNesterovStep g h α β)^[k + 1] (P0, P0)).2 =
+      ((centralDiffNesterovStep g h α β)^[k] (P0, P0)).1 := fun k => by
+    rw [Function.iterate_succ_apply']; rfl
+  have hstep_rec : ∀ k : ℕ, centralDiffNesterovTrajectory g h α β P0 (k + 2) - Pstar =
+      s • (centralDiffNesterovTrajectory g h α β P0 (k + 1) - Pstar) -
+        q • (centralDiffNesterovTrajectory g h α β P0 k - Pstar) := fun k => by
+    rw [centralDiffNesterovTrajectory_def, centralDiffNesterovTrajectory_def,
+      centralDiffNesterovTrajectory_def]
+    have hsucc : ((centralDiffNesterovStep g h α β)^[k + 2] (P0, P0)).1 =
+        let st := (centralDiffNesterovStep g h α β)^[k + 1] (P0, P0)
+        let y := st.1 + β • (st.1 - st.2)
+        y - α • centralDiffGrad g h y := by
+      rw [show k + 2 = (k + 1) + 1 from rfl, Function.iterate_succ_apply']; rfl
+    rw [hsucc]; dsimp only; rw [hprev k, hgrad]; ext t
+    simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; dsimp [s, q, r]; ring
+  rw [tendsto_pi_nhds]; intro t
+  let e : ℕ → ℝ := fun k => centralDiffNesterovTrajectory g h α β P0 k t - Pstar t
+  have he_rec : ∀ k : ℕ, e (k + 2) = s * e (k + 1) - q * e k := fun k => by
+    simpa [e, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] using congrFun (hstep_rec k) t
+  simpa [e, sub_add_cancel] using
+    (tendsto_zero_of_twoStep_rec hq_abs hs_lt he_rec).add (tendsto_const_nhds (x := Pstar t))
 
 end NesterovMomentum
 

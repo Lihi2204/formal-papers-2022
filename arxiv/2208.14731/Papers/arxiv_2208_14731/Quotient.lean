@@ -32,17 +32,17 @@ DOI: `10.4204/EPTCS.367.12`).
 
 ## Main results
 
-* `lem_quotient_n_equal_one_construct`: **Lemma 27** (`lem:quotient-n-equal-one-construct`,
+* `lem_quotient_n_equal_one_construct`: **Lemma 28** (`lem:quotient-n-equal-one-construct`,
   `main.tex:912-914`) — `[1, m] ⊆ gQuotPFAUnary m 1`.
-* `lem_quotient_n_equal_one_magic`: **Lemma 28** (`lem:quotient-n-equal-one-magic`,
+* `lem_quotient_n_equal_one_magic`: **Lemma 29** (`lem:quotient-n-equal-one-magic`,
   `main.tex:955-957`) — `[1, m] = gQuotPFAUnary m 1` for `m ≥ 1`.
-* `lem_quotient_n_equal_one_construct_geq2`: **Lemma 29**
+* `lem_quotient_n_equal_one_construct_geq2`: **Lemma 30**
   (`lem:quotient-n-equal-one-construct-geq2`, `main.tex:985-988`) —
   `[1, m * n] ⊆ gQuotPFAUnary m n` for `n ≥ 2`.
-* `lem_quotient_n_equal_one_magic_geq2`: **Lemma 30**
+* `lem_quotient_n_equal_one_magic_geq2`: **Lemma 31**
   (`lem:quotient-n-equal-one-magic-geq2`, `main.tex:1002-1004`) —
   `[1, m * n] = gQuotPFAUnary m n` for `m ≥ 1` and `n ≥ 1`.
-* `cor_quotient`: **Corollary 31** (`cor:quotient`, `main.tex:1013-1024`) — complete
+* `cor_quotient`: **Corollary 32** (`cor:quotient`, `main.tex:1013-1024`) — complete
   characterization of `gQuotPFAUnary m n` for all `m, n : ℕ`, together with the separation
   `gQuotPFAUnary m n ≠ gQuotUnary m n` for all `m ≥ 1, n ≥ 1`.
 -/
@@ -836,34 +836,34 @@ private theorem unaryIntervalLang_asc (a len : ℕ) :
         simp only [wOf, v, List.length_append, List.length_replicate] at hL
         omega
 
-/-! ### Lemmas 27–30 and Corollary 31 (`main.tex:912-1024`) -/
+/-! ### Lemmas 28–31 and Corollary 32 (`main.tex:912-1024`) -/
 
-/-- **Lemma 27** (`lem:quotient-n-equal-one-construct`, `main.tex:912-914`):
+/-- **Lemma 28** (`lem:quotient-n-equal-one-construct`, `main.tex:912-914`):
 `[1, m] ⊆ gQuotPFAUnary m 1`. -/
 theorem lem_quotient_n_equal_one_construct (m : ℕ) :
     Set.Icc 1 m ⊆ gQuotPFAUnary m 1 := by
   simpa using Icc_subset_gQuotPFAUnary m 1
 
-/-- **Lemma 28** (`lem:quotient-n-equal-one-magic`, `main.tex:955-957`):
+/-- **Lemma 29** (`lem:quotient-n-equal-one-magic`, `main.tex:955-957`):
 For every `m ≥ 1`, `[1, m] = gQuotPFAUnary m 1`. -/
 theorem lem_quotient_n_equal_one_magic {m : ℕ} (hm : 1 ≤ m) :
     Set.Icc 1 m = gQuotPFAUnary m 1 :=
   Set.Subset.antisymm (lem_quotient_n_equal_one_construct m)
     (by simpa using gQuotPFAUnary_subset_Icc hm le_rfl)
 
-/-- **Lemma 29** (`lem:quotient-n-equal-one-construct-geq2`, `main.tex:985-988`):
+/-- **Lemma 30** (`lem:quotient-n-equal-one-construct-geq2`, `main.tex:985-988`):
 For all `m, n : ℕ` (in particular `n ≥ 2`), `[1, m * n] ⊆ gQuotPFAUnary m n`. -/
 theorem lem_quotient_n_equal_one_construct_geq2 (m n : ℕ) :
     Set.Icc 1 (m * n) ⊆ gQuotPFAUnary m n :=
   Icc_subset_gQuotPFAUnary m n
 
-/-- **Lemma 30** (`lem:quotient-n-equal-one-magic-geq2`, `main.tex:1002-1004`):
+/-- **Lemma 31** (`lem:quotient-n-equal-one-magic-geq2`, `main.tex:1002-1004`):
 For every `m ≥ 1` and `n ≥ 1`, `[1, m * n] = gQuotPFAUnary m n`. -/
 theorem lem_quotient_n_equal_one_magic_geq2 {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     Set.Icc 1 (m * n) = gQuotPFAUnary m n :=
   Set.Subset.antisymm (Icc_subset_gQuotPFAUnary m n) (gQuotPFAUnary_subset_Icc hm hn)
 
-/-- **Corollary 31** (`cor:quotient`, `main.tex:1013-1024`):
+/-- **Corollary 32** (`cor:quotient`, `main.tex:1013-1024`):
 Complete characterization of `gQuotPFAUnary m n` for all `m, n : ℕ`, together with the separation
 `gQuotPFAUnary m n ≠ gQuotUnary m n` for all `m ≥ 1` and `n ≥ 1`. -/
 theorem cor_quotient :

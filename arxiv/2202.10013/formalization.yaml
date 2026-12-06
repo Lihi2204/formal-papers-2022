@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2202.10013"
-  description: "Lean 4 formalization of \"Some remarks on anti-topological spaces\" (arXiv:2202.10013v1)."
+  description: "Lean 4 formalization of \"Some remarks on anti-topological spaces\" (arXiv:2202.10013v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -13,16 +13,17 @@ sources:
   - title: "Some remarks on anti-topological spaces"
     authors:
       - "Tomasz Witczak"
-    id: "https://arxiv.org/abs/2202.10013v1"
+    id: "https://arxiv.org/abs/2202.10013v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2202.10013v1"
+    url: "https://arxiv.org/abs/2202.10013v2"
     source_category: "arxiv"
-    arxiv: "2202.10013v1"
+    arxiv: "2202.10013"
+    arxiv_version: "v2"
     submitted_date: "2022-02-21"
     updated_date: "2022-03-29"
 
@@ -47,9 +48,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

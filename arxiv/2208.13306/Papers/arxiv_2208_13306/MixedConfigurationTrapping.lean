@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Mixed-Configuration Trapping Regions and Subregion Periodic Loops
 
-Section 6 mixed-configuration trapping regions (`\eqref{extra}`, Fig. 11 `\label{mixed}`),
+Section 6 mixed-configuration trapping regions (Eq. (28), Fig. 11),
 including the two green triangular ears, the red bridge, their strictly non-convex bounded union,
 exact union and compactness properties, and individual periodic switched linear saddle loops in
 each of the three subregions, proved under standard Lean axioms.
@@ -37,7 +37,7 @@ each of the three subregions, proved under standard Lean axioms.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2208.13306v2`, Section 6, lines 799–821:
-  `\label{extra}`, Fig. 11 `\label{mixed}`).
+  Eq. (28), Fig. 11).
 
 ## Formalization Notes
 
@@ -565,7 +565,7 @@ theorem mixedCombined_geometry {E₁ E₂ : ℝ × ℝ} {m₁ m₂ : ℝ} (hm₂
     exact ⟨hE₂, by simp only [mem_mixedCombinedOpen_iff, saddleU_self, lt_self_iff_false,
       and_false, false_and, not_false_eq_true]⟩
 
-/-- Strict non-convexity of `mixedCombinedOpen` (Fig. 11 `\label{mixed}` and `main.tex:817`). -/
+/-- Strict non-convexity of `mixedCombinedOpen` (Fig. 11 and `main.tex:817`). -/
 theorem not_convex_mixedCombinedOpen {E₁ E₂ : ℝ × ℝ} {m₁ m₂ : ℝ} (hm₂ : 0 < m₂) (hm₁₂ : m₂ < m₁)
     (hlo : m₂ * (E₂.1 - E₁.1) < E₂.2 - E₁.2) (hhi : E₂.2 - E₁.2 < m₁ * (E₂.1 - E₁.1)) :
     ¬ Convex ℝ (mixedCombinedOpen E₁ m₁ E₂ m₂) := by

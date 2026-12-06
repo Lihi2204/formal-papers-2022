@@ -99,7 +99,7 @@ observable.
 ## Source correspondence
 
 * `conference_dmd.tex`:
-  -  (2D damped wave equation on $\Omega = [0, 1]^2$, homogeneous
+  - Section III, Eq. (14) (2D damped wave equation on $\Omega = [0, 1]^2$, homogeneous
     Dirichlet boundary $h|_{\partial\Omega} = 0$, and off-center Gaussian impact at $(0.3, 0.4)$
     with $\sigma = 0.1$): `Papers.arxiv_2203_04728.unitSquareMembrane`,
     `Papers.arxiv_2203_04728.unitSquareBoundary`,
@@ -135,7 +135,7 @@ observable.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Laplacian
 
@@ -145,6 +145,7 @@ namespace Papers.arxiv_2203_04728
 
 /-- The unit square membrane domain $\Omega = [0, 1] \times [0, 1]$ in the Euclidean plane
 $\mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 def unitSquareMembrane : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | x 0 ∈ Set.Icc 0 1 ∧ x 1 ∈ Set.Icc 0 1}
 
@@ -159,6 +160,7 @@ theorem mem_unitSquareMembrane_iff {x : EuclideanSpace ℝ (Fin 2)} :
 
 /-- The topological boundary $\partial\Omega$ of the unit square membrane $\Omega = [0, 1]^2$,
 where the homogeneous Dirichlet boundary condition is imposed. -/
+@[expose, nolint defsWithUnderscore]
 def unitSquareBoundary : Set (EuclideanSpace ℝ (Fin 2)) :=
   frontier unitSquareMembrane
 
@@ -229,13 +231,14 @@ theorem mem_unitSquareBoundary_iff {x : EuclideanSpace ℝ (Fin 2)} :
 /-- A time-dependent scalar displacement field $h : \mathbb{R} \to \mathbb{R}^2 \to \mathbb{R}$ is a
 classical solution of the damped two-dimensional wave equation with propagation speed $c$ and
 damping coefficient $\gamma$ under homogeneous Dirichlet boundary conditions on a planar domain
-$\Omega \subset \mathbb{R}^2$ if it is $C^2$ in time on the interior of $\Omega$, globally $C^2$ in
-space at every time, vanishes on the topological boundary $\partial\Omega$, and satisfies
+$\Omega \subset \mathbb{R}^2$ if it is $C^2$ in time on the interior of $\Omega$, $C^2$ in space on
+$\Omega$ at every time, vanishes on the topological boundary $\partial\Omega$, and satisfies
 $\partial_t^2 h = c^2 \Delta h - \gamma \partial_t h$ pointwise on the interior of $\Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def IsDampedWaveSolutionOn (Ω : Set (EuclideanSpace ℝ (Fin 2))) (c γ : ℝ)
     (h : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ) : Prop :=
   (∀ x ∈ interior Ω, ContDiff ℝ 2 (fun t ↦ h t x)) ∧
-    (∀ t, ContDiff ℝ 2 (h t)) ∧
+    (∀ t, ContDiffOn ℝ 2 (h t) Ω) ∧
     (∀ t, ∀ x ∈ frontier Ω, h t x = 0) ∧
     (∀ t, ∀ x ∈ interior Ω,
       deriv (deriv (fun s ↦ h s x)) t = c ^ 2 * (Δ (h t)) x - γ * deriv (fun s ↦ h s x) t)
@@ -244,7 +247,7 @@ theorem isDampedWaveSolutionOn_def (Ω : Set (EuclideanSpace ℝ (Fin 2))) (c γ
     (h : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ) :
     IsDampedWaveSolutionOn Ω c γ h =
       ((∀ x ∈ interior Ω, ContDiff ℝ 2 (fun t ↦ h t x)) ∧
-        (∀ t, ContDiff ℝ 2 (h t)) ∧
+        (∀ t, ContDiffOn ℝ 2 (h t) Ω) ∧
         (∀ t, ∀ x ∈ frontier Ω, h t x = 0) ∧
         (∀ t, ∀ x ∈ interior Ω,
           deriv (deriv (fun s ↦ h s x)) t =
@@ -256,7 +259,7 @@ theorem isDampedWaveSolutionOn_iff {Ω : Set (EuclideanSpace ℝ (Fin 2))} {c γ
     {h : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ} :
     IsDampedWaveSolutionOn Ω c γ h ↔
       (∀ x ∈ interior Ω, ContDiff ℝ 2 (fun t ↦ h t x)) ∧
-        (∀ t, ContDiff ℝ 2 (h t)) ∧
+        (∀ t, ContDiffOn ℝ 2 (h t) Ω) ∧
         (∀ t, ∀ x ∈ frontier Ω, h t x = 0) ∧
         (∀ t, ∀ x ∈ interior Ω,
           deriv (deriv (fun s ↦ h s x)) t =
@@ -267,7 +270,7 @@ theorem isDampedWaveSolutionOn_iff {Ω : Set (EuclideanSpace ℝ (Fin 2))} {c γ
 on every planar domain. -/
 theorem isDampedWaveSolutionOn_zero (Ω : Set (EuclideanSpace ℝ (Fin 2))) (c γ : ℝ) :
     IsDampedWaveSolutionOn Ω c γ 0 := by
-  refine ⟨fun _ _ ↦ contDiff_const, fun _ ↦ contDiff_const, fun _ _ _ ↦ rfl, fun t x _ ↦ ?_⟩
+  refine ⟨fun _ _ ↦ contDiff_const, fun _ ↦ contDiffOn_const, fun _ _ _ ↦ rfl, fun t x _ ↦ ?_⟩
   have h0 : (0 : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ) t = fun _ ↦ 0 := rfl
   have ht0 : (fun s ↦ (0 : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ) s x) = fun _ ↦ 0 := rfl
   rw [h0, ht0, InnerProductSpace.laplacian_const]
@@ -297,8 +300,9 @@ theorem IsDampedWaveSolutionOn.add {Ω : Set (EuclideanSpace ℝ (Fin 2))} {c γ
       deriv (deriv (fun u ↦ h₁ u x)) t + deriv (deriv (fun u ↦ h₂ u x)) t := by
     rw [hd_sum]
     exact deriv_add (hdd₁ t) (hdd₂ t)
+  have hΩx : Ω ∈ nhds x := mem_interior_iff_mem_nhds.mp hx
   have hlap : (Δ ((h₁ + h₂) t)) x = (Δ (h₁ t)) x + (Δ (h₂ t)) x :=
-    (hs₁ t).contDiffAt.laplacian_add (hs₂ t).contDiffAt
+    ((hs₁ t).contDiffAt hΩx).laplacian_add ((hs₂ t).contDiffAt hΩx)
   have hd_at : deriv (fun s ↦ (h₁ + h₂) s x) t =
       deriv (fun u ↦ h₁ u x) t + deriv (fun u ↦ h₂ u x) t :=
     congrFun hd_sum t
@@ -320,8 +324,9 @@ theorem IsDampedWaveSolutionOn.smul {Ω : Set (EuclideanSpace ℝ (Fin 2))} {c �
   have hdd_smul : deriv (deriv (fun s ↦ (α • h) s x)) t = α * deriv (deriv (fun u ↦ h u x)) t := by
     rw [hd_smul]
     exact deriv_const_mul α (((ht x hx).deriv' (n := 1)).differentiable one_ne_zero t)
+  have hΩx : Ω ∈ nhds x := mem_interior_iff_mem_nhds.mp hx
   have hlap : (Δ ((α • h) t)) x = α * (Δ (h t)) x := by
-    simpa using InnerProductSpace.laplacian_smul α (hs t).contDiffAt
+    simpa using InnerProductSpace.laplacian_smul α ((hs t).contDiffAt hΩx)
   have hd_at : deriv (fun s ↦ (α • h) s x) t = α * deriv (fun u ↦ h u x) t :=
     congrFun hd_smul t
   rw [hdd_smul, hlap, hd_at, hp t x hx]
@@ -346,6 +351,7 @@ theorem IsDampedWaveSolutionOn.sum {ι : Type*} (s : Finset ι)
 /-- An isotropic two-dimensional Gaussian displacement profile
 $x \mapsto \exp(-\|x - x_0\|^2 / (2\sigma^2))$ of peak amplitude $1$, width parameter $\sigma$, and
 impact center $x_0 \in \mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gaussianMembraneImpact (σ : ℝ) (center x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.exp (-‖x - center‖ ^ 2 / (2 * σ ^ 2))
 
@@ -359,6 +365,7 @@ theorem gaussianMembraneImpact_apply (σ : ℝ) (center x : EuclideanSpace ℝ (
   rfl
 
 /-- Width parameter $\sigma = 1/10$ of the benchmark Gaussian membrane impact. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def paperImpactSigma : ℝ := 1 / 10
 
 theorem paperImpactSigma_def : paperImpactSigma = 1 / 10 := rfl
@@ -368,6 +375,7 @@ theorem paperImpactSigma_eq : paperImpactSigma = 1 / 10 := rfl
 
 /-- Off-center planar coordinates $(3/10, 4/10) \in \mathbb{R}^2$ of the benchmark Gaussian
 membrane impact. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def paperImpactCenter : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![3 / 10, 4 / 10]
 
@@ -516,6 +524,7 @@ theorem integral_gaussianMembraneImpact_pos {σ : ℝ} (hσ : σ ≠ 0)
 /-- Analytical undamped cyclic eigenfrequency
 $\nu_{m, n} = \frac{c}{2}\sqrt{m^2 + n^2}$ of mode $(m, n)$ on the unit square membrane $[0, 1]^2$
 with wave speed $c$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def membraneEigenfreq (c : ℝ) (m n : ℕ) : ℝ :=
   (c / 2) * Real.sqrt ((m : ℝ) ^ 2 + (n : ℝ) ^ 2)
 
@@ -530,6 +539,7 @@ theorem membraneEigenfreq_apply (c : ℝ) (m n : ℕ) :
 
 /-- Spatial Dirichlet eigenmode $\varphi_{m, n}(x_0, x_1) = \sin(m\pi x_0)\sin(n\pi x_1)$ of the
 Euclidean Laplacian on the unit square membrane $[0, 1]^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def membraneEigenmode (m n : ℕ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.sin ((m : ℝ) * Real.pi * x 0) * Real.sin ((n : ℝ) * Real.pi * x 1)
 
@@ -548,6 +558,7 @@ theorem membraneEigenmode_apply (m n : ℕ) (x : EuclideanSpace ℝ (Fin 2)) :
 /-- Underdamped cyclic oscillation frequency
 $\nu_{m, n}^{(\gamma)} = \sqrt{\nu_{m, n}^2 - (\gamma / (4\pi))^2}$ of mode $(m, n)$ for the
 damped wave equation with propagation speed $c$ and damping rate $\gamma$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dampedEigenfreq (c γ : ℝ) (m n : ℕ) : ℝ :=
   Real.sqrt (membraneEigenfreq c m n ^ 2 - (γ / (4 * Real.pi)) ^ 2)
 
@@ -775,7 +786,7 @@ private theorem isDampedWaveSolutionOn_mul_membraneEigenmode_of_ode
     IsDampedWaveSolutionOn unitSquareMembrane c γ
       (fun t x ↦ T t * membraneEigenmode m n x) := by
   refine ⟨fun x _ ↦ hT.mul contDiff_const,
-    fun t ↦ contDiff_const.mul ((contDiff_membraneEigenmode m n).of_le le_top),
+    fun t ↦ (contDiff_const.mul ((contDiff_membraneEigenmode m n).of_le le_top)).contDiffOn,
     fun t x hx ↦ ?_, fun t x _ ↦ ?_⟩
   · rw [← unitSquareBoundary_def] at hx
     dsimp only
@@ -836,6 +847,7 @@ theorem isDampedWaveSolutionOn_mul_membraneEigenmode_iff
 
 /-- Exact undamped standing-wave mode
 $(a \cos(2\pi \nu_{m, n} t) + b \sin(2\pi \nu_{m, n} t)) \varphi_{m, n}(x)$ on $[0, 1]^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def undampedModalWave (c : ℝ) (m n : ℕ) (a b t : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (a * Real.cos (2 * Real.pi * membraneEigenfreq c m n * t) +
@@ -861,6 +873,7 @@ theorem undampedModalWave_apply (c : ℝ) (m n : ℕ) (a b t : ℝ)
 /-- Exact underdamped standing-wave mode
 $e^{-(\gamma / 2)t}(a \cos(2\pi \nu_{m, n}^{(\gamma)} t) + b \sin(2\pi \nu_{m, n}^{(\gamma)} t))
 \varphi_{m, n}(x)$ on $[0, 1]^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dampedModalWave (c γ : ℝ) (m n : ℕ) (a b t : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.exp (-(γ / 2) * t) *
@@ -1248,6 +1261,7 @@ theorem laplacian_degenerate_pair_one_seven_five_five (c α β : ℝ) :
 $E_{m, n}(t) = \frac{1}{8}\bigl(T'(t)^2 + (2\pi \nu_{m, n})^2 T(t)^2\bigr)$ of a separated
 membrane mode $T(t)\varphi_{m, n}(x)$ on $[0, 1]^2$ (incorporating the spatial $L^2$ norm factor
 $\frac{1}{2}\int_{[0, 1]^2} \varphi_{m, n}^2 = \frac{1}{8}$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def modalWaveEnergy (c : ℝ) (m n : ℕ) (T : ℝ → ℝ) (t : ℝ) : ℝ :=
   (1 / 8 : ℝ) * (deriv T t ^ 2 + (2 * Real.pi * membraneEigenfreq c m n) ^ 2 * T t ^ 2)
 
@@ -1316,6 +1330,7 @@ theorem hasDerivAt_modalWaveEnergy_zero_damp {c : ℝ} {m n : ℕ} {T : ℝ → 
 /-- Scalar height-sum observable $\mathcal{O}_{\mathrm{sum}}(f) = \sum_{p \in \mathcal{N}} f(p)$
 evaluating the sum of membrane displacements across a finite set of computational nodes
 $\mathcal{N} \subset \mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 def heightSumObservable (nodes : Finset (EuclideanSpace ℝ (Fin 2)))
     (f : EuclideanSpace ℝ (Fin 2) → ℝ) : ℝ :=
   ∑ p ∈ nodes, f p

@@ -35,6 +35,10 @@ Section 3 Euclidean circle-chord definitions from Peter M. Higgins and Alexei Ve
   `orientationPreservingSet`, `orientationReversingSet`,
   `orientationSet`, `orientationPreservingSubmonoid`,
   `Papers.arxiv_2201_05879.orientationSubmonoid`,
+  `Papers.arxiv_2201_05879.orientationReversingSet_eq_univ_of_le_two`,
+  `Papers.arxiv_2201_05879.mulClosed_orientationReversingSet_of_le_two`,
+  `Papers.arxiv_2201_05879.not_mulClosed_orientationReversingSet`,
+  `Papers.arxiv_2201_05879.not_mulClosed_orientationReversingSet_iff`,
   `Papers.arxiv_2201_05879.sameOrientation_map_of_isOrientationPreserving`,
   `sameOrientation_map_reverse_of_isOrientationReversing`: orientation-preserving and
   orientation-reversing transformations on $\mathrm{Fin}\,n$, action on oriented sequences, and
@@ -55,7 +59,7 @@ Section 3 Euclidean circle-chord definitions from Peter M. Higgins and Alexei Ve
   `Papers.arxiv_2201_05879.isCyclicSeq_iff_isAntiCyclicSeq_of_card_toFinset_le_two`,
   `Papers.arxiv_2201_05879.sameOrientation_of_isRotated`.
 - `Orientation-preserving-version-January-2022.tex`, Section 1,
-  Definition 1, `\label{lem:OP-via-oriented}`, and lines 77–108:
+  Definition 1, Lemma 2, and lines 77–108:
   `IsOrientationPreserving`, `IsOrientationReversing`,
   `orientationPreservingSet`, `orientationReversingSet`,
   `Papers.arxiv_2201_05879.orientationSet`,
@@ -63,7 +67,10 @@ Section 3 Euclidean circle-chord definitions from Peter M. Higgins and Alexei Ve
   `Papers.arxiv_2201_05879.sameOrientation_map_reverse_of_isOrientationReversing`,
   `Papers.arxiv_2201_05879.isOrientationPreserving_iff_forall_isAntiCyclicSeq`,
   `Papers.arxiv_2201_05879.orientationPreservingSubmonoid`,
+  `Papers.arxiv_2201_05879.orientationReversingSet_eq_univ_of_le_two`,
+  `Papers.arxiv_2201_05879.mulClosed_orientationReversingSet_of_le_two`,
   `Papers.arxiv_2201_05879.not_mulClosed_orientationReversingSet`,
+  `Papers.arxiv_2201_05879.not_mulClosed_orientationReversingSet_iff`,
   `Papers.arxiv_2201_05879.orientationReversingSet_mul_self`,
   `Papers.arxiv_2201_05879.orientationReversingSet_mul_orientationPreservingSet`,
   `Papers.arxiv_2201_05879.orientationPreservingSet_mul_orientationReversingSet`,
@@ -74,7 +81,7 @@ Section 3 Euclidean circle-chord definitions from Peter M. Higgins and Alexei Ve
   `Papers.arxiv_2201_05879.circleChord`, `Papers.arxiv_2201_05879.HasChordProperty`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_05879
 
@@ -108,7 +115,7 @@ variable {α : Type*} [Preorder α]
 
 /-- A sequence $S = (a_0, \dots, a_{t-1})$ is *cyclic* if there is at most one index
 $i \in \{0, \dots, t - 1\}$ such that $a_{(i + 1) \bmod t} < a_i$. -/
-def IsCyclicSeq (S : List α) : Prop :=
+@[expose] def IsCyclicSeq (S : List α) : Prop :=
   Set.Subsingleton {i : Fin S.length | S[(i.val + 1) % S.length]'(Nat.mod_lt _ i.pos) < S[i.val]}
 lemma isCyclicSeq_def (S : List α) :
     IsCyclicSeq S = Set.Subsingleton
@@ -118,7 +125,7 @@ lemma isCyclicSeq_def (S : List α) :
       {i : Fin S.length | S[(i.val + 1) % S.length]'(Nat.mod_lt _ i.pos) < S[i.val]} := Iff.rfl
 /-- A sequence $S = (a_0, \dots, a_{t-1})$ is *anti-cyclic* if there is at most one index
 $i \in \{0, \dots, t - 1\}$ such that $a_i < a_{(i + 1) \bmod t}$. -/
-def IsAntiCyclicSeq (S : List α) : Prop :=
+@[expose] def IsAntiCyclicSeq (S : List α) : Prop :=
   Set.Subsingleton {i : Fin S.length | S[i.val] < S[(i.val + 1) % S.length]'(Nat.mod_lt _ i.pos)}
 lemma isAntiCyclicSeq_def (S : List α) :
     IsAntiCyclicSeq S = Set.Subsingleton
@@ -127,13 +134,13 @@ lemma isAntiCyclicSeq_def (S : List α) :
     IsAntiCyclicSeq S ↔ Set.Subsingleton
       {i : Fin S.length | S[i.val] < S[(i.val + 1) % S.length]'(Nat.mod_lt _ i.pos)} := Iff.rfl
 /-- A sequence $S$ is *oriented* if it is cyclic or anti-cyclic. -/
-def IsOrientedSeq (S : List α) : Prop := IsCyclicSeq S ∨ IsAntiCyclicSeq S
+@[expose] def IsOrientedSeq (S : List α) : Prop := IsCyclicSeq S ∨ IsAntiCyclicSeq S
 lemma isOrientedSeq_def (S : List α) : IsOrientedSeq S = (IsCyclicSeq S ∨ IsAntiCyclicSeq S) := rfl
 @[grind =] lemma isOrientedSeq_iff {S : List α} :
     IsOrientedSeq S ↔ IsCyclicSeq S ∨ IsAntiCyclicSeq S := Iff.rfl
 /-- A sequence $S$ is *uniquely oriented* if it is cyclic and not anti-cyclic, or anti-cyclic and
 not cyclic. -/
-def IsUniquelyOrientedSeq (S : List α) : Prop :=
+@[expose] def IsUniquelyOrientedSeq (S : List α) : Prop :=
   (IsCyclicSeq S ∧ ¬ IsAntiCyclicSeq S) ∨ (IsAntiCyclicSeq S ∧ ¬ IsCyclicSeq S)
 lemma isUniquelyOrientedSeq_def (S : List α) :
     IsUniquelyOrientedSeq S =
@@ -143,7 +150,7 @@ lemma isUniquelyOrientedSeq_def (S : List α) :
       (IsCyclicSeq S ∧ ¬ IsAntiCyclicSeq S) ∨ (IsAntiCyclicSeq S ∧ ¬ IsCyclicSeq S) := Iff.rfl
 /-- Two uniquely oriented sequences $S$ and $T$ have the *same orientation* ($S \sim T$) if both
 are cyclic and not anti-cyclic, or both are anti-cyclic and not cyclic. -/
-def SameOrientation (S T : List α) : Prop :=
+@[expose] def SameOrientation (S T : List α) : Prop :=
   (IsCyclicSeq S ∧ ¬ IsAntiCyclicSeq S ∧ IsCyclicSeq T ∧ ¬ IsAntiCyclicSeq T) ∨
     (IsAntiCyclicSeq S ∧ ¬ IsCyclicSeq S ∧ IsAntiCyclicSeq T ∧ ¬ IsCyclicSeq T)
 lemma sameOrientation_def (S T : List α) :
@@ -177,7 +184,7 @@ lemma SameOrientation.isUniquelyOrientedSeq_right {S T : List α} (h : SameOrien
 variable (α) in
 /-- Equivalence relation (`Setoid`) on the subtype of uniquely oriented sequences identifying two
 sequences whenever they have the same orientation. -/
-def uniquelyOrientedSetoid : Setoid {S : List α // IsUniquelyOrientedSeq S} where
+@[expose] def uniquelyOrientedSetoid : Setoid {S : List α // IsUniquelyOrientedSeq S} where
   r S T := SameOrientation S.1 T.1
   iseqv :=
     { refl := fun ⟨_, hS⟩ ↦ hS.imp (fun ⟨a, b⟩ ↦ ⟨a, b, a, b⟩) (fun ⟨a, b⟩ ↦ ⟨a, b, a, b⟩)
@@ -522,7 +529,7 @@ open scoped Pointwise
 
 /-- A transformation $\alpha : \mathrm{Fin}\,n \to \mathrm{Fin}\,n$ is *orientation-preserving*
 ($\alpha \in \mathcal{OP}_n$) if $(0, 1, \dots, n - 1)\alpha$ is cyclic. -/
-def IsOrientationPreserving {n : ℕ} (α : Fin n → Fin n) : Prop :=
+@[expose] def IsOrientationPreserving {n : ℕ} (α : Fin n → Fin n) : Prop :=
   IsCyclicSeq ((List.finRange n).map α)
 lemma isOrientationPreserving_def {n : ℕ} (α : Fin n → Fin n) :
     IsOrientationPreserving α = IsCyclicSeq ((List.finRange n).map α) := rfl
@@ -530,7 +537,7 @@ lemma isOrientationPreserving_def {n : ℕ} (α : Fin n → Fin n) :
     IsOrientationPreserving α ↔ IsCyclicSeq ((List.finRange n).map α) := Iff.rfl
 /-- A transformation $\alpha : \mathrm{Fin}\,n \to \mathrm{Fin}\,n$ is *orientation-reversing*
 ($\alpha \in \mathcal{OR}_n$) if $(0, 1, \dots, n - 1)\alpha$ is anti-cyclic. -/
-def IsOrientationReversing {n : ℕ} (α : Fin n → Fin n) : Prop :=
+@[expose] def IsOrientationReversing {n : ℕ} (α : Fin n → Fin n) : Prop :=
   IsAntiCyclicSeq ((List.finRange n).map α)
 lemma isOrientationReversing_def {n : ℕ} (α : Fin n → Fin n) :
     IsOrientationReversing α = IsAntiCyclicSeq ((List.finRange n).map α) := rfl
@@ -538,7 +545,7 @@ lemma isOrientationReversing_def {n : ℕ} (α : Fin n → Fin n) :
     IsOrientationReversing α ↔ IsAntiCyclicSeq ((List.finRange n).map α) := Iff.rfl
 /-- The set $\mathcal{OP}_n \subseteq \mathrm{End}(\mathrm{Fin}\,n)$ of orientation-preserving
 transformations on $\mathrm{Fin}\,n$. -/
-def orientationPreservingSet (n : ℕ) : Set (Function.End (Fin n)) :=
+@[expose] def orientationPreservingSet (n : ℕ) : Set (Function.End (Fin n)) :=
   {α | IsOrientationPreserving α}
 lemma orientationPreservingSet_def (n : ℕ) :
     orientationPreservingSet n = {α | IsOrientationPreserving α} := rfl
@@ -546,7 +553,7 @@ lemma orientationPreservingSet_def (n : ℕ) :
     α ∈ orientationPreservingSet n ↔ IsOrientationPreserving α := Iff.rfl
 /-- The set $\mathcal{OR}_n \subseteq \mathrm{End}(\mathrm{Fin}\,n)$ of orientation-reversing
 transformations on $\mathrm{Fin}\,n$. -/
-def orientationReversingSet (n : ℕ) : Set (Function.End (Fin n)) :=
+@[expose] def orientationReversingSet (n : ℕ) : Set (Function.End (Fin n)) :=
   {α | IsOrientationReversing α}
 lemma orientationReversingSet_def (n : ℕ) :
     orientationReversingSet n = {α | IsOrientationReversing α} := rfl
@@ -555,7 +562,7 @@ lemma orientationReversingSet_def (n : ℕ) :
 
 /-- The set $\mathcal{P}_n = \mathcal{OP}_n \cup \mathcal{OR}_n \subseteq
 \mathrm{End}(\mathrm{Fin}\,n)$ of transformations that preserve or reverse orientation. -/
-def orientationSet (n : ℕ) : Set (Function.End (Fin n)) :=
+@[expose] def orientationSet (n : ℕ) : Set (Function.End (Fin n)) :=
   orientationPreservingSet n ∪ orientationReversingSet n
 lemma orientationSet_def (n : ℕ) :
     orientationSet n = orientationPreservingSet n ∪ orientationReversingSet n := rfl
@@ -802,7 +809,7 @@ private lemma end_mul_rr {n : ℕ} {α β : Function.End (Fin n)}
 
 /-- The submonoid $\mathcal{OP}_n \le \mathrm{End}(\mathrm{Fin}\,n)$ of orientation-preserving
 transformations. -/
-def orientationPreservingSubmonoid (n : ℕ) : Submonoid (Function.End (Fin n)) where
+@[expose] def orientationPreservingSubmonoid (n : ℕ) : Submonoid (Function.End (Fin n)) where
   carrier := orientationPreservingSet n
   one_mem' := isOrientationPreserving_id
   mul_mem' hα hβ := by exact end_mul_pp hα hβ
@@ -829,6 +836,39 @@ theorem not_mulClosed_orientationReversingSet {n : ℕ} (hn : 3 ≤ n) :
   have hcard : (List.finRange n).toFinset.card = n := by
     rw [show (List.finRange n).toFinset = Finset.univ by ext; simp]; simp
   omega
+
+/-- For $n \le 2$, every transformation in $\mathrm{End}(\mathrm{Fin}\,n)$ is
+orientation-reversing ($\mathcal{OR}_n = \mathcal{T}_n$). -/
+theorem orientationReversingSet_eq_univ_of_le_two {n : ℕ} (hn : n ≤ 2) :
+    orientationReversingSet n = Set.univ := by
+  ext α
+  let f : Fin n → Fin n := α
+  simp only [mem_orientationReversingSet_iff, Set.mem_univ, iff_true]
+  change IsOrientationReversing f
+  rw [isOrientationReversing_iff]
+  rcases n with _ | _ | _ | _
+  · simp
+  · simp [List.finRange_succ]
+  · simp [List.finRange_succ]
+  · omega
+
+/-- For $n \le 2$, $\mathcal{OR}_n = \mathcal{T}_n$ is closed under multiplication in
+$\mathrm{End}(\mathrm{Fin}\,n)$. -/
+theorem mulClosed_orientationReversingSet_of_le_two {n : ℕ} (hn : n ≤ 2) :
+    ∀ α ∈ orientationReversingSet n, ∀ β ∈ orientationReversingSet n,
+      α * β ∈ orientationReversingSet n := by
+  intro α _ β _
+  rw [orientationReversingSet_eq_univ_of_le_two hn]
+  exact Set.mem_univ _
+
+/-- $\mathcal{OR}_n$ fails to be closed under multiplication in $\mathrm{End}(\mathrm{Fin}\,n)$
+if and only if $n \ge 3$. -/
+theorem not_mulClosed_orientationReversingSet_iff (n : ℕ) :
+    (∃ α ∈ orientationReversingSet n, ∃ β ∈ orientationReversingSet n,
+      α * β ∉ orientationReversingSet n) ↔ 3 ≤ n := by
+  refine ⟨fun ⟨α, hα, β, hβ, hnot⟩ ↦ ?_, not_mulClosed_orientationReversingSet⟩
+  by_contra hlt
+  exact hnot (mulClosed_orientationReversingSet_of_le_two (by omega) α hα β hβ)
 
 /-- Pointwise product identity $\mathcal{OR}_n \cdot \mathcal{OR}_n = \mathcal{OP}_n$. -/
 theorem orientationReversingSet_mul_self (n : ℕ) :
@@ -870,7 +910,7 @@ theorem orientationPreservingSet_inter_orientationReversingSet (n : ℕ) :
 
 /-- The submonoid $\mathcal{P}_n = \mathcal{OP}_n \cup \mathcal{OR}_n \le
 \mathrm{End}(\mathrm{Fin}\,n)$ of transformations that preserve or reverse orientation. -/
-def orientationSubmonoid (n : ℕ) : Submonoid (Function.End (Fin n)) where
+@[expose] def orientationSubmonoid (n : ℕ) : Submonoid (Function.End (Fin n)) where
   carrier := orientationSet n
   one_mem' := Or.inl isOrientationPreserving_id
   mul_mem' {α β} hα hβ := by
@@ -894,7 +934,7 @@ section CircleChords
 
 /-- Clockwise unit-circle placement of $a \in \mathrm{Fin}\,n$ in the Euclidean plane
 $\mathbb{R}^2$, given by $(\cos(2\pi a / n), -\sin(2\pi a / n))$. -/
-noncomputable def circleVertex (n : ℕ) (a : Fin n) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def circleVertex (n : ℕ) (a : Fin n) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![Real.cos (2 * Real.pi * (a : ℝ) / n), -Real.sin (2 * Real.pi * (a : ℝ) / n)]
 lemma circleVertex_def (n : ℕ) (a : Fin n) :
     circleVertex n a =
@@ -915,7 +955,7 @@ theorem circleVertex_mem_sphere (n : ℕ) (a : Fin n) :
 
 /-- The closed Euclidean chord joining `circleVertex n a` and `circleVertex n c` in
 $\mathbb{R}^2$ (reducing to a singleton when $a = c$). -/
-noncomputable def circleChord (n : ℕ) (a c : Fin n) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] noncomputable def circleChord (n : ℕ) (a c : Fin n) : Set (EuclideanSpace ℝ (Fin 2)) :=
   segment ℝ (circleVertex n a) (circleVertex n c)
 lemma circleChord_def (n : ℕ) (a c : Fin n) :
     circleChord n a c = segment ℝ (circleVertex n a) (circleVertex n c) := rfl
@@ -935,7 +975,7 @@ theorem right_mem_circleChord (n : ℕ) (a c : Fin n) : circleVertex n c ∈ cir
 /-- A transformation $\alpha : \mathrm{Fin}\,n \to \mathrm{Fin}\,n$ has the *chord property* if
 whenever the chords $ac$ and $bd$ intersect ($a, b, c, d \in \mathrm{Fin}\,n$), the image chords
 $(a\alpha)(c\alpha)$ and $(b\alpha)(d\alpha)$ also intersect. -/
-def HasChordProperty {n : ℕ} (α : Fin n → Fin n) : Prop :=
+@[expose] def HasChordProperty {n : ℕ} (α : Fin n → Fin n) : Prop :=
   ∀ a b c d : Fin n,
     (circleChord n a c ∩ circleChord n b d).Nonempty →
       (circleChord n (α a) (α c) ∩ circleChord n (α b) (α d)).Nonempty

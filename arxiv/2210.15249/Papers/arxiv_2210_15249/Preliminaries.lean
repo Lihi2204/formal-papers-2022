@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ademir Hujdurović, Đorđe Mitrović, "Some
-   conditions implying stability of graphs", arXiv:2210.15249, https://arxiv.org/abs/2210.15249,
+   conditions implying stability of graphs", arXiv:2210.15249v1, https://arxiv.org/abs/2210.15249,
    DOI: https://doi.org/10.1002/jgt.23018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -9,11 +9,10 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import PaperLib.Combinatorics.SimpleGraph.DoubleCover
-public import PaperLib.Combinatorics.SimpleGraph.JohnsonMetric
 public import PaperLib.Combinatorics.SimpleGraph.LexProductMetric
 public import PaperLib.Combinatorics.SimpleGraph.PairStability.Basic
-public import PaperLib.NumberTheory.PseudoCographsPolar.PseudoCograph
 
 import PaperLib.Combinatorics.SimpleGraph.PairStability.BipartiteStability
 import PaperLib.Combinatorics.SimpleGraph.PairStability.ProductCvn
@@ -26,7 +25,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 This module formalizes the preliminary characterizations of expected automorphisms and stability of
 canonical bipartite double covers together with the lexicographic-product counterexample family from
 Ademir Hujdurović and Đorđe Mitrović, *Some conditions implying stability of graphs*
-(`arXiv:2210.15249`), under standard Lean axioms.
+(`arXiv:2210.15249v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -72,14 +71,14 @@ Ademir Hujdurović and Đorđe Mitrović, *Some conditions implying stability of
 ## Source correspondence
 
 * `StabilityConditions2.tex`:
-  * `\label{lem:stability (x,0)(x,1)}` (lines 231–236):
+  * Lemma 2.1 (lines 231–236):
     `mem_canonicalDoubleCoverAut_iff_forall_fiber`, `isStable_iff_forall_aut_fiber`,
     `completeGraph_fin_three_connected_not_isBipartite`.
   * Cycle parity remark (line 238): `SimpleGraph.isStable_cycleGraph_iff` and
     `not_isStable_cycleGraph_iff_even`.
-  * `\label{CompStab}` (lines 240–242): `not_isStable_completeGraph_iff`,
+  * Example 2.2 (lines 240–242): `not_isStable_completeGraph_iff`,
     `not_isStable_completeGraph_fin_iff`.
-  * `\label{LMScounterexample}` and $C_8 \wr C_6$ example (lines 254–260):
+  * Proposition 3.1 and $C_8 \wr C_6$ example (lines 254–260):
     `completeGraph_fin_two_satisfies_lms_hypotheses`,
     `isStable_cycleGraph_lexProd_completeGraph_fin_two`,
     `isStable_cycleGraph_eight_lexProd_completeGraph_fin_two`,
@@ -91,7 +90,7 @@ Ademir Hujdurović and Đorđe Mitrović, *Some conditions implying stability of
 
 ## Formalization notes
 
-* In `\label{LMScounterexample}` (lines 254–256 of `StabilityConditions2.tex`), $H$ is assumed to be
+* In Proposition 3.1 (`StabilityConditions2.tex:254-256`), $H$ is assumed to be
   a finite non-trivial vertex-transitive twin-free bipartite graph and $m \ge 8$. The two-vertex
   complete graph $H = K_2$ (`completeGraph (Fin 2)`) satisfies all of these assumptions
   (`completeGraph_fin_two_satisfies_lms_hypotheses`), yet $C_8 \wr K_2$ is stable
@@ -102,7 +101,7 @@ Ademir Hujdurović and Đorđe Mitrović, *Some conditions implying stability of
   `lms_counterexample_of_three_le_card`, `isGraphNontriviallyUnstable_cycleGraph_lexProd_iff`).
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph
 
@@ -116,7 +115,7 @@ variable {V : Type*} {X : SimpleGraph V}
 
 /-- Every edge of the simple graph `X` lies on a triangle: for any adjacent vertices `u` and `v`,
 there exists a common neighbor `w` adjacent to both `u` and `v`. -/
-def EveryEdgeInTriangle (X : SimpleGraph V) : Prop :=
+@[expose] def EveryEdgeInTriangle (X : SimpleGraph V) : Prop :=
   ∀ ⦃u v : V⦄, X.Adj u v → ∃ w : V, X.Adj u w ∧ X.Adj v w
 
 /-- Definitional unfolding of `EveryEdgeInTriangle`. -/
@@ -561,7 +560,7 @@ theorem not_lms_counterexample_unrepaired_conj :
     (h W H hvt htf hbip m hm).2.1
 
 /-- Cyclic wraparound distance on `Fin n`. -/
-def cycDist {n : ℕ} (i j : Fin n) : ℕ := min (j - i).val (i - j).val
+@[expose] def cycDist {n : ℕ} (i j : Fin n) : ℕ := min (j - i).val (i - j).val
 
 private lemma cycDist_zero_step_le {n : ℕ} [NeZero n] (hn : 2 ≤ n) (x : Fin n) :
     min (x + 1).val (-(x + 1)).val ≤ min x.val (-x).val + 1 ∧

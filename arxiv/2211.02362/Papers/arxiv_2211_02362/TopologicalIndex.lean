@@ -55,7 +55,11 @@ matter and fractional chiral states* (`arXiv:2211.02362v1`):
 - `diracEffectiveMass`, `linearizedDiracMass`, `sshLinearizedMass`, `latticeTopologicalIndex`,
   `calliasOrientedLatticeIndex`, `latticeTopologicalIndex_eq_sum_sum_cubeCornerTerm`,
   `latticeTopologicalIndex_eq_eight_of_abs_lt_one`, `latticeTopologicalIndex_eq_zero_of_one_lt_abs`:
-  8-Dirac-point lattice topological index.
+  8-Dirac-point lattice topological index, together with the general-hopping and
+  general-lattice-spacing extensions `diracEffectiveMassWithHopping`,
+  `latticeTopologicalIndexWithHopping`, `calliasOrientedLatticeIndexWithSpacing`,
+  `latticeTopologicalIndexWithHopping_eq_eight_of_abs_lt`, and
+  `latticeTopologicalIndexWithHopping_eq_zero_of_lt_abs`.
 
 ## Source correspondence
 
@@ -65,8 +69,7 @@ matter and fractional chiral states* (`arXiv:2211.02362v1`):
 
 ## Formalization notes
 
-None in the declarations of this module; see `Papers/arxiv-2211.02362/README.md`
-(`## Formalization Notes`).
+None in the declarations of this module; see `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -802,6 +805,202 @@ theorem latticeTopologicalIndex_trivial_phase {delta : Fin 3 → ℝ}
     (h : ∀ i : Fin 3, 1 < |delta i|) :
     latticeTopologicalIndex delta = 0 ∧ calliasOrientedLatticeIndex delta = 0 :=
   latticeTopologicalIndex_eq_zero_of_one_lt_abs ⟨0, h 0⟩
+
+/-- Effective mass parameter `g_{l, n_l} = t_l - (-1)^{n_l} Δ_l` at the Dirac point
+`k_* = (n₀ π / a₀, n₁ π / a₁, n₂ π / a₂)` for general hoppings `t` (`L841`). -/
+def diracEffectiveMassWithHopping (t delta : Fin 3 → ℝ) (n : Fin 3 → Fin 2) (l : Fin 3) : ℝ :=
+  t l - (-1 : ℝ) ^ (n l).1 * delta l
+
+/-- Definitional unfolding of `diracEffectiveMassWithHopping`. -/
+theorem diracEffectiveMassWithHopping_def (t delta : Fin 3 → ℝ) (n : Fin 3 → Fin 2) (l : Fin 3) :
+    diracEffectiveMassWithHopping t delta n l = t l - (-1 : ℝ) ^ (n l).1 * delta l := by rfl
+
+/-- Kinetic-oriented linearized Dirac mass `(-1)^{n_l} Δ_l - t_l = -g_{l, n_l}` for general
+hoppings `t` (`eqs. (32), (hn)`). -/
+def linearizedDiracMassWithHopping (t delta : Fin 3 → ℝ) (n : Fin 3 → Fin 2) (l : Fin 3) : ℝ :=
+  (-1 : ℝ) ^ (n l).1 * delta l - t l
+
+/-- Definitional unfolding of `linearizedDiracMassWithHopping`. -/
+theorem linearizedDiracMassWithHopping_def (t delta : Fin 3 → ℝ) (n : Fin 3 → Fin 2)
+    (l : Fin 3) :
+    linearizedDiracMassWithHopping t delta n l = (-1 : ℝ) ^ (n l).1 * delta l - t l := by rfl
+
+/-- Unrescaled SSH mass parameter `Δ_l - (-1)^{n_l} t_l` at `k_l = n_l π / a_l` for general
+hoppings `t` (`eq. (32)`). -/
+def sshLinearizedMassWithHopping (t delta : Fin 3 → ℝ) (n : Fin 3 → Fin 2) (l : Fin 3) : ℝ :=
+  delta l - (-1 : ℝ) ^ (n l).1 * t l
+
+/-- Definitional unfolding of `sshLinearizedMassWithHopping`. -/
+theorem sshLinearizedMassWithHopping_def (t delta : Fin 3 → ℝ) (n : Fin 3 → Fin 2) (l : Fin 3) :
+    sshLinearizedMassWithHopping t delta n l = delta l - (-1 : ℝ) ^ (n l).1 * t l := by rfl
+
+/-- Total topological index `Ind(H) = ∑_{n ∈ {0,1}³} Ind(H_{nπ})` for general hoppings `t`
+(`eqs. (1404)-(1408)`). -/
+noncomputable def latticeTopologicalIndexWithHopping (t delta : Fin 3 → ℝ) : ℝ :=
+  ∑ n : Fin 3 → Fin 2, diracPointIndex (diracEffectiveMassWithHopping t delta n)
+
+/-- Definitional unfolding of `latticeTopologicalIndexWithHopping`. -/
+theorem latticeTopologicalIndexWithHopping_def (t delta : Fin 3 → ℝ) :
+    latticeTopologicalIndexWithHopping t delta =
+      ∑ n : Fin 3 → Fin 2, diracPointIndex (diracEffectiveMassWithHopping t delta n) := by rfl
+
+/-- Callias-oriented lattice index for general lattice constants `a` and hoppings `t`, weighting
+each Dirac point by the kinetic orientation sign `-(∏ l, sgn(t_l a_l) (-1)^{n_l})`
+(`eq. (hn)`). -/
+noncomputable def calliasOrientedLatticeIndexWithSpacing (a t delta : Fin 3 → ℝ) : ℝ :=
+  ∑ n : Fin 3 → Fin 2,
+    (-(∏ l : Fin 3, Real.sign (t l * a l) * (-1 : ℝ) ^ (n l).1)) *
+      diracPointIndex (sshLinearizedMassWithHopping t delta n)
+
+/-- Definitional unfolding of `calliasOrientedLatticeIndexWithSpacing`. -/
+theorem calliasOrientedLatticeIndexWithSpacing_def (a t delta : Fin 3 → ℝ) :
+    calliasOrientedLatticeIndexWithSpacing a t delta =
+      ∑ n : Fin 3 → Fin 2,
+        (-(∏ l : Fin 3, Real.sign (t l * a l) * (-1 : ℝ) ^ (n l).1)) *
+          diracPointIndex (sshLinearizedMassWithHopping t delta n) := by rfl
+
+private lemma sshLinearizedMassWithHopping_eq_sign_mul
+    (t delta : Fin 3 → ℝ) (n : Fin 3 → Fin 2) (l : Fin 3) :
+    sshLinearizedMassWithHopping t delta n l =
+      -((-1 : ℝ) ^ (n l).1) * diracEffectiveMassWithHopping t delta n l := by
+  have hk : (n l).1 = 0 ∨ (n l).1 = 1 := by omega
+  rcases hk with h0 | h1
+  · simp [sshLinearizedMassWithHopping, diracEffectiveMassWithHopping, h0]
+  · simp [sshLinearizedMassWithHopping, diracEffectiveMassWithHopping, h1]; ring
+
+/-- Relation between `calliasOrientedLatticeIndexWithSpacing` and
+`latticeTopologicalIndexWithHopping` for arbitrary lattice constants `a` and hoppings `t`. -/
+theorem calliasOrientedLatticeIndexWithSpacing_eq_prod_mul (a t delta : Fin 3 → ℝ) :
+    calliasOrientedLatticeIndexWithSpacing a t delta =
+      (∏ l : Fin 3, Real.sign (t l * a l)) * latticeTopologicalIndexWithHopping t delta := by
+  unfold calliasOrientedLatticeIndexWithSpacing latticeTopologicalIndexWithHopping
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun n _ ↦ ?_
+  rw [diracPointIndex_eq_sign_prod, diracPointIndex_eq_sign_prod,
+    sshLinearizedMassWithHopping_eq_sign_mul t delta n 0,
+    sshLinearizedMassWithHopping_eq_sign_mul t delta n 1,
+    sshLinearizedMassWithHopping_eq_sign_mul t delta n 2]
+  simp only [real_sign_mul, Real.sign_neg, Fin.prod_univ_three]
+  have hs (k : ℕ) : Real.sign ((-1 : ℝ) ^ k) = (-1 : ℝ) ^ k := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [pow_succ, real_sign_mul, ih, Real.sign_neg, Real.sign_one]
+  rw [hs, hs, hs]
+  have hsq (k : ℕ) : (-1 : ℝ) ^ k * (-1 : ℝ) ^ k = 1 := by
+    rw [← pow_add, ← two_mul, pow_mul]; norm_num
+  have hpow :
+      ((-1 : ℝ) ^ (n 0).1 * (-1 : ℝ) ^ (n 1).1 * (-1 : ℝ) ^ (n 2).1) *
+        ((-(-1 : ℝ) ^ (n 0).1) * (-(-1 : ℝ) ^ (n 1).1) * (-(-1 : ℝ) ^ (n 2).1)) = -1 := by
+    calc ((-1 : ℝ) ^ (n 0).1 * (-1 : ℝ) ^ (n 1).1 * (-1 : ℝ) ^ (n 2).1) *
+          ((-(-1 : ℝ) ^ (n 0).1) * (-(-1 : ℝ) ^ (n 1).1) * (-(-1 : ℝ) ^ (n 2).1))
+        = -(((-1 : ℝ) ^ (n 0).1 * (-1 : ℝ) ^ (n 0).1) *
+            ((-1 : ℝ) ^ (n 1).1 * (-1 : ℝ) ^ (n 1).1) *
+            ((-1 : ℝ) ^ (n 2).1 * (-1 : ℝ) ^ (n 2).1)) := by ring
+      _ = -1 := by rw [hsq, hsq, hsq]; norm_num
+  calc
+    -((Real.sign (t 0) * Real.sign (a 0) * (-1 : ℝ) ^ (n 0).1) *
+        (Real.sign (t 1) * Real.sign (a 1) * (-1 : ℝ) ^ (n 1).1) *
+        (Real.sign (t 2) * Real.sign (a 2) * (-1 : ℝ) ^ (n 2).1)) *
+        ((-(-1 : ℝ) ^ (n 0).1 * Real.sign (diracEffectiveMassWithHopping t delta n 0)) *
+         (-(-1 : ℝ) ^ (n 1).1 * Real.sign (diracEffectiveMassWithHopping t delta n 1)) *
+         (-(-1 : ℝ) ^ (n 2).1 * Real.sign (diracEffectiveMassWithHopping t delta n 2)))
+      = -(Real.sign (t 0) * Real.sign (a 0) * (Real.sign (t 1) * Real.sign (a 1)) *
+          (Real.sign (t 2) * Real.sign (a 2))) *
+          (((-1 : ℝ) ^ (n 0).1 * (-1 : ℝ) ^ (n 1).1 * (-1 : ℝ) ^ (n 2).1) *
+            ((-(-1 : ℝ) ^ (n 0).1) * (-(-1 : ℝ) ^ (n 1).1) * (-(-1 : ℝ) ^ (n 2).1))) *
+          (Real.sign (diracEffectiveMassWithHopping t delta n 0) *
+           Real.sign (diracEffectiveMassWithHopping t delta n 1) *
+           Real.sign (diracEffectiveMassWithHopping t delta n 2)) := by ring
+    _ = Real.sign (t 0) * Real.sign (a 0) * (Real.sign (t 1) * Real.sign (a 1)) *
+          (Real.sign (t 2) * Real.sign (a 2)) *
+          (Real.sign (diracEffectiveMassWithHopping t delta n 0) *
+           Real.sign (diracEffectiveMassWithHopping t delta n 1) *
+           Real.sign (diracEffectiveMassWithHopping t delta n 2)) := by rw [hpow]; ring
+
+/-- Whenever `a_i > 0` and `t_i > 0` for all `i`, `calliasOrientedLatticeIndexWithSpacing`
+coincides identically with `latticeTopologicalIndexWithHopping`. -/
+theorem calliasOrientedLatticeIndexWithSpacing_eq_latticeTopologicalIndexWithHopping
+    {a t : Fin 3 → ℝ} (ha : ∀ i : Fin 3, 0 < a i) (ht : ∀ i : Fin 3, 0 < t i)
+    (delta : Fin 3 → ℝ) :
+    calliasOrientedLatticeIndexWithSpacing a t delta =
+      latticeTopologicalIndexWithHopping t delta := by
+  rw [calliasOrientedLatticeIndexWithSpacing_eq_prod_mul]
+  have hprod : (∏ l : Fin 3, Real.sign (t l * a l)) = 1 :=
+    Finset.prod_eq_one fun l _ ↦ Real.sign_of_pos (mul_pos (ht l) (ha l))
+  rw [hprod, one_mul]
+
+/-- Closed-form axis product formula for `latticeTopologicalIndexWithHopping`:
+`Ind(H) = ∏_{l=0}^2 (sgn(t_l - Δ_l) + sgn(t_l + Δ_l))`. -/
+theorem latticeTopologicalIndexWithHopping_eq_prod_axis (t delta : Fin 3 → ℝ) :
+    latticeTopologicalIndexWithHopping t delta =
+      (Real.sign (t 0 - delta 0) + Real.sign (t 0 + delta 0)) *
+      (Real.sign (t 1 - delta 1) + Real.sign (t 1 + delta 1)) *
+      (Real.sign (t 2 - delta 2) + Real.sign (t 2 + delta 2)) := by
+  unfold latticeTopologicalIndexWithHopping
+  rw [sum_fin2_fun]
+  simp only [diracPointIndex_eq_sign_prod, diracEffectiveMassWithHopping, real_sign_mul,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.head_cons, Matrix.tail_cons,
+    Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_mul, neg_one_mul, sub_neg_eq_add]
+  ring
+
+private lemma diracEffectiveMassWithHopping_pos_of_abs_lt {t delta : Fin 3 → ℝ}
+    (h : ∀ i : Fin 3, |delta i| < t i) (n : Fin 3 → Fin 2) (l : Fin 3) :
+    0 < diracEffectiveMassWithHopping t delta n l := by
+  have hl := abs_lt.mp (h l)
+  have hk : (n l).1 = 0 ∨ (n l).1 = 1 := by omega
+  rcases hk with h0 | h1
+  · simp only [diracEffectiveMassWithHopping, h0, pow_zero, one_mul]; linarith
+  · simp only [diracEffectiveMassWithHopping, h1, pow_one, neg_one_mul, sub_neg_eq_add]; linarith
+
+/-- In the non-trivial higher-order topological phase `∀ i, |Δᵢ| < tᵢ` with positive lattice
+constants `a_i > 0` and positive hoppings `t_i > 0`, the total 8-Dirac-point lattice topological
+index equals `8` (`64 × 1/8`, `L1468-1471`). -/
+theorem latticeTopologicalIndexWithHopping_eq_eight_of_abs_lt {a t delta : Fin 3 → ℝ}
+    (ha : ∀ i : Fin 3, 0 < a i) (ht : ∀ i : Fin 3, 0 < t i)
+    (h : ∀ i : Fin 3, |delta i| < t i) :
+    latticeTopologicalIndexWithHopping t delta = 8 ∧
+      calliasOrientedLatticeIndexWithSpacing a t delta = 8 := by
+  have h8 : latticeTopologicalIndexWithHopping t delta = 8 := by
+    unfold latticeTopologicalIndexWithHopping
+    have hpt : ∀ n : Fin 3 → Fin 2,
+        diracPointIndex (diracEffectiveMassWithHopping t delta n) = 1 := fun n ↦ by
+      have hpos := diracEffectiveMassWithHopping_pos_of_abs_lt h n
+      rw [diracPointIndex_eq_sign_prod]
+      simp [real_sign_mul, Real.sign_of_pos (hpos 0), Real.sign_of_pos (hpos 1),
+        Real.sign_of_pos (hpos 2)]
+    simp only [hpt, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin]
+    norm_num
+  exact ⟨h8,
+    (calliasOrientedLatticeIndexWithSpacing_eq_latticeTopologicalIndexWithHopping ha ht delta).trans
+      h8⟩
+
+/-- Whenever `∃ i : Fin 3, |tᵢ| < |Δᵢ|`, the total 8-Dirac-point lattice topological index
+vanishes (`0`) for all lattice constants `a`. -/
+theorem latticeTopologicalIndexWithHopping_eq_zero_of_lt_abs (a : Fin 3 → ℝ)
+    {t delta : Fin 3 → ℝ} (h : ∃ i : Fin 3, |t i| < |delta i|) :
+    latticeTopologicalIndexWithHopping t delta = 0 ∧
+      calliasOrientedLatticeIndexWithSpacing a t delta = 0 := by
+  have haxis : ∀ i : Fin 3, |t i| < |delta i| →
+      Real.sign (t i - delta i) + Real.sign (t i + delta i) = 0 := by
+    intro i hi
+    rcases lt_abs.mp hi with hpos | hneg
+    · have h1 : t i - delta i < 0 := by linarith [le_abs_self (t i)]
+      have h2 : 0 < t i + delta i := by linarith [neg_abs_le (t i)]
+      rw [Real.sign_of_neg h1, Real.sign_of_pos h2]; ring
+    · have h1 : 0 < t i - delta i := by linarith [neg_abs_le (t i)]
+      have h2 : t i + delta i < 0 := by linarith [le_abs_self (t i)]
+      rw [Real.sign_of_pos h1, Real.sign_of_neg h2]; ring
+  have h0 : latticeTopologicalIndexWithHopping t delta = 0 := by
+    rw [latticeTopologicalIndexWithHopping_eq_prod_axis]
+    rcases h with ⟨i, hi⟩
+    fin_cases i
+    · rw [haxis 0 hi]; ring
+    · rw [haxis 1 hi]; ring
+    · rw [haxis 2 hi]; ring
+  refine ⟨h0, ?_⟩
+  rw [calliasOrientedLatticeIndexWithSpacing_eq_prod_mul, h0, mul_zero]
 
 end LatticeTopologicalIndex
 

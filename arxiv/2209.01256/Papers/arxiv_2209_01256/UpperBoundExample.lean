@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2209_01256.GaussianHeatExtrema
 public import Papers.arxiv_2209_01256.UpperBound
 
 /-!
@@ -22,7 +23,7 @@ standard Lean axioms.
 ## Main declarations
 
 - `Papers.arxiv_2209_01256.heatMaxPotential_hasDerivativeGrowth`: derivative blowup condition
-  `\label{eq:upperderivative}` for the backward heat potential $\phi_\sigma$.
+  (Eq. (4.4)) for the backward heat potential $\phi_\sigma$.
 - `Papers.arxiv_2209_01256.heatMaxPotential_isSimplePDESupersolution`: verification that the
   standard backward heat potential $\phi_1$ satisfies `IsSimplePDESupersolution`.
 - `Papers.arxiv_2209_01256.example_upperBound_sqrt_two_log`: asymptotic $\sqrt{2 T \log K}$
@@ -31,11 +32,11 @@ standard Lean axioms.
 ## Source correspondence
 
 - `BEZ_verification_sep1.tex` (`arXiv:2209.01256v1`):
-  - Sec. 4, Example 4.1 `\label{ex:1}` (L719–743): `heatMaxPotential_hasDerivativeGrowth`,
+  - Sec. 4, Example 4.1 (L719–743): `heatMaxPotential_hasDerivativeGrowth`,
     `heatMaxPotential_isSimplePDESupersolution`, `example_upperBound_sqrt_two_log`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -193,7 +194,7 @@ theorem example_upperBound_sqrt_two_log {K : ℕ} (hK : 0 < K) :
     rintro _ ⟨β, rfl⟩
     let α₀ : AdvStrategy K T := fun _ ↦ ⟨fun _ ↦ diracAdv ∅, measurable_const⟩
     have hreg0 : regret T (diracProba (0 : E K)) α₀ β = 0 := by
-      rw [regret_eq_sum_pathWeight]
+      rw [regret_eq_sum_pathWeight T (diracProba (0 : E K)) (integrable_dirac (by simp))]
       refine Finset.sum_eq_zero fun ω _ ↦ ?_
       by_cases hω : pathWeight (diracProba (0 : E K)) α₀ β ω = 0
       · simp [hω]
@@ -210,7 +211,8 @@ theorem example_upperBound_sqrt_two_log {K : ℕ} (hK : 0 < K) :
           refine Finset.sum_eq_zero fun s _ ↦ ?_
           rw [hall_empty s, stepVec_of_not_mem (Finset.notMem_empty _), subsetVec_empty]
         simp [hshift0, diracProba]
-    exact hreg0 ▸ le_csSup (bddAbove_regret T (diracProba (0 : E K)) β) ⟨α₀, rfl⟩
+    exact hreg0 ▸ le_csSup (bddAbove_regret T (diracProba (0 : E K))
+      (integrable_dirac (by simp)) β) ⟨α₀, rfl⟩
   have hcobdd : IsCoboundedUnder (· ≤ ·) atTop
       (fun T : ℕ ↦ (Real.sqrt T)⁻¹ * valueFun T (diracProba (0 : E K))) :=
     ⟨0, fun a ha ↦ by

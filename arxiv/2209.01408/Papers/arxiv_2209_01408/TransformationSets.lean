@@ -17,6 +17,7 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.RingTheory.PrincipalIdealDomain
 
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
@@ -32,17 +33,19 @@ matrix divisibility and left greatest common divisor criteria for V. Bovdi and V
 1. **Transformation sets $\mathbf{L}_{\alpha_1, \beta_2}$ (`LSet`) and canonical quotient
    `quotGCD`**: subgroup-stable sets of matrices in $\mathrm{GL}_2(R)$ whose $(2, 1)$-entry is
    divisible by $\beta_2 / (\beta_2, \alpha_1)$.
-2. **Non-uniqueness bound (`property_two_two`)**, **left divisibility criteria (`fact2`,
-   `fact2_iff_exists_mul`)**, and **left divisor family (`fact3`)** for $2 \times 2$ matrices with
-   prescribed Smith normal form $\mathrm{diag}(\beta_1, \beta_2)$.
+2. **Non-uniqueness bound (`property_two_two`)**, **left divisibility criteria (`fact2_dvd_mul`,
+   `fact2`, `fact2_of_isElementaryDivisorRing`, `fact2_iff_exists_mul`)**, and **left divisor family
+   (`fact3`, `fact3_of_isElementaryDivisorRing`, `fact3_snfPair`)** for $2 \times 2$ matrices with
+   prescribed Smith normal form $\mathrm{diag}(\beta_1, \beta_2)$ over commutative Bézout /
+   elementary divisor domains.
 3. **Matrix factorization and divisibility helpers**: Bézout coprime lifting
    (`exists_coprime_dvd_add_mul`), $2 \times 2$ invertible matrix factorization
    (`exists_gl_mul_eq_of_gcd_dvd`), and universal divisor criteria
    (`mon_thm_five_three_all_divisors`, `mon_thm_five_three_diag_sq`).
 4. **Left GCD invariant factors and coprimality criterion (`fact1_part1`, `fact1_part2`,
-   `fact1`)**: explicit Smith normal form
+   `fact1`, `fact1_part1_snfPair`)**: explicit Smith normal form
    $\mathrm{diag}((\alpha_1, \beta_1), (\alpha_2, \beta_2, [\alpha_1, \beta_1]\tau_{21}))$ of
-   $(A, B)_l$ for nonsingular $2 \times 2$ matrices over a commutative PID.
+   $(A, B)_l$ for nonsingular $2 \times 2$ matrices over a commutative elementary divisor domain.
 5. **Statement-discrepancy witness (`LSetLiteral`, `erratum_LSet_l12_counterexample_int`)**:
    counterexample on `Matrix (Fin 2) (Fin 2) ℤ` showing that coupling the $(2, 1)$-entry of
    $\mathbf{L}_{\alpha_1, \beta_2}$ to the $(1, 2)$-entry $l_{12}$ rather than an independent
@@ -54,18 +57,21 @@ matrix divisibility and left greatest common divisor criteria for V. Bovdi and V
   $a / \gcd(a, b)$ and transformation set
   $\mathbf{L}_{\alpha_1, \beta_2} \subseteq \mathrm{GL}_2(R)$, with subgroup closure
   (`one_mem_LSet`, `mul_mem_LSet`, `inv_mem_LSet`).
-* `Papers.arxiv_2209_01408.property_two_two`, `Papers.arxiv_2209_01408.fact2`,
-  `Papers.arxiv_2209_01408.fact2_iff_exists_mul`, `Papers.arxiv_2209_01408.fact3`: left
-  transforming matrix comparison, left divisibility criteria, and parameterization of left divisors
-  with prescribed Smith normal form.
+* `Papers.arxiv_2209_01408.property_two_two`, `Papers.arxiv_2209_01408.fact2_dvd_mul`,
+  `Papers.arxiv_2209_01408.fact2`, `Papers.arxiv_2209_01408.fact2_of_isElementaryDivisorRing`,
+  `Papers.arxiv_2209_01408.fact2_iff_exists_mul`, `Papers.arxiv_2209_01408.fact3`,
+  `Papers.arxiv_2209_01408.fact3_of_isElementaryDivisorRing`,
+  `Papers.arxiv_2209_01408.fact3_snfPair`: left transforming matrix comparison, left divisibility
+  criteria, and parameterization of left divisors with prescribed Smith normal form.
 * `Papers.arxiv_2209_01408.mon_thm_five_three_all_divisors`,
   `Papers.arxiv_2209_01408.mon_thm_five_three_diag_sq`,
   `Papers.arxiv_2209_01408.exists_coprime_dvd_add_mul`,
   `Papers.arxiv_2209_01408.exists_gl_mul_eq_of_gcd_dvd`: divisibility and $\mathrm{GL}_2(R)$
   factorization lemmas used in the adequacy proofs.
 * `Papers.arxiv_2209_01408.fact1_part1`, `Papers.arxiv_2209_01408.fact1_part2`,
-  `Papers.arxiv_2209_01408.fact1`: Smith normal form of $(A, B)_l$ and left coprimality
-  characterization for nonsingular $2 \times 2$ matrices over a commutative PID.
+  `Papers.arxiv_2209_01408.fact1`, `Papers.arxiv_2209_01408.fact1_part1_snfPair`: Smith normal
+  form of $(A, B)_l$ and left coprimality characterization for nonsingular $2 \times 2$ matrices
+  over a commutative elementary divisor domain (and `snfPair` specialization over a PID).
 * `Papers.arxiv_2209_01408.LSetLiteral`,
   `Papers.arxiv_2209_01408.erratum_LSet_l12_counterexample_int`: literal $(1, 2)$-coupled set
   and integer counterexample.
@@ -73,9 +79,10 @@ matrix divisibility and left greatest common divisor criteria for V. Bovdi and V
 ## Source correspondence
 
 * Section 2, Equation `(3)`: `quotGCD`, `LSet`, `LSetLiteral`.
-* Section 2, Fact 1: `fact1_part1`, `fact1_part2`, `fact1`.
-* Section 2, Fact 2: `fact2`, `fact2_iff_exists_mul`.
-* Section 2, Fact 3: `fact3`.
+* Section 2, Fact 1: `fact1_part1`, `fact1_part2`, `fact1`, `fact1_part1_snfPair`.
+* Section 2, Fact 2: `fact2_dvd_mul`, `fact2`, `fact2_of_isElementaryDivisorRing`,
+  `fact2_iff_exists_mul`.
+* Section 2, Fact 3: `fact3`, `fact3_of_isElementaryDivisorRing`, `fact3_snfPair`.
 * Section 2, auxiliary matrix divisibility and factorization properties cited from Shchedryk's
   monograph: `property_two_two`, `mon_thm_five_three_all_divisors`, `mon_thm_five_three_diag_sq`,
   `exists_coprime_dvd_add_mul`, `exists_gl_mul_eq_of_gcd_dvd`.
@@ -221,17 +228,17 @@ theorem property_two_two {R : Type*} [CommRing R] [IsDomain R] [NormalizationMon
     calc (P' * P⁻¹).1 1 0 * α₁ = (α₁ * q) * (Q'⁻¹ * Q).1 1 0 := h10
       _ = (q * (Q'⁻¹ * Q).1 1 0) * α₁ := by ring)⟩
 
-/-- Left divisibility criterion for $2 \times 2$ matrices over a commutative Bézout domain with
-normalized GCDs: under Smith transformations
-$A = P_A^{-1} \mathrm{diag}(\alpha_1, \alpha_2) Q_A^{-1}$ and
-$B = P_B^{-1} \mathrm{diag}(\beta_1, \beta_2) Q_B^{-1}$ with $\beta_2 \ne 0 \lor \alpha_1 \ne 0$,
-$B$ is a left divisor of $A$ if and only if $\beta_1 \mid \alpha_1$, $\beta_2 \mid \alpha_2$, and
-$P_B P_A^{-1} \in \mathbf{L}_{\alpha_1, \beta_2}$. -/
-theorem fact2 {R : Type*} [CommRing R] [IsDomain R] [IsBezout R] [NormalizedGCDMonoid R]
+/-- Left divisibility criterion over any commutative ring with normalization: under Smith
+transformations $A = P_A^{-1} \mathrm{diag}(\alpha_1, \alpha_2) Q_A^{-1}$ and
+$B = P_B^{-1} \mathrm{diag}(\beta_1, \beta_2) Q_B^{-1}$, $B$ is a left divisor of $A$ if and only
+if $\beta_1 \mid \alpha_1$, $\beta_2 \mid \alpha_2$, and
+$\beta_2 \mid (P_B P_A^{-1})_{2,1} \alpha_1$. -/
+theorem fact2_dvd_mul {R : Type*} [CommRing R] [NormalizationMonoid R]
     {A B : Matrix (Fin 2) (Fin 2) R} {P_A Q_A P_B Q_B : GL (Fin 2) R} {α₁ α₂ β₁ β₂ : R}
-    (hA : IsSmithTransform A P_A Q_A α₁ α₂) (hB : IsSmithTransform B P_B Q_B β₁ β₂)
-    (hne : β₂ ≠ 0 ∨ α₁ ≠ 0) :
-    IsLeftDivisor B A ↔ β₁ ∣ α₁ ∧ β₂ ∣ α₂ ∧ P_B * P_A⁻¹ ∈ LSet α₁ β₂ := by
+    (hA : IsSmithTransform A P_A Q_A α₁ α₂) (hB : IsSmithTransform B P_B Q_B β₁ β₂) :
+    IsLeftDivisor B A ↔
+      β₁ ∣ α₁ ∧ β₂ ∣ α₂ ∧
+      β₂ ∣ ((P_B * P_A⁻¹ : GL (Fin 2) R) : Matrix (Fin 2) (Fin 2) R) 1 0 * α₁ := by
   have hA_eq := (isSmithTransform_def A P_A Q_A α₁ α₂ |>.mp hA).1
   have hB_eq := (isSmithTransform_def B P_B Q_B β₁ β₂ |>.mp hB).1
   have hα := (isSmithTransform_def A P_A Q_A α₁ α₂ |>.mp hA).2.1
@@ -272,7 +279,7 @@ theorem fact2 {R : Type*} [CommRing R] [IsDomain R] [IsBezout R] [NormalizedGCDM
         _ = P_B⁻¹.1 * (Matrix.diagonal ![β₁, β₂] * M) * Q_A⁻¹.1 := by rw [hM]
         _ = B * (Q_B.1 * M * Q_A⁻¹.1) := by
             rw [hB_eq]; simp only [Matrix.mul_assoc, Units.inv_mul_cancel_left]
-  rw [hdiv_iff, mem_LSet_iff_dvd_mul hne]; constructor
+  rw [hdiv_iff]; constructor
   · rintro ⟨h00, _, h10, h11⟩
     obtain ⟨u, hu⟩ := Matrix.isUnits_det_units L
     have hdet_eq : L.1 0 0 * L.1 1 1 - L.1 0 1 * L.1 1 0 = (u : R) := by
@@ -292,6 +299,29 @@ theorem fact2 {R : Type*} [CommRing R] [IsDomain R] [IsBezout R] [NormalizedGCDM
     exact ⟨dvd_mul_of_dvd_right h1 _, dvd_mul_of_dvd_right (hβ.trans h2) _,
       hL, dvd_mul_of_dvd_right h2 _⟩
 
+/-- Left divisibility criterion for $2 \times 2$ matrices over a commutative Bézout domain with
+normalized GCDs: under Smith transformations
+$A = P_A^{-1} \mathrm{diag}(\alpha_1, \alpha_2) Q_A^{-1}$ and
+$B = P_B^{-1} \mathrm{diag}(\beta_1, \beta_2) Q_B^{-1}$ with $\beta_2 \ne 0 \lor \alpha_1 \ne 0$,
+$B$ is a left divisor of $A$ if and only if $\beta_1 \mid \alpha_1$, $\beta_2 \mid \alpha_2$, and
+$P_B P_A^{-1} \in \mathbf{L}_{\alpha_1, \beta_2}$. -/
+theorem fact2 {R : Type*} [CommRing R] [IsDomain R] [IsBezout R] [NormalizedGCDMonoid R]
+    {A B : Matrix (Fin 2) (Fin 2) R} {P_A Q_A P_B Q_B : GL (Fin 2) R} {α₁ α₂ β₁ β₂ : R}
+    (hA : IsSmithTransform A P_A Q_A α₁ α₂) (hB : IsSmithTransform B P_B Q_B β₁ β₂)
+    (hne : β₂ ≠ 0 ∨ α₁ ≠ 0) :
+    IsLeftDivisor B A ↔ β₁ ∣ α₁ ∧ β₂ ∣ α₂ ∧ P_B * P_A⁻¹ ∈ LSet α₁ β₂ := by
+  rw [fact2_dvd_mul hA hB, mem_LSet_iff_dvd_mul hne]
+
+/-- Fact 2 over any commutative elementary divisor domain with normalized GCDs. -/
+theorem fact2_of_isElementaryDivisorRing {R : Type*} [CommRing R] [IsDomain R]
+    [NormalizedGCDMonoid R] (hEDR : IsElementaryDivisorRing R)
+    {A B : Matrix (Fin 2) (Fin 2) R} {P_A Q_A P_B Q_B : GL (Fin 2) R} {α₁ α₂ β₁ β₂ : R}
+    (hA : IsSmithTransform A P_A Q_A α₁ α₂) (hB : IsSmithTransform B P_B Q_B β₁ β₂)
+    (hne : β₂ ≠ 0 ∨ α₁ ≠ 0) :
+    IsLeftDivisor B A ↔ β₁ ∣ α₁ ∧ β₂ ∣ α₂ ∧ P_B * P_A⁻¹ ∈ LSet α₁ β₂ := by
+  let _ : IsBezout R := isBezout_of_isElementaryDivisorRing hEDR
+  exact fact2 hA hB hne
+
 /-- Multiplicative transforming-matrix form of the $2 \times 2$ left divisibility criterion:
 under Smith transformations $A = P_A^{-1} \mathrm{diag}(\alpha_1, \alpha_2) Q_A^{-1}$ and
 $B = P_B^{-1} \mathrm{diag}(\beta_1, \beta_2) Q_B^{-1}$ with $\beta_2 \ne 0 \lor \alpha_1 \ne 0$,
@@ -310,21 +340,20 @@ theorem fact2_iff_exists_mul {R : Type*} [CommRing R] [IsDomain R] [IsBezout R]
     simpa [mul_assoc] using hL
 
 /-- Parameterization of all left divisors $M$ of $A$ with prescribed Smith normal form
-$\mathrm{diag}(\beta_1, \beta_2)$ over a commutative PID with normalized GCDs, where
+$\mathrm{diag}(\beta_1, \beta_2)$ over a commutative Bézout domain with normalized GCDs, where
 $\beta_1 \mid \beta_2$, $\beta_1 \mid \alpha_1$, $\beta_2 \mid \alpha_2$, and
 $\beta_2 \ne 0 \lor \alpha_1 \ne 0$. -/
-theorem fact3 {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
+theorem fact3 {R : Type*} [CommRing R] [IsDomain R] [IsBezout R]
     [NormalizedGCDMonoid R] {A : Matrix (Fin 2) (Fin 2) R} {P_A Q_A : GL (Fin 2) R}
     {α₁ α₂ β₁ β₂ : R} (hA : IsSmithTransform A P_A Q_A α₁ α₂)
     (hβ_norm₁ : β₁ ∈ nonAssocSet R) (hβ_norm₂ : β₂ ∈ nonAssocSet R) (hβ : β₁ ∣ β₂)
     (hβα₁ : β₁ ∣ α₁) (hβα₂ : β₂ ∣ α₂) (hne : β₂ ≠ 0 ∨ α₁ ≠ 0) (M : Matrix (Fin 2) (Fin 2) R) :
-    (IsLeftDivisor M A ∧ snfPair M = (β₁, β₂)) ↔
+    (IsLeftDivisor M A ∧ IsSmithNormalForm M ![β₁, β₂]) ↔
       ∃ L ∈ LSet α₁ β₂, ∃ Q : GL (Fin 2) R,
         M = (↑(L * P_A)⁻¹ : Matrix (Fin 2) (Fin 2) R) * Matrix.diagonal ![β₁, β₂] * Q.1 := by
   constructor
   · rintro ⟨hMA, hsnf⟩
-    obtain ⟨P_M, Q_M, hPM⟩ := exists_isSmithTransform_snfPair M
-    rw [hsnf] at hPM
+    obtain ⟨P_M, Q_M, hPM⟩ := isSmithNormalForm_fin_two_iff.mp hsnf
     refine ⟨P_M * P_A⁻¹, ((fact2 hA hPM hne).mp hMA).2.2, Q_M⁻¹, ?_⟩
     rw [show (P_M * P_A⁻¹) * P_A = P_M by simp [mul_assoc]]
     exact (isSmithTransform_def M P_M Q_M β₁ β₂ |>.mp hPM).1
@@ -333,7 +362,42 @@ theorem fact3 {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
         ((↑(L * P_A)⁻¹ : Matrix (Fin 2) (Fin 2) R) * Matrix.diagonal ![β₁, β₂] * Q.1)
         (L * P_A) Q⁻¹ β₁ β₂ :=
       (isSmithTransform_def _ (L * P_A) Q⁻¹ β₁ β₂).mpr ⟨by simp, hβ, hβ_norm₁, hβ_norm₂⟩
-    exact ⟨(fact2 hA hM hne).mpr ⟨hβα₁, hβα₂, by simpa [mul_assoc] using hL⟩, hM.snfPair_eq⟩
+    exact ⟨(fact2 hA hM hne).mpr ⟨hβα₁, hβα₂, by simpa [mul_assoc] using hL⟩,
+      isSmithNormalForm_fin_two_iff.mpr ⟨_, _, hM⟩⟩
+
+/-- Fact 3 over any commutative elementary divisor domain with normalized GCDs. -/
+theorem fact3_of_isElementaryDivisorRing {R : Type*} [CommRing R] [IsDomain R]
+    [NormalizedGCDMonoid R] (hEDR : IsElementaryDivisorRing R)
+    {A : Matrix (Fin 2) (Fin 2) R} {P_A Q_A : GL (Fin 2) R}
+    {α₁ α₂ β₁ β₂ : R} (hA : IsSmithTransform A P_A Q_A α₁ α₂)
+    (hβ_norm₁ : β₁ ∈ nonAssocSet R) (hβ_norm₂ : β₂ ∈ nonAssocSet R) (hβ : β₁ ∣ β₂)
+    (hβα₁ : β₁ ∣ α₁) (hβα₂ : β₂ ∣ α₂) (hne : β₂ ≠ 0 ∨ α₁ ≠ 0) (M : Matrix (Fin 2) (Fin 2) R) :
+    (IsLeftDivisor M A ∧ IsSmithNormalForm M ![β₁, β₂]) ↔
+      ∃ L ∈ LSet α₁ β₂, ∃ Q : GL (Fin 2) R,
+        M = (↑(L * P_A)⁻¹ : Matrix (Fin 2) (Fin 2) R) * Matrix.diagonal ![β₁, β₂] * Q.1 := by
+  let _ : IsBezout R := isBezout_of_isElementaryDivisorRing hEDR
+  exact fact3 hA hβ_norm₁ hβ_norm₂ hβ hβα₁ hβα₂ hne M
+
+/-- Fact 3 specialized to a commutative PID with `snfPair`. -/
+theorem fact3_snfPair {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
+    [NormalizedGCDMonoid R] {A : Matrix (Fin 2) (Fin 2) R} {P_A Q_A : GL (Fin 2) R}
+    {α₁ α₂ β₁ β₂ : R} (hA : IsSmithTransform A P_A Q_A α₁ α₂)
+    (hβ_norm₁ : β₁ ∈ nonAssocSet R) (hβ_norm₂ : β₂ ∈ nonAssocSet R) (hβ : β₁ ∣ β₂)
+    (hβα₁ : β₁ ∣ α₁) (hβα₂ : β₂ ∣ α₂) (hne : β₂ ≠ 0 ∨ α₁ ≠ 0) (M : Matrix (Fin 2) (Fin 2) R) :
+    (IsLeftDivisor M A ∧ snfPair M = (β₁, β₂)) ↔
+      ∃ L ∈ LSet α₁ β₂, ∃ Q : GL (Fin 2) R,
+        M = (↑(L * P_A)⁻¹ : Matrix (Fin 2) (Fin 2) R) * Matrix.diagonal ![β₁, β₂] * Q.1 := by
+  have hsnf_iff : snfPair M = (β₁, β₂) ↔ IsSmithNormalForm M ![β₁, β₂] := by
+    rw [isSmithNormalForm_fin_two_iff]
+    constructor
+    · intro h
+      obtain ⟨P, Q, hPQ⟩ := exists_isSmithTransform_snfPair M
+      rw [h] at hPQ
+      exact ⟨P, Q, hPQ⟩
+    · rintro ⟨P, Q, hPQ⟩
+      exact hPQ.snfPair_eq
+  rw [hsnf_iff]
+  exact fact3 hA hβ_norm₁ hβ_norm₂ hβ hβα₁ hβα₂ hne M
 
 /-- Over a commutative PID with normalized GCDs, if $A$ has Smith transformation
 $A = P_A^{-1} \mathrm{diag}(\alpha_1, \alpha_2) Q_A^{-1}$ with $\alpha_1 \ne 0$ and every
@@ -525,51 +589,573 @@ end CoprimeLift
 
 section FactOne
 
-private lemma common_dvd_quotGCD_dvd_entry {R : Type*} [CommRing R] [IsDomain R]
-    [IsBezout R] [NormalizedGCDMonoid R] {ω₂ α₁ β₁ t : R}
-    (hω₂_ne : ω₂ ≠ 0) (hα₁_ne : α₁ ≠ 0) (hβ₁_ne : β₁ ≠ 0)
-    (hdiv : ω₂ ∣ GCDMonoid.lcm α₁ β₁ * t)
-    {d : R} (hd₁ : d ∣ quotGCD ω₂ α₁) (hd₂ : d ∣ quotGCD ω₂ β₁) : d ∣ t := by
-  let g₁ := GCDMonoid.gcd ω₂ α₁; let g₂ := GCDMonoid.gcd ω₂ β₁
-  have hg₁_ne : g₁ ≠ 0 := fun h0 => hα₁_ne (zero_dvd_iff.mp (h0 ▸ GCDMonoid.gcd_dvd_right ω₂ α₁))
-  have hg₂_ne : g₂ ≠ 0 := fun h0 => hβ₁_ne (zero_dvd_iff.mp (h0 ▸ GCDMonoid.gcd_dvd_right ω₂ β₁))
-  obtain ⟨α₁', hα₁'⟩ := GCDMonoid.gcd_dvd_right ω₂ α₁
-  obtain ⟨β₁', hβ₁'⟩ := GCDMonoid.gcd_dvd_right ω₂ β₁
-  have hd_α₁' := (isCoprime_div_gcd (x := ω₂) (y := α₁) rfl hg₁_ne
-    (gcd_mul_quotGCD ω₂ α₁).symm hα₁').of_isCoprime_of_dvd_left hd₁
-  have hd_β₁' := (isCoprime_div_gcd (x := ω₂) (y := β₁) rfl hg₂_ne
-    (gcd_mul_quotGCD ω₂ β₁).symm hβ₁').of_isCoprime_of_dvd_left hd₂
-  obtain ⟨m, hm⟩ := hd₁.trans (quotGCD_dvd_left ω₂ α₁)
-  have hd0 : d ≠ 0 := fun h0 => hω₂_ne (by simp [hm, h0])
-  have hg₁_m : g₁ ∣ m := by
-    obtain ⟨k₁, hk₁⟩ := hd₁; refine ⟨k₁, mul_left_cancel₀ hd0 ?_⟩
-    rw [mul_left_comm, ← hk₁, gcd_mul_quotGCD, hm]
-  have hg₂_m : g₂ ∣ m := by
-    obtain ⟨k₂, hk₂⟩ := hd₂; refine ⟨k₂, mul_left_cancel₀ hd0 ?_⟩
-    rw [mul_left_comm, ← hk₂, gcd_mul_quotGCD, hm]
-  let L := GCDMonoid.lcm g₁ g₂
-  have hL_ne : L ≠ 0 := fun h0 =>
-    (mul_ne_zero hg₁_ne hg₂_ne) (zero_dvd_iff.mp (h0 ▸ lcm_dvd_mul g₁ g₂))
-  have hlcm_dvd : GCDMonoid.lcm α₁ β₁ ∣ L * α₁' * β₁' := by
-    refine lcm_dvd ?_ ?_
-    · conv_lhs => rw [hα₁']
-      rw [show L * α₁' * β₁' = (L * β₁') * α₁' by ring]
-      exact mul_dvd_mul_right (dvd_mul_of_dvd_left (dvd_lcm_left g₁ g₂) β₁') α₁'
-    · conv_lhs => rw [hβ₁']
-      rw [show L * α₁' * β₁' = (L * α₁') * β₁' by ring]
-      exact mul_dvd_mul_right (dvd_mul_of_dvd_left (dvd_lcm_right g₁ g₂) α₁') β₁'
-  obtain ⟨r, hr⟩ := hlcm_dvd
-  have hd_prod : d * L ∣ L * (α₁' * β₁' * t) := by
-    refine (hm ▸ mul_dvd_mul_left d (lcm_dvd hg₁_m hg₂_m)).trans (hdiv.trans ?_)
-    exact ⟨r, by rw [show L * (α₁' * β₁' * t) = (L * α₁' * β₁') * t by ring, hr]; ring⟩
-  obtain ⟨k, hk⟩ := hd_prod
-  exact (hd_α₁'.mul_right hd_β₁').dvd_of_dvd_mul_left ⟨k, mul_left_cancel₀ hL_ne (by
-    have hLdk : L * (d * k) = (d * L) * k := by ring
-    rw [hLdk, ← hk])⟩
+private lemma sum_fin_four {M : Type*} [AddCommMonoid M] (f : Fin 4 → M) :
+    ∑ i : Fin 4, f i = f 0 + f 1 + f 2 + f 3 := by
+  simp [Fin.sum_univ_succ, add_assoc]
+
+private lemma gl_mul_inv_val {n : Type*} [Fintype n] [DecidableEq n] {R : Type*} [CommRing R]
+    (U : GL n R) : U.1 * U⁻¹.1 = 1 := by
+  rw [← Matrix.GeneralLinearGroup.coe_mul, mul_inv_cancel]; simp
+
+private lemma gl_inv_mul_val {n : Type*} [Fintype n] [DecidableEq n] {R : Type*} [CommRing R]
+    (U : GL n R) : U⁻¹.1 * U.1 = 1 := by
+  rw [← Matrix.GeneralLinearGroup.coe_mul, inv_mul_cancel]; simp
+
+private def blockDiagTwoGL {R : Type*} [CommRing R] (Q₁ Q₂ : GL (Fin 2) R) : GL (Fin 4) R :=
+  let toMat (A B : Matrix (Fin 2) (Fin 2) R) : Matrix (Fin 4) (Fin 4) R :=
+    Matrix.of fun i j =>
+      if hi : (i : ℕ) < 2 then
+        if hj : (j : ℕ) < 2 then A ⟨i, hi⟩ ⟨j, hj⟩ else 0
+      else
+        if hj : (j : ℕ) < 2 then 0 else B ⟨i - 2, by omega⟩ ⟨j - 2, by omega⟩
+  have hmul (A₁ B₁ A₂ B₂ : Matrix (Fin 2) (Fin 2) R) :
+      toMat A₁ B₁ * toMat A₂ B₂ = toMat (A₁ * A₂) (B₁ * B₂) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [toMat, Matrix.mul_apply, sum_fin_four, Fin.sum_univ_two]
+  ⟨toMat Q₁.1 Q₂.1, toMat Q₁⁻¹.1 Q₂⁻¹.1,
+    by rw [hmul, gl_mul_inv_val Q₁, gl_mul_inv_val Q₂]
+       ext i j; fin_cases i <;> fin_cases j <;> simp [toMat],
+    by rw [hmul, gl_inv_mul_val Q₁, gl_inv_mul_val Q₂]
+       ext i j; fin_cases i <;> fin_cases j <;> simp [toMat]⟩
+
+private def concatColsTwo {R : Type*} (A B : Matrix (Fin 2) (Fin 2) R) : Matrix (Fin 2) (Fin 4) R :=
+  Matrix.of fun i j => if h : (j : ℕ) < 2 then A i ⟨j, h⟩ else B i ⟨j - 2, by omega⟩
+
+private def minorTwo {R : Type*} [CommRing R] (N : Matrix (Fin 2) (Fin 4) R)
+    (j₁ j₂ : Fin 4) : R :=
+  N 0 j₁ * N 1 j₂ - N 0 j₂ * N 1 j₁
+
+private lemma det_mul_four_eq_sum_minorTwo {R : Type*} [CommRing R]
+    (N : Matrix (Fin 2) (Fin 4) R) (C : Matrix (Fin 4) (Fin 2) R) :
+    (N * C).det =
+      ∑ j₁ : Fin 4, ∑ j₂ : Fin 4, minorTwo N j₁ j₂ * (C j₁ 0 * C j₂ 1) := by
+  rw [Matrix.det_fin_two]
+  simp only [Matrix.mul_apply, sum_fin_four, minorTwo]
+  ring
+
+private lemma dvd_minorTwo_of_eq_mul_rectDiag {R : Type*} [CommRing R]
+    {N : Matrix (Fin 2) (Fin 4) R} {U : GL (Fin 2) R} {V : GL (Fin 4) R} {d : Fin 2 → R}
+    (hN : N = U.1 * Matrix.rectDiagonal 2 4 d * V.1) (j₁ j₂ : Fin 4) :
+    d 0 * d 1 ∣ minorTwo N j₁ j₂ := by
+  let C : Matrix (Fin 4) (Fin 2) R := Matrix.of fun k i => if i = 0 then V.1 k j₁ else V.1 k j₂
+  have hdet : minorTwo N j₁ j₂ = U.1.det * (Matrix.rectDiagonal 2 4 d * C).det := by
+    have hsub : N.submatrix id ![j₁, j₂] = U.1 * (Matrix.rectDiagonal 2 4 d * C) := by
+      ext a b
+      rw [hN, Matrix.mul_assoc]
+      fin_cases b <;>
+        simp [C, Matrix.mul_apply, sum_fin_four, Fin.sum_univ_two]
+    have hdet' := congrArg Matrix.det hsub
+    rw [Matrix.det_mul] at hdet'
+    have hl : (N.submatrix id ![j₁, j₂]).det = minorTwo N j₁ j₂ := by
+      rw [Matrix.det_fin_two]; simp [minorTwo]
+    rwa [hl] at hdet'
+  rw [hdet, det_mul_four_eq_sum_minorTwo]
+  refine dvd_mul_of_dvd_right (Finset.dvd_sum fun k₁ _ => Finset.dvd_sum fun k₂ _ =>
+    dvd_mul_of_dvd_left ?_ _) _
+  fin_cases k₁ <;> fin_cases k₂ <;>
+    simp [minorTwo, Matrix.rectDiagonal, dvd_neg]
+
+private lemma dvd_prod_diag_of_dvd_minorTwo {R : Type*} [CommRing R]
+    {N : Matrix (Fin 2) (Fin 4) R} {U : GL (Fin 2) R} {V : GL (Fin 4) R} {d : Fin 2 → R}
+    (hUV : U.1 * N * V.1 = Matrix.rectDiagonal 2 4 d) {g : R}
+    (hg : ∀ j₁ j₂ : Fin 4, g ∣ minorTwo N j₁ j₂) :
+    g ∣ d 0 * d 1 := by
+  let C : Matrix (Fin 4) (Fin 2) R := V.1.submatrix id (Fin.castAdd 2)
+  have hNC : U.1 * (N * C) = Matrix.diagonal d := by
+    rw [← Matrix.mul_assoc]
+    ext i j
+    have hij := congrArg (fun M : Matrix (Fin 2) (Fin 4) R => M i (Fin.castAdd 2 j)) hUV
+    fin_cases i <;> fin_cases j <;>
+      simpa [C, Matrix.mul_apply, sum_fin_four, Fin.sum_univ_two, Matrix.rectDiagonal] using hij
+  have hdet := congrArg Matrix.det hNC
+  rw [Matrix.det_mul, Matrix.det_diagonal, Fin.prod_univ_two] at hdet
+  have hNC_dvd : g ∣ (N * C).det := by
+    rw [det_mul_four_eq_sum_minorTwo]
+    exact Finset.dvd_sum fun j₁ _ => Finset.dvd_sum fun j₂ _ => dvd_mul_of_dvd_left (hg j₁ j₂) _
+  exact hdet ▸ dvd_mul_of_dvd_right hNC_dvd _
 
 /-- Smith normal form of the left greatest common divisor $(A, B)_l$ for nonsingular $2 \times 2$
-matrices $A, B$ over a commutative PID with normalized GCDs. -/
-theorem fact1_part1 {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
+matrices $A, B$ over a commutative elementary divisor domain with normalized GCDs. -/
+theorem fact1_part1 {R : Type*} [CommRing R] [IsDomain R] [NormalizedGCDMonoid R]
+    (hEDR : IsElementaryDivisorRing R) {A B : Matrix (Fin 2) (Fin 2) R}
+    {P_A Q_A P_B Q_B : GL (Fin 2) R} {α₁ α₂ β₁ β₂ : R}
+    (hA : IsSmithTransform A P_A Q_A α₁ α₂) (hB : IsSmithTransform B P_B Q_B β₁ β₂)
+    (hAdet : A.det ≠ 0) (hBdet : B.det ≠ 0) :
+    let τ : Matrix (Fin 2) (Fin 2) R := (P_B * P_A⁻¹ : GL (Fin 2) R)
+    let ω₁ := GCDMonoid.gcd α₁ β₁
+    let ω₂ := GCDMonoid.gcd α₂ (GCDMonoid.gcd β₂ (GCDMonoid.lcm α₁ β₁ * τ 1 0))
+    ∀ D : Matrix (Fin 2) (Fin 2) R, IsLeftGCD A B D → IsSmithNormalForm D ![ω₁, ω₂] := by
+  intro τ ω₁ ω₂ D hD_gcd
+  let _ : IsBezout R := isBezout_of_isElementaryDivisorRing hEDR
+  obtain ⟨hα₁_ne, _⟩ := hA.ne_zero_of_det_ne_zero hAdet
+  obtain ⟨hβ₁_ne, _⟩ := hB.ne_zero_of_det_ne_zero hBdet
+  have hω₁_ne : ω₁ ≠ 0 := fun h0 => hα₁_ne (zero_dvd_iff.mp (h0 ▸ GCDMonoid.gcd_dvd_left α₁ β₁))
+  have hω_chain : ω₁ ∣ ω₂ := dvd_gcd
+    ((GCDMonoid.gcd_dvd_left α₁ β₁).trans (isSmithTransform_iff.mp hA).2.1)
+    (dvd_gcd ((GCDMonoid.gcd_dvd_right α₁ β₁).trans (isSmithTransform_iff.mp hB).2.1)
+      (dvd_mul_of_dvd_left ((GCDMonoid.gcd_dvd_left α₁ β₁).trans (dvd_lcm_left α₁ β₁)) _))
+  let M : Matrix (Fin 2) (Fin 4) R := concatColsTwo A B
+  obtain ⟨d₀, hd_sf⟩ := ((isElementaryDivisorRing_def R).mp hEDR).2 2 4 M
+  obtain ⟨U, V, hUV₀, hchain⟩ := (isSmithForm_def M d₀).mp hd_sf
+  let d : Fin 2 → R := fun i => d₀ ⟨i.1, by omega⟩
+  have hUV : U.1 * M * V.1 = Matrix.rectDiagonal 2 4 d := by
+    rw [hUV₀]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.rectDiagonal, d]
+  have hd01 : d 0 ∣ d 1 := hchain ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide)
+  let D₀ : Matrix (Fin 2) (Fin 2) R := U⁻¹.1 * Matrix.diagonal d
+  have hM_eq : M = U⁻¹.1 * Matrix.rectDiagonal 2 4 d * V⁻¹.1 := by
+    calc M = (U⁻¹.1 * U.1) * M * (V.1 * V⁻¹.1) := by
+          rw [gl_inv_mul_val U, gl_mul_inv_val V, Matrix.one_mul, Matrix.mul_one]
+      _ = U⁻¹.1 * (U.1 * M * V.1) * V⁻¹.1 := by simp only [Matrix.mul_assoc]
+      _ = U⁻¹.1 * Matrix.rectDiagonal 2 4 d * V⁻¹.1 := by rw [hUV]
+  have hD₀_A : IsLeftDivisor D₀ A := by
+    rw [isLeftDivisor_def]
+    refine ⟨V⁻¹.1.submatrix (Fin.castAdd 2) (Fin.castAdd 2), ?_⟩
+    ext i j
+    have hij := congrArg (fun X : Matrix (Fin 2) (Fin 4) R => X i (Fin.castAdd 2 j)) hM_eq
+    rw [Matrix.mul_assoc] at hij
+    fin_cases i <;> fin_cases j <;>
+      simpa [D₀, M, concatColsTwo, Matrix.mul_apply, sum_fin_four,
+        Fin.sum_univ_two, Matrix.rectDiagonal, add_assoc, mul_assoc] using hij
+  have hD₀_B : IsLeftDivisor D₀ B := by
+    rw [isLeftDivisor_def]
+    refine ⟨V⁻¹.1.submatrix (Fin.castAdd 2) (Fin.natAdd 2), ?_⟩
+    ext i j
+    have hij := congrArg (fun X : Matrix (Fin 2) (Fin 4) R => X i (Fin.natAdd 2 j)) hM_eq
+    rw [Matrix.mul_assoc] at hij
+    fin_cases i <;> fin_cases j <;>
+      simpa [D₀, M, concatColsTwo, Matrix.mul_apply, sum_fin_four,
+        Fin.sum_univ_two, Matrix.rectDiagonal, add_assoc, mul_assoc] using hij
+  have hD₀_eq :
+      D₀ = A * V.1.submatrix (Fin.castAdd 2) (Fin.castAdd 2) +
+        B * V.1.submatrix (Fin.natAdd 2) (Fin.castAdd 2) := by
+    have hdiag_eq : Matrix.diagonal d = U.1 * (A * V.1.submatrix (Fin.castAdd 2) (Fin.castAdd 2) +
+        B * V.1.submatrix (Fin.natAdd 2) (Fin.castAdd 2)) := by
+      ext i j
+      have hij := congrArg (fun X : Matrix (Fin 2) (Fin 4) R => X i (Fin.castAdd 2 j)) hUV
+      rw [Matrix.mul_assoc] at hij
+      fin_cases i <;> fin_cases j <;>
+        simpa [M, concatColsTwo, Matrix.mul_apply, sum_fin_four,
+          Fin.sum_univ_two, Matrix.rectDiagonal, add_assoc] using hij.symm
+    calc D₀ = U⁻¹.1 * Matrix.diagonal d := rfl
+      _ = U⁻¹.1 * (U.1 * (A * V.1.submatrix (Fin.castAdd 2) (Fin.castAdd 2) +
+            B * V.1.submatrix (Fin.natAdd 2) (Fin.castAdd 2))) := by rw [hdiag_eq]
+      _ = (U⁻¹.1 * U.1) * (A * V.1.submatrix (Fin.castAdd 2) (Fin.castAdd 2) +
+            B * V.1.submatrix (Fin.natAdd 2) (Fin.castAdd 2)) := (Matrix.mul_assoc _ _ _).symm
+      _ = A * V.1.submatrix (Fin.castAdd 2) (Fin.castAdd 2) +
+            B * V.1.submatrix (Fin.natAdd 2) (Fin.castAdd 2) := by
+          rw [gl_inv_mul_val U, Matrix.one_mul]
+  have hD₀_gcd : IsLeftGCD A B D₀ := by
+    rw [isLeftGCD_def, isLeftCommonDivisor_def]
+    refine ⟨⟨hD₀_A, hD₀_B⟩, fun E hE => ?_⟩
+    rw [isLeftCommonDivisor_def, isLeftDivisor_def, isLeftDivisor_def] at hE
+    rcases hE with ⟨⟨A₁, hEA⟩, ⟨B₁, hEB⟩⟩
+    rw [isLeftDivisor_def]
+    refine ⟨A₁ * V.1.submatrix (Fin.castAdd 2) (Fin.castAdd 2) +
+        B₁ * V.1.submatrix (Fin.natAdd 2) (Fin.castAdd 2), ?_⟩
+    rw [hD₀_eq, hEA, hEB, mul_add, Matrix.mul_assoc, Matrix.mul_assoc]
+  let τGL : GL (Fin 2) R := P_B * P_A⁻¹
+  let τInv : Matrix (Fin 2) (Fin 2) R := (τGL⁻¹ : GL (Fin 2) R).1
+  let N : Matrix (Fin 2) (Fin 4) R :=
+    concatColsTwo (Matrix.diagonal ![α₁, α₂]) (τInv * Matrix.diagonal ![β₁, β₂])
+  have hPMQ : P_A.1 * M * (blockDiagTwoGL Q_A Q_B).1 = N := by
+    have hA_tr := (isSmithTransform_iff.mp hA).1
+    have hτ_inv : P_A.1 * P_B⁻¹.1 = τInv := by
+      have hgl : P_A * P_B⁻¹ = τGL⁻¹ := by simp [τGL, mul_inv_rev]
+      rw [← Matrix.GeneralLinearGroup.coe_mul]
+      exact congrArg (fun G : GL (Fin 2) R => (G : Matrix (Fin 2) (Fin 2) R)) hgl
+    have hB_tr : P_A.1 * B * Q_B.1 = τInv * Matrix.diagonal ![β₁, β₂] := by
+      calc P_A.1 * B * Q_B.1
+          = (P_A.1 * (P_B⁻¹.1 * P_B.1)) * B * Q_B.1 := by rw [gl_inv_mul_val P_B, Matrix.mul_one]
+        _ = (P_A.1 * P_B⁻¹.1) * (P_B.1 * B * Q_B.1) := by simp only [Matrix.mul_assoc]
+        _ = τInv * Matrix.diagonal ![β₁, β₂] := by
+            rw [(isSmithTransform_iff.mp hB).1, hτ_inv]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp only [N, M, concatColsTwo, blockDiagTwoGL, Matrix.mul_apply, sum_fin_four,
+        Fin.sum_univ_two, Matrix.of_apply]
+    · simpa [Matrix.mul_apply, Fin.sum_univ_two] using
+        congrArg (fun X : Matrix (Fin 2) (Fin 2) R => X 0 0) hA_tr
+    · simpa [Matrix.mul_apply, Fin.sum_univ_two] using
+        congrArg (fun X : Matrix (Fin 2) (Fin 2) R => X 0 1) hA_tr
+    · simpa [Matrix.mul_apply, Fin.sum_univ_two] using
+        congrArg (fun X : Matrix (Fin 2) (Fin 2) R => X 0 0) hB_tr
+    · simpa [Matrix.mul_apply, Fin.sum_univ_two] using
+        congrArg (fun X : Matrix (Fin 2) (Fin 2) R => X 0 1) hB_tr
+    · simpa [Matrix.mul_apply, Fin.sum_univ_two] using
+        congrArg (fun X : Matrix (Fin 2) (Fin 2) R => X 1 0) hA_tr
+    · simpa [Matrix.mul_apply, Fin.sum_univ_two] using
+        congrArg (fun X : Matrix (Fin 2) (Fin 2) R => X 1 1) hA_tr
+    · simpa [Matrix.mul_apply, Fin.sum_univ_two] using
+        congrArg (fun X : Matrix (Fin 2) (Fin 2) R => X 1 0) hB_tr
+    · simpa [Matrix.mul_apply, Fin.sum_univ_two] using
+        congrArg (fun X : Matrix (Fin 2) (Fin 2) R => X 1 1) hB_tr
+  let U' : GL (Fin 2) R := U * P_A⁻¹
+  let V' : GL (Fin 4) R := (blockDiagTwoGL Q_A Q_B)⁻¹ * V
+  have hUV' : U'.1 * N * V'.1 = Matrix.rectDiagonal 2 4 d := by
+    calc U'.1 * N * V'.1
+        = U.1 * ((P_A⁻¹.1 * P_A.1) * M *
+            ((blockDiagTwoGL Q_A Q_B).1 * (blockDiagTwoGL Q_A Q_B)⁻¹.1)) * V.1 := by
+          simp only [U', V', Matrix.GeneralLinearGroup.coe_mul, ← hPMQ, Matrix.mul_assoc]
+      _ = U.1 * M * V.1 := by
+          rw [gl_inv_mul_val P_A, Matrix.one_mul,
+            gl_mul_inv_val (blockDiagTwoGL Q_A Q_B), Matrix.mul_one]
+      _ = Matrix.rectDiagonal 2 4 d := hUV
+  have hN_eq : N = U'⁻¹.1 * Matrix.rectDiagonal 2 4 d * V'⁻¹.1 := by
+    calc N = (U'⁻¹.1 * U'.1) * N * (V'.1 * V'⁻¹.1) := by
+          rw [gl_inv_mul_val U', gl_mul_inv_val V', Matrix.one_mul, Matrix.mul_one]
+      _ = U'⁻¹.1 * (U'.1 * N * V'.1) * V'⁻¹.1 := by simp only [Matrix.mul_assoc]
+      _ = U'⁻¹.1 * Matrix.rectDiagonal 2 4 d * V'⁻¹.1 := by rw [hUV']
+  have hd0_dvd_N : ∀ i j, d 0 ∣ N i j := by
+    intro i j
+    rw [hN_eq, Matrix.mul_apply]
+    refine Finset.dvd_sum fun k _ => dvd_mul_of_dvd_left ?_ _
+    rw [Matrix.mul_apply]
+    refine Finset.dvd_sum fun l _ => dvd_mul_of_dvd_right ?_ _
+    fin_cases k <;> fin_cases l <;> simp [Matrix.rectDiagonal, hd01]
+  have hd0_dvd_α₁ : d 0 ∣ α₁ := by simpa [N, concatColsTwo] using hd0_dvd_N 0 0
+  have hd0_dvd_β₁ : d 0 ∣ β₁ := by
+    have h02 : d 0 ∣ τInv 0 0 * β₁ := by simpa [N, concatColsTwo] using hd0_dvd_N 0 2
+    have h12 : d 0 ∣ τInv 1 0 * β₁ := by simpa [N, concatColsTwo] using hd0_dvd_N 1 2
+    have h00 : τGL.1 0 0 * τInv 0 0 + τGL.1 0 1 * τInv 1 0 = 1 := by
+      have h := congrArg (fun X : Matrix (Fin 2) (Fin 2) R => X 0 0) (gl_mul_inv_val τGL)
+      simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq] at h
+      exact h
+    calc d 0 ∣ τGL.1 0 0 * (τInv 0 0 * β₁) + τGL.1 0 1 * (τInv 1 0 * β₁) :=
+          dvd_add (dvd_mul_of_dvd_right h02 _) (dvd_mul_of_dvd_right h12 _)
+      _ = (τGL.1 0 0 * τInv 0 0 + τGL.1 0 1 * τInv 1 0) * β₁ := by ring
+      _ = β₁ := by rw [h00, one_mul]
+  have hω₁_dvd_d0 : ω₁ ∣ d 0 := by
+    have hω₁_N : ∀ i j, ω₁ ∣ N i j := by
+      have hα₁_α₂ : α₁ ∣ α₂ := (isSmithTransform_iff.mp hA).2.1
+      have hβ₁_β₂ : β₁ ∣ β₂ := (isSmithTransform_iff.mp hB).2.1
+      intro i j
+      fin_cases i <;> fin_cases j <;> dsimp only
+      · change ω₁ ∣ N 0 0
+        rw [show N 0 0 = α₁ by simp [N, concatColsTwo]]; exact GCDMonoid.gcd_dvd_left α₁ β₁
+      · change ω₁ ∣ N 0 1
+        rw [show N 0 1 = 0 by simp [N, concatColsTwo]]; exact dvd_zero ω₁
+      · change ω₁ ∣ N 0 2
+        rw [show N 0 2 = τInv 0 0 * β₁ by
+          simp [N, concatColsTwo, Matrix.mul_apply, Fin.sum_univ_two]]
+        exact dvd_mul_of_dvd_right (GCDMonoid.gcd_dvd_right α₁ β₁) _
+      · change ω₁ ∣ N 0 3
+        rw [show N 0 3 = τInv 0 1 * β₂ by
+          simp [N, concatColsTwo, Matrix.mul_apply, Fin.sum_univ_two]]
+        exact dvd_mul_of_dvd_right ((GCDMonoid.gcd_dvd_right α₁ β₁).trans hβ₁_β₂) _
+      · change ω₁ ∣ N 1 0
+        rw [show N 1 0 = 0 by simp [N, concatColsTwo]]; exact dvd_zero ω₁
+      · change ω₁ ∣ N 1 1
+        rw [show N 1 1 = α₂ by simp [N, concatColsTwo]]
+        exact (GCDMonoid.gcd_dvd_left α₁ β₁).trans hα₁_α₂
+      · change ω₁ ∣ N 1 2
+        rw [show N 1 2 = τInv 1 0 * β₁ by
+          simp [N, concatColsTwo, Matrix.mul_apply, Fin.sum_univ_two]]
+        exact dvd_mul_of_dvd_right (GCDMonoid.gcd_dvd_right α₁ β₁) _
+      · change ω₁ ∣ N 1 3
+        rw [show N 1 3 = τInv 1 1 * β₂ by
+          simp [N, concatColsTwo, Matrix.mul_apply, Fin.sum_univ_two]]
+        exact dvd_mul_of_dvd_right ((GCDMonoid.gcd_dvd_right α₁ β₁).trans hβ₁_β₂) _
+    have hd0_eq := congrArg (fun X : Matrix (Fin 2) (Fin 4) R => X 0 0) hUV'
+    rw [Matrix.rectDiagonal_apply_same 2 4 d 0 0 rfl (by decide)] at hd0_eq
+    change (U'.1 * N * V'.1) 0 0 = d 0 at hd0_eq
+    rw [← hd0_eq, Matrix.mul_apply]
+    refine Finset.dvd_sum fun k _ => dvd_mul_of_dvd_left ?_ _
+    rw [Matrix.mul_apply]
+    exact Finset.dvd_sum fun l _ => dvd_mul_of_dvd_right (hω₁_N l k) _
+  have hass_d0 : Associated (d 0) ω₁ :=
+    associated_of_dvd_dvd (dvd_gcd hd0_dvd_α₁ hd0_dvd_β₁) hω₁_dvd_d0
+  have hτ_u21 : Associated (τInv 1 0) (τ 1 0) := by
+    have hinv : τInv = (↑(Matrix.GeneralLinearGroup.det τGL)⁻¹ : R) • τGL.1.adjugate :=
+      gl_fin_two_inv_eq_adjugate τGL
+    have h10 : τInv 1 0 = -(↑(Matrix.GeneralLinearGroup.det τGL)⁻¹ : R) * τ 1 0 := by
+      rw [hinv, Matrix.smul_apply, smul_eq_mul, Matrix.adjugate_fin_two]
+      simp [τ, τGL, neg_mul]
+    refine ⟨-(Matrix.GeneralLinearGroup.det τGL), ?_⟩
+    rw [h10]
+    calc (-(↑(Matrix.GeneralLinearGroup.det τGL)⁻¹ : R) * τ 1 0) *
+          ((-(Matrix.GeneralLinearGroup.det τGL) : Rˣ) : R)
+        = ((↑(Matrix.GeneralLinearGroup.det τGL)⁻¹ : R) *
+            (Matrix.GeneralLinearGroup.det τGL : R)) * τ 1 0 := by simp; ring
+      _ = τ 1 0 := by rw [Units.inv_mul, one_mul]
+  have hlcm_assoc : Associated (ω₁ * GCDMonoid.lcm α₁ β₁) (α₁ * β₁) :=
+    GCDMonoid.gcd_mul_lcm α₁ β₁
+  have hω_dvd_minor : ∀ j₁ j₂ : Fin 4, ω₁ * ω₂ ∣ minorTwo N j₁ j₂ := by
+    have hα₁_α₂ : α₁ ∣ α₂ := (isSmithTransform_iff.mp hA).2.1
+    have hβ₁_β₂ : β₁ ∣ β₂ := (isSmithTransform_iff.mp hB).2.1
+    have hω₁_α₁ : ω₁ ∣ α₁ := GCDMonoid.gcd_dvd_left α₁ β₁
+    have hω₁_β₁ : ω₁ ∣ β₁ := GCDMonoid.gcd_dvd_right α₁ β₁
+    have hω₂_α₂ : ω₂ ∣ α₂ := GCDMonoid.gcd_dvd_left α₂ _
+    have hω₂_β₂ : ω₂ ∣ β₂ := (GCDMonoid.gcd_dvd_right α₂ _).trans (GCDMonoid.gcd_dvd_left β₂ _)
+    have hω₂_lcm : ω₂ ∣ GCDMonoid.lcm α₁ β₁ * τ 1 0 :=
+      (GCDMonoid.gcd_dvd_right α₂ _).trans (GCDMonoid.gcd_dvd_right β₂ _)
+    have hN00 : N 0 0 = α₁ := by simp [N, concatColsTwo]
+    have hN01 : N 0 1 = 0 := by simp [N, concatColsTwo]
+    have hN10 : N 1 0 = 0 := by simp [N, concatColsTwo]
+    have hN11 : N 1 1 = α₂ := by simp [N, concatColsTwo]
+    have hN02 : N 0 2 = τInv 0 0 * β₁ := by
+      simp [N, concatColsTwo, Matrix.mul_apply, Fin.sum_univ_two]
+    have hN03 : N 0 3 = τInv 0 1 * β₂ := by
+      simp [N, concatColsTwo, Matrix.mul_apply, Fin.sum_univ_two]
+    have hN12 : N 1 2 = τInv 1 0 * β₁ := by
+      simp [N, concatColsTwo, Matrix.mul_apply, Fin.sum_univ_two]
+    have hN13 : N 1 3 = τInv 1 1 * β₂ := by
+      simp [N, concatColsTwo, Matrix.mul_apply, Fin.sum_univ_two]
+    have hlcm_dvd : ω₁ * ω₂ ∣ α₁ * β₁ * τInv 1 0 := by
+      have h1 : ω₁ * ω₂ ∣ (ω₁ * GCDMonoid.lcm α₁ β₁) * τ 1 0 := by
+        simpa [mul_assoc] using mul_dvd_mul_left ω₁ hω₂_lcm
+      exact h1.trans (mul_dvd_mul hlcm_assoc.dvd hτ_u21.symm.dvd)
+    have hfin0 : (⟨0, by decide⟩ : Fin 4) = 0 := rfl
+    have hfin1 : (⟨1, by decide⟩ : Fin 4) = 1 := rfl
+    have hfin2 : (⟨2, by decide⟩ : Fin 4) = 2 := rfl
+    have hfin3 : (⟨3, by decide⟩ : Fin 4) = 3 := rfl
+    intro j₁ j₂
+    fin_cases j₁ <;> fin_cases j₂ <;> dsimp only
+    · simp [minorTwo]
+    · rw [hfin0, hfin1, minorTwo, hN00, hN01, hN10, hN11, mul_zero, sub_zero]
+      exact mul_dvd_mul hω₁_α₁ hω₂_α₂
+    · rw [hfin0, hfin2, minorTwo, hN00, hN10, hN02, hN12, mul_zero, sub_zero]
+      exact hlcm_dvd.trans ⟨1, by ring⟩
+    · rw [hfin0, hfin3, minorTwo, hN00, hN10, hN03, hN13, mul_zero, sub_zero]
+      exact (mul_dvd_mul hω₁_α₁ hω₂_β₂).trans ⟨τInv 1 1, by ring⟩
+    · rw [hfin1, hfin0, minorTwo, hN00, hN01, hN10, hN11, zero_mul, zero_sub]
+      exact dvd_neg.mpr (mul_dvd_mul hω₁_α₁ hω₂_α₂)
+    · simp [minorTwo]
+    · rw [hfin1, hfin2, minorTwo, hN01, hN11, hN02, hN12, zero_mul, zero_sub]
+      exact dvd_neg.mpr ((mul_dvd_mul hω₁_β₁ hω₂_α₂).trans ⟨τInv 0 0, by ring⟩)
+    · rw [hfin1, hfin3, minorTwo, hN01, hN11, hN03, hN13, zero_mul, zero_sub]
+      exact dvd_neg.mpr ((mul_dvd_mul (hω₁_β₁.trans hβ₁_β₂) hω₂_α₂).trans ⟨τInv 0 1, by ring⟩)
+    · rw [hfin2, hfin0, minorTwo, hN00, hN10, hN02, hN12, mul_zero, zero_sub]
+      exact dvd_neg.mpr (hlcm_dvd.trans ⟨1, by ring⟩)
+    · rw [hfin2, hfin1, minorTwo, hN01, hN11, hN02, hN12, zero_mul, sub_zero]
+      exact (mul_dvd_mul hω₁_β₁ hω₂_α₂).trans ⟨τInv 0 0, by ring⟩
+    · simp [minorTwo]
+    · rw [hfin2, hfin3, minorTwo, hN02, hN12, hN03, hN13]
+      exact (mul_dvd_mul hω₁_β₁ hω₂_β₂).trans
+        ⟨τInv 0 0 * τInv 1 1 - τInv 0 1 * τInv 1 0, by ring⟩
+    · rw [hfin3, hfin0, minorTwo, hN00, hN10, hN03, hN13, mul_zero, zero_sub]
+      exact dvd_neg.mpr ((mul_dvd_mul hω₁_α₁ hω₂_β₂).trans ⟨τInv 1 1, by ring⟩)
+    · rw [hfin3, hfin1, minorTwo, hN01, hN11, hN03, hN13, zero_mul, sub_zero]
+      exact (mul_dvd_mul (hω₁_β₁.trans hβ₁_β₂) hω₂_α₂).trans ⟨τInv 0 1, by ring⟩
+    · rw [hfin3, hfin2, minorTwo, hN02, hN12, hN03, hN13]
+      rw [show (τInv 0 1 * β₂) * (τInv 1 0 * β₁) - (τInv 0 0 * β₁) * (τInv 1 1 * β₂) =
+        -((β₁ * β₂) * (τInv 0 0 * τInv 1 1 - τInv 0 1 * τInv 1 0)) by ring]
+      exact dvd_neg.mpr ((mul_dvd_mul hω₁_β₁ hω₂_β₂).trans
+        ⟨τInv 0 0 * τInv 1 1 - τInv 0 1 * τInv 1 0, by ring⟩)
+    · simp [minorTwo]
+  have hω_dvd_d : ω₁ * ω₂ ∣ d 0 * d 1 := dvd_prod_diag_of_dvd_minorTwo hUV' hω_dvd_minor
+  have hd_dvd_minor : ∀ j₁ j₂ : Fin 4, d 0 * d 1 ∣ minorTwo N j₁ j₂ :=
+    dvd_minorTwo_of_eq_mul_rectDiag hN_eq
+  obtain ⟨u₀, hu₀⟩ := hass_d0.symm
+  let d₁' : R := (u₀ : R) * d 1
+  have hd01_eq : d 0 * d 1 = ω₁ * d₁' := by
+    calc d 0 * d 1 = (ω₁ * (u₀ : R)) * d 1 := by rw [hu₀]
+      _ = ω₁ * d₁' := by ring
+  have hd₁'_dvd_ω₂ : d₁' ∣ ω₂ := by
+    obtain ⟨α₁', hα₁'⟩ := GCDMonoid.gcd_dvd_left α₁ β₁
+    obtain ⟨β₁', hβ₁'⟩ := GCDMonoid.gcd_dvd_right α₁ β₁
+    have hcop_αβ : IsCoprime α₁' β₁' :=
+      isCoprime_div_gcd (x := α₁) (y := β₁) rfl hω₁_ne hα₁' hβ₁'
+    have hα₁_α₂ : α₁ ∣ α₂ := (isSmithTransform_iff.mp hA).2.1
+    have hβ₁_β₂ : β₁ ∣ β₂ := (isSmithTransform_iff.mp hB).2.1
+    have cancel_ω₁ : ∀ {x y : R}, ω₁ * x ∣ ω₁ * y → x ∣ y := by
+      rintro x y ⟨k, hk⟩
+      exact ⟨k, mul_left_cancel₀ hω₁_ne (by linear_combination hk)⟩
+    have hN00 : N 0 0 = α₁ := by simp [N, concatColsTwo]
+    have hN01 : N 0 1 = 0 := by simp [N, concatColsTwo]
+    have hN10 : N 1 0 = 0 := by simp [N, concatColsTwo]
+    have hN11 : N 1 1 = α₂ := by simp [N, concatColsTwo]
+    have hN02 : N 0 2 = τInv 0 0 * β₁ := by
+      simp [N, concatColsTwo, Matrix.mul_apply, Fin.sum_univ_two]
+    have hN03 : N 0 3 = τInv 0 1 * β₂ := by
+      simp [N, concatColsTwo, Matrix.mul_apply, Fin.sum_univ_two]
+    have hN12 : N 1 2 = τInv 1 0 * β₁ := by
+      simp [N, concatColsTwo, Matrix.mul_apply, Fin.sum_univ_two]
+    have hN13 : N 1 3 = τInv 1 1 * β₂ := by
+      simp [N, concatColsTwo, Matrix.mul_apply, Fin.sum_univ_two]
+    have hm12 : d₁' ∣ α₁' * α₂ := cancel_ω₁ (by
+      have h := hd_dvd_minor 0 1
+      rw [hd01_eq, minorTwo, hN00, hN01, hN10, hN11, mul_zero, sub_zero] at h
+      rw [hα₁', show (GCDMonoid.gcd α₁ β₁ * α₁') * α₂ = ω₁ * (α₁' * α₂) by ring] at h
+      exact h)
+    have hm34 : d₁' ∣ β₁' * β₂ := cancel_ω₁ (by
+      have h := hd_dvd_minor 2 3
+      rw [hd01_eq] at h
+      have hdetU : IsUnit (τInv 0 0 * τInv 1 1 - τInv 0 1 * τInv 1 0) := by
+        rw [← Matrix.det_fin_two]; exact Matrix.isUnits_det_units τGL⁻¹
+      have hsimp : minorTwo N 2 3 =
+          (τInv 0 0 * τInv 1 1 - τInv 0 1 * τInv 1 0) * (ω₁ * (β₁' * β₂)) := by
+        rw [minorTwo, hN02, hN03, hN12, hN13]
+        calc (τInv 0 0 * β₁) * (τInv 1 1 * β₂) - (τInv 0 1 * β₂) * (τInv 1 0 * β₁)
+            = (τInv 0 0 * τInv 1 1 - τInv 0 1 * τInv 1 0) * (β₁ * β₂) := by ring
+          _ = (τInv 0 0 * τInv 1 1 - τInv 0 1 * τInv 1 0) * (ω₁ * (β₁' * β₂)) := by
+              rw [hβ₁']; ring
+      rw [hsimp] at h
+      exact hdetU.dvd_mul_left.mp h)
+    have hm13 : d₁' ∣ GCDMonoid.lcm α₁ β₁ * τ 1 0 := cancel_ω₁ (by
+      have h := hd_dvd_minor 0 2
+      rw [hd01_eq] at h
+      have hsimp : minorTwo N 0 2 = α₁ * β₁ * τInv 1 0 := by
+        rw [minorTwo, hN00, hN10, hN02, hN12]; ring
+      rw [hsimp] at h
+      calc ω₁ * d₁' ∣ (α₁ * β₁) * τInv 1 0 := h
+        _ ∣ (ω₁ * GCDMonoid.lcm α₁ β₁) * τInv 1 0 :=
+            mul_dvd_mul_right hlcm_assoc.symm.dvd (τInv 1 0)
+        _ = ω₁ * (GCDMonoid.lcm α₁ β₁ * τInv 1 0) := mul_assoc _ _ _
+        _ ∣ ω₁ * (GCDMonoid.lcm α₁ β₁ * τ 1 0) :=
+            mul_dvd_mul_left ω₁ (mul_dvd_mul_left (GCDMonoid.lcm α₁ β₁) hτ_u21.dvd))
+    have hm14 : d₁' ∣ α₁' * β₂ * τInv 1 1 := cancel_ω₁ (by
+      have h := hd_dvd_minor 0 3
+      rw [hd01_eq] at h
+      have hsimp : minorTwo N 0 3 = ω₁ * (α₁' * β₂ * τInv 1 1) := by
+        rw [minorTwo, hN00, hN10, hN03, hN13, hα₁']; ring
+      rwa [hsimp] at h)
+    have hm23 : d₁' ∣ α₂ * β₁' * τInv 0 0 := cancel_ω₁ (by
+      have h := hd_dvd_minor 1 2
+      rw [hd01_eq] at h
+      have hsimp : minorTwo N 1 2 = -(ω₁ * (α₂ * β₁' * τInv 0 0)) := by
+        rw [minorTwo, hN01, hN11, hN02, hN12, hβ₁']; ring
+      rwa [hsimp, dvd_neg] at h)
+    have hm13_alt1 : d₁' ∣ α₂ * β₁' * τInv 1 0 := by
+      have hlcm_dvd : GCDMonoid.lcm α₁ β₁ ∣ α₂ * β₁' := cancel_ω₁ (by
+        rw [hlcm_assoc.dvd_iff_dvd_left, show ω₁ * (α₂ * β₁') = α₂ * (ω₁ * β₁') by ring, ← hβ₁']
+        exact mul_dvd_mul_right hα₁_α₂ β₁)
+      exact (hm13.trans (mul_dvd_mul_left _ hτ_u21.symm.dvd)).trans
+        (mul_dvd_mul_right hlcm_dvd _)
+    have hm13_alt2 : d₁' ∣ α₁' * β₂ * τInv 1 0 := by
+      have hlcm_dvd : GCDMonoid.lcm α₁ β₁ ∣ α₁' * β₂ := cancel_ω₁ (by
+        rw [hlcm_assoc.dvd_iff_dvd_left, show ω₁ * (α₁' * β₂) = (ω₁ * α₁') * β₂ by ring, ← hα₁']
+        exact mul_dvd_mul_left α₁ hβ₁_β₂)
+      exact (hm13.trans (mul_dvd_mul_left _ hτ_u21.symm.dvd)).trans
+        (mul_dvd_mul_right hlcm_dvd _)
+    have hcop_col : IsCoprime (τInv 0 0) (τInv 1 0) := by
+      have h := congrArg (fun X : Matrix (Fin 2) (Fin 2) R => X 0 0) (gl_mul_inv_val τGL)
+      simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq] at h
+      exact ⟨τGL.1 0 0, τGL.1 0 1, by linear_combination h⟩
+    have hcop_row : IsCoprime (τInv 1 0) (τInv 1 1) := by
+      have h := congrArg (fun X : Matrix (Fin 2) (Fin 2) R => X 1 1) (gl_inv_mul_val τGL)
+      simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq] at h
+      exact ⟨τGL.1 0 1, τGL.1 1 1, by linear_combination h⟩
+    have hd₁'_α₂β₁' : d₁' ∣ α₂ * β₁' := by
+      obtain ⟨r, s, hrs⟩ := hcop_col
+      have heq : α₂ * β₁' = (α₂ * β₁' * τInv 0 0) * r + (α₂ * β₁' * τInv 1 0) * s := by
+        calc α₂ * β₁' = (α₂ * β₁') * (r * τInv 0 0 + s * τInv 1 0) := by rw [hrs, mul_one]
+          _ = (α₂ * β₁' * τInv 0 0) * r + (α₂ * β₁' * τInv 1 0) * s := by ring
+      rw [heq]
+      exact dvd_add (dvd_mul_of_dvd_left hm23 r) (dvd_mul_of_dvd_left hm13_alt1 s)
+    have hd₁'_α₂ : d₁' ∣ α₂ := by
+      obtain ⟨r, s, hrs⟩ := hcop_αβ
+      have heq : α₂ = (α₁' * α₂) * r + (α₂ * β₁') * s := by
+        calc α₂ = α₂ * (r * α₁' + s * β₁') := by rw [hrs, mul_one]
+          _ = (α₁' * α₂) * r + (α₂ * β₁') * s := by ring
+      rw [heq]
+      exact dvd_add (dvd_mul_of_dvd_left hm12 r) (dvd_mul_of_dvd_left hd₁'_α₂β₁' s)
+    have hd₁'_α₁'β₂ : d₁' ∣ α₁' * β₂ := by
+      obtain ⟨r, s, hrs⟩ := hcop_row
+      have heq : α₁' * β₂ = (α₁' * β₂ * τInv 1 0) * r + (α₁' * β₂ * τInv 1 1) * s := by
+        calc α₁' * β₂ = (α₁' * β₂) * (r * τInv 1 0 + s * τInv 1 1) := by rw [hrs, mul_one]
+          _ = (α₁' * β₂ * τInv 1 0) * r + (α₁' * β₂ * τInv 1 1) * s := by ring
+      rw [heq]
+      exact dvd_add (dvd_mul_of_dvd_left hm13_alt2 r) (dvd_mul_of_dvd_left hm14 s)
+    have hd₁'_β₂ : d₁' ∣ β₂ := by
+      obtain ⟨r, s, hrs⟩ := hcop_αβ
+      have heq : β₂ = (α₁' * β₂) * r + (β₁' * β₂) * s := by
+        calc β₂ = β₂ * (r * α₁' + s * β₁') := by rw [hrs, mul_one]
+          _ = (α₁' * β₂) * r + (β₁' * β₂) * s := by ring
+      rw [heq]
+      exact dvd_add (dvd_mul_of_dvd_left hd₁'_α₁'β₂ r) (dvd_mul_of_dvd_left hm34 s)
+    exact dvd_gcd hd₁'_α₂ (dvd_gcd hd₁'_β₂ hm13)
+  have hω₂_dvd_d₁' : ω₂ ∣ d₁' := by
+    rw [hd01_eq] at hω_dvd_d
+    obtain ⟨k, hk⟩ := hω_dvd_d
+    exact ⟨k, mul_left_cancel₀ hω₁_ne (by linear_combination hk)⟩
+  have hd1_d1' : Associated (d 1) d₁' := ⟨u₀, by simp [d₁', mul_comm]⟩
+  have hass_d1 : Associated (d 1) ω₂ :=
+    hd1_d1'.trans (associated_of_dvd_dvd hd₁'_dvd_ω₂ hω₂_dvd_d₁')
+  obtain ⟨v₀, hv₀⟩ := hass_d0.symm
+  obtain ⟨v₁, hv₁⟩ := hass_d1.symm
+  let Vdiag : GL (Fin 2) R :=
+    ⟨Matrix.diagonal ![(v₀ : R), (v₁ : R)], Matrix.diagonal ![(↑v₀⁻¹ : R), (↑v₁⁻¹ : R)],
+      by rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+         congr 1; ext i; fin_cases i <;> simp,
+      by rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+         congr 1; ext i; fin_cases i <;> simp⟩
+  have hD₀_st : IsSmithTransform D₀ U Vdiag⁻¹ ω₁ ω₂ := by
+    rw [isSmithTransform_def]
+    refine ⟨?_, hω_chain, gcd_mem_nonAssocSet _ _, gcd_mem_nonAssocSet _ _⟩
+    simp only [D₀, inv_inv, Vdiag, Matrix.mul_assoc]
+    congr 1
+    rw [Matrix.diagonal_mul_diagonal]
+    ext i j
+    by_cases hij : i = j
+    · subst hij; fin_cases i <;> simp [hv₀, hv₁]
+    · simp [Matrix.diagonal_apply_ne _ hij]
+  obtain ⟨W₀, hW⟩ := (isStrongRightAssociate_def D D₀).mp
+    (matrix_isStrongRightAssociate_of_isLeftGCD (Or.inl hAdet) hD_gcd hD₀_gcd)
+  let W : GL (Fin 2) R :=
+    ⟨W₀.1, (W₀⁻¹ : (Matrix (Fin 2) (Fin 2) R)ˣ).1, Units.mul_inv W₀, Units.inv_mul W₀⟩
+  have hD_st : IsSmithTransform D U (W⁻¹ * Vdiag⁻¹) ω₁ ω₂ := by
+    rw [isSmithTransform_def]
+    refine ⟨?_, hω_chain, gcd_mem_nonAssocSet _ _, gcd_mem_nonAssocSet _ _⟩
+    calc D = D₀ * (W : Matrix (Fin 2) (Fin 2) R) := hW
+      _ = ((↑U⁻¹ : Matrix (Fin 2) (Fin 2) R) * Matrix.diagonal ![ω₁, ω₂] *
+            (↑(Vdiag⁻¹)⁻¹ : Matrix (Fin 2) (Fin 2) R)) * (W : Matrix (Fin 2) (Fin 2) R) := by
+          rw [((isSmithTransform_def D₀ U Vdiag⁻¹ ω₁ ω₂).mp hD₀_st).1]
+      _ = (↑U⁻¹ : Matrix (Fin 2) (Fin 2) R) * Matrix.diagonal ![ω₁, ω₂] *
+            (↑(W⁻¹ * Vdiag⁻¹)⁻¹ : Matrix (Fin 2) (Fin 2) R) := by
+          simp [Matrix.mul_assoc]
+  exact isSmithNormalForm_fin_two_iff.mpr ⟨U, W⁻¹ * Vdiag⁻¹, hD_st⟩
+
+/-- Left coprimality criterion for nonsingular $2 \times 2$ matrices over a commutative elementary
+divisor domain with normalized GCDs. -/
+theorem fact1_part2 {R : Type*} [CommRing R] [IsDomain R] [NormalizedGCDMonoid R]
+    (hEDR : IsElementaryDivisorRing R) {A B : Matrix (Fin 2) (Fin 2) R}
+    {P_A Q_A P_B Q_B : GL (Fin 2) R} {α₁ α₂ β₁ β₂ : R}
+    (hA : IsSmithTransform A P_A Q_A α₁ α₂) (hB : IsSmithTransform B P_B Q_B β₁ β₂)
+    (hAdet : A.det ≠ 0) (hBdet : B.det ≠ 0) :
+    let τ : Matrix (Fin 2) (Fin 2) R := (P_B * P_A⁻¹ : GL (Fin 2) R)
+    IsLeftCoprime A B ↔
+      GCDMonoid.gcd α₂ (GCDMonoid.gcd β₂ (GCDMonoid.lcm α₁ β₁ * τ 1 0)) = 1 := by
+  intro τ
+  let _ : IsBezout R := isBezout_of_isElementaryDivisorRing hEDR
+  obtain ⟨D, _, _, hD_gcd, -⟩ := exists_isLeftGCD_bezout_of_isBezout A B
+  have hsnf := fact1_part1 hEDR hA hB hAdet hBdet D hD_gcd
+  obtain ⟨P_D, Q_D, hD_st⟩ := isSmithNormalForm_fin_two_iff.mp hsnf
+  constructor
+  · intro hcop
+    have hDu : IsUnit D := hD_gcd.isUnit_of_isLeftCoprime hcop
+    have h11 : IsSmithTransform D (hDu.unit)⁻¹ 1 1 1 :=
+      (isSmithTransform_def D (hDu.unit)⁻¹ 1 1 1).mpr
+        ⟨by rw [show (Matrix.diagonal ![(1 : R), 1]) = 1 from by
+          ext i j; fin_cases i <;> fin_cases j <;> simp]; simp,
+          dvd_rfl, one_mem_nonAssocSet R, one_mem_nonAssocSet R⟩
+    exact (hD_st.eq_of_isSmithTransform h11).2
+  · intro hω₂
+    rw [hω₂] at hD_st
+    have hω₁_u : IsUnit (GCDMonoid.gcd α₁ β₁) :=
+      isUnit_of_dvd_one (isSmithTransform_iff.mp hD_st).2.1
+    exact hD_gcd.isLeftCoprime_of_isUnit ((Matrix.isUnit_iff_isUnit_det D).mpr
+      ((hD_st.associated_det).isUnit_iff.mp (by simpa using hω₁_u)))
+
+/-- Combined Smith normal form formula for $(A, B)_l$ and left coprimality criterion for
+nonsingular $2 \times 2$ matrices over a commutative elementary divisor domain with normalized
+GCDs. -/
+theorem fact1 {R : Type*} [CommRing R] [IsDomain R] [NormalizedGCDMonoid R]
+    (hEDR : IsElementaryDivisorRing R) {A B : Matrix (Fin 2) (Fin 2) R}
+    {P_A Q_A P_B Q_B : GL (Fin 2) R} {α₁ α₂ β₁ β₂ : R}
+    (hA : IsSmithTransform A P_A Q_A α₁ α₂) (hB : IsSmithTransform B P_B Q_B β₁ β₂)
+    (hAdet : A.det ≠ 0) (hBdet : B.det ≠ 0) :
+    let τ : Matrix (Fin 2) (Fin 2) R := (P_B * P_A⁻¹ : GL (Fin 2) R)
+    let ω₁ := GCDMonoid.gcd α₁ β₁
+    let ω₂ := GCDMonoid.gcd α₂ (GCDMonoid.gcd β₂ (GCDMonoid.lcm α₁ β₁ * τ 1 0))
+    (∀ D : Matrix (Fin 2) (Fin 2) R, IsLeftGCD A B D → IsSmithNormalForm D ![ω₁, ω₂]) ∧
+      (IsLeftCoprime A B ↔ ω₂ = 1) :=
+  ⟨fact1_part1 hEDR hA hB hAdet hBdet, fact1_part2 hEDR hA hB hAdet hBdet⟩
+
+/-- Specialization of `fact1_part1` to `snfPair` over a commutative PID with normalized GCDs. -/
+theorem fact1_part1_snfPair {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
     [NormalizedGCDMonoid R] {A B : Matrix (Fin 2) (Fin 2) R}
     {P_A Q_A P_B Q_B : GL (Fin 2) R} {α₁ α₂ β₁ β₂ : R}
     (hA : IsSmithTransform A P_A Q_A α₁ α₂) (hB : IsSmithTransform B P_B Q_B β₁ β₂)
@@ -579,139 +1165,9 @@ theorem fact1_part1 {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing 
     let ω₂ := GCDMonoid.gcd α₂ (GCDMonoid.gcd β₂ (GCDMonoid.lcm α₁ β₁ * τ 1 0))
     ∀ D : Matrix (Fin 2) (Fin 2) R, IsLeftGCD A B D → snfPair D = (ω₁, ω₂) := by
   intro τ ω₁ ω₂ D hD_gcd
-  rw [isLeftGCD_def, isLeftCommonDivisor_def] at hD_gcd
-  obtain ⟨hα₁_ne, hα₂_ne⟩ := hA.ne_zero_of_det_ne_zero hAdet
-  obtain ⟨hβ₁_ne, _⟩ := hB.ne_zero_of_det_ne_zero hBdet
-  have hω₂_ne : ω₂ ≠ 0 := fun h0 => hα₂_ne (zero_dvd_iff.mp (h0 ▸ GCDMonoid.gcd_dvd_left α₂ _))
-  have hω_chain : ω₁ ∣ ω₂ := dvd_gcd
-    ((GCDMonoid.gcd_dvd_left α₁ β₁).trans (isSmithTransform_iff.mp hA).2.1)
-    (dvd_gcd ((GCDMonoid.gcd_dvd_right α₁ β₁).trans (isSmithTransform_iff.mp hB).2.1)
-      (dvd_mul_of_dvd_left ((GCDMonoid.gcd_dvd_left α₁ β₁).trans (dvd_lcm_left α₁ β₁)) _))
-  obtain ⟨P_D, Q_D, δ₁, δ₂, hD⟩ := exists_isSmithTransform D
-  obtain ⟨hδ₁_ne, _⟩ := hD.ne_zero_of_det_ne_zero
-    (fun h0 => hAdet (zero_dvd_iff.mp (h0 ▸ hD_gcd.1.1.det_dvd)))
-  have hf2A := (fact2 hA hD (Or.inr hα₁_ne)).mp hD_gcd.1.1
-  have hf2B := (fact2 hB hD (Or.inr hβ₁_ne)).mp hD_gcd.1.2
-  have hδ₁_dvd_ω₁ : δ₁ ∣ ω₁ := dvd_gcd hf2A.1 hf2B.1
-  have hδ₂_dvd_ω₂ : δ₂ ∣ ω₂ := by
-    refine dvd_gcd hf2A.2.1 (dvd_gcd hf2B.2.1 ?_)
-    let X : GL (Fin 2) R := P_D * P_A⁻¹; let Y : GL (Fin 2) R := P_D * P_B⁻¹
-    let τGL : GL (Fin 2) R := P_B * P_A⁻¹
-    have hX10 : X.1 1 0 = Y.1 1 0 * τGL.1 0 0 + Y.1 1 1 * τGL.1 1 0 := by
-      rw [show X = Y * τGL by simp [X, Y, τGL, mul_assoc],
-        Matrix.GeneralLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-    let L := GCDMonoid.lcm α₁ β₁
-    have hdivX_L : δ₂ ∣ X.1 1 0 * L := by
-      obtain ⟨k, hk⟩ := dvd_lcm_left α₁ β₁
-      change δ₂ ∣ X.1 1 0 * GCDMonoid.lcm α₁ β₁
-      rw [hk, ← mul_assoc]; exact dvd_mul_of_dvd_left
-        ((mem_LSet_iff_dvd_mul (Or.inr hα₁_ne)).mp hf2A.2.2) k
-    have hdivY_L : δ₂ ∣ Y.1 1 0 * L := by
-      obtain ⟨k, hk⟩ := dvd_lcm_right α₁ β₁
-      change δ₂ ∣ Y.1 1 0 * GCDMonoid.lcm α₁ β₁
-      rw [hk, ← mul_assoc]; exact dvd_mul_of_dvd_left
-        ((mem_LSet_iff_dvd_mul (Or.inr hβ₁_ne)).mp hf2B.2.2) k
-    have hY11 : δ₂ ∣ Y.1 1 1 * (L * τ 1 0) := by
-      rw [show Y.1 1 1 * (L * τ 1 0) = (X.1 1 0 * L) - τGL.1 0 0 * (Y.1 1 0 * L) by
-        rw [show τ 1 0 = τGL.1 1 0 from rfl, hX10]; ring]
-      exact dvd_sub hdivX_L (dvd_mul_of_dvd_right hdivY_L _)
-    have hY10 : δ₂ ∣ Y.1 1 0 * (L * τ 1 0) := by
-      rw [show Y.1 1 0 * (L * τ 1 0) = (Y.1 1 0 * L) * τ 1 0 by ring]
-      exact dvd_mul_of_dvd_left hdivY_L _
-    obtain ⟨u, hu⟩ := Matrix.isUnits_det_units Y
-    exact Units.dvd_mul_left.mp (by
-      rw [hu, Matrix.det_fin_two, show (Y.1 0 0 * Y.1 1 1 - Y.1 0 1 * Y.1 1 0) * (L * τ 1 0) =
-          Y.1 0 0 * (Y.1 1 1 * (L * τ 1 0)) - Y.1 0 1 * (Y.1 1 0 * (L * τ 1 0)) by ring]
-      exact dvd_sub (dvd_mul_of_dvd_right hY11 _) (dvd_mul_of_dvd_right hY10 _))
-  have hE_exists : ∃ E : Matrix (Fin 2) (Fin 2) R,
-      IsLeftCommonDivisor E A B ∧ ∃ P_E Q_E, IsSmithTransform E P_E Q_E ω₁ ω₂ := by
-    let τGL : GL (Fin 2) R := P_B * P_A⁻¹
-    have huv : IsCoprime (τGL.1 1 1) (-τGL.1 1 0) := by
-      have hdet_u : IsUnit τGL.1.det := Matrix.isUnits_det_units τGL
-      rw [Matrix.det_fin_two] at hdet_u
-      exact ⟨↑hdet_u.unit⁻¹ * τGL.1 0 0, ↑hdet_u.unit⁻¹ * τGL.1 0 1, by
-        have h1 : (↑hdet_u.unit⁻¹ : R) * (τGL.1 0 0 * τGL.1 1 1 - τGL.1 0 1 * τGL.1 1 0) = 1 :=
-          hdet_u.val_inv_mul
-        linear_combination h1⟩
-    have hω₂_dvd : ω₂ ∣ GCDMonoid.lcm α₁ β₁ * τGL.1 1 0 :=
-      (GCDMonoid.gcd_dvd_right α₂ (GCDMonoid.gcd β₂ (GCDMonoid.lcm α₁ β₁ * τ 1 0))).trans
-        (GCDMonoid.gcd_dvd_right β₂ (GCDMonoid.lcm α₁ β₁ * τ 1 0))
-    have hg_div : ∀ d : R, d ∣ quotGCD ω₂ α₁ → d ∣ quotGCD ω₂ β₁ → d ∣ -τGL.1 1 0 :=
-      fun d hd1 hd2 => (common_dvd_quotGCD_dvd_entry hω₂_ne hα₁_ne hβ₁_ne hω₂_dvd hd1 hd2).neg_right
-    obtain ⟨x, y, hxy, hx_div, hy_div⟩ := exists_coprime_dvd_add_mul huv hg_div
-    obtain ⟨p, q, hpq⟩ := hxy
-    let X : GL (Fin 2) R := mkGLTwo hpq
-    let P_E : GL (Fin 2) R := X * P_A
-    let E : Matrix (Fin 2) (Fin 2) R := P_E⁻¹.1 * Matrix.diagonal ![ω₁, ω₂]
-    have hE_st : IsSmithTransform E P_E 1 ω₁ ω₂ :=
-      (isSmithTransform_def E P_E 1 ω₁ ω₂).mpr
-        ⟨by simp [E], hω_chain, gcd_mem_nonAssocSet _ _, gcd_mem_nonAssocSet _ _⟩
-    have hEA : IsLeftDivisor E A := (fact2 hA hE_st (Or.inr hα₁_ne)).mpr
-      ⟨GCDMonoid.gcd_dvd_left α₁ β₁, GCDMonoid.gcd_dvd_left _ _, by
-        rw [show P_E * P_A⁻¹ = X by simp [P_E, mul_assoc], mem_LSet_iff]
-        simpa [X, mkGLTwo_val] using hx_div⟩
-    have hEB : IsLeftDivisor E B := (fact2 hB hE_st (Or.inr hβ₁_ne)).mpr
-      ⟨GCDMonoid.gcd_dvd_right α₁ β₁,
-        (GCDMonoid.gcd_dvd_right _ _).trans (GCDMonoid.gcd_dvd_left _ _), by
-        rw [show P_E * P_B⁻¹ = X * τGL⁻¹ by simp [P_E, τGL, mul_assoc], mem_LSet_iff,
-          Matrix.GeneralLinearGroup.coe_mul, gl_fin_two_inv_eq_adjugate τGL, Matrix.mul_smul,
-          Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Fin.sum_univ_two,
-          Matrix.adjugate_fin_two]
-        simp only [X, mkGLTwo_val, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-        exact dvd_mul_of_dvd_right (by simpa [mul_comm, add_comm] using hy_div) _⟩
-    exact ⟨E, (isLeftCommonDivisor_def E A B).mpr ⟨hEA, hEB⟩, P_E, 1, hE_st⟩
-  obtain ⟨E, hE_cd, P_E, Q_E, hE_st⟩ := hE_exists
-  have hED := (fact2 hD hE_st (Or.inr hδ₁_ne)).mp (hD_gcd.2 E hE_cd)
-  rw [hD.snfPair_eq,
-    eq_of_dvd_of_mem_nonAssocSet (isSmithTransform_def D P_D Q_D δ₁ δ₂ |>.mp hD).2.2.1
-      (gcd_mem_nonAssocSet _ _) hδ₁_dvd_ω₁ hED.1,
-    eq_of_dvd_of_mem_nonAssocSet (isSmithTransform_def D P_D Q_D δ₁ δ₂ |>.mp hD).2.2.2
-      (gcd_mem_nonAssocSet _ _) hδ₂_dvd_ω₂ hED.2.1]
-
-/-- Left coprimality criterion for nonsingular $2 \times 2$ matrices over a commutative PID with
-normalized GCDs. -/
-theorem fact1_part2 {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
-    [NormalizedGCDMonoid R] {A B : Matrix (Fin 2) (Fin 2) R}
-    {P_A Q_A P_B Q_B : GL (Fin 2) R} {α₁ α₂ β₁ β₂ : R}
-    (hA : IsSmithTransform A P_A Q_A α₁ α₂) (hB : IsSmithTransform B P_B Q_B β₁ β₂)
-    (hAdet : A.det ≠ 0) (hBdet : B.det ≠ 0) :
-    let τ : Matrix (Fin 2) (Fin 2) R := (P_B * P_A⁻¹ : GL (Fin 2) R)
-    IsLeftCoprime A B ↔
-      GCDMonoid.gcd α₂ (GCDMonoid.gcd β₂ (GCDMonoid.lcm α₁ β₁ * τ 1 0)) = 1 := by
-  intro τ
-  obtain ⟨D, _, _, hD_gcd, -⟩ := exists_isLeftGCD_bezout_of_isBezout A B
-  have hsnf := fact1_part1 hA hB hAdet hBdet D hD_gcd
-  constructor
-  · intro hcop
-    have hDu : IsUnit D := hD_gcd.isUnit_of_isLeftCoprime hcop
-    have hD_st : IsSmithTransform D (hDu.unit)⁻¹ 1 1 1 :=
-      (isSmithTransform_def D (hDu.unit)⁻¹ 1 1 1).mpr
-        ⟨by rw [show (Matrix.diagonal ![(1 : R), 1]) = 1 from by
-          ext i j; fin_cases i <;> fin_cases j <;> simp]; simp,
-          dvd_rfl, one_mem_nonAssocSet R, one_mem_nonAssocSet R⟩
-    have h11 : snfPair D = (1, 1) := hD_st.snfPair_eq
-    exact (Prod.mk.inj (hsnf.symm.trans h11)).2
-  · intro hω₂
-    obtain ⟨P_D, Q_D, hD_st⟩ := exists_isSmithTransform_snfPair D
-    rw [hsnf, hω₂] at hD_st
-    have hω₁_u : IsUnit (GCDMonoid.gcd α₁ β₁) :=
-      isUnit_of_dvd_one (isSmithTransform_iff.mp hD_st).2.1
-    exact hD_gcd.isLeftCoprime_of_isUnit ((Matrix.isUnit_iff_isUnit_det D).mpr
-      ((hD_st.associated_det).isUnit_iff.mp (by simpa using hω₁_u)))
-
-/-- Combined Smith normal form formula for $(A, B)_l$ and left coprimality criterion for
-nonsingular $2 \times 2$ matrices over a commutative PID with normalized GCDs. -/
-theorem fact1 {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
-    [NormalizedGCDMonoid R] {A B : Matrix (Fin 2) (Fin 2) R}
-    {P_A Q_A P_B Q_B : GL (Fin 2) R} {α₁ α₂ β₁ β₂ : R}
-    (hA : IsSmithTransform A P_A Q_A α₁ α₂) (hB : IsSmithTransform B P_B Q_B β₁ β₂)
-    (hAdet : A.det ≠ 0) (hBdet : B.det ≠ 0) :
-    let τ : Matrix (Fin 2) (Fin 2) R := (P_B * P_A⁻¹ : GL (Fin 2) R)
-    let ω₁ := GCDMonoid.gcd α₁ β₁
-    let ω₂ := GCDMonoid.gcd α₂ (GCDMonoid.gcd β₂ (GCDMonoid.lcm α₁ β₁ * τ 1 0))
-    (∀ D : Matrix (Fin 2) (Fin 2) R, IsLeftGCD A B D → snfPair D = (ω₁, ω₂)) ∧
-      (IsLeftCoprime A B ↔ ω₂ = 1) :=
-  ⟨fact1_part1 hA hB hAdet hBdet, fact1_part2 hA hB hAdet hBdet⟩
+  obtain ⟨P, Q, hPQ⟩ := isSmithNormalForm_fin_two_iff.mp
+    (fact1_part1 (isElementaryDivisorRing_of_isPrincipalIdealRing R) hA hB hAdet hBdet D hD_gcd)
+  exact hPQ.snfPair_eq
 
 end FactOne
 

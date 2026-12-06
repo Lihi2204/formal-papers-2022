@@ -980,4 +980,10 @@ theorem partialColoringOps_le (m n nnz : ℕ) :
 
 end PartialAlgorithm
 
+attribute [nolint defsWithUnderscore] pcCgp pcCexp pcEta partialColoringThreshold
+attribute [nolint defsWithUnderscore] partialGridScale quantizeScale dequantizeScale quantizeVec
+attribute [nolint defsWithUnderscore] dequantizeVec heavyZeroPadMatrix lightZeroPadMatrix
+attribute [nolint defsWithUnderscore] partialUnifMeasure quantizedStepAlg roundCombineAlg
+attribute [nolint defsWithUnderscore] partialColoringAlg partialColoring partialColoringOps
+
 end Papers.arxiv_2206_04549

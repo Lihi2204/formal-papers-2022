@@ -110,20 +110,25 @@ and line numbers refer to `DMT_arxiv.tex`.
 
 ## Scope and Modeling Notes
 
-- **DMT achievability via union bounds**: In Sections 4 and 5, the paper establishes achievable
-  diversity-multiplexing trade-off (DMT) pairs by proving high-SNR asymptotic upper bounds on the
-  union-bound error expressions. Matching this reasoning, `uncoded_mbm_achieves_dmt` proves
-  `AchievesDMT` for `uncodedMBMUnionBoundError` while also proving that the actual ensemble ML
-  decoding error probability `uncodedMBMEnsembleMLError` is bounded above by
-  `uncodedMBMUnionBoundError` and eventually by $\mathsf{snr}^{-(N_r - r - \varepsilon)}$ for every
-  $\varepsilon > 0$. Likewise, `codedMBM_achievesDMT_of_mds_family`,
+- **Two-sided DMT achievability for both union bounds and ensemble ML error**: In Sections 4 and 5,
+  the paper derives achievable diversity-multiplexing trade-off (DMT) pairs from high-SNR
+  asymptotic upper bounds on the union-bound error expressions. Matching both the union-bound
+  expressions and the underlying ensemble ML error probabilities, `uncoded_mbm_achieves_dmt` proves
+  two-sided `AchievesDMT` for `uncodedMBMUnionBoundError`, while `uncodedMBMEnsembleMLError_ge_highSNR`,
+  `uncoded_mbm_ml_achievesDiversityGain`, and `uncoded_mbm_ml_achieves_dmt` prove matching two-sided
+  bounds and exact `AchievesDMT` for the actual ensemble ML decoding error probability
+  `uncodedMBMEnsembleMLError` whenever $0 \le r \le N_r$ (in addition to
+  `uncodedMBMEnsembleMLError_le_highSNR`). Likewise, `codedMBM_achievesDMT_of_mds_family`,
   `exists_reedSolomon_codedMBM_achievesDMT`, and
-  `exists_primeField_repetition_codedMBM_achievesDMT` prove `AchievesDMT` for `codedWordErrorBound`
-  while exhibiting disjoint-subset MBM encoders whose ensemble ML word error probability
-  `codedEnsembleMLWordError` is bounded above by `codedWordErrorBound` (and eventually by
-  $\mathsf{snr}^{-(D N_r - r/\tau - \varepsilon)}$ for every $\varepsilon > 0$). In particular,
-  `exists_reedSolomon_codedMBM_achievesDMT` realizes arbitrary $(N, K, N - K + 1)$ prime-field
-  Reed–Solomon families unconditionally via Bertrand's postulate.
+  `exists_primeField_repetition_codedMBM_achievesDMT` prove two-sided `AchievesDMT` for
+  `codedWordErrorBound`, while `codedEnsemble_mlWordError_prob_ge`,
+  `codedMBM_ml_achievesDMT_of_mds_family`, `exists_reedSolomon_codedMBM_ml_achievesDMT`, and
+  `exists_primeField_repetition_codedMBM_ml_achievesDMT` prove exact two-sided `AchievesDMT`
+  directly for the actual ensemble ML word error probability `codedEnsembleMLWordError` across all
+  eventually-valid codeword families whenever $r \ge 0$ and $r / \tau < N_r$. In particular,
+  `exists_reedSolomon_codedMBM_achievesDMT` and `exists_reedSolomon_codedMBM_ml_achievesDMT` realize
+  arbitrary $(N, K, N - K + 1)$ prime-field Reed–Solomon families unconditionally via Bertrand's
+  postulate.
 - **High-SNR selection gain asymptotics**: In Section 6 and Appendix A, the exact non-central
   chi-squared Poisson mixture (`conditional_awgn_pe_given_vector_eq_mixture`), Gauss
   hypergeometric series (`noncentralChiSquaredMixturePEP_eq_hypergeom_series`), and exact
@@ -162,7 +167,6 @@ and line numbers refer to `DMT_arxiv.tex`.
 
 ## Module Map
 
-- `Papers/arxiv_2202_02882.lean`: Root umbrella module importing all seven submodules.
 - `Papers/arxiv_2202_02882/Defs.lean`: DMT definitions (`AchievesMultiplexingGain`,
   `AchievesDiversityGain`, `AchievesDMT`), MBM and AWGN measures, ML pairwise error probability
   (`awgn_mlPairwiseError_prob`) using canonical `ProbabilityTheory.gaussianQ`, and
@@ -174,17 +178,24 @@ and line numbers refer to `DMT_arxiv.tex`.
   (`exactPEPIntegral_eq_exactPEPHypergeom`) and tight elementary upper bound
   (`exactPEPIntegral_le_pepTightUpperBound`).
 - `Papers/arxiv_2202_02882/UncodedDMT.lean`: Uncoded union bound (`mbmEnsemble_mlDecodingError_prob_le`),
-  high-SNR upper/lower bounds (`uncodedMBMUnionBoundError_le_highSNR`,
-  `uncodedMBMUnionBoundError_ge_highSNR`, `uncodedMBMEnsembleMLError_le_highSNR`), and uncoded DMT
-  (`uncoded_mbm_achieves_dmt`).
+  high-SNR upper and lower bounds (`uncodedMBMUnionBoundError_le_highSNR`,
+  `uncodedMBMUnionBoundError_ge_highSNR`, `uncodedMBMEnsembleMLError_le_highSNR`,
+  `uncodedMBMEnsembleMLError_ge_highSNR`), and two-sided uncoded DMT theorems for both the union
+  bound (`uncoded_mbm_achieves_dmt`) and actual ensemble ML error probability
+  (`uncoded_mbm_ml_achievesDiversityGain`, `uncoded_mbm_ml_achieves_dmt`).
 - `Papers/arxiv_2202_02882/CodedDMT.lean`: Support-restricted subcode cardinality bounds
   (`mds_supportRestrictedSubcode_card_le`), disjoint-subset MBM encoders (`DisjointMBMEncoder`),
   Gautschi's Gamma ratio inequality (`gamma_add_half_div_gamma_add_one_le`), and MDS coded word
-  error bounds (`codedEnsemble_mlWordError_prob_le`, `codedWordErrorBound_realDim_le`).
-- `Papers/arxiv_2202_02882/CodedDMTAchievability.lean`: Coded DMT theorem for MDS code families
-  (`codedMBM_achievesDMT_of_mds_family`), prime-field Reed–Solomon construction
-  (`exists_reedSolomon_codedMBM_achievesDMT`), prime-field repetition-code construction
-  (`exists_primeField_repetition_codedMBM_achievesDMT`), and `errata_eq299_mds_counterexample`.
+  error bounds (`codedEnsemble_mlWordError_prob_le`, `codedWordErrorBound_realDim_le`,
+  `blockAWGN_pairwiseError_prob`).
+- `Papers/arxiv_2202_02882/CodedMLBounds.lean`: Finite-SNR lower bound on the actual MDS-coded
+  ensemble ML word error probability (`codedEnsemble_mlWordError_prob_ge`).
+- `Papers/arxiv_2202_02882/CodedDMTAchievability.lean`: Two-sided coded DMT theorems for MDS code
+  families (`codedMBM_achievesDMT_of_mds_family`, `codedMBM_ml_achievesDMT_of_mds_family`),
+  prime-field Reed–Solomon constructions (`exists_reedSolomon_codedMBM_achievesDMT`,
+  `exists_reedSolomon_codedMBM_ml_achievesDMT`), prime-field repetition-code constructions
+  (`exists_primeField_repetition_codedMBM_achievesDMT`,
+  `exists_primeField_repetition_codedMBM_ml_achievesDMT`), and `errata_eq299_mds_counterexample`.
 - `Papers/arxiv_2202_02882/SelectionGain.lean`: Energy-threshold pruning probabilities and expected
   counts (`expected_card_removed_eq`, `expected_card_remaining_eq`), additional RF mirrors
   (`additionalRFMirrors`), non-central chi-squared mixture (`conditional_awgn_pe_given_vector_eq_mixture`),
@@ -208,13 +219,13 @@ and line numbers refer to `DMT_arxiv.tex`.
 | Sec. 4, Eq. (9) (line 134) | Gauss hypergeometric ${}_2F_1$ representation of ensemble PEP | `exactPEPHypergeom`, `exactPEPIntegral_eq_exactPEPHypergeom` |
 | Sec. 4, Eq. (10) (line 142) | Elementary tight upper bound on ensemble PEP | `pepTightUpperBound`, `exactPEPIntegral_le_pepTightUpperBound`, `lowerBound_le_exactPEPHypergeom` |
 | Sec. 4, Eq. (11) (line 148) | Uncoded MBM ensemble union bound | `awgn_mlDecodingError_prob_le_sum_gaussianQ`, `mbmEnsemble_mlDecodingError_prob_le`, `uncodedUnionBound_le_tightUpperBound` |
-| Sec. 4, Eq. (12) & lines 154–157 | Uncoded high-SNR bound and DMT $d = N_r - r$ | `uncodedConstellationSize`, `uncodedMBMRate`, `uncodedMBMEnsembleMLError`, `uncodedMBMUnionBoundError`, `uncodedMBMUnionBoundError_le_highSNR`, `uncodedMBMEnsembleMLError_le_highSNR`, `uncoded_mbm_achieves_dmt` |
+| Sec. 4, Eq. (12) & lines 154–157 | Uncoded high-SNR bounds and two-sided DMT $d = N_r - r$ (union bound and ensemble ML) | `uncodedConstellationSize`, `uncodedMBMRate`, `uncodedMBMEnsembleMLError`, `uncodedMBMUnionBoundError`, `uncodedMBMUnionBoundError_le_highSNR`, `uncodedMBMUnionBoundError_ge_highSNR`, `uncodedMBMEnsembleMLError_le_highSNR`, `uncodedMBMEnsembleMLError_ge_highSNR`, `uncoded_mbm_achieves_dmt`, `uncoded_mbm_ml_achievesDiversityGain`, `uncoded_mbm_ml_achieves_dmt` |
 | Sec. 5.1, Eq. (13) (line 191) | Disjoint-subset MBM codeword encoder | `DisjointMBMEncoder`, `exists_disjointMBMEncoder`, `encodeCodeword` |
 | Sec. 5.2, Eq. (17) (line 249) | MDS support-restricted subcode cardinality bound $\lvert \Delta(I) \rvert \le q^{\lvert I \rvert - D + 1}$ | `supportRestrictedSubcode`, `exactSupportSubcode`, `mds_supportRestrictedSubcode_card_le`, `mds_exactSupportSubcode_card_le` |
-| Sec. 5.2, Eqs. (22)–(23) (lines 284–286) | Coded pairwise distance $\chi^2_{n\lvert I \rvert}$ law and ML word error union bound | `hasLaw_codedPairwiseEnergy_div`, `codedPairwiseError_ensemble_eq_exactPEPIntegral`, `codedEnsembleMLWordError`, `codedWordErrorBound`, `codedEnsemble_mlWordError_prob_le` |
+| Sec. 5.2, Eqs. (22)–(23) (lines 284–286) | Coded pairwise distance $\chi^2_{n\lvert I \rvert}$ law, ML word error union bound, and ML lower bound | `hasLaw_codedPairwiseEnergy_div`, `codedPairwiseError_ensemble_eq_exactPEPIntegral`, `codedEnsembleMLWordError`, `codedWordErrorBound`, `codedEnsemble_mlWordError_prob_le`, `codedEnsemble_mlWordError_prob_ge` |
 | Sec. 5.2, Eqs. (25)–(31) (lines 294–315) | Support-size grouping, Gautschi bound, geometric sum, and coded error bound | `codedWordErrorBound_le_sum_Icc`, `gamma_add_half_div_gamma_add_one_le`, `codedWordErrorBound_le_geometric_sum`, `codedWordErrorBound_le_geometric_sum_of_two_le_dist`, `codedWordErrorBound_le_pow_two_mul`, `codedWordErrorBound_realDim_le` |
 | Sec. 5.2, Eq. (26) (lines 296–299) | Omitted factor of $2$ in Eq. (26) (formalization note) | `errata_eq299_pep_step_counterexample`, `errata_eq299_mds_counterexample` |
-| Sec. 5.2, Eq. (31) & lines 313–316 | Achievable MDS-coded DMT $d = D N_r - r / \tau$ | `codedMBM_achievesDMT_of_mds_family`, `exists_reedSolomon_codedMBM_achievesDMT`, `exists_primeField_repetition_codedMBM_achievesDMT` |
+| Sec. 5.2, Eq. (31) & lines 313–316 | Achievable MDS-coded DMT $d = D N_r - r / \tau$ (union bound and ensemble ML) | `codedMBM_achievesDMT_of_mds_family`, `codedMBM_ml_achievesDMT_of_mds_family`, `exists_reedSolomon_codedMBM_achievesDMT`, `exists_reedSolomon_codedMBM_ml_achievesDMT`, `exists_primeField_repetition_codedMBM_achievesDMT`, `exists_primeField_repetition_codedMBM_ml_achievesDMT` |
 | Sec. 6, Item (1), Eq. (32) & App. A, Eq. (48) | Selection coding gain $\gamma_c > 1$ and high-SNR SNR reduction | `selectionCodingGain`, `selectionCodingGain_gt_one`, `selectionCodingGain_rpow_half_dim`, `tendsto_truncatedConditionalPE_div_zero`, `tendsto_truncatedConditionalPE_div_selectionCodingGain` |
 | Sec. 6, Item (2) (line 364) & App. A, Eq. (49) | Energy-pruned and surviving constellation counts (repaired) | `chiSquaredTailProb`, `expectedRemovedPoints`, `expectedRemainingPoints`, `expected_card_removed_eq`, `expected_card_remaining_eq`, `errata_item2_and_eq421_counterexample` |
 | Sec. 6 (line 368) & App. A (line 425) | Average additional RF mirrors $\delta = -\log_2(1 - F(nE; n))$ (repaired) | `additionalRFMirrors`, `two_rpow_additionalRFMirrors_mul_remaining`, `additionalRFMirrors_pos`, `errata_eq425_counterexample` |

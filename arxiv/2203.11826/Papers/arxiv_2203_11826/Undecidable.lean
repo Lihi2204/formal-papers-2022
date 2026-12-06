@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiaki Takata, Ryoma Senda, Hiroyuki
    Seki, "Reduction of Register Pushdown Systems with Freshness Property to Pushdown Systems in
-   LTL Model Checking", arXiv:2203.11826, https://arxiv.org/abs/2203.11826, DOI:
+   LTL Model Checking", arXiv:2203.11826v1, https://arxiv.org/abs/2203.11826, DOI:
    https://doi.org/10.1587/transinf.2022EDL8030. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ import Mathlib.Tactic.FinCases
 # Undecidability of LTL Model Checking for General RPDS (Theorem 1)
 
 Part 2 of the formalization of Theorem 1 (`th:undecidable`, `main.tex:829-877`) of Takata, Senda,
-and Seki (`arXiv:2203.11826`): constructs the polynomial-size primitive recursive many-one
+and Seki (`arXiv:2203.11826v1`): constructs the polynomial-size primitive recursive many-one
 reduction `raInstToRPDSModelCheck : FinRAInstance → FinRPDSModelCheckInstance` and proves
 `not_computablePred_rpdsModelCheck : ¬ ComputablePred RPDSModelCheckProblem` unconditionally
 under standard Lean axioms.

@@ -203,6 +203,7 @@ section FullCrSicApproximations
 /-- Full four-term unscaled `(n, m)`-point Gauss–Laguerre quadrature approximation for the CR-SIC
 ergodic rate, combining `crRsmaJ1Quad`, `crSicJ2Quad`, `crSicJ3Quad`, and the closed-form
 exponential-integral term for `crSicJ4`. -/
+@[nolint defsWithUnderscore]
 def crSicApprox (n m : ℕ) (B θP rS rP : ℝ) : ℝ :=
   crRsmaJ1Quad n B θP rS rP + crSicJ2Quad n B θP rS rP + crSicJ3Quad n m B θP rS rP -
     (B / Real.log 2) * (rS * Real.exp (-(rP * θP)) / (rS + rP * θP)) *
@@ -218,6 +219,7 @@ lemma crSicApprox_def (n m : ℕ) (B θP rS rP : ℝ) :
 
 /-- Full four-term rate-scaled `(n, m)`-point Gauss–Laguerre quadrature approximation for the
 CR-SIC ergodic rate with scaling parameters `r₁` and `r₂`. -/
+@[nolint defsWithUnderscore]
 def crSicScaledApprox (r₁ r₂ : ℝ) (n m : ℕ) (B θP rS rP : ℝ) : ℝ :=
   crRsmaJ1ScaledQuad n B θP rS rP + crSicJ2ScaledQuad n B θP rS rP +
     crSicJ3ScaledQuad r₁ r₂ n m B θP rS rP -
@@ -300,6 +302,7 @@ section ErgodicRateDifference
 /-- Decoding-order threshold curve `Ω(θP, γS) = (θP - 1 + √((θP - 1)² + 4 θP (1 + γS))) / 2`
 partitioning the intermediate PU SNR interval `[θP, θP(1 + γS))` in the ergodic-rate difference
 between `CR-RSMA` and `CR-SIC`. -/
+@[nolint defsWithUnderscore]
 def sicOmega (θP γS : ℝ) : ℝ :=
   (θP - 1 + √((θP - 1) ^ 2 + 4 * θP * (1 + γS))) / 2
 
@@ -315,6 +318,7 @@ theorem sicOmega_eq_sicTau (θP γS : ℝ) : sicOmega θP γS = sicTau θP γS :
   ring
 
 /-- Ergodic SU rate difference `Δ_{C̄} = C̄_R - C̄_S` between `CR-RSMA` and `CR-SIC`. -/
+@[nolint defsWithUnderscore]
 def ergodicRateDiff (B θP rS rP : ℝ) : ℝ :=
   ergodicRateRSMA B θP rS rP - ergodicRateSIC B θP rS rP
 
@@ -468,6 +472,7 @@ theorem setIntegral_suRateSIC_lt_suRateRSMA_c_lt_one {B θP rS rP : ℝ}
   exact lt_of_add_lt_add_right hlt
 
 /-- Instantaneous secondary-user transmit power `α * pS + (1 - α) * pS` in `CR-RSMA`. -/
+@[nolint defsWithUnderscore]
 def suTransmitPowerRSMA (θP γS γP pS : ℝ) : ℝ :=
   rsmaAlpha θP γS γP * pS + (1 - rsmaAlpha θP γS γP) * pS
 
@@ -485,6 +490,7 @@ theorem suTransmitPowerRSMA_eq (θP γS γP pS : ℝ) :
   rw [suTransmitPowerRSMA_def]; ring
 
 /-- Instantaneous secondary-user transmit power `c * pS` in `CR-SIC`. -/
+@[nolint defsWithUnderscore]
 def suTransmitPowerSIC (θP γS γP pS : ℝ) : ℝ :=
   sicPowerFactor θP γS γP * pS
 
@@ -503,6 +509,7 @@ theorem suTransmitPowerSIC_lt_rsma_of_c_lt_one {θP γS γP pS : ℝ} (hpS : 0 <
 
 /-- Expected secondary-user transmit power `E[c * pS]` in `CR-SIC` under
 `jointSnrMeasure rS rP`. -/
+@[nolint defsWithUnderscore]
 def expectedSuPowerSIC (θP rS rP pS : ℝ) : ℝ :=
   ∫ p : ℝ × ℝ, suTransmitPowerSIC θP p.1 p.2 pS ∂jointSnrMeasure rS rP
 

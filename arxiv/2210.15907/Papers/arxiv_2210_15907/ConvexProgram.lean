@@ -61,10 +61,9 @@ This module formalizes Section 4.2 and Appendix C.4 of Jalota, Lazarus, Bayen, a
 
 Corresponds to `Jalota.ea.Arxiv_Oct27_2022.tex` (`\arxivtrue`):
 
-- Program `(4a)-(4d)` (`\label{eq:obj}`-`\label{eq:edgeConstraint}`): `convexProgramObj`,
+- Program `(4a)-(4d)` (Section 4.2): `convexProgramObj`,
   `feasibleFlows`.
-- Theorem 2 (`\label{thm:existence-uniqueness-homogeneous}`, Appendix C.4
-  `\label{apdx:convexProgramPf}`): `isMinOn_convexProgramObj_iff_isCBCPEquilibrium`,
+- Theorem 2 (Section 4.2, Appendix C.4): `isMinOn_convexProgramObj_iff_isCBCPEquilibrium`,
   `isCBCPEquilibrium_of_isMinOn_convexProgramObj`.
 - Line-474 uniqueness remark: `strictConvexOn_intervalIntegral_of_strictMonoOn`,
   `eq_edgeFlow_of_isMinOn_convexProgramObj`,
@@ -76,7 +75,7 @@ Corresponds to `Jalota.ea.Arxiv_Oct27_2022.tex` (`\arxivtrue`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_15907
 
@@ -100,7 +99,7 @@ theorem convexProgramObj_def {GE GI : Type*} [Fintype GE] [Fintype GI] {T : ℕ}
     convexProgramObj v l τ y =
       ∑ t : Fin T,
         ((∑ e : Fin 2, ∫ ω in (0 : ℝ)..edgeFlow y (e, t), l e ω) +
-          ∑ g : GI, y (.inr g, t, 0) * τ t / v t (.inr g)) := rfl
+          ∑ g : GI, y (.inr g, t, 0) * τ t / v t (.inr g)) := by rfl
 
 private def lPos (l : Fin 2 → ℝ → ℝ) (e : Fin 2) (ω : ℝ) : ℝ := l e (max 0 ω)
 
@@ -441,7 +440,7 @@ theorem isMinOn_convexProgramObj_iff_isCBCPEquilibrium {GE GI : Type*} [Fintype 
           IsOptimalIneligible (GE := GE) (fun _ _ ↦ 1) l (fun t ↦ τ t / v t (.inr g))
             (edgeFlow yStar) g (GameTheory.blockSlice yStar (.inr g)) := by
         simp only [hIN_inner g, sub_nonneg, isOptimalIneligible_iff, isMinOn_iff]
-        exact ⟨fun h ↦ ⟨hblock (.inr g), h⟩, fun h ↦ h.2⟩
+        exact ⟨fun h ↦ ⟨(groupFeasibleSet_inr GE GI τ B g) ▸ hblock (.inr g), h⟩, fun h ↦ h.2⟩
       rw [hunit, isOptimalIneligible_iff_edge_min, isOptimalIneligible_iff_edge_min]
       refine and_congr_right fun _ ↦ forall₃_congr fun t e _ ↦ forall_congr' fun e' ↦ ?_
       have hvgt := hv_pos t (.inr g)
@@ -486,7 +485,8 @@ theorem isMinOn_convexProgramObj_iff_isCBCPEquilibrium {GE GI : Type*} [Fintype 
             (w - GameTheory.blockSlice yStar (.inl g))) ↔
           IsOptimalEligible v l τ B (edgeFlow yStar) g (GameTheory.blockSlice yStar (.inl g)) := by
       intro g
-      have hg : GameTheory.blockSlice yStar (.inl g) ∈ eligibleGroupSet τ B := hblock (.inl g)
+      have hg : GameTheory.blockSlice yStar (.inl g) ∈ eligibleGroupSet τ B :=
+        (groupFeasibleSet_inl GE GI τ B g) ▸ hblock (.inl g)
       rw [isOptimalEligible_iff, isMinOn_iff, iff_true_intro hg, true_and]
       refine forall₂_congr fun w _ ↦ ?_
       rcases eq_or_ne T 0 with rfl | hT
@@ -495,14 +495,20 @@ theorem isMinOn_convexProgramObj_iff_isCBCPEquilibrium {GE GI : Type*} [Fintype 
           mul_nonneg_iff_of_pos_left (hv_pos ⟨0, Nat.pos_of_ne_zero hT⟩ (.inl g))]
     constructor
     · intro h
-      refine ⟨hyStar, fun g ↦ (hIN_opt g).mp (h (.inr g)).2, fun g ↦ (hEL_opt g).mp (h (.inl g)).2⟩
+      refine ⟨hyStar,
+        fun g ↦ (hIN_opt g).mp (fun w hw ↦ (h (.inr g)).2 w (by rwa [groupFeasibleSet_inr])),
+        fun g ↦ (hEL_opt g).mp (fun w hw ↦ (h (.inl g)).2 w (by rwa [groupFeasibleSet_inl]))⟩
     · rintro ⟨_, hI, hE⟩ i
       cases i with
-      | inl g => exact ⟨hblock (.inl g), (hEL_opt g).mpr (hE g)⟩
-      | inr g => exact ⟨hblock (.inr g), (hIN_opt g).mpr (hI g)⟩
+      | inl g =>
+        refine ⟨hblock (.inl g), fun w hw ↦ (hEL_opt g).mpr (hE g) w ?_⟩
+        rwa [← groupFeasibleSet_inl GE GI τ B g]
+      | inr g =>
+        refine ⟨hblock (.inr g), fun w hw ↦ (hIN_opt g).mpr (hI g) w ?_⟩
+        rwa [← groupFeasibleSet_inr GE GI τ B g]
   · constructor
     · rintro ⟨hy, _⟩; exact absurd hy hyStar
-    · intro h; exact absurd h.1 hyStar
+    · intro h; rw [isCBCPEquilibrium_def] at h; exact absurd h.1 hyStar
 
 /-- Sufficiency direction of convex-program equilibrium computation: when all values of time are
 positive, eligible values of time are time-invariant, and latency functions are continuous and

@@ -301,7 +301,7 @@ theorem isHyperbolaPoly_stdHyperbola {F : Type*} [Field F] [CharP F 2] :
     (by rw [stdHyperbolaPoly_def]; simp : stdHyperbolaPoly F =
       C (0 : F) * X 0 ^ 2 + C 1 * X 0 * X 1 + C 0 * X 1 ^ 2 + C 0 * X 0 + C 0 * X 1 + C 1)
     (Or.inr (Or.inl one_ne_zero)) (by simp)
-  refine ⟨⟨hconic, (1, 0), (0, 1), by simp,
+  refine ⟨isHyperbolaPoly_iff.mpr ⟨hconic, (1, 0), (0, 1), by simp,
     by rw [homogeneousComponent_two, ha, hb, hc]; simp,
     by rw [homogeneousComponent_two, ha, hb, hc]; simp⟩, ?_,
     by rw [conicNucleus_def, hd, he, hb]; simp⟩
@@ -316,7 +316,7 @@ theorem isParabolaPoly_stdParabola {F : Type*} [Field F] [CharP F 2] :
     (by rw [stdParabolaPoly_def]; simp [add_comm] : stdParabolaPoly F =
       C (1 : F) * X 0 ^ 2 + C 0 * X 0 * X 1 + C 0 * X 1 ^ 2 + C 0 * X 0 + C 1 * X 1 + C 0)
     (Or.inl one_ne_zero) (by simp)
-  refine ⟨⟨hconic, (0, 1), by simp, fun u v ↦ ?_⟩, ?_⟩
+  refine ⟨isParabolaPoly_iff.mpr ⟨hconic, (0, 1), by simp, fun u v ↦ ?_⟩, ?_⟩
   · rw [homogeneousComponent_two, ha, hb, hc]; simp [Matrix.cons_val_zero]
   · ext ⟨x, y⟩; rw [mem_conicZeroSet_iff, stdParabolaPoly_def, mem_parabolaSet_iff]
     simp only [map_add, map_pow, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -371,7 +371,8 @@ theorem isEllipsePoly_stdEllipse {F : Type*} [Field F] [CharP F 2] {γ : F}
     (by rw [stdEllipsePoly_def]; simp : stdEllipsePoly γ =
       C 1 * X 0 ^ 2 + C γ * X 0 * X 1 + C 1 * X 1 ^ 2 + C 0 * X 0 + C 0 * X 1 + C 1)
     (Or.inl one_ne_zero) (by simpa using hγ0)
-  refine ⟨⟨hconic, fun u v huv ↦ ?_⟩, ?_, by rw [conicNucleus_def, hd, he, hb]; simp⟩
+  refine ⟨isEllipsePoly_iff.mpr ⟨hconic, fun u v huv ↦ ?_⟩, ?_,
+    by rw [conicNucleus_def, hd, he, hb]; simp⟩
   · rw [homogeneousComponent_two, ha, hb, hc] at huv
     have hmem : (u, v) ∈ ({p : F × F | p.1 ^ 2 + γ * p.1 * p.2 + p.2 ^ 2 = 0} : Set _) := by
       simpa using huv
@@ -447,7 +448,7 @@ theorem not_preserves_lines_frobeniusSecondAddEquiv
     have hq_deg : q.natDegree ≤ 2 := by dsimp only [q]; compute_degree!
     have hsub : (Finset.univ : Finset F) ⊆ q.roots.toFinset := fun x _ ↦ by
       rw [Multiset.mem_toFinset, Polynomial.mem_roots hq_ne, Polynomial.IsRoot.def]
-      have hx : (x, x ^ 2) ∈ parabolaSet F := rfl
+      have hx : (x, x ^ 2) ∈ parabolaSet F := mem_parabolaSet_iff.mpr rfl
       rw [hline] at hx; simp only [Set.mem_ofPred_eq] at hx
       simp only [q, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
         Polynomial.eval_pow, Polynomial.eval_X]
@@ -619,9 +620,9 @@ theorem stdConic_points_at_infinity {F : Type*} [Field F] [CharP F 2] {γ : F}
   have hδ_sq : δ ^ 2 + 1 = algebraMap F K γ * δ :=
     CharTwo.add_eq_zero.mp (by linear_combination hδ_eq)
   refine ⟨fun x y hxy ↦ by
-      have hell := (isEllipsePoly_stdEllipse hγ).1.2 x y
+      have hell := (isEllipsePoly_iff.mp (isEllipsePoly_stdEllipse hγ).1).2 x y
       rw [hE_hom2] at hell; exact hell (by simpa [Ehom] using hxy),
-    (isEllipsePoly_stdEllipse hγ).1.2, hδ_not_mem, hδ_sq_ne,
+    (isEllipsePoly_iff.mp (isEllipsePoly_stdEllipse hγ).1).2, hδ_not_mem, hδ_sq_ne,
     by rw [hEhomK_eval]; linear_combination hδ_eq,
     by rw [hEhomK_eval]; linear_combination hδ_eq, fun x y ↦ ?_⟩
   rw [hEhomK_eval]
@@ -672,15 +673,31 @@ theorem three_dvd_ncard_hyperbolaSet_iff_even {F : Type*} [Field F] [Finite F]
   exact three_dvd_two_pow_sub_one_iff m
 
 /-- Remark `rem:hyperbola` (`apn_sidon_dist5.tex:394-396`): over `F` of characteristic `2` with
-`Nat.card F = 2 ^ m` (`3 ≤ Fintype.card F`), the AES inverse S-box `x ↦ x ^ (Fintype.card F - 2)`
-is APN if and only if `Odd m`. -/
+`Nat.card F = 2 ^ m`, the AES inverse S-box `x ↦ x ^ (Fintype.card F - 2)` is APN if and only if
+`Odd m`. -/
 theorem isAPN_aesInv_iff_odd {F : Type*} [Field F] [Fintype F] [CharP F 2]
-    {m : ℕ} (hcard : Nat.card F = 2 ^ m) (h3 : 3 ≤ Fintype.card F) :
+    {m : ℕ} (hcard : Nat.card F = 2 ^ m) :
     Function.IsAPN (fun x : F ↦ x ^ (Fintype.card F - 2)) ↔ Odd m := by
-  rw [isAPN_iff_isSidonSet_functionGraph_field,
-    ← insert_zero_hyperbolaSet_eq_functionGraph_aesInv h3,
-    isSidonSet_insert_zero_hyperbolaSet_iff, three_dvd_ncard_hyperbolaSet_iff_even hcard,
-    Nat.not_even_iff_odd]
+  by_cases h3 : 3 ≤ Fintype.card F
+  · rw [isAPN_iff_isSidonSet_functionGraph_field,
+      ← insert_zero_hyperbolaSet_eq_functionGraph_aesInv h3,
+      isSidonSet_insert_zero_hyperbolaSet_iff, three_dvd_ncard_hyperbolaSet_iff_even hcard,
+      Nat.not_even_iff_odd]
+  · have h2le : 2 ≤ Fintype.card F := Fintype.one_lt_card
+    have hcard2 : Fintype.card F = 2 := by omega
+    have hm1 : m = 1 := by
+      have hp : 2 ^ m = 2 ^ 1 := by
+        calc 2 ^ m = Nat.card F := hcard.symm
+          _ = Fintype.card F := Nat.card_eq_fintype_card
+          _ = 2 ^ 1 := by rw [hcard2]; norm_num
+      exact Nat.pow_right_injective (by decide : 1 < 2) hp
+    have hapn : Function.IsAPN (fun x : F ↦ x ^ (Fintype.card F - 2)) := by
+      rw [Function.isAPN_iff_forall_diffTableCount_le_two CharTwo.add_self_eq_zero
+        CharTwo.add_self_eq_zero]
+      intro a _ b
+      exact (Function.diffTableCount_le_card _ a b).trans (by rw [Nat.card_eq_fintype_card, hcard2])
+    rw [hm1]
+    exact iff_of_true hapn (by decide)
 
 /-! ### Remark `rem:ellipse` (c) and `(C4)`: binary Goppa codes and Sidon extensions -/
 
@@ -1282,7 +1299,7 @@ theorem exists_complete_goppaSidon_fin32 :
   obtain ⟨g, hirr, hdeg⟩ := exists_irreducible_quad_fin32
   have hcard : Nat.card (GaloisField 2 5) = 2 ^ 5 := GaloisField.card 2 5 (by decide)
   obtain ⟨hc, hnc⟩ := isCompleteSidonSet_goppaSidon_of_odd hcard (by decide) hirr hdeg
-  exact ⟨g, hirr, hdeg, hc, hnc, hc.2⟩
+  exact ⟨g, hirr, hdeg, hc, hnc, (isCompleteSidonSet_iff.mp hc).2⟩
 
 /-- Concrete binary Goppa code witness over `GaloisField 2 5` (`m = 5`, `q = 32`): yields a
 nontrivial `[32, 22, ≥ 5]_2` binary linear code via `sidonCode`. -/

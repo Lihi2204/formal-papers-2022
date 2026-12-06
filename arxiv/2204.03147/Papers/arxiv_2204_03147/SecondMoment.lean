@@ -18,7 +18,7 @@ import Papers.arxiv_2204_03147.OmegaCount
 /-!
 # Second Moment About the Mean of Squared Distances Between Visible Lattice Points
 
-This module formalizes Section 5 (`\label{SectionM2}`) of *Visibility phenomena in hypercubes*
+This module formalizes Section 5 of *Visibility phenomena in hypercubes*
 (`arXiv:2204.03147`), establishing the variance identity for $\mathfrak{M}_{2, \mathrm{vis}}(d, N)$
 (`eqM2211`), the asymptotic evaluation of the fourth-moment sum $\Sigma_{\mathrm{vis}}$
 (`eqM2a22`–`eqM2a30`), and the effective upper bound `LemmaEstimateM2vis` (`eqAis2`).

@@ -39,37 +39,37 @@ Kirchhoff flux vertex conditions:
 
 ## Main declarations
 
-- `Papers.«arxiv-2203.09635».HarmonicState`, `Papers.«arxiv-2203.09635».edgeWave`,
-  `Papers.«arxiv-2203.09635».edgeWaveDeriv`, `Papers.«arxiv-2203.09635».helmholtz_edge`,
-  `Papers.«arxiv-2203.09635».wave_equation_edge`
-- `Papers.«arxiv-2203.09635».IsContinuousWith`, `Papers.«arxiv-2203.09635».IsContinuous`,
-  `Papers.«arxiv-2203.09635».outgoingFluxAt`, `Papers.«arxiv-2203.09635».SatisfiesKirchhoff`,
-  `Papers.«arxiv-2203.09635».IsHarmonicEigenmode`,
-  `Papers.«arxiv-2203.09635».IsHarmonicEigenvector`,
-  `Papers.«arxiv-2203.09635».laplacianSystemMap`,
-  `Papers.«arxiv-2203.09635».mem_ker_laplacianSystemMap_iff`,
-  `Papers.«arxiv-2203.09635».toPointFun`,
-  `Papers.«arxiv-2203.09635».inKirchhoffDomain_toPointFun`
-- `Papers.«arxiv-2203.09635».edgeInner`, `Papers.«arxiv-2203.09635».graphInner`,
-  `Papers.«arxiv-2203.09635».edgeNormSq`, `Papers.«arxiv-2203.09635».graphNormSq`,
-  `Papers.«arxiv-2203.09635».graphInner_eq_inner_graphL2`,
-  `Papers.«arxiv-2203.09635».edgeNormSq_eq_trig`,
-  `Papers.«arxiv-2203.09635».edgeNormSq_sin_eq_half_len`,
-  `Papers.«arxiv-2203.09635».edgeFourthIntegral_sin_eq`
+- `Papers.arxiv_2203_09635.HarmonicState`, `Papers.arxiv_2203_09635.edgeWave`,
+  `Papers.arxiv_2203_09635.edgeWaveDeriv`, `Papers.arxiv_2203_09635.helmholtz_edge`,
+  `Papers.arxiv_2203_09635.wave_equation_edge`
+- `Papers.arxiv_2203_09635.IsContinuousWith`, `Papers.arxiv_2203_09635.IsContinuous`,
+  `Papers.arxiv_2203_09635.outgoingFluxAt`, `Papers.arxiv_2203_09635.SatisfiesKirchhoff`,
+  `Papers.arxiv_2203_09635.IsHarmonicEigenmode`,
+  `Papers.arxiv_2203_09635.IsHarmonicEigenvector`,
+  `Papers.arxiv_2203_09635.laplacianSystemMap`,
+  `Papers.arxiv_2203_09635.mem_ker_laplacianSystemMap_iff`,
+  `Papers.arxiv_2203_09635.toPointFun`,
+  `Papers.arxiv_2203_09635.inKirchhoffDomain_toPointFun`
+- `Papers.arxiv_2203_09635.edgeInner`, `Papers.arxiv_2203_09635.graphInner`,
+  `Papers.arxiv_2203_09635.edgeNormSq`, `Papers.arxiv_2203_09635.graphNormSq`,
+  `Papers.arxiv_2203_09635.graphInner_eq_inner_graphL2`,
+  `Papers.arxiv_2203_09635.edgeNormSq_eq_trig`,
+  `Papers.arxiv_2203_09635.edgeNormSq_sin_eq_half_len`,
+  `Papers.arxiv_2203_09635.edgeFourthIntegral_sin_eq`
 
 ## Source correspondence
 
-Corresponds to Section 2 of `loca.tex` (`arXiv:2203.09635v1`):
-- Eqs. `\eqref{vwave}`–`\eqref{helm}`: `helmholtz_edge`, `wave_equation_edge`.
-- Eq. `\eqref{kirchof}`: `halfEdgeOutgoingFlux`, `outgoingFluxAt`, `SatisfiesKirchhoffAt`,
+Corresponds to Section 2 of `arXiv:2203.09635v1`:
+- Eqs. (1)–(4): `helmholtz_edge`, `wave_equation_edge`.
+- Eq. (3): `halfEdgeOutgoingFlux`, `outgoingFluxAt`, `SatisfiesKirchhoffAt`,
   `SatisfiesKirchhoff`.
-- Eqs. `\eqref{inproduct}`, `\eqref{vivi}`, `\eqref{vqj}`, `\eqref{vpvp}`: `edgeInner`,
+- Eqs. (5), (9)–(11): `edgeInner`,
   `graphInner`, `edgeNormSq`, `graphNormSq`, `edgeNormSq_eq_trig`.
-- Eqs. `\eqref{simple}`, `\eqref{Meqn}`, `\eqref{Vi}`: `HarmonicState`, `edgeWave`,
+- Eqs. (6)–(8): `HarmonicState`, `edgeWave`,
   `laplacianSystemMap`, `mem_ker_laplacianSystemMap_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_09635
 
@@ -129,7 +129,8 @@ instance instModule : Module ℝ (HarmonicState BEdge) where
 
 /-- A harmonic state vanishes iff both amplitude functions `A` and `B` are identically zero. -/
 lemma eq_zero_iff (X : HarmonicState BEdge) : X = 0 ↔ X.A = 0 ∧ X.B = 0 :=
-  HarmonicState.ext_iff
+  ⟨fun h ↦ by subst h; exact ⟨rfl, rfl⟩,
+   fun ⟨hA, hB⟩ ↦ HarmonicState.ext (x := X) (y := 0) hA hB⟩
 
 end HarmonicState
 
@@ -138,7 +139,7 @@ section EdgeAnsatz
 variable {BEdge : Type*}
 
 /-- Edge wave profile `V_e(x) = A_e sin(k x) + B_e cos(k x)` at wavenumber `k`. -/
-def edgeWave (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) (x : ℝ) : ℝ :=
+@[expose] def edgeWave (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) (x : ℝ) : ℝ :=
   X.A e * Real.sin (k * x) + X.B e * Real.cos (k * x)
 
 /-- Definitional unfolding of `edgeWave`. -/
@@ -146,7 +147,7 @@ lemma edgeWave_def (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) (x : ℝ) :
     edgeWave k X e x = X.A e * Real.sin (k * x) + X.B e * Real.cos (k * x) := rfl
 
 /-- Spatial derivative `V_e'(x) = k (A_e cos(k x) - B_e sin(k x))` along arc `e`. -/
-def edgeWaveDeriv (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) (x : ℝ) : ℝ :=
+@[expose] def edgeWaveDeriv (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) (x : ℝ) : ℝ :=
   k * (X.A e * Real.cos (k * x) - X.B e * Real.sin (k * x))
 
 /-- Definitional unfolding of `edgeWaveDeriv`. -/
@@ -220,7 +221,7 @@ theorem hasDerivAt_edgeWaveDeriv (k : ℝ) (X : HarmonicState BEdge) (e : BEdge)
   · dsimp only [edgeWaveSecondDeriv, edgeWave]; ring
 
 /-- On every arc `e`, `V_e(x) = A_e sin(k x) + B_e cos(k x)` satisfies the Helmholtz equation
-`-V_e''(x) = k^2 V_e(x)` (`\eqref{helm}`). -/
+`-V_e''(x) = k^2 V_e(x)` (Eq. (4)). -/
 theorem helmholtz_edge (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) (x : ℝ) :
     -deriv (deriv (edgeWave k X e)) x = k ^ 2 * edgeWave k X e x := by
   have h1 : deriv (edgeWave k X e) = edgeWaveDeriv k X e :=
@@ -229,7 +230,7 @@ theorem helmholtz_edge (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) (x : ℝ)
   ring
 
 /-- The separated harmonic wave `U_e(x, t) = cos(k t) V_e(x)` satisfies the one-dimensional
-wave equation `U_{e,tt} - U_{e,xx} = 0` (`\eqref{wave}`). -/
+wave equation `U_{e,tt} - U_{e,xx} = 0` (Eq. (2)). -/
 theorem wave_equation_edge (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) (x t : ℝ) :
     deriv (fun s ↦ deriv (fun r ↦ Real.cos (k * r) * edgeWave k X e x) s) t -
       deriv (fun y ↦ deriv (fun z ↦ Real.cos (k * t) * edgeWave k X e z) y) x = 0 := by
@@ -269,7 +270,7 @@ theorem wave_equation_edge (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) (x t 
 /-- `edgeWave k X e` is smooth (`ContDiff ℝ 2`). -/
 theorem contDiff_edgeWave (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) :
     ContDiff ℝ 2 (edgeWave k X e) := by
-  unfold edgeWave
+  change ContDiff ℝ 2 fun x ↦ X.A e * Real.sin (k * x) + X.B e * Real.cos (k * x)
   exact (contDiff_const.mul (Real.contDiff_sin.comp (contDiff_const.mul contDiff_id))).add
     (contDiff_const.mul (Real.contDiff_cos.comp (contDiff_const.mul contDiff_id)))
 
@@ -307,16 +308,16 @@ variable {V BEdge : Type*} (G : MetricGraph V BEdge Empty)
 /-- Vertex continuity of a harmonic state `X` with vertex trace potential `Φ : V → ℝ`:
 every outgoing edge satisfies `V_e(0) = Φ(src e)` and every incoming edge satisfies
 `V_e(ℓ_e) = Φ(tgt e)`. -/
-def IsContinuousWith (k : ℝ) (X : HarmonicState BEdge) (Φ : V → ℝ) : Prop :=
+@[expose] def IsContinuousWith (k : ℝ) (X : HarmonicState BEdge) (Φ : V → ℝ) : Prop :=
   (∀ e : BEdge, edgeWave k X e 0 = Φ (G.src e)) ∧
     (∀ e : BEdge, edgeWave k X e (G.edgeLen e) = Φ (G.tgt e))
 
 /-- A harmonic state `X` is continuous across all vertices of `G`. -/
-def IsContinuous (k : ℝ) (X : HarmonicState BEdge) : Prop :=
+@[expose] def IsContinuous (k : ℝ) (X : HarmonicState BEdge) : Prop :=
   ∃ Φ : V → ℝ, IsContinuousWith G k X Φ
 
 /-- Outgoing spatial flux of `edgeWave k X` along an incident half-edge at vertex `v`. -/
-def halfEdgeOutgoingFlux (k : ℝ) (X : HarmonicState BEdge) {v : V}
+@[expose] def halfEdgeOutgoingFlux (k : ℝ) (X : HarmonicState BEdge) {v : V}
     (h : G.IncidHalfEdge v) : ℝ :=
   match h with
   | .outEdge e _ => edgeWaveDeriv k X e 0
@@ -332,7 +333,7 @@ def halfEdgeOutgoingFlux (k : ℝ) (X : HarmonicState BEdge) {v : V}
     halfEdgeOutgoingFlux G k X (.inEdge e he) = -edgeWaveDeriv k X e (G.edgeLen e) := rfl
 
 /-- Total outgoing Kirchhoff flux `\sum_{h \in H(v)} \partial_h V(v)` at vertex `v`
-(`\eqref{kirchof}`). -/
+(Eq. (3)). -/
 def outgoingFluxAt (k : ℝ) (X : HarmonicState BEdge) (v : V) : ℝ :=
   ∑ᶠ h : G.IncidHalfEdge v, halfEdgeOutgoingFlux G k X h
 
@@ -399,25 +400,25 @@ lemma outgoingFluxAt_smul [Finite BEdge] (k c : ℝ) (X : HarmonicState BEdge) (
   | inEdge e _ => simp [edgeWaveDeriv_smul]
   | ray r _ => exact r.elim
 
-/-- Kirchhoff flux balance at vertex `v` (`\eqref{kirchof}`). -/
-def SatisfiesKirchhoffAt (k : ℝ) (X : HarmonicState BEdge) (v : V) : Prop :=
+/-- Kirchhoff flux balance at vertex `v` (Eq. (3)). -/
+@[expose] def SatisfiesKirchhoffAt (k : ℝ) (X : HarmonicState BEdge) (v : V) : Prop :=
   outgoingFluxAt G k X v = 0
 
 /-- Kirchhoff flux balance at all vertices of `G`. -/
-def SatisfiesKirchhoff (k : ℝ) (X : HarmonicState BEdge) : Prop :=
+@[expose] def SatisfiesKirchhoff (k : ℝ) (X : HarmonicState BEdge) : Prop :=
   ∀ v : V, SatisfiesKirchhoffAt G k X v
 
 /-- A harmonic state `X` is a generalized Laplacian eigenmode at wavenumber `k` (eigenvalue
 `-k^2`) if it is continuous across vertices and satisfies Kirchhoff's flux condition everywhere. -/
-def IsHarmonicEigenmode (k : ℝ) (X : HarmonicState BEdge) : Prop :=
+@[expose] def IsHarmonicEigenmode (k : ℝ) (X : HarmonicState BEdge) : Prop :=
   IsContinuous G k X ∧ SatisfiesKirchhoff G k X
 
 /-- A nontrivial harmonic eigenmode `X ≠ 0` is an eigenvector of the generalized Laplacian with
 eigenvalue `-k^2`. -/
-def IsHarmonicEigenvector (k : ℝ) (X : HarmonicState BEdge) : Prop :=
+@[expose] def IsHarmonicEigenvector (k : ℝ) (X : HarmonicState BEdge) : Prop :=
   X ≠ 0 ∧ IsHarmonicEigenmode G k X
 
-/-- Homogeneous linear coupling operator `M(k) (X, Φ) = 0` (`\eqref{Meqn}`) encoding vertex
+/-- Homogeneous linear coupling operator `M(k) (X, Φ) = 0` (Eq. (7)) encoding vertex
 continuity (`V_e(0) - Φ(src e) = 0`, `V_e(ℓ_e) - Φ(tgt e) = 0`) and Kirchhoff flux balance at
 every vertex. -/
 def laplacianSystemMap [Finite BEdge] (k : ℝ) :
@@ -444,7 +445,7 @@ theorem mem_ker_laplacianSystemMap_iff [Finite BEdge] (k : ℝ)
 
 /-- Canonical piecewise-smooth point function on `G.Point` determined by vertex values `Φ` and
 edge profiles `edgeWave k X`. -/
-def toPointFun (k : ℝ) (X : HarmonicState BEdge) (Φ : V → ℝ) : G.Point → ℝ :=
+@[expose] def toPointFun (k : ℝ) (X : HarmonicState BEdge) (Φ : V → ℝ) : G.Point → ℝ :=
   G.mkFun Φ (edgeWave k X) (fun r _ ↦ r.elim)
 
 @[simp, grind =] lemma toPointFun_vertex (k : ℝ) (X : HarmonicState BEdge) (Φ : V → ℝ) (v : V) :
@@ -510,27 +511,28 @@ section GraphL2Norms
 variable {V BEdge : Type*} (G : MetricGraph V BEdge Empty)
 
 /-- Edgewise $L^2(0, \ell_e)$ inner product
-`\langle V_e, W_e \rangle = \int_0^{\ell_e} V_e(x) W_e(x) dx` (`\eqref{inproduct}`). -/
-def edgeInner (k : ℝ) (X Y : HarmonicState BEdge) (e : BEdge) : ℝ :=
+`\langle V_e, W_e \rangle = \int_0^{\ell_e} V_e(x) W_e(x) dx` (Eq. (5)). -/
+@[expose] def edgeInner (k : ℝ) (X Y : HarmonicState BEdge) (e : BEdge) : ℝ :=
   ∫ x in (0 : ℝ)..G.edgeLen e, edgeWave k X e x * edgeWave k Y e x
 
 /-- Graph $L^2$ inner product `\langle V, W \rangle = \sum_e \langle V_e, W_e \rangle`
-(`\eqref{inproduct}`). -/
-def graphInner [Fintype BEdge] (k : ℝ) (X Y : HarmonicState BEdge) : ℝ :=
+(Eq. (5)). -/
+@[expose] def graphInner [Fintype BEdge] (k : ℝ) (X Y : HarmonicState BEdge) : ℝ :=
   ∑ e : BEdge, edgeInner G k X Y e
 
-/-- Edgewise squared $L^2$ norm `\langle V_e, V_e \rangle` (`\eqref{vqj}`). -/
-def edgeNormSq (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) : ℝ :=
+/-- Edgewise squared $L^2$ norm `\langle V_e, V_e \rangle` (Eq. (10)). -/
+@[expose] def edgeNormSq (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) : ℝ :=
   edgeInner G k X X e
 
-/-- Graph squared $L^2$ norm `\|V\|^2 = \sum_e \langle V_e, V_e \rangle` (`\eqref{vivi}`). -/
-def graphNormSq [Fintype BEdge] (k : ℝ) (X : HarmonicState BEdge) : ℝ :=
+/-- Graph squared $L^2$ norm `\|V\|^2 = \sum_e \langle V_e, V_e \rangle` (Eq. (9)). -/
+@[expose] def graphNormSq [Fintype BEdge] (k : ℝ) (X : HarmonicState BEdge) : ℝ :=
   ∑ e : BEdge, edgeNormSq G k X e
 
 lemma edgeNormSq_nonneg (k : ℝ) (X : HarmonicState BEdge) (e : BEdge) :
     0 ≤ edgeNormSq G k X e := by
-  unfold edgeNormSq edgeInner
-  exact intervalIntegral.integral_nonneg (G.edgeLen_nonneg e) fun x _ ↦ mul_self_nonneg _
+  dsimp only [edgeNormSq, edgeInner]
+  exact intervalIntegral.integral_nonneg (G.edgeLen_nonneg e) fun x _ ↦
+    mul_self_nonneg (edgeWave k X e x)
 
 lemma graphNormSq_nonneg [Fintype BEdge] (k : ℝ) (X : HarmonicState BEdge) :
     0 ≤ graphNormSq G k X :=
@@ -538,11 +540,12 @@ lemma graphNormSq_nonneg [Fintype BEdge] (k : ℝ) (X : HarmonicState BEdge) :
 
 @[simp] lemma edgeNormSq_zero_state (k : ℝ) (e : BEdge) :
     edgeNormSq G k (0 : HarmonicState BEdge) e = 0 := by
-  simp [edgeNormSq, edgeInner]
+  simp [edgeNormSq, edgeInner, edgeWave, HarmonicState.zero_A, HarmonicState.zero_B]
 
 @[simp] lemma graphNormSq_zero_state [Fintype BEdge] (k : ℝ) :
     graphNormSq G k (0 : HarmonicState BEdge) = 0 := by
-  simp [graphNormSq]
+  simp [graphNormSq, edgeNormSq, edgeInner, edgeWave,
+    HarmonicState.zero_A, HarmonicState.zero_B]
 
 /-- Canonical embedding of `edgeWave k X` into the Hilbert space `G.GraphL2`. -/
 def toGraphL2 (k : ℝ) (X : HarmonicState BEdge) : G.GraphL2 :=
@@ -566,7 +569,7 @@ theorem graphInner_eq_inner_graphL2 [Fintype BEdge] (k : ℝ) (X Y : HarmonicSta
 /-- `graphNormSq G k X` equals `‖toGraphL2 G k X‖ ^ 2`. -/
 theorem graphNormSq_eq_norm_sq_graphL2 [Fintype BEdge] (k : ℝ) (X : HarmonicState BEdge) :
     graphNormSq G k X = ‖toGraphL2 G k X‖ ^ 2 := by
-  rw [← real_inner_self_eq_norm_sq, ← graphInner_eq_inner_graphL2]
+  rw [← real_inner_self_eq_norm_sq, ← graphInner_eq_inner_graphL2 G k X X]
   rfl
 
 private lemma integral_sin_mul_x_sq {k l : ℝ} (hk : k ≠ 0) :
@@ -617,7 +620,7 @@ private lemma integral_sin_mul_cos_mul_x {k l : ℝ} (hk : k ≠ 0) :
   field_simp
   ring
 
-/-- Closed-form trigonometric evaluation of `\langle V_e, V_e \rangle` (`\eqref{vpvp}`) for
+/-- Closed-form trigonometric evaluation of `\langle V_e, V_e \rangle` (Eq. (11)) for
 `V_e(x) = A_e sin(k x) + B_e cos(k x)` with `k ≠ 0`. -/
 theorem edgeNormSq_eq_trig {k : ℝ} (hk : k ≠ 0) (X : HarmonicState BEdge) (e : BEdge) :
     edgeNormSq G k X e =

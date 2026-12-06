@@ -496,14 +496,15 @@ theorem charFun_losInterference_disk_eq_general {Ω : Type*} [MeasurableSpace Ω
     simp only [α]
     ring
 
-/-- Campbell-Fubini continuum UcylA characteristic function identity (`CF.tex:40, 61`) expressing
-the `(r, φ)` integrand in terms of the fading characteristic function `charFun μβ`. -/
-theorem charFun_losInterference_disk_eq_charFun_fading {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {M_ppp : Ω → Measure (ℂ × ℝ)} {lam b h Rmax : ℝ}
-    (hlam : 0 ≤ lam) (hb : 1 < b) (hR : 0 ≤ Rmax)
+/-- Finite-disk general-fading continuum UcylA characteristic function identity (`CF.tex:40, 61`)
+expressing the `(r, φ)` integrand in terms of the fading characteristic function `charFun μβ`,
+holding for **arbitrary** `b : ℝ` (including `b = 1` in `SystemModel.tex:14`), any nonnegative
+fading distribution `μβ`, and any measurable gain `G`. -/
+theorem charFun_losInterference_disk_eq_charFun_fading_of_finiteDisk {Ω : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω} {M_ppp : Ω → Measure (ℂ × ℝ)} {lam b h Rmax : ℝ}
+    (hlam : 0 ≤ lam) (hR : 0 ≤ Rmax)
     {μβ : Measure ℝ} [IsProbabilityMeasure μβ] (hμβ : ∀ᵐ u ∂μβ, 0 ≤ u)
-    (hint_β : Integrable (fun u : ℝ ↦ (max u 0) ^ b⁻¹) μβ)
-    {G : ℂ → ℝ} (hG : Measurable G) {MG : ℝ} (hMG : ∀ z, |G z| ≤ MG)
+    {G : ℂ → ℝ} (hG : Measurable G)
     (hP : IsPoissonRandomMeasure P M_ppp (planarMarkedIntensity lam μβ))
     (ω : ℝ) :
     MeasureTheory.charFun
@@ -514,7 +515,7 @@ theorem charFun_losInterference_disk_eq_charFun_fading {Ω : Type*} [MeasurableS
             MeasureTheory.charFun μβ
               (ω * G (circleMap 0 r φ) ^ 2 / (r ^ 2 + h ^ 2) ^ b)) := by
   let _ := hP.isProbabilityMeasure
-  rw [charFun_losInterference_disk_eq_polar hlam hb hP hint_β h hG hMG hR ω, ← Complex.exp_add]
+  rw [charFun_losInterference_disk_eq_polar_of_finiteDisk hlam b h hP hG hR ω, ← Complex.exp_add]
   congr 1
   have h_ae : ∀ᵐ u ∂μβ,
       (∫ r in (0 : ℝ)..Rmax,
@@ -664,6 +665,24 @@ theorem charFun_losInterference_disk_eq_charFun_fading {Ω : Type*} [MeasurableS
   rw [h_congr_r, mul_sub]
   push_cast
   ring
+
+/-- Campbell-Fubini continuum UcylA characteristic function identity (`CF.tex:40, 61`) expressing
+the `(r, φ)` integrand in terms of the fading characteristic function `charFun μβ`. -/
+theorem charFun_losInterference_disk_eq_charFun_fading {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {M_ppp : Ω → Measure (ℂ × ℝ)} {lam b h Rmax : ℝ}
+    (hlam : 0 ≤ lam) (hR : 0 ≤ Rmax)
+    {μβ : Measure ℝ} [IsProbabilityMeasure μβ] (hμβ : ∀ᵐ u ∂μβ, 0 ≤ u)
+    {G : ℂ → ℝ} (hG : Measurable G)
+    (hP : IsPoissonRandomMeasure P M_ppp (planarMarkedIntensity lam μβ))
+    (ω : ℝ) :
+    MeasureTheory.charFun
+        (P.map (losInterference M_ppp b h G (ENNReal.ofReal Rmax))) ω =
+      Complex.exp (-((Real.pi * lam * Rmax ^ 2 : ℝ) : ℂ)) *
+        Complex.exp ((lam : ℂ) * ∫ r in (0 : ℝ)..Rmax,
+          (r : ℂ) * ∫ φ in (0 : ℝ)..(2 * Real.pi),
+            MeasureTheory.charFun μβ
+              (ω * G (circleMap 0 r φ) ^ 2 / (r ^ 2 + h ^ 2) ^ b)) :=
+  charFun_losInterference_disk_eq_charFun_fading_of_finiteDisk hlam hR hμβ hG hP ω
 
 /-- Exact continuum UcylA characteristic function identity (`CF.tex:44, 61`, repaired) for any
 bounded measurable array gain `G : ℂ → ℝ` (including `planarUcylAGain Nc Nv φ₀ θ₀ h`) on the

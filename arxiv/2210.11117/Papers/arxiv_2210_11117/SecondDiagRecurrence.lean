@@ -38,7 +38,7 @@ non-ambiguous matrix (`CNM`), the counting functions `f(n, k)` (`secondDiagLeadZ
 
 ## Source correspondence
 
-Corresponds to Section 4.1.3 (, , and ,
+Corresponds to Section 4.1.3 (Definition 4.18, Definition 4.19, and Remark 4.20,
 lines 698–711) of Chen and Ohlig, `arXiv:2210.11117v2`.
 
 ## Formalization Notes
@@ -71,7 +71,7 @@ theorem secondDiagLeadZeros_def {n : ℕ} (M : CNM n) :
 
 /-- The number of leading zeros in the second diagonal of an `n × n` CNM is at most `n - 1`. -/
 theorem secondDiagLeadZeros_le {n : ℕ} (M : CNM n) : M.secondDiagLeadZeros ≤ n - 1 := by
-  rw [secondDiagLeadZeros_def]
+  rw [M.secondDiagLeadZeros_def]
   dsimp only
   split_ifs with h
   · exact le_of_lt (Finset.min' _ h).isLt

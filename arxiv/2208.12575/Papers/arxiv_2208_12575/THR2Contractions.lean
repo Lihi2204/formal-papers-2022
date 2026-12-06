@@ -38,8 +38,8 @@ $\ell^\infty(\mathrm{Fin}\ 2)$ unit-interval benchmark, following Nazir, Abbas, 
 2. **Perov $HR_2$ fixed-point corollaries ($T = \mathrm{id}$)**:
    - `existsUnique_fixedPt_perovHR2` and `existsUnique_fixedPt_perovHR2_of_seqContinuous`.
 3. **Planar $\ell^\infty(\mathrm{Fin}\ 2)$ unit-interval benchmark**:
-   - Operators `example2_8_A₁`, `example2_8_A₂`, `example2_8_A₃` and discontinuous self-map
-     `example2_8_map` on $[0, 1]$.
+   - Operators `example28A₁`, `example28A₂`, `example28A₃` and discontinuous self-map
+     `example28Map` on $[0, 1]$.
    - Exact operator norms `example2_8_norms` ($\|A_1\| = 11/30$, $\|A_2\| = 1/7$, $\|A_3\| = 2/9$,
      $\|A_1\| + \|A_2\| + \|A_3\| < 1$) and spectral-radius bounds `example2_8_spectralRadius`
      ($r(A_3) < 1$ and $r(2 (I - A_3)^{-1} (A_1 + A_2)) < 1$, even though
@@ -54,10 +54,10 @@ $\ell^\infty(\mathrm{Fin}\ 2)$ unit-interval benchmark, following Nazir, Abbas, 
   `Papers.arxiv_2208_12575.existsUnique_fixedPt_perovTHR2_of_comp_seqContinuous`.
 - `Papers.arxiv_2208_12575.existsUnique_fixedPt_perovHR2`,
   `Papers.arxiv_2208_12575.existsUnique_fixedPt_perovHR2_of_seqContinuous`.
-- `Papers.arxiv_2208_12575.example2_8_A₁`,
-  `Papers.arxiv_2208_12575.example2_8_A₂`,
-  `Papers.arxiv_2208_12575.example2_8_A₃`,
-  `Papers.arxiv_2208_12575.example2_8_map`,
+- `Papers.arxiv_2208_12575.example28A₁`,
+  `Papers.arxiv_2208_12575.example28A₂`,
+  `Papers.arxiv_2208_12575.example28A₃`,
+  `Papers.arxiv_2208_12575.example28Map`,
   `Papers.arxiv_2208_12575.example2_8_norms`,
   `Papers.arxiv_2208_12575.example2_8_spectralRadius`,
   `Papers.arxiv_2208_12575.example2_8_perovHR2`,
@@ -68,18 +68,18 @@ $\ell^\infty(\mathrm{Fin}\ 2)$ unit-interval benchmark, following Nazir, Abbas, 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2208.12575v1`), Section 3:
-  - Theorem 3.6 (`\label{t2.6}`, fixed-point theorem for Perov $THR_2$-contractions):
+  - Theorem 3.6 (fixed-point theorem for Perov $THR_2$-contractions):
     `existsUnique_fixedPt_perovTHR2`, `existsUnique_fixedPt_perovTHR2_of_seqConvergent`,
     `existsUnique_fixedPt_perovTHR2_of_comp_seqContinuous`.
-  - Corollary 3.7 (`\label{c2.7}`, fixed-point corollary for Perov $HR_2$-contractions):
+  - Corollary 3.7 (fixed-point corollary for Perov $HR_2$-contractions):
     `existsUnique_fixedPt_perovHR2`, `existsUnique_fixedPt_perovHR2_of_seqContinuous`.
-  - Example 3.8 (`\label{ex2.8}`, planar $\ell^\infty(\mathrm{Fin}\ 2)$ unit-interval contraction
-    example): `example2_8_A₁`, `example2_8_A₂`, `example2_8_A₃`, `example2_8_map`,
+  - Example 3.8 (planar $\ell^\infty(\mathrm{Fin}\ 2)$ unit-interval contraction example):
+    `example28A₁`, `example28A₂`, `example28A₃`, `example28Map`,
     `example2_8_norms`, `example2_8_spectralRadius`, `example2_8_perovHR2`,
     `example2_8_fixedPoint`, `example2_8_perovTHR2`, `example2_8_thr2_fixedPoint`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set PaperLib
 open scoped Topology
@@ -662,50 +662,50 @@ section PlanarExample
 
 /-- First planar matrix operator $A_1 = \begin{pmatrix} 1/5 & 1/6 \\ 0 & 3/13 \end{pmatrix}$
 on $\ell^\infty(\mathrm{Fin}\ 2)$. -/
-noncomputable def example2_8_A₁ :
+@[expose] noncomputable def example28A₁ :
     PiLp ⊤ (fun _ : Fin 2 ↦ ℝ) →L[ℝ] PiLp ⊤ (fun _ : Fin 2 ↦ ℝ) :=
   ConeMetric.mat2CLM (1 / 5) (1 / 6) 0 (3 / 13)
 
-private lemma example2_8_A₁_def :
-    example2_8_A₁ = ConeMetric.mat2CLM (1 / 5) (1 / 6) 0 (3 / 13) := rfl
+private lemma example28A₁_def :
+    example28A₁ = ConeMetric.mat2CLM (1 / 5) (1 / 6) 0 (3 / 13) := rfl
 
 /-- Second planar matrix operator $A_2 = \begin{pmatrix} 1/7 & 0 \\ 0 & 1/8 \end{pmatrix}$
 on $\ell^\infty(\mathrm{Fin}\ 2)$. -/
-noncomputable def example2_8_A₂ :
+@[expose] noncomputable def example28A₂ :
     PiLp ⊤ (fun _ : Fin 2 ↦ ℝ) →L[ℝ] PiLp ⊤ (fun _ : Fin 2 ↦ ℝ) :=
   ConeMetric.mat2CLM (1 / 7) 0 0 (1 / 8)
 
-private lemma example2_8_A₂_def :
-    example2_8_A₂ = ConeMetric.mat2CLM (1 / 7) 0 0 (1 / 8) := rfl
+private lemma example28A₂_def :
+    example28A₂ = ConeMetric.mat2CLM (1 / 7) 0 0 (1 / 8) := rfl
 
 /-- Third planar matrix operator $A_3 = \begin{pmatrix} 1/6 & 0 \\ 0 & 2/9 \end{pmatrix}$
 on $\ell^\infty(\mathrm{Fin}\ 2)$. -/
-noncomputable def example2_8_A₃ :
+@[expose] noncomputable def example28A₃ :
     PiLp ⊤ (fun _ : Fin 2 ↦ ℝ) →L[ℝ] PiLp ⊤ (fun _ : Fin 2 ↦ ℝ) :=
   ConeMetric.mat2CLM (1 / 6) 0 0 (2 / 9)
 
-private lemma example2_8_A₃_def :
-    example2_8_A₃ = ConeMetric.mat2CLM (1 / 6) 0 0 (2 / 9) := rfl
+private lemma example28A₃_def :
+    example28A₃ = ConeMetric.mat2CLM (1 / 6) 0 0 (2 / 9) := rfl
 
 /-- Discontinuous self-mapping $f : [0, 1] \to [0, 1]$ defined by $f(x) = x^2 / 4$ for
 $x \ne 1$ and $f(1) = 1/4$. -/
-noncomputable def example2_8_map (x : Set.Icc (0 : ℝ) 1) : Set.Icc (0 : ℝ) 1 :=
+@[expose] noncomputable def example28Map (x : Set.Icc (0 : ℝ) 1) : Set.Icc (0 : ℝ) 1 :=
   if (x : ℝ) = 1 then
     ⟨1 / 4, by norm_num⟩
   else
     ⟨(x : ℝ) ^ 2 / 4, ⟨by positivity, by nlinarith [x.2.1, x.2.2]⟩⟩
 
-/-- Definitional unfolding of `example2_8_map`. -/
-lemma example2_8_map_def (x : Set.Icc (0 : ℝ) 1) :
-    example2_8_map x =
+/-- Definitional unfolding of `example28Map`. -/
+lemma example28Map_def (x : Set.Icc (0 : ℝ) 1) :
+    example28Map x =
       if (x : ℝ) = 1 then
         ⟨1 / 4, by norm_num⟩
       else
         ⟨(x : ℝ) ^ 2 / 4, ⟨by positivity, by nlinarith [x.2.1, x.2.2]⟩⟩ := rfl
 
-private lemma example2_8_map_coe (x : Set.Icc (0 : ℝ) 1) :
-    ((example2_8_map x : Set.Icc (0 : ℝ) 1) : ℝ) = (x : ℝ) ^ 2 / 4 := by
-  dsimp only [example2_8_map]
+private lemma example28Map_coe (x : Set.Icc (0 : ℝ) 1) :
+    ((example28Map x : Set.Icc (0 : ℝ) 1) : ℝ) = (x : ℝ) ^ 2 / 4 := by
+  dsimp only [example28Map]
   split_ifs with hx
   · rw [hx]
     norm_num
@@ -742,38 +742,38 @@ private lemma mat2CLM_mul (a₁₁ a₁₂ a₂₁ a₂₂ b₁₁ b₁₂ b₂�
   ext x i
   fin_cases i <;> simp <;> ring
 
-/-- Exact $\ell^\infty \to \ell^\infty$ operator norms of `example2_8_A₁`, `example2_8_A₂`, and
-`example2_8_A₃`, together with $\|A_1\| + \|A_2\| + \|A_3\| < 1$. -/
+/-- Exact $\ell^\infty \to \ell^\infty$ operator norms of `example28A₁`, `example28A₂`, and
+`example28A₃`, together with $\|A_1\| + \|A_2\| + \|A_3\| < 1$. -/
 theorem example2_8_norms :
-    ‖example2_8_A₁‖ = 11 / 30 ∧
-    ‖example2_8_A₂‖ = 1 / 7 ∧
-    ‖example2_8_A₃‖ = 2 / 9 ∧
-    ‖example2_8_A₁‖ + ‖example2_8_A₂‖ + ‖example2_8_A₃‖ < 1 := by
-  have h1 : ‖example2_8_A₁‖ = 11 / 30 := by
-    rw [example2_8_A₁_def,
+    ‖example28A₁‖ = 11 / 30 ∧
+    ‖example28A₂‖ = 1 / 7 ∧
+    ‖example28A₃‖ = 2 / 9 ∧
+    ‖example28A₁‖ + ‖example28A₂‖ + ‖example28A₃‖ < 1 := by
+  have h1 : ‖example28A₁‖ = 11 / 30 := by
+    rw [example28A₁_def,
       ConeMetric.norm_mat2CLM_eq (by norm_num) (by norm_num) le_rfl (by norm_num)]
     norm_num
-  have h2 : ‖example2_8_A₂‖ = 1 / 7 := by
-    rw [example2_8_A₂_def, ConeMetric.norm_mat2CLM_eq (by norm_num) le_rfl le_rfl (by norm_num)]
+  have h2 : ‖example28A₂‖ = 1 / 7 := by
+    rw [example28A₂_def, ConeMetric.norm_mat2CLM_eq (by norm_num) le_rfl le_rfl (by norm_num)]
     norm_num
-  have h3 : ‖example2_8_A₃‖ = 2 / 9 := by
-    rw [example2_8_A₃_def, ConeMetric.norm_mat2CLM_eq (by norm_num) le_rfl le_rfl (by norm_num)]
+  have h3 : ‖example28A₃‖ = 2 / 9 := by
+    rw [example28A₃_def, ConeMetric.norm_mat2CLM_eq (by norm_num) le_rfl le_rfl (by norm_num)]
     norm_num
   refine ⟨h1, h2, h3, ?_⟩
   linarith
 
 /-- Gelfand spectral radius conditions $r(A_3) < 1$ and
-$r(2 (I - A_3)^{-1} (A_1 + A_2)) < 1$ for `example2_8_A₁`, `example2_8_A₂`, and `example2_8_A₃`. -/
+$r(2 (I - A_3)^{-1} (A_1 + A_2)) < 1$ for `example28A₁`, `example28A₂`, and `example28A₃`. -/
 theorem example2_8_spectralRadius :
-    gelfandRadius example2_8_A₃ < 1 ∧
+    gelfandRadius example28A₃ < 1 ∧
     gelfandRadius
-      ((2 : ℝ) • (Ring.inverse (1 - example2_8_A₃) * (example2_8_A₁ + example2_8_A₂))) < 1 := by
-  have hrA₃ : gelfandRadius example2_8_A₃ < 1 := by
-    rw [example2_8_A₃_def]
+      ((2 : ℝ) • (Ring.inverse (1 - example28A₃) * (example28A₁ + example28A₂))) < 1 := by
+  have hrA₃ : gelfandRadius example28A₃ < 1 := by
+    rw [example28A₃_def]
     exact ConeMetric.gelfandRadius_upperTriMat2CLM_lt_one
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) le_rfl
-  have hsub : 1 - example2_8_A₃ = ConeMetric.mat2CLM (5 / 6) 0 0 (7 / 9) := by
-    rw [← mat2CLM_one, example2_8_A₃_def, mat2CLM_sub]
+  have hsub : 1 - example28A₃ = ConeMetric.mat2CLM (5 / 6) 0 0 (7 / 9) := by
+    rw [← mat2CLM_one, example28A₃_def, mat2CLM_sub]
     norm_num
   have hinv_left :
       ConeMetric.mat2CLM (5 / 6) 0 0 (7 / 9) * ConeMetric.mat2CLM (6 / 5) 0 0 (9 / 7) = 1 := by
@@ -786,13 +786,13 @@ theorem example2_8_spectralRadius :
   let u : (PiLp ⊤ (fun _ : Fin 2 ↦ ℝ) →L[ℝ] PiLp ⊤ (fun _ : Fin 2 ↦ ℝ))ˣ :=
     ⟨ConeMetric.mat2CLM (5 / 6) 0 0 (7 / 9), ConeMetric.mat2CLM (6 / 5) 0 0 (9 / 7),
       hinv_left, hinv_right⟩
-  have hinv : Ring.inverse (1 - example2_8_A₃) = ConeMetric.mat2CLM (6 / 5) 0 0 (9 / 7) := by
+  have hinv : Ring.inverse (1 - example28A₃) = ConeMetric.mat2CLM (6 / 5) 0 0 (9 / 7) := by
     rw [hsub]
     exact Ring.inverse_unit u
   have hC :
-      (2 : ℝ) • (Ring.inverse (1 - example2_8_A₃) * (example2_8_A₁ + example2_8_A₂)) =
+      (2 : ℝ) • (Ring.inverse (1 - example28A₃) * (example28A₁ + example28A₂)) =
         ConeMetric.mat2CLM (144 / 175) (2 / 5) 0 (333 / 364) := by
-    rw [hinv, example2_8_A₁_def, example2_8_A₂_def, mat2CLM_add, mat2CLM_mul, mat2CLM_smul]
+    rw [hinv, example28A₁_def, example28A₂_def, mat2CLM_add, mat2CLM_mul, mat2CLM_smul]
     norm_num
   refine ⟨hrA₃, ?_⟩
   rw [hC]
@@ -801,10 +801,10 @@ theorem example2_8_spectralRadius :
 
 private lemma example2_8_pointwise_ineq {α : ℝ} (hα : 1 ≤ α) (x y : Set.Icc (0 : ℝ) 1) :
     ConeMetric.coneLe ConeMetric.posConePiLpTwo
-      (unitIntervalCDist 1 α 2 (example2_8_map x) (example2_8_map y))
-      (example2_8_A₁ (unitIntervalCDist 1 α 2 x y) +
-        example2_8_A₂ (unitIntervalCDist 1 α 2 x (example2_8_map x)) +
-        example2_8_A₃ (unitIntervalCDist 1 α 2 y (example2_8_map y))) := by
+      (unitIntervalCDist 1 α 2 (example28Map x) (example28Map y))
+      (example28A₁ (unitIntervalCDist 1 α 2 x y) +
+        example28A₂ (unitIntervalCDist 1 α 2 x (example28Map x)) +
+        example28A₃ (unitIntervalCDist 1 α 2 y (example28Map y))) := by
   rw [ConeMetric.coneLe_posConePiLpTwo_iff, Fin.forall_fin_two]
   have hα_nonneg : 0 ≤ α := zero_le_one.trans hα
   have hx0 : 0 ≤ (x : ℝ) := x.2.1
@@ -815,13 +815,13 @@ private lemma example2_8_pointwise_ineq {α : ℝ} (hα : 1 ≤ α) (x y : Set.I
     calc (y : ℝ) ^ 4 = (y : ℝ) ^ 2 * (y : ℝ) ^ 2 := by ring
       _ ≤ (y : ℝ) ^ 2 * 1 := mul_le_mul_of_nonneg_left hy_sq (sq_nonneg _)
       _ = (y : ℝ) ^ 2 := mul_one _
-  have hfx_sq : ((example2_8_map x : Set.Icc (0 : ℝ) 1) : ℝ) ^ 2 = (x : ℝ) ^ 4 / 16 := by
-    rw [example2_8_map_coe]
+  have hfx_sq : ((example28Map x : Set.Icc (0 : ℝ) 1) : ℝ) ^ 2 = (x : ℝ) ^ 4 / 16 := by
+    rw [example28Map_coe]
     ring
-  have hfy_sq : ((example2_8_map y : Set.Icc (0 : ℝ) 1) : ℝ) ^ 2 = (y : ℝ) ^ 4 / 16 := by
-    rw [example2_8_map_coe]
+  have hfy_sq : ((example28Map y : Set.Icc (0 : ℝ) 1) : ℝ) ^ 2 = (y : ℝ) ^ 4 / 16 := by
+    rw [example28Map_coe]
     ring
-  simp only [PiLp.add_apply, example2_8_A₁_def, example2_8_A₂_def, example2_8_A₃_def,
+  simp only [PiLp.add_apply, example28A₁_def, example28A₂_def, example28A₃_def,
     ConeMetric.mat2CLM_apply_zero, ConeMetric.mat2CLM_apply_one,
     unitIntervalCDist_apply_zero, unitIntervalCDist_apply_one, Real.rpow_two,
     hfx_sq, hfy_sq]
@@ -845,30 +845,30 @@ private lemma example2_8_pointwise_ineq {α : ℝ} (hα : 1 ≤ α) (x y : Set.I
       positivity
     linarith
 
-/-- For every $\alpha \ge 1$, `example2_8_map` is a Perov $HR_2$-contraction on $([0, 1], q)$
-with constant $b = 2$ and operators `example2_8_A₁`, `example2_8_A₂`, `example2_8_A₃`. -/
+/-- For every $\alpha \ge 1$, `example28Map` is a Perov $HR_2$-contraction on $([0, 1], q)$
+with constant $b = 2$ and operators `example28A₁`, `example28A₂`, `example28A₃`. -/
 theorem example2_8_perovHR2 {α : ℝ} (hα : 1 ≤ α) :
     IsPerovHR2Contraction ConeMetric.posConePiLpTwo 2
-      (unitIntervalCDist 1 α 2) example2_8_map := by
-  refine ⟨example2_8_A₁, example2_8_A₂, example2_8_A₃, ?_, ?_, ?_,
+      (unitIntervalCDist 1 α 2) example28Map := by
+  refine ⟨example28A₁, example28A₂, example28A₃, ?_, ?_, ?_,
     example2_8_spectralRadius.1, example2_8_spectralRadius.2, example2_8_pointwise_ineq hα⟩
-  · rw [example2_8_A₁_def]
+  · rw [example28A₁_def]
     exact ConeMetric.mat2CLM_mapsTo_posCone (by norm_num) (by norm_num) le_rfl (by norm_num)
-  · rw [example2_8_A₂_def]
+  · rw [example28A₂_def]
     exact ConeMetric.mat2CLM_mapsTo_posCone (by norm_num) le_rfl le_rfl (by norm_num)
-  · rw [example2_8_A₃_def]
+  · rw [example28A₃_def]
     exact ConeMetric.mat2CLM_mapsTo_posCone (by norm_num) le_rfl le_rfl (by norm_num)
 
 /-- For every $\alpha \ge 1$, $u^{\ast} = 0 \in [0, 1]$ is the unique fixed point of
-`example2_8_map`, every Picard orbit converges to $0$ in $([0, 1], d_{\alpha, 2})$, and
+`example28Map`, every Picard orbit converges to $0$ in $([0, 1], d_{\alpha, 2})$, and
 $q_{1, \alpha, 2}(0, 0) = 0$. -/
 theorem example2_8_fixedPoint {α : ℝ} (hα : 1 ≤ α) :
     let uStar : Set.Icc (0 : ℝ) 1 := ⟨0, by norm_num⟩
-    example2_8_map uStar = uStar ∧
-    (∀ y : Set.Icc (0 : ℝ) 1, example2_8_map y = y → y = uStar) ∧
+    example28Map uStar = uStar ∧
+    (∀ y : Set.Icc (0 : ℝ) 1, example28Map y = y → y = uStar) ∧
     (∀ x₀ : Set.Icc (0 : ℝ) 1,
       ConeMetric.ConvergesTo ConeMetric.posConePiLpTwo
-        (unitIntervalRpowDist α 2) (fun n ↦ (example2_8_map^[n]) x₀) uStar) ∧
+        (unitIntervalRpowDist α 2) (fun n ↦ (example28Map^[n]) x₀) uStar) ∧
     unitIntervalCDist 1 α 2 uStar uStar = 0 := by
   have hα0 : 0 ≤ α := zero_le_one.trans hα
   have hb_eq : (2 : ℝ) ^ ((2 : ℝ) - 1) = 2 := by norm_num
@@ -877,18 +877,18 @@ theorem example2_8_fixedPoint {α : ℝ} (hα : 1 ≤ α) :
   have hd_comp : ConeMetric.IsComplete ConeMetric.posConePiLpTwo (unitIntervalRpowDist α 2) :=
     unitIntervalRpowDist_isComplete hα0 (by norm_num)
   have hq : ConeMetric.IsGeneralizedCDistance ConeMetric.posConePiLpTwo 2
-      (unitIntervalRpowDist α 2) (unitIntervalCDist 1 α 2) := by
-    simpa only [hb_eq] using
-      unitIntervalCDist_isGeneralizedCDistance hα zero_lt_one hα (p := 2) (by norm_num)
+      (unitIntervalRpowDist α 2) (unitIntervalCDist 1 α 2) :=
+    unitIntervalCDist_isGeneralizedCDistance hα zero_lt_one hα (p := 2) (by norm_num)
+      (by norm_num)
   let _ : Nonempty (Set.Icc (0 : ℝ) 1) := ⟨⟨0, by norm_num⟩⟩
   obtain ⟨uStar, huStar_fix, huStar_uniq, huStar_conv, huStar_self⟩ :=
     existsUnique_fixedPt_perovHR2 ConeMetric.isCone_posConePiLpTwo
       ConeMetric.interior_posConePiLpTwo_nonempty hd hd_comp hq
       (fun _ _ _ _ hu hv ↦ unitIntervalCDist_seqContinuous hα0 (by norm_num) hu hv)
       (example2_8_perovHR2 hα)
-  have hzero_fix : example2_8_map ⟨0, by norm_num⟩ = ⟨0, by norm_num⟩ := by
+  have hzero_fix : example28Map ⟨0, by norm_num⟩ = ⟨0, by norm_num⟩ := by
     ext
-    rw [example2_8_map_coe]
+    rw [example28Map_coe]
     norm_num
   have huStar_eq : uStar = ⟨0, by norm_num⟩ := (huStar_uniq ⟨0, by norm_num⟩ hzero_fix).symm
   subst huStar_eq
@@ -896,12 +896,12 @@ theorem example2_8_fixedPoint {α : ℝ} (hα : 1 ≤ α) :
 
 /-- For every $\alpha \ge 1$ and $\lambda \in (0, 1]$, the scaling map $T(x) = \lambda x$ on
 $[0, 1]$ is injective, cone-sequentially continuous, and cone-subsequentially convergent, and
-`example2_8_map` is a Perov $THR_2$-contraction relative to $T$ and $q_{1, \alpha, 2}$. -/
+`example28Map` is a Perov $THR_2$-contraction relative to $T$ and $q_{1, \alpha, 2}$. -/
 theorem example2_8_perovTHR2 {α lam : ℝ} (hα : 1 ≤ α) (hlam : lam ∈ Set.Ioc 0 1) :
     let T : Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 := fun x ↦
       ⟨lam * (x : ℝ), ⟨mul_nonneg hlam.1.le x.2.1, by nlinarith [hlam.1, hlam.2, x.2.1, x.2.2]⟩⟩
     IsPerovTHR2Contraction ConeMetric.posConePiLpTwo 2
-      (unitIntervalCDist 1 α 2) T example2_8_map ∧
+      (unitIntervalCDist 1 α 2) T example28Map ∧
     Function.Injective T ∧
     ConeMetric.IsConeSeqContinuous ConeMetric.posConePiLpTwo
       (unitIntervalRpowDist α 2) T ∧
@@ -923,11 +923,11 @@ theorem example2_8_perovTHR2 {α lam : ℝ} (hα : 1 ≤ α) (hlam : lam ∈ Set
       simp only [T, unitIntervalCDist_apply_one, PiLp.smul_apply, smul_eq_mul, Real.rpow_two]
       ring
   have hcontr : IsPerovTHR2Contraction ConeMetric.posConePiLpTwo 2
-      (unitIntervalCDist 1 α 2) T example2_8_map := by
+      (unitIntervalCDist 1 α 2) T example28Map := by
     obtain ⟨A₁, A₂, A₃, h1, h2, h3, hr3, hrC, hineq⟩ := example2_8_perovHR2 hα
     refine ⟨A₁, A₂, A₃, h1, h2, h3, hr3, hrC, fun x₁ x₂ ↦ ?_⟩
-    rw [hq_scale (example2_8_map x₁) (example2_8_map x₂), hq_scale x₁ x₂,
-      hq_scale x₁ (example2_8_map x₁), hq_scale x₂ (example2_8_map x₂),
+    rw [hq_scale (example28Map x₁) (example28Map x₂), hq_scale x₁ x₂,
+      hq_scale x₁ (example28Map x₁), hq_scale x₂ (example28Map x₂),
       map_smul, map_smul, map_smul, ← smul_add, ← smul_add]
     exact ConeMetric.isCone_posConePiLpTwo.coneLe_smul (sq_nonneg lam) (hineq x₁ x₂)
   have hT_inj : Function.Injective T := by
@@ -1013,18 +1013,18 @@ theorem example2_8_perovTHR2 {α lam : ℝ} (hα : 1 ≤ α) (hlam : lam ∈ Set
   exact ⟨hcontr, hT_inj, hT_cont, hT_seq⟩
 
 /-- For every $\alpha \ge 1$ and $\lambda \in (0, 1]$, applying `existsUnique_fixedPt_perovTHR2`
-to $T(x) = \lambda x$ and `example2_8_map` yields $u^{\ast} = 0 \in [0, 1]$ as the unique fixed
-point of `example2_8_map`, convergence of all Picard orbits to $0$, and
+to $T(x) = \lambda x$ and `example28Map` yields $u^{\ast} = 0 \in [0, 1]$ as the unique fixed
+point of `example28Map`, convergence of all Picard orbits to $0$, and
 $q_{1, \alpha, 2}(T(0), T(0)) = 0$. -/
 theorem example2_8_thr2_fixedPoint {α lam : ℝ} (hα : 1 ≤ α) (hlam : lam ∈ Set.Ioc 0 1) :
     let T : Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 := fun x ↦
       ⟨lam * (x : ℝ), ⟨mul_nonneg hlam.1.le x.2.1, by nlinarith [hlam.1, hlam.2, x.2.1, x.2.2]⟩⟩
     let uStar : Set.Icc (0 : ℝ) 1 := ⟨0, by norm_num⟩
-    example2_8_map uStar = uStar ∧
-    (∀ y : Set.Icc (0 : ℝ) 1, example2_8_map y = y → y = uStar) ∧
+    example28Map uStar = uStar ∧
+    (∀ y : Set.Icc (0 : ℝ) 1, example28Map y = y → y = uStar) ∧
     (∀ x₀ : Set.Icc (0 : ℝ) 1,
       ConeMetric.ConvergesTo ConeMetric.posConePiLpTwo
-        (unitIntervalRpowDist α 2) (fun n ↦ (example2_8_map^[n]) x₀) uStar) ∧
+        (unitIntervalRpowDist α 2) (fun n ↦ (example28Map^[n]) x₀) uStar) ∧
     unitIntervalCDist 1 α 2 (T uStar) (T uStar) = 0 := by
   intro T _
   have hα0 : 0 ≤ α := zero_le_one.trans hα
@@ -1034,9 +1034,9 @@ theorem example2_8_thr2_fixedPoint {α lam : ℝ} (hα : 1 ≤ α) (hlam : lam �
   have hd_comp : ConeMetric.IsComplete ConeMetric.posConePiLpTwo (unitIntervalRpowDist α 2) :=
     unitIntervalRpowDist_isComplete hα0 (by norm_num)
   have hq : ConeMetric.IsGeneralizedCDistance ConeMetric.posConePiLpTwo 2
-      (unitIntervalRpowDist α 2) (unitIntervalCDist 1 α 2) := by
-    simpa only [hb_eq] using
-      unitIntervalCDist_isGeneralizedCDistance hα zero_lt_one hα (p := 2) (by norm_num)
+      (unitIntervalRpowDist α 2) (unitIntervalCDist 1 α 2) :=
+    unitIntervalCDist_isGeneralizedCDistance hα zero_lt_one hα (p := 2) (by norm_num)
+      (by norm_num)
   obtain ⟨hcontr, hT_inj, hT_cont, hT_seq⟩ := example2_8_perovTHR2 hα hlam
   let _ : Nonempty (Set.Icc (0 : ℝ) 1) := ⟨⟨0, by norm_num⟩⟩
   obtain ⟨uStar, huStar_fix, huStar_uniq, huStar_conv, huStar_self⟩ :=
@@ -1044,9 +1044,9 @@ theorem example2_8_thr2_fixedPoint {α lam : ℝ} (hα : 1 ≤ α) (hlam : lam �
       ConeMetric.interior_posConePiLpTwo_nonempty hd hd_comp hq
       (fun _ _ _ _ hu hv ↦ unitIntervalCDist_seqContinuous hα0 (by norm_num) hu hv)
       hT_inj hT_cont hT_seq hcontr
-  have hzero_fix : example2_8_map ⟨0, by norm_num⟩ = ⟨0, by norm_num⟩ := by
+  have hzero_fix : example28Map ⟨0, by norm_num⟩ = ⟨0, by norm_num⟩ := by
     ext
-    rw [example2_8_map_coe]
+    rw [example28Map_coe]
     norm_num
   have huStar_eq : uStar = ⟨0, by norm_num⟩ := (huStar_uniq ⟨0, by norm_num⟩ hzero_fix).symm
   subst huStar_eq

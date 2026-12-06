@@ -36,7 +36,7 @@ bijection `tltNoOccupiedCornersEquivUpperDiagonalZeroSecondDiag` from `OccupiedC
 - the consecutive-increasing-cycle-free permutation predicate `HasNoConsecCycle` (OEIS A184185,
   Laborde-Zubieta 2015) and its exact low-order counts for `n = 1, 2, 3`.
 
-Throughout Section 4.1.3 (initiated by Definition 4.18  on `0 ≤ k < n - 1`), the
+Throughout Section 4.1.3 (initiated by Definition 4.18 on `0 ≤ k < n - 1`), the
 standing assumption `2 ≤ n` makes the second diagonal nonempty; in Case 2 of Theorem 4.21,
 summing over `Finset.range (n - 3)` handles `n = 2, 3` uniformly via
 the empty sum `0`.
@@ -53,7 +53,7 @@ the empty sum `0`.
   `secondDiagLeadZeroCount_pred_eq_diagZeroSum`,
   `secondDiagLeadZeroCount_succ_self_eq_labordeZubietaFormula`, and
   `card_tlt_noOccupiedCorners_eq_labordeZubietaFormula`: closed-form formulas
-  (, , and ), plus
+  (Theorem 4.26, Theorem 4.27, and Remark 4.28), plus
   `secondDiagLeadZeroCount_five_four_ne_truncLowerSum` witnessing the `j`-index lower-limit slip in
   Remark 4.28.
 - `Papers.arxiv_2210_11117.NonAmbiguousTree.HasNoConsecCycle` and `hasNoConsecCycle_def`:
@@ -62,14 +62,13 @@ the empty sum `0`.
 
 ## Source correspondence
 
-Corresponds to the synthesis of Section 4.1.3 (,
-Case 2, , , ,
-, , and , lines 709–902) of
+Corresponds to the synthesis of Section 4.1.3 (Remark 4.20, Theorem 4.21 Case 2, Lemma 4.22,
+Lemma 4.23, Lemma 4.24, Theorem 4.26, Theorem 4.27, and Remark 4.28, lines 709–902) of
 Chen and Ohlig, `arXiv:2210.11117v2`, under standard Lean axioms.
 
 ## Formalization Notes
 
-- In Remark 4.28 (, `main.tex`, line 894), after dropping zero terms with
+- In Remark 4.28 (`main.tex`, line 894), after dropping zero terms with
   `j > n - j`, the lower limit of the `j`-sum is written as `\lfloor n / 2 \rfloor + 1` instead of
   summing over `0 ≤ j ≤ ⌊(n + 1) / 2⌋`. At `n = 4`, `(secondDiagLeadZeroCount 5 4 : ℤ) = 6`,
   whereas summing over `\lfloor 4 / 2 \rfloor + 1 ≤ j ≤ 4` gives `0`

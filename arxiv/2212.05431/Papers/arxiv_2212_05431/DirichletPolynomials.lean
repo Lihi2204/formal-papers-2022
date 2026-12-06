@@ -25,9 +25,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Trigonometric and Walsh Dirichlet Polynomials in Orlicz Spaces
 
 Formalization of the Dirichlet polynomial norm asymptotics from Section 3 of `arXiv:2212.05431`
-(*Trigonometric subsystems*, `\eqref{x22}`):
+(*Trigonometric subsystems*, Eq. (3.7)):
 
-1. **Dirichlet polynomials (`\eqref{x22}`)**: `trigDirichletPoly n` (`D_{2^n}^T`) and
+1. **Dirichlet polynomials (Eq. (3.7))**: `trigDirichletPoly n` (`D_{2^n}^T`) and
    `walshDirichletPoly n` (`D_{2^n}^W`), Walsh–Rademacher product decomposition
    `walshDirichletPoly_eq_prod_sub_one_add`, and exact `L^2(0, 1)` Luxemburg norms
    (`luxemburgNormUnit_rpow_two_walshDirichletPoly`,
@@ -59,7 +59,7 @@ Formalization of the Dirichlet polynomial norm asymptotics from Section 3 of `ar
 ## Source correspondence
 
 - Specification file: `main.tex`.
-- Section 3 (`\eqref{x22}`): `trigDirichletPoly`, `walshDirichletPoly`,
+- Section 3 (Eq. (3.7)): `trigDirichletPoly`, `walshDirichletPoly`,
   `counterexample_dirichlet_integral_condition`,
   `not_integrableOn_inv_Ioi_zero_of_isPaperYoungFunction`,
   `tendsto_dirichlet_luxemburgNormUnit_ratio_xlogx`,
@@ -68,7 +68,7 @@ Formalization of the Dirichlet polynomial norm asymptotics from Section 3 of `ar
 
 ## Formalization notes
 
-* Around `\eqref{x22}` of `main.tex`, the condition
+* Around Eq. (3.7) of `main.tex`, the condition
   `\int_0^\infty dt / \Phi(t) = \infty` holds automatically at `0` for every strictly positive
   Young function (`not_integrableOn_inv_Ioi_zero_of_isPaperYoungFunction`), including
   `\Phi(t) = t^2` where the norm ratio is identically `1 / \sqrt{2}`
@@ -76,7 +76,10 @@ Formalization of the Dirichlet polynomial norm asymptotics from Section 3 of `ar
   `\int_T^\infty dt / \Phi(t) = \infty` with `0 < \Phi(T)` (in particular `T = 1` with
   `0 < \Phi(1)`), yields unboundedness of the ratio `\|D_{2^n}^T\|_\Phi / \|D_{2^n}^W\|_\Phi`
   for every `IsPaperYoungFunction`
-  (`not_bdd_dirichlet_luxemburgNormUnit_ratio_of_not_integrableOn_Ioi`).
+  (`not_bdd_dirichlet_luxemburgNormUnit_ratio_of_not_integrableOn_Ioi`), while full convergence
+  to `∞` holds for regular Young functions such as `t log(1 + t)`
+  (`tendsto_dirichlet_luxemburgNormUnit_ratio_xlogx`) but can fail for oscillating Young
+  functions (`Section3Counterexamples.lean`, `counterexample_dirichlet_tendsto_atTop`).
 -/
 
 public section
@@ -390,7 +393,7 @@ theorem luxemburgNormUnit_rpow_two_trigDirichletPoly {n : ℕ} (hn : 1 ≤ n) :
 /-- For `Φ(t) = t ^ 2`, `Φ` is an `IsPaperYoungFunction` whose reciprocal fails to be integrable
 on `(0, ∞)` because of the singularity at `0`, yet the ratio
 `‖D_{2^n}^T‖_{L^2} / ‖D_{2^n}^W‖_{L^2}` equals `1 / √2` for all `n ≥ 1` and therefore does not
-tend to `∞`. This shows that around `\eqref{x22}` of `main.tex`,
+tend to `∞`. This shows that around Eq. (3.7) of `main.tex`,
 the divergence hypothesis on `\int dt / \Phi(t)` must be placed at `∞`. -/
 theorem counterexample_dirichlet_integral_condition :
     let Φ : ℝ → ℝ := fun t ↦ t ^ (2 : ℝ)
@@ -1281,7 +1284,7 @@ private theorem integrableOn_inv_Ioi_of_geometric_lower_bound
       _ < ⊤ := ENNReal.ofReal_lt_top
   rw [← Set.Ioc_union_Ioi_eq_Ioi hT_le]; exact hint_init.union hint_tail
 
-/-- General divergence theorem for `\eqref{x22}` of `main.tex`:
+/-- General divergence theorem for Eq. (3.7) of `main.tex`:
 for any `IsPaperYoungFunction Φ` and `T > 0` with `0 < Φ T` such that
 `\int_T^\infty dt / \Phi(t) = \infty`, the ratio `‖D_{2^n}^T‖_Φ / ‖D_{2^n}^W‖_Φ` is unbounded
 as `n → ∞`. -/

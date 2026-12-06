@@ -47,15 +47,15 @@ satisfying `Q φ = φ Q`, establishing Section 2 and Lemma 3.2 of Venkatesha and
 - `Papers.arxiv_2206_04898.trace_lOp_eq_ricciTensor_ξ_ξ`.
 
 ## Source correspondence
-- `484.tex` (`arXiv:2206.04898`):
-  - Section 2 (`\label{2.1}`–`\label{2.4}`): `covDeriv_ξ_eq`, `hOp_φ`, `inner_hOp_symm`,
+- `484.tex` (`arXiv:2206.04898v1`):
+  - Section 2 (Eqs. (4)–(7), `484.tex:73-84`): `covDeriv_ξ_eq`, `hOp_φ`, `inner_hOp_symm`,
     `trace_hOp`, `trace_φ_comp_hOp`.
 
 ## Formalization Notes
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -614,7 +614,7 @@ theorem tensorialAt_covDerivEndo
     abel
 
 /-- Trace identity `tr l = Ric(ξ, ξ) = (dim M - 1) - tr(h²)` on any contact metric manifold
-(Equation (2.4)). -/
+(Equation (7), `484.tex:83`). -/
 theorem trace_lOp_eq_sub_trace_hOp_sq {S : AlmostContactMetricStructure I M}
     (hc : S.IsContactMetric) (x : M) :
     LinearMap.trace ℝ (TangentSpace I x) (lOp S x) =
@@ -980,6 +980,7 @@ theorem mdifferentiableAt_φ_hOp_apply (S : AlmostContactMetricStructure I M)
     (fun hG ↦ S.contMDiff_φ_apply (contMDiff_hOp_apply S hG)) x hU
 
 /-- Covariant derivative `(∇_z (φ ∘ h))` as a linear endomorphism of `T_x M`. -/
+@[nolint defsWithUnderscore]
 def covDerivPhiHOp (S : AlmostContactMetricStructure I M) (x : M)
     (z : TangentSpace I x) : TangentSpace I x →ₗ[ℝ] TangentSpace I x :=
   (TensorialAt.mkHom
@@ -1018,7 +1019,8 @@ theorem covDerivPhiHOp_smul_left (S : AlmostContactMetricStructure I M) (x : M)
     map_smul, map_smul, map_smul, map_smul, smul_sub]
 
 /-- The divergence `(div (φ h))_x(u) = tr(z ↦ (∇_z (φ h)) u)` of the `(1, 1)`-tensor field
-`φ ∘ h` (Equation (3.7)). -/
+`φ ∘ h` (Equation (17), `484.tex:152`). -/
+@[nolint defsWithUnderscore]
 def divPhiHOp (S : AlmostContactMetricStructure I M) (x : M) :
     TangentSpace I x →ₗ[ℝ] ℝ where
   toFun u := LinearMap.trace ℝ (TangentSpace I x)

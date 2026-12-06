@@ -38,10 +38,15 @@ and David A. Kopriva, *Analysis of an Explicit, High-Order Semi-Lagrangian Nodal
   `slPrintedPeriodicAmpMatrix_two_printedFormula_erratum`.
 - **$P = 2$ zero-neighbor spectrum & Figure 5 (`Lambda1`–`Lambda4`) analysis**:
   `slThreeRealUnitDiskSpectrum`, `slConjPairUnitDiskSpectrum`,
+  `slThreeRealUnitDiskSpectrum_of_cubic`, `slConjPairUnitDiskSpectrum_of_cubic`,
   `slPrintedZeroNeighborAmpMatrix`, `charpoly_slZeroNeighborAmpMatrix_two_dt_zero`,
+  `charpoly_slZeroNeighborAmpMatrix_two_uniform`,
+  `charpoly_slZeroNeighborAmpMatrix_two_chebyshev`,
   `slZeroNeighborAmpMatrix_two_complex_conjugate_yet_stable`,
   `slZeroNeighborAmpMatrix_two_chebyshev_regime`,
   `charpoly_slPrintedZeroNeighborAmpMatrix_two_dt_zero`,
+  `charpoly_slPrintedZeroNeighborAmpMatrix_two_uniform`,
+  `charpoly_slPrintedZeroNeighborAmpMatrix_two_chebyshev`,
   `slLiteralPrintedZeroNeighborAmpMatrix_two_erratum`,
   `slPrintedZeroNeighborAmpMatrix_two_uniform_regime`,
   `slPrintedZeroNeighborAmpMatrix_two_chebyshev_regime`.
@@ -65,9 +70,9 @@ and David A. Kopriva, *Analysis of an Explicit, High-Order Semi-Lagrangian Nodal
   every eigenvalue inside the unit disk (`slPeriodicAmpMatrix_two_complex_conjugate_yet_stable`).
 - `lf_generalspacing_Norder.tex` lines 718–736 and Figure 5 (`Lambda1.pdf`–`Lambda4.pdf`) plot
   `slPrintedZeroNeighborAmpMatrix` (carrying the extraneous minus sign and swapped face rows
-  relative to `\label{eq:M}` (`lf_generalspacing_Norder.tex` lines 256–258) and
+  relative to Eq. (121) (`lf_generalspacing_Norder.tex` lines 256–258) and
   `slZeroNeighborAmpMatrix`), yielding $dt = 0$ eigenvalues $\{-1, 1/5, -18/35\}$ (uniform) and
-  $\{-1, -1/7, -2/3\}$ (Chebyshev), whereas literal `\label{eq:M}` (lines 256–258) at
+  $\{-1, -1/7, -2/3\}$ (Chebyshev), whereas literal Eq. (121) (lines 256–258) at
   $dt = 0, a = 1, \alpha = 1/4$ gives $\{-1, -18/35, -3/5\}$
   (`slLiteralPrintedZeroNeighborAmpMatrix_two_erratum`) and the repaired `slZeroNeighborAmpMatrix`
   has strictly positive $dt = 0$ eigenvalues $\{1, 3/5, 18/35\}$ and $\{1, 5/7, 2/3\}$, while
@@ -119,13 +124,13 @@ private lemma slNormalMatrix_unit_mul_inv_P2 (alpha : ℝ) :
   have h11 : 1 / 2 + 2 * alpha ^ 2 ≠ 0 := by positivity
   let N := slNormalMatrix (slExtendedNodes (-1 / 2) ![-alpha, 0, alpha] (1 / 2))
   let A := slNormalMatrixUnitInvEvenP2 (alpha ^ 2)
-  have hA00 : A 0 0 = (1 / 8 + 2 * (alpha ^ 2) ^ 2) / (3 / 8 - 2 * alpha ^ 2 +
-      6 * (alpha ^ 2) ^ 2) := rfl
-  have hA02 : A 0 2 = -(1 / 2 + 2 * alpha ^ 2) / (3 / 8 - 2 * alpha ^ 2 +
-      6 * (alpha ^ 2) ^ 2) := rfl
+  have hA00 : A 0 0 =
+      (1 / 8 + 2 * (alpha ^ 2) ^ 2) / (3 / 8 - 2 * alpha ^ 2 + 6 * (alpha ^ 2) ^ 2) := rfl
+  have hA02 : A 0 2 =
+      -(1 / 2 + 2 * alpha ^ 2) / (3 / 8 - 2 * alpha ^ 2 + 6 * (alpha ^ 2) ^ 2) := rfl
   have hA11 : A 1 1 = 1 / (1 / 2 + 2 * alpha ^ 2) := rfl
-  have hA20 : A 2 0 = -(1 / 2 + 2 * alpha ^ 2) / (3 / 8 - 2 * alpha ^ 2 +
-      6 * (alpha ^ 2) ^ 2) := rfl
+  have hA20 : A 2 0 =
+      -(1 / 2 + 2 * alpha ^ 2) / (3 / 8 - 2 * alpha ^ 2 + 6 * (alpha ^ 2) ^ 2) := rfl
   have hA22 : A 2 2 = 5 / (3 / 8 - 2 * alpha ^ 2 + 6 * (alpha ^ 2) ^ 2) := rfl
   have hA01 : A 0 1 = 0 := rfl; have hA10 : A 1 0 = 0 := rfl
   have hA12 : A 1 2 = 0 := rfl; have hA21 : A 2 1 = 0 := rfl
@@ -135,34 +140,19 @@ private lemma slNormalMatrix_unit_mul_inv_P2 (alpha : ℝ) :
     simp only [N, slNormalMatrix_apply, sum_fin_slExtended (P := 2), slExtendedNodes_left,
       slExtendedNodes_interior, slExtendedNodes_right]
     rw [Fin.sum_univ_three]
-    change (-1 / 2 : ℝ) ^ ((r : ℕ) + (m : ℕ)) +
-        ((-alpha) ^ ((r : ℕ) + (m : ℕ)) + (0 : ℝ) ^ ((r : ℕ) + (m : ℕ)) +
-          alpha ^ ((r : ℕ) + (m : ℕ))) +
-        (1 / 2 : ℝ) ^ ((r : ℕ) + (m : ℕ)) = _
-    ring
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; ring
   change N * A = 1
   refine mat3_ext ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;>
     (rw [Matrix.mul_apply, Fin.sum_univ_three]
-     first
-     | rw [hN 0 0, hN 0 1, hN 0 2]
-     | rw [hN 1 0, hN 1 1, hN 1 2]
-     | rw [hN 2 0, hN 2 1, hN 2 2]
-     first
-     | rw [hA00, hA10, hA20]
-     | rw [hA01, hA11, hA21]
-     | rw [hA02, hA12, hA22]
+     first | rw [hN 0 0, hN 0 1, hN 0 2] | rw [hN 1 0, hN 1 1, hN 1 2] | rw [hN 2 0, hN 2 1, hN 2 2]
+     first | rw [hA00, hA10, hA20] | rw [hA01, hA11, hA21] | rw [hA02, hA12, hA22]
      norm_num [Matrix.one_apply])
-  all_goals
-    first
+  all_goals first
     | (left; ring)
     | (generalize hD02 : (3 / 8 - 2 * alpha ^ 2 + 6 * (alpha ^ 2) ^ 2) = D02
        generalize hD11 : (1 / 2 + 2 * alpha ^ 2) = D11
-       have hD02_ne : D02 ≠ 0 := hD02 ▸ h02
-       have hD11_ne : D11 ≠ 0 := hD11 ▸ h11
-       field_simp [hD02_ne, hD11_ne]
-       first
-       | (rw [← hD02]; ring)
-       | (rw [← hD11]; ring))
+       have hD02_ne : D02 ≠ 0 := hD02 ▸ h02; have hD11_ne : D11 ≠ 0 := hD11 ▸ h11
+       field_simp [hD02_ne, hD11_ne]; first | (rw [← hD02]; ring) | (rw [← hD11]; ring))
 
 private lemma symm_nodes_three_inj {alpha dx : ℝ} (halpha : alpha ≠ 0) (hdx : dx ≠ 0) :
     Function.Injective ![-alpha * dx, 0, alpha * dx] := by
@@ -795,7 +785,7 @@ theorem slPrintedPeriodicAmpMatrix_two_printedFormula_erratum {dx : ℝ} (hdx : 
     dsimp [alpha, omega]; norm_num
 
 /-- Figure 5 (`Lambda1.pdf`–`Lambda4.pdf`) zero-neighbor amplification matrix with extraneous minus
-sign and swapped face coordinates/weights relative to `slCouplingCurr` and `\label{eq:M}`
+sign and swapped face coordinates/weights relative to `slCouplingCurr` and Eq. (121)
 (`lf_generalspacing_Norder.tex` lines 256–258). -/
 def slPrintedZeroNeighborAmpMatrix {P : ℕ} (omega a dt dx : ℝ) (xi : Fin (P + 1) → ℝ) :
     Matrix (Fin (P + 1)) (Fin (P + 1)) ℝ :=
@@ -840,13 +830,17 @@ private lemma slPrintedZeroNeighborAmpMatrix_eq_template {alpha dt dx omega : �
     · simp [hlt]
     · simp [hlt]
 
-private lemma slAmpUnitKernelEvenP2_zn_dt_zero_entries (alpha : ℝ) :
+private lemma slAmpUnitKernelEvenP2_dt_zero_both (alpha : ℝ) :
     let a2 := alpha ^ 2
     let d := (3 - 16 * a2 + 64 * a2 ^ 2) / (2 * (3 - 16 * a2 + 48 * a2 ^ 2))
-    let K := slAmpUnitKernelEvenP2 a2 0 (1 / 2) 0 0 (1 / 2) 1
-    K 0 1 = 0 ∧ K 1 0 = 0 ∧ K 1 2 = 0 ∧ K 2 1 = 0 ∧
-      K 1 1 = (8 * a2 + 1) / (8 * a2 + 2) ∧ K 0 0 + K 2 2 = 1 + d ∧
-      K 0 0 * K 2 2 - K 0 2 * K 2 0 = d := by
+    let K1 := slAmpUnitKernelEvenP2 a2 0 (1 / 2) 0 0 (1 / 2) 1
+    let K2 := slAmpUnitKernelEvenP2 a2 0 0 (1 / 2) (1 / 2) 0 (-1)
+    (K1 0 1 = 0 ∧ K1 1 0 = 0 ∧ K1 1 2 = 0 ∧ K1 2 1 = 0 ∧
+      K1 1 1 = (8 * a2 + 1) / (8 * a2 + 2) ∧ K1 0 0 + K1 2 2 = 1 + d ∧
+      K1 0 0 * K1 2 2 - K1 0 2 * K1 2 0 = d) ∧
+    (K2 0 1 = 0 ∧ K2 1 0 = 0 ∧ K2 1 2 = 0 ∧ K2 2 1 = 0 ∧
+      K2 1 1 = (1 - 8 * a2) / (8 * a2 + 2) ∧ K2 0 0 + K2 2 2 = -(1 + d) ∧
+      K2 0 0 * K2 2 2 - K2 0 2 * K2 2 0 = d) := by
   have h02 := (p2_den02_pos_even (alpha ^ 2)).ne'
   have h11 : 1 / 2 + 2 * alpha ^ 2 ≠ 0 := by positivity
   have hd1 : 8 * alpha ^ 2 + 2 = 4 * (1 / 2 + 2 * alpha ^ 2) := by ring
@@ -854,38 +848,16 @@ private lemma slAmpUnitKernelEvenP2_zn_dt_zero_entries (alpha : ℝ) :
       8 * (3 / 8 - 2 * alpha ^ 2 + 6 * (alpha ^ 2) ^ 2) := by ring
   obtain ⟨k00, k01, k02, k10, k11, k12, k20, k21, k22⟩ :=
     slAmpUnitKernelEvenP2_entries (alpha ^ 2) 0 (1 / 2) 0 0 (1 / 2) 1
-  dsimp only
-  rw [k00, k01, k02, k10, k11, k12, k20, k21, k22, hd1, hd2]
-  generalize hD02 : (3 / 8 - 2 * alpha ^ 2 + 6 * (alpha ^ 2) ^ 2) = D02
-  generalize hD11 : (1 / 2 + 2 * alpha ^ 2) = D11
-  have hD02_ne : D02 ≠ 0 := hD02 ▸ h02
-  have hD11_ne : D11 ≠ 0 := hD11 ▸ h11
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-  · field_simp [hD02_ne, hD11_ne]; try rw [← hD02]
-    try rw [← hD11]
-    ring
-
-private lemma slAmpUnitKernelEvenP2_printedZn_dt_zero_entries (alpha : ℝ) :
-    let a2 := alpha ^ 2
-    let d := (3 - 16 * a2 + 64 * a2 ^ 2) / (2 * (3 - 16 * a2 + 48 * a2 ^ 2))
-    let K := slAmpUnitKernelEvenP2 a2 0 0 (1 / 2) (1 / 2) 0 (-1)
-    K 0 1 = 0 ∧ K 1 0 = 0 ∧ K 1 2 = 0 ∧ K 2 1 = 0 ∧
-      K 1 1 = (1 - 8 * a2) / (8 * a2 + 2) ∧ K 0 0 + K 2 2 = -(1 + d) ∧
-      K 0 0 * K 2 2 - K 0 2 * K 2 0 = d := by
-  have h02 := (p2_den02_pos_even (alpha ^ 2)).ne'
-  have h11 : 1 / 2 + 2 * alpha ^ 2 ≠ 0 := by positivity
-  have hd1 : 8 * alpha ^ 2 + 2 = 4 * (1 / 2 + 2 * alpha ^ 2) := by ring
-  have hd2 : 3 - 16 * alpha ^ 2 + 48 * (alpha ^ 2) ^ 2 =
-      8 * (3 / 8 - 2 * alpha ^ 2 + 6 * (alpha ^ 2) ^ 2) := by ring
-  obtain ⟨k00, k01, k02, k10, k11, k12, k20, k21, k22⟩ :=
+  obtain ⟨m00, m01, m02, m10, m11, m12, m20, m21, m22⟩ :=
     slAmpUnitKernelEvenP2_entries (alpha ^ 2) 0 0 (1 / 2) (1 / 2) 0 (-1)
   dsimp only
-  rw [k00, k01, k02, k10, k11, k12, k20, k21, k22, hd1, hd2]
+  rw [k00, k01, k02, k10, k11, k12, k20, k21, k22,
+    m00, m01, m02, m10, m11, m12, m20, m21, m22, hd1, hd2]
   generalize hD02 : (3 / 8 - 2 * alpha ^ 2 + 6 * (alpha ^ 2) ^ 2) = D02
   generalize hD11 : (1 / 2 + 2 * alpha ^ 2) = D11
   have hD02_ne : D02 ≠ 0 := hD02 ▸ h02
   have hD11_ne : D11 ≠ 0 := hD11 ▸ h11
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩ <;>
   · field_simp [hD02_ne, hD11_ne]; try rw [← hD02]
     try rw [← hD11]
     ring
@@ -909,24 +881,19 @@ theorem charpoly_slZeroNeighborAmpMatrix_two_dt_zero (omega a : ℝ) {alpha dx :
     simp only [mul_zero, zero_mul, zero_div, sub_zero, add_zero]
   have hsim := (charpoly_slAmpTemplateP2 a 0 halpha hdx (1 / 2) 0 0 (1 / 2) 1).1
   rw [mul_zero, zero_div] at hsim
-  rw [heq, hsim]
   let K := slAmpUnitKernelEvenP2 (alpha ^ 2) 0 (1 / 2) 0 0 (1 / 2) 1
-  change K.charpoly = (Polynomial.X - 1) * (Polynomial.X - Polynomial.C l1) *
-    (Polynomial.X - Polynomial.C l2)
-  obtain ⟨hk01, hk10, hk12, hk21, hk11, htr, hdet⟩ :=
-    slAmpUnitKernelEvenP2_zn_dt_zero_entries alpha
+  obtain ⟨hk01, hk10, hk12, hk21, hk11, htr, hdet⟩ := (slAmpUnitKernelEvenP2_dt_zero_both alpha).1
   have hl2 : (3 - 16 * alpha ^ 2 + 64 * (alpha ^ 2) ^ 2) /
       (2 * (3 - 16 * alpha ^ 2 + 48 * (alpha ^ 2) ^ 2)) = l2 := by dsimp [l2]; ring
-  dsimp only [K] at *; rw [hl2] at htr hdet
-  have htr_id : K 0 0 + K 1 1 + K 2 2 = 1 + l1 + l2 := by dsimp only [K]; rw [hk11]; linarith [htr]
-  have hm2_id : (K 0 0 * K 1 1 - K 0 1 * K 1 0) + (K 0 0 * K 2 2 - K 0 2 * K 2 0) +
-      (K 1 1 * K 2 2 - K 1 2 * K 2 1) = l1 + l2 + l1 * l2 := by
-    dsimp only [K]; rw [hk01, hk10, hk12, hk21, hk11]
-    linear_combination l1 * htr + hdet
-  have hdet_id : K.det = l1 * l2 := by
-    dsimp only [K]; rw [Matrix.det_fin_three, hk01, hk10, hk12, hk21, hk11]
-    linear_combination l1 * hdet
-  rw [charpoly_fin3, htr_id, hm2_id, hdet_id]
+  rw [hl2] at htr hdet
+  rw [heq, hsim, charpoly_fin3,
+    show K 0 0 + K 1 1 + K 2 2 = 1 + l1 + l2 by dsimp only [K]; rw [hk11]; linarith [htr],
+    show (K 0 0 * K 1 1 - K 0 1 * K 1 0) + (K 0 0 * K 2 2 - K 0 2 * K 2 0) +
+      (K 1 1 * K 2 2 - K 1 2 * K 2 1) = l1 + l2 + l1 * l2 by
+      dsimp only [K]; rw [hk01, hk10, hk12, hk21, hk11]; linear_combination l1 * htr + hdet,
+    show K.det = l1 * l2 by
+      dsimp only [K]; rw [Matrix.det_fin_three, hk01, hk10, hk12, hk21, hk11]
+      linear_combination l1 * hdet]
   simp only [Polynomial.C_add, Polynomial.C_mul, Polynomial.C_1]; ring
 
 /-- **Exact $P = 2$ Printed Zero-Neighbor Characteristic Polynomial at $\Delta t = 0$, $a = 1$**
@@ -949,24 +916,19 @@ theorem charpoly_slPrintedZeroNeighborAmpMatrix_two_dt_zero (omega : ℝ) {alpha
     simp only [mul_zero, zero_div, sub_zero, add_zero]
   have hsim := (charpoly_slAmpTemplateP2 1 0 halpha hdx 0 (1 / 2) (1 / 2) 0 (-1)).1
   rw [mul_zero, zero_div] at hsim
-  rw [heq, hsim]
   let K := slAmpUnitKernelEvenP2 (alpha ^ 2) 0 0 (1 / 2) (1 / 2) 0 (-1)
-  change K.charpoly = (Polynomial.X + 1) * (Polynomial.X - Polynomial.C l1) *
-    (Polynomial.X + Polynomial.C l2)
-  obtain ⟨hk01, hk10, hk12, hk21, hk11, htr, hdet⟩ :=
-    slAmpUnitKernelEvenP2_printedZn_dt_zero_entries alpha
+  obtain ⟨hk01, hk10, hk12, hk21, hk11, htr, hdet⟩ := (slAmpUnitKernelEvenP2_dt_zero_both alpha).2
   have hl2 : (3 - 16 * alpha ^ 2 + 64 * (alpha ^ 2) ^ 2) /
       (2 * (3 - 16 * alpha ^ 2 + 48 * (alpha ^ 2) ^ 2)) = l2 := by dsimp [l2]; ring
-  dsimp only [K] at *; rw [hl2] at htr hdet
-  have htr_id : K 0 0 + K 1 1 + K 2 2 = l1 - 1 - l2 := by dsimp only [K]; rw [hk11]; linarith [htr]
-  have hm2_id : (K 0 0 * K 1 1 - K 0 1 * K 1 0) + (K 0 0 * K 2 2 - K 0 2 * K 2 0) +
-      (K 1 1 * K 2 2 - K 1 2 * K 2 1) = l2 - l1 - l1 * l2 := by
-    dsimp only [K]; rw [hk01, hk10, hk12, hk21, hk11]
-    linear_combination l1 * htr + hdet
-  have hdet_id : K.det = l1 * l2 := by
-    dsimp only [K]; rw [Matrix.det_fin_three, hk01, hk10, hk12, hk21, hk11]
-    linear_combination l1 * hdet
-  rw [charpoly_fin3, htr_id, hm2_id, hdet_id]
+  rw [hl2] at htr hdet
+  rw [heq, hsim, charpoly_fin3,
+    show K 0 0 + K 1 1 + K 2 2 = l1 - 1 - l2 by dsimp only [K]; rw [hk11]; linarith [htr],
+    show (K 0 0 * K 1 1 - K 0 1 * K 1 0) + (K 0 0 * K 2 2 - K 0 2 * K 2 0) +
+      (K 1 1 * K 2 2 - K 1 2 * K 2 1) = l2 - l1 - l1 * l2 by
+      dsimp only [K]; rw [hk01, hk10, hk12, hk21, hk11]; linear_combination l1 * htr + hdet,
+    show K.det = l1 * l2 by
+      dsimp only [K]; rw [Matrix.det_fin_three, hk01, hk10, hk12, hk21, hk11]
+      linear_combination l1 * hdet]
   simp only [Polynomial.C_sub, Polynomial.C_mul, Polynomial.C_1]; ring
 
 /-- **Erratum Note on Literal Eq. (`lf_generalspacing_Norder.tex` lines 243,
@@ -1000,39 +962,20 @@ theorem slLiteralPrintedZeroNeighborAmpMatrix_two_erratum (omega : ℝ) {dx : �
   rw [heq, hsim]
   obtain ⟨k00, k01, k02, k10, k11, k12, k20, k21, k22⟩ :=
     slAmpUnitKernelEvenP2_entries ((1 / 4 : ℝ) ^ 2) 0 (1 / 2) 0 0 (1 / 2) (-1)
-  have hcp_l :
-      (slAmpUnitKernelEvenP2 ((1 / 4 : ℝ) ^ 2) 0 (1 / 2) 0 0 (1 / 2) (-1)).charpoly =
-        Polynomial.X ^ 3 - Polynomial.C (-74 / 35) * Polynomial.X ^ 2 +
-          Polynomial.C (249 / 175) * Polynomial.X - Polynomial.C (-54 / 175) := by
-    rw [charpoly_fin3, Matrix.det_fin_three, k00, k01, k02, k10, k11, k12, k20, k21, k22]
-    norm_num
-  rw [hcp_l]
-  have h_lhs :
-      Polynomial.X ^ 3 - Polynomial.C (-74 / 35 : ℝ) * Polynomial.X ^ 2 +
-          Polynomial.C (249 / 175 : ℝ) * Polynomial.X - Polynomial.C (-54 / 175 : ℝ) =
-        Polynomial.X ^ 3 + Polynomial.C (74 / 35 : ℝ) * Polynomial.X ^ 2 +
-          Polynomial.C (249 / 175 : ℝ) * Polynomial.X + Polynomial.C (54 / 175 : ℝ) := by
-    rw [show (-74 / 35 : ℝ) = -(74 / 35) by norm_num,
-      show (-54 / 175 : ℝ) = -(54 / 175) by norm_num, Polynomial.C_neg, Polynomial.C_neg]
-    ring
-  have h_rhs :
-      (Polynomial.X + 1) * (Polynomial.X + Polynomial.C (18 / 35 : ℝ)) *
-          (Polynomial.X + Polynomial.C (3 / 5 : ℝ)) =
-        Polynomial.X ^ 3 + Polynomial.C (74 / 35 : ℝ) * Polynomial.X ^ 2 +
-          Polynomial.C (249 / 175 : ℝ) * Polynomial.X + Polynomial.C (54 / 175 : ℝ) := by
-    calc (Polynomial.X + 1) * (Polynomial.X + Polynomial.C (18 / 35 : ℝ)) *
-            (Polynomial.X + Polynomial.C (3 / 5 : ℝ))
-        = Polynomial.X ^ 3 + (1 + Polynomial.C (18 / 35 : ℝ) + Polynomial.C (3 / 5 : ℝ)) *
-            Polynomial.X ^ 2 +
-            (Polynomial.C (18 / 35 : ℝ) + Polynomial.C (3 / 5 : ℝ) +
-              Polynomial.C (18 / 35 : ℝ) * Polynomial.C (3 / 5 : ℝ)) * Polynomial.X +
-            Polynomial.C (18 / 35 : ℝ) * Polynomial.C (3 / 5 : ℝ) := by ring
-      _ = Polynomial.X ^ 3 + Polynomial.C (1 + 18 / 35 + 3 / 5 : ℝ) * Polynomial.X ^ 2 +
-            Polynomial.C (18 / 35 + 3 / 5 + 18 / 35 * (3 / 5) : ℝ) * Polynomial.X +
-            Polynomial.C (18 / 35 * (3 / 5) : ℝ) := by
-          simp only [← Polynomial.C_1, ← Polynomial.C_add, ← Polynomial.C_mul]
-      _ = _ := by norm_num
-  exact h_lhs.trans h_rhs.symm
+  rw [charpoly_fin3, Matrix.det_fin_three, k00, k01, k02, k10, k11, k12, k20, k21, k22]
+  norm_num
+  symm
+  calc (Polynomial.X + 1) * (Polynomial.X + Polynomial.C (18 / 35 : ℝ)) *
+        (Polynomial.X + Polynomial.C (3 / 5 : ℝ))
+      = Polynomial.X ^ 3 + (1 + Polynomial.C (18 / 35 : ℝ) + Polynomial.C (3 / 5 : ℝ)) *
+          Polynomial.X ^ 2 + (Polynomial.C (18 / 35 : ℝ) + Polynomial.C (3 / 5 : ℝ) +
+            Polynomial.C (18 / 35 : ℝ) * Polynomial.C (3 / 5 : ℝ)) * Polynomial.X +
+          Polynomial.C (18 / 35 : ℝ) * Polynomial.C (3 / 5 : ℝ) := by ring
+    _ = Polynomial.X ^ 3 + Polynomial.C (1 + 18 / 35 + 3 / 5 : ℝ) * Polynomial.X ^ 2 +
+          Polynomial.C (18 / 35 + 3 / 5 + 18 / 35 * (3 / 5) : ℝ) * Polynomial.X +
+          Polynomial.C (18 / 35 * (3 / 5) : ℝ) := by
+        simp only [← Polynomial.C_1, ← Polynomial.C_add, ← Polynomial.C_mul]
+    _ = _ := by norm_num
 
 /-- Spectral regime of a `3 × 3` real matrix having three distinct real eigenvalues and all
 complex eigenvalues strictly inside the open unit disk `‖μ‖ < 1`. -/
@@ -1063,11 +1006,13 @@ def slConjPairUnitDiskSpectrum (M : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
         starRingEnd ℂ μ ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)) ∧ μ ≠ starRingEnd ℂ μ) ∧
       ∀ μ ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)), ‖μ‖ < 1 := by rfl
 
-private lemma cubic_three_real_roots_in_Ioo {M : Matrix (Fin 3) (Fin 3) ℝ} {c2 c1 c0 : ℝ}
+/-- Sufficient sign-change criterion on `-1 ≤ t0 < t1 < t2 < t3 ≤ 1` for a `3 × 3` real matrix to
+have three distinct real eigenvalues strictly inside `(-1, 1)` (`slThreeRealUnitDiskSpectrum`). -/
+theorem slThreeRealUnitDiskSpectrum_of_cubic {M : Matrix (Fin 3) (Fin 3) ℝ} {c2 c1 c0 : ℝ}
     (hcp : M.charpoly = Polynomial.X ^ 3 - Polynomial.C c2 * Polynomial.X ^ 2 +
       Polynomial.C c1 * Polynomial.X - Polynomial.C c0)
-    {t0 t1 t2 t3 : ℝ} (hlt0 : -1 < t0) (h01 : t0 < t1) (h12 : t1 < t2) (h23 : t2 < t3)
-    (hlt3 : t3 < 1)
+    {t0 t1 t2 t3 : ℝ} (hlt0 : -1 ≤ t0) (h01 : t0 < t1) (h12 : t1 < t2) (h23 : t2 < t3)
+    (hlt3 : t3 ≤ 1)
     (hf0 : t0 ^ 3 - c2 * t0 ^ 2 + c1 * t0 - c0 < 0)
     (hf1 : 0 < t1 ^ 3 - c2 * t1 ^ 2 + c1 * t1 - c0)
     (hf2 : t2 ^ 3 - c2 * t2 ^ 2 + c1 * t2 - c0 < 0)
@@ -1078,10 +1023,12 @@ private lemma cubic_three_real_roots_in_Ioo {M : Matrix (Fin 3) (Fin 3) ℝ} {c2
   obtain ⟨r1, hr1m, hr1z⟩ := intermediate_value_Icc h01.le hfc.continuousOn ⟨hf0.le, hf1.le⟩
   obtain ⟨r2, hr2m, hr2z⟩ := intermediate_value_Icc' h12.le hfc.continuousOn ⟨hf2.le, hf1.le⟩
   obtain ⟨r3, hr3m, hr3z⟩ := intermediate_value_Icc h23.le hfc.continuousOn ⟨hf2.le, hf3.le⟩
+  have hr1_lo : t0 < r1 := lt_of_le_of_ne hr1m.1 fun h ↦ by rw [← h] at hr1z; linarith
   have hr1_hi : r1 < t1 := lt_of_le_of_ne hr1m.2 fun h ↦ by rw [h] at hr1z; linarith
   have hr2_lo : t1 < r2 := lt_of_le_of_ne hr2m.1 fun h ↦ by rw [← h] at hr2z; linarith
   have hr2_hi : r2 < t2 := lt_of_le_of_ne hr2m.2 fun h ↦ by rw [h] at hr2z; linarith
   have hr3_lo : t2 < r3 := lt_of_le_of_ne hr3m.1 fun h ↦ by rw [← h] at hr3z; linarith
+  have hr3_hi : r3 < t3 := lt_of_le_of_ne hr3m.2 fun h ↦ by rw [h] at hr3z; linarith
   have h12_lt : r1 < r2 := lt_trans hr1_hi hr2_lo
   have h23_lt : r2 < r3 := lt_trans hr2_hi hr3_lo
   have hroot : ∀ r : ℝ, f r = 0 →
@@ -1129,16 +1076,19 @@ private lemma cubic_three_real_roots_in_Ioo {M : Matrix (Fin 3) (Fin 3) ℝ} {c2
     have hroots_le := Polynomial.card_roots' (M.charpoly.map (algebraMap ℝ ℂ))
     change S.card ≤ (M.charpoly.map (algebraMap ℝ ℂ)).roots.card at hle_card
     omega
-  have hnorm_ofReal : ∀ r : ℝ, t0 ≤ r → r ≤ t3 → ‖(r : ℂ)‖ < 1 := fun r hlo hhi ↦ by
+  have hnorm_ofReal : ∀ r : ℝ, t0 < r → r < t3 → ‖(r : ℂ)‖ < 1 := fun r hlo hhi ↦ by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_lt]
     exact ⟨by linarith, by linarith⟩
   rcases hcases with rfl | rfl | rfl
-  · exact ⟨Complex.ofReal_im r1, hnorm_ofReal r1 hr1m.1 (by linarith [h12_lt, h23_lt, hr3m.2])⟩
-  · exact ⟨Complex.ofReal_im r2, hnorm_ofReal r2 (by linarith [hr1m.1, h12_lt])
-      (by linarith [h23_lt, hr3m.2])⟩
-  · exact ⟨Complex.ofReal_im r3, hnorm_ofReal r3 (by linarith [hr1m.1, h12_lt, h23_lt]) hr3m.2⟩
+  · exact ⟨Complex.ofReal_im r1, hnorm_ofReal r1 hr1_lo (by linarith [h12_lt, h23_lt, hr3_hi])⟩
+  · exact ⟨Complex.ofReal_im r2, hnorm_ofReal r2 (by linarith [hr1_lo, h12_lt])
+      (by linarith [h23_lt, hr3_hi])⟩
+  · exact ⟨Complex.ofReal_im r3, hnorm_ofReal r3 (by linarith [hr1_lo, h12_lt, h23_lt]) hr3_hi⟩
 
-private lemma cubic_complex_conjugate_in_unitDisk {M : Matrix (Fin 3) (Fin 3) ℝ} {c2 c1 c0 : ℝ}
+/-- Sufficient negative-discriminant and Vieta criterion for a `3 × 3` real matrix to have a
+non-real complex-conjugate eigenvalue pair and all eigenvalues strictly inside the open unit disk
+(`slConjPairUnitDiskSpectrum`). -/
+theorem slConjPairUnitDiskSpectrum_of_cubic {M : Matrix (Fin 3) (Fin 3) ℝ} {c2 c1 c0 : ℝ}
     (hcp : M.charpoly = Polynomial.X ^ 3 - Polynomial.C c2 * Polynomial.X ^ 2 +
       Polynomial.C c1 * Polynomial.X - Polynomial.C c0)
     (hdisc : 18 * (-c2) * c1 * (-c0) - 4 * (-c2) ^ 3 * (-c0) + (-c2) ^ 2 * c1 ^ 2 -
@@ -1190,28 +1140,24 @@ private lemma cubic_complex_conjugate_in_unitDisk {M : Matrix (Fin 3) (Fin 3) �
     rw [hrootsR] at hprod
     simp only [Multiset.map_cons, Multiset.map_singleton, Multiset.prod_cons,
       Multiset.prod_singleton] at hprod
-    have hprod' : M.charpoly = Polynomial.X ^ 3 - Polynomial.C (x1 + x2 + x3) * Polynomial.X ^ 2 +
+    have hprod' : M.charpoly =
+        Polynomial.X ^ 3 - Polynomial.C (x1 + x2 + x3) * Polynomial.X ^ 2 +
         Polynomial.C (x1 * x2 + x2 * x3 + x3 * x1) * Polynomial.X -
         Polynomial.C (x1 * x2 * x3) := by
       rw [hprod]; simp only [Polynomial.C_add, Polynomial.C_mul]; ring
-    have hc2 : c2 = x1 + x2 + x3 := by
-      have h := congrArg (fun p : Polynomial ℝ ↦ p.coeff 2) (hcp.symm.trans hprod')
-      simp only [Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_C_mul,
-        Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_C] at h
-      norm_num at h; linarith
-    have hc1 : c1 = x1 * x2 + x2 * x3 + x3 * x1 := by
-      have h := congrArg (fun p : Polynomial ℝ ↦ p.coeff 1) (hcp.symm.trans hprod')
-      simp only [Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_C_mul,
-        Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_C] at h
-      norm_num at h; linarith
-    have hc0 : c0 = x1 * x2 * x3 := by
-      have h := congrArg (fun p : Polynomial ℝ ↦ p.coeff 0) (hcp.symm.trans hprod')
-      simp only [Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_C_mul,
-        Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_C] at h
-      norm_num at h; linarith
+    have hcf : ∀ k : ℕ, (Polynomial.X ^ 3 - Polynomial.C c2 * Polynomial.X ^ 2 +
+        Polynomial.C c1 * Polynomial.X - Polynomial.C c0).coeff k = (Polynomial.X ^ 3 -
+        Polynomial.C (x1 + x2 + x3) * Polynomial.X ^ 2 +
+        Polynomial.C (x1 * x2 + x2 * x3 + x3 * x1) * Polynomial.X -
+        Polynomial.C (x1 * x2 * x3)).coeff k := fun k ↦ congrArg (·.coeff k) (hcp.symm.trans hprod')
+    have h2 := hcf 2; have h1 := hcf 1; have h0 := hcf 0
+    simp only [Polynomial.coeff_sub, Polynomial.coeff_add, Polynomial.coeff_C_mul,
+      Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_C] at h2 h1 h0
+    norm_num at h2 h1 h0
     have hid : 18 * (-c2) * c1 * (-c0) - 4 * (-c2) ^ 3 * (-c0) + (-c2) ^ 2 * c1 ^ 2 -
         4 * c1 ^ 3 - 27 * (-c0) ^ 2 = ((x1 - x2) * (x2 - x3) * (x3 - x1)) ^ 2 := by
-      rw [hc2, hc1, hc0]; ring
+      rw [show c2 = x1 + x2 + x3 by linarith, show c1 = x1 * x2 + x2 * x3 + x3 * x1 by linarith,
+        show c0 = x1 * x2 * x3 by linarith]; ring
     linarith [sq_nonneg ((x1 - x2) * (x2 - x3) * (x3 - x1))]
   obtain ⟨μ₀, hμ₀_spec, hμ₀_im⟩ := hex_nonreal
   have hconj_spec : starRingEnd ℂ μ₀ ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)) :=
@@ -1304,11 +1250,135 @@ private lemma cubic_complex_conjugate_in_unitDisk {M : Matrix (Fin 3) (Fin 3) �
   · rw [hr1_real, Complex.norm_real, Real.norm_eq_abs, abs_lt]
     exact ⟨by linarith [hx1_mem.1], by linarith [hx1_mem.2]⟩
 
-private lemma p2_zn_charpoly_of_params {alpha r w0L w0R w4L w4R sgn : ℝ} (halpha : alpha ≠ 0)
-    {dx : ℝ} (hdx : dx ≠ 0) {a dt : ℝ} (hr : a * dt / dx = r) {p : Polynomial ℝ}
-    (hcp0 : (slAmpUnitKernelEvenP2 (alpha ^ 2) r w0L w0R w4L w4R sgn).charpoly = p) :
-    (slAmpTemplateP2 alpha a dt dx w0L w0R w4L w4R sgn).charpoly = p := by
-  rw [(charpoly_slAmpTemplateP2 a dt halpha hdx w0L w0R w4L w4R sgn).1, hr, hcp0]
+private lemma charpoly_fin3_entries {M K : Matrix (Fin 3) (Fin 3) ℝ}
+    (hcp : M.charpoly = K.charpoly) {k00 k01 k02 k10 k11 k12 k20 k21 k22 c2 c1 c0 : ℝ}
+    (e00 : K 0 0 = k00) (e01 : K 0 1 = k01) (e02 : K 0 2 = k02)
+    (e10 : K 1 0 = k10) (e11 : K 1 1 = k11) (e12 : K 1 2 = k12)
+    (e20 : K 2 0 = k20) (e21 : K 2 1 = k21) (e22 : K 2 2 = k22)
+    (htr : k00 + k11 + k22 = c2)
+    (hm2 : (k00 * k11 - k01 * k10) + (k00 * k22 - k02 * k20) + (k11 * k22 - k12 * k21) = c1)
+    (hdet : k00 * (k11 * k22 - k12 * k21) - k01 * (k10 * k22 - k12 * k20) +
+      k02 * (k10 * k21 - k11 * k20) = c0) :
+    M.charpoly = Polynomial.X ^ 3 - Polynomial.C c2 * Polynomial.X ^ 2 +
+      Polynomial.C c1 * Polynomial.X - Polynomial.C c0 := by
+  have hdet' : k00 * k11 * k22 - k00 * k12 * k21 - k01 * k10 * k22 + k01 * k12 * k20 +
+      k02 * k10 * k21 - k02 * k11 * k20 = c0 := by linear_combination hdet
+  rw [hcp, charpoly_fin3, Matrix.det_fin_three,
+    e00, e01, e02, e10, e11, e12, e20, e21, e22, htr, hm2, hdet']
+
+private lemma unif_symm (dx : ℝ) :
+    (![-1 / 4 * dx, 0, 1 / 4 * dx] : Fin 3 → ℝ) = ![-(1 / 4) * dx, 0, (1 / 4) * dx] := by
+  ext i; fin_cases i <;> simp [neg_div]
+
+private lemma cheb2_symm (dx : ℝ) : chebyshevGaussCenteredNode 2 dx =
+    ![-(Real.sqrt 3 / 4) * dx, 0, (Real.sqrt 3 / 4) * dx] := by
+  rw [chebyshevGaussCenteredNode_two dx]; ext m; fin_cases m <;> simp [neg_div]
+
+private lemma sqrt3_div_4_sq : (Real.sqrt 3 / 4) ^ 2 = 3 / 16 := by
+  rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+
+/-- **Symbolic $P = 2$ Repaired Zero-Neighbor Uniform Characteristic Polynomial**
+(`alpha = 1 / 4`, all `omega, a, dt`, `dx ≠ 0`, `r := a * dt / dx`). -/
+theorem charpoly_slZeroNeighborAmpMatrix_two_uniform (omega a dt : ℝ) {dx : ℝ} (hdx : dx ≠ 0) :
+    let r : ℝ := a * dt / dx
+    let c2 : ℝ := 74 / 35 - 16 / 7 * r ^ 2 - 108 / 35 * omega * r ^ 2
+    let c1 : ℝ := 249 / 175 + 48 / 35 * r ^ 2 - 108 / 35 * omega * r ^ 2 -
+      34 / 175 * omega ^ 2 * r ^ 2 + 32 / 35 * omega ^ 2 * r ^ 4
+    let c0 : ℝ := 54 / 175 - 34 / 175 * omega ^ 2 * r ^ 2
+    (slZeroNeighborAmpMatrix omega a dt dx ![-1 / 4 * dx, 0, 1 / 4 * dx]).charpoly =
+      Polynomial.X ^ 3 - Polynomial.C c2 * Polynomial.X ^ 2 +
+        Polynomial.C c1 * Polynomial.X - Polynomial.C c0 := by
+  intro r c2 c1 c0
+  have heq : slZeroNeighborAmpMatrix omega a dt dx ![-1 / 4 * dx, 0, 1 / 4 * dx] =
+      slAmpTemplateP2 (1 / 4) a dt dx (1 / 2 - omega * r / 2) 0 0 (1 / 2 + omega * r / 2) 1 := by
+    rw [unif_symm, slZeroNeighborAmpMatrix_eq_template,
+      show omega * dt * a / (2 * dx) = omega * r / 2 by dsimp [r]; ring]
+  have hsim := (charpoly_slAmpTemplateP2 a dt (alpha := 1 / 4) (by norm_num) hdx
+    (1 / 2 - omega * r / 2) 0 0 (1 / 2 + omega * r / 2) 1).1
+  rw [show (1 / 4 : ℝ) ^ 2 = 1 / 16 by norm_num] at hsim
+  obtain ⟨k00, k01, k02, k10, k11, k12, k20, k21, k22⟩ :=
+    slAmpUnitKernelEvenP2_entries (1 / 16) r (1 / 2 - omega * r / 2) 0 0 (1 / 2 + omega * r / 2) 1
+  exact charpoly_fin3_entries (heq ▸ hsim) k00 k01 k02 k10 k11 k12 k20 k21 k22
+    (by dsimp [c2]; norm_num; ring) (by dsimp [c1]; norm_num; ring) (by dsimp [c0]; norm_num; ring)
+
+/-- **Symbolic $P = 2$ Repaired Zero-Neighbor Chebyshev Characteristic Polynomial**
+(`chebyshevGaussCenteredNode 2 dx`, all `omega, a, dt`, `dx ≠ 0`, `r := a * dt / dx`). -/
+theorem charpoly_slZeroNeighborAmpMatrix_two_chebyshev (omega a dt : ℝ) {dx : ℝ} (hdx : dx ≠ 0) :
+    let r : ℝ := a * dt / dx
+    let c2 : ℝ := 50 / 21 - 16 / 9 * r ^ 2 - 148 / 63 * omega * r ^ 2
+    let c1 : ℝ := 13 / 7 + 80 / 63 * r ^ 2 - 148 / 63 * omega * r ^ 2 -
+      2 / 21 * omega ^ 2 * r ^ 2 + 32 / 63 * omega ^ 2 * r ^ 4
+    let c0 : ℝ := 10 / 21 - 2 / 21 * omega ^ 2 * r ^ 2
+    (slZeroNeighborAmpMatrix omega a dt dx (chebyshevGaussCenteredNode 2 dx)).charpoly =
+      Polynomial.X ^ 3 - Polynomial.C c2 * Polynomial.X ^ 2 +
+        Polynomial.C c1 * Polynomial.X - Polynomial.C c0 := by
+  intro r c2 c1 c0
+  have heq : slZeroNeighborAmpMatrix omega a dt dx (chebyshevGaussCenteredNode 2 dx) =
+      slAmpTemplateP2 (Real.sqrt 3 / 4) a dt dx
+        (1 / 2 - omega * r / 2) 0 0 (1 / 2 + omega * r / 2) 1 := by
+    rw [cheb2_symm, slZeroNeighborAmpMatrix_eq_template,
+      show omega * dt * a / (2 * dx) = omega * r / 2 by dsimp [r]; ring]
+  have hsim := (charpoly_slAmpTemplateP2 a dt (by positivity : Real.sqrt 3 / 4 ≠ 0) hdx
+    (1 / 2 - omega * r / 2) 0 0 (1 / 2 + omega * r / 2) 1).1
+  rw [sqrt3_div_4_sq] at hsim
+  obtain ⟨k00, k01, k02, k10, k11, k12, k20, k21, k22⟩ :=
+    slAmpUnitKernelEvenP2_entries (3 / 16) r (1 / 2 - omega * r / 2) 0 0 (1 / 2 + omega * r / 2) 1
+  exact charpoly_fin3_entries (heq ▸ hsim) k00 k01 k02 k10 k11 k12 k20 k21 k22
+    (by dsimp [c2]; norm_num; ring) (by dsimp [c1]; norm_num; ring) (by dsimp [c0]; norm_num; ring)
+
+/-- **Symbolic $P = 2$ Printed Figure 5 Uniform Characteristic Polynomial**
+(`alpha = 1 / 4`, `a = 1`, all `omega, dt`, `dx ≠ 0`, `r := dt / dx`). -/
+theorem charpoly_slPrintedZeroNeighborAmpMatrix_two_uniform (omega dt : ℝ) {dx : ℝ}
+    (hdx : dx ≠ 0) :
+    let r : ℝ := dt / dx
+    let c2 : ℝ := -46 / 35 + 16 / 7 * r ^ 2 - 52 / 35 * omega * r ^ 2
+    let c1 : ℝ := 37 / 175 - 16 / 35 * r ^ 2 + 52 / 35 * omega * r ^ 2 +
+      34 / 175 * omega ^ 2 * r ^ 2 - 32 / 35 * omega ^ 2 * r ^ 4
+    let c0 : ℝ := 18 / 175 - 34 / 175 * omega ^ 2 * r ^ 2
+    (slPrintedZeroNeighborAmpMatrix omega 1 dt dx ![-1 / 4 * dx, 0, 1 / 4 * dx]).charpoly =
+      Polynomial.X ^ 3 - Polynomial.C c2 * Polynomial.X ^ 2 +
+        Polynomial.C c1 * Polynomial.X - Polynomial.C c0 := by
+  intro r c2 c1 c0
+  have heq : slPrintedZeroNeighborAmpMatrix omega 1 dt dx ![-1 / 4 * dx, 0, 1 / 4 * dx] =
+      slAmpTemplateP2 (1 / 4) 1 dt dx 0 (1 / 2 - omega * r / 2)
+        (1 / 2 + omega * r / 2) 0 (-1) := by
+    rw [unif_symm, slPrintedZeroNeighborAmpMatrix_eq_template,
+      show omega * dt / (2 * dx) = omega * r / 2 by dsimp [r]; ring]
+  have hsim := (charpoly_slAmpTemplateP2 1 dt (alpha := 1 / 4) (by norm_num) hdx
+    0 (1 / 2 - omega * r / 2) (1 / 2 + omega * r / 2) 0 (-1)).1
+  rw [show 1 * dt / dx = r by dsimp [r]; ring, show (1 / 4 : ℝ) ^ 2 = 1 / 16 by norm_num] at hsim
+  obtain ⟨k00, k01, k02, k10, k11, k12, k20, k21, k22⟩ :=
+    slAmpUnitKernelEvenP2_entries (1 / 16) r
+      0 (1 / 2 - omega * r / 2) (1 / 2 + omega * r / 2) 0 (-1)
+  exact charpoly_fin3_entries (heq ▸ hsim) k00 k01 k02 k10 k11 k12 k20 k21 k22
+    (by dsimp [c2]; norm_num; ring) (by dsimp [c1]; norm_num; ring) (by dsimp [c0]; norm_num; ring)
+
+/-- **Symbolic $P = 2$ Printed Figure 5 Chebyshev Characteristic Polynomial**
+(`chebyshevGaussCenteredNode 2 dx`, `a = 1`, all `omega, dt`, `dx ≠ 0`, `r := dt / dx`). -/
+theorem charpoly_slPrintedZeroNeighborAmpMatrix_two_chebyshev (omega dt : ℝ) {dx : ℝ}
+    (hdx : dx ≠ 0) :
+    let r : ℝ := dt / dx
+    let c2 : ℝ := -38 / 21 + 16 / 9 * r ^ 2 - 76 / 63 * omega * r ^ 2
+    let c1 : ℝ := 19 / 21 + 16 / 63 * r ^ 2 + 76 / 63 * omega * r ^ 2 +
+      2 / 21 * omega ^ 2 * r ^ 2 - 32 / 63 * omega ^ 2 * r ^ 4
+    let c0 : ℝ := -2 / 21 - 2 / 21 * omega ^ 2 * r ^ 2
+    (slPrintedZeroNeighborAmpMatrix omega 1 dt dx (chebyshevGaussCenteredNode 2 dx)).charpoly =
+      Polynomial.X ^ 3 - Polynomial.C c2 * Polynomial.X ^ 2 +
+        Polynomial.C c1 * Polynomial.X - Polynomial.C c0 := by
+  intro r c2 c1 c0
+  have heq : slPrintedZeroNeighborAmpMatrix omega 1 dt dx (chebyshevGaussCenteredNode 2 dx) =
+      slAmpTemplateP2 (Real.sqrt 3 / 4) 1 dt dx 0 (1 / 2 - omega * r / 2)
+        (1 / 2 + omega * r / 2) 0 (-1) := by
+    rw [cheb2_symm, slPrintedZeroNeighborAmpMatrix_eq_template,
+      show omega * dt / (2 * dx) = omega * r / 2 by dsimp [r]; ring]
+  have hsim := (charpoly_slAmpTemplateP2 1 dt (by positivity : Real.sqrt 3 / 4 ≠ 0) hdx
+    0 (1 / 2 - omega * r / 2) (1 / 2 + omega * r / 2) 0 (-1)).1
+  rw [show 1 * dt / dx = r by dsimp [r]; ring, sqrt3_div_4_sq] at hsim
+  obtain ⟨k00, k01, k02, k10, k11, k12, k20, k21, k22⟩ :=
+    slAmpUnitKernelEvenP2_entries (3 / 16) r
+      0 (1 / 2 - omega * r / 2) (1 / 2 + omega * r / 2) 0 (-1)
+  exact charpoly_fin3_entries (heq ▸ hsim) k00 k01 k02 k10 k11 k12 k20 k21 k22
+    (by dsimp [c2]; norm_num; ring) (by dsimp [c1]; norm_num; ring) (by dsimp [c0]; norm_num; ring)
 
 /-- **Repaired Zero-Neighbor `P = 2` Complex-Conjugate Stability**: at `alpha = 1 / 4`, `a = 1`,
 `omega = 1`, `dt / dx = 1 / 8` (`dx ≠ 0`), `slZeroNeighborAmpMatrix` has a non-real complex
@@ -1317,24 +1387,15 @@ theorem slZeroNeighborAmpMatrix_two_complex_conjugate_yet_stable {dx : ℝ} (hdx
     let M := slZeroNeighborAmpMatrix 1 1 (dx / 8) dx ![-1 / 4 * dx, 0, 1 / 4 * dx]
     slConjPairUnitDiskSpectrum M := by
   intro M
-  have hxi : (![-1 / 4 * dx, 0, 1 / 4 * dx] : Fin 3 → ℝ) = ![-(1 / 4) * dx, 0, (1 / 4) * dx] := by
-    ext i; fin_cases i <;> simp [neg_div]
-  have heq : M = slAmpTemplateP2 (1 / 4) 1 (dx / 8) dx (7 / 16) 0 0 (9 / 16) 1 := by
-    dsimp [M]; rw [hxi, slZeroNeighborAmpMatrix_eq_template]
-    rw [show 1 / 2 - 1 * (dx / 8) * 1 / (2 * dx) = 7 / 16 by field_simp [hdx]; norm_num,
-      show 1 / 2 + 1 * (dx / 8) * 1 / (2 * dx) = 9 / 16 by field_simp [hdx]; norm_num]
-  have hr : 1 * (dx / 8) / dx = 1 / 8 := by field_simp [hdx]
-  obtain ⟨k00, k01, k02, k10, k11, k12, k20, k21, k22⟩ :=
-    slAmpUnitKernelEvenP2_entries ((1 / 4 : ℝ) ^ 2) (1 / 8) (7 / 16) 0 0 (9 / 16) 1
+  have hcp0 := charpoly_slZeroNeighborAmpMatrix_two_uniform 1 1 (dx / 8) hdx
+  dsimp only at hcp0
   have hcp : M.charpoly = Polynomial.X ^ 3 - Polynomial.C (1137 / 560) * Polynomial.X ^ 2 +
       Polynomial.C (31209 / 22400) * Polynomial.X - Polynomial.C (1711 / 5600) := by
-    rw [heq]
-    refine p2_zn_charpoly_of_params (by norm_num) hdx hr ?_
-    rw [charpoly_fin3, Matrix.det_fin_three, k00, k01, k02, k10, k11, k12, k20, k21, k22]
-    norm_num
-  exact cubic_complex_conjugate_in_unitDisk hcp (a0 := 2 / 5) (a1 := 4 / 5) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (fun r ⟨hlo, hhi⟩ ↦ ⟨by linarith, (div_lt_one (by linarith)).mpr (by linarith)⟩)
+    dsimp [M]; rw [hcp0, show 1 * (dx / 8) / dx = 1 / 8 by field_simp [hdx]]; norm_num
+  refine slConjPairUnitDiskSpectrum_of_cubic hcp (a0 := 2 / 5) (a1 := 4 / 5)
+    ?_ ?_ ?_ ?_ ?_ ?_ (fun r ⟨hlo, hhi⟩ ↦
+      ⟨by linarith, (div_lt_one (by linarith)).mpr (by linarith)⟩)
+  all_goals norm_num
 
 /-- **Repaired Zero-Neighbor `P = 2` Chebyshev Regime Transition** (`chebyshevGaussCenteredNode 2`,
 `a = 1`, `omega = 1`, `dx ≠ 0`): at `dt / dx = 1 / 25` all 3 eigenvalues are real, distinct, and in
@@ -1346,43 +1407,21 @@ theorem slZeroNeighborAmpMatrix_two_chebyshev_regime {dx : ℝ} (hdx : dx ≠ 0)
     let M2 := slZeroNeighborAmpMatrix 1 1 (dx / 10) dx xi
     slThreeRealUnitDiskSpectrum M1 ∧ slConjPairUnitDiskSpectrum M2 := by
   intro xi M1 M2
-  have hxi : xi = ![-Real.sqrt 3 / 4 * dx, 0, Real.sqrt 3 / 4 * dx] :=
-    chebyshevGaussCenteredNode_two dx
-  have hxi' : xi = ![-(Real.sqrt 3 / 4) * dx, 0, (Real.sqrt 3 / 4) * dx] := by
-    rw [hxi]; ext m; fin_cases m <;> simp [neg_div]
-  have hal0 : Real.sqrt 3 / 4 ≠ 0 := by positivity
-  have hal2 : (Real.sqrt 3 / 4) ^ 2 = 3 / 16 := by
-    rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
-  have hM1 : M1 = slAmpTemplateP2 (Real.sqrt 3 / 4) 1 (dx / 25) dx (12 / 25) 0 0 (13 / 25) 1 := by
-    dsimp [M1]; rw [hxi', slZeroNeighborAmpMatrix_eq_template]
-    rw [show 1 / 2 - 1 * (dx / 25) * 1 / (2 * dx) = 12 / 25 by field_simp [hdx]; norm_num,
-      show 1 / 2 + 1 * (dx / 25) * 1 / (2 * dx) = 13 / 25 by field_simp [hdx]; norm_num]
-  obtain ⟨a00, a01, a02, a10, a11, a12, a20, a21, a22⟩ :=
-    slAmpUnitKernelEvenP2_entries ((Real.sqrt 3 / 4) ^ 2) (1 / 25) (12 / 25) 0 0 (13 / 25) 1
+  have hcp1_0 := charpoly_slZeroNeighborAmpMatrix_two_chebyshev 1 1 (dx / 25) hdx
+  have hcp2_0 := charpoly_slZeroNeighborAmpMatrix_two_chebyshev 1 1 (dx / 10) hdx
+  dsimp only at hcp1_0 hcp2_0
   have hcp1 : M1.charpoly = Polynomial.X ^ 3 - Polynomial.C (18698 / 7875) * Polynomial.X ^ 2 +
       Polynomial.C (15218969 / 8203125) * Polynomial.X - Polynomial.C (6248 / 13125) := by
-    rw [hM1]
-    refine p2_zn_charpoly_of_params hal0 hdx (by field_simp [hdx] : 1 * (dx / 25) / dx = 1 / 25) ?_
-    rw [charpoly_fin3, Matrix.det_fin_three, a00, a01, a02, a10, a11, a12, a20, a21, a22, hal2]
-    norm_num
-  have hM2 : M2 = slAmpTemplateP2 (Real.sqrt 3 / 4) 1 (dx / 10) dx (9 / 20) 0 0 (11 / 20) 1 := by
-    dsimp [M2]; rw [hxi', slZeroNeighborAmpMatrix_eq_template]
-    rw [show 1 / 2 - 1 * (dx / 10) * 1 / (2 * dx) = 9 / 20 by field_simp [hdx]; norm_num,
-      show 1 / 2 + 1 * (dx / 10) * 1 / (2 * dx) = 11 / 20 by field_simp [hdx]; norm_num]
-  obtain ⟨b00, b01, b02, b10, b11, b12, b20, b21, b22⟩ :=
-    slAmpUnitKernelEvenP2_entries ((Real.sqrt 3 / 4) ^ 2) (1 / 10) (9 / 20) 0 0 (11 / 20) 1
+    dsimp [M1]; rw [hcp1_0, show 1 * (dx / 25) / dx = 1 / 25 by field_simp [hdx]]; norm_num
   have hcp2 : M2.charpoly = Polynomial.X ^ 3 - Polynomial.C (737 / 315) * Polynomial.X ^ 2 +
       Polynomial.C (48443 / 26250) * Polynomial.X - Polynomial.C (499 / 1050) := by
-    rw [hM2]
-    refine p2_zn_charpoly_of_params hal0 hdx (by field_simp [hdx] : 1 * (dx / 10) / dx = 1 / 10) ?_
-    rw [charpoly_fin3, Matrix.det_fin_three, b00, b01, b02, b10, b11, b12, b20, b21, b22, hal2]
-    norm_num
-  refine ⟨cubic_three_real_roots_in_Ioo hcp1 (t0 := 0) (t1 := 4 / 5) (t2 := 9 / 10) (t3 := 49 / 50)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num),
-    cubic_complex_conjugate_in_unitDisk hcp2 (a0 := 1 / 2) (a1 := 9 / 10) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (fun r ⟨hlo, hhi⟩ ↦ ⟨by linarith, (div_lt_one (by linarith)).mpr (by linarith)⟩)⟩
+    dsimp [M2]; rw [hcp2_0, show 1 * (dx / 10) / dx = 1 / 10 by field_simp [hdx]]; norm_num
+  constructor
+  · refine slThreeRealUnitDiskSpectrum_of_cubic hcp1 (t0 := 0) (t1 := 4 / 5)
+      (t2 := 9 / 10) (t3 := 49 / 50) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num
+  · refine slConjPairUnitDiskSpectrum_of_cubic hcp2 (a0 := 1 / 2) (a1 := 9 / 10)
+      ?_ ?_ ?_ ?_ ?_ ?_ (fun r ⟨hlo, hhi⟩ ↦
+        ⟨by linarith, (div_lt_one (by linarith)).mpr (by linarith)⟩) <;> norm_num
 
 /-- **Figure 5 (`Lambda1`–`Lambda4`) Uniform Regime Transition**: at equidistant `alpha = 1 / 4`,
 `a = 1`, `omega = 1`, `dx ≠ 0`, `slPrintedZeroNeighborAmpMatrix` has 3 distinct real eigenvalues in
@@ -1394,40 +1433,21 @@ theorem slPrintedZeroNeighborAmpMatrix_two_uniform_regime {dx : ℝ} (hdx : dx �
     let M2 := slPrintedZeroNeighborAmpMatrix 1 1 (dx / 4) dx xi
     slThreeRealUnitDiskSpectrum M1 ∧ slConjPairUnitDiskSpectrum M2 := by
   intro xi M1 M2
-  have hxi : xi = ![-(1 / 4) * dx, 0, (1 / 4) * dx] := by
-    ext i; fin_cases i <;> simp [xi, neg_div]
-  have hM1 : M1 = slAmpTemplateP2 (1 / 4) 1 (dx / 5) dx 0 (2 / 5) (3 / 5) 0 (-1) := by
-    dsimp [M1]; rw [hxi, slPrintedZeroNeighborAmpMatrix_eq_template]
-    rw [show 1 / 2 - 1 * (dx / 5) / (2 * dx) = 2 / 5 by field_simp [hdx]; norm_num,
-      show 1 / 2 + 1 * (dx / 5) / (2 * dx) = 3 / 5 by field_simp [hdx]; norm_num]
-  obtain ⟨a00, a01, a02, a10, a11, a12, a20, a21, a22⟩ :=
-    slAmpUnitKernelEvenP2_entries ((1 / 4 : ℝ) ^ 2) (1 / 5) 0 (2 / 5) (3 / 5) 0 (-1)
+  have hcp1_0 := charpoly_slPrintedZeroNeighborAmpMatrix_two_uniform 1 (dx / 5) hdx
+  have hcp2_0 := charpoly_slPrintedZeroNeighborAmpMatrix_two_uniform 1 (dx / 4) hdx
+  dsimp only at hcp1_0 hcp2_0
   have hcp1 : M1.charpoly = Polynomial.X ^ 3 - Polynomial.C (-1122 / 875) * Polynomial.X ^ 2 +
       Polynomial.C (809 / 3125) * Polynomial.X - Polynomial.C (416 / 4375) := by
-    rw [hM1]
-    refine p2_zn_charpoly_of_params (by norm_num) hdx
-      (by field_simp [hdx] : 1 * (dx / 5) / dx = 1 / 5) ?_
-    rw [charpoly_fin3, Matrix.det_fin_three, a00, a01, a02, a10, a11, a12, a20, a21, a22]
-    norm_num
-  have hM2 : M2 = slAmpTemplateP2 (1 / 4) 1 (dx / 4) dx 0 (3 / 8) (5 / 8) 0 (-1) := by
-    dsimp [M2]; rw [hxi, slPrintedZeroNeighborAmpMatrix_eq_template]
-    rw [show 1 / 2 - 1 * (dx / 4) / (2 * dx) = 3 / 8 by field_simp [hdx]; norm_num,
-      show 1 / 2 + 1 * (dx / 4) / (2 * dx) = 5 / 8 by field_simp [hdx]; norm_num]
-  obtain ⟨b00, b01, b02, b10, b11, b12, b20, b21, b22⟩ :=
-    slAmpUnitKernelEvenP2_entries ((1 / 4 : ℝ) ^ 2) (1 / 4) 0 (3 / 8) (5 / 8) 0 (-1)
+    dsimp [M1]; rw [hcp1_0, show (dx / 5) / dx = 1 / 5 by field_simp [hdx]]; norm_num
   have hcp2 : M2.charpoly = Polynomial.X ^ 3 - Polynomial.C (-177 / 140) * Polynomial.X ^ 2 +
       Polynomial.C (199 / 700) * Polynomial.X - Polynomial.C (127 / 1400) := by
-    rw [hM2]
-    refine p2_zn_charpoly_of_params (by norm_num) hdx
-      (by field_simp [hdx] : 1 * (dx / 4) / dx = 1 / 4) ?_
-    rw [charpoly_fin3, Matrix.det_fin_three, b00, b01, b02, b10, b11, b12, b20, b21, b22]
-    norm_num
-  refine ⟨cubic_three_real_roots_in_Ioo hcp1 (t0 := -9 / 10) (t1 := -3 / 4) (t2 := 0) (t3 := 1 / 2)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num),
-    cubic_complex_conjugate_in_unitDisk hcp2 (a0 := 1 / 8) (a1 := 1 / 2) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (fun r ⟨hlo, hhi⟩ ↦ ⟨by linarith, (div_lt_one (by linarith)).mpr (by linarith)⟩)⟩
+    dsimp [M2]; rw [hcp2_0, show (dx / 4) / dx = 1 / 4 by field_simp [hdx]]; norm_num
+  constructor
+  · refine slThreeRealUnitDiskSpectrum_of_cubic hcp1 (t0 := -9 / 10) (t1 := -3 / 4)
+      (t2 := 0) (t3 := 1 / 2) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num
+  · refine slConjPairUnitDiskSpectrum_of_cubic hcp2 (a0 := 1 / 8) (a1 := 1 / 2)
+      ?_ ?_ ?_ ?_ ?_ ?_ (fun r ⟨hlo, hhi⟩ ↦
+        ⟨by linarith, (div_lt_one (by linarith)).mpr (by linarith)⟩) <;> norm_num
 
 /-- **Figure 5 (`Lambda1`–`Lambda4`) Chebyshev Regime Transition**: at
 `chebyshevGaussCenteredNode 2`, `a = 1`, `omega = 1`, `dx ≠ 0`, `slPrintedZeroNeighborAmpMatrix` has
@@ -1439,43 +1459,21 @@ theorem slPrintedZeroNeighborAmpMatrix_two_chebyshev_regime {dx : ℝ} (hdx : dx
     let M2 := slPrintedZeroNeighborAmpMatrix 1 1 (dx / 8) dx xi
     slThreeRealUnitDiskSpectrum M1 ∧ slConjPairUnitDiskSpectrum M2 := by
   intro xi M1 M2
-  have hxi : xi = ![-Real.sqrt 3 / 4 * dx, 0, Real.sqrt 3 / 4 * dx] :=
-    chebyshevGaussCenteredNode_two dx
-  have hxi' : xi = ![-(Real.sqrt 3 / 4) * dx, 0, (Real.sqrt 3 / 4) * dx] := by
-    rw [hxi]; ext m; fin_cases m <;> simp [neg_div]
-  have hal0 : Real.sqrt 3 / 4 ≠ 0 := by positivity
-  have hal2 : (Real.sqrt 3 / 4) ^ 2 = 3 / 16 := by
-    rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
-  have hM1 : M1 = slAmpTemplateP2 (Real.sqrt 3 / 4) 1 (dx / 10) dx 0 (9 / 20) (11 / 20) 0 (-1) := by
-    dsimp [M1]; rw [hxi', slPrintedZeroNeighborAmpMatrix_eq_template]
-    rw [show 1 / 2 - 1 * (dx / 10) / (2 * dx) = 9 / 20 by field_simp [hdx]; norm_num,
-      show 1 / 2 + 1 * (dx / 10) / (2 * dx) = 11 / 20 by field_simp [hdx]; norm_num]
-  obtain ⟨a00, a01, a02, a10, a11, a12, a20, a21, a22⟩ :=
-    slAmpUnitKernelEvenP2_entries ((Real.sqrt 3 / 4) ^ 2) (1 / 10) 0 (9 / 20) (11 / 20) 0 (-1)
+  have hcp1_0 := charpoly_slPrintedZeroNeighborAmpMatrix_two_chebyshev 1 (dx / 10) hdx
+  have hcp2_0 := charpoly_slPrintedZeroNeighborAmpMatrix_two_chebyshev 1 (dx / 8) hdx
+  dsimp only at hcp1_0 hcp2_0
   have hcp1 : M1.charpoly = Polynomial.X ^ 3 - Polynomial.C (-947 / 525) * Polynomial.X ^ 2 +
       Polynomial.C (3451 / 3750) * Polynomial.X - Polynomial.C (-101 / 1050) := by
-    rw [hM1]
-    refine p2_zn_charpoly_of_params hal0 hdx (by field_simp [hdx] : 1 * (dx / 10) / dx = 1 / 10) ?_
-    rw [charpoly_fin3, Matrix.det_fin_three, a00, a01, a02, a10, a11, a12, a20, a21, a22, hal2]
-    norm_num
-  have hM2 : M2 = slAmpTemplateP2 (Real.sqrt 3 / 4) 1 (dx / 8) dx 0 (7 / 16) (9 / 16) 0 (-1) := by
-    dsimp [M2]; rw [hxi', slPrintedZeroNeighborAmpMatrix_eq_template]
-    rw [show 1 / 2 - 1 * (dx / 8) / (2 * dx) = 7 / 16 by field_simp [hdx]; norm_num,
-      show 1 / 2 + 1 * (dx / 8) / (2 * dx) = 9 / 16 by field_simp [hdx]; norm_num]
-  obtain ⟨b00, b01, b02, b10, b11, b12, b20, b21, b22⟩ :=
-    slAmpUnitKernelEvenP2_entries ((Real.sqrt 3 / 4) ^ 2) (1 / 8) 0 (7 / 16) (9 / 16) 0 (-1)
+    dsimp [M1]; rw [hcp1_0, show (dx / 10) / dx = 1 / 10 by field_simp [hdx]]; norm_num
   have hcp2 : M2.charpoly = Polynomial.X ^ 3 - Polynomial.C (-605 / 336) * Polynomial.X ^ 2 +
       Polynomial.C (2497 / 2688) * Polynomial.X - Polynomial.C (-65 / 672) := by
-    rw [hM2]
-    refine p2_zn_charpoly_of_params hal0 hdx (by field_simp [hdx] : 1 * (dx / 8) / dx = 1 / 8) ?_
-    rw [charpoly_fin3, Matrix.det_fin_three, b00, b01, b02, b10, b11, b12, b20, b21, b22, hal2]
-    norm_num
-  refine ⟨cubic_three_real_roots_in_Ioo hcp1 (t0 := -19 / 20) (t1 := -4 / 5) (t2 := -1 / 2)
-      (t3 := 0) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num),
-    cubic_complex_conjugate_in_unitDisk hcp2 (a0 := -1 / 4) (a1 := -1 / 8) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (fun r ⟨hlo, hhi⟩ ↦ ⟨by linarith, by rw [div_lt_one_of_neg (by linarith)]; linarith⟩)⟩
+    dsimp [M2]; rw [hcp2_0, show (dx / 8) / dx = 1 / 8 by field_simp [hdx]]; norm_num
+  constructor
+  · refine slThreeRealUnitDiskSpectrum_of_cubic hcp1 (t0 := -19 / 20) (t1 := -4 / 5)
+      (t2 := -1 / 2) (t3 := 0) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num
+  · refine slConjPairUnitDiskSpectrum_of_cubic hcp2 (a0 := -1 / 4) (a1 := -1 / 8)
+      ?_ ?_ ?_ ?_ ?_ ?_ (fun r ⟨hlo, hhi⟩ ↦ ⟨by linarith, by
+        rw [div_lt_one_of_neg (by linarith)]; linarith⟩) <;> norm_num
 
 end PeriodicAndZeroNeighborP2Eigenvalues
 

@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.InformationTheory.Coding.ConstantWeight
 public import PaperLib.InformationTheory.Coding.JohnsonElias
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.InformationTheory.Hamming
@@ -24,44 +25,44 @@ import Mathlib.Tactic.Ring
 /-!
 # Binary Constant Weight Codes, Inner-Product Distance, and Combinatorial Matrices
 
-Formalization of Sections I, III-A (Theorems 1–2 and $\mathbf{P}(n, w)$), and III-B (Theorem 3 /
-`\label{thm:uniformity}`) of Kein Yukiyoshi and Naoki Ishikawa,
+Formalization of Sections I, III-A (Theorems 1–2 and $\mathbf{P}(n, w)$), and III-B (Theorem 3)
+of Kein Yukiyoshi and Naoki Ishikawa,
 *Quantum Search Algorithm for Binary Constant Weight Codes* (`arXiv:2211.04637v1`):
 
 1. **Binary constant weight codes and inner-product Hamming distance**:
-   - `Papers.«arxiv-2211.04637».binaryDot`: inner product $\langle \mathbf{c}_m, \mathbf{c}_{m'}
+   - `Papers.arxiv_2211_04637.binaryDot`: inner product $\langle \mathbf{c}_m, \mathbf{c}_{m'}
      \rangle = \sum_{i=0}^{n-1} c_{m,i} c_{m',i}$ on binary words `Fin n → ZMod 2`.
-   - `Papers.«arxiv-2211.04637».IsConstantWeightCode`: binary constant-weight code condition
+   - `Papers.arxiv_2211_04637.IsConstantWeightCode`: binary constant-weight code condition
      $(n, w, M, d)$ on `Finset (Fin n → ZMod 2)` and equivalence with `TauCeti` extremal sizes
      `TauCeti.maxHammingConstWeightCodeCard 2 n d w`.
-   - `Papers.«arxiv-2211.04637».hammingDist_eq_two_mul_sub_binaryDot`: Theorem 1 establishing
+   - `Papers.arxiv_2211_04637.hammingDist_eq_two_mul_sub_binaryDot`: Theorem 1 establishing
      $d(\mathbf{c}_m, \mathbf{c}_{m'}) = 2(w - \langle \mathbf{c}_m, \mathbf{c}_{m'} \rangle)$,
      evenness of pairwise Hamming distances, and the minimum-distance formula.
 2. **Power-sum minimum-distance objective (Theorem 2)**:
-   - `Papers.«arxiv-2211.04637».quboExp`: exponential weight
+   - `Papers.arxiv_2211_04637.quboExp`: exponential weight
      $l = \lfloor \log \binom{M}{2} / \log(1 + \frac{2}{2w - d}) + 1 \rfloor$ and repaired
      logarithmic bound `quboExp_le_linear_log`.
-   - `Papers.«arxiv-2211.04637».isConstantWeightCode_of_minimizes_powSum`: Theorem 2 showing every
+   - `Papers.arxiv_2211_04637.isConstantWeightCode_of_minimizes_powSum`: Theorem 2 showing every
      minimizer of $s(\mathcal{C}) = \sum_{m < m'} \langle \mathbf{c}_m, \mathbf{c}_{m'} \rangle^l$
      has minimum distance at least $d$ (plus the $d = 2w$ bound $M \le \lfloor n / w \rfloor$).
 3. **Combinatorial matrix $\mathbf{P}(n, w)$ and column-permutation uniformity (Theorem 3)**:
-   - `Papers.«arxiv-2211.04637».combRow`, `Papers.«arxiv-2211.04637».combRowEquiv`,
-     `Papers.«arxiv-2211.04637».combRow_zero`: recursive combinatorial matrix
+   - `Papers.arxiv_2211_04637.combRow`, `Papers.arxiv_2211_04637.combRowEquiv`,
+     `Papers.arxiv_2211_04637.combRow_zero`: recursive combinatorial matrix
      $\mathbf{P}(n, w) \in \mathbb{F}_2^{\binom{n}{w} \times n}$ bijecting with all length-`n`,
      weight-`w` binary words.
-   - `Papers.«arxiv-2211.04637».exists_isConstantWeightCode_mem_of_exists`: Theorem 3
-     (`\label{thm:uniformity}`) showing any feasible $(n, w, M, d)$ parameter tuple admits a code
+   - `Papers.arxiv_2211_04637.exists_isConstantWeightCode_mem_of_exists`: Theorem 3
+     showing any feasible $(n, w, M, d)$ parameter tuple admits a code
      containing any prescribed weight-$w$ codeword via column permutation.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.04637v1`):
-  - Section I & Table I (`\label{table:sym}`): `binaryDot`, `IsConstantWeightCode`,
+  - Section I & Table I: `binaryDot`, `IsConstantWeightCode`,
     `exists_isConstantWeightCode_iff_le_maxCard`.
-  - Section III-A (Theorem 1 / `\label{eq:hamming_distance}`, Theorem 2 / `\label{eq:minimize}`,
-    eqs. `(14)`–`(26)`, `(30)`): `hammingDist_eq_two_mul_sub_binaryDot`, `quboExp`,
+  - Section III-A (Theorem 1, Theorem 2, eqs. `(14)`–`(26)`, `(30)`):
+    `hammingDist_eq_two_mul_sub_binaryDot`, `quboExp`,
     `isConstantWeightCode_of_minimizes_powSum`, `combRow`, `combRowEquiv`.
-  - Section III-B (`\label{thm:uniformity}`, eq. `(39)` / `\label{eq:l_upper}`):
+  - Section III-B (Theorem 3, eq. `(39)`):
     `exists_isConstantWeightCode_mem_of_exists`, `quboExp_le_linear_log`.
 
 ## Formalization notes
@@ -70,13 +71,13 @@ Formalization of Sections I, III-A (Theorems 1–2 and $\mathbf{P}(n, w)$), and 
   writes $d \ne 2w$ while treating $d = 2w$ separately in its footnote;
   `isConstantWeightCode_of_minimizes_powSum` assumes $d < 2w$ and
   `card_le_div_of_dist_eq_two_mul_weight` proves the $d = 2w$ bound $M \le \lfloor n / w \rfloor$.
-- In Section III-B eq. `(39)` (`\label{eq:l_upper}`), the bound
+- In Section III-B eq. `(39)`, the bound
   $l \le \lfloor \frac{1}{2} \log \binom{M}{2} + 1 \rfloor$ fails when $d < 2w$ because
   $\log(1 + \frac{2}{2w - d}) \le \log 3 < 2$; `quboExp_le_linear_log` establishes the repaired
   bound $l \le \lfloor \frac{2w - d + 2}{2} \log \binom{M}{2} + 1 \rfloor$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_04637
 
@@ -92,11 +93,11 @@ def binaryDot {n : ℕ} (u v : Fin n → ZMod 2) : ℕ :=
   ∑ i : Fin n, (u i).val * (v i).val
 
 lemma binaryDot_def {n : ℕ} (u v : Fin n → ZMod 2) :
-    binaryDot u v = ∑ i : Fin n, (u i).val * (v i).val := rfl
+    binaryDot u v = ∑ i : Fin n, (u i).val * (v i).val := by rfl
 
 @[grind =]
 lemma binaryDot_apply {n : ℕ} (u v : Fin n → ZMod 2) :
-    binaryDot u v = ∑ i : Fin n, (u i).val * (v i).val := rfl
+    binaryDot u v = ∑ i : Fin n, (u i).val * (v i).val := by rfl
 
 /-- Symmetry of the binary inner product. -/
 theorem binaryDot_comm {n : ℕ} (u v : Fin n → ZMod 2) : binaryDot u v = binaryDot v u := by
@@ -237,18 +238,17 @@ section PowerSumTheorem
 /-- Binary constant-weight code condition $(n, w, M, d)$: `C` is a set of `M` binary words of
 length `n`, each of Hamming weight `w`, with pairwise Hamming distance at least `d`. -/
 def IsConstantWeightCode (n w M d : ℕ) (C : Finset (Fin n → ZMod 2)) : Prop :=
-  C.card = M ∧ (∀ c ∈ C, hammingNorm c = w) ∧ ∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ hammingDist x y
+  C.card = M ∧ Coding.IsConstantWeightCode w d C
 
 lemma isConstantWeightCode_def (n w M d : ℕ) (C : Finset (Fin n → ZMod 2)) :
-    IsConstantWeightCode n w M d C =
-      (C.card = M ∧ (∀ c ∈ C, hammingNorm c = w) ∧
-        ∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ hammingDist x y) := rfl
+    IsConstantWeightCode n w M d C = (C.card = M ∧ Coding.IsConstantWeightCode w d C) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isConstantWeightCode_iff (n w M d : ℕ) (C : Finset (Fin n → ZMod 2)) :
     IsConstantWeightCode n w M d C ↔
       C.card = M ∧ (∀ c ∈ C, hammingNorm c = w) ∧
-        ∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ hammingDist x y := Iff.rfl
+        ∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ hammingDist x y := by
+  rw [isConstantWeightCode_def, Coding.isConstantWeightCode_iff]
 
 /-- Bridge to `TauCeti.maxHammingConstWeightCodeCard` ($A(n, d, w)$): a code satisfying
 `IsConstantWeightCode n w M d C` exists if and only if
@@ -258,7 +258,8 @@ theorem exists_isConstantWeightCode_iff_le_maxCard {n w M d : ℕ} :
       M ≤ TauCeti.maxHammingConstWeightCodeCard 2 n d w := by
   classical
   constructor
-  · rintro ⟨C, hcard, hw, hd⟩
+  · rintro ⟨C, hC⟩
+    rcases (isConstantWeightCode_iff n w M d C).mp hC with ⟨hcard, hw, hd⟩
     have hle := TauCeti.card_le_maxHammingConstWeightCodeCard
       (q := 2) (n := n) (d := d) (w := w) hw hd (Fintype.card_fin n) (ZMod.card 2)
     omega
@@ -268,7 +269,7 @@ theorem exists_isConstantWeightCode_iff_le_maxCard {n w M d : ℕ} :
     obtain ⟨C', hC'_sub, hC'_card⟩ := Finset.exists_subset_card_eq hM_le_C₀
     let σ : Fin 2 ≃ ZMod 2 := (ZMod.finEquiv 2).symm.toEquiv
     let Φ := TauCeti.hammingIsometry (Equiv.refl (Fin n)) (fun _ ↦ σ)
-    refine ⟨C'.image Φ, ?_, ?_, ?_⟩
+    refine ⟨C'.image Φ, (isConstantWeightCode_iff n w M d (C'.image Φ)).mpr ⟨?_, ?_, ?_⟩⟩
     · rw [TauCeti.card_image_hammingIsometry, hC'_card]
     · intro c hc
       rcases Finset.mem_image.mp hc with ⟨x, hx, rfl⟩
@@ -286,6 +287,7 @@ constant-weight code have disjoint supports, so $M \le \lfloor n / w \rfloor$. -
 theorem card_le_div_of_dist_eq_two_mul_weight {n w M : ℕ} (hw : 1 ≤ w)
     {C : Finset (Fin n → ZMod 2)} (hC : IsConstantWeightCode n w M (2 * w) C) :
     M ≤ n / w := by
+  rw [isConstantWeightCode_iff] at hC
   rcases hC with ⟨rfl, hwt, hd⟩
   have hdisj : (C : Set (Fin n → ZMod 2)).PairwiseDisjoint
       (fun c ↦ Finset.univ.filter fun i ↦ c i ≠ 0) := by
@@ -319,7 +321,7 @@ noncomputable def quboExp (w M d : ℕ) : ℕ :=
 
 lemma quboExp_def (w M d : ℕ) :
     quboExp w M d = Nat.floor (Real.log (Nat.choose M 2 : ℝ) /
-      Real.log (1 + 2 / (2 * (w : ℝ) - (d : ℝ))) + 1) := rfl
+      Real.log (1 + 2 / (2 * (w : ℝ) - (d : ℝ))) + 1) := by rfl
 
 /-- When $d < 2w$ and $M \ge 2$, the exponent `quboExp w M d` is at least `1`. -/
 theorem one_le_quboExp {w M d : ℕ} (hM : 2 ≤ M) (hdw : d < 2 * w) :
@@ -442,7 +444,7 @@ noncomputable def powSumObj (w M d : ℕ) {n : ℕ} (C : Finset (Fin n → ZMod 
   ∑ p ∈ C.offDiag, (binaryDot p.1 p.2 : ℝ) ^ quboExp w M d
 
 lemma powSumObj_def (w M d : ℕ) {n : ℕ} (C : Finset (Fin n → ZMod 2)) :
-    powSumObj w M d C = ∑ p ∈ C.offDiag, (binaryDot p.1 p.2 : ℝ) ^ quboExp w M d := rfl
+    powSumObj w M d C = ∑ p ∈ C.offDiag, (binaryDot p.1 p.2 : ℝ) ^ quboExp w M d := by rfl
 
 /-- Ordered-index form of `powSumObj`: for an injective enumeration `c : Fin M → Fin n → ZMod 2`
 of `C`, `powSumObj` equals $2 \sum_{0 \le m < m' < M} \langle c_m, c_{m'} \rangle^l$. -/
@@ -528,11 +530,13 @@ theorem isConstantWeightCode_of_minimizes_powSum {n w M d : ℕ} (hdw : d < 2 * 
     (hmin : ∀ C' : Finset (Fin n → ZMod 2),
       C'.card = M → (∀ c ∈ C', hammingNorm c = w) → powSumObj w M d C ≤ powSumObj w M d C') :
     IsConstantWeightCode n w M d C := by
+  rw [isConstantWeightCode_iff]
   refine ⟨hC_card, hC_wt, ?_⟩
   by_contra hnot
   push Not at hnot
   rcases hnot with ⟨x₀, hx₀, y₀, hy₀, hxy₀, hdist_lt⟩
-  obtain ⟨C₀, hC₀_card, hC₀_wt, hC₀_dist⟩ := hex
+  obtain ⟨C₀, hC₀⟩ := hex
+  rcases (isConstantWeightCode_iff n w M d C₀).mp hC₀ with ⟨hC₀_card, hC₀_wt, hC₀_dist⟩
   set k : ℕ := (d + 1) / 2
   set l : ℕ := quboExp w M d
   have hk_le_w : k ≤ w := by omega
@@ -602,17 +606,17 @@ end PowerSumTheorem
 section CombinatorialMatrixAndUniformity
 
 /-- Index decomposition equivalence for the recursive definition of $\mathbf{P}(n, w)$. -/
-def combEquiv (n w : ℕ) :
+@[expose] def combEquiv (n w : ℕ) :
     Fin (Nat.choose (n + 1) (w + 1)) ≃
       Fin (Nat.choose n w) ⊕ Fin (Nat.choose n (w + 1)) :=
   (finCongr (Nat.choose_succ_succ n w)).trans finSumFinEquiv.symm
 
 lemma combEquiv_def (n w : ℕ) :
-    combEquiv n w = (finCongr (Nat.choose_succ_succ n w)).trans finSumFinEquiv.symm := rfl
+    combEquiv n w = (finCongr (Nat.choose_succ_succ n w)).trans finSumFinEquiv.symm := by rfl
 
 /-- Recursive combinatorial matrix $\mathbf{P}(n, w) \in \mathbb{F}_2^{\binom{n}{w} \times n}$
 of all length-`n`, weight-`w` binary words, indexed by $r \in \{0, \dots, \binom{n}{w} - 1\}$. -/
-def combRow : (n w : ℕ) → Fin (Nat.choose n w) → Fin n → ZMod 2
+@[expose] def combRow : (n w : ℕ) → Fin (Nat.choose n w) → Fin n → ZMod 2
   | _, 0, _ => fun _ ↦ (0 : ZMod 2)
   | 0, _ + 1, r => Fin.elim0 (by simpa using r)
   | n + 1, w + 1, r =>
@@ -632,7 +636,7 @@ private lemma hammingNorm_cons {n : ℕ} (a : ZMod 2) (x : Fin n → ZMod 2) :
 theorem hammingNorm_combRow : ∀ {n w : ℕ}, w ≤ n →
     ∀ r : Fin (Nat.choose n w), hammingNorm (combRow n w r) = w
   | n, 0, _, r => by
-    have hzero : (fun _ : Fin n ↦ (0 : ZMod 2)) = 0 := rfl
+    have hzero : (fun _ : Fin n ↦ (0 : ZMod 2)) = 0 := by rfl
     simp [combRow, hzero]
   | 0, w + 1, hwn, _ => by
     omega
@@ -706,7 +710,7 @@ noncomputable def combRowEquiv {n w : ℕ} (hwn : w ≤ n) :
 @[simp, grind =]
 theorem combRowEquiv_apply {n w : ℕ} (hwn : w ≤ n) (r : Fin (Nat.choose n w)) :
     (combRowEquiv hwn r : Fin n → ZMod 2) = combRow n w r :=
-  rfl
+  by rfl
 
 /-- Surjectivity of `combRow n w` onto length-`n`, weight-`w` binary words (`w ≤ n`). -/
 theorem exists_combRow_eq_of_hammingNorm_eq {n w : ℕ} (hwn : w ≤ n)
@@ -752,7 +756,10 @@ theorem exists_isConstantWeightCode_mem_of_exists {n w M d : ℕ} (hM : 1 ≤ M)
     {c : Fin n → ZMod 2} (hc : hammingNorm c = w) :
     ∃ C : Finset (Fin n → ZMod 2), IsConstantWeightCode n w M d C ∧ c ∈ C := by
   classical
-  obtain ⟨C₀, hC₀_card, hC₀_wt, hC₀_dist⟩ := hex
+  obtain ⟨C₀, hC₀⟩ := hex
+  have hC₀_card : C₀.card = M := hC₀.1
+  have hC₀_cw : Coding.IsConstantWeightCode w d C₀ := hC₀.2
+  have hC₀_wt : ∀ c ∈ C₀, hammingNorm c = w := fun c hc ↦ hC₀_cw.hammingNorm_eq hc
   obtain ⟨c₀, hc₀⟩ := Finset.card_pos.mp (by omega : 0 < C₀.card)
   let S₀ : Finset (Fin n) := Finset.univ.filter fun i ↦ c₀ i ≠ 0
   let S : Finset (Fin n) := Finset.univ.filter fun i ↦ c i ≠ 0
@@ -804,16 +811,8 @@ theorem exists_isConstantWeightCode_mem_of_exists {n w M d : ℕ} (hM : 1 ≤ M)
   have hact_inj : Function.Injective act := fun x y h ↦ by
     ext i
     simpa [act] using congrFun h (π.symm i)
-  refine ⟨C₀.image act, ⟨?_, ?_, ?_⟩, ?_⟩
+  refine ⟨C₀.image act, ⟨?_, hC₀_cw.image_coordEquiv π⟩, ?_⟩
   · rw [Finset.card_image_of_injective C₀ hact_inj, hC₀_card]
-  · intro x hx
-    rcases Finset.mem_image.mp hx with ⟨y, hy, rfl⟩
-    rw [Equiv.hammingNorm_comp π y, hC₀_wt y hy]
-  · intro x hx y hy hne
-    rcases Finset.mem_image.mp hx with ⟨x', hx', rfl⟩
-    rcases Finset.mem_image.mp hy with ⟨y', hy', rfl⟩
-    rw [Equiv.hammingDist_comp π x' y']
-    exact hC₀_dist x' hx' y' hy' (fun h ↦ hne (congrArg act h))
   · exact Finset.mem_image.mpr ⟨c₀, hc₀, hcπ⟩
 
 end CombinatorialMatrixAndUniformity

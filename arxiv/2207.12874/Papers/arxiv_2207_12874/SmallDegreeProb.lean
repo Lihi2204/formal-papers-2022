@@ -19,7 +19,7 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 /-!
 # Small Probability of Equal Degrees in Random Bipartite Subgraphs
 
-This module formalizes the random-subset anti-concentration lemma (`\ref{small-prob-same-degree}`)
+This module formalizes the random-subset anti-concentration lemma (Lemma 3.2)
 from Section 3.2 ("Degree control from pair-stars and pair-matchings") of Eoin Long and
 Laurențiu Ploscaru (`main.tex`, `arXiv:2207.12874v2`).
 
@@ -36,9 +36,9 @@ on `T → Bool` and integrating over the complement.
   degrees and degree differences in `boolToFinset b`.
 - `uniformBoolCubeMeasure_real_sum_eq_le`: randomness-exposure Littlewood–Offord estimate on a
   large subset `T : Finset V₂`.
-- `small_prob_same_degree_pair` (`\ref{small-prob-same-degree}` (i)): for pairs `x, y : V₁` with
+- `small_prob_same_degree_pair` (Lemma 3.2 (i)): for pairs `x, y : V₁` with
   `|div(x, y)| ≥ δ * |V₂|`, `P(d^W(x) = d^W(y)) ≤ C * |V₂| ^ (-1/2)`.
-- `small_prob_same_degree_orderedPair` (`\ref{small-prob-same-degree}` (ii)): for pairs
+- `small_prob_same_degree_orderedPair` (Lemma 3.2 (ii)): for pairs
   `(x₁, y₁)` (ordered) and `(x₂, y₂)` with `|divb(x₁, y₁) \ N(x₂)| ≥ δ * |V₂|` and
   `|divb(x₁, y₁) \ N(y₂)| ≥ δ * |V₂|`,
   `P(deg-diff^W(x₁, y₁) = deg-diff^W(x₂, y₂)) ≤ C * |V₂| ^ (-1/2)`.
@@ -46,7 +46,7 @@ on `T → Bool` and integrating over the complement.
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2207.12874v2`), Section 3.2,
-Lemma `\ref{small-prob-same-degree}` (lines 507–528).
+Lemma 3.2 (lines 507–528).
 
 ## Formalization notes
 
@@ -208,11 +208,11 @@ theorem uniformBoolCubeMeasure_real_sum_eq_le {V₂ : Type*} [Fintype V₂] [Non
 
 end Exposure
 
-/-! ### 3. Main Anti-Concentration Estimates (`\ref{small-prob-same-degree}`) -/
+/-! ### 3. Main Anti-Concentration Estimates (Lemma 3.2) -/
 
 section SmallDegreeProb
 
-/-- **Lemma (`\ref{small-prob-same-degree}` (i))**: For `δ > 0`, there is `C > 0` depending only
+/-- **Lemma (Lemma 3.2 (i))**: For `δ > 0`, there is `C > 0` depending only
 on `δ` such that if `x, y : V₁` satisfy `|div_G(x, y)| ≥ δ |V₂|`, then for a uniformly random
 subset `W = boolToFinset b ⊆ V₂`, `P(d_G^W(x) = d_G^W(y)) ≤ C |V₂| ^ (-1/2)`. -/
 theorem small_prob_same_degree_pair :
@@ -252,7 +252,7 @@ theorem small_prob_same_degree_pair :
   rw [hevent]
   exact uniformBoolCubeMeasure_real_sum_eq_le T hδ hdiv (fun v ↦ f v.1) hw off
 
-/-- **Lemma (`\ref{small-prob-same-degree}` (ii))**: For `δ > 0`, there is `C > 0` depending only
+/-- **Lemma (Lemma 3.2 (ii))**: For `δ > 0`, there is `C > 0` depending only
 on `δ` such that if `(x₁, y₁)` is an ordered pair and `(x₂, y₂)` is any pair in `V₁` with
 `|divb_G(x₁, y₁) \ N_G(x₂)| ≥ δ |V₂|` and `|divb_G(x₁, y₁) \ N_G(y₂)| ≥ δ |V₂|`, then for a
 uniformly random subset `W = boolToFinset b ⊆ V₂`,

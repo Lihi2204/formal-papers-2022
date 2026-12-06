@@ -29,7 +29,8 @@ import TauCeti.Topology.Frontier
 # Consequences of Positive Minimal Hamiltonian for `arXiv:2208.07488`
 
 Formalizes Section 3 (`sec:PosHam`, L440–719) and `uniformPenetration_ball` (`thm:EnvGenThm`),
-with Erratum 4 (`prop:DirectPropagation`) and Erratum 5 (`thm:PersistentBddry`).
+with Erratum 4 (`prop:DirectPropagation`: sharp `-c * h_F / r★` for `c ∈ (0, 1)`, in particular
+`-h_F / (2 * r★)`) and Erratum 5 (`thm:PersistentBddry`).
 -/
 
 public section
@@ -52,31 +53,36 @@ private lemma target_sub_norm_and_ham_pos {E : Type*} [NormedAddCommGroup E]
     (div_pos hr hξ)]
   exact ⟨rfl, mul_pos (div_pos hr hξ) hpos⟩
 
-/-- `prop:HPosNhood`: `minimalHamiltonian F y (xStar - y)` stays above
-`(1 / 2) * minimalHamiltonian F x (xStar - x)` on `Metric.closedBall x R` for some
-`R ∈ Set.Ioo 0 rStar`. -/
-theorem minimalHamiltonian_pos_nhd {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [ProperSpace E] {F : E → Set E} (hF : StandingHypotheses F) {x ξ : E}
-    (hpos : 0 < minimalHamiltonian F x ξ) {rStar : ℝ} (hr : 0 < rStar) :
+/-- Generalization of `prop:HPosNhood`: for every `c ∈ Set.Ioo 0 1`,
+`c * minimalHamiltonian F x (xStar - x) < minimalHamiltonian F y (xStar - y)` on
+`Metric.closedBall x R` for some `R ∈ Set.Ioo 0 rStar`. -/
+theorem minimalHamiltonian_pos_nhd_of_lt_one {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [ProperSpace E] {F : E → Set E} (hF : StandingHypotheses F) {x ξ : E}
+    (hpos : 0 < minimalHamiltonian F x ξ) {rStar : ℝ} (hr : 0 < rStar) {c : ℝ}
+    (hc : c ∈ Set.Ioo (0 : ℝ) 1) :
     let xStar : E := x + (rStar / ‖ξ‖) • ξ
     ∃ R ∈ Set.Ioo (0 : ℝ) rStar, ∀ y ∈ Metric.closedBall x R,
-      (1 / 2 : ℝ) * minimalHamiltonian F x (xStar - x) < minimalHamiltonian F y (xStar - y) := by
+      c * minimalHamiltonian F x (xStar - x) < minimalHamiltonian F y (xStar - y) := by
   intro xStar; obtain ⟨hxStar_norm, hham_pos⟩ := target_sub_norm_and_ham_pos hF hpos hr
   have hxK : x ∈ closedBall x (2 * rStar) := mem_closedBall_self (by positivity)
   have hKc := isCompact_closedBall x (2 * rStar)
   obtain ⟨M, _, hM⟩ := hF.marchaud.isLocallyBounded.exists_bound_on_isCompact hKc
   obtain ⟨k, hk, hLip⟩ := hF.exists_lip_bound hKc
   let denom := M + 3 * rStar * k; have hdenom : 0 < denom := by positivity
-  let h₀ := minimalHamiltonian F x (xStar - x); let R := min (rStar / 2) (h₀ / (4 * denom))
-  refine ⟨R, ⟨lt_min (half_pos hr) (div_pos hham_pos (by positivity)),
+  let h₀ := minimalHamiltonian F x (xStar - x)
+  have h1c : 0 < 1 - c := sub_pos.mpr hc.2
+  let R := min (rStar / 2) ((1 - c) * h₀ / (2 * denom))
+  refine ⟨R, ⟨lt_min (half_pos hr) (div_pos (mul_pos h1c hham_pos) (by positivity)),
     (min_le_left _ _).trans_lt (half_lt_self hr)⟩, fun y hy ↦ ?_⟩
   have hyx_le : ‖x - y‖ ≤ R := by simpa [mem_closedBall, dist_comm, dist_eq_norm] using hy
   have hy_star_le : ‖xStar - y‖ ≤ 3 * rStar := by
     have := norm_add_le (xStar - x) (x - y)
     rw [sub_add_sub_cancel, hxStar_norm] at this; linarith [show R ≤ rStar / 2 from min_le_left _ _]
-  have hc_gt : (1 / 2 : ℝ) * h₀ < h₀ - R * denom := by
-    nlinarith [min_le_right (rStar / 2) (h₀ / (4 * denom)),
-      show h₀ / (4 * denom) * denom = h₀ / 4 by field_simp [hdenom.ne']]
+  have hc_gt : c * h₀ < h₀ - R * denom := by
+    have hR_le : R ≤ (1 - c) * h₀ / (2 * denom) := min_le_right _ _
+    have hRd : R * denom ≤ (1 - c) * h₀ / 2 :=
+      (mul_le_mul_of_nonneg_right hR_le hdenom.le).trans_eq (by field_simp [hdenom.ne'])
+    linarith [mul_pos h1c hham_pos]
   refine lt_of_lt_of_le hc_gt ((le_minimalHamiltonian_iff hF.marchaud).mpr fun w hw ↦ ?_)
   obtain ⟨v, hv, hvw⟩ := hLip y (closedBall_subset_closedBall
     (by linarith [show R ≤ rStar / 2 from min_le_left _ _]) hy) x hxK w hw
@@ -87,6 +93,17 @@ theorem minimalHamiltonian_pos_nhd {E : Type*} [NormedAddCommGroup E] [InnerProd
     (abs_le.mp (abs_real_inner_le_norm (w - v) (xStar - y))).1,
     minimalHamiltonian_le_inner hF.marchaud (xStar - x) hv, norm_nonneg (x - y),
     norm_nonneg (xStar - y), norm_nonneg (w - v)]
+
+/-- `prop:HPosNhood`: `minimalHamiltonian F y (xStar - y)` stays above
+`(1 / 2) * minimalHamiltonian F x (xStar - x)` on `Metric.closedBall x R` for some
+`R ∈ Set.Ioo 0 rStar`. -/
+theorem minimalHamiltonian_pos_nhd {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [ProperSpace E] {F : E → Set E} (hF : StandingHypotheses F) {x ξ : E}
+    (hpos : 0 < minimalHamiltonian F x ξ) {rStar : ℝ} (hr : 0 < rStar) :
+    let xStar : E := x + (rStar / ‖ξ‖) • ξ
+    ∃ R ∈ Set.Ioo (0 : ℝ) rStar, ∀ y ∈ Metric.closedBall x R,
+      (1 / 2 : ℝ) * minimalHamiltonian F x (xStar - x) < minimalHamiltonian F y (xStar - y) :=
+  minimalHamiltonian_pos_nhd_of_lt_one hF hpos hr ⟨by norm_num, by norm_num⟩
 
 /-! ## 2. Direct Propagation and Unconstrained Trajectory Existence (`prop:DirectPropagation`) -/
 
@@ -204,7 +221,75 @@ theorem directPropagation_deriv_sq {E : Type*} [NormedAddCommGroup E] [InnerProd
     (min_le_left _ _) fun s hs ↦ ball_subset_closedBall (hball hπ s hs)
   convert hae using 4; ring
 
-/-- `prop:DirectPropagation` (norm form, Erratum 4 repair `-minimalHamiltonian / (4 * rStar)`). -/
+/-- Generalization of `prop:DirectPropagation` (norm form): for every `c ∈ Set.Ioo 0 1`,
+there exist `R ∈ Set.Ioo 0 rStar` and `tStar > 0` so that along every unconstrained trajectory
+from `x`, `deriv (‖xStar - π ·‖) s ≤ -c * minimalHamiltonian F x (xStar - x) / rStar` a.e. on
+`[0, min T tStar]`. -/
+theorem directPropagation_deriv_norm_of_lt_one {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [ProperSpace E] {F : E → Set E} (hF : StandingHypotheses F)
+    {x ξ : E} (hpos : 0 < minimalHamiltonian F x ξ) {rStar : ℝ} (hr : 0 < rStar) {c : ℝ}
+    (hc : c ∈ Set.Ioo (0 : ℝ) 1) :
+    let xStar : E := x + (rStar / ‖ξ‖) • ξ
+    ∃ R ∈ Set.Ioo (0 : ℝ) rStar, ∃ tStar > (0 : ℝ), ∀ {T y π},
+      IsUnconstrainedTraj F x y T π → (∀ t ∈ Set.Icc 0 (min T tStar), π t ∈ Metric.ball x R) ∧
+        ∀ᵐ s ∂(volume.restrict (Set.Icc 0 (min T tStar))),
+          HasDerivAt (fun u ↦ ‖xStar - π u‖) (deriv (fun u ↦ ‖xStar - π u‖) s) s ∧
+          deriv (fun u ↦ ‖xStar - π u‖) s ≤
+            -c * minimalHamiltonian F x (xStar - x) / rStar := by
+  intro xStar; obtain ⟨hxStar_norm, hham_pos⟩ := target_sub_norm_and_ham_pos hF hpos hr
+  have hc1 : (1 + c) / 2 ∈ Set.Ioo (0 : ℝ) 1 := ⟨by linarith [hc.1], by linarith [hc.2]⟩
+  obtain ⟨R₁, hR₁, hnhd₁⟩ := minimalHamiltonian_pos_nhd_of_lt_one hF hpos hr hc1
+  let R := min R₁ (((1 - c) / 2) * rStar)
+  have hRpos : 0 < R := lt_min hR₁.1 (mul_pos (div_pos (sub_pos.mpr hc.2) two_pos) hr)
+  have hRlt : R < rStar := (min_le_left _ _).trans_lt hR₁.2
+  have hRle : R ≤ ((1 - c) / 2) * rStar := min_le_right _ _
+  obtain ⟨M, hM0, hM⟩ := hF.marchaud.isLocallyBounded.exists_bound_on_isCompact
+    (isCompact_closedBall x R)
+  let tStar := R / (2 * (M + 1)); have htStar : 0 < tStar := div_pos hRpos (by positivity)
+  have hMt : M * tStar < R / 2 := (mul_lt_mul_of_pos_right (lt_add_one M)
+    (div_pos hRpos (by positivity))).trans_eq
+    (by field_simp [(by positivity : (0 : ℝ) < M + 1).ne'])
+  refine ⟨R, ⟨hRpos, hRlt⟩, tStar, htStar, fun {T y π} hπ ↦ ?_⟩
+  have hball : ∀ t ∈ Set.Icc 0 (min T tStar), π t ∈ Metric.ball x R := fun t ht ↦
+    ball_subset_ball (by linarith) (traj_mem_ball_of_le_time hRpos hM0 hM hπ hMt t ht)
+  refine ⟨hball, ?_⟩
+  obtain ⟨_, hae⟩ := sq_norm_sub_deriv_and_integral_of_mem hF
+    (fun z hz ↦ (hnhd₁ z (closedBall_subset_closedBall (min_le_left _ _) hz)).le)
+    hπ (le_min hπ.nonneg htStar.le) (min_le_left _ _) fun s hs ↦ ball_subset_closedBall (hball s hs)
+  filter_upwards [hae, ae_restrict_mem measurableSet_Icc] with s ⟨hds, hle⟩ hsI
+  have hs_ball : ‖π s - x‖ < R := by simpa [mem_ball, dist_eq_norm] using hball s hsI
+  have h1 := norm_add_le (xStar - π s) (π s - x); have h2 := norm_add_le (xStar - x) (x - π s)
+  rw [sub_add_sub_cancel, hxStar_norm] at h1 h2; rw [norm_sub_rev x (π s)] at h2
+  have hnorm_pos : 0 < ‖xStar - π s‖ := by linarith [hRlt]
+  have hnorm_le : ‖xStar - π s‖ ≤ ((3 - c) / 2) * rStar := by linarith
+  have hsqrt := hds.sqrt (pow_ne_zero 2 hnorm_pos.ne')
+  rw [show (fun u ↦ Real.sqrt (‖xStar - π u‖ ^ 2)) = fun u ↦ ‖xStar - π u‖ from
+      funext fun u ↦ Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq hnorm_pos.le] at hsqrt
+  refine ⟨hsqrt.deriv ▸ hsqrt, ?_⟩; rw [hsqrt.deriv]
+  have h1c_pos : 0 ≤ (1 + c) / 2 * minimalHamiltonian F x (xStar - x) := by
+    have : 0 < (1 + c) / 2 := by linarith [hc.1]
+    positivity
+  have hstep1 : deriv (fun u ↦ ‖xStar - π u‖ ^ 2) s / (2 * ‖xStar - π s‖) ≤
+      -((1 + c) / 2 * minimalHamiltonian F x (xStar - x)) / ‖xStar - π s‖ := by
+    have hdiv := div_le_div_of_nonneg_right hle (by positivity : 0 ≤ 2 * ‖xStar - π s‖)
+    have heq : (-2 * ((1 + c) / 2 * minimalHamiltonian F x (xStar - x))) / (2 * ‖xStar - π s‖) =
+        -((1 + c) / 2 * minimalHamiltonian F x (xStar - x)) / ‖xStar - π s‖ := by
+      field_simp [hnorm_pos.ne']
+    exact hdiv.trans_eq heq
+  have h3c : 0 < (3 - c) / 2 := by linarith [hc.2]
+  have hstep2 : -((1 + c) / 2 * minimalHamiltonian F x (xStar - x)) / ‖xStar - π s‖ ≤
+      -((1 + c) / 2 * minimalHamiltonian F x (xStar - x)) / (((3 - c) / 2) * rStar) := by
+    rw [neg_div, neg_div]
+    exact neg_le_neg (div_le_div_of_nonneg_left h1c_pos hnorm_pos hnorm_le)
+  have hstep3 : -((1 + c) / 2 * minimalHamiltonian F x (xStar - x)) / (((3 - c) / 2) * rStar) ≤
+      -c * minimalHamiltonian F x (xStar - x) / rStar := by
+    rw [neg_div, neg_mul, neg_div, neg_le_neg_iff, div_le_div_iff₀ hr (by positivity)]
+    have hsq : c * ((3 - c) / 2) ≤ (1 + c) / 2 := by nlinarith [sq_nonneg (1 - c)]
+    have hpos_hr : 0 ≤ minimalHamiltonian F x (xStar - x) * rStar := (mul_pos hham_pos hr).le
+    simpa [mul_assoc, mul_comm, mul_left_comm] using mul_le_mul_of_nonneg_right hsq hpos_hr
+  exact hstep1.trans (hstep2.trans hstep3)
+
+/-- `prop:DirectPropagation` (norm form, Erratum 4 repair `-minimalHamiltonian / (2 * rStar)`). -/
 theorem directPropagation_deriv_norm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [ProperSpace E] {F : E → Set E} (hF : StandingHypotheses F) {x ξ : E}
     (hpos : 0 < minimalHamiltonian F x ξ) {rStar : ℝ} (hr : 0 < rStar) :
@@ -214,22 +299,11 @@ theorem directPropagation_deriv_norm {E : Type*} [NormedAddCommGroup E] [InnerPr
         (∀ t ∈ Set.Icc 0 (min T tStar), π t ∈ Metric.ball x R) ∧
         ∀ᵐ s ∂(volume.restrict (Set.Icc 0 (min T tStar))),
           HasDerivAt (fun u ↦ ‖xStar - π u‖) (deriv (fun u ↦ ‖xStar - π u‖) s) s ∧
-          deriv (fun u ↦ ‖xStar - π u‖) s ≤ -minimalHamiltonian F x (xStar - x) / (4 * rStar) := by
-  intro xStar; obtain ⟨hxStar_norm, hham_pos⟩ := target_sub_norm_and_ham_pos hF hpos hr
-  obtain ⟨R, hR, tStar, htStar, hprop⟩ := directPropagation_deriv_sq hF hpos hr
-  refine ⟨R, hR, tStar, htStar, fun {T y π} hπ ↦ ⟨(hprop hπ).1, ?_⟩⟩
-  filter_upwards [(hprop hπ).2, ae_restrict_mem measurableSet_Icc] with s ⟨hds, hle⟩ hsI
-  have hs_ball : ‖π s - x‖ < R := by simpa [mem_ball, dist_eq_norm] using (hprop hπ).1 s hsI
-  have h1 := norm_add_le (xStar - π s) (π s - x); have h2 := norm_add_le (xStar - x) (x - π s)
-  rw [sub_add_sub_cancel, hxStar_norm] at h1 h2; rw [norm_sub_rev x (π s)] at h2
-  have hnorm_pos : 0 < ‖xStar - π s‖ := by linarith [hR.2]
-  have hsqrt := hds.sqrt (pow_ne_zero 2 hnorm_pos.ne')
-  rw [show (fun u ↦ Real.sqrt (‖xStar - π u‖ ^ 2)) = fun u ↦ ‖xStar - π u‖ from
-      funext fun u ↦ Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq hnorm_pos.le] at hsqrt
-  refine ⟨hsqrt.deriv ▸ hsqrt, ?_⟩; rw [hsqrt.deriv, neg_div]
-  exact ((div_le_div_of_nonneg_right hle (by positivity)).trans_eq (neg_div _ _)).trans
-    (neg_le_neg (div_le_div_of_nonneg_left hham_pos.le (by positivity)
-      (by linarith [hR.2] : 2 * ‖xStar - π s‖ ≤ 4 * rStar)))
+          deriv (fun u ↦ ‖xStar - π u‖) s ≤
+            -minimalHamiltonian F x (xStar - x) / (2 * rStar) := by
+  have h := directPropagation_deriv_norm_of_lt_one hF hpos hr (c := 1 / 2)
+    ⟨by norm_num, by norm_num⟩
+  simpa [div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using h
 
 /-- Standing hypotheses `(SH1)`–`(SH3)` are preserved under velocity negation `z ↦ -F z`. -/
 theorem StandingHypotheses.neg {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

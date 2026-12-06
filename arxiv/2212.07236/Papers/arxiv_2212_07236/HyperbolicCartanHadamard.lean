@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Ruzhansky, Anjali Shriwastawa,
    Bankteshwar Tiwari, "Hardy inequalities on metric measure spaces, IV: The case $p=1$",
-   arXiv:2212.07236, https://arxiv.org/abs/2212.07236, DOI:
+   arXiv:2212.07236 (v1), https://arxiv.org/abs/2212.07236, DOI:
    https://doi.org/10.1515/forum-2023-0319. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ Formalizes Sections 3.2(b) and 3.2(c) of Ruzhansky--Shriwastawa--Tiwari (`arXiv:
 compiled `main.tex` lines 379--443, stopping before `\end{document}` at line 645), under standard
 Lean axioms:
 - **Section 3.2(b)**: sharp repaired Corollary 3.4 (`HyperbolicHardyCond`) and best constants for
-  power-$\sinh$ weights on $\mathbb{H}^n$ (`TauCeti.Mostow.HypSpace m`, $n = m + 1 \ge 2$), plus
+  power-$\sinh$ weights on $\mathbb{H}^n$ (`TauCeti.Mostow.HypSpace m`, $n = m + 1 \ge 1$), plus
   boundary counterexamples at $(\alpha, \beta) = (0, \frac{n-1}{q})$ and $(0, \frac{n}{q})$.
 - **Section 3.2(c)**: sharp parameter characterizations and best constants on Cartan--Hadamard
   manifolds of constant sectional curvature $-b$ ($b = 0$ and $b > 0$), instantiated on
@@ -45,14 +45,14 @@ open scoped ContDiff ENNReal InnerProductSpace Manifold NNReal Real Topology
 
 /-- Exact necessary and sufficient parameter condition for the weighted $p = 1$, $1 \le q < \infty$
 radial Hardy inequality with weights $(\sinh |x|_a)^{-\beta q}$ and $(\sinh |x|_a)^\alpha$ on a
-hyperbolic space of dimension `n ≥ 2` (repaired Corollary 3.4). -/
+hyperbolic space of dimension `n ≥ 1` (repaired Corollary 3.4). -/
 def HyperbolicHardyCond (n : ℕ) (q α β : ℝ) : Prop :=
   (0 < -β * q + n ∧ α ≤ 0 ∧ ((n : ℝ) - 1) / q < β ∧ ((n : ℝ) - 1) / q ≤ α + β) ∨
   (-β * q + n = 0 ∧ α < 0 ∧ ((n : ℝ) - 1) / q ≤ α + β) ∨
   (-β * q + n < 0 ∧ α ≤ 0 ∧ ((n : ℝ) - 1) / q ≤ α + β ∧ α + β ≤ (n : ℝ) / q)
 
 /-- Unfolding lemma for `HyperbolicHardyCond`. -/
-@[simp] theorem hyperbolicHardyCond_iff (n : ℕ) (q α β : ℝ) :
+theorem hyperbolicHardyCond_iff (n : ℕ) (q α β : ℝ) :
     HyperbolicHardyCond n q α β ↔
       (0 < -β * q + n ∧ α ≤ 0 ∧ ((n : ℝ) - 1) / q < β ∧ ((n : ℝ) - 1) / q ≤ α + β) ∨
       (-β * q + n = 0 ∧ α < 0 ∧ ((n : ℝ) - 1) / q ≤ α + β) ∨
@@ -61,12 +61,12 @@ def HyperbolicHardyCond (n : ℕ) (q α β : ℝ) : Prop :=
 
 /-- Exact necessary and sufficient parameter condition for the weighted $p = 1$, $1 \le q < \infty$
 power-weight radial Hardy inequality on a flat (`b = 0`) Cartan--Hadamard manifold of dimension
-`n ≥ 2`. -/
+`n ≥ 1`. -/
 def FlatCartanHadamardHardyCond (n : ℕ) (q α β : ℝ) : Prop :=
   (n : ℝ) < β * q ∧ α < 0 ∧ α + β = (n : ℝ) / q
 
 /-- Unfolding lemma for `FlatCartanHadamardHardyCond`. -/
-@[simp] theorem flatCartanHadamardHardyCond_iff (n : ℕ) (q α β : ℝ) :
+theorem flatCartanHadamardHardyCond_iff (n : ℕ) (q α β : ℝ) :
     FlatCartanHadamardHardyCond n q α β ↔ (n : ℝ) < β * q ∧ α < 0 ∧ α + β = (n : ℝ) / q :=
   Iff.rfl
 
@@ -763,7 +763,7 @@ private lemma hypSpace_weights_ae (m : ℕ) (a : TauCeti.Mostow.HypSpace m) (q �
       ENNReal.ofReal_pos.mpr (Real.rpow_pos_of_pos (sinh_pos_of_pos hx) _)⟩
 
 /-- **Sharp Repaired Corollary 3.4 (Nonnegative `ℝ≥0∞` Formulation on $\mathbb{H}^n$,
-$n = m + 1 \ge 2$)**: for $1 \le q < \infty$ and $\alpha, \beta \in \mathbb{R}$, the weighted
+$n = m + 1 \ge 1$)**: for $1 \le q < \infty$ and $\alpha, \beta \in \mathbb{R}$, the weighted
 $p = 1$ radial Hardy inequality on `TauCeti.Mostow.HypSpace m` holds with a finite constant
 $C < \infty$ if and only if `HyperbolicHardyCond (m + 1) q α β` holds, and in that case
 `hypHardyConst m a q α β` is the sharp least admissible constant. -/
@@ -791,8 +791,8 @@ theorem hyperbolic_radialHardyOp_iff_and_best_const (m : ℕ) (a : TauCeti.Mosto
       (hypHardyConst_lt_top_iff m a hq α β),
     fun _ ↦ isLeast_radialHardyEndpointConst P hq hu hv hv_pos hv_lt⟩
 
-/-- **Sharp Repaired Corollary 3.4 (Complex Bochner Formulation on $\mathbb{H}^n$,
-$n = m + 1 \ge 2$)**: for $1 \le q < \infty$ and $\alpha, \beta \in \mathbb{R}$, the weighted
+/-- **Sharp Repaired Corollary 3.4 (Complex Formulation on $\mathbb{H}^n$,
+$n = m + 1 \ge 1$)**: for $1 \le q < \infty$ and $\alpha, \beta \in \mathbb{R}$, the weighted
 $p = 1$ radial Hardy inequality holds for all measurable $f : \mathbb{H}^n \to \mathbb{C}$ with a
 finite constant $C < \infty$ if and only if `HyperbolicHardyCond (m + 1) q α β` holds, and in that
 case `hypHardyConst m a q α β` is the sharp least admissible constant. -/
@@ -802,13 +802,13 @@ theorem hyperbolic_complex_hardy_iff_and_best_const (m : ℕ) (a : TauCeti.Mosto
       TauCeti.MetricSpace.ofRiemannianMetric (𝓡 (m + 1)) (TauCeti.Mostow.HypSpace m)
     let μ := TauCeti.riemannianVolume (𝓡 (m + 1)) (TauCeti.Mostow.HypSpace m)
     ((∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : TauCeti.Mostow.HypSpace m → ℂ, Measurable f →
-        (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q *
+        (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q *
           hypLeftWeight m a q β x ∂μ) ^ (1 / q) ≤
           C * ∫⁻ x, ‖f x‖ₑ * hypRightWeight m a α x ∂μ) ↔
       HyperbolicHardyCond (m + 1) q α β) ∧
     (HyperbolicHardyCond (m + 1) q α β →
       IsLeast {C : ℝ≥0∞ | ∀ f : TauCeti.Mostow.HypSpace m → ℂ, Measurable f →
-        (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q *
+        (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q *
           hypLeftWeight m a q β x ∂μ) ^ (1 / q) ≤
           C * ∫⁻ x, ‖f x‖ₑ * hypRightWeight m a α x ∂μ}
         (hypHardyConst m a q α β)) := by
@@ -816,9 +816,21 @@ theorem hyperbolic_complex_hardy_iff_and_best_const (m : ℕ) (a : TauCeti.Mosto
   obtain ⟨hCH, _, _⟩ := TauCeti.Manifold.isCartanHadamard_hypSpace m; let _ := hCH
   let P := cartanHadamardPolarDecomposition (I := 𝓡 (m + 1)) (hypSpace_dim_pos m) a
   obtain ⟨hu, hv, hv_lt, hv_pos⟩ := hypSpace_weights_ae m a q α β
-  exact ⟨(exists_complex_radialHardy_bound_iff P hq hu hv hv_lt).trans
-      (hypHardyConst_lt_top_iff m a hq α β),
-    fun _ ↦ isLeast_radialHardyEndpointConst_complex P hq hu hv hv_pos hv_lt⟩
+  refine ⟨⟨fun ⟨C, hC, hbound⟩ ↦ ?_, fun hcond ↦ ?_⟩, fun _ ↦ ?_⟩
+  · rw [← (exists_complex_radialHardy_bound_iff P hq hu hv hv_lt).trans
+      (hypHardyConst_lt_top_iff m a hq α β)]
+    exact ⟨C, hC, fun f hf ↦ le_trans (by gcongr with x; exact eNorm_integral_le_lintegral_eNorm _)
+      (hbound f hf)⟩
+  · obtain ⟨C, hC, hbound⟩ := ((exists_radialHardyOp_bound_iff P hq hu hv hv_lt).trans
+      (hypHardyConst_lt_top_iff m a hq α β)).mpr hcond
+    exact ⟨C, hC, fun f hf ↦ by
+      simpa only [radialHardyOp_def] using hbound (fun z ↦ ‖f z‖ₑ) hf.eNorm.aemeasurable⟩
+  · have hleast_lin := isLeast_radialHardyEndpointConst P hq hu hv hv_pos hv_lt
+    have hleast_out := isLeast_radialHardyEndpointConst_complex P hq hu hv hv_pos hv_lt
+    refine ⟨fun f hf ↦ ?_, fun C hC ↦ hleast_out.2 fun f hf ↦ le_trans
+      (by gcongr with x; exact eNorm_integral_le_lintegral_eNorm _) (hC f hf)⟩
+    rw [hypHardyConst_def]
+    simpa only [radialHardyOp_def] using hleast_lin.1 (fun z ↦ ‖f z‖ₑ) hf.eNorm
 private lemma lintegral_closedBall_indicator_hypRightWeight_zero (m : ℕ)
     (a : TauCeti.Mostow.HypSpace m) (R : ℝ) :
     let _ : MetricSpace (TauCeti.Mostow.HypSpace m) :=
@@ -831,7 +843,7 @@ private lemma lintegral_closedBall_indicator_hypRightWeight_zero (m : ℕ)
   exact lintegral_indicator_one Metric.isClosed_closedBall.measurableSet
 
 /-- **Counterexample 1 to unguarded Corollary 3.4 (`main.tex:416-420`) at $(\alpha, \beta) =
-(0, \frac{n-1}{q})$**: on $\mathbb{H}^n = \mathrm{HypSpace}\;m$ ($n = m + 1 \ge 2$), the exterior
+(0, \frac{n-1}{q})$**: on $\mathbb{H}^n = \mathrm{HypSpace}\;m$ ($n = m + 1 \ge 1$), the exterior
 weight integral diverges for every $R > 0$, testing $f = \mathbf{1}_{\overline{B}(a, 1)}$ yields
 infinite LHS against finite RHS $\mathrm{vol}(\overline{B}(a, 1)) < \infty$, and no finite
 constant $C < \infty$ satisfies the inequality for all measurable $f : \mathbb{H}^n \to \mathbb{C}$.
@@ -849,7 +861,7 @@ theorem hyperbolic_counterexample_lower_boundary (m : ℕ) (a : TauCeti.Mostow.H
       (∫⁻ x, radialHardyOp μ (fun y ↦ dist y a)
         ((Metric.closedBall a 1).indicator 1) x ^ q * hypLeftWeight m a q β x ∂μ) ^ (1 / q) = ⊤) ∧
     ¬ ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : TauCeti.Mostow.HypSpace m → ℂ, Measurable f →
-      (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q *
+      (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q *
         hypLeftWeight m a q β x ∂μ) ^ (1 / q) ≤
         C * ∫⁻ x, ‖f x‖ₑ * hypRightWeight m a 0 x ∂μ := by
   let _ := hypMetricSpace m; have hq0 : 0 < q := zero_lt_one.trans_le hq
@@ -871,7 +883,7 @@ theorem hyperbolic_counterexample_lower_boundary (m : ℕ) (a : TauCeti.Mostow.H
     have hmul : -β * q + ((m + 1 : ℕ) - 1 : ℝ) = 0 := hexp0; push_cast at hmul; linarith
 
 /-- **Counterexample 2 to unguarded Corollary 3.4 (`main.tex:416-420`) at $(\alpha, \beta) =
-(0, \frac{n}{q})$**: on $\mathbb{H}^n = \mathrm{HypSpace}\;m$ ($n = m + 1 \ge 2$), testing
+(0, \frac{n}{q})$**: on $\mathbb{H}^n = \mathrm{HypSpace}\;m$ ($n = m + 1 \ge 1$), testing
 $f = \mathbf{1}_{\overline{B}(a, R)}$ as $R \to 0^+$ shows that no finite constant $C < \infty$
 can bound LHS / RHS uniformly, and no finite constant $C < \infty$ satisfies the inequality for
 all measurable $f : \mathbb{H}^n \to \mathbb{C}$. -/
@@ -888,7 +900,7 @@ theorem hyperbolic_counterexample_upper_boundary (m : ℕ) (a : TauCeti.Mostow.H
         (∫⁻ x, radialHardyOp μ (fun y ↦ dist y a)
           ((Metric.closedBall a R).indicator 1) x ^ q * hypLeftWeight m a q β x ∂μ) ^ (1 / q)) ∧
     ¬ ∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : TauCeti.Mostow.HypSpace m → ℂ, Measurable f →
-      (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q *
+      (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q *
         hypLeftWeight m a q β x ∂μ) ^ (1 / q) ≤
         C * ∫⁻ x, ‖f x‖ₑ * hypRightWeight m a 0 x ∂μ := by
   let _ := hypMetricSpace m
@@ -1048,12 +1060,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
 
 /-- **Section 3.2(c) (`b = 0`): Exact Endpoint Constant on Flat Cartan--Hadamard Manifolds**:
-on a Cartan--Hadamard manifold $(M, g)$ of dimension $n = \mathrm{finrank}_{\mathbb{R}} E \ge 2$
+on a Cartan--Hadamard manifold $(M, g)$ of dimension $n = \mathrm{finrank}_{\mathbb{R}} E \ge 1$
 with constant sectional curvature $0$, the radial $p = 1$ endpoint constant for power weights
 $u(x) = |x|_a^{-\beta q}$ and $v(x) = |x|_a^\alpha$ equals
 $|\mathbb{S}^{n-1}|^{1/q} |\beta q - n|^{-1/q}$ when `FlatCartanHadamardHardyCond n q α β` holds,
 and $\infty$ otherwise. -/
-theorem flatCartanHadamard_hardyEndpointConst_eq (hdim : 2 ≤ Module.finrank ℝ E)
+theorem flatCartanHadamard_hardyEndpointConst_eq (hdim : 1 ≤ Module.finrank ℝ E)
     (hK : (leviCivitaConnection I M).HasConstantSectionalCurvature
       (isMetricCompatible_leviCivitaConnection I) 0)
     (a : M) {q : ℝ} (hq : 1 ≤ q) (α β : ℝ) :
@@ -1067,7 +1079,7 @@ theorem flatCartanHadamard_hardyEndpointConst_eq (hdim : 2 ≤ Module.finrank �
         ⊤ := by
   classical
   have hq0 : 0 < q := zero_lt_one.trans_le hq; have hqinv : 0 < 1 / q := one_div_pos.mpr hq0
-  have hdim1 : 1 ≤ Module.finrank ℝ E := by omega
+  have hdim1 : 1 ≤ Module.finrank ℝ E := hdim
   let P := cartanHadamardPolarDecomposition (I := I) hdim1 a
   have hS := toSphere_euclidean_pos_and_lt_top (Module.finrank ℝ E) hdim1
   have hWpos (R : ℝ) : ∀ᵐ r ∂volume.restrict (Ioo 0 R), 0 < P.radialWeight r :=
@@ -1174,13 +1186,13 @@ theorem flatCartanHadamard_hardyEndpointConst_eq (hdim : 2 ≤ Module.finrank �
 private abbrev ComplexRadialHardyIffAndLeast (μ : Measure M) (q : ℝ) (u v : M → ℝ≥0∞)
     (a : M) (Cond : Prop) (C_best : ℝ≥0∞) : Prop :=
   ((∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : M → ℂ, Measurable f →
-      (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q * u x ∂μ) ^ (1 / q) ≤
+      (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q * u x ∂μ) ^ (1 / q) ≤
         C * ∫⁻ x, ‖f x‖ₑ * v x ∂μ) ↔ Cond) ∧
   (Cond → IsLeast {C : ℝ≥0∞ | ∀ f : M → ℂ, Measurable f →
-      (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q * u x ∂μ) ^ (1 / q) ≤
+      (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q * u x ∂μ) ^ (1 / q) ≤
         C * ∫⁻ x, ‖f x‖ₑ * v x ∂μ} C_best)
 private lemma complex_radialHardy_iff_and_best_const_of_endpointConst
-    (hdim : 2 ≤ Module.finrank ℝ E) (a : M) {q : ℝ} (hq : 1 ≤ q) {g : ℝ → ℝ}
+    (hdim : 1 ≤ Module.finrank ℝ E) (a : M) {q : ℝ} (hq : 1 ≤ q) {g : ℝ → ℝ}
     (hg_cont : Continuous g) (hg_pos : ∀ r : ℝ, 0 < r → 0 < g r) (α β : ℝ)
     {C_best : ℝ≥0∞} {Cond : Prop}
     (hconst : radialHardyEndpointConst (TauCeti.riemannianVolume I M) (fun x ↦ dist x a) q
@@ -1190,26 +1202,37 @@ private lemma complex_radialHardy_iff_and_best_const_of_endpointConst
     ComplexRadialHardyIffAndLeast (TauCeti.riemannianVolume I M) q
       (fun x ↦ ENNReal.ofReal (g (dist x a) ^ (-β * q)))
       (fun x ↦ ENNReal.ofReal (g (dist x a) ^ α)) a Cond C_best := by
-  have hdim1 : 1 ≤ Module.finrank ℝ E := by omega
-  let P := cartanHadamardPolarDecomposition (I := I) hdim1 a
+  let P := cartanHadamardPolarDecomposition (I := I) hdim a
   have hu := aemeasurable_ofReal_comp_dist_rpow (TauCeti.riemannianVolume I M) hg_cont a (-β * q)
   have hv := aemeasurable_ofReal_comp_dist_rpow (TauCeti.riemannianVolume I M) hg_cont a α
-  refine ⟨?_, fun _ ↦ ?_⟩
-  · rw [exists_complex_radialHardy_bound_iff P hq hu hv
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top), hconst]; exact hlt_iff
-  · have hleast := isLeast_radialHardyEndpointConst_complex P hq hu hv
-      (P.ae_radius_pos.mono fun _ hx ↦
-        ENNReal.ofReal_pos.mpr (Real.rpow_pos_of_pos (hg_pos _ hx) _))
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)
-    rwa [hconst] at hleast
+  have hv_lt : ∀ᵐ x ∂TauCeti.riemannianVolume I M,
+      ENNReal.ofReal (g (dist x a) ^ α) < ⊤ :=
+    ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top
+  have hv_pos : ∀ᵐ x ∂TauCeti.riemannianVolume I M,
+      0 < ENNReal.ofReal (g (dist x a) ^ α) :=
+    P.ae_radius_pos.mono fun _ hx ↦ ENNReal.ofReal_pos.mpr (Real.rpow_pos_of_pos (hg_pos _ hx) _)
+  refine ⟨⟨fun ⟨C, hC, hbound⟩ ↦ ?_, fun hcond ↦ ?_⟩, fun _ ↦ ?_⟩
+  · rw [← hlt_iff, ← hconst, ← exists_complex_radialHardy_bound_iff P hq hu hv hv_lt]
+    exact ⟨C, hC, fun f hf ↦ le_trans (by gcongr with x; exact eNorm_integral_le_lintegral_eNorm _)
+      (hbound f hf)⟩
+  · rw [← hlt_iff, ← hconst, ← exists_radialHardyOp_bound_iff P hq hu hv hv_lt] at hcond
+    obtain ⟨C, hC, hbound⟩ := hcond
+    exact ⟨C, hC, fun f hf ↦ by
+      simpa only [radialHardyOp_def] using hbound (fun z ↦ ‖f z‖ₑ) hf.eNorm.aemeasurable⟩
+  · have hleast_lin := isLeast_radialHardyEndpointConst P hq hu hv hv_pos hv_lt
+    have hleast_out := isLeast_radialHardyEndpointConst_complex P hq hu hv hv_pos hv_lt
+    rw [hconst] at hleast_lin hleast_out
+    refine ⟨fun f hf ↦ ?_, fun C hC ↦ hleast_out.2 fun f hf ↦ le_trans
+      (by gcongr with x; exact eNorm_integral_le_lintegral_eNorm _) (hC f hf)⟩
+    simpa only [radialHardyOp_def] using hleast_lin.1 (fun z ↦ ‖f z‖ₑ) hf.eNorm
 
 /-- **Section 3.2(c) (`b = 0`): Flat Cartan--Hadamard Power-Weight Hardy Theorem**:
-on any Cartan--Hadamard manifold $(M, g)$ of dimension $n = \mathrm{finrank}_{\mathbb{R}} E \ge 2$
+on any Cartan--Hadamard manifold $(M, g)$ of dimension $n = \mathrm{finrank}_{\mathbb{R}} E \ge 1$
 with constant sectional curvature $0$, the weighted $p = 1$, $1 \le q < \infty$ radial Hardy
 inequality with $u(x) = |x|_a^{-\beta q}$ and $v(x) = |x|_a^\alpha$ holds with a finite constant
 if and only if $\beta q > n$, $\alpha < 0$, and $\alpha + \beta = \frac{n}{q}$, with sharp
 least constant $C = |\mathbb{S}^{n-1}|^{1/q} |\beta q - n|^{-1/q}$. -/
-theorem flatCartanHadamard_hardy_iff_and_best_const (hdim : 2 ≤ Module.finrank ℝ E)
+theorem flatCartanHadamard_hardy_iff_and_best_const (hdim : 1 ≤ Module.finrank ℝ E)
     (hK : (leviCivitaConnection I M).HasConstantSectionalCurvature
       (isMetricCompatible_leviCivitaConnection I) 0)
     (a : M) {q : ℝ} (hq : 1 ≤ q) (α β : ℝ) :
@@ -1219,18 +1242,18 @@ theorem flatCartanHadamard_hardy_iff_and_best_const (hdim : 2 ≤ Module.finrank
           (1 / q) *
         ENNReal.ofReal (|β * q - (Module.finrank ℝ E : ℝ)| ^ (-(1 / q)))
     ((∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : M → ℂ, Measurable f →
-        (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q *
+        (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q *
           ENNReal.ofReal (dist x a ^ (-β * q)) ∂μ) ^ (1 / q) ≤
           C * ∫⁻ x, ‖f x‖ₑ * ENNReal.ofReal (dist x a ^ α) ∂μ) ↔
       FlatCartanHadamardHardyCond (Module.finrank ℝ E) q α β) ∧
     (FlatCartanHadamardHardyCond (Module.finrank ℝ E) q α β →
       IsLeast {C : ℝ≥0∞ | ∀ f : M → ℂ, Measurable f →
-        (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q *
+        (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q *
           ENNReal.ofReal (dist x a ^ (-β * q)) ∂μ) ^ (1 / q) ≤
           C * ∫⁻ x, ‖f x‖ₑ * ENNReal.ofReal (dist x a ^ α) ∂μ}
         C_best) := by
   classical
-  have hq0 : 0 < q := zero_lt_one.trans_le hq; have hdim1 : 1 ≤ Module.finrank ℝ E := by omega
+  have hq0 : 0 < q := zero_lt_one.trans_le hq; have hdim1 : 1 ≤ Module.finrank ℝ E := hdim
   have hres := complex_radialHardy_iff_and_best_const_of_endpointConst hdim a hq continuous_id'
     (fun _ hr ↦ hr) α β (flatCartanHadamard_hardyEndpointConst_eq hdim hK a hq α β) (by
       split_ifs with hcond
@@ -1241,11 +1264,11 @@ theorem flatCartanHadamard_hardy_iff_and_best_const (hdim : 2 ≤ Module.finrank
 
 /-- **Section 3.2(c) (`b > 0`): Exact Endpoint Constant on Negatively Curved Cartan--Hadamard
 Manifolds**: on a Cartan--Hadamard manifold $(M, g)$ of dimension
-$n = \mathrm{finrank}_{\mathbb{R}} E \ge 2$ with constant sectional curvature $-b$ ($b > 0$), the
+$n = \mathrm{finrank}_{\mathbb{R}} E \ge 1$ with constant sectional curvature $-b$ ($b > 0$), the
 radial $p = 1$ endpoint constant for weights $u_b(x) = (\sinh(\sqrt{b}\,|x|_a))^{-\beta q}$ and
 $v_b(x) = (\sinh(\sqrt{b}\,|x|_a))^\alpha$ satisfies the exact scaling identity
 $$A_{M, b, q, \alpha, \beta} = b^{-n/(2q)} A_{\mathbb{H}^n, q, \alpha, \beta}.$$ -/
-theorem negCurvCartanHadamard_hardyEndpointConst_eq (hdim : 2 ≤ Module.finrank ℝ E)
+theorem negCurvCartanHadamard_hardyEndpointConst_eq (hdim : 1 ≤ Module.finrank ℝ E)
     {b : ℝ} (hb : 0 < b)
     (hK : (leviCivitaConnection I M).HasConstantSectionalCurvature
       (isMetricCompatible_leviCivitaConnection I) (-b))
@@ -1257,7 +1280,7 @@ theorem negCurvCartanHadamard_hardyEndpointConst_eq (hdim : 2 ≤ Module.finrank
         hypHardyConst (Module.finrank ℝ E - 1)
           (TauCeti.WithMetric.toWithMetric
             (TauCeti.Mostow.hypMetric (Module.finrank ℝ E - 1)) 0) q α β := by
-  have hqinv : 0 < 1 / q := one_div_pos.mpr hq; have hdim1 : 1 ≤ Module.finrank ℝ E := by omega
+  have hqinv : 0 < 1 / q := one_div_pos.mpr hq; have hdim1 : 1 ≤ Module.finrank ℝ E := hdim
   obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : Module.finrank ℝ E ≠ 0)
   rw [Nat.succ_eq_add_one] at hm; rw [hm, Nat.add_sub_cancel]
   let P := cartanHadamardPolarDecomposition (I := I) hdim1 a
@@ -1341,13 +1364,13 @@ theorem negCurvCartanHadamard_hardyEndpointConst_eq (hdim : 2 ≤ Module.finrank
     ENNReal.mul_rpow_of_nonneg _ _ hqinv.le, ← hscale_const, mul_assoc]
 
 /-- **Section 3.2(c) (`b > 0`): Negatively Curved Cartan--Hadamard Hardy Theorem**:
-on any Cartan--Hadamard manifold $(M, g)$ of dimension $n = \mathrm{finrank}_{\mathbb{R}} E \ge 2$
+on any Cartan--Hadamard manifold $(M, g)$ of dimension $n = \mathrm{finrank}_{\mathbb{R}} E \ge 1$
 with constant sectional curvature $-b$ ($b > 0$), the weighted $p = 1$, $1 \le q < \infty$ radial
 Hardy inequality with $u_b(x) = (\sinh(\sqrt{b}\,|x|_a))^{-\beta q}$ and
 $v_b(x) = (\sinh(\sqrt{b}\,|x|_a))^\alpha$ holds with a finite constant if and only if
 `HyperbolicHardyCond n q α β` holds, with sharp least constant
 $C = b^{-n/(2q)} A_{\mathbb{H}^n, q, \alpha, \beta}$. -/
-theorem negCurvCartanHadamard_hardy_iff_and_best_const (hdim : 2 ≤ Module.finrank ℝ E)
+theorem negCurvCartanHadamard_hardy_iff_and_best_const (hdim : 1 ≤ Module.finrank ℝ E)
     {b : ℝ} (hb : 0 < b)
     (hK : (leviCivitaConnection I M).HasConstantSectionalCurvature
       (isMetricCompatible_leviCivitaConnection I) (-b))
@@ -1358,14 +1381,14 @@ theorem negCurvCartanHadamard_hardy_iff_and_best_const (hdim : 2 ≤ Module.finr
         (TauCeti.WithMetric.toWithMetric
           (TauCeti.Mostow.hypMetric (Module.finrank ℝ E - 1)) 0) q α β
     ((∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : M → ℂ, Measurable f →
-        (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q *
+        (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q *
           ENNReal.ofReal (Real.sinh (Real.sqrt b * dist x a) ^ (-β * q)) ∂μ) ^ (1 / q) ≤
           C * ∫⁻ x, ‖f x‖ₑ *
             ENNReal.ofReal (Real.sinh (Real.sqrt b * dist x a) ^ α) ∂μ) ↔
       HyperbolicHardyCond (Module.finrank ℝ E) q α β) ∧
     (HyperbolicHardyCond (Module.finrank ℝ E) q α β →
       IsLeast {C : ℝ≥0∞ | ∀ f : M → ℂ, Measurable f →
-        (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q *
+        (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q *
           ENNReal.ofReal (Real.sinh (Real.sqrt b * dist x a) ^ (-β * q)) ∂μ) ^ (1 / q) ≤
           C * ∫⁻ x, ‖f x‖ₑ *
             ENNReal.ofReal (Real.sinh (Real.sqrt b * dist x a) ^ α) ∂μ}
@@ -1391,8 +1414,8 @@ theorem negCurvCartanHadamard_hardy_iff_and_best_const (hdim : 2 ≤ Module.finr
 end GeneralManifold
 
 /-- **Concrete Flat Instantiation (`b = 0`)**: sharp power-weight $p = 1$ radial Hardy theorem on
-`EuclideanSpace ℝ (Fin (d + 1))` ($d \ge 1$, dimension $n = d + 1 \ge 2$). -/
-theorem euclideanSpace_power_hardy_iff_and_best_const {d : ℕ} (hd : 1 ≤ d)
+`EuclideanSpace ℝ (Fin (d + 1))` (dimension $n = d + 1 \ge 1$). -/
+theorem euclideanSpace_power_hardy_iff_and_best_const (d : ℕ)
     (a : EuclideanSpace ℝ (Fin (d + 1))) {q : ℝ} (hq : 1 ≤ q) (α β : ℝ) :
     let _ : IsContinuousRiemannianBundle (EuclideanSpace ℝ (Fin (d + 1)))
         (fun x : EuclideanSpace ℝ (Fin (d + 1)) ↦
@@ -1405,27 +1428,27 @@ theorem euclideanSpace_power_hardy_iff_and_best_const {d : ℕ} (hd : 1 ≤ d)
       ((volume : Measure (EuclideanSpace ℝ (Fin (d + 1)))).toSphere Set.univ) ^ (1 / q) *
         ENNReal.ofReal (|β * q - ((d + 1 : ℕ) : ℝ)| ^ (-(1 / q)))
     ((∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : EuclideanSpace ℝ (Fin (d + 1)) → ℂ, Measurable f →
-        (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q *
+        (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q *
           ENNReal.ofReal (dist x a ^ (-β * q)) ∂μ) ^ (1 / q) ≤
           C * ∫⁻ x, ‖f x‖ₑ * ENNReal.ofReal (dist x a ^ α) ∂μ) ↔
       FlatCartanHadamardHardyCond (d + 1) q α β) ∧
     (FlatCartanHadamardHardyCond (d + 1) q α β →
       IsLeast {C : ℝ≥0∞ | ∀ f : EuclideanSpace ℝ (Fin (d + 1)) → ℂ, Measurable f →
-        (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q *
+        (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q *
           ENNReal.ofReal (dist x a ^ (-β * q)) ∂μ) ^ (1 / q) ≤
           C * ∫⁻ x, ‖f x‖ₑ * ENNReal.ofReal (dist x a ^ α) ∂μ}
         C_best) := by
   intro _
   obtain ⟨_, hK, _⟩ := TauCeti.Manifold.euclideanSpace_cartanHadamard_witness d
-  have hdim : 2 ≤ Module.finrank ℝ (EuclideanSpace ℝ (Fin (d + 1))) := by
+  have hdim : 1 ≤ Module.finrank ℝ (EuclideanSpace ℝ (Fin (d + 1))) := by
     rw [finrank_euclideanSpace_fin]; omega
   have hres := flatCartanHadamard_hardy_iff_and_best_const
     (I := 𝓘(ℝ, EuclideanSpace ℝ (Fin (d + 1)))) hdim hK a (q := q) hq α β
   rwa [finrank_euclideanSpace_fin] at hres
 
 /-- **Concrete Negatively Curved Instantiation (`b > 0`)**: sharp $p = 1$ radial Hardy theorem on
-`TauCeti.WithMetric (TauCeti.hyperbolicModelMetric d (neg_lt_zero.mpr hb))` ($d \ge 1$). -/
-theorem hyperbolicModel_hardy_iff_and_best_const {d : ℕ} (hd : 1 ≤ d) {b : ℝ} (hb : 0 < b) :
+`TauCeti.WithMetric (TauCeti.hyperbolicModelMetric d (neg_lt_zero.mpr hb))` ($n = d + 1 \ge 1$). -/
+theorem hyperbolicModel_hardy_iff_and_best_const (d : ℕ) {b : ℝ} (hb : 0 < b) :
     let F := WithLp 2 (EuclideanSpace ℝ (Fin d) × ℝ)
     let gH := TauCeti.hyperbolicModelMetric d (neg_lt_zero.mpr hb)
     let N := TauCeti.WithMetric gH
@@ -1445,21 +1468,21 @@ theorem hyperbolicModel_hardy_iff_and_best_const {d : ℕ} (hd : 1 ≤ d) {b : �
       let C_best := ENNReal.ofReal (b ^ (-(((d + 1 : ℕ) : ℝ) / (2 * q)))) *
         hypHardyConst d (TauCeti.WithMetric.toWithMetric (TauCeti.Mostow.hypMetric d) 0) q α β
       ((∃ C : ℝ≥0∞, C < ⊤ ∧ ∀ f : N → ℂ, Measurable f →
-          (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q *
+          (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q *
             ENNReal.ofReal (Real.sinh (Real.sqrt b * dist x a) ^ (-β * q)) ∂μ) ^ (1 / q) ≤
             C * ∫⁻ x, ‖f x‖ₑ *
               ENNReal.ofReal (Real.sinh (Real.sqrt b * dist x a) ^ α) ∂μ) ↔
         HyperbolicHardyCond (d + 1) q α β) ∧
       (HyperbolicHardyCond (d + 1) q α β →
         IsLeast {C : ℝ≥0∞ | ∀ f : N → ℂ, Measurable f →
-          (∫⁻ x, ‖∫ z in {z | dist z a ≤ dist x a}, f z ∂μ‖ₑ ^ q *
+          (∫⁻ x, (∫⁻ z in {z | dist z a ≤ dist x a}, ‖f z‖ₑ ∂μ) ^ q *
             ENNReal.ofReal (Real.sinh (Real.sqrt b * dist x a) ^ (-β * q)) ∂μ) ^ (1 / q) ≤
             C * ∫⁻ x, ‖f x‖ₑ *
               ENNReal.ofReal (Real.sinh (Real.sqrt b * dist x a) ^ α) ∂μ}
           C_best) := by
   intro F gH N _ _ _ _ a q hq α β
   obtain ⟨hdimF, _, hK, _⟩ := TauCeti.Manifold.isCartanHadamard_hyperbolicModel d hb
-  have hdim : 2 ≤ Module.finrank ℝ F := hdimF ▸ by omega
+  have hdim : 1 ≤ Module.finrank ℝ F := hdimF ▸ by omega
   have hres := negCurvCartanHadamard_hardy_iff_and_best_const
     (I := 𝓘(ℝ, F)) hdim hb hK a (q := q) hq α β
   rw [hdimF, Nat.add_sub_cancel] at hres; exact hres

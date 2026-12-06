@@ -119,7 +119,7 @@ private lemma body_le_rainbowRamsey_generalizedHedgehog {t k s q p : ℕ}
 private lemma tower_two_add_one_le_cliqueRainbowRamsey {k q : ℕ} (hk : 3 ≤ k) (hq : 2 ≤ q) :
     ∃ t₀ : ℕ, ∀ t ≥ t₀,
       Real.binaryTower 2 (t : ℝ) + 1 ≤ (cliqueRainbowRamsey k t q q : ℝ) := by
-  obtain ⟨ε, hε, t₁, h⟩ := cliqueRainbowRamsey_fmm (by omega : 2 ≤ k) hq
+  obtain ⟨ε, hε, t₁, h⟩ := cliqueRainbowRamsey_fmm (k := k) hq
   let t₀ : ℕ := max (t₁ + 1) (max 2 (Nat.ceil (2 / ε)))
   refine ⟨t₀, fun t ht => ?_⟩
   have ht1 : t > t₁ := by omega

@@ -15,11 +15,12 @@ public import PaperLib.Algebra.GraphAlgebra.AcyclicMatrix
 public import PaperLib.Algebra.WeightedGraphAlgebra.IdealLattice
 public import PaperLib.NumberTheory.QuadraticForm.MaximalQuaternionOrder.Hurwitz
 public import PaperLib.RingTheory.TwoSidedIdeal.Commuting
-public import PaperLib.RingTheory.TwoSidedIdeal.Prime
 public import Mathlib.RingTheory.PrincipalIdealDomain
 public import TauCeti.Algebra.OreExtension.RightCoeff
 
+import PaperLib.RingTheory.TwoSidedIdeal.Prime
 import Mathlib.RingTheory.Noetherian.Basic
+import Papers.arxiv_2206_14775.LeavittPathApproximation
 
 /-!
 # Rings with Commuting Ideals and Noncommutative Examples
@@ -49,12 +50,16 @@ on `PaperLib.RingTheory.TwoSidedIdeal.Commuting`:
    domain (`isPrincipalIdealRing_oreExtension`), and whenever `σ` is bijective (an automorphism)
    it is also a right principal ideal domain (`isPrincipalIdealRing_mulOpposite_oreExtension`) and
    hence a CI-ring (`isCommutingIdealRing_oreExtension_of_bijective`).
-5. **Leavitt path algebras of directed graphs (Example 3)**: every row-finite Leavitt path
-   algebra `Quiver.RowFiniteLeavittPathAlgebra k V` (including graphs with cycles) and every finite
-   row-finite `Quiver.LeavittPathAlgebra k V` over a field `k` is a CI-ring
+5. **Leavitt path algebras of directed graphs (Example 3)**: every unweighted Leavitt path
+   algebra `Quiver.RowFiniteLeavittPathAlgebra k V` over an arbitrary directed graph `V`
+   (including infinite vertex sets, infinite emitters, and cycles) and every unital
+   `Quiver.LeavittPathAlgebra k V` over a finite-vertex directed graph `V` (including infinite
+   emitters and cycles) over any field `k` is a CI-ring
    (`isCommutingIdealRing_rowFiniteLeavittPathAlgebra`, `isCommutingIdealRing_leavittPathAlgebra`),
-   alongside concrete acyclic and cyclic witnesses (`isCommutingIdealRing_orientedA2`,
-   `isCommutingIdealRing_weightedRoseOne`, `isCommutingIdealRing_disjointTwoLoops`).
+   alongside concrete acyclic, cyclic, and infinite-emitter witnesses
+   (`isCommutingIdealRing_orientedA2`, `isCommutingIdealRing_weightedRoseOne`,
+   `isCommutingIdealRing_disjointTwoLoops`, `isCommutingIdealRing_infiniteEmitterTwoQuiver`,
+   `isCommutingIdealRing_leavittPathAlgebra_infiniteEmitterTwoQuiver`).
 6. **Chinese Remainder Theorem and comaximal product corollary (Theorem 2 and Corollary 1)**:
    three-way equivalence on finite tuples `Fin n → TwoSidedIdeal R` and equality of intersection
    and ordered product in CI-rings (`crt_fin_tfae`,
@@ -79,7 +84,9 @@ on `PaperLib.RingTheory.TwoSidedIdeal.Commuting`:
 * `isCommutingIdealRing_rowFiniteLeavittPathAlgebra`, `leavittPathAlgebraEquivRowFinite`,
   `isCommutingIdealRing_leavittPathAlgebra`, `isCommutingIdealRing_leavittPathAlgebra_of_isAcyclic`,
   `isCommutingIdealRing_orientedA2`, `isCommutingIdealRing_weightedRoseOne`,
-  `isCommutingIdealRing_disjointTwoLoops`: Leavitt path algebras of directed graphs as CI-rings.
+  `isCommutingIdealRing_disjointTwoLoops`, `isCommutingIdealRing_infiniteEmitterTwoQuiver`,
+  `isCommutingIdealRing_leavittPathAlgebra_infiniteEmitterTwoQuiver`: Leavitt path algebras of
+  directed graphs as CI-rings.
 * `crt_fin_tfae`, `iInf_eq_finProd_of_pairwise_sup_eq_top`: Theorem 2 and Corollary 1 of
   Section 2.
 
@@ -473,7 +480,7 @@ theorem mem_range_hurwitzQuaternion_toRatQuaternion_iff (q : ℍ[ℚ]) :
         push_cast <;> ring
 
 /-- The canonical Hurwitz quaternion order `HurwitzQuaternion` is a domain (no zero divisors). -/
-instance instIsDomainHurwitzQuaternion : IsDomain HurwitzQuaternion where
+scoped instance instIsDomainHurwitzQuaternion : IsDomain HurwitzQuaternion where
   mul_left_cancel_of_ne_zero ha := fun _ _ h ↦ HurwitzQuaternion.toRatQuaternion_injective <|
     mul_left_cancel₀ ((map_ne_zero_iff _ HurwitzQuaternion.toRatQuaternion_injective).mpr ha)
       (by simpa only [map_mul] using congrArg HurwitzQuaternion.toRatQuaternion h)
@@ -482,7 +489,8 @@ instance instIsDomainHurwitzQuaternion : IsDomain HurwitzQuaternion where
       (by simpa only [map_mul] using congrArg HurwitzQuaternion.toRatQuaternion h)
 
 /-- Every left ideal of the canonical Hurwitz quaternion order `HurwitzQuaternion` is principal. -/
-instance instIsPrincipalIdealRingHurwitzQuaternion : IsPrincipalIdealRing HurwitzQuaternion where
+scoped instance instIsPrincipalIdealRingHurwitzQuaternion :
+    IsPrincipalIdealRing HurwitzQuaternion where
   principal I := by
     classical
     by_cases hI : ∀ x ∈ I, x = 0
@@ -538,15 +546,19 @@ theorem hurwitzStarRingEquivOp_symm_apply (x_op : HurwitzQuaternionᵐᵒᵖ) :
     hurwitzStarRingEquivOp.symm x_op = star x_op.unop := rfl
 
 /-- Every right ideal of `HurwitzQuaternion` is principal. -/
-instance instIsPrincipalIdealRingMulOppositeHurwitzQuaternion :
+scoped instance instIsPrincipalIdealRingMulOppositeHurwitzQuaternion :
     IsPrincipalIdealRing HurwitzQuaternionᵐᵒᵖ :=
+  let _ := instIsPrincipalIdealRingHurwitzQuaternion
   IsPrincipalIdealRing.of_surjective hurwitzStarRingEquivOp.toRingHom
     hurwitzStarRingEquivOp.surjective
 
 /-- **Example 2.1** (`arXiv:2206.14775v1`): the ring of Hurwitz quaternions `HurwitzQuaternion`
 is a CI-ring. -/
-instance instIsCommutingIdealRingHurwitzQuaternion :
+scoped instance instIsCommutingIdealRingHurwitzQuaternion :
     IsCommutingIdealRing HurwitzQuaternion :=
+  let _ := instIsDomainHurwitzQuaternion
+  let _ := instIsPrincipalIdealRingHurwitzQuaternion
+  let _ := instIsPrincipalIdealRingMulOppositeHurwitzQuaternion
   isCommutingIdealRing_of_isPrincipalIdealDomain HurwitzQuaternion
 
 /-- The ring of Hurwitz quaternions is genuinely noncommutative ($i j \ne j i$). -/
@@ -766,14 +778,6 @@ section LeavittPathAlgebras
 
 open Quiver
 
-/-- **Example 3** (`arXiv:2206.14775v1`, citing Rangaswamy [Theorem 4.2]): for any field `k` and
-any row-finite directed graph `V` (including infinite graphs and graphs with cycles), the Leavitt
-path algebra `RowFiniteLeavittPathAlgebra k V` is a CI-ring. -/
-theorem isCommutingIdealRing_rowFiniteLeavittPathAlgebra (k : Type*) [Field k]
-    {V : Type*} [Quiver V] (hrow : Quiver.IsRowFinite V) :
-    IsCommutingIdealRing (RowFiniteLeavittPathAlgebra k V) :=
-  ⟨RowFiniteLeavittPathAlgebra.twoSidedIdeal_mul_comm hrow⟩
-
 private noncomputable def rowFiniteOne (k : Type*) [CommRing k] (V : Type*) [Quiver V]
     [Fintype V] : RowFiniteLeavittPathAlgebra k V :=
   RowFiniteLeavittPathAlgebra.finsetVertexSum Finset.univ
@@ -835,6 +839,32 @@ private lemma mul_rowFiniteOne {k : Type*} [CommRing k] {V : Type*} [Quiver V] [
         rw [finsetVertexSum_mul_rowFiniteOne]
     _ = x := hxF
 
+@[instance_reducible]
+private noncomputable def rowFiniteRing (k : Type*) [CommRing k] (V : Type*) [Quiver V]
+    [Fintype V] : Ring (RowFiniteLeavittPathAlgebra k V) :=
+  { (inferInstance : NonUnitalRing (RowFiniteLeavittPathAlgebra k V)) with
+    one := rowFiniteOne k V
+    one_mul := rowFiniteOne_mul
+    mul_one := mul_rowFiniteOne
+    natCast := fun n ↦ (n : k) • rowFiniteOne k V
+    natCast_zero := by simp
+    natCast_succ := fun n ↦ by
+      rw [Nat.cast_succ, add_smul, one_smul]
+      rfl
+    intCast := fun z ↦ (z : k) • rowFiniteOne k V
+    intCast_ofNat := fun n ↦ by simp; rfl
+    intCast_negSucc := fun n ↦ by
+      rw [Int.cast_negSucc]
+      exact neg_smul _ _ }
+
+/-- **Example 3** (`arXiv:2206.14775v1`, citing Rangaswamy [Theorem 4.2]): for any field `k` and
+any directed graph `V` (including infinite vertex sets, infinite emitters, and directed cycles),
+the Leavitt path algebra `RowFiniteLeavittPathAlgebra k V` is a CI-ring. -/
+theorem isCommutingIdealRing_rowFiniteLeavittPathAlgebra (k : Type*) [Field k]
+    {V : Type*} [Quiver V] :
+    IsCommutingIdealRing (RowFiniteLeavittPathAlgebra k V) :=
+  ⟨rowFiniteLeavittPathAlgebra_twoSidedIdeal_mul_comm k⟩
+
 /-- Canonical `k`-algebra isomorphism between `LeavittPathAlgebra k V` (Ara–Moreno–Pardo edge
 orientation) and `RowFiniteLeavittPathAlgebra k V` (Abrams–Aranda Pino edge orientation) for any
 quiver `V` with finite vertex set over a commutative ring `k`. -/
@@ -843,21 +873,7 @@ noncomputable def leavittPathAlgebraEquivRowFinite (k : Type*) [CommRing k]
     LeavittPathAlgebra k V ≃ₙₐ[k] RowFiniteLeavittPathAlgebra k V := by
   classical
   let _ : Fintype V := Fintype.ofFinite V
-  let _ : Ring (RowFiniteLeavittPathAlgebra k V) :=
-    { (inferInstance : NonUnitalRing (RowFiniteLeavittPathAlgebra k V)) with
-      one := rowFiniteOne k V
-      one_mul := rowFiniteOne_mul
-      mul_one := mul_rowFiniteOne
-      natCast := fun n ↦ (n : k) • rowFiniteOne k V
-      natCast_zero := by simp
-      natCast_succ := fun n ↦ by
-        rw [Nat.cast_succ, add_smul, one_smul]
-        rfl
-      intCast := fun z ↦ (z : k) • rowFiniteOne k V
-      intCast_ofNat := fun n ↦ by simp; rfl
-      intCast_negSucc := fun n ↦ by
-        rw [Int.cast_negSucc]
-        exact neg_smul _ _ }
+  let _ : Ring (RowFiniteLeavittPathAlgebra k V) := rowFiniteRing k V
   let _ : Algebra k (RowFiniteLeavittPathAlgebra k V) :=
     Algebra.ofModule'
       (fun c x ↦ by rw [smul_mul_assoc, one_mul])
@@ -949,13 +965,13 @@ noncomputable def leavittPathAlgebraEquivRowFinite (k : Type*) [CommRing k]
     exact DFunLike.congr_fun hcomp y
 
 /-- **Example 3** (`arXiv:2206.14775v1`, citing Rangaswamy [Theorem 4.2]): for any field `k` and
-any finite row-finite directed graph `V` (including directed graphs with cycles), the Leavitt
-path algebra `LeavittPathAlgebra k V` is a CI-ring. -/
+any finite-vertex directed graph `V` (including infinite emitters and directed cycles), the
+Leavitt path algebra `LeavittPathAlgebra k V` is a CI-ring. -/
 theorem isCommutingIdealRing_leavittPathAlgebra (k : Type*) [Field k]
-    {V : Type*} [Quiver V] [Finite V] (hrow : Quiver.IsRowFinite V) :
+    {V : Type*} [Quiver V] [Finite V] :
     IsCommutingIdealRing (LeavittPathAlgebra k V) := by
   have _ : IsCommutingIdealRing (RowFiniteLeavittPathAlgebra k V) :=
-    isCommutingIdealRing_rowFiniteLeavittPathAlgebra k hrow
+    isCommutingIdealRing_rowFiniteLeavittPathAlgebra k
   exact (isCommutingIdealRing_iff_of_ringEquiv
     (leavittPathAlgebraEquivRowFinite k V).toRingEquiv).mpr inferInstance
 
@@ -985,13 +1001,31 @@ theorem isCommutingIdealRing_orientedA2 (k : Type*) [CommRing k] :
 theorem isCommutingIdealRing_weightedRoseOne (k : Type*) [Field k] :
     IsCommutingIdealRing (RowFiniteLeavittPathAlgebra k (WeightedRoseQuiver 1)) :=
   isCommutingIdealRing_rowFiniteLeavittPathAlgebra k
-    RowFiniteLeavittPathAlgebra.isRowFinite_weightedRoseOne
 
 /-- Concrete cyclic Leavitt path algebra CI-ring witness on the disjoint two-loops quiver
 `Quiver.DisjointTwoLoopsQuiver` over a field `k`. -/
 theorem isCommutingIdealRing_disjointTwoLoops (k : Type*) [Field k] :
     IsCommutingIdealRing (RowFiniteLeavittPathAlgebra k DisjointTwoLoopsQuiver) :=
-  isCommutingIdealRing_rowFiniteLeavittPathAlgebra k isRowFinite_of_finite
+  isCommutingIdealRing_rowFiniteLeavittPathAlgebra k
+
+/-- Concrete non-row-finite infinite-emitter Leavitt path algebra CI-ring witness on
+`Quiver.InfiniteEmitterTwoQuiver` over a field `k`. -/
+theorem isCommutingIdealRing_infiniteEmitterTwoQuiver (k : Type*) [Field k] :
+    IsCommutingIdealRing (RowFiniteLeavittPathAlgebra k InfiniteEmitterTwoQuiver) :=
+  isCommutingIdealRing_rowFiniteLeavittPathAlgebra k
+
+section InfiniteEmitterWitness
+
+local instance instFiniteInfiniteEmitterTwoQuiver : Finite InfiniteEmitterTwoQuiver :=
+  inferInstanceAs (Finite Bool)
+
+/-- Concrete non-row-finite infinite-emitter unital Leavitt path algebra CI-ring witness on
+`Quiver.InfiniteEmitterTwoQuiver` over a field `k`. -/
+theorem isCommutingIdealRing_leavittPathAlgebra_infiniteEmitterTwoQuiver (k : Type*) [Field k] :
+    IsCommutingIdealRing (LeavittPathAlgebra k InfiniteEmitterTwoQuiver) :=
+  isCommutingIdealRing_leavittPathAlgebra k
+
+end InfiniteEmitterWitness
 
 end LeavittPathAlgebras
 

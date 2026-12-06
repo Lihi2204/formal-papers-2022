@@ -120,8 +120,8 @@ on any reachable marking iff `¬ENBL_t` is an invariant. -/
 theorem deadTransition_iff_isInvariant [Fintype P] (M : MarkedPetriNet P T) (t : T) :
     (∀ m ∈ M.reachableSet, ¬M.net.IsEnabled t m) ↔
       IsInvariant M (enblFormula M.net t).toLIA.not := by
-  simp only [IsInvariant, BoundedLIAFormula.models_not, BoundedLIAFormula.models_toLIA,
-    models_enblFormula]
+  refine forall_congr' fun m ↦ imp_congr_right fun (_ : m ∈ M.reachableSet) ↦ ?_
+  rw [BoundedLIAFormula.models_not, BoundedLIAFormula.models_toLIA, models_enblFormula M.net t m]
 
 /-- Deadlock-freedom encoding (`main.tex:554`): no reachable marking is terminal in `M.net.toLTS`
 iff `⋁_{t ∈ T} ENBL_t` is an invariant. -/
@@ -161,8 +161,8 @@ theorem unreachable_iff_isInvariant [Fintype P] (M : MarkedPetriNet P T) (mStar 
 `¬GEQ_{m*}` is an invariant. -/
 theorem uncoverable_iff_isInvariant [Fintype P] (M : MarkedPetriNet P T) (mStar : Marking P) :
     (∀ m ∈ M.reachableSet, ¬(mStar ≤ m)) ↔ IsInvariant M (geqFormula mStar).toLIA.not := by
-  simp only [IsInvariant, BoundedLIAFormula.models_not, BoundedLIAFormula.models_toLIA,
-    models_geqFormula]
+  refine forall_congr' fun m ↦ imp_congr_right fun (_ : m ∈ M.reachableSet) ↦ ?_
+  rw [BoundedLIAFormula.models_not, BoundedLIAFormula.models_toLIA, models_geqFormula]
 
 /-! ### Lemma 1: Certificate of Invariance (`lemma:certificate`, `main.tex:579-586`) -/
 
@@ -464,7 +464,7 @@ theorem iterTransitionGenFormula_zero_iff [Fintype P] (N : PetriNet P T) (σ : L
     (F : LIAFormula P) (m₁ : Marking P) :
     (iterTransitionGenFormula N σ F 0).models m₁ ↔
       (transitionGenFormula N σ F).models m₁ := by
-  rw [models_iterTransitionGenFormula, models_transitionGenFormula, repeatSeq_one]
+  rw [models_iterTransitionGenFormula N, models_transitionGenFormula N, repeatSeq_one]
 
 /-- Counterexample showing that `G_σ^1` is not in general equivalent to `G_σ` (documenting the
 `0`-vs-`1` index discrepancy in the parenthetical `(Notice that G^1_σ = G_σ)` on `main.tex:1000`

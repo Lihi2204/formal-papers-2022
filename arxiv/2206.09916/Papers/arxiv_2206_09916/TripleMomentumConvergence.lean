@@ -39,21 +39,21 @@ All declarations live in `namespace Papers.arxiv_2206_09916`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2206.09916v1`, Section V `\label{sec::acc}`):
-  - `\eqref{eq::TM}`, `\eqref{eq::TMequ}`, `\label{thm::TM_based_Convereg}`: `tmRho`, `tmAlpha`,
+- `main.tex` (`arXiv:2206.09916v1`, Section V, lines 577–635):
+  - Eqs. (18), (20a)–(20f), and Theorem V.1 (`main.tex:592-599, 611-630`): `tmRho`, `tmAlpha`,
     `tmBeta`, `tmGamma`, `tmDelta`, `tmXi`, `tmY`, `tmX`, `tm_modal_decomposition`,
     `exists_consensusPotential_tmX_le_of_two_le`, `exists_consensusPotential_tmX_le`, `tendsto_tmX`.
-  - `\eqref{eq::NAG-SC}`: `nagScAlpha`, `nagScBeta`, `nagScX`, `nagScY`,
+  - Eq. (19) (`main.tex:600-606`): `nagScAlpha`, `nagScBeta`, `nagScX`, `nagScY`,
     `consensusPotential_nagScX_le_shift`, `exists_consensusPotential_nagScX_le`, `tendsto_nagScX`,
     `tmRho_sq_lt_nagSc_and_gd_rate`.
 
 ## Formalization Notes
 
-- In `arXiv:2206.09916v1`, Section V, line 599 (`\eqref{eq::TM}`), the contraction parameter is
+- In `arXiv:2206.09916v1`, Section V, line 599 (below Eq. (18)), the contraction parameter is
   printed with an inverted eigenvalue ratio $\rho = 1 - \sqrt{\lambda_N / \lambda_2}$, whereas
   lines 591 and 629 and Van Scoy et al. (2018) use $\rho = 1 - \sqrt{\lambda_2 / \lambda_N}$ (see
-  `README.md#formalization-notes`). In `\eqref{eq::TMequ-d}`–`\eqref{eq::TMequ-f}`, $\gamma$
-  and $\delta$ are interchanged and $\mathbf{y}_{2:N}$ is written for $\mathbf{q}_{2:N}$.
+  `README.md#formalization-notes`). In Eqs. (20d)–(20f) (`main.tex:618-621`), $\gamma$ and
+  $\delta$ are interchanged and $\mathbf{y}_{2:N}$ is written for $\mathbf{q}_{2:N}$.
 -/
 
 public section

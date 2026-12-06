@@ -180,7 +180,7 @@ public noncomputable def AABB.corners {k : ℕ} (B : AABB k) :
 
 public lemma AABB.corner_mem_corners {k : ℕ} (B : AABB k) (s : Fin k → Bool) :
     B.corner s ∈ B.corners :=
-  Finset.mem_image_of_mem _ (Finset.mem_univ s)
+  Finset.mem_image_of_mem B.corner (Finset.mem_univ s)
 
 /-- The orthant sign of `p` relative to the center of `B` (`true` if `B.center i ≤ p i`). -/
 public noncomputable def AABB.orthantSign {k : ℕ} (B : AABB k)
@@ -227,7 +227,7 @@ public lemma AABB.diagSq_nonneg {k : ℕ} (B : AABB k) : 0 ≤ B.diagSq :=
   Finset.sum_nonneg fun i _ ↦ sq_nonneg (B.side i)
 
 public lemma AABB.diagLength_nonneg {k : ℕ} (B : AABB k) : 0 ≤ B.diagLength :=
-  Real.sqrt_nonneg _
+  Real.sqrt_nonneg B.diagSq
 
 public lemma AABB.diagLength_sq {k : ℕ} (B : AABB k) : B.diagLength ^ 2 = B.diagSq :=
   Real.sq_sqrt B.diagSq_nonneg

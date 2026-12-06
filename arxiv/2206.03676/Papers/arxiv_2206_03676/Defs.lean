@@ -53,25 +53,31 @@ In `main.tex` (`arXiv:2206.03676v1`):
 - Cumulative distribution $F_{\mathbf{p}}$, Eq. `(1.5)`, $\sim$, and $\bar{\mathcal{P}}_n$:
   `cumDist`, `permDist`, `entropy_permDist`, `DistEquiv`, `IsIsoentropy`, `isoentropyRep`,
   `isoentropyQuotientEquiv`.
-- Definition 1, $\mathcal{C}(\mathbf{p}, \mathbf{q})$, and
+- Definition 1.1, $\mathcal{C}(\mathbf{p}, \mathbf{q})$, and
   $\mathcal{C}_e(\mathbf{p}, \mathbf{q})$: `CouplingSet`, `IsoentropyCouplingSet`,
   `IsIsoentropyRV`, `HasIsoentropyMarginalsRV`.
 - Swap matrices $E(k, l)$, $P \sim Q$, and Eqs. `(1.6)`-`(1.6')`:
   `swapMatrix`, `MatrixPermEquiv`, `couplingToIsoentropyQuotient`,
   `couplingEquivIsoentropyQuotientOfInjective`, `sInf_entropy_couplingSet_eq_isoentropyCouplingSet`.
-- Definition 2 and Eq. `(1.8)`: `IsOrderPreserving`,
+- Definition 1.2 and Eq. `(1.8)`: `IsOrderPreserving`,
   `isOrderPreserving_iff_prob_fst_le_snd`, `OrderPreservingCouplingSet`.
 - Section 2, Eqs. `(2.1)`-`(2.2)`: `matrixNegEntropy`, `matrixEntropy`,
   `matrixEntropy_toRealMatrix`, `matrixNegEntropy_smul`.
 
 ## Formalization Notes
 
-In Definition 2, the printed inequality $1 \le j \le i \le n$ includes the diagonal
-$j = i$, whereas upper triangularity and the accompanying Eq. `(1.8)` ($\mathbb{P}(X \le Y) = 1$)
-require strict inequality $j < i$ below the diagonal.
+- In Definition 1.2 (`main.tex:225`), the printed inequality $1 \le j \le i \le n$ includes the
+  diagonal $j = i$, whereas upper triangularity and the accompanying Eq. `(1.8)`
+  ($\mathbb{P}(X \le Y) = 1$) require strict inequality $j < i$ below the diagonal.
+- In the quotient isomorphism claim (`main.tex:219`), `couplingToIsoentropyQuotient` is always
+  surjective (`couplingToIsoentropyQuotient_surjective`) and yields a bijection when $\mathbf{p}$
+  and $\mathbf{q}$ have distinct entries (`couplingEquivIsoentropyQuotientOfInjective`), while
+  general injectivity fails when marginal masses have ties (see `ErrataAndWitnesses.lean`). The
+  infimum entropy equality (`sInf_entropy_couplingSet_eq_isoentropyCouplingSet`) holds
+  unconditionally.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,12 +90,13 @@ section CumulativeDistribution
 
 /-- Cumulative distribution function $F_{\mathbf{p}}(i) = \sum_{k \le i} p_k$ of a discrete
 distribution $\mathbf{p}$ on $\mathrm{Fin}\,n$. -/
+@[nolint defsWithUnderscore]
 def cumDist {n : ℕ} (p : PMF (Fin n)) (i : Fin n) : ℝ :=
   ∑ k : Fin n with k ≤ i, (p k).toReal
 
 /-- Definitional unfolding of `cumDist`. -/
 lemma cumDist_def {n : ℕ} (p : PMF (Fin n)) (i : Fin n) :
-    cumDist p i = ∑ k : Fin n with k ≤ i, (p k).toReal := rfl
+    cumDist p i = ∑ k : Fin n with k ≤ i, (p k).toReal := by rfl
 
 /-- Cumulative distribution values are nonnegative. -/
 theorem cumDist_nonneg {n : ℕ} (p : PMF (Fin n)) (i : Fin n) : 0 ≤ cumDist p i :=
@@ -132,12 +139,13 @@ section IsoentropyDistributions
 
 /-- Permutation action $(\sigma \mathbf{p})_i = p_{\sigma(i)}$ on discrete distributions
 $\mathbf{p}$ over $\mathrm{Fin}\,n$, realized as pushforward along $\sigma^{-1}$. -/
+@[nolint defsWithUnderscore]
 def permDist {n : ℕ} (σ : Equiv.Perm (Fin n)) (p : PMF (Fin n)) : PMF (Fin n) :=
   p.map σ.symm
 
 /-- Definitional unfolding of `permDist`. -/
 lemma permDist_def {n : ℕ} (σ : Equiv.Perm (Fin n)) (p : PMF (Fin n)) :
-    permDist σ p = p.map σ.symm := rfl
+    permDist σ p = p.map σ.symm := by rfl
 
 /-- Pointwise evaluation of `permDist σ p` at `i` is `p (σ i)`. -/
 @[simp, grind =]
@@ -184,6 +192,7 @@ theorem entropy_permDist {n : ℕ} (σ : Equiv.Perm (Fin n)) (p : PMF (Fin n)) :
 
 /-- Two discrete distributions on $\mathrm{Fin}\,n$ are equivalent ($\mathbf{p} \sim \mathbf{q}$)
 if one is obtained from the other by permuting coordinates. -/
+@[nolint defsWithUnderscore]
 def DistEquiv {n : ℕ} (p q : PMF (Fin n)) : Prop :=
   ∃ σ : Equiv.Perm (Fin n), q = permDist σ p
 
@@ -211,6 +220,7 @@ theorem entropy_eq_of_distEquiv {n : ℕ} {p q : PMF (Fin n)} (hpq : DistEquiv p
 /-- A discrete distribution on $\mathrm{Fin}\,n$ is isoentropy
 ($\mathbf{p} \in \bar{\mathcal{P}}_n$) if its masses are nonincreasing:
 $p_0 \ge p_1 \ge \cdots \ge p_{n-1}$. -/
+@[nolint defsWithUnderscore]
 def IsIsoentropy {n : ℕ} (p : PMF (Fin n)) : Prop :=
   Antitone p
 
@@ -231,12 +241,13 @@ theorem isIsoentropy_iff_toReal {n : ℕ} (p : PMF (Fin n)) :
 
 /-- Canonical isoentropy representative $\bar{\mathbf{p}} \in \bar{\mathcal{P}}_n$ obtained by
 sorting the masses of $\mathbf{p}$ in nonincreasing order. -/
+@[nolint defsWithUnderscore]
 def isoentropyRep {n : ℕ} (p : PMF (Fin n)) : PMF (Fin n) :=
   permDist (Tuple.sortDesc (p : Fin n → ℝ≥0∞)) p
 
 /-- Definitional unfolding of `isoentropyRep`. -/
 lemma isoentropyRep_def {n : ℕ} (p : PMF (Fin n)) :
-    isoentropyRep p = permDist (Tuple.sortDesc (p : Fin n → ℝ≥0∞)) p := rfl
+    isoentropyRep p = permDist (Tuple.sortDesc (p : Fin n → ℝ≥0∞)) p := by rfl
 
 /-- The canonical representative `isoentropyRep p` is isoentropy. -/
 theorem isIsoentropy_isoentropyRep {n : ℕ} (p : PMF (Fin n)) :
@@ -280,6 +291,7 @@ theorem isoentropyRep_eq_self_iff {n : ℕ} {p : PMF (Fin n)} :
 
 /-- Canonical bijection $\bar{\mathcal{P}}_n \simeq \mathcal{P}_n / {\sim}$ between isoentropy
 distributions and permutation equivalence classes of distributions on $\mathrm{Fin}\,n$. -/
+@[nolint defsWithUnderscore]
 def isoentropyQuotientEquiv (n : ℕ) :
     {p : PMF (Fin n) // IsIsoentropy p} ≃ Quotient ⟨DistEquiv (n := n), distEquiv_equivalence⟩ where
   toFun p := Quotient.mk _ p.1
@@ -292,18 +304,17 @@ def isoentropyQuotientEquiv (n : ℕ) :
 /-- Forward evaluation of `isoentropyQuotientEquiv`. -/
 @[simp]
 theorem isoentropyQuotientEquiv_apply (n : ℕ) (p : {p : PMF (Fin n) // IsIsoentropy p}) :
-    isoentropyQuotientEquiv n p = Quotient.mk _ p.1 := rfl
+    isoentropyQuotientEquiv n p = Quotient.mk _ p.1 := by rfl
 
 /-- Inverse evaluation of `isoentropyQuotientEquiv` on a quotient class. -/
 @[simp]
 theorem isoentropyQuotientEquiv_symm_mk (n : ℕ) (p : PMF (Fin n)) :
     (isoentropyQuotientEquiv n).symm (Quotient.mk _ p) =
-      ⟨isoentropyRep p, isIsoentropy_isoentropyRep p⟩ := rfl
+      ⟨isoentropyRep p, isIsoentropy_isoentropyRep p⟩ := by rfl
 
 /-- Underlying distribution of the inverse of `isoentropyQuotientEquiv` on a quotient class. -/
-@[simp]
 theorem coe_isoentropyQuotientEquiv_symm_mk (n : ℕ) (p : PMF (Fin n)) :
-    ((isoentropyQuotientEquiv n).symm (Quotient.mk _ p) : PMF (Fin n)) = isoentropyRep p := rfl
+    ((isoentropyQuotientEquiv n).symm (Quotient.mk _ p) : PMF (Fin n)) = isoentropyRep p := by rfl
 
 end IsoentropyDistributions
 
@@ -312,6 +323,7 @@ section Couplings
 /-- Set $\mathcal{C}(\mathbf{p}, \mathbf{q})$ of joint distributions on
 $\mathrm{Fin}\,n \times \mathrm{Fin}\,n$ with first marginal $\mathbf{p}$ and second marginal
 $\mathbf{q}$. -/
+@[nolint defsWithUnderscore]
 def CouplingSet {n : ℕ} (p q : PMF (Fin n)) : Set (PMF (Fin n × Fin n)) :=
   {P | P.map Prod.fst = p ∧ P.map Prod.snd = q}
 
@@ -321,6 +333,7 @@ theorem mem_couplingSet_iff {n : ℕ} (p q : PMF (Fin n)) (P : PMF (Fin n × Fin
     P ∈ CouplingSet p q ↔ P.map Prod.fst = p ∧ P.map Prod.snd = q := Iff.rfl
 
 /-- Equivalence between `CouplingSet p q` and `TauCeti.TransportMatrix p q`. -/
+@[nolint defsWithUnderscore]
 def couplingSetEquivTransportMatrix {n : ℕ} (p q : PMF (Fin n)) :
     CouplingSet p q ≃ TauCeti.TransportMatrix p q :=
   TauCeti.transportMatrixEquiv p q
@@ -342,6 +355,7 @@ theorem couplingSetEquivTransportMatrix_symm_apply {n : ℕ} (p q : PMF (Fin n))
 /-- Set $\mathcal{C}_e(\mathbf{p}, \mathbf{q})$ of isoentropy couplings on
 $\mathrm{Fin}\,n \times \mathrm{Fin}\,n$, whose marginals are permutations of $\mathbf{p}$ and
 $\mathbf{q}$. -/
+@[nolint defsWithUnderscore]
 def IsoentropyCouplingSet {n : ℕ} (p q : PMF (Fin n)) : Set (PMF (Fin n × Fin n)) :=
   {P | ∃ σ σ' : Equiv.Perm (Fin n),
     P.map Prod.fst = permDist σ p ∧ P.map Prod.snd = permDist σ' q}
@@ -405,6 +419,7 @@ theorem mem_isoentropyCouplingSet_permDist {n : ℕ} (σ σ' : Equiv.Perm (Fin n
 /-- A random variable $X : \Omega \to \mathrm{Fin}\,n$ is distributed according to the
 isoentropy distribution $\mathbf{p}$ if its pushforward law equals $(\sigma \mathbf{p})$ for
 some permutation $\sigma$. -/
+@[nolint defsWithUnderscore]
 def IsIsoentropyRV {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (X : Ω → Fin n) (μ : Measure Ω) (p : PMF (Fin n)) : Prop :=
   ∃ σ : Equiv.Perm (Fin n), μ.map X = (permDist σ p).toMeasure
@@ -417,6 +432,7 @@ lemma isIsoentropyRV_def {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
 /-- A pair of random variables $(X, Y)$ has isoentropy marginals $\mathbf{p}, \mathbf{q}$ if
 there exist permutations $\sigma, \sigma'$ such that $X_\# \mu = \sigma \mathbf{p}$ and
 $Y_\# \mu = \sigma' \mathbf{q}$. -/
+@[nolint defsWithUnderscore]
 def HasIsoentropyMarginalsRV {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (X Y : Ω → Fin n) (μ : Measure Ω) (p q : PMF (Fin n)) : Prop :=
   ∃ σ σ' : Equiv.Perm (Fin n),
@@ -467,12 +483,13 @@ end Couplings
 section SwapMatricesAndEquivalence
 
 /-- Elementary transposition matrix $E(k, l)$ exchanging indices $k$ and $l$. -/
+@[nolint defsWithUnderscore]
 def swapMatrix {n : ℕ} (k l : Fin n) : Matrix (Fin n) (Fin n) ℝ :=
   (Equiv.swap k l).permMatrix ℝ
 
 /-- Definitional unfolding of `swapMatrix`. -/
 lemma swapMatrix_def {n : ℕ} (k l : Fin n) :
-    swapMatrix k l = (Equiv.swap k l).permMatrix ℝ := rfl
+    swapMatrix k l = (Equiv.swap k l).permMatrix ℝ := by rfl
 
 /-- Entrywise evaluation of `swapMatrix k l`. -/
 @[simp]
@@ -512,17 +529,18 @@ theorem mul_swapMatrix_apply {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (k l : F
 
 /-- Real-valued probability matrix $P = (p_{i,j})_{n \times n}$ associated with a joint PMF on
 $\mathrm{Fin}\,n \times \mathrm{Fin}\,n$. -/
+@[expose, nolint defsWithUnderscore]
 def toRealMatrix {n : ℕ} (P : PMF (Fin n × Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ (P (i, j)).toReal
 
 /-- Definitional unfolding of `toRealMatrix`. -/
 lemma toRealMatrix_def {n : ℕ} (P : PMF (Fin n × Fin n)) :
-    toRealMatrix P = Matrix.of fun i j ↦ (P (i, j)).toReal := rfl
+    toRealMatrix P = Matrix.of fun i j ↦ (P (i, j)).toReal := by rfl
 
 /-- Entrywise evaluation of `toRealMatrix`. -/
 @[simp, grind =]
 theorem toRealMatrix_apply {n : ℕ} (P : PMF (Fin n × Fin n)) (i j : Fin n) :
-    toRealMatrix P i j = (P (i, j)).toReal := rfl
+    toRealMatrix P i j = (P (i, j)).toReal := by rfl
 
 /-- Every entry of `toRealMatrix P` is nonnegative. -/
 theorem toRealMatrix_nonneg {n : ℕ} (P : PMF (Fin n × Fin n)) (i j : Fin n) :
@@ -538,6 +556,7 @@ theorem toRealMatrix_sum {n : ℕ} (P : PMF (Fin n × Fin n)) :
 /-- Row/column swap equivalence $P \sim Q$ on joint distributions on
 $\mathrm{Fin}\,n \times \mathrm{Fin}\,n$, defined via nonempty products of elementary swap
 matrices. -/
+@[nolint defsWithUnderscore]
 def MatrixPermEquiv {n : ℕ} (P Q : PMF (Fin n × Fin n)) : Prop :=
   ∃ (L₁ L₂ : List (Fin n × Fin n)), L₁ ≠ [] ∧ L₂ ≠ [] ∧
     toRealMatrix P =
@@ -656,12 +675,14 @@ theorem entropy_eq_of_matrixPermEquiv {n : ℕ} {P Q : PMF (Fin n × Fin n)}
   exact pmfShannonEntropyReal_map_of_injective Q (σ.symm.injective.prodMap τ.symm.injective)
 
 /-- Setoid on `IsoentropyCouplingSet p q` induced by `MatrixPermEquiv`. -/
+@[expose, nolint defsWithUnderscore]
 def isoentropyCouplingSetoid {n : ℕ} (p q : PMF (Fin n)) :
     Setoid (IsoentropyCouplingSet p q) :=
   Setoid.comap Subtype.val ⟨MatrixPermEquiv, matrixPermEquiv_equivalence⟩
 
 /-- Canonical map from `CouplingSet p q` to the quotient of `IsoentropyCouplingSet p q` by
 `MatrixPermEquiv`. -/
+@[nolint defsWithUnderscore]
 def couplingToIsoentropyQuotient {n : ℕ} (p q : PMF (Fin n)) :
     CouplingSet p q → Quotient (isoentropyCouplingSetoid p q) :=
   fun P ↦ Quotient.mk _ ⟨P.1, couplingSet_subset_isoentropyCouplingSet p q P.2⟩
@@ -671,7 +692,7 @@ def couplingToIsoentropyQuotient {n : ℕ} (p q : PMF (Fin n)) :
 theorem couplingToIsoentropyQuotient_apply {n : ℕ} (p q : PMF (Fin n))
     (P : CouplingSet p q) :
     couplingToIsoentropyQuotient p q P =
-      Quotient.mk _ ⟨P.1, couplingSet_subset_isoentropyCouplingSet p q P.2⟩ := rfl
+      Quotient.mk _ ⟨P.1, couplingSet_subset_isoentropyCouplingSet p q P.2⟩ := by rfl
 
 /-- The map `couplingToIsoentropyQuotient p q` is surjective. -/
 theorem couplingToIsoentropyQuotient_surjective {n : ℕ} (p q : PMF (Fin n)) :
@@ -728,6 +749,7 @@ theorem couplingToIsoentropyQuotient_injective_of_injective {n : ℕ} {p q : PMF
 
 /-- When both marginals `p` and `q` have distinct entries, `CouplingSet p q` is in bijection
 with the quotient of `IsoentropyCouplingSet p q` by `MatrixPermEquiv`. -/
+@[nolint defsWithUnderscore]
 def couplingEquivIsoentropyQuotientOfInjective {n : ℕ} {p q : PMF (Fin n)}
     (hp : Function.Injective p) (hq : Function.Injective q) :
     CouplingSet p q ≃ Quotient (isoentropyCouplingSetoid p q) :=
@@ -740,7 +762,7 @@ def couplingEquivIsoentropyQuotientOfInjective {n : ℕ} {p q : PMF (Fin n)}
 theorem couplingEquivIsoentropyQuotientOfInjective_apply {n : ℕ} {p q : PMF (Fin n)}
     (hp : Function.Injective p) (hq : Function.Injective q) (P : CouplingSet p q) :
     couplingEquivIsoentropyQuotientOfInjective hp hq P =
-      couplingToIsoentropyQuotient p q P := rfl
+      couplingToIsoentropyQuotient p q P := by rfl
 
 /-- The set of joint entropies attained over $\mathcal{C}(\mathbf{p}, \mathbf{q})$ equals the
 set of joint entropies attained over $\mathcal{C}_e(\mathbf{p}', \mathbf{q}')$ whenever
@@ -773,6 +795,7 @@ section OrderPreservingCouplings
 
 /-- A joint distribution $P$ on $\mathrm{Fin}\,n \times \mathrm{Fin}\,n$ is order-preserving
 if it is upper triangular: $p_{i,j} = 0$ whenever $j < i$. -/
+@[nolint defsWithUnderscore]
 def IsOrderPreserving {n : ℕ} (P : PMF (Fin n × Fin n)) : Prop :=
   ∀ i j : Fin n, j < i → P (i, j) = 0
 
@@ -802,6 +825,7 @@ theorem isOrderPreserving_iff_prob_fst_le_snd {n : ℕ} (P : PMF (Fin n × Fin n
 
 /-- Set $\mathcal{O}(\mathbf{p}, \mathbf{q})$ of order-preserving couplings in
 $\mathcal{C}_e(\mathbf{p}, \mathbf{q})$. -/
+@[nolint defsWithUnderscore]
 def OrderPreservingCouplingSet {n : ℕ} (p q : PMF (Fin n)) : Set (PMF (Fin n × Fin n)) :=
   {P ∈ IsoentropyCouplingSet p q | IsOrderPreserving P}
 
@@ -823,20 +847,22 @@ end OrderPreservingCouplings
 section MatrixEntropyAndIdentities
 
 /-- Negative matrix entropy $h(A) = \sum_{i,j} a_{i,j} \log a_{i,j}$. -/
+@[nolint defsWithUnderscore]
 def matrixNegEntropy {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin n, A i j * Real.log (A i j)
 
 /-- Definitional unfolding of `matrixNegEntropy`. -/
 lemma matrixNegEntropy_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
-    matrixNegEntropy A = ∑ i : Fin n, ∑ j : Fin n, A i j * Real.log (A i j) := rfl
+    matrixNegEntropy A = ∑ i : Fin n, ∑ j : Fin n, A i j * Real.log (A i j) := by rfl
 
 /-- Matrix entropy $H(A) = -h(A) = -\sum_{i,j} a_{i,j} \log a_{i,j}$. -/
+@[nolint defsWithUnderscore]
 def matrixEntropy {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   - matrixNegEntropy A
 
 /-- Definitional unfolding of `matrixEntropy`. -/
 lemma matrixEntropy_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
-    matrixEntropy A = - matrixNegEntropy A := rfl
+    matrixEntropy A = - matrixNegEntropy A := by rfl
 
 /-- Matrix entropy written as a sum of `Real.negMulLog`. -/
 theorem matrixEntropy_eq_sum_negMulLog {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :

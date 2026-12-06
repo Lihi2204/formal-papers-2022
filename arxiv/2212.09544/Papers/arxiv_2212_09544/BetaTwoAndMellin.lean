@@ -72,9 +72,9 @@ private lemma prop2f0_erratum_pointwise (x : ℝ) (hx : 0 < x) :
     Real.Gamma_two, show (3 : ℝ) = 2 + 1 by ring, Real.Gamma_add_one two_pos.ne']
   ring
 
-/-- Counterexample witness for Proposition 3.1 (`\label{prop:2f0}`,
+/-- Counterexample witness for Proposition 3.1 (`3_Balanced_priors.tex` lines 63–74,
 `README.md#formalization-notes`): at `α = 2, β = 1, b = 1, p = 1, q = 2`, the paper's
-`Γ(1 + α - p)` variant of `\eqref{eq:MG_f}` equals `(1 / 2) * twoF0PDFReal 2 1 1 2 x` on `(0, ∞)`
+`Γ(1 + α - p)` variant of Eq. (6) equals `(1 / 2) * twoF0PDFReal 2 1 1 2 x` on `(0, ∞)`
 and integrates to `1 / 2 ≠ 1`. -/
 theorem prop2f0_erratum_integrates_half :
     (∀ x > (0 : ℝ),
@@ -171,7 +171,7 @@ theorem map_mul_twoF0Measure {c : ℝ} (hc : 0 < c) (α scale p q : ℝ) :
       simpa only [div_pos_iff_of_pos_right hc] using h
     rw [twoF0Measure_of_not_pos h, twoF0Measure_of_not_pos h', Measure.map_zero]
 
-/-- Scale invariance of the `₂ℱ₀` CDF (`\eqref{eq:pi0}`, line 255). -/
+/-- Scale invariance of the `₂ℱ₀` CDF (Eq. (20), `3_Balanced_priors.tex` line 255). -/
 theorem cdf_twoF0Measure_div_eq {α β b p q : ℝ}
     (hα : 0 < α) (hβ : 0 < β) (hb : 0 < b) (hp : 0 < p) (hq : 0 < q) (c : ℝ) :
     cdf (twoF0Measure α (β / b) p q) c = cdf (twoF0Measure α β p q) (c / b) := by
@@ -357,7 +357,7 @@ theorem strictMonoOn_cdf_twoF0Measure_Ici {α scale p q : ℝ}
     exact sub_pos.mpr hab
   exact lt_of_lt_of_le hpos_vol (measure_mono hsub)
 
-/-- Quantile calibration uniqueness (`\eqref{eq:pi0}`, Section 3.4): for every `c > 0` and
+/-- Quantile calibration uniqueness (Eq. (20), Section 3.4): for every `c > 0` and
 target probability `π₀ ∈ (0, 1)`, there is a unique scale `b > 0` such that
 `ℙ_{₂ℱ₀(α, β / b, p, q)}[V ≤ c] = π₀`. -/
 theorem existsUnique_scale_cdf_twoF0Measure {α β p q c π₀ : ℝ}

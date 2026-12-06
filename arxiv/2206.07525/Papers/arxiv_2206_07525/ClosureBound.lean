@@ -19,7 +19,7 @@ import Mathlib.Tactic.Abel
 
 Under standard Lean axioms, this module formalizes Section 3 ("Bounding Chromatic Number with a
 $C_4$ Closure") of Maya Sankar, *Homotopy and the Homomorphism Threshold of Odd Cycles*
-(`arXiv:2206.07525v1`), building on `Papers.«arxiv-2206.07525».Invariants`.
+(`arXiv:2206.07525v1`), building on `Papers.arxiv_2206_07525.Invariants`.
 
 Given a graph homomorphism `φ : G →g H` from a discretely simply connected, non-bipartite simple
 graph `G` into an arbitrary simple graph `H` (without finiteness or decidability assumptions on the
@@ -67,22 +67,22 @@ The argument proceeds in three stages:
 
 * `main.tex`, Section 3 ("Bounding Chromatic Number with a $C_4$
   Closure", lines 414–505):
-  * `\label{lem:edge-on-short-odd}` (lines 433–453): `exists_odd_closedWalk_of_even_multidegree`,
+  * Lemma 3.2 (lines 433–453): `exists_odd_closedWalk_of_even_multidegree`,
     `exists_odd_isCycle_of_even_multidegree`, `exists_edge_odd_cycle_and_phiClosure_inv`,
     `exists_edge_odd_cycle_and_phiClosure_inv_univ`,
     `exists_edge_odd_cycle_and_phiClosure_inv_of_odd_walk`.
-  * `\label{lem:extend-coloring}` (lines 456–490): `even_length_and_map_eq_of_edges_mem_compl`,
+  * Lemma 3.3 (lines 456–490): `even_length_and_map_eq_of_edges_mem_compl`,
     `exists_coloring_extension_of_isPhiStable_partition`,
     `chromaticNumber_le_of_isPhiStable_partition`,
     `chromaticNumber_le_fromEdgeSet_of_isPhiStable_partition`.
-  * `\label{keylem1}` (lines 418–425, 492–504):
+  * Lemma 3.1 (lines 418–425, 492–504):
     `colorable_four_of_isBipartite_edgeInduced_and_deleteEdges`,
     `exists_edge_odd_cycle_chromaticNumber_le_max_c4Closure_of_odd`,
     `exists_edge_odd_cycle_chromaticNumber_le_max_c4Closure_of_isCycle`,
     `exists_edge_odd_cycle_chromaticNumber_le_max_c4Closure`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_07525
 
@@ -718,7 +718,7 @@ lemma map_mem_edgeVertices (φ : G →g H) {A : Set (Sym2 V)} {v : V}
 
 /-- Canonical graph homomorphism from `edgeInducedSubgraph G A` to
 `edgeInducedSubgraph H (Sym2.map φ '' (A ∩ G.edgeSet))` induced by `φ : G →g H`. -/
-def edgeInducedMapHom (φ : G →g H) (A : Set (Sym2 V)) :
+@[expose] def edgeInducedMapHom (φ : G →g H) (A : Set (Sym2 V)) :
     edgeInducedSubgraph G A →g edgeInducedSubgraph H (Sym2.map φ '' (A ∩ G.edgeSet)) where
   toFun x := ⟨φ x.1, map_mem_edgeVertices φ x.2⟩
   map_rel' {x y} hadj := by

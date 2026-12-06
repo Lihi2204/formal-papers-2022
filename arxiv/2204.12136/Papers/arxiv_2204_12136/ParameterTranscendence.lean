@@ -2,10 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Walter Fischer,
-   "Explicit minimal positive solution to linear coefficient non-homogeneous second order
-   recurrence relation with constant non-homogenity." (SOURCE_LICENSE.txt title: "Transcendental
-   solution to linear coefficient non-homogeneous second order recurrence relation with constant
-   non-homogenity"), arXiv:2204.12136 (2022-04-26), https://arxiv.org/abs/2204.12136.
+   "Transcendental solution to linear coefficient non-homogeneous second order recurrence
+   relation with constant non-homogenity", arXiv:2204.12136v3 (submitted 2022-04-26, updated
+   2022-08-17), https://arxiv.org/abs/2204.12136v3.
    Original paper copyright (c) 2022 Jens Walter Fischer, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,8 +24,8 @@ mutual exclusion between simultaneous rationality of the recurrence parameters `
 and rationality of `criticalInit`, transcendence of all positive-index terms of the minimal
 positive solution, joint intended-domain verification on the simulation benchmark parameters, and
 standing-assumption-compliant counterexamples documenting statement boundaries in Section 4 of
-Jens Walter Fischer, *Explicit minimal positive solution to linear coefficient non-homogeneous
-second order recurrence relation with constant non-homogenity* (`arXiv:2204.12136`).
+Jens Walter Fischer, *Transcendental solution to linear coefficient non-homogeneous second order
+recurrence relation with constant non-homogenity* (`arXiv:2204.12136v3`).
 
 ## Main declarations
 
@@ -35,8 +34,10 @@ second order recurrence relation with constant non-homogenity* (`arXiv:2204.1213
   algebraic over `ℚ`.
 * `Papers.arxiv_2204_12136.not_rat_criticalInit_of_rat`: irrationality of
   `criticalInit n γ lam μ xi` when `0 < n`, `0 < γ, lam, μ, xi`, and `γ, lam, μ, xi` are rational.
-* `Papers.arxiv_2204_12136.exclusion_rational_of_both`: impossibility of simultaneously having
-  `γ, lam, μ ∈ ℚ` and `criticalInit n γ lam μ xi ∈ ℚ` for `0 < n` and positive rational `xi`.
+* `Papers.arxiv_2204_12136.exclusion_rational_of_both`,
+  `Papers.arxiv_2204_12136.exclusion_rational_of_both_minimalPositiveMainSol`: impossibility of
+  simultaneously having `γ, lam, μ ∈ ℚ` and `criticalInit n γ lam μ xi ∈ ℚ` (or `seq 1 ∈ ℚ` for
+  a minimal positive solution `seq`) under `0 < n` and positive rational `xi`.
 * `Papers.arxiv_2204_12136.transcendental_rat_minimal_solution_terms`,
   `Papers.arxiv_2204_12136.transcendental_rat_minimalPositiveMainSol`: transcendence over `ℚ` of
   every positive-index term `seq i` (`1 ≤ i`) of the minimal positive solution under positive
@@ -53,28 +54,27 @@ second order recurrence relation with constant non-homogenity* (`arXiv:2204.1213
 
 ## Source correspondence
 
-Corresponds to `Publication.tex` (Abstract line 126 and Section 4
-lines 417–468):
-- `Theorem \ref{thm:exclusion_rational_of_both}` (`443–449`, proof `450–467`):
+Corresponds to `Publication_transcendental_positive_sol_Recurrence_order_2.tex` (Abstract
+`125–128`, Theorem 2.1 `176–183`, and Section 4 `430–473`):
+- Theorem 2.1 (`176–183`, proof `446–463`):
   `transcendental_rat_criticalInit`, `not_rat_criticalInit_of_rat`,
-  `exclusion_rational_of_both`.
-- Abstract (`126`) and concluding synthesis (`468`):
+  `exclusion_rational_of_both`, `exclusion_rational_of_both_minimalPositiveMainSol`.
+- Abstract (`125–128`) and concluding synthesis (`464–473`):
   `transcendental_rat_minimal_solution_terms`, `transcendental_rat_minimalPositiveMainSol`.
-- `Figure \ref{fig:divergence_from_initial_value}` (`418–425`) and
-  `Expected_value_recurrence_simulation_attempts.tex`: `fig1CriticalInit_transcendental`.
-- `Theorem \ref{thm:exclusion_rational_of_both}` (`443–449`): `rat_criticalInit_at_xi_zero`,
+- Figure 1 (`465–470`) and `Expected_value_recurrence_simulation_attempts.tex`:
+  `fig1CriticalInit_transcendental`.
+- Theorem 2.1 (`176–183`): `rat_criticalInit_at_xi_zero`,
   `rat_criticalInit_with_irrational_xi`, `neither_rat_params_nor_rat_criticalInit`.
 
 ## Formalization Notes
 
-- `Theorem \ref{thm:exclusion_rational_of_both}` (`Publication.tex` line 443) omits `0 < n`,
-  `0 < xi`, and `xi ∈ ℚ` from its local statement (line 464 also drops `\xi` in
+- Theorem 2.1 (`176–183`) omits `0 < n`, `0 < xi`, and `xi ∈ ℚ` from its local statement (line
+  `460` also drops `\xi` in
   `\lambda \hat{a} = \sum_{i=1}^\infty (\underline{a})^i / (i + \mathfrak{n})`):
   `rat_criticalInit_at_xi_zero` shows at `xi = 0` that both `γ, lam, μ ∈ ℚ` and
   `criticalInit 1 1 1 1 0 = 0 ∈ ℚ` hold, and `rat_criticalInit_with_irrational_xi` exhibits an
   explicit `xi > 0` with `γ = lam = μ = 1 ∈ ℚ` and `criticalInit 1 1 1 1 xi = 1 ∈ ℚ`.
-- `Theorem \ref{thm:exclusion_rational_of_both}` (`Publication.tex` lines 444–448) phrases its
-  conclusion as "either ... or ..., and not both" (`\neg(P \land Q)`), whereas
+- Theorem 2.1 (`182`) phrases its conclusion as "either ... or ... but not both", whereas
   `neither_rat_params_nor_rat_criticalInit` exhibits `n = 1`, `γ = √2`, `lam = 1`, `μ = 1`,
   `xi = 1` where all standing hypotheses hold yet neither `(γ, lam, μ) ∈ ℚ³` nor
   `criticalInit ∈ ℚ` holds.
@@ -197,6 +197,23 @@ theorem transcendental_rat_minimalPositiveMainSol {n : ℕ} {γ lam μ xi : ℝ}
   exact transcendental_rat_minimal_solution_terms hn hγ hlam hμ hxi hγ_alg hlam_alg hμ_alg hxi_alg
     (mainRecSeq_isMainRecurrenceSol hlam.ne') hi
 
+/-- Mutual exclusion between simultaneous rationality of `(γ, lam, μ)` and rationality of the
+initial value `seq 1` of any minimal positive solution `seq` of the affine-rate recurrence under
+`0 < n`, `0 < γ, lam, μ`, and positive rational `xi`. -/
+theorem exclusion_rational_of_both_minimalPositiveMainSol {n : ℕ} {γ lam μ xi : ℝ} {seq : ℕ → ℝ}
+    (hn : 0 < n) (hγ : 0 < γ) (hlam : 0 < lam) (hμ : 0 < μ) (hxi : 0 < xi)
+    (hxi_rat : ∃ q : ℚ, (q : ℝ) = xi)
+    (hmin : IsMinimalPositiveMainSol (affineRate lam n) (affineRate μ n) (affineRate γ n) xi seq) :
+    ¬ ((∃ qγ : ℚ, (qγ : ℝ) = γ) ∧ (∃ qlam : ℚ, (qlam : ℝ) = lam) ∧
+      (∃ qμ : ℚ, (qμ : ℝ) = μ) ∧ (∃ qa : ℚ, (qa : ℝ) = seq 1)) := by
+  rintro ⟨⟨qγ, rfl⟩, ⟨qlam, rfl⟩, ⟨qμ, rfl⟩, ⟨qa, hqa⟩⟩
+  rcases hxi_rat with ⟨qxi, rfl⟩
+  have htr : Transcendental ℚ (seq 1) :=
+    transcendental_rat_minimalPositiveMainSol hn hγ hlam hμ hxi
+      (isAlgebraic_ratCast ℚ qγ) (isAlgebraic_ratCast ℚ qlam)
+      (isAlgebraic_ratCast ℚ qμ) (isAlgebraic_ratCast ℚ qxi) hmin le_rfl
+  exact htr (hqa ▸ isAlgebraic_ratCast ℚ qa)
+
 /-- Joint intended-domain benchmark witness on `n = 5`, `γ = 3 / 20`, `lam = 1 / 20`,
 `μ = 3 / 100`, `xi = 1`: the critical initial value is positive, lies in `(924 / 1000, 925 / 1000)`,
 and is transcendental over `ℚ`, while the resulting minimal positive solution is strictly
@@ -241,9 +258,9 @@ theorem fig1CriticalInit_transcendental :
 
 end ParameterTranscendence
 
-/-! ### Standing-assumption-compliant source-errata counterexamples -/
+/-! ### Standing-assumption-compliant boundary counterexamples -/
 
-section SourceErrata
+section BoundaryCounterexamples
 
 /-- At `xi = 0` under `n = 1` and `γ = lam = μ = 1`, both `γ, lam, μ ∈ ℚ` and
 `criticalInit 1 1 1 1 0 = 0 ∈ ℚ` hold simultaneously, certifying that `xi > 0` is required for
@@ -278,8 +295,8 @@ theorem rat_criticalInit_with_irrational_xi :
 
 /-- At `n = 1`, `γ = √2`, `lam = 1`, `μ = 1`, `xi = 1`, all standing assumptions (including
 `xi > 0` and `xi ∈ ℚ`) hold, yet neither `(γ, lam, μ) ∈ ℚ³` nor `criticalInit ∈ ℚ` holds,
-certifying that `Theorem \ref{thm:exclusion_rational_of_both}` excludes simultaneous rationality
-("not both") rather than asserting literal exclusive-or. -/
+certifying that Theorem 2.1 excludes simultaneous rationality ("not both") rather than asserting
+literal exclusive-or. -/
 theorem neither_rat_params_nor_rat_criticalInit :
     ∃ (n : ℕ) (γ lam μ xi : ℝ),
       0 < n ∧ 0 < γ ∧ 0 < lam ∧ 0 < μ ∧ 0 < xi ∧ (∃ qxi : ℚ, (qxi : ℝ) = xi) ∧
@@ -298,6 +315,6 @@ theorem neither_rat_params_nor_rat_criticalInit :
   rintro ⟨qa, hqa⟩
   exact htr (hqa ▸ isAlgebraic_ratCast ℚ qa)
 
-end SourceErrata
+end BoundaryCounterexamples
 
 end Papers.arxiv_2204_12136

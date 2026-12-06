@@ -29,18 +29,21 @@ open DualNumber TrivSqZeroExt
 open scoped Quaternion RealInnerProductSpace
 
 /-- Symmetric real inner product `⟨p, q⟩ = Re(p * q* + q * p*)` on `ℍ[ℝ]`. -/
+@[nolint defsWithUnderscore]
 def quatInner (p q : ℍ[ℝ]) : ℝ :=
   (p * star q + q * star p).re
 
 theorem quatInner_def (p q : ℍ[ℝ]) : quatInner p q = (p * star q + q * star p).re := by rfl
 
 /-- The exceptional scalar unit quaternion `-1 : unitary ℍ[ℝ]`. -/
+@[nolint defsWithUnderscore]
 def negOneUnitary : unitary ℍ[ℝ] :=
   ⟨-1, by rw [Quaternion.mem_unitary_iff_normSq_eq_one, Quaternion.normSq_neg, map_one]⟩
 
 @[simp, grind =] theorem coe_negOneUnitary : (negOneUnitary : ℍ[ℝ]) = -1 := by rfl
 
 /-- Underlying quaternion of the UQ operator `U : ℝ³ → unitary ℍ[ℝ]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uqOpRaw (r : EuclideanSpace ℝ (Fin 3)) : ℍ[ℝ] :=
   if r ≠ 0 then
     Quaternion.mkVec (Real.cos (‖r‖ / 2)) (Real.sin (‖r‖ / 2) • (‖r‖⁻¹ • r))
@@ -65,6 +68,7 @@ theorem uqOpRaw_mem_unitary (r : EuclideanSpace ℝ (Fin 3)) :
     exact Quaternion.normSq_axisAngleQuat hunit (‖r‖ / 2)
 
 /-- The UQ operator `U : EuclideanSpace ℝ (Fin 3) → unitary ℍ[ℝ]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uqOp (r : EuclideanSpace ℝ (Fin 3)) : unitary ℍ[ℝ] :=
   ⟨uqOpRaw r, uqOpRaw_mem_unitary r⟩
 
@@ -76,6 +80,7 @@ theorem coe_uqOp (r : EuclideanSpace ℝ (Fin 3)) : ((uqOp r : unitary ℍ[ℝ])
   rfl
 
 /-- The rotation operator `R : unitary ℍ[ℝ] → EuclideanSpace ℝ (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rotOp (q : unitary ℍ[ℝ]) : EuclideanSpace ℝ (Fin 3) :=
   if (q : ℍ[ℝ]).re ^ 2 ≠ 1 then
     ((2 * Real.arccos (q : ℍ[ℝ]).re) /
@@ -92,6 +97,7 @@ theorem rotOp_def (q : unitary ℍ[ℝ]) :
       else 0 := by rfl
 
 /-- The set `𝕊 = {r ∈ ℝ³ | ‖r‖² < 4π²}` of basic rotation vectors. -/
+@[nolint defsWithUnderscore]
 def basicRotationSet : Set (EuclideanSpace ℝ (Fin 3)) :=
   {r | ‖r‖ ^ 2 < 4 * Real.pi ^ 2}
 
@@ -102,6 +108,7 @@ theorem mem_basicRotationSet_iff {r : EuclideanSpace ℝ (Fin 3)} :
     r ∈ basicRotationSet ↔ ‖r‖ ^ 2 < 4 * Real.pi ^ 2 := by rfl
 
 /-- Construct `q + qd ε : ℍ[ℝ[ε]]` from standard part `q` and dual part `qd`. -/
+@[nolint defsWithUnderscore]
 def mkDualQuat (q qd : ℍ[ℝ]) : ℍ[ℝ[ε]] :=
   Quaternion.dualNumberEquiv.symm (inl q + inr qd)
 
@@ -109,11 +116,13 @@ theorem mkDualQuat_def (q qd : ℍ[ℝ]) :
     mkDualQuat q qd = Quaternion.dualNumberEquiv.symm (inl q + inr qd) := by rfl
 
 /-- Standard quaternion part of `q : ℍ[ℝ[ε]]`. -/
+@[nolint defsWithUnderscore]
 def stdPart (q : ℍ[ℝ[ε]]) : ℍ[ℝ] := (Quaternion.dualNumberEquiv q).fst
 
 theorem stdPart_def (q : ℍ[ℝ[ε]]) : stdPart q = (Quaternion.dualNumberEquiv q).fst := by rfl
 
 /-- Dual quaternion part of `q : ℍ[ℝ[ε]]`. -/
+@[nolint defsWithUnderscore]
 def dualPart (q : ℍ[ℝ[ε]]) : ℍ[ℝ] := (Quaternion.dualNumberEquiv q).snd
 
 theorem dualPart_def (q : ℍ[ℝ[ε]]) : dualPart q = (Quaternion.dualNumberEquiv q).snd := by rfl
@@ -131,6 +140,7 @@ theorem dualPart_def (q : ℍ[ℝ[ε]]) : dualPart q = (Quaternion.dualNumberEqu
   ext1 <;> simp [stdPart_def, dualPart_def]
 
 /-- Dual-number magnitude `|q̂| : ℝ[ε]` of `q : ℍ[ℝ[ε]]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualQuatMagnitude (q : ℍ[ℝ[ε]]) : DualNumber ℝ :=
   if stdPart q ≠ 0 then
     inl ‖stdPart q‖ + inr (quatInner (stdPart q) (dualPart q) / (2 * ‖stdPart q‖))
@@ -145,15 +155,18 @@ theorem dualQuatMagnitude_def (q : ℍ[ℝ[ε]]) :
         inr ‖dualPart q‖ := by rfl
 
 /-- The scalar unit dual quaternion `-1 : unitary ℍ[ℝ[ε]]`. -/
+@[nolint defsWithUnderscore]
 def negOneUnitaryDual : unitary ℍ[ℝ[ε]] :=
   ⟨-1, by rw [Quaternion.mem_unitary_iff_normSq_eq_one, Quaternion.normSq_neg, map_one]⟩
 
 @[simp, grind =] theorem coe_negOneUnitaryDual : (negOneUnitaryDual : ℍ[ℝ[ε]]) = -1 := by rfl
 
 /-- A six-dimensional rigid motion `x = (r, t)`, pairing a rotation and translation vector. -/
+@[nolint defsWithUnderscore]
 abbrev Motion : Type := EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)
 
 /-- Dual quaternion operator `U_d : Motion → ℍ[ℝ]`, `U_d(r, t) = (1/2) • (U(r) * ofVec t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualQuatOp (x : Motion) : ℍ[ℝ] :=
   (1 / 2 : ℝ) • ((uqOp x.1 : ℍ[ℝ]) * Quaternion.ofVec x.2)
 
@@ -161,6 +174,7 @@ theorem dualQuatOp_def (x : Motion) :
     dualQuatOp x = (1 / 2 : ℝ) • ((uqOp x.1 : ℍ[ℝ]) * Quaternion.ofVec x.2) := by rfl
 
 /-- Underlying dual quaternion `U(r) + U_d(x) ε : ℍ[ℝ[ε]]` of `x : Motion`. -/
+@[nolint defsWithUnderscore]
 noncomputable def udqOpRaw (x : Motion) : ℍ[ℝ[ε]] :=
   mkDualQuat (uqOp x.1 : ℍ[ℝ]) (dualQuatOp x)
 
@@ -178,6 +192,7 @@ theorem udqOpRaw_mem_unitary (x : Motion) : udqOpRaw x ∈ unitary ℍ[ℝ[ε]] 
     Quaternion.re_smul, Quaternion.re_ofVec, smul_zero, neg_zero, mul_zero]
 
 /-- The UDQ operator `Û : Motion → unitary ℍ[ℝ[ε]]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def udqOp (x : Motion) : unitary ℍ[ℝ[ε]] :=
   ⟨udqOpRaw x, udqOpRaw_mem_unitary x⟩
 
@@ -187,6 +202,7 @@ theorem udqOp_def (x : Motion) : udqOp x = ⟨udqOpRaw x, udqOpRaw_mem_unitary x
 theorem coe_udqOp (x : Motion) : ((udqOp x : unitary ℍ[ℝ[ε]]) : ℍ[ℝ[ε]]) = udqOpRaw x := by rfl
 
 /-- Projection extracting the standard unit quaternion `stdPart q ∈ unitary ℍ[ℝ]`. -/
+@[nolint defsWithUnderscore]
 def stdUnit (q : unitary ℍ[ℝ[ε]]) : unitary ℍ[ℝ] :=
   ⟨stdPart (q : ℍ[ℝ[ε]]), by
     rw [stdPart_def]
@@ -204,6 +220,7 @@ theorem stdUnit_def (q : unitary ℍ[ℝ[ε]]) :
 theorem coe_stdUnit (q : unitary ℍ[ℝ[ε]]) : (stdUnit q : ℍ[ℝ]) = stdPart (q : ℍ[ℝ[ε]]) := by rfl
 
 /-- Vector-quaternion translation operator `T̃(q̂) = 2 • ((stdUnit q)⁻¹ * dualPart q)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transQuatOp (q : unitary ℍ[ℝ[ε]]) : ℍ[ℝ] :=
   (2 : ℝ) • ((stdUnit q : ℍ[ℝ])⁻¹ * dualPart (q : ℍ[ℝ[ε]]))
 
@@ -211,12 +228,14 @@ theorem transQuatOp_def (q : unitary ℍ[ℝ[ε]]) :
     transQuatOp q = (2 : ℝ) • ((stdUnit q : ℍ[ℝ])⁻¹ * dualPart (q : ℍ[ℝ[ε]])) := by rfl
 
 /-- Translation operator `T : unitary ℍ[ℝ[ε]] → EuclideanSpace ℝ (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transOp (q : unitary ℍ[ℝ[ε]]) : EuclideanSpace ℝ (Fin 3) :=
   (transQuatOp q).vecPart
 
 theorem transOp_def (q : unitary ℍ[ℝ[ε]]) : transOp q = (transQuatOp q).vecPart := by rfl
 
 /-- Motion operator `M : unitary ℍ[ℝ[ε]] → Motion`. -/
+@[nolint defsWithUnderscore]
 noncomputable def motionOp (q : unitary ℍ[ℝ[ε]]) : Motion :=
   (rotOp (stdUnit q), transOp q)
 

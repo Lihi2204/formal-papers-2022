@@ -538,6 +538,7 @@ theorem buildMatching_perm_slot {k : ℕ} (hk : 0 < k) {m : ℕ}
     (MC : PerfectMatching (4 * k + 3)) (s : SlotSum k m) :
     (buildMatching hk τ πB MC).perm (τ (slotEquiv hk m s)) =
       τ (slotEquiv hk m (slotPerm πB MC s)) := by
+  rcases MC with ⟨_, _⟩
   simp [buildMatching]
 
 /-- Action of `(buildMatching ...).color` on `SlotSum k m`. -/
@@ -549,6 +550,7 @@ theorem buildMatching_color_slot {k : ℕ} (hk : 0 < k) {m : ℕ}
       | .inl _ => .red
       | .inr (.inl (i, j)) => lbColor k j (πB i j)
       | .inr (.inr j) => MC.color j := by
+  rcases MC with ⟨_, _⟩
   simp only [buildMatching, Equiv.symm_apply_apply]; rfl
 
 /-- Action of `(buildLabeling ...).u` on `SlotSum k m`. -/

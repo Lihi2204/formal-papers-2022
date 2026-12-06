@@ -14,7 +14,7 @@ public import Papers.arxiv_2203_06674.Order
 /-!
 # Spanning-Tree Equivalence and Kirchhoff's Matrix-Tree Formula on Tensor Chains
 
-Formalization of Section 4 (, Laplace matrix and Matrix-Tree formula)
+Formalization of Section 4 (Laplace matrix and Matrix-Tree formula, lines 458–466)
 of Yanhui Wang and Dazhi Meng, *Quasi-semilattices on networks* (`arXiv:2203.06674v1`).
 
 Within each non-empty $\delta$-class (tensor chains sharing a non-empty tensor set `P`), local
@@ -46,8 +46,7 @@ number of local minimum elements in the $\delta$-class of `P` with any principal
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.06674v1`),
-  Section :
+* `main.tex` (`arXiv:2203.06674v1`), Section 4:
   * Laplace matrix and Matrix-Tree formula (lines 458–466): `localMinEquivSpanningTree`,
     `laplaceMatrix`, `laplaceMatrix_apply_same`, `laplaceMatrix_apply_of_ne`,
     `card_localMin_eq_det_laplaceMatrix`, `card_localMin_eq_det_submatrix_laplaceMatrix`,
@@ -58,7 +57,7 @@ number of local minimum elements in the $\delta$-class of `P` with any principal
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_06674
 
@@ -72,7 +71,7 @@ variable {V : Type u} {T : Type v}
 
 /-- Explicit bijection between the local minimum elements in the $\delta$-class of a non-empty
 tensor set `P` and the spanning trees of `Γ.chainGraph.induce P`. -/
-def localMinEquivSpanningTree (Γ : GeneralNetwork V T) {P : Set T} (hP : P.Nonempty) :
+@[expose] def localMinEquivSpanningTree (Γ : GeneralNetwork V T) {P : Set T} (hP : P.Nonempty) :
     {l' : NetworkChain Γ // l'.tensorSet = P ∧ IsLocalMin Γ l'} ≃
       (Γ.chainGraph.induce P).SpanningTree where
   toFun x :=
@@ -166,8 +165,8 @@ theorem localMinEquivSpanningTree_symm_apply_mem_twoChainSet (Γ : GeneralNetwor
 /-- The combinatorial Laplace matrix of the induced $2$-chain graph on a finite tensor set `P`:
 diagonal entries equal vertex degrees in `Γ.chainGraph.induce P` and off-diagonal entries equal
 `-1` on non-empty $2$-chains and `0` otherwise. -/
-noncomputable def laplaceMatrix (Γ : GeneralNetwork V T) (P : Set T) [Fintype P] [DecidableEq P] :
-    Matrix P P ℤ :=
+@[expose] noncomputable def laplaceMatrix (Γ : GeneralNetwork V T) (P : Set T) [Fintype P]
+    [DecidableEq P] : Matrix P P ℤ :=
   SimpleGraph.weightedLapMatrix (Γ.chainGraph.induce P) (fun _ _ ↦ 1)
 
 /-- Definitional expansion of `laplaceMatrix`. -/

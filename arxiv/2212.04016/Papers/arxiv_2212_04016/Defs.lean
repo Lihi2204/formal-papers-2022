@@ -71,11 +71,13 @@ open scoped BigOperators
 
 /-- Truth assignment induced by a spin configuration `s : ι → Bool`: spin `+1` (`s i = false`)
 represents `true`, and spin `-1` (`s i = true`) represents `false`. -/
+@[nolint defsWithUnderscore]
 def truthOfSpin {ι : Type*} (s : ι → Bool) : ι → Bool :=
   fun i ↦ !s i
 
 /-- Spin configuration induced by a Boolean truth assignment `σ : ι → Bool`: `true` maps to
 spin `+1` (`false`) and `false` maps to spin `-1` (`true`). -/
+@[nolint defsWithUnderscore]
 def spinOfTruth {ι : Type*} (σ : ι → Bool) : ι → Bool :=
   fun i ↦ !σ i
 
@@ -131,6 +133,7 @@ theorem truthOfSpin_flipOn {ι : Type*} [DecidableEq ι] (T : Finset ι) (s : ι
 /-! ### Clauses, literal signs, and proper `k`-CNF formulas -/
 
 /-- The finite set of variables appearing in a propositional clause `c`. -/
+@[nolint defsWithUnderscore]
 def clauseVars {ι : Type*} [DecidableEq ι] (c : Clause ι) : Finset ι :=
   (c.map Prod.fst).toFinset
 
@@ -142,20 +145,24 @@ theorem mem_clauseVars_iff {ι : Type*} [DecidableEq ι] {c : Clause ι} {i : ι
 /-- The clause sign coefficient `c_i ∈ {-1, 0, 1}` of `main.tex:86`:
 `1` if `x_i` (`(i, true)`) appears in `c`, `-1` if `¬x_i` (`(i, false)`) appears in `c`,
 and `0` if neither appears. -/
+@[nolint defsWithUnderscore]
 def clauseSign {ι : Type*} [DecidableEq ι] (c : Clause ι) (i : ι) : ℝ :=
   if (i, true) ∈ c then 1 else if (i, false) ∈ c then -1 else 0
 
 /-- A clause is *simple* if no variable appears more than once (neither duplicated nor
 paired with its negation), ensuring well-defined unique signs `c_i` in `main.tex:86`. -/
+@[nolint defsWithUnderscore]
 def IsSimpleClause {ι : Type*} (c : Clause ι) : Prop :=
   (c.map Prod.fst).Nodup
 
 /-- A clause is a *proper `k`-clause* if it is simple and contains exactly `k` literals
 (`main.tex:80-88`). -/
+@[nolint defsWithUnderscore]
 def IsProperKClause {ι : Type*} (k : ℕ) (c : Clause ι) : Prop :=
   IsSimpleClause c ∧ c.length = k
 
 /-- A CNF formula is a *proper `k`-CNF formula* if every clause in it is a proper `k`-clause. -/
+@[nolint defsWithUnderscore]
 def IsProperKCNF {ι : Type*} (k : ℕ) (φ : CNF ι) : Prop :=
   ∀ c ∈ φ, IsProperKClause k c
 
@@ -265,6 +272,7 @@ theorem card_clauseVars_of_isProperKClause {ι : Type*} [DecidableEq ι] {k : �
 /-- Clause complement indicator function `k_m(s) = 2⁻ᵏ ∏_i (1 - c_i s_i)` from
 `main.tex:85` (`eq:inv_ind`), returning `1` when clause `c`
 is *not* satisfied by `truthOfSpin s` and `0` when it is satisfied (for proper `k`-clauses). -/
+@[nolint defsWithUnderscore]
 noncomputable def clauseIndicator {ι : Type*} [Fintype ι] [DecidableEq ι]
     (k : ℕ) (c : Clause ι) (s : ι → Bool) : ℝ :=
   (1 / (2 : ℝ) ^ k) * ∏ i : ι, (1 - clauseSign c i * signVal (s i))
@@ -283,6 +291,7 @@ theorem clauseIndicator_eq_prod_clauseVars {ι : Type*} [Fintype ι] [DecidableE
 /-- Oracle function `ω(s) = ∏_{m=0}^{M-1} (1 - k_m(s))` from
 `main.tex:92`, which is `1` on satisfying spin configurations
 and `0` elsewhere (for proper `k`-CNF formulas). -/
+@[nolint defsWithUnderscore]
 noncomputable def oracleFn {ι : Type*} [Fintype ι] [DecidableEq ι]
     (k : ℕ) (φ : CNF ι) (s : ι → Bool) : ℝ :=
   ∏ m : Fin φ.length, (1 - clauseIndicator k (φ.get m) s)
@@ -294,6 +303,7 @@ theorem oracleFn_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
   rfl
 
 /-- The finite set of spin configurations `s` whose truth assignment satisfies `φ`. -/
+@[nolint defsWithUnderscore]
 def solutionSet {ι : Type*} [Fintype ι] [DecidableEq ι] (φ : CNF ι) : Finset (ι → Bool) :=
   Finset.univ.filter fun s ↦ φ.eval (truthOfSpin s) = true
 
@@ -316,6 +326,7 @@ theorem solutionSet_nonempty_iff_satisfiable {ι : Type*} [Fintype ι] [Decidabl
 
 /-- The normalized oracle distribution `ω(s) / ∑_t ω(t)` from `main.tex:94`, equal to the
 uniform probability mass function over satisfying assignments when `φ` is satisfiable. -/
+@[nolint defsWithUnderscore]
 noncomputable def oraclePMF {ι : Type*} [Fintype ι] [DecidableEq ι]
     (k : ℕ) (φ : CNF ι) (s : ι → Bool) : ℝ :=
   oracleFn k φ s / ∑ t : ι → Bool, oracleFn k φ t
@@ -327,6 +338,7 @@ theorem oraclePMF_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
   rfl
 
 /-- The Fourier support `{S ⊆ ι | f̂(S) ≠ 0}` of a pseudo-Boolean function `f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierSupport {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f : (ι → Bool) → ℝ) : Finset (Finset ι) := by
   classical
@@ -342,6 +354,7 @@ noncomputable def fourierSupport {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-! ### Hadamard products and approximation column families -/
 
 /-- Pointwise (Hadamard) product `(f ⊙ g)(x) = f(x) g(x)` (`main.tex:162`). -/
+@[nolint defsWithUnderscore]
 def hadamardProd {α : Type*} (f g : α → ℝ) : α → ℝ :=
   fun x ↦ f x * g x
 
@@ -351,6 +364,7 @@ theorem hadamardProd_apply {α : Type*} (f g : α → ℝ) (x : α) :
   rfl
 
 /-- Higher-order Hadamard product `∏_{m ∈ I} k_m` of clause indicators indexed by `I`. -/
+@[nolint defsWithUnderscore]
 noncomputable def clauseProd {ι : Type*} [Fintype ι] [DecidableEq ι]
     (k : ℕ) (φ : CNF ι) (I : Finset (Fin φ.length)) (s : ι → Bool) : ℝ :=
   ∏ m ∈ I, clauseIndicator k (φ.get m) s
@@ -373,6 +387,7 @@ theorem clauseProd_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- First-order column family of the approximation matrix `A` (`main.tex:141, 157`):
 column `0` is the all-`1`s constant function and column `m.succ` is `k_m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def firstOrderCols {ι : Type*} [Fintype ι] [DecidableEq ι]
     (k : ℕ) (φ : CNF ι) : Fin (φ.length + 1) → (ι → Bool) → ℝ :=
   Fin.cases (fun _ ↦ 1) (fun m ↦ clauseIndicator k (φ.get m))
@@ -389,6 +404,7 @@ noncomputable def firstOrderCols {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Second-order refined column family extending `firstOrderCols` with Hadamard products
 `k_i ⊙ k_j` for `(i, j) ∈ pairs` (`main.tex:162, 182-186`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pairOrderCols {ι : Type*} [Fintype ι] [DecidableEq ι]
     (k : ℕ) (φ : CNF ι) (pairs : Finset (Fin φ.length × Fin φ.length)) :
     (Fin (φ.length + 1) ⊕ {p // p ∈ pairs}) → (ι → Bool) → ℝ :=
@@ -414,6 +430,7 @@ noncomputable def pairOrderCols {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Conditioning a pseudo-Boolean function `f` on coordinate `i` taking spin `signVal b`
 (`b = false` for `s_i = +1`, `b = true` for `s_i = -1`), represented on `ι → Bool` by
 fixing coordinate `i` to `b` (`main.tex:108, 225, 234`). -/
+@[nolint defsWithUnderscore]
 def condBit {ι : Type*} [DecidableEq ι]
     (f : (ι → Bool) → ℝ) (i : ι) (b : Bool) : (ι → Bool) → ℝ :=
   fun s ↦ f (Function.update s i b)
@@ -437,6 +454,7 @@ theorem condBit_nonneg {ι : Type*} [DecidableEq ι]
   hf (Function.update s i b)
 
 /-- Single-bit linear function `e_i(s) = s_i` from `main.tex:114`. -/
+@[nolint defsWithUnderscore]
 def singleBitFn {ι : Type*} (i : ι) (s : ι → Bool) : ℝ :=
   signVal (s i)
 
@@ -447,6 +465,7 @@ theorem singleBitFn_apply {ι : Type*} (i : ι) (s : ι → Bool) :
 
 /-- First-order bit bias `β_i(f) = ∑_{s : s_i = 1} f(s) - ∑_{s : s_i = -1} f(s)` from
 `main.tex:111` (`eq:bias1`). -/
+@[nolint defsWithUnderscore]
 def bias1 {ι : Type*} [Fintype ι] [DecidableEq ι] (f : (ι → Bool) → ℝ) (i : ι) : ℝ :=
   (∑ s ∈ Finset.univ.filter (fun s : ι → Bool ↦ s i = false), f s) -
     (∑ s ∈ Finset.univ.filter (fun s : ι → Bool ↦ s i = true), f s)
@@ -461,6 +480,7 @@ theorem bias1_apply {ι : Type*} [Fintype ι] [DecidableEq ι] (f : (ι → Bool
 /-- Normalized `L²` partition bias `B_{2,i}(f) = 𝔼[(f | s_i = 1)²] - 𝔼[(f | s_i = -1)²]`
 matching `main.tex:121-125` (`eq:ell2bias` under the
 Boolean-analysis `L²` norm so Parseval holds without an extra `2^{n-1}` factor). -/
+@[nolint defsWithUnderscore]
 noncomputable def bias2Norm {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f : (ι → Bool) → ℝ) (i : ι) : ℝ :=
   (𝔼 s : ι → Bool, condBit f i false s ^ 2) - (𝔼 s : ι → Bool, condBit f i true s ^ 2)
@@ -474,6 +494,7 @@ theorem bias2Norm_apply {ι : Type*} [Fintype ι] [DecidableEq ι] (f : (ι → 
 /-- Unnormalized Euclidean `ℓ₂²` partition bias
 `∑_{s : s_i = 1} f(s)² - ∑_{s : s_i = -1} f(s)²` (`main.tex:124` under Euclidean sum-of-squares),
 which equals `2^(|ι| - 1) * bias2Norm f i`. -/
+@[nolint defsWithUnderscore]
 def bias2Eucl {ι : Type*} [Fintype ι] [DecidableEq ι] (f : (ι → Bool) → ℝ) (i : ι) : ℝ :=
   (∑ s ∈ Finset.univ.filter (fun s : ι → Bool ↦ s i = false), f s ^ 2) -
     (∑ s ∈ Finset.univ.filter (fun s : ι → Bool ↦ s i = true), f s ^ 2)
@@ -488,6 +509,7 @@ theorem bias2Eucl_apply {ι : Type*} [Fintype ι] [DecidableEq ι] (f : (ι → 
 /-- A bias functional `B` is positively homogeneous of degree `d` if scaling `f` by `c > 0`
 scales `B f i` by `c ^ d` (holding with `d = 1` for `bias1` and `d = 2` for `bias2Norm` /
 `bias2Eucl`). -/
+@[nolint defsWithUnderscore]
 def IsPosHomogeneousBias {ι : Type*} (d : ℕ) (B : ((ι → Bool) → ℝ) → ι → ℝ) : Prop :=
   ∀ (c : ℝ), 0 < c → ∀ (f : (ι → Bool) → ℝ) (i : ι),
     B (fun s ↦ c * f s) i = c ^ d * B f i
@@ -502,6 +524,7 @@ theorem isPosHomogeneousBias_iff {ι : Type*} {d : ℕ} {B : ((ι → Bool) → 
 /-- A bias functional `B` is *mass-consistent* if, for every nonnegative function `f` with
 positive total mass, `B f i > 0` guarantees positive mass on the `s_i = +1` slice and
 `B f i ≤ 0` guarantees positive mass on the `s_i = -1` slice. -/
+@[nolint defsWithUnderscore]
 def IsMassConsistentBias {ι : Type*} [Fintype ι] [DecidableEq ι]
     (B : ((ι → Bool) → ℝ) → ι → ℝ) : Prop :=
   ∀ (f : (ι → Bool) → ℝ), (∀ s, 0 ≤ f s) → 0 < ∑ s : ι → Bool, f s → ∀ i : ι,

@@ -1214,7 +1214,7 @@ theorem lemma_16_stronglyReadOnce_effective_of_pos {n : ℕ} {Out : Type} (hn : 
     _ ≤ n * P.size + 2 * n * P.size := by omega
     _ = 3 * n * P.size := by ring
 
-/-! ### Case-1 Counterexample: Multipath Padding Breaks Literal `IsStronglyReadOnce` -/
+/-! ### Counterexample: Multipath Padding Breaks Literal `IsStronglyReadOnce` -/
 
 section Counterexample
 
@@ -1230,7 +1230,7 @@ private def ceRank : Fin 9 → ℕ
 
 /-- The 9-node strongly read-once `BoolLinearBP 5` witnessing that multipath padding does not
 preserve literal `IsStronglyReadOnce`. -/
-def counterexampleProg : BoolLinearBP 5 where
+@[nolint defsWithUnderscore] def counterexampleProg : BoolLinearBP 5 where
   size := 9
   source := 0
   step := ceStep
@@ -1248,7 +1248,7 @@ private def ceInsRank : Fin 10 → ℕ
 
 /-- The result of inserting a dummy multipath node querying `q` on the `u → v` (`5 → 6`) edge of
 `counterexampleProg`. -/
-def insertMultipathOnUV (q : LinearForm 5) : BoolLinearBP 5 where
+@[nolint defsWithUnderscore] def insertMultipathOnUV (q : LinearForm 5) : BoolLinearBP 5 where
   size := 10
   source := 0
   step := ceInsStep q
@@ -1404,7 +1404,7 @@ private theorem zmod2_cancel1 (a b c d : ZMod 2) : b + (a + c + d + b) + c + d =
 private def insNode (q : LinearForm 5) (i : ℕ) (hi : i < 10 := by decide) :
     Fin (insertMultipathOnUV q).size := ⟨i, hi⟩
 
-/-- **Case-1 Counterexample to Lemma 16's literal strongly read-once claim**: `counterexampleProg`
+/-- **Counterexample to Lemma 16's literal multipath-insertion proof**: `counterexampleProg`
 is strongly read-once, yet for every `q` completing `Pre(v)` along the `u → v` (`5 → 6`) edge,
 inserting a multipath node querying `q` produces a program that is NOT strongly read-once. -/
 theorem counterexample_lemma16_multipath_stronglyReadOnce :

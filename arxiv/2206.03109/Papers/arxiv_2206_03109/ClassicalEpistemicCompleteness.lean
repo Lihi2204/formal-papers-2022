@@ -25,53 +25,52 @@ and concrete intended-domain instantiations over `Pr = ℕ`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03109».canonicalBoundedFrame`,
-  `Papers.«arxiv-2206.03109».canonicalCLWorlds`,
-  `Papers.«arxiv-2206.03109».canonicalCLFrame`,
-  `Papers.«arxiv-2206.03109».canonicalCLModel`: canonical bounded frame, designated world set,
+- `Papers.arxiv_2206_03109.canonicalBoundedFrame`,
+  `Papers.arxiv_2206_03109.canonicalCLWorlds`,
+  `Papers.arxiv_2206_03109.canonicalCLFrame`,
+  `Papers.arxiv_2206_03109.canonicalCLModel`: canonical bounded frame, designated world set,
   canonical `W`-frame, and canonical `W`-model for `HilbertCL C`.
-- `Papers.«arxiv-2206.03109».exists_world_canonicalQL_iff`,
-  `Papers.«arxiv-2206.03109».canonicalCLFrame_toLFrame`: characterization of `Q_L(W^CL)` as
+- `Papers.arxiv_2206_03109.exists_world_canonicalQL_iff`,
+  `Papers.arxiv_2206_03109.canonicalCLFrame_toLFrame`: characterization of `Q_L(W^CL)` as
   `{ t | theoremsL C ⊆ t.carrier }` and `(canonicalCLFrame C).toLFrame = canonicalLFrame C`.
-- `Papers.«arxiv-2206.03109».canonicalCLFrame_not_world_le_of_R`,
-  `Papers.«arxiv-2206.03109».canonicalCLFrame_not_le_star_of_R`: canonical witnesses requiring the
+- `Papers.arxiv_2206_03109.canonicalCLFrame_not_world_le_of_R`,
+  `Papers.arxiv_2206_03109.canonicalCLFrame_not_le_star_of_R`: canonical witnesses requiring the
   explicit `⊥` and `⊤` disjuncts in `BoundedFrame.IsPossibleWorld`.
-- `Papers.«arxiv-2206.03109».canonicalCLFrame_satisfiesCond_of_ne_condRd`,
-  `Papers.«arxiv-2206.03109».canonicalCLFrame_satisfiesCond_condRd`,
-  `Papers.«arxiv-2206.03109».canonicalCLFrame_satisfiesConds`: canonicity of the C-variants of `C`
+- `Papers.arxiv_2206_03109.canonicalCLFrame_satisfiesCond_of_ne_condRd`,
+  `Papers.arxiv_2206_03109.canonicalCLFrame_satisfiesCond_condRd`,
+  `Papers.arxiv_2206_03109.canonicalCLFrame_satisfiesConds`: canonicity of the C-variants of `C`
   on `canonicalCLFrame C`.
-- `Papers.«arxiv-2206.03109».canonicalCLModel_satisfies_iff`,
-  `Papers.«arxiv-2206.03109».hilbertCL_of_validCL`,
-  `Papers.«arxiv-2206.03109».hilbertCL_iff_validCL`,
-  `Papers.«arxiv-2206.03109».theoremsCL_eq_validCL_set`: Truth Lemma and modular completeness of
+- `Papers.arxiv_2206_03109.canonicalCLModel_satisfies_iff`,
+  `Papers.arxiv_2206_03109.hilbertCL_of_validCL`,
+  `Papers.arxiv_2206_03109.hilbertCL_iff_validCL`,
+  `Papers.arxiv_2206_03109.theoremsCL_eq_validCL_set`: Truth Lemma and modular completeness of
   `HilbertCL C` over `W`-models when `.condRd ∈ C → .condDN ∈ C`, specialized to `BM.C`, `DW.C`,
   `TW.C`, `T.C` (with `DN`), `E.C`, `R.C`, and `RM.C`.
-- `Papers.«arxiv-2206.03109».completeness_CL_counterexample_condRd_without_condDN`,
-  `Papers.«arxiv-2206.03109».completeness_L_counterexample_tC`,
-  `Papers.«arxiv-2206.03109».completeness_CL_counterexample_tC`: counterexamples for `(Rd)` and
+- `Papers.arxiv_2206_03109.completeness_CL_counterexample_condRd_without_condDN`,
+  `Papers.arxiv_2206_03109.completeness_L_counterexample_tC`,
+  `Papers.arxiv_2206_03109.completeness_CL_counterexample_tC`: counterexamples for `(Rd)` and
   `Condition.tC` in the absence of double negation `(DN)`.
-- `Papers.«arxiv-2206.03109».Formula.impList1`,
-  `Papers.«arxiv-2206.03109».hilbertL_implicational_regularity_of_condBoxK`: right-nested
+- `Papers.arxiv_2206_03109.Formula.impList1`,
+  `Papers.arxiv_2206_03109.hilbertL_implicational_regularity_of_condBoxK`: right-nested
   implication and closure under implicational regularity `(IR)` when `.condBoxK ∈ C`.
 
 ## Source correspondence
 
-Corresponds to Section 2 (`\label{thm:completeness-L-models}`), Section 3 (`\label{eq_MR-imp}`,
-Footnote 2 at `main.tex:267`), Section 4 (`main.tex:342`), and Section 5
-(`\label{sec: axiomatisation}`, `main.tex:477–572`) of `arXiv:2206.03109v1`:
-- Footnote 2 (`main.tex:265–267`, `\eqref{eq_MR-imp}`): `Formula.impList1`,
+Corresponds to Section 2 (`main.tex:245–250`), Section 3 (`main.tex:264–267`), Section 4
+(`main.tex:342`), and Section 5 (`main.tex:477–572`) of `arXiv:2206.03109v1`:
+- Footnote 2 (`main.tex:265–267`, `(IR)`): `Formula.impList1`,
   `hilbertL_implicational_regularity_of_condBoxK`.
 - Definition 5.7 (`main.tex:477–489`): `canonicalBoundedFrame`, `canonicalCLWorlds`,
   `canonicalCLFrame`, `canonicalCLModel`.
-- Section 4 remark (`main.tex:342`) & Footnote 6 (`\label{ft:01canoncial}`, `main.tex:503`):
+- Section 4 remark (`main.tex:342`) & Footnote 6 (`main.tex:503`):
   `canonicalCLFrame_not_world_le_of_R`, `canonicalCLFrame_not_le_star_of_R`.
-- Lemma 5.8 (`\label{lem:canonical}`, `main.tex:495–558`):
-  `isPossibleWorld_of_mem_canonicalCLWorlds`, `exists_world_canonicalQL_iff`,
-  `canonicalCLFrame_toLFrame`, `canonicalCLFrame_satisfiesCond_of_ne_condRd`,
-  `canonicalCLFrame_satisfiesCond_condRd`, `canonicalCLFrame_satisfiesConds`.
-- Lemma 5.9 (`\label{lem:truth}`, `main.tex:560–565`): `canonicalCLModel_satisfies_iff`,
+- Lemma 5.8 (`main.tex:495–558`): `isPossibleWorld_of_mem_canonicalCLWorlds`,
+  `exists_world_canonicalQL_iff`, `canonicalCLFrame_toLFrame`,
+  `canonicalCLFrame_satisfiesCond_of_ne_condRd`, `canonicalCLFrame_satisfiesCond_condRd`,
+  `canonicalCLFrame_satisfiesConds`.
+- Lemma 5.9 (`main.tex:560–565`): `canonicalCLModel_satisfies_iff`,
   `hilbertCL_iff_canonicalCLModel_valid`.
-- Theorem 2.8 (`\label{thm:completeness-L-models}`) & Theorem 5.10 (`main.tex:567–572`):
+- Theorem 2.8 (`main.tex:245–250`) & Theorem 5.10 (`main.tex:567–572`):
   `validL_set_eq_theoremsL`, `hilbertCL_of_validCL`, `hilbertCL_iff_validCL`,
   `theoremsCL_eq_validCL_set`, and named-system specializations.
 -/
@@ -94,12 +93,21 @@ def canonicalBoundedFrame (C : Set Condition) : BoundedFrame (CanonicalLState Pr
   toFrame := canonicalFrame C
   star_top := by rw [canonicalFrame_star]; exact canonicalStar_top C
   star_bot := by rw [canonicalFrame_star]; exact canonicalStar_bot C
-  Q_bot_bot := by rw [canonicalFrame_Q]; exact canonicalQ_bot_left ⊥
-  QL_bot_bot := by rw [canonicalFrame_QL]; exact canonicalQL_bot_left ⊥
-  Q_top_eq := by intro s hs; rw [canonicalFrame_Q] at hs; exact canonicalQ_top_eq hs
-  QL_top_eq := by intro s hs; rw [canonicalFrame_QL] at hs; exact canonicalQL_top_eq hs
-  R_bot_top_bot := by rw [canonicalFrame_R]; exact canonicalR_bot_left ⊤ ⊥
-  R_top_eq := by intro s t hr; rw [canonicalFrame_R] at hr; exact canonicalR_top_eq hr
+  Q_bot_bot := by
+    change (canonicalFrame C).Q ⊥ ⊥; rw [canonicalFrame_Q]; exact canonicalQ_bot_left ⊥
+  QL_bot_bot := by
+    change (canonicalFrame C).QL ⊥ ⊥; rw [canonicalFrame_QL]; exact canonicalQL_bot_left ⊥
+  Q_top_eq := by
+    intro s hs; change (canonicalFrame C).Q ⊤ s at hs; rw [canonicalFrame_Q] at hs
+    exact canonicalQ_top_eq hs
+  QL_top_eq := by
+    intro s hs; change (canonicalFrame C).QL ⊤ s at hs; rw [canonicalFrame_QL] at hs
+    exact canonicalQL_top_eq hs
+  R_bot_top_bot := by
+    change (canonicalFrame C).R ⊥ ⊤ ⊥; rw [canonicalFrame_R]; exact canonicalR_bot_left ⊤ ⊥
+  R_top_eq := by
+    intro s t hr; change (canonicalFrame C).R ⊤ s t at hr; rw [canonicalFrame_R] at hr
+    exact canonicalR_top_eq hr
 
 /-- Underlying `Frame` projection of `canonicalBoundedFrame`. -/
 @[simp, grind =] lemma canonicalBoundedFrame_toFrame (C : Set Condition) :
@@ -137,7 +145,7 @@ lemma canonicalCLWorlds_def (C : Set Condition) :
   rfl
 
 /-- Membership characterization for `canonicalCLWorlds`. -/
-@[simp, grind =] lemma mem_canonicalCLWorlds_iff (C : Set Condition)
+@[grind =] lemma mem_canonicalCLWorlds_iff (C : Set Condition)
     (w : CanonicalLState Pr C) :
     w ∈ canonicalCLWorlds C ↔
       w.carrier.Nonempty ∧ IsProperTheory w.carrier ∧ IsPrimeTheoryCL C w.carrier := by rfl
@@ -293,6 +301,8 @@ def canonicalCLFrame (C : Set Condition) : WFrame (CanonicalLState Pr C) where
   W := canonicalCLWorlds C
   W_worlds _ hw := isPossibleWorld_of_mem_canonicalCLWorlds hw
   QL_world_order {w u s t} hw hql hr := by
+    change (canonicalBoundedFrame C).QL w u at hql
+    change (canonicalBoundedFrame C).R u s t at hr
     rw [canonicalBoundedFrame_QL] at hql
     rw [canonicalBoundedFrame_R] at hr
     have hu : theoremsL C ⊆ u.carrier :=
@@ -305,8 +315,8 @@ def canonicalCLFrame (C : Set Condition) : WFrame (CanonicalLState Pr C) where
     obtain ⟨u, hu, hr⟩ := exists_canonicalR_refl_witness C s
     obtain ⟨w, hw, hql⟩ := (exists_world_canonicalQL_iff C u).mpr hu
     refine ⟨w, hw, u, ?_, ?_⟩
-    · rw [canonicalBoundedFrame_QL]; exact hql
-    · rw [canonicalBoundedFrame_R]; exact hr
+    · change (canonicalBoundedFrame C).QL w u; rw [canonicalBoundedFrame_QL]; exact hql
+    · change (canonicalBoundedFrame C).R u s s; rw [canonicalBoundedFrame_R]; exact hr
 
 /-- Underlying `BoundedFrame` projection of `canonicalCLFrame`. -/
 @[simp, grind =] lemma canonicalCLFrame_toBoundedFrame (C : Set Condition) :
@@ -454,7 +464,7 @@ formula `φ`, satisfaction at `s` in `canonicalCLModel C` coincides with members
 theorem canonicalCLModel_satisfies_iff (C : Set Condition)
     (s : CanonicalLState Pr C) (φ : Formula Pr) :
     (canonicalCLModel C).toModel.Satisfies s φ ↔ φ ∈ s.carrier := by
-  rw [canonicalCLModel_toModel, canonicalLModel_satisfies_iff]
+  rw [canonicalCLModel_toModel, canonicalLModel_satisfies_iff C s φ]
 
 /-- For every `C : Set Condition` and formula `φ`, `HilbertCL C φ` holds iff `φ` is valid in the
 canonical `W`-model `canonicalCLModel C`. -/

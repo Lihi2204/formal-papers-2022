@@ -38,8 +38,8 @@ standard Lean axioms.
 ## Main declarations
 
 * `continuousAlignCond`, `continuousAlignCond_div_iff`
-* `not_continuousAlign_of_periodic_nonconst`, `not_continuousAlignCond_of_periodic_nonconst`,
-  `sinusoidal_continuousAlignCond_counterexample`
+* `not_continuousAlign_on_Ici_of_periodic_nonconst`, `not_continuousAlign_of_periodic_nonconst`,
+  `not_continuousAlignCond_of_periodic_nonconst`, `sinusoidal_continuousAlignCond_counterexample`
 * `exists_periodic_trapped_oneDimReplicator`, `exists_periodic_trapped_sinusoidal`
 
 ## Source correspondence
@@ -50,11 +50,12 @@ standard Lean axioms.
 ## Formalization Notes
 
 * Section 3.4 (`main.tex:541-554`): the inequality
-  `(x(t) - a^*(t)) \dot{a}^*(t) \ge 0` cannot hold globally along any global solution of
-  `\dot{x} = x(1 - x)(a(t) x - b(t))` when `a^*(t) = b(t) / a(t)` is differentiable,
-  `T`-periodic (`T > 0`), and non-constant (`not_continuousAlign_of_periodic_nonconst`, concrete
-  witness `sinusoidal_continuousAlignCond_counterexample`). The intended trapping nevertheless
-  holds unconditionally: for any continuous `T`-periodic `a, b` with `0 < b(t) < a(t)` whose
+  `(x(t) - a^*(t)) \dot{a}^*(t) \ge 0` cannot hold along any forward-time `[t₀, ∞)` or global
+  solution of `\dot{x} = x(1 - x)(a(t) x - b(t))` when `a^*(t) = b(t) / a(t)` is differentiable,
+  `T`-periodic (`T > 0`), and non-constant (`not_continuousAlign_on_Ici_of_periodic_nonconst`,
+  `not_continuousAlign_of_periodic_nonconst`, concrete witness
+  `sinusoidal_continuousAlignCond_counterexample`). The intended trapping nevertheless holds
+  unconditionally: for any continuous `T`-periodic `a, b` with `0 < b(t) < a(t)` whose
   threshold `b(t) / a(t) ∈ [p₀, p₁] ⊂ (0, 1)` is strictly above `p₀` and strictly below `p₁` at
   some times, there exists a global `T`-periodic solution strictly inside `(p₀, p₁)`
   (`exists_periodic_trapped_oneDimReplicator`).
@@ -119,13 +120,114 @@ private lemma periodic_mod_Icc {T : ℝ} (hT : 0 < T) (t₀ t : ℝ) :
     fun f hf ↦ (show t + ((-⌊(t - t₀) / T⌋ : ℤ) : ℝ) * T = r by push_cast; ring) ▸
       hf.int_mul (-⌊(t - t₀) / T⌋) t⟩
 
-private lemma periodic_const_of_monotone {f : ℝ → ℝ} {T : ℝ} (hT : 0 < T)
-    (hf : Function.Periodic f T) (hmono : Monotone f) (t₁ t₂ : ℝ) : f t₁ = f t₂ := by
-  suffices ∀ a b, a ≤ b → f a = f b by
-    rcases le_total t₁ t₂ with h | h; exacts [this t₁ t₂ h, (this t₂ t₁ h).symm]
-  intro a b hab; obtain ⟨k, hk⟩ := exists_nat_gt ((b - a) / T)
-  have hle : b ≤ a + (k : ℝ) * T := by have := (div_lt_iff₀ hT).mp hk; linarith
-  exact le_antisymm (hmono hab) ((hmono hle).trans_eq (hf.nat_mul k a))
+private lemma periodic_const_of_monotoneOn {f : ℝ → ℝ} {T t₀ : ℝ} (hT : 0 < T)
+    (hf : Function.Periodic f T) (hmono : MonotoneOn f (Ici t₀)) (t₁ t₂ : ℝ) : f t₁ = f t₂ := by
+  have h1 := periodic_mod_Icc hT t₀ t₁; have h2 := periodic_mod_Icc hT t₀ t₂
+  rw [← h1.2 f hf, ← h2.2 f hf]
+  suffices ∀ x₀ x₁, t₀ ≤ x₀ → x₀ ≤ x₁ → f x₀ = f x₁ by
+    rcases le_total (t₁ - ⌊(t₁ - t₀) / T⌋ * T) (t₂ - ⌊(t₂ - t₀) / T⌋ * T) with h | h
+    · exact this _ _ h1.1.1 h
+    · exact (this _ _ h2.1.1 h).symm
+  intro x₀ x₁ hx₀ hle; obtain ⟨k, hk⟩ := exists_nat_gt ((x₁ - x₀) / T)
+  have hbound : x₁ ≤ x₀ + (k : ℝ) * T := by
+    have hk' : x₁ - x₀ < (k : ℝ) * T := (div_lt_iff₀ hT).mp hk
+    linarith
+  have hx₀k : t₀ ≤ x₀ + (k : ℝ) * T := by linarith [mul_nonneg (Nat.cast_nonneg k) hT.le]
+  exact le_antisymm (hmono hx₀ (hx₀.trans hle) hle)
+    ((hmono (hx₀.trans hle) hx₀k hbound).trans_eq (hf.nat_mul k x₀))
+
+/-- No forward-time solution `x` on `[t₀, ∞)` of the continuously varying one-dimensional
+replicator equation can satisfy `0 ≤ (x t - b t / a t) * deriv (b / a) t` for all `t ≥ t₀` when
+`b / a` is differentiable, `T`-periodic (`T > 0`), and non-constant. -/
+theorem not_continuousAlign_on_Ici_of_periodic_nonconst {a b x : ℝ → ℝ} {T t₀ : ℝ}
+    (hT : 0 < T) (ha_diff : Differentiable ℝ a) (hb_diff : Differentiable ℝ b)
+    (hab : ∀ t, 0 < b t ∧ b t < a t) (hper : Function.Periodic (fun t ↦ b t / a t) T)
+    (hnc : ∃ t₁ t₂, b t₁ / a t₁ ≠ b t₂ / a t₂)
+    (hx_ode : ∀ t ≥ t₀, HasDerivAt x (oneDimReplicatorVec (a t) (b t) (x t)) t) :
+    ¬ ∀ t ≥ t₀, 0 ≤ (x t - b t / a t) * deriv (fun s ↦ b s / a s) t := by
+  intro halign; let aStar : ℝ → ℝ := fun t ↦ b t / a t
+  have ha_pos : ∀ t, 0 < a t := fun t ↦ lt_trans (hab t).1 (hab t).2
+  have haStar_diff : Differentiable ℝ aStar := hb_diff.div ha_diff fun t ↦ (ha_pos t).ne'
+  have hx_contOn : ContinuousOn x (Ici t₀) := fun t ht ↦
+    (hx_ode t ht).continuousAt.continuousWithinAt
+  have hmax_cont : Continuous fun s : ℝ ↦ x (max t₀ s) :=
+    hx_contOn.comp_continuous (continuous_const.max continuous_id) fun s ↦ le_max_left t₀ s
+  let u : ℝ → ℝ := fun t ↦ x t - aStar t
+  let g : ℝ → ℝ := fun t ↦ x (max t₀ t) * (1 - x (max t₀ t)) * a (max t₀ t)
+  have hg_cont : Continuous g :=
+    (hmax_cont.mul (continuous_const.sub hmax_cont)).mul
+      (ha_diff.continuous.comp (continuous_const.max continuous_id))
+  let E : ℝ → ℝ := fun t ↦ Real.exp (-∫ s in t₀..t, g s)
+  have hE : ∀ t, HasDerivAt E (-g t * E t) t := fun t ↦ by
+    simpa [E, mul_comm] using (intervalIntegral.integral_hasDerivAt_right
+      (hg_cont.intervalIntegrable t₀ t) (hg_cont.stronglyMeasurableAtFilter _ _)
+      hg_cont.continuousAt).neg.exp
+  have hx_eq : ∀ t ≥ t₀, oneDimReplicatorVec (a t) (b t) (x t) = g t * u t := fun t ht ↦ by
+    have := (ha_pos t).ne'
+    simp only [oneDimReplicatorVec_apply, g, u, aStar, max_eq_right ht]; field_simp
+  have hW : ∀ t ≥ t₀,
+      HasDerivAt (fun s ↦ (E s * u s) ^ 2) (-2 * E t ^ 2 * (u t * deriv aStar t)) t :=
+    fun t ht ↦ by
+      have hx' := hx_ode t ht; rw [hx_eq t ht] at hx'
+      have hmul : HasDerivAt (fun s ↦ E s * u s)
+          ((-g t * E t) * u t + E t * (g t * u t - deriv aStar t)) t :=
+        (hE t).mul (hx'.sub (haStar_diff t).hasDerivAt)
+      have hEu : HasDerivAt (fun s ↦ E s * u s) (-E t * deriv aStar t) t :=
+        hmul.congr_deriv (by ring)
+      exact (hEu.pow 2).congr_deriv (by ring)
+  have hW_anti : AntitoneOn (fun s ↦ (E s * u s) ^ 2) (Ici t₀) :=
+    antitoneOn_of_deriv_nonpos (convex_Ici t₀)
+      (fun t ht ↦ (hW t ht).continuousAt.continuousWithinAt)
+      (fun t ht ↦ by
+        rw [interior_Ici] at ht; exact (hW t ht.le).differentiableAt.differentiableWithinAt)
+      fun t ht ↦ by
+        rw [interior_Ici] at ht; rw [(hW t ht.le).deriv]
+        nlinarith [sq_nonneg (E t), halign t ht.le]
+  obtain ⟨t₁, t₂, hne⟩ := hnc
+  by_cases hzero : ∃ t ≥ t₀, u t = 0
+  · obtain ⟨t_z, htz, ht₀⟩ := hzero
+    have hu0 : ∀ t ≥ t_z, u t = 0 := fun t ht ↦ by
+      have hle := hW_anti htz (htz.trans ht) ht
+      dsimp only at hle; rw [ht₀, mul_zero, zero_pow two_ne_zero] at hle
+      exact (show E t = 0 ∨ u t = 0 by simpa using hle).resolve_left (Real.exp_pos _).ne'
+    have hderiv0 : ∀ t ∈ interior (Ici t_z), HasDerivAt aStar 0 t := by
+      rw [interior_Ici]; intro t ht
+      have hx' := hx_ode t (htz.trans ht.le)
+      rw [hx_eq t (htz.trans ht.le), hu0 t ht.le, mul_zero] at hx'
+      exact hx'.congr_of_eventuallyEq (Filter.eventually_of_mem (Ioi_mem_nhds ht) fun s hs ↦ by
+        have h0 := hu0 s hs.le; dsimp only [u] at h0; linarith)
+    have h1 := periodic_mod_Icc hT t_z t₁; have h2 := periodic_mod_Icc hT t_z t₂
+    change aStar t₁ ≠ aStar t₂ at hne
+    rw [← h1.2 aStar hper, ← h2.2 aStar hper] at hne
+    exact hne (isConstantOn_of_hasDerivAt_zero (convex_Ici t_z)
+      haStar_diff.continuous.continuousOn hderiv0 h1.1.1 h2.1.1)
+  · push Not at hzero
+    have hu_cont : ContinuousOn u (Ici t₀) := hx_contOn.sub haStar_diff.continuous.continuousOn
+    have hsign : ∀ {f : ℝ → ℝ}, ContinuousOn f (Ici t₀) → (∀ t ≥ t₀, f t ≠ 0) →
+        0 < f t₀ → ∀ t ≥ t₀, 0 < f t := fun hf hnz hf0 t ht ↦ by
+      by_contra hle; push Not at hle
+      obtain ⟨c, hc_mem, hc⟩ :=
+        intermediate_value_Icc' ht (hf.mono Icc_subset_Ici_self) ⟨hle, hf0.le⟩
+      exact hnz c hc_mem.1 hc
+    rcases lt_or_gt_of_ne (hzero t₀ le_rfl) with h0 | h0
+    · have hanti : AntitoneOn aStar (Ici t₀) := antitoneOn_of_deriv_nonpos (convex_Ici t₀)
+        haStar_diff.continuous.continuousOn
+        (fun t _ ↦ haStar_diff.differentiableAt.differentiableWithinAt) fun t ht ↦ by
+          rw [interior_Ici] at ht
+          by_contra hp; push Not at hp
+          have hu_neg : 0 < -u t := hsign hu_cont.neg (fun s hs ↦ neg_ne_zero.mpr (hzero s hs))
+            (neg_pos.mpr h0) t ht.le
+          linarith [mul_neg_of_neg_of_pos (neg_pos.mp hu_neg) hp, halign t ht.le]
+      have hneg_per : Function.Periodic (fun t ↦ -aStar t) T := fun t ↦ by
+        simpa [aStar] using congrArg Neg.neg (hper t)
+      exact hne (neg_inj.mp (periodic_const_of_monotoneOn hT hneg_per hanti.neg t₁ t₂))
+    · have hmono : MonotoneOn aStar (Ici t₀) := monotoneOn_of_deriv_nonneg (convex_Ici t₀)
+        haStar_diff.continuous.continuousOn
+        (fun t _ ↦ haStar_diff.differentiableAt.differentiableWithinAt) fun t ht ↦ by
+          rw [interior_Ici] at ht
+          by_contra hn; push Not at hn
+          linarith [mul_neg_of_pos_of_neg (hsign hu_cont hzero h0 t ht.le) hn, halign t ht.le]
+      exact hne (periodic_const_of_monotoneOn hT hper hmono t₁ t₂)
 
 /-- No global solution `x` of the continuously varying one-dimensional replicator equation can
 satisfy `0 ≤ (x t - b t / a t) * deriv (b / a) t` everywhere when `b / a` is differentiable,
@@ -135,69 +237,9 @@ theorem not_continuousAlign_of_periodic_nonconst {a b x : ℝ → ℝ} {T : ℝ}
     (hab : ∀ t, 0 < b t ∧ b t < a t) (hper : Function.Periodic (fun t ↦ b t / a t) T)
     (hnc : ∃ t₁ t₂, b t₁ / a t₁ ≠ b t₂ / a t₂)
     (hx_ode : ∀ t, HasDerivAt x (oneDimReplicatorVec (a t) (b t) (x t)) t) :
-    ¬ ∀ t, 0 ≤ (x t - b t / a t) * deriv (fun s ↦ b s / a s) t := by
-  intro halign; let aStar : ℝ → ℝ := fun t ↦ b t / a t
-  have ha_pos : ∀ t, 0 < a t := fun t ↦ lt_trans (hab t).1 (hab t).2
-  have haStar_diff : Differentiable ℝ aStar := hb_diff.div ha_diff fun t ↦ (ha_pos t).ne'
-  have hx_diff : Differentiable ℝ x := fun t ↦ (hx_ode t).differentiableAt
-  let u : ℝ → ℝ := fun t ↦ x t - aStar t; let g : ℝ → ℝ := fun t ↦ x t * (1 - x t) * a t
-  have hg_cont : Continuous g :=
-    (hx_diff.continuous.mul (continuous_const.sub hx_diff.continuous)).mul ha_diff.continuous
-  let E : ℝ → ℝ := fun t ↦ Real.exp (-∫ s in (0 : ℝ)..t, g s)
-  have hE : ∀ t, HasDerivAt E (-g t * E t) t := fun t ↦ by
-    simpa [E, mul_comm] using (intervalIntegral.integral_hasDerivAt_right
-      (hg_cont.intervalIntegrable 0 t) (hg_cont.stronglyMeasurableAtFilter _ _)
-      hg_cont.continuousAt).neg.exp
-  have hx_eq : ∀ t, oneDimReplicatorVec (a t) (b t) (x t) = g t * u t := fun t ↦ by
-    have := (ha_pos t).ne'; simp only [oneDimReplicatorVec_apply, g, u, aStar]; field_simp
-  have hW : ∀ t, HasDerivAt (fun s ↦ (E s * u s) ^ 2) (-2 * E t ^ 2 * (u t * deriv aStar t)) t :=
-    fun t ↦ by
-      have hx' := hx_ode t; rw [hx_eq t] at hx'
-      have hmul : HasDerivAt (fun s ↦ E s * u s)
-          ((-g t * E t) * u t + E t * (g t * u t - deriv aStar t)) t :=
-        (hE t).mul (hx'.sub (haStar_diff t).hasDerivAt)
-      have hEu : HasDerivAt (fun s ↦ E s * u s) (-E t * deriv aStar t) t :=
-        hmul.congr_deriv (by ring)
-      exact (hEu.pow 2).congr_deriv (by ring)
-  have hW_anti : Antitone fun s ↦ (E s * u s) ^ 2 :=
-    antitone_of_deriv_nonpos (fun t ↦ (hW t).differentiableAt) fun t ↦ by
-      rw [(hW t).deriv]; nlinarith [sq_nonneg (E t), halign t]
-  obtain ⟨t₁, t₂, hne⟩ := hnc
-  by_cases hzero : ∃ t₀, u t₀ = 0
-  · obtain ⟨t₀, ht₀⟩ := hzero
-    have hu0 : ∀ t ≥ t₀, u t = 0 := fun t ht ↦
-      (show E t = 0 ∨ u t = 0 by simpa [ht₀] using hW_anti ht).resolve_left (Real.exp_pos _).ne'
-    have hderiv0 : ∀ t ∈ interior (Ici t₀), HasDerivAt aStar 0 t := by
-      rw [interior_Ici]; intro t ht
-      have hx' := hx_ode t; rw [hx_eq t, hu0 t ht.le, mul_zero] at hx'
-      exact hx'.congr_of_eventuallyEq (Filter.eventually_of_mem (Ioi_mem_nhds ht) fun s hs ↦ by
-        have h0 := hu0 s hs.le; dsimp only [u] at h0; linarith)
-    have h1 := periodic_mod_Icc hT t₀ t₁; have h2 := periodic_mod_Icc hT t₀ t₂
-    change aStar t₁ ≠ aStar t₂ at hne
-    rw [← h1.2 aStar hper, ← h2.2 aStar hper] at hne
-    exact hne (isConstantOn_of_hasDerivAt_zero (convex_Ici t₀)
-      haStar_diff.continuous.continuousOn hderiv0 h1.1.1 h2.1.1)
-  · push Not at hzero
-    have hu_cont : Continuous u := hx_diff.continuous.sub haStar_diff.continuous
-    have hsign : ∀ {f : ℝ → ℝ}, Continuous f → (∀ t, f t ≠ 0) → 0 < f 0 → ∀ t, 0 < f t :=
-      fun hf hnz hf0 t ↦ by
-        by_contra hle; push Not at hle; rcases le_total 0 t with h | h
-        · obtain ⟨c, _, hc⟩ := intermediate_value_Icc' h hf.continuousOn ⟨hle, hf0.le⟩
-          exact hnz c hc
-        · obtain ⟨c, _, hc⟩ := intermediate_value_Icc h hf.continuousOn ⟨hle, hf0.le⟩
-          exact hnz c hc
-    rcases lt_or_gt_of_ne (hzero 0) with h0 | h0
-    · have hanti : Antitone aStar := antitone_of_deriv_nonpos haStar_diff fun t ↦ by
-        by_contra hp; push Not at hp
-        have := neg_pos.mp (hsign hu_cont.neg (fun s ↦ neg_ne_zero.mpr (hzero s))
-          (neg_pos.mpr h0) t)
-        linarith [mul_neg_of_neg_of_pos this hp, halign t]
-      exact hne (neg_inj.mp (periodic_const_of_monotone hT
-        (fun t ↦ by simpa [aStar] using congrArg Neg.neg (hper t)) hanti.neg t₁ t₂))
-    · have hmono : Monotone aStar := monotone_of_deriv_nonneg haStar_diff fun t ↦ by
-        by_contra hn; push Not at hn
-        linarith [mul_neg_of_pos_of_neg (hsign hu_cont hzero h0 t) hn, halign t]
-      exact hne (periodic_const_of_monotone hT hper hmono t₁ t₂)
+    ¬ ∀ t, 0 ≤ (x t - b t / a t) * deriv (fun s ↦ b s / a s) t := fun h ↦
+  not_continuousAlign_on_Ici_of_periodic_nonconst (t₀ := 0) hT ha_diff hb_diff hab hper hnc
+    (fun t _ ↦ hx_ode t) (fun t _ ↦ h t)
 
 /-- Immediate corollary: `continuousAlignCond` fails for every global solution `x` whenever
 `b / a` is differentiable, `T`-periodic (`T > 0`), and non-constant. -/

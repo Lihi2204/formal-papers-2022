@@ -18,7 +18,7 @@ import Mathlib.NumberTheory.Padics.Hensel
 # p-adic Zauner Conjecture, Equiangular Lines, and Dimension-2 Refutations
 
 Formalization of the `p`-adic questions and conjectures from Section 3 of K. Mahesh Krishna,
-*"p-adic Welch Bounds and p-adic Zauner Conjecture"* (`arXiv:2209.06763`):
+*"p-adic Welch Bounds and p-adic Zauner Conjecture"* (`arXiv:2209.06763v1`):
 
 - Questions 3.1 and 3.2: existence of `p`-adic Welch equality sets (`IsPadicWelchEqualitySet`)
   and strong `p`-adic Welch equality sets (`IsStrongPadicWelchEqualitySet`) for `(p, d, n)`.
@@ -43,44 +43,48 @@ Formalization of the `p`-adic questions and conjectures from Section 3 of K. Mah
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.06763».IsPadicWelchEqualitySet`,
-  `Papers.«arxiv-2209.06763».IsStrongPadicWelchEqualitySet`: Question 3.1 and 3.2 predicates.
-- `Papers.«arxiv-2209.06763».IsPadicZaunerFamily`,
-  `Papers.«arxiv-2209.06763».IsStrongPadicZaunerFamily`: `d^2`-vector `p`-adic Zauner families.
-- `Papers.«arxiv-2209.06763».PadicZaunerConjectureFor`,
-  `Papers.«arxiv-2209.06763».PadicZaunerConjectureStrongFor`: Conjectures 3.3 and 3.4.
-- `Papers.«arxiv-2209.06763».isStrongPadicWelchEqualitySet_basis`,
-  `Papers.«arxiv-2209.06763».isStrongPadicWelchEqualitySet_double_fin_two`,
-  `Papers.«arxiv-2209.06763».isStrongPadicWelchEqualitySet_one`,
-  `Papers.«arxiv-2209.06763».padicZaunerConjectureStrongFor_one`: positive witnesses.
-- `Papers.«arxiv-2209.06763».exists_padicInner_eq_zero_of_tight_fin_four`,
-  `Papers.«arxiv-2209.06763».not_padicZaunerConjectureFor_two`,
-  `Papers.«arxiv-2209.06763».not_padicZaunerConjectureStrongFor_two`,
-  `Papers.«arxiv-2209.06763».not_forall_padicZaunerConjectureFor`,
-  `Papers.«arxiv-2209.06763».not_forall_padicZaunerConjectureStrongFor`,
-  `Papers.«arxiv-2209.06763».not_forall_exists_padicZaunerConjectureFor`,
-  `Papers.«arxiv-2209.06763».not_forall_exists_padicZaunerConjectureStrongFor`: universal `d = 2`
+- `Papers.arxiv_2209_06763.IsPadicWelchEqualitySet`,
+  `Papers.arxiv_2209_06763.IsStrongPadicWelchEqualitySet`: Question 3.1 and 3.2 predicates.
+- `Papers.arxiv_2209_06763.IsPadicZaunerFamily`,
+  `Papers.arxiv_2209_06763.IsStrongPadicZaunerFamily`: `d^2`-vector `p`-adic Zauner families.
+- `Papers.arxiv_2209_06763.PadicZaunerConjectureFor`,
+  `Papers.arxiv_2209_06763.PadicZaunerConjectureStrongFor`: Conjectures 3.3 and 3.4.
+- `Papers.arxiv_2209_06763.isStrongPadicWelchEqualitySet_basis`,
+  `Papers.arxiv_2209_06763.isStrongPadicWelchEqualitySet_double_fin_two`,
+  `Papers.arxiv_2209_06763.isStrongPadicWelchEqualitySet_one`,
+  `Papers.arxiv_2209_06763.padicZaunerConjectureStrongFor_one`: positive witnesses.
+- `Papers.arxiv_2209_06763.exists_padicInner_eq_zero_of_tight_fin_four`,
+  `Papers.arxiv_2209_06763.not_padicZaunerConjectureFor_two`,
+  `Papers.arxiv_2209_06763.not_padicZaunerConjectureStrongFor_two`,
+  `Papers.arxiv_2209_06763.not_forall_padicZaunerConjectureFor`,
+  `Papers.arxiv_2209_06763.not_forall_padicZaunerConjectureStrongFor`,
+  `Papers.arxiv_2209_06763.not_forall_exists_padicZaunerConjectureFor`,
+  `Papers.arxiv_2209_06763.not_forall_exists_padicZaunerConjectureStrongFor`: universal `d = 2`
   refutations across all primes `p` and all target values `γ : ℝ`.
-- `Papers.«arxiv-2209.06763».IsPadicEquiangularWith`,
-  `Papers.«arxiv-2209.06763».isPadicEquiangularWith_three_in_three`,
-  `Papers.«arxiv-2209.06763».exists_isPadicEquiangularWith_five`: Question 3.8 predicate,
+- `Papers.arxiv_2209_06763.IsPadicEquiangularWith`,
+  `Papers.arxiv_2209_06763.isPadicEquiangularWith_three_in_three`,
+  `Papers.arxiv_2209_06763.exists_isPadicEquiangularWith_five`: Question 3.8 predicate,
   universal witness, and unboundedness construction over `ℚ_[5]`.
 
 ## Source correspondence
 
 - `P-ADIC_WELCH.tex`:
-  - Question 3.1 (`\label{Q1}`): `Papers.«arxiv-2209.06763».IsPadicWelchEqualitySet`.
-  - Question 3.2 (`\label{Q2}`): `Papers.«arxiv-2209.06763».IsStrongPadicWelchEqualitySet`.
-  - Conjecture 3.3 (`\label{NZ}`): `Papers.«arxiv-2209.06763».PadicZaunerConjectureFor`,
-    disproved at `d = 2` by `Papers.«arxiv-2209.06763».not_padicZaunerConjectureFor_two`.
-  - Conjecture 3.4: `Papers.«arxiv-2209.06763».PadicZaunerConjectureStrongFor`, disproved at
-    `d = 2` by `Papers.«arxiv-2209.06763».not_padicZaunerConjectureStrongFor_two`.
-  - Question 3.7: informal open problem on `p`-adic analogs of Theorem 3.6(i)–(iv).
-  - Question 3.8 (`\label{EQUI}`): `Papers.«arxiv-2209.06763».IsPadicEquiangularWith` and
-    `Papers.«arxiv-2209.06763».exists_isPadicEquiangularWith_five`.
+  - Question 3.1 (`P-ADIC_WELCH.tex:231-244`): `Papers.arxiv_2209_06763.IsPadicWelchEqualitySet`.
+  - Question 3.2 (`P-ADIC_WELCH.tex:246-260`):
+    `Papers.arxiv_2209_06763.IsStrongPadicWelchEqualitySet`.
+  - Conjecture 3.3 (`P-ADIC_WELCH.tex:263-276`):
+    `Papers.arxiv_2209_06763.PadicZaunerConjectureFor`, disproved at `d = 2` by
+    `Papers.arxiv_2209_06763.not_padicZaunerConjectureFor_two`.
+  - Conjecture 3.4 (`P-ADIC_WELCH.tex:278-293`):
+    `Papers.arxiv_2209_06763.PadicZaunerConjectureStrongFor`, disproved at `d = 2` by
+    `Papers.arxiv_2209_06763.not_padicZaunerConjectureStrongFor_two`.
+  - Question 3.7 (`P-ADIC_WELCH.tex:327-335`): informal open problem on `p`-adic analogs of
+    Theorem 3.6(i)–(iv).
+  - Question 3.8 (`P-ADIC_WELCH.tex:337-344`): `Papers.arxiv_2209_06763.IsPadicEquiangularWith`
+    and `Papers.arxiv_2209_06763.exists_isPadicEquiangularWith_five`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_06763
 
@@ -89,6 +93,7 @@ section QuestionsAndConjectures
 /-- Predicate for a weak `p`-adic Welch-equality configuration of `n` vectors in `ℚ_[p]^d`
 (`0 < d`, `0 < n`): `(i) ⟨τ_j, τ_j⟩ = 1`, `(ii) ∑ j, ⟨x, τ_j⟩ τ_j = b • x` for some `b ∈ ℚ_[p]`,
 and `(iii) max_{j ≠ k} { ‖n‖, ‖⟨τ_j, τ_k⟩‖^2 } = ‖n‖^2 / ‖d‖`. -/
+@[expose]
 def IsPadicWelchEqualitySet (p d n : ℕ) [Fact p.Prime] (τ : Fin n → Fin d → ℚ_[p]) : Prop :=
   0 < d ∧ 0 < n ∧
     (∀ j : Fin n, padicInner (τ j) (τ j) = 1) ∧
@@ -104,7 +109,7 @@ theorem isPadicWelchEqualitySet_def (p d n : ℕ) [Fact p.Prime] (τ : Fin n →
         maxDiagOffDiag ‖(n : ℚ_[p])‖ (fun j k ↦ ‖padicInner (τ j) (τ k)‖ ^ 2) =
           ‖(n : ℚ_[p])‖ ^ 2 / ‖(d : ℚ_[p])‖) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPadicWelchEqualitySet_iff (p d n : ℕ) [Fact p.Prime] (τ : Fin n → Fin d → ℚ_[p]) :
     IsPadicWelchEqualitySet p d n τ ↔
       0 < d ∧ 0 < n ∧
@@ -115,7 +120,7 @@ theorem isPadicWelchEqualitySet_iff (p d n : ℕ) [Fact p.Prime] (τ : Fin n →
 
 /-- Strong `p`-adic Welch-equality configuration predicate: adds `‖τ_j‖ = 1` for all
 `j : Fin n`. -/
-def IsStrongPadicWelchEqualitySet (p d n : ℕ) [Fact p.Prime]
+@[expose] def IsStrongPadicWelchEqualitySet (p d n : ℕ) [Fact p.Prime]
     (τ : Fin n → Fin d → ℚ_[p]) : Prop :=
   IsPadicWelchEqualitySet p d n τ ∧ ∀ j : Fin n, ‖τ j‖ = 1
 
@@ -124,7 +129,7 @@ theorem isStrongPadicWelchEqualitySet_def (p d n : ℕ) [Fact p.Prime]
     IsStrongPadicWelchEqualitySet p d n τ =
       (IsPadicWelchEqualitySet p d n τ ∧ ∀ j : Fin n, ‖τ j‖ = 1) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isStrongPadicWelchEqualitySet_iff (p d n : ℕ) [Fact p.Prime]
     (τ : Fin n → Fin d → ℚ_[p]) :
     IsStrongPadicWelchEqualitySet p d n τ ↔
@@ -134,7 +139,7 @@ theorem isStrongPadicWelchEqualitySet_iff (p d n : ℕ) [Fact p.Prime]
 with target off-diagonal squared norm `γ`. (With `γ = ‖(d ^ 2 : ℚ_[p])‖`, this matches the literal
 `n = d^2` substitution; with `γ = ‖(d ^ 2 : ℚ_[p])‖ ^ 2 / ‖(d : ℚ_[p])‖`, it matches Welch
 equality.) -/
-def IsPadicZaunerFamily (p d : ℕ) [Fact p.Prime] (γ : ℝ)
+@[expose] def IsPadicZaunerFamily (p d : ℕ) [Fact p.Prime] (γ : ℝ)
     (τ : Fin (d ^ 2) → Fin d → ℚ_[p]) : Prop :=
   0 < d ∧
     (∀ j : Fin (d ^ 2), padicInner (τ j) (τ j) = 1) ∧
@@ -151,7 +156,7 @@ theorem isPadicZaunerFamily_def (p d : ℕ) [Fact p.Prime] (γ : ℝ)
           (∑ j : Fin (d ^ 2), padicInner x (τ j) • τ j) = b • x) ∧
         (∀ j k : Fin (d ^ 2), j ≠ k → ‖padicInner (τ j) (τ k)‖ ^ 2 = γ)) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPadicZaunerFamily_iff (p d : ℕ) [Fact p.Prime] (γ : ℝ)
     (τ : Fin (d ^ 2) → Fin d → ℚ_[p]) :
     IsPadicZaunerFamily p d γ τ ↔
@@ -162,7 +167,7 @@ theorem isPadicZaunerFamily_iff (p d : ℕ) [Fact p.Prime] (γ : ℝ)
         (∀ j k : Fin (d ^ 2), j ≠ k → ‖padicInner (τ j) (τ k)‖ ^ 2 = γ) := Iff.rfl
 
 /-- Strong `p`-adic Zauner family: additionally requires `‖τ_j‖ = 1` for all `j : Fin (d^2)`. -/
-def IsStrongPadicZaunerFamily (p d : ℕ) [Fact p.Prime] (γ : ℝ)
+@[expose] def IsStrongPadicZaunerFamily (p d : ℕ) [Fact p.Prime] (γ : ℝ)
     (τ : Fin (d ^ 2) → Fin d → ℚ_[p]) : Prop :=
   IsPadicZaunerFamily p d γ τ ∧ ∀ j : Fin (d ^ 2), ‖τ j‖ = 1
 
@@ -171,14 +176,14 @@ theorem isStrongPadicZaunerFamily_def (p d : ℕ) [Fact p.Prime] (γ : ℝ)
     IsStrongPadicZaunerFamily p d γ τ =
       (IsPadicZaunerFamily p d γ τ ∧ ∀ j : Fin (d ^ 2), ‖τ j‖ = 1) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isStrongPadicZaunerFamily_iff (p d : ℕ) [Fact p.Prime] (γ : ℝ)
     (τ : Fin (d ^ 2) → Fin d → ℚ_[p]) :
     IsStrongPadicZaunerFamily p d γ τ ↔
       IsPadicZaunerFamily p d γ τ ∧ ∀ j : Fin (d ^ 2), ‖τ j‖ = 1 := Iff.rfl
 
 /-- `p`-adic Zauner property at `(p, d, γ)`. -/
-def PadicZaunerConjectureFor (p d : ℕ) [Fact p.Prime] (γ : ℝ) : Prop :=
+@[expose] def PadicZaunerConjectureFor (p d : ℕ) [Fact p.Prime] (γ : ℝ) : Prop :=
   ∃ τ : Fin (d ^ 2) → Fin d → ℚ_[p], IsPadicZaunerFamily p d γ τ
 
 theorem padicZaunerConjectureFor_def (p d : ℕ) [Fact p.Prime] (γ : ℝ) :
@@ -191,7 +196,7 @@ theorem padicZaunerConjectureFor_iff (p d : ℕ) [Fact p.Prime] (γ : ℝ) :
       ∃ τ : Fin (d ^ 2) → Fin d → ℚ_[p], IsPadicZaunerFamily p d γ τ := Iff.rfl
 
 /-- Strong `p`-adic Zauner property at `(p, d, γ)`. -/
-def PadicZaunerConjectureStrongFor (p d : ℕ) [Fact p.Prime] (γ : ℝ) : Prop :=
+@[expose] def PadicZaunerConjectureStrongFor (p d : ℕ) [Fact p.Prime] (γ : ℝ) : Prop :=
   ∃ τ : Fin (d ^ 2) → Fin d → ℚ_[p], IsStrongPadicZaunerFamily p d γ τ
 
 theorem padicZaunerConjectureStrongFor_def (p d : ℕ) [Fact p.Prime] (γ : ℝ) :
@@ -205,7 +210,7 @@ theorem padicZaunerConjectureStrongFor_iff (p d : ℕ) [Fact p.Prime] (γ : ℝ)
 
 /-- Predicate for a `p`-adic equiangular configuration of `n` vectors in `ℚ_[p]^d` (`0 < d`,
 `0 < n`, `0 < γ`) with common self-pairing `a` and off-diagonal squared norm `γ`. -/
-def IsPadicEquiangularWith (p : ℕ) [Fact p.Prime] (a : ℚ_[p]) (d n : ℕ) (γ : ℝ)
+@[expose] def IsPadicEquiangularWith (p : ℕ) [Fact p.Prime] (a : ℚ_[p]) (d n : ℕ) (γ : ℝ)
     (τ : Fin n → Fin d → ℚ_[p]) : Prop :=
   0 < d ∧ 0 < n ∧ 0 < γ ∧ (∀ j : Fin n, padicInner (τ j) (τ j) = a) ∧
     (∀ j k : Fin n, j ≠ k → ‖padicInner (τ j) (τ k)‖ ^ 2 = γ)
@@ -216,7 +221,7 @@ theorem isPadicEquiangularWith_def (p : ℕ) [Fact p.Prime] (a : ℚ_[p]) (d n :
       (0 < d ∧ 0 < n ∧ 0 < γ ∧ (∀ j : Fin n, padicInner (τ j) (τ j) = a) ∧
         (∀ j k : Fin n, j ≠ k → ‖padicInner (τ j) (τ k)‖ ^ 2 = γ)) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPadicEquiangularWith_iff (p : ℕ) [Fact p.Prime] (a : ℚ_[p]) (d n : ℕ) (γ : ℝ)
     (τ : Fin n → Fin d → ℚ_[p]) :
     IsPadicEquiangularWith p a d n γ τ ↔

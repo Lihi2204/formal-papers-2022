@@ -76,7 +76,7 @@ in the proof display of $\triangle_1(d)$, and line 413 writes $S_0 \subset \tria
 $S_1 \subset \triangle_1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_02369
 
@@ -156,7 +156,7 @@ theorem triangle1Image_eq_of_iff {n : ℕ} {S R : Finset n.Partition}
 
 /-- Equivalence `↥S ≃ ↥R` induced by `triangleMap` and `triangleInv0` for `S ⊆ triangle0 n` and
 `R ⊆ imageM0 n`. -/
-def equivOfSubsetTriangle0 {n : ℕ} {S R : Finset n.Partition}
+@[expose] def equivOfSubsetTriangle0 {n : ℕ} {S R : Finset n.Partition}
     (hS : S ⊆ triangle0 n) (hR : R ⊆ imageM0 n)
     (hiff : ∀ (p : n.Partition) (hp0 : p ∈ triangle0 n),
       p ∈ S ↔ triangleMap p (two_le_numDistinctParts_of_mem_triangle0 hp0) ∈ R) :
@@ -188,7 +188,7 @@ theorem coe_equivOfSubsetTriangle0_symm_apply {n : ℕ} {S R : Finset n.Partitio
 
 /-- Equivalence `↥S ≃ ↥R` induced by `triangleMap` and `triangleInv1` for `S ⊆ triangle1 n` and
 `R ⊆ imageM1 n`. -/
-def equivOfSubsetTriangle1 {n : ℕ} {S R : Finset n.Partition}
+@[expose] def equivOfSubsetTriangle1 {n : ℕ} {S R : Finset n.Partition}
     (hS : S ⊆ triangle1 n) (hR : R ⊆ imageM1 n)
     (hiff : ∀ (p : n.Partition) (hp1 : p ∈ triangle1 n),
       p ∈ S ↔ triangleMap p (two_le_numDistinctParts_of_mem_triangle1 hp1) ∈ R) :
@@ -219,7 +219,7 @@ theorem coe_equivOfSubsetTriangle1_symm_apply {n : ℕ} {S R : Finset n.Partitio
   rfl
 
 /-- Bijection `↥S ≃ ↥(triangle0Image S)` induced by `triangleMap` for `S ⊆ triangle0 n`. -/
-def equivTriangle0Image {n : ℕ} {S : Finset n.Partition} (hS : S ⊆ triangle0 n) :
+@[expose] def equivTriangle0Image {n : ℕ} {S : Finset n.Partition} (hS : S ⊆ triangle0 n) :
     ↥S ≃ ↥(triangle0Image S) :=
   equivOfSubsetTriangle0 hS (triangle0Image_subset_imageM0 S) fun p hp0 ↦ by
     rw [mem_triangle0Image]
@@ -241,7 +241,7 @@ theorem coe_equivTriangle0Image_symm_apply {n : ℕ} {S : Finset n.Partition} (h
   rfl
 
 /-- Bijection `↥S ≃ ↥(triangle1Image S)` induced by `triangleMap` for `S ⊆ triangle1 n`. -/
-def equivTriangle1Image {n : ℕ} {S : Finset n.Partition} (hS : S ⊆ triangle1 n) :
+@[expose] def equivTriangle1Image {n : ℕ} {S : Finset n.Partition} (hS : S ⊆ triangle1 n) :
     ↥S ≃ ↥(triangle1Image S) :=
   equivOfSubsetTriangle1 hS (triangle1Image_subset_imageM1 S) fun p hp1 ↦ by
     rw [mem_triangle1Image]
@@ -308,7 +308,7 @@ theorem card_filter_add_lt_largestPart_eq_card_filter_largestMult_lt (n : ℕ) :
 
 /-- Finset $\triangle_0(d, n)$ of partitions of `n` of dimension at least `2` satisfying
 `λ₁ + d = λ₂ + λ_m`. -/
-def triangle0Gap (d n : ℕ) : Finset n.Partition :=
+@[expose] def triangle0Gap (d n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦
     if hp : 2 ≤ p.numDistinctParts then
       p.largestPart + d = secondLargestPart p hp + p.smallestPart
@@ -338,7 +338,7 @@ theorem triangle0Gap_subset_triangle0 {d n : ℕ} (hd : 0 < d) :
 
 /-- Finset $\triangle_1(d, n)$ of partitions of `n` of dimension at least `2` satisfying
 `λ₁ = λ₂ + λ_m + d`. -/
-def triangle1Gap (d n : ℕ) : Finset n.Partition :=
+@[expose] def triangle1Gap (d n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦
     if hp : 2 ≤ p.numDistinctParts then
       p.largestPart = secondLargestPart p hp + p.smallestPart + d
@@ -367,7 +367,7 @@ theorem triangle1Gap_subset_triangle1 {d n : ℕ} (hd : 0 < d) :
   exact mem_triangle1.mpr ⟨hp2, by omega⟩
 
 /-- Finset of partitions of `n` in `imageM0 n` (`k_m < k₁`) satisfying `λ_{m-1} = λ_m + d`. -/
-def imageM0Gap (d n : ℕ) : Finset n.Partition :=
+@[expose] def imageM0Gap (d n : ℕ) : Finset n.Partition :=
   (imageM0 n).filter fun q ↦
     if hq : 2 ≤ q.numDistinctParts then penultimatePart q hq = q.smallestPart + d else False
 
@@ -393,7 +393,7 @@ theorem imageM0Gap_subset_imageM0 (d n : ℕ) : imageM0Gap d n ⊆ imageM0 n :=
   Finset.filter_subset _ _
 
 /-- Finset of partitions of `n` in `imageM1 n` (`k₁ < k_m`) satisfying `λ₁ = λ₂ + d`. -/
-def imageM1Gap (d n : ℕ) : Finset n.Partition :=
+@[expose] def imageM1Gap (d n : ℕ) : Finset n.Partition :=
   (imageM1 n).filter fun q ↦
     if hq : 2 ≤ q.numDistinctParts then q.largestPart = secondLargestPart q hq + d else False
 
@@ -462,7 +462,7 @@ theorem triangle1Image_triangle1Gap {d : ℕ} (hd : 0 < d) (n : ℕ) :
 
 /-- Fiberwise bijection between partitions of `n` with `λ₁ + d = λ₂ + λ_m` and partitions of `n`
 with `k_m < k₁` and `λ_{m-1} = λ_m + d` when `0 < d`. -/
-def triangle0GapEquiv {d : ℕ} (hd : 0 < d) (n : ℕ) :
+@[expose] def triangle0GapEquiv {d : ℕ} (hd : 0 < d) (n : ℕ) :
     ↥(triangle0Gap d n) ≃ ↥(imageM0Gap d n) :=
   equivOfSubsetTriangle0 (triangle0Gap_subset_triangle0 hd) (imageM0Gap_subset_imageM0 d n)
     fun _ hp0 ↦ mem_triangle0Gap_iff_triangleMap_mem_imageM0Gap hp0
@@ -482,7 +482,7 @@ theorem coe_triangle0GapEquiv_symm_apply {d : ℕ} (hd : 0 < d) (n : ℕ) (q : �
 
 /-- Fiberwise bijection between partitions of `n` with `λ₁ = λ₂ + λ_m + d` and partitions of `n`
 with `k₁ < k_m` and `λ₁ = λ₂ + d` when `0 < d`. -/
-def triangle1GapEquiv {d : ℕ} (hd : 0 < d) (n : ℕ) :
+@[expose] def triangle1GapEquiv {d : ℕ} (hd : 0 < d) (n : ℕ) :
     ↥(triangle1Gap d n) ≃ ↥(imageM1Gap d n) :=
   equivOfSubsetTriangle1 (triangle1Gap_subset_triangle1 hd) (imageM1Gap_subset_imageM1 d n)
     fun _ hp1 ↦ mem_triangle1Gap_iff_triangleMap_mem_imageM1Gap hp1
@@ -518,7 +518,7 @@ theorem card_triangle1Gap_eq_card_imageM1Gap {d : ℕ} (hd : 0 < d) (n : ℕ) :
 
 /-- Cylinder finset $\triangle_w(n)$ associated recursively to a binary word `w : List (Fin 2)`
 under the slow triangle map, with empty-word base `distinctPartSizesGe n 2`. -/
-def wordCylinder : List (Fin 2) → ∀ n : ℕ, Finset n.Partition
+@[expose] def wordCylinder : List (Fin 2) → ∀ n : ℕ, Finset n.Partition
   | [], n => distinctPartSizesGe n 2
   | b :: rest, n =>
       (if b = 0 then triangle0 n else triangle1 n).filter fun p ↦
@@ -612,7 +612,7 @@ theorem card_triangle1Image_wordCylinder (w : List (Fin 2)) (n : ℕ) :
 
 /-- Length-two cylinder $\triangle_{00}(n)$ of partitions `p ∈ triangle0 n` whose image under
 `triangleMap` lies in `triangle0 n`. -/
-def triangle00 (n : ℕ) : Finset n.Partition :=
+@[expose] def triangle00 (n : ℕ) : Finset n.Partition :=
   (triangle0 n).filter fun p ↦
     if hp : 2 ≤ p.numDistinctParts then triangleMap p hp ∈ triangle0 n else False
 
@@ -634,7 +634,7 @@ theorem mem_triangle00 {n : ℕ} {p : n.Partition} :
 
 /-- Length-two cylinder $\triangle_{01}(n)$ of partitions `p ∈ triangle0 n` whose image under
 `triangleMap` lies in `triangle1 n`. -/
-def triangle01 (n : ℕ) : Finset n.Partition :=
+@[expose] def triangle01 (n : ℕ) : Finset n.Partition :=
   (triangle0 n).filter fun p ↦
     if hp : 2 ≤ p.numDistinctParts then triangleMap p hp ∈ triangle1 n else False
 
@@ -656,7 +656,7 @@ theorem mem_triangle01 {n : ℕ} {p : n.Partition} :
 
 /-- Length-two cylinder $\triangle_{10}(n)$ of partitions `p ∈ triangle1 n` whose image under
 `triangleMap` lies in `triangle0 n`. -/
-def triangle10 (n : ℕ) : Finset n.Partition :=
+@[expose] def triangle10 (n : ℕ) : Finset n.Partition :=
   (triangle1 n).filter fun p ↦
     if hp : 2 ≤ p.numDistinctParts then triangleMap p hp ∈ triangle0 n else False
 
@@ -678,7 +678,7 @@ theorem mem_triangle10 {n : ℕ} {p : n.Partition} :
 
 /-- Length-two cylinder $\triangle_{11}(n)$ of partitions `p ∈ triangle1 n` whose image under
 `triangleMap` lies in `triangle1 n`. -/
-def triangle11 (n : ℕ) : Finset n.Partition :=
+@[expose] def triangle11 (n : ℕ) : Finset n.Partition :=
   (triangle1 n).filter fun p ↦
     if hp : 2 ≤ p.numDistinctParts then triangleMap p hp ∈ triangle1 n else False
 

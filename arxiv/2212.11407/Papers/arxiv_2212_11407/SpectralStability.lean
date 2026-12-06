@@ -559,7 +559,7 @@ section JointIntendedDomainNonVacuity
 
 /-- **Joint Non-Vacuity Witness on the Section 4 Sine-Wave Benchmark**: on the periodic traveling
 wave `q(x, t) = Real.sin (2 * Real.pi * (x - t))` (`a = 1`, `dx = 1 / 10`, `cfl = 1 / 2`,
-`dt = 1 / 40`, `omega = 1`, `alpha = 1 / 4`), the PDE conservation law, exact $P = 1$ equivalence,
+`dt = 1 / 80`, `omega = 1`, `alpha = 1 / 4`), the PDE conservation law, exact $P = 1$ equivalence,
 Modified Equation bound, and all-mode Von Neumann stability hold simultaneously. -/
 theorem slBenchmark_sineWave_joint_consistency_and_stability :
     let u₀ : ℝ → ℝ := fun z ↦ Real.sin (2 * Real.pi * z)

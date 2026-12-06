@@ -14,7 +14,7 @@ Lean 4 (`v4.36.0`) formalization of Filipe Chagas Ferraz, *Quantum Algorithm bas
 
 ## Overview
 
-The paper presents a QFT-based quantum register-by-constant addition algorithm that maps an $N$-qubit big-endian register $|a\rangle$ to $|a + c \pmod{2^N}\rangle$ for any integer constant $c \in \mathbb{Z}$ using $U_+(c) = U_{\mathrm{QFT}}^\dagger \, U_{\phi(+)}(c) \, U_{\mathrm{QFT}}$, where $U_{\phi(+)}(c)$ consists of $N$ single-qubit phase gates $R_z(c\pi / 2^{N-t})$ between QFT and IQFT instead of the $N(N+1)/2$ two-qubit controlled-$R_l$ gates and second operand register required by Draper's register-by-register adder.
+The paper presents a QFT-based quantum register-by-constant addition algorithm that maps an $N$-qubit big-endian register $|a\rangle$ to $|a + c \pmod{2^N}\rangle$ for any integer constant $c \in \mathbb{Z}$ using $U_+(c) = U_{\mathrm{QFT}}^\dagger \, U_{\phi(+)}(c) \, U_{\mathrm{QFT}}$, where $U_{\phi(+)}(c)$ consists of $N$ single-qubit phase gates $R_z(c\pi / 2^{N-t})$ between QFT and IQFT instead of the $N(N+1)/2$ two-qubit controlled-$R_l$ gates and second operand register required by Draper's register-by-register adder, and also presents the alternative representation of Draper's register-by-register adder using $N$ controlled-$U_{\phi(+)}(2^{j-1})$ gates applied in the Fourier basis (controlled by $a_j$ for $j = 1, \dots, N$).
 
 All declarations live inside `namespace Papers.arxiv_2207_05309` and build directly on canonical `Mathlib` and `CslibFrontier` carriers:
 
@@ -27,10 +27,9 @@ All declarations live inside `namespace Papers.arxiv_2207_05309` and build direc
 
 ## Modules
 
-- [`Papers/arxiv_2207_05309.lean`](Papers/arxiv_2207_05309/): top-level umbrella importing all sub-modules.
 - [`Papers/arxiv_2207_05309/Defs.lean`](Papers/arxiv_2207_05309/Defs.lean): `qftOmega` ($\omega = e^{2\pi i / 2^N}$) and $2^N$-periodicity, single-qubit gates `rzMatrix`/`rzGate` ($R_z(\theta)$) and `rGate` ($R_l$), big-endian register equivalences `boolProdFinEquiv`/`bigEndianEquiv`/`bigEndianZModEquiv`/`bigEndianAdd`, QFT operators `qftRegister`/`qftQubits`, and Fourier states `fourierState` ($|\phi(x)\rangle$).
 - [`Papers/arxiv_2207_05309/KroneckerEquiv.lean`](Papers/arxiv_2207_05309/KroneckerEquiv.lean): inductive Kronecker product `kroneckerFin`/`kroneckerRz`, diagonal matrix `fourierAddDiag`, Algorithm 1's $N$-gate circuit `fourierAdderCircuit`, and the Section 4.2 inductive proof of their exact equivalence.
-- [`Papers/arxiv_2207_05309/AdderCorrectness.lean`](Papers/arxiv_2207_05309/AdderCorrectness.lean): register-by-constant adder correctness on `ZMod (2 ^ N)` and `Qubits N` (basis states, superpositions, measurements, and group laws), Draper's register-by-register adder and its $N(N+1)/2$ controlled-$R_l$ circuit, gate-count and $O(N^2)$ complexity bounds, and concrete non-degenerate witnesses.
+- [`Papers/arxiv_2207_05309/AdderCorrectness.lean`](Papers/arxiv_2207_05309/AdderCorrectness.lean): register-by-constant adder correctness on `ZMod (2 ^ N)` and `Qubits N` (basis states, superpositions, measurements, and group laws), Draper's register-by-register adder and its $N(N+1)/2$ controlled-$R_l$ circuit, the Section 5 alternative representation via $N$ controlled-$U_{\phi(+)}(2^{j-1})$ gates in the Fourier basis, gate-count and $O(N^2)$ complexity bounds, and concrete non-degenerate witnesses.
 
 ## Paper Correspondence (`main.tex`)
 
@@ -48,7 +47,13 @@ All declarations live inside `namespace Papers.arxiv_2207_05309` and build direc
 | Sec. 4, Eqs. (12)–(14) (`eq:iqftop2`, `eq:uphiplus2`, L269–312): diagonal $U_{\phi(+)}(c)$ & non-overflowing addition | `fourierAddDiag`, `fourierAddDiag_apply`, `unitaryEquiv_fourierAddDiag_fourierState`, `unitaryEquiv_regByConstAdderZMod_ket_of_lt` |
 | Sec. 4.1, Eq. (15) (`eq:iqftopmod`) & Eq. (16) (L314–336): periodicity & modular addition | `qftOmega_zpow_add_mul_two_pow`, `qftOmega_zpow_emod`, `fourierState_emod`, `unitaryEquiv_qftRegister_inv_fourierState`, `unitaryEquiv_regByConstAdderZMod_ket`, `unitaryEquiv_regByConstAdderZMod_ket_nat`, `unitaryEquiv_regByConstAdder_ket` |
 | Sec. 4.2, `eq:prop`, `eq:step1`–`eq:step3` (L338–520): equivalence of Eqs. (5) and (13) | `rzMatrix_phase_eq_qftOmega`, `kroneckerRz_one`, `kroneckerRz_two`, `kroneckerRz_succ_step`, `kroneckerRz_eq_diagonal`, `kroneckerRz_int_eq_fourierAddDiag`, `fourierAdderCircuit_matrix_eq_kroneckerRz`, `fourierAdderCircuit_matrix_eq_fourierAddDiag` |
-| Non-degenerate witnesses | `witness_regByConstAdder_wraparound`, `witness_regByConstAdder_negative`, `witness_draperAdder_wraparound` |
+| Sec. 5 (revised arXiv manuscript): Draper's adder via $N$ controlled-$U_{\phi(+)}(2^{j-1})$ gates in the Fourier basis | `controlledGate`, `fourierAddGate`, `placedControlledUPhi`, `draperControlledUPhiCircuit`, `draperControlledUPhiCircuit_length`, `draperControlledUPhiCircuit_arity`, `draperControlledUPhiCircuit_matrix_eq_draperControlledPhaseCircuit`, `draperAdderViaUPhi`, `draperAdderViaUPhi_eq_draperAdder`, `unitaryEquiv_draperAdderViaUPhi_ket`, `unitaryEquiv_draperAdderViaUPhi_tensor_superposition`, `controlledUPhiZMod`, `unitaryEquiv_controlledUPhiZMod_fourierState`, `prod_controlledUPhiZMod_eq_draperPhaseZMod` |
+| Non-degenerate witnesses | `witness_regByConstAdder_wraparound`, `witness_regByConstAdder_negative`, `witness_draperAdder_wraparound`, `witness_draperAdderViaUPhi` |
+
+## Formalization Notes
+
+- In `main.tex` Section 2, Eq. (2) (lines 81–93), the coefficient on $\lvert y_k\rangle$ is written $\beta_j$ rather than $\beta_k$; the formalized tensor-superposition theorems (`unitaryEquiv_draperAdderZMod_tensor_superposition`, `unitaryEquiv_draperAdder_tensor_superposition`, and `unitaryEquiv_draperAdderViaUPhi_tensor_superposition`) use $\beta_k$ for the $k$-th summand of the second register.
+- The Section 5 representation of Draper's adder via $N$ controlled-$U_{\phi(+)}(2^{j-1})$ gates applied in the Fourier basis (controlled by $a_j$ for $j = 1, \dots, N$) is formalized in `Papers/arxiv_2207_05309/AdderCorrectness.lean` (`draperControlledUPhiCircuit`, `draperAdderViaUPhi`, and `controlledUPhiZMod`) and proved equal to `draperAdder`. The locally staged `.source/main.tex` covers Sections 1–4 through line 524, while the later arXiv revision adds Section 5.
 
 ## Verification
 
@@ -56,7 +61,7 @@ Verified with:
 
 ```bash
 lake build
-lake exe module-system Papers.arxiv_2207_05309
-lake exe axioms --module Papers.arxiv_2207_05309
-lake exe runLinter --no-build
+lake exe module-system Papers.arxiv_2207_05309.Defs Papers.arxiv_2207_05309.KroneckerEquiv Papers.arxiv_2207_05309.AdderCorrectness
+lake exe axioms --module Papers.arxiv_2207_05309.AdderCorrectness
+lake exe runLinter --no-build Papers.arxiv_2207_05309.Defs Papers.arxiv_2207_05309.KroneckerEquiv Papers.arxiv_2207_05309.AdderCorrectness
 ```

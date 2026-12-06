@@ -336,21 +336,31 @@ structure KripkeStructure (U : Type u) (AP : Type v) where
   /-- Nonemptiness of `S₀`. -/
   init_nonempty : init.Nonempty
   /-- Transition relation `T ⊆ S × S`. -/
-  rel : U → U → Prop
+  edges : Set (U × U)
   /-- Every transition starts in `S`. -/
-  rel_left : ∀ ⦃s t⦄, rel s t → s ∈ states
+  rel_left : ∀ ⦃s t⦄, (s, t) ∈ edges → s ∈ states
   /-- Every transition ends in `S`. -/
-  rel_right : ∀ ⦃s t⦄, rel s t → t ∈ states
+  rel_right : ∀ ⦃s t⦄, (s, t) ∈ edges → t ∈ states
   /-- Labeling function `L : S → 2^{AP}` (canonical empty set outside `S`). -/
   label : U → Set AP
   /-- Canonical convention that `label` is empty outside `states`. -/
   label_outside : ∀ ⦃s⦄, s ∉ states → label s = ∅
   /-- Totality: every state has at least one outgoing transition. -/
-  total : ∀ ⦃s⦄, s ∈ states → ∃ t ∈ states, rel s t
+  total : ∀ ⦃s⦄, s ∈ states → ∃ t ∈ states, (s, t) ∈ edges
 
 namespace KripkeStructure
 
 variable {U : Type u} {AP : Type v} (M : KripkeStructure U AP)
+
+/-- Binary transition relation predicate `M.rel s t ↔ (s, t) ∈ M.edges`. -/
+@[expose] def rel (s t : U) : Prop := (s, t) ∈ M.edges
+
+@[simp] theorem mem_edges_iff (s t : U) : (s, t) ∈ M.edges ↔ M.rel s t := by rfl
+
+theorem edges_eq_iff {M₁ M₂ : KripkeStructure U AP} :
+    M₁.edges = M₂.edges ↔ M₁.rel = M₂.rel :=
+  ⟨fun h ↦ by funext s t; exact congrArg ((s, t) ∈ ·) h,
+   fun h ↦ by ext ⟨s, t⟩; exact iff_of_eq (congrFun (congrFun h s) t)⟩
 
 /-- Canonical `Cslib.LTS` view of a Kripke structure (unlabelled transitions modelled with
 label type `Unit`). -/

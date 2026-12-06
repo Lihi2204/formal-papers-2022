@@ -14,10 +14,17 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2212_05431.TrigonometricSubsystems
-public import Papers.arxiv_2212_05431.BonamiKiener
+public import Papers.arxiv_2212_05431.OrliczLuxemburg
 
+import Papers.arxiv_2212_05431.TrigonometricSubsystems
+import Papers.arxiv_2212_05431.BonamiKiener
+import Papers.arxiv_2212_05431.TrigonometricLpOne
+
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Complex.Trigonometric
+import Mathlib.Analysis.MeanInequalities
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -25,12 +32,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Hypercontractive `L^p`–`L^2` Bounds for Trigonometric Subsystems
 
-Section 3 (Corollary 3.2, `\eqref{x21}`) of `arXiv:2212.05431`:
+Section 3 (Corollary 3.2, Eq. (3.5)) of `arXiv:2212.05431`:
 - `integral_sq_trig_dyadic_sum`: exact `L^2(0, 1)` norm identity for positive-frequency cosine
   sums with arbitrary phase shifts,
 - `trig_subsystem_lp_ell2_le`: sharp `L^p`–`ℓ^2` hypercontractive bound for all `d : ℕ`,
 - `trig_subsystem_lp_l2_sqrt_two_le`: dimension-free `L^p`–`L^2` bound with factor `√2`,
-- `trig_subsystem_lp_l2_le`: Corollary 3.2 (`\eqref{x21}`) for `2 ≤ d` with exact constant
+- `trig_subsystem_lp_l2_le`: Corollary 3.2 (Eq. (3.5)) for all `1 ≤ d` with exact constant
   `2 ^ (d - 1) * (p - 1) ^ (d / 2)`.
 -/
 
@@ -588,7 +595,7 @@ theorem trig_subsystem_lp_ell2_le {d : ℕ} {p : ℝ} (hp : 2 < p)
       show (2 : ℝ) * (1 / 2 : ℝ) = 1 by norm_num, Real.rpow_one])
 
 /-- **Sharp dimension-free `L^p`–`L^2` bound for trigonometric subsystems (all `d : ℕ`)**:
-for any `d : ℕ` (including `d = 1`), `p > 2`, finite set `S` with
+for any `d : ℕ`, `p > 2`, finite set `S` with
 `∀ n ∈ S, 1 ≤ n ∧ dyadicWeight n ≤ d`, and arbitrary shifts `x_shift`,
 `‖T‖_p ≤ √2 * (p - 1) ^ (d / 2) * ‖T‖_2`. -/
 theorem trig_subsystem_lp_l2_sqrt_two_le {d : ℕ} {p : ℝ} (hp : 2 < p)
@@ -605,25 +612,28 @@ theorem trig_subsystem_lp_l2_sqrt_two_le {d : ℕ} {p : ℝ} (hp : 2 < p)
       ← mul_assoc, ← Real.mul_rpow (by norm_num) (by norm_num)]; norm_num
   exact (trig_subsystem_lp_ell2_le hp S hS b x_shift).trans_eq (by rw [hl2]; ring)
 
-/-- **Corollary 3.2 (`\eqref{x21}`) with exact `2 ^ (d - 1) * (p - 1) ^ (d / 2)` constant**:
-for `2 ≤ d` (matching the Bonami–Kiener `\eqref{d2}` regime), `p > 2`, finite set `S` with
-`∀ n ∈ S, 1 ≤ n ∧ dyadicWeight n = d`, and arbitrary shifts `x_shift : ℕ → ℝ`,
-`‖T‖_p ≤ 2 ^ (d - 1) * (p - 1) ^ (d / 2) * ‖T‖_2`. -/
-theorem trig_subsystem_lp_l2_le {d : ℕ} (hd : 2 ≤ d) {p : ℝ} (hp : 2 < p)
+/-- **Corollary 3.2 (Eq. (3.5)) with exact `2 ^ (d - 1) * (p - 1) ^ (d / 2)` constant**:
+for all `1 ≤ d`, `p > 2`, finite set `S` with `∀ n ∈ S, 1 ≤ n ∧ dyadicWeight n = d`, and
+arbitrary shifts `x_shift : ℕ → ℝ`, `‖T‖_p ≤ 2 ^ (d - 1) * (p - 1) ^ (d / 2) * ‖T‖_2`. -/
+theorem trig_subsystem_lp_l2_le {d : ℕ} (hd : 1 ≤ d) {p : ℝ} (hp : 2 < p)
     (S : Finset ℕ) (hS : ∀ n ∈ S, 1 ≤ n ∧ dyadicWeight n = d) (b x_shift : ℕ → ℝ) :
     (∫ x in Ioo (0 : ℝ) 1,
       |∑ n ∈ S, b n * Real.cos (2 * Real.pi * (n : ℝ) * (x + x_shift n))| ^ p) ^ (1 / p) ≤
       (2 : ℝ) ^ (d - 1) * (p - 1) ^ ((d : ℝ) / 2) * (∫ x in Ioo (0 : ℝ) 1,
           (∑ n ∈ S, b n * Real.cos (2 * Real.pi * (n : ℝ) * (x + x_shift n))) ^ 2) ^
             (1 / 2 : ℝ) := by
-  have hsqrt : Real.sqrt 2 ≤ (2 : ℝ) ^ (d - 1) := by
-    have h1 : Real.sqrt 2 ≤ (2 : ℝ) ^ (1 : ℕ) := by
-      rw [pow_one, Real.sqrt_le_iff]; norm_num
-    exact h1.trans (pow_le_pow_right₀ (by norm_num) (by omega))
-  exact (trig_subsystem_lp_l2_sqrt_two_le hp S (fun n hn ↦ ⟨(hS n hn).1, (hS n hn).2.le⟩)
-    b x_shift).trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right hsqrt (Real.rpow_nonneg (by linarith) _))
-      (Real.rpow_nonneg (setIntegral_nonneg measurableSet_Ioo fun _ _ ↦ sq_nonneg _) _))
+  rcases eq_or_lt_of_le hd with rfl | hd2
+  · simp only [Nat.sub_self, pow_zero, one_mul, Nat.cast_one]
+    exact trig_d1_lp_l2_le hp S hS b x_shift
+      (integral_sq_trig_dyadic_sum S (fun n hn ↦ (hS n hn).1) b x_shift)
+  · have hsqrt : Real.sqrt 2 ≤ (2 : ℝ) ^ (d - 1) := by
+      have h1 : Real.sqrt 2 ≤ (2 : ℝ) ^ (1 : ℕ) := by
+        rw [pow_one, Real.sqrt_le_iff]; norm_num
+      exact h1.trans (pow_le_pow_right₀ (by norm_num) (by omega))
+    exact (trig_subsystem_lp_l2_sqrt_two_le hp S (fun n hn ↦ ⟨(hS n hn).1, (hS n hn).2.le⟩)
+      b x_shift).trans (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right hsqrt (Real.rpow_nonneg (by linarith) _))
+        (Real.rpow_nonneg (setIntegral_nonneg measurableSet_Ioo fun _ _ ↦ sq_nonneg _) _))
 
 end Corollary32
 

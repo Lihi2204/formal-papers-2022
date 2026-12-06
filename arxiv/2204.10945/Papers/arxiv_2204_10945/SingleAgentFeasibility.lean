@@ -45,11 +45,14 @@ Experiments* (`arXiv:2204.10945v1`).
   of the minimum-norm QP solution for $n = 1$ sheep and $m = 1$ dog.
 * `Papers.arxiv_2204_10945.singleAgentFeasibility_nonvacuity`: unconditional non-degenerate
   joint-hypothesis witness for Assumption 2 and Theorem 1.
+* `Papers.arxiv_2204_10945.paper_theorem1_degeneracy_counterexamples`: explicit counterexamples
+  showing that `herdingFeasibleSet` can be empty if any of `k_D ≠ 0`, `x_S ≠ x_D`, or
+  `x_S ≠ x_p` is dropped from Theorem 1.
 
 ## Source correspondence
 
 * `root.tex`, Theorem 1, Assumption 2,
-  and equations `\eqref{eq:dyn11}`–`\eqref{theorem_caseA}` (`root.tex:273-322`).
+  and Eqs. (18)–(22) (`root.tex:273-322`).
 
 ## Formalization Notes
 
@@ -65,9 +68,15 @@ Experiments* (`arXiv:2204.10945v1`).
    `singleSheepJacobian_frobenius_le_lambdaM` formalize the exact $M_3^3$ bound, and
    `paper_eq_lambdaM_exponent_typo_counterexample` witnesses that the $M_3^2$ formula fails for
    $M_3 < 1$.
+3. Theorem 1 (`root.tex:273-276`) implicitly assumes non-degeneracy: $k_D \neq 0$,
+   $\boldsymbol{x}_S \neq \boldsymbol{x}_D$, and $\boldsymbol{x}_S \neq \boldsymbol{x}_p$
+   (the last is discharged automatically from $\boldsymbol{x}_S \in \mathcal{P}^c$ and
+   $R_p \ge 0$ in `theorem_singleDog_singleSheep_qp_existsUnique_of_mem_compl`).
+   `paper_theorem1_degeneracy_counterexamples` witnesses that omitting any one of these conditions
+   renders the QP infeasible.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10945
 
@@ -239,11 +248,11 @@ noncomputable def singleAgentLambdaM (kG kD M₃ : ℝ) : ℝ :=
 
 theorem singleAgentLambdaM_def (kG kD M₃ : ℝ) :
     singleAgentLambdaM kG kD M₃ =
-      Real.sqrt (2 * kG ^ 2 + 5 * kD ^ 2 / M₃ ^ 6 + 2 * |kG| * |kD| / M₃ ^ 3) := rfl
+      Real.sqrt (2 * kG ^ 2 + 5 * kD ^ 2 / M₃ ^ 6 + 2 * |kG| * |kD| / M₃ ^ 3) := by rfl
 
 theorem singleAgentLambdaM_nonneg (kG kD M₃ : ℝ) :
-    0 ≤ singleAgentLambdaM kG kD M₃ :=
-  Real.sqrt_nonneg _
+    0 ≤ singleAgentLambdaM kG kD M₃ := by
+  exact Real.sqrt_nonneg _
 
 /-- Under $\|\boldsymbol{x}_S - \boldsymbol{x}_D\| \ge M_3 > 0$, the Frobenius norm of
 $\mathbb{J}_{11}^S$ is bounded above by `singleAgentLambdaM kG kD M₃`. -/
@@ -313,7 +322,7 @@ theorem singleSheepField_norm_le (kG kD : ℝ) {M₁ M₃ : ℝ} (hM₃ : 0 < M�
       (pow_le_pow_left₀ hM₃.le hD 2)
   exact (norm_add_le _ _).trans (add_le_add h1 h2)
 
-/-- Worst-case finite lower bound on $b^H$ (`\eqref{theorem_caseA}` proof, `root.tex:319`) under
+/-- Worst-case finite lower bound on $b^H$ (proof of Theorem 1, Eq. (22), `root.tex:319`) under
 Assumption 2 ($\|\boldsymbol{x}_S - \boldsymbol{x}_G\| \le M_1$,
 $\|\boldsymbol{x}_S - \boldsymbol{x}_p\| \le M_2$,
 $\|\boldsymbol{x}_S - \boldsymbol{x}_D\| \ge M_3 > 0$), $\beta \ge 0$, and
@@ -368,7 +377,7 @@ theorem singleHerdingRHS_lower_bound (kS kG kD rS : ℝ) {M₁ M₂ M₃ : ℝ}
     mul_nonneg hβ (div_nonneg hzone (by norm_num))
   linarith
 
-/-- **Theorem 1 (, feasibility)**: in the one-dog, one-sheep case
+/-- **Theorem 1 (`root.tex:273-276`, feasibility)**: in the one-dog, one-sheep case
 ($n = 1, m = 1$), whenever $k_D \neq 0$, the dog and sheep are distinct
 ($\boldsymbol{x}_S \neq \boldsymbol{x}_D$), and the sheep is not at the protected-zone center
 ($\boldsymbol{x}_S \neq \boldsymbol{x}_p$), the affine herding constraint set
@@ -387,14 +396,15 @@ theorem theorem_singleDog_singleSheep_qp_feasible (kS kG kD rS : ℝ) (hkD : kD 
   rw [herdingConstraintLHS_def, Fin.sum_univ_one]
   change ⟪xP - xS 0, (jacobianDog kD (xS 0) (xD 0)).toEuclideanLin ((bH / aHw) • w)⟫ ≤ bH
   rw [map_smul, inner_smul_right]
-  have hjac : jacobianDog kD (xS 0) (xD 0) = singleJacobianDog kD (xS 0) (xD 0) := rfl
+  have hjac : jacobianDog kD (xS 0) (xD 0) = singleJacobianDog kD (xS 0) (xD 0) :=
+    (singleJacobianDog_def kD (xS 0) (xD 0)).symm
   rw [hjac]
   have heq : (bH / aHw) * aHw = bH := div_mul_cancel₀ bH hw
   exact le_of_eq heq
 
-/-- **Theorem 1 (, unique optimal controller)**: in the one-dog, one-sheep
+/-- **Theorem 1 (`root.tex:273-276`, unique optimal controller)**: in the one-dog, one-sheep
 case ($n = 1, m = 1$), whenever $k_D \neq 0$, $\boldsymbol{x}_S \neq \boldsymbol{x}_D$, and
-$\boldsymbol{x}_S \neq \boldsymbol{x}_p$, the minimum-norm herding QP (`\eqref{dog_control}`)
+$\boldsymbol{x}_S \neq \boldsymbol{x}_p$, the minimum-norm herding QP (Eq. (17), `root.tex:266-270`)
 admits a unique optimal velocity controller $\boldsymbol{u}_D^*$. -/
 theorem theorem_singleDog_singleSheep_qp_existsUnique (kS kG kD rS : ℝ) (hkD : kD ≠ 0)
     (xG xP : Vec2) (rP α β : ℝ) (xS : Fin 1 → Vec2) (xD : Fin 1 → Vec2)
@@ -405,10 +415,10 @@ theorem theorem_singleDog_singleSheep_qp_existsUnique (kS kG kD rS : ℝ) (hkD :
   existsUnique_minNorm_herdingControl kS kG kD rS xG xP rP α β xS xD
     (theorem_singleDog_singleSheep_qp_feasible kS kG kD rS hkD xG xP rP α β xS xD hSD hSP)
 
-/-- **Theorem 1 (, standing protected-zone exterior form)**: in the
+/-- **Theorem 1 (`root.tex:273-276`, standing protected-zone exterior form)**: in the
 one-dog, one-sheep case ($n = 1, m = 1$), whenever $R_p \ge 0$, $k_D \neq 0$, the sheep starts
 outside the protected zone ($\boldsymbol{x}_S \in \mathcal{P}^c$), and
-$\boldsymbol{x}_S \neq \boldsymbol{x}_D$, the minimum-norm herding QP (`\eqref{dog_control}`)
+$\boldsymbol{x}_S \neq \boldsymbol{x}_D$, the minimum-norm herding QP (Eq. (17), `root.tex:266-270`)
 admits a unique optimal velocity controller $\boldsymbol{u}_D^*$. -/
 theorem theorem_singleDog_singleSheep_qp_existsUnique_of_mem_compl (kS kG kD rS : ℝ)
     (hkD : kD ≠ 0) (xG xP : Vec2) (rP α β : ℝ) (hrP : 0 ≤ rP)
@@ -548,5 +558,122 @@ theorem paper_eq_lambdaM_exponent_typo_counterexample :
   refine lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) ?_
   rw [Real.sq_sqrt (by positivity), hsq]
   norm_num
+
+/-- Counterexamples demonstrating that each of the three implicit non-degeneracy hypotheses in
+Theorem 1 (`root.tex:273-276`)—$k_D \neq 0$, $\boldsymbol{x}_S \neq \boldsymbol{x}_D$, and
+$\boldsymbol{x}_S \neq \boldsymbol{x}_p$—is necessary: dropping any single one allows
+`herdingFeasibleSet` to be empty. -/
+theorem paper_theorem1_degeneracy_counterexamples :
+    (let xS : Fin 1 → Vec2 := ![WithLp.toLp 2 ![2, 0]]
+     let xD : Fin 1 → Vec2 := ![WithLp.toLp 2 ![1, 0]]
+     xS 0 ∈ protectedZoneCompl 0 1 ∧ xS 0 ≠ xD 0 ∧
+       herdingFeasibleSet 1 1 0 1 0 0 1 10 1 xS xD = ∅) ∧
+    (let xS : Fin 1 → Vec2 := ![WithLp.toLp 2 ![2, 0]]
+     xS 0 ∈ protectedZoneCompl 0 1 ∧
+       herdingFeasibleSet 1 1 1 1 0 0 1 10 1 xS xS = ∅) ∧
+    (let xS : Fin 1 → Vec2 := ![0]
+     let xD : Fin 1 → Vec2 := ![WithLp.toLp 2 ![1, 0]]
+     xS 0 ≠ xD 0 ∧
+       herdingFeasibleSet 1 1 1 1 0 0 2 0 1 xS xD = ∅) := by
+  have hnorm_two : ‖(WithLp.toLp 2 ![2, (0 : ℝ)] : Vec2)‖ = 2 := by
+    rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      Real.norm_eq_abs, sq_abs]
+    rw [show (2 : ℝ) ^ 2 + 0 ^ 2 = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have h2_mem : WithLp.toLp 2 ![2, (0 : ℝ)] ∈ protectedZoneCompl 0 1 := by
+    rw [mem_protectedZoneCompl_iff, sub_zero, hnorm_two]
+    norm_num
+  have h2_ne_1 : WithLp.toLp 2 ![2, (0 : ℝ)] ≠ WithLp.toLp 2 ![1, 0] := by
+    intro h
+    have h0 := congr_fun (congr_arg WithLp.ofLp h) 0
+    norm_num at h0
+  have h0_ne_1 : (0 : Vec2) ≠ WithLp.toLp 2 ![1, 0] := by
+    intro h
+    have h0 := congr_fun (congr_arg WithLp.ofLp h) 0
+    norm_num at h0
+  have hsf_2 : singleSheepField 1 1 0 (WithLp.toLp 2 ![2, 0]) (WithLp.toLp 2 ![2, 0]) =
+      WithLp.toLp 2 ![-2, 0] := by
+    simp only [singleSheepField_def, repulsionForce_self, add_zero, zero_sub, one_smul]
+    ext j; fin_cases j <;> simp
+  have hsf_2_k0 : sheepField 1 1 0 1 0 0 ![WithLp.toLp 2 ![2, 0]] ![WithLp.toLp 2 ![1, 0]] =
+      WithLp.toLp 2 ![-2, 0] := by
+    simp only [sheepField_def, Fin.sum_univ_one, Matrix.cons_val_fin_one, cohesionForce_self,
+      zero_add, repulsionForce_def, zero_div, zero_smul, add_zero, zero_sub, one_smul]
+    ext j; fin_cases j <;> simp
+  have htoEuc_neg_one : ∀ w : Vec2,
+      ((-1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).toEuclideanLin w = -w := by
+    intro w
+    ext j
+    change (∑ b : Fin 2, ((-1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) j b * w.ofLp b) = -w.ofLp j
+    simp only [Fin.sum_univ_two, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply]
+    fin_cases j <;> simp
+  have htoEuc_zero : ∀ w : Vec2,
+      (0 : Matrix (Fin 2) (Fin 2) ℝ).toEuclideanLin w = 0 := by
+    intro w; simp
+  have hjs_2 :
+      (singleJacobianSheep 1 1 (WithLp.toLp 2 ![2, 0]) (WithLp.toLp 2 ![2, 0])).toEuclideanLin
+        (WithLp.toLp 2 ![-2, 0]) = WithLp.toLp 2 ![2, 0] := by
+    have hinv0 : invCubeJacobianMatrix (0 : Vec2) = 0 := by
+      ext a b; simp [invCubeJacobianMatrix_apply]
+    rw [singleJacobianSheep_def, sub_self, hinv0, smul_zero, add_zero, htoEuc_neg_one]
+    ext j; fin_cases j <;> simp
+  have hjs_2_k0 :
+      (jacobianSheep 1 1 0 1 0 0 ![WithLp.toLp 2 ![2, 0]] ![WithLp.toLp 2 ![1, 0]]).toEuclideanLin
+        (WithLp.toLp 2 ![-2, 0]) = WithLp.toLp 2 ![2, 0] := by
+    rw [jacobianSheep_one_one, singleJacobianSheep_def, zero_smul, add_zero, htoEuc_neg_one]
+    ext j; fin_cases j <;> simp
+  have hinner_22 :
+      ⟪WithLp.toLp 2 ![2, (0 : ℝ)], WithLp.toLp 2 ![2, 0]⟫ = 4 := by
+    rw [PiLp.inner_apply, Fin.sum_univ_two]; simp; norm_num
+  have hinner_2m2 :
+      ⟪WithLp.toLp 2 ![2, (0 : ℝ)], WithLp.toLp 2 ![-2, 0]⟫ = -4 := by
+    rw [PiLp.inner_apply, Fin.sum_univ_two]; simp; norm_num
+  have hnorm_m2 : ‖(WithLp.toLp 2 ![-2, (0 : ℝ)] : Vec2)‖ = 2 := by
+    rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      Real.norm_eq_abs, sq_abs]
+    rw [show (-2 : ℝ) ^ 2 + 0 ^ 2 = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  refine ⟨⟨h2_mem, h2_ne_1, ?_⟩, ⟨h2_mem, ?_⟩, ⟨h0_ne_1, ?_⟩⟩
+  · ext u
+    simp only [Set.mem_empty_iff_false, iff_false, mem_herdingFeasibleSet_iff, not_forall, not_le]
+    refine ⟨0, ?_⟩
+    rw [herdingConstraintLHS_def, herdingConstraintRHS_def, Fin.sum_univ_one, Fin.sum_univ_one,
+      jacobianDog_def, neg_zero, zero_smul, htoEuc_zero, inner_zero_right,
+      Matrix.cons_val_fin_one, hsf_2_k0, hjs_2_k0, sub_zero, hnorm_m2, hinner_22, hinner_2m2,
+      zoneBarrier_def, sub_zero, hnorm_two]
+    norm_num
+  · ext u
+    simp only [Set.mem_empty_iff_false, iff_false, mem_herdingFeasibleSet_iff, not_forall, not_le]
+    refine ⟨0, ?_⟩
+    have hinv0 : invCubeJacobianMatrix (0 : Vec2) = 0 := by
+      ext a b; simp [invCubeJacobianMatrix_apply]
+    rw [herdingConstraintLHS_def, herdingConstraintRHS_def, Fin.sum_univ_one, Fin.sum_univ_one,
+      jacobianDog_def, sub_self, hinv0, smul_zero, htoEuc_zero, inner_zero_right,
+      sheepField_one_one, jacobianSheep_one_one]
+    simp only [Matrix.cons_val_fin_one, hsf_2, hjs_2, sub_zero, hnorm_m2, hinner_22, hinner_2m2,
+      zoneBarrier_def, hnorm_two]
+    norm_num
+  · ext u
+    simp only [Set.mem_empty_iff_false, iff_false, mem_herdingFeasibleSet_iff, not_forall, not_le]
+    refine ⟨0, ?_⟩
+    have hsf_0 : sheepField 1 1 1 1 0 0 ![0] ![WithLp.toLp 2 ![1, 0]] =
+        WithLp.toLp 2 ![-1, 0] := by
+      have hnorm1 : ‖-(WithLp.toLp 2 ![1, (0 : ℝ)] : Vec2)‖ = 1 := by
+        rw [norm_neg, EuclideanSpace.norm_eq, Fin.sum_univ_two]
+        simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+          Real.norm_eq_abs, sq_abs]
+        norm_num
+      simp only [sheepField_def, Fin.sum_univ_one, Matrix.cons_val_fin_one, cohesionForce_self,
+        zero_add, repulsionForce_def, zero_sub, hnorm1, one_pow, div_one, one_smul, sub_zero]
+      ext j; fin_cases j <;> simp
+    have hnorm_m1 : ‖(WithLp.toLp 2 ![-1, (0 : ℝ)] : Vec2)‖ = 1 := by
+      rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+      simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+        Real.norm_eq_abs, sq_abs]
+      norm_num
+    rw [herdingConstraintLHS_def, herdingConstraintRHS_def, Fin.sum_univ_one, Fin.sum_univ_one]
+    simp only [Matrix.cons_val_fin_one, sub_self, inner_zero_left, hsf_0, hnorm_m1, zero_mul,
+      add_zero, zoneBarrier_def, norm_zero]
+    norm_num
 
 end Papers.arxiv_2204_10945

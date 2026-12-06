@@ -44,7 +44,7 @@ inside `namespace Papers.arxiv_2212_11593` using standard Lean axioms:
 
 * In `main.tex` line 301, the preprint writes
   $z_i = M(\hat a^{(i)} \hat q (\hat p \hat b^{(i)})^{-1})$ with $\hat p$ in place of $\hat q$;
-  since Example 1 has $n = 1$ and `\label{eq12}` is $\hat a^{(i)} \hat q = \hat q \hat b^{(i)}$
+  since Example 1 has $n = 1$ and Eq. (17) is $\hat a^{(i)} \hat q = \hat q \hat b^{(i)}$
   with $\hat q = \hat U(x)$, the residual is
   $z_i = M(\hat a^{(i)} \hat q (\hat q \hat b^{(i)})^{-1})$ (`handEyeResidual`).
 * In `main.tex` line 343, $\hat p_i = \hat U(x^{(i)})$ for $x^{(i)} = M(\hat p_i)$ holds on the
@@ -65,6 +65,7 @@ section GeneralMotionOptimization
 /-- Unconstrained least-squares motion optimization objective
 `(1 / 2) * motionVecNorm σ (z x) ^ 2` for a residual map `z : (Fin n → Motion) → (Fin m → Motion)`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def motionOptObjective (σ : ℝ) {n m : ℕ}
     (z : (Fin n → Motion) → (Fin m → Motion)) (x : Fin n → Motion) : ℝ :=
   (1 / 2 : ℝ) * motionVecNorm σ (z x) ^ 2
@@ -128,6 +129,7 @@ section HandEyeCalibration
 
 /-- Residual vector `i ↦ M(aᵢ * Û(x) * (Û(x) * bᵢ)⁻¹)` for the `AX = XB` hand-eye calibration
 problem with experimental unit dual quaternion pairs `a, b : Fin m → unitary ℍ[ℝ[ε]]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def handEyeResidual {m : ℕ} (a b : Fin m → unitary ℍ[ℝ[ε]]) (x : Motion)
     (i : Fin m) : Motion :=
   motionOp (a i * udqOp x * (udqOp x * b i)⁻¹)
@@ -139,6 +141,7 @@ theorem handEyeResidual_def {m : ℕ} (a b : Fin m → unitary ℍ[ℝ[ε]]) (x 
 
 /-- Six-dimensional unconstrained motion optimization objective
 `(1 / 2) * motionVecNorm σ (handEyeResidual a b x) ^ 2` for `AX = XB` hand-eye calibration. -/
+@[nolint defsWithUnderscore]
 noncomputable def handEyeObjective (σ : ℝ) {m : ℕ} (a b : Fin m → unitary ℍ[ℝ[ε]])
     (x : Motion) : ℝ :=
   (1 / 2 : ℝ) * motionVecNorm σ (handEyeResidual a b x) ^ 2
@@ -240,6 +243,7 @@ section RobotWorldCalibration
 
 /-- Residual vector `i ↦ M(aᵢ * Û(x 0) * (Û(x 1) * bᵢ)⁻¹)` for the `AX = YB` robot-world and
 hand-eye calibration problem with two-component motion vector `x : Fin 2 → Motion`. -/
+@[nolint defsWithUnderscore]
 noncomputable def robotWorldResidual {m : ℕ} (a b : Fin m → unitary ℍ[ℝ[ε]])
     (x : Fin 2 → Motion) (i : Fin m) : Motion :=
   motionOp (a i * udqOp (x 0) * (udqOp (x 1) * b i)⁻¹)
@@ -253,6 +257,7 @@ theorem robotWorldResidual_def {m : ℕ} (a b : Fin m → unitary ℍ[ℝ[ε]])
 /-- Twelve-dimensional unconstrained motion optimization objective
 `motionOptObjective σ (robotWorldResidual a b) x` for `AX = YB` robot-world and hand-eye
 calibration. -/
+@[nolint defsWithUnderscore]
 noncomputable def robotWorldObjective (σ : ℝ) {m : ℕ} (a b : Fin m → unitary ℍ[ℝ[ε]])
     (x : Fin 2 → Motion) : ℝ :=
   motionOptObjective σ (robotWorldResidual a b) x
@@ -350,6 +355,7 @@ section PoseGraphSLAM
 
 /-- Directed-arc pose residual `M((Û(xᵢ))⁻¹ * Û(xⱼ) * (qᵢⱼ)⁻¹)` for an arc `e : G.arcSet` of a
 pose digraph `G : Digraph (Fin n)` with relative unit dual quaternion measurements `qRel`. -/
+@[nolint defsWithUnderscore]
 noncomputable def slamArcResidual {n : ℕ} {G : Digraph (Fin n)}
     (qRel : G.arcSet → unitary ℍ[ℝ[ε]]) (x : Fin n → Motion) (e : G.arcSet) : Motion :=
   motionOp ((udqOp (x e.1.1))⁻¹ * udqOp (x e.1.2) * (qRel e)⁻¹)
@@ -382,6 +388,7 @@ theorem udqOp_motionOp_poses {n : ℕ} {p : Fin n → unitary ℍ[ℝ[ε]]}
 /-- Unconstrained `6n`-dimensional SLAM motion optimization objective summing
 `(1 / 2) * ∑ᶠ e : G.arcSet, motionNorm σ (slamArcResidual qRel x e) ^ 2` over all directed arcs
 of `G : Digraph (Fin n)` without requiring decidability of `G.Adj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def slamObjective (σ : ℝ) {n : ℕ} (G : Digraph (Fin n))
     (qRel : G.arcSet → unitary ℍ[ℝ[ε]]) (x : Fin n → Motion) : ℝ :=
   (1 / 2 : ℝ) * ∑ᶠ e : G.arcSet, motionNorm σ (slamArcResidual qRel x e) ^ 2
@@ -702,22 +709,26 @@ theorem exists_nondegenerate_robotWorld_witness {σ : ℝ} (hσ : 0 < σ) :
 
 /-- Oriented three-vertex pose digraph on `Fin 3` with directed arcs `(0, 1)`, `(0, 2)`, and
 `(1, 2)`. -/
+@[nolint defsWithUnderscore]
 def slamWitnessDigraph : Digraph (Fin 3) where
   Adj i j := i < j
 
 /-- Three-component ground-truth motion vector combining quarter-turn (`π / 2`) rotations around
 the three coordinate axes with nonzero translations along those axes. -/
+@[nolint defsWithUnderscore]
 noncomputable def slamWitnessMotion : Fin 3 → Motion
   | 0 => ((Real.pi / 2) • WithLp.toLp 2 ![1, 0, 0], WithLp.toLp 2 ![1, 0, 0])
   | 1 => ((Real.pi / 2) • WithLp.toLp 2 ![0, 1, 0], WithLp.toLp 2 ![0, 2, 0])
   | 2 => ((Real.pi / 2) • WithLp.toLp 2 ![0, 0, 1], WithLp.toLp 2 ![0, 0, 3])
 
 /-- Ground-truth unit dual quaternion poses `i ↦ udqOp (slamWitnessMotion i)` on `Fin 3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def slamWitnessPoses (i : Fin 3) : unitary ℍ[ℝ[ε]] :=
   udqOp (slamWitnessMotion i)
 
 /-- Exact relative unit dual quaternion edge measurements `(pᵢ)⁻¹ * pⱼ` across the directed arcs
 of `slamWitnessDigraph`. -/
+@[nolint defsWithUnderscore]
 noncomputable def slamWitnessRel (e : slamWitnessDigraph.arcSet) : unitary ℍ[ℝ[ε]] :=
   (slamWitnessPoses e.1.1)⁻¹ * slamWitnessPoses e.1.2
 

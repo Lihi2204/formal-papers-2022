@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Gholam Reza Rokni Lamouki, Mahmoud Soufbaf,
-   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630,
+   Adapted (AI-generated Lean 4 formalization) from: Mahmoud Soufbaf, Gholam Reza Rokni Lamouki,
+   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630v2,
    https://arxiv.org/abs/2212.07630. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,8 +31,8 @@ import Mathlib.Tactic.FinCases
 /-!
 # Equilibria, Cardano Cubic Reduction, Shifted Expansion, and Linearizations
 
-Equilibria, origin Jacobian `J_0` (`\eqref{eq52}`), Cardano cubic reduction (`\eqref{eq7}`),
-positivity Regions I & II, 4th-order shifted expansion (`\eqref{eq9}`), and Jacobian `J_1(δ)`
+Equilibria, origin Jacobian `J_0` (Eq. (16)), Cardano cubic reduction (Eq. (8)),
+positivity Regions I & II, 4th-order shifted expansion (Eq. (17)), and Jacobian `J_1(δ)`
 for the dimensionless LV-RM model (`RO_LV-RM.tex`, L192–225, L253–310) under standard axioms.
 -/
 
@@ -83,7 +83,7 @@ theorem charpoly_jacobianOrigin (φ : LVRMCoefficients) : (jacobianOrigin φ).ch
   rw [jacobianOrigin_def, Matrix.charpoly_diagonal, Fin.prod_univ_three]
   simp [sub_eq_add_neg, mul_assoc]
 
-/-- Expanded negated characteristic polynomial matching `\eqref{eq52}`. -/
+/-- Expanded negated characteristic polynomial matching Eq. (16). -/
 theorem neg_charpoly_jacobianOrigin_eq (φ : LVRMCoefficients) : -(jacobianOrigin φ).charpoly =
     -Polynomial.X ^ 3 + Polynomial.C (-φ.mu - φ.nu + 1) * Polynomial.X ^ 2 +
       Polynomial.C (φ.mu * (-φ.nu) + φ.mu + φ.nu) * Polynomial.X +
@@ -96,7 +96,7 @@ theorem isRoot_charpoly_jacobianOrigin_iff (φ : LVRMCoefficients) (r : ℝ) :
   rw [Polynomial.IsRoot, charpoly_jacobianOrigin]
   simp [sub_eq_zero, add_eq_zero_iff_eq_neg, or_assoc]
 
-/-! ### 2. Positive Equilibrium Cubic Reduction and Cardano Formula (`\eqref{eq7}`) -/
+/-! ### 2. Positive Equilibrium Cubic Reduction and Cardano Formula (Eq. (8)) -/
 
 /-- Auxiliary combination `υ(φ) = a α β`. -/
 @[expose] def equilUpsilon (φ : LVRMCoefficients) : ℝ := φ.a * φ.alpha * φ.beta
@@ -140,7 +140,7 @@ lemma equilCubicC0_def :
 @[simp, grind =] lemma equilCubicC0_apply (φ) :
     equilCubicC0 φ = φ.alpha * φ.beta + φ.alpha * φ.nu + φ.beta * φ.mu := rfl
 
-/-- Denominator `-a β μ + b β μ + β c + α d` of `Y^*` in `\eqref{eq7}`. -/
+/-- Denominator `-a β μ + b β μ + β c + α d` of `Y^*` in Eq. (8). -/
 @[expose] def denomY (φ : LVRMCoefficients) : ℝ :=
   -φ.a * φ.beta * φ.mu + φ.b * φ.beta * φ.mu + φ.beta * φ.c + φ.alpha * φ.d
 lemma denomY_def : denomY = fun φ ↦
@@ -148,7 +148,7 @@ lemma denomY_def : denomY = fun φ ↦
 @[simp, grind =] lemma denomY_apply (φ) :
     denomY φ = -φ.a * φ.beta * φ.mu + φ.b * φ.beta * φ.mu + φ.beta * φ.c + φ.alpha * φ.d := rfl
 
-/-- Denominator `a α ν - α b ν + β c + α d` of `Z^*` in `\eqref{eq7}`. -/
+/-- Denominator `a α ν - α b ν + β c + α d` of `Z^*` in Eq. (8). -/
 @[expose] def denomZ (φ : LVRMCoefficients) : ℝ :=
   φ.a * φ.alpha * φ.nu - φ.alpha * φ.b * φ.nu + φ.beta * φ.c + φ.alpha * φ.d
 lemma denomZ_def : denomZ = fun φ ↦
@@ -156,7 +156,7 @@ lemma denomZ_def : denomZ = fun φ ↦
 @[simp, grind =] lemma denomZ_apply (φ) :
     denomZ φ = φ.a * φ.alpha * φ.nu - φ.alpha * φ.b * φ.nu + φ.beta * φ.c + φ.alpha * φ.d := rfl
 
-/-- Rational expression `Y^*(X)` from `\eqref{eq7}`. -/
+/-- Rational expression `Y^*(X)` from Eq. (8). -/
 @[expose] def rationalY (φ : LVRMCoefficients) (X : ℝ) : ℝ :=
   (-φ.a * φ.alpha * φ.d * X ^ 2 + φ.a * φ.alpha * φ.d * X + φ.a * φ.mu * φ.nu - φ.b * φ.mu *
     φ.nu - φ.c * φ.nu + φ.alpha * φ.d + φ.d * φ.mu - φ.alpha * φ.d * X) /
@@ -170,7 +170,7 @@ lemma rationalY_def (φ) : rationalY φ = fun X ↦ (-φ.a * φ.alpha * φ.d * X
       φ.nu - φ.c * φ.nu + φ.alpha * φ.d + φ.d * φ.mu - φ.alpha * φ.d * X) /
       (-φ.a * φ.beta * φ.mu + φ.b * φ.beta * φ.mu + φ.beta * φ.c + φ.alpha * φ.d) := rfl
 
-/-- Rational expression `Z^*(X)` from `\eqref{eq7}`. -/
+/-- Rational expression `Z^*(X)` from Eq. (8). -/
 @[expose] def rationalZ (φ : LVRMCoefficients) (X : ℝ) : ℝ :=
   (-φ.a * φ.mu * φ.nu - φ.b * φ.beta * φ.c * X ^ 2 + φ.b * φ.beta * φ.c * X + φ.b * φ.mu *
     φ.nu + φ.beta * φ.c + φ.c * φ.nu - φ.beta * φ.c * X - φ.d * φ.mu) /
@@ -229,7 +229,7 @@ theorem cardanoQ_eq {φ : LVRMCoefficients} (ha : φ.a ≠ 0) :
   rw [cardanoQ_def]; simp only [equilCubicC3_apply, equilCubicC2_apply, equilCubicC1_apply,
     equilCubicC0_apply, equilUpsilon_apply, equilXi_apply]; field_simp [ha]; ring
 
-/-- Real Cardano root formula `X^*(φ)` verbatim from `\eqref{eq7}` via `Real.signedCbrt`. -/
+/-- Real Cardano root formula `X^*(φ)` verbatim from Eq. (8) via `Real.signedCbrt`. -/
 @[expose] def cardanoX (φ : LVRMCoefficients) : ℝ :=
   let u := equilUpsilon φ; let ξ := equilXi φ; let P := cardanoP φ; let Q := cardanoQ φ;
   let w := Real.signedCbrt (Real.sqrt (4 * P ^ 3 + Q ^ 2) + Q);
@@ -242,7 +242,7 @@ lemma cardanoX_def : cardanoX = fun φ ↦
       Real.signedCbrt 2 * P / (3 * φ.b * u * w) := rfl
 
 /-- Algebraic equivalence between equilibria with nonzero coordinates and solutions of the
-Cardano cubic together with `Y^*` and `Z^*` in `\eqref{eq7}`. -/
+Cardano cubic together with `Y^*` and `Z^*` in Eq. (8). -/
 theorem equilibrium_iff_cubic_and_rational {φ : LVRMCoefficients} {x : Fin 3 → ℝ}
     (hα : φ.alpha ≠ 0) (hβ : φ.beta ≠ 0) (hdenY : denomY φ ≠ 0) (hdenZ : denomZ φ ≠ 0)
     (hx : ∀ i, x i ≠ 0) :
@@ -312,7 +312,7 @@ theorem equilibrium_iff_cubic_and_rational {φ : LVRMCoefficients} {x : Fin 3 �
       linear_combination mul_div_cancel₀ (φ.d * x 0 * x 2) hb - x 2 * hY_lin
 
 /-- Algebraic equivalence between strictly positive equilibria of `lvrmField φ` and
-solutions of the Cardano cubic together with `Y^*` and `Z^*` in `\eqref{eq7}`. -/
+solutions of the Cardano cubic together with `Y^*` and `Z^*` in Eq. (8). -/
 theorem isStrictPositiveEquilibrium_iff_cubic_and_rational {φ : LVRMCoefficients}
     {x : Fin 3 → ℝ} (hα : φ.alpha ≠ 0) (hβ : φ.beta ≠ 0)
     (hdenY : denomY φ ≠ 0) (hdenZ : denomZ φ ≠ 0) :
@@ -329,17 +329,17 @@ theorem isStrictPositiveEquilibrium_iff_cubic_and_rational {φ : LVRMCoefficient
     exact ⟨(equilibrium_iff_cubic_and_rational hα hβ hdenY hdenZ fun i ↦ (hpos i).ne').mpr
       ⟨hden, hcub, hY, hZ⟩, hpos⟩
 
-/-- When `4 P^3 + Q^2 ≥ 0` and the radical denominator `√(4 P^3 + Q^2) + Q` is nonzero
-(or `Q = 0`), `cardanoX φ` solves the equilibrium cubic equation. -/
+/-- When `4 P^3 + Q^2 ≥ 0` and the radical denominator `w = ³√(√(4 P^3 + Q^2) + Q)` is nonzero,
+`cardanoX φ` solves the equilibrium cubic equation. -/
 theorem cardanoX_isRoot_of_nonneg {φ : LVRMCoefficients}
     (ha : φ.a ≠ 0) (hb : φ.b ≠ 0) (hα : φ.alpha ≠ 0) (hβ : φ.beta ≠ 0)
     (hΔ : 0 ≤ 4 * cardanoP φ ^ 3 + cardanoQ φ ^ 2)
-    (hw : Real.signedCbrt (Real.sqrt (4 * cardanoP φ ^ 3 + cardanoQ φ ^ 2) + cardanoQ φ) ≠ 0 ∨
-      cardanoQ φ = 0) :
+    (hw : Real.signedCbrt (Real.sqrt (4 * cardanoP φ ^ 3 + cardanoQ φ ^ 2) + cardanoQ φ) ≠ 0) :
     equilCubicC3 φ * cardanoX φ ^ 3 + equilCubicC2 φ * cardanoX φ ^ 2 +
       equilCubicC1 φ * cardanoX φ + equilCubicC0 φ = 0 := by
   set P := cardanoP φ; set Q := cardanoQ φ; set D := Real.sqrt (4 * P ^ 3 + Q ^ 2)
   set w := Real.signedCbrt (D + Q); set c2 : ℝ := Real.signedCbrt 2
+  have hw_ne : w ≠ 0 := hw
   have hc2_cube : c2 ^ 3 = 2 := Real.signedCbrt_pow_three 2
   have hc2_ne : c2 ≠ 0 := fun h ↦ by simp [h] at hc2_cube
   have hw_cube : w ^ 3 = D + Q := Real.signedCbrt_pow_three (D + Q)
@@ -357,27 +357,18 @@ theorem cardanoX_isRoot_of_nonneg {φ : LVRMCoefficients}
       show equilCubicC2 φ = φ.b * equilUpsilon φ - equilXi φ - equilUpsilon φ by
         simp [equilCubicC2_apply, equilUpsilon_apply, equilXi_apply]]
     dsimp only [u, v]
-    by_cases hw_ne : w = 0
-    · simp only [hw_ne, zero_div, mul_zero, div_zero, sub_zero, add_zero]
-      field_simp [hbu_ne]; ring
-    · field_simp [hbu_ne, hc2_ne, hw_ne]; ring
+    field_simp [hbu_ne, hc2_ne, hw_ne]; ring
   have hdep : (u + v) ^ 3 + 3 * P * (u + v) - Q = 0 := by
-    by_cases hw_ne : w = 0
-    · have hQ0 : Q = 0 := hw.resolve_left (not_not.mpr hw_ne)
-      have hD0 : D = 0 := by simpa [hw_ne, hQ0] using hw_cube.symm
-      have hP0 : P = 0 := (pow_eq_zero_iff (n := 3) (by norm_num)).mp
-        (by rw [hD0, hQ0] at hD_sq; linarith)
-      simp [u, v, hw_ne, hP0, hQ0]
-    · have huv : u * v = -P := by dsimp only [u, v]; field_simp [hc2_ne, hw_ne]
-      have hu3 : u ^ 3 = (D + Q) / 2 := by dsimp only [u]; rw [div_pow, hw_cube, hc2_cube]
-      have hv3 : v ^ 3 = -(D - Q) / 2 := by
-        dsimp only [v]; rw [div_pow, show (-(c2 * P)) ^ 3 = -(2 * P ^ 3) by
-          rw [neg_pow, mul_pow, hc2_cube]; ring, hw_cube]
-        field_simp [show D + Q ≠ 0 from fun hDQ ↦ hw_ne (by simp [w, hDQ])]
-        linear_combination hD_sq
-      calc (u + v) ^ 3 + 3 * P * (u + v) - Q
-          = u ^ 3 + v ^ 3 + 3 * (u * v + P) * (u + v) - Q := by ring
-        _ = 0 := by rw [hu3, hv3, huv]; ring
+    have huv : u * v = -P := by dsimp only [u, v]; field_simp [hc2_ne, hw_ne]
+    have hu3 : u ^ 3 = (D + Q) / 2 := by dsimp only [u]; rw [div_pow, hw_cube, hc2_cube]
+    have hv3 : v ^ 3 = -(D - Q) / 2 := by
+      dsimp only [v]; rw [div_pow, show (-(c2 * P)) ^ 3 = -(2 * P ^ 3) by
+        rw [neg_pow, mul_pow, hc2_cube]; ring, hw_cube]
+      field_simp [show D + Q ≠ 0 from fun hDQ ↦ hw_ne (by simp [w, hDQ])]
+      linear_combination hD_sq
+    calc (u + v) ^ 3 + 3 * P * (u + v) - Q
+        = u ^ 3 + v ^ 3 + 3 * (u * v + P) * (u + v) - Q := by ring
+      _ = 0 := by rw [hu3, hv3, huv]; ring
   have hred : (u + v) ^ 3 + 3 * P * (u + v) - Q = -27 * equilCubicC3 φ ^ 2 *
       (equilCubicC3 φ * cardanoX φ ^ 3 + equilCubicC2 φ * cardanoX φ ^ 2 +
         equilCubicC1 φ * cardanoX φ + equilCubicC0 φ) := by
@@ -387,23 +378,147 @@ theorem cardanoX_isRoot_of_nonneg {φ : LVRMCoefficients}
     linear_combination -hred + hdep
   exact (mul_eq_zero.mp hmul).resolve_left (mul_ne_zero (by norm_num) (pow_ne_zero 2 hC3_ne))
 
-/-- Corollary of `cardanoX_isRoot_of_nonneg` requiring only `P ≠ 0 ∨ 0 ≤ Q`. -/
+/-- Corollary of `cardanoX_isRoot_of_nonneg` requiring `P ≠ 0 ∨ 0 < Q` (ensuring `w ≠ 0`). -/
 theorem cardanoX_isRoot_of_ne_zero_or_nonneg {φ : LVRMCoefficients}
     (ha : φ.a ≠ 0) (hb : φ.b ≠ 0) (hα : φ.alpha ≠ 0) (hβ : φ.beta ≠ 0)
-    (hΔ : 0 ≤ 4 * cardanoP φ ^ 3 + cardanoQ φ ^ 2) (hPQ : cardanoP φ ≠ 0 ∨ 0 ≤ cardanoQ φ) :
+    (hΔ : 0 ≤ 4 * cardanoP φ ^ 3 + cardanoQ φ ^ 2) (hPQ : cardanoP φ ≠ 0 ∨ 0 < cardanoQ φ) :
     equilCubicC3 φ * cardanoX φ ^ 3 + equilCubicC2 φ * cardanoX φ ^ 2 +
       equilCubicC1 φ * cardanoX φ + equilCubicC0 φ = 0 := by
   refine cardanoX_isRoot_of_nonneg ha hb hα hβ hΔ ?_
-  rcases hPQ with hP | hQ
-  · left; intro hw0; have hDQ := Real.signedCbrt_eq_zero_iff.mp hw0
+  rcases hPQ with hP | hQpos
+  · intro hw0; have hDQ := Real.signedCbrt_eq_zero_iff.mp hw0
     have h4P3 : 4 * cardanoP φ ^ 3 + cardanoQ φ ^ 2 = (-cardanoQ φ) ^ 2 := by
       rw [show -cardanoQ φ = Real.sqrt (4 * cardanoP φ ^ 3 + cardanoQ φ ^ 2) by linarith,
         Real.sq_sqrt hΔ]
     exact hP ((pow_eq_zero_iff (n := 3) (by norm_num)).mp (by linarith))
-  · rcases eq_or_lt_of_le hQ with hQ0 | hQpos
-    · exact Or.inr hQ0.symm
-    · left; intro hw0; linarith [Real.signedCbrt_eq_zero_iff.mp hw0,
-        Real.sqrt_nonneg (4 * cardanoP φ ^ 3 + cardanoQ φ ^ 2)]
+  · intro hw0; linarith [Real.signedCbrt_eq_zero_iff.mp hw0,
+      Real.sqrt_nonneg (4 * cardanoP φ ^ 3 + cardanoQ φ ^ 2)]
+
+/-- Division-free real Cardano root `X^*_{reg}(φ)` via `PaperLib`'s `Real.cardanoRoot` on the
+depressed cubic `t^3 + 3 P t - Q = 0`, avoiding division by `w` and valid across `P = 0 ∧ Q ≤ 0`. -/
+@[expose] def cardanoRootX (φ : LVRMCoefficients) : ℝ :=
+  let u := equilUpsilon φ; let ξ := equilXi φ;
+  -(-φ.b * u + ξ + u) / (3 * φ.b * u) +
+    Real.cardanoRoot (3 * cardanoP φ) (-cardanoQ φ) / (3 * φ.b * u)
+lemma cardanoRootX_def : cardanoRootX = fun φ ↦
+    let u := equilUpsilon φ; let ξ := equilXi φ;
+    -(-φ.b * u + ξ + u) / (3 * φ.b * u) +
+      Real.cardanoRoot (3 * cardanoP φ) (-cardanoQ φ) / (3 * φ.b * u) := rfl
+
+/-- When `4 P^3 + Q^2 ≥ 0` (including the singular locus `P = 0 ∧ Q ≤ 0`), `cardanoRootX φ` solves
+the equilibrium cubic equation without dividing by `w`. -/
+theorem cardanoRootX_isRoot_of_nonneg {φ : LVRMCoefficients}
+    (ha : φ.a ≠ 0) (hb : φ.b ≠ 0) (hα : φ.alpha ≠ 0) (hβ : φ.beta ≠ 0)
+    (hΔ : 0 ≤ 4 * cardanoP φ ^ 3 + cardanoQ φ ^ 2) :
+    equilCubicC3 φ * cardanoRootX φ ^ 3 + equilCubicC2 φ * cardanoRootX φ ^ 2 +
+      equilCubicC1 φ * cardanoRootX φ + equilCubicC0 φ = 0 := by
+  set P := cardanoP φ; set Q := cardanoQ φ
+  have hC3_ne : equilCubicC3 φ ≠ 0 := by
+    rw [equilCubicC3_apply]; exact mul_ne_zero (neg_ne_zero.mpr hb) (by positivity)
+  have hbu_ne : 3 * φ.b * equilUpsilon φ ≠ 0 := by rw [equilUpsilon_apply]; positivity
+  have hdisc : Real.depressedCubicDiscriminant (3 * P) (-Q) ≤ 0 := by
+    rw [Real.depressedCubicDiscriminant_def]; linarith [hΔ]
+  have hdep : Real.cardanoRoot (3 * P) (-Q) ^ 3 + 3 * P * Real.cardanoRoot (3 * P) (-Q) - Q =
+      0 := by
+    simpa [Real.depressedCubic_def, sub_eq_add_neg] using Real.depressedCubic_cardanoRoot hdisc
+  have ht_eq : -3 * equilCubicC3 φ * cardanoRootX φ - equilCubicC2 φ =
+      Real.cardanoRoot (3 * P) (-Q) := by
+    rw [cardanoRootX_def]
+    rw [show -3 * equilCubicC3 φ = 3 * φ.b * equilUpsilon φ by
+        simp [equilCubicC3_apply, equilUpsilon_apply]; ring,
+      show equilCubicC2 φ = φ.b * equilUpsilon φ - equilXi φ - equilUpsilon φ by
+        simp [equilCubicC2_apply, equilUpsilon_apply, equilXi_apply]]
+    field_simp [hbu_ne]; ring
+  have hred : Real.cardanoRoot (3 * P) (-Q) ^ 3 + 3 * P * Real.cardanoRoot (3 * P) (-Q) - Q =
+      -27 * equilCubicC3 φ ^ 2 * (equilCubicC3 φ * cardanoRootX φ ^ 3 +
+        equilCubicC2 φ * cardanoRootX φ ^ 2 + equilCubicC1 φ * cardanoRootX φ +
+        equilCubicC0 φ) := by
+    rw [← ht_eq]; dsimp only [P, Q]; rw [cardanoP_eq, cardanoQ_eq ha]; ring
+  have hmul : (-27 * equilCubicC3 φ ^ 2) * (equilCubicC3 φ * cardanoRootX φ ^ 3 +
+      equilCubicC2 φ * cardanoRootX φ ^ 2 + equilCubicC1 φ * cardanoRootX φ +
+      equilCubicC0 φ) = 0 := by
+    linear_combination -hred + hdep
+  exact (mul_eq_zero.mp hmul).resolve_left (mul_ne_zero (by norm_num) (pow_ne_zero 2 hC3_ne))
+
+/-- Whenever `w ≠ 0` and `4 P^3 + Q^2 ≥ 0`, `cardanoRootX φ` agrees with `cardanoX φ`. -/
+theorem cardanoRootX_eq_cardanoX {φ : LVRMCoefficients}
+    (ha : φ.a ≠ 0) (hb : φ.b ≠ 0) (hα : φ.alpha ≠ 0) (hβ : φ.beta ≠ 0)
+    (hΔ : 0 ≤ 4 * cardanoP φ ^ 3 + cardanoQ φ ^ 2)
+    (hw : Real.signedCbrt (Real.sqrt (4 * cardanoP φ ^ 3 + cardanoQ φ ^ 2) + cardanoQ φ) ≠ 0) :
+    cardanoRootX φ = cardanoX φ := by
+  set P := cardanoP φ; set Q := cardanoQ φ; set D := Real.sqrt (4 * P ^ 3 + Q ^ 2)
+  set w := Real.signedCbrt (D + Q); set c2 : ℝ := Real.signedCbrt 2
+  have hc2_cube : c2 ^ 3 = 2 := Real.signedCbrt_pow_three 2
+  have hc2_ne : c2 ≠ 0 := fun h ↦ by simp [h] at hc2_cube
+  have hbu_ne : 3 * φ.b * equilUpsilon φ ≠ 0 := by rw [equilUpsilon_apply]; positivity
+  have hDQ_ne : D + Q ≠ 0 := fun hDQ ↦ hw (by simp [w, hDQ])
+  have hD_sq : D ^ 2 = 4 * P ^ 3 + Q ^ 2 := Real.sq_sqrt hΔ
+  have hrad : Real.sqrt (Real.depressedCubicRadicand (3 * P) (-Q)) = D / 2 := by
+    rw [Real.depressedCubicRadicand_def,
+      show (-Q) ^ 2 / 4 + (3 * P) ^ 3 / 27 = (4 * P ^ 3 + Q ^ 2) / 4 by ring,
+      Real.sqrt_div hΔ, show Real.sqrt 4 = 2 by
+        rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+  have h1 : Real.signedCbrt (-(-Q) / 2 + Real.sqrt (Real.depressedCubicRadicand (3 * P) (-Q))) =
+      w / c2 := by
+    rw [hrad, show -(-Q) / 2 + D / 2 = (D + Q) / 2 by ring, Real.signedCbrt_div]
+  have h2 : Real.signedCbrt (-(-Q) / 2 - Real.sqrt (Real.depressedCubicRadicand (3 * P) (-Q))) =
+      -(c2 * P) / w := by
+    have harg : -(-Q) / 2 - Real.sqrt (Real.depressedCubicRadicand (3 * P) (-Q)) =
+        -(2 * P ^ 3) / (D + Q) := by
+      rw [hrad]; field_simp [hDQ_ne]; linear_combination -hD_sq
+    rw [harg, Real.signedCbrt_div, Real.signedCbrt_neg, Real.signedCbrt_mul, Real.signedCbrt_cube]
+  have hroot : Real.cardanoRoot (3 * P) (-Q) = w / c2 - c2 * P / w := by
+    rw [Real.cardanoRoot_def, h1, h2]; ring
+  rw [cardanoRootX_def, cardanoX_def]
+  change -(-φ.b * equilUpsilon φ + equilXi φ + equilUpsilon φ) / (3 * φ.b * equilUpsilon φ) +
+      Real.cardanoRoot (3 * P) (-Q) / (3 * φ.b * equilUpsilon φ) =
+    -(-φ.b * equilUpsilon φ + equilXi φ + equilUpsilon φ) / (3 * φ.b * equilUpsilon φ) +
+      w / (3 * c2 * φ.b * equilUpsilon φ) - c2 * P / (3 * φ.b * equilUpsilon φ * w)
+  rw [hroot]
+  field_simp [hbu_ne, hc2_ne, hw]; ring
+
+/-- At the singular triple-root locus `P = 0 ∧ Q = 0` (where `w = 0`, so Eq. (8)'s `1 / w` term
+becomes `0 / 0`), the equilibrium cubic factors as `C_3 (X - X_0)^3` with triple root
+`X_0 = -(-b υ + ξ + υ) / (3 b υ) = cardanoRootX φ`. -/
+theorem cardanoX_tripleRoot_of_P_Q_eq_zero {φ : LVRMCoefficients}
+    (ha : φ.a ≠ 0) (hb : φ.b ≠ 0) (hα : φ.alpha ≠ 0) (hβ : φ.beta ≠ 0)
+    (hP : cardanoP φ = 0) (hQ : cardanoQ φ = 0) :
+    let X₀ : ℝ := -(-φ.b * equilUpsilon φ + equilXi φ + equilUpsilon φ) /
+      (3 * φ.b * equilUpsilon φ);
+    cardanoRootX φ = X₀ ∧
+      (∀ X : ℝ, equilCubicC3 φ * X ^ 3 + equilCubicC2 φ * X ^ 2 +
+        equilCubicC1 φ * X + equilCubicC0 φ = equilCubicC3 φ * (X - X₀) ^ 3) ∧
+      equilCubicC3 φ * X₀ ^ 3 + equilCubicC2 φ * X₀ ^ 2 +
+        equilCubicC1 φ * X₀ + equilCubicC0 φ = 0 := by
+  intro X₀
+  have hC3_ne : equilCubicC3 φ ≠ 0 := by
+    rw [equilCubicC3_apply]; exact mul_ne_zero (neg_ne_zero.mpr hb) (by positivity)
+  have hbu_ne : 3 * φ.b * equilUpsilon φ ≠ 0 := by rw [equilUpsilon_apply]; positivity
+  have hcr0 : cardanoRootX φ = X₀ := by
+    dsimp only [cardanoRootX]
+    rw [hP, hQ, mul_zero, neg_zero,
+      Real.cardanoRoot_eq_zero_of_q_eq_zero (le_refl 0), zero_div, add_zero]
+  refine ⟨hcr0, fun X ↦ ?_, ?_⟩
+  · have ht : -3 * equilCubicC3 φ * X - equilCubicC2 φ = -3 * equilCubicC3 φ * (X - X₀) := by
+      dsimp only [X₀]
+      rw [show -3 * equilCubicC3 φ = 3 * φ.b * equilUpsilon φ by
+          simp [equilCubicC3_apply, equilUpsilon_apply]; ring,
+        show equilCubicC2 φ = φ.b * equilUpsilon φ - equilXi φ - equilUpsilon φ by
+          simp [equilCubicC2_apply, equilUpsilon_apply, equilXi_apply]]
+      field_simp [hbu_ne]; ring
+    have hred : (-3 * equilCubicC3 φ * X - equilCubicC2 φ) ^ 3 +
+        3 * cardanoP φ * (-3 * equilCubicC3 φ * X - equilCubicC2 φ) - cardanoQ φ =
+        -27 * equilCubicC3 φ ^ 2 * (equilCubicC3 φ * X ^ 3 + equilCubicC2 φ * X ^ 2 +
+          equilCubicC1 φ * X + equilCubicC0 φ) := by
+      rw [cardanoP_eq, cardanoQ_eq ha]; ring
+    rw [hP, hQ, ht] at hred
+    have hmul : (-27 * equilCubicC3 φ ^ 2) * (equilCubicC3 φ * X ^ 3 + equilCubicC2 φ * X ^ 2 +
+        equilCubicC1 φ * X + equilCubicC0 φ) =
+        (-27 * equilCubicC3 φ ^ 2) * (equilCubicC3 φ * (X - X₀) ^ 3) := by
+      linear_combination -hred
+    exact mul_left_cancel₀ (mul_ne_zero (by norm_num) (pow_ne_zero 2 hC3_ne)) hmul
+  · rw [← hcr0]
+    exact cardanoRootX_isRoot_of_nonneg ha hb hα hβ (by rw [hP, hQ]; norm_num)
 
 /-- Complex Cardano root identity without denominator or discriminant sign restrictions:
 for any `s₁, s₂ : ℂ` with `s₁^3 + s₂^3 = Q` and `s₁ * s₂ = -P`, the shifted complex
@@ -593,9 +708,9 @@ theorem rationalZ_nonneg_of_inRegionII {φ : LVRMCoefficients} {X : ℝ}
   have hnum := concave_quad_nonneg_of_root_bound hb1 (mul_pos hbeta hc) hCZ hX_pos hX_ub
   rw [rationalZ_apply, ← denomZ_apply φ]; refine div_nonneg ?_ hden_pos.le; linarith
 
-/-! ### 4. Fourth-Order Shifted Expansion (`\eqref{eq9}`) and Jacobian `J_1(δ)` -/
+/-! ### 4. Fourth-Order Shifted Expansion (Eq. (17)) and Jacobian `J_1(δ)` -/
 
-/-- Coefficients `(b_1..b_{14}, c_1..c_{11}, d_1..d_{11})` of `\eqref{eq9}`. -/
+/-- Coefficients `(b_1..b_{14}, c_1..c_{11}, d_1..d_{11})` of Eq. (17). -/
 @[ext]
 structure ShiftCoefficients where
   /-- Coefficient `b_1` of `x`. -/ b1 : ℝ
@@ -685,7 +800,7 @@ lemma shiftCoefficientsAt_def (φ) : shiftCoefficientsAt φ = fun E ↦
 @[simp, grind =] lemma shiftCoefficientsAt_d6 (φ E) :
     (shiftCoefficientsAt φ E).d6 = -φ.beta * E 2 := rfl
 
-/-- Fourth-order polynomial vector field `(F^1_φ, F^2_φ, F^3_φ)` in `\eqref{eq9}`. -/
+/-- Fourth-order polynomial vector field `(F^1_φ, F^2_φ, F^3_φ)` in Eq. (17). -/
 @[expose] def shiftedPolyField (ψ : ShiftCoefficients) (xyz : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![ψ.b10 * xyz 0 ^ 4 * xyz 1 + ψ.b9 * xyz 0 ^ 3 * xyz 1 + ψ.b8 * xyz 0 ^ 2 * xyz 1 +
       ψ.b7 * xyz 0 * xyz 1 + ψ.b14 * xyz 0 ^ 4 * xyz 2 + ψ.b13 * xyz 0 ^ 3 * xyz 2 +
@@ -836,7 +951,7 @@ lemma lvrmLinearizationAt_def (φ) :
 @[simp, grind =] lemma lvrmLinearizationAt_d6 (φ E) :
     (lvrmLinearizationAt φ E).d6 = -φ.beta * E 2 := rfl
 
-/-- Jacobian matrix `J_1(δ)` from `\eqref{eq9}`. -/
+/-- Jacobian matrix `J_1(δ)` from Eq. (17). -/
 @[expose] def jacobianMatrix (δ : LinearizationEntries) : Matrix (Fin 3) (Fin 3) ℝ :=
   ![![δ.b1, δ.b5, δ.b6], ![δ.c2, δ.c1, δ.c10], ![δ.d2, δ.d6, δ.d1]]
 lemma jacobianMatrix_def : jacobianMatrix = fun δ ↦

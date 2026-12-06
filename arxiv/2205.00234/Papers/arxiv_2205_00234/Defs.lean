@@ -28,10 +28,12 @@ $S_3 \ltimes \mathrm{Sym}(Q)^3$, parastrophes, isotopes, isostrophes, Belousov's
 for autostrophy groups, A-nuclei, $\sigma$-A-nuclei, component sets, and Remark 1.
 
 ## Main declarations
-- `Isostrophism`, `parastrophe`, `isotope`, `isostrophe`, `isostrophe_one`, `isostrophe_mul`:
-  the isostrophism group and its right action on `Quasigroup Q`.
-- `autotopySubgroup`, `autostrophySubgroup`, `autostrophySubgroup_isostrophe`,
-  `autostrophySubgroupEquiv`: autotopy and autostrophy subgroups and Belousov's conjugation theorem.
+- `Isostrophism`, `parastrophe`, `groupoidIsotope`, `isotope`, `isostrophe`, `isostrophe_one`,
+  `isostrophe_mul`: the isostrophism group, general groupoid isotopes, and right action on
+  `Quasigroup Q`.
+- `groupoidAutotopySubgroup`, `autotopySubgroup`, `autotopySubgroup_eq_groupoid`,
+  `autostrophySubgroup`, `autostrophySubgroup_isostrophe`, `autostrophySubgroupEquiv`:
+  groupoid/quasigroup autotopy and autostrophy subgroups and Belousov's conjugation theorem.
 - `sigmaANucleus`, `sigmaANucleusComp`, `aNucleusSubgroup`, `aNucleusCompSubgroup`,
   `mem_sigmaANucleus_inv_iff`, `sigmaANucleus_nonempty_iff_inv`: $\sigma$-A-nuclei, component sets,
   subgroup structure at $\sigma = \varepsilon$, and Remark 1.
@@ -39,23 +41,21 @@ for autostrophy groups, A-nuclei, $\sigma$-A-nuclei, component sets, and Remark 
 ## Source correspondence
 `main.tex` (`arXiv:2205.00234`, Section 2):
 - Parastrophes (lines 87–95): `parastrophe`, `mulRel_parastrophe`.
--  (Definition 2, lines 139–149): `isotope`, `autotopySubgroup`.
-- , ,  (Definition 3, lines 155–201): `Isostrophism`,
-  `permuteTriple`, `isostrophe`, `isostrophe_mul`, `autostrophySubgroup`.
--  (Theorem 1, lines 205–207): `autostrophySubgroup_isostrophe`,
-  `autostrophySubgroupEquiv`.
+- Definition 2 (lines 139–149): `groupoidIsotope`, `groupoidIsotope_bijective_trans`, `isotope`,
+  `isotope_toMul`, `groupoidAutotopySubgroup`, `autotopySubgroup`, `autotopySubgroup_eq_groupoid`.
+- Definition 3 (lines 155–201): `Isostrophism`, `permuteTriple`, `isostrophe`, `isostrophe_mul`,
+  `autostrophySubgroup`.
+- Theorem 1 (lines 205–207): `autostrophySubgroup_isostrophe`, `autostrophySubgroupEquiv`.
 - Definition 6 (lines 228–237): `aNucleusSubgroup`, `aNucleusCompSubgroup`.
--  (Definition 7, lines 270–281): `sigmaANucleus`, `sigmaANucleusComp`,
+- Definition 7 (lines 270–281): `sigmaANucleus`, `sigmaANucleusComp`,
   `sigmaANucleusComp_fixedIdx_of_nonempty`.
--  (Remark 1, lines 284–294): `mem_sigmaANucleus_inv_iff`,
-  `sigmaANucleus_nonempty_iff_inv`.
+- Remark 1 (lines 284–294): `mem_sigmaANucleus_inv_iff`, `sigmaANucleus_nonempty_iff_inv`.
 
 ## Formalization Notes
 - The paper uses left-to-right composition in both $S_3$ and $\mathrm{Sym}(Q)$ across its tables,
   proofs, and Section 4; accordingly we model the consistent right action
   `isostrophe q θ = isotope (parastrophe q θ.perm) θ.triple`. See `README.md#formalization-notes`
-  for details on
-  lines 92–93, 142, 162, 198, 281, and 285.
+  for details on lines 92–93, 142, 162, 198, 281, and 285.
 -/
 
 public section
@@ -124,8 +124,8 @@ instance instGroup : Group (Isostrophism Q) where
     · change (θ.triple (θ.perm.unop (θ.perm⁻¹.unop i)))⁻¹ * θ.triple i = 1
       simp only [perm3_unop_inv_apply, inv_mul_cancel]
 
-@[simp] theorem one_perm : (1 : Isostrophism Q).perm = 1 := (rfl)
-@[simp] theorem one_triple (i : Fin 3) : (1 : Isostrophism Q).triple i = 1 := (rfl)
+@[simp] theorem one_perm : (1 : Isostrophism Q).perm = 1 := rfl
+@[simp] theorem one_triple (i : Fin 3) : (1 : Isostrophism Q).triple i = 1 := rfl
 
 @[simp] theorem mul_perm (θ₁ θ₂ : Isostrophism Q) : (θ₁ * θ₂).perm = θ₁.perm * θ₂.perm := (rfl)
 
@@ -298,10 +298,61 @@ theorem parastrophe_mul (q : Quasigroup Q) (σ τ : Perm3) :
   intro x
   simp only [mulRel_parastrophe, MulOpposite.unop_mul, Equiv.Perm.mul_apply]
 
+/-- The isotopic image $(G, *) R$ of an arbitrary groupoid `(Q, *)` (`[Mul Q]`) under a permutation
+triple $R = (\alpha_1, \alpha_2, \alpha_3)$ in right-action form:
+$\alpha_1(x) \circ \alpha_2(y) = \alpha_3(x * y)$, i.e.
+$u \circ v = \alpha_3(\alpha_1^{-1}(u) * \alpha_2^{-1}(v))$ (Definition 2, lines 139–147). -/
+@[instance_reducible]
+def groupoidIsotope {Q : Type*} [Mul Q] (R : Fin 3 → RPerm Q) : Mul Q where
+  mul u v := (R 2).unop (((R 0).unop.symm u) * ((R 1).unop.symm v))
+
+/-- Explicit multiplication formula for `groupoidIsotope R`. -/
+theorem groupoidIsotope_mul {Q : Type*} [Mul Q] (R : Fin 3 → RPerm Q) (u v : Q) :
+    @Mul.mul Q (groupoidIsotope R) u v =
+      (R 2).unop (((R 0).unop.symm u) * ((R 1).unop.symm v)) := (rfl)
+
+private theorem mul_ext {Q : Type*} {m₁ m₂ : Mul Q}
+    (h : ∀ u v : Q, @Mul.mul Q m₁ u v = @Mul.mul Q m₂ u v) : m₁ = m₂ := by
+  cases m₁; cases m₂; congr; funext u v; exact h u v
+
+/-- Identity law for `groupoidIsotope` on `[Mul Q]`. -/
+@[simp] theorem groupoidIsotope_one {Q : Type*} [m : Mul Q] :
+    groupoidIsotope (1 : Fin 3 → RPerm Q) = m :=
+  mul_ext fun _ _ ↦ rfl
+
+/-- Composition law for `groupoidIsotope` under component-wise left-to-right multiplication. -/
+theorem groupoidIsotope_mul_triple {Q : Type*} [m : Mul Q] (R S : Fin 3 → RPerm Q) :
+    @groupoidIsotope Q (@groupoidIsotope Q m R) S = @groupoidIsotope Q m (R * S) := by
+  apply mul_ext
+  intro u v
+  change (S 2).unop ((R 2).unop
+      (((R 0).unop.symm ((S 0).unop.symm u)) * ((R 1).unop.symm ((S 1).unop.symm v)))) =
+    ((R * S) 2).unop ((((R * S) 0).unop.symm u) * (((R * S) 1).unop.symm v))
+  simp only [Pi.mul_apply, rperm_mul_unop_apply, rperm_unop_symm_apply_mul]
+
+/-- An isotopic image of a groupoid with bijective left and right translations (line 114 and
+line 147) again has bijective left and right translations. -/
+theorem groupoidIsotope_bijective_trans {Q : Type*} [Mul Q] (R : Fin 3 → RPerm Q)
+    (hL : ∀ c : Q, Function.Bijective (fun x : Q ↦ c * x))
+    (hR : ∀ c : Q, Function.Bijective (fun x : Q ↦ x * c)) :
+    (∀ c : Q, Function.Bijective (fun x : Q ↦ @Mul.mul Q (groupoidIsotope R) c x)) ∧
+      (∀ c : Q, Function.Bijective (fun x : Q ↦ @Mul.mul Q (groupoidIsotope R) x c)) := by
+  constructor <;> intro c
+  · have hfn : (fun x : Q ↦ @Mul.mul Q (groupoidIsotope R) c x) =
+        (R 2).unop ∘ (fun x : Q ↦ ((R 0).unop.symm c) * x) ∘ (R 1).unop.symm :=
+      funext fun _ ↦ rfl
+    rw [hfn]
+    exact (R 2).unop.bijective.comp ((hL ((R 0).unop.symm c)).comp (R 1).unop.symm.bijective)
+  · have hfn : (fun x : Q ↦ @Mul.mul Q (groupoidIsotope R) x c) =
+        (R 2).unop ∘ (fun x : Q ↦ x * ((R 1).unop.symm c)) ∘ (R 0).unop.symm :=
+      funext fun _ ↦ rfl
+    rw [hfn]
+    exact (R 2).unop.bijective.comp ((hR ((R 1).unop.symm c)).comp (R 0).unop.symm.bijective)
+
 /-- The isotopic image $(Q, *) R$ of a quasigroup $(Q, *)$ under a permutation triple
 $R = (\alpha_1, \alpha_2, \alpha_3)$ in right-action form:
 $\alpha_1(x) \circ \alpha_2(y) = \alpha_3(x * y)$, i.e.
-$u \circ v = \alpha_3(\alpha_1^{-1}(u) * \alpha_2^{-1}(v))$. -/
+$u \circ v = \alpha_3(\alpha_1^{-1}(u) * \alpha_2^{-1}(v))$ (Definition 2, lines 139–147). -/
 @[instance_reducible]
 def isotope (q : Quasigroup Q) (R : Fin 3 → RPerm Q) : Quasigroup Q where
   mul u v := (R 2).unop (qmul q ((R 0).unop.symm u) ((R 1).unop.symm v))
@@ -329,6 +380,13 @@ theorem qmul_isotope (q : Quasigroup Q) (R : Fin 3 → RPerm Q) (u v : Q) :
     qmul (isotope q R) u v = (R 2).unop (qmul q ((R 0).unop.symm u) ((R 1).unop.symm v)) := by
   rw [qmul_def (isotope q R)]
   rfl
+
+/-- The underlying multiplication of `isotope q R` agrees with `groupoidIsotope` on `q.toMul`. -/
+theorem isotope_toMul (q : Quasigroup Q) (R : Fin 3 → RPerm Q) :
+    (isotope q R).toMul = @groupoidIsotope Q q.toMul R :=
+  mul_ext fun u v ↦ by
+    rw [← qmul_def (isotope q R), qmul_isotope, qmul_def q]
+    rfl
 
 /-- Characterization of the multiplication relation of `isotope q R`. -/
 theorem mulRel_isotope (q : Quasigroup Q) (R : Fin 3 → RPerm Q) (x : Fin 3 → Q) :
@@ -487,6 +545,42 @@ theorem mem_autostrophySubgroup_iff (q : Quasigroup Q) (θ : Isostrophism Q) :
       rw [hy_eq, ← mulRel_isostrophe]
       exact (h' (y 0) (y 1)).mpr (by rw [← hy_eq]; exact hy)
 
+/-- The autotopy group $\mathrm{Avt}(G, *)$ of an arbitrary groupoid `(Q, *)` (`[Mul Q]`,
+line 149): permutation triples $R = (\alpha_1, \alpha_2, \alpha_3)$ such that
+`groupoidIsotope R = ‹Mul Q›`, i.e., $\alpha_1 x * \alpha_2 y = \alpha_3(x * y)$. -/
+def groupoidAutotopySubgroup {Q : Type*} [m : Mul Q] : Subgroup (Fin 3 → RPerm Q) where
+  carrier := {R | groupoidIsotope R = m}
+  one_mem' := groupoidIsotope_one
+  mul_mem' {R S} hR hS := by
+    change groupoidIsotope (R * S) = m
+    rw [← groupoidIsotope_mul_triple, hR, hS]
+  inv_mem' {R} hR := by
+    change groupoidIsotope R⁻¹ = m
+    calc groupoidIsotope R⁻¹
+        = @groupoidIsotope Q (@groupoidIsotope Q m R) R⁻¹ := by rw [hR]
+      _ = groupoidIsotope (R * R⁻¹) := groupoidIsotope_mul_triple R R⁻¹
+      _ = m := by rw [mul_inv_cancel, groupoidIsotope_one]
+
+/-- Membership in `groupoidAutotopySubgroup` is equivalent to
+$\alpha_1 x * \alpha_2 y = \alpha_3(x * y)$ for all $x, y \in Q$ (line 149). -/
+theorem mem_groupoidAutotopySubgroup_iff {Q : Type*} [Mul Q] (R : Fin 3 → RPerm Q) :
+    R ∈ groupoidAutotopySubgroup (Q := Q) ↔
+      ∀ x y : Q, (R 0).unop x * (R 1).unop y = (R 2).unop (x * y) := by
+  change groupoidIsotope R = ‹Mul Q› ↔ _
+  constructor
+  · intro h x y
+    have heq := congrArg (fun (m' : Mul Q) ↦
+      @Mul.mul Q m' ((R 0).unop x) ((R 1).unop y)) h
+    simp only [groupoidIsotope_mul, Equiv.symm_apply_apply] at heq
+    exact heq.symm
+  · intro h
+    apply mul_ext
+    intro u v
+    rw [groupoidIsotope_mul]
+    have h' := h ((R 0).unop.symm u) ((R 1).unop.symm v)
+    simp only [Equiv.apply_symm_apply] at h'
+    exact h'.symm
+
 /-- The autotopy group $\mathrm{Avt}(Q, *)$ of a quasigroup $(Q, *)$ (line 149): triples
 $R = (\alpha_1, \alpha_2, \alpha_3)$ such that $\alpha_1 x * \alpha_2 y = \alpha_3(x * y)$. -/
 def autotopySubgroup (q : Quasigroup Q) : Subgroup (Fin 3 → RPerm Q) where
@@ -547,7 +641,16 @@ theorem mem_autotopySubgroup_iff (q : Quasigroup Q) (R : Fin 3 → RPerm Q) :
     rw [← hx]
     exact h (x 0) (x 1)
 
-/-- Theorem 1 (Belousov, , lines 205–207), membership form:
+/-- For a quasigroup `q`, `autotopySubgroup q` coincides with `groupoidAutotopySubgroup` on
+`q.toMul`. -/
+theorem autotopySubgroup_eq_groupoid (q : Quasigroup Q) :
+    autotopySubgroup q = @groupoidAutotopySubgroup Q q.toMul := by
+  ext R
+  rw [mem_autotopySubgroup_iff, mem_groupoidAutotopySubgroup_iff]
+  simp only [qmul_def]
+  rfl
+
+/-- Theorem 1 (Belousov, lines 205–207), membership form:
 if $(Q, \circ) = (Q, *) \theta$ then $\varphi \in \mathrm{Aus}(Q, \circ)$ iff
 $\theta \varphi \theta^{-1} \in \mathrm{Aus}(Q, *)$. -/
 theorem mem_autostrophySubgroup_isostrophe_iff (q : Quasigroup Q) (θ φ : Isostrophism Q) :
@@ -563,7 +666,7 @@ theorem mem_autostrophySubgroup_isostrophe_iff (q : Quasigroup Q) (θ φ : Isost
       _ = isostrophe (isostrophe q (θ * φ * θ⁻¹)) θ := (isostrophe_mul q _ θ).symm
       _ = isostrophe q θ := by rw [h]
 
-/-- Theorem 1 (Belousov, , lines 205–207), set-conjugation form:
+/-- Theorem 1 (Belousov, lines 205–207), set-conjugation form:
 if $(Q, \circ) = (Q, *) \theta$, then
 $\mathrm{Aus}(Q, \circ) = \theta^{-1} \mathrm{Aus}(Q, *) \theta$. -/
 theorem autostrophySubgroup_isostrophe (q : Quasigroup Q) (θ : Isostrophism Q) :
@@ -614,7 +717,7 @@ section SigmaANucleus
 variable {Q : Type*}
 
 /-- The `u`-type $\sigma$-A-nucleus $\prescript{\sigma}{} N_u^A$ of a quasigroup `(Q, *)`
-(Definition 7, , lines 270–278): the set of all autostrophisms `θ ∈ Aus(Q, *)`
+(Definition 7, lines 270–278): the set of all autostrophisms `θ ∈ Aus(Q, *)`
 with parastrophe permutation `σ` and trivial `u.fixedIdx`-th component. -/
 def sigmaANucleus (q : Quasigroup Q) (σ : Perm3) (u : NucleusKind) : Set (Isostrophism Q) :=
   {θ | θ ∈ autostrophySubgroup q ∧ θ.perm = σ ∧ θ.triple u.fixedIdx = 1}
@@ -701,7 +804,7 @@ theorem sigmaANucleusComp_eq_empty_of_empty (q : Quasigroup Q) (σ : Perm3) (u :
     sigmaANucleusComp q σ u i = ∅ := by
   simp only [sigmaANucleusComp_def, he, Set.image_empty]
 
-/-- Remark 1 (, lines 284–294), repaired membership equivalence for all nucleus kinds:
+/-- Remark 1 (lines 284–294), repaired membership equivalence for all nucleus kinds:
 `θ ∈ sigmaANucleus q σ u` iff `θ⁻¹ ∈ sigmaANucleus q σ⁻¹ (ofFixedIdx (σ⁻¹.unop u.fixedIdx))`.
 Explicitly, for `θ = (σ, R)`, its inverse is `(σ⁻¹, fun i ↦ (R (σ.unop i))⁻¹)`. -/
 theorem mem_sigmaANucleus_inv_iff (q : Quasigroup Q) (σ : Perm3) (u : NucleusKind)
@@ -720,7 +823,7 @@ theorem mem_sigmaANucleus_inv_iff (q : Quasigroup Q) (σ : Perm3) (u : NucleusKi
     rw [hσ, perm3_unop_inv_apply, inv_eq_one] at hfix
     exact hfix
 
-/-- Remark 1 (, lines 285–290), left-nucleus specialization with explicit triple
+/-- Remark 1 (lines 285–290), left-nucleus specialization with explicit triple
 `θ = (σ, R)` and inverse `(σ⁻¹, fun i ↦ (R (σ.unop i))⁻¹)`. -/
 theorem mem_left_sigmaANucleus_inv_iff (q : Quasigroup Q) (σ : Perm3) (R : Fin 3 → RPerm Q) :
     (⟨σ, R⟩ : Isostrophism Q) ∈ sigmaANucleus q σ .left ↔
@@ -729,7 +832,7 @@ theorem mem_left_sigmaANucleus_inv_iff (q : Quasigroup Q) (σ : Perm3) (R : Fin 
   simpa only [NucleusKind.fixedIdx_left, Isostrophism.inv_mk] using
     mem_sigmaANucleus_inv_iff q σ .left ⟨σ, R⟩
 
-/-- Remark 1 (, equation (5), line 292):
+/-- Remark 1 (equation (5), line 292):
 $\prescript{\sigma}{} N_u^A \neq \emptyset \iff \prescript{\sigma^{-1}}{} N_v^A \neq \emptyset$,
 where $v = \mathrm{ofFixedIdx}(\sigma^{-1}(u.\mathrm{fixedIdx}))$. -/
 theorem sigmaANucleus_nonempty_iff_inv (q : Quasigroup Q) (σ : Perm3) (u : NucleusKind) :

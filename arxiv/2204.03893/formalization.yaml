@@ -25,7 +25,7 @@ sources:
     arxiv_version: "v2"
     submitted_date: "2022-04-08"
     doi: "10.1016/j.amc.2022.127516"
-    venue: "Applied Mathematics and Computation 436C (2023) 127516 (Rank #180)"
+    venue: "Applied Mathematics and Computation 436C (2023) 127516"
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
@@ -41,9 +41,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -66,7 +66,7 @@ with global $\mu$-strong convexity on any nontrivial space); Lemma 1 itself hold
 worker step counts $N_k$ are heterogeneous.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_02428
 
@@ -80,12 +80,14 @@ section GlobalObjective
 variable {ι E : Type*} [Fintype ι]
 
 /-- Total dataset weight `D = ∑ k, D k`. -/
+@[expose, nolint defsWithUnderscore]
 def totalData (D : ι → ℝ) : ℝ := ∑ k : ι, D k
 
 /-- Definitional equality for `totalData`. -/
 theorem totalData_def (D : ι → ℝ) : totalData D = ∑ k : ι, D k := rfl
 
 /-- Normalized worker weight `D k / totalData D`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def workerWeight (D : ι → ℝ) (k : ι) : ℝ := D k / totalData D
 
 /-- Definitional equality for `workerWeight`. -/
@@ -103,6 +105,7 @@ theorem sum_workerWeight_eq_one {D : ι → ℝ} (hDpos : 0 < totalData D) :
   exact div_self hDpos.ne'
 
 /-- Global loss function `F(w) = ∑ k, (D k / D) * F_k(w)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def globalLoss (D : ι → ℝ) (F : ι → E → ℝ) (w : E) : ℝ :=
   ∑ k : ι, workerWeight D k * F k w
 
@@ -116,6 +119,7 @@ theorem globalLoss_eq_sum_div (D : ι → ℝ) (F : ι → E → ℝ) (w : E) :
   simp only [globalLoss_def, workerWeight_def, div_mul_eq_mul_div, ← Finset.sum_div]
 
 /-- Weighted aggregate gradient `∑ k, (D k / D) • ∇F_k(w)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def globalGrad [AddCommMonoid E] [Module ℝ E]
     (D : ι → ℝ) (gradF : ι → E → E) (w : E) : E :=
   ∑ k : ι, workerWeight D k • gradF k w
@@ -269,6 +273,7 @@ variable {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Non-splitting local gradient descent sequence `w_{k,t}^n` (eq. `(2)`):
 `w^0 = w₀` and `w^{n+1} = w^n - η • grad (w^n)`. -/
+@[expose, nolint defsWithUnderscore]
 def nonSplitLocalStep (grad : E → E) (η : ℝ) (w₀ : E) : ℕ → E
   | 0 => w₀
   | n + 1 => nonSplitLocalStep grad η w₀ n - η • grad (nonSplitLocalStep grad η w₀ n)
@@ -286,6 +291,7 @@ theorem nonSplitLocalStep_succ (grad : E → E) (η : ℝ) (w₀ : E) (n : ℕ) 
 
 /-- Shifted delayed-gradient sequence indexing `ŵ^{-1} = ŵ^0 = w₀` at indices `0, 1`,
 and `ŵ^{n+1} = ŵ^n - η • grad (ŵ^{n-1})` at index `n + 2` (eq. `(8)`). -/
+@[expose, nolint defsWithUnderscore]
 def delayedLocalRaw (grad : E → E) (η : ℝ) (w₀ : E) : ℕ → E
   | 0 => w₀
   | 1 => w₀
@@ -308,11 +314,13 @@ theorem delayedLocalRaw_succ_succ (grad : E → E) (η : ℝ) (w₀ : E) (n : �
       delayedLocalRaw grad η w₀ (n + 1) - η • grad (delayedLocalRaw grad η w₀ n) := rfl
 
 /-- Delayed-gradient iterate `ŵ^n` (`n ≥ 0`) for a splitting worker (eq. `(8)`). -/
+@[expose, nolint defsWithUnderscore]
 def delayedLocalStep (grad : E → E) (η : ℝ) (w₀ : E) (n : ℕ) : E :=
   delayedLocalRaw grad η w₀ (n + 1)
 
 /-- Delayed gradient-evaluation point `ŵ^{n-1}` (`n = 0` gives `ŵ^{-1} = w₀`;
 `n = m + 1` gives `ŵ^m`). -/
+@[expose, nolint defsWithUnderscore]
 def delayedPrev (grad : E → E) (η : ℝ) (w₀ : E) (n : ℕ) : E :=
   delayedLocalRaw grad η w₀ n
 
@@ -372,6 +380,7 @@ theorem delayedPrev_eq_sub_sum (grad : E → E) (η : ℝ) (w₀ : E) (n : ℕ) 
 
 /-- Global model sequence `W_t` under hybrid federated split learning aggregation (eqs. `(3)` and
 `(23)`), starting from `W₀` at `t = 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def globalRoundSeq (D : ι → ℝ) (gradF : ι → E → E) (I : ι → ℝ) (N : ι → ℕ)
     (η : ℝ) (W₀ : E) : ℕ → E
   | 0 => W₀
@@ -396,22 +405,26 @@ theorem globalRoundSeq_succ (D : ι → ℝ) (gradF : ι → E → E) (I : ι �
           (1 - I k) • delayedLocalStep (gradF k) η (globalRoundSeq D gradF I N η W₀ t) (N k)) := rfl
 
 /-- Frozen non-split worker iterate `w_{k,t+1}^{min n (N_k)}` during round `t`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def roundNonSplitIter (D : ι → ℝ) (gradF : ι → E → E) (I : ι → ℝ) (N : ι → ℕ)
     (η : ℝ) (W₀ : E) (t : ℕ) (k : ι) (n : ℕ) : E :=
   nonSplitLocalStep (gradF k) η (globalRoundSeq D gradF I N η W₀ t) (min n (N k))
 
 /-- Frozen split worker iterate `ŵ_{k,t+1}^{min n (N_k)}` during round `t`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def roundDelayedIter (D : ι → ℝ) (gradF : ι → E → E) (I : ι → ℝ) (N : ι → ℕ)
     (η : ℝ) (W₀ : E) (t : ℕ) (k : ι) (n : ℕ) : E :=
   delayedLocalStep (gradF k) η (globalRoundSeq D gradF I N η W₀ t) (min n (N k))
 
 /-- Frozen delayed-gradient evaluation iterate `ŵ_{k,t+1}^{min n (N_k + 1) - 1}` during
 round `t`: equals `W_t` at `n = 0` and `roundDelayedIter ... (n - 1)` when `1 ≤ n ≤ N_k + 1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def roundDelayedPrev (D : ι → ℝ) (gradF : ι → E → E) (I : ι → ℝ) (N : ι → ℕ)
     (η : ℝ) (W₀ : E) (t : ℕ) (k : ι) (n : ℕ) : E :=
   delayedPrev (gradF k) η (globalRoundSeq D gradF I N η W₀ t) (min n (N k + 1))
 
 /-- Virtual average parameter `w̄_{t+1}^n` at local step `n` during round `t` (eq. `(24)`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def virtualAvg (D : ι → ℝ) (gradF : ι → E → E) (I : ι → ℝ) (N : ι → ℕ)
     (η : ℝ) (W₀ : E) (t n : ℕ) : E :=
   ∑ k : ι, workerWeight D k •
@@ -601,7 +614,8 @@ theorem stepAggregateGrad_norm_sq_le {D : ι → ℝ} (hD : ∀ k, 0 ≤ D k) (h
     exact add_nonneg (mul_nonneg (hI0 j) (sq_nonneg _))
       (mul_nonneg (sub_nonneg.mpr (hI1 j)) (sq_nonneg _))
 
-/-- Pointwise form of the first bound in Lemma 1 (`\label{lemma1}`, eq. `(25)`):
+/-- Pointwise form of the first bound in Lemma 1 (Section 3.2, eq. `(25)`, and Appendix A,
+`fed_split.tex:346–352,658–666`):
 `‖w̄_{t+1}^n - w_{k,t+1}^{min n (N_k)}‖^2 ≤ 2 * η^2 * n * ∑ m ∈ range n, (...)`,
 holding for all `n` and even heterogeneous `N`. -/
 theorem lemma1_nonSplit_pointwise {D : ι → ℝ} (hD : ∀ k, 0 ≤ D k) (hDpos : 0 < totalData D)
@@ -684,7 +698,8 @@ theorem lemma1_nonSplit_pointwise {D : ι → ℝ} (hD : ∀ k, 0 ≤ D k) (hDpo
     rw [← mul_assoc (η ^ 2) (2 * (n : ℝ)) _, ← mul_assoc (η ^ 2) 2 (n : ℝ),
       mul_comm (η ^ 2) 2])
 
-/-- Pointwise form of the second bound in Lemma 1 (`\label{lemma1}`, eq. `(26)`):
+/-- Pointwise form of the second bound in Lemma 1 (Section 3.2, eq. `(26)`, and Appendix A,
+`fed_split.tex:346–352,669–676`):
 `‖w̄_{t+1}^n - ŵ_{k,t+1}^{min n (N_k+1) - 1}‖^2` bounded in terms of the gradient norms over
 `range n` and `range (n - 1)`, holding for all `n` and even heterogeneous `N`. -/
 theorem lemma1_delayed_pointwise {D : ι → ℝ} (hD : ∀ k, 0 ≤ D k) (hDpos : 0 < totalData D)
@@ -760,6 +775,7 @@ theorem lemma1_delayed_pointwise {D : ι → ℝ} (hD : ∀ k, 0 ≤ D k) (hDpos
     rw [mul_left_comm (η ^ 2) 2 _, ← mul_assoc 2 (η ^ 2) _])
 
 /-- Second-moment gradient bound along the local iterates during round `t` up to step `n`. -/
+@[expose, nolint defsWithUnderscore]
 def RoundIterGradSqBound {Ω : Type*} [MeasureSpace Ω] (μ : Measure Ω)
     {D : ι → ℝ} (gradF : ι → E → E) (I : ι → ℝ) (N : ι → ℕ)
     (η : ℝ) (W₀ : Ω → E) (t n : ℕ) (G : ℝ) : Prop :=

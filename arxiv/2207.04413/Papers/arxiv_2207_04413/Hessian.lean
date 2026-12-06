@@ -84,7 +84,7 @@ and restricted $(n+1)$-body non-degeneracy.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_04413
 
@@ -120,14 +120,14 @@ section TangentAndNormal
 /-- Constant configuration placing every body at `c : PlanarVec`. -/
 def constConfig {n : ℕ} (c : PlanarVec) : PlanarConfig n := fun _ ↦ c
 
-lemma constConfig_def {n : ℕ} (c : PlanarVec) : constConfig (n := n) c = fun _ ↦ c := rfl
+lemma constConfig_def {n : ℕ} (c : PlanarVec) : constConfig (n := n) c = fun _ ↦ c := by rfl
 @[simp, grind =] lemma constConfig_apply {n : ℕ} (c : PlanarVec) (i : Fin n) :
-    constConfig (n := n) c i = c := rfl
-@[simp] lemma constConfig_zero {n : ℕ} : constConfig (n := n) 0 = 0 := rfl
+    constConfig (n := n) c i = c := by rfl
+@[simp] lemma constConfig_zero {n : ℕ} : constConfig (n := n) 0 = 0 := by rfl
 @[simp] lemma constConfig_add {n : ℕ} (c₁ c₂ : PlanarVec) :
-    constConfig (n := n) (c₁ + c₂) = constConfig c₁ + constConfig c₂ := rfl
+    constConfig (n := n) (c₁ + c₂) = constConfig c₁ + constConfig c₂ := by rfl
 @[simp] lemma constConfig_smul {n : ℕ} (r : ℝ) (c : PlanarVec) :
-    constConfig (n := n) (r • c) = r • constConfig c := rfl
+    constConfig (n := n) (r • c) = r • constConfig c := by rfl
 lemma constConfig_inj {n : ℕ} (hn : 0 < n) : Function.Injective (constConfig (n := n)) :=
   fun _ _ h ↦ congr_fun h ⟨0, hn⟩
 
@@ -151,7 +151,7 @@ noncomputable def tangentNormalized {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (
 
 lemma tangentNormalized_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) : (tangentNormalized S m q : Set (PlanarConfig n)) =
-      {v | (∑ i, m i • v i = 0) ∧ Dynamics.massInner m (matMulConfig S q) v = 0} := rfl
+      {v | (∑ i, m i • v i = 0) ∧ Dynamics.massInner m (matMulConfig S q) v = 0} := by rfl
 lemma mem_tangentNormalized_iff {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ} {m : Fin n → ℝ}
     {q v : PlanarConfig n} : v ∈ tangentNormalized S m q ↔
       (∑ i, m i • v i = 0) ∧ Dynamics.massInner m (matMulConfig S q) v = 0 := Iff.rfl
@@ -172,9 +172,9 @@ def constraintSpanMap {n : ℕ} (q : PlanarConfig n) :
 lemma constraintSpanMap_def {n : ℕ} (q : PlanarConfig n) : constraintSpanMap q =
     { toFun := fun p : PlanarVec × ℝ ↦ constConfig p.1 + p.2 • q
       map_add' := fun p₁ p₂ ↦ by ext i k; simp [add_smul]; ring
-      map_smul' := fun c p ↦ by ext i k; simp [smul_smul] } := rfl
+      map_smul' := fun c p ↦ by ext i k; simp [smul_smul] } := by rfl
 @[simp, grind =] lemma constraintSpanMap_apply {n : ℕ} (q : PlanarConfig n) (p : PlanarVec × ℝ) :
-    constraintSpanMap q p = constConfig p.1 + p.2 • q := rfl
+    constraintSpanMap q p = constConfig p.1 + p.2 • q := by rfl
 
 /-- Three-dimensional constraint complement $W_q = \{ \mathrm{const}(w) + t q \}$ complementary to
 $T_q \mathcal{N}(m, S)$. -/
@@ -182,7 +182,7 @@ def normalConstraintSubmodule {n : ℕ} (q : PlanarConfig n) : Submodule ℝ (Pl
   LinearMap.range (constraintSpanMap q)
 
 lemma normalConstraintSubmodule_def {n : ℕ} (q : PlanarConfig n) :
-    normalConstraintSubmodule q = LinearMap.range (constraintSpanMap q) := rfl
+    normalConstraintSubmodule q = LinearMap.range (constraintSpanMap q) := by rfl
 lemma mem_normalConstraintSubmodule_iff {n : ℕ} {q w : PlanarConfig n} :
     w ∈ normalConstraintSubmodule q ↔ ∃ (c : PlanarVec) (t : ℝ), constConfig c + t • q = w := by
   simp only [normalConstraintSubmodule, LinearMap.mem_range, constraintSpanMap_apply, Prod.exists]
@@ -196,7 +196,7 @@ lemma self_mem_normalConstraintSubmodule {n : ℕ} (q : PlanarConfig n) :
 theorem two_le_of_mem_normalizedConfigSet {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ}
     {m : Fin n → ℝ} (hm : ∀ i, 0 < m i) {q : PlanarConfig n} (hq : q ∈ normalizedConfigSet m S) :
     2 ≤ n := by
-  by_contra hlt
+  rw [mem_normalizedConfigSet_iff] at hq; by_contra hlt
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (by omega : n ≤ 1) with rfl | rfl
   · have hI := hq.2.2; simp [matInertiaOrigin_def] at hI
   · have hsum : ∑ i : Fin 1, m i • q i = 0 :=
@@ -249,7 +249,7 @@ private lemma sum_smul_constraint {n : ℕ} {m : Fin n → ℝ} {q : PlanarConfi
 theorem constraintSpanMap_injective {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ} {m : Fin n → ℝ}
     (hm : ∀ i, 0 < m i) {q : PlanarConfig n} (hq : q ∈ normalizedConfigSet m S) :
     Function.Injective (constraintSpanMap q) := by
-  have hn := two_le_of_mem_normalizedConfigSet hm hq
+  have hn := two_le_of_mem_normalizedConfigSet hm hq; rw [mem_normalizedConfigSet_iff] at hq
   have hM := Dynamics.totalMass_ne_zero (by omega) hm
   have hsum_q := (Dynamics.barycenter_eq_zero_iff hM).mp hq.2.1
   rw [injective_iff_map_eq_zero]; intro p hp
@@ -276,8 +276,8 @@ lemma eq_tangent_add_constraint {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ} {m : 
     (u : PlanarConfig n) : ∃ uT ∈ tangentNormalized S m q,
       u = uT + (constConfig (Dynamics.barycenter m u) +
         Dynamics.massInner m (matMulConfig S q) u • q) := by
-  have hn := two_le_of_mem_normalizedConfigSet hm hq
-  have hM := Dynamics.totalMass_ne_zero (by omega) hm
+  have hn := two_le_of_mem_normalizedConfigSet hm hq; have hq' := hq
+  rw [mem_normalizedConfigSet_iff] at hq; have hM := Dynamics.totalMass_ne_zero (by omega) hm
   have hsum_q := (Dynamics.barycenter_eq_zero_iff hM).mp hq.2.1
   let w := Dynamics.barycenter m u; let t := Dynamics.massInner m (matMulConfig S q) u
   refine ⟨u - (constConfig w + t • q), ⟨?_, ?_⟩, (sub_add_cancel u _).symm⟩
@@ -293,8 +293,8 @@ theorem isCompl_tangentNormalized_normalConstraintSubmodule {n : ℕ}
     {S : Matrix (Fin 2) (Fin 2) ℝ} {m : Fin n → ℝ} (hm : ∀ i, 0 < m i)
     {q : PlanarConfig n} (hq : q ∈ normalizedConfigSet m S) :
     IsCompl (tangentNormalized S m q) (normalConstraintSubmodule q) := by
-  have hn := two_le_of_mem_normalizedConfigSet hm hq
-  have hM := Dynamics.totalMass_ne_zero (by omega) hm
+  have hn := two_le_of_mem_normalizedConfigSet hm hq; have hq' := hq
+  rw [mem_normalizedConfigSet_iff] at hq; have hM := Dynamics.totalMass_ne_zero (by omega) hm
   have hsum_q := (Dynamics.barycenter_eq_zero_iff hM).mp hq.2.1
   rw [isCompl_iff, disjoint_iff, codisjoint_iff]
   refine ⟨eq_bot_iff.mpr fun v ⟨hvT, hvW⟩ ↦ ?_, eq_top_iff.mpr fun u _ ↦ ?_⟩
@@ -308,7 +308,7 @@ theorem isCompl_tangentNormalized_normalConstraintSubmodule {n : ℕ}
     rw [Dynamics.massInner_add_right, massInner_matMulConfig_constConfig S hM hq.2.1 c, zero_add,
       Dynamics.massInner_smul_right, massInner_matMulConfig_self, hq.2.2, mul_one] at hin
     simp [hc, hin]
-  · obtain ⟨uT, huT, hu⟩ := eq_tangent_add_constraint hm hq u
+  · obtain ⟨uT, huT, hu⟩ := eq_tangent_add_constraint hm hq' u
     rw [hu]; exact Submodule.add_mem_sup huT (Submodule.add_mem _
       (constConfig_mem_normalConstraintSubmodule _ _)
       (Submodule.smul_mem _ _ (self_mem_normalConstraintSubmodule q)))
@@ -349,7 +349,7 @@ def IsNormalizedCriticalPoint {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fi
 
 lemma isNormalizedCriticalPoint_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) : IsNormalizedCriticalPoint S m q = (q ∈ normalizedConfigSet m S ∧
-      ∀ v ∈ tangentNormalized S m q, fderiv ℝ (Dynamics.newtonianPotential m) q v = 0) := rfl
+      ∀ v ∈ tangentNormalized S m q, fderiv ℝ (Dynamics.newtonianPotential m) q v = 0) := by rfl
 lemma isNormalizedCriticalPoint_iff {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ} {m : Fin n → ℝ}
     {q : PlanarConfig n} : IsNormalizedCriticalPoint S m q ↔ q ∈ normalizedConfigSet m S ∧
       ∀ v ∈ tangentNormalized S m q, fderiv ℝ (Dynamics.newtonianPotential m) q v = 0 := Iff.rfl
@@ -366,7 +366,8 @@ theorem mem_tangentNormalized_of_curve {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ
   refine ⟨?_, ?_⟩
   · exact (HasDerivAt.fun_sum fun i _ ↦ ((hasDerivAt_pi.mp hγ_deriv) i).const_smul (m i)).unique
       ((hasDerivAt_const 0 (0 : PlanarVec)).congr_of_eventuallyEq
-        (hγ_mem.mono fun t ht ↦ (Dynamics.barycenter_eq_zero_iff hM).mp ht.2.1))
+        (hγ_mem.mono fun t ht ↦
+          (Dynamics.barycenter_eq_zero_iff hM).mp (mem_normalizedConfigSet_iff.mp ht).2.1))
   · have hfd0 : HasFDerivAt (fun x ↦ (1 / 2 : ℝ) * matInertiaOrigin S m x)
         (Dynamics.massInnerSL m (matMulConfig S q)) (γ 0) := by
       rw [hγ0]; exact hasFDerivAt_half_matInertiaOrigin hS m q
@@ -375,7 +376,7 @@ theorem mem_tangentNormalized_of_curve {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ
       simpa only [Function.comp_def, Dynamics.massInnerSL_apply] using
         hfd0.comp_hasDerivAt 0 hγ_deriv
     exact hd.unique ((hasDerivAt_const 0 (1 / 2 : ℝ)).congr_of_eventuallyEq
-      (hγ_mem.mono fun t ht ↦ by simp [ht.2.2]))
+      (hγ_mem.mono fun t ht ↦ by simp [(mem_normalizedConfigSet_iff.mp ht).2.2]))
 
 /-- Radial renormalization curve $t \mapsto I_S(m, q + t v)^{-1/2} (q + t v)$ through `q` with
 velocity `v`. -/
@@ -391,6 +392,7 @@ theorem exists_curve_in_normalizedConfigSet {n : ℕ} {S : Matrix (Fin 2) (Fin 2
     ∃ γ : ℝ → PlanarConfig n, AnalyticAt ℝ γ 0 ∧ γ 0 = q ∧ HasDerivAt γ v 0 ∧
       ∀ᶠ t in nhds 0, γ t ∈ normalizedConfigSet m S := by
   have hn := two_le_of_mem_normalizedConfigSet hm hq
+  rw [mem_normalizedConfigSet_iff] at hq
   have hM := Dynamics.totalMass_ne_zero (by omega) hm
   have hsum_q := (Dynamics.barycenter_eq_zero_iff hM).mp hq.2.1
   let f : ℝ → PlanarConfig n := fun t ↦ q + t • v
@@ -427,6 +429,7 @@ theorem exists_curve_in_normalizedConfigSet {n : ℕ} {S : Matrix (Fin 2) (Fin 2
   have hcf : ∀ᶠ t in nhds 0, Dynamics.IsCollisionFree (γ t) :=
     hγ_an.continuousAt.eventually (isOpen_isCollisionFree.mem_nhds (by rw [hγ0]; exact hq.1))
   filter_upwards [hcf, hg_pos] with t htcf htpos
+  rw [mem_normalizedConfigSet_iff]
   refine ⟨htcf, ?_, ?_⟩
   · rw [Dynamics.barycenter_eq_zero_iff hM]
     have hsum_f : ∑ i, m i • (q i + t • v i) = 0 := by
@@ -450,15 +453,16 @@ theorem isNormalizedCriticalPoint_iff_curve {n : ℕ} {S : Matrix (Fin 2) (Fin 2
       ∀ (γ : ℝ → PlanarConfig n) (v : PlanarConfig n), γ 0 = q →
         (∀ᶠ t in nhds 0, γ t ∈ normalizedConfigSet m S) → HasDerivAt γ v 0 →
         HasDerivAt (Dynamics.newtonianPotential m ∘ γ) 0 0 := by
+  have hcf_q : Dynamics.IsCollisionFree q := (mem_normalizedConfigSet_iff.mp hq).1
   have hd_eq : ∀ {γ : ℝ → PlanarConfig n} {v : PlanarConfig n}, γ 0 = q → HasDerivAt γ v 0 →
       HasDerivAt (Dynamics.newtonianPotential m ∘ γ)
         (fderiv ℝ (Dynamics.newtonianPotential m) q v) 0 := by
     intro γ v hγ0 hγ_deriv
     have hfd0 : HasFDerivAt (Dynamics.newtonianPotential m)
-        (Dynamics.massInnerSL m (Dynamics.newtonianGrad m q)) (γ 0) := by
-      rw [hγ0]; exact Dynamics.hasFDerivAt_newtonianPotential m hq.1
-    simpa only [(Dynamics.hasFDerivAt_newtonianPotential m hq.1).fderiv] using
-      hfd0.comp_hasDerivAt 0 hγ_deriv
+        (fderiv ℝ (Dynamics.newtonianPotential m) q) (γ 0) := by
+      rw [hγ0, (Dynamics.hasFDerivAt_newtonianPotential m hcf_q).fderiv]
+      exact Dynamics.hasFDerivAt_newtonianPotential m hcf_q
+    exact hfd0.comp_hasDerivAt 0 hγ_deriv
   refine ⟨fun hcrit γ v hγ0 hγ_mem hγ_deriv ↦ ?_, fun hcurve ↦ ⟨hq, fun v hv ↦ ?_⟩⟩
   · have hv := mem_tangentNormalized_of_curve hS hm hγ0 hγ_mem hγ_deriv
     simpa only [hcrit.2 v hv] using hd_eq hγ0 hγ_deriv
@@ -478,23 +482,25 @@ theorem isNormalizedBalancedConfig_iff_isNormalizedCriticalPoint {n : ℕ}
       Dynamics.massInner_smul_left, hv.2, mul_zero, neg_zero]
   · rintro ⟨hq_mem, hcrit⟩
     have hn := two_le_of_mem_normalizedConfigSet hm hq_mem
+    have hq_unp := mem_normalizedConfigSet_iff.mp hq_mem
     have hM := Dynamics.totalMass_ne_zero (by omega) hm
-    rw [isNormalizedBalancedConfig_iff_relEqVec_of_isCollisionFree hS hm hn hq_mem.1]
+    rw [isNormalizedBalancedConfig_iff_relEqVec_of_isCollisionFree hS hm hn hq_unp.1]
     set res : PlanarConfig n := relEqMap S m q
     have hres_eq : res = Dynamics.newtonianGrad m q +
-        Dynamics.newtonianPotential m q • matMulConfig S q :=
-      funext fun i ↦ relEqVec_eq_newtonianGrad_add S m q i
+        Dynamics.newtonianPotential m q • matMulConfig S q := funext fun i ↦ by
+      rw [show res i = relEqVec S m q i from relEqMap_apply S m q i,
+        relEqVec_eq_newtonianGrad_add]; simp [matMulConfig_apply]
     have hres_orth : ∀ u : PlanarConfig n, Dynamics.massInner m res u = 0 := by
       intro u; obtain ⟨uT, huT, hu⟩ := eq_tangent_add_constraint hm hq_mem u
       rw [hu, Dynamics.massInner_add_right, Dynamics.massInner_add_right, hres_eq]
       simp only [Dynamics.massInner_add_left, Dynamics.massInner_smul_left,
-        Dynamics.massInner_smul_right, ← Dynamics.fderiv_newtonianPotential_apply m hq_mem.1 uT,
+        Dynamics.massInner_smul_right, ← Dynamics.fderiv_newtonianPotential_apply m hq_unp.1 uT,
         hcrit uT huT, huT.2, massInner_newtonianGrad_constConfig m q,
-        massInner_matMulConfig_constConfig S hM hq_mem.2.1,
-        Dynamics.massInner_newtonianGrad_self m hq_mem.1, massInner_matMulConfig_self,
-        hq_mem.2.2]; ring
+        massInner_matMulConfig_constConfig S hM hq_unp.2.1,
+        Dynamics.massInner_newtonianGrad_self m hq_unp.1, massInner_matMulConfig_self,
+        hq_unp.2.2]; ring
     exact fun i ↦ congr_fun ((Dynamics.massNormSq_eq_zero_iff hm).mp
-      (by rw [Dynamics.massNormSq_def]; exact hres_orth res)) i
+      (by rw [Dynamics.massNormSq_def, ← relEqMap_def]; exact hres_orth res)) i
 
 /-- Unnormalized variational bridge: `q` is $S$-balanced iff `normalizeConfig S m q` is a
 critical point of $U_n$ on $\mathcal{N}(m, S)$. -/
@@ -517,7 +523,7 @@ noncomputable def massMulConfig {n : ℕ} (m : Fin n → ℝ) : PlanarConfig n �
     m i • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ PlanarVec) i
 
 @[simp, grind =] lemma massMulConfig_apply {n : ℕ} (m : Fin n → ℝ) (u : PlanarConfig n)
-    (i : Fin n) : massMulConfig m u i = m i • u i := rfl
+    (i : Fin n) : massMulConfig m u i = m i • u i := by rfl
 
 lemma massMulConfig_isInvertible {n : ℕ} {m : Fin n → ℝ} (hm : ∀ i, m i ≠ 0) :
     (massMulConfig m).IsInvertible := by
@@ -532,10 +538,10 @@ noncomputable def bcHessianLin {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : F
 
 lemma bcHessianLin_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ) (q : PlanarConfig n) :
     bcHessianLin S m q =
-      newtonianGradFDeriv m q + Dynamics.newtonianPotential m q • matMulConfig S := rfl
+      newtonianGradFDeriv m q + Dynamics.newtonianPotential m q • matMulConfig S := by rfl
 @[simp, grind =] lemma bcHessianLin_apply {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q u : PlanarConfig n) : bcHessianLin S m q u =
-      newtonianGradFDeriv m q u + Dynamics.newtonianPotential m q • matMulConfig S u := rfl
+      newtonianGradFDeriv m q u + Dynamics.newtonianPotential m q • matMulConfig S u := by rfl
 
 /-- Euclidean Hessian matrix operator $\mathbf{H}(q) = D^2 U_n(q) + U_n(m, q) \widehat{S} M$
 on `PlanarConfig n`. -/
@@ -545,10 +551,10 @@ noncomputable def bcHessianEuclidLin {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) 
 
 lemma bcHessianEuclidLin_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) :
-    bcHessianEuclidLin S m q = (massMulConfig m).comp (bcHessianLin S m q) := rfl
+    bcHessianEuclidLin S m q = (massMulConfig m).comp (bcHessianLin S m q) := by rfl
 @[simp, grind =] lemma bcHessianEuclidLin_apply {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ)
     (m : Fin n → ℝ) (q u : PlanarConfig n) (i : Fin n) :
-    bcHessianEuclidLin S m q u i = m i • bcHessianLin S m q u i := rfl
+    bcHessianEuclidLin S m q u i = m i • bcHessianLin S m q u i := by rfl
 
 /-- Hessian bilinear form $D^2 U_n(q) + U_n(m, q) M \widehat{S}$ on `PlanarConfig n`. -/
 noncomputable def bcHessianBilin {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
@@ -558,7 +564,7 @@ noncomputable def bcHessianBilin {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m :
 
 lemma bcHessianBilin_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) : bcHessianBilin S m q = newtonianHessianCLM m q +
-      Dynamics.newtonianPotential m q • ((massInnerCLM PlanarVec m).comp (matMulConfig S)) := rfl
+      Dynamics.newtonianPotential m q • ((massInnerCLM PlanarVec m).comp (matMulConfig S)) := by rfl
 @[simp, grind =] lemma bcHessianBilin_apply {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ)
     (m : Fin n → ℝ) (q u v : PlanarConfig n) :
     bcHessianBilin S m q u v = Dynamics.massInner m (bcHessianLin S m q u) v := by
@@ -659,7 +665,8 @@ theorem second_deriv_newtonianPotential_along_curve {n : ℕ} {S : Matrix (Fin 2
       fun t ↦ Dynamics.massInner m (Dynamics.newtonianGrad m (γ t)) (deriv γ t) := by
     filter_upwards [hγ_mem, hγ_ev] with t ht_mem ht_d
     rw [← Dynamics.massInnerSL_apply]
-    exact ((Dynamics.hasFDerivAt_newtonianPotential m ht_mem.1).comp_hasDerivAt t ht_d).deriv
+    exact ((Dynamics.hasFDerivAt_newtonianPotential m
+      (mem_normalizedConfigSet_iff.mp ht_mem).1).comp_hasDerivAt t ht_d).deriv
   have hev_I : (fun t ↦ Dynamics.massInner m (matMulConfig S (γ t)) (deriv γ t)) =ᶠ[nhds 0] 0 := by
     filter_upwards [eventually_eventually_nhds.mpr hγ_mem, hγ_ev] with t ht_nh ht_d
     have hdI : HasDerivAt (fun s ↦ (1 / 2 : ℝ) * matInertiaOrigin S m (γ s))
@@ -667,7 +674,7 @@ theorem second_deriv_newtonianPotential_along_curve {n : ℕ} {S : Matrix (Fin 2
       simpa only [Function.comp_def, Dynamics.massInnerSL_apply] using
         (hasFDerivAt_half_matInertiaOrigin hS_sym m (γ t)).comp_hasDerivAt t ht_d
     exact hdI.unique ((hasDerivAt_const t (1 / 2 : ℝ)).congr_of_eventuallyEq
-      (ht_nh.mono fun s hs ↦ by simp [hs.2.2]))
+      (ht_nh.mono fun s hs ↦ by simp [(mem_normalizedConfigSet_iff.mp hs).2.2]))
   have ha_orth : Dynamics.massInner m (matMulConfig S v) v +
       Dynamics.massInner m (matMulConfig S q) a = 0 := by
     have h1 : HasDerivAt (fun t ↦ matMulConfig S (γ t)) (matMulConfig S v) 0 := by
@@ -775,10 +782,10 @@ noncomputable def tangentHessianBilin {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ)
 lemma tangentHessianBilin_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) : tangentHessianBilin S m q =
       (bcHessianBilin S m q).toBilinForm.domRestrict₁₂
-        (tangentNormalized S m q) (tangentNormalized S m q) := rfl
+        (tangentNormalized S m q) (tangentNormalized S m q) := by rfl
 @[simp, grind =] lemma tangentHessianBilin_apply {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ)
     (m : Fin n → ℝ) (q : PlanarConfig n) (u v : tangentNormalized S m q) :
-    tangentHessianBilin S m q u v = bcHessianBilin S m q u.1 v.1 := rfl
+    tangentHessianBilin S m q u v = bcHessianBilin S m q u.1 v.1 := by rfl
 theorem tangentHessianBilin_isSymm {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ} (hS : S.IsSymm)
     (m : Fin n → ℝ) (q : PlanarConfig n) : (tangentHessianBilin S m q).IsSymm :=
   ⟨fun u v ↦ bcHessianBilin_symm hS m q u.1 v.1⟩
@@ -908,7 +915,7 @@ noncomputable def relEqMapFDeriv {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m :
 
 lemma relEqMapFDeriv_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) : relEqMapFDeriv S m q = bcHessianLin S m q +
-      (Dynamics.massInnerSL m (Dynamics.newtonianGrad m q)).smulRight (matMulConfig S q) := rfl
+      (Dynamics.massInnerSL m (Dynamics.newtonianGrad m q)).smulRight (matMulConfig S q) := by rfl
 @[simp, grind =] lemma relEqMapFDeriv_apply {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ)
     (m : Fin n → ℝ) (q v : PlanarConfig n) : relEqMapFDeriv S m q v = bcHessianLin S m q v +
       Dynamics.massInner m (Dynamics.newtonianGrad m q) v • matMulConfig S q := by
@@ -1026,7 +1033,7 @@ theorem rotConfig_mem_tangentNormalized {n : ℕ} {σ : ℝ} {m : Fin n → ℝ}
     rotConfig q ∈ tangentNormalized (diagMat2 σ σ) m q := by
   have hn := two_le_of_mem_normalizedConfigSet hm hq
   have hM := Dynamics.totalMass_ne_zero (by omega) hm
-  have hsum_q := (Dynamics.barycenter_eq_zero_iff hM).mp hq.2.1
+  have hsum_q := (Dynamics.barycenter_eq_zero_iff hM).mp (mem_normalizedConfigSet_iff.mp hq).2.1
   refine ⟨by rw [rotConfig_sum_smul, hsum_q, map_zero], ?_⟩
   rw [matMulConfig_diagMat2_diag, Dynamics.massInner_smul_left, Dynamics.massInner_comm,
     massInner_rotConfig_self, mul_zero]
@@ -1035,8 +1042,8 @@ theorem rotConfig_ne_zero_of_normalized {n : ℕ} {S : Matrix (Fin 2) (Fin 2) �
     {q : PlanarConfig n} (hq : q ∈ normalizedConfigSet m S) : rotConfig q ≠ 0 := by
   intro h0
   have hq0 : q = 0 := rotConfig_inj (h0.trans (by ext i k; simp [rotConfig_apply]))
-  have hI := hq.2.2; rw [hq0, matInertiaOrigin_eq_dynamics, Dynamics.matInertiaOrigin_zero] at hI
-  exact zero_ne_one hI
+  have hI := (mem_normalizedConfigSet_iff.mp hq).2.2
+  rw [hq0, matInertiaOrigin_eq_dynamics, Dynamics.matInertiaOrigin_zero] at hI; exact zero_ne_one hI
 
 theorem bcHessianLin_rotConfig_eq_zero {n : ℕ} {σ : ℝ} (hσ : 0 < σ) {m : Fin n → ℝ}
     (hm : ∀ i, 0 < m i) {q : PlanarConfig n} (hq : IsNormalizedBalancedConfig (diagMat2 σ σ) m q) :
@@ -1062,7 +1069,7 @@ noncomputable def rotOrbitSubmodule {n : ℕ} (σ : ℝ) (m : Fin n → ℝ) (q 
 
 lemma rotOrbitSubmodule_def {n : ℕ} (σ : ℝ) (m : Fin n → ℝ) (q : PlanarConfig n) :
     rotOrbitSubmodule σ m q =
-      Submodule.comap (tangentNormalized (diagMat2 σ σ) m q).subtype (ℝ ∙ rotConfig q) := rfl
+      Submodule.comap (tangentNormalized (diagMat2 σ σ) m q).subtype (ℝ ∙ rotConfig q) := by rfl
 lemma mem_rotOrbitSubmodule_iff {n : ℕ} (σ : ℝ) (m : Fin n → ℝ) (q : PlanarConfig n)
     (v : tangentNormalized (diagMat2 σ σ) m q) :
     v ∈ rotOrbitSubmodule σ m q ↔ ∃ c : ℝ, c • rotConfig q = v.1 := by
@@ -1212,7 +1219,7 @@ def IsNondegenerateNormalizedBC {n : ℕ} (σx σy : ℝ) (m : Fin n → ℝ) (q
 lemma isNondegenerateNormalizedBC_def {n : ℕ} (σx σy : ℝ) (m : Fin n → ℝ) (q : PlanarConfig n) :
     IsNondegenerateNormalizedBC σx σy m q = (IsNormalizedBalancedConfig (diagMat2 σx σy) m q ∧
       (σx = σy → (ccQuotHessianBilin σx m q).Nondegenerate) ∧
-      (σx ≠ σy → (tangentHessianBilin (diagMat2 σx σy) m q).Nondegenerate)) := rfl
+      (σx ≠ σy → (tangentHessianBilin (diagMat2 σx σy) m q).Nondegenerate)) := by rfl
 lemma isNondegenerateNormalizedBC_iff {n : ℕ} {σx σy : ℝ} {m : Fin n → ℝ} {q : PlanarConfig n} :
     IsNondegenerateNormalizedBC σx σy m q ↔ IsNormalizedBalancedConfig (diagMat2 σx σy) m q ∧
       (σx = σy → (ccQuotHessianBilin σx m q).Nondegenerate) ∧
@@ -1226,13 +1233,13 @@ def IsNondegenerateBC {n : ℕ} (σx σy : ℝ) (m : Fin n → ℝ) (q : PlanarC
 
 lemma isNondegenerateBC_def {n : ℕ} (σx σy : ℝ) (m : Fin n → ℝ) (q : PlanarConfig n) :
     IsNondegenerateBC σx σy m q = (IsBalancedConfig (diagMat2 σx σy) m q ∧
-      IsNondegenerateNormalizedBC σx σy m (normalizeConfig (diagMat2 σx σy) m q)) := rfl
+      IsNondegenerateNormalizedBC σx σy m (normalizeConfig (diagMat2 σx σy) m q)) := by rfl
 lemma normalizeConfig_eq_self_of_mem_normalizedConfigSet {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ}
     {m : Fin n → ℝ} {q : PlanarConfig n} (hq : q ∈ normalizedConfigSet m S) :
     normalizeConfig S m q = q := by
-  rw [normalizeConfig_def, ← Dynamics.matInertiaOrigin_eq_matInertia_of_barycenter_eq_zero S hq.2.1,
-    ← matInertiaOrigin_eq_dynamics, hq.2.2, Real.sqrt_one, inv_one, one_smul]
-  ext i k; simp [hq.2.1]
+  obtain ⟨_, hbar, hI⟩ := mem_normalizedConfigSet_iff.mp hq
+  rw [normalizeConfig_def, ← Dynamics.matInertiaOrigin_eq_matInertia_of_barycenter_eq_zero S hbar,
+    ← matInertiaOrigin_eq_dynamics, hI, Real.sqrt_one, inv_one, one_smul]; ext i k; simp [hbar]
 theorem IsNormalizedBalancedConfig.isNondegenerateBC_iff {n : ℕ} {σx σy : ℝ} {m : Fin n → ℝ}
     {q : PlanarConfig n} (hq : IsNormalizedBalancedConfig (diagMat2 σx σy) m q) :
     IsNondegenerateBC σx σy m q ↔ IsNondegenerateNormalizedBC σx σy m q := by
@@ -1317,7 +1324,7 @@ noncomputable def rotSliceSubmodule {n : ℕ} (m : Fin n → ℝ) (q₀ : Planar
 
 lemma rotSliceSubmodule_def {n : ℕ} (m : Fin n → ℝ) (q₀ : PlanarConfig n) :
     (rotSliceSubmodule m q₀ : Set (PlanarConfig n)) =
-      {u | Dynamics.massInner m (rotConfig q₀) u = 0} := rfl
+      {u | Dynamics.massInner m (rotConfig q₀) u = 0} := by rfl
 lemma mem_rotSliceSubmodule_iff {n : ℕ} {m : Fin n → ℝ} {q₀ u : PlanarConfig n} :
     u ∈ rotSliceSubmodule m q₀ ↔ Dynamics.massInner m (rotConfig q₀) u = 0 := Iff.rfl
 theorem massNormSq_rotConfig_pos {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ} {m : Fin n → ℝ}
@@ -1433,7 +1440,7 @@ def IsRestrictedBC {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ
 
 lemma isRestrictedBC_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) (qNext : PlanarVec) :
-    IsRestrictedBC S m q qNext = ((∀ j, q j ≠ qNext) ∧ restrictedGrad S m q qNext = 0) := rfl
+    IsRestrictedBC S m q qNext = ((∀ j, q j ≠ qNext) ∧ restrictedGrad S m q qNext = 0) := by rfl
 lemma isRestrictedBC_iff {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ} {m : Fin n → ℝ}
     {q : PlanarConfig n} {qNext : PlanarVec} :
     IsRestrictedBC S m q qNext ↔ (∀ j, q j ≠ qNext) ∧ restrictedGrad S m q qNext = 0 := Iff.rfl
@@ -1462,7 +1469,7 @@ def IsNondegenerateRestrictedBC {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : 
 lemma isNondegenerateRestrictedBC_def {n : ℕ} (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) (qNext : PlanarVec) : IsNondegenerateRestrictedBC S m q qNext =
       (IsRestrictedBC S m q qNext ∧ Module.finrank ℝ (LinearMap.range
-        (restrictedHessianLin S m q qNext : PlanarVec →ₗ[ℝ] PlanarVec)) = 2) := rfl
+        (restrictedHessianLin S m q qNext : PlanarVec →ₗ[ℝ] PlanarVec)) = 2) := by rfl
 lemma isNondegenerateRestrictedBC_iff {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ} {m : Fin n → ℝ}
     {q : PlanarConfig n} {qNext : PlanarVec} : IsNondegenerateRestrictedBC S m q qNext ↔
       IsRestrictedBC S m q qNext ∧ Module.finrank ℝ (LinearMap.range

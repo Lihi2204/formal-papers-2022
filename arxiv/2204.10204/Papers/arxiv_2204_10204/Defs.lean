@@ -36,7 +36,8 @@ cycle vectors on multigraphs.
   `Papers.arxiv_2204_10204.wordConj`, `Papers.arxiv_2204_10204.conjugacyClass_eq_image_wordConj`
 * `Papers.arxiv_2204_10204.IsSquareWord`, `Papers.arxiv_2204_10204.wordSquares`,
   `Papers.arxiv_2204_10204.wordNonemptySquares`, `Papers.arxiv_2204_10204.wordSquareCount`,
-  `Papers.arxiv_2204_10204.wordPrimitiveFactors`, `Papers.arxiv_2204_10204.IsRationalPeriod`
+  `Papers.arxiv_2204_10204.wordPrimitiveFactors`, `Papers.arxiv_2204_10204.IsRationalPeriod`,
+  `Papers.arxiv_2204_10204.isRationalPeriod_witness`
 * `Papers.arxiv_2204_10204.unsignedCycleVector`,
   `Papers.arxiv_2204_10204.walkChain_eq_unsignedCycleVector`
 
@@ -454,6 +455,15 @@ theorem isRationalPeriod_iff_exists_wordPow_append_prefix {w : List α} {q : ℚ
         conv_lhs at hfl_eq => rw [hq_eq]
         push_cast at hfl_eq
         exact lt_irrefl _ hfl_eq
+
+/-- Concrete non-degenerate witness for `IsRationalPeriod`: the 5-letter binary word `ababa`
+has rational period `5 / 2` with base `[false, true]`. -/
+theorem isRationalPeriod_witness :
+    IsRationalPeriod ([false, true, false, true, false] : List Bool) (5 / 2) := by
+  refine isRationalPeriod_iff_exists_wordPow_append_prefix.mpr ⟨by norm_num, [false, true], [false],
+    ⟨[true], rfl⟩, ?_, by norm_num⟩
+  have hfl : ⌊(5 / 2 : ℚ)⌋₊ = 2 := (Nat.floor_eq_iff (by norm_num)).mpr ⟨by norm_num, by norm_num⟩
+  rw [hfl, wordPow_succ, wordPow_succ, wordPow_zero]; rfl
 
 end SquaresAndRationalPowers
 

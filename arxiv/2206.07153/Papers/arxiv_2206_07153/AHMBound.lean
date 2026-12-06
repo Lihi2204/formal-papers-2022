@@ -25,23 +25,29 @@ lower bound) from Geoffrey Exoo, *"A Mixed Graph Achieving a Moore-like Bound"*
 
 $$f(r, 1, g) \ge \sum_{i=0}^{g-1} n(r, \min(i, g - i - 1)).$$
 
-Given any finite `(r, 1)`-regular mixed graph `X` of mixed girth at least `g`, we follow a
-directed arc-walk `v₀ → v₁ → … → v_{g-1}` of length `g - 1`, prove that the digon Moore balls
-of radius `min i (g - 1 - i)` centered at `vᵢ` are pairwise disjoint and each contain at least
-`SimpleGraph.mooreBoundOdd r (min i (g - 1 - i))` vertices, and deduce `ahmBound r g ≤ |V(X)|`.
-Combining this vertex-order lower bound with the finite-order existence theorem
-`Papers.arxiv_2206_07153.exists_isRZG_one` proved in `PrismExistence.lean` yields the canonical
-natural-number cage-order lower bound `ahmBound r g ≤ mixedCageOrder r 1 g` for all `r : ℕ` and
-`3 ≤ g`.
+For `3 ≤ g`, given any finite `(r, 1)`-regular simple mixed graph `X` of extended mixed girth
+at least `g`, we follow a directed arc-walk `v₀ → v₁ → … → v_{g-1}` of length `g - 1`, prove that
+the digon Moore balls of radius `min i (g - 1 - i)` centered at `vᵢ` are pairwise disjoint and
+each contain at least `SimpleGraph.mooreBoundOdd r (min i (g - 1 - i))` vertices, and deduce
+`ahmBound r g ≤ |V(X)|` (`ahm_bound_of_mixedGraph`). Lifting via the `toMixedGraph` bridge for
+`3 ≤ g`, combined with the `1`-cycle (`g = 1`) and `2`-cycle (`g = 2`) arguments on
+`GeneralMixedGraph`, gives `ahm_bound_of_generalMixedGraph` and `ahm_bound_of_existsRZGOrder` for
+all `r, g : ℕ`. Combining this with `Papers.arxiv_2206_07153.exists_isRZG_one` from
+`PrismExistence.lean` yields Theorem 1 (`ahmBound r g ≤ mixedCageOrder r 1 g`) for all `r g : ℕ`
+without any `3 ≤ g` restriction.
 
 ## Main declarations
 
-- `Papers.arxiv_2206_07153.ahm_bound_of_mixedGraph`: every finite `(r, 1)`-regular mixed graph
-  with `(g : ℕ∞) ≤ X.mixedEgirth` has order at least `ahmBound r g`.
-- `Papers.arxiv_2206_07153.ahm_bound_of_existsRZGOrder`: every `n` admitting an `(r, 1, g)`-graph
-  satisfies `ahmBound r g ≤ n`.
+- `Papers.arxiv_2206_07153.ahm_bound_of_mixedGraph`: every finite `(r, 1)`-regular simple mixed
+  graph with `(g : ℕ∞) ≤ X.mixedEgirth` has order at least `ahmBound r g`.
+- `Papers.arxiv_2206_07153.ahm_bound_of_generalMixedGraph`: every finite `(r, 1)`-regular
+  general mixed graph with `(g : ℕ∞) ≤ G.mixedEgirth` has order at least `ahmBound r g`.
+- `Papers.arxiv_2206_07153.ahm_bound_of_existsRZGOrder`: every `n` admitting a general
+  `(r, 1, g)`-graph satisfies `ahmBound r g ≤ n`.
 - `Papers.arxiv_2206_07153.ahm_bound`: Theorem 1, `ahmBound r g ≤ mixedCageOrder r 1 g` for all
-  `r : ℕ` and `3 ≤ g` (using `exists_isRZG_one` from `PrismExistence.lean`).
+  `r g : ℕ` (using `exists_isRZG_one` from `PrismExistence.lean`).
+- `Papers.arxiv_2206_07153.ahm_bound_simple`: specialization on `PaperLib`'s simple
+  `MixedGraph.mixedCageOrder` for `3 ≤ g`.
 
 ## Source correspondence
 
@@ -50,11 +56,11 @@ natural-number cage-order lower bound `ahmBound r g ≤ mixedCageOrder r 1 g` fo
 
 ## Formalization notes
 
-- While `note.tex` (lines 69–70) mentions `1`-cycles (loops) and `2`-cycles in general mixed
-  graphs, the canonical `MixedGraph` carrier models simple loopless mixed graphs without parallel
-  edges or opposing arcs (`3 ≤ X.mixedEgirth`). For `z = 1` and `3 ≤ g`, girth `≥ 3` and
-  out-degree `1` forbid loops, `2`-cycles, and parallel edges anyway, so the `(r, 1, g)`-graph
-  class coincides bijectively with `note.tex`.
+- `note.tex` (lines 69–70) allows `1`-cycles (loops) and `2`-cycles in general mixed graphs and
+  states Theorem 1 unconditionally without `3 ≤ g`. Formalizing mixed cages over
+  `GeneralMixedGraph` captures `g = 1` (`ahmBound r 1 = 1`) and `g = 2` (`ahmBound r 2 = 2`)
+  directly while agreeing identically with `PaperLib`'s simple `MixedGraph` for all `g ≥ 3` and
+  `z = 1` (`mixedCageOrder_one_eq_simple`).
 -/
 
 public section
@@ -532,25 +538,74 @@ theorem ahm_bound_of_mixedGraph {V : Type*} [Fintype V] (X : MixedGraph V)
     _ = #((Finset.range g).biUnion ball) := (Finset.card_biUnion hdisj).symm
     _ ≤ Fintype.card V := Finset.card_le_univ _
 
-/-- Order-level AHM lower bound: any order `n` admitting an `(r, 1, g)`-graph satisfies
+/-- **AHM bound on any general `(r, 1)`-regular mixed graph**: every finite nonempty
+`GeneralMixedGraph V` satisfying `IsGenRegularParams G r 1` and `(g : ℕ∞) ≤ G.mixedEgirth` has
+order at least `ahmBound r g` (including `g = 0, 1, 2`). -/
+theorem ahm_bound_of_generalMixedGraph {V : Type*} [Fintype V] (G : GeneralMixedGraph V)
+    {r g : ℕ} (hreg : IsGenRegularParams G r 1) (hg : (g : ℕ∞) ≤ G.mixedEgirth) :
+    ahmBound r g ≤ Fintype.card V := by
+  rcases isGenRegularParams_iff.mp hreg with ⟨hne, _, hout, _⟩
+  by_cases hg0 : g = 0
+  · subst hg0
+    simp [ahmBound_def]
+  · by_cases hg1 : g = 1
+    · subst hg1
+      have hpos : 0 < Fintype.card V := Fintype.card_pos_iff.mpr hne
+      rw [ahmBound_def, Finset.sum_range_one]
+      simp
+      omega
+    · by_cases hg2 : g = 2
+      · subst hg2
+        have h2 := GeneralMixedGraph.two_le_card_of_one_out_two_egirth hout hg
+        rw [ahmBound_def, Finset.sum_range_succ, Finset.sum_range_one]
+        simpa using h2
+      · have hg3 : 3 ≤ g := by omega
+        have heg3 : (3 : ℕ∞) ≤ G.mixedEgirth := le_trans (Nat.cast_le.mpr hg3) hg
+        let X := GeneralMixedGraph.toMixedGraph heg3
+        classical
+        have hof : GeneralMixedGraph.ofMixedGraph X = G :=
+          GeneralMixedGraph.ofMixedGraph_toMixedGraph hout heg3
+        have hG_mix : G.IsMixedRegular 1 r := (isGenRegularParams_iff_isMixedRegular.mp hreg).2
+        have hX_mix : X.IsMixedRegular 1 r :=
+          (GeneralMixedGraph.isMixedRegular_ofMixedGraph_iff X 1 r).mp (hof ▸ hG_mix)
+        have hX_reg : IsRegularParams X r 1 :=
+          isRegularParams_iff_isMixedRegular.mpr ⟨hne, hX_mix⟩
+        have hX_eg : (g : ℕ∞) ≤ X.mixedEgirth := by
+          rwa [← GeneralMixedGraph.mixedEgirth_ofMixedGraph X, hof]
+        exact ahm_bound_of_mixedGraph X hX_reg hX_eg
+
+/-- Order-level AHM lower bound: any order `n` admitting a general `(r, 1, g)`-graph satisfies
 `ahmBound r g ≤ n`. -/
 theorem ahm_bound_of_existsRZGOrder {r g n : ℕ} (h : ExistsRZGOrder r 1 g n) :
     ahmBound r g ≤ n := by
-  obtain ⟨hpos, X, _, _, hX⟩ := MixedGraph.existsMixedRegularGirthOfOrder_iff.mp h
-  have : Nonempty (Fin n) := ⟨⟨0, hpos⟩⟩
-  have hreg : IsRegularParams X r 1 :=
-    isRegularParams_iff_isMixedRegular.mpr ⟨this, hX.isMixedRegular⟩
-  have hg3 : 3 ≤ g := hX.three_le_girth_of_pos_arc Nat.one_pos
-  have heg : X.mixedEgirth = g :=
-    (MixedGraph.mixedGirth_eq_iff_mixedEgirth_eq (by omega)).mp hX.mixedGirth_eq
-  simpa only [Fintype.card_fin] using ahm_bound_of_mixedGraph X hreg (by rw [heg])
+  by_cases hg0 : g = 0
+  · subst hg0
+    simp [ahmBound_def]
+  · obtain ⟨hpos, G, hG⟩ := GeneralMixedGraph.existsMixedRegularGirthOfOrder_iff.mp h
+    have : Nonempty (Fin n) := ⟨⟨0, hpos⟩⟩
+    obtain ⟨hG_reg, hG_mg⟩ := GeneralMixedGraph.isMixedRegularOfGirth_iff.mp hG
+    have hreg : IsGenRegularParams G r 1 :=
+      isGenRegularParams_iff_isMixedRegular.mpr ⟨this, hG_reg⟩
+    have heg : G.mixedEgirth = g :=
+      (GeneralMixedGraph.mixedGirth_eq_iff_mixedEgirth_eq hg0).mp hG_mg
+    simpa only [Fintype.card_fin] using ahm_bound_of_generalMixedGraph G hreg (by rw [heg])
 
-/-- **Theorem 1 (The AHM Bound)**: for all `r : ℕ` and `3 ≤ g`, the minimum order
-`mixedCageOrder r 1 g` of an `(r, 1, g)`-graph is at least
-$\sum_{i=0}^{g-1} n(r, \min(i, g - i - 1))$. -/
-theorem ahm_bound (r g : ℕ) (hg : 3 ≤ g) : ahmBound r g ≤ mixedCageOrder r 1 g :=
-  (MixedGraph.le_mixedCageOrder_iff (exists_isRZG_one r g hg)).mpr
-    fun _ h ↦ ahm_bound_of_existsRZGOrder h
+/-- **Theorem 1 (The AHM Bound)**: for all `r g : ℕ`, the minimum order `mixedCageOrder r 1 g`
+of a general `(r, 1, g)`-graph is at least $\sum_{i=0}^{g-1} n(r, \min(i, g - i - 1))$. -/
+theorem ahm_bound (r g : ℕ) : ahmBound r g ≤ mixedCageOrder r 1 g := by
+  by_cases hg0 : g = 0
+  · subst hg0
+    simp [ahmBound_def]
+  · have hg1 : 1 ≤ g := Nat.pos_of_ne_zero hg0
+    exact (GeneralMixedGraph.le_mixedCageOrder_iff (exists_isRZG_one r g hg1)).mpr
+      fun _ h ↦ ahm_bound_of_existsRZGOrder h
+
+/-- Simple-graph specialization of Theorem 1 on `PaperLib`'s `MixedGraph.mixedCageOrder` for
+`3 ≤ g`. -/
+theorem ahm_bound_simple (r g : ℕ) (hg : 3 ≤ g) :
+    ahmBound r g ≤ MixedGraph.mixedCageOrder 1 r g := by
+  rw [← mixedCageOrder_one_eq_simple hg]
+  exact ahm_bound r g
 
 end AHMTheorem
 

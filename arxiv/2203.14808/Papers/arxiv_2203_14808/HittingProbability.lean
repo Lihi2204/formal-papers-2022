@@ -41,26 +41,37 @@ the unnormalized integral $F_h(16)$ strictly exceeds $1$.
   $\alpha \ge 1$.
 - `Papers.arxiv_2203_14808.one_lt_hittingProb_subdiffusion_witness`: counterexample witness
   $1 < F_h(16)$ for sub-diffusion ($\alpha = 1/2$).
+- `Papers.arxiv_2203_14808.tendsto_hittingProb_atTop`: asymptotic mass
+  $\lim_{t \to \infty} F_h(t) = 1 / \alpha$.
+- `Papers.arxiv_2203_14808.tendsto_scaledHittingProb_atTop`: normalized asymptotic mass
+  $\lim_{t \to \infty} \alpha F_h(t) = 1$.
+- `Papers.arxiv_2203_14808.integral_Ioi_avgFHTDClosedForm` and
+  `Papers.arxiv_2203_14808.integral_Ioi_tail_avgFHTDClosedForm`: improper integral $1 / \alpha$
+  and tail integral $1 / \alpha - F_h(T)$ over $(T, \infty)$.
 
 ## Source correspondence
 
 - Section II (`hittingProb`, `hittingProb_zero`, `hittingProb_nonneg`,
   `intervalIntegrable_avgFHTDClosedForm`, `hittingProb_eq_integral_avgFHTDIntegral`,
-  `monotoneOn_hittingProb`, `hittingProb_le_inv_alpha`, `hittingProb_le_one_of_one_le`).
+  `monotoneOn_hittingProb`, `hittingProb_le_inv_alpha`, `hittingProb_le_one_of_one_le`,
+  `tendsto_hittingProb_atTop`, `tendsto_scaledHittingProb_atTop`,
+  `integral_Ioi_avgFHTDClosedForm`, `integral_Ioi_tail_avgFHTDClosedForm`).
 - Section III, Eqs. (5)–(6) (`one_lt_hittingProb_subdiffusion_witness`).
 
 ## Formalization notes
 
-- For sub-diffusion ($0 < \alpha < 1$), the unnormalized static FHTD in Eq. (1) integrates to
-  $1 / \alpha > 1$ (`integral_Ioi_staticFHTD`), so $F_h(t)$ can exceed $1$ (`1 < F_h(16)` at
-  $\alpha = 1/2$, `one_lt_hittingProb_subdiffusion_witness`), rather than approaching
-  $F_h(\infty) = 1$
-  as used in Eq. (6), unless normalized by $\alpha$.
+- For both sub-diffusion ($0 < \alpha < 1$) and super-diffusion ($\alpha > 1$), the unnormalized
+  static FHTD in Eq. (1) integrates to $1 / \alpha \ne 1$ (`integral_Ioi_staticFHTD`), so
+  $F_h(t) \to 1 / \alpha$ (`tendsto_hittingProb_atTop`) rather than $1$. For $0 < \alpha < 1$,
+  $F_h(t)$ can exceed $1$ (`1 < F_h(16)` at $\alpha = 1/2$,
+  `one_lt_hittingProb_subdiffusion_witness`); for $\alpha > 1$, $F_h(\infty) = 1 / \alpha < 1$.
+  Normalizing by $\alpha$ gives $\lim_{t \to \infty} \alpha F_h(t) = 1$ for all $\alpha > 0$
+  (`tendsto_scaledHittingProb_atTop`).
 -/
 
 namespace Papers.arxiv_2203_14808
 
-open MeasureTheory Real Set
+open MeasureTheory Real Set Filter Topology
 
 public section
 
@@ -275,14 +286,15 @@ theorem monotoneOn_hittingProb {D_mr D_tr T_s α r₀ : ℝ} {k : ℕ}
     · exact avgFHTDClosedForm_nonneg hDmr hDtr.le hTs.le ht_pos hr₀
   linarith
 
-/-! ### Total mass bound $F_h(t) \le 1 / \alpha$ and sub-diffusive witness -/
-
-/-- For any $\alpha > 0$, $D_{m,r} > 0$, $D_{t,r} > 0$, $T_s > 0$, $k \ge 1$, and $r_0 \ge 0$,
-the cumulative hitting probability satisfies $F_h(t) \le 1 / \alpha$ for all $t \ge 0$. -/
-theorem hittingProb_le_inv_alpha {D_mr D_tr T_s α r₀ t : ℝ} {k : ℕ}
+private lemma hittingProb_outer_spec {D_mr D_tr T_s α r₀ t : ℝ} {k : ℕ}
     (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα : 0 < α)
     (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k) (ht : 0 ≤ t) :
-    hittingProb D_mr D_tr T_s α r₀ k t ≤ 1 / α := by
+    let σ_k : ℝ := Real.sqrt (2 * (k : ℝ) * T_s ^ α * D_tr)
+    let F_t : ℝ → ℝ := fun r_k ↦
+      (∫ t_h in Ioc (0 : ℝ) t, staticFHTD D_mr α r_k t_h) * distancePDF r₀ σ_k r_k
+    hittingProb D_mr D_tr T_s α r₀ k t = ∫ r_k in Ioi (0 : ℝ), F_t r_k ∧
+      Integrable F_t (volume.restrict (Ioi 0)) ∧
+      (∀ r_k ∈ Ioi (0 : ℝ), 0 ≤ F_t r_k ∧ F_t r_k ≤ (1 / α) * distancePDF r₀ σ_k r_k) := by
   let σ_k : ℝ := Real.sqrt (2 * (k : ℝ) * T_s ^ α * D_tr)
   have hk' : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hk)
   have hσ_pos : 0 < σ_k := Real.sqrt_pos.mpr (by positivity)
@@ -308,45 +320,6 @@ theorem hittingProb_le_inv_alpha {D_mr D_tr T_s α r₀ t : ℝ} {k : ℕ}
       exact ((((measurable_snd.pow_const 2).neg.div measurable_const).add
         (measurable_const.mul ((measurable_const.mul measurable_snd).div measurable_const))).exp)
     exact hs.mul hd
-  have hinner_bound : ∀ r_k ∈ Ioi (0 : ℝ),
-      ∫⁻ t_h, ENNReal.ofReal (K (t_h, r_k)) ∂μ₁ ≤
-        ENNReal.ofReal ((1 / α) * distancePDF r₀ σ_k r_k) := by
-    intro r_k hr_k
-    have hr_pos : 0 < r_k := mem_Ioi.mp hr_k
-    have hstatic_int : Integrable (fun t_h : ℝ ↦ staticFHTD D_mr α r_k t_h) μ₂ :=
-      integrableOn_Ioi_staticFHTD hDmr hα hr_pos
-    have hsub : μ₁ ≤ μ₂ := Measure.restrict_mono Set.Ioc_subset_Ioi_self le_rfl
-    have hle1 : ∫⁻ t_h, ENNReal.ofReal (K (t_h, r_k)) ∂μ₁ ≤
-        ∫⁻ t_h, ENNReal.ofReal (K (t_h, r_k)) ∂μ₂ := lintegral_mono' hsub le_rfl
-    have hK_int2 : Integrable (fun t_h : ℝ ↦ K (t_h, r_k)) μ₂ :=
-      hstatic_int.mul_const (distancePDF r₀ σ_k r_k)
-    have hK_ae2 : 0 ≤ᵐ[μ₂] fun t_h : ℝ ↦ K (t_h, r_k) :=
-      Filter.Eventually.of_forall fun t_h ↦ hK_nn (t_h, r_k) hr_pos
-    have heq_int : ∫⁻ t_h, ENNReal.ofReal (K (t_h, r_k)) ∂μ₂ =
-        ENNReal.ofReal ((1 / α) * distancePDF r₀ σ_k r_k) := by
-      rw [← ofReal_integral_eq_lintegral_ofReal hK_int2 hK_ae2,
-        show (fun t_h : ℝ ↦ K (t_h, r_k)) =
-          (fun t_h : ℝ ↦ staticFHTD D_mr α r_k t_h * distancePDF r₀ σ_k r_k) from rfl,
-        integral_mul_const, integral_Ioi_staticFHTD hDmr hα hr_pos]
-    exact hle1.trans_eq heq_int
-  have htonelli : ∫⁻ t_h, ∫⁻ r_k, ENNReal.ofReal (K (t_h, r_k)) ∂μ₂ ∂μ₁ ≤
-      ENNReal.ofReal (1 / α) := by
-    rw [lintegral_lintegral_swap (Measurable.ennreal_ofReal hK_meas).aemeasurable]
-    have hmono : ∫⁻ r_k, ∫⁻ t_h, ENNReal.ofReal (K (t_h, r_k)) ∂μ₁ ∂μ₂ ≤
-        ∫⁻ r_k, ENNReal.ofReal ((1 / α) * distancePDF r₀ σ_k r_k) ∂μ₂ := by
-      refine lintegral_mono_ae ?_
-      rw [ae_restrict_iff' measurableSet_Ioi]
-      exact Filter.Eventually.of_forall hinner_bound
-    have hdist_int : Integrable (fun r_k : ℝ ↦ (1 / α) * distancePDF r₀ σ_k r_k) μ₂ :=
-      (integrableOn_Ioi_distancePDF r₀ hσ_pos).const_mul (1 / α)
-    have hdist_nn : 0 ≤ᵐ[μ₂] fun r_k : ℝ ↦ (1 / α) * distancePDF r₀ σ_k r_k :=
-      Filter.Eventually.of_forall fun r_k ↦
-        mul_nonneg (one_div_nonneg.mpr hα.le) (distancePDF_nonneg r₀ σ_k r_k)
-    have hdist_eq : ∫⁻ r_k, ENNReal.ofReal ((1 / α) * distancePDF r₀ σ_k r_k) ∂μ₂ =
-        ENNReal.ofReal (1 / α) := by
-      rw [← ofReal_integral_eq_lintegral_ofReal hdist_int hdist_nn, integral_const_mul,
-        integral_Ioi_distancePDF_eq_one r₀ hσ_pos, mul_one]
-    exact hmono.trans_eq hdist_eq
   have hclosed_eq : ∀ t_h ∈ Ioc (0 : ℝ) t,
       ENNReal.ofReal (avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k) =
         ∫⁻ r_k, ENNReal.ofReal (K (t_h, r_k)) ∂μ₂ := by
@@ -460,20 +433,119 @@ theorem hittingProb_le_inv_alpha {D_mr D_tr T_s α r₀ t : ℝ} {k : ℕ}
     rw [ae_restrict_iff' measurableSet_Ioc]
     exact Filter.Eventually.of_forall fun t_h ht_h ↦
       avgFHTDClosedForm_nonneg hDmr.le hDtr.le hTs.le ht_h.1 hr₀
+  let F_t : ℝ → ℝ := fun r_k ↦
+    (∫ t_h in Ioc (0 : ℝ) t, staticFHTD D_mr α r_k t_h) * distancePDF r₀ σ_k r_k
+  have hinner_eq : ∀ r_k ∈ Ioi (0 : ℝ),
+      ∫⁻ t_h, ENNReal.ofReal (K (t_h, r_k)) ∂μ₁ = ENNReal.ofReal (F_t r_k) := by
+    intro r_k hr_k
+    have hr_pos : 0 < r_k := mem_Ioi.mp hr_k
+    have hsub : μ₁ ≤ μ₂ := Measure.restrict_mono Set.Ioc_subset_Ioi_self le_rfl
+    have hK_int1 : Integrable (fun t_h : ℝ ↦ K (t_h, r_k)) μ₁ :=
+      ((integrableOn_Ioi_staticFHTD hDmr hα hr_pos).mul_const
+        (distancePDF r₀ σ_k r_k)).mono_measure hsub
+    have hK_ae1 : 0 ≤ᵐ[μ₁] fun t_h : ℝ ↦ K (t_h, r_k) :=
+      Filter.Eventually.of_forall fun t_h ↦ hK_nn (t_h, r_k) hr_pos
+    rw [← ofReal_integral_eq_lintegral_ofReal hK_int1 hK_ae1]
+    dsimp only [F_t]
+    rw [show (fun t_h : ℝ ↦ K (t_h, r_k)) =
+        (fun t_h : ℝ ↦ staticFHTD D_mr α r_k t_h * distancePDF r₀ σ_k r_k) from rfl,
+      integral_mul_const]
+  have hFt_nn : ∀ r_k ∈ Ioi (0 : ℝ), 0 ≤ F_t r_k := by
+    intro r_k hr_k
+    have hr_pos : 0 < r_k := mem_Ioi.mp hr_k
+    refine mul_nonneg (integral_nonneg_of_ae ?_) (distancePDF_nonneg r₀ σ_k r_k)
+    exact Filter.Eventually.of_forall fun t_h ↦ staticFHTD_nonneg hr_pos.le
+  have hFt_le : ∀ r_k ∈ Ioi (0 : ℝ), F_t r_k ≤ (1 / α) * distancePDF r₀ σ_k r_k := by
+    intro r_k hr_k
+    have hr_pos : 0 < r_k := mem_Ioi.mp hr_k
+    have hstatic_int2 : Integrable (fun t_h : ℝ ↦ staticFHTD D_mr α r_k t_h) μ₂ :=
+      integrableOn_Ioi_staticFHTD hDmr hα hr_pos
+    have hle : ∫ t_h in Ioc (0 : ℝ) t, staticFHTD D_mr α r_k t_h ≤
+        ∫ t_h in Ioi (0 : ℝ), staticFHTD D_mr α r_k t_h :=
+      setIntegral_mono_set hstatic_int2
+        (Filter.Eventually.of_forall fun t_h ↦ staticFHTD_nonneg hr_pos.le)
+        (Filter.Eventually.of_forall fun _ h ↦ h.1)
+    rw [integral_Ioi_staticFHTD hDmr hα hr_pos] at hle
+    exact mul_le_mul_of_nonneg_right hle (distancePDF_nonneg r₀ σ_k r_k)
+  have hFt_meas : AEStronglyMeasurable F_t μ₂ := by
+    have hm : Measurable (fun r_k : ℝ ↦ (∫⁻ t_h, ENNReal.ofReal (K (t_h, r_k)) ∂μ₁).toReal) :=
+      ((Measurable.ennreal_ofReal hK_meas).lintegral_prod_left).ennreal_toReal
+    refine hm.aestronglyMeasurable.congr ?_
+    change ∀ᵐ r_k : ℝ ∂volume.restrict (Ioi 0),
+      (∫⁻ t_h, ENNReal.ofReal (K (t_h, r_k)) ∂μ₁).toReal = F_t r_k
+    rw [ae_restrict_iff' measurableSet_Ioi]
+    exact Filter.Eventually.of_forall fun r_k hr_k ↦ by
+      rw [hinner_eq r_k hr_k, ENNReal.toReal_ofReal (hFt_nn r_k hr_k)]
+  have hFt_int : Integrable F_t μ₂ := by
+    have hdom : Integrable (fun r_k : ℝ ↦ (1 / α) * distancePDF r₀ σ_k r_k) μ₂ :=
+      (integrableOn_Ioi_distancePDF r₀ hσ_pos).const_mul (1 / α)
+    refine hdom.mono' hFt_meas ?_
+    change ∀ᵐ r_k : ℝ ∂volume.restrict (Ioi 0), ‖F_t r_k‖ ≤ (1 / α) * distancePDF r₀ σ_k r_k
+    rw [ae_restrict_iff' measurableSet_Ioi]
+    exact Filter.Eventually.of_forall fun r_k hr_k ↦ by
+      rw [Real.norm_of_nonneg (hFt_nn r_k hr_k)]
+      exact hFt_le r_k hr_k
+  have hFt_ae : 0 ≤ᵐ[μ₂] F_t := by
+    change ∀ᵐ r_k : ℝ ∂volume.restrict (Ioi 0), 0 ≤ F_t r_k
+    rw [ae_restrict_iff' measurableSet_Ioi]
+    exact Filter.Eventually.of_forall hFt_nn
   have hlhs : ENNReal.ofReal (hittingProb D_mr D_tr T_s α r₀ k t) =
-      ∫⁻ t_h, ∫⁻ r_k, ENNReal.ofReal (K (t_h, r_k)) ∂μ₂ ∂μ₁ := by
+      ENNReal.ofReal (∫ r_k in Ioi (0 : ℝ), F_t r_k) := by
     rw [hittingProb_def, intervalIntegral.integral_of_le ht]
     change ENNReal.ofReal (∫ t_h, avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k ∂μ₁) = _
     rw [ofReal_integral_eq_lintegral_ofReal hitg hitg_nn]
-    refine lintegral_congr_ae ?_
-    change ∀ᵐ t_h : ℝ ∂volume.restrict (Ioc 0 t),
-      ENNReal.ofReal (avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k) =
-        ∫⁻ r_k, ENNReal.ofReal (K (t_h, r_k)) ∂μ₂
-    rw [ae_restrict_iff' measurableSet_Ioc]
-    exact Filter.Eventually.of_forall hclosed_eq
-  have hle_enn : ENNReal.ofReal (hittingProb D_mr D_tr T_s α r₀ k t) ≤ ENNReal.ofReal (1 / α) := by
-    rw [hlhs]; exact htonelli
-  exact (ENNReal.ofReal_le_ofReal_iff (one_div_nonneg.mpr hα.le)).mp hle_enn
+    have hswap : ∫⁻ t_h, ENNReal.ofReal (avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k) ∂μ₁ =
+        ∫⁻ r_k, ∫⁻ t_h, ENNReal.ofReal (K (t_h, r_k)) ∂μ₁ ∂μ₂ := by
+      calc ∫⁻ t_h, ENNReal.ofReal (avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k) ∂μ₁
+          = ∫⁻ t_h, ∫⁻ r_k, ENNReal.ofReal (K (t_h, r_k)) ∂μ₂ ∂μ₁ := by
+              refine lintegral_congr_ae ?_
+              change ∀ᵐ t_h : ℝ ∂volume.restrict (Ioc 0 t),
+                ENNReal.ofReal (avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k) =
+                  ∫⁻ r_k, ENNReal.ofReal (K (t_h, r_k)) ∂μ₂
+              rw [ae_restrict_iff' measurableSet_Ioc]
+              exact Filter.Eventually.of_forall hclosed_eq
+        _ = ∫⁻ r_k, ∫⁻ t_h, ENNReal.ofReal (K (t_h, r_k)) ∂μ₁ ∂μ₂ :=
+              lintegral_lintegral_swap (Measurable.ennreal_ofReal hK_meas).aemeasurable
+    rw [hswap]
+    have hcongr : ∫⁻ r_k, ∫⁻ t_h, ENNReal.ofReal (K (t_h, r_k)) ∂μ₁ ∂μ₂ =
+        ∫⁻ r_k, ENNReal.ofReal (F_t r_k) ∂μ₂ := by
+      refine lintegral_congr_ae ?_
+      change ∀ᵐ r_k : ℝ ∂volume.restrict (Ioi 0),
+        ∫⁻ t_h, ENNReal.ofReal (K (t_h, r_k)) ∂μ₁ = ENNReal.ofReal (F_t r_k)
+      rw [ae_restrict_iff' measurableSet_Ioi]
+      exact Filter.Eventually.of_forall hinner_eq
+    rw [hcongr, ← ofReal_integral_eq_lintegral_ofReal hFt_int hFt_ae]
+  have hrhs_nn : 0 ≤ ∫ r_k in Ioi (0 : ℝ), F_t r_k :=
+    integral_nonneg_of_ae hFt_ae
+  refine ⟨(ENNReal.ofReal_eq_ofReal_iff
+    (hittingProb_nonneg hDmr.le hDtr.le hTs.le hr₀ ht) hrhs_nn).mp hlhs, hFt_int, ?_⟩
+  exact fun r_k hr_k ↦ ⟨hFt_nn r_k hr_k, hFt_le r_k hr_k⟩
+
+/-- For any $\alpha > 0$, $D_{m,r} > 0$, $D_{t,r} > 0$, $T_s > 0$, $k \ge 1$, and $r_0 \ge 0$,
+the cumulative hitting probability satisfies $F_h(t) \le 1 / \alpha$ for all $t \ge 0$. -/
+theorem hittingProb_le_inv_alpha {D_mr D_tr T_s α r₀ t : ℝ} {k : ℕ}
+    (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα : 0 < α)
+    (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k) (ht : 0 ≤ t) :
+    hittingProb D_mr D_tr T_s α r₀ k t ≤ 1 / α := by
+  let σ_k : ℝ := Real.sqrt (2 * (k : ℝ) * T_s ^ α * D_tr)
+  have hk' : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hk)
+  have hσ_pos : 0 < σ_k := Real.sqrt_pos.mpr (by positivity)
+  obtain ⟨heq, hFt_int, hFt_bnd⟩ := hittingProb_outer_spec hDmr hDtr hTs hα hr₀ hk ht
+  rw [heq]
+  have hdom : Integrable (fun r_k : ℝ ↦ (1 / α) * distancePDF r₀ σ_k r_k)
+      (volume.restrict (Ioi 0)) :=
+    (integrableOn_Ioi_distancePDF r₀ hσ_pos).const_mul (1 / α)
+  have hle_ae : ∀ᵐ r_k : ℝ ∂volume.restrict (Ioi 0),
+      (∫ t_h in Ioc (0 : ℝ) t, staticFHTD D_mr α r_k t_h) * distancePDF r₀ σ_k r_k ≤
+        (1 / α) * distancePDF r₀ σ_k r_k := by
+    rw [ae_restrict_iff' measurableSet_Ioi]
+    exact Filter.Eventually.of_forall fun r_k hr_k ↦ (hFt_bnd r_k hr_k).2
+  calc ∫ r_k in Ioi (0 : ℝ),
+        (∫ t_h in Ioc (0 : ℝ) t, staticFHTD D_mr α r_k t_h) * distancePDF r₀ σ_k r_k
+      ≤ ∫ r_k in Ioi (0 : ℝ), (1 / α) * distancePDF r₀ σ_k r_k :=
+        integral_mono_ae hFt_int hdom hle_ae
+    _ = 1 / α := by
+        rw [integral_const_mul, integral_Ioi_distancePDF_eq_one r₀ hσ_pos, mul_one]
 
 /-- For normal and super-diffusive exponents ($\alpha \ge 1$), the cumulative hitting probability
 satisfies $F_h(t) \le 1$ for all $t \ge 0$. -/
@@ -484,6 +556,138 @@ theorem hittingProb_le_one_of_one_le {D_mr D_tr T_s α r₀ t : ℝ} {k : ℕ}
   have hα_pos : 0 < α := zero_lt_one.trans_le hα
   exact (hittingProb_le_inv_alpha hDmr hDtr hTs hα_pos hr₀ hk ht).trans
     ((div_le_one hα_pos).mpr hα)
+
+/-- Asymptotic limit of the unnormalized cumulative hitting probability:
+$\lim_{t \to \infty} F_h(t) = 1 / \alpha$ for every $\alpha > 0$. -/
+theorem tendsto_hittingProb_atTop {D_mr D_tr T_s α r₀ : ℝ} {k : ℕ}
+    (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα : 0 < α)
+    (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k) :
+    Tendsto (hittingProb D_mr D_tr T_s α r₀ k) atTop (nhds (1 / α)) := by
+  let σ_k : ℝ := Real.sqrt (2 * (k : ℝ) * T_s ^ α * D_tr)
+  have hk' : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hk)
+  have hσ_pos : 0 < σ_k := Real.sqrt_pos.mpr (by positivity)
+  let F : ℝ → ℝ → ℝ := fun t r_k ↦
+    (∫ t_h in Ioc (0 : ℝ) t, staticFHTD D_mr α r_k t_h) * distancePDF r₀ σ_k r_k
+  let bound : ℝ → ℝ := fun r_k ↦ (1 / α) * distancePDF r₀ σ_k r_k
+  have hbound_int : Integrable bound (volume.restrict (Ioi 0)) :=
+    (integrableOn_Ioi_distancePDF r₀ hσ_pos).const_mul (1 / α)
+  have hF_meas : ∀ᶠ t in (atTop : Filter ℝ),
+      AEStronglyMeasurable (F t) (volume.restrict (Ioi 0)) :=
+    (eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦
+      (hittingProb_outer_spec hDmr hDtr hTs hα hr₀ hk ht).2.1.aestronglyMeasurable
+  have hF_bound : ∀ᶠ t in (atTop : Filter ℝ), ∀ᵐ r_k ∂(volume.restrict (Ioi 0)),
+      ‖F t r_k‖ ≤ bound r_k :=
+    (eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦ by
+      rw [ae_restrict_iff' measurableSet_Ioi]
+      exact Filter.Eventually.of_forall fun r_k hr_k ↦ by
+        have hspec := (hittingProb_outer_spec hDmr hDtr hTs hα hr₀ hk ht).2.2 r_k hr_k
+        rw [Real.norm_of_nonneg hspec.1]
+        exact hspec.2
+  have hF_lim : ∀ᵐ r_k ∂(volume.restrict (Ioi 0)),
+      Tendsto (fun t ↦ F t r_k) atTop (nhds (bound r_k)) := by
+    rw [ae_restrict_iff' measurableSet_Ioi]
+    exact Filter.Eventually.of_forall fun r_k hr_k ↦ by
+      have hr_pos : 0 < r_k := mem_Ioi.mp hr_k
+      have hstatic_int : IntegrableOn (fun t_h : ℝ ↦ staticFHTD D_mr α r_k t_h) (Ioi 0) :=
+        integrableOn_Ioi_staticFHTD hDmr hα hr_pos
+      have hint_tendsto :
+          Tendsto (fun t : ℝ ↦ ∫ t_h in (0 : ℝ)..t, staticFHTD D_mr α r_k t_h)
+            atTop (nhds (∫ t_h in Ioi (0 : ℝ), staticFHTD D_mr α r_k t_h)) :=
+        intervalIntegral_tendsto_integral_Ioi 0 hstatic_int tendsto_id
+      have hint_tendsto' :
+          Tendsto (fun t : ℝ ↦ ∫ t_h in Ioc (0 : ℝ) t, staticFHTD D_mr α r_k t_h)
+            atTop (nhds (1 / α)) := by
+        rw [integral_Ioi_staticFHTD hDmr hα hr_pos] at hint_tendsto
+        refine hint_tendsto.congr' ?_
+        exact (eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦
+          intervalIntegral.integral_of_le ht
+      exact hint_tendsto'.mul_const (distancePDF r₀ σ_k r_k)
+  have hInt_tendsto :
+      Tendsto (fun t : ℝ ↦ ∫ r_k in Ioi (0 : ℝ), F t r_k)
+        atTop (nhds (∫ r_k in Ioi (0 : ℝ), bound r_k)) :=
+    tendsto_integral_filter_of_dominated_convergence bound hF_meas hF_bound hbound_int hF_lim
+  have hbound_val : ∫ r_k in Ioi (0 : ℝ), bound r_k = 1 / α := by
+    dsimp only [bound]
+    rw [integral_const_mul, integral_Ioi_distancePDF_eq_one r₀ hσ_pos, mul_one]
+  rw [hbound_val] at hInt_tendsto
+  refine hInt_tendsto.congr' ?_
+  exact (eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦
+    ((hittingProb_outer_spec hDmr hDtr hTs hα hr₀ hk ht).1).symm
+
+/-- For normal diffusion ($\alpha = 1$), the unnormalized cumulative hitting probability converges
+to $1$ as $t \to \infty$. -/
+theorem tendsto_hittingProb_atTop_normal {D_mr D_tr T_s r₀ : ℝ} {k : ℕ}
+    (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k) :
+    Tendsto (hittingProb D_mr D_tr T_s 1 r₀ k) atTop (nhds 1) := by
+  simpa using tendsto_hittingProb_atTop hDmr hDtr hTs zero_lt_one hr₀ hk
+
+/-- For every anomalous-diffusion exponent $\alpha > 0$, the $\alpha$-normalized cumulative
+hitting probability $t \mapsto \alpha F_h(t)$ converges to $1$ as $t \to \infty$. -/
+theorem tendsto_scaledHittingProb_atTop {D_mr D_tr T_s α r₀ : ℝ} {k : ℕ}
+    (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα : 0 < α)
+    (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k) :
+    Tendsto (fun t : ℝ ↦ α * hittingProb D_mr D_tr T_s α r₀ k t) atTop (nhds 1) := by
+  have hlim := (tendsto_hittingProb_atTop hDmr hDtr hTs hα hr₀ hk).const_mul α
+  rw [mul_one_div_cancel hα.ne'] at hlim
+  exact hlim
+
+/-- The closed-form averaged FHTD `avgFHTDClosedForm` is integrable on $(0, \infty)$ for all
+$\alpha > 0$, $D_{m,r} > 0$, $D_{t,r} > 0$, $T_s > 0$, $r_0 \ge 0$, and $k \ge 1$. -/
+theorem integrableOn_Ioi_avgFHTDClosedForm {D_mr D_tr T_s α r₀ : ℝ} {k : ℕ}
+    (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα : 0 < α)
+    (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k) :
+    IntegrableOn (fun t_h : ℝ ↦ avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k) (Ioi 0) := by
+  refine integrableOn_Ioi_of_intervalIntegral_norm_bounded (1 / α) 0
+    (b := fun n : ℕ ↦ (n : ℝ))
+    (fun n ↦ (intervalIntegrable_avgFHTDClosedForm hDmr.le hDtr hTs hα hr₀ hk
+      (Nat.cast_nonneg n)).1)
+    tendsto_natCast_atTop_atTop ?_
+  refine Filter.Eventually.of_forall fun n : ℕ ↦ ?_
+  have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+  have hcongr : ∫ t_h in (0 : ℝ)..(n : ℝ), ‖avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k‖ =
+      hittingProb D_mr D_tr T_s α r₀ k (n : ℝ) := by
+    rw [hittingProb_def, intervalIntegral.integral_of_le hn,
+      intervalIntegral.integral_of_le hn]
+    refine setIntegral_congr_fun measurableSet_Ioc fun t_h ht_h ↦ ?_
+    exact Real.norm_of_nonneg (avgFHTDClosedForm_nonneg hDmr.le hDtr.le hTs.le ht_h.1 hr₀)
+  rw [hcongr]
+  exact hittingProb_le_inv_alpha hDmr hDtr hTs hα hr₀ hk hn
+
+/-- The improper integral of the closed-form averaged FHTD over $(0, \infty)$ equals
+$1 / \alpha$. -/
+theorem integral_Ioi_avgFHTDClosedForm {D_mr D_tr T_s α r₀ : ℝ} {k : ℕ}
+    (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα : 0 < α)
+    (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k) :
+    ∫ t_h in Ioi (0 : ℝ), avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k = 1 / α := by
+  have hint := integrableOn_Ioi_avgFHTDClosedForm hDmr hDtr hTs hα hr₀ hk
+  have hlim1 : Tendsto (hittingProb D_mr D_tr T_s α r₀ k) atTop
+      (nhds (∫ t_h in Ioi (0 : ℝ), avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k)) :=
+    intervalIntegral_tendsto_integral_Ioi 0 hint tendsto_id
+  have hlim2 := tendsto_hittingProb_atTop hDmr hDtr hTs hα hr₀ hk
+  exact tendsto_nhds_unique hlim1 hlim2
+
+/-- For any $T \ge 0$, the tail integral of `avgFHTDClosedForm` over $(T, \infty)$ equals
+$1 / \alpha - F_h(T)$. -/
+theorem integral_Ioi_tail_avgFHTDClosedForm {D_mr D_tr T_s α r₀ T : ℝ} {k : ℕ}
+    (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα : 0 < α)
+    (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k) (hT : 0 ≤ T) :
+    ∫ t_h in Ioi T, avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k =
+      1 / α - hittingProb D_mr D_tr T_s α r₀ k T := by
+  have hint : IntegrableOn (fun t_h : ℝ ↦ avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k) (Ioi 0) :=
+    integrableOn_Ioi_avgFHTDClosedForm hDmr hDtr hTs hα hr₀ hk
+  have hsplit : Ioi (0 : ℝ) = Ioc 0 T ∪ Ioi T := (Ioc_union_Ioi_eq_Ioi hT).symm
+  have hdisj : Disjoint (Ioc (0 : ℝ) T) (Ioi T) := Set.Ioc_disjoint_Ioi_same
+  have hint1 : IntegrableOn (fun t_h : ℝ ↦ avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k) (Ioc 0 T) :=
+    hint.mono_set Ioc_subset_Ioi_self
+  have hint2 : IntegrableOn (fun t_h : ℝ ↦ avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k) (Ioi T) :=
+    hint.mono_set (Ioi_subset_Ioi hT)
+  have hadd : ∫ t_h in Ioi (0 : ℝ), avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k =
+      (∫ t_h in Ioc (0 : ℝ) T, avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k) +
+        (∫ t_h in Ioi T, avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k) := by
+    rw [hsplit, setIntegral_union hdisj measurableSet_Ioi hint1 hint2]
+  rw [integral_Ioi_avgFHTDClosedForm hDmr hDtr hTs hα hr₀ hk,
+    ← intervalIntegral.integral_of_le hT, ← hittingProb_def] at hadd
+  linarith
 
 /-- Sub-diffusive counterexample witness: for $\alpha = 1 / 2$ and
 $(D_{m,r}, D_{t,r}, T_s, r_0, k, t) = (1, 1, 1, 0, 1, 16)$, the unnormalized cumulative hitting

@@ -110,20 +110,19 @@ Source file: `ex_article.tex` (`arXiv:2211.01209v1`):
   `interactionEquivFinsetPairs`, `RowCovers`, `coverageCount`, `IsExactlyCovered`, `IsCovered`,
   `IsCoveringArray`, `isCoveringArray_iff_forall_interaction`, `coveringArrayNumber`,
   `IsRowOptimal`.
-- Section 2 (`\label{sec:basic_facts}`, lines 141–154): `mul_pow_le_coveringArrayNumber`,
+- Section 2 (lines 141–154): `mul_pow_le_coveringArrayNumber`,
   `coveringArrayNumber_le_succ_cols`, `coveringArrayNumber_mono_cols`,
   `coveringArrayNumber_le_succ_index`, `coveringArrayNumber_mono_index`,
   `mul_coveringArrayNumber_pred_le`, `coveringArrayNumber_pred_le_div`,
   `coveringArrayNumber_one_add_pred_le`, `coveringArrayNumber_le_mul_coveringArrayNumber_one`.
-- Section 4 (`\label{sec:slj}`,
-  lines 250–262, 364–380): `IsOrthogonalArray`, `IsOrthogonalArray.rows_eq_mul_pow`,
+- Section 4 (lines 250–262, 364–380): `IsOrthogonalArray`, `IsOrthogonalArray.rows_eq_mul_pow`,
   `exists_isOrthogonalArray_self`, `coveringArrayNumber_self`, `injective_col_of_isCoveringArray`,
   `cols_le_pow_coveringArrayNumber`, `log_cols_div_log_alphabet_le_coveringArrayNumber`,
   `uniformArrayMeasure`, `isProbabilityMeasure_uniformArrayMeasure`,
   `uniformArrayMeasure_real_apply`, `iIndepFun_col_uniformArrayMeasure`,
   `uniformArrayMeasure_real_coverageCount_eq`, `uniformArrayMeasure_real_not_isCovered_eq`,
   `coveringArrayNumber_le_of_binomialSum_lt_one`.
-- Section 6 (`\label{sec:two_stage}`, lines 495–498, 632–637, 732–735):
+- Section 6 (lines 495–498, 632–637, 732–735):
   `coveringArrayNumber_le_add_mul_uncovered`, `coveringArrayNumber_le_add_sum_deficit`,
   `coveringArrayNumber_le_add_mul_expected_uncovered`,
   `coveringArrayNumber_le_add_expected_deficit`.
@@ -133,7 +132,7 @@ Source file: `ex_article.tex` (`arXiv:2211.01209v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
@@ -263,7 +262,7 @@ private lemma interactionEquivFinsetPairs_right_inv {t k v : ℕ}
 /-- Explicit equivalence between $t$-way interactions `Interaction t k v` and $t$-element sets of
 column-value pairs `P : Finset (Fin k × Fin v)` whose $t$ first coordinates are pairwise
 distinct. -/
-def interactionEquivFinsetPairs (t k v : ℕ) :
+@[expose] def interactionEquivFinsetPairs (t k v : ℕ) :
     Interaction t k v ≃
       {P : Finset (Fin k × Fin v) // P.card = t ∧ (P.image Prod.fst).card = t} where
   toFun I :=
@@ -286,7 +285,7 @@ theorem mem_interactionEquivFinsetPairs_apply {t k v : ℕ} (I : Interaction t k
 @[simp]
 theorem fst_interactionEquivFinsetPairs_symm_apply {t k v : ℕ}
     (P : {P : Finset (Fin k × Fin v) // P.card = t ∧ (P.image Prod.fst).card = t}) :
-    ((interactionEquivFinsetPairs t k v).symm P).1.1 = P.1.image Prod.fst := rfl
+    ((interactionEquivFinsetPairs t k v).symm P).1.1 = P.1.image Prod.fst := by rfl
 
 @[simp]
 theorem snd_interactionEquivFinsetPairs_symm_apply {t k v : ℕ}
@@ -316,12 +315,12 @@ def RowCovers {N t k v : ℕ} (A : Fin N → Fin k → Fin v) (r : Fin N)
 /-- Definitional unfolding of `RowCovers`. -/
 lemma rowCovers_def {N t k v : ℕ} (A : Fin N → Fin k → Fin v) (r : Fin N)
     (I : Interaction t k v) :
-    RowCovers A r I = (∀ c : I.1.1, A r c.1 = I.2 c) := rfl
+    RowCovers A r I = (∀ c : I.1.1, A r c.1 = I.2 c) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem rowCovers_iff {N t k v : ℕ} {A : Fin N → Fin k → Fin v} {r : Fin N}
     {I : Interaction t k v} :
-    RowCovers A r I ↔ ∀ c : I.1.1, A r c.1 = I.2 c := Iff.rfl
+    RowCovers A r I ↔ ∀ c : I.1.1, A r c.1 = I.2 c := by rfl
 
 /-- Decidability of `RowCovers`. -/
 instance instDecidableRowCovers {N t k v : ℕ} (A : Fin N → Fin k → Fin v) (r : Fin N)
@@ -334,7 +333,7 @@ def coverageCount {N t k v : ℕ} (A : Fin N → Fin k → Fin v) (I : Interacti
 
 /-- Definitional unfolding of `coverageCount`. -/
 lemma coverageCount_def {N t k v : ℕ} (A : Fin N → Fin k → Fin v) (I : Interaction t k v) :
-    coverageCount A I = (Finset.univ.filter fun r : Fin N ↦ RowCovers A r I).card := rfl
+    coverageCount A I = (Finset.univ.filter fun r : Fin N ↦ RowCovers A r I).card := by rfl
 
 /-- The coverage count of any interaction in an $N \times k$ array is at most $N$. -/
 theorem coverageCount_le_rows {N t k v : ℕ} (A : Fin N → Fin k → Fin v)
@@ -363,12 +362,12 @@ def IsExactlyCovered {N t k v : ℕ} (i : ℕ) (A : Fin N → Fin k → Fin v)
 /-- Definitional unfolding of `IsExactlyCovered`. -/
 lemma isExactlyCovered_def {N t k v : ℕ} (i : ℕ) (A : Fin N → Fin k → Fin v)
     (I : Interaction t k v) :
-    IsExactlyCovered i A I = (coverageCount A I = i) := rfl
+    IsExactlyCovered i A I = (coverageCount A I = i) := by rfl
 
 @[simp, grind =]
 theorem isExactlyCovered_iff {N t k v : ℕ} {i : ℕ} {A : Fin N → Fin k → Fin v}
     {I : Interaction t k v} :
-    IsExactlyCovered i A I ↔ coverageCount A I = i := Iff.rfl
+    IsExactlyCovered i A I ↔ coverageCount A I = i := by rfl
 
 /-- Decidability of `IsExactlyCovered`. -/
 instance instDecidableIsExactlyCovered {N t k v : ℕ} (i : ℕ) (A : Fin N → Fin k → Fin v)
@@ -384,12 +383,12 @@ def IsCovered {N t k v : ℕ} (lam : ℕ) (A : Fin N → Fin k → Fin v)
 /-- Definitional unfolding of `IsCovered`. -/
 lemma isCovered_def {N t k v : ℕ} (lam : ℕ) (A : Fin N → Fin k → Fin v)
     (I : Interaction t k v) :
-    IsCovered lam A I = (lam ≤ coverageCount A I) := rfl
+    IsCovered lam A I = (lam ≤ coverageCount A I) := by rfl
 
 @[simp, grind =]
 theorem isCovered_iff {N t k v : ℕ} {lam : ℕ} {A : Fin N → Fin k → Fin v}
     {I : Interaction t k v} :
-    IsCovered lam A I ↔ lam ≤ coverageCount A I := Iff.rfl
+    IsCovered lam A I ↔ lam ≤ coverageCount A I := by rfl
 
 /-- Decidability of `IsCovered`. -/
 instance instDecidableIsCovered {N t k v : ℕ} (lam : ℕ) (A : Fin N → Fin k → Fin v)
@@ -407,13 +406,13 @@ def IsCoveringArray {N k v : ℕ} (lam t : ℕ) (A : Fin N → Fin k → Fin v) 
 lemma isCoveringArray_def {N k v : ℕ} (lam t : ℕ) (A : Fin N → Fin k → Fin v) :
     IsCoveringArray lam t A =
       (∀ (S : Finset (Fin k)), S.card = t → ∀ x : S → Fin v,
-        lam ≤ (Finset.univ.filter fun r : Fin N ↦ ∀ c : S, A r c.1 = x c).card) := rfl
+        lam ≤ (Finset.univ.filter fun r : Fin N ↦ ∀ c : S, A r c.1 = x c).card) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCoveringArray_iff {N k v : ℕ} {lam t : ℕ} {A : Fin N → Fin k → Fin v} :
     IsCoveringArray lam t A ↔
       ∀ (S : Finset (Fin k)), S.card = t → ∀ x : S → Fin v,
-        lam ≤ (Finset.univ.filter fun r : Fin N ↦ ∀ c : S, A r c.1 = x c).card := Iff.rfl
+        lam ≤ (Finset.univ.filter fun r : Fin N ↦ ∀ c : S, A r c.1 = x c).card := by rfl
 
 /-- Equivalence between the subarray-restriction definition of a covering array and the condition
 that every $t$-way interaction in `Interaction t k v` is $\lambda$-covered. -/
@@ -439,11 +438,11 @@ def IsOrthogonalArray {N k v : ℕ} (lam t : ℕ) (A : Fin N → Fin k → Fin v
 
 /-- Definitional unfolding of `IsOrthogonalArray`. -/
 lemma isOrthogonalArray_def {N k v : ℕ} (lam t : ℕ) (A : Fin N → Fin k → Fin v) :
-    IsOrthogonalArray lam t A = (∀ I : Interaction t k v, coverageCount A I = lam) := rfl
+    IsOrthogonalArray lam t A = (∀ I : Interaction t k v, coverageCount A I = lam) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isOrthogonalArray_iff {N k v : ℕ} {lam t : ℕ} {A : Fin N → Fin k → Fin v} :
-    IsOrthogonalArray lam t A ↔ ∀ I : Interaction t k v, coverageCount A I = lam := Iff.rfl
+    IsOrthogonalArray lam t A ↔ ∀ I : Interaction t k v, coverageCount A I = lam := by rfl
 
 /-- Every orthogonal array of index $\lambda$ and strength $t$ is a covering array of index
 $\lambda$ and strength $t$. -/
@@ -569,7 +568,7 @@ noncomputable def coveringArrayNumber (lam t k v : ℕ) : ℕ :=
 /-- Definitional unfolding of `coveringArrayNumber`. -/
 lemma coveringArrayNumber_def (lam t k v : ℕ) :
     coveringArrayNumber lam t k v =
-      sInf {N : ℕ | ∃ A : Fin N → Fin k → Fin v, IsCoveringArray lam t A} := rfl
+      sInf {N : ℕ | ∃ A : Fin N → Fin k → Fin v, IsCoveringArray lam t A} := by rfl
 
 /-- An $N \times k$ array `A` over `Fin v` is row-optimal for parameters $(\lambda, t, k, v)$ if it
 is a covering array of index $\lambda$ and strength $t$ with $N = \mathsf{CAN}_\lambda(t, k, v)$
@@ -579,11 +578,11 @@ def IsRowOptimal {N k v : ℕ} (lam t : ℕ) (A : Fin N → Fin k → Fin v) : P
 
 /-- Definitional unfolding of `IsRowOptimal`. -/
 lemma isRowOptimal_def {N k v : ℕ} (lam t : ℕ) (A : Fin N → Fin k → Fin v) :
-    IsRowOptimal lam t A = (IsCoveringArray lam t A ∧ N = coveringArrayNumber lam t k v) := rfl
+    IsRowOptimal lam t A = (IsCoveringArray lam t A ∧ N = coveringArrayNumber lam t k v) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isRowOptimal_iff {N k v : ℕ} {lam t : ℕ} {A : Fin N → Fin k → Fin v} :
-    IsRowOptimal lam t A ↔ IsCoveringArray lam t A ∧ N = coveringArrayNumber lam t k v := Iff.rfl
+    IsRowOptimal lam t A ↔ IsCoveringArray lam t A ∧ N = coveringArrayNumber lam t k v := by rfl
 
 /-- For $1 \le v$, there exists a covering array on $\mathsf{CAN}_\lambda(t, k, v)$ rows. -/
 theorem exists_isCoveringArray_coveringArrayNumber (lam t k : ℕ) {v : ℕ} (hv : 1 ≤ v) :
@@ -1030,7 +1029,7 @@ lemma uniformArrayMeasure_def (N k v : ℕ) :
     uniformArrayMeasure N k v =
       (Measure.pi fun _ : Fin k ↦
         ProbabilityTheory.uniformOn (Set.univ : Set (Fin N → Fin v))).map
-          (fun C r c ↦ C c r) := rfl
+          (fun C r c ↦ C c r) := by rfl
 
 private lemma isProbabilityMeasure_uniformCol {N v : ℕ} (hv : 1 ≤ v) :
     IsProbabilityMeasure (ProbabilityTheory.uniformOn (Set.univ : Set (Fin N → Fin v))) := by

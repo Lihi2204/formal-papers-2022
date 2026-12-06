@@ -61,20 +61,27 @@ to `2`-regular circulant block diagonal matrices.
 ## Source correspondence
 
 - `circulant_block.tex` (`arXiv:2204.08942v2`):
-  - `\label{eq:rank_D_n_k}`: `Papers.arxiv_2204_08942.circulantZeros`,
-    `Papers.arxiv_2204_08942.rank_circulantZeros`.
-  - `\label{def:circ_block}`: `Papers.arxiv_2204_08942.circulantBlockDiag`,
+  - Section 1, `D_{n, k}` rank equation (`circulant_block.tex:208-213`):
+    `Papers.arxiv_2204_08942.circulantZeros`, `Papers.arxiv_2204_08942.rank_circulantZeros`.
+  - Definition 1.1 (`circulant_block.tex:224-228`):
+    `Papers.arxiv_2204_08942.circulantBlockDiag`,
     `Papers.arxiv_2204_08942.isZeroOneRegular_circulantBlockDiag_const`.
-  - `\label{lemma:realrank_D}`: `Papers.arxiv_2204_08942.rank_circulantZeros_sub`.
-  - `\label{lemma:isolation}`: `Papers.arxiv_2204_08942.binaryRank_circulantZeros_sub`.
-  - `\label{lemma:rank_ki}`: `Papers.arxiv_2204_08942.rank_eq_rank_zoComplement_blockDiagonal'`.
-  - `\label{lemma:Ingle}`: `Papers.arxiv_2204_08942.rank_eq_rank_zoComplement_iff`
+  - Lemma 2.1 (`circulant_block.tex:311-313`):
+    `Papers.arxiv_2204_08942.rank_circulantZeros_sub`.
+  - Lemma 2.2 (`circulant_block.tex:316-325`):
+    `Papers.arxiv_2204_08942.binaryRank_circulantZeros_sub`.
+  - Lemma 2.3 (`circulant_block.tex:339-360`):
+    `Papers.arxiv_2204_08942.rank_eq_rank_zoComplement_blockDiagonal'`.
+  - Lemma 2.4 (`circulant_block.tex:344-350`):
+    `Papers.arxiv_2204_08942.rank_eq_rank_zoComplement_iff`
     (recalling `Matrix.rank_eq_rank_zoComplement_iff` in
     `PaperLib.LinearAlgebra.Matrix.BinaryRank`).
-  - `\label{lemma:rank_M_comp}`: `Papers.arxiv_2204_08942.rank_circulantBlockDiag`,
+  - Lemma 2.5 (`circulant_block.tex:367-383`):
+    `Papers.arxiv_2204_08942.rank_circulantBlockDiag`,
     `Papers.arxiv_2204_08942.rank_zoComplement_circulantBlockDiag`,
     `Papers.arxiv_2204_08942.rank_circulantBlockDiag_and_zoComplement`.
-  - `\label{lemma:2-reg-rankR}`: `Papers.arxiv_2204_08942.rank_circulantBlockDiag_two`.
+  - Lemma 2.6 (`circulant_block.tex:386-397`):
+    `Papers.arxiv_2204_08942.rank_circulantBlockDiag_two`.
 
 ## Formalization notes
 
@@ -94,6 +101,7 @@ section CirculantZeros
 
 /-- The `n × n` row-circulant `{0, 1}`-matrix whose first row starts with `n - k` ones followed by
 `k` zeros. -/
+@[nolint defsWithUnderscore]
 def circulantZeros (R : Type*) [Zero R] [One R] (n k : ℕ) : Matrix (Fin n) (Fin n) R :=
   (Matrix.circulant fun j : Fin n ↦ if (j : ℕ) < n - k then 1 else 0)ᵀ
 
@@ -349,6 +357,7 @@ section CirculantBlockDiag
 
 /-- The `(k₁, ..., kₘ ; n₁, ..., nₘ)` circulant block diagonal matrix with `m` diagonal blocks
 `circulantZeros R (n i) (n i - k i)` and zeros outside the diagonal blocks. -/
+@[nolint defsWithUnderscore]
 def circulantBlockDiag (R : Type*) [Zero R] [One R] {m : ℕ} (k n : Fin m → ℕ) :
     Matrix (Σ i : Fin m, Fin (n i)) (Σ i : Fin m, Fin (n i)) R :=
   Matrix.blockDiagonal' fun i ↦ circulantZeros R (n i) (n i - k i)

@@ -498,14 +498,14 @@ private theorem depth4_last_layer_contradiction {n t l : ℕ}
       intro b hb₁ hb₂
       rw [Finset.mem_filter] at hb₁ hb₂
       exact hne (P1.eq_of_mem_parts hC₁ hC₂ hb₁.1 hb₂.1)
-  -- Step 2: Apply `exists_good_substacks` and `twoLayerCubes_greedy_walk`.
+  -- Step 2: Apply `exists_good_substacks_explicit` and `twoLayerCubes_greedy_walk`.
   have h30l_m : 30 * l < m := h30l m hm_bounds.2
   have hm_pos : 0 < m := by omega
   have hexp_m : ((∑ j : Fin m, (cfg₀.left j).length : ℕ) : ℝ) *
       Real.exp (-2 * (l : ℝ) ^ 2 / (m : ℝ)) < 1 := by
     rw [hsum_left]
     exact hexp m hm_pos hm_bounds.1
-  obtain ⟨u, hgood⟩ := exists_good_substacks cfg₀.left ht_pos (by omega) h2l_le_t
+  obtain ⟨u, hgood⟩ := exists_good_substacks_explicit cfg₀.left ht_pos (by omega) h2l_le_t
     (fun j ↦ (hlen_bounds j).1) hcount_le h30l_m hexp_m
   obtain ⟨L, T, s, w, hw, hw0, hT_ge, hsT_le, hge2⟩ :=
     twoLayerCubes_greedy_walk cfg₀ hm_pos hl_ge2 hM₀ hcol₀

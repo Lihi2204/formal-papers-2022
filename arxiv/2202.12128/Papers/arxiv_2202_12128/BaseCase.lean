@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fiona Sloothaak, Alp Akçay, Matthieu van
    der Heijden, Geert-Jan van Houtum, "After-sales services during an asset's lifetime:
-   collaborative planning of system upgrades", arXiv:2202.12128 (v1),
+   collaborative planning of system upgrades", arXiv:2202.12128 (v2),
    https://arxiv.org/abs/2202.12128. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,11 +55,10 @@ general alternating piecewise convex-concave cycle cost functions are formalized
 
 ## Source correspondence
 
-* Section 4, eqs. 4.1–4.3:
+* Section 4, eqs. 4.1–4.4:
   `minBaseCost_eq_inf_range_sInf`, `deriv_eq_of_isOptimalBase`, `baseCandidateSet`,
   `mem_baseCandidateSet_of_isOptimalBase`.
-* Section 4.1, Proposition 4.1
-  (, eq. 4.4 ), Lemma 4.2, Example 4.3, and Appendix C.1:
+* Section 4.1, Proposition 4.1 (eq. 4.6), eq. 4.7, Lemma 4.2, Example 4.3, and Appendix C.1:
   `equidistantBaseCost_le_baseCost_of_convexOn`,
   `exists_equidistant_isOptimalBase_of_convexOn`, `convexOn_equidistantBaseCost_real`, `ex43A_*`,
   `ex43B_*`.
@@ -67,7 +66,7 @@ general alternating piecewise convex-concave cycle cost functions are formalized
   `cycleCost_lt_baseCost_of_concave_of_pos`, `isOptimalBase_iff_N_eq_zero_of_concave`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_12128
 
@@ -79,7 +78,7 @@ private lemma sum_pair_erase {n : ℕ} {i j : Fin n} (hij : i ≠ j) (f : Fin n 
     ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩), add_assoc]
 
 /-- Pairwise replacement of distinct cycle durations `i ≠ j` by `u, w ≥ 0` with equal pair sum. -/
-def UpgradePolicy.replacePair {H : ℝ} (pi : UpgradePolicy H) (i j : Fin (pi.N + 1))
+@[expose] def UpgradePolicy.replacePair {H : ℝ} (pi : UpgradePolicy H) (i j : Fin (pi.N + 1))
     (hij : i ≠ j) (u w : ℝ) (hu : 0 ≤ u) (hw : 0 ≤ w) (hsum : u + w = pi.T i + pi.T j) :
     UpgradePolicy H where
   N := pi.N
@@ -222,7 +221,7 @@ theorem deriv_eq_of_isOptimalBase {c₀ : ℝ} {v c_f h k : ℝ → ℝ}
     linarith [hg_min.hasDerivAt_eq_zero hg_deriv]
 
 /-- Candidate set of positive inter-upgrade vectors `t : Fin N → ℝ` satisfying stationarity. -/
-def baseCandidateSet (C : ℝ → ℝ) (H : ℝ) (N : ℕ) : Set (Fin N → ℝ) :=
+@[expose] def baseCandidateSet (C : ℝ → ℝ) (H : ℝ) (N : ℕ) : Set (Fin N → ℝ) :=
   { t | (∀ i, 0 < t i) ∧ ∑ j, t j < H ∧ ∀ i, deriv C (t i) = deriv C (H - ∑ j, t j) }
 
 /-- Explicit set-builder unfolding of `baseCandidateSet`. -/

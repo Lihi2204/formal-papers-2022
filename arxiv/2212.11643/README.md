@@ -16,7 +16,7 @@ counterexamples and amended formulations in `Papers/arxiv_2212_11643/MainBounds.
 
 ---
 
-### 1. Principal-Submatrix Condition on Binary Graph Matrices in Lemma 1.7(i)
+### 1. Principal-Submatrix Condition on Binary Graph Matrices in Lemma 1.7(i) and (v)
 
 - **Source location**: `main.tex`, Section 1, `Lemma 1.7` (lines 215–223) and its proof (line 227),
   in light of the definition of a graph matrix in the Introduction (line 52) and the parity
@@ -29,25 +29,38 @@ counterexamples and amended formulations in `Papers/arxiv_2212_11643/MainBounds.
     \text{2-}\eta_M(G_{\mathrm{odd}}) \ge (\text{2-}\eta_M - \mathrm{v}_\mathrm{e})(G).$$
   The proof on line 227 argues that for an induced vertex-deleted subgraph $H - v$, $M(H - v)$ is
   the principal submatrix of $M(H)$ obtained by deleting the row and column of $v$. When the
-  diagonal of $M(H)$ depends on vertex degrees — as in the parity Laplacian $P(H) = \overline{D}(H)
-  + A(H)$ — deleting $v$ flips the degree parity of every neighbor of $v$, so $P(H - v)$ is not a
-  principal submatrix of $P(H)$, and inequality `(i)` need not hold.
-- **Counterexample on finite simple graphs**: Let $G = K_2 \sqcup K_2 \sqcup K_2$ be the disjoint
-  union of three edges on $6$ vertices (`Papers.arxiv_2212_11643.threeDisjointEdges: SimpleGraph
-  (Fin 3 × Fin 2)`), and take $M = P$ (`Papers.arxiv_2212_11643.parityLapMatrix`). Every vertex
-  of $G$ has odd degree $1$, so $G$ is not even (`i(G) = 1`), $\mathrm{c}(G) = 3$, $\beta(G) = 0$,
-  and $\text{2-}\eta_P(G) = 3$. Its even extension $G_{\mathrm{even}}$ is the connected $7$-vertex
-  windmill graph of three triangles sharing the external vertex, which has $\mathrm{c}(G_{\mathrm{even}})
-  = 1$ and $\theta(G_{\mathrm{even}}) = \tau(G_{\mathrm{even}}) = 3$, giving $\beta(G_{\mathrm{even}})
-  = 0$ and $\text{2-}\eta_P(G_{\mathrm{even}}) = 1 < 2 = \text{2-}\eta_P(G) - i(G)$. This is
-  verified in `Papers.arxiv_2212_11643.not_lem8_item_i_parityLapMatrix_threeDisjointEdges`.
-- **Sharp amended statement**: Whenever $M(G)$ is the $V(G) \times V(G)$ principal submatrix of
-  the extended binary matrix (`Papers.arxiv_2212_11643.twoNullity_le_add_card_of_submatrix_inl`),
-  and in particular for every constant-diagonal binary graph matrix $M(H) = d I + t A(H)$ over
-  $\mathbb{F}_2$ (`Papers.arxiv_2212_11643.constDiagBinGraphMatrix`, including $A$ and $A + I$,
-  the sole cases invoked in the paper), both `(i)` and `(v)` hold unconditionally
-  (`Papers.arxiv_2212_11643.twoNullity_constDiagBinGraphMatrix_le_evenExtension` and
-  `Papers.arxiv_2212_11643.twoNullity_constDiagBinGraphMatrix_le_oddExtension`). All six
+  diagonal of $M(H)$ depends on the ambient graph — such as vertex-degree parities in $P(H) =
+  \overline{D}(H) + A(H)$ or global graph predicates — $M(H - v)$ need not agree with the
+  corresponding principal submatrix of $M(H)$, and inequalities `(i)` and `(v)` can fail.
+- **Counterexamples on finite simple graphs**:
+  - *Failure of `(i)` for $P(G)$*: Let $G = K_2 \sqcup K_2 \sqcup K_2$ be the disjoint union of
+    three edges on $6$ vertices (`Papers.arxiv_2212_11643.threeDisjointEdges: SimpleGraph
+    (Fin 3 × Fin 2)`), and take $M = P$ (`Papers.arxiv_2212_11643.parityLapMatrix`). Every vertex
+    of $G$ has odd degree $1$, so $G$ is not even (`i(G) = 1`), $\mathrm{c}(G) = 3$, $\beta(G) = 0$,
+    and $\text{2-}\eta_P(G) = 3$. Its even extension $G_{\mathrm{even}}$ is the connected
+    $7$-vertex windmill graph of three triangles sharing the external vertex, which has
+    $\mathrm{c}(G_{\mathrm{even}}) = 1$ and $\theta(G_{\mathrm{even}}) = \tau(G_{\mathrm{even}})
+    = 3$, giving $\beta(G_{\mathrm{even}}) = 0$ and $\text{2-}\eta_P(G_{\mathrm{even}}) = 1 < 2 =
+    \text{2-}\eta_P(G) - i(G)$
+    (`Papers.arxiv_2212_11643.not_lem8_item_i_parityLapMatrix_threeDisjointEdges`).
+  - *Failure of `(v)` for an ambient-graph-dependent diagonal*: Let $G = K_2 \sqcup K_1$ on $3$
+    vertices (`Papers.arxiv_2212_11643.edgePlusIsolated: SimpleGraph (Fin 3)`), and take the
+    binary graph matrix `oddGraphIndicatorMatrix H = (if IsOddGraph H then 1 else 0) • I`
+    ($\mathcal{D}(H) + 0 \cdot A(H)$ over $\mathbb{F}_2$). Then $G$ is not odd ($\mathrm{v}_\mathrm{e}(G)
+    = 1$, $M(G) = 0$, $\text{2-}\eta_M(G) = 3$), whereas $G_{\mathrm{odd}}$ is odd
+    ($M(G_{\mathrm{odd}}) = I$, $\text{2-}\eta_M(G_{\mathrm{odd}}) = 0$), giving $3 - 1 = 2 > 0$
+    (`Papers.arxiv_2212_11643.not_lem8_item_v_oddGraphIndicatorMatrix_edgePlusIsolated`).
+- **Sharp amended statement**: For any binary graph matrix $M(G) = \mathrm{diag}(d) + t A(G)$ over
+  $\mathbb{F}_2$ (`Papers.arxiv_2212_11643.binGraphMatrix`) and extending binary graph matrix
+  $M(G_{\mathrm{ext}}) = \mathrm{diag}(d') + t A(G_{\mathrm{ext}})$ whose diagonal preserves $d$
+  on `Sum.inl` (`∀ v, d' (Sum.inl v) = d v`, making $M(G)$ the $V(G) \times V(G)$ principal
+  submatrix of $M(G_{\mathrm{ext}})$), both `(i)` and `(v)` hold unconditionally for arbitrary
+  vertex-dependent diagonals (`Papers.arxiv_2212_11643.twoNullity_binGraphMatrix_le_evenExtension`
+  and `Papers.arxiv_2212_11643.twoNullity_binGraphMatrix_le_oddExtension`). These specialize
+  immediately to every constant-diagonal binary graph matrix $d I + t A(H)$
+  (`Papers.arxiv_2212_11643.constDiagBinGraphMatrix`, including $A$ and $A + I$, the sole cases
+  invoked in the paper: `Papers.arxiv_2212_11643.twoNullity_constDiagBinGraphMatrix_le_evenExtension`
+  and `Papers.arxiv_2212_11643.twoNullity_constDiagBinGraphMatrix_le_oddExtension`). All six
   graph-parameter relations `(ii)`–`(iv)` and `(vi)`–`(viii)` hold unconditionally as stated.
 
 ---
@@ -92,7 +105,8 @@ counterexamples and amended formulations in `Papers/arxiv_2212_11643/MainBounds.
 - **Source version**: `arXiv:2212.11643v1` (`main.tex`, dated `2022-12-22`).
 - **Mathematical coverage**: Formalizes all compiled definitions, lemmas, propositions, theorems,
   remarks, and Section 3 extremal graph constructions across the Introduction and Sections 1–3 of
-  `main.tex`, inside `namespace Papers.arxiv_2212_11643`.
+  `main.tex`, inside `namespace Papers.arxiv_2212_11643` under standard Lean axioms (`propext`,
+  `Classical.choice`, `Quot.sound`).
 - **Carriers and conventions**: Finite simple undirected graphs are modeled directly by Mathlib's
   `SimpleGraph V` (`[Fintype V]`, with no nonemptiness restriction except on standard cycle graphs
   $C_k$ with $k \ge 3$, $C_{4k}$ with $k \ge 1$, and connected trees). Graph matrices are built on
@@ -105,7 +119,7 @@ counterexamples and amended formulations in `Papers/arxiv_2212_11643/MainBounds.
 
 ## Module Overview and Source Correspondence
 
-Umbrella module: [`Papers/arxiv_2212_11643.lean`](Papers/arxiv_2212_11643/). Companion source notes:
+Modules under [`Papers/arxiv_2212_11643/`](Papers/arxiv_2212_11643/). Companion source notes:
 `## Formalization Notes`.
 
 | Source section & label | Mathematical content | Module & key declarations (`Papers.arxiv_2212_11643`) |
@@ -116,7 +130,7 @@ Umbrella module: [`Papers/arxiv_2212_11643.lean`](Papers/arxiv_2212_11643/). Com
 | Section 1 (`Proposition 1.2`) | Parity Laplacian $P(G)$ and $\text{2-}\eta_P(G) = \beta(G) + \mathrm{c}(G) \le \theta(G) + \mathrm{c}(G)$ | [`Defs.lean`](Papers/arxiv_2212_11643/Defs.lean): `parityLapMatrix`, `twoNullity_parityLapMatrix`, `twoNullity_parityLapMatrix_le_cyclomaticNumber_add_comp` |
 | Section 1 (`Lemma 1.3`) | Edge-disjoint odd cycle packing $\tau(G)$ and $\beta(G) + \tau(G) \le \theta(G)$ | [`Defs.lean`](Papers/arxiv_2212_11643/Defs.lean): `IsDisjointOddCycleSet`, `maxDisjointOddCycles`, `bicycleDim_add_maxDisjointOddCycles_le_cyclomaticNumber`, `bicycleDim_le_cyclomaticNumber_sub_maxDisjointOddCycles` |
 | Section 1 (`Theorem 1.4`, `Remark 1.5`) | Bound $\text{2-}\eta_P(G) \le \theta(G) - \tau(G) + \mathrm{c}(G)$, even/odd specializations, and connected even-graph corollaries | [`Defs.lean`](Papers/arxiv_2212_11643/Defs.lean): `twoNullity_parityLapMatrix_le`, `twoNullity_adjMatrix_le_of_isEvenGraph`, `twoNullity_adjMatrix_add_one_le_of_isOddGraph`, `realNullity_adjMatrix_le_cyclomaticNumber_add_one_of_connected_isEvenGraph`, `realNullity_adjMatrix_le_one_of_connected_isEvenGraph_cyclomaticNumber_eq` |
-| Section 1 (`Definition 1.6`, `Lemma 1.7`) | Even and odd extensions $G_{\mathrm{even}}$, $G_{\mathrm{odd}}$, parameter laws, principal-submatrix $2$-nullity bounds, and $P(G)$ counterexample | [`MainBounds.lean`](Papers/arxiv_2212_11643/MainBounds.lean): `evenExtension`, `oddExtension`, `cyclomaticNumber_evenExtension`, `card_connectedComponent_evenExtension`, `maxDisjointOddCycles_le_evenExtension`, `cyclomaticNumber_oddExtension`, `card_connectedComponent_oddExtension`, `maxDisjointOddCycles_oddExtension`, `twoNullity_constDiagBinGraphMatrix_le_evenExtension`, `twoNullity_constDiagBinGraphMatrix_le_oddExtension`, `not_lem8_item_i_parityLapMatrix_threeDisjointEdges` |
+| Section 1 (`Definition 1.6`, `Lemma 1.7`) | Even and odd extensions $G_{\mathrm{even}}$, $G_{\mathrm{odd}}$, parameter laws, principal-submatrix $2$-nullity bounds, and ambient-diagonal counterexamples | [`MainBounds.lean`](Papers/arxiv_2212_11643/MainBounds.lean): `evenExtension`, `oddExtension`, `cyclomaticNumber_evenExtension`, `card_connectedComponent_evenExtension`, `maxDisjointOddCycles_le_evenExtension`, `cyclomaticNumber_oddExtension`, `card_connectedComponent_oddExtension`, `maxDisjointOddCycles_oddExtension`, `binGraphMatrix`, `twoNullity_binGraphMatrix_le_evenExtension`, `twoNullity_binGraphMatrix_le_oddExtension`, `twoNullity_constDiagBinGraphMatrix_le_evenExtension`, `twoNullity_constDiagBinGraphMatrix_le_oddExtension`, `not_lem8_item_i_parityLapMatrix_threeDisjointEdges`, `oddGraphIndicatorMatrix`, `edgePlusIsolated`, `not_lem8_item_v_oddGraphIndicatorMatrix_edgePlusIsolated` |
 | Section 1 (`Theorem 1.8`, `Theorem 1.9`) | General $2$-nullity bounds for $A(G)$, $A(G) + I$, and $P(G) + I$ | [`MainBounds.lean`](Papers/arxiv_2212_11643/MainBounds.lean): `twoNullity_adjMatrix_le`, `twoNullity_adjMatrix_add_one_le`, `twoNullity_neighborhoodMatrix_le`, `not_proof_line251_adjMatrix_oddExtension_fin2`, `twoNullity_parityLapMatrix_add_one_le` |
 | Section 2 (`Theorem 2.1`, `Table 1`, `Remark 2.2`) | Rational eigenvalue multiplicity bounds for $A_\alpha(G) = \alpha D(G) + (1 - \alpha) A(G)$ across all lowest-terms parity cases | [`GeneralizedAdjacency.lean`](Papers/arxiv_2212_11643/GeneralizedAdjacency.lean): `scaledConvexMatrix`, `eigMultiplicity_convexAdjMatrix_rat_le_twoNullity`, `eigMultiplicity_convexAdjMatrix_le_of_odd_odd_odd_odd`, `eigMultiplicity_convexAdjMatrix_le_of_even_odd_odd_odd`, `eigMultiplicity_convexAdjMatrix_le_of_odd_odd_even_odd`, `eigMultiplicity_convexAdjMatrix_le_of_even_odd_even_odd`, `eigMultiplicity_convexAdjMatrix_le_of_odd_even_odd`, `eigMultiplicity_convexAdjMatrix_eq_zero_of_odd_odd_even`, `lowestTerms_parity_cases`, `twoNullity_scaledConvexMatrix_of_even_even` |
 | Section 3 (lines 343–352) | Extremal graph families attaining equality: $C_k$ ($k \ge 3$), $C_{4k}$ ($k \ge 1$), odd trees, letter-$H$ tree, and $K_{2k+1}$ | [`ExtremalGraphs.lean`](Papers/arxiv_2212_11643/ExtremalGraphs.lean): `twoNullity_parityLapMatrix_cycleGraph_eq_bound`, `twoNullity_adjMatrix_cycleGraph_eq_bound`, `eigMultiplicity_adjMatrix_cycleGraph_four_mul_zero_eq_bound`, `eigMultiplicity_lapMatrix_cycleGraph_four_mul_two_eq_bound`, `eigMultiplicity_signlessLapMatrix_cycleGraph_four_mul_two_eq_bound`, `twoNullity_adjMatrix_add_one_eq_bound_of_isTree_of_isOddGraph`, `letterHGraph`, `eigMultiplicity_adjMatrix_letterHGraph_one_eq_bound`, `twoNullity_parityLapMatrix_add_one_complete_odd_eq_bound`, `eigMultiplicity_lapMatrix_complete_odd_eq_bound`, `eigMultiplicity_signlessLapMatrix_complete_odd_eq_bound` |

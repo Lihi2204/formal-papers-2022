@@ -16,9 +16,10 @@ public import Papers.arxiv_2210_08740.BilevelOptimality
 /-!
 # Long-Run CVaR Maximization via Minimax Interchange
 
-Formalizes Section 4.2 (`\label{eq_CVaRoptmax}`,
-and the Section 4.2 Lemma) of Li Xia and Peter W. Glynn, *"Risk-Sensitive Markov Decision Processes
-with Long-Run CVaR Criterion"* (`arXiv:2210.08740v1`), under standard Lean axioms:
+Formalizes Section 4.2 (Eq. (31), Eq. (32), Eq. (33),
+and Lemma 5 at `CVaR_MDP_v16.tex:1011-1065`) of Li Xia and Peter W. Glynn, *"Risk-Sensitive
+Markov Decision Processes with Long-Run CVaR Criterion"* (`arXiv:2210.08740v1`), under standard Lean
+axioms:
 
 - Cost bounds $\underline{c} = \min_{i, a} c(i, a)$ (`cMin`) and
   $\overline{c} = \max_{i, a} c(i, a)$ (`cMax`), and the compact convex polytope $\mathbb{X}$
@@ -27,7 +28,7 @@ with Long-Run CVaR Criterion"* (`arXiv:2210.08740v1`), under standard Lean axiom
   $y \in [\underline{c}, \overline{c}]$ (`cvarMax_eq_maximin_Icc`).
 - Minimax value interchange (`maximin_eq_minimax_cvarMax`) and saddle-point existence
   $(y^*, x^*) \in [\underline{c}, \overline{c}] \times \mathbb{X}$ (`exists_saddlePoint_cvarMax`,
-  Section 4.2 Lemma).
+  Lemma 5).
 - Maximin reformulation (`randomizedLongRunCVaRSet_eq_image_sInf_pseudoCVaR`,
   `sSup_randomizedLongRunCVaRSet_eq_sSup_sInf_pseudoCVaR`) and attainment of the maximum
   long-run $\mathrm{CVaR}$ by a stationary
@@ -56,12 +57,12 @@ with Long-Run CVaR Criterion"* (`arXiv:2210.08740v1`), under standard Lean axiom
 
 ## Source correspondence
 
-- `\label{eq_CVaRoptmax}`: `randomizedLongRunCVaRSet_eq_image_sInf_pseudoCVaR`,
+- Eq. (31) (`CVaR_MDP_v16.tex:1016-1022`): `randomizedLongRunCVaRSet_eq_image_sInf_pseudoCVaR`,
   `sSup_randomizedLongRunCVaRSet_eq_minimax_and_saddlePoint`.
-- `\label{eq_minimax0}`: `occupancyPseudoCVaR_eq_sum_of_sum_eq_one`,
+- Eq. (32) (`CVaR_MDP_v16.tex:1025-1029`): `occupancyPseudoCVaR_eq_sum_of_sum_eq_one`,
   `sSup_randomizedLongRunCVaRSet_eq_sSup_sInf_pseudoCVaR`.
-- `\label{eq_minimax1}`, Section 4.2 Lemma: `cMin`, `cMax`, `occupancyFeasibleSet`,
-  `convex_occupancyFeasibleSet`, `isCompact_occupancyFeasibleSet`,
+- Eq. (33) (`CVaR_MDP_v16.tex:1039-1043`), Lemma 5 (`CVaR_MDP_v16.tex:1061-1065`): `cMin`,
+  `cMax`, `occupancyFeasibleSet`, `convex_occupancyFeasibleSet`, `isCompact_occupancyFeasibleSet`,
   `nonempty_occupancyFeasibleSet`, `cvarMax_eq_maximin_Icc`, `maximin_eq_minimax_cvarMax`,
   `exists_saddlePoint_cvarMax`, `sSup_randomizedLongRunCVaRSet_eq_minimax_and_saddlePoint`.
 
@@ -123,7 +124,7 @@ lemma cMin_le_cMax [Nonempty S] [Nonempty A] (c : S → A → ℝ) :
   exact (cMin_le_cost c s a).trans (cost_le_cMax c s a)
 
 /-- Feasible domain $\mathbb{X}$ of steady-state state-action occupancy vectors
-(`unichainOccupancyLPMatrix P *ᵥ x = 1`, $x \ge 0$) in `\label{eq_minimax1}`. -/
+(`unichainOccupancyLPMatrix P *ᵥ x = 1`, $x \ge 0$) in Eq. (33) (`CVaR_MDP_v16.tex:1039-1043`). -/
 @[expose] def occupancyFeasibleSet (P : S → A → S → ℝ) : Set (S × A → ℝ) :=
   {x : S × A → ℝ |
     LinearProgramming.IsPrimalFeasible (unichainOccupancyLPMatrix P) (1 : S → ℝ) x}
@@ -508,6 +509,7 @@ theorem sSup_randomizedLongRunCVaRSet_eq_minimax_and_saddlePoint [Nonempty A]
     rintro _ ⟨y, hy, rfl⟩
     exact hsaddle y hy xStar hxStar
   have hgreat : IsGreatest (randomizedLongRunCVaRSet hU c α) (longRunCVaR c α hPπStar) := by
+    rw [randomizedLongRunCVaRSet_def]
     refine ⟨⟨πStar, hπStar, rfl⟩, ?_⟩
     rintro _ ⟨π, hπ, rfl⟩
     exact (hcvar_le hπ).trans hvalStar.symm.le

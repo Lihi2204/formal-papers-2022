@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabrizio Genovese, Fosco Loregian, Caterina
-   Puca, "Fibrational linguistics: First concepts", arXiv:2201.01136,
+   Puca, "Fibrational linguistics: First concepts", arXiv:2201.01136v2,
    https://arxiv.org/abs/2201.01136. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,16 +10,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.CategoryTheory.Adjunction.Codiscrete
 public import PaperLib.CategoryTheory.FiberedCategory.DiscreteFibration
 public import PaperLib.CategoryTheory.FiberedCategory.PresheafEquivalence
 public import Papers.arxiv_2201_01136.Basic
 public import Papers.arxiv_2201_01136.DoctrinesAndExamples
 
+import PaperLib.CategoryTheory.Adjunction.Codiscrete
+
 /-!
 # Formal Foundations for Fibrational Linguistics
 
-Formalization of `arXiv:2201.01136`, Section 5 (`sections/foundations.tex`):
+Formalization of `arXiv:2201.01136v2`, Section 5 (`sections/foundations.tex`):
 
 - **Categories of speakers over a language**:
   - `SpeakersOver L` (`DiscreteFibrationOver L`), capturing discrete fibrations `p : E ⥤ L` in
@@ -73,16 +74,15 @@ Formalization of `arXiv:2201.01136`, Section 5 (`sections/foundations.tex`):
 
 ## Source correspondence
 
--  (`sections/foundations.tex`): `SpeakersOver`, `SpeakersOver.mk`,
+- Definition 5 (`sections/foundations.tex`): `SpeakersOver`, `SpeakersOver.mk`,
   `SpeakersOver.fiberMap`, `speakersOver_hom_reindex_naturality`, `DoctrineSpeakersOver`,
   `DoctrineSpeakersOver.toSpeakersOver`, `doctrineSpeakersOverAllCatEquiv`,
   `exists_doctrineSpeakersOver_not_essSurj`.
-- Definition `The category of extended languages` (`sections/foundations.tex`, line 47):
-  `SpeakersOver.pullbackFunctor`, `SpeakersOver.pullbackHomEquiv`, `ExtendedLanguages`,
-  `ExtendedLanguages.proj`, `ExtendedLanguages.instIsFiberedProj`, `ExtendedLanguages.fiberEquiv`.
-- Definition `The category \Spk^\to` (`sections/foundations.tex`, line 75):
-  `isSpkArrow`, `SpkArrow`, `SpkArrow.mk`, `SpkArrow.projMeaning`, `SpkArrow.projLanguage`,
-  `extendedLanguagesEquivSpkArrow`.
+- Definition 6 (`sections/foundations.tex`): `SpeakersOver.pullbackFunctor`,
+  `SpeakersOver.pullbackHomEquiv`, `ExtendedLanguages`, `ExtendedLanguages.proj`,
+  `ExtendedLanguages.instIsFiberedProj`, `ExtendedLanguages.fiberEquiv`.
+- Definition 7 (`sections/foundations.tex`): `isSpkArrow`, `SpkArrow`, `SpkArrow.mk`,
+  `SpkArrow.projMeaning`, `SpkArrow.projLanguage`, `extendedLanguagesEquivSpkArrow`.
 
 ## Formalization Notes
 
@@ -90,7 +90,7 @@ See `README.md#formalization-notes` (verified by `exists_doctrineSpeakersOver_no
 `extendedLanguagesEquivSpkArrow`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_01136
 
@@ -102,7 +102,7 @@ universe v u
 
 section SpeakersOver
 
-/-- The category `Spk(L) = DFib / L` (, `sections/foundations.tex:33–36`) of
+/-- The category `Spk(L) = DFib / L` (`sections/foundations.tex:33–36`) of
 fibrational speakers `p : E ⥤ L` over a language category `L : Cat.{v, u}` and all
 base-commuting functors between them. -/
 abbrev SpeakersOver (L : Cat.{v, u}) : Type (max (u + 1) (v + 1)) :=
@@ -111,7 +111,7 @@ abbrev SpeakersOver (L : Cat.{v, u}) : Type (max (u + 1) (v + 1)) :=
 namespace SpeakersOver
 
 /-- Bundle a fibrational speaker `p : E ⥤ L` (`E : Type u`) as an object of `SpeakersOver L`. -/
-@[simps!]
+@[expose, simps!]
 def mk {L : Cat.{v, u}} {E : Type u} [Category.{v} E] (p : Speaker E L)
     [p.IsDiscreteFibration] : SpeakersOver L :=
   DiscreteFibrationOver.mk p
@@ -121,6 +121,7 @@ lemma mk_def {L : Cat.{v, u}} {E : Type u} [Category.{v} E] (p : Speaker E L)
 
 /-- Fiberwise map `H_c : E_c → F_c` (`sections/foundations.tex:39`) induced on meaning fibers by
 a morphism `H : P ⟶ Q` in `SpeakersOver L`. -/
+@[expose]
 def fiberMap {L : Cat.{v, u}} {P Q : SpeakersOver L} (H : P ⟶ Q) (c : L)
     (x : Speaker.meaningFibre P.obj.hom.toFunctor c) :
     Speaker.meaningFibre Q.obj.hom.toFunctor c :=
@@ -151,6 +152,7 @@ end SpeakersOver
 
 /-- Predicate singling out discrete fibrations inside the comma category
 `CostructuredArrow LD.forget (LD.forget.obj L)` (`U / L`, `sections/foundations.tex:25–30`). -/
+@[expose]
 def isDoctrineSpeakerOver (LD : LinguisticDoctrine.{v, u}) (L : LD.Obj) :
     ObjectProperty (CostructuredArrow LD.forget (LD.forget.obj L)) :=
   fun X ↦ IsFibrationalSpeaker X.hom.toFunctor
@@ -166,7 +168,7 @@ namespace DoctrineSpeakersOver
 
 /-- Bundle a doctrine morphism `p : E ⟶ L` in `LD.Obj` whose underlying functor is a discrete
 fibration as an object of `DoctrineSpeakersOver LD L`. -/
-@[simps!]
+@[expose, simps!]
 def mk {LD : LinguisticDoctrine.{v, u}} {E L : LD.Obj} (p : E ⟶ L)
     [hp : IsFibrationalSpeaker (LD.forget.map p).toFunctor] :
     DoctrineSpeakersOver LD L :=
@@ -180,7 +182,7 @@ instance instIsDiscreteFibration {LD : LinguisticDoctrine.{v, u}} {L : LD.Obj}
 /-- Faithful forgetful comparison functor `DoctrineSpeakersOver LD L ⥤
 SpeakersOver (LD.forget.obj L)` forgetting the doctrine membership on meaning categories and
 translations. -/
-@[simps]
+@[expose, simps]
 def toSpeakersOver (LD : LinguisticDoctrine.{v, u}) (L : LD.Obj) :
     DoctrineSpeakersOver LD L ⥤ SpeakersOver (LD.forget.obj L) where
   obj X := ⟨Over.mk X.obj.hom, X.property⟩
@@ -197,6 +199,7 @@ end DoctrineSpeakersOver
 
 /-- When `LD = LinguisticDoctrine.allCat`, `DoctrineSpeakersOver allCat L` is canonically
 equivalent to `SpeakersOver (allCat.forget.obj L)`. -/
+@[expose]
 def doctrineSpeakersOverAllCatEquiv (L : LinguisticDoctrine.allCat.{v, u}.Obj) :
     DoctrineSpeakersOver LinguisticDoctrine.allCat.{v, u} L ≌
       SpeakersOver (LinguisticDoctrine.allCat.{v, u}.forget.obj L) where
@@ -227,6 +230,13 @@ def doctrineSpeakersOverAllCatEquiv (L : LinguisticDoctrine.allCat.{v, u}.Obj) :
       apply Cat.Hom.ext
       dsimp [DoctrineSpeakersOver.toSpeakersOver]
       exact (Functor.comp_id _).trans (Functor.id_comp _).symm)
+
+/-- The forward functor of `doctrineSpeakersOverAllCatEquiv L` is
+`DoctrineSpeakersOver.toSpeakersOver LinguisticDoctrine.allCat L`. -/
+@[simp]
+lemma doctrineSpeakersOverAllCatEquiv_functor (L : LinguisticDoctrine.allCat.{v, u}.Obj) :
+    (doctrineSpeakersOverAllCatEquiv L).functor =
+      DoctrineSpeakersOver.toSpeakersOver LinguisticDoctrine.allCat L := rfl
 
 /-- **Doctrine-Comma vs. Slice Separation (`sections/foundations.tex:25–36`).** Over the
 one-object maximally connected groupoid `Codiscrete PUnit` in `LD = LinguisticDoctrine.mcg`, the
@@ -270,11 +280,13 @@ namespace SpeakersOver
 
 /-- Pullback object `F^*(Q)` (`sections/foundations.tex:48`) of a fibrational speaker
 `Q : SpeakersOver L'` along a functor `F : L ⥤ L'`, given by `PullbackCat.sndFunctor`. -/
+@[expose]
 def pullbackObj {L L' : Cat.{v, u}} (F : L ⥤ L') (Q : SpeakersOver L') : SpeakersOver L :=
   SpeakersOver.mk (Functor.PullbackCat.sndFunctor Q.obj.hom.toFunctor F)
 
 /-- Pullback morphism `F^*(α) : F^*(Q₁) ⟶ F^*(Q₂)` induced by `α : Q₁ ⟶ Q₂` in
 `SpeakersOver L'`. -/
+@[expose]
 def pullbackMap {L L' : Cat.{v, u}} (F : L ⥤ L') {Q₁ Q₂ : SpeakersOver L'} (α : Q₁ ⟶ Q₂) :
     pullbackObj F Q₁ ⟶ pullbackObj F Q₂ :=
   have hK : α.hom.left.toFunctor ⋙ Q₂.obj.hom.toFunctor = Q₁.obj.hom.toFunctor :=
@@ -302,6 +314,7 @@ lemma pullbackMap_hom_left {L L' : Cat.{v, u}} (F : L ⥤ L') {Q₁ Q₂ : Speak
 /-- **Universal Pullback Bijection.** Morphisms `P ⟶ pullbackObj F Q` in
 `SpeakersOver L` correspond bijectively to functors `H : P.obj.left ⥤ Q.obj.left` satisfying
 `H ⋙ Q.obj.hom.toFunctor = P.obj.hom.toFunctor ⋙ F`. -/
+@[expose]
 def pullbackHomEquiv {L L' : Cat.{v, u}} (F : L ⥤ L') (P : SpeakersOver L) (Q : SpeakersOver L') :
     (P ⟶ pullbackObj F Q) ≃
       { H : P.obj.left ⥤ Q.obj.left // H ⋙ Q.obj.hom.toFunctor = P.obj.hom.toFunctor ⋙ F } where
@@ -349,6 +362,7 @@ lemma pullbackHomEquiv_pullbackMap_val {L L' : Cat.{v, u}} (F : L ⥤ L')
 
 /-- Contravariant pullback functor `F^* : SpeakersOver L' ⥤ SpeakersOver L`
 (`sections/foundations.tex:48`) induced by `F : L ⥤ L'`. -/
+@[expose]
 def pullbackFunctor {L L' : Cat.{v, u}} (F : L ⥤ L') : SpeakersOver L' ⥤ SpeakersOver L where
   obj Q := pullbackObj F Q
   map α := pullbackMap F α
@@ -501,7 +515,7 @@ lemma hom_ext {LD : LinguisticDoctrine.{v, u}} {X Y : ExtendedLanguages LD} {f g
 
 /-- The canonical projection functor `Λ : ELang ⥤ LD` (`sections/foundations.tex:48`)
 forgetting the speaker component. -/
-@[simps]
+@[expose, simps]
 def proj (LD : LinguisticDoctrine.{v, u}) : ExtendedLanguages LD ⥤ LD.Obj where
   obj X := X.lang
   map f := f.langHom
@@ -819,7 +833,7 @@ namespace SpkArrow
 
 /-- Bundle a fibrational speaker `p : E ⥤ LD.forget.obj L` (`E : Type u`, `L : LD.Obj`) as an
 object of `SpkArrow LD`. -/
-@[simps!]
+@[expose, simps!]
 def mk {LD : LinguisticDoctrine.{v, u}} {E : Type u} [Category.{v} E] {L : LD.Obj}
     (p : Speaker E (LD.forget.obj L)) [hp : p.IsDiscreteFibration] : SpkArrow LD :=
   ⟨Comma.mk (Cat.of E) L p.toCatHom, hp⟩
@@ -836,12 +850,12 @@ def spkOf {LD : LinguisticDoctrine.{v, u}} (X : SpkArrow LD) :
 
 /-- Projection `SpkArrow LD ⥤ Cat.{v, u}` onto the meaning category
 (`sections/foundations.tex:77`). -/
-@[simps!]
+@[expose, simps!]
 def projMeaning (LD : LinguisticDoctrine.{v, u}) : SpkArrow LD ⥤ Cat.{v, u} :=
   (isSpkArrow LD).ι ⋙ Comma.fst (𝟭 Cat.{v, u}) LD.forget
 
 /-- Projection `SpkArrow LD ⥤ LD.Obj` onto the base language (`sections/foundations.tex:77`). -/
-@[simps!]
+@[expose, simps!]
 def projLanguage (LD : LinguisticDoctrine.{v, u}) : SpkArrow LD ⥤ LD.Obj :=
   (isSpkArrow LD).ι ⋙ Comma.snd (𝟭 Cat.{v, u}) LD.forget
 
@@ -975,12 +989,13 @@ theorem extendedLanguagesEquivSpkArrow_functor_comp_projLanguage
     (LD : LinguisticDoctrine.{v, u}) :
     (extendedLanguagesEquivSpkArrow LD).functor ⋙ SpkArrow.projLanguage LD =
       ExtendedLanguages.proj LD :=
-  CategoryTheory.Functor.ext
-    (fun _ ↦ by dsimp [extendedLanguagesEquivSpkArrow]; rfl)
-    (fun _ _ _ ↦ by
-      dsimp [extendedLanguagesEquivSpkArrow]
-      simp only [SpkArrow.projLanguage_map]
-      rfl)
+  show (extendedLanguagesToSpkArrow LD ⋙ SpkArrow.projLanguage LD) = ExtendedLanguages.proj LD from
+    CategoryTheory.Functor.ext
+      (fun _ ↦ by dsimp [extendedLanguagesEquivSpkArrow]; rfl)
+      (fun _ _ _ ↦ by
+        dsimp [extendedLanguagesEquivSpkArrow]
+        simp only [SpkArrow.projLanguage_map]
+        rfl)
 
 end SpkArrow
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Ivan Oseledets,
-   "Spectral Neural Operators", arXiv:2205.10573 (v1), https://arxiv.org/abs/2205.10573.
+   "Spectral Neural Operators", arXiv:2205.10573 (v2), https://arxiv.org/abs/2205.10573.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2205_10573.FourierDuality
 # ReLU Grid-Sampling Pathologies and Frequency-Band Super-Resolution
 
 Formalization of the ReLU grid-sampling pathology and the two-stage frequency-band super-resolution
-protocol from V. Fanaskov and I. Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v1`):
+protocol from V. Fanaskov and I. Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v2`):
 
 1. **ReLU grid-sampling pathology**: localized piecewise-linear ReLU hat unit `reluHat`, explicit
    `5`-neuron single-hidden-layer ReLU network `pathologicalReluNet` / `pathologicalReluANN`,
@@ -56,15 +56,15 @@ protocol from V. Fanaskov and I. Oseledets, *Spectral Neural Operators* (`arXiv:
 
 ## Source correspondence
 
-* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v1`
-  (`https://arxiv.org/abs/2205.10573`, CC0 1.0): Section 1 and Section 3.1.
+* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v2`
+  (`https://arxiv.org/abs/2205.10573`, CC0 1.0): Section 1 (Figure 1a) and Section 3.2.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_10573
 
@@ -73,17 +73,18 @@ open NeuralNetwork MeasureTheory intervalIntegral
 /-! ### Section 1: ReLU Grid-Sampling Pathology Witness -/
 
 /-- Localized 1D piecewise-linear ReLU hat unit centered at `c` of half-width `h`. -/
+@[nolint defsWithUnderscore]
 def reluHat (c h x : ℝ) : ℝ :=
   relu (x - (c - h)) - 2 * relu (x - c) + relu (x - (c + h))
 
 /-- Unfolding equation for `reluHat`. -/
 theorem reluHat_def (c h : ℝ) :
-    reluHat c h = fun x ↦ relu (x - (c - h)) - 2 * relu (x - c) + relu (x - (c + h)) :=
+    reluHat c h = fun x ↦ relu (x - (c - h)) - 2 * relu (x - c) + relu (x - (c + h)) := by
   rfl
 
 /-- Pointwise evaluation of `reluHat`. -/
 @[simp, grind =] theorem reluHat_apply (c h x : ℝ) :
-    reluHat c h x = relu (x - (c - h)) - 2 * relu (x - c) + relu (x - (c + h)) :=
+    reluHat c h x = relu (x - (c - h)) - 2 * relu (x - c) + relu (x - (c + h)) := by
   rfl
 
 /-- `reluHat c h` vanishes to the left of its support (`x ≤ c - h`, `0 ≤ h`). -/
@@ -108,23 +109,25 @@ theorem reluHat_self {c h : ℝ} (hh : 0 ≤ h) : reluHat c h c = h := by
 
 /-- Explicit 1D pathological ReLU network on `ℝ` at dyadic level `m : ℕ`:
 `2 * x + 2^(m + 1) * reluHat (1 / 2^(m + 1)) (1 / 2^(m + 1)) x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pathologicalReluNet (m : ℕ) (x : ℝ) : ℝ :=
   2 * x + (2 : ℝ) ^ (m + 1) * reluHat (1 / (2 : ℝ) ^ (m + 1)) (1 / (2 : ℝ) ^ (m + 1)) x
 
 /-- Unfolding equation for `pathologicalReluNet`. -/
 theorem pathologicalReluNet_def (m : ℕ) :
     pathologicalReluNet m = fun x ↦
-      2 * x + (2 : ℝ) ^ (m + 1) * reluHat (1 / (2 : ℝ) ^ (m + 1)) (1 / (2 : ℝ) ^ (m + 1)) x :=
+      2 * x + (2 : ℝ) ^ (m + 1) * reluHat (1 / (2 : ℝ) ^ (m + 1)) (1 / (2 : ℝ) ^ (m + 1)) x := by
   rfl
 
 /-- Pointwise evaluation of `pathologicalReluNet`. -/
 @[simp, grind =] theorem pathologicalReluNet_apply (m : ℕ) (x : ℝ) :
     pathologicalReluNet m x =
-      2 * x + (2 : ℝ) ^ (m + 1) * reluHat (1 / (2 : ℝ) ^ (m + 1)) (1 / (2 : ℝ) ^ (m + 1)) x :=
+      2 * x + (2 : ℝ) ^ (m + 1) * reluHat (1 / (2 : ℝ) ^ (m + 1)) (1 / (2 : ℝ) ^ (m + 1)) x := by
   rfl
 
 /-- Explicit `5`-neuron single-hidden-layer `ANN` (`dims = [1, 5, 1]`) realizing
 `pathologicalReluNet m` under `relu` with zero readout bias. -/
+@[nolint defsWithUnderscore]
 noncomputable def pathologicalReluANN (m : ℕ) : ANN :=
   let s : ℝ := 1 / (2 : ℝ) ^ (m + 1)
   let A : ℝ := (2 : ℝ) ^ (m + 1)
@@ -135,17 +138,18 @@ theorem pathologicalReluANN_def (m : ℕ) :
     pathologicalReluANN m =
       let s : ℝ := 1 / (2 : ℝ) ^ (m + 1)
       let A : ℝ := (2 : ℝ) ^ (m + 1)
-      ANN.singleHiddenLayer1D ![1, -1, 1, 1, 1] ![0, 0, 0, -s, -(2 * s)] ![2, -2, A, -2 * A, A] 0 :=
+      ANN.singleHiddenLayer1D ![1, -1, 1, 1, 1] ![0, 0, 0, -s, -(2 * s)]
+        ![2, -2, A, -2 * A, A] 0 := by
   rfl
 
 /-- Input dimension of `pathologicalReluANN m` equals `1`. -/
 @[simp, grind =] theorem inDim_pathologicalReluANN (m : ℕ) :
-    (pathologicalReluANN m).inDim = 1 :=
+    (pathologicalReluANN m).inDim = 1 := by
   rfl
 
 /-- Output dimension of `pathologicalReluANN m` equals `1`. -/
 @[simp, grind =] theorem outDim_pathologicalReluANN (m : ℕ) :
-    (pathologicalReluANN m).outDim = 1 :=
+    (pathologicalReluANN m).outDim = 1 := by
   rfl
 
 /-- Input dimension of `pathologicalReluANN m` is nonzero. -/
@@ -240,6 +244,7 @@ theorem pathologicalReluNet_grid_sampling_witness (m : ℕ) :
 /-! ### Section 2: Frequency-Band Super-Resolution Protocol & Out-of-Band Error -/
 
 /-- Continuous relative `L^2([-1, 1])` error for complex-valued functions on `[-1, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def relativeL2IntervalError (u_hat u : ℝ → ℂ) : ℝ :=
   Real.sqrt (∫ x in (-1 : ℝ)..1, ‖u_hat x - u x‖ ^ 2) / Real.sqrt (∫ x in (-1 : ℝ)..1, ‖u x‖ ^ 2)
 
@@ -247,10 +252,11 @@ noncomputable def relativeL2IntervalError (u_hat u : ℝ → ℂ) : ℝ :=
 theorem relativeL2IntervalError_def (u_hat u : ℝ → ℂ) :
     relativeL2IntervalError u_hat u =
       Real.sqrt (∫ x in (-1 : ℝ)..1, ‖u_hat x - u x‖ ^ 2) /
-        Real.sqrt (∫ x in (-1 : ℝ)..1, ‖u x‖ ^ 2) :=
+        Real.sqrt (∫ x in (-1 : ℝ)..1, ‖u x‖ ^ 2) := by
   rfl
 
 /-- Continuous relative `L^2([-1, 1])` error for real-valued functions on `[-1, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def relativeL2RealIntervalError (u_hat u : ℝ → ℝ) : ℝ :=
   Real.sqrt (∫ x in (-1 : ℝ)..1, (u_hat x - u x) ^ 2) / Real.sqrt (∫ x in (-1 : ℝ)..1, (u x) ^ 2)
 
@@ -258,7 +264,7 @@ noncomputable def relativeL2RealIntervalError (u_hat u : ℝ → ℝ) : ℝ :=
 theorem relativeL2RealIntervalError_def (u_hat u : ℝ → ℝ) :
     relativeL2RealIntervalError u_hat u =
       Real.sqrt (∫ x in (-1 : ℝ)..1, (u_hat x - u x) ^ 2) /
-        Real.sqrt (∫ x in (-1 : ℝ)..1, (u x) ^ 2) :=
+        Real.sqrt (∫ x in (-1 : ℝ)..1, (u x) ^ 2) := by
   rfl
 
 /-- Bridge between real and complex continuous relative `L^2([-1, 1])` errors. -/
@@ -299,17 +305,18 @@ theorem relativeL2IntervalError_zero_left {u : ℝ → ℂ} (hu : 0 < ∫ x in (
   exact div_self (Real.sqrt_pos.mpr hu).ne'
 
 /-- Continuous Fourier projection onto an arbitrary finite training frequency set `S : Finset ℤ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierBandProj (S : Finset ℤ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   ∑ k ∈ S, intervalFourierCoeff f k * trigHarmonic k x
 
 /-- Unfolding equation for `fourierBandProj`. -/
 theorem fourierBandProj_def (S : Finset ℤ) (f : ℝ → ℂ) :
-    fourierBandProj S f = fun x ↦ ∑ k ∈ S, intervalFourierCoeff f k * trigHarmonic k x :=
+    fourierBandProj S f = fun x ↦ ∑ k ∈ S, intervalFourierCoeff f k * trigHarmonic k x := by
   rfl
 
 /-- Pointwise evaluation of `fourierBandProj`. -/
 @[simp, grind =] theorem fourierBandProj_apply (S : Finset ℤ) (f : ℝ → ℂ) (x : ℝ) :
-    fourierBandProj S f x = ∑ k ∈ S, intervalFourierCoeff f k * trigHarmonic k x :=
+    fourierBandProj S f x = ∑ k ∈ S, intervalFourierCoeff f k * trigHarmonic k x := by
   rfl
 
 /-- Finite-band Fourier projection of the zero function vanishes identically. -/

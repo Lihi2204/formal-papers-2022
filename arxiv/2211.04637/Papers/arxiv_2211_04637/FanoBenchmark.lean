@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2211_04637.GroverUpperBound
-public import Papers.arxiv_2211_04637.QuantumCircuit
 public import Papers.arxiv_2211_04637.QuboFormulation
 public import Papers.arxiv_2211_04637.SolutionBijection
 public import Papers.arxiv_2211_04637.SolutionCountLowerBound
@@ -34,34 +33,33 @@ witnesses in Kein Yukiyoshi and Naoki Ishikawa,
    - Exact quadratic identity
      $E''(\mathbf{x}) = \mathbf{x}^{\mathrm{T}} \mathbf{Q}'' \mathbf{x} + \rho'' (M - 1)^2$.
 2. **Concrete `(7, 3, 4, 7)` Fano-plane QUBO benchmark (Section III-E, eqs. `(60)`–`(63)`)**:
-   - `Papers.«arxiv-2211.04637».exampleReducedMatrix` ($\mathbf{P}'(7, 3)$),
-     `Papers.«arxiv-2211.04637».exampleQuboMatrix` ($\mathbf{Q}$),
-     `Papers.«arxiv-2211.04637».exampleOptVec` ($\mathbf{x}_{\mathrm{opt}}$), and
-     `Papers.«arxiv-2211.04637».exampleOptCode` ($\mathcal{C}_{\mathrm{opt}}$): verification of
+   - `Papers.arxiv_2211_04637.exampleReducedMatrix` ($\mathbf{P}'(7, 3)$),
+     `Papers.arxiv_2211_04637.exampleQuboMatrix` ($\mathbf{Q}$),
+     `Papers.arxiv_2211_04637.exampleOptVec` ($\mathbf{x}_{\mathrm{opt}}$), and
+     `Papers.arxiv_2211_04637.exampleOptCode` ($\mathcal{C}_{\mathrm{opt}}$): verification of
      $q_1 = 22$, $l = 5$, $\overline{E}'_{\mathrm{min}} = 15$, $\rho'' = 16$,
      $\overline{E}''_{\mathrm{max}} = 11488$, $q_2'' = 15$, $q_2' = 22$, entrywise agreement
      with $\mathbf{P}'(7, 3)$ and $\mathbf{Q}$, global optimality $15 \le E''(\mathbf{x})$, and
      $E''(\mathbf{x}_{\mathrm{opt}}) = 15$.
 3. **Joint intended-domain non-vacuity witnesses**:
-   - `Papers.«arxiv-2211.04637».theorem4_branch1_and_theorem5_witness`,
-     `Papers.«arxiv-2211.04637».theorem4_branch2_intended_domain_witness`, and
-     `Papers.«arxiv-2211.04637».fano_end_to_end_gas_witness`.
+   - `Papers.arxiv_2211_04637.theorem4_branch1_and_theorem5_witness`,
+     `Papers.arxiv_2211_04637.theorem4_branch2_intended_domain_witness`, and
+     `Papers.arxiv_2211_04637.fano_end_to_end_gas_witness`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.04637v1`):
-  - Section III-E (`\label{subsec:example}`, `\label{eq:QUBO_matrix}`, `\label{eq:x_opt}`,
-    eqs. `(60)`–`(63)`): `quboMatrixFast`, `quboObjFast_eq_quadForm`, `exampleReducedMatrix`,
-    `exampleQuboMatrix`, `exampleOptVec`, `exampleOptCode`, `example_quboMatrixFast_eq`,
-    `example_quboObjFast_opt`, `example_quboObjFast_ge_fifteen`.
+  - Section III-E (eqs. `(60)`–`(63)`): `quboMatrixFast`, `quboObjFast_eq_quadForm`,
+    `exampleReducedMatrix`, `exampleQuboMatrix`, `exampleOptVec`, `exampleOptCode`,
+    `example_quboMatrixFast_eq`, `example_quboObjFast_opt`, `example_quboObjFast_ge_fifteen`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_04637
 
-open Complex Finset Matrix
+open Finset Matrix
 
 /-! ### Section III-E: Upper-Triangular QUBO Matrix and `(7, 3, 4, 7)` Fano Benchmark -/
 
@@ -87,7 +85,7 @@ lemma quboMatrixFast_def (n w M d : ℕ) :
       else if r < c then
         (binaryDot (reducedCombRow n w d r) (reducedCombRow n w d c) : ℝ) ^ quboExp w M d +
           2 * quboPenaltyCoeffFast w M d
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =]
 lemma quboMatrixFast_apply (n w M d : ℕ) (r c : Fin (reducedCombNumVars n w d)) :
@@ -97,7 +95,7 @@ lemma quboMatrixFast_apply (n w M d : ℕ) (r c : Fin (reducedCombNumVars n w d)
       else if r < c then
         (binaryDot (reducedCombRow n w d r) (reducedCombRow n w d c) : ℝ) ^ quboExp w M d +
           2 * quboPenaltyCoeffFast w M d
-      else 0 := rfl
+      else 0 := by rfl
 
 private lemma zmod2_val_mul_self_real (a : ZMod 2) :
     ((a.val : ℕ) : ℝ) * ((a.val : ℕ) : ℝ) = ((a.val : ℕ) : ℝ) := by
@@ -1106,10 +1104,11 @@ theorem theorem4_branch1_and_theorem5_witness :
       Finset.card_image_of_injective _ hflip_invol.injective, Finset.card_univ,
       Fintype.card_fun, Fintype.card_fin, ZMod.card 2] at hunion
     omega
-  have hqubo := (exists_isMinOn_bbhtExpectedCost_qubo (reducedCombNumVars 7 3 4)
+  obtain ⟨_, _, k_opt, hk_mem, _, hk_min, _⟩ := exists_isMinOn_bbhtExpectedCost_qubo
+    (reducedCombNumVars 7 3 4)
     (t_lower := (solutionCountLowerBound 3 4 : ℝ)) (t := (solutionCount 7 3 7 4 : ℝ))
-    (by rw [hlb_eq]; norm_num) (by exact_mod_cast hlb_le) (by exact_mod_cast hsol_le_pow)).2
-  exact ⟨by omega, by omega, by omega, hex, hlb_eq, hlb_le, hqubo⟩
+    (by rw [hlb_eq]; norm_num) (by exact_mod_cast hlb_le) (by exact_mod_cast hsol_le_pow)
+  exact ⟨by omega, by omega, by omega, hex, hlb_eq, hlb_le, ⟨k_opt, hk_mem, hk_min⟩⟩
 
 /-- **Joint intended-domain non-vacuity for the $2 \le w - \lceil d / 2 \rceil$ solution-count
 lower bound**: at $(n, w, M, d) = (10, 5, 6, 6)$, all hypotheses ($w < d$, $w \le n$,
@@ -1140,24 +1139,25 @@ theorem theorem4_branch2_intended_domain_witness :
   exact ⟨by omega, by omega, by omega, hex, by omega, hlb_eq,
     solutionCountLowerBound_le_solutionCount (by omega) (by omega) (by omega) hex⟩
 
+/-- Reduced optimal Fano assignment transported to `Fin (reducedCombNumVars 7 3 4) → ZMod 2`. -/
+abbrev fanoOptRedVec : Fin (reducedCombNumVars 7 3 4) → ZMod 2 :=
+  exampleOptVec ∘ Fin.cast example_reducedCombNumVars_eq
+
 /-- **End-to-end Fano-plane GAS pipeline witness**: at $(n, w, M, d) = (7, 3, 7, 4)$,
 `exampleOptVec` is a global minimizer of `quboObjFast 7 3 7 4` in `solutionFastQuboSet 7 3 7 4`
 that decodes to the $(7, 3, 7, 4)$ code `exampleOptCode` and satisfies the two's-complement oracle
 range condition on $q_1 + q_2'' = 22 + 15 = 37$ qubits. -/
 theorem fano_end_to_end_gas_witness :
-    let x_opt : Fin (reducedCombNumVars 7 3 4) → ZMod 2 :=
-      exampleOptVec ∘ Fin.cast example_reducedCombNumVars_eq
     (∀ x : Fin (reducedCombNumVars 7 3 4) → ZMod 2,
-      quboObjFast 7 3 7 4 x_opt ≤ quboObjFast 7 3 7 4 x) ∧
-      x_opt ∈ solutionFastQuboSet 7 3 7 4 ∧
-      IsConstantWeightCode 7 3 7 4 (codeOfRedVec 7 3 4 x_opt) ∧
-      (let q₁ := reducedCombNumVars 7 3 4
-       let q₂ := quboBitsFast 7 3 7 4
-       let y₀ : ℤ := (Nat.choose (7 - 1) 2 : ℤ) * ((3 - 4 / 2 : ℕ) : ℤ) ^ quboExp 3 7 4 + 1
-       1 ≤ q₂ ∧ ∀ x : Fin q₁ → ZMod 2,
-         -(2 : ℤ) ^ (q₂ - 1) ≤ quboObjFastInt 7 3 7 4 x - y₀ ∧
-           quboObjFastInt 7 3 7 4 x - y₀ < (2 : ℤ) ^ (q₂ - 1)) := by
-  intro x_opt
+      quboObjFast 7 3 7 4 fanoOptRedVec ≤ quboObjFast 7 3 7 4 x) ∧
+      fanoOptRedVec ∈ solutionFastQuboSet 7 3 7 4 ∧
+      IsConstantWeightCode 7 3 7 4 (codeOfRedVec 7 3 4 fanoOptRedVec) ∧
+      (1 ≤ quboBitsFast 7 3 7 4 ∧ ∀ x : Fin (reducedCombNumVars 7 3 4) → ZMod 2,
+        -(2 : ℤ) ^ (quboBitsFast 7 3 7 4 - 1) ≤
+            quboObjFastInt 7 3 7 4 x - quboFastThresholdInt 3 7 4 ∧
+          quboObjFastInt 7 3 7 4 x - quboFastThresholdInt 3 7 4 <
+            (2 : ℤ) ^ (quboBitsFast 7 3 7 4 - 1)) := by
+  let x_opt : Fin (reducedCombNumVars 7 3 4) → ZMod 2 := fanoOptRedVec
   have hopt15 : quboObjFast 7 3 7 4 x_opt = 15 := example_quboObjFast_opt.1
   have hmin : ∀ x : Fin (reducedCombNumVars 7 3 4) → ZMod 2,
       quboObjFast 7 3 7 4 x_opt ≤ quboObjFast 7 3 7 4 x := fun x ↦

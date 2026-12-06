@@ -575,13 +575,13 @@ private lemma sdatalogR_to_soHornInf {L : Language.{u, v}} {free : ℕ}
       (F.IsSDatalog → Φ.IsStratHornStar) ∧
       ∀ (M : Type w) [L.Structure M] (a : Fin free → M), Φ.Realize a ↔ F.Realize a := by
   obtain ⟨Ψ, _, hΨD, _, hΨR, hΨReal⟩ := prop4_datalog_to_soHorn.{u, v, w} F.final
-  let ψ : SOHornStratFormula F.L_mid 1 free := negateSOHorn Ψ
+  let ψ : SOHornStratFormula F.midLang 1 free := negateSOHorn Ψ
   have hψR : ψ.IsStratHornR :=
     ⟨⟨rfl, ⟨SOHornStratFormula.isStratHornR_ofSOHorn (hΨR hR.2), trivial⟩⟩, trivial⟩
   have hψS : F.IsSDatalog → ψ.IsStratHornStar := fun hD =>
     ⟨⟨fun _ h => by simp at h,
       ⟨SOHornStratFormula.isStratHornStar_ofSOHorn (hΨD hD.2).isHornStar, trivial⟩⟩, trivial⟩
-  have hψReal : ∀ (M : Type w) [F.L_mid.Structure M] (a : Fin free → M),
+  have hψReal : ∀ (M : Type w) [F.midLang.Structure M] (a : Fin free → M),
       ψ.Realize a ↔ F.final.Realize a := by
     intro M _ a
     simp only [ψ, negateSOHorn, SOHornStratFormula.Realize, evalPrefix_zero]
@@ -589,7 +589,7 @@ private lemma sdatalogR_to_soHornInf {L : Language.{u, v}} {free : ℕ}
       StratGuard.Holds, SOHornStratFormula.realize_ofSOHorn, Option.elim_none,
       Bool.false_eq_true, ↓reduceIte, and_true]
     have htup : ∀ x : Fin 0 → M, (fun j : Fin free =>
-        (Term.var (Sum.inl j : Fin free ⊕ Fin 0) : F.L_mid.Term (Fin free ⊕ Fin 0)).realize
+        (Term.var (Sum.inl j : Fin free ⊕ Fin 0) : F.midLang.Term (Fin free ⊕ Fin 0)).realize
           (Sum.elim a x)) = a := fun _ => funext fun _ => rfl
     constructor
     · intro h
@@ -603,7 +603,7 @@ private lemma sdatalogR_to_soHornInf {L : Language.{u, v}} {free : ℕ}
       exact hg h
   obtain ⟨level', Φ, hΦR, hΦS, hΦReal⟩ := elim_stratifiedProg F.prefixProg hR.1 ψ hψR
   refine ⟨level', Φ, hΦR, fun hD => hΦS hD.1 (hψS hD), fun M inst a => ?_⟩
-  let _ : F.L_mid.Structure M := F.prefixProg.eval M
+  let _ : F.midLang.Structure M := F.prefixProg.eval M
   exact (hΦReal M a).trans (hψReal M a)
 
 private lemma isSDatalog_to_isSDatalogR {L₁ L₂ : Language.{u, v}} :

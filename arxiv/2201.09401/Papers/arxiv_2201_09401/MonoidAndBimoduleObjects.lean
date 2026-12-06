@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Magnus Hellstrøm-Finnsen, "Hochschild
-   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401,
+   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401v1,
    https://arxiv.org/abs/2201.09401, DOI: https://doi.org/10.1007/s41980-020-00443-0. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,89 +22,89 @@ import Mathlib.CategoryTheory.Monoidal.Free.Coherence
 # Monoidal Coherence, Monoid Objects, and Module/Bimodule Objects
 
 Formalization of Section 1 (`lines 870–1204`) of Magnus Hellstrøm-Finnsen,
-*Hochschild cohomology, monoid objects and monoidal categories* (`arXiv:2201.09401`,
+*Hochschild cohomology, monoid objects and monoidal categories* (`arXiv:2201.09401v1`,
 `hochschild_bims_jul_rev_submission.tex`), built over Mathlib's
 `MonObj`, `Mon`, `ModObj`, `Mod`, `Bimod`, and `FreeMonoidalCategory`, together with TauCeti's
 `Bimod.toLeftMod`.
 
-All declarations reside in `namespace Papers.«arxiv-2201.09401»`.
+All declarations reside in `namespace Papers.arxiv_2201_09401`.
 
 ## Main declarations
 
-- **Monoidal coherence (`\label{rem:coh}`)**:
-  - `Papers.«arxiv-2201.09401».FreeMonoidalCategory.projectMapAux_eq`: any two parallel syntactic
+- **Monoidal coherence (Remark 1.2)**:
+  - `Papers.arxiv_2201_09401.FreeMonoidalCategory.projectMapAux_eq`: any two parallel syntactic
     morphisms built from associators, unitors, and identities in `FreeMonoidalCategory.Hom` induce
     equal morphisms in any target monoidal category.
-  - `Papers.«arxiv-2201.09401».FreeMonoidalCategory.project_map_eq`: any two parallel morphisms in
+  - `Papers.arxiv_2201_09401.FreeMonoidalCategory.project_map_eq`: any two parallel morphisms in
     `FreeMonoidalCategory` have equal images under `FreeMonoidalCategory.project`.
-- **Right module objects and category `RightMod` (`\label{def:modmor}`)**:
-  - `Papers.«arxiv-2201.09401».RightModObj`: right module object structure `(X, rsmul)` over a
+- **Right module objects and category `RightMod` (Definition 1.6)**:
+  - `Papers.arxiv_2201_09401.RightModObj`: right module object structure `(X, rsmul)` over a
     monoid object `M`, with axioms `rsmul_one`, `rsmul_assoc`, `RightModObj.rsmul_assoc_flip`,
     extensionality `RightModObj.ext`, and `RightModObj.regular`.
-  - `Papers.«arxiv-2201.09401».IsRightModHom`: predicate for morphisms respecting right `M`-module
+  - `Papers.arxiv_2201_09401.IsRightModHom`: predicate for morphisms respecting right `M`-module
     actions, closed under identities, composition, and isomorphisms.
-  - `Papers.«arxiv-2201.09401».RightMod`, `Papers.«arxiv-2201.09401».RightMod.Hom`,
-    `Papers.«arxiv-2201.09401».RightMod.Hom.mk'`, `Papers.«arxiv-2201.09401».RightMod.forget` (with
-    `Faithful` and `ReflectsIsomorphisms`), `Papers.«arxiv-2201.09401».RightMod.regular`, and
-    `Papers.«arxiv-2201.09401».RightMod.equivBimodTrivial` identifying `RightMod C M.X` with
+  - `Papers.arxiv_2201_09401.RightMod`, `Papers.arxiv_2201_09401.RightMod.Hom`,
+    `Papers.arxiv_2201_09401.RightMod.Hom.mk'`, `Papers.arxiv_2201_09401.RightMod.forget` (with
+    `Faithful` and `ReflectsIsomorphisms`), `Papers.arxiv_2201_09401.RightMod.regular`, and
+    `Papers.arxiv_2201_09401.RightMod.equivBimodTrivial` identifying `RightMod C M.X` with
     `Bimod (Mon.trivial C) M`.
-- **Bimodule objects and morphism compatibility (`\label{def:bimod}`, `\label{prop:bimor}`)**:
-  - `Papers.«arxiv-2201.09401».Bimod.toRightMod`: forgetful functor `Bimod N M ⥤ RightMod C M.X`
+- **Bimodule objects and morphism compatibility (Definition 1.7, Proposition 1.8)**:
+  - `Papers.arxiv_2201_09401.Bimod.toRightMod`: forgetful functor `Bimod N M ⥤ RightMod C M.X`
     pairing with `Bimod.toLeftMod`.
-  - `Papers.«arxiv-2201.09401».Mod.equivBimodTrivial`: equivalence identifying `Mod C N.X` with
+  - `Papers.arxiv_2201_09401.Mod.equivBimodTrivial`: equivalence identifying `Mod C N.X` with
     `Bimod N (Mon.trivial C)`.
-  - `Papers.«arxiv-2201.09401».Bimod.homOfIsModHom`,
-    `Papers.«arxiv-2201.09401».Bimod.homEquivLeftRightHom`: lifting morphisms preserving left and
+  - `Papers.arxiv_2201_09401.Bimod.homOfIsModHom`,
+    `Papers.arxiv_2201_09401.Bimod.homEquivLeftRightHom`: lifting morphisms preserving left and
     right actions to `Bimod.Hom`.
-  - `Papers.«arxiv-2201.09401».Bimod.prism_comm_left_of_hom`,
-    `Papers.«arxiv-2201.09401».Bimod.prism_comm_right_of_hom`,
-    `Papers.«arxiv-2201.09401».Bimod.prism_comm_front_of_hom`,
-    `Papers.«arxiv-2201.09401».Bimod.prism_comm_of_hom`,
-    `Papers.«arxiv-2201.09401».Bimod.prism_comm_alt_of_hom`: commutativity of the 3D prism
-    diagram from the proof of `prop:bimor`.
-  - `Papers.«arxiv-2201.09401».Bimod.homEquivModPair`,
-    `Papers.«arxiv-2201.09401».Bimod.existsUnique_hom_of_mod_rightMod`,
-    `Papers.«arxiv-2201.09401».Bimod.mem_range_toLeftMod_prod_toRightMod_map_iff`,
-    `Papers.«arxiv-2201.09401».Bimod.mem_range_toLeftMod_map_iff`,
-    `Papers.«arxiv-2201.09401».Bimod.mem_range_toRightMod_map_iff`,
-    `Papers.«arxiv-2201.09401».Bimod.isIso_iff_isIso_toLeftMod_and_toRightMod`: joint
+  - `Papers.arxiv_2201_09401.Bimod.prism_comm_left_of_hom`,
+    `Papers.arxiv_2201_09401.Bimod.prism_comm_right_of_hom`,
+    `Papers.arxiv_2201_09401.Bimod.prism_comm_front_of_hom`,
+    `Papers.arxiv_2201_09401.Bimod.prism_comm_of_hom`,
+    `Papers.arxiv_2201_09401.Bimod.prism_comm_alt_of_hom`: commutativity of the 3D prism
+    diagram from the proof of Proposition 1.8.
+  - `Papers.arxiv_2201_09401.Bimod.homEquivModPair`,
+    `Papers.arxiv_2201_09401.Bimod.existsUnique_hom_of_mod_rightMod`,
+    `Papers.arxiv_2201_09401.Bimod.mem_range_toLeftMod_prod_toRightMod_map_iff`,
+    `Papers.arxiv_2201_09401.Bimod.mem_range_toLeftMod_map_iff`,
+    `Papers.arxiv_2201_09401.Bimod.mem_range_toRightMod_map_iff`,
+    `Papers.arxiv_2201_09401.Bimod.isIso_iff_isIso_toLeftMod_and_toRightMod`: joint
     faithfulness, isomorphism reflection, and full-embedding characterization of `Bimod` relative to
     `Mod` and `RightMod`.
 - **Noncommutative `ModuleCat ℤ` instantiation**:
-  - `Papers.«arxiv-2201.09401».matrixTwoIntMon`,
-    `Papers.«arxiv-2201.09401».matrixTwoInt_noncommutative`,
-    `Papers.«arxiv-2201.09401».matrixTwoInt_bimod_witness`: non-degenerate joint satisfiability and
+  - `Papers.arxiv_2201_09401.matrixTwoIntMon`,
+    `Papers.arxiv_2201_09401.matrixTwoInt_noncommutative`,
+    `Papers.arxiv_2201_09401.matrixTwoInt_bimod_witness`: non-degenerate joint satisfiability and
     sharpness witness on `Matrix (Fin 2) (Fin 2) ℤ` in `ModuleCat ℤ`.
 
 ## Source correspondence
 
 - `hochschild_bims_jul_rev_submission.tex`, Section 1:
-  - Definition (`\label{def:nattensorcat}`, `lines 875–925`): Mathlib `MonoidalCategory`.
-  - Remark (`\label{rem:coh}`, `lines 927–930`):
-    `Papers.«arxiv-2201.09401».FreeMonoidalCategory.projectMapAux_eq`,
-    `Papers.«arxiv-2201.09401».FreeMonoidalCategory.project_map_eq`.
-  - Definitions (`\label{def:monoid}`, `lines 936–1007`): Mathlib `MonObj`, `IsMonHom`, `Mon`.
-  - Definitions (`lines 1011–1105`, `\label{def:modmor}`): Mathlib `ModObj`, `IsModHom`, `Mod`
-    for left module objects; `Papers.«arxiv-2201.09401».RightModObj`,
-    `Papers.«arxiv-2201.09401».IsRightModHom`, `Papers.«arxiv-2201.09401».RightMod` for right
+  - Definition (Definition 1.1, `lines 875–925`): Mathlib `MonoidalCategory`.
+  - Remark (Remark 1.2, `lines 927–930`):
+    `Papers.arxiv_2201_09401.FreeMonoidalCategory.projectMapAux_eq`,
+    `Papers.arxiv_2201_09401.FreeMonoidalCategory.project_map_eq`.
+  - Definitions (Definition 1.3, `lines 936–1007`): Mathlib `MonObj`, `IsMonHom`, `Mon`.
+  - Definitions (`lines 1011–1105`, Definition 1.6): Mathlib `ModObj`, `IsModHom`, `Mod`
+    for left module objects; `Papers.arxiv_2201_09401.RightModObj`,
+    `Papers.arxiv_2201_09401.IsRightModHom`, `Papers.arxiv_2201_09401.RightMod` for right
     module objects.
-  - Definition (`\label{def:bimod}`, `lines 1109–1137`): Mathlib `Bimod`.
-  - Proposition (`\label{prop:bimor}`, `lines 1143–1197`):
-    `Papers.«arxiv-2201.09401».Bimod.homOfIsModHom`,
-    `Papers.«arxiv-2201.09401».Bimod.homEquivLeftRightHom`,
-    `Papers.«arxiv-2201.09401».Bimod.prism_comm_left_of_hom`,
-    `Papers.«arxiv-2201.09401».Bimod.prism_comm_right_of_hom`,
-    `Papers.«arxiv-2201.09401».Bimod.prism_comm_front_of_hom`,
-    `Papers.«arxiv-2201.09401».Bimod.prism_comm_of_hom`,
-    `Papers.«arxiv-2201.09401».Bimod.prism_comm_alt_of_hom`.
-  - Definition (`lines 1201–1203`): `Papers.«arxiv-2201.09401».Bimod.toRightMod`,
-    `Papers.«arxiv-2201.09401».Bimod.homEquivModPair`,
-    `Papers.«arxiv-2201.09401».Bimod.mem_range_toLeftMod_prod_toRightMod_map_iff`,
-    `Papers.«arxiv-2201.09401».RightMod.equivBimodTrivial`,
-    `Papers.«arxiv-2201.09401».Mod.equivBimodTrivial`.
+  - Definition (Definition 1.7, `lines 1109–1137`): Mathlib `Bimod`.
+  - Proposition (Proposition 1.8, `lines 1143–1197`):
+    `Papers.arxiv_2201_09401.Bimod.homOfIsModHom`,
+    `Papers.arxiv_2201_09401.Bimod.homEquivLeftRightHom`,
+    `Papers.arxiv_2201_09401.Bimod.prism_comm_left_of_hom`,
+    `Papers.arxiv_2201_09401.Bimod.prism_comm_right_of_hom`,
+    `Papers.arxiv_2201_09401.Bimod.prism_comm_front_of_hom`,
+    `Papers.arxiv_2201_09401.Bimod.prism_comm_of_hom`,
+    `Papers.arxiv_2201_09401.Bimod.prism_comm_alt_of_hom`.
+  - Definition (`lines 1201–1203`): `Papers.arxiv_2201_09401.Bimod.toRightMod`,
+    `Papers.arxiv_2201_09401.Bimod.homEquivModPair`,
+    `Papers.arxiv_2201_09401.Bimod.mem_range_toLeftMod_prod_toRightMod_map_iff`,
+    `Papers.arxiv_2201_09401.RightMod.equivBimodTrivial`,
+    `Papers.arxiv_2201_09401.Mod.equivBimodTrivial`.
 -/
 
-@[expose] public section
+public section
 
 universe v₁ v₂ u₁ u₂
 
@@ -112,7 +112,7 @@ namespace Papers.arxiv_2201_09401
 
 open CategoryTheory MonoidalCategory MonObj
 
-/-! ### Monoidal coherence (`\label{rem:coh}`) -/
+/-! ### Monoidal coherence (Remark 1.2) -/
 
 namespace FreeMonoidalCategory
 
@@ -134,7 +134,7 @@ theorem project_map_eq {A : Type u₁} {D : Type u₂} [Category.{v₂} D] [Mono
 
 end FreeMonoidalCategory
 
-/-! ### Right module objects and `RightMod` (`\label{def:modmor}`) -/
+/-! ### Right module objects and `RightMod` (Definition 1.6) -/
 
 section RightModObj
 
@@ -153,6 +153,7 @@ class RightModObj (X : C) where
       X ◁ μ[M] ≫ rsmul = (α_ X M M).inv ≫ rsmul ▷ M ≫ rsmul := by cat_disch
 
 attribute [reassoc (attr := simp)] RightModObj.rsmul_one RightModObj.rsmul_assoc
+attribute [nolint defsWithUnderscore] RightModObj.rsmul
 
 namespace RightModObj
 
@@ -164,7 +165,7 @@ theorem rsmul_assoc_flip (X : C) [RightModObj M X] :
   simp
 
 /-- The regular right action of a monoid object `M` on itself via multiplication. -/
-abbrev regular : RightModObj M M where
+@[nolint defsWithUnderscore] abbrev regular : RightModObj M M where
   rsmul := μ[M]
 
 attribute [local instance] regular in
@@ -172,7 +173,7 @@ attribute [local instance] regular in
 lemma rsmul_eq_mul : RightModObj.rsmul (M := M) (X := M) = μ[M] := rfl
 
 /-- Every object of `C` is canonically a right module over the trivial monoid `𝟙_ C`. -/
-@[simps]
+@[simps, nolint defsWithUnderscore]
 instance instRightModObjTensorUnit (X : C) : RightModObj (𝟙_ C) X where
   rsmul := (ρ_ X).hom
   rsmul_assoc := by
@@ -230,9 +231,11 @@ structure RightMod (C : Type u₁) [Category.{v₁} C] [MonoidalCategory.{v₁} 
     where
   /-- The underlying object in `C`. -/
   X : C
+  /-- The right `M`-module object structure on `X`. -/
   [rightMod : RightModObj M X]
 
 attribute [local instance] RightMod.rightMod
+attribute [nolint defsWithUnderscore] RightMod.X RightMod.rightMod
 
 namespace RightMod
 
@@ -246,10 +249,11 @@ structure Hom (X Y : RightMod C M) where
   [isRightModHom : IsRightModHom M hom]
 
 attribute [local instance] Hom.isRightModHom
+attribute [nolint defsWithUnderscore] Hom.hom
 
 /-- Construct a morphism in `RightMod C M` from an underlying morphism and compatibility with
 the right action. -/
-def Hom.mk' {X Y : RightMod C M} (f : X.X ⟶ Y.X)
+@[expose, nolint defsWithUnderscore] def Hom.mk' {X Y : RightMod C M} (f : X.X ⟶ Y.X)
     (rsmul_hom : RightModObj.rsmul ≫ f = f ▷ M ≫ RightModObj.rsmul := by cat_disch) :
     Hom X Y where
   hom := f
@@ -261,20 +265,22 @@ theorem Hom.mk'_hom {X Y : RightMod C M} (f : X.X ⟶ Y.X)
     (Hom.mk' f rsmul_hom).hom = f := rfl
 
 /-- The identity morphism on a right module object. -/
-@[simps]
+@[expose, simps, nolint defsWithUnderscore]
 def id (X : RightMod C M) : Hom X X where
   hom := 𝟙 X.X
 
 /-- Inhabited instance for right module endomorphisms via the identity morphism. -/
+@[nolint defsWithUnderscore]
 instance homInhabited (X : RightMod C M) : Inhabited (Hom X X) :=
   ⟨id X⟩
 
 /-- Composition of morphisms of right module objects. -/
-@[simps]
+@[expose, simps, nolint defsWithUnderscore]
 def comp {X Y Z : RightMod C M} (f : Hom X Y) (g : Hom Y Z) : Hom X Z where
   hom := f.hom ≫ g.hom
 
 /-- The category of right `M`-module objects in `C`. -/
+@[nolint defsWithUnderscore]
 instance : Category (RightMod C M) where
   Hom X Y := Hom X Y
   id := id
@@ -293,7 +299,7 @@ theorem comp_hom' {X Y Z : RightMod C M} (f : X ⟶ Y) (g : Y ⟶ Z) :
 
 /-- Construct an isomorphism in `RightMod C M` from an isomorphism in `C` respecting the right
 action in the forward direction. -/
-@[simps!]
+@[expose, simps!, nolint defsWithUnderscore]
 def mkIso {X Y : RightMod C M} (e : X.X ≅ Y.X)
     (rsmul_hom : RightModObj.rsmul ≫ e.hom = e.hom ▷ M ≫ RightModObj.rsmul := by cat_disch) :
     X ≅ Y where
@@ -306,7 +312,7 @@ def mkIso {X Y : RightMod C M} (e : X.X ≅ Y.X)
 
 variable (C M) in
 /-- The forgetful functor from right `M`-module objects to `C`. -/
-@[simps]
+@[expose, simps, nolint defsWithUnderscore]
 def forget : RightMod C M ⥤ C where
   obj X := X.X
   map f := f.hom
@@ -323,13 +329,14 @@ instance : (forget C M).ReflectsIsomorphisms where
 
 variable (M) in
 /-- A monoid object `M` regarded as a right module object over itself. -/
-@[simps]
+@[expose, simps, nolint defsWithUnderscore]
 def regular : RightMod C M where
   X := M
   rightMod := .regular M
 
 variable (M) in
 /-- `RightMod C M` is inhabited by the regular right module `RightMod.regular M`. -/
+@[nolint defsWithUnderscore]
 instance instInhabited : Inhabited (RightMod C M) :=
   ⟨regular M⟩
 
@@ -337,7 +344,7 @@ end RightMod
 
 end RightMod
 
-/-! ### Bimodule objects, `Bimod.toRightMod`, and `prop:bimor` -/
+/-! ### Bimodule objects, `Bimod.toRightMod`, and Proposition 1.8 -/
 
 namespace Bimod
 
@@ -345,6 +352,7 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory.{v₁} C]
 
 /-- Forget the left action of a bimodule object, retaining its underlying right module object. -/
 -- Reducibility lets action and map equalities compare morphisms on the unchanged carrier.
+@[nolint defsWithUnderscore]
 abbrev toRightMod (N M : Mon C) : Bimod N M ⥤ RightMod C M.X where
   obj X :=
     { X := X.X
@@ -375,6 +383,7 @@ attribute [local instance] rightMod Hom.isRightModHom
 variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory.{v₁} C]
 
 /-- Right `M`-module objects are canonically equivalent to `(𝟙_ C)`-`M`-bimodules. -/
+@[expose, nolint defsWithUnderscore]
 def equivBimodTrivial (M : Mon C) : RightMod C M.X ≌ Bimod (Mon.trivial C) M where
   functor :=
     { obj X :=
@@ -474,6 +483,7 @@ namespace Mod
 variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory.{v₁} C]
 
 /-- Left `N`-module objects are canonically equivalent to `N`-`(𝟙_ C)`-bimodules. -/
+@[expose, nolint defsWithUnderscore]
 def equivBimodTrivial (N : Mon C) : Mod C N.X ≌ Bimod N (Mon.trivial C) where
   functor :=
     { obj X :=
@@ -573,8 +583,8 @@ namespace Bimod
 variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory.{v₁} C]
 
 /-- Construct a morphism of `N`-`M`-bimodule objects from an underlying morphism `f : X.X ⟶ Y.X`
-preserving the left `N`-action and the right `M`-action (`\label{prop:bimor}`). -/
-@[simps]
+preserving the left `N`-action and the right `M`-action (Proposition 1.8). -/
+@[expose, simps, nolint defsWithUnderscore]
 def homOfIsModHom {N M : Mon C} {X Y : Bimod N M} (f : X.X ⟶ Y.X)
     (hfL : X.actLeft ≫ f = N.X ◁ f ≫ Y.actLeft)
     (hfR : X.actRight ≫ f = f ▷ M.X ≫ Y.actRight) : X ⟶ Y where
@@ -584,7 +594,7 @@ def homOfIsModHom {N M : Mon C} {X Y : Bimod N M} (f : X.X ⟶ Y.X)
 
 /-- Morphisms `X ⟶ Y` in `Bimod N M` are canonically equivalent to underlying morphisms
 `f : X.X ⟶ Y.X` commuting with both the left `N`-action and the right `M`-action. -/
-@[simps]
+@[expose, simps, nolint defsWithUnderscore]
 def homEquivLeftRightHom {N M : Mon C} (X Y : Bimod N M) :
     (X ⟶ Y) ≃
       { f : X.X ⟶ Y.X //
@@ -595,7 +605,7 @@ def homEquivLeftRightHom {N M : Mon C} (X Y : Bimod N M) :
   left_inv F := by ext; rfl
   right_inv _ := rfl
 
-/-- Back face of the 3D prism diagram in the proof of `\label{prop:bimor}`: applying `actLeft`
+/-- Back face of the 3D prism diagram in the proof of Proposition 1.8: applying `actLeft`
 then `actRight` then `f` equals applying `(N.X ◁ f) ▷ M.X` then `actLeft` then `actRight`. -/
 theorem prism_comm_left_of_hom {N M : Mon C} {X Y : Bimod N M} (f : X.X ⟶ Y.X)
     (hfL : X.actLeft ≫ f = N.X ◁ f ≫ Y.actLeft)
@@ -604,7 +614,7 @@ theorem prism_comm_left_of_hom {N M : Mon C} {X Y : Bimod N M} (f : X.X ⟶ Y.X)
       ((N.X ◁ f) ▷ M.X) ≫ (Y.actLeft ▷ M.X) ≫ Y.actRight := by
   rw [hfR, ← comp_whiskerRight_assoc, hfL, comp_whiskerRight_assoc]
 
-/-- Front face of the 3D prism diagram in the proof of `\label{prop:bimor}`: applying `α`,
+/-- Front face of the 3D prism diagram in the proof of Proposition 1.8: applying `α`,
 `N.X ◁ actRight`, `actLeft`, then `f` equals applying `(N.X ◁ f) ▷ M.X`, `α`, `N.X ◁ actRight`,
 then `actLeft`. -/
 theorem prism_comm_right_of_hom {N M : Mon C} {X Y : Bimod N M} (f : X.X ⟶ Y.X)
@@ -613,7 +623,7 @@ theorem prism_comm_right_of_hom {N M : Mon C} {X Y : Bimod N M} (f : X.X ⟶ Y.X
     (α_ N.X X.X M.X).hom ≫ (N.X ◁ X.actRight) ≫ X.actLeft ≫ f =
       ((N.X ◁ f) ▷ M.X) ≫ (α_ N.X Y.X M.X).hom ≫ (N.X ◁ Y.actRight) ≫ Y.actLeft := by
   rw [hfL, ← whiskerLeft_comp_assoc, hfR, whiskerLeft_comp_assoc,
-    ← associator_naturality_middle_assoc]
+    associator_naturality_middle_assoc]
 
 /-- Front-top face of the 3D prism diagram factored directly through `N.X ◁ (f ▷ M.X)`. -/
 theorem prism_comm_front_of_hom {N M : Mon C} {X Y : Bimod N M} (f : X.X ⟶ Y.X)
@@ -623,7 +633,7 @@ theorem prism_comm_front_of_hom {N M : Mon C} {X Y : Bimod N M} (f : X.X ⟶ Y.X
       (α_ N.X X.X M.X).hom ≫ (N.X ◁ (f ▷ M.X)) ≫ (N.X ◁ Y.actRight) ≫ Y.actLeft := by
   rw [prism_comm_right_of_hom f hfL hfR, associator_naturality_middle_assoc]
 
-/-- Full 3D prism commutativity from `\label{prop:bimor}` (`lines 1152–1193`): both paths from
+/-- Full 3D prism commutativity from Proposition 1.8 (`lines 1152–1193`): both paths from
 `(N.X ⊗ X.X) ⊗ M.X` through `α`, `actLeft`, `actRight`, and `f` to `Y.X` commute. -/
 theorem prism_comm_of_hom {N M : Mon C} {X Y : Bimod N M} (f : X.X ⟶ Y.X)
     (hfL : X.actLeft ≫ f = N.X ◁ f ≫ Y.actLeft)
@@ -632,7 +642,7 @@ theorem prism_comm_of_hom {N M : Mon C} {X Y : Bimod N M} (f : X.X ⟶ Y.X)
       ((N.X ◁ f) ▷ M.X) ≫ (α_ N.X Y.X M.X).hom ≫ (N.X ◁ Y.actRight) ≫ Y.actLeft := by
   rw [prism_comm_left_of_hom f hfL hfR, _root_.Bimod.middle_assoc]
 
-/-- Opposite diagonal of the 3D prism diagram from `\label{prop:bimor}`. -/
+/-- Opposite diagonal of the 3D prism diagram from Proposition 1.8. -/
 theorem prism_comm_alt_of_hom {N M : Mon C} {X Y : Bimod N M} (f : X.X ⟶ Y.X)
     (hfL : X.actLeft ≫ f = N.X ◁ f ≫ Y.actLeft)
     (hfR : X.actRight ≫ f = f ▷ M.X ≫ Y.actRight) :
@@ -670,7 +680,7 @@ instance prod_toLeftMod_toRightMod_faithful (N M : Mon C) :
 
 /-- Equivalence between `Bimod N M` morphisms and pairs of `Mod C N.X` and `RightMod C M.X`
 morphisms agreeing on the underlying morphism in `C`. -/
-@[simps!]
+@[expose, simps!, nolint defsWithUnderscore]
 def homEquivModPair {N M : Mon C} (X Y : Bimod N M) :
     (X ⟶ Y) ≃
       { p : ((CategoryTheory.Bimod.toLeftMod N M).obj X ⟶
@@ -783,10 +793,12 @@ end Bimod
 section Witness
 
 /-- The ring of `2 × 2` integer matrices used to witness noncommutativity in `ModuleCat ℤ`. -/
+@[nolint defsWithUnderscore]
 abbrev Mat2Z : Type := Matrix (Fin 2) (Fin 2) ℤ
 
 /-- The noncommutative ring `Matrix (Fin 2) (Fin 2) ℤ` viewed as a monoid object in
 `ModuleCat ℤ` via `ModuleCat.MonModuleEquivalenceAlgebra.inverseObj`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def matrixTwoIntMon : Mon (ModuleCat.{0} ℤ) :=
   { X := ModuleCat.of ℤ (AlgCat.of ℤ Mat2Z)
     mon := ModuleCat.MonModuleEquivalenceAlgebra.inverseObj (AlgCat.of ℤ Mat2Z) }

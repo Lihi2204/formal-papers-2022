@@ -57,25 +57,25 @@ Nodal Method* (`arXiv:2212.11407v1`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2212.11407v1`, Sections 1–2):
-  - `\label{eq:adv_pde}`, `\label{eq:adv_ode}` (lines 122–135):
+  - Eqs. (1)–(3) (lines 122–135):
     `advectionFlux`, `constAdvectionFlux`, `IsConservationLawOn`,
     `isConservationLawOn_constAdvectionFlux_iff`, `isConservationLawOn_const_along_characteristic`,
     `isConservationLawOn_travelingWave`.
   - Element coordinate bijection $[x_{i-1/2}, x_{i+1/2}] \leftrightarrow [0, 1]$ (lines 191–192,
     223–225): `slElemLeftFace`, `slElemRightFace`, `slElemToRef`, `slRefToElem`, `slElemRefEquiv`,
     `slElemToRef_center`, `slElemToRef_mem_Icc_iff`, `slElemRightFace_uniformGridNode`.
-  - `\label{eq:nodalpoints}` (lines 198–202) and `lf_generalspacing_2order.tex` Fig. 3 caption
+  - Eq. (5) (lines 198–202) and `lf_generalspacing_2order.tex` Fig. 3 caption
     (line 202): `chebyshevGaussRefNode`, `chebyshevGaussCenteredNode`,
     `chebyshevGaussCenteredNode_one_zero`, `chebyshevGaussCenteredNode_one_one`,
     `chebyshevGaussPrintedNode`, `not_injective_chebyshevGaussPrintedNode_one`.
-  - `\label{eq:SLN_initial_lagr}`, `\label{eq:SLQstar}` (lines 193–221): `slLagrangeInterp`,
+  - Eqs. (4), (7) (lines 193–221): `slLagrangeInterp`,
     `slAdvectedNodes`, `slAdvectedInterp`, `slProjectedNodalValues`, `slAdvectedInterp_eq_comp_sub`,
     `slLagrangeInterp_slProjectedNodalValues`, `slAdvectedInterp_poly_eval`.
-  - `\label{eq:riemann_sol}`, `\label{eq:cfl}` (lines 226–250) and
-    `lf_generalspacing_2order.tex` `\label{eq:SL1_LF}` (lines 20–29): `upwindInterfaceValue`,
+  - Eqs. (8), (10) (lines 226–250) and
+    `lf_generalspacing_2order.tex` Eq. (49) (lines 20–29): `upwindInterfaceValue`,
     `laxFriedrichsInterfaceValue`, `weightedLFInterfaceValue`,
     `weightedLFInterfaceValue_constAdvectionFlux_upwindWeight`, `slCflTimeStep`.
-  - `\label{eq:SLL_Qb}` (lines 252–264) and `lf_generalspacing_Norder.tex` `\label{eq:Ckn+1}`
+  - Eq. (12) (lines 252–264) and `lf_generalspacing_Norder.tex` Eq. (98)
     (lines 90–139): `slExtendedNodes`, `slExtendedValues`, `slMonomialEval`, `slPolyOfCoeffs`,
     `slBoundaryFitError`, `IsSLPolyLeastSquares`, `slDesignMatrix`, `slNormalMatrix`, `slMomentVec`,
     `slLeastSquaresCoeffs`, `slLeastSquaresPoly`, `posDef_slNormalMatrix`,
@@ -84,7 +84,7 @@ Nodal Method* (`arXiv:2212.11407v1`).
 
 ## Formalization Notes
 
-- In `arXiv:2212.11407v1`, Section 2, Eq. (5) (`\label{eq:nodalpoints}`, `main.tex` line 199), the
+- In `arXiv:2212.11407v1`, Section 2, Eq. (5) (`main.tex` line 199), the
   $(P + 1)$ Chebyshev–Gauss quadrature nodes on $[0, 1]$ are printed with denominator $P$ rather
   than $P + 1$. At $P = 1$, that literal expression (`chebyshevGaussPrintedNode 1`) evaluates to
   $1/2$ at both $m = 0$ and $m = 1$ (`not_injective_chebyshevGaussPrintedNode_one`). The standard

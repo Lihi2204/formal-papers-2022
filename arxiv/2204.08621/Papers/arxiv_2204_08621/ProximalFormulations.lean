@@ -64,32 +64,39 @@ re-exporting Sections 1 and 2.1 (Neural ODE adjoint sensitivity and proximal bac
 
 ## Source correspondence
 
-- , , Remark 2.1, stopping criterion: `gdInnerStep`,
-  `gdInnerStep_stopping_iff`, `gdInnerStep_lipschitz_of_dissipative_lipschitz`,
+- `Eq. (6)`–`Eq. (8)`, `Remark 2.1`, stopping criterion (`main_arxiv.tex:519–529, 559–562, 626`):
+  `gdInnerStep`, `gdInnerStep_stopping_iff`,
+  `gdInnerStep_lipschitz_of_dissipative_lipschitz`,
   `gdInnerSeq_tendsto_backwardEuler_fixedPt`
-- , , : `frResidual`, `frBeta`,
+- `Eq. (9)`–`Eq. (11)` (`main_arxiv.tex:532–545, 655–658`): `frResidual`, `frBeta`,
   `frInnerStep`, `frInnerSeq`, `benchmark1DOde_exact_solution`
-- , Section 2.2: `proxMultiStageObj`, `IsProxMultiStageStep`,
-  `zaitzeffOrderTwoMatrix`, `zaitzeffOrderThreeMatrix`, `zaitzeffOrderTwo_scalar_amplification`,
+- `Algorithm 2`, Section 2.2 (`main_arxiv.tex:676–739`): `proxMultiStageObj`,
+  `IsProxMultiStageStep`, `zaitzeffOrderTwoMatrix`, `zaitzeffOrderThreeMatrix`,
+  `zaitzeffOrderTwo_scalar_amplification`,
   `isAStableAmplification_zaitzeffOrderTwoComplexAmp`
-- , Sections 2.3–2.4, Appendix B: `IsCrankNicolsonStep`,
-  `isCrankNicolsonStep_iff_implicitTrapezoidTableau`, `proxCrankNicolsonObj`, `IsBdf2Step`,
-  `isBdf2Step_iff_bdf2`, `proxBdf2Obj`, `IsBdf3Step`, `isBdf3Step_iff_bdf3`, `proxBdf3Obj`,
-  `bdf4`, `IsBdf4Step`, `isBdf4Step_iff_bdf4`, `proxBdf4Obj`
+- `Eq. (12)`, Sections 2.3–2.4, Appendix B (`main_arxiv.tex:756–861, 1550–1590`):
+  `IsCrankNicolsonStep`, `isCrankNicolsonStep_iff_implicitTrapezoidTableau`,
+  `proxCrankNicolsonObj`, `IsBdf2Step`, `isBdf2Step_iff_bdf2`, `proxBdf2Obj`, `IsBdf3Step`,
+  `isBdf3Step_iff_bdf3`, `proxBdf3Obj`, `bdf4`, `IsBdf4Step`, `isBdf4Step_iff_bdf4`,
+  `proxBdf4Obj`
 
 ## Formalization Notes
 
-1. In Section 2.4 (`main_arxiv.tex:858`, `arXiv:2204.08621v1`), the `BDF4` proximal objective
+1. In Section 2.4 (`main_arxiv.tex:820`, `arXiv:2204.08621v1`), the general BDF display prints
+   `-f(h_{k+1})` instead of `+f(h_{k+1})` on the right-hand side. `IsBdf2Step`, `IsBdf3Step`,
+   and `IsBdf4Step` use `+ s • f h_next`, matching `IsBackwardEulerStep` and Appendix B
+   (see `counterexample_bdf1_negative_sign` in `Counterexamples.lean`).
+2. In Section 2.4 (`main_arxiv.tex:858`, `arXiv:2204.08621v1`), the `BDF4` proximal objective
    prints `‖z - h_{k-2}‖^2 / (8s)` rather than `‖z - h_{k-3}‖^2 / (8s)` in the fourth quadratic
    penalty term. `proxBdf4Obj` uses `‖z - h_3‖^2` so that its stationarity equation reproduces
    the `BDF4` scheme (`hasGradientAt_proxBdf4Obj`, `isProxBdf4Step_iff_isBdf4Step_of_convexOn`;
    see `counterexample_bdf4_literal_functional_mismatch` in `Counterexamples.lean`).
-2. In Appendix B (`main_arxiv.tex:1587`, `arXiv:2204.08621v1`), the `BDF4` gradient derivation
+3. In Appendix B (`main_arxiv.tex:1587`, `arXiv:2204.08621v1`), the `BDF4` gradient derivation
    reprints the `BDF3` objective inside `\frac{d}{dz}(...)` while stating the intended `BDF4`
    derivative on the right-hand side.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -271,12 +278,13 @@ section InnerGD
 variable [AddCommGroup H] [Module ℝ H]
 
 /-- One gradient-descent inner iteration for the proximal backward Euler subproblem
-(`z^{i+1} = z^i - η ((z^i - h_k)/s - f(z^i))`, , ). -/
+(`z^{i+1} = z^i - η ((z^i - h_k)/s - f(z^i))`, `Eq. (7)`–`Eq. (8)`). -/
+@[nolint defsWithUnderscore]
 def gdInnerStep (f : H → H) (s eta : ℝ) (h_k z : H) : H :=
   z - eta • ((1 / s) • (z - h_k) - f z)
 /-- Definitional unfolding of `gdInnerStep`. -/
 theorem gdInnerStep_def (f : H → H) (s eta : ℝ) (h_k z : H) :
-    gdInnerStep f s eta h_k z = z - eta • ((1 / s) • (z - h_k) - f z) := rfl
+    gdInnerStep f s eta h_k z = z - eta • ((1 / s) • (z - h_k) - f z) := by rfl
 
 /-- Fixed points of `gdInnerStep` with `s ≠ 0` and `η ≠ 0` coincide with backward Euler steps. -/
 theorem gdInnerStep_fixedPt_iff (f : H → H) {s eta : ℝ} (hs : s ≠ 0) (heta : eta ≠ 0)
@@ -286,24 +294,26 @@ theorem gdInnerStep_fixedPt_iff (f : H → H) {s eta : ℝ} (hs : s ≠ 0) (heta
   exact ⟨eq_add_of_sub_eq', fun h ↦ sub_eq_iff_eq_add'.mpr h⟩
 
 /-- Sequence of iterates produced by gradient descent inner steps initialized at `z^0 = h_k`. -/
+@[nolint defsWithUnderscore]
 def gdInnerSeq (f : H → H) (s eta : ℝ) (h_k : H) : ℕ → H
   | 0 => h_k
   | i + 1 => gdInnerStep f s eta h_k (gdInnerSeq f s eta h_k i)
 /-- Initial iterate `z^0 = h_k` of `gdInnerSeq`. -/
 @[simp] theorem gdInnerSeq_zero (f : H → H) (s eta : ℝ) (h_k : H) :
-    gdInnerSeq f s eta h_k 0 = h_k := rfl
+    gdInnerSeq f s eta h_k 0 = h_k := by rfl
 /-- Recurrence relation `z^{i+1} = gdInnerStep f s eta h_k (z^i)` of `gdInnerSeq`. -/
 @[simp] theorem gdInnerSeq_succ (f : H → H) (s eta : ℝ) (h_k : H) (i : ℕ) :
-    gdInnerSeq f s eta h_k (i + 1) = gdInnerStep f s eta h_k (gdInnerSeq f s eta h_k i) := rfl
+    gdInnerSeq f s eta h_k (i + 1) = gdInnerStep f s eta h_k (gdInnerSeq f s eta h_k i) := by rfl
 
 /-- Inner gradient residual `r(z) = (z - h_k)/s - f(z)` used in inner solvers. -/
+@[nolint defsWithUnderscore]
 def frResidual (f : H → H) (s : ℝ) (h_k z : H) : H := (1 / s) • (z - h_k) - f z
 /-- Definitional unfolding of `frResidual`. -/
 theorem frResidual_def (f : H → H) (s : ℝ) (h_k z : H) :
-    frResidual f s h_k z = (1 / s) • (z - h_k) - f z := rfl
+    frResidual f s h_k z = (1 / s) • (z - h_k) - f z := by rfl
 /-- `gdInnerStep` expressed in terms of `frResidual`. -/
 theorem gdInnerStep_eq_sub_smul_frResidual (f : H → H) (s eta : ℝ) (h_k z : H) :
-    gdInnerStep f s eta h_k z = z - eta • frResidual f s h_k z := rfl
+    gdInnerStep f s eta h_k z = z - eta • frResidual f s h_k z := by rfl
 
 end InnerGD
 
@@ -413,6 +423,7 @@ variable [NormedAddCommGroup H] [Module ℝ H]
 
 /-- Fletcher–Reeves momentum scalar `β_i = ‖r(z^i)‖² / ‖r(z^{i-1})‖²` for `i ≥ 1`, backed by the
 canonical `Optimization.fletcherReevesBeta`. -/
+@[nolint defsWithUnderscore]
 def frBeta (f : H → H) (s : ℝ) (h_k zPrev zCurr : H) : ℝ :=
   Optimization.fletcherReevesBeta (frResidual f s h_k zPrev) (frResidual f s h_k zCurr)
 /-- Unconditional division formula for `frBeta`. -/
@@ -430,6 +441,7 @@ theorem frBeta_nonneg (f : H → H) (s : ℝ) (h_k zPrev zCurr : H) :
 
 /-- One Fletcher–Reeves momentum step for `i ≥ 1`: computes `p^i = r^i + β_i p^{i-1}` and
 `z^{i+1} = z^i - η p^i`, returning `(z^{i+1}, p^i)`. -/
+@[nolint defsWithUnderscore]
 def frInnerStep (f : H → H) (s eta : ℝ) (h_k zPrev zCurr pPrev : H) : H × H :=
   let rCurr := frResidual f s h_k zCurr
   let beta := frBeta f s h_k zPrev zCurr
@@ -441,11 +453,12 @@ theorem frInnerStep_def (f : H → H) (s eta : ℝ) (h_k zPrev zCurr pPrev : H) 
       let rCurr := frResidual f s h_k zCurr
       let beta := frBeta f s h_k zPrev zCurr
       let pCurr := rCurr + beta • pPrev
-      (zCurr - eta • pCurr, pCurr) := rfl
+      (zCurr - eta • pCurr, pCurr) := by rfl
 
 /-- Fletcher–Reeves inner iteration sequence: index `0`
 stores `(z^0, 0) = (h_k, 0)`, and index `i + 1` stores `(z^{i+1}, p^i)` (with `p^0 = r(z^0)`
 and `p^i = r(z^i) + β_i p^{i-1}` for `i ≥ 1`). -/
+@[nolint defsWithUnderscore]
 def frInnerSeq (f : H → H) (s eta : ℝ) (h_k : H) : ℕ → H × H
   | 0 => (h_k, 0)
   | 1 => let r0 := frResidual f s h_k h_k; (h_k - eta • r0, r0)
@@ -455,20 +468,20 @@ def frInnerSeq (f : H → H) (s eta : ℝ) (h_k : H) : ℕ → H × H
       frInnerStep f s eta h_k zPrev zCurr pPrev
 /-- Initial state `(h_k, 0)` of `frInnerSeq`. -/
 @[simp] theorem frInnerSeq_zero (f : H → H) (s eta : ℝ) (h_k : H) :
-    frInnerSeq f s eta h_k 0 = (h_k, 0) := rfl
+    frInnerSeq f s eta h_k 0 = (h_k, 0) := by rfl
 /-- First step of `frInnerSeq`: `z^1 = h_k - η r^0` and effective direction `p^0_eff = r^0`. -/
 theorem frInnerSeq_one (f : H → H) (s eta : ℝ) (h_k : H) :
     frInnerSeq f s eta h_k 1 =
-      (h_k - eta • frResidual f s h_k h_k, frResidual f s h_k h_k) := rfl
+      (h_k - eta • frResidual f s h_k h_k, frResidual f s h_k h_k) := by rfl
 /-- Recurrence for `frInnerSeq` at index `i + 2`. -/
 theorem frInnerSeq_succ_succ (f : H → H) (s eta : ℝ) (h_k : H) (i : ℕ) :
     frInnerSeq f s eta h_k (i + 2) =
       frInnerStep f s eta h_k (frInnerSeq f s eta h_k i).1
-        (frInnerSeq f s eta h_k (i + 1)).1 (frInnerSeq f s eta h_k (i + 1)).2 := rfl
+        (frInnerSeq f s eta h_k (i + 1)).1 (frInnerSeq f s eta h_k (i + 1)).2 := by rfl
 /-- The first Fletcher–Reeves iterate `z^1` agrees with one gradient-descent inner step from
 `h_k`. -/
 theorem frInnerSeq_one_fst_eq_gdInnerStep (f : H → H) (s eta : ℝ) (h_k : H) :
-    (frInnerSeq f s eta h_k 1).1 = gdInnerStep f s eta h_k h_k := rfl
+    (frInnerSeq f s eta h_k 1).1 = gdInnerStep f s eta h_k h_k := by rfl
 
 end InnerFR
 
@@ -500,14 +513,16 @@ section MultiStageDefs
 variable [NormedAddCommGroup H]
 
 /-- Stage-`m` variational objective `∑_{i=0}^{m-1} (γ_{m,i} / (2s)) ‖z - z^i‖² + F(z)`. -/
+@[nolint defsWithUnderscore]
 def proxMultiStageObj (F : H → ℝ) (s : ℝ) (m : ℕ) (γ : ℕ → ℕ → ℝ) (zSeq : ℕ → H) (z : H) : ℝ :=
   (∑ i ∈ Finset.range m, (γ m i / (2 * s)) * ‖z - zSeq i‖ ^ 2) + F z
 /-- Definitional unfolding of `proxMultiStageObj`. -/
 theorem proxMultiStageObj_def (F : H → ℝ) (s : ℝ) (m : ℕ) (γ : ℕ → ℕ → ℝ) (zSeq : ℕ → H) (z : H) :
     proxMultiStageObj F s m γ zSeq z =
-      (∑ i ∈ Finset.range m, (γ m i / (2 * s)) * ‖z - zSeq i‖ ^ 2) + F z := rfl
+      (∑ i ∈ Finset.range m, (γ m i / (2 * s)) * ‖z - zSeq i‖ ^ 2) + F z := by rfl
 
 /-- One `M`-stage outer step of the proximal single-step multi-stage scheme. -/
+@[nolint defsWithUnderscore]
 def IsProxMultiStageStep (F : H → ℝ) (s : ℝ) (M : ℕ) (γ : ℕ → ℕ → ℝ) (h_k h_next : H) : Prop :=
   ∃ zSeq : ℕ → H, zSeq 0 = h_k ∧
     (∀ m, 1 ≤ m → m ≤ M → IsMinOn (proxMultiStageObj F s m γ zSeq) Set.univ (zSeq m)) ∧
@@ -517,7 +532,7 @@ theorem isProxMultiStageStep_def (F : H → ℝ) (s : ℝ) (M : ℕ) (γ : ℕ �
     IsProxMultiStageStep F s M γ h_k h_next ↔
       ∃ zSeq : ℕ → H, zSeq 0 = h_k ∧
         (∀ m, 1 ≤ m → m ≤ M → IsMinOn (proxMultiStageObj F s m γ zSeq) Set.univ (zSeq m)) ∧
-        zSeq M = h_next := Iff.rfl
+        zSeq M = h_next := by exact Iff.rfl
 
 /-- When `M = 1` and `γ 1 0 = 1`, `IsProxMultiStageStep` reduces to `IsProxBackwardEulerStep`. -/
 theorem isProxMultiStageStep_one_iff (F : H → ℝ) (s : ℝ) (γ : ℕ → ℕ → ℝ) (hγ : γ 1 0 = 1)
@@ -565,14 +580,16 @@ theorem multiStage_optimality_eq [NormedAddCommGroup H] [InnerProductSpace ℝ H
     _ = s • f (zSeq m) := by rw [hsum]
 
 /-- Zaitzeff 3-stage second-order unconditionally stable coefficient matrix `Λ` in Section 2.2. -/
+@[nolint defsWithUnderscore]
 def zaitzeffOrderTwoMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![5, 0, 0], ![-2, 6, 0], ![-2, 3 / 14, 44 / 7]]
 /-- Entry evaluation of `zaitzeffOrderTwoMatrix`. -/
 @[simp] theorem zaitzeffOrderTwoMatrix_apply (i j : Fin 3) :
     zaitzeffOrderTwoMatrix i j =
-      (![![5, 0, 0], ![-2, 6, 0], ![-2, 3 / 14, 44 / 7]] : Fin 3 → Fin 3 → ℝ) i j := rfl
+      (![![5, 0, 0], ![-2, 6, 0], ![-2, 3 / 14, 44 / 7]] : Fin 3 → Fin 3 → ℝ) i j := by rfl
 
 /-- Zaitzeff 6-stage third-order coefficient matrix `Λ` in Section 2.2. -/
+@[nolint defsWithUnderscore]
 def zaitzeffOrderThreeMatrix : Matrix (Fin 6) (Fin 6) ℝ :=
   Matrix.of ![![1117 / 100, 0, 0, 0, 0, 0], ![-75 / 10, 1943 / 100, 0, 0, 0, 0],
     ![-105 / 100, -475 / 100, 1398 / 100, 0, 0, 0], ![18 / 10, 5 / 100, -783 / 100, 138 / 10, 0, 0],
@@ -586,7 +603,7 @@ def zaitzeffOrderThreeMatrix : Matrix (Fin 6) (Fin 6) ℝ :=
         ![18 / 10, 5 / 100, -783 / 100, 138 / 10, 0, 0],
         ![62 / 10, -717 / 100, -133 / 100, 163 / 100, 1152 / 100, 0],
         ![-283 / 100, 469 / 100, 246 / 100, -1155 / 100, 668 / 100, 1195 / 100]] :
-        Fin 6 → Fin 6 → ℝ) i j := rfl
+        Fin 6 → Fin 6 → ℝ) i j := by rfl
 
 /-- Every row sum of `zaitzeffOrderTwoMatrix` is strictly positive (`5`, `4`, and `9 / 2`). -/
 theorem zaitzeffOrderTwoMatrix_rowSum_pos :
@@ -603,6 +620,7 @@ theorem zaitzeffOrderThreeMatrix_rowSum_pos :
       Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;> norm_num
 
 /-- Exact scalar amplification function `R(z)` of the 3-stage Zaitzeff second-order scheme. -/
+@[nolint defsWithUnderscore]
 def zaitzeffOrderTwoAmp (z : ℝ) : ℝ :=
   (90 + (59 / 2) * z - 2 * z ^ 2) / ((5 - z) * (4 - z) * (9 / 2 - z))
 
@@ -641,6 +659,7 @@ theorem zaitzeffOrderTwo_scalar_amplification (y₀ y₁ y₂ y₃ z : ℝ)
     by rw [zaitzeffOrderTwoAmp, div_sub' hden, div_eq_div_iff hden hden4]; ring⟩
 
 /-- Complex rational amplification function `R(z)` of Zaitzeff's 3-stage second-order scheme. -/
+@[nolint defsWithUnderscore]
 def zaitzeffOrderTwoComplexAmp (z : ℂ) : ℂ :=
   (90 + (59 / 2) * z - 2 * z ^ 2) / ((5 - z) * (4 - z) * (9 / 2 - z))
 /-- Compatibility of `zaitzeffOrderTwoComplexAmp` with `zaitzeffOrderTwoAmp`. -/
@@ -718,16 +737,19 @@ section CrankNicolson
 
 /-- One step of the implicit Crank–Nicolson scheme
 `h_{k+1} = h_k + (s / 2) • (f(h_{k+1}) + f(h_k))`. -/
+@[nolint defsWithUnderscore]
 def IsCrankNicolsonStep [AddCommMonoid H] [Module ℝ H] (f : H → H) (s : ℝ) (h_k h_next : H) :
     Prop := h_next = h_k + (s / 2) • (f h_next + f h_k)
 /-- Definitional unfolding of `IsCrankNicolsonStep`. -/
 theorem isCrankNicolsonStep_def [AddCommMonoid H] [Module ℝ H] (f : H → H) (s : ℝ)
     (h_k h_next : H) :
-    IsCrankNicolsonStep f s h_k h_next ↔ h_next = h_k + (s / 2) • (f h_next + f h_k) := Iff.rfl
+    IsCrankNicolsonStep f s h_k h_next ↔ h_next = h_k + (s / 2) • (f h_next + f h_k) := by
+  exact Iff.rfl
 /-- Characterization of `IsCrankNicolsonStep`. -/
 @[simp] theorem isCrankNicolsonStep_iff [AddCommMonoid H] [Module ℝ H] (f : H → H) (s : ℝ)
     (h_k h_next : H) :
-    IsCrankNicolsonStep f s h_k h_next ↔ h_next = h_k + (s / 2) • (f h_next + f h_k) := Iff.rfl
+    IsCrankNicolsonStep f s h_k h_next ↔ h_next = h_k + (s / 2) • (f h_next + f h_k) := by
+  exact Iff.rfl
 
 /-- Equivalence between `IsCrankNicolsonStep` and the stage equations of the canonical two-stage
 implicit trapezoidal Runge–Kutta tableau `implicitTrapezoidTableau`. -/
@@ -754,24 +776,26 @@ variable [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
 /-- Proximal Crank–Nicolson variational objective
 `‖z - h_k‖² / s + F(z) + ⟪z - h_k, ∇F(h_k)⟫`. -/
+@[nolint defsWithUnderscore]
 def proxCrankNicolsonObj (F : H → ℝ) (s : ℝ) (h_k z : H) : ℝ :=
   (1 / s) * ‖z - h_k‖ ^ 2 + F z + inner ℝ (z - h_k) (gradient F h_k)
 /-- Definitional unfolding of `proxCrankNicolsonObj`. -/
 theorem proxCrankNicolsonObj_def (F : H → ℝ) (s : ℝ) (h_k z : H) :
     proxCrankNicolsonObj F s h_k z =
-      (1 / s) * ‖z - h_k‖ ^ 2 + F z + inner ℝ (z - h_k) (gradient F h_k) := rfl
+      (1 / s) * ‖z - h_k‖ ^ 2 + F z + inner ℝ (z - h_k) (gradient F h_k) := by rfl
 
 /-- One step of the proximal Crank–Nicolson scheme. -/
+@[nolint defsWithUnderscore]
 def IsProxCrankNicolsonStep (F : H → ℝ) (s : ℝ) (h_k h_next : H) : Prop :=
   IsMinOn (proxCrankNicolsonObj F s h_k) Set.univ h_next
 /-- Definitional unfolding of `IsProxCrankNicolsonStep`. -/
 theorem isProxCrankNicolsonStep_def (F : H → ℝ) (s : ℝ) (h_k h_next : H) :
     IsProxCrankNicolsonStep F s h_k h_next ↔
-      IsMinOn (proxCrankNicolsonObj F s h_k) Set.univ h_next := Iff.rfl
+      IsMinOn (proxCrankNicolsonObj F s h_k) Set.univ h_next := by exact Iff.rfl
 /-- Characterization of `IsProxCrankNicolsonStep`. -/
 @[simp] theorem isProxCrankNicolsonStep_iff (F : H → ℝ) (s : ℝ) (h_k h_next : H) :
     IsProxCrankNicolsonStep F s h_k h_next ↔
-      IsMinOn (proxCrankNicolsonObj F s h_k) Set.univ h_next := Iff.rfl
+      IsMinOn (proxCrankNicolsonObj F s h_k) Set.univ h_next := by exact Iff.rfl
 
 /-- Gradient of the proximal Crank–Nicolson objective `proxCrankNicolsonObj F s h_k`. -/
 theorem hasGradientAt_proxCrankNicolsonObj {F : H → ℝ} (s : ℝ) (h_k : H) {g z : H}
@@ -792,7 +816,7 @@ theorem appendixB_crankNicolson_gradient_eq {F : H → ℝ} (s : ℝ) (h_k : H) 
   convert hasGradientAt_proxCrankNicolsonObj s h_k hg using 1; module
 
 /-- Any minimizer of `proxCrankNicolsonObj F s h_k` with `∇F = -f` satisfies the Crank–Nicolson
-update equation (, Appendix B). -/
+update equation (`Eq. (12)`, Appendix B). -/
 theorem isCrankNicolsonStep_of_isProxCrankNicolsonStep {F : H → ℝ} {f : H → H} {s : ℝ}
     (hs : s ≠ 0) {h_k h_next : H} (hgk : HasGradientAt F (-f h_k) h_k)
     (hgnext : HasGradientAt F (-f h_next) h_next)
@@ -802,7 +826,7 @@ theorem isCrankNicolsonStep_of_isProxCrankNicolsonStep {F : H → ℝ} {f : H �
     (hasGradientAt_eq_zero_of_isMinOn_univ hprox hgrad)
 
 /-- Equivalence between proximal Crank–Nicolson and implicit Crank–Nicolson under convexity
-(, Appendix B). -/
+(`Eq. (12)`, Appendix B). -/
 theorem isProxCrankNicolsonStep_iff_isCrankNicolsonStep_of_convexOn {F : H → ℝ} {f : H → H}
     {s : ℝ} (hs : 0 < s) {h_k h_next : H}
     (hconv : ConvexOn ℝ Set.univ (proxCrankNicolsonObj F s h_k))
@@ -830,15 +854,17 @@ section BdfSteps
 variable [AddCommGroup H] [Module ℝ H]
 
 /-- One step of `BDF2`: `(3/2) h_{k+1} - (2 h_k - (1/2) h_{k-1}) = s f(h_{k+1})`. -/
+@[nolint defsWithUnderscore]
 def IsBdf2Step (f : H → H) (s : ℝ) (h₀ h₁ h_next : H) : Prop :=
   (3 / 2 : ℝ) • h_next - ((2 : ℝ) • h₀ - (1 / 2 : ℝ) • h₁) = s • f h_next
 /-- Definitional unfolding of `IsBdf2Step`. -/
 theorem isBdf2Step_def (f : H → H) (s : ℝ) (h₀ h₁ h_next : H) : IsBdf2Step f s h₀ h₁ h_next ↔
-    (3 / 2 : ℝ) • h_next - ((2 : ℝ) • h₀ - (1 / 2 : ℝ) • h₁) = s • f h_next := Iff.rfl
+    (3 / 2 : ℝ) • h_next - ((2 : ℝ) • h₀ - (1 / 2 : ℝ) • h₁) = s • f h_next := by exact Iff.rfl
 /-- Characterization of `IsBdf2Step`. -/
 @[simp] theorem isBdf2Step_iff (f : H → H) (s : ℝ) (h₀ h₁ h_next : H) :
     IsBdf2Step f s h₀ h₁ h_next ↔
-      (3 / 2 : ℝ) • h_next - ((2 : ℝ) • h₀ - (1 / 2 : ℝ) • h₁) = s • f h_next := Iff.rfl
+      (3 / 2 : ℝ) • h_next - ((2 : ℝ) • h₀ - (1 / 2 : ℝ) • h₁) = s • f h_next := by
+  exact Iff.rfl
 /-- Explicit solved form of `IsBdf2Step`. -/
 theorem isBdf2Step_iff_eq (f : H → H) (s : ℝ) (h₀ h₁ h_next : H) : IsBdf2Step f s h₀ h₁ h_next ↔
     h_next = (4 / 3 : ℝ) • h₀ - (1 / 3 : ℝ) • h₁ + (2 * s / 3) • f h_next := by
@@ -864,17 +890,18 @@ theorem isBdf2Step_iff_bdf2 (f : H → H) (s : ℝ) (h₀ h₁ h_next : H) {y : 
   exact iff_of_eq (congrArg (· = 0) (by module))
 
 /-- One step of `BDF3` (Section 2.4). -/
+@[nolint defsWithUnderscore]
 def IsBdf3Step (f : H → H) (s : ℝ) (h₀ h₁ h₂ h_next : H) : Prop :=
   (11 / 6 : ℝ) • h_next - ((3 : ℝ) • h₀ - (3 / 2 : ℝ) • h₁ + (1 / 3 : ℝ) • h₂) = s • f h_next
 /-- Definitional unfolding of `IsBdf3Step`. -/
 theorem isBdf3Step_def (f : H → H) (s : ℝ) (h₀ h₁ h₂ h_next : H) : IsBdf3Step f s h₀ h₁ h₂ h_next ↔
     (11 / 6 : ℝ) • h_next - ((3 : ℝ) • h₀ - (3 / 2 : ℝ) • h₁ + (1 / 3 : ℝ) • h₂) = s • f h_next :=
-  Iff.rfl
+  by exact Iff.rfl
 /-- Characterization of `IsBdf3Step`. -/
 @[simp] theorem isBdf3Step_iff (f : H → H) (s : ℝ) (h₀ h₁ h₂ h_next : H) :
     IsBdf3Step f s h₀ h₁ h₂ h_next ↔
       (11 / 6 : ℝ) • h_next - ((3 : ℝ) • h₀ - (3 / 2 : ℝ) • h₁ + (1 / 3 : ℝ) • h₂) = s • f h_next :=
-  Iff.rfl
+  by exact Iff.rfl
 /-- Equivalence between `IsBdf3Step` and vanishing multistep defect of `LinearMultistep.bdf3`. -/
 theorem isBdf3Step_iff_bdf3 (f : H → H) (s : ℝ) (h₀ h₁ h₂ h_next : H) {y : ℝ → H} {t : ℝ}
     (hy0 : y t = h₂) (hy1 : y (t + s) = h₁) (hy2 : y (t + 2 * s) = h₀)
@@ -896,29 +923,33 @@ theorem isBdf3Step_iff_bdf3 (f : H → H) (s : ℝ) (h₀ h₁ h₂ h_next : H) 
   exact iff_of_eq (congrArg (· = 0) (by module))
 
 /-- Normalized `4`-step Backward Differentiation Formula (`BDF4`). -/
+@[nolint defsWithUnderscore]
 def bdf4 : LinearMultistep 4 :=
   ⟨![3 / 25, -16 / 25, 36 / 25, -48 / 25, 1], ![0, 0, 0, 0, 12 / 25]⟩
 /-- Definitional unfolding of `bdf4`. -/
 theorem bdf4_def :
-    bdf4 = ⟨![3 / 25, -16 / 25, 36 / 25, -48 / 25, 1], ![0, 0, 0, 0, 12 / 25]⟩ := rfl
+    bdf4 = ⟨![3 / 25, -16 / 25, 36 / 25, -48 / 25, 1], ![0, 0, 0, 0, 12 / 25]⟩ := by rfl
 /-- Normalized `BDF4` satisfies `α_4 = 1`. -/
-theorem isNormalized_bdf4 : bdf4.IsNormalized := rfl
+theorem isNormalized_bdf4 : bdf4.IsNormalized := by rfl
 /-- Normalized `BDF4` is consistent of order `4`. -/
 theorem isConsistentOfOrder_bdf4 : bdf4.IsConsistentOfOrder 4 := fun q hq ↦ by
   interval_cases q <;> (simp [bdf4, Fin.sum_univ_five, Nat.factorial]; norm_num)
 
 /-- One step of `BDF4` (Section 2.4). -/
+@[nolint defsWithUnderscore]
 def IsBdf4Step (f : H → H) (s : ℝ) (h₀ h₁ h₂ h₃ h_next : H) : Prop :=
   (25 / 12 : ℝ) • h_next -
     ((4 : ℝ) • h₀ - (3 : ℝ) • h₁ + (4 / 3 : ℝ) • h₂ - (1 / 4 : ℝ) • h₃) = s • f h_next
 /-- Definitional unfolding of `IsBdf4Step`. -/
 theorem isBdf4Step_def (f : H → H) (s : ℝ) (h₀ h₁ h₂ h₃ h_next : H) :
     IsBdf4Step f s h₀ h₁ h₂ h₃ h_next ↔ (25 / 12 : ℝ) • h_next -
-      ((4 : ℝ) • h₀ - (3 : ℝ) • h₁ + (4 / 3 : ℝ) • h₂ - (1 / 4 : ℝ) • h₃) = s • f h_next := Iff.rfl
+      ((4 : ℝ) • h₀ - (3 : ℝ) • h₁ + (4 / 3 : ℝ) • h₂ - (1 / 4 : ℝ) • h₃) = s • f h_next := by
+  exact Iff.rfl
 /-- Characterization of `IsBdf4Step`. -/
 @[simp] theorem isBdf4Step_iff (f : H → H) (s : ℝ) (h₀ h₁ h₂ h₃ h_next : H) :
     IsBdf4Step f s h₀ h₁ h₂ h₃ h_next ↔ (25 / 12 : ℝ) • h_next -
-      ((4 : ℝ) • h₀ - (3 : ℝ) • h₁ + (4 / 3 : ℝ) • h₂ - (1 / 4 : ℝ) • h₃) = s • f h_next := Iff.rfl
+      ((4 : ℝ) • h₀ - (3 : ℝ) • h₁ + (4 / 3 : ℝ) • h₂ - (1 / 4 : ℝ) • h₃) = s • f h_next := by
+  exact Iff.rfl
 /-- Equivalence between `IsBdf4Step` and vanishing multistep defect of `bdf4`. -/
 theorem isBdf4Step_iff_bdf4 (f : H → H) (s : ℝ) (h₀ h₁ h₂ h₃ h_next : H) {y : ℝ → H} {t : ℝ}
     (hy0 : y t = h₃) (hy1 : y (t + s) = h₂) (hy2 : y (t + 2 * s) = h₁)
@@ -943,57 +974,66 @@ end BdfSteps
 section BdfProxDefs
 variable [NormedAddCommGroup H]
 /-- Proximal `BDF2` variational objective (Section 2.4). -/
+@[nolint defsWithUnderscore]
 def proxBdf2Obj (F : H → ℝ) (s : ℝ) (h₀ h₁ z : H) : ℝ :=
   (1 / s) * ‖z - h₀‖ ^ 2 - (1 / (4 * s)) * ‖z - h₁‖ ^ 2 + F z
 /-- Definitional unfolding of `proxBdf2Obj`. -/
 theorem proxBdf2Obj_def (F : H → ℝ) (s : ℝ) (h₀ h₁ z : H) :
-    proxBdf2Obj F s h₀ h₁ z = (1 / s) * ‖z - h₀‖ ^ 2 - (1 / (4 * s)) * ‖z - h₁‖ ^ 2 + F z := rfl
+    proxBdf2Obj F s h₀ h₁ z = (1 / s) * ‖z - h₀‖ ^ 2 - (1 / (4 * s)) * ‖z - h₁‖ ^ 2 + F z := by
+  rfl
 /-- One step of the proximal `BDF2` scheme (Section 2.4). -/
+@[nolint defsWithUnderscore]
 def IsProxBdf2Step (F : H → ℝ) (s : ℝ) (h₀ h₁ h_next : H) : Prop :=
   IsMinOn (proxBdf2Obj F s h₀ h₁) Set.univ h_next
 /-- Definitional unfolding of `IsProxBdf2Step`. -/
 theorem isProxBdf2Step_def (F : H → ℝ) (s : ℝ) (h₀ h₁ h_next : H) :
-    IsProxBdf2Step F s h₀ h₁ h_next ↔ IsMinOn (proxBdf2Obj F s h₀ h₁) Set.univ h_next := Iff.rfl
+    IsProxBdf2Step F s h₀ h₁ h_next ↔ IsMinOn (proxBdf2Obj F s h₀ h₁) Set.univ h_next := by
+  exact Iff.rfl
 /-- Characterization of `IsProxBdf2Step`. -/
 @[simp] theorem isProxBdf2Step_iff (F : H → ℝ) (s : ℝ) (h₀ h₁ h_next : H) :
-    IsProxBdf2Step F s h₀ h₁ h_next ↔ IsMinOn (proxBdf2Obj F s h₀ h₁) Set.univ h_next := Iff.rfl
+    IsProxBdf2Step F s h₀ h₁ h_next ↔ IsMinOn (proxBdf2Obj F s h₀ h₁) Set.univ h_next := by
+  exact Iff.rfl
 /-- Proximal `BDF3` variational objective (Section 2.4). -/
+@[nolint defsWithUnderscore]
 def proxBdf3Obj (F : H → ℝ) (s : ℝ) (h₀ h₁ h₂ z : H) : ℝ :=
   (3 / (2 * s)) * ‖z - h₀‖ ^ 2 - (3 / (4 * s)) * ‖z - h₁‖ ^ 2 + (1 / (6 * s)) * ‖z - h₂‖ ^ 2 + F z
 /-- Definitional unfolding of `proxBdf3Obj`. -/
 theorem proxBdf3Obj_def (F : H → ℝ) (s : ℝ) (h₀ h₁ h₂ z : H) : proxBdf3Obj F s h₀ h₁ h₂ z =
     (3 / (2 * s)) * ‖z - h₀‖ ^ 2 - (3 / (4 * s)) * ‖z - h₁‖ ^ 2 +
-      (1 / (6 * s)) * ‖z - h₂‖ ^ 2 + F z := rfl
+      (1 / (6 * s)) * ‖z - h₂‖ ^ 2 + F z := by rfl
 /-- One step of the proximal `BDF3` scheme (Section 2.4). -/
+@[nolint defsWithUnderscore]
 def IsProxBdf3Step (F : H → ℝ) (s : ℝ) (h₀ h₁ h₂ h_next : H) : Prop :=
   IsMinOn (proxBdf3Obj F s h₀ h₁ h₂) Set.univ h_next
 /-- Definitional unfolding of `IsProxBdf3Step`. -/
 theorem isProxBdf3Step_def (F : H → ℝ) (s : ℝ) (h₀ h₁ h₂ h_next : H) :
-    IsProxBdf3Step F s h₀ h₁ h₂ h_next ↔ IsMinOn (proxBdf3Obj F s h₀ h₁ h₂) Set.univ h_next :=
-  Iff.rfl
+    IsProxBdf3Step F s h₀ h₁ h₂ h_next ↔ IsMinOn (proxBdf3Obj F s h₀ h₁ h₂) Set.univ h_next := by
+  exact Iff.rfl
 /-- Characterization of `IsProxBdf3Step`. -/
 @[simp] theorem isProxBdf3Step_iff (F : H → ℝ) (s : ℝ) (h₀ h₁ h₂ h_next : H) :
-    IsProxBdf3Step F s h₀ h₁ h₂ h_next ↔ IsMinOn (proxBdf3Obj F s h₀ h₁ h₂) Set.univ h_next :=
-  Iff.rfl
+    IsProxBdf3Step F s h₀ h₁ h₂ h_next ↔ IsMinOn (proxBdf3Obj F s h₀ h₁ h₂) Set.univ h_next := by
+  exact Iff.rfl
 /-- Proximal `BDF4` variational objective (Section 2.4, with corrected `‖z - h₃‖²`). -/
+@[nolint defsWithUnderscore]
 def proxBdf4Obj (F : H → ℝ) (s : ℝ) (h₀ h₁ h₂ h₃ z : H) : ℝ :=
   (2 / s) * ‖z - h₀‖ ^ 2 - (3 / (2 * s)) * ‖z - h₁‖ ^ 2 +
     (2 / (3 * s)) * ‖z - h₂‖ ^ 2 - (1 / (8 * s)) * ‖z - h₃‖ ^ 2 + F z
 /-- Definitional unfolding of `proxBdf4Obj`. -/
 theorem proxBdf4Obj_def (F : H → ℝ) (s : ℝ) (h₀ h₁ h₂ h₃ z : H) : proxBdf4Obj F s h₀ h₁ h₂ h₃ z =
     (2 / s) * ‖z - h₀‖ ^ 2 - (3 / (2 * s)) * ‖z - h₁‖ ^ 2 +
-      (2 / (3 * s)) * ‖z - h₂‖ ^ 2 - (1 / (8 * s)) * ‖z - h₃‖ ^ 2 + F z := rfl
+      (2 / (3 * s)) * ‖z - h₂‖ ^ 2 - (1 / (8 * s)) * ‖z - h₃‖ ^ 2 + F z := by rfl
 /-- One step of the proximal `BDF4` scheme (Section 2.4). -/
+@[nolint defsWithUnderscore]
 def IsProxBdf4Step (F : H → ℝ) (s : ℝ) (h₀ h₁ h₂ h₃ h_next : H) : Prop :=
   IsMinOn (proxBdf4Obj F s h₀ h₁ h₂ h₃) Set.univ h_next
 /-- Definitional unfolding of `IsProxBdf4Step`. -/
 theorem isProxBdf4Step_def (F : H → ℝ) (s : ℝ) (h₀ h₁ h₂ h₃ h_next : H) :
     IsProxBdf4Step F s h₀ h₁ h₂ h₃ h_next ↔
-      IsMinOn (proxBdf4Obj F s h₀ h₁ h₂ h₃) Set.univ h_next := Iff.rfl
+      IsMinOn (proxBdf4Obj F s h₀ h₁ h₂ h₃) Set.univ h_next := by exact Iff.rfl
 /-- Characterization of `IsProxBdf4Step`. -/
 @[simp] theorem isProxBdf4Step_iff (F : H → ℝ) (s : ℝ) (h₀ h₁ h₂ h₃ h_next : H) :
     IsProxBdf4Step F s h₀ h₁ h₂ h₃ h_next ↔
-      IsMinOn (proxBdf4Obj F s h₀ h₁ h₂ h₃) Set.univ h_next := Iff.rfl
+      IsMinOn (proxBdf4Obj F s h₀ h₁ h₂ h₃) Set.univ h_next := by exact Iff.rfl
 end BdfProxDefs
 
 section BdfHilbert

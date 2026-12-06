@@ -43,6 +43,7 @@ Formalization of Sections 2.2 and 3 (and Appendix A.1–A.2) of Devriendt & Lamb
   `Papers.arxiv_2201_06385.deleteEdge`,
   `Papers.arxiv_2201_06385.effectiveResistance_le_deleteEdge`.
 - **Relative resistance, cut edges & Foster**:
+  `Papers.arxiv_2201_06385.effectiveResistance_pos_of_adj`,
   `Papers.arxiv_2201_06385.relativeResistance`,
   `Papers.arxiv_2201_06385.relativeResistanceSym2`,
   `Papers.arxiv_2201_06385.relativeResistance_pos_of_adj`,
@@ -1372,7 +1373,6 @@ theorem exists_disconnected_two_component_fin4_curvature_witness :
       componentCount N = 2 ∧ linkCount N = 2 ∧ N.laplacianMatrix.rank = 2 ∧
       Module.finrank ℝ (LinearMap.ker N.laplacianMatrix.mulVecLin) = 2 ∧
       N.effectiveResistance 0 1 = 1 / 2 ∧ N.effectiveResistance 2 3 = 1 / 5 ∧
-      N.effectiveResistance 0 2 = 0 ∧
       relativeResistance N 0 1 = 1 ∧ relativeResistance N 2 3 = 1 ∧
       relativeResistance N 0 2 = 0 ∧ (∀ i : Fin 4, nodeCurvature N i = 1 / 2) ∧
       linkCurvature N 0 1 = 4 ∧ linkCurvature N 2 3 = 10 ∧ linkCurvature N 0 2 = 0 ∧
@@ -1422,17 +1422,13 @@ theorem exists_disconnected_two_component_fin4_curvature_witness :
   have hR23 : N.effectiveResistance 2 3 = 1 / 5 := by
     rw [effRes_fin N 2 3 (fun | 0 => 0 | 1 => 0 | 2 => 1 / 5 | 3 => 0) fun x ↦ by
       rw [Fin.sum_univ_four, unitDemand_def]; fin_cases x <;> simp [N, w]]; norm_num
-  have hR02 : N.effectiveResistance 0 2 = 0 := by
-    have hempty : {θ | N.IsUnitFlow 0 2 θ} = ∅ := by
-      ext θ; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-      exact fun hθ ↦ hnr02 ((N.exists_isUnitFlow_iff_reachable 0 2).mp ⟨θ, hθ⟩)
-    rw [ResistorNetwork.effectiveResistance_def, hempty, Set.image_empty, Real.sInf_empty]
   have hrel01 : relativeResistance N 0 1 = 1 := by
     rw [relativeResistance_def, hR01]; simp [N, w]
   have hrel23 : relativeResistance N 2 3 = 1 := by
     rw [relativeResistance_def, hR23]; simp [N, w]
   have hrel02 : relativeResistance N 0 2 = 0 := by
-    rw [relativeResistance_def, hR02, mul_zero]
+    apply relativeResistance_eq_zero_of_not_adj
+    rw [ResistorNetwork.supportGraph_adj]; simp [N, w]
   have hrel03 : relativeResistance N 0 3 = 0 := by
     apply relativeResistance_eq_zero_of_not_adj
     rw [ResistorNetwork.supportGraph_adj]; simp [N, w]
@@ -1467,10 +1463,15 @@ theorem exists_disconnected_two_component_fin4_curvature_witness :
   have hk02 : linkCurvature N 0 2 = 0 := by
     apply linkCurvature_eq_zero_of_not_adj
     rw [ResistorNetwork.supportGraph_adj]; simp [N, w]
-  exact ⟨N, hnc, hnr02, hcomp, hlink, hrank, hker, hR01, hR23, hR02,
+  exact ⟨N, hnc, hnr02, hcomp, hlink, hrank, hker, hR01, hR23,
     hrel01, hrel23, hrel02, hp, hk01, hk23, hk02, sum_nodeCurvature_eq_componentCount N⟩
 
 end Witnesses
+
+attribute [nolint defsWithUnderscore]
+  weightedResistorNetwork deleteEdge componentCount linkCount metricSpaceOfConnected
+  relativeResistance relativeResistanceSym2 combDegree weightedDegree nodeCurvature
+  linkCurvature linkCurvatureSym2 normalizedLinkCurvature normalizedLinkCurvatureSym2
 
 end Papers.arxiv_2201_06385
 

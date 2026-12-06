@@ -50,9 +50,9 @@ $(T^\dagger)^3$ and joint $(T^\dagger)^2, (T^\dagger)^3$) are formalized in
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2205.00252v1, Section 3, lines 802–1010):
-- Theorem 3.9 (`\label{thm 3.9}`, lines 805–932):
+- Theorem 3.9 (lines 805–932):
   `infDim_invt_adjoint_sq_iff_of_yadavChatterjee`, `donoghue_adjoint_sq_counterexample`.
-- Theorem 3.10 (`\label{thm 3.10}`, lines 941–1010):
+- Theorem 3.10 (lines 941–1010):
   `infDim_invt_adjoint_sq_iff_of_nikolskii`, `donoghue_adjoint_sq_counterexample`.
 
 ## Formalization Notes

@@ -482,7 +482,7 @@ theorem serviceProb_losInterference_ge_infinite_of_prm {Ω : Type*} [MeasurableS
 
 /-- Product-measure `L¹` integrability of Campbell's exponential kernel `exp(i ω K(z, u)) - 1`
 under `(volume : Measure ℂ).prod μβ` for `1 < b`, bounded `G`, and `E[(max u 0)^(1/b)] < ∞`. -/
-theorem integrable_campbell_kernel {lam b : ℝ} (hlam : 0 < lam) (hb : 1 < b)
+theorem integrable_campbell_kernel {b : ℝ} (hb : 1 < b)
     {μβ : Measure ℝ} [IsProbabilityMeasure μβ]
     (hint_β : Integrable (fun u : ℝ ↦ (max u 0) ^ b⁻¹) μβ)
     (h : ℝ) {G : ℂ → ℝ} (hG : Measurable G) {MG : ℝ} (hMG : ∀ z, |G z| ≤ MG)
@@ -492,14 +492,14 @@ theorem integrable_campbell_kernel {lam b : ℝ} (hlam : 0 < lam) (hb : 1 < b)
       ((volume : Measure ℂ).prod μβ) := by
   have hk_meas : Measurable (pathLossKernel b h G Rmax) := measurable_pathLossKernel hG Rmax
   have hk_int : Integrable (fun p ↦ min |pathLossKernel b h G Rmax p| 1)
-      (planarMarkedIntensity lam μβ) :=
-    integrable_min_pathLossKernel hlam.le hb hint_β h hG hMG Rmax
+      (planarMarkedIntensity 1 μβ) :=
+    integrable_min_pathLossKernel zero_le_one hb hint_β h hG hMG Rmax
   have hF_meas : Measurable (fun p : ℂ × ℝ ↦
       -Complex.I * (ω : ℂ) * (pathLossKernel b h G Rmax p : ℂ)) :=
     measurable_const.mul hk_meas.complex_ofReal
   have hF_int_min : Integrable (fun p : ℂ × ℝ ↦
       min ‖-Complex.I * (ω : ℂ) * (pathLossKernel b h G Rmax p : ℂ)‖ 1)
-      (planarMarkedIntensity lam μβ) := by
+      (planarMarkedIntensity 1 μβ) := by
     refine (hk_int.const_mul (max |ω| 1)).mono'
       (hF_meas.norm.min measurable_const).aestronglyMeasurable (ae_of_all _ fun p ↦ ?_)
     rw [Real.norm_of_nonneg (le_min (norm_nonneg _) zero_le_one),
@@ -512,12 +512,13 @@ theorem integrable_campbell_kernel {lam b : ℝ} (hlam : 0 < lam) (hb : 1 < b)
       exact (min_le_right _ _).trans (le_max_right |ω| 1)
   have hF_int : Integrable (fun p : ℂ × ℝ ↦
       Complex.exp (Complex.I * (ω : ℂ) * ((pathLossKernel b h G Rmax p : ℝ) : ℂ)) - 1)
-      (planarMarkedIntensity lam μβ) := by
+      (planarMarkedIntensity 1 μβ) := by
     refine (integrable_cexp_neg_sub_one_of_integrable_min hF_meas (fun _ ↦ by simp)
       hF_int_min).congr (ae_of_all _ fun p ↦ ?_)
     simp only [neg_mul, neg_neg]
   rw [planarMarkedIntensity_def, Measure.prod_smul_left] at hF_int
-  exact (integrable_smul_measure (ENNReal.ofReal_pos.mpr hlam).ne' ENNReal.ofReal_ne_top).mp hF_int
+  have hpos : (ENNReal.ofReal (1 : ℝ)) ≠ 0 := (ENNReal.ofReal_pos.mpr one_pos).ne'
+  exact (integrable_smul_measure hpos ENNReal.ofReal_ne_top).mp hF_int
 
 /-- Campbell's characteristic function formula (`CF.tex:25`, `eq:Campbell`) for planar marked-PPP
 shot-noise interference `losInterference M b h G Rmax`. -/
@@ -554,9 +555,9 @@ theorem charFun_losInterference_eq_campbell {Ω : Type*} [MeasurableSpace Ω]
     simp only [losInterference_def, ProbabilityTheory.shotNoise_def]
   rw [h_map, hlhs_eq, hcamp]
   congr 1
-  rcases eq_or_lt_of_le hlam with rfl | hlam_pos
+  rcases eq_or_lt_of_le hlam with rfl | _
   · simp [planarMarkedIntensity_def]
-  · have hint_vol := integrable_campbell_kernel hlam_pos hb hint_β h hG hMG Rmax ω
+  · have hint_vol := integrable_campbell_kernel hb hint_β h hG hMG Rmax ω
     rw [planarMarkedIntensity_def, Measure.prod_smul_left, integral_smul_measure,
       ENNReal.toReal_ofReal hlam, Complex.real_smul, integral_prod _ hint_vol]
 
@@ -576,9 +577,9 @@ theorem charFun_losInterference_disk_eq_polar {Ω : Type*} [MeasurableSpace Ω]
             ((max u 0 * G (circleMap 0 r φ) ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) ∂μβ) := by
   rw [charFun_losInterference_eq_campbell hlam hb hM hint_β h hG hMG (ENNReal.ofReal R_max) ω]
   congr 1
-  rcases eq_or_lt_of_le hlam with rfl | hlam_pos
+  rcases eq_or_lt_of_le hlam with rfl | _
   · simp
-  · have hint_vol := integrable_campbell_kernel hlam_pos hb hint_β h hG hMG (ENNReal.ofReal R_max) ω
+  · have hint_vol := integrable_campbell_kernel hb hint_β h hG hMG (ENNReal.ofReal R_max) ω
     rw [← integral_prod _ hint_vol, integral_prod_symm _ hint_vol]
     congr 1
     refine integral_congr_ae (hint_vol.prod_left_ae.mono fun u hu ↦ ?_)
@@ -641,9 +642,9 @@ theorem charFun_losInterference_top_eq_polar {Ω : Type*} [MeasurableSpace Ω]
             ((max u 0 * G (circleMap 0 r φ) ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) ∂μβ) := by
   rw [charFun_losInterference_eq_campbell hlam hb hM hint_β h hG hMG ⊤ ω]
   congr 1
-  rcases eq_or_lt_of_le hlam with rfl | hlam_pos
+  rcases eq_or_lt_of_le hlam with rfl | _
   · simp
-  · have hint_vol := integrable_campbell_kernel hlam_pos hb hint_β h hG hMG ⊤ ω
+  · have hint_vol := integrable_campbell_kernel hb hint_β h hG hMG ⊤ ω
     rw [← integral_prod _ hint_vol, integral_prod_symm _ hint_vol]
     congr 1
     refine integral_congr_ae (hint_vol.prod_left_ae.mono fun u hu ↦ ?_)
@@ -685,9 +686,9 @@ theorem charFun_losInterference_sector_eq_campbell {Ω : Type*} [MeasurableSpace
     · simp
   rw [charFun_losInterference_eq_campbell hlam hb hM hint_β h hG_meas hG_bd ⊤ ω]
   congr 1
-  rcases eq_or_lt_of_le hlam with rfl | hlam_pos
+  rcases eq_or_lt_of_le hlam with rfl | _
   · simp
-  · have hint_vol := integrable_campbell_kernel hlam_pos hb hint_β h hG_meas hG_bd ⊤ ω
+  · have hint_vol := integrable_campbell_kernel hb hint_β h hG_meas hG_bd ⊤ ω
     have h_polar := hint_vol.integral_prod_left.integral_eq_integral_circleMap 0
     have h_fub :
         (∫ z : ℂ, ∫ u : ℝ,
@@ -953,5 +954,511 @@ theorem radial_substitution_Ioi {b h ω : ℝ} (hb : 1 < b) (hω : ω ≠ 0) (hh
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with R hR
     simpa using radial_substitution_annulus hb hω le_rfl hR (Or.inl hh) H
   exact tendsto_nhds_unique (h_lhs.congr' h_eq) h_rhs_tend
+
+/-! ### Finite-disk Campbell validity for all `b` and `b = 1` full-plane divergence -/
+
+/-- Kingman `L¹` integrability of `min |pathLossKernel b h G (ENNReal.ofReal R_max) ·| 1` on any
+finite disk `‖z‖ ≤ R_max` (`0 ≤ R_max`) for **arbitrary** path-loss exponent `b : ℝ` (including
+`b = 1` in `SystemModel.tex:14`), arbitrary height `h : ℝ`, any measurable `G`, and any
+probability measure `μβ` (with no moment or bounded-gain assumption). -/
+theorem integrable_min_pathLossKernel_finiteDisk {lam : ℝ} (_hlam : 0 ≤ lam) (b h : ℝ)
+    {μβ : Measure ℝ} [IsProbabilityMeasure μβ] {G : ℂ → ℝ} (hG : Measurable G)
+    {R_max : ℝ} (hR : 0 ≤ R_max) :
+    Integrable (fun p : ℂ × ℝ ↦ min |pathLossKernel b h G (ENNReal.ofReal R_max) p| 1)
+      (planarMarkedIntensity lam μβ) := by
+  have hmeas : Measurable (fun p : ℂ × ℝ ↦
+      min |pathLossKernel b h G (ENNReal.ofReal R_max) p| 1) :=
+    (continuous_abs.measurable.comp
+      (measurable_pathLossKernel hG (ENNReal.ofReal R_max))).min measurable_const
+  refine ⟨hmeas.aestronglyMeasurable, ?_⟩
+  have hnn : ∀ p : ℂ × ℝ, 0 ≤ min |pathLossKernel b h G (ENNReal.ofReal R_max) p| 1 :=
+    fun _ ↦ le_min (abs_nonneg _) zero_le_one
+  rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ hnn), planarMarkedIntensity_def]
+  have hmeas_enn : Measurable fun p : ℂ × ℝ ↦
+      ENNReal.ofReal (min |pathLossKernel b h G (ENNReal.ofReal R_max) p| 1) :=
+    ENNReal.measurable_ofReal.comp hmeas
+  rw [lintegral_prod_symm _ hmeas_enn.aemeasurable]
+  have h_inner : ∀ u : ℝ,
+      ∫⁻ z : ℂ, ENNReal.ofReal (min |pathLossKernel b h G (ENNReal.ofReal R_max) (z, u)| 1)
+          ∂(ENNReal.ofReal lam • volume) ≤
+        ENNReal.ofReal lam * volume (Metric.closedBall (0 : ℂ) R_max) := by
+    intro u
+    rw [lintegral_smul_measure, smul_eq_mul]
+    gcongr
+    calc
+      ∫⁻ z : ℂ, ENNReal.ofReal (min |pathLossKernel b h G (ENNReal.ofReal R_max) (z, u)| 1)
+          ∂volume
+          ≤ ∫⁻ z : ℂ, (Metric.closedBall (0 : ℂ) R_max).indicator (fun _ ↦ (1 : ℝ≥0∞)) z
+              ∂volume := by
+        refine lintegral_mono fun z ↦ ?_
+        by_cases hz : z ∈ Metric.closedBall (0 : ℂ) R_max
+        · rw [Set.indicator_of_mem hz]
+          exact ENNReal.ofReal_le_one.mpr (min_le_right _ _)
+        · rw [Set.indicator_of_notMem hz]
+          have hgt : R_max < ‖z‖ := by
+            simpa [Metric.mem_closedBall, dist_zero_right] using hz
+          have hlt : ENNReal.ofReal R_max < ENNReal.ofReal ‖z‖ :=
+            (ENNReal.ofReal_lt_ofReal_iff (hR.trans_lt hgt)).mpr hgt
+          have h0 : pathLossKernel b h G (ENNReal.ofReal R_max) (z, u) = 0 := by
+            rw [pathLossKernel_def, ite_eq_right]
+            exact fun hle ↦ False.elim (not_le_of_gt hlt hle)
+          simp [h0]
+      _ = volume (Metric.closedBall (0 : ℂ) R_max) := by
+        rw [lintegral_indicator measurableSet_closedBall, setLIntegral_one]
+  have hfin : ENNReal.ofReal lam * volume (Metric.closedBall (0 : ℂ) R_max) < ⊤ :=
+    ENNReal.mul_lt_top ENNReal.ofReal_lt_top (isCompact_closedBall (0 : ℂ) R_max).measure_lt_top
+  calc
+    ∫⁻ u : ℝ, ∫⁻ z : ℂ,
+        ENNReal.ofReal (min |pathLossKernel b h G (ENNReal.ofReal R_max) (z, u)| 1)
+          ∂(ENNReal.ofReal lam • volume) ∂μβ
+        ≤ ∫⁻ _ : ℝ, ENNReal.ofReal lam * volume (Metric.closedBall (0 : ℂ) R_max) ∂μβ :=
+      lintegral_mono h_inner
+    _ = ENNReal.ofReal lam * volume (Metric.closedBall (0 : ℂ) R_max) := by
+      simp [measure_univ]
+    _ < ⊤ := hfin
+
+/-- Almost-sure sample-path integrability of `pathLossKernel` on any finite disk `‖z‖ ≤ R_max`
+(`0 ≤ R_max`) for **arbitrary** `b : ℝ` (including `b = 1`). -/
+theorem ae_integrable_pathLossKernel_finiteDisk {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {M : Ω → Measure (ℂ × ℝ)} {lam : ℝ} (hlam : 0 ≤ lam) (b h : ℝ)
+    {μβ : Measure ℝ} [IsProbabilityMeasure μβ]
+    (hM : IsPoissonRandomMeasure P M (planarMarkedIntensity lam μβ))
+    {G : ℂ → ℝ} (hG : Measurable G) {R_max : ℝ} (hR : 0 ≤ R_max) :
+    ∀ᵐ ω ∂P, Integrable (fun p ↦ pathLossKernel b h G (ENNReal.ofReal R_max) p) (M ω) :=
+  hM.ae_integrable_of_integrable_min (measurable_pathLossKernel hG (ENNReal.ofReal R_max))
+    (integrable_min_pathLossKernel_finiteDisk hlam b h hG hR)
+
+/-- Product-measure `L¹` integrability of Campbell's exponential kernel `exp(i ω K(z, u)) - 1`
+under `(volume : Measure ℂ).prod μβ` on any finite disk `‖z‖ ≤ R_max` (`0 ≤ R_max`) for
+**arbitrary** `b : ℝ` (including `b = 1`), any measurable `G`, and any `IsProbabilityMeasure μβ`. -/
+theorem integrable_campbell_kernel_finiteDisk (b h : ℝ) {μβ : Measure ℝ} [IsProbabilityMeasure μβ]
+    {G : ℂ → ℝ} (hG : Measurable G) {R_max : ℝ} (hR : 0 ≤ R_max) (ω : ℝ) :
+    Integrable (fun p : ℂ × ℝ ↦
+      Complex.exp (Complex.I * (ω : ℂ) *
+        ((pathLossKernel b h G (ENNReal.ofReal R_max) p : ℝ) : ℂ)) - 1)
+      ((volume : Measure ℂ).prod μβ) := by
+  have hk_meas : Measurable (pathLossKernel b h G (ENNReal.ofReal R_max)) :=
+    measurable_pathLossKernel hG (ENNReal.ofReal R_max)
+  have hk_int : Integrable (fun p ↦ min |pathLossKernel b h G (ENNReal.ofReal R_max) p| 1)
+      (planarMarkedIntensity 1 μβ) :=
+    integrable_min_pathLossKernel_finiteDisk zero_le_one b h hG hR
+  have hF_meas : Measurable (fun p : ℂ × ℝ ↦
+      -Complex.I * (ω : ℂ) * (pathLossKernel b h G (ENNReal.ofReal R_max) p : ℂ)) :=
+    measurable_const.mul hk_meas.complex_ofReal
+  have hF_int_min : Integrable (fun p : ℂ × ℝ ↦
+      min ‖-Complex.I * (ω : ℂ) * (pathLossKernel b h G (ENNReal.ofReal R_max) p : ℂ)‖ 1)
+      (planarMarkedIntensity 1 μβ) := by
+    refine (hk_int.const_mul (max |ω| 1)).mono'
+      (hF_meas.norm.min measurable_const).aestronglyMeasurable (ae_of_all _ fun p ↦ ?_)
+    rw [Real.norm_of_nonneg (le_min (norm_nonneg _) zero_le_one),
+      show ‖-Complex.I * (ω : ℂ) * (pathLossKernel b h G (ENNReal.ofReal R_max) p : ℂ)‖ =
+        |ω| * |pathLossKernel b h G (ENNReal.ofReal R_max) p| by
+        simp [Complex.norm_real, Real.norm_eq_abs]]
+    rcases le_total |pathLossKernel b h G (ENNReal.ofReal R_max) p| 1 with hp | hp
+    · rw [min_eq_left hp]
+      exact (min_le_left _ _).trans (mul_le_mul_of_nonneg_right (le_max_left |ω| 1) (abs_nonneg _))
+    · rw [min_eq_right hp, mul_one]
+      exact (min_le_right _ _).trans (le_max_right |ω| 1)
+  have hF_int : Integrable (fun p : ℂ × ℝ ↦
+      Complex.exp (Complex.I * (ω : ℂ) *
+        ((pathLossKernel b h G (ENNReal.ofReal R_max) p : ℝ) : ℂ)) - 1)
+      (planarMarkedIntensity 1 μβ) := by
+    refine (integrable_cexp_neg_sub_one_of_integrable_min hF_meas (fun _ ↦ by simp)
+      hF_int_min).congr (ae_of_all _ fun p ↦ ?_)
+    simp only [neg_mul, neg_neg]
+  simpa [planarMarkedIntensity_def] using hF_int
+
+/-- Finite-disk Campbell characteristic function formula (`CF.tex:25`, `eq:Campbell`) holding for
+**arbitrary** `b : ℝ` (including `b = 1` in `SystemModel.tex:14`), any measurable `G`, and any
+probability measure `μβ`. -/
+theorem charFun_losInterference_disk_eq_campbell_of_finiteDisk {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {M : Ω → Measure (ℂ × ℝ)} {lam : ℝ} (hlam : 0 ≤ lam) (b h : ℝ)
+    {μβ : Measure ℝ} [IsProbabilityMeasure μβ]
+    (hM : IsPoissonRandomMeasure P M (planarMarkedIntensity lam μβ))
+    {G : ℂ → ℝ} (hG : Measurable G) {R_max : ℝ} (hR : 0 ≤ R_max) (ω : ℝ) :
+    MeasureTheory.charFun (P.map (losInterference M b h G (ENNReal.ofReal R_max))) ω =
+      Complex.exp ((lam : ℂ) * ∫ z : ℂ, (∫ u : ℝ,
+        (Complex.exp (Complex.I * (ω : ℂ) *
+          ((pathLossKernel b h G (ENNReal.ofReal R_max) (z, u) : ℝ) : ℂ)) - 1)
+          ∂μβ) ∂volume) := by
+  let _ := hM.isProbabilityMeasure
+  have hI_meas : Measurable (losInterference M b h G (ENNReal.ofReal R_max)) :=
+    measurable_losInterference hM.measurable b h hG (ENNReal.ofReal R_max)
+  have hk_meas : Measurable (pathLossKernel b h G (ENNReal.ofReal R_max)) :=
+    measurable_pathLossKernel hG (ENNReal.ofReal R_max)
+  have hk_int : Integrable (fun p ↦ min |pathLossKernel b h G (ENNReal.ofReal R_max) p| 1)
+      (planarMarkedIntensity lam μβ) :=
+    integrable_min_pathLossKernel_finiteDisk hlam b h hG hR
+  have h_map : MeasureTheory.charFun (P.map (losInterference M b h G (ENNReal.ofReal R_max))) ω =
+      ∫ ω', Complex.exp (Complex.I * (ω : ℂ) *
+        ((losInterference M b h G (ENNReal.ofReal R_max) ω' : ℝ) : ℂ)) ∂P := by
+    rw [MeasureTheory.charFun_apply_real, integral_map hI_meas.aemeasurable
+      (by fun_prop : AEStronglyMeasurable (fun x : ℝ ↦ Complex.exp ((ω : ℂ) * (x : ℂ) * Complex.I))
+        (P.map (losInterference M b h G (ENNReal.ofReal R_max))))]
+    refine integral_congr_ae (ae_of_all _ fun ω' ↦ ?_)
+    exact congrArg Complex.exp (by ring)
+  have hcamp := hM.charFun_integral_eq hk_meas hk_int ω
+  have hlhs_eq : ∫ ω', Complex.exp (Complex.I * (ω : ℂ) *
+      ((losInterference M b h G (ENNReal.ofReal R_max) ω' : ℝ) : ℂ)) ∂P =
+      ∫ ω', Complex.exp (Complex.I * (ω : ℂ) *
+        ((∫ p, pathLossKernel b h G (ENNReal.ofReal R_max) p ∂M ω' : ℝ) : ℂ)) ∂P := by
+    simp only [losInterference_def, ProbabilityTheory.shotNoise_def]
+  rw [h_map, hlhs_eq, hcamp]
+  congr 1
+  rcases eq_or_lt_of_le hlam with rfl | _
+  · simp [planarMarkedIntensity_def]
+  · have hint_vol := integrable_campbell_kernel_finiteDisk b h (μβ := μβ) hG hR ω
+    rw [planarMarkedIntensity_def, Measure.prod_smul_left, integral_smul_measure,
+      ENNReal.toReal_ofReal hlam, Complex.real_smul, integral_prod _ hint_vol]
+
+/-- Finite-disk polar-coordinate decomposition of Campbell's characteristic function holding for
+**arbitrary** `b : ℝ` (including `b = 1`), any measurable `G`, and any `IsProbabilityMeasure μβ`. -/
+theorem charFun_losInterference_disk_eq_polar_of_finiteDisk {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {M : Ω → Measure (ℂ × ℝ)} {lam : ℝ} (hlam : 0 ≤ lam) (b h : ℝ)
+    {μβ : Measure ℝ} [IsProbabilityMeasure μβ]
+    (hM : IsPoissonRandomMeasure P M (planarMarkedIntensity lam μβ))
+    {G : ℂ → ℝ} (hG : Measurable G) {R_max : ℝ} (hR : 0 ≤ R_max) (ω : ℝ) :
+    MeasureTheory.charFun (P.map (losInterference M b h G (ENNReal.ofReal R_max))) ω =
+      Complex.exp ((lam : ℂ) * ∫ u : ℝ, (∫ r in (0 : ℝ)..R_max,
+        (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
+          (Complex.exp (Complex.I * (ω : ℂ) *
+            ((max u 0 * G (circleMap 0 r φ) ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) ∂μβ) := by
+  rw [charFun_losInterference_disk_eq_campbell_of_finiteDisk hlam b h hM hG hR ω]
+  congr 1
+  rcases eq_or_lt_of_le hlam with rfl | _
+  · simp
+  · have hint_vol := integrable_campbell_kernel_finiteDisk b h (μβ := μβ) hG hR ω
+    rw [← integral_prod _ hint_vol, integral_prod_symm _ hint_vol]
+    congr 1
+    refine integral_congr_ae (hint_vol.prod_left_ae.mono fun u hu ↦ ?_)
+    dsimp only
+    rw [hu.integral_eq_integral_circleMap 0]
+    have h_vanish : ∀ r ∈ Ioi (0 : ℝ), r ∉ Ioc 0 R_max →
+        r • (∫ φ in (-Real.pi)..Real.pi,
+          (Complex.exp (Complex.I * (ω : ℂ) *
+            ((pathLossKernel b h G (ENNReal.ofReal R_max) (circleMap 0 r φ, u) : ℝ) : ℂ)) - 1)) =
+          0 := by
+      intro r hr hr_not
+      have hr_gt : R_max < r := by
+        by_contra hle
+        exact hr_not ⟨hr, not_lt.mp hle⟩
+      have h0 : ∀ φ, pathLossKernel b h G (ENNReal.ofReal R_max) (circleMap 0 r φ, u) = 0 := by
+        intro φ
+        rw [pathLossKernel_def, ite_eq_right]
+        intro hle
+        simp only [norm_circleMap_zero, abs_of_pos hr] at hle
+        exact False.elim (not_le_of_gt ((ENNReal.ofReal_lt_ofReal_iff hr).mpr hr_gt) hle)
+      simp [h0]
+    have h_Ioi : (∫ r in Ioi (0 : ℝ), r • ∫ φ in (-Real.pi)..Real.pi,
+          (Complex.exp (Complex.I * (ω : ℂ) *
+            ((pathLossKernel b h G (ENNReal.ofReal R_max) (circleMap 0 r φ, u) : ℝ) : ℂ)) - 1)) =
+        ∫ r in Ioc (0 : ℝ) R_max, r • ∫ φ in (-Real.pi)..Real.pi,
+          (Complex.exp (Complex.I * (ω : ℂ) *
+            ((pathLossKernel b h G (ENNReal.ofReal R_max) (circleMap 0 r φ, u) : ℝ) : ℂ)) - 1) := by
+      rw [← integral_indicator measurableSet_Ioi, ← integral_indicator measurableSet_Ioc]
+      refine integral_congr_ae (ae_of_all _ fun r ↦ ?_)
+      by_cases h0 : 0 < r
+      · by_cases hmem : r ∈ Ioc 0 R_max
+        · simp [mem_Ioi.mpr h0, hmem]
+        · simp only [indicator_of_mem (mem_Ioi.mpr h0), indicator_of_notMem hmem,
+            h_vanish r h0 hmem]
+      · have hmem : r ∉ Ioc 0 R_max := fun h ↦ h0 h.1
+        simp [show r ∉ Ioi (0 : ℝ) from h0, hmem]
+    rw [h_Ioi, ← intervalIntegral.integral_of_le hR]
+    refine intervalIntegral.integral_congr_ae (ae_of_all _ fun r hr ↦ ?_)
+    rw [uIoc_of_le hR] at hr
+    rw [Complex.real_smul]
+    congr 1
+    refine intervalIntegral.integral_congr fun φ _ ↦ ?_
+    have hle : ENNReal.ofReal r ≤ ENNReal.ofReal R_max := ENNReal.ofReal_le_ofReal hr.2
+    simp only [pathLossKernel_def, norm_circleMap_zero, abs_of_pos hr.1, hle, ↓reduceIte]
+
+private lemma lintegral_Ioi_r_inv_eq_top {R₀ : ℝ} (hR₀ : 0 < R₀) :
+    ∫⁻ r in Ioi R₀, ENNReal.ofReal r⁻¹ ∂volume = ⊤ := by
+  by_contra hne
+  have hfin : IntegrableOn (fun r : ℝ ↦ r⁻¹) (Ioi R₀) := by
+    refine ⟨measurable_inv.aestronglyMeasurable.restrict, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (ae_restrict_of_forall_mem measurableSet_Ioi fun r hr ↦
+      inv_nonneg.mpr (hR₀.le.trans (le_of_lt hr)))]
+    exact lt_top_iff_ne_top.mpr hne
+  have hpow : IntegrableOn (fun r : ℝ ↦ r ^ (-1 : ℝ)) (Ioi R₀) :=
+    hfin.congr_fun (fun r _ ↦ (Real.rpow_neg_one r).symm) measurableSet_Ioi
+  rw [integrableOn_Ioi_rpow_iff hR₀] at hpow
+  linarith
+
+/-- Full-plane divergence at `b = 1`: when `Rmax = ⊤`, `0 < lam`, `0 < βSq`, and `G ≡ 1`,
+the Kingman integrand `min |pathLossKernel 1 h G ⊤ p| 1` fails to be integrable under
+`planarMarkedIntensity lam (Measure.dirac βSq)`, demonstrating why `1 < b` is required for
+untruncated planar shot-noise interference. -/
+theorem not_integrable_min_pathLossKernel_one_top {lam h βSq : ℝ} (hlam : 0 < lam)
+    (hβ : 0 < βSq) :
+    ¬ Integrable (fun p : ℂ × ℝ ↦ min |pathLossKernel 1 h (fun _ ↦ 1) ⊤ p| 1)
+      (planarMarkedIntensity lam (Measure.dirac βSq)) := by
+  intro hint
+  have hmeas_enn : Measurable fun p : ℂ × ℝ ↦
+      ENNReal.ofReal (min |pathLossKernel 1 h (fun _ ↦ 1) ⊤ p| 1) :=
+    ENNReal.measurable_ofReal.comp
+      ((continuous_abs.measurable.comp (measurable_pathLossKernel measurable_const ⊤)).min
+        measurable_const)
+  have hfin : ∫⁻ p : ℂ × ℝ, ENNReal.ofReal (min |pathLossKernel 1 h (fun _ ↦ 1) ⊤ p| 1)
+      ∂planarMarkedIntensity lam (Measure.dirac βSq) < ⊤ :=
+    (hasFiniteIntegral_iff_ofReal (ae_of_all _ fun p ↦
+      le_min (abs_nonneg _) zero_le_one)).mp hint.hasFiniteIntegral
+  rw [planarMarkedIntensity_def, lintegral_prod_symm _ hmeas_enn.aemeasurable,
+    lintegral_dirac' _ hmeas_enn.lintegral_prod_left', lintegral_smul_measure, smul_eq_mul] at hfin
+  have hvol_fin : ∫⁻ z : ℂ, ENNReal.ofReal (min |pathLossKernel 1 h (fun _ ↦ 1) ⊤ (z, βSq)| 1)
+      ∂volume < ⊤ := by
+    by_contra htop
+    rw [not_lt_top_iff] at htop
+    rw [htop, ENNReal.mul_top (ENNReal.ofReal_pos.mpr hlam).ne'] at hfin
+    exact lt_irrefl ⊤ hfin
+  rw [← Complex.lintegral_comp_polarCoord_symm] at hvol_fin
+  simp only [smul_eq_mul] at hvol_fin
+  rw [polarCoord_target, Measure.volume_eq_prod, ← Measure.prod_restrict, lintegral_prod]
+    at hvol_fin
+  · have hpc_eq : ∀ r φ : ℝ, (Complex.polarCoord.symm (r, φ) : ℂ) = circleMap 0 r φ := fun r φ ↦ by
+      simp [circleMap, Complex.exp_mul_I]
+    let R₀ : ℝ := max 1 (max |h| (Real.sqrt βSq))
+    have hR₀ : 0 < R₀ := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+    have h_ang : ∀ r ∈ Ioi R₀,
+        ∫⁻ φ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal r *
+            ENNReal.ofReal (min |pathLossKernel 1 h (fun _ ↦ 1) ⊤ (circleMap 0 r φ, βSq)| 1)
+            ∂volume ≥
+          ENNReal.ofReal (2 * Real.pi * (βSq / 2)) * ENNReal.ofReal r⁻¹ := by
+      intro r (hr : R₀ < r)
+      have hr0 : 0 < r := hR₀.trans hr
+      have hh_le : h ^ 2 ≤ r ^ 2 := by
+        have h1 : |h| ≤ R₀ := (le_max_left _ _).trans (le_max_right _ _)
+        rw [← sq_abs h]
+        exact pow_le_pow_left₀ (abs_nonneg _) (h1.trans hr.le) 2
+      have hβ_le : βSq ≤ r ^ 2 := by
+        have h1 : Real.sqrt βSq ≤ R₀ := (le_max_right _ _).trans (le_max_right _ _)
+        calc
+          βSq = (Real.sqrt βSq) ^ 2 := (Real.sq_sqrt hβ.le).symm
+          _ ≤ r ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) (h1.trans hr.le) 2
+      have hden_pos : 0 < r ^ 2 + h ^ 2 := by positivity
+      have hle_one : βSq / (r ^ 2 + h ^ 2) ≤ 1 :=
+        (div_le_one hden_pos).mpr (hβ_le.trans (le_add_of_nonneg_right (sq_nonneg _)))
+      have h_lb : βSq / (2 * r ^ 2) ≤ βSq / (r ^ 2 + h ^ 2) :=
+        div_le_div_of_nonneg_left hβ.le hden_pos (by linarith)
+      have hmin_ge : βSq / (2 * r ^ 2) ≤
+          min |pathLossKernel 1 h (fun _ ↦ 1) ⊤ (circleMap 0 r 0, βSq)| 1 := by
+        have hnn : 0 ≤ βSq / (r ^ 2 + h ^ 2) := by positivity
+        simp only [pathLossKernel_def, le_top, ↓reduceIte, max_eq_left hβ.le,
+          norm_circleMap_zero, abs_of_pos hr0, one_pow, mul_one, Real.rpow_one,
+          abs_of_nonneg hnn]
+        exact le_min h_lb (h_lb.trans hle_one)
+      have h_cst : ∀ φ : ℝ,
+          ENNReal.ofReal r *
+              ENNReal.ofReal (min |pathLossKernel 1 h (fun _ ↦ 1) ⊤ (circleMap 0 r φ, βSq)| 1) ≥
+            ENNReal.ofReal ((βSq / 2) * r⁻¹) := by
+        intro φ
+        rw [← ENNReal.ofReal_mul hr0.le]
+        refine ENNReal.ofReal_le_ofReal ?_
+        have h_eq : pathLossKernel 1 h (fun _ ↦ 1) ⊤ (circleMap 0 r φ, βSq) =
+            pathLossKernel 1 h (fun _ ↦ 1) ⊤ (circleMap 0 r 0, βSq) := by
+          simp [pathLossKernel_def, norm_circleMap_zero]
+        rw [h_eq]
+        calc
+          (βSq / 2) * r⁻¹ = r * (βSq / (2 * r ^ 2)) := by field_simp [hr0.ne']
+          _ ≤ r * min |pathLossKernel 1 h (fun _ ↦ 1) ⊤ (circleMap 0 r 0, βSq)| 1 :=
+            mul_le_mul_of_nonneg_left hmin_ge hr0.le
+      calc
+        ENNReal.ofReal (2 * Real.pi * (βSq / 2)) * ENNReal.ofReal r⁻¹
+            = ENNReal.ofReal (2 * Real.pi) * ENNReal.ofReal ((βSq / 2) * r⁻¹) := by
+          rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+          congr 1
+          ring
+        _ = ∫⁻ _ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal ((βSq / 2) * r⁻¹) ∂volume := by
+          rw [setLIntegral_const, Real.volume_Ioo, sub_neg_eq_add, two_mul, mul_comm]
+        _ ≤ ∫⁻ φ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal r *
+            ENNReal.ofReal (min |pathLossKernel 1 h (fun _ ↦ 1) ⊤ (circleMap 0 r φ, βSq)| 1)
+            ∂volume := lintegral_mono (fun φ ↦ h_cst φ)
+    have h_top : ∫⁻ r in Ioi (0 : ℝ), ∫⁻ φ in Ioo (-Real.pi) Real.pi,
+        ENNReal.ofReal r *
+          ENNReal.ofReal (min |pathLossKernel 1 h (fun _ ↦ 1) ⊤ (circleMap 0 r φ, βSq)| 1)
+        ∂volume = ⊤ := by
+      have h_sub : ∫⁻ r in Ioi R₀, ENNReal.ofReal (2 * Real.pi * (βSq / 2)) * ENNReal.ofReal r⁻¹
+          ∂volume ≤
+          ∫⁻ r in Ioi (0 : ℝ), ∫⁻ φ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal r *
+            ENNReal.ofReal (min |pathLossKernel 1 h (fun _ ↦ 1) ⊤ (circleMap 0 r φ, βSq)| 1)
+            ∂volume := by
+        calc
+          ∫⁻ r in Ioi R₀, ENNReal.ofReal (2 * Real.pi * (βSq / 2)) * ENNReal.ofReal r⁻¹ ∂volume
+              ≤ ∫⁻ r in Ioi R₀, ∫⁻ φ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal r *
+                  ENNReal.ofReal (min |pathLossKernel 1 h (fun _ ↦ 1) ⊤
+                    (circleMap 0 r φ, βSq)| 1) ∂volume :=
+            lintegral_mono_ae (ae_restrict_of_forall_mem measurableSet_Ioi fun r hr ↦ h_ang r hr)
+          _ ≤ ∫⁻ r in Ioi (0 : ℝ), ∫⁻ φ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal r *
+                ENNReal.ofReal (min |pathLossKernel 1 h (fun _ ↦ 1) ⊤
+                  (circleMap 0 r φ, βSq)| 1) ∂volume :=
+            lintegral_mono_set (Ioi_subset_Ioi hR₀.le)
+      rw [lintegral_const_mul _ measurable_inv.ennreal_ofReal, lintegral_Ioi_r_inv_eq_top hR₀,
+        ENNReal.mul_top (ENNReal.ofReal_pos.mpr (by positivity)).ne'] at h_sub
+      exact top_unique h_sub
+    have h_top_p : ∫⁻ r in Ioi (0 : ℝ), ∫⁻ φ in Ioo (-Real.pi) Real.pi,
+        ENNReal.ofReal r * ENNReal.ofReal (min |pathLossKernel 1 h (fun _ ↦ 1) ⊤
+          (Complex.polarCoord.symm (r, φ), βSq)| 1) ∂volume = ⊤ := by
+      simpa only [hpc_eq] using h_top
+    rw [h_top_p] at hvol_fin
+    exact lt_irrefl ⊤ hvol_fin
+  · refine ((ENNReal.measurable_ofReal.comp continuous_fst.measurable).mul
+      (ENNReal.measurable_ofReal.comp ?_)).aemeasurable
+    have hpc_eq : ∀ q : ℝ × ℝ, (Complex.polarCoord.symm q : ℂ) = circleMap 0 q.1 q.2 :=
+      fun q ↦ by simp [circleMap, Complex.exp_mul_I]
+    have hcirc : Measurable fun q : ℝ × ℝ ↦ ((Complex.polarCoord.symm q : ℂ), βSq) := by
+      simp_rw [hpc_eq, circleMap]
+      have hm_c : Measurable fun q : ℝ × ℝ ↦
+          0 + (q.1 : ℂ) * Complex.exp ((q.2 : ℂ) * Complex.I) := by
+        fun_prop
+      exact hm_c.prodMk measurable_const
+    exact ((continuous_abs.measurable.comp
+      ((measurable_pathLossKernel measurable_const ⊤).comp hcirc)).min measurable_const)
+
+/-- Full-plane divergence at `b = 1`: on the untruncated plane `Rmax = ⊤` with `0 < lam`,
+`0 < βSq`, and `G ≡ 1`, `losInterferenceENNReal` equals `⊤` almost surely. -/
+theorem ae_losInterferenceENNReal_eq_top_of_b_eq_one {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {M : Ω → Measure (ℂ × ℝ)} {lam h βSq : ℝ} (hlam : 0 < lam) (hβ : 0 < βSq)
+    (hM : IsPoissonRandomMeasure P M (planarMarkedIntensity lam (Measure.dirac βSq))) :
+    ∀ᵐ ω ∂P, losInterferenceENNReal M 1 h (fun _ ↦ 1) ⊤ ω = ⊤ := by
+  let _ := hM.isProbabilityMeasure
+  have hk_meas : Measurable (fun p : ℂ × ℝ ↦
+      ENNReal.ofReal (pathLossKernel 1 h (fun _ ↦ 1) ⊤ p)) :=
+    ENNReal.measurable_ofReal.comp (measurable_pathLossKernel measurable_const ⊤)
+  have hlap := hM.lintegral_expNeg_ennrealShotNoise
+    (h := fun p (_ : Unit) ↦ ENNReal.ofReal (pathLossKernel 1 h (fun _ ↦ 1) ⊤ p))
+    (y := ()) hk_meas 1
+  simp only [one_mul, ← losInterferenceENNReal_def] at hlap
+  have h_top : ∫⁻ p : ℂ × ℝ,
+      1 - (ENNReal.expNeg (ENNReal.ofReal (pathLossKernel 1 h (fun _ ↦ 1) ⊤ p)) : ℝ≥0∞)
+      ∂planarMarkedIntensity lam (Measure.dirac βSq) = ⊤ := by
+    have h_meas_lap : Measurable fun p : ℂ × ℝ ↦
+        1 - (ENNReal.expNeg (ENNReal.ofReal (pathLossKernel 1 h (fun _ ↦ 1) ⊤ p)) : ℝ≥0∞) :=
+      measurable_const.sub (ENNReal.continuous_coe.measurable.comp
+        (ENNReal.measurable_expNeg.comp hk_meas))
+    rw [planarMarkedIntensity_def, lintegral_prod_symm _ h_meas_lap.aemeasurable,
+      lintegral_dirac' _ h_meas_lap.lintegral_prod_left', lintegral_smul_measure, smul_eq_mul]
+    have hvol_top : ∫⁻ z : ℂ,
+        1 - (ENNReal.expNeg (ENNReal.ofReal (pathLossKernel 1 h (fun _ ↦ 1) ⊤ (z, βSq))) :
+          ℝ≥0∞) ∂volume = ⊤ := by
+      rw [← Complex.lintegral_comp_polarCoord_symm]
+      simp only [smul_eq_mul]
+      rw [polarCoord_target, Measure.volume_eq_prod, ← Measure.prod_restrict, lintegral_prod]
+      · have hpc_eq : ∀ r φ : ℝ, (Complex.polarCoord.symm (r, φ) : ℂ) = circleMap 0 r φ :=
+          fun r φ ↦ by simp [circleMap, Complex.exp_mul_I]
+        let R₀ : ℝ := max 1 (max |h| (Real.sqrt βSq))
+        have hR₀ : 0 < R₀ := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+        have h_ang : ∀ r ∈ Ioi R₀,
+            ∫⁻ φ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal r * (1 - (ENNReal.expNeg
+                (ENNReal.ofReal (pathLossKernel 1 h (fun _ ↦ 1) ⊤
+                  (circleMap 0 r φ, βSq))) : ℝ≥0∞)) ∂volume ≥
+              ENNReal.ofReal (2 * Real.pi * (βSq / 4)) * ENNReal.ofReal r⁻¹ := by
+          intro r (hr : R₀ < r)
+          have hr0 : 0 < r := hR₀.trans hr
+          have hh_le : h ^ 2 ≤ r ^ 2 := by
+            have h1 : |h| ≤ R₀ := (le_max_left _ _).trans (le_max_right _ _)
+            rw [← sq_abs h]
+            exact pow_le_pow_left₀ (abs_nonneg _) (h1.trans hr.le) 2
+          have hβ_le : βSq ≤ r ^ 2 := by
+            have h1 : Real.sqrt βSq ≤ R₀ := (le_max_right _ _).trans (le_max_right _ _)
+            calc
+              βSq = (Real.sqrt βSq) ^ 2 := (Real.sq_sqrt hβ.le).symm
+              _ ≤ r ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) (h1.trans hr.le) 2
+          have hden_pos : 0 < r ^ 2 + h ^ 2 := by positivity
+          have hx_nn : 0 ≤ βSq / (r ^ 2 + h ^ 2) := by positivity
+          have hx_le1 : βSq / (r ^ 2 + h ^ 2) ≤ 1 :=
+            (div_le_one hden_pos).mpr (hβ_le.trans (le_add_of_nonneg_right (sq_nonneg _)))
+          have h_exp_le : Real.exp (-(βSq / (r ^ 2 + h ^ 2))) ≤
+              1 - (βSq / (r ^ 2 + h ^ 2)) / 2 := by
+            have h1x : 1 + βSq / (r ^ 2 + h ^ 2) ≤ Real.exp (βSq / (r ^ 2 + h ^ 2)) := by
+              linarith [Real.add_one_le_exp (βSq / (r ^ 2 + h ^ 2))]
+            have hinv : Real.exp (-(βSq / (r ^ 2 + h ^ 2))) ≤
+                (1 + βSq / (r ^ 2 + h ^ 2))⁻¹ := by
+              rw [Real.exp_neg]
+              exact inv_anti₀ (by linarith) h1x
+            have hfrac : (1 + βSq / (r ^ 2 + h ^ 2))⁻¹ ≤ 1 - (βSq / (r ^ 2 + h ^ 2)) / 2 := by
+              have hpos1 : 0 < 1 + βSq / (r ^ 2 + h ^ 2) := by linarith
+              rw [inv_le_iff_one_le_mul₀ hpos1]
+              nlinarith
+            exact hinv.trans hfrac
+          have h_one_sub : (βSq / (r ^ 2 + h ^ 2)) / 2 ≤
+              1 - Real.exp (-(βSq / (r ^ 2 + h ^ 2))) := by linarith
+          have h_lb : βSq / (4 * r ^ 2) ≤ 1 - Real.exp (-(βSq / (r ^ 2 + h ^ 2))) := by
+            calc
+              βSq / (4 * r ^ 2) = (βSq / (2 * r ^ 2)) / 2 := by ring
+              _ ≤ (βSq / (r ^ 2 + h ^ 2)) / 2 := by
+                gcongr
+                linarith
+              _ ≤ 1 - Real.exp (-(βSq / (r ^ 2 + h ^ 2))) := h_one_sub
+          have h_cst : ∀ φ : ℝ,
+              ENNReal.ofReal r * (1 - (ENNReal.expNeg (ENNReal.ofReal
+                  (pathLossKernel 1 h (fun _ ↦ 1) ⊤ (circleMap 0 r φ, βSq))) : ℝ≥0∞)) ≥
+                ENNReal.ofReal ((βSq / 4) * r⁻¹) := by
+            intro φ
+            have hker : pathLossKernel 1 h (fun _ ↦ 1) ⊤ (circleMap 0 r φ, βSq) =
+                βSq / (r ^ 2 + h ^ 2) := by
+              simp [pathLossKernel_def, max_eq_left hβ.le, norm_circleMap_zero]
+            rw [hker]
+            have h_enn : (ENNReal.expNeg (ENNReal.ofReal (βSq / (r ^ 2 + h ^ 2))) : ℝ≥0∞) =
+                ENNReal.ofReal (Real.exp (-(βSq / (r ^ 2 + h ^ 2)))) := by
+              rw [ENNReal.ofReal_eq_coe_nnreal hx_nn, ENNReal.expNeg_coe]
+              rfl
+            rw [h_enn, ← ENNReal.ofReal_one,
+              ← ENNReal.ofReal_sub _ (Real.exp_pos _).le, ← ENNReal.ofReal_mul hr0.le]
+            refine ENNReal.ofReal_le_ofReal ?_
+            calc
+              (βSq / 4) * r⁻¹ = r * (βSq / (4 * r ^ 2)) := by field_simp [hr0.ne']
+              _ ≤ r * (1 - Real.exp (-(βSq / (r ^ 2 + h ^ 2)))) :=
+                mul_le_mul_of_nonneg_left h_lb hr0.le
+          calc
+            ENNReal.ofReal (2 * Real.pi * (βSq / 4)) * ENNReal.ofReal r⁻¹
+                = ENNReal.ofReal (2 * Real.pi) * ENNReal.ofReal ((βSq / 4) * r⁻¹) := by
+              rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+              congr 1
+              ring
+            _ = ∫⁻ _ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal ((βSq / 4) * r⁻¹) ∂volume := by
+              rw [setLIntegral_const, Real.volume_Ioo, sub_neg_eq_add, two_mul, mul_comm]
+            _ ≤ ∫⁻ φ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal r * (1 - (ENNReal.expNeg
+                (ENNReal.ofReal (pathLossKernel 1 h (fun _ ↦ 1) ⊤
+                  (circleMap 0 r φ, βSq))) : ℝ≥0∞)) ∂volume :=
+              lintegral_mono (fun φ ↦ h_cst φ)
+        have h_sub : ∫⁻ r in Ioi R₀, ENNReal.ofReal (2 * Real.pi * (βSq / 4)) * ENNReal.ofReal r⁻¹
+            ∂volume ≤
+            ∫⁻ r in Ioi (0 : ℝ), ∫⁻ φ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal r *
+              (1 - (ENNReal.expNeg (ENNReal.ofReal (pathLossKernel 1 h (fun _ ↦ 1) ⊤
+                (circleMap 0 r φ, βSq))) : ℝ≥0∞)) ∂volume := by
+          calc
+            ∫⁻ r in Ioi R₀, ENNReal.ofReal (2 * Real.pi * (βSq / 4)) * ENNReal.ofReal r⁻¹ ∂volume
+                ≤ ∫⁻ r in Ioi R₀, ∫⁻ φ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal r *
+                    (1 - (ENNReal.expNeg (ENNReal.ofReal (pathLossKernel 1 h (fun _ ↦ 1) ⊤
+                      (circleMap 0 r φ, βSq))) : ℝ≥0∞)) ∂volume :=
+              lintegral_mono_ae (ae_restrict_of_forall_mem measurableSet_Ioi fun r hr ↦ h_ang r hr)
+            _ ≤ ∫⁻ r in Ioi (0 : ℝ), ∫⁻ φ in Ioo (-Real.pi) Real.pi, ENNReal.ofReal r *
+                  (1 - (ENNReal.expNeg (ENNReal.ofReal (pathLossKernel 1 h (fun _ ↦ 1) ⊤
+                    (circleMap 0 r φ, βSq))) : ℝ≥0∞)) ∂volume :=
+              lintegral_mono_set (Ioi_subset_Ioi hR₀.le)
+        rw [lintegral_const_mul _ measurable_inv.ennreal_ofReal, lintegral_Ioi_r_inv_eq_top hR₀,
+          ENNReal.mul_top (ENNReal.ofReal_pos.mpr (by positivity)).ne'] at h_sub
+        simpa only [hpc_eq] using top_unique h_sub
+      · refine ((ENNReal.measurable_ofReal.comp continuous_fst.measurable).mul
+          (measurable_const.sub (ENNReal.continuous_coe.measurable.comp
+            (ENNReal.measurable_expNeg.comp (hk_meas.comp ?_))))).aemeasurable
+        have hpc_eq : ∀ q : ℝ × ℝ, (Complex.polarCoord.symm q : ℂ) = circleMap 0 q.1 q.2 :=
+          fun q ↦ by simp [circleMap, Complex.exp_mul_I]
+        simp_rw [hpc_eq, circleMap]
+        have hm_c : Measurable fun q : ℝ × ℝ ↦
+            0 + (q.1 : ℂ) * Complex.exp ((q.2 : ℂ) * Complex.I) := by
+          fun_prop
+        exact hm_c.prodMk measurable_const
+    rw [hvol_top, ENNReal.mul_top (ENNReal.ofReal_pos.mpr hlam).ne']
+  rw [h_top, ENNReal.expNeg_top, ENNReal.coe_zero] at hlap
+  have h_meas_lhs : Measurable fun ω : Ω ↦
+      (ENNReal.expNeg (losInterferenceENNReal M 1 h (fun _ ↦ 1) ⊤ ω) : ℝ≥0∞) :=
+    ENNReal.continuous_coe.measurable.comp (ENNReal.measurable_expNeg.comp
+      (measurable_losInterferenceENNReal hM.measurable 1 h measurable_const ⊤))
+  have h_ae0 := (lintegral_eq_zero_iff h_meas_lhs).mp hlap
+  filter_upwards [h_ae0] with ω hω
+  rw [Pi.zero_apply, ENNReal.coe_eq_zero, ENNReal.expNeg_eq_zero_iff] at hω
+  exact hω
 
 end Papers.arxiv_2202_10363

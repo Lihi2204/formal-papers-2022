@@ -143,6 +143,47 @@ symmetric positive definite covariance matrix $C$, $0 < l_i < u_i \le 1$, and $T
   `Papers.arxiv_2206_14760.pSwapDecreasing_mem_Ioc` establish strict antitonicity into
   $(0, 0.5]$ for $g \ge 0$.
 
+---
+
+### 6. Neighborhood Rebalancing Initialization (Section 3.4, `ArXiv_KPS.tex:581-592`)
+
+- **Source statement (`arXiv:2206.14760v1`, Section 3.4, steps 2–3)**: Selects a subset $J^-$ of
+  $k'$ positive-weight assets in $\vec x_0$ with $x^p_j(0) = x_{0,j} - d_j \in \{0\} \cup [l_j, u_j]$,
+  and a subset $J^+$ of $k''$ zero-weight assets in $\vec x_0$ with $k'' \le k'$ and
+  $x^p_j(0) = d_j \in [l_j, u_j]$, and asserts that the resulting portfolios satisfy cardinality,
+  box, and turnover constraints.
+- **Note**: The condition $k'' \le k'$ (`Jplus.card ≤ Jminus.card`) alone does not preserve
+  cardinality $\le k$ when $\vec x_0$ already has $k$ active assets and the reduced weights
+  $x_{0,j} - d_j$ in $J^-$ remain positive ($l_j \le x_{0,j} - d_j$), because adding $k'' \ge 1$
+  new positive assets yields $k + k'' > k$ active positions.
+- **Counterexample and formalization**: `Papers.arxiv_2206_14760.erratum_rebalanceInit_card_exceeds_k`
+  in `Papers/arxiv_2206_14760/Algorithm.lean` exhibits an $n = 3, k = 2$ instance satisfying all
+  standing and Section 3.4 hypotheses (including $k'' \le k'$) whose rebalanced portfolio has $3 > 2$
+  nonzero entries. Replacing $k'' \le k'$ with the sharp zeroing condition
+  $k'' \le |\{j \in J^- : x_{0,j} - d_j = 0\}|$ (`Jplus.card ≤ (Jminus.filter fun j ↦ x₀ j - d j = 0).card`),
+  `Papers.arxiv_2206_14760.rebalanceInit_mem_mixedFeasibleSet` proves full feasibility in
+  `mixedFeasibleSet` (deriving the cardinality bound internally rather than assuming it).
+
+---
+
+### 7. Convention Clarifications (Appendix B and Section 4)
+
+- **Adaptive penalty parameter $\varepsilon_0$ (`L1Penalty.lean`, `ArXiv_KPS.tex:1046-1052`,
+  Eq. (B.2))**: When $f(\vec x(g-1)) < 0$ (which holds whenever $MSR > 0$), the two literal cases
+  $f(\vec x(g)) \ge f(\vec x(g-1))$ and $f(\vec x(g)) < 0.9 \cdot f(\vec x(g-1))$ overlap on
+  $[f(\vec x(g-1)),\, 0.9 \cdot f(\vec x(g-1)))$. `Papers.arxiv_2206_14760.updateEps0` resolves this
+  overlap by evaluating `fPrev ≤ fCurr` first, matching the top-to-bottom case order in Eq. (B.2)
+  and the prose explanation at `ArXiv_KPS.tex:1064-1065`.
+- **Piecewise transaction cost brackets (`Performance.lean`, `ArXiv_KPS.tex:841-856`, Table 6)**:
+  Table 6 lists integer dollar ranges `0 -- 7,999`, `8,000 -- 49,999`, `50,000 -- 99,999`,
+  `100,000 -- 199,999`, and `>= 200,000`. `Papers.arxiv_2206_14760.segmentCost` extends these
+  continuously to $\mathbb{R}$ via half-open intervals $(0, 8000)$, $[8000, 50000)$,
+  $[50000, 100000)$, $[100000, 200000)$, and $[200000, \infty)$, with `0` for `tradeAmt ≤ 0` so
+  zero-turnover coordinates incur no fee (`transactionCost_self`).
+- **Ex-post standard deviation (`Performance.lean`, `ArXiv_KPS.tex:860-864`, Eq. (4.3))**:
+  `Papers.arxiv_2206_14760.exPostStd` formalizes $\sigma^{out}$ as the unbiased sample standard
+  deviation with denominator $T - 1$ (guarded to `0` when $T \le 1$).
+
 ## Source & Attribution
 
 - **Title**: *A hybrid level-based learning swarm algorithm with mutation operator for solving
@@ -157,10 +198,10 @@ symmetric positive definite covariance matrix $C$, $0 < l_i < u_i \le 1$, and $T
   <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY
   4.0; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2206_14760.lean` and
-  `Papers/arxiv_2206_14760/*.lean`) and companion `README.md` are an AI-generated
-  mathematical formalization adapted from the `arXiv:2206.14760v1` preprint under CC BY 4.0. No
-  endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2206_14760/*.lean`) and
+  companion `README.md` are an AI-generated mathematical formalization adapted from the
+  `arXiv:2206.14760v1` preprint under CC BY 4.0. No endorsement by or affiliation with the original
+  authors or copyright holders is implied.
 
 ## Formalization Scope
 
@@ -191,8 +232,9 @@ symmetric positive definite covariance matrix $C$, $0 < l_i < u_i \le 1$, and $T
     single and multi-swap mutation (`swapWeight`, `applySwapPair`, `applyMultiSwap`,
     `applyMultiSwap_mem_box_and_card_le`), refinement perturbation `refineDelta` /
     `refineMutation_mem_box_and_card_le`, swap schedule `pSwap` vs `pSwapDecreasing`, neighborhood
-    rebalancing initialization `rebalanceInit` (`rebalanceInit_mem_mixedFeasibleSet`), and projected
-    penalty-selection step invariants (`allsoProjectedPos`, `allsoPenaltySelect`).
+    rebalancing initialization `rebalanceInit` (`rebalanceInit_mem_mixedFeasibleSet`,
+    `erratum_rebalanceInit_card_exceeds_k`), and projected penalty-selection step invariants
+    (`allsoProjectedPos`, `allsoPenaltySelect`).
   - **Section 4 (`Performance.lean`)**: Benchmark box-simplex feasibility witnesses for S&P 500,
     Russell 2000, Russell 3000, and MSCI World (`orlib_boxSimplex_feasible_witness`,
     `msci_boxSimplex_feasible_witness`), self-financing drifted weights `driftedWeights`, piecewise
@@ -214,5 +256,4 @@ symmetric positive definite covariance matrix $C$, $0 < l_i < u_i \le 1$, and $T
 | Appendix B | `Papers/arxiv_2206_14760/L1Penalty.lean` | `l1Penalty`, `l1CV_zero_iff_mem_mixedFeasibleSet`, `updateEps0`, `updateEpsI`, `l1RefineWeights` |
 | Sections 3.1, 3.2, 3.4 | `Papers/arxiv_2206_14760/Algorithm.lean` | `allsoVelUpdate_eq_particleSwarm_nextVel`, `applyMultiSwap_mem_box_and_card_le`, `rebalanceInit_mem_mixedFeasibleSet` |
 | Section 4 | `Papers/arxiv_2206_14760/Performance.lean` | `experiment_box_bounds_feasible`, `driftedWeights_budget`, `transactionCost`, `exPost_performance_witness` |
-| Umbrella export | `Papers/arxiv_2206_14760.lean` | Re-exports all seven modules above |
 | Discrepancy notes | `## Formalization Notes` | Statement discrepancies, counterexamples, and amended theorems |

@@ -43,7 +43,7 @@ of cycles* (`arXiv:2208.08350v1`):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2208.08350v1`):
-  - Section 4, Lemma  (lines 470–495):
+  - Section 4, Lemma 4.3 (lines 470–495):
     `lemma_regularity_matching_paths_sharp`, `lemma_regularity_matching_paths` (enforcing `w ≠ w'`
     for simple paths `Walk.IsPath` of length `ℓ ≥ 1`, standard for "two vertices" in graph
     theory).
@@ -1343,7 +1343,7 @@ private lemma splice_matching_odd_paths {ε a : ℝ} {S n ℓ : ℕ} {V : Type*}
     · exact ⟨U_p i, ⟨V_p i, M.adj_sub hadj_M⟩, hU_sub i hzU⟩
     · exact ⟨V_p i, ⟨U_p i, (M.adj_sub hadj_M).symm⟩, hV_sub i hzV⟩
 
-/-- Sharp form of **Lemma 4.3** (, `main.tex` lines 470–474): for every
+/-- Sharp form of **Lemma 4.3** (`main.tex` lines 470–474): for every
 `0 < ε < 10⁻¹ ^ 5` and upper bound `S : ℕ` on the number of parts, there exists `n₀ : ℕ` such
 that for every `0 < a < 1`, every `n ≥ n₀`, every `n`-fit graph `G` on `V`, every two-coloring
 `C : G.EdgeLabeling (Fin 2)`, every equipartition `P` of `univ : Finset V` into
@@ -1419,7 +1419,7 @@ theorem lemma_regularity_matching_paths_sharp {ε : ℝ} (hε : 0 < ε) (hε_ub 
     pool hpool_sub hpool_gt hpool_deg_adj hL_ub' hL_par hL_edges P₀ hP₀_path hP₀_len
     hP₀_gv hP₀_supp hℓ_lb hℓ_ub
 
-/-- **Lemma 4.3** (, `main.tex` lines 470–474): for every `0 < ε < 10⁻¹ ^ 5` and
+/-- **Lemma 4.3** (`main.tex` lines 470–474): for every `0 < ε < 10⁻¹ ^ 5` and
 `S : ℕ`, there exists `n₀ : ℕ` such that for every `0 < a < 1`, `n ≥ n₀`, `n`-fit graph `G` on
 `V`, two-coloring `C : G.EdgeLabeling (Fin 2)`, equipartition `P` of `univ : Finset V` into
 `1 / ε ≤ #P.parts ≤ S` parts, and color `c : Fin 2` whose reduced graph

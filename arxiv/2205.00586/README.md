@@ -101,7 +101,7 @@ together with their compiling counterexamples and amended statements in
 - **Source**: https://arxiv.org/abs/2205.00586 (`arXiv:2205.00586v1`); arXiv q-fin.ST (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -120,20 +120,22 @@ megatheorems, and zero unproved hypotheses.
     integrability ($\beta_\pm < 1$), raw jump moments, reflection symmetry, and skewness sign laws.
   - Section 2.1 (`Theorem 2.1`--`Theorem 2.3`, `Corollary 2.4`, `Theorem 2.5`): canonical Poisson
     random measure Lévy process realization $Y_t = t\mu + X_{+,t} - X_{-,t}$, closed-form Gamma
-    characteristic exponent (`lem5`), one-sided Gamma/binomial and two-sided cumulant power-series
-    expansions, Bilateral Gamma and Variance-Gamma small-index limits in both characteristic
-    exponent and weak convergence of probability measures (`lem6`), closed-form cumulants
-    $\kappa_k$ and canonical `ProbabilityTheory.cumulant` evaluation, moment/cumulant generating
-    functions, skewness and leptokurtic kurtosis (`lem7`), Lévy-process marginal scaling
-    (`Corollary 2.4`), and asymptotic Gaussian convergence as $t \to +\infty$ (`lem7`).
+    characteristic exponent (`Theorem 2.1`), one-sided Gamma/binomial and two-sided cumulant
+    power-series expansions, Bilateral Gamma and Variance-Gamma small-index limits in both
+    characteristic exponent and weak convergence of probability measures (`Theorem 2.2`),
+    closed-form cumulants $\kappa_k$ and canonical `ProbabilityTheory.cumulant` evaluation,
+    moment/cumulant generating functions, skewness and leptokurtic kurtosis (`Theorem 2.3`),
+    Lévy-process marginal scaling (`Corollary 2.4`), and asymptotic Gaussian convergence as
+    $t \to +\infty$ (`Theorem 2.5`).
   - Sections 3 & 4 (`Eq. 3.1`--`Eq. 3.6`, `Table 2`, `Table 3`): daily logarithmic return
     identities, $p$-parameter and 7-parameter GTS likelihood, log-likelihood, score vector,
     Hessian matrix, $C^2$ GTS parameter regularity on `gtsSmoothDomain`, second-order local maximum
     optimality conditions, strict GTS density positivity, Newton--Raphson iteration (with exact
     one-step convergence on the Gaussian location benchmark), Discrete Fractional Fourier Transform
-    (`dfrft`) reduction to `ZMod.dft`, Bluestein chirp-$z$ convolution factorization, two-stage
-    composite-midpoint FRFT density-grid convergence to `gtsDensity`, and concrete verification of
-    the fitted S&P 500, SPY ETF, and Bitcoin BTC parameter vectors (`sp500Fit`, `spyFit`, `btcFit`).
+    (`dfrft`, backed by `FastFourier.frft`) reduction to `ZMod.dft`, Bluestein chirp-$z$
+    convolution factorization, two-stage composite-midpoint FRFT density-grid convergence to
+    `gtsDensity`, and concrete verification of the fitted S&P 500, SPY ETF, and Bitcoin BTC
+    parameter vectors (`sp500Fit`, `spyFit`, `btcFit`).
   - Section 5 (`Eq. 5.1`--`Eq. 5.6`): GTS cumulative distribution function regularity and density
     derivative, GTS density Fourier transform $\mathscr{F}[f]$, shifted-CDF Fourier identity and
     tempered-distribution CDF Fourier identity with `TemperedDistribution.delta` (`Eq. 5.3`), both
@@ -154,12 +156,11 @@ megatheorems, and zero unproved hypotheses.
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv-2205.00586.lean` | Top-level umbrella exporting all formalization modules |
-| `Papers/arxiv-2205.00586/LevyMeasure.lean` | `GTSParams`, Table 2 fits, tempering product, total-mass dichotomy, finite variation ($\beta_\pm < 1$), jump moments, and $\beta_\pm = 1$ boundary sharpness |
-| `Papers/arxiv-2205.00586/CharacteristicFunction.lean` | Canonical PRM GTS Lévy process and laws, Theorem 2.1 (`lem5`), compound Poisson equivalence, continuous Fourier density (`gtsDensity`), and Theorem 2.2 (`lem6`) limits |
-| `Papers/arxiv-2205.00586/CumulantsAndMoments.lean` | Theorem 2.3 (`lem7`) `ProbabilityTheory.cumulant` & `gtsCumulant` formulas, MGF/CGF on $(-\lambda_-, \lambda_+)$, holomorphic characteristic exponent, central moments, skewness, and kurtosis |
-| `Papers/arxiv-2205.00586/CumulantsAndCLT.lean` | Corollary 2.4 marginal scaling, Theorem 2.1/2.3/2.5 power series and convergence radius, Theorem 2.5 CLT, Theorem 2.2 weak convergence, symmetry/skewness laws, and Table 3 witnesses |
-| `Papers/arxiv-2205.00586/MaximumLikelihoodAndFRFT.lean` | Log-returns (`Eq. 3.1`), general ML score/Hessian optimality and Newton--Raphson (`Eq. 3.2`--`Eq. 3.6`), DFRFT, Bluestein chirp-$z$, and FRFT quadrature convergence |
-| `Papers/arxiv-2205.00586/GtsMaximumLikelihood.lean` | 7-parameter GTS ML specialization, `ContDiffAt ℝ 2` parameter regularity on `gtsSmoothDomain`, discharged local MLE optimality, strict density positivity, and GTS FRFT convergence |
-| `Papers/arxiv-2205.00586/KolmogorovSmirnov.lean` | GTS CDF (`Eq. 5.1`--`Eq. 5.2`), shifted-CDF Fourier transform (`Eq. 5.3`), Gil-Pelaez inversion (`Eq. 5.4`), KS statistic (`Eq. 5.5`), and grid approximation/exactness (`Eq. 5.6`) |
-| `Papers/arxiv-2205.00586/KolmogorovSmirnovNull.lean` | Density Fourier transform $\mathscr{F}[f]$, tempered-distribution Eq. 5.3 with `TemperedDistribution.delta`, principal-value Gil-Pelaez (`Eq. 5.4`), KS null law/$p$-value (`Eq. 5.5`), and `uniformMeasure 0 1` universality |
+| `Papers/arxiv_2205_00586/LevyMeasure.lean` | `GTSParams`, Table 2 fits, tempering product, total-mass dichotomy, finite variation ($\beta_\pm < 1$), jump moments, and $\beta_\pm = 1$ boundary sharpness |
+| `Papers/arxiv_2205_00586/CharacteristicFunction.lean` | Canonical PRM GTS Lévy process and laws, Theorem 2.1, compound Poisson equivalence, continuous Fourier density (`gtsDensity`), and Theorem 2.2 limits |
+| `Papers/arxiv_2205_00586/CumulantsAndMoments.lean` | Theorem 2.3 `ProbabilityTheory.cumulant` & `gtsCumulant` formulas, MGF/CGF on $(-\lambda_-, \lambda_+)$, holomorphic characteristic exponent, central moments, skewness, and kurtosis |
+| `Papers/arxiv_2205_00586/CumulantsAndCLT.lean` | Corollary 2.4 marginal scaling, Theorem 2.1/2.3/2.5 power series and convergence radius, Theorem 2.5 CLT, Theorem 2.2 weak convergence, symmetry/skewness laws, and Table 3 witnesses |
+| `Papers/arxiv_2205_00586/MaximumLikelihoodAndFRFT.lean` | Log-returns (`Eq. 3.1`), general ML score/Hessian optimality and Newton--Raphson (`Eq. 3.2`--`Eq. 3.6`), DFRFT (via `FastFourier.frft`), Bluestein chirp-$z$, and FRFT quadrature convergence |
+| `Papers/arxiv_2205_00586/GtsMaximumLikelihood.lean` | 7-parameter GTS ML specialization, `ContDiffAt ℝ 2` parameter regularity on `gtsSmoothDomain`, discharged local MLE optimality, strict density positivity, and GTS FRFT convergence |
+| `Papers/arxiv_2205_00586/KolmogorovSmirnov.lean` | GTS CDF (`Eq. 5.1`--`Eq. 5.2`), shifted-CDF Fourier transform (`Eq. 5.3`), Gil-Pelaez inversion (`Eq. 5.4`), KS statistic (`Eq. 5.5`), and grid approximation/exactness (`Eq. 5.6`) |
+| `Papers/arxiv_2205_00586/KolmogorovSmirnovNull.lean` | Density Fourier transform $\mathscr{F}[f]$, tempered-distribution Eq. 5.3 with `TemperedDistribution.delta`, principal-value Gil-Pelaez (`Eq. 5.4`), KS null law/$p$-value (`Eq. 5.5`), and `uniformMeasure 0 1` universality |

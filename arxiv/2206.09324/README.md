@@ -1,15 +1,20 @@
 # `arxiv-2206.09324` — Choi Matrices Revisited
 
-Complete, `sorry`-free Lean 4 formalization of:
+Lean 4 formalization (`sorry`-free, under standard Lean axioms) of:
 
 > Seung-Hyeok Kye, *Choi matrices revisited*, `arXiv:2206.09324v1` (2022), J. Math. Phys. 63 (2022),
 > 092202, staged at `main.tex`.
 
-## Formalization Notes
-
-This file documents a mathematical discrepancy in `main.tex`
-(`arXiv:2206.09324v1`), together with compiling Lean 4 counterexamples under all original
-hypotheses and sharp amended theorems in `namespace Papers.arxiv_2206_09324`.
+All sound definitions and results in `main.tex`—classical Choi–Jamiołkowski theory,
+$\mathbb{CP}^\circ = \mathbb{CP}$, Theorem 1, vector-Choi nonsingularity, and generalized Choi
+bijectivity—are formalized unconditionally in `namespace Papers.arxiv_2206_09324`. The unguarded
+implication `(i) ⇒ (iv)` in Theorem 2 (`main.tex:329–342`) is false as stated and is refuted by
+explicit Lean 4 counterexamples on $M_1(\mathbb{C})$ and $M_2(\mathbb{C})$
+(`Papers.arxiv_2206_09324.not_forall_paulsenShultz_basis_ketBra_fin2`,
+`Papers.arxiv_2206_09324.not_forall_paulsenShultz_basis_tfae_fin2`), alongside an unconditional
+four-way characterization (`paulsenShultz_basis_tfae`) and a sharp repaired four-way equivalence
+(`paulsenShultz_basis_ketBra_tfae_of_isCompletelyPositive`). See `## Refuted Key Results` and
+`## Formalization Notes` below.
 
 ---
 
@@ -21,7 +26,25 @@ hypotheses and sharp amended theorems in `namespace Papers.arxiv_2206_09324`.
 - **Source**: https://arxiv.org/abs/2206.09324 (`arXiv:2206.09324v1`); DOI: https://doi.org/10.1063/5.0107646; J. Math. Phys. 63 (2022), 092202
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Refuted Key Results
+
+- **Theorem 2 `(iv)`** (`main.tex:322–342`, `arXiv:2206.09324v1`): The claimed equivalence
+  between the Paulsen–Shultz Choi correspondence `(i)` (or `(ii)`, `(iii)`) and the pointwise
+  ket-bra basis condition `(iv)` ($b_{ij} = |\zeta_i\rangle\langle\zeta_j|$ for a basis
+  $\{|\zeta_i\rangle\}$ of $\mathbb{C}^n$) is false as stated. Refuted under standard Lean axioms by
+  `Papers.arxiv_2206_09324.not_forall_paulsenShultz_basis_ketBra_fin2`,
+  `Papers.arxiv_2206_09324.not_forall_paulsenShultz_basis_tfae_fin2`,
+  `Papers.arxiv_2206_09324.exists_basis_fin1_paulsenShultzM_eq_adMap_not_ketBra`,
+  `Papers.arxiv_2206_09324.exists_basis_fin2_paulsenShultzM_eq_adMap_not_ketBra`, and
+  `Papers.arxiv_2206_09324.exists_basis_fin2_paulsenShultzM_eq_adMap_isUnit_entry`.
+**Downstream results not formalized (depend on refuted Theorem 2 `(iv)`)**: None (Theorem 2 is
+the final theorem in `main.tex`; clauses `(i)`–`(iii)` and the bipartite tensor-sum condition at
+`main.tex:323` are proved unconditionally in `Papers.arxiv_2206_09324.paulsenShultz_basis_tfae`,
+and the full four-way equivalence including `(iv)` is proved under
+`IsCompletelyPositive (paulsenShultzC B)` in
+`Papers.arxiv_2206_09324.paulsenShultz_basis_ketBra_tfae_of_isCompletelyPositive`).
 
 ## Mathematical Summary
 
@@ -33,29 +56,34 @@ matrix $C^*$-algebras, all declarations live in `namespace Papers.arxiv_2206_093
    positivity characterization of completely positive maps, and bilinear cone self-duality
    $\mathbb{CP}^\circ = \mathbb{CP}$ (`dualCone_completelyPositive`).
 2. **Generalized and vector-induced Choi correspondences (Theorem 1)**: for $S = C_\sigma \in
-   M_n(M_n(\mathbb{C}))$ ($n \ge 1$), the eight-way equivalence (`choi_correspondence_tfae`)
-   between the Choi correspondence of $S$, complete-positivity preservation under precomposition
-   with $\sigma$, cone-image preservation under postcomposition with $\sigma$, complete order
-   isomorphism of $\sigma$, inner conjugation $\sigma = \mathrm{Ad}_s$ by a nonsingular matrix
-   $s \in M_n(\mathbb{C})^\times$, rank-$1$ positivity of $S$ with full Schmidt rank $|n|$ of its
-   range vector, and universal / existential bipartite basis ket-bra decompositions, together with
-   nonsingularity necessity for vector-induced Choi matrices $C^s_\varphi$
-   (`vecChoi_choi_correspondence_iff_isUnit`) and linear bijectivity of $\varphi \mapsto C^S_\varphi$
+   M_n(M_n(\mathbb{C}))$ ($n \ge 1$, `[Nonempty n]`), the eight-way equivalence
+   (`choi_correspondence_tfae`, `choiMatrix_correspondence_tfae`) between the Choi correspondence of
+   $S$, complete-positivity preservation under precomposition with $\sigma$, cone-image preservation
+   under postcomposition with $\sigma$, complete order isomorphism of $\sigma$, inner conjugation
+   $\sigma = \mathrm{Ad}_s$ by a nonsingular matrix $s \in M_n(\mathbb{C})^\times$, rank-$1$
+   positivity of $S$ with full Schmidt rank $|n|$ of its range vector, and universal / existential
+   bipartite basis ket-bra decompositions, together with the unconditional seven-way equivalence
+   (`choi_correspondence_unconditional_tfae`), unconditional $\mathrm{Ad}_s$ characterization
+   (`satisfiesChoiCorrespondence_iff_exists_isUnit_choiMatrix_adMap`), empty-index boundary
+   sharpness (`choi_correspondence_rank_ne_one_of_isEmpty`), nonsingularity necessity for
+   vector-induced Choi matrices $C^s_\varphi$ (`vecChoi_choi_correspondence_iff_isUnit`), and
+   linear bijectivity of $\varphi \mapsto C^S_\varphi$
    (`SatisfiesChoiCorrespondence.bijective_genChoi`).
-3. **Paulsen–Shultz basis-induced Choi matrices (Theorem 2 & Formalization note Repair)**: construction
-   of $C_{\mathcal{B}}$, $[C_{\mathcal{B}}]$, $C_{\mathcal{B}}^T = C_{\mathcal{B}}^*$, and
+3. **Paulsen–Shultz basis-induced Choi matrices (Theorem 2 & Repair)**: construction of
+   $C_{\mathcal{B}}$, $[C_{\mathcal{B}}]$, $C_{\mathcal{B}}^T = C_{\mathcal{B}}^*$, and
    $M_{\mathcal{B}} = C_{\mathcal{B}} \circ C_{\mathcal{B}}^T$; the unconditional four-way
    characterization (`paulsenShultz_basis_tfae`) for bases $\mathcal{B}$ of $M_n(\mathbb{C})$
    linking the Paulsen–Shultz Choi correspondence to $M_{\mathcal{B}} = \mathrm{Ad}_s$ and
    bipartite basis tensor-sum decompositions; compiling counterexamples on $M_1(\mathbb{C})$ and
    non-abelian $M_2(\mathbb{C})$ refuting the unguarded pointwise ket-bra implication `(i) ⇒ (iv)`
-   (`not_forall_paulsenShultz_basis_ketBra_fin2`,
+   (`not_forall_paulsenShultz_basis_ketBra_fin2`, `not_forall_paulsenShultz_basis_tfae_fin2`,
    `exists_basis_fin2_paulsenShultzM_eq_adMap_not_ketBra`,
    `exists_basis_fin2_paulsenShultzM_eq_adMap_isUnit_entry`); exact equivalence of `(iv)` with
    `IsCompleteOrderIso (paulsenShultzC B)`
    (`exists_basis_ketBra_iff_isCompleteOrderIso_paulsenShultzC`); and the sharp repaired four-way
    equivalence under `IsCompletelyPositive (paulsenShultzC B)`
-   (`paulsenShultz_basis_ketBra_tfae_of_isCompletelyPositive`). See `## Formalization Notes` for full details.
+   (`paulsenShultz_basis_ketBra_tfae_of_isCompletelyPositive`). See `## Formalization Notes` for full
+   details.
 
 ## Canonical Carriers
 
@@ -72,37 +100,52 @@ matrix $C^*$-algebras, all declarations live in `namespace Papers.arxiv_2206_093
 
 | File | Description |
 |:--- |:--- |
-| `Papers/arxiv-2206.09324/Defs.lean` | Core definitions (`tensorProd`, `ketBra`, `IsBlockPositive`, `IsCompletelyPositive`, `adMap`, `genChoi`, `basisSigma`, `basisChoi`, `SatisfiesChoiCorrespondence`, `IsCompleteOrderIso`, `matrixPairing`, `mapPairing`, `transposeDual`, `dualCone`, `stdUnitsBasis`, `paulsenShultzC`, `paulsenShultzMatrix`, `paulsenShultzCT`, `paulsenShultzM`). |
-| `Papers/arxiv-2206.09324/TensorBridges.lean` | Tensor-product algebra, canonical `tensorToBlock` equivalence, `ketBra` algebra, `bipartiteCoordEquiv`/`bipartiteKetBra`/`bipartiteEnd`/`omegaVec`/`tildeVec`, de Pillis & Jamiołkowski theorems, CP cone closure, `adMap`/`vecChoi` identities, and `IsCompleteOrderIso` API. |
-| `Papers/arxiv-2206.09324/MapDuality.lean` | Positive-cone self-duality of `matrixPairing`, adjoint properties of `transposeDual`, $\mathbb{CP}^\circ = \mathbb{CP}$ (`dualCone_completelyPositive`), and Paulsen–Shultz operator identities and bijectivity. |
-| `Papers/arxiv-2206.09324/OrderIso.lean` | Cone-duality equivalences characterizing `IsCompleteOrderIso`, invertibility of `adMap s`, Kraus extreme-ray classification `isCompleteOrderIso_iff_exists_isUnit_adMap`, vector-Choi nonsingularity `vecChoi_choi_correspondence_iff_isUnit`, and bijectivity `SatisfiesChoiCorrespondence.bijective_genChoi`. |
-| `Papers/arxiv-2206.09324/SchmidtRank.lean` | Sesquilinearity and flattened-rank formulas for `bipartiteKetBra`/`bipartiteEnd`, spectral factorization `exists_bipartiteKetBra_of_nonneg_of_rank_eq_one`, Schmidt-rank identities `tmulRank_tildeVec_eq_rank` and `tmulRank_sum_basis_tmul_eq_card_iff_linearIndependent`, and `choiMatrix_adMap_schmidt_tfae`. |
-| `Papers/arxiv-2206.09324/MainTheorems.lean` | Theorem 1 (`choi_correspondence_tfae`), Paulsen–Shultz duality (`paulsenShultzCT_eq_transposeDual`), unconditional & amended Theorem 2 (`paulsenShultz_basis_tfae`, `exists_basis_ketBra_iff_isCompleteOrderIso_paulsenShultzC`, `paulsenShultz_basis_ketBra_tfae_of_isCompletelyPositive`). |
-| `Papers/arxiv-2206.09324/Witnesses.lean` | Compiling counterexamples refuting unguarded Theorem 2 `(i) ⇒ (iv)` (`not_forall_paulsenShultz_basis_ketBra_fin2`, etc.), non-redundancy of the amended hypothesis, and non-abelian $M_2(\mathbb{C})$ non-vacuity and singularity witnesses (`upperTriangularWitness`, `choi_correspondence_nonvacuity_fin2`). |
-| `Papers/arxiv-2206.09324.lean` | Top-level umbrella module exporting all declarations. |
-| `## Formalization Notes` | Documentation of the Theorem 2 `(iv)` formalization note in `arXiv:2206.09324v1`, compiling counterexamples, and adjusted formulation. |
+| `Papers/arxiv_2206_09324/Defs.lean` | Core definitions (`tensorProd`, `ketBra`, `IsBlockPositive`, `IsCompletelyPositive`, `adMap`, `genChoi`, `basisSigma`, `basisChoi`, `SatisfiesChoiCorrespondence`, `IsCompleteOrderIso`, `matrixPairing`, `mapPairing`, `transposeDual`, `dualCone`, `stdUnitsBasis`, `paulsenShultzC`, `paulsenShultzMatrix`, `paulsenShultzCT`, `paulsenShultzM`). |
+| `Papers/arxiv_2206_09324/TensorBridges.lean` | Tensor-product algebra, canonical `tensorToBlock` equivalence, `ketBra` algebra, `bipartiteCoordEquiv`/`bipartiteKetBra`/`bipartiteEnd`/`omegaVec`/`tildeVec`, de Pillis & Jamiołkowski theorems, CP cone closure, `adMap`/`vecChoi` identities, and `IsCompleteOrderIso` API. |
+| `Papers/arxiv_2206_09324/MapDuality.lean` | Positive-cone self-duality of `matrixPairing`, adjoint properties of `transposeDual`, $\mathbb{CP}^\circ = \mathbb{CP}$ (`dualCone_completelyPositive`), and Paulsen–Shultz operator identities and bijectivity. |
+| `Papers/arxiv_2206_09324/OrderIso.lean` | Cone-duality equivalences characterizing `IsCompleteOrderIso`, invertibility of `adMap s`, Kraus extreme-ray classification `isCompleteOrderIso_iff_exists_isUnit_adMap`, vector-Choi nonsingularity `vecChoi_choi_correspondence_iff_isUnit`, and bijectivity `SatisfiesChoiCorrespondence.bijective_genChoi`. |
+| `Papers/arxiv_2206_09324/SchmidtRank.lean` | Sesquilinearity and flattened-rank formulas for `bipartiteKetBra`/`bipartiteEnd`, spectral factorization `exists_bipartiteKetBra_of_nonneg_of_rank_eq_one`, Schmidt-rank identities `tmulRank_tildeVec_eq_rank` and `tmulRank_sum_basis_tmul_eq_card_iff_linearIndependent`, and `choiMatrix_adMap_schmidt_tfae`. |
+| `Papers/arxiv_2206_09324/MainTheorems.lean` | Theorem 1 (`choi_correspondence_tfae`, `choiMatrix_correspondence_tfae`, `choi_correspondence_unconditional_tfae`, `satisfiesChoiCorrespondence_iff_exists_isUnit_choiMatrix_adMap`, `choi_correspondence_rank_ne_one_of_isEmpty`), Paulsen–Shultz duality (`paulsenShultzCT_eq_transposeDual`), unconditional & amended Theorem 2 (`paulsenShultz_basis_tfae`, `exists_basis_ketBra_iff_isCompleteOrderIso_paulsenShultzC`, `paulsenShultz_basis_ketBra_tfae_of_isCompletelyPositive`). |
+| `Papers/arxiv_2206_09324/Witnesses.lean` | Compiling counterexamples refuting unguarded Theorem 2 `(i) ⇒ (iv)` (`not_forall_paulsenShultz_basis_ketBra_fin2`, `not_forall_paulsenShultz_basis_tfae_fin2`, etc.), non-redundancy of the amended hypothesis, and non-abelian $M_2(\mathbb{C})$ non-vacuity and singularity witnesses (`upperTriangularWitness`, `choi_correspondence_nonvacuity_fin2`). |
 
-## Formalization note 1: Pointwise Ket-Bra Basis Condition `(iv)` in Theorem 2
+## Formalization Notes
 
-### 1. Exact Source Location
-- `main.tex` (`arXiv:2206.09324v1`), lines 322–325 (preceding
-  deduction):
+### 1. Nonempty Index Dimension Convention in Theorem 1 (`main.tex:126,166,236–259`)
+
+Throughout `main.tex`, $M_n$ denotes the algebra of $n \times n$ complex matrices for a positive
+integer $n \ge 1$ (e.g., `main.tex:126,166`, and `m = 1, 2, ...` at `main.tex:147,244,246`). In
+Lean, generalizing the index type to `{n : Type*} [Fintype n] [DecidableEq n]` permits the empty
+index type (`IsEmpty n`, i.e., $n = 0$), for which the zero matrix $0 \in M_0(M_0(\mathbb{C}))$
+satisfies the Choi correspondence vacuously while its flattened matrix has rank $0 \ne 1$ (proved in
+`Papers.arxiv_2206_09324.choi_correspondence_rank_ne_one_of_isEmpty`). Accordingly:
+- `Papers.arxiv_2206_09324.choi_correspondence_tfae` and
+  `Papers.arxiv_2206_09324.choiMatrix_correspondence_tfae` include the standing `[Nonempty n]`
+  typeclass hypothesis required for clause `(vi)` (`rank = 1`).
+- `Papers.arxiv_2206_09324.choi_correspondence_unconditional_tfae` proves the remaining seven-way
+  equivalence `(i) ⇔ (ii) ⇔ (iii) ⇔ (iv) ⇔ (v) ⇔ (vii) ⇔ (viii)` unconditionally for every
+  `[Fintype n]`, and `Papers.arxiv_2206_09324.satisfiesChoiCorrespondence_iff_exists_isUnit_choiMatrix_adMap`
+  proves the unconditional characterization $S$ satisfies the Choi correspondence $\iff S = C_{\mathrm{Ad}_s}$
+  for some invertible $s$.
+
+### 2. Pointwise Ket-Bra Basis Condition `(iv)` in Theorem 2 (`main.tex:322–342`)
+
+#### Exact Source Location
+- `main.tex` (`arXiv:2206.09324v1`), lines 322–325 (preceding deduction):
   > *"Therefore, the statement (3) holds for every $m=1,2,\dots$ if and only if
-  > $M_\calb=\ad_s$ for a nonsingular $s\in M_n$ if and only if
-  > $\sum_{i,j=1}^n b_{ij}\ot b_{ij}=\sum_{i,j=1}^n |\xi_i\ran\lan\xi_j|\ot |\eta_i\ran\lan\eta_j|$
-  > for some bases $\{|\xi_i\ran\}$ and $\{|\eta_i\ran\}$ if and only if there exists a basis
-  > $\{|\zeta_i\ran\}$ such that $b_{ij}=|\zeta_i\ran\lan\zeta_j|$ for each $i,j=1,2,\dots,n$."*
-- `main.tex` (`arXiv:2206.09324v1`), lines 329–342 (**Theorem 2**,
-  condition `(iv)`):
-  > *"For a basis $\calb=\{b_{ij}\}$ of $M_n$, the following are equivalent:*
-  > *(i) $\phi: M_n\to M_m$ is completely positive if and only if $\choi^\calb_\phi\in M_n\ot M_m$
+  > $M_{\mathcal{B}}=\operatorname{Ad}_s$ for a nonsingular $s\in M_n$ if and only if
+  > $\sum_{i,j=1}^n b_{ij}\otimes b_{ij}=\sum_{i,j=1}^n |\xi_i\rangle\langle\xi_j|\otimes |\eta_i\rangle\langle\eta_j|$
+  > for some bases $\{|\xi_i\rangle\}$ and $\{|\eta_i\rangle\}$ if and only if there exists a basis
+  > $\{|\zeta_i\rangle\}$ such that $b_{ij}=|\zeta_i\rangle\langle\zeta_j|$ for each $i,j=1,2,\dots,n$."*
+- `main.tex` (`arXiv:2206.09324v1`), lines 329–342 (**Theorem 2**, condition `(iv)`):
+  > *"For a basis $\mathcal{B}=\{b_{ij}\}$ of $M_n$, the following are equivalent:*
+  > *(i) $\phi: M_n\to M_m$ is completely positive if and only if $\mathrm{C}^{\mathcal{B}}_\phi\in M_n\otimes M_m$
   > is positive,*
-  > *(ii) $M_\calb=\ad_s$ for a nonsingular matrix $s\in M_n$,*
-  > *(iii) $M_\calb=\ad_s$ for a matrix $s\in M_n$,*
-  > *(iv) there exists a basis $\{|\zeta_i\ran\}$ of $\mathbb C^n$ such that
-  > $b_{ij}=|\zeta_i\ran\lan\zeta_j|$ for $i,j=1,2,\dots,n$."*
+  > *(ii) $M_{\mathcal{B}}=\operatorname{Ad}_s$ for a nonsingular matrix $s\in M_n$,*
+  > *(iii) $M_{\mathcal{B}}=\operatorname{Ad}_s$ for a matrix $s\in M_n$,*
+  > *(iv) there exists a basis $\{|\zeta_i\rangle\}$ of $\mathbb{C}^n$ such that
+  > $b_{ij}=|\zeta_i\rangle\langle\zeta_j|$ for $i,j=1,2,\dots,n$."*
 
-### 2. Mathematical Explanation of the Counterexample
+#### Mathematical Explanation of the Counterexample
 For an ordered basis $\mathcal{B} = \{b_{ij}\}$ of $M_n(\mathbb{C})$, the Paulsen–Shultz operator
 $M_{\mathcal{B}} : M_n(\mathbb{C}) \to M_n(\mathbb{C})$ has representing matrix
 $[M_{\mathcal{B}}] = [C_{\mathcal{B}}][C_{\mathcal{B}}]^{\mathsf{T}}$ in the standard matrix-unit
@@ -133,7 +176,7 @@ pointwise rank-one ket-bra structure $b'_{ij} = |\zeta_i\rangle\langle\zeta_j|$:
    `(i)–(iii)` hold, while $\det(b_{00}) = \frac{12}{25} \ne 0$ so $b_{00}$ has rank $2$ rather
    than rank $1$.
 
-### 3. Compiling Lean Disproofs (`Papers/arxiv-2206.09324/Witnesses.lean`)
+#### Compiling Lean Disproofs (`Papers/arxiv_2206_09324/Witnesses.lean`)
 All original hypotheses (`B : Module.Basis (n × n) ℂ (CStarMatrix n n ℂ)` together with `(i)`,
 `(ii)`, and `(iii)`) are satisfied in each disproof (verified under standard Lean axioms only):
 - `Papers.arxiv_2206_09324.exists_basis_fin1_paulsenShultzM_eq_adMap_not_ketBra`: negated unit
@@ -142,10 +185,12 @@ All original hypotheses (`B : Module.Basis (n × n) ℂ (CStarMatrix n n ℂ)` t
   matrix-unit basis on non-abelian `Fin 2`.
 - `Papers.arxiv_2206_09324.not_forall_paulsenShultz_basis_ketBra_fin2`: direct negation of
   `(i) → (iv)` on `Fin 2`.
+- `Papers.arxiv_2206_09324.not_forall_paulsenShultz_basis_tfae_fin2`: direct negation of the
+  full four-way `List.TFAE` claimed in Theorem 2 on `Fin 2`.
 - `Papers.arxiv_2206_09324.exists_basis_fin2_paulsenShultzM_eq_adMap_isUnit_entry`: $(3/5, 4/5)$
   orthogonal rotation on `Fin 2` with invertible rank-$2$ entry `B (0, 0)`.
 
-### 4. Sharp Amended Theorems (`Papers/arxiv-2206.09324/MainTheorems.lean` & `Witnesses.lean`)
+#### Sharp Amended Theorems (`Papers/arxiv_2206_09324/MainTheorems.lean` & `Witnesses.lean`)
 - **Unconditional four-way equivalence retaining line 323's bipartite tensor-sum condition**:
   `Papers.arxiv_2206_09324.paulsenShultz_basis_tfae` (and `paulsenShultz_family_tfae`) proves
   unconditionally for every `B : Module.Basis (n × n) ℂ (CStarMatrix n n ℂ)` that `(i)`, `(ii)`,

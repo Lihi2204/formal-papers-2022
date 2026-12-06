@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph McDonald, Katalin Bimbó,
-   "Topological duality for orthomodular lattices", arXiv:2208.07430,
+   "Topological duality for orthomodular lattices", arXiv:2208.07430v2,
    https://arxiv.org/abs/2208.07430. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Analysis.InnerProductSpace.l2Space
 # Orthomodular Lattices and Orthomodular Frames
 
 This module formalizes Section 2 of Joseph McDonald and Katalin Bimbó, *"Topological duality for
-orthomodular lattices"* (`arXiv:2208.07430`), under standard Lean axioms.
+orthomodular lattices"* (`arXiv:2208.07430v2`), under standard Lean axioms.
 
 Subsection 2.1 develops the equational and reduced-signature presentations of ortholattices,
 Boolean algebras, and orthomodular lattices, proves their equivalence with `Ortholattice`,
@@ -35,37 +35,38 @@ $U^\perp$ and $\perp$-stable subsets ($U = U^{\perp\perp}$).
 
 ## Main declarations
 
-- `Papers.«arxiv-2208.07430».EquationalOrtholattice`,
-  `Papers.«arxiv-2208.07430».EquationalOrtholattice.toOrtholattice`,
-  `Papers.«arxiv-2208.07430».EquationalOrtholattice.ofOrtholattice`: the 14-equation presentation
+- `Papers.arxiv_2208_07430.EquationalOrtholattice`,
+  `Papers.arxiv_2208_07430.EquationalOrtholattice.toOrtholattice`,
+  `Papers.arxiv_2208_07430.EquationalOrtholattice.ofOrtholattice`: the 14-equation presentation
   of ortholattices and its bidirectional equivalence with `Ortholattice`.
-- `Papers.«arxiv-2208.07430».EquationalBooleanAlgebra`,
-  `Papers.«arxiv-2208.07430».toBooleanAlgebraOfDistrib`,
-  `Papers.«arxiv-2208.07430».exists_distribLattice_iff_exists_booleanAlgebra`: equational Boolean
+- `Papers.arxiv_2208_07430.EquationalBooleanAlgebra`,
+  `Papers.arxiv_2208_07430.toBooleanAlgebraOfDistrib`,
+  `Papers.arxiv_2208_07430.exists_distribLattice_iff_exists_booleanAlgebra`: equational Boolean
   algebras and the characterization of Boolean algebras as distributive ortholattices.
-- `Papers.«arxiv-2208.07430».ReducedOrtholattice`,
-  `Papers.«arxiv-2208.07430».ReducedOrthomodularLattice`: reduced-signature ortholattices and
+- `Papers.arxiv_2208_07430.ReducedOrtholattice`,
+  `Papers.arxiv_2208_07430.ReducedOrthomodularLattice`: reduced-signature ortholattices and
   orthomodular lattices and their bidirectional equivalences with `Ortholattice` and
   `ComplOrthomodularLattice`.
-- `Papers.«arxiv-2208.07430».closedSubmodule_compl_coe_eq`,
-  `Papers.«arxiv-2208.07430».closedSubmodule_bot_coe_eq`,
-  `Papers.«arxiv-2208.07430».separableSpace_lp_nat_complex`,
-  `Papers.«arxiv-2208.07430».not_finiteDimensional_lp_nat_complex`,
-  `Papers.«arxiv-2208.07430».nonempty_complOrthomodularLattice_closedSubmodule_lp_nat_complex`,
-  `Papers.«arxiv-2208.07430».not_distrib_closedSubmodule_lp_nat_complex`: closed linear subspaces
+- `Papers.arxiv_2208_07430.closedSubmodule_compl_coe_eq`,
+  `Papers.arxiv_2208_07430.closedSubmodule_bot_coe_eq`,
+  `Papers.arxiv_2208_07430.closedSubmodule_coe_ne_empty`,
+  `Papers.arxiv_2208_07430.separableSpace_lp_nat_complex`,
+  `Papers.arxiv_2208_07430.not_finiteDimensional_lp_nat_complex`,
+  `Papers.arxiv_2208_07430.nonempty_complOrthomodularLattice_closedSubmodule_lp_nat_complex`,
+  `Papers.arxiv_2208_07430.not_distrib_closedSubmodule_lp_nat_complex`: closed linear subspaces
   of complex Hilbert spaces and the concrete infinite-dimensional separable witness
   $\ell^2(\mathbb{N}, \mathbb{C})$.
-- `Papers.«arxiv-2208.07430».orthomodular_iff_eq_of_le_of_compl_inf_eq_bot`,
-  `Papers.«arxiv-2208.07430».complOrthomodularLatticeOfEqOfLeOfComplInfEqBot`: equivalence between
+- `Papers.arxiv_2208_07430.orthomodular_iff_eq_of_le_of_compl_inf_eq_bot`,
+  `Papers.arxiv_2208_07430.complOrthomodularLatticeOfEqOfLeOfComplInfEqBot`: equivalence between
   the orthomodular law and the implication $a \leq b \wedge -a \cdot b = 0 \Rightarrow a = b$.
-- `Papers.«arxiv-2208.07430».LatticeO2x2`, `Papers.«arxiv-2208.07430».LatticeO6`,
-  `Papers.«arxiv-2208.07430».LatticeO6.ortholatticeEquivBenzeneO6`,
-  `Papers.«arxiv-2208.07430».LatticeOML6`: the finite ortholattices $\mathrm{O}_{2 \times 2}$,
+- `Papers.arxiv_2208_07430.LatticeO2x2`, `Papers.arxiv_2208_07430.LatticeO6`,
+  `Papers.arxiv_2208_07430.LatticeO6.ortholatticeEquivBenzeneO6`,
+  `Papers.arxiv_2208_07430.LatticeOML6`: the finite ortholattices $\mathrm{O}_{2 \times 2}$,
   $\mathrm{O}_6$, and $\mathrm{OML}_6$.
-- `Papers.«arxiv-2208.07430».OrthomodularFrame`,
-  `Papers.«arxiv-2208.07430».OrthomodularFrame.omegaCompl`,
-  `Papers.«arxiv-2208.07430».orthoCompl`, `Papers.«arxiv-2208.07430».IsOrthoStable`,
-  `Papers.«arxiv-2208.07430».OrthoStableSet`: orthomodular frames, principal orthogonal generators,
+- `Papers.arxiv_2208_07430.OrthomodularFrame`,
+  `Papers.arxiv_2208_07430.OrthomodularFrame.omegaCompl`,
+  `Papers.arxiv_2208_07430.orthoCompl`, `Papers.arxiv_2208_07430.IsOrthoStable`,
+  `Papers.arxiv_2208_07430.OrthoStableSet`: orthomodular frames, principal orthogonal generators,
   orthogonal complements $U^\perp$, and $\perp$-stable subsets.
 
 ## Source correspondence
@@ -88,27 +89,27 @@ $U^\perp$ and $\perp$-stable subsets ($U = U^{\perp\perp}$).
   `ReducedOrthomodularLattice.toComplOrthomodularLattice`,
   `ReducedOrthomodularLattice.ofComplOrthomodularLattice`.
 - Example 2.7: `closedSubmodule_compl_coe_eq`, `closedSubmodule_order_and_inf`,
-  `closedSubmodule_bot_coe_eq`, `separableSpace_lp_nat_complex`,
+  `closedSubmodule_bot_coe_eq`, `closedSubmodule_coe_ne_empty`, `separableSpace_lp_nat_complex`,
   `not_finiteDimensional_lp_nat_complex`,
   `nonempty_complOrthomodularLattice_closedSubmodule_lp_nat_complex`,
   `not_distrib_closedSubmodule_lp_nat_complex`.
-- Proposition 2.8 (`\label{oml}`): `orthomodular_iff_eq_of_le_of_compl_inf_eq_bot`,
+- Proposition 2.8: `orthomodular_iff_eq_of_le_of_compl_inf_eq_bot`,
   `complOrthomodularLatticeOfEqOfLeOfComplInfEqBot`,
   `ReducedOrtholattice.toComplOrthomodularLatticeOfEqOfLeOfComplInfEqBot`,
   `ReducedOrtholattice.toReducedOrthomodularLatticeOfEqOfLeOfComplInfEqBot`.
-- Example 2.9 & Figure 1 (`\label{hasse diagrams}`): `LatticeO2x2`,
+- Example 2.9 & Figure 1: `LatticeO2x2`,
   `LatticeO2x2.card_eq_four`, `LatticeO2x2.incomparable_a_aCompl`, `LatticeO6`,
   `LatticeO6.card_eq_six`, `LatticeO6.orderIsoBenzeneO6`,
   `LatticeO6.ortholatticeEquivBenzeneO6`, `LatticeO6.not_distrib`,
   `LatticeO6.not_orthomodular`, `LatticeO6.no_complOrthomodularLattice`, `LatticeOML6`,
   `LatticeOML6.card_eq_six`, `LatticeOML6.not_distrib`, `LatticeOML6.no_distribLattice`.
-- Definition 2.10 (`\label{omf}`): `OrthomodularFrame`, `ortho_principal_set_iff_firstOrder`,
+- Definition 2.10: `OrthomodularFrame`, `ortho_principal_set_iff_firstOrder`,
   `OrthomodularFrame.omegaCompl`, `instOrthomodularFrameOrderDual`.
 - Definition 2.11: `orthoCompl`, `IsOrthoStable`, `OrthoStableSet`, and the Galois/orthocomplement
   calculus lemmas.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_07430
 
@@ -241,7 +242,7 @@ theorem sup_top_eq_top (a : A) : a ⊔ ⊤ = ⊤ := by
 
 /-- Convert an `EquationalOrtholattice` to an order-theoretic `Ortholattice` sharing the same
 operations `⊓`, `⊔`, `ᶜ`, `⊥`, and `⊤`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toOrtholattice : Ortholattice A :=
   let lat : Lattice A :=
     Lattice.mk' sup_comm_eq (fun a b c ↦ (sup_assoc_eq a b c).symm)
@@ -269,7 +270,7 @@ def toOrtholattice : Ortholattice A :=
 end DerivedEquations
 
 /-- Construct an `EquationalOrtholattice` from any `Ortholattice`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def ofOrtholattice {A : Type*} [Ortholattice A] : EquationalOrtholattice A where
   inf_assoc_eq a b c := (inf_assoc a b c).symm
   sup_assoc_eq a b c := (sup_assoc a b c).symm
@@ -339,7 +340,7 @@ namespace EquationalBooleanAlgebra
 
 /-- Convert an `EquationalBooleanAlgebra` to Mathlib's `BooleanAlgebra` sharing `⊓`, `⊔`, `ᶜ`,
 `⊥`, and `⊤`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toBooleanAlgebra {A : Type*} [EquationalBooleanAlgebra A] : BooleanAlgebra A :=
   let ol : Ortholattice A := EquationalOrtholattice.toOrtholattice
   { ol.toLattice, ol.toBoundedOrder with
@@ -355,7 +356,7 @@ def toBooleanAlgebra {A : Type*} [EquationalBooleanAlgebra A] : BooleanAlgebra A
       exact (Ortholattice.sup_compl_eq_top a).ge }
 
 /-- Construct an `EquationalBooleanAlgebra` from Mathlib's `BooleanAlgebra`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def ofBooleanAlgebra {A : Type*} [BooleanAlgebra A] : EquationalBooleanAlgebra A where
   __ := EquationalOrtholattice.ofOrtholattice
   inf_sup_distrib := inf_sup_left
@@ -381,7 +382,7 @@ end EquationalBooleanAlgebra
 
 /-- Upgrade an `Ortholattice` satisfying the distributive law `a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c)` to
 a `BooleanAlgebra` with the exact same lattice operations, bounds, and complement. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toBooleanAlgebraOfDistrib {A : Type*} [Ortholattice A]
     (hdist : ∀ a b c : A, a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c)) : BooleanAlgebra A :=
   Ortholattice.toBooleanAlgebraOfDistrib hdist
@@ -454,7 +455,7 @@ variable {A : Type*} [ReducedOrtholattice A]
 @[simp] theorem compl_compl (a : A) : aᶜᶜ = a := (eq_compl_compl a).symm
 
 /-- De Morgan join operation `a + b := -(-a · -b)` in a `ReducedOrtholattice`. -/
-def reducedSup (a b : A) : A := (aᶜ ⊓ bᶜ)ᶜ
+@[expose] def reducedSup (a b : A) : A := (aᶜ ⊓ bᶜ)ᶜ
 
 /-- Definitional unfolding of `ReducedOrtholattice.reducedSup`. -/
 lemma reducedSup_def (a b : A) : reducedSup a b = (aᶜ ⊓ bᶜ)ᶜ := rfl
@@ -462,7 +463,7 @@ lemma reducedSup_def (a b : A) : reducedSup a b = (aᶜ ⊓ bᶜ)ᶜ := rfl
 @[simp, grind =] lemma reducedSup_apply (a b : A) : reducedSup a b = (aᶜ ⊓ bᶜ)ᶜ := rfl
 
 /-- Greatest element `1 := -0` in a `ReducedOrtholattice`. -/
-def reducedTop : A := (⊥ : A)ᶜ
+@[expose] def reducedTop : A := (⊥ : A)ᶜ
 
 /-- Definitional unfolding of `ReducedOrtholattice.reducedTop`. -/
 lemma reducedTop_def : (reducedTop : A) = (⊥ : A)ᶜ := rfl
@@ -490,7 +491,7 @@ theorem reducedSup_compl_eq_reducedTop (a : A) : reducedSup a aᶜ = reducedTop 
 
 /-- Convert a `ReducedOrtholattice` to a full `Ortholattice` with join `reducedSup` and top
 `reducedTop`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toOrtholattice : Ortholattice A where
   __ := (inferInstance : SemilatticeInf A)
   __ := (inferInstance : OrderBot A)
@@ -509,7 +510,7 @@ def toOrtholattice : Ortholattice A where
 end Basic
 
 /-- Construct a `ReducedOrtholattice` from any `Ortholattice` by forgetting `⊔` and `⊤`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def ofOrtholattice {A : Type*} [Ortholattice A] : ReducedOrtholattice A where
   inf_compl_eq_bot := Ortholattice.inf_compl_eq_bot
   compl_anti := Ortholattice.compl_anti
@@ -551,14 +552,14 @@ class ReducedOrthomodularLattice (A : Type*) extends ReducedOrtholattice A where
 namespace ReducedOrthomodularLattice
 
 /-- Convert a `ReducedOrthomodularLattice` to a `ComplOrthomodularLattice`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toComplOrthomodularLattice {A : Type*} [ReducedOrthomodularLattice A] :
     ComplOrthomodularLattice A where
   __ := ReducedOrtholattice.toOrtholattice
   orthomodular {_ _} hxy := by rw [inf_comm]; exact orthomodular hxy
 
 /-- Construct a `ReducedOrthomodularLattice` from any `ComplOrthomodularLattice`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def ofComplOrthomodularLattice {A : Type*} [ComplOrthomodularLattice A] :
     ReducedOrthomodularLattice A where
   __ := ReducedOrtholattice.ofOrtholattice
@@ -615,6 +616,12 @@ theorem closedSubmodule_order_and_inf {H : Type*} [NormedAddCommGroup H] [InnerP
 zero subspace `{0}`, clarifying the informal `∅` notation for the least closed subspace. -/
 theorem closedSubmodule_bot_coe_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] :
     ((⊥ : ClosedSubmodule ℂ H) : Set H) = {0} := rfl
+
+/-- Every closed linear subspace of a complex Hilbert space contains `0`, and hence has nonempty
+underlying set (`(U : Set H) ≠ ∅`); in particular, `∅` is not a closed linear subspace. -/
+theorem closedSubmodule_coe_ne_empty {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    (U : ClosedSubmodule ℂ H) : (U : Set H) ≠ ∅ :=
+  Set.Nonempty.ne_empty ⟨0, U.zero_mem⟩
 
 /-- The complex sequence space $\ell^2(\mathbb{N}, \mathbb{C})$ is a separable topological space. -/
 theorem separableSpace_lp_nat_complex :
@@ -687,7 +694,7 @@ theorem orthomodular_iff_eq_of_le_of_compl_inf_eq_bot {A : Type*} [Ortholattice 
 
 /-- Build a `ComplOrthomodularLattice` from an `Ortholattice` satisfying the cancellation condition
 `a ≤ b → aᶜ ⊓ b = ⊥ → a = b`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def complOrthomodularLatticeOfEqOfLeOfComplInfEqBot {A : Type*} [inst : Ortholattice A]
     (hcanc : ∀ a b : A, a ≤ b → aᶜ ⊓ b = ⊥ → a = b) : ComplOrthomodularLattice A where
   __ := inst
@@ -697,7 +704,7 @@ def complOrthomodularLatticeOfEqOfLeOfComplInfEqBot {A : Type*} [inst : Ortholat
 
 /-- Build a `ComplOrthomodularLattice` directly from a `ReducedOrtholattice` satisfying
 `a ≤ b → aᶜ ⊓ b = ⊥ → a = b`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def ReducedOrtholattice.toComplOrthomodularLatticeOfEqOfLeOfComplInfEqBot {A : Type*}
     [ReducedOrtholattice A] (hcanc : ∀ a b : A, a ≤ b → aᶜ ⊓ b = ⊥ → a = b) :
     ComplOrthomodularLattice A :=
@@ -706,7 +713,7 @@ def ReducedOrtholattice.toComplOrthomodularLatticeOfEqOfLeOfComplInfEqBot {A : T
 
 /-- Build a `ReducedOrthomodularLattice` directly from a `ReducedOrtholattice` satisfying
 `a ≤ b → aᶜ ⊓ b = ⊥ → a = b`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def ReducedOrtholattice.toReducedOrthomodularLatticeOfEqOfLeOfComplInfEqBot {A : Type*}
     [ReducedOrtholattice A] (hcanc : ∀ a b : A, a ≤ b → aᶜ ⊓ b = ⊥ → a = b) :
     ReducedOrthomodularLattice A :=
@@ -736,7 +743,7 @@ instance instFintype : Fintype LatticeO2x2 where
 @[simp] theorem card_eq_four : Fintype.card LatticeO2x2 = 4 := rfl
 
 /-- Boolean decision procedure for the diamond partial order on `LatticeO2x2`. -/
-def leBool : LatticeO2x2 → LatticeO2x2 → Bool
+@[expose] def leBool : LatticeO2x2 → LatticeO2x2 → Bool
   | .bot, _ | _, .top | .a, .a | .aCompl, .aCompl => true
   | _, _ => false
 
@@ -801,7 +808,7 @@ instance instFintype : Fintype LatticeO6 where
 @[simp] theorem card_eq_six : Fintype.card LatticeO6 = 6 := rfl
 
 /-- Boolean decision procedure for the partial order on `LatticeO6`. -/
-def leBool : LatticeO6 → LatticeO6 → Bool
+@[expose] def leBool : LatticeO6 → LatticeO6 → Bool
   | .zero, _ | _, .one => true
   | .b, .b | .b, .a | .a, .a => true
   | .negA, .negA | .negA, .negB | .negB, .negB => true
@@ -848,7 +855,7 @@ instance instReducedOrtholattice : ReducedOrtholattice LatticeO6 :=
   ReducedOrtholattice.ofOrtholattice
 
 /-- Order isomorphism identifying `LatticeO6` with `BenzeneO6` while preserving orthocomplements. -/
-def orderIsoBenzeneO6 : LatticeO6 ≃o BenzeneO6 where
+@[expose] def orderIsoBenzeneO6 : LatticeO6 ≃o BenzeneO6 where
   toFun
     | .zero => .bot | .b => .a | .a => .bCompl
     | .negA => .b | .negB => .aCompl | .one => .top
@@ -861,6 +868,12 @@ def orderIsoBenzeneO6 : LatticeO6 ≃o BenzeneO6 where
     change BenzeneO6.leBool _ _ = true ↔ leBool x y = true
     cases x <;> cases y <;> decide
 
+/-- Pointwise evaluation of `orderIsoBenzeneO6`. -/
+lemma orderIsoBenzeneO6_apply (x : LatticeO6) :
+    orderIsoBenzeneO6 x = match x with
+      | .zero => .bot | .b => .a | .a => .bCompl
+      | .negA => .b | .negB => .aCompl | .one => .top := rfl
+
 /-- `orderIsoBenzeneO6` intertwines orthocomplementation on `LatticeO6` and `BenzeneO6`. -/
 @[simp]
 theorem orderIsoBenzeneO6_compl (x : LatticeO6) :
@@ -868,13 +881,13 @@ theorem orderIsoBenzeneO6_compl (x : LatticeO6) :
   cases x <;> rfl
 
 /-- Ortholattice isomorphism identifying `LatticeO6` with `BenzeneO6`. -/
-def ortholatticeEquivBenzeneO6 : OrtholatticeEquiv LatticeO6 BenzeneO6 :=
+@[expose] def ortholatticeEquivBenzeneO6 : OrtholatticeEquiv LatticeO6 BenzeneO6 :=
   ⟨orderIsoBenzeneO6, orderIsoBenzeneO6_compl⟩
 
 /-- The underlying map of `ortholatticeEquivBenzeneO6` agrees with `orderIsoBenzeneO6`. -/
 @[simp]
 lemma coe_ortholatticeEquivBenzeneO6 (x : LatticeO6) :
-    ortholatticeEquivBenzeneO6 x = orderIsoBenzeneO6 x := rfl
+    ortholatticeEquivBenzeneO6 x = orderIsoBenzeneO6 x := by rfl
 
 /-- `LatticeO6` is not distributive (`a ⊓ (b ⊔ negA) = a ≠ b = (a ⊓ b) ⊔ (a ⊓ negA)`). -/
 theorem not_distrib : ∃ x y z : LatticeO6, x ⊓ (y ⊔ z) ≠ (x ⊓ y) ⊔ (x ⊓ z) :=
@@ -920,7 +933,7 @@ instance instFintype : Fintype LatticeOML6 where
 @[simp] theorem card_eq_six : Fintype.card LatticeOML6 = 6 := rfl
 
 /-- Boolean decision procedure for the partial order on `LatticeOML6`. -/
-def leBool : LatticeOML6 → LatticeOML6 → Bool
+@[expose] def leBool : LatticeOML6 → LatticeOML6 → Bool
   | .bot, _ | _, .top => true
   | x, y => decide (x = y)
 
@@ -985,32 +998,32 @@ a bounded-above meet-semilattice equipped with a symmetric upward-persistent ort
 `ortho` and a meet-closed distinguished subset `omegaSet` containing `⊤` satisfying principal
 orthogonal generation and the relational orthomodularity axiom. -/
 class OrthomodularFrame (X : Type*) extends SemilatticeInf X, OrderTop X where
-  /-- The orthogonality relation `⊥` on information states of `X`. -/
-  ortho : X → X → Prop
+  /-- The orthogonality relation `⊥` on information states of `X`, stored as `Set (X × X)`. -/
+  orthoSet : Set (X × X)
   /-- The distinguished subset `Ω ⊆ X` of principal-like information states. -/
   omegaSet : Set X
   /-- The inconsistent top state `ω = ⊤` belongs to `Ω`. -/
   top_mem_omegaSet : (⊤ : X) ∈ omegaSet
-  /-- For each `x ∈ Ω`, `{y | ortho x y}` is generated as the principal upset of some `z ∈ Ω`
-  whose orthogonal set lies in the principal upset of `x`. -/
+  /-- For each `x ∈ Ω`, `{y | (x, y) ∈ orthoSet}` is generated as the principal upset of some
+  `z ∈ Ω` whose orthogonal set lies in the principal upset of `x`. -/
   exists_ortho_principal :
     ∀ ⦃x : X⦄, x ∈ omegaSet →
-      ∃ z ∈ omegaSet, (∀ y : X, ortho x y ↔ z ≤ y) ∧ (∀ u : X, ortho z u → x ≤ u)
+      ∃ z ∈ omegaSet, (∀ y : X, (x, y) ∈ orthoSet ↔ z ≤ y) ∧ (∀ u : X, (z, u) ∈ orthoSet → x ≤ u)
   /-- Relational orthomodularity axiom: if `x, y ∈ Ω`, `y ≤ x`, and every `z ≥ y` orthogonal to `x`
   equals `⊤`, then `x = y`. -/
   eq_of_le_of_forall_ortho_eq_top :
     ∀ ⦃x y : X⦄, x ∈ omegaSet → y ∈ omegaSet → y ≤ x →
-      (∀ z : X, y ≤ z → ortho z x → z = ⊤) → x = y
+      (∀ z : X, y ≤ z → (z, x) ∈ orthoSet → z = ⊤) → x = y
   /-- `⊤` is the unique information state orthogonal to itself. -/
-  eq_top_of_ortho_self : ∀ ⦃x : X⦄, ortho x x → x = ⊤
+  eq_top_of_ortho_self : ∀ ⦃x : X⦄, (x, x) ∈ orthoSet → x = ⊤
   /-- `Ω` is closed under binary meets `x ⊓ y`. -/
   inf_mem_omegaSet : ∀ ⦃x y : X⦄, x ∈ omegaSet → y ∈ omegaSet → x ⊓ y ∈ omegaSet
   /-- Every information state is orthogonal to `⊤`. -/
-  ortho_top : ∀ x : X, ortho x ⊤
+  ortho_top : ∀ x : X, (x, ⊤) ∈ orthoSet
   /-- Orthogonality is symmetric. -/
-  ortho_symm : ∀ ⦃x y : X⦄, ortho x y → ortho y x
+  ortho_symm : ∀ ⦃x y : X⦄, (x, y) ∈ orthoSet → (y, x) ∈ orthoSet
   /-- Orthogonality persists upward along `≤` in the first argument. -/
-  ortho_mono_left : ∀ ⦃x y z : X⦄, ortho x y → x ≤ z → ortho z y
+  ortho_mono_left : ∀ ⦃x y z : X⦄, (x, y) ∈ orthoSet → x ≤ z → (z, y) ∈ orthoSet
 
 /-- Equivalence between the set-theoretic principal-upset formulation and the first-order
 formulation of principal orthogonal generation on `Ω`. -/
@@ -1025,6 +1038,13 @@ theorem ortho_principal_set_iff_firstOrder {X : Type*} [Preorder X]
 attribute [scoped simp] OrthomodularFrame.top_mem_omegaSet OrthomodularFrame.ortho_top
 
 namespace OrthomodularFrame
+
+/-- The orthogonality relation `x ⊥ y` on information states of an `OrthomodularFrame`. -/
+abbrev ortho {X : Type*} [OrthomodularFrame X] (x y : X) : Prop := (x, y) ∈ orthoSet
+
+/-- Membership in `orthoSet` coincides with `OrthomodularFrame.ortho`. -/
+@[simp] lemma mem_orthoSet_iff {X : Type*} [OrthomodularFrame X] {x y : X} :
+    (x, y) ∈ orthoSet ↔ ortho x y := Iff.rfl
 
 variable {X : Type*} [OrthomodularFrame X]
 
@@ -1139,7 +1159,7 @@ end OrthomodularFrame
 by reverse lattice order, with `ortho x y ↔ ofDual x ≤ (ofDual y)ᶜ` and `Ω = Set.univ`). -/
 instance instOrthomodularFrameOrderDual {A : Type*} [ComplOrthomodularLattice A] :
     OrthomodularFrame Aᵒᵈ where
-  ortho x y := OrderDual.ofDual x ≤ (OrderDual.ofDual y)ᶜ
+  orthoSet := {p : Aᵒᵈ × Aᵒᵈ | OrderDual.ofDual p.1 ≤ (OrderDual.ofDual p.2)ᶜ}
   omegaSet := Set.univ
   top_mem_omegaSet := Set.mem_univ _
   exists_ortho_principal {x} _ :=
@@ -1174,7 +1194,7 @@ variable {X : Type*} [OrthomodularFrame X]
 
 /-- The orthogonal complement $U^\perp = \{x \in X : \forall y \in U, x \perp y\}$ of a subset
 $U \subseteq X$ in an orthomodular frame. -/
-def orthoCompl (U : Set X) : Set X := {x : X | ∀ y ∈ U, OrthomodularFrame.ortho x y}
+@[expose] def orthoCompl (U : Set X) : Set X := {x : X | ∀ y ∈ U, OrthomodularFrame.ortho x y}
 
 /-- Definitional unfolding of `orthoCompl`. -/
 lemma orthoCompl_def (U : Set X) :
@@ -1184,7 +1204,7 @@ lemma orthoCompl_def (U : Set X) :
     x ∈ orthoCompl U ↔ ∀ y ∈ U, OrthomodularFrame.ortho x y := Iff.rfl
 
 /-- A subset $U \subseteq X$ of an orthomodular frame is $\perp$-stable if $U = U^{\perp\perp}$. -/
-def IsOrthoStable (U : Set X) : Prop := U = orthoCompl (orthoCompl U)
+@[expose] def IsOrthoStable (U : Set X) : Prop := U = orthoCompl (orthoCompl U)
 
 /-- Definitional unfolding of `IsOrthoStable`. -/
 lemma isOrthoStable_def (U : Set X) : IsOrthoStable U = (U = orthoCompl (orthoCompl U)) := rfl

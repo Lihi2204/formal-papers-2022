@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 # Exact Table 4 Parameters and Bounded-Horizon Optimality for Graph-Search Coding
 
 This module verifies all parameter entries `(s', m')` reported in Table 4 (Section IV,
-, lines 288–302) of Wang, Lu, Lan, Ge, and Zhang (`arXiv:2201.12238v1`) for
+lines 288–302) of Wang, Lu, Lan, Ge, and Zhang (`arXiv:2201.12238v1`) for
 `4 ≤ ℓ ≤ 14` (`Even ℓ`) and `δ ∈ {1, 2}` under standard Lean axioms, together with bounded-horizon
 rate optimality theorems (`ℓ - 1 ≤ m ≤ 15` for the ten entries attaining their maximum on
 `m ≤ 15`, and `ℓ - 1 ≤ m ≤ 14` together with the `m = 15` rate improvement `13 / 15 > 12 / 14`

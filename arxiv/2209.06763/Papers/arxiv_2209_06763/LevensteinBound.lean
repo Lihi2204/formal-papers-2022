@@ -18,22 +18,22 @@ import PaperLib.Analysis.OrthogonalPolynomials.GegenbauerPositivity
 # Levenstein Bound
 
 Formalization of the Levenstein bound (Theorem 3.6(iii) of K. Mahesh Krishna, *"p-adic Welch
-Bounds and p-adic Zauner Conjecture"*, `arXiv:2209.06763`) over `ℝ` or `ℂ`: whenever
+Bounds and p-adic Zauner Conjecture"*, `arXiv:2209.06763v1`) over `ℝ` or `ℂ`: whenever
 `n > gerzonBound d 𝕜`, any `n` unit vectors `τ₁, …, τₙ ∈ 𝕜^d` satisfy
 `max_{j ≠ k} ‖⟪τ_j, τ_k⟫‖ ≥ √((n(m + 1) - d(md + 1)) / ((n - d)(md + 1)))`, where
 `m = dim_ℝ(𝕜) / 2`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.06763».levenstein_bound`: Levenstein bound for `n > gerzonBound d 𝕜`.
+- `Papers.arxiv_2209_06763.levenstein_bound`: Levenstein bound for `n > gerzonBound d 𝕜`.
 
 ## Source correspondence
 
 - `P-ADIC_WELCH.tex`:
-  - Theorem 3.6(iii) (`\label{LEVENSTEINBOUND}`): `Papers.«arxiv-2209.06763».levenstein_bound`.
+  - Theorem 3.6(iii) (`P-ADIC_WELCH.tex:316-319`): `Papers.arxiv_2209_06763.levenstein_bound`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_06763
 

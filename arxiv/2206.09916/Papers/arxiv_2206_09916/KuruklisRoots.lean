@@ -55,16 +55,17 @@ branch results live in `Papers.arxiv_2206_09916.KuruklisDisk`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2206.09916v1`, Appendix):
-  - `\label{thm::dis_time}` (Kuruklis 1994 characteristic polynomial and angle definitions):
+- `main.tex` (`arXiv:2206.09916v1`, Appendix, lines 669–700):
+  - Lemma VII.1 (`main.tex:669-679`, Kuruklis 1994 characteristic polynomial and angle definitions):
     `Papers.arxiv_2206_09916.kuruklisPoly`, `Papers.arxiv_2206_09916.kuruklisCrit`,
     `Papers.arxiv_2206_09916.kuruklisAngle`, `Papers.arxiv_2206_09916.kuruklisLowerBound`,
     `Papers.arxiv_2206_09916.kuruklisUpperBound`.
-  - `\label{table.1}`: `Papers.arxiv_2206_09916.kuruklisCrit_one`–`kuruklisCrit_five`.
+  - Table I (`main.tex:683-700`): `Papers.arxiv_2206_09916.kuruklisCrit_one`–`kuruklisCrit_five`.
 
 ## Formalization Notes
 
-None.
+Lemma VII.1 (`main.tex:670`) prints $d \in \mathbb{Z}_{>1}$ before Table I's $d = 1$ entry; the
+formalization covers $d \ge 1$ (`1 ≤ d`).
 -/
 
 public section

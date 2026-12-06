@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph McDonald, Katalin Bimbó,
-   "Topological duality for orthomodular lattices", arXiv:2208.07430,
+   "Topological duality for orthomodular lattices", arXiv:2208.07430v2,
    https://arxiv.org/abs/2208.07430. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -9,11 +9,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Order.Heyting.Subdirect
+public import Mathlib.Order.PFilter
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.Connected.TotallyDisconnected
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import Mathlib.Topology.Separation.Hausdorff
+public import PaperLib.Order.Heyting.Subdirect
 public import Papers.arxiv_2208_07430.Frames
 import Mathlib.Topology.Bases
 
@@ -21,7 +22,7 @@ import Mathlib.Topology.Bases
 # Topological Representation of Orthomodular Lattices
 
 This module formalizes Section 3 of Joseph McDonald and Katalin Bimbó, *"Topological duality for
-orthomodular lattices"* (`arXiv:2208.07430`), under standard Lean axioms.
+orthomodular lattices"* (`arXiv:2208.07430v2`), under standard Lean axioms.
 
 Starting from Hartonas's orthomodular frames and the Galois orthocomplement operator $U^\perp$, we
 define orthomodular spaces $\mathcal{X} = \langle X; \preceq, \perp, \Omega, \mathcal{T}_X \rangle$,
@@ -35,38 +36,38 @@ relational homeomorphism $\mathcal{X} \cong \mathscr{S}_0(\mathscr{A}_0(\mathcal
 
 ## Main declarations
 
-- `Papers.«arxiv-2208.07430».closedSets`, `Papers.«arxiv-2208.07430».openSets`,
-  `Papers.«arxiv-2208.07430».orthoStableSets`, `Papers.«arxiv-2208.07430».clopenSets`,
-  `Papers.«arxiv-2208.07430».clopenOrthoStableSets`,
-  `Papers.«arxiv-2208.07430».IsClopenOrthoStable`: set families $\mathcal{C}(\mathcal{X})$,
+- `Papers.arxiv_2208_07430.closedSets`, `Papers.arxiv_2208_07430.openSets`,
+  `Papers.arxiv_2208_07430.orthoStableSets`, `Papers.arxiv_2208_07430.clopenSets`,
+  `Papers.arxiv_2208_07430.clopenOrthoStableSets`,
+  `Papers.arxiv_2208_07430.IsClopenOrthoStable`: set families $\mathcal{C}(\mathcal{X})$,
   $\mathcal{O}(\mathcal{X})$, $(\mathcal{X})^\dagger$, $\mathcal{CO}(\mathcal{X})$, and
   $\mathcal{CO}(\mathcal{X})^\dagger$.
-- `Papers.«arxiv-2208.07430».OrthomodularSpace`: class of orthomodular spaces.
-- `Papers.«arxiv-2208.07430».alexander_subbase_iff`: Alexander's Subbase Theorem.
-- `Papers.«arxiv-2208.07430».FilterSpectrum`, `Papers.«arxiv-2208.07430».principalFilters`,
-  `Papers.«arxiv-2208.07430».filterOrtho`, `Papers.«arxiv-2208.07430».repSet`,
-  `Papers.«arxiv-2208.07430».spectrumSubbasis`,
-  `Papers.«arxiv-2208.07430».instOrthomodularSpaceFilterSpectrum`: dual filter spectrum
+- `Papers.arxiv_2208_07430.OrthomodularSpace`: class of orthomodular spaces.
+- `Papers.arxiv_2208_07430.alexander_subbase_iff`: Alexander's Subbase Theorem.
+- `Papers.arxiv_2208_07430.FilterSpectrum`, `Papers.arxiv_2208_07430.principalFilters`,
+  `Papers.arxiv_2208_07430.filterOrtho`, `Papers.arxiv_2208_07430.repSet`,
+  `Papers.arxiv_2208_07430.spectrumSubbasis`,
+  `Papers.arxiv_2208_07430.instOrthomodularSpaceFilterSpectrum`: dual filter spectrum
   $\mathscr{S}_0(\mathfrak{A})$ of an orthomodular lattice and its `OrthomodularSpace` structure.
-- `Papers.«arxiv-2208.07430».IsClopenTotallyDisconnected`,
-  `Papers.«arxiv-2208.07430».IsClopenStoneSpace`, `Papers.«arxiv-2208.07430».properFilters`,
-  `Papers.«arxiv-2208.07430».filterSpectrum_stone_and_ortho_proper`: Stone space structure and
+- `Papers.arxiv_2208_07430.IsClopenTotallyDisconnected`,
+  `Papers.arxiv_2208_07430.IsClopenStoneSpace`, `Papers.arxiv_2208_07430.properFilters`,
+  `Papers.arxiv_2208_07430.filterSpectrum_stone_and_ortho_proper`: Stone space structure and
   orthogonality on proper filters $\mathfrak{F}(\mathfrak{A}) \setminus \{\omega\}$.
-- `Papers.«arxiv-2208.07430».ClopenOrthoStable`,
-  `Papers.«arxiv-2208.07430».instComplOrthomodularLatticeClopenOrthoStable`: dual orthomodular
+- `Papers.arxiv_2208_07430.ClopenOrthoStable`,
+  `Papers.arxiv_2208_07430.instComplOrthomodularLatticeClopenOrthoStable`: dual orthomodular
   lattice $\mathscr{A}_0(\mathcal{X}) = \langle \mathcal{CO}(\mathcal{X})^\dagger; \cap, {}^\perp,
   \{\omega\} \rangle$ of an orthomodular space.
-- `Papers.«arxiv-2208.07430».repClopen`, `Papers.«arxiv-2208.07430».repOrderIso`,
-  `Papers.«arxiv-2208.07430».IsOrthomodularIso`,
-  `Papers.«arxiv-2208.07430».exists_orthomodular_rep_iso`: topological representation isomorphism
+- `Papers.arxiv_2208_07430.repClopen`, `Papers.arxiv_2208_07430.repOrderIso`,
+  `Papers.arxiv_2208_07430.IsOrthomodularIso`,
+  `Papers.arxiv_2208_07430.exists_orthomodular_rep_iso`: topological representation isomorphism
   $h \colon \mathfrak{A} \xrightarrow{\sim} \mathscr{A}_0(\mathscr{S}_0(\mathfrak{A}))$.
-- `Papers.«arxiv-2208.07430».homeomorphOfContinuousBijective`,
-  `Papers.«arxiv-2208.07430».isHomeomorph_of_continuous_bijective`,
-  `Papers.«arxiv-2208.07430».RelHomeomorph`, `Papers.«arxiv-2208.07430».OMSRelHomeomorph`,
-  `Papers.«arxiv-2208.07430».realizationMap`, `Papers.«arxiv-2208.07430».realizationHomeomorph`,
-  `Papers.«arxiv-2208.07430».orthomodularSpace_topology_eq_generateFrom_clopenOrthoStable`,
-  `Papers.«arxiv-2208.07430».realizationRelHomeomorph`,
-  `Papers.«arxiv-2208.07430».exists_realization_relHomeomorph`: algebraic realization relational
+- `Papers.arxiv_2208_07430.homeomorphOfContinuousBijective`,
+  `Papers.arxiv_2208_07430.isHomeomorph_of_continuous_bijective`,
+  `Papers.arxiv_2208_07430.RelHomeomorph`, `Papers.arxiv_2208_07430.OMSRelHomeomorph`,
+  `Papers.arxiv_2208_07430.realizationMap`, `Papers.arxiv_2208_07430.realizationHomeomorph`,
+  `Papers.arxiv_2208_07430.orthomodularSpace_topology_eq_generateFrom_clopenOrthoStable`,
+  `Papers.arxiv_2208_07430.realizationRelHomeomorph`,
+  `Papers.arxiv_2208_07430.exists_realization_relHomeomorph`: algebraic realization relational
   homeomorphism $f \colon \mathcal{X} \xrightarrow{\sim} \mathscr{S}_0(\mathscr{A}_0(\mathcal{X}))$
   and subbasis generation of $\mathcal{T}_X$ by clopen $\perp$-stable sets and their complements.
 
@@ -74,14 +75,14 @@ relational homeomorphism $\mathcal{X} \cong \mathscr{S}_0(\mathscr{A}_0(\mathcal
 
 - Notation 3.1: `closedSets`, `openSets`, `orthoStableSets`, `clopenSets`, `clopenOrthoStableSets`,
   `IsClopenOrthoStable`.
-- Definition 3.2 (`\label{oms}`): `OrthomodularSpace`, `instCompactSpaceOfOrthomodularSpace`,
+- Definition 3.2: `OrthomodularSpace`, `instCompactSpaceOfOrthomodularSpace`,
   `isClopenOrthoStable_univ`, `isClopenOrthoStable_singleton_top`.
 - Remark on filters in finite lattices: `FilterSpectrum.exists_principal_of_finite`,
   `principalFilters_eq_univ_of_finite`.
 - Theorem 3.3 (Alexander's Subbase Theorem): `alexander_subbase_iff`.
 - Definition 3.4: `FilterSpectrum`, `FilterSpectrum.principal`, `principalFilters`, `filterOrtho`,
   `repSet`, `spectrumSubbasis`, `instTopologicalSpaceFilterSpectrum`.
-- Lemma 3.5 (`\label{lattice to space}`): `instOrthomodularFrameFilterSpectrum`,
+- Lemma 3.5: `instOrthomodularFrameFilterSpectrum`,
   `instCompactSpaceFilterSpectrum`, `isClopenOrthoStable_repSet`,
   `isClopenOrthoStable_iff_mem_range_repSet`, `clopenOrthoStableSets_filterSpectrum_eq_range`,
   `instOrthomodularSpaceFilterSpectrum`, `nonempty_orthomodularSpace_filterSpectrum`.
@@ -91,23 +92,23 @@ relational homeomorphism $\mathcal{X} \cong \mathscr{S}_0(\mathscr{A}_0(\mathcal
   `instTotallySeparatedSpaceOfOrthomodularSpace`, `instT2SpaceOfOrthomodularSpace`,
   `properFilters`, `filterSpectrum_isClopenStoneSpace`, `filterOrtho_irrefl_on_properFilters`,
   `filterOrtho_symm_on_properFilters`, `filterSpectrum_stone_and_ortho_proper`.
-- Lemma 3.8 (`\label{space to lattice}`): `ClopenOrthoStable`,
+- Lemma 3.8: `ClopenOrthoStable`,
   `ClopenOrthoStable.existsUnique_mem_omegaSet_coe_eq_Ici`,
   `ClopenOrthoStable.instOrtholattice`, `ClopenOrthoStable.eq_of_le_of_compl_inf_eq_bot`,
   `instComplOrthomodularLatticeClopenOrthoStable`,
   `instReducedOrthomodularLatticeClopenOrthoStable`.
-- Theorem 3.9 (`\label{representation}`): `repClopen`, `repOrderIso`, `IsOrthomodularIso`,
+- Theorem 3.9: `repClopen`, `repOrderIso`, `IsOrthomodularIso`,
   `isOrthomodularIso_repClopen`, `exists_orthomodular_rep_iso`.
 - Lemma 3.10 & relational homeomorphisms: `homeomorphOfContinuousBijective`,
   `isHomeomorph_of_continuous_bijective`, `IsRelHomeomorph`, `RelHomeomorph`, `OMSRelHomeomorph`.
-- Theorem 3.11 (`\label{realization}`) & Section 3 subbasis remark: `realizationMap`,
+- Theorem 3.11 & Section 3 subbasis remark: `realizationMap`,
   `realizationMap_injective`, `realizationMap_surjective`, `continuous_realizationMap`,
   `realizationHomeomorph`, `orthomodularSpace_topology_eq_generateFrom_clopenOrthoStable`,
   `realizationMap_ortho_iff`, `realizationMap_le_iff`, `realizationRelHomeomorph`,
   `isRelHomeomorph_realizationMap`, `exists_realization_relHomeomorph`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_07430
 
@@ -115,7 +116,7 @@ namespace Papers.arxiv_2208_07430
 
 /-- The family $\mathcal{C}(\mathcal{X}) = \{U \in \wp(X) : U \text{ is closed in } \mathcal{X}\}$
 of closed subsets of $X$. -/
-def closedSets (X : Type*) [TopologicalSpace X] : Set (Set X) := {U : Set X | IsClosed U}
+@[expose] def closedSets (X : Type*) [TopologicalSpace X] : Set (Set X) := {U : Set X | IsClosed U}
 /-- Definitional unfolding of `closedSets`. -/
 lemma closedSets_def (X : Type*) [TopologicalSpace X] :
     closedSets X = {U : Set X | IsClosed U} := rfl
@@ -125,7 +126,7 @@ lemma closedSets_def (X : Type*) [TopologicalSpace X] :
 
 /-- The family $\mathcal{O}(\mathcal{X}) = \{U \in \wp(X) : U \text{ is open in } \mathcal{X}\}$
 of open subsets of $X$. -/
-def openSets (X : Type*) [TopologicalSpace X] : Set (Set X) := {U : Set X | IsOpen U}
+@[expose] def openSets (X : Type*) [TopologicalSpace X] : Set (Set X) := {U : Set X | IsOpen U}
 /-- Definitional unfolding of `openSets`. -/
 lemma openSets_def (X : Type*) [TopologicalSpace X] :
     openSets X = {U : Set X | IsOpen U} := rfl
@@ -135,7 +136,8 @@ lemma openSets_def (X : Type*) [TopologicalSpace X] :
 
 /-- The family $(\mathcal{X})^\dagger = \{U \in \wp(X) : U \text{ is } \perp\text{-stable}\}$ of
 $\perp$-stable subsets of an orthomodular frame $X$. -/
-def orthoStableSets (X : Type*) [OrthomodularFrame X] : Set (Set X) := {U : Set X | IsOrthoStable U}
+@[expose] def orthoStableSets (X : Type*) [OrthomodularFrame X] : Set (Set X) :=
+  {U : Set X | IsOrthoStable U}
 /-- Definitional unfolding of `orthoStableSets`. -/
 lemma orthoStableSets_def (X : Type*) [OrthomodularFrame X] :
     orthoStableSets X = {U : Set X | IsOrthoStable U} := rfl
@@ -145,7 +147,7 @@ lemma orthoStableSets_def (X : Type*) [OrthomodularFrame X] :
 
 /-- The family $\mathcal{CO}(\mathcal{X}) = \mathcal{C}(\mathcal{X}) \cap \mathcal{O}(\mathcal{X})$
 of clopen subsets of $X$. -/
-def clopenSets (X : Type*) [TopologicalSpace X] : Set (Set X) := closedSets X ∩ openSets X
+@[expose] def clopenSets (X : Type*) [TopologicalSpace X] : Set (Set X) := closedSets X ∩ openSets X
 /-- Definitional unfolding of `clopenSets`. -/
 lemma clopenSets_def (X : Type*) [TopologicalSpace X] :
     clopenSets X = closedSets X ∩ openSets X := rfl
@@ -154,7 +156,8 @@ lemma clopenSets_def (X : Type*) [TopologicalSpace X] :
     U ∈ clopenSets X ↔ IsClopen U := Iff.rfl
 
 /-- Predicate stating that a subset $U \subseteq X$ is both clopen and $\perp$-stable. -/
-def IsClopenOrthoStable {X : Type*} [OrthomodularFrame X] [TopologicalSpace X] (U : Set X) : Prop :=
+@[expose] def IsClopenOrthoStable {X : Type*} [OrthomodularFrame X] [TopologicalSpace X]
+    (U : Set X) : Prop :=
   IsClopen U ∧ IsOrthoStable U
 /-- Definitional unfolding of `IsClopenOrthoStable`. -/
 lemma isClopenOrthoStable_def {X : Type*} [OrthomodularFrame X] [TopologicalSpace X] (U : Set X) :
@@ -165,7 +168,8 @@ lemma isClopenOrthoStable_iff {X : Type*} [OrthomodularFrame X] [TopologicalSpac
 
 /-- The family $\mathcal{CO}(\mathcal{X})^\dagger = \mathcal{CO}(\mathcal{X}) \cap
 (\mathcal{X})^\dagger$ of clopen $\perp$-stable subsets of $\mathcal{X}$. -/
-def clopenOrthoStableSets (X : Type*) [OrthomodularFrame X] [TopologicalSpace X] : Set (Set X) :=
+@[expose] def clopenOrthoStableSets (X : Type*) [OrthomodularFrame X] [TopologicalSpace X] :
+    Set (Set X) :=
   clopenSets X ∩ orthoStableSets X
 /-- Definitional unfolding of `clopenOrthoStableSets`. -/
 lemma clopenOrthoStableSets_def (X : Type*) [OrthomodularFrame X] [TopologicalSpace X] :
@@ -286,7 +290,7 @@ theorem toPFilter_injective : Function.Injective (toPFilter (A := A)) :=
 
 /-- Construct a filter in `FilterSpectrum A` from a subset `s : Set A` containing `⊤` and closed
 under binary meets and upward order closure. -/
-def ofSet (s : Set A) (htop : (⊤ : A) ∈ s) (hinf : ∀ ⦃a b : A⦄, a ∈ s → b ∈ s → a ⊓ b ∈ s)
+@[expose] def ofSet (s : Set A) (htop : (⊤ : A) ∈ s) (hinf : ∀ ⦃a b : A⦄, a ∈ s → b ∈ s → a ⊓ b ∈ s)
     (hup : ∀ ⦃a b : A⦄, a ≤ b → a ∈ s → b ∈ s) : FilterSpectrum A :=
   ⟨(Order.IsPFilter.of_def ⟨⊤, htop⟩
     (fun a ha b hb ↦ ⟨a ⊓ b, hinf ha hb, inf_le_left, inf_le_right⟩)
@@ -328,12 +332,20 @@ instance instCompleteLattice : CompleteLattice (FilterSpectrum A) where
 
 variable (A) in
 /-- Order isomorphism between `FilterSpectrum A` and `Order.PFilter A`. -/
-def orderIsoPFilter : FilterSpectrum A ≃o Order.PFilter A where
+@[expose] def orderIsoPFilter : FilterSpectrum A ≃o Order.PFilter A where
   toFun := toPFilter
   invFun := mk
   left_inv x := by cases x; rfl
   right_inv _ := rfl
   map_rel_iff' := Iff.rfl
+
+/-- Forward evaluation of `orderIsoPFilter` returns the underlying `Order.PFilter`. -/
+@[simp, grind =] lemma orderIsoPFilter_apply (x : FilterSpectrum A) :
+    orderIsoPFilter A x = x.toPFilter := rfl
+
+/-- Inverse evaluation of `orderIsoPFilter` wraps an `Order.PFilter` as a `FilterSpectrum`. -/
+@[simp, grind =] lemma orderIsoPFilter_symm_apply (p : Order.PFilter A) :
+    (orderIsoPFilter A).symm p = ⟨p⟩ := rfl
 
 /-- Partial order on `FilterSpectrum A` coincides with subset inclusion. -/
 lemma le_def {x y : FilterSpectrum A} : x ≤ y ↔ (x : Set A) ⊆ y := Iff.rfl
@@ -378,7 +390,7 @@ theorem ne_top_iff_bot_notMem {x : FilterSpectrum A} : x ≠ ⊤ ↔ (⊥ : A) �
   Set.ext fun _ ↦ mem_bot_iff
 
 /-- The principal filter ${\uparrow}a = \{b \in A : a \leq b\}$ generated by $a \in A$. -/
-def principal (a : A) : FilterSpectrum A := ⟨Order.PFilter.principal a⟩
+@[expose] def principal (a : A) : FilterSpectrum A := ⟨Order.PFilter.principal a⟩
 /-- Definitional unfolding of `FilterSpectrum.principal`. -/
 lemma principal_def (a : A) : principal a = ⟨Order.PFilter.principal a⟩ := rfl
 /-- Membership in `FilterSpectrum.principal a`: `b ∈ principal a ↔ a ≤ b`. -/
@@ -445,7 +457,8 @@ variable {A : Type*} [ComplOrthomodularLattice A]
 variable (A) in
 /-- The distinguished subset $\mathfrak{P}(\mathfrak{A}) \subseteq \mathfrak{F}(\mathfrak{A})$ of
 all principal filters of $\mathfrak{A}$. -/
-def principalFilters : Set (FilterSpectrum A) := Set.range (FilterSpectrum.principal (A := A))
+@[expose] def principalFilters : Set (FilterSpectrum A) :=
+  Set.range (FilterSpectrum.principal (A := A))
 variable (A) in
 /-- Definitional unfolding of `principalFilters`. -/
 lemma principalFilters_def : principalFilters A = Set.range (FilterSpectrum.principal (A := A)) :=
@@ -463,16 +476,16 @@ theorem principalFilters_eq_univ_of_finite [Finite A] : principalFilters A = Set
 
 /-- Filter orthogonality relation $x \perp_A y$ on $\mathfrak{F}(\mathfrak{A})$, holding iff there
 exists $a \in A$ with $a \in x$ and $-a \in y$. -/
-def filterOrtho (x y : FilterSpectrum A) : Prop := ∃ a : A, a ∈ x ∧ aᶜ ∈ y
+@[expose] def filterOrtho (x y : FilterSpectrum A) : Prop := ∃ a : A, a ∈ x ∧ aᶜ ∈ y
 /-- Definitional unfolding of `filterOrtho`. -/
 lemma filterOrtho_def (x y : FilterSpectrum A) : filterOrtho x y = (∃ a : A, a ∈ x ∧ aᶜ ∈ y) := rfl
 /-- Equivalence unpacking `filterOrtho x y`. -/
-@[simp, grind =] lemma filterOrtho_iff {x y : FilterSpectrum A} :
+@[grind =] lemma filterOrtho_iff {x y : FilterSpectrum A} :
     filterOrtho x y ↔ ∃ a : A, a ∈ x ∧ aᶜ ∈ y := Iff.rfl
 
 /-- Canonical representation map $h \colon \mathfrak{A} \to \wp(\mathfrak{F}(\mathfrak{A}))$
 sending $a \in A$ to $h(a) = \{x \in \mathfrak{F}(\mathfrak{A}) : a \in x\}$. -/
-def repSet (a : A) : Set (FilterSpectrum A) := {x : FilterSpectrum A | a ∈ x}
+@[expose] def repSet (a : A) : Set (FilterSpectrum A) := {x : FilterSpectrum A | a ∈ x}
 /-- Definitional unfolding of `repSet`. -/
 lemma repSet_def (a : A) : repSet a = {x : FilterSpectrum A | a ∈ x} := rfl
 /-- Membership characterization for `repSet`: `x ∈ repSet a ↔ a ∈ x`. -/
@@ -503,7 +516,7 @@ theorem biInter_repSet {ι : Type*} (S : Finset ι) (f : ι → A) :
 variable (A) in
 /-- Defining subbasis $\mathcal{S} = \{h(a) : a \in A\} \cup \{\mathfrak{F}(\mathfrak{A}) \setminus
 h(a) : a \in A\}$ for the Stone topology on `FilterSpectrum A`. -/
-def spectrumSubbasis : Set (Set (FilterSpectrum A)) :=
+@[expose] def spectrumSubbasis : Set (Set (FilterSpectrum A)) :=
   Set.range (repSet (A := A)) ∪ Set.range (fun a : A ↦ (repSet a)ᶜ)
 variable (A) in
 /-- Definitional unfolding of `spectrumSubbasis`. -/
@@ -520,18 +533,20 @@ instance instTopologicalSpaceFilterSpectrum : TopologicalSpace (FilterSpectrum A
 instance instOrthomodularFrameFilterSpectrum : OrthomodularFrame (FilterSpectrum A) where
   __ := (inferInstance : SemilatticeInf (FilterSpectrum A))
   __ := (inferInstance : OrderTop (FilterSpectrum A))
-  ortho := filterOrtho
+  orthoSet := {p : FilterSpectrum A × FilterSpectrum A | filterOrtho p.1 p.2}
   omegaSet := principalFilters A
   top_mem_omegaSet := ⟨⊥, FilterSpectrum.principal_bot⟩
   exists_ortho_principal := by
     rintro _ ⟨a, rfl⟩
     refine ⟨FilterSpectrum.principal aᶜ, ⟨aᶜ, rfl⟩, fun y ↦ ?_, fun u ↦ ?_⟩
-    · rw [filterOrtho_iff, FilterSpectrum.principal_le_iff]
+    · change filterOrtho (FilterSpectrum.principal a) y ↔ FilterSpectrum.principal aᶜ ≤ y
+      rw [filterOrtho_iff, FilterSpectrum.principal_le_iff]
       refine ⟨?_, fun hacy ↦ ⟨a, FilterSpectrum.mem_principal.mpr le_rfl, hacy⟩⟩
       rintro ⟨b, hab, hbcy⟩
       rw [FilterSpectrum.mem_principal] at hab
       exact FilterSpectrum.mem_of_le (Ortholattice.compl_anti hab) hbcy
-    · rw [filterOrtho_iff, FilterSpectrum.principal_le_iff]
+    · change filterOrtho (FilterSpectrum.principal aᶜ) u → FilterSpectrum.principal a ≤ u
+      rw [filterOrtho_iff, FilterSpectrum.principal_le_iff]
       rintro ⟨b, hacb, hbcu⟩
       rw [FilterSpectrum.mem_principal] at hacb
       exact FilterSpectrum.mem_of_le
@@ -717,7 +732,7 @@ end SpectrumSpace
 
 /-- A topological space $X$ is clopen-totally-disconnected if any two distinct points $x \neq y$
 can be separated by a clopen subset containing $x$ and omitting $y$. -/
-def IsClopenTotallyDisconnected (X : Type*) [TopologicalSpace X] : Prop :=
+@[expose] def IsClopenTotallyDisconnected (X : Type*) [TopologicalSpace X] : Prop :=
   ∀ ⦃x y : X⦄, x ≠ y → ∃ U : Set X, IsClopen U ∧ x ∈ U ∧ y ∉ U
 /-- Definitional unfolding of `IsClopenTotallyDisconnected`. -/
 lemma isClopenTotallyDisconnected_def (X : Type*) [TopologicalSpace X] :
@@ -736,7 +751,7 @@ theorem t2Space_of_isClopenTotallyDisconnected {X : Type*} [TopologicalSpace X]
     ⟨U, Uᶜ, hU.2, hU.compl.2, hxU, hyU, disjoint_compl_right⟩⟩
 
 /-- A Stone space is a compact clopen-totally-disconnected topological space. -/
-def IsClopenStoneSpace (X : Type*) [TopologicalSpace X] : Prop :=
+@[expose] def IsClopenStoneSpace (X : Type*) [TopologicalSpace X] : Prop :=
   CompactSpace X ∧ IsClopenTotallyDisconnected X
 /-- Definitional unfolding of `IsClopenStoneSpace`. -/
 lemma isClopenStoneSpace_def (X : Type*) [TopologicalSpace X] :
@@ -774,7 +789,7 @@ scoped instance instT2SpaceOfOrthomodularSpace {X : Type*} [TopologicalSpace X]
 
 /-- The set $\mathfrak{F}(\mathfrak{A}) \setminus \{\omega\}$ of proper filters of $\mathfrak{A}$.
 -/
-def properFilters (A : Type*) [ComplOrthomodularLattice A] : Set (FilterSpectrum A) :=
+@[expose] def properFilters (A : Type*) [ComplOrthomodularLattice A] : Set (FilterSpectrum A) :=
   {x : FilterSpectrum A | x ≠ ⊤}
 /-- Definitional unfolding of `properFilters`. -/
 lemma properFilters_def (A : Type*) [ComplOrthomodularLattice A] :
@@ -994,7 +1009,7 @@ variable {A : Type*} [ComplOrthomodularLattice A]
 $h \colon \mathfrak{A} \to \mathscr{A}_0(\mathscr{S}_0(\mathfrak{A}))$ sending $a \in A$ to
 $h(a) = \{x \in \mathfrak{F}(\mathfrak{A}) : a \in x\}$ in `ClopenOrthoStable (FilterSpectrum A)`.
 -/
-def repClopen (a : A) : ClopenOrthoStable (FilterSpectrum A) :=
+@[expose] def repClopen (a : A) : ClopenOrthoStable (FilterSpectrum A) :=
   ⟨repSet a, isClopenOrthoStable_repSet a⟩
 /-- Definitional unfolding of `repClopen`. -/
 lemma repClopen_def (a : A) : repClopen a = ⟨repSet a, isClopenOrthoStable_repSet a⟩ := rfl
@@ -1048,11 +1063,11 @@ variable (A) in
 /-- Bundled order isomorphism $h \colon \mathfrak{A} \xrightarrow{\sim}
 \mathscr{A}_0(\mathscr{S}_0(\mathfrak{A}))$ realizing any orthomodular lattice as the dual lattice
 of clopen $\perp$-stable subsets of its filter spectrum. -/
-noncomputable def repOrderIso : A ≃o ClopenOrthoStable (FilterSpectrum A) :=
+@[expose] noncomputable def repOrderIso : A ≃o ClopenOrthoStable (FilterSpectrum A) :=
   { Equiv.ofBijective repClopen (repClopen_bijective A) with map_rel_iff' := repClopen_le_iff }
 
 /-- Evaluation of `repOrderIso A` agrees with `repClopen`. -/
-@[simp] lemma repOrderIso_apply (a : A) : repOrderIso A a = repClopen a := rfl
+@[simp] lemma repOrderIso_apply (a : A) : repOrderIso A a = repClopen a := by rfl
 /-- `repOrderIso A` intertwines orthocomplementation `ᶜ`. -/
 theorem repOrderIso_compl (a : A) : repOrderIso A aᶜ = (repOrderIso A a)ᶜ :=
   repClopen_compl a
@@ -1061,15 +1076,15 @@ theorem repOrderIso_compl (a : A) : repOrderIso A aᶜ = (repOrderIso A a)ᶜ :=
 @[simp] theorem repOrderIso_symm_compl (U : ClopenOrthoStable (FilterSpectrum A)) :
     (repOrderIso A).symm Uᶜ = ((repOrderIso A).symm U)ᶜ :=
   (repOrderIso A).injective <| by
-    rw [OrderIso.apply_symm_apply, repOrderIso_compl, OrderIso.apply_symm_apply]
+    rw [OrderIso.apply_symm_apply, repOrderIso_compl, (repOrderIso A).apply_symm_apply U]
 
 end Representation
 
 /-- Predicate characterizing an orthomodular lattice isomorphism in the reduced signature
 $\langle A; \cdot, -, 0 \rangle$ as a bijective homomorphism preserving meets, orthocomplements,
 and bottom. -/
-def IsOrthomodularIso {A B : Type*} [ComplOrthomodularLattice A] [ComplOrthomodularLattice B]
-    (f : A → B) : Prop :=
+@[expose] def IsOrthomodularIso {A B : Type*}
+    [ComplOrthomodularLattice A] [ComplOrthomodularLattice B] (f : A → B) : Prop :=
   Function.Bijective f ∧ (∀ a b : A, f (a ⊓ b) = f a ⊓ f b) ∧
     (∀ a : A, f aᶜ = (f a)ᶜ) ∧ f ⊥ = ⊥
 /-- Definitional unfolding of `IsOrthomodularIso`. -/
@@ -1098,7 +1113,7 @@ theorem exists_orthomodular_rep_iso (A : Type*) [ComplOrthomodularLattice A] :
 
 /-- Bundled homeomorphism constructed from a continuous bijection from a compact space `X` to a
 Hausdorff space `X'`. -/
-noncomputable def homeomorphOfContinuousBijective {X X' : Type*}
+@[expose] noncomputable def homeomorphOfContinuousBijective {X X' : Type*}
     [TopologicalSpace X] [TopologicalSpace X'] [CompactSpace X] [T2Space X']
     {f : X → X'} (hf_cont : Continuous f) (hf_bij : Function.Bijective f) : X ≃ₜ X' :=
   Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f hf_bij) hf_cont
@@ -1106,7 +1121,7 @@ noncomputable def homeomorphOfContinuousBijective {X X' : Type*}
 @[simp] lemma coe_homeomorphOfContinuousBijective {X X' : Type*}
     [TopologicalSpace X] [TopologicalSpace X'] [CompactSpace X] [T2Space X']
     {f : X → X'} (hf_cont : Continuous f) (hf_bij : Function.Bijective f) :
-    (homeomorphOfContinuousBijective hf_cont hf_bij : X → X') = f := rfl
+    (homeomorphOfContinuousBijective hf_cont hf_bij : X → X') = f := by rfl
 
 /-- Every continuous bijection from a compact space `X` to a Hausdorff space `X'` is a
 homeomorphism. -/
@@ -1117,7 +1132,7 @@ theorem isHomeomorph_of_continuous_bijective {X X' : Type*}
 
 /-- Predicate stating that `f : X → Y` is a relational homeomorphism with respect to pairs of binary
 relations `(R_X, Q_X)` on `X` and `(R_Y, Q_Y)` on `Y`. -/
-def IsRelHomeomorph {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+@[expose] def IsRelHomeomorph {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (R_X Q_X : X → X → Prop) (R_Y Q_Y : Y → Y → Prop) (f : X → Y) : Prop :=
   IsHomeomorph f ∧ (∀ x y : X, R_X x y ↔ R_Y (f x) (f y)) ∧ (∀ x y : X, Q_X x y ↔ Q_Y (f x) (f y))
 /-- Definitional unfolding of `IsRelHomeomorph`. -/
@@ -1159,7 +1174,7 @@ instance instFunLike : FunLike (RelHomeomorph X Y R_X Q_X R_Y Q_Y) X Y where
     e₁ = e₂ := DFunLike.ext e₁ e₂ h
 /-- Coercion of `e.toHomeomorph` agrees with `e`. -/
 @[simp] lemma coe_toHomeomorph (e : RelHomeomorph X Y R_X Q_X R_Y Q_Y) :
-    (e.toHomeomorph : X → Y) = e := rfl
+    (e.toHomeomorph : X → Y) = e := by rfl
 /-- First relational isomorphism equivalence `R_Y (e x) (e y) ↔ R_X x y`. -/
 theorem map_rel₁_iff (e : RelHomeomorph X Y R_X Q_X R_Y Q_Y) {x y : X} :
     R_Y (e x) (e y) ↔ R_X x y := e.map_rel₁'.symm
@@ -1173,7 +1188,8 @@ theorem isRelHomeomorph (e : RelHomeomorph X Y R_X Q_X R_Y Q_Y) :
   ⟨e.toHomeomorph.isHomeomorph, fun _ _ ↦ e.map_rel₁', fun _ _ ↦ e.map_rel₂'⟩
 
 /-- Inverse of a relational homeomorphism. -/
-def symm (e : RelHomeomorph X Y R_X Q_X R_Y Q_Y) : RelHomeomorph Y X R_Y Q_Y R_X Q_X where
+@[expose] def symm (e : RelHomeomorph X Y R_X Q_X R_Y Q_Y) :
+    RelHomeomorph Y X R_Y Q_Y R_X Q_X where
   toHomeomorph := e.toHomeomorph.symm
   map_rel₁' {x y} := by
     simpa only [Homeomorph.apply_symm_apply] using
@@ -1183,7 +1199,8 @@ def symm (e : RelHomeomorph X Y R_X Q_X R_Y Q_Y) : RelHomeomorph Y X R_Y Q_Y R_X
       (e.map_rel₂' (x := e.toHomeomorph.symm x) (y := e.toHomeomorph.symm y)).symm
 
 /-- Composition of relational homeomorphisms. -/
-def trans (e₁ : RelHomeomorph X Y R_X Q_X R_Y Q_Y) (e₂ : RelHomeomorph Y Z R_Y Q_Y R_Z Q_Z) :
+@[expose] def trans (e₁ : RelHomeomorph X Y R_X Q_X R_Y Q_Y)
+    (e₂ : RelHomeomorph Y Z R_Y Q_Y R_Z Q_Z) :
     RelHomeomorph X Z R_X Q_X R_Z Q_Z :=
   ⟨e₁.toHomeomorph.trans e₂.toHomeomorph, e₁.map_rel₁'.trans e₂.map_rel₁',
     e₁.map_rel₂'.trans e₂.map_rel₂'⟩
@@ -1191,8 +1208,12 @@ def trans (e₁ : RelHomeomorph X Y R_X Q_X R_Y Q_Y) (e₂ : RelHomeomorph Y Z R
 end API
 
 /-- Identity relational homeomorphism. -/
-def refl (X : Type*) [TopologicalSpace X] (R_X Q_X : X → X → Prop) :
+@[expose] def refl (X : Type*) [TopologicalSpace X] (R_X Q_X : X → X → Prop) :
     RelHomeomorph X X R_X Q_X R_X Q_X := ⟨Homeomorph.refl X, Iff.rfl, Iff.rfl⟩
+
+/-- Pointwise evaluation of the identity relational homeomorphism `RelHomeomorph.refl`. -/
+@[simp, grind =] lemma refl_apply (X : Type*) [TopologicalSpace X] (R_X Q_X : X → X → Prop)
+    (x : X) : refl X R_X Q_X x = x := rfl
 
 end RelHomeomorph
 
@@ -1210,7 +1231,7 @@ variable {X : Type*} [TopologicalSpace X] [OrthomodularSpace X]
 
 /-- Algebraic realization map $f \colon \mathcal{X} \to \mathscr{S}_0(\mathscr{A}_0(\mathcal{X}))$
 sending $x \in X$ to $f(x) = \{U \in \mathcal{CO}(\mathcal{X})^\dagger : x \in U\}$. -/
-def realizationMap (x : X) : FilterSpectrum (ClopenOrthoStable X) :=
+@[expose] def realizationMap (x : X) : FilterSpectrum (ClopenOrthoStable X) :=
   FilterSpectrum.ofSet {U : ClopenOrthoStable X | x ∈ U} trivial
     (fun {_ _} hxU hxV ↦ ⟨hxU, hxV⟩) (fun {_ _} hUV hxU ↦ hUV hxU)
 
@@ -1298,11 +1319,11 @@ theorem isHomeomorph_realizationMap : IsHomeomorph (realizationMap (X := X)) :=
 variable (X) in
 /-- Bundled homeomorphism $f \colon \mathcal{X} \xrightarrow{\sim}
 \mathscr{S}_0(\mathscr{A}_0(\mathcal{X}))$ induced by `realizationMap`. -/
-noncomputable def realizationHomeomorph : X ≃ₜ FilterSpectrum (ClopenOrthoStable X) :=
+@[expose] noncomputable def realizationHomeomorph : X ≃ₜ FilterSpectrum (ClopenOrthoStable X) :=
   homeomorphOfContinuousBijective (continuous_realizationMap X) (realizationMap_bijective X)
 /-- Evaluation of `realizationHomeomorph X` agrees with `realizationMap`. -/
 @[simp] lemma realizationHomeomorph_apply (x : X) : realizationHomeomorph X x = realizationMap x :=
-  rfl
+  by rfl
 
 /-- `realizationMap` preserves and reflects the orthogonality relation. -/
 theorem realizationMap_ortho_iff {x y : X} :
@@ -1352,14 +1373,14 @@ variable (X) in
 /-- Bundled relational homeomorphism $f \colon \mathcal{X} \xrightarrow{\sim}
 \mathscr{S}_0(\mathscr{A}_0(\mathcal{X}))$ realizing any orthomodular space as the filter spectrum
 of its dual orthomodular lattice. -/
-noncomputable def realizationRelHomeomorph :
+@[expose] noncomputable def realizationRelHomeomorph :
     OMSRelHomeomorph X (FilterSpectrum (ClopenOrthoStable X)) where
   toHomeomorph := realizationHomeomorph X
   map_rel₁' := realizationMap_le_iff.symm
   map_rel₂' := realizationMap_ortho_iff.symm
 /-- Evaluation of `realizationRelHomeomorph X` agrees with `realizationMap`. -/
 @[simp] lemma realizationRelHomeomorph_apply (x : X) :
-    realizationRelHomeomorph X x = realizationMap x := rfl
+    realizationRelHomeomorph X x = realizationMap x := by rfl
 
 variable (X) in
 /-- `realizationMap` satisfies `IsRelHomeomorph` with respect to `≤` and `OrthomodularFrame.ortho`.

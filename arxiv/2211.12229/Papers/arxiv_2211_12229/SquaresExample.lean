@@ -63,7 +63,7 @@ square are both contained in `s`). We prove:
 ## Source correspondence
 
 - `main.tex` (arXiv:2211.12229 / EPTCS 373):
-  - Section 2.2, Example 1 & Listing 1 (`\label{lst:squares}`, lines 188–227):
+  - Section 2.2, Example 1 & Listing 1 (lines 188–227):
     `squaresOptLattice`, `maximalFeasibleSet_squaresOptLattice_eq`,
     `ncard_maximalFeasibleSet_squaresOptLattice`, `optimalSet_squaresOptLattice_eq`.
 
@@ -72,13 +72,13 @@ square are both contained in `s`). We prove:
 None. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_12229.SquaresExample
 
 /-- A subset `s ⊆ {0, …, 16}` is square-free feasible if it contains no element `x` together with
 its square `x * x`. -/
-def squareFreeFeasible (s : Set (Fin 17)) : Prop :=
+@[expose] def squareFreeFeasible (s : Set (Fin 17)) : Prop :=
   ∀ x ∈ s, ∀ y ∈ s, y.val ≠ x.val * x.val
 
 /-- Definitional equality for `squareFreeFeasible`. -/
@@ -115,7 +115,7 @@ theorem monotone_setSum : Monotone setSum := by
 
 /-- The powerset optimization lattice on `{0, …, 16}` scored by element sum and filtered by
 `squareFreeFeasible`. -/
-noncomputable def squaresOptLattice : OptLattice (Set (Fin 17)) ℕ :=
+@[expose] noncomputable def squaresOptLattice : OptLattice (Set (Fin 17)) ℕ :=
   (OptLattice.powerset (α := Fin 17)).withScore setSum monotone_setSum
     |>.filter {s | squareFreeFeasible s} isLowerSet_squareFreeFeasible
 

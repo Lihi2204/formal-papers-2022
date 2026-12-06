@@ -48,7 +48,7 @@ $m$-modular diagram representations, and colorwise conjugation `conjColorwise` o
   (4, 3, 2, 1, 1)$ (`YoungDiagram.conjugate_durfee_hook_figure_example`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14586
 
@@ -73,6 +73,11 @@ theorem rowLen_splitUpper (R n : ℕ) (lam : _root_.YoungDiagram) (i : ℕ) :
   by_cases hi : i < R
   · rw [ite_eq_left hi]; exact rowLen_ofRowLensFin _ _ ⟨i, hi⟩
   · rw [ite_eq_right hi]; exact rowLen_ofRowLensFin_eq_zero_of_le _ _ (not_lt.mp hi)
+
+/-- `splitUpper R n lam` has at most `R` rows. -/
+theorem colLen_zero_splitUpper_le (R n : ℕ) (lam : _root_.YoungDiagram) :
+    (splitUpper R n lam).colLen 0 ≤ R :=
+  colLen_zero_ofRowLensFin_le _ _
 
 /-- Antitonicity of joining `ν` (widened by `n`) above `τ` when `τ.rowLen 0 = n`. -/
 theorem splitJoin_anti (R n : ℕ) (ν τ : _root_.YoungDiagram) (hτ : τ.rowLen 0 = n) :
@@ -118,21 +123,30 @@ def splitAtRowEquiv (R n : ℕ) :
   right_inv p := by
     rcases p with ⟨⟨ν, hν⟩, ⟨τ, hτ⟩⟩
     ext1 <;> ext1 <;> refine rowLen_injective <| funext fun i ↦ ?_
-    · rw [rowLen_splitUpper]; split_ifs with hi
-      · rw [rowLen_splitJoin, ite_eq_left hi]; omega
-      · exact (rowLen_eq_zero_of_colLen_le (hν.trans (not_lt.mp hi))).symm
-    · rw [rowLen_dropRows, rowLen_splitJoin]; split_ifs with hi
+    · rw [rowLen_splitUpper]; by_cases hi : i < R
+      · rw [ite_eq_left hi, rowLen_splitJoin, ite_eq_left hi]; omega
+      · rw [ite_eq_right hi]; exact (rowLen_eq_zero_of_colLen_le (hν.trans (not_lt.mp hi))).symm
+    · rw [rowLen_dropRows, rowLen_splitJoin]; by_cases hi : R + i < R
       · omega
-      · simp
+      · rw [ite_eq_right hi, Nat.add_sub_cancel_left]
 
 @[simp] theorem rowLen_splitAtRowEquiv_fst {R n : ℕ}
     (lam : { lam : _root_.YoungDiagram // lam.rowLen R = n }) {i : ℕ} (hi : i < R) :
     (splitAtRowEquiv R n lam).1.1.rowLen i = lam.1.rowLen i - n := by
   change (splitUpper R n lam.1).rowLen i = _; rw [rowLen_splitUpper, ite_eq_left hi]
 
+theorem splitAtRowEquiv_fst_eq_splitUpper {R n : ℕ}
+    (lam : { lam : _root_.YoungDiagram // lam.rowLen R = n }) :
+    (splitAtRowEquiv R n lam).1.1 = splitUpper R n lam.1 := by rfl
+
 @[simp] theorem splitAtRowEquiv_snd_eq_dropRows {R n : ℕ}
     (lam : { lam : _root_.YoungDiagram // lam.rowLen R = n }) :
-    (splitAtRowEquiv R n lam).2.1 = dropRows R lam.1 := rfl
+    (splitAtRowEquiv R n lam).2.1 = dropRows R lam.1 := by rfl
+
+theorem splitAtRowEquiv_symm_eq_splitJoin {R n : ℕ}
+    (p : { ν : _root_.YoungDiagram // ν.colLen 0 ≤ R } ×
+      { τ : _root_.YoungDiagram // τ.rowLen 0 = n }) :
+    ((splitAtRowEquiv R n).symm p).1 = splitJoin R n p.1.1 p.2.1 p.2.2 := by rfl
 
 @[simp] theorem rowLen_splitAtRowEquiv_symm_lt {R n : ℕ}
     (p : { ν : _root_.YoungDiagram // ν.colLen 0 ≤ R } ×
@@ -233,7 +247,8 @@ def colMultEquiv (m : ℕ) : { ρ : _root_.YoungDiagram // ρ.colLen 0 ≤ m } �
     simp
 
 @[simp] theorem colMultEquiv_apply (m : ℕ) (ρ : { ρ : _root_.YoungDiagram // ρ.colLen 0 ≤ m })
-    (h : Fin m) : colMultEquiv m ρ h = (ρ.1.transpose.rowLens : Multiset ℕ).count (h.1 + 1) := rfl
+    (h : Fin m) : colMultEquiv m ρ h = (ρ.1.transpose.rowLens : Multiset ℕ).count (h.1 + 1) := by
+  rfl
 
 /-- First row length equals the total column count `∑ h, colMultEquiv m ρ h`. -/
 theorem rowLen_zero_eq_sum_colMultEquiv (m : ℕ)
@@ -336,6 +351,12 @@ the remainder `1 ≤ r_i ≤ m` at the rightmost cell of row `i`, and `m` to its
 def modularEntry (m : ℕ) (lam : _root_.YoungDiagram) (c : ℕ × ℕ) : ℕ :=
   if (c.1, c.2 + 1) ∈ modularShape m lam then m
   else if c ∈ modularShape m lam then lam.rowLen c.1 - m * c.2 else 0
+
+/-- Definitional unfolding of `modularEntry`. -/
+theorem modularEntry_def (m : ℕ) (lam : _root_.YoungDiagram) (c : ℕ × ℕ) :
+    modularEntry m lam c =
+      if (c.1, c.2 + 1) ∈ modularShape m lam then m
+      else if c ∈ modularShape m lam then lam.rowLen c.1 - m * c.2 else 0 := by rfl
 
 /-- Row sum of `modularEntry m lam` recovers `lam.rowLen i` for `1 ≤ m`. -/
 theorem sum_modularEntry_row {m : ℕ} (hm : 1 ≤ m) (lam : _root_.YoungDiagram) (i : ℕ) :
@@ -576,7 +597,7 @@ def colorCount {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) (c : �
 
 /-- Definitional unfolding of `colorCount`. -/
 theorem colorCount_def {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) (c : ℕ) :
-    colorCount Λ c = (Λ.parts.filter (·.2 = c)).card := rfl
+    colorCount Λ c = (Λ.parts.filter (·.2 = c)).card := by rfl
 
 @[simp] theorem colorCount_empty (α : ℕ → ℕ) (c : ℕ) :
     colorCount (ColoredPartition.empty α) c = 0 := by
@@ -671,13 +692,13 @@ def equivSortedList (t n : ℕ) :
 
 /-- Coercion of `equivSortedList t n Λ` to `List (ℕ × ℕ)`. -/
 theorem equivSortedList_apply_coe (t n : ℕ) (Λ : ColoredPartition (fun _ ↦ t) n) :
-    (equivSortedList t n Λ).1 = sortedParts Λ := rfl
+    (equivSortedList t n Λ).1 = sortedParts Λ := by rfl
 
 @[simp] theorem equivSortedList_symm_apply_parts (t n : ℕ)
     (L : { L : List (ℕ × ℕ) //
       L.Pairwise (fun a b ↦ b.1 < a.1 ∨ (a.1 = b.1 ∧ b.2 ≤ a.2)) ∧
         (∀ p ∈ L, 0 < p.1 ∧ p.2 < t) ∧ (L.map Prod.fst).sum = n }) :
-    ((equivSortedList t n).symm L).parts = L.1 := rfl
+    ((equivSortedList t n).symm L).parts = L.1 := by rfl
 
 /-- Concrete enumeration check: there are `10` `2`-colored partitions of `3`. -/
 theorem card_coloredPartition_two_three :
@@ -694,7 +715,7 @@ def colorSlice {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) (c : �
   parts_sum := rfl
 
 @[simp] theorem colorSlice_parts {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) (c : ℕ) :
-    (colorSlice Λ c).parts = (Λ.parts.filter (·.2 = c)).map Prod.fst := rfl
+    (colorSlice Λ c).parts = (Λ.parts.filter (·.2 = c)).map Prod.fst := by rfl
 
 /-- Largest part size appearing in `Λ` (`0` if empty). -/
 def maxPartSize {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) : ℕ :=
@@ -702,7 +723,7 @@ def maxPartSize {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) : ℕ 
 
 /-- Definitional unfolding of `maxPartSize`. -/
 theorem maxPartSize_def {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) :
-    maxPartSize Λ = (Λ.parts.map Prod.fst).toFinset.sup id := rfl
+    maxPartSize Λ = (Λ.parts.map Prod.fst).toFinset.sup id := by rfl
 
 @[simp] theorem maxPartSize_empty (α : ℕ → ℕ) :
     maxPartSize (ColoredPartition.empty α) = 0 := by
@@ -715,7 +736,7 @@ def maxColorAtMaxPart {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) 
 /-- Definitional unfolding of `maxColorAtMaxPart`. -/
 theorem maxColorAtMaxPart_def {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) :
     maxColorAtMaxPart Λ =
-      ((Λ.parts.filter (·.1 = maxPartSize Λ)).map Prod.snd).toFinset.sup id := rfl
+      ((Λ.parts.filter (·.1 = maxPartSize Λ)).map Prod.snd).toFinset.sup id := by rfl
 
 @[simp] theorem maxColorAtMaxPart_empty (α : ℕ → ℕ) :
     maxColorAtMaxPart (ColoredPartition.empty α) = 0 := by
@@ -727,7 +748,7 @@ def maxColorCount {t n : ℕ} (Λ : ColoredPartition (fun _ ↦ t) n) : ℕ :=
 
 /-- Definitional unfolding of `maxColorCount`. -/
 theorem maxColorCount_def {t n : ℕ} (Λ : ColoredPartition (fun _ ↦ t) n) :
-    maxColorCount Λ = (Finset.range t).sup (colorCount Λ) := rfl
+    maxColorCount Λ = (Finset.range t).sup (colorCount Λ) := by rfl
 
 @[simp] theorem maxColorCount_empty (t : ℕ) :
     maxColorCount (ColoredPartition.empty (fun _ ↦ t)) = 0 := by
@@ -740,7 +761,7 @@ def largestMaxColor {t n : ℕ} (Λ : ColoredPartition (fun _ ↦ t) n) : ℕ :=
 /-- Definitional unfolding of `largestMaxColor`. -/
 theorem largestMaxColor_def {t n : ℕ} (Λ : ColoredPartition (fun _ ↦ t) n) :
     largestMaxColor Λ =
-      ((Finset.range t).filter fun c ↦ colorCount Λ c = maxColorCount Λ).sup id := rfl
+      ((Finset.range t).filter fun c ↦ colorCount Λ c = maxColorCount Λ).sup id := by rfl
 
 private theorem le_maxPartSize_of_mem {α : ℕ → ℕ} {n : ℕ} {Λ : ColoredPartition α n}
     {p : ℕ × ℕ} (hp : p ∈ Λ.parts) : p.1 ≤ maxPartSize Λ :=

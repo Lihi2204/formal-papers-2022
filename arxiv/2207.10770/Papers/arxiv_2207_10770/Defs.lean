@@ -53,7 +53,7 @@ probabilities `Cslib.Quantum.measureProb` from `CslibFrontier.Foundations.Quantu
   `main.tex:200-215`).
 * `Papers.arxiv_2207_10770.literalLagrangian`, `Papers.arxiv_2207_10770.repairedLagrangian`,
   `Papers.arxiv_2207_10770.SatisfiesOptimalityConditions`: Lagrangians and optimality equations
-  for Section III (Eqs. (16)–(21), `\label{opt1}`–`\label{opt3}`, `main.tex:224-252`).
+  for Section III (Eqs. (16)–(21), `main.tex:224-252`).
 -/
 
 public section
@@ -513,7 +513,7 @@ theorem repairedLagrangian_eq {N K : ℕ} (p : Fin N → ℝ) (mLast : ℝ) (m :
   rfl
 
 /-- Punctured prefix failure product `∏_{k < j, k ≠ ℓ} cos² θ_i^{(k)}` appearing in Eq. (21)
-(`\label{opt3}`, `main.tex:250`). -/
+(`main.tex:250`). -/
 def modFailPrefixProbWithout {N K : ℕ} (θ : Fin K → Fin N → ℝ) (i : Fin N) (ℓ : Fin K)
     (j : Fin (K + 1)) : ℝ :=
   ∏ k ∈ Finset.univ.filter (fun k : Fin K ↦ (k : ℕ) < (j : ℕ) ∧ k ≠ ℓ), Real.cos (θ k i) ^ 2
@@ -564,15 +564,15 @@ Eq. (19) (with product factor index `k` instead of the typographical `j`), Eq. (
 Eq. (21). -/
 structure SatisfiesOptimalityConditions {N K : ℕ} (p : Fin N → ℝ) (mLast : ℝ)
     (m : Fin K → ℝ) (θ : Fin K → Fin N → ℝ) (lam : Fin K → ℝ) : Prop where
-  /-- Repaired Eq. (19) (`\label{opt1}`, `main.tex:242`):
+  /-- Repaired Eq. (19) (`main.tex:242`):
   `∑_i p_i ∏_{k < j} cos² θ_i^{(k)*} = 8 λ^{(j)*} m^{(j)*}`. -/
   opt_m : ∀ j : Fin K,
     ∑ i : Fin N, p i * modFailPrefixProb θ i j.castSucc = 8 * lam j * m j
-  /-- Eq. (20) (`\label{opt2}`, `main.tex:246`):
+  /-- Eq. (20) (`main.tex:246`):
   `∑_i (θ_i^{(j)*})² = 4 (m^{(j)*})²`. -/
   opt_constraint : ∀ j : Fin K,
     ∑ i : Fin N, θ j i ^ 2 = 4 * m j ^ 2
-  /-- Eq. (21) (`\label{opt3}`, `main.tex:250`):
+  /-- Eq. (21) (`main.tex:250`):
   `p_i cos θ_i^{(ℓ)*} sin θ_i^{(ℓ)*} ∑_{j > ℓ} m^{(j)*} ∏_{k < j, k ≠ ℓ} cos² θ_i^{(k)*} =
    λ^{(ℓ)*} θ_i^{(ℓ)*}`. -/
   opt_theta : ∀ (ℓ : Fin K) (i : Fin N),
@@ -581,8 +581,8 @@ structure SatisfiesOptimalityConditions {N K : ℕ} (p : Fin N → ℝ) (mLast :
         modStepCount m mLast j * modFailPrefixProbWithout θ i ℓ j =
       lam ℓ * θ ℓ i
 
-/-- Literal formula printed in Eq. (19) (`\label{opt1}`, `main.tex:242`), where the product factor
-uses `θ_i^{(j)*}` rather than `θ_i^{(k)*}`. Formalized to witness the Case-1 index discrepancy
+/-- Literal formula printed in Eq. (19) (`main.tex:242`), where the product factor
+uses `θ_i^{(j)*}` rather than `θ_i^{(k)*}`. Formalized to witness the index discrepancy
 in `Optimality.lean`. -/
 def SatisfiesLiteralOpt1 {N K : ℕ} (p : Fin N → ℝ) (m : Fin K → ℝ)
     (θ : Fin K → Fin N → ℝ) (lam : Fin K → ℝ) : Prop :=

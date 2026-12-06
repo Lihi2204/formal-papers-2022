@@ -75,12 +75,10 @@ generalized $c$-distances, and contractive mappings satisfying all standing hypo
 ## Source correspondence
 
 - `main.tex` (`arXiv:2208.12575v1`):
-  - Section 2 (Example 2.2 `\label{ex1.2}`, Example 2.5 `\label{ex1.5}`, Remark 2.9 `\label{1.9}`):
+  - Section 2 (Example 2.2, Example 2.5, Remark 2.9):
     `exists_counterexample_example1_2`, `exists_counterexample_example1_5`,
     `remark1_9_a3_not_equiv_increasing`.
-  - Section 3 (Theorem 3.1 `\label{2.1}`, Corollary 3.3 `\label{2.33}`, Corollary 3.5
-    `\label{c2.5}`,
-    Theorem 3.6 `\label{t2.6}`, Corollary 3.7 `\label{c2.7}`):
+  - Section 3 (Theorem 3.1, Corollary 3.3, Corollary 3.5, Theorem 3.6, Corollary 3.7):
     `exists_counterexample_theorem2_1`, `exists_counterexample_corollary2_33`,
     `exists_counterexample_corollary2_5`, `exists_counterexample_theorem2_6_continuous_q`,
     `exists_counterexample_corollary2_7_continuous_q`,
@@ -88,7 +86,7 @@ generalized $c$-distances, and contractive mappings satisfying all standing hypo
     `exists_counterexample_corollary2_7_spectral_radius_lt_one`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set PaperLib
 open scoped Topology
@@ -870,7 +868,7 @@ private lemma holeShift_injective : Function.Injective holeShift := by
           rw [hx_val, hy_val] at hxy
           exact Subtype.ext hxy
 
-/-- Genuine-carrier counterexample to the completeness claim of Example 2.2 (`\label{ex1.2}`) for
+/-- Genuine-carrier counterexample to the completeness claim of Example 2.2 for
 arbitrary metrics $\phi$ on $[0, 1]$: for every $\alpha \ge 1$, $p \ge 1$, and $b \ge 2^{p - 1}$,
 there exists a metric $\phi : [0, 1] \times [0, 1] \to [0, \infty)$ such that
 $d(x, y) = (\phi(x, y)^p, \alpha \phi(x, y)^p)$ is a cone $b$-metric over
@@ -1000,8 +998,8 @@ private lemma swapEnds_eq_self {x : UnitIcc} (hx0 : (x : ℝ) ≠ 0) (hx1 : (x :
   unfold swapEnds
   split_ifs <;> first | contradiction | rfl
 
-/-- Genuine-carrier counterexample to Example 2.5 (`\label{ex1.5}`) for arbitrary metrics $\phi$
-from Example 2.2 (`\label{ex1.2}`): for every $\alpha \ge 1$, $a > 0$, $\eta \ge 1$, $p > 1$, and
+/-- Genuine-carrier counterexample to Example 2.5 for arbitrary metrics $\phi$
+from Example 2.2: for every $\alpha \ge 1$, $a > 0$, $\eta \ge 1$, $p > 1$, and
 $b \ge 2^{p - 1}$, there exists a metric $\phi$ on $[0, 1]$ such that
 $d(x, y) = (\phi(x, y)^p, \alpha \phi(x, y)^p)$ is a complete cone $b$-metric over
 `ConeMetric.posConePiLpTwo`, yet `unitIntervalCDist a η p` violates both $(q_3)$ and $(q_4)$ and

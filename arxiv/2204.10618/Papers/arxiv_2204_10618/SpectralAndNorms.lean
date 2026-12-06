@@ -31,7 +31,8 @@ and both reversible spectral contraction and general singular-value contraction 
 ## Main declarations
 
 * `existsUnique_pos_stationary_of_isIrreducible`, `primitive_spectrum_properties`,
-  `reversibleRightEigenvec`, `reversibleLeftEigenvec`, `reversible_spectral_decomposition`:
+  `im_eq_zero_of_mem_spectrum_reversible`, `reversibleRightEigenvec`, `reversibleLeftEigenvec`,
+  `reversible_spectral_decomposition`:
   unique positive stationary distribution, simple Perron root `1` with strict spectral radius gap,
   and real `L²(π)`-orthonormal left/right eigendecomposition for reversible channels.
 * `infNorm`, `l2Norm`, `weightedL2Norm_add_le`, `infNorm_le_l2Norm`,
@@ -55,8 +56,8 @@ and both reversible spectral contraction and general singular-value contraction 
 * `aap-template.tex` (`arXiv:2204.10618v1`), Section 4:
   * Subsection 4.1:
     `existsUnique_pos_stationary_of_isIrreducible`, `primitive_spectrum_properties`,
-    `reversibleRightEigenvec`, `reversibleLeftEigenvec`, `reversible_spectral_decomposition`,
-    `sup'_abs_meanZeroEigenvalues_eq_secondEigenvalueAbs`.
+    `im_eq_zero_of_mem_spectrum_reversible`, `reversibleRightEigenvec`, `reversibleLeftEigenvec`,
+    `reversible_spectral_decomposition`, `sup'_abs_meanZeroEigenvalues_eq_secondEigenvalueAbs`.
   * Subsection 4.2: `infNorm`, `l2Norm`, `weightedL2Norm_add_le`,
     `infNorm_le_l2Norm`, `l2Norm_le_weightedL2Norm_div_sqrt_inf'`,
     `weightedL2Norm_sub_l2Inner_one_sq`, `weightedL2Norm_sub_l2Inner_one_le`,

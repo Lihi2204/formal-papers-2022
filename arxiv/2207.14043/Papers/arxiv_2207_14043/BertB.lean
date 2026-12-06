@@ -267,12 +267,12 @@ theorem bertB_interleave_projects_to_abstract {RefId : Type z} {OpName : Type u}
     {succ : Valuation Id Val → OpCall OpName Id Val → List (Valuation Id Val)}
     [∀ a c : Valuation Id Val, Decidable (valLe a c)]
     (hsucc : ∀ cS op s', s' ∈ succ cS op ↔ (M_A.interleave M_C).toLTS.Tr cS op s')
-    {root : Valuation Id Val} (hroot_inv : M_A.inv root ∧ M_C.inv root)
+    {root : Valuation Id Val} (hroot_inv : root ∈ M_A.inv ∧ root ∈ M_C.inv)
     {T : Trace (OpCall OpName Id Val) (Valuation Id Val)}
     (hdom : ∀ t ∈ T, HasDomain M_A.vars t.state)
     {T' : Trace (OpCall OpName Id Val) (Valuation Id Val)}
     (hmem : T' ∈ bertB succ valLe root T) :
-    (M_A.inv (lastState root T') ∧ M_C.inv (lastState root T')) ∧
+    (lastState root T' ∈ M_A.inv ∧ lastState root T' ∈ M_C.inv) ∧
       T'.map (fun t ↦ ⟨t.op, restrict M_A.vars t.state⟩) = T := by
   have href := (mem_bertB_iff hsucc root T T').mp hmem
   refine ⟨Machine.interleave_preserves_invariants M_A M_C root _ _ href.validTrace.to_mTr hroot_inv,

@@ -58,7 +58,7 @@ biorthogonal dual basis, and matrix-unit orthonormal basis, under standard Lean 
 
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped InnerProductSpace ComplexOrder Matrix
@@ -80,7 +80,7 @@ variable {n : ℕ}
 /-- The Hilbert–Schmidt inner product $\langle A | B \rangle = \mathrm{Tr}(A^{\dagger} B)$ on
 $n \times n$ complex matrices. -/
 def hsInner (A B : Matrix (Fin n) (Fin n) ℂ) : ℂ := (Aᴴ * B).trace
-lemma hsInner_def (A B : Matrix (Fin n) (Fin n) ℂ) : hsInner A B = (Aᴴ * B).trace := rfl
+lemma hsInner_def (A B : Matrix (Fin n) (Fin n) ℂ) : hsInner A B = (Aᴴ * B).trace := by rfl
 
 /-- Evaluation of `hsInner` as a double sum over matrix entries. -/
 lemma hsInner_apply (A B : Matrix (Fin n) (Fin n) ℂ) :
@@ -120,7 +120,7 @@ lemma hsInner_smul_right (c : ℂ) (A B : Matrix (Fin n) (Fin n) ℂ) :
 
 /-- The squared Hilbert–Schmidt norm $\|A\|_2^2 = \mathrm{Re}\,\mathrm{Tr}(A^{\dagger} A)$. -/
 def hsNormSq (A : Matrix (Fin n) (Fin n) ℂ) : ℝ := (Aᴴ * A).trace.re
-lemma hsNormSq_def (A : Matrix (Fin n) (Fin n) ℂ) : hsNormSq A = (Aᴴ * A).trace.re := rfl
+lemma hsNormSq_def (A : Matrix (Fin n) (Fin n) ℂ) : hsNormSq A = (Aᴴ * A).trace.re := by rfl
 
 /-- Expansion of `hsNormSq` as the sum of squared moduli of matrix entries. -/
 lemma hsNormSq_apply (A : Matrix (Fin n) (Fin n) ℂ) :
@@ -163,7 +163,7 @@ def hsToEuclidean (n : ℕ) :
 
 @[simp]
 lemma hsToEuclidean_apply (A : Matrix (Fin n) (Fin n) ℂ) (p : Fin n × Fin n) :
-    (hsToEuclidean n A).ofLp p = A p.1 p.2 := rfl
+    (hsToEuclidean n A).ofLp p = A p.1 p.2 := by rfl
 
 /-- `hsToEuclidean` intertwines the Euclidean inner product with `hsInner`. -/
 @[simp]
@@ -260,10 +260,10 @@ theorem quorum_reconstruction_of_dual_frame {M : Type*} [Fintype M]
 def rankOneMatrix (u v : EuclideanSpace ℂ (Fin n)) : Matrix (Fin n) (Fin n) ℂ :=
   Matrix.vecMulVec u.ofLp (star v.ofLp)
 lemma rankOneMatrix_def (u v : EuclideanSpace ℂ (Fin n)) :
-    rankOneMatrix u v = Matrix.vecMulVec u.ofLp (star v.ofLp) := rfl
+    rankOneMatrix u v = Matrix.vecMulVec u.ofLp (star v.ofLp) := by rfl
 @[simp, grind =]
 lemma rankOneMatrix_apply (u v : EuclideanSpace ℂ (Fin n)) (i j : Fin n) :
-    rankOneMatrix u v i j = u.ofLp i * star (v.ofLp j) := rfl
+    rankOneMatrix u v i j = u.ofLp i * star (v.ofLp j) := by rfl
 @[simp]
 lemma rankOneMatrix_conjTranspose (u v : EuclideanSpace ℂ (Fin n)) :
     (rankOneMatrix u v)ᴴ = rankOneMatrix v u := by ext i j; simp [mul_comm]
@@ -347,17 +347,17 @@ def sigma3 : Matrix (Fin 2) (Fin 2) ℂ := QuantumInformation.pauliZMat.map Comp
 -/
 def pauliVec : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ := ![sigma1, sigma2, sigma3]
 
-@[simp] lemma pauliVec_zero : pauliVec 0 = sigma1 := rfl
-@[simp] lemma pauliVec_one : pauliVec 1 = sigma2 := rfl
-@[simp] lemma pauliVec_two : pauliVec 2 = sigma3 := rfl
+@[simp] lemma pauliVec_zero : pauliVec 0 = sigma1 := by rfl
+@[simp] lemma pauliVec_one : pauliVec 1 = sigma2 := by rfl
+@[simp] lemma pauliVec_two : pauliVec 2 = sigma3 := by rfl
 @[simp] lemma sigma1_apply_zero_zero : sigma1 0 0 = 0 := by simp [sigma1]
 @[simp] lemma sigma1_apply_zero_one : sigma1 0 1 = 1 := by simp [sigma1]
 @[simp] lemma sigma1_apply_one_zero : sigma1 1 0 = 1 := by simp [sigma1]
 @[simp] lemma sigma1_apply_one_one : sigma1 1 1 = 0 := by simp [sigma1]
-@[simp] lemma sigma2_apply_zero_zero : sigma2 0 0 = 0 := rfl
-@[simp] lemma sigma2_apply_zero_one : sigma2 0 1 = -Complex.I := rfl
-@[simp] lemma sigma2_apply_one_zero : sigma2 1 0 = Complex.I := rfl
-@[simp] lemma sigma2_apply_one_one : sigma2 1 1 = 0 := rfl
+@[simp] lemma sigma2_apply_zero_zero : sigma2 0 0 = 0 := by rfl
+@[simp] lemma sigma2_apply_zero_one : sigma2 0 1 = -Complex.I := by rfl
+@[simp] lemma sigma2_apply_one_zero : sigma2 1 0 = Complex.I := by rfl
+@[simp] lemma sigma2_apply_one_one : sigma2 1 1 = 0 := by rfl
 @[simp] lemma sigma3_apply_zero_zero : sigma3 0 0 = 1 := by simp [sigma3]
 @[simp] lemma sigma3_apply_zero_one : sigma3 0 1 = 0 := by simp [sigma3]
 @[simp] lemma sigma3_apply_one_zero : sigma3 1 0 = 0 := by simp [sigma3]
@@ -434,11 +434,11 @@ def qubitProj : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ
   | 2 => ![![1 / 2, 1 / 2], ![1 / 2, 1 / 2]]
   | 3 => ![![1 / 2, -Complex.I / 2], ![Complex.I / 2, 1 / 2]]
 
-@[simp] lemma qubitProj_zero : qubitProj 0 = ![![1, 0], ![0, 0]] := rfl
-@[simp] lemma qubitProj_one : qubitProj 1 = ![![0, 0], ![0, 1]] := rfl
-@[simp] lemma qubitProj_two : qubitProj 2 = ![![1 / 2, 1 / 2], ![1 / 2, 1 / 2]] := rfl
+@[simp] lemma qubitProj_zero : qubitProj 0 = ![![1, 0], ![0, 0]] := by rfl
+@[simp] lemma qubitProj_one : qubitProj 1 = ![![0, 0], ![0, 1]] := by rfl
+@[simp] lemma qubitProj_two : qubitProj 2 = ![![1 / 2, 1 / 2], ![1 / 2, 1 / 2]] := by rfl
 @[simp] lemma qubitProj_three :
-    qubitProj 3 = ![![1 / 2, -Complex.I / 2], ![Complex.I / 2, 1 / 2]] := rfl
+    qubitProj 3 = ![![1 / 2, -Complex.I / 2], ![Complex.I / 2, 1 / 2]] := by rfl
 
 lemma qubitProj_two_eq_smul :
     qubitProj 2 = (1 / 2 : ℂ) • ![![1, 1], ![1, 1]] := by
@@ -591,8 +591,8 @@ lemma qubitOrthoBasis_reconstruction (A : Matrix (Fin 2) (Fin 2) ℂ) :
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
   fin_cases i <;> fin_cases j <;> simp [qubitOrthoBasis]
 
-lemma qubitOrthoBasis_zero_eq : qubitOrthoBasis 0 = qubitProj 0 := rfl
-lemma qubitOrthoBasis_one_eq : qubitOrthoBasis 1 = qubitProj 1 := rfl
+lemma qubitOrthoBasis_zero_eq : qubitOrthoBasis 0 = qubitProj 0 := by rfl
+lemma qubitOrthoBasis_one_eq : qubitOrthoBasis 1 = qubitProj 1 := by rfl
 
 lemma qubitOrthoBasis_two_eq :
     qubitOrthoBasis 2 =
@@ -670,5 +670,8 @@ theorem linearIndependent_qubitProj : LinearIndependent ℂ qubitProj := by
   fin_cases μ <;> assumption
 
 end QubitPauliAndTomographicBasis
+
+attribute [nolint defsWithUnderscore] hsInner hsNormSq hsToEuclidean pauliVec qubitDual
+  qubitOrthoBasis qubitProj qubitProjVec rankOneMatrix sigma1 sigma2 sigma3
 
 end Papers.arxiv_2205_00170

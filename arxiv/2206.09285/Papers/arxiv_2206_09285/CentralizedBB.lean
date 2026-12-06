@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iyanuoluwa Emiola, "Q-linear Convergence of
-   Distributed Optimization with Barzilai-Borwein Step Sizes", arXiv:2206.09285,
+   Distributed Optimization with Barzilai-Borwein Step Sizes", arXiv:2206.09285v1,
    https://arxiv.org/abs/2206.09285. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,12 +18,12 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Tactic.Positivity
 
 /-!
-# Centralized Barzilai–Borwein Quasi-Newton Method (arXiv:2206.09285, Sections 2–3 & 6)
+# Centralized Barzilai–Borwein Quasi-Newton Method (arXiv:2206.09285v1, Sections 2–3 & 6)
 
 Formalization under standard Lean axioms of the centralized Barzilai–Borwein (BB1 and BB2)
 quasi-Newton optimization algorithms, standing assumptions, Q-linear convergence theory, and
 repaired isotropic superlinear (two-step exact) convergence from Sections 2, 3, and 6 of
-Emiola (2022), `arXiv:2206.09285`.
+Emiola (2022), `arXiv:2206.09285v1`.
 
 1. **Centralized Problem Formulation & BB Definitions**:
    Iterate displacements `centralizedStepDev`, gradient differences `centralizedGradDev`, long
@@ -40,8 +40,9 @@ Emiola (2022), `arXiv:2206.09285`.
    `lemma_centralized_bb2_step_contraction`), global Q-linear convergence, iterate/gradient
    boundedness, and limit convergence (`lemma_centralized_bb1`, `lemma_centralized_bb2`),
    repaired isotropic two-step termination (`corollary_superlinear_centralized_repaired`),
-   isotropic quadratic instantiation (`example_superlinear_quadratic`), and an anisotropic
-   `EuclideanSpace ℝ (Fin 2)` non-vacuity witness (`centralized_bb_nonvacuity_witness`).
+   isotropic quadratic instantiation (`example_superlinear_quadratic`), and anisotropic
+   `EuclideanSpace ℝ (Fin 2)` non-vacuity witnesses (`centralized_bb_nonvacuity_witness`,
+   `centralized_bb2_nonvacuity_witness`).
 
 ## Main declarations
 
@@ -54,21 +55,19 @@ Emiola (2022), `arXiv:2206.09285`.
 - **Convergence & witnesses**: `lemma_centralized_bb1_step_contraction`, `lemma_centralized_bb1`,
   `lemma_centralized_bb2_step_contraction`, `lemma_centralized_bb2`,
   `corollary_superlinear_centralized_repaired`, `example_superlinear_quadratic`,
-  `centralized_bb_nonvacuity_witness`.
+  `centralized_bb_nonvacuity_witness`, `centralized_bb2_nonvacuity_witness`.
 
 ## Source correspondence
 
-Anchored to `main.tex`:
-- `\label{eqn:quadratic}`,
-  `\label{alg:algorithm}`: `centralizedStepDev`, `centralizedGradDev`, `centralizedBBStep1`,
-  `centralizedBBStep2`, `centralizedBB1Iter`, `centralizedBB2Iter`.
-- `\label{assume-bounded-G}`,
-  `\label{Assumption4}`: `BoundedDecisionSet`, `BoundedIterates`, `BoundedGradients`,
+Anchored to `arXiv:2206.09285v1`:
+- Equation `(2)`, Algorithm `1`: `centralizedStepDev`, `centralizedGradDev`,
+  `centralizedBBStep1`, `centralizedBBStep2`, `centralizedBB1Iter`, `centralizedBB2Iter`.
+- Assumptions `1`–`4`: `BoundedDecisionSet`, `BoundedIterates`, `BoundedGradients`,
   `StrictSecantCurvature`, `strictSecantCurvature_of_strongConvex`.
-- `\label{lemmacentralized1}`: `bbStepUpperBound`, `nesterovCurvatureCoeff`,
+- Lemma `1`: `bbStepUpperBound`, `nesterovCurvatureCoeff`,
   `lemma_centralized_bb1_step_contraction`, `lemma_centralized_bb1`.
-- `\label{lemmacentralized2}`: `lemma_centralized_bb2_step_contraction`, `lemma_centralized_bb2`.
-- `\label{cor:superlinear}`, `\label{eqn:superlinear}`:
+- Lemma `2`: `lemma_centralized_bb2_step_contraction`, `lemma_centralized_bb2`.
+- Corollary `2`, Example `1` (Equation `(23)`):
   `corollary_superlinear_centralized_repaired`, `example_superlinear_quadratic`.
 
 ## Formalization Notes
@@ -85,7 +84,7 @@ Anchored to `main.tex`:
   `‖x(k + 1) - x*‖ ≤ ε k * ‖x(k) - x*‖`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_09285
 
@@ -97,34 +96,37 @@ open scoped InnerProductSpace RealInnerProductSpace
 section ProblemAndBBDefs
 
 /-- Successive iterate displacement `s(k) = x(k + 1) - x(k)` at step `k`. -/
+@[nolint defsWithUnderscore]
 def centralizedStepDev {E : Type*} [Sub E] (x : ℕ → E) (k : ℕ) : E :=
   x (k + 1) - x k
 
 /-- Definitional unfolding of `centralizedStepDev`. -/
 theorem centralizedStepDev_def {E : Type*} [Sub E] (x : ℕ → E) (k : ℕ) :
-    centralizedStepDev x k = x (k + 1) - x k := rfl
+    centralizedStepDev x k = x (k + 1) - x k := by rfl
 
 /-- Evaluation of `centralizedStepDev` at step `k`. -/
 @[simp, grind =]
 theorem centralizedStepDev_apply {E : Type*} [Sub E] (x : ℕ → E) (k : ℕ) :
-    centralizedStepDev x k = x (k + 1) - x k := rfl
+    centralizedStepDev x k = x (k + 1) - x k := by rfl
 
 /-- Successive gradient difference `y(k) = g(x(k + 1)) - g(x(k))` at step `k`. -/
+@[nolint defsWithUnderscore]
 def centralizedGradDev {E : Type*} [Sub E] (g : E → E) (x : ℕ → E) (k : ℕ) : E :=
   g (x (k + 1)) - g (x k)
 
 /-- Definitional unfolding of `centralizedGradDev`. -/
 theorem centralizedGradDev_def {E : Type*} [Sub E] (g : E → E) (x : ℕ → E) (k : ℕ) :
-    centralizedGradDev g x k = g (x (k + 1)) - g (x k) := rfl
+    centralizedGradDev g x k = g (x (k + 1)) - g (x k) := by rfl
 
 /-- Evaluation of `centralizedGradDev` at step `k`. -/
 @[simp, grind =]
 theorem centralizedGradDev_apply {E : Type*} [Sub E] (g : E → E) (x : ℕ → E) (k : ℕ) :
-    centralizedGradDev g x k = g (x (k + 1)) - g (x k) := rfl
+    centralizedGradDev g x k = g (x (k + 1)) - g (x k) := by rfl
 
 /-- First (long) centralized Barzilai–Borwein step-size sequence `α₁(k)` along a trajectory
 `x : ℕ → E`, initialized at `α₀` for `k = 0` and equal to
 `‖s(k)‖ ^ 2 / ⟪s(k), y(k)⟫_ℝ` at step `k + 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def centralizedBBStep1 {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (g : E → E) (α₀ : ℝ) (x : ℕ → E) : ℕ → ℝ
   | 0 => α₀
@@ -143,14 +145,14 @@ theorem centralizedBBStep1_def {E : Type*} [NormedAddCommGroup E]
 @[simp, grind =]
 theorem centralizedBBStep1_zero {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (g : E → E) (α₀ : ℝ) (x : ℕ → E) :
-    centralizedBBStep1 g α₀ x 0 = α₀ := rfl
+    centralizedBBStep1 g α₀ x 0 = α₀ := by rfl
 
 /-- Inductive step `k + 1` of `centralizedBBStep1`. -/
 @[simp, grind =]
 theorem centralizedBBStep1_succ {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (g : E → E) (α₀ : ℝ) (x : ℕ → E) (k : ℕ) :
     centralizedBBStep1 g α₀ x (k + 1) =
-      Optimization.bbStepLong (centralizedStepDev x k) (centralizedGradDev g x k) := rfl
+      Optimization.bbStepLong (centralizedStepDev x k) (centralizedGradDev g x k) := by rfl
 
 /-- Along `Optimization.bbLongSeq g α₀ x₀`, `centralizedBBStep1` agrees with
 `Optimization.bbLongStep` at every step `k`. -/
@@ -167,6 +169,7 @@ theorem centralizedBBStep1_eq_bbLongStep {E : Type*} [NormedAddCommGroup E]
 /-- Second (short) centralized Barzilai–Borwein step-size sequence `α₂(k)` along a trajectory
 `x : ℕ → E`, initialized at `α₀` for `k = 0` and equal to
 `⟪s(k), y(k)⟫_ℝ / ‖y(k)‖ ^ 2` at step `k + 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def centralizedBBStep2 {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (g : E → E) (α₀ : ℝ) (x : ℕ → E) : ℕ → ℝ
   | 0 => α₀
@@ -185,14 +188,14 @@ theorem centralizedBBStep2_def {E : Type*} [NormedAddCommGroup E]
 @[simp, grind =]
 theorem centralizedBBStep2_zero {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (g : E → E) (α₀ : ℝ) (x : ℕ → E) :
-    centralizedBBStep2 g α₀ x 0 = α₀ := rfl
+    centralizedBBStep2 g α₀ x 0 = α₀ := by rfl
 
 /-- Inductive step `k + 1` of `centralizedBBStep2`. -/
 @[simp, grind =]
 theorem centralizedBBStep2_succ {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (g : E → E) (α₀ : ℝ) (x : ℕ → E) (k : ℕ) :
     centralizedBBStep2 g α₀ x (k + 1) =
-      Optimization.bbStepShort (centralizedStepDev x k) (centralizedGradDev g x k) := rfl
+      Optimization.bbStepShort (centralizedStepDev x k) (centralizedGradDev g x k) := by rfl
 
 /-- Along `Optimization.bbShortSeq g α₀ x₀`, `centralizedBBStep2` agrees with
 `Optimization.bbShortStep` at every step `k`. -/
@@ -208,6 +211,7 @@ theorem centralizedBBStep2_eq_bbShortStep {E : Type*} [NormedAddCommGroup E]
 
 /-- Centralized BB1 iterate sequence `x(k)` generated by the first Barzilai–Borwein step size
 from initial point `x₀` and initial step size `α₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def centralizedBB1Iter {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (g : E → E) (α₀ : ℝ) (x₀ : E) : ℕ → E :=
   Optimization.bbLongSeq g α₀ x₀
@@ -215,13 +219,13 @@ noncomputable def centralizedBB1Iter {E : Type*} [NormedAddCommGroup E]
 /-- Definitional unfolding of `centralizedBB1Iter`. -/
 theorem centralizedBB1Iter_def {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (g : E → E) (α₀ : ℝ) (x₀ : E) :
-    centralizedBB1Iter g α₀ x₀ = Optimization.bbLongSeq g α₀ x₀ := rfl
+    centralizedBB1Iter g α₀ x₀ = Optimization.bbLongSeq g α₀ x₀ := by rfl
 
 /-- Base case `k = 0` of `centralizedBB1Iter`. -/
 @[simp, grind =]
 theorem centralizedBB1Iter_zero {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (g : E → E) (α₀ : ℝ) (x₀ : E) :
-    centralizedBB1Iter g α₀ x₀ 0 = x₀ := rfl
+    centralizedBB1Iter g α₀ x₀ 0 = x₀ := by rfl
 
 /-- Inductive step `k + 1` of `centralizedBB1Iter`. -/
 @[simp, grind =]
@@ -235,6 +239,7 @@ theorem centralizedBB1Iter_succ {E : Type*} [NormedAddCommGroup E]
 
 /-- Centralized BB2 iterate sequence `x(k)` generated by the second Barzilai–Borwein step size
 from initial point `x₀` and initial step size `α₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def centralizedBB2Iter {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (g : E → E) (α₀ : ℝ) (x₀ : E) : ℕ → E :=
   Optimization.bbShortSeq g α₀ x₀
@@ -242,13 +247,13 @@ noncomputable def centralizedBB2Iter {E : Type*} [NormedAddCommGroup E]
 /-- Definitional unfolding of `centralizedBB2Iter`. -/
 theorem centralizedBB2Iter_def {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (g : E → E) (α₀ : ℝ) (x₀ : E) :
-    centralizedBB2Iter g α₀ x₀ = Optimization.bbShortSeq g α₀ x₀ := rfl
+    centralizedBB2Iter g α₀ x₀ = Optimization.bbShortSeq g α₀ x₀ := by rfl
 
 /-- Base case `k = 0` of `centralizedBB2Iter`. -/
 @[simp, grind =]
 theorem centralizedBB2Iter_zero {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (g : E → E) (α₀ : ℝ) (x₀ : E) :
-    centralizedBB2Iter g α₀ x₀ 0 = x₀ := rfl
+    centralizedBB2Iter g α₀ x₀ 0 = x₀ := by rfl
 
 /-- Inductive step `k + 1` of `centralizedBB2Iter`. -/
 @[simp, grind =]
@@ -262,21 +267,23 @@ theorem centralizedBB2Iter_succ {E : Type*} [NormedAddCommGroup E]
 
 /-- Nesterov step-size upper bound `c₁ = 2 / (μ + L)` for `μ`-strongly convex, `L`-smooth
 objectives. -/
+@[nolint defsWithUnderscore]
 noncomputable def bbStepUpperBound (μ L : ℝ) : ℝ :=
   2 / (μ + L)
 
 /-- Definitional unfolding of `bbStepUpperBound`. -/
 theorem bbStepUpperBound_def (μ L : ℝ) :
-    bbStepUpperBound μ L = 2 / (μ + L) := rfl
+    bbStepUpperBound μ L = 2 / (μ + L) := by rfl
 
 /-- Nesterov curvature coefficient `c₂ = 2 * μ * L / (μ + L)` for `μ`-strongly convex,
 `L`-smooth objectives. -/
+@[nolint defsWithUnderscore]
 noncomputable def nesterovCurvatureCoeff (μ L : ℝ) : ℝ :=
   2 * μ * L / (μ + L)
 
 /-- Definitional unfolding of `nesterovCurvatureCoeff`. -/
 theorem nesterovCurvatureCoeff_def (μ L : ℝ) :
-    nesterovCurvatureCoeff μ L = 2 * μ * L / (μ + L) := rfl
+    nesterovCurvatureCoeff μ L = 2 * μ * L / (μ + L) := by rfl
 
 /-- Lower inclusion `1 / L ≤ bbStepUpperBound μ L` for `0 < μ ≤ L`. -/
 theorem one_div_le_bbStepUpperBound {μ L : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L) :
@@ -323,12 +330,13 @@ end ProblemAndBBDefs
 section StandingAssumptions
 
 /-- Boundedness of the decision set `𝒳 ⊆ E` in the sense of `Bornology.IsBounded`. -/
+@[nolint defsWithUnderscore]
 def BoundedDecisionSet {E : Type*} [NormedAddCommGroup E] (𝒳 : Set E) : Prop :=
   Bornology.IsBounded 𝒳
 
 /-- Definitional unfolding of `BoundedDecisionSet`. -/
 theorem boundedDecisionSet_def {E : Type*} [NormedAddCommGroup E] (𝒳 : Set E) :
-    BoundedDecisionSet 𝒳 = Bornology.IsBounded 𝒳 := rfl
+    BoundedDecisionSet 𝒳 = Bornology.IsBounded 𝒳 := by rfl
 
 /-- Characterization of `BoundedDecisionSet 𝒳` as existence of a nonnegative norm bound `B ≥ 0`
 such that `‖x‖ ≤ B` for all `x ∈ 𝒳`. -/
@@ -345,14 +353,16 @@ theorem boundedDecisionSet_iff_exists_norm_le {E : Type*} [NormedAddCommGroup E]
     exact ⟨B, fun x hx ↦ mem_closedBall_zero_iff.mpr (hB x hx)⟩
 
 /-- Uniform norm boundedness `‖x k‖ ≤ B` for all iterates `k : ℕ`. -/
+@[nolint defsWithUnderscore]
 def BoundedIterates {E : Type*} [NormedAddCommGroup E] (x : ℕ → E) (B : ℝ) : Prop :=
   ∀ k : ℕ, ‖x k‖ ≤ B
 
 /-- Definitional unfolding of `BoundedIterates`. -/
 theorem boundedIterates_def {E : Type*} [NormedAddCommGroup E] (x : ℕ → E) (B : ℝ) :
-    BoundedIterates x B = (∀ k : ℕ, ‖x k‖ ≤ B) := rfl
+    BoundedIterates x B = (∀ k : ℕ, ‖x k‖ ≤ B) := by rfl
 
 /-- Uniform gradient norm boundedness `‖g (x k)‖ ≤ G` along an iterate sequence `x : ℕ → E`. -/
+@[nolint defsWithUnderscore]
 def BoundedGradients {E : Type*} [NormedAddCommGroup E] (g : E → E) (x : ℕ → E)
     (G : ℝ) : Prop :=
   ∀ k : ℕ, ‖g (x k)‖ ≤ G
@@ -360,9 +370,10 @@ def BoundedGradients {E : Type*} [NormedAddCommGroup E] (g : E → E) (x : ℕ �
 /-- Definitional unfolding of `BoundedGradients`. -/
 theorem boundedGradients_def {E : Type*} [NormedAddCommGroup E] (g : E → E) (x : ℕ → E)
     (G : ℝ) :
-    BoundedGradients g x G = (∀ k : ℕ, ‖g (x k)‖ ≤ G) := rfl
+    BoundedGradients g x G = (∀ k : ℕ, ‖g (x k)‖ ≤ G) := by rfl
 
 /-- Strict secant curvature condition `0 < ⟪s(k), y(k)⟫_ℝ` for all steps `k : ℕ`. -/
+@[nolint defsWithUnderscore]
 def StrictSecantCurvature {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (g : E → E) (x : ℕ → E) : Prop :=
   ∀ k : ℕ, 0 < ⟪centralizedStepDev x k, centralizedGradDev g x k⟫_ℝ
@@ -371,7 +382,7 @@ def StrictSecantCurvature {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
 theorem strictSecantCurvature_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (g : E → E) (x : ℕ → E) :
     StrictSecantCurvature g x =
-      (∀ k : ℕ, 0 < ⟪centralizedStepDev x k, centralizedGradDev g x k⟫_ℝ) := rfl
+      (∀ k : ℕ, 0 < ⟪centralizedStepDev x k, centralizedGradDev g x k⟫_ℝ) := by rfl
 
 /-- Strong convexity (`0 < μ`) with differentiable gradient field `g` implies
 `StrictSecantCurvature g x` whenever consecutive iterates are distinct (`x (k + 1) ≠ x k`). -/
@@ -993,6 +1004,135 @@ theorem centralized_bb_nonvacuity_witness :
     hcurv_safe, hbd_set, hbd_iter, hbd_grad, hx0_bb1_1, hx0_bb2_1,
     fun k ↦ ?_, strictSecantCurvature_of_strongConvex zero_lt_one hsc hlg.hasFDerivAt hxObl_ne⟩
   rw [(hxObl_inv k).2, bbStepUpperBound_def]
+  constructor <;> norm_num
+
+/-- Joint intended-domain non-vacuity witness for `lemma_centralized_bb2` on
+`EuclideanSpace ℝ (Fin 2)` with `A = diag(1, 4)`, `μ = 1 < L = 4`, `α₀ = 2 / 5`, and oblique
+initial point `x₀ = (8, 1)`: verifies `ContDiff ℝ 2`, `StrongConvexOn`, `HasLipschitzGrad`,
+`IsMinOn`, `1 / L ≤ α₂(k) ≤ bbStepUpperBound μ L` for all `k`, `StrictSecantCurvature`,
+`BoundedDecisionSet`, `BoundedIterates`, and `BoundedGradients`. -/
+theorem centralized_bb2_nonvacuity_witness :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 4]
+    let f : EuclideanSpace ℝ (Fin 2) → ℝ := fun q ↦ (1 / 2 : ℝ) * ⟪q, A.toEuclideanLin q⟫_ℝ
+    let g : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := A.toEuclideanLin
+    let x₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![8, 1]
+    let x := centralizedBB2Iter g (2 / 5) x₀
+    (1 : ℝ) < 4 ∧
+      ContDiff ℝ 2 f ∧
+      StrongConvexOn Set.univ 1 f ∧
+      TauCeti.HasLipschitzGrad 4 f g ∧
+      IsMinOn f Set.univ 0 ∧
+      (∀ k : ℕ, 1 / 4 ≤ centralizedBBStep2 g (2 / 5) x k ∧
+        centralizedBBStep2 g (2 / 5) x k ≤ bbStepUpperBound 1 4) ∧
+      StrictSecantCurvature g x ∧
+      BoundedDecisionSet (Set.range x) ∧
+      BoundedIterates x 9 ∧
+      BoundedGradients g x 36 := by
+  intro A f g x₀ x
+  have hA_pd : A.PosDef := Matrix.posDef_diagonal_iff.mpr fun i ↦ by fin_cases i <;> norm_num
+  have h1A : (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) ≤ A := by
+    rw [Matrix.le_iff, show A - (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) =
+      Matrix.diagonal ![0, 3] by ext i j; fin_cases i <;> fin_cases j <;> simp [A]; norm_num]
+    exact Matrix.PosSemidef.diagonal fun i ↦ by fin_cases i <;> norm_num
+  have hA4 : A ≤ (4 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+    rw [Matrix.le_iff, show (4 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) - A =
+      Matrix.diagonal ![3, 0] by ext i j; fin_cases i <;> fin_cases j <;> simp [A]; norm_num]
+    exact Matrix.PosSemidef.diagonal fun i ↦ by fin_cases i <;> norm_num
+  have hC2 : ContDiff ℝ 2 f := by
+    let gCLM : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
+      A.toEuclideanLin.toContinuousLinearMap
+    have heq : f = fun q : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ⟪q, gCLM q⟫_ℝ := rfl
+    rw [heq]
+    exact (contDiff_const.mul (contDiff_id.inner ℝ gCLM.contDiff)).of_le le_top
+  have hf_eq : f = Optimization.quadObj A 0 := by ext q; simp [f, Optimization.quadObj_def]
+  have hsc : StrongConvexOn Set.univ 1 f := hf_eq ▸ Optimization.strongConvexOn_quadObj h1A 0
+  have hlg : TauCeti.HasLipschitzGrad 4 f g := by
+    rw [hf_eq]
+    have hraw := Optimization.hasLipschitzGrad_quadObj (by norm_num) hA_pd.posSemidef hA4 0
+    have hgeq : (fun q : EuclideanSpace ℝ (Fin 2) ↦ A.toEuclideanLin q - 0) = g := by
+      ext q; simp [g]
+    rwa [hgeq] at hraw
+  have hmin : IsMinOn f Set.univ 0 := by
+    rw [hf_eq, Optimization.isMinOn_quadObj_iff_eq hA_pd 0 0]; simp
+  have hg_apply : ∀ (u v : ℝ),
+      g (WithLp.toLp 2 ![u, v]) = WithLp.toLp 2 ![u, 4 * v] := fun u v ↦ by
+    refine fin2_ext_ofLp ?_ ?_ <;>
+      simp [g, A, Matrix.toEuclideanLin, Matrix.toLpLin_apply,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  have hx_inv : ∀ k : ℕ,
+      x k = WithLp.toLp 2 ![8 * (3 / 5 : ℝ) ^ k, (-3 / 5 : ℝ) ^ k] ∧
+      centralizedBBStep2 g (2 / 5) x k = 2 / 5 := by
+    intro k
+    induction k with
+    | zero =>
+      refine ⟨fin2_ext_ofLp (by simp [x, x₀]) (by simp [x, x₀]), centralizedBBStep2_zero _ _ _⟩
+    | succ k ih =>
+      rcases ih with ⟨ihx, ihα⟩
+      have hx_succ : x (k + 1) =
+          WithLp.toLp 2 ![8 * (3 / 5 : ℝ) ^ (k + 1), (-3 / 5 : ℝ) ^ (k + 1)] := by
+        dsimp only [x] at ihx ihα ⊢
+        rw [centralizedBB2Iter_succ, ihx, ihα, hg_apply]
+        refine fin2_ext_ofLp ?_ ?_
+        · simp only [PiLp.sub_apply, PiLp.smul_apply, Matrix.cons_val_zero, smul_eq_mul]; ring
+        · simp only [PiLp.sub_apply, PiLp.smul_apply, Matrix.cons_val_one, Matrix.cons_val_zero,
+            smul_eq_mul]; ring
+      refine ⟨hx_succ, ?_⟩
+      rw [centralizedBBStep2_succ, centralizedStepDev_apply, centralizedGradDev_apply,
+        hx_succ, ihx, hg_apply, hg_apply, Optimization.bbStepShort_def,
+        fin2_inner_eq, fin2_norm_sq_eq]
+      simp only [PiLp.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+      have hpos : (0 : ℝ) < (9 / 25 : ℝ) ^ k := pow_pos (by norm_num) k
+      have h1 : 8 * (3 / 5 : ℝ) ^ (k + 1) - 8 * (3 / 5 : ℝ) ^ k = -(16 / 5) * (3 / 5 : ℝ) ^ k := by
+        ring
+      have h2 : (-3 / 5 : ℝ) ^ (k + 1) - (-3 / 5 : ℝ) ^ k = -(8 / 5) * (-3 / 5 : ℝ) ^ k := by
+        ring
+      have h3 : 4 * (-3 / 5 : ℝ) ^ (k + 1) - 4 * (-3 / 5 : ℝ) ^ k =
+          -(32 / 5) * (-3 / 5 : ℝ) ^ k := by ring
+      have hp1 : (3 / 5 : ℝ) ^ k * (3 / 5 : ℝ) ^ k = (9 / 25 : ℝ) ^ k := by
+        rw [← sq, ← pow_mul, mul_comm k 2, pow_mul]; norm_num
+      have hp2 : (-3 / 5 : ℝ) ^ k * (-3 / 5 : ℝ) ^ k = (9 / 25 : ℝ) ^ k := by
+        rw [← sq, ← pow_mul, mul_comm k 2, pow_mul]; norm_num
+      have hnum : (8 * (3 / 5 : ℝ) ^ (k + 1) - 8 * (3 / 5 : ℝ) ^ k) *
+            (8 * (3 / 5 : ℝ) ^ (k + 1) - 8 * (3 / 5 : ℝ) ^ k) +
+          ((-3 / 5 : ℝ) ^ (k + 1) - (-3 / 5 : ℝ) ^ k) *
+            (4 * (-3 / 5 : ℝ) ^ (k + 1) - 4 * (-3 / 5 : ℝ) ^ k) =
+          (512 / 25 : ℝ) * (9 / 25 : ℝ) ^ k := by rw [h1, h2, h3]; linarith
+      have hden : (8 * (3 / 5 : ℝ) ^ (k + 1) - 8 * (3 / 5 : ℝ) ^ k) ^ 2 +
+          (4 * (-3 / 5 : ℝ) ^ (k + 1) - 4 * (-3 / 5 : ℝ) ^ k) ^ 2 =
+          (1280 / 25 : ℝ) * (9 / 25 : ℝ) ^ k := by
+        rw [h1, h3, mul_pow, mul_pow, ← pow_mul, ← pow_mul, mul_comm k 2, pow_mul, pow_mul]
+        norm_num; ring
+      rw [hnum, hden]; field_simp [hpos.ne']; norm_num
+  have hx_ne : ∀ k : ℕ, x (k + 1) ≠ x k := fun k heq ↦ by
+    have h0 := congrArg (fun z ↦ z.ofLp 0) heq
+    rw [(hx_inv (k + 1)).1, (hx_inv k).1] at h0
+    simp only [Matrix.cons_val_zero, pow_succ'] at h0
+    exact (pow_ne_zero k (by norm_num : (3 / 5 : ℝ) ≠ 0)) (by linarith)
+  have hx_norm : ∀ k : ℕ, ‖x k‖ ≤ 9 := fun k ↦ by
+    have hsq : ‖x k‖ ^ 2 ≤ 9 ^ 2 := by
+      rw [(hx_inv k).1, fin2_norm_sq_eq]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_pow]
+      have hp1 : ((3 / 5 : ℝ) ^ k) ^ 2 = (9 / 25 : ℝ) ^ k := by
+        rw [← pow_mul, mul_comm k 2, pow_mul]; norm_num
+      have hp2 : ((-3 / 5 : ℝ) ^ k) ^ 2 = (9 / 25 : ℝ) ^ k := by
+        rw [← pow_mul, mul_comm k 2, pow_mul]; norm_num
+      have hle : (9 / 25 : ℝ) ^ k ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+      rw [hp1, hp2]; norm_num at hle ⊢; nlinarith
+    exact (sq_le_sq₀ (norm_nonneg _) (by norm_num)).1 hsq
+  have hbd_set : BoundedDecisionSet (Set.range x) :=
+    (boundedDecisionSet_iff_exists_norm_le _).mpr
+      ⟨9, by norm_num, by rintro _ ⟨k, rfl⟩; exact hx_norm k⟩
+  have hbd_grad : BoundedGradients g x 36 := fun k ↦ by
+    have hg0 : g 0 = 0 := hlg.grad_eq_zero_of_isMin hmin
+    calc ‖g (x k)‖ = ‖g (x k) - g 0‖ := by rw [hg0, sub_zero]
+      _ ≤ 4 * ‖x k - 0‖ := hlg.lipschitz (x k) 0
+      _ = 4 * ‖x k‖ := by rw [sub_zero]
+      _ ≤ 4 * 9 := mul_le_mul_of_nonneg_left (hx_norm k) (by norm_num)
+      _ = 36 := by norm_num
+  refine ⟨by norm_num, hC2, hsc, hlg, hmin, fun k ↦ ?_,
+    strictSecantCurvature_of_strongConvex zero_lt_one hsc hlg.hasFDerivAt hx_ne,
+    hbd_set, hx_norm, hbd_grad⟩
+  rw [(hx_inv k).2, bbStepUpperBound_def]
   constructor <;> norm_num
 
 end ConvergenceTheorems

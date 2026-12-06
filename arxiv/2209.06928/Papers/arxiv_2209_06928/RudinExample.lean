@@ -56,8 +56,8 @@ provides compiling joint intended-domain non-vacuity witnesses:
 
 ## Formalization notes
 
-None in this module (see `Papers/arxiv-2209.06928/SharpnessCounterexamples.lean` and
-`Papers/arxiv-2209.06928/README.md`, `## Formalization Notes`).
+None in this module (see `Papers/arxiv_2209_06928/SharpnessCounterexamples.lean` and
+`README.md`, `## Formalization Notes`).
 -/
 
 public section

@@ -25,7 +25,7 @@ import Mathlib.Tactic.Push
 # Cross-Section Isolation Lower Bound for Multidimensional 0-1 Matrix Semisaturation
 
 Cross-section isolation and the `Ω(n^{d - d'})` semisaturation lower bound from Section 4
-(`\label{lemma:only}`, lines 117–126) of Shen-Fu Tsai,
+(Lemma 5, lines 117–126) of Shen-Fu Tsai,
 *Saturation of multidimensional 0-1 matrices* (`arXiv:2208.12682v1`):
 
 * `ZeroOneMatrix.IsUniqueOneInCrossSectionsOfDim`,

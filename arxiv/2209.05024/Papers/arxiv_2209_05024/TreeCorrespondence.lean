@@ -56,7 +56,7 @@ Corresponds to `paper.tex` (`arXiv:2209.05024v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_05024
 
@@ -65,12 +65,14 @@ open scoped BigOperators
 section GraphCorrespondence
 
 /-- Directed tree-edge indicator `\sum_{j=1}^{k-1} x_{u, j} y_{v, j}` (`paper.tex:184`). -/
+@[expose]
 def dirEdgeIndicator {V : Type*} {k : ℕ}
     (x : V → Fin k → ℝ) (y : V → Fin (k - 1) → ℝ) (u v : V) : ℝ :=
   ∑ j : Fin (k - 1), x u ⟨j.1, by omega⟩ * y v j
 
 /-- Penalty sum `\sum_{(u, v) \notin E} \sum_{j=1}^{k-1} x_{u, j} y_{v, j}`
 (`paper.tex:209, 263, 334`). -/
+@[expose]
 def nonEdgePenalty {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ}
     (x : V → Fin k → ℝ) (y : V → Fin (k - 1) → ℝ) : ℝ :=
   ∑ u : V, ∑ v : V, if ¬G.Adj u v then dirEdgeIndicator x y u v else 0
@@ -87,6 +89,7 @@ lemma nonEdgePenalty_def {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableR
   rfl
 
 /-- Undirected simple graph induced on `V` by a `RootedTreeOrdering V k`. -/
+@[expose]
 def orderingTree {V : Type*} {k : ℕ} (w : RootedTreeOrdering V k) : SimpleGraph V where
   Adj u v :=
     ∃ (i : Fin k) (hi : 1 ≤ i.1),
@@ -113,9 +116,10 @@ theorem orderingTree_adj_iff {V : Type*} {k : ℕ} (w : RootedTreeOrdering V k) 
       ∃ (i : Fin k) (hi : 1 ≤ i.1),
         (w.ord ⟨(w.par i hi).1, by omega⟩ = u ∧ w.ord i = v) ∨
           (w.ord ⟨(w.par i hi).1, by omega⟩ = v ∧ w.ord i = u) :=
-  Iff.rfl
+  by rfl
 
 /-- The `k`-element vertex subset spanned by `w : RootedTreeOrdering V k`. -/
+@[expose]
 def orderingVertexSet {V : Type*} {k : ℕ} (w : RootedTreeOrdering V k) : Finset V :=
   Finset.univ.map w.ord
 
@@ -124,6 +128,7 @@ lemma card_orderingVertexSet {V : Type*} {k : ℕ} (w : RootedTreeOrdering V k) 
   simp [orderingVertexSet]
 
 /-- Predicate characterizing a `k`-vertex tree subgraph `T ≤ G` supported on `S`. -/
+@[expose]
 def IsKTreeSubgraph {V : Type*} (G : SimpleGraph V) (k : ℕ) (S : Finset V)
     (T : SimpleGraph V) : Prop :=
   T ≤ G ∧ S.card = k ∧ (∀ u v, T.Adj u v → u ∈ S ∧ v ∈ S) ∧ (T.induce (S : Set V)).IsTree
@@ -281,6 +286,7 @@ theorem one_le_nonEdgePenalty_of_not_le {V : Type*} [Fintype V] [DecidableEq V]
   exact_mod_cast hpos
 
 /-- Symmetric edge-weight sum `\sum_{\{u, v\} \in E_T} W_{u, v}`. -/
+@[expose]
 noncomputable def edgeWeightSum {V : Type*} [Fintype V] (W : V → V → ℝ)
     (T : SimpleGraph V) [DecidableRel T.Adj] : ℝ :=
   (∑ u : V, ∑ v : V, if T.Adj u v then W u v else 0) / 2

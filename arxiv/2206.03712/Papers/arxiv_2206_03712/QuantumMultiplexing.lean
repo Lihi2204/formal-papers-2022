@@ -43,15 +43,14 @@ Appendix C):
 
 ## Source correspondence
 
-- `main.tex`: Section 3, Figure 4, Appendix C (, Figure 11), and Appendix A
-  (, Figures 7–8).
+- `main.tex`: Section 3, Figure 4, Appendix C (Figure 11), and Appendix A (Figures 7–8).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03712
 
@@ -133,7 +132,7 @@ noncomputable def opticalSwitchOp (k : ℕ) (j : Fin k) :
   QuantumInformation.zeroCnotOp (tbIdxAt_ne_railIdxAt 0 k j j)
 
 lemma opticalSwitchOp_def (k : ℕ) (j : Fin k) :
-    opticalSwitchOp k j = QuantumInformation.zeroCnotOp (tbIdxAt_ne_railIdxAt 0 k j j) := rfl
+    opticalSwitchOp k j = QuantumInformation.zeroCnotOp (tbIdxAt_ne_railIdxAt 0 k j j) := by rfl
 
 @[simp, grind =] lemma opticalSwitchOp_ket (k : ℕ) (j : Fin k) (z : Fin (2 * k + 1) → Bool) :
     opticalSwitchOp k j (QuantumInformation.ket z) = QuantumInformation.ket
@@ -153,7 +152,7 @@ noncomputable def posOpticalSwitchOp (k : ℕ) (j : Fin k) :
   QuantumInformation.cnotOp (tbIdxAt_ne_railIdxAt 0 k j j)
 
 lemma posOpticalSwitchOp_def (k : ℕ) (j : Fin k) :
-    posOpticalSwitchOp k j = QuantumInformation.cnotOp (tbIdxAt_ne_railIdxAt 0 k j j) := rfl
+    posOpticalSwitchOp k j = QuantumInformation.cnotOp (tbIdxAt_ne_railIdxAt 0 k j j) := by rfl
 
 @[simp, grind =] lemma posOpticalSwitchOp_ket (k : ℕ) (j : Fin k) (z : Fin (2 * k + 1) → Bool) :
     posOpticalSwitchOp k j (QuantumInformation.ket z) = QuantumInformation.ket
@@ -328,10 +327,10 @@ def multiplexedCircuitEquiv {extra k : ℕ} :
 
 @[simp] lemma multiplexedCircuitUnitary_nil (extra k : ℕ) :
     multiplexedCircuitUnitary ([] : List (MuxGate extra k)) =
-      LinearIsometryEquiv.refl ℂ (QuantumInformation.QubitSpace (2 * k + 1 + extra)) := rfl
+      LinearIsometryEquiv.refl ℂ (QuantumInformation.QubitSpace (2 * k + 1 + extra)) := by rfl
 @[simp] lemma multiplexedCircuitUnitary_cons {extra k : ℕ} (g : MuxGate extra k)
     (gs : List (MuxGate extra k)) : multiplexedCircuitUnitary (g :: gs) =
-      (multiplexedGateUnitary g).trans (multiplexedCircuitUnitary gs) := rfl
+      (multiplexedGateUnitary g).trans (multiplexedCircuitUnitary gs) := by rfl
 @[simp] lemma multiplexedCircuitUnitary_append {extra k : ℕ} (gs₁ gs₂ : List (MuxGate extra k)) :
     multiplexedCircuitUnitary (gs₁ ++ gs₂) =
       (multiplexedCircuitUnitary gs₁).trans (multiplexedCircuitUnitary gs₂) := by
@@ -339,10 +338,10 @@ def multiplexedCircuitEquiv {extra k : ℕ} :
 
 @[simp] lemma multiplexedCircuitEquiv_nil (extra k : ℕ) :
     multiplexedCircuitEquiv ([] : List (MuxGate extra k)) =
-      Equiv.refl (Fin (2 * k + 1 + extra) → Bool) := rfl
+      Equiv.refl (Fin (2 * k + 1 + extra) → Bool) := by rfl
 @[simp] lemma multiplexedCircuitEquiv_cons {extra k : ℕ} (g : MuxGate extra k)
     (gs : List (MuxGate extra k)) : multiplexedCircuitEquiv (g :: gs) =
-      (multiplexedGateEquiv g).trans (multiplexedCircuitEquiv gs) := rfl
+      (multiplexedGateEquiv g).trans (multiplexedCircuitEquiv gs) := by rfl
 @[simp] lemma multiplexedCircuitEquiv_append {extra k : ℕ} (gs₁ gs₂ : List (MuxGate extra k)) :
     multiplexedCircuitEquiv (gs₁ ++ gs₂) =
       (multiplexedCircuitEquiv gs₁).trans (multiplexedCircuitEquiv gs₂) := by
@@ -380,28 +379,28 @@ def muxCountToffoli {extra k : ℕ} : List (MuxGate extra k) → ℕ
 
 /-- Total decomposed $\mathrm{CX}$ cost $6 \cdot \#\mathrm{C}_2 X + \#\mathrm{CX}$ of a multiplexed
 circuit (optical switches use only passive routing and consume $0$ $\mathrm{CX}$ gates). -/
-def muxTotalDecomposedCX {extra k : ℕ} (gs : List (MuxGate extra k)) : ℕ :=
+@[expose] def muxTotalDecomposedCX {extra k : ℕ} (gs : List (MuxGate extra k)) : ℕ :=
   6 * muxCountToffoli gs + muxCountCX gs
 
-@[simp] lemma muxCountOS_nil (extra k : ℕ) : muxCountOS ([] : List (MuxGate extra k)) = 0 := rfl
+@[simp] lemma muxCountOS_nil (extra k : ℕ) : muxCountOS ([] : List (MuxGate extra k)) = 0 := by rfl
 @[simp] lemma muxCountOS_cons {extra k : ℕ} (g : MuxGate extra k) (gs : List (MuxGate extra k)) :
-    muxCountOS (g :: gs) = muxGateOSCost g + muxCountOS gs := rfl
+    muxCountOS (g :: gs) = muxGateOSCost g + muxCountOS gs := by rfl
 @[simp] lemma muxCountOS_append {extra k : ℕ} (gs₁ gs₂ : List (MuxGate extra k)) :
     muxCountOS (gs₁ ++ gs₂) = muxCountOS gs₁ + muxCountOS gs₂ := by
   induction gs₁ with | nil => simp | cons g gs₁ ih => simp [ih, Nat.add_assoc]
 
-@[simp] lemma muxCountCX_nil (extra k : ℕ) : muxCountCX ([] : List (MuxGate extra k)) = 0 := rfl
+@[simp] lemma muxCountCX_nil (extra k : ℕ) : muxCountCX ([] : List (MuxGate extra k)) = 0 := by rfl
 @[simp] lemma muxCountCX_cons {extra k : ℕ} (g : MuxGate extra k) (gs : List (MuxGate extra k)) :
-    muxCountCX (g :: gs) = muxGateCXCost g + muxCountCX gs := rfl
+    muxCountCX (g :: gs) = muxGateCXCost g + muxCountCX gs := by rfl
 @[simp] lemma muxCountCX_append {extra k : ℕ} (gs₁ gs₂ : List (MuxGate extra k)) :
     muxCountCX (gs₁ ++ gs₂) = muxCountCX gs₁ + muxCountCX gs₂ := by
   induction gs₁ with | nil => simp | cons g gs₁ ih => simp [ih, Nat.add_assoc]
 
 @[simp] lemma muxCountToffoli_nil (extra k : ℕ) :
-    muxCountToffoli ([] : List (MuxGate extra k)) = 0 := rfl
+    muxCountToffoli ([] : List (MuxGate extra k)) = 0 := by rfl
 @[simp] lemma muxCountToffoli_cons {extra k : ℕ} (g : MuxGate extra k)
     (gs : List (MuxGate extra k)) :
-    muxCountToffoli (g :: gs) = muxGateToffoliCost g + muxCountToffoli gs := rfl
+    muxCountToffoli (g :: gs) = muxGateToffoliCost g + muxCountToffoli gs := by rfl
 @[simp] lemma muxCountToffoli_append {extra k : ℕ} (gs₁ gs₂ : List (MuxGate extra k)) :
     muxCountToffoli (gs₁ ++ gs₂) = muxCountToffoli gs₁ + muxCountToffoli gs₂ := by
   induction gs₁ with | nil => simp | cons g gs₁ ih => simp [ih, Nat.add_assoc]

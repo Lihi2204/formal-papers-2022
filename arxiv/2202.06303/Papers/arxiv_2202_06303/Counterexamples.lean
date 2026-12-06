@@ -23,7 +23,7 @@ conditions in the relaxation exactness analysis of Shaofeng Lu, Minling Feng, an
 
 1. **Literal terminal quadratic-constraint omission (`Counterexample A`)**: on
    `Papers.arxiv_2202_06303.literalTerminalGapParams`, omitting `v_N^2 ≤ β_N` as literally written
-   in  (line 201) forces `β_2 = 0 < v_2^2` at every literal relaxed optimum and
+   in Equation (11) (line 201) forces `β_2 = 0 < v_2^2` at every literal relaxed optimum and
    yields a strictly lower objective than every nonconvex feasible trajectory
    (`Papers.arxiv_2202_06303.literalTerminalGapCounterexample`).
 2. **Interior regenerative-to-traction transition gap (`Counterexample B`)**: on
@@ -41,21 +41,27 @@ conditions in the relaxation exactness analysis of Shaofeng Lu, Minling Feng, an
   `Papers.arxiv_2202_06303.literalTerminalGapParams_def`,
   `Papers.arxiv_2202_06303.literalTerminalGapParams_isPhysical`,
   `Papers.arxiv_2202_06303.literalTerminalGapParams_flatStart`,
-  `Papers.arxiv_2202_06303.literalTerminalGapCounterexample`.
+  `Papers.arxiv_2202_06303.literalTerminalGapCounterexample`,
+  `Papers.arxiv_2202_06303.not_theorem1_literal`.
 * **Counterexample B (interior regenerative-to-traction transition gap)**:
   `Papers.arxiv_2202_06303.part2CounterParams`,
   `Papers.arxiv_2202_06303.part2CounterParams_def`,
   `Papers.arxiv_2202_06303.part2CounterParams_isPhysical`,
   `Papers.arxiv_2202_06303.part2CounterParams_flatStart`,
   `Papers.arxiv_2202_06303.part2Counter_strict_slack`,
-  `Papers.arxiv_2202_06303.part2RegenTransitionCounterexample`.
+  `Papers.arxiv_2202_06303.part2RegenTransitionCounterexample`,
+  `Papers.arxiv_2202_06303.not_theorem1_fullHorizon_unconditional`,
+  `Papers.arxiv_2202_06303.not_assumption2_at_fullRelaxedOptimal`.
 
 ## Source correspondence
 
-* `arXiv:2202.06303v1`, Section 2.2 (, line 201) vs. Section 3
-  (, line 335): `Papers.arxiv_2202_06303.literalTerminalGapCounterexample`.
-* `arXiv:2202.06303v1`, Subsection 3.2 (, lines 485–562):
-  `Papers.arxiv_2202_06303.part2RegenTransitionCounterexample`.
+* `arXiv:2202.06303v1`, Section 2.2 (Equation (11), line 201) vs. Section 3
+  (Assumption 2, line 335): `Papers.arxiv_2202_06303.literalTerminalGapCounterexample`,
+  `Papers.arxiv_2202_06303.not_theorem1_literal`,
+  `Papers.arxiv_2202_06303.not_assumption2_at_fullRelaxedOptimal`.
+* `arXiv:2202.06303v1`, Subsection 3.2 (lines 485–562):
+  `Papers.arxiv_2202_06303.part2RegenTransitionCounterexample`,
+  `Papers.arxiv_2202_06303.not_theorem1_fullHorizon_unconditional`.
 
 ## Formalization Notes
 
@@ -63,7 +69,7 @@ See `README.md#formalization-notes` (Items 1 and 3) for the exact statement disc
 illustrated by these counterexamples.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_06303
 
@@ -108,7 +114,7 @@ def literalTerminalGapParams : TrainParams 2 :=
 /-- Definitional equation for `Papers.arxiv_2202_06303.literalTerminalGapParams`. -/
 theorem literalTerminalGapParams_def :
     literalTerminalGapParams =
-      ⟨1, 2, 2, 10, ![0, 0], 1, 1, 1, 100, 100, 100, 1, 1, ![2, 2]⟩ := rfl
+      ⟨1, 2, 2, 10, ![0, 0], 1, 1, 1, 100, 100, 100, 1, 1, ![2, 2]⟩ := by rfl
 
 /-- `literalTerminalGapParams` satisfies all physical positivity and efficiency conditions. -/
 theorem literalTerminalGapParams_isPhysical : literalTerminalGapParams.IsPhysical := by
@@ -234,7 +240,7 @@ noncomputable def part2CounterParams : TrainParams 3 :=
 /-- Definitional equation for `Papers.arxiv_2202_06303.part2CounterParams`. -/
 theorem part2CounterParams_def :
     part2CounterParams =
-      ⟨1, 10, 4, 10, ![0, -10, 10], 1, 1, 1, 1000, 1000, 1000, 1, 1 / 4, ![2, 2, 2]⟩ := rfl
+      ⟨1, 10, 4, 10, ![0, -10, 10], 1, 1, 1, 1000, 1000, 1000, 1, 1 / 4, ![2, 2, 2]⟩ := by rfl
 
 /-- `part2CounterParams` satisfies all physical positivity and efficiency conditions. -/
 theorem part2CounterParams_isPhysical : part2CounterParams.IsPhysical := by
@@ -411,8 +417,9 @@ private theorem part2Counter_inv_step_bound {a : ℝ} (ha : 19 / 4 ≤ a) :
 /-- Counterexample to unconditional interior quadratic exactness on `part2CounterParams`:
 both formulations attain global optima; every full-horizon relaxed feasible trajectory has strict
 force and power slack on all segments; and every full-horizon relaxed optimum `S₂` satisfies the
-closed-form energy objective identity, attains `S₂.β 2 = 4`, strictly violates `S₂.v 2 ^ 2 < S₂.β 2`
-at transition `i = 1`, and strictly undercuts every nonconvex feasible trajectory. -/
+closed-form energy objective identity, attains `S₂.β 2 = 4`, strictly satisfies
+`S₂.v 2 ^ 2 < S₂.β 2` (violating `β_2 = v_2^2`) at transition `i = 1`, and strictly undercuts
+every nonconvex feasible trajectory. -/
 theorem part2RegenTransitionCounterexample :
     (∃ S₁ : NonconvexTraj 3, IsNonconvexOptimal part2CounterParams S₁) ∧
       (∃ S₂ : RelaxedTraj 3, IsFullRelaxedOptimal part2CounterParams S₂) ∧
@@ -516,5 +523,66 @@ theorem part2RegenTransitionCounterexample :
       rw [NonconvexTraj.toRelaxedTraj_objective, ← heq]; exact hopt₂.2 T hT⟩)
   rw [NonconvexTraj.toRelaxedTraj_v, NonconvexTraj.toRelaxedTraj_beta] at hlt
   exact lt_irrefl _ hlt
+
+/-! ### 3. Explicit Disproofs of Unconditional Literal Statements -/
+
+/-- Direct refutation of the literal Theorem 1 claim (`arXiv:2202.06303v1`, Theorem 1,
+lines 309–312) under `IsRelaxedOptimal` (`v_i^2 ≤ β_i` for `i = 1, ..., N - 1`): even under
+physical parameters and flat start (`M g ΔH_1 = 0`), a literal relaxed optimum need not attain
+`β_N = v_N^2` nor project to a nonconvex optimum, and a nonconvex optimum need not lift to a
+literal relaxed optimum. -/
+theorem not_theorem1_literal :
+    ¬ (∀ (N : ℕ) (hN : 0 < N) (P : TrainParams N),
+        P.IsPhysical →
+        P.mass * P.gravity * P.altDiff ⟨0, hN⟩ = 0 →
+        (∀ S₂ : RelaxedTraj N, IsRelaxedOptimal P S₂ →
+          (∀ i : Fin N, S₂.α i = 1 / S₂.v i.succ) ∧
+          (∀ i : Fin N, S₂.β i.succ = S₂.v i.succ ^ 2) ∧
+          IsNonconvexOptimal P S₂.toNonconvexTraj) ∧
+        (∀ S₁ : NonconvexTraj N, IsNonconvexOptimal P S₁ →
+          IsRelaxedOptimal P S₁.toRelaxedTraj)) := by
+  intro h
+  obtain ⟨⟨S₁, hS₁⟩, ⟨S₂, hS₂⟩, hgap⟩ := literalTerminalGapCounterexample
+  have hspec := h 2 (by decide) literalTerminalGapParams literalTerminalGapParams_isPhysical
+    literalTerminalGapParams_flatStart
+  have hβ : S₂.β 2 = S₂.v 2 ^ 2 := (hspec.1 S₂ hS₂).2.1 1
+  have hlt := (hgap S₂ hS₂).2.1
+  rw [hβ] at hlt
+  exact lt_irrefl _ hlt
+
+/-- Direct refutation of unconditional exactness even after extending `v_i^2 ≤ β_i` to all
+`i = 1, ..., N` (`IsFullRelaxedOptimal`): under `P.IsPhysical`, flat start, and strict force and
+power slack on every segment, exactness still fails in general (`part2CounterParams`). -/
+theorem not_theorem1_fullHorizon_unconditional :
+    ¬ (∀ (N : ℕ) (hN : 0 < N) (P : TrainParams N),
+        P.IsPhysical →
+        P.mass * P.gravity * P.altDiff ⟨0, hN⟩ = 0 →
+        (∀ S : RelaxedTraj N, IsFullRelaxedFeasible P S → ∀ k : Fin N,
+          (-P.maxForce < S.F k ∧ S.F k < P.maxForce) ∧
+          (-P.maxBrakePower * S.α k < S.F k ∧ S.F k < P.maxTractPower * S.α k)) →
+        ∀ S₂ : RelaxedTraj N, IsFullRelaxedOptimal P S₂ →
+          (∀ i : Fin N, S₂.α i = 1 / S₂.v i.succ) ∧
+          (∀ i : Fin N, S₂.β i.succ = S₂.v i.succ ^ 2)) := by
+  intro h
+  obtain ⟨_, ⟨S₂, hS₂⟩, hslack, hgap⟩ := part2RegenTransitionCounterexample
+  have hβ : S₂.β 2 = S₂.v 2 ^ 2 := (h 3 (by decide) part2CounterParams part2CounterParams_isPhysical
+    part2CounterParams_flatStart hslack S₂ hS₂).2 1
+  have hlt := (hgap S₂ hS₂).2.2.1
+  rw [hβ] at hlt
+  exact lt_irrefl _ hlt
+
+/-- Inconsistency of Assumption 2 (`v_N^2 < β_N`, `arXiv:2202.06303v1`, line 335) with
+full-horizon optimality under physical parameters, flat start, and terminal braking-power slack:
+because `β_N = v_N^2` holds at every such optimum (`beta_last_eq_sq_of_brakePower_slack`), the
+strict inequality `v_N^2 < β_N` is impossible. -/
+theorem not_assumption2_at_fullRelaxedOptimal {N : ℕ} (hN : 0 < N) {P : TrainParams N}
+    (hP : P.IsPhysical) {S : RelaxedTraj N} (hopt : IsFullRelaxedOptimal P S)
+    (hH0 : P.mass * P.gravity * P.altDiff ⟨0, hN⟩ = 0)
+    (hPlo : 1 < N → -P.maxBrakePower * S.α ⟨N - 1, Nat.sub_lt hN Nat.one_pos⟩ <
+      S.F ⟨N - 1, Nat.sub_lt hN Nat.one_pos⟩) :
+    ¬ (S.v (⟨N - 1, Nat.sub_lt hN Nat.one_pos⟩ : Fin N).succ ^ 2 <
+      S.β (⟨N - 1, Nat.sub_lt hN Nat.one_pos⟩ : Fin N).succ) := by
+  rw [beta_last_eq_sq_of_brakePower_slack hN hP hopt hH0 hPlo]
+  exact lt_irrefl _
 
 end Papers.arxiv_2202_06303

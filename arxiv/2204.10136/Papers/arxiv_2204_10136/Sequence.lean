@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bakir Farhi, "On a curious integer
-   sequence", arXiv:2204.10136, https://arxiv.org/abs/2204.10136. Original paper copyright (c)
+   sequence", arXiv:2204.10136v1, https://arxiv.org/abs/2204.10136. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.FieldTheory.Finite.Basic
 # The Curious Integer Sequence: Preliminaries, Closed Formula, and Generating Function
 
 This module formalizes Section 1 and the first part of Section 2 (Proposition 2.2 and
-Corollary 2.3) of Bakir Farhi's paper *On a curious integer sequence* (`arXiv:2204.10136`).
+Corollary 2.3) of Bakir Farhi's paper *On a curious integer sequence* (`arXiv:2204.10136v1`).
 It connects the paper's background on Legendre's factorial valuation formula, Stirling
 orthogonality and logarithmic generating series, Genocchi numbers (including Genocchi's
 integrality theorem and analytic exponential generating function) with the recurrent sequence
@@ -54,16 +54,16 @@ harmonic sum formula, and both its formal and analytic exponential generating fu
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2204.10136`):
-  - , `\eqref{eq12}`: `legendre_factorial_eq`, `two_padicValNat_factorial`
-  - `\eqref{eq13}`: `stirling_orthogonality_Icc`
-  - `\eqref{eq5}`: `hasSum_log_pow_div_factorial_stirlingFirst`
-  - `\eqref{eq4}` & Genocchi theorem: `genocchi_theorem`, `genocchiInt`,
-    `hasSum_genocchiNumber_mul_pow_div_factorial`
-  - `\eqref{eq10}`: `aSeq`, `aSeq_def`, `aSeq_zero`, `aSeq_succ`, `aSeq_rec_of_pos`,
-    `exists_int_aSeq_eq_div_two_pow`
-  - Proposition `\ref{p1}` (`\eqref{eq1}`): `aSeq_eq_factorial_div_two_pow_mul_sum`
-  - Corollary `\ref{coll1}` (`\eqref{eq2}`): `aEgf`, `two_sub_X_mul_aEgf`,
+- `main.tex` (`arXiv:2204.10136v1`):
+  - Section 1, Eq. (1.1) (`main.tex:94-96`): `legendre_factorial_eq`, `two_padicValNat_factorial`
+  - Section 1, Eq. (1.2) (`main.tex:105-107`): `stirling_orthogonality_Icc`
+  - Section 1, Eq. (1.3) (`main.tex:109-111`): `hasSum_log_pow_div_factorial_stirlingFirst`
+  - Section 1, Eq. (1.4) & Genocchi theorem (`main.tex:113-116`): `genocchi_theorem`,
+    `genocchiInt`, `hasSum_genocchiNumber_mul_pow_div_factorial`
+  - Section 1, Eq. (1.5) (`main.tex:119-125`): `aSeq`, `aSeq_def`, `aSeq_zero`, `aSeq_succ`,
+    `aSeq_rec_of_pos`, `exists_int_aSeq_eq_div_two_pow`
+  - Proposition 2.2, Eq. (2.2) (`main.tex:141-146`): `aSeq_eq_factorial_div_two_pow_mul_sum`
+  - Corollary 2.3, Eq. (2.3) (`main.tex:164-169`): `aEgf`, `two_sub_X_mul_aEgf`,
     `hasSum_aSeq_mul_pow_div_factorial`
 
 ## Formalization Notes
@@ -71,7 +71,7 @@ harmonic sum formula, and both its formal and analytic exponential generating fu
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10136
 
@@ -219,7 +219,7 @@ theorem genocchi_theorem (n : ℕ) : ∃ z : ℤ, genocchiNumber n = (z : ℚ) :
 def genocchiInt (n : ℕ) : ℤ := (genocchiNumber n).num
 
 /-- Unfolding identity for `genocchiInt`. -/
-theorem genocchiInt_def (n : ℕ) : genocchiInt n = (genocchiNumber n).num := rfl
+theorem genocchiInt_def (n : ℕ) : genocchiInt n = (genocchiNumber n).num := by rw [genocchiInt]
 
 /-- The denominator of every Genocchi number `genocchiNumber n` equals $1$. -/
 @[simp, grind =] theorem genocchiNumber_den_eq_one (n : ℕ) : (genocchiNumber n).den = 1 := by
@@ -298,11 +298,11 @@ def aSeq : ℕ → ℚ
   | n + 1 => ((n + 1 : ℚ) / 2) * aSeq n + (n.factorial : ℚ)
 
 /-- Base value $a_0 = 0$. -/
-@[simp, grind =] theorem aSeq_zero : aSeq 0 = 0 := rfl
+@[simp, grind =] theorem aSeq_zero : aSeq 0 = 0 := by rw [aSeq]
 
 /-- Step recurrence $a_{n+1} = \frac{n + 1}{2} a_n + n!$. -/
 @[grind =] theorem aSeq_succ (n : ℕ) :
-    aSeq (n + 1) = ((n + 1 : ℚ) / 2) * aSeq n + (n.factorial : ℚ) := rfl
+    aSeq (n + 1) = ((n + 1 : ℚ) / 2) * aSeq n + (n.factorial : ℚ) := by rw [aSeq]
 
 /-- Pattern-matching definitional characterization of `aSeq`. -/
 theorem aSeq_def (n : ℕ) :
@@ -396,7 +396,7 @@ noncomputable def aEgf (A : Type*) [CommRing A] [Algebra ℚ A] : A⟦X⟧ :=
 
 /-- Definitional unfolding of `aEgf`. -/
 theorem aEgf_def (A : Type*) [CommRing A] [Algebra ℚ A] :
-    aEgf A = PowerSeries.egf (fun n ↦ algebraMap ℚ A (aSeq n)) := rfl
+    aEgf A = PowerSeries.egf (fun n ↦ algebraMap ℚ A (aSeq n)) := by rw [aEgf]
 
 /-- Coefficient extraction for `aEgf`: $[X^n]\,\widehat{\mathcal{E}}(a) = a_n / n!$. -/
 @[simp, grind =] theorem coeff_aEgf (A : Type*) [CommRing A] [Algebra ℚ A] (n : ℕ) :

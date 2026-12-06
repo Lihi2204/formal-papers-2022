@@ -57,10 +57,10 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-- Appendix B.1, Lemma 6 (`2022aaai_final.tex:341–379`): when `1 < δ < min r (α / H)`,
+- Appendix B.1, Lemma 8 (`2022aaai_final.tex:341–379`): when `1 < δ < min r (α / H)`,
   `τ = 1 - δ < 0` reverses `N_{τ X}(τ x*)` (`exists_counterexample_lemma_distance_between_opt`);
   requiring `δ ≤ 1` restores the exact bound (`norm_performativeOpt_sub_perturbedOpt_le`).
-- Appendix B.1, Lemma 8 (`2022aaai_final.tex:382–387`): at `t₀ = 0`, `t = 1 → 2` gives `D_2 ≤ a`
+- Appendix B.1, Lemma 9 (`2022aaai_final.tex:382–387`): at `t₀ = 0`, `t = 1 → 2` gives `D_2 ≤ a`
   rather than `a / 2` (`exists_counterexample_lemma_technical_converge`); `1 ≤ t₀` holds verbatim
   (`technical_convergence_of_one_le`) and `2 * a` holds for all `0 ≤ t₀`
   (`technical_convergence_repaired`).
@@ -84,6 +84,7 @@ variable {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
   [MeasurableSpace E] [BorelSpace E] [MeasurableSpace Z]
 
 /-- Ball-smoothed performative risk `L^δ(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def smoothedRisk (δ : ℝ) (ℓ : E → Z → ℝ) (D : E → Measure Z) (x : E) : ℝ :=
   NonsmoothOptimization.ballSmoothedFun δ (performativeRisk ℓ D) x
 
@@ -99,8 +100,8 @@ theorem smoothedRisk_zero_radius (ℓ : E → Z → ℝ) (D : E → Measure Z) (
   rw [smoothedRisk_def, NonsmoothOptimization.ballSmoothedFun_zero_radius]
 
 /-- Ball-smoothed dynamic epoch risk `L_t^δ(x)`. -/
-noncomputable def smoothedEpochRisk (δ lam : ℝ) (n : ℕ) (pPrev : Measure Z)
-    (ℓ : E → Z → ℝ) (D : E → Measure Z) (x : E) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def smoothedEpochRisk (δ lam : ℝ) (n : ℕ)
+    (pPrev : Measure Z) (ℓ : E → Z → ℝ) (D : E → Measure Z) (x : E) : ℝ :=
   NonsmoothOptimization.ballSmoothedFun δ
     (fun y ↦ expectedLoss ℓ (transitionIter lam D n pPrev y) y) x
 
@@ -113,8 +114,8 @@ end Definitions
 
 section Estimator
 /-- One-point spherical zeroth-order gradient estimator `((d : ℝ) / δ) • (ℓ (x + δ • v) z • v)`. -/
-noncomputable def zoGradEst {E Z : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (d : ℕ) (δ : ℝ) (ℓ : E → Z → ℝ) (x v : E) (z : Z) : E :=
+@[nolint defsWithUnderscore] noncomputable def zoGradEst {E Z : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (d : ℕ) (δ : ℝ) (ℓ : E → Z → ℝ) (x v : E) (z : Z) : E :=
   ((d : ℝ) / δ) • (ℓ (x + δ • v) z • v)
 
 /-- Definitional unfolding of `zoGradEst`. -/
@@ -234,6 +235,7 @@ end SmoothedRisksAndEstimator
 
 section BoundedLoss
 /-- Uniform boundedness of `|ℓ x z| ≤ ℓStar` over `x ∈ X` and `z : Z`. -/
+@[nolint defsWithUnderscore]
 def IsBoundedLossOn {E Z : Type*} (X : Set E) (ℓ : E → Z → ℝ) (ℓStar : ℝ) : Prop :=
   0 ≤ ℓStar ∧ ∀ x ∈ X, ∀ z : Z, |ℓ x z| ≤ ℓStar
 
@@ -301,7 +303,7 @@ theorem IsBoundedLossOn.norm_zoGradEst_le {E Z : Type*} [NormedAddCommGroup E] [
     (hBdd.abs_add_smul_le hX hr hδ₀.le hδ₁ hx (sphere_subset_closedBall v.2) z)
     (div_nonneg (Nat.cast_nonneg d) hδ₀.le)
 end BoundedLoss
-/-! ### 3. Smoothness and strong convexity of `smoothedRisk` (Lemmas 3 and 5) -/
+/-! ### 3. Smoothness and strong convexity of `smoothedRisk` (Lemmas 6 and 7) -/
 section SmoothnessAndStrongConvexity
 variable {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] [MeasurableSpace Z]
@@ -512,7 +514,7 @@ theorem strongConvexOn_smoothedRisk {Z' : Type*} [NormedAddCommGroup Z']
 
 end SmoothnessAndStrongConvexity
 
-/-! ### 4. Convex normal cone, `perturbedOpt`, and Lemma 6 (sharp repair) -/
+/-! ### 4. Convex normal cone, `perturbedOpt`, and Lemma 8 (sharp repair) -/
 
 section NormalConeAndPerturbedOpt
 
@@ -521,7 +523,7 @@ section NormalCone
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Convex normal cone `N_X(x) = { v : E | x ∈ X ∧ ∀ y ∈ X, ⟪v, y - x⟫_ℝ ≤ 0 }`. -/
-def convexNormalCone (X : Set E) (x : E) : Set E :=
+@[nolint defsWithUnderscore] def convexNormalCone (X : Set E) (x : E) : Set E :=
   { v : E | x ∈ X ∧ ∀ y ∈ X, ⟪v, y - x⟫_ℝ ≤ 0 }
 
 /-- Definitional unfolding of `convexNormalCone`. -/
@@ -566,6 +568,7 @@ end NormalCone
 section PerturbedOpt
 
 /-- Selected minimizer `x̄^δ` of `smoothedRisk δ ℓ D` over `(1 - δ) • X`, or `0` if none exists. -/
+@[nolint defsWithUnderscore]
 noncomputable def perturbedOpt {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [MeasurableSpace Z]
     (X : Set E) (δ : ℝ) (ℓ : E → Z → ℝ) (D : E → Measure Z) : E :=
@@ -709,11 +712,11 @@ theorem norm_performativeOpt_sub_perturbedOpt_le {X : Set E} {r R L β ξ γ G H
 end PerturbedOpt
 end NormalConeAndPerturbedOpt
 
-/-! ### 5. Inductive step-size recurrence (Lemma 8, sharp repair, and counterexample) -/
+/-! ### 5. Inductive step-size recurrence (Lemma 9, sharp repair, and counterexample) -/
 
 section TechnicalRecurrence
 
-/-- **Verbatim Lemma 8 recurrence bound for `1 ≤ t₀`** (`lem:technicalconverge` with `1 ≤ t₀`). -/
+/-- **Verbatim Lemma 9 recurrence bound for `1 ≤ t₀`** (`lem:technicalconverge` with `1 ≤ t₀`). -/
 theorem technical_convergence_of_one_le {Dseq : ℕ → ℝ} {t₀ a : ℝ}
     (hD : ∀ t : ℕ, 1 ≤ t → 0 ≤ Dseq t) (ht₀ : 1 ≤ t₀) (ha : 0 < a)
     (hrec : ∀ t : ℕ, 1 ≤ t →
@@ -738,7 +741,7 @@ theorem technical_convergence_of_one_le {Dseq : ℕ → ℝ} {t₀ a : ℝ}
       _ = M * (s - 1) / s ^ 2 := by field_simp [hs_pos.ne']; ring
       _ ≤ M / (s + 1) := by rw [div_le_div_iff₀ (sq_pos_of_pos hs_pos) hs1_pos]; nlinarith [hM_pos]
 
-/-- **Repaired Lemma 8 recurrence bound for all `0 ≤ t₀`**. -/
+/-- **Repaired Lemma 9 recurrence bound for all `0 ≤ t₀`**. -/
 theorem technical_convergence_repaired {Dseq : ℕ → ℝ} {t₀ a : ℝ}
     (hD : ∀ t : ℕ, 1 ≤ t → 0 ≤ Dseq t) (ht₀ : 0 ≤ t₀) (ha : 0 < a)
     (hrec : ∀ t : ℕ, 1 ≤ t →
@@ -774,8 +777,8 @@ theorem technical_convergence_repaired {Dseq : ℕ → ℝ} {t₀ a : ℝ}
             rw [div_le_div_iff₀ (sq_pos_of_pos hs_pos) hs1_pos]; nlinarith [sq_nonneg (s - 1)]
         _ ≤ M / (s + 1) := div_le_div_of_nonneg_right (le_max_right _ _) hs1_pos.le
 
-/-- **Counterexample to Lemma 8 at `t₀ = 0`**: `D 1 = 0`, `D 2 = 1`, `D t = 0` (`t ≥ 3`) with
-`t₀ = 0` and `a = 1` satisfies all hypotheses of Lemma 8 yet `D 2 = 1 > 1 / 2`. -/
+/-- **Counterexample to Lemma 9 at `t₀ = 0`**: `D 1 = 0`, `D 2 = 1`, `D t = 0` (`t ≥ 3`) with
+`t₀ = 0` and `a = 1` satisfies all hypotheses of Lemma 9 yet `D 2 = 1 > 1 / 2`. -/
 theorem exists_counterexample_lemma_technical_converge :
     ∃ (Dseq : ℕ → ℝ) (t₀ a : ℝ),
       (∀ t : ℕ, 1 ≤ t → 0 ≤ Dseq t) ∧ 0 ≤ t₀ ∧ 0 < a ∧
@@ -794,12 +797,13 @@ theorem exists_counterexample_lemma_technical_converge :
 
 end TechnicalRecurrence
 
-/-! ### 6. Standing-assumption-compliant counterexample to Lemma 6 when `1 < δ < r` -/
+/-! ### 6. Standing-assumption-compliant counterexample to Lemma 8 when `1 < δ < r` -/
 
 section CounterexampleLemma6
 
 /-- Asymmetric 1D decision interval `[-100, 3]` in `EuclideanSpace ℝ (Fin 1)`. -/
-def ceDecisionSet : Set (EuclideanSpace ℝ (Fin 1)) := { x | -100 ≤ x.ofLp 0 ∧ x.ofLp 0 ≤ 3 }
+@[nolint defsWithUnderscore] def ceDecisionSet : Set (EuclideanSpace ℝ (Fin 1)) :=
+  { x | -100 ≤ x.ofLp 0 ∧ x.ofLp 0 ≤ 3 }
 
 /-- Definitional unfolding of `ceDecisionSet`. -/
 theorem ceDecisionSet_def :
@@ -811,19 +815,22 @@ theorem mem_ceDecisionSet_iff {x : EuclideanSpace ℝ (Fin 1)} :
     x ∈ ceDecisionSet ↔ -100 ≤ x.ofLp 0 ∧ x.ofLp 0 ≤ 3 := by rfl
 
 /-- Pseudo-Huber scalar loss `u ↦ √((u - 100)^2 + 40000)` centered at `100`. -/
-noncomputable def ceScalarLoss (u : ℝ) : ℝ := Real.sqrt ((u - 100) ^ 2 + 40000)
+@[nolint defsWithUnderscore] noncomputable def ceScalarLoss (u : ℝ) : ℝ :=
+  Real.sqrt ((u - 100) ^ 2 + 40000)
 
 /-- Definitional unfolding of `ceScalarLoss`. -/
 theorem ceScalarLoss_def (u : ℝ) : ceScalarLoss u = Real.sqrt ((u - 100) ^ 2 + 40000) := by rfl
 
 /-- 1D smooth loss `ℓ(x, z) = √((x_0 - 100)^2 + 40000)` on `EuclideanSpace ℝ (Fin 1)`. -/
-noncomputable def ceLoss (x _z : EuclideanSpace ℝ (Fin 1)) : ℝ := ceScalarLoss (x.ofLp 0)
+@[nolint defsWithUnderscore] noncomputable def ceLoss (x _z : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+  ceScalarLoss (x.ofLp 0)
 
 /-- Definitional unfolding of `ceLoss`. -/
 theorem ceLoss_def (x z : EuclideanSpace ℝ (Fin 1)) : ceLoss x z = ceScalarLoss (x.ofLp 0) := by rfl
 
 /-- Sensitivity-`(1 / 2700)` Dirac map `x ↦ dirac ((1 / 2700) • x)`. -/
-noncomputable def ceDist (x : EuclideanSpace ℝ (Fin 1)) : Measure (EuclideanSpace ℝ (Fin 1)) :=
+@[nolint defsWithUnderscore] noncomputable def ceDist (x : EuclideanSpace ℝ (Fin 1)) :
+    Measure (EuclideanSpace ℝ (Fin 1)) :=
   Measure.dirac ((1 / 2700 : ℝ) • x)
 
 /-- Definitional unfolding of `ceDist`. -/
@@ -831,7 +838,8 @@ theorem ceDist_def (x : EuclideanSpace ℝ (Fin 1)) :
     ceDist x = Measure.dirac ((1 / 2700 : ℝ) • x) := by rfl
 
 /-- Basis vector `e₀ = EuclideanSpace.single (0 : Fin 1) 1` on `EuclideanSpace ℝ (Fin 1)`. -/
-noncomputable def ceUnit : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single (0 : Fin 1) (1 : ℝ)
+@[nolint defsWithUnderscore] noncomputable def ceUnit : EuclideanSpace ℝ (Fin 1) :=
+  EuclideanSpace.single (0 : Fin 1) (1 : ℝ)
 
 /-- Definitional unfolding of `ceUnit`. -/
 theorem ceUnit_def : ceUnit = EuclideanSpace.single (0 : Fin 1) (1 : ℝ) := by rfl
@@ -1199,7 +1207,7 @@ theorem perturbedOpt_ceLoss_eq :
   exact Performative.eq_of_isMinOn_of_strongConvexOn (by norm_num)
     strongConvexOn_smoothedRisk_ceLoss hex.choose_spec.1 hx₁₀₀_mem hex.choose_spec.2 hmin_x₁₀₀
 
-/-- **Standing-assumption-compliant counterexample to Lemma 6** when `1 < δ < min r (α / H)`. -/
+/-- **Standing-assumption-compliant counterexample to Lemma 8** when `1 < δ < min r (α / H)`. -/
 theorem exists_counterexample_lemma_distance_between_opt :
     ∃ (X : Set (EuclideanSpace ℝ (Fin 1)))
       (ℓ : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ)
@@ -1218,10 +1226,11 @@ theorem exists_counterexample_lemma_distance_between_opt :
   rw [performativeOpt_ceLoss_eq, perturbedOpt_ceLoss_eq, ← sub_smul, norm_smul, norm_smul,
     Real.norm_eq_abs, Real.norm_eq_abs, norm_ceUnit]; norm_num
 
-/-! ### 7. Oscillatory counterexample model for Lemma 4 and Corollary 1 -/
+/-! ### 7. Oscillatory counterexample model for Lemma 2 and Corollary 1 -/
 
 /-- Unit interval decision set `[-1, 1] ⊆ ℝ¹` (`r = 1, R = 1`). -/
-def oscDecisionSet : Set (EuclideanSpace ℝ (Fin 1)) := { x | -1 ≤ x.ofLp 0 ∧ x.ofLp 0 ≤ 1 }
+@[nolint defsWithUnderscore] def oscDecisionSet : Set (EuclideanSpace ℝ (Fin 1)) :=
+  { x | -1 ≤ x.ofLp 0 ∧ x.ofLp 0 ≤ 1 }
 
 /-- Membership characterization of `oscDecisionSet`. -/
 @[simp, grind =]
@@ -1230,7 +1239,7 @@ theorem mem_oscDecisionSet_iff {x : EuclideanSpace ℝ (Fin 1)} :
 
 /-- Coupled smooth loss `(ceScalarLoss (x_0 + 100) - 200) + (1 / 20000000000000) *
 sin (100000 * x_0) * sin (20000000000000 * z_0)` on `ℝ¹ × ℝ¹`. -/
-noncomputable def oscLoss (x z : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def oscLoss (x z : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (ceScalarLoss (x.ofLp 0 + 100) - 200) +
     (1 / 20000000000000 : ℝ) * Real.sin (100000 * x.ofLp 0) * Real.sin (20000000000000 * z.ofLp 0)
 
@@ -1240,7 +1249,7 @@ theorem oscLoss_def (x z : EuclideanSpace ℝ (Fin 1)) :
       Real.sin (100000 * x.ofLp 0) * Real.sin (20000000000000 * z.ofLp 0) := by rfl
 
 /-- Constant Dirac family `oscDist z₀ _ = Measure.dirac z₀` on `ℝ¹`. -/
-noncomputable def oscDist (z₀ : EuclideanSpace ℝ (Fin 1))
+@[nolint defsWithUnderscore] noncomputable def oscDist (z₀ : EuclideanSpace ℝ (Fin 1))
     (_ : EuclideanSpace ℝ (Fin 1)) : Measure (EuclideanSpace ℝ (Fin 1)) := Measure.dirac z₀
 
 /-- Definitional unfolding of `oscDist`. -/

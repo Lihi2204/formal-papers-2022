@@ -58,7 +58,7 @@ From `bare_jrnl_new_sample4.tex` (`arXiv:2201.08942v2`):
   `buoyConstrainedAccel_heave_nonrotating`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08942
 
@@ -76,7 +76,7 @@ def surfaceConstraintModalMatrix {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ)
   modalShapeMatrix Ψ_phi Ψ_r φ_c
 
 theorem surfaceConstraintModalMatrix_def {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ_c : ℝ) :
-    surfaceConstraintModalMatrix Ψ_phi Ψ_r φ_c = modalShapeMatrix Ψ_phi Ψ_r φ_c := rfl
+    surfaceConstraintModalMatrix Ψ_phi Ψ_r φ_c = modalShapeMatrix Ψ_phi Ψ_r φ_c  := by rfl
 
 /-- Holonomic no-deformation shell constraint $\Phi_c \eta = 0$ at colatitude $\phi_c$. -/
 def IsHolonomicSurfaceConstrained {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ_c : ℝ)
@@ -86,13 +86,13 @@ def IsHolonomicSurfaceConstrained {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ
 theorem isHolonomicSurfaceConstrained_def {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ_c : ℝ)
     (η : Fin N → ℝ) :
     IsHolonomicSurfaceConstrained Ψ_phi Ψ_r φ_c η =
-      (surfaceConstraintModalMatrix Ψ_phi Ψ_r φ_c *ᵥ η = 0) := rfl
+      (surfaceConstraintModalMatrix Ψ_phi Ψ_r φ_c *ᵥ η = 0)  := by rfl
 
 @[simp, grind =]
 theorem isHolonomicSurfaceConstrained_iff {N : ℕ} {Ψ_phi Ψ_r : Fin N → ℝ → ℝ} {φ_c : ℝ}
     {η : Fin N → ℝ} :
     IsHolonomicSurfaceConstrained Ψ_phi Ψ_r φ_c η ↔
-      surfaceConstraintModalMatrix Ψ_phi Ψ_r φ_c *ᵥ η = 0 := Iff.rfl
+      surfaceConstraintModalMatrix Ψ_phi Ψ_r φ_c *ᵥ η = 0  := by exact Iff.rfl
 
 /-- At any constrained colatitude $\phi_c$ where `IsHolonomicSurfaceConstrained` holds for
 $\eta(t)$, the deformed inertial surface position coincides identically with the undeformed
@@ -117,7 +117,7 @@ def extendedConstraintMatrix {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ
 
 theorem extendedConstraintMatrix_def {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ_c : ℝ) :
     extendedConstraintMatrix Ψ_phi Ψ_r φ_c =
-      Matrix.fromCols 0 (surfaceConstraintModalMatrix Ψ_phi Ψ_r φ_c) := rfl
+      Matrix.fromCols 0 (surfaceConstraintModalMatrix Ψ_phi Ψ_r φ_c)  := by rfl
 
 /-- Generalized-coordinate Jacobian constraint matrix $A(\theta) = \bar{\Phi}_c \bar{B}(\theta)$. -/
 noncomputable def holonomicJacobianMatrix {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ_c : ℝ)
@@ -127,7 +127,7 @@ noncomputable def holonomicJacobianMatrix {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ
 theorem holonomicJacobianMatrix_def {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (φ_c : ℝ)
     (θ : Fin 3 → ℝ) :
     holonomicJacobianMatrix Ψ_phi Ψ_r φ_c θ =
-      extendedConstraintMatrix Ψ_phi Ψ_r φ_c * genVelBlockMap N θ := rfl
+      extendedConstraintMatrix Ψ_phi Ψ_r φ_c * genVelBlockMap N θ  := by rfl
 
 /-- Because $\bar{\Phi}_c$ vanishes on the translational and Euler-angle blocks and
 $\bar{B}(\theta)$ acts as the identity on the modal block, $A(\theta) = \bar{\Phi}_c$ identically
@@ -183,7 +183,7 @@ def holonomicAccelRhs {N : ℕ} (A_ddot A_dot : Matrix (Fin 3) (GeneralizedCoord
 
 theorem holonomicAccelRhs_def {N : ℕ} (A_ddot A_dot : Matrix (Fin 3) (GeneralizedCoordIdx N) ℝ)
     (q q_dot : GeneralizedCoordIdx N → ℝ) :
-    holonomicAccelRhs A_ddot A_dot q q_dot = -(A_ddot *ᵥ q + (2 : ℝ) • (A_dot *ᵥ q_dot)) := rfl
+    holonomicAccelRhs A_ddot A_dot q q_dot = -(A_ddot *ᵥ q + (2 : ℝ) • (A_dot *ᵥ q_dot))  := by rfl
 
 @[simp, grind =]
 theorem holonomicAccelRhs_zero_derivs {N : ℕ} (q q_dot : GeneralizedCoordIdx N → ℝ) :
@@ -273,7 +273,7 @@ theorem isForcedConstrainedBuoyEOM_def {N : ℕ} (m g : ℝ)
         Ψ_phi Ψ_r φ_c θ η q_dot q_ddot lam Q_pto Q_b Q_g Q_e =
       (genMassMatrix m J_s M_ee θ *ᵥ q_ddot +
           genBiasVec m g J_s J_s_dot D_x D_ω M_ee D_ee K_ee θ η q_dot =
-        (holonomicJacobianMatrix Ψ_phi Ψ_r φ_c θ)ᵀ *ᵥ lam + Q_pto + Q_b + Q_g + Q_e) := rfl
+        (holonomicJacobianMatrix Ψ_phi Ψ_r φ_c θ)ᵀ *ᵥ lam + Q_pto + Q_b + Q_g + Q_e)  := by rfl
 
 @[simp, grind =]
 theorem isForcedConstrainedBuoyEOM_iff {N : ℕ} {m g : ℝ}
@@ -286,18 +286,19 @@ theorem isForcedConstrainedBuoyEOM_iff {N : ℕ} {m g : ℝ}
         Ψ_phi Ψ_r φ_c θ η q_dot q_ddot lam Q_pto Q_b Q_g Q_e ↔
       genMassMatrix m J_s M_ee θ *ᵥ q_ddot +
           genBiasVec m g J_s J_s_dot D_x D_ω M_ee D_ee K_ee θ η q_dot =
-        (holonomicJacobianMatrix Ψ_phi Ψ_r φ_c θ)ᵀ *ᵥ lam + Q_pto + Q_b + Q_g + Q_e := Iff.rfl
+        (holonomicJacobianMatrix Ψ_phi Ψ_r φ_c θ)ᵀ *ᵥ lam + Q_pto + Q_b + Q_g + Q_e  :=
+  by exact Iff.rfl
 
 /-- Excitation force amplitude $f_{ex,i} = P_{ex} A_i$ on a submerged surface partition of area
 $A_i$ under uniform excitation pressure $P_{ex}$. -/
 def partitionExcitationAmp (P_ex A_i : ℝ) : ℝ := P_ex * A_i
 
 theorem partitionExcitationAmp_def (P_ex A_i : ℝ) : partitionExcitationAmp P_ex A_i = P_ex * A_i :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem partitionExcitationAmp_apply (P_ex A_i : ℝ) :
-    partitionExcitationAmp P_ex A_i = P_ex * A_i := rfl
+    partitionExcitationAmp P_ex A_i = P_ex * A_i  := by rfl
 
 /-- Total external generalized force $Q = Q_{pto} + Q_{hydro}$ for a vented radiation-free
 spherical WEC subject to passive PTO damping and partitioned buoyant + wave-excitation forces. -/
@@ -309,13 +310,13 @@ noncomputable def ventedExternalGenForce {p N : ℕ} (c : ℝ) (v_sa : Fin 3 →
 theorem ventedExternalGenForce_def {p N : ℕ} (c : ℝ) (v_sa : Fin 3 → ℝ)
     (F_hydro ψ : Fin p → ℝ) (c3 : Fin p → Fin 3 → ℝ) (Φ_e : Fin p → Matrix (Fin 3) (Fin N) ℝ) :
     ventedExternalGenForce c v_sa F_hydro ψ c3 Φ_e =
-      ptoGenForce c v_sa + hydroGenForce F_hydro ψ c3 Φ_e := rfl
+      ptoGenForce c v_sa + hydroGenForce F_hydro ψ c3 Φ_e  := by rfl
 
 /-- Translational PTO heave damping matrix $\mathrm{diag}(0, 0, c)$. -/
 def ptoDampingMatrix (c : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal ![0, 0, c]
 
-theorem ptoDampingMatrix_def (c : ℝ) : ptoDampingMatrix c = Matrix.diagonal ![0, 0, c] := rfl
+theorem ptoDampingMatrix_def (c : ℝ) : ptoDampingMatrix c = Matrix.diagonal ![0, 0, c]  := by rfl
 
 private lemma sum_elim_add_cd {α β : Type*} (u₁ u₂ : α → ℝ) (v₁ v₂ : β → ℝ) :
     Sum.elim u₁ v₁ + Sum.elim u₂ v₂ = Sum.elim (u₁ + u₂) (v₁ + v₂) := by
@@ -374,7 +375,7 @@ theorem buoyConstraintForce_def {N : ℕ} (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3
     (Q a_bar : GeneralizedCoordIdx N → ℝ) (b : Fin 3 → ℝ) :
     buoyConstraintForce m J_s M_ee Ψ_phi Ψ_r φ_c θ Q a_bar b =
       udwadiaForce (systemMassMatrix m J_s M_ee) (holonomicJacobianMatrix Ψ_phi Ψ_r φ_c θ)
-        (Q - a_bar) b := rfl
+        (Q - a_bar) b  := by rfl
 
 /-- **Block Mass Invariance of the VSB Constraint Force**: away from gimbal lock
 ($\cos\theta_2 \neq 0$), for positive-definite $m > 0, \mathcal{J}_s > 0, M_{ee} > 0$, the
@@ -444,7 +445,7 @@ theorem buoyConstrainedAccel_def {N : ℕ} (m : ℝ) (J_s : Matrix (Fin 3) (Fin 
     (Q a_bar : GeneralizedCoordIdx N → ℝ) (b : Fin 3 → ℝ) :
     buoyConstrainedAccel m J_s M_ee Ψ_phi Ψ_r φ_c θ Q a_bar b =
       udwadiaAccel (genMassMatrix m J_s M_ee θ) (holonomicJacobianMatrix Ψ_phi Ψ_r φ_c θ)
-        (Q - a_bar) b := rfl
+        (Q - a_bar) b  := by rfl
 
 /-- **Fundamental Udwadia–Kalaba & Gauss Least-Constraint Theorem for the Spherical VSB WEC**:
 away from gimbal lock ($\cos\theta_2 \neq 0$) with $m > 0, \mathcal{J}_s > 0, M_{ee} > 0$,
@@ -554,5 +555,11 @@ theorem buoyConstrainedAccel_heave_nonrotating {N : ℕ} {m : ℝ} (g : ℝ)
   linarith
 
 end ForcedConstrainedDynamics
+
+attribute [nolint defsWithUnderscore]
+  surfaceConstraintModalMatrix IsHolonomicSurfaceConstrained extendedConstraintMatrix
+  holonomicJacobianMatrix holonomicAccelRhs IsForcedConstrainedBuoyEOM
+  partitionExcitationAmp ventedExternalGenForce ptoDampingMatrix
+  buoyConstraintForce buoyConstrainedAccel
 
 end Papers.arxiv_2201_08942

@@ -27,7 +27,7 @@ and Corollary 2.2(i)–(iv) ($N = 1, 2, 3, 4$) of Molla Basir Ahamed,
 (`arXiv:2212.05710`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05710
 
@@ -40,11 +40,23 @@ section ExtremalPM
 
 /-- Analytic part of the extremal mapping
 $f_M(z) = z + \sum_{n=2}^\infty \frac{2M z^n}{n(n-1)} = z + 2M(z + (1 - z)\log(1 - z))$. -/
-noncomputable def extremalPMFst (M : ℝ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def extremalPMFst (M : ℝ) (z : ℂ) : ℂ :=
   z + 2 * (M : ℂ) * (z + (1 - z) * Complex.log (1 - z))
 
 /-- Co-analytic part $g_M(z) = 0$ of the extremal mapping $f_M$. -/
-def extremalPMSnd (_ : ℂ) : ℂ := 0
+@[expose] def extremalPMSnd (_ : ℂ) : ℂ := 0
+
+/-- Definitional expansion of `extremalPMFst`. -/
+theorem extremalPMFst_def (M : ℝ) (z : ℂ) :
+    extremalPMFst M z = z + 2 * (M : ℂ) * (z + (1 - z) * Complex.log (1 - z)) := rfl
+
+/-- Definitional expansion of `extremalPMSnd`. -/
+theorem extremalPMSnd_def (z : ℂ) : extremalPMSnd z = 0 := rfl
+
+/-- Evaluation of `harmonicMap (extremalPMFst M) extremalPMSnd`. -/
+theorem harmonicMap_extremalPM (M : ℝ) (z : ℂ) :
+    harmonicMap (extremalPMFst M) extremalPMSnd z = extremalPMFst M z := by
+  simp [harmonicMap_apply, extremalPMSnd]
 
 /-- First derivative $f_M'(z) = 1 - 2M \log(1 - z)$ on $\mathbb{D}$. -/
 lemma deriv_extremalPMFst (M : ℝ) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
@@ -335,8 +347,10 @@ lemma radial_lower_PM_nonneg {M r : ℝ} (hM : 0 < M)
     nlinarith
   nlinarith
 
-/-- Exact boundary distance `d(f_M(0), ∂f_M(𝔻)) = 1 + 2M(1 - 2 log 2)` for
-`0 < M < 1 / (2(log 4 - 1))`. -/
+/-- Exact eq. (2.1) radial liminf `boundaryDistAtZero (harmonicMap (extremalPMFst M) extremalPMSnd)
+= 1 + 2M(1 - 2 log 2)` for `0 < M < 1 / (2(log 4 - 1))`. On `0 < M ≤ 1 / (2 log 2)`, this also
+equals `topologicalBoundaryDistAtZero`; on `1 / (2 log 2) < M < 1 / (2(log 4 - 1))`, `f_M` folds
+back so the radial liminf is strictly smaller than `topologicalBoundaryDistAtZero`. -/
 theorem boundaryDistAtZero_extremalPM {M : ℝ} (hM : 0 < M)
     (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) :
     boundaryDistAtZero (harmonicMap (extremalPMFst M) extremalPMSnd) =
@@ -473,11 +487,14 @@ theorem refinedBohrRogosinskiSum_extremalPM_of_three_le
   simp only [ht_ne, ↓reduceIte]
   ring
 
-/-- **Sharpness of Theorem 2.2**: For $0 < M < \frac{1}{2(\log 4 - 1)}$, $\mu, \lambda \ge 0$,
-$1 \le m$, and $5 \le N$, the extremal mapping $f_M \in \mathcal{P}^0_{\mathcal{H}}(M)$ attains
-equality at $r = R^{m, N, t}_{2, \mu, \lambda}(M)$ and strictly exceeds
-$d(f_M(0), \partial f_M(\mathbb{D}))$ for every
-$r \in (R^{m, N, t}_{2, \mu, \lambda}(M), 1)$. -/
+/-- **Sharpness of Theorem 2.2** (eq. (2.1) radial liminf convention): For
+$0 < M < \frac{1}{2(\log 4 - 1)}$, $\mu, \lambda \ge 0$, $1 \le m$, and $5 \le N$, the extremal
+mapping $f_M \in \mathcal{P}^0_{\mathcal{H}}(M)$ attains equality against
+`boundaryDistAtZero (harmonicMap (extremalPMFst M) extremalPMSnd)` at
+$r = R^{m, N, t}_{2, \mu, \lambda}(M)$ and strictly exceeds it for every
+$r \in (R^{m, N, t}_{2, \mu, \lambda}(M), 1)$. See
+`sharpness_refinedBohrRogosinskiSum_PM_topological_of_le` for `topologicalBoundaryDistAtZero` on
+the univalent subrange $0 < M \le \frac{1}{2\log 2}$. -/
 theorem sharpness_refinedBohrRogosinskiSum_PM
     {M μ lam : ℝ} (hM : 0 < M) (hM_upper : M < 1 / (2 * (Real.log 4 - 1)))
     (hμ : 0 ≤ μ) (hlam : 0 ≤ lam) {m N : ℕ} (hm : 1 ≤ m) (hN : 5 ≤ N) :
@@ -499,6 +516,154 @@ theorem sharpness_refinedBohrRogosinskiSum_PM
     rw [refinedBohrRogosinskiSum_extremalPM_of_three_le hM (by omega : 3 ≤ N) μ lam
       (hR_Ioo.1.trans hr.1).le hr.2, hdist]
     linarith
+
+/-- On the univalent subrange `0 < M ≤ 1 / (2 log 2)`, `f_M` is injective on `ball 0 1`
+(since `Re f_M'(z) > 0` on convex `ball 0 1`). -/
+theorem injOn_extremalPMFst_of_le {M : ℝ} (hM : 0 < M)
+    (hM_le : M ≤ 1 / (2 * Real.log 2)) :
+    Set.InjOn (harmonicMap (extremalPMFst M) extremalPMSnd) (ball (0 : ℂ) 1) := by
+  rw [show harmonicMap (extremalPMFst M) extremalPMSnd = extremalPMFst M from
+    funext fun z ↦ by simp [harmonicMap_apply, extremalPMSnd]]
+  have hf_cc := (isClassPM_extremalPM hM).isCloseToConvexPAlpha_zero hM_le
+  intro z₁ hz₁ z₂ hz₂ heq
+  by_contra hz_ne
+  let γ : ℝ → ℂ := fun t ↦ z₁ + (t : ℂ) * (z₂ - z₁)
+  let ψ : ℝ → ℝ := fun t ↦ ((extremalPMFst M (γ t) - extremalPMFst M z₁) / (z₂ - z₁)).re
+  have hγ_mem : ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ ball (0 : ℂ) 1 := fun t ht ↦ by
+    simpa [γ, Complex.real_smul, add_comm] using
+      (convex_ball (0 : ℂ) 1).add_smul_sub_mem hz₁ hz₂ ht
+  have hψ_deriv : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt ψ (deriv (extremalPMFst M) (γ t)).re t := by
+    intro t ht
+    have hline : HasDerivAt γ (z₂ - z₁) t := by
+      simpa [γ] using (Complex.ofRealCLM.hasDerivAt.mul_const (z₂ - z₁)).const_add z₁
+    have hdiff :=
+      (hf_cc.1.1.1.analyticAt (isOpen_ball.mem_nhds (hγ_mem t ht))).differentiableAt.hasDerivAt
+    have hre := Complex.reCLM.hasFDerivAt.comp_hasDerivAt t
+      (((hdiff.scomp t hline).sub_const (extremalPMFst M z₁)).div_const (z₂ - z₁))
+    refine hre.congr_deriv ?_
+    simp only [Complex.reCLM_apply, smul_eq_mul]
+    rw [mul_div_cancel_left₀ _ (sub_ne_zero.mpr (Ne.symm hz_ne))]
+  have hψ_mono : StrictMonoOn ψ (Icc (0 : ℝ) 1) := by
+    refine strictMonoOn_of_deriv_pos (convex_Icc 0 1)
+      (fun t ht ↦ (hψ_deriv t ht).continuousAt.continuousWithinAt) fun t ht ↦ ?_
+    have ht_cc : t ∈ Icc (0 : ℝ) 1 := interior_subset ht
+    rw [(hψ_deriv t ht_cc).deriv]
+    have hpos := hf_cc.2 (γ t) (hγ_mem t ht_cc)
+    have hg0 : deriv extremalPMSnd (γ t) = 0 := by
+      change deriv (fun _ : ℂ ↦ (0 : ℂ)) (γ t) = 0; simp
+    simpa [hg0] using hpos
+  have h01 := hψ_mono ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩ zero_lt_one
+  simp only [ψ, γ, Complex.ofReal_zero, zero_mul, add_zero, sub_self, zero_div, Complex.zero_re,
+    Complex.ofReal_one, one_mul, add_sub_cancel, heq] at h01
+  exact lt_irrefl 0 h01
+
+/-- The univalence cutoff `1 / (2 log 2)` lies strictly below the class cutoff
+`1 / (2 (log 4 - 1))`. -/
+theorem one_div_two_mul_log_two_lt :
+    1 / (2 * Real.log 2) < 1 / (2 * (Real.log 4 - 1)) := by
+  have hlog4 : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow, Nat.cast_ofNat]
+  have hlog4_gt : 1 < Real.log 4 := by
+    rw [← Real.log_exp 1]; exact Real.log_lt_log (Real.exp_pos 1) (by linarith [Real.exp_one_lt_d9])
+  have hlog2_lt : Real.log 2 < 1 := by
+    rw [← Real.log_exp 1]; exact Real.log_lt_log (by positivity) (by linarith [Real.exp_one_gt_d9])
+  exact one_div_lt_one_div_of_lt (by linarith) (by linarith)
+
+/-- On `0 < M ≤ 1 / (2 log 2)`, `topologicalBoundaryDistAtZero` of `f_M` equals
+`1 + 2M(1 - 2 log 2)` (matching `boundaryDistAtZero`). -/
+theorem topologicalBoundaryDistAtZero_extremalPM_of_le {M : ℝ} (hM : 0 < M)
+    (hM_le : M ≤ 1 / (2 * Real.log 2)) :
+    topologicalBoundaryDistAtZero (harmonicMap (extremalPMFst M) extremalPMSnd) =
+      1 + 2 * M * (1 - 2 * Real.log 2) := by
+  have hf := isClassPM_extremalPM hM
+  refine le_antisymm ?_ hf.topologicalBoundaryDistAtZero_ge
+  let f := harmonicMap (extremalPMFst M) extremalPMSnd
+  let L : ℝ := 1 + 2 * M * (1 - 2 * Real.log 2)
+  let w : ℂ := -((L : ℝ) : ℂ)
+  let r : ℕ → ℝ := fun k ↦ 1 - 1 / ((k : ℝ) + 2)
+  let z : ℕ → ℂ := fun k ↦ -(r k : ℂ)
+  have hr_Ico : ∀ k : ℕ, r k ∈ Ico (0 : ℝ) 1 := fun k ↦
+    ⟨by have : 1 / ((k : ℝ) + 2) ≤ 1 / 2 :=
+        div_le_div_of_nonneg_left zero_le_one zero_lt_two (by linarith); dsimp [r]; linarith,
+      sub_lt_self 1 (by positivity)⟩
+  have hz_ball : ∀ k : ℕ, z k ∈ ball (0 : ℂ) 1 := fun k ↦ by
+    simpa [mem_ball_zero_iff, z, Real.norm_of_nonneg (hr_Ico k).1] using (hr_Ico k).2
+  have hf_val : ∀ k : ℕ,
+      f (z k) = -(((r k + 2 * M * (r k - (1 + r k) * Real.log (1 + r k)) : ℝ) : ℂ)) := fun k ↦ by
+    simp only [f, z, harmonicMap_apply, extremalPMFst, extremalPMSnd, map_zero, add_zero]
+    rw [show Complex.log (1 - -(r k : ℂ)) = (Real.log (1 + r k) : ℂ) by
+      rw [sub_neg_eq_add, ← Complex.ofReal_one, ← Complex.ofReal_add,
+        Complex.ofReal_log (by linarith [(hr_Ico k).1])]]
+    push_cast; ring
+  have hr_tend : Tendsto r atTop (nhdsWithin 1 (Iio 1)) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
+      (Eventually.of_forall fun k ↦ (hr_Ico k).2)
+    have h0 : Tendsto (fun k : ℕ ↦ 1 - 1 / ((k : ℝ) + 2)) atTop (𝓝 (1 - 0)) :=
+      tendsto_const_nhds.sub
+        (tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds))
+    simpa [r] using h0
+  have hf_tend : Tendsto (fun k ↦ f (z k)) atTop (𝓝 w) := by
+    convert ((Complex.continuous_ofReal.tendsto L).comp
+      ((tendsto_radial_lower_PM M).comp hr_tend)).neg using 1
+    ext k; exact hf_val k
+  have hw_cl : w ∈ closure (f '' ball (0 : ℂ) 1) :=
+    mem_closure_of_tendsto hf_tend (Eventually.of_forall fun k ↦ ⟨z k, hz_ball k, rfl⟩)
+  have hw_not_int : w ∉ interior (f '' ball (0 : ℂ) 1) := by
+    intro hw_int
+    obtain ⟨z₀, hz₀_ball, hfz₀⟩ := interior_subset hw_int
+    let δ : ℝ := (1 - ‖z₀‖) / 2
+    have hδ : 0 < δ := by dsimp [δ]; linarith [mem_ball_zero_iff.mp hz₀_ball]
+    have hU_sub : ball z₀ δ ⊆ ball (0 : ℂ) 1 := fun y hy ↦ by
+      rw [mem_ball_zero_iff]
+      have h1 := mem_ball_iff_norm.mp hy; have h2 := mem_ball_zero_iff.mp hz₀_ball
+      calc ‖y‖ = ‖(y - z₀) + z₀‖ := by ring_nf
+        _ ≤ ‖y - z₀‖ + ‖z₀‖ := norm_add_le _ _
+        _ < δ + ‖z₀‖ := by linarith
+        _ < 1 := by dsimp [δ]; linarith
+    have hjac : ‖deriv extremalPMSnd z₀‖ < ‖deriv (extremalPMFst M) z₀‖ :=
+      lt_of_lt_of_le (by linarith [(hf.isCloseToConvexPAlpha_zero hM_le).2 z₀ hz₀_ball])
+        (Complex.re_le_norm _)
+    have hnhds := harmonicMap_image_mem_nhds_of_norm_deriv_lt hf.1.1.1 hf.1.1.2.1 hz₀_ball hjac
+      (isOpen_ball.mem_nhds (mem_ball_self hδ))
+    change f '' ball z₀ δ ∈ 𝓝 (f z₀) at hnhds
+    rw [hfz₀] at hnhds
+    have hev_gt : ∀ᶠ k in atTop, (1 + ‖z₀‖) / 2 < r k :=
+      (tendsto_order.mp (tendsto_nhdsWithin_iff.mp hr_tend).1).1 _
+        (by linarith [mem_ball_zero_iff.mp hz₀_ball])
+    obtain ⟨k, ⟨y, hy_ball, hy_eq⟩, hk_gt⟩ := ((hf_tend.eventually hnhds).and hev_gt).exists
+    have hzy : z k = y := injOn_extremalPMFst_of_le hM hM_le (hz_ball k) (hU_sub hy_ball) hy_eq.symm
+    have hnorm_y : ‖y‖ < (1 + ‖z₀‖) / 2 := by
+      have h1 := mem_ball_iff_norm.mp hy_ball
+      calc ‖y‖ = ‖(y - z₀) + z₀‖ := by ring_nf
+        _ ≤ ‖y - z₀‖ + ‖z₀‖ := norm_add_le _ _
+        _ < δ + ‖z₀‖ := by linarith
+        _ = (1 + ‖z₀‖) / 2 := by dsimp [δ]; ring
+    have hnorm_zk : ‖z k‖ = r k := by simp [z, Real.norm_of_nonneg (hr_Ico k).1]
+    linarith [hzy ▸ hnorm_zk]
+  have hL_pos : 0 < L := one_add_two_mul_M_pos (hM_le.trans_lt one_div_two_mul_log_two_lt)
+  calc topologicalBoundaryDistAtZero f
+      ≤ dist (f 0) w := Metric.infDist_le_dist_of_mem ⟨hw_cl, hw_not_int⟩
+    _ = ‖w‖ := by
+        rw [dist_comm, Complex.dist_eq]
+        change ‖w - harmonicMap (extremalPMFst M) extremalPMSnd 0‖ = ‖w‖
+        rw [hf.1.harmonicMap_zero, sub_zero]
+    _ = L := by simp [w, Real.norm_of_nonneg hL_pos.le]
+
+/-- **Sharpness of Theorem 2.2** for `topologicalBoundaryDistAtZero` on
+$0 < M \le \frac{1}{2\log 2}$. -/
+theorem sharpness_refinedBohrRogosinskiSum_PM_topological_of_le
+    {M μ lam : ℝ} (hM : 0 < M) (hM_le : M ≤ 1 / (2 * Real.log 2))
+    (hμ : 0 ≤ μ) (hlam : 0 ≤ lam) {m N : ℕ} (hm : 1 ≤ m) (hN : 5 ≤ N) :
+    let R := bohrRadiusPM N m M μ lam ((N - 1) / 2)
+    refinedBohrRogosinskiSum (extremalPMFst M) extremalPMSnd μ lam m N (R : ℂ) R =
+      topologicalBoundaryDistAtZero (harmonicMap (extremalPMFst M) extremalPMSnd) ∧
+    ∀ r ∈ Ioo R 1,
+      topologicalBoundaryDistAtZero (harmonicMap (extremalPMFst M) extremalPMSnd) <
+        refinedBohrRogosinskiSum (extremalPMFst M) extremalPMSnd μ lam m N (r : ℂ) r := by
+  have hM_upper := hM_le.trans_lt one_div_two_mul_log_two_lt
+  have hsh := sharpness_refinedBohrRogosinskiSum_PM hM hM_upper hμ hlam hm hN
+  rwa [boundaryDistAtZero_extremalPM hM hM_upper,
+    ← topologicalBoundaryDistAtZero_extremalPM_of_le hM hM_le] at hsh
 
 end ExtremalPM
 
@@ -901,15 +1066,12 @@ theorem bohrRadiusPMN4_spec {m : ℕ} (hm : 1 ≤ m)
       phiPMN4 m M μ lam (bohrRadiusPMN4 m M μ lam) = 0 :=
   Classical.epsilon_spec (existsUnique_bohrRadiusPMN4 hm hM hM_upper hμ hlam).exists
 
-/-- **Corollary 2.2(i)** ($N = 1$): For $f \in \mathcal{P}^0_{\mathcal{H}}(M)$ with
-$0 < M < \frac{1}{2(\log 4 - 1)}$, $\lambda \ge 0$, and $1 \le m$, we have
-$S^f_{\mu, \lambda, m, 1}(z, r) \le d(f(0), \partial f(\mathbb{D}))$ for all
-$|z| = r \le R^{m, 1, 0}_{2, \mu, \lambda}(M)$. -/
-theorem cor_2_2_N1 {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) (hlam : 0 ≤ lam)
+private lemma IsClassPM.refinedBohrRogosinskiSum_N1_le_const
+    {M : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) (μ : ℝ) {lam : ℝ} (hlam : 0 ≤ lam)
     {m : ℕ} (hm : 1 ≤ m) {h g : ℂ → ℂ} (hf : IsClassPM M h g)
     {z : ℂ} {r : ℝ} (hz : z ∈ sphere (0 : ℂ) r) (hr0 : 0 ≤ r)
     (hrR : r ≤ bohrRadiusPMN1 m M lam) :
-    refinedBohrRogosinskiSum h g μ lam m 1 z r ≤ boundaryDistAtZero (harmonicMap h g) := by
+    refinedBohrRogosinskiSum h g μ lam m 1 z r ≤ 1 + 2 * M * (1 - 2 * Real.log 2) := by
   have hM := hf.pos
   obtain ⟨hR, hroot⟩ := bohrRadiusPMN1_spec hm hM hM_upper hlam
   have hr1 : r < 1 := hrR.trans_lt hR.2
@@ -951,22 +1113,18 @@ theorem cor_2_2_N1 {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) 
   have hmono_R := (strictMonoOn_phiPMN1 m hM hlam).monotoneOn ⟨hr0, hr1⟩ ⟨hR.1.le, hR.2⟩ hrR
   have hfac_lam : 0 ≤ lam * (1 + r / (1 - r)) :=
     mul_nonneg hlam (add_nonneg zero_le_one (div_nonneg hr0 (by linarith)))
-  have hdist := hf.boundaryDistAtZero_ge
   rw [refinedBohrRogosinskiSum_def]
   dsimp only
   simp only [Nat.sub_self, Nat.zero_div, ↓reduceIte, mul_zero, zero_mul, add_zero]
   unfold phiPMN1 L2M at hmono_R hroot
   linarith [mul_le_mul_of_nonneg_left hlam1 hfac_lam]
 
-/-- **Corollary 2.2(ii)** ($N = 2$): For $f \in \mathcal{P}^0_{\mathcal{H}}(M)$ with
-$0 < M < \frac{1}{2(\log 4 - 1)}$, $\lambda \ge 0$, and $1 \le m$, we have
-$S^f_{\mu, \lambda, m, 2}(z, r) \le d(f(0), \partial f(\mathbb{D}))$ for all
-$|z| = r \le R^{m, 2, 0}_{2, \mu, \lambda}(M)$. -/
-theorem cor_2_2_N2 {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) (hlam : 0 ≤ lam)
+private lemma IsClassPM.refinedBohrRogosinskiSum_N2_le_const
+    {M : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) (μ : ℝ) {lam : ℝ} (hlam : 0 ≤ lam)
     {m : ℕ} (hm : 1 ≤ m) {h g : ℂ → ℂ} (hf : IsClassPM M h g)
     {z : ℂ} {r : ℝ} (hz : z ∈ sphere (0 : ℂ) r) (hr0 : 0 ≤ r)
     (hrR : r ≤ bohrRadiusPMN2 m M lam) :
-    refinedBohrRogosinskiSum h g μ lam m 2 z r ≤ boundaryDistAtZero (harmonicMap h g) := by
+    refinedBohrRogosinskiSum h g μ lam m 2 z r ≤ 1 + 2 * M * (1 - 2 * Real.log 2) := by
   have hM := hf.pos
   obtain ⟨hR, hroot⟩ := bohrRadiusPMN2_spec hm hM hM_upper hlam
   have hr1 : r < 1 := hrR.trans_lt hR.2
@@ -981,7 +1139,6 @@ theorem cor_2_2_N2 {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) 
   have hmono_R := monotoneOn_phiPMN2 m hM hlam ⟨hr0, hr1⟩ ⟨hR.1.le, hR.2⟩ hrR
   have hfac_lam : 0 ≤ lam * (1 + r / (1 - r)) :=
     mul_nonneg hlam (add_nonneg zero_le_one (div_nonneg hr0 (by linarith)))
-  have hdist := hf.boundaryDistAtZero_ge
   have hdiv : (2 - 1) / 2 = 0 := by decide
   rw [refinedBohrRogosinskiSum_def]
   dsimp only
@@ -990,9 +1147,34 @@ theorem cor_2_2_N2 {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) 
   unfold phiPMN2 L2M at hmono_R hroot
   linarith [mul_le_mul_of_nonneg_left hlam1 hfac_lam]
 
-/-- **Corollary 2.2(iii)** ($N = 3$): For $f \in \mathcal{P}^0_{\mathcal{H}}(M)$ with
-$0 < M < \frac{1}{2(\log 4 - 1)}$, $\mu, \lambda \ge 0$, and $1 \le m$, we have
-$S^f_{\mu, \lambda, m, 3}(z, r) \le d(f(0), \partial f(\mathbb{D}))$ for all
+/-- **Corollary 2.2(i)** ($N = 1$, eq. (2.1) radial liminf convention): For
+$f \in \mathcal{P}^0_{\mathcal{H}}(M)$ with $0 < M < \frac{1}{2(\log 4 - 1)}$, $\lambda \ge 0$, and
+$1 \le m$, we have $S^f_{\mu, \lambda, m, 1}(z, r) \le \mathrm{boundaryDistAtZero}(f)$ for all
+$|z| = r \le R^{m, 1, 0}_{2, \mu, \lambda}(M)$. -/
+theorem cor_2_2_N1 {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) (hlam : 0 ≤ lam)
+    {m : ℕ} (hm : 1 ≤ m) {h g : ℂ → ℂ} (hf : IsClassPM M h g)
+    {z : ℂ} {r : ℝ} (hz : z ∈ sphere (0 : ℂ) r) (hr0 : 0 ≤ r)
+    (hrR : r ≤ bohrRadiusPMN1 m M lam) :
+    refinedBohrRogosinskiSum h g μ lam m 1 z r ≤ boundaryDistAtZero (harmonicMap h g) :=
+  (hf.refinedBohrRogosinskiSum_N1_le_const hM_upper μ hlam hm hz hr0 hrR).trans
+    hf.boundaryDistAtZero_ge
+
+/-- **Corollary 2.2(ii)** ($N = 2$, eq. (2.1) radial liminf convention): For
+$f \in \mathcal{P}^0_{\mathcal{H}}(M)$ with $0 < M < \frac{1}{2(\log 4 - 1)}$, $\lambda \ge 0$, and
+$1 \le m$, we have $S^f_{\mu, \lambda, m, 2}(z, r) \le \mathrm{boundaryDistAtZero}(f)$ for all
+$|z| = r \le R^{m, 2, 0}_{2, \mu, \lambda}(M)$. -/
+theorem cor_2_2_N2 {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) (hlam : 0 ≤ lam)
+    {m : ℕ} (hm : 1 ≤ m) {h g : ℂ → ℂ} (hf : IsClassPM M h g)
+    {z : ℂ} {r : ℝ} (hz : z ∈ sphere (0 : ℂ) r) (hr0 : 0 ≤ r)
+    (hrR : r ≤ bohrRadiusPMN2 m M lam) :
+    refinedBohrRogosinskiSum h g μ lam m 2 z r ≤ boundaryDistAtZero (harmonicMap h g) :=
+  (hf.refinedBohrRogosinskiSum_N2_le_const hM_upper μ hlam hm hz hr0 hrR).trans
+    hf.boundaryDistAtZero_ge
+
+/-- **Corollary 2.2(iii)** ($N = 3$, eq. (2.1) radial liminf convention): For
+$f \in \mathcal{P}^0_{\mathcal{H}}(M)$ with $0 < M < \frac{1}{2(\log 4 - 1)}$,
+$\mu, \lambda \ge 0$, and $1 \le m$, we have
+$S^f_{\mu, \lambda, m, 3}(z, r) \le \mathrm{boundaryDistAtZero}(f)$ for all
 $|z| = r \le R^{m, 3, 1}_{2, \mu, \lambda}(M)$. -/
 theorem cor_2_2_N3 {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1)))
     (hμ : 0 ≤ μ) (hlam : 0 ≤ lam) {m : ℕ} (hm : 1 ≤ m)
@@ -1001,22 +1183,18 @@ theorem cor_2_2_N3 {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1)))
     (hrR : r ≤ bohrRadiusPMN3 m M μ lam) :
     refinedBohrRogosinskiSum h g μ lam m 3 z r ≤ boundaryDistAtZero (harmonicMap h g) := by
   obtain ⟨hR, hroot⟩ := bohrRadiusPMN3_spec hm hf.pos hM_upper hμ hlam
-  have hr1 : r < 1 := hrR.trans_lt hR.2
   have hR_phi : phiPM 3 m M μ lam ((3 - 1) / 2) (bohrRadiusPMN3 m M μ lam) = 0 := by
-    have hdiv : (3 - 1) / 2 = 1 := by decide
-    rw [hdiv, ← phiPMN3_eq_phiPM]
-    exact hroot
+    rw [show (3 - 1) / 2 = 1 by decide, ← phiPMN3_eq_phiPM]; exact hroot
   have hle0 := (nonpos_and_pos_of_strictMono_root
     (strictMonoOn_phiPM (by omega : 2 ≤ 3) hm hf.pos hμ hlam ((3 - 1) / 2)) hR hR_phi).1
     r ⟨hr0, hrR⟩
-  have hdom := hf.refinedBohrRogosinskiSum_sub_le_phiPM (m := m) hμ hlam
-    (by omega : 3 ≤ 3) hz hr0 hr1
-  have hdist := hf.boundaryDistAtZero_ge
-  linarith
+  linarith [hf.refinedBohrRogosinskiSum_sub_le_phiPM (m := m) hμ hlam
+    (by omega : 3 ≤ 3) hz hr0 (hrR.trans_lt hR.2), hf.boundaryDistAtZero_ge]
 
-/-- **Corollary 2.2(iv)** ($N = 4$): For $f \in \mathcal{P}^0_{\mathcal{H}}(M)$ with
-$0 < M < \frac{1}{2(\log 4 - 1)}$, $\mu, \lambda \ge 0$, and $1 \le m$, we have
-$S^f_{\mu, \lambda, m, 4}(z, r) \le d(f(0), \partial f(\mathbb{D}))$ for all
+/-- **Corollary 2.2(iv)** ($N = 4$, eq. (2.1) radial liminf convention): For
+$f \in \mathcal{P}^0_{\mathcal{H}}(M)$ with $0 < M < \frac{1}{2(\log 4 - 1)}$,
+$\mu, \lambda \ge 0$, and $1 \le m$, we have
+$S^f_{\mu, \lambda, m, 4}(z, r) \le \mathrm{boundaryDistAtZero}(f)$ for all
 $|z| = r \le R^{m, 4, 1}_{2, \mu, \lambda}(M)$. -/
 theorem cor_2_2_N4 {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1)))
     (hμ : 0 ≤ μ) (hlam : 0 ≤ lam) {m : ℕ} (hm : 1 ≤ m)
@@ -1025,18 +1203,67 @@ theorem cor_2_2_N4 {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1)))
     (hrR : r ≤ bohrRadiusPMN4 m M μ lam) :
     refinedBohrRogosinskiSum h g μ lam m 4 z r ≤ boundaryDistAtZero (harmonicMap h g) := by
   obtain ⟨hR, hroot⟩ := bohrRadiusPMN4_spec hm hf.pos hM_upper hμ hlam
-  have hr1 : r < 1 := hrR.trans_lt hR.2
   have hR_phi : phiPM 4 m M μ lam ((4 - 1) / 2) (bohrRadiusPMN4 m M μ lam) = 0 := by
-    have hdiv : (4 - 1) / 2 = 1 := by decide
-    rw [hdiv, ← phiPMN4_eq_phiPM]
-    exact hroot
+    rw [show (4 - 1) / 2 = 1 by decide, ← phiPMN4_eq_phiPM]; exact hroot
   have hle0 := (nonpos_and_pos_of_strictMono_root
     (strictMonoOn_phiPM (by omega : 2 ≤ 4) hm hf.pos hμ hlam ((4 - 1) / 2)) hR hR_phi).1
     r ⟨hr0, hrR⟩
-  have hdom := hf.refinedBohrRogosinskiSum_sub_le_phiPM (m := m) hμ hlam
-    (by omega : 3 ≤ 4) hz hr0 hr1
-  have hdist := hf.boundaryDistAtZero_ge
-  linarith
+  linarith [hf.refinedBohrRogosinskiSum_sub_le_phiPM (m := m) hμ hlam
+    (by omega : 3 ≤ 4) hz hr0 (hrR.trans_lt hR.2), hf.boundaryDistAtZero_ge]
+
+/-- **Corollary 2.2(i)** ($N = 1$, topological Euclidean boundary distance version). -/
+theorem cor_2_2_N1_topological {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1)))
+    (hlam : 0 ≤ lam) {m : ℕ} (hm : 1 ≤ m) {h g : ℂ → ℂ} (hf : IsClassPM M h g)
+    {z : ℂ} {r : ℝ} (hz : z ∈ sphere (0 : ℂ) r) (hr0 : 0 ≤ r)
+    (hrR : r ≤ bohrRadiusPMN1 m M lam) :
+    refinedBohrRogosinskiSum h g μ lam m 1 z r ≤
+      topologicalBoundaryDistAtZero (harmonicMap h g) :=
+  (hf.refinedBohrRogosinskiSum_N1_le_const hM_upper μ hlam hm hz hr0 hrR).trans
+    hf.topologicalBoundaryDistAtZero_ge
+
+/-- **Corollary 2.2(ii)** ($N = 2$, topological Euclidean boundary distance version). -/
+theorem cor_2_2_N2_topological {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1)))
+    (hlam : 0 ≤ lam) {m : ℕ} (hm : 1 ≤ m) {h g : ℂ → ℂ} (hf : IsClassPM M h g)
+    {z : ℂ} {r : ℝ} (hz : z ∈ sphere (0 : ℂ) r) (hr0 : 0 ≤ r)
+    (hrR : r ≤ bohrRadiusPMN2 m M lam) :
+    refinedBohrRogosinskiSum h g μ lam m 2 z r ≤
+      topologicalBoundaryDistAtZero (harmonicMap h g) :=
+  (hf.refinedBohrRogosinskiSum_N2_le_const hM_upper μ hlam hm hz hr0 hrR).trans
+    hf.topologicalBoundaryDistAtZero_ge
+
+/-- **Corollary 2.2(iii)** ($N = 3$, topological Euclidean boundary distance version). -/
+theorem cor_2_2_N3_topological {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1)))
+    (hμ : 0 ≤ μ) (hlam : 0 ≤ lam) {m : ℕ} (hm : 1 ≤ m)
+    {h g : ℂ → ℂ} (hf : IsClassPM M h g)
+    {z : ℂ} {r : ℝ} (hz : z ∈ sphere (0 : ℂ) r) (hr0 : 0 ≤ r)
+    (hrR : r ≤ bohrRadiusPMN3 m M μ lam) :
+    refinedBohrRogosinskiSum h g μ lam m 3 z r ≤
+      topologicalBoundaryDistAtZero (harmonicMap h g) := by
+  obtain ⟨hR, hroot⟩ := bohrRadiusPMN3_spec hm hf.pos hM_upper hμ hlam
+  have hR_phi : phiPM 3 m M μ lam ((3 - 1) / 2) (bohrRadiusPMN3 m M μ lam) = 0 := by
+    rw [show (3 - 1) / 2 = 1 by decide, ← phiPMN3_eq_phiPM]; exact hroot
+  have hle0 := (nonpos_and_pos_of_strictMono_root
+    (strictMonoOn_phiPM (by omega : 2 ≤ 3) hm hf.pos hμ hlam ((3 - 1) / 2)) hR hR_phi).1
+    r ⟨hr0, hrR⟩
+  linarith [hf.refinedBohrRogosinskiSum_sub_le_phiPM (m := m) hμ hlam
+    (by omega : 3 ≤ 3) hz hr0 (hrR.trans_lt hR.2), hf.topologicalBoundaryDistAtZero_ge]
+
+/-- **Corollary 2.2(iv)** ($N = 4$, topological Euclidean boundary distance version). -/
+theorem cor_2_2_N4_topological {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1)))
+    (hμ : 0 ≤ μ) (hlam : 0 ≤ lam) {m : ℕ} (hm : 1 ≤ m)
+    {h g : ℂ → ℂ} (hf : IsClassPM M h g)
+    {z : ℂ} {r : ℝ} (hz : z ∈ sphere (0 : ℂ) r) (hr0 : 0 ≤ r)
+    (hrR : r ≤ bohrRadiusPMN4 m M μ lam) :
+    refinedBohrRogosinskiSum h g μ lam m 4 z r ≤
+      topologicalBoundaryDistAtZero (harmonicMap h g) := by
+  obtain ⟨hR, hroot⟩ := bohrRadiusPMN4_spec hm hf.pos hM_upper hμ hlam
+  have hR_phi : phiPM 4 m M μ lam ((4 - 1) / 2) (bohrRadiusPMN4 m M μ lam) = 0 := by
+    rw [show (4 - 1) / 2 = 1 by decide, ← phiPMN4_eq_phiPM]; exact hroot
+  have hle0 := (nonpos_and_pos_of_strictMono_root
+    (strictMonoOn_phiPM (by omega : 2 ≤ 4) hm hf.pos hμ hlam ((4 - 1) / 2)) hR hR_phi).1
+    r ⟨hr0, hrR⟩
+  linarith [hf.refinedBohrRogosinskiSum_sub_le_phiPM (m := m) hμ hlam
+    (by omega : 3 ≤ 4) hz hr0 (hrR.trans_lt hR.2), hf.topologicalBoundaryDistAtZero_ge]
 
 /-! ### Exact Extremal Evaluations and Sharpness of Corollary 2.2 -/
 
@@ -1164,9 +1391,7 @@ theorem refinedBohrRogosinskiSum_extremalPM_N2 {M : ℝ} (hM : 0 < M) (m : ℕ) 
   unfold phiPMN2 L2M
   ring
 
-/-- **Sharpness of Corollary 2.2(i)** ($N = 1$): $f_M \in \mathcal{P}^0_{\mathcal{H}}(M)$ attains
-equality at $r = R^{m, 1, 0}_{2, \mu, \lambda}(M)$ and strictly exceeds
-$d(f_M(0), \partial f_M(\mathbb{D}))$ for every $r \in (R, 1)$. -/
+/-- **Sharpness of Corollary 2.2(i)** ($N = 1$, eq. (2.1) radial liminf convention). -/
 theorem sharpness_cor_2_2_N1 {M μ lam : ℝ} (hM : 0 < M)
     (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) (hlam : 0 ≤ lam) {m : ℕ} (hm : 1 ≤ m) :
     let R := bohrRadiusPMN1 m M lam
@@ -1185,9 +1410,7 @@ theorem sharpness_cor_2_2_N1 {M μ lam : ℝ} (hM : 0 < M)
     rw [refinedBohrRogosinskiSum_extremalPM_N1 hM m μ lam (hR.1.trans hr.1).le hr.2, hdist]
     linarith
 
-/-- **Sharpness of Corollary 2.2(ii)** ($N = 2$): $f_M \in \mathcal{P}^0_{\mathcal{H}}(M)$ attains
-equality at $r = R^{m, 2, 0}_{2, \mu, \lambda}(M)$ and strictly exceeds
-$d(f_M(0), \partial f_M(\mathbb{D}))$ for every $r \in (R, 1)$. -/
+/-- **Sharpness of Corollary 2.2(ii)** ($N = 2$, eq. (2.1) radial liminf convention). -/
 theorem sharpness_cor_2_2_N2 {M μ lam : ℝ} (hM : 0 < M)
     (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) (hlam : 0 ≤ lam) {m : ℕ} (hm : 1 ≤ m) :
     let R := bohrRadiusPMN2 m M lam
@@ -1206,9 +1429,7 @@ theorem sharpness_cor_2_2_N2 {M μ lam : ℝ} (hM : 0 < M)
     rw [refinedBohrRogosinskiSum_extremalPM_N2 hM m μ lam (hR.1.trans hr.1).le hr.2, hdist]
     linarith
 
-/-- **Sharpness of Corollary 2.2(iii)** ($N = 3$): $f_M \in \mathcal{P}^0_{\mathcal{H}}(M)$ attains
-equality at $r = R^{m, 3, 1}_{2, \mu, \lambda}(M)$ and strictly exceeds
-$d(f_M(0), \partial f_M(\mathbb{D}))$ for every $r \in (R, 1)$. -/
+/-- **Sharpness of Corollary 2.2(iii)** ($N = 3$, eq. (2.1) radial liminf convention). -/
 theorem sharpness_cor_2_2_N3 {M μ lam : ℝ} (hM : 0 < M)
     (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) (hμ : 0 ≤ μ) (hlam : 0 ≤ lam)
     {m : ℕ} (hm : 1 ≤ m) :
@@ -1233,9 +1454,7 @@ theorem sharpness_cor_2_2_N3 {M μ lam : ℝ} (hM : 0 < M)
       (hR.1.trans hr.1).le hr.2, hdiv, hdist]
     linarith
 
-/-- **Sharpness of Corollary 2.2(iv)** ($N = 4$): $f_M \in \mathcal{P}^0_{\mathcal{H}}(M)$ attains
-equality at $r = R^{m, 4, 1}_{2, \mu, \lambda}(M)$ and strictly exceeds
-$d(f_M(0), \partial f_M(\mathbb{D}))$ for every $r \in (R, 1)$. -/
+/-- **Sharpness of Corollary 2.2(iv)** ($N = 4$, eq. (2.1) radial liminf convention). -/
 theorem sharpness_cor_2_2_N4 {M μ lam : ℝ} (hM : 0 < M)
     (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) (hμ : 0 ≤ μ) (hlam : 0 ≤ lam)
     {m : ℕ} (hm : 1 ≤ m) :

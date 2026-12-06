@@ -53,7 +53,7 @@ identities, analytic Taylor remainder bounds, and the master Bromwich asymptotic
 None in this supporting module (see `README.md#formalization-notes` for paper-wide errata).
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Complex Filter MeasureTheory Set
 open scoped ContDiff Topology
@@ -70,7 +70,7 @@ noncomputable def flmmScaledSymbol (β : ℝ) (δ : ℂ → ℂ) (z : ℂ) : ℂ
   δ (Complex.exp (-z)) / z ^ (β : ℂ)
 
 lemma flmmScaledSymbol_def (β : ℝ) (δ : ℂ → ℂ) (z : ℂ) :
-    flmmScaledSymbol β δ z = δ (Complex.exp (-z)) / z ^ (β : ℂ) := rfl
+    flmmScaledSymbol β δ z = δ (Complex.exp (-z)) / z ^ (β : ℂ) := by rfl
 
 /-- Operator-theoretic consistency of order $p \in \mathbb{N}$ for an FLMM weight sequence `w` at
 fractional order $\beta$: for all $t_0 < T$ and every causal $y \in C^{p+3}(\mathbb{R})$ with
@@ -86,7 +86,7 @@ lemma isConsistentFLMMOfOrder_def (β : ℝ) (w : ℕ → ℝ) (p : ℕ) :
     IsConsistentFLMMOfOrder β w p ↔
       ∀ ⦃t₀ T : ℝ⦄, t₀ < T → ∀ ⦃y : ℝ → ℝ⦄, ContDiff ℝ (p + 3) y → (∀ τ ≤ t₀, y τ = 0) →
         ∃ C ≥ 0, ∀ h ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc t₀ T,
-          |flmmDiffOp β h w y t - rlDeriv β t₀ y t| ≤ C * h ^ p := Iff.rfl
+          |flmmDiffOp β h w y t - rlDeriv β t₀ y t| ≤ C * h ^ p := by rfl
 
 private lemma one_le_norm_one_add_mul_I (y : ℝ) : 1 ≤ ‖(1 : ℂ) + (y : ℂ) * Complex.I‖ := by
   have hre : ((1 : ℂ) + (y : ℂ) * Complex.I).re = 1 := by simp
@@ -302,7 +302,7 @@ lemma hasScaledSymbolOrder_def (β : ℝ) (δ : ℂ → ℂ) (p : ℕ) :
     HasScaledSymbolOrder β δ p ↔
       ∃ r > 0, ∃ G : ℂ → ℂ, AnalyticOnNhd ℂ G (Metric.ball (0 : ℂ) r) ∧
         G 0 = 1 ∧ (∀ j : ℕ, 1 ≤ j → j < p → iteratedDeriv j G 0 = 0) ∧
-        ∀ z ∈ Metric.ball (0 : ℂ) r, 0 < z.re → G z = flmmScaledSymbol β δ z := Iff.rfl
+        ∀ z ∈ Metric.ball (0 : ℂ) r, 0 < z.re → G z = flmmScaledSymbol β δ z := by rfl
 
 private lemma norm_exp_neg_le_one_of_re_nonneg {z : ℂ} (hz : 0 ≤ z.re) :
     ‖Complex.exp (-z)‖ ≤ 1 := by

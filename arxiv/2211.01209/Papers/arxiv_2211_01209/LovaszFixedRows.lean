@@ -75,22 +75,21 @@ of Higher Index* (`arXiv:2211.01209v1`).
 ## Source correspondence
 
 Source file: `ex_article.tex` (`arXiv:2211.01209v1`):
-- Section 5, Lemma 5.1 (`\label{sec:LLL}`, lines 399–406):
+- Section 5, Lemma 5.1 (lines 399–406):
   `measureReal_iInter_compl_pos_of_symmetric_lll`, `exists_notMem_of_symmetric_lll`.
-- Section 5, Equation (5.1) and proof of Theorem 5.2 (`\label{eqn:lll_standard}`, lines 408–436):
+- Section 5, Equation (5.1) and proof of Theorem 5.2 (lines 408–436):
   `subsetUncoveredEvent`, `uniformArrayMeasure_real_subsetUncoveredEvent_le`,
   `choose_sub_lt_choose`, `card_overlapping_tSubsets_eq`, `tSubsetOverlapDigraph`,
   `isEventDependencyDigraph_subsetUncoveredEvent`,
   `exists_isCoveringArray_of_lll_binomialSum_le_one`,
   `coveringArrayNumber_le_of_lll_binomialSum_le_one`.
-- Section 5, Theorem 5.2, Corollary 5.3, and SLJ comparison (`\label{thm:standard_lll}`, lines
-  413–448): `lllLambertArg`, `lllLambertArg_mem_Ioo`,
+- Section 5, Theorem 5.2, Corollary 5.3, and SLJ comparison (lines 413–448):
+  `lllLambertArg`, `lllLambertArg_mem_Ioo`,
   `coveringArrayNumber_le_lll_lambertWNeg`, `coveringArrayNumber_le_lll_log`,
   `lll_bound_lt_slj_bound_of_exp_mul_sub_le`,
   `exists_cols_threshold_exp_mul_choose_sub_lt_choose`.
-- Section 7, Theorem 7.1, Corollary 7.2, and Local Lemma fixed-row bounds
-  (`\label{sec:relaxation}`, lines 824–881): `fixedRowParam`,
-  `fixedRows_lambertArg_mem_Ioo`, `one_le_fixedRows_lambda_of_lt`,
+- Section 7, Theorem 7.1, Corollary 7.2, and Local Lemma fixed-row bounds (lines 824–881):
+  `fixedRowParam`, `fixedRows_lambertArg_mem_Ioo`, `one_le_fixedRows_lambda_of_lt`,
   `exists_isCoveringArray_fixedRows_lambertWNeg`, `exists_isCoveringArray_fixedRows_exp_log`,
   `fixedRowLLLParam`, `fixedRows_lll_lambertArg_mem_Ioo`, `one_le_fixedRows_lll_lambda`,
   `exists_isCoveringArray_fixedRows_lll_lambertWNeg`,
@@ -98,7 +97,17 @@ Source file: `ex_article.tex` (`arXiv:2211.01209v1`):
 
 ## Formalization Notes
 
-None.
+- **Standing alphabet hypothesis $2 \le v$ in Theorem 5.2, Corollary 5.3, Theorem 7.1, Corollary
+  7.2, and Section 7 LLL bounds (`ex_article.tex`, lines 414, 443, 830, 864, 877–881)**:
+  Lemma 3.1 (line 163) and Corollary 4.3 (line 366) explicitly assume $2 \le v$, whereas Theorem
+  4.1 (line 242) omits repeating $2 \le v$ and Sections 5 and 7 inherit their parameters "as in
+  Theorem 4.1". At $v = 1$, $p = 1$, so $\log(1 - p) = \log 0$ is undefined on $\mathbb{R}$ (and
+  the totalized LLL bounds collapse to $0 < \lambda \le \mathsf{CAN}_\lambda(t, k, 1)$ for all
+  $\lambda \ge 1$ and $t \le k$; `lll_bounds_lt_coveringArrayNumber_at_alphabet_one`), while
+  $1 - 2p = -1 < 0$ makes $\sqrt{1 / (1 - 2p)} = \sqrt{-1}$ undefined on $\mathbb{R}$ and makes
+  `fixedRowParam` and `fixedRowLLLParam` vanish identically (`fixedRowParam_at_alphabet_one`).
+  Accordingly, all closed-form LLL and fixed-row theorems in this module explicitly retain
+  `(hv : 2 ≤ v)`.
 -/
 
 public section
@@ -169,7 +178,7 @@ lemma subsetUncoveredEvent_def (N lam : ℕ) {t k v : ℕ}
       {A | ∃ x : S.1 → Fin v, ¬ IsCovered lam A ⟨S, x⟩} := by rfl
 
 /-- Membership characterization for `subsetUncoveredEvent`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_subsetUncoveredEvent {N lam t k v : ℕ}
     {S : {S : Finset (Fin k) // S.card = t}} {A : Fin N → Fin k → Fin v} :
     A ∈ subsetUncoveredEvent N lam S ↔ ∃ x : S.1 → Fin v, ¬ IsCovered lam A ⟨S, x⟩ := by rfl
@@ -716,6 +725,26 @@ theorem coveringArrayNumber_le_lll_log {t k v lam : ℕ}
   exact (mul_le_mul_of_nonneg_left (lambertWNeg_div_neg_log_le_alzahrani hL_pos hBL)
     (Nat.cast_nonneg lam)).trans_eq (by ring)
 
+/-- At alphabet size $v = 1$, $p = 1$, so $\log(1 - p) = \log 0$ is undefined on $\mathbb{R}$ and
+both totalized Lovász local lemma bounds evaluate to
+$0 < \lambda \le \mathsf{CAN}_\lambda(t, k, 1)$ for every $t \le k$ and $\lambda \ge 1$. -/
+theorem lll_bounds_lt_coveringArrayNumber_at_alphabet_one {t k lam : ℕ}
+    (htk : t ≤ k) (hlam : 1 ≤ lam) :
+    ((lam : ℝ) / Real.log (1 - interactionProb t 1)) *
+        Real.lambertWNeg (lllLambertArg t k 1 lam) < (coveringArrayNumber lam t k 1 : ℝ) ∧
+      ((lam : ℝ) * Real.exp 1 /
+          ((Real.exp 1 - 1) * Real.log (1 / (1 - interactionProb t 1)))) *
+          (1 + Real.log (1 + (((((k.choose t : ℝ) - ((k - t).choose t : ℝ)) * (1 : ℝ) ^ t *
+            sljFactor t 1 lam * (1 - interactionProb t 1) * Real.exp 1)) ^ (1 / (lam : ℝ))) /
+            Real.log (1 / (1 - interactionProb t 1)))) <
+        (coveringArrayNumber lam t k 1 : ℝ) := by
+  have hp : interactionProb t 1 = 1 := by simp [interactionProb_def]
+  have hcan : 1 ≤ coveringArrayNumber lam t k 1 := by
+    have hmul := mul_pow_le_coveringArrayNumber lam htk (by norm_num : 1 ≤ 1)
+    rw [one_pow, mul_one] at hmul
+    exact hlam.trans hmul
+  constructor <;> · simp [hp]; omega
+
 /-- Whenever $e \bigl(\binom{k}{t} - \binom{k - t}{t}\bigr) \le \binom{k}{t}$, the closed-form
 Lovász local lemma bound is strictly smaller than the Stein--Lovász--Johnson $W_{-1}$ upper bound
 $1 + \frac{\lambda}{\log(1 - p)} W_{-1}(\mathrm{sljLambertArg}\;t\;k\;v\;\lambda)$. -/
@@ -1094,7 +1123,8 @@ theorem exists_isCoveringArray_fixedRows_exp_log {N t k v lam : ℕ}
     (Real.exp_le_exp.mpr (alzahrani_exp_le_lambertWNeg hN hb_gt hb_lt)) (Nat.cast_nonneg N)
   have hlam_le := hlam.trans (Nat.sub_le_sub_right (Nat.ceil_mono hmul_le) 1)
   obtain ⟨A, hA⟩ := exists_isCoveringArray_fixedRows_lambertWNeg hN ht htk hv hb_gt hb_lt
-  exact ⟨A, fun S hS x ↦ hlam_le.trans (hA S hS x)⟩
+  exact ⟨A, isCoveringArray_iff.mpr fun S hS x ↦
+    hlam_le.trans (isCoveringArray_iff.mp hA S hS x)⟩
 
 /-- Parameter $b' = e \bigl(\binom{k}{t} - \binom{k - t}{t}\bigr) v^t (1 - p)^{N + 1}
 \sqrt{1 / (1 - 2 p)}$ governing the Lovász local lemma fixed-row coverage-index lower bound. -/
@@ -1218,7 +1248,23 @@ theorem exists_isCoveringArray_fixedRows_lll_exp_log {N t k v lam : ℕ}
     (Real.exp_le_exp.mpr (alzahrani_exp_le_lambertWNeg hN hb_gt hb_lt)) (Nat.cast_nonneg N)
   have hlam_le := hlam.trans (Nat.ceil_mono hmul_le)
   obtain ⟨A, hA⟩ := exists_isCoveringArray_fixedRows_lll_lambertWNeg hN ht htk hv hb_gt hb_lt
-  exact ⟨A, fun S hS x ↦ hlam_le.trans (hA S hS x)⟩
+  exact ⟨A, isCoveringArray_iff.mpr fun S hS x ↦
+    hlam_le.trans (isCoveringArray_iff.mp hA S hS x)⟩
+
+/-- At alphabet size $v = 1$, $p = 1$ gives $1 - 2p = -1 < 0$ (so $\sqrt{1 / (1 - 2p)} =
+\sqrt{-1}$ is undefined on $\mathbb{R}$) and makes `fixedRowParam N t k 1` and
+`fixedRowLLLParam N t k 1` vanish identically, so $1 / e^N < b$ is unsatisfiable at $v = 1$. -/
+theorem fixedRowParam_at_alphabet_one (N t k : ℕ) :
+    1 - 2 * interactionProb t 1 = -1 ∧
+      fixedRowParam N t k 1 = 0 ∧
+      fixedRowLLLParam N t k 1 = 0 ∧
+      ¬ (1 / Real.exp (N : ℝ) < fixedRowParam N t k 1) ∧
+      ¬ (1 / Real.exp (N : ℝ) < fixedRowLLLParam N t k 1) := by
+  have hp : interactionProb t 1 = 1 := by simp [interactionProb_def]
+  have h1 : fixedRowParam N t k 1 = 0 := by simp [fixedRowParam_def, hp]
+  have h2 : fixedRowLLLParam N t k 1 = 0 := by simp [fixedRowLLLParam_def, hp]
+  have hpos : 0 < 1 / Real.exp (N : ℝ) := div_pos zero_lt_one (Real.exp_pos _)
+  exact ⟨by linarith, h1, h2, h1 ▸ not_lt_of_gt hpos, h2 ▸ not_lt_of_gt hpos⟩
 
 private lemma sqrt_two_bounds :
     (1 : ℝ) < Real.sqrt (1 / (1 - 2 * (1 / (2 : ℝ) ^ 2))) ∧

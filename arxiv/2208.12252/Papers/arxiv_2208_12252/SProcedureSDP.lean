@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaskaran Singh Grover, Changliu Liu, Katia
    Sycara, "Control Barrier Functions-based Semi-Definite Programs (CBF-SDPs): Robust Safe
-   Control For Dynamic Systems with Relative Degree Two Safety Indices", arXiv:2208.12252,
+   Control For Dynamic Systems with Relative Degree Two Safety Indices", arXiv:2208.12252v1,
    https://arxiv.org/abs/2208.12252. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -76,16 +76,13 @@ active optimal-control witnesses.
 
 ## Source correspondence
 
-* `main.tex`, Subsubsection 1.2.2 (`\label{normalized QP recall2}`,
-  lines 308–360): `homogVec`, `sProcMatP`, `norm_le_one_iff_homogVec_sProcMatP`, `sProcMatQ`,
+* `main.tex`, Subsubsection 1.2.2 (eqs. (25)–(29), lines 308–360): `homogVec`, `sProcMatP`,
+  `norm_le_one_iff_homogVec_sProcMatP`, `sProcMatQ`,
   `normalizedConstraint_iff_homogVec_sProcMatQ`,
   `isNormalizedQPFeasible_iff_forall_sProcMatP_imp_sProcMatQ`.
-* `main.tex`, Subsubsection 1.2.2 (Lemma 1, lines 361–364):
-  `sLemma_posSemidef_iff`, `sLemma_loewner_iff` (supplying the intended `≥ 0` sign on
-  $\boldsymbol{u}^\top N \boldsymbol{u}$ omitted typographically on line 363, matching lines 360
-  and 365).
-* `main.tex`, Subsubsection 1.2.2 (`\label{singleagentsdpprefinal}`, lines 365–411):
-  `sProcMatQ_sub_smul_sProcMatP`,
+* `main.tex`, Subsubsection 1.2.2 (Lemma 1, lines 361–364): `sLemma_posSemidef_iff`,
+  `sLemma_loewner_iff`.
+* `main.tex`, Subsubsection 1.2.2 (eqs. (30)–(32), lines 365–411): `sProcMatQ_sub_smul_sProcMatP`,
   `sProcMatP_smul_le_sProcMatQ_iff_posSemidef_cbfLmiMatrix`,
   `isNormalizedQPFeasible_iff_exists_isPreFinalSDPFeasible`,
   `isRobustQPFeasible_iff_exists_isPreFinalSDPFeasible`,
@@ -102,14 +99,20 @@ active optimal-control witnesses.
 
 ## Formalization Notes
 
-* In Subsection 1.1 (`\label{cdhfg}`, eq. (8), line 148) and eq. (14) (lines 194–195), lines
-  254–274, and lines 345–358 of `arXiv:2208.12252v1`, `H = (∂w / ∂x_A) G(x_A, x_R)` need not be
-  symmetric when `G` depends on `x_A`: `unsymmetrized_cbfMatH_counterexample` exhibits smooth planar
-  dynamics and a safe state satisfying all standing assumptions of Section 1 for which
+* In Subsection 1.1 (eq. (8), line 148; eq. (14), lines 194–195), lines 254–274, and lines
+  345–358 of `arXiv:2208.12252v1`, `H = (∂w / ∂x_A) G(x_A, x_R)` need not be symmetric when `G`
+  depends on `x_A`: `unsymmetrized_cbfMatH_counterexample` exhibits smooth planar dynamics and a
+  safe state satisfying all standing assumptions of Section 1 for which
   `¬ (cbfMatH G h x_A x_R).IsSymm`, the raw unsymmetrized block matrix `Q` violates `IsSymm`, and
-  the literal unsymmetrized linear coefficient `f̃ = η f + 2 η H θ̂` fails to match
-  `\label{robust QP}`, whereas the symmetrized formulation in `normMatH`, `normVecF`, `sProcMatQ`,
-  and `cbfLmiMatrix` is symmetric and exact.
+  the literal unsymmetrized linear coefficient `f̃ = η f + 2 η H θ̂` fails to match the robust QP
+  (eq. (11), line 167), whereas the symmetrized formulation in `normMatH`, `normVecF`,
+  `sProcMatQ`, and `cbfLmiMatrix` is symmetric and exact.
+* Lemma 1 (`main.tex`, lines 362–364) omits the `≥ 0` sign on the consequent `uᵀ N u`;
+  `sLemma_posSemidef_iff` and `sLemma_loewner_iff` supply `0 ≤ u ⬝ᵥ N *ᵥ u`, matching lines 360
+  and 365.
+* The robust-QP/SDP equivalences explicitly assume `0 ≤ η` (`main.tex`, lines 166, 173, 178–179),
+  and the closed-loop forward-invariance theorems explicitly state `4 * β ≤ α ^ 2` and the initial
+  barrier-rate condition (`main.tex`, line 136).
 -/
 
 public section
@@ -798,7 +801,7 @@ theorem mem_safeSet_of_closedLoop_aPrioriSDP_of_antitoneOn {p : ℕ}
 
 end ClosedLoopSafety
 
-/-! ## 5. Erratum Counterexample and Active Planar Dynamics-to-SDP Witness -/
+/-! ## 5. Discrepancy Counterexample and Active Planar Dynamics-to-SDP Witness -/
 
 section PlanarCounterexampleAndWitness
 
@@ -999,7 +1002,7 @@ private lemma benchmark_planar_eval :
       hf_cbf0, hf_cbf1]
     norm_num
 
-/-- **Compiled-source erratum counterexample**: on smooth ($C^2$/$C^1$) planar dynamics with
+/-- **Compiled-source discrepancy counterexample**: on smooth ($C^2$/$C^1$) planar dynamics with
 safety index `h = planarDiskBarrier 1` and repulsive drift `f xA xR = xA - xR`, there exist a
 smooth basis matrix `G`, a safe state `(xA, xR)` (`xA ∈ safeSet h`) with genuine relative-degree-two
 actuation (`cbfVecD f h xA xR ≠ 0`), parameter estimate `θHat`, positive uncertainty radius `η > 0`,

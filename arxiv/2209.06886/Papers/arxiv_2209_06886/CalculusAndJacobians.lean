@@ -11,10 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2209_06886.Defs
-public import Mathlib.Analysis.Calculus.FDeriv.Linear
-public import Mathlib.Analysis.Calculus.FDeriv.Comp
-public import Mathlib.Analysis.Calculus.FDeriv.Prod
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Jacobian Calculus and Matrix Derivatives for GCDE
@@ -33,11 +33,11 @@ Sections 1.1, 1.4, 1.5, and 2.1–2.3.
   (Equation (9)).
 - `gHatLinearMap`, `hHatLinearMap`, `fHatLinearMap`, `hasFDerivAt_gHat`, `hasFDerivAt_hHat`,
   `hasFDerivAt_fHat`: linearity, differentiability, and Fréchet derivatives of $\widehat{g}$,
-  $\widehat{h}$, and $\widehat{f}$ (Equations (12)–(14)).
+  $\widehat{h}$, and $\widehat{f}$ (Equations (13)–(16) and Section 2).
 - `jacobian_gHat`: explicit Jacobian matrix $J_{\widehat{g}} = \mathrm{jacLeftMulMat}(X, p)$
-  for $g(A) = X A$ (Equation (15)).
+  for $g(A) = X A$ (Equation (17)).
 - `jacobian_hHat`: explicit block-diagonal Jacobian matrix
-  $J_{\widehat{h}} = I_m \otimes Y^T$ for $h(B) = B Y$ (Equations (16)–(18)).
+  $J_{\widehat{h}} = I_m \otimes Y^T$ for $h(B) = B Y$ (Equation (18)).
 - `jacRightMulMat_mul_jacLeftMulMat`, `jacobian_fHat`, `jacobian_hHat_comp_gHat`: block
   multiplication of $J_{\widehat{h}} \cdot J_{\widehat{g}}$ yielding `jacBilinearMat` and its
   identification with $J_{\widehat{h} \circ \widehat{g}}$ (Equations (19)–(21)).
@@ -52,7 +52,7 @@ Sections 1.1, 1.4, 1.5, and 2.1–2.3.
   2.1–2.3 (Equations (13)–(21)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_06886
 
@@ -126,8 +126,8 @@ private lemma rollRow_smul {m n : ℕ} (c : ℝ) (a : Fin (m * n) → ℝ) :
   (Matrix.lexRowMatrixEquiv m n ℝ).symm.map_smul c a
 
 /-- Unrolled left matrix multiplication $\widehat{g}$ as an explicit `ℝ`-linear map
-(Equation (13)). -/
-def gHatLinearMap {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) (p : ℕ) :
+(Equations (13), (15)). -/
+@[expose] def gHatLinearMap {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) (p : ℕ) :
     (Fin (p * n) → ℝ) →ₗ[ℝ] (Fin (m * p) → ℝ) where
   toFun := gHat X p
   map_add' a b := by
@@ -137,8 +137,8 @@ def gHatLinearMap {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) (p : ℕ) :
     rfl
 
 /-- Unrolled right matrix multiplication $\widehat{h}$ as an explicit `ℝ`-linear map
-(Equation (14)). -/
-def hHatLinearMap (m : ℕ) {p q : ℕ} (Y : Matrix (Fin p) (Fin q) ℝ) :
+(Equations (14), (16)). -/
+@[expose] def hHatLinearMap (m : ℕ) {p q : ℕ} (Y : Matrix (Fin p) (Fin q) ℝ) :
     (Fin (m * p) → ℝ) →ₗ[ℝ] (Fin (m * q) → ℝ) where
   toFun := hHat m Y
   map_add' b₁ b₂ := by
@@ -148,7 +148,8 @@ def hHatLinearMap (m : ℕ) {p q : ℕ} (Y : Matrix (Fin p) (Fin q) ℝ) :
     rfl
 
 /-- Unrolled three-matrix product $\widehat{f}$ as an explicit `ℝ`-linear map (Section 2). -/
-def fHatLinearMap {m n p q : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) (Y : Matrix (Fin p) (Fin q) ℝ) :
+@[expose] def fHatLinearMap {m n p q : ℕ}
+    (X : Matrix (Fin m) (Fin n) ℝ) (Y : Matrix (Fin p) (Fin q) ℝ) :
     (Fin (p * n) → ℝ) →ₗ[ℝ] (Fin (m * q) → ℝ) :=
   (hHatLinearMap m Y).comp (gHatLinearMap X p)
 
@@ -223,7 +224,7 @@ lemma gHat_single {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) (p : ℕ)
     simp [Finset.sum_ite_eq']
   · simp [hkk]
 
-/-- Explicit Jacobian matrix for $g(A) = X A$ (Equation (15)):
+/-- Explicit Jacobian matrix for $g(A) = X A$ (Equation (17)):
 $$J_{\widehat{g}}(\mathbf{a}) = \mathrm{jacLeftMulMat}(X, p).$$ -/
 theorem jacobian_gHat {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) (p : ℕ)
     (a : Fin (p * n) → ℝ) :

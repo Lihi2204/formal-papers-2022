@@ -23,13 +23,13 @@ This module formalizes Section 2.1 ("Density control") of Eoin Long and Laurenț
 (`main.tex`, `arXiv:2207.12874v2`), proving all results under
 standard Lean axioms:
 
-- `density_lemma` (`\ref{density-lemma}`): any sufficiently large `C`-bipartite-Ramsey graph
+- `density_lemma` (Lemma 2.1): any sufficiently large `C`-bipartite-Ramsey graph
   (`C > 1`) has edge density between `(16 * C)⁻¹` and `1 - (16 * C)⁻¹`, proved via oriented
   Kővári–Sós–Turán star-counting and convexity (`Real.pow_arith_mean_le_arith_mean_pow`).
-- `increasing_set_corr` (`\ref{increasing-set-corr}`): any sufficiently large `C`-bipartite-Ramsey
+- `increasing_set_corr` (Corollary 2.2): any sufficiently large `C`-bipartite-Ramsey
   graph has at least `2 / 3` of its left vertices with degree between `(32 * C)⁻¹ |V₂|` and
   `(1 - (32 * C)⁻¹) |V₂|`.
-- `private_ngh_lemma` (`\ref{private-ngh-lemma}`): any sufficiently large `C`-bipartite-Ramsey
+- `private_ngh_lemma` (Lemma 2.3): any sufficiently large `C`-bipartite-Ramsey
   graph contains `L` vertices in `V₁` whose private neighborhoods in `V₂` and remaining common
   non-neighborhood in `V₂` each have size at least `(64 * C)⁻¹ ^ i * |V₂|`.
 
@@ -48,7 +48,7 @@ namespace Papers.arxiv_2207_12874
 
 open Finset SimpleGraph
 
-/-! ### 1. Density Lemma (`\ref{density-lemma}`) -/
+/-! ### 1. Density Lemma (Lemma 2.1) -/
 
 section DensityLemma
 
@@ -413,7 +413,7 @@ private lemma density_upper {C : ℝ} (hC : 1 < C)
   · rw [← bipartiteEdgeDensity_bipartiteSwap G Finset.univ Finset.univ]
     exact density_upper_of_card_le hC (bipartiteSwap G) hG_ram.bipartiteSwap hV₂ hV₁ hle
 
-/-- **Density Lemma** (`\ref{density-lemma}`): for every `C > 1`, there exists `n_C` such that any
+/-- **Density Lemma** (Lemma 2.1): for every `C > 1`, there exists `n_C` such that any
 `C`-bipartite-Ramsey graph `G` with `|V₁|, |V₂| ≥ n_C` has edge density between `(16 * C)⁻¹` and
 `1 - (16 * C)⁻¹`. -/
 theorem density_lemma {C : ℝ} (hC : 1 < C) :
@@ -436,7 +436,7 @@ theorem density_lemma {C : ℝ} (hC : 1 < C) :
 
 end DensityLemma
 
-/-! ### 2. Degree-Bounded Large Subset (`\ref{increasing-set-corr}`) -/
+/-! ### 2. Degree-Bounded Large Subset (Corollary 2.2) -/
 
 section IncreasingSetCorr
 
@@ -458,7 +458,7 @@ private lemma bipartiteEdgeDensity_lt_of_forall_bipDeg_lt {V₁ V₂ : Type*} [F
   rw [bipartiteEdgeDensity_def]
   simpa [Finset.card_univ] using (div_lt_iff₀ hden_pos).mpr (by linarith)
 
-/-- **Increasing Set Corollary** (`\ref{increasing-set-corr}`): for every `C > 1`, there exists
+/-- **Increasing Set Corollary** (Corollary 2.2): for every `C > 1`, there exists
 `n_C` such that any `C`-bipartite-Ramsey graph `G` with `|V₁|, |V₂| ≥ n_C` has a subset
 `S ⊆ V₁` of size at least `(2 / 3) |V₁|` whose vertices all have degree between `(32 * C)⁻¹ |V₂|`
 and `(1 - (32 * C)⁻¹) |V₂|`. -/
@@ -560,11 +560,11 @@ theorem increasing_set_corr {C : ℝ} (hC : 1 < C) :
 
 end IncreasingSetCorr
 
-/-! ### 3. Private Neighborhood Sequence (`\ref{private-ngh-lemma}`) -/
+/-! ### 3. Private Neighborhood Sequence (Lemma 2.3) -/
 
 section PrivateNghLemma
 
-/-- **Private Neighborhood Lemma** (`\ref{private-ngh-lemma}`): for every `C > 1` and `L : ℕ`,
+/-- **Private Neighborhood Lemma** (Lemma 2.3): for every `C > 1` and `L : ℕ`,
 there exists `n₀` such that any `C`-bipartite-Ramsey graph `G` with `|V₁|, |V₂| ≥ n₀` admits `L`
 distinct vertices `u₀, ..., u_{L-1} ∈ V₁` whose private neighborhoods in `V₂` and remaining
 common non-neighborhood in `V₂` at step `i` each have size at least `(64 * C)⁻¹ ^ (i + 1) |V₂|`.

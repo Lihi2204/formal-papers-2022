@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+import Mathlib.Tactic.IntervalCases
 public import Papers.arxiv_2206_13355.ConsensusOrdering
 
 /-!
@@ -23,13 +24,14 @@ scoring procedures and consensus-ordering guarantees from Theorem 4 (`consensusO
 
 - `idx2D`, `idx3D`: dependent 2-mode and 3-mode multi-index constructors.
 - `recScore2D`, `recScore3D`: 2D recommendation lookup `r_{u, p} = A'[u, p]` and 3D feature-max
-  recommendation projection `r_{u, p} = max_f A'[u, f, p]` (Definition 3, Eq. (369)).
+  recommendation projection `r_{u, p} = max_f A'[u, f, p]` (Definition 3, Eq. (26) at
+  `main.tex:368–370`).
 - `rs3D_obs_feature_ordering`, `rs3D_unobs_feature_ordering`, `rs3D_le_recScore`:
   **Corollary 1**, feature-ranking preservation under `TCA(A, 2)` and
   max-feature projection for 3D tensors.
-- `consensusOrdering2D_products`, `consensusOrdering2D_users`:
+- `consensusOrdering2D_products`, `consensusOrdering2D_users`, `corollary2_unguarded_false`:
   **Corollary 2**, consensus ordering of 2D `MCA(A)` recommendations across
-  products and across users.
+  products and across users, plus refutation of the unguarded 2D statement.
 - `consensusOrdering3D_products`, `consensusOrdering3D_users`,
   `consensusOrdering3D_products_all_users`, `consensusOrdering3D_users_all_products`:
   **Corollary 3**, consensus ordering of 3D feature-maximized `TCA(A, 2)`
@@ -39,14 +41,14 @@ scoring procedures and consensus-ordering guarantees from Theorem 4 (`consensusO
 
 ## Source correspondence
 
-- `recScore2D`, `recScore3D`: `main.tex` Section 4, Definition 3.
+- `recScore2D`, `recScore3D`: `main.tex` Section 4, Definition 3 (`main.tex:356–358`).
 - `rs3D_obs_feature_ordering`, `rs3D_unobs_feature_ordering`, `rs3D_le_recScore`:
-  `main.tex` Section 4, Corollary 1.
-- `consensusOrdering2D_products`, `consensusOrdering2D_users`:
-  `main.tex` Section 4, Corollary 2.
+  `main.tex` Section 4, Corollary 1 (`main.tex:362–372`).
+- `consensusOrdering2D_products`, `consensusOrdering2D_users`, `corollary2_unguarded_false`:
+  `main.tex` Section 4, Corollary 2 (`main.tex:377–392`).
 - `consensusOrdering3D_products`, `consensusOrdering3D_users`,
   `consensusOrdering3D_products_all_users`, `consensusOrdering3D_users_all_products`:
-  `main.tex` Section 4, Corollary 3.
+  `main.tex` Section 4, Corollary 3 (`main.tex:394–407`).
 -/
 
 namespace Papers.arxiv_2206_13355
@@ -57,6 +59,10 @@ public section
 def idx2D {I : Fin 2 → ℕ} (u : Fin (I 0)) (p : Fin (I 1)) : (d : Fin 2) → Fin (I d) :=
   fun d ↦ if h0 : d = 0 then h0 ▸ u else (Fin.eq_one_of_ne_zero d h0) ▸ p
 
+theorem idx2D_def {I : Fin 2 → ℕ} (u : Fin (I 0)) (p : Fin (I 1)) :
+    idx2D u p = fun d ↦ if h0 : d = 0 then h0 ▸ u else (Fin.eq_one_of_ne_zero d h0) ▸ p := by
+  rfl
+
 /-- Dependent 3D multi-index `(u, f, p) : (d : Fin 3) → Fin (I d)`. -/
 def idx3D {I : Fin 3 → ℕ} (u : Fin (I 0)) (f : Fin (I 1)) (p : Fin (I 2)) :
     (d : Fin 3) → Fin (I d) :=
@@ -64,6 +70,14 @@ def idx3D {I : Fin 3 → ℕ} (u : Fin (I 0)) (f : Fin (I 1)) (p : Fin (I 2)) :
     if h0 : d = 0 then h0 ▸ u
     else if h1 : d = 1 then h1 ▸ f
     else (by omega : d = 2) ▸ p
+
+theorem idx3D_def {I : Fin 3 → ℕ} (u : Fin (I 0)) (f : Fin (I 1)) (p : Fin (I 2)) :
+    idx3D u f p =
+      fun d ↦
+        if h0 : d = 0 then h0 ▸ u
+        else if h1 : d = 1 then h1 ▸ f
+        else (by omega : d = 2) ▸ p := by
+  rfl
 
 /-- **Definition 3 (2D Recommendation Score)**: For a 2D completed tensor `A'`, user `u`, and
 product `p`, `r_{u, p} = A'[u, p]`. -/
@@ -80,8 +94,9 @@ theorem recScore2D_mca_eq {I : Fin 2 → ℕ} {A : RTensor I} (hA : IsPosOnObs A
     recScore2D (mca hA) u p = mca hA (idx2D u p) := by
   rfl
 
-/-- **Definition 3 & Eq. (369) (3D Recommendation Score)**: For a 3D completed tensor `A'` with
-nonempty feature mode `I 1`, user `u`, and product `p`, `r_{u, p} = max_{f} A'[u, f, p]`. -/
+/-- **Definition 3 & Eq. (26) (`main.tex:368–370`, 3D Recommendation Score)**: For a 3D completed
+tensor `A'` with nonempty feature mode `I 1`, user `u`, and product `p`,
+`r_{u, p} = max_{f} A'[u, f, p]`. -/
 noncomputable def recScore3D {I : Fin 3 → ℕ} [NeZero (I 1)] (A' : RTensor I)
     (u : Fin (I 0)) (p : Fin (I 2)) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun f : Fin (I 1) ↦ A' (idx3D u f p))
@@ -125,6 +140,10 @@ def slice2DUser (I : Fin 2 → ℕ) (u : Fin (I 0)) : SliceIdx I 1 where
     · subst h0; simp
     · simp [Fin.eq_one_of_ne_zero m h0]
 
+theorem slice2DUser_coords (I : Fin 2 → ℕ) (u : Fin (I 0)) (m : Fin 2) :
+    (slice2DUser I u).coords m = if h0 : m = 0 then some (h0 ▸ u) else none := by
+  rfl
+
 @[simp]
 theorem slice2DUser_fill (I : Fin 2 → ℕ) (u : Fin (I 0)) (p : Fin (I 1)) :
     (slice2DUser I u).fill p = idx2D u p := by
@@ -141,6 +160,10 @@ def slice2DProd (I : Fin 2 → ℕ) (p : Fin (I 1)) : SliceIdx I 0 where
     · subst h1; simp
     · have h0 : m = 0 := by omega
       subst h0; simp
+
+theorem slice2DProd_coords (I : Fin 2 → ℕ) (p : Fin (I 1)) (m : Fin 2) :
+    (slice2DProd I p).coords m = if h1 : m = 1 then some (h1 ▸ p) else none := by
+  rfl
 
 @[simp]
 theorem slice2DProd_fill (I : Fin 2 → ℕ) (p : Fin (I 1)) (u : Fin (I 0)) :
@@ -163,6 +186,13 @@ def slice3DUserProd (I : Fin 3 → ℕ) (u : Fin (I 0)) (p : Fin (I 2)) : SliceI
       · subst h2; simp
       · have h1 : m = 1 := by omega
         subst h1; simp
+
+theorem slice3DUserProd_coords (I : Fin 3 → ℕ) (u : Fin (I 0)) (p : Fin (I 2)) (m : Fin 3) :
+    (slice3DUserProd I u p).coords m =
+      if h0 : m = 0 then some (h0 ▸ u)
+      else if h2 : m = 2 then some (h2 ▸ p)
+      else none := by
+  rfl
 
 @[simp]
 theorem slice3DUserProd_fill (I : Fin 3 → ℕ) (u : Fin (I 0)) (p : Fin (I 2)) (f : Fin (I 1)) :
@@ -187,6 +217,13 @@ def slice3DUserFeat (I : Fin 3 → ℕ) (u : Fin (I 0)) (f : Fin (I 1)) : SliceI
       · have h2 : m = 2 := by omega
         subst h2; simp
 
+theorem slice3DUserFeat_coords (I : Fin 3 → ℕ) (u : Fin (I 0)) (f : Fin (I 1)) (m : Fin 3) :
+    (slice3DUserFeat I u f).coords m =
+      if h0 : m = 0 then some (h0 ▸ u)
+      else if h1 : m = 1 then some (h1 ▸ f)
+      else none := by
+  rfl
+
 @[simp]
 theorem slice3DUserFeat_fill (I : Fin 3 → ℕ) (u : Fin (I 0)) (f : Fin (I 1)) (p : Fin (I 2)) :
     (slice3DUserFeat I u f).fill p = idx3D u f p := by
@@ -210,6 +247,13 @@ def slice3DFeatProd (I : Fin 3 → ℕ) (f : Fin (I 1)) (p : Fin (I 2)) : SliceI
       · have h0 : m = 0 := by omega
         subst h0; simp
 
+theorem slice3DFeatProd_coords (I : Fin 3 → ℕ) (f : Fin (I 1)) (p : Fin (I 2)) (m : Fin 3) :
+    (slice3DFeatProd I f p).coords m =
+      if h1 : m = 1 then some (h1 ▸ f)
+      else if h2 : m = 2 then some (h2 ▸ p)
+      else none := by
+  rfl
+
 @[simp]
 theorem slice3DFeatProd_fill (I : Fin 3 → ℕ) (f : Fin (I 1)) (p : Fin (I 2)) (u : Fin (I 0)) :
     (slice3DFeatProd I f p).fill u = idx3D u f p := by
@@ -219,7 +263,7 @@ theorem slice3DFeatProd_fill (I : Fin 3 → ℕ) (f : Fin (I 1)) (p : Fin (I 2))
   · rw [SliceIdx.fill_of_ne _ _ (by decide)]; simp [slice3DFeatProd, idx3D]
   · rw [SliceIdx.fill_of_ne _ _ (by decide)]; simp [slice3DFeatProd, idx3D]
 
-/-- **Corollary 1 (`\label{RS3D}`, Observed Feature Ordering)**: For an observed user-product
+/-- **Corollary 1 (`main.tex:362–372`, Observed Feature Ordering)**: For an observed user-product
 slice `[u, p] ∈ I_{γ_f}^{obs}`, `TCA(A, k)` preserves the strict feature ranking
 `A'[u, γ_{f_a}, p] < A'[u, γ_{f_b}, p]` for `a < b`. -/
 theorem rs3D_obs_feature_ordering {I : Fin 3 → ℕ} {A : RTensor I} (hA : IsPosOnObs A) (k : ℕ)
@@ -233,8 +277,8 @@ theorem rs3D_obs_feature_ordering {I : Fin 3 → ℕ} {A : RTensor I} (hA : IsPo
     tcaOfScaling_apply_of_mem_obsIndices _ hb_obs]
   simpa using hord a b hab
 
-/-- **Corollary 1 (`\label{RS3D}`, Unobserved Feature Ordering)**: Under slice-consensus feature
-ordering `IsSliceConsensusOrdered A 1 γ_f`, every unobserved user-product pair
+/-- **Corollary 1 (`main.tex:362–372`, Unobserved Feature Ordering)**: Under slice-consensus
+feature ordering `IsSliceConsensusOrdered A 1 γ_f`, every unobserved user-product pair
 `[u, p] ∈ I_{γ_f}^{unobs}` satisfies `TCA(A, 2)[u, γ_{f_a}, p] < TCA(A, 2)[u, γ_{f_b}, p]` for
 `a < b`. -/
 theorem rs3D_unobs_feature_ordering {I : Fin 3 → ℕ} {A : RTensor I} (hA : IsPosOnObs A)
@@ -244,14 +288,14 @@ theorem rs3D_unobs_feature_ordering {I : Fin 3 → ℕ} {A : RTensor I} (hA : Is
     tca hA 2 (idx3D u (γ_f a) p) < tca hA 2 (idx3D u (γ_f b) p) := by
   simpa using consensusOrdering hA 1 hcons hs' hab
 
-/-- **Corollary 1 (`\label{RS3D}`, Max-Feature Projection Bound)**: Each feature score is bounded
-above by the 3D recommendation score `r_{u, p} = max_f TCA(A, k)[u, f, p]`. -/
+/-- **Corollary 1 (`main.tex:362–372`, Max-Feature Projection Bound)**: Each feature score is
+bounded above by the 3D recommendation score `r_{u, p} = max_f TCA(A, k)[u, f, p]`. -/
 theorem rs3D_le_recScore {I : Fin 3 → ℕ} [NeZero (I 1)] {A : RTensor I} (hA : IsPosOnObs A)
     (k : ℕ) (u : Fin (I 0)) (f : Fin (I 1)) (p : Fin (I 2)) :
     tca hA k (idx3D u f p) ≤ recScore3D (tca hA k) u p :=
   le_recScore3D (tca hA k) u f p
 
-/-- **Corollary 2.1 (`\label{CO2D Tensor}`, 2D Product Consensus Ordering)**: Given a product
+/-- **Corollary 2.1 (`main.tex:377–392`, 2D Product Consensus Ordering)**: Given a product
 ranking `γ_p` satisfying `IsSliceConsensusOrdered A 1 γ_p`, every unobserved user
 `u ∈ I_{γ_p}^{unobs}` satisfies `r_{u, γ_{p_a}} < r_{u, γ_{p_b}}` when `a < b`. -/
 theorem consensusOrdering2D_products {I : Fin 2 → ℕ} {A : RTensor I} (hA : IsPosOnObs A)
@@ -261,7 +305,7 @@ theorem consensusOrdering2D_products {I : Fin 2 → ℕ} {A : RTensor I} (hA : I
     recScore2D (mca hA) u (γ_p a) < recScore2D (mca hA) u (γ_p b) := by
   simpa [recScore2D_apply, mca_def] using consensusOrdering hA 1 hcons hu hab
 
-/-- **Corollary 2.2 (`\label{CO2D Tensor}`, 2D User Consensus Ordering)**: Given a user ranking
+/-- **Corollary 2.2 (`main.tex:377–392`, 2D User Consensus Ordering)**: Given a user ranking
 `γ_u` satisfying `IsSliceConsensusOrdered A 0 γ_u`, every unobserved product `p ∈ I_{γ_u}^{unobs}`
 satisfies `r_{γ_{u_a}, p} < r_{γ_{u_b}, p}` when `a < b`. -/
 theorem consensusOrdering2D_users {I : Fin 2 → ℕ} {A : RTensor I} (hA : IsPosOnObs A)
@@ -271,7 +315,40 @@ theorem consensusOrdering2D_users {I : Fin 2 → ℕ} {A : RTensor I} (hA : IsPo
     recScore2D (mca hA) (γ_u a) p < recScore2D (mca hA) (γ_u b) p := by
   simpa [recScore2D_apply, mca_def] using consensusOrdering hA 0 hcons hp hab
 
-/-- **Corollary 3.1 (`\label{COtensor}`, 3D Product Consensus Ordering)**: Given a product
+/-- **Direct negation disproof of unguarded Corollary 2.1**: on `2D` matrices, assuming only
+`(obsSliceOrdered A 1 γ_p).Nonempty` (without `IsSliceConsensusOrdered A 1 γ_p`) does not imply
+`recScore2D (mca hA) u (γ_p a) < recScore2D (mca hA) u (γ_p b)` for `u ∈ I_{γ_p}^{unobs}`. -/
+theorem corollary2_unguarded_false :
+    ¬ (∀ {I : Fin 2 → ℕ} {A : RTensor I} (hA : IsPosOnObs A) (_hsupp : IsFullySupported A)
+      {L : ℕ} {γ_p : Fin L → Fin (I 1)} (_hγ : Function.Injective γ_p)
+      (_hne : (obsSliceOrdered A 1 γ_p).Nonempty)
+      {u : Fin (I 0)} (_hu : slice2DUser I u ∈ unobsSliceOrdered A 1 γ_p)
+      {a b : Fin L} (_hab : a < b),
+      recScore2D (mca hA) u (γ_p a) < recScore2D (mca hA) u (γ_p b)) := by
+  intro h
+  obtain ⟨γ, s_obs, s_unobs, hγ, hobs, hunobs, hlt⟩ := consensusOrdering_counterexample
+  let u : Fin 3 := (s_unobs.coords 0).get ((s_unobs.isSome_iff 0).mpr (by decide))
+  have hs_eq : slice2DUser (fun _ : Fin 2 ↦ 3) u = s_unobs := by
+    ext m
+    fin_cases m
+    · simp [slice2DUser, u]
+    · have h1 : s_unobs.coords 1 = none := by
+        cases hc : s_unobs.coords 1 with
+        | none => rfl
+        | some v =>
+          have hs := (s_unobs.isSome_iff 1).mp (by simp [hc])
+          exact absurd rfl hs
+      simp [slice2DUser, h1]
+  have hu : slice2DUser (fun _ : Fin 2 ↦ 3) u ∈
+      unobsSliceOrdered consensusCounterexampleMatrix 1 γ := by
+    rwa [hs_eq]
+  have hcontra := h consensusCounterexampleMatrix_isPosOnObs
+    consensusCounterexampleMatrix_isFullySupported hγ ⟨s_obs, hobs⟩ hu
+    (show (0 : Fin 2) < 1 by decide)
+  simp only [recScore2D_apply, ← slice2DUser_fill, hs_eq] at hcontra
+  linarith
+
+/-- **Corollary 3.1 (`main.tex:394–407`, 3D Product Consensus Ordering)**: Given a product
 ranking `γ_p` satisfying `IsSliceConsensusOrdered A 2 γ_p`, every user `u` whose fibers
 `[u, f, ·]` lie in `I_{γ_p}^{unobs}` for all features `f` satisfies
 `r_{u, γ_{p_a}} < r_{u, γ_{p_b}}` under `TCA(A, 2)` when `a < b`. -/
@@ -295,7 +372,7 @@ theorem consensusOrdering3D_products_all_users {I : Fin 3 → ℕ} [NeZero (I 1)
   refine recScore3D_lt_recScore3D_of_pointwise (tca hA 2) fun f ↦ ?_
   simpa using consensusOrdering_all_slices hA 2 hcons (slice3DUserFeat I u f) hab
 
-/-- **Corollary 3.2 (`\label{COtensor}`, 3D User Consensus Ordering)**: Given a user ranking
+/-- **Corollary 3.2 (`main.tex:394–407`, 3D User Consensus Ordering)**: Given a user ranking
 `γ_u` satisfying `IsSliceConsensusOrdered A 0 γ_u`, every product `p` whose fibers
 `[·, f, p]` lie in `I_{γ_u}^{unobs}` for all features `f` satisfies
 `r_{γ_{u_a}, p} < r_{γ_{u_b}, p}` under `TCA(A, 2)` when `a < b`. -/

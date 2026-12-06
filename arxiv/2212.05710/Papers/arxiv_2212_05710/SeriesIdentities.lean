@@ -48,11 +48,11 @@ closed-form logarithmic, dilogarithmic, and alternating series identities used i
 Corresponds to `main.tex` (`arXiv:2212.05710`):
 * Section 2 (unlabelled dilogarithm display, lines 398–413): `realDilog`,
   `realDilog_eq_tsum`, `realDilog_add_realDilog_one_sub`, `tendsto_realDilog_one_sub_sq`.
-* Section 2, Subsection 2.1 (eqs. `\label{e-2.3}`):
+* Section 2, Subsection 2.1 (eq. (2.2)):
   `tendsto_sum_range_neg_one_pow_succ_div_ge_two`, `tsum_pow_div_nat_ge_two`,
   `tsum_pow_div_nat_tail`, `tsum_pow_sq_div_nat_sq_tail`, `tendsto_radial_lower_PAlpha`.
-* Section 2, Subsection 2.2 (unlabelled display at start of Proof of Theorem `\label{th-2.2}`,
-  eq. `\label{e-2.23}`): `tsum_pow_div_mul_pred_ge_two`, `tsum_pow_div_mul_pred_tail`,
+* Section 2, Subsection 2.2 (unlabelled display at start of Proof of Theorem 2.2,
+  eq. (2.18)): `tsum_pow_div_mul_pred_ge_two`, `tsum_pow_div_mul_pred_tail`,
   `tsum_pow_sq_div_mul_pred_sq_ge_two`, `tsum_pow_sq_div_mul_pred_sq_tail`,
   `tendsto_sum_range_neg_one_pow_succ_div_mul_pred_ge_two`, `tendsto_radial_lower_PM`.
 
@@ -61,7 +61,7 @@ Corresponds to `main.tex` (`arXiv:2212.05710`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05710
 
@@ -72,7 +72,7 @@ open Complex Filter Metric Set Topology
 section RealDilog
 
 /-- The real dilogarithm $\mathrm{Li}_2(x) = \mathrm{Re}\,\mathrm{Li}_2((x : \mathbb{C}))$. -/
-noncomputable def realDilog (x : ℝ) : ℝ :=
+@[expose] noncomputable def realDilog (x : ℝ) : ℝ :=
   (TauCeti.Polylog.polylog 2 (x : ℂ)).re
 
 /-- Definitional expansion of `realDilog`. -/
@@ -485,7 +485,7 @@ theorem tendsto_sum_range_neg_one_pow_div_nat :
       _ = ε := add_halves ε
 
 /-- Partial-sum convergence $\sum_{k=0}^{N-1} \frac{(-1)^{k+1}}{k+2} \to \log 2 - 1$ as
-$N \to \infty$ (eq. `\label{e-2.3}`). -/
+$N \to \infty$ (eq. (2.2)). -/
 theorem tendsto_sum_range_neg_one_pow_succ_div_ge_two :
     Tendsto (fun N : ℕ ↦ ∑ k ∈ Finset.range N, (-1 : ℝ) ^ (k + 1) / (k + 2 : ℝ))
       atTop (𝓝 (Real.log 2 - 1)) := by
@@ -500,7 +500,7 @@ theorem tendsto_sum_range_neg_one_pow_succ_div_ge_two :
   push_cast; ring
 
 /-- Partial-sum convergence $\sum_{k=0}^{N-1} \frac{(-1)^{k+1}}{(k+2)(k+1)} \to 1 - 2\log 2$ as
-$N \to \infty$ (eq. `\label{e-2.23}`). -/
+$N \to \infty$ (eq. (2.18)). -/
 theorem tendsto_sum_range_neg_one_pow_succ_div_mul_pred_ge_two :
     Tendsto (fun N : ℕ ↦
         ∑ k ∈ Finset.range N, (-1 : ℝ) ^ (k + 1) / (((k + 2 : ℝ)) * ((k + 1 : ℝ))))

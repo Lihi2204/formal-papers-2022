@@ -16,52 +16,51 @@ public import Mathlib.Analysis.Complex.Basic
 /-!
 # Localization Criterion $\mathcal{L}_q$, Inverse Participation Ratio, and Boundary Preservation
 
-This module formalizes Section 2 (`\eqref{ej}`), Section 4 (`\eqref{loc}`–`\eqref{ipr}`,
-Table 6 `\label{tabloc}`), and Section 4.1 (`\eqref{radcon}`) of `arXiv:2203.09635v1`:
+This module formalizes Section 2 (Eq. (13)), Section 4 (Eqs. (18)–(20),
+Table 6), and Section 4.1 (Eq. (21)) of `arXiv:2203.09635v1`:
 1. **$L^2$ norm ratio $e_q(j)$, energy density $E^q_j$, and localization criterion
    $\mathcal{L}_q$**: `edgeNormRatio`, `edgeEnergyDensity`, `localizationCriterion`, exact
    active-arc formula `localizationCriterion_eq_inv_card_of_equal_amplitude`
    ($1/\mathcal{L}_q = |S|$), and upper bound `localizationCriterion_le_half_of_two_equal_arcs`
    ($\mathcal{L}_q \le 1/2$).
-2. **Inverse Participation Ratio $\mathrm{IPR}_q$ and Table 6 (`\label{tabloc}`)**:
+2. **Inverse Participation Ratio $\mathrm{IPR}_q$ and Table 6**:
    `inverseParticipationRatio`, `inverseParticipationRatio_eq_of_equal_amplitude`, and exact
    closed-form evaluations `table6_two_leaves`, `table6_triangle`, and `table6_quadrilateral`.
 3. **Sommerfeld transparent radiation condition and Neumann boundary preservation (Section 4.1,
-   `\eqref{radcon}`)**: `SatisfiesSommerfeldAtEndpoint`, `SatisfiesSommerfeldAtVertex`,
+   Eq. (21))**: `SatisfiesSommerfeldAtEndpoint`, `SatisfiesSommerfeldAtVertex`,
    `SatisfiesNeumannAtVertex`, and `localized_satisfies_sommerfeld_and_neumann`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2203.09635».edgeNormRatio`
-- `Papers.«arxiv-2203.09635».edgeEnergyDensity`
-- `Papers.«arxiv-2203.09635».localizationCriterion`
-- `Papers.«arxiv-2203.09635».localizationCriterion_eq_inv_card_of_equal_amplitude`
-- `Papers.«arxiv-2203.09635».localizationCriterion_le_half_of_two_equal_arcs`
-- `Papers.«arxiv-2203.09635».inverseParticipationRatio`
-- `Papers.«arxiv-2203.09635».table6_two_leaves`
-- `Papers.«arxiv-2203.09635».table6_triangle`
-- `Papers.«arxiv-2203.09635».table6_quadrilateral`
-- `Papers.«arxiv-2203.09635».SatisfiesSommerfeldAtEndpoint`
-- `Papers.«arxiv-2203.09635».SatisfiesSommerfeldAtVertex`
-- `Papers.«arxiv-2203.09635».SatisfiesNeumannAtVertex`
-- `Papers.«arxiv-2203.09635».localized_satisfies_sommerfeld_and_neumann`
+- `Papers.arxiv_2203_09635.edgeNormRatio`
+- `Papers.arxiv_2203_09635.edgeEnergyDensity`
+- `Papers.arxiv_2203_09635.localizationCriterion`
+- `Papers.arxiv_2203_09635.localizationCriterion_eq_inv_card_of_equal_amplitude`
+- `Papers.arxiv_2203_09635.localizationCriterion_le_half_of_two_equal_arcs`
+- `Papers.arxiv_2203_09635.inverseParticipationRatio`
+- `Papers.arxiv_2203_09635.table6_two_leaves`
+- `Papers.arxiv_2203_09635.table6_triangle`
+- `Papers.arxiv_2203_09635.table6_quadrilateral`
+- `Papers.arxiv_2203_09635.SatisfiesSommerfeldAtEndpoint`
+- `Papers.arxiv_2203_09635.SatisfiesSommerfeldAtVertex`
+- `Papers.arxiv_2203_09635.SatisfiesNeumannAtVertex`
+- `Papers.arxiv_2203_09635.localized_satisfies_sommerfeld_and_neumann`
 
 ## Source correspondence
 
-Corresponds to Eq. `\eqref{ej}` and Section 4 of `loca.tex`
-(`arXiv:2203.09635v1`):
-- Eq. `\eqref{ej}`: `edgeNormRatio`, `edgeNormRatio_nonneg`, `sum_edgeNormRatio_eq_one`.
-- Eqs. `\eqref{loc}` and `\eqref{eqj}`: `edgeEnergyDensity`, `localizationCriterion`,
+Corresponds to Eq. (13) and Section 4 of `arXiv:2203.09635v1`:
+- Eq. (13): `edgeNormRatio`, `edgeNormRatio_nonneg`, `sum_edgeNormRatio_eq_one`.
+- Eqs. (18) and (19): `edgeEnergyDensity`, `localizationCriterion`,
   `localizationCriterion_eq_inv_card_of_equal_amplitude`,
   `localizationCriterion_le_half_of_two_equal_arcs`.
-- Eq. `\eqref{ipr}` and Table `\label{tabloc}`: `inverseParticipationRatio`, `table6_two_leaves`,
+- Eq. (20) and Table 6: `inverseParticipationRatio`, `table6_two_leaves`,
   `table6_triangle`, `table6_quadrilateral`.
-- Section 4.1 (`\label{radcon}`): `SatisfiesSommerfeldAtEndpoint`,
+- Section 4.1 (Eq. (21)): `SatisfiesSommerfeldAtEndpoint`,
   `SatisfiesSommerfeldAtVertex`, `SatisfiesNeumannAtVertex`,
   `localized_satisfies_sommerfeld_and_neumann`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_09635
 
@@ -76,7 +75,7 @@ section LocalizationCriterion
 variable {V BEdge : Type*} (G : MetricGraph V BEdge Empty)
 
 /-- Edge $L^2$ norm ratio `e_q(j) = \langle V^q_j, V^q_j \rangle / \langle V^q, V^q \rangle`
-(Eq. `\eqref{ej}`). -/
+(Eq. (13)). -/
 def edgeNormRatio [Fintype BEdge] (k : ℝ) (X : HarmonicState BEdge) (j : BEdge) : ℝ :=
   edgeNormSq G k X j / graphNormSq G k X
 
@@ -92,7 +91,7 @@ theorem sum_edgeNormRatio_eq_one [Fintype BEdge] {k : ℝ} {X : HarmonicState BE
 
 /-- Length-normalized edge energy density
 `E^q_j = (\langle V^q_j, V^q_j \rangle / l_j) / \sum_m (\langle V^q_m, V^q_m \rangle / l_m)`
-(Eq. `\eqref{eqj}`). -/
+(Eq. (19)). -/
 def edgeEnergyDensity [Fintype BEdge] (k : ℝ) (X : HarmonicState BEdge) (j : BEdge) : ℝ :=
   (edgeNormSq G k X j / G.edgeLen j) /
     (∑ m : BEdge, edgeNormSq G k X m / G.edgeLen m)
@@ -108,7 +107,7 @@ theorem sum_edgeEnergyDensity_eq_one [Fintype BEdge] {k : ℝ} {X : HarmonicStat
   simp only [edgeEnergyDensity, ← Finset.sum_div]
   exact div_self hden
 
-/-- Localization criterion `\mathcal{L}_q = \max_j E^q_j` (Eq. `\eqref{loc}`). -/
+/-- Localization criterion `\mathcal{L}_q = \max_j E^q_j` (Eq. (18)). -/
 def localizationCriterion [Fintype BEdge] [Nonempty BEdge]
     (k : ℝ) (X : HarmonicState BEdge) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (edgeEnergyDensity G k X)
@@ -179,13 +178,13 @@ theorem localizationCriterion_eq_inv_card_of_equal_amplitude
   rw [hL, one_div, inv_inv]
 
 /-- **Section 4 upper bound (lines 872–875)**: whenever a standing-wave mode (`B = 0`,
-`2 k l_m ∈ π ℤ`) achieves its maximum amplitude squared simultaneously on at least two distinct
-arcs `e₁ ≠ e₂` (`A_{e₁}^2 = A_{e₂}^2 > 0` and `A_j^2 ≤ A_{e₁}^2` for all `j`), the localization
-criterion satisfies `\mathcal{L}_q ≤ 1 / 2`. -/
+`2 k l_m ∈ π ℤ` on active arcs `A_m ≠ 0`) achieves its maximum amplitude squared simultaneously on
+at least two distinct arcs `e₁ ≠ e₂` (`A_{e₁}^2 = A_{e₂}^2 > 0` and `A_j^2 ≤ A_{e₁}^2` for all
+`j`), the localization criterion satisfies `\mathcal{L}_q ≤ 1 / 2`. -/
 theorem localizationCriterion_le_half_of_two_equal_arcs [Fintype BEdge] [Nonempty BEdge]
     {k : ℝ} (hk : k ≠ 0)
     (X : HarmonicState BEdge) (hB : ∀ e : BEdge, X.B e = 0)
-    (hquant : ∀ e : BEdge, ∃ m : ℤ, 2 * k * G.edgeLen e = m * Real.pi)
+    (hquant : ∀ e : BEdge, X.A e ≠ 0 → ∃ m : ℤ, 2 * k * G.edgeLen e = m * Real.pi)
     {e₁ e₂ : BEdge} (he₁₂ : e₁ ≠ e₂) (hA₁ : X.A e₁ ≠ 0)
     (heq : X.A e₂ ^ 2 = X.A e₁ ^ 2)
     (hmax : ∀ j : BEdge, X.A j ^ 2 ≤ X.A e₁ ^ 2) :
@@ -193,10 +192,13 @@ theorem localizationCriterion_le_half_of_two_equal_arcs [Fintype BEdge] [Nonempt
   let _ : DecidableEq BEdge := Classical.decEq BEdge
   have hterm : ∀ e : BEdge, edgeNormSq G k X e / G.edgeLen e = (1 / 2 : ℝ) * X.A e ^ 2 := by
     intro e
-    obtain ⟨m, hm⟩ := hquant e
-    rw [edgeNormSq_sin_eq_half_len G hk X e (hB e) hm]
-    have hl : G.edgeLen e ≠ 0 := G.edgeLen_ne_zero e
-    field_simp
+    by_cases hAe : X.A e = 0
+    · rw [edgeNormSq_eq_trig G hk X e, hAe, hB e]
+      simp
+    · obtain ⟨m, hm⟩ := hquant e hAe
+      rw [edgeNormSq_sin_eq_half_len G hk X e (hB e) hm]
+      have hl : G.edgeLen e ≠ 0 := G.edgeLen_ne_zero e
+      field_simp
   have hnonneg : ∀ e : BEdge, 0 ≤ edgeNormSq G k X e / G.edgeLen e := fun e ↦
     div_nonneg (edgeNormSq_nonneg G k X e) (G.edgeLen_pos e).le
   have hsum_ge : X.A e₁ ^ 2 ≤ ∑ m : BEdge, edgeNormSq G k X m / G.edgeLen m := by
@@ -216,7 +218,7 @@ theorem localizationCriterion_le_half_of_two_equal_arcs [Fintype BEdge] [Nonempt
 
 end LocalizationCriterion
 
-/-! ### 2. Inverse Participation Ratio $\mathrm{IPR}_q$ and Table 6 (`\label{tabloc}`) -/
+/-! ### 2. Inverse Participation Ratio $\mathrm{IPR}_q$ and Table 6 -/
 
 section InverseParticipationRatio
 
@@ -224,7 +226,7 @@ variable {V BEdge : Type*} (G : MetricGraph V BEdge Empty)
 
 /-- Inverse Participation Ratio
 `IPR_q = (\sum_j \int_0^{l_j} |V^q_j|^4 dx) / (\sum_j \int_0^{l_j} |V^q_j|^2 dx)^2`
-(Eq. `\eqref{ipr}`). -/
+(Eq. (20)). -/
 def inverseParticipationRatio [Fintype BEdge] (k : ℝ) (X : HarmonicState BEdge) : ℝ :=
   (∑ j : BEdge, ∫ x in (0 : ℝ)..G.edgeLen j, |edgeWave k X j x| ^ 4) /
     (graphNormSq G k X) ^ 2
@@ -305,7 +307,7 @@ private lemma table6_of_unit_sin [Fintype BEdge] [Nonempty BEdge]
    inverseParticipationRatio_eq_of_equal_amplitude G hk one_ne_zero X
       hB hS hquant hA_in hA_out⟩
 
-/-- **Table 6 (`\label{tabloc}`), Two connected leaves**: `\mathcal{L}_q = 1 / 2` and
+/-- **Table 6, Two connected leaves**: `\mathcal{L}_q = 1 / 2` and
 `IPR_q = 3 / (2 (l_1 + l_2))`. -/
 theorem table6_two_leaves [Fintype BEdge] [DecidableEq BEdge] [Nonempty BEdge]
     {e₁ e₂ : BEdge} {v₀ v₁ v₂ : V} (hL : IsTwoConnectedLeaves G e₁ e₂ v₀ v₁ v₂)
@@ -353,7 +355,7 @@ theorem table6_two_leaves [Fintype BEdge] [DecidableEq BEdge] [Nonempty BEdge]
   norm_num at hloc
   exact ⟨hloc, hipr⟩
 
-/-- **Table 6 (`\label{tabloc}`), Triangle 1-2-3**: `\mathcal{L}_q = 1 / 3` and
+/-- **Table 6, Triangle 1-2-3**: `\mathcal{L}_q = 1 / 3` and
 `IPR_q = 3 / (2 (l_1 + l_2 + l_3))`. -/
 theorem table6_triangle [Fintype BEdge] [DecidableEq BEdge] [Nonempty BEdge]
     {e₁ e₂ e₃ : BEdge} {v₁ v₂ v₃ : V} (hTri : IsEmbeddedTriangle G e₁ e₂ e₃ v₁ v₂ v₃)
@@ -404,7 +406,7 @@ theorem table6_triangle [Fintype BEdge] [DecidableEq BEdge] [Nonempty BEdge]
   norm_num at hloc
   exact ⟨hloc, hipr⟩
 
-/-- **Table 6 (`\label{tabloc}`), Quadrilateral 1-2-3-4**: `\mathcal{L}_q = 1 / 4` and
+/-- **Table 6, Quadrilateral 1-2-3-4**: `\mathcal{L}_q = 1 / 4` and
 `IPR_q = 3 / (2 (l_1 + l_2 + l_3 + l_4))`. -/
 theorem table6_quadrilateral [Fintype BEdge] [DecidableEq BEdge] [Nonempty BEdge]
     {e₁ e₂ e₃ e₄ : BEdge} {v₁ v₂ v₃ v₄ : V}
@@ -475,7 +477,7 @@ section BoundaryExcitation
 variable {V BEdge : Type*} (G : MetricGraph V BEdge Empty)
 
 /-- Frequency-domain Sommerfeld transparent radiation condition
-`\epsilon V_{e,x}(x) + i k V_e(x) = 0` (Section 4.1, `\eqref{radcon}`). -/
+`\epsilon V_{e,x}(x) + i k V_e(x) = 0` (Section 4.1, Eq. (21)). -/
 def SatisfiesSommerfeldAtEndpoint (ε k : ℝ) (X : HarmonicState BEdge) (e : BEdge) (x : ℝ) : Prop :=
   (ε : ℂ) * (edgeWaveDeriv k X e x : ℂ) + Complex.I * (k : ℂ) * (edgeWave k X e x : ℂ) = 0
 

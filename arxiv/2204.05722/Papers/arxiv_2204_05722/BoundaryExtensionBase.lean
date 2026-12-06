@@ -23,7 +23,7 @@ import Mathlib.Dynamics.TopologicalEntropy.Semiconj
 
 Formalizes the Appendix background identities (`SIMPLIFIEDALGOarXiv2022.tex:1182, 1191`),
 constructive boundary-anchored extension `extMap` (`SIMPLIFIEDALGOarXiv2022.tex:1198-1208`),
-and Case-1 counterexample refuting the Appendix nonwandering decomposition claim
+and counterexample refuting the Appendix nonwandering decomposition claim
 (`SIMPLIFIEDALGOarXiv2022.tex:1210-1212`) for Amigó and Giménez, *"A simplified algorithm for
 the topological entropy of multimodal maps"*, `arXiv:2204.05722v1`:
 
@@ -31,8 +31,9 @@ the topological entropy of multimodal maps"*, `arXiv:2204.05722v1`:
   (`coverEntropy_univ_eq_nonwanderingSet_subtype`) and `(fact2)`
   (`coverEntropy_iUnion_of_invariant`).
 - Constructive boundary-anchored extension `extMap` on `[a - 1, b + 1]`
-  (`extMap_eqOn`, `extMap_isMultimodal`, `extMap_isBoundaryAnchored`).
-- Case-1 counterexample `ce1Map`, `ce1Ext`, and standard-axioms refutation
+  (`extMap_eqOn`, `extMap_isMultimodal`, `extMap_isBoundaryAnchored`,
+  `itinerary_extMap_eq`, `kneadingSeq_extMap_eq`).
+- Erratum counterexample `ce1Map`, `ce1Ext`, and standard-axioms refutation
   `refute_appendix_nonwandering_decomp` of the Appendix claim
   $\Omega(F) = \Omega(f) \cup C$ with $C$ consisting solely of fixed points.
 
@@ -42,8 +43,8 @@ the topological entropy of multimodal maps"*, `arXiv:2204.05722v1`:
 - `SIMPLIFIEDALGOarXiv2022.tex:1191`: `coverEntropy_iUnion_of_invariant` (generalized from closed
   subsets to arbitrary finite invariant covers).
 - `SIMPLIFIEDALGOarXiv2022.tex:1198-1208`: `extMap`, `extMap_eqOn`, `extMap_isMultimodal`,
-  `extMap_isBoundaryAnchored`.
-- `SIMPLIFIEDALGOarXiv2022.tex:1210-1212` (Case 1 erratum): `ce1Map`, `ce1Ext`,
+  `extMap_isBoundaryAnchored`, `itinerary_extMap_eq`, `kneadingSeq_extMap_eq`.
+- `SIMPLIFIEDALGOarXiv2022.tex:1210-1212` (verified erratum): `ce1Map`, `ce1Ext`,
   `zero_notMem_nonwanderingSet_ce1Map`, `zero_mem_nonwanderingSet_ce1Ext`,
   `refute_appendix_nonwandering_decomp`.
 
@@ -399,6 +400,68 @@ theorem extMap_isBoundaryAnchored {f : ℝ → ℝ} {a b : ℝ} {l : ℕ} {c : F
   constructor
   · cases posShape <;> simp
   · cases posShape <;> by_cases hodd : Odd l <;> simp [hodd]
+
+private lemma lapInterval_subset_lapInterval_extMap (a b : ℝ) {l : ℕ} (hl : 0 < l)
+    (c : Fin l → ℝ) (j : Fin (l + 1)) :
+    lapInterval a b c j ⊆ lapInterval (a - 1) (b + 1) c j := by
+  rw [lapInterval_def, lapInterval_def]
+  by_cases h0 : j.1 = 0
+  · simp only [h0, ↓reduceIte]
+    have hj : j.1 < l := by omega
+    rw [bp_succ_eq_c a b c hj, bp_succ_eq_c (a - 1) (b + 1) c hj]
+    exact fun x hx ↦ ⟨by linarith [hx.1], hx.2⟩
+  · by_cases hl' : j.1 = l
+    · simp only [hl', Nat.ne_of_gt hl, ↓reduceIte]
+      have hj : 0 < j.1 := Nat.pos_of_ne_zero h0
+      rw [bp_castSucc_eq_c a b c hj, bp_castSucc_eq_c (a - 1) (b + 1) c hj]
+      exact fun x hx ↦ ⟨hx.1, by linarith [hx.2]⟩
+    · simp only [h0, hl', ↓reduceIte]
+      have hj0 : 0 < j.1 := Nat.pos_of_ne_zero h0
+      have hjl : j.1 < l := by omega
+      rw [bp_castSucc_eq_c a b c hj0, bp_castSucc_eq_c (a - 1) (b + 1) c hj0,
+        bp_succ_eq_c a b c hjl, bp_succ_eq_c (a - 1) (b + 1) c hjl]
+
+private lemma extMap_iterate_eq_self {f : ℝ → ℝ} {a b : ℝ} {l : ℕ} {posShape : Bool}
+    (hmaps : MapsTo f (Icc a b) (Icc a b)) {x : ℝ} (hx : x ∈ Icc a b) (n : ℕ) :
+    (extMap f a b l posShape)^[n] x = f^[n] x := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
+    exact extMap_eqOn f a b l posShape (hmaps.iterate n hx)
+
+/-- Extending `f` via `extMap` preserves the itinerary of every point `x ∈ [a, b]`. -/
+theorem itinerary_extMap_eq {f : ℝ → ℝ} {a b : ℝ} {l : ℕ} {c : Fin l → ℝ} {posShape : Bool}
+    (hf : IsMultimodal f a b l c posShape) {x : ℝ} (hx : x ∈ Icc a b) (n : ℕ) :
+    itinerary (extMap f a b l posShape) (a - 1) (b + 1) c x n = itinerary f a b c x n := by
+  have hF := extMap_isMultimodal hf
+  have hmem : f^[n] x ∈ Icc a b := hf.hf_maps.iterate n hx
+  have hmemF : x ∈ Icc (a - 1) (b + 1) := ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  have heq : (extMap f a b l posShape)^[n] x = f^[n] x :=
+    extMap_iterate_eq_self hf.hf_maps hx n
+  rcases hf.mem_lapInterval_or_eq_c hmem with ⟨k, hk, -⟩ | ⟨j, hj, -⟩
+  · have h1 : itinerary (extMap f a b l posShape) (a - 1) (b + 1) c x n = .crit k :=
+      (itinerary_eq_crit_iff hF n k).mpr (heq.trans hk)
+    have h2 : itinerary f a b c x n = .crit k :=
+      (itinerary_eq_crit_iff hf n k).mpr hk
+    exact h1.trans h2.symm
+  · have hjF : (extMap f a b l posShape)^[n] x ∈ lapInterval (a - 1) (b + 1) c j := by
+      rw [heq]
+      exact lapInterval_subset_lapInterval_extMap a b hf.hl_pos c j hj
+    have h1 : itinerary (extMap f a b l posShape) (a - 1) (b + 1) c x n = .interval j :=
+      (itinerary_eq_interval_iff hF hmemF n j).mpr hjF
+    have h2 : itinerary f a b c x n = .interval j :=
+      (itinerary_eq_interval_iff hf hx n j).mpr hj
+    exact h1.trans h2.symm
+
+/-- Extending `f` via `extMap` preserves the kneading sequences `kneadingSeq` verbatim,
+even when `f` is not boundary-anchored. -/
+theorem kneadingSeq_extMap_eq {f : ℝ → ℝ} {a b : ℝ} {l : ℕ} {c : Fin l → ℝ} {posShape : Bool}
+    (hf : IsMultimodal f a b l c posShape) :
+    kneadingSeq (extMap f a b l posShape) (a - 1) (b + 1) c = kneadingSeq f a b c := by
+  funext i n
+  rw [kneadingSeq_def, kneadingSeq_def]
+  exact itinerary_extMap_eq hf (Ioo_subset_Icc_self (hf.hc_mem i)) n
 
 end ExtMap
 

@@ -27,14 +27,15 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2201_10595.ModularQueensKernels
 
 /-!
 # Modular $N$-Queens, Amplitude Local-Minimum Escape & Multi-Oscillator Base-$p$ Scaling
 
 This module formalizes the modular (doubly periodic) `N`-queens formulations, the Figure 3
 amplitude-annealing escape from local minima, and the multi-oscillator base-`p` scaling law from
-`arXiv:2201.10595` (`main.tex` lines 131–163, Eq. (8) , Eq. (9) ,
-Figure 1 , and Figure 3 ), under standard Lean axioms:
+`arXiv:2201.10595` (`main.tex` lines 131–163, `Eq. (8)`, `Eq. (9)`, Figure 1, and Figure 3), under
+standard Lean axioms:
 
 - **Ising Modular `N`-Queens (`H_Q`, `Eq. (8)`, `main.tex:134`)**: defined on `N²` binary spins
   `Fin N × Fin N → ℤˣ`, proving nonnegativity and exact zero-energy equivalence (for any `B > 0`)
@@ -44,21 +45,21 @@ Figure 1 , and Figure 3 ), under standard Lean axioms:
   root phases and on the full continuous unit torus `{ψ : Fin N → ℂ | ∀ k, ‖ψ k‖ = 1}`
   (`cfhModularQueens_unit_zero_iff`), plus the explicit Figure 1(a,c) `N = 5` solution
   `(0, 6π/5, 2π/5, 8π/5, 4π/5)`.
-- **Amplitude Escape from Spurious Local Minima (Abstract & Figure 3 ,
+- **Amplitude Escape from Spurious Local Minima (Abstract & Figure 3,
   `main.tex:33, 148–155, 164`)**: on the exact Figure 3 slice `θ₁ = 0, θ₂ = 6π/5, θ₃ = 2π/5,
-  θ₄ = 8π/5` for `N = 5`, we prove the closed-form identity
+  θ₄ = 8π/5` for `N = 5`, we formalize both the unit-row specialization `fig3QueensSlice` and the
+  full simultaneous five-amplitude slice `fig3QueensSliceFull`. We prove the closed-form identity
   `fig3QueensSlice a₅ θ₅ = 25 ∑_{m < 5} a₅^{2m} - 5 Φ_5(a₅ e^{i θ₅}, e^{i 4π/5})`, prove that unit
   amplitude `a₅ = 1` creates a strict non-global local minimum `IsLocalMin` at `θ₅ = 9π/5` of
-  positive energy `120 > 0` (`fig3QueensSlice_unit_spurious_localMin`), and prove that annealing
-  `a₅ ∈ (0, 1/10]` makes `d/dθ₅ (fig3QueensSlice a₅ θ₅) > 0` across the entire interval
-  `(4π/5, 9π/5)` (including the Figure 3 initial state `θ₅ = 7π/5`), eliminating the local trap and
-  driving gradient descent toward the global minimum `θ₅ = 4π/5`
-  (`fig3QueensSlice_annealed_deriv_pos`).
-- **Base-`p` Multi-Oscillator Phase Scaling (`main.tex:160`)**: proves the Case-1 non-power
-  counterexample to literal floor `⌊log_p N⌋` (`Nat.log p N`, e.g. `p = 2, N = 3` and
-  `p = 3, N = 5`) and proves the sharp ceiling characterization
-  `Nat.clog p N ≤ k ↔ ∃ f : Fin N → (Fin k → Fin p), Function.Injective f`, giving
-  `N ⌈log_p N⌉ < N²` oscillators for all `p ≥ 2` and `N ≥ 3`.
+  positive energy `120 > 0` (`fig3QueensSlice_unit_spurious_localMin`), prove strictly positive
+  phase derivative across `(4π/5, 9π/5)` for `fig3QueensSlice` (`a₅ ∈ (0, 1/10]`) and uniform-row
+  five-amplitude schedules `fig3QueensSliceFull_uniform_annealed_deriv_pos`, and prove strictly
+  positive phase derivative across `[6π/5, 3π/2]` for all three Figure 3 five-amplitude schedules
+  `fig3BlueAmps`, `fig3OrangeAmps`, `fig3GreenAmps` (`fig3QueensSliceFull_fig3_annealed_deriv_pos`).
+- **Base-`p` Multi-Oscillator Phase Scaling (`main.tex:160`)**: proves the non-power counterexample
+  to literal floor `⌊log_p N⌋` (`Nat.log p N`, e.g. `p = 2, N = 3` and `p = 3, N = 5`) and proves
+  the sharp ceiling characterization `Nat.clog p N ≤ k ↔ ∃ f : Fin N → (Fin k → Fin p),
+  Function.Injective f`, giving `N ⌈log_p N⌉ < N²` oscillators for all `p ≥ 2` and `N ≥ 3`.
 -/
 
 public section
@@ -69,7 +70,7 @@ namespace Papers.arxiv_2201_10595
 
 open PaperLib
 
-/-! ### 1. Ising Modular `N`-Queens Hamiltonian (`Eq. (8)`, , `main.tex:134`) -/
+/-! ### 1. Ising Modular `N`-Queens Hamiltonian (`Eq. (8)`, `main.tex:134`) -/
 
 /-- Pairwise modular queen-attack indicator `W_{ijkl}` on `Fin N × Fin N`: two distinct squares
 attack each other iff they share a row, column, modular anti-diagonal, or modular main diagonal
@@ -94,7 +95,7 @@ instance instDecidableModularQueensAttack {N : ℕ} (p q : Fin N × Fin N) :
 
 /-- Ising Modular `N`-Queens Hamiltonian
 `H_Q(s) = B (N - ∑_{i,j} x_{ij})² + ∑_{i,j,k,l} W_{ijkl} x_{ij} x_{kl}`
-(`Eq. (8)`, , `main.tex:134`). -/
+(`Eq. (8)`, `main.tex:134`). -/
 noncomputable def isingModularQueensHamiltonian (N : ℕ) (B : ℝ)
     (s : Fin N × Fin N → ℤˣ) : ℝ :=
   B * ((N : ℝ) - ∑ p : Fin N × Fin N, SimpleGraph.spinIndicator (s p)) ^ 2 +
@@ -226,7 +227,7 @@ theorem exists_isingModularQueensHamiltonian_eq_zero_iff (N : ℕ) {B : ℝ}
     · simp [hp, hq]
     · simp [hp, hq]
 
-/-! ### 2. CFH Modular `N`-Queens Hamiltonian (`Eq. (9)`, , `main.tex:141–142`) -/
+/-! ### 2. CFH Modular `N`-Queens Hamiltonian (`Eq. (9)`, `main.tex:141–142`) -/
 
 /-- Phase-shift factor `exp(2π i (k - j) / N)` used in diagonal terms of Eq. (9)
 (`main.tex:141–142`). -/
@@ -257,7 +258,7 @@ theorem queensDiagShift_pow {N : ℕ} (hN : 1 ≤ N) (k j : Fin N) :
   rw [harg, Complex.exp_int_mul_two_pi_mul_I]
 
 /-- Complex Field Hamiltonian `\widetilde{H_Q}(ψ)` for the modular `N`-queens problem on `N`
-oscillators (`Eq. (9)`, , `main.tex:141–142`). -/
+oscillators (`Eq. (9)`, `main.tex:141–142`). -/
 noncomputable def cfhModularQueensHamiltonian (N : ℕ) (ψ : Fin N → ℂ) : ℝ :=
   (∑ j : Fin N, ∑ k : Fin N with j < k, cfhPairKernel N (ψ k) (ψ j)) +
     ∑ j : Fin N, ∑ k ∈ Finset.univ.erase j,
@@ -586,434 +587,350 @@ theorem fig1FiveQueens_cfh_zero :
       first | exact absurd rfl hkj | decide
   exact ⟨hc, (cfhModularQueensHamiltonian_discretePhase_eq_zero_iff fig1FiveQueensCol).mpr hc⟩
 
-/-- The `1`-dimensional landscape slice of `\widetilde{H_Q}` studied in Figure 3 (,
-`main.tex:148–154`): rows `1..4` (`0..3` in `Fin 5`) have unit amplitude and fixed phases
+/-- The `1`-dimensional landscape slice of `\widetilde{H_Q}` studied in Figure 3
+(`main.tex:148–154`): rows `1..4` (`0..3` in `Fin 5`) have unit amplitude and fixed phases
 `(0, 6π/5, 2π/5, 8π/5)`, while row `5` (`4` in `Fin 5`) has amplitude `a₅` and phase `θ₅`. -/
 noncomputable def fig3QueensSlice (a₅ θ₅ : ℝ) : ℝ :=
   cfhModularQueensHamiltonian 5 fun k : Fin 5 ↦
     if k.val < 4 then SimpleGraph.discretePhase (fig1FiveQueensCol k)
     else complexOscillator a₅ θ₅
 
-private lemma sum_fifth_roots_pow (m : ℕ) (hm : 1 ≤ m) (hm4 : m ≤ 4) :
-    (∑ r : Fin 5, (SimpleGraph.discretePhase r) ^ m) = 0 := by
-  let ζ : ℂ := SimpleGraph.discretePhase (1 : Fin 5)
-  have hζ_pow (r : Fin 5) : SimpleGraph.discretePhase r = ζ ^ r.val := by
-    simp only [ζ, SimpleGraph.discretePhase_eq_exp, ← Complex.exp_nat_mul]
-    congr 1
-    simp only [Fin.val_one, Nat.cast_one, mul_one]
-    ring
-  have hζ5 : (ζ ^ m) ^ 5 = 1 := by
+/-- Full simultaneous five-amplitude Figure 3 slice of `\widetilde{H_Q}` (`Eq. (9)`,
+`main.tex:148–155`): rows `1..4` (`0..3` in `Fin 5`) have amplitudes `a 0..a 3` and fixed phases
+`(0, 6π/5, 2π/5, 8π/5)`, while row `5` (`4` in `Fin 5`) has amplitude `a 4` and phase `θ₅`. -/
+noncomputable def fig3QueensSliceFull (a : Fin 5 → ℝ) (θ₅ : ℝ) : ℝ :=
+  cfhModularQueensHamiltonian 5 fun k : Fin 5 ↦
+    if k.val < 4 then (a k : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol k)
+    else complexOscillator (a 4) θ₅
+
+/-- `fig3QueensSlice a₅` is the `(1, 1, 1, 1, a₅)` specialization of `fig3QueensSliceFull`. -/
+theorem fig3QueensSlice_eq_full (a₅ θ₅ : ℝ) :
+    fig3QueensSlice a₅ θ₅ = fig3QueensSliceFull ![1, 1, 1, 1, a₅] θ₅ := by
+  unfold fig3QueensSlice fig3QueensSliceFull
+  congr 1
+  ext k
+  fin_cases k <;> simp
+
+/-- Blue Figure 3 amplitude schedule `(1, 0.5, 0.9, 0.4, 0.4)` (`main.tex:153`). -/
+noncomputable def fig3BlueAmps : Fin 5 → ℝ := ![1, 1 / 2, 9 / 10, 2 / 5, 2 / 5]
+
+/-- Orange Figure 3 amplitude schedule `(1, 0.7, 0.9, 0.4, 0.55)` (`main.tex:153`). -/
+noncomputable def fig3OrangeAmps : Fin 5 → ℝ := ![1, 7 / 10, 9 / 10, 2 / 5, 11 / 20]
+
+/-- Green Figure 3 amplitude schedule `(1, 0.75, 0.95, 0.45, 0.6)` (`main.tex:153`). -/
+noncomputable def fig3GreenAmps : Fin 5 → ℝ := ![1, 3 / 4, 19 / 20, 9 / 20, 3 / 5]
+
+private lemma queensDiagShift_swap (k j : Fin 5) (a b : ℂ) :
+    cfhPairKernel 5 (a * queensDiagShift 5 k j) b =
+      cfhPairKernel 5 a (b * queensDiagShift 5 j k) := by
+  have hα : ‖queensDiagShift 5 j k‖ = 1 := norm_queensDiagShift 5 j k
+  have hinv : queensDiagShift 5 j k * queensDiagShift 5 k j = 1 := by
+    unfold queensDiagShift
+    rw [← Complex.exp_add]
+    have h0 :
+        2 * Real.pi * Complex.I * (((j.val : ℤ) - (k.val : ℤ) : ℤ) : ℂ) / ((5 : ℕ) : ℂ) +
+          2 * Real.pi * Complex.I * (((k.val : ℤ) - (j.val : ℤ) : ℤ) : ℂ) / ((5 : ℕ) : ℂ) = 0 := by
+      push_cast; ring
+    rw [h0, Complex.exp_zero]
+  rw [← cfhPairKernel_mul_left_of_norm_eq_one 5 hα (a * queensDiagShift 5 k j) b]
+  have h1 : queensDiagShift 5 j k * (a * queensDiagShift 5 k j) = a := by
     calc
-      (ζ ^ m) ^ 5 = (ζ ^ 5) ^ m := by ring
-      _ = 1 ^ m := by rw [SimpleGraph.discretePhase_pow (by decide : 1 ≤ 5)]
-      _ = 1 := one_pow m
-  have hζm_ne1 : ζ ^ m ≠ 1 := by
-    have hm_fin : SimpleGraph.discretePhase (⟨m, by omega⟩ : Fin 5) = ζ ^ m :=
-      hζ_pow ⟨m, by omega⟩
-    rw [← hm_fin]
-    have h0 : (1 : ℂ) = SimpleGraph.discretePhase (0 : Fin 5) :=
-      SimpleGraph.discretePhase_zero.symm
-    rw [h0]
-    intro heq
-    have hinj := SimpleGraph.discretePhase_injective heq
-    have hval := congrArg Fin.val hinj
-    dsimp at hval
-    omega
-  have hsum_eq :
-      (∑ r : Fin 5, (SimpleGraph.discretePhase r) ^ m) =
-        ∑ r ∈ Finset.range 5, (ζ ^ m) ^ r := by
-    have h1 : (∑ r : Fin 5, (SimpleGraph.discretePhase r) ^ m) =
-        ∑ r : Fin 5, (ζ ^ m) ^ r.val := by
-      refine Finset.sum_congr rfl fun r _ ↦ ?_
-      rw [hζ_pow r]
-      ring
-    rw [h1, Fin.sum_univ_eq_sum_range (fun r : ℕ ↦ (ζ ^ m) ^ r) 5]
-  rw [hsum_eq]
-  have hmul := geom_sum_mul (ζ ^ m) 5
-  rw [hζ5, sub_self] at hmul
-  exact (mul_eq_zero.mp hmul).resolve_right (sub_ne_zero.mpr hζm_ne1)
+      queensDiagShift 5 j k * (a * queensDiagShift 5 k j) =
+          a * (queensDiagShift 5 j k * queensDiagShift 5 k j) := by ring
+      _ = a := by rw [hinv, mul_one]
+  rw [h1, mul_comm (queensDiagShift 5 j k) b]
 
-private lemma sum_cfhPairKernel_fifth_roots (z : ℂ) :
-    (∑ r : Fin 5, cfhPairKernel 5 z (SimpleGraph.discretePhase r)) =
-      5 * ∑ m ∈ Finset.range 5, ‖z‖ ^ (2 * m) := by
-  -- Expand `‖∑_{m<5} (z * star ζ_r)^m‖² = Re(∑_{m<5} ∑_{n<5} z^m (star z)^n (star ζ_r)^m ζ_r^n)`.
-  have hnorm_expand (w : ℂ) :
-      cfhPairKernel 5 z w =
-        (∑ m ∈ Finset.range 5, ∑ n ∈ Finset.range 5,
-          z ^ m * star (z ^ n) * (star w) ^ m * w ^ n).re := by
-    rw [cfhPairKernel_eq_norm_geom_sum_sq]
-    have hsq :
-        (‖∑ m ∈ Finset.range 5, (z * star w) ^ m‖ ^ 2 : ℝ) =
-          ((∑ m ∈ Finset.range 5, (z * star w) ^ m) *
-            star (∑ n ∈ Finset.range 5, (z * star w) ^ n)).re := by
-      set S : ℂ := ∑ m ∈ Finset.range 5, (z * star w) ^ m
-      rw [← starRingEnd_apply, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_re]
-    rw [hsq, star_sum, Finset.sum_mul]
-    simp_rw [Finset.mul_sum]
+private lemma fig1_phase_shift (r a b c : Fin 5)
+    (hmod : ((r.val : ℤ) + ((a.val : ℤ) - (b.val : ℤ)) : ZMod 5) = (c.val : ZMod 5)) :
+    SimpleGraph.discretePhase r * queensDiagShift 5 a b = SimpleGraph.discretePhase c := by
+  rw [SimpleGraph.discretePhase_eq_exp, queensDiagShift, SimpleGraph.discretePhase_eq_exp,
+    ← Complex.exp_add]
+  have hcombine :
+      2 * Real.pi * Complex.I * (r.val : ℂ) / ((5 : ℕ) : ℂ) +
+          2 * Real.pi * Complex.I * (((a.val : ℤ) - (b.val : ℤ) : ℤ) : ℂ) / ((5 : ℕ) : ℂ) =
+        2 * Real.pi * Complex.I *
+          (((r.val : ℤ) + ((a.val : ℤ) - (b.val : ℤ)) : ℤ) : ℂ) / ((5 : ℕ) : ℂ) := by
+    push_cast; ring
+  have hc_cast : (c.val : ℂ) = ((c.val : ℤ) : ℂ) := by push_cast; rfl
+  rw [hcombine, hc_cast, exp_zmod_eq_iff]
+  simpa only [Int.cast_add, Int.cast_sub, Int.cast_natCast] using hmod
+
+private noncomputable def fig3LowConst (a : Fin 5 → ℝ) : ℝ :=
+  (∑ j : Fin 5, ∑ k : Fin 5 with j < k ∧ k.val < 4,
+    cfhPairKernel 5 ((a k : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol k))
+      ((a j : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol j))) +
+  ∑ j : Fin 5, ∑ k ∈ (Finset.univ.erase j).filter (fun k : Fin 5 ↦ j.val < 4 ∧ k.val < 4),
+    (cfhPairKernel 5
+        ((a k : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol k) * queensDiagShift 5 k j)
+        ((a j : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol j)) +
+      cfhPairKernel 5 ((a k : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol k))
+        ((a j : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol j) * queensDiagShift 5 k j))
+
+private noncomputable def fig3Row4Terms (a : Fin 5 → ℝ) (θ₅ : ℝ) : ℝ :=
+  let z := complexOscillator (a 4) θ₅
+  let term (b : ℝ) (r₀ r₁ r₂ : Fin 5) : ℝ :=
+    cfhPairKernel 5 z ((b : ℂ) * SimpleGraph.discretePhase r₀) +
+      2 * cfhPairKernel 5 z ((b : ℂ) * SimpleGraph.discretePhase r₁) +
+      2 * cfhPairKernel 5 z ((b : ℂ) * SimpleGraph.discretePhase r₂)
+  term (a 0) 0 4 1 + term (a 1) 3 1 0 + term (a 2) 1 3 4 + term (a 3) 4 0 3
+
+private lemma fig3QueensSliceFull_eq_const_add_row4 (a : Fin 5 → ℝ) (θ₅ : ℝ) :
+    fig3QueensSliceFull a θ₅ = fig3LowConst a + fig3Row4Terms a θ₅ := by
+  set z : ℂ := complexOscillator (a 4) θ₅
+  set ψ : Fin 5 → ℂ := fun k ↦
+    if k.val < 4 then (a k : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol k) else z
+  have hψ0 : ψ 0 = (a 0 : ℂ) * SimpleGraph.discretePhase (0 : Fin 5) := by
+    simp [ψ, fig1FiveQueensCol]
+  have hψ1 : ψ 1 = (a 1 : ℂ) * SimpleGraph.discretePhase (3 : Fin 5) := by
+    simp [ψ, fig1FiveQueensCol]
+  have hψ2 : ψ 2 = (a 2 : ℂ) * SimpleGraph.discretePhase (1 : Fin 5) := by
+    simp [ψ, fig1FiveQueensCol]
+  have hψ3 : ψ 3 = (a 3 : ℂ) * SimpleGraph.discretePhase (4 : Fin 5) := by
+    simp [ψ, fig1FiveQueensCol]
+  have hψ4 : ψ 4 = z := by simp [ψ]
+  have hs1 :
+      (∑ j : Fin 5, ∑ k : Fin 5 with j < k, cfhPairKernel 5 (ψ k) (ψ j)) =
+        (∑ j : Fin 5, ∑ k : Fin 5 with j < k ∧ k.val < 4,
+          cfhPairKernel 5 ((a k : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol k))
+            ((a j : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol j))) +
+        (cfhPairKernel 5 z ((a 0 : ℂ) * SimpleGraph.discretePhase (0 : Fin 5)) +
+          cfhPairKernel 5 z ((a 1 : ℂ) * SimpleGraph.discretePhase (3 : Fin 5)) +
+          cfhPairKernel 5 z ((a 2 : ℂ) * SimpleGraph.discretePhase (1 : Fin 5)) +
+          cfhPairKernel 5 z ((a 3 : ℂ) * SimpleGraph.discretePhase (4 : Fin 5))) := by
+    have hsplit (j : Fin 5) :
+        (∑ k : Fin 5 with j < k, cfhPairKernel 5 (ψ k) (ψ j)) =
+          (∑ k : Fin 5 with j < k ∧ k.val < 4,
+            cfhPairKernel 5 ((a k : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol k))
+              ((a j : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol j))) +
+          (∑ k : Fin 5 with j < k ∧ ¬ k.val < 4, cfhPairKernel 5 (ψ k) (ψ j)) := by
+      rw [← Finset.sum_filter_add_sum_filter_not (Finset.univ.filter fun k : Fin 5 ↦ j < k)
+        (fun k : Fin 5 ↦ k.val < 4)]
+      simp only [Finset.filter_filter]
+      congr 1
+      refine Finset.sum_congr rfl fun k hk ↦ ?_
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk
+      have hj4 : j.val < 4 := lt_trans hk.1 hk.2
+      simp [ψ, hk.2, hj4]
+    simp_rw [hsplit, Finset.sum_add_distrib]
     congr 1
-    refine Finset.sum_congr rfl fun m _ ↦ Finset.sum_congr rfl fun n _ ↦ ?_
-    simp only [star_pow, star_mul', star_star, mul_pow]
+    rw [Fin.sum_univ_five]
+    have hf0 : (Finset.univ.filter fun k : Fin 5 ↦ (0 : Fin 5) < k ∧ ¬ k.val < 4) = {4} := by
+      decide
+    have hf1 : (Finset.univ.filter fun k : Fin 5 ↦ (1 : Fin 5) < k ∧ ¬ k.val < 4) = {4} := by
+      decide
+    have hf2 : (Finset.univ.filter fun k : Fin 5 ↦ (2 : Fin 5) < k ∧ ¬ k.val < 4) = {4} := by
+      decide
+    have hf3 : (Finset.univ.filter fun k : Fin 5 ↦ (3 : Fin 5) < k ∧ ¬ k.val < 4) = {4} := by
+      decide
+    have hf4 : (Finset.univ.filter fun k : Fin 5 ↦ (4 : Fin 5) < k ∧ ¬ k.val < 4) = ∅ := by
+      decide
+    rw [hf0, hf1, hf2, hf3, hf4]
+    simp only [Finset.sum_singleton, Finset.sum_empty, hψ0, hψ1, hψ2, hψ3, hψ4]
     ring
-  have hpoint (r : Fin 5) :
-      cfhPairKernel 5 z (SimpleGraph.discretePhase r) =
-        (∑ m ∈ Finset.range 5, ∑ n ∈ Finset.range 5,
-          z ^ m * star (z ^ n) *
-            (star (SimpleGraph.discretePhase r)) ^ m * (SimpleGraph.discretePhase r) ^ n).re :=
-    hnorm_expand _
-  simp_rw [hpoint, ← Complex.re_sum]
-  rw [Finset.sum_comm]
-  conv_lhs =>
-    arg 1
-    arg 2
-    ext m
-    rw [Finset.sum_comm]
-  -- Off-diagonal `m ≠ n` sums over `r : Fin 5` vanish!
-  have hinner (m n : ℕ) (hm : m ∈ Finset.range 5) (hn : n ∈ Finset.range 5) :
-      (∑ r : Fin 5,
-        z ^ m * star (z ^ n) *
-          (star (SimpleGraph.discretePhase r)) ^ m * (SimpleGraph.discretePhase r) ^ n) =
-        if m = n then 5 * ((‖z‖ ^ (2 * m) : ℝ) : ℂ) else 0 := by
-    have hm5 : m < 5 := Finset.mem_range.mp hm
-    have hn5 : n < 5 := Finset.mem_range.mp hn
-    by_cases hmn : m = n
-    · subst hmn
-      simp only [ite_true]
-      have hunit_r (r : Fin 5) :
-          (star (SimpleGraph.discretePhase r)) ^ m * (SimpleGraph.discretePhase r) ^ m = 1 := by
-        rw [← mul_pow, mul_comm, ← starRingEnd_apply, Complex.mul_conj,
-          Complex.normSq_eq_norm_sq, SimpleGraph.norm_discretePhase, one_pow, Complex.ofReal_one,
-          one_pow]
-      have hz_norm : z ^ m * star (z ^ m) = ((‖z‖ ^ (2 * m) : ℝ) : ℂ) := by
-        rw [← starRingEnd_apply, Complex.mul_conj, Complex.normSq_eq_norm_sq, norm_pow, ← pow_mul,
-          mul_comm 2 m]
-      have hterm (r : Fin 5) :
-          z ^ m * star (z ^ m) *
-              (star (SimpleGraph.discretePhase r)) ^ m * (SimpleGraph.discretePhase r) ^ m =
-            ((‖z‖ ^ (2 * m) : ℝ) : ℂ) := by
-        calc
-          z ^ m * star (z ^ m) *
-              (star (SimpleGraph.discretePhase r)) ^ m * (SimpleGraph.discretePhase r) ^ m =
-            (z ^ m * star (z ^ m)) *
-              ((star (SimpleGraph.discretePhase r)) ^ m * (SimpleGraph.discretePhase r) ^ m) := by
-            ring
-          _ = ((‖z‖ ^ (2 * m) : ℝ) : ℂ) := by rw [hunit_r, mul_one, hz_norm]
-      simp_rw [hterm]
-      simp
-    · simp only [hmn, ite_false]
-      rcases lt_or_gt_of_ne hmn with hlt | hgt
-      · -- `m < n`: `(star ζ_r)^m * ζ_r^n = ζ_r^{n - m}` since `star ζ_r * ζ_r = 1`.
-        have hdiff (r : Fin 5) :
-            (star (SimpleGraph.discretePhase r)) ^ m * (SimpleGraph.discretePhase r) ^ n =
-              (SimpleGraph.discretePhase r) ^ (n - m) := by
-          have hn_eq : n = m + (n - m) := (Nat.add_sub_of_le hlt.le).symm
-          conv_lhs => rw [hn_eq, pow_add]
-          have h1 :
-              (star (SimpleGraph.discretePhase r)) ^ m * (SimpleGraph.discretePhase r) ^ m = 1 := by
-            rw [← mul_pow, mul_comm, ← starRingEnd_apply, Complex.mul_conj,
-              Complex.normSq_eq_norm_sq, SimpleGraph.norm_discretePhase, one_pow,
-              Complex.ofReal_one, one_pow]
-          calc
-            (star (SimpleGraph.discretePhase r)) ^ m *
-                ((SimpleGraph.discretePhase r) ^ m * (SimpleGraph.discretePhase r) ^ (n - m)) =
-              ((star (SimpleGraph.discretePhase r)) ^ m * (SimpleGraph.discretePhase r) ^ m) *
-                (SimpleGraph.discretePhase r) ^ (n - m) := by ring
-            _ = (SimpleGraph.discretePhase r) ^ (n - m) := by rw [h1, one_mul]
-        simp_rw [mul_assoc (z ^ m * star (z ^ n)), hdiff, ← Finset.mul_sum]
-        rw [sum_fifth_roots_pow (n - m) (by omega) (by omega), mul_zero]
-      · -- `n < m`: `(star ζ_r)^m * ζ_r^n = star (ζ_r^{m - n})`.
-        have hdiff (r : Fin 5) :
-            (star (SimpleGraph.discretePhase r)) ^ m * (SimpleGraph.discretePhase r) ^ n =
-              star ((SimpleGraph.discretePhase r) ^ (m - n)) := by
-          have hm_eq : m = n + (m - n) := (Nat.add_sub_of_le hgt.le).symm
-          conv_lhs => rw [hm_eq, pow_add]
-          have h1 :
-              (star (SimpleGraph.discretePhase r)) ^ n * (SimpleGraph.discretePhase r) ^ n = 1 := by
-            rw [← mul_pow, mul_comm, ← starRingEnd_apply, Complex.mul_conj,
-              Complex.normSq_eq_norm_sq, SimpleGraph.norm_discretePhase, one_pow,
-              Complex.ofReal_one, one_pow]
-          rw [star_pow]
-          calc
-            ((star (SimpleGraph.discretePhase r)) ^ n *
-                (star (SimpleGraph.discretePhase r)) ^ (m - n)) *
-                (SimpleGraph.discretePhase r) ^ n =
-              ((star (SimpleGraph.discretePhase r)) ^ n * (SimpleGraph.discretePhase r) ^ n) *
-                (star (SimpleGraph.discretePhase r)) ^ (m - n) := by ring
-            _ = (star (SimpleGraph.discretePhase r)) ^ (m - n) := by rw [h1, one_mul]
-        simp_rw [mul_assoc (z ^ m * star (z ^ n)), hdiff, ← Finset.mul_sum, ← star_sum]
-        rw [sum_fifth_roots_pow (m - n) (by omega) (by omega), star_zero, mul_zero]
-  have hsum2 :
-      (∑ m ∈ Finset.range 5, ∑ n ∈ Finset.range 5,
-        ∑ r : Fin 5,
-          z ^ m * star (z ^ n) *
-            (star (SimpleGraph.discretePhase r)) ^ m * (SimpleGraph.discretePhase r) ^ n) =
-        ∑ m ∈ Finset.range 5, 5 * ((‖z‖ ^ (2 * m) : ℝ) : ℂ) := by
-    refine Finset.sum_congr rfl fun m hm ↦ ?_
-    rw [Finset.sum_congr rfl fun n hn ↦ hinner m n hm hn]
-    simp [hm]
-  rw [hsum2, Complex.re_sum, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun m _ ↦ ?_
-  have h5 : (5 : ℂ) = ((5 : ℝ) : ℂ) := by norm_num
-  rw [h5, ← Complex.ofReal_mul, Complex.ofReal_re]
+  have hd_40 := fig1_phase_shift 0 4 0 4 (by decide)
+  have hd_41 := fig1_phase_shift 3 4 1 1 (by decide)
+  have hd_42 := fig1_phase_shift 1 4 2 3 (by decide)
+  have hd_43 := fig1_phase_shift 4 4 3 0 (by decide)
+  have hd_04 := fig1_phase_shift 0 0 4 1 (by decide)
+  have hd_14 := fig1_phase_shift 3 1 4 0 (by decide)
+  have hd_24 := fig1_phase_shift 1 2 4 4 (by decide)
+  have hd_34 := fig1_phase_shift 4 3 4 3 (by decide)
+  have hker_symm (u v : ℂ) : cfhPairKernel 5 u v = cfhPairKernel 5 v u :=
+    SimpleGraph.complexFejerKernel_symm 5 u v
+  have hs2 :
+      (∑ j : Fin 5, ∑ k ∈ Finset.univ.erase j,
+        (cfhPairKernel 5 (ψ k * queensDiagShift 5 k j) (ψ j) +
+          cfhPairKernel 5 (ψ k) (ψ j * queensDiagShift 5 k j))) =
+        (∑ j : Fin 5, ∑ k ∈ (Finset.univ.erase j).filter (fun k : Fin 5 ↦ j.val < 4 ∧ k.val < 4),
+          (cfhPairKernel 5
+              ((a k : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol k) * queensDiagShift 5 k j)
+              ((a j : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol j)) +
+            cfhPairKernel 5 ((a k : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol k))
+              ((a j : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol j) *
+                queensDiagShift 5 k j))) +
+        2 * (cfhPairKernel 5 z ((a 0 : ℂ) * SimpleGraph.discretePhase (4 : Fin 5)) +
+          cfhPairKernel 5 z ((a 0 : ℂ) * SimpleGraph.discretePhase (1 : Fin 5)) +
+          cfhPairKernel 5 z ((a 1 : ℂ) * SimpleGraph.discretePhase (1 : Fin 5)) +
+          cfhPairKernel 5 z ((a 1 : ℂ) * SimpleGraph.discretePhase (0 : Fin 5)) +
+          cfhPairKernel 5 z ((a 2 : ℂ) * SimpleGraph.discretePhase (3 : Fin 5)) +
+          cfhPairKernel 5 z ((a 2 : ℂ) * SimpleGraph.discretePhase (4 : Fin 5)) +
+          cfhPairKernel 5 z ((a 3 : ℂ) * SimpleGraph.discretePhase (0 : Fin 5)) +
+          cfhPairKernel 5 z ((a 3 : ℂ) * SimpleGraph.discretePhase (3 : Fin 5))) := by
+    have hsplit (j : Fin 5) :
+        (∑ k ∈ Finset.univ.erase j,
+          (cfhPairKernel 5 (ψ k * queensDiagShift 5 k j) (ψ j) +
+            cfhPairKernel 5 (ψ k) (ψ j * queensDiagShift 5 k j))) =
+          (∑ k ∈ (Finset.univ.erase j).filter (fun k : Fin 5 ↦ j.val < 4 ∧ k.val < 4),
+            (cfhPairKernel 5
+                ((a k : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol k) *
+                  queensDiagShift 5 k j)
+                ((a j : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol j)) +
+              cfhPairKernel 5 ((a k : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol k))
+                ((a j : ℂ) * SimpleGraph.discretePhase (fig1FiveQueensCol j) *
+                  queensDiagShift 5 k j))) +
+          (∑ k ∈ (Finset.univ.erase j).filter (fun k : Fin 5 ↦ ¬ (j.val < 4 ∧ k.val < 4)),
+            (cfhPairKernel 5 (ψ k * queensDiagShift 5 k j) (ψ j) +
+              cfhPairKernel 5 (ψ k) (ψ j * queensDiagShift 5 k j))) := by
+      rw [← Finset.sum_filter_add_sum_filter_not (Finset.univ.erase j)
+        (fun k : Fin 5 ↦ j.val < 4 ∧ k.val < 4)]
+      congr 1
+      refine Finset.sum_congr rfl fun k hk ↦ ?_
+      obtain ⟨_, hj4, hk4⟩ := Finset.mem_filter.mp hk
+      simp [ψ, hj4, hk4]
+    simp_rw [hsplit, Finset.sum_add_distrib]
+    congr 1
+    rw [Fin.sum_univ_five, Fin.sum_univ_five]
+    have he0 : ((Finset.univ.erase (0 : Fin 5)).filter
+        fun k : Fin 5 ↦ ¬ ((0 : Fin 5).val < 4 ∧ k.val < 4)) = {4} := by decide
+    have he1 : ((Finset.univ.erase (1 : Fin 5)).filter
+        fun k : Fin 5 ↦ ¬ ((1 : Fin 5).val < 4 ∧ k.val < 4)) = {4} := by decide
+    have he2 : ((Finset.univ.erase (2 : Fin 5)).filter
+        fun k : Fin 5 ↦ ¬ ((2 : Fin 5).val < 4 ∧ k.val < 4)) = {4} := by decide
+    have he3 : ((Finset.univ.erase (3 : Fin 5)).filter
+        fun k : Fin 5 ↦ ¬ ((3 : Fin 5).val < 4 ∧ k.val < 4)) = {4} := by decide
+    have he4 : ((Finset.univ.erase (4 : Fin 5)).filter
+        fun k : Fin 5 ↦ ¬ ((4 : Fin 5).val < 4 ∧ k.val < 4)) = {0, 1, 2, 3} := by decide
+    rw [he0, he1, he2, he3, he4]
+    simp only [Finset.sum_insert (by decide : (0 : Fin 5) ∉ ({1, 2, 3} : Finset (Fin 5))),
+      Finset.sum_insert (by decide : (1 : Fin 5) ∉ ({2, 3} : Finset (Fin 5))),
+      Finset.sum_insert (by decide : (2 : Fin 5) ∉ ({3} : Finset (Fin 5))),
+      Finset.sum_singleton, hψ0, hψ1, hψ2, hψ3, hψ4]
+    rw [queensDiagShift_swap 4 0 z _, queensDiagShift_swap 4 1 z _,
+      queensDiagShift_swap 4 2 z _, queensDiagShift_swap 4 3 z _,
+      hker_symm _ z, hker_symm _ z, hker_symm _ z, hker_symm _ z,
+      hker_symm _ (z * queensDiagShift 5 0 4),
+      hker_symm _ (z * queensDiagShift 5 1 4),
+      hker_symm _ (z * queensDiagShift 5 2 4),
+      hker_symm _ (z * queensDiagShift 5 3 4),
+      queensDiagShift_swap 0 4 z _, queensDiagShift_swap 1 4 z _,
+      queensDiagShift_swap 2 4 z _, queensDiagShift_swap 3 4 z _]
+    simp only [mul_assoc, hd_40, hd_41, hd_42, hd_43, hd_04, hd_14, hd_24, hd_34]
+    ring
+  change cfhModularQueensHamiltonian 5 ψ = fig3LowConst a + fig3Row4Terms a θ₅
+  unfold cfhModularQueensHamiltonian fig3LowConst fig3Row4Terms
+  rw [hs1, hs2]
+  dsimp only [z]
+  ring
 
-/-- **Closed-Form Identity for the Figure 3 Landscape Slice (, `main.tex:148–154`)**:
+private lemma fig3LowConst_ones (a₅ : ℝ) : fig3LowConst ![1, 1, 1, 1, a₅] = 0 := by
+  have hzero := fig1FiveQueens_cfh_zero.2
+  let ψ₁ : Fin 5 → ℂ := fun k ↦ SimpleGraph.discretePhase (fig1FiveQueensCol k)
+  have ha1 (k : Fin 5) (hk : k.val < 4) : (![1, 1, 1, 1, a₅] k : ℂ) = 1 := by
+    fin_cases k <;> simp_all
+  have hle1 :
+      (∑ j : Fin 5, ∑ k : Fin 5 with j < k ∧ k.val < 4,
+        cfhPairKernel 5 ((![1, 1, 1, 1, a₅] k : ℂ) * ψ₁ k)
+          ((![1, 1, 1, 1, a₅] j : ℂ) * ψ₁ j)) ≤
+        ∑ j : Fin 5, ∑ k : Fin 5 with j < k, cfhPairKernel 5 (ψ₁ k) (ψ₁ j) := by
+    refine Finset.sum_le_sum fun j _ ↦ ?_
+    have heq :
+        (∑ k : Fin 5 with j < k ∧ k.val < 4,
+          cfhPairKernel 5 ((![1, 1, 1, 1, a₅] k : ℂ) * ψ₁ k)
+            ((![1, 1, 1, 1, a₅] j : ℂ) * ψ₁ j)) =
+          ∑ k : Fin 5 with j < k ∧ k.val < 4, cfhPairKernel 5 (ψ₁ k) (ψ₁ j) := by
+      refine Finset.sum_congr rfl fun k hk ↦ ?_
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk
+      rw [ha1 k hk.2, ha1 j (lt_trans hk.1 hk.2), one_mul, one_mul]
+    rw [heq]
+    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun k _ _ ↦ cfhPairKernel_nonneg 5 _ _
+    intro k hk
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ k, (Finset.mem_filter.mp hk).2.1⟩
+  have hle2 :
+      (∑ j : Fin 5, ∑ k ∈ (Finset.univ.erase j).filter (fun k : Fin 5 ↦ j.val < 4 ∧ k.val < 4),
+        (cfhPairKernel 5 ((![1, 1, 1, 1, a₅] k : ℂ) * ψ₁ k * queensDiagShift 5 k j)
+            ((![1, 1, 1, 1, a₅] j : ℂ) * ψ₁ j) +
+          cfhPairKernel 5 ((![1, 1, 1, 1, a₅] k : ℂ) * ψ₁ k)
+            ((![1, 1, 1, 1, a₅] j : ℂ) * ψ₁ j * queensDiagShift 5 k j))) ≤
+        ∑ j : Fin 5, ∑ k ∈ Finset.univ.erase j,
+          (cfhPairKernel 5 (ψ₁ k * queensDiagShift 5 k j) (ψ₁ j) +
+            cfhPairKernel 5 (ψ₁ k) (ψ₁ j * queensDiagShift 5 k j)) := by
+    refine Finset.sum_le_sum fun j _ ↦ ?_
+    have heq :
+        (∑ k ∈ (Finset.univ.erase j).filter (fun k : Fin 5 ↦ j.val < 4 ∧ k.val < 4),
+          (cfhPairKernel 5 ((![1, 1, 1, 1, a₅] k : ℂ) * ψ₁ k * queensDiagShift 5 k j)
+              ((![1, 1, 1, 1, a₅] j : ℂ) * ψ₁ j) +
+            cfhPairKernel 5 ((![1, 1, 1, 1, a₅] k : ℂ) * ψ₁ k)
+              ((![1, 1, 1, 1, a₅] j : ℂ) * ψ₁ j * queensDiagShift 5 k j))) =
+          ∑ k ∈ (Finset.univ.erase j).filter (fun k : Fin 5 ↦ j.val < 4 ∧ k.val < 4),
+            (cfhPairKernel 5 (ψ₁ k * queensDiagShift 5 k j) (ψ₁ j) +
+              cfhPairKernel 5 (ψ₁ k) (ψ₁ j * queensDiagShift 5 k j)) := by
+      refine Finset.sum_congr rfl fun k hk ↦ ?_
+      obtain ⟨_, hj4, hk4⟩ := Finset.mem_filter.mp hk
+      rw [ha1 k hk4, ha1 j hj4, one_mul, one_mul]
+    rw [heq]
+    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      fun k _ _ ↦ add_nonneg (cfhPairKernel_nonneg 5 _ _) (cfhPairKernel_nonneg 5 _ _)
+  have hnn : 0 ≤ fig3LowConst ![1, 1, 1, 1, a₅] := by
+    unfold fig3LowConst
+    exact add_nonneg
+      (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ cfhPairKernel_nonneg 5 _ _)
+      (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+        add_nonneg (cfhPairKernel_nonneg 5 _ _) (cfhPairKernel_nonneg 5 _ _))
+  have hle : fig3LowConst ![1, 1, 1, 1, a₅] ≤ cfhModularQueensHamiltonian 5 ψ₁ :=
+    add_le_add hle1 hle2
+  linarith
+
+private lemma cfhPairKernel_mul_right_ofReal (N : ℕ) (b : ℝ) (z w : ℂ) :
+    cfhPairKernel N z ((b : ℂ) * w) = cfhPairKernel N ((b : ℂ) * z) w := by
+  simp only [cfhPairKernel_eq_norm_geom_sum_sq, star_mul', Complex.star_def, Complex.conj_ofReal]
+  congr 2
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  ring
+
+private lemma fig3QueensSliceFull_uniform_eq (a : Fin 5 → ℝ) {a₀ : ℝ}
+    (h0 : a 0 = a₀) (h1 : a 1 = a₀) (h2 : a 2 = a₀) (h3 : a 3 = a₀) (θ₅ : ℝ) :
+    fig3QueensSliceFull a θ₅ =
+      fig3LowConst a +
+        (25 * (∑ m ∈ Finset.range 5, (a₀ * a 4) ^ (2 * m)) -
+          5 * cfhPairKernel 5 (complexOscillator (a₀ * a 4) θ₅)
+            (SimpleGraph.discretePhase (2 : Fin 5))) := by
+  rw [fig3QueensSliceFull_eq_const_add_row4]
+  congr 1
+  unfold fig3Row4Terms
+  rw [h0, h1, h2, h3]
+  set z : ℂ := complexOscillator (a 4) θ₅
+  have hsum :
+      (cfhPairKernel 5 z ((a₀ : ℂ) * SimpleGraph.discretePhase (0 : Fin 5)) +
+          2 * cfhPairKernel 5 z ((a₀ : ℂ) * SimpleGraph.discretePhase (4 : Fin 5)) +
+          2 * cfhPairKernel 5 z ((a₀ : ℂ) * SimpleGraph.discretePhase (1 : Fin 5))) +
+        (cfhPairKernel 5 z ((a₀ : ℂ) * SimpleGraph.discretePhase (3 : Fin 5)) +
+          2 * cfhPairKernel 5 z ((a₀ : ℂ) * SimpleGraph.discretePhase (1 : Fin 5)) +
+          2 * cfhPairKernel 5 z ((a₀ : ℂ) * SimpleGraph.discretePhase (0 : Fin 5))) +
+        (cfhPairKernel 5 z ((a₀ : ℂ) * SimpleGraph.discretePhase (1 : Fin 5)) +
+          2 * cfhPairKernel 5 z ((a₀ : ℂ) * SimpleGraph.discretePhase (3 : Fin 5)) +
+          2 * cfhPairKernel 5 z ((a₀ : ℂ) * SimpleGraph.discretePhase (4 : Fin 5))) +
+        (cfhPairKernel 5 z ((a₀ : ℂ) * SimpleGraph.discretePhase (4 : Fin 5)) +
+          2 * cfhPairKernel 5 z ((a₀ : ℂ) * SimpleGraph.discretePhase (0 : Fin 5)) +
+          2 * cfhPairKernel 5 z ((a₀ : ℂ) * SimpleGraph.discretePhase (3 : Fin 5))) =
+        5 * (cfhPairKernel 5 ((a₀ : ℂ) * z) (SimpleGraph.discretePhase (0 : Fin 5)) +
+          cfhPairKernel 5 ((a₀ : ℂ) * z) (SimpleGraph.discretePhase (1 : Fin 5)) +
+          cfhPairKernel 5 ((a₀ : ℂ) * z) (SimpleGraph.discretePhase (3 : Fin 5)) +
+          cfhPairKernel 5 ((a₀ : ℂ) * z) (SimpleGraph.discretePhase (4 : Fin 5))) := by
+    simp only [cfhPairKernel_mul_right_ofReal]
+    ring
+  have hparseval := sum_cfhPairKernel_fifth_roots ((a₀ : ℂ) * z)
+  rw [Fin.sum_univ_five] at hparseval
+  have hz_prod : (a₀ : ℂ) * z = complexOscillator (a₀ * a 4) θ₅ := by
+    dsimp only [z]
+    rw [complexOscillator_eq_mul_exp, complexOscillator_eq_mul_exp, Complex.ofReal_mul]
+    ring
+  have hnorm_z (m : ℕ) : ‖(a₀ : ℂ) * z‖ ^ (2 * m) = (a₀ * a 4) ^ (2 * m) := by
+    rw [hz_prod, norm_complexOscillator, pow_mul, sq_abs, ← pow_mul]
+  simp_rw [hnorm_z] at hparseval
+  rw [hsum, ← hz_prod]
+  linarith
+
+/-- **Closed-Form Identity for the Figure 3 Landscape Slice (`main.tex:148–154`)**:
 for all amplitudes `a₅ ∈ ℝ` and phases `θ₅ ∈ ℝ`,
 `fig3QueensSlice a₅ θ₅ = 25 ∑_{m < 5} a₅^{2m} - 5 Φ_5(complexOscillator a₅ θ₅, exp(i 4π/5))`. -/
 theorem fig3QueensSlice_closed_form (a₅ θ₅ : ℝ) :
     fig3QueensSlice a₅ θ₅ =
       25 * (∑ m ∈ Finset.range 5, a₅ ^ (2 * m)) -
         5 * cfhPairKernel 5 (complexOscillator a₅ θ₅) (SimpleGraph.discretePhase (2 : Fin 5)) := by
-  set z : ℂ := complexOscillator a₅ θ₅
-  set ψ : Fin 5 → ℂ := fun k ↦
-    if k.val < 4 then SimpleGraph.discretePhase (fig1FiveQueensCol k) else z
-  have hψ0 : ψ 0 = SimpleGraph.discretePhase (0 : Fin 5) := rfl
-  have hψ1 : ψ 1 = SimpleGraph.discretePhase (3 : Fin 5) := rfl
-  have hψ2 : ψ 2 = SimpleGraph.discretePhase (1 : Fin 5) := rfl
-  have hψ3 : ψ 3 = SimpleGraph.discretePhase (4 : Fin 5) := rfl
-  have hψ4 : ψ 4 = z := rfl
-  -- Pairs among rows `0..3` coincide with `fig1FiveQueensCol`, hence vanish identically!
-  have hcol_low {j k : Fin 5} (hjk : j < k) (hk4 : k.val < 4) :
-      cfhPairKernel 5 (ψ k) (ψ j) = 0 := by
-    have hj4 : j.val < 4 := lt_trans hjk hk4
-    have hpsi_k : ψ k = SimpleGraph.discretePhase (fig1FiveQueensCol k) := by simp [ψ, hk4]
-    have hpsi_j : ψ j = SimpleGraph.discretePhase (fig1FiveQueensCol j) := by simp [ψ, hj4]
-    rw [hpsi_k, hpsi_j,
-      SimpleGraph.complexFejerKernel_eq_zero_iff_of_norm_eq_one (by decide : 1 ≤ 5)
-        (SimpleGraph.norm_discretePhase _)]
-    refine ⟨by rw [SimpleGraph.discretePhase_pow (by decide),
-      SimpleGraph.discretePhase_pow (by decide)], fun h ↦ ?_⟩
-    exact (Combinatorics.isFinModularQueensPlacement_iff.mp fig1FiveQueens_cfh_zero.1 k j
-      (ne_of_gt hjk)).1 (SimpleGraph.discretePhase_injective h)
-  have hdiag_low {j k : Fin 5} (hkj : k ≠ j) (hj4 : j.val < 4) (hk4 : k.val < 4) :
-      cfhPairKernel 5 (ψ k * queensDiagShift 5 k j) (ψ j) +
-        cfhPairKernel 5 (ψ k) (ψ j * queensDiagShift 5 k j) = 0 := by
-    -- Extract from `fig1FiveQueens_cfh_zero.2`!
-    have hzero := fig1FiveQueens_cfh_zero.2
-    unfold cfhModularQueensHamiltonian at hzero
-    dsimp only at hzero
-    have hs1_nn :
-        0 ≤ ∑ j' : Fin 5, ∑ k' : Fin 5 with j' < k',
-          cfhPairKernel 5 (SimpleGraph.discretePhase (fig1FiveQueensCol k'))
-            (SimpleGraph.discretePhase (fig1FiveQueensCol j')) :=
-      Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ cfhPairKernel_nonneg 5 _ _
-    have hs2_nn :
-        0 ≤ ∑ j' : Fin 5, ∑ k' ∈ Finset.univ.erase j',
-          (cfhPairKernel 5
-              (SimpleGraph.discretePhase (fig1FiveQueensCol k') * queensDiagShift 5 k' j')
-              (SimpleGraph.discretePhase (fig1FiveQueensCol j')) +
-            cfhPairKernel 5 (SimpleGraph.discretePhase (fig1FiveQueensCol k'))
-              (SimpleGraph.discretePhase (fig1FiveQueensCol j') * queensDiagShift 5 k' j')) :=
-      Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
-        add_nonneg (cfhPairKernel_nonneg 5 _ _) (cfhPairKernel_nonneg 5 _ _)
-    have hs2 :
-        (∑ j' : Fin 5, ∑ k' ∈ Finset.univ.erase j',
-          (cfhPairKernel 5
-              (SimpleGraph.discretePhase (fig1FiveQueensCol k') * queensDiagShift 5 k' j')
-              (SimpleGraph.discretePhase (fig1FiveQueensCol j')) +
-            cfhPairKernel 5 (SimpleGraph.discretePhase (fig1FiveQueensCol k'))
-              (SimpleGraph.discretePhase (fig1FiveQueensCol j') * queensDiagShift 5 k' j'))) =
-          0 := by linarith
-    rw [Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
-      add_nonneg (cfhPairKernel_nonneg 5 _ _) (cfhPairKernel_nonneg 5 _ _))] at hs2
-    have hj_eq := hs2 j (Finset.mem_univ j)
-    rw [Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦
-      add_nonneg (cfhPairKernel_nonneg 5 _ _) (cfhPairKernel_nonneg 5 _ _))] at hj_eq
-    have hkj_eq := hj_eq k (Finset.mem_erase.mpr ⟨hkj, Finset.mem_univ k⟩)
-    simpa only [ψ, hj4, hk4, ite_true] using hkj_eq
-  -- Shift helper: `Φ_5(z * shift, w) = Φ_5(z, w * shift_inv)` via `U(1)` gauge invariance!
-  have hshift_swap (k j : Fin 5) (a b : ℂ) :
-      cfhPairKernel 5 (a * queensDiagShift 5 k j) b =
-        cfhPairKernel 5 a (b * queensDiagShift 5 j k) := by
-    have hα : ‖queensDiagShift 5 j k‖ = 1 := norm_queensDiagShift 5 j k
-    have hinv : queensDiagShift 5 j k * queensDiagShift 5 k j = 1 := by
-      unfold queensDiagShift
-      rw [← Complex.exp_add]
-      have h0 :
-          2 * Real.pi * Complex.I * (((j.val : ℤ) - (k.val : ℤ) : ℤ) : ℂ) / ((5 : ℕ) : ℂ) +
-            2 * Real.pi * Complex.I * (((k.val : ℤ) - (j.val : ℤ) : ℤ) : ℂ) / ((5 : ℕ) : ℂ) =
-              0 := by
-        push_cast
-        ring
-      rw [h0, Complex.exp_zero]
-    rw [← cfhPairKernel_mul_left_of_norm_eq_one 5 hα (a * queensDiagShift 5 k j) b]
-    have h1 : queensDiagShift 5 j k * (a * queensDiagShift 5 k j) = a := by
-      calc
-        queensDiagShift 5 j k * (a * queensDiagShift 5 k j) =
-            a * (queensDiagShift 5 j k * queensDiagShift 5 k j) := by ring
-        _ = a := by rw [hinv, mul_one]
-    have h2 : queensDiagShift 5 j k * b = b * queensDiagShift 5 j k := mul_comm _ _
-    rw [h1, h2]
-  have hphase_shift (r a b c : Fin 5)
-      (hmod : ((r.val : ℤ) + ((a.val : ℤ) - (b.val : ℤ)) : ZMod 5) = (c.val : ZMod 5)) :
-      SimpleGraph.discretePhase r * queensDiagShift 5 a b = SimpleGraph.discretePhase c := by
-    rw [SimpleGraph.discretePhase_eq_exp, queensDiagShift, SimpleGraph.discretePhase_eq_exp,
-      ← Complex.exp_add]
-    have hcombine :
-        2 * Real.pi * Complex.I * (r.val : ℂ) / ((5 : ℕ) : ℂ) +
-            2 * Real.pi * Complex.I * (((a.val : ℤ) - (b.val : ℤ) : ℤ) : ℂ) / ((5 : ℕ) : ℂ) =
-          2 * Real.pi * Complex.I *
-            (((r.val : ℤ) + ((a.val : ℤ) - (b.val : ℤ)) : ℤ) : ℂ) / ((5 : ℕ) : ℂ) := by
-      push_cast
-      ring
-    have hc_cast : (c.val : ℂ) = ((c.val : ℤ) : ℂ) := by push_cast; rfl
-    rw [hcombine, hc_cast, exp_zmod_eq_iff]
-    simpa only [Int.cast_add, Int.cast_sub, Int.cast_natCast] using hmod
-  -- Evaluate the 8 shifted targets for `j = 0, 1, 2, 3` against `k = 4`:
-  have hd_40 : SimpleGraph.discretePhase (0 : Fin 5) * queensDiagShift 5 4 0 =
-      SimpleGraph.discretePhase (4 : Fin 5) :=
-    hphase_shift 0 4 0 4 (by decide)
-  have hd_41 : SimpleGraph.discretePhase (3 : Fin 5) * queensDiagShift 5 4 1 =
-      SimpleGraph.discretePhase (1 : Fin 5) :=
-    hphase_shift 3 4 1 1 (by decide)
-  have hd_42 : SimpleGraph.discretePhase (1 : Fin 5) * queensDiagShift 5 4 2 =
-      SimpleGraph.discretePhase (3 : Fin 5) :=
-    hphase_shift 1 4 2 3 (by decide)
-  have hd_43 : SimpleGraph.discretePhase (4 : Fin 5) * queensDiagShift 5 4 3 =
-      SimpleGraph.discretePhase (0 : Fin 5) :=
-    hphase_shift 4 4 3 0 (by decide)
-  have hd_04 : SimpleGraph.discretePhase (0 : Fin 5) * queensDiagShift 5 0 4 =
-      SimpleGraph.discretePhase (1 : Fin 5) :=
-    hphase_shift 0 0 4 1 (by decide)
-  have hd_14 : SimpleGraph.discretePhase (3 : Fin 5) * queensDiagShift 5 1 4 =
-      SimpleGraph.discretePhase (0 : Fin 5) :=
-    hphase_shift 3 1 4 0 (by decide)
-  have hd_24 : SimpleGraph.discretePhase (1 : Fin 5) * queensDiagShift 5 2 4 =
-      SimpleGraph.discretePhase (4 : Fin 5) :=
-    hphase_shift 1 2 4 4 (by decide)
-  have hd_34 : SimpleGraph.discretePhase (4 : Fin 5) * queensDiagShift 5 3 4 =
-      SimpleGraph.discretePhase (3 : Fin 5) :=
-    hphase_shift 4 3 4 3 (by decide)
-  have hker_symm (a b : ℂ) : cfhPairKernel 5 a b = cfhPairKernel 5 b a :=
-    SimpleGraph.complexFejerKernel_symm 5 a b
-  -- Expand the finite `Fin 5` sums and collect the 4 active roots `{0, 1, 3, 4}`!
-  have hs1_eval :
-      (∑ j : Fin 5, ∑ k : Fin 5 with j < k, cfhPairKernel 5 (ψ k) (ψ j)) =
-        cfhPairKernel 5 z (SimpleGraph.discretePhase (0 : Fin 5)) +
-          cfhPairKernel 5 z (SimpleGraph.discretePhase (1 : Fin 5)) +
-          cfhPairKernel 5 z (SimpleGraph.discretePhase (3 : Fin 5)) +
-          cfhPairKernel 5 z (SimpleGraph.discretePhase (4 : Fin 5)) := by
-    rw [Fin.sum_univ_five]
-    have hf0 : (Finset.univ.filter fun k : Fin 5 ↦ (0 : Fin 5) < k) = {1, 2, 3, 4} := by decide
-    have hf1 : (Finset.univ.filter fun k : Fin 5 ↦ (1 : Fin 5) < k) = {2, 3, 4} := by decide
-    have hf2 : (Finset.univ.filter fun k : Fin 5 ↦ (2 : Fin 5) < k) = {3, 4} := by decide
-    have hf3 : (Finset.univ.filter fun k : Fin 5 ↦ (3 : Fin 5) < k) = {4} := by decide
-    have hf4 : (Finset.univ.filter fun k : Fin 5 ↦ (4 : Fin 5) < k) = ∅ := by decide
-    rw [hf0, hf1, hf2, hf3, hf4]
-    simp only [Finset.sum_insert (by decide : (1 : Fin 5) ∉ ({2, 3, 4} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (2 : Fin 5) ∉ ({3, 4} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (3 : Fin 5) ∉ ({4} : Finset (Fin 5))),
-      Finset.sum_singleton, Finset.sum_empty,
-      hcol_low (by decide : (0 : Fin 5) < 1) (by decide),
-      hcol_low (by decide : (0 : Fin 5) < 2) (by decide),
-      hcol_low (by decide : (0 : Fin 5) < 3) (by decide),
-      hcol_low (by decide : (1 : Fin 5) < 2) (by decide),
-      hcol_low (by decide : (1 : Fin 5) < 3) (by decide),
-      hcol_low (by decide : (2 : Fin 5) < 3) (by decide)]
-    rw [hψ0, hψ1, hψ2, hψ3, hψ4]
-    ring
-  have hs2_eval :
-      (∑ j : Fin 5, ∑ k ∈ Finset.univ.erase j,
-        (cfhPairKernel 5 (ψ k * queensDiagShift 5 k j) (ψ j) +
-          cfhPairKernel 5 (ψ k) (ψ j * queensDiagShift 5 k j))) =
-        4 * (cfhPairKernel 5 z (SimpleGraph.discretePhase (0 : Fin 5)) +
-          cfhPairKernel 5 z (SimpleGraph.discretePhase (1 : Fin 5)) +
-          cfhPairKernel 5 z (SimpleGraph.discretePhase (3 : Fin 5)) +
-          cfhPairKernel 5 z (SimpleGraph.discretePhase (4 : Fin 5))) := by
-    rw [Fin.sum_univ_five]
-    have he0 : (Finset.univ.erase (0 : Fin 5)) = {1, 2, 3, 4} := by decide
-    have he1 : (Finset.univ.erase (1 : Fin 5)) = {0, 2, 3, 4} := by decide
-    have he2 : (Finset.univ.erase (2 : Fin 5)) = {0, 1, 3, 4} := by decide
-    have he3 : (Finset.univ.erase (3 : Fin 5)) = {0, 1, 2, 4} := by decide
-    have he4 : (Finset.univ.erase (4 : Fin 5)) = {0, 1, 2, 3} := by decide
-    rw [he0, he1, he2, he3, he4]
-    simp only [Finset.sum_insert (by decide : (1 : Fin 5) ∉ ({2, 3, 4} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (0 : Fin 5) ∉ ({2, 3, 4} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (0 : Fin 5) ∉ ({1, 3, 4} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (0 : Fin 5) ∉ ({1, 2, 4} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (0 : Fin 5) ∉ ({1, 2, 3} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (2 : Fin 5) ∉ ({3, 4} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (1 : Fin 5) ∉ ({3, 4} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (1 : Fin 5) ∉ ({2, 4} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (1 : Fin 5) ∉ ({2, 3} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (3 : Fin 5) ∉ ({4} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (2 : Fin 5) ∉ ({4} : Finset (Fin 5))),
-      Finset.sum_insert (by decide : (2 : Fin 5) ∉ ({3} : Finset (Fin 5))),
-      Finset.sum_singleton,
-      hdiag_low (by decide : (1 : Fin 5) ≠ 0) (by decide) (by decide),
-      hdiag_low (by decide : (2 : Fin 5) ≠ 0) (by decide) (by decide),
-      hdiag_low (by decide : (3 : Fin 5) ≠ 0) (by decide) (by decide),
-      hdiag_low (by decide : (0 : Fin 5) ≠ 1) (by decide) (by decide),
-      hdiag_low (by decide : (2 : Fin 5) ≠ 1) (by decide) (by decide),
-      hdiag_low (by decide : (3 : Fin 5) ≠ 1) (by decide) (by decide),
-      hdiag_low (by decide : (0 : Fin 5) ≠ 2) (by decide) (by decide),
-      hdiag_low (by decide : (1 : Fin 5) ≠ 2) (by decide) (by decide),
-      hdiag_low (by decide : (3 : Fin 5) ≠ 2) (by decide) (by decide),
-      hdiag_low (by decide : (0 : Fin 5) ≠ 3) (by decide) (by decide),
-      hdiag_low (by decide : (1 : Fin 5) ≠ 3) (by decide) (by decide),
-      hdiag_low (by decide : (2 : Fin 5) ≠ 3) (by decide) (by decide)]
-    rw [hψ0, hψ1, hψ2, hψ3, hψ4]
-    rw [hshift_swap 4 0 z (SimpleGraph.discretePhase (0 : Fin 5)),
-      hshift_swap 4 1 z (SimpleGraph.discretePhase (3 : Fin 5)),
-      hshift_swap 4 2 z (SimpleGraph.discretePhase (1 : Fin 5)),
-      hshift_swap 4 3 z (SimpleGraph.discretePhase (4 : Fin 5)),
-      ← hshift_swap 4 0 (SimpleGraph.discretePhase (0 : Fin 5)) z,
-      ← hshift_swap 4 1 (SimpleGraph.discretePhase (3 : Fin 5)) z,
-      ← hshift_swap 4 2 (SimpleGraph.discretePhase (1 : Fin 5)) z,
-      ← hshift_swap 4 3 (SimpleGraph.discretePhase (4 : Fin 5)) z,
-      hd_40, hd_41, hd_42, hd_43, hd_04, hd_14, hd_24, hd_34,
-      hker_symm (SimpleGraph.discretePhase (0 : Fin 5)) z,
-      hker_symm (SimpleGraph.discretePhase (1 : Fin 5)) z,
-      hker_symm (SimpleGraph.discretePhase (3 : Fin 5)) z,
-      hker_symm (SimpleGraph.discretePhase (4 : Fin 5)) z]
-    ring
-  have hparseval := sum_cfhPairKernel_fifth_roots z
-  rw [Fin.sum_univ_five] at hparseval
-  have hnorm_z (m : ℕ) : ‖z‖ ^ (2 * m) = a₅ ^ (2 * m) := by
-    rw [norm_complexOscillator, pow_mul, sq_abs, ← pow_mul]
-  simp_rw [hnorm_z] at hparseval
-  change cfhModularQueensHamiltonian 5 ψ = _
-  unfold cfhModularQueensHamiltonian
-  rw [hs1_eval, hs2_eval]
-  linarith
-
-private lemma cfhPairKernel_oscillator_target_two (a₅ θ₅ : ℝ) :
-    cfhPairKernel 5 (complexOscillator a₅ θ₅) (SimpleGraph.discretePhase (2 : Fin 5)) =
-      (∑ m ∈ Finset.range 5, a₅ ^ m * Real.cos ((m : ℝ) * (θ₅ - 4 * Real.pi / 5))) ^ 2 +
-        (∑ m ∈ Finset.range 5, a₅ ^ m * Real.sin ((m : ℝ) * (θ₅ - 4 * Real.pi / 5))) ^ 2 := by
-  rw [cfhPairKernel_eq_norm_geom_sum_sq,
-    complexOscillator_eq_mul_exp, SimpleGraph.discretePhase_eq_exp]
-  have hbase :
-      (a₅ : ℂ) * Complex.exp (Complex.I * (θ₅ : ℂ)) *
-          star (Complex.exp (2 * Real.pi * Complex.I * ((2 : Fin 5).val : ℂ) / ((5 : ℕ) : ℂ))) =
-        (a₅ : ℂ) * Complex.exp (((θ₅ - 4 * Real.pi / 5 : ℝ) : ℂ) * Complex.I) := by
-    have hexp2 :
-        2 * Real.pi * Complex.I * ((2 : Fin 5).val : ℂ) / ((5 : ℕ) : ℂ) =
-          ((4 * Real.pi / 5 : ℝ) : ℂ) * Complex.I := by
-      simp only [Fin.val_two]
-      push_cast
-      ring
-    have hconj :
-        star (Complex.exp (((4 * Real.pi / 5 : ℝ) : ℂ) * Complex.I)) =
-          Complex.exp (-(((4 * Real.pi / 5 : ℝ) : ℂ) * Complex.I)) := by
-      rw [← starRingEnd_apply, ← Complex.exp_conj, map_mul, Complex.conj_ofReal, Complex.conj_I,
-        mul_neg]
-    rw [hexp2, hconj, mul_assoc, ← Complex.exp_add]
-    congr 2
-    push_cast
-    ring
-  rw [hbase, Complex.sq_norm, Complex.normSq_apply]
-  have hpow (m : ℕ) :
-      ((a₅ : ℂ) * Complex.exp (((θ₅ - 4 * Real.pi / 5 : ℝ) : ℂ) * Complex.I)) ^ m =
-        ((a₅ ^ m : ℝ) : ℂ) *
-          Complex.exp ((((m : ℝ) * (θ₅ - 4 * Real.pi / 5) : ℝ) : ℂ) * Complex.I) := by
-    rw [mul_pow, ← Complex.exp_nat_mul]
-    push_cast
-    congr 2
-    ring
-  simp_rw [hpow]
-  simp only [Complex.re_sum, Complex.im_sum, Complex.mul_re, Complex.mul_im,
-    Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, add_zero,
-    Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im]
-  ring
+  rw [fig3QueensSlice_eq_full,
+    fig3QueensSliceFull_uniform_eq ![1, 1, 1, 1, a₅] rfl rfl rfl rfl θ₅,
+    fig3LowConst_ones a₅, zero_add]
+  simp [one_mul]
 
 /-- **Spurious Positive-Energy Local Minimum at Unit Amplitude (`Figure 3` inset,
 `main.tex:148–149`)**: at unit amplitude `a₅ = 1`, `fig3QueensSlice 1` vanishes at the global
@@ -1029,54 +946,27 @@ theorem fig3QueensSlice_unit_spurious_localMin :
           2 * Real.cos (θ₅ - 4 * Real.pi / 5) - 1) ^ 2 := by
     rw [fig3QueensSlice_closed_form 1 θ₅]
     have h1 : (∑ m ∈ Finset.range 5, (1 : ℝ) ^ (2 * m)) = 5 := by norm_num
-    -- Use `Φ_5(e^{i θ₅}, e^{i 4π/5}) = Φ_5(e^{2 i δ} * ..., ...)` via symmetric phases `-2..2`!
     set δ : ℝ := θ₅ - 4 * Real.pi / 5
     have hsym :
         cfhPairKernel 5 (complexOscillator 1 θ₅) (SimpleGraph.discretePhase (2 : Fin 5)) =
           (4 * Real.cos δ ^ 2 + 2 * Real.cos δ - 1) ^ 2 := by
-      rw [cfhPairKernel_oscillator_target_two]
-      simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, one_pow, one_mul,
-        Nat.cast_zero, zero_mul, Real.cos_zero, Real.sin_zero, zero_add, Nat.cast_one]
-      have hc2 : Real.cos (((2 : ℕ) : ℝ) * δ) = 2 * Real.cos δ ^ 2 - 1 := by
-        simpa using Real.cos_two_mul δ
-      have hs2 : Real.sin (((2 : ℕ) : ℝ) * δ) = 2 * Real.sin δ * Real.cos δ := by
-        simpa using Real.sin_two_mul δ
-      have hc3 : Real.cos (((3 : ℕ) : ℝ) * δ) = 4 * Real.cos δ ^ 3 - 3 * Real.cos δ := by
-        simpa using Real.cos_three_mul δ
-      have hs3 : Real.sin (((3 : ℕ) : ℝ) * δ) = 3 * Real.sin δ - 4 * Real.sin δ ^ 3 := by
-        simpa using Real.sin_three_mul δ
-      have hc4 : Real.cos (((4 : ℕ) : ℝ) * δ) =
-          2 * (2 * Real.cos δ ^ 2 - 1) ^ 2 - 1 := by
-        have h4 : (((4 : ℕ) : ℝ) * δ) = 2 * (2 * δ) := by push_cast; ring
-        rw [h4, Real.cos_two_mul, Real.cos_two_mul]
-      have hs4 : Real.sin (((4 : ℕ) : ℝ) * δ) =
-          4 * Real.sin δ * Real.cos δ * (2 * Real.cos δ ^ 2 - 1) := by
-        have h4 : (((4 : ℕ) : ℝ) * δ) = 2 * (2 * δ) := by push_cast; ring
-        rw [h4, Real.sin_two_mul, Real.sin_two_mul, Real.cos_two_mul]
+      have h := cfhPairKernel_oscillator_scaled_cos 1 1 θ₅ (2 : Fin 5)
+      have h4 : 2 * Real.pi * ((2 : Fin 5).val : ℝ) / 5 = 4 * Real.pi / 5 := by
+        change 2 * Real.pi * ((2 : ℕ) : ℝ) / 5 = 4 * Real.pi / 5
         ring
-      rw [hc2, hs2, hc3, hs3, hc4, hs4]
-      have hsc : Real.sin δ ^ 2 = 1 - Real.cos δ ^ 2 := by
-        linarith [Real.sin_sq_add_cos_sq δ]
-      -- Replace even powers of `Real.sin δ` in the expanded polynomial!
-      calc
-        (1 + Real.cos δ + (2 * Real.cos δ ^ 2 - 1) +
-            (4 * Real.cos δ ^ 3 - 3 * Real.cos δ) +
-            (2 * (2 * Real.cos δ ^ 2 - 1) ^ 2 - 1)) ^ 2 +
-          (Real.sin δ + 2 * Real.sin δ * Real.cos δ +
-            (3 * Real.sin δ - 4 * Real.sin δ ^ 3) +
-            4 * Real.sin δ * Real.cos δ * (2 * Real.cos δ ^ 2 - 1)) ^ 2
-          = (1 + Real.cos δ + (2 * Real.cos δ ^ 2 - 1) +
-              (4 * Real.cos δ ^ 3 - 3 * Real.cos δ) +
-              (2 * (2 * Real.cos δ ^ 2 - 1) ^ 2 - 1)) ^ 2 +
-            Real.sin δ ^ 2 *
-              (1 + 2 * Real.cos δ + (3 - 4 * Real.sin δ ^ 2) +
-                4 * Real.cos δ * (2 * Real.cos δ ^ 2 - 1)) ^ 2 := by ring
-        _ = (4 * Real.cos δ ^ 2 + 2 * Real.cos δ - 1) ^ 2 *
-              (Real.cos (2 * δ) ^ 2 + Real.sin (2 * δ) ^ 2) := by
-          rw [Real.cos_two_mul, Real.sin_two_mul, mul_pow, mul_pow, hsc]
-          ring
-        _ = (4 * Real.cos δ ^ 2 + 2 * Real.cos δ - 1) ^ 2 := by
-          rw [Real.cos_sq_add_sin_sq, mul_one]
+      rw [Complex.ofReal_one, one_mul, h4] at h
+      rw [h]
+      have hsum5 : (∑ m ∈ Finset.range 5, (1 * 1 : ℝ) ^ (2 * m)) = 5 := by norm_num
+      have hc2 : Real.cos (2 * δ) = 2 * Real.cos δ ^ 2 - 1 := Real.cos_two_mul δ
+      have hc3 : Real.cos (3 * δ) = 4 * Real.cos δ ^ 3 - 3 * Real.cos δ := Real.cos_three_mul δ
+      have hc4 : Real.cos (4 * δ) = 2 * (2 * Real.cos δ ^ 2 - 1) ^ 2 - 1 := by
+        have h4d : (4 * δ : ℝ) = 2 * (2 * δ) := by ring
+        rw [h4d, Real.cos_two_mul, Real.cos_two_mul]
+      change _ = (4 * Real.cos δ ^ 2 + 2 * Real.cos δ - 1) ^ 2
+      rw [hsum5]
+      dsimp only [δ] at hc2 hc3 hc4 ⊢
+      rw [hc2, hc3, hc4]
+      ring
     rw [h1, hsym]
     norm_num
   refine ⟨?_, ?_, ?_⟩
@@ -1117,79 +1007,9 @@ strictly toward the global minimum `θ₅ = 4π/5`. -/
 theorem fig3QueensSlice_annealed_deriv_pos {a₅ θ₅ : ℝ} (ha_pos : 0 < a₅) (ha_le : a₅ ≤ 1 / 10)
     (hθ_gt : 4 * Real.pi / 5 < θ₅) (hθ_lt : θ₅ < 9 * Real.pi / 5) :
     ∃ d : ℝ, HasDerivAt (fig3QueensSlice a₅) d θ₅ ∧ 0 < d := by
-  -- Expand `Φ_5(a₅ e^{i δ}, 1)` in cosine harmonics `cos(k δ)` (`k = 1..4`)!
-  have hharm (θ : ℝ) :
-      fig3QueensSlice a₅ θ =
-        (25 * (∑ m ∈ Finset.range 5, a₅ ^ (2 * m)) - 5 * (∑ m ∈ Finset.range 5, a₅ ^ (2 * m))) -
-          10 *
-            (((1 + a₅ ^ 2 + a₅ ^ 4 + a₅ ^ 6) * a₅) * Real.cos (θ - 4 * Real.pi / 5) +
-              ((1 + a₅ ^ 2 + a₅ ^ 4) * a₅ ^ 2) * Real.cos (2 * (θ - 4 * Real.pi / 5)) +
-              ((1 + a₅ ^ 2) * a₅ ^ 3) * Real.cos (3 * (θ - 4 * Real.pi / 5)) +
-              a₅ ^ 4 * Real.cos (4 * (θ - 4 * Real.pi / 5))) := by
-    rw [fig3QueensSlice_closed_form a₅ θ, cfhPairKernel_oscillator_target_two]
-    set δ : ℝ := θ - 4 * Real.pi / 5
-    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, pow_zero, one_mul,
-      Nat.cast_zero, zero_mul, Real.cos_zero, Real.sin_zero, zero_add, Nat.cast_one, pow_one]
-    have hc2 : Real.cos (((2 : ℕ) : ℝ) * δ) = 2 * Real.cos δ ^ 2 - 1 := by
-      simpa using Real.cos_two_mul δ
-    have hs2 : Real.sin (((2 : ℕ) : ℝ) * δ) = 2 * Real.sin δ * Real.cos δ := by
-      simpa using Real.sin_two_mul δ
-    have hc3 : Real.cos (((3 : ℕ) : ℝ) * δ) = 4 * Real.cos δ ^ 3 - 3 * Real.cos δ := by
-      simpa using Real.cos_three_mul δ
-    have hs3 : Real.sin (((3 : ℕ) : ℝ) * δ) = 3 * Real.sin δ - 4 * Real.sin δ ^ 3 := by
-      simpa using Real.sin_three_mul δ
-    have hc4 : Real.cos (((4 : ℕ) : ℝ) * δ) = 2 * (2 * Real.cos δ ^ 2 - 1) ^ 2 - 1 := by
-      have h4 : (((4 : ℕ) : ℝ) * δ) = 2 * (2 * δ) := by push_cast; ring
-      rw [h4, Real.cos_two_mul, Real.cos_two_mul]
-    have hs4 : Real.sin (((4 : ℕ) : ℝ) * δ) =
-        4 * Real.sin δ * Real.cos δ * (2 * Real.cos δ ^ 2 - 1) := by
-      have h4 : (((4 : ℕ) : ℝ) * δ) = 2 * (2 * δ) := by push_cast; ring
-      rw [h4, Real.sin_two_mul, Real.sin_two_mul, Real.cos_two_mul]
-      ring
-    have hr2 : Real.cos (2 * δ) = 2 * Real.cos δ ^ 2 - 1 := Real.cos_two_mul δ
-    have hr3 : Real.cos (3 * δ) = 4 * Real.cos δ ^ 3 - 3 * Real.cos δ := Real.cos_three_mul δ
-    have hr4 : Real.cos (4 * δ) = 2 * (2 * Real.cos δ ^ 2 - 1) ^ 2 - 1 := by
-      have h4 : (4 * δ : ℝ) = 2 * (2 * δ) := by ring
-      rw [h4, Real.cos_two_mul, Real.cos_two_mul]
-    rw [hc2, hs2, hc3, hs3, hc4, hs4, hr2, hr3, hr4]
-    have hsc : Real.sin δ ^ 2 = 1 - Real.cos δ ^ 2 := by
-      linarith [Real.sin_sq_add_cos_sq δ]
-    have hsin_sq :
-        (a₅ * Real.sin δ + a₅ ^ 2 * (2 * Real.sin δ * Real.cos δ) +
-          a₅ ^ 3 * (3 * Real.sin δ - 4 * Real.sin δ ^ 3) +
-          a₅ ^ 4 * (4 * Real.sin δ * Real.cos δ * (2 * Real.cos δ ^ 2 - 1))) ^ 2 =
-        (1 - Real.cos δ ^ 2) *
-          (a₅ + 2 * a₅ ^ 2 * Real.cos δ + a₅ ^ 3 * (4 * Real.cos δ ^ 2 - 1) +
-            4 * a₅ ^ 4 * Real.cos δ * (2 * Real.cos δ ^ 2 - 1)) ^ 2 := by
-      calc
-        (a₅ * Real.sin δ + a₅ ^ 2 * (2 * Real.sin δ * Real.cos δ) +
-            a₅ ^ 3 * (3 * Real.sin δ - 4 * Real.sin δ ^ 3) +
-            a₅ ^ 4 * (4 * Real.sin δ * Real.cos δ * (2 * Real.cos δ ^ 2 - 1))) ^ 2
-          = Real.sin δ ^ 2 *
-              (a₅ + 2 * a₅ ^ 2 * Real.cos δ + a₅ ^ 3 * (3 - 4 * Real.sin δ ^ 2) +
-                4 * a₅ ^ 4 * Real.cos δ * (2 * Real.cos δ ^ 2 - 1)) ^ 2 := by ring
-        _ = (1 - Real.cos δ ^ 2) *
-              (a₅ + 2 * a₅ ^ 2 * Real.cos δ + a₅ ^ 3 * (4 * Real.cos δ ^ 2 - 1) +
-                4 * a₅ ^ 4 * Real.cos δ * (2 * Real.cos δ ^ 2 - 1)) ^ 2 := by
-          rw [hsc]
-          ring
-    rw [hsin_sq]
-    ring
   set δ : ℝ := θ₅ - 4 * Real.pi / 5
-  have hδ_pos : 0 < δ := by dsimp [δ]; linarith
-  have hδ_lt : δ < Real.pi := by dsimp [δ]; linarith
-  have hsin_pos : 0 < Real.sin δ := Real.sin_pos_of_pos_of_lt_pi hδ_pos hδ_lt
-  -- Differentiate `fig3QueensSlice a₅` via `hharm`!
-  have hd_cos (m : ℝ) :
-      HasDerivAt (fun θ : ℝ ↦ Real.cos (m * (θ - 4 * Real.pi / 5)))
-        (-m * Real.sin (m * δ)) θ₅ := by
-    have hlin : HasDerivAt (fun θ : ℝ ↦ m * (θ - 4 * Real.pi / 5)) (m * 1) θ₅ :=
-      ((hasDerivAt_id θ₅).sub_const (4 * Real.pi / 5)).const_mul m
-    have hcomp := (Real.hasDerivAt_cos (m * (θ₅ - 4 * Real.pi / 5))).comp θ₅ hlin
-    have heq : -Real.sin (m * (θ₅ - 4 * Real.pi / 5)) * (m * 1) = -m * Real.sin (m * δ) := by
-      dsimp only [δ]
-      ring
-    simpa only [Function.comp_def, heq] using hcomp
+  have hsin_pos : 0 < Real.sin δ :=
+    Real.sin_pos_of_pos_of_lt_pi (by dsimp [δ]; linarith) (by dsimp [δ]; linarith)
   let dVal : ℝ :=
     10 *
       (((1 + a₅ ^ 2 + a₅ ^ 4 + a₅ ^ 6) * a₅) * Real.sin δ +
@@ -1198,35 +1018,26 @@ theorem fig3QueensSlice_annealed_deriv_pos {a₅ θ₅ : ℝ} (ha_pos : 0 < a₅
         4 * a₅ ^ 4 * Real.sin (4 * δ))
   have hderiv : HasDerivAt (fig3QueensSlice a₅) dVal θ₅ := by
     have hfun : fig3QueensSlice a₅ = fun θ ↦
-        (25 * (∑ m ∈ Finset.range 5, a₅ ^ (2 * m)) - 5 * (∑ m ∈ Finset.range 5, a₅ ^ (2 * m))) -
-          10 *
-            (((1 + a₅ ^ 2 + a₅ ^ 4 + a₅ ^ 6) * a₅) * Real.cos (1 * (θ - 4 * Real.pi / 5)) +
-              ((1 + a₅ ^ 2 + a₅ ^ 4) * a₅ ^ 2) * Real.cos (2 * (θ - 4 * Real.pi / 5)) +
-              ((1 + a₅ ^ 2) * a₅ ^ 3) * Real.cos (3 * (θ - 4 * Real.pi / 5)) +
-              a₅ ^ 4 * Real.cos (4 * (θ - 4 * Real.pi / 5))) := by
+        25 * (∑ m ∈ Finset.range 5, a₅ ^ (2 * m)) -
+          5 * cfhPairKernel 5 (complexOscillator a₅ θ)
+            ((1 : ℂ) * SimpleGraph.discretePhase (2 : Fin 5)) := by
       ext θ
-      simpa only [one_mul] using hharm θ
+      rw [one_mul, fig3QueensSlice_closed_form]
     rw [hfun]
-    have hcomb :=
-      (((((hd_cos 1).const_mul ((1 + a₅ ^ 2 + a₅ ^ 4 + a₅ ^ 6) * a₅)).add
-        ((hd_cos 2).const_mul ((1 + a₅ ^ 2 + a₅ ^ 4) * a₅ ^ 2))).add
-        ((hd_cos 3).const_mul ((1 + a₅ ^ 2) * a₅ ^ 3))).add
-        ((hd_cos 4).const_mul (a₅ ^ 4))).const_mul 10
-    convert (hasDerivAt_const θ₅
-      (25 * (∑ m ∈ Finset.range 5, a₅ ^ (2 * m)) -
-        5 * (∑ m ∈ Finset.range 5, a₅ ^ (2 * m)))).sub hcomb using 1
-    simp only [dVal, one_mul]
+    have hd := (hasDerivAt_cfhPairKernel_oscillator_scaled_cos a₅ 1 θ₅ (2 : Fin 5)).const_mul 5
+    have h4 : 2 * Real.pi * ((2 : Fin 5).val : ℝ) / 5 = 4 * Real.pi / 5 := by
+      change 2 * Real.pi * ((2 : ℕ) : ℝ) / 5 = 4 * Real.pi / 5; ring
+    convert (hasDerivAt_const θ₅ (25 * ∑ m ∈ Finset.range 5, a₅ ^ (2 * m))).sub hd using 1
+    rw [mul_one, h4]
+    dsimp only [dVal, δ]
     ring
   refine ⟨dVal, hderiv, ?_⟩
-  -- Bound higher harmonics using `|sin(k δ)| ≤ k sin δ` for `sin δ > 0`:
   have hs2 : -2 * Real.sin δ ≤ Real.sin (2 * δ) := by
     rw [Real.sin_two_mul]
-    have hc : -1 ≤ Real.cos δ := Real.neg_one_le_cos δ
-    nlinarith
+    nlinarith [Real.neg_one_le_cos δ]
   have hs3 : -3 * Real.sin δ ≤ Real.sin (3 * δ) := by
     rw [Real.sin_three_mul]
-    have hs_le : Real.sin δ ^ 2 ≤ 1 := Real.sin_sq_le_one δ
-    nlinarith
+    nlinarith [Real.sin_sq_le_one δ]
   have hs4 : -4 * Real.sin δ ≤ Real.sin (4 * δ) := by
     have h4 : (4 * δ : ℝ) = 2 * (2 * δ) := by ring
     rw [h4, Real.sin_two_mul, Real.sin_two_mul]
@@ -1238,48 +1049,169 @@ theorem fig3QueensSlice_annealed_deriv_pos {a₅ θ₅ : ℝ} (ha_pos : 0 < a₅
         nlinarith [abs_nonneg (Real.cos δ), abs_nonneg (Real.cos (2 * δ))]
       exact (abs_le.mp habs).1
     nlinarith
-  -- Since `0 < a₅ ≤ 1/10`, `a₅² ≤ a₅ / 10`, `a₅³ ≤ a₅ / 100`, `a₅⁴ ≤ a₅ / 1000`, `a₅⁶ ≤ a₅ /
-  -- 100000`!
   have ha2_nonneg : 0 ≤ (1 + a₅ ^ 2 + a₅ ^ 4) * a₅ ^ 2 := by positivity
   have ha3_nonneg : 0 ≤ (1 + a₅ ^ 2) * a₅ ^ 3 := by positivity
   have ha4_nonneg : 0 ≤ a₅ ^ 4 := by positivity
   have h1_ge : a₅ ≤ (1 + a₅ ^ 2 + a₅ ^ 4 + a₅ ^ 6) * a₅ := by
     have hpos_pows : 0 ≤ a₅ ^ 2 + a₅ ^ 4 + a₅ ^ 6 := by positivity
     nlinarith [hpos_pows]
+  have hp2 : a₅ ^ 2 ≤ (1 / 100 : ℝ) := by nlinarith
+  have hp3 : a₅ ^ 3 ≤ (1 / 100 : ℝ) * a₅ := by nlinarith [hp2]
+  have hp4 : a₅ ^ 4 ≤ (1 / 10000 : ℝ) := by nlinarith [hp2]
   have ha2_le : (1 + a₅ ^ 2 + a₅ ^ 4) * a₅ ^ 2 ≤ (102 / 1000 : ℝ) * a₅ := by
-    have hp2 : a₅ ^ 2 ≤ (1 / 100 : ℝ) := by nlinarith
-    have hp4 : a₅ ^ 4 ≤ (1 / 10000 : ℝ) := by nlinarith [hp2]
     have hp1 : a₅ ^ 2 ≤ (1 / 10 : ℝ) * a₅ := by nlinarith
-    nlinarith [hp2, hp4, hp1]
-  have ha3_le : (1 + a₅ ^ 2) * a₅ ^ 3 ≤ (11 / 1000 : ℝ) * a₅ := by
-    have hp2 : a₅ ^ 2 ≤ (1 / 100 : ℝ) := by nlinarith
-    have hp3 : a₅ ^ 3 ≤ (1 / 100 : ℝ) * a₅ := by nlinarith [hp2]
-    nlinarith [hp2, hp3]
+    nlinarith
+  have ha3_le : (1 + a₅ ^ 2) * a₅ ^ 3 ≤ (11 / 1000 : ℝ) * a₅ := by nlinarith
   have ha4_le : a₅ ^ 4 ≤ (1 / 1000 : ℝ) * a₅ := by
-    have hp2 : a₅ ^ 2 ≤ (1 / 100 : ℝ) := by nlinarith
-    have hp3 : a₅ ^ 3 ≤ (1 / 1000 : ℝ) := by nlinarith [hp2]
-    nlinarith [hp3]
+    have hp3' : a₅ ^ 3 ≤ (1 / 1000 : ℝ) := by nlinarith [hp2]
+    nlinarith
   dsimp only [dVal]
-  have h2_term :
-      -4 * ((102 / 1000 : ℝ) * a₅) * Real.sin δ ≤
-        2 * ((1 + a₅ ^ 2 + a₅ ^ 4) * a₅ ^ 2) * Real.sin (2 * δ) := by
-    nlinarith
-  have h3_term :
-      -9 * ((11 / 1000 : ℝ) * a₅) * Real.sin δ ≤
-        3 * ((1 + a₅ ^ 2) * a₅ ^ 3) * Real.sin (3 * δ) := by
-    nlinarith
-  have h4_term :
-      -16 * ((1 / 1000 : ℝ) * a₅) * Real.sin δ ≤
-        4 * a₅ ^ 4 * Real.sin (4 * δ) := by
+  have h2_term : -4 * ((102 / 1000 : ℝ) * a₅) * Real.sin δ ≤
+      2 * ((1 + a₅ ^ 2 + a₅ ^ 4) * a₅ ^ 2) * Real.sin (2 * δ) := by nlinarith
+  have h3_term : -9 * ((11 / 1000 : ℝ) * a₅) * Real.sin δ ≤
+      3 * ((1 + a₅ ^ 2) * a₅ ^ 3) * Real.sin (3 * δ) := by nlinarith
+  have h4_term : -16 * ((1 / 1000 : ℝ) * a₅) * Real.sin δ ≤ 4 * a₅ ^ 4 * Real.sin (4 * δ) := by
     nlinarith
   have hlead : a₅ * Real.sin δ ≤ ((1 + a₅ ^ 2 + a₅ ^ 4 + a₅ ^ 6) * a₅) * Real.sin δ :=
     mul_le_mul_of_nonneg_right h1_ge hsin_pos.le
   have hpos_prod : 0 < a₅ * Real.sin δ := mul_pos ha_pos hsin_pos
   linarith
 
+/-- **Uniform-Row Five-Amplitude Annealing Escape (`Figure 3`, `main.tex:148–155`)**:
+for any simultaneous five-amplitude vector `a : Fin 5 → ℝ` with equal positive row-`1..4`
+amplitudes `a 0 = a 1 = a 2 = a 3 = a₀ > 0`, `a 4 > 0`, and effective annealed product
+`a₀ * a 4 ≤ 1 / 10`, `fig3QueensSliceFull a` has a strictly positive phase derivative across all of
+`(4π/5, 9π/5)`. -/
+theorem fig3QueensSliceFull_uniform_annealed_deriv_pos {a : Fin 5 → ℝ} {a₀ θ₅ : ℝ}
+    (h0 : a 0 = a₀) (h1 : a 1 = a₀) (h2 : a 2 = a₀) (h3 : a 3 = a₀)
+    (ha₀_pos : 0 < a₀) (ha₄_pos : 0 < a 4) (hprod : a₀ * a 4 ≤ 1 / 10)
+    (hθ_gt : 4 * Real.pi / 5 < θ₅) (hθ_lt : θ₅ < 9 * Real.pi / 5) :
+    ∃ d : ℝ, HasDerivAt (fig3QueensSliceFull a) d θ₅ ∧ 0 < d := by
+  obtain ⟨d, hd, hpos⟩ :=
+    fig3QueensSlice_annealed_deriv_pos (mul_pos ha₀_pos ha₄_pos) hprod hθ_gt hθ_lt
+  refine ⟨d, ?_, hpos⟩
+  have hfun : fig3QueensSliceFull a = fun θ ↦ fig3LowConst a + fig3QueensSlice (a₀ * a 4) θ := by
+    ext θ
+    rw [fig3QueensSliceFull_uniform_eq a h0 h1 h2 h3 θ, fig3QueensSlice_closed_form (a₀ * a 4) θ]
+  rw [hfun]
+  exact ((hasDerivAt_const θ₅ (fig3LowConst a)).add hd).congr_deriv (zero_add d)
+
+private lemma fig3QueensSliceFull_hasDerivAt_poly (a : Fin 5 → ℝ) (θ : ℝ) :
+    HasDerivAt (fig3QueensSliceFull a)
+      (Real.sin θ * fig3A a (Real.cos θ) + fig3B a (Real.cos θ)) θ := by
+  have hfun : fig3QueensSliceFull a = fun t ↦ fig3LowConst a + fig3Row4Terms a t := by
+    ext t; exact fig3QueensSliceFull_eq_const_add_row4 a t
+  rw [hfun]
+  exact ((hasDerivAt_const θ (fig3LowConst a)).add
+    (hasDerivAt_fig3_row4_poly a θ)).congr_deriv (zero_add _)
+
+private lemma fig3_profile_deriv_pos {a : Fin 5 → ℝ} (n0 n1 n2 n3 : ℤ) {θ₅ : ℝ}
+    (ha_nn : ∀ i, 0 ≤ a i) (ha_le : ∀ i, a i ≤ 1) (ha4 : a 4 ≤ 3 / 5)
+    (hn0 : a 4 * a 0 = (n0 : ℝ) / 200) (hn1 : a 4 * a 1 = (n1 : ℝ) / 200)
+    (hn2 : a 4 * a 2 = (n2 : ℝ) / 200) (hn3 : a 4 * a 3 = (n3 : ℝ) / 200)
+    (hchk : fig3CheckZ n0 n1 n2 n3 = true)
+    (hθ_lo : 6 * Real.pi / 5 ≤ θ₅) (hθ_hi : θ₅ ≤ 3 * Real.pi / 2) :
+    ∃ d : ℝ, HasDerivAt (fig3QueensSliceFull a) d θ₅ ∧ 0 < d := by
+  refine ⟨Real.sin θ₅ * fig3A a (Real.cos θ₅) + fig3B a (Real.cos θ₅),
+    fig3QueensSliceFull_hasDerivAt_poly a θ₅, ?_⟩
+  obtain ⟨_, hcos4_eq, hX_lo, hX_hi, hY_lo, hY_hi, hY2_lo, hY2_hi⟩ := cos_two_pi_div_five_bounds
+  set X := Real.cos (2 * Real.pi / 5)
+  set Y := Real.sin (2 * Real.pi / 5)
+  set Y2 := Real.sin (4 * Real.pi / 5)
+  have hcos_le0 : Real.cos θ₅ ≤ 0 := by
+    have hle : Real.cos (2 * Real.pi - θ₅) ≤ Real.cos (Real.pi / 2) :=
+      Real.cos_le_cos_of_nonneg_of_le_pi (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
+        (by linarith)
+    rw [Real.cos_two_pi_sub, Real.cos_pi_div_two] at hle
+    exact hle
+  have hcos_ge : -X - 1 / 2 ≤ Real.cos θ₅ := by
+    have hle : Real.cos (4 * Real.pi / 5) ≤ Real.cos (2 * Real.pi - θ₅) :=
+      Real.cos_le_cos_of_nonneg_of_le_pi (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])
+        (by linarith)
+    rw [Real.cos_two_pi_sub, hcos4_eq] at hle
+    exact hle
+  have hsin_le : Real.sin θ₅ ≤ -Y2 := by
+    set φ : ℝ := 3 * Real.pi / 2 - θ₅
+    have hle : Real.cos (3 * Real.pi / 10) ≤ Real.cos φ :=
+      Real.cos_le_cos_of_nonneg_of_le_pi (by positivity) (by linarith [Real.pi_pos])
+        (by dsimp [φ]; linarith)
+    have h1 : Real.cos φ = -Real.sin θ₅ := by
+      rw [show φ = Real.pi / 2 - (θ₅ - Real.pi) by dsimp [φ]; ring,
+        Real.cos_pi_div_two_sub, Real.sin_sub_pi]
+    have h2 : Real.cos (3 * Real.pi / 10) = Y2 := by
+      rw [show (3 * Real.pi / 10 : ℝ) = Real.pi / 2 - Real.pi / 5 by ring,
+        Real.cos_pi_div_two_sub, show Y2 = Real.sin (4 * Real.pi / 5) from rfl,
+        show (4 * Real.pi / 5 : ℝ) = Real.pi - Real.pi / 5 by ring, Real.sin_pi_sub]
+    linarith
+  set u : ℝ := -Real.cos θ₅
+  have hu_nn : 0 ≤ u := by dsimp [u]; linarith
+  have hu_le : u ≤ 81 / 100 := by dsimp [u]; linarith
+  have hcos_eq : Real.cos θ₅ = -u := by dsimp [u]; ring
+  rw [hcos_eq]
+  have hsin_lt : Real.sin θ₅ ≤ -(5876 / 10000 : ℝ) := by linarith
+  obtain ⟨hA0, hQ0⟩ := fig3_A0_Q0_bounds n0 n1 n2 n3 hn0 hn1 hn2 hn3 hchk hu_nn hu_le
+  obtain ⟨hAX, hBY, hBY2⟩ := fig3_err_bounds_of_le_three_fifths ha_nn ha_le ha4
+    (by linarith : -1 ≤ -u) (by linarith : -u ≤ 0)
+  have hA_split :
+      fig3A a (-u) = fig3AVal (3090 / 10000) a (-u) + (X - 3090 / 10000) * fig3AX a (-u) :=
+    fig3A_split a (-u)
+  have hB_split :
+      fig3B a (-u) = fig3BVal (9510 / 10000) (5876 / 10000) a (-u) +
+        (Y - 9510 / 10000) * fig3BY a (-u) + (Y2 - 5876 / 10000) * fig3BY2 a (-u) :=
+    fig3B_split a (-u)
+  have hdX0 : 0 ≤ X - 3090 / 10000 := by linarith only [hX_lo]
+  have hdX1 : X - 3090 / 10000 ≤ 1 / 10000 := by linarith only [hX_hi]
+  have hdY0 : 0 ≤ Y - 9510 / 10000 := by linarith only [hY_lo]
+  have hdY1 : Y - 9510 / 10000 ≤ 1 / 10000 := by linarith only [hY_hi]
+  have hdY20 : 0 ≤ Y2 - 5876 / 10000 := by linarith only [hY2_lo]
+  have hdY21 : Y2 - 5876 / 10000 ≤ 3 / 10000 := by linarith only [hY2_hi]
+  have hAX_mul : -25 / 1000 ≤ (X - 3090 / 10000) * fig3AX a (-u) ∧
+      (X - 3090 / 10000) * fig3AX a (-u) ≤ 25 / 1000 :=
+    ⟨by nlinarith only [hdX0, hdX1, hAX.1, hAX.2],
+     by nlinarith only [hdX0, hdX1, hAX.1, hAX.2]⟩
+  have hBY_mul : -10 / 1000 ≤ (Y - 9510 / 10000) * fig3BY a (-u) ∧
+      (Y - 9510 / 10000) * fig3BY a (-u) ≤ 10 / 1000 :=
+    ⟨by nlinarith only [hdY0, hdY1, hBY.1, hBY.2],
+     by nlinarith only [hdY0, hdY1, hBY.1, hBY.2]⟩
+  have hBY2_mul : -30 / 1000 ≤ (Y2 - 5876 / 10000) * fig3BY2 a (-u) ∧
+      (Y2 - 5876 / 10000) * fig3BY2 a (-u) ≤ 30 / 1000 :=
+    ⟨by nlinarith only [hdY20, hdY21, hBY2.1, hBY2.2],
+     by nlinarith only [hdY20, hdY21, hBY2.1, hBY2.2]⟩
+  have hA_neg : fig3A a (-u) ≤ 0 := by linarith only [hA_split, hA0, hAX_mul.2]
+  have hQ_pos : 0 < -(5876 / 10000 : ℝ) * fig3A a (-u) + fig3B a (-u) := by
+    linarith only [hA_split, hB_split, hQ0, hAX_mul.1, hAX_mul.2, hBY_mul.1, hBY2_mul.1]
+  nlinarith only [hsin_lt, hA_neg, hQ_pos]
+
+/-- **Figure 3 Simultaneous Five-Amplitude Local-Minimum Escape (`Figure 3` main plot,
+`main.tex:148–155`)**: for each of the three exact Figure 3 five-amplitude annealing profiles
+(`fig3BlueAmps`, `fig3OrangeAmps`, `fig3GreenAmps`) and every phase `θ₅ ∈ [6π/5, 3π/2]` (covering
+the Figure 3 initial point `θ₅ = 7π/5` and the unit-amplitude spurious valley around `1.38π`),
+`fig3QueensSliceFull a` is differentiable at `θ₅` with strictly positive derivative, eliminating
+the excited-state trap and driving gradient descent toward the global minimum. -/
+theorem fig3QueensSliceFull_fig3_annealed_deriv_pos {a : Fin 5 → ℝ}
+    (ha : a = fig3BlueAmps ∨ a = fig3OrangeAmps ∨ a = fig3GreenAmps)
+    {θ₅ : ℝ} (hθ_lo : 6 * Real.pi / 5 ≤ θ₅) (hθ_hi : θ₅ ≤ 3 * Real.pi / 2) :
+    ∃ d : ℝ, HasDerivAt (fig3QueensSliceFull a) d θ₅ ∧ 0 < d := by
+  rcases ha with rfl | rfl | rfl
+  · exact fig3_profile_deriv_pos 80 40 72 32
+      (fun i ↦ by fin_cases i <;> norm_num [fig3BlueAmps])
+      (fun i ↦ by fin_cases i <;> norm_num [fig3BlueAmps])
+      (by norm_num [fig3BlueAmps]) (by norm_num [fig3BlueAmps]) (by norm_num [fig3BlueAmps])
+      (by norm_num [fig3BlueAmps]) (by norm_num [fig3BlueAmps]) (by decide) hθ_lo hθ_hi
+  · exact fig3_profile_deriv_pos 110 77 99 44
+      (fun i ↦ by fin_cases i <;> norm_num [fig3OrangeAmps])
+      (fun i ↦ by fin_cases i <;> norm_num [fig3OrangeAmps])
+      (by norm_num [fig3OrangeAmps]) (by norm_num [fig3OrangeAmps]) (by norm_num [fig3OrangeAmps])
+      (by norm_num [fig3OrangeAmps]) (by norm_num [fig3OrangeAmps]) (by decide) hθ_lo hθ_hi
+  · exact fig3_profile_deriv_pos 120 90 114 54
+      (fun i ↦ by fin_cases i <;> norm_num [fig3GreenAmps])
+      (fun i ↦ by fin_cases i <;> norm_num [fig3GreenAmps])
+      (by norm_num [fig3GreenAmps]) (by norm_num [fig3GreenAmps]) (by norm_num [fig3GreenAmps])
+      (by norm_num [fig3GreenAmps]) (by norm_num [fig3GreenAmps]) (by decide) hθ_lo hθ_hi
+
 /-! ### 4. Multi-Oscillator Base-`p` Phase Encoding & Scaling (`main.tex:160`) -/
 
-/-- **Case-1 Source-Discrepancy Counterexample on Floor `⌊log_p N⌋` (`main.tex:160`)**: whenever
+/-- **Floor-Logarithm Counterexample on `⌊log_p N⌋` (`main.tex:160`)**: whenever
 `p ≥ 2` and `N` is not an exact power of `p` (`p ^ Nat.log p N < N`, e.g. `p = 2, N = 3` or
 `p = 3, N = 5`), `⌊log_p N⌋` `p`-phase oscillators cannot injectively encode `N` states. -/
 theorem not_exists_injective_phase_encoding_floor_log {p N : ℕ}

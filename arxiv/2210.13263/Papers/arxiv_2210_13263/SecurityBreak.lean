@@ -15,8 +15,8 @@ public import Papers.arxiv_2210_13263.DistanceRecovery
 public import Papers.arxiv_2210_13263.LocationRecovery
 public import Cslib.Crypto.Negligible
 public import Cslib.Crypto.Protocols.PerfectSecrecy.Basic
-public import CslibFrontier.Crypto.Game
 public import CslibFrontier.Crypto.Protocols.MPC.Advantage
+import CslibFrontier.Crypto.Game
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -33,11 +33,12 @@ Huang et al. [IEEE TVT 2021]).
 ## Main definitions
 
 * `Papers.arxiv_2210_13263.pRideBlindingEncScheme`: `Cslib` `EncScheme`
-  instantiation of enhanced pRide's affine corner-distance blinding over integer driver coordinates.
+  instantiation of enhanced pRide's affine corner-distance blinding over integer driver coordinates,
+  including both positive blinding integers `(e, r)` and corner-order permutation `σ`.
 * `Papers.arxiv_2210_13263.pRideProtocol`: 3-party (`Rider`, `Driver`, `SP`)
-  `Cslib.Crypto.Protocols.MPC.Protocol` modeling the enhanced pRide private comparison step with
-  arbitrary SP blinding distribution `(e, r) : ℕ+ × ℕ+` and arbitrary corner-order permutation
-  `σ : Equiv.Perm Corner`.
+  `Cslib.Crypto.Protocols.MPC.Protocol` modeling the enhanced pRide private comparison step over
+  an arbitrary `SHE PK SK CT`, with Rider key generation `(pk, sk)` and SP blinding/permutation
+  `(e, r, σ)`, passing SHE ciphertexts between Rider, Driver, and SP.
 * `Papers.arxiv_2210_13263.pRideFunctionality`: the ideal `L_access` + comparison-bit
   functionality revealing only `(sqDist riderLoc driverLoc, decide (D_maxdist < D'))` to the rider.
 * `Papers.arxiv_2210_13263.pRideAttackDistinguisher`: deterministic semi-honest rider
@@ -48,15 +49,16 @@ Huang et al. [IEEE TVT 2021]).
 * `Papers.arxiv_2210_13263.pRideBlindingEncScheme_not_ciphertextIndist` and
   `Papers.arxiv_2210_13263.pRideBlindingEncScheme_not_perfectlySecret`: enhanced pRide blinding
   fails `CiphertextIndist` and `PerfectlySecret` for every rectangular grid and every positive
-  blinding distribution.
-* `Papers.arxiv_2210_13263.pRideProtocol_correct`: every execution of `pRideProtocol` outputs
-  the exact ideal functionality output `pRideOutputs g x`.
+  blinding/permutation distribution.
+* `Papers.arxiv_2210_13263.pRideProtocol_correct`: for every sound `SHE`, every execution of
+  `pRideProtocol` outputs the exact ideal functionality output `pRideOutputs g x`.
 * `Papers.arxiv_2210_13263.pRide_semiHonest_advantage_sum_ge_one` and
-  `Papers.arxiv_2210_13263.pRide_semiHonest_advantage_ge_half`: for ANY SP blinding/permutation
-  sampler `sampleBlind` and ANY unbounded `CoalitionSimulator S` for the semi-honest rider `{0}`,
-  our concrete pair of distinct driver locations `(3, 3)` and `(1, 5)` in `[0, 10] × [0, 12]`
-  (with identical rider-to-driver distance `δ = 20` and identical `D_maxdist = 130` for rider
-  `(-1, 1)`) forces `semiHonestAdvantage ≥ 1/2`.
+  `Papers.arxiv_2210_13263.pRide_semiHonest_advantage_ge_half`: for ANY sound `SHE`, ANY Rider
+  key-pair sampler `sampleKey`, ANY SP blinding/permutation sampler `sampleBlind`, and ANY
+  unbounded `CoalitionSimulator S` for the semi-honest rider `{0}`, our concrete pair of distinct
+  driver locations `(3, 3)` and `(1, 5)` in `[0, 10] × [0, 12]` (with identical rider-to-driver
+  distance `δ = 20` and identical `D_maxdist = 130` for rider `(-1, 1)`) forces
+  `semiHonestAdvantage ≥ 1/2`.
 * `Papers.arxiv_2210_13263.pRide_not_perfectSemiHonestPrivateLe_one`,
   `Papers.arxiv_2210_13263.pRide_not_perfectSemiHonestPrivate`, and
   `Papers.arxiv_2210_13263.pRide_advantage_not_negligible`: enhanced pRide is neither
@@ -77,84 +79,173 @@ open scoped NNReal
 /-! ### Part 1: Failure of `Cslib` Perfect Secrecy and Ciphertext Indistinguishability -/
 
 /-- The enhanced pRide affine corner-distance blinding modeled as a `Cslib` private-key
-`EncScheme` encrypting driver coordinates `p : ℤ × ℤ` under key `(e, r) : ℕ+ × ℕ+`.
-Decryption unblinds the corner distances and reconstructs `p` via `reconstructPoint`. -/
-noncomputable def pRideBlindingEncScheme (g : RectGrid) (dThreshold : ℤ)
-    (blindDist : PMF (ℕ+ × ℕ+)) :
-    EncScheme (ℤ × ℤ) (ℕ+ × ℕ+) BlindedComparison :=
+`EncScheme` encrypting driver coordinates `p : ℤ × ℤ` under key
+`((e, r), σ) : (ℕ+ × ℕ+) × Equiv.Perm Corner` (`main.tex:408-420, 529, 592-594`).
+Decryption unpermutes by `σ.symm`, unblinds the corner distances, and reconstructs `p` via
+`reconstructPoint`. -/
+@[expose] noncomputable def pRideBlindingEncScheme (g : RectGrid) (dThreshold : ℤ)
+    (blindDist : PMF ((ℕ+ × ℕ+) × Equiv.Perm Corner)) :
+    EncScheme (ℤ × ℤ) ((ℕ+ × ℕ+) × Equiv.Perm Corner) BlindedComparison :=
   EncScheme.ofPure blindDist
-    (fun er p => blindComparison (er.1 : ℤ) (er.2 : ℤ) dThreshold g p)
-    (fun er bc =>
+    (fun erσ p =>
+      permutedBlindComparison (erσ.1.1 : ℤ) (erσ.1.2 : ℤ) dThreshold erσ.2 g p)
+    (fun erσ bc =>
       reconstructPoint g
-        (recoverCornerDist er.1.val er.2.val (bc.vCorner .ll))
-        (recoverCornerDist er.1.val er.2.val (bc.vCorner .lu))
-        (recoverCornerDist er.1.val er.2.val (bc.vCorner .rl)))
-    (fun er p => by
-      have he : (0 : ℤ) < (er.1 : ℤ) := by exact_mod_cast er.1.pos
-      have hll : recoverCornerDist er.1.val er.2.val
-          ((blindComparison (er.1 : ℤ) (er.2 : ℤ) dThreshold g p).vCorner .ll) =
-          g.cornerSqDist p .ll := by
-        simpa only [blindComparison_vCorner, Int.natAbs_natCast] using
-          recoverCornerDist_eq he (er.2 : ℤ) (g.cornerSqDist p .ll)
-      have hlu : recoverCornerDist er.1.val er.2.val
-          ((blindComparison (er.1 : ℤ) (er.2 : ℤ) dThreshold g p).vCorner .lu) =
-          g.cornerSqDist p .lu := by
-        simpa only [blindComparison_vCorner, Int.natAbs_natCast] using
-          recoverCornerDist_eq he (er.2 : ℤ) (g.cornerSqDist p .lu)
-      have hrl : recoverCornerDist er.1.val er.2.val
-          ((blindComparison (er.1 : ℤ) (er.2 : ℤ) dThreshold g p).vCorner .rl) =
-          g.cornerSqDist p .rl := by
-        simpa only [blindComparison_vCorner, Int.natAbs_natCast] using
-          recoverCornerDist_eq he (er.2 : ℤ) (g.cornerSqDist p .rl)
+        (recoverCornerDist erσ.1.1.val erσ.1.2.val (bc.vCorner (erσ.2.symm .ll)))
+        (recoverCornerDist erσ.1.1.val erσ.1.2.val (bc.vCorner (erσ.2.symm .lu)))
+        (recoverCornerDist erσ.1.1.val erσ.1.2.val (bc.vCorner (erσ.2.symm .rl))))
+    (fun erσ p => by
+      have he : (0 : ℤ) < (erσ.1.1 : ℤ) := by exact_mod_cast erσ.1.1.pos
+      have hll : recoverCornerDist erσ.1.1.val erσ.1.2.val
+          ((permutedBlindComparison (erσ.1.1 : ℤ) (erσ.1.2 : ℤ)
+            dThreshold erσ.2 g p).vCorner (erσ.2.symm .ll)) = g.cornerSqDist p .ll := by
+        simpa only [permutedBlindComparison_vCorner, Equiv.apply_symm_apply, Int.natAbs_natCast]
+          using recoverCornerDist_eq he (erσ.1.2 : ℤ) (g.cornerSqDist p .ll)
+      have hlu : recoverCornerDist erσ.1.1.val erσ.1.2.val
+          ((permutedBlindComparison (erσ.1.1 : ℤ) (erσ.1.2 : ℤ)
+            dThreshold erσ.2 g p).vCorner (erσ.2.symm .lu)) = g.cornerSqDist p .lu := by
+        simpa only [permutedBlindComparison_vCorner, Equiv.apply_symm_apply, Int.natAbs_natCast]
+          using recoverCornerDist_eq he (erσ.1.2 : ℤ) (g.cornerSqDist p .lu)
+      have hrl : recoverCornerDist erσ.1.1.val erσ.1.2.val
+          ((permutedBlindComparison (erσ.1.1 : ℤ) (erσ.1.2 : ℤ)
+            dThreshold erσ.2 g p).vCorner (erσ.2.symm .rl)) = g.cornerSqDist p .rl := by
+        simpa only [permutedBlindComparison_vCorner, Equiv.apply_symm_apply, Int.natAbs_natCast]
+          using recoverCornerDist_eq he (erσ.1.2 : ℤ) (g.cornerSqDist p .rl)
       dsimp only
       rw [hll, hlu, hrl, reconstructPoint_eq])
 
+private lemma nat_sq_mul_eq_sq_mul_add_two_false {x y w : ℕ} (hy : 0 < y) (hw : 0 < w)
+    (h : x ^ 2 = y ^ 2 * (w ^ 2 + 2 * w)) : False := by
+  set d := Nat.gcd x y
+  have hd : 0 < d := Nat.gcd_pos_of_pos_right x hy
+  set x' := x / d
+  set y' := y / d
+  have hx : x = d * x' := (Nat.mul_div_cancel' (Nat.gcd_dvd_left x y)).symm
+  have hy' : y = d * y' := (Nat.mul_div_cancel' (Nat.gcd_dvd_right x y)).symm
+  have hcop : Nat.Coprime x' y' := Nat.coprime_div_gcd_div_gcd hd
+  have h' : d ^ 2 * x' ^ 2 = d ^ 2 * (y' ^ 2 * (w ^ 2 + 2 * w)) := by
+    calc d ^ 2 * x' ^ 2 = (d * x') ^ 2 := by ring
+      _ = x ^ 2 := by rw [← hx]
+      _ = y ^ 2 * (w ^ 2 + 2 * w) := h
+      _ = (d * y') ^ 2 * (w ^ 2 + 2 * w) := by rw [hy']
+      _ = d ^ 2 * (y' ^ 2 * (w ^ 2 + 2 * w)) := by ring
+  have hred : x' ^ 2 = y' ^ 2 * (w ^ 2 + 2 * w) := Nat.mul_left_cancel (pow_pos hd 2) h'
+  have hy_dvd : y' ^ 2 ∣ x' ^ 2 := ⟨w ^ 2 + 2 * w, hred⟩
+  have hcop2 : Nat.Coprime (x' ^ 2) (y' ^ 2) := hcop.pow 2 2
+  have hdvd1 : y' ^ 2 ∣ 1 := by
+    rw [← hcop2.gcd_eq_one]
+    exact Nat.dvd_gcd hy_dvd dvd_rfl
+  have hy1 : y' ^ 2 = 1 := Nat.dvd_one.mp hdvd1
+  rw [hy1, one_mul] at hred
+  have hgt : w < x' := by nlinarith
+  have hlt : x' < w + 1 := by nlinarith
+  omega
+
 /-- Enhanced pRide blinding fails `CiphertextIndist` for EVERY rectangular grid `g`, EVERY
-threshold `dThreshold`, and EVERY positive blinding distribution `blindDist`. -/
+threshold `dThreshold`, and EVERY positive blinding/permutation distribution `blindDist`, even
+against a permutation-invariant distinguisher comparing `sortedBlindedCorners`. -/
 theorem pRideBlindingEncScheme_not_ciphertextIndist (g : RectGrid) (dThreshold : ℤ)
-    (blindDist : PMF (ℕ+ × ℕ+)) :
+    (blindDist : PMF ((ℕ+ × ℕ+) × Equiv.Perm Corner)) :
     ¬ (pRideBlindingEncScheme g dThreshold blindDist).CiphertextIndist := by
   intro hind
   let p₁ : ℤ × ℤ := (g.xMin, g.yMin)
-  let p₂ : ℤ × ℤ := (g.xMax, g.yMin)
+  let p₂ : ℤ × ℤ := (g.xMin - 1, g.yMin)
   have hci := hind p₁ p₂
   obtain ⟨c, hc₁⟩ :=
     ((pRideBlindingEncScheme g dThreshold blindDist).ciphertextDist p₁).support_nonempty
   have hc₂ : c ∈ ((pRideBlindingEncScheme g dThreshold blindDist).ciphertextDist p₂).support := by
     rwa [← hci]
-  change c ∈ (blindDist.bind fun er =>
-    PMF.pure (blindComparison (er.1 : ℤ) (er.2 : ℤ) dThreshold g p₁)).support at hc₁
-  change c ∈ (blindDist.bind fun er =>
-    PMF.pure (blindComparison (er.1 : ℤ) (er.2 : ℤ) dThreshold g p₂)).support at hc₂
+  change c ∈ (blindDist.bind fun erσ =>
+    PMF.pure (permutedBlindComparison (erσ.1.1 : ℤ) (erσ.1.2 : ℤ) dThreshold erσ.2 g p₁)).support
+      at hc₁
+  change c ∈ (blindDist.bind fun erσ =>
+    PMF.pure (permutedBlindComparison (erσ.1.1 : ℤ) (erσ.1.2 : ℤ) dThreshold erσ.2 g p₂)).support
+      at hc₂
   rw [PMF.mem_support_bind_iff] at hc₁ hc₂
-  rcases hc₁ with ⟨er₁, _, hc₁'⟩
-  rcases hc₂ with ⟨er₂, _, hc₂'⟩
+  rcases hc₁ with ⟨⟨⟨e₁, r₁⟩, σ₁⟩, _, hc₁'⟩
+  rcases hc₂ with ⟨⟨⟨e₂, r₂⟩, σ₂⟩, _, hc₂'⟩
   rw [PMF.mem_support_pure_iff] at hc₁' hc₂'
   subst hc₁'
-  have hEq := hc₂'
-  have h1 : (blindComparison (er₁.1 : ℤ) (er₁.2 : ℤ) dThreshold g p₁).vCorner .ll <
-      (blindComparison (er₁.1 : ℤ) (er₁.2 : ℤ) dThreshold g p₁).vCorner .rl := by
-    rw [blindComparison_vCorner, blindComparison_vCorner,
-        blind_lt_blind_iff (by exact_mod_cast er₁.1.pos),
-        RectGrid.cornerSqDist_ll, RectGrid.cornerSqDist_rl]
-    dsimp only [p₁]
-    have hw : 0 < g.xMax - g.xMin := sub_pos.mpr g.hx
+  have hsort_eq :
+      sortedBlindedCorners
+          (permutedBlindComparison (e₁ : ℤ) (r₁ : ℤ) dThreshold σ₁ g p₁).vCorner =
+        sortedBlindedCorners
+          (permutedBlindComparison (e₂ : ℤ) (r₂ : ℤ) dThreshold σ₂ g p₂).vCorner :=
+    congrArg (fun bc => sortedBlindedCorners bc.vCorner) hc₂'
+  have he₁_pos : (0 : ℤ) < (e₁ : ℤ) := by exact_mod_cast e₁.pos
+  have he₂_pos : (0 : ℤ) < (e₂ : ℤ) := by exact_mod_cast e₂.pos
+  have hw_pos : 0 < g.width := g.width_pos
+  have hh_pos : 0 < g.height := g.height_pos
+  have hs1 := sortedBlindedCorners_perm he₁_pos (r₁ : ℤ) g p₁ σ₁
+  have hs2 := sortedBlindedCorners_perm he₂_pos (r₂ : ℤ) g p₂ σ₂
+  have ha1 : |g.cornerSqDist p₁ .ll - g.cornerSqDist p₁ .rl| = g.width ^ 2 := by
+    simp only [p₁, RectGrid.cornerSqDist_ll, RectGrid.cornerSqDist_rl]
+    rw [g.width_eq_sub, show ((g.xMin - g.xMin) ^ 2 + (g.yMin - g.yMin) ^ 2 -
+        ((g.xMax - g.xMin) ^ 2 + (g.yMin - g.yMin) ^ 2)) = -((g.xMax - g.xMin) ^ 2) by ring,
+      abs_neg, abs_of_nonneg (sq_nonneg _)]
+  have hb1 : |g.cornerSqDist p₁ .ll - g.cornerSqDist p₁ .lu| = g.height ^ 2 := by
+    simp only [p₁, RectGrid.cornerSqDist_ll, RectGrid.cornerSqDist_lu]
+    rw [g.height_eq_sub, show ((g.xMin - g.xMin) ^ 2 + (g.yMin - g.yMin) ^ 2 -
+        ((g.xMin - g.xMin) ^ 2 + (g.yMax - g.yMin) ^ 2)) = -((g.yMax - g.yMin) ^ 2) by ring,
+      abs_neg, abs_of_nonneg (sq_nonneg _)]
+  have ha2 : |g.cornerSqDist p₂ .ll - g.cornerSqDist p₂ .rl| = g.width ^ 2 + 2 * g.width := by
+    simp only [p₂, RectGrid.cornerSqDist_ll, RectGrid.cornerSqDist_rl]
+    rw [g.width_eq_sub, show ((g.xMin - (g.xMin - 1)) ^ 2 + (g.yMin - g.yMin) ^ 2 -
+        ((g.xMax - (g.xMin - 1)) ^ 2 + (g.yMin - g.yMin) ^ 2)) =
+        -((g.xMax - g.xMin) ^ 2 + 2 * (g.xMax - g.xMin)) by ring,
+      abs_neg, abs_of_nonneg (by have := g.width_eq_sub; nlinarith)]
+  have hb2 : |g.cornerSqDist p₂ .ll - g.cornerSqDist p₂ .lu| = g.height ^ 2 := by
+    simp only [p₂, RectGrid.cornerSqDist_ll, RectGrid.cornerSqDist_lu]
+    rw [g.height_eq_sub, show ((g.xMin - (g.xMin - 1)) ^ 2 + (g.yMin - g.yMin) ^ 2 -
+        ((g.xMin - (g.xMin - 1)) ^ 2 + (g.yMax - g.yMin) ^ 2)) = -((g.yMax - g.yMin) ^ 2) by ring,
+      abs_neg, abs_of_nonneg (sq_nonneg _)]
+  change sortedBlindedCorners (fun c => blind (e₁ : ℤ) (r₁ : ℤ) (g.cornerSqDist p₁ (σ₁ c))) =
+      sortedBlindedCorners (fun c => blind (e₂ : ℤ) (r₂ : ℤ) (g.cornerSqDist p₂ (σ₂ c)))
+    at hsort_eq
+  rw [hs1, hs2, ha1, hb1, ha2, hb2] at hsort_eq
+  simp only [List.cons.injEq, and_true] at hsort_eq
+  rcases hsort_eq with ⟨h0, h1, h2, _⟩
+  have hd1 : (e₁ : ℤ) * min (g.width ^ 2) (g.height ^ 2) =
+      (e₂ : ℤ) * min (g.width ^ 2 + 2 * g.width) (g.height ^ 2) := by linarith
+  have hd2 : (e₁ : ℤ) * max (g.width ^ 2) (g.height ^ 2) =
+      (e₂ : ℤ) * max (g.width ^ 2 + 2 * g.width) (g.height ^ 2) := by linarith
+  rcases le_total (g.width ^ 2) (g.height ^ 2) with hwh1 | hwh1 <;>
+    rcases le_total (g.width ^ 2 + 2 * g.width) (g.height ^ 2) with hwh2 | hwh2
+  · rw [min_eq_left hwh1, min_eq_left hwh2] at hd1
+    rw [max_eq_right hwh1, max_eq_right hwh2] at hd2
+    have he_eq : (e₁ : ℤ) = (e₂ : ℤ) := mul_right_cancel₀ (by positivity) hd2
+    rw [he_eq] at hd1
+    have hsq : g.width ^ 2 = g.width ^ 2 + 2 * g.width := mul_left_cancel₀ (ne_of_gt he₂_pos) hd1
+    linarith
+  · rw [min_eq_left hwh1, min_eq_right hwh2] at hd1
+    rw [max_eq_right hwh1, max_eq_left hwh2] at hd2
+    have hprod : ((e₁ : ℤ) * g.width) ^ 2 * g.height ^ 2 =
+        ((e₂ : ℤ) ^ 2 * (g.width ^ 2 + 2 * g.width)) * g.height ^ 2 := by
+      calc ((e₁ : ℤ) * g.width) ^ 2 * g.height ^ 2
+          = ((e₁ : ℤ) * g.width ^ 2) * ((e₁ : ℤ) * g.height ^ 2) := by ring
+        _ = ((e₂ : ℤ) * g.height ^ 2) * ((e₂ : ℤ) * (g.width ^ 2 + 2 * g.width)) := by
+            rw [hd1, hd2]
+        _ = ((e₂ : ℤ) ^ 2 * (g.width ^ 2 + 2 * g.width)) * g.height ^ 2 := by ring
+    have hsqZ : ((e₁ : ℤ) * g.width) ^ 2 = (e₂ : ℤ) ^ 2 * (g.width ^ 2 + 2 * g.width) :=
+      mul_right_cancel₀ (by positivity) hprod
+    have hsqN : (e₁.val * g.width.natAbs) ^ 2 =
+        e₂.val ^ 2 * (g.width.natAbs ^ 2 + 2 * g.width.natAbs) := by
+      zify
+      simpa only [abs_of_pos hw_pos] using hsqZ
+    exact nat_sq_mul_eq_sq_mul_add_two_false e₂.pos (Int.natAbs_pos.mpr (ne_of_gt hw_pos)) hsqN
+  · rw [min_eq_right hwh1, min_eq_left hwh2] at hd1
     nlinarith
-  have h2 : (blindComparison (er₂.1 : ℤ) (er₂.2 : ℤ) dThreshold g p₂).vCorner .rl <
-      (blindComparison (er₂.1 : ℤ) (er₂.2 : ℤ) dThreshold g p₂).vCorner .ll := by
-    rw [blindComparison_vCorner, blindComparison_vCorner,
-        blind_lt_blind_iff (by exact_mod_cast er₂.1.pos),
-        RectGrid.cornerSqDist_ll, RectGrid.cornerSqDist_rl]
-    dsimp only [p₂]
-    have hw : 0 < g.xMax - g.xMin := sub_pos.mpr g.hx
-    nlinarith
-  rw [hEq] at h1
-  linarith
+  · rw [min_eq_right hwh1, min_eq_right hwh2] at hd1
+    rw [max_eq_left hwh1, max_eq_left hwh2] at hd2
+    have he_eq : (e₁ : ℤ) = (e₂ : ℤ) := mul_right_cancel₀ (by positivity) hd1
+    rw [he_eq] at hd2
+    have hsq : g.width ^ 2 = g.width ^ 2 + 2 * g.width := mul_left_cancel₀ (ne_of_gt he₂_pos) hd2
+    linarith
 
 /-- Enhanced pRide blinding fails `PerfectlySecret` for EVERY rectangular grid `g`, EVERY
-threshold `dThreshold`, and EVERY positive blinding distribution `blindDist`. -/
+threshold `dThreshold`, and EVERY positive blinding/permutation distribution `blindDist`. -/
 theorem pRideBlindingEncScheme_not_perfectlySecret (g : RectGrid) (dThreshold : ℤ)
-    (blindDist : PMF (ℕ+ × ℕ+)) :
+    (blindDist : PMF ((ℕ+ × ℕ+) × Equiv.Perm Corner)) :
     ¬ (pRideBlindingEncScheme g dThreshold blindDist).PerfectlySecret := by
   rw [EncScheme.perfectlySecret_iff_ciphertextIndist]
   exact pRideBlindingEncScheme_not_ciphertextIndist g dThreshold blindDist
@@ -170,13 +261,14 @@ theorem pRideBlindingEncScheme_not_perfectlySecret (g : RectGrid) (dThreshold : 
   | ⟨1, _⟩ => ℤ × ℤ
   | ⟨2, _⟩ => Unit
 
-/-- Party private coins for the 3-party enhanced pRide protocol:
-- Party `0` (Rider): `Unit`
+/-- Party private coins for the 3-party enhanced pRide protocol over `he : SHE PK SK CT`:
+- Party `0` (Rider): valid SHE key pair `{ kp : PK × SK // he.validKeyPair kp.1 kp.2 = true }`
+  (`main.tex:347-348`)
 - Party `1` (Driver): `Unit`
 - Party `2` (SP): positive blinding pair `(e, r) : ℕ+ × ℕ+` and corner permutation
   `σ : Equiv.Perm Corner` (`main.tex:408-420, 529, 592-594`). -/
-@[expose, reducible] def PRideCoins : Fin 3 → Type
-  | ⟨0, _⟩ => Unit
+@[expose, reducible] def PRideCoins {PK SK CT : Type} (he : SHE PK SK CT) : Fin 3 → Type
+  | ⟨0, _⟩ => { kp : PK × SK // he.validKeyPair kp.1 kp.2 = true }
   | ⟨1, _⟩ => Unit
   | ⟨2, _⟩ => (ℕ+ × ℕ+) × Equiv.Perm Corner
 
@@ -190,14 +282,18 @@ theorem pRideBlindingEncScheme_not_perfectlySecret (g : RectGrid) (dThreshold : 
   | ⟨1, _⟩ => Unit
   | ⟨2, _⟩ => Unit
 
-/-- 3-round communication schedule for enhanced pRide private comparison:
-1. Rider (`0`) → SP (`2`): `(riderLoc, dThreshold)`
-2. Driver (`1`) → SP (`2`): `driverLoc`
-3. SP (`2`) → Rider (`0`): `(δ, blindedComparison)` -/
-@[expose, reducible] def pRideSchedule : Schedule 3 noOracleSpec :=
-  [.message 0 2 ((ℤ × ℤ) × ℤ),
-   .message 1 2 (ℤ × ℤ),
-   .message 2 0 (ℤ × BlindedComparison)]
+/-- 4-round communication schedule for enhanced pRide private comparison using SHE ciphertexts
+(`main.tex:347-427`):
+1. Rider (`0`) → SP (`2`): `(pk, Enc_pk(riderLoc), Enc_pk(D'))` (Steps 4 & 15)
+2. SP (`2`) → Driver (`1`): `pk` (Step 6)
+3. Driver (`1`) → SP (`2`): `(Enc_pk(driverLoc), fun c => Enc_pk(D_c))` (Steps 7 & 12)
+4. SP (`2`) → Rider (`0`): `(ct_δ, (ct_V', fun c => ct_V_{σ c}))` computed homomorphically by SP
+   (Steps 8 & 16). -/
+@[expose, reducible] def pRideSchedule (PK CT : Type) : Schedule 3 noOracleSpec :=
+  [.message 0 2 (PK × (CT × CT) × CT),
+   .message 2 1 PK,
+   .message 1 2 ((CT × CT) × (Corner → CT)),
+   .message 2 0 (CT × (CT × (Corner → CT)))]
 
 /-- Deterministic ideal outputs of enhanced pRide (`L_access` + comparison bit): reveals only
 `(sqDist riderLoc driverLoc, decide (g.maxCornerSqDist driverLoc < dThreshold))` to the rider
@@ -214,54 +310,59 @@ and `()` to the driver and SP. -/
 @[expose] def pRideFunctionality (g : RectGrid) : Functionality 3 PRideIn PRideOut :=
   Functionality.ofDeterministic (pRideOutputs g)
 
-/-- Permuted blinded comparison payload produced by the SP from `(e, r, σ)`, `dThreshold`, `g`,
-and `driverLoc` (`main.tex:408-420, 529, 592-594`). -/
-@[expose, simps] def permutedBlindComparison (e r dThreshold : ℤ) (σ : Equiv.Perm Corner)
-    (g : RectGrid) (p : ℤ × ℤ) : BlindedComparison where
-  vThreshold := blind e r dThreshold
-  vCorner c := blind e r (g.cornerSqDist p (σ c))
-
-/-- Private comparison is invariant under arbitrary corner permutations `σ : Equiv.Perm Corner`. -/
-theorem privateCompare_permutedBlindComparison {e : ℤ} (he : 0 < e) (r dThreshold : ℤ)
-    (σ : Equiv.Perm Corner) (g : RectGrid) (p : ℤ × ℤ) :
-    privateCompare (permutedBlindComparison e r dThreshold σ g p) =
-      decide (g.maxCornerSqDist p < dThreshold) := by
-  rw [privateCompare_eq_decide]
-  apply decide_eq_decide.mpr
-  rw [g.maxCornerSqDist_lt_iff]
-  simp only [permutedBlindComparison_vCorner, permutedBlindComparison_vThreshold,
-    blind_lt_blind_iff he]
-  exact ⟨fun h c => by simpa using h (σ.symm c), fun h c => h (σ c)⟩
-
-/-- The 3-party enhanced pRide private comparison protocol in `Cslib.Crypto.Protocols.MPC`
-parameterized by an arbitrary SP coin sampler `sampleBlind : ProbComp ((ℕ+ × ℕ+) × Equiv.Perm
-Corner)`. -/
-@[expose] def pRideProtocol (g : RectGrid)
+/-- The 3-party enhanced pRide private comparison protocol in `Cslib.Crypto.Protocols.MPC` over
+an arbitrary `he : SHE PK SK CT`, parameterized by a Rider key-pair sampler `sampleKey` and an SP
+coin sampler `sampleBlind : ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner)`. All rider and driver
+locations and distances transmitted to the SP are SHE-encrypted under `pk`. -/
+@[expose] def pRideProtocol (g : RectGrid) {PK SK CT : Type} (he : SHE PK SK CT)
+    (sampleKey : Cslib.ProbComp { kp : PK × SK // he.validKeyPair kp.1 kp.2 = true })
     (sampleBlind : Cslib.ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner)) :
-    Protocol 3 noOracleSpec pRideSchedule PRideIn PRideCoins PRideOut where
+    Protocol 3 noOracleSpec (pRideSchedule PK CT) PRideIn (PRideCoins he) PRideOut where
   sampleCoins
-    | ⟨0, _⟩ => pure ()
+    | ⟨0, _⟩ => sampleKey
     | ⟨1, _⟩ => pure ()
     | ⟨2, _⟩ => sampleBlind
   steps :=
-    .message (sender := 0) (receiver := 2) (Msg := (ℤ × ℤ) × ℤ)
-      (fun st => st.1)
-      (.message (sender := 1) (receiver := 2) (Msg := ℤ × ℤ)
-        (fun st => st.1.1)
-        (.message (sender := 2) (receiver := 0) (Msg := ℤ × BlindedComparison)
+    .message (sender := 0) (receiver := 2) (Msg := PK × (CT × CT) × CT)
+      (fun st =>
+        let pk := st.2.1.1
+        let riderLoc := st.1.1
+        let dThreshold := st.1.2
+        (pk, (he.enc pk riderLoc.1, he.enc pk riderLoc.2), he.enc pk dThreshold))
+      (.message (sender := 2) (receiver := 1) (Msg := PK)
+        (fun st => (st.2 rfl).1)
+        (.message (sender := 1) (receiver := 2) (Msg := (CT × CT) × (Corner → CT))
           (fun st =>
-            let coins : (ℕ+ × ℕ+) × Equiv.Perm Corner := st.1.1.2
-            let riderInput : (ℤ × ℤ) × ℤ := st.1.2 rfl
-            let driverLoc : ℤ × ℤ := st.2 rfl
-            (sqDist riderInput.1 driverLoc,
-             permutedBlindComparison (coins.1.1 : ℤ) (coins.1.2 : ℤ) riderInput.2 coins.2 g
-               driverLoc))
-          (.done (fun
-            | ⟨0, _⟩, st =>
-                let msg : ℤ × BlindedComparison := st.2 rfl
-                (msg.1, privateCompare msg.2)
-            | ⟨1, _⟩, _ => ()
-            | ⟨2, _⟩, _ => ()))))
+            let driverLoc := st.1.1.1
+            let pk := st.2 rfl
+            ((he.enc pk driverLoc.1, he.enc pk driverLoc.2),
+             fun c => he.enc pk (g.cornerSqDist driverLoc c)))
+          (.message (sender := 2) (receiver := 0) (Msg := CT × (CT × (Corner → CT)))
+            (fun st =>
+              let coins : (ℕ+ × ℕ+) × Equiv.Perm Corner := st.1.1.1.2
+              let msg1 : PK × (CT × CT) × CT := st.1.1.2 rfl
+              let pk := msg1.1
+              let ctRiderLoc := msg1.2.1
+              let ctDThreshold := msg1.2.2
+              let msg3 : (CT × CT) × (Corner → CT) := st.2 rfl
+              let ctDriverLoc := msg3.1
+              let ctCorners := msg3.2
+              let e : ℤ := (coins.1.1 : ℤ)
+              let r : ℤ := (coins.1.2 : ℤ)
+              let σ := coins.2
+              (he.sqDistCT pk ctRiderLoc ctDriverLoc,
+               (he.blindCT pk e r ctDThreshold,
+                fun c => he.blindCT pk e r (ctCorners (σ c)))))
+            (.done (fun
+              | ⟨0, _⟩, st =>
+                  let sk := st.1.1.1.1.2.1.2
+                  let msg4 : CT × (CT × (Corner → CT)) := st.2 rfl
+                  let δ := he.dec sk msg4.1
+                  let bc : BlindedComparison :=
+                    ⟨he.dec sk msg4.2.1, fun c => he.dec sk (msg4.2.2 c)⟩
+                  (δ, privateCompare bc)
+              | ⟨1, _⟩, _ => ()
+              | ⟨2, _⟩, _ => ())))))
 
 /-- Helper constructing a 3-party input tuple `(riderLoc, dThreshold)` / `driverLoc` / `()`. -/
 @[expose] def mkPRideInput (riderLoc : ℤ × ℤ) (dThreshold : ℤ) (driverLoc : ℤ × ℤ) :
@@ -270,36 +371,74 @@ Corner)`. -/
   | ⟨1, _⟩ => driverLoc
   | ⟨2, _⟩ => ()
 
-/-- Extract the blinded comparison payload from the semi-honest rider's (`party 0`) view. -/
-@[expose] def riderBlindedPayload (v : PartyView PRideIn PRideCoins pRideSchedule 0) :
-    BlindedComparison :=
-  (v.received.2.2.1 rfl).2
+/-- Extract and decrypt the blinded comparison payload from the semi-honest rider's (`party 0`)
+view using the rider's secret key `sk = v.coins.1.2`. -/
+@[expose] def riderBlindedPayload {PK SK CT : Type} (he : SHE PK SK CT)
+    (v : PartyView PRideIn (PRideCoins he) (pRideSchedule PK CT) 0) : BlindedComparison :=
+  let sk := v.coins.1.2
+  let msg4 := v.received.2.2.2.1 rfl
+  ⟨he.dec sk msg4.2.1, fun c => he.dec sk (msg4.2.2 c)⟩
 
-private lemma pRideProtocol_steps_evalWith (g : RectGrid)
+private lemma pRideProtocol_steps_evalWith (g : RectGrid) {PK SK CT : Type} (he : SHE PK SK CT)
+    (sampleKey : Cslib.ProbComp { kp : PK × SK // he.validKeyPair kp.1 kp.2 = true })
     (sampleBlind : Cslib.ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner))
-    (x : (i : Fin 3) → PRideIn i) (r : (i : Fin 3) → PRideCoins i) :
-    (pRideProtocol g sampleBlind).steps.evalWith noOracleWorld (fun i => (x i, r i)) =
+    (x : (i : Fin 3) → PRideIn i) (r : (i : Fin 3) → PRideCoins he i) :
+    (pRideProtocol g he sampleKey sampleBlind).steps.evalWith noOracleWorld
+        (fun i => (x i, r i)) =
       PMF.pure (fun i =>
-        (Round.deliverMessage (x 0) i,
-          (Round.deliverMessage (x 1) i,
-            (Round.deliverMessage
-              (sqDist (x 0).1 (x 1),
-                permutedBlindComparison ((r 2).1.1 : ℤ) ((r 2).1.2 : ℤ)
-                  (x 0).2 (r 2).2 g (x 1)) i,
-              ())))) := by
-  change (Steps.message _ (Steps.message _ (Steps.message _ (Steps.done _)))).evalWith _ _ = _
+        let pk := (r 0).1.1
+        let msg1 : PK × (CT × CT) × CT :=
+          (pk, (he.enc pk (x 0).1.1, he.enc pk (x 0).1.2), he.enc pk (x 0).2)
+        let msg3 : (CT × CT) × (Corner → CT) :=
+          ((he.enc pk (x 1).1, he.enc pk (x 1).2), fun c => he.enc pk (g.cornerSqDist (x 1) c))
+        let msg4 : CT × (CT × (Corner → CT)) :=
+          (he.sqDistCT pk msg1.2.1 msg3.1,
+            (he.blindCT pk ((r 2).1.1 : ℤ) ((r 2).1.2 : ℤ) msg1.2.2,
+             fun c => he.blindCT pk ((r 2).1.1 : ℤ) ((r 2).1.2 : ℤ) (msg3.2 ((r 2).2 c))))
+        (Round.deliverMessage msg1 i,
+          (Round.deliverMessage pk i,
+            (Round.deliverMessage msg3 i,
+              (Round.deliverMessage msg4 i, ()))))) := by
+  change (Steps.message _ (Steps.message _ (Steps.message _
+    (Steps.message _ (Steps.done _))))).evalWith _ _ = _
   rw [Steps.evalWith_message, Steps.evalWith_message, Steps.evalWith_message,
-      Steps.evalWith_done, PMF.pure_map, PMF.pure_map, PMF.pure_map]
+      Steps.evalWith_message, Steps.evalWith_done,
+      PMF.pure_map, PMF.pure_map, PMF.pure_map, PMF.pure_map]
   rfl
 
-/-- **Protocol Correctness**: every supported execution of `pRideProtocol g sampleBlind` computes
-the exact ideal functionality output `pRideOutputs g x`. -/
-theorem pRideProtocol_correct (g : RectGrid)
+private lemma riderDec_eq_permutedBlindComparison {PK SK CT : Type} (he : SHE PK SK CT)
+    (hhe : he.Sound) (g : RectGrid) (x : (i : Fin 3) → PRideIn i)
+    (r : (i : Fin 3) → PRideCoins he i) :
+    let pk := (r 0).1.1
+    let sk := (r 0).1.2
+    let e : ℤ := ((r 2).1.1 : ℤ)
+    let rBlind : ℤ := ((r 2).1.2 : ℤ)
+    let σ := (r 2).2
+    let bc := permutedBlindComparison e rBlind (x 0).2 σ g (x 1)
+    he.dec sk (he.sqDistCT pk (he.enc pk (x 0).1.1, he.enc pk (x 0).1.2)
+        (he.enc pk (x 1).1, he.enc pk (x 1).2)) = sqDist (x 0).1 (x 1) ∧
+    he.dec sk (he.blindCT pk e rBlind (he.enc pk (x 0).2)) = bc.vThreshold ∧
+    (fun c => he.dec sk (he.blindCT pk e rBlind (he.enc pk (g.cornerSqDist (x 1) (σ c))))) =
+      bc.vCorner := by
+  have hkp : he.validKeyPair (r 0).1.1 (r 0).1.2 = true := (r 0).2
+  refine ⟨?_, ?_, ?_⟩
+  · exact he.dec_sqDistCT hhe hkp (x 0).1 (x 1)
+  · exact he.toAffineHE.dec_blindCT hhe.1 hkp ((r 2).1.1 : ℤ) ((r 2).1.2 : ℤ) (x 0).2
+  · funext c
+    exact he.toAffineHE.dec_blindCT hhe.1 hkp ((r 2).1.1 : ℤ) ((r 2).1.2 : ℤ)
+      (g.cornerSqDist (x 1) ((r 2).2 c))
+
+/-- **Protocol Correctness**: for every sound `SHE` scheme `he`, every supported execution of
+`pRideProtocol g he sampleKey sampleBlind` computes the exact ideal functionality output
+`pRideOutputs g x`. -/
+theorem pRideProtocol_correct (g : RectGrid) {PK SK CT : Type} (he : SHE PK SK CT)
+    (hhe : he.Sound)
+    (sampleKey : Cslib.ProbComp { kp : PK × SK // he.validKeyPair kp.1 kp.2 = true })
     (sampleBlind : Cslib.ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner))
     (x : (i : Fin 3) → PRideIn i)
-    {res : ((i : Fin 3) → PartyView PRideIn PRideCoins pRideSchedule i) ×
+    {res : ((i : Fin 3) → PartyView PRideIn (PRideCoins he) (pRideSchedule PK CT) i) ×
            ((i : Fin 3) → PRideOut i)}
-    (hres : res ∈ ((pRideProtocol g sampleBlind).evalWith noOracleWorld x).support) :
+    (hres : res ∈ ((pRideProtocol g he sampleKey sampleBlind).evalWith noOracleWorld x).support) :
     res.2 = pRideOutputs g x := by
   simp only [Protocol.evalWith_eq, PMF.mem_support_bind_iff, PMF.mem_support_map_iff] at hres
   rcases hres with ⟨r, _, recv, hrecv, rfl⟩
@@ -307,12 +446,13 @@ theorem pRideProtocol_correct (g : RectGrid)
   subst hrecv
   funext i
   fin_cases i
-  · change ((sqDist (x 0).1 (x 1),
-        privateCompare (permutedBlindComparison ((r 2).1.1 : ℤ) ((r 2).1.2 : ℤ)
-          (x 0).2 (r 2).2 g (x 1))) : ℤ × Bool) = pRideOutputs g x 0
-    have he : (0 : ℤ) < ((r 2).1.1 : ℤ) := by exact_mod_cast (r 2).1.1.pos
-    rw [privateCompare_permutedBlindComparison he]
-    rfl
+  · obtain ⟨hδ, hVT, hVC⟩ := riderDec_eq_permutedBlindComparison he hhe g x r
+    dsimp only [Protocol.outputOfView, pRideProtocol, Steps.outputAt, Round.deliverMessage,
+      pRideOutputs]
+    erw [hδ, hVT, hVC]
+    have hePos : (0 : ℤ) < ((r 2).1.1 : ℤ) := by exact_mod_cast (r 2).1.1.pos
+    have hpc := privateCompare_permutedBlindComparison hePos ((r 2).1.2 : ℤ) (x 0).2 (r 2).2 g (x 1)
+    exact congrArg (sqDist (x 0).1 (x 1), ·) hpc
   · rfl
   · rfl
 
@@ -364,15 +504,17 @@ theorem attackDrivers_same_ideal_leakage (dThreshold : ℤ) :
   · rfl
 
 /-- Deterministic semi-honest rider distinguisher executing the permutation-invariant Section 3.1
-GCD unblinding attack on the rider's view: recovers `eHat = recoverEFromSorted fW fH bc.vCorner`
-and `rHat = recoverR eHat dThreshold bc.vThreshold`, then tests whether the sorted blinded corner
-distances equal the blinding of `[18, 58, 90, 130]`. -/
-@[expose] def pRideAttackDistinguisher :
-    (((i : ({0} : Finset (Fin 3))) → PartyView PRideIn PRideCoins pRideSchedule i) ×
+GCD unblinding attack on the rider's decrypted view: recovers
+`eHat = recoverEFromSorted fW fH bc.vCorner` and `rHat = recoverR eHat dThreshold bc.vThreshold`,
+then tests whether the sorted blinded corner distances equal the blinding of `[18, 58, 90, 130]`.
+-/
+@[expose] def pRideAttackDistinguisher {PK SK CT : Type} (he : SHE PK SK CT) :
+    (((i : ({0} : Finset (Fin 3))) →
+        PartyView PRideIn (PRideCoins he) (pRideSchedule PK CT) i) ×
       ((i : Fin 3) → PRideOut i)) → Cslib.ProbComp Bool := fun res =>
-  let v := res.1 ⟨0, by simp⟩
+  let v := res.1 ⟨0, Finset.mem_singleton_self 0⟩
   let dThreshold : ℤ := v.input.2
-  let bc := riderBlindedPayload v
+  let bc := riderBlindedPayload he v
   let fW := attackGrid.width.natAbs * Nat.gcd 2 attackGrid.width.natAbs
   let fH := attackGrid.height.natAbs * Nat.gcd 2 attackGrid.height.natAbs
   let eHat := recoverEFromSorted fW fH bc.vCorner
@@ -465,54 +607,72 @@ private lemma attack_rejects_driver2 (dThreshold : ℤ) (e r : ℕ+) (σ : Equiv
   rcases hs_eq with ⟨h0, h1, h2, _⟩
   omega
 
-private lemma real_game_driver1 (dThreshold : ℤ)
+private lemma real_game_driver1 (dThreshold : ℤ) {PK SK CT : Type} (he : SHE PK SK CT)
+    (hhe : he.Sound)
+    (sampleKey : Cslib.ProbComp { kp : PK × SK // he.validKeyPair kp.1 kp.2 = true })
     (sampleBlind : Cslib.ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner)) :
-    ((pRideProtocol attackGrid sampleBlind).realJoint noOracleWorld {0}
+    ((pRideProtocol attackGrid he sampleKey sampleBlind).realJoint noOracleWorld {0}
         (mkPRideInput attackRiderLoc dThreshold attackDriver1)).bind
-      (fun r => Cslib.ProbComp.eval (pRideAttackDistinguisher r)) = PMF.pure true := by
+      (fun r => Cslib.ProbComp.eval (pRideAttackDistinguisher he r)) = PMF.pure true := by
   rw [Protocol.realJoint, Protocol.evalWith_eq, PMF.map_bind, PMF.bind_bind]
-  have hconst : ∀ coins : (i : Fin 3) → PRideCoins i,
-      ((((pRideProtocol attackGrid sampleBlind).steps.evalWith noOracleWorld
+  have hconst : ∀ coins : (i : Fin 3) → PRideCoins he i,
+      ((((pRideProtocol attackGrid he sampleKey sampleBlind).steps.evalWith noOracleWorld
           (fun i => (mkPRideInput attackRiderLoc dThreshold attackDriver1 i, coins i))).map
           fun recv =>
-            let views : (i : Fin 3) → PartyView PRideIn PRideCoins pRideSchedule i :=
+            let views : (i : Fin 3) → PartyView PRideIn (PRideCoins he) (pRideSchedule PK CT) i :=
               fun i => ⟨mkPRideInput attackRiderLoc dThreshold attackDriver1 i, coins i, recv i⟩
-            (views, fun i => (pRideProtocol attackGrid sampleBlind).outputOfView i (views i))).map
+            (views, fun i =>
+              (pRideProtocol attackGrid he sampleKey sampleBlind).outputOfView i (views i))).map
           (Prod.map ({0} : Finset (Fin 3)).restrict id)).bind
-        (fun r => Cslib.ProbComp.eval (pRideAttackDistinguisher r)) = PMF.pure true := by
+        (fun r => Cslib.ProbComp.eval (pRideAttackDistinguisher he r)) = PMF.pure true := by
     intro coins
     rw [pRideProtocol_steps_evalWith, PMF.pure_map, PMF.pure_map, PMF.pure_bind]
     simp only [pRideAttackDistinguisher, Cslib.ProbComp.eval_pure]
-    have hacc := attack_accepts_driver1 dThreshold (coins 2).1.1 (coins 2).1.2 (coins 2).2
-    exact congrArg PMF.pure (decide_eq_true hacc)
+    dsimp only [Prod.map, Function.id_def, Finset.restrict, riderBlindedPayload,
+      Round.deliverMessage, mkPRideInput]
+    obtain ⟨_, hVT, hVC⟩ := riderDec_eq_permutedBlindComparison he hhe attackGrid
+      (mkPRideInput attackRiderLoc dThreshold attackDriver1) coins
+    dsimp only [mkPRideInput] at hVT hVC
+    refine congrArg PMF.pure (decide_eq_true ?_)
+    rw [hVT, hVC]
+    exact attack_accepts_driver1 dThreshold (coins 2).1.1 (coins 2).1.2 (coins 2).2
   simp_rw [hconst]
   exact PMF.bind_const _ _
 
-private lemma real_game_driver2 (dThreshold : ℤ)
+private lemma real_game_driver2 (dThreshold : ℤ) {PK SK CT : Type} (he : SHE PK SK CT)
+    (hhe : he.Sound)
+    (sampleKey : Cslib.ProbComp { kp : PK × SK // he.validKeyPair kp.1 kp.2 = true })
     (sampleBlind : Cslib.ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner)) :
-    ((pRideProtocol attackGrid sampleBlind).realJoint noOracleWorld {0}
+    ((pRideProtocol attackGrid he sampleKey sampleBlind).realJoint noOracleWorld {0}
         (mkPRideInput attackRiderLoc dThreshold attackDriver2)).bind
-      (fun r => Cslib.ProbComp.eval (pRideAttackDistinguisher r)) = PMF.pure false := by
+      (fun r => Cslib.ProbComp.eval (pRideAttackDistinguisher he r)) = PMF.pure false := by
   rw [Protocol.realJoint, Protocol.evalWith_eq, PMF.map_bind, PMF.bind_bind]
-  have hconst : ∀ coins : (i : Fin 3) → PRideCoins i,
-      ((((pRideProtocol attackGrid sampleBlind).steps.evalWith noOracleWorld
+  have hconst : ∀ coins : (i : Fin 3) → PRideCoins he i,
+      ((((pRideProtocol attackGrid he sampleKey sampleBlind).steps.evalWith noOracleWorld
           (fun i => (mkPRideInput attackRiderLoc dThreshold attackDriver2 i, coins i))).map
           fun recv =>
-            let views : (i : Fin 3) → PartyView PRideIn PRideCoins pRideSchedule i :=
+            let views : (i : Fin 3) → PartyView PRideIn (PRideCoins he) (pRideSchedule PK CT) i :=
               fun i => ⟨mkPRideInput attackRiderLoc dThreshold attackDriver2 i, coins i, recv i⟩
-            (views, fun i => (pRideProtocol attackGrid sampleBlind).outputOfView i (views i))).map
+            (views, fun i =>
+              (pRideProtocol attackGrid he sampleKey sampleBlind).outputOfView i (views i))).map
           (Prod.map ({0} : Finset (Fin 3)).restrict id)).bind
-        (fun r => Cslib.ProbComp.eval (pRideAttackDistinguisher r)) = PMF.pure false := by
+        (fun r => Cslib.ProbComp.eval (pRideAttackDistinguisher he r)) = PMF.pure false := by
     intro coins
     rw [pRideProtocol_steps_evalWith, PMF.pure_map, PMF.pure_map, PMF.pure_bind]
     simp only [pRideAttackDistinguisher, Cslib.ProbComp.eval_pure]
-    have hrej := attack_rejects_driver2 dThreshold (coins 2).1.1 (coins 2).1.2 (coins 2).2
-    exact congrArg PMF.pure (decide_eq_false hrej)
+    dsimp only [Prod.map, Function.id_def, Finset.restrict, riderBlindedPayload,
+      Round.deliverMessage, mkPRideInput]
+    obtain ⟨_, hVT, hVC⟩ := riderDec_eq_permutedBlindComparison he hhe attackGrid
+      (mkPRideInput attackRiderLoc dThreshold attackDriver2) coins
+    dsimp only [mkPRideInput] at hVT hVC
+    refine congrArg PMF.pure (decide_eq_false ?_)
+    rw [hVT, hVC]
+    exact attack_rejects_driver2 dThreshold (coins 2).1.1 (coins 2).1.2 (coins 2).2
   simp_rw [hconst]
   exact PMF.bind_const _ _
 
-private lemma idealJoint_driver1_eq_driver2 (dThreshold : ℤ)
-    (S : CoalitionSimulator pRideSchedule PRideIn PRideCoins PRideOut {0}) :
+private lemma idealJoint_driver1_eq_driver2 (dThreshold : ℤ) {PK SK CT : Type} (he : SHE PK SK CT)
+    (S : CoalitionSimulator (pRideSchedule PK CT) PRideIn (PRideCoins he) PRideOut {0}) :
     idealJoint (pRideFunctionality attackGrid) {0} S
       (mkPRideInput attackRiderLoc dThreshold attackDriver1) =
     idealJoint (pRideFunctionality attackGrid) {0} S
@@ -530,27 +690,31 @@ private lemma idealJoint_driver1_eq_driver2 (dThreshold : ℤ)
   rw [hin, hout]
 
 /-- **Main Cryptographic Invalidation Theorem (Refutation of pRide Theorem 4, `main.tex:286-290`)**:
-for EVERY threshold `dThreshold : ℤ`, EVERY SP blinding & corner-permutation sampler
+for EVERY threshold `dThreshold : ℤ`, EVERY sound SHE scheme `he : SHE PK SK CT`, EVERY Rider
+key-pair sampler `sampleKey`, EVERY SP blinding & corner-permutation sampler
 `sampleBlind : ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner)`, and EVERY (even computationally
 unbounded!) `CoalitionSimulator S` for the semi-honest rider `{0}`, the sum of distinguishing
-advantages of `pRideAttackDistinguisher` on the two identically-leaking inputs `x₁, x₂` is at
+advantages of `pRideAttackDistinguisher he` on the two identically-leaking inputs `x₁, x₂` is at
 least `1`. -/
-theorem pRide_semiHonest_advantage_sum_ge_one (dThreshold : ℤ)
+theorem pRide_semiHonest_advantage_sum_ge_one (dThreshold : ℤ) {PK SK CT : Type}
+    (he : SHE PK SK CT) (hhe : he.Sound)
+    (sampleKey : Cslib.ProbComp { kp : PK × SK // he.validKeyPair kp.1 kp.2 = true })
     (sampleBlind : Cslib.ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner))
-    (S : CoalitionSimulator pRideSchedule PRideIn PRideCoins PRideOut {0}) :
+    (S : CoalitionSimulator (pRideSchedule PK CT) PRideIn (PRideCoins he) PRideOut {0}) :
     (1 : ℝ≥0) ≤
-      semiHonestAdvantage (pRideProtocol attackGrid sampleBlind) noOracleWorld
+      semiHonestAdvantage (pRideProtocol attackGrid he sampleKey sampleBlind) noOracleWorld
         (pRideFunctionality attackGrid) {0} S
-        (mkPRideInput attackRiderLoc dThreshold attackDriver1) pRideAttackDistinguisher +
-      semiHonestAdvantage (pRideProtocol attackGrid sampleBlind) noOracleWorld
+        (mkPRideInput attackRiderLoc dThreshold attackDriver1) (pRideAttackDistinguisher he) +
+      semiHonestAdvantage (pRideProtocol attackGrid he sampleKey sampleBlind) noOracleWorld
         (pRideFunctionality attackGrid) {0} S
-        (mkPRideInput attackRiderLoc dThreshold attackDriver2) pRideAttackDistinguisher := by
+        (mkPRideInput attackRiderLoc dThreshold attackDriver2) (pRideAttackDistinguisher he) := by
   unfold semiHonestAdvantage
-  rw [real_game_driver1 dThreshold sampleBlind, real_game_driver2 dThreshold sampleBlind,
-      idealJoint_driver1_eq_driver2 dThreshold S]
+  rw [real_game_driver1 dThreshold he hhe sampleKey sampleBlind,
+      real_game_driver2 dThreshold he hhe sampleKey sampleBlind,
+      idealJoint_driver1_eq_driver2 dThreshold he S]
   set G_ideal := Cslib.ProbComp.eval
     (idealJoint (pRideFunctionality attackGrid) {0} S
-      (mkPRideInput attackRiderLoc dThreshold attackDriver2) >>= pRideAttackDistinguisher)
+      (mkPRideInput attackRiderLoc dThreshold attackDriver2) >>= pRideAttackDistinguisher he)
   have h1 : Game.advantage (PMF.pure true) (PMF.pure false) = 1 := by
     simp [Game.advantage_pure_false, Game.succProbability]
   calc (1 : ℝ≥0)
@@ -560,26 +724,30 @@ theorem pRide_semiHonest_advantage_sum_ge_one (dThreshold : ℤ)
     _ = Game.advantage G_ideal (PMF.pure true) + Game.advantage G_ideal (PMF.pure false) := by
         rw [Game.advantage_comm (PMF.pure true) G_ideal]
 
-/-- Universal `≥ 1/2` semi-honest distinguishing advantage lower bound against EVERY simulator `S`
-and EVERY SP blinding/permutation distribution `sampleBlind`. -/
-theorem pRide_semiHonest_advantage_ge_half (dThreshold : ℤ)
+/-- Universal `≥ 1/2` semi-honest distinguishing advantage lower bound against EVERY simulator `S`,
+EVERY sound `SHE`, EVERY Rider key-pair sampler `sampleKey`, and EVERY SP blinding/permutation
+distribution `sampleBlind`. -/
+theorem pRide_semiHonest_advantage_ge_half (dThreshold : ℤ) {PK SK CT : Type}
+    (he : SHE PK SK CT) (hhe : he.Sound)
+    (sampleKey : Cslib.ProbComp { kp : PK × SK // he.validKeyPair kp.1 kp.2 = true })
     (sampleBlind : Cslib.ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner))
-    (S : CoalitionSimulator pRideSchedule PRideIn PRideCoins PRideOut {0}) :
+    (S : CoalitionSimulator (pRideSchedule PK CT) PRideIn (PRideCoins he) PRideOut {0}) :
     (1 / 2 : ℝ≥0) ≤
       max
-        (semiHonestAdvantage (pRideProtocol attackGrid sampleBlind) noOracleWorld
+        (semiHonestAdvantage (pRideProtocol attackGrid he sampleKey sampleBlind) noOracleWorld
           (pRideFunctionality attackGrid) {0} S
-          (mkPRideInput attackRiderLoc dThreshold attackDriver1) pRideAttackDistinguisher)
-        (semiHonestAdvantage (pRideProtocol attackGrid sampleBlind) noOracleWorld
+          (mkPRideInput attackRiderLoc dThreshold attackDriver1) (pRideAttackDistinguisher he))
+        (semiHonestAdvantage (pRideProtocol attackGrid he sampleKey sampleBlind) noOracleWorld
           (pRideFunctionality attackGrid) {0} S
-          (mkPRideInput attackRiderLoc dThreshold attackDriver2) pRideAttackDistinguisher) := by
-  have hsum := pRide_semiHonest_advantage_sum_ge_one dThreshold sampleBlind S
-  set a := semiHonestAdvantage (pRideProtocol attackGrid sampleBlind) noOracleWorld
+          (mkPRideInput attackRiderLoc dThreshold attackDriver2)
+          (pRideAttackDistinguisher he)) := by
+  have hsum := pRide_semiHonest_advantage_sum_ge_one dThreshold he hhe sampleKey sampleBlind S
+  set a := semiHonestAdvantage (pRideProtocol attackGrid he sampleKey sampleBlind) noOracleWorld
     (pRideFunctionality attackGrid) {0} S
-    (mkPRideInput attackRiderLoc dThreshold attackDriver1) pRideAttackDistinguisher
-  set b := semiHonestAdvantage (pRideProtocol attackGrid sampleBlind) noOracleWorld
+    (mkPRideInput attackRiderLoc dThreshold attackDriver1) (pRideAttackDistinguisher he)
+  set b := semiHonestAdvantage (pRideProtocol attackGrid he sampleKey sampleBlind) noOracleWorld
     (pRideFunctionality attackGrid) {0} S
-    (mkPRideInput attackRiderLoc dThreshold attackDriver2) pRideAttackDistinguisher
+    (mkPRideInput attackRiderLoc dThreshold attackDriver2) (pRideAttackDistinguisher he)
   have hR : (1 : ℝ) ≤ (a : ℝ) + (b : ℝ) := by exact_mod_cast hsum
   have hmax : (1 / 2 : ℝ) ≤ max (a : ℝ) (b : ℝ) := by
     rcases le_total (a : ℝ) (b : ℝ) with hab | hba
@@ -588,59 +756,68 @@ theorem pRide_semiHonest_advantage_ge_half (dThreshold : ℤ)
   exact_mod_cast hmax
 
 /-- Enhanced pRide is NOT 1-private (`PerfectSemiHonestPrivateLe 1`) against a semi-honest rider
-for ANY SP blinding/permutation distribution. -/
-theorem pRide_not_perfectSemiHonestPrivateLe_one
+for ANY sound `SHE`, ANY key sampler `sampleKey`, and ANY SP blinding/permutation distribution. -/
+theorem pRide_not_perfectSemiHonestPrivateLe_one {PK SK CT : Type}
+    (he : SHE PK SK CT) (hhe : he.Sound)
+    (sampleKey : Cslib.ProbComp { kp : PK × SK // he.validKeyPair kp.1 kp.2 = true })
     (sampleBlind : Cslib.ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner)) :
-    ¬ ∃ S, PerfectSemiHonestPrivateLe 1 (pRideProtocol attackGrid sampleBlind) noOracleWorld
-      (pRideFunctionality attackGrid) S := by
+    ¬ ∃ S, PerfectSemiHonestPrivateLe 1 (pRideProtocol attackGrid he sampleKey sampleBlind)
+      noOracleWorld (pRideFunctionality attackGrid) S := by
   rintro ⟨S, hpriv⟩
-  have hsum := pRide_semiHonest_advantage_sum_ge_one 200 sampleBlind (S {0})
+  have hsum := pRide_semiHonest_advantage_sum_ge_one 200 he hhe sampleKey sampleBlind (S {0})
   have h1 := hpriv.semiHonestAdvantage_eq_zero (I := {0}) (by simp)
-    (mkPRideInput attackRiderLoc 200 attackDriver1) pRideAttackDistinguisher
+    (mkPRideInput attackRiderLoc 200 attackDriver1) (pRideAttackDistinguisher he)
   have h2 := hpriv.semiHonestAdvantage_eq_zero (I := {0}) (by simp)
-    (mkPRideInput attackRiderLoc 200 attackDriver2) pRideAttackDistinguisher
+    (mkPRideInput attackRiderLoc 200 attackDriver2) (pRideAttackDistinguisher he)
   rw [h1, h2, add_zero] at hsum
   exact absurd hsum (by norm_num)
 
-/-- Enhanced pRide is NOT perfectly semi-honest private for ANY SP blinding/permutation
-distribution. -/
-theorem pRide_not_perfectSemiHonestPrivate
+/-- Enhanced pRide is NOT perfectly semi-honest private for ANY sound `SHE`, ANY key sampler
+`sampleKey`, and ANY SP blinding/permutation distribution. -/
+theorem pRide_not_perfectSemiHonestPrivate {PK SK CT : Type}
+    (he : SHE PK SK CT) (hhe : he.Sound)
+    (sampleKey : Cslib.ProbComp { kp : PK × SK // he.validKeyPair kp.1 kp.2 = true })
     (sampleBlind : Cslib.ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner)) :
-    ¬ ∃ S, PerfectSemiHonestPrivate (pRideProtocol attackGrid sampleBlind) noOracleWorld
-      (pRideFunctionality attackGrid) S := by
+    ¬ ∃ S, PerfectSemiHonestPrivate (pRideProtocol attackGrid he sampleKey sampleBlind)
+      noOracleWorld (pRideFunctionality attackGrid) S := by
   rintro ⟨S, hpriv⟩
-  exact pRide_not_perfectSemiHonestPrivateLe_one sampleBlind ⟨S, hpriv.le 1⟩
+  exact pRide_not_perfectSemiHonestPrivateLe_one he hhe sampleKey sampleBlind ⟨S, hpriv.le 1⟩
 
-/-- **Asymptotic Security Break (`¬ Negligible`)**: for ANY family of SP blinding/permutation
-samplers `sampleBlind : ℕ → ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner)` (e.g. uniform on
-`[1, 2^n]² × S₄`, generalizing `[1, 2^24]` in `main.tex:711`) and ANY family of unbounded
-simulators `S`, the worst-case semi-honest advantage is bounded below by `1/2` and therefore
-NOT `Negligible`. -/
-theorem pRide_advantage_not_negligible (dThreshold : ℤ)
+/-- **Asymptotic Security Break (`¬ Negligible`)**: for ANY sound `SHE`, ANY family of Rider
+key-pair samplers `sampleKey`, ANY family of SP blinding/permutation samplers `sampleBlind : ℕ →
+ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner)` (e.g. uniform on `[1, 2^n]² × S₄`, generalizing
+`[1, 2^24]` in `main.tex:711`), and ANY family of unbounded simulators `S`, the worst-case
+semi-honest advantage is bounded below by `1/2` and therefore NOT `Negligible`. -/
+theorem pRide_advantage_not_negligible (dThreshold : ℤ) {PK SK CT : Type}
+    (he : SHE PK SK CT) (hhe : he.Sound)
+    (sampleKey : ℕ → Cslib.ProbComp { kp : PK × SK // he.validKeyPair kp.1 kp.2 = true })
     (sampleBlind : ℕ → Cslib.ProbComp ((ℕ+ × ℕ+) × Equiv.Perm Corner))
-    (S : ℕ → CoalitionSimulator pRideSchedule PRideIn PRideCoins PRideOut {0}) :
+    (S : ℕ → CoalitionSimulator (pRideSchedule PK CT) PRideIn (PRideCoins he) PRideOut {0}) :
     ¬ Negligible (fun n =>
       max
-        (semiHonestAdvantage (pRideProtocol attackGrid (sampleBlind n)) noOracleWorld
-          (pRideFunctionality attackGrid) {0} (S n)
-          (mkPRideInput attackRiderLoc dThreshold attackDriver1) pRideAttackDistinguisher)
-        (semiHonestAdvantage (pRideProtocol attackGrid (sampleBlind n)) noOracleWorld
-          (pRideFunctionality attackGrid) {0} (S n)
-          (mkPRideInput attackRiderLoc dThreshold attackDriver2) pRideAttackDistinguisher)) := by
+        (semiHonestAdvantage (pRideProtocol attackGrid he (sampleKey n) (sampleBlind n))
+          noOracleWorld (pRideFunctionality attackGrid) {0} (S n)
+          (mkPRideInput attackRiderLoc dThreshold attackDriver1) (pRideAttackDistinguisher he))
+        (semiHonestAdvantage (pRideProtocol attackGrid he (sampleKey n) (sampleBlind n))
+          noOracleWorld (pRideFunctionality attackGrid) {0} (S n)
+          (mkPRideInput attackRiderLoc dThreshold attackDriver2)
+          (pRideAttackDistinguisher he))) := by
   intro hneg
   rw [negligible_iff] at hneg
   obtain ⟨m, hm⟩ := hneg 0 (1 / 2) (by norm_num)
   have hlt := hm m le_rfl
-  have hge := pRide_semiHonest_advantage_ge_half dThreshold (sampleBlind m) (S m)
+  have hge := pRide_semiHonest_advantage_ge_half dThreshold he hhe
+    (sampleKey m) (sampleBlind m) (S m)
   simp only [pow_zero, one_mul] at hlt
   exact not_lt_of_ge hge hlt
 
 /-! ### Part 3: Joint Intended-Domain Non-Vacuity Witness -/
 
 /-- Joint non-degenerate intended-domain witness verifying all components of the enhanced pRide
-protocol and our complete harvesting attack simultaneously on non-square grid `[0, 10] × [0, 12]`,
-rider `(-1, 1)` in adjacent West cell `(-1, 0)`, driver `(3, 3)` in cell `(0, 0)`, and positive
-blinding parameters `(e, r) = (17, 43)`. -/
+protocol (including sound `SHE.polyEvalInst` and non-trivial corner permutation `σ`) and our
+complete harvesting attack simultaneously on non-square grid `[0, 10] × [0, 12]`, rider `(-1, 1)`
+in adjacent West cell `(-1, 0)`, driver `(3, 3)` in cell `(0, 0)`, and positive blinding
+parameters `(e, r) = (17, 43)`. -/
 theorem end_to_end_attack_nonvacuity_witness :
     let sys := attackGridSystem
     let riderCell : ℤ × ℤ := (-1, 0)
@@ -651,13 +828,17 @@ theorem end_to_end_attack_nonvacuity_witness :
     let e : ℤ := 17
     let r : ℤ := 43
     let dThreshold : ℤ := 200
+    let σ : Equiv.Perm Corner := Equiv.swap .ll .ru
     let bc := blindComparison e r dThreshold g p
+    let pbc := permutedBlindComparison e r dThreshold σ g p
+    SHE.polyEvalInst.Sound ∧
+    SHE.polyEvalInst.validKeyPair 5 5 = true ∧
     sys.width ≠ sys.height ∧
     driverCell ∈ GridSystem.adjacentCells riderCell ∧
     (sys.cell riderCell).ContainsStrict riderLoc ∧
     g.ContainsStrict p ∧
     0 < e ∧ 0 < r ∧
-    privateCompare bc = true ∧
+    privateCompare pbc = true ∧
     recoverE g bc = 17 ∧
     recoverR (recoverE g bc) dThreshold bc.vThreshold = 43 ∧
     reconstructPoint g (g.cornerSqDist p .ll) (g.cornerSqDist p .lu) (g.cornerSqDist p .rl) = p ∧
@@ -665,13 +846,16 @@ theorem end_to_end_attack_nonvacuity_witness :
     (candidatesInCells sys (GridSystem.adjacentCells riderCell)
       [g.cornerSqDist p .ll, g.cornerSqDist p .lu,
        g.cornerSqDist p .rl, g.cornerSqDist p .ru]).card = 16 ∧
-    p ∈ harvestLocations sys riderCell riderLoc dThreshold (sqDist riderLoc p) bc := by
-  refine ⟨by decide, by decide, ⟨by decide, by decide, by decide, by decide⟩,
+    p ∈ harvestLocations sys riderCell riderLoc dThreshold (sqDist riderLoc p) pbc := by
+  refine ⟨SHE.polyEvalInst_sound, by decide, by decide, by decide,
+    ⟨by decide, by decide, by decide, by decide⟩,
     ⟨by decide, by decide, by decide, by decide⟩, by decide, by decide,
-    by decide, by decide, by decide, by decide, by decide, ?_, ?_⟩
+    ?_, by decide, by decide, by decide, by decide, ?_, ?_⟩
+  · rw [privateCompare_permutedBlindComparison (by omega : (0 : ℤ) < 17)]
+    decide
   · exact card_sr1_candidates_eq_sixteen (sys := attackGridSystem) (by decide) (-1, 0) (0, 0)
       attackDriver1 ⟨by decide, by decide, by decide, by decide⟩ (by decide) (by decide) rfl
   · exact mem_harvestLocations_self attackGridSystem (by decide) attackRiderLoc attackDriver1
-      (by omega : (0 : ℤ) < 17) 43 200 (by decide)
+      (by omega : (0 : ℤ) < 17) 43 200 (Equiv.swap .ll .ru) (by decide)
 
 end Papers.arxiv_2210_13263

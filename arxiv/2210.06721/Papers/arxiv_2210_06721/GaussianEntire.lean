@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Daniel Abreu, "Local maxima of white
-   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721,
+   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721v1,
    https://arxiv.org/abs/2210.06721, DOI: https://doi.org/10.1007/s00041-022-09979-7. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -36,34 +36,34 @@ sure polynomial growth (`IsTemperedSeq`) and almost sure failure of square-summa
 Gaussian entire function `gef`, the Chern critical field `chernCritFun`, white-noise STFT and
 spectrograms, entire smoothness and termwise differentiation on tempered sequences, pointwise and
 joint measurability, and the STFT–GEF identities for the first two Hermite windows from Abreu
-(`arXiv:2210.06721`), under standard Lean axioms.
+(`arXiv:2210.06721v1`), under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.06721».whiteNoiseMeasure`, `Papers.«arxiv-2210.06721».IsTemperedSeq`,
-  `Papers.«arxiv-2210.06721».ae_isTemperedSeq_whiteNoiseMeasure`,
-  `Papers.«arxiv-2210.06721».ae_not_summable_norm_sq_whiteNoiseMeasure`,
-  `Papers.«arxiv-2210.06721».measurableSet_isTemperedSeq`,
-  `Papers.«arxiv-2210.06721».whiteNoisePairing`: i.i.d. standard complex Gaussian sequence space,
+* `Papers.arxiv_2210_06721.whiteNoiseMeasure`, `Papers.arxiv_2210_06721.IsTemperedSeq`,
+  `Papers.arxiv_2210_06721.ae_isTemperedSeq_whiteNoiseMeasure`,
+  `Papers.arxiv_2210_06721.ae_not_summable_norm_sq_whiteNoiseMeasure`,
+  `Papers.arxiv_2210_06721.measurableSet_isTemperedSeq`,
+  `Papers.arxiv_2210_06721.whiteNoisePairing`: i.i.d. standard complex Gaussian sequence space,
   almost sure temperedness and non-`ℓ²` property, and tempered pairing.
-* `Papers.«arxiv-2210.06721».gef`, `Papers.«arxiv-2210.06721».chernCritFun`,
-  `Papers.«arxiv-2210.06721».whiteNoiseStft`, `Papers.«arxiv-2210.06721».whiteNoiseSpectrogram`:
+* `Papers.arxiv_2210_06721.gef`, `Papers.arxiv_2210_06721.chernCritFun`,
+  `Papers.arxiv_2210_06721.whiteNoiseStft`, `Papers.arxiv_2210_06721.whiteNoiseSpectrogram`:
   Gaussian entire function, Chern raising field, and white-noise STFT and spectrogram.
-* `Papers.«arxiv-2210.06721».differentiable_gef`, `Papers.«arxiv-2210.06721».contDiff_gef`,
-  `Papers.«arxiv-2210.06721».deriv_gef`, `Papers.«arxiv-2210.06721».deriv_deriv_gef`,
-  `Papers.«arxiv-2210.06721».chernRaise_gef_eq_chernCritFun`,
-  `Papers.«arxiv-2210.06721».contDiff_chernRaise_gef`,
-  `Papers.«arxiv-2210.06721».contDiff_chernRaise_chernRaise_gef`: convergence, analyticity,
+* `Papers.arxiv_2210_06721.differentiable_gef`, `Papers.arxiv_2210_06721.contDiff_gef`,
+  `Papers.arxiv_2210_06721.deriv_gef`, `Papers.arxiv_2210_06721.deriv_deriv_gef`,
+  `Papers.arxiv_2210_06721.chernRaise_gef_eq_chernCritFun`,
+  `Papers.arxiv_2210_06721.contDiff_chernRaise_gef`,
+  `Papers.arxiv_2210_06721.contDiff_chernRaise_chernRaise_gef`: convergence, analyticity,
   smoothness, and termwise derivatives for tempered sequences.
-* `Papers.«arxiv-2210.06721».whiteNoiseStft_hermiteFunZero_eq`,
-  `Papers.«arxiv-2210.06721».whiteNoiseSpectrogram_hermiteFunZero_eq`,
-  `Papers.«arxiv-2210.06721».whiteNoiseStft_hermiteFunOne_eq`,
-  `Papers.«arxiv-2210.06721».whiteNoiseSpectrogram_hermiteFunOne_eq`: exact STFT–GEF and
+* `Papers.arxiv_2210_06721.whiteNoiseStft_hermiteFunZero_eq`,
+  `Papers.arxiv_2210_06721.whiteNoiseSpectrogram_hermiteFunZero_eq`,
+  `Papers.arxiv_2210_06721.whiteNoiseStft_hermiteFunOne_eq`,
+  `Papers.arxiv_2210_06721.whiteNoiseSpectrogram_hermiteFunOne_eq`: exact STFT–GEF and
   spectrogram identifications for `hermiteFunLp 0` and `hermiteFunLp 1`.
 
 ## Source correspondence
 
-* Section 2.2 (`\label{wn}`, `\label{calc}`, `\label{GEF}`, `\label{H}`, `\label{GnEF}`,
+* Section 2.2 (Eq. (2.5), Eq. (2.6), Eq. (2.7), Eq. (2.8), Eq. (2.10),
   `21136FIN.tex:294-364`): `whiteNoiseMeasure`, `IsTemperedSeq`,
   `ae_isTemperedSeq_whiteNoiseMeasure`, `ae_not_summable_norm_sq_whiteNoiseMeasure`,
   `whiteNoisePairing`, `gef`, `chernCritFun`, `whiteNoiseStft`, `whiteNoiseSpectrogram`,

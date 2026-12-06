@@ -89,7 +89,7 @@ Theorem 2, Theorem 3, Theorem 4 (`L²` and `L^∞`), and Corollary 1 for `d = 1`
 `s = 1`, `N = 8`, `n = 10 ^ 8`, `f(x) = 2 + cos(2π x)`, i.i.d. `betaProdMeasure 1 (-1 / 2)`
 design points, and independent Rademacher `±1` noises (`σ = 1`). -/
 theorem joint_theorems_nonvacuity_witness :
-    let d : ℕ := 1; let α : ℝ := -1 / 2; let s : ℝ := 1; let N : ℕ := 8
+    (let d : ℕ := 1; let α : ℝ := -1 / 2; let s : ℝ := 1; let N : ℕ := 8
     let M_f : ℝ := 3; let σ : ℝ := 1; let n : ℕ := 10 ^ 8
     let u₀ : PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2) :=
       PeriodicBox.single (unitLen d) (s + (d : ℝ) / 2) 0 (2 : ℂ) +
@@ -137,10 +137,10 @@ theorem joint_theorems_nonvacuity_witness :
     (∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
       jacobiWeightedNorm d α
           (fun x ↦ realBoxEval u₀ x - jacobiProj d α N (realBoxEval u₀) x) ≤
-        C₁ * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u₀‖ ∧
+        C₁ * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u₀‖ ∧
       ∀ x ∈ unitCube d,
         |realBoxEval u₀ x - jacobiProj d α N (realBoxEval u₀) x| ≤
-          C₂ * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) *
+          C₂ * ((d : ℝ) / (s - (d : ℝ) * (α + 1))) *
             (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u₀‖) ∧
     (let N_seq : ℕ → ℕ := fun m ↦ Nat.ceil ((m : ℝ) ^ (1 / (2 * s + (d : ℝ))))
       ∃ C : ℝ, 0 < C ∧ ∃ n₀ : ℕ, 1 ≤ n₀ ∧ ∀ m ≥ n₀,
@@ -157,7 +157,7 @@ theorem joint_theorems_nonvacuity_witness :
           ∫ ω, jacobiWeightedNormSq d α
               (fun x ↦ realBoxEval u₀ x -
                 truncJacobiEstimator α (N_seq m) M_f (X' · ω) (Y' · ω) x) ∂μ' ≤
-            C * (m : ℝ) ^ (-(2 * s) / (2 * s + (d : ℝ)))) := by
+            C * (m : ℝ) ^ (-(2 * s) / (2 * s + (d : ℝ))))) := by
   intro d α s N M_f σ n u₀ νX rad νε μ X ε Y G
   have hα : -1 / 2 ≤ α := by norm_num [α]
   have hα_gt : -1 < α := by norm_num [α]
@@ -401,10 +401,10 @@ theorem joint_theorems_nonvacuity_witness :
   have hthm4 : ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
       jacobiWeightedNorm d α
           (fun x ↦ realBoxEval u₀ x - jacobiProj d α N (realBoxEval u₀) x) ≤
-        C₁ * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u₀‖ ∧
+        C₁ * Real.sqrt ((d : ℝ) / (2 * s)) * (N : ℝ) ^ (-s) * ‖u₀‖ ∧
       ∀ x ∈ unitCube d,
         |realBoxEval u₀ x - jacobiProj d α N (realBoxEval u₀) x| ≤
-          C₂ * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) *
+          C₂ * ((d : ℝ) / (s - (d : ℝ) * (α + 1))) *
             (N : ℝ) ^ (-s + (d : ℝ) * (α + 1)) * ‖u₀‖ := by
     obtain ⟨C₁, C₂, hC₁, hC₂, hbd⟩ := sobolev_jacobiProj_error d hα
     have hlog : (s + (d : ℝ) + 1 / 2) / Real.log 2 ≤ (N : ℝ) / Real.log N := by

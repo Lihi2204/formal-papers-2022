@@ -10,16 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_01256.GaussianHeatExtrema
 public import Papers.arxiv_2209_01256.WassersteinPDE
 
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Papers.arxiv_2209_01256.GaussianHeatExtrema
 
 /-!
 # Linear Lifting of Smooth PDE Supersolutions
 
-Formalization of Section 4 (Eq. `\label{eq:simplepde}`, Lemma 4.1 `\label{lem:simplesuper}`, and
+Formalization of Section 4 (Eq. (4.1), Lemma 4.1, and
 Remark 4.1) of Bayraktar, Ekren, and Zhang, *A PDE approach for regret bounds under partial
 monitoring* (`arXiv:2209.01256v1`, `arXiv:2209.01256`), proved under standard Lean axioms.
 
@@ -37,7 +37,7 @@ monitoring* (`arXiv:2209.01256v1`, `arXiv:2209.01256`), proved under standard Le
 ## Source correspondence
 
 - `BEZ_verification_sep1.tex` (`arXiv:2209.01256v1`):
-  - Sec. 4, Eq. `\label{eq:simplepde}` & Lemma 4.1 `\label{lem:simplesuper}` (L596–625):
+  - Sec. 4, Eq. (4.1) & Lemma 4.1 (L596–625):
     `IsSimplePDESupersolution`, `linearLiftFunctional`, `simple_supersolution_linear_lift`.
   - Sec. 4, Remark 4.1 (L627–634): `remark_nonlinear_pde_non_lift`.
 
@@ -49,7 +49,7 @@ $\partial_{x^i}\phi \ge 0$ required so $\beta^*_n(m) = \partial_x \phi(t_n, [\wi
 lies in the probability simplex $\mathcal{P}([K])$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,9 +68,9 @@ private abbrev Mat (K : ℕ) : Type := Matrix (Fin K) (Fin K) ℝ
 
 section SupersolutionLift
 
-/-- Smooth Euclidean supersolution condition (`\label{eq:simplepde}`, supplemented with
+/-- Smooth Euclidean supersolution condition (Eq. (4.1), supplemented with
 $\partial_{x^i}\phi \ge 0$ so the induced gradient policy lies in $\mathcal{P}([K])$). -/
-def IsSimplePDESupersolution {K : ℕ} (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ) : Prop :=
+@[expose] def IsSimplePDESupersolution {K : ℕ} (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ) : Prop :=
   (∀ t ∈ Set.Ico (0 : ℝ) 1, ContDiff ℝ 2 (φ t)) ∧
   (∀ t ∈ Set.Ico (0 : ℝ) 1, ∀ x : EuclideanSpace ℝ (Fin K),
     DifferentiableAt ℝ (fun τ ↦ φ τ x) t) ∧
@@ -102,7 +102,7 @@ lemma isSimplePDESupersolution_def {K : ℕ} (φ : ℝ → EuclideanSpace ℝ (F
 
 /-- Linear lift $\Phi(t, m) := \int \phi(t, x) \, m(dx)$ on
 $[0, 1] \times \mathcal{P}_2(\mathbb{R}^K)$ in Lemma 4.1. -/
-def linearLiftFunctional {K : ℕ} (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ)
+@[expose] def linearLiftFunctional {K : ℕ} (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ)
     (t : ℝ) (m : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K))) : ℝ :=
   ∫ x, φ t x ∂((m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) :
     Measure (EuclideanSpace ℝ (Fin K)))
@@ -215,9 +215,9 @@ lemma trace_expectMatrix_mul_stepSecondMoment {K : ℕ}
             fun p _ ↦ integrable_finsetSum Finset.univ fun q _ ↦ hterm_int p q]
 
 /-- Lemma 4.1: if $\phi$ is a smooth supersolution of
-`\label{eq:simplepde}` with quadratic growth bounds, then $\Phi(t, m) = \int \phi(t, x)\,dm(x)$
-is Wasserstein $C^2$ with derivatives `(4.2)` and satisfies both
-Wasserstein supersolution inequalities (`\label{eq:originalPDEu}` and `\label{eq:originalPDE}`). -/
+Eq. (4.1) with quadratic growth bounds, then $\Phi(t, m) = \int \phi(t, x)\,dm(x)$
+is Wasserstein $C^2$ with derivatives Eq. (4.2) and satisfies both
+Wasserstein supersolution inequalities (Eq. (3.8) and Eq. (3.7)). -/
 theorem simple_supersolution_linear_lift {K : ℕ} (hK : 0 < K)
     {φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ} (hsup : IsSimplePDESupersolution φ)
     {t : ℝ} (ht : t ∈ Set.Ico (0 : ℝ) 1) {C : ℝ} (hC : 0 ≤ C)

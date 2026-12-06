@@ -36,7 +36,7 @@ for depth-`g` expected-norm decay, unsolvability in expectation, and total-varia
 ## Source correspondence
 
 * `aap-template.tex` (`arXiv:2204.10618v1`), Section 9:
-  * Proposition 9.1 (, `aap-template.tex:752-772`):
+  * Proposition 9.1 (`aap-template.tex:752-772`):
     `expectedMemDist_node_le_sqrt_one_add_sq`, `expectedMemDist_node_le`,
     `expectedMemDist_node_lt`.
   * Proposition 9.2 (`aap-template.tex:775-787`):

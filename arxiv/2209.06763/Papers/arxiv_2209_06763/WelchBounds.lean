@@ -20,37 +20,37 @@ import Mathlib.Data.Sym.Card
 # Classical Complex Welch Bounds
 
 Formalization of Section 1 (Welch Bounds) of K. Mahesh Krishna, *"p-adic Welch Bounds and p-adic
-Zauner Conjecture"* (`arXiv:2209.06763`): arbitrary-order and first-order complex Welch bounds
+Zauner Conjecture"* (`arXiv:2209.06763v1`): arbitrary-order and first-order complex Welch bounds
 for `n > d` unit vectors in `EuclideanSpace ℂ (Fin d)`, derived via lifting to normalized
 symmetric-tuple vectors in `EuclideanSpace ℂ (Sym (Fin d) m)` and reducing to the first-order
 complex Welch bound.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.06763».maxOffDiag`: off-diagonal maximum helper for `Fin n → Fin n → ℝ`.
-- `Papers.«arxiv-2209.06763».sum_norm_inner_pow_two_mul_ge`: higher-order sum Welch bound for
+- `Papers.arxiv_2209_06763.maxOffDiag`: off-diagonal maximum helper for `Fin n → Fin n → ℝ`.
+- `Papers.arxiv_2209_06763.sum_norm_inner_pow_two_mul_ge`: higher-order sum Welch bound for
   `n > d` unit vectors in `ℂ^d`.
-- `Papers.«arxiv-2209.06763».sum_norm_inner_sq_ge`: first-order sum Welch bound (`m = 1`).
-- `Papers.«arxiv-2209.06763».maxOffDiag_norm_inner_pow_two_mul_ge`: higher-order max Welch bound.
-- `Papers.«arxiv-2209.06763».maxOffDiag_norm_inner_sq_ge`: first-order max Welch bound.
-- `Papers.«arxiv-2209.06763».welch_bounds`: combined classical Welch bounds theorem.
+- `Papers.arxiv_2209_06763.sum_norm_inner_sq_ge`: first-order sum Welch bound (`m = 1`).
+- `Papers.arxiv_2209_06763.maxOffDiag_norm_inner_pow_two_mul_ge`: higher-order max Welch bound.
+- `Papers.arxiv_2209_06763.maxOffDiag_norm_inner_sq_ge`: first-order max Welch bound.
+- `Papers.arxiv_2209_06763.welch_bounds`: combined classical Welch bounds theorem.
 
 ## Source correspondence
 
 - `P-ADIC_WELCH.tex`:
-  - Section 1 (`\label{WELCHTHEOREM}`): `Papers.«arxiv-2209.06763».welch_bounds` and its four
-    component bounds (`sum_norm_inner_pow_two_mul_ge`, `sum_norm_inner_sq_ge`,
+  - Section 1, Theorem 1.1 (`P-ADIC_WELCH.tex:100-117`): `Papers.arxiv_2209_06763.welch_bounds`
+    and its four component bounds (`sum_norm_inner_pow_two_mul_ge`, `sum_norm_inner_sq_ge`,
     `maxOffDiag_norm_inner_pow_two_mul_ge`, `maxOffDiag_norm_inner_sq_ge`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_06763
 
 section MaxOffDiag
 
 /-- Maximum over off-diagonal index pairs `j ≠ k` in `Fin n`, returning `0` when `n ≤ 1`. -/
-noncomputable def maxOffDiag {n : ℕ} (f : Fin n → Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def maxOffDiag {n : ℕ} (f : Fin n → Fin n → ℝ) : ℝ :=
   if h : (Finset.univ : Finset (Fin n)).offDiag.Nonempty then
     ((Finset.univ : Finset (Fin n)).offDiag.image fun p ↦ f p.1 p.2).max' (h.image _)
   else 0

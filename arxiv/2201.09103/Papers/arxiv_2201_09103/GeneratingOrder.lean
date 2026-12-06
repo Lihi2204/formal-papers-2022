@@ -108,7 +108,7 @@ method of order two with improved stability*, `arXiv:2201.09103v1`, under standa
   $\alpha = 1$ rather than $\beta = 1$.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Complex Filter MeasureTheory Set
 open scoped ContDiff Topology
@@ -127,7 +127,7 @@ noncomputable def convQuad (β h t₀ : ℝ) (om : ℕ → ℝ) (f : ℝ → ℝ
 
 lemma convQuad_def (β h t₀ : ℝ) (om : ℕ → ℝ) (f : ℝ → ℝ) (n : ℕ) :
     convQuad β h t₀ om f n =
-      h ^ β * ∑ k ∈ Finset.range (n + 1), om k * f (t₀ + ((n : ℝ) - (k : ℝ)) * h) := rfl
+      h ^ β * ∑ k ∈ Finset.range (n + 1), om k * f (t₀ + ((n : ℝ) - (k : ℝ)) * h) := by rfl
 
 /-- Convolution quadrature for the Volterra integral equation augmented with starting weights
 $w_{n,k}$: $h^\beta \sum_{k=0}^s w_{n,k} f_k + h^\beta \sum_{k=0}^n w_k f_{n-k}$. -/
@@ -140,7 +140,7 @@ lemma vieStartingApprox_def (β h : ℝ) (s : ℕ) (wStart : ℕ → ℕ → ℝ
     (f : ℕ → ℝ) (n : ℕ) :
     vieStartingApprox β h s wStart w f n =
       h ^ β * ∑ k ∈ Finset.range (s + 1), wStart n k * f k +
-        h ^ β * ∑ k ∈ Finset.range (n + 1), w k * f (n - k) := rfl
+        h ^ β * ∑ k ∈ Finset.range (n + 1), w k * f (n - k) := by rfl
 
 /-- Grünwald–Letnikov (fractional backward Euler) discrete scheme
 $\sum_{k=0}^n g_k^{(\beta)} y_{n-k} = h^\beta f_n$ for $n = 1, \dots, N$. -/
@@ -151,7 +151,7 @@ def glSchemeHolds (β h : ℝ) (N : ℕ) (y f : ℕ → ℝ) : Prop :=
 lemma glSchemeHolds_def (β h : ℝ) (N : ℕ) (y f : ℕ → ℝ) :
     glSchemeHolds β h N y f ↔
       ∀ n : ℕ, 1 ≤ n → n ≤ N →
-        ∑ k ∈ Finset.range (n + 1), grunwaldWeight β k * y (n - k) = h ^ β * f n := Iff.rfl
+        ∑ k ∈ Finset.range (n + 1), grunwaldWeight β k * y (n - k) = h ^ β * f n := by rfl
 
 /-- Volterra integral equation FLMM scheme $y_n = h^\beta \sum_{k=0}^n \omega_k f_{n-k}$ for
 $n \ge 1$. -/
@@ -160,7 +160,7 @@ def vieSchemeHolds (β h : ℝ) (om y f : ℕ → ℝ) : Prop :=
 
 lemma vieSchemeHolds_def (β h : ℝ) (om y f : ℕ → ℝ) :
     vieSchemeHolds β h om y f ↔
-      ∀ n : ℕ, 1 ≤ n → y n = h ^ β * ∑ k ∈ Finset.range (n + 1), om k * f (n - k) := Iff.rfl
+      ∀ n : ℕ, 1 ≤ n → y n = h ^ β * ∑ k ∈ Finset.range (n + 1), om k * f (n - k) := by rfl
 
 /-- Grünwald-type FLMM scheme $\sum_{k=0}^n w_k y_{n-k} = h^\beta f_n$ for $n \ge 1$. -/
 def flmmSchemeHolds (β h : ℝ) (w y f : ℕ → ℝ) : Prop :=
@@ -168,7 +168,7 @@ def flmmSchemeHolds (β h : ℝ) (w y f : ℕ → ℝ) : Prop :=
 
 lemma flmmSchemeHolds_def (β h : ℝ) (w y f : ℕ → ℝ) :
     flmmSchemeHolds β h w y f ↔
-      ∀ n : ℕ, 1 ≤ n → ∑ k ∈ Finset.range (n + 1), w k * y (n - k) = h ^ β * f n := Iff.rfl
+      ∀ n : ℕ, 1 ≤ n → ∑ k ∈ Finset.range (n + 1), w k * y (n - k) = h ^ β * f n := by rfl
 
 /-- Two weight sequences `om, w : ℕ → ℝ` are causal convolution inverses if their discrete Cauchy
 product equals the Kronecker delta at $0$:
@@ -178,7 +178,7 @@ def IsCausalConvInverse (om w : ℕ → ℝ) : Prop :=
 
 lemma isCausalConvInverse_def (om w : ℕ → ℝ) :
     IsCausalConvInverse om w ↔
-      ∀ m : ℕ, ∑ j ∈ Finset.range (m + 1), w j * om (m - j) = if m = 0 then 1 else 0 := Iff.rfl
+      ∀ m : ℕ, ∑ j ∈ Finset.range (m + 1), w j * om (m - j) = if m = 0 then 1 else 0 := by rfl
 
 /-- Discrete causal convolution inversion is symmetric in `(om, w)`. -/
 theorem isCausalConvInverse_comm {om w : ℕ → ℝ} :
@@ -359,14 +359,14 @@ noncomputable def lubichVieGen (ρ σ : ℂ → ℂ) (β : ℝ) (ξ : ℂ) : ℂ
   (σ ξ⁻¹ / ρ ξ⁻¹) ^ (β : ℂ)
 
 lemma lubichVieGen_def (ρ σ : ℂ → ℂ) (β : ℝ) (ξ : ℂ) :
-    lubichVieGen ρ σ β ξ = (σ ξ⁻¹ / ρ ξ⁻¹) ^ (β : ℂ) := rfl
+    lubichVieGen ρ σ β ξ = (σ ξ⁻¹ / ρ ξ⁻¹) ^ (β : ℂ) := by rfl
 
 /-- Lubich FLMM generating function $\delta(\xi) = (\rho(1/\xi) / \sigma(1/\xi))^\beta$. -/
 noncomputable def lubichFlmmGen (ρ σ : ℂ → ℂ) (β : ℝ) (ξ : ℂ) : ℂ :=
   (ρ ξ⁻¹ / σ ξ⁻¹) ^ (β : ℂ)
 
 lemma lubichFlmmGen_def (ρ σ : ℂ → ℂ) (β : ℝ) (ξ : ℂ) :
-    lubichFlmmGen ρ σ β ξ = (ρ ξ⁻¹ / σ ξ⁻¹) ^ (β : ℂ) := rfl
+    lubichFlmmGen ρ σ β ξ = (ρ ξ⁻¹ / σ ξ⁻¹) ^ (β : ℂ) := by rfl
 
 /-- When the ratio $\sigma(\xi^{-1}) / \rho(\xi^{-1})$ lies off the branch cut $(-\infty, 0]$,
 the Lubich FLMM and VIE generating functions are reciprocals. -/
@@ -386,7 +386,7 @@ noncomputable def genFlmmSymbol (a b p q : ℂ → ℂ) (β : ℝ) (ξ : ℂ) : 
   (a ξ / b ξ) ^ (β : ℂ) * (p ξ / q ξ)
 
 lemma genFlmmSymbol_def (a b p q : ℂ → ℂ) (β : ℝ) (ξ : ℂ) :
-    genFlmmSymbol a b p q β ξ = (a ξ / b ξ) ^ (β : ℂ) * (p ξ / q ξ) := rfl
+    genFlmmSymbol a b p q β ξ = (a ξ / b ξ) ^ (β : ℂ) * (p ξ / q ξ) := by rfl
 
 end ConvolutionQuadrature
 
@@ -455,7 +455,9 @@ theorem isConsistentFLMMOfOrder_of_hasScaledSymbolOrder {β : ℝ} (hβ₀ : 0 <
     {δ : ℂ → ℂ} (hδ : ∀ ξ : ℂ, ‖ξ‖ ≤ 1 → HasSum (fun k : ℕ ↦ (w k : ℂ) * ξ ^ k) (δ ξ))
     {p : ℕ} (hp : 1 ≤ p) (hord : HasScaledSymbolOrder β δ p) :
     IsConsistentFLMMOfOrder β w p := by
+  rw [hasScaledSymbolOrder_def] at hord
   obtain ⟨r₀, hr₀, G, hG, hG0, hGj, hG_eq⟩ := hord
+  rw [isConsistentFLMMOfOrder_def]
   intro t₀ T ht₀T y hy hsupp
   obtain ⟨C, hC, hbd⟩ := shifted_flmmDiffOp_asymptotic_expansion hβ₀ hβ₁
     (q := p) (m := p + 3) (by omega) (by push_cast; linarith) 0 hw_abs hδ hr₀ hG
@@ -539,6 +541,7 @@ theorem hasScaledSymbolOrder_of_isConsistentFLMMOfOrder {β : ℝ} (hβ₀ : 0 <
   let y : ℝ → ℝ := fun t ↦ if 0 < t then t ^ (p + 4) else 0
   have hy_cd : ContDiff ℝ (p + 3) y := contDiff_ite_pos_pow (p + 3) (p + 4) (by omega)
   have hy_supp : ∀ τ ≤ (0 : ℝ), y τ = 0 := fun τ hτ ↦ by simp [y, not_lt.mpr hτ]
+  rw [isConsistentFLMMOfOrder_def] at hcons
   obtain ⟨C₁, hC₁, hbd₁⟩ := hcons (t₀ := 0) (T := 1) zero_lt_one hy_cd hy_supp
   obtain ⟨C₂, hC₂, hbd₂⟩ := shifted_flmmDiffOp_asymptotic_expansion hβ₀ hβ₁
     (q := p) (m := p + 3) (by omega) (by push_cast; linarith) 0 hw_abs hδ hr₀ hG
@@ -683,6 +686,7 @@ theorem hasScaledSymbolOrder_of_isConsistentFLMMOfOrder {β : ℝ} (hβ₀ : 0 <
         rw [iteratedDeriv_succ']
         exact ih (deriv F) hFa.deriv ⟨r, hr, hd_im⟩
     exact fun j ↦ hind j G hG0_an ⟨r₀, hr₀, hreal_G⟩
+  rw [hasScaledSymbolOrder_def]
   refine ⟨r₀, hr₀, G, hG, ?_, ?_, hG_eq⟩
   · have ha0 := ha_zero 0 hp
     simp only [a, iteratedDeriv_zero, Nat.factorial_zero, Nat.cast_one, div_one, ↓reduceIte] at ha0
@@ -710,8 +714,10 @@ theorem isConsistentFLMMOfOrder_iff_scaledSymbol_asymp {β : ℝ} (hβ₀ : 0 < 
       (fun x : ℝ ↦ flmmScaledSymbol β δ (x : ℂ) - 1) =O[𝓝[>] (0 : ℝ)] fun x ↦ x ^ p := by
   constructor
   · intro hcons
-    obtain ⟨r₀', hr₀', G', hG', hG0', hGj', hG'_eq⟩ :=
+    have hord :=
       hasScaledSymbolOrder_of_isConsistentFLMMOfOrder hβ₀ hβ₁ hw_abs hδ hp hcons hr₀ hG hG_eq
+    rw [hasScaledSymbolOrder_def] at hord
+    obtain ⟨r₀', hr₀', G', hG', hG0', hGj', hG'_eq⟩ := hord
     obtain ⟨r₁, hr₁, C, _, hbd⟩ := analyticAt_taylor_bound (hG' 0 (Metric.mem_ball_self hr₀')) p
     rw [Asymptotics.isBigO_iff]
     refine ⟨C, ?_⟩
@@ -752,14 +758,16 @@ theorem isConsistentFLMMOfOrder_iff_scaledSymbol_asymp {β : ℝ} (hβ₀ : 0 < 
           simpa [Metric.mem_ball, dist_zero_right, Real.norm_of_nonneg hx.1.le] using hx.2
         rw [hG_eq (x : ℂ) hx_ball (by simpa using hx.1), hsum_one x]) EventuallyEq.rfl
     have hcoeff := analyticAt_eq_of_isBigO hG0_an hO_G
-    refine isConsistentFLMMOfOrder_of_hasScaledSymbolOrder hβ₀ hβ₁ hw_abs hδ hp
-      ⟨r₀, hr₀, G, hG, ?_, ?_, hG_eq⟩
-    · have h0 := hcoeff 0 hp
-      simpa using h0
-    · intro j hj1 hjp
-      have hj := hcoeff j hjp
-      simp only [ite_eq_right_iff.mpr (fun h ↦ absurd h (by omega : j ≠ 0))] at hj
-      exact (div_eq_zero_iff.mp hj).resolve_right (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j))
+    have hord : HasScaledSymbolOrder β δ p := by
+      rw [hasScaledSymbolOrder_def]
+      refine ⟨r₀, hr₀, G, hG, ?_, ?_, hG_eq⟩
+      · have h0 := hcoeff 0 hp
+        simpa using h0
+      · intro j hj1 hjp
+        have hj := hcoeff j hjp
+        simp only [ite_eq_right_iff.mpr (fun h ↦ absurd h (by omega : j ≠ 0))] at hj
+        exact (div_eq_zero_iff.mp hj).resolve_right (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j))
+    exact isConsistentFLMMOfOrder_of_hasScaledSymbolOrder hβ₀ hβ₁ hw_abs hδ hp hord
 
 end Theorem2Consistency
 
@@ -1204,8 +1212,12 @@ theorem nflmm2ScaledSymbol_expansion (β : ℝ) :
     analyticOnNhd_cpow_const_of_slitPlane Metric.isOpen_ball
       (fun z _ ↦ analyticOnNhd_phiExp z (mem_univ z))
       (fun z hz ↦ Complex.mem_slitPlane_iff.mpr (Or.inl (hphi z hz))) (β : ℂ)
-  have hF₂_an : AnalyticOnNhd ℂ F₂ (Metric.ball (0 : ℂ) r₀) := fun z _ ↦
-    analyticAt_const.sub (analyticAt_const.mul (by simpa using analyticAt_cexp_const_mul (-1) z))
+  have hF₂_eq : F₂ = fun z : ℂ ↦ (1 + (β : ℂ) / 2) - ((β : ℂ) / 2) * Complex.exp (-z) :=
+    funext fun z ↦ nflmm2Poly_def β (Complex.exp (-z))
+  have hF₂_an : AnalyticOnNhd ℂ F₂ (Metric.ball (0 : ℂ) r₀) := by
+    rw [hF₂_eq]
+    exact fun z _ ↦
+      analyticAt_const.sub (analyticAt_const.mul (by simpa using analyticAt_cexp_const_mul (-1) z))
   have hG_an : AnalyticOnNhd ℂ G (Metric.ball (0 : ℂ) r₀) := hF₁_an.mul hF₂_an
   have hF₁0 : F₁ 0 = 1 := by simp [F₁, phiExp_zero]
   have hF₂0 : F₂ 0 = 1 := by simp [F₂]
@@ -1222,7 +1234,9 @@ theorem nflmm2ScaledSymbol_expansion (β : ℝ) :
     ring
   have hdF₂_eq : deriv F₂ = fun z : ℂ ↦ ((β : ℂ) / 2) * Complex.exp (-z) := by
     ext z
-    have hd : HasDerivAt F₂ (0 - ((β : ℂ) / 2) * (Complex.exp (-z) * -1)) z :=
+    rw [hF₂_eq]
+    have hd : HasDerivAt (fun w : ℂ ↦ (1 + (β : ℂ) / 2) - ((β : ℂ) / 2) * Complex.exp (-w))
+        (0 - ((β : ℂ) / 2) * (Complex.exp (-z) * -1)) z :=
       (hasDerivAt_const z _).sub (((Complex.hasDerivAt_exp (-z)).comp z
         (hasDerivAt_neg z)).const_mul _)
     exact hd.deriv.trans (by ring)
@@ -1292,6 +1306,7 @@ theorem nflmm2ScaledSymbol_order_two (β : ℝ) :
         fun x ↦ x ^ 2 := by
   obtain ⟨r₀, hr₀, G, hG, hG0, hG1, _, hG_eq⟩ := nflmm2ScaledSymbol_expansion β
   have hord : HasScaledSymbolOrder β (nflmm2Gen β) 2 := by
+    rw [hasScaledSymbolOrder_def]
     refine ⟨r₀, hr₀, G, hG, hG0, fun j hj1 hj2 ↦ ?_, hG_eq⟩
     obtain rfl : j = 1 := by omega
     exact hG1
@@ -1323,30 +1338,124 @@ theorem isConsistentFLMMOfOrder_nflmm2 {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β
     (fun _ hξ ↦ hasSum_nflmm2Weight_closedDisk hβ₀ hβ₁ hξ)
     (by norm_num) (nflmm2ScaledSymbol_order_two β).1
 
-/-- **Theorem 3 ($O(h^2)$ truncation error under $C^4$ regularity for $0 < \beta < 1$)**:
-for $0 < \beta < 1$, $t_0 < T$, and $y \in C^4(\mathbb{R})$ vanishing for $\tau \le t_0$,
+private lemma taylor_second_order_bound {y : ℝ → ℝ} (hy : ContDiff ℝ 3 y) {M : ℝ}
+    {x₀ x : ℝ} (hbd : ∀ s ∈ uIcc x₀ x, |iteratedDeriv 3 y s| ≤ M) :
+    |y x - (y x₀ + deriv y x₀ * (x - x₀) +
+      (iteratedDeriv 2 y x₀ / 2) * (x - x₀) ^ 2)| ≤ M * |x - x₀| ^ 3 / 6 := by
+  rcases eq_or_ne x₀ x with rfl | hne
+  · simp
+  · obtain ⟨x', hx', hrem⟩ :=
+      taylor_mean_remainder_lagrange_iteratedDeriv hne (n := 2) (hy.contDiffOn (s := uIcc x₀ x))
+    have htay : taylorWithinEval y 2 (uIcc x₀ x) x₀ x =
+        y x₀ + deriv y x₀ * (x - x₀) + (iteratedDeriv 2 y x₀ / 2) * (x - x₀) ^ 2 := by
+      rw [taylor_within_apply, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
+      have hu : UniqueDiffOn ℝ (uIcc x₀ x) := uniqueDiffOn_Icc (min_lt_max.mpr hne)
+      have hdw1 : derivWithin y (uIcc x₀ x) x₀ = deriv y x₀ :=
+        ((hy.differentiable (by decide)).differentiableAt).derivWithin (hu x₀ left_mem_uIcc)
+      have hdw2 : iteratedDerivWithin 2 y (uIcc x₀ x) x₀ = iteratedDeriv 2 y x₀ :=
+        iteratedDerivWithin_eq_iteratedDeriv hu
+          (hy.contDiffAt.of_le (by norm_num)) left_mem_uIcc
+      simp only [Nat.factorial_zero, Nat.cast_one, inv_one, pow_zero, mul_one,
+        iteratedDerivWithin_zero, Nat.factorial_one, pow_one, iteratedDerivWithin_one,
+        Nat.factorial_two, Nat.cast_ofNat, smul_eq_mul, hdw1, hdw2]
+      ring
+    rw [htay] at hrem
+    have hfac : ((2 + 1).factorial : ℝ) = 6 := by norm_num
+    rw [hrem, hfac, abs_div, abs_mul, abs_pow, abs_of_pos (by norm_num : (0 : ℝ) < 6)]
+    have hM' := hbd x' (Ioo_subset_Icc_self hx')
+    exact div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_right hM' (pow_nonneg (abs_nonneg (x - x₀)) 3)) (by norm_num)
+
+/-- **Theorem 3 ($O(h^2)$ truncation error under $C^4$ regularity for $0 < \beta \le 1$)**:
+for $0 < \beta \le 1$, $t_0 < T$, and $y \in C^4(\mathbb{R})$ vanishing for $\tau \le t_0$,
 $|\Omega_h^\beta y(t) - {}^{RL}_{t_0} D_t^\beta y(t)| \le C h^2$ uniformly for $h \in (0, 1]$ and
 $t \in [t_0, T]$. -/
-theorem nflmm2_sub_rlDeriv_le_of_contDiff_four {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β < 1)
+theorem nflmm2_sub_rlDeriv_le_of_contDiff_four {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β ≤ 1)
     {t₀ T : ℝ} (ht₀T : t₀ < T) {y : ℝ → ℝ} (hy : ContDiff ℝ 4 y) (hsupp : ∀ τ ≤ t₀, y τ = 0) :
     ∃ C ≥ 0, ∀ h ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc t₀ T,
       |flmmDiffOp β h (nflmm2Weight β) y t - rlDeriv β t₀ y t| ≤ C * h ^ 2 := by
-  obtain ⟨r₀, hr₀, G, hG, hG0, hG1, _, hG_eq⟩ := nflmm2ScaledSymbol_expansion β
-  obtain ⟨C, hC, hbd⟩ := shifted_flmmDiffOp_asymptotic_expansion hβ₀ hβ₁.le
-    (q := 2) (m := 4) (by omega) (by norm_num at *; linarith) 0
-    (summable_abs_nflmm2Weight hβ₀.le hβ₁.le)
-    (fun _ hξ ↦ hasSum_nflmm2Weight_closedDisk hβ₀ hβ₁.le hξ) hr₀ hG
-    (fun ζ hζ hre ↦ by simpa using hG_eq ζ hζ hre) ht₀T hy hsupp
-  refine ⟨C, hC, fun h hh t ht ↦ ?_⟩
-  have hstep := hbd h hh t ht
-  simp only [zero_mul, add_zero] at hstep
-  have hsum : (∑ j ∈ Finset.range 2,
-        (iteratedDeriv j G 0 / (j.factorial : ℂ)).re * h ^ j *
-          rlDeriv (β + (j : ℝ)) t₀ y t) = rlDeriv β t₀ y t := by
-    rw [Finset.sum_range_succ, Finset.sum_range_one]
-    simp [hG0, hG1]
-  rw [hsum] at hstep
-  exact hstep
+  rcases lt_or_eq_of_le hβ₁ with hβ_lt | rfl
+  · obtain ⟨r₀, hr₀, G, hG, hG0, hG1, _, hG_eq⟩ := nflmm2ScaledSymbol_expansion β
+    obtain ⟨C, hC, hbd⟩ := shifted_flmmDiffOp_asymptotic_expansion hβ₀ hβ_lt.le
+      (q := 2) (m := 4) (by omega) (by norm_num at *; linarith) 0
+      (summable_abs_nflmm2Weight hβ₀.le hβ_lt.le)
+      (fun _ hξ ↦ hasSum_nflmm2Weight_closedDisk hβ₀ hβ_lt.le hξ) hr₀ hG
+      (fun ζ hζ hre ↦ by simpa using hG_eq ζ hζ hre) ht₀T hy hsupp
+    refine ⟨C, hC, fun h hh t ht ↦ ?_⟩
+    have hstep := hbd h hh t ht
+    simp only [zero_mul, add_zero] at hstep
+    have hsum : (∑ j ∈ Finset.range 2,
+          (iteratedDeriv j G 0 / (j.factorial : ℂ)).re * h ^ j *
+            rlDeriv (β + (j : ℝ)) t₀ y t) = rlDeriv β t₀ y t := by
+      rw [Finset.sum_range_succ, Finset.sum_range_one]
+      simp [hG0, hG1]
+    rw [hsum] at hstep
+    exact hstep
+  · have hy3 : ContDiff ℝ 3 y := hy.of_le (by norm_num)
+    have h3 : Continuous (iteratedDeriv 3 y) := hy.continuous_iteratedDeriv 3 (by norm_num)
+    have hcont3 : Continuous (fun s : ℝ ↦ |iteratedDeriv 3 y s|) := h3.abs
+    have hne : (Icc (t₀ - 2) T).Nonempty := ⟨T, by linarith, le_rfl⟩
+    obtain ⟨s₀, _, hs₀⟩ := isCompact_Icc.exists_isMaxOn hne hcont3.continuousOn
+    refine ⟨|iteratedDeriv 3 y s₀|, abs_nonneg _, fun h hh t ht ↦ ?_⟩
+    have hw0 : nflmm2Weight 1 0 = 3 / 2 := by rw [nflmm2Weight_zero]; norm_num
+    have hw1 : nflmm2Weight 1 1 = -2 := by rw [nflmm2Weight_one]; norm_num
+    have hw2 : nflmm2Weight 1 2 = 1 / 2 := by
+      rw [nflmm2Weight_succ, grunwaldWeight_two, grunwaldWeight_one]; norm_num
+    have hwk : ∀ k : ℕ, nflmm2Weight 1 (k + 3) = 0 := fun k ↦ by
+      rw [nflmm2Weight_succ, grunwaldWeight_one_order_add_two (k + 1),
+        grunwaldWeight_one_order_add_two k]
+      ring
+    have htsum : (∑' k : ℕ, nflmm2Weight 1 k * y (t - (k : ℝ) * h)) =
+        (3 / 2) * y t - 2 * y (t - h) + (1 / 2) * y (t - 2 * h) := by
+      rw [tsum_eq_sum (s := Finset.range 3) (fun k hk ↦ by
+        obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by simp [Finset.mem_range] at hk; omega⟩
+        rw [hwk m, zero_mul])]
+      rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
+      simp only [Nat.cast_zero, zero_mul, sub_zero, Nat.cast_one, one_mul, Nat.cast_ofNat]
+      rw [hw0, hw1, hw2]
+      ring
+    have hdiff_eq : flmmDiffOp 1 h (nflmm2Weight 1) y t =
+        ((3 / 2) * y t - 2 * y (t - h) + (1 / 2) * y (t - 2 * h)) / h := by
+      rw [flmmDiffOp_def, htsum, Real.rpow_neg_one, inv_mul_eq_div]
+    have hbd_Icc : ∀ s ∈ Icc (t₀ - 2) T, |iteratedDeriv 3 y s| ≤ |iteratedDeriv 3 y s₀| :=
+      fun s hs ↦ hs₀ hs
+    have hsub1 : uIcc t (t - h) ⊆ Icc (t₀ - 2) T := by
+      rw [uIcc_of_ge (by linarith [hh.1])]
+      exact Icc_subset_Icc (by linarith [ht.1, hh.2]) ht.2
+    have hsub2 : uIcc t (t - 2 * h) ⊆ Icc (t₀ - 2) T := by
+      rw [uIcc_of_ge (by linarith [hh.1])]
+      exact Icc_subset_Icc (by linarith [ht.1, hh.2]) ht.2
+    let r₁ : ℝ := y (t - h) - (y t + deriv y t * (-h) + (iteratedDeriv 2 y t / 2) * (-h) ^ 2)
+    let r₂ : ℝ :=
+      y (t - 2 * h) - (y t + deriv y t * (-(2 * h)) + (iteratedDeriv 2 y t / 2) * (-(2 * h)) ^ 2)
+    have hb1 : |r₁| ≤ |iteratedDeriv 3 y s₀| * h ^ 3 / 6 := by
+      simpa [r₁, show t - h - t = -h by ring, abs_neg, abs_of_pos hh.1] using
+        taylor_second_order_bound hy3 (fun s hs ↦ hbd_Icc s (hsub1 hs))
+    have hb2 : |r₂| ≤ |iteratedDeriv 3 y s₀| * (2 * h) ^ 3 / 6 := by
+      simpa [r₂, show t - 2 * h - t = -(2 * h) by ring, abs_neg,
+        abs_of_pos (by linarith [hh.1] : 0 < 2 * h)] using
+        taylor_second_order_bound hy3 (fun s hs ↦ hbd_Icc s (hsub2 hs))
+    have herr_id :
+        ((3 / 2) * y t - 2 * y (t - h) + (1 / 2) * y (t - 2 * h)) - h * deriv y t =
+          (-2) * r₁ + (1 / 2) * r₂ := by dsimp [r₁, r₂]; ring
+    have hnum_bd :
+        |((3 / 2) * y t - 2 * y (t - h) + (1 / 2) * y (t - 2 * h)) - h * deriv y t| ≤
+          |iteratedDeriv 3 y s₀| * h ^ 3 := by
+      rw [herr_id]
+      calc |(-2) * r₁ + (1 / 2) * r₂|
+          ≤ |(-2) * r₁| + |(1 / 2) * r₂| := abs_add_le _ _
+        _ = 2 * |r₁| + (1 / 2) * |r₂| := by
+              rw [abs_mul, abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2),
+                abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+        _ ≤ 2 * (|iteratedDeriv 3 y s₀| * h ^ 3 / 6) +
+            (1 / 2) * (|iteratedDeriv 3 y s₀| * (2 * h) ^ 3 / 6) := by gcongr
+        _ = |iteratedDeriv 3 y s₀| * h ^ 3 := by ring
+    rw [hdiff_eq, rlDeriv_one,
+      show ((3 / 2) * y t - 2 * y (t - h) + (1 / 2) * y (t - 2 * h)) / h - deriv y t =
+        (((3 / 2) * y t - 2 * y (t - h) + (1 / 2) * y (t - 2 * h)) - h * deriv y t) / h by
+          field_simp [hh.1.ne'],
+      abs_div, abs_of_pos hh.1, div_le_iff₀ hh.1]
+    simpa [pow_succ, mul_assoc] using hnum_bd
 
 /-- **Remark 2 (classical $\beta = 1$ bridge to `LinearMultistep.bdf2`)**:
 at order $\beta = 1$, the NFLMM2 weight sequence truncates to $(3/2, -2, 1/2, 0, 0, \dots)$,

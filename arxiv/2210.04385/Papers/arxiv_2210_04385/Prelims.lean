@@ -46,7 +46,7 @@ of the Rudin-Shapiro polynomials around the middle of their ranges* (`arXiv:2210
     `Papers.«arxiv-2210.04385».abs_rootCountInInterval_sub_le_soundararajan_of_monic`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -60,8 +60,8 @@ theorem monicHeight_eq_erdosTuranHeight {P : ℂ[X]} (hP : P.Monic) :
     (1 / Real.sqrt ‖P.coeff 0‖) * P.circleSupNorm = P.erdosTuranHeight := by
   rw [Polynomial.erdosTuranHeight_eq_of_monic hP, one_div, inv_mul_eq_div]
 
-/-- Angular root discrepancy bound for monic complex polynomials `P` with nonzero constant term
-on `[α, β] ⊆ [0, 2π]` with Erdős–Turán constant `16`. -/
+/-- Angular root discrepancy bound (Theorem 1.1) for monic complex polynomials `P` with nonzero
+constant term on `[α, β] ⊆ [0, 2π]` with Erdős–Turán constant `16`. -/
 theorem abs_rootCountInInterval_sub_le_erdosTuran_of_monic {P : ℂ[X]} (hP : P.Monic)
     (h0 : P.coeff 0 ≠ 0) {α β : ℝ} (hα : 0 ≤ α) (hαβ : α ≤ β) (hβ : β ≤ 2 * Real.pi) :
     |(P.rootCountInInterval α β : ℝ) - (P.natDegree : ℝ) * (β - α) / (2 * Real.pi)| ≤

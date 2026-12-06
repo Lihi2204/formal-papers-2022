@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lanhao Zhao, "Estimation of Strong
-   Structural Controllable Subspace of Network: Equitable Partition Method", arXiv:2204.11483,
+   Structural Controllable Subspace of Network: Equitable Partition Method", arXiv:2204.11483v1,
    https://arxiv.org/abs/2204.11483. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2204_11483.Defs
-public import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Controllability--Observability Duality and Strong Structural Observability
@@ -27,8 +27,9 @@ bounds for strong structural observability:
    (3) ($\dot{x} = L^T x + My, \dot{y} = M^T x$), and the unobservable nullity identity.
 2. **Graph-transpose Laplacian identities**: weight-balancedness `IsWeightBalanced` (equality of
    row and column block weight sums $\sum_j \mathcal{A}_{ij} = \sum_j \mathcal{A}_{ji}$), the
-   identity $L(G)^T = L(G^T)$ for weight-balanced matrix-weighted networks, and $L(G)^T = L(G)$
-   for symmetric undirected matrix-weighted networks.
+   exact equivalence $L(G)^T = L(G^T) \leftrightarrow G.\mathrm{IsWeightBalanced}$, and
+   $L(G)^T = L(G)$ for symmetric undirected matrix-weighted networks, together with a directed
+   non-weight-balanced counterexample `exists_directed_non_weightBalanced_duality_counterexample`.
 3. **Strong structural observability and equitable-partition bounds**: `WeightFamily.transpose`,
    `IsStronglyStructurallyObservable`, `dualStrongStructuralControllableSubspace`,
    `strongStructuralUnobservableSubspace`, equivalence with strong structural controllability
@@ -45,6 +46,7 @@ bounds for strong structural observability:
 - `MatrixWeightedGraph.IsWeightBalanced`,
   `MatrixWeightedGraph.isWeightBalanced_of_isSymmetricUndirected`,
   `MatrixWeightedGraph.laplacianMatrix_transpose_eq_transpose_laplacianMatrix`,
+  `MatrixWeightedGraph.laplacianMatrix_transpose_eq_transpose_laplacianMatrix_iff`,
   `MatrixWeightedGraph.laplacianMatrix_transpose_eq_of_isSymmetricUndirected`.
 - `WeightFamily.transpose`, `IsStronglyStructurallyObservable`,
   `dualStrongStructuralControllableSubspace`, `strongStructuralUnobservableSubspace`,
@@ -52,13 +54,16 @@ bounds for strong structural observability:
   `isStronglyStructurallyObservable_iff_isStronglyStructurallyControllable`,
   `isStronglyStructurallyObservable_iff_transpose`,
   `dualStrongStructuralControllableSubspace_le_range_charMatrix`,
-  `finrank_unobservableSubmodule_ge_of_ep`.
+  `finrank_unobservableSubmodule_ge_of_ep`,
+  `finrank_strongStructuralUnobservableSubspace_ge_of_ep`,
+  `exists_weightBalanced_transpose_ep_unobservable_bound`,
+  `exists_directed_non_weightBalanced_duality_counterexample`.
 
 ## Source correspondence
 
 Formalizes Section IV.C ("Strongly structural observability") of Lanhao Zhao, *Estimation of
 Strong Structural Controllable Subspace of Network: Equitable Partition Method*,
-`arXiv:2204.11483` (`conference_101719.tex`, lines 206--228).
+`arXiv:2204.11483v1` (`conference_101719.tex`, lines 206--228).
 -/
 
 namespace Papers.arxiv_2204_11483
@@ -127,7 +132,8 @@ variable {V : Type*} {d : ℕ} {R : Type*}
 /-- A matrix-weighted graph $G$ is weight-balanced if at every vertex $i \in V$, the outgoing
 and incoming matrix weight block sums coincide:
 $\sum_{j \in V} \mathcal{A}_{ij} = \sum_{j \in V} \mathcal{A}_{ji}$. -/
-@[expose] def IsWeightBalanced [Fintype V] [AddCommMonoid R]
+@[expose, nolint defsWithUnderscore]
+def IsWeightBalanced [Fintype V] [AddCommMonoid R]
     (G : MatrixWeightedGraph V d R) : Prop :=
   ∀ i : V, (∑ j : V, G.weight i j) = ∑ j : V, G.weight j i
 
@@ -137,8 +143,8 @@ theorem isWeightBalanced_def [Fintype V] [AddCommMonoid R] (G : MatrixWeightedGr
 
 @[simp]
 theorem isWeightBalanced_iff [Fintype V] [AddCommMonoid R] (G : MatrixWeightedGraph V d R) :
-    G.IsWeightBalanced ↔ ∀ i : V, (∑ j : V, G.weight i j) = ∑ j : V, G.weight j i :=
-  Iff.rfl
+    G.IsWeightBalanced ↔ ∀ i : V, (∑ j : V, G.weight i j) = ∑ j : V, G.weight j i := by
+  rw [G.isWeightBalanced_def]
 
 /-- Every symmetric undirected matrix-weighted graph is weight-balanced. -/
 theorem isWeightBalanced_of_isSymmetricUndirected [Fintype V] [Ring R]
@@ -179,6 +185,25 @@ theorem laplacianMatrix_transpose_eq_transpose_laplacianMatrix
   · have hji : j ≠ i := Ne.symm hij
     rw [laplacianMatrix_apply_ne G hji, laplacianMatrix_apply_ne G.transpose hij,
       transpose_weight, transpose_apply]
+
+/-- Exact characterization of graph-transpose Laplacian equality (`conference_101719.tex`,
+line 223): $L(G)^T = L(G^T)$ holds if and only if $G$ is weight-balanced. -/
+theorem laplacianMatrix_transpose_eq_transpose_laplacianMatrix_iff
+    [Fintype V] [DecidableEq V] [Ring R] [DecidableEq R]
+    (G : MatrixWeightedGraph V d R) :
+    (G.laplacianMatrix)ᵀ = G.transpose.laplacianMatrix ↔ G.IsWeightBalanced := by
+  constructor
+  · intro heq i
+    have hT : (∑ k : V, G.weight i k)ᵀ = (∑ k : V, G.weight k i)ᵀ := by
+      ext a b
+      have hdiag := congrFun (congrFun heq (i, a)) (i, b)
+      simp only [transpose_apply, laplacianMatrix_apply_same, vertexDegree_eq_sum] at hdiag
+      have hsum : (∑ k : V, G.transpose.weight i k) = (∑ k : V, G.weight k i)ᵀ := by
+        simp [transpose_weight, Matrix.transpose_sum]
+      rw [hsum] at hdiag
+      simpa [Matrix.transpose_apply] using hdiag
+    exact Matrix.transpose_inj.mp hT
+  · exact laplacianMatrix_transpose_eq_transpose_laplacianMatrix
 
 /-- For a symmetric undirected matrix-weighted graph $G$, the Laplacian matrix is symmetric
 ($L(G)^T = L(G)$), so system (1) and dual system (3) share the same system matrix. -/
@@ -335,7 +360,8 @@ variable {V : Type*} {d : ℕ}
 
 /-- The transposed weight family $\Omega^T = \{G_w^T\}_{w \in \iota}$ obtained by reversing edge
 directions and transposing edge weight blocks for every admissible weight selection $w$. -/
-@[expose] def WeightFamily.transpose (W : WeightFamily V d) : WeightFamily V d where
+@[expose, nolint defsWithUnderscore]
+def WeightFamily.transpose (W : WeightFamily V d) : WeightFamily V d where
   Index := W.Index
   nonempty_index := W.nonempty_index
   graphs w := (W.graphs w).transpose
@@ -361,7 +387,8 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {d k m : ℕ}
 
 /-- A network weight family $W$ with output-observed leaders `leaders` is strongly structurally
 observable if $(L_w, M^T)$ is observable for every admissible weight selection $w$. -/
-@[expose] def IsStronglyStructurallyObservable
+@[expose, nolint defsWithUnderscore]
+def IsStronglyStructurallyObservable
     (W : WeightFamily V d) (leaders : Fin m → V) : Prop :=
   ∀ w : W.Index, Matrix.IsObservable (W.graphs w).laplacianMatrix (leaderInputMatrix leaders d ℝ)ᵀ
 
@@ -375,12 +402,13 @@ theorem isStronglyStructurallyObservable_def (W : WeightFamily V d) (leaders : F
 theorem isStronglyStructurallyObservable_iff (W : WeightFamily V d) (leaders : Fin m → V) :
     IsStronglyStructurallyObservable W leaders ↔
       ∀ w : W.Index,
-        Matrix.IsObservable (W.graphs w).laplacianMatrix (leaderInputMatrix leaders d ℝ)ᵀ :=
-  Iff.rfl
+        Matrix.IsObservable (W.graphs w).laplacianMatrix (leaderInputMatrix leaders d ℝ)ᵀ := by
+  rw [isStronglyStructurallyObservable_def W leaders]
 
 /-- The strong structural controllable subspace of the dual systems $(L_w^T, M)$, defined as the
 intersection $\bigcap_{w \in \Omega} \langle L_w^T \mid M \rangle$. -/
-@[expose] noncomputable def dualStrongStructuralControllableSubspace
+@[expose, nolint defsWithUnderscore]
+noncomputable def dualStrongStructuralControllableSubspace
     (W : WeightFamily V d) (leaders : Fin m → V) :
     Submodule ℝ (V × Fin d → ℝ) :=
   ⨅ w : W.Index,
@@ -396,7 +424,8 @@ theorem dualStrongStructuralControllableSubspace_def
 
 /-- The strong structural unobservable subspace $\sum_{w \in \Omega} \mathcal{N}_O(L_w, M^T)$,
 consisting of states unobservable under at least one admissible weight selection. -/
-@[expose] noncomputable def strongStructuralUnobservableSubspace
+@[expose, nolint defsWithUnderscore]
+noncomputable def strongStructuralUnobservableSubspace
     (W : WeightFamily V d) (leaders : Fin m → V) :
     Submodule ℝ (V × Fin d → ℝ) :=
   ⨆ w : W.Index,
@@ -416,7 +445,8 @@ theorem isStronglyStructurallyObservable_iff_strongStructuralUnobservableSubspac
     (W : WeightFamily V d) (leaders : Fin m → V) :
     IsStronglyStructurallyObservable W leaders ↔
       strongStructuralUnobservableSubspace W leaders = ⊥ := by
-  rw [isStronglyStructurallyObservable_iff, strongStructuralUnobservableSubspace_def, iSup_eq_bot]
+  rw [isStronglyStructurallyObservable_iff W leaders,
+    strongStructuralUnobservableSubspace_def W leaders, iSup_eq_bot]
   simp only [Matrix.isObservable_iff]
 
 /-- Strong structural observability of $(W, \mathrm{leaders})$ is equivalent to controllability
@@ -426,7 +456,8 @@ theorem isStronglyStructurallyObservable_iff_forall_dual_isControllable
     IsStronglyStructurallyObservable W leaders ↔
       ∀ w : W.Index,
         Matrix.IsControllable (W.graphs w).laplacianMatrixᵀ (leaderInputMatrix leaders d ℝ) := by
-  simp only [isStronglyStructurallyObservable_iff, isObservable_transpose_iff_isControllable]
+  simp only [isStronglyStructurallyObservable_iff W leaders,
+    isObservable_transpose_iff_isControllable]
 
 /-- When every admissible graph in $W$ is symmetric undirected, strong structural observability
 coincides with strong structural controllability of $W$. -/
@@ -435,8 +466,8 @@ theorem isStronglyStructurallyObservable_iff_isStronglyStructurallyControllable
     (hsym : ∀ w : W.Index, (W.graphs w).IsSymmetricUndirected) :
     IsStronglyStructurallyObservable W leaders ↔
       IsStronglyStructurallyControllable W leaders := by
-  rw [isStronglyStructurallyObservable_iff_forall_dual_isControllable,
-    isStronglyStructurallyControllable_iff]
+  rw [isStronglyStructurallyObservable_iff_forall_dual_isControllable W leaders,
+    isStronglyStructurallyControllable_iff W leaders]
   refine forall_congr' fun w ↦ ?_
   rw [MatrixWeightedGraph.laplacianMatrix_transpose_eq_of_isSymmetricUndirected (hsym w)]
 
@@ -447,8 +478,8 @@ theorem isStronglyStructurallyObservable_iff_transpose
     (hbal : ∀ w : W.Index, (W.graphs w).IsWeightBalanced) :
     IsStronglyStructurallyObservable W leaders ↔
       IsStronglyStructurallyControllable W.transpose leaders := by
-  rw [isStronglyStructurallyObservable_iff_forall_dual_isControllable,
-    isStronglyStructurallyControllable_iff]
+  rw [isStronglyStructurallyObservable_iff_forall_dual_isControllable W leaders,
+    isStronglyStructurallyControllable_iff W.transpose leaders]
   refine forall_congr' fun w ↦ ?_
   rw [MatrixWeightedGraph.laplacianMatrix_transpose_eq_transpose_laplacianMatrix (hbal w)]
   rfl
@@ -506,6 +537,26 @@ theorem finrank_unobservableSubmodule_ge_of_ep
   rw [ge_iff_le, Nat.sub_mul]
   omega
 
+/-- Under the hypotheses of `dualStrongStructuralControllableSubspace_le_range_charMatrix`, the
+strong structural unobservable subspace also has dimension at least $(|V| - k) d$. -/
+theorem finrank_strongStructuralUnobservableSubspace_ge_of_ep
+    (W : WeightFamily V d) (leaders : Fin m → V)
+    (w₀ : W.Index) (hbal : (W.graphs w₀).IsWeightBalanced)
+    (π : GraphPartition V k) (hπ : IsEquitablePartition (W.graphs w₀).transpose π)
+    (hsingle : ∀ l : Fin m, π.IsSingletonCell (leaders l)) :
+    Module.finrank ℝ (strongStructuralUnobservableSubspace W leaders) ≥
+      (Fintype.card V - k) * d := by
+  have hle :
+      Matrix.unobservableSubmodule (W.graphs w₀).laplacianMatrix
+          (leaderInputMatrix leaders d ℝ)ᵀ ≤
+        strongStructuralUnobservableSubspace W leaders :=
+    le_iSup (fun w : W.Index ↦
+      Matrix.unobservableSubmodule (W.graphs w).laplacianMatrix
+        (leaderInputMatrix leaders d ℝ)ᵀ) w₀
+  exact le_trans
+    (finrank_unobservableSubmodule_ge_of_ep W leaders w₀ hbal π hπ hsingle)
+    (Submodule.finrank_mono hle)
+
 /-- Concrete non-vacuity witness on a 3-vertex, 2-dimensional matrix-weighted star network
 ($K_{1,2}$ with $2 \times 2$ identity edge blocks and leader at vertex $0$): the network is
 weight-balanced, admits the nontrivial equitable partition $\{\{0\}, \{1, 2\}\}$ on $G^T$
@@ -550,6 +601,109 @@ theorem exists_weightBalanced_transpose_ep_unobservable_bound :
   let W : WeightFamily.{0, 0} (Fin 3) 2 := ⟨Unit, ⟨()⟩, fun _ ↦ G⟩
   refine ⟨W, leaders, (), π, hbal, hπ, hsingle, ?_⟩
   simpa using finrank_unobservableSubmodule_ge_of_ep W leaders () hbal π hπ hsingle
+
+/-- Counterexample showing that weight-balancedness is necessary for directed graph-transpose
+duality (`conference_101719.tex`, line 223): on the three-vertex scalar-weighted directed graph
+$0 \to 1, 0 \to 2, 1 \to 2$ with unit weights and leader `0`, $G$ is not weight-balanced,
+$L(G)^T \neq L(G^T)$, system $(L(G), M^T)$ is observable, yet the edge-reversed system
+$(L(G^T), M)$ is not controllable. -/
+theorem exists_directed_non_weightBalanced_duality_counterexample :
+    ∃ (G : MatrixWeightedGraph (Fin 3) 1 ℝ) (leaders : Fin 1 → Fin 3),
+      ¬ G.IsWeightBalanced ∧
+      (G.laplacianMatrix)ᵀ ≠ G.transpose.laplacianMatrix ∧
+      Matrix.IsObservable G.laplacianMatrix (leaderInputMatrix leaders 1 ℝ)ᵀ ∧
+      ¬ Matrix.IsControllable G.transpose.laplacianMatrix (leaderInputMatrix leaders 1 ℝ) := by
+  let G : MatrixWeightedGraph (Fin 3) 1 ℝ :=
+    { weight := fun i j ↦
+        if (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 2) then 1 else 0
+      weight_diag := fun i ↦ by fin_cases i <;> simp }
+  let leaders : Fin 1 → Fin 3 := fun _ ↦ 0
+  have hnot_bal : ¬ G.IsWeightBalanced := by
+    intro hbal
+    have h0 := congrFun (congrFun (hbal 0) 0) 0
+    simp [G, Matrix.sum_apply, Fin.sum_univ_three] at h0
+  have hne_lap : (G.laplacianMatrix)ᵀ ≠ G.transpose.laplacianMatrix :=
+    mt (MatrixWeightedGraph.laplacianMatrix_transpose_eq_transpose_laplacianMatrix_iff G).mp
+      hnot_bal
+  have hobs : Matrix.IsObservable G.laplacianMatrix (leaderInputMatrix leaders 1 ℝ)ᵀ := by
+    rw [isObservable_transpose_iff_isControllable,
+      ← Matrix.controllabilityRank_eq_card_iff_isControllable,
+      Matrix.controllabilityRank_eq_card_iff_subspace_eq_top,
+      Matrix.controllabilitySubspace_eq_reachableSubmodule, eq_top_iff]
+    intro v _
+    let M := leaderInputMatrix leaders 1 ℝ
+    let L := G.laplacianMatrix
+    let c₀ : Fin 1 × Fin 1 → ℝ := fun _ ↦ v (0, 0) + v (1, 0) + v (2, 0)
+    let c₁ : Fin 1 × Fin 1 → ℝ := fun _ ↦ (v (1, 0) - 3 * v (2, 0)) / 2
+    let c₂ : Fin 1 × Fin 1 → ℝ := fun _ ↦ (v (2, 0) - v (1, 0)) / 2
+    have hmem :
+        (Lᵀ ^ 0 * M) *ᵥ c₀ + (Lᵀ ^ 1 * M) *ᵥ c₁ + (Lᵀ ^ 2 * M) *ᵥ c₂ ∈
+          Matrix.reachableSubmodule Lᵀ M :=
+      Submodule.add_mem _
+        (Submodule.add_mem _
+          (Matrix.pow_mul_mulVec_mem_reachableSubmodule Lᵀ M 0 c₀)
+          (Matrix.pow_mul_mulVec_mem_reachableSubmodule Lᵀ M 1 c₁))
+        (Matrix.pow_mul_mulVec_mem_reachableSubmodule Lᵀ M 2 c₂)
+    have hv :
+        (Lᵀ ^ 0 * M) *ᵥ c₀ + (Lᵀ ^ 1 * M) *ᵥ c₁ + (Lᵀ ^ 2 * M) *ᵥ c₂ = v := by
+      rw [pow_zero, Matrix.one_mul, pow_one, pow_two, Matrix.mul_assoc]
+      ext ⟨i, a⟩
+      fin_cases a
+      fin_cases i <;>
+        simp [L, M, G, leaders, leaderInputMatrix_def,
+          MatrixWeightedGraph.laplacianMatrix_def, MatrixWeightedGraph.degBlockMatrix_def,
+          MatrixWeightedGraph.adjBlockMatrix_def, MatrixWeightedGraph.vertexDegree_eq_sum,
+          Matrix.mulVec, dotProduct, Matrix.mul_apply, Function.swap, Fintype.sum_prod_type,
+          Fin.sum_univ_three, c₀, c₁, c₂] <;>
+        ring
+    rwa [hv] at hmem
+  have hnot_ctrl :
+      ¬ Matrix.IsControllable G.transpose.laplacianMatrix (leaderInputMatrix leaders 1 ℝ) := by
+    let S : Submodule ℝ (Fin 3 × Fin 1 → ℝ) :=
+      { carrier := {x | x (1, 0) = x (2, 0)}
+        add_mem' := fun hx hy ↦ by simp_all
+        zero_mem' := rfl
+        smul_mem' := fun c _ hx ↦ by simp_all }
+    have hm : LinearMap.range (leaderInputMatrix leaders 1 ℝ).mulVecLin ≤ S := by
+      rintro _ ⟨u, rfl⟩
+      simp [S, Matrix.mulVec, dotProduct, leaderInputMatrix_def, leaders]
+    have hinv : Submodule.map G.transpose.laplacianMatrix.mulVecLin S ≤ S := by
+      rintro _ ⟨x, hx, rfl⟩
+      change (G.transpose.laplacianMatrix *ᵥ x) (1, 0) =
+        (G.transpose.laplacianMatrix *ᵥ x) (2, 0)
+      have hx' : x (1, 0) = x (2, 0) := hx
+      simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type]
+      simp [G, MatrixWeightedGraph.laplacianMatrix_def,
+        MatrixWeightedGraph.degBlockMatrix_def, MatrixWeightedGraph.adjBlockMatrix_def,
+        MatrixWeightedGraph.vertexDegree_eq_sum, Fin.sum_univ_three]
+      linarith
+    have hsub :
+        Matrix.controllabilitySubspace G.transpose.laplacianMatrix
+          (leaderInputMatrix leaders 1 ℝ) ≤ S := by
+      rw [Matrix.controllabilitySubspace_eq_reachableSubmodule, Matrix.reachableSubmodule_def]
+      refine iSup_le fun t ↦ ?_
+      induction t with
+      | zero => simpa using hm
+      | succ t ih =>
+        rintro _ ⟨u, rfl⟩
+        have hpow :
+            G.transpose.laplacianMatrix ^ (t + 1) * leaderInputMatrix leaders 1 ℝ =
+              G.transpose.laplacianMatrix *
+                (G.transpose.laplacianMatrix ^ t * leaderInputMatrix leaders 1 ℝ) := by
+          rw [pow_succ', Matrix.mul_assoc]
+        simp only [mulVecLin_apply] at ih ⊢
+        rw [hpow, ← Matrix.mulVec_mulVec]
+        exact hinv ⟨_, ih ⟨u, rfl⟩, rfl⟩
+    intro hctrl
+    rw [← Matrix.controllabilityRank_eq_card_iff_isControllable,
+      Matrix.controllabilityRank_eq_card_iff_subspace_eq_top] at hctrl
+    have hmem : Pi.single (1, 0) (1 : ℝ) ∈ S := by
+      rw [hctrl] at hsub
+      exact hsub trivial
+    have h12 : (Pi.single (1, 0) (1 : ℝ) : Fin 3 × Fin 1 → ℝ) (1, 0) =
+        (Pi.single (1, 0) (1 : ℝ) : Fin 3 × Fin 1 → ℝ) (2, 0) := hmem
+    simp at h12
+  exact ⟨G, leaders, hnot_bal, hne_lap, hobs, hnot_ctrl⟩
 
 end StrongStructuralObservability
 

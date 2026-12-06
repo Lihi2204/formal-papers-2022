@@ -59,15 +59,14 @@ fourth-order compact schemes applied to 1D variable-coefficient convection–dif
 
 ## Source correspondence
 
-* `revision_1.tex` (`arXiv:2209.02873v1`), Section 2: `\label{eq:oned_main_equation_2_v}`,
-  `\label{eq:A}`.
+* `revision_1.tex` (`arXiv:2209.02873v1`), Section 2: Eq. (1), Eqs. (26)–(27).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_02873
 
@@ -120,7 +119,7 @@ theorem bddAbove_abs_b_Icc (P : CompactConvDiffPDE) :
 
 /-- Uniform spatial mesh step `δz = (zRight - zLeft) / N`. -/
 noncomputable def dz (P : CompactConvDiffPDE) (N : ℕ) : ℝ := (P.zRight - P.zLeft) / N
-theorem dz_def (P : CompactConvDiffPDE) (N : ℕ) : P.dz N = (P.zRight - P.zLeft) / N := rfl
+theorem dz_def (P : CompactConvDiffPDE) (N : ℕ) : P.dz N = (P.zRight - P.zLeft) / N := by rfl
 
 /-- Positivity of `P.dz N` when `0 < N`. -/
 theorem dz_pos (P : CompactConvDiffPDE) {N : ℕ} (hN : 0 < N) : 0 < P.dz N :=
@@ -137,7 +136,7 @@ theorem dz_nonneg (P : CompactConvDiffPDE) (N : ℕ) : 0 ≤ P.dz N :=
 /-- Uniform grid point `z_i = zLeft + i * dz`. -/
 noncomputable def gridPoint (P : CompactConvDiffPDE) (N i : ℕ) : ℝ := P.zLeft + i * P.dz N
 theorem gridPoint_def (P : CompactConvDiffPDE) (N i : ℕ) :
-    P.gridPoint N i = P.zLeft + i * P.dz N := rfl
+    P.gridPoint N i = P.zLeft + i * P.dz N := by rfl
 @[simp, grind =] theorem gridPoint_zero (P : CompactConvDiffPDE) (N : ℕ) :
     P.gridPoint N 0 = P.zLeft := by simp [gridPoint_def]
 
@@ -163,9 +162,9 @@ end CompactConvDiffPDE
 noncomputable def centralDiff1 (dz : ℝ) (f : ℕ → ℝ) (i : ℕ) : ℝ :=
   (f (i + 1) - f (i - 1)) / (2 * dz)
 theorem centralDiff1_def (dz : ℝ) (f : ℕ → ℝ) :
-    centralDiff1 dz f = fun i ↦ (f (i + 1) - f (i - 1)) / (2 * dz) := rfl
+    centralDiff1 dz f = fun i ↦ (f (i + 1) - f (i - 1)) / (2 * dz) := by rfl
 @[simp, grind =] theorem centralDiff1_apply (dz : ℝ) (f : ℕ → ℝ) (i : ℕ) :
-    centralDiff1 dz f i = (f (i + 1) - f (i - 1)) / (2 * dz) := rfl
+    centralDiff1 dz f i = (f (i + 1) - f (i - 1)) / (2 * dz) := by rfl
 /-- First-order central difference of a constant grid function vanishes. -/
 theorem centralDiff1_const (dz c : ℝ) (i : ℕ) : centralDiff1 dz (fun _ ↦ c) i = 0 := by simp
 
@@ -173,9 +172,9 @@ theorem centralDiff1_const (dz c : ℝ) (i : ℕ) : centralDiff1 dz (fun _ ↦ c
 noncomputable def centralDiff2 (dz : ℝ) (f : ℕ → ℝ) (i : ℕ) : ℝ :=
   (f (i + 1) - 2 * f i + f (i - 1)) / dz ^ 2
 theorem centralDiff2_def (dz : ℝ) (f : ℕ → ℝ) :
-    centralDiff2 dz f = fun i ↦ (f (i + 1) - 2 * f i + f (i - 1)) / dz ^ 2 := rfl
+    centralDiff2 dz f = fun i ↦ (f (i + 1) - 2 * f i + f (i - 1)) / dz ^ 2 := by rfl
 @[simp, grind =] theorem centralDiff2_apply (dz : ℝ) (f : ℕ → ℝ) (i : ℕ) :
-    centralDiff2 dz f i = (f (i + 1) - 2 * f i + f (i - 1)) / dz ^ 2 := rfl
+    centralDiff2 dz f i = (f (i + 1) - 2 * f i + f (i - 1)) / dz ^ 2 := by rfl
 /-- Second-order central difference of a constant grid function vanishes. -/
 theorem centralDiff2_const (dz c : ℝ) (i : ℕ) : centralDiff2 dz (fun _ ↦ c) i = 0 := by
   rw [centralDiff2_apply, show c - 2 * c + c = 0 by ring, zero_div]
@@ -184,9 +183,9 @@ theorem centralDiff2_const (dz c : ℝ) (i : ℕ) : centralDiff2 dz (fun _ ↦ c
 noncomputable def forwardTimeDiff (dv : ℝ) (u : ℕ → ℕ → ℝ) (m i : ℕ) : ℝ :=
   (u (m + 1) i - u m i) / dv
 theorem forwardTimeDiff_def (dv : ℝ) (u : ℕ → ℕ → ℝ) :
-    forwardTimeDiff dv u = fun m i ↦ (u (m + 1) i - u m i) / dv := rfl
+    forwardTimeDiff dv u = fun m i ↦ (u (m + 1) i - u m i) / dv := by rfl
 @[simp, grind =] theorem forwardTimeDiff_apply (dv : ℝ) (u : ℕ → ℕ → ℝ) (m i : ℕ) :
-    forwardTimeDiff dv u m i = (u (m + 1) i - u m i) / dv := rfl
+    forwardTimeDiff dv u m i = (u (m + 1) i - u m i) / dv := by rfl
 
 namespace CompactConvDiffPDE
 
@@ -196,7 +195,7 @@ noncomputable def gammaCoeff (P : CompactConvDiffPDE) (N i : ℕ) : ℝ :=
     2 * centralDiff1 (P.dz N) (fun k ↦ P.b (P.gridPoint N k)) i / P.b (P.gridPoint N i)
 theorem gammaCoeff_def (P : CompactConvDiffPDE) (N i : ℕ) :
     P.gammaCoeff N i = P.a (P.gridPoint N i) / P.b (P.gridPoint N i) +
-      2 * centralDiff1 (P.dz N) (fun k ↦ P.b (P.gridPoint N k)) i / P.b (P.gridPoint N i) := rfl
+      2 * centralDiff1 (P.dz N) (fun k ↦ P.b (P.gridPoint N k)) i / P.b (P.gridPoint N i) := by rfl
 
 /-- Product `δz * γ_i` simplifies to `δz * (a_i / b_i) + (b_{i+1} - b_{i-1}) / b_i` for `0 < N`. -/
 theorem dz_mul_gammaCoeff (P : CompactConvDiffPDE) {N : ℕ} (hN : 0 < N) (i : ℕ) :
@@ -222,7 +221,7 @@ theorem zetaCoeff_def (P : CompactConvDiffPDE) (N i : ℕ) :
         2 / P.b (P.gridPoint N i) *
           centralDiff1 (P.dz N) (fun k ↦ P.a (P.gridPoint N k)) i *
           centralDiff1 (P.dz N) (fun k ↦ P.b (P.gridPoint N k)) i -
-        centralDiff2 (P.dz N) (fun k ↦ P.a (P.gridPoint N k)) i) := rfl
+        centralDiff2 (P.dz N) (fun k ↦ P.a (P.gridPoint N k)) i) := by rfl
 
 /-- Fourth-order effective diffusion coefficient `α_i`. -/
 noncomputable def alphaCoeff (P : CompactConvDiffPDE) (N i : ℕ) : ℝ :=
@@ -241,42 +240,42 @@ theorem alphaCoeff_def (P : CompactConvDiffPDE) (N i : ℕ) :
         centralDiff2 (P.dz N) (fun k ↦ P.b (P.gridPoint N k)) i -
         2 / P.b (P.gridPoint N i) *
           centralDiff1 (P.dz N) (fun k ↦ P.b (P.gridPoint N k)) i ^ 2 +
-        P.a (P.gridPoint N i) ^ 2 / P.b (P.gridPoint N i)) := rfl
+        P.a (P.gridPoint N i) ^ 2 / P.b (P.gridPoint N i)) := by rfl
 
 /-- Subdiagonal weight `p_i = (2 + δz * γ_i) / (24 * δv)` of `X`. -/
 noncomputable def pCoeff (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (i : ℕ) : ℝ :=
   (2 + P.dz N * P.gammaCoeff N i) / (24 * dv)
 theorem pCoeff_def (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (i : ℕ) :
-    P.pCoeff N dv i = (2 + P.dz N * P.gammaCoeff N i) / (24 * dv) := rfl
+    P.pCoeff N dv i = (2 + P.dz N * P.gammaCoeff N i) / (24 * dv) := by rfl
 
 /-- Diagonal weight `q_i = 5 / (6 * δv)` of `X`. -/
 noncomputable def qCoeff (_P : CompactConvDiffPDE) (_N : ℕ) (dv : ℝ) (_i : ℕ) : ℝ := 5 / (6 * dv)
 theorem qCoeff_def (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (i : ℕ) :
-    P.qCoeff N dv i = 5 / (6 * dv) := rfl
+    P.qCoeff N dv i = 5 / (6 * dv) := by rfl
 
 /-- Superdiagonal weight `r_i = (2 - δz * γ_i) / (24 * δv)` of `X`. -/
 noncomputable def rCoeff (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (i : ℕ) : ℝ :=
   (2 - P.dz N * P.gammaCoeff N i) / (24 * dv)
 theorem rCoeff_def (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (i : ℕ) :
-    P.rCoeff N dv i = (2 - P.dz N * P.gammaCoeff N i) / (24 * dv) := rfl
+    P.rCoeff N dv i = (2 - P.dz N * P.gammaCoeff N i) / (24 * dv) := by rfl
 
 /-- Subdiagonal weight `l_i = -ζ_i / (2 * δz) - α_i / δz ^ 2` of `Y`. -/
 noncomputable def lCoeff (P : CompactConvDiffPDE) (N i : ℕ) : ℝ :=
   -P.zetaCoeff N i / (2 * P.dz N) - P.alphaCoeff N i / P.dz N ^ 2
 theorem lCoeff_def (P : CompactConvDiffPDE) (N i : ℕ) :
-    P.lCoeff N i = -P.zetaCoeff N i / (2 * P.dz N) - P.alphaCoeff N i / P.dz N ^ 2 := rfl
+    P.lCoeff N i = -P.zetaCoeff N i / (2 * P.dz N) - P.alphaCoeff N i / P.dz N ^ 2 := by rfl
 
 /-- Diagonal weight `m_i = 2 * α_i / δz ^ 2` of `Y`. -/
 noncomputable def mCoeff (P : CompactConvDiffPDE) (N i : ℕ) : ℝ :=
   2 * P.alphaCoeff N i / P.dz N ^ 2
 theorem mCoeff_def (P : CompactConvDiffPDE) (N i : ℕ) :
-    P.mCoeff N i = 2 * P.alphaCoeff N i / P.dz N ^ 2 := rfl
+    P.mCoeff N i = 2 * P.alphaCoeff N i / P.dz N ^ 2 := by rfl
 
 /-- Superdiagonal weight `n_i = ζ_i / (2 * δz) - α_i / δz ^ 2` of `Y`. -/
 noncomputable def nCoeff (P : CompactConvDiffPDE) (N i : ℕ) : ℝ :=
   P.zetaCoeff N i / (2 * P.dz N) - P.alphaCoeff N i / P.dz N ^ 2
 theorem nCoeff_def (P : CompactConvDiffPDE) (N i : ℕ) :
-    P.nCoeff N i = P.zetaCoeff N i / (2 * P.dz N) - P.alphaCoeff N i / P.dz N ^ 2 := rfl
+    P.nCoeff N i = P.zetaCoeff N i / (2 * P.dz N) - P.alphaCoeff N i / P.dz N ^ 2 := by rfl
 
 /-- Sum identity `p_i + r_i = 1 / (6 * dv)`. -/
 theorem pCoeff_add_rCoeff (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (i : ℕ) :
@@ -311,7 +310,7 @@ noncomputable def compactMatX (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) :
     (fun k ↦ P.rCoeff N dv (k + 1)) (N - 1)
 theorem compactMatX_def (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) :
     P.compactMatX N dv = Matrix.tridiagonalMatrix (fun j ↦ P.pCoeff N dv (j + 2))
-      (fun k ↦ P.qCoeff N dv (k + 1)) (fun k ↦ P.rCoeff N dv (k + 1)) (N - 1) := rfl
+      (fun k ↦ P.qCoeff N dv (k + 1)) (fun k ↦ P.rCoeff N dv (k + 1)) (N - 1) := by rfl
 @[simp, grind =]
 theorem compactMatX_apply (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (i j : Fin (N - 1)) :
     P.compactMatX N dv i j =
@@ -327,7 +326,7 @@ noncomputable def compactMatY (P : CompactConvDiffPDE) (N : ℕ) (_dv : ℝ) :
     (fun k ↦ P.nCoeff N (k + 1)) (N - 1)
 theorem compactMatY_def (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) :
     P.compactMatY N dv = Matrix.tridiagonalMatrix (fun j ↦ P.lCoeff N (j + 2))
-      (fun k ↦ P.mCoeff N (k + 1)) (fun k ↦ P.nCoeff N (k + 1)) (N - 1) := rfl
+      (fun k ↦ P.mCoeff N (k + 1)) (fun k ↦ P.nCoeff N (k + 1)) (N - 1) := by rfl
 @[simp, grind =]
 theorem compactMatY_apply (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (i j : Fin (N - 1)) :
     P.compactMatY N dv i j =
@@ -341,21 +340,21 @@ noncomputable def compactMatW (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) :
     Matrix (Fin (N - 1)) (Fin (N - 1)) ℝ :=
   (P.compactMatX N dv)⁻¹ * P.compactMatY N dv
 theorem compactMatW_def (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) :
-    P.compactMatW N dv = (P.compactMatX N dv)⁻¹ * P.compactMatY N dv := rfl
+    P.compactMatW N dv = (P.compactMatX N dv)⁻¹ * P.compactMatY N dv := by rfl
 
 /-- Half-scaled spatial matrix `Ỹ = (1 / 2) • Y` for the Crank–Nicolson compact scheme. -/
 noncomputable def compactMatYTilde (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) :
     Matrix (Fin (N - 1)) (Fin (N - 1)) ℝ :=
   (1 / 2 : ℝ) • P.compactMatY N dv
 theorem compactMatYTilde_def (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) :
-    P.compactMatYTilde N dv = (1 / 2 : ℝ) • P.compactMatY N dv := rfl
+    P.compactMatYTilde N dv = (1 / 2 : ℝ) • P.compactMatY N dv := by rfl
 
 /-- Crank–Nicolson amplification matrix `W̃ = X⁻¹ * Ỹ`. -/
 noncomputable def compactMatWTilde (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) :
     Matrix (Fin (N - 1)) (Fin (N - 1)) ℝ :=
   (P.compactMatX N dv)⁻¹ * P.compactMatYTilde N dv
 theorem compactMatWTilde_def (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) :
-    P.compactMatWTilde N dv = (P.compactMatX N dv)⁻¹ * P.compactMatYTilde N dv := rfl
+    P.compactMatWTilde N dv = (P.compactMatX N dv)⁻¹ * P.compactMatYTilde N dv := by rfl
 
 /-- Identity `W̃ = (1 / 2) • W`. -/
 theorem compactMatWTilde_eq_half_mul (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) :
@@ -373,7 +372,7 @@ noncomputable def compactPolyA (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (j 
   Polynomial.C (P.nCoeff N j) - Polynomial.C (P.rCoeff N dv j) * Polynomial.X
 theorem compactPolyA_def (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (j : ℕ) :
     P.compactPolyA N dv j =
-      Polynomial.C (P.nCoeff N j) - Polynomial.C (P.rCoeff N dv j) * Polynomial.X := rfl
+      Polynomial.C (P.nCoeff N j) - Polynomial.C (P.rCoeff N dv j) * Polynomial.X := by rfl
 @[simp, grind =] theorem compactPolyA_eval (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (j : ℕ)
     (lam : ℝ) : (P.compactPolyA N dv j).eval lam = P.nCoeff N j - P.rCoeff N dv j * lam := by
   simp [compactPolyA_def]
@@ -389,7 +388,7 @@ noncomputable def compactPolyB (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (j 
   Polynomial.C (P.mCoeff N j) - Polynomial.C (P.qCoeff N dv j) * Polynomial.X
 theorem compactPolyB_def (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (j : ℕ) :
     P.compactPolyB N dv j =
-      Polynomial.C (P.mCoeff N j) - Polynomial.C (P.qCoeff N dv j) * Polynomial.X := rfl
+      Polynomial.C (P.mCoeff N j) - Polynomial.C (P.qCoeff N dv j) * Polynomial.X := by rfl
 @[simp, grind =] theorem compactPolyB_eval (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (j : ℕ)
     (lam : ℝ) : (P.compactPolyB N dv j).eval lam = P.mCoeff N j - P.qCoeff N dv j * lam := by
   simp [compactPolyB_def]
@@ -405,7 +404,7 @@ noncomputable def compactPolyC (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (j 
   Polynomial.C (P.lCoeff N j) - Polynomial.C (P.pCoeff N dv j) * Polynomial.X
 theorem compactPolyC_def (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (j : ℕ) :
     P.compactPolyC N dv j =
-      Polynomial.C (P.lCoeff N j) - Polynomial.C (P.pCoeff N dv j) * Polynomial.X := rfl
+      Polynomial.C (P.lCoeff N j) - Polynomial.C (P.pCoeff N dv j) * Polynomial.X := by rfl
 @[simp, grind =] theorem compactPolyC_eval (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (j : ℕ)
     (lam : ℝ) : (P.compactPolyC N dv j).eval lam = P.lCoeff N j - P.pCoeff N dv j * lam := by
   simp [compactPolyC_def]
@@ -476,17 +475,17 @@ theorem compactPathWeight_def {R : Type*} [Neg R] (A B C : ℕ → R) (j : ℕ)
 /-- Evaluation of `compactPathWeight` on `CompactBranchTag.tagA`. -/
 @[simp, grind =]
 theorem compactPathWeight_tagA {R : Type*} [Neg R] (A B C : ℕ → R) (j : ℕ) :
-    compactPathWeight A B C j .tagA = A j := rfl
+    compactPathWeight A B C j .tagA = A j := by rfl
 
 /-- Evaluation of `compactPathWeight` on `CompactBranchTag.tagNegB`. -/
 @[simp, grind =]
 theorem compactPathWeight_tagNegB {R : Type*} [Neg R] (A B C : ℕ → R) (j : ℕ) :
-    compactPathWeight A B C j .tagNegB = -B j := rfl
+    compactPathWeight A B C j .tagNegB = -B j := by rfl
 
 /-- Evaluation of `compactPathWeight` on `CompactBranchTag.tagNegC`. -/
 @[simp, grind =]
 theorem compactPathWeight_tagNegC {R : Type*} [Neg R] (A B C : ℕ → R) (j : ℕ) :
-    compactPathWeight A B C j .tagNegC = -C j := rfl
+    compactPathWeight A B C j .tagNegC = -C j := by rfl
 
 /-- Ring-homomorphism naturality of `compactPathWeight`. -/
 @[simp, grind =]
@@ -503,19 +502,19 @@ def compactS0 {R : Type*} [One R] (x₁ : R) (t : CompactBranchTag) : R :=
 
 /-- Definitional equation for `compactS0`. -/
 theorem compactS0_def {R : Type*} [One R] (x₁ : R) (t : CompactBranchTag) :
-    compactS0 x₁ t = if t = .tagNegC then 1 else x₁ := rfl
+    compactS0 x₁ t = if t = .tagNegC then 1 else x₁ := by rfl
 
 /-- Evaluation of `compactS0` on `CompactBranchTag.tagA`. -/
 @[simp, grind =]
-theorem compactS0_tagA {R : Type*} [One R] (x₁ : R) : compactS0 x₁ .tagA = x₁ := rfl
+theorem compactS0_tagA {R : Type*} [One R] (x₁ : R) : compactS0 x₁ .tagA = x₁ := by rfl
 
 /-- Evaluation of `compactS0` on `CompactBranchTag.tagNegB`. -/
 @[simp, grind =]
-theorem compactS0_tagNegB {R : Type*} [One R] (x₁ : R) : compactS0 x₁ .tagNegB = x₁ := rfl
+theorem compactS0_tagNegB {R : Type*} [One R] (x₁ : R) : compactS0 x₁ .tagNegB = x₁ := by rfl
 
 /-- Evaluation of `compactS0` on `CompactBranchTag.tagNegC`. -/
 @[simp, grind =]
-theorem compactS0_tagNegC {R : Type*} [One R] (x₁ : R) : compactS0 x₁ .tagNegC = 1 := rfl
+theorem compactS0_tagNegC {R : Type*} [One R] (x₁ : R) : compactS0 x₁ .tagNegC = 1 := by rfl
 
 /-- The symbolic path index set `\mathscr{A}_N`, consisting of tag sequences
 `s : Fin (N - 1) → CompactBranchTag` satisfying `s (N - 2) ∈ {.tagNegB, .tagNegC}` when `N ≥ 2`
@@ -541,10 +540,10 @@ theorem compactPathSet_def (N : ℕ) :
         (∀ j : Fin (N - 1), if hj : j.1 + 1 < N - 1 then
           if s ⟨j.1 + 1, hj⟩ = .tagNegC then s j = .tagA
           else s j = .tagNegB ∨ s j = .tagNegC
-        else True) := rfl
+        else True) := by rfl
 
 /-- Membership characterization for `compactPathSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_compactPathSet_iff {N : ℕ} {s : Fin (N - 1) → CompactBranchTag} :
     s ∈ compactPathSet N ↔
       (∀ h : 2 ≤ N,

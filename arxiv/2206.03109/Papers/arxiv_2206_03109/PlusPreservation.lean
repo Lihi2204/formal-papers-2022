@@ -21,28 +21,28 @@ of all seventeen modular frame conditions, and the existence theorem for `W`-mod
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03109».PlusState.plusVal`, `Papers.«arxiv-2206.03109».plusWModel`:
+- `Papers.arxiv_2206_03109.PlusState.plusVal`, `Papers.arxiv_2206_03109.plusWModel`:
   extended valuation `V⁺(p) = V(p) ∪ {1}` and extended `W`-model `M⁺`.
-- `Papers.«arxiv-2206.03109».plusWModel_satisfies_of_iff`: satisfaction invariance on embedded
+- `Papers.arxiv_2206_03109.plusWModel_satisfies_of_iff`: satisfaction invariance on embedded
   states `PlusState.of s`.
-- `Papers.«arxiv-2206.03109».plusWModel_not_valid_boxL`: refutation of `□_L φ` in `M⁺` whenever
+- `Papers.arxiv_2206_03109.plusWModel_not_valid_boxL`: refutation of `□_L φ` in `M⁺` whenever
   `φ` is not valid in `M`.
-- `Papers.«arxiv-2206.03109».plusWFrame_satisfiesCond`: preservation of every modular frame
+- `Papers.arxiv_2206_03109.plusWFrame_satisfiesCond`: preservation of every modular frame
   condition `c` from `F` to its C-variant on `plusWFrame F`.
-- `Papers.«arxiv-2206.03109».exists_wModel_extension`: embedding any `L`-model for `C` into a
+- `Papers.arxiv_2206_03109.exists_wModel_extension`: embedding any `L`-model for `C` into a
   strictly larger `W`-model for the C-variants of `C`.
 
 ## Source correspondence
 
-Corresponds to Section 4 (`\label{prop:+}`) and the Technical Appendix (`\label{claim:+2}`,
-`\label{claim:+3}`) of `arXiv:2206.03109v1`:
-- Claim 1 (`\label{claim:+1}`, `W`-model part): `PlusState.plusVal`, `plusWModel`.
-- Claim 2 (`\label{claim:+2}`): `plusWModel_satisfies_of_iff`.
-- Claim 3 (`\label{claim:+3}`): `plusWFrame_satisfiesCond`.
-- Proposition 4.9 (`\label{prop:+}`): `plusWModel_not_valid_boxL`, `exists_wModel_extension`.
+Corresponds to Section 4 (`main.tex:381–390`) and the Technical Appendix (`main.tex:735–774`)
+of `arXiv:2206.03109v1`:
+- Claim A.1 (`main.tex:735–744`, `W`-model part): `PlusState.plusVal`, `plusWModel`.
+- Claim A.2 (`main.tex:746–750`): `plusWModel_satisfies_of_iff`.
+- Claim A.3 (`main.tex:752–773`): `plusWFrame_satisfiesCond`.
+- Proposition 4.9 (`main.tex:381–390`): `plusWModel_not_valid_boxL`, `exists_wModel_extension`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03109
 
@@ -52,7 +52,7 @@ section Valuation
 variable {S Pr : Type*} [PartialOrder S]
 
 /-- Extended valuation `V⁺(p) = V(p) ∪ {one}` on `PlusState S`. -/
-def plusVal (M : LModel S Pr) (p : Pr) : Set (PlusState S) :=
+@[expose] def plusVal (M : LModel S Pr) (p : Pr) : Set (PlusState S) :=
   { a | a = .one ∨ ∃ s ∈ M.val p, a = .of s }
 
 /-- Definitional unfolding of `PlusState.plusVal`. -/
@@ -66,18 +66,21 @@ lemma plusVal_def (M : LModel S Pr) (p : Pr) :
 
 /-- `one` belongs to `plusVal M p`. -/
 @[simp] lemma one_mem_plusVal (M : LModel S Pr) (p : Pr) :
-    PlusState.one ∈ plusVal M p :=
-  Or.inl rfl
+    PlusState.one ∈ plusVal M p := by
+  rw [plusVal_def M p]
+  exact Or.inl rfl
 
 /-- `zero` does not belong to `plusVal M p`. -/
 @[simp] lemma not_zero_mem_plusVal (M : LModel S Pr) (p : Pr) :
     PlusState.zero ∉ plusVal M p := by
-  simp [plusVal_def]
+  rw [plusVal_def M p]
+  simp
 
 /-- `world` does not belong to `plusVal M p`. -/
 @[simp] lemma not_world_mem_plusVal (M : LModel S Pr) (p : Pr) :
     PlusState.world ∉ plusVal M p := by
-  simp [plusVal_def]
+  rw [plusVal_def M p]
+  simp
 
 /-- `plusVal M p` is upward closed under `≤⁺`. -/
 lemma isUpperSet_plusVal (M : LModel S Pr) (p : Pr) :
@@ -94,7 +97,8 @@ end Valuation
 end PlusState
 
 /-- Extended `W`-model `M⁺` over `PlusState S` built from an `L`-model `M`. -/
-def plusWModel {S Pr : Type*} [PartialOrder S] (M : LModel S Pr) : WModel (PlusState S) Pr where
+@[expose] def plusWModel {S Pr : Type*} [PartialOrder S] (M : LModel S Pr) :
+    WModel (PlusState S) Pr where
   frame := plusWFrame M.frame
   val := PlusState.plusVal M
   val_upper := PlusState.isUpperSet_plusVal M

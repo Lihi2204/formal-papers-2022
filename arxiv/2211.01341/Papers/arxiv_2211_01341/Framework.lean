@@ -113,17 +113,17 @@ public def ProgBisimilar (F : SemanticalFramework.{u, v} P hP) (p₁ p₂ : P) :
 /-- Characterization of `Simulates` via the underlying preorder on `Carrier`. -/
 public theorem simulates_iff (F : SemanticalFramework.{u, v} P hP) (p₁ p₂ : P) :
     F.Simulates p₁ p₂ ↔ F.interp p₁ ≤ F.interp p₂ :=
-  Iff.rfl
+  by rfl
 
 /-- Characterization of `Bisimilar` as mutual simulation in `Carrier`. -/
 public theorem bisimilar_iff (F : SemanticalFramework.{u, v} P hP) (x y : F.Carrier) :
     F.Bisimilar x y ↔ x ≤ y ∧ y ≤ x :=
-  Iff.rfl
+  by rfl
 
 /-- Characterization of `ProgBisimilar` via `Bisimilar` on interpretations. -/
 public theorem progBisimilar_iff (F : SemanticalFramework.{u, v} P hP) (p₁ p₂ : P) :
     F.ProgBisimilar p₁ p₂ ↔ F.Bisimilar (F.interp p₁) (F.interp p₂) :=
-  Iff.rfl
+  by rfl
 
 /-- Reflexivity of program simulation. -/
 public theorem simulates_refl (F : SemanticalFramework.{u, v} P hP) (p : P) :
@@ -132,8 +132,9 @@ public theorem simulates_refl (F : SemanticalFramework.{u, v} P hP) (p : P) :
 
 /-- Transitivity of program simulation. -/
 public theorem simulates_trans (F : SemanticalFramework.{u, v} P hP) {p₁ p₂ p₃ : P}
-    (h₁₂ : F.Simulates p₁ p₂) (h₂₃ : F.Simulates p₂ p₃) : F.Simulates p₁ p₃ :=
-  le_trans h₁₂ h₂₃
+    (h₁₂ : F.Simulates p₁ p₂) (h₂₃ : F.Simulates p₂ p₃) : F.Simulates p₁ p₃ := by
+  change F.interp p₁ ≤ F.interp p₃
+  exact le_trans h₁₂ h₂₃
 
 /-- The empty program is simulated by every program (`⊥` is minimum and `‖[]‖ = ⊥`). -/
 public theorem empty_simulates (F : SemanticalFramework.{u, v} P hP) (p : P) :

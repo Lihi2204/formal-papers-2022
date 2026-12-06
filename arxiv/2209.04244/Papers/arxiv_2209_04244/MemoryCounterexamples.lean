@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S Hitarth, M. Praveen, "WEX: Formal
-   Specifications for Windows in Stream Processing", arXiv:2209.04244,
-   https://arxiv.org/abs/2209.04244. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: M. Praveen, S. Hitarth, "Window Expressions
+   for Stream Data Processing", arXiv:2209.04244v1, https://arxiv.org/abs/2209.04244v1. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2209_04244.MemoryBound
@@ -22,19 +22,20 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Counterexamples to the Literal Section 5 Memory Characterization
+# Counterexamples to the Literal Section 6 Memory Characterization
 
 This module proves two concrete counterexamples documenting verified discrepancies in the
-literal Section 5 Lemma (`main.tex:1150-1178`) of arXiv:2209.04244 (*WEX: Formal Specifications
-for Windows in Stream Processing*), complementing the sharp repaired characterization in
+literal Section 6 Lemma (`main.tex:1150-1178`) of arXiv:2209.04244v1 (*Window Expressions for
+Stream Data Processing*), complementing the sharp repaired characterization in
 `Papers.arxiv_2209_04244.MemoryBound`.
 
 ## Main results
 
 * `Papers.arxiv_2209_04244.unbounded_panes_bounded_wsi_example`: For every lookback `k : ℕ`,
-  a deterministic total pair `(PA, WA)` over a conforming stream keeps `|WSI| ≤ 1` forever yet
-  creates an unbounded number of panes `|P| → ∞`, so `¬ BoundedMemory` does not imply
-  `UnboundedWSI`.
+  over the infinite relational alphabet theory `(ℚ, <)` (`ratLtTheory`, which satisfies
+  `HasCompletionProperty (Fin (k + 1))`), a deterministic total pair `(PA, WA)` over a
+  conforming stream keeps `|WSI| ≤ 1` forever yet creates an unbounded number of panes
+  `|P| → ∞`, so `¬ BoundedMemory` holds while `LiteralPumpable` and `AtomicPumpable` fail.
 * `Papers.arxiv_2209_04244.literal_memory_char_counterexample`: Over `(ℚ, <)` (which satisfies
   the Demri–D'Souza completion property) with lookback `k = 3`, a deterministic total system
   satisfies all five literal conditions of `LiteralPumpable` yet has strictly bounded memory
@@ -50,51 +51,61 @@ namespace Papers.arxiv_2209_04244
 section PanesSeparation
 
 /-- Separation example between `UnboundedPanes` (hence `¬ BoundedMemory`) and `UnboundedWSI`:
-for any `k : ℕ`, a prefix automaton accepting only length `k + 1` paired with a 1-state universal
-window automaton keeps `|WSI| ≤ 1` forever yet creates an unbounded number of panes `|P| → ∞`
-(so `BoundedMemory` fails while `LiteralPumpable` and `AtomicPumpable` are impossible). -/
+for any `k : ℕ`, over the infinite relational alphabet theory `(ℚ, <)` (`ratLtTheory`, which
+satisfies `HasCompletionProperty (Fin (k + 1))`), a prefix automaton accepting only length
+`k + 1` paired with a 1-state universal window automaton keeps `|WSI| ≤ 1` forever yet creates an
+unbounded number of panes `|P| → ∞` (so `BoundedMemory` fails while `LiteralPumpable` and
+`AtomicPumpable` are impossible). -/
 theorem unbounded_panes_bounded_wsi_example (k : ℕ) :
-    let 𝒜 : AlphabetTheory Unit (Fin (k + 1)) Bool :=
-      { bot := false, top := true, not := (!·), and := (· && ·), or := (· || ·),
-        models := fun _ b ↦ b = true,
-        decModels := fun _ b ↦ inferInstanceAs (Decidable (b = true)),
-        models_bot := fun _ ↦ by simp, models_top := fun _ ↦ rfl,
-        models_not := fun _ b ↦ by cases b <;> simp,
-        models_and := fun _ a b ↦ by cases a <;> cases b <;> simp,
-        models_or := fun _ a b ↦ by cases a <;> cases b <;> simp }
-    let S : KSLA k 𝒜 Unit := ⟨(), {()}, fun _ _ ↦ true⟩
+    let 𝒜 := ratLtTheory.toAlphabetTheory (Fin (k + 1))
+    let S : KSLA k 𝒜 Unit := ⟨(), {()}, fun _ _ ↦ .top⟩
     let PA : KSLA k 𝒜 (Fin 3) :=
       { init := 0, final := {1},
         delta q₁ q₂ := match q₁.val, q₂.val with
-          | 0, 1 => true | 1, 2 => true | 2, 2 => true | _, _ => false }
-    let WA : KSLA k 𝒜 Unit := ⟨(), {()}, fun _ _ ↦ true⟩
-    S.IsInputSpecifier ∧
-    ∃ (hPA_tot : PA.IsTotal) (hWA_tot : WA.IsTotal),
+          | 0, 1 => .top | 1, 2 => .top | 2, 2 => .top | _, _ => .bot }
+    let WA : KSLA k 𝒜 Unit := ⟨(), {()}, fun _ _ ↦ .top⟩
+    Infinite ℚ ∧
+    ratLtTheory.HasCompletionProperty (Fin (k + 1)) ∧
+    ∃ (hS : S.IsInputSpecifier) (hPA_tot : PA.IsTotal) (hWA_tot : WA.IsTotal),
       PA.IsDeterministic ∧ WA.IsDeterministic ∧
       (∀ w t, (runProcessor PA hPA_tot WA hWA_tot w t).wsiCard ≤ 1) ∧
       UnboundedPanes S PA hPA_tot WA hWA_tot ∧
-      ¬ BoundedMemory S PA hPA_tot WA hWA_tot := by
+      ¬ BoundedMemory S PA hPA_tot WA hWA_tot ∧
+      ¬ LiteralPumpable S hS.total PA hPA_tot WA hWA_tot ∧
+      ¬ AtomicPumpable ratLtTheory S hS.total PA hPA_tot WA hWA_tot := by
   intro 𝒜 S PA WA
+  have hinf : Infinite ℚ :=
+    Infinite.of_injective (fun n : ℕ ↦ (n : ℚ)) (fun a b h ↦ by simpa using h)
+  have hcomp : ratLtTheory.HasCompletionProperty (Fin (k + 1)) :=
+    ratLtTheory_hasCompletionProperty
   have hS_det : S.IsDeterministic := by
     rw [KSLA.isDeterministic_iff]; intro _ q₁ q₂ _ _ _; exact Subsingleton.elim q₁ q₂
-  have hS_tot : S.IsTotal := by rw [KSLA.isTotal_iff]; intro _ _; exact ⟨(), rfl⟩
+  have hS_tot : S.IsTotal := by
+    rw [KSLA.isTotal_iff]; intro _ _
+    exact ⟨(), by rw [RelAlphabetTheory.models_toAlphabetTheory]; trivial⟩
   have hS : S.IsInputSpecifier :=
     ⟨hS_det, hS_tot, rfl, fun q _ hq ↦ False.elim (hq rfl)⟩
   have hPA_det : PA.IsDeterministic := by
     rw [KSLA.isDeterministic_iff]
     intro q q₁ q₂ _ h1 h2
-    fin_cases q <;> fin_cases q₁ <;> fin_cases q₂ <;> simp [PA, 𝒜] at h1 h2 ⊢
+    rw [RelAlphabetTheory.models_toAlphabetTheory] at h1 h2
+    fin_cases q <;> fin_cases q₁ <;> fin_cases q₂
+    all_goals simp only [PA, RelAlphabetTheory.modelsQF_top,
+      RelAlphabetTheory.modelsQF_bot] at h1 h2
+    all_goals rfl
   have hPA_tot : PA.IsTotal := by
     rw [KSLA.isTotal_iff]
     intro q _
     fin_cases q
-    · exact ⟨1, rfl⟩
-    · exact ⟨2, rfl⟩
-    · exact ⟨2, rfl⟩
+    · exact ⟨1, by rw [RelAlphabetTheory.models_toAlphabetTheory]; trivial⟩
+    · exact ⟨2, by rw [RelAlphabetTheory.models_toAlphabetTheory]; trivial⟩
+    · exact ⟨2, by rw [RelAlphabetTheory.models_toAlphabetTheory]; trivial⟩
   have hWA_det : WA.IsDeterministic := by
     rw [KSLA.isDeterministic_iff]; intro _ q₁ q₂ _ _ _; exact Subsingleton.elim q₁ q₂
-  have hWA_tot : WA.IsTotal := by rw [KSLA.isTotal_iff]; intro _ _; exact ⟨(), rfl⟩
-  have hPA_only : ∀ w : ℕ → Unit, ∀ i : ℕ,
+  have hWA_tot : WA.IsTotal := by
+    rw [KSLA.isTotal_iff]; intro _ _
+    exact ⟨(), by rw [RelAlphabetTheory.models_toAlphabetTheory]; trivial⟩
+  have hPA_only : ∀ w : ℕ → ℚ, ∀ i : ℕ,
       streamSlice w 0 i ∈ PA.language ↔ i = k := by
     intro w i
     rw [KSLA.mem_language_iff]
@@ -106,7 +117,7 @@ theorem unbounded_panes_bounded_wsi_example (k : ℕ) :
       rw [PA.reachable_iff_runBlocks hPA_det hPA_tot] at hr
       have hbl_len : (blockList k (streamSlice w 0 i)).length = i + 1 - k := by
         rw [length_blockList, length_streamSlice]; omega
-      have htwo : ∀ bs : List (Fin (k + 1) → Unit), 2 ≤ bs.length →
+      have htwo : ∀ bs : List (Fin (k + 1) → ℚ), 2 ≤ bs.length →
           PA.runBlocks hPA_tot 0 bs = 2 := by
         intro bs hbs
         cases bs with
@@ -115,14 +126,20 @@ theorem unbounded_panes_bounded_wsi_example (k : ℕ) :
           cases bs₁ with
           | nil => simp at hbs
           | cons b₂ bs₂ =>
-            have h01 : PA.step hPA_tot 0 b₁ = 1 := (PA.step_eq_iff hPA_det hPA_tot 0 1 b₁).mpr rfl
-            have h12 : PA.step hPA_tot 1 b₂ = 2 := (PA.step_eq_iff hPA_det hPA_tot 1 2 b₂).mpr rfl
-            have hstay : ∀ l : List (Fin (k + 1) → Unit), PA.runBlocks hPA_tot 2 l = 2 := by
+            have h01 : PA.step hPA_tot 0 b₁ = 1 :=
+              (PA.step_eq_iff hPA_det hPA_tot 0 1 b₁).mpr
+                (by rw [RelAlphabetTheory.models_toAlphabetTheory]; trivial)
+            have h12 : PA.step hPA_tot 1 b₂ = 2 :=
+              (PA.step_eq_iff hPA_det hPA_tot 1 2 b₂).mpr
+                (by rw [RelAlphabetTheory.models_toAlphabetTheory]; trivial)
+            have hstay : ∀ l : List (Fin (k + 1) → ℚ), PA.runBlocks hPA_tot 2 l = 2 := by
               intro l
               induction l with
               | nil => exact KSLA.runBlocks_nil _ _ _
               | cons b l ih =>
-                rw [KSLA.runBlocks_cons, (PA.step_eq_iff hPA_det hPA_tot 2 2 b).mpr rfl, ih]
+                rw [KSLA.runBlocks_cons,
+                  (PA.step_eq_iff hPA_det hPA_tot 2 2 b).mpr
+                    (by rw [RelAlphabetTheory.models_toAlphabetTheory]; trivial), ih]
             rw [KSLA.runBlocks_cons, h01, KSLA.runBlocks_cons, h12, hstay]
       by_contra hne
       have hge2 : 2 ≤ (blockList k (streamSlice w 0 i)).length := by omega
@@ -139,8 +156,8 @@ theorem unbounded_panes_bounded_wsi_example (k : ℕ) :
         · intro t h₁ h₂
           have ht0 : t = 0 := by simp at h₁; omega
           subst ht0; simp
-      rw [hbl, KSLA.reachable_singleton]
-      rfl
+      rw [hbl, KSLA.reachable_singleton, RelAlphabetTheory.models_toAlphabetTheory]
+      trivial
   have hwsi_le : ∀ w t, (runProcessor PA hPA_tot WA hWA_tot w t).wsiCard ≤ 1 := by
     intro w t
     rw [wsiCard_eq_activeIndices_card PA hPA_det hPA_tot WA hWA_det hWA_tot w t]
@@ -154,7 +171,7 @@ theorem unbounded_panes_bounded_wsi_example (k : ℕ) :
       rw [(hPA_only w i).mp hPA]
     exact le_trans (Finset.card_le_card hsub) (by simp)
   have hunb_panes : UnboundedPanes S PA hPA_tot WA hWA_tot := by
-    let w : ℕ → Unit := fun _ ↦ ()
+    let w : ℕ → ℚ := fun _ ↦ 0
     have hconf : S.ConformsTo w := by
       rw [S.conformsTo_iff]
       intro n hn
@@ -265,16 +282,56 @@ theorem unbounded_panes_bounded_wsi_example (k : ℕ) :
       _ ≤ ((runProcessor PA hPA_tot WA hWA_tot w (N + 2)).panes.map Pane.endIdx).length :=
           List.toFinset_card_le _
       _ = (runProcessor PA hPA_tot WA hWA_tot w (N + 2)).panes.length := List.length_map _
-  refine ⟨hS, hPA_tot, hWA_tot, hPA_det, hWA_det, hwsi_le, hunb_panes, ?_⟩
-  rw [boundedMemory_iff]
-  rintro ⟨_, N₂, hbd⟩
-  obtain ⟨w, hconf, t, ht⟩ := (unboundedPanes_iff _ _ _ _ _).mp hunb_panes (N₂ + 1)
-  have hle := (hbd w hconf t).2
-  omega
+  have hnot_bd : ¬ BoundedMemory S PA hPA_tot WA hWA_tot := by
+    rw [boundedMemory_iff]
+    rintro ⟨_, N₂, hbd⟩
+    obtain ⟨w, hconf, t, ht⟩ := (unboundedPanes_iff _ _ _ _ _).mp hunb_panes (N₂ + 1)
+    have hle := (hbd w hconf t).2
+    omega
+  have hnot_lit : ¬ LiteralPumpable S hS.total PA hPA_tot WA hWA_tot := by
+    rw [literalPumpable_iff]
+    rintro ⟨w₁, w₂, _, _, p, _, hw₁, hw₂, _, _, _, hp_fin, _, _, _, _, hPA_loop, _⟩
+    have hp1 : p = 1 := hp_fin
+    subst hp1
+    rw [PA.reachable_iff_runBlocks hPA_det hPA_tot] at hPA_loop
+    have hbl_len : 1 ≤ (blockList k (wordSuffix k w₁ ++ w₂)).length := by
+      rw [length_blockList, List.length_append, length_wordSuffix (by omega)]
+      omega
+    have htwo : ∀ bs : List (Fin (k + 1) → ℚ), 1 ≤ bs.length →
+        PA.runBlocks hPA_tot 1 bs = 2 := by
+      intro bs hbs
+      cases bs with
+      | nil => simp at hbs
+      | cons b bs' =>
+        have h12 : PA.step hPA_tot 1 b = 2 :=
+          (PA.step_eq_iff hPA_det hPA_tot 1 2 b).mpr
+            (by rw [RelAlphabetTheory.models_toAlphabetTheory]; trivial)
+        have hstay : ∀ l : List (Fin (k + 1) → ℚ), PA.runBlocks hPA_tot 2 l = 2 := by
+          intro l
+          induction l with
+          | nil => exact KSLA.runBlocks_nil _ _ _
+          | cons b' l' ih =>
+            rw [KSLA.runBlocks_cons,
+              (PA.step_eq_iff hPA_det hPA_tot 2 2 b').mpr
+                (by rw [RelAlphabetTheory.models_toAlphabetTheory]; trivial), ih]
+        rw [KSLA.runBlocks_cons, h12, hstay]
+    have h2 := htwo _ hbl_len
+    rw [hPA_loop] at h2
+    exact absurd h2 (by decide)
+  have hnot_atom : ¬ AtomicPumpable ratLtTheory S hS.total PA hPA_tot WA hWA_tot := by
+    intro hatom
+    have hunb_wsi : UnboundedWSI S PA hPA_tot WA hWA_tot :=
+      (unbounded_wsi_iff_atomicPumpable ratLtTheory hcomp S hS PA hPA_det hPA_tot
+        WA hWA_det hWA_tot).mpr hatom
+    obtain ⟨w, _, t, ht⟩ := (unboundedWSI_iff S PA hPA_tot WA hWA_tot).mp hunb_wsi 2
+    have hle := hwsi_le w t
+    omega
+  exact ⟨hinf, hcomp, hS, hPA_tot, hWA_tot, hPA_det, hWA_det, hwsi_le, hunb_panes,
+    hnot_bd, hnot_lit, hnot_atom⟩
 
 end PanesSeparation
 
-/-! ### Discrepancy 2: Counterexample to Literal Section 5 Lemma on `(ℚ, <)`, `k = 3` -/
+/-! ### Discrepancy 2: Counterexample to Literal Section 6 Lemma on `(ℚ, <)`, `k = 3` -/
 
 section LiteralCounterexample
 
@@ -465,7 +522,7 @@ private lemma length_eq_open_add_closed (ps : List Pane) :
   | cons p ps ih =>
     cases hp : p.endIdx <;> simp [hp, ih] <;> omega
 
-/-- Counterexample to the literal Section 5 Lemma (`main.tex:1150-1178`) over `(ℚ, <)` with
+/-- Counterexample to the literal Section 6 Lemma (`main.tex:1150-1178`) over `(ℚ, <)` with
 lookback `k = 3`:
 * `(ℚ, <)` has the Demri–D'Souza completion property (`ratLtTheory_hasCompletionProperty`),
 * `S`, `PA`, and `WA = counterexWA` are deterministic and total, and `S` is an input specifier,

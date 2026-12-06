@@ -20,35 +20,36 @@ operations, satisfaction semantics, and L-frames / L-models for bimodal relevant
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03109».Formula`: bimodal relevant formulas over propositional variables `Pr`
+- `Papers.arxiv_2206_03109.Formula`: bimodal relevant formulas over propositional variables `Pr`
   with connectives `and`, `or`, `imp`, `neg`, `box`, and `boxL`.
-- `Papers.«arxiv-2206.03109».Formula.iff`, `Papers.«arxiv-2206.03109».Formula.subst`,
-  `Papers.«arxiv-2206.03109».Formula.conjList1`, `Papers.«arxiv-2206.03109».Formula.disjList1`:
+- `Papers.arxiv_2206_03109.Formula.iff`, `Papers.arxiv_2206_03109.Formula.subst`,
+  `Papers.arxiv_2206_03109.Formula.conjList1`, `Papers.arxiv_2206_03109.Formula.disjList1`:
   derived biconditional, uniform substitution, and non-empty list conjunction/disjunction.
-- `Papers.«arxiv-2206.03109».Frame`, `Papers.«arxiv-2206.03109».Model`: Routley–Meyer poset
+- `Papers.arxiv_2206_03109.Frame`, `Papers.arxiv_2206_03109.Model`: Routley–Meyer poset
   frames `(S, ≤, R, *, Q, Q_L)` with tonicity laws and upward-closed models.
-- `Papers.«arxiv-2206.03109».Frame.negSet`, `Papers.«arxiv-2206.03109».Frame.fusionSet`,
-  `Papers.«arxiv-2206.03109».Frame.impSet`, `Papers.«arxiv-2206.03109».Frame.boxSet`,
-  `Papers.«arxiv-2206.03109».Frame.boxLSet`: semantic operations on subsets of `S`.
-- `Papers.«arxiv-2206.03109».Model.interp`, `Papers.«arxiv-2206.03109».Model.Satisfies`:
+- `Papers.arxiv_2206_03109.Frame.negSet`, `Papers.arxiv_2206_03109.Frame.fusionSet`,
+  `Papers.arxiv_2206_03109.Frame.impSet`, `Papers.arxiv_2206_03109.Frame.boxSet`,
+  `Papers.arxiv_2206_03109.Frame.boxLSet`: semantic operations on subsets of `S`.
+- `Papers.arxiv_2206_03109.Model.interp`, `Papers.arxiv_2206_03109.Model.Satisfies`:
   formula interpretation and satisfaction, preserving upward closure.
-- `Papers.«arxiv-2206.03109».LFrame`, `Papers.«arxiv-2206.03109».LModel`,
-  `Papers.«arxiv-2206.03109».LModel.Valid`, `Papers.«arxiv-2206.03109».LModel.valid_imp_iff`:
+- `Papers.arxiv_2206_03109.LFrame`, `Papers.arxiv_2206_03109.LModel`,
+  `Papers.arxiv_2206_03109.LModel.Valid`, `Papers.arxiv_2206_03109.LModel.valid_imp_iff`:
   L-frames, L-models, validity, and the semantic deduction lemma.
 
 ## Source correspondence
 
-Corresponds to Section 2 (`\label{sec:relevant_modal}`) of `arXiv:2206.03109v1`:
-- Definition 2.1: `Formula`, `Formula.iff`.
-- Definition 2.2: `Frame`, `Model`.
-- Definition 2.3: `Frame.negSet`, `Frame.fusionSet`, `Frame.impSet`, `Frame.boxSet`,
-  `Frame.boxLSet`.
-- Definition 2.4: `Model.interp`, `Model.isUpperSet_interp`, `Model.Satisfies`.
-- Definition 2.5: `LFrame`, `LModel`, `LModel.Valid`.
-- Lemma 2.6 (`\label{lem:ded_L-models}`): `LModel.valid_imp_iff`.
+Corresponds to Section 2 (`main.tex:116–250`) of `arXiv:2206.03109v1`:
+- Definition 2.1 (`main.tex:120–122`): `Formula`, `Formula.iff`.
+- Definition 2.2 (`main.tex:128–130`): `Frame`, `Model`.
+- Definition 2.3 (`main.tex:134–146`): `Frame.negSet`, `Frame.fusionSet`, `Frame.impSet`,
+  `Frame.boxSet`, `Frame.boxLSet`.
+- Definition 2.4 (`main.tex:149–155`): `Model.interp`, `Model.isUpperSet_interp`,
+  `Model.Satisfies`.
+- Definition 2.5 (`main.tex:162–169`): `LFrame`, `LModel`, `LModel.Valid`.
+- Lemma 2.6 (`main.tex:171–176`): `LModel.valid_imp_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03109
 
@@ -83,13 +84,13 @@ variable {Pr : Type*}
 instance instInhabited [Inhabited Pr] : Inhabited (Formula Pr) := ⟨.var default⟩
 
 /-- Relevant biconditional `φ ↔ ψ := (φ → ψ) ∧ (ψ → φ)`. -/
-def iff (φ ψ : Formula Pr) : Formula Pr := .and (.imp φ ψ) (.imp ψ φ)
+@[expose] def iff (φ ψ : Formula Pr) : Formula Pr := .and (.imp φ ψ) (.imp ψ φ)
 
 /-- Definitional unfolding of `Formula.iff`. -/
 lemma iff_def (φ ψ : Formula Pr) : φ.iff ψ = .and (.imp φ ψ) (.imp ψ φ) := rfl
 
 /-- Uniform substitution applying `σ : Pr → Formula Pr` to every variable in a formula. -/
-def subst (σ : Pr → Formula Pr) : Formula Pr → Formula Pr
+@[expose] def subst (σ : Pr → Formula Pr) : Formula Pr → Formula Pr
   | .var p => σ p
   | .and φ ψ => .and (subst σ φ) (subst σ ψ)
   | .or φ ψ => .or (subst σ φ) (subst σ ψ)
@@ -131,7 +132,7 @@ def subst (σ : Pr → Formula Pr) : Formula Pr → Formula Pr
     (φ.iff ψ).subst σ = (φ.subst σ).iff (ψ.subst σ) := rfl
 
 /-- Non-empty list conjunction anchored at a head formula `φ`. -/
-def conjList1 (φ : Formula Pr) : List (Formula Pr) → Formula Pr
+@[expose] def conjList1 (φ : Formula Pr) : List (Formula Pr) → Formula Pr
   | [] => φ
   | ψ :: l => .and φ (conjList1 ψ l)
 
@@ -143,7 +144,7 @@ def conjList1 (φ : Formula Pr) : List (Formula Pr) → Formula Pr
     conjList1 φ (ψ :: l) = .and φ (conjList1 ψ l) := rfl
 
 /-- Non-empty list disjunction anchored at a head formula `φ`. -/
-def disjList1 (φ : Formula Pr) : List (Formula Pr) → Formula Pr
+@[expose] def disjList1 (φ : Formula Pr) : List (Formula Pr) → Formula Pr
   | [] => φ
   | ψ :: l => .or φ (disjList1 ψ l)
 
@@ -185,38 +186,56 @@ situations, with ternary combination `R ∈ S(↓↓↑)`, Routley star `* ∈ S
 accessibility relations `Q, Q_L ∈ S(↓↑)`. -/
 @[ext]
 structure Frame (S : Type*) [PartialOrder S] where
-  /-- Ternary information-combination relation `R s t u`. -/
-  R : S → S → S → Prop
+  /-- Ternary information-combination relation set `{(s, t, u) | R s t u}`. -/
+  RSet : Set (S × S × S)
   /-- Routley star compatibility involution/operation `s*`. -/
   star : S → S
-  /-- Epistemic modal accessibility relation `Q s t`. -/
-  Q : S → S → Prop
-  /-- Auxiliary modal accessibility relation `Q_L s t`. -/
-  QL : S → S → Prop
+  /-- Epistemic modal accessibility relation set `{(s, t) | Q s t}`. -/
+  QSet : Set (S × S)
+  /-- Auxiliary modal accessibility relation set `{(s, t) | Q_L s t}`. -/
+  QLSet : Set (S × S)
   /-- Antitonicity of `R` in its first argument. -/
-  R_anti_left : ∀ {s s' t u}, s' ≤ s → R s t u → R s' t u
+  R_anti_left : ∀ {s s' t u}, s' ≤ s → (s, t, u) ∈ RSet → (s', t, u) ∈ RSet
   /-- Antitonicity of `R` in its second argument. -/
-  R_anti_mid : ∀ {s t t' u}, t' ≤ t → R s t u → R s t' u
+  R_anti_mid : ∀ {s t t' u}, t' ≤ t → (s, t, u) ∈ RSet → (s, t', u) ∈ RSet
   /-- Monotonicity of `R` in its third argument. -/
-  R_mono_right : ∀ {s t u u'}, u ≤ u' → R s t u → R s t u'
+  R_mono_right : ∀ {s t u u'}, u ≤ u' → (s, t, u) ∈ RSet → (s, t, u') ∈ RSet
   /-- Antitonicity of the Routley star operation. -/
   star_anti : Antitone star
   /-- Antitonicity of `Q` in its first argument. -/
-  Q_anti_left : ∀ {s s' t}, s' ≤ s → Q s t → Q s' t
+  Q_anti_left : ∀ {s s' t}, s' ≤ s → (s, t) ∈ QSet → (s', t) ∈ QSet
   /-- Monotonicity of `Q` in its second argument. -/
-  Q_mono_right : ∀ {s t t'}, t ≤ t' → Q s t → Q s t'
+  Q_mono_right : ∀ {s t t'}, t ≤ t' → (s, t) ∈ QSet → (s, t') ∈ QSet
   /-- Antitonicity of `Q_L` in its first argument. -/
-  QL_anti_left : ∀ {s s' t}, s' ≤ s → QL s t → QL s' t
+  QL_anti_left : ∀ {s s' t}, s' ≤ s → (s, t) ∈ QLSet → (s', t) ∈ QLSet
   /-- Monotonicity of `Q_L` in its second argument. -/
-  QL_mono_right : ∀ {s t t'}, t ≤ t' → QL s t → QL s t'
+  QL_mono_right : ∀ {s t t'}, t ≤ t' → (s, t) ∈ QLSet → (s, t') ∈ QLSet
 
 namespace Frame
 
 section Operations
 variable {S : Type*} [PartialOrder S] (F : Frame S)
 
+/-- Ternary information-combination relation `R s t u`. -/
+@[expose] def R (s t u : S) : Prop := (s, t, u) ∈ F.RSet
+
+/-- Definitional unfolding of `Frame.R`. -/
+lemma R_def (s t u : S) : F.R s t u = ((s, t, u) ∈ F.RSet) := rfl
+
+/-- Epistemic modal accessibility relation `Q s t`. -/
+@[expose] def Q (s t : S) : Prop := (s, t) ∈ F.QSet
+
+/-- Definitional unfolding of `Frame.Q`. -/
+lemma Q_def (s t : S) : F.Q s t = ((s, t) ∈ F.QSet) := rfl
+
+/-- Auxiliary modal accessibility relation `Q_L s t`. -/
+@[expose] def QL (s t : S) : Prop := (s, t) ∈ F.QLSet
+
+/-- Definitional unfolding of `Frame.QL`. -/
+lemma QL_def (s t : S) : F.QL s t = ((s, t) ∈ F.QLSet) := rfl
+
 /-- Semantic negation `¬^F X = { s | s* ∉ X }`. -/
-def negSet (X : Set S) : Set S := { s | F.star s ∉ X }
+@[expose] def negSet (X : Set S) : Set S := { s | F.star s ∉ X }
 
 /-- Definitional unfolding of `Frame.negSet`. -/
 lemma negSet_def (X : Set S) : F.negSet X = { s | F.star s ∉ X } := rfl
@@ -226,7 +245,7 @@ lemma negSet_def (X : Set S) : F.negSet X = { s | F.star s ∉ X } := rfl
     s ∈ F.negSet X ↔ F.star s ∉ X := Iff.rfl
 
 /-- Semantic fusion `X ∘^F Y = { u | ∃ s ∈ X, ∃ t ∈ Y, R s t u }`. -/
-def fusionSet (X Y : Set S) : Set S := { u | ∃ s ∈ X, ∃ t ∈ Y, F.R s t u }
+@[expose] def fusionSet (X Y : Set S) : Set S := { u | ∃ s ∈ X, ∃ t ∈ Y, F.R s t u }
 
 /-- Definitional unfolding of `Frame.fusionSet`. -/
 lemma fusionSet_def (X Y : Set S) :
@@ -237,7 +256,7 @@ lemma fusionSet_def (X Y : Set S) :
     u ∈ F.fusionSet X Y ↔ ∃ s ∈ X, ∃ t ∈ Y, F.R s t u := Iff.rfl
 
 /-- Semantic implication `X →^F Y = { s | {s} ∘^F X ⊆ Y }`. -/
-def impSet (X Y : Set S) : Set S := { s | F.fusionSet {s} X ⊆ Y }
+@[expose] def impSet (X Y : Set S) : Set S := { s | F.fusionSet {s} X ⊆ Y }
 
 /-- Definitional unfolding of `Frame.impSet`. -/
 lemma impSet_def (X Y : Set S) : F.impSet X Y = { s | F.fusionSet {s} X ⊆ Y } := rfl
@@ -250,7 +269,7 @@ lemma impSet_def (X Y : Set S) : F.impSet X Y = { s | F.fusionSet {s} X ⊆ Y } 
   exact ⟨fun h t u hr ht => h u ⟨t, ht, hr⟩, fun h u ⟨t, ht, hr⟩ => h t u hr ht⟩
 
 /-- Semantic epistemic box `□^F X = { s | ∀ t, Q s t → t ∈ X }`. -/
-def boxSet (X : Set S) : Set S := { s | ∀ t, F.Q s t → t ∈ X }
+@[expose] def boxSet (X : Set S) : Set S := { s | ∀ t, F.Q s t → t ∈ X }
 
 /-- Definitional unfolding of `Frame.boxSet`. -/
 lemma boxSet_def (X : Set S) : F.boxSet X = { s | ∀ t, F.Q s t → t ∈ X } := rfl
@@ -260,7 +279,7 @@ lemma boxSet_def (X : Set S) : F.boxSet X = { s | ∀ t, F.Q s t → t ∈ X } :
     s ∈ F.boxSet X ↔ ∀ t, F.Q s t → t ∈ X := Iff.rfl
 
 /-- Semantic auxiliary box `□_L^F X = { s | ∀ t, Q_L s t → t ∈ X }`. -/
-def boxLSet (X : Set S) : Set S := { s | ∀ t, F.QL s t → t ∈ X }
+@[expose] def boxLSet (X : Set S) : Set S := { s | ∀ t, F.QL s t → t ∈ X }
 
 /-- Definitional unfolding of `Frame.boxLSet`. -/
 lemma boxLSet_def (X : Set S) : F.boxLSet X = { s | ∀ t, F.QL s t → t ∈ X } := rfl
@@ -315,7 +334,7 @@ section Semantics
 variable {S Pr : Type*} [PartialOrder S]
 
 /-- Recursive interpretation `⟦φ⟧_M ⊆ S` of formulas in a model `M`. -/
-def interp (M : Model S Pr) : Formula Pr → Set S
+@[expose] def interp (M : Model S Pr) : Formula Pr → Set S
   | .var p => M.val p
   | .and φ ψ => interp M φ ∩ interp M ψ
   | .or φ ψ => interp M φ ∪ interp M ψ
@@ -364,7 +383,7 @@ theorem isUpperSet_interp (M : Model S Pr) (φ : Formula Pr) : IsUpperSet (M.int
   | boxL φ _ => exact M.frame.isUpperSet_boxLSet _
 
 /-- Satisfaction `(M, s) ⊨ φ` defined as `s ∈ ⟦φ⟧_M`. -/
-def Satisfies (M : Model S Pr) (s : S) (φ : Formula Pr) : Prop := s ∈ M.interp φ
+@[expose] def Satisfies (M : Model S Pr) (s : S) (φ : Formula Pr) : Prop := s ∈ M.interp φ
 
 /-- Definitional unfolding of `Model.Satisfies`. -/
 lemma satisfies_def (M : Model S Pr) (s : S) (φ : Formula Pr) :
@@ -406,7 +425,7 @@ lemma satisfies_mono (M : Model S Pr) {s t : S} (hst : s ≤ t) {φ : Formula Pr
   M.isUpperSet_interp φ hst hs
 
 /-- Set-level satisfaction `(M, X) ⊨ Γ` holding when every `s ∈ X` satisfies every `φ ∈ Γ`. -/
-def SatisfiesSet (M : Model S Pr) (X : Set S) (Γ : Set (Formula Pr)) : Prop :=
+@[expose] def SatisfiesSet (M : Model S Pr) (X : Set S) (Γ : Set (Formula Pr)) : Prop :=
   ∀ s ∈ X, ∀ φ ∈ Γ, M.Satisfies s φ
 
 /-- Definitional unfolding of `Model.SatisfiesSet`. -/
@@ -431,9 +450,9 @@ structure LFrame (S : Type*) [PartialOrder S] extends Frame S where
   /-- Upward closure of `L`. -/
   L_upper : IsUpperSet L
   /-- Every situation `s` has an `L`-witness `x` with `R x s s`. -/
-  L_refl_witness : ∀ s, ∃ x ∈ L, R x s s
+  L_refl_witness : ∀ s, ∃ x ∈ L, (x, s, s) ∈ RSet
   /-- Logical situations witness order: `s ∈ L ∧ R s t u → t ≤ u`. -/
-  L_order : ∀ {s t u}, s ∈ L → R s t u → t ≤ u
+  L_order : ∀ {s t u}, s ∈ L → (s, t, u) ∈ RSet → t ≤ u
 
 /-- An `L`-model based on an `L`-frame together with an upward-closed valuation. -/
 @[ext]
@@ -451,7 +470,7 @@ section Validity
 variable {S Pr : Type*} [PartialOrder S] (M : LModel S Pr)
 
 /-- Underlying `Model` of an `LModel`. -/
-def toModel : Model S Pr := ⟨M.frame.toFrame, M.val, M.val_upper⟩
+@[expose] def toModel : Model S Pr := ⟨M.frame.toFrame, M.val, M.val_upper⟩
 
 /-- Definitional unfolding of `LModel.toModel`. -/
 lemma toModel_def : M.toModel = ⟨M.frame.toFrame, M.val, M.val_upper⟩ := rfl
@@ -463,7 +482,7 @@ lemma toModel_def : M.toModel = ⟨M.frame.toFrame, M.val, M.val_upper⟩ := rfl
 @[simp, grind =] lemma toModel_val : M.toModel.val = M.val := rfl
 
 /-- Validity of a formula `φ` in an `L`-model `M`: `L ⊆ ⟦φ⟧_M`. -/
-def Valid (φ : Formula Pr) : Prop := M.frame.L ⊆ M.toModel.interp φ
+@[expose] def Valid (φ : Formula Pr) : Prop := M.frame.L ⊆ M.toModel.interp φ
 
 /-- Definitional unfolding of `LModel.Valid`. -/
 lemma valid_def (φ : Formula Pr) : M.Valid φ = (M.frame.L ⊆ M.toModel.interp φ) := rfl
@@ -532,7 +551,7 @@ namespace Frame
 
 /-- Satisfaction of a modular frame condition `c` on a frame `F` relative to a designated set
 `Lset : Set S` (taking `Lset = F.L` for `L`-frames and `Lset = Q_L(W)` for C-variants). -/
-def SatisfiesCondWith {S : Type*} [PartialOrder S] (F : Frame S) (Lset : Set S) :
+@[expose] def SatisfiesCondWith {S : Type*} [PartialOrder S] (F : Frame S) (Lset : Set S) :
     Condition → Prop
   | .condDN => ∀ s, F.star (F.star s) = s
   | .condCp => ∀ {s t u}, F.R s t u → F.R s (F.star u) (F.star t)
@@ -574,14 +593,15 @@ lemma satisfiesCondWith_def {S : Type*} [PartialOrder S] (F : Frame S) (Lset : S
       | .condBoxD => ∀ s, ∃ x, F.Q s (F.star x) ∧ F.Q (F.star s) x
       | .condBox4 => ∀ {s t u}, F.Q s t → F.Q t u → F.Q s u
       | .condBox5 => ∀ {s t u}, F.Q (F.star s) u → F.Q s t → F.Q (F.star t) u := by
-  cases c <;> rfl
+  revert F
+  cases c <;> intro F <;> rfl
 
 end Frame
 
 namespace LFrame
 
 /-- Satisfaction of a modular frame condition `c` in an `L`-frame `F`. -/
-def SatisfiesCond {S : Type*} [PartialOrder S] (F : LFrame S) (c : Condition) : Prop :=
+@[expose] def SatisfiesCond {S : Type*} [PartialOrder S] (F : LFrame S) (c : Condition) : Prop :=
   F.toFrame.SatisfiesCondWith F.L c
 
 /-- Definitional unfolding of `LFrame.SatisfiesCond`. -/
@@ -589,7 +609,8 @@ lemma satisfiesCond_def {S : Type*} [PartialOrder S] (F : LFrame S) (c : Conditi
     F.SatisfiesCond c = F.toFrame.SatisfiesCondWith F.L c := rfl
 
 /-- Satisfaction of a set `C : Set Condition` of modular frame conditions in an `L`-frame `F`. -/
-def SatisfiesConds {S : Type*} [PartialOrder S] (F : LFrame S) (C : Set Condition) : Prop :=
+@[expose] def SatisfiesConds {S : Type*} [PartialOrder S] (F : LFrame S)
+    (C : Set Condition) : Prop :=
   ∀ c ∈ C, F.SatisfiesCond c
 
 /-- Definitional unfolding of `LFrame.SatisfiesConds`. -/
@@ -610,36 +631,37 @@ end LFrame
 namespace Condition
 
 /-- Condition set for `DW.C`: `{condCp}`. -/
-def dwC : Set Condition := {.condCp}
+@[expose] def dwC : Set Condition := {.condCp}
 /-- Condition set for `TW.C`: `{condCp, condB, condCB}`. -/
-def twC : Set Condition := {.condCp, .condB, .condCB}
+@[expose] def twC : Set Condition := {.condCp, .condB, .condCB}
 /-- Cumulative condition set `{condCp, condB, .condCB, condWB, condX, condRd, condW}` for `T.C`
 without double negation. -/
-def tC : Set Condition := {.condCp, .condB, .condCB, .condWB, .condX, .condRd, .condW}
+@[expose] def tC : Set Condition :=
+  {.condCp, .condB, .condCB, .condWB, .condX, .condRd, .condW}
 /-- Cumulative condition set for `T.C` including double negation `condDN`. -/
-def tCDN : Set Condition :=
+@[expose] def tCDN : Set Condition :=
   {.condDN, .condCp, .condB, .condCB, .condWB, .condX, .condRd, .condW}
 /-- Cumulative condition set for `E.C`, adding `condER` to `tCDN`. -/
-def eC : Set Condition :=
+@[expose] def eC : Set Condition :=
   {.condDN, .condCp, .condB, .condCB, .condWB, .condX, .condRd, .condW, .condER}
 /-- Cumulative condition set for `R.C`, adding `condC` to `tCDN`. -/
-def rC : Set Condition :=
+@[expose] def rC : Set Condition :=
   {.condDN, .condCp, .condB, .condCB, .condWB, .condX, .condRd, .condW, .condC}
 /-- Cumulative condition set for `RM.C`, adding `condM` to `rC`. -/
-def rmC : Set Condition :=
+@[expose] def rmC : Set Condition :=
   {.condDN, .condCp, .condB, .condCB, .condWB, .condX, .condRd, .condW, .condC, .condM}
 /-- Implicationally regular modal extension `PL.R := C ∪ {condBoxK}`. -/
-def extR (C : Set Condition) : Set Condition := insert .condBoxK C
+@[expose] def extR (C : Set Condition) : Set Condition := insert .condBoxK C
 /-- Normal-style modal extension `PL.K := C ∪ {condBoxK, condNec}`. -/
-def extK (C : Set Condition) : Set Condition := insert .condNec (extR C)
+@[expose] def extK (C : Set Condition) : Set Condition := insert .condNec (extR C)
 /-- Reflexive modal extension `C ∪ {condBoxT}`. -/
-def extT (C : Set Condition) : Set Condition := insert .condBoxT C
+@[expose] def extT (C : Set Condition) : Set Condition := insert .condBoxT C
 /-- Serial modal extension `C ∪ {condBoxD}`. -/
-def extD (C : Set Condition) : Set Condition := insert .condBoxD C
+@[expose] def extD (C : Set Condition) : Set Condition := insert .condBoxD C
 /-- Transitive modal extension `C ∪ {condBox4}`. -/
-def ext4 (C : Set Condition) : Set Condition := insert .condBox4 C
+@[expose] def ext4 (C : Set Condition) : Set Condition := insert .condBox4 C
 /-- Euclidean modal extension `C ∪ {condBox5}`. -/
-def ext5 (C : Set Condition) : Set Condition := insert .condBox5 C
+@[expose] def ext5 (C : Set Condition) : Set Condition := insert .condBox5 C
 
 /-- Definitional unfolding of `Condition.rmC`. -/
 lemma rmC_def :

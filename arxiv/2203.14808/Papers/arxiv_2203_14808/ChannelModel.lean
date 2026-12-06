@@ -422,7 +422,7 @@ private lemma iIndepFun_of_ae_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
   exact hf S hsets
 
 private lemma indepFun_finset_sum_of_notMem {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {f : ℕ → Ω → ℝ}
+    {f : ℕ → Ω → ℝ}
     (hindep : iIndepFun f P) (hmeas : ∀ i, AEMeasurable (f i) P)
     {s : Finset ℕ} {n : ℕ} (hn : n ∉ s) :
     IndepFun (fun ω ↦ ∑ i ∈ s, f i ω) (f n) P := by

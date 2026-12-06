@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Longjiang Qu, Kangquan Li, "More infinite
+   classes of APN-like Power Functions", arXiv:2209.13456 (v1),
+   https://arxiv.org/abs/2209.13456. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2209_13456.Defs
 
 import PaperLib.Algebra.CharP.Two
@@ -39,7 +48,7 @@ Longjiang Qu and Kangquan Li, *"More infinite classes of APN-like Power Function
 
 * Paper: Longjiang Qu and Kangquan Li, *"More infinite classes of APN-like Power Functions"*,
   `arXiv:2209.13456v1` (`More_APN-like_Power_Functions.tex`).
-* Theorem 2.6 (`\label{Th-Niho}`, lines 441–550):
+* Theorem 2.6 (`More_APN-like_Power_Functions.tex:441-550`):
   `diffTableCount_pow_niho_le_two`, `isLocallyAPN_pow_niho`.
 * Proposition 2.7 (lines 553–574):
   `coprime_niho_exponent`, `diffTableCount_pow_niho_zero`, `pow_niho_add_eq_one_iff`,

@@ -39,8 +39,10 @@ under standard Lean axioms.
 - `lcm_cycleFactorsFinset_orderOf`, `permQSO_apply_permLimitPt`, `permLimitPt_isPeriodicPt`,
   `thm_pertr_i`, `thm_pertr_ii`, `thm_pertr_iii`: complete $\omega$-limit set and periodic-orbit
   description for $V_\pi$ (Theorem 3.1).
-- `thm_pertrcc_i`, `thm_pertrcc_ii`, `thm_pertrcc_iii`, `thm_pertrcc_iv`: complete $\omega$-limit
-  set description for $V_\alpha$ (Theorem 3.5).
+- `thm_pertrcc_i`, `thm_pertrcc_ii`, `thm_pertrcc_iii`, `thm_pertrcc_iv`,
+  `thm_pertr_iii_counterexample_gammaSet`: complete $\omega$-limit set description for $V_\alpha$
+  (Theorem 3.5) and counterexample demonstrating the necessity of $x \notin \Gamma$ in Theorems
+  3.1(iii) and 3.5(iii).
 - `isRegularQSO_convexPermQSO_of_pos`, `cor_convexPermQSO_ergodic`,
   `not_isRegularQSO_permQSO_of_ne_one`, `nonvacuity_witness_thm_pertrcc`: Ulam ergodicity of
   $V_\alpha$ for all $\alpha \in [0, 1]$, regularity contrast between $\alpha > 0$ and $\alpha = 0$,
@@ -636,7 +638,7 @@ theorem cycleMin_iterate_mono {n : ℕ} (π : Equiv.Perm (Fin n)) {α : ℝ}
 
 end NormalizedDynamics
 
-/-! ### 4. Theorem 3.1 (`\ref{pertr}`): Limit Sets of $V_\pi$ -/
+/-! ### 4. Theorem 3.1 (`CiM-647-Jamilov.tex:230-237`): Limit Sets of $V_\pi$ -/
 
 section TheoremPertr
 
@@ -865,14 +867,14 @@ theorem permLimitPt_isPeriodicPt {n : ℕ} (π : Equiv.Perm (Fin n)) {x : Fin (n
   · simp
   · simp only [permLimitPt_castSucc, pow_add, pow_orderOf_eq_one, mul_one]
 
-/-- Theorem 3.1(i) (`\ref{pertr}`): for `x ∈ gammaSet n`,
+/-- Theorem 3.1(i) (`CiM-647-Jamilov.tex:232-233`): for `x ∈ gammaSet n`,
 $\omega_{V_\pi}(x) = \{\mathbf{e}_m\}$. -/
 theorem thm_pertr_i {n : ℕ} (π : Equiv.Perm (Fin n)) {x : Fin (n + 1) → ℝ}
     (hx : x ∈ gammaSet n) :
     omegaLimitSet (permQSO π) x = {lastVertex n} :=
   omegaLimitSet_eq_singleton_of_tendsto (permQSO π) (tendsto_permQSO_iterate_lastVertex π hx)
 
-/-- Theorem 3.1(ii) (`\ref{pertr}`): if $\pi = \mathrm{Id}$ and
+/-- Theorem 3.1(ii) (`CiM-647-Jamilov.tex:234`): if $\pi = \mathrm{Id}$ and
 `x ∈ simplex (Fin (n + 1)) \ gammaSet n`, then $\omega_{V_\pi}(x) = \{\widetilde{\mathbf{x}}\}$. -/
 theorem thm_pertr_ii {n : ℕ} {π : Equiv.Perm (Fin n)} (hπ : π = 1)
     {x : Fin (n + 1) → ℝ} (hx : x ∈ simplex (Fin (n + 1)) \ gammaSet n) :
@@ -881,7 +883,7 @@ theorem thm_pertr_ii {n : ℕ} {π : Equiv.Perm (Fin n)} (hπ : π = 1)
   exact omegaLimitSet_eq_singleton_of_tendsto (permQSO 1)
     (tendsto_permQSO_one_iterate_idLimitPt hx)
 
-/-- Theorem 3.1(iii) (`\ref{pertr}`): for any permutation $\pi$ (in particular
+/-- Theorem 3.1(iii) (`CiM-647-Jamilov.tex:235`): for any permutation $\pi$ (in particular
 $\pi \neq \mathrm{Id}$) and `x ∈ simplex (Fin (n + 1)) \ gammaSet n`,
 $\omega_{V_\pi}(x) = \{\mathbf{x}_\xi^r : 0 \le r < s\}$ where
 $s = \mathrm{lcm}\{\mathrm{ord}(\tau) : \tau \in \mathrm{cycles}(\pi)\}$. -/
@@ -893,11 +895,11 @@ theorem thm_pertr_iii {n : ℕ} (π : Equiv.Perm (Fin n))
 
 end TheoremPertr
 
-/-! ### 5. Theorem 3.5 (`\ref{pertrcc}`): Limit Sets of $V_\alpha$ -/
+/-! ### 5. Theorem 3.5 (`CiM-647-Jamilov.tex:400-408`): Limit Sets of $V_\alpha$ -/
 
 section TheoremPertrcc
 
-/-- Theorem 3.5(i) (`\ref{pertrcc}`): for `x ∈ gammaSet n`,
+/-- Theorem 3.5(i) (`CiM-647-Jamilov.tex:402-403`): for `x ∈ gammaSet n`,
 $\omega_{V_\alpha}(x) = \{\mathbf{e}_m\}$. -/
 theorem thm_pertrcc_i {n : ℕ} (π : Equiv.Perm (Fin n)) {α : ℝ}
     (hα : α ∈ Set.Icc (0 : ℝ) 1) {x : Fin (n + 1) → ℝ} (hx : x ∈ gammaSet n) :
@@ -905,9 +907,9 @@ theorem thm_pertrcc_i {n : ℕ} (π : Equiv.Perm (Fin n)) {α : ℝ}
   omegaLimitSet_eq_singleton_of_tendsto (convexPermQSO π α hα)
     (tendsto_convexPermQSO_iterate_lastVertex π hα hx)
 
-/-- Theorem 3.5(ii) (`\ref{pertrcc}`): for $\alpha \in (0, 1)$, any permutation $\pi$ (in particular
-$\pi \neq \mathrm{Id}$), and any `x ∈ simplex (Fin (n + 1)) \ gammaSet n` (in particular
-`x ∈ simplex (Fin (n + 1)) \ (gammaSet n ∪ fixedManifold π)`), the limit point
+/-- Theorem 3.5(ii) (`CiM-647-Jamilov.tex:404`): for $\alpha \in (0, 1)$, any permutation $\pi$
+(in particular $\pi \neq \mathrm{Id}$), and any `x ∈ simplex (Fin (n + 1)) \ gammaSet n`
+(in particular `x ∈ simplex (Fin (n + 1)) \ (gammaSet n ∪ fixedManifold π)`), the limit point
 `convexLimitPt π x` belongs to `fixedManifold π` and
 $\omega_{V_\alpha}(x) = \{\mathrm{convexLimitPt}\ \pi\ x\}$. -/
 theorem thm_pertrcc_ii {n : ℕ} (π : Equiv.Perm (Fin n)) {α : ℝ}
@@ -920,9 +922,9 @@ theorem thm_pertrcc_ii {n : ℕ} (π : Equiv.Perm (Fin n)) {α : ℝ}
     omegaLimitSet_eq_singleton_of_tendsto _
       (tendsto_convexPermQSO_iterate_convexLimitPt π hα hx)⟩
 
-/-- Theorem 3.5(iii) (`\ref{pertrcc}`): for $\alpha = 0$, any permutation $\pi$ (in particular
-$\pi \neq \mathrm{Id}$), and `x ∈ simplex (Fin (n + 1)) \ gammaSet n`, $\omega_{V_\alpha}(x)$ is
-the periodic cycle of limit points of $V_\pi$. -/
+/-- Theorem 3.5(iii) (`CiM-647-Jamilov.tex:405`): for $\alpha = 0$, any permutation $\pi$ (in
+particular $\pi \neq \mathrm{Id}$), and `x ∈ simplex (Fin (n + 1)) \ gammaSet n`,
+$\omega_{V_\alpha}(x)$ is the periodic cycle of limit points of $V_\pi$. -/
 theorem thm_pertrcc_iii {n : ℕ} (π : Equiv.Perm (Fin n)) {α : ℝ}
     (hα : α ∈ Set.Icc (0 : ℝ) 1) (hα0 : α = 0) {x : Fin (n + 1) → ℝ}
     (hx : x ∈ simplex (Fin (n + 1)) \ gammaSet n) :
@@ -932,8 +934,8 @@ theorem thm_pertrcc_iii {n : ℕ} (π : Equiv.Perm (Fin n)) {α : ℝ}
   rw [convexPermQSO_zero π hα]
   exact thm_pertr_iii π hx
 
-/-- Theorem 3.5(iv) (`\ref{pertrcc}`): for $\alpha = 1$, any permutation $\pi$ (in particular
-$\pi \neq \mathrm{Id}$), and `x ∈ simplex (Fin (n + 1)) \ gammaSet n`,
+/-- Theorem 3.5(iv) (`CiM-647-Jamilov.tex:406`): for $\alpha = 1$, any permutation $\pi$ (in
+particular $\pi \neq \mathrm{Id}$), and `x ∈ simplex (Fin (n + 1)) \ gammaSet n`,
 $\omega_{V_\alpha}(x) = \{\widetilde{\mathbf{x}}\}$. -/
 theorem thm_pertrcc_iv {n : ℕ} (π : Equiv.Perm (Fin n)) {α : ℝ}
     (hα : α ∈ Set.Icc (0 : ℝ) 1) (hα1 : α = 1) {x : Fin (n + 1) → ℝ}
@@ -942,6 +944,56 @@ theorem thm_pertrcc_iv {n : ℕ} (π : Equiv.Perm (Fin n)) {α : ℝ}
   subst hα1
   rw [convexPermQSO_one π hα]
   exact thm_pertr_ii rfl hx
+
+/-- Counterexample showing the necessity of `x ∉ gammaSet n` in Theorems 3.1(iii) and 3.5(iii):
+on $S^2$ (`Fin 3`) with $\pi = (0\ 1) \neq 1$, $\alpha = 0$, and $x = (1, 0, 0) \in \Gamma$
+(so $1 - x_m = 1 \neq 0$), $\omega_{V_\pi}(x) = \omega_{V_0}(x) = \{\mathbf{e}_3\}$ disagrees
+with the periodic limit cycle $\{\mathbf{x}_\xi^r\}$ (whose last coordinate is $1/2$). -/
+theorem thm_pertr_iii_counterexample_gammaSet
+    (h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := Set.left_mem_Icc.mpr zero_le_one) :
+    let π : Equiv.Perm (Fin 2) := Equiv.swap (0 : Fin 2) 1
+    let x : Fin 3 → ℝ := ![(1 : ℝ), 0, 0]
+    π ≠ 1 ∧
+    x ∈ gammaSet 2 ∧
+    1 - x (Fin.last 2) ≠ 0 ∧
+    omegaLimitSet (permQSO π) x ≠
+      Set.range (fun r : Fin (π.cycleFactorsFinset.lcm orderOf) ↦ permLimitPt π r x) ∧
+    omegaLimitSet (convexPermQSO π 0 h0) x ≠
+      Set.range (fun r : Fin (π.cycleFactorsFinset.lcm orderOf) ↦ permLimitPt π r x) := by
+  intro π x
+  have hπne : π ≠ 1 := by
+    intro h
+    have h0' : π 0 = (1 : Equiv.Perm (Fin 2)) 0 := congrFun (congrArg DFunLike.coe h) 0
+    simp [π] at h0'
+  have hx_mem : x ∈ simplex (Fin 3) := by
+    rw [mem_simplex_iff]
+    refine ⟨fun i ↦ ?_, ?_⟩
+    · fin_cases i <;> simp [x]
+    · rw [Fin.sum_univ_three]
+      simp [x]
+  have hx_gamma : x ∈ gammaSet 2 := by
+    rw [mem_gammaSet_iff]
+    exact Or.inl ⟨hx_mem, by simp [x]⟩
+  have hden : 1 - x (Fin.last 2) ≠ 0 := by
+    simp [x]
+  have hneq : omegaLimitSet (permQSO π) x ≠
+      Set.range (fun r : Fin (π.cycleFactorsFinset.lcm orderOf) ↦ permLimitPt π r x) := by
+    rw [thm_pertr_i π hx_gamma]
+    intro hEq
+    have hmem : lastVertex 2 ∈
+        Set.range (fun r : Fin (π.cycleFactorsFinset.lcm orderOf) ↦ permLimitPt π r x) := by
+      rw [← hEq]
+      exact Set.mem_singleton _
+    obtain ⟨r, hr⟩ := hmem
+    have hlast := congrFun hr (Fin.last 2)
+    dsimp only at hlast
+    rw [permLimitPt_last, lastVertex_last] at hlast
+    norm_num at hlast
+  have hneq0 : omegaLimitSet (convexPermQSO π 0 h0) x ≠
+      Set.range (fun r : Fin (π.cycleFactorsFinset.lcm orderOf) ↦ permLimitPt π r x) := by
+    rw [convexPermQSO_zero π h0]
+    exact hneq
+  exact ⟨hπne, hx_gamma, hden, hneq, hneq0⟩
 
 end TheoremPertrcc
 
@@ -1188,5 +1240,7 @@ theorem nonvacuity_witness_thm_pertrcc :
       norm_num at hf
 
 end ErgodicityAndRegularity
+
+attribute [nolint defsWithUnderscore] normCoord cycleMin
 
 end Papers.arxiv_2210_05107

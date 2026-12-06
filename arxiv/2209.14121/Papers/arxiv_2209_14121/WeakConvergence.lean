@@ -20,38 +20,37 @@ import Mathlib.MeasureTheory.Measure.Portmanteau
 /-!
 # Alternative Proof of Miles' Theorem via Weak Convergence (Section 5)
 
-This module formalizes Section 5 (`\label{sec:alt_miles}`, `Triangles_Final.tex:979-1013`) of
-Heerten, Krecklenberg, and Thäle (`arXiv:2209.14121`), giving the weak-convergence and
-continuous-mapping proof of Miles' theorem `p_3(G_unif) = 2 - π² / 6` without invoking
-`miles_triangleProb_uniform`, under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`).
+This module formalizes Section 5 (`Triangles_Final.tex:979-1013`) of Heerten, Krecklenberg,
+and Thäle (`arXiv:2209.14121`), giving the weak-convergence and continuous-mapping proof of
+Miles' theorem `p_3(G_unif) = 2 - π² / 6` without invoking `miles_triangleProb_uniform`, under
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.14121».equiDirProbMeasure`,
-  `Papers.«arxiv-2209.14121».uniformProbMeasure`: `G_k` (`k ≥ 3`) and `G_unif` packaged as
+* `Papers.arxiv_2209_14121.equiDirProbMeasure`,
+  `Papers.arxiv_2209_14121.uniformProbMeasure`: `G_k` (`k ≥ 3`) and `G_unif` packaged as
   `MeasureTheory.ProbabilityMeasure ℝ`.
-* `Papers.«arxiv-2209.14121».tendsto_equiDirProbMeasure`: weak convergence `G_k ⇒ G_unif`.
-* `Papers.«arxiv-2209.14121».milesIntegrand`,
-  `Papers.«arxiv-2209.14121».milesIntegrand_mem_Icc`,
-  `Papers.«arxiv-2209.14121».measurable_milesIntegrand`,
-  `Papers.«arxiv-2209.14121».ae_continuousAt_milesIntegrand`: the repaired unscaled kernel
-  from `\eqref{eq:Functionfk}`, bounded in `[0, 1]`, measurable, and
+* `Papers.arxiv_2209_14121.tendsto_equiDirProbMeasure`: weak convergence `G_k ⇒ G_unif`.
+* `Papers.arxiv_2209_14121.milesIntegrand`,
+  `Papers.arxiv_2209_14121.milesIntegrand_mem_Icc`,
+  `Papers.arxiv_2209_14121.measurable_milesIntegrand`,
+  `Papers.arxiv_2209_14121.ae_continuousAt_milesIntegrand`: the repaired unscaled kernel
+  from Eq. (17), bounded in `[0, 1]`, measurable, and
   `G_unif ⊗ G_unif ⊗ G_unif`-almost everywhere continuous.
-* `Papers.«arxiv-2209.14121».triangleProb_equiDir_eq_prod_integral`: representation of
+* `Papers.arxiv_2209_14121.triangleProb_equiDir_eq_prod_integral`: representation of
   `p_3(G_k)` as a 3-fold product integral against `G_k ⊗ G_k ⊗ G_k`.
-* `Papers.«arxiv-2209.14121».tendsto_integral_milesIntegrand`: convergence of the 3-fold
+* `Papers.arxiv_2209_14121.tendsto_integral_milesIntegrand`: convergence of the 3-fold
   product integrals via `ProbabilityMeasure.continuous_prod` and the Mann–Wald–Rubin almost-sure
   continuous mapping theorem.
-* `Papers.«arxiv-2209.14121».pi_sq_mul_integral_milesIntegrand_eq_double_integral`:
+* `Papers.arxiv_2209_14121.pi_sq_mul_integral_milesIntegrand_eq_double_integral`:
   identification `π² ∫ milesIntegrand d(G_unif^{⊗ 3}) = isotropicDoubleIntegral`.
-* `Papers.«arxiv-2209.14121».tendsto_triangleProb_equiDir_via_weak_convergence`,
-  `Papers.«arxiv-2209.14121».miles_triangleProb_uniform_via_weak_convergence`: weak-convergence
+* `Papers.arxiv_2209_14121.tendsto_triangleProb_equiDir_via_weak_convergence`,
+  `Papers.arxiv_2209_14121.miles_triangleProb_uniform_via_weak_convergence`: weak-convergence
   derivation of `p_3(G_{k+3}) → 2 - π² / 6` and `p_3(G_unif) = 2 - π² / 6`.
 
 ## Source correspondence
 
-* Section 5 (`\label{sec:alt_miles}`, `Triangles_Final.tex:979-1013`):
+* Section 5 (`Triangles_Final.tex:979-1013`):
   `equiDirProbMeasure`, `uniformProbMeasure`, `tendsto_equiDirProbMeasure`, `milesIntegrand`,
   `ae_continuousAt_milesIntegrand`, `triangleProb_equiDir_eq_prod_integral`,
   `tendsto_integral_milesIntegrand`, `pi_sq_mul_integral_milesIntegrand_eq_double_integral`,
@@ -60,15 +59,15 @@ continuous-mapping proof of Miles' theorem `p_3(G_unif) = 2 - π² / 6` without 
 
 ## Implementation notes
 
-* In `\eqref{eq:Functionfk}` (`Triangles_Final.tex:991-996`), the printed formula for
-  `T(ϕ₀, ϕ₁, ϕ₂)` contains a spurious numerator factor `sin(ϕ₀ - ϕ₁)` and writes
-  `+ sin(ϕ₁ - ϕ₂)` instead of `- sin(ϕ₁ - ϕ₂)` in the denominator (together with the sign of
-  `sin(ϕ₁ - ϕ₂)` for `0 < ϕ₁ < ϕ₂ < π`). `milesIntegrand` uses the repaired expression
+* In Eq. (17) (`Triangles_Final.tex:991-996`), the printed formula for `T(ϕ₀, ϕ₁, ϕ₂)` contains
+  a spurious numerator factor `sin(ϕ₀ - ϕ₁)` and writes `+ sin(ϕ₁ - ϕ₂)` instead of
+  `- sin(ϕ₁ - ϕ₂)` in the denominator (together with the sign of `sin(ϕ₁ - ϕ₂)` for
+  `0 < ϕ₁ < ϕ₂ < π`). `milesIntegrand` uses the repaired expression
   `(sin ϕ₁ · sin ϕ₂ · (-sin(ϕ₁ - ϕ₂))) / (sin ϕ₁ + sin ϕ₂ - sin(ϕ₁ - ϕ₂))` on
-  `{0 ≤ ϕ₀ < π - ϕ₁, 0 < ϕ₁ < ϕ₂ < π}`, matching `\eqref{eq:p3GkRepresentation}` upon
-  integrating out `ϕ₀` (`triangleProb_equiDir_eq_prod_integral`) and `\eqref{eq:IsoInt2}` in
-  the limit (`pi_sq_mul_integral_milesIntegrand_eq_double_integral`). See
-  `README.md#formalization-notes` and `Papers/arxiv-2209.14121/ErrataCounterexamples.lean`.
+  `{0 ≤ ϕ₀ < π - ϕ₁, 0 < ϕ₁ < ϕ₂ < π}`, matching Eq. (14) upon integrating out `ϕ₀`
+  (`triangleProb_equiDir_eq_prod_integral`) and Eq. (11) in the limit
+  (`pi_sq_mul_integral_milesIntegrand_eq_double_integral`). See
+  `README.md#formalization-notes` and `Papers/arxiv_2209_14121/ErrataCounterexamples.lean`.
 -/
 
 public section
@@ -191,14 +190,14 @@ theorem tendsto_equiDirProbMeasure :
     _ = ε / 2 := by field_simp [Real.pi_pos.ne', hm_pos.ne']
     _ < ε := half_lt_self hε
 
-/-! ### Repaired integrand `\eqref{eq:Functionfk}`, boundedness, and a.e. continuity -/
+/-! ### Repaired integrand Eq. (17), boundedness, and a.e. continuity -/
 
 /-- Repaired normalized integrand
 `T(ϕ₀, ϕ₁, ϕ₂) 𝟙_{0 ≤ ϕ₀ < π - ϕ₁, 0 < ϕ₁ < ϕ₂ < π}` used in the weak-convergence proof of
-Miles' theorem (`\eqref{eq:Functionfk}`, `Triangles_Final.tex:991-996`). Compared to the printed
-expression in `\eqref{eq:Functionfk}`, the spurious numerator factor `sin(ϕ₀ - ϕ₁)` is removed
+Miles' theorem (Eq. (17), `Triangles_Final.tex:991-996`). Compared to the printed
+expression in Eq. (17), the spurious numerator factor `sin(ϕ₀ - ϕ₁)` is removed
 and `sin(ϕ₁ - ϕ₂)` is negated in both numerator and denominator so that integrating out `ϕ₀`
-yields `\eqref{eq:p3GkRepresentation}`. -/
+yields Eq. (14). -/
 def milesIntegrand (p : ℝ × ℝ × ℝ) : ℝ :=
   if 0 ≤ p.1 ∧ 0 < p.2.1 ∧ p.2.2 < Real.pi ∧ p.1 < Real.pi - p.2.1 ∧ p.2.1 < p.2.2 then
     (Real.sin p.2.1 * Real.sin p.2.2 * (-Real.sin (p.2.1 - p.2.2))) /
@@ -393,7 +392,7 @@ private lemma integrable_milesIntegrand_of_isProbabilityMeasure
   rwa [Real.norm_eq_abs, abs_of_nonneg h0]
 
 /-- Representation of `p_3(G_k)` (`k ≥ 3`) as a 3-fold product integral against
-`G_k ⊗ G_k ⊗ G_k` (`\eqref{eq:Functionfk}`, `Triangles_Final.tex:987-996`). -/
+`G_k ⊗ G_k ⊗ G_k` (Eq. (17), `Triangles_Final.tex:987-996`). -/
 theorem triangleProb_equiDir_eq_prod_integral (k : ℕ) (hk : 3 ≤ k) :
     triangleProb (equiDirMeasure k) =
       4 * (k : ℝ) ^ 2 * (Real.tan (Real.pi / (2 * (k : ℝ)))) ^ 2 *
@@ -573,7 +572,7 @@ theorem tendsto_integral_milesIntegrand :
 /-! ### Identification of the limiting integral and Miles' theorem via weak convergence -/
 
 /-- Identification of the limiting 3-fold `G_unif^{⊗ 3}` integral with `isotropicDoubleIntegral`
-(`\eqref{eq:IsoInt2}`, `Triangles_Final.tex:983, 1005`). -/
+(Eq. (11), `Triangles_Final.tex:983, 1005`). -/
 theorem pi_sq_mul_integral_milesIntegrand_eq_double_integral :
     Real.pi ^ 2 *
       ∫ p, milesIntegrand p
@@ -702,7 +701,7 @@ theorem tendsto_triangleProb_equiDir_via_weak_convergence :
   exact hprod.congr fun k ↦ (triangleProb_equiDir_eq_prod_integral (k + 3) (by omega)).symm
 
 /-- Alternative derivation of Miles' theorem `p_3(G_unif) = 2 - π² / 6` via weak convergence
-`G_k ⊗ G_k ⊗ G_k ⇒ G_unif^{⊗ 3}` (`\label{sec:alt_miles}`, `Triangles_Final.tex:983`),
+`G_k ⊗ G_k ⊗ G_k ⇒ G_unif^{⊗ 3}` (Section 5, `Triangles_Final.tex:983`),
 combining `tendsto_triangleProb_equiDir` with `tendsto_triangleProb_equiDir_via_weak_convergence`
 without invoking `miles_triangleProb_uniform`. -/
 theorem miles_triangleProb_uniform_via_weak_convergence :

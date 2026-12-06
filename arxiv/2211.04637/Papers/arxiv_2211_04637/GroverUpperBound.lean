@@ -26,57 +26,57 @@ import Mathlib.Tactic.Ring
 /-!
 # Grover Search Success Probability and Rotation-Bound Upper Limits
 
-Formalization of Sections II-A, II-B, III-C-2 (`\label{THM:UPPER_BOUND_K}`), and Appendix B of
+Formalization of Sections II-A, II-B, III-C-2 (Theorem 5), and Appendix B of
 Kein Yukiyoshi and Naoki Ishikawa, *Quantum Search Algorithm for Binary Constant Weight Codes*
 (`arXiv:2211.04637v1`):
 
 1. **Grover search success probability and optimal rotation count (Section II-A)**:
-   - `Papers.«arxiv-2211.04637».groverAngle`, `Papers.«arxiv-2211.04637».groverSuccessProb`,
-     and `Papers.«arxiv-2211.04637».groverOptSteps`: amplitude-amplification angle
+   - `Papers.arxiv_2211_04637.groverAngle`, `Papers.arxiv_2211_04637.groverSuccessProb`,
+     and `Papers.arxiv_2211_04637.groverOptSteps`: amplitude-amplification angle
      $\theta = \arcsin\sqrt{t/N}$, $L$-step success probability
      $P_{\mathrm{success}}(L) = \sin^2((2L + 1)\theta)$, bounds $0 \le P_{\mathrm{success}}(L)
      \le 1$, continuous maximizer $x = \pi / (4\theta) - 1/2$, and
      $L_{\mathrm{opt}} = \lfloor \frac{\pi}{4}\sqrt{N/t} \rfloor$.
 2. **BBHT expected success probability, cost envelope, and quadratic bound (Section III-C-2 &
    Appendix B)**:
-   - `Papers.«arxiv-2211.04637».bbhtSuccessProb`: closed-form average success probability
+   - `Papers.arxiv_2211_04637.bbhtSuccessProb`: closed-form average success probability
      $P_k(t) = \frac{1}{2} - \frac{\sin(4k\theta)}{4k\sin(2\theta)}$ over $L \in \{0, \dots,
      k - 1\}$ (`avg_groverSuccessProb_eq_bbhtSuccessProb`).
-   - `Papers.«arxiv-2211.04637».bbhtExpectedCost`: expected rotation-cost ratio
+   - `Papers.arxiv_2211_04637.bbhtExpectedCost`: expected rotation-cost ratio
      $h(k) = \frac{4k^2 \sin(2\theta)}{2k\sin(2\theta) - \sin(4k\theta)} = \frac{k}{P_k(t)}$,
      envelope bounds (`bbhtExpectedCost_envelope`), quadratic comparison bound
-     `Papers.«arxiv-2211.04637».bbhtLowerBoundK2` (`bbhtExpectedCost_le_of_k2_ge`), and
+     `Papers.arxiv_2211_04637.bbhtLowerBoundK2` (`bbhtExpectedCost_le_of_k2_ge`), and
      minimization of $\underline{k}_2$ at $k_1 = 1 / \sin(2\theta)$ (`bbhtLowerBoundK2_min`).
-3. **Positivity, continuity, and Theorem 5 (`\label{THM:UPPER_BOUND_K}`)**:
-   - `Papers.«arxiv-2211.04637».bbhtExpectedCost_pos_denom` and
-     `Papers.«arxiv-2211.04637».continuousOn_bbhtExpectedCost`: positivity of the denominator
+3. **Positivity, continuity, and Theorem 5**:
+   - `Papers.arxiv_2211_04637.bbhtExpectedCost_pos_denom` and
+     `Papers.arxiv_2211_04637.continuousOn_bbhtExpectedCost`: positivity of the denominator
      and continuity of $h(k)$ on $[1, \infty)$ whenever $0 < \tau$ and $2\tau \le N$ (together
      with `not_exists_isMinOn_bbhtExpectedCost_at_63_64` showing why $2\tau \le N$ is sharp).
-   - `Papers.«arxiv-2211.04637».bbhtUpperBoundCeil`,
-     `Papers.«arxiv-2211.04637».exists_isMinOn_bbhtExpectedCost_exact`,
-     `Papers.«arxiv-2211.04637».isMinOn_bbhtExpectedCost_le_ceil`,
-     `Papers.«arxiv-2211.04637».exists_isMinOn_bbhtExpectedCost_ceil`, and
-     `Papers.«arxiv-2211.04637».exists_isMinOn_bbhtExpectedCost_qubo`: existence and universal
+   - `Papers.arxiv_2211_04637.bbhtUpperBoundCeil`,
+     `Papers.arxiv_2211_04637.exists_isMinOn_bbhtExpectedCost_exact`,
+     `Papers.arxiv_2211_04637.isMinOn_bbhtExpectedCost_le_ceil`,
+     `Papers.arxiv_2211_04637.exists_isMinOn_bbhtExpectedCost_ceil`, and
+     `Papers.arxiv_2211_04637.exists_isMinOn_bbhtExpectedCost_qubo`: existence and universal
      localization of minimizers $k_{\mathrm{opt}}$ and $\overline{k}_{\mathrm{opt}}$ within
      $\left[1, \left\lceil \frac{1 + \sqrt{2}}{2} \sqrt{\frac{2^{q_1}}{\underline{t}}}
      \right\rceil\right]$.
 4. **BBHT and Proposed GAS rotation-bound sequences (Algorithms 1–3)**:
-   - `Papers.«arxiv-2211.04637».bbhtStepBound` and
-     `Papers.«arxiv-2211.04637».proposedGasStepBound`: monotonicity, upper bounds $\le \sqrt{N}$
+   - `Papers.arxiv_2211_04637.bbhtStepBound` and
+     `Papers.arxiv_2211_04637.proposedGasStepBound`: monotonicity, upper bounds $\le \sqrt{N}$
      and $\le \overline{k}_{\mathrm{opt}}$, and domination under $\underline{t} \ge 2$.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.04637v1`):
-  - Section II-A (eqs. `(1)`–`(2)`, Algorithm 1 / `\label{alg:BBHT}`): `groverAngle`,
+  - Section II-A (eqs. `(1)`–`(2)`, Algorithm 1): `groverAngle`,
     `groverSuccessProb`, `groverOptSteps`, `groverSuccessProb_nonneg`, `groverSuccessProb_le_one`,
     `groverSuccessProb_opt_real`, `bbhtStepBound`.
-  - Section III-C-2 (eqs. `(51)`–`(55)`, `\label{THM:UPPER_BOUND_K}`, Algorithm 3 /
-    `\label{alg:proposed_GAS}`): `bbhtSuccessProb`, `bbhtExpectedCost`, `bbhtUpperBoundCeil`,
-    `avg_groverSuccessProb_eq_bbhtSuccessProb`, `bbhtExpectedCost_eq_div`,
-    `exists_isMinOn_bbhtExpectedCost_ceil`, `isMinOn_bbhtExpectedCost_le_ceil`,
-    `exists_isMinOn_bbhtExpectedCost_qubo`, `proposedGasStepBound`.
-  - Appendix B (`\label{app:thm_k}`, eqs. `(66)`–`(71)`): `sin_two_mul_groverAngle_eq`,
+  - Section III-C-2 (eqs. `(51)`–`(55)`, Theorem 5, Algorithm 3): `bbhtSuccessProb`,
+    `bbhtExpectedCost`, `bbhtUpperBoundCeil`, `avg_groverSuccessProb_eq_bbhtSuccessProb`,
+    `bbhtExpectedCost_eq_div`, `exists_isMinOn_bbhtExpectedCost_ceil`,
+    `isMinOn_bbhtExpectedCost_le_ceil`, `exists_isMinOn_bbhtExpectedCost_qubo`,
+    `proposedGasStepBound`.
+  - Appendix B (eqs. `(65)`–`(70)`): `sin_two_mul_groverAngle_eq`,
     `bbhtExpectedCost_envelope`, `bbhtLowerBoundK2`, `bbhtExpectedCost_le_of_k2_ge`,
     `bbhtLowerBoundK2_min`, `exists_isMinOn_bbhtExpectedCost_exact`.
 
@@ -86,7 +86,7 @@ Kein Yukiyoshi and Naoki Ishikawa, *Quantum Search Algorithm for Binary Constant
   for the qualitative "sufficiently small ratio $t / 2^{q_1}$" hypothesis in Theorem 5.)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_04637
 
@@ -100,11 +100,11 @@ noncomputable def groverAngle (t N : ℝ) : ℝ :=
   Real.arcsin (Real.sqrt (t / N))
 
 lemma groverAngle_def (t N : ℝ) :
-    groverAngle t N = Real.arcsin (Real.sqrt (t / N)) := rfl
+    groverAngle t N = Real.arcsin (Real.sqrt (t / N)) := by rfl
 
 @[simp, grind =]
 lemma groverAngle_apply (t N : ℝ) :
-    groverAngle t N = Real.arcsin (Real.sqrt (t / N)) := rfl
+    groverAngle t N = Real.arcsin (Real.sqrt (t / N)) := by rfl
 
 /-- Grover success probability after $L$ Grover iterations:
 $P_{\mathrm{success}}(L) = \sin^2((2L + 1)\theta)$. -/
@@ -112,11 +112,11 @@ noncomputable def groverSuccessProb (L : ℕ) (t N : ℝ) : ℝ :=
   Real.sin ((2 * (L : ℝ) + 1) * groverAngle t N) ^ 2
 
 lemma groverSuccessProb_def (L : ℕ) (t N : ℝ) :
-    groverSuccessProb L t N = Real.sin ((2 * (L : ℝ) + 1) * groverAngle t N) ^ 2 := rfl
+    groverSuccessProb L t N = Real.sin ((2 * (L : ℝ) + 1) * groverAngle t N) ^ 2 := by rfl
 
 @[simp, grind =]
 lemma groverSuccessProb_apply (L : ℕ) (t N : ℝ) :
-    groverSuccessProb L t N = Real.sin ((2 * (L : ℝ) + 1) * groverAngle t N) ^ 2 := rfl
+    groverSuccessProb L t N = Real.sin ((2 * (L : ℝ) + 1) * groverAngle t N) ^ 2 := by rfl
 
 /-- Optimal integer number of Grover operators
 $L_{\mathrm{opt}} = \lfloor \frac{\pi}{4}\sqrt{N / t} \rfloor$. -/
@@ -124,11 +124,11 @@ noncomputable def groverOptSteps (t N : ℝ) : ℕ :=
   Nat.floor ((Real.pi / 4) * Real.sqrt (N / t))
 
 lemma groverOptSteps_def (t N : ℝ) :
-    groverOptSteps t N = Nat.floor ((Real.pi / 4) * Real.sqrt (N / t)) := rfl
+    groverOptSteps t N = Nat.floor ((Real.pi / 4) * Real.sqrt (N / t)) := by rfl
 
 @[simp, grind =]
 lemma groverOptSteps_apply (t N : ℝ) :
-    groverOptSteps t N = Nat.floor ((Real.pi / 4) * Real.sqrt (N / t)) := rfl
+    groverOptSteps t N = Nat.floor ((Real.pi / 4) * Real.sqrt (N / t)) := by rfl
 
 /-- Nonnegativity of `groverAngle`. -/
 lemma groverAngle_nonneg (t N : ℝ) : 0 ≤ groverAngle t N :=
@@ -247,13 +247,13 @@ noncomputable def bbhtSuccessProb (k t N : ℝ) : ℝ :=
 lemma bbhtSuccessProb_def (k t N : ℝ) :
     bbhtSuccessProb k t N =
       1 / 2 - Real.sin (4 * k * groverAngle t N) / (4 * k * Real.sin (2 * groverAngle t N)) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma bbhtSuccessProb_apply (k t N : ℝ) :
     bbhtSuccessProb k t N =
       1 / 2 - Real.sin (4 * k * groverAngle t N) / (4 * k * Real.sin (2 * groverAngle t N)) :=
-  rfl
+  by rfl
 
 /-- BBHT expected rotation cost ratio
 $h(k) = \frac{k}{P_k(t)} = \frac{4k^2\sin(2\theta)}{2k\sin(2\theta) - \sin(4k\theta)}$. -/
@@ -264,13 +264,13 @@ noncomputable def bbhtExpectedCost (t N k : ℝ) : ℝ :=
 lemma bbhtExpectedCost_def (t N k : ℝ) :
     bbhtExpectedCost t N k =
       (4 * k ^ 2 * Real.sin (2 * groverAngle t N)) /
-        (2 * k * Real.sin (2 * groverAngle t N) - Real.sin (4 * k * groverAngle t N)) := rfl
+        (2 * k * Real.sin (2 * groverAngle t N) - Real.sin (4 * k * groverAngle t N)) := by rfl
 
 @[simp, grind =]
 lemma bbhtExpectedCost_apply (t N k : ℝ) :
     bbhtExpectedCost t N k =
       (4 * k ^ 2 * Real.sin (2 * groverAngle t N)) /
-        (2 * k * Real.sin (2 * groverAngle t N) - Real.sin (4 * k * groverAngle t N)) := rfl
+        (2 * k * Real.sin (2 * groverAngle t N) - Real.sin (4 * k * groverAngle t N)) := by rfl
 
 private lemma sum_groverSuccessProb_mul (k : ℕ) (θ : ℝ) :
     4 * Real.sin (2 * θ) * ∑ L ∈ Finset.range k, Real.sin ((2 * (L : ℝ) + 1) * θ) ^ 2 =
@@ -373,12 +373,12 @@ noncomputable def bbhtLowerBoundK2 (α k₁ : ℝ) : ℝ :=
 
 lemma bbhtLowerBoundK2_def (α k₁ : ℝ) :
     bbhtLowerBoundK2 α k₁ =
-      (k₁ ^ 2 * α + k₁ * Real.sqrt (k₁ ^ 2 * α ^ 2 + 2 * k₁ * α - 1)) / (2 * k₁ * α - 1) := rfl
+      (k₁ ^ 2 * α + k₁ * Real.sqrt (k₁ ^ 2 * α ^ 2 + 2 * k₁ * α - 1)) / (2 * k₁ * α - 1) := by rfl
 
 @[simp, grind =]
 lemma bbhtLowerBoundK2_apply (α k₁ : ℝ) :
     bbhtLowerBoundK2 α k₁ =
-      (k₁ ^ 2 * α + k₁ * Real.sqrt (k₁ ^ 2 * α ^ 2 + 2 * k₁ * α - 1)) / (2 * k₁ * α - 1) := rfl
+      (k₁ ^ 2 * α + k₁ * Real.sqrt (k₁ ^ 2 * α ^ 2 + 2 * k₁ * α - 1)) / (2 * k₁ * α - 1) := by rfl
 
 private lemma lt_bbhtLowerBoundK2 {α k₁ : ℝ} (hα : 0 < α) (hk₁ : 1 / (2 * α) < k₁) :
     k₁ < bbhtLowerBoundK2 α k₁ := by
@@ -513,7 +513,7 @@ theorem bbhtLowerBoundK2_min {τ N : ℝ} (hτ : 0 < τ) (hτN : τ < N) :
 
 end LowerBoundK2
 
-/-! ### Positivity, Continuity, and Theorem 5 (`\label{THM:UPPER_BOUND_K}`) -/
+/-! ### Positivity, Continuity, and Theorem 5 -/
 
 section Theorem5UpperBound
 
@@ -524,12 +524,12 @@ noncomputable def bbhtUpperBoundCeil (t_lower N : ℝ) : ℕ :=
 
 lemma bbhtUpperBoundCeil_def (t_lower N : ℝ) :
     bbhtUpperBoundCeil t_lower N =
-      Nat.ceil (((1 + Real.sqrt 2) / 2) * Real.sqrt (N / t_lower)) := rfl
+      Nat.ceil (((1 + Real.sqrt 2) / 2) * Real.sqrt (N / t_lower)) := by rfl
 
 @[simp, grind =]
 lemma bbhtUpperBoundCeil_apply (t_lower N : ℝ) :
     bbhtUpperBoundCeil t_lower N =
-      Nat.ceil (((1 + Real.sqrt 2) / 2) * Real.sqrt (N / t_lower)) := rfl
+      Nat.ceil (((1 + Real.sqrt 2) / 2) * Real.sqrt (N / t_lower)) := by rfl
 
 /-- When `0 < t_lower ≤ N`, `1 ≤ bbhtUpperBoundCeil t_lower N`. -/
 lemma one_le_bbhtUpperBoundCeil {t_lower N : ℝ} (ht : 0 < t_lower) (htN : t_lower ≤ N) :
@@ -598,17 +598,21 @@ private lemma strictAntiOn_sinc_Icc :
   have hnum_neg : Real.cos x * x - Real.sin x < 0 := sub_lt_zero.mpr (lt_of_le_of_ne hmul_le hne)
   exact div_neg_of_neg_of_pos hnum_neg (sq_pos_of_ne_zero hx_ne)
 
+private lemma groverAngle_facts {τ N : ℝ} (hτ : 0 < τ) (h2τN : 2 * τ ≤ N) :
+    0 < N ∧ τ < N ∧ 0 < groverAngle τ N ∧ groverAngle τ N ≤ Real.pi / 4 ∧
+      0 < Real.sin (2 * groverAngle τ N) := by
+  have hN : 0 < N := by linarith
+  have hτN : τ < N := by linarith
+  exact ⟨hN, hτN, groverAngle_pos hτ hN, groverAngle_le_pi_div_four hN h2τN,
+    sin_two_mul_groverAngle_pos hτ hτN⟩
+
 /-- Strict positivity of the denominator of `bbhtExpectedCost τ N k` for all $k \ge 1$ whenever
 $0 < \tau$ and $2\tau \le N$. -/
 theorem bbhtExpectedCost_pos_denom {τ N k : ℝ} (hτ : 0 < τ) (h2τN : 2 * τ ≤ N) (hk : 1 ≤ k) :
     0 < 2 * k * Real.sin (2 * groverAngle τ N) - Real.sin (4 * k * groverAngle τ N) := by
   set θ : ℝ := groverAngle τ N
   set α : ℝ := Real.sin (2 * θ)
-  have hN : 0 < N := by linarith
-  have hτN : τ < N := by linarith
-  have hθ_pos : 0 < θ := groverAngle_pos hτ hN
-  have hθ_le : θ ≤ Real.pi / 4 := groverAngle_le_pi_div_four hN h2τN
-  have hα_pos : 0 < α := sin_two_mul_groverAngle_pos hτ hτN
+  obtain ⟨hN, hτN, hθ_pos, hθ_le, hα_pos⟩ := groverAngle_facts hτ h2τN
   by_cases hbig : 1 < 2 * k * α
   · linarith [Real.sin_le_one (4 * k * θ)]
   · push Not at hbig
@@ -824,48 +828,386 @@ theorem exists_isMinOn_bbhtExpectedCost_ceil {τ N : ℝ} (hτ : 0 < τ) (h2τN 
   obtain ⟨h1, hceil⟩ := isMinOn_bbhtExpectedCost_le_ceil hτ h2τN hk_mem.1 hk_min
   exact ⟨k_opt, ⟨h1, hceil⟩, hk_min⟩
 
-/-- QUBO search-space localization of optimal BBHT rotation parameters: for search space
-$N = 2^{q_1}$ with $0 < \underline{t} \le t$ and $2t \le 2^{q_1}$, both
-$\overline{k}_{\mathrm{opt}}$ (minimizing at $\underline{t}$) and $k_{\mathrm{opt}}$
-(minimizing at $t$) exist and lie in
-$\left[1, \left\lceil \frac{1 + \sqrt{2}}{2} \sqrt{\frac{2^{q_1}}{\underline{t}}}
-\right\rceil\right]$. -/
+private noncomputable def bbhtCostPhi (θ k : ℝ) : ℝ :=
+  2 * k * Real.sin (2 * θ) - 2 * Real.sin (4 * k * θ) + 4 * k * θ * Real.cos (4 * k * θ)
+
+private lemma bbhtExpectedCost_hasDerivAt {τ N k : ℝ} (hτ : 0 < τ) (h2τN : 2 * τ ≤ N)
+    (hk : 1 ≤ k) :
+    HasDerivAt (bbhtExpectedCost τ N)
+      (4 * Real.sin (2 * groverAngle τ N) * k * bbhtCostPhi (groverAngle τ N) k /
+        (2 * k * Real.sin (2 * groverAngle τ N) - Real.sin (4 * k * groverAngle τ N)) ^ 2)
+      k := by
+  set θ : ℝ := groverAngle τ N
+  set α : ℝ := Real.sin (2 * θ)
+  have hsq : HasDerivAt (fun x : ℝ ↦ x ^ 2) (1 * k + k * 1) k := by
+    have hmul : HasDerivAt (fun x : ℝ ↦ x * x) (1 * k + k * 1) k :=
+      (hasDerivAt_id' k).mul (hasDerivAt_id' k)
+    simpa only [sq] using hmul
+  have hnum : HasDerivAt (fun x : ℝ ↦ 4 * x ^ 2 * α) (4 * (1 * k + k * 1) * α) k :=
+    (hsq.const_mul 4).mul_const α
+  have harg : HasDerivAt (fun x : ℝ ↦ 4 * x * θ) (4 * 1 * θ) k :=
+    ((hasDerivAt_id' k).const_mul 4).mul_const θ
+  have hden : HasDerivAt (fun x : ℝ ↦ 2 * x * α - Real.sin (4 * x * θ))
+      (2 * 1 * α - Real.cos (4 * k * θ) * (4 * 1 * θ)) k :=
+    (((hasDerivAt_id' k).const_mul 2).mul_const α).sub harg.sin
+  have hden_ne : 2 * k * α - Real.sin (4 * k * θ) ≠ 0 :=
+    (bbhtExpectedCost_pos_denom hτ h2τN hk).ne'
+  refine (hnum.div hden hden_ne).congr_deriv ?_
+  dsimp only [bbhtCostPhi]; ring
+
+private lemma bbhtCostPhi_neg_of_le_pi {θ k : ℝ} (hθ : 0 < θ) (hθ_le : θ ≤ Real.pi / 4)
+    (hk : 0 < k) (h4kθ : 4 * k * θ ≤ Real.pi) : bbhtCostPhi θ k < 0 := by
+  have hsin_lt : Real.sin (2 * θ) < 2 * θ := Real.sin_lt (by linarith)
+  have h1 : 2 * k * Real.sin (2 * θ) < 4 * k * θ := by
+    have := mul_lt_mul_of_pos_left hsin_lt hk; linarith
+  set x : ℝ := 4 * k * θ
+  set u : ℝ := x / 2
+  have hu_pos : 0 < u := by dsimp [u, x]; positivity
+  have hu_le : u ≤ Real.pi / 2 := by dsimp [u, x]; linarith
+  have hcos_nn : 0 ≤ Real.cos u := Real.cos_nonneg_of_mem_Icc ⟨by linarith, hu_le⟩
+  have hucos_le : u * Real.cos u ≤ Real.sin u := by
+    rcases eq_or_lt_of_le hu_le with heq | hu_lt
+    · rw [heq, Real.cos_pi_div_two, Real.sin_pi_div_two, mul_zero]; norm_num
+    · exact (le_div_iff₀ (Real.cos_pos_of_mem_Ioo ⟨by linarith, hu_lt⟩)).mp
+        ((Real.tan_eq_sin_div_cos u) ▸ (Real.lt_tan hu_pos hu_lt).le)
+  have hphi_id : x - 2 * Real.sin x + x * Real.cos x =
+      4 * Real.cos u * (u * Real.cos u - Real.sin u) := by
+    rw [show x = 2 * u by dsimp [u]; ring, Real.sin_two_mul, Real.cos_two_mul]; ring
+  have hphi_le : x - 2 * Real.sin x + x * Real.cos x ≤ 0 :=
+    hphi_id ▸ mul_nonpos_of_nonneg_of_nonpos (by positivity) (sub_nonpos.mpr hucos_le)
+  dsimp only [bbhtCostPhi]; linarith
+
+private lemma bbhtExpectedCost_pi_lt_of_ge {τ N k : ℝ} (hτ : 0 < τ) (h2τN : 2 * τ ≤ N)
+    (hk : 3 * Real.pi / (8 * groverAngle τ N) ≤ k) :
+    bbhtExpectedCost τ N (Real.pi / (4 * groverAngle τ N)) < bbhtExpectedCost τ N k := by
+  set θ : ℝ := groverAngle τ N
+  set α : ℝ := Real.sin (2 * θ)
+  obtain ⟨_, hτN, hθ_pos, hθ_le, hα_pos⟩ := groverAngle_facts hτ h2τN
+  change 0 < θ at hθ_pos
+  change θ ≤ Real.pi / 4 at hθ_le
+  change 0 < α at hα_pos
+  have hk_pos : 0 < k := lt_of_lt_of_le (by positivity) hk
+  set k₁ : ℝ := Real.pi / (4 * θ)
+  have hcost₁ : bbhtExpectedCost τ N k₁ = Real.pi / (2 * θ) := by
+    rw [bbhtExpectedCost_apply]
+    have h4kθ : 4 * k₁ * θ = Real.pi := by dsimp only [k₁]; field_simp [hθ_pos.ne']
+    change (4 * k₁ ^ 2 * α) / (2 * k₁ * α - Real.sin (4 * k₁ * θ)) = Real.pi / (2 * θ)
+    rw [h4kθ, Real.sin_pi, sub_zero]; dsimp only [k₁]; field_simp [hθ_pos.ne', hα_pos.ne']
+  have h4kθ_ge : 3 * Real.pi / 2 ≤ 4 * k * θ := by
+    have h1 := mul_le_mul_of_nonneg_right hk (by positivity : 0 ≤ 4 * θ)
+    have heq : 3 * Real.pi / (8 * θ) * (4 * θ) = 3 * Real.pi / 2 := by
+      field_simp [hθ_pos.ne']; ring
+    linarith
+  have hjordan : 4 * θ / Real.pi ≤ α := by
+    have h := Real.mul_le_sin (by linarith : 0 ≤ 2 * θ) (by linarith : 2 * θ ≤ Real.pi / 2)
+    have heq : 4 * θ / Real.pi = 2 / Real.pi * (2 * θ) := by ring
+    exact heq ▸ h
+  have h2kα_ge : 3 ≤ 2 * k * α := by
+    have h1 : 2 * k * (4 * θ / Real.pi) ≤ 2 * k * α :=
+      mul_le_mul_of_nonneg_left hjordan (by positivity)
+    have h2 : 2 * k * (4 * θ / Real.pi) = 2 / Real.pi * (4 * k * θ) := by ring
+    have h3 : 2 / Real.pi * (3 * Real.pi / 2) = 3 := by field_simp [Real.pi_ne_zero]
+    nlinarith [div_pos (by norm_num : (0 : ℝ) < 2) Real.pi_pos]
+  have hk_env : 1 / (2 * α) < k := (div_lt_iff₀ (by linarith)).mpr (by linarith)
+  have henv := (bbhtExpectedCost_envelope hτ hτN hk_env).1
+  have hnum_lt : Real.pi / (2 * θ) < 4 * k ^ 2 * α / (2 * k * α + 1) := by
+    rw [div_lt_div_iff₀ (by positivity) (by linarith)]
+    have hprod : 3 * (Real.pi / 2) ≤ 2 * k * α * (4 * k * θ - Real.pi) :=
+      mul_le_mul h2kα_ge (by linarith) (by positivity) (by positivity)
+    have hid : 4 * k ^ 2 * α * (2 * θ) - Real.pi * (2 * k * α + 1) =
+        2 * k * α * (4 * k * θ - Real.pi) - Real.pi := by ring
+    linarith [Real.pi_pos]
+  linarith
+
+private lemma isMinOn_bbhtExpectedCost_mem_Ioo {τ N k_opt : ℝ} (hτ : 0 < τ) (h2τN : 2 * τ ≤ N)
+    (hk₁ : 1 ≤ k_opt) (hk_min : IsMinOn (bbhtExpectedCost τ N) (Set.Ici 1) k_opt) :
+    Real.pi / (4 * groverAngle τ N) < k_opt ∧ k_opt < 3 * Real.pi / (8 * groverAngle τ N) := by
+  set θ : ℝ := groverAngle τ N
+  set α : ℝ := Real.sin (2 * θ)
+  have hN : 0 < N := by linarith
+  have hθ_pos : 0 < θ := groverAngle_pos hτ hN
+  have hθ_le : θ ≤ Real.pi / 4 := groverAngle_le_pi_div_four hN h2τN
+  have hα_pos : 0 < α := sin_two_mul_groverAngle_pos hτ (by linarith)
+  set k_pi : ℝ := Real.pi / (4 * θ)
+  have hk_pi_ge : 1 ≤ k_pi := (one_le_div (by positivity)).mpr (by linarith)
+  have hlt_ub : k_opt < 3 * Real.pi / (8 * θ) := by
+    by_contra hnot; push Not at hnot
+    exact absurd (bbhtExpectedCost_pi_lt_of_ge hτ h2τN hnot) (not_lt_of_ge (hk_min hk_pi_ge))
+  have hlt_lb : k_pi < k_opt := by
+    rcases lt_trichotomy k_opt k_pi with hlt | heq | hgt
+    · have hanti : StrictAntiOn (bbhtExpectedCost τ N) (Set.Icc k_opt k_pi) := by
+        refine strictAntiOn_of_deriv_neg (convex_Icc k_opt k_pi)
+          ((continuousOn_bbhtExpectedCost hτ h2τN).mono fun x hx ↦ hk₁.trans hx.1)
+          fun x hx ↦ ?_
+        rw [interior_Icc] at hx
+        have hx1 : 1 ≤ x := hk₁.trans hx.1.le
+        have hx_le : 4 * x * θ ≤ Real.pi := by
+          have h2 := mul_le_mul_of_nonneg_right hx.2.le (by positivity : 0 ≤ 4 * θ)
+          have h3 : k_pi * (4 * θ) = Real.pi := by dsimp [k_pi]; field_simp [hθ_pos.ne']
+          linarith
+        rw [(bbhtExpectedCost_hasDerivAt hτ h2τN hx1).deriv]
+        have hphi := bbhtCostPhi_neg_of_le_pi hθ_pos hθ_le (by linarith) hx_le
+        have hden : 0 < (2 * x * α - Real.sin (4 * x * θ)) ^ 2 :=
+          sq_pos_of_ne_zero (bbhtExpectedCost_pos_denom hτ h2τN hx1).ne'
+        exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by positivity) hphi) hden
+      exact absurd (hanti ⟨le_rfl, hlt.le⟩ ⟨hlt.le, le_rfl⟩ hlt) (not_lt_of_ge (hk_min hk_pi_ge))
+    · subst heq
+      have hderiv := bbhtExpectedCost_hasDerivAt hτ h2τN hk_pi_ge
+      have h4kθ : 4 * k_pi * θ ≤ Real.pi := by
+        dsimp [k_pi]; field_simp [hθ_pos.ne']; exact le_rfl
+      have hphi := bbhtCostPhi_neg_of_le_pi hθ_pos hθ_le (by linarith) h4kθ
+      have hden : 0 < (2 * k_pi * α - Real.sin (4 * k_pi * θ)) ^ 2 :=
+        sq_pos_of_ne_zero (bbhtExpectedCost_pos_denom hτ h2τN hk_pi_ge).ne'
+      have hf'_neg : 4 * α * k_pi * bbhtCostPhi θ k_pi /
+          (2 * k_pi * α - Real.sin (4 * k_pi * θ)) ^ 2 < 0 :=
+        div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by positivity) hphi) hden
+      have htend := (hasDerivAt_iff_tendsto_slope.mp hderiv).mono_left
+        (nhdsWithin_mono k_pi
+          (Set.subset_compl_singleton_iff.mpr (show k_pi ∉ Set.Ioi k_pi from lt_irrefl k_pi)))
+      have hev : ∀ᶠ x in nhdsWithin k_pi (Set.Ioi k_pi),
+          x ∈ Set.Ioi k_pi ∧ slope (bbhtExpectedCost τ N) k_pi x < 0 :=
+        Filter.Eventually.and self_mem_nhdsWithin (htend.eventually (gt_mem_nhds hf'_neg))
+      obtain ⟨k, hk_gt, hslope_neg⟩ := hev.exists
+      rw [slope_def_field, div_neg_iff] at hslope_neg
+      rcases hslope_neg with ⟨_, hden_neg⟩ | ⟨hnum_neg, _⟩
+      · exact absurd hden_neg (not_lt_of_gt (sub_pos.mpr hk_gt))
+      · have hle_k : bbhtExpectedCost τ N k_pi ≤ bbhtExpectedCost τ N k :=
+          hk_min (hk_pi_ge.trans (le_of_lt hk_gt))
+        linarith
+    · exact hgt
+  exact ⟨hlt_lb, hlt_ub⟩
+
+private lemma isMinOn_bbhtExpectedCost_phi_eq_zero {τ N k_opt : ℝ} (hτ : 0 < τ) (h2τN : 2 * τ ≤ N)
+    (hk₁ : 1 ≤ k_opt) (hk_min : IsMinOn (bbhtExpectedCost τ N) (Set.Ici 1) k_opt) :
+    bbhtCostPhi (groverAngle τ N) k_opt = 0 := by
+  set θ : ℝ := groverAngle τ N
+  set α : ℝ := Real.sin (2 * θ)
+  have hN : 0 < N := by linarith
+  have hθ_pos : 0 < θ := groverAngle_pos hτ hN
+  have hθ_le : θ ≤ Real.pi / 4 := groverAngle_le_pi_div_four hN h2τN
+  have hα_pos : 0 < α := sin_two_mul_groverAngle_pos hτ (by linarith)
+  obtain ⟨hlt_lb, _⟩ := isMinOn_bbhtExpectedCost_mem_Ioo hτ h2τN hk₁ hk_min
+  have hk_pi_ge : 1 ≤ Real.pi / (4 * θ) := (one_le_div (by positivity)).mpr (by linarith)
+  have hloc : IsLocalMin (bbhtExpectedCost τ N) k_opt := hk_min.isLocalMin
+    (mem_nhds_iff.mpr ⟨Set.Ioi 1, Set.Ioi_subset_Ici_self, isOpen_Ioi, hk_pi_ge.trans_lt hlt_lb⟩)
+  have hderiv_zero := hloc.hasDerivAt_eq_zero (bbhtExpectedCost_hasDerivAt hτ h2τN hk₁)
+  have hden_ne : (2 * k_opt * α - Real.sin (4 * k_opt * θ)) ^ 2 ≠ 0 :=
+    pow_ne_zero 2 (bbhtExpectedCost_pos_denom hτ h2τN hk₁).ne'
+  exact (mul_eq_zero.mp ((div_eq_zero_iff.mp hderiv_zero).resolve_right hden_ne)).resolve_left
+    (by positivity)
+
+private lemma bbhtCostPhi_strictMonoOn_k {θ : ℝ} (hθ : 0 < θ) (hθ_le : θ ≤ Real.pi / 4) :
+    StrictMonoOn (bbhtCostPhi θ) (Set.Icc (Real.pi / (4 * θ)) (3 * Real.pi / (8 * θ))) := by
+  refine strictMonoOn_of_deriv_pos (convex_Icc _ _)
+    (Continuous.continuousOn (by unfold bbhtCostPhi; fun_prop)) fun k hk ↦ ?_
+  rw [interior_Icc] at hk
+  have hk_lb : Real.pi ≤ 4 * k * θ := by
+    have h1 := mul_le_mul_of_nonneg_right hk.1.le (by positivity : 0 ≤ 4 * θ)
+    have h2 : Real.pi / (4 * θ) * (4 * θ) = Real.pi := by field_simp [hθ.ne']
+    linarith
+  have hk_ub : 4 * k * θ ≤ 3 * Real.pi / 2 := by
+    have h1 := mul_le_mul_of_nonneg_right hk.2.le (by positivity : 0 ≤ 4 * θ)
+    have h2 : 3 * Real.pi / (8 * θ) * (4 * θ) = 3 * Real.pi / 2 := by
+      field_simp [hθ.ne']; ring
+    linarith
+  have harg : HasDerivAt (fun x : ℝ ↦ 4 * x * θ) (4 * 1 * θ) k :=
+    ((hasDerivAt_id' k).const_mul 4).mul_const θ
+  have hlin : HasDerivAt (fun x : ℝ ↦ 2 * x * Real.sin (2 * θ)) (2 * 1 * Real.sin (2 * θ)) k :=
+    ((hasDerivAt_id' k).const_mul 2).mul_const _
+  have htot : HasDerivAt (bbhtCostPhi θ)
+      (2 * 1 * Real.sin (2 * θ) - 2 * (Real.cos (4 * k * θ) * (4 * 1 * θ)) +
+        (4 * 1 * θ * Real.cos (4 * k * θ) + 4 * k * θ * (-Real.sin (4 * k * θ) * (4 * 1 * θ))))
+      k := (hlin.sub (harg.sin.const_mul 2)).add (harg.mul harg.cos)
+  rw [htot.deriv]
+  have hsin2_pos : 0 < Real.sin (2 * θ) :=
+    Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [Real.pi_pos])
+  have hcos_nonpos : Real.cos (4 * k * θ) ≤ 0 :=
+    Real.cos_nonpos_of_pi_div_two_le_of_le (by linarith) (by linarith)
+  have hsin_nonpos : Real.sin (4 * k * θ) ≤ 0 := by
+    have h := Real.sin_nonneg_of_nonneg_of_le_pi (x := 4 * k * θ - Real.pi)
+      (by linarith) (by linarith)
+    rw [Real.sin_sub_pi] at h; linarith
+  have hk_pos : 0 < k := lt_of_lt_of_le (by positivity) hk.1.le
+  rw [show 2 * 1 * Real.sin (2 * θ) - 2 * (Real.cos (4 * k * θ) * (4 * 1 * θ)) +
+      (4 * 1 * θ * Real.cos (4 * k * θ) + 4 * k * θ * (-Real.sin (4 * k * θ) * (4 * 1 * θ))) =
+      2 * Real.sin (2 * θ) + 4 * θ * (-Real.cos (4 * k * θ)) +
+        16 * k * θ ^ 2 * (-Real.sin (4 * k * θ)) by ring]
+  linarith [mul_nonneg (by positivity : 0 ≤ 4 * θ) (neg_nonneg.mpr hcos_nonpos),
+    mul_nonneg (by positivity : 0 ≤ 16 * k * θ ^ 2) (neg_nonneg.mpr hsin_nonpos)]
+
+private lemma bbhtCostPhi_strictMonoOn_theta {k : ℝ} (hk : 0 < k) {θ₁ θ₂ : ℝ}
+    (hθ₁ : 0 < θ₁) (hθ₂ : θ₂ ≤ Real.pi / 4)
+    (hlo : Real.pi ≤ 4 * k * θ₁) (hhi : 4 * k * θ₂ ≤ 3 * Real.pi / 2) (h12 : θ₁ < θ₂) :
+    bbhtCostPhi θ₁ k < bbhtCostPhi θ₂ k := by
+  have hmono : StrictMonoOn (fun θ : ℝ ↦ bbhtCostPhi θ k) (Set.Icc θ₁ θ₂) := by
+    refine strictMonoOn_of_deriv_pos (convex_Icc θ₁ θ₂)
+      (Continuous.continuousOn (by unfold bbhtCostPhi; fun_prop)) fun θ hθ ↦ ?_
+    rw [interior_Icc] at hθ
+    have hθ_pos : 0 < θ := hθ₁.trans hθ.1
+    have hcos2_pos : 0 < Real.cos (2 * θ) :=
+      Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith [hθ.2]⟩
+    have h4kθ_lb : Real.pi ≤ 4 * k * θ := by nlinarith [hθ.1]
+    have h4kθ_ub : 4 * k * θ ≤ 3 * Real.pi / 2 := by nlinarith [hθ.2]
+    have hcos4_nonpos : Real.cos (4 * k * θ) ≤ 0 :=
+      Real.cos_nonpos_of_pi_div_two_le_of_le (by linarith) (by linarith)
+    have hsin4_nonpos : Real.sin (4 * k * θ) ≤ 0 := by
+      have h := Real.sin_nonneg_of_nonneg_of_le_pi (x := 4 * k * θ - Real.pi)
+        (by linarith) (by linarith)
+      rw [Real.sin_sub_pi] at h; linarith
+    have ha : HasDerivAt (fun x : ℝ ↦ 2 * x) (2 * 1) θ := (hasDerivAt_id' θ).const_mul 2
+    have hb : HasDerivAt (fun x : ℝ ↦ 4 * k * x) (4 * k * 1) θ :=
+      (hasDerivAt_id' θ).const_mul (4 * k)
+    have htot : HasDerivAt (fun x : ℝ ↦ bbhtCostPhi x k)
+        (2 * k * (Real.cos (2 * θ) * (2 * 1)) - 2 * (Real.cos (4 * k * θ) * (4 * k * 1)) +
+          (4 * k * 1 * Real.cos (4 * k * θ) +
+            4 * k * θ * (-Real.sin (4 * k * θ) * (4 * k * 1)))) θ :=
+      ((ha.sin.const_mul (2 * k)).sub (hb.sin.const_mul 2)).add (hb.mul hb.cos)
+    rw [htot.deriv]
+    rw [show 2 * k * (Real.cos (2 * θ) * (2 * 1)) - 2 * (Real.cos (4 * k * θ) * (4 * k * 1)) +
+        (4 * k * 1 * Real.cos (4 * k * θ) + 4 * k * θ * (-Real.sin (4 * k * θ) * (4 * k * 1))) =
+        4 * k * (Real.cos (2 * θ) + (-Real.cos (4 * k * θ)) +
+          4 * k * θ * (-Real.sin (4 * k * θ))) by ring]
+    exact mul_pos (by positivity)
+      (by linarith [neg_nonneg.mpr hcos4_nonpos,
+        mul_nonneg (by positivity : 0 ≤ 4 * k * θ) (neg_nonneg.mpr hsin4_nonpos)])
+  exact hmono ⟨le_rfl, h12.le⟩ ⟨h12.le, le_rfl⟩ h12
+
+/-- Uniqueness of the global minimizer of `bbhtExpectedCost τ N` on `[1, ∞)` when $0 < \tau$ and
+$2\tau \le N$. -/
+theorem isMinOn_bbhtExpectedCost_unique {τ N k₁ k₂ : ℝ} (hτ : 0 < τ) (h2τN : 2 * τ ≤ N)
+    (hk₁ : 1 ≤ k₁) (hmin₁ : IsMinOn (bbhtExpectedCost τ N) (Set.Ici 1) k₁)
+    (hk₂ : 1 ≤ k₂) (hmin₂ : IsMinOn (bbhtExpectedCost τ N) (Set.Ici 1) k₂) :
+    k₁ = k₂ := by
+  set θ : ℝ := groverAngle τ N
+  have hN : 0 < N := by linarith
+  obtain ⟨h1_lo, h1_hi⟩ := isMinOn_bbhtExpectedCost_mem_Ioo hτ h2τN hk₁ hmin₁
+  obtain ⟨h2_lo, h2_hi⟩ := isMinOn_bbhtExpectedCost_mem_Ioo hτ h2τN hk₂ hmin₂
+  have hphi1 := isMinOn_bbhtExpectedCost_phi_eq_zero hτ h2τN hk₁ hmin₁
+  have hphi2 := isMinOn_bbhtExpectedCost_phi_eq_zero hτ h2τN hk₂ hmin₂
+  have hmono := bbhtCostPhi_strictMonoOn_k (groverAngle_pos hτ hN)
+    (groverAngle_le_pi_div_four hN h2τN)
+  rcases lt_trichotomy k₁ k₂ with hlt | rfl | hgt
+  · linarith [hmono ⟨h1_lo.le, h1_hi.le⟩ ⟨h2_lo.le, h2_hi.le⟩ hlt]
+  · rfl
+  · linarith [hmono ⟨h2_lo.le, h2_hi.le⟩ ⟨h1_lo.le, h1_hi.le⟩ hgt]
+
+/-- Strict antitonicity of the optimal BBHT rotation parameter (eq. `(54)`): for
+$0 < \underline{t} < t$ and $2t \le N$, any minimizer $k_{\mathrm{opt}} \ge 1$ at $t$ is strictly
+smaller than any minimizer $\overline{k}_{\mathrm{opt}} \ge 1$ at $\underline{t}$. -/
+theorem isMinOn_bbhtExpectedCost_strictAnti {t_lower t N k_opt_upper k_opt : ℝ}
+    (ht_lower : 0 < t_lower) (hlt : t_lower < t) (h2tN : 2 * t ≤ N)
+    (hku1 : 1 ≤ k_opt_upper)
+    (hku_min : IsMinOn (bbhtExpectedCost t_lower N) (Set.Ici 1) k_opt_upper)
+    (hk1 : 1 ≤ k_opt)
+    (hk_min : IsMinOn (bbhtExpectedCost t N) (Set.Ici 1) k_opt) :
+    k_opt < k_opt_upper := by
+  have hN : 0 < N := by linarith
+  have h2tlN : 2 * t_lower ≤ N := by linarith
+  set θ₁ : ℝ := groverAngle t_lower N
+  set θ₂ : ℝ := groverAngle t N
+  have hθ₁_pos : 0 < θ₁ := groverAngle_pos ht_lower hN
+  have hθ₂_le : θ₂ ≤ Real.pi / 4 := groverAngle_le_pi_div_four hN h2tN
+  have hθ₁_le : θ₁ ≤ Real.pi / 4 := groverAngle_le_pi_div_four hN h2tlN
+  have hθ_lt : θ₁ < θ₂ := by
+    refine Real.arcsin_lt_arcsin (by linarith [Real.sqrt_nonneg (t_lower / N)])
+      (Real.sqrt_lt_sqrt (div_nonneg ht_lower.le hN.le) (div_lt_div_of_pos_right hlt hN)) ?_
+    rw [Real.sqrt_le_one]; linarith [div_le_one_of_le₀ (by linarith : t ≤ N) hN.le]
+  obtain ⟨hku_lo, hku_hi⟩ := isMinOn_bbhtExpectedCost_mem_Ioo ht_lower h2tlN hku1 hku_min
+  obtain ⟨hk_lo, hk_hi⟩ := isMinOn_bbhtExpectedCost_mem_Ioo (ht_lower.trans hlt) h2tN hk1 hk_min
+  have hphi_u := isMinOn_bbhtExpectedCost_phi_eq_zero ht_lower h2tlN hku1 hku_min
+  have hphi_k := isMinOn_bbhtExpectedCost_phi_eq_zero (ht_lower.trans hlt) h2tN hk1 hk_min
+  by_contra hnot; push Not at hnot
+  have h4ku_lb : Real.pi < 4 * k_opt_upper * θ₁ := by
+    have h := mul_lt_mul_of_pos_right hku_lo (by positivity : 0 < 4 * θ₁)
+    have heq : Real.pi / (4 * θ₁) * (4 * θ₁) = Real.pi := by field_simp [hθ₁_pos.ne']
+    linarith
+  have h4k_lo : Real.pi ≤ 4 * k_opt * θ₁ := by nlinarith
+  have hθ₂_pos : 0 < θ₂ := hθ₁_pos.trans hθ_lt
+  have h4k_hi : 4 * k_opt * θ₂ ≤ 3 * Real.pi / 2 := by
+    have h := mul_lt_mul_of_pos_right hk_hi (by positivity : 0 < 4 * θ₂)
+    have heq : 3 * Real.pi / (8 * θ₂) * (4 * θ₂) = 3 * Real.pi / 2 := by
+      field_simp [hθ₂_pos.ne']; ring
+    linarith
+  have htheta_lt := bbhtCostPhi_strictMonoOn_theta (by positivity) hθ₁_pos hθ₂_le
+    h4k_lo h4k_hi hθ_lt
+  have hk_ub_u : k_opt < 3 * Real.pi / (8 * θ₁) := by
+    by_contra hk_ge; push Not at hk_ge
+    have h4k_12 : 4 * k_opt * θ₁ < 4 * k_opt * θ₂ := mul_lt_mul_of_pos_left hθ_lt (by positivity)
+    have h4kθ₁_ge : 3 * Real.pi / 2 ≤ 4 * k_opt * θ₁ := by
+      have h := mul_le_mul_of_nonneg_right hk_ge (by positivity : 0 ≤ 4 * θ₁)
+      have heq : 3 * Real.pi / (8 * θ₁) * (4 * θ₁) = 3 * Real.pi / 2 := by
+        field_simp [hθ₁_pos.ne']; ring
+      linarith
+    linarith
+  have hmono := bbhtCostPhi_strictMonoOn_k hθ₁_pos hθ₁_le
+  have hk_le_theta1 : bbhtCostPhi θ₁ k_opt_upper ≤ bbhtCostPhi θ₁ k_opt := by
+    rcases eq_or_lt_of_le hnot with heq | hlt_k
+    · rw [heq]
+    · exact (hmono ⟨hku_lo.le, hku_hi.le⟩ ⟨hku_lo.le.trans hnot, hk_ub_u.le⟩ hlt_k).le
+  linarith
+
+/-- Antitonicity of the optimal BBHT rotation parameter (eq. `(54)`): for $0 < \underline{t} \le t$
+and $2t \le N$, every minimizer $k_{\mathrm{opt}} \ge 1$ at $t$ satisfies
+$k_{\mathrm{opt}} \le \overline{k}_{\mathrm{opt}}$ for every minimizer
+$\overline{k}_{\mathrm{opt}} \ge 1$ at $\underline{t}$. -/
+theorem isMinOn_bbhtExpectedCost_antitone {t_lower t N k_opt_upper k_opt : ℝ}
+    (ht_lower : 0 < t_lower) (hle : t_lower ≤ t) (h2tN : 2 * t ≤ N)
+    (hku1 : 1 ≤ k_opt_upper)
+    (hku_min : IsMinOn (bbhtExpectedCost t_lower N) (Set.Ici 1) k_opt_upper)
+    (hk1 : 1 ≤ k_opt)
+    (hk_min : IsMinOn (bbhtExpectedCost t N) (Set.Ici 1) k_opt) :
+    k_opt ≤ k_opt_upper := by
+  rcases eq_or_lt_of_le hle with rfl | hlt
+  · exact (isMinOn_bbhtExpectedCost_unique ht_lower h2tN hk1 hk_min hku1 hku_min).le
+  · exact (isMinOn_bbhtExpectedCost_strictAnti ht_lower hlt h2tN hku1 hku_min hk1 hk_min).le
+
+/-- QUBO search-space localization and monotonicity of optimal BBHT rotation parameters
+(eq. `(54)` & Theorem 5, eq. `(55)`): for search space $N = 2^{q_1}$ with $0 < \underline{t} \le t$
+and $2t \le 2^{q_1}$, there exist minimizers $\overline{k}_{\mathrm{opt}}$ (at $\underline{t}$)
+and $k_{\mathrm{opt}}$ (at $t$) satisfying $k_{\mathrm{opt}} \le \overline{k}_{\mathrm{opt}}$ and
+both lying in $\left[1, \left\lceil \frac{1 + \sqrt{2}}{2}
+\sqrt{\frac{2^{q_1}}{\underline{t}}} \right\rceil\right]$. -/
 theorem exists_isMinOn_bbhtExpectedCost_qubo (q₁ : ℕ) {t_lower t : ℝ}
     (ht_lower : 0 < t_lower) (hle : t_lower ≤ t) (htN : 2 * t ≤ (2 : ℝ) ^ q₁) :
-    (∃ k_opt_upper ∈ Set.Icc (1 : ℝ) (bbhtUpperBoundCeil t_lower ((2 : ℝ) ^ q₁) : ℝ),
-      IsMinOn (bbhtExpectedCost t_lower ((2 : ℝ) ^ q₁)) (Set.Ici 1) k_opt_upper) ∧
-    (∃ k_opt ∈ Set.Icc (1 : ℝ) (bbhtUpperBoundCeil t_lower ((2 : ℝ) ^ q₁) : ℝ),
-      IsMinOn (bbhtExpectedCost t ((2 : ℝ) ^ q₁)) (Set.Ici 1) k_opt) := by
+    ∃ k_opt_upper ∈ Set.Icc (1 : ℝ) (bbhtUpperBoundCeil t_lower ((2 : ℝ) ^ q₁) : ℝ),
+      ∃ k_opt ∈ Set.Icc (1 : ℝ) (bbhtUpperBoundCeil t_lower ((2 : ℝ) ^ q₁) : ℝ),
+        IsMinOn (bbhtExpectedCost t_lower ((2 : ℝ) ^ q₁)) (Set.Ici 1) k_opt_upper ∧
+        IsMinOn (bbhtExpectedCost t ((2 : ℝ) ^ q₁)) (Set.Ici 1) k_opt ∧
+        k_opt ≤ k_opt_upper := by
   have ht_pos : 0 < t := lt_of_lt_of_le ht_lower hle
-  have h2tlN : 2 * t_lower ≤ (2 : ℝ) ^ q₁ := by linarith
-  refine ⟨exists_isMinOn_bbhtExpectedCost_ceil ht_lower h2tlN, ?_⟩
+  obtain ⟨k_opt_upper, hku_mem, hku_min⟩ :=
+    exists_isMinOn_bbhtExpectedCost_ceil ht_lower (by linarith : 2 * t_lower ≤ (2 : ℝ) ^ q₁)
   obtain ⟨k_opt, hk_mem, hk_min⟩ := exists_isMinOn_bbhtExpectedCost_ceil ht_pos htN
   have hceil_le : (bbhtUpperBoundCeil t ((2 : ℝ) ^ q₁) : ℝ) ≤
       (bbhtUpperBoundCeil t_lower ((2 : ℝ) ^ q₁) : ℝ) :=
     Nat.cast_le.mpr (bbhtUpperBoundCeil_antitone_left ht_lower hle (by positivity))
-  exact ⟨k_opt, ⟨hk_mem.1, hk_mem.2.trans hceil_le⟩, hk_min⟩
+  exact ⟨k_opt_upper, hku_mem, k_opt, ⟨hk_mem.1, hk_mem.2.trans hceil_le⟩, hku_min, hk_min,
+    isMinOn_bbhtExpectedCost_antitone ht_lower hle htN hku_mem.1 hku_min hk_mem.1 hk_min⟩
 
-/-- Universal QUBO localization of BBHT rotation-parameter minimizers: every minimizer
-$k_{\mathrm{opt,upper}} \ge 1$ at $\underline{t}$ and every minimizer $k_{\mathrm{opt}} \ge 1$
-at $t$ lie in
-$\left[1, \left\lceil \frac{1 + \sqrt{2}}{2} \sqrt{\frac{2^{q_1}}{\underline{t}}}
-\right\rceil\right]$. -/
+/-- Universal QUBO monotonicity and localization of BBHT rotation-parameter minimizers
+(eq. `(54)` & Theorem 5): every minimizer $k_{\mathrm{opt,upper}} \ge 1$ at $\underline{t}$
+and every minimizer $k_{\mathrm{opt}} \ge 1$ at $t$ satisfy $k_{\mathrm{opt}} \le
+k_{\mathrm{opt,upper}}$ and lie in $\left[1, \left\lceil \frac{1 + \sqrt{2}}{2}
+\sqrt{\frac{2^{q_1}}{\underline{t}}} \right\rceil\right]$. -/
 theorem isMinOn_bbhtExpectedCost_qubo_le (q₁ : ℕ) {t_lower t k_opt_upper k_opt : ℝ}
     (ht_lower : 0 < t_lower) (hle : t_lower ≤ t) (htN : 2 * t ≤ (2 : ℝ) ^ q₁)
     (hku1 : 1 ≤ k_opt_upper)
     (hku_min : IsMinOn (bbhtExpectedCost t_lower ((2 : ℝ) ^ q₁)) (Set.Ici 1) k_opt_upper)
     (hk1 : 1 ≤ k_opt)
     (hk_min : IsMinOn (bbhtExpectedCost t ((2 : ℝ) ^ q₁)) (Set.Ici 1) k_opt) :
+    k_opt ≤ k_opt_upper ∧
     k_opt_upper ∈ Set.Icc (1 : ℝ) (bbhtUpperBoundCeil t_lower ((2 : ℝ) ^ q₁) : ℝ) ∧
     k_opt ∈ Set.Icc (1 : ℝ) (bbhtUpperBoundCeil t_lower ((2 : ℝ) ^ q₁) : ℝ) := by
   have ht_pos : 0 < t := lt_of_lt_of_le ht_lower hle
-  have h2tlN : 2 * t_lower ≤ (2 : ℝ) ^ q₁ := by linarith
-  obtain ⟨hku_lo, hku_hi⟩ := isMinOn_bbhtExpectedCost_le_ceil ht_lower h2tlN hku1 hku_min
+  obtain ⟨hku_lo, hku_hi⟩ :=
+    isMinOn_bbhtExpectedCost_le_ceil ht_lower (by linarith : 2 * t_lower ≤ (2 : ℝ) ^ q₁)
+      hku1 hku_min
   obtain ⟨hk_lo, hk_hi⟩ := isMinOn_bbhtExpectedCost_le_ceil ht_pos htN hk1 hk_min
   have hceil_le : (bbhtUpperBoundCeil t ((2 : ℝ) ^ q₁) : ℝ) ≤
       (bbhtUpperBoundCeil t_lower ((2 : ℝ) ^ q₁) : ℝ) :=
     Nat.cast_le.mpr (bbhtUpperBoundCeil_antitone_left ht_lower hle (by positivity))
-  exact ⟨⟨hku_lo, hku_hi⟩, ⟨hk_lo, hk_hi.trans hceil_le⟩⟩
+  exact ⟨isMinOn_bbhtExpectedCost_antitone ht_lower hle htN hku1 hku_min hk1 hk_min,
+    ⟨hku_lo, hku_hi⟩, ⟨hk_lo, hk_hi.trans hceil_le⟩⟩
 
 /-- Finite set of all binary constant-weight codes with parameters `(n, w, M, d)`. -/
 def constWeightCodeSet (n w M d : ℕ)
@@ -876,7 +1218,7 @@ def constWeightCodeSet (n w M d : ℕ)
 lemma constWeightCodeSet_def (n w M d : ℕ)
     [DecidablePred fun C : Finset (Fin n → ZMod 2) ↦ IsConstantWeightCode n w M d C] :
     constWeightCodeSet n w M d =
-      Finset.univ.filter fun C : Finset (Fin n → ZMod 2) ↦ IsConstantWeightCode n w M d C := rfl
+      Finset.univ.filter fun C : Finset (Fin n → ZMod 2) ↦ IsConstantWeightCode n w M d C := by rfl
 
 @[simp, grind =]
 lemma mem_constWeightCodeSet {n w M d : ℕ}
@@ -1019,14 +1361,14 @@ noncomputable def bbhtStepBound (lam N : ℝ) (i : ℕ) : ℝ :=
 
 lemma bbhtStepBound_def (lam N : ℝ) (i : ℕ) :
     bbhtStepBound lam N i =
-      Nat.rec 1 (fun _j prev ↦ min (lam * prev) (Real.sqrt N)) i := rfl
+      Nat.rec 1 (fun _j prev ↦ min (lam * prev) (Real.sqrt N)) i := by rfl
 
 @[simp, grind =]
-lemma bbhtStepBound_zero (lam N : ℝ) : bbhtStepBound lam N 0 = 1 := rfl
+lemma bbhtStepBound_zero (lam N : ℝ) : bbhtStepBound lam N 0 = 1 := by rfl
 
 @[simp, grind =]
 lemma bbhtStepBound_succ (lam N : ℝ) (i : ℕ) :
-    bbhtStepBound lam N (i + 1) = min (lam * bbhtStepBound lam N i) (Real.sqrt N) := rfl
+    bbhtStepBound lam N (i + 1) = min (lam * bbhtStepBound lam N i) (Real.sqrt N) := by rfl
 
 /-- Rotation-bound sequence $k_i$ in the bounded GAS algorithm: $k_0 = 1$ and
 $k_{i+1} = \min\{\lambda k_i, \overline{k}_{\mathrm{opt}}\}$. -/
@@ -1035,16 +1377,16 @@ noncomputable def proposedGasStepBound (lam k_opt_upper : ℝ) (i : ℕ) : ℝ :
 
 lemma proposedGasStepBound_def (lam k_opt_upper : ℝ) (i : ℕ) :
     proposedGasStepBound lam k_opt_upper i =
-      Nat.rec 1 (fun _j prev ↦ min (lam * prev) k_opt_upper) i := rfl
+      Nat.rec 1 (fun _j prev ↦ min (lam * prev) k_opt_upper) i := by rfl
 
 @[simp, grind =]
 lemma proposedGasStepBound_zero (lam k_opt_upper : ℝ) :
-    proposedGasStepBound lam k_opt_upper 0 = 1 := rfl
+    proposedGasStepBound lam k_opt_upper 0 = 1 := by rfl
 
 @[simp, grind =]
 lemma proposedGasStepBound_succ (lam k_opt_upper : ℝ) (i : ℕ) :
     proposedGasStepBound lam k_opt_upper (i + 1) =
-      min (lam * proposedGasStepBound lam k_opt_upper i) k_opt_upper := rfl
+      min (lam * proposedGasStepBound lam k_opt_upper i) k_opt_upper := by rfl
 
 /-- Upper bound `bbhtStepBound lam N i ≤ √N` whenever `1 ≤ N`. -/
 theorem bbhtStepBound_le_sqrt {lam N : ℝ} (hN : 1 ≤ N) (i : ℕ) :

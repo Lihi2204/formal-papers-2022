@@ -61,9 +61,8 @@ for the BLUES function method* (`arXiv:2207.08632`).
 ## Source correspondence
 
 `BLUES_convergence.tex`:
-* Section 4: `\label{eq:ramos_VIM_errors}`
-  (`logTenError`), caption of Figure `\label{fig:ramos_methods_VIM_solution}`, and the asymptotic
-  comparison following Figure `\label{fig:ramos_methods_BLUES_solution}` (lines 339--340).
+* Section 4: Eq. (19) (`logTenError`, `BLUES_convergence.tex:261`), caption of Fig. 1 (`:275`),
+  and the asymptotic comparison following Fig. 2 (`BLUES_convergence.tex:339--340`).
 * Section 5: long-time exponential error decay of fixed-order BLUES
   approximants and long-time dominance of BLUES over VIM (lines 343--344).
 
@@ -87,7 +86,7 @@ for the BLUES function method* (`arXiv:2207.08632`).
   `not_tendsto_pointwiseError_bluesHybridSeq_of_le_one`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -99,7 +98,7 @@ open Filter Topology
 
 /-- Pointwise absolute approximation error $|u_{\mathrm{ex}}(x, t) - u(x, t)|$ relative to the
 exact solution `exactSol a`. -/
-def pointwiseError (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def pointwiseError (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   |exactSol a x t - u x t|
 
 /-- Function-level defining formula for `pointwiseError`. -/
@@ -112,7 +111,7 @@ theorem pointwiseError_apply (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) :
     pointwiseError a u x t = |exactSol a x t - u x t| := rfl
 
 /-- Base-10 logarithmic error $E(x, t) = \log_{10} |u_{\mathrm{ex}}(x, t) - u(x, t)|$. -/
-def logTenError (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def logTenError (a : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   Real.logb 10 (pointwiseError a u x t)
 
 /-- Function-level defining formula for `logTenError`. -/

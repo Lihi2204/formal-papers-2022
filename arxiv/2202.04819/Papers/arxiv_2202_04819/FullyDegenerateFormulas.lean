@@ -12,8 +12,9 @@ module
 
 public import Papers.arxiv_2202_04819.DegenerateStirlingSecond
 public import Papers.arxiv_2202_04819.DegenerateBernoulliSeries
-public import Papers.arxiv_2202_04819.DegenerateFubini
 public import Mathlib.Algebra.Group.ForwardDiff
+
+import Papers.arxiv_2202_04819.DegenerateFubini
 
 /-!
 # Explicit Stirling, Binomial, and Forward-Difference Formulas for Fully Degenerate Bernoulli
@@ -49,22 +50,22 @@ evaluations $\beta_{n, \lambda}(x)$ in terms of:
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2202.04819`):
-- Section 2, Eqs. – (lines 197–204):
+Source file: `main.tex` (`arXiv:2202.04819v1`):
+- Section 2, Eqs. `(19)–(20)` (lines 197–204):
   `fullyDegBernoulliSeries_zero_eq_sum_degStirlingSecond`,
   `fullyDegBernoulliNum_eq_sum_degStirlingSecond`.
 - Section 2, Theorem 1 (lines 206–211): `fullyDegBernoulliNum_eq_sum_choose`.
 - Section 2, Corollary 2 (lines 221–226): `fullyDegBernoulliNum_eq_sum_fwdDiff`.
-- Section 2, Eq.  (lines 248–252):
+- Section 2, Eq. `(28)` (lines 248–252):
   `fullyDegBernoulliSeries_nat_eq_sum_degRStirlingSecond`,
   `fullyDegBernoulliEval_nat_eq_sum_degRStirlingSecond`.
 - Section 2, Theorem 3 (lines 254–259): `fullyDegBernoulliEval_nat_eq_sum_choose`.
 - Section 2, Corollary 4 (lines 265–270): `fullyDegBernoulliEval_nat_eq_sum_fwdDiff`.
-- Section 2, Eq.  (lines 323–326):
+- Section 2, Eq. `(38)` (lines 323–326):
   `fullyDegBernoulliSeries_eq_sum_degStirlingPoly`,
   `fullyDegBernoulliEval_eq_sum_degStirlingPoly`.
 - Section 2, Theorem 6 (lines 328–334): `fullyDegBernoulliEval_eq_sum_choose`.
-- Section 2, unnumbered corollary after Eq.  (lines 340–342):
+- Section 2, unnumbered corollary after Eq. `(39)` (lines 340–342):
   `fullyDegBernoulliEval_eq_sum_fwdDiff`.
 
 ## Formalization Notes
@@ -72,7 +73,7 @@ Source file: `main.tex` (`arXiv:2202.04819`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_04819
 

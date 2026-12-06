@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmet Batal, "Bounding the multiplicities
    of eigenvalues of graph matrices in terms of circuit rank using a new approach",
-   arXiv:2212.11643, https://arxiv.org/abs/2212.11643. Original paper copyright (c) 2022 the
+   arXiv:2212.11643v1, https://arxiv.org/abs/2212.11643. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,13 +15,13 @@ public import PaperLib.Combinatorics.SimpleGraph.LightsOut.Defs
 public import PaperLib.Combinatorics.SimpleGraph.CycleSpace
 public import PaperLib.Combinatorics.SpectralGraph.ConvexLaplacian
 public import PaperLib.Combinatorics.SpectralGraph.SignlessLaplacian
+public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.LinearAlgebra.Matrix.Rank
 
 import Mathlib.Algebra.CharP.Two
-import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
@@ -29,6 +29,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Matrix.Dual
+import Mathlib.Tactic.Linter.Lint
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
@@ -38,7 +39,7 @@ This module formalizes the foundational graph invariants, matrix nullities over 
 $\mathbb{F}_2$, the binary cut and bicycle spaces, the parity Laplacian $2$-nullity formula, the
 edge-disjoint odd-cycle packing invariant $\tau(G)$, and the first part of Section 1 of
 Ahmet Batal, *Bounding the multiplicities of eigenvalues of graph matrices in terms of circuit
-rank using a new approach* (`arXiv:2212.11643`), under standard Lean axioms.
+rank using a new approach* (`arXiv:2212.11643v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -84,29 +85,29 @@ rank using a new approach* (`arXiv:2212.11643`), under standard Lean axioms.
   `oddDegCount`, `IsEvenComponent`, `evenCompCount`, `notEvenIndicator`, `IsGraphMatrix`,
   `realNullity`, `realRank`, `eigMultiplicity`, `twoNullity`, `twoRank`, `cutSpace`,
   `bicycleSpace`, `bicycleDim`, `cyclomaticNumber_intCast_eq`, `maxDisjointOddCycles`.
-- Section 1, Lemma 1.1 (`\label{lemnull}`, `main.tex` lines 116–145):
+- Section 1, Lemma 1.1 (`main.tex` lines 116–145):
   `twoRank_modTwoMatrix_le_realRank`, `realNullity_le_twoNullity_modTwoMatrix`,
   `eigMultiplicity_le_twoNullity_of_even`, `eigMultiplicity_le_twoNullity_add_one_of_odd`,
   `IsGraphMatrix.eigMultiplicity_le_twoNullity_of_even`,
   `IsGraphMatrix.eigMultiplicity_le_twoNullity_add_one_of_odd`.
-- Section 1, Proposition 1.2 (`\label{propmain}`, `main.tex` lines 147–172) and equations
-  `\eqref{inqpre}`, `\eqref{ineqtc2}`, `\eqref{ineqtc}`: `parityLapMatrix`,
-  `twoNullity_parityLapMatrix`, `twoNullity_parityLapMatrix_le_cyclomaticNumber_add_comp`,
+- Section 1, Proposition 1.2 (`main.tex` lines 147–172) and Eqs. (7), (3), (2)
+  (`main.tex` lines 169, 77, 66): `parityLapMatrix`, `twoNullity_parityLapMatrix`,
+  `twoNullity_parityLapMatrix_le_cyclomaticNumber_add_comp`,
   `twoNullity_adjMatrix_eq_of_isEvenGraph`,
   `twoNullity_adjMatrix_le_cyclomaticNumber_add_comp_of_isEvenGraph`,
   `realNullity_adjMatrix_le_cyclomaticNumber_add_comp_of_isEvenGraph`.
-- Section 1, Lemma 1.3 (`\label{lemtau}`, `main.tex` lines 175–181):
+- Section 1, Lemma 1.3 (`main.tex` lines 175–181):
   `bicycleDim_add_maxDisjointOddCycles_le_cyclomaticNumber`,
   `bicycleDim_le_cyclomaticNumber_sub_maxDisjointOddCycles`.
-- Section 1, Theorem 1.4 (`\label{thmmain}`, `main.tex` lines 183–196) and equations
-  `\eqref{inqmain}`, `\eqref{inqeven}`, `\eqref{inqodd}`: `twoNullity_parityLapMatrix_le`,
+- Section 1, Theorem 1.4 (`main.tex` lines 183–196) and Eqs. (8)–(10)
+  (`main.tex` lines 186, 193): `twoNullity_parityLapMatrix_le`,
   `twoNullity_adjMatrix_le_of_isEvenGraph`, `twoNullity_adjMatrix_add_one_le_of_isOddGraph`.
 - Section 1, Remark 1.5 (`main.tex` lines 198–202):
   `realNullity_adjMatrix_le_cyclomaticNumber_add_one_of_connected_isEvenGraph`,
   `realNullity_adjMatrix_le_one_of_connected_isEvenGraph_cyclomaticNumber_eq`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Polynomial
 
@@ -119,6 +120,7 @@ section GraphInvariants
 variable {V : Type*}
 
 /-- A finite simple graph `G` is *even* if every vertex of `G` has even degree. -/
+@[expose, nolint defsWithUnderscore]
 def IsEvenGraph (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : Prop :=
   ∀ v : V, Even (G.degree v)
 
@@ -130,6 +132,7 @@ theorem isEvenGraph_iff (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] :
     IsEvenGraph G ↔ ∀ v : V, Even (G.degree v) := Iff.rfl
 
 /-- A finite simple graph `G` is *odd* if every vertex of `G` has odd degree. -/
+@[expose, nolint defsWithUnderscore]
 def IsOddGraph (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : Prop :=
   ∀ v : V, Odd (G.degree v)
 
@@ -141,6 +144,7 @@ theorem isOddGraph_iff (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] :
     IsOddGraph G ↔ ∀ v : V, Odd (G.degree v) := Iff.rfl
 
 /-- Number $\mathrm{v}_\mathrm{e}(G)$ of even-degree vertices of a finite simple graph `G`. -/
+@[expose, nolint defsWithUnderscore]
 def evenDegCount (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : ℕ :=
   (Finset.univ.filter fun v : V ↦ Even (G.degree v)).card
 
@@ -148,6 +152,7 @@ theorem evenDegCount_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] :
     evenDegCount G = (Finset.univ.filter fun v : V ↦ Even (G.degree v)).card := rfl
 
 /-- Number $\mathrm{v}_\mathrm{o}(G)$ of odd-degree vertices of a finite simple graph `G`. -/
+@[expose, nolint defsWithUnderscore]
 def oddDegCount (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : ℕ :=
   (Finset.univ.filter fun v : V ↦ Odd (G.degree v)).card
 
@@ -188,6 +193,7 @@ theorem even_oddDegCount (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] :
   G.even_card_odd_degree_vertices
 
 /-- A connected component `C` of `G` is *even* if every vertex in `C` has even degree in `G`. -/
+@[expose, nolint defsWithUnderscore]
 def IsEvenComponent {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     (C : G.ConnectedComponent) : Prop :=
   ∀ v ∈ C.supp, Even (G.degree v)
@@ -202,6 +208,7 @@ theorem isEvenComponent_iff {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     IsEvenComponent C ↔ ∀ v ∈ C.supp, Even (G.degree v) := Iff.rfl
 
 /-- Number $\mathrm{c}_\mathrm{e}(G)$ of even connected components of a finite simple graph `G`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def evenCompCount (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : ℕ :=
   Nat.card { C : G.ConnectedComponent // IsEvenComponent C }
 
@@ -264,6 +271,7 @@ theorem card_connectedComponent_le_oddDegCount_add_evenCompCount (G : SimpleGrap
   omega
 
 /-- Indicator $i(G) \in \{0, 1\}$ equal to `0` if `G` is an even graph and `1` otherwise. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def notEvenIndicator (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : ℕ := by
   classical exact if IsEvenGraph G then 0 else 1
 
@@ -308,6 +316,7 @@ variable {V m n : Type*}
 
 /-- A real square matrix `M` indexed by `V` is a *graph matrix* of `G` if
 $M = \mathrm{diag}(d) + t A(G)$ for some diagonal entry vector `d : V → ℝ` and scalar `t : ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsGraphMatrix (G : SimpleGraph V) [DecidableEq V] [DecidableRel G.Adj]
     (M : Matrix V V ℝ) : Prop :=
   ∃ (d : V → ℝ) (t : ℝ), M = Matrix.diagonal d + t • G.adjMatrix ℝ
@@ -350,6 +359,7 @@ theorem isGraphMatrix_adjMatrix (G : SimpleGraph V) [DecidableEq V] [DecidableRe
   ⟨0, 1, by simp⟩
 
 /-- The closed neighborhood matrix $I + A(G)$ of a simple graph `G`. -/
+@[expose, nolint defsWithUnderscore]
 def neighborhoodMatrix (G : SimpleGraph V) (R : Type*) [Zero R] [One R] [Add R]
     [DecidableEq V] [DecidableRel G.Adj] : Matrix V V R :=
   1 + G.adjMatrix R
@@ -400,6 +410,7 @@ theorem isGraphMatrix_convexAdjMatrix (G : SimpleGraph V) [Fintype V] [Decidable
     · simp [huv]⟩
 
 /-- Real nullity $\eta_M = \dim_{\mathbb{R}} \ker(M)$ of a real matrix `M`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def realNullity (M : Matrix m n ℝ) [Fintype n] : ℕ :=
   Module.finrank ℝ (LinearMap.ker M.mulVecLin)
 
@@ -407,6 +418,7 @@ theorem realNullity_def (M : Matrix m n ℝ) [Fintype n] :
     realNullity M = Module.finrank ℝ (LinearMap.ker M.mulVecLin) := rfl
 
 /-- Real column rank $r_M = \mathrm{rank}_{\mathbb{R}}(M)$ of a real matrix `M`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def realRank (M : Matrix m n ℝ) [Fintype n] : ℕ :=
   M.rank
 
@@ -421,6 +433,7 @@ theorem realRank_add_realNullity (M : Matrix m n ℝ) [Fintype n] :
 
 /-- Algebraic eigenvalue multiplicity $m_M(\mu)$ of a real scalar $\mu \in \mathbb{R}$ as a root of
 the characteristic polynomial $\det(X I - M)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eigMultiplicity [Fintype V] [DecidableEq V] (M : Matrix V V ℝ) (μ : ℝ) : ℕ :=
   M.charpoly.rootMultiplicity μ
 
@@ -481,7 +494,7 @@ theorem IsGraphMatrix.eigMultiplicity_zero_eq_realNullity {G : SimpleGraph V} [F
   eigMultiplicity_zero_eq_realNullity_of_isSymm hM.isSymm
 
 /-- Entrywise modulo-$2$ reduction $\overbar{M}$ of an integer matrix `M`. -/
-def modTwoMatrix (M : Matrix m n ℤ) : Matrix m n (ZMod 2) :=
+@[expose, nolint defsWithUnderscore] def modTwoMatrix (M : Matrix m n ℤ) : Matrix m n (ZMod 2) :=
   M.map (Int.castRingHom (ZMod 2))
 
 theorem modTwoMatrix_def (M : Matrix m n ℤ) :
@@ -533,7 +546,7 @@ theorem modTwoMatrix_degMatrix (G : SimpleGraph V) [Fintype V] [DecidableEq V]
   ext u v; by_cases h : u = v <;> simp [SimpleGraph.degMatrix, h]
 
 /-- Entrywise cast of an integer matrix `M` to a real matrix. -/
-def realCastMatrix (M : Matrix m n ℤ) : Matrix m n ℝ :=
+@[expose, nolint defsWithUnderscore] def realCastMatrix (M : Matrix m n ℤ) : Matrix m n ℝ :=
   M.map (Int.castRingHom ℝ)
 
 theorem realCastMatrix_def (M : Matrix m n ℤ) :
@@ -596,6 +609,7 @@ theorem realCastMatrix_signlessLapMatrix (G : SimpleGraph V) [Fintype V] [Decida
 
 /-- Binary ($2$-)nullity $\text{2-}\eta_B = \dim_{\mathbb{F}_2} \ker(B)$ of a matrix over
 `ZMod 2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoNullity (B : Matrix m n (ZMod 2)) [Fintype n] : ℕ :=
   Module.finrank (ZMod 2) (LinearMap.ker B.mulVecLin)
 
@@ -603,6 +617,7 @@ theorem twoNullity_def (B : Matrix m n (ZMod 2)) [Fintype n] :
     twoNullity B = Module.finrank (ZMod 2) (LinearMap.ker B.mulVecLin) := rfl
 
 /-- Binary ($2$-)rank $\text{2-}r_B = \mathrm{rank}_{\mathbb{F}_2}(B)$ of a matrix over `ZMod 2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoRank (B : Matrix m n (ZMod 2)) [Fintype n] : ℕ :=
   B.rank
 
@@ -722,6 +737,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The *parity Laplacian matrix* $P(G) = \overbar{L}(G) = \overbar{Q}(G)$ of a finite simple
 graph `G` over `ZMod 2`. -/
+@[expose, nolint defsWithUnderscore]
 def parityLapMatrix (G : SimpleGraph V) [DecidableRel G.Adj] : Matrix V V (ZMod 2) :=
   G.lapMatrix (ZMod 2)
 
@@ -778,7 +794,7 @@ theorem parityLapMatrix_eq_adjMatrix_add_one_of_isOddGraph {G : SimpleGraph V}
 
 /-- Binary ($\mathbb{F}_2$) incidence coboundary map $\delta : \mathbb{F}_2^V \to \mathbb{F}_2^E$
 sending a vertex function `x` to $e \mapsto \sum_{v \in e} x(v)$. -/
-def modTwoCoboundary (G : SimpleGraph V) [DecidableRel G.Adj] :
+@[expose, nolint defsWithUnderscore] def modTwoCoboundary (G : SimpleGraph V) [DecidableRel G.Adj] :
     (V → ZMod 2) →ₗ[ZMod 2] (G.edgeFinset → ZMod 2) where
   toFun x e := ∑ v : V, if v ∈ e.1 then x v else 0
   map_add' x y := by
@@ -818,7 +834,7 @@ theorem modTwoCoboundary_apply_mk {G : SimpleGraph V} [DecidableRel G.Adj] (x : 
 
 /-- The binary *cut space* $\mathrm{Cut}(G) = \mathrm{im}(\delta) \le \mathbb{F}_2^{E(G)}$ of a
 finite simple graph `G`. -/
-def cutSpace (G : SimpleGraph V) [DecidableRel G.Adj] :
+@[expose, nolint defsWithUnderscore] def cutSpace (G : SimpleGraph V) [DecidableRel G.Adj] :
     Submodule (ZMod 2) (G.edgeFinset → ZMod 2) :=
   LinearMap.range (modTwoCoboundary G)
 
@@ -979,7 +995,7 @@ theorem mem_cutSpace_iff_forall_mem_cycleSpace_dotProduct_eq_zero (G : SimpleGra
 
 /-- The *bicycle space* $\mathrm{Bicycle}(G) = \mathrm{Cycle}(G) \cap \mathrm{Cut}(G)$ of a finite
 simple graph `G`. -/
-def bicycleSpace (G : SimpleGraph V) [DecidableRel G.Adj] :
+@[expose, nolint defsWithUnderscore] def bicycleSpace (G : SimpleGraph V) [DecidableRel G.Adj] :
     Submodule (ZMod 2) (G.edgeFinset → ZMod 2) :=
   G.cycleSpace ⊓ cutSpace G
 
@@ -993,6 +1009,7 @@ theorem mem_bicycleSpace_iff (G : SimpleGraph V) [DecidableRel G.Adj]
   Submodule.mem_inf
 
 /-- Dimension $\beta(G) = \dim_{\mathbb{F}_2} \mathrm{Bicycle}(G)$ of the bicycle space. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bicycleDim (G : SimpleGraph V) [DecidableRel G.Adj] : ℕ :=
   Module.finrank (ZMod 2) (bicycleSpace G)
 
@@ -1163,6 +1180,7 @@ variable {V : Type*}
 
 /-- A finite collection `T` of unoriented simple cycles of `G` is a *set of disjoint odd cycles*
 if every cycle in `T` has odd length and distinct cycles in `T` have pairwise disjoint edge sets. -/
+@[expose, nolint defsWithUnderscore]
 def IsDisjointOddCycleSet (G : SimpleGraph V) (T : Finset (SimpleGraph.SimpleCycle G)) : Prop :=
   (∀ γ ∈ T, Odd γ.length) ∧
     (T : Set (SimpleGraph.SimpleCycle G)).PairwiseDisjoint SimpleGraph.SimpleCycle.edges
@@ -1187,6 +1205,7 @@ theorem isDisjointOddCycleSet_empty (G : SimpleGraph V) :
   simp [IsDisjointOddCycleSet]
 
 /-- Maximum cardinality $\tau(G)$ of a set of pairwise edge-disjoint odd simple cycles in `G`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def maxDisjointOddCycles (G : SimpleGraph V) [Fintype V] : ℕ := by
   classical exact (G.allSimpleCycles.powerset.filter (IsDisjointOddCycleSet G)).sup Finset.card
 

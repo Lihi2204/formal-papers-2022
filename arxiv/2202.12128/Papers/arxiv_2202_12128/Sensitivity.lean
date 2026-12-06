@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fiona Sloothaak, Alp Akçay, Matthieu van
    der Heijden, Geert-Jan van Houtum, "After-sales services during an asset's lifetime:
-   collaborative planning of system upgrades", arXiv:2202.12128 (v1),
+   collaborative planning of system upgrades", arXiv:2202.12128 (v2),
    https://arxiv.org/abs/2202.12128. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -77,18 +77,18 @@ standard Lean axioms.
   `minTotalCost_eq_of_ge_penalty_of_offOverhaulCount_zero`,
   `isOptimalTotal_of_isOptimalBase_of_offOverhaulCount_zero`,
   `isOptimalTotal_noUpgrade_of_isOptimalBase`.
-* Section 6.2 and Example 6.4:
+* Section 6.2 and Example 6.5 (`UpgradePolicy.tex:829–850`):
   `minBaseCost_le_minTotalCost`, `minTotalCost_eq_minBaseCost_of_offOverhaulCount_zero`,
   `offOverhaulCount_equidistant_mul_eq_zero`, `minTotalCost_equidistant_eq_minBaseCost_of_mul`,
   `offOverhaulCount_le_of_overhaulMoments_subset`, `minTotalCost_le_of_overhaulMoments_subset`,
   `exists_equidistant_overhaul_cost_increase`.
-* Section 6.3, Lemma 6.5, and Appendix C.2 proof:
+* Section 6.3, Lemma 6.6, and Appendix C.2 proof:
   `numUpgrades_le_of_lt_price`, `numUpgrades_le_of_lt_price_base`,
   `antitoneOn_numUpgrades_of_isOptimalTotal`, `antitoneOn_numUpgrades_of_isOptimalBase`,
   `exists_optimal_family_antitone_numUpgrades`, `monotoneOn_minTotalCost_price`,
   `concaveOn_minTotalCost_price`.
-* Section 6.4, Lemma 6.7, Appendix C.2 proof, and
-  Example 6.8:
+* Section 6.4, Lemma 6.8 (`UpgradePolicy.tex:973–975`), Appendix C.2 proof
+  (`UpgradePolicy.tex:1448–1454`), and Example 6.9 (`UpgradePolicy.tex:998–1067`):
   `linearizedCycleCost`, `isOptimalTotal_of_linearized_after_z`,
   `isOptimalTotal_of_linearized_after_z_of_convexOn`, `convexOn_linearizedCycleCost`,
   `lem67Counterexample_isOptimalTotal_linearized`, `lem67Counterexample_not_isOptimalTotal`,
@@ -96,12 +96,12 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-* Section 6.4, Lemma 6.7 (, `arXiv:2202.12128v1`,
-  lines 772–774; Appendix C.2 proof, lines 1108–1114) considers an alternate cycle cost function
-  `C̃(t)` coinciding with `C(t)` for `t < z` and linearized as `C(z) + (t - z) C'(z)` for `t ≥ z`
-  at some `z ∈ (0, H)`, asserting without convexity or lower-tangent assumptions after `z` that an
-  optimal policy `Π̃*` for `C̃` whose cycle lengths satisfy `T̃ᵢ* ≤ z` remains optimal for `C`. The
-  proof at line 1109 invokes `C̃(t) ≤ C(t)` for all `t ∈ [0, H]`, which reflects an omitted
+* Section 6.4, Lemma 6.8 (`arXiv:2202.12128v2`, `UpgradePolicy.tex:973–975`; Appendix C.2 proof,
+  `UpgradePolicy.tex:1448–1454`) considers an alternate cycle cost function `C̃(t)` coinciding with
+  `C(t)` for `t < z` and linearized as `C(z) + (t - z) C'(z)` for `t ≥ z` at some `z ∈ (0, H)`,
+  asserting without convexity or lower-tangent assumptions after `z` that an optimal policy `Π̃*`
+  for `C̃` whose cycle lengths satisfy `T̃ᵢ* ≤ z` remains optimal for `C`. The proof at
+  `UpgradePolicy.tex:1449` invokes `C̃(t) ≤ C(t)` for all `t ∈ [0, H]`, which reflects an omitted
   tangent-lower-bound hypothesis `∀ t ∈ [z, H], C(z) + (t - z) C'(z) ≤ C(t)` (valid in particular
   whenever `C` is convex on `[z, H]`, matching the rapid post-`z` cost increase motivating the
   subsection). Without this hypothesis, a smooth salvage value `v` satisfying all standing
@@ -1207,7 +1207,7 @@ theorem lem67Counterexample_not_isOptimalTotal :
     rw [hC23]; norm_num
   linarith
 
-/-! ### Example 6.8: Steeper Cycle Costs Need Not Increase the Optimal Upgrade Count -/
+/-! ### Example 6.9: Steeper Cycle Costs Need Not Increase the Optimal Upgrade Count -/
 
 /-- Salvage value `v_A(t) = -t` for the steeper-cycle-cost comparison (Setting A). -/
 def steepExampleSalvageA (t : ℝ) : ℝ := -t

@@ -75,7 +75,7 @@ $n = 11$ example) and Section 5 (, `lines 1003–1010` and `line 1021`).
    of rows $\mathcal{E}_1$ and $\mathcal{E}_D$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_02369
 
@@ -85,7 +85,7 @@ open Nat.Partition
 
 /-- Finset $\mathcal{E}_0(n) \subseteq \mathcal{P}_{\geq 2}(n)$ with `k₁ = 2` and `k_i = 1`
 (`i > 0`). -/
-def extDistinct0 (n : ℕ) : Finset n.Partition :=
+@[expose] def extDistinct0 (n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦
     largestMult p = 2 ∧ ∀ i : Fin p.numDistinctParts, i.1 ≠ 0 → multAt p i = 1
 theorem extDistinct0_def (n : ℕ) : extDistinct0 n = (distinctPartSizesGe n 2).filter fun p ↦
@@ -109,7 +109,7 @@ theorem extDistinct0_subset_imageM0 (n : ℕ) : extDistinct0 n ⊆ imageM0 n := 
 
 /-- Finset $\mathcal{E}_1(n) \subseteq \mathcal{P}_{\geq 2}(n)$ with `k_m = 2` and `k_i = 1`
 (`i < m - 1`). -/
-def extDistinct1 (n : ℕ) : Finset n.Partition :=
+@[expose] def extDistinct1 (n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦
     smallestMult p = 2 ∧ ∀ i : Fin p.numDistinctParts, i.1 + 1 < p.numDistinctParts → multAt p i = 1
 theorem extDistinct1_def (n : ℕ) : extDistinct1 n = (distinctPartSizesGe n 2).filter fun p ↦
@@ -134,7 +134,7 @@ theorem extDistinct1_subset_imageM1 (n : ℕ) : extDistinct1 n ⊆ imageM1 n := 
 
 /-- Finset $\mathcal{E}_D(n) \subseteq \mathcal{P}_{\geq 2}(n)$ with `k₁ = k_m = 2` and interior
 `k_i = 1`. -/
-def extDistinctD (n : ℕ) : Finset n.Partition :=
+@[expose] def extDistinctD (n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun p ↦ largestMult p = 2 ∧ smallestMult p = 2 ∧
     ∀ i : Fin p.numDistinctParts, 0 < i.1 → i.1 + 1 < p.numDistinctParts → multAt p i = 1
 theorem extDistinctD_def (n : ℕ) : extDistinctD n = (distinctPartSizesGe n 2).filter fun p ↦
@@ -375,7 +375,7 @@ theorem triangle0Image_distincts_inter_triangle0 (n : ℕ) :
     fun _ hp0 ↦ mem_distincts_inter_triangle0_iff_triangleMap_mem_extDistinct0 hp0
 
 /-- Fiberwise bijection $T_0 : \mathcal{D}(n) \cap \triangle_0(n) \simeq \mathcal{E}_0(n)$. -/
-def distinctsInterTriangle0EquivExtDistinct0 (n : ℕ) :
+@[expose] def distinctsInterTriangle0EquivExtDistinct0 (n : ℕ) :
     ↥(distincts n ∩ triangle0 n) ≃ ↥(extDistinct0 n) :=
   equivOfSubsetTriangle0 Finset.inter_subset_right (extDistinct0_subset_imageM0 n)
     fun _ hp0 ↦ mem_distincts_inter_triangle0_iff_triangleMap_mem_extDistinct0 hp0
@@ -432,7 +432,7 @@ theorem triangle1Image_distincts_inter_triangle1 (n : ℕ) :
     fun _ hp1 ↦ mem_distincts_inter_triangle1_iff_triangleMap_mem_extDistinct1 hp1
 
 /-- Fiberwise bijection $T_1 : \mathcal{D}(n) \cap \triangle_1(n) \simeq \mathcal{E}_1(n)$. -/
-def distinctsInterTriangle1EquivExtDistinct1 (n : ℕ) :
+@[expose] def distinctsInterTriangle1EquivExtDistinct1 (n : ℕ) :
     ↥(distincts n ∩ triangle1 n) ≃ ↥(extDistinct1 n) :=
   equivOfSubsetTriangle1 Finset.inter_subset_right (extDistinct1_subset_imageM1 n)
     fun _ hp1 ↦ mem_distincts_inter_triangle1_iff_triangleMap_mem_extDistinct1 hp1
@@ -489,6 +489,7 @@ theorem triangleMap_mem_extDistinctD {n : ℕ} {p : n.Partition}
 
 /-- Explicit inverse sending $q = (\mu_1, \dots, \mu_r) \times [2, 1, \dots, 1, 2] \in
 \mathcal{E}_D(n)$ to $(\mu_1 + \mu_r, \mu_1, \dots, \mu_r) \times [1, \dots, 1]$. -/
+@[expose]
 def extDistinctDInv {n : ℕ} (q : n.Partition) (hq : q ∈ extDistinctD n) : n.Partition where
   parts := q.parts - Multiset.replicate 1 q.smallestPart -
     Multiset.replicate 1 q.largestPart + Multiset.replicate 1 (q.largestPart + q.smallestPart)
@@ -617,7 +618,7 @@ theorem extDistinctDInv_triangleMap {n : ℕ} {p : n.Partition}
 
 /-- Bijection $T_D$ on `distincts n ∩ triangleD n ∩ distinctPartSizesGe n 3` onto `extDistinctD n`.
 -/
-def distinctsInterTriangleDGeThreeEquivExtDistinctD (n : ℕ) :
+@[expose] def distinctsInterTriangleDGeThreeEquivExtDistinctD (n : ℕ) :
     ↥(distincts n ∩ triangleD n ∩ distinctPartSizesGe n 3) ≃ ↥(extDistinctD n) where
   toFun p := let h1 := Finset.mem_inter.mp p.2; let h2 := Finset.mem_inter.mp h1.1
     ⟨triangleMap p.1 (two_le_numDistinctParts_of_mem_triangleD h2.2),
@@ -676,7 +677,7 @@ private theorem extremal_of_distinctPartsList_cons {n a b : ℕ} {rest : List �
 
 /-- Canonical dimension-two diagonal distinct partition `(2 * (n / 3), n / 3) × [1, 1]` for a
 positive multiple `n` of `3`. -/
-def twoOneThirdPartition {n : ℕ} (hn : 0 < n) (h3 : 3 ∣ n) : n.Partition where
+@[expose] def twoOneThirdPartition {n : ℕ} (hn : 0 < n) (h3 : 3 ∣ n) : n.Partition where
   parts := Multiset.replicate 1 (2 * (n / 3)) + Multiset.replicate 1 (n / 3)
   parts_pos ha := by
     have := Nat.div_pos (Nat.le_of_dvd hn h3) (by omega)

@@ -25,26 +25,25 @@ Deepanshu Vasal and Randall Berry, *"Master Equation for Discrete-Time Stackelbe
 with single leader"* (`arXiv:2201.05959v1`):
 
 1. **Joint Non-Vacuity Witness (`witnessGame`, `witnessPolicy`)**: Section III-A (`Main2.tex`
-   lines 341–363, ) and Section IV-A (`Main2.tex` lines 465–487,
-   ). Discount `1 / 2`, uniform prior and mean-field `(1/2, 1/2)`, separating
-   leader transitions and `beliefUpdate`, and state/action-dependent payoffs jointly inhabiting
-   `IsBackwardEquilibriumGeneratingFn`, `IsFeedbackSMFE`, `IsSubgameCommitmentSMFE`, and
-   `IsCommitmentSMFE` (`exists_nondegenerate_privateState_smfe`).
+   lines 341–363) and Section IV-A (`Main2.tex` lines 465–487). Discount `1 / 2`, uniform prior
+   and mean-field `(1/2, 1/2)`, separating leader transitions and `beliefUpdate`, and
+   state/action-dependent payoffs jointly inhabiting `IsBackwardEquilibriumGeneratingFn`,
+   `IsFeedbackSMFE`, `IsSubgameCommitmentSMFE`, and `IsCommitmentSMFE`
+   (`exists_nondegenerate_privateState_smfe`).
 2. **Commitment vs. Feedback Counterexample (`counterexampleGame`)**: Appendix D (`Main2.tex`
-   lines 1427–1480, `\eqref{l_eq:T3}`–`\eqref{l_eq:T5}`) and `Papers/arxiv_2201_05959/README.md`
-   (`## Formalization Notes`). Discount `4 / 5` on `Fin 2` where every
-   `IsBackwardEquilibriumGeneratingFn` solution yields stage-`0` leader payoff `0`
-   (`IsFeedbackSMFE`), whereas two-stage commitment achieves `36 / 5`
+   lines 1427–1480, inductive step lines 1462–1478) and `README.md` (`## Formalization Notes`).
+   Discount `4 / 5` on `Fin 2` where every `IsBackwardEquilibriumGeneratingFn` solution yields
+   stage-`0` leader payoff `0` (`IsFeedbackSMFE`), whereas two-stage commitment achieves `36 / 5`
    (`not_isCommitmentSMFE_of_isBackwardEquilibriumGeneratingFn_counterexampleGame`,
    `exists_counterexample_commitmentSMFE_backwardRecursion`).
 3. **Leader-State-Dependent Follower Kernel Counterexample**: Section II eq. (1) (`Main2.tex`
-   line 283) and Appendix A Claim 1 (`Main2.tex` lines 1055–1061, ). Shows
-   on `GeneralFollowerKernel` (`Fin 2`) that when $Q^f$ depends nontrivially on $x_{t-1}^l$, the
-   joint next-state law fails conditional independence
+   line 283) and Appendix A Claim 1 (`Main2.tex` lines 1055–1061). Shows on
+   `GeneralFollowerKernel` (`Fin 2`) that when $Q^f$ depends nontrivially on $x_{t-1}^l$, the joint
+   next-state law fails conditional independence
    (`not_condIndep_of_leaderStateDependent_followerKernel`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_05959
 
@@ -53,6 +52,7 @@ open scoped BigOperators ENNReal
 /-! ### 1. Two-Point Distribution and Bellman Helpers on `Fin 2` -/
 
 /-- Uniform probability mass function $(1/2, 1/2)$ on `Fin 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformFin2 : PMF (Fin 2) :=
   mkPMF (fun _ ↦ (1 / 2 : ℝ)) (fun _ ↦ by norm_num) (by rw [Fin.sum_univ_two]; norm_num)
 
@@ -228,6 +228,7 @@ end Helpers
 
 /-- Non-degenerate two-stage Stackelberg mean-field game on `Fin 2` with discount `1 / 2`, uniform
 initial prior and mean-field, state/action-dependent transitions, and nontrivial payoffs. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessGame : StackelbergMFG 2 (Fin 2) (Fin 2) (Fin 2) (Fin 2) where
   initLeaderBelief := uniformFin2
   initMeanField := uniformFin2
@@ -241,6 +242,7 @@ noncomputable def witnessGame : StackelbergMFG 2 (Fin 2) (Fin 2) (Fin 2) (Fin 2)
 
 /-- Markovian common-agent policy pairing the separating leader prescription `xl ↦ PMF.pure xl`
 with the follower prescription `xf ↦ PMF.pure 0` at both stages. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessPolicy : MarkovCommonAgentPolicy 2 (Fin 2) (Fin 2) (Fin 2) (Fin 2) :=
   fun _ _ _ ↦ (fun xl ↦ PMF.pure xl, fun _ ↦ PMF.pure 0)
 
@@ -441,6 +443,7 @@ theorem exists_nondegenerate_privateState_smfe :
 
 /-- Two-stage Stackelberg mean-field game on `Fin 2` ($\delta = 4/5$) separating stagewise feedback
 equilibrium from multi-period full-commitment Stackelberg equilibrium. -/
+@[nolint defsWithUnderscore]
 noncomputable def counterexampleGame : StackelbergMFG 2 (Fin 2) (Fin 2) (Fin 2) (Fin 2) where
   initLeaderBelief := PMF.pure 0
   initMeanField := PMF.pure 0
@@ -457,17 +460,20 @@ noncomputable def counterexampleGame : StackelbergMFG 2 (Fin 2) (Fin 2) (Fin 2) 
 
 /-- Canonical stagewise backward-recursion common-agent policy playing `PMF.pure 0` at both
 stages. -/
+@[nolint defsWithUnderscore]
 noncomputable def counterexamplePolicy :
     MarkovCommonAgentPolicy 2 (Fin 2) (Fin 2) (Fin 2) (Fin 2) :=
   fun _ _ _ ↦ (fun _ ↦ PMF.pure 0, fun _ ↦ PMF.pure 0)
 
 /-- Committed Markov leader strategy playing `PMF.pure 0` at stage `0` and `PMF.pure 1` at stage
 `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def committedLeaderStrategy : MarkovLeaderStrategy 2 (Fin 2) (Fin 2) (Fin 2) :=
   fun t _ _ _ ↦ if t = 0 then PMF.pure 0 else PMF.pure 1
 
 /-- Follower best-response strategy to `committedLeaderStrategy`, playing `PMF.pure 1` at stage `0`
 and `PMF.pure 0` at stage `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def committedFollowerStrategy : MarkovFollowerStrategy 2 (Fin 2) (Fin 2) (Fin 2) :=
   fun t _ _ _ ↦ if t = 0 then PMF.pure 1 else PMF.pure 0
 

@@ -30,14 +30,13 @@ Locally Lipschitz Nonlinearities* (`arXiv:2209.03535`).
 
 ## Source correspondence
 
-Anchored to `wileyNJD-AMA.tex` (`arXiv:2209.03535v3`; compatible with `root.tex` `v1/v2`):
-- Section 2 (Definition 1, eqs. `\eqref{eq:nonlinear}`–`\eqref{eq:boundary_details}`, lines
-  132–195): quadratic state/input/scaled/shifted ellipsoids, nominal and closed-loop trajectories,
-  `IsQuadraticCIF`, `mainSynthesisCost`, `IsMainSynthesisFeasible`.
-- Section 3.1 (eqs. `\eqref{eq:lin_dynamics}`–`\eqref{eq:traj_update}`, lines 223–269):
-  `trajUpdateCost`, `IsTrajUpdateFeasible`.
-- Section 3.2.1 (eqs. `\eqref{eq:converted_model}`–`\eqref{eq:diff_closedloop}`, lines 276–323):
-  `IsConvertedModel`, `deltaUncertaintySet`, `compactUncertaintySet`.
+Anchored to `wileyNJD-AMA.tex` (`arXiv:2209.03535v3`):
+- Section 2 (Definition 1, Eqs. (1)–(8), lines 211–274): quadratic state/input/scaled/shifted
+  ellipsoids, nominal and closed-loop trajectories, `IsQuadraticCIF`, `mainSynthesisCost`,
+  `IsMainSynthesisFeasible`.
+- Section 3.1 (Eqs. (9)–(11c), lines 320–365): `trajUpdateCost`, `IsTrajUpdateFeasible`.
+- Section 3.2.1 (Eqs. (13)–(16c), lines 377–421): `IsConvertedModel`, `deltaUncertaintySet`,
+  `compactUncertaintySet`.
 -/
 
 public section
@@ -57,7 +56,7 @@ variable {n m : ℕ}
 
 /-- Origin-centered quadratic state ellipsoid
 $\mathcal{E}_Q = \{\eta \in \mathbb{R}^n \mid \eta^\top Q^{-1} \eta \le 1\}$
-(`\eqref{eq:def_ellipse}`). -/
+(Section 2, Eq. (4)). -/
 def stateEllipsoid (Q : Matrix (Fin n) (Fin n) ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   Matrix.quadraticEllipsoid 0 Q
 
@@ -310,22 +309,29 @@ lemma isQuadraticCIF_def (N : ℕ)
       IsQuadraticCIFInvariant N f xBar uBar Q K ∧
       IsQuadraticCIFFeasible N xBar uBar Q K X U := by exact Iff.rfl
 
-/-- Objective function of the joint trajectory and CIF optimization problem (`eq:maincost`). -/
+/-- Objective function of the joint trajectory and CIF optimization problem
+(`eq:maincost`, Section 2):
+$$\sum_{k=0}^{N-1} J_t(\bar{x}_k, \bar{u}_k) + w_Q \sum_{k=0}^{N} \mu_k^Q
+  + w_K \sum_{k=0}^{N-1} \mu_k^K.$$ -/
 def mainSynthesisCost (N : ℕ)
     (Jt : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nu) → ℝ)
+    (wQ wK : ℝ)
     (xBar : Fin (N + 1) → EuclideanSpace ℝ (Fin nx))
     (uBar : Fin N → EuclideanSpace ℝ (Fin nu))
     (ν : Fin (N + 1) → ℝ) (μ : Fin N → ℝ) : ℝ :=
-  ν (Fin.last N) + ∑ k : Fin N, (Jt (xBar k.castSucc) (uBar k) + ν k.castSucc + μ k)
+  (∑ k : Fin N, Jt (xBar k.castSucc) (uBar k)) +
+    wQ * (∑ k : Fin (N + 1), ν k) + wK * (∑ k : Fin N, μ k)
 
 /-- Definitional expansion of `mainSynthesisCost`. -/
 lemma mainSynthesisCost_def (N : ℕ)
     (Jt : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nu) → ℝ)
+    (wQ wK : ℝ)
     (xBar : Fin (N + 1) → EuclideanSpace ℝ (Fin nx))
     (uBar : Fin N → EuclideanSpace ℝ (Fin nu))
     (ν : Fin (N + 1) → ℝ) (μ : Fin N → ℝ) :
-    mainSynthesisCost N Jt xBar uBar ν μ =
-      ν (Fin.last N) + ∑ k : Fin N, (Jt (xBar k.castSucc) (uBar k) + ν k.castSucc + μ k) := by rfl
+    mainSynthesisCost N Jt wQ wK xBar uBar ν μ =
+      (∑ k : Fin N, Jt (xBar k.castSucc) (uBar k)) +
+        wQ * (∑ k : Fin (N + 1), ν k) + wK * (∑ k : Fin N, μ k) := by rfl
 
 /-- Feasibility of the joint trajectory and CIF optimization problem (`eq:main_all`). -/
 def IsMainSynthesisFeasible (N : ℕ)

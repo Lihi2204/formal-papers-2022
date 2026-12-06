@@ -80,29 +80,28 @@ consensus using buffered information* (`arXiv:2206.09916v1`):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2206.09916v1`):
-  - Section IV (`\label{lem::admissible-d}`, `\eqref{eq::stability con_dis}`, line 522):
+  - Section IV, Lemma IV.1, Eq. (14), and line 522 (`main.tex:514-522`):
     `Papers.arxiv_2206_09916.paperDhat`, `Papers.arxiv_2206_09916.paperDbar`,
     `Papers.arxiv_2206_09916.counterexample_admissible_delay_one_unstable`,
     `Papers.arxiv_2206_09916.counterexample_admissible_delay_three_unstable`.
-  - Section IV & Appendix (`\label{lem::beta-dis_scalar}`, `\eqref{eq::delay_bound_dis_rate}`,
-    line 535, lines 702–714):
+  - Section IV & Appendix, Theorem IV.1 and Eq. (16) (`main.tex:530-536, 702-714`):
     `Papers.arxiv_2206_09916.counterexample_delay_rate_inverted_angle`,
     `Papers.arxiv_2206_09916.counterexample_delay_rate_not_decreasing`.
-  - Section V (`\eqref{eq::TM}`, line 599):
+  - Section V, Eq. (18) and line 599 (`main.tex:592-599, 625-630`):
     `Papers.arxiv_2206_09916.paperTmRho`, `Papers.arxiv_2206_09916.paperTmX`,
     `Papers.arxiv_2206_09916.counterexample_paperTm_weighted_diverges`,
     `Papers.arxiv_2206_09916.counterexample_paperTm_pathGraph_four_diverges`.
 
 ## Formalization Notes
 
-1. In `\label{lem::admissible-d}` (`\eqref{eq::stability con_dis}`) and line 522, writing
-   $d > \hat{d}$ instead of $d < \hat{d}$ makes $\bar{d}$ the first unstable integer delay, and
-   stepsizes $\delta \in [1 / \lambda_N, 2 / \lambda_N)$ do not tolerate $d = 1$.
-2. In `\label{lem::beta-dis_scalar}` (`\eqref{eq::delay_bound_dis_rate}` and line 535),
+1. In Lemma IV.1, Eq. (14), and line 522 (`main.tex:514-522`), writing $d > \hat{d}$ instead of
+   $d < \hat{d}$ makes $\bar{d}$ the first unstable integer delay, and stepsizes
+   $\delta \in [1 / \lambda_N, 2 / \lambda_N)$ do not tolerate $d = 1$.
+2. In Theorem IV.1, Eq. (16), and line 535 (`main.tex:530-536`),
    $\sin(d\phi) / \sin((d + 1)\phi) = 1 / |1 - \delta \lambda_i|$ inverts $|1 - \delta \lambda_i|$,
    and $d^d / (d + 1)^{d + 1} < \delta \lambda_i$ reverses the subcritical regime in which the
    convergence factor decreases with delay.
-3. In `\eqref{eq::TM}` (line 599) and `\label{thm::TM_based_Convereg}`,
+3. In Eq. (18), line 599, and Theorem V.1 (`main.tex:599, 625-630`),
    $\rho = 1 - \sqrt{\lambda_N / \lambda_2}$ inverts $\rho = 1 - \sqrt{\lambda_2 / \lambda_N}$ and
    diverges geometrically whenever $\lambda_N > 4 \lambda_2$.
 -/
@@ -235,7 +234,7 @@ $\delta = 3 / 4 \in (0, 2 / \lambda_N)$, `paperDhat δ 2 ∈ (0, 1)`, and `paper
 $d = 1$ every root of `kuruklisPoly (δ * 2) 1 = X^2 - X + 3 / 2` has modulus $\sqrt{3 / 2} > 1$
 and neither `-A.outLaplacian` nor the disagreement scalar mode is delay-asymptotically stable. -/
 theorem counterexample_admissible_delay_one_unstable :
-    let A := (SimpleGraph.completeGraph (Fin 2)).adjMatrix ℝ
+    (let A := (SimpleGraph.completeGraph (Fin 2)).adjMatrix ℝ
     let δ : ℝ := 3 / 4
     IsUndirectedConnectedGraph A ∧ lapLambdaTwo A = 2 ∧ lapLambdaMax A = 2 ∧
     (0 < δ ∧ δ < 2 / lapLambdaMax A) ∧
@@ -246,7 +245,7 @@ theorem counterexample_admissible_delay_one_unstable :
     ((∀ s : ℂ, (kuruklisPoly (δ * lapLambdaTwo A) 1).IsRoot s →
         ‖s‖ = Real.sqrt (3 / 2)) ∧ 1 < Real.sqrt (3 / 2)) ∧
     ¬ IsDelayAsympStable (-A.outLaplacian) (3 / 4) 1 ∧
-    ¬ IsDelayAsympStable (Matrix.of fun (_ _ : Fin 1) ↦ -lapLambdaTwo A) (3 / 4) 1 := by
+    ¬ IsDelayAsympStable (Matrix.of fun (_ _ : Fin 1) ↦ -lapLambdaTwo A) (3 / 4) 1) := by
   intro A δ
   have hl2 : lapLambdaTwo A = 2 := completeGraph_two_adjMatrix_lapLambdaTwo
   have hlm : lapLambdaMax A = 2 := completeGraph_two_adjMatrix_lapLambdaMax
@@ -328,7 +327,7 @@ satisfies $\delta = 1 / 4 \in (0, 1 / \lambda_N) \subset (0, 2 / \lambda_N)$,
 yet satisfying $2 \sin(\pi / 14) < 1 / 2 = \delta \lambda_2$ at $d = 3$, so `kuruklisPoly (1 / 2) 3`
 has a root strictly outside the unit disk and delay stability fails at $d = 3$. -/
 theorem counterexample_admissible_delay_three_unstable :
-    let A := (SimpleGraph.completeGraph (Fin 2)).adjMatrix ℝ
+    (let A := (SimpleGraph.completeGraph (Fin 2)).adjMatrix ℝ
     let δ : ℝ := 1 / 4
     IsUndirectedConnectedGraph A ∧ lapLambdaTwo A = 2 ∧ lapLambdaMax A = 2 ∧
     (0 < δ ∧ δ < 1 / lapLambdaMax A ∧ δ < 2 / lapLambdaMax A) ∧
@@ -339,7 +338,7 @@ theorem counterexample_admissible_delay_three_unstable :
     2 * Real.sin (Real.pi / 14) < δ * lapLambdaTwo A ∧
     (∃ s : ℂ, (kuruklisPoly (1 / 2) 3).IsRoot s ∧ 1 < ‖s‖) ∧
     ¬ IsDelayAsympStable (-A.outLaplacian) (1 / 4) 3 ∧
-    ¬ IsDelayAsympStable (Matrix.of fun (_ _ : Fin 1) ↦ -lapLambdaTwo A) (1 / 4) 3 := by
+    ¬ IsDelayAsympStable (Matrix.of fun (_ _ : Fin 1) ↦ -lapLambdaTwo A) (1 / 4) 3) := by
   intro A δ
   have hl2 : lapLambdaTwo A = 2 := completeGraph_two_adjMatrix_lapLambdaTwo
   have hlm : lapLambdaMax A = 2 := completeGraph_two_adjMatrix_lapLambdaMax

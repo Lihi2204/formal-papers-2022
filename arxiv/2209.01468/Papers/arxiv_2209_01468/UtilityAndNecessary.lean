@@ -16,14 +16,15 @@ public import Mathlib.Probability.Moments.Basic
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
+import Mathlib.Probability.Moments.MGFAnalytic
 import TauCeti.Analysis.Fourier.ExpNegAbs
 import TauCeti.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Usefulness Characterization, Utility Metrics, and Necessary Condition
 
-This module formalizes Section 4.3 of Meisam Mohammady, *Randomized Privacy Budget Differential
-Privacy* (`arXiv:2209.01468v1`):
+This module formalizes Section 4.4 (`Characterizing the Utility`) of Meisam Mohammady,
+*Randomized Privacy Budget Differential Privacy* (`arXiv:2209.01468v1`):
 
 1. **Exact usefulness characterization and constrained optimization**: for any inverse-scale law
    $\nu$ supported on $(0, \infty)$ and error tolerance $\gamma \ge 0$, the randomized
@@ -34,11 +35,12 @@ Privacy* (`arXiv:2209.01468v1`):
    (`optimalUsefulness_eq_one_sub_sInf`).
 2. **Utility metrics in Table 1**: exact formulas for the $\ell_1$ error $\mathbb{E}[|X - q(d)|]$
    (`randLaplace_l1_error_eq`, `integral_Ioi_mgf_neg_eq`), the $\ell_2$ second moment
-   $\mathbb{E}[(X - q(d))^2]$ (`randLaplace_l2_second_moment_eq`, `integral_Ioi_Ioi_mgf_neg_eq`),
-   and differential entropy (`randLaplace_entropy_eq`), together with concrete Dirac witnesses
-   (`degenerate_l2_table_integral_diverges`, `degenerate_entropy_table_missing_log_two`) for the
-   inner lower limit $x$ in the $\ell_2$ double integral and the $+\ln 2$ normalization term in
-   entropy.
+   $\mathbb{E}[(X - q(d))^2]$ and root-mean-square error (`randLaplace_l2_second_moment_eq`,
+   `integral_Ioi_Ioi_mgf_neg_eq`, `randLaplace_l2_rmse_eq`), and differential entropy
+   (`randLaplace_entropy_eq`, `randLaplace_entropy_eq_deriv_mgf`), together with concrete Dirac
+   witnesses (`degenerate_l2_table_integral_diverges`, `degenerate_entropy_table_missing_log_two`)
+   for the inner lower limit $x$ in the $\ell_2$ double integral and the $+\ln 2$ normalization term
+   in entropy.
 3. **Necessary condition to improve over the baseline Laplace mechanism**: via Hölder's inequality,
    $M_\nu(-\gamma) \ge M_\nu(\Delta q)^{-\gamma / \Delta q}$ (`mgf_neg_ge_mgf_pos_rpow`), which
    upper-bounds usefulness whenever $\ln M_\nu(\Delta q) \le \varepsilon$
@@ -48,50 +50,52 @@ Privacy* (`arXiv:2209.01468v1`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.01468».randLaplaceMechanism_real_Icc_eq`,
-  `Papers.«arxiv-2209.01468».randLaplaceMechanism_isUseful`,
-  `Papers.«arxiv-2209.01468».optimalUsefulness_eq_one_sub_sInf`:
+- `Papers.arxiv_2209_01468.randLaplaceMechanism_real_Icc_eq`,
+  `Papers.arxiv_2209_01468.randLaplaceMechanism_isUseful`,
+  `Papers.arxiv_2209_01468.optimalUsefulness_eq_one_sub_sInf`:
   usefulness formula in terms of the moment-generating function and constrained reduction.
-- `Papers.«arxiv-2209.01468».randLaplace_l1_error_eq`,
-  `Papers.«arxiv-2209.01468».integral_Ioi_mgf_neg_eq`,
-  `Papers.«arxiv-2209.01468».randLaplace_l2_second_moment_eq`,
-  `Papers.«arxiv-2209.01468».integral_Ioi_Ioi_mgf_neg_eq`,
-  `Papers.«arxiv-2209.01468».randLaplace_entropy_eq`:
-  expected $\ell_1$ error, $\ell_2$ second moment, and differential entropy identities.
-- `Papers.«arxiv-2209.01468».degenerate_l2_table_integral_diverges`,
-  `Papers.«arxiv-2209.01468».degenerate_entropy_table_missing_log_two`:
+- `Papers.arxiv_2209_01468.randLaplace_l1_error_eq`,
+  `Papers.arxiv_2209_01468.integral_Ioi_mgf_neg_eq`,
+  `Papers.arxiv_2209_01468.randLaplace_l2_second_moment_eq`,
+  `Papers.arxiv_2209_01468.integral_Ioi_Ioi_mgf_neg_eq`,
+  `Papers.arxiv_2209_01468.randLaplace_l2_rmse_eq`,
+  `Papers.arxiv_2209_01468.randLaplace_entropy_eq`,
+  `Papers.arxiv_2209_01468.randLaplace_entropy_eq_deriv_mgf`:
+  expected $\ell_1$ error, $\ell_2$ second moment/RMSE, and differential entropy identities.
+- `Papers.arxiv_2209_01468.degenerate_l2_table_integral_diverges`,
+  `Papers.arxiv_2209_01468.degenerate_entropy_table_missing_log_two`:
   Dirac witnesses at $\nu = \delta_1$ for the $\ell_2$ inner integration domain and $+\ln 2$
   entropy constant.
-- `Papers.«arxiv-2209.01468».mgf_neg_ge_mgf_pos_rpow`,
-  `Papers.«arxiv-2209.01468».randLaplace_usefulness_le_baseline`,
-  `Papers.«arxiv-2209.01468».randLaplace_necessary_condition_of_improves`:
+- `Papers.arxiv_2209_01468.mgf_neg_ge_mgf_pos_rpow`,
+  `Papers.arxiv_2209_01468.randLaplace_usefulness_le_baseline`,
+  `Papers.arxiv_2209_01468.randLaplace_necessary_condition_of_improves`:
   necessary condition to outperform the classical Laplace mechanism.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2209.01468v1`), Section 4.3:
+From `main.tex` (`arXiv:2209.01468v1`), Section 4.4 (`Characterizing the Utility`):
 
-- Constrained usefulness optimization (`\label{multi-obj1}`, Corollary 4.5 `\label{co1}`,
-  `\label{gen:conddelt}`, lines 350–386): `randLaplaceMechanism_real_Icc_eq`,
+- Constrained usefulness optimization (Eq. (12)–(13), Corollary 4.5,
+  lines 350–386): `randLaplaceMechanism_real_Icc_eq`,
   `randLaplaceMechanism_isUseful`, `optimalUsefulness_eq_one_sub_sInf`.
-- Table 1 utility metrics (`\label{tablemetrics}`, lines 410–425): `randLaplace_l1_error_eq`,
+- Table 1 utility metrics (lines 410–425): `randLaplace_l1_error_eq`,
   `integral_Ioi_mgf_neg_eq`, `randLaplace_l2_second_moment_eq`, `integral_Ioi_Ioi_mgf_neg_eq`,
-  `randLaplace_entropy_eq`, `degenerate_l2_table_integral_diverges`,
-  `degenerate_entropy_table_missing_log_two`.
-- Theorem 4.6 (`\label{thm: RPLap mechut}`, `\label{necc}`, lines 432–439):
+  `randLaplace_l2_rmse_eq`, `randLaplace_entropy_eq`, `randLaplace_entropy_eq_deriv_mgf`,
+  `degenerate_l2_table_integral_diverges`, `degenerate_entropy_table_missing_log_two`.
+- Theorem 4.6 (Eq. (14), lines 432–439):
   `mgf_neg_ge_mgf_pos_rpow`, `randLaplace_usefulness_le_baseline`,
   `randLaplace_usefulness_le_baseline_unit`, `randLaplace_necessary_condition_of_improves`.
 
 ## Formalization notes
 
 In `main.tex` (`arXiv:2209.01468v1`), Table 1
-(`\label{tablemetrics}`, line 420) writes the inner lower integration limit for the $\ell_2$
+(line 420) writes the inner lower integration limit for the $\ell_2$
 metric as $0$ rather than $x$ (which diverges for $\nu = \delta_1$; see
 `degenerate_l2_table_integral_diverges`) and omits the $+\ln 2$ normalization constant in
 differential entropy (see `degenerate_entropy_table_missing_log_two`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal Nat
@@ -414,6 +418,15 @@ theorem integral_Ioi_Ioi_mgf_neg_eq {ν : Measure ℝ} [IsProbabilityMeasure ν]
   rw [lintegral_congr_ae h_final_ae, ← ofReal_integral_eq_lintegral_ofReal hint hnonneg2,
     ENNReal.toReal_ofReal (integral_nonneg_of_ae hnonneg2)]
 
+/-- Repaired Table 1 $\ell_2$ root-mean-square error formula:
+$\sqrt{\mathbb{E}[(\mathcal{M}_q(d, \nu) - q(d))^2]} =
+\sqrt{2 \int_0^\infty \int_x^\infty M_\nu(-u)\,du\,dx}$. -/
+theorem randLaplace_l2_rmse_eq (q : D → ℝ) {ν : Measure ℝ} [IsProbabilityMeasure ν]
+    (hpos : ∀ᵐ u ∂ν, 0 < u) (hint : Integrable (fun u : ℝ ↦ (u ^ 2)⁻¹) ν) (d : D) :
+    Real.sqrt (∫ x, (x - q d) ^ 2 ∂(randLaplaceMechanism q ν d)) =
+      Real.sqrt (2 * ∫ x in Set.Ioi (0 : ℝ), ∫ u in Set.Ioi x, mgf id ν (-u)) := by
+  rw [randLaplace_l2_second_moment_eq q hpos hint d, integral_Ioi_Ioi_mgf_neg_eq hpos hint]
+
 /-- Dirac witness at $\nu = \delta_1$ for Table 1's $\ell_2$ entry: integrating $M_{\delta_1}(-u)$
 on $(0, \infty)$ gives the constant $1$ (which is not integrable on $(0, \infty)$), whereas the
 repaired inner integral on $(x, \infty)$ evaluates to $1$ (giving second moment $2$ and RMSE
@@ -545,6 +558,37 @@ theorem randLaplace_entropy_eq {ν : Measure ℝ} [IsProbabilityMeasure ν]
       ((hint_dens.integrableOn.const_mul 2).const_mul _),
     integral_const_mul, integral_const_mul, h_half_mass, ← hcomp_ent]
   ring
+
+/-- Repaired Table 1 differential entropy identity expressed directly in terms of $M'_\nu(-x)$:
+$-\int_{\mathbb{R}} p_\nu(w) \ln p_\nu(w)\,dw =
+\int_0^\infty -M'_\nu(-x) \ln M'_\nu(-x)\,dx + \ln 2$. -/
+theorem randLaplace_entropy_eq_deriv_mgf {ν : Measure ℝ} [IsProbabilityMeasure ν]
+    (hpos : ∀ᵐ u ∂ν, 0 < u) (hint : Integrable id ν)
+    (hent : Integrable (fun x : ℝ ↦ randLaplaceDensity ν x * Real.log (randLaplaceDensity ν x))) :
+    ∫ w, -randLaplaceDensity ν w * Real.log (randLaplaceDensity ν w) =
+      (∫ x in Set.Ioi (0 : ℝ),
+        -deriv (mgf id ν) (-x) * Real.log (deriv (mgf id ν) (-x))) + Real.log 2 := by
+  have hsub : Set.Iic (0 : ℝ) ⊆ integrableExpSet id ν := fun t ht ↦
+    (integrable_exp_neg_mul_of_ae_pos hpos (neg_nonneg.mpr ht)).congr
+      (ae_of_all _ fun u ↦ congrArg Real.exp (by dsimp; ring))
+  have hcongr : Set.EqOn
+      (fun x : ℝ ↦ -(2 * randLaplaceDensity ν x) * Real.log (2 * randLaplaceDensity ν x))
+      (fun x : ℝ ↦ -deriv (mgf id ν) (-x) * Real.log (deriv (mgf id ν) (-x))) (Set.Ioi 0) := by
+    intro x hx
+    have hmem : -x ∈ interior (integrableExpSet id ν) :=
+      interior_mono hsub (by rw [interior_Iic]; exact neg_lt_zero.mpr (Set.mem_Ioi.mp hx))
+    have hderiv_eq : deriv (mgf id ν) (-x) = 2 * randLaplaceDensity ν x := by
+      rw [ProbabilityTheory.deriv_mgf hmem, randLaplaceDensity_def]
+      rw [show (2 : ℝ) * ((1 / 2 : ℝ) * ∫ u, u * Real.exp (-u * |x|) ∂ν) =
+          ∫ u, u * Real.exp (-u * |x|) ∂ν by ring]
+      congr 1
+      ext u
+      dsimp only [id_eq]
+      rw [abs_of_pos (Set.mem_Ioi.mp hx)]
+      ring_nf
+    dsimp only
+    rw [hderiv_eq]
+  rw [randLaplace_entropy_eq hpos hint hent, setIntegral_congr_fun measurableSet_Ioi hcongr]
 
 /-- Dirac witness at $\nu = \delta_1$ for Table 1's entropy formula: the differential entropy of
 $\mathrm{Lap}(0, 1)$ is $1 + \ln 2$, whereas the half-line integral $\int_0^\infty e^{-x} x\,dx$

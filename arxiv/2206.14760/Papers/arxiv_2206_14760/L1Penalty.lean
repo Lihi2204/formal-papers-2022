@@ -18,21 +18,20 @@ import Mathlib.Algebra.Order.Star.Real
 /-!
 # Exact $\ell_1$-Penalty Formulation and Adaptive Parameter Schedules
 
-Formalization of Appendix B (`\label{Appendix_B}`, Eq. `\eqref{l1penalty}`–`\eqref{eqn:eps_i}` and
-splitting/refining rules ll. 1067–1078) of Kaucic, Piccotto, Sbaiz, and Valentinuz
-(`arXiv:2206.14760v1`):
+Formalization of Appendix B (`ArXiv_KPS.tex:1021-1078`, Eqs. (B.1)–(B.4)) of Kaucic, Piccotto,
+Sbaiz, and Valentinuz (`arXiv:2206.14760v1`):
 
-1. **Individual constraint violations and exact $\ell_1$-penalty (`\eqref{l1penalty}`)**:
+1. **Individual constraint violations and exact $\ell_1$-penalty (Eq. (B.1))**:
    `l1CV1` (budget), `l1CV2` (cardinality), `l1CV3` (lower box), `l1CV4` (upper box),
    `l1CV5` ($0$–$1$ integrality), `l1CV6` (turnover), and weighted $\ell_1$-penalty `l1Penalty`.
 2. **Exact feasibility equivalence**:
    `l1CV_zero_iff_mem_mixedFeasibleSet` proving that all six violations vanish iff
    `delta_i ∈ {0, 1}` for all `i` and `(fun i ↦ decide (delta i = 1), x) ∈ mixedFeasibleSet`; plus
    `l1Penalty_eq_of_mem_mixedFeasibleSet` showing `l1Penalty` reduces to `f x` on feasible pairs.
-3. **Adaptive penalty schedules and splitting/refining rules**:
-   `updateEps0` (`\eqref{eqn:eps_0}`) preserving `[10⁻¹⁵, 1]`, `updateEpsI` (`\eqref{eqn:eps_i}`)
-   preserving `[10⁻⁴, 10⁴]`, binary indicator update `l1UpdateDelta` (ll. 1068–1073), and weight
-   refinement normalization `l1RefineWeights` (l. 1076) preserving `SatisfiesBudget`.
+3. **Adaptive penalty schedules and splitting/refining rules (Eqs. (B.2)–(B.4))**:
+   `updateEps0` (Eq. (B.2)) preserving `[10⁻¹⁵, 1]`, `updateEpsI` (Eq. (B.3)) preserving
+   `[10⁻⁴, 10⁴]`, binary indicator update `l1UpdateDelta` (ll. 1068–1073), and weight refinement
+   normalization `l1RefineWeights` (Eq. (B.4), l. 1076) preserving `SatisfiesBudget`.
 
 ## Main declarations
 
@@ -53,18 +52,23 @@ splitting/refining rules ll. 1067–1078) of Kaucic, Piccotto, Sbaiz, and Valent
   - Constraint violations $CV_1$–$CV_6$ (ll. 1024–1031):
     `Papers.arxiv_2206_14760.l1CV1`–`Papers.arxiv_2206_14760.l1CV6`,
     `Papers.arxiv_2206_14760.l1CV_zero_iff_mem_mixedFeasibleSet`
-  - Eq. `\eqref{l1penalty}` (ll. 1034–1039): `Papers.arxiv_2206_14760.l1Penalty`,
+  - Eq. (B.1) (ll. 1034–1039): `Papers.arxiv_2206_14760.l1Penalty`,
     `Papers.arxiv_2206_14760.l1Penalty_eq_of_mem_mixedFeasibleSet`
-  - Eq. `\eqref{eqn:eps_0}` (ll. 1046–1052): `Papers.arxiv_2206_14760.updateEps0`,
+  - Eq. (B.2) (ll. 1046–1052): `Papers.arxiv_2206_14760.updateEps0`,
     `Papers.arxiv_2206_14760.updateEps0_mem_Icc`
-  - Eq. `\eqref{eqn:eps_i}` (ll. 1054–1060): `Papers.arxiv_2206_14760.updateEpsI`,
+  - Eq. (B.3) (ll. 1054–1060): `Papers.arxiv_2206_14760.updateEpsI`,
     `Papers.arxiv_2206_14760.updateEpsI_mem_Icc`
-  - Splitting and refining rules (ll. 1068–1078): `Papers.arxiv_2206_14760.l1UpdateDelta`,
-    `Papers.arxiv_2206_14760.l1RefineWeights`, `Papers.arxiv_2206_14760.l1RefineWeights_budget`
+  - Splitting and refining rules (Eq. (B.4), ll. 1068–1078):
+    `Papers.arxiv_2206_14760.l1UpdateDelta`, `Papers.arxiv_2206_14760.l1RefineWeights`,
+    `Papers.arxiv_2206_14760.l1RefineWeights_budget`
 
 ## Formalization Notes
 
-None for Appendix B.
+When `fPrev < 0` (which occurs whenever `MSR > 0`), the two literal conditions
+`fCurr ≥ fPrev` and `fCurr < 0.9 * fPrev` in Eq. (B.2) overlap on `[fPrev, 0.9 * fPrev)`.
+`updateEps0` resolves this overlap by checking `fPrev ≤ fCurr` first (matching the top-to-bottom
+case order in Eq. (B.2) and the prose at ll. 1064–1065). See `README.md#formalization-notes`
+(Item 7).
 -/
 
 public section
@@ -78,6 +82,7 @@ section L1ExactPenalty
 variable {n : ℕ}
 
 /-- Budget constraint violation $CV_1(x) = |\sum_{i=1}^n x_i - 1|$. -/
+@[nolint defsWithUnderscore]
 def l1CV1 (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   |∑ i : Fin n, x i - 1|
 
@@ -91,6 +96,7 @@ lemma l1CV1_apply (x : EuclideanSpace ℝ (Fin n)) :
 lemma l1CV1_nonneg (x : EuclideanSpace ℝ (Fin n)) : 0 ≤ l1CV1 x := abs_nonneg _
 
 /-- Cardinality constraint violation $CV_2(\delta) = \max\{\sum_{i=1}^n \delta_i - k, 0\}$. -/
+@[nolint defsWithUnderscore]
 def l1CV2 (k : ℕ) (delta : Fin n → ℝ) : ℝ :=
   max ((∑ i : Fin n, delta i) - k) 0
 
@@ -105,6 +111,7 @@ lemma l1CV2_nonneg (k : ℕ) (delta : Fin n → ℝ) : 0 ≤ l1CV2 k delta := le
 
 /-- Lower box constraint violation
 $CV_3(l, \delta, x) = \sum_{i=1}^n \max\{\delta_i l_i - x_i, 0\}$. -/
+@[nolint defsWithUnderscore]
 def l1CV3 (l delta : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin n, max (delta i * l i - x i) 0
 
@@ -121,6 +128,7 @@ lemma l1CV3_nonneg (l delta : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
 
 /-- Upper box constraint violation
 $CV_4(u, \delta, x) = \sum_{i=1}^n \max\{x_i - \delta_i u_i, 0\}$. -/
+@[nolint defsWithUnderscore]
 def l1CV4 (u delta : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin n, max (x i - delta i * u i) 0
 
@@ -136,6 +144,7 @@ lemma l1CV4_nonneg (u delta : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
   Finset.sum_nonneg fun _ _ ↦ le_max_right _ _
 
 /-- Binary integrality violation $CV_5(\delta) = \sum_{i=1}^n |\delta_i(1 - \delta_i)|$. -/
+@[nolint defsWithUnderscore]
 def l1CV5 (delta : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, |delta i * (1 - delta i)|
 
@@ -151,6 +160,7 @@ lemma l1CV5_nonneg (delta : Fin n → ℝ) : 0 ≤ l1CV5 delta :=
 
 /-- Turnover constraint violation $CV_6(x_0, TR, x) = \max\{\sum_{i=1}^n |x_i - x_{0,i}| - TR, 0\}$.
 -/
+@[nolint defsWithUnderscore]
 def l1CV6 (x₀ : EuclideanSpace ℝ (Fin n)) (tr : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   max ((∑ i : Fin n, |x i - x₀ i|) - tr) 0
 
@@ -168,6 +178,7 @@ lemma l1CV6_nonneg (x₀ : EuclideanSpace ℝ (Fin n)) (tr : ℝ) (x : Euclidean
 /-- Exact $\ell_1$-penalty function
 $F_{\ell_1}(x, \delta; \varepsilon) = f(x) + \varepsilon_0^{-1} \sum_{j=1}^6 \varepsilon_j CV_j$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def l1Penalty (f : EuclideanSpace ℝ (Fin n) → ℝ) (l u : Fin n → ℝ) (k : ℕ)
     (x₀ : EuclideanSpace ℝ (Fin n)) (tr : ℝ) (eps₀ : ℝ) (eps : Fin 6 → ℝ)
     (delta : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -292,6 +303,7 @@ theorem l1Penalty_eq_of_mem_mixedFeasibleSet (f : EuclideanSpace ℝ (Fin n) →
 
 /-- Adaptive update rule for the master penalty parameter $\varepsilon_0(g+1)$ based on objective
 progress between consecutive checkpoints. -/
+@[nolint defsWithUnderscore]
 noncomputable def updateEps0 (eps₀ fCurr fPrev : ℝ) : ℝ :=
   if fPrev ≤ fCurr then min (3 * eps₀) 1
   else if fCurr < (9 / 10 : ℝ) * fPrev then max ((3 / 5 : ℝ) * eps₀) (10 ^ (-15 : ℤ))
@@ -319,6 +331,7 @@ theorem updateEps0_mem_Icc {eps₀ : ℝ} (heps : eps₀ ∈ Set.Icc (10 ^ (-15 
 
 /-- Adaptive update rule for constraint-specific penalty weights $\varepsilon_i(g+1)$ (`i = 1..6`)
 based on constraint-violation progress. -/
+@[nolint defsWithUnderscore]
 noncomputable def updateEpsI (epsI cvCurr cvPrev : ℝ) : ℝ :=
   if (19 / 20 : ℝ) * cvPrev < cvCurr then min (2 * epsI) (10 ^ 4)
   else if cvCurr < (9 / 10 : ℝ) * cvPrev then max ((1 / 2 : ℝ) * epsI) (10 ^ (-4 : ℤ))
@@ -345,6 +358,7 @@ theorem updateEpsI_mem_Icc {epsI : ℝ} (heps : epsI ∈ Set.Icc (10 ^ (-4 : ℤ
   · exact heps
 
 /-- Binary indicator update rule setting $\delta_i(g+1) = 1$ iff $x_i(g) \in [l_i, u_i]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def l1UpdateDelta (l u : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     Fin n → Bool := by
   classical exact fun i ↦ decide (l i ≤ x i ∧ x i ≤ u i)
@@ -356,6 +370,7 @@ lemma l1UpdateDelta_apply (l u : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n))
 
 /-- Weight refinement normalization $x_i = (\widetilde{x}_i \delta_i) / \sum_j \widetilde{x}_j
 \delta_j$, guarded to `xTilde` when the masked sum vanishes. -/
+@[nolint defsWithUnderscore]
 noncomputable def l1RefineWeights (xTilde : EuclideanSpace ℝ (Fin n)) (delta : Fin n → Bool) :
     EuclideanSpace ℝ (Fin n) :=
   let den := ∑ j : Fin n, xTilde j * (if delta j then (1 : ℝ) else 0)

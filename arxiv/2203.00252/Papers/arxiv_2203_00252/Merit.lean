@@ -915,8 +915,8 @@ theorem eq_of_expanded_meritFun_eq_zero_of_mem_interior {f : E → EReal} {g : F
     sub_eq_zero] at hxN
   exact ⟨hzN.symm, hxN.symm⟩
 
-/-- Expanded four-variable objective `\eqref{e-min-gap-prob}` for minimizing `meritFun`:
-`f x + h x + g y + σ_Z(A x - y) + g⋆ z + (f + h)⋆ w + σ_X(-Aᵀ z - w)`. -/
+/-- Expanded four-variable objective `(e-min-gap-prob)` (`breg-3op.tex:353–359`) for minimizing
+`meritFun`: `f x + h x + g y + σ_Z(A x - y) + g⋆ z + (f + h)⋆ w + σ_X(-Aᵀ z - w)`. -/
 def expandedMeritObj (f : E → EReal) (g : F → EReal) (D : Set E) (h : E → ℝ) (A : E →L[ℝ] F)
     (X : Set E) (Z : Set F) (x : E) (y : F) (z : F) (w : E) : EReal :=
   f x + extDomFun D h x + g y + supportFun (innerₗ F) Z (A x - y) +
@@ -937,7 +937,7 @@ theorem expandedMeritObj_def (f : E → EReal) (g : F → EReal) (D : Set E) (h 
         fenchelConjugate (innerₗ F) g z + fenchelConjugate (innerₗ E) (f + extDomFun D h) w +
         supportFun (innerₗ E) X (-ContinuousLinearMap.adjoint A z - w) := (rfl)
 
-/-- Dual objective `\eqref{e-min-gap-prob-dual}` of the expanded merit problem:
+/-- Dual objective `(e-min-gap-prob-dual)` (`breg-3op.tex:362–368`) of the expanded merit problem:
 `-f x̄ - h x̄ - g(A x̄) - g⋆ z̄ - (f + h)⋆(-Aᵀ z̄)` for `(x̄, z̄) ∈ X × Z`, and `⊥` otherwise. -/
 def expandedMeritDualObj (f : E → EReal) (g : F → EReal) (D : Set E) (h : E → ℝ)
     (A : E →L[ℝ] F) (X : Set E) (Z : Set F) (xBar : E) (zBar : F) : EReal := by
@@ -1011,8 +1011,8 @@ theorem expandedMeritDualObj_eq_neg_dualityGap {f : E → EReal} {g : F → ERea
   rw [neg_add_eq_sub_of_ne_bot h1234 h5, neg_add_eq_sub_of_ne_bot h123 h4,
     neg_add_eq_sub_of_ne_bot h12 h3, neg_add_eq_sub_of_ne_bot h1 h2, sub_sub_comm_ereal]
 
-/-- **Weak duality** between `\eqref{e-min-gap-prob-dual}` and `\eqref{e-min-gap-prob}`:
-for any `(x̄, z̄)` and `(x, y, z, w)`,
+/-- **Weak duality** between `(e-min-gap-prob-dual)` and `(e-min-gap-prob)`
+(`breg-3op.tex:353–368`): for any `(x̄, z̄)` and `(x, y, z, w)`,
 `expandedMeritDualObj f g D h A X Z xBar zBar ≤ expandedMeritObj f g D h A X Z x y z w`. -/
 theorem expandedMeritDualObj_le_expandedMeritObj {f : E → EReal} {g : F → EReal} {D : Set E}
     {h : E → ℝ} (hf_bot : ∀ u, f u ≠ ⊥) (hg_bot : ∀ v, g v ≠ ⊥)
@@ -1113,10 +1113,10 @@ theorem expandedMeritDualObj_le_expandedMeritObj {f : E → EReal} {g : F → ER
       real_inner_comm zBar (A x), real_inner_comm xBar (ContinuousLinearMap.adjoint A z)]
   · rw [expandedMeritDualObj_of_notMem hmem]; exact bot_le
 
-/-- **Strong duality and primal–dual attainment** for `\eqref{e-min-gap-prob}` and
-`\eqref{e-min-gap-prob-dual}`: if `(x⋆, z⋆) ∈ X × Z` is a saddle point, then
-`(x⋆, A x⋆, z⋆, -Aᵀ z⋆)` solves `\eqref{e-min-gap-prob}` and `(x⋆, z⋆)` solves
-`\eqref{e-min-gap-prob-dual}`, both with optimal value `0`. -/
+/-- **Strong duality and primal–dual attainment** for `(e-min-gap-prob)` and
+`(e-min-gap-prob-dual)` (`breg-3op.tex:353–368`): if `(x⋆, z⋆) ∈ X × Z` is a saddle point, then
+`(x⋆, A x⋆, z⋆, -Aᵀ z⋆)` solves `(e-min-gap-prob)` and `(x⋆, z⋆)` solves
+`(e-min-gap-prob-dual)`, both with optimal value `0`. -/
 theorem expandedMerit_strong_duality_of_isSaddlePoint {f : E → EReal} {g : F → EReal}
     {D : Set E} {h : E → ℝ} (hf_bot : ∀ u, f u ≠ ⊥) (hg : InGamma0 g) {A : E →L[ℝ] F}
     {X : Set E} {Z : Set F} {xStar : E} {zStar : F}

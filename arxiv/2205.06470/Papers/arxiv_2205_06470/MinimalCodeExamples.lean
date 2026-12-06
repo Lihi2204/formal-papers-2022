@@ -75,7 +75,7 @@ have multiplicity $0$ while $k \in \{2, 7\}$ and $k \in \{6, 8\}$ coincide, witn
 `section4_example4_part4_five_weights_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_06470
 

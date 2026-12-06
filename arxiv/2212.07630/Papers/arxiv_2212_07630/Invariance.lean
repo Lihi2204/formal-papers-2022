@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Gholam Reza Rokni Lamouki, Mahmoud Soufbaf,
-   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630,
+   Adapted (AI-generated Lean 4 formalization) from: Mahmoud Soufbaf, Gholam Reza Rokni Lamouki,
+   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630v2,
    https://arxiv.org/abs/2212.07630. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Positive Region Invariance for the Competitive LV-RM System
 
-This module formalizes Section 2 (Theorem `th:cns`) of `arXiv:2212.07630`, establishing the
+This module formalizes Section 2 (Theorem `th:cns`) of `arXiv:2212.07630v2`, establishing the
 boundary geometry, outward normal conditions, Bouligand tangent-cone viability conditions, exact
 integrating-factor invariance, and maximal open-interval well-posedness on the nonnegative orthant
 $\Omega = \{ (X, Y, Z) \in \mathbb{R}^3 \mid X \ge 0,\, Y \ge 0,\, Z \ge 0 \}$.
@@ -68,7 +68,7 @@ $\Omega = \{ (X, Y, Z) \in \mathbb{R}^3 \mid X \ge 0,\, Y \ge 0,\, Z \ge 0 \}$.
 
 ## Source correspondence
 
-- `RO_LV-RM.tex` (`arXiv:2212.07630`, Section 2, L228–251):
+- `RO_LV-RM.tex` (`arXiv:2212.07630v2`, Section 2, L228–251):
   - Eq. (L231–234): `positiveRegion`, `frontier_positiveRegion_eq`, `boundaryFaceX`,
     `boundaryFaceY`, `boundaryFaceZ`.
   - Theorem `th:cns` & Proof (L238–251): `outwardNormalX`, `outwardNormalY`, `outwardNormalZ`,

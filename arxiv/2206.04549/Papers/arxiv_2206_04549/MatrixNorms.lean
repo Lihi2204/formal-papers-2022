@@ -71,7 +71,7 @@ and Appendix A:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped NNReal
 
@@ -82,26 +82,26 @@ namespace Papers.arxiv_2206_04549
 section Norms
 
 /-- Euclidean inner product $\sum_{j} x_j y_j$ on $\mathrm{Fin}\,n \to \mathbb{R}$. -/
-def dotProd {n : ℕ} (x y : Fin n → ℝ) : ℝ := ∑ j : Fin n, x j * y j
+@[expose] def dotProd {n : ℕ} (x y : Fin n → ℝ) : ℝ := ∑ j : Fin n, x j * y j
 
 /-- Definitional formula for `dotProd`. -/
-lemma dotProd_def {n : ℕ} (x y : Fin n → ℝ) : dotProd x y = ∑ j : Fin n, x j * y j := rfl
+lemma dotProd_def {n : ℕ} (x y : Fin n → ℝ) : dotProd x y = ∑ j : Fin n, x j * y j := by rfl
 
 /-- Pointwise evaluation for `dotProd`. -/
 @[simp, grind =] lemma dotProd_apply {n : ℕ} (x y : Fin n → ℝ) :
-    dotProd x y = ∑ j : Fin n, x j * y j := rfl
+    dotProd x y = ∑ j : Fin n, x j * y j := by rfl
 
 /-- Matrix-vector product $A x$ on $\mathrm{Fin}\,n \to \mathbb{R}$. -/
-def matVec {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (x : Fin n → ℝ) : Fin m → ℝ :=
+@[expose] def matVec {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (x : Fin n → ℝ) : Fin m → ℝ :=
   fun i ↦ ∑ j : Fin n, A i j * x j
 
 /-- Definitional formula for `matVec`. -/
 lemma matVec_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (x : Fin n → ℝ) :
-    matVec A x = fun i ↦ ∑ j : Fin n, A i j * x j := rfl
+    matVec A x = fun i ↦ ∑ j : Fin n, A i j * x j := by rfl
 
 /-- Pointwise evaluation for `matVec`. -/
 @[simp, grind =] lemma matVec_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
-    (x : Fin n → ℝ) (i : Fin m) : matVec A x i = ∑ j : Fin n, A i j * x j := rfl
+    (x : Fin n → ℝ) (i : Fin m) : matVec A x i = ∑ j : Fin n, A i j * x j := by rfl
 
 @[simp] lemma matVec_zero_vec {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     matVec A 0 = 0 := by ext i; simp
@@ -124,12 +124,12 @@ lemma matVec_mul_diagonal {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (d x : Fi
   ext i; simp [Matrix.mul_diagonal, mul_assoc]
 
 /-- Squared Euclidean norm $\sum_j x_j^2$ on $\mathrm{Fin}\,n \to \mathbb{R}$. -/
-def vecL2NormSq {n : ℕ} (x : Fin n → ℝ) : ℝ := ∑ j : Fin n, (x j) ^ 2
+@[expose] def vecL2NormSq {n : ℕ} (x : Fin n → ℝ) : ℝ := ∑ j : Fin n, (x j) ^ 2
 
-lemma vecL2NormSq_def {n : ℕ} (x : Fin n → ℝ) : vecL2NormSq x = ∑ j : Fin n, (x j) ^ 2 := rfl
+lemma vecL2NormSq_def {n : ℕ} (x : Fin n → ℝ) : vecL2NormSq x = ∑ j : Fin n, (x j) ^ 2 := by rfl
 
 @[simp, grind =] lemma vecL2NormSq_apply {n : ℕ} (x : Fin n → ℝ) :
-    vecL2NormSq x = ∑ j : Fin n, (x j) ^ 2 := rfl
+    vecL2NormSq x = ∑ j : Fin n, (x j) ^ 2 := by rfl
 
 lemma vecL2NormSq_nonneg {n : ℕ} (x : Fin n → ℝ) : 0 ≤ vecL2NormSq x :=
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
@@ -137,12 +137,12 @@ lemma vecL2NormSq_nonneg {n : ℕ} (x : Fin n → ℝ) : 0 ≤ vecL2NormSq x :=
 lemma vecL2NormSq_zero (n : ℕ) : vecL2NormSq (0 : Fin n → ℝ) = 0 := by simp
 
 /-- Euclidean $\ell_2$ norm $\sqrt{\sum_j x_j^2}$ on $\mathrm{Fin}\,n \to \mathbb{R}$. -/
-noncomputable def vecL2Norm {n : ℕ} (x : Fin n → ℝ) : ℝ := √(vecL2NormSq x)
+@[expose] noncomputable def vecL2Norm {n : ℕ} (x : Fin n → ℝ) : ℝ := √(vecL2NormSq x)
 
-lemma vecL2Norm_def {n : ℕ} (x : Fin n → ℝ) : vecL2Norm x = √(vecL2NormSq x) := rfl
+lemma vecL2Norm_def {n : ℕ} (x : Fin n → ℝ) : vecL2Norm x = √(vecL2NormSq x) := by rfl
 
 @[simp, grind =] lemma vecL2Norm_apply {n : ℕ} (x : Fin n → ℝ) :
-    vecL2Norm x = √(vecL2NormSq x) := rfl
+    vecL2Norm x = √(vecL2NormSq x) := by rfl
 
 lemma vecL2Norm_nonneg {n : ℕ} (x : Fin n → ℝ) : 0 ≤ vecL2Norm x := Real.sqrt_nonneg _
 
@@ -155,12 +155,12 @@ private lemma finset_sup_nnreal_le_iff {ι : Type*} [Fintype ι] (f : ι → ℝ
     fun h i _ ↦ NNReal.coe_le_coe.mp (h i)⟩
 
 /-- Supremum norm $\max_j |x_j|$ on $\mathrm{Fin}\,n \to \mathbb{R}$ (equal to $0$ when $n = 0$). -/
-noncomputable def vecLinfNorm {n : ℕ} (x : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def vecLinfNorm {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   ((Finset.univ.sup fun j : Fin n ↦ (⟨|x j|, abs_nonneg (x j)⟩ : ℝ≥0) : ℝ≥0) : ℝ)
 
 lemma vecLinfNorm_def {n : ℕ} (x : Fin n → ℝ) :
     vecLinfNorm x =
-      ((Finset.univ.sup fun j : Fin n ↦ (⟨|x j|, abs_nonneg (x j)⟩ : ℝ≥0) : ℝ≥0) : ℝ) := rfl
+      ((Finset.univ.sup fun j : Fin n ↦ (⟨|x j|, abs_nonneg (x j)⟩ : ℝ≥0) : ℝ≥0) : ℝ) := by rfl
 
 lemma vecLinfNorm_nonneg {n : ℕ} (x : Fin n → ℝ) : 0 ≤ vecLinfNorm x := NNReal.coe_nonneg _
 
@@ -202,14 +202,14 @@ lemma vecLinfNorm_smul {n : ℕ} (c : ℝ) (x : Fin n → ℝ) :
 
 /-- Maximum entry magnitude $\max_{i, j} |A_{i, j}|$ of a matrix (equal to $0$ when $m = 0$ or
 $n = 0$). -/
-noncomputable def maxEntryNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
+@[expose] noncomputable def maxEntryNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   ((Finset.univ.sup fun p : Fin m × Fin n ↦
     (⟨|A p.1 p.2|, abs_nonneg (A p.1 p.2)⟩ : ℝ≥0) : ℝ≥0) : ℝ)
 
 lemma maxEntryNorm_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     maxEntryNorm A =
       ((Finset.univ.sup fun p : Fin m × Fin n ↦
-        (⟨|A p.1 p.2|, abs_nonneg (A p.1 p.2)⟩ : ℝ≥0) : ℝ≥0) : ℝ) := rfl
+        (⟨|A p.1 p.2|, abs_nonneg (A p.1 p.2)⟩ : ℝ≥0) : ℝ≥0) : ℝ) := by rfl
 
 lemma maxEntryNorm_nonneg {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : 0 ≤ maxEntryNorm A :=
   NNReal.coe_nonneg _
@@ -227,29 +227,29 @@ lemma maxEntryNorm_le_iff {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) {c : ℝ}
 
 /-- Restricting the columns of $A \in M_{m \times n}(\mathbb{R})$ to a finite subset $S \subseteq
 \mathrm{Fin}\,n$ via its order embedding. -/
-def colRestrict {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (S : Finset (Fin n)) :
+@[expose] def colRestrict {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (S : Finset (Fin n)) :
     Matrix (Fin m) (Fin S.card) ℝ :=
   A.submatrix id (S.orderEmbOfFin rfl)
 
 lemma colRestrict_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (S : Finset (Fin n)) :
-    colRestrict A S = A.submatrix id (S.orderEmbOfFin rfl) := rfl
+    colRestrict A S = A.submatrix id (S.orderEmbOfFin rfl) := by rfl
 
 @[simp, grind =] lemma colRestrict_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (S : Finset (Fin n)) (i : Fin m) (j : Fin S.card) :
-    colRestrict A S i j = A i (S.orderEmbOfFin rfl j) := rfl
+    colRestrict A S i j = A i (S.orderEmbOfFin rfl j) := by rfl
 
 /-- Restricting the rows of $A \in M_{m \times n}(\mathbb{R})$ to a finite subset $R \subseteq
 \mathrm{Fin}\,m$ via its order embedding. -/
-def rowRestrict {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (R : Finset (Fin m)) :
+@[expose] def rowRestrict {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (R : Finset (Fin m)) :
     Matrix (Fin R.card) (Fin n) ℝ :=
   A.submatrix (R.orderEmbOfFin rfl) id
 
 lemma rowRestrict_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (R : Finset (Fin m)) :
-    rowRestrict A R = A.submatrix (R.orderEmbOfFin rfl) id := rfl
+    rowRestrict A R = A.submatrix (R.orderEmbOfFin rfl) id := by rfl
 
 @[simp, grind =] lemma rowRestrict_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (R : Finset (Fin m)) (i : Fin R.card) (j : Fin n) :
-    rowRestrict A R i j = A (R.orderEmbOfFin rfl i) j := rfl
+    rowRestrict A R i j = A (R.orderEmbOfFin rfl i) j := by rfl
 
 /-- Right-multiplying $A$ by a diagonal matrix with entries in $[-1, 1]$ does not increase
 `maxEntryNorm`. -/
@@ -285,40 +285,40 @@ private lemma sqrt_sum_sq_le_of_abs_le {ι : Type*} (s : Finset ι) (f : ι → 
     _ = √(s.card : ℝ) * M := by rw [Real.sqrt_sq hM]
 
 /-- Squared Euclidean norm $\sum_i A_{i, j}^2$ of column $j$ of $A$. -/
-def colL2NormSq {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) : ℝ :=
+@[expose] def colL2NormSq {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) : ℝ :=
   ∑ i : Fin m, (A i j) ^ 2
 
 lemma colL2NormSq_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) :
-    colL2NormSq A j = ∑ i : Fin m, (A i j) ^ 2 := rfl
+    colL2NormSq A j = ∑ i : Fin m, (A i j) ^ 2 := by rfl
 
 @[simp, grind =] lemma colL2NormSq_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) :
-    colL2NormSq A j = ∑ i : Fin m, (A i j) ^ 2 := rfl
+    colL2NormSq A j = ∑ i : Fin m, (A i j) ^ 2 := by rfl
 
 lemma colL2NormSq_nonneg {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) :
     0 ≤ colL2NormSq A j := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 /-- Euclidean norm $\sqrt{\sum_i A_{i, j}^2}$ of column $j$ of $A$. -/
-noncomputable def colL2Norm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) : ℝ :=
+@[expose] noncomputable def colL2Norm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) : ℝ :=
   √(colL2NormSq A j)
 
 lemma colL2Norm_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) :
-    colL2Norm A j = √(colL2NormSq A j) := rfl
+    colL2Norm A j = √(colL2NormSq A j) := by rfl
 
 @[simp, grind =] lemma colL2Norm_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) :
-    colL2Norm A j = √(colL2NormSq A j) := rfl
+    colL2Norm A j = √(colL2NormSq A j) := by rfl
 
 lemma colL2Norm_nonneg {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) :
     0 ≤ colL2Norm A j := Real.sqrt_nonneg _
 
 /-- Maximum column $\ell_2$ norm $\max_j \|A_{\cdot, j}\|_2$ of $A$ (equal to $0$ when $n = 0$). -/
-noncomputable def maxColL2Norm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
+@[expose] noncomputable def maxColL2Norm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   ((Finset.univ.sup fun j : Fin n ↦
     (⟨colL2Norm A j, colL2Norm_nonneg A j⟩ : ℝ≥0) : ℝ≥0) : ℝ)
 
 lemma maxColL2Norm_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     maxColL2Norm A =
       ((Finset.univ.sup fun j : Fin n ↦
-        (⟨colL2Norm A j, colL2Norm_nonneg A j⟩ : ℝ≥0) : ℝ≥0) : ℝ) := rfl
+        (⟨colL2Norm A j, colL2Norm_nonneg A j⟩ : ℝ≥0) : ℝ≥0) : ℝ) := by rfl
 
 lemma maxColL2Norm_nonneg {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : 0 ≤ maxColL2Norm A :=
   NNReal.coe_nonneg _
@@ -342,40 +342,40 @@ theorem maxColL2Norm_le_sqrt_mul_maxEntryNorm {m n : ℕ} (A : Matrix (Fin m) (F
         (fun i _ ↦ abs_apply_le_maxEntryNorm A i j)
 
 /-- Squared Euclidean norm $\sum_j A_{i, j}^2$ of row $i$ of $A$. -/
-def rowL2NormSq {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) : ℝ :=
+@[expose] def rowL2NormSq {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) : ℝ :=
   ∑ j : Fin n, (A i j) ^ 2
 
 lemma rowL2NormSq_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
-    rowL2NormSq A i = ∑ j : Fin n, (A i j) ^ 2 := rfl
+    rowL2NormSq A i = ∑ j : Fin n, (A i j) ^ 2 := by rfl
 
 @[simp, grind =] lemma rowL2NormSq_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
-    rowL2NormSq A i = ∑ j : Fin n, (A i j) ^ 2 := rfl
+    rowL2NormSq A i = ∑ j : Fin n, (A i j) ^ 2 := by rfl
 
 lemma rowL2NormSq_nonneg {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
     0 ≤ rowL2NormSq A i := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 /-- Euclidean norm $\sqrt{\sum_j A_{i, j}^2}$ of row $i$ of $A$. -/
-noncomputable def rowL2Norm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) : ℝ :=
+@[expose] noncomputable def rowL2Norm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) : ℝ :=
   √(rowL2NormSq A i)
 
 lemma rowL2Norm_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
-    rowL2Norm A i = √(rowL2NormSq A i) := rfl
+    rowL2Norm A i = √(rowL2NormSq A i) := by rfl
 
 @[simp, grind =] lemma rowL2Norm_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
-    rowL2Norm A i = √(rowL2NormSq A i) := rfl
+    rowL2Norm A i = √(rowL2NormSq A i) := by rfl
 
 lemma rowL2Norm_nonneg {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
     0 ≤ rowL2Norm A i := Real.sqrt_nonneg _
 
 /-- Maximum row $\ell_2$ norm $\max_i \|A_{i, \cdot}\|_2$ of $A$ (equal to $0$ when $m = 0$). -/
-noncomputable def maxRowL2Norm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
+@[expose] noncomputable def maxRowL2Norm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   ((Finset.univ.sup fun i : Fin m ↦
     (⟨rowL2Norm A i, rowL2Norm_nonneg A i⟩ : ℝ≥0) : ℝ≥0) : ℝ)
 
 lemma maxRowL2Norm_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     maxRowL2Norm A =
       ((Finset.univ.sup fun i : Fin m ↦
-        (⟨rowL2Norm A i, rowL2Norm_nonneg A i⟩ : ℝ≥0) : ℝ≥0) : ℝ) := rfl
+        (⟨rowL2Norm A i, rowL2Norm_nonneg A i⟩ : ℝ≥0) : ℝ≥0) : ℝ) := by rfl
 
 lemma maxRowL2Norm_nonneg {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : 0 ≤ maxRowL2Norm A :=
   NNReal.coe_nonneg _
@@ -464,50 +464,51 @@ end Norms
 section Sparsity
 
 /-- Number of nonzero entries in column $j$ of $A \in M_{m \times n}(\mathbb{R})$. -/
-noncomputable def colNnz {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) : ℕ :=
+@[expose] noncomputable def colNnz {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) : ℕ :=
   (Finset.univ.filter fun i : Fin m ↦ A i j ≠ 0).card
 
 lemma colNnz_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) :
-    colNnz A j = (Finset.univ.filter fun i : Fin m ↦ A i j ≠ 0).card := rfl
+    colNnz A j = (Finset.univ.filter fun i : Fin m ↦ A i j ≠ 0).card := by rfl
 
 @[simp, grind =] lemma colNnz_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (j : Fin n) :
-    colNnz A j = (Finset.univ.filter fun i : Fin m ↦ A i j ≠ 0).card := rfl
+    colNnz A j = (Finset.univ.filter fun i : Fin m ↦ A i j ≠ 0).card := by rfl
 
 /-- Number of nonzero entries in row $i$ of $A \in M_{m \times n}(\mathbb{R})$. -/
-noncomputable def rowNnz {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) : ℕ :=
+@[expose] noncomputable def rowNnz {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) : ℕ :=
   (Finset.univ.filter fun j : Fin n ↦ A i j ≠ 0).card
 
 lemma rowNnz_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
-    rowNnz A i = (Finset.univ.filter fun j : Fin n ↦ A i j ≠ 0).card := rfl
+    rowNnz A i = (Finset.univ.filter fun j : Fin n ↦ A i j ≠ 0).card := by rfl
 
 @[simp, grind =] lemma rowNnz_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
-    rowNnz A i = (Finset.univ.filter fun j : Fin n ↦ A i j ≠ 0).card := rfl
+    rowNnz A i = (Finset.univ.filter fun j : Fin n ↦ A i j ≠ 0).card := by rfl
 
 /-- Total number of nonzero entries $\mathrm{nnz}(A) = \sum_j \mathrm{colNnz}(A, j)$ of $A$. -/
-noncomputable def matrixNnz {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℕ :=
+@[expose] noncomputable def matrixNnz {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℕ :=
   ∑ j : Fin n, colNnz A j
 
 lemma matrixNnz_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    matrixNnz A = ∑ j : Fin n, colNnz A j := rfl
+    matrixNnz A = ∑ j : Fin n, colNnz A j := by rfl
 
 /-- Set of heavy columns $\{j \in \mathrm{Fin}\,n \mid T \le \mathrm{colNnz}(A, j)\}$ at
 threshold $T$. -/
+@[expose]
 noncomputable def heavyCols {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (T : ℝ) : Finset (Fin n) :=
   Finset.univ.filter fun j : Fin n ↦ T ≤ (colNnz A j : ℝ)
 
 lemma heavyCols_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (T : ℝ) :
-    heavyCols A T = Finset.univ.filter fun j : Fin n ↦ T ≤ (colNnz A j : ℝ) := rfl
+    heavyCols A T = Finset.univ.filter fun j : Fin n ↦ T ≤ (colNnz A j : ℝ) := by rfl
 
 @[simp, grind =] lemma mem_heavyCols_iff {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (T : ℝ) (j : Fin n) : j ∈ heavyCols A T ↔ T ≤ (colNnz A j : ℝ) := by
   rw [heavyCols_def, Finset.mem_filter]; exact and_iff_right (Finset.mem_univ j)
 
 /-- Set of rows of $A$ containing at least one nonzero entry. -/
-noncomputable def nonzeroRows {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : Finset (Fin m) :=
+@[expose] noncomputable def nonzeroRows {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : Finset (Fin m) :=
   Finset.univ.filter fun i : Fin m ↦ rowNnz A i ≠ 0
 
 lemma nonzeroRows_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    nonzeroRows A = Finset.univ.filter fun i : Fin m ↦ rowNnz A i ≠ 0 := rfl
+    nonzeroRows A = Finset.univ.filter fun i : Fin m ↦ rowNnz A i ≠ 0 := by rfl
 
 @[simp, grind =] lemma mem_nonzeroRows_iff {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
     i ∈ nonzeroRows A ↔ rowNnz A i ≠ 0 := by
@@ -823,5 +824,10 @@ theorem spencerThreshold_submatrix_le {m' m nH n : ℕ} (hnH : nH ≤ n) (hm : m
     _ = 3 * (C * √((n : ℝ) * Real.log ((m : ℝ) / n + 2))) := by ring
 
 end SpencerScaling
+
+attribute [nolint defsWithUnderscore] dotProd matVec vecL2NormSq vecL2Norm vecLinfNorm
+attribute [nolint defsWithUnderscore] maxEntryNorm colL2NormSq colL2Norm maxColL2Norm
+attribute [nolint defsWithUnderscore] rowL2NormSq rowL2Norm maxRowL2Norm colNnz rowNnz matrixNnz
+attribute [nolint defsWithUnderscore] heavyCols nonzeroRows rowRestrict colRestrict
 
 end Papers.arxiv_2206_04549

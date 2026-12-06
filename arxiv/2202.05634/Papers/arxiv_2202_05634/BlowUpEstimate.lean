@@ -52,19 +52,19 @@ solution (`IsC1BoundedSolOn`).
 ## Source correspondence
 
 * `main.tex` (`arXiv:2202.05634v1`, lines 267–374):
-  * , , : `initialRelativeEntropy`,
+  * Eqs. `(2.7)`, `(2.10)`, `(2.11)`: `initialRelativeEntropy`,
     `totalExcessMass`, `weightedMomentum`, `totalEntropy`.
-  * , , , :
+  * Eqs. `(2.12)`–`(2.15)`:
     `totalExcessMass_eq_zero`, `integral_pressure_sub_one_nonneg`,
     `continuousOn_weightedMomentum`, `hasDerivAt_weightedMomentum`,
     `deriv_weightedMomentum_ge`, `weightedMomentum_sq_le`.
-  * , , : `integral_S_sq_time_le`,
+  * Eqs. `(2.18)`–`(2.20)`: `integral_S_sq_time_le`,
     `riccati_integrated_bound`.
 
 ## Formalization Notes
 
 * In `arXiv:2202.05634v1` (`main.tex`, lines 348–352), the
-  intermediate inequality  prints a pointwise-in-time bound
+  intermediate inequality `(2.19)` prints a pointwise-in-time bound
   `\int_{\mathbb{R}} S^2(t, x)\,dx \le H_0 + \frac{\max \rho_0}{2} \|u_{L,M}\|_{L^2}^2` rather
   than the time-integrated entropy dissipation bound
   `\int_0^t \int_{\mathbb{R}} S^2(s, x)\,dx\,ds \le H_0 + \frac{\max \rho_0}{2} \|u_{L,M}\|_{L^2}^2`
@@ -83,7 +83,8 @@ open scoped Interval Topology
 /-! ### Averaged quantities -/
 
 /-- Total excess mass $m(t) = \int_{\mathbb{R}} (\rho(t, x) - 1)\,dx$. -/
-@[expose] def totalExcessMass (ρ : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def totalExcessMass (ρ : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x : ℝ, (ρ t x - 1)
 
 /-- Definitional equality for `totalExcessMass`. -/
@@ -96,7 +97,8 @@ theorem totalExcessMass_apply (ρ : ℝ → ℝ → ℝ) (t : ℝ) :
     totalExcessMass ρ t = ∫ x : ℝ, (ρ t x - 1) := rfl
 
 /-- First spatial momentum $F(t) = \int_{\mathbb{R}} x \rho(t, x) u(t, x)\,dx$. -/
-@[expose] def weightedMomentum (ρ u : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def weightedMomentum (ρ u : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x : ℝ, x * ρ t x * u t x
 
 /-- Definitional equality for `weightedMomentum`. -/
@@ -111,7 +113,8 @@ theorem weightedMomentum_apply (ρ u : ℝ → ℝ → ℝ) (t : ℝ) :
 /-- Initial relative potential and stress entropy
 $H_0 = \int_{\mathbb{R}} \left(\frac{p(\rho_0) - 1 - \gamma(\rho_0 - 1)}{\gamma - 1} +
 \frac{\tau \rho_0 S_0^2}{2}\right)\,dx$. -/
-@[expose] def initialRelativeEntropy (γ τ : ℝ) (ρ₀ S₀ : ℝ → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def initialRelativeEntropy (γ τ : ℝ) (ρ₀ S₀ : ℝ → ℝ) : ℝ :=
   ∫ x : ℝ, ((pressure γ (ρ₀ x) - 1 - γ * (ρ₀ x - 1)) / (γ - 1) + τ * ρ₀ x * S₀ x ^ 2 / 2)
 
 /-- Definitional equality for `initialRelativeEntropy`. -/
@@ -128,7 +131,8 @@ theorem initialRelativeEntropy_apply (γ τ : ℝ) (ρ₀ S₀ : ℝ → ℝ) :
   rfl
 
 /-- Total mathematical entropy relative to unit reference density $\bar{\rho} = 1$. -/
-@[expose] def totalEntropy (γ τ : ℝ) (ρ u S : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def totalEntropy (γ τ : ℝ) (ρ u S : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x : ℝ, entropyDensity γ τ 1 (ρ t x) (u t x) (S t x)
 
 /-- Definitional equality for `totalEntropy`. -/

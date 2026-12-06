@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2210.00456"
     source_category: "arxiv"
     arxiv: "2210.00456"
+    arxiv_version: "v1"
     submitted_date: "2022-10-02"
 
 classification:
@@ -46,14 +47,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Four Section 4 claims (Corollary 4.4(1), Corollary 4.4(3), Proposition 4.9(2), Proposition 4.10(2), and Corollary 4.11(2)) are disproved by public counterexamples and universal disproof theorems under standard Lean axioms and repaired with sharp hypotheses; see README.md."
+  divergences: "Four Section 4 discrepancies (Corollary 4.4(1), Corollary 4.4(3), Proposition 4.9(2), and Proposition 4.10(2) / Corollary 4.11(2)) are disproved by public counterexamples and universal disproof theorems under standard Lean axioms and repaired with sharp hypotheses; Example 3.4 uses the unital completion Z_2[C^1] to match the paper's standing unital-ring convention. See README.md."
 
 review:
   status: "agent-reviewed"

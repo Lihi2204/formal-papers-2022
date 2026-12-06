@@ -14,7 +14,6 @@ public import Papers.arxiv_2204_08736.Defs
 public import PaperLib.Analysis.CalculusOfVariations.YoungMeasure
 public import Mathlib.MeasureTheory.Measure.Prokhorov
 
-import all Papers.arxiv_2204_08736.Defs
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.MeasureTheory.Integral.Prod
@@ -30,30 +29,30 @@ measures, the disintegration bridge between `YoungStrategy.ofWeaklyMeasurable` a
 `YoungStrategy.kernel`, compactness of `YoungStrategy` via Prokhorov's theorem, equivalence
 between narrow convergence and the dense-sequence metric `strategyDist`, and uniform time-integral
 convergence for continuous test functions on `[0, T] × U`, corresponding to Sections 3 and 6 of
-`PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736`).
+`PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.08736».isWeaklyMeasurableStrategy_iff_isYoungMeasure`
-- `Papers.«arxiv-2204.08736».YoungStrategy.ofWeaklyMeasurable`,
-  `Papers.«arxiv-2204.08736».YoungStrategy.ofWeaklyMeasurable_measure_eq_compProd`,
-  `Papers.«arxiv-2204.08736».YoungStrategy.integral_eq_integral_kernel`,
-  `Papers.«arxiv-2204.08736».YoungStrategy.integral_timeProb_eq`,
-  `Papers.«arxiv-2204.08736».YoungStrategy.intervalIntegral_kernel_eq`,
-  `Papers.«arxiv-2204.08736».YoungStrategy.ofWeaklyMeasurable_kernel_ae`,
-  `Papers.«arxiv-2204.08736».YoungStrategy.isWeaklyMeasurableStrategy_kernel`
-- `Papers.«arxiv-2204.08736».isClosed_range_youngStrategy_measure`,
-  `Papers.«arxiv-2204.08736».instCompactSpaceYoungStrategy`
-- `Papers.«arxiv-2204.08736».exists_dense_unit_continuousMap`,
-  `Papers.«arxiv-2204.08736».strategyDist`,
-  `Papers.«arxiv-2204.08736».tendsto_iff_strategyDist_tendsto`,
-  `Papers.«arxiv-2204.08736».strategyDist_eq_zero_iff`,
-  `Papers.«arxiv-2204.08736».tendsto_sup_intervalIntegral_young`
+- `Papers.arxiv_2204_08736.isWeaklyMeasurableStrategy_iff_isYoungMeasure`
+- `Papers.arxiv_2204_08736.YoungStrategy.ofWeaklyMeasurable`,
+  `Papers.arxiv_2204_08736.YoungStrategy.ofWeaklyMeasurable_measure_eq_compProd`,
+  `Papers.arxiv_2204_08736.YoungStrategy.integral_eq_integral_kernel`,
+  `Papers.arxiv_2204_08736.YoungStrategy.integral_timeProb_eq`,
+  `Papers.arxiv_2204_08736.YoungStrategy.intervalIntegral_kernel_eq`,
+  `Papers.arxiv_2204_08736.YoungStrategy.ofWeaklyMeasurable_kernel_ae`,
+  `Papers.arxiv_2204_08736.YoungStrategy.isWeaklyMeasurableStrategy_kernel`
+- `Papers.arxiv_2204_08736.isClosed_range_youngStrategy_measure`,
+  `Papers.arxiv_2204_08736.instCompactSpaceYoungStrategy`
+- `Papers.arxiv_2204_08736.exists_dense_unit_continuousMap`,
+  `Papers.arxiv_2204_08736.strategyDist`,
+  `Papers.arxiv_2204_08736.tendsto_iff_strategyDist_tendsto`,
+  `Papers.arxiv_2204_08736.strategyDist_eq_zero_iff`,
+  `Papers.arxiv_2204_08736.tendsto_sup_intervalIntegral_young`
 
 ## Source correspondence
 
-Corresponds to `PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736`),
-Sections `\ref{sect:randomized_control}` and `\ref{sect:regularization}`.
+Corresponds to `PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736v1`),
+Sections 3 and 6 (`PPMarkovMFG_a_arxiv.tex:278-350,531-658`).
 -/
 
 public section
@@ -167,6 +166,7 @@ private theorem isYoungMeasure_Icc_of_weaklyMeasurable
 
 /-- Constructs a `YoungStrategy` from a weakly measurable strategy `ν : ℝ → Fin d → 𝒫(U)` by
 taking the semidirect product `(timeProb T hT) ⊗ₘ κᵢ` on `[0, T] × U` (`§3`, `§6`). -/
+@[nolint defsWithUnderscore]
 def YoungStrategy.ofWeaklyMeasurable (hT : 0 < T)
     (ν : ℝ → Fin d → ProbabilityMeasure U) (hν : IsWeaklyMeasurableStrategy ν) :
     YoungStrategy T hT U d where
@@ -303,16 +303,7 @@ theorem YoungStrategy.isWeaklyMeasurableStrategy_kernel [Nonempty U] {hT : 0 < T
     ext t
     by_cases ht : t ∈ Set.Icc (0 : ℝ) T
     · simp [Set.piecewise, ht, g, Set.projIcc_of_mem hT.le ht, η.kernel_apply_of_mem ht i]
-    · have hker0 : η.kernel t i = ⟨Measure.dirac (Classical.arbitrary U), inferInstance⟩ := by
-        classical
-        change (if ht' : t ∈ Set.Icc (0 : ℝ) T then
-          ((η.measure i : Measure (Set.Icc (0 : ℝ) T × U)).condKernel).probabilityMeasure
-            ⟨t, ht'⟩
-          else
-            (⟨Measure.dirac (Classical.arbitrary U), inferInstance⟩ : ProbabilityMeasure U)) = _
-        exact dite_eq_right_iff.mpr fun ht' ↦ absurd ht' ht
-      rw [show (η.kernel t i : Measure U) = Measure.dirac (Classical.arbitrary U) from by
-        rw [hker0]; rfl, integral_dirac]
+    · rw [η.kernel_apply_of_not_mem ht i, integral_dirac]
       simp [Set.piecewise, ht, c]
   rw [heq]
   exact Measurable.piecewise measurableSet_Icc
@@ -386,6 +377,7 @@ theorem exists_dense_unit_continuousMap [Nonempty U] (hT : 0 < T) :
       exact hl.trans_le (min_le_left _ _)
 
 /-- Explicit metric `\mathbf{d}` on `YoungStrategy` induced by a test sequence `ψ` (`§6`). -/
+@[nolint defsWithUnderscore]
 def strategyDist (ψ : ℕ → C(Set.Icc (0 : ℝ) T × U, ℝ))
     (η₁ η₂ : YoungStrategy T hT U d) : ℝ :=
   ∑ i : Fin d, ∑' l : ℕ,

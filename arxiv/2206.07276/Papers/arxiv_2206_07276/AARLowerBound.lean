@@ -22,7 +22,9 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -39,34 +41,39 @@ trace-of-inverse-covariance minimization (TicMin) problem (P6).
 - `convexOn_log_one_add_inv`, `convexOn_logb_two_one_add_inv`: convexity of `x ↦ log(1 + x⁻¹)`
   and `x ↦ log₂(1 + x⁻¹)` on `(0, ∞)`.
 - `deterministicSumRate_ge_harmonicLowerBound`, `deterministicSumRate_ge_harmonicLowerBound_logb`:
-  per-slot harmonic-mean lower bound on the multi-stream sum rate (`TWC_final.tex` Eq. 23,
+  per-slot harmonic-mean lower bound on the multi-stream sum rate (`TWC_final.tex` Eq. 24,
   first inequality).
-- `expectedSumRate_ge_jensenLowerBound`: expectation Jensen lower bound on the average achievable
-  rate (`TWC_final.tex` Eq. 23, second inequality).
-- `problemP4_iff_problemP5`, `problemP4_iff_problemP5_mul_streams`: equivalence between maximizing
-  the AAR lower bound in Problem (P4) and minimizing `trace(Λ⁻¹ 𝔼[Φ⁻¹])` in Problem (P5)
-  (`TWC_final.tex` Problems (P4)–(P5)).
+- `expectedSumRate_ge_jensenLowerBound`, `expectedSumRate_ge_jensenLowerBound_log`: expectation
+  Jensen lower bound on the average achievable rate in base-2 (`Real.logb 2`) and natural
+  logarithms (`TWC_final.tex` Eq. 24, second inequality).
+- `problemP4_iff_problemP5`, `problemP4_iff_problemP5_mul_streams`, `problemP4_iff_problemP5_log`,
+  `problemP4_iff_problemP5_mul_streams_log`: equivalence between maximizing the AAR lower bound
+  in Problem (P4) and minimizing `trace(Λ⁻¹ 𝔼[Φ⁻¹])` in Problem (P5) (`TWC_final.tex` Problems
+  (P4)–(P5)).
 - `opNorm_eq_maxEigenvalue`, `re_trace_mul_le_opNorm_mul_re_trace`,
-  `re_trace_mul_le_re_trace_mul_re_trace`: spectral upper bound
+  `re_trace_mul_le_re_trace_mul_re_trace`, `opNorm_lt_trace_counterexample`: spectral upper bound
   `Re(trace(A B)) ≤ ‖B‖₂ Re(trace(A)) = λ_max(B) Re(trace(A)) ≤ Re(trace(A)) Re(trace(B))` for
-  positive semidefinite matrices (`TWC_final.tex` Lemma 1, Eq. 33, and Appendix A).
+  positive semidefinite matrices and rank-one tightness witness (`TWC_final.tex` Lemma 1, Eq. 34,
+  and Appendix A).
 - `ticMinUpperBound_le`: upper bound on `Re(trace(Λ⁻¹ W⁻¹)) / (N_r - M)` reducing Problem (P5)
-  to the TicMin objective of Problem (P6) (`TWC_final.tex` Eq. 34).
+  to the TicMin objective of Problem (P6) (`TWC_final.tex` Eq. 35).
 
 ## Source correspondence
 
 Anchored to `TWC_final.tex` (`arXiv:2206.07276v1`):
-- Section III-C (Eq. 23, Problems (P4)–(P5)): `convexOn_log_one_add_inv`,
+- Section III-C (Eq. 24, Problems (P4)–(P5)): `convexOn_log_one_add_inv`,
   `convexOn_logb_two_one_add_inv`, `deterministicSumRate_ge_harmonicLowerBound`,
   `deterministicSumRate_ge_harmonicLowerBound_logb`, `expectedSumRate_ge_jensenLowerBound`,
-  `problemP4_iff_problemP5`, `problemP4_iff_problemP5_mul_streams`.
-- Section III-C Lemma 1 (Eq. 33) and Appendix A:
+  `expectedSumRate_ge_jensenLowerBound_log`, `problemP4_iff_problemP5`,
+  `problemP4_iff_problemP5_mul_streams`, `problemP4_iff_problemP5_log`,
+  `problemP4_iff_problemP5_mul_streams_log`.
+- Section III-C Lemma 1 (Eq. 34) and Appendix A:
   `opNorm_eq_maxEigenvalue`, `re_trace_mul_le_opNorm_mul_re_trace`,
-  `re_trace_mul_le_re_trace_mul_re_trace`.
-- Section III-C (Eq. 34): `ticMinUpperBound_le`.
+  `re_trace_mul_le_re_trace_mul_re_trace`, `opNorm_lt_trace_counterexample`.
+- Section III-C (Eq. 35): `ticMinUpperBound_le`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -140,7 +147,7 @@ theorem convexOn_logb_two_one_add_inv :
 
 end LogOneAddInvConvexity
 
-/-! ### Section 2: Harmonic-Mean and Expectation Jensen Lower Bounds (Eq. 23, Problems P4–P5) -/
+/-! ### Section 2: Harmonic-Mean and Expectation Jensen Lower Bounds (Eq. 24, Problems P4–P5) -/
 
 section SumRateLowerBounds
 
@@ -158,7 +165,7 @@ private lemma convexOn_log_one_add_mul_inv {c : ℝ} (hc : 0 < c) :
     rw [mul_inv, inv_inv]
   simpa only [hsimp] using hconv
 
-/-- Deterministic per-slot sum-rate harmonic-mean lower bound (`TWC_final.tex` Eq. 23, first
+/-- Deterministic per-slot sum-rate harmonic-mean lower bound (`TWC_final.tex` Eq. 24, first
 inequality):
 `M * log(1 + M / (σ_n² ∑_m P_m⁻¹ f_m)) ≤ ∑_m log(1 + P_m / (σ_n² f_m))`. -/
 theorem deterministicSumRate_ge_harmonicLowerBound {M : ℕ} (hM : 1 ≤ M)
@@ -204,7 +211,7 @@ theorem deterministicSumRate_ge_harmonicLowerBound {M : ℕ} (hM : 1 ≤ M)
           rw [hterm, hcancel]
 
 /-- Base-2 logarithm counterpart of `deterministicSumRate_ge_harmonicLowerBound`
-(`TWC_final.tex` Eq. 23, first inequality). -/
+(`TWC_final.tex` Eq. 24, first inequality). -/
 theorem deterministicSumRate_ge_harmonicLowerBound_logb {M : ℕ} (hM : 1 ≤ M)
     {sigmaSq : ℝ} (hsigma : 0 < sigmaSq) {P f : Fin M → ℝ}
     (hP : ∀ m, 0 < P m) (hf : ∀ m, 0 < f m) :
@@ -293,10 +300,10 @@ private lemma jensen_log_one_add_mul_inv {Ω : Type*} [MeasurableSpace Ω]
   rw [← hlin_eq]
   exact integral_mono_ae hlin_int hgδ_int (hδ_pos.mono fun ω hω ↦ htan (δ ω) hω)
 
-/-- Expectation Jensen lower bound on the average achievable rate (`TWC_final.tex` Eq. 23,
-second inequality):
+/-- Expectation Jensen lower bound on the average achievable rate in natural logarithms
+(`TWC_final.tex` Eq. 24, second inequality, natural-log scaling):
 `M * log(1 + (M / σ_n²) / Re(trace(Λ⁻¹ 𝔼[Φ⁻¹]))) ≤ 𝔼[∑_m log(1 + P_m / (σ_n² f_m))]`. -/
-theorem expectedSumRate_ge_jensenLowerBound {Ω : Type*} [MeasurableSpace Ω]
+theorem expectedSumRate_ge_jensenLowerBound_log {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ]
     {M : ℕ} (hM : 1 ≤ M) {sigmaSq : ℝ} (hsigma : 0 < sigmaSq)
     {P : Fin M → ℝ} (hP : ∀ m, 0 < P m)
@@ -377,11 +384,59 @@ theorem expectedSumRate_ge_jensenLowerBound {Ω : Type*} [MeasurableSpace Ω]
     _ ≤ ∫ ω, ∑ m : Fin M, Real.log (1 + P m / (sigmaSq * f ω m)) ∂μ :=
         hmono
 
-/-- Monotone equivalence between the AAR lower bound objective in Problem (P4) and the
-trace-of-inverse-covariance minimization objective in Problem (P5) (`TWC_final.tex` Problems
+/-- Expectation Jensen lower bound on the average achievable rate (`TWC_final.tex` Eq. 24,
+second inequality):
+`M * log₂(1 + (M / σ_n²) / Re(trace(Λ⁻¹ 𝔼[Φ⁻¹]))) ≤ 𝔼[∑_m log₂(1 + P_m / (σ_n² f_m))]`. -/
+theorem expectedSumRate_ge_jensenLowerBound {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {M : ℕ} (hM : 1 ≤ M) {sigmaSq : ℝ} (hsigma : 0 < sigmaSq)
+    {P : Fin M → ℝ} (hP : ∀ m, 0 < P m)
+    {f : Ω → Fin M → ℝ} (hf_int : ∀ m, Integrable (fun ω ↦ f ω m) μ)
+    (hf_pos : ∀ᵐ ω ∂μ, ∀ m, 0 < f ω m)
+    (hsum_int : Integrable (fun ω ↦ ∑ m : Fin M, Real.logb 2 (1 + P m / (sigmaSq * f ω m))) μ)
+    {E_inv : Matrix (Fin M) (Fin M) ℂ}
+    (hE_diag : ∀ m, E_inv m m = ((∫ ω, f ω m ∂μ : ℝ) : ℂ)) :
+    (M : ℝ) * Real.logb 2 (1 + ((M : ℝ) / sigmaSq) /
+        (Matrix.diagonal (fun m : Fin M ↦ ((P m)⁻¹ : ℂ)) * E_inv).trace.re) ≤
+      ∫ ω, ∑ m : Fin M, Real.logb 2 (1 + P m / (sigmaSq * f ω m)) ∂μ := by
+  have hlog2_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have hlog2_inv_nn : 0 ≤ (Real.log 2)⁻¹ := inv_nonneg.mpr hlog2_pos.le
+  have hfun_eq : (fun ω ↦ ∑ m : Fin M, Real.log (1 + P m / (sigmaSq * f ω m))) =
+      fun ω ↦ Real.log 2 * ∑ m : Fin M, Real.logb 2 (1 + P m / (sigmaSq * f ω m)) := by
+    funext ω
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun m _ ↦ ?_
+    simp only [Real.logb]
+    rw [mul_div_cancel₀ _ hlog2_pos.ne']
+  have hsum_int_log :
+      Integrable (fun ω ↦ ∑ m : Fin M, Real.log (1 + P m / (sigmaSq * f ω m))) μ := by
+    rw [hfun_eq]
+    exact hsum_int.const_mul (Real.log 2)
+  have hbase :=
+    expectedSumRate_ge_jensenLowerBound_log hM hsigma hP hf_int hf_pos hsum_int_log hE_diag
+  have hsum_logb : (fun ω ↦ ∑ m : Fin M, Real.logb 2 (1 + P m / (sigmaSq * f ω m))) =
+      fun ω ↦ (Real.log 2)⁻¹ * ∑ m : Fin M, Real.log (1 + P m / (sigmaSq * f ω m)) := by
+    funext ω
+    simp only [Real.logb, div_eq_inv_mul, Finset.mul_sum]
+  calc
+    (M : ℝ) * Real.logb 2 (1 + ((M : ℝ) / sigmaSq) /
+        (Matrix.diagonal (fun m : Fin M ↦ ((P m)⁻¹ : ℂ)) * E_inv).trace.re)
+      = (Real.log 2)⁻¹ * ((M : ℝ) * Real.log (1 + ((M : ℝ) / sigmaSq) /
+          (Matrix.diagonal (fun m : Fin M ↦ ((P m)⁻¹ : ℂ)) * E_inv).trace.re)) := by
+        simp only [Real.logb, div_eq_inv_mul]
+        ring
+    _ ≤ (Real.log 2)⁻¹ * ∫ ω, ∑ m : Fin M, Real.log (1 + P m / (sigmaSq * f ω m)) ∂μ :=
+        mul_le_mul_of_nonneg_left hbase hlog2_inv_nn
+    _ = ∫ ω, (Real.log 2)⁻¹ * ∑ m : Fin M, Real.log (1 + P m / (sigmaSq * f ω m)) ∂μ :=
+        (integral_const_mul (Real.log 2)⁻¹ _).symm
+    _ = ∫ ω, ∑ m : Fin M, Real.logb 2 (1 + P m / (sigmaSq * f ω m)) ∂μ := by
+        rw [← hsum_logb]
+
+/-- Natural-log monotone equivalence between the AAR lower bound objective in Problem (P4) and
+the trace-of-inverse-covariance minimization objective in Problem (P5) (`TWC_final.tex` Problems
 (P4)–(P5)): for `0 < Mtilde`, `0 < z₁`, `0 < z₂`,
 `Mtilde * log(1 + Mtilde / z₂) ≤ Mtilde * log(1 + Mtilde / z₁) ↔ z₁ ≤ z₂`. -/
-theorem problemP4_iff_problemP5 {Mtilde z₁ z₂ : ℝ}
+theorem problemP4_iff_problemP5_log {Mtilde z₁ z₂ : ℝ}
     (hMtilde : 0 < Mtilde) (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) :
     Mtilde * Real.log (1 + Mtilde / z₂) ≤ Mtilde * Real.log (1 + Mtilde / z₁) ↔ z₁ ≤ z₂ := by
   have h1 : 0 < 1 + Mtilde / z₂ := by positivity
@@ -389,10 +444,27 @@ theorem problemP4_iff_problemP5 {Mtilde z₁ z₂ : ℝ}
   rw [mul_le_mul_iff_right₀ hMtilde, Real.log_le_log_iff h1 h2, add_le_add_iff_left,
     div_le_div_iff₀ hz₂ hz₁, mul_le_mul_iff_right₀ hMtilde]
 
-/-- Stream-scaled monotone equivalence between Problem (P4) and Problem (P5) (`TWC_final.tex`
-Eq. (23), Problems (P4)–(P5)): for `1 ≤ M`, `0 < Mtilde`, `0 < z₁`, `0 < z₂`,
+/-- Monotone equivalence between the base-2 AAR lower bound objective in Problem (P4) and the
+trace-of-inverse-covariance minimization objective in Problem (P5) (`TWC_final.tex` Problems
+(P4)–(P5)): for `0 < Mtilde`, `0 < z₁`, `0 < z₂`,
+`Mtilde * log₂(1 + Mtilde / z₂) ≤ Mtilde * log₂(1 + Mtilde / z₁) ↔ z₁ ≤ z₂`. -/
+theorem problemP4_iff_problemP5 {Mtilde z₁ z₂ : ℝ}
+    (hMtilde : 0 < Mtilde) (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) :
+    Mtilde * Real.logb 2 (1 + Mtilde / z₂) ≤ Mtilde * Real.logb 2 (1 + Mtilde / z₁) ↔
+      z₁ ≤ z₂ := by
+  have hlog2_inv : 0 < (Real.log 2)⁻¹ := inv_pos.mpr (Real.log_pos one_lt_two)
+  have hrew : ∀ z : ℝ,
+      Mtilde * Real.logb 2 (1 + Mtilde / z) =
+        (Real.log 2)⁻¹ * (Mtilde * Real.log (1 + Mtilde / z)) := fun z ↦ by
+    simp only [Real.logb, div_eq_inv_mul]
+    ring
+  rw [hrew z₂, hrew z₁, mul_le_mul_iff_right₀ hlog2_inv]
+  exact problemP4_iff_problemP5_log hMtilde hz₁ hz₂
+
+/-- Natural-log stream-scaled monotone equivalence between Problem (P4) and Problem (P5)
+(`TWC_final.tex` Eq. (24), Problems (P4)–(P5)): for `1 ≤ M`, `0 < Mtilde`, `0 < z₁`, `0 < z₂`,
 `(M : ℝ) * log(1 + Mtilde / z₂) ≤ (M : ℝ) * log(1 + Mtilde / z₁) ↔ z₁ ≤ z₂`. -/
-theorem problemP4_iff_problemP5_mul_streams {M : ℕ} (hM : 1 ≤ M) {Mtilde z₁ z₂ : ℝ}
+theorem problemP4_iff_problemP5_mul_streams_log {M : ℕ} (hM : 1 ≤ M) {Mtilde z₁ z₂ : ℝ}
     (hMtilde : 0 < Mtilde) (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) :
     (M : ℝ) * Real.log (1 + Mtilde / z₂) ≤ (M : ℝ) * Real.log (1 + Mtilde / z₁) ↔ z₁ ≤ z₂ := by
   have hM_pos : (0 : ℝ) < (M : ℝ) := Nat.cast_pos.mpr (by omega)
@@ -401,21 +473,37 @@ theorem problemP4_iff_problemP5_mul_streams {M : ℕ} (hM : 1 ≤ M) {Mtilde z�
   rw [mul_le_mul_iff_right₀ hM_pos, Real.log_le_log_iff h1 h2, add_le_add_iff_left,
     div_le_div_iff₀ hz₂ hz₁, mul_le_mul_iff_right₀ hMtilde]
 
+/-- Stream-scaled monotone equivalence between Problem (P4) and Problem (P5) in base-2 logarithms
+(`TWC_final.tex` Eq. (24), Problems (P4)–(P5)): for `1 ≤ M`, `0 < Mtilde`, `0 < z₁`, `0 < z₂`,
+`(M : ℝ) * log₂(1 + Mtilde / z₂) ≤ (M : ℝ) * log₂(1 + Mtilde / z₁) ↔ z₁ ≤ z₂`. -/
+theorem problemP4_iff_problemP5_mul_streams {M : ℕ} (hM : 1 ≤ M) {Mtilde z₁ z₂ : ℝ}
+    (hMtilde : 0 < Mtilde) (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) :
+    (M : ℝ) * Real.logb 2 (1 + Mtilde / z₂) ≤ (M : ℝ) * Real.logb 2 (1 + Mtilde / z₁) ↔
+      z₁ ≤ z₂ := by
+  have hlog2_inv : 0 < (Real.log 2)⁻¹ := inv_pos.mpr (Real.log_pos one_lt_two)
+  have hrew : ∀ z : ℝ,
+      (M : ℝ) * Real.logb 2 (1 + Mtilde / z) =
+        (Real.log 2)⁻¹ * ((M : ℝ) * Real.log (1 + Mtilde / z)) := fun z ↦ by
+    simp only [Real.logb, div_eq_inv_mul]
+    ring
+  rw [hrew z₂, hrew z₁, mul_le_mul_iff_right₀ hlog2_inv]
+  exact problemP4_iff_problemP5_mul_streams_log hM hMtilde hz₁ hz₂
+
 end SumRateLowerBounds
 
-/-! ### Section 3: Trace-Eigenvalue-Operator-Norm Inequality (Lemma 1, Eq. 33, Appendix A) -/
+/-! ### Section 3: Trace-Eigenvalue-Operator-Norm Inequality (Lemma 1, Eq. 34, Appendix A) -/
 
 section TraceSpectralBound
 
 /-- On a nonempty finite index type, the Euclidean operator norm `‖B‖₂` of a positive
 semidefinite matrix `B` equals its largest real eigenvalue `λ_max(B)` (`TWC_final.tex` Lemma 1,
-Eq. 33). -/
+Eq. 34). -/
 theorem opNorm_eq_maxEigenvalue {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
     {B : Matrix n n ℂ} (hB : B.PosSemidef) :
     ‖B‖ = hB.isHermitian.eigenvalues₀ ⟨0, Fintype.card_pos⟩ :=
   hB.l2_opNorm_eq_eigenvalues₀_zero
 
-/-- First inequality of Lemma 1 (`TWC_final.tex` Lemma 1, Eq. 33, Appendix A):
+/-- First inequality of Lemma 1 (`TWC_final.tex` Lemma 1, Eq. 34, Appendix A):
 for positive semidefinite complex matrices `A, B`,
 `Re(trace(A * B)) ≤ ‖B‖₂ * Re(trace(A))`. -/
 theorem re_trace_mul_le_opNorm_mul_re_trace {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
@@ -474,7 +562,7 @@ theorem re_trace_mul_le_opNorm_mul_re_trace {n : Type*} [Fintype n] [DecidableEq
         simp only [Matrix.trace, Matrix.diag_apply, Complex.re_sum]
     _ = ‖B‖ * A.trace.re := by rw [htrace_A]
 
-/-- Second inequality of Lemma 1 (`TWC_final.tex` Lemma 1, Eq. 33): for positive semidefinite
+/-- Second inequality of Lemma 1 (`TWC_final.tex` Lemma 1, Eq. 34): for positive semidefinite
 complex matrices `A, B`, `‖B‖₂ * Re(trace(A)) ≤ Re(trace(A)) * Re(trace(B))`. -/
 theorem re_trace_mul_le_re_trace_mul_re_trace {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
     {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
@@ -494,14 +582,53 @@ theorem re_trace_mul_le_re_trace_mul_re_trace {n : Type*} [Fintype n] [Decidable
   rw [mul_comm ‖B‖]
   exact mul_le_mul_of_nonneg_left hnorm_le hAtr
 
+/-- Counterexample showing that the strict prose inequality `‖B‖₂ < Re(trace(B))` in
+`TWC_final.tex` Lemma 1 (`TWC_final.tex:646`) fails for rank-one positive semidefinite matrices,
+confirming the non-strict `≤` in `TWC_final.tex` Eq. (34). -/
+theorem opNorm_lt_trace_counterexample :
+    let B : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![(1 : ℂ), 0]
+    B.PosSemidef ∧ B ≠ 0 ∧ ‖B‖ = B.trace.re ∧ ¬ (‖B‖ < B.trace.re) := by
+  intro B
+  have hB : B.PosSemidef := by
+    refine Matrix.PosSemidef.diagonal fun i ↦ ?_
+    fin_cases i
+    · norm_num
+    · exact le_rfl
+  have hBne : B ≠ 0 := by
+    intro h
+    have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ M 0 0) h
+    simp [B] at h00
+  have hBtr : B.trace.re = 1 := by
+    simp [B, Matrix.trace, Fin.sum_univ_two]
+  have hBB : (B * B).trace.re = 1 := by
+    have hsq : B * B = B := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [B]
+    rw [hsq, hBtr]
+  have hge : 1 ≤ ‖B‖ := by
+    have hle := re_trace_mul_le_opNorm_mul_re_trace hB hB
+    rw [hBB, hBtr, mul_one] at hle
+    exact hle
+  have hle : ‖B‖ ≤ 1 := by
+    have h1 : (1 : Matrix (Fin 2) (Fin 2) ℂ).PosSemidef := Matrix.PosDef.one.posSemidef
+    have h1tr : (1 : Matrix (Fin 2) (Fin 2) ℂ).trace.re = 2 := by
+      simp [Matrix.trace]
+    have hmul := re_trace_mul_le_re_trace_mul_re_trace h1 hB
+    rw [h1tr, hBtr, mul_one] at hmul
+    linarith
+  have heq : ‖B‖ = B.trace.re := by
+    rw [hBtr]
+    exact le_antisymm hle hge
+  exact ⟨hB, hBne, heq, by rw [heq]; exact lt_irrefl _⟩
+
 end TraceSpectralBound
 
-/-! ### Section 4: Reduction to Trace-of-Inverse-Covariance Minimization (Eq. 34) -/
+/-! ### Section 4: Reduction to Trace-of-Inverse-Covariance Minimization (Eq. 35) -/
 
 section TicMinReduction
 
 /-- Upper bound reducing the inverse-Wishart objective of Problem (P5) to the TicMin objective
-of Problem (P6) (`TWC_final.tex` Eq. 34):
+of Problem (P6) (`TWC_final.tex` Eq. 35):
 `Re(trace(Λ⁻¹ W⁻¹)) / (N_r - M) ≤ (N_r * ‖Λ⁻¹‖₂ / (N_r - M)) * Re(trace((N_r⁻¹ • W⁻¹)))`. -/
 theorem ticMinUpperBound_le {M N_r : ℕ} (hMN : M < N_r) (hM : 0 < M)
     {P : Fin M → ℝ} (hP : ∀ m, 0 < P m)

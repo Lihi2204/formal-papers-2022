@@ -25,41 +25,39 @@ unboxing `⊢_CL □_L φ → ⊢_CL φ` in `(Nec)`-free extensions, theory noti
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03109».hilbertL_of_hilbertCL_boxL`,
-  `Papers.«arxiv-2206.03109».hilbertL_iff_hilbertCL_boxL`: unconditional exactness of `□_L`
+- `Papers.arxiv_2206_03109.hilbertL_of_hilbertCL_boxL`,
+  `Papers.arxiv_2206_03109.hilbertL_iff_hilbertCL_boxL`: unconditional exactness of `□_L`
   between `HilbertL C` and `HilbertCL C`.
-- `Papers.«arxiv-2206.03109».hilbertCL_of_hilbertCL_boxL_no_nec`,
-  `Papers.«arxiv-2206.03109».hilbertCL_imp_weakening_and_not_boxL_rmC`,
-  `Papers.«arxiv-2206.03109».hilbertCL_imp_weakening_and_not_boxL`: unboxing of `□_L`
+- `Papers.arxiv_2206_03109.hilbertCL_of_hilbertCL_boxL_no_nec`,
+  `Papers.arxiv_2206_03109.hilbertCL_imp_weakening_and_not_boxL_rmC`,
+  `Papers.arxiv_2206_03109.hilbertCL_imp_weakening_and_not_boxL`: unboxing of `□_L`
   without `(Nec)` and failure of its converse across all modular condition sets.
-- `Papers.«arxiv-2206.03109».theoremsCL`, `Papers.«arxiv-2206.03109».IsTheoryCL`,
-  `Papers.«arxiv-2206.03109».IsPrimeTheoryCL`, `Papers.«arxiv-2206.03109».IsMaxConsistentCL`:
+- `Papers.arxiv_2206_03109.theoremsCL`, `Papers.arxiv_2206_03109.IsTheoryCL`,
+  `Papers.arxiv_2206_03109.IsPrimeTheoryCL`, `Papers.arxiv_2206_03109.IsMaxConsistentCL`:
   theorem sets and `CL`-theory classes.
-- `Papers.«arxiv-2206.03109».IsTheoryCL.isTheoryL`,
-  `Papers.«arxiv-2206.03109».IsPrimeTheoryCL.isPrimeTheoryL`: every (prime) `CL`-theory is a
+- `Papers.arxiv_2206_03109.IsTheoryCL.isTheoryL`,
+  `Papers.arxiv_2206_03109.IsPrimeTheoryCL.isPrimeTheoryL`: every (prime) `CL`-theory is a
   (prime) `L`-theory.
-- `Papers.«arxiv-2206.03109».IndependentCL`,
-  `Papers.«arxiv-2206.03109».independentCL_iff_finset`: `CL`-independence of formula-set pairs
+- `Papers.arxiv_2206_03109.IndependentCL`,
+  `Papers.arxiv_2206_03109.independentCL_iff_finset`: `CL`-independence of formula-set pairs
   and its finite-subset characterization.
-- `Papers.«arxiv-2206.03109».extension_CL`,
-  `Papers.«arxiv-2206.03109».extension_CL_inter_eq_empty`: classical prime extension theorem.
-- `Papers.«arxiv-2206.03109».theoremsCL_subset_of_nonempty_isTheoryCL`,
-  `Papers.«arxiv-2206.03109».neg_not_mem_iff_mem_of_primeTheoryCL`,
-  `Papers.«arxiv-2206.03109».isPrimeTheoryCL_iff_isMaxConsistentCL`: theorem inclusion, negation
+- `Papers.arxiv_2206_03109.extension_CL`,
+  `Papers.arxiv_2206_03109.extension_CL_inter_eq_empty`: classical prime extension theorem.
+- `Papers.arxiv_2206_03109.theoremsCL_subset_of_nonempty_isTheoryCL`,
+  `Papers.arxiv_2206_03109.neg_not_mem_iff_mem_of_primeTheoryCL`,
+  `Papers.arxiv_2206_03109.isPrimeTheoryCL_iff_isMaxConsistentCL`: theorem inclusion, negation
   completeness, and equivalence between non-empty proper prime `CL`-theories and maximal
   `CL`-consistent theories.
 
 ## Source correspondence
 
-Corresponds to Section 5 (`\label{sec: axiomatisation}`) of `arXiv:2206.03109v1`:
-- Lemma 5.3 (`\label{lem:L-CL}`, `main.tex:423–430`): `hilbertL_of_hilbertCL_boxL`,
-  `hilbertL_iff_hilbertCL_boxL`.
+Corresponds to Section 5 (`main.tex:395–572`) of `arXiv:2206.03109v1`:
+- Lemma 5.3 (`main.tex:423–430`): `hilbertL_of_hilbertCL_boxL`, `hilbertL_iff_hilbertCL_boxL`.
 - Proposition 5.4(2) & non-converse (`main.tex:438`, `445`):
   `hilbertCL_of_hilbertCL_boxL_no_nec`, `hilbertCL_imp_weakening_and_not_boxL_rmC`.
 - `CL`-theories & `CL`-independence (`main.tex:458–460`): `theoremsCL`, `IsTheoryCL`,
   `IsPrimeTheoryCL`, `IndependentCL`, `independentCL_iff_finset`.
-- Lemma 5.6(2) (`\label{lem:extension}`, `main.tex:466–473`): `extension_CL`,
-  `extension_CL_inter_eq_empty`.
+- Lemma 5.6(2) (`main.tex:466–473`): `extension_CL`, `extension_CL_inter_eq_empty`.
 - Maximal `CL`-consistency & theorem inclusion (`main.tex:475`): `IsMaxConsistentCL`,
   `theoremsCL_subset_of_nonempty_isTheoryCL`, `neg_not_mem_iff_mem_of_primeTheoryCL`,
   `isPrimeTheoryCL_iff_isMaxConsistentCL`.

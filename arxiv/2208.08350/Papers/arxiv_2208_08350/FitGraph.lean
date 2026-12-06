@@ -40,8 +40,8 @@ edit degree bounded by `136 * n ^ 0.6`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.08350`):
-  - Section 3, Lemma  and Figure  (lines 305–403): `exists_isNFit`.
+- `main.tex` (`arXiv:2208.08350v1`):
+  - Section 3, Lemma 3.2 and Figure 3.1 (lines 305–403): `exists_isNFit`.
 
 ## Formalization Notes
 

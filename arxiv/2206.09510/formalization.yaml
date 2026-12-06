@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2206.09510"
     source_category: "arxiv"
     arxiv: "2206.09510"
+    arxiv_version: "v1"
     submitted_date: "2022-06-19"
     venue: "PUMP Journal of Undergraduate Research, 3 (2020) 205-225"
 
@@ -44,9 +45,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

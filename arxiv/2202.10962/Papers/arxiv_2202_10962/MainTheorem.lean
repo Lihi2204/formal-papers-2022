@@ -13,17 +13,17 @@ module
 public import Papers.arxiv_2202_10962.CuttingPlane
 
 import Mathlib.Order.Interval.Set.Infinite
+import Mathlib.Tactic.Linter.Lint
 import Mathlib.Topology.MetricSpace.Basic
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Parameter Discretizations, Main Theorem, Corollary, and SCIP Default Cut Selector
 
-Formalization of finite `λ`-discretizations and unexplored parameter sets, Equation (28),
-Theorem 3.1 (`\label{thm:main}`), pairwise-disjoint good-cut intervals (`Equations (29)–(30)`),
-Corollary 3.1.1 (`\begin{corollary}[thm:main]`), and the summarized SCIP default cut selector
-Algorithm 1 (`\label{alg:cutsel}`) of Mark Turner, Thorsten Koch, Felipe Serrano, and Michael
-Winkler, *Adaptive Cut Selection in Mixed-Integer Linear Programming*
+Formalization of finite `λ`-discretizations and unexplored parameter sets, Equation (39),
+Theorem 3.1, pairwise-disjoint good-cut intervals (Equation (40)), Corollary 1, and the summarized
+SCIP default cut selector Algorithm 1 (Section 4) of Mark Turner, Thorsten Koch, Felipe Serrano, and
+Michael Winkler, *Adaptive Cut Selection in Mixed-Integer Linear Programming*
 (`main.tex`, `arXiv:2202.10962v3`).
 
 ## Main declarations
@@ -34,7 +34,7 @@ Winkler, *Adaptive Cut Selection in Mixed-Integer Linear Programming*
   `exists_epsHat_lambdaInterval_subset_Ioo`, `adaptive_cut_selection_main_theorem`,
   `adaptive_cut_selection_disjoint_intervals`, `not_solvesToIntOptimality_reverseShiftedMaxA`,
   `corollary_no_lambda_solves_family`.
-- **SCIP default cut selector (`\label{sec:scip_cut}`, Algorithm 1)**: `scipArgmaxCut`,
+- **SCIP default cut selector (Section 4, Algorithm 1)**: `scipArgmaxCut`,
   `cutParallelism`, `scipCutScoreWithIncumbent`, `scipFilterParallel`, `scipPrefilterForced`,
   `scipGreedyLoop`, `scipDefaultCutSelector`, `scipDefaultCutSelector_snd_eq_length`,
   `scipDefaultCutSelector_not_too_parallel_forced`,
@@ -43,15 +43,15 @@ Winkler, *Adaptive Cut Selection in Mixed-Integer Linear Programming*
 ## Source correspondence
 
 - `main.tex` (`arXiv:2202.10962v3`):
-  - Finite discretization `\Lambda` and `\tilde{\Lambda}` (`lines 178–186`):
+  - Finite discretization `Λ` and `Λ̃` (`lines 169–175`):
     `IsLambdaDiscretization`, `lambdaDiscretizationGaps`.
-  - Equation (28) (`\label{eq:dprime_exists}`, `lines 483–486`): `exists_d_lambdaUb_maxA_eq`.
-  - Equations (29)–(30) (`\label{eq:dprime_interval}`, `lines 488–494`) & `\label{thm:main}`
-    (`lines 161–164, 464–498`): `exists_epsHat_lambdaInterval_subset_Ioo`,
+  - Equation (39) (`lines 971–973`): `exists_d_lambdaUb_maxA_eq`.
+  - Equation (40) (`lines 975–981`) & Theorem 3.1 (`lines 163–166, 951–985`):
+    `exists_epsHat_lambdaInterval_subset_Ioo`,
     `adaptive_cut_selection_main_theorem`, `adaptive_cut_selection_disjoint_intervals`.
-  - Corollary 3.1.1 (`lines 500–512`): `not_solvesToIntOptimality_reverseShiftedMaxA`,
+  - Corollary 1 (`lines 987–999`): `not_solvesToIntOptimality_reverseShiftedMaxA`,
     `corollary_no_lambda_solves_family`.
-  - `\label{sec:scip_cut}` & `\label{alg:cutsel}` (`lines 514–558`): `cutParallelism`,
+  - Section 4 & Algorithm 1 (`lines 179–220`): `cutParallelism`,
     `scipCutScoreWithIncumbent`, `scipDefaultCutSelector`,
     `scipDefaultCutSelector_snd_eq_length`, `scipDefaultCutSelector_not_too_parallel_forced`,
     `scipDefaultCutSelector_single_round_eq_selectRoundCut`.
@@ -68,6 +68,7 @@ open Optimization
 section Discretization
 
 /-- A finite grid discretization `Λ ⊆ [0, 1]` of the cut-scoring weight `λ`. -/
+@[nolint defsWithUnderscore]
 def IsLambdaDiscretization (Λ : Finset ℝ) : Prop :=
   (Λ : Set ℝ) ⊆ Set.Icc (0 : ℝ) 1
 
@@ -78,6 +79,7 @@ lemma isLambdaDiscretization_def (Λ : Finset ℝ) :
     IsLambdaDiscretization Λ ↔ (Λ : Set ℝ) ⊆ Set.Icc (0 : ℝ) 1 := by rfl
 
 /-- The unexplored parameter set `Λ̃ = [0, 1] \ Λ` complement to a finite discretization `Λ`. -/
+@[nolint defsWithUnderscore]
 def lambdaDiscretizationGaps (Λ : Finset ℝ) : Set ℝ :=
   Set.Icc (0 : ℝ) 1 \ (Λ : Set ℝ)
 
@@ -397,20 +399,23 @@ theorem not_solvesToIntOptimality_reverseShiftedMaxA {d epsTilde : ℝ}
     exact ⟨by linarith [maxA_pos hd, he.1], by linarith [(maxA_bounds hd).2, he.2]⟩
   rw [solvesToIntOptimality_def]
   by_cases hcross : crossoverLambda a d ≤ lam
-  · have hsel : ∀ n, selectRoundCut a d lam eps n = intSupCut (eps n) := fun n ↦ by
-      obtain ⟨h1, h2⟩ := goodCut_lt_intSupCut_of_crossoverLambda_le hd ha_gt ha6.2 hcross
-        (eps n) (eps n)
-      rw [selectRoundCut_def]; dsimp only
-      split_ifs <;> grind
+  · have hsel : ∀ n afterIntSup, selectRoundCut a d lam eps n afterIntSup = intSupCut (eps n) :=
+      fun n afterIntSup ↦ by
+        obtain ⟨h1, h2⟩ := goodCut_lt_intSupCut_of_crossoverLambda_le hd ha_gt ha6.2 hcross
+          (eps n) 0
+        rw [selectRoundCut_def]; dsimp only
+        rw [simpleCutScore_roundObjParalCandidate_eq]
+        split_ifs <;> grind
     rintro ⟨N, hN⟩
     exact (cuttingPlane_intSupCut_trajectory hd ha6 heps hsel N).2.1 hN
   · have hcross' := lt_of_not_ge hcross
-    have hsel : ∀ n, selectRoundCut a d lam eps n = objParalCut (eps n) := fun n ↦ by
+    have hsel : ∀ n, selectRoundCut a d lam eps n false = objParalCut (eps n) := fun n ↦ by
       obtain ⟨h1, _⟩ := goodCut_lt_objParalCut_of_le_crossoverLambda hd ha_gt ha6.2 hcross'.le
         (eps n) (eps n)
       have h2 := (simpleCutScore_intSupCut_lt_objParalCut_iff hd ha6.1 ha6.2 lam
         (eps n) (eps n)).mpr hcross'
       rw [selectRoundCut_def]; dsimp only
+      rw [roundObjParalCandidate_false]
       split_ifs <;> grind
     rintro ⟨N, hN⟩
     exact (cuttingPlane_objParalCut_trajectory hd ha6 heps hsel N).2.1 hN
@@ -463,6 +468,7 @@ section SCIPCutSelector
 
 /-- First highest-scoring cut in a nonempty candidate list `(head :: tail)` under score `f`
 (retaining the earlier cut on ties). -/
+@[nolint defsWithUnderscore]
 noncomputable def scipArgmaxCut {n : Type*} (f : LinearCut n → ℝ) :
     LinearCut n → List (LinearCut n) → LinearCut n
   | best, [] => best
@@ -512,6 +518,7 @@ variable {n : Type*} [Fintype n]
 
 /-- Cosine parallelism `objectiveParallelism c₁ c₂.coeff` between the normal vectors of two linear
 cuts. -/
+@[nolint defsWithUnderscore]
 noncomputable def cutParallelism (c₁ c₂ : LinearCut n) : ℝ :=
   objectiveParallelism c₁ c₂.coeff
 
@@ -527,6 +534,7 @@ theorem cutParallelism_comm (c₁ c₂ : LinearCut n) :
 /-- Four-weight SCIP cut scoring rule with optional primal incumbent: uses `scipCutScore` when an
 incumbent `some xInc` is present, and replaces `directedCutoffDistance` by `efficacy` when
 `incumbent = none`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scipCutScoreWithIncumbent (J : Set n) (w : Fin 4 → ℝ) (cut : LinearCut n)
     (c xLP : n → ℝ) : Option (n → ℝ) → ℝ
   | some xInc => scipCutScore J w cut c xLP xInc
@@ -554,6 +562,7 @@ theorem scipCutScoreWithIncumbent_eq_simpleCutScore (J : Set n) (lam : ℝ) (cut
 
 /-- Remove candidate cuts from `cuts` whose parallelism with `refCut` strictly exceeds
 `maxParallelism`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scipFilterParallel (maxParallelism : ℝ) (refCut : LinearCut n)
     (cuts : List (LinearCut n)) : List (LinearCut n) := by
   classical
@@ -571,6 +580,7 @@ lemma length_scipFilterParallel_le (maxParallelism : ℝ) (refCut : LinearCut n)
   classical exact List.length_filter_le _ _
 
 /-- Sequential pre-filtering of `cuts` against all `forcedCuts`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scipPrefilterForced (maxParallelism : ℝ) (forcedCuts cuts : List (LinearCut n)) :
     List (LinearCut n) :=
   forcedCuts.foldl (fun acc fc ↦ scipFilterParallel maxParallelism fc acc) cuts
@@ -590,6 +600,7 @@ lemma mem_scipPrefilterForced_iff (maxParallelism : ℝ) (forcedCuts cuts : List
 
 /-- Greedy selection loop iteratively picking `scipArgmaxCut`, removing the chosen occurrence, and
 filtering parallel cuts up to `budget` selections. -/
+@[nolint defsWithUnderscore]
 noncomputable def scipGreedyLoop (f : LinearCut n → ℝ) (maxParallelism : ℝ) :
     ℕ → List (LinearCut n) → List (LinearCut n)
   | 0, _ => []
@@ -602,6 +613,7 @@ noncomputable def scipGreedyLoop (f : LinearCut n → ℝ) (maxParallelism : ℝ
 
 /-- Summarized SCIP default cut selector returning `forcedCuts ++ selectedCuts` together with the
 total count of selected cuts. -/
+@[nolint defsWithUnderscore]
 noncomputable def scipDefaultCutSelector (J : Set n) (w : Fin 4 → ℝ) (c xLP : n → ℝ)
     (inc : Option (n → ℝ)) (maxParallelism : ℝ)
     (cuts forcedCuts : List (LinearCut n)) (maxCuts : ℕ) : List (LinearCut n) × ℕ :=
@@ -677,14 +689,14 @@ theorem scipDefaultCutSelector_not_too_parallel_forced (J : Set n) (w : Fin 4 �
       (hsub cut hcut)⟩
 
 /-- With `forcedCuts = []`, `maxCuts = 1`, `w = ![0, 0, lam, 1 - lam]`, and
-`cuts = [goodCut, intSupCut (eps n), objParalCut (eps n)]`, `scipDefaultCutSelector` returns
-`([selectRoundCut a d lam eps n], 1)`. -/
+`cuts = [goodCut, intSupCut (eps n), roundObjParalCandidate eps n afterIntSup]`,
+`scipDefaultCutSelector` returns `([selectRoundCut a d lam eps n afterIntSup], 1)`. -/
 theorem scipDefaultCutSelector_single_round_eq_selectRoundCut (a d lam : ℝ)
     (xLP : Fin 3 → ℝ) (inc : Option (Fin 3 → ℝ)) (maxParallelism : ℝ)
-    (eps : ℕ → ℝ) (n : ℕ) :
+    (eps : ℕ → ℝ) (n : ℕ) (afterIntSup : Bool) :
     scipDefaultCutSelector mipIntVars ![0, 0, lam, 1 - lam] (mipObj a d) xLP inc maxParallelism
-      [goodCut, intSupCut (eps n), objParalCut (eps n)] [] 1 =
-      ([selectRoundCut a d lam eps n], 1) := by
+      [goodCut, intSupCut (eps n), roundObjParalCandidate eps n afterIntSup] [] 1 =
+      ([selectRoundCut a d lam eps n afterIntSup], 1) := by
   rw [scipDefaultCutSelector_def]; dsimp only [scipPrefilterForced, List.foldl_nil]
   have hscore : (fun cut ↦ scipCutScoreWithIncumbent mipIntVars ![0, 0, lam, 1 - lam]
       cut (mipObj a d) xLP inc) = fun cut ↦ simpleCutScore mipIntVars lam cut (mipObj a d) :=

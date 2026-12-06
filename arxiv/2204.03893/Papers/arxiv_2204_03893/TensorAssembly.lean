@@ -1000,4 +1000,10 @@ theorem alternativeTangentAssemblage_unitSqP1_eq_coordJacobian
   simp [contractMode2_apply, globalMassTensor_apply, globalStiffnessTensor_apply,
     globalConductivityTensor_apply, globalNeumannTangentMatrix_apply]
 
+attribute [nolint defsWithUnderscore]
+  assembleGlobalTensor exactLocalMassTensor massTensorQuadBasisMatrix quadLocalMassTensor
+  alternativeMassTensorCols alternativeMassTensorAssemblage exactLocalConductivityTensor
+  condTensorQuadBasisMatrix quadLocalConductivityTensor alternativeCondTensorCols
+  alternativeCondTensorAssemblage nonlinearCoeffSampleMatrix contractedMassTensorCols
+
 end Papers.arxiv_2204_03893

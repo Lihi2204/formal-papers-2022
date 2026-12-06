@@ -32,8 +32,6 @@ hypothesis (Section 5).
 
 ## Modules
 
-- [`Papers/arxiv_2203_15507.lean`](Papers/arxiv_2203_15507/) — public entrypoint re-exporting all
-  four modules.
 - [`Papers/arxiv_2203_15507/Defs.lean`](Papers/arxiv_2203_15507/Defs.lean) — tessellations (`IsTessellation`), open,
   closed, and lexicographic Voronoi regions (`openVoronoiRegion`, `closedVoronoiRegion`,
   `lexVoronoiRegion`), bisector hyperplane nullity (`volume_bisector_eq_zero`), mass centroids
@@ -43,9 +41,11 @@ hypothesis (Section 5).
   `indexMatrix`), and product generators (`productGeneratorPi`, `productGenerator`).
 - [`Papers/arxiv_2203_15507/Variational.lean`](Papers/arxiv_2203_15507/Variational.lean) — density-weighted
   Huygens–Steiner identity (`setIntegral_density_norm_sub_sq_eq_massCentroid`), Voronoi partition
-  optimality (`energyF_lexVoronoiRegion_le`, `energyK_le_energyF`), necessary conditions for
-  minimizers of $\mathcal{F}$ and equivalence with $\mathcal{K}$ (`minimizer_energyF_properties`),
-  quantitative descent and stationarity of Lloyd's algorithm (`energyF_lloydStep_add_sq_le`,
+  optimality (`energyF_lexVoronoiRegion_le`, `energyK_le_energyF`), Du–Faber–Gunzburger Proposition 3.1
+  characterizing minimizers of $\mathcal{F}$ as CVTs and establishing equivalence with minimizers
+  of $\mathcal{K}$ (`minimizer_energyF_properties`, `minimizer_energyK_implies_minimizer_energyF`,
+  `minimizer_energyF_iff_minimizer_energyK`), quantitative descent
+  and stationarity of Lloyd's algorithm (`energyF_lloydStep_add_sq_le`,
   `antitone_energyF_iterate_lloydStep`, `lloydStep_eq_self_iff_energyF_eq`), 1D Voronoi interval
   parameterization and SNLE equivalence (`closedVoronoiRegion_Icc_eq_snle`, `isCVT_Icc_iff_snle`),
   and exact 1D uniform CVTs (`isCVT_uniform_Icc`, `energyK_uniform_Icc`).
@@ -61,8 +61,9 @@ hypothesis (Section 5).
   `product_isCVT_diagGaussian`, `expNegSqNorm_eq_prod`, `product_isCVT_expNegSqNorm`), concrete
   1D/2D/3D witnesses (`isCVT_uniform_zero_fifteen_three`, `product_isCVT_rect_20_10_six`,
   `product_isCVT_cube_10_eight`), non-uniqueness of 6-generator CVTs on rectangles in $\mathbb{R}^2$
-  (`exists_four_distinct_six_generator_cvts_rect`), and necessity of density independence
-  (`not_isCVT_nonindependent_uniform_marginals`).
+  (`exists_four_distinct_six_generator_cvts_rect`), necessity of density independence
+  (`not_isCVT_nonindependent_uniform_marginals`), and necessity of domain convexity for constrained
+  minimizers (`nonconvex_minimizer_not_isCVT`).
 
 ## Source Correspondence
 
@@ -71,7 +72,7 @@ hypothesis (Section 5).
 | Section 2, Item 1 (`main.tex:116`): Tessellation | `IsTessellation`, `isTessellation_lexVoronoiRegion` |
 | Section 2, Item 2 (`main.tex:117`): Voronoi region | `openVoronoiRegion`, `closedVoronoiRegion`, `lexVoronoiRegion` |
 | Section 2, Eq. (1) (`main.tex:123-128`): Mass centroid & CVT | `massCentroid`, `IsMassCentroid`, `IsCVT`, `IsClosedCVT`, `IsLexCVT` |
-| Section 2.1, Eqs. (2)–(3) (`main.tex:144-156`): $\mathcal{F}$, $\mathcal{K}$, optimality | `energyF`, `energyK`, `energyF_eq_energyF_massCentroid_add`, `energyK_le_energyF`, `minimizer_energyF_properties` |
+| Section 2.1, Eqs. (2)–(3) (`main.tex:144-156`): $\mathcal{F}$, $\mathcal{K}$, Prop. 3.1 | `energyF`, `energyK`, `energyF_eq_energyF_massCentroid_add`, `energyK_le_energyF`, `minimizer_energyF_properties`, `minimizer_energyK_implies_minimizer_energyF`, `minimizer_energyF_iff_minimizer_energyK` |
 | Section 2.1, Fig. 2 (`main.tex:164-171`): Non-uniqueness in $\mathbb{R}^2$ | `exists_four_distinct_six_generator_cvts_rect` |
 | Section 2.2 (`main.tex:184-196`): Lloyd's algorithm | `lloydStep`, `energyF_lloydStep_add_sq_le`, `antitone_energyF_iterate_lloydStep`, `lloydStep_eq_self_iff_energyF_eq` |
 | Section 2.2, Eq. (4) (`main.tex:200-207`): 1D SNLE | `snleLeft`, `snleRight`, `closedVoronoiRegion_Icc_eq_snle`, `isCVT_Icc_iff_snle` |
@@ -95,3 +96,20 @@ hypothesis (Section 5).
   $x \mapsto \rho(x) x$ and nonzero cell mass $\int_V \rho(x)\,dx \neq 0$ so that division in
   `massCentroid` is never vacuous; in particular, `IsCVT.injective` follows automatically because
   coinciding generators produce empty open Voronoi cells of mass zero.
+
+## Formalization Notes
+
+- **Convexity and a.e. positivity in Section 2.1 (Du–Faber–Gunzburger Proposition 3.1)**:
+  Section 2.1 (`main.tex:142-156`) states $\mathcal{F}$ over generator points $\{z_i\} \in \Omega$
+  and summarizes Du–Faber–Gunzburger Proposition 3.1 without explicitly repeating its background
+  hypotheses on $\Omega$ and $\rho$. For the Voronoi cells of a minimizer of $\mathcal{F}$ to be
+  determined almost everywhere and for the generators to coincide with cell mass centroids inside
+  $\Omega$, we explicitly assume $\Omega \subset E$ is measurable, convex (`Convex ℝ Ω`), and of
+  positive measure in a nontrivial finite-dimensional space (`n ≥ 1`), with $\rho > 0$ a.e. on
+  $\Omega$. On non-convex domains, constrained minimizers over $z_i \in \Omega$ need not have
+  their cell centroids in $\Omega$ (`nonconvex_minimizer_not_isCVT` exhibits a 1D counterexample on
+  $[-2, -1] \cup [1, 2]$). Moreover, because `energyK` is defined via strict open Voronoi cells
+  (`openVoronoiRegion`, which become empty at coinciding generators), minimization of `energyK` is
+  quantified over injective generator tuples $z' : \iota \to \Omega$ (`Function.Injective z'`),
+  matching the distinct-generator convention of Du–Faber–Gunzburger.
+

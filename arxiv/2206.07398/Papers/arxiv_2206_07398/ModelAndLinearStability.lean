@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 /-!
 # Multi-Species Nonlocal Advection-Diffusion Model and Linear Stability Analysis
 
-Formalization of Section 1 (`Eq. \eqref{eq:system}`), Section 1.1,
+Formalization of Section 1 (`ems_giuntaetal.tex` line 180), Section 1.1,
 and Section 2 of Giunta, Hillen, Lewis, and Potts
 (`arXiv:2206.07398v1`), re-exporting `TorusCalculus`.
 
@@ -47,17 +47,18 @@ and Section 2 of Giunta, Hillen, Lewis, and Potts
 ## Source correspondence
 
 - `ems_giuntaetal.tex` (`arXiv:2206.07398v1`):
-  - Section 1 (`Eq. \eqref{eq:system}`), Section 1.1.
-  - Section 2 (, `Eqs. \eqref{eq:int_cond}`,
-    `\eqref{equilibrium}`, `\eqref{eq:w}`, `\eqref{eq:L}`, `\eqref{eq:characteristic_poly}`,
-    `\eqref{eq:eigenvalues}`, `\eqref{eq:turingcondition}`).
+  - Section 1 (PDE system on line 180), Section 1.1 (lines 200–231).
+  - Section 2 (lines 233–310: mass conservation on line 242, homogeneous steady state on
+    line 246, Fourier perturbation ansatz on line 250, dispersion matrix on line 262, two-species
+    characteristic polynomial and eigenvalues on lines 296–304, and Turing instability condition on
+    line 307).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,7 +71,8 @@ open scoped ENNReal NNReal BigOperators Real Matrix
 
 section PDESystem
 
-/-- Right-hand side of the nonlocal advection-diffusion PDE system (`\eqref{eq:system}`):
+/-- Right-hand side of the nonlocal advection-diffusion PDE system (Section 1,
+`ems_giuntaetal.tex` line 180):
 $D_i \Delta u_i + \nabla \cdot \left(u_i \sum_{j=1}^N \gamma_{ij} \nabla (K \ast u_j)\right)$. -/
 def advectionDiffusionRHS {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
     (D : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ) (K : PeriodicTorus L → ℝ)
@@ -87,7 +89,7 @@ theorem advectionDiffusionRHS_def {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (
         torusDiv (fun y ↦ u i y • ∑ j : Fin N, γ i j • torusGrad (torusConv K (u j)) y) x := by
   rfl
 
-/-- Log-interaction chemical potential (`\eqref{eq:system2}`):
+/-- Log-interaction chemical potential (Section 3, `ems_giuntaetal.tex` line 322):
 $\mu_i[u](x) = D_i \ln u_i(x) + \sum_{j=1}^N \gamma_{ij} (K \ast u_j)(x)$. -/
 def speciesPotential {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
     (D : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ) (K : PeriodicTorus L → ℝ)
@@ -101,8 +103,8 @@ theorem speciesPotential_def {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L
     speciesPotential D γ K u i x =
       D i * Real.log (u i x) + ∑ j : Fin N, γ i j * torusConv K (u j) x := by rfl
 
-/-- Equivalence between the two forms of the PDE right-hand side (`\eqref{eq:system}` and
-`\eqref{eq:system2}`) on strictly positive $C^2$ densities. -/
+/-- Equivalence between the two forms of the PDE right-hand side (Section 1, line 180, and
+Section 3, line 322 of `ems_giuntaetal.tex`) on strictly positive $C^2$ densities. -/
 theorem advectionDiffusionRHS_eq_div_log_flux {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
     (D : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ) {K : PeriodicTorus L → ℝ}
     (hK : Integrable K volume) {u : Fin N → PeriodicTorus L → ℝ}
@@ -187,13 +189,14 @@ theorem advectionDiffusionRHS_eq_div_log_flux {n N : ℕ} {L : Fin n → ℝ} [�
   have hsmul : torusPartialDeriv h f₁ x =
       D i * torusPartialDeriv h (torusPartialDeriv h (u i)) x :=
     torusPartialDeriv_smul (D i)
+  simp only [PiLp.add_apply, PiLp.smul_apply, torusGrad_apply, smul_eq_mul]
   change D i * torusPartialDeriv h (torusPartialDeriv h (u i)) x + torusPartialDeriv h f₂ x =
       torusPartialDeriv h (fun y ↦ f₁ y + f₂ y) x
   rw [hadd, hsmul]
 
 /-- A time-independent profile `u : Fin N → PeriodicTorus L → ℝ` is a classical steady state
-of `\eqref{eq:system}` if each `u i` is $C^2$ and `advectionDiffusionRHS D γ K u i x = 0`
-everywhere. -/
+of the PDE system (Section 1, `ems_giuntaetal.tex` line 180) if each `u i` is $C^2$ and
+`advectionDiffusionRHS D γ K u i x = 0` everywhere. -/
 def IsSteadyState {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
     (D : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ) (K : PeriodicTorus L → ℝ)
     (u : Fin N → PeriodicTorus L → ℝ) : Prop :=
@@ -213,7 +216,8 @@ theorem isSteadyState_iff {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)
     IsSteadyState D γ K u ↔
       (∀ i, IsTorusC2 (u i)) ∧ ∀ i x, advectionDiffusionRHS D γ K u i x = 0 := Iff.rfl
 
-/-- Classical trajectory solving `\eqref{eq:system}` on `[0, ∞)` starting from `u₀`. -/
+/-- Classical trajectory solving the PDE system (Section 1, `ems_giuntaetal.tex` line 180)
+on `[0, ∞)` starting from `u₀`. -/
 def IsClassicalTrajectory {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
     (D : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ) (K : PeriodicTorus L → ℝ)
     (u₀ : Fin N → PeriodicTorus L → ℝ)
@@ -228,12 +232,38 @@ def IsClassicalTrajectory {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)
   (∀ t ≥ 0, ∀ i x,
     derivWithin (fun s ↦ u s i x) (Set.Ici 0) t = advectionDiffusionRHS D γ K (u t) i x)
 
-/-- Positive classical trajectory solving `\eqref{eq:system}` on `[0, ∞)` starting from `u₀`. -/
+/-- Definitional formula for `IsClassicalTrajectory`. -/
+theorem isClassicalTrajectory_def {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
+    (D : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ) (K : PeriodicTorus L → ℝ)
+    (u₀ : Fin N → PeriodicTorus L → ℝ)
+    (u : ℝ → Fin N → PeriodicTorus L → ℝ) :
+    IsClassicalTrajectory D γ K u₀ u =
+      (u 0 = u₀ ∧
+      (∀ t ≥ 0, ∀ i, IsTorusC2 (u t i)) ∧
+      (∀ t ≥ 0, ∀ i x, DifferentiableWithinAt ℝ (fun s ↦ u s i x) (Set.Ici 0) t) ∧
+      (∀ i, ContinuousOn (fun p : ℝ × PeriodicTorus L ↦
+          derivWithin (fun s ↦ u s i p.2) (Set.Ici 0) p.1) (Set.Ici 0 ×ˢ Set.univ)) ∧
+      (∀ i h, ContinuousOn (fun p : ℝ × PeriodicTorus L ↦
+          torusPartialDeriv h (u p.1 i) p.2) (Set.Ici 0 ×ˢ Set.univ)) ∧
+      (∀ t ≥ 0, ∀ i x,
+        derivWithin (fun s ↦ u s i x) (Set.Ici 0) t = advectionDiffusionRHS D γ K (u t) i x)) := by
+  rfl
+
+/-- Positive classical trajectory solving the PDE system (Section 1, `ems_giuntaetal.tex`
+line 180) on `[0, ∞)` starting from `u₀`. -/
 def IsPositiveClassicalTrajectory {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
     (D : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ) (K : PeriodicTorus L → ℝ)
     (u₀ : Fin N → PeriodicTorus L → ℝ)
     (u : ℝ → Fin N → PeriodicTorus L → ℝ) : Prop :=
   IsClassicalTrajectory D γ K u₀ u ∧ ∀ t ≥ 0, ∀ i x, 0 < u t i x
+
+/-- Definitional formula for `IsPositiveClassicalTrajectory`. -/
+theorem isPositiveClassicalTrajectory_def {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
+    (D : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ) (K : PeriodicTorus L → ℝ)
+    (u₀ : Fin N → PeriodicTorus L → ℝ)
+    (u : ℝ → Fin N → PeriodicTorus L → ℝ) :
+    IsPositiveClassicalTrajectory D γ K u₀ u =
+      (IsClassicalTrajectory D γ K u₀ u ∧ ∀ t ≥ 0, ∀ i x, 0 < u t i x) := by rfl
 
 theorem isClassicalTrajectory_const_of_isSteadyState {n N : ℕ} {L : Fin n → ℝ}
     [∀ j, Fact (0 < L j)] {D : Fin N → ℝ} {γ : Matrix (Fin N) (Fin N) ℝ}
@@ -259,7 +289,7 @@ theorem isPositiveClassicalTrajectory_const_of_isSteadyState {n N : ℕ} {L : Fi
   ⟨isClassicalTrajectory_const_of_isSteadyState hu₀, fun _ _ ↦ hpos⟩
 
 /-- Total mass (population size) of species `i`: $p_i = \int_{\mathbb{T}} u_i(x)\,dx$
-(`\eqref{eq:int_cond}`). -/
+(Section 2, `ems_giuntaetal.tex` line 242). -/
 def speciesMass {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
     (u : Fin N → PeriodicTorus L → ℝ) (i : Fin N) : ℝ :=
   ∫ x : PeriodicTorus L, u i x
@@ -416,8 +446,8 @@ theorem hasDerivWithinAt_speciesMass_zero {n N : ℕ} {L : Fin n → ℝ} [∀ j
           field_simp [hst_pos.ne', hV.ne']
       _ < ε := half_lt_self hε
 
-/-- **Mass conservation** (`\eqref{eq:int_cond}`): along any classical trajectory `u`,
-`speciesMass (u t) i = speciesMass u₀ i` for all `t ≥ 0`. -/
+/-- **Mass conservation** (Section 2, `ems_giuntaetal.tex` line 242): along any classical
+trajectory `u`, `speciesMass (u t) i = speciesMass u₀ i` for all `t ≥ 0`. -/
 theorem speciesMass_eq_initial {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
     {D : Fin N → ℝ} {γ : Matrix (Fin N) (Fin N) ℝ} {K : PeriodicTorus L → ℝ}
     (hK : Integrable K volume) {u₀ : Fin N → PeriodicTorus L → ℝ}
@@ -433,7 +463,8 @@ theorem speciesMass_eq_initial {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 <
   have heq := constant_of_has_deriv_right_zero hcont hderiv t ⟨ht, le_rfl⟩
   simpa [hu.1] using heq
 
-/-- Homogeneous steady state $\bar{u}_i(x) = p_i / |\mathbb{T}|$ (`\eqref{equilibrium}`). -/
+/-- Homogeneous steady state $\bar{u}_i(x) = p_i / |\mathbb{T}|$
+(Section 2, `ems_giuntaetal.tex` line 246). -/
 def homogeneousState {n N : ℕ} (L : Fin n → ℝ) (p : Fin N → ℝ) :
     Fin N → PeriodicTorus L → ℝ :=
   fun i _ ↦ p i / torusVolume L
@@ -605,7 +636,7 @@ theorem torusConv_fourier_re {n : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j
     simp_rw [← mul_assoc, mul_comm (K _) (F x).im, mul_assoc, integral_const_mul, hK_im, mul_zero]
   rw [h1', h2', add_zero, mul_comm]
 
-/-- Dispersion matrix $\mathcal{L}(\bm{\kappa})$ (`\eqref{eq:L}`):
+/-- Dispersion matrix $\mathcal{L}(\bm{\kappa})$ (Section 2, `ems_giuntaetal.tex` line 262):
 $\mathcal{L}_{ij} = -D_i \delta_{ij} - \gamma_{ij} \bar{u}_i \hat{K}(\bm{\kappa})$. -/
 def dispersionMatrix {N : ℕ} (D uBar : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ)
     (kHat : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
@@ -624,9 +655,10 @@ theorem dispersionMatrix_apply {N : ℕ} (D uBar : Fin N → ℝ) (γ : Matrix (
     dispersionMatrix D uBar γ kHat i j =
       if i = j then -D i - γ i i * uBar i * kHat else -(γ i j * uBar i * kHat) := by rfl
 
-/-- Linearized operator action on a Fourier spatial mode (`\eqref{eq:w}`, line 259):
-applying the linearized advection-diffusion operator to $v_j e^{i \bm{\kappa}\cdot x}$ yields
-$|\bm{\kappa}|^2 (\mathcal{L}(\bm{\kappa}) v)_i$ times the spatial mode. -/
+/-- Linearized operator action on a Fourier spatial mode (Section 2, `ems_giuntaetal.tex`
+lines 250–259): applying the linearized advection-diffusion operator to
+$v_j e^{i \bm{\kappa}\cdot x}$ yields $|\bm{\kappa}|^2 (\mathcal{L}(\bm{\kappa}) v)_i$ times
+the spatial mode. -/
 theorem linearized_fourier_mode_apply {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
     (D uBar : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ) {K : PeriodicTorus L → ℝ}
     (hK : Integrable K volume) (hKeven : ∀ x, K (-x) = K x)
@@ -830,7 +862,7 @@ theorem eigenvalue_im_eq_zero_of_pos_of_isSymm {N : ℕ} (D uBar : Fin N → ℝ
   exact hermitian_eigenvalue_im_eq_zero hBSymm hw hB_eig
 
 /-- Two-species characteristic polynomial $P(\lambda)$ of $\mathcal{L}(\bm{\kappa})$
-(`\eqref{eq:characteristic_poly}`). -/
+(Section 2, `ems_giuntaetal.tex` lines 296–299). -/
 noncomputable def dispersionCharPoly2 (D uBar : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ)
     (kHat : ℝ) : Polynomial ℝ :=
   Polynomial.X ^ 2 +
@@ -838,22 +870,53 @@ noncomputable def dispersionCharPoly2 (D uBar : Fin 2 → ℝ) (γ : Matrix (Fin
     Polynomial.C ((γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0) * uBar 0 * uBar 1 * kHat ^ 2 +
       (D 0 * γ 1 1 * uBar 1 + D 1 * γ 0 0 * uBar 0) * kHat + D 0 * D 1)
 
-/-- Discriminant under the square root in the two-species eigenvalues `\eqref{eq:eigenvalues}`. -/
+/-- Definitional formula for `dispersionCharPoly2`. -/
+theorem dispersionCharPoly2_def (D uBar : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ)
+    (kHat : ℝ) :
+    dispersionCharPoly2 D uBar γ kHat =
+      Polynomial.X ^ 2 +
+        Polynomial.C ((γ 0 0 * uBar 0 + γ 1 1 * uBar 1) * kHat + (D 0 + D 1)) * Polynomial.X +
+        Polynomial.C ((γ 0 0 * γ 1 1 - γ 0 1 * γ 1 0) * uBar 0 * uBar 1 * kHat ^ 2 +
+          (D 0 * γ 1 1 * uBar 1 + D 1 * γ 0 0 * uBar 0) * kHat + D 0 * D 1) := by rfl
+
+/-- Discriminant under the square root in the two-species eigenvalues
+(Section 2, `ems_giuntaetal.tex` lines 301–304). -/
 def dispersionDiscriminant2 (D uBar : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ) (kHat : ℝ) : ℝ :=
   ((γ 0 0 * uBar 0 - γ 1 1 * uBar 1) ^ 2 + 4 * γ 0 1 * γ 1 0 * uBar 0 * uBar 1) * kHat ^ 2 +
     2 * (D 0 - D 1) * (γ 0 0 * uBar 0 - γ 1 1 * uBar 1) * kHat + (D 0 - D 1) ^ 2
 
+/-- Definitional formula for `dispersionDiscriminant2`. -/
+theorem dispersionDiscriminant2_def (D uBar : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ)
+    (kHat : ℝ) :
+    dispersionDiscriminant2 D uBar γ kHat =
+      ((γ 0 0 * uBar 0 - γ 1 1 * uBar 1) ^ 2 + 4 * γ 0 1 * γ 1 0 * uBar 0 * uBar 1) * kHat ^ 2 +
+        2 * (D 0 - D 1) * (γ 0 0 * uBar 0 - γ 1 1 * uBar 1) * kHat + (D 0 - D 1) ^ 2 := by rfl
+
 /-- Plus branch $\lambda^+(\bm{\kappa})$ of the $N=2$ dispersion eigenvalues
-(`\eqref{eq:eigenvalues}`). -/
+(Section 2, `ems_giuntaetal.tex` lines 301–304). -/
 def dispersionEigenvaluePlus (D uBar : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ) (kHat : ℝ) : ℝ :=
   ((-(γ 0 0 * uBar 0 + γ 1 1 * uBar 1) * kHat - (D 0 + D 1)) +
     Real.sqrt (dispersionDiscriminant2 D uBar γ kHat)) / 2
 
+/-- Definitional formula for `dispersionEigenvaluePlus`. -/
+theorem dispersionEigenvaluePlus_def (D uBar : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ)
+    (kHat : ℝ) :
+    dispersionEigenvaluePlus D uBar γ kHat =
+      ((-(γ 0 0 * uBar 0 + γ 1 1 * uBar 1) * kHat - (D 0 + D 1)) +
+        Real.sqrt (dispersionDiscriminant2 D uBar γ kHat)) / 2 := by rfl
+
 /-- Minus branch $\lambda^-(\bm{\kappa})$ of the $N=2$ dispersion eigenvalues
-(`\eqref{eq:eigenvalues}`). -/
+(Section 2, `ems_giuntaetal.tex` lines 301–304). -/
 def dispersionEigenvalueMinus (D uBar : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ) (kHat : ℝ) : ℝ :=
   ((-(γ 0 0 * uBar 0 + γ 1 1 * uBar 1) * kHat - (D 0 + D 1)) -
     Real.sqrt (dispersionDiscriminant2 D uBar γ kHat)) / 2
+
+/-- Definitional formula for `dispersionEigenvalueMinus`. -/
+theorem dispersionEigenvalueMinus_def (D uBar : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ)
+    (kHat : ℝ) :
+    dispersionEigenvalueMinus D uBar γ kHat =
+      ((-(γ 0 0 * uBar 0 + γ 1 1 * uBar 1) * kHat - (D 0 + D 1)) -
+        Real.sqrt (dispersionDiscriminant2 D uBar γ kHat)) / 2 := by rfl
 
 /-- Nonnegativity of `dispersionDiscriminant2` when `γ 0 1 = γ 1 0` and `0 ≤ uBar 0`,
 `0 ≤ uBar 1`. -/
@@ -883,8 +946,8 @@ theorem charpoly_dispersionMatrix_eq (D uBar : Fin 2 → ℝ) (γ : Matrix (Fin 
     ring
   rw [htr, hdet, map_neg, neg_mul, sub_neg_eq_add, add_assoc]
 
-/-- Exact root characterization for the $N=2$ dispersion matrix (`\eqref{eq:characteristic_poly}`,
-`\eqref{eq:eigenvalues}`). -/
+/-- Exact root characterization for the $N=2$ dispersion matrix
+(Section 2, `ems_giuntaetal.tex` lines 296–304). -/
 theorem aeval_charpoly_dispersionMatrix_iff (D uBar : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ)
     (kHat : ℝ) (hγ : γ 0 1 = γ 1 0) (hu0 : 0 ≤ uBar 0) (hu1 : 0 ≤ uBar 1) (μ : ℝ) :
     Polynomial.aeval μ (Matrix.charpoly (dispersionMatrix D uBar γ kHat)) = 0 ↔
@@ -908,8 +971,8 @@ theorem aeval_charpoly_dispersionMatrix_iff (D uBar : Fin 2 → ℝ) (γ : Matri
     linear_combination (1 / 4 : ℝ) * hdisc_eq
   rw [hfac, mul_eq_zero, sub_eq_zero, sub_eq_zero]
 
-/-- **Turing instability condition** (`\eqref{eq:turingcondition}`) in the symmetric two-species
-case with `uBar 0 = 1`, `uBar 1 = 1`, `D 0 = D 1`, `γ 0 1 = γ 1 0`, `γ 0 0 = γ 1 1`:
+/-- **Turing instability condition** (Section 2, `ems_giuntaetal.tex` line 307) in the symmetric
+two-species case with `uBar 0 = 1`, `uBar 1 = 1`, `D 0 = D 1`, `γ 0 1 = γ 1 0`, `γ 0 0 = γ 1 1`:
 $\lambda^+(\bm{\kappa}) > 0 \iff D_1 < -\gamma_{11}\hat{K} + |\gamma_{12}\hat{K}|$. -/
 theorem dispersionEigenvaluePlus_pos_iff {D uBar : Fin 2 → ℝ} {γ : Matrix (Fin 2) (Fin 2) ℝ}
     {kHat : ℝ} (hu0 : uBar 0 = 1) (hu1 : uBar 1 = 1) (hD : D 0 = D 1)

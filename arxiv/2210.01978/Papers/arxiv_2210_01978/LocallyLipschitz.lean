@@ -42,12 +42,10 @@ CLF-CBF-DCP control laws in `arXiv:2210.01978v3`.
 
 ## Source correspondence
 
-* `tex/DCP_intro.tex` (`arXiv:2210.01978v3`, proof of
-  `\label{prop: DCP_uniqueness}`): closure of local Lipschitz continuity under reciprocals,
-  positive part `max · 0`, sums, products, and compositions.
-* `tex/DCP_control.tex` (`arXiv:2210.01978v3`,
-  `\label{assumption: lipschitz}` and `\label{trem: sol_DCP-BQ}`): propagation of local Lipschitz
-  regularity from system data to Lie derivatives and closed-form control laws.
+* `tex/DCP_intro.tex` (`arXiv:2210.01978v3`, proof of Proposition 3): closure of local Lipschitz
+  continuity under reciprocals, positive part `max · 0`, sums, products, and compositions.
+* `tex/DCP_control.tex` (`arXiv:2210.01978v3`, Assumption 2 and Theorem 1): propagation of local
+  Lipschitz regularity from system data to Lie derivatives and closed-form control laws.
 
 ## Formalization notes
 

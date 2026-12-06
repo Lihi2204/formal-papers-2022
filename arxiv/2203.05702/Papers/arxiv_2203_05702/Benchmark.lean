@@ -30,13 +30,15 @@ the necessity of large Big-$M$ thresholds due to unbounded optimal vertiport del
 
 - `benchmarkNet`, `benchmarkDest`, `benchmarkS`, `benchmarkC`, `benchmarkF`, `benchmarkG`,
   `benchmarkK`, `benchmarkA`, `benchmarkProblem`, `benchmarkVertiportDest`,
-  `benchmarkKnapsackWeight`: explicit 4-node, 3-vertiport, 3-ground-link, 1-air-link hybrid
-  benchmark instance.
-- `hybrid_mpec_milp_knapsack_benchmark`: certifies all standing hypotheses jointly, computes the
-  budget `γ = 0` ground baseline (`300`), proves global MPEC optimality and MILP optimality at
-  budget `γ = 2` with total loading `110`, ground loading `100`, and positive air flow `10`, proves
-  demand-based Knapsack optimality at `benchmarkBKnap` (`knapsackObj = 2000`) with strictly worse
-  total and ground loading (`300 > 110`, `300 > 100`), and proves strict ground-loading reduction.
+  `benchmarkVertiportDest_match`, `benchmarkKnapsackWeight`: explicit 4-node, 3-vertiport,
+  3-ground-link, 1-air-link hybrid benchmark instance with 3 destinations matching all
+  candidate vertiport nodes.
+- `hybrid_mpec_milp_knapsack_benchmark`: certifies all standing hypotheses jointly (including
+  `IsVertiportDestMatch`), computes the budget `γ = 0` ground baseline (`300`), proves global
+  MPEC optimality and MILP optimality at budget `γ = 2` with total loading `110`, ground loading
+  `100`, and positive air flow `10`, proves demand-based Knapsack optimality at `benchmarkBKnap`
+  (`knapsackObj = 2000`) with strictly worse total and ground loading (`300 > 110`, `300 > 100`),
+  and proves strict ground-loading reduction.
 - `benchmark_milp_infeasible_of_small_mu`: proves that at budget `γ = 0`, even though the MPEC is
   feasible, any MILP with `μ < 190` is strictly infeasible.
 - `benchmark_mpec_unbounded_optimal_delay_ray`: constructs an explicit unbounded ray of global MPEC
@@ -49,7 +51,7 @@ Supports Section IV-B (Big-$M$ sensitivity and unbounded multiplier rays) and Se
 `arXiv:2203.05702v1`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -67,13 +69,15 @@ def benchmarkNet : HybridNetwork 4 3 3 1 where
   groundLink := ![(3, 1), (0, 2), (0, 2)]
   airLink := ![(0, 2)]
 
-/-- Destination map assigning candidate destinations `{1, 2}` to nodes `{1, 2}`. -/
-def benchmarkDest : Fin 2 → Fin 4 := ![1, 2]
+/-- Destination map assigning destinations `{0, 1, 2}` to nodes `{1, 2, 0}` so every candidate
+vertiport node belongs to the destination set. -/
+def benchmarkDest : Fin 3 → Fin 4 := ![1, 2, 0]
 
-/-- Origin-destination demand matrix `S ∈ ℝ^{4 × 2}`: high uncongested demand `100` from node `3`
-to destination `1`, and congested demand `10` from node `0` to destination `2`. -/
-def benchmarkS : Matrix (Fin 4) (Fin 2) ℝ :=
-  !![0, 10; -100, 0; 0, -10; 100, 0]
+/-- Origin-destination demand matrix `S ∈ ℝ^{4 × 3}`: high uncongested demand `100` from node `3`
+to destination `0` (node `1`), congested demand `10` from node `0` to destination `1` (node `2`),
+and zero demand to destination `2` (node `0`). -/
+def benchmarkS : Matrix (Fin 4) (Fin 3) ℝ :=
+  !![0, 10, 0; -100, 0, 0; 0, -10, 0; 100, 0, 0]
 
 /-- Free travel-time vector `c ∈ ℝ^4`: ground links `[1, 5, 20]` and fast air link `[1]`. -/
 def benchmarkC : Fin 4 → ℝ := ![1, 5, 20, 1]
@@ -96,7 +100,7 @@ def benchmarkK : Matrix (Fin 3) (Fin 2) ℝ :=
 def benchmarkA : Matrix (Fin 1) (Fin (3 * 2)) ℝ := 0
 
 /-- Benchmark vertiport selection problem parameterized by budget `γ` and cost weight `ω`. -/
-noncomputable def benchmarkProblem (γ ω : ℝ) : VertiportProblem 4 3 4 2 2 1 where
+noncomputable def benchmarkProblem (γ ω : ℝ) : VertiportProblem 4 3 4 3 2 1 where
   S := benchmarkS
   E := benchmarkNet.incidenceMatrix
   D := benchmarkNet.vertiportIncidenceMatrix
@@ -109,14 +113,20 @@ noncomputable def benchmarkProblem (γ ω : ℝ) : VertiportProblem 4 3 4 2 2 1 
   γ := γ
   ω := ω
 
-/-- Matching candidate vertiports `{0, 1, 2}` to destinations (with vertiport `1` matched to
-high-demand destination `0` at node `1`, and vertiports `0, 2` matched to destination `1` at node
-`2`). -/
-def benchmarkVertiportDest : Fin 3 → Fin 2 := ![1, 0, 1]
+/-- Matching candidate vertiports `{0, 1, 2}` at nodes `{0, 1, 2}` to destinations `{2, 0, 1}`
+so `benchmarkNet.vertiportNode k = benchmarkDest (benchmarkVertiportDest k)` for every `k`. -/
+def benchmarkVertiportDest : Fin 3 → Fin 3 := ![2, 0, 1]
+
+/-- Exact Section V-B node-matching certificate `v(k) = s(d)` for `benchmarkNet`, `benchmarkDest`,
+and `benchmarkVertiportDest`. -/
+theorem benchmarkVertiportDest_match :
+    IsVertiportDestMatch benchmarkNet.vertiportNode benchmarkDest benchmarkVertiportDest :=
+  isVertiportDestMatch_iff.mpr fun k ↦ by fin_cases k <;> rfl
 
 /-- Heuristic Knapsack value vector `w` induced by `vertiportDemandHeuristic` on `benchmarkS`. -/
 def benchmarkKnapsackWeight : Fin 3 → ℝ :=
-  vertiportDemandHeuristic benchmarkDest benchmarkVertiportDest benchmarkS
+  vertiportDemandHeuristic benchmarkDest benchmarkVertiportDest benchmarkVertiportDest_match
+    benchmarkS
 
 /-- Ground-only zero selection matrix `B = 0`. -/
 def benchBZero : Matrix (Fin 3) (Fin 2) ℝ := 0
@@ -129,13 +139,14 @@ def benchBMPEC : Matrix (Fin 3) (Fin 2) ℝ := !![1, 0; 0, 0; 1, 0]
 def benchBKnap : Matrix (Fin 3) (Fin 2) ℝ := !![0, 0; 0, 1; 0, 0]
 
 /-- Ground-only equilibrium flow matrix `X` routing `10` units from `0 → 2` over ground links. -/
-def benchXGround : Matrix (Fin 4) (Fin 2) ℝ := !![100, 0; 0, 5; 0, 5; 0, 0]
+def benchXGround : Matrix (Fin 4) (Fin 3) ℝ := !![100, 0, 0; 0, 5, 0; 0, 5, 0; 0, 0, 0]
 
 /-- Dual reduced-cost matrix `U` for the ground-only baseline equilibrium. -/
-def benchUGround : Matrix (Fin 4) (Fin 2) ℝ := !![0, 1; 20, 0; 20, 0; 20, 0]
+def benchUGround : Matrix (Fin 4) (Fin 3) ℝ :=
+  !![0, 1, 1; 20, 0, 20; 20, 0, 20; 20, 0, 20]
 
 /-- Dual node-potential matrix `V` for the ground-only baseline equilibrium. -/
-def benchVGround : Matrix (Fin 4) (Fin 2) ℝ := !![0, 20; 0, 0; 0, 0; 1, 0]
+def benchVGround : Matrix (Fin 4) (Fin 3) ℝ := !![0, 20, 0; 0, 0, 0; 0, 0, 0; 1, 0, 0]
 
 /-- Dual link-congestion multiplier `p` for the ground-only baseline equilibrium. -/
 def benchPGround : Fin 4 → ℝ := ![0, 15, 0, 0]
@@ -145,13 +156,13 @@ def benchQGround0 : Fin 3 → ℝ := ![19, 0, 0]
 
 /-- MPEC-optimal equilibrium flow matrix `X` diverting all `10` units of `0 → 2` traffic onto air
 link `3`. -/
-def benchXMPEC : Matrix (Fin 4) (Fin 2) ℝ := !![100, 0; 0, 0; 0, 0; 0, 10]
+def benchXMPEC : Matrix (Fin 4) (Fin 3) ℝ := !![100, 0, 0; 0, 0, 0; 0, 0, 0; 0, 10, 0]
 
 /-- Dual reduced-cost matrix `U` at the budget `γ = 2` MPEC/MILP optimum. -/
-def benchUMPEC : Matrix (Fin 4) (Fin 2) ℝ := !![0, 1; 5, 4; 20, 19; 1, 0]
+def benchUMPEC : Matrix (Fin 4) (Fin 3) ℝ := !![0, 1, 1; 5, 4, 5; 20, 19, 20; 1, 0, 1]
 
 /-- Dual node-potential matrix `V` at the budget `γ = 2` MPEC/MILP optimum. -/
-def benchVMPEC : Matrix (Fin 4) (Fin 2) ℝ := !![0, 1; 0, 0; 0, 0; 1, 0]
+def benchVMPEC : Matrix (Fin 4) (Fin 3) ℝ := !![0, 1, 0; 0, 0, 0; 0, 0, 0; 1, 0, 0]
 
 /-- Dual link-congestion multiplier `p` at the budget `γ = 2` MPEC/MILP optimum. -/
 def benchPMPEC : Fin 4 → ℝ := ![0, 0, 0, 0]
@@ -217,7 +228,7 @@ private lemma benchmarkNet_D_eq :
       vertiportIncidenceMatrix_air_apply benchmarkNet_isWellFormed]
     fin_cases i <;> simp [benchmarkNet]
 
-private lemma benchmarkKnapsackWeight_eq : benchmarkKnapsackWeight = ![10, 100, 10] := by
+private lemma benchmarkKnapsackWeight_eq : benchmarkKnapsackWeight = ![0, 100, 10] := by
   ext k
   fin_cases k <;>
     simp [benchmarkKnapsackWeight, vertiportDemandHeuristic_apply, totalDestinationDemand_apply,
@@ -277,10 +288,10 @@ private lemma benchGround_isPrimalFeasible (g : Fin 3 → ℝ) (hg : 0 ≤ g) :
     fin_cases i <;> fin_cases j <;>
       norm_num [benchmarkS, benchXGround, Matrix.mul_apply, Fin.sum_univ_four]
   · fin_cases k <;> fin_cases j <;> norm_num [benchXGround]
-  · fin_cases k <;> norm_num [benchmarkF, benchXGround, linkTotalFlow_apply, Fin.sum_univ_two]
+  · fin_cases k <;> norm_num [benchmarkF, benchXGround, linkTotalFlow_apply, Fin.sum_univ_three]
   · fin_cases i <;>
       simpa [Matrix.mulVec, dotProduct, linkTotalFlow_apply, benchXGround, Fin.sum_univ_four,
-        Fin.sum_univ_two] using hg _
+        Fin.sum_univ_three] using hg _
 
 private lemma benchGround_isMPEC_of_g0 {γ ω : ℝ} {B : Matrix (Fin 3) (Fin 2) ℝ}
     (hDes : IsDesignFeasible (benchmarkProblem γ ω) B) (h0 : selectedCapacity benchmarkG B 0 = 0) :
@@ -288,7 +299,7 @@ private lemma benchGround_isMPEC_of_g0 {γ ω : ℝ} {B : Matrix (Fin 3) (Fin 2)
       benchPGround benchQGround0 benchXGround benchUGround benchVGround := by
   have hg_nn : 0 ≤ selectedCapacity benchmarkG B :=
     selectedCapacity_nonneg (fun i j ↦ benchmarkG_isOrdered.to_isPositiveMatrix.nonneg i j)
-      hDes.1.isBinaryMatrix.nonneg
+      (isDesignFeasible_iff.mp hDes).1.isBinaryMatrix.nonneg
   rw [isMPECFeasible_iff, isPrimalDualFeasible_iff, isFlowDualFeasible_iff, isZeroDualityGap_iff]
   refine ⟨⟨benchGround_isPrimalFeasible _ hg_nn,
       ⟨?_, fun k j ↦ ?_, fun k ↦ ?_, fun i ↦ ?_⟩⟩, ?_, rfl, hDes⟩
@@ -313,7 +324,7 @@ private lemma benchGround_isMPEC_of_g0 {γ ω : ℝ} {B : Matrix (Fin 3) (Fin 2)
     rw [hq_dot]
     norm_num [flowPrimalObj_eq_sum, benchmarkC, benchXGround, benchmarkF,
       benchPGround, benchVGround, benchmarkS, dotProduct, Matrix.trace, Matrix.diag,
-      Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_three, Fin.sum_univ_two]
+      Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_three]
 
 private lemma benchMPEC_isMPEC {γ ω : ℝ} (hγ : 2 ≤ γ) :
     IsMPECFeasible (benchmarkProblem γ ω) (selectedCapacity benchmarkG benchBMPEC) benchBMPEC
@@ -340,10 +351,10 @@ private lemma benchMPEC_isMPEC {γ ω : ℝ} (hγ : 2 ≤ γ) :
     fin_cases i <;> fin_cases j <;>
       norm_num [benchmarkS, benchXMPEC, Matrix.mul_apply, Fin.sum_univ_four]
   · fin_cases k <;> fin_cases j <;> norm_num [benchXMPEC]
-  · fin_cases k <;> norm_num [benchmarkF, benchXMPEC, linkTotalFlow_apply, Fin.sum_univ_two]
+  · fin_cases k <;> norm_num [benchmarkF, benchXMPEC, linkTotalFlow_apply, Fin.sum_univ_three]
   · fin_cases i <;>
       (simp only [Matrix.mulVec, dotProduct, linkTotalFlow_apply, benchXMPEC];
-        rw [Fin.sum_univ_four]; norm_num)
+        rw [Fin.sum_univ_four]; norm_num [Fin.sum_univ_three])
   · ext k j
     fin_cases k <;> fin_cases j <;>
       norm_num [benchmarkC, benchPMPEC, benchQMPEC, benchVMPEC, benchUMPEC,
@@ -354,16 +365,17 @@ private lemma benchMPEC_isMPEC {γ ω : ℝ} (hγ : 2 ≤ γ) :
   · fin_cases i <;> norm_num [benchQMPEC]
   · norm_num [flowPrimalObj_eq_sum, benchmarkC, benchXMPEC, benchmarkF, benchPMPEC, benchQMPEC,
       benchVMPEC, benchmarkS, dotProduct, Matrix.trace, Matrix.diag, Matrix.mul_apply,
-      Fin.sum_univ_four, Fin.sum_univ_three, Fin.sum_univ_two]
+      Fin.sum_univ_four, Fin.sum_univ_three]
 
 private lemma benchMPEC_obj_lower_bound {γ ω : ℝ} (hω : 0 ≤ ω)
     {g : Fin 3 → ℝ} {B : Matrix (Fin 3) (Fin 2) ℝ} {p : Fin 4 → ℝ} {q : Fin 3 → ℝ}
-    {X U : Matrix (Fin 4) (Fin 2) ℝ} {V : Matrix (Fin 4) (Fin 2) ℝ}
+    {X U : Matrix (Fin 4) (Fin 3) ℝ} {V : Matrix (Fin 4) (Fin 3) ℝ}
     (h : IsMPECFeasible (benchmarkProblem γ ω) g B p q X U V) :
     110 ≤ mpecObj (benchmarkProblem γ ω) B p q X := by
   have hMPEC := isMPECFeasible_iff.mp h
-  have hX := isFlowLPFeasible_iff.mp hMPEC.1.1
-  have hD := isFlowDualFeasible_iff.mp hMPEC.1.2
+  have hPD := isPrimalDualFeasible_iff.mp hMPEC.1
+  have hX := isFlowLPFeasible_iff.mp hPD.1
+  have hD := isFlowDualFeasible_iff.mp hPD.2
   have hS10 : (benchmarkNet.incidenceMatrix * X) 1 0 = benchmarkS 1 0 :=
     congrFun (congrFun hX.1 1) 0
   have hS01 : (benchmarkNet.incidenceMatrix * X) 0 1 = benchmarkS 0 1 :=
@@ -375,25 +387,30 @@ private lemma benchMPEC_obj_lower_bound {γ ω : ℝ} (hω : 0 ≤ ω)
   have hsum1 : X 1 1 + X 2 1 + X 3 1 = 10 := by linarith
   have hprimal : 110 ≤ flowPrimalObj benchmarkC X := by
     rw [flowPrimalObj_eq_sum, Fin.sum_univ_four]
-    norm_num [Fin.sum_univ_two, benchmarkC]
+    norm_num [Fin.sum_univ_three, benchmarkC]
     have h01 : 0 ≤ X 0 1 := hX.2.1 0 1
+    have h02 : 0 ≤ X 0 2 := hX.2.1 0 2
     have h10 : 0 ≤ X 1 0 := hX.2.1 1 0
+    have h12 : 0 ≤ X 1 2 := hX.2.1 1 2
     have h20 : 0 ≤ X 2 0 := hX.2.1 2 0
+    have h22 : 0 ≤ X 2 2 := hX.2.1 2 2
     have h30 : 0 ≤ X 3 0 := hX.2.1 3 0
+    have h32 : 0 ≤ X 3 2 := hX.2.1 3 2
     have h11 : 0 ≤ X 1 1 := hX.2.1 1 1
     have h21 : 0 ≤ X 2 1 := hX.2.1 2 1
     have h31 : 0 ≤ X 3 1 := hX.2.1 3 1
     linarith
   have hp_dot : 0 ≤ benchmarkF ⬝ᵥ p :=
     Finset.sum_nonneg fun k _ ↦ mul_nonneg (by fin_cases k <;> norm_num [benchmarkF]) (hD.2.2.1 k)
+  have hB_des := isDesignFeasible_iff.mp hMPEC.2.2.2
   have hg_nn : 0 ≤ g := by
     rw [hMPEC.2.2.1]
     exact selectedCapacity_nonneg (fun i j ↦ benchmarkG_isOrdered.to_isPositiveMatrix.nonneg i j)
-      hMPEC.2.2.2.1.isBinaryMatrix.nonneg
+      hB_des.1.isBinaryMatrix.nonneg
   have hq_dot : 0 ≤ g ⬝ᵥ q := Finset.sum_nonneg fun i _ ↦ mul_nonneg (hg_nn i) (hD.2.2.2 i)
   have hK_nn : 0 ≤ selectionCost benchmarkK B :=
     selectionCost_nonneg (fun i j ↦ by fin_cases i <;> fin_cases j <;> norm_num [benchmarkK])
-      hMPEC.2.2.2.1.isBinaryMatrix.nonneg
+      hB_des.1.isBinaryMatrix.nonneg
   have hgap : flowPrimalObj benchmarkC X + benchmarkF ⬝ᵥ p + g ⬝ᵥ q =
       (Vᵀ * benchmarkS).trace := isZeroDualityGap_iff.mp hMPEC.2.1
   rw [h.mpecObj_eq_trace]
@@ -403,19 +420,21 @@ private lemma benchMPEC_obj_lower_bound {γ ω : ℝ} (hω : 0 ≤ ω)
 private lemma benchKnap_optimal_of_budget_two :
     IsKnapsackOptimal (benchmarkProblem 2 0) benchmarkKnapsackWeight
       (selectedCapacity benchmarkG benchBKnap) benchBKnap := by
-  refine ⟨⟨rfl, benchBKnap_isDesign (le_refl 2)⟩, fun g' B' ⟨hg', hB'⟩ ↦ ?_⟩
+  refine isKnapsackOptimal_iff.mpr ⟨isKnapsackFeasible_iff.mpr
+    ⟨rfl, benchBKnap_isDesign (le_refl 2)⟩, fun g' B' h' ↦ ?_⟩
+  obtain ⟨hg', hB'⟩ := isKnapsackFeasible_iff.mp h'
   rw [hg', knapsackObj_eq, knapsackObj_eq]
   change benchmarkKnapsackWeight ⬝ᵥ selectedCapacity benchmarkG B' ≤
     benchmarkKnapsackWeight ⬝ᵥ selectedCapacity benchmarkG benchBKnap
   rw [selectedCapacity_benchBKnap]
-  have hB'_sel := hB'.1
-  have hcost : selectionCost benchmarkK B' ≤ 2 := hB'.2.1
+  have hB'_des := isDesignFeasible_iff.mp hB'
+  have hB'_sel := hB'_des.1
+  have hcost : selectionCost benchmarkK B' ≤ 2 := isBudgetFeasible_iff.mp hB'_des.2.1
   have hK_eq : selectionCost benchmarkK B' =
       (B' 0 0 + 2 * B' 0 1) + (B' 1 0 + 2 * B' 1 1) + (B' 2 0 + 2 * B' 2 1) := by
     norm_num [selectionCost_eq_sum, Fin.sum_univ_three, Fin.sum_univ_two, benchmarkK]
   have hG_eq : benchmarkKnapsackWeight ⬝ᵥ selectedCapacity benchmarkG B' =
-      100 * (B' 0 0 + 2 * B' 0 1) + 1000 * (B' 1 0 + 2 * B' 1 1) +
-        100 * (B' 2 0 + 2 * B' 2 1) := by
+      1000 * (B' 1 0 + 2 * B' 1 1) + 100 * (B' 2 0 + 2 * B' 2 1) := by
     norm_num [benchmarkKnapsackWeight_eq, dotProduct, Fin.sum_univ_three, selectedCapacity_apply,
       Fin.sum_univ_two, benchmarkG]
     ring
@@ -429,10 +448,12 @@ private lemma benchKnap_optimal_of_budget_two :
   linarith [hK_eq]
 
 /-- **Concrete hybrid air-ground benchmark theorem**: on `benchmarkNet` with ordered capacity grid
-`benchmarkG`, demand matrix `benchmarkS`, and destination-demand Knapsack weight
-`benchmarkKnapsackWeight`:
+`benchmarkG`, demand matrix `benchmarkS`, destination map `benchmarkDest`, node-matching
+certificate `benchmarkVertiportDest_match` (`v(k) = s(d)`), and destination-demand Knapsack
+weight `benchmarkKnapsackWeight`:
 1. All standing assumptions hold jointly (`IsWellFormedNetwork`, `IsDemandMatrix`,
-   `IsOrderedCapacityGrid`, and ground-only `IsFeasibleBoundedFlowLP` at capacity `0`).
+   `IsVertiportDestMatch`, `IsOrderedCapacityGrid`, and ground-only `IsFeasibleBoundedFlowLP` at
+   capacity `0`).
 2. At budget `γ = 2` (`ω = 0`), `(benchBMPEC, benchXMPEC)` is MPEC-optimal with total and ground
    network loading `110` and `100` (and positive air flow `10` on air link `0 → 2`), and lifts to
    a MILP global optimum at `empiricalBigM`.
@@ -445,6 +466,7 @@ private lemma benchKnap_optimal_of_budget_two :
 theorem hybrid_mpec_milp_knapsack_benchmark :
     IsWellFormedNetwork benchmarkNet ∧
       IsDemandMatrix benchmarkDest benchmarkS ∧
+      IsVertiportDestMatch benchmarkNet.vertiportNode benchmarkDest benchmarkVertiportDest ∧
       IsOrderedCapacityGrid benchmarkG ∧
       IsFeasibleBoundedFlowLP benchmarkS benchmarkNet.incidenceMatrix
         benchmarkNet.vertiportIncidenceMatrix benchmarkC benchmarkF 0 ∧
@@ -487,10 +509,10 @@ theorem hybrid_mpec_milp_knapsack_benchmark :
       mpecObj (benchmarkProblem 2 0) benchBMPEC benchPMPEC benchQMPEC benchXMPEC = 110 := by
     rw [(benchMPEC_isMPEC (le_refl 2)).mpecObj_eq_trace]
     norm_num [benchmarkProblem, benchVMPEC, benchmarkS, Matrix.trace, Matrix.diag,
-      Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_two]
+      Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_three]
   have hMPEC2 : IsMPECOptimal (benchmarkProblem 2 0) (selectedCapacity benchmarkG benchBMPEC)
       benchBMPEC benchPMPEC benchQMPEC benchXMPEC benchUMPEC benchVMPEC :=
-    ⟨benchMPEC_isMPEC (le_refl 2), fun _ _ _ _ _ _ _ h' ↦
+    isMPECOptimal_iff.mpr ⟨benchMPEC_isMPEC (le_refl 2), fun _ _ _ _ _ _ _ h' ↦
       hmpec_obj.symm ▸ benchMPEC_obj_lower_bound (le_refl 0) h'⟩
   have hMILP2 : IsMILPOptimal (benchmarkProblem 2 0)
       (empiricalBigM (by decide) (by decide) benchmarkG 4)
@@ -508,52 +530,54 @@ theorem hybrid_mpec_milp_knapsack_benchmark :
       benchXGround benchPGround benchQGround0 = 300 := by
     rw [groundNetworkLoading_def, benchmarkNet_D_eq]
     norm_num [Fin.sum_univ_three, linkLoading_apply, benchmarkC, benchPGround, benchQGround0,
-      benchXGround, linkTotalFlow_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
-      Fin.sum_univ_four]
+      benchXGround, linkTotalFlow_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
   have hgnd_mpec : groundNetworkLoading 3 1 benchmarkNet.vertiportIncidenceMatrix benchmarkC
       benchXMPEC benchPMPEC benchQMPEC = 100 := by
     rw [groundNetworkLoading_def, benchmarkNet_D_eq]
     norm_num [Fin.sum_univ_three, linkLoading_apply, benchmarkC, benchPMPEC, benchQMPEC,
-      benchXMPEC, linkTotalFlow_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
-      Fin.sum_univ_four]
+      benchXMPEC, linkTotalFlow_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
   have hknap_obj :
       mpecObj (benchmarkProblem 2 0) benchBKnap benchPGround benchQGround0 benchXGround = 300 := by
     rw [hKnapMPEC.mpecObj_eq_trace]
     norm_num [benchmarkProblem, benchVGround, benchmarkS, Matrix.trace, Matrix.diag,
-      Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_two]
-  refine ⟨benchmarkNet_isWellFormed, benchmarkS_isDemand, benchmarkG_isOrdered, hGround0,
-    vertiportDemandHeuristic_nonneg benchmarkVertiportDest benchmarkS_isDemand,
+      Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_three]
+  refine ⟨benchmarkNet_isWellFormed, benchmarkS_isDemand, benchmarkVertiportDest_match,
+    benchmarkG_isOrdered, hGround0,
+    vertiportDemandHeuristic_nonneg benchmarkVertiportDest benchmarkVertiportDest_match
+      benchmarkS_isDemand,
     ⟨hMPEC0, hgnd_ground⟩,
     ⟨hMPEC2, hMILP2, hmpec_obj, hgnd_mpec, by norm_num [benchXMPEC]⟩,
     ⟨benchKnap_optimal_of_budget_two, hKnapMPEC, by linarith, by linarith⟩⟩
 
 private lemma bench_budget_zero_forces_B_zero {B : Matrix (Fin 3) (Fin 2) ℝ}
     (hB : IsDesignFeasible (benchmarkProblem 0 0) B) : B = 0 := by
+  have hB' := isDesignFeasible_iff.mp hB
   ext i j
   have hsum0 : selectionCost benchmarkK B = 0 :=
-    le_antisymm hB.2.1
+    le_antisymm (isBudgetFeasible_iff.mp hB'.2.1)
       (selectionCost_nonneg
         (fun i' j' ↦ by fin_cases i' <;> fin_cases j' <;> norm_num [benchmarkK])
-        hB.1.isBinaryMatrix.nonneg)
+        hB'.1.isBinaryMatrix.nonneg)
   rw [selectionCost_eq_sum] at hsum0
   have hi : ∑ j' : Fin 2, benchmarkK i j' * B i j' = 0 :=
     (Finset.sum_eq_zero_iff_of_nonneg fun i' _ ↦ Finset.sum_nonneg fun j' _ ↦
       mul_nonneg (by fin_cases i' <;> fin_cases j' <;> norm_num [benchmarkK])
-        (hB.1.isBinaryMatrix.nonneg i' j')).mp hsum0 i (Finset.mem_univ i)
+        (hB'.1.isBinaryMatrix.nonneg i' j')).mp hsum0 i (Finset.mem_univ i)
   have hij : benchmarkK i j * B i j = 0 :=
     (Finset.sum_eq_zero_iff_of_nonneg fun j' _ ↦
       mul_nonneg (by fin_cases i <;> fin_cases j' <;> norm_num [benchmarkK])
-        (hB.1.isBinaryMatrix.nonneg i j')).mp hi j (Finset.mem_univ j)
+        (hB'.1.isBinaryMatrix.nonneg i j')).mp hi j (Finset.mem_univ j)
   have hKpos : 0 < benchmarkK i j := by fin_cases i <;> fin_cases j <;> norm_num [benchmarkK]
   exact (mul_eq_zero.mp hij).resolve_left hKpos.ne'
 
 private lemma bench_ground_zero_obj_eq_300 {g : Fin 3 → ℝ} {B : Matrix (Fin 3) (Fin 2) ℝ}
-    {p : Fin 4 → ℝ} {q : Fin 3 → ℝ} {X U V : Matrix (Fin 4) (Fin 2) ℝ}
+    {p : Fin 4 → ℝ} {q : Fin 3 → ℝ} {X U V : Matrix (Fin 4) (Fin 3) ℝ}
     (h : IsMPECFeasible (benchmarkProblem 0 0) g B p q X U V) :
     mpecObj (benchmarkProblem 0 0) B p q X = 300 ∧ 19 ≤ q 0 + q 2 := by
   have hMPEC := isMPECFeasible_iff.mp h
-  have hX := isFlowLPFeasible_iff.mp hMPEC.1.1
-  have hD := isFlowDualFeasible_iff.mp hMPEC.1.2
+  have hPD := isPrimalDualFeasible_iff.mp hMPEC.1
+  have hX := isFlowLPFeasible_iff.mp hPD.1
+  have hD := isFlowDualFeasible_iff.mp hPD.2
   have hGap := isZeroDualityGap_iff.mp hMPEC.2.1
   have hB0 : B = 0 := bench_budget_zero_forces_B_zero hMPEC.2.2.2
   have hg0 : g = 0 := by rw [hMPEC.2.2.1, hB0]; exact selectedCapacity_zero_right benchmarkG
@@ -563,8 +587,12 @@ private lemma bench_ground_zero_obj_eq_300 {g : Fin 3 → ℝ} {B : Matrix (Fin 
     congrFun (congrFun hX.1 1) 0
   have hS11 : (benchmarkNet.incidenceMatrix * X) 1 1 = benchmarkS 1 1 :=
     congrFun (congrFun hX.1 1) 1
+  have hS12 : (benchmarkNet.incidenceMatrix * X) 1 2 = benchmarkS 1 2 :=
+    congrFun (congrFun hX.1 1) 2
   have hS20 : (benchmarkNet.incidenceMatrix * X) 2 0 = benchmarkS 2 0 :=
     congrFun (congrFun hX.1 2) 0
+  have hS22 : (benchmarkNet.incidenceMatrix * X) 2 2 = benchmarkS 2 2 :=
+    congrFun (congrFun hX.1 2) 2
   have hS31 : (benchmarkNet.incidenceMatrix * X) 3 1 = benchmarkS 3 1 :=
     congrFun (congrFun hX.1 3) 1
   have hD0 : (benchmarkNet.vertiportIncidenceMatrix *ᵥ linkTotalFlow X) 0 ≤ 0 := by
@@ -572,37 +600,44 @@ private lemma bench_ground_zero_obj_eq_300 {g : Fin 3 → ℝ} {B : Matrix (Fin 
     change (benchmarkNet.vertiportIncidenceMatrix *ᵥ linkTotalFlow X) 0 ≤ g 0 at hD_0
     rwa [hg0] at hD_0
   simp only [benchmarkNet_E_eq, benchmarkNet_D_eq, benchmarkS, Matrix.mul_apply, Matrix.mulVec,
-    dotProduct, linkTotalFlow_apply, Fin.sum_univ_four, Fin.sum_univ_two,
-    Matrix.of_apply] at hS01 hS10 hS11 hS20 hS31 hD0
+    dotProduct, linkTotalFlow_apply, Fin.sum_univ_four, Fin.sum_univ_three,
+    Matrix.of_apply] at hS01 hS10 hS11 hS12 hS20 hS22 hS31 hD0
   rw [Fin.sum_univ_four] at hD0
-  norm_num [Matrix.vecHead, Matrix.vecTail] at hS01 hS10 hS11 hS20 hS31 hD0
+  norm_num [Matrix.vecHead, Matrix.vecTail] at hS01 hS10 hS11 hS12 hS20 hS22 hS31 hD0
   have hX30_nn : 0 ≤ X 3 0 := hX.2.1 3 0
   have hX31_nn : 0 ≤ X 3 1 := hX.2.1 3 1
+  have hX32_nn : 0 ≤ X 3 2 := hX.2.1 3 2
   have hX30_0 : X 3 0 = 0 := by linarith
   have hX31_0 : X 3 1 = 0 := by linarith
+  have hX32_0 : X 3 2 = 0 := by linarith
   have hX00_eq : X 0 0 = 100 := by linarith
   have hX01_0 : X 0 1 = 0 := by linarith
+  have hX02_0 : X 0 2 = 0 := by linarith
   have hX20_0 : X 2 0 = 0 := by linarith [hX.2.1 1 0, hX.2.1 2 0]
-  have hf1 : X 1 0 + X 1 1 ≤ 5 := by
+  have hX12_nn : 0 ≤ X 1 2 := hX.2.1 1 2
+  have hX22_nn : 0 ≤ X 2 2 := hX.2.1 2 2
+  have hX22_0 : X 2 2 = 0 := by linarith
+  have hf1 : X 1 0 + X 1 1 + X 1 2 ≤ 5 := by
     have hf_1 := hX.2.2.1 1
-    simpa [benchmarkProblem, benchmarkF, linkTotalFlow_apply, Fin.sum_univ_two] using hf_1
-  have hX21_ge : 5 ≤ X 2 1 := by linarith [hX.2.1 1 0]
-  have hCS := (isComplementarySlack_iff_isZeroDualityGap hMPEC.1).mpr hGap
+    simpa [benchmarkProblem, benchmarkF, linkTotalFlow_apply, Fin.sum_univ_three] using hf_1
+  have hX21_ge : 5 ≤ X 2 1 := by linarith [hX.2.1 1 0, hX.2.1 1 2]
+  have hCS := (isComplementarySlack_iff_isZeroDualityGap hMPEC.1).mpr hMPEC.2.1
   have hU00_0 : U 0 0 = 0 :=
     (mul_eq_zero.mp (mul_eq_zero_of_trace_transpose_mul_eq_zero
-      hX.2.1 hD.2.1 hCS.1 0 0)).resolve_left (by linarith)
+      hX.2.1 hD.2.1 (isComplementarySlack_iff.mp hCS).1 0 0)).resolve_left (by linarith)
   have hU21_0 : U 2 1 = 0 :=
     (mul_eq_zero.mp (mul_eq_zero_of_trace_transpose_mul_eq_zero
-      hX.2.1 hD.2.1 hCS.1 2 1)).resolve_left (by linarith)
+      hX.2.1 hD.2.1 (isComplementarySlack_iff.mp hCS).1 2 1)).resolve_left (by linarith)
   have hlt0 : linkTotalFlow X 0 < benchmarkF 0 := by
-    rw [linkTotalFlow_apply, Fin.sum_univ_two, hX00_eq, hX01_0]
+    rw [linkTotalFlow_apply, Fin.sum_univ_three, hX00_eq, hX01_0, hX02_0]
     norm_num [benchmarkF]
   have hlt2 : linkTotalFlow X 2 < benchmarkF 2 := by
-    rw [linkTotalFlow_apply, Fin.sum_univ_two, hX20_0]
+    rw [linkTotalFlow_apply, Fin.sum_univ_three, hX20_0, hX22_0]
     norm_num [benchmarkF]
-    linarith [hX.2.1 1 1]
+    have hX11_nn : 0 ≤ X 1 1 := hX.2.1 1 1
+    linarith
   have hlt3 : linkTotalFlow X 3 < benchmarkF 3 := by
-    rw [linkTotalFlow_apply, Fin.sum_univ_two, hX30_0, hX31_0]
+    rw [linkTotalFlow_apply, Fin.sum_univ_three, hX30_0, hX31_0, hX32_0]
     norm_num [benchmarkF]
   have hp0_0 : p 0 = 0 :=
     (mul_eq_zero.mp (link_slack_mul_eq_zero_of_isComplementarySlack hMPEC.1 hCS 0)).resolve_right
@@ -614,13 +649,13 @@ private lemma bench_ground_zero_obj_eq_300 {g : Fin 3 → ℝ} {B : Matrix (Fin 
     (mul_eq_zero.mp (link_slack_mul_eq_zero_of_isComplementarySlack hMPEC.1 hCS 3)).resolve_right
       (sub_ne_zero.mpr hlt3.ne')
   have hstat00 : (Matrix.vecMulVec (equilibriumLinkTime benchmarkNet.vertiportIncidenceMatrix
-      benchmarkC p q) (1 : Fin 2 → ℝ)) 0 0 =
+      benchmarkC p q) (1 : Fin 3 → ℝ)) 0 0 =
       (benchmarkNet.incidenceMatrixᵀ * V + U) 0 0 := congrFun (congrFun hD.1 0) 0
   have hstat21 : (Matrix.vecMulVec (equilibriumLinkTime benchmarkNet.vertiportIncidenceMatrix
-      benchmarkC p q) (1 : Fin 2 → ℝ)) 2 1 =
+      benchmarkC p q) (1 : Fin 3 → ℝ)) 2 1 =
       (benchmarkNet.incidenceMatrixᵀ * V + U) 2 1 := congrFun (congrFun hD.1 2) 1
   have hstat31 : (Matrix.vecMulVec (equilibriumLinkTime benchmarkNet.vertiportIncidenceMatrix
-      benchmarkC p q) (1 : Fin 2 → ℝ)) 3 1 =
+      benchmarkC p q) (1 : Fin 3 → ℝ)) 3 1 =
       (benchmarkNet.incidenceMatrixᵀ * V + U) 3 1 := congrFun (congrFun hD.1 3) 1
   simp only [Matrix.vecMulVec_apply, Pi.one_apply, mul_one, equilibriumLinkTime_apply,
     benchmarkNet_E_eq, benchmarkNet_D_eq, benchmarkC, Matrix.add_apply, Matrix.mul_apply,
@@ -632,7 +667,7 @@ private lemma bench_ground_zero_obj_eq_300 {g : Fin 3 → ℝ} {B : Matrix (Fin 
   have hobj : mpecObj (benchmarkProblem 0 0) B p q X = 300 := by
     rw [h.mpecObj_eq_trace]
     norm_num [benchmarkProblem, Matrix.trace, Matrix.diag, Matrix.mul_apply,
-      Matrix.transpose_apply, benchmarkS, Fin.sum_univ_four, Fin.sum_univ_two]
+      Matrix.transpose_apply, benchmarkS, Fin.sum_univ_four, Fin.sum_univ_three]
     linarith
   exact ⟨hobj, hq_sum⟩
 
@@ -667,7 +702,7 @@ theorem benchmark_mpec_unbounded_optimal_delay_ray (t : ℝ) (ht : 0 ≤ t) :
       (Matrix.of fun k j ↦ benchUGround k j + if k = 3 then t else 0)
       benchVGround := by
   let q' : Fin 3 → ℝ := fun i ↦ benchQGround0 i + if i = 0 then t else 0
-  let U' : Matrix (Fin 4) (Fin 2) ℝ :=
+  let U' : Matrix (Fin 4) (Fin 3) ℝ :=
     Matrix.of fun k j ↦ benchUGround k j + if k = 3 then t else 0
   have hMPEC : IsMPECFeasible (benchmarkProblem 0 0) 0 benchBZero benchPGround q'
       benchXGround U' benchVGround := by
@@ -686,6 +721,7 @@ theorem benchmark_mpec_unbounded_optimal_delay_ray (t : ℝ) (ht : 0 ≤ t) :
           Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_four]
       · ring
       · ring
+      · ring
     · fin_cases k <;> fin_cases j <;> simp [U', benchUGround] <;> linarith
     · fin_cases k <;> norm_num [benchPGround]
     · fin_cases i <;> simp [q', benchQGround0]; linarith
@@ -693,8 +729,8 @@ theorem benchmark_mpec_unbounded_optimal_delay_ray (t : ℝ) (ht : 0 ≤ t) :
         (benchVGroundᵀ * benchmarkS).trace
       norm_num [flowPrimalObj_eq_sum, benchmarkC, benchXGround, benchmarkF,
         benchPGround, q', benchVGround, benchmarkS, dotProduct, Matrix.trace, Matrix.diag,
-        Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_three, Fin.sum_univ_two]
-  refine ⟨hMPEC, fun g' B' p' q'' X' U'' V'' h' ↦ ?_⟩
+        Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_three]
+  refine isMPECOptimal_iff.mpr ⟨hMPEC, fun g' B' p' q'' X' U'' V'' h' ↦ ?_⟩
   have hobj_l : mpecObj (benchmarkProblem 0 0) benchBZero benchPGround q' benchXGround = 300 :=
     (bench_ground_zero_obj_eq_300 hMPEC).1
   have hobj_r : mpecObj (benchmarkProblem 0 0) B' p' q'' X' = 300 :=

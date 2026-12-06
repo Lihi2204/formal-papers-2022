@@ -12,6 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2206_10211.FeatPhaseA
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 import Mathlib.Data.List.Sort
 import Mathlib.Tactic.Linarith
@@ -41,8 +43,8 @@ fairness filtering) of Algorithm 1 (`FEAT`) from `arXiv:2206.10211v1`.
 ## Source correspondence
 
 Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
-- Algorithm 1 Phase B (`\label{alg:alpha_choice}`): `bestCarrier`, `featPhaseB`.
-- Algorithm 1 Phase C (`\label{alg:alpha_choice}`): `userWaterfillRate`, `featPhaseC`.
+- Algorithm 1 Phase B (`arxiv.tex:317–327`): `bestCarrier`, `featPhaseB`.
+- Algorithm 1 Phase C (`arxiv.tex:328–337`): `userWaterfillRate`, `featPhaseC`.
 -/
 
 public section
@@ -612,6 +614,74 @@ theorem featPhaseB_iter1_quality (g : Fin N → Fin K → ℝ) (Pbar : Fin N →
           (Function.update L v (insert k (L v))) pi0 (m0 + 1)).2 v hk_in
       · exact ih_qual v hv'
 
+private def bestCarrierAuxOps {K : ℕ} : List (Fin K) → ℕ
+  | [] => 0
+  | _ :: ks => 1 + bestCarrierAuxOps ks
+
+private lemma bestCarrierAuxOps_eq_length {K : ℕ} :
+    ∀ ks : List (Fin K), bestCarrierAuxOps ks = ks.length
+  | [] => rfl
+  | _ :: ks => by simp [bestCarrierAuxOps, bestCarrierAuxOps_eq_length ks, Nat.add_comm]
+
+private def bestCarrierOps (K : ℕ) (avail : Finset (Fin K)) : ℕ :=
+  K + bestCarrierAuxOps ((List.finRange K).filter (fun k ↦ decide (k ∈ avail)))
+
+private lemma bestCarrierOps_le (K : ℕ) (avail : Finset (Fin K)) :
+    bestCarrierOps K avail ≤ 2 * K := by
+  unfold bestCarrierOps
+  rw [bestCarrierAuxOps_eq_length]
+  have hlen : ((List.finRange K).filter (fun k ↦ decide (k ∈ avail))).length ≤
+      (List.finRange K).length := List.length_filter_le _ _
+  rw [List.length_finRange] at hlen
+  omega
+
+/-- Executed operation count of Phase B of `FEAT` (`Algorithm 1` Phase B), tracking `bestCarrier`
+scans, marginal water-filling sums over $\mathcal{L}_u$, and carrier-gain table updates. -/
+noncomputable def featPhaseBExecOps (g : Fin N → Fin K → ℝ) (Pbar : Fin N → ℝ)
+    (sigmaSq : ℝ) (rho : Fin N → Fin K → ℝ) :
+    List (Fin N) → Finset (Fin K) → (Fin N → Finset (Fin K)) → List (Fin N) → ℕ → ℕ
+  | [], _, _, _, _ => 0
+  | u :: us, avail, L, pi0, m0 => by
+    classical
+    exact if h : avail.Nonempty then
+      let k := bestCarrier rho avail u h
+      let stepOps := bestCarrierOps K avail + (L u).card + N + 1
+      if ((L u).card : ℝ) / g u k - Pbar u / sigmaSq < ∑ l ∈ L u, 1 / g u l then
+        stepOps + featPhaseBExecOps g Pbar sigmaSq rho us
+          (avail.erase k) (Function.update L u (insert k (L u))) pi0 (m0 + 1)
+      else
+        stepOps + featPhaseBExecOps g Pbar sigmaSq rho us avail L (pi0.erase u) m0
+    else
+      1 + featPhaseBExecOps g Pbar sigmaSq rho us avail L (pi0.erase u) m0
+
+/-- Upper bound on the executed operation count of Phase B. -/
+theorem featPhaseBExecOps_le (g : Fin N → Fin K → ℝ) (Pbar : Fin N → ℝ)
+    (sigmaSq : ℝ) (rho : Fin N → Fin K → ℝ) :
+    ∀ (us : List (Fin N)) (avail : Finset (Fin K)) (L : Fin N → Finset (Fin K))
+      (pi0 : List (Fin N)) (m0 : ℕ),
+      featPhaseBExecOps g Pbar sigmaSq rho us avail L pi0 m0 ≤
+        us.length * (3 * K + N + 1)
+  | [], _, _, _, _ => by simp [featPhaseBExecOps]
+  | u :: us, avail, L, pi0, m0 => by
+    classical
+    dsimp only [featPhaseBExecOps]
+    split_ifs with h1 h2
+    · have hbc := bestCarrierOps_le K avail
+      have hL : (L u).card ≤ K := by simpa [Fintype.card_fin] using Finset.card_le_univ (L u)
+      have hrec := featPhaseBExecOps_le g Pbar sigmaSq rho us
+        (avail.erase (bestCarrier rho avail u h1))
+        (Function.update L u (insert (bestCarrier rho avail u h1) (L u))) pi0 (m0 + 1)
+      simp only [List.length_cons, Nat.add_mul, one_mul]
+      omega
+    · have hbc := bestCarrierOps_le K avail
+      have hL : (L u).card ≤ K := by simpa [Fintype.card_fin] using Finset.card_le_univ (L u)
+      have hrec := featPhaseBExecOps_le g Pbar sigmaSq rho us avail L (pi0.erase u) m0
+      simp only [List.length_cons, Nat.add_mul, one_mul]
+      omega
+    · have hrec := featPhaseBExecOps_le g Pbar sigmaSq rho us avail L (pi0.erase u) m0
+      simp only [List.length_cons, Nat.add_mul, one_mul]
+      omega
+
 end PhaseB
 
 section PhaseC
@@ -731,6 +801,37 @@ theorem featPhaseC_props (g : Fin N → Fin K → ℝ) (Pbar : Fin N → ℝ)
       omega
     refine ⟨hcand_ne, ?_, hcand_nodup, hcand_mem⟩
     omega
+
+/-- Executed operation count of Phase C of `FEAT` (`Algorithm 1` Phase C): evaluates
+`userWaterfillRate` over $\mathcal{L}_u$ for each $u \in \pi_0$, computes $Q_{\max}$, sorts
+$\pi_0$, and selects the prefix for the next outer iteration. -/
+def featPhaseCExecOps (avail : Finset (Fin K)) (L : Fin N → Finset (Fin K))
+    (pi0 : List (Fin N)) : ℕ :=
+  if pi0 ≠ [] ∧ 0 < avail.card then
+    (pi0.map (fun u ↦ (L u).card + 1)).sum + pi0.length +
+      pi0.length * Nat.clog 2 (pi0.length + 2) + 2 * pi0.length
+  else
+    1
+
+/-- Upper bound on the executed operation count of Phase C. -/
+theorem featPhaseCExecOps_le (avail : Finset (Fin K)) (L : Fin N → Finset (Fin K))
+    (pi0 : List (Fin N)) :
+    featPhaseCExecOps avail L pi0 ≤
+      pi0.length * (K + 4 + Nat.clog 2 (pi0.length + 2)) + 1 := by
+  unfold featPhaseCExecOps
+  split_ifs with h
+  · have hsum : (pi0.map (fun u ↦ (L u).card + 1)).sum ≤ pi0.length * (K + 1) := by
+      clear h
+      induction pi0 with
+      | nil => simp
+      | cons u us ih =>
+        have hL : (L u).card ≤ K := by simpa [Fintype.card_fin] using Finset.card_le_univ (L u)
+        simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.add_mul, one_mul]
+        omega
+    have : pi0.length * (K + 1) + pi0.length + pi0.length * Nat.clog 2 (pi0.length + 2) +
+        2 * pi0.length = pi0.length * (K + 4 + Nat.clog 2 (pi0.length + 2)) := by ring
+    omega
+  · omega
 
 end PhaseC
 

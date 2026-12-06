@@ -24,14 +24,14 @@ import Papers.arxiv_2203_06857.ScalarBalanceAndShocks
 
 Formalizes Section 4 of K. R. Arun and Phoolan Prasad, *System of Kinematical Conservation Laws
 (KCL): A Review Article* (`arXiv:2203.06857v1`), under standard Lean axioms (complementing
-`Papers.arxiv-2203.06857.ScalarBalanceAndShocks` and
-`Papers.arxiv-2203.06857.ScalarEntropyWellPosedness`, which formalize Sections 2–3):
+`Papers.arxiv_2203_06857.ScalarBalanceAndShocks` and
+`Papers.arxiv_2203_06857.ScalarEntropyWellPosedness`, which formalize Sections 2–3):
 
 1. **General $n$-component $1\mathrm{D}$ systems of conservation laws**: integral conservation
    balance, divergence-form conservation PDE, and Jacobian quasilinear PDE on
    `EuclideanSpace ℝ (Fin n)`, together with their equivalences under $C^1$ regularity and
    invertible state Jacobian.
-2. **One-dimensional polytropic Euler gasdynamics**: conservative state $(\rho, q, \rho E)$,
+2. **One-dimensional polytropic Euler gasdynamics**: primitive state $(\rho, q, p)$,
    quasilinear matrix form, sound speed $a = \sqrt{\gamma p / \rho}$, exact characteristic
    polynomial $(X - (q - a))(X - q)(X - (q + a))$ and eigenvectors/eigenvalues,
    supersonic/subsonic relative velocities for forward-facing $3$-shocks, and strict specific
@@ -53,14 +53,14 @@ Formalizes Section 4 of K. R. Arun and Phoolan Prasad, *System of Kinematical Co
 ## Source correspondence
 
 - `KCL_review_article.tex` (`arXiv:2203.06857v1`), Section 4:
-  - Eqs. –: `SatisfiesSystemIntegralBalanceOn`,
+  - Eqs. (4.1)–(4.3): `SatisfiesSystemIntegralBalanceOn`,
     `SatisfiesSystemConservationPDEOn`, `SatisfiesSystemQuasilinearPDEOn`, `systemJacobianMatrix`,
     `satisfiesSystemIntegralBalanceOn_iff_pde`, `satisfiesSystemConservationPDEOn_iff_quasilinear`,
     `satisfiesSystemQuasilinearPDEOn_iff_solved`.
-  - Eqs. –: `polytropicEulerState`, `polytropicEulerMatrix`,
-    `SatisfiesPolytropicEuler1DOn`, `satisfiesPolytropicEuler1DOn_iff_matrix`,
-    `polytropicSoundSpeed`, `charpoly_polytropicEulerMatrix`,
-    `exists_mulVec_polytropicEulerMatrix_eq_smul_iff`.
+  - Eqs. (4.4)–(4.9) (labeled `4.8`–`4.13` in source): `polytropicEulerState`,
+    `polytropicEulerMatrix`, `SatisfiesPolytropicEuler1DOn`,
+    `satisfiesPolytropicEuler1DOn_iff_matrix`, `polytropicSoundSpeed`,
+    `charpoly_polytropicEulerMatrix`, `exists_mulVec_polytropicEulerMatrix_eq_smul_iff`.
   - Forward-facing $3$-shock inequalities and entropy increase: `IsForwardFacingThreeShock`,
     `IsForwardFacingThreeShock.supersonic_ahead`, `IsForwardFacingThreeShock.mach_ahead_gt_one`,
     `IsForwardFacingThreeShock.subsonic_behind`, `polytropicNormalShock_forwardFacing_and_entropy`.
@@ -70,7 +70,7 @@ Formalizes Section 4 of K. R. Arun and Phoolan Prasad, *System of Kinematical Co
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff Interval Matrix
 open MeasureTheory Set
@@ -84,6 +84,7 @@ section SystemConservationLaws
 /-- Integral conservation balance for an $n$-component system on `EuclideanSpace ℝ (Fin n)`:
 $\frac{d}{dt} \int_{x_\ell}^{x_r} \mathbf{H}(\mathbf{u}(x, t))\,dx =
 \mathbf{F}(\mathbf{u}(x_\ell, t)) - \mathbf{F}(\mathbf{u}(x_r, t))$. -/
+@[expose]
 def SatisfiesSystemIntegralBalanceOn {n : ℕ} (Ix It : Set ℝ)
     (H F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (u : ℝ → ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -108,6 +109,7 @@ lemma satisfiesSystemIntegralBalanceOn_iff {n : ℕ} {Ix It : Set ℝ}
 
 /-- Conservative system PDE $\partial_t \mathbf{H}(\mathbf{u}) + \partial_x \mathbf{F}(\mathbf{u})
 = 0$ on $I_x \times I_t$. -/
+@[expose]
 def SatisfiesSystemConservationPDEOn {n : ℕ} (Ix It : Set ℝ)
     (H F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (u : ℝ → ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -129,6 +131,7 @@ lemma satisfiesSystemConservationPDEOn_iff {n : ℕ} {Ix It : Set ℝ}
 
 /-- Quasilinear system PDE $D\mathbf{H}(\mathbf{u}) \mathbf{u}_t +
 D\mathbf{F}(\mathbf{u}) \mathbf{u}_x = 0$ on $I_x \times I_t$. -/
+@[expose]
 def SatisfiesSystemQuasilinearPDEOn {n : ℕ} (Ix It : Set ℝ)
     (H F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (u : ℝ → ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -157,6 +160,7 @@ lemma satisfiesSystemQuasilinearPDEOn_iff {n : ℕ} {Ix It : Set ℝ}
 /-- Coordinate Jacobian matrix $[\nabla_{\mathbf{u}} \mathbf{G}]_{ij} = \partial G_i / \partial u_j$
 of a map $\mathbf{G} : \mathrm{EuclideanSpace}\;\mathbb{R}\;(\mathrm{Fin}\;n) \to
 \mathrm{EuclideanSpace}\;\mathbb{R}\;(\mathrm{Fin}\;n)$. -/
+@[expose]
 noncomputable def systemJacobianMatrix {n : ℕ}
     (G : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (v : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
@@ -250,6 +254,7 @@ section PolytropicEuler1D
 
 /-- Primitive state vector $\mathbf{u} = (\rho, q, p) \in \mathbb{R}^3$ for one-dimensional
 polytropic gasdynamics. -/
+@[expose]
 def polytropicEulerState (ρ q p : ℝ) (i : Fin 3) : ℝ :=
   match i.1 with
   | 0 => ρ
@@ -279,6 +284,7 @@ variables $(\rho, q, p)$:
     0 & \gamma p & q
   \end{pmatrix}.
 \] -/
+@[expose]
 noncomputable def polytropicEulerMatrix (γ ρ q p : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     match i.1, j.1 with
@@ -329,6 +335,7 @@ lemma polytropicEulerMatrix_def (γ ρ q p : ℝ) :
 /-- One-dimensional polytropic Euler equations in primitive variables $(\rho, q, p)$:
 $\rho_t + q \rho_x + \rho q_x = 0$, $q_t + q q_x + \rho^{-1} p_x = 0$, and
 $p_t + q p_x + \gamma p q_x = 0$. -/
+@[expose]
 def SatisfiesPolytropicEuler1DOn (Ix It : Set ℝ) (γ : ℝ) (ρ q p : ℝ → ℝ → ℝ) : Prop :=
   ∀ x ∈ Ix, ∀ t ∈ It,
     deriv (fun s ↦ ρ x s) t + q x t * deriv (fun y ↦ ρ y t) x +
@@ -421,6 +428,7 @@ theorem satisfiesPolytropicEuler1DOn_iff_matrix {Ix It : Set ℝ} {γ : ℝ} {ρ
     exact ⟨by linarith, by linarith, by linarith⟩
 
 /-- Polytropic local sound speed $a(\gamma, \rho, p) = \sqrt{\gamma p / \rho}$. -/
+@[expose]
 noncomputable def polytropicSoundSpeed (γ ρ p : ℝ) : ℝ :=
   Real.sqrt (γ * p / ρ)
 
@@ -553,6 +561,7 @@ theorem exists_mulVec_polytropicEulerMatrix_eq_smul_iff {γ ρ q p c : ℝ}
 /-- Lax admissibility inequality $q_r + a_r < S < q_\ell + a_\ell$ for a forward-facing shock in
 the third characteristic field $c_3 = q + a$ separating behind-shock left state
 $(\rho_\ell, q_\ell, p_\ell)$ and ahead-of-shock right state $(\rho_r, q_r, p_r)$. -/
+@[expose]
 def IsForwardFacingThreeShock (γ S ρℓ qℓ pℓ ρr qr pr : ℝ) : Prop :=
   qr + polytropicSoundSpeed γ ρr pr < S ∧ S < qℓ + polytropicSoundSpeed γ ρℓ pℓ
 

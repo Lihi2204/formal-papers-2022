@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nizar El Idrissi and Samir Kabbaj,
    "Functions with a maximal number of finite invariant or internally-1-quasi-invariant sets or
-   supersets", arXiv:2210.11412, https://arxiv.org/abs/2210.11412 (2023). Original paper
+   supersets", arXiv:2210.11412v2, https://arxiv.org/abs/2210.11412 (2023). Original paper
    copyright (c) 2023 Nizar El Idrissi and Samir Kabbaj, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -63,7 +63,7 @@ and the pairwise infinite-orbit intersection property `P̃(φ)` for a discrete d
 Corresponds to `article.tex`, Sections 3.2 and 3.3
 (lines 315–432):
 
-- `\label{defXi}` (and introductory uniqueness note on lines 317–325):
+- Definition 3.1 (and introductory uniqueness note, `article.tex:317–325`):
   `orbitIntersectionDomain`, `orbitIntersectionDomain_def`,
   `mem_orbitIntersectionDomain_iff`, `orbitHitTime`,
   `orbitHitTime_def`, `iterate_orbitHitTime`, `orbitHitTime_le`,
@@ -76,36 +76,36 @@ Corresponds to `article.tex`, Sections 3.2 and 3.3
   `orbitMeet_def`, `isOrbitMeetMinimizer_orbitMeet`,
   `orbitMeet_mem_iInter`,
   `orbitMeet_eq_of_isOrbitMeetMinimizer_of_forall_infinite`.
-- Unlabelled example (lines 330–332):
+- Example 3.1 (`article.tex:330–332`):
   `iInter_forwardOrbit_cofinite_of_forall_cofinite`,
   `mem_orbitIntersectionDomain_of_forall_cofinite`.
-- `\label{lemmaIntersOrb}`:
+- Lemma 3.6 (`article.tex:334–345`):
   `iInter_forwardOrbit_eq_forwardOrbit_of_isOrbitMeetMinimizer`,
   `iInter_forwardOrbit_eq_forwardOrbit_orbitMeet`.
-- `\label{lemmaNonEmptyIntersectionOfTwoInfOrbIsInfinite}`:
+- Lemma 3.7 (`article.tex:347–356`):
   `forwardOrbit_inter_infinite_of_infinite_of_inter_nonempty`,
   `forwardOrbit_inter_infinite_of_infinite_of_inter_nonempty'`.
-- `\label{corollaryIntersectionOfFinitelyManyOrbitsIsInfinite}`:
+- Corollary 3.4 (`article.tex:359–368`):
   `iInter_forwardOrbit_infinite_of_pairwise_inter`,
   `mem_orbitIntersectionDomain_of_pairwise_inter`.
-- `\label{lemmaInclusionOfDPhi}`:
+- Lemma 3.8 (`article.tex:372–380`):
   `mem_orbitIntersectionDomain_subset_infinite_or_finite`.
-- Unlabelled definition of `P̃(φ)` (lines 388–391):
+- Definition 3.2 (`article.tex:388–391`):
   `PairwiseInfiniteOrbitsIntersect`,
   `pairwiseInfiniteOrbitsIntersect_def`,
   `pairwiseInfiniteOrbitsIntersect_iff`.
-- `\label{remarkPtilde}`:
+- Remark 3.2 (`article.tex:393–397`):
   `pairwiseInfiniteOrbitsIntersect_iff_inter_nonempty`.
-- Unlabelled example (lines 399–404):
+- Example 3.2 (`article.tex:399–404`):
   `pairwiseInfiniteOrbitsIntersect_of_finite`,
   `pairwiseInfiniteOrbitsIntersect_of_exists_cofinite`.
-- `\label{lemmaCharacOfPTildeInTermsOfDPhi}`:
+- Lemma 3.9 (`article.tex:406–415`):
   `pairwiseInfiniteOrbitsIntersect_iff_subset_orbitIntersectionDomain`.
-- `\label{lemmaOrbCofPtildeHolds}`:
+- Lemma 3.10 (`article.tex:417–424`):
   `pairwiseInfiniteOrbitsIntersect_of_exists_cofinite`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_11412
 
@@ -120,14 +120,14 @@ def orbitIntersectionDomain {I : Type*} (φ : I → I) : Set (NonemptyFinset I) 
 
 /-- Definitional unfolding of `orbitIntersectionDomain`. -/
 lemma orbitIntersectionDomain_def {I : Type*} (φ : I → I) :
-    orbitIntersectionDomain φ = {s | (⋂ a ∈ s.1, forwardOrbit φ a).Nonempty} :=
+    orbitIntersectionDomain φ = {s | (⋂ a ∈ s.1, forwardOrbit φ a).Nonempty} := by
   rfl
 
 /-- Membership characterization for `orbitIntersectionDomain`. -/
 @[simp, grind =]
 lemma mem_orbitIntersectionDomain_iff {I : Type*} {φ : I → I} {s : NonemptyFinset I} :
-    s ∈ orbitIntersectionDomain φ ↔ (⋂ a ∈ s.1, forwardOrbit φ a).Nonempty :=
-  Iff.rfl
+    s ∈ orbitIntersectionDomain φ ↔ (⋂ a ∈ s.1, forwardOrbit φ a).Nonempty := by
+  rfl
 
 /-- Minimal hitting time `m^z_a` of `z` along the forward `φ`-orbit of `a`: the least `m : ℕ`
 satisfying `(φ^[m]) a = z` when `z ∈ forwardOrbit φ a`, and `0` otherwise. -/
@@ -139,7 +139,7 @@ noncomputable def orbitHitTime {I : Type*} (φ : I → I) (a z : I) : ℕ :=
 lemma orbitHitTime_def {I : Type*} (φ : I → I) (a z : I) :
     orbitHitTime φ a z =
       (let _ := Classical.propDecidable
-      if h : z ∈ forwardOrbit φ a then Nat.find (mem_forwardOrbit_iff.mp h) else 0) :=
+      if h : z ∈ forwardOrbit φ a then Nat.find (mem_forwardOrbit_iff.mp h) else 0) := by
   rfl
 
 /-- When `z ∈ forwardOrbit φ a`, iterating `φ` `orbitHitTime φ a z` times at `a` reaches `z`. -/
@@ -189,7 +189,7 @@ noncomputable def orbitHitTimeSum {I : Type*} (φ : I → I) (s : Finset I) (z :
 
 /-- Definitional unfolding of `orbitHitTimeSum`. -/
 lemma orbitHitTimeSum_def {I : Type*} (φ : I → I) (s : Finset I) (z : I) :
-    orbitHitTimeSum φ s z = ∑ a ∈ s, orbitHitTime φ a z :=
+    orbitHitTimeSum φ s z = ∑ a ∈ s, orbitHitTime φ a z := by
   rfl
 
 /-- A point `z : I` is an orbit-meet minimizer for `s : Finset I` under `φ` if `z` belongs to the
@@ -203,7 +203,7 @@ def IsOrbitMeetMinimizer {I : Type*} (φ : I → I) (s : Finset I) (z : I) : Pro
 lemma isOrbitMeetMinimizer_def {I : Type*} (φ : I → I) (s : Finset I) (z : I) :
     IsOrbitMeetMinimizer φ s z =
       (z ∈ (⋂ a ∈ s, forwardOrbit φ a) ∧
-        ∀ w ∈ (⋂ a ∈ s, forwardOrbit φ a), orbitHitTimeSum φ s z ≤ orbitHitTimeSum φ s w) :=
+        ∀ w ∈ (⋂ a ∈ s, forwardOrbit φ a), orbitHitTimeSum φ s z ≤ orbitHitTimeSum φ s w) := by
   rfl
 
 /-- Characterization of `IsOrbitMeetMinimizer`. -/
@@ -211,8 +211,8 @@ lemma isOrbitMeetMinimizer_def {I : Type*} (φ : I → I) (s : Finset I) (z : I)
 lemma isOrbitMeetMinimizer_iff {I : Type*} {φ : I → I} {s : Finset I} {z : I} :
     IsOrbitMeetMinimizer φ s z ↔
       z ∈ (⋂ a ∈ s, forwardOrbit φ a) ∧
-        ∀ w ∈ (⋂ a ∈ s, forwardOrbit φ a), orbitHitTimeSum φ s z ≤ orbitHitTimeSum φ s w :=
-  Iff.rfl
+        ∀ w ∈ (⋂ a ∈ s, forwardOrbit φ a), orbitHitTimeSum φ s z ≤ orbitHitTimeSum φ s w := by
+  rfl
 
 /-- Every finite set `s : Finset I` whose forward orbits have nonempty joint intersection admits
 an orbit-meet minimizer. -/
@@ -304,18 +304,21 @@ theorem unique_isOrbitMeetMinimizer_of_forall_infinite {I : Type*} {φ : I → I
 /-- Noncanonical nearest joint-orbit intersection map `ξ_φ : D_φ → I`, choosing an orbit-meet
 minimizer for each `s : orbitIntersectionDomain φ`. -/
 noncomputable def orbitMeet {I : Type*} (φ : I → I) (s : orbitIntersectionDomain φ) : I :=
-  Classical.choose (exists_isOrbitMeetMinimizer φ s.1.1 s.2)
+  Classical.choose
+    (exists_isOrbitMeetMinimizer φ s.1.1 (mem_orbitIntersectionDomain_iff.mp s.2))
 
 /-- Definitional unfolding of `orbitMeet`. -/
 lemma orbitMeet_def {I : Type*} (φ : I → I) (s : orbitIntersectionDomain φ) :
-    orbitMeet φ s = Classical.choose (exists_isOrbitMeetMinimizer φ s.1.1 s.2) :=
+    orbitMeet φ s = Classical.choose
+      (exists_isOrbitMeetMinimizer φ s.1.1 (mem_orbitIntersectionDomain_iff.mp s.2)) := by
   rfl
 
 /-- `orbitMeet φ s` is an orbit-meet minimizer for `s.1.1` under `φ`. -/
 theorem isOrbitMeetMinimizer_orbitMeet {I : Type*} (φ : I → I)
     (s : orbitIntersectionDomain φ) :
     IsOrbitMeetMinimizer φ s.1.1 (orbitMeet φ s) :=
-  Classical.choose_spec (exists_isOrbitMeetMinimizer φ s.1.1 s.2)
+  Classical.choose_spec
+    (exists_isOrbitMeetMinimizer φ s.1.1 (mem_orbitIntersectionDomain_iff.mp s.2))
 
 /-- `orbitMeet φ s` belongs to the joint forward-orbit intersection
 `⋂ a ∈ s.1.1, forwardOrbit φ a`. -/
@@ -487,7 +490,7 @@ def PairwiseInfiniteOrbitsIntersect {I : Type*} (φ : I → I) : Prop :=
 lemma pairwiseInfiniteOrbitsIntersect_def {I : Type*} (φ : I → I) :
     PairwiseInfiniteOrbitsIntersect φ =
       ∀ a b : I, (forwardOrbit φ a).Infinite → (forwardOrbit φ b).Infinite →
-        (forwardOrbit φ a ∩ forwardOrbit φ b).Infinite :=
+        (forwardOrbit φ a ∩ forwardOrbit φ b).Infinite := by
   rfl
 
 /-- Characterization of `PairwiseInfiniteOrbitsIntersect`. -/
@@ -495,8 +498,8 @@ lemma pairwiseInfiniteOrbitsIntersect_def {I : Type*} (φ : I → I) :
 lemma pairwiseInfiniteOrbitsIntersect_iff {I : Type*} {φ : I → I} :
     PairwiseInfiniteOrbitsIntersect φ ↔
       ∀ a b : I, (forwardOrbit φ a).Infinite → (forwardOrbit φ b).Infinite →
-        (forwardOrbit φ a ∩ forwardOrbit φ b).Infinite :=
-  Iff.rfl
+        (forwardOrbit φ a ∩ forwardOrbit φ b).Infinite := by
+  rfl
 
 /-- `PairwiseInfiniteOrbitsIntersect φ` holds if and only if any two infinite forward orbits under
 `φ` have nonempty intersection. -/

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ehud Aharoni, Moran Baruch, Pradip Bose,
    Alper Buyuktosunoglu, Nir Drucker, Subhankar Pal, Tomer Pelleg, Kanthi Sarpatwar, Hayim
    Shaul, Omri Soceanu, Roman Vaculin, "Efficient Pruning for Machine Learning Under Homomorphic
-   Encryption", arXiv:2207.03384, https://arxiv.org/abs/2207.03384, DOI:
+   Encryption", arXiv:2207.03384 (v1), https://arxiv.org/abs/2207.03384, DOI:
    https://doi.org/10.1007/978-3-031-51482-1_11. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Positivity
 
 Formalizes the probabilistic analysis of uniform random pruning in Sections 6.1 and 6.2
 (`main.tex:651-653, 686-687`) of *Efficient Pruning for Machine Learning Under Homomorphic
-Encryption* (`arXiv:2207.03384`, Aharoni et al., 2022).
+Encryption* (`arXiv:2207.03384v1`, Aharoni et al., 2022).
 
 ## Main definitions
 
@@ -294,9 +294,20 @@ noncomputable def bernoulliMatrixMeasure (M N : ℕ) (p : unitInterval) :
     Measure (Fin M × Fin N → ℝ) :=
   Measure.pi fun _ : Fin M × Fin N => bernoulliMeasure (0 : ℝ) (1 : ℝ) p
 
+/-- Defining formula for `bernoulliMatrixMeasure`. -/
+theorem bernoulliMatrixMeasure_eq (M N : ℕ) (p : unitInterval) :
+    bernoulliMatrixMeasure M N p =
+      Measure.pi fun _ : Fin M × Fin N => bernoulliMeasure (0 : ℝ) (1 : ℝ) p := by
+  rfl
+
 /-- View an outcome `ω : Fin M × Fin N → ℝ` as an `M × N` real matrix. -/
 def bernoulliMatrix {M N : ℕ} (ω : Fin M × Fin N → ℝ) : Matrix (Fin M) (Fin N) ℝ :=
   Matrix.of fun i j => ω (i, j)
+
+/-- Entrywise formula for `bernoulliMatrix`. -/
+theorem bernoulliMatrix_apply {M N : ℕ} (ω : Fin M × Fin N → ℝ) (i : Fin M) (j : Fin N) :
+    bernoulliMatrix ω i j = ω (i, j) := by
+  rfl
 
 /-- `bernoulliMatrixMeasure` is a genuine probability measure. -/
 instance instIsProbabilityMeasureBernoulliMatrix (M N : ℕ) (p : unitInterval) :

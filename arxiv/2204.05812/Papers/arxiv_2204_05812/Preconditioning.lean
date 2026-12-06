@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 This module formalizes the mathematical assertions in Section 5 of Silvia Noschese
 and Lothar Reichel,
 *On the banded Toeplitz structured distance to symmetric positive semidefiniteness*
-(`arXiv:2204.05812`, *Electron. J. Linear Algebra* 38 (2022), pp. 260–273):
+(`arXiv:2204.05812v1`, *Electron. J. Linear Algebra* 38 (2022), pp. 260–273):
 
 - **Dirichlet vs. Neumann 1D finite-difference matrices**:
   On a uniform grid with spacing `h = 1 / (n + 1)` (`1 ≤ n`), the symmetric tridiagonal Toeplitz
@@ -51,15 +51,16 @@ and Lothar Reichel,
 
 ## Source correspondence
 
-Corresponds to `paperfinal.tex`, Section 5 (,
-, eq. 17 and lines 803–812; commented draft text at lines 771–796 is excluded).
+Corresponds to `paperfinal.tex`, Section 5 (Eqs. (15)–(16) and lines 803–812; uncompiled
+draft text at lines 771–796 is excluded).
 
 ## Formalization Notes
 
-None.
+All Section 5 results explicitly record `1 ≤ n` so the grid step `h = 1 / (n + 1)` and
+boundary projections `e₀, e_{n-1}` are well-defined (`paperfinal.tex:804-811`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,7 +69,7 @@ namespace Papers.arxiv_2204_05812
 open Matrix
 
 /-- The rank-one boundary projection `e_r e_rᵀ` at coordinate `r : Fin n`. -/
-def boundaryProj {n : ℕ} (r : Fin n) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] def boundaryProj {n : ℕ} (r : Fin n) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if i = r ∧ j = r then 1 else 0
 
 theorem boundaryProj_def {n : ℕ} (r : Fin n) :
@@ -80,7 +81,7 @@ theorem boundaryProj_def {n : ℕ} (r : Fin n) :
 /-- Scaled 1D finite-difference Neumann Laplacian
 `(1 / h²) (T_{(1)} - e₀ e₀ᵀ - e_{n-1} e_{n-1}ᵀ)` with `h = 1 / (n + 1)` and
 `T_{(1)} = (n; 1; -1, 2, -1)` (`1 ≤ n`). -/
-def neumannFiniteDiffMatrix {n : ℕ} (hn : 1 ≤ n) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] def neumannFiniteDiffMatrix {n : ℕ} (hn : 1 ≤ n) : Matrix (Fin n) (Fin n) ℝ :=
   let h : ℝ := 1 / ((n : ℝ) + 1)
   (1 / h ^ 2) •
     (tridiagToeplitz n (-1) 2 (-1) -

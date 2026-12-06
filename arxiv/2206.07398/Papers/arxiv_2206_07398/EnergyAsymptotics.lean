@@ -21,7 +21,7 @@ import TauCeti.Topology.Order.MonotoneConvergence
 /-!
 # Free-Energy Lower Bounds, Asymptotic Convergence, and Steady-State Conjecture
 
-Formalization of the second half of Section 3 (, lines 424–480) of Giunta,
+Formalization of the second half of Section 3 (`ems_giuntaetal.tex`, lines 424–480) of Giunta,
 Hillen, Lewis, and Potts (`arXiv:2206.07398v1`), under standard Lean axioms: uniform lower bounds
 for the multi-species free-energy functional from mass conservation, asymptotic energy convergence
 along positive classical trajectories, finite-time stationarity upon reaching the infimal energy,
@@ -47,16 +47,16 @@ non-vacuity witnesses.
 ## Source correspondence
 
 - `ems_giuntaetal.tex` (`arXiv:2206.07398v1`),
-  Section 3 (, `Eqs. \eqref{eq:prelim}`, `\eqref{eq:Ebounded_below}`,
-  `\eqref{eq:setE}`, Propositions  and ,
-  finite-time minimum stationarity on lines 468–469, and Conjecture on line 476).
+  Section 3 (lines 424–480: energy lower-bound estimates on lines 431–446, asymptotic energy
+  limit set on line 460, Propositions 3 and 4, finite-time minimum stationarity on lines 468–469,
+  and Conjecture 5 on line 476).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -154,7 +154,9 @@ theorem energyFunctional_ge_lowerBound {n N : ℕ} {L : Fin n → ℝ} [∀ j, F
           ∑ i : Fin N, ∑ j : Fin N, |γ i j| * speciesMass u₀ i * speciesMass u₀ j ≤
       energyFunctional D γ K (u t) := by
   have hK_int : Integrable K volume := hK_inf.integrable le_top
-  have hu_cont : ∀ i, Continuous (u t i) := fun i ↦ (hu.1.2.1 t ht i).continuous
+  have htraj := (isPositiveClassicalTrajectory_def D γ K u₀ u).mp hu
+  have hc2 := ((isClassicalTrajectory_def D γ K u₀ u).mp htraj.1).2.1
+  have hu_cont : ∀ i, Continuous (u t i) := fun i ↦ (hc2 t ht i).continuous
   have hu_int : ∀ i, Integrable (u t i) volume := fun i ↦
     (hu_cont i).integrable_of_hasCompactSupport (.of_compactSpace _)
   rw [energyFunctional_eq_entropy_add_interaction D γ hK_int hu_cont]
@@ -174,7 +176,7 @@ theorem energyFunctional_ge_lowerBound {n N : ℕ} {L : Fin n → ℝ} [∀ j, F
           ENNReal.toReal_ofReal (torusVolume_pos L).le, smul_eq_mul, mul_comm]
       rw [hc]
       exact integral_mono (integrable_const _) (hfun_int i) fun x ↦
-        mul_log_ge_neg_exp_neg_one (hu.2 t ht i x).le
+        mul_log_ge_neg_exp_neg_one (htraj.2 t ht i x).le
     calc -Real.exp (-1) * torusVolume L * (∑ i : Fin N, D i)
         = ∑ i : Fin N, D i * (-Real.exp (-1) * torusVolume L) := by
           rw [Finset.mul_sum]
@@ -185,9 +187,9 @@ theorem energyFunctional_ge_lowerBound {n N : ℕ} {L : Fin n → ℝ} [∀ j, F
     rw [eLpNorm_one_eq_lintegral_eNorm (hu_int i).aestronglyMeasurable,
       ← integral_norm_eq_lintegral_eNorm (hu_int i).aestronglyMeasurable]
     have hpos_eq : (fun x ↦ ‖u t i x‖) = u t i :=
-      funext fun x ↦ Real.norm_of_nonneg (hu.2 t ht i x).le
+      funext fun x ↦ Real.norm_of_nonneg (htraj.2 t ht i x).le
     rw [hpos_eq, ← speciesMass_def]
-    exact speciesMass_eq_initial hK_int hu.1 i ht
+    exact speciesMass_eq_initial hK_int htraj.1 i ht
   have hint_ge :
       -((1 / 2 : ℝ) * (eLpNorm K ∞ volume).toReal *
           ∑ i : Fin N, ∑ j : Fin N, |γ i j| * speciesMass u₀ i * speciesMass u₀ j) ≤
@@ -493,17 +495,17 @@ theorem exists_positive_inhomogeneous_energyDissipation_pos :
       ∏ j : Fin 1, (fourier (T := ![(1 : ℝ)] j) 1 (torusCoordLine xQuarter 0 r j) : ℂ)) 0 = _
     rw [hd_re]
     simp only [Complex.reCLM_apply, torusCoordLine_zero, Fin.prod_univ_one]
+    have hL0 : (![(1 : ℝ)] 0 : ℝ) = 1 := rfl
     have hxQ : (fourier (T := ![(1 : ℝ)] 0) 1 (xQuarter 0) : ℂ) =
         Complex.exp (((π / 2 : ℝ) : ℂ) * Complex.I) := by
-      change (fourier (T := (1 : ℝ)) 1 ((1 / 4 : ℝ) : AddCircle (1 : ℝ)) : ℂ) = _
-      rw [fourier_coe_apply]
-      congr 1
-      push_cast
-      ring
-    rw [hxQ]
-    have hL0 : (![(1 : ℝ)] 0 : ℝ) = 1 := rfl
-    rw [hL0, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_pi_div_two,
-      Real.sin_pi_div_two]
+      let t : AddCircle (1 : ℝ) := xQuarter 0
+      have ht : t = ((1 / 4 : ℝ) : AddCircle (1 : ℝ)) := by
+        dsimp [t, xQuarter]; exact torusMk_apply ![(1 : ℝ)] ![1 / 4] 0
+      change (fourier (T := (1 : ℝ)) 1 t : ℂ) = _
+      rw [ht, fourier_coe_apply]
+      congr 1; push_cast; ring
+    rw [hxQ, hL0, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+      Real.cos_pi_div_two, Real.sin_pi_div_two]
     have hc : (2 * ↑π * Complex.I * (1 : ℤ) / ((1 : ℝ) : ℂ) *
         (((0 : ℝ) : ℂ) + ((1 : ℝ) : ℂ) * Complex.I)) = ((-2 * π : ℝ) : ℂ) := by
       push_cast; ring_nf; rw [Complex.I_sq]; ring

@@ -56,7 +56,7 @@ Berge-perfect simple graph is quasiperfect under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_14894
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmet Batal, "Bounding the multiplicities
    of eigenvalues of graph matrices in terms of circuit rank using a new approach",
-   arXiv:2212.11643, https://arxiv.org/abs/2212.11643. Original paper copyright (c) 2022 the
+   arXiv:2212.11643v1, https://arxiv.org/abs/2212.11643. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,6 +21,7 @@ import Mathlib.FieldTheory.Finiteness
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Lint
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -87,7 +88,7 @@ attained with equality:
 ## Source correspondence
 
 - Section 3, paragraph 2 (`main.tex` lines 347–348, cycle graphs $C_k$ and $C_{4k}$ attaining
-  `\eqref{inqmain}`, `\eqref{inqa}`, and the 1st and 3rd inequalities of `\label{thethm}`):
+  Eq. (8), Eq. (11), and the 1st and 3rd inequalities of Theorem 0.1):
   `isEvenGraph_cycleGraph`, `oddDegCount_cycleGraph`, `notEvenIndicator_cycleGraph`,
   `connected_cycleGraph`, `card_connectedComponent_cycleGraph`, `evenCompCount_cycleGraph`,
   `card_edgeFinset_cycleGraph`, `cyclomaticNumber_cycleGraph`, `isUnicyclic_cycleGraph`,
@@ -100,8 +101,8 @@ attained with equality:
   `eigMultiplicity_adjMatrix_cycleGraph_four_mul_zero_eq_bound`,
   `eigMultiplicity_lapMatrix_cycleGraph_four_mul_two_eq_bound`,
   `eigMultiplicity_signlessLapMatrix_cycleGraph_four_mul_two_eq_bound`.
-- Section 3, paragraph 3 (`main.tex` line 349, odd trees $T$ attaining `\eqref{inqai}` and the
-  letter-$H$ tree attaining the 2nd inequality of `\label{thethm}`):
+- Section 3, paragraph 3 (`main.tex` line 349, odd trees $T$ attaining Eq. (12) and the
+  letter-$H$ tree attaining the 2nd inequality of Theorem 0.1):
   `twoNullity_adjMatrix_add_one_of_isTree_of_isOddGraph`,
   `twoNullity_adjMatrix_add_one_eq_bound_of_isTree_of_isOddGraph`, `letterHGraph`,
   `instDecidableRelLetterHGraphAdj`, `letterHGraph_adj`, `connected_letterHGraph`,
@@ -109,7 +110,7 @@ attained with equality:
   `twoNullity_adjMatrix_add_one_letterHGraph`, `eigMultiplicity_adjMatrix_letterHGraph_one`,
   `eigMultiplicity_adjMatrix_letterHGraph_one_eq_bound`.
 - Section 3, paragraph 4 (`main.tex` line 351, odd complete graphs $K_{2k+1}$ attaining
-  `\eqref{inqtirt}` and the 4th inequality of `\label{thethm}`):
+  Eq. (14) and the 4th inequality of Theorem 0.1):
   `isEvenGraph_complete_odd`, `card_connectedComponent_complete_odd`,
   `parityLapMatrix_add_one_complete_odd`, `twoNullity_parityLapMatrix_add_one_complete_odd`,
   `bicycleDim_complete_odd`, `twoNullity_parityLapMatrix_add_one_complete_odd_eq_bound`,
@@ -118,7 +119,7 @@ attained with equality:
   `eigMultiplicity_signlessLapMatrix_complete_odd_eq_bound`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -624,13 +625,14 @@ theorem twoNullity_adjMatrix_add_one_eq_bound_of_isTree_of_isOddGraph {V : Type*
 
 /-- The $6$-vertex tree in the shape of the letter $H$ on `Fin 6`, with left vertical stroke
 `{0, 1}` and `{2, 1}`, crossbar `{1, 4}`, and right vertical stroke `{3, 4}` and `{5, 4}`. -/
-def letterHGraph : SimpleGraph (Fin 6) where
+@[expose, nolint defsWithUnderscore] def letterHGraph : SimpleGraph (Fin 6) where
   Adj u v :=
     s(u, v) = s(0, 1) ∨ s(u, v) = s(2, 1) ∨ s(u, v) = s(1, 4) ∨
       s(u, v) = s(3, 4) ∨ s(u, v) = s(5, 4)
   symm := ⟨fun _ _ h ↦ by rwa [Sym2.eq_swap]⟩
   loopless := ⟨fun u ↦ by fin_cases u <;> decide⟩
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelLetterHGraphAdj : DecidableRel letterHGraph.Adj :=
   fun u v ↦ inferInstanceAs
     (Decidable (s(u, v) = s(0, 1) ∨ s(u, v) = s(2, 1) ∨ s(u, v) = s(1, 4) ∨

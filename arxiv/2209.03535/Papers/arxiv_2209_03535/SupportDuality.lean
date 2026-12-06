@@ -21,11 +21,10 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 /-!
 # Support-Value Duality for Controlled Invariant Funnels (`arXiv:2209.03535`)
 
-Formalization of Section 3.2.4 (eq. `\eqref{eq:dual_problem}`, lines 443–494 of `root.tex`
-`v1/v2`, supporting Corollary 1 `\label{eq:cor_invariance}` of `wileyNJD-AMA.tex` `v3`) of
-Taewan Kim, Purnanand Elango, and Behcet Acikmese, *Joint Synthesis of Trajectory and Controlled
-Invariant Funnel for Discrete-time Systems with Locally Lipschitz Nonlinearities*
-(`arXiv:2209.03535v3`).
+Formalization of the support-value dual SDP (supporting Corollary 1, Eqs. (19b)–(19d) of
+`wileyNJD-AMA.tex`) of Taewan Kim, Purnanand Elango, and Behcet Acikmese, *Joint Synthesis of
+Trajectory and Controlled Invariant Funnel for Discrete-time Systems with Locally Lipschitz
+Nonlinearities* (`arXiv:2209.03535v3`).
 
 ## Main declarations
 
@@ -33,13 +32,13 @@ Invariant Funnel for Discrete-time Systems with Locally Lipschitz Nonlinearities
   quadratic-form matrices of the support-value problem on $y_k = (\eta_k, \delta p_k, w_k)$.
 - `IsSupportDualFeasible`, `supportDualValue`, `supportDualValue_nonneg`: dual feasibility
   $S_k^0 - \sum_{i=1}^3 \lambda_k^i S_k^i \preceq 0$ with $\lambda_k^i \ge 0$
-  (`\eqref{eq:dual_problem}`) and nonnegativity of the optimal dual bound $\hat\beta_{k+1}$.
+  and nonnegativity of the optimal dual bound $\hat\beta_{k+1}$.
 - `lyapunovValue_next_le_of_supportDualFeasible`, `mem_scaledEllipsoid_next_of_supportDual`,
   `supportPrimalValues`, `primalSupportSup_le_dualValue`, `lyapunovValue_next_le_supportDualValue`:
   weak duality $\beta_{k+1}^* \le \hat\beta_{k+1}$ and one-step scaled-ellipsoid propagation.
 - `supportDualFeasible_of_lmi`, `lamW_le_alpha_of_lmi`, `supportDualValue_le_alpha_of_lmi`:
   automatic deduction of support-value dual feasibility and $\hat\beta_{k+1} \le \alpha$ from
-  feasibility of Theorem 1's 5-block LMI `\eqref{eq:LMI}`.
+  feasibility of Theorem 1's 5-block LMI (Eq. (17)).
 -/
 
 public section
@@ -129,7 +128,7 @@ lemma supportMatrixS3_def :
         (Matrix.fromBlocks (0 : Matrix (Fin np) (Fin np) ℝ) 0 0
           (1 : Matrix (Fin nw) (Fin nw) ℝ)) := by rfl
 
-/-- Dual feasibility for the support-value SDP `\eqref{eq:dual_problem}`: nonnegative multipliers
+/-- Dual feasibility for the support-value SDP: nonnegative multipliers
 $\lambda_1, \lambda_2, \lambda_3 \ge 0$ such that
 $S^0 - \lambda_1 S^1 - \lambda_2 S^2 - \lambda_3 S^3 \preceq 0$. -/
 def IsSupportDualFeasible
@@ -232,7 +231,7 @@ theorem quad_supportMatrixS3
   simp only [y, Matrix.fromBlocks_mulVec, Matrix.zero_mulVec, Matrix.one_mulVec, add_zero,
     zero_add, dotProduct_sumElim, dotProduct_zero, Sum.elim_comp_inr]
 
-/-- **Weak duality for the support-value problem** (Section 3.2.4, eq. `\eqref{eq:dual_problem}`):
+/-- **Weak duality for the support-value problem** (supporting Corollary 1, Section 3.2.2):
 if `(lam1, lam2, lam3)` is dual feasible (`IsSupportDualFeasible`), then for every feasible triple
 `(η, δp, w)` satisfying `η ∈ stateEllipsoid Q`, `‖δp‖ ≤ γ * ‖Ccl η + G w‖`,
 and `‖w‖ ≤ 1`, the next-step Lyapunov value satisfies
@@ -290,7 +289,7 @@ theorem mem_scaledEllipsoid_next_of_supportDual
   mem_scaledEllipsoid_iff_lyapunovValue.mpr
     (lyapunovValue_next_le_of_supportDualFeasible hdual hη hlip hw)
 
-/-- Optimal dual value $\hat\beta$ of `\eqref{eq:dual_problem}`, defined as the infimum of
+/-- Optimal dual value $\hat\beta$ of the support-value dual SDP, defined as the infimum of
 $\lambda_1 + \lambda_3$ over all dual-feasible triples $(\lambda_1, \lambda_2, \lambda_3)$. -/
 def supportDualValue
     (Acl : Matrix (Fin nx) (Fin nx) ℝ) (E : Matrix (Fin nx) (Fin np) ℝ)
@@ -359,8 +358,8 @@ lemma supportPrimalValues_def
         v = lyapunovValue Qnext
           (Acl.toEuclideanLin η + F.toEuclideanLin w + E.toEuclideanLin δp)} := by rfl
 
-/-- **Weak duality between optimal primal and dual support values**: when the dual
-problem `\eqref{eq:dual_problem}` is feasible, $\beta^* = \sup \mathrm{primal} \le \hat\beta$. -/
+/-- **Weak duality between optimal primal and dual support values**: when the support-value
+dual problem is feasible, $\beta^* = \sup \mathrm{primal} \le \hat\beta$. -/
 theorem primalSupportSup_le_dualValue
     {Acl : Matrix (Fin nx) (Fin nx) ℝ} {E : Matrix (Fin nx) (Fin np) ℝ}
     {F : Matrix (Fin nx) (Fin nw) ℝ} {Ccl : Matrix (Fin nq) (Fin nx) ℝ}
@@ -422,9 +421,8 @@ theorem lyapunovValue_next_le_supportDualValue
   rintro d ⟨lam1, lam2, lam3, hdual, rfl⟩
   exact lyapunovValue_next_le_of_supportDualFeasible hdual hη hlip hw
 
-/-- Any feasible point of the 5-block LMI `\eqref{eq:LMI}` automatically yields a dual-feasible
-triple `(max (α - lamW) 0, νp⁻¹, lamW)` for the support-value dual SDP `\eqref{eq:dual_problem}`.
--/
+/-- Any feasible point of the 5-block LMI (Eq. (17)) automatically yields a dual-feasible
+triple `(max (α - lamW) 0, νp⁻¹, lamW)` for the support-value dual SDP. -/
 theorem supportDualFeasible_of_lmi
     (A : Matrix (Fin nx) (Fin nx) ℝ) (B : Matrix (Fin nx) (Fin nu) ℝ)
     (E : Matrix (Fin nx) (Fin np) ℝ) (F : Matrix (Fin nx) (Fin nw) ℝ)
@@ -507,7 +505,7 @@ theorem lamW_le_alpha_of_lmi (hnx : 0 < nx)
   have hdiff : 0 ≤ α - lamW := (mul_nonneg_iff_of_pos_right hQpos).mp hnn
   linarith
 
-/-- When `0 < nx`, any feasible point of the 5-block LMI `\eqref{eq:LMI}` bounds the optimal dual
+/-- When `0 < nx`, any feasible point of the 5-block LMI (Eq. (17)) bounds the optimal dual
 value by `α`: `supportDualValue ... ≤ α`. -/
 theorem supportDualValue_le_alpha_of_lmi (hnx : 0 < nx)
     (A : Matrix (Fin nx) (Fin nx) ℝ) (B : Matrix (Fin nx) (Fin nu) ℝ)

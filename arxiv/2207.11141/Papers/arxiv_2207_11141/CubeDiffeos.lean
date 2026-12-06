@@ -67,8 +67,8 @@ Schmeding (`arXiv:2207.11141v2`), proved under standard Lean axioms:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2207.11141v2`):
-   (inclusion diagram, lines 598–633; Footnote 1, line 625) and
-   (2D surface residual diffeomorphisms, lines 1018–1058).
+  Section 3.2 (inclusion diagram, lines 598–633; Footnote 1, line 625) and
+  Section 5.2 (2D surface residual diffeomorphisms, lines 1018–1058).
 
 ## Formalization notes
 

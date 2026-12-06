@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Daniel Abreu, "Local maxima of white
-   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721,
+   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721v1,
    https://arxiv.org/abs/2210.06721, DOI: https://doi.org/10.1007/s00041-022-09979-7. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,29 +26,29 @@ import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
 This module formalizes the Rodrigues Hermite basis, short-time Fourier transform (STFT) and
 Bargmann identities, repaired STFT window–signal swap symmetry, and Gaussian Weyl–Heisenberg
 correlation kernels from Luis Daniel Abreu, *Local maxima of white noise spectrograms and Gaussian
-Entire Functions* (`arXiv:2210.06721`), under standard Lean axioms.
+Entire Functions* (`arXiv:2210.06721v1`), under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.06721».hermiteFun`, `Papers.«arxiv-2210.06721».hermiteFunLp`,
-  `Papers.«arxiv-2210.06721».hermiteFunBasis`: Rodrigues-normalized Hermite functions and their
+* `Papers.arxiv_2210_06721.hermiteFun`, `Papers.arxiv_2210_06721.hermiteFunLp`,
+  `Papers.arxiv_2210_06721.hermiteFunBasis`: Rodrigues-normalized Hermite functions and their
   orthonormal Hilbert basis of `L²(ℝ, ℂ)`.
-* `Papers.«arxiv-2210.06721».integral_norm_stft_sq_of_norm_eq_one`,
-  `Papers.«arxiv-2210.06721».bargmann_stft_hermiteZero`,
-  `Papers.«arxiv-2210.06721».bargmannTransformPi_hermiteFunLp`,
-  `Papers.«arxiv-2210.06721».stft_hermiteFunZero_hermiteFunLp`,
-  `Papers.«arxiv-2210.06721».stft_hermiteFunOne_hermiteFunLp`: STFT `L²` isometry and exact
+* `Papers.arxiv_2210_06721.integral_norm_stft_sq_of_norm_eq_one`,
+  `Papers.arxiv_2210_06721.bargmann_stft_hermiteZero`,
+  `Papers.arxiv_2210_06721.bargmannTransformPi_hermiteFunLp`,
+  `Papers.arxiv_2210_06721.stft_hermiteFunZero_hermiteFunLp`,
+  `Papers.arxiv_2210_06721.stft_hermiteFunOne_hermiteFunLp`: STFT `L²` isometry and exact
   Bargmann–STFT formulas for `h₀` and `h₁` against the Hermite basis.
-* `Papers.«arxiv-2210.06721».stftFun_swap_symm`, `Papers.«arxiv-2210.06721».stft_swap_symm`,
-  `Papers.«arxiv-2210.06721».norm_stft_swap`: window–signal swap symmetry of the STFT.
-* `Papers.«arxiv-2210.06721».weylHeisenbergKernel`,
-  `Papers.«arxiv-2210.06721».weylHeisenbergKernel_eq_phase_mul_stft_self`,
-  `Papers.«arxiv-2210.06721».weylHeisenbergKernel_hermiteFunLp`: Weyl–Heisenberg correlation
+* `Papers.arxiv_2210_06721.stftFun_swap_symm`, `Papers.arxiv_2210_06721.stft_swap_symm`,
+  `Papers.arxiv_2210_06721.norm_stft_swap`: window–signal swap symmetry of the STFT.
+* `Papers.arxiv_2210_06721.weylHeisenbergKernel`,
+  `Papers.arxiv_2210_06721.weylHeisenbergKernel_eq_phase_mul_stft_self`,
+  `Papers.arxiv_2210_06721.weylHeisenbergKernel_hermiteFunLp`: Weyl–Heisenberg correlation
   kernel and its Laguerre polynomial evaluation for all Hermite windows `h_r`.
 
 ## Source correspondence
 
-* Section 2.1 (`\label{eq_stft}`, `\label{Bargmann}`, `\label{hermiteT}`, `21136FIN.tex:251-293`):
+* Section 2.1 (Eq. (2.1), Eq. (2.2), Eq. (2.4), `21136FIN.tex:251-293`):
   `integral_norm_stft_sq_of_norm_eq_one`, `bargmann_stft_hermiteZero`, `hermiteFun`,
   `hermiteFunLp`, `hermiteFunBasis`, `stft_hermiteFunZero_hermiteFunLp`.
 * Sections 5.2–5.4 (`21136FIN.tex:1333-1430`): `stft_hermiteFunOne_hermiteFunLp`,
@@ -58,7 +58,7 @@ Entire Functions* (`arXiv:2210.06721`), under standard Lean axioms.
 ## Formalization notes
 
 * Sections 5.2–5.3 (`21136FIN.tex:1336, 1370, 1375-1377`): inline displays write `/\pi` where the
-  Hermite expansion uses `\bar{z}/\sqrt{\pi}` matching `\label{hermiteT}`, and the self-STFT
+  Hermite expansion uses `\bar{z}/\sqrt{\pi}` matching Eq. (2.4), and the self-STFT
   kernel representation carries the phase `exp(2 i x' (y - y'))`.
 * Section 5.3 (`21136FIN.tex:1384-1394`): the printed exponent
   `e^{i(x' y' - x y)} e^{-\frac{1}{2}(|z|^2 - |z'|^2)}` has sign typos; the Hermitian kernel has

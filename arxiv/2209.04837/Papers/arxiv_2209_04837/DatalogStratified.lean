@@ -380,11 +380,11 @@ end StratifiedProg
 a sequence of strata `Σ` followed by a final stratum `final` with designated target IDB `target`. -/
 structure StratifiedFormula (L : Language.{u, v}) (free : ℕ) : Type (max u v + 1) where
   /-- Accumulated language after the prefix strata. -/
-  L_mid : Language.{u, v}
+  midLang : Language.{u, v}
   /-- Prefix strata. -/
-  prefixProg : StratifiedProg L L_mid
+  prefixProg : StratifiedProg L midLang
   /-- Final stratum and target IDB. -/
-  final : DatalogFormula L_mid free
+  final : DatalogFormula midLang free
 
 namespace StratifiedFormula
 
@@ -400,8 +400,7 @@ theorem realize_def {M : Type w} [inst : L.Structure M] (F : StratifiedFormula L
     (a : Fin free → M) :
     F.Realize a ↔
       @DatalogFormula.Realize _ _ M (@StratifiedProg.eval _ _ F.prefixProg M inst)
-        F.final a :=
-  Iff.rfl
+        F.final a := by rfl
 
 /-- `S-DATALOG` formula. -/
 @[expose]
@@ -421,12 +420,12 @@ def IsSDatalogR (F : StratifiedFormula L free) : Prop :=
 /-- Embed a single-stratum `DatalogFormula` into `StratifiedFormula`. -/
 @[expose]
 def ofDatalog (F : DatalogFormula L free) : StratifiedFormula L free where
-  L_mid := L
+  midLang := L
   prefixProg := .nil L
   final := F
 
 theorem realize_ofDatalog {M : Type w} [L.Structure M] (F : DatalogFormula L free)
-    (a : Fin free → M) : (ofDatalog F).Realize a ↔ F.Realize a := Iff.rfl
+    (a : Fin free → M) : (ofDatalog F).Realize a ↔ F.Realize a := by rfl
 
 end StratifiedFormula
 

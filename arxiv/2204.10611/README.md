@@ -25,8 +25,6 @@ Section 5 (Lemmas 5.1, 5.2, 5.3, and Theorem 5.4).
 
 ### Modules
 
-- [`Papers/arxiv_2204_10611.lean`](Papers/arxiv_2204_10611/): public re-export umbrella for
-  `Papers.arxiv_2204_10611`.
 - [`Papers/arxiv_2204_10611/Protocol.lean`](Papers/arxiv_2204_10611/Protocol.lean): collateralization inequality
   `eq:collateral_issue` (`CollateralBounds`), Issue backing and Redeem implicit-fee lemmas,
   and deterministic `Cslib.LTS` models for Algorithm 1 (`issueLTS`) and Algorithm 2

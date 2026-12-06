@@ -87,7 +87,7 @@ method of order two with improved stability*, `arXiv:2201.09103v1`, under standa
   Algorithms 1 and 2 (lines 550 and 582); witnessed by `nflmm2LinearSeq_stray_lam_ne`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ContDiff NNReal Topology
@@ -104,7 +104,7 @@ def vecConv {R : Type*} [Semiring R] (a b : ℕ → R) (n : ℕ) : R :=
   ∑ k ∈ Finset.range (n + 1), a k * b (n - k)
 
 lemma vecConv_def {R : Type*} [Semiring R] (a b : ℕ → R) (n : ℕ) :
-    vecConv a b n = ∑ k ∈ Finset.range (n + 1), a k * b (n - k) := rfl
+    vecConv a b n = ∑ k ∈ Finset.range (n + 1), a k * b (n - k) := by rfl
 
 @[simp, grind =]
 theorem vecConv_zero {R : Type*} [Semiring R] (a b : ℕ → R) :
@@ -117,7 +117,7 @@ def tailConv {R : Type*} [Semiring R] (w y : ℕ → R) (n : ℕ) : R :=
   ∑ k ∈ Finset.Icc 1 n, w k * y (n - k)
 
 lemma tailConv_def {R : Type*} [Semiring R] (w y : ℕ → R) (n : ℕ) :
-    tailConv w y n = ∑ k ∈ Finset.Icc 1 n, w k * y (n - k) := rfl
+    tailConv w y n = ∑ k ∈ Finset.Icc 1 n, w k * y (n - k) := by rfl
 
 @[simp, grind =]
 theorem tailConv_zero {R : Type*} [Semiring R] (w y : ℕ → R) :
@@ -177,7 +177,7 @@ noncomputable def nflmm2LinearStep (β h t₀ lam : ℝ) (s : ℝ → ℝ) (yPre
 lemma nflmm2LinearStep_def (β h t₀ lam : ℝ) (s : ℝ → ℝ) (yPrev : ℕ → ℝ) (n : ℕ) :
     nflmm2LinearStep β h t₀ lam s yPrev n =
       (h ^ β * s (t₀ + (n : ℝ) * h) - tailConv (nflmm2Weight β) yPrev n) /
-        (nflmm2Weight β 0 - lam * h ^ β) := rfl
+        (nflmm2Weight β 0 - lam * h ^ β) := by rfl
 
 /-- Recursive solution sequence produced by the linear FIVP solver starting from `y₀`. -/
 noncomputable def nflmm2LinearSeq (β h t₀ lam : ℝ) (s : ℝ → ℝ) (y₀ : ℝ) : ℕ → ℝ
@@ -306,7 +306,7 @@ lemma nflmm2LinearStepComplex_def (β h t₀ : ℝ) (lam : ℂ) (s : ℝ → ℂ
     nflmm2LinearStepComplex β h t₀ lam s yPrev n =
       (((h ^ β : ℝ) : ℂ) * s (t₀ + (n : ℝ) * h) -
           tailConv (fun k ↦ (nflmm2Weight β k : ℂ)) yPrev n) /
-        ((nflmm2Weight β 0 : ℂ) - lam * ((h ^ β : ℝ) : ℂ)) := rfl
+        ((nflmm2Weight β 0 : ℂ) - lam * ((h ^ β : ℝ) : ℂ)) := by rfl
 
 /-- Recursive complex-valued sequence produced by the linear FIVP solver starting from
 `y₀ : ℂ`. -/
@@ -448,7 +448,7 @@ noncomputable def nflmm2StageConst (β : ℝ) (y : ℕ → ℝ) (n : ℕ) : ℝ 
   tailConv (nflmm2Weight β) y n
 
 lemma nflmm2StageConst_def (β : ℝ) (y : ℕ → ℝ) (n : ℕ) :
-    nflmm2StageConst β y n = tailConv (nflmm2Weight β) y n := rfl
+    nflmm2StageConst β y n = tailConv (nflmm2Weight β) y n := by rfl
 
 @[simp, grind =]
 theorem nflmm2StageConst_zero (β : ℝ) (y : ℕ → ℝ) :
@@ -467,14 +467,14 @@ noncomputable def nflmm2StageResidual (β h tₙ cₙ : ℝ) (f : ℝ → ℝ �
   nflmm2Weight β 0 * u - h ^ β * f tₙ u + cₙ
 
 lemma nflmm2StageResidual_def (β h tₙ cₙ : ℝ) (f : ℝ → ℝ → ℝ) (u : ℝ) :
-    nflmm2StageResidual β h tₙ cₙ f u = nflmm2Weight β 0 * u - h ^ β * f tₙ u + cₙ := rfl
+    nflmm2StageResidual β h tₙ cₙ f u = nflmm2Weight β 0 * u - h ^ β * f tₙ u + cₙ := by rfl
 
 /-- Stage derivative `JF(u) = w_0 - h^β f_y(t_n, u)` for Newton–Raphson iteration. -/
 noncomputable def nflmm2StageJacobian (β h tₙ : ℝ) (f_y : ℝ → ℝ → ℝ) (u : ℝ) : ℝ :=
   nflmm2Weight β 0 - h ^ β * f_y tₙ u
 
 lemma nflmm2StageJacobian_def (β h tₙ : ℝ) (f_y : ℝ → ℝ → ℝ) (u : ℝ) :
-    nflmm2StageJacobian β h tₙ f_y u = nflmm2Weight β 0 - h ^ β * f_y tₙ u := rfl
+    nflmm2StageJacobian β h tₙ f_y u = nflmm2Weight β 0 - h ^ β * f_y tₙ u := by rfl
 
 /-- Root equivalence: the stage residual at `y n` with `cₙ = tailConv (nflmm2Weight β) y n` vanishes
 if and only if `vecConv (nflmm2Weight β) y n = h^β f(t₀ + n h, y n)`. -/
@@ -501,7 +501,7 @@ noncomputable def nflmm2NewtonStep (β h tₙ cₙ : ℝ) (f f_y : ℝ → ℝ �
 
 lemma nflmm2NewtonStep_def (β h tₙ cₙ : ℝ) (f f_y : ℝ → ℝ → ℝ) (u : ℝ) :
     nflmm2NewtonStep β h tₙ cₙ f f_y u =
-      u - nflmm2StageResidual β h tₙ cₙ f u / nflmm2StageJacobian β h tₙ f_y u := rfl
+      u - nflmm2StageResidual β h tₙ cₙ f u / nflmm2StageJacobian β h tₙ f_y u := by rfl
 
 /-- Newton–Raphson iterate sequence starting from seed `ySeed` (chosen as `y_{n-1}` at stage `n`).
 -/
@@ -511,12 +511,12 @@ noncomputable def nflmm2NewtonIter (β h tₙ cₙ : ℝ) (f f_y : ℝ → ℝ �
 
 @[simp, grind =]
 theorem nflmm2NewtonIter_zero (β h tₙ cₙ : ℝ) (f f_y : ℝ → ℝ → ℝ) (ySeed : ℝ) :
-    nflmm2NewtonIter β h tₙ cₙ f f_y ySeed 0 = ySeed := rfl
+    nflmm2NewtonIter β h tₙ cₙ f f_y ySeed 0 = ySeed := by rfl
 
 @[simp, grind =]
 theorem nflmm2NewtonIter_succ (β h tₙ cₙ : ℝ) (f f_y : ℝ → ℝ → ℝ) (ySeed : ℝ) (k : ℕ) :
     nflmm2NewtonIter β h tₙ cₙ f f_y ySeed (k + 1) =
-      nflmm2NewtonStep β h tₙ cₙ f f_y (nflmm2NewtonIter β h tₙ cₙ f f_y ySeed k) := rfl
+      nflmm2NewtonStep β h tₙ cₙ f f_y (nflmm2NewtonIter β h tₙ cₙ f f_y ySeed k) := by rfl
 
 /-- When the stage Jacobian is nonzero at `u`, `u` is a fixed point of `nflmm2NewtonStep` if and
 only if it solves `nflmm2StageResidual ... u = 0`. -/
@@ -556,7 +556,7 @@ noncomputable def nflmm2StageFixedPoint (β h tₙ cₙ : ℝ) (f : ℝ → ℝ 
   (h ^ β * f tₙ u - cₙ) / (1 + β / 2)
 
 lemma nflmm2StageFixedPoint_def (β h tₙ cₙ : ℝ) (f : ℝ → ℝ → ℝ) (u : ℝ) :
-    nflmm2StageFixedPoint β h tₙ cₙ f u = (h ^ β * f tₙ u - cₙ) / (1 + β / 2) := rfl
+    nflmm2StageFixedPoint β h tₙ cₙ f u = (h ^ β * f tₙ u - cₙ) / (1 + β / 2) := by rfl
 
 /-- Equivalence between fixed points of `nflmm2StageFixedPoint` and zeros of `nflmm2StageResidual`
 when `1 + β / 2 ≠ 0`. -/
@@ -626,7 +626,7 @@ lemma testSource_def (β t y : ℝ) :
       if 0 ≤ t then
         (Real.Gamma (2 * β + 5) / Real.Gamma (β + 5)) * t ^ (β + 4) -
           (240 / Real.Gamma (6 - β)) * t ^ (5 - β) + (t ^ (2 * β + 4) - 2 * t ^ 5) ^ 2 - y ^ 2
-      else -y ^ 2 := rfl
+      else -y ^ 2 := by rfl
 
 @[simp, grind =]
 theorem testSource_of_nonneg {β t : ℝ} (ht : 0 ≤ t) (y : ℝ) :
@@ -645,7 +645,7 @@ noncomputable def testExactSol (β t : ℝ) : ℝ :=
   if 0 ≤ t then t ^ (2 * β + 4) - 2 * t ^ 5 else 0
 
 lemma testExactSol_def (β t : ℝ) :
-    testExactSol β t = if 0 ≤ t then t ^ (2 * β + 4) - 2 * t ^ 5 else 0 := rfl
+    testExactSol β t = if 0 ≤ t then t ^ (2 * β + 4) - 2 * t ^ 5 else 0 := by rfl
 
 @[simp, grind =]
 theorem testExactSol_of_nonneg {β t : ℝ} (ht : 0 ≤ t) :
@@ -1081,13 +1081,17 @@ theorem solvesCaputoFIVP_testSource_unique {β R : ℝ} (hβ₀ : 0 < β) (hβ�
     refine ⟨2 * M, mul_nonneg (by norm_num) hM, fun t _ u v ↦ ?_⟩
     exact (abs_testSource_sub_le (hclamp_bd u) (hclamp_bd v)).trans
       (mul_le_mul_of_nonneg_left (hclamp_lip u v) (mul_nonneg (by norm_num) hM))
+  rw [solvesCaputoFIVP_def] at hsol
   have hsol_y : SolvesCaputoFIVP β 0 1 fClamp 0 y := by
+    rw [solvesCaputoFIVP_def]
     refine ⟨fun t ht ↦ ?_, hsol.2⟩
     rw [hsol.1 t ht]
     dsimp [fClamp]
     rw [hclamp_eq (y t) ((hbd t (Ioc_subset_Icc_self ht)).trans (le_max_left R 2))]
   have hsol_exact := solvesCaputoFIVP_testExactSol hβ₀ hβ₁
+  rw [solvesCaputoFIVP_def] at hsol_exact
   have hsol_ex : SolvesCaputoFIVP β 0 1 fClamp 0 (testExactSol β) := by
+    rw [solvesCaputoFIVP_def]
     refine ⟨fun t ht ↦ ?_, hsol_exact.2⟩
     rw [hsol_exact.1 t ht]
     dsimp [fClamp]
@@ -1107,7 +1111,7 @@ section ComputationalOrder
 /-- Number of subintervals `M = 2^j` at dyadic refinement level `j`. -/
 def dyadicMeshCount (j : ℕ) : ℕ := 2 ^ j
 
-lemma dyadicMeshCount_def (j : ℕ) : dyadicMeshCount j = 2 ^ j := rfl
+lemma dyadicMeshCount_def (j : ℕ) : dyadicMeshCount j = 2 ^ j := by rfl
 
 theorem dyadicMeshCount_pos (j : ℕ) : 0 < dyadicMeshCount j :=
   pow_pos (by norm_num) j
@@ -1115,7 +1119,7 @@ theorem dyadicMeshCount_pos (j : ℕ) : 0 < dyadicMeshCount j :=
 /-- Dyadic grid step size `h_j = 1 / 2^j` on `[0, 1]`. -/
 noncomputable def dyadicStep (j : ℕ) : ℝ := 1 / (2 ^ j : ℝ)
 
-lemma dyadicStep_def (j : ℕ) : dyadicStep j = 1 / (2 ^ j : ℝ) := rfl
+lemma dyadicStep_def (j : ℕ) : dyadicStep j = 1 / (2 ^ j : ℝ) := by rfl
 
 theorem dyadicStep_pos (j : ℕ) : 0 < dyadicStep j := by
   rw [dyadicStep_def]
@@ -1139,7 +1143,7 @@ noncomputable def maxGridError (yExact : ℝ → ℝ) (M : ℕ) (yApprox : ℕ �
 lemma maxGridError_def (yExact : ℝ → ℝ) (M : ℕ) (yApprox : ℕ → ℝ) :
     maxGridError yExact M yApprox =
       Finset.sup' (Finset.range (M + 1)) Finset.nonempty_range_add_one
-        (fun n ↦ |yExact ((n : ℝ) / (M : ℝ)) - yApprox n|) := rfl
+        (fun n ↦ |yExact ((n : ℝ) / (M : ℝ)) - yApprox n|) := by rfl
 
 theorem abs_sub_le_maxGridError (yExact : ℝ → ℝ) {M n : ℕ} (yApprox : ℕ → ℝ) (hn : n ≤ M) :
     |yExact ((n : ℝ) / (M : ℝ)) - yApprox n| ≤ maxGridError yExact M yApprox :=
@@ -1156,7 +1160,7 @@ noncomputable def computationalOrder (E h : ℕ → ℝ) (j : ℕ) : ℝ :=
   Real.log (E (j + 1) / E j) / Real.log (h (j + 1) / h j)
 
 lemma computationalOrder_def (E h : ℕ → ℝ) (j : ℕ) :
-    computationalOrder E h j = Real.log (E (j + 1) / E j) / Real.log (h (j + 1) / h j) := rfl
+    computationalOrder E h j = Real.log (E (j + 1) / E j) / Real.log (h (j + 1) / h j) := by rfl
 
 /-- Specialization of `computationalOrder` to dyadic mesh refinement `h_j = 1 / 2^j`. -/
 theorem computationalOrder_dyadicStep (E : ℕ → ℝ) (j : ℕ) :

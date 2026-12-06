@@ -11,15 +11,16 @@ module
    authors is implied. See README.md.
 -/
 
+import Mathlib.Tactic.IntervalCases
+public import Mathlib.Data.Fin.VecNotation
 public import Papers.arxiv_2206_13355.Uniqueness
 
 /-!
 # Consensus Ordering Guarantee and Counterexample Analysis
 
 Formalization of Definition 2 and Theorem 4 in Section 3.3.3 of `arXiv:2206.13355v1`, together
-with an
-explicit `3 × 3` counterexample demonstrating why slice-wide consensus support is required and
-concrete `2D` and `3D` joint-hypothesis non-vacuity witnesses.
+with an explicit `3 × 3` counterexample demonstrating why slice-wide consensus support is required
+and concrete `2D` and `3D` joint-hypothesis non-vacuity witnesses.
 
 ## Main declarations
 
@@ -42,16 +43,16 @@ concrete `2D` and `3D` joint-hypothesis non-vacuity witnesses.
 ## Source correspondence
 
 - `SliceIdx`, `obsSliceOrdered`, `unobsSliceOrdered`:
-  `main.tex` Section 3.3.3, Definition 2.
+  `main.tex` Section 3.3.3, Definition 2 (`main.tex:307–322`).
 - `consensusOrdering`, `consensusOrdering_lastDim`, `consensusOrdering_all_slices`:
-  `main.tex` Section 3.3.3, Theorem 4.
+  `main.tex` Section 3.3.3, Theorem 4 (`main.tex:324–351`).
 
 ## Source notes
 
 One mathematical discrepancy in Section 3.3.3 of `arXiv:2206.13355v1` is resolved here and
-documented under `## Formalization Notes` in `Papers/arxiv_2206_13355/README.md`:
-- In Eq. (342), the subtensor normalization product ranges over all observed entries in slice
-  `γ_{d_l}`, not only `I_γ^{obs}`; `consensusOrdering_counterexample` and
+documented under `## Formalization Notes` in `README.md`:
+- In Eq. (23) (`main.tex:341–344`), the subtensor normalization product ranges over all observed
+  entries in slice `γ_{d_l}`, not only `I_γ^{obs}`; `consensusOrdering_counterexample` and
   `theorem4_unguarded_false` exhibit a `3 × 3` fully supported matrix with `I_γ^{obs} ≠ ∅` where
   the unguarded inequality reverses, requiring the slice-wide consensus support hypothesis
   `IsSliceConsensusOrdered A d γ`.
@@ -76,6 +77,11 @@ def singleModeSubtensor {D : ℕ} (I : Fin D → ℕ) (m : Fin D) (v : Fin (I m)
       · subst hd; simp
       · simp [hd]
     rw [heq, Finset.card_erase_of_mem (Finset.mem_univ m), Finset.card_univ, Fintype.card_fin]
+
+theorem singleModeSubtensor_coords {D : ℕ} (I : Fin D → ℕ) (m : Fin D) (v : Fin (I m))
+    (d : Fin D) :
+    (singleModeSubtensor I m v).coords d = if h : d = m then some (h ▸ v) else none := by
+  rfl
 
 theorem singleModeSubtensor_coords_self {D : ℕ} (I : Fin D → ℕ) (m : Fin D) (v : Fin (I m)) :
     (singleModeSubtensor I m v).coords m = some v := by
@@ -186,12 +192,14 @@ def SliceIdx.fill {D : ℕ} {I : Fin D → ℕ} {d : Fin D}
 theorem SliceIdx.fill_self {D : ℕ} {I : Fin D → ℕ} {d : Fin D}
     (s : SliceIdx I d) (v : Fin (I d)) :
     s.fill v d = v := by
-  simp [SliceIdx.fill]
+  change (if h : d = d then h ▸ v else (s.coords d).get ((s.isSome_iff d).mpr h)) = v
+  simp
 
 theorem SliceIdx.fill_of_ne {D : ℕ} {I : Fin D → ℕ} {d : Fin D}
     (s : SliceIdx I d) (v : Fin (I d)) {m : Fin D} (hm : m ≠ d) :
     s.fill v m = (s.coords m).get ((s.isSome_iff m).mpr hm) := by
-  simp [SliceIdx.fill, hm]
+  change (if h : m = d then h ▸ v else (s.coords m).get ((s.isSome_iff m).mpr h)) = _
+  simp [hm]
 
 theorem SliceIdx.fill_eq_iff {D : ℕ} {I : Fin D → ℕ} {d : Fin D}
     {s₁ s₂ : SliceIdx I d} {v₁ v₂ : Fin (I d)} :
@@ -274,7 +282,7 @@ theorem isSliceConsensusOrdered_iff {D : ℕ} {I : Fin D → ℕ} {A : RTensor I
     IsSliceConsensusOrdered A d γ ↔
       (obsSliceOrdered A d γ).Nonempty ∧
         ∀ (s : SliceIdx I d) (l : Fin L), s.fill (γ l) ∈ obsIndices A → s ∈ obsSliceOrdered A d γ :=
-  Iff.rfl
+  by rfl
 
 private theorem subtensorObsIndices_singleMode_eq_image {D : ℕ} {I : Fin D → ℕ}
     {A : RTensor I} {d : Fin D} {L : ℕ} {γ : Fin L → Fin (I d)}
@@ -290,7 +298,7 @@ private theorem subtensorObsIndices_singleMode_eq_image {D : ℕ} {I : Fin D →
   · rintro ⟨s, hs, rfl⟩
     exact ⟨(mem_obsSliceOrdered.mp hs).1 l, SliceIdx.fill_self s (γ l)⟩
 
-/-- **Theorem 4 (`\label{consensus ordering}`, Repaired Consensus Ordering along mode `d`)**:
+/-- **Theorem 4 (`main.tex:324–327`, Repaired Consensus Ordering along mode `d`)**:
 For `1 ≤ D`, a positive-observed tensor `A` satisfying `IsSliceConsensusOrdered A d γ`, and any
 LLI solution `(A', Z)` with `k = D - 1`, every unobserved slice `s' ∈ I_γ^{unobs}` satisfies
 `tcaOfScaling A (D - 1) Z (s'.fill (γ a)) < tcaOfScaling A (D - 1) Z (s'.fill (γ b))` whenever
@@ -470,6 +478,21 @@ def consensusCounterexampleMatrix : RTensor (fun _ : Fin 2 ↦ 3) :=
     | 2, 1 => 1
     | 2, 2 => 1
     | _, _ => 0
+
+theorem consensusCounterexampleMatrix_def (i : (d : Fin 2) → Fin 3) :
+    consensusCounterexampleMatrix i =
+      match (i 0).1, (i 1).1 with
+      | 0, 0 => 1
+      | 0, 1 => 2
+      | 0, 2 => 1
+      | 1, 0 => 0
+      | 1, 1 => 0
+      | 1, 2 => 1
+      | 2, 0 => 100
+      | 2, 1 => 1
+      | 2, 2 => 1
+      | _, _ => 0 := by
+  rfl
 
 private theorem forall_fin2_fin3 (P : ((d : Fin 2) → Fin 3) → Prop)
     (h : ∀ a b : Fin 3, P ![a, b]) (i : (d : Fin 2) → Fin 3) : P i := by

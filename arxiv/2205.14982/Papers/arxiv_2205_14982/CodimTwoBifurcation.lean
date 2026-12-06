@@ -10,13 +10,17 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2205_14982.BifurcationAnalysis
+public import Papers.arxiv_2205_14982.TwoParamPlane
+public import PaperLib.Analysis.ODE.Chetaev
+
+import Papers.arxiv_2205_14982.HopfLyapunovBridge
+import Papers.arxiv_2205_14982.SubcriticalHopfLimitCycle
 
 /-!
 # Two-Parameter `(b, d)` Bifurcation Analysis: Saddle-Node (`LP`), Bogdanov–Takens (`BT`), and `GH`
 
-This module formalizes Section 3.2 (Figures `fig:MSNd3`, `fig:2par1`, `fig:2par2`, and Table
-`table:codim2sym` / `table:t2`) of Mukherjee, Muni, and Fatoyinbo (`arXiv:2205.14982`):
+This module formalizes Section 3.2 (two-parameter `(b, d)` bifurcation diagrams for `e = 1`
+and `e = 5`, and Table 2) of Mukherjee, Muni, and Fatoyinbo (`arXiv:2205.14982`):
 
 1. **Two-parameter `(b, d)` saddle-node (`LP`) locus (`table1_twoParam_saddleNode_curve`,
    `table1_no_interior_equil_of_d_le_three_div_22`)**: along the interior equilibrium manifold
@@ -31,12 +35,16 @@ This module formalizes Section 3.2 (Figures `fig:MSNd3`, `fig:2par1`, `fig:2par2
    `b_BT ∈ (0.64, 0.69)`), this gives the unique codimension-2 Bogdanov–Takens point
    (`tr J = 0` and `det J = 0`) corresponding to the numerical MATCONT points `(0.42, 0.543)` and
    `(0.6489, 1.063)`.
-3. **Table `table:codim2sym` three-region dynamical classification
-   (`table1_twoParam_region_classification`)**: formalizes the three dynamical regimes in the
-   `(b, d)`-plane (Region III: unique stable boundary equilibrium, no interior equilibria;
-   Region I: pre-Hopf two unstable interior equilibria plus stable boundary branch; Region II:
-   post-Hopf bistability between the upper interior equilibrium and the boundary branch, plus
-   the unstable lower saddle).
+3. **Table 2 three-region dynamical classification and subcritical Hopf limit cycle
+   (`table1_d3_subcritical_unstable_limit_cycle`, `table1_twoParam_region_classification`)**:
+   formalizes all three dynamical regimes over the full `(b, d)`-plane (`0 < b`, `0 < d`, `e = 1`)
+   — Region III (unique Lyapunov-stable boundary branch, no interior equilibria, and no non-constant
+   periodic orbits in the nonnegative quadrant), Region I (`d > d_BT`, `b_LP(d) < b < b_HB(d)`:
+   two unstable interior equilibria plus Lyapunov-stable boundary branch), and Region II
+   (`3/22 < d ≤ d_BT, b > b_LP(d)` or `d > d_BT, b > b_HB(d)`: bistability between `upperEquil`
+   and the boundary branch plus unstable lower saddle) — together with the continuous branch of
+   orbitally unstable non-constant periodic orbits emitted at `d = 3, b = table1HopfB` into
+   Region II (`table1HopfB < b s`).
 4. **Generalized Hopf (`GH`) criticality sign change (`table1_e5_hopf_criticality_sign_change`)**:
    along the `e = 5` Hopf curve (`tr J = 0`, `det J > 0`), the first Lyapunov coefficient
    `matcontHopfAlpha` is strictly negative (supercritical) at `M = 3` (`d₁ ∈ (2.75, 2.76)`,
@@ -53,7 +61,8 @@ public section
 
 namespace Papers.arxiv_2205_14982
 
-open Set Real Matrix
+open Filter Matrix Real Set Topology
+open scoped Topology
 
 /-- Intake parameter `d_LP(e, M) = 3 (M e + 1)^2 / 22` along the two-parameter `(b, d)`
 saddle-node (`LP`) curve of `table1Params b d e`. -/
@@ -127,8 +136,8 @@ theorem table1_twoParam_saddleNode_curve {e M : ℝ} (he : 0 < e) (hM : 0 < M) :
 
 /-- **Non-existence of positive interior equilibria for `0 < d ≤ 3 / 22`**: for every `0 < b`,
 `0 < e`, and `0 < d ≤ 3 / 22`, `table1Params b d e` has no positive interior equilibrium
-`(m, M)` (`0 < m`, `0 < M`), lying inside the grey non-existence region of Figures `fig:MSNd3`,
-`fig:2par1`, and `fig:2par2`. -/
+`(m, M)` (`0 < m`, `0 < M`), lying inside the grey non-existence region of the Section 3.1–3.2
+two-parameter `(b, d)` stability and bifurcation diagrams. -/
 theorem table1_no_interior_equil_of_d_le_three_div_22 {b d e : ℝ} (hb : 0 < b) (hd : 0 < d)
     (hd_le : d ≤ 3 / 22) (he : 0 < e) :
     ¬ ∃ m M : ℝ, 0 < m ∧ 0 < M ∧ reducedField (table1Params b d e) (m, M) = (0, 0) := by
@@ -250,11 +259,11 @@ theorem table1_unique_bogdanovTakens {e : ℝ} (he : 0 < e) :
   have hM_eq : M = M_BT := huniq M hM hJtr
   exact ⟨hM_eq, by rw [hd_eq, hM_eq]⟩
 
-/-- **Bogdanov–Takens (`BT`) parameter enclosures for `e = 1` and `e = 5`**:
-- At `e = 1` (Figure `fig:2par1`): `M_BT ∈ (1.02, 1.03)`, `d_BT ∈ (0.55, 0.57)`,
-  `b_BT ∈ (0.39, 0.41)`.
-- At `e = 5` (Figure `fig:2par2`): `M_BT ∈ (0.35, 0.36)`, `d_BT ∈ (1.03, 1.08)`,
-  `b_BT ∈ (0.64, 0.69)`. -/
+/-- **Bogdanov–Takens (`BT`) parameter enclosures for `e = 1` and `e = 5`** (Section 3.2):
+- At `e = 1` (two-parameter `(b, d)` diagram, `e = 1`): `M_BT ∈ (1.02, 1.03)`,
+  `d_BT ∈ (0.55, 0.57)`, `b_BT ∈ (0.39, 0.41)`.
+- At `e = 5` (two-parameter `(b, d)` diagram, `e = 5`): `M_BT ∈ (0.35, 0.36)`,
+  `d_BT ∈ (1.03, 1.08)`, `b_BT ∈ (0.64, 0.69)`. -/
 theorem table1_bogdanovTakens_e1_and_e5 :
     let he1 : (0 : ℝ) < 1 := by norm_num
     let he5 : (0 : ℝ) < 5 := by norm_num
@@ -309,41 +318,292 @@ theorem table1_bogdanovTakens_e1_and_e5 :
     exact ⟨by rw [lt_div_iff₀ (by positivity)]; nlinarith,
       by rw [div_lt_iff₀ (by positivity)]; nlinarith⟩
 
-/-- **Table `table:codim2sym` (`table:t2`) three-region dynamical classification in `(b, d)`**:
-- **Region III** (`0 < b < table1SaddleNodeB`, `d = 3`, `e = 1`): unique boundary equilibrium
-  `(0, M₁)` (`M₁ ≥ 0`) which is Lyapunov stable, and no positive interior equilibria.
-- **Region I** (`b ∈ (table1SaddleNodeB, table1HopfB)`, `d = 3`, `e = 1`): two positive interior
-  equilibria, both unstable (`upperEquil` is an unstable spiral/node and `lowerEquil` is a saddle),
-  alongside the Lyapunov-stable boundary branch.
-- **Region II** (`table1HopfB < b`, `d = 3`, `e = 1`): two positive interior equilibria, with
-  `upperEquil` locally asymptotically stable and `lowerEquil` an unstable saddle, yielding
-  bistability between `upperEquil` and the Lyapunov-stable boundary branch. -/
+/-- Consistency between `TwoParamPlane.table1BTM` / `table1BTD` / `table1BTB` and
+`bogdanovTakensM` at `e = 1`. -/
+theorem table1BTM_eq_bogdanovTakensM :
+    table1BTM = bogdanovTakensM (by norm_num : (0 : ℝ) < 1) ∧
+      table1BTD = table1SaddleNodeD 1 (bogdanovTakensM (by norm_num : (0 : ℝ) < 1)) ∧
+      table1BTB = table1SaddleNodeB2 1 (bogdanovTakensM (by norm_num : (0 : ℝ) < 1)) := by
+  have he1 : (0 : ℝ) < 1 := by norm_num
+  have hspec := Classical.choose_spec (bogdanovTakensCubic_unique_pos he1)
+  have hM_pos : 0 < bogdanovTakensM he1 := hspec.1
+  have hz : 132 * bogdanovTakensM he1 ^ 3 - 15 * bogdanovTakensM he1 - 125 = 0 := by
+    have h0 : bogdanovTakensCubic 1 (bogdanovTakensM he1) = 0 := hspec.2.1
+    rw [bogdanovTakensCubic_apply] at h0
+    linarith
+  have hM_eq : bogdanovTakensM he1 = table1BTM :=
+    table1BTM_bounds.2.2.2.2 _ hM_pos hz
+  refine ⟨hM_eq.symm, ?_, ?_⟩
+  · rw [table1BTD_def, table1SaddleNodeD_apply, hM_eq]; ring
+  · rw [table1BTB_def, table1SaddleNodeB2_apply, hM_eq]; ring
+
+/-- **Subcritical Hopf (`HB`) orbitally unstable limit-cycle branch at `d = 3, e = 1`**:
+at `table1HopfB` (inside `Ioi table1SaddleNodeB`), the subcritical Hopf bifurcation
+(`0 < l₁`, `d(tr J)/db < 0`) emits a continuous family of non-constant `T s`-periodic
+solutions `γ s` (`s ∈ Ioo 0 ε`) strictly on the Region II side `table1HopfB < b s` that shrink
+uniformly to `upperEquil (table1Params table1HopfB 3 1)` as `s → 0⁺` and fail orbital
+stability in both `admissibleDom (table1Params (b s) 3 1)` and `Set.univ`. -/
+theorem table1_d3_subcritical_unstable_limit_cycle :
+    ∃ (ε : ℝ) (b T : ℝ → ℝ) (γ : ℝ → ℝ → ℝ × ℝ),
+      0 < ε ∧ ContinuousOn b (Ico 0 ε) ∧ b 0 = table1HopfB ∧
+      (∀ s ∈ Ioo 0 ε, table1HopfB < b s) ∧
+      ContinuousOn T (Ico 0 ε) ∧
+      T 0 = 2 * Real.pi / Real.sqrt
+        (reducedJacobian (table1Params table1HopfB 3 1)
+          (upperEquil (table1Params table1HopfB 3 1)).1
+          (upperEquil (table1Params table1HopfB 3 1)).2).det ∧
+      ContinuousOn (Function.uncurry γ) (Ioo 0 ε ×ˢ univ) ∧
+      (∀ s ∈ Ioo 0 ε,
+        Bifurcation.IsNonconstantPeriodicSol (reducedField (table1Params (b s) 3 1))
+          (admissibleDom (table1Params (b s) 3 1)) (T s) (γ s) ∧
+        ¬ ODE.IsOrbitallyStableIn (reducedField (table1Params (b s) 3 1))
+          (admissibleDom (table1Params (b s) 3 1))
+          (admissibleDom (table1Params (b s) 3 1)) (γ s) ∧
+        ¬ ODE.IsOrbitallyStableIn (reducedField (table1Params (b s) 3 1)) univ univ (γ s)) ∧
+      (∀ δ > 0, ∀ᶠ s in 𝓝[>] 0, ∀ t : ℝ,
+        ‖γ s t - upperEquil (table1Params table1HopfB 3 1)‖ < δ) := by
+  let F : ℝ → (ℝ × ℝ) → (ℝ × ℝ) := fun b q ↦ reducedField (table1Params b 3 1) q
+  let U : Set (ℝ × ℝ) := admissibleDom (table1Params 1 3 1)
+  let I : Set ℝ := Ioi table1SaddleNodeB
+  let xEq : ℝ → ℝ × ℝ := fun b ↦ upperEquil (table1Params b 3 1)
+  have hU_eq : ∀ b : ℝ, admissibleDom (table1Params b 3 1) = U := fun b ↦ by
+    ext q
+    simp [U, admissibleDom_def]
+  have hI : IsOpen I := isOpen_Ioi
+  have hμ₀ : table1HopfB ∈ I := table1_unique_hopfBifurcation.2.2.2.1
+  have hU : IsOpen U := isOpen_admissibleDom (table1Params 1 3 1)
+  have h3_gt : (3 / 22 : ℝ) < 3 := by norm_num
+  have h3_bt : table1BTD < (3 : ℝ) := by linarith [table1BTM_bounds.2.1.2]
+  have h_equil_mem : ∀ b ∈ I,
+      let p := table1Params b 3 1
+      p.IsPositive ∧ quadB p < 0 ∧ 0 < quadDisc p ∧
+        0 < (xEq b).1 ∧ 0 < (xEq b).2 ∧ xEq b ∈ U ∧ F b (xEq b) = (0, 0) := by
+    intro b hb
+    have hb' : table1SaddleNodeBOfD 3 < b := by
+      rw [table1SaddleNodeBOfD_three]; exact hb
+    obtain ⟨_, hp, hB_neg, hdisc_pos, _, _, _, _, _, _, _, _, hm_pos, hM_pos, _, heq, _⟩ :=
+      table1_2d_two_equil_of_gt_saddleNodeB h3_gt hb'
+    have hdom : xEq b ∈ U := by
+      rw [← hU_eq b]
+      exact nonneg_quadrant_subset_admissibleDom hp ⟨hm_pos.le, hM_pos.le⟩
+    exact ⟨hp, hB_neg, hdisc_pos, hm_pos, hM_pos, hdom, heq⟩
+  have hx₀ : xEq table1HopfB ∈ U := (h_equil_mem _ hμ₀).2.2.2.2.2.1
+  have hzero : ∀ᶠ b in 𝓝 table1HopfB, F b (xEq b) = 0 :=
+    Eventually.mono (Ioi_mem_nhds hμ₀) fun b hb ↦ (h_equil_mem b hb).2.2.2.2.2.2
+  have hF : ContDiffOn ℝ 4 (fun p : ℝ × (ℝ × ℝ) ↦ F p.1 p.2) (I ×ˢ U) := by
+    let p₀ := table1Params 1 3 1
+    have hp₀ : p₀.IsPositive := isPositive_table1Params one_pos (by norm_num) one_pos
+    have hD_smooth : ContDiff ℝ ⊤
+        (fun pq : ℝ × (ℝ × ℝ) ↦ reducedDenom p₀ pq.2.1 pq.2.2) := by
+      rw [show (fun pq : ℝ × (ℝ × ℝ) ↦ reducedDenom p₀ pq.2.1 pq.2.2) =
+        fun pq ↦ (p₀.f + pq.2.1) * (pq.2.2 * p₀.e + 1) + p₀.d * pq.2.1 from rfl]
+      fun_prop
+    let g : ℝ × (ℝ × ℝ) → ℝ × ℝ := fun pq ↦
+      ((p₀.a * p₀.d * pq.2.1 / ((1 + p₀.σ) * reducedDenom p₀ pq.2.1 pq.2.2) - p₀.ε - p₀.c) *
+          pq.2.1,
+        p₀.c * pq.2.1 - pq.1 * pq.2.2 * p₀.d * pq.2.1 / reducedDenom p₀ pq.2.1 pq.2.2)
+    have hg : ContDiffOn ℝ ⊤ g (I ×ˢ U) := by
+      have hm_cont : ContDiffOn ℝ ⊤ (fun pq : ℝ × (ℝ × ℝ) ↦ pq.2.1) (I ×ˢ U) :=
+        (contDiff_fst.comp contDiff_snd).contDiffOn
+      have hM_cont : ContDiffOn ℝ ⊤ (fun pq : ℝ × (ℝ × ℝ) ↦ pq.2.2) (I ×ˢ U) :=
+        (contDiff_snd.comp contDiff_snd).contDiffOn
+      refine ContDiffOn.prodMk ?_ ?_
+      · have hnum1 : ContDiffOn ℝ ⊤ (fun pq : ℝ × (ℝ × ℝ) ↦ p₀.a * p₀.d * pq.2.1) (I ×ˢ U) :=
+          contDiffOn_const.mul hm_cont
+        have hden1 : ContDiffOn ℝ ⊤
+            (fun pq : ℝ × (ℝ × ℝ) ↦ (1 + p₀.σ) * reducedDenom p₀ pq.2.1 pq.2.2) (I ×ˢ U) :=
+          contDiffOn_const.mul hD_smooth.contDiffOn
+        exact (((hnum1.div hden1 fun pq hpq ↦ mul_ne_zero hp₀.one_add_σ_pos.ne'
+          hpq.2.2.2.ne').sub contDiffOn_const).sub contDiffOn_const).mul hm_cont
+      · have hnum2 : ContDiffOn ℝ ⊤
+            (fun pq : ℝ × (ℝ × ℝ) ↦ pq.1 * pq.2.2 * p₀.d * pq.2.1) (I ×ˢ U) :=
+          ((contDiffOn_fst.mul hM_cont).mul contDiffOn_const).mul hm_cont
+        exact (contDiffOn_const.mul hm_cont).sub
+          (hnum2.div hD_smooth.contDiffOn fun pq hpq ↦ hpq.2.2.2.ne')
+    refine (hg.of_le le_top).congr fun pq hpq ↦ ?_
+    have hq : pq.2 ∈ admissibleDom (table1Params pq.1 3 1) := by
+      rw [hU_eq]; exact hpq.2
+    have h1 := reducedField1_eq_div_reducedDenom (p := table1Params pq.1 3 1) hq.1.ne' hq.2.1.ne'
+    have h2 := reducedField2_eq_div_reducedDenom (p := table1Params pq.1 3 1) hq.1.ne' hq.2.1.ne'
+    have hD_eq : reducedDenom (table1Params pq.1 3 1) pq.2.1 pq.2.2 =
+        reducedDenom p₀ pq.2.1 pq.2.2 := by
+      dsimp only [p₀]
+      simp only [reducedDenom_apply, table1Params_f, table1Params_e, table1Params_d]
+    rw [hD_eq] at h1 h2
+    dsimp only [p₀] at h1 h2
+    refine Prod.ext ?_ ?_
+    · dsimp only [g, F, p₀]
+      simpa only [reducedField_fst, table1Params_a, table1Params_d, table1Params_σ,
+        table1Params_ε, table1Params_c] using h1
+    · dsimp only [g, F, p₀]
+      simpa only [reducedField_snd, table1Params_c, table1Params_b, table1Params_d] using h2
+  have hxEq : ContinuousAt xEq table1HopfB := by
+    have hA_cont : Continuous fun b : ℝ ↦ quadA (table1Params b 3 1) := by
+      rw [show (fun b : ℝ ↦ quadA (table1Params b 3 1)) = fun b ↦
+          b * 1 * (1 / 100 + 1 / 20) * (1 + 1) from funext fun b ↦ by
+        rw [quadA_eq, table1Params_b, table1Params_e, table1Params_ε, table1Params_c,
+          table1Params_σ]]
+      fun_prop
+    have hB_cont : Continuous fun b : ℝ ↦ quadB (table1Params b 3 1) := by
+      rw [show (fun b : ℝ ↦ quadB (table1Params b 3 1)) = fun b ↦
+          1 * (1 / 20) * 1 * 1 - 1 * b * 3 + b * (3 + 1) * (1 / 100 + 1 / 20) * (1 + 1) from
+        funext fun b ↦ by
+          rw [quadB_eq, table1Params_a, table1Params_b, table1Params_c, table1Params_d,
+            table1Params_e, table1Params_f, table1Params_ε, table1Params_σ]]
+      fun_prop
+    have hdisc_cont : Continuous fun b : ℝ ↦ quadDisc (table1Params b 3 1) := by
+      rw [show (fun b : ℝ ↦ quadDisc (table1Params b 3 1)) = fun b ↦
+          quadB (table1Params b 3 1) ^ 2 - 4 * quadA (table1Params b 3 1) * (1 * (1 / 20) * 1) from
+        funext fun b ↦ by
+          rw [quadDisc_def, quadC_apply, table1Params_a, table1Params_c, table1Params_f]]
+      exact (hB_cont.pow 2).sub ((continuous_const.mul hA_cont).mul continuous_const)
+    have hA_ne : quadA (table1Params table1HopfB 3 1) ≠ 0 := by
+      have hb0 := (h_equil_mem _ hμ₀).1.b_pos
+      rw [table1Params_b] at hb0
+      rw [quadA_eq, table1Params_b, table1Params_e, table1Params_ε, table1Params_c, table1Params_σ]
+      positivity
+    have hM_cont : ContinuousAt (fun b : ℝ ↦ upperEquilM (table1Params b 3 1)) table1HopfB := by
+      rw [show (fun b : ℝ ↦ upperEquilM (table1Params b 3 1)) = fun b ↦
+          (-quadB (table1Params b 3 1) + Real.sqrt (quadDisc (table1Params b 3 1))) /
+            (2 * quadA (table1Params b 3 1)) from funext fun b ↦ upperEquilM_def _]
+      exact (hB_cont.continuousAt.neg.add
+        hdisc_cont.sqrt.continuousAt).div
+        (continuousAt_const.mul hA_cont.continuousAt) (mul_ne_zero two_ne_zero hA_ne)
+    have hm_den_ne : (1 / 20 : ℝ) * (upperEquilM (table1Params table1HopfB 3 1) * 1 + 3 + 1) ≠
+        0 := by
+      have hM_pos : 0 < upperEquilM (table1Params table1HopfB 3 1) := (h_equil_mem _ hμ₀).2.2.2.2.1
+      positivity
+    have hm_cont : ContinuousAt
+        (fun b : ℝ ↦ interiorMonocyte (table1Params b 3 1) (upperEquilM (table1Params b 3 1)))
+        table1HopfB := by
+      rw [show (fun b : ℝ ↦ interiorMonocyte (table1Params b 3 1)
+            (upperEquilM (table1Params b 3 1))) = fun b ↦
+          (-upperEquilM (table1Params b 3 1) * (1 / 20) * 1 * 1 +
+              upperEquilM (table1Params b 3 1) * b * 3 - (1 / 20) * 1) /
+            ((1 / 20) * (upperEquilM (table1Params b 3 1) * 1 + 3 + 1)) from funext fun b ↦ by
+        rw [interiorMonocyte_def, table1Params_b, table1Params_c, table1Params_d, table1Params_e,
+          table1Params_f]]
+      have hnum : ContinuousAt (fun b : ℝ ↦
+          -upperEquilM (table1Params b 3 1) * (1 / 20) * 1 * 1 +
+            upperEquilM (table1Params b 3 1) * b * 3 - (1 / 20) * 1) table1HopfB :=
+        ((((hM_cont.neg.mul continuousAt_const).mul continuousAt_const).mul continuousAt_const).add
+          ((hM_cont.mul continuousAt_id).mul continuousAt_const)).sub continuousAt_const
+      have hden : ContinuousAt (fun b : ℝ ↦
+          (1 / 20 : ℝ) * (upperEquilM (table1Params b 3 1) * 1 + 3 + 1)) table1HopfB :=
+        continuousAt_const.mul (((hM_cont.mul continuousAt_const).add continuousAt_const).add
+          continuousAt_const)
+      exact hnum.div hden hm_den_ne
+    exact hm_cont.prodMk hM_cont
+  have h_jac_eq : ∀ b ∈ I, PaperLib.Dynamics.planarDerivMatrix (F b) (xEq b) =
+      reducedJacobian (table1Params b 3 1) (xEq b).1 (xEq b).2 := by
+    intro b hb
+    have hdom : xEq b ∈ admissibleDom (table1Params b 3 1) := by
+      rw [hU_eq]; exact (h_equil_mem b hb).2.2.2.2.2.1
+    have hf' := (hasFDerivAt_reducedField (h_equil_mem b hb).1.one_add_σ_pos.ne' hdom).fderiv
+    rw [PaperLib.Dynamics.planarDerivMatrix_def, hf']
+    ext i j; fin_cases i <;> fin_cases j <;> simp
+  obtain ⟨_, htr_J, hdet_J, _, _, _⟩ := table1Hopf_properties
+  have hdet : 0 < (PaperLib.Dynamics.planarDerivMatrix (F table1HopfB) (xEq table1HopfB)).det := by
+    rwa [h_jac_eq table1HopfB hμ₀]
+  have htr : (PaperLib.Dynamics.planarDerivMatrix (F table1HopfB) (xEq table1HopfB)).trace = 0 := by
+    rwa [h_jac_eq table1HopfB hμ₀]
+  have htrans : deriv (fun b ↦ (PaperLib.Dynamics.planarDerivMatrix (F b) (xEq b)).trace)
+      table1HopfB < 0 := by
+    have h_ev :
+        (fun b ↦ (PaperLib.Dynamics.planarDerivMatrix (F b) (xEq b)).trace) =ᶠ[𝓝 table1HopfB]
+        fun b ↦ (reducedJacobian (table1Params b 3 1) (xEq b).1 (xEq b).2).trace :=
+      Eventually.mono (Ioi_mem_nhds hμ₀) fun b hb ↦ congrArg Matrix.trace (h_jac_eq b hb)
+    have h_locus := (table1_2d_hopf_locus h3_bt).2.2.2.2.2.2.2
+    rw [table1HopfBOfD_three] at h_locus
+    rwa [h_ev.deriv_eq]
+  have h01_ne : reducedJacobian (table1Params table1HopfB 3 1)
+      (xEq table1HopfB).1 (xEq table1HopfB).2 0 1 ≠ 0 := by
+    set J := reducedJacobian (table1Params table1HopfB 3 1) (xEq table1HopfB).1 (xEq table1HopfB).2
+    have htr' := htr_J
+    have hdet' := hdet_J
+    rw [Matrix.trace_fin_two] at htr'
+    rw [Matrix.det_fin_two] at hdet'
+    have h11 : J 1 1 = -J 0 0 := by linarith
+    rw [h11] at hdet'
+    have hprod : J 0 1 * J 1 0 < 0 := by nlinarith [sq_nonneg (J 0 0)]
+    exact left_ne_zero_of_mul hprod.ne
+  have hV_c3 : ContDiffAt ℝ 3 (F table1HopfB) (xEq table1HopfB) :=
+    ((contDiffOn_reducedField (h_equil_mem _ hμ₀).1.one_add_σ_pos.ne').contDiffAt
+      ((isOpen_admissibleDom _).mem_nhds (hU_eq _ ▸ hx₀))).of_le le_top
+  have hlyap : 0 < Bifurcation.hopfFirstLyapunov (F table1HopfB) (xEq table1HopfB) := by
+    rw [hopfFirstLyapunov_eq_mul_planarHopfCubicCoeff (h_equil_mem _ hμ₀).2.2.2.2.2.2 hV_c3
+      (h_jac_eq table1HopfB hμ₀).symm hdet_J htr_J h01_ne]
+    exact mul_pos (sq_pos_iff.mpr h01_ne) table1Hopf_subcritical_bounds.2.2.1
+  obtain ⟨ε, b, T, γ, hε, hb_cont, hb0, hb_gt, hT_cont, hT0, hγ_cont, hγ_props, hγ_lim⟩ :=
+    exists_subcriticalHopf_unstable_periodic_branch
+      hI hμ₀ hU hx₀ hF hxEq hzero hdet htr htrans hlyap
+  refine ⟨ε, b, T, γ, hε, hb_cont, hb0, hb_gt, hT_cont, ?_, hγ_cont, fun s hs ↦ ?_, hγ_lim⟩
+  · simpa only [h_jac_eq table1HopfB hμ₀] using hT0
+  · obtain ⟨hper, hunstU, hunstUniv⟩ := hγ_props s hs
+    rw [← hU_eq (b s)] at hper hunstU
+    exact ⟨hper, hunstU, hunstUniv⟩
+
+/-- **Table 2 two-parameter `(b, d)`-plane three-region dynamical
+classification (`e = 1`)**:
+- **Region III** (`0 < b`, `0 < d`, `d ≤ 3 / 22 ∨ b < table1SaddleNodeBOfD d`): no positive
+  interior equilibria, every boundary equilibrium `(0, M₁)` (`M₁ ≥ 0`) is Lyapunov stable, and
+  no non-constant periodic orbit remains in `{q | 0 ≤ q.1 ∧ 0 ≤ q.2}`.
+- **Region I** (`table1BTD < d`, `b ∈ Ioo (table1SaddleNodeBOfD d) (table1HopfBOfD d)`): two
+  positive interior equilibria (`upperEquil` with `tr J > 0, det J > 0`, and `lowerEquil` with
+  `det J < 0`), both failing Lyapunov stability alongside the Lyapunov-stable boundary branch.
+- **Region II** (`(3 / 22 < d ∧ d ≤ table1BTD ∧ table1SaddleNodeBOfD d < b)` or
+  `(table1BTD < d ∧ table1HopfBOfD d < b)`): two stable equilibria (`upperEquil` locally
+  asymptotically stable and every `(0, M₁)` (`M₁ ≥ 0`) Lyapunov stable) plus the unstable lower
+  saddle `lowerEquil`.
+- **Subcritical Hopf unstable limit cycle emerging into Region II (`d = 3, e = 1`)**: at
+  `b = table1HopfB`, a continuous family of non-constant orbitally unstable `T s`-periodic
+  solutions `γ s` (`s ∈ Ioo 0 ε`) emerges strictly on the Region II side `table1HopfB < b s`
+  and shrinks uniformly to `upperEquil (table1Params table1HopfB 3 1)` as `s → 0⁺`. -/
 theorem table1_twoParam_region_classification :
-    (∀ b : ℝ, 0 < b → b < table1SaddleNodeB →
-      (∀ m M : ℝ, 0 < m → 0 < M → reducedField (table1Params b 3 1) (m, M) ≠ (0, 0)) ∧
-      ∀ M₁ ≥ 0, ODE.IsLyapunovStable (reducedField (table1Params b 3 1)) (0, M₁)) ∧
-    (∀ b ∈ Ioo table1SaddleNodeB table1HopfB,
-      ¬ ODE.IsLyapunovStable (reducedField (table1Params b 3 1))
-        (upperEquil (table1Params b 3 1)) ∧
-      ¬ ODE.IsLyapunovStable (reducedField (table1Params b 3 1))
-        (lowerEquil (table1Params b 3 1)) ∧
-      ∀ M₁ ≥ 0, ODE.IsLyapunovStable (reducedField (table1Params b 3 1)) (0, M₁)) ∧
-    (∀ b : ℝ, table1HopfB < b →
-      ODE.IsLocallyAsymptoticallyStable (reducedField (table1Params b 3 1))
-        (upperEquil (table1Params b 3 1)) ∧
-      ¬ ODE.IsLyapunovStable (reducedField (table1Params b 3 1))
-        (lowerEquil (table1Params b 3 1)) ∧
-      ∀ M₁ ≥ 0, ODE.IsLyapunovStable (reducedField (table1Params b 3 1)) (0, M₁)) := by
-  refine ⟨fun b hb0 hblt ↦ ?_, fun b hb ↦ table1_regionI_instability hb, fun b hb ↦ ?_⟩
-  · have hp : (table1Params b 3 1).IsPositive :=
-      isPositive_table1Params hb0 (by norm_num) (by norm_num)
-    have hno := (table1_no_interior_equil_of_lt_saddleNodeB hb0 hblt).2
-    exact ⟨fun m M hm hM heq ↦ hm.ne'
-        ((hno m M (nonneg_quadrant_subset_admissibleDom hp ⟨hm.le, hM.le⟩)).mp heq),
-      fun M₁ hM₁ ↦ isLyapunovStable_boundaryEquil hp.f_pos (by rw [table1Params_e]; linarith)
-        hp.one_add_σ_pos (add_pos hp.ε_pos hp.c_pos)⟩
-  · have hpost := table1_postHopf_bistability_and_pde hb
-    exact ⟨hpost.1, hpost.2.1, hpost.2.2.1⟩
+    (∀ b d : ℝ, 0 < b → 0 < d → (d ≤ 3 / 22 ∨ b < table1SaddleNodeBOfD d) →
+      (∀ m M : ℝ, 0 < m → 0 < M → reducedField (table1Params b d 1) (m, M) ≠ (0, 0)) ∧
+      (∀ M₁ ≥ 0, ODE.IsLyapunovStable (reducedField (table1Params b d 1)) (0, M₁)) ∧
+      ¬ ∃ (T : ℝ) (γ : ℝ → ℝ × ℝ), Bifurcation.IsNonconstantPeriodicSol
+        (reducedField (table1Params b d 1)) {q : ℝ × ℝ | 0 ≤ q.1 ∧ 0 ≤ q.2} T γ) ∧
+    (∀ b d : ℝ, table1BTD < d → b ∈ Ioo (table1SaddleNodeBOfD d) (table1HopfBOfD d) →
+      ¬ ODE.IsLyapunovStable (reducedField (table1Params b d 1))
+        (upperEquil (table1Params b d 1)) ∧
+      ¬ ODE.IsLyapunovStable (reducedField (table1Params b d 1))
+        (lowerEquil (table1Params b d 1)) ∧
+      ∀ M₁ ≥ 0, ODE.IsLyapunovStable (reducedField (table1Params b d 1)) (0, M₁)) ∧
+    (∀ b d : ℝ,
+      ((3 / 22 < d ∧ d ≤ table1BTD ∧ table1SaddleNodeBOfD d < b) ∨
+        (table1BTD < d ∧ table1HopfBOfD d < b)) →
+      ODE.IsLocallyAsymptoticallyStable (reducedField (table1Params b d 1))
+        (upperEquil (table1Params b d 1)) ∧
+      ¬ ODE.IsLyapunovStable (reducedField (table1Params b d 1))
+        (lowerEquil (table1Params b d 1)) ∧
+      ∀ M₁ ≥ 0, ODE.IsLyapunovStable (reducedField (table1Params b d 1)) (0, M₁)) ∧
+    (∃ (ε : ℝ) (b T : ℝ → ℝ) (γ : ℝ → ℝ → ℝ × ℝ),
+      0 < ε ∧ ContinuousOn b (Ico 0 ε) ∧ b 0 = table1HopfB ∧
+      (∀ s ∈ Ioo 0 ε, table1HopfB < b s) ∧
+      ContinuousOn T (Ico 0 ε) ∧
+      T 0 = 2 * Real.pi / Real.sqrt
+        (reducedJacobian (table1Params table1HopfB 3 1)
+          (upperEquil (table1Params table1HopfB 3 1)).1
+          (upperEquil (table1Params table1HopfB 3 1)).2).det ∧
+      ContinuousOn (Function.uncurry γ) (Ioo 0 ε ×ˢ univ) ∧
+      (∀ s ∈ Ioo 0 ε,
+        Bifurcation.IsNonconstantPeriodicSol (reducedField (table1Params (b s) 3 1))
+          (admissibleDom (table1Params (b s) 3 1)) (T s) (γ s) ∧
+        ¬ ODE.IsOrbitallyStableIn (reducedField (table1Params (b s) 3 1))
+          (admissibleDom (table1Params (b s) 3 1))
+          (admissibleDom (table1Params (b s) 3 1)) (γ s) ∧
+        ¬ ODE.IsOrbitallyStableIn (reducedField (table1Params (b s) 3 1)) univ univ (γ s)) ∧
+      (∀ δ > 0, ∀ᶠ s in 𝓝[>] 0, ∀ t : ℝ,
+        ‖γ s t - upperEquil (table1Params table1HopfB 3 1)‖ < δ)) := by
+  refine ⟨fun b d hb hd hIII ↦ table1_regionIII_2d hb hd hIII,
+    fun b d hd hb ↦ table1_2d_regionI hd hb,
+    fun b d hII ↦ ?_,
+    table1_d3_subcritical_unstable_limit_cycle⟩
+  rcases hII with ⟨hd_gt, hd_le, hb⟩ | ⟨hd_bt, hb⟩
+  · exact table1_postLP_le_BT_regionII hd_gt hd_le hb
+  · exact table1_2d_regionII hd_bt hb
 
 private lemma exists_hopfD_supercritical_M3_e5 :
     ∃ d ∈ Ioo (275 / 100 : ℝ) (276 / 100 : ℝ),

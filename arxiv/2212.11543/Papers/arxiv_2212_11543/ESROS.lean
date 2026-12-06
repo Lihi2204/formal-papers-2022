@@ -20,8 +20,8 @@ import TauCeti.Probability.Distributions.Gamma.Basic
 import TauCeti.Probability.Distributions.Relations
 /-! # Ergodic Secrecy Rate of Optimal Selection in Backhaul KA and KU Scenarios
 Exact, high-SNR, and asymptotic ESRs & slopes (`arXiv:2212.11543v1`, Secs. V.C–D, VI.C–D, Eqs.
-43–62 & 67–70; repairing `eq_Gamma_S_BHKA_OS_High_SNR` / `eq_Gamma_S_BHKU_OS_High_SNR`
-denominators and `eq_I_1_Asympt_OS_BHKA_case_1` / `eq_I_1_Asympt_OS_BHKA_case_2` exponents/sets).
+(43)–(62) & (67)–(70); repairing Eq. (52) (`main.tex:677`) / Eq. (69) (`main.tex:805`)
+denominators and Eq. (61) (`main.tex:725`) / Eq. (62) (`main.tex:731`) exponents/sets).
 -/
 public section
 namespace Papers.arxiv_2212_11543
@@ -128,8 +128,8 @@ private lemma iSRhi (hK : 1 ≤ K) (hN : 1 ≤ N) (hMD : 1 ≤ MD) (hME : 1 ≤ 
   <| (aeEP hN hME hE z).mono fun ω hEv h ↦ h.trans <| sup'_le _ _ fun k _ ↦ div_le_div₀ (sDnn hK
   hD.le ω) (le_supK hK (dS lD · ω) k) ((lt_inf'_iff _).2 fun j _ ↦ hEv j) (inf'_le _ (mem_univ k))
 end CanonHelpers
-/-! ### Exact Expanded CDF and ESR of OS KA (`Eqs 43–51`) -/
-/-- Auxiliary coefficient `\Upsilon` in the expanded OS KA CDF (`Eq 44`, `eq_upsilon_OS`). -/
+/-! ### Exact Expanded CDF and ESR of OS KA (`Eqs. (43)–(51)`) -/
+/-- Auxiliary coefficient `\Upsilon` in the expanded OS KA CDF (`Eq. (44)`). -/
 @[expose] def upsilonOSKA (k N MD ME : ℕ) (lamD lamE : ℝ) (t : Fin k → OSTerm MD N ME) : ℝ := ∏ q :
   Fin k, (-1 : ℝ) ^ ((t q).2.1.1 + (t q).1.2.2.1) * ((t q).1.1.1.choose (t q).1.2.1.1 : ℝ) * (((t
   q).1.1.1 - (t q).1.2.1.1).choose (t q).1.2.2.1 : ℝ) * ((N - 1).choose (t q).2.1.1 : ℝ) * (N : ℝ) *
@@ -143,8 +143,7 @@ theorem upsilonOSKA_def (k N MD ME : ℕ) (lamD lamE : ℝ) (t : Fin k → OSTer
   ℤ)) * Gamma ((ME + (t q).1.2.1.1 + ∑ i, ((t q).2.2 i).1 : ℕ) : ℝ) * exp (1 / lamD) / (lamE ^ (ME +
   ∑ i, ((t q).2.2 i).1) * Gamma (ME : ℝ) * ((t q).1.1.1.factorial : ℝ) * (∏ i, (((t q).2.2
   i).1.factorial : ℝ))) := rfl
-/-- Expanded sum-of-products CDF of the OS KA secrecy SNR (`Eq 43`,
-`eq_CDF_Gamma_S_OS_BHKA_psi_form`). -/
+/-- Expanded sum-of-products CDF of the OS KA secrecy SNR (`Eq. (43)`). -/
 @[expose] def osKAExpandedCDF (K N MD ME : ℕ) (zeta lamD lamE x : ℝ) : ℝ := 1 - ∑ k ∈ Finset.Icc 1
   K, ∑ t : Fin k → OSTerm MD N ME, (-1 : ℝ) ^ (k + 1) * (K.choose k : ℝ) * zeta ^ k * upsilonOSKA k
   N MD ME lamD lamE t * x ^ ((∑ q, (t q).1.1.1) - ∑ q, (t q).1.2.2.1) * exp (-(k : ℝ) * x / lamD) /
@@ -384,7 +383,7 @@ theorem integrable_secrecyRate_osKAHighSNRSNR (hK : 1 ≤ K) (hN : 1 ≤ N) (hMD
   hlamD.le k (hI k)).2 (evNN hN hlamE.le k ω)).trans (le_supK hK (fun j ↦ dS lamD j ω / eS hN lamE j
   ω) k)
 end OSHighKA
-/-- Auxiliary coefficient `\Upsilon` in the high-SNR OS KA CDF (`Eq 53`, `eq_upsilon_OSH`). -/
+/-- Auxiliary coefficient `\Upsilon` in the high-SNR OS KA CDF (`Eq. (53)`). -/
 @[expose] def upsilonOSKAHighSNR (k N MD ME : ℕ) (lamD lamE : ℝ) (t : Fin k → OSHighTerm MD N ME) :
   ℝ := ∏ q : Fin k, (-1 : ℝ) ^ (t q).2.1.1 * ((N - 1).choose (t q).2.1.1 : ℝ) * (N : ℝ) * (lamD /
   lamE) ^ (ME + ∑ i, ((t q).2.2 i).1) * Gamma ((ME + (t q).1.1 + ∑ i, ((t q).2.2 i).1 : ℕ) : ℝ) /
@@ -588,8 +587,7 @@ theorem osKAAsympI0_def {k N : ℕ} (lamD lamE : ℝ) (n : Fin k → Fin N) (bet
   let a : {v : Fin N // v ∈ activePoleVals n} → ℝ := fun v ↦ osPoleCoord lamD lamE v.1
   let p := osPoleOrd n beta; let B := (pfCoeffZero a p).2; osPoleSplit n fun v ↦ -(B v 0 * log (a
   v)) + ∑ t ∈ Finset.Ico 1 (p v), B v t / ((t : ℝ) * (a v) ^ t) := rfl
-/-- Asymptotic OS KA integral `\mathcal{I}_1^{(k)}` (repaired `Eq 61`,
-`eq_I_1_Asympt_OS_BHKA_case_1`, and `Eq 62`, `eq_I_1_Asympt_OS_BHKA_case_2`). -/
+/-- Asymptotic OS KA integral `\mathcal{I}_1^{(k)}` (repaired `Eq. (61)` and `Eq. (62)`). -/
 @[expose] def osKAAsympI1 {k N : ℕ} (d : ℕ) (lamD lamE : ℝ) (n : Fin k → Fin N) (beta : Fin k → ℕ) :
   ℝ := if (activePoleVals n).card = 1 then ∑ v ∈ activePoleVals n, ∑ j ∈ range d, (-1 : ℝ) ^ (d - 1
   - j) * ((d - 1).choose j : ℝ) * (osPoleCoord lamD lamE v) ^ ((d : ℤ) - (∑ q, beta q : ℤ)) / ((∑ q,

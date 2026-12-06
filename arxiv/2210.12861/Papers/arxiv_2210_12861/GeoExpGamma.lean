@@ -30,44 +30,44 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.12861».memLp_id_map_cast_shiftedNegBinMeasure`,
-  `Papers.«arxiv-2210.12861».integral_id_map_cast_shiftedNegBinMeasure`,
-  `Papers.«arxiv-2210.12861».variance_id_map_cast_shiftedNegBinMeasure`,
-  `Papers.«arxiv-2210.12861».integral_id_map_cast_shiftedGeoMeasure`,
-  `Papers.«arxiv-2210.12861».variance_id_map_cast_shiftedGeoMeasure`: finite second moment,
+* `Papers.arxiv_2210_12861.memLp_id_map_cast_shiftedNegBinMeasure`,
+  `Papers.arxiv_2210_12861.integral_id_map_cast_shiftedNegBinMeasure`,
+  `Papers.arxiv_2210_12861.variance_id_map_cast_shiftedNegBinMeasure`,
+  `Papers.arxiv_2210_12861.integral_id_map_cast_shiftedGeoMeasure`,
+  `Papers.arxiv_2210_12861.variance_id_map_cast_shiftedGeoMeasure`: finite second moment,
   mean `k / p` (resp. `p⁻¹`), and variance `k * (1 - p) / p ^ 2` (resp. `(1 - p) / p ^ 2`) for
   1-based negative binomial and geometric distributions.
-* `Papers.«arxiv-2210.12861».hasLaw_sum_iid_shiftedGeoMeasure`: sum of `k` iid 1-based geometric
+* `Papers.arxiv_2210_12861.hasLaw_sum_iid_shiftedGeoMeasure`: sum of `k` iid 1-based geometric
   variables has law `shiftedNegBinMeasure k p`.
-* `Papers.«arxiv-2210.12861».expMeasure_eq_gammaMeasure_one`: identification of `expMeasure r`
+* `Papers.arxiv_2210_12861.expMeasure_eq_gammaMeasure_one`: identification of `expMeasure r`
   with `gammaMeasure 1 r`.
-* `Papers.«arxiv-2210.12861».hasLaw_sum_iid_expMeasure`: sum of `k` iid `Exp(p)` variables has
+* `Papers.arxiv_2210_12861.hasLaw_sum_iid_expMeasure`: sum of `k` iid `Exp(p)` variables has
   law `Gamma(k, p)`.
-* `Papers.«arxiv-2210.12861».hasLaw_geometricSum_expMeasure` and
-  `Papers.«arxiv-2210.12861».exists_geometricSum_witness`: if `G ~ Geo(p)` and `A_1, A_2, ...`
+* `Papers.arxiv_2210_12861.hasLaw_geometricSum_expMeasure` and
+  `Papers.arxiv_2210_12861.exists_geometricSum_witness`: if `G ~ Geo(p)` and `A_1, A_2, ...`
   are iid `Exp(1)` independent of `G`, then `∑_{i < G} A_i ~ Exp(p)`, together with its product
   probability space non-vacuity witness.
-* `Papers.«arxiv-2210.12861».integral_gbasEstimator_eq`: unbiasedness `𝔼[p̂_GBAS] = p` for `k ≥ 2`.
-* `Papers.«arxiv-2210.12861».hasLaw_gbasRatio_gammaMeasure`: scale-free distribution
+* `Papers.arxiv_2210_12861.integral_gbasEstimator_eq`: unbiasedness `𝔼[p̂_GBAS] = p` for `k ≥ 2`.
+* `Papers.arxiv_2210_12861.hasLaw_gbasRatio_gammaMeasure`: scale-free distribution
   `p / p̂_GBAS ~ Gamma(k, k - 1)`.
-* `Papers.«arxiv-2210.12861».gbasRelativeErrorProb_eq_compl_Icc`,
-  `Papers.«arxiv-2210.12861».gbas_isRas`,
-  `Papers.«arxiv-2210.12861».gbasRelativeErrorProb_le_chebyshev`,
-  `Papers.«arxiv-2210.12861».exists_gbasSampleSize`,
-  `Papers.«arxiv-2210.12861».gbasSampleSize_spec`,
-  `Papers.«arxiv-2210.12861».gbasSampleSize_isRas`: interval complement characterization,
+* `Papers.arxiv_2210_12861.gbasRelativeErrorProb_eq_compl_Icc`,
+  `Papers.arxiv_2210_12861.gbas_isRas`,
+  `Papers.arxiv_2210_12861.gbasRelativeErrorProb_le_chebyshev`,
+  `Papers.arxiv_2210_12861.exists_gbasSampleSize`,
+  `Papers.arxiv_2210_12861.gbasSampleSize_spec`,
+  `Papers.arxiv_2210_12861.gbasSampleSize_isRas`: interval complement characterization,
   `(ε, δ)`-ras guarantee, Chebyshev tail bound, and sample size `gbasSampleSize` specification for
   `GBAS`.
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2210.12861v1`, eqs. (1)–(4)): `memLp_id_map_cast_shiftedNegBinMeasure`,
+* Section 1 (`arXiv:2210.12861v1`, eqs. (4)–(5)): `memLp_id_map_cast_shiftedNegBinMeasure`,
   `integral_id_map_cast_shiftedNegBinMeasure`, `variance_id_map_cast_shiftedNegBinMeasure`,
   `integral_id_map_cast_shiftedGeoMeasure`, `variance_id_map_cast_shiftedGeoMeasure`,
   `hasLaw_sum_iid_shiftedGeoMeasure`.
 * Section 1 (`arXiv:2210.12861v1`, Theorem 1.1 / `thm:unnamed-chunk-1`):
   `hasLaw_geometricSum_expMeasure`, `exists_geometricSum_witness`.
-* Section 1 (`arXiv:2210.12861v1`, eqs. (5)–(7) and `GBAS` algorithm):
+* Section 1 (`arXiv:2210.12861v1`, eqs. (6)–(8) and `GBAS` algorithm):
   `hasLaw_sum_iid_expMeasure`, `integral_gbasEstimator_eq`, `hasLaw_gbasRatio_gammaMeasure`,
   `gbasRelativeErrorProb_eq_compl_Icc`, `gbas_isRas`, `gbasRelativeErrorProb_le_chebyshev`,
   `exists_gbasSampleSize`, `gbasSampleSize_spec`, `gbasSampleSize_isRas`.

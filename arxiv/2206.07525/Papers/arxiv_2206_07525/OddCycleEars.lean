@@ -21,7 +21,7 @@ import Mathlib.Data.Nat.Find
 
 Under standard Lean axioms, this module formalizes the odd-cycle ear machinery and the
 $C_4$-closure short-odd-cycle propagation theorem from Maya Sankar, *Homotopy and the Homomorphism
-Threshold of Odd Cycles* (`arXiv:2206.07525v1`), building on `Papers.«arxiv-2206.07525».Invariants`.
+Threshold of Odd Cycles* (`arXiv:2206.07525v1`), building on `Papers.arxiv_2206_07525.Invariants`.
 
 Over an arbitrary simple graph `H : SimpleGraph W` without finiteness or decidability restrictions,
 we formalize:
@@ -49,16 +49,15 @@ we formalize:
 ## Source correspondence
 
 * `main.tex`, Section 4 (lines 513–515) and Section 4.1
-  ("Proof of Lemma 4.1", lines 542–668): `\label{dfn:cycle-cons}`, `\label{prop:symdiffweak}`,
-  `\label{prop:symdiff}`, `\label{prop:edgeinA-weak}`, `\label{prop:e1-to-e2-weak}`, and
-  `\label{keylem2-weak}`.
+  ("Proof of Lemma 4.1", lines 542–668): Definition 4.4, Proposition 4.6,
+  Proposition 4.7, Proposition 4.8, Proposition 4.9, and Lemma 4.1.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_07525
 
@@ -72,7 +71,7 @@ variable {W : Type*} {H : SimpleGraph W}
 
 /-- A closed walk `C` in `H` is a shortest odd cycle of `H` if `C` is a simple cycle of odd length
 and every simple cycle of odd length in `H` has length at least `C.length`. -/
-def IsShortestOddCycle {w₀ : W} (C : H.Walk w₀ w₀) : Prop :=
+@[expose] def IsShortestOddCycle {w₀ : W} (C : H.Walk w₀ w₀) : Prop :=
   C.IsCycle ∧ Odd C.length ∧
     ∀ (u : W) (C' : H.Walk u u), C'.IsCycle → Odd C'.length → C.length ≤ C'.length
 
@@ -159,7 +158,7 @@ theorem IsShortestOddCycle.mem_edges_of_mem_edgeSet {w₀ u v : W} {C : H.Walk w
 /-- The odd-cycle length-interpolation preorder $Y \prec X$ on closed walks in `H`: for every odd
 natural number `ℓ` with `X.length ≤ ℓ` and `ℓ ≤ Y.length`, `H` contains a simple cycle of length
 `ℓ`. -/
-def CyclePrec (H : SimpleGraph W) {u v : W} (Y : H.Walk u u) (X : H.Walk v v) : Prop :=
+@[expose] def CyclePrec (H : SimpleGraph W) {u v : W} (Y : H.Walk u u) (X : H.Walk v v) : Prop :=
   ∀ ℓ : ℕ, Odd ℓ → X.length ≤ ℓ → ℓ ≤ Y.length →
     ∃ (z : W) (Z : H.Walk z z), Z.IsCycle ∧ Z.length = ℓ
 
@@ -229,7 +228,7 @@ private lemma ncard_add_ncard_symmDiff {α : Type*} {A B : Set α} (hA : A.Finit
 
 /-- A finite edge subset `E ⊆ H.edgeSet` is Eulerian in `H` if every vertex `w : W` is incident to
 an even number of edges of `E`. -/
-def IsEulerianEdgeSet (H : SimpleGraph W) (E : Set (Sym2 W)) : Prop :=
+@[expose] def IsEulerianEdgeSet (H : SimpleGraph W) (E : Set (Sym2 W)) : Prop :=
   E.Finite ∧ E ⊆ H.edgeSet ∧ ∀ w : W, Even {e ∈ E | w ∈ e}.ncard
 
 /-- Definitional unfolding of `IsEulerianEdgeSet`. -/
@@ -486,7 +485,7 @@ variable {W : Type*} {H : SimpleGraph W}
 /-- A path `Q : H.Walk u v` is a `C`-ear if `Q` is a simple path of length at least `2` whose
 distinct endpoints `u, v` lie on `C` and whose strict interior vertices (`Q.support.tail.dropLast`)
 do not lie on `C`. -/
-def IsCEar {w₀ u v : W} (C : H.Walk w₀ w₀) (Q : H.Walk u v) : Prop :=
+@[expose] def IsCEar {w₀ u v : W} (C : H.Walk w₀ w₀) (Q : H.Walk u v) : Prop :=
   Q.IsPath ∧ 2 ≤ Q.length ∧ u ≠ v ∧ u ∈ C.support ∧ v ∈ C.support ∧
     ∀ x ∈ Q.support.tail.dropLast, x ∉ C.support
 

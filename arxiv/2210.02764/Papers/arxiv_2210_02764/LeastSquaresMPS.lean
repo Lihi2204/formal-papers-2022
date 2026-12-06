@@ -35,22 +35,22 @@ Dong, Le, Zhang, Tao, Wang, Han, and Guo, *Generalization to the Natural Gradien
 
 1. **Least-Squares Cost**: `lsmCost`, nonnegativity (`lsmCost_nonneg`), and
    exact zero-residual characterization (`lsmCost_eq_zero_iff`).
-2. **Reduced-Density-Matrix Reference Space** (,  Row 1):
+2. **Reduced-Density-Matrix Reference Space** (Eq. (20), Table 1 Row 1):
    `lsmRefDensity`, `lsmRefCostDensity` with constant Hessian `(2 / L) • 1`
    (`hessianMatrix_lsmRefCostDensity`, `posDef_hessianMatrix_lsmRefCostDensity` via
    `Optimization.hessianMatrix`), pullback metric `lsmMetricD`, and pushforward identity
    `mulVec_neg_inv_lsmMetricD`.
-3. **Normalized Hilbert Reference Space** (, ,
-    Row 2): `lsmRefHilbert`, quartic `lsmRefCostHilbert`, pullback metrics
+3. **Normalized Hilbert Reference Space** (Eqs. (21)–(22), Table 1 Row 2):
+   `lsmRefHilbert`, quartic `lsmRefCostHilbert`, pullback metrics
    `lsmMetricIH1` and `lsmMetricIH2`, and unconditional positive semidefiniteness of
    `lsmHilbertHessian` at zero-residual points (`posSemidef_lsmHilbertHessian_of_eq`, yielding
    `(regHessianMatrix (lsmHilbertHessian ...) ε).PosDef` for all `0 < ε`).
-4. **Unnormalized Amplitude Reference Space** (,  Row 3):
+4. **Unnormalized Amplitude Reference Space** (Eq. (23), Table 1 Row 3):
    `lsmRefMPS`, `lsmRefCostMPS`, pullback metric `lsmMetricW`, and pushforward identity
    `mulVec_neg_inv_lsmMetricW`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,6 +64,7 @@ section LeastSquaresAndPullbackMetrics
 
 /-- Least-squares cost function $L(W)$ measuring fidelity of two-site reduced density matrices
 against target data `Dtilde`. -/
+@[nolint defsWithUnderscore]
 def lsmCost {L : ℕ} (W : SpinConfig L → ℝ)
     (Dtilde : (i : ℕ) → i + 1 < L → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ) : ℝ :=
   (1 / (L : ℝ)) * ∑ i : Fin L, if hi : i.1 + 1 < L then
@@ -75,7 +76,8 @@ theorem lsmCost_def {L : ℕ} (W : SpinConfig L → ℝ)
     (Dtilde : (i : ℕ) → i + 1 < L → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ) :
     lsmCost W Dtilde = (1 / (L : ℝ)) * ∑ i : Fin L, if hi : i.1 + 1 < L then
       ∑ p : Fin 2 × Fin 2, ∑ q : Fin 2 × Fin 2,
-        (reducedDensityMatrix W i.1 hi p q - Dtilde i.1 hi p q) ^ 2 else 0 := rfl
+        (reducedDensityMatrix W i.1 hi p q - Dtilde i.1 hi p q) ^ 2 else 0 := by
+  rw [lsmCost]
 
 /-- `lsmCost W Dtilde` is always nonnegative. -/
 theorem lsmCost_nonneg {L : ℕ} (W : SpinConfig L → ℝ)
@@ -123,10 +125,11 @@ theorem lsmCost_eq_zero_iff {L : ℕ} (hL : 0 < L) (W : SpinConfig L → ℝ)
       (hp p (Finset.mem_univ _)) q (Finset.mem_univ _)
     exact sub_eq_zero.mp (sq_eq_zero_iff.mp hq)
 
-/-! #### Reference Space 1: Reduced Density Matrices (`Eq. metric::LSM_D`) -/
+/-! #### Reference Space 1: Reduced Density Matrices (Eq. (20)) -/
 
 /-- Equivalence between `Fin (L - 1) × ((Fin 2 × Fin 2) × (Fin 2 × Fin 2))` and
 `Fin ((L - 1) * 16)`. -/
+@[nolint defsWithUnderscore]
 def densityCoordEquiv (L : ℕ) :
     Fin (L - 1) × ((Fin 2 × Fin 2) × (Fin 2 × Fin 2)) ≃ Fin ((L - 1) * 16) :=
   let e2 : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
@@ -136,6 +139,7 @@ def densityCoordEquiv (L : ℕ) :
 
 /-- Reference map $f_D : \mathbb{R}^m \to \mathbb{R}^{(L-1) \times 16}$ mapping parameters `x` to
 flattened two-site reduced density matrices $(D_{i, i+1}(x))$. -/
+@[nolint defsWithUnderscore, expose]
 def lsmRefDensity {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin ((L - 1) * 16)) :=
   (EuclideanSpace.equiv (Fin ((L - 1) * 16)) ℝ).symm fun α ↦
@@ -143,6 +147,7 @@ def lsmRefDensity {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L �
     reducedDensityMatrix (W x) idx.1.1 (by omega) idx.2.1 idx.2.2
 
 /-- Quadratic reference cost $\bar{L}_D(Y)$ on the reduced-density-matrix reference space. -/
+@[nolint defsWithUnderscore]
 def lsmRefCostDensity {L : ℕ}
     (Dtilde : (i : ℕ) → i + 1 < L → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ)
     (y : EuclideanSpace ℝ (Fin ((L - 1) * 16))) : ℝ :=
@@ -267,10 +272,14 @@ theorem contDiffAt_lsmRefDensity {L m : ℕ}
       refine ContDiffAt.sum fun s _ ↦ ?_; split_ifs
       · exact (hW_smooth s).contDiffAt.mul ((hW_smooth _).contDiffAt)
       · exact contDiffAt_const
-    exact hnum.div (ContDiffAt.sum fun s _ ↦ (hW_smooth s).contDiffAt.pow 2) hx
+    have hden : ContDiffAt ℝ ∞ (fun z : EuclideanSpace ℝ (Fin m) ↦ stateNormSq (W z)) x := by
+      simp_rw [stateNormSq_def]
+      exact ContDiffAt.sum fun s _ ↦ (hW_smooth s).contDiffAt.pow 2
+    exact hnum.div hden hx
   exact (EuclideanSpace.equiv (Fin ((L - 1) * 16)) ℝ).symm.contDiff.contDiffAt.comp x hpi
 
 /-- Pullback metric $G^D(x) = J_D(x)^{\mathsf{T}} J_D(x)$ on reduced-density-matrix space. -/
+@[nolint defsWithUnderscore]
 def lsmMetricD {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : Matrix (Fin m) (Fin m) ℝ :=
   pullbackMetricMatrix (coordJacobianMatrix (lsmRefDensity W) x) 1
@@ -278,7 +287,8 @@ def lsmMetricD {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → 
 /-- Definitional unfolding of `lsmMetricD`. -/
 theorem lsmMetricD_def {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) :
-    lsmMetricD W x = pullbackMetricMatrix (coordJacobianMatrix (lsmRefDensity W) x) 1 := rfl
+    lsmMetricD W x = pullbackMetricMatrix (coordJacobianMatrix (lsmRefDensity W) x) 1 := by
+  rw [lsmMetricD]
 
 /-- Entrywise coordinate formula for `lsmMetricD`. -/
 theorem lsmMetricD_apply {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
@@ -316,9 +326,10 @@ theorem mulVec_neg_inv_lsmMetricD {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) �
         ((1 : Matrix (Fin ((L - 1) * 16)) (Fin ((L - 1) * 16)) ℝ)⁻¹ *ᵥ g_Lbar) :=
   mulVec_neg_inv_pullbackMetricMatrix Matrix.PosDef.one hJ g_Lbar
 
-/-! #### Reference Space 2: Normalized Hilbert Space (`Eqs. metric::LSM_IH1` & `metric::LSM_IH2`) -/
+/-! #### Reference Space 2: Normalized Hilbert Space (Eqs. (21)–(22)) -/
 
 /-- Equivalence between `SpinConfig L` (`Fin L → Fin 2`) and `Fin (2 ^ L)`. -/
+@[nolint defsWithUnderscore]
 def spinConfigEquiv : (L : ℕ) → SpinConfig L ≃ Fin (2 ^ L)
   | 0 =>
       { toFun := fun _ ↦ ⟨0, by norm_num⟩
@@ -336,6 +347,7 @@ def spinConfigEquiv : (L : ℕ) → SpinConfig L ≃ Fin (2 ^ L)
 
 /-- Reference map $f_{\mathrm{Hilb}} : \mathbb{R}^m \to \mathbb{R}^{2^L}$ mapping `x` to the
 $L^2$-normalized state vector $Y_s(x) = W_s(x) / \sqrt{Z^2(x)}$. -/
+@[nolint defsWithUnderscore, expose]
 def lsmRefHilbert {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin (2 ^ L)) :=
   (EuclideanSpace.equiv (Fin (2 ^ L)) ℝ).symm fun α ↦
@@ -345,7 +357,7 @@ def lsmRefHilbert {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L �
 theorem lsmRefHilbert_def {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) :
     lsmRefHilbert W x = (EuclideanSpace.equiv (Fin (2 ^ L)) ℝ).symm fun α ↦
-      W x ((spinConfigEquiv L).symm α) / Real.sqrt (stateNormSq (W x)) := rfl
+      W x ((spinConfigEquiv L).symm α) / Real.sqrt (stateNormSq (W x)) := by rw [lsmRefHilbert]
 
 /-- Unit-norm property $\sum_\alpha Y_\alpha(x)^2 = 1$ of `lsmRefHilbert W x` when
 `stateNormSq (W x) ≠ 0`. -/
@@ -356,10 +368,13 @@ theorem normSq_lsmRefHilbert {L m : ℕ} {W : EuclideanSpace ℝ (Fin m) → Spi
     (W x ((spinConfigEquiv L).symm α) / Real.sqrt (stateNormSq (W x))) ^ 2) = 1
   simp_rw [div_pow, Real.sq_sqrt (stateNormSq_nonneg (W x)), ← Finset.sum_div]
   have hsum : (∑ α : Fin (2 ^ L), (W x ((spinConfigEquiv L).symm α)) ^ 2) =
-      stateNormSq (W x) := Fintype.sum_equiv (spinConfigEquiv L).symm _ _ fun _ ↦ rfl
+      stateNormSq (W x) := by
+    rw [stateNormSq_def]
+    exact Fintype.sum_equiv (spinConfigEquiv L).symm _ _ fun _ ↦ rfl
   rw [hsum, div_self hx]
 
 /-- Quartic reference cost $\bar{L}_{\mathrm{Hilb}}(Y)$ on normalized Hilbert space. -/
+@[nolint defsWithUnderscore]
 def lsmRefCostHilbert {L : ℕ}
     (Dtilde : (i : ℕ) → i + 1 < L → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ)
     (y : EuclideanSpace ℝ (Fin (2 ^ L))) : ℝ :=
@@ -434,9 +449,12 @@ theorem contDiffAt_lsmRefHilbert {L m : ℕ}
     (hW_smooth : ∀ s : SpinConfig L, ContDiff ℝ ∞ (fun z ↦ W z s))
     {x : EuclideanSpace ℝ (Fin m)} (hx : stateNormSq (W x) ≠ 0) :
     ContDiffAt ℝ ∞ (lsmRefHilbert W) x := by
+  have hden : ContDiffAt ℝ ∞ (fun z : EuclideanSpace ℝ (Fin m) ↦ stateNormSq (W z)) x := by
+    simp_rw [stateNormSq_def]
+    exact ContDiffAt.sum fun s _ ↦ (hW_smooth s).contDiffAt.pow 2
   have hsqrt : ContDiffAt ℝ ∞
       (fun z : EuclideanSpace ℝ (Fin m) ↦ Real.sqrt (stateNormSq (W z))) x :=
-    (ContDiffAt.sum fun s _ ↦ (hW_smooth s).contDiffAt.pow 2).sqrt hx
+    hden.sqrt hx
   have hsqrt_ne : Real.sqrt (stateNormSq (W x)) ≠ 0 := Real.sqrt_ne_zero'.mpr
     ((stateNormSq_pos_iff (W x)).mpr ((stateNormSq_eq_zero_iff (W x)).not.mp hx))
   have hpi : ContDiffAt ℝ ∞ (fun z : EuclideanSpace ℝ (Fin m) ↦
@@ -447,6 +465,7 @@ theorem contDiffAt_lsmRefHilbert {L m : ℕ}
 
 /-- Hessian matrix $H_L(Y)$ of `lsmRefCostHilbert Dtilde` at `y`, defined via
 `Optimization.hessianMatrix`. -/
+@[nolint defsWithUnderscore]
 def lsmHilbertHessian {L : ℕ}
     (Dtilde : (i : ℕ) → i + 1 < L → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ)
     (y : EuclideanSpace ℝ (Fin (2 ^ L))) : Matrix (Fin (2 ^ L)) (Fin (2 ^ L)) ℝ :=
@@ -588,6 +607,7 @@ theorem posDef_regHessian_lsmHilbert_zero_residual {L m : ℕ}
 
 /-- Pullback metric $G^I(x) = J_{\mathrm{Hilb}}(x)^{\mathsf{T}} J_{\mathrm{Hilb}}(x)$ on
 normalized Hilbert space. -/
+@[nolint defsWithUnderscore]
 def lsmMetricIH1 {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : Matrix (Fin m) (Fin m) ℝ :=
   pullbackMetricMatrix (coordJacobianMatrix (lsmRefHilbert W) x) 1
@@ -595,7 +615,8 @@ def lsmMetricIH1 {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L �
 /-- Definitional unfolding of `lsmMetricIH1`. -/
 theorem lsmMetricIH1_def {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) :
-    lsmMetricIH1 W x = pullbackMetricMatrix (coordJacobianMatrix (lsmRefHilbert W) x) 1 := rfl
+    lsmMetricIH1 W x = pullbackMetricMatrix (coordJacobianMatrix (lsmRefHilbert W) x) 1 := by
+  rw [lsmMetricIH1]
 
 /-- Entrywise coordinate formula for `lsmMetricIH1`. -/
 theorem lsmMetricIH1_apply {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
@@ -634,6 +655,7 @@ theorem mulVec_neg_inv_lsmMetricIH1 {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) 
   mulVec_neg_inv_pullbackMetricMatrix Matrix.PosDef.one hJ g_Lbar
 
 /-- Pullback metric $G^H(x)$ from regularized Hessian on normalized Hilbert space. -/
+@[nolint defsWithUnderscore]
 def lsmMetricIH2 {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
     (Dtilde : (i : ℕ) → i + 1 < L → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ)
     (ε : ℝ) (x : EuclideanSpace ℝ (Fin m)) : Matrix (Fin m) (Fin m) ℝ :=
@@ -645,7 +667,8 @@ theorem lsmMetricIH2_def {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinCon
     (Dtilde : (i : ℕ) → i + 1 < L → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ)
     (ε : ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     lsmMetricIH2 W Dtilde ε x = pullbackMetricMatrix (coordJacobianMatrix (lsmRefHilbert W) x)
-      (regHessianMatrix (lsmHilbertHessian Dtilde (lsmRefHilbert W x)) ε) := rfl
+      (regHessianMatrix (lsmHilbertHessian Dtilde (lsmRefHilbert W x)) ε) := by
+  rw [lsmMetricIH2]
 
 /-- Entrywise coordinate formula for `lsmMetricIH2`. -/
 theorem lsmMetricIH2_apply {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
@@ -723,15 +746,17 @@ theorem mulVec_neg_inv_lsmMetricIH2 {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) 
         ((regHessianMatrix (lsmHilbertHessian Dtilde (lsmRefHilbert W x)) ε)⁻¹ *ᵥ g_Lbar) :=
   mulVec_neg_inv_pullbackMetricMatrix hG hJ g_Lbar
 
-/-! #### Reference Space 3: Unnormalized Amplitude Space (`Eq. metric::LSM_S`) -/
+/-! #### Reference Space 3: Unnormalized Amplitude Space (Eq. (23)) -/
 
 /-- Reference map $f_W : \mathbb{R}^m \to \mathbb{R}^{2^L}$ mapping `x` to unnormalized amplitudes.
 -/
+@[nolint defsWithUnderscore, expose]
 def lsmRefMPS {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin (2 ^ L)) :=
   (EuclideanSpace.equiv (Fin (2 ^ L)) ℝ).symm fun α ↦ W x ((spinConfigEquiv L).symm α)
 
 /-- Elementary rational reference cost $\bar{L}_W(Y) = L(Y)$ on unnormalized amplitude space. -/
+@[nolint defsWithUnderscore]
 def lsmRefCostMPS {L : ℕ}
     (Dtilde : (i : ℕ) → i + 1 < L → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ)
     (y : EuclideanSpace ℝ (Fin (2 ^ L))) : ℝ := lsmCost (fun s ↦ y (spinConfigEquiv L s)) Dtilde
@@ -749,6 +774,7 @@ theorem contDiff_lsmRefMPS {L m : ℕ} {W : EuclideanSpace ℝ (Fin m) → SpinC
   (EuclideanSpace.equiv (Fin (2 ^ L)) ℝ).symm.contDiff.comp (contDiff_pi.mpr fun _ ↦ hW_smooth _)
 
 /-- Pullback metric $G^W(x) = J_W(x)^{\mathsf{T}} J_W(x)$ on the unnormalized amplitude space. -/
+@[nolint defsWithUnderscore]
 def lsmMetricW {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : Matrix (Fin m) (Fin m) ℝ :=
   pullbackMetricMatrix (coordJacobianMatrix (lsmRefMPS W) x) 1
@@ -756,7 +782,8 @@ def lsmMetricW {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → 
 /-- Definitional unfolding of `lsmMetricW`. -/
 theorem lsmMetricW_def {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) :
-    lsmMetricW W x = pullbackMetricMatrix (coordJacobianMatrix (lsmRefMPS W) x) 1 := rfl
+    lsmMetricW W x = pullbackMetricMatrix (coordJacobianMatrix (lsmRefMPS W) x) 1 := by
+  rw [lsmMetricW]
 
 /-- Entrywise coordinate formula for `lsmMetricW`. -/
 theorem lsmMetricW_apply {L m : ℕ} (W : EuclideanSpace ℝ (Fin m) → SpinConfig L → ℝ)

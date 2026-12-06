@@ -136,7 +136,8 @@ theorem not_expectedMemDist_node_strict_at_uninformative :
       rw [hp_eq]; ext i
       simp only [T₀, likelihood_node, Matrix.mulVec, dotProduct, Fin.prod_univ_one,
         Fin.sum_univ_two, hs]
-      have hleaf0 : likelihood (child0 0) (.leaf s) = fun j ↦ if j = s then (1 : ℝ) else 0 := rfl
+      have hleaf0 : likelihood (child0 0) (.leaf s) = fun j ↦ if j = s then (1 : ℝ) else 0 :=
+        funext fun j ↦ likelihood_leaf s j
       simp only [hleaf0, ch0, stationaryProj_apply]; fin_cases s <;> norm_num [π]
     ext i; rw [normLikelihood_apply, hlik]
     have hdot : (fun _ : Fin 2 ↦ π s) ⬝ᵥ π = π s := by simp [dotProduct, π]

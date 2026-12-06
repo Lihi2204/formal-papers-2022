@@ -25,65 +25,65 @@ import Mathlib.NumberTheory.Padics.Hensel
 # p-adic Welch Bounds
 
 Formalization of Section 2 of K. Mahesh Krishna, *"p-adic Welch Bounds and p-adic Zauner
-Conjecture"* (`arXiv:2209.06763`):
+Conjecture"* (`arXiv:2209.06763v1`):
 
 - The standard bilinear pairing `padicInner a b = ∑ j, a j * b j` on `Fin d → K` over any
-  characteristic-zero ultrametric normed field `K` (and specifically `ℚ_[p]`).
+  commutative semiring `K` (and specifically `ℚ_[p]` or an ultrametric normed field).
 - First-order `p`-adic Welch bound (general trace/diagonal frame operator version and
-  `⟨τ_j, τ_j⟩ = 1` specialization) over `ℚ_[p]` and over general ultrametric normed fields of
-  characteristic `0`.
+  `⟨τ_j, τ_j⟩ = 1` specialization) over `ℚ_[p]` and over general ultrametric normed fields `K`
+  with `(d : K) ≠ 0`.
 - Symmetric `m`-tensor dimension formula `Module.finrank K (Sym[K]^m V) = C(d + m - 1, m)`
   and `Module.finrank K (TensorPower.symmetricTensors K V m) = C(d + m - 1, m)`.
 - The canonical induced bilinear pairing `tensorDotPairing` on `⨂[K]^m (Fin d → K)` and its
   restriction `symTensorInner` to `TensorPower.symmetricTensors K (Fin d → K) m`, satisfying
   `symTensorInner (pureSymTensor τ_j) (pureSymTensor τ_k) = padicInner τ_j τ_k ^ m`.
-- Higher-order `p`-adic Welch bound over `ℚ_[p]` and over general ultrametric normed fields of
-  characteristic `0`, together with the structural characterization of its bilinear symmetric-tensor
-  frame hypothesis and non-vacuity witnesses.
+- Higher-order `p`-adic Welch bound over `ℚ_[p]` and over general ultrametric normed fields `K`
+  with `(C(d + m - 1, m) : K) ≠ 0`, together with the structural characterization of its
+  bilinear symmetric-tensor frame hypothesis and non-vacuity witnesses.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.06763».padicInner`: coordinate dot product `∑ j, a j * b j` on `Fin d → K`.
-- `Papers.«arxiv-2209.06763».maxDiagOffDiag`: `max (|diag|) (max_{j ≠ k} |offDiag j k|)`.
-- `Papers.«arxiv-2209.06763».nonarchimedean_welch_first_bound`: general ultrametric first-order
+- `Papers.arxiv_2209_06763.padicInner`: coordinate dot product `∑ j, a j * b j` on `Fin d → K`.
+- `Papers.arxiv_2209_06763.maxDiagOffDiag`: `max (|diag|) (max_{j ≠ k} |offDiag j k|)`.
+- `Papers.arxiv_2209_06763.nonarchimedean_welch_first_bound`: general ultrametric first-order
   Welch bound.
-- `Papers.«arxiv-2209.06763».padic_welch_first_bound`,
-  `Papers.«arxiv-2209.06763».padic_welch_first_bound_unit`: first-order `p`-adic Welch bounds.
-- `Papers.«arxiv-2209.06763».finrank_symmetricPower_eq_choose`,
-  `Papers.«arxiv-2209.06763».finrank_symmetricTensors_eq_choose`: symmetric tensor dimension.
-- `Papers.«arxiv-2209.06763».pureSymTensor`, `Papers.«arxiv-2209.06763».symTensorInner`,
-  `Papers.«arxiv-2209.06763».nonarchimedean_welch_higher_bound`,
-  `Papers.«arxiv-2209.06763».padic_welch_higher_bound`,
-  `Papers.«arxiv-2209.06763».padic_welch_higher_bound_unit`: higher-order `p`-adic Welch bounds.
-- `Papers.«arxiv-2209.06763».eq_zero_of_symTensor_frame_eq_smul`,
-  `Papers.«arxiv-2209.06763».card_eq_zero_of_symTensor_frame_eq_smul_unit`: frame characterization
+- `Papers.arxiv_2209_06763.padic_welch_first_bound`,
+  `Papers.arxiv_2209_06763.padic_welch_first_bound_unit`: first-order `p`-adic Welch bounds.
+- `Papers.arxiv_2209_06763.finrank_symmetricPower_eq_choose`,
+  `Papers.arxiv_2209_06763.finrank_symmetricTensors_eq_choose`: symmetric tensor dimension.
+- `Papers.arxiv_2209_06763.pureSymTensor`, `Papers.arxiv_2209_06763.symTensorInner`,
+  `Papers.arxiv_2209_06763.nonarchimedean_welch_higher_bound`,
+  `Papers.arxiv_2209_06763.padic_welch_higher_bound`,
+  `Papers.arxiv_2209_06763.padic_welch_higher_bound_unit`: higher-order `p`-adic Welch bounds.
+- `Papers.arxiv_2209_06763.eq_zero_of_symTensor_frame_eq_smul`,
+  `Papers.arxiv_2209_06763.card_eq_zero_of_symTensor_frame_eq_smul_unit`: frame characterization
   for `2 ≤ d` and `2 ≤ m`.
-- `Papers.«arxiv-2209.06763».symTensor_frame_witness_dim_one`,
-  `Papers.«arxiv-2209.06763».symTensor_frame_witness_order_one`,
-  `Papers.«arxiv-2209.06763».symTensor_frame_witness_five`: non-vacuity witnesses for the
+- `Papers.arxiv_2209_06763.symTensor_frame_witness_dim_one`,
+  `Papers.arxiv_2209_06763.symTensor_frame_witness_order_one`,
+  `Papers.arxiv_2209_06763.symTensor_frame_witness_five`: non-vacuity witnesses for the
   higher-order frame hypothesis.
 
 ## Source correspondence
 
 - `P-ADIC_WELCH.tex`:
-  - Section 2 (`\langle a, b \rangle`): `Papers.«arxiv-2209.06763».padicInner`.
-  - Theorem 2.1 (`\label{WELCHNON1}`): `Papers.«arxiv-2209.06763».padic_welch_first_bound`,
-    `Papers.«arxiv-2209.06763».padic_welch_first_bound_unit`.
-  - Theorem 2.2 (`\label{SYMMETRICTENSORDIMENSION}`):
-    `Papers.«arxiv-2209.06763».finrank_symmetricPower_eq_choose`,
-    `Papers.«arxiv-2209.06763».finrank_symmetricTensors_eq_choose`.
-  - Theorem 2.3 (`\label{WELCHNON2}`): `Papers.«arxiv-2209.06763».padic_welch_higher_bound`,
-    `Papers.«arxiv-2209.06763».padic_welch_higher_bound_unit`, and frame characterization
+  - Section 2 (`P-ADIC_WELCH.tex:132-136`): `Papers.arxiv_2209_06763.padicInner`.
+  - Theorem 2.1 (`P-ADIC_WELCH.tex:137-151`): `Papers.arxiv_2209_06763.padic_welch_first_bound`,
+    `Papers.arxiv_2209_06763.padic_welch_first_bound_unit`.
+  - Theorem 2.2 (`P-ADIC_WELCH.tex:173-178`):
+    `Papers.arxiv_2209_06763.finrank_symmetricPower_eq_choose`,
+    `Papers.arxiv_2209_06763.finrank_symmetricTensors_eq_choose`.
+  - Theorem 2.3 (`P-ADIC_WELCH.tex:180-195`): `Papers.arxiv_2209_06763.padic_welch_higher_bound`,
+    `Papers.arxiv_2209_06763.padic_welch_higher_bound_unit`, and frame characterization
     `eq_zero_of_symTensor_frame_eq_smul`, `card_eq_zero_of_symTensor_frame_eq_smul_unit`.
-  - Remark 2.4 (frame operator `S_τ = b • id` diagonalizability hypothesis on symmetric
-    `m`-tensors): captured directly by the hypothesis `hframe` in `padic_welch_higher_bound` and
+  - Remark 2.4 (`P-ADIC_WELCH.tex:220-222`): frame operator `S_τ = b • id` diagonalizability
+    hypothesis captured directly by `hframe` in `padic_welch_higher_bound` and
     `nonarchimedean_welch_higher_bound`.
-  - Remark 2.5 (arbitrary non-Archimedean valued field):
-    `Papers.«arxiv-2209.06763».nonarchimedean_welch_first_bound`,
-    `Papers.«arxiv-2209.06763».nonarchimedean_welch_higher_bound`.
+  - Remark 2.5 (`P-ADIC_WELCH.tex:223-225`):
+    `Papers.arxiv_2209_06763.nonarchimedean_welch_first_bound`,
+    `Papers.arxiv_2209_06763.nonarchimedean_welch_higher_bound`.
 -/
 
-@[expose] public section
+public section
 
 open scoped TensorProduct
 
@@ -94,7 +94,7 @@ section PadicInner
 variable {K : Type*} [CommSemiring K] {d : ℕ}
 
 /-- Standard bilinear coordinate pairing `∑ j, a j * b j` on `Fin d → K`. -/
-def padicInner (a b : Fin d → K) : K :=
+@[expose] def padicInner (a b : Fin d → K) : K :=
   ∑ j : Fin d, a j * b j
 
 /-- Definitional unfolding of `padicInner`. -/
@@ -110,7 +110,7 @@ theorem padicInner_comm (a b : Fin d → K) : padicInner a b = padicInner b a :=
   exact Finset.sum_congr rfl fun j _ ↦ mul_comm (a j) (b j)
 
 /-- First-argument linearity of `padicInner`. -/
-def padicInnerLinear (y : Fin d → K) :
+@[expose] def padicInnerLinear (y : Fin d → K) :
     (Fin d → K) →ₗ[K] K where
   toFun x := padicInner x y
   map_add' x₁ x₂ := by
@@ -130,7 +130,7 @@ section MaxDiagOffDiag
 /-- Maximum of a diagonal term `diag` and all off-diagonal terms `offDiag j k` (`j ≠ k` in
 `Fin n`). Implemented as `Finset.max'` over `{diag} ∪ {offDiag j k | j ≠ k}` so it is nonempty
 and total-value-free even for `n = 0, 1`. -/
-noncomputable def maxDiagOffDiag {n : ℕ} (diag : ℝ) (offDiag : Fin n → Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def maxDiagOffDiag {n : ℕ} (diag : ℝ) (offDiag : Fin n → Fin n → ℝ) : ℝ :=
   (insert diag
     ((Finset.univ : Finset (Fin n)).offDiag.image
       fun p : Fin n × Fin n ↦ offDiag p.1 p.2)).max'
@@ -281,9 +281,9 @@ end NonarchimedeanHelpers
 section FirstOrderPadicWelch
 
 /-- **Non-Archimedean first-order Welch bound** (general trace/frame version over any
-characteristic-zero ultrametric normed field `K` and `0 < d`). -/
-theorem nonarchimedean_welch_first_bound {K : Type*} [NormedField K] [CharZero K]
-    [IsUltrametricDist K] {n d : ℕ} (hd : 0 < d) (τ : Fin n → Fin d → K) {b : K}
+ultrametric normed field `K` with `(d : K) ≠ 0`). -/
+theorem nonarchimedean_welch_first_bound {K : Type*} [NormedField K]
+    [IsUltrametricDist K] {n d : ℕ} (hd : (d : K) ≠ 0) (τ : Fin n → Fin d → K) {b : K}
     (hframe : ∀ x : Fin d → K, (∑ j : Fin n, padicInner x (τ j) • τ j) = b • x) :
     (‖(d : K)‖)⁻¹ * ‖∑ j : Fin n, padicInner (τ j) (τ j)‖ ^ 2 ≤
       maxDiagOffDiag ‖∑ l : Fin n, padicInner (τ l) (τ l) ^ 2‖
@@ -299,8 +299,7 @@ theorem nonarchimedean_welch_first_bound {K : Type*} [NormedField K] [CharZero K
   simp only [padicInnerLinear_apply] at ht1 ht2
   rw [Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦
     mul_comm (padicInner (τ k) (τ j)) (padicInner (τ j) (τ k))] at ht2
-  exact ultrametric_trace_welch_bound (Nat.cast_ne_zero.mpr hd.ne')
-    (fun j k ↦ padicInner_comm (τ j) (τ k)) ht1 ht2
+  exact ultrametric_trace_welch_bound hd (fun j k ↦ padicInner_comm (τ j) (τ k)) ht1 ht2
 
 /-- **First-order `p`-adic Welch bound** (general diagonal values): for any prime `p`, `0 < d`, and
 vectors `τ₁, …, τₙ ∈ ℚ_[p]^d` satisfying `∑ j, ⟨x, τ_j⟩ τ_j = b • x`,
@@ -311,7 +310,7 @@ theorem padic_welch_first_bound {p : ℕ} [Fact p.Prime] {n d : ℕ} (hd : 0 < d
     (‖(d : ℚ_[p])‖)⁻¹ * ‖∑ j : Fin n, padicInner (τ j) (τ j)‖ ^ 2 ≤
       maxDiagOffDiag ‖∑ l : Fin n, padicInner (τ l) (τ l) ^ 2‖
         (fun j k ↦ ‖padicInner (τ j) (τ k)‖ ^ 2) :=
-  nonarchimedean_welch_first_bound hd τ hframe
+  nonarchimedean_welch_first_bound (Nat.cast_ne_zero.mpr hd.ne') τ hframe
 
 /-- **First-order `p`-adic Welch bound** (`⟨τ_j, τ_j⟩ = 1` specialization):
 `max_{j ≠ k} { ‖n‖, ‖⟨τ_j, τ_k⟩‖^2 } ≥ ‖n‖^2 / ‖d‖`. -/
@@ -391,6 +390,7 @@ section HigherOrderPadicWelch
 
 /-- The `m`-fold symmetric tensor power `τ^{⊗ m}` viewed inside
 `TensorPower.symmetricTensors K (Fin d → K) m`. -/
+@[expose]
 noncomputable def pureSymTensor (K : Type*) [CommSemiring K] {d : ℕ} (m : ℕ) (τ : Fin d → K) :
     TensorPower.symmetricTensors K (Fin d → K) m :=
   ⟨PiTensorProduct.tprod K fun _ : Fin m ↦ τ, TensorPower.tprod_const_mem_symmetricTensors τ⟩
@@ -401,7 +401,7 @@ theorem coe_pureSymTensor (K : Type*) [CommSemiring K] {d : ℕ} (m : ℕ) (τ :
 
 /-- Canonical linear identification `(Fin d → K) →ₗ[K] Module.Dual K (Fin d → K)` via
 `padicInnerLinear`. -/
-noncomputable def padicDualMap (K : Type*) [CommRing K] (d : ℕ) :
+@[expose] noncomputable def padicDualMap (K : Type*) [CommRing K] (d : ℕ) :
     (Fin d → K) →ₗ[K] Module.Dual K (Fin d → K) where
   toFun := padicInnerLinear
   map_add' y₁ y₂ := LinearMap.ext fun x ↦ by
@@ -416,7 +416,7 @@ theorem padicDualMap_apply (K : Type*) [CommRing K] (d : ℕ) (y x : Fin d → K
     padicDualMap K d y x = padicInner x y := rfl
 
 /-- Canonical symmetric bilinear pairing on `⨂[K]^m (Fin d → K)`. -/
-noncomputable def tensorDotPairing (K : Type*) [CommRing K] (d m : ℕ) :
+@[expose] noncomputable def tensorDotPairing (K : Type*) [CommRing K] (d m : ℕ) :
     (⨂[K]^m (Fin d → K)) →ₗ[K] (⨂[K]^m (Fin d → K)) →ₗ[K] K :=
   (TensorPower.pairingDual K (Fin d → K) m).comp
     (PiTensorProduct.map (fun _ ↦ padicDualMap K d))
@@ -438,7 +438,7 @@ theorem tensorDotPairing_tprod (K : Type*) [CommRing K] (d m : ℕ)
 
 /-- Canonical symmetric bilinear pairing on `TensorPower.symmetricTensors K (Fin d → K) m`
 satisfying `symTensorInner K (pureSymTensor K m u) (pureSymTensor K m v) = padicInner u v ^ m`. -/
-noncomputable def symTensorInner (K : Type*) [CommRing K] {d m : ℕ}
+@[expose] noncomputable def symTensorInner (K : Type*) [CommRing K] {d m : ℕ}
     (x y : TensorPower.symmetricTensors K (Fin d → K) m) : K :=
   tensorDotPairing K d m x.1 y.1
 
@@ -447,7 +447,7 @@ theorem symTensorInner_def (K : Type*) [CommRing K] {d m : ℕ}
     symTensorInner K x y = tensorDotPairing K d m x.1 y.1 := rfl
 
 /-- First-argument `K`-linear functional `x ↦ symTensorInner K x y` on symmetric `m`-tensors. -/
-noncomputable def symTensorInnerLinear (K : Type*) [CommRing K] {d m : ℕ}
+@[expose] noncomputable def symTensorInnerLinear (K : Type*) [CommRing K] {d m : ℕ}
     (y : TensorPower.symmetricTensors K (Fin d → K) m) :
     TensorPower.symmetricTensors K (Fin d → K) m →ₗ[K] K :=
   ((tensorDotPairing K d m).flip y.1).comp
@@ -480,9 +480,10 @@ private lemma symTensorInner_comm {K : Type*} [CommRing K] {d m : ℕ}
   exact LinearMap.congr_fun₂ hsym x.1 y.1
 
 /-- **Non-Archimedean higher-order Welch bound** (general trace/frame version over any
-characteristic-zero ultrametric normed field `K` and `0 < d`). -/
-theorem nonarchimedean_welch_higher_bound {K : Type*} [NormedField K] [CharZero K]
-    [IsUltrametricDist K] {n d m : ℕ} (hd : 0 < d) (τ : Fin n → Fin d → K) {b : K}
+ultrametric normed field `K` with `(Nat.choose (d + m - 1) m : K) ≠ 0`). -/
+theorem nonarchimedean_welch_higher_bound {K : Type*} [NormedField K]
+    [IsUltrametricDist K] {n d m : ℕ} (hch : (Nat.choose (d + m - 1) m : K) ≠ 0)
+    (τ : Fin n → Fin d → K) {b : K}
     (hframe : ∀ x : TensorPower.symmetricTensors K (Fin d → K) m,
       (∑ j : Fin n, symTensorInner K x (pureSymTensor K m (τ j)) • pureSymTensor K m (τ j)) =
         b • x) :
@@ -506,9 +507,7 @@ theorem nonarchimedean_welch_higher_bound {K : Type*} [NormedField K] [CharZero 
   have ht1 := sum_smulRight_trace hS
   have ht2 := sum_smulRight_sq_trace hS
   rw [hdim_S] at ht1 ht2
-  have hch_ne : (Nat.choose (d + m - 1) m : K) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.choose_pos (by omega)).ne'
-  have hbound := ultrametric_trace_welch_bound hch_ne
+  have hbound := ultrametric_trace_welch_bound hch
     (fun j k ↦ by simp only [symTensorInnerLinear_apply]; exact symTensorInner_comm _ _)
     ht1 ht2
   simp only [symTensorInnerLinear_apply, symTensorInner_pureSymTensor, ← pow_mul,
@@ -530,7 +529,8 @@ theorem padic_welch_higher_bound {p : ℕ} [Fact p.Prime] {n d m : ℕ} (hd : 0 
         ‖∑ j : Fin n, padicInner (τ j) (τ j) ^ m‖ ^ 2 ≤
       maxDiagOffDiag ‖∑ l : Fin n, padicInner (τ l) (τ l) ^ (2 * m)‖
         (fun j k ↦ ‖padicInner (τ j) (τ k)‖ ^ (2 * m)) :=
-  nonarchimedean_welch_higher_bound hd τ hframe
+  nonarchimedean_welch_higher_bound
+    (Nat.cast_ne_zero.mpr (Nat.choose_pos (by omega)).ne') τ hframe
 
 /-- **Higher-order `p`-adic Welch bound** (`⟨τ_j, τ_j⟩ = 1` specialization):
 `max_{j ≠ k} { ‖n‖, ‖⟨τ_j, τ_k⟩‖^{2m} } ≥ ‖n‖^2 / ‖C(d+m-1, m)‖`. -/

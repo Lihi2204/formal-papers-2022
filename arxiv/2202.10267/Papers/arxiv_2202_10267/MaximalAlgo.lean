@@ -20,7 +20,7 @@ from Guillermo Rey, *Greedy approximation algorithms for sparse collections* (`a
 
 ## Main declarations
 
-* `Papers.arxiv_2202_10267.measure_height_gt_le_avgHeight_mul` (`\eqref{maximal:easy}`).
+* `Papers.arxiv_2202_10267.measure_height_gt_le_avgHeight_mul` (Eq. `(3.4)`).
 * `Papers.arxiv_2202_10267.maximal_selection_lemma`.
 * `Papers.arxiv_2202_10267.approxCarlesonImprovedOrder`,
   `Papers.arxiv_2202_10267.approxCarlesonImprovedTail`,
@@ -34,12 +34,16 @@ from Guillermo Rey, *Greedy approximation algorithms for sparse collections* (`a
 
 ## Source correspondence
 
-Corresponds to `snippet.tex` (`arXiv:2202.10267`), lines 312–319
-and Section 3 lines 478–645.
+Corresponds to Theorem C (`snippet.tex:312-319`) and Section 3 (`snippet.tex:478-645`).
 
 ## Formalization Notes
 
-None (the weak-$L^1$ ratio in  uses `μ(sh(ℱ))` as in `Defs.lean`).
+* The weak-`L¹` ratio in Theorem C (`snippet.tex:316, 641`) uses `μ(sh(ℱ))` as defined in
+  `Defs.lean`.
+* In `maximal_coro` (Corollary 3.3, `snippet.tex:626-631`), `hpos : ∃ i ∈ s, 0 < μ (R i)` is
+  required for the lower bound `A ≤ carlesonConstFinset μ R s` because Algorithm 2 initializes
+  `A = 1` (`snippet.tex:562`), whereas `carlesonConstFinset μ R s = 0` when `s = ∅` or every set
+  has measure zero; `maximal_coro_upper` holds unconditionally without `hpos`.
 -/
 
 public noncomputable section
@@ -64,7 +68,7 @@ private lemma measure_sep_le_add_gt {μ : Measure α} {A : Set α} (hA : Measura
   exact ⟨fun h ↦ h.elim And.left And.left,
     fun hy ↦ (le_or_gt _ _).elim (fun h ↦ Or.inl ⟨hy, h⟩) (fun h ↦ Or.inr ⟨hy, h⟩)⟩
 
-/-- Equation `\eqref{maximal:easy}`: Markov's inequality bounds the distribution function of
+/-- Equation `(3.4)` (`snippet.tex:543`): Markov's inequality bounds the distribution function of
 `height R s` in terms of `avgHeight μ R s` and `μ (shadow R (s : Set ι))`. -/
 theorem measure_height_gt_le_avgHeight_mul {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     (hR : ∀ i ∈ s, MeasurableSet (R i)) (hfin : ∀ i ∈ s, μ (R i) ≠ ⊤)
@@ -74,7 +78,7 @@ theorem measure_height_gt_le_avgHeight_mul {μ : Measure α} {R : ι → Set α}
   (measure_lt_height_le_weakL1HeightRatio_mul hR hfin hlam).trans
     (mul_le_mul_left (weakL1HeightRatio_le_avgHeight μ hR) _)
 
-/-- Lemma : under a restricted weak-type bound `M` for the
+/-- Lemma 3.1 (`snippet.tex:503-512`): under a restricted weak-type bound `M` for the
 maximal operator and a weak-$L^1$ bound `Λ` for the height function, some set `R i` (`i ∈ s`)
 keeps at least `(1 - η) μ(R i)` measure where `height R s ≤ 2 * Λ * M`. -/
 theorem maximal_selection_lemma {μ : Measure α} {R : ι → Set α} {s : Finset ι}
@@ -329,23 +333,23 @@ private lemma mem_listTailFrom_iff {l : List ι} (hl : l.Nodup) {i : ι} (hi : i
           · exact False.elim (hxi rfl)
           · exact hprec'
 
-/-- The ordered removal list produced by the improved greedy algorithm . -/
+/-- The ordered removal list produced by the improved greedy algorithm (Algorithm 2). -/
 def approxCarlesonImprovedOrder (μ : Measure α) (R : ι → Set α) (s : Finset ι)
     (η : ℝ≥0∞) : List ι :=
   (approxCarlesonImprovedPair μ R s η).1
 
 /-- The remaining tail subcollection `\mathcal{E}_{\succeq i}` when `i` is removed by
-. -/
+Algorithm 2. -/
 def approxCarlesonImprovedTail (μ : Measure α) (R : ι → Set α) (s : Finset ι)
     (η : ℝ≥0∞) (i : ι) : Finset ι :=
   listTailFrom i (approxCarlesonImprovedOrder μ R s η)
 
-/-- The running maximum constant `A` output by  (initialized at `1`). -/
+/-- The running maximum constant `A` output by Algorithm 2 (initialized at `1`). -/
 def approxCarlesonImprovedConst (μ : Measure α) (R : ι → Set α) (s : Finset ι)
     (η : ℝ≥0∞) : ℝ≥0∞ :=
   (approxCarlesonImprovedPair μ R s η).2
 
-/-- The low-height good subset `E(R_i)` selected at step `i` of . -/
+/-- The low-height good subset `E(R_i)` selected at step `i` of Algorithm 2. -/
 def approxCarlesonImprovedSet (μ : Measure α) (R : ι → Set α) (s : Finset ι)
     (η : ℝ≥0∞) (i : ι) : Set α :=
   {x ∈ R i | height R (approxCarlesonImprovedTail μ R s η i) x ≤
@@ -550,7 +554,7 @@ theorem approxCarlesonImproved_key_ineq_local {μ : Measure α} {R : ι → Set 
           weakL1HeightRatio μ R (approxCarlesonImprovedTail μ R s η i)} :=
   ((approxCarlesonImproved_invariants hη1 hR hfin hM).2.2 i hi).2
 
-/-- Equation `\eqref{maximal:key_ineq}`: every `i ∈ s` keeps measure at least `(1 - η) μ(R i)`
+/-- Equation `(3.6)` (`snippet.tex:588`): every `i ∈ s` keeps measure at least `(1 - η) μ(R i)`
 inside its good subset `approxCarlesonImprovedSet μ R s η i`. -/
 theorem approxCarlesonImproved_key_ineq {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     {η : ℝ≥0∞} (hη1 : η < 1) (hR : ∀ j ∈ s, MeasurableSet (R j))
@@ -608,7 +612,7 @@ private lemma measure_eq_zero_of_height_le_zero {μ : Measure α} {R : ι → Se
   rw [hempty, measure_empty, nonpos_iff_eq_zero, mul_eq_zero] at hle0
   exact hle0.resolve_left hη0.ne'
 
-/-- Sparseness conclusion of Theorem  in tail-set form. -/
+/-- Sparseness conclusion of Theorem 3.2 (`snippet.tex:594-600`) in tail-set form. -/
 theorem maximal_general_thm_sparse_tail {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     (hR : ∀ i ∈ s, MeasurableSet (R i)) (prec : ι → ι → Prop)
     (htrans : ∀ a ∈ s, ∀ b ∈ s, ∀ c ∈ s, prec a b → prec b c → prec a c)
@@ -653,7 +657,7 @@ theorem maximal_general_thm_sparse_tail {μ : Measure α} {R : ι → Set α} {s
         exact (mul_le_mul_left hcard_le Λ⁻¹).trans_eq (ENNReal.mul_inv_cancel hΛ0 hΛ)
       · rw [Finset.not_nonempty_iff_eq_empty] at hB; simp [hB]
 
-/-- Sparseness conclusion of Theorem  using `Finset.filter`. -/
+/-- Sparseness conclusion of Theorem 3.2 (`snippet.tex:594-600`) using `Finset.filter`. -/
 theorem maximal_general_thm_sparse {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     [DecidableEq ι] (hR : ∀ i ∈ s, MeasurableSet (R i)) (prec : ι → ι → Prop)
     [DecidableRel prec]
@@ -667,7 +671,7 @@ theorem maximal_general_thm_sparse {μ : Measure α} {R : ι → Set α} {s : Fi
     (fun i ↦ s.filter fun j ↦ j = i ∨ prec i j)
     (fun _ _ _ ↦ by simp only [Finset.mem_filter]) hη0 hΛ hle
 
-/-- Lower bound on `sparseConstFinset` from Theorem . -/
+/-- Lower bound on `sparseConstFinset` from Theorem 3.2 (`snippet.tex:594-600`). -/
 theorem maximal_general_thm_sparseConst {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     [DecidableEq ι] (hR : ∀ i ∈ s, MeasurableSet (R i)) (prec : ι → ι → Prop)
     [DecidableRel prec]
@@ -679,7 +683,7 @@ theorem maximal_general_thm_sparseConst {μ : Measure α} {R : ι → Set α} {s
     η * Λ⁻¹ ≤ sparseConstFinset μ R s :=
   (maximal_general_thm_sparse hR prec htrans htotal hη0 hΛ hle).le_sparseConstFinset
 
-/-- Theorem  in tail-set form:
+/-- Theorem 3.2 (`snippet.tex:594-600`) in tail-set form:
 `carlesonConstFinset μ R s ≤ Λ * η⁻¹`. -/
 theorem maximal_general_thm_tail {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     (hR : ∀ i ∈ s, MeasurableSet (R i)) (hfin : ∀ i ∈ s, μ (R i) ≠ ⊤)
@@ -701,7 +705,7 @@ theorem maximal_general_thm_tail {μ : Measure α} {R : ι → Set α} {s : Fins
       (ENNReal.mul_ne_top hη_top (ENNReal.inv_ne_top.2 hΛ0)) hsp
     rwa [ENNReal.mul_inv (Or.inl hη0.ne') (Or.inl hη_top), inv_inv, mul_comm] at hcar
 
-/-- Theorem : if `s` has a strict total order `prec` such that each
+/-- Theorem 3.2 (`snippet.tex:594-600`): if `s` has a strict total order `prec` such that each
 `R i` retains `η * μ(R i)` measure where `height R (tail_prec i) ≤ Λ`, then
 `carlesonConstFinset μ R s ≤ Λ * η⁻¹`. -/
 theorem maximal_general_thm {μ : Measure α} {R : ι → Set α} {s : Finset ι}
@@ -717,7 +721,7 @@ theorem maximal_general_thm {μ : Measure α} {R : ι → Set α} {s : Finset ι
     (fun i ↦ s.filter fun j ↦ j = i ∨ prec i j)
     (fun _ _ _ ↦ by simp only [Finset.mem_filter]) hη0 hη1 hΛ hle
 
-/-- Corollary  (upper bound, unconditional on non-zero measure sets):
+/-- Corollary 3.3 (`snippet.tex:626-631`, upper bound, unconditional on non-zero measure sets):
 `carlesonConstFinset μ R s ≤ 2 * (1 - η)⁻¹ * maximalRWTConstFinset μ R s η * A`. -/
 theorem maximal_coro_upper {μ : Measure α} {R : ι → Set α} {s : Finset ι} {η : ℝ≥0∞}
     (hη1 : η < 1) (hR : ∀ i ∈ s, MeasurableSet (R i))
@@ -745,7 +749,7 @@ theorem maximal_coro_upper {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     tsub_le_self hΛ_top hle).trans_eq ?_
   ring
 
-/-- Corollary : two-sided equivalence between the algorithm constant `A`
+/-- Corollary 3.3 (`snippet.tex:626-631`): two-sided equivalence between the algorithm constant `A`
 and `carlesonConstFinset μ R s` when at least one set in `s` has positive measure. -/
 theorem maximal_coro {μ : Measure α} {R : ι → Set α} {s : Finset ι} {η : ℝ≥0∞}
     (hη1 : η < 1) (hR : ∀ i ∈ s, MeasurableSet (R i))
@@ -757,8 +761,8 @@ theorem maximal_coro {μ : Measure α} {R : ι → Set α} {s : Finset ι} {η :
   ⟨approxCarlesonImprovedConst_le_carlesonConstFinset hpos hfin η,
     maximal_coro_upper hη1 hR hfin hM⟩
 
-/-- Key inequality `\eqref{maximal:key_ineq}` with `2 * M * carlesonConstFinset μ R s` threshold,
-used for Theorem . -/
+/-- Key inequality Eq. `(3.6)` (`snippet.tex:588`) with `2 * M * carlesonConstFinset μ R s`
+threshold, used for Theorem 4.1. -/
 theorem approxCarlesonImproved_key_ineq_carleson {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     {η M : ℝ≥0∞} (hη1 : η < 1) (hM : M ≠ ⊤) (hR : ∀ i ∈ s, MeasurableSet (R i))
     (hfin : ∀ i ∈ s, μ (R i) ≠ ⊤) (hrwt : HasMaximalRWTFinset μ R s η M)
@@ -776,7 +780,8 @@ theorem approxCarlesonImproved_key_ineq_carleson {μ : Measure α} {R : ι → S
     rw [mem_sep_iff] at hx ⊢; exact ⟨hx.1, hx.2.trans (by gcongr)⟩
   · push Not at hpos; simp [le_antisymm (hpos i hi) zero_le]
 
-/-- Complement form `\eqref{split:good_order}` of `approxCarlesonImproved_key_ineq_carleson`. -/
+/-- Complement form Eq. `(4.1)` (`snippet.tex:668`) of
+`approxCarlesonImproved_key_ineq_carleson`. -/
 theorem approxCarlesonImproved_measure_gt_le_carleson {μ : Measure α} {R : ι → Set α}
     {s : Finset ι} {η M : ℝ≥0∞} (hη1 : η < 1) (hM : M ≠ ⊤)
     (hR : ∀ i ∈ s, MeasurableSet (R i)) (hfin : ∀ i ∈ s, μ (R i) ≠ ⊤)
@@ -807,7 +812,7 @@ theorem approxCarlesonImproved_measure_gt_le_carleson {μ : Measure α} {R : ι 
           rw [← add_mul, tsub_add_cancel_of_le hη1.le, one_mul]
   exact (ENNReal.add_le_add_iff_left hfin_lhs).1 hsum_le
 
-/-- Existential strict-total-order and tail packaging of `\eqref{split:good_order}` for
+/-- Existential strict-total-order and tail packaging of Eq. `(4.1)` (`snippet.tex:668`) for
 `Splitting.lean`. -/
 theorem exists_strictTotalOrder_carleson {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     {η M : ℝ≥0∞} (hη1 : η < 1) (hM : M ≠ ⊤) (hR : ∀ i ∈ s, MeasurableSet (R i))

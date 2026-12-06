@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 # Group Lattices over a Division Ring
 
 This module formalizes Section 2 ("G-lattices over a division ring", lines 111–145) of
-P. G. Romeo and Alanka Thomas, *Group lattices over division rings* (`arXiv:2201.08764`),
+P. G. Romeo and Alanka Thomas, *Group lattices over division rings* (`arXiv:2201.08764v1`),
 under standard Lean axioms.
 
 Working over an arbitrary (not necessarily commutative) division ring `K` and left `K`-module `V`
@@ -58,7 +58,7 @@ projective semilinear representations and $G$-lattice actions on `Submodule K V`
   `IsArguesianGeomodularLattice`, `SemilinearTrans.imageSubmodule`, `IsCoordinatizable`,
   `IsAutCoordinatizable`, `exists_semilinearAut_of_submoduleOrderIso`,
   `isAutCoordinatizable_of_rank_ge_three`, `isCoordinatizable_of_rank_ge_three`.
--  (Theorem 2, lines 116–134): `eq_units_smul_of_mapSubmodule_eq`,
+- Theorem 2 (lines 116–134): `eq_units_smul_of_mapSubmodule_eq`,
   `exists_semilinearProjectiveRep_of_rank_ge_three`,
   `isSemilinearProjectiveGLattice_of_rank_ge_three`,
   `exists_normalized_semilinearProjectiveRep_of_rank_ge_three`,
@@ -73,16 +73,16 @@ projective semilinear representations and $G$-lattice actions on `Submodule K V`
 
 None in Section 2. Two formalization clarifications are worth noting:
 1. Line 113 assumes coordinatizability for morphisms between arguesian geomodular lattices; in the
-   proof of  (line 121) this is applied to lattice automorphisms of `Submodule K V`
+   proof of Theorem 2 (line 121) this is applied to lattice automorphisms of `Submodule K V`
    with `3 ≤ Module.rank K V`, which we prove unconditionally via
    `exists_semilinearAut_of_submoduleOrderIso` without any extra coordinatizability hypothesis.
 2. The converse proof of Theorem 3 (lines 141–143) invokes the linear-independence argument of
-    (line 125), which requires `2 ≤ Module.rank K V` (automatic under Section 2's
+   Theorem 2 (line 125), which requires `2 ≤ Module.rank K V` (automatic under Section 2's
    standing `3 ≤ Module.rank K V` assumption); `submoduleLatticeAction_eq_iff_equiv` states the
    sharp `2 ≤ Module.rank K V` bound explicitly.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08764
 
@@ -99,12 +99,12 @@ theorem isArguesianGeomodularLattice_def (K V L : Type*) [DivisionRing K] [AddCo
     [Module K V] [Lattice L] :
     IsArguesianGeomodularLattice K V L =
       (3 ≤ Module.rank K V ∧ Nonempty (L ≃o Submodule K V)) :=
-  rfl
+  by rfl
 
 @[simp, grind =] theorem isArguesianGeomodularLattice_iff {K V L : Type*} [DivisionRing K]
     [AddCommGroup V] [Module K V] [Lattice L] :
     IsArguesianGeomodularLattice K V L ↔
-      3 ≤ Module.rank K V ∧ Nonempty (L ≃o Submodule K V) := Iff.rfl
+      3 ≤ Module.rank K V ∧ Nonempty (L ≃o Submodule K V) := (Iff.rfl)
 
 /-- Whenever `3 ≤ Module.rank K V`, the submodule lattice `Submodule K V` is an arguesian
 geomodular lattice coordinatized by `V`. -/
@@ -131,7 +131,7 @@ def imageSubmodule (f : SemilinearTrans K V) (W : Submodule K V) : Submodule K V
     rwa [coe_toAddMonoidHom, RingEquiv.apply_symm_apply] at hsmul
 
 @[simp, grind =] theorem mem_imageSubmodule_iff (f : SemilinearTrans K V) (W : Submodule K V)
-    (y : V) : y ∈ f.imageSubmodule W ↔ ∃ w ∈ W, f w = y := Iff.rfl
+    (y : V) : y ∈ f.imageSubmodule W ↔ ∃ w ∈ W, f w = y := (Iff.rfl)
 
 @[simp, grind =] theorem imageSubmodule_span_singleton (f : SemilinearTrans K V) (v : V) :
     f.imageSubmodule (K ∙ v) = K ∙ f v := by
@@ -149,7 +149,10 @@ end SemilinearTrans
 /-- Compatibility between `SemilinearTrans.imageSubmodule` and `SemilinearAut.mapSubmodule`. -/
 @[simp, grind =] theorem SemilinearAut.toSemilinearTrans_imageSubmodule {K V : Type*}
     [DivisionRing K] [AddCommGroup V] [Module K V] (f : SemilinearAut K V) (W : Submodule K V) :
-    f.toSemilinearTrans.imageSubmodule W = f.mapSubmodule W := by ext y; rfl
+    f.toSemilinearTrans.imageSubmodule W = f.mapSubmodule W := by
+  ext y
+  simp only [SemilinearTrans.mem_imageSubmodule_iff, SemilinearAut.mem_mapSubmodule_iff,
+    SemilinearAut.toSemilinearTrans_apply]
 
 /-- Predicate asserting that a map `g : Submodule K V → Submodule K V` is coordinatized by a
 semilinear transformation `f : SemilinearTrans K V` via `W ↦ f.imageSubmodule W`. -/
@@ -161,12 +164,12 @@ def IsCoordinatizable {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K 
 theorem isCoordinatizable_def {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
     (g : Submodule K V → Submodule K V) :
     IsCoordinatizable g =
-      ∃ f : SemilinearTrans K V, ∀ W : Submodule K V, g W = f.imageSubmodule W := rfl
+      ∃ f : SemilinearTrans K V, ∀ W : Submodule K V, g W = f.imageSubmodule W := by rfl
 
 @[simp, grind =] theorem isCoordinatizable_iff {K V : Type*} [DivisionRing K] [AddCommGroup V]
     [Module K V] {g : Submodule K V → Submodule K V} :
     IsCoordinatizable g ↔
-      ∃ f : SemilinearTrans K V, ∀ W : Submodule K V, g W = f.imageSubmodule W := Iff.rfl
+      ∃ f : SemilinearTrans K V, ∀ W : Submodule K V, g W = f.imageSubmodule W := (Iff.rfl)
 
 /-- Predicate asserting that a lattice automorphism `e : Submodule K V ≃o Submodule K V` is induced
 by a semilinear automorphism `f : SemilinearAut K V` (`e = f.mapSubmodule`). -/
@@ -177,11 +180,11 @@ def IsAutCoordinatizable {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module
 /-- Definitional unfolding of `IsAutCoordinatizable`. -/
 theorem isAutCoordinatizable_def {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
     (e : Submodule K V ≃o Submodule K V) :
-    IsAutCoordinatizable e = ∃ f : SemilinearAut K V, e = f.mapSubmodule := rfl
+    IsAutCoordinatizable e = ∃ f : SemilinearAut K V, e = f.mapSubmodule := by rfl
 
 @[simp, grind =] theorem isAutCoordinatizable_iff {K V : Type*} [DivisionRing K] [AddCommGroup V]
     [Module K V] {e : Submodule K V ≃o Submodule K V} :
-    IsAutCoordinatizable e ↔ ∃ f : SemilinearAut K V, e = f.mapSubmodule := Iff.rfl
+    IsAutCoordinatizable e ↔ ∃ f : SemilinearAut K V, e = f.mapSubmodule := (Iff.rfl)
 
 /-- Every automorphism-coordinatizable `e : Submodule K V ≃o Submodule K V` is coordinatizable as a
 map on submodules. -/
@@ -266,9 +269,8 @@ theorem eq_units_smul_of_mapSubmodule_eq {K V : Type*} [DivisionRing K] [AddComm
   let g : SemilinearAut K V := f₂ * f₁⁻¹
   have hg_map : g.mapSubmodule = OrderIso.refl (Submodule K V) := by
     have hmul : (f₂ * f₁⁻¹).mapSubmodule = f₂.mapSubmodule * (f₁.mapSubmodule)⁻¹ := by
-      change SemilinearAut.mapSubmoduleHom K V (f₂ * f₁⁻¹) = _
-      rw [map_mul, map_inv, SemilinearAut.mapSubmoduleHom_apply,
-        SemilinearAut.mapSubmoduleHom_apply]
+      rw [← SemilinearAut.mapSubmoduleHom_apply, ← SemilinearAut.mapSubmoduleHom_apply f₂,
+        ← SemilinearAut.mapSubmoduleHom_apply f₁, map_mul, map_inv]
     rw [hmul, h, mul_inv_cancel]; rfl
   have hg_span : ∀ x : V, K ∙ g x = K ∙ x := fun x ↦ by
     rw [← g.mapSubmodule_span_singleton, hg_map]; rfl
@@ -1054,7 +1056,7 @@ theorem exists_semilinearAut_of_submoduleOrderIso {K V : Type*} [DivisionRing K]
     faureMap_smul_eq hV e he₀ he₁' c x
   let fTrans : SemilinearTrans K V := SemilinearTrans.mk' ⟨⟨fFun, hf_zero⟩, hf_add⟩ σ hf_smul
   have hf_inj : Function.Injective fTrans := fun x y hxy ↦ by
-    change fFun x = fFun y at hxy
+    simp only [fTrans, SemilinearTrans.mk'_apply, AddMonoidHom.coe_mk, ZeroHom.coe_mk] at hxy
     have hneg : fFun (-y) = -fFun y := by
       have ha := hf_add y (-y); rw [add_neg_cancel, hf_zero] at ha
       exact eq_neg_of_add_eq_zero_right ha.symm
@@ -1063,7 +1065,9 @@ theorem exists_semilinearAut_of_submoduleOrderIso {K V : Type*} [DivisionRing K]
     exact (faureMap_ne_zero_and_span hV e he₀ he₁' (sub_ne_zero.mpr hne)).1 hsub
   have hf_surj : Function.Surjective fTrans := fun w ↦ by
     by_cases hw : w = 0
-    · exact ⟨0, hw.symm ▸ hf_zero⟩
+    · refine ⟨0, ?_⟩
+      simp only [fTrans, SemilinearTrans.mk'_apply, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
+      exact hw.symm ▸ hf_zero
     · obtain ⟨u, hu0, hspan_u⟩ := exists_ne_zero_span_eq e.symm hw
       have he_u : e (K ∙ u) = K ∙ w := by simpa using congrArg e hspan_u.symm
       have hfu_prop := faureMap_ne_zero_and_span hV e he₀ he₁' hu0
@@ -1071,12 +1075,20 @@ theorem exists_semilinearAut_of_submoduleOrderIso {K V : Type*} [DivisionRing K]
         rw [hfu_prop.2, he_u]; exact Submodule.mem_span_singleton_self w
       obtain ⟨d, hd⟩ := Submodule.mem_span_singleton.mp hw_mem
       obtain ⟨c, hc⟩ := σ.surjective d
-      refine ⟨c • u, ?_⟩; change fFun (c • u) = w; rw [hf_smul, hc, hd]
-  let f : SemilinearAut K V := SemilinearAut.ofBijective fTrans ⟨hf_inj, hf_surj⟩
+      refine ⟨c • u, ?_⟩
+      simp only [fTrans, SemilinearTrans.mk'_apply, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
+      rw [hf_smul, hc, hd]
+  have hbij : Function.Bijective fTrans := ⟨hf_inj, hf_surj⟩
+  let f : SemilinearAut K V := SemilinearAut.ofBijective fTrans hbij
+  have hf_eq : ∀ x : V, f x = fFun x := fun x ↦ by
+    dsimp only [f]
+    rw [SemilinearAut.ofBijective_apply fTrans hbij x]
+    simp only [fTrans, SemilinearTrans.mk'_apply, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
   have hspan_all : ∀ x : V, e (K ∙ x) = K ∙ f x := fun x ↦ by
     by_cases hx : x = 0
     · rw [hx, f.map_zero, Submodule.span_zero_singleton, map_bot e]
-    · exact (faureMap_ne_zero_and_span hV e he₀ he₁' hx).2.symm
+    · rw [hf_eq x]
+      exact (faureMap_ne_zero_and_span hV e he₀ he₁' hx).2.symm
   refine ⟨f, OrderIso.ext ?_⟩; ext W y
   calc y ∈ e W ↔ K ∙ y ≤ e W := span_le_iff.symm
     _ ↔ K ∙ f (f.symm y) ≤ e W := by rw [f.apply_symm_self]
@@ -1117,6 +1129,7 @@ theorem exists_semilinearProjectiveRep_of_rank_ge_three {G K V : Type*} [Group G
     eq_units_smul_of_mapSubmodule_eq hV2 <| by
       rw [hρ (g * h), map_mul, SemilinearAut.mapSubmodule_mul, hρ g, hρ h]
   refine ⟨⟨ρFun, hfac⟩, GroupLatticeAction.ext fun g W ↦ ?_⟩
+  rw [SemilinearProjectiveRep.submoduleLatticeAction_smul]
   change (ρFun g).mapSubmodule W = A.smul g W
   rw [hρ g, GroupLatticeAction.toAutHom_apply_apply]
 
@@ -1125,8 +1138,9 @@ theorem exists_semilinearProjectiveRep_of_rank_ge_three {G K V : Type*} [Group G
 theorem isSemilinearProjectiveGLattice_of_rank_ge_three {G K V : Type*} [Group G] [DivisionRing K]
     [AddCommGroup V] [Module K V] (hV : 3 ≤ Module.rank K V)
     (A : GroupLatticeAction G (Submodule K V)) :
-    IsSemilinearProjectiveGLattice A :=
-  exists_semilinearProjectiveRep_of_rank_ge_three hV A
+    IsSemilinearProjectiveGLattice A := by
+  rw [isSemilinearProjectiveGLattice_iff]
+  exact exists_semilinearProjectiveRep_of_rank_ge_three hV A
 
 /-- Normalized refinement: when `3 ≤ Module.rank K V`, every $G$-lattice action on `Submodule K V`
 is induced by a normalized (`ρ 1 = 1`) semilinear projective representation. -/
@@ -1176,7 +1190,9 @@ theorem submoduleLatticeAction_eq_iff_equiv {G K V : Type*} [Group G] [DivisionR
     eq_units_smul_of_mapSubmodule_eq hV <| OrderIso.ext <| by
       ext W y
       have hW : ρ₁.submoduleLatticeAction.smul g W = ρ₂.submoduleLatticeAction.smul g W := by rw [h]
+      simp only [SemilinearProjectiveRep.submoduleLatticeAction_smul] at hW
       exact SetLike.ext_iff.mp hW y
+  rw [SemilinearProjectiveRep.equiv_iff]
   choose η hη using hmap; exact ⟨η, hη⟩
 
 /-- Specialization of `submoduleLatticeAction_eq_iff_equiv` to `3 ≤ Module.rank K V`. -/
@@ -1197,7 +1213,7 @@ def equivSetoid (G K V : Type*) [Group G] [DivisionRing K] [AddCommGroup V] [Mod
 
 @[simp, grind =] theorem equivSetoid_r_iff {G K V : Type*} [Group G] [DivisionRing K]
     [AddCommGroup V] [Module K V] {ρ₁ ρ₂ : SemilinearProjectiveRep G K V} :
-    (equivSetoid G K V).r ρ₁ ρ₂ ↔ ρ₁.Equiv ρ₂ := Iff.rfl
+    (equivSetoid G K V).r ρ₁ ρ₂ ↔ ρ₁.Equiv ρ₂ := (Iff.rfl)
 
 end SemilinearProjectiveRep
 
@@ -1222,14 +1238,14 @@ noncomputable def repQuotientEquivGroupLatticeAction {G K V : Type*} [Group G] [
     (ρ : SemilinearProjectiveRep G K V) :
     repQuotientEquivGroupLatticeAction hV
       (Quotient.mk (SemilinearProjectiveRep.equivSetoid G K V) ρ) =
-      ρ.submoduleLatticeAction := rfl
+      ρ.submoduleLatticeAction := by rfl
 
 @[simp, grind =] theorem repQuotientEquivGroupLatticeAction_symm_submoduleLatticeAction
     {G K V : Type*} [Group G] [DivisionRing K] [AddCommGroup V] [Module K V]
     (hV : 3 ≤ Module.rank K V) (ρ : SemilinearProjectiveRep G K V) :
     (repQuotientEquivGroupLatticeAction hV).symm ρ.submoduleLatticeAction =
-      Quotient.mk (SemilinearProjectiveRep.equivSetoid G K V) ρ :=
-  (repQuotientEquivGroupLatticeAction hV).symm_apply_eq.mpr rfl
+      Quotient.mk (SemilinearProjectiveRep.equivSetoid G K V) ρ := by
+  exact (repQuotientEquivGroupLatticeAction hV).symm_apply_eq.mpr rfl
 
 /-! ### Canonical coordinate-space benchmark -/
 

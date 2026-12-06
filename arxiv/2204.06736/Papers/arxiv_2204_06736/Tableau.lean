@@ -421,7 +421,7 @@ private lemma satisfiable_of_reducedTableau_nonempty {PropVar : Type u} {Idx : T
     State := List Idx
     root := []
     succ := fun ind w ↦ w ++ [ind]
-    val := fun w p ↦ .atom p ∈ (nodeAt w).formulas
+    val := fun w ↦ { p | .atom p ∈ (nodeAt w).formulas }
     noPredRoot := fun _ _ h ↦ by simp at h
   }
   have hM_edge : ∀ w ind, TableauEdge ind (nodeAt w) (nodeAt (w ++ [ind])) := by
@@ -961,11 +961,11 @@ theorem counterexample_cyclic_subgraph_vacuous :
   · intro hsat
     rcases (satisfiable_iff C).1 hsat with ⟨M, hM⟩
     rw [M.satisfiesBNF_iff_clauses] at hM
-    have ha : M.val M.root true := by
+    have ha : true ∈ M.val M.root := by
       have h0 := (M.sat_disjLiterals_iff _ _).1 (hM.1 [.pos true] (by simp [C]))
       rcases h0 with ⟨l, hl, hval⟩
       simp only [List.mem_singleton] at hl; subst hl; exact hval
-    have hnb0 : ¬ M.val M.root false := by
+    have hnb0 : false ∉ M.val M.root := by
       have h0 := (M.sat_disjLiterals_iff _ _).1 (hM.1 [.neg false] (by simp [C]))
       rcases h0 with ⟨l, hl, hval⟩
       simp only [List.mem_singleton] at hl; subst hl; exact hval
@@ -1084,5 +1084,7 @@ theorem counterexample_cyclic_subgraph_vacuous :
     simp only [Set.mem_singleton_iff] at ht
     subst ht
     exact False.elim (hterm s rfl ⟨(), hself_edge⟩)
+
+attribute [nolint defsWithUnderscore] LiteralCyclicAFSubgraph
 
 end Papers.arxiv_2204_06736

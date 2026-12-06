@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ehud Aharoni, Moran Baruch, Pradip Bose,
    Alper Buyuktosunoglu, Nir Drucker, Subhankar Pal, Tomer Pelleg, Kanthi Sarpatwar, Hayim
    Shaul, Omri Soceanu, Roman Vaculin, "Efficient Pruning for Machine Learning Under Homomorphic
-   Encryption", arXiv:2207.03384, https://arxiv.org/abs/2207.03384, DOI:
+   Encryption", arXiv:2207.03384 (v1), https://arxiv.org/abs/2207.03384, DOI:
    https://doi.org/10.1007/978-3-031-51482-1_11. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Linarith
 
 Formalizes Section 4.2 (`main.tex:504-528`), Figure 4 (`main.tex:402-409`), Figure 5
 (`main.tex:489-494`), and Figure 6 (`main.tex:496-502`) of *Efficient Pruning for Machine Learning
-Under Homomorphic Encryption* (`arXiv:2207.03384`, Aharoni et al., 2022).
+Under Homomorphic Encryption* (`arXiv:2207.03384v1`, Aharoni et al., 2022).
 
 ## Main definitions
 
@@ -247,20 +247,17 @@ def permuteNet {R : Type*} [CommRing R] {L : ℕ} {dims : Fin (L + 1) → ℕ}
 /-- Weights of a permuted network. -/
 theorem permuteNet_weights {R : Type*} [CommRing R] {L : ℕ} {dims : Fin (L + 1) → ℕ}
     (net : FCNetwork R L dims) (π : ∀ k : Fin (L + 1), Equiv.Perm (Fin (dims k))) (k : Fin L) :
-    (permuteNet net π).weights k = permuteMatrix (π k.succ) (π k.castSucc) (net.weights k) := by
-  rfl
+    (permuteNet net π).weights k = permuteMatrix (π k.succ) (π k.castSucc) (net.weights k) := by rfl
 
 /-- Biases of a permuted network. -/
 theorem permuteNet_biases {R : Type*} [CommRing R] {L : ℕ} {dims : Fin (L + 1) → ℕ}
     (net : FCNetwork R L dims) (π : ∀ k : Fin (L + 1), Equiv.Perm (Fin (dims k))) (k : Fin L) :
-    (permuteNet net π).biases k = (π k.succ).permMatrix R *ᵥ net.biases k := by
-  rfl
+    (permuteNet net π).biases k = (π k.succ).permMatrix R *ᵥ net.biases k := by rfl
 
 /-- Activations are unchanged by `permuteNet`. -/
 theorem permuteNet_activations {R : Type*} [CommRing R] {L : ℕ} {dims : Fin (L + 1) → ℕ}
     (net : FCNetwork R L dims) (π : ∀ k : Fin (L + 1), Equiv.Perm (Fin (dims k))) :
-    (permuteNet net π).activations = net.activations := by
-  rfl
+    (permuteNet net π).activations = net.activations := by rfl
 
 /-- Applying the identity permutation to every layer leaves the network unchanged. -/
 @[simp] theorem permuteNet_one {R : Type*} [CommRing R] {L : ℕ} {dims : Fin (L + 1) → ℕ}
@@ -337,7 +334,7 @@ theorem mseLoss_permuteNet {L : ℕ} {dims : Fin (L + 1) → ℕ}
     mseLoss (((π (Fin.last L)).permMatrix ℝ)ᵀ *ᵥ
         evalNet (permuteNet net π) ((π 0).permMatrix ℝ *ᵥ x)) y =
       mseLoss (evalNet net x) y := by
-  rw [evalNet_permuteNet]
+  rw [evalNet_permuteNet net π x]
 
 /-- Even without applying `P_out` on the output, permuting the target vector by `π (Fin.last L)`
 preserves MSE loss identically because permutation matrices are orthogonal. -/
@@ -383,12 +380,24 @@ def oddLayerPerm {L : ℕ} {dims : Fin (L + 1) → ℕ}
     ∀ k : Fin (L + 1), Equiv.Perm (Fin (dims k)) :=
   fun k => if k.val % 2 = 1 then π k else 1
 
+/-- Layerwise formula for `oddLayerPerm`. -/
+theorem oddLayerPerm_apply {L : ℕ} {dims : Fin (L + 1) → ℕ}
+    (π : ∀ k : Fin (L + 1), Equiv.Perm (Fin (dims k))) (k : Fin (L + 1)) :
+    oddLayerPerm π k = if k.val % 2 = 1 then π k else 1 := by
+  rfl
+
 /-- Restrict a multi-layer permutation family `π` to even-indexed layers (layers A, C, E, ... in
 `main.tex:525`), fixing all odd-indexed layers. -/
 def evenLayerPerm {L : ℕ} {dims : Fin (L + 1) → ℕ}
     (π : ∀ k : Fin (L + 1), Equiv.Perm (Fin (dims k))) :
     ∀ k : Fin (L + 1), Equiv.Perm (Fin (dims k)) :=
   fun k => if k.val % 2 = 0 then π k else 1
+
+/-- Layerwise formula for `evenLayerPerm`. -/
+theorem evenLayerPerm_apply {L : ℕ} {dims : Fin (L + 1) → ℕ}
+    (π : ∀ k : Fin (L + 1), Equiv.Perm (Fin (dims k))) (k : Fin (L + 1)) :
+    evenLayerPerm π k = if k.val % 2 = 0 then π k else 1 := by
+  rfl
 
 /-- In an odd-layer pass, every even-indexed weight matrix has only its rows permuted, while every
 odd-indexed weight matrix has only its columns permuted (`main.tex:524`). -/
@@ -433,7 +442,7 @@ permutation `π` (`main.tex:524-526`). -/
 theorem permuteNet_odd_even_eq {R : Type*} [CommRing R] {L : ℕ} {dims : Fin (L + 1) → ℕ}
     (net : FCNetwork R L dims) (π : ∀ k : Fin (L + 1), Equiv.Perm (Fin (dims k))) :
     permuteNet (permuteNet net (oddLayerPerm π)) (evenLayerPerm π) = permuteNet net π := by
-  rw [permuteNet_comp]
+  rw [permuteNet_comp net]
   congr 1
   funext k
   unfold oddLayerPerm evenLayerPerm

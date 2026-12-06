@@ -54,7 +54,7 @@ From `bare_jrnl_new_sample4.tex` (`arXiv:2201.08942v2`):
   `submergedArea_undeformed_sphere`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08942
 
@@ -97,7 +97,7 @@ theorem areaSupRadius_def {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ) (φ_part : F
     (i : Fin n) :
     areaSupRadius r_dms φ_part i =
       sSup ((fun φ ↦ Real.sqrt (dotProduct (r_dms φ) (r_dms φ))) ''
-        Set.Icc (φ_part i.castSucc) (φ_part i.succ)) := rfl
+        Set.Icc (φ_part i.castSucc) (φ_part i.succ))  := by rfl
 
 /-- Infimum radial distance `\bar{r}_i = \inf_{φ ∈ [φ_{i-1}, φ_i]} ‖r_{dms}(φ)‖`. -/
 noncomputable def areaInfRadius {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ) (φ_part : Fin (n + 1) → ℝ)
@@ -109,7 +109,7 @@ theorem areaInfRadius_def {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ) (φ_part : F
     (i : Fin n) :
     areaInfRadius r_dms φ_part i =
       sInf ((fun φ ↦ Real.sqrt (dotProduct (r_dms φ) (r_dms φ))) ''
-        Set.Icc (φ_part i.castSucc) (φ_part i.succ)) := rfl
+        Set.Icc (φ_part i.castSucc) (φ_part i.succ))  := by rfl
 
 /-- Quadratic-in-radius upper surface area sum `∑ 2 π \bar{R}_i^2 Δh_i`. -/
 noncomputable def printedUpperAreaSum {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ)
@@ -120,7 +120,7 @@ noncomputable def printedUpperAreaSum {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ)
 theorem printedUpperAreaSum_def {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ) (φ_part : Fin (n + 1) → ℝ) :
     printedUpperAreaSum r_dms φ_part =
       ∑ i : Fin n, 2 * Real.pi * areaSupRadius r_dms φ_part i ^ 2 *
-        diskHeight (fun φ ↦ r_dms φ 2) φ_part i := rfl
+        diskHeight (fun φ ↦ r_dms φ 2) φ_part i  := by rfl
 
 /-- Repaired linear-in-radius upper Darboux surface area sum `∑ 2 π \bar{R}_i Δh_i`. -/
 noncomputable def upperSubmergedAreaSum {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ)
@@ -131,7 +131,7 @@ noncomputable def upperSubmergedAreaSum {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ
 theorem upperSubmergedAreaSum_def {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ) (φ_part : Fin (n + 1) → ℝ) :
     upperSubmergedAreaSum r_dms φ_part =
       ∑ i : Fin n, 2 * Real.pi * areaSupRadius r_dms φ_part i *
-        diskHeight (fun φ ↦ r_dms φ 2) φ_part i := rfl
+        diskHeight (fun φ ↦ r_dms φ 2) φ_part i  := by rfl
 
 /-- Repaired linear-in-radius lower Darboux surface area sum `∑ 2 π \bar{r}_i Δh_i`. -/
 noncomputable def lowerSubmergedAreaSum {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ)
@@ -142,7 +142,7 @@ noncomputable def lowerSubmergedAreaSum {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ
 theorem lowerSubmergedAreaSum_def {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ) (φ_part : Fin (n + 1) → ℝ) :
     lowerSubmergedAreaSum r_dms φ_part =
       ∑ i : Fin n, 2 * Real.pi * areaInfRadius r_dms φ_part i *
-        diskHeight (fun φ ↦ r_dms φ 2) φ_part i := rfl
+        diskHeight (fun φ ↦ r_dms φ 2) φ_part i  := by rfl
 
 /-- Midpoint surface area approximation `(U_A + L_A) / 2`. -/
 noncomputable def midpointSubmergedArea {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ)
@@ -151,7 +151,7 @@ noncomputable def midpointSubmergedArea {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ
 
 theorem midpointSubmergedArea_def {n : ℕ} (r_dms : ℝ → Fin 3 → ℝ) (φ_part : Fin (n + 1) → ℝ) :
     midpointSubmergedArea r_dms φ_part =
-      (upperSubmergedAreaSum r_dms φ_part + lowerSubmergedAreaSum r_dms φ_part) / 2 := rfl
+      (upperSubmergedAreaSum r_dms φ_part + lowerSubmergedAreaSum r_dms φ_part) / 2  := by rfl
 
 /-- Submerged spherical-zone area integral `∫_{φ_top}^π 2 π ‖r_{dms}(φ)‖ (-r_{dms_3}'(φ)) dφ`. -/
 noncomputable def submergedZoneAreaIntegral (r_dms : ℝ → Fin 3 → ℝ) (φ_top : ℝ) : ℝ :=
@@ -162,13 +162,13 @@ theorem submergedZoneAreaIntegral_def (r_dms : ℝ → Fin 3 → ℝ) :
     submergedZoneAreaIntegral r_dms = fun φ_top ↦
       ∫ φ in φ_top..Real.pi,
         2 * Real.pi * Real.sqrt (dotProduct (r_dms φ) (r_dms φ)) *
-          (-deriv (fun ψ ↦ r_dms ψ 2) φ) := rfl
+          (-deriv (fun ψ ↦ r_dms ψ 2) φ)  := by rfl
 
 @[simp, grind =] theorem submergedZoneAreaIntegral_apply (r_dms : ℝ → Fin 3 → ℝ) (φ_top : ℝ) :
     submergedZoneAreaIntegral r_dms φ_top =
       ∫ φ in φ_top..Real.pi,
         2 * Real.pi * Real.sqrt (dotProduct (r_dms φ) (r_dms φ)) *
-          (-deriv (fun ψ ↦ r_dms ψ 2) φ) := rfl
+          (-deriv (fun ψ ↦ r_dms ψ 2) φ)  := by rfl
 
 private lemma undeformed_sphere_norm_eq {r : ℝ} (hr : 0 ≤ r) (φ : ℝ) :
     let v : Fin 3 → ℝ := ![r * Real.sin φ, 0, r * Real.cos φ]
@@ -762,5 +762,9 @@ theorem submergedArea_undeformed_hemisphere {n : ℕ} {r : ℝ} (hr : 0 ≤ r) (
     (uniformColatitudePart_last (Real.pi / 2) hn)).2.1, Real.cos_pi_div_two]; ring
 
 end SubmergedArea
+
+attribute [nolint defsWithUnderscore]
+  areaSupRadius areaInfRadius printedUpperAreaSum upperSubmergedAreaSum
+  lowerSubmergedAreaSum midpointSubmergedArea submergedZoneAreaIntegral
 
 end Papers.arxiv_2201_08942

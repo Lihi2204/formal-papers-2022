@@ -22,7 +22,7 @@ import Mathlib.Data.Fintype.Pi
 # Concentration of Normalized Distances for Visible Pairs and $K$-Polytopes
 
 This module formalizes the distance-concentration results of Section 6
-(`\label{SectionProofT1T2C1}`) of *Visibility phenomena in hypercubes* (`arXiv:2204.03147`):
+of *Visibility phenomena in hypercubes* (`arXiv:2204.03147`):
 the scaled second-moment estimate about $1 / 6$ (`eqPT1`), the Chebyshev tail bounds (`eqPT2`,
 `eqPT3`), `Theorem1` (`eqTh1`), and the uniform $K$-polytope concentration results `TheoremK11`,
 `CorollaryK11`, and `Corollary1`.

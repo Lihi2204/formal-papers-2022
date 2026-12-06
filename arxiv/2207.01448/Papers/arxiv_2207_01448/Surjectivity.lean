@@ -35,7 +35,7 @@ culminating in the main surjectivity theorem onto all positive integers of binar
 * `Papers.arxiv_2207_01448.mem_range_of_two_le_popcount`: **Theorem 5** (`theorem6`,
   lines 271–278) — every positive integer `n` with `s₂(n) ≥ 2` appears in `binaryEnotsWolley`.
 * `Papers.arxiv_2207_01448.mem_range_binaryEnotsWolley_iff`: exact characterization of the range
-  of `binaryEnotsWolley` on positive indices as `{1, 2} ∪ {n | 2 ≤ n.popcount}`.
+  of `binaryEnotsWolley` on positive indices as `{1} ∪ {n | 2 ≤ n.popcount}`.
 
 ## Source correspondence
 
@@ -112,7 +112,7 @@ private theorem charFun_two_pow_no_triple_one (m j : ℕ) (hj : 1 ≤ j)
     (h1 : charFun (2 ^ m) j = 1) : charFun (2 ^ m) (j + 2) = 0 := by
   rw [charFun_two_pow_eq_one_iff] at h1
   rw [charFun_two_pow_eq_zero_iff]
-  have hdisj := binaryEnotsWolley_disjoint_sub_two (show 2 < j + 2 by omega)
+  have hdisj := binaryEnotsWolley_disjoint_sub_two (show 1 < j + 2 by omega)
   rw [show j + 2 - 2 = j by omega] at hdisj
   exact Finset.disjoint_right.mp hdisj h1
 
@@ -217,8 +217,9 @@ theorem exists_isFirstBitAt (v : ℕ) : ∃ n, IsFirstBitAt v n := by
       · rw [binaryEnotsWolley_one, show (1 : ℕ) = 2 ^ 0 by rfl, equivBitIndices_two_pow,
           Finset.mem_singleton] at hcn
         omega
-      · rw [binaryEnotsWolley_two, show (2 : ℕ) = 2 ^ 1 by rfl, equivBitIndices_two_pow,
-          Finset.mem_singleton] at hcn
+      · rw [binaryEnotsWolley_two, show (3 : ℕ) = 2 ^ 0 + 2 ^ 1 by rfl,
+          equivBitIndices_two_pow_add_two_pow (by decide)] at hcn
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hcn
         omega
     have hlt_prev :
         ∀ j, 1 ≤ j → j < n → ∀ x ∈ Finset.equivBitIndices (binaryEnotsWolley j), x < v := by
@@ -261,7 +262,7 @@ theorem exists_isFirstBitAt (v : ℕ) : ∃ n, IsFirstBitAt v n := by
         · exact hwT.2
       · exact ⟨v, Finset.mem_sdiff.mpr ⟨by simp [hsupp], hv_not_p1⟩⟩
     have hle : binaryEnotsWolley n ≤ 2 ^ v + 2 ^ w :=
-      binaryEnotsWolley_min_of_candidate hn2 hunused hcand
+      binaryEnotsWolley_min_of_candidate (by omega) hunused hcand
     have h2c_le : 2 ^ c ≤ binaryEnotsWolley n := two_pow_le_of_mem_equivBitIndices hcn
     have hpow_w : 2 ^ w < 2 ^ v := Nat.pow_lt_pow_right (by omega) hw_lt
     have hpow_v1 : 2 ^ (v + 1) ≤ 2 ^ c := Nat.pow_le_pow_right (by omega) (by omega)
@@ -384,13 +385,13 @@ private theorem erase_bit_sub_two_contradiction {m i' a n vkeep verase y : ℕ}
       rw [Finset.mem_insert] at hz
       rcases hz with rfl | hz
       · exact hm_not (n - 4) (by omega) hzn4
-      · have hdisj4 := binaryEnotsWolley_disjoint_sub_two (show 2 < n - 2 by omega)
+      · have hdisj4 := binaryEnotsWolley_disjoint_sub_two (show 1 < n - 2 by omega)
         rw [show n - 2 - 2 = n - 4 by omega] at hdisj4
         exact Finset.disjoint_left.mp hdisj4 (Finset.mem_sdiff.mp hz).1 hzn4
     · refine ⟨m, Finset.mem_sdiff.mpr ⟨?_, hm_not (n - 3) (by omega)⟩⟩
       rw [hsupp_m']
       exact Finset.mem_insert_self m _
-  have hle' := binaryEnotsWolley_min_of_candidate (show 2 < n - 2 by omega) hunused' hcand'
+  have hle' := binaryEnotsWolley_min_of_candidate (show 1 < n - 2 by omega) hunused' hcand'
   omega
 
 /-- For every `m : ℕ`, the truth table of `charFun (2 ^ m)` has infinitely many occurrences of
@@ -418,7 +419,7 @@ theorem charFun_two_pow_zero_one_infinite (m : ℕ) :
   have hm_not : ∀ t, i' < t → m ∉ Finset.equivBitIndices (binaryEnotsWolley t) := fun t ht ↦
     charFun_two_pow_eq_zero_iff.mp (hzero_after t ht)
   obtain ⟨u, hu_sdiff, _, _, han_eq⟩ :=
-    eq_two_pow_add_two_pow_of_isFirstBitAt (by omega : 2 < n) hfirst
+    eq_two_pow_add_two_pow_of_isFirstBitAt (by omega : 1 < n) hfirst
   rw [Finset.mem_sdiff] at hu_sdiff
   let V : Finset ℕ := Finset.Ioo a (a + 4)
   have hV_card : (V \ {u}).card ≥ 2 := by
@@ -439,7 +440,7 @@ theorem charFun_two_pow_zero_one_infinite (m : ℕ) :
   · by_cases hv₂_n2 : v₂ ∈ Finset.equivBitIndices (binaryEnotsWolley (n - 2))
     · have hndisj_3 : ¬ Disjoint (Finset.equivBitIndices (binaryEnotsWolley (n - 2)))
           (Finset.equivBitIndices (binaryEnotsWolley (n - 3))) := by
-        have h := binaryEnotsWolley_not_disjoint_sub_one (show 2 < n - 2 by omega)
+        have h := binaryEnotsWolley_not_disjoint_sub_one (show 1 < n - 2 by omega)
         rwa [show n - 2 - 1 = n - 3 by omega] at h
       rw [Finset.not_disjoint_iff] at hndisj_3
       obtain ⟨x, hxn2, hxn3⟩ := hndisj_3
@@ -476,7 +477,7 @@ private theorem subset_of_finite_candidates_zero_one {k j₀ : ℕ} (hk_pos : 0 
       exact charFun_eq_zero_iff.mp hj0
   have hdisj3 : Disjoint (Finset.equivBitIndices k)
       (Finset.equivBitIndices (binaryEnotsWolley (j + 3))) := by
-    have hdisj := binaryEnotsWolley_disjoint_sub_two (show 2 < j + 3 by omega)
+    have hdisj := binaryEnotsWolley_disjoint_sub_two (show 1 < j + 3 by omega)
     rw [show j + 3 - 2 = j + 1 by omega] at hdisj
     exact Finset.disjoint_of_subset_left hsub hdisj.symm
   exact ⟨hsub, charFun_eq_zero_iff.mpr hdisj3⟩
@@ -587,14 +588,14 @@ private theorem partialBranch_appears {k b c j : ℕ} (hj2 : 2 ≤ j)
     refine ⟨?_, ?_, ?_, ?_⟩
     · rw [pos_iff_equivBitIndices_nonempty, equivBitIndices_partialBranch]
       exact ⟨b, Finset.mem_insert_self b _⟩
-    · have hndisj := binaryEnotsWolley_not_disjoint_sub_one (show 2 < j + 1 by omega)
+    · have hndisj := binaryEnotsWolley_not_disjoint_sub_one (show 1 < j + 1 by omega)
       rw [show j + 1 - 1 = j by omega, Finset.not_disjoint_iff] at hndisj
       obtain ⟨y, hyn1, hyj⟩ := hndisj
       have hyk : y ∉ Finset.equivBitIndices k :=
         Finset.disjoint_left.mp (charFun_eq_zero_iff.mp hj0).symm hyj
       rw [Finset.not_disjoint_iff, equivBitIndices_partialBranch]
       exact ⟨y, Finset.mem_insert_of_mem (Finset.mem_sdiff.mpr ⟨hyn1, hyk⟩), hyj⟩
-    · have hdisj := binaryEnotsWolley_disjoint_sub_two (show 2 < j + 1 by omega)
+    · have hdisj := binaryEnotsWolley_disjoint_sub_two (show 1 < j + 1 by omega)
       rw [show j + 1 - 2 = j - 1 by omega] at hdisj
       rw [Finset.disjoint_left, equivBitIndices_partialBranch]
       intro z hz hzn1
@@ -610,7 +611,7 @@ private theorem partialBranch_appears {k b c j : ℕ} (hj2 : 2 ≤ j)
   have hused : ∃ t, 1 ≤ t ∧ t < j + 1 ∧ binaryEnotsWolley t = partialBranch k b j := by
     by_contra hnot_used
     push Not at hnot_used
-    have hle := binaryEnotsWolley_min_of_candidate (show 2 < j + 1 by omega) hnot_used hcand
+    have hle := binaryEnotsWolley_min_of_candidate (show 1 < j + 1 by omega) hnot_used hcand
     omega
   obtain ⟨t, ht1, ht_lt, hteq⟩ := hused
   refine ⟨t, ht1, by omega, hteq, ?_, ?_⟩
@@ -789,10 +790,10 @@ theorem not_eventually_charFun_eq_one {p q : ℕ} (hpq : p ≠ q) :
     have hB_form : ∀ B, R + 1 < B → ∃ w, w ∈ ({p, q} : Finset ℕ) ∧ B ≠ w ∧
         binaryEnotsWolley (firstIdx B) = 2 ^ B + 2 ^ w := by
       intro B hB
-      have hn_gt : 2 < firstIdx B := by
+      have hn_gt : 1 < firstIdx B := by
         have h1 := hfirst_spec B
-        have hv2 : 2 ≤ B := by omega
-        exact (two_lt_iff_two_le_of_isFirstBitAt h1).mpr hv2
+        have hv1 : 1 ≤ B := by omega
+        exact (one_lt_iff_one_le_of_isFirstBitAt h1).mpr hv1
       obtain ⟨w, _, _, hBw, heq⟩ := eq_two_pow_add_two_pow_of_isFirstBitAt hn_gt (hfirst_spec B)
       have hchar1 : charFun (2 ^ p + 2 ^ q) (firstIdx B) = 1 := hall (firstIdx B) (hB_gt B hB)
       rw [charFun_eq_one_iff, Finset.not_disjoint_iff] at hchar1
@@ -976,19 +977,16 @@ theorem mem_range_of_two_le_popcount {n : ℕ} (hn_pos : 0 < n) (hn_pop : 2 ≤ 
   exact mem_range_of_zero_one_infinite hn_pos hn_pop hn_01
 
 /-- Complete characterization of the image of `binaryEnotsWolley` on positive indices:
-`n` appears iff `n = 1`, `n = 2`, or `s₂(n) ≥ 2`. -/
+`n` appears iff `n = 1` or `s₂(n) ≥ 2`. -/
 theorem mem_range_binaryEnotsWolley_iff {n : ℕ} :
-    (∃ i, 1 ≤ i ∧ binaryEnotsWolley i = n) ↔ n = 1 ∨ n = 2 ∨ 2 ≤ n.popcount := by
+    (∃ i, 1 ≤ i ∧ binaryEnotsWolley i = n) ↔ n = 1 ∨ 2 ≤ n.popcount := by
   constructor
   · rintro ⟨i, hi1, rfl⟩
     rcases eq_or_lt_of_le hi1 with rfl | h1lt
     · left; exact binaryEnotsWolley_one
-    · rcases eq_or_lt_of_le (show 2 ≤ i by omega) with rfl | h2lt
-      · right; left; exact binaryEnotsWolley_two
-      · right; right; exact two_le_popcount_binaryEnotsWolley_of_two_lt h2lt
-  · rintro (rfl | rfl | hpop)
+    · right; exact two_le_popcount_binaryEnotsWolley_of_one_lt h1lt
+  · rintro (rfl | hpop)
     · exact ⟨1, le_rfl, binaryEnotsWolley_one⟩
-    · exact ⟨2, by omega, binaryEnotsWolley_two⟩
     · have hn_pos : 0 < n := by
         by_contra h0
         have hn0 : n = 0 := by omega

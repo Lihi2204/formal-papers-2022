@@ -26,7 +26,8 @@ import TauCeti.Analysis.Analytic.OfScalars
 
 This module formalizes the repeated integration-by-parts expansion, the main Maclaurin
 Integration series formula, analytic convergence criteria on `(0, 2)`, and the smooth
-non-analytic counterexample illustrating the necessity of remainder control.
+(real-analytic on `(0, 2)`) counterexample illustrating that the local radius of convergence at
+`x ∈ (0, 2)` must exceed `|1 - x|`.
 
 ## Main declarations
 
@@ -47,16 +48,18 @@ non-analytic counterexample illustrating the necessity of remainder control.
   (in particular, when `t ↦ t * f t` extends to an entire function on `ℂ`).
 * `Papers.arxiv_2201_12717.hasDerivAt_maclaurinSeries_add_const`: antiderivative property
   `d/dx (maclaurinSeries f x + C) = f x` on `(0, 2)`.
-* `Papers.arxiv_2201_12717.counterexampleIntegrand` and
-  `Papers.arxiv_2201_12717.counterexample_smooth_divergent`: smooth function
-  `f(x) = (x * (x + 1 / 4))⁻¹` on `(0, 2)` whose Maclaurin series diverges at `x = 1 / 4`.
+* `Papers.arxiv_2201_12717.counterexampleIntegrand`,
+  `Papers.arxiv_2201_12717.counterexample_smooth_divergent`, and
+  `Papers.arxiv_2201_12717.not_maclaurin_formula_of_smooth`: smooth function
+  `f(x) = (x * (x + 1 / 4))⁻¹` on `(0, 2)` whose Maclaurin series diverges at `x = 1 / 4`,
+  directly refuting Subsection 2.1's naive smoothness-sufficiency claim.
 
 ## Source correspondence
 
 * `main.tex` (arXiv:2201.12717v1):
-  * Section 1.2, Eq. (1.2.1) and Eq. (1.2.2) (`\label{4termsum}`).
+  * Section 1.2, Eq. (1.2.1) and Eq. (1.2.2).
   * Section 1.3, finite `N`-step series with integral tail term (line 191).
-  * Section 2 (`\label{formula}`) and Subsection 2.1 (`\label{conditions}`).
+  * Section 2 (Formula) and Subsection 2.1 (Conditions).
 -/
 
 public section
@@ -254,7 +257,7 @@ theorem maclaurin_finite_expansion (f : ℝ → ℝ) (N : ℕ) {x : ℝ} (hx : x
   rw [h1_zero, sub_zero] at h
   exact h
 
-/-- Explicit `3`-step Maclaurin expansion (`N = 2`, Eq. 1.2.2 / `\label{4termsum}`). -/
+/-- Explicit `3`-step Maclaurin expansion (`N = 2`, Eq. 1.2.2). -/
 theorem maclaurin_three_step_expansion (f : ℝ → ℝ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 2)
     (hf : ContinuousOn f (Ioo (0 : ℝ) 2))
     (hg : ContDiffOn ℝ 3 (fun t : ℝ ↦ t * f t) (Ioo (0 : ℝ) 2)) :
@@ -268,7 +271,7 @@ theorem maclaurin_three_step_expansion (f : ℝ → ℝ) {x : ℝ} (hx : x ∈ I
   simp only [maclaurinTerm_def, iteratedDeriv_zero] at h
   linarith
 
-/-- Main Maclaurin Integration Formula (Section 2, `\label{formula}`) under summability and
+/-- Main Maclaurin Integration Formula (Section 2, `main.tex:275-279`) under summability and
 vanishing integral remainder. -/
 theorem maclaurin_integration_of_tendsto_remainder (f : ℝ → ℝ) {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 2)
     (hf : ContinuousOn f (Ioo (0 : ℝ) 2))
@@ -743,7 +746,7 @@ theorem maclaurin_integration_of_entire (f : ℝ → ℝ) (G : ℂ → ℂ)
     rfl
   exact maclaurin_integration_of_hasFPowerSeriesOnBall f hx hf hpR (ENNReal.ofReal_lt_top)
 
-/-- Antiderivative property (Section 2, `\label{formula}`): if `maclaurinSeries f` agrees with
+/-- Antiderivative property (Section 2, `main.tex:275-279`): if `maclaurinSeries f` agrees with
 `y ↦ ∫ t in 1..y, f t` on `(0, 2)` and `f` is continuous on `(0, 2)`, then for any constant `C`,
 `d/dx (maclaurinSeries f x + C) = f x` on `(0, 2)`. -/
 theorem hasDerivAt_maclaurinSeries_add_const (f : ℝ → ℝ) (C : ℝ)
@@ -935,5 +938,17 @@ theorem counterexample_smooth_divergent :
     rw [Real.norm_eq_abs] at hlt1
     linarith [hge1 u hu8]
   exact ⟨hcont, hsmooth, hx, hterm_ge, hnot_summable⟩
+
+/-- Direct refutation of Subsection 2.1's naive smoothness-sufficiency claim (`main.tex:289-295`):
+continuity of `f` on `(0, 2)` and `C^∞` smoothness of `x * f(x)` on `(0, 2)` do not imply
+convergence of the Maclaurin Integration series to `∫ t in 1..x, f t` on `(0, 2)`. -/
+theorem not_maclaurin_formula_of_smooth :
+    ¬ (∀ f : ℝ → ℝ, ContinuousOn f (Ioo (0 : ℝ) 2) →
+        ContDiffOn ℝ ⊤ (fun t : ℝ ↦ t * f t) (Ioo (0 : ℝ) 2) →
+        ∀ x ∈ Ioo (0 : ℝ) 2,
+          HasSum (fun u : ℕ ↦ maclaurinTerm f u x) (∫ t in (1 : ℝ)..x, f t)) := by
+  intro h
+  obtain ⟨hcont, hsmooth, hx, _, hnsumm⟩ := counterexample_smooth_divergent
+  exact hnsumm (h counterexampleIntegrand hcont hsmooth (1 / 4) hx).summable
 
 end Papers.arxiv_2201_12717

@@ -69,7 +69,7 @@ Corresponds to `Jalota.ea.Arxiv_Oct27_2022.tex` (`\arxivtrue`):
 - Section 3.1: `UserFlow`, `Flow`, `EdgeFlow`, `edgeFlow`.
 - Section 3.2: `CBCPParams`, `ineligibleEdgeCost`, `ineligibleCost`,
   `IsOptimalIneligible` (Problem `(1a)-(1b)`), `eligibleCost`, `IsOptimalEligible` (Problem
-  `(2a)-(2c)`), Definition 1 (`\label{def:travel-bpb}`, `travelBangPerBuck`).
+  `(2a)-(2c)`), Definition 1 (`travelBangPerBuck`).
 - Section 3.3, Definition 2:
   `IsCBCPEquilibrium` (repaired with feasibility and optimal eligible group flow) and
   `IsLiteralCBCPEquilibrium` (literal compiled statement).
@@ -82,7 +82,7 @@ requires `y_{e,t}^g > 0 → z_{e,t}^{g*} > 0` for some optimal `z*` rather than 
 itself; `IsCBCPEquilibrium` incorporates the repair matching Appendix A and Lemma 2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_15907
 
@@ -117,7 +117,7 @@ def eligibleEdgeFlow (y : Flow GE GI T) (e : Fin 2) (t : Fin T) : ℝ :=
 
 /-- Definitional equality for `eligibleEdgeFlow`. -/
 theorem eligibleEdgeFlow_def (y : Flow GE GI T) (e : Fin 2) (t : Fin T) :
-    eligibleEdgeFlow y e t = ∑ g : GE, y (.inl g, t, e) := rfl
+    eligibleEdgeFlow y e t = ∑ g : GE, y (.inl g, t, e) := by rfl
 
 end EligibleOnly
 
@@ -130,7 +130,7 @@ def ineligibleEdgeFlow (y : Flow GE GI T) (e : Fin 2) (t : Fin T) : ℝ :=
 
 /-- Definitional equality for `ineligibleEdgeFlow`. -/
 theorem ineligibleEdgeFlow_def (y : Flow GE GI T) (e : Fin 2) (t : Fin T) :
-    ineligibleEdgeFlow y e t = ∑ g : GI, y (.inr g, t, e) := rfl
+    ineligibleEdgeFlow y e t = ∑ g : GI, y (.inr g, t, e) := by rfl
 
 end IneligibleOnly
 
@@ -143,12 +143,12 @@ def edgeFlow (y : Flow GE GI T) : EdgeFlow T :=
 
 /-- Definitional equality for `edgeFlow`. -/
 theorem edgeFlow_def (y : Flow GE GI T) :
-    edgeFlow y = WithLp.toLp 2 (fun p : Fin 2 × Fin T ↦ ∑ g : GE ⊕ GI, y (g, p.2, p.1)) := rfl
+    edgeFlow y = WithLp.toLp 2 (fun p : Fin 2 × Fin T ↦ ∑ g : GE ⊕ GI, y (g, p.2, p.1)) := by rfl
 
 /-- Coordinate evaluation of `edgeFlow`. -/
 @[simp, grind =]
 theorem edgeFlow_apply (y : Flow GE GI T) (e : Fin 2) (t : Fin T) :
-    edgeFlow y (e, t) = ∑ g : GE ⊕ GI, y (g, t, e) := rfl
+    edgeFlow y (e, t) = ∑ g : GE ⊕ GI, y (g, t, e) := by rfl
 
 /-- Linearity of `edgeFlow` on convex combinations of flows. -/
 theorem edgeFlow_convex_comb (y₁ y₂ : Flow GE GI T) (a b : ℝ) (e : Fin 2) (t : Fin T) :
@@ -182,12 +182,13 @@ def ineligibleGroupSet (T : ℕ) : Set (UserFlow T) :=
 
 /-- Definitional equality for `ineligibleGroupSet`. -/
 theorem ineligibleGroupSet_def (T : ℕ) :
-    ineligibleGroupSet T = {z : UserFlow T | (∀ p, 0 ≤ z p) ∧ ∀ t, z (t, 0) + z (t, 1) = 1} := rfl
+    ineligibleGroupSet T = {z : UserFlow T | (∀ p, 0 ≤ z p) ∧ ∀ t, z (t, 0) + z (t, 1) = 1} :=
+  by rfl
 
 /-- Membership characterization for `ineligibleGroupSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_ineligibleGroupSet_iff {T : ℕ} {z : UserFlow T} :
-    z ∈ ineligibleGroupSet T ↔ (∀ p, 0 ≤ z p) ∧ ∀ t, z (t, 0) + z (t, 1) = 1 := Iff.rfl
+    z ∈ ineligibleGroupSet T ↔ (∀ p, 0 ≤ z p) ∧ ∀ t, z (t, 0) + z (t, 1) = 1 := by exact Iff.rfl
 
 /-- Feasible allocation set for an eligible user group over `T` periods under tolls `τ` and credit
 budget `B`. -/
@@ -197,13 +198,13 @@ def eligibleGroupSet {T : ℕ} (τ : Fin T → ℝ) (B : ℝ) : Set (UserFlow T)
 /-- Definitional equality for `eligibleGroupSet`. -/
 theorem eligibleGroupSet_def {T : ℕ} (τ : Fin T → ℝ) (B : ℝ) :
     eligibleGroupSet τ B =
-      {z : UserFlow T | z ∈ ineligibleGroupSet T ∧ ∑ t, τ t * z (t, 0) ≤ B} := rfl
+      {z : UserFlow T | z ∈ ineligibleGroupSet T ∧ ∑ t, τ t * z (t, 0) ≤ B} := by rfl
 
 /-- Membership characterization for `eligibleGroupSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_eligibleGroupSet_iff {T : ℕ} {τ : Fin T → ℝ} {B : ℝ} {z : UserFlow T} :
     z ∈ eligibleGroupSet τ B ↔
-      ((∀ p, 0 ≤ z p) ∧ ∀ t, z (t, 0) + z (t, 1) = 1) ∧ ∑ t, τ t * z (t, 0) ≤ B := Iff.rfl
+      ((∀ p, 0 ≤ z p) ∧ ∀ t, z (t, 0) + z (t, 1) = 1) ∧ ∑ t, τ t * z (t, 0) ≤ B := by exact Iff.rfl
 
 /-- Baseline group flow assigning all demand to the untolled general-purpose lanes (`e = 1`). -/
 def zeroExpressUserFlow (T : ℕ) : UserFlow T :=
@@ -212,17 +213,17 @@ def zeroExpressUserFlow (T : ℕ) : UserFlow T :=
 /-- Definitional equality for `zeroExpressUserFlow`. -/
 theorem zeroExpressUserFlow_def (T : ℕ) :
     zeroExpressUserFlow T = WithLp.toLp 2 (fun p : Fin T × Fin 2 ↦ if p.2 = 0 then 0 else 1) :=
-  rfl
+  by rfl
 
 /-- Evaluation of `zeroExpressUserFlow` on the express lane (`e = 0`). -/
 @[simp, grind =]
 theorem zeroExpressUserFlow_zero (T : ℕ) (t : Fin T) :
-    zeroExpressUserFlow T (t, 0) = 0 := rfl
+    zeroExpressUserFlow T (t, 0) = 0 := by rfl
 
 /-- Evaluation of `zeroExpressUserFlow` on the general-purpose lanes (`e = 1`). -/
 @[simp, grind =]
 theorem zeroExpressUserFlow_one (T : ℕ) (t : Fin T) :
-    zeroExpressUserFlow T (t, 1) = 1 := rfl
+    zeroExpressUserFlow T (t, 1) = 1 := by rfl
 
 /-- The baseline untolled-lane allocation `zeroExpressUserFlow T` belongs to `ineligibleGroupSet`.
 -/
@@ -342,11 +343,11 @@ theorem groupFeasibleSet_def (GE GI : Type*) {T : ℕ} (τ : Fin T → ℝ) (B :
 
 @[simp, grind =]
 theorem groupFeasibleSet_inl (GE GI : Type*) {T : ℕ} (τ : Fin T → ℝ) (B : ℝ) (g : GE) :
-    groupFeasibleSet GE GI τ B (.inl g) = eligibleGroupSet τ B := rfl
+    groupFeasibleSet GE GI τ B (.inl g) = eligibleGroupSet τ B := by rfl
 
 @[simp, grind =]
 theorem groupFeasibleSet_inr (GE GI : Type*) {T : ℕ} (τ : Fin T → ℝ) (B : ℝ) (g : GI) :
-    groupFeasibleSet GE GI τ B (.inr g) = ineligibleGroupSet T := rfl
+    groupFeasibleSet GE GI τ B (.inr g) = ineligibleGroupSet T := by rfl
 
 /-- Joint feasible flow set `Ω(τ, B)` in `Flow GE GI T`, built via `GameTheory.blockProductSet`. -/
 def feasibleFlows (GE GI : Type*) {T : ℕ} (τ : Fin T → ℝ) (B : ℝ) : Set (Flow GE GI T) :=
@@ -354,10 +355,10 @@ def feasibleFlows (GE GI : Type*) {T : ℕ} (τ : Fin T → ℝ) (B : ℝ) : Set
 
 /-- Definitional equality for `feasibleFlows`. -/
 theorem feasibleFlows_def (GE GI : Type*) {T : ℕ} (τ : Fin T → ℝ) (B : ℝ) :
-    feasibleFlows GE GI τ B = GameTheory.blockProductSet (groupFeasibleSet GE GI τ B) := rfl
+    feasibleFlows GE GI τ B = GameTheory.blockProductSet (groupFeasibleSet GE GI τ B) := by rfl
 
 /-- Membership characterization for `feasibleFlows`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_feasibleFlows_iff {GE GI : Type*} {T : ℕ} {τ : Fin T → ℝ} {B : ℝ}
     {y : Flow GE GI T} :
     y ∈ feasibleFlows GE GI τ B ↔
@@ -452,7 +453,7 @@ def ineligibleEdgeCost (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → 
 theorem ineligibleEdgeCost_def (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (τ : Fin T → ℝ)
     (x : EdgeFlow T) (g : GI) (e : Fin 2) (t : Fin T) :
     ineligibleEdgeCost v l τ x g e t =
-      v t (.inr g) * l e (x (e, t)) + (if e = 0 then τ t else 0) := rfl
+      v t (.inr g) * l e (x (e, t)) + (if e = 0 then τ t else 0) := by rfl
 
 /-- Cumulative travel cost `μ_{z^g}(x, τ, B)` for an ineligible user group `g : GI`. -/
 def ineligibleCost (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (τ : Fin T → ℝ)
@@ -463,7 +464,7 @@ def ineligibleCost (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ)
 theorem ineligibleCost_def (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (τ : Fin T → ℝ)
     (x : EdgeFlow T) (g : GI) (z : UserFlow T) :
     ineligibleCost v l τ x g z =
-      ∑ t : Fin T, ∑ e : Fin 2, ineligibleEdgeCost v l τ x g e t * z (t, e) := rfl
+      ∑ t : Fin T, ∑ e : Fin 2, ineligibleEdgeCost v l τ x g e t * z (t, e) := by rfl
 
 /-- Optimality of `z` for the individual linear program of ineligible user group `g : GI`. -/
 def IsOptimalIneligible (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (τ : Fin T → ℝ)
@@ -475,15 +476,15 @@ theorem isOptimalIneligible_def (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 →
     (x : EdgeFlow T) (g : GI) (z : UserFlow T) :
     IsOptimalIneligible v l τ x g z =
       (z ∈ ineligibleGroupSet T ∧ IsMinOn (ineligibleCost v l τ x g) (ineligibleGroupSet T) z) :=
-  rfl
+  by rfl
 
 /-- Logical equivalence unfolding `IsOptimalIneligible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isOptimalIneligible_iff {v : Fin T → GE ⊕ GI → ℝ} {l : Fin 2 → ℝ → ℝ} {τ : Fin T → ℝ}
     {x : EdgeFlow T} {g : GI} {z : UserFlow T} :
     IsOptimalIneligible v l τ x g z ↔
       z ∈ ineligibleGroupSet T ∧ IsMinOn (ineligibleCost v l τ x g) (ineligibleGroupSet T) z :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Characterization of optimality for the ineligible linear program: a feasible ineligible group
 flow `z` is optimal if and only if every positively used edge minimizes `ineligibleEdgeCost` at each
@@ -592,7 +593,7 @@ def eligibleCost (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (
 theorem eligibleCost_def (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (x : EdgeFlow T)
     (g : GE) (z : UserFlow T) :
     eligibleCost v l x g z =
-      ∑ t : Fin T, ∑ e : Fin 2, v t (.inl g) * l e (x (e, t)) * z (t, e) := rfl
+      ∑ t : Fin T, ∑ e : Fin 2, v t (.inl g) * l e (x (e, t)) * z (t, e) := by rfl
 
 /-- Optimality of `z` for the individual linear program of eligible user group `g : GE`. -/
 def IsOptimalEligible (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (τ : Fin T → ℝ) (B : ℝ)
@@ -603,15 +604,15 @@ def IsOptimalEligible (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → �
 theorem isOptimalEligible_def (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (τ : Fin T → ℝ)
     (B : ℝ) (x : EdgeFlow T) (g : GE) (z : UserFlow T) :
     IsOptimalEligible v l τ B x g z =
-      (z ∈ eligibleGroupSet τ B ∧ IsMinOn (eligibleCost v l x g) (eligibleGroupSet τ B) z) := rfl
+      (z ∈ eligibleGroupSet τ B ∧ IsMinOn (eligibleCost v l x g) (eligibleGroupSet τ B) z) := by rfl
 
 /-- Logical equivalence unfolding `IsOptimalEligible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isOptimalEligible_iff {v : Fin T → GE ⊕ GI → ℝ} {l : Fin 2 → ℝ → ℝ} {τ : Fin T → ℝ}
     {B : ℝ} {x : EdgeFlow T} {g : GE} {z : UserFlow T} :
     IsOptimalEligible v l τ B x g z ↔
       z ∈ eligibleGroupSet τ B ∧ IsMinOn (eligibleCost v l x g) (eligibleGroupSet τ B) z :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Travel bang-per-buck ratio at period `t` for eligible user group `g : GE`: travel time
 savings per unit of express-lane toll. -/
@@ -622,7 +623,7 @@ noncomputable def travelBangPerBuck (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2
 /-- Definitional equality for `travelBangPerBuck`. -/
 theorem travelBangPerBuck_def (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (τ : Fin T → ℝ)
     (x : EdgeFlow T) (t : Fin T) (g : GE) :
-    travelBangPerBuck v l τ x t g = v t (.inl g) * (l 1 (x (1, t)) - l 0 (x (0, t))) / τ t := rfl
+    travelBangPerBuck v l τ x t g = v t (.inl g) * (l 1 (x (1, t)) - l 0 (x (0, t))) / τ t := by rfl
 
 /-- CBCP `(τ, B)`-equilibrium predicate, requiring joint feasibility `y ∈ feasibleFlows`,
 minimum-cost edge usage for ineligible groups, and individual optimality of
@@ -647,7 +648,7 @@ theorem isCBCPEquilibrium_def [Fintype GE] [Fintype GI] (v : Fin T → GE ⊕ GI
               ineligibleEdgeCost v l τ (edgeFlow y) g e' t) ∧
         (∀ g : GE,
           IsOptimalEligible v l τ B (edgeFlow y) g (GameTheory.blockSlice y (.inl g)))) :=
-  rfl
+  by rfl
 
 /-- Equivalence between `IsCBCPEquilibrium` and individual optimality for both eligible and
 ineligible groups. -/
@@ -694,7 +695,7 @@ theorem isLiteralCBCPEquilibrium_def [Fintype GE] [Fintype GI] (v : Fin T → GE
             ineligibleEdgeCost v l τ (edgeFlow y) g e t ≤
               ineligibleEdgeCost v l τ (edgeFlow y) g e' t) ∧
         (∀ g : GE, ∀ t : Fin T, ∀ e : Fin 2, 0 < y (.inl g, t, e) →
-          ∃ z : UserFlow T, IsOptimalEligible v l τ B (edgeFlow y) g z ∧ 0 < z (t, e))) := rfl
+          ∃ z : UserFlow T, IsOptimalEligible v l τ B (edgeFlow y) g z ∧ 0 < z (t, e))) := by rfl
 
 /-- Every repaired `IsCBCPEquilibrium` satisfies `IsLiteralCBCPEquilibrium`. -/
 theorem IsCBCPEquilibrium.isLiteral [Fintype GE] [Fintype GI] {v : Fin T → GE ⊕ GI → ℝ}
@@ -715,7 +716,7 @@ noncomputable def bprLatency (ξ a κ : ℝ) (b : ℕ) (x : ℝ) : ℝ :=
 
 /-- Definitional equality for `bprLatency`. -/
 theorem bprLatency_def (ξ a κ : ℝ) (b : ℕ) (x : ℝ) :
-    bprLatency ξ a κ b x = ξ * (1 + a * (x / κ) ^ b) := rfl
+    bprLatency ξ a κ b x = ξ * (1 + a * (x / κ) ^ b) := by rfl
 
 /-- Nonnegativity of `bprLatency` on `Set.Ici (0 : ℝ)` under nonnegative parameters. -/
 theorem bprLatency_nonneg {ξ a κ : ℝ} (hξ : 0 ≤ ξ) (ha : 0 ≤ a) (hκ : 0 ≤ κ) (b : ℕ)

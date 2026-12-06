@@ -20,7 +20,7 @@ import Mathlib.Probability.Moments.Variance
 # Degree Control from Pair-Stars and Pair-Matchings
 
 This module formalizes the bounded degree-difference window sets $A_{\mathcal{P}}^W$ and the
-random-subset degree-control lemmas (`\ref{lemma-good-star}` and `\ref{lemma-good-matching}`) from
+random-subset degree-control lemmas (Lemma 3.3 and Lemma 3.4) from
 Section 3.2 ("Degree control from pair-stars and pair-matchings") of Eoin Long and Laurențiu
 Ploscaru (`main.tex`, `arXiv:2207.12874v2`).
 
@@ -49,7 +49,7 @@ probabilistic and extremal-graph-theoretic argument (`prob_distinct_window_value
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2207.12874v2`), Section 3.2,
-lines 530–562 (`\ref{lemma-good-star}` and `\ref{lemma-good-matching}`).
+lines 530–562 (Lemma 3.3 and Lemma 3.4).
 
 ## Formalization notes
 
@@ -94,7 +94,7 @@ theorem mem_pairStarWindow {V₁ V₂ : Type*} [Fintype V₂] (G : SimpleGraph (
       (∃ x ∈ P.leaves, (bipDeg G W x : ℤ) - (bipDeg G W P.root : ℤ) = a) ∧
         -3 * Real.sqrt (Fintype.card V₂) ≤ (a : ℝ) ∧
         (a : ℝ) ≤ 3 * Real.sqrt (Fintype.card V₂) := by
-  rw [pairStarWindow_def, Finset.mem_filter, Finset.mem_image]
+  rw [pairStarWindow_def G P W, Finset.mem_filter, Finset.mem_image]
 
 /-- Restricting a `PairStar` via `PairStar.take` shrinks `pairStarWindow`. -/
 theorem pairStarWindow_take_subset {V₁ V₂ : Type*} [Fintype V₂] (G : SimpleGraph (V₁ ⊕ V₂))
@@ -139,7 +139,7 @@ theorem mem_pairMatchingWindow {V₁ V₂ : Type*} [Fintype V₂] (G : SimpleGra
       (∃ i : Fin k, bipDegDiff G W (P.pairs i).1 (P.pairs i).2 = a) ∧
         -3 * Real.sqrt (Fintype.card V₂) ≤ (a : ℝ) ∧
         (a : ℝ) ≤ 3 * Real.sqrt (Fintype.card V₂) := by
-  rw [pairMatchingWindow_def, Finset.mem_filter, Finset.mem_image]; simp
+  rw [pairMatchingWindow_def G P W, Finset.mem_filter, Finset.mem_image]; simp
 
 /-- Restricting a `PairMatching` via `PairMatching.take` shrinks `pairMatchingWindow`. -/
 theorem pairMatchingWindow_take_subset {V₁ V₂ : Type*} [Fintype V₂] (G : SimpleGraph (V₁ ⊕ V₂))
@@ -551,7 +551,7 @@ theorem prob_distinct_window_values_le {V₂ : Type*} [Fintype V₂] [Nonempty V
 end SharedProbabilisticTuran
 
 /-! ### 3. Degree Control for Pair-Stars and Pair-Matchings
-(`\ref{lemma-good-star}` and `\ref{lemma-good-matching}`) -/
+(Lemma 3.3 and Lemma 3.4) -/
 
 section MainLemmas
 

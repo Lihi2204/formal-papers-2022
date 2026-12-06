@@ -25,12 +25,14 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 Formalizes the 6-parameter reduced chiral Hamiltonian `H_k` (`eq. (31)`), its mass-matrix form
 (`eqs. (614)–(620)`), Clifford square and multiplicity-4 energy spectrum `±E_g / 2` (`eq. (ge)`),
 fractional chiral symmetries `Cₓ, C_y, C_z` and `2/3` / `1/3` fixed loci (`eqs. (te), (684)–(695)`),
-the 3D Su–Schrieffer–Heeger (SSH) lattice Hamiltonian (`eq. (32)`), real-space inverse Fourier
-transform of `fᵢ(kᵢ) = sin kᵢ` (`eq. (761)`), Appendix C real-space tight-binding Fourier link
+the 3D Su–Schrieffer–Heeger (SSH) lattice Hamiltonian (`sshHam`, `unitSshHam`,
+`sshHamWithSpacing`, `eq. (32)`), real-space inverse Fourier transforms for unit and general
+lattice constants `a > 0` (`eq. (761)`), Appendix C real-space tight-binding Fourier link
 (`eqs. (C.1)–(C.2)`), class-BDI time-reversal, particle-hole, mirror, and inversion symmetries
-(`eqs. (3m), (2m)`), and the eight Dirac points separating the topological (`|Δᵢ| < 1`) and
-trivial (`|Δᵢ| > 1`) phases (`Fig. 1`, `eq. (805)`) from L. B. Drissi, S. Lounis, and E. H. Saidi,
-*Higher order topological matter and fractional chiral states* (`arXiv:2211.02362v1`).
+(`eqs. (3m), (2m)`), and the eight Dirac points separating the topological (`|Δᵢ| < |tᵢ|`) and
+trivial (`|tᵢ| < |Δᵢ|`) phases for general lattice constants `a` and hoppings `t`
+(`Fig. 1`, `eq. (805)`) from L. B. Drissi, S. Lounis, and E. H. Saidi, *Higher order topological
+matter and fractional chiral states* (`arXiv:2211.02362v1`).
 
 ## Source correspondence
 
@@ -464,6 +466,21 @@ noncomputable def unitSshHam (delta k : Fin 3 → ℝ) : Matrix SpinorIdx Spinor
 theorem unitSshHam_def (delta k : Fin 3 → ℝ) :
     unitSshHam delta k = sshHam (fun _ ↦ 1) delta k := by rfl
 
+/-- 3D SSH lattice Bloch Hamiltonian `H(k; a, t, Δ)` with lattice constants `a = (aₓ, a_y, a_z)`
+and hoppings `t = (tₓ, t_y, t_z)` (`eqs. (31)–(32), (1582)`). -/
+noncomputable def sshHamWithSpacing (a t delta k : Fin 3 → ℝ) : Matrix SpinorIdx SpinorIdx ℂ :=
+  sshHam t delta (fun i ↦ a i * k i)
+
+/-- Definitional unfolding of `sshHamWithSpacing`. -/
+theorem sshHamWithSpacing_def (a t delta k : Fin 3 → ℝ) :
+    sshHamWithSpacing a t delta k = sshHam t delta (fun i ↦ a i * k i) := by rfl
+
+/-- At `a = (1, 1, 1)`, `sshHamWithSpacing` reduces to `sshHam`. -/
+@[simp]
+theorem sshHamWithSpacing_one (t delta k : Fin 3 → ℝ) :
+    sshHamWithSpacing (fun _ ↦ 1) t delta k = sshHam t delta k := by
+  simp [sshHamWithSpacing_def]
+
 /-- Appendix C real-space nearest-neighbor Bloch hopping matrix (`eqs. (C.1)–(C.2)`). -/
 noncomputable def realSpaceBlochCell (t t' delta k : Fin 3 → ℝ) :
     Matrix SpinorIdx SpinorIdx ℂ :=
@@ -610,6 +627,27 @@ theorem latticeTightBindingOp_planeWave_ssh (t delta k : Fin 3 → ℝ)
   have ht1 : (fun j : Fin 3 ↦ 2 * (t j / 2)) = t := funext fun j ↦ by ring
   have ht2 : (fun j : Fin 3 ↦ -2 * -(t j / 2)) = t := funext fun j ↦ by ring
   rw [ht1, ht2, realSpaceBlochCell_eq_sshHam_self]
+
+/-- Bloch plane-wave spinor `exp(i ∑ a_j k_j r_j) u` on the 3D cubic lattice with lattice
+constants `a = (aₓ, a_y, a_z)` (`eq. (1582)`). -/
+noncomputable def latticePlaneWaveWithSpacing (a k : Fin 3 → ℝ) (u : SpinorVec)
+    (r : Fin 3 → ℤ) : SpinorVec :=
+  latticePlaneWave (fun j ↦ a j * k j) u r
+
+/-- Definitional unfolding of `latticePlaneWaveWithSpacing`. -/
+theorem latticePlaneWaveWithSpacing_def (a k : Fin 3 → ℝ) (u : SpinorVec) (r : Fin 3 → ℤ) :
+    latticePlaneWaveWithSpacing a k u r =
+      Complex.exp (I * ∑ j : Fin 3, (a j * k j : ℂ) * (r j : ℂ)) • u := by
+  simp [latticePlaneWaveWithSpacing, latticePlaneWave_def]
+
+/-- Real-space tight-binding action on a Bloch plane wave with general lattice spacing `a`
+equals multiplication by `sshHamWithSpacing a t delta k` (`eqs. (32), (C.1)–(C.2)`). -/
+theorem latticeTightBindingOp_planeWave_sshWithSpacing (a t delta k : Fin 3 → ℝ)
+    (u : SpinorVec) (r : Fin 3 → ℤ) :
+    latticeTightBindingOp (fun j ↦ t j / 2) (fun j ↦ -(t j / 2)) delta
+        (latticePlaneWaveWithSpacing a k u) r =
+      latticePlaneWaveWithSpacing a k (sshHamWithSpacing a t delta k *ᵥ u) r :=
+  latticeTightBindingOp_planeWave_ssh t delta (fun j ↦ a j * k j) u r
 
 private lemma star_dotProduct_mulVec_of_isHermitian {n : Type*} [Fintype n]
     {A : Matrix n n ℂ} (hA : A.IsHermitian) (x y : n → ℂ) :
@@ -883,6 +921,52 @@ theorem integral_sshF_unit_mul_exp_neg_I_int (k : Fin 3 → ℝ) (i : Fin 3) (x 
     · have hnx1 : -x ≠ 1 := by omega
       have hnxm1 : -x ≠ -1 := by omega
       simp [hx1, hxm1, hnx1, hnxm1]
+
+/-- Inverse Fourier transform of `sin (a k)` over `[-π/a, π/a]` for general lattice constant
+`a > 0`: `a ∫_{-π/a}^{π/a} sin(a k) e^{i (x a) k} dk = iπ(δ_{x,1} - δ_{x,-1})`
+(`1Manuscript.tex:756–767`, `eq. (761)`). -/
+theorem integral_sin_mul_exp_I_lattice {a : ℝ} (ha : 0 < a) (x : ℤ) :
+    (a : ℂ) * ∫ k in (-Real.pi / a)..(Real.pi / a),
+      (Real.sin (a * k) : ℂ) * Complex.exp (I * ((x : ℝ) * a : ℂ) * (k : ℂ)) =
+      if x = 1 then I * Real.pi else if x = -1 then -I * Real.pi else 0 := by
+  have hfn : (fun k : ℝ ↦
+      (Real.sin (a * k) : ℂ) * Complex.exp (I * ((x : ℝ) * a : ℂ) * (k : ℂ))) =
+      fun k : ℝ ↦ (Real.sin (a * k) : ℂ) * Complex.exp (I * (x : ℂ) * ((a * k : ℝ) : ℂ)) := by
+    ext k
+    congr 2
+    push_cast
+    ring
+  rw [hfn]
+  have hcomp := intervalIntegral.integral_comp_mul_left
+    (fun u : ℝ ↦ (Real.sin u : ℂ) * Complex.exp (I * (x : ℂ) * (u : ℂ))) ha.ne'
+    (a := -Real.pi / a) (b := Real.pi / a)
+  rw [hcomp, Complex.real_smul, show a * (-Real.pi / a) = -Real.pi by field_simp,
+    show a * (Real.pi / a) = Real.pi by field_simp,
+    ← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ ha.ne',
+    Complex.ofReal_one, one_mul]
+  exact integral_sin_mul_exp_I_int x
+
+/-- Inverse Fourier transform of the general-hopping, general-spacing 3D SSH odd-channel
+coefficient `f_i(k) = t_i sin(a_i k_i)` over `[-π/a_i, π/a_i]` (`eq. (761)`). -/
+theorem integral_sshF_mul_exp_I_lattice {a t : Fin 3 → ℝ} (ha : ∀ i : Fin 3, 0 < a i)
+    (k : Fin 3 → ℝ) (i : Fin 3) (x : ℤ) :
+    (a i : ℂ) * ∫ θ in (-Real.pi / a i)..(Real.pi / a i),
+      (sshF t (fun j ↦ a j * Function.update k i θ j) i : ℂ) *
+        Complex.exp (I * ((x : ℝ) * a i : ℂ) * (θ : ℂ)) =
+      (t i : ℂ) * (if x = 1 then I * Real.pi else if x = -1 then -I * Real.pi else 0) := by
+  have heq : (fun θ : ℝ ↦ (sshF t (fun j ↦ a j * Function.update k i θ j) i : ℂ) *
+      Complex.exp (I * ((x : ℝ) * a i : ℂ) * (θ : ℂ))) =
+      fun θ : ℝ ↦ (t i : ℂ) *
+        ((Real.sin (a i * θ) : ℂ) * Complex.exp (I * ((x : ℝ) * a i : ℂ) * (θ : ℂ))) := by
+    ext θ
+    simp only [sshF_apply, Function.update_self, Complex.ofReal_mul]
+    ring
+  rw [heq, intervalIntegral.integral_const_mul,
+    show (a i : ℂ) * ((t i : ℂ) * ∫ θ in (-Real.pi / a i)..(Real.pi / a i),
+      (Real.sin (a i * θ) : ℂ) * Complex.exp (I * ((x : ℝ) * a i : ℂ) * (θ : ℂ))) =
+      (t i : ℂ) * ((a i : ℂ) * ∫ θ in (-Real.pi / a i)..(Real.pi / a i),
+      (Real.sin (a i * θ) : ℂ) * Complex.exp (I * ((x : ℝ) * a i : ℂ) * (θ : ℂ))) by ring,
+    integral_sin_mul_exp_I_lattice (ha i) x]
 
 end SSHLatticeHamiltonian
 
@@ -1188,6 +1272,110 @@ theorem exists_k_gapEnergy_unitSshHam_eq_zero_iff (delta : Fin 3 → ℝ) :
     · have hne : delta i ≠ 1 := by linarith
       simp [n, hi]
       norm_num [hne]
+
+/-- The eight time-reversal-invariant Dirac momenta `k_* = (n_x π / a_x, n_y π / a_y, n_z π / a_z)`
+for arbitrary nonzero lattice constants `a = (a_x, a_y, a_z)` (`Fig. 1`, `L742–744`). -/
+noncomputable def diracPointWithSpacing (a : Fin 3 → ℝ) (n : Fin 3 → Fin 2) : Fin 3 → ℝ :=
+  fun i ↦ (n i : ℝ) * Real.pi / a i
+
+/-- Coordinate evaluation of `diracPointWithSpacing`. -/
+@[simp]
+theorem diracPointWithSpacing_apply (a : Fin 3 → ℝ) (n : Fin 3 → Fin 2) (i : Fin 3) :
+    diracPointWithSpacing a n i = (n i : ℝ) * Real.pi / a i := by rfl
+
+/-- At `a = (1, 1, 1)`, `diracPointWithSpacing` reduces to `diracPoint`. -/
+@[simp]
+theorem diracPointWithSpacing_one (n : Fin 3 → Fin 2) :
+    diracPointWithSpacing (fun _ ↦ 1) n = diracPoint n := by
+  ext i; simp [diracPointWithSpacing, diracPoint]
+
+/-- Gap energy at `diracPointWithSpacing a n` for general lattice constants `a` (`a_i ≠ 0`) and
+general hoppings `t` (`eq. (805)`). -/
+theorem gapEnergy_sshHamWithSpacing_diracPoint {a : Fin 3 → ℝ} (ha : ∀ i : Fin 3, a i ≠ 0)
+    (t delta : Fin 3 → ℝ) (n : Fin 3 → Fin 2) :
+    gapEnergy (sshF t (fun i ↦ a i * diracPointWithSpacing a n i))
+        (sshG t delta (fun i ↦ a i * diracPointWithSpacing a n i)) =
+      2 * Real.sqrt (∑ i : Fin 3, (delta i - (-1 : ℝ) ^ (n i).1 * t i) ^ 2) := by
+  have hmul : (fun i : Fin 3 ↦ a i * diracPointWithSpacing a n i) = diracPoint n :=
+    funext fun i ↦ by
+      simp [diracPointWithSpacing_apply, diracPoint_apply, mul_div_cancel₀ _ (ha i)]
+  rw [hmul]
+  simp only [gapEnergy_def, sshF_apply, sshG_apply, diracPoint_apply,
+    Real.sin_nat_mul_pi, Real.cos_nat_mul_pi, mul_zero, ne_eq, OfNat.ofNat_ne_zero,
+    not_false_eq_true, zero_pow, zero_add]
+  congr 2
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  ring
+
+/-- The bulk gap at `diracPointWithSpacing a n` closes iff `Δᵢ = (-1)^{nᵢ} tᵢ` for all `i`
+(`L809`). -/
+theorem gapEnergy_sshHamWithSpacing_diracPoint_eq_zero_iff {a : Fin 3 → ℝ}
+    (ha : ∀ i : Fin 3, a i ≠ 0) (t delta : Fin 3 → ℝ) (n : Fin 3 → Fin 2) :
+    gapEnergy (sshF t (fun i ↦ a i * diracPointWithSpacing a n i))
+        (sshG t delta (fun i ↦ a i * diracPointWithSpacing a n i)) = 0 ↔
+      ∀ i : Fin 3, delta i = (-1 : ℝ) ^ (n i).1 * t i := by
+  rw [gapEnergy_sshHamWithSpacing_diracPoint ha, mul_eq_zero]
+  have hnonneg : 0 ≤ ∑ i : Fin 3, (delta i - (-1 : ℝ) ^ (n i).1 * t i) ^ 2 :=
+    Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+  simp only [OfNat.ofNat_ne_zero, false_or, Real.sqrt_eq_zero hnonneg]
+  rw [Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ sq_nonneg _]
+  simp [sub_eq_zero]
+
+private lemma gapEnergy_sshHamWithSpacing_pos_of_abs_ne {a t delta k : Fin 3 → ℝ} {i : Fin 3}
+    (hi : |delta i| ≠ |t i|) :
+    0 < gapEnergy (sshF t (fun j ↦ a j * k j)) (sshG t delta (fun j ↦ a j * k j)) := by
+  rw [gapEnergy_pos_iff]
+  refine ⟨i, ?_⟩
+  by_contra h
+  push Not at h
+  simp only [sshF_apply, sshG_apply, sub_eq_zero] at h
+  have htrig := Real.sin_sq_add_cos_sq (a i * k i)
+  have hsq : delta i ^ 2 = t i ^ 2 := by
+    calc delta i ^ 2 = (t i * Real.cos (a i * k i)) ^ 2 := by rw [h.2]
+      _ = (t i * Real.sin (a i * k i)) ^ 2 + (t i * Real.cos (a i * k i)) ^ 2 := by
+          rw [h.1]; ring
+      _ = t i ^ 2 * (Real.sin (a i * k i) ^ 2 + Real.cos (a i * k i) ^ 2) := by ring
+      _ = t i ^ 2 := by rw [htrig, mul_one]
+  rw [← sq_abs (delta i), ← sq_abs (t i)] at hsq
+  have habs : |delta i| = |t i| := by nlinarith [abs_nonneg (delta i), abs_nonneg (t i)]
+  exact hi habs
+
+/-- Topological gapped phase (`|Δᵢ| < |tᵢ|` for all `i`): the bulk energy gap of
+`sshHamWithSpacing` is strictly positive across the entire Brillouin zone (`L812`). -/
+theorem gapEnergy_sshHamWithSpacing_pos_of_abs_lt (a : Fin 3 → ℝ) {t delta : Fin 3 → ℝ}
+    (hdelta : ∀ i : Fin 3, |delta i| < |t i|) (k : Fin 3 → ℝ) :
+    0 < gapEnergy (sshF t (fun j ↦ a j * k j)) (sshG t delta (fun j ↦ a j * k j)) :=
+  gapEnergy_sshHamWithSpacing_pos_of_abs_ne (hdelta 0).ne
+
+/-- Trivial gapped phase (`|tᵢ| < |Δᵢ|` for all `i`): the bulk energy gap of
+`sshHamWithSpacing` is strictly positive across the entire Brillouin zone (`L813–814`). -/
+theorem gapEnergy_sshHamWithSpacing_pos_of_lt_abs (a : Fin 3 → ℝ) {t delta : Fin 3 → ℝ}
+    (hdelta : ∀ i : Fin 3, |t i| < |delta i|) (k : Fin 3 → ℝ) :
+    0 < gapEnergy (sshF t (fun j ↦ a j * k j)) (sshG t delta (fun j ↦ a j * k j)) :=
+  gapEnergy_sshHamWithSpacing_pos_of_abs_ne (hdelta 0).ne'
+
+/-- The general 3D SSH bulk gap (with nonzero lattice constants `a` and arbitrary hoppings `t`)
+closes at some momentum `k ∈ ℝ³` iff `|Δᵢ| = |tᵢ|` for every axis `i : Fin 3`
+(`1Manuscript.tex:809-814`). -/
+theorem exists_k_gapEnergy_sshHamWithSpacing_eq_zero_iff {a : Fin 3 → ℝ}
+    (ha : ∀ i : Fin 3, a i ≠ 0) (t delta : Fin 3 → ℝ) :
+    (∃ k : Fin 3 → ℝ,
+      gapEnergy (sshF t (fun i ↦ a i * k i)) (sshG t delta (fun i ↦ a i * k i)) = 0) ↔
+      ∀ i : Fin 3, |delta i| = |t i| := by
+  constructor
+  · rintro ⟨k, hk⟩ i
+    by_contra hi
+    exact (gapEnergy_sshHamWithSpacing_pos_of_abs_ne (a := a) (k := k) hi).ne' hk
+  · intro hdelta
+    let n : Fin 3 → Fin 2 := fun i ↦ if delta i = t i then 0 else 1
+    refine ⟨diracPointWithSpacing a n,
+      (gapEnergy_sshHamWithSpacing_diracPoint_eq_zero_iff ha t delta n).mpr fun i ↦ ?_⟩
+    rcases abs_eq_abs.mp (hdelta i) with hi | hi
+    · simp [n, hi]
+    · by_cases hdt : delta i = t i
+      · simp [n, hdt]
+      · have hdt' : ¬ (-t i = t i) := by rwa [← hi]
+        simp [n, hi, hdt']
 
 end DiracPointsAndPhaseDiagram
 

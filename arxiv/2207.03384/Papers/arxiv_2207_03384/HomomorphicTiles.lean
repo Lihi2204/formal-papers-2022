@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ehud Aharoni, Moran Baruch, Pradip Bose,
    Alper Buyuktosunoglu, Nir Drucker, Subhankar Pal, Tomer Pelleg, Kanthi Sarpatwar, Hayim
    Shaul, Omri Soceanu, Roman Vaculin, "Efficient Pruning for Machine Learning Under Homomorphic
-   Encryption", arXiv:2207.03384, https://arxiv.org/abs/2207.03384, DOI:
+   Encryption", arXiv:2207.03384 (v1), https://arxiv.org/abs/2207.03384, DOI:
    https://doi.org/10.1007/978-3-031-51482-1_11. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 # SIMD Homomorphic Encryption, Rotate-and-Sum, and Sparse Zero-Flagged Tile Algebra
 
 Formalizes Sections 3.1, 3.3, 5 (Enhancing HeLayers), and 6.4 of *Efficient Pruning for Machine
-Learning Under Homomorphic Encryption* (`arXiv:2207.03384`, Aharoni et al., 2022):
+Learning Under Homomorphic Encryption* (`arXiv:2207.03384v1`, Aharoni et al., 2022):
 
 ## Main definitions
 
@@ -502,10 +502,27 @@ def sparsePack {R : Type*} [Zero R] [DecidableEq R] {M N : ℕ}
     Fin (ceilDiv M t₁) → Fin (ceilDiv N t₂) → SparseTile (Matrix (Fin t₁) (Fin t₂) R) :=
   fun bi bj => sparseEncode (tileAt W t₁ t₂ bi bj)
 
+/-- Entrywise defining formula for `sparsePack`. -/
+theorem sparsePack_apply {R : Type*} [Zero R] [DecidableEq R] {M N : ℕ}
+    (W : Matrix (Fin M) (Fin N) R) (t₁ t₂ : ℕ)
+    (bi : Fin (ceilDiv M t₁)) (bj : Fin (ceilDiv N t₂)) :
+    sparsePack W t₁ t₂ bi bj = sparseEncode (tileAt W t₁ t₂ bi bj) := by
+  rfl
+
 /-- Boolean indicator testing whether a `SparseTile` is allocated (non-null). -/
 def SparseTile.isDense {α : Type*} : SparseTile α → Bool
   | .zero => false
   | .dense _ => true
+
+/-- `SparseTile.isDense` evaluates to `false` on `SparseTile.zero`. -/
+@[simp] theorem SparseTile.isDense_zero {α : Type*} :
+    (SparseTile.zero : SparseTile α).isDense = false := by
+  rfl
+
+/-- `SparseTile.isDense` evaluates to `true` on `SparseTile.dense x`. -/
+@[simp] theorem SparseTile.isDense_dense {α : Type*} (x : α) :
+    (SparseTile.dense x).isDense = true := by
+  rfl
 
 /-- `SparseTile.isDense t = true` iff `t ≠ SparseTile.zero`. -/
 theorem SparseTile.isDense_eq_true_iff {α : Type*} (t : SparseTile α) :
@@ -515,6 +532,13 @@ theorem SparseTile.isDense_eq_true_iff {α : Type*} (t : SparseTile α) :
 /-- Number of allocated (non-zero-flagged) tiles in a sparse tile grid. -/
 def allocatedTileCount {α : Type*} {B₁ B₂ : ℕ} (G : Fin B₁ → Fin B₂ → SparseTile α) : ℕ :=
   (Finset.univ.filter fun b : Fin B₁ × Fin B₂ => (G b.1 b.2).isDense = true).card
+
+/-- Defining cardinality formula for `allocatedTileCount`. -/
+theorem allocatedTileCount_eq {α : Type*} {B₁ B₂ : ℕ}
+    (G : Fin B₁ → Fin B₂ → SparseTile α) :
+    allocatedTileCount G =
+      (Finset.univ.filter fun b : Fin B₁ × Fin B₂ => (G b.1 b.2).isDense = true).card := by
+  rfl
 
 /-- Packing a matrix with HeLayers zero-flags allocates exactly `activeTileCount` ciphertexts
 (`main.tex:624-625`). -/
@@ -574,6 +598,14 @@ def sparseMatMulOpCount {α β : Type*} {B₁ B₂ B₃ : ℕ}
     (GA : Fin B₁ → Fin B₂ → SparseTile α) (GB : Fin B₂ → Fin B₃ → SparseTile β) : ℕ :=
   (Finset.univ.filter fun p : (Fin B₁ × Fin B₂) × Fin B₃ =>
     (GA p.1.1 p.1.2).isDense = true ∧ (GB p.1.2 p.2).isDense = true).card
+
+/-- Defining cardinality formula for `sparseMatMulOpCount`. -/
+theorem sparseMatMulOpCount_eq {α β : Type*} {B₁ B₂ B₃ : ℕ}
+    (GA : Fin B₁ → Fin B₂ → SparseTile α) (GB : Fin B₂ → Fin B₃ → SparseTile β) :
+    sparseMatMulOpCount GA GB =
+      (Finset.univ.filter fun p : (Fin B₁ × Fin B₂) × Fin B₃ =>
+        (GA p.1.1 p.1.2).isDense = true ∧ (GB p.1.2 p.2).isDense = true).card := by
+  rfl
 
 /-- When multiplying a pruned sparse weight matrix `W` against a dense encrypted tensor of `B₃`
 tile-columns, HeLayers executes exactly `activeTileCount W t₁ t₂ * B₃` tile multiplications,

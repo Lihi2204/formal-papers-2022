@@ -43,18 +43,27 @@ equation of motion.
   coordinate Fréchet derivative $\partial \mathcal{L} / \partial q$ for an isotropic spherical
   inertia tensor $\mathcal{J}_s = j_s I_3$.
 - `forced_eulerLagrange_iff_isotropicGenBuoyEOM`: equivalence of the forced Euler–Lagrange
-  equation with $\bar{M}(\theta)\ddot{q} + \bar{a}|_{D = 0} = Q$.
+  equation with $\bar{M}(\theta)\ddot{q} + \bar{a}|_{D = 0} = Q$ under isotropic spherical
+  inertia $\mathcal{J}_s(s) = j_s(s) I_3$ (`bare_jrnl_new_sample4.tex:254`).
+- `genBuoyPotentialAndGyroGrad`, `hasFDerivAt_totalBuoyModalLagrangian_pos`,
+  `forced_eulerLagrange_iff_genBuoyEOM`, `nonIsotropic_gyroscopic_ne_zero`: general
+  Euler–Lagrange equivalence for arbitrary symmetric $\mathcal{J}_s(s)$ retaining the
+  Euler–Poincaré gyroscopic term $\bar{B}(\theta)^T [0, \omega_{sa} \times (\mathcal{J}_s
+  \omega_{sa}), 0]^T$, together with a non-isotropic counterexample showing why isotropic
+  inertia is required when the gyroscopic cross term is omitted.
 
 ## Source correspondence
 
 From `bare_jrnl_new_sample4.tex` (`arXiv:2201.08942v2`):
-- Eq. (86): `totalBuoyModalLagrangian`, `totalBuoyModalLagrangian_eq_genMassMatrix`,
-  `hasFDerivAt_totalBuoyModalLagrangian_vel`, `isotropicBuoyPotentialAndGyroGrad`,
-  `hasFDerivAt_totalBuoyModalLagrangian_pos_isotropic`,
-  `forced_eulerLagrange_iff_isotropicGenBuoyEOM`.
+- Eq. (17) / line 254 and Eq. (86) / line 569: `totalBuoyModalLagrangian`,
+  `totalBuoyModalLagrangian_eq_genMassMatrix`, `hasFDerivAt_totalBuoyModalLagrangian_vel`,
+  `isotropicBuoyPotentialAndGyroGrad`, `hasFDerivAt_totalBuoyModalLagrangian_pos_isotropic`,
+  `forced_eulerLagrange_iff_isotropicGenBuoyEOM`, `genBuoyPotentialAndGyroGrad`,
+  `hasFDerivAt_totalBuoyModalLagrangian_pos`, `forced_eulerLagrange_iff_genBuoyEOM`,
+  `nonIsotropic_gyroscopic_ne_zero`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08942
 
@@ -120,7 +129,7 @@ theorem totalBuoyModalLagrangian_def {N : ℕ} (m : ℝ) (J_s : Matrix (Fin 3) (
           (fun i ↦ q_dot (Sum.inl (Sum.inl i)))
           (euler321RateToBodyOmega (fun i ↦ q (Sum.inl (Sum.inr i))) *ᵥ
             fun i ↦ q_dot (Sum.inl (Sum.inr i))) +
-        modalLagrangian M_ee K_ee (fun k ↦ q (Sum.inr k)) (fun k ↦ q_dot (Sum.inr k)) := rfl
+        modalLagrangian M_ee K_ee (fun k ↦ q (Sum.inr k)) (fun k ↦ q_dot (Sum.inr k))  := by rfl
 
 /-- Quadratic-form representation of `totalBuoyModalLagrangian` via `genMassMatrix`:
 $\mathcal{L}(q, \dot{q}) = \frac{1}{2}\dot{q}^T \bar{M}(\theta)\dot{q} - m g r_{sa,3} -
@@ -196,7 +205,7 @@ theorem isotropicBuoyPotentialAndGyroGrad_def {N : ℕ} (m j_s g : ℝ)
         (Sum.elim (-(m * g) • ![0, 0, 1])
           ![0, -j_s * Real.cos (q (Sum.inl (Sum.inr 1))) *
             q_dot (Sum.inl (Sum.inr 0)) * q_dot (Sum.inl (Sum.inr 2)), 0])
-        (-(K_ee *ᵥ fun k ↦ q (Sum.inr k))) := rfl
+        (-(K_ee *ᵥ fun k ↦ q (Sum.inr k)))  := by rfl
 
 /-- Partial Fréchet derivative of `totalBuoyModalLagrangian` with respect to $q$ for an isotropic
 spherical inertia tensor $\mathcal{J}_s = j_s I_3$ and symmetric stiffness matrix $K_{ee}$. -/
@@ -399,7 +408,7 @@ theorem forced_eulerLagrange_iff_isotropicGenBuoyEOM {N : ℕ} {m g t j_s_dot : 
       zero_add, transpose_genVelBlockMap_mulVec]
     have hqd_rot : (fun i ↦ (((fun i ↦ q_dot t (Sum.inl (Sum.inl i))) ⊕ᵥ
         fun i ↦ q_dot t (Sum.inl (Sum.inr i))) ⊕ᵥ fun k ↦ q_dot t (Sum.inr k))
-          (Sum.inl (Sum.inr i))) = fun i ↦ q_dot t (Sum.inl (Sum.inr i)) := rfl
+          (Sum.inl (Sum.inr i))) = fun i ↦ q_dot t (Sum.inl (Sum.inr i))  := by rfl
     rw [hqd_rot, euler321_isotropic_gyro_vec]
   have hsin1 : HasDerivAt (fun s ↦ Real.sin (q s (Sum.inl (Sum.inr 1))))
       (Real.cos (θ_t 1) * q_dot t (Sum.inl (Sum.inr 1))) t :=
@@ -469,6 +478,414 @@ theorem forced_eulerLagrange_iff_isotropicGenBuoyEOM {N : ℕ} {m g t j_s_dot : 
       ring
   rw [hdp_eq]
 
+private noncomputable def euler321RateToBodyOmega_fderivCLM (θ θ_dot : Fin 3 → ℝ) :
+    (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) where
+  toFun w := euler321RateToBodyOmegaDeriv θ w *ᵥ θ_dot
+  map_add' u v := by
+    ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
+  map_smul' c w := by
+    ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
+  cont := by
+    refine continuous_pi fun i ↦ ?_
+    fin_cases i
+    · change Continuous fun a ↦ (euler321RateToBodyOmegaDeriv θ a *ᵥ θ_dot) 0
+      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three,
+        euler321RateToBodyOmegaDeriv_apply, Fin.isValue]
+      fun_prop
+    · change Continuous fun a ↦ (euler321RateToBodyOmegaDeriv θ a *ᵥ θ_dot) 1
+      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three,
+        euler321RateToBodyOmegaDeriv_apply, Fin.isValue]
+      fun_prop
+    · change Continuous fun a ↦ (euler321RateToBodyOmegaDeriv θ a *ᵥ θ_dot) 2
+      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three,
+        euler321RateToBodyOmegaDeriv_apply, Fin.isValue]
+      fun_prop
+
+private lemma hasFDerivAt_euler321RateToBodyOmega_mulVec (θ θ_dot : Fin 3 → ℝ) :
+    HasFDerivAt (fun x ↦ euler321RateToBodyOmega x *ᵥ θ_dot)
+      (euler321RateToBodyOmega_fderivCLM θ θ_dot) θ := by
+  let P1 : (Fin 3 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj (R := ℝ) (1 : Fin 3)
+  let P2 : (Fin 3 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj (R := ℝ) (2 : Fin 3)
+  have hsin1 : HasFDerivAt (fun x ↦ Real.sin (P1 x)) (Real.cos (P1 θ) • P1) θ :=
+    (Real.hasDerivAt_sin (P1 θ)).comp_hasFDerivAt θ (P1.hasFDerivAt (x := θ))
+  have hcos1 : HasFDerivAt (fun x ↦ Real.cos (P1 x)) (-Real.sin (P1 θ) • P1) θ :=
+    (Real.hasDerivAt_cos (P1 θ)).comp_hasFDerivAt θ (P1.hasFDerivAt (x := θ))
+  have hsin2 : HasFDerivAt (fun x ↦ Real.sin (P2 x)) (Real.cos (P2 θ) • P2) θ :=
+    (Real.hasDerivAt_sin (P2 θ)).comp_hasFDerivAt θ (P2.hasFDerivAt (x := θ))
+  have hcos2 : HasFDerivAt (fun x ↦ Real.cos (P2 x)) (-Real.sin (P2 θ) • P2) θ :=
+    (Real.hasDerivAt_cos (P2 θ)).comp_hasFDerivAt θ (P2.hasFDerivAt (x := θ))
+  let F0 : (Fin 3 → ℝ) →L[ℝ] ℝ := (-(θ_dot 0 * Real.cos (θ 1))) • P1
+  let F1 : (Fin 3 → ℝ) →L[ℝ] ℝ :=
+    (θ_dot 0 • (Real.cos (θ 1) • (Real.cos (θ 2) • P2) + Real.sin (θ 2) • (-Real.sin (θ 1) • P1))) +
+      θ_dot 1 • (-Real.sin (θ 2) • P2)
+  let F2 : (Fin 3 → ℝ) →L[ℝ] ℝ :=
+    (θ_dot 0 • (Real.cos (θ 1) • (-Real.sin (θ 2) • P2) +
+        Real.cos (θ 2) • (-Real.sin (θ 1) • P1))) -
+      θ_dot 1 • (Real.cos (θ 2) • P2)
+  have h0 : HasFDerivAt (fun x : Fin 3 → ℝ ↦ (euler321RateToBodyOmega x *ᵥ θ_dot) 0) F0 θ := by
+    have heq : (fun x : Fin 3 → ℝ ↦ (euler321RateToBodyOmega x *ᵥ θ_dot) 0) =
+        fun x ↦ (-Real.sin (P1 x)) * θ_dot 0 + θ_dot 2 := by
+      ext x; simp [P1, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    rw [heq]
+    refine (((hsin1.neg).mul_const (θ_dot 0)).add_const (θ_dot 2)).congr_fderiv ?_
+    ext w
+    simp [F0, P1]
+    ring
+  have h1 : HasFDerivAt (fun x : Fin 3 → ℝ ↦ (euler321RateToBodyOmega x *ᵥ θ_dot) 1) F1 θ := by
+    have heq : (fun x : Fin 3 → ℝ ↦ (euler321RateToBodyOmega x *ᵥ θ_dot) 1) =
+        fun x ↦ (Real.cos (P1 x) * Real.sin (P2 x)) * θ_dot 0 + Real.cos (P2 x) * θ_dot 1 := by
+      ext x; simp [P1, P2, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    rw [heq]
+    refine (((hcos1.mul hsin2).mul_const (θ_dot 0)).add
+      (hcos2.mul_const (θ_dot 1))).congr_fderiv ?_
+    ext w
+    simp [F1, P1, P2]
+  have h2 : HasFDerivAt (fun x : Fin 3 → ℝ ↦ (euler321RateToBodyOmega x *ᵥ θ_dot) 2) F2 θ := by
+    have heq : (fun x : Fin 3 → ℝ ↦ (euler321RateToBodyOmega x *ᵥ θ_dot) 2) =
+        fun x ↦ (Real.cos (P1 x) * Real.cos (P2 x)) * θ_dot 0 - Real.sin (P2 x) * θ_dot 1 := by
+      ext x; simp [P1, P2, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+      ring
+    rw [heq]
+    refine (((hcos1.mul hcos2).mul_const (θ_dot 0)).sub
+      (hsin2.mul_const (θ_dot 1))).congr_fderiv ?_
+    ext w
+    simp [F2, P1, P2]
+  have hpi : HasFDerivAt (fun x : Fin 3 → ℝ ↦ euler321RateToBodyOmega x *ᵥ θ_dot)
+      (ContinuousLinearMap.pi ![F0, F1, F2]) θ :=
+    hasFDerivAt_pi.mpr fun i ↦ by fin_cases i <;> [exact h0; exact h1; exact h2]
+  refine hpi.congr_fderiv ?_
+  ext w i
+  fin_cases i
+  · simp [euler321RateToBodyOmega_fderivCLM, F0, P1, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    ring
+  · simp [euler321RateToBodyOmega_fderivCLM, F1, P1, P2, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_three]
+    ring
+  · simp [euler321RateToBodyOmega_fderivCLM, F2, P1, P2, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_three]
+    ring
+
+/-- Generalized coordinate gradient $\frac{\partial \mathcal{L}}{\partial q}$ of
+`totalBuoyModalLagrangian` for an arbitrary symmetric inertia tensor $\mathcal{J}_s$. -/
+noncomputable def genBuoyPotentialAndGyroGrad {N : ℕ} (m : ℝ)
+    (J_s : Matrix (Fin 3) (Fin 3) ℝ) (g : ℝ) (K_ee : Matrix (Fin N) (Fin N) ℝ)
+    (q q_dot : GeneralizedCoordIdx N → ℝ) : GeneralizedCoordIdx N → ℝ :=
+  let θ := fun i ↦ q (Sum.inl (Sum.inr i))
+  let θ_dot := fun i ↦ q_dot (Sum.inl (Sum.inr i))
+  let p := J_s *ᵥ (euler321RateToBodyOmega θ *ᵥ θ_dot)
+  Sum.elim
+    (Sum.elim (-(m * g) • ![0, 0, 1])
+      (fun j : Fin 3 ↦ dotProduct p (euler321RateToBodyOmegaDeriv θ (Pi.single j 1) *ᵥ θ_dot)))
+    (-(K_ee *ᵥ fun k ↦ q (Sum.inr k)))
+
+theorem genBuoyPotentialAndGyroGrad_def {N : ℕ} (m : ℝ)
+    (J_s : Matrix (Fin 3) (Fin 3) ℝ) (g : ℝ) (K_ee : Matrix (Fin N) (Fin N) ℝ)
+    (q q_dot : GeneralizedCoordIdx N → ℝ) :
+    genBuoyPotentialAndGyroGrad m J_s g K_ee q q_dot =
+      let θ := fun i ↦ q (Sum.inl (Sum.inr i))
+      let θ_dot := fun i ↦ q_dot (Sum.inl (Sum.inr i))
+      let p := J_s *ᵥ (euler321RateToBodyOmega θ *ᵥ θ_dot)
+      Sum.elim
+        (Sum.elim (-(m * g) • ![0, 0, 1])
+          (fun j : Fin 3 ↦ dotProduct p (euler321RateToBodyOmegaDeriv θ (Pi.single j 1) *ᵥ θ_dot)))
+        (-(K_ee *ᵥ fun k ↦ q (Sum.inr k)))  := by rfl
+
+/-- Partial Fréchet derivative of `totalBuoyModalLagrangian` with respect to $q$ for any symmetric
+inertia tensor $\mathcal{J}_s$ and symmetric stiffness matrix $K_{ee}$. -/
+theorem hasFDerivAt_totalBuoyModalLagrangian_pos {N : ℕ} (m : ℝ)
+    {J_s : Matrix (Fin 3) (Fin 3) ℝ} (M_ee : Matrix (Fin N) (Fin N) ℝ)
+    {K_ee : Matrix (Fin N) (Fin N) ℝ} (hJ : J_sᵀ = J_s) (hK : K_eeᵀ = K_ee)
+    (g : ℝ) (q q_dot : GeneralizedCoordIdx N → ℝ) :
+    HasFDerivAt (fun x ↦ totalBuoyModalLagrangian m J_s g M_ee K_ee x q_dot)
+      (dotProductCLM (genBuoyPotentialAndGyroGrad m J_s g K_ee q q_dot)) q := by
+  let P_z : (GeneralizedCoordIdx N → ℝ) →L[ℝ] ℝ :=
+    ContinuousLinearMap.proj (R := ℝ) (Sum.inl (Sum.inl (2 : Fin 3)))
+  let P_θ : (GeneralizedCoordIdx N → ℝ) →L[ℝ] (Fin 3 → ℝ) :=
+    ContinuousLinearMap.pi fun i : Fin 3 ↦ ContinuousLinearMap.proj (R := ℝ) (Sum.inl (Sum.inr i))
+  let P_η : (GeneralizedCoordIdx N → ℝ) →L[ℝ] (Fin N → ℝ) :=
+    ContinuousLinearMap.pi fun k : Fin N ↦ ContinuousLinearMap.proj (R := ℝ) (Sum.inr k)
+  let c₀ : ℝ := transKineticEnergy m (fun i ↦ q_dot (Sum.inl (Sum.inl i))) +
+    (1 / 2 : ℝ) * dotProduct (fun k ↦ q_dot (Sum.inr k)) (M_ee *ᵥ fun k ↦ q_dot (Sum.inr k))
+  let θ := P_θ q
+  let θ_dot : Fin 3 → ℝ := fun i ↦ q_dot (Sum.inl (Sum.inr i))
+  have hexpand : (fun x : GeneralizedCoordIdx N → ℝ ↦
+      totalBuoyModalLagrangian m J_s g M_ee K_ee x q_dot) =
+      fun x ↦ c₀ + (1 / 2 : ℝ) * dotProduct (euler321RateToBodyOmega (P_θ x) *ᵥ θ_dot)
+          (J_s *ᵥ (euler321RateToBodyOmega (P_θ x) *ᵥ θ_dot)) -
+        (m * g) * P_z x - (1 / 2 : ℝ) * dotProduct (P_η x) (K_ee *ᵥ P_η x) := by
+    ext x
+    rw [totalBuoyModalLagrangian_def, discreteLagrangian_apply, rotKineticEnergy_apply,
+      gravPotentialEnergy_apply, modalLagrangian_apply]
+    dsimp [c₀, P_z, P_θ, P_η, θ_dot]
+    ring
+  rw [hexpand]
+  have hω : HasFDerivAt ((fun y ↦ euler321RateToBodyOmega y *ᵥ θ_dot) ∘ P_θ)
+      ((euler321RateToBodyOmega_fderivCLM θ θ_dot).comp P_θ) q :=
+    (hasFDerivAt_euler321RateToBodyOmega_mulVec θ θ_dot).comp q (P_θ.hasFDerivAt (x := q))
+  have hrot : HasFDerivAt
+      ((fun y ↦ (1 / 2 : ℝ) * dotProduct y (J_s *ᵥ y)) ∘
+        ((fun y ↦ euler321RateToBodyOmega y *ᵥ θ_dot) ∘ P_θ))
+      ((dotProductCLM (J_s *ᵥ (euler321RateToBodyOmega θ *ᵥ θ_dot))).comp
+        ((euler321RateToBodyOmega_fderivCLM θ θ_dot).comp P_θ)) q :=
+    (hasFDerivAt_half_quadForm_gen hJ (euler321RateToBodyOmega θ *ᵥ θ_dot)).comp q hω
+  have hmodal : HasFDerivAt (fun x ↦ (1 / 2 : ℝ) * dotProduct (P_η x) (K_ee *ᵥ P_η x))
+      ((dotProductCLM (K_ee *ᵥ P_η q)).comp P_η) q :=
+    (hasFDerivAt_half_quadForm_gen hK (P_η q)).comp q (P_η.hasFDerivAt (x := q))
+  have hcomb := ((hrot.const_add c₀).sub
+    ((P_z.hasFDerivAt (x := q)).const_mul (m * g))).sub hmodal
+  refine hcomb.congr_fderiv ?_
+  ext w
+  have hw_θ : P_θ w = ∑ j : Fin 3, w (Sum.inl (Sum.inr j)) • Pi.single j (1 : ℝ) := by
+    ext j
+    simp [P_θ, Finset.sum_apply, Pi.smul_apply, Pi.single_apply, smul_eq_mul]
+  have hlin : (euler321RateToBodyOmega_fderivCLM θ θ_dot) (P_θ w) =
+      ∑ j : Fin 3, w (Sum.inl (Sum.inr j)) •
+        euler321RateToBodyOmega_fderivCLM θ θ_dot (Pi.single j 1) := by
+    rw [hw_θ, map_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [map_smul]
+  have hPη : P_η q = fun k ↦ q (Sum.inr k) := rfl
+  have hPθ : P_θ q = fun i ↦ q (Sum.inl (Sum.inr i)) := rfl
+  simp only [sub_apply, smul_apply, ContinuousLinearMap.comp_apply, hlin]
+  simp only [smul_eq_mul, dotProductCLM_apply, euler321RateToBodyOmega_fderivCLM,
+    ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk, hPη, hPθ, P_z, P_η,
+    ContinuousLinearMap.proj_apply, ContinuousLinearMap.pi_apply, genBuoyPotentialAndGyroGrad,
+    dotProduct, Fintype.sum_sum_type, Fin.sum_univ_three, Sum.elim_inl, Sum.elim_inr, Pi.add_apply,
+    Pi.neg_apply, Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.head_cons, Matrix.tail_cons, neg_mul, Finset.sum_neg_distrib, θ, θ_dot]
+  ring
+
+private lemma euler321_maurer_cartan_gyro (θ θ_dot p : Fin 3 → ℝ) :
+    (euler321RateToBodyOmegaDeriv θ θ_dot)ᵀ *ᵥ p -
+      (fun j : Fin 3 ↦ dotProduct p (euler321RateToBodyOmegaDeriv θ (Pi.single j 1) *ᵥ θ_dot)) =
+      (euler321RateToBodyOmega θ)ᵀ *ᵥ ((euler321RateToBodyOmega θ *ᵥ θ_dot) ⨯₃ p) := by
+  ext j
+  fin_cases j
+  · change ((euler321RateToBodyOmegaDeriv θ θ_dot)ᵀ *ᵥ p) 0 -
+        dotProduct p (euler321RateToBodyOmegaDeriv θ (Pi.single 0 1) *ᵥ θ_dot) =
+        ((euler321RateToBodyOmega θ)ᵀ *ᵥ ((euler321RateToBodyOmega θ *ᵥ θ_dot) ⨯₃ p)) 0
+    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.transpose_apply,
+      euler321RateToBodyOmegaDeriv_apply, euler321RateToBodyOmega_apply, cross_apply, Fin.isValue,
+      Pi.single_apply, one_mul, zero_mul]
+    norm_num
+    ring_nf
+    rw [Real.sin_sq (θ 2)]
+    ring
+  · change ((euler321RateToBodyOmegaDeriv θ θ_dot)ᵀ *ᵥ p) 1 -
+        dotProduct p (euler321RateToBodyOmegaDeriv θ (Pi.single 1 1) *ᵥ θ_dot) =
+        ((euler321RateToBodyOmega θ)ᵀ *ᵥ ((euler321RateToBodyOmega θ *ᵥ θ_dot) ⨯₃ p)) 1
+    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.transpose_apply,
+      euler321RateToBodyOmegaDeriv_apply, euler321RateToBodyOmega_apply, cross_apply, Fin.isValue,
+      Pi.single_apply, one_mul, zero_mul]
+    norm_num
+    ring_nf
+    rw [Real.sin_sq (θ 2)]
+    ring
+  · change ((euler321RateToBodyOmegaDeriv θ θ_dot)ᵀ *ᵥ p) 2 -
+        dotProduct p (euler321RateToBodyOmegaDeriv θ (Pi.single 2 1) *ᵥ θ_dot) =
+        ((euler321RateToBodyOmega θ)ᵀ *ᵥ ((euler321RateToBodyOmega θ *ᵥ θ_dot) ⨯₃ p)) 2
+    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.transpose_apply,
+      euler321RateToBodyOmegaDeriv_apply, euler321RateToBodyOmega_apply, cross_apply, Fin.isValue,
+      Pi.single_apply, one_mul, zero_mul]
+    norm_num
+    ring_nf
+
+/-- **General Forced Euler–Lagrange Equivalence (Euler–Poincaré form)**: along any differentiable
+trajectory $q(s)$ with velocity $\dot{q}(s)$, acceleration $\ddot{q}$ at $t$, symmetric
+$M_{ee}, K_{ee}$, and general time-varying symmetric inertia tensor $\mathcal{J}_s(s)$, the forced
+Lagrange equation $\frac{d}{dt}\bigl(\frac{\partial \mathcal{L}}{\partial \dot{q}}\bigr) -
+\frac{\partial \mathcal{L}}{\partial q} = Q$ at $t$ is identically equivalent to
+$\bar{M}(\theta(t))\ddot{q} + \bar{a}|_{D = 0} + \bar{B}(\theta(t))^T
+[0, \omega_{sa} \times (\mathcal{J}_s(t)\omega_{sa}), 0]^T = Q$. -/
+theorem forced_eulerLagrange_iff_genBuoyEOM {N : ℕ} {m g t : ℝ}
+    {J_s : ℝ → Matrix (Fin 3) (Fin 3) ℝ} {J_s_dot : Matrix (Fin 3) (Fin 3) ℝ}
+    {M_ee K_ee : Matrix (Fin N) (Fin N) ℝ}
+    {q q_dot p_q : ℝ → GeneralizedCoordIdx N → ℝ}
+    {q_ddot f_q dp_q Q : GeneralizedCoordIdx N → ℝ}
+    (hJ_symm : ∀ s, (J_s s)ᵀ = J_s s) (hM : M_eeᵀ = M_ee) (hK : K_eeᵀ = K_ee)
+    (hp_q : ∀ s, HasFDerivAt (fun v ↦ totalBuoyModalLagrangian m (J_s s) g M_ee K_ee (q s) v)
+      (dotProductCLM (p_q s)) (q_dot s))
+    (hf_q : HasFDerivAt (fun x ↦ totalBuoyModalLagrangian m (J_s t) g M_ee K_ee x (q_dot t))
+      (dotProductCLM f_q) (q t))
+    (hq : ∀ idx, HasDerivAt (fun s ↦ q s idx) (q_dot t idx) t)
+    (hq_dot : ∀ idx, HasDerivAt (fun s ↦ q_dot s idx) (q_ddot idx) t)
+    (hJ : ∀ i j, HasDerivAt (fun s ↦ J_s s i j) (J_s_dot i j) t)
+    (hdp_q : ∀ idx, HasDerivAt (fun s ↦ p_q s idx) (dp_q idx) t) :
+    let θ_t := fun i ↦ q t (Sum.inl (Sum.inr i))
+    let η_t := fun k ↦ q t (Sum.inr k)
+    let ω_sa := euler321RateToBodyOmega θ_t *ᵥ fun i ↦ q_dot t (Sum.inl (Sum.inr i))
+    dp_q - f_q = Q ↔
+      genMassMatrix m (J_s t) M_ee θ_t *ᵥ q_ddot +
+        genBiasVec m g (J_s t) J_s_dot 0 0 M_ee 0 K_ee θ_t η_t (q_dot t) +
+        (genVelBlockMap N θ_t)ᵀ *ᵥ
+          Sum.elim (Sum.elim (0 : Fin 3 → ℝ) (ω_sa ⨯₃ (J_s t *ᵥ ω_sa))) (0 : Fin N → ℝ) = Q := by
+  intro θ_t η_t ω_sa
+  let θ_s (s : ℝ) : Fin 3 → ℝ := fun i ↦ q s (Sum.inl (Sum.inr i))
+  let θ_dot_s (s : ℝ) : Fin 3 → ℝ := fun i ↦ q_dot s (Sum.inl (Sum.inr i))
+  let ω_s (s : ℝ) : Fin 3 → ℝ := euler321RateToBodyOmega (θ_s s) *ᵥ θ_dot_s s
+  let p_rot (s : ℝ) : Fin 3 → ℝ := J_s s *ᵥ ω_s s
+  have hp_eq : ∀ s, p_q s = genMassMatrix m (J_s s) M_ee (θ_s s) *ᵥ q_dot s :=
+    fun s ↦ dotProductCLM_injective_coord
+      ((hp_q s).unique (hasFDerivAt_totalBuoyModalLagrangian_vel m (hJ_symm s) hM g K_ee
+        (q s) (q_dot s)))
+  have hf_eq : f_q = genBuoyPotentialAndGyroGrad m (J_s t) g K_ee (q t) (q_dot t) :=
+    dotProductCLM_injective_coord
+      (hf_q.unique (hasFDerivAt_totalBuoyModalLagrangian_pos m M_ee (hJ_symm t) hK g
+        (q t) (q_dot t)))
+  have hp_block : ∀ s, p_q s = Sum.elim
+      (Sum.elim (m • fun i ↦ q_dot s (Sum.inl (Sum.inl i)))
+        ((euler321RateToBodyOmega (θ_s s))ᵀ *ᵥ p_rot s))
+      (M_ee *ᵥ fun k ↦ q_dot s (Sum.inr k)) := fun s ↦ by
+    have hq_split : q_dot s = Sum.elim (Sum.elim (fun i ↦ q_dot s (Sum.inl (Sum.inl i)))
+        (θ_dot_s s)) (fun k ↦ q_dot s (Sum.inr k)) := by
+      ext ((_ | _) | _) <;> rfl
+    rw [hp_eq s, genMassMatrix_eq_fromBlocks]
+    conv_lhs => rw [hq_split]
+    simp only [Matrix.fromBlocks_mulVec, Matrix.zero_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
+      add_zero, zero_add, Sum.elim_comp_inl, Sum.elim_comp_inr, Matrix.mul_assoc,
+      Matrix.mulVec_mulVec, p_rot, ω_s]
+  have hω_deriv : ∀ a, HasDerivAt (fun s ↦ ω_s s a)
+      ((euler321RateToBodyOmega θ_t *ᵥ (fun i ↦ q_ddot (Sum.inl (Sum.inr i))) +
+        euler321RateToBodyOmegaDeriv θ_t (θ_dot_s t) *ᵥ θ_dot_s t) a) t :=
+    hasDerivAt_bodyOmega_euler321 (fun k ↦ hq (Sum.inl (Sum.inr k)))
+      (fun k ↦ hq_dot (Sum.inl (Sum.inr k)))
+  have hp_rot_deriv : ∀ a, HasDerivAt (fun s ↦ p_rot s a)
+      ((J_s t *ᵥ (euler321RateToBodyOmega θ_t *ᵥ (fun i ↦ q_ddot (Sum.inl (Sum.inr i))) +
+        euler321RateToBodyOmegaDeriv θ_t (θ_dot_s t) *ᵥ θ_dot_s t) + J_s_dot *ᵥ ω_sa) a) t := by
+    intro a
+    simp only [p_rot, Matrix.mulVec, dotProduct, Pi.add_apply]
+    have hterm : ∀ j, HasDerivAt (fun s ↦ J_s s a j * ω_s s j)
+        (J_s_dot a j * ω_sa j + J_s t a j *
+          ((euler321RateToBodyOmega θ_t *ᵥ (fun i ↦ q_ddot (Sum.inl (Sum.inr i))) +
+            euler321RateToBodyOmegaDeriv θ_t (θ_dot_s t) *ᵥ θ_dot_s t) j)) t :=
+      fun j ↦ (hJ a j).mul (hω_deriv j)
+    refine (HasDerivAt.fun_sum fun j _ ↦ hterm j).congr_deriv ?_
+    simp only [Finset.sum_add_distrib, Matrix.mulVec, dotProduct, Pi.add_apply, mul_add, ω_sa, θ_t]
+    ring
+  have hB_deriv : ∀ a i, HasDerivAt (fun s ↦ (euler321RateToBodyOmega (θ_s s))ᵀ i a)
+      ((euler321RateToBodyOmegaDeriv θ_t (θ_dot_s t))ᵀ i a) t :=
+    fun a i ↦ hasDerivAt_euler321RateToBodyOmega (fun k ↦ hq (Sum.inl (Sum.inr k))) a i
+  have hdp_rot_deriv : ∀ i, HasDerivAt (fun s ↦ p_q s (Sum.inl (Sum.inr i)))
+      (((euler321RateToBodyOmegaDeriv θ_t (θ_dot_s t))ᵀ *ᵥ p_rot t +
+        (euler321RateToBodyOmega θ_t)ᵀ *ᵥ (J_s t *ᵥ
+          (euler321RateToBodyOmega θ_t *ᵥ (fun j ↦ q_ddot (Sum.inl (Sum.inr j))) +
+            euler321RateToBodyOmegaDeriv θ_t (θ_dot_s t) *ᵥ θ_dot_s t) +
+          J_s_dot *ᵥ ω_sa)) i) t := by
+    intro i
+    simp_rw [hp_block, Sum.elim_inl, Sum.elim_inr, Matrix.mulVec, dotProduct]
+    have hterm : ∀ a, HasDerivAt (fun s ↦ (euler321RateToBodyOmega (θ_s s))ᵀ i a * p_rot s a)
+        ((euler321RateToBodyOmegaDeriv θ_t (θ_dot_s t))ᵀ i a * p_rot t a +
+          (euler321RateToBodyOmega θ_t)ᵀ i a *
+            ((J_s t *ᵥ (euler321RateToBodyOmega θ_t *ᵥ (fun j ↦ q_ddot (Sum.inl (Sum.inr j))) +
+              euler321RateToBodyOmegaDeriv θ_t (θ_dot_s t) *ᵥ θ_dot_s t) +
+              J_s_dot *ᵥ ω_sa) a)) t :=
+      fun a ↦ (hB_deriv a i).mul (hp_rot_deriv a)
+    refine (HasDerivAt.fun_sum fun a _ ↦ hterm a).congr_deriv ?_
+    simp only [Pi.add_apply, Finset.sum_add_distrib, Matrix.mulVec, dotProduct, θ_t]
+  have hdp_eq : dp_q - f_q =
+      genMassMatrix m (J_s t) M_ee θ_t *ᵥ q_ddot +
+        genBiasVec m g (J_s t) J_s_dot 0 0 M_ee 0 K_ee θ_t η_t (q_dot t) +
+        (genVelBlockMap N θ_t)ᵀ *ᵥ
+          Sum.elim (Sum.elim (0 : Fin 3 → ℝ) (ω_sa ⨯₃ (J_s t *ᵥ ω_sa))) (0 : Fin N → ℝ) := by
+    have hqd : q_dot t = Sum.elim (Sum.elim (fun i ↦ q_dot t (Sum.inl (Sum.inl i))) (θ_dot_s t))
+        (fun k ↦ q_dot t (Sum.inr k)) := by
+      ext ((_ | _) | _) <;> rfl
+    have hqdd : q_ddot = Sum.elim (Sum.elim (fun i ↦ q_ddot (Sum.inl (Sum.inl i)))
+        (fun i ↦ q_ddot (Sum.inl (Sum.inr i)))) (fun k ↦ q_ddot (Sum.inr k)) := by
+      ext ((_ | _) | _) <;> rfl
+    have hmass_mul : genMassMatrix m (J_s t) M_ee θ_t *ᵥ q_ddot =
+        Sum.elim
+          (Sum.elim (m • fun i ↦ q_ddot (Sum.inl (Sum.inl i)))
+            ((euler321RateToBodyOmega θ_t)ᵀ *ᵥ
+              (J_s t *ᵥ (euler321RateToBodyOmega θ_t *ᵥ fun i ↦ q_ddot (Sum.inl (Sum.inr i))))))
+          (M_ee *ᵥ fun k ↦ q_ddot (Sum.inr k)) := by
+      rw [genMassMatrix_eq_fromBlocks]
+      conv_lhs => rw [hqdd]
+      simp only [Matrix.fromBlocks_mulVec, Matrix.zero_mulVec, Matrix.smul_mulVec,
+        Matrix.one_mulVec, add_zero, zero_add, Sum.elim_comp_inl, Sum.elim_comp_inr,
+        Matrix.mul_assoc, Matrix.mulVec_mulVec]
+    have hbias : genBiasVec m g (J_s t) J_s_dot 0 0 M_ee 0 K_ee θ_t η_t (q_dot t) =
+        Sum.elim
+          (Sum.elim ((m * g) • ![0, 0, 1])
+            ((euler321RateToBodyOmega θ_t)ᵀ *ᵥ
+              (J_s t *ᵥ (euler321RateToBodyOmegaDeriv θ_t (θ_dot_s t) *ᵥ θ_dot_s t) +
+                J_s_dot *ᵥ ω_sa)))
+          (K_ee *ᵥ η_t) := by
+      rw [genBiasVec_def, systemDampingMatrix_def, Matrix.fromBlocks_zero, Matrix.fromBlocks_zero,
+        Matrix.zero_mulVec, add_zero]
+      conv_lhs => arg 2; arg 1; arg 2; rw [hqd]
+      rw [genVelBlockMapDeriv_mulVec, systemMassMatrix_mulVec, smul_zero, Matrix.mulVec_zero,
+        systemRestoringVec_def, sum_elim_add_fl, sum_elim_add_fl, zero_add, zero_add,
+        transpose_genVelBlockMap_mulVec]
+      rfl
+    have hmc := congrFun (euler321_maurer_cartan_gyro θ_t (θ_dot_s t) (p_rot t))
+    rw [hf_eq, genBuoyPotentialAndGyroGrad_def, hmass_mul, hbias, transpose_genVelBlockMap_mulVec]
+    ext idx
+    rcases idx with ((i | i) | k)
+    · have htr : HasDerivAt (fun s ↦ p_q s (Sum.inl (Sum.inl i)))
+          (m * q_ddot (Sum.inl (Sum.inl i))) t := by
+        simp_rw [hp_block, Sum.elim_inl, Pi.smul_apply, smul_eq_mul]
+        exact (hq_dot (Sum.inl (Sum.inl i))).const_mul m
+      rw [Pi.sub_apply, (hdp_q (Sum.inl (Sum.inl i))).unique htr]
+      simp only [Pi.add_apply, Sum.elim_inl, Pi.smul_apply, smul_eq_mul, neg_mul, Pi.zero_apply]
+      ring
+    · rw [Pi.sub_apply, (hdp_q (Sum.inl (Sum.inr i))).unique (hdp_rot_deriv i)]
+      have hmci := hmc i
+      simp only [Pi.sub_apply] at hmci
+      simp only [Pi.add_apply, Sum.elim_inl, Sum.elim_inr]
+      have hsplit : (euler321RateToBodyOmega θ_t)ᵀ *ᵥ
+          (J_s t *ᵥ (euler321RateToBodyOmega θ_t *ᵥ (fun j ↦ q_ddot (Sum.inl (Sum.inr j))) +
+              euler321RateToBodyOmegaDeriv θ_t (θ_dot_s t) *ᵥ θ_dot_s t) +
+            J_s_dot *ᵥ ω_sa) =
+          (euler321RateToBodyOmega θ_t)ᵀ *ᵥ
+            (J_s t *ᵥ (euler321RateToBodyOmega θ_t *ᵥ fun j ↦ q_ddot (Sum.inl (Sum.inr j)))) +
+          (euler321RateToBodyOmega θ_t)ᵀ *ᵥ
+            (J_s t *ᵥ (euler321RateToBodyOmegaDeriv θ_t (θ_dot_s t) *ᵥ θ_dot_s t) +
+              J_s_dot *ᵥ ω_sa) := by
+        simp only [Matrix.mulVec_add, add_assoc]
+      rw [hsplit, Pi.add_apply]
+      have hp_rot_eq : p_rot t = J_s t *ᵥ ω_sa := rfl
+      rw [hp_rot_eq] at hmci
+      linarith [hmci]
+    · have hmod : HasDerivAt (fun s ↦ p_q s (Sum.inr k))
+          ((M_ee *ᵥ fun l ↦ q_ddot (Sum.inr l)) k) t := by
+        simp_rw [hp_block, Sum.elim_inr, Matrix.mulVec, dotProduct]
+        exact HasDerivAt.fun_sum fun l (_ : l ∈ Finset.univ) ↦
+          (show HasDerivAt (fun s ↦ M_ee k l * q_dot s (Sum.inr l)) _ t from
+            (hq_dot (Sum.inr l)).const_mul (M_ee k l))
+      rw [Pi.sub_apply, (hdp_q (Sum.inr k)).unique hmod]
+      simp only [Pi.add_apply, Sum.elim_inr, Pi.neg_apply, Pi.zero_apply, η_t]
+      ring
+  rw [hdp_eq]
+
+/-- **Non-isotropic gyroscopic counterexample**: for an anisotropic inertia tensor
+$\mathcal{J}_s = \mathrm{diag}(1, 2, 3)$ at $\theta = 0$ and $\omega_{sa} = [1, 1, 0]^T$, the
+Euler–Poincaré gyroscopic generalized force
+$\bar{B}(\theta)^T [0, \omega_{sa} \times (\mathcal{J}_s \omega_{sa}), 0]^T$ is nonzero,
+confirming why the paper's omission of the gyroscopic cross term requires the isotropic spherical
+inertia assumption $\mathcal{J}_s = j_s I_3$ (`bare_jrnl_new_sample4.tex:254`). -/
+theorem nonIsotropic_gyroscopic_ne_zero (N : ℕ) :
+    let J_s : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![1, 2, 3]
+    let θ : Fin 3 → ℝ := 0
+    let ω_sa : Fin 3 → ℝ := ![1, 1, 0]
+    let gyro := (genVelBlockMap N θ)ᵀ *ᵥ
+      Sum.elim (Sum.elim (0 : Fin 3 → ℝ) (ω_sa ⨯₃ (J_s *ᵥ ω_sa))) (0 : Fin N → ℝ)
+    gyro (Sum.inl (Sum.inr 0)) = 1 ∧ gyro ≠ 0 := by
+  dsimp only
+  rw [transpose_genVelBlockMap_mulVec]
+  have hval : ((euler321RateToBodyOmega (0 : Fin 3 → ℝ))ᵀ *ᵥ
+      ((![1, 1, 0] : Fin 3 → ℝ) ⨯₃ (Matrix.diagonal ![1, 2, 3] *ᵥ ![1, 1, 0]))) 0 = 1 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, cross_apply,
+      euler321RateToBodyOmega_apply]
+    norm_num
+  refine ⟨hval, fun h0 ↦ ?_⟩
+  have h := congrFun h0 (Sum.inl (Sum.inr 0))
+  simp only [Sum.elim_inl, Sum.elim_inr, Pi.zero_apply] at h
+  linarith [hval]
+
 end ForcedEulerLagrange
+
+attribute [nolint defsWithUnderscore]
+  totalBuoyModalLagrangian isotropicBuoyPotentialAndGyroGrad genBuoyPotentialAndGyroGrad
 
 end Papers.arxiv_2201_08942

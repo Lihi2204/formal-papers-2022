@@ -430,7 +430,7 @@ theorem sampleSatisfiableBNF_witness :
     State := ℕ
     root := 0
     succ := fun _ n ↦ n + 1
-    val := fun n b ↦ if b then n % 2 = 1 else n % 2 = 0
+    val := fun n ↦ { b | if b then n % 2 = 1 else n % 2 = 0 }
     noPredRoot := fun _ _ h ↦ Nat.succ_ne_zero _ h
   }
   have hsat : Satisfiable sampleSatisfiableBNF := by
@@ -439,7 +439,7 @@ theorem sampleSatisfiableBNF_witness :
       simp only [sampleSatisfiableBNF, List.mem_cons, List.not_mem_nil, or_false] at hmem
       rcases hmem with h | h | h | h | h <;> cases h
       rw [M.sat_disjLiterals_iff]
-      exact ⟨.pos false, by simp, rfl⟩
+      exact ⟨.pos false, by simp, by rfl⟩
     · intro (n : ℕ) _ c hc hne
       simp only [sampleSatisfiableBNF, List.mem_cons, List.not_mem_nil, or_false] at hc
       rcases hc with rfl | rfl | rfl | rfl | rfl
@@ -449,13 +449,13 @@ theorem sampleSatisfiableBNF_witness :
         have h0 : n % 2 = 0 := by
           have := hlhs (.pos false) (by simp)
           simpa [M] using this
-        exact ⟨.pos true, by simp, by change (n + 1) % 2 = 1; omega⟩
+        exact ⟨.pos true, by simp, by simp [M]; omega⟩
       · rw [M.sat_eStep_iff]
         intro hlhs
         have h1 : n % 2 = 1 := by
           have := hlhs (.pos true) (by simp)
           simpa [M] using this
-        exact ⟨.pos false, by simp, by change (n + 1) % 2 = 0; omega⟩
+        exact ⟨.pos false, by simp, by simp [M]; omega⟩
       · rw [M.sat_aSometime_iff]
         intro hlhs π hπ
         have h0 : n % 2 = 0 := by
@@ -464,7 +464,7 @@ theorem sampleSatisfiableBNF_witness :
         rcases (M.isPathFrom_iff n π).1 hπ with ⟨hπ0, hπst⟩
         rcases (M.step_iff (π 0) (π 1)).1 (hπst 0) with ⟨_, h1⟩
         refine ⟨1, ?_⟩
-        change (π 1) % 2 = 1
+        simp only [Literal.eval_pos, M, Set.mem_ofPred_eq, ↓reduceIte]
         rw [← h1, hπ0]
         change (n + 1) % 2 = 1
         omega
@@ -475,6 +475,7 @@ theorem sampleSatisfiableBNF_witness :
           simpa [M] using this
         refine ⟨1, ?_⟩
         rw [M.indPath_apply]
+        simp only [Literal.eval_pos, M, Set.mem_ofPred_eq, Bool.false_eq_true, ↓reduceIte]
         change (n + 1) % 2 = 0
         omega
   have hne : (bnfReducedTableau sampleSatisfiableBNF).Nonempty :=
@@ -499,11 +500,11 @@ theorem sampleUnsatisfiableBNF_witness :
     intro hsat
     rcases (satisfiable_iff sampleUnsatisfiableBNF).1 hsat with ⟨M, hM⟩
     rw [M.satisfiesBNF_iff_clauses] at hM
-    have hp0 : M.val M.root false := by
+    have hp0 : false ∈ M.val M.root := by
       rcases (M.sat_disjLiterals_iff _ _).1 (hM.1 [.pos false] (by simp [sampleUnsatisfiableBNF]))
         with ⟨l, hl, hv⟩
       simp only [List.mem_singleton] at hl; subst hl; exact hv
-    have hnt0 : ¬ M.val M.root true := by
+    have hnt0 : true ∉ M.val M.root := by
       rcases (M.sat_disjLiterals_iff _ _).1 (hM.1 [.neg true] (by simp [sampleUnsatisfiableBNF]))
         with ⟨l, hl, hv⟩
       simp only [List.mem_singleton] at hl; subst hl; exact hv
@@ -528,5 +529,10 @@ theorem sampleUnsatisfiableBNF_witness :
       exact hv hn
   exact ⟨hunsat, (emerson_tableau_decidability sampleUnsatisfiableBNF).2 hunsat,
     fun hacc ↦ hunsat ((bnf_satisfiable_iff_tableauBuchi_hasAcceptingRun _).2 hacc)⟩
+
+attribute [nolint defsWithUnderscore]
+  tableauAtoms TableauAlphabet TableauState tableauBranchingDeg activeIdxEquiv
+  tableauStateLabel tableauBuchiAutomaton section7Automaton multiArityAutomaton
+  sampleSatisfiableBNF sampleUnsatisfiableBNF
 
 end Papers.arxiv_2204_06736

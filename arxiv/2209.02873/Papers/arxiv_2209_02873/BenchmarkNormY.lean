@@ -62,8 +62,9 @@ open scoped BigOperators Matrix Matrix.Norms.L2Operator
 
 section BenchmarkClosedForms
 
-private lemma paperBenchmarkPDE_a_eq : paperBenchmarkPDE.a = fun z ↦ z + 1 := by rfl
-private lemma paperBenchmarkPDE_b_eq : paperBenchmarkPDE.b = fun z ↦ (z + 1) ^ 2 := by rfl
+private lemma paperBenchmarkPDE_a_eq : paperBenchmarkPDE.a = fun z ↦ z + 1 := paperBenchmarkPDE_a
+private lemma paperBenchmarkPDE_b_eq :
+    paperBenchmarkPDE.b = fun z ↦ (z + 1) ^ 2 := paperBenchmarkPDE_b
 
 /-- Exact `dz * γ_i = 5 / (i + N)` for `paperBenchmarkPDE` (`0 < N`, `1 ≤ i`). -/
 theorem paperBenchmarkPDE_dz_mul_gammaCoeff {N i : ℕ} (hN : 0 < N) (hi : 1 ≤ i) :
@@ -146,7 +147,7 @@ theorem paperBenchmarkPDE_pCoeff {N i : ℕ} (hN : 0 < N) (hi : 1 ≤ i) (dv : �
 /-- Exact `q_i = 5 / (6 * dv)` for `paperBenchmarkPDE`. -/
 theorem paperBenchmarkPDE_qCoeff (N i : ℕ) (dv : ℝ) :
     paperBenchmarkPDE.qCoeff N dv i = 5 / (6 * dv) :=
-  rfl
+  CompactConvDiffPDE.qCoeff_def paperBenchmarkPDE N dv i
 
 /-- Exact `r_i = (2 (i + N) - 5) / (24 * dv * (i + N))` for `paperBenchmarkPDE`. -/
 theorem paperBenchmarkPDE_rCoeff {N i : ℕ} (hN : 0 < N) (hi : 1 ≤ i) (dv : ℝ) :

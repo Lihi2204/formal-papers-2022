@@ -66,13 +66,13 @@ Hyungkee Yoo, *On the Laplacian spectrum of $k$-symmetric graphs* (`arXiv:2211.1
 
 ## Source correspondence
 
-- Theorem 1.2 (`\label{thm:main2}`, `main_arxiv.tex` lines 132–142):
+- Theorem 1.2 (`main_arxiv.tex` lines 132–142):
   `infinite_laplacianIntegral_cGraph_pairs`,
   `infinite_nonCograph_laplacianIntegral_cGraph_pairs`, `not_isCograph_cGraph`.
-- Section 5 (`\label{sec:laplacian}`, `main_arxiv.tex` lines 623–831):
+- Section 5 (`main_arxiv.tex` lines 623–831):
   - Construction of $\mathcal{C}(n, m)$ and induced $P_4$ (`main_arxiv.tex` lines 626–634):
     `cGraph`, `pathFourEmbeddingCGraph`, `not_isCograph_cGraph`, `isCograph_cGraph_one`.
-  - Theorem 5.1 (`\label{thm:char}`, `main_arxiv.tex` lines 636–695):
+  - Theorem 5.1 (`main_arxiv.tex` lines 636–695):
     `charpoly_lapMatrix_cGraph`.
   - Corollary 5.2 (`main_arxiv.tex` lines 698–725):
     `isLaplacianIntegral_cGraph_swap`, `coro_5_2_a_counterexample`, `vieta_rskl_eq`,
@@ -80,11 +80,11 @@ Hyungkee Yoo, *On the Laplacian spectrum of $k$-symmetric graphs* (`arXiv:2211.1
     `isRegular_and_laplacianIntegral_cGraph_sq_add`.
   - Construction and uniqueness up to isomorphism of $\mathcal{C}(n, k, m)$
     (`main_arxiv.tex` lines 727–730): `cGenGraph`, `kSymmJoinCompleteIsoCGenGraph`.
-  - Theorem 5.3 (`\label{thm:char-k}`, `main_arxiv.tex` lines 733–801):
+  - Theorem 5.3 (`main_arxiv.tex` lines 733–801):
     `charpoly_lapMatrix_cGenGraph`, `charpoly_lapMatrix_kSymmJoinComplete`.
-  - Corollary 5.4 (`\label{coro:n-k}`, `main_arxiv.tex` lines 805–820):
+  - Corollary 5.4 (`main_arxiv.tex` lines 805–820):
     `isLaplacianIntegral_cGenGraph_div`.
-  - Corollary 5.5 (`\label{coro:k-n}`, `main_arxiv.tex` lines 822–831):
+  - Corollary 5.5 (`main_arxiv.tex` lines 822–831):
     `isLaplacianIntegral_cGenGraph_mul_div`, `coro_5_5_counterexample`.
 
 ## Formalization Notes
@@ -94,7 +94,7 @@ Hyungkee Yoo, *On the Laplacian spectrum of $k$-symmetric graphs* (`arXiv:2211.1
   eliminates the quadratic factor, whereas $\mathcal{C}(2, 1) \cong P_4$ has non-integer
   eigenvalues $2 \pm \sqrt{2}$ (`coro_5_2_a_counterexample`). The implication holds whenever
   $n \ge 2$ or $m = 1$ (`isLaplacianIntegral_cGraph_swap`).
-- Corollary 5.5 (`\label{coro:k-n}`, `main_arxiv.tex` lines 822–824) omits the boundary guard
+- Corollary 5.5 (`main_arxiv.tex` lines 822–824) omits the boundary guard
   $k \ge 2$ (or $n = 1$): at $n = 2, k = 1, m = 2$ ($d = 2$), $\mathcal{C}(2, 1, 2)$ is Laplacian
   integral because $(k - 1) = 0$ eliminates the quadratic factor, whereas $\mathcal{C}(2, 2, 4)$
   carries $x^2 - 7 x + 8$ with non-integer roots $(7 \pm \sqrt{17}) / 2$

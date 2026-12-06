@@ -183,16 +183,16 @@ theorem valLe_antisymm_of_same_domain {Id : Type u} {Val : Type v} {V : Finset I
       have hsome : (s' x).isSome := (hs x).mpr hmem
       simp [hx] at hsome
 
-/-- A state predicate depends only on variables in `V` if its truth value is preserved by
+/-- A state set/predicate depends only on variables in `V` if membership is preserved by
 `restrict V`. -/
 def DependsOnlyOn {Id : Type u} {Val : Type v} [DecidableEq Id] (V : Finset Id)
-    (P : Valuation Id Val → Prop) : Prop :=
-  ∀ s, P s ↔ P (restrict V s)
+    (P : Set (Valuation Id Val)) : Prop :=
+  ∀ s, s ∈ P ↔ restrict V s ∈ P
 
 /-- Characterization of `DependsOnlyOn`. -/
 theorem dependsOnlyOn_iff {Id : Type u} {Val : Type v} [DecidableEq Id] {V : Finset Id}
-    {P : Valuation Id Val → Prop} :
-    DependsOnlyOn V P ↔ ∀ s, P s ↔ P (restrict V s) :=
+    {P : Set (Valuation Id Val)} :
+    DependsOnlyOn V P ↔ ∀ s, s ∈ P ↔ restrict V s ∈ P :=
   Iff.rfl
 
 /-- Abstract-state equivalence of two concrete valuations relative to abstract variables `V_A`:
@@ -200,6 +200,12 @@ both valuations agree on every abstract variable. -/
 def SameAbstract {Id : Type u} {Val : Type v} [DecidableEq Id] (V_A : Finset Id)
     (c₁ c₂ : Valuation Id Val) : Prop :=
   restrict V_A c₁ = restrict V_A c₂
+
+/-- Characterization of `SameAbstract`. -/
+theorem sameAbstract_iff {Id : Type u} {Val : Type v} [DecidableEq Id] {V_A : Finset Id}
+    {c₁ c₂ : Valuation Id Val} :
+    SameAbstract V_A c₁ c₂ ↔ restrict V_A c₁ = restrict V_A c₂ :=
+  Iff.rfl
 
 /-! ### Simplified B Machines and Interleaved Composition (`main.tex:188–203`) -/
 
@@ -215,7 +221,8 @@ structure OpCall (OpName : Type u) (Id : Type v) (Val : Type w) where
   outputs : Valuation Id Val
 
 /-- A B machine operation `op(N, In, Ou, B)` (`subsec:classicalB`, `main.tex:193–199`), where the
-body `body` is given directly by its before-after relation on valuations and parameter values. -/
+body `body` is given directly by its before-after relation `(inV, pre, outV, post)` on valuations
+and parameter values. -/
 @[ext]
 structure Operation (OpName : Type u) (Id : Type v) (Val : Type w) where
   /-- Name `N` of the operation. -/
@@ -224,8 +231,8 @@ structure Operation (OpName : Type u) (Id : Type v) (Val : Type w) where
   inputs : Finset Id
   /-- Output parameter identifiers `Ou`. -/
   outputs : Finset Id
-  /-- Before-after relational semantics of the substitution body `B`. -/
-  body : Valuation Id Val → Valuation Id Val → Valuation Id Val → Valuation Id Val → Prop
+  /-- Before-after relational semantics `(inV, pre, outV, post)` of the substitution body `B`. -/
+  body : Set (Valuation Id Val × Valuation Id Val × Valuation Id Val × Valuation Id Val)
 
 /-- Parallel substitution `B₁ ∥ B₂` (`subsec:classicalB`, `main.tex:201`) over abstract variable
 set `V_A` and concrete variable set `V_C`: a combined pre/post-state transition satisfies
@@ -233,19 +240,18 @@ set `V_A` and concrete variable set `V_C`: a combined pre/post-state transition 
 satisfies `B₂`. -/
 def parBody {Id : Type u} {Val : Type v} [DecidableEq Id]
     (V_A V_C : Finset Id)
-    (B₁ B₂ : Valuation Id Val → Valuation Id Val → Valuation Id Val → Valuation Id Val → Prop) :
-    Valuation Id Val → Valuation Id Val → Valuation Id Val → Valuation Id Val → Prop :=
-  fun inV pre outV post ↦
-    B₁ inV (restrict V_A pre) outV (restrict V_A post) ∧
-      B₂ inV (restrict V_C pre) outV (restrict V_C post)
+    (B₁ B₂ : Set (Valuation Id Val × Valuation Id Val × Valuation Id Val × Valuation Id Val)) :
+    Set (Valuation Id Val × Valuation Id Val × Valuation Id Val × Valuation Id Val) :=
+  { t | (t.1, restrict V_A t.2.1, t.2.2.1, restrict V_A t.2.2.2) ∈ B₁ ∧
+        (t.1, restrict V_C t.2.1, t.2.2.1, restrict V_C t.2.2.2) ∈ B₂ }
 
 /-- Characterization of parallel substitution `parBody`. -/
 theorem parBody_iff {Id : Type u} {Val : Type v} [DecidableEq Id] {V_A V_C : Finset Id}
-    {B₁ B₂ : Valuation Id Val → Valuation Id Val → Valuation Id Val → Valuation Id Val → Prop}
+    {B₁ B₂ : Set (Valuation Id Val × Valuation Id Val × Valuation Id Val × Valuation Id Val)}
     {inV pre outV post : Valuation Id Val} :
-    parBody V_A V_C B₁ B₂ inV pre outV post ↔
-      B₁ inV (restrict V_A pre) outV (restrict V_A post) ∧
-        B₂ inV (restrict V_C pre) outV (restrict V_C post) :=
+    (inV, pre, outV, post) ∈ parBody V_A V_C B₁ B₂ ↔
+      (inV, restrict V_A pre, outV, restrict V_A post) ∈ B₁ ∧
+        (inV, restrict V_C pre, outV, restrict V_C post) ∈ B₂ :=
   Iff.rfl
 
 /-- A simplified B machine `M(R, V, I, Op)` (`subsec:classicalB`, `main.tex:188–200`). -/
@@ -255,8 +261,8 @@ structure Machine (RefId : Type z) (OpName : Type u) (Id : Type v) (Val : Type w
   refs : Finset RefId
   /-- Declared state variables `V`. -/
   vars : Finset Id
-  /-- Machine invariant `I` (conjunction of state predicates). -/
-  inv : Valuation Id Val → Prop
+  /-- Set of states satisfying machine invariant `I`. -/
+  inv : Set (Valuation Id Val)
   /-- Set of operations `Op`. -/
   ops : Set (Operation OpName Id Val)
 
@@ -267,23 +273,23 @@ structure Machine (RefId : Type z) (OpName : Type u) (Id : Type v) (Val : Type w
 def Machine.toLTS {RefId : Type z} {OpName : Type u} {Id : Type v} {Val : Type w}
     (M : Machine RefId OpName Id Val) : LTS (Valuation Id Val) (OpCall OpName Id Val) where
   Tr s call s' :=
-    HasDomain M.vars s ∧ HasDomain M.vars s' ∧ M.inv s ∧ M.inv s' ∧
+    HasDomain M.vars s ∧ HasDomain M.vars s' ∧ s ∈ M.inv ∧ s' ∈ M.inv ∧
       ∃ op ∈ M.ops,
         op.name = call.name ∧
         HasDomain op.inputs call.inputs ∧
         HasDomain op.outputs call.outputs ∧
-        op.body call.inputs s call.outputs s'
+        (call.inputs, s, call.outputs, s') ∈ op.body
 
 /-- Characterization of transitions in `M.toLTS`. -/
 theorem Machine.toLTS_tr_iff {RefId : Type z} {OpName : Type u} {Id : Type v} {Val : Type w}
     {M : Machine RefId OpName Id Val} {s s' : Valuation Id Val} {call : OpCall OpName Id Val} :
     M.toLTS.Tr s call s' ↔
-      HasDomain M.vars s ∧ HasDomain M.vars s' ∧ M.inv s ∧ M.inv s' ∧
+      HasDomain M.vars s ∧ HasDomain M.vars s' ∧ s ∈ M.inv ∧ s' ∈ M.inv ∧
         ∃ op ∈ M.ops,
           op.name = call.name ∧
           HasDomain op.inputs call.inputs ∧
           HasDomain op.outputs call.outputs ∧
-          op.body call.inputs s call.outputs s' :=
+          (call.inputs, s, call.outputs, s') ∈ op.body :=
   Iff.rfl
 
 /-- The interleaved machine `M_I = M_A ∥ M_C` (`subsec:classicalB`, `main.tex:201`), coupling
@@ -294,7 +300,7 @@ def Machine.interleave {RefId : Type z} {OpName : Type u} {Id : Type v} {Val : T
     (M_A M_C : Machine RefId OpName Id Val) : Machine RefId OpName Id Val where
   refs := M_A.refs ∪ M_C.refs
   vars := M_A.vars ∪ M_C.vars
-  inv := fun s ↦ M_A.inv s ∧ M_C.inv s
+  inv := M_A.inv ∩ M_C.inv
   ops := { op |
     ∃ opA ∈ M_A.ops, ∃ opC ∈ M_C.ops,
       opA.name = opC.name ∧
@@ -311,7 +317,7 @@ theorem Machine.interleave_vars {RefId : Type z} {OpName : Type u} {Id : Type v}
 theorem Machine.interleave_inv_iff {RefId : Type z} {OpName : Type u} {Id : Type v} {Val : Type w}
     [DecidableEq RefId] [DecidableEq Id] {M_A M_C : Machine RefId OpName Id Val}
     {s : Valuation Id Val} :
-    (M_A.interleave M_C).inv s ↔ M_A.inv s ∧ M_C.inv s := by exact Iff.rfl
+    s ∈ (M_A.interleave M_C).inv ↔ s ∈ M_A.inv ∧ s ∈ M_C.inv := by exact Iff.rfl
 
 /-- Characterization of membership in `(M_A ∥ M_C).ops`. -/
 theorem Machine.mem_interleave_ops_iff {RefId : Type z} {OpName : Type u} {Id : Type v}
@@ -371,7 +377,7 @@ executions (`Cslib.LTS.MTrInv`). -/
 theorem Machine.interleave_preserves_invariants {RefId : Type z} {OpName : Type u} {Id : Type v}
     {Val : Type w} [DecidableEq RefId] [DecidableEq Id]
     (M_A M_C : Machine RefId OpName Id Val) :
-    (M_A.interleave M_C).toLTS.MTrInv (fun s ↦ M_A.inv s ∧ M_C.inv s) := by
+    (M_A.interleave M_C).toLTS.MTrInv (fun s ↦ s ∈ M_A.inv ∧ s ∈ M_C.inv) := by
   apply LTS.mtrInv_of_trInv
   intro _ _ _ htr _
   exact htr.2.2.2.1

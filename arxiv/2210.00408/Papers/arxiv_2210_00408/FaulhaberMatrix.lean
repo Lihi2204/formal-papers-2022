@@ -59,7 +59,7 @@ following Sections 4 and 5 of Shi, McCance, and Zeng.
   $c(d, d-3) = 2^{d-3} d / (3 (d - 3)!)$ for all $d \ge 3$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_00408
 
@@ -75,13 +75,13 @@ def powerVec (d n : ℕ) (r : Fin (d + 1)) : ℚ :=
 /-- Definitional unfolding of `powerVec`. -/
 theorem powerVec_def (d n : ℕ) (r : Fin (d + 1)) :
     powerVec d n r = (n : ℚ) ^ (d - r.val) :=
-  rfl
+  (rfl)
 
 /-- Entry formula for `powerVec`. -/
 @[simp, grind =]
 theorem powerVec_apply (d n : ℕ) (r : Fin (d + 1)) :
     powerVec d n r = (n : ℚ) ^ (d - r.val) :=
-  rfl
+  (rfl)
 
 /-- The $(d+2) \times (d+1)$ Faulhaber transition matrix $M_d^{d+1}$ mapping the degree-$d$
 coefficient vector $\mathbf{c}_d$ to $\mathbf{c}_{d+1}$ for $d \ge 1$. -/
@@ -111,7 +111,7 @@ theorem faulhaberStepMatrix_def (d : ℕ) (r : Fin (d + 2)) (s : Fin (d + 1)) :
           ((q + 1).choose (r.val - s.val) : ℚ)
       else
         0 :=
-  rfl
+  (rfl)
 
 /-- Entry formula for `faulhaberStepMatrix`. -/
 @[simp, grind =]
@@ -127,7 +127,7 @@ theorem faulhaberStepMatrix_apply (d : ℕ) (r : Fin (d + 2)) (s : Fin (d + 1)) 
           ((q + 1).choose (r.val - s.val) : ℚ)
       else
         0 :=
-  rfl
+  (rfl)
 
 /-- The coefficient vector $\mathbf{c}_d = (c(d, d), c(d, d-1), \dots, c(d, 0))$ defined
 recursively via $\mathbf{c}_1 = (1, 1)$ and $\mathbf{c}_{d+1} = M_d^{d+1}\mathbf{c}_d$
@@ -140,17 +140,17 @@ def walkCoeffVec : (d : ℕ) → (Fin (d + 1) → ℚ)
 /-- Base value of `walkCoeffVec` at dimension `0`. -/
 @[simp]
 theorem walkCoeffVec_zero : walkCoeffVec 0 = ![1] :=
-  rfl
+  (rfl)
 
 /-- Base value of `walkCoeffVec` at dimension `1`. -/
 @[simp]
 theorem walkCoeffVec_one : walkCoeffVec 1 = ![1, 1] :=
-  rfl
+  (rfl)
 
 /-- Recursive step of `walkCoeffVec` at `d + 2`. -/
 theorem walkCoeffVec_succ_succ (d : ℕ) :
     walkCoeffVec (d + 2) = (faulhaberStepMatrix (d + 1)).mulVec (walkCoeffVec (d + 1)) :=
-  rfl
+  (rfl)
 
 /-- Recursive step of `walkCoeffVec` for all `d ≥ 1`. -/
 theorem walkCoeffVec_succ {d : ℕ} (hd : 1 ≤ d) :
@@ -167,7 +167,7 @@ noncomputable def walkMatrixPoly (d : ℕ) : Polynomial ℚ :=
 theorem walkMatrixPoly_def (d : ℕ) :
     walkMatrixPoly d =
       ∑ r : Fin (d + 1), Polynomial.C (walkCoeffVec d r) * Polynomial.X ^ (d - r.val) :=
-  rfl
+  (rfl)
 
 /-- Evaluating `walkMatrixPoly d` at `n : ℕ` yields the dot product
 `dotProduct (walkCoeffVec d) (powerVec d n)`. -/

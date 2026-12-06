@@ -79,6 +79,7 @@ variable {n : ℕ}
 
 /-- Coordinatewise box clamping $P_{[l, u]}(y)_i = \min\{\max\{y_i, l_i\}, u_i\}$ on
 `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 def boxClamp (l u : Fin n → ℝ) (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦ min (max (y i) (l i)) (u i)
 
@@ -131,6 +132,7 @@ variable {n : ℕ}
 
 /-- Water-filling projection onto a fixed active box-simplex face `S : Finset (Fin n)`, embedded
 into `EuclideanSpace ℝ (Fin n)` with `0` outside `S` via `BoxProjection.boxSimplexProj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def projOnFace (S : Finset (Fin n)) (l u : Fin n → ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   embedSubset S (BoxProjection.boxSimplexProj (fun i : S ↦ l i.1) (fun i : S ↦ u i.1) 1
@@ -337,6 +339,7 @@ theorem exists_nearest_cardBoxSimplexSet {K : Finset (Fin n)} {l u : Fin n → �
 
 /-- Nearest-point Euclidean projector onto `cardBoxSimplexSet K l u` (selecting a minimum-distance
 face projection when nonempty and `0` when empty). -/
+@[nolint defsWithUnderscore]
 noncomputable def projCardBoxSimplex (K : Finset (Fin n)) (l u : Fin n → ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) := by
   classical

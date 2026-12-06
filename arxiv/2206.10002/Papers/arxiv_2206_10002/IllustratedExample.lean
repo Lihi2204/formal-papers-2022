@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Mustafa Aydin and Nazim I. Mahmudov, "The $\mu$-neutral fractional multi-delayed
-   differential equations", arXiv:2206.10002 (2022-06-20), https://arxiv.org/abs/2206.10002.
+   differential equations", arXiv:2206.10002v1 (2022-06-20), https://arxiv.org/abs/2206.10002.
    Copyright (c) 2022 Mustafa Aydin and Nazim I. Mahmudov, licensed under Creative Commons
    Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/,
    legalcode: https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Section 3 Numerical Example: Noncommuting Matrices, Well-Posedness, and Stability
 
 Formalizes the $2 \times 2$ semilinear $\mu$-neutral fractional multi-delayed example from Section 3
-(`main.tex`, Eq. `(\ref{examplesorkok})`, lines 591–622): coefficient matrices $A_1, A_2, B, F_1$
+(`main.tex`, Eq. (15), lines 591–622): coefficient matrices $A_1, A_2, B, F_1$
 (both the literal matrix `exF₁` with entry `470` and the rescaled variant `exF₁Fixed` with entry
 `0.470`), delays $r_0 = 0.3, r_1 = 0.2$, initial history $\varphi(t) = (t^3, 2t + 1)^\top$, and
 nonlinearity $g(t, x)_i = \frac{e^t}{4(1 + e^t)} \sin(x_i)$.
@@ -55,8 +55,7 @@ nonlinearity $g(t, x)_i = \frac{e^t}{4(1 + e^t)} \sin(x_i)$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.10002v1`, Section 3, Eq.
-  `(\ref{examplesorkok})`, lines 591–622).
+* `main.tex` (`arXiv:2206.10002v1`, Section 3, Eq. (15), lines 591–622).
 
 ## Formalization notes
 
@@ -82,45 +81,85 @@ open scoped Topology
 
 /-! ### 1. Coefficient Matrices, Noncommutativity, and Operator Norms -/
 
-/-- First neutral matrix $A_1$ from `main.tex` line 614. -/
-noncomputable def exA₁ : Matrix (Fin 2) (Fin 2) ℝ :=
+/-- First neutral matrix $A_1$ from `main.tex` lines 605–608. -/
+@[expose] noncomputable def exA₁ : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 17 / 100
     | 0, 1 => 83 / 100
     | 1, 0 => 0
     | 1, 1 => 35 / 100
 
-/-- Second neutral matrix $A_2$ from `main.tex` line 615. -/
-noncomputable def exA₂ : Matrix (Fin 2) (Fin 2) ℝ :=
+/-- Definitional unfolding of `Papers.arxiv_2206_10002.exA₁`. -/
+lemma exA₁_def :
+    exA₁ = Matrix.of fun i j ↦ match i, j with
+      | 0, 0 => 17 / 100
+      | 0, 1 => 83 / 100
+      | 1, 0 => 0
+      | 1, 1 => 35 / 100 := rfl
+
+/-- Second neutral matrix $A_2$ from `main.tex` lines 609–612. -/
+@[expose] noncomputable def exA₂ : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 36 / 100
     | 0, 1 => 64 / 100
     | 1, 0 => 7 / 100
     | 1, 1 => 11 / 100
 
-/-- Linear non-delayed matrix $B$ from `main.tex` line 616. -/
-noncomputable def exB : Matrix (Fin 2) (Fin 2) ℝ :=
+/-- Definitional unfolding of `Papers.arxiv_2206_10002.exA₂`. -/
+lemma exA₂_def :
+    exA₂ = Matrix.of fun i j ↦ match i, j with
+      | 0, 0 => 36 / 100
+      | 0, 1 => 64 / 100
+      | 1, 0 => 7 / 100
+      | 1, 1 => 11 / 100 := rfl
+
+/-- Linear non-delayed matrix $B$ from `main.tex` lines 613–616. -/
+@[expose] noncomputable def exB : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 33 / 100
     | 0, 1 => 0
     | 1, 0 => 3 / 100
     | 1, 1 => 125 / 1000
 
+/-- Definitional unfolding of `Papers.arxiv_2206_10002.exB`. -/
+lemma exB_def :
+    exB = Matrix.of fun i j ↦ match i, j with
+      | 0, 0 => 33 / 100
+      | 0, 1 => 0
+      | 1, 0 => 3 / 100
+      | 1, 1 => 125 / 1000 := rfl
+
 /-- Literal delayed matrix $F_1$ from `main.tex` line 618 (with entry `470`). -/
-noncomputable def exF₁ : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def exF₁ : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 43 / 100
     | 0, 1 => 470
     | 1, 0 => 3 / 100
     | 1, 1 => 125 / 1000
 
+/-- Definitional unfolding of `Papers.arxiv_2206_10002.exF₁`. -/
+lemma exF₁_def :
+    exF₁ = Matrix.of fun i j ↦ match i, j with
+      | 0, 0 => 43 / 100
+      | 0, 1 => 470
+      | 1, 0 => 3 / 100
+      | 1, 1 => 125 / 1000 := rfl
+
 /-- Decimal-restored delayed matrix $F_1^{\mathrm{fixed}}$ with `(0, 1)` entry `0.470`. -/
-noncomputable def exF₁Fixed : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def exF₁Fixed : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 43 / 100
     | 0, 1 => 47 / 100
     | 1, 0 => 3 / 100
     | 1, 1 => 125 / 1000
+
+/-- Definitional unfolding of `Papers.arxiv_2206_10002.exF₁Fixed`. -/
+lemma exF₁Fixed_def :
+    exF₁Fixed = Matrix.of fun i j ↦ match i, j with
+      | 0, 0 => 43 / 100
+      | 0, 1 => 47 / 100
+      | 1, 0 => 3 / 100
+      | 1, 1 => 125 / 1000 := rfl
 
 private lemma ne_mul_comm_of_entry_ne (M N : Matrix (Fin 2) (Fin 2) ℝ) (i j : Fin 2)
     (h : (M * N) i j ≠ (N * M) i j) : M * N ≠ N * M := fun heq ↦
@@ -185,28 +224,46 @@ end MatrixNorms
 /-! ### 2. Delays, History, Nonlinearity, and Scale Admissibility -/
 
 /-- Neutral continuous linear operator family `(matrixOp exA₁, matrixOp exA₂)` on `Fin 2 → ℝ`. -/
-noncomputable def exA : Fin 2 → ((Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)) :=
+@[expose] noncomputable def exA : Fin 2 → ((Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)) :=
   fun m ↦ if m = 0 then matrixOp exA₁ else matrixOp exA₂
 
+/-- Definitional unfolding of `Papers.arxiv_2206_10002.exA`. -/
+lemma exA_def : exA = fun m ↦ if m = 0 then matrixOp exA₁ else matrixOp exA₂ := rfl
+
 /-- Literal delayed continuous linear operator family `(matrixOp exF₁, 0)` on `Fin 2 → ℝ`. -/
-noncomputable def exF : Fin 2 → ((Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)) :=
+@[expose] noncomputable def exF : Fin 2 → ((Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)) :=
   fun m ↦ if m = 0 then matrixOp exF₁ else 0
 
+/-- Definitional unfolding of `Papers.arxiv_2206_10002.exF`. -/
+lemma exF_def : exF = fun m ↦ if m = 0 then matrixOp exF₁ else 0 := rfl
+
 /-- Decimal-restored delayed operator family `(matrixOp exF₁Fixed, 0)` on `Fin 2 → ℝ`. -/
-noncomputable def exFFixed : Fin 2 → ((Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)) :=
+@[expose] noncomputable def exFFixed : Fin 2 → ((Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)) :=
   fun m ↦ if m = 0 then matrixOp exF₁Fixed else 0
 
-/-- Delay tuple `(0.3, 0.2)` from `main.tex` Eq. `(\ref{examplesorkok})`. -/
-noncomputable def exR : Fin 2 → ℝ :=
+/-- Definitional unfolding of `Papers.arxiv_2206_10002.exFFixed`. -/
+lemma exFFixed_def : exFFixed = fun m ↦ if m = 0 then matrixOp exF₁Fixed else 0 := rfl
+
+/-- Delay tuple `(0.3, 0.2)` from `main.tex` Eq. (15). -/
+@[expose] noncomputable def exR : Fin 2 → ℝ :=
   fun m ↦ if m = 0 then 3 / 10 else 1 / 5
 
-/-- Initial history $\varphi(t) = (t^3, 2t + 1)^\top$ from `main.tex` line 613. -/
-noncomputable def exPhi : ℝ → (Fin 2 → ℝ) :=
+/-- Definitional unfolding of `Papers.arxiv_2206_10002.exR`. -/
+lemma exR_def : exR = fun m ↦ if m = 0 then 3 / 10 else 1 / 5 := rfl
+
+/-- Initial history $\varphi(t) = (t^3, 2t + 1)^\top$ from `main.tex` line 600. -/
+@[expose] noncomputable def exPhi : ℝ → (Fin 2 → ℝ) :=
   fun t i ↦ if i = 0 then t ^ 3 else 2 * t + 1
 
-/-- Nonlinear forcing $g(t, x)_i = \frac{e^t}{4(1 + e^t)} \sin(x_i)$ from `main.tex` line 612. -/
-noncomputable def exG : ℝ → (Fin 2 → ℝ) → (Fin 2 → ℝ) :=
+/-- Definitional unfolding of `Papers.arxiv_2206_10002.exPhi`. -/
+lemma exPhi_def : exPhi = fun t i ↦ if i = 0 then t ^ 3 else 2 * t + 1 := rfl
+
+/-- Nonlinear forcing $g(t, x)_i = \frac{e^t}{4(1 + e^t)} \sin(x_i)$ from `main.tex` line 597. -/
+@[expose] noncomputable def exG : ℝ → (Fin 2 → ℝ) → (Fin 2 → ℝ) :=
   fun t x i ↦ Real.exp t / (4 * (1 + Real.exp t)) * Real.sin (x i)
+
+/-- Definitional unfolding of `Papers.arxiv_2206_10002.exG`. -/
+lemma exG_def : exG = fun t x i ↦ Real.exp t / (4 * (1 + Real.exp t)) * Real.sin (x i) := rfl
 
 private lemma exR_pos : ∀ m : Fin 2, 0 < exR m := fun m ↦ by
   fin_cases m <;> norm_num [exR]
@@ -285,7 +342,7 @@ theorem not_isFractionalScale_sqrt : ¬ IsFractionalScale Real.sqrt 0 (3 / 5) :=
 
 /-! ### 3. Existence, Uniqueness, and Ulam–Hyers Stability for Admissible Scales -/
 
-/-- Existence and uniqueness on $[-0.3, 0.6]$ for Eq. `(\ref{examplesorkok})` with shifted scale
+/-- Existence and uniqueness on $[-0.3, 0.6]$ for Eq. (15) with shifted scale
 $\mu(t) = \sqrt{t + 1}$ and literal `exF`. -/
 theorem exists_unique_ex_sqrt_shift :
     ∃ w : ℝ → (Fin 2 → ℝ),
@@ -298,7 +355,7 @@ theorem exists_unique_ex_sqrt_shift :
   exists_unique_semilinearNeutralSol (by norm_num) (by norm_num) (by norm_num)
     (isFractionalScale_sqrt_shift (3 / 5)) exR_pos continuousOn_exPhi continuousOn_exG exG_lipschitz
 
-/-- Uniform Ulam–Hyers stability on $[0, 0.6]$ for Eq. `(\ref{examplesorkok})` with shifted scale
+/-- Uniform Ulam–Hyers stability on $[0, 0.6]$ for Eq. (15) with shifted scale
 $\mu(t) = \sqrt{t + 1}$ and literal `exF`. -/
 theorem isUlamHyersStable_ex_sqrt_shift :
     IsUlamHyersStable (4 / 5) (3 / 5) (fun t ↦ Real.sqrt (t + 1))
@@ -306,7 +363,7 @@ theorem isUlamHyersStable_ex_sqrt_shift :
   isUlamHyersStable_semilinear (by norm_num) (by norm_num) (by norm_num)
     (isFractionalScale_sqrt_shift (3 / 5)) exR_pos continuousOn_exG exG_lipschitz
 
-/-- Existence and uniqueness on $[-0.3, 0.6]$ for Eq. `(\ref{examplesorkok})` with shifted scale
+/-- Existence and uniqueness on $[-0.3, 0.6]$ for Eq. (15) with shifted scale
 $\mu(t) = \sqrt{t + 1}$ and decimal-restored `exFFixed`. -/
 theorem exists_unique_exFixed_sqrt_shift :
     ∃ w : ℝ → (Fin 2 → ℝ),
@@ -319,7 +376,7 @@ theorem exists_unique_exFixed_sqrt_shift :
   exists_unique_semilinearNeutralSol (by norm_num) (by norm_num) (by norm_num)
     (isFractionalScale_sqrt_shift (3 / 5)) exR_pos continuousOn_exPhi continuousOn_exG exG_lipschitz
 
-/-- Uniform Ulam–Hyers stability on $[0, 0.6]$ for Eq. `(\ref{examplesorkok})` with shifted scale
+/-- Uniform Ulam–Hyers stability on $[0, 0.6]$ for Eq. (15) with shifted scale
 $\mu(t) = \sqrt{t + 1}$ and decimal-restored `exFFixed`. -/
 theorem isUlamHyersStable_exFixed_sqrt_shift :
     IsUlamHyersStable (4 / 5) (3 / 5) (fun t ↦ Real.sqrt (t + 1))
@@ -327,7 +384,7 @@ theorem isUlamHyersStable_exFixed_sqrt_shift :
   isUlamHyersStable_semilinear (by norm_num) (by norm_num) (by norm_num)
     (isFractionalScale_sqrt_shift (3 / 5)) exR_pos continuousOn_exG exG_lipschitz
 
-/-- Existence and uniqueness on $[-0.3, 0.6]$ for Eq. `(\ref{examplesorkok})` with classical scale
+/-- Existence and uniqueness on $[-0.3, 0.6]$ for Eq. (15) with classical scale
 $\mu = \mathrm{id}$. -/
 theorem exists_unique_ex_id :
     ∃ w : ℝ → (Fin 2 → ℝ),
@@ -340,7 +397,7 @@ theorem exists_unique_ex_id :
   exists_unique_semilinearNeutralSol (by norm_num) (by norm_num) (by norm_num)
     (isFractionalScale_id 0 (3 / 5)) exR_pos continuousOn_exPhi continuousOn_exG exG_lipschitz
 
-/-- Uniform Ulam–Hyers stability on $[0, 0.6]$ for Eq. `(\ref{examplesorkok})` with classical scale
+/-- Uniform Ulam–Hyers stability on $[0, 0.6]$ for Eq. (15) with classical scale
 $\mu = \mathrm{id}$. -/
 theorem isUlamHyersStable_ex_id :
     IsUlamHyersStable (4 / 5) (3 / 5) id exR exA (matrixOp exB) exF exPhi exG :=

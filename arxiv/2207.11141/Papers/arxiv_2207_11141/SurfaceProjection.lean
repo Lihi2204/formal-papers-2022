@@ -67,8 +67,7 @@ printed Frobenius bound $\sqrt{k^2 + 2 l^2} / (k l)$. Proved under standard Lean
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.11141v2`,
-  , lines 1043–1058; eqs. (5.9)–(5.10)).
+* `main.tex` (`arXiv:2207.11141v2`, Section 5.2, lines 1043–1058, eqs. (5.9)–(5.10)).
 
 ## Formalization notes
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bakir Farhi, "On a curious integer
-   sequence", arXiv:2204.10136, https://arxiv.org/abs/2204.10136. Original paper copyright (c)
+   sequence", arXiv:2204.10136v1, https://arxiv.org/abs/2204.10136. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.NumberTheory.ZetaValues
 # Remarks, Asymptotic Behavior, and Open-Problem Counterexamples
 
 This module formalizes Section 3 (Remarks and open problems) of Bakir Farhi's paper *On a
-curious integer sequence* (`arXiv:2204.10136`):
+curious integer sequence* (`arXiv:2204.10136v1`):
 
 1. **Section 3.1, Remark 1**: sign identities $s(n, 1) = (-1)^{n-1}(n-1)!$ ($n \ge 1$),
    $\mathrm{sgn}(G_{2\ell}) = (-1)^\ell$ ($\ell \ge 1$), and
@@ -43,8 +43,9 @@ curious integer sequence* (`arXiv:2204.10136`):
 - `Papers.arxiv_2204_10136.aSeq_eq_factorial_add_sum_abs_of_pos`,
   `Papers.arxiv_2204_10136.aInt_eq_factorial_add_sum_abs_of_pos`: repaired Remark 1 expansion
   for all $n \ge 1$
-- `Papers.arxiv_2204_10136.remark_one_formula_false_at_zero`: counterexample showing Remark 1's
-  displayed formula fails at $n = 0$
+- `Papers.arxiv_2204_10136.remark_one_formula_false_at_zero`,
+  `Papers.arxiv_2204_10136.not_forall_aSeq_eq_factorial_add_sum_abs`: counterexample showing
+  Remark 1's displayed formula fails at $n = 0$
 - `Papers.arxiv_2204_10136.tendsto_aSeq_div_two_mul_factorial_sub_one`,
   `Papers.arxiv_2204_10136.isEquivalent_aSeq_two_mul_factorial_sub_one`,
   `Papers.arxiv_2204_10136.isEquivalent_sum_two_pow_div_two_pow_succ_div`: Remark 2 asymptotic
@@ -56,20 +57,21 @@ curious integer sequence* (`arXiv:2204.10136`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2204.10136`):
-  - Section 3.1, Remark 1 (`\eqref{eq9}`): `signedStirlingFirst_one_right_of_pos`,
-    `neg_one_pow_mul_genocchiNumber_two_mul_pos`, `sign_genocchiInt_two_mul`,
-    `neg_one_pow_mul_signedStirlingFirst_pos`, `sign_signedStirlingFirst_of_pos`,
-    `aSeq_eq_factorial_add_sum_abs_of_pos`, `aInt_eq_factorial_add_sum_abs_of_pos`,
-    `remark_one_formula_false_at_zero`
-  - Section 3.1, Remark 2 (`\eqref{eq11}`): `tendsto_aSeq_div_two_mul_factorial_sub_one`,
-    `isEquivalent_aSeq_two_mul_factorial_sub_one`,
+- `main.tex` (`arXiv:2204.10136v1`):
+  - Section 3.1, Remark 1, Eq. (3.1) (`main.tex:290-293`):
+    `signedStirlingFirst_one_right_of_pos`, `neg_one_pow_mul_genocchiNumber_two_mul_pos`,
+    `sign_genocchiInt_two_mul`, `neg_one_pow_mul_signedStirlingFirst_pos`,
+    `sign_signedStirlingFirst_of_pos`, `aSeq_eq_factorial_add_sum_abs_of_pos`,
+    `aInt_eq_factorial_add_sum_abs_of_pos`, `remark_one_formula_false_at_zero`,
+    `not_forall_aSeq_eq_factorial_add_sum_abs`
+  - Section 3.1, Remark 2, Eq. (3.2) (`main.tex:294-297`):
+    `tendsto_aSeq_div_two_mul_factorial_sub_one`, `isEquivalent_aSeq_two_mul_factorial_sub_one`,
     `isEquivalent_sum_two_pow_div_two_pow_succ_div`
-  - Section 3.2, Open Problem 2: `not_padicValRat_ge_digit_sum_of_odd_prime`,
-    `not_forall_padicValRat_ge_digit_sum_of_odd_prime`
+  - Section 3.2, Open Problem 2 (`main.tex:305-309`):
+    `not_padicValRat_ge_digit_sum_of_odd_prime`, `not_forall_padicValRat_ge_digit_sum_of_odd_prime`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10136
 
@@ -279,7 +281,7 @@ theorem aInt_eq_factorial_add_sum_abs_of_pos {n : ℕ} (hn : 1 ≤ n) :
   exact_mod_cast hq
 
 /-- Counterexample documenting the missing $n \ge 1$ condition in Section 3.1, Remark 1
-(`\eqref{eq9}`): at $n = 0$, $a_0 = 0$ whereas the right-hand side evaluates to
+(Eq. (3.1), `main.tex:291-293`): at $n = 0$, $a_0 = 0$ whereas the right-hand side evaluates to
 $(0 - 1)! + 0 = 1$. -/
 theorem remark_one_formula_false_at_zero :
     aSeq 0 ≠
@@ -288,6 +290,17 @@ theorem remark_one_formula_false_at_zero :
           (-1 : ℚ) ^ (l - 1) *
             |genocchiNumber (2 * l) * (Nat.signedStirlingFirst 0 (2 * l) : ℚ)|) := by
   simp
+
+/-- Refutation of the universal $\forall n \in \mathbb{N}$ form of Section 3.1, Remark 1
+(Eq. (3.1), `main.tex:291-293`), witnessed at $n = 0$. -/
+theorem not_forall_aSeq_eq_factorial_add_sum_abs :
+    ¬ ∀ n : ℕ,
+      aSeq n =
+        ((n - 1).factorial : ℚ) +
+          ∑ l ∈ Finset.Icc 1 (n / 2),
+            (-1 : ℚ) ^ (l - 1) *
+              |genocchiNumber (2 * l) * (Nat.signedStirlingFirst n (2 * l) : ℚ)| :=
+  fun h ↦ remark_one_formula_false_at_zero (h 0)
 
 end RemarkOne
 
@@ -411,7 +424,8 @@ theorem tendsto_aSeq_div_two_mul_factorial_sub_one :
     rwa [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at h
   linarith [h_iter (M + m)]
 
-/-- **Section 3.1, Remark 2 (`\eqref{eq11}`)**: $a_n \sim_{+\infty} 2 \cdot (n - 1)!$. -/
+/-- **Section 3.1, Remark 2** (Eq. (3.2), `main.tex:295-297`):
+$a_n \sim_{+\infty} 2 \cdot (n - 1)!$. -/
 theorem isEquivalent_aSeq_two_mul_factorial_sub_one :
     Asymptotics.IsEquivalent atTop
       (fun n : ℕ ↦ (aSeq n : ℝ))

@@ -18,17 +18,17 @@ public import Papers.arxiv_2212_07336.Defs
 # Discrete Fourier Convolution as a Special Case of Linear BelNet
 
 Formalization under standard Lean axioms of Section 3.1 (`Connection to FNO`,
-, lines 316–343) of Zecheng Zhang, Wing Tat Leung, and Hayden Schaeffer,
+lines 316–343) of Zecheng Zhang, Wing Tat Leung, and Hayden Schaeffer,
 *BelNet: Basis enhanced learning, a mesh-free neural operator* (`arXiv:2212.07336v1`; *Proceedings
 of the Royal Society A* **479**, 20230043, 2023, DOI `10.1098/rspa.2023.0043`).
 
 ## Main declarations and source correspondence
 
-* **Normalized DFT and inverse (`main.tex` lines 319–324 , line 333)**: `dftBasis`,
+* **Normalized DFT and inverse (`main.tex` lines 319–324, 333, Eq. (6))**: `dftBasis`,
   `idftBasis`, `dftBasis_eq_exp`, `idftBasis_eq_inv_mul_exp`, `sum_dftBasis_mul_idftBasis`,
   `sum_idftBasis_mul_dftBasis`, `dft`, `idft`, `dft_eq_zmodDft`, `idft_eq_zmodInvDFT`,
   `dft_eq_addChar_dft`, `idft_dft`, `dft_idft`, `dftLinearEquiv`.
-* **Cyclic convolution and convolution theorem (`main.tex` lines 325–328 )**:
+* **Cyclic convolution and convolution theorem (`main.tex` lines 325–328, Eq. (7))**:
   `discreteConv` (reusing `AddChar.discreteConv` from
   `PaperLib.Analysis.Fourier.FiniteAbelian`), `discreteConv_apply`, `dft_discreteConv`,
   `idft_dft_discreteConv`, `discreteConv_eq_idft_mul`.

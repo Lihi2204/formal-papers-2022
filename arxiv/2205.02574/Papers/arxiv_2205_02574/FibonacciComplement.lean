@@ -49,7 +49,7 @@ $<_{\mathrm{rev}}$, and $\prec$ from Labbé and Lepšová's paper (`arXiv:2205.0
 ## Source correspondence
 
 * `main.tex` (`arXiv:2205.02574v5`):
-  * Section 1, Equation `\label{eq:val-Fcal}` & Section 2, Equation `\label{eq:valFc-vs-valF}` —
+  * Section 1, Equation (2) (`main.tex:342`) & Section 2, Equation (3) (`main.tex:897`) —
     `valF`, `valF_eq_sum_fin`, `valFc`, `valFc_eq_sum_fin`, `valFc_cons_simplified`,
     `eq_valFc_vs_valF`
   * Section 2, Lemma 2.1 — `valFc_zero_zero_zero_cons`,

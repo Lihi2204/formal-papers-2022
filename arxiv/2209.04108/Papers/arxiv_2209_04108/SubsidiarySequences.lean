@@ -22,7 +22,7 @@ public import Papers.arxiv_2209_04108.MainTheorem
 /-!
 # Subsidiary Sequences and Generating Functions (`Section 7`)
 
-This module formalizes Section 7 (`\label{SecSubsid}`) of De Vlieger, Scheuerle, Sigrist, Sloane,
+This module formalizes Section 7 of De Vlieger, Scheuerle, Sigrist, Sloane,
 and Trump, *The Binary Two-Up Sequence* (`arXiv:2209.04108v1`), covering:
 
 * `BinaryTwoUp.tauSeq` (`A354798`): the 1-indexed increasing sequence of indices of weight-`2`
@@ -34,20 +34,20 @@ and Trump, *The Binary Two-Up Sequence* (`arXiv:2209.04108v1`), covering:
 * `BinaryTwoUp.wt2LowerExp` (`A354773`) and `BinaryTwoUp.wt2UpperExp` (`A354774`): the exponents
   `e(i) < f(i)` in `binaryTwoUp (τ(i)) = 2 ^ e(i) + 2 ^ f(i)`.
 * `BinaryTwoUp.theorem_7_1_generating_function_real` and
-  `BinaryTwoUp.theorem_7_1_generating_function_powerSeries`: **Theorem 7.1 (`\label{EqW2b}`,
-  repaired)** lacunary generating function `P(x) = ∑_{n ≥ 1} x ^ τ(n)`, together with the
-  counterexample `erratum_theorem_7_1_counterexample` to the unamended `x ^ (12 * 2 ^ (k - 1) - 1)`
+  `BinaryTwoUp.theorem_7_1_generating_function_powerSeries`: **Theorem 7.1 (repaired)**
+  lacunary generating function `P(x) = ∑_{n ≥ 1} x ^ τ(n)`, together with the
+  counterexamples `erratum_theorem_7_1_counterexample` and
+  `erratum_theorem_7_1_series_counterexample` to the unamended `x ^ (12 * 2 ^ (k - 1) - 1)`
   factor in `A354169_11.tex`.
-* `BinaryTwoUp.corollary_7_2_weight_one_gf`: **Corollary 7.2 (`\label{CorWt1}`, `\label{EqW1a}`)**
+* `BinaryTwoUp.corollary_7_2_weight_one_gf`: **Corollary 7.2**
   lacunary generating function `∑_{n ≥ 1} x ^ σ(n) = x / (1 - x) - P(x)`.
-* `BinaryTwoUp.corollary_7_3_weights_gf`: **Corollary 7.3 (`\label{CorWeights}`,
-  `\label{EqWeights}`)** ordinary generating function `∑_{n ≥ 1} ω(n) x ^ n = x / (1 - x) + P(x)`.
+* `BinaryTwoUp.corollary_7_3_weights_gf`: **Corollary 7.3**
+  ordinary generating function `∑_{n ≥ 1} ω(n) x ^ n = x / (1 - x) + P(x)`.
 
 ## Source correspondence
 
-* Section 7 (`\label{SecSubsid}`, Theorem 7.1 `\label{EqW2b}`, Corollary 7.2 `\label{CorWt1}`,
-  Corollary 7.3 `\label{CorWeights}`) — `tauSeq`, `sigmaSeq`, `omegaSeq`, `wt2LowerExp`,
-  `wt2UpperExp`, `theorem_7_1_generating_function_real`,
+* Section 7 (Theorem 7.1, Corollary 7.2, Corollary 7.3) — `tauSeq`, `sigmaSeq`, `omegaSeq`,
+  `wt2LowerExp`, `wt2UpperExp`, `theorem_7_1_generating_function_real`,
   `theorem_7_1_generating_function_powerSeries`, `corollary_7_2_weight_one_gf`,
   `corollary_7_3_weights_gf`
 -/
@@ -814,7 +814,7 @@ theorem tauSeq_blockR_start {k : ℕ} (hk : 1 ≤ k) :
   · obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hpos.ne'
     simp [hm, List.range_succ_eq_map, List.flatMap_cons, blockRStart_def]
 
-/-! ### Generating functions: Theorem 7.1 (`\label{EqW2b}`), Corollary 7.2, and Corollary 7.3 -/
+/-! ### Generating functions: Theorem 7.1, Corollary 7.2, and Corollary 7.3 -/
 
 /-- Prefix polynomial `P_S(x) = x ^ 5 + x ^ 9 + x ^ 13 + x ^ 15 + x ^ 19 + x ^ 21`. -/
 def polyS {R : Type*} [Semiring R] (x : R) : R :=
@@ -919,7 +919,7 @@ private theorem partial_sum_tauSeq_pow {R : Type*} [CommSemiring R] (x : R) :
     rw [hprev, partial_sum_tauSeq_pow x K, Finset.sum_Icc_succ_top (by omega : 1 ≤ K + 1)]
     ring
 
-/-- **Theorem 7.1 (`\label{EqW2b}`, repaired, analytic identity over `ℝ`)**: for every `x : ℝ`
+/-- **Theorem 7.1 (repaired, analytic identity over `ℝ`)**: for every `x : ℝ`
 with `x ∈ (-1, 1)`, the lacunary generating function `P(x) = ∑_{n=1}^{∞} x^{τ(n)}` converges and
 satisfies `P(x) - P_S(x) = ∑_{k=1}^{∞} x^{12·2^k + 1} ((1 - x^{12(2^{k-1}-1)})/(1 - x^{12})`
 `P_{VW}(x) + x^{12(2^{k-1}-1)} P_{XU}(x))(1 + x^{12·2^{k-1}})`. -/
@@ -1070,7 +1070,7 @@ private theorem coeff_list_map_X_pow {L : List ℕ} (hnodup : L.Nodup) (m : ℕ)
       simp [hnodup.1]
     · simp [hma]
 
-/-- **Theorem 7.1 (`\label{EqW2b}`, repaired, formal power series over `ℤ[[X]]`)**: for every
+/-- **Theorem 7.1 (repaired, formal power series over `ℤ[[X]]`)**: for every
 truncation level `K : ℕ` and every degree `m < 12 * 2 ^ (K + 1) + 1`, the `X ^ m` coefficient of
 `P_S(X) + ∑_{k=1}^{K} X^{12·2^k + 1} ((∑_{q=0}^{2^{k-1}-2} X^{12q}) P_{VW}(X) +`
 `X^{12(2^{k-1}-1)} P_{XU}(X))(1 + X^{12·2^{k-1}})` equals `1` if `m` is a weight-`2` index of
@@ -1136,8 +1136,8 @@ theorem theorem_7_1_generating_function_powerSeries (K m : ℕ) (hm : m < 12 * 2
       fun h ↦ hw2 ((mem_weightTwoThroughBlock_iff hm_lt).mpr h)
     simp [hw2, hmem]
 
-/-- **Source Erratum Counterexample (Theorem 7.1, `\label{EqW2b}`)**: in `A354169_11.tex` line
-1253, `\label{EqW2b}` writes `x^{12 \cdot 2^{k-1} - 1} P_{XU}` instead of
+/-- **Source Erratum Counterexample (Theorem 7.1, Eq. (5))**: in `A354169_11.tex` line
+1253, Eq. (5) writes `x^{12 \cdot 2^{k-1} - 1} P_{XU}` instead of
 `x^{12(2^{k-1} - 1)} P_{XU}`. At `x = 1/2` (`|x| < 1`), the unamended `k = 1` summand
 `(1/2)^25 * (0 + (1/2)^11 * P_{XU}(1/2)) * (1 + (1/2)^12)` differs from the true `k = 1` block
 sum `((weightTwoBlockR 1).map ((1/2 : ℝ) ^ ·)).sum`, so the unamended series does not converge to
@@ -1155,6 +1155,39 @@ theorem erratum_theorem_7_1_counterexample :
   rw [sum_map_pow_weightTwoBlockR (1 / 2 : ℝ) le_rfl]
   simp [polyVW, polyXU]
   norm_num
+
+/-- **Source Erratum Series Counterexample (Theorem 7.1, Eq. (5))**: at `x = 1/2`, the full
+unamended infinite series from `A354169_11.tex` line 1253 is strictly less than `P(1/2)`. -/
+theorem erratum_theorem_7_1_series_counterexample :
+    let x : ℝ := 1 / 2
+    let fBad : ℕ → ℝ := fun k ↦
+      x ^ (12 * 2 ^ (k + 1) + 1) *
+        ((1 - x ^ (12 * (2 ^ k - 1))) / (1 - x ^ 12) * polyVW x +
+          x ^ (12 * 2 ^ k - 1) * polyXU x) * (1 + x ^ (12 * 2 ^ k))
+    |x| < 1 ∧ Summable fBad ∧ polyS x + ∑' k : ℕ, fBad k ≠ ∑' n : ℕ, x ^ tauSeq (n + 1) := by
+  dsimp only
+  obtain ⟨_, hhas⟩ := theorem_7_1_generating_function_real (x := (1 / 2 : ℝ)) (by norm_num)
+  have hvw : 0 < polyVW (1 / 2 : ℝ) := by norm_num [polyVW]
+  have hxu : 0 < polyXU (1 / 2 : ℝ) := by norm_num [polyXU]
+  have hden : (0 : ℝ) < 1 - (1 / 2 : ℝ) ^ 12 := by norm_num
+  have hlt : ∀ k : ℕ,
+      (1 / 2 : ℝ) ^ (12 * 2 ^ (k + 1) + 1) *
+        ((1 - (1 / 2 : ℝ) ^ (12 * (2 ^ k - 1))) / (1 - (1 / 2 : ℝ) ^ 12) * polyVW (1 / 2) +
+          (1 / 2 : ℝ) ^ (12 * 2 ^ k - 1) * polyXU (1 / 2)) * (1 + (1 / 2 : ℝ) ^ (12 * 2 ^ k)) <
+      (1 / 2 : ℝ) ^ (12 * 2 ^ (k + 1) + 1) *
+        ((1 - (1 / 2 : ℝ) ^ (12 * (2 ^ k - 1))) / (1 - (1 / 2 : ℝ) ^ 12) * polyVW (1 / 2) +
+          (1 / 2 : ℝ) ^ (12 * (2 ^ k - 1)) * polyXU (1 / 2)) * (1 + (1 / 2 : ℝ) ^ (12 * 2 ^ k)) :=
+    fun k ↦ by
+      have hexp : 12 * (2 ^ k - 1) < 12 * 2 ^ k - 1 := by
+        have : 1 ≤ 2 ^ k := Nat.one_le_two_pow; omega
+      have hpow := pow_lt_pow_right_of_lt_one₀ (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num) hexp
+      gcongr
+  have hsum_bad : Summable _ := Summable.of_nonneg_of_le (fun k ↦ by
+    have hle : (1 / 2 : ℝ) ^ (12 * (2 ^ k - 1)) ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+    positivity) (fun k ↦ (hlt k).le) hhas.summable
+  have htsum := hsum_bad.tsum_lt_tsum (fun k ↦ (hlt k).le) (hlt 0) hhas.summable
+  rw [hhas.tsum_eq] at htsum
+  exact ⟨by norm_num, hsum_bad, by linarith⟩
 
 private theorem weightOne_count_iff_le {M n : ℕ} :
     sigmaSeq (n + 1) ≤ M ↔ n < ((Finset.Icc 1 M).filter IsWeightOneIndex).card := by
@@ -1217,7 +1250,7 @@ private theorem weightOne_count_iff_le {M n : ℕ} :
     rw [hcard_img] at hle_card
     omega
 
-/-- **Corollary 7.2 (`\label{CorWt1}`, `\label{EqW1a}`)**: for every `x : ℝ` with `|x| < 1`, the
+/-- **Corollary 7.2 (Eq. (6))**: for every `x : ℝ` with `|x| < 1`, the
 lacunary generating function of `σ(n)` (`A354767`, indices of weight-`1` terms) satisfies
 `∑_{n=1}^{∞} x^{σ(n)} = x / (1 - x) - P(x)`. -/
 theorem corollary_7_2_weight_one_gf {x : ℝ} (hx : |x| < 1) :
@@ -1351,7 +1384,7 @@ theorem corollary_7_2_weight_one_gf {x : ℝ} (hx : |x| < 1) :
     linarith
   exact ⟨hsum_sig, hval ▸ hsum_sig.hasSum⟩
 
-/-- **Corollary 7.3 (`\label{CorWeights}`, `\label{EqWeights}`)**: for every `x : ℝ` with `|x| < 1`,
+/-- **Corollary 7.3 (Eq. (7))**: for every `x : ℝ` with `|x| < 1`,
 the ordinary generating function of `ω(n)` (`A355150`, Hamming weight of `a(n)`) satisfies
 `∑_{n=1}^{∞} ω(n) x^n = x / (1 - x) + P(x)`. -/
 theorem corollary_7_3_weights_gf {x : ℝ} (hx : |x| < 1) :

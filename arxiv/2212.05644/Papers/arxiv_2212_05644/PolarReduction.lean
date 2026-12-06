@@ -72,7 +72,7 @@ initial-data boundary limits from Section 4.2 of Zulkarnain, H. Susanto, and C. 
 ## Source correspondence
 
 Covers `fput_csf_arXiv.tex`, Section 4.2 (`lines 406–459, 521–524`):
-- `\eqref{transf}`–`\eqref{reduced}` (`lines 408–435`): `polarP`, `polarDelta`, `polarConst`,
+- Eqs. (19)–(20) (`lines 408–435`): `polarP`, `polarDelta`, `polarConst`,
   `polarPFromDelta`, `reducedDeltaRHS`, `reducedThetaRHS`, `reducedVectorField`,
   `hasDerivAt_polar_of_envelope`, `exists_envelopeSol_of_reducedSol`.
 - Well-defined domain intervals (`lines 444–456`) and limits (`lines 521–524`): `reducedDomain`,
@@ -229,7 +229,7 @@ theorem reducedVectorField_def (e : EnvelopeCoeffs) (C : ℝ) : reducedVectorFie
 `Atilde + Btilde ≠ 0`. -/
 theorem polarConst_eq_invI1 (e : EnvelopeCoeffs) (hAB : e.Atilde + e.Btilde ≠ 0) (q₁ q₂ : ℂ) :
     polarConst e q₁ q₂ = 2 * invI1 e q₁ q₂ / (e.Atilde + e.Btilde) := by
-  simp only [polarConst_apply, polarP_apply, polarDelta_apply, invI1_apply]
+  simp only [polarConst_apply e, polarP_apply, polarDelta_apply, invI1_apply]
   field_simp [hAB]; ring
 
 /-- Conservation of `polarConst` along any local envelope solution when `Atilde + Btilde ≠ 0`. -/
@@ -241,20 +241,20 @@ theorem polarConst_eq_on {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ} {T : ℝ
 /-- Exact reconstruction `P(Δ) = P` from `C = polarConst e q₁ q₂` and `Δ = polarDelta q₁ q₂`. -/
 theorem polarPFromDelta_polarDelta_eq (e : EnvelopeCoeffs) (hAB : e.Atilde + e.Btilde ≠ 0)
     (q₁ q₂ : ℂ) : polarPFromDelta e (polarConst e q₁ q₂) (polarDelta q₁ q₂) = polarP q₁ q₂ := by
-  simp only [polarPFromDelta_apply, polarConst_apply, polarP_apply, polarDelta_apply]
+  simp only [polarPFromDelta_apply e, polarConst_apply, polarP_apply, polarDelta_apply]
   field_simp [hAB]; ring
 
 /-- Algebraic formula for `polarPFromDelta e C Δ - Δ` when `Atilde + Btilde ≠ 0`. -/
 theorem polarPFromDelta_sub_self (e : EnvelopeCoeffs) (hAB : e.Atilde + e.Btilde ≠ 0)
     (C Δ : ℝ) : polarPFromDelta e C Δ - Δ =
       (C * (e.Atilde + e.Btilde) - 2 * e.Btilde * Δ) / (e.Atilde + e.Btilde) := by
-  simp only [polarPFromDelta_apply]; field_simp [hAB]; ring
+  simp only [polarPFromDelta_apply e]; field_simp [hAB]; ring
 
 /-- Algebraic formula for `polarPFromDelta e C Δ + Δ` when `Atilde + Btilde ≠ 0`. -/
 theorem polarPFromDelta_add_self (e : EnvelopeCoeffs) (hAB : e.Atilde + e.Btilde ≠ 0)
     (C Δ : ℝ) : polarPFromDelta e C Δ + Δ =
       (C * (e.Atilde + e.Btilde) + 2 * e.Atilde * Δ) / (e.Atilde + e.Btilde) := by
-  simp only [polarPFromDelta_apply]; field_simp [hAB]; ring
+  simp only [polarPFromDelta_apply e]; field_simp [hAB]; ring
 
 private lemma norm_sq_polarMode (r ϕ : ℝ) :
     ‖(r : ℂ) * Complex.exp (Complex.I * (ϕ : ℂ))‖ ^ 2 = r ^ 2 := by
@@ -668,7 +668,7 @@ theorem mem_reducedOpenDomain_iff_of_A_zero {e : EnvelopeCoeffs} (hA : e.Atilde 
 theorem polarConst_init (e : EnvelopeCoeffs) (hAB : e.Atilde + e.Btilde ≠ 0)
     {q₁₀ : ℂ} {r₁ : ℝ} (hq₁ : ‖q₁₀‖ = r₁) :
     polarConst e q₁₀ 0 = 2 * e.Btilde * r₁ ^ 2 / (e.Atilde + e.Btilde) := by
-  simp only [polarConst_apply, polarP_apply, polarDelta_apply, hq₁, norm_zero, ne_eq,
+  simp only [polarConst_apply e, polarP_apply, polarDelta_apply, hq₁, norm_zero, ne_eq,
     OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero, sub_zero]
   field_simp [hAB]; ring
 

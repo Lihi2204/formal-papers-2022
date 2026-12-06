@@ -85,23 +85,31 @@ together with intended-domain joint non-vacuity and hypothesis-sharpness witness
 
 ## Formalization notes
 
+- In Proposition 1 (`main.tex` lines 173–192), `(E3)` ($[1, 1] = 1$) requires $\rho(1) = 1$, which
+  is not part of Definition 3 (`scaleTwoC3Rep` in `SchreierExtensions`); `normalizedRingFactorSet`
+  provides a canonical factor system for any unnormalized representation $\rho$ via `ρ.normalize`
+  (`SemilinearProjectiveRep.determinesExt_normalizedRingFactorSet`).
 - In Example 4 (lines 245–246 of `arXiv:2201.08764v1`), for the hyperplane
   $W = \{(x, y, z) \in \mathbb{R}^3 \mid x + y = z\}$ under the right-cyclic coordinate shift
   $\rho(a)(x, y, z) = (z, x, y)$ and $\rho(a^2)(x, y, z) = (y, z, x)$ (line 248, which also has a
-  typographical slip $\rho(1)(x, y, z) = (x, y, x)$ for $(x, y, z)$), a vector
-  $(u, v, w) = (z, x, y)$ lies in $aW$ iff $v + w = u$ (i.e., $y + z = x$), and
-  $(u, v, w) = (y, z, x)$ lies in $a^2 W$ iff $u + w = v$ (i.e., $x + z = y$). Lines 245–246
-  transpose these two equations, writing $x + z = y$ for $aW$ and $y + z = x$ for $a^2 W$. We
-  prove the exact shifted hyperplane formulas (`c3ShiftGLattice_smul_genC3_hyperplane`,
-  `c3ShiftGLattice_smul_genC3_sq_hyperplane`) and refute the transposed equations via
-  `c3ShiftGLattice_smul_genC3_ne_shiftTwo` and `c3ShiftGLattice_smul_genC3_sq_ne_shiftOne`.
-- As noted in `TwistedGroupRings`, $K(G; H)$ has left $K$-rank $|G|$; when $|G| \ge 3$ its regular
-  representation directly yields a rank-$\ge 3$ $G$-lattice (`determinedExtClass_leftRegRep`),
-  while for arbitrary groups $G$ (including $|G| < 3$) the three-fold free sum $K(G; H)^3$
-  realizes the unconditional converse of Theorem 4 (`exists_gLattice_determining_ext`).
+  typographical slip $\rho(1)(x, y, z) = (x, y, x)$ for $(x, y, z)$, refuted by
+  `not_injective_exam4_printed_one`), a vector $(u, v, w) = (z, x, y)$ lies in $aW$ iff
+  $v + w = u$ (i.e., $y + z = x$), and $(u, v, w) = (y, z, x)$ lies in $a^2 W$ iff $u + w = v$
+  (i.e., $x + z = y$). Lines 245–246 transpose these two equations, writing $x + z = y$ for $aW$
+  and $y + z = x$ for $a^2 W$. We prove the exact shifted hyperplane formulas
+  (`c3ShiftGLattice_smul_genC3_hyperplane`, `c3ShiftGLattice_smul_genC3_sq_hyperplane`) and refute
+  the transposed equations via `c3ShiftGLattice_smul_genC3_ne_shiftTwo` and
+  `c3ShiftGLattice_smul_genC3_sq_ne_shiftOne`.
+- In the converse of Theorem 4 (`main.tex` lines 235–237), $K(G; H)$ has left $K$-rank $|G|$; when
+  $|G| < 3$, $L(K(G; H))$ fails the Section 2 rank requirement $\mathrm{rank}_K(V) \ge 3$
+  (`not_isArguesianGeomodularLattice_twistedGroupRing_of_card_lt_three`, witnessed concretely for
+  $C_2$ by `rank_twistedGroupRing_c2_eq_two`). When $|G| \ge 3$, `leftRegRep` directly yields a
+  rank-$\ge 3$ $G$-lattice (`determinedExtClass_leftRegRep`), while for arbitrary groups $G$
+  (including $|G| < 3$) the three-fold free sum $K(G; H)^3$ (`diagLeftRegRep`) realizes the
+  unconditional converse of Theorem 4 (`exists_gLattice_determining_ext`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08764
 
@@ -121,13 +129,13 @@ theorem determinesExt_def {G K V : Type*} [Group G] [DivisionRing K] [AddCommGro
     (A : GroupLatticeAction G (Submodule K V)) (F : RingFactorSet K G) :
     DeterminesExt A F =
       ∃ ρ : SemilinearProjectiveRep G K V,
-        ρ.submoduleLatticeAction = A ∧ ρ.IsAssociatedWith F := rfl
+        ρ.submoduleLatticeAction = A ∧ ρ.IsAssociatedWith F := by rfl
 @[simp, grind =] theorem determinesExt_iff {G K V : Type*} [Group G] [DivisionRing K]
     [AddCommGroup V] [Module K V] {A : GroupLatticeAction G (Submodule K V)}
     {F : RingFactorSet K G} :
     DeterminesExt A F ↔
       ∃ ρ : SemilinearProjectiveRep G K V,
-        ρ.submoduleLatticeAction = A ∧ ρ.IsAssociatedWith F := Iff.rfl
+        ρ.submoduleLatticeAction = A ∧ ρ.IsAssociatedWith F := (Iff.rfl)
 
 /-- Coordinatized version of `DeterminesExt` for an abstract lattice `L` equipped with an order
 isomorphism `e : L ≃o Submodule K V`. -/
@@ -139,11 +147,11 @@ def DeterminesExtCoord {G K V L : Type*} [Group G] [DivisionRing K] [AddCommGrou
 theorem determinesExtCoord_def {G K V L : Type*} [Group G] [DivisionRing K] [AddCommGroup V]
     [Module K V] [Lattice L] (A : GroupLatticeAction G L) (e : L ≃o Submodule K V)
     (F : RingFactorSet K G) :
-    DeterminesExtCoord A e F = DeterminesExt (A.transfer e) F := rfl
+    DeterminesExtCoord A e F = DeterminesExt (A.transfer e) F := by rfl
 @[simp, grind =] theorem determinesExtCoord_iff {G K V L : Type*} [Group G] [DivisionRing K]
     [AddCommGroup V] [Module K V] [Lattice L] {A : GroupLatticeAction G L}
     {e : L ≃o Submodule K V} {F : RingFactorSet K G} :
-    DeterminesExtCoord A e F ↔ DeterminesExt (A.transfer e) F := Iff.rfl
+    DeterminesExtCoord A e F ↔ DeterminesExt (A.transfer e) F := (Iff.rfl)
 
 /-- Every representation `ρ` associated with `F` witnesses
 `DeterminesExt ρ.submoduleLatticeAction F`. -/
@@ -152,14 +160,27 @@ theorem SemilinearProjectiveRep.IsAssociatedWith.determinesExt {G K V : Type*} [
     {F : RingFactorSet K G} (hρ : ρ.IsAssociatedWith F) :
     DeterminesExt ρ.submoduleLatticeAction F := ⟨ρ, rfl, hρ⟩
 
+/-- Every (possibly unnormalized) representation `ρ` on `[Nontrivial V]` determines its
+canonical normalized factor system `ρ.normalizedRingFactorSet`. -/
+theorem SemilinearProjectiveRep.determinesExt_normalizedRingFactorSet {G K V : Type*} [Group G]
+    [DivisionRing K] [AddCommGroup V] [Module K V] [Nontrivial V]
+    (ρ : SemilinearProjectiveRep G K V) :
+    DeterminesExt ρ.submoduleLatticeAction ρ.normalizedRingFactorSet :=
+  ⟨ρ.normalize, ρ.submoduleLatticeAction_normalize,
+    ρ.normalize_isAssociatedWith_normalizedRingFactorSet⟩
+
 /-- Every `SemilinearProjectiveRep.ofLinearRepHom φ` is associated with `directRingFactorSet K G`.
 -/
 theorem SemilinearProjectiveRep.ofLinearRepHom_isAssociatedWith {G K V : Type*} [Group G]
     [DivisionRing K] [AddCommGroup V] [Module K V] (φ : G →* (V ≃ₗ[K] V)) :
-    (SemilinearProjectiveRep.ofLinearRepHom φ).IsAssociatedWith (directRingFactorSet K G) :=
-  ⟨fun g a v ↦ (φ g).map_smul a v, fun g h ↦ by
-    rw [directRingFactorSet_cocycle, one_smul, ofLinearRepHom_apply, ofLinearRepHom_apply,
-      ofLinearRepHom_apply, φ.map_mul]; ext v; rfl⟩
+    (SemilinearProjectiveRep.ofLinearRepHom φ).IsAssociatedWith (directRingFactorSet K G) := by
+  rw [SemilinearProjectiveRep.isAssociatedWith_iff]
+  exact ⟨fun g a v ↦ by
+      simp only [directRingFactorSet_ringAut, RingEquiv.refl_apply, ofLinearRepHom_apply,
+        SemilinearAut.ofLinearEquiv_apply, (φ g).map_smul],
+    fun g h ↦ by
+      rw [directRingFactorSet_cocycle, one_smul, ofLinearRepHom_apply, ofLinearRepHom_apply,
+        ofLinearRepHom_apply, φ.map_mul]; ext v; rfl⟩
 
 /-- Every linear representation `φ : G →* (V ≃ₗ[K] V)` determines `directRingFactorSet K G` on
 `Submodule K V`. -/
@@ -173,7 +194,10 @@ theorem SemilinearProjectiveRep.ofLinearRepHom_determinesExt {G K V : Type*} [Gr
 theorem DeterminesExt.of_equiv {G K V : Type*} [Group G] [DivisionRing K] [AddCommGroup V]
     [Module K V] {A : GroupLatticeAction G (Submodule K V)} {F₁ F₂ : RingFactorSet K G}
     (h₁ : DeterminesExt A F₁) (hF : F₁.Equiv F₂) : DeterminesExt A F₂ := by
-  rcases h₁ with ⟨ρ, rfl, hρ⟩; rcases hF.symm with ⟨μ, hμ⟩
+  rcases h₁ with ⟨ρ, rfl, hρ⟩
+  have hF' := hF.symm
+  rw [RingFactorSet.equiv_iff] at hF'
+  rcases hF' with ⟨μ, hμ⟩
   exact ⟨ρ.twist μ, ρ.submoduleLatticeAction_twist μ, hρ.twist_of_equivWitness hμ⟩
 
 /-- `DeterminesExtCoord A e` is closed under equivalence of division-ring factor systems. -/
@@ -319,6 +343,28 @@ theorem determinedExtClass_leftRegRep {K G : Type*} [DivisionRing K] [Group G]
       Quotient.mk (RingFactorSet.equivSetoid K G) F :=
   (determinesExt_leftRegRep F).determinedExtClass_eq (three_le_rank_twistedGroupRing F hG)
 
+/-- When `|G| < 3`, `TwistedGroupRing F` has left `K`-rank `< 3`, so it fails the Section 2
+standing rank condition `3 ≤ Module.rank K V`. -/
+theorem not_three_le_rank_twistedGroupRing_of_card_lt_three {K : Type u} {G : Type v}
+    [DivisionRing K] [Group G] (F : RingFactorSet K G) (hG : Cardinal.mk G < 3) :
+    ¬ (3 ≤ Module.rank K (TwistedGroupRing F)) := by
+  intro h3
+  have hrank := (TwistedGroupRing.basis F).mk_eq_rank'
+  have h3' := Cardinal.lift_le.{v, max u v}.mpr h3
+  rw [← hrank] at h3'
+  have hle : (3 : Cardinal.{v}) ≤ Cardinal.mk G :=
+    Cardinal.lift_le.{max u v, v}.mp (by simpa using h3')
+  exact not_lt_of_ge hle hG
+
+/-- When `|G| < 3`, `Submodule K (TwistedGroupRing F)` is not an arguesian geomodular lattice
+over `K` (`¬ IsArguesianGeomodularLattice`), explaining why `exists_gLattice_determining_ext`
+uses `Fin 3 → TwistedGroupRing F` (`diagLeftRegRep`) rather than `TwistedGroupRing F` alone. -/
+theorem not_isArguesianGeomodularLattice_twistedGroupRing_of_card_lt_three {K : Type u} {G : Type v}
+    [DivisionRing K] [Group G] (F : RingFactorSet K G) (hG : Cardinal.mk G < 3) :
+    ¬ IsArguesianGeomodularLattice K (TwistedGroupRing F) (Submodule K (TwistedGroupRing F)) := by
+  rw [isArguesianGeomodularLattice_iff]
+  exact fun hL ↦ not_three_le_rank_twistedGroupRing_of_card_lt_three F hG hL.1
+
 /-- Unconditional concrete rank-$\ge 3$ converse: for every group `G` and `F : RingFactorSet K G`,
 `TwistedGroupRing.diagLeftRegRep F` on `Fin 3 → TwistedGroupRing F` induces a $G$-lattice
 determining `F`. -/
@@ -374,7 +420,7 @@ def submoduleOrderIsoOfLinearEquiv {K V₁ V₂ : Type*} [DivisionRing K] [AddCo
 @[simp, grind =] theorem mem_submoduleOrderIsoOfLinearEquiv_iff {K V₁ V₂ : Type*} [DivisionRing K]
     [AddCommGroup V₁] [Module K V₁] [AddCommGroup V₂] [Module K V₂] (e : V₁ ≃ₗ[K] V₂)
     (W : Submodule K V₁) (y : V₂) :
-    y ∈ submoduleOrderIsoOfLinearEquiv e W ↔ ∃ x ∈ W, e x = y := Iff.rfl
+    y ∈ submoduleOrderIsoOfLinearEquiv e W ↔ ∃ x ∈ W, e x = y := (Iff.rfl)
 
 /-- Any equivariant $K$-linear isomorphism `e : V₁ ≃ₗ[K] V₂` intertwining two semilinear projective
 representations `ρ₁` and `ρ₂` induces a $G$-lattice equivalence between their submodule $G$-lattice
@@ -397,7 +443,7 @@ def GroupLatticeEquiv.ofEquivariantLinearEquiv {G K V₁ V₂ : Type*} [Group G]
     {ρ₁ : SemilinearProjectiveRep G K V₁} {ρ₂ : SemilinearProjectiveRep G K V₂}
     (e : V₁ ≃ₗ[K] V₂) (heq : ∀ (g : G) (v : V₁), e (ρ₁ g v) = ρ₂ g (e v))
     (W : Submodule K V₁) (y : V₂) :
-    y ∈ GroupLatticeEquiv.ofEquivariantLinearEquiv e heq W ↔ ∃ x ∈ W, e x = y := Iff.rfl
+    y ∈ GroupLatticeEquiv.ofEquivariantLinearEquiv e heq W ↔ ∃ x ∈ W, e x = y := (Iff.rfl)
 
 end EquivariantLinearIso
 
@@ -461,6 +507,15 @@ noncomputable def c3ShiftGLattice : GroupLatticeAction C3 (Submodule ℝ R3) :=
 /-- Evaluation of `c3ShiftRep 1` on `![x, y, z]`. -/
 theorem c3ShiftRep_one_vec3 (x y z : ℝ) : c3ShiftRep 1 ![x, y, z] = ![x, y, z] :=
   c3ShiftLinearHom_one_vec3 x y z
+
+/-- Refutation of the typographical slip `(x, y, z) ↦ (x, y, x)` for `ρ(1)` at `main.tex` line 248:
+such a map is not injective (hence not an automorphism of $\mathbb{R}^3$). -/
+theorem not_injective_exam4_printed_one :
+    ¬ Function.Injective (fun v : R3 ↦ ![v 0, v 1, v 0]) := by
+  intro hinj
+  have heq : (![0, 0, 0] : R3) = ![0, 0, 1] := hinj (by ext i; fin_cases i <;> rfl)
+  have h2 := congrFun heq 2
+  norm_num at h2
 @[simp, grind =] theorem c3ShiftRep_genC3_vec3 (x y z : ℝ) :
     c3ShiftRep genC3 ![x, y, z] = ![z, x, y] := c3ShiftLinearHom_genC3_vec3 x y z
 @[simp, grind =] theorem c3ShiftRep_genC3_sq_vec3 (x y z : ℝ) :
@@ -473,14 +528,16 @@ theorem c3ShiftGLattice_smul_one (W : Submodule ℝ R3) : c3ShiftGLattice.smul 1
 /-- Action of `genC3` on a $1$-dimensional subspace `ℝ ∙ ![x, y, z]`. -/
 theorem c3ShiftGLattice_smul_genC3_span (x y z : ℝ) :
     c3ShiftGLattice.smul genC3 (ℝ ∙ ![x, y, z]) = ℝ ∙ ![z, x, y] := by
-  change (c3ShiftRep genC3).mapSubmodule (ℝ ∙ ![x, y, z]) = _
-  rw [SemilinearAut.mapSubmodule_span_singleton, c3ShiftRep_genC3_vec3]
+  dsimp only [c3ShiftGLattice]
+  rw [SemilinearProjectiveRep.submoduleLatticeAction_smul,
+    SemilinearAut.mapSubmodule_span_singleton, c3ShiftRep_genC3_vec3]
 
 /-- Action of `genC3 ^ 2` on a $1$-dimensional subspace `ℝ ∙ ![x, y, z]`. -/
 theorem c3ShiftGLattice_smul_genC3_sq_span (x y z : ℝ) :
     c3ShiftGLattice.smul (genC3 ^ 2) (ℝ ∙ ![x, y, z]) = ℝ ∙ ![y, z, x] := by
-  change (c3ShiftRep (genC3 ^ 2)).mapSubmodule (ℝ ∙ ![x, y, z]) = _
-  rw [SemilinearAut.mapSubmodule_span_singleton, c3ShiftRep_genC3_sq_vec3]
+  dsimp only [c3ShiftGLattice]
+  rw [SemilinearProjectiveRep.submoduleLatticeAction_smul,
+    SemilinearAut.mapSubmodule_span_singleton, c3ShiftRep_genC3_sq_vec3]
 
 /-- Reference hyperplane `{(x, y, z) ∈ ℝ³ | x + y = z}` on $\mathbb{R}^3$. -/
 noncomputable def exam4Hyperplane : Submodule ℝ R3 where
@@ -491,7 +548,7 @@ noncomputable def exam4Hyperplane : Submodule ℝ R3 where
   smul_mem' c {u} hu := by change c * u 0 + c * u 1 = c * u 2; rw [← mul_add, hu]
 
 @[simp, grind =] theorem mem_exam4Hyperplane_iff {v : R3} :
-    v ∈ exam4Hyperplane ↔ v 0 + v 1 = v 2 := Iff.rfl
+    v ∈ exam4Hyperplane ↔ v 0 + v 1 = v 2 := (Iff.rfl)
 
 /-- Hyperplane `{(x, y, z) ∈ ℝ³ | y + z = x}` obtained by shifting `exam4Hyperplane` one position
 to the right. -/
@@ -503,7 +560,7 @@ noncomputable def exam4HyperplaneShiftOne : Submodule ℝ R3 where
   smul_mem' c {u} hu := by change c * u 1 + c * u 2 = c * u 0; rw [← mul_add, hu]
 
 @[simp, grind =] theorem mem_exam4HyperplaneShiftOne_iff {v : R3} :
-    v ∈ exam4HyperplaneShiftOne ↔ v 1 + v 2 = v 0 := Iff.rfl
+    v ∈ exam4HyperplaneShiftOne ↔ v 1 + v 2 = v 0 := (Iff.rfl)
 
 /-- Hyperplane `{(x, y, z) ∈ ℝ³ | x + z = y}` obtained by shifting `exam4Hyperplane` two positions
 to the right. -/
@@ -515,15 +572,17 @@ noncomputable def exam4HyperplaneShiftTwo : Submodule ℝ R3 where
   smul_mem' c {u} hu := by change c * u 0 + c * u 2 = c * u 1; rw [← mul_add, hu]
 
 @[simp, grind =] theorem mem_exam4HyperplaneShiftTwo_iff {v : R3} :
-    v ∈ exam4HyperplaneShiftTwo ↔ v 0 + v 2 = v 1 := Iff.rfl
+    v ∈ exam4HyperplaneShiftTwo ↔ v 0 + v 2 = v 1 := (Iff.rfl)
 
 private lemma vec3_eta (v : R3) : ![v 0, v 1, v 2] = v := by ext i; fin_cases i <;> rfl
 
 /-- True shifted hyperplane under `genC3`: `a • W = {(x, y, z) ∈ ℝ³ | y + z = x}`. -/
 theorem c3ShiftGLattice_smul_genC3_hyperplane :
     c3ShiftGLattice.smul genC3 exam4Hyperplane = exam4HyperplaneShiftOne := by
-  ext u; change u ∈ (c3ShiftRep genC3).mapSubmodule exam4Hyperplane ↔ u 1 + u 2 = u 0
-  rw [SemilinearAut.mem_mapSubmodule_iff]
+  ext u
+  dsimp only [c3ShiftGLattice]
+  rw [SemilinearProjectiveRep.submoduleLatticeAction_smul, SemilinearAut.mem_mapSubmodule_iff,
+    mem_exam4HyperplaneShiftOne_iff]
   refine ⟨?_, fun hu ↦ ⟨![u 1, u 2, u 0], hu, by rw [c3ShiftRep_genC3_vec3, vec3_eta]⟩⟩
   rintro ⟨w, hw, rfl⟩
   have hw' := c3ShiftRep_genC3_vec3 (w 0) (w 1) (w 2)
@@ -532,8 +591,10 @@ theorem c3ShiftGLattice_smul_genC3_hyperplane :
 /-- True shifted hyperplane under `genC3 ^ 2`: `a² • W = {(x, y, z) ∈ ℝ³ | x + z = y}`. -/
 theorem c3ShiftGLattice_smul_genC3_sq_hyperplane :
     c3ShiftGLattice.smul (genC3 ^ 2) exam4Hyperplane = exam4HyperplaneShiftTwo := by
-  ext u; change u ∈ (c3ShiftRep (genC3 ^ 2)).mapSubmodule exam4Hyperplane ↔ u 0 + u 2 = u 1
-  rw [SemilinearAut.mem_mapSubmodule_iff]
+  ext u
+  dsimp only [c3ShiftGLattice]
+  rw [SemilinearProjectiveRep.submoduleLatticeAction_smul, SemilinearAut.mem_mapSubmodule_iff,
+    mem_exam4HyperplaneShiftTwo_iff]
   refine ⟨?_, fun hu ↦ ⟨![u 2, u 0, u 1], by change u 2 + u 0 = u 1; rw [add_comm, hu],
       by rw [c3ShiftRep_genC3_sq_vec3, vec3_eta]⟩⟩
   rintro ⟨w, hw, rfl⟩
@@ -571,14 +632,17 @@ noncomputable def c3DirectExtMulEquiv :
   (isDirectExt_directRingFactorSet ℝ C3).mulEquivProd.symm
 
 @[simp, grind =] theorem c3DirectExtMulEquiv_apply (k : ℝˣ) (g : C3) :
-    c3DirectExtMulEquiv (k, g) = ⟨k, g⟩ := rfl
+    c3DirectExtMulEquiv (k, g) = ⟨k, g⟩ := by
+  dsimp only [c3DirectExtMulEquiv]
+  exact (isDirectExt_directRingFactorSet ℝ C3).mulEquivProd.symm_apply_eq.mpr
+    ((isDirectExt_directRingFactorSet ℝ C3).mulEquivProd_apply ⟨k, g⟩).symm
 
 /-- Decomposition `c3DirectExtMulEquiv (k, g) = inl k * rep g` matching $k\overline{g}$. -/
 theorem c3DirectExtMulEquiv_eq_inl_mul_rep (k : ℝˣ) (g : C3) :
     c3DirectExtMulEquiv (k, g) =
       SchreierExt.inl (directRingFactorSet ℝ C3).toSchreierFactorSet k *
-        SchreierExt.rep (directRingFactorSet ℝ C3).toSchreierFactorSet g :=
-  (SchreierExt.inl_mul_rep _ k g).symm
+        SchreierExt.rep (directRingFactorSet ℝ C3).toSchreierFactorSet g := by
+  rw [c3DirectExtMulEquiv_apply, SchreierExt.inl_mul_rep]
 
 /-- Bijection `Fin 3 ≃ C3` sending `0 ↦ 1`, `1 ↦ genC3`, `2 ↦ genC3 ^ 2`. -/
 def fin3EquivC3 : Fin 3 ≃ C3 where
@@ -674,7 +738,7 @@ noncomputable def exam4GroupLatticeEquiv :
 
 @[simp, grind =] theorem mem_exam4GroupLatticeEquiv_iff (W : Submodule ℝ R3)
     (y : TwistedGroupRing (directRingFactorSet ℝ C3)) :
-    y ∈ exam4GroupLatticeEquiv W ↔ ∃ v ∈ W, exam4TwistedLinearEquiv v = y := Iff.rfl
+    y ∈ exam4GroupLatticeEquiv W ↔ ∃ v ∈ W, exam4TwistedLinearEquiv v = y := (Iff.rfl)
 
 end ExampleFour
 
@@ -699,7 +763,7 @@ noncomputable def s3PermLinearHom : S3 →* (R3 ≃ₗ[ℝ] R3) where
   map_mul' σ τ := by ext v i; simp [mul_inv_rev, Equiv.Perm.mul_apply]
 
 @[simp, grind =] theorem s3PermLinearHom_apply (σ : S3) (v : R3) (i : Fin 3) :
-    s3PermLinearHom σ v i = v (σ⁻¹ i) := rfl
+    s3PermLinearHom σ v i = v (σ⁻¹ i) := by rfl
 
 /-- Semilinear projective representation of $S_3$ on $\mathbb{R}^3$ induced by `s3PermLinearHom`. -/
 noncomputable def s3PermRep : SemilinearProjectiveRep S3 ℝ R3 :=
@@ -816,15 +880,21 @@ holds if and only if `F.IsProjectiveExt`. -/
 theorem RingFactorSet.isProjectiveClass_iff_isProjectiveExt_of_comm {K G : Type*}
     [DivisionRing K] [Group G] {F : RingFactorSet K G} (hcomm : ∀ a b : K, a * b = b * a) :
     F.IsProjectiveClass ↔ F.IsProjectiveExt := by
-  refine ⟨fun ⟨F', ⟨μ, h4, _, _⟩, hp'⟩ g ↦ RingEquiv.ext fun a ↦ ?_,
-    RingFactorSet.IsProjectiveExt.isProjectiveClass⟩
-  have ha := h4 g a; rw [hp' g, RingEquiv.refl_apply] at ha
-  calc F.ringAut g a
-      = ((↑(μ g)⁻¹ : K) * (μ g : K)) * F.ringAut g a := by rw [Units.inv_mul, one_mul]
-    _ = (↑(μ g)⁻¹ : K) * ((μ g : K) * F.ringAut g a) := by rw [mul_assoc]
-    _ = (↑(μ g)⁻¹ : K) * F.ringAut g a * (μ g : K) := by
-        rw [hcomm (μ g : K) (F.ringAut g a), mul_assoc]
-    _ = a := ha.symm
+  rw [RingFactorSet.isProjectiveClass_iff, RingFactorSet.isProjectiveExt_iff]
+  refine ⟨fun ⟨F', hF', hp'⟩ g ↦ RingEquiv.ext fun a ↦ ?_, fun hp ↦ ?_⟩
+  · rw [RingFactorSet.equiv_iff] at hF'
+    rcases hF' with ⟨μ, hμ⟩
+    rw [RingFactorSet.equivWitness_iff] at hμ
+    rcases hμ with ⟨h4, _, _⟩
+    rw [RingFactorSet.isProjectiveExt_iff] at hp'
+    have ha := h4 g a; rw [hp' g, RingEquiv.refl_apply] at ha
+    calc F.ringAut g a
+        = ((↑(μ g)⁻¹ : K) * (μ g : K)) * F.ringAut g a := by rw [Units.inv_mul, one_mul]
+      _ = (↑(μ g)⁻¹ : K) * ((μ g : K) * F.ringAut g a) := by rw [mul_assoc]
+      _ = (↑(μ g)⁻¹ : K) * F.ringAut g a * (μ g : K) := by
+          rw [hcomm (μ g : K) (F.ringAut g a), mul_assoc]
+      _ = a := ha.symm
+  · exact ⟨F, .refl F, RingFactorSet.isProjectiveExt_iff.mpr hp⟩
 
 /-- Necessary and sufficient criterion for $K(G; H)$ to be a central $K$-algebra when `H` is the
 extension determined by a $G$-lattice `A` (`3 ≤ Module.rank K V`): `TwistedGroupRing F` is a
@@ -922,7 +992,9 @@ theorem determinesExt_equiv_twistedGroupRing_compatibility {G K V : Type*} [Grou
             hρ₂.twistedSmul (hμ.toTwistedGroupRingEquiv s) v = hρ₁.twistedSmul s v := by
   have hF : F₁.Equiv F₂ := determinesExt_equiv_of_rank_ge_three hV h₁ h₂
   refine ⟨RingFactorSet.equiv_iff_nonempty_ringSchreierExtEquiv.mp hF, ?_⟩
-  rcases h₁ with ⟨ρ₁, hA₁, hρ₁⟩; rcases hF with ⟨μ, hμ⟩
+  rcases h₁ with ⟨ρ₁, hA₁, hρ₁⟩
+  rw [RingFactorSet.equiv_iff] at hF
+  rcases hF with ⟨μ, hμ⟩
   let ρ₂ : SemilinearProjectiveRep G K V := ρ₁.twist (fun g ↦ (μ g)⁻¹)
   have hρ₂ : ρ₂.IsAssociatedWith F₂ := hρ₁.twist_of_equivWitness hμ.symm
   have hA₂ : ρ₂.submoduleLatticeAction = A :=
@@ -958,8 +1030,9 @@ noncomputable def quatC3ShiftGLattice :
 theorem three_le_rank_quatC3 : 3 ≤ Module.rank (Quaternion ℝ) (Fin 3 → Quaternion ℝ) :=
   three_le_rank_fin_three (Quaternion ℝ)
 /-- `quatC3ShiftGLattice` is a linear $C_3$-lattice over `Quaternion ℝ`. -/
-theorem isLinearGLattice_quatC3ShiftGLattice : IsLinearGLattice quatC3ShiftGLattice :=
-  ⟨quatC3ShiftRep,
+theorem isLinearGLattice_quatC3ShiftGLattice : IsLinearGLattice quatC3ShiftGLattice := by
+  rw [isLinearGLattice_iff]
+  exact ⟨quatC3ShiftRep,
     SemilinearProjectiveRep.ofLinearRepHom_isLinearRep (c3ShiftLinearEquivHom (Quaternion ℝ)), rfl⟩
 /-- `quatC3ShiftGLattice` is a projective linear $C_3$-lattice over `Quaternion ℝ`. -/
 theorem isProjectiveLinearGLattice_quatC3ShiftGLattice :
@@ -1006,7 +1079,7 @@ noncomputable def conjSemilinearAut : SemilinearAut ℂ (Fin 3 → ℂ) :=
       map_add' := fun u w ↦ funext fun i ↦ map_add (starRingEnd ℂ) (u i) (w i) }
     starRingAut (fun a v ↦ funext fun i ↦ map_mul (starRingEnd ℂ) a (v i))
 @[simp, grind =] theorem conjSemilinearAut_apply (v : Fin 3 → ℂ) (i : Fin 3) :
-    conjSemilinearAut v i = starRingEnd ℂ (v i) := rfl
+    conjSemilinearAut v i = starRingEnd ℂ (v i) := by rfl
 private lemma conjSemilinearAut_mul_self : conjSemilinearAut * conjSemilinearAut = 1 := by
   ext v i; exact starRingEnd_self_apply (v i)
 
@@ -1046,8 +1119,9 @@ noncomputable def conjC2GLattice :
 theorem three_le_rank_complex_fin3 : 3 ≤ Module.rank ℂ (Fin 3 → ℂ) := three_le_rank_fin_three ℂ
 
 /-- `conjC2GLattice` is a genuine semilinear $C_2$-lattice over `ℂ`. -/
-theorem isSemilinearGLattice_conjC2GLattice : IsSemilinearGLattice conjC2GLattice :=
-  ⟨conjC2Rep, SemilinearProjectiveRep.ofMonoidHom_isSemilinearRep conjC2Hom, rfl⟩
+theorem isSemilinearGLattice_conjC2GLattice : IsSemilinearGLattice conjC2GLattice := by
+  rw [isSemilinearGLattice_iff]
+  exact ⟨conjC2Rep, SemilinearProjectiveRep.ofMonoidHom_isSemilinearRep conjC2Hom, rfl⟩
 
 /-- Factor system for `(ℂ, C2)` induced by `conjC2Rep`. -/
 noncomputable def conjC2FactorSet : RingFactorSet ℂ (Multiplicative (ZMod 2)) :=
@@ -1071,9 +1145,13 @@ theorem conjC2FactorSet_isSplitExt : conjC2FactorSet.IsSplitExt := by
 theorem not_isProjectiveExt_conjC2FactorSet : ¬ conjC2FactorSet.IsProjectiveExt := by
   have _ : Nontrivial (Fin 3 → ℂ) := nontrivial_of_rank_ge_three three_le_rank_complex_fin3
   intro hp
+  rw [RingFactorSet.isProjectiveExt_iff] at hp
   have haut : conjC2FactorSet.ringAut genC2 = starRingAut := by
-    change (conjC2Rep genC2).ringAut = starRingAut
-    rw [conjC2Rep_genC2_eq, conjSemilinearAut, SemilinearAut.ringAut_mk']
+    have hnorm : conjC2Rep.IsNormalized :=
+      (SemilinearProjectiveRep.ofMonoidHom_isSemilinearRep conjC2Hom).isNormalized
+    have hring : conjC2FactorSet.ringAut genC2 = (conjC2Rep genC2).ringAut :=
+      SemilinearProjectiveRep.toRingFactorSet_ringAut conjC2Rep hnorm genC2
+    rw [hring, conjC2Rep_genC2_eq, conjSemilinearAut, SemilinearAut.ringAut_mk']
   have hI : starRingAut Complex.I = (RingEquiv.refl ℂ) Complex.I := by rw [← haut, hp genC2]
   have him : (star Complex.I).im = Complex.I.im := congrArg Complex.im hI
   simp at him; norm_num at him
@@ -1105,6 +1183,28 @@ theorem not_isCentralKAlgebra_of_determinesExt_conjC2GLattice
     ¬ TwistedGroupRing.IsCentralKAlgebra F :=
   fun halg ↦ not_isProjectiveLinearGLattice_conjC2GLattice <|
     (twistedGroupRing_isCentralKAlgebra_iff_over_field three_le_rank_complex_fin3 hF).mp halg
+
+/-- Concrete witness for the `|G| < 3` gap in the Theorem 4 converse (`main.tex` lines 235–237):
+for `C2` (`|C2| = 2 < 3`), the twisted group ring `TwistedGroupRing (directRingFactorSet ℝ C2)`
+has left `ℝ`-rank `2`. -/
+theorem rank_twistedGroupRing_c2_eq_two :
+    Module.rank ℝ (TwistedGroupRing (directRingFactorSet ℝ C2)) = 2 := by
+  rw [TwistedGroupRing.rank_eq_card]
+  have hcard : Fintype.card C2 = 2 := by
+    rw [Fintype.card_congr Multiplicative.toAdd]; exact ZMod.card 2
+  simp [hcard]
+
+/-- Consequently `Submodule ℝ (TwistedGroupRing (directRingFactorSet ℝ C2))` is not an arguesian
+geomodular lattice over `ℝ`, whereas `Fin 3 → TwistedGroupRing (directRingFactorSet ℝ C2)` has
+rank `≥ 3` and determines `directRingFactorSet ℝ C2`. -/
+theorem not_isArguesianGeomodularLattice_twistedGroupRing_c2 :
+    ¬ IsArguesianGeomodularLattice ℝ (TwistedGroupRing (directRingFactorSet ℝ C2))
+        (Submodule ℝ (TwistedGroupRing (directRingFactorSet ℝ C2))) :=
+  not_isArguesianGeomodularLattice_twistedGroupRing_of_card_lt_three
+    (directRingFactorSet ℝ C2) (by
+      have hcard : Fintype.card C2 = 2 := by
+        rw [Fintype.card_congr Multiplicative.toAdd]; exact ZMod.card 2
+      rw [Cardinal.mk_fintype, hcard]; norm_num)
 
 end SemilinearComplexConjugationWitness
 

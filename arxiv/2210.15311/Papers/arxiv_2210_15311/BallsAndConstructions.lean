@@ -106,7 +106,7 @@ statements and counterexamples where the source claims omit necessary hypotheses
   theorem holds for arbitrary countable products (`isRoundSpace_pi_of_countable`).
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped NNReal Topology

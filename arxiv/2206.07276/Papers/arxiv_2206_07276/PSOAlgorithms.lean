@@ -11,7 +11,7 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2206_07276.AARLowerBound
+public import PaperLib.Probability.RandomMatrix.ComplexWishartInverse
 public import Papers.arxiv_2206_07276.ChannelModel
 public import Papers.arxiv_2206_07276.PowerAllocation
 public import Papers.arxiv_2206_07276.WishartAnalysis
@@ -24,34 +24,35 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2206_07276.AARLowerBound
 
 /-!
 # Mini-Batch Sampling PSO, Lower-Bound-Oriented PSO, and Complexity Analysis
 
 Data-driven mini-batch recursive sampling particle swarm optimization (`mbs-PSO`), model-driven
 lower-bound-oriented particle swarm optimization (`LBO-PSO`), floating-point operation (FLOPS)
-complexity identities, and end-to-end non-vacuity and errata counterexample benchmarks for
+complexity identities, and end-to-end non-vacuity and counterexample benchmarks for
 two-timescale IRS-assisted MIMO beamforming.
 
 ## Main declarations
 
 - `sampleAvgAar`, `fullBatchFitness`, `diminishingDecayWeight`, `mbsSurrogateFitness`:
   Monte-Carlo average achievable rate, diminishing step-size rule `μ^{(i)} = i^{-0.2}`, and
-  mini-batch recursive sampling surrogate (`TWC_final.tex` Eqs. 18–19, 22–23).
+  mini-batch recursive sampling surrogate (`TWC_final.tex` Eqs. 16, 18, 21).
 - `diminishingDecayWeight_pos`, `diminishingDecayWeight_le_one`, `diminishingDecayWeight_antitone`,
   `mbsSurrogateFitness_mem_Icc`: step-size properties and convex-combination bounds.
 - `clampPhase`, `psoVelocityUpdate`, `psoPositionUpdate`, `mbsPsoPersonalBestUpdate`,
   `mbsPsoGlobalBest`, `lboPsoFitness`, `lboPsoPersonalBestUpdate`, `lboPsoGlobalBest`:
   phase clamping to `[-π, π]`, PSO velocity/position updates, `LBO-PSO` trace-of-inverse-covariance
   fitness `J_low(θ)`, and Algorithm 1 / Algorithm 2 selection invariants (`TWC_final.tex`
-  Eqs. 20–21, 36–37, Algorithms 1–2).
+  Eqs. 19–20, 36, Algorithms 1–2).
 - `mbsPsoSampleFlops`, `mbsPsoIterFlops`, `fullBatchPsoIterFlops`, `lboPsoParticleFlops`,
   `lboPsoIterFlops`, `fullBatchPsoIterFlops_eq_mul_mbsPsoIterFlops`: FLOPS complexity identities
   (`TWC_final.tex` Section III-D).
 - `exists_twoTimescaleMimo_endToEnd_witness`, `ticMinFactor_nt_ne_nr_counterexample`: concrete
   non-degenerate joint witness connecting the channel model, water-filling power allocation, Wishart
   inverse expectation, AAR lower bound, and `LBO-PSO` objective, together with a counterexample
-  showing why `N_t - M` in `TWC_final.tex` Eq. (35) differs from `N_r - M` in Eq. (34).
+  showing why `N_t - M` in `TWC_final.tex` Eq. (35) differs from `N_r - M` in Eq. (33).
 
 ## Source correspondence
 
@@ -73,7 +74,7 @@ Anchored to `TWC_final.tex` (`arXiv:2206.07276v1`, Section III):
   `N_t = M < N_r` and yields a different prefactor whenever `N_t ≠ N_r`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,7 +88,8 @@ namespace Papers.arxiv_2206_07276
 section MbsPso
 
 /-- Sample-averaged achievable rate `r̄_m` of stream `m` over `T` time slots and `L_B` channel
-samples (`TWC_final.tex` Eq. 18). -/
+samples (`TWC_final.tex` Eq. 16). -/
+@[nolint defsWithUnderscore]
 def sampleAvgAar {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (T L_B : ℕ) (P : ℕ → ℕ → M → ℝ) (sigmaSq : ℝ)
     (H_eq_sample : ℕ → ℕ → Matrix M N_r ℂ) (m : M) : ℝ :=
@@ -101,10 +103,11 @@ lemma sampleAvgAar_def {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     sampleAvgAar T L_B P sigmaSq H_eq_sample m =
       ((T : ℝ) * (L_B : ℝ))⁻¹ *
         ∑ t ∈ Finset.range T, ∑ l ∈ Finset.range L_B,
-          Real.logb 2 (1 + streamSinr (P t l) sigmaSq (H_eq_sample t l) m) :=
+          Real.logb 2 (1 + streamSinr (P t l) sigmaSq (H_eq_sample t l) m) := by
   rfl
 
-/-- Full-batch PSO fitness function `J(θ) = ∑_m r̄_m` (`TWC_final.tex` Eq. 19). -/
+/-- Full-batch PSO fitness function `J(θ) = ∑_m r̄_m` (`TWC_final.tex` Eq. 18). -/
+@[nolint defsWithUnderscore]
 def fullBatchFitness {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (T L_B : ℕ) (P : ℕ → ℕ → M → ℝ) (sigmaSq : ℝ)
     (H_eq_sample : ℕ → ℕ → Matrix M N_r ℂ) : ℝ :=
@@ -114,15 +117,17 @@ lemma fullBatchFitness_def {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableE
     (T L_B : ℕ) (P : ℕ → ℕ → M → ℝ) (sigmaSq : ℝ)
     (H_eq_sample : ℕ → ℕ → Matrix M N_r ℂ) :
     fullBatchFitness T L_B P sigmaSq H_eq_sample =
-      ∑ m : M, sampleAvgAar T L_B P sigmaSq H_eq_sample m :=
+      ∑ m : M, sampleAvgAar T L_B P sigmaSq H_eq_sample m := by
   rfl
 
-/-- Diminishing step-size decay weight `μ^{(i)} = i^{-0.2}` (`TWC_final.tex` Eq. 23). -/
+/-- Diminishing step-size decay weight `μ^{(i)} = i^{-0.2}` (`TWC_final.tex` Section III-B,
+Eq. 21). -/
+@[nolint defsWithUnderscore]
 def diminishingDecayWeight (i : ℕ) : ℝ :=
   (i : ℝ) ^ (-0.2 : ℝ)
 
 lemma diminishingDecayWeight_def (i : ℕ) :
-    diminishingDecayWeight i = (i : ℝ) ^ (-0.2 : ℝ) :=
+    diminishingDecayWeight i = (i : ℝ) ^ (-0.2 : ℝ) := by
   rfl
 
 /-- For every positive iteration index `i ≥ 1`, `0 < μ^{(i)}`. -/
@@ -146,12 +151,13 @@ theorem diminishingDecayWeight_antitone {i j : ℕ} (hi : 1 ≤ i) (hij : i ≤ 
   exact Real.rpow_le_rpow_of_nonpos hipos hijr (by norm_num)
 
 /-- Mini-batch recursive sampling surrogate update
-`J^{(i)} = (1 - μ^{(i)}) J^{(i-1)} + μ^{(i)} J_batch` (`TWC_final.tex` Eq. 22). -/
+`J^{(i)} = (1 - μ^{(i)}) J^{(i-1)} + μ^{(i)} J_batch` (`TWC_final.tex` Eq. 21). -/
+@[nolint defsWithUnderscore]
 def mbsSurrogateFitness (mu J_prev J_batch : ℝ) : ℝ :=
   (1 - mu) * J_prev + mu * J_batch
 
 lemma mbsSurrogateFitness_def (mu J_prev J_batch : ℝ) :
-    mbsSurrogateFitness mu J_prev J_batch = (1 - mu) * J_prev + mu * J_batch :=
+    mbsSurrogateFitness mu J_prev J_batch = (1 - mu) * J_prev + mu * J_batch := by
   rfl
 
 /-- For `0 ≤ μ ≤ 1`, `mbsSurrogateFitness μ J_prev J_batch` lies in `[min J_prev J_batch,
@@ -171,10 +177,11 @@ theorem mbsSurrogateFitness_mem_Icc {mu : ℝ} (hmu0 : 0 ≤ mu) (hmu1 : mu ≤ 
     nlinarith
 
 /-- Boundary projection clamping a phase shift to `[-π, π]` (`TWC_final.tex` Section III-B). -/
+@[nolint defsWithUnderscore]
 def clampPhase (x : ℝ) : ℝ :=
   max (-Real.pi) (min Real.pi x)
 
-lemma clampPhase_def (x : ℝ) : clampPhase x = max (-Real.pi) (min Real.pi x) :=
+lemma clampPhase_def (x : ℝ) : clampPhase x = max (-Real.pi) (min Real.pi x) := by
   rfl
 
 /-- `clampPhase x` always lies in `[-π, π]`. -/
@@ -188,7 +195,8 @@ theorem clampPhase_eq_self {x : ℝ} (hx : x ∈ Set.Icc (-Real.pi) Real.pi) :
     clampPhase x = x := by
   rw [clampPhase_def, min_eq_right hx.2, max_eq_right hx.1]
 
-/-- PSO particle velocity update (`TWC_final.tex` Eq. 20). -/
+/-- PSO particle velocity update (`TWC_final.tex` Eq. 19). -/
+@[nolint defsWithUnderscore]
 def psoVelocityUpdate {N : Type*} (w c1 c2 eps1 eps2 : ℝ)
     (vel pos pbest gbest : N → ℝ) (n : N) : ℝ :=
   w * vel n + c1 * eps1 * (pbest n - pos n) + c2 * eps2 * (gbest n - pos n)
@@ -196,40 +204,44 @@ def psoVelocityUpdate {N : Type*} (w c1 c2 eps1 eps2 : ℝ)
 lemma psoVelocityUpdate_def {N : Type*} (w c1 c2 eps1 eps2 : ℝ)
     (vel pos pbest gbest : N → ℝ) (n : N) :
     psoVelocityUpdate w c1 c2 eps1 eps2 vel pos pbest gbest n =
-      w * vel n + c1 * eps1 * (pbest n - pos n) + c2 * eps2 * (gbest n - pos n) :=
+      w * vel n + c1 * eps1 * (pbest n - pos n) + c2 * eps2 * (gbest n - pos n) := by
   rfl
 
-/-- Clamped PSO particle position update (`TWC_final.tex` Eq. 21). -/
+/-- Clamped PSO particle position update (`TWC_final.tex` Eq. 20). -/
+@[nolint defsWithUnderscore]
 def psoPositionUpdate {N : Type*} (pos vel : N → ℝ) (n : N) : ℝ :=
   clampPhase (pos n + vel n)
 
 lemma psoPositionUpdate_def {N : Type*} (pos vel : N → ℝ) (n : N) :
-    psoPositionUpdate pos vel n = clampPhase (pos n + vel n) :=
+    psoPositionUpdate pos vel n = clampPhase (pos n + vel n) := by
   rfl
 
 /-- Every coordinate produced by `psoPositionUpdate` lies in `[-π, π]`. -/
 theorem psoPositionUpdate_mem_Icc {N : Type*} (pos vel : N → ℝ) (n : N) :
-    psoPositionUpdate pos vel n ∈ Set.Icc (-Real.pi) Real.pi :=
-  clampPhase_mem_Icc _
+    psoPositionUpdate pos vel n ∈ Set.Icc (-Real.pi) Real.pi := by
+  rw [psoPositionUpdate_def]
+  exact clampPhase_mem_Icc _
 
 /-- Personal-best update for maximization (`mbs-PSO`, `TWC_final.tex` Algorithm 1 Line 12). -/
+@[nolint defsWithUnderscore]
 def mbsPsoPersonalBestUpdate {α : Type*} (J_curr J_prev : ℝ) (theta_curr theta_prev : α) : α :=
   if J_prev < J_curr then theta_curr else theta_prev
 
 lemma mbsPsoPersonalBestUpdate_def {α : Type*} (J_curr J_prev : ℝ) (theta_curr theta_prev : α) :
     mbsPsoPersonalBestUpdate J_curr J_prev theta_curr theta_prev =
-      if J_prev < J_curr then theta_curr else theta_prev :=
+      if J_prev < J_curr then theta_curr else theta_prev := by
   rfl
 
 /-- Global-best fitness value over a nonempty swarm `s` for maximization (`TWC_final.tex`
 Algorithm 1 Line 14). -/
+@[nolint defsWithUnderscore]
 def mbsPsoGlobalBest {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (fit : ι → ℝ) : ℝ :=
   s.sup' hs fit
 
 theorem le_mbsPsoGlobalBest {ι : Type*} {s : Finset ι} (hs : s.Nonempty) (fit : ι → ℝ)
     {p : ι} (hp : p ∈ s) :
-    fit p ≤ mbsPsoGlobalBest s hs fit :=
-  Finset.le_sup' fit hp
+    fit p ≤ mbsPsoGlobalBest s hs fit := by
+  exact Finset.le_sup' fit hp
 
 end MbsPso
 
@@ -238,7 +250,8 @@ end MbsPso
 section LboPsoAndComplexity
 
 /-- Model-driven `LBO-PSO` fitness function
-`J_low(θ) = Re(trace((N_r M_Φ + S_{H̲} S_{H̲}ᴴ)⁻¹))` (`TWC_final.tex` Eq. 37). -/
+`J_low(θ) = Re(trace((N_r M_Φ + S_{H̲} S_{H̲}ᴴ)⁻¹))` (`TWC_final.tex` Eq. 36). -/
+@[nolint defsWithUnderscore]
 def lboPsoFitness {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (N_r_val : ℕ) (M_Phi : Matrix M M ℂ) (S_H : Matrix M N_r ℂ) : ℝ :=
   (((N_r_val : ℂ) • M_Phi + S_H * S_Hᴴ)⁻¹).trace.re
@@ -246,7 +259,7 @@ def lboPsoFitness {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
 lemma lboPsoFitness_def {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (N_r_val : ℕ) (M_Phi : Matrix M M ℂ) (S_H : Matrix M N_r ℂ) :
     lboPsoFitness N_r_val M_Phi S_H =
-      (((N_r_val : ℂ) • M_Phi + S_H * S_Hᴴ)⁻¹).trace.re :=
+      (((N_r_val : ℂ) • M_Phi + S_H * S_Hᴴ)⁻¹).trace.re := by
   rfl
 
 /-- For nonempty `M`, `1 ≤ N_r`, and `M_Phi.PosDef`, `lboPsoFitness` is strictly positive. -/
@@ -267,38 +280,43 @@ theorem lboPsoFitness_pos {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq
   exact htr.1
 
 /-- Personal-best update for minimization (`LBO-PSO`, `TWC_final.tex` Algorithm 2 Line 11). -/
+@[nolint defsWithUnderscore]
 def lboPsoPersonalBestUpdate {α : Type*} (J_curr J_prev : ℝ) (theta_curr theta_prev : α) : α :=
   if J_curr < J_prev then theta_curr else theta_prev
 
 lemma lboPsoPersonalBestUpdate_def {α : Type*} (J_curr J_prev : ℝ) (theta_curr theta_prev : α) :
     lboPsoPersonalBestUpdate J_curr J_prev theta_curr theta_prev =
-      if J_curr < J_prev then theta_curr else theta_prev :=
+      if J_curr < J_prev then theta_curr else theta_prev := by
   rfl
 
 /-- Global-best fitness value over a nonempty swarm `s` for minimization (`TWC_final.tex`
 Algorithm 2 Line 13). -/
+@[nolint defsWithUnderscore]
 def lboPsoGlobalBest {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (fit : ι → ℝ) : ℝ :=
   s.inf' hs fit
 
 theorem lboPsoGlobalBest_le {ι : Type*} {s : Finset ι} (hs : s.Nonempty) (fit : ι → ℝ)
     {p : ι} (hp : p ∈ s) :
-    lboPsoGlobalBest s hs fit ≤ fit p :=
-  Finset.inf'_le fit hp
+    lboPsoGlobalBest s hs fit ≤ fit p := by
+  exact Finset.inf'_le fit hp
 
 /-- Per-sample, per-particle FLOPS `F_1` of `mbs-PSO` (`TWC_final.tex` Section III-D). -/
+@[nolint defsWithUnderscore]
 def mbsPsoSampleFlops (N_t N_r N M : ℕ) : ℕ :=
   4 * (N_t + N_r) * N ^ 2 + 4 * M * N_t * N_r + 4 * M ^ 2 * N_r + (4 * M ^ 3 + M ^ 2 + M)
 
 lemma mbsPsoSampleFlops_def (N_t N_r N M : ℕ) :
     mbsPsoSampleFlops N_t N_r N M =
-      4 * (N_t + N_r) * N ^ 2 + 4 * M * N_t * N_r + 4 * M ^ 2 * N_r + (4 * M ^ 3 + M ^ 2 + M) :=
+      4 * (N_t + N_r) * N ^ 2 + 4 * M * N_t * N_r + 4 * M ^ 2 * N_r + (4 * M ^ 3 + M ^ 2 + M) := by
   rfl
 
 /-- Per-iteration FLOPS of `mbs-PSO` (`TWC_final.tex` Section III-D). -/
+@[nolint defsWithUnderscore]
 def mbsPsoIterFlops (P L_mb N_t N_r N M : ℕ) : ℕ :=
   P * L_mb * mbsPsoSampleFlops N_t N_r N M
 
 /-- Per-iteration FLOPS of full-batch PSO (`TWC_final.tex` Section III-D). -/
+@[nolint defsWithUnderscore]
 def fullBatchPsoIterFlops (P L_B N_t N_r N M : ℕ) : ℕ :=
   P * L_B * mbsPsoSampleFlops N_t N_r N M
 
@@ -311,23 +329,76 @@ theorem fullBatchPsoIterFlops_eq_mul_mbsPsoIterFlops (P N_B L_mb N_t N_r N M : �
   ring
 
 /-- Per-particle, per-iteration FLOPS `F_2` of `LBO-PSO` (`TWC_final.tex` Section III-D). -/
+@[nolint defsWithUnderscore]
 def lboPsoParticleFlops (N_t N_r N : ℕ) : ℕ :=
   4 * (N_t + N_r) * N ^ 2 + 4 * N_t ^ 2 * N_r + (4 * N_t ^ 3 + N_t ^ 2 + N_t) + 2 * N_t ^ 2
 
 lemma lboPsoParticleFlops_def (N_t N_r N : ℕ) :
     lboPsoParticleFlops N_t N_r N =
-      4 * (N_t + N_r) * N ^ 2 + 4 * N_t ^ 2 * N_r + (4 * N_t ^ 3 + N_t ^ 2 + N_t) + 2 * N_t ^ 2 :=
+      4 * (N_t + N_r) * N ^ 2 + 4 * N_t ^ 2 * N_r +
+        (4 * N_t ^ 3 + N_t ^ 2 + N_t) + 2 * N_t ^ 2 := by
   rfl
 
 /-- Per-iteration FLOPS of `LBO-PSO` (`TWC_final.tex` Section III-D). -/
+@[nolint defsWithUnderscore]
 def lboPsoIterFlops (P N_t N_r N : ℕ) : ℕ :=
   P * lboPsoParticleFlops N_t N_r N
 
+/-- End-to-end Problem (P5)-to-(P6) upper bound (`TWC_final.tex` Eqs. (33), (35), (36)):
+for `0 < M < N_r`, positive transmit powers `P`, and `M_Phi.PosDef`,
+`Re(trace(Λ⁻¹ 𝔼[Φ⁻¹])) ≤ (N_r * ‖Λ⁻¹‖₂ / (N_r - M)) * lboPsoFitness N_r M_Phi S_H`. -/
+theorem trace_mul_integral_inv_momentMatchedWishart_le_lboPsoFitness
+    {M N_r : ℕ} (hMN : M < N_r) (hM : 0 < M)
+    {P : Fin M → ℝ} (hP : ∀ m, 0 < P m)
+    {M_Phi : Matrix (Fin M) (Fin M) ℂ} (hM_pos : M_Phi.PosDef)
+    (S_H : Matrix (Fin M) (Fin N_r) ℂ) :
+    let LambdaInv : Matrix (Fin M) (Fin M) ℂ :=
+      Matrix.diagonal fun m : Fin M ↦ ((P m)⁻¹ : ℂ)
+    (LambdaInv * ∫ W : Matrix (Fin M) (Fin M) ℂ, W⁻¹
+        ∂ProbabilityTheory.complexCentralWishartMeasure (Fin N_r)
+          (momentMatchedCovMatrix N_r M_Phi S_H)).trace.re ≤
+      ((N_r : ℝ) * ‖LambdaInv‖ / ((N_r : ℝ) - (M : ℝ))) *
+        lboPsoFitness N_r M_Phi S_H := by
+  intro LambdaInv
+  have hNr_pos : (0 : ℝ) < (N_r : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hNr_c : (N_r : ℂ) ≠ 0 := by exact_mod_cast hNr_pos.ne'
+  have hsub_pos : (0 : ℝ) < (N_r : ℝ) - (M : ℝ) := sub_pos.mpr (Nat.cast_lt.mpr hMN)
+  have hsub_c : ((N_r : ℂ) - (M : ℂ)) = ((((N_r : ℝ) - (M : ℝ)) : ℝ) : ℂ) := by simp
+  have hmatch_pos : (momentMatchedCovMatrix N_r M_Phi S_H).PosDef :=
+    momentMatchedCovMatrix_posDef (by omega) hM_pos S_H
+  have hW_pos : (momentMatchedCovMatrix N_r M_Phi S_H)⁻¹.PosDef := hmatch_pos.inv
+  have htr_eq :
+      (LambdaInv * ∫ W : Matrix (Fin M) (Fin M) ℂ, W⁻¹
+          ∂ProbabilityTheory.complexCentralWishartMeasure (Fin N_r)
+            (momentMatchedCovMatrix N_r M_Phi S_H)).trace.re =
+        (LambdaInv * (momentMatchedCovMatrix N_r M_Phi S_H)⁻¹).trace.re /
+          ((N_r : ℝ) - (M : ℝ)) := by
+    rw [trace_mul_integral_inv_momentMatchedWishart hMN LambdaInv hM_pos S_H, hsub_c,
+      div_eq_mul_inv, ← Complex.ofReal_inv, Complex.re_mul_ofReal, div_eq_mul_inv]
+  have hscale_eq :
+      ((N_r : ℂ) • M_Phi + S_H * S_Hᴴ) =
+        (N_r : ℂ) • momentMatchedCovMatrix N_r M_Phi S_H := by
+    rw [momentMatchedCovMatrix_def, smul_add, smul_smul, mul_inv_cancel₀ hNr_c, one_smul]
+  have hinv_scale :
+      ((N_r : ℂ) • M_Phi + S_H * S_Hᴴ)⁻¹ =
+        ((N_r : ℂ)⁻¹) • (momentMatchedCovMatrix N_r M_Phi S_H)⁻¹ := by
+    rw [hscale_eq]
+    have hdet_ne : (momentMatchedCovMatrix N_r M_Phi S_H).det ≠ 0 := fun h0 ↦ by
+      have hpos := hmatch_pos.det_pos
+      rw [h0] at hpos
+      exact lt_irrefl (0 : ℂ) hpos
+    have hunit : IsUnit (momentMatchedCovMatrix N_r M_Phi S_H).det := hdet_ne.isUnit
+    rw [Matrix.inv_eq_right_inv]
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hNr_c, one_smul,
+      Matrix.mul_nonsing_inv _ hunit]
+  rw [htr_eq, lboPsoFitness_def, hinv_scale]
+  exact ticMinUpperBound_le hMN hM hP hW_pos
+
 end LboPsoAndComplexity
 
-/-! ### Section 3: Non-Degenerate End-to-End Witness and Errata Counterexample -/
+/-! ### Section 3: Non-Degenerate End-to-End Witness and Counterexample -/
 
-section WitnessAndErrata
+section WitnessAndCounterexample
 
 /-- Non-degenerate intended-domain witness (`N_t = 2`, `N_y = 2`, `N_x = 1`, `N_r = 2`, `M = 1`,
 `P_tot = 2`, `σ_n² = 1`, `κ = 1 / 2`) jointly satisfying all system-model, water-filling,
@@ -369,7 +440,7 @@ theorem exists_twoTimescaleMimo_endToEnd_witness :
   exact ⟨V, G, H_eq, S_H, hV, hPhi, hwf, hM, hlbo⟩
 
 /-- Counterexample illustrating why `TWC_final.tex` Eq. (35) must retain
-`N_r - M` from Eq. (34) rather than `N_t - M`: for `N_t = 2`, `M = 2`, `N_r = 4`, and
+`N_r - M` from Eq. (33) rather than `N_t - M`: for `N_t = 2`, `M = 2`, `N_r = 4`, and
 `P = ![1, 1]`, `M < N_r` holds (`4 - 2 = 2 > 0`), whereas `N_t - M = 0` causes the denominator
 `(N_t : ℝ) - (M : ℝ)` to vanish and makes `(N_r * ‖Λ⁻¹‖) / (N_t - M) = 0`, contradicting
 positivity of the left-hand side. -/
@@ -400,6 +471,6 @@ theorem ticMinFactor_nt_ne_nr_counterexample :
   rw [hLHS, hRHS]
   norm_num
 
-end WitnessAndErrata
+end WitnessAndCounterexample
 
 end Papers.arxiv_2206_07276

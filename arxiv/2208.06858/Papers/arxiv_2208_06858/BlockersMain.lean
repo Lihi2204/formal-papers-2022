@@ -34,15 +34,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Blockers and Strict Monotonicity of `pDict`
 
-Formalization of Section 3 (`main.tex:646–705`) and Theorem `\ref{thm:main}` (`main.tex:240–242`)
+Formalization of Section 3 (`main.tex:640–696`) and Theorem 1.2 (`main.tex:224–226`)
 from Alon–Friedgut–Kalai–Kindler (`arXiv:2208.06858`), all under standard Lean axioms:
 
-1. **Blockers (`main.tex:652–666`)**:
+1. **Blockers (`main.tex:646–660`)**:
    `IsBlocker`, `IsDictBlocker`, finite-`n` `lemma_blockers_fin`, and asymptotic `lemma_blockers`.
-2. **Tower Blocker Construction (`main.tex:672–704`)**:
+2. **Tower Blocker Construction (`main.tex:666–696`)**:
    `blockerSize`, `blockerMeasure`, and `exists_dictBlockers` (incorporating the explicit
    `n ≥ n₀(d)` threshold needed for nonemptiness of all `2 * k(d)` partition parts).
-3. **Strict Decay (`main.tex:240–242, 252, 681–686`)**:
+3. **Strict Decay (`main.tex:224–226, 236, 675–680`)**:
    `corollary_pDict_succ_le`, `pDict_two_le_three_eighths`, and `theorem_main`.
 -/
 
@@ -55,7 +55,7 @@ open Finset Filter
 section Blockers
 
 /-- A subset `A ⊆ (Fin t → B)` is a blocker for `(B, 𝒲)` if it intersects every winning set
-in `winningSetFamily B 𝒲 t` (`main.tex:652–654`). -/
+in `winningSetFamily B 𝒲 t` (`main.tex:646–648`). -/
 def IsBlocker (B : Type*) [Fintype B] [DecidableEq B] (𝒲 : Finset (Finset B)) (t : ℕ)
     (A : Finset (Fin t → B)) : Prop :=
   ∀ W ∈ winningSetFamily B 𝒲 t, ¬ Disjoint A W
@@ -153,7 +153,7 @@ private theorem pow_half_le_unifProb_inter_coord_false {t n : ℕ}
     rw [unifProb_sdiff_dictSet (coord a)] at hfkg
     exact (mul_le_mul_of_nonneg_left ih (by norm_num)).trans hfkg
 
-/-- **Lemma `\ref{blockers}` (finite-`n` form, `main.tex:656–666`)**:
+/-- **Lemma 3.2 (finite-`n` form, `main.tex:650–657`)**:
 pairwise disjoint `k`-element blockers covering measure `β` in `({0, 1}^n)^t` decrease the
 maximal success probability from `t` to `t + 1` players by at least `2⁻¹ ^ k * β / k`. -/
 theorem lemma_blockers_fin {t n r k : ℕ} {β : ℝ} (ht : 1 ≤ t) (hn : 1 ≤ n) (hk : 1 ≤ k)
@@ -309,7 +309,7 @@ theorem lemma_blockers_fin {t n r k : ℕ} {β : ℝ} (ht : 1 ≤ t) (hn : 1 ≤
           div_le_div_of_nonneg_right hsum_ge hNpos.le
   exact hsum_sSup.trans (by linarith)
 
-/-- **Lemma `\ref{blockers}` (asymptotic form, `main.tex:656–666`)**:
+/-- **Lemma 3.2 (asymptotic form, `main.tex:650–657`)**:
 if for all sufficiently large `n` there exist pairwise disjoint `k`-element `dictFamily n`-blockers
 covering measure at least `β`, then `pDict (t + 1) ≤ pDict t - 2⁻¹ ^ k * β / k`. -/
 theorem lemma_blockers {t k : ℕ} {β : ℝ} (ht : 1 ≤ t) (hk : 1 ≤ k)
@@ -339,7 +339,7 @@ end Blockers
 
 section BlockerTower
 
-/-- Blocker size sequence `k(d)` (`main.tex:673`): `k(1) = 2` and
+/-- Blocker size sequence `k(d)` (`main.tex:667`): `k(1) = 2` and
 `k(d + 1) = k(d) * Nat.choose (2 * k(d)) (k(d))` for `d ≥ 1`. -/
 def blockerSize : ℕ → ℕ
   | 0 => 1
@@ -387,7 +387,7 @@ theorem blockerSize_pos (d : ℕ) : 0 < blockerSize d := by
     · rw [blockerSize_succ (Nat.succ_pos d')]
       exact Nat.mul_pos ih (Nat.choose_pos (by omega))
 
-/-- Blocker union-measure lower bound `β(d)` (`main.tex:673`): `β(1) = 1` and
+/-- Blocker union-measure lower bound `β(d)` (`main.tex:667`): `β(1) = 1` and
 `β(d + 1) = β(d) / (2 * Nat.choose (2 * k(d)) (k(d)))` for `d ≥ 1`. -/
 noncomputable def blockerMeasure : ℕ → ℝ
   | 0 => 1
@@ -795,7 +795,7 @@ private theorem isDictBlocker_snoc_prod {d n : ℕ} (hd : 1 ≤ d)
   · rw [IndStrategy.mem_winningSet_succ_iff, Fin.init_snoc, Fin.snoc_last]
     exact ⟨hx₁.2, hx₂_win x₁ hx₁.1⟩
 
-/-- **Blocker Construction Lemma (`main.tex:672–704`, repaired with `n ≥ n₀(d)`)**:
+/-- **Lemma 3.3 (`main.tex:666–673`, proof `682–696`, repaired with `n ≥ n₀(d)`)**:
 for every `d ≥ 1`, there exists `n₀ ≥ 1` such that for every `n ≥ n₀`, there exists a family
 of pairwise disjoint `dictFamily n`-blockers on `Fin d → Fin n → Bool`, each of cardinality
 `blockerSize d`, whose union has uniform probability at least `blockerMeasure d`. -/
@@ -880,20 +880,20 @@ end BlockerTower
 
 section MainTheorem
 
-/-- **Corollary (`main.tex:681–686`)**: explicit quantitative drop in `pDict` from `d` to `d + 1`
-players for all `d ≥ 1`. -/
+/-- **Corollary 3.4 (`main.tex:675–680`)**: explicit quantitative drop in `pDict`
+from `d` to `d + 1` players for all `d ≥ 1`. -/
 theorem corollary_pDict_succ_le (d : ℕ) (hd : 1 ≤ d) :
     pDict (d + 1) ≤ pDict d - (2 : ℝ)⁻¹ ^ blockerSize d * blockerMeasure d / blockerSize d := by
   obtain ⟨n₀, _, hn₀⟩ := exists_dictBlockers d hd
   exact lemma_blockers hd (blockerSize_pos d) ⟨n₀, hn₀⟩
 
-/-- Folklore two-player dictator bound (`main.tex:252`): `pDict 2 ≤ 3 / 8`. -/
+/-- Folklore two-player dictator bound (`main.tex:236`): `pDict 2 ≤ 3 / 8`. -/
 theorem pDict_two_le_three_eighths : pDict 2 ≤ 3 / 8 := by
   have h := corollary_pDict_succ_le 1 (le_refl 1)
   rw [pDict_one, blockerSize_one, blockerMeasure_one] at h
   linarith
 
-/-- **Theorem `\ref{thm:main}` (`main.tex:240–242`)**: `pDict (t + 1) < pDict t` for all `t ≥ 1`. -/
+/-- **Theorem 1.2 (`main.tex:224–226`)**: `pDict (t + 1) < pDict t` for all `t ≥ 1`. -/
 theorem theorem_main (t : ℕ) (ht : 1 ≤ t) : pDict (t + 1) < pDict t := by
   have hdrop := corollary_pDict_succ_le t ht
   have hpos : 0 < (2 : ℝ)⁻¹ ^ blockerSize t * blockerMeasure t / blockerSize t := by

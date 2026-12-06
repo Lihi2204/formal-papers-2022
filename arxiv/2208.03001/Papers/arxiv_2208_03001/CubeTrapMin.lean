@@ -10,10 +10,10 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2208_03001.CubeTrap
-public import Papers.arxiv_2208_03001.CubeTrapHoloJets
 public import Papers.arxiv_2208_03001.Defs
-public import Papers.arxiv_2208_03001.GeomElectricField
+import Papers.arxiv_2208_03001.CubeTrap
+import Papers.arxiv_2208_03001.CubeTrapHoloJets
+import Papers.arxiv_2208_03001.GeomElectricField
 import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Basic.Real.Basic
@@ -600,9 +600,9 @@ private lemma trapB_jets :
     HasJet2 (fun x ↦ trapB x 2) ((QJet2.const (3967 / 8200)).add jgyRe) := by
   obtain ⟨hzr, hzi, hyr, hyi, hxr, hxi⟩ := cubeTrap_g_coord_jets
   have hB_near : ∀ᶠ d in 𝓝 (0 : EuclideanSpace ℝ (Fin 3)),
-      let gz := cubeTrap_gHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)))
-      let gy := cubeTrap_gHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ)))
-      let gx := cubeTrap_gHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ))
+      let gz := cubeTrapGHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)))
+      let gy := cubeTrapGHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ)))
+      let gx := cubeTrapGHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ))
       trapB (trapP0 + d) 0 = -gy.im - gz.im ∧
       trapB (trapP0 + d) 1 = -gz.re - gx.im ∧
       trapB (trapP0 + d) 2 = 3967 / 8200 - gx.re + gy.re := by
@@ -681,9 +681,9 @@ private lemma partialDeriv_trapB_jets :
     HasJet2 (fun x ↦ partialDeriv 2 trapB x 2) (jgpxIm.add jgpyIm) := by
   obtain ⟨hzr, hzi, hyr, hyi, hxr, hxi⟩ := cubeTrap_gp_coord_jets
   have hpd_near : ∀ᶠ d in 𝓝 (0 : EuclideanSpace ℝ (Fin 3)),
-      let gpz := cubeTrap_gpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)))
-      let gpy := cubeTrap_gpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ)))
-      let gpx := cubeTrap_gpHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ))
+      let gpz := cubeTrapGpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)))
+      let gpy := cubeTrapGpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ)))
+      let gpx := cubeTrapGpHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ))
       partialDeriv 0 trapB (trapP0 + d) = !₂[-gpy.im - gpz.im, -gpz.re, gpy.re] ∧
       partialDeriv 1 trapB (trapP0 + d) = !₂[-gpz.re, gpz.im - gpx.im, -gpx.re] ∧
       partialDeriv 2 trapB (trapP0 + d) = !₂[gpy.re, -gpx.re, gpx.im + gpy.im] := by
@@ -703,13 +703,13 @@ private lemma partialDeriv_trapB_jets :
         -(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)) := by
       rw [e2ToComplex_apply]; apply Complex.ext <;> simp [x, trapP0]
     have hdx : fourWireHoloDeriv 1 1 (e2ToComplex !₂[x 1, x 2]) =
-        Complex.I * cubeTrap_gpHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ)) := by
+        Complex.I * cubeTrapGpHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ)) := by
       rw [hwx, fourWireHoloDeriv_eq_I_mul_gpHolo]
     have hdy : fourWireHoloDeriv 1 1 (e2ToComplex !₂[x 2, x 0]) =
-        -Complex.I * cubeTrap_gpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ))) := by
+        -Complex.I * cubeTrapGpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ))) := by
       rw [hwy, fourWireHoloDeriv_I_mul_eq]
     have hdz : fourWireHoloDeriv 1 1 (e2ToComplex !₂[x 0, x 1]) =
-        Complex.I * cubeTrap_gpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ))) := by
+        Complex.I * cubeTrapGpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ))) := by
       rw [hwz, fourWireHoloDeriv_eq_I_mul_gpHolo]
     have h1 := hp.2.1; have h2 := hp.2.2.1; have h3 := hp.2.2.2
     rw [hdy, hdz] at h1; rw [hdx, hdz] at h2; rw [hdx, hdy] at h3
@@ -1024,7 +1024,7 @@ inside the open cube `(-1, 1)³`, with nonvanishing magnetic field near `p₀` a
 quadratic bounds `(1 / 2) ‖x - p₀‖² ≤ V x - V p₀ ≤ 10 ‖x - p₀‖²` (spherical-topology
 equipotentials), contrasting with Wing's theorem (`cubeTrap_wing_no_strictLocalMin`). -/
 theorem cubeTrap_strictLocalMin :
-    let B₀ : EuclideanSpace ℝ (Fin 3) := !₂[0, 0, 3967 / 8200]
+    (let B₀ : EuclideanSpace ℝ (Fin 3) := !₂[0, 0, 3967 / 8200]
     let μ : ℝ := 39773910638845119107743744 / 4996602104840552444443775
     let p₀ : EuclideanSpace ℝ (Fin 3) := !₂[-(1 / 4 : ℝ), 0, 0]
     let B := cubeTrapField 1 1 B₀
@@ -1037,7 +1037,7 @@ theorem cubeTrap_strictLocalMin :
     (∀ᶠ x in 𝓝 p₀, (1 / 2 : ℝ) * ‖x - p₀‖ ^ 2 ≤ V x - V p₀ ∧
       V x - V p₀ ≤ 10 * ‖x - p₀‖ ^ 2) ∧
     (∀ᶠ x in 𝓝[≠] p₀, V p₀ < V x) ∧
-    ¬ (∀ᶠ y in 𝓝[≠] p₀, dynPotential μ B p₀ < dynPotential μ B y) := by
+    ¬ (∀ᶠ y in 𝓝[≠] p₀, dynPotential μ B p₀ < dynPotential μ B y)) := by
   intro B₀ μ p₀ B V
   have hB₀ : B₀ = trapB0 := rfl
   have hμ_eq : μ = trapMu := rfl

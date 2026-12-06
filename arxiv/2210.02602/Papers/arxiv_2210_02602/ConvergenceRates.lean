@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Chuan-gang Kang, "Convergence rates of the
+   Kaczmarz-Tanabe method for linear systems", arXiv:2210.02602 (v1),
+   https://arxiv.org/abs/2210.02602. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
 public import Papers.arxiv_2210_02602.TanabeTheory
 
@@ -62,13 +71,12 @@ perturbation-range or full-row-rank conditions are indispensable.
 
 ## Source correspondence
 
-- `arXiv:2210.02602`
-  `Convergence_rates_of_the_Kaczmarz-Tanabe_method_for_linear_systems.tex` (arXiv:2210.02602v1):
-  - `\label{thm.monotone.residue.1}`: `norm_kaczmarzTanabeResidual_succ_sq`,
+- `arXiv:2210.02602v1`
+  (`Convergence_rates_of_the_Kaczmarz-Tanabe_method_for_linear_systems.tex`):
+  - Theorem 2.9 (`L323–331`): `norm_kaczmarzTanabeResidual_succ_sq`,
     `norm_kaczmarzTanabeResidual_succ_sq_le`.
-  - `\label{convergence.error.free}` (`\label{important.result.1}`, `\label{important.result.2}`,
-    `\label{error.formula.1}`, `\label{important.formular}`, `\label{importan.norm}`,
-    `\label{important.iequality}`): `singularValues_kaczmarzIterMatrix_le_one`,
+  - Theorem 2.10 and Eqs. (12)–(18) (`L354–442`):
+    `singularValues_kaczmarzIterMatrix_le_one`,
     `kaczmarzRateFactor`, `kaczmarzRateFactor_eq_l2_opNorm_sq`,
     `singularValues_sqrt_one_sub_kaczmarzIterMatrix_transpose_mul_self`,
     `l2_opNorm_pinv_sqrt_one_sub_transpose_mul_self`,
@@ -77,18 +85,16 @@ perturbation-range or full-row-rank conditions are indispensable.
     `norm_kaczmarzTanabeError_succ_sq_eq_sub_sqrt`,
     `norm_kaczmarzTanabeError_succ_sq_le`, `norm_kaczmarzTanabeError_sq_le_pow`,
     `exists_inconsistent_kaczmarzTanabeError_violates_rate`.
-  - `\label{corollary_for_convergence_rate}`: `kaczmarzStrictRateFactor`,
+  - Corollary 2.11 (`L454–459`): `kaczmarzStrictRateFactor`,
     `kaczmarzStrictRateFactor_lt_one`, `kaczmarzStrictRateFactor_eq_of_rank_eq`,
     `le_norm_sqrt_one_sub_kaczmarzIterMatrix_transpose_mul_self_sq`,
     `norm_kaczmarzIterMatrix_sq_le_strictRateFactor_mul`,
     `norm_kaczmarzTanabeError_succ_sq_le_strict`,
     `norm_kaczmarzTanabeError_sq_le_strict_pow`, `tendsto_kaczmarzTanabeIter`.
-  - `\label{thm.monotone.residue.2}` (`\label{general_residue}`):
+  - Theorem 3.1 and Eq. (22) (`L481–494`):
     `norm_kaczmarzTanabeResidual_succ_sq_perturbed`,
     `norm_kaczmarzTanabeResidual_succ_sq_le_perturbed`.
-  - `\label{convergence.rate.perturbation}` (`\label{formular.estimation.1}`,
-    `\label{formular.estimation.2}`, `\label{recursive.formula}`,
-    `\label{important.inequality.perturbation}`, `\label{important.formula.1}`):
+  - Theorem 3.3 and Eqs. (23)–(27) (`L511–540`):
     `kaczmarzFluctuationFactor`,
     `kaczmarzFluctuationFactor_eq_inv_one_sub_strictRateFactor`,
     `norm_kaczmarzTanabePerturbedError_succ_le_general`,
@@ -102,7 +108,7 @@ perturbation-range or full-row-rank conditions are indispensable.
     `exists_perturbed_error_violates_two_mul_pinv`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_02602
 
@@ -217,7 +223,7 @@ theorem kaczmarzRateFactor_def (A : Matrix (Fin m) (Fin n) ℝ) :
     (kaczmarzRateFactor A) =
       1 - (insert (1 : ℝ) ((Finset.univ : Finset (Fin n)).image
         fun i : Fin n ↦ 1 - (kaczmarzIterMatrix A).toEuclideanLin.singularValues i ^ 2)).min'
-        (Finset.insert_nonempty _ _) := rfl
+        (Finset.insert_nonempty _ _) := by rfl
 
 /-- Strict sub-unit singular-value contraction factor
 `K̄(A) = 1 - min ({1} ∪ {1 - σ_i(Q)² | i : Fin n, σ_i(Q) < 1})` on `(ker A)ᗮ`. -/
@@ -233,7 +239,7 @@ theorem kaczmarzStrictRateFactor_def (A : Matrix (Fin m) (Fin n) ℝ) :
       1 - (insert (1 : ℝ) (((Finset.univ : Finset (Fin n)).filter
         fun i : Fin n ↦ (kaczmarzIterMatrix A).toEuclideanLin.singularValues i < 1).image
         fun i : Fin n ↦ 1 - (kaczmarzIterMatrix A).toEuclideanLin.singularValues i ^ 2)).min'
-        (Finset.insert_nonempty _ _) := rfl
+        (Finset.insert_nonempty _ _) := by rfl
 
 /-- Fluctuation amplification factor
 `max ({1} ∪ {(1 - σ_i(Q)²)⁻¹ | i : Fin n, σ_i(Q) < 1})` governing noise amplification in the
@@ -250,7 +256,7 @@ theorem kaczmarzFluctuationFactor_def (A : Matrix (Fin m) (Fin n) ℝ) :
       (insert (1 : ℝ) (((Finset.univ : Finset (Fin n)).filter
         fun i : Fin n ↦ (kaczmarzIterMatrix A).toEuclideanLin.singularValues i < 1).image
         fun i : Fin n ↦ (1 - (kaczmarzIterMatrix A).toEuclideanLin.singularValues i ^ 2)⁻¹)).max'
-        (Finset.insert_nonempty _ _) := rfl
+        (Finset.insert_nonempty _ _) := by rfl
 
 /-! ### Algebraic properties of `kaczmarzRateFactor`, `kaczmarzStrictRateFactor`, and
 `kaczmarzFluctuationFactor` -/

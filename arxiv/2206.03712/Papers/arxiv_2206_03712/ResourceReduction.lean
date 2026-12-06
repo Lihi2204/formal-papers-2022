@@ -105,12 +105,12 @@ open scoped BigOperators
 
 /-! ### Section 1: Circuit-Linked Single-SUM and Full-Encoder CX Gate-Count Formulas -/
 
-@[expose] public section GateCountDefs
+public section GateCountDefs
 
 /-- Decomposed `CX` gate count `20 * k - 13` of the `k`-bit ripple-carry adder (`k ≥ 1`). -/
 def rcaCXCount (k : ℕ) : ℕ := 20 * k - 13
 /-- Defining equation for `rcaCXCount`. -/
-theorem rcaCXCount_def (k : ℕ) : rcaCXCount k = 20 * k - 13 := rfl
+theorem rcaCXCount_def (k : ℕ) : rcaCXCount k = 20 * k - 13 := by rfl
 
 /-- `rcaCXCount k` equals `6 * #CCX + #CX` of `QuantumInformation.rcaCircuit k` (`k ≥ 1`). -/
 theorem rcaCXCount_eq_decomposedCX (k : ℕ) (hk : 1 ≤ k) : rcaCXCount k =
@@ -128,7 +128,7 @@ theorem rcaCXCount_eq_modRCACircuit (d k : ℕ) (hk : 1 ≤ k) : rcaCXCount k =
 def ck1XCount (d k : ℕ) : ℕ := if 2 * (d - 1) ≤ 2 ^ k then 0 else 2 * d - 2 ^ k - 1
 /-- Defining equation for `ck1XCount`. -/
 theorem ck1XCount_def (d k : ℕ) :
-    ck1XCount d k = if 2 * (d - 1) ≤ 2 ^ k then 0 else 2 * d - 2 ^ k - 1 := rfl
+    ck1XCount d k = if 2 * (d - 1) ≤ 2 ^ k then 0 else 2 * d - 2 ^ k - 1 := by rfl
 
 /-- Circuit bridge: `ck1XCount d k` equals `countControlledX (k + 1) (modCheckIfCircuit d k)`. -/
 theorem ck1XCount_eq_modCheckIfCircuit (d k : ℕ) (hk : 1 ≤ k) (hd1 : 2 ^ (k - 1) < d)
@@ -139,7 +139,7 @@ theorem ck1XCount_eq_modCheckIfCircuit (d k : ℕ) (hk : 1 ≤ k) (hd1 : 2 ^ (k 
 def ckXCountCircuit (d k : ℕ) : ℕ := if 2 * (d - 1) ≤ 2 ^ k then d - 2 else 2 ^ k - d
 /-- Defining equation for `ckXCountCircuit`. -/
 theorem ckXCountCircuit_def (d k : ℕ) :
-    ckXCountCircuit d k = if 2 * (d - 1) ≤ 2 ^ k then d - 2 else 2 ^ k - d := rfl
+    ckXCountCircuit d k = if 2 * (d - 1) ≤ 2 ^ k then d - 2 else 2 ^ k - d := by rfl
 
 /-- Circuit bridge: `ckXCountCircuit d k` equals `countControlledX k (modCheckIfCircuit d k)`. -/
 theorem ckXCountCircuit_eq_modCheckIfCircuit (d k : ℕ) (hk : 1 ≤ k) (hd1 : 2 ^ (k - 1) < d)
@@ -150,7 +150,7 @@ theorem ckXCountCircuit_eq_modCheckIfCircuit (d k : ℕ) (hk : 1 ≤ k) (hd1 : 2
 def ckXCountTable (d k : ℕ) : ℕ := if 2 * (d - 1) ≤ 2 ^ k then d - 1 else 2 ^ k - d
 /-- Defining equation for `ckXCountTable`. -/
 theorem ckXCountTable_def (d k : ℕ) :
-    ckXCountTable d k = if 2 * (d - 1) ≤ 2 ^ k then d - 1 else 2 ^ k - d := rfl
+    ckXCountTable d k = if 2 * (d - 1) ≤ 2 ^ k then d - 1 else 2 ^ k - d := by rfl
 
 /-- Total number of check-if gates (`C_{k+1}X` plus `C_k X`) in the circuit (`d ≤ 2 ^ k`). -/
 theorem ck1XCount_add_ckXCountCircuit {d k : ℕ} (hd : d ≤ 2 ^ k) :
@@ -170,7 +170,8 @@ def conversionCXCountCircuit (d k : ℕ) : ℕ :=
   ∑ i ∈ Finset.Icc d (2 * (d - 1)), InformationTheory.bitHammingDist k (i % 2 ^ k) (i % d)
 /-- Defining equation for `conversionCXCountCircuit`. -/
 theorem conversionCXCountCircuit_def (d k : ℕ) : conversionCXCountCircuit d k =
-    ∑ i ∈ Finset.Icc d (2 * (d - 1)), InformationTheory.bitHammingDist k (i % 2 ^ k) (i % d) := rfl
+    ∑ i ∈ Finset.Icc d (2 * (d - 1)), InformationTheory.bitHammingDist k (i % 2 ^ k) (i % d) :=
+  by rfl
 
 /-- Circuit bridge: `conversionCXCountCircuit d k` equals `#CX` of `modConversionCircuit d k`. -/
 theorem conversionCXCountCircuit_eq_modConversionCircuit (d k : ℕ) (hk : 1 ≤ k)
@@ -183,7 +184,7 @@ def conversionCXCountTable (d : ℕ) : ℕ :=
   ∑ i ∈ Finset.Icc d (2 * (d - 1)), Nat.bitHammingDist i (i % d)
 /-- Defining equation for `conversionCXCountTable`. -/
 theorem conversionCXCountTable_def (d : ℕ) : conversionCXCountTable d =
-    ∑ i ∈ Finset.Icc d (2 * (d - 1)), Nat.bitHammingDist i (i % d) := rfl
+    ∑ i ∈ Finset.Icc d (2 * (d - 1)), Nat.bitHammingDist i (i % d) := by rfl
 
 /-- Exact bridge between Table I's conversion `CX` sum and `conversionCXCountCircuit`. -/
 theorem conversionCXCountTable_eq {d k : ℕ} (hd1 : 2 ^ (k - 1) < d) (hd2 : d ≤ 2 ^ k) :
@@ -199,10 +200,10 @@ def generalMcxCX (m : ℕ) : ℕ :=
 
 /-- Defining equation for `generalMcxCX`. -/
 theorem generalMcxCX_def (m : ℕ) : generalMcxCX m =
-    if m = 0 then 0 else if m = 1 then 1 else if m = 2 then 6 else 24 * (m - 2) := rfl
+    if m = 0 then 0 else if m = 1 then 1 else if m = 2 then 6 else 24 * (m - 2) := by rfl
 
 /-- At `m = 2`, a `C_2 X` (Toffoli) gate decomposes into `6` `CX` gates. -/
-@[simp] theorem generalMcxCX_two : generalMcxCX 2 = 6 := rfl
+@[simp] theorem generalMcxCX_two : generalMcxCX 2 = 6 := by rfl
 
 /-- For `m ≥ 3`, Barenco et al. decompose `C_m X` into `4 * (m - 2)` Toffolis = `24 * (m - 2)` `CX`
 gates. -/
@@ -215,7 +216,7 @@ def checkIfCXGeneral (d k : ℕ) : ℕ :=
   generalMcxCX (k + 1) * ck1XCount d k + generalMcxCX k * ckXCountCircuit d k
 /-- Defining equation for `checkIfCXGeneral`. -/
 theorem checkIfCXGeneral_def (d k : ℕ) : checkIfCXGeneral d k =
-    generalMcxCX (k + 1) * ck1XCount d k + generalMcxCX k * ckXCountCircuit d k := rfl
+    generalMcxCX (k + 1) * ck1XCount d k + generalMcxCX k * ckXCountCircuit d k := by rfl
 
 /-- For `k ≥ 3`, `checkIfCXGeneral d k = 24 * (k - 1) * ck1XCount d k +
 24 * (k - 2) * ckXCountCircuit d k`. -/
@@ -238,13 +239,13 @@ def checkIfCXGeneralTable (d k : ℕ) : ℕ :=
   generalMcxCX (k + 1) * ck1XCount d k + generalMcxCX k * ckXCountTable d k
 /-- Defining equation for `checkIfCXGeneralTable`. -/
 theorem checkIfCXGeneralTable_def (d k : ℕ) : checkIfCXGeneralTable d k =
-    generalMcxCX (k + 1) * ck1XCount d k + generalMcxCX k * ckXCountTable d k := rfl
+    generalMcxCX (k + 1) * ck1XCount d k + generalMcxCX k * ckXCountTable d k := by rfl
 
 /-- Decomposed `CX` count of the check-if block under quantum multiplexing. -/
 def checkIfCXMultiplexed (d k : ℕ) : ℕ := 6 * ck1XCount d k + ckXCountCircuit d k
 /-- Defining equation for `checkIfCXMultiplexed`. -/
 theorem checkIfCXMultiplexed_def (d k : ℕ) :
-    checkIfCXMultiplexed d k = 6 * ck1XCount d k + ckXCountCircuit d k := rfl
+    checkIfCXMultiplexed d k = 6 * ck1XCount d k + ckXCountCircuit d k := by rfl
 
 /-- Circuit bridge: for `k ≥ 1`, `2 ^ (k - 1) < d ≤ 2 ^ k`, and any control pattern `pat`,
 `checkIfCXMultiplexed d k` equals the check-if gate counts of `modCheckIfCircuit d k` weighted by
@@ -269,13 +270,13 @@ theorem checkIfCXMultiplexed_eq_circuits (d k : ℕ) (hk : 1 ≤ k) (hd1 : 2 ^ (
 def checkIfCXMultiplexedTable (d k : ℕ) : ℕ := 6 * ck1XCount d k + ckXCountTable d k
 /-- Defining equation for `checkIfCXMultiplexedTable`. -/
 theorem checkIfCXMultiplexedTable_def (d k : ℕ) :
-    checkIfCXMultiplexedTable d k = 6 * ck1XCount d k + ckXCountTable d k := rfl
+    checkIfCXMultiplexedTable d k = 6 * ck1XCount d k + ckXCountTable d k := by rfl
 
 /-- Single-SUM `CX` gate count `N_SUM` under the general decomposition. -/
 def nSumGeneral (d k : ℕ) : ℕ := rcaCXCount k + checkIfCXGeneral d k + conversionCXCountCircuit d k
 /-- Defining equation for `nSumGeneral`. -/
 theorem nSumGeneral_def (d k : ℕ) :
-    nSumGeneral d k = rcaCXCount k + checkIfCXGeneral d k + conversionCXCountCircuit d k := rfl
+    nSumGeneral d k = rcaCXCount k + checkIfCXGeneral d k + conversionCXCountCircuit d k := by rfl
 
 /-- Circuit bridge equating `nSumGeneral d k` to the sum of Stage 1, Stage 2 (Barenco-weighted),
 and Stage 3 decomposed `CX` counts of `modRCACircuit`, `modCheckIfCircuit`, and
@@ -296,7 +297,7 @@ def nSumMultiplexed (d k : ℕ) : ℕ :=
   rcaCXCount k + checkIfCXMultiplexed d k + conversionCXCountCircuit d k
 /-- Defining equation for `nSumMultiplexed`. -/
 theorem nSumMultiplexed_def (d k : ℕ) : nSumMultiplexed d k =
-    rcaCXCount k + checkIfCXMultiplexed d k + conversionCXCountCircuit d k := rfl
+    rcaCXCount k + checkIfCXMultiplexed d k + conversionCXCountCircuit d k := by rfl
 
 /-- Circuit bridge equating `nSumMultiplexed d k` to the sum of Stage 1, Stage 2
 (multiplexing-weighted via `multiplexedCk1XCircuit` and `multiplexedPatternCkXCircuit`), and
@@ -321,14 +322,14 @@ def nSumGeneralTable (d k : ℕ) : ℕ :=
   rcaCXCount k + checkIfCXGeneralTable d k + conversionCXCountTable d
 /-- Defining equation for `nSumGeneralTable`. -/
 theorem nSumGeneralTable_def (d k : ℕ) : nSumGeneralTable d k =
-    rcaCXCount k + checkIfCXGeneralTable d k + conversionCXCountTable d := rfl
+    rcaCXCount k + checkIfCXGeneralTable d k + conversionCXCountTable d := by rfl
 
 /-- Table I counterpart of `nSumMultiplexed`. -/
 def nSumMultiplexedTable (d k : ℕ) : ℕ :=
   rcaCXCount k + checkIfCXMultiplexedTable d k + conversionCXCountTable d
 /-- Defining equation for `nSumMultiplexedTable`. -/
 theorem nSumMultiplexedTable_def (d k : ℕ) : nSumMultiplexedTable d k =
-    rcaCXCount k + checkIfCXMultiplexedTable d k + conversionCXCountTable d := rfl
+    rcaCXCount k + checkIfCXMultiplexedTable d k + conversionCXCountTable d := by rfl
 
 /-- For every `d ≥ 2`, the unit-rate QRS encoder uses strictly positively many `SUM` gates
 (`qrsEncoderSumCount d = (d ^ 2 + d - 4) / 2`). -/
@@ -339,13 +340,14 @@ theorem qrsEncoderSumCount_pos {d : ℕ} (hd : 2 ≤ d) : 0 < qrsEncoderSumCount
 /-- Full-encoder `CX` gate count `N_tot` under the general decomposition. -/
 def nTotGeneral (d k : ℕ) : ℕ := qrsEncoderSumCount d * nSumGeneral d k
 /-- Defining equation for `nTotGeneral`. -/
-theorem nTotGeneral_def (d k : ℕ) : nTotGeneral d k = qrsEncoderSumCount d * nSumGeneral d k := rfl
+theorem nTotGeneral_def (d k : ℕ) :
+    nTotGeneral d k = qrsEncoderSumCount d * nSumGeneral d k := by rfl
 
 /-- Full-encoder `CX` gate count `N_tot` under quantum multiplexing. -/
 def nTotMultiplexed (d k : ℕ) : ℕ := qrsEncoderSumCount d * nSumMultiplexed d k
 /-- Defining equation for `nTotMultiplexed`. -/
 theorem nTotMultiplexed_def (d k : ℕ) :
-    nTotMultiplexed d k = qrsEncoderSumCount d * nSumMultiplexed d k := rfl
+    nTotMultiplexed d k = qrsEncoderSumCount d * nSumMultiplexed d k := by rfl
 
 /-- Two-qubit gate count of the check-if block under Ralph et al.'s `2 * m - 1` decomposition of
 `C_m X` (`2 * k + 1` per `C_{k+1}X` gate and `2 * k - 1` per `C_k X` gate). -/
@@ -353,7 +355,7 @@ def checkIfRalph (d k : ℕ) : ℕ :=
   (2 * k + 1) * ck1XCount d k + (2 * k - 1) * ckXCountCircuit d k
 /-- Defining equation for `checkIfRalph`. -/
 theorem checkIfRalph_def (d k : ℕ) :
-    checkIfRalph d k = (2 * k + 1) * ck1XCount d k + (2 * k - 1) * ckXCountCircuit d k := rfl
+    checkIfRalph d k = (2 * k + 1) * ck1XCount d k + (2 * k - 1) * ckXCountCircuit d k := by rfl
 
 /-- Closed-form table counterpart of `checkIfRalph` applying Ralph et al.'s `2 * m - 1` rule to
 `ck1XCount` and `ckXCountTable`. -/
@@ -361,7 +363,7 @@ def checkIfRalphTable (d k : ℕ) : ℕ :=
   (2 * k + 1) * ck1XCount d k + (2 * k - 1) * ckXCountTable d k
 /-- Defining equation for `checkIfRalphTable`. -/
 theorem checkIfRalphTable_def (d k : ℕ) :
-    checkIfRalphTable d k = (2 * k + 1) * ck1XCount d k + (2 * k - 1) * ckXCountTable d k := rfl
+    checkIfRalphTable d k = (2 * k + 1) * ck1XCount d k + (2 * k - 1) * ckXCountTable d k := by rfl
 
 /-- Single-SUM two-qubit gate count `N_SUM` applying Ralph et al.'s `2 * m - 1` rule to the
 check-if `C_k X` and `C_{k+1}X` gates while retaining the `6`-`CX` qubit Toffoli decomposition
@@ -369,21 +371,21 @@ check-if `C_k X` and `C_{k+1}X` gates while retaining the `6`-`CX` qubit Toffoli
 def nSumRalph (d k : ℕ) : ℕ := rcaCXCount k + checkIfRalph d k + conversionCXCountCircuit d k
 /-- Defining equation for `nSumRalph`. -/
 theorem nSumRalph_def (d k : ℕ) :
-    nSumRalph d k = rcaCXCount k + checkIfRalph d k + conversionCXCountCircuit d k := rfl
+    nSumRalph d k = rcaCXCount k + checkIfRalph d k + conversionCXCountCircuit d k := by rfl
 
 /-- Full-encoder two-qubit gate count `N_tot` applying Ralph et al.'s `2 * m - 1` rule to the
 check-if `C_k X` and `C_{k+1}X` gates while retaining the `6`-`CX` qubit Toffoli decomposition
 (`rcaCXCount k = 20 * k - 13`) in the ripple-carry adder stage. -/
 def nTotRalph (d k : ℕ) : ℕ := qrsEncoderSumCount d * nSumRalph d k
 /-- Defining equation for `nTotRalph`. -/
-theorem nTotRalph_def (d k : ℕ) : nTotRalph d k = qrsEncoderSumCount d * nSumRalph d k := rfl
+theorem nTotRalph_def (d k : ℕ) : nTotRalph d k = qrsEncoderSumCount d * nSumRalph d k := by rfl
 
 /-- Two-qubit gate count `11 * k - 7` (`k ≥ 1`) of the `k`-bit ripple-carry adder when each of the
 `3 * k - 2` Toffoli (`C_2 X`) gates is decomposed into `2 * 2 - 1 = 3` two-qubit gates under Ralph
 et al.'s `2 * m - 1` rule (`3 * (3 * k - 2) + (2 * k - 1) = 11 * k - 7`). -/
 def rcaRalphCount (k : ℕ) : ℕ := 11 * k - 7
 /-- Defining equation for `rcaRalphCount`. -/
-theorem rcaRalphCount_def (k : ℕ) : rcaRalphCount k = 11 * k - 7 := rfl
+theorem rcaRalphCount_def (k : ℕ) : rcaRalphCount k = 11 * k - 7 := by rfl
 
 /-- Circuit bridge: `rcaRalphCount k` equals `3 * #CCX + #CX` of `modRCACircuit d k` (`k ≥ 1`). -/
 theorem rcaRalphCount_eq_modRCACircuit (d k : ℕ) (hk : 1 ≤ k) : rcaRalphCount k =
@@ -399,7 +401,7 @@ def nSumRalphFull (d k : ℕ) : ℕ :=
   rcaRalphCount k + checkIfRalph d k + conversionCXCountCircuit d k
 /-- Defining equation for `nSumRalphFull`. -/
 theorem nSumRalphFull_def (d k : ℕ) :
-    nSumRalphFull d k = rcaRalphCount k + checkIfRalph d k + conversionCXCountCircuit d k := rfl
+    nSumRalphFull d k = rcaRalphCount k + checkIfRalph d k + conversionCXCountCircuit d k := by rfl
 
 /-- Circuit bridge equating `nSumRalphFull d k` to the sum of ripple-carry (`3 * #CCX + #CX`),
 check-if (`(2 * k + 1) * #C_{k+1}X + (2 * k - 1) * #C_k X`), and modular-conversion (`#CX`)
@@ -422,13 +424,13 @@ multi-controlled `X` gates (`rcaRalphCount k` plus `checkIfRalph d k`). -/
 def nTotRalphFull (d k : ℕ) : ℕ := qrsEncoderSumCount d * nSumRalphFull d k
 /-- Defining equation for `nTotRalphFull`. -/
 theorem nTotRalphFull_def (d k : ℕ) :
-    nTotRalphFull d k = qrsEncoderSumCount d * nSumRalphFull d k := rfl
+    nTotRalphFull d k = qrsEncoderSumCount d * nSumRalphFull d k := by rfl
 
 end GateCountDefs
 
 /-! ### Section 2: Exact CX Savings, Strict Gate Reduction (`d ≥ 3`), and Closed-Form Check-If -/
 
-@[expose] public section GateReductionTheorems
+public section GateReductionTheorems
 
 private lemma checkIfCX_diff_of_le {k m : ℕ} (hk : 3 ≤ k) :
     24 * (k - 2) * m = m + (24 * k - 49) * m := by
@@ -576,7 +578,7 @@ end GateReductionTheorems
 
 /-! ### Section 3: Octave Crossings, `d = 139` Erratum, and Comparison with Ralph et al. -/
 
-@[expose] public section NonMonotonicityAndRalph
+public section NonMonotonicityAndRalph
 
 /-- At `d = 31` (`k = 5`), `29` gates of type `C_6 X` exceed `9` gates of type `C_7 X` at `d = 37`.
 -/

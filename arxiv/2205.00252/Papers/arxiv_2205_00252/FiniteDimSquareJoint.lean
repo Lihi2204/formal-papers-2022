@@ -57,21 +57,20 @@ truncated-orbit linear independence criterion.
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2205.00252v1, Section 2): $(T^\dagger)^2$ cyclicity bounds
-(lines 212–217), Lemma 2.4 (`\label{lem 2.4}`,
-lines 219–236), Theorem 2.5 & Remark 2.6 (`\label{thm 2.5}`, lines 239–332),
-Unnumbered Remark on cyclic subspaces without basis vectors (lines 609–614), Proposition 2.9
-(`\label{pro 2.9}`, lines 620–663), and Theorem 2.10 (`\label{thm 2.10}`, lines 667–680).
+(lines 212–217), Lemma 2.4 (lines 219–236), Theorem 2.5 & Remark 2.6 (lines 239–332),
+Remark 2.9 on cyclic subspaces without basis vectors (lines 609–614), Proposition 2.10
+(lines 620–663), and Theorem 2.11 (lines 667–680).
 
 ## Formalization Notes
 
 In `main.tex` (arXiv:2205.00252v1): (1) the $(T^*)^2$ cyclicity
 bound `(ii)` (line 216) requires $k$ to be minimal (`isCyclicSubspace_adjoint_sq_iff_min_index`,
 refuted without minimality by `counterexample_unguarded_isCyclicSubspace_adjoint_sq`); (2)
-Proposition 2.9 (`\label{pro 2.9}`, lines 620–622) omits the nilpotency hypotheses
+Proposition 2.10 (lines 620–622) omits the nilpotency hypotheses
 $T^{*l(r+1)}x = 0$ and $T^{*l(s+1)}y = 0$ from its proof (line 624) and distinctness for set
 unions (`linearIndependent_sumElim_adjoint_pow_iff`, `linearIndependent_union_adjoint_pow_iff`,
-`counterexample_unguarded_two_orbit_donoghue`); and (3) Theorem 2.10 (`\label{thm 2.10}`,
-lines 667–669) requires $1 \le n$ since at $n = 0$ ($\mathbb{N} = \{0, 1, \dots\}$), $M = \{0\}$
+`counterexample_unguarded_two_orbit_donoghue`); and (3) Theorem 2.11 (lines 667–669)
+requires $1 \le n$ since at $n = 0$ ($\mathbb{N} = \{0, 1, \dots\}$), $M = \{0\}$
 whereas $e_{-1}$ is undefined and any nonzero $(\alpha, \beta)$ (or $\beta e_0$ for $\beta \neq 0$)
 spans a nonzero subspace (`counterexample_joint_invt_adjoint_sq_cube_zero_dim`).
 -/

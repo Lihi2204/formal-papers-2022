@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Ivan Oseledets,
-   "Spectral Neural Operators", arXiv:2205.10573 (v1), https://arxiv.org/abs/2205.10573.
+   "Spectral Neural Operators", arXiv:2205.10573 (v2), https://arxiv.org/abs/2205.10573.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -13,8 +13,8 @@ module
 public import PaperLib.Analysis.OrthogonalPolynomials.ChebyshevDeriv
 public import PaperLib.Analysis.OrthogonalPolynomials.ChebyshevLobatto
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Orthogonality
-public import Papers.arxiv_2205_10573.FourierDuality
 
+import Papers.arxiv_2205_10573.FourierDuality
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -25,7 +25,7 @@ import Mathlib.Topology.Algebra.Polynomial
 # Chebyshev--Lobatto Duality, Aliasing, Smoothness Compression, and Lossless Calculus
 
 Continuous and discrete Chebyshev foundations of Spectral Neural Operators on `[-1, 1]` from
-V. Fanaskov and I. Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v1`):
+V. Fanaskov and I. Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v2`):
 
 1. **Chebyshev--Lobatto grid, aliasing & discrete orthogonality**: `(n + 1)`-point grid
    `chebyshevGrid n k = \cos(k \pi / n)` (`k = 0, \dots, n`), reversed-index identification with
@@ -61,18 +61,18 @@ V. Fanaskov and I. Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v1`)
 
 ## Source correspondence
 
-* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v1`
-  (`https://arxiv.org/abs/2205.10573`, CC0 1.0): Sections 1–3 (`\label{section:Introduction}`,
-  `\label{section:Chebyshev_and_trigonometric_polynomials}` including lossless product and
-  integration on line 127 citing Mason--Handscomb Equations (2.43) and (2.49), and
-  `\label{subsection:Activation_functions_and_aliasing}`).
+* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v2`
+  (`https://arxiv.org/abs/2205.10573`, CC0 1.0): Section 1 (Introduction), Section 2
+  (Chebyshev and trigonometric polynomials, including lossless product and integration on
+  `main.tex` line 129 citing Mason--Handscomb Equations (2.43) and (2.49)), and Section 3.1
+  (Activation functions and aliasing).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_10573
 
@@ -82,16 +82,17 @@ open Polynomial.Chebyshev Polynomial MeasureTheory intervalIntegral
 
 /-- The `(n + 1)`-point Chebyshev--Lobatto grid `x_k = \cos(k \pi / n)` (`k = 0, \dots, n`)
 ordered from `1` down to `-1`, totalized to `1` when `n = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def chebyshevGrid (n : ℕ) (k : Fin (n + 1)) : ℝ :=
   if n = 0 then 1 else Real.cos ((k : ℝ) * Real.pi / (n : ℝ))
 
 /-- Definitional unfolding of `chebyshevGrid`. -/
 theorem chebyshevGrid_def (n : ℕ) : chebyshevGrid n =
-    fun k : Fin (n + 1) ↦ if n = 0 then 1 else Real.cos ((k : ℝ) * Real.pi / (n : ℝ)) := rfl
+    fun k : Fin (n + 1) ↦ if n = 0 then 1 else Real.cos ((k : ℝ) * Real.pi / (n : ℝ)) := by rfl
 
 /-- Pointwise evaluation of `chebyshevGrid`. -/
 @[simp, grind =] theorem chebyshevGrid_apply (n : ℕ) (k : Fin (n + 1)) :
-    chebyshevGrid n k = if n = 0 then 1 else Real.cos ((k : ℝ) * Real.pi / (n : ℝ)) := rfl
+    chebyshevGrid n k = if n = 0 then 1 else Real.cos ((k : ℝ) * Real.pi / (n : ℝ)) := by rfl
 
 /-- Cosine formula for `chebyshevGrid n k` when `1 ≤ n`. -/
 theorem chebyshevGrid_of_one_le {n : ℕ} (hn : 1 ≤ n) (k : Fin (n + 1)) :
@@ -139,16 +140,17 @@ theorem eval_T_alias_sub_chebyshevGrid {n : ℕ} (hn : 1 ≤ n) {q m : ℕ} (hm 
 
 /-- Trapezoidal / Lobatto endpoint quadrature weight on `Fin (n + 1)`: `1 / 2` at `k = 0, n`
 and `1` on `0 < k < n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lobattoWeight (n : ℕ) (k : Fin (n + 1)) : ℝ :=
   if k.val = 0 ∨ k.val = n then 1 / 2 else 1
 
 /-- Definitional unfolding of `lobattoWeight`. -/
 theorem lobattoWeight_def (n : ℕ) :
-    lobattoWeight n = fun k : Fin (n + 1) ↦ if k.val = 0 ∨ k.val = n then 1 / 2 else 1 := rfl
+    lobattoWeight n = fun k : Fin (n + 1) ↦ if k.val = 0 ∨ k.val = n then 1 / 2 else 1 := by rfl
 
 /-- Pointwise evaluation of `lobattoWeight`. -/
 @[simp, grind =] theorem lobattoWeight_apply (n : ℕ) (k : Fin (n + 1)) :
-    lobattoWeight n k = if k.val = 0 ∨ k.val = n then 1 / 2 else 1 := rfl
+    lobattoWeight n k = if k.val = 0 ∨ k.val = n then 1 / 2 else 1 := by rfl
 
 private lemma sum_fin_succ_split {n : ℕ} (hn : 1 ≤ n) (g : ℕ → ℝ) :
     (∑ k : Fin (n + 1), (if k.val = 0 ∨ k.val = n then (1 / 2 : ℝ) else 1) * g k.val) =
@@ -275,6 +277,7 @@ theorem sum_lobattoWeight_mul_eval_T_chebyshevGrid {n : ℕ} (hn : 1 ≤ n)
 
 /-- Explicit DCT-I analysis formula extracting the `i`-th Chebyshev coefficient on
 `chebyshevGrid n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dct1Coeff (n : ℕ) (u : Fin (n + 1) → ℝ) (i : Fin (n + 1)) : ℝ :=
   (2 * lobattoWeight n i / (n : ℝ)) *
     ∑ k : Fin (n + 1), lobattoWeight n k * u k * (T ℝ (i : ℕ)).eval (chebyshevGrid n k)
@@ -282,12 +285,12 @@ noncomputable def dct1Coeff (n : ℕ) (u : Fin (n + 1) → ℝ) (i : Fin (n + 1)
 /-- Definitional unfolding of `dct1Coeff`. -/
 theorem dct1Coeff_def (n : ℕ) (u : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :
     dct1Coeff n u i = (2 * lobattoWeight n i / (n : ℝ)) *
-      ∑ k : Fin (n + 1), lobattoWeight n k * u k * (T ℝ (i : ℕ)).eval (chebyshevGrid n k) := rfl
+      ∑ k : Fin (n + 1), lobattoWeight n k * u k * (T ℝ (i : ℕ)).eval (chebyshevGrid n k) := by rfl
 
 /-- Pointwise evaluation of `dct1Coeff`. -/
 @[simp, grind =] theorem dct1Coeff_apply (n : ℕ) (u : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :
     dct1Coeff n u i = (2 * lobattoWeight n i / (n : ℝ)) *
-      ∑ k : Fin (n + 1), lobattoWeight n k * u k * (T ℝ (i : ℕ)).eval (chebyshevGrid n k) := rfl
+      ∑ k : Fin (n + 1), lobattoWeight n k * u k * (T ℝ (i : ℕ)).eval (chebyshevGrid n k) := by rfl
 
 /-- Pointwise DCT-I inversion identity on `chebyshevGrid n` (`1 ≤ n`). -/
 theorem dct1Coeff_sum_eval_T {n : ℕ} (hn : 1 ≤ n) (c : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :
@@ -315,6 +318,7 @@ theorem dct1Coeff_sum_eval_T {n : ℕ} (hn : 1 ≤ n) (c : Fin (n + 1) → ℝ) 
 
 /-- DCT-I linear isomorphism (`1 ≤ n`) between degree-`≤ n` Chebyshev coefficients and grid
 evaluations on `chebyshevGrid n`, with explicit Lobatto-weighted inverse `dct1Coeff n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dct1Equiv {n : ℕ} (hn : 1 ≤ n) :
     (Fin (n + 1) → ℝ) ≃ₗ[ℝ] (Fin (n + 1) → ℝ) where
   toFun c k := ∑ i : Fin (n + 1), c i * (T ℝ (i : ℕ)).eval (chebyshevGrid n k)
@@ -335,11 +339,11 @@ noncomputable def dct1Equiv {n : ℕ} (hn : 1 ≤ n) :
 /-- Forward evaluation of `dct1Equiv` as a Chebyshev polynomial sum on `chebyshevGrid n`. -/
 @[simp, grind =] theorem dct1Equiv_apply {n : ℕ} (hn : 1 ≤ n) (c : Fin (n + 1) → ℝ)
     (k : Fin (n + 1)) :
-    dct1Equiv hn c k = ∑ i : Fin (n + 1), c i * (T ℝ (i : ℕ)).eval (chebyshevGrid n k) := rfl
+    dct1Equiv hn c k = ∑ i : Fin (n + 1), c i * (T ℝ (i : ℕ)).eval (chebyshevGrid n k) := by rfl
 
 /-- Inverse evaluation of `dct1Equiv` as `dct1Coeff`. -/
 @[simp, grind =] theorem dct1Equiv_symm_apply {n : ℕ} (hn : 1 ≤ n) (u : Fin (n + 1) → ℝ)
-    (i : Fin (n + 1)) : (dct1Equiv hn).symm u i = dct1Coeff n u i := rfl
+    (i : Fin (n + 1)) : (dct1Equiv hn).symm u i = dct1Coeff n u i := by rfl
 
 /-- Bridge between `dct1Equiv hn` and `chebyshevSeries (Finset.range (n + 1))`. -/
 theorem dct1Equiv_apply_eq_chebyshevSeries {n : ℕ} (hn : 1 ≤ n) (ξ : ℕ → ℝ) (k : Fin (n + 1)) :
@@ -361,18 +365,19 @@ theorem dct1Equiv_symm_chebyshevSeries {n : ℕ} (hn : 1 ≤ n) (ξ : ℕ → �
 /-! ### Section 3: Continuous Chebyshev Coefficients, `O(n^{-m})` Compression & Lossless Calculus -/
 
 /-- Continuous `n`-th Chebyshev series coefficient of `f : ℝ → ℝ` against `measureT`. -/
+@[nolint defsWithUnderscore]
 noncomputable def chebyshevCoeff (f : ℝ → ℝ) (n : ℕ) : ℝ :=
   (if n = 0 then 1 / Real.pi else 2 / Real.pi) * ∫ x, f x * (T ℝ n).eval x ∂measureT
 
 /-- Definitional unfolding of `chebyshevCoeff`. -/
 theorem chebyshevCoeff_def (f : ℝ → ℝ) (n : ℕ) :
     chebyshevCoeff f n =
-      (if n = 0 then 1 / Real.pi else 2 / Real.pi) * ∫ x, f x * (T ℝ n).eval x ∂measureT := rfl
+      (if n = 0 then 1 / Real.pi else 2 / Real.pi) * ∫ x, f x * (T ℝ n).eval x ∂measureT := by rfl
 
 /-- Pointwise evaluation of `chebyshevCoeff`. -/
 @[simp, grind =] theorem chebyshevCoeff_apply (f : ℝ → ℝ) (n : ℕ) :
     chebyshevCoeff f n =
-      (if n = 0 then 1 / Real.pi else 2 / Real.pi) * ∫ x, f x * (T ℝ n).eval x ∂measureT := rfl
+      (if n = 0 then 1 / Real.pi else 2 / Real.pi) * ∫ x, f x * (T ℝ n).eval x ∂measureT := by rfl
 
 /-- Exact continuous Chebyshev coefficient extraction on `chebyshevSeries s ξ`. -/
 theorem chebyshevCoeff_chebyshevSeries (s : Finset ℕ) (ξ : ℕ → ℝ) (n : ℕ) :

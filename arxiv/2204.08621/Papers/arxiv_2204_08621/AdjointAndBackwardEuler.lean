@@ -68,20 +68,20 @@ together with canonical bridges to `VariationalAnalysis.proximalOp`, `TauCeti.pr
 
 ## Source correspondence
 
-- : `IsNeuralOdeSolution`
-- , : `adjoint_sensitivity_fderiv_apply`,
+- `Eq. (1)` (`main_arxiv.tex:230`): `IsNeuralOdeSolution`
+- `Eq. (2)`–`Eq. (3)` (`main_arxiv.tex:241–248`): `adjoint_sensitivity_fderiv_apply`,
   `adjoint_sensitivity_hasFDerivAt`, `adjoint_sensitivity_gradient`,
   `adjoint_sensitivity_gradient_eq`, `adjoint_sensitivity_gradient_eq_of_isNeuralOdeSolution`
-- : `IsBackwardEulerStep`,
+- `Eq. (4)` (`main_arxiv.tex:468`): `IsBackwardEulerStep`,
   `isBackwardEulerStep_iff_backwardEulerTableau`, `isBackwardEulerStep_iff_bdf1`
-- , : `proxBackwardEulerObj`,
+- `Eq. (5)` (`main_arxiv.tex:474`): `proxBackwardEulerObj`,
   `IsProxBackwardEulerStep`, `isProxBackwardEulerStep_iff_isBackwardEulerStep_of_convexOn`,
   `mem_moreauYosidaResolvent_iff_isProxBackwardEulerStep`,
   `eq_proximalOp_of_isProxBackwardEulerStep_of_convexOn`,
   `eq_proximalMap_of_isProxBackwardEulerStep_of_convexOn`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -216,6 +216,7 @@ section NeuralODE
 
 /-- A trajectory `h : ℝ → H` solves the Neural ODE `dh/dt = f(h(t), t, θ)` on `[0, T]` with
 initial condition `h(0) = h₀`. -/
+@[nolint defsWithUnderscore]
 def IsNeuralOdeSolution {H Θ : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     (f : H → ℝ → Θ → H) (θ : Θ) (h₀ : H) (h : ℝ → H) (T : ℝ) : Prop :=
   h 0 = h₀ ∧ ∀ t ∈ Set.Icc 0 T, HasDerivAt h (f (h t) t θ) t
@@ -224,13 +225,13 @@ def IsNeuralOdeSolution {H Θ : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H
 theorem isNeuralOdeSolution_def {H Θ : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     (f : H → ℝ → Θ → H) (θ : Θ) (h₀ : H) (h : ℝ → H) (T : ℝ) :
     IsNeuralOdeSolution f θ h₀ h T ↔
-      h 0 = h₀ ∧ ∀ t ∈ Set.Icc 0 T, HasDerivAt h (f (h t) t θ) t := Iff.rfl
+      h 0 = h₀ ∧ ∀ t ∈ Set.Icc 0 T, HasDerivAt h (f (h t) t θ) t := by exact Iff.rfl
 
 /-- Characterization of `IsNeuralOdeSolution`. -/
 @[simp] theorem isNeuralOdeSolution_iff {H Θ : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     (f : H → ℝ → Θ → H) (θ : Θ) (h₀ : H) (h : ℝ → H) (T : ℝ) :
     IsNeuralOdeSolution f θ h₀ h T ↔
-      h 0 = h₀ ∧ ∀ t ∈ Set.Icc 0 T, HasDerivAt h (f (h t) t θ) t := Iff.rfl
+      h 0 = h₀ ∧ ∀ t ∈ Set.Icc 0 T, HasDerivAt h (f (h t) t θ) t := by exact Iff.rfl
 
 /-- Directional derivative formula for the continuous-time Neural ODE adjoint sensitivity
 method: for every parameter perturbation
@@ -549,6 +550,7 @@ end NeuralODE
 section BackwardEuler
 
 /-- One step of the implicit backward Euler scheme `h_{k+1} = h_k + s • f(h_{k+1})`. -/
+@[nolint defsWithUnderscore]
 def IsBackwardEulerStep {H : Type*} [AddCommMonoid H] [Module ℝ H]
     (f : H → H) (s : ℝ) (h_k h_next : H) : Prop :=
   h_next = h_k + s • f h_next
@@ -556,15 +558,16 @@ def IsBackwardEulerStep {H : Type*} [AddCommMonoid H] [Module ℝ H]
 /-- Definitional unfolding of `IsBackwardEulerStep`. -/
 theorem isBackwardEulerStep_def {H : Type*} [AddCommMonoid H] [Module ℝ H]
     (f : H → H) (s : ℝ) (h_k h_next : H) :
-    IsBackwardEulerStep f s h_k h_next ↔ h_next = h_k + s • f h_next := Iff.rfl
+    IsBackwardEulerStep f s h_k h_next ↔ h_next = h_k + s • f h_next := by exact Iff.rfl
 
 /-- Characterization of `IsBackwardEulerStep`. -/
 @[simp] theorem isBackwardEulerStep_iff {H : Type*} [AddCommMonoid H] [Module ℝ H]
     (f : H → H) (s : ℝ) (h_k h_next : H) :
-    IsBackwardEulerStep f s h_k h_next ↔ h_next = h_k + s • f h_next := Iff.rfl
+    IsBackwardEulerStep f s h_k h_next ↔ h_next = h_k + s • f h_next := by exact Iff.rfl
 
 /-- The proximal backward Euler variational objective
 `G(z) = (1 / (2s)) ‖z - h_k‖² + F(z)`. -/
+@[nolint defsWithUnderscore]
 def proxBackwardEulerObj {H : Type*} [NormedAddCommGroup H]
     (F : H → ℝ) (s : ℝ) (h_k z : H) : ℝ :=
   (1 / (2 * s)) * ‖z - h_k‖ ^ 2 + F z
@@ -572,9 +575,10 @@ def proxBackwardEulerObj {H : Type*} [NormedAddCommGroup H]
 /-- Definitional unfolding of `proxBackwardEulerObj`. -/
 theorem proxBackwardEulerObj_def {H : Type*} [NormedAddCommGroup H]
     (F : H → ℝ) (s : ℝ) (h_k z : H) :
-    proxBackwardEulerObj F s h_k z = (1 / (2 * s)) * ‖z - h_k‖ ^ 2 + F z := rfl
+    proxBackwardEulerObj F s h_k z = (1 / (2 * s)) * ‖z - h_k‖ ^ 2 + F z := by rfl
 
 /-- One step of the proximal backward Euler scheme. -/
+@[nolint defsWithUnderscore]
 def IsProxBackwardEulerStep {H : Type*} [NormedAddCommGroup H]
     (F : H → ℝ) (s : ℝ) (h_k h_next : H) : Prop :=
   IsMinOn (proxBackwardEulerObj F s h_k) Set.univ h_next
@@ -583,13 +587,13 @@ def IsProxBackwardEulerStep {H : Type*} [NormedAddCommGroup H]
 theorem isProxBackwardEulerStep_def {H : Type*} [NormedAddCommGroup H]
     (F : H → ℝ) (s : ℝ) (h_k h_next : H) :
     IsProxBackwardEulerStep F s h_k h_next ↔
-      IsMinOn (proxBackwardEulerObj F s h_k) Set.univ h_next := Iff.rfl
+      IsMinOn (proxBackwardEulerObj F s h_k) Set.univ h_next := by exact Iff.rfl
 
 /-- Characterization of `IsProxBackwardEulerStep`. -/
 @[simp] theorem isProxBackwardEulerStep_iff {H : Type*} [NormedAddCommGroup H]
     (F : H → ℝ) (s : ℝ) (h_k h_next : H) :
     IsProxBackwardEulerStep F s h_k h_next ↔
-      IsMinOn (proxBackwardEulerObj F s h_k) Set.univ h_next := Iff.rfl
+      IsMinOn (proxBackwardEulerObj F s h_k) Set.univ h_next := by exact Iff.rfl
 
 /-- Gradient of the proximal backward Euler objective `proxBackwardEulerObj F s h_k`. -/
 theorem hasGradientAt_proxBackwardEulerObj

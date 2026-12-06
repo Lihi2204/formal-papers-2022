@@ -91,7 +91,7 @@ triangles along a nonempty subset `K : Finset (Fin n)` of cycle edges:
   forest.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_14894
 
@@ -104,6 +104,7 @@ section GraphConstruction
 
 /-- Simple graph on `Fin n ⊕ ↥K` obtained from the `n`-cycle `cycleGraph n` by attaching a new
 vertex `.inr k` adjacent to `.inl k.1` and `.inl (k.1 + 1)` for each `k : ↥K`. -/
+@[expose, nolint defsWithUnderscore]
 def oddCycleWithTriangles (n : ℕ) (K : Finset (Fin n)) : SimpleGraph (Fin n ⊕ ↥K) where
   Adj x y := match x, y with
     | .inl i, .inl j => (cycleGraph n).Adj i j
@@ -171,6 +172,7 @@ theorem oddCycleWithTriangles_adj_inr_inr {n : ℕ} {K : Finset (Fin n)} {k₁ k
   Iff.rfl
 
 /-- Decidable adjacency instance for `oddCycleWithTriangles`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelOddCycleWithTriangles (n : ℕ) (K : Finset (Fin n)) :
     DecidableRel (oddCycleWithTriangles n K).Adj
   | .inl i, .inl j => inferInstanceAs (Decidable ((cycleGraph n).Adj i j))
@@ -184,6 +186,7 @@ instance instDecidableRelOddCycleWithTriangles (n : ℕ) (K : Finset (Fin n)) :
 
 /-- Canonical induced graph embedding of `cycleGraph n` into `oddCycleWithTriangles n K` via
 `Sum.inl`. -/
+@[expose, nolint defsWithUnderscore]
 def oddCycleWithTrianglesInlEmbedding (n : ℕ) (K : Finset (Fin n)) :
     cycleGraph n ↪g oddCycleWithTriangles n K where
   toFun := Sum.inl

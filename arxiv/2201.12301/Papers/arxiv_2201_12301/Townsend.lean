@@ -33,13 +33,13 @@ Udell–Townsend 2019): every real `m × n` matrix `X` admits a matrix `Y` of ra
 ## Main declarations
 
 * `Papers.arxiv_2201_12301.townsend_rank_bound_exists`: existential matrix form of
-   using `Matrix.spectralNorm` and `Matrix.Norms.Elementwise`.
-* `Papers.arxiv_2201_12301.townsend_theorem`: `lowRankChebError` form of
-   for `X : Matrix (Fin m) (Fin n) ℝ` with `n ≤ m` and `0 < ε < 1`.
+  Theorem 1 using `Matrix.spectralNorm` and `Matrix.Norms.Elementwise`.
+* `Papers.arxiv_2201_12301.townsend_theorem`: `lowRankChebError` form of Theorem 1
+  for `X : Matrix (Fin m) (Fin n) ℝ` and `0 < ε < 1` (without the paper's `n ≤ m` restriction).
 
 ## Source correspondence
 
-* `main.tex` (, lines 225–235):
+* `main.tex` (Theorem 1, lines 225–235):
   `townsend_theorem` and `townsend_rank_bound_exists`.
 
 ## Formalization Notes
@@ -182,7 +182,7 @@ private lemma measureReal_bad_inner_pair_le {r n : ℕ} (hr : 1 ≤ r) {ε : ℝ
     _ = 4 * Real.exp (-(r : ℝ) * (ε ^ 2 / 2 - ε ^ 3 / 3) / 2) := by ring
 
 /-- Existential matrix form of Udell–Townsend's logarithmic low-rank Chebyshev approximation bound
-(`arXiv:2201.12301`, Theorem ): for any `X : Matrix (Fin m) (Fin n) ℝ`
+(`arXiv:2201.12301`, Theorem 1): for any `X : Matrix (Fin m) (Fin n) ℝ`
 and `0 < ε < 1`, there exists `Y : Matrix (Fin m) (Fin n) ℝ` with
 `Y.rank ≤ Nat.ceil (72 * Real.log (2 * n + 1) / ε ^ 2)` and `‖X - Y‖ ≤ ε * Matrix.spectralNorm X`.
 -/
@@ -401,7 +401,7 @@ theorem townsend_rank_bound_exists {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) 
         rwa [abs_div, abs_of_pos hσ_pos] at hcoord
       exact (div_le_iff₀ hσ_pos).mp (hij_le.trans hi)
 
-/-- **Theorem 1 (, `arXiv:2201.12301`, Section 2)**:
+/-- **Theorem 1** (`arXiv:2201.12301`, Section 2):
 For `X : Matrix (Fin m) (Fin n) ℝ` and `0 < ε < 1`, letting
 `r = ⌈72 * log (2 * n + 1) / ε ^ 2⌉`, we have `lowRankChebError X r ≤ ε * Matrix.spectralNorm X`.
 (Generalized without the paper's `n ≤ m` assumption, since the probabilistic row-norm

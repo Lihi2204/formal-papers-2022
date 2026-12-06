@@ -23,7 +23,7 @@ inside `namespace Papers.arxiv_2204_03220`:
 
 ## Source correspondence
 
-* Section 1 (`\label{intro}`, lines 107–135):
+* Section 1 (*Introduction*, lines 107–135):
   * Ring cleanness invariance (`Papers.arxiv_2204_03220.isCleanElem_iff_of_ringEquiv`,
     `Papers.arxiv_2204_03220.isCleanRing_iff_of_ringEquiv`,
     `Papers.arxiv_2204_03220.isCleanElem_op_iff`,
@@ -34,16 +34,16 @@ inside `namespace Papers.arxiv_2204_03220`:
     `Papers.arxiv_2204_03220.isCleanRing_moduleEnd_self_iff`), `x - e` unit criterion
     (`Papers.arxiv_2204_03220.isCleanElem_iff_exists_isUnit_sub`), and subring non-descent
     `ℤ ↪ ℝ` (`Papers.arxiv_2204_03220.int_subring_real_clean_not_clean`).
-  * Convolution product (`\label{convo}`,
+  * Convolution product (Eq. (1),
     `Papers.arxiv_2204_03220.ofConv_mul_eq_lmul'_comp_map_comp_comul`), left `C*`-action
-    (`\label{scalarmul}`, `Papers.arxiv_2204_03220.convolutionAction_apply_eq_rid_lTensor`,
+    (Eq. (2), `Papers.arxiv_2204_03220.convolutionAction_apply_eq_rid_lTensor`,
     `Papers.arxiv_2204_03220.convolutionModule_smul_eq_rid_lTensor`), subcategory embedding
     (`Papers.arxiv_2204_03220.toConvolutionLinearMap_injective`,
     `Papers.arxiv_2204_03220.toConvolutionLinearMap_id`,
     `Papers.arxiv_2204_03220.toConvolutionLinearMap_comp`,
     `Papers.arxiv_2204_03220.toConvolutionLinearMap_surjective`,
     `Papers.arxiv_2204_03220.toConvolutionSubmodule_mem_iff`,
-    `Papers.arxiv_2204_03220.subcomodule_orderIso_convSubmodule`,
+    `Papers.arxiv_2204_03220.subcomoduleOrderIsoConvSubmodule`,
     `Papers.arxiv_2204_03220.subcomodule_orderIso_convSubmodule_apply`,
     `Papers.arxiv_2204_03220.subcomodule_orderIso_convSubmodule_symm_apply`), and endomorphism
     subring (`Papers.arxiv_2204_03220.convModuleEndSubring`,
@@ -57,7 +57,7 @@ inside `namespace Papers.arxiv_2204_03220`:
     `Papers.arxiv_2204_03220.leftComodEndSubring`,
     `Papers.arxiv_2204_03220.equivLeftComodEndSubring`,
     `Papers.arxiv_2204_03220.coe_equivLeftComodEndSubring_apply`).
-  * Definition 1 (`\label{cleancomodule}`, lines 129–133) —
+  * Definition 1 (lines 129–133) —
     `Papers.arxiv_2204_03220.IsCleanComodule.exists_isUnit_add_isIdempotentElem`,
     `Papers.arxiv_2204_03220.isCleanComodule_iff_forall_exists_isUnit_add_isIdempotentElem`,
     `Papers.arxiv_2204_03220.isCleanComodule_iff_of_equiv`,
@@ -86,20 +86,20 @@ inside `namespace Papers.arxiv_2204_03220`:
     `Papers.arxiv_2204_03220.not_isCleanComodule_int`,
     `Papers.arxiv_2204_03220.isCleanLeftComodule_real`,
     `Papers.arxiv_2204_03220.not_isCleanLeftComodule_int`.
-* Section 2 (`\label{sec:1}`, lines 136–287):
-  * Equations (3)–(5) (`\label{moduledecomp}`, lines 150–173) —
+* Section 2 (*The Necessary and Sufficient Condition of Clean Comodules*, lines 136–287):
+  * Equations (3)–(5) (lines 150–173) —
     `Papers.arxiv_2204_03220.isCompl_range_one_sub_range`,
     `Papers.arxiv_2204_03220.isCompl_ker_ker_one_sub`.
-  * Lemma 1 (`\label{NSCCleanCom1}`, lines 139–141) —
+  * Lemma 1 (lines 139–141) —
     `Papers.arxiv_2204_03220.isUnit_sub_iff_exists_compl_bijective`,
     `Papers.arxiv_2204_03220.isUnit_sub_iff_exists_compl_equiv`.
-  * Equations (6)–(7) (`\label{proj}`, lines 260–283) —
+  * Equations (6)–(7) (lines 260–283) —
     `Papers.arxiv_2204_03220.projRight`,
     `Papers.arxiv_2204_03220.coe_projRight_apply`,
     `Papers.arxiv_2204_03220.projRight_apply_add`,
     `Papers.arxiv_2204_03220.subtype_comp_projRight`,
     `Papers.arxiv_2204_03220.isIdempotentElem_subtype_comp_projRight`.
-  * Proposition 1 (`\label{NSCCleanCom2}`, lines 249–251) and Section 2 summary (line 286) —
+  * Proposition 1 (lines 249–251) and Section 2 summary (line 286) —
     `Papers.arxiv_2204_03220.isCleanElem_iff_exists_compl_bijective`,
     `Papers.arxiv_2204_03220.isCleanElem_iff_exists_compl_equiv`,
     `Papers.arxiv_2204_03220.isCleanComodule_iff_forall_exists_compl_bijective`,
@@ -107,7 +107,7 @@ inside `namespace Papers.arxiv_2204_03220`:
 
 ## Statement notes
 
-None (in `\label{NSCCleanCom2}`, line 250, the printed symbol `C` in `f(A) ⊆ C` is a minor
+None (in Proposition 1, line 250, the printed symbol `C` in `f(A) ⊆ C` is a minor
 typographic slip for `X`, as written in the proof on line 284).
 -/
 
@@ -326,18 +326,18 @@ variable (R : Type u) (C : Type v) (M : Type w) [CommRing R] [AddCommGroup C] [M
   [Coalgebra R C] [Module.Projective R C] [AddCommGroup M] [Module R M] [Comodule R C M]
 
 /-- Over a projective coalgebra `C`, `Subcomodule R C M ≃o Submodule (WithConv (C →ₗ[R] R)) M`. -/
-noncomputable def subcomodule_orderIso_convSubmodule :
+noncomputable def subcomoduleOrderIsoConvSubmodule :
     Subcomodule R C M ≃o Submodule (WithConv (C →ₗ[R] R)) M :=
   Subcomodule.convolutionSubmoduleOrderIso
 
 @[simp, grind =] theorem subcomodule_orderIso_convSubmodule_apply (S : Subcomodule R C M) :
-    subcomodule_orderIso_convSubmodule R C M S = S.toConvolutionSubmodule := by
-  rw [subcomodule_orderIso_convSubmodule, Subcomodule.convolutionSubmoduleOrderIso_apply]
+    subcomoduleOrderIsoConvSubmodule R C M S = S.toConvolutionSubmodule := by
+  rw [subcomoduleOrderIsoConvSubmodule, Subcomodule.convolutionSubmoduleOrderIso_apply]
 
 @[simp, grind =] theorem subcomodule_orderIso_convSubmodule_symm_apply
     (S : Submodule (WithConv (C →ₗ[R] R)) M) :
-    (subcomodule_orderIso_convSubmodule R C M).symm S = S.toSubcomodule := by
-  rw [subcomodule_orderIso_convSubmodule, Subcomodule.convolutionSubmoduleOrderIso_symm_apply]
+    (subcomoduleOrderIsoConvSubmodule R C M).symm S = S.toSubcomodule := by
+  rw [subcomoduleOrderIsoConvSubmodule, Subcomodule.convolutionSubmoduleOrderIso_symm_apply]
 end ConvSubmoduleIso
 
 private lemma lid_rTensor_lTensor_aux {R C M N : Type*} [CommSemiring R] [AddCommMonoid C]

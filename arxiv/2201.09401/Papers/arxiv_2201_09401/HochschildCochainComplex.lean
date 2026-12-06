@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Magnus Hellstrøm-Finnsen, "Hochschild
-   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401,
+   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401v1,
    https://arxiv.org/abs/2201.09401, DOI: https://doi.org/10.1007/s41980-020-00443-0. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,50 +19,50 @@ public import Papers.arxiv_2201_09401.MonoidAndBimoduleObjects
 /-!
 # Tuples of a Monoid Object, the Hochschild Cochain Complex, and Hochschild Cohomology
 
-Formalization of Section 2 (`sec:tuphoch`, `lines 1206–1467`) of Magnus Hellstrøm-Finnsen,
-*Hochschild Cohomology, Monoid Objects and Monoidal Categories* (`arXiv:2201.09401`,
+Formalization of Section 2 (`lines 1206–1467`) of Magnus Hellstrøm-Finnsen,
+*Hochschild Cohomology, Monoid Objects and Monoidal Categories* (`arXiv:2201.09401v1`,
 `hochschild_bims_jul_rev_submission.tex`), built on top of
 `MonoidAndBimoduleObjects.lean` and `LeftTensorPowers.lean`.
 
-All declarations reside in `namespace Papers.«arxiv-2201.09401»`.
+All declarations reside in `namespace Papers.arxiv_2201_09401`.
 
 ## Main declarations
 
 - **Cochain groups (`lines 1368–1376`)**:
-  - `Papers.«arxiv-2201.09401».hochschildObj`: degree-`n` cochain group
+  - `Papers.arxiv_2201_09401.hochschildObj`: degree-`n` cochain group
     `AddCommGrpCat.of (leftTensorPow M.X n ⟶ X.X)`.
-  - `Papers.«arxiv-2201.09401».hochschildGroup`: `ℤ`-graded cochain groups vanishing in negative
+  - `Papers.arxiv_2201_09401.hochschildGroup`: `ℤ`-graded cochain groups vanishing in negative
     degrees.
-- **Coface operators and differentials (`\label{def:hoch}`, `lines 1384–1403`)**:
-  - `Papers.«arxiv-2201.09401».hochschildCofaceAddHom`,
-    `Papers.«arxiv-2201.09401».hochschildCoface`: the `n + 2` coface maps
+- **Coface operators and differentials (Definition 2.5, `lines 1384–1403`)**:
+  - `Papers.arxiv_2201_09401.hochschildCofaceAddHom`,
+    `Papers.arxiv_2201_09401.hochschildCoface`: the `n + 2` coface maps
     `hochschildObj M X n ⟶ hochschildObj M X (n + 1)`.
-  - `Papers.«arxiv-2201.09401».hochschildCoface_comp_hochschildCoface`: the coface-coface
+  - `Papers.arxiv_2201_09401.hochschildCoface_comp_hochschildCoface`: the coface-coface
     simplicial identity `δ^j ∘ δ^i = δ^i ∘ δ^{j+1}` for `i ≤ j`.
-  - `Papers.«arxiv-2201.09401».hochschildNatDiff`,
-    `Papers.«arxiv-2201.09401».hochschildNatDiff_comp_hochschildNatDiff`: alternating-sum
+  - `Papers.arxiv_2201_09401.hochschildNatDiff`,
+    `Papers.arxiv_2201_09401.hochschildNatDiff_comp_hochschildNatDiff`: alternating-sum
     differentials satisfying `d^{n+1} ∘ d^n = 0`.
-  - `Papers.«arxiv-2201.09401».hochschildNatCochainComplex`: `ℕ`-indexed Hochschild cochain
+  - `Papers.arxiv_2201_09401.hochschildNatCochainComplex`: `ℕ`-indexed Hochschild cochain
     complex.
-  - `Papers.«arxiv-2201.09401».hochschildCochainComplex`: `ℤ`-indexed Hochschild cochain complex.
-  - `Papers.«arxiv-2201.09401».hochschildCochainComplexIsoExtend`: canonical isomorphism
+  - `Papers.arxiv_2201_09401.hochschildCochainComplex`: `ℤ`-indexed Hochschild cochain complex.
+  - `Papers.arxiv_2201_09401.hochschildCochainComplexIsoExtend`: canonical isomorphism
     identifying `hochschildCochainComplex M X` with the zero-extension of
     `hochschildNatCochainComplex M X` along `ComplexShape.embeddingUpNat`.
-- **Hochschild cohomology and quasi-centre (`\label{def:HH}`, `lines 1421–1431`)**:
-  - `Papers.«arxiv-2201.09401».hochschildCohomology`: the `i`-th Hochschild cohomology group
+- **Hochschild cohomology and quasi-centre (Definition 2.6, `lines 1421–1431`)**:
+  - `Papers.arxiv_2201_09401.hochschildCohomology`: the `i`-th Hochschild cohomology group
     `(hochschildCochainComplex M X).homology i`.
-  - `Papers.«arxiv-2201.09401».hochschildCohomologyIsoQuotient`: explicit identification with
+  - `Papers.arxiv_2201_09401.hochschildCohomologyIsoQuotient`: explicit identification with
     `ker(d^i) ⧸ im(d^{i-1})` via `ShortComplex.abHomologyIso`.
-  - `Papers.«arxiv-2201.09401».quasiCentre`, `Papers.«arxiv-2201.09401».quasiCentreIsoKer`,
-    `Papers.«arxiv-2201.09401».mem_ker_hochschildNatDiff_zero_iff`: identification of the
+  - `Papers.arxiv_2201_09401.quasiCentre`, `Papers.arxiv_2201_09401.quasiCentreIsoKer`,
+    `Papers.arxiv_2201_09401.mem_ker_hochschildNatDiff_zero_iff`: identification of the
     quasi-centre `HH^0(M; X)` with `ker(d^0)`.
-- **Functoriality in bimodules (`\label{def:bimod}`, `\label{prop:bimor}`)**:
-  - `Papers.«arxiv-2201.09401».hochschildCochainComplexMap`,
-    `Papers.«arxiv-2201.09401».hochschildCochainComplexFunctor`,
-    `Papers.«arxiv-2201.09401».hochschildCohomologyFunctor`: functoriality of the Hochschild
+- **Functoriality in bimodules (Definition 1.7, Proposition 1.8)**:
+  - `Papers.arxiv_2201_09401.hochschildCochainComplexMap`,
+    `Papers.arxiv_2201_09401.hochschildCochainComplexFunctor`,
+    `Papers.arxiv_2201_09401.hochschildCohomologyFunctor`: functoriality of the Hochschild
     cochain complex and Hochschild cohomology on `Bimod M M`.
 - **Non-degenerate `ModuleCat ℤ` instantiation**:
-  - `Papers.«arxiv-2201.09401».matrixTwoInt_hochschild_witness`: non-triviality of `d^0` and
+  - `Papers.arxiv_2201_09401.matrixTwoInt_hochschild_witness`: non-triviality of `d^0` and
     `quasiCentre` on `Matrix (Fin 2) (Fin 2) ℤ` in `ModuleCat ℤ`.
 
 ## Source correspondence
@@ -70,20 +70,20 @@ All declarations reside in `namespace Papers.«arxiv-2201.09401»`.
 - `hochschild_bims_jul_rev_submission.tex`, Section 2:
   - Setup (`lines 1210–1263`): preadditive monoidal category (`Preadditive`, `MonoidalCategory`,
     `MonoidalPreadditive`) and `CochainComplex AddCommGrpCat ℤ`.
-  - Conventions (`\label{con:arrangement}`, `lines 1272–1364`): `leftTensorPow`,
+  - Conventions (Convention 2.4, `lines 1272–1364`): `leftTensorPow`,
     `splitLeftAssoc`, and `leftMulFin` from `LeftTensorPowers.lean`.
-  - Definition (`\label{def:hoch}`, `lines 1367–1416`): `Papers.«arxiv-2201.09401».hochschildObj`,
-    `Papers.«arxiv-2201.09401».hochschildGroup`, `Papers.«arxiv-2201.09401».hochschildCoface`,
-    `Papers.«arxiv-2201.09401».hochschildNatDiff`,
-    `Papers.«arxiv-2201.09401».hochschildCochainComplex`,
-    `Papers.«arxiv-2201.09401».hochschildCochainComplexIsoExtend`.
-  - Definition (`\label{def:HH}`, `lines 1421–1431`):
-    `Papers.«arxiv-2201.09401».hochschildCohomology`,
-    `Papers.«arxiv-2201.09401».hochschildCohomologyIsoQuotient`,
-    `Papers.«arxiv-2201.09401».quasiCentre`, `Papers.«arxiv-2201.09401».quasiCentreIsoKer`.
+  - Definition (Definition 2.5, `lines 1367–1416`): `Papers.arxiv_2201_09401.hochschildObj`,
+    `Papers.arxiv_2201_09401.hochschildGroup`, `Papers.arxiv_2201_09401.hochschildCoface`,
+    `Papers.arxiv_2201_09401.hochschildNatDiff`,
+    `Papers.arxiv_2201_09401.hochschildCochainComplex`,
+    `Papers.arxiv_2201_09401.hochschildCochainComplexIsoExtend`.
+  - Definition (Definition 2.6, `lines 1421–1431`):
+    `Papers.arxiv_2201_09401.hochschildCohomology`,
+    `Papers.arxiv_2201_09401.hochschildCohomologyIsoQuotient`,
+    `Papers.arxiv_2201_09401.quasiCentre`, `Papers.arxiv_2201_09401.quasiCentreIsoKer`.
 -/
 
-@[expose] public section
+public section
 
 universe v u
 
@@ -99,6 +99,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
 
 /-- The degree-`n` Hochschild cochain group `Hom_C(M^{⊗ n}, X)` of a monoid object `M` with
 coefficients in an `M`-bimodule object `X`. -/
+@[expose, nolint defsWithUnderscore]
 def hochschildObj (M : Mon C) (X : Bimod M M) (n : ℕ) : AddCommGrpCat.{v} :=
   AddCommGrpCat.of (leftTensorPow M.X n ⟶ X.X)
 
@@ -108,6 +109,7 @@ theorem hochschildObj_def (M : Mon C) (X : Bimod M M) (n : ℕ) :
 
 /-- The `ℤ`-graded Hochschild cochain groups `C^i(M; X)`, equal to `hochschildObj M X n` for
 `i = Int.ofNat n` and `0` for `i = Int.negSucc _`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildGroup (M : Mon C) (X : Bimod M M) : ℤ → AddCommGrpCat.{v}
   | Int.ofNat n => hochschildObj M X n
   | Int.negSucc _ => 0
@@ -136,6 +138,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
 
 /-- The `i`-th Hochschild coface operator `hochschildObj M X n →+ hochschildObj M X (n + 1)`
 as an additive group homomorphism. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCofaceAddHom (M : Mon C) (X : Bimod M M) :
     (n : ℕ) → Fin (n + 2) → (hochschildObj M X n →+ hochschildObj M X (n + 1))
   | 0 =>
@@ -177,7 +180,9 @@ noncomputable def hochschildCofaceAddHom (M : Mon C) (X : Bimod M M) :
 
 /-- The `i`-th Hochschild coface morphism `hochschildObj M X n ⟶ hochschildObj M X (n + 1)` in
 `AddCommGrpCat`. -/
-noncomputable def hochschildCoface (M : Mon C) (X : Bimod M M) (n : ℕ) (i : Fin (n + 2)) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def hochschildCoface (M : Mon C) (X : Bimod M M) (n : ℕ)
+    (i : Fin (n + 2)) :
     hochschildObj M X n ⟶ hochschildObj M X (n + 1) :=
   AddCommGrpCat.ofHom (hochschildCofaceAddHom M X n i)
 
@@ -398,6 +403,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
 
 /-- The degree-`n` Hochschild differential `d^n : hochschildObj M X n ⟶ hochschildObj M X (n + 1)`
 defined as the alternating sum `∑ i : Fin (n + 2), (-1)^i • δ^i`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildNatDiff (M : Mon C) (X : Bimod M M) (n : ℕ) :
     hochschildObj M X n ⟶ hochschildObj M X (n + 1) :=
   ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) • hochschildCoface M X n i
@@ -466,6 +472,7 @@ theorem hochschildNatDiff_comp_hochschildNatDiff (M : Mon C) (X : Bimod M M) (n 
       exact (hochschildCoface_comp_hochschildCoface M X hij').symm
 
 /-- The `ℕ`-indexed Hochschild cochain complex of `M` with coefficients in `X`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildNatCochainComplex (M : Mon C) (X : Bimod M M) :
     CochainComplex AddCommGrpCat.{v} ℕ :=
   CochainComplex.of (hochschildObj M X) (hochschildNatDiff M X)
@@ -480,9 +487,10 @@ theorem hochschildNatCochainComplex_d (M : Mon C) (X : Bimod M M) (n : ℕ) :
     (hochschildNatCochainComplex M X).d n (n + 1) = hochschildNatDiff M X n :=
   CochainComplex.of_d _ _ n
 
-/-- The `ℤ`-indexed Hochschild cochain complex `(C^•(M; X), d^•)` (`\label{def:hoch}`), with
+/-- The `ℤ`-indexed Hochschild cochain complex `(C^•(M; X), d^•)` (Definition 2.5), with
 `hochschildGroup M X` as objects and differentials `hochschildNatDiff M X n` in degrees
 `n ≥ 0` (`0` in negative degrees). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCochainComplex (M : Mon C) (X : Bimod M M) :
     CochainComplex AddCommGrpCat.{v} ℤ where
   X := hochschildGroup M X
@@ -568,6 +576,7 @@ theorem hochschildCochainComplex_d_neg (M : Mon C) (X : Bimod M M) {i j : ℤ} (
 
 /-- Canonical isomorphism between `hochschildCochainComplex M X` and the zero-extension of
 `hochschildNatCochainComplex M X` along `ComplexShape.embeddingUpNat`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCochainComplexIsoExtend (M : Mon C) (X : Bimod M M) :
     hochschildCochainComplex M X ≅
       (hochschildNatCochainComplex M X).extend ComplexShape.embeddingUpNat := by
@@ -613,8 +622,9 @@ section Cohomology
 variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
   [MonoidalPreadditive C]
 
-/-- The `i`-th Hochschild cohomology group `HH^i(M; X)` (`\label{def:HH}`), defined as the
+/-- The `i`-th Hochschild cohomology group `HH^i(M; X)` (Definition 2.6), defined as the
 degree-`i` homology of `hochschildCochainComplex M X`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCohomology (M : Mon C) (X : Bimod M M) (i : ℤ) :
     AddCommGrpCat.{v} :=
   (hochschildCochainComplex M X).homology i
@@ -636,6 +646,7 @@ theorem isZero_hochschildCohomology_of_neg (M : Mon C) (X : Bimod M M) {i : ℤ}
 
 /-- Explicit identification of `hochschildCohomology M X i` with the quotient
 `ker(d^i) ⧸ im(d^{i - 1})` via `ShortComplex.abHomologyIso`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hochschildCohomologyIsoQuotient (M : Mon C) (X : Bimod M M) (i : ℤ) :
     hochschildCohomology M X i ≅
       AddCommGrpCat.of
@@ -660,6 +671,7 @@ theorem mem_range_abToCycles_hochschild_iff (M : Mon C) (X : Bimod M M) (i : ℤ
   rfl
 
 /-- The quasi-centre `Z(X) := HH^0(M; X)` of a bimodule object `X` over `M`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quasiCentre (M : Mon C) (X : Bimod M M) : AddCommGrpCat.{v} :=
   hochschildCohomology M X 0
 
@@ -669,6 +681,7 @@ theorem quasiCentre_def (M : Mon C) (X : Bimod M M) :
 
 /-- Canonical isomorphism identifying `quasiCentre M X` with the kernel of the degree-`0`
 Hochschild differential `hochschildNatDiff M X 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quasiCentreIsoKer (M : Mon C) (X : Bimod M M) :
     quasiCentre M X ≅
       AddCommGrpCat.of (AddMonoidHom.ker (hochschildNatDiff M X 0).hom) := by
@@ -725,6 +738,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
 
 /-- Postcomposition map `hochschildObj M X n ⟶ hochschildObj M Y n` induced by a bimodule
 morphism `φ : X ⟶ Y`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildObjMap (M : Mon C) {X Y : Bimod M M} (φ : X ⟶ Y) (n : ℕ) :
     hochschildObj M X n ⟶ hochschildObj M Y n :=
   AddCommGrpCat.ofHom (Preadditive.rightComp (leftTensorPow M.X n) φ.hom)
@@ -799,7 +813,9 @@ theorem hochschildObjMap_comp_hochschildNatDiff (M : Mon C) {X Y : Bimod M M} (�
     Preadditive.comp_zsmul, Preadditive.zsmul_comp, hochschildObjMap_comp_hochschildCoface]
 
 /-- Morphism of `ℕ`-indexed Hochschild cochain complexes induced by `φ : X ⟶ Y`. -/
-noncomputable def hochschildNatCochainComplexMap (M : Mon C) {X Y : Bimod M M} (φ : X ⟶ Y) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def hochschildNatCochainComplexMap (M : Mon C) {X Y : Bimod M M}
+    (φ : X ⟶ Y) :
     hochschildNatCochainComplex M X ⟶ hochschildNatCochainComplex M Y :=
   CochainComplex.ofHom (hochschildObjMap M φ) fun n ↦ by
     change hochschildObjMap M φ n ≫ (hochschildNatCochainComplex M Y).d n (n + 1) =
@@ -812,7 +828,9 @@ theorem hochschildNatCochainComplexMap_f (M : Mon C) {X Y : Bimod M M} (φ : X �
     (hochschildNatCochainComplexMap M φ).f n = hochschildObjMap M φ n := rfl
 
 /-- Morphism of `ℤ`-indexed Hochschild cochain complexes induced by `φ : X ⟶ Y`. -/
-noncomputable def hochschildCochainComplexMap (M : Mon C) {X Y : Bimod M M} (φ : X ⟶ Y) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def hochschildCochainComplexMap (M : Mon C) {X Y : Bimod M M}
+    (φ : X ⟶ Y) :
     hochschildCochainComplex M X ⟶ hochschildCochainComplex M Y where
   f
     | Int.ofNat n => eqToHom (hochschildCochainComplex_X_ofNat M X n) ≫
@@ -875,6 +893,7 @@ theorem hochschildCochainComplexMap_homOfIsModHom (M : Mon C) {X Y : Bimod M M}
     (hochschildCochainComplexMap M (homOfIsModHom f hfL hfR)).f (n : ℤ) g = g ≫ f := rfl
 
 /-- Functoriality of the Hochschild cochain complex in the `M`-bimodule coefficient object. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCochainComplexFunctor (M : Mon C) :
     Bimod M M ⥤ CochainComplex AddCommGrpCat.{v} ℤ where
   obj X := hochschildCochainComplex M X
@@ -890,6 +909,7 @@ theorem hochschildCochainComplexFunctor_map (M : Mon C) {X Y : Bimod M M} (φ : 
 
 /-- Functoriality of the `i`-th Hochschild cohomology group `HH^i(M; -)` in the `M`-bimodule
 coefficient object. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hochschildCohomologyFunctor (M : Mon C) (i : ℤ) :
     Bimod M M ⥤ AddCommGrpCat.{v} :=
   hochschildCochainComplexFunctor M ⋙

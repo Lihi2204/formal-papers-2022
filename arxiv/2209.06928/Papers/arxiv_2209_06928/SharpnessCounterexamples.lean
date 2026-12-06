@@ -18,26 +18,28 @@ import Mathlib.Tactic.Positivity
 /-!
 # Sharpness Counterexamples and Boundary Witnesses
 
-Provides compiling sharpness counterexamples supporting `Papers/arxiv-2209.06928/README.md`
-(`## Formalization Notes`):
+Provides compiling sharpness counterexamples supporting `README.md` (`## Formalization Notes`):
 
-- **Counterexample 1 (`counterexample_thm3wgt_zero_weight`)**: failure of the converse of
-  Theorem `thm:3wgt` when a misclassified coordinate has zero weight (`w_prev 3 = 0`).
-- **Counterexample 2 (`counterexample_gencyc_irrational_altWeights`)**: failure of
-  Theorem `thm:gencyc` when alternative weight contributions are irrational (`β ∉ ℚ`), even with
+- **Counterexample 1 (`counterexample_thm3wgt_zero_weight`,
+  `counterexample_thm3wgt_trajectory_zero_weight`)**: failure of the converse of Theorem 13
+  (`thm:3wgt`)—both stepwise and over an infinite trajectory with `0 < r t < 1`—when a
+  misclassified coordinate has zero weight (`w 0 3 = 0`).
+- **Counterexample 2 (`counterexample_gencyc_irrational_altWeights`)**: failure of Theorem 17
+  (`thm:gencyc`) when alternative weight contributions are irrational (`β ∉ ℚ`), even with
   strictly positive weights, `HasPeriodicLearningCondition`, and constant golden-ratio edge cycle
   `r ≡ φ⁻¹`.
 - **Counterexample 3 (`counterexample_gencyc_rational_edge`)**: failure of single-step uniqueness
   on a rational edge `r = 1 / 2` even with strictly positive weights, `∇`, and rational alternative
   weights for both trajectories.
-- **Counterexample 4 (`counterexample_gencyc_zero_weight`)**: failure of Theorem `thm:gencyc` on
-  full trajectories when a coordinate has zero weight, even with `r ≡ φ⁻¹`, `∇`, and `β ∈ ℚ`.
+- **Counterexample 4 (`counterexample_gencyc_zero_weight`)**: failure of Theorem 17 (`thm:gencyc`)
+  on full trajectories when a coordinate has zero weight, even with `r ≡ φ⁻¹`, `∇`, and `β ∈ ℚ`.
 - **Boundary witness (`fareyMap_half_ne_gaussMap_half_witness`)**: `F (1 / 2) ≠ G (1 / 2)`
   (`main.tex:245` vs. `main.tex:250–256`).
 
 ## Main declarations
 
 - `counterexample_thm3wgt_zero_weight`
+- `counterexample_thm3wgt_trajectory_zero_weight`
 - `counterexample_gencyc_irrational_altWeights`
 - `counterexample_gencyc_rational_edge`
 - `counterexample_gencyc_zero_weight`
@@ -45,13 +47,12 @@ Provides compiling sharpness counterexamples supporting `Papers/arxiv-2209.06928
 
 ## Source correspondence
 
-- `main.tex` and `Papers/arxiv-2209.06928/README.md`
-  (`## Formalization Notes`).
+- `main.tex` and `README.md` (`## Formalization Notes`).
 
 ## Formalization notes
 
 - Each theorem in this file witnesses the sharpness of the corresponding hypothesis documented in
-  `Papers/arxiv-2209.06928/README.md` (`## Formalization Notes`).
+  `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -82,14 +83,17 @@ private lemma goldenRatio_inv_mul_add_one_c :
   linarith [goldenRatio_inv_sq_eq_c]
 
 /-- **Counterexample 1 (`thm:3wgt` converse requires positive weights)**:
-with a zero-weight coordinate `w_prev 3 = 0`, `HasSimplifiedEdgeUpdate` can hold while
-`JMinus η_prev η_curr ≠ ∅` (`3 ∈ JMinus`). -/
+with a zero-weight coordinate `w_prev 3 = 0`, `HasSimplifiedEdgeUpdate` can hold (with positive
+edges `0 < r_prev < 1` and `0 < r_curr < 1`) while `JMinus η_prev η_curr ≠ ∅` (`3 ∈ JMinus`). -/
 theorem counterexample_thm3wgt_zero_weight :
     ∃ (w_prev : Fin 4 → ℝ) (η_prev η_curr : Fin 4 → ℤ),
       w_prev ∈ ProbSimplex (Fin 4) ∧
         IsMistakeDichotomy η_prev ∧
         IsMistakeDichotomy η_curr ∧
+        0 < edge w_prev η_prev ∧
         |edge w_prev η_prev| < 1 ∧
+        0 < edge (weightUpdate w_prev η_prev (edge w_prev η_prev)) η_curr ∧
+        edge (weightUpdate w_prev η_prev (edge w_prev η_prev)) η_curr < 1 ∧
         HasSimplifiedEdgeUpdate w_prev η_prev η_curr (edge w_prev η_prev)
           (edge (weightUpdate w_prev η_prev (edge w_prev η_prev)) η_curr) ∧
         JMinus η_prev η_curr ≠ ∅ := by
@@ -125,7 +129,112 @@ theorem counterexample_thm3wgt_zero_weight :
     have h3 : (3 : Fin 4) ∈ JMinus η_prev η_curr := by simp [η_prev, η_curr]
     rw [h0] at h3
     exact Finset.notMem_empty 3 h3
-  exact ⟨w_prev, η_prev, η_curr, hmem, hdp, hdc, by rw [hrp]; norm_num, hupd, hJm⟩
+  exact ⟨w_prev, η_prev, η_curr, hmem, hdp, hdc, by rw [hrp]; norm_num, by rw [hrp]; norm_num,
+    by rw [hrc]; norm_num, by rw [hrc]; norm_num, hupd, hJm⟩
+
+/-- **Trajectory counterexample for Theorem 13 (`thm:3wgt`) converse**:
+when coordinate `3` has zero weight (`w t 3 = 0`), a complete `IsAdaBoostTrajectoryFrom` with
+positive edges `0 < r t < 1` can satisfy `HasSimplifiedEdgeUpdate` at every iteration `t : ℕ`
+while `HasPeriodicLearningCondition η` fails (`η 0 3 = -1` and `η 1 3 = -1`). -/
+theorem counterexample_thm3wgt_trajectory_zero_weight :
+    ∃ (w : ℕ → Fin 4 → ℝ) (η : ℕ → Fin 4 → ℤ) (r : ℕ → ℝ),
+      IsAdaBoostTrajectoryFrom w η r 0 ∧
+        (∀ t, 0 < r t ∧ r t < 1) ∧
+        (∀ t, HasSimplifiedEdgeUpdate (w t) (η t) (η (t + 1)) (r t) (r (t + 1))) ∧
+        ¬ HasPeriodicLearningCondition η := by
+  let w : ℕ → Fin 4 → ℝ := fun t i ↦
+    match i with
+    | 0 => rudinStatW t 0
+    | 1 => rudinStatW t 1
+    | 2 => rudinStatW t 2
+    | 3 => 0
+  let η : ℕ → Fin 4 → ℤ := fun t i ↦
+    match i with
+    | 0 => rudinEta t 0
+    | 1 => rudinEta t 1
+    | 2 => rudinEta t 2
+    | 3 => if t = 0 ∨ t = 1 then -1 else 1
+  let r : ℕ → ℝ := fun _ ↦ Real.goldenRatio⁻¹
+  have hw_mem : ∀ t, w t ∈ ProbSimplex (Fin 4) := by
+    intro t
+    rw [mem_probSimplex_iff]
+    refine ⟨fun i ↦ ?_, ?_⟩
+    · fin_cases i
+      · exact (rudinStatW_pos t 0).le
+      · exact (rudinStatW_pos t 1).le
+      · exact (rudinStatW_pos t 2).le
+      · exact le_rfl
+    · rw [Fin.sum_univ_four]
+      have h3 := (mem_probSimplex_iff.mp (rudinStatW_mem_probSimplex t)).2
+      rw [Fin.sum_univ_three] at h3
+      simpa [w] using h3
+  have hd : ∀ t, IsMistakeDichotomy (η t) := fun t ↦
+    isMistakeDichotomy_iff.mpr fun i ↦ by
+      fin_cases i
+      · exact isMistakeDichotomy_iff.mp (rudinEta_dichotomy t) 0
+      · exact isMistakeDichotomy_iff.mp (rudinEta_dichotomy t) 1
+      · exact isMistakeDichotomy_iff.mp (rudinEta_dichotomy t) 2
+      · simp only [η]; split_ifs <;> simp
+  have hedge : ∀ t, r t = edge (w t) (η t) := by
+    intro t
+    rw [edge_eq_sum_mul _ (hd t), Fin.sum_univ_four]
+    have h3 := rudinStatW_edge t
+    rw [edge_eq_sum_mul _ (rudinEta_dichotomy t), Fin.sum_univ_three] at h3
+    simpa [w, η, r] using h3.symm
+  have hphi_pos := goldenRatio_inv_pos_c
+  have hphi_lt1 := goldenRatio_inv_lt_one_c
+  have hphi_abs : ∀ t, |r t| < 1 := fun t ↦ abs_lt.mpr ⟨by linarith, hphi_lt1⟩
+  have hupd : ∀ t, w (t + 1) = weightUpdate (w t) (η t) (r t) := by
+    intro t
+    ext i
+    have hs := congrFun (rudinStatW_weightUpdate t)
+    fin_cases i
+    · simpa [w, η, r, weightUpdate_apply] using hs 0
+    · simpa [w, η, r, weightUpdate_apply] using hs 1
+    · simpa [w, η, r, weightUpdate_apply] using hs 2
+    · simp [w, weightUpdate_apply]
+  have htraj : IsAdaBoostTrajectoryFrom w η r 0 :=
+    isAdaBoostTrajectoryFrom_iff.mpr fun t _ ↦ ⟨hw_mem t, hd t, hedge t, hphi_abs t, hupd t⟩
+  have hsimp : ∀ t, HasSimplifiedEdgeUpdate (w t) (η t) (η (t + 1)) (r t) (r (t + 1)) := by
+    intro t
+    rcases t with _ | t
+    · have hJp : ∑ j ∈ JPlus (η 0) (η 1), w 0 j =
+          ∑ j ∈ JPlus (rudinEta 0) (rudinEta 1), rudinStatW 0 j := by
+        symm
+        refine Finset.sum_bij (fun (j : Fin 3) _ ↦ j.castSucc) ?_ ?_ ?_ ?_
+        · intro j hj; fin_cases j <;> simpa [η] using hj
+        · intro a₁ _ a₂ _ h; exact Fin.castSucc_inj.mp h
+        · intro b hb
+          fin_cases b
+          · exact ⟨0, by simpa [η] using hb, rfl⟩
+          · exact ⟨1, by simpa [η] using hb, rfl⟩
+          · exact ⟨2, by simpa [η] using hb, rfl⟩
+          · simp [η] at hb
+        · intro j _; fin_cases j <;> rfl
+      have hempty0 : JMinus (rudinEta 0) (rudinEta 1) = ∅ :=
+        (nablaStep_iff_JMinus_eq_empty rudinEta 0 (rudinEta_dichotomy 1)).mp
+          (hasPeriodicLearningCondition_iff.mp rudinEta_nabla 0)
+      have hstat0 := edge_update_of_JMinus_eq_empty (rudinStatW_mem_probSimplex 0)
+        (rudinEta_dichotomy 0) (rudinEta_dichotomy 1) (rudinStatW_edge 0).symm
+        (hphi_abs 0) (rudinStatW_weightUpdate 0) (rudinStatW_edge 1).symm hempty0
+      rw [hasSimplifiedEdgeUpdate_iff, hJp]
+      exact hasSimplifiedEdgeUpdate_iff.mp hstat0
+    · have hempty : JMinus (η (t + 1)) (η (t + 2)) = ∅ := by
+        rw [← nablaStep_iff_JMinus_eq_empty η (t + 1) (hd (t + 2)), nablaStep_iff]
+        intro i hi
+        fin_cases i
+        · exact nablaStep_iff.mp (hasPeriodicLearningCondition_iff.mp rudinEta_nabla (t + 1)) 0 hi
+        · exact nablaStep_iff.mp (hasPeriodicLearningCondition_iff.mp rudinEta_nabla (t + 1)) 1 hi
+        · exact nablaStep_iff.mp (hasPeriodicLearningCondition_iff.mp rudinEta_nabla (t + 1)) 2 hi
+        · simp [η]
+      exact edge_update_of_JMinus_eq_empty (hw_mem (t + 1)) (hd (t + 1)) (hd (t + 2))
+        (hedge (t + 1)) (hphi_abs (t + 1)) (hupd (t + 1)) (hedge (t + 2)) hempty
+  have hnot : ¬ HasPeriodicLearningCondition η := by
+    intro hnabla
+    have h0 : η 0 3 = -1 := by simp [η]
+    have h1 : η 1 3 = 1 := nablaStep_iff.mp (hasPeriodicLearningCondition_iff.mp hnabla 0) 3 h0
+    simp [η] at h1
+  exact ⟨w, η, r, htraj, fun _ ↦ ⟨hphi_pos, hphi_lt1⟩, hsimp, hnot⟩
 
 private def ce2EtaA (t : ℕ) (i : Fin 4) : ℤ :=
   match t % 3 with

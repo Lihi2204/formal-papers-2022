@@ -3,13 +3,13 @@ version: "v0.4"
 
 project:
   name: "arxiv-2211.10356"
-  description: "Lean 4 formalization of \"Packing $1.35\\cdot 10^{11}$ rectangles into a unit square\" (arXiv:2211.10356)."
+  description: "Lean 4 formalization of \"Packing 1.35·10^{11} rectangles into a unit square\" (arXiv:2211.10356)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
 
 sources:
-  - title: "Packing $1.35\\cdot 10^{11}$ rectangles into a unit square"
+  - title: "Packing 1.35·10^{11} rectangles into a unit square"
     authors:
       - "Mingliang Zhu"
       - "Antal Joós"
@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2211.10356"
     source_category: "arxiv"
     arxiv: "2211.10356"
+    arxiv_version: "v1"
     submitted_date: "2022-11-17"
 
 classification:
@@ -45,9 +46,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

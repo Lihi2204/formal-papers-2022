@@ -31,17 +31,17 @@ second-diagonal recurrence (`secondDiagLeadZeroCount_rec_lt`) inside `Papers.arx
 - `Papers.arxiv_2210_11117.NonAmbiguousTree.leafPairEquiv`, `leafPairEquiv_apply`,
   `leafPairEquiv_symm_apply`: explicit equivalence between the two subtypes.
 - `Papers.arxiv_2210_11117.NonAmbiguousTree.secondDiagLeadZeroCount_rec_lt`: Case 1 of
-  , proving
+  Theorem 4.21, proving
   `f(n, k) = ∑ j ∈ Finset.Ico (k - 1) (n - 1), f(n - 1, j)` for `2 ≤ n` and `k < n - 1`.
 
 ## Source correspondence
 
-Corresponds to Section 4.1.3 (, Case 1, lines 714–737) of Chen and Ohlig,
+Corresponds to Section 4.1.3 (Theorem 4.21, Case 1, lines 714–737) of Chen and Ohlig,
 `arXiv:2210.11117v2`.
 
 ## Formalization Notes
 
-In the proof of  (Case 1, line 733 of `main.tex`), the prose mentions "the
+In the proof of Theorem 4.21 (Case 1, line 733 of `main.tex`), the prose mentions "the
 deletion of row `k+2`"; the deleted row is actually row `n - k` (`0`-indexed row `n - 1 - k`),
 paired with column `k + 2` (`0`-indexed column `k + 1`).
 -/

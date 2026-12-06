@@ -12,7 +12,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
-public import Papers.arxiv_2204_10611.BinaryRandomSplit
 public import Papers.arxiv_2204_10611.SplittingProtocol
 
 import Mathlib.Algebra.BigOperators.Intervals
@@ -25,6 +24,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2204_10611.BinaryRandomSplit
 
 /-!
 # Marginal Piece-Count Lower Bounds (Lemma 5.3)
@@ -62,10 +62,12 @@ open scoped ENNReal
 /-! ### Marginal and Dyadic-Shell Expectations -/
 
 /-- Marginal expectation `E[X_j]` over the scale-independent prior `T ~ priorPMF h hh`. -/
+@[nolint defsWithUnderscore]
 noncomputable def marginalExpX (r h : ℕ) (hh : 0 < h) (j : ℕ) : ℝ :=
   ∑ t ∈ Finset.Ico 1 (2 ^ h), (priorPMF h hh t).toReal * condExpX r h t j
 
 /-- Conditional expectation `E[X_j | N = n]` on the `n`-th dyadic shell `[2^n, 2^(n+1) - 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shellExpX (r h n j : ℕ) : ℝ :=
   ((2 ^ n : ℝ))⁻¹ * ∑ a ∈ Finset.range (2 ^ n), condExpX r h (2 ^ n + a) j
 

@@ -19,9 +19,9 @@ public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.Probability.Independence.Basic
 public import Papers.arxiv_2203_12191.Algorithm
-public import Papers.arxiv_2203_12191.EnergyBounds
 public import TauCeti.Probability.Independence.DisjointBlocks
 
+import Papers.arxiv_2203_12191.EnergyBounds
 import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
 import PaperLib.Probability.StochasticApproximation.VarianceReduction
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -32,15 +32,14 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 # Stochastic Sampling, Adaptedness, and Energy Stability for AEGDM
 
 This module formalizes the stochastic finite-sum and `b`-minibatch unbiased sampling setup
-(Section 2, ), the stochastic AEGDM trajectory with natural filtration adaptedness
+(Section 2, Eq. (2.3)), the stochastic AEGDM trajectory with natural filtration adaptedness
 and independence freezing, and unconditional stochastic energy stability and solution properties
-(Section 4.2 Theorem 4.5 , , , and Appendix D
-) from Hailiang Liu and Xuping Tian, *An Adaptive Gradient Method with Energy and
-Momentum* (`arXiv:2203.12191`).
+(Section 4.2 Theorem 4.5, Eqs. (4.4)–(4.5), and Appendix D) from Hailiang Liu and Xuping Tian,
+*An Adaptive Gradient Method with Energy and Momentum* (`arXiv:2203.12191`).
 
 ## Main declarations
 
-- **Finite-sum & `b`-minibatch sampling (Section 2, )**:
+- **Finite-sum & `b`-minibatch sampling (Section 2, Eq. (2.3))**:
   `finiteSumObj`, `sampledFiniteSumObj`, `miniBatchVec`,
   `integral_sampledFiniteSumObj_eq`,
   `integral_gradient_sampledFiniteSumObj_eq`,
@@ -67,12 +66,12 @@ Momentum* (`arXiv:2203.12191`).
 ## Source correspondence
 
 Anchored to `AEGDM.tex`:
-- Section 2 (, lines 301–318): `finiteSumObj`,
+- Section 2 (Eq. (2.3), lines 301–318): `finiteSumObj`,
   `sampledFiniteSumObj`, `miniBatchVec`,
   `integral_sampledFiniteSumObj_eq`,
   `integral_gradient_sampledFiniteSumObj_eq`,
   `minibatch_sampledFiniteSumObj_avg_eq`, `minibatch_gradient_avg_eq`.
-- Section 4.2 & Appendix D (, , , ,
+- Section 4.2 & Appendix D (Theorem 4.5, Eqs. (4.4)–(4.5), Appendix D,
   lines 502–530, 1436–1439): `stochAegdmTraj`,
   `stochAegdm_integral_energy_antitone`,
   `stochAegdm_integral_energy_succ_lt_iff`,
@@ -91,7 +90,7 @@ and only if the transformed gradient `v_{t,i}` is nonzero on a set of positive m
 (`stochAegdm_integral_energy_succ_lt_iff`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal Gradient MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -105,6 +104,7 @@ section Sampling
 variable {m n : ℕ}
 
 /-- Uniform finite-sum empirical objective `f(θ) = m⁻¹ * ∑ j : Fin m, L j θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def finiteSumObj (L : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
     (θ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (m : ℝ)⁻¹ * ∑ j : Fin m, L j θ
@@ -112,7 +112,7 @@ noncomputable def finiteSumObj (L : Fin m → EuclideanSpace ℝ (Fin n) → ℝ
 /-- Definitional unfolding of `finiteSumObj`. -/
 theorem finiteSumObj_def (L : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
     (θ : EuclideanSpace ℝ (Fin n)) :
-    finiteSumObj L θ = (m : ℝ)⁻¹ * ∑ j : Fin m, L j θ := rfl
+    finiteSumObj L θ = (m : ℝ)⁻¹ * ∑ j : Fin m, L j θ := by rfl
 
 @[simp, grind =]
 theorem finiteSumObj_zero (L : Fin 0 → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -120,6 +120,7 @@ theorem finiteSumObj_zero (L : Fin 0 → EuclideanSpace ℝ (Fin n) → ℝ)
   simp [finiteSumObj_def]
 
 /-- Arbitrarily sampled finite-sum objective `f(θ; ξ) = m⁻¹ * ∑ j : Fin m, ξ j * L j θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sampledFiniteSumObj (L : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
     (ξ : Fin m → ℝ) (θ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (m : ℝ)⁻¹ * ∑ j : Fin m, ξ j * L j θ
@@ -127,7 +128,7 @@ noncomputable def sampledFiniteSumObj (L : Fin m → EuclideanSpace ℝ (Fin n) 
 /-- Definitional unfolding of `sampledFiniteSumObj`. -/
 theorem sampledFiniteSumObj_def (L : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
     (ξ : Fin m → ℝ) (θ : EuclideanSpace ℝ (Fin n)) :
-    sampledFiniteSumObj L ξ θ = (m : ℝ)⁻¹ * ∑ j : Fin m, ξ j * L j θ := rfl
+    sampledFiniteSumObj L ξ θ = (m : ℝ)⁻¹ * ∑ j : Fin m, ξ j * L j θ := by rfl
 
 @[simp, grind =]
 theorem sampledFiniteSumObj_ones (L : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -195,12 +196,13 @@ theorem integral_gradient_sampledFiniteSumObj_eq {Ω : Type*} [MeasurableSpace �
   exact (gradient_finiteSumObj L hL).symm
 
 /-- `b`-minibatch sampling vector `ξ = (m / b) ∑ i ∈ M, e_i` from Section 2. -/
+@[nolint defsWithUnderscore]
 noncomputable def miniBatchVec (m b : ℕ) (M : Finset (Fin m)) (j : Fin m) : ℝ :=
   if j ∈ M then (m : ℝ) / (b : ℝ) else 0
 
 /-- Definitional unfolding of `miniBatchVec`. -/
 theorem miniBatchVec_def (m b : ℕ) (M : Finset (Fin m)) (j : Fin m) :
-    miniBatchVec m b M j = if j ∈ M then (m : ℝ) / (b : ℝ) else 0 := rfl
+    miniBatchVec m b M j = if j ∈ M then (m : ℝ) / (b : ℝ) else 0 := by rfl
 
 @[simp, grind =]
 theorem miniBatchVec_apply_mem {m b : ℕ} {M : Finset (Fin m)} {j : Fin m} (hj : j ∈ M) :
@@ -318,6 +320,7 @@ variable {Ω Ξ : Type*} {n : ℕ}
 
 /-- Stochastic AEGDM trajectory `(θ_t, m_t, r_t)` driven by stochastic objective
 `f : Ξ → EuclideanSpace ℝ (Fin n) → ℝ` and random samples `ξ : ℕ → Ω → Ξ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stochAegdmTraj (f : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) (ξ : ℕ → Ω → Ξ) (t : ℕ) (ω : Ω) : AEGDMState n :=
   aegdmTraj (fun s θ ↦ f (ξ s ω) θ) η μ c θ₀ t
@@ -326,19 +329,19 @@ noncomputable def stochAegdmTraj (f : Ξ → EuclideanSpace ℝ (Fin n) → ℝ)
 theorem stochAegdmTraj_def (f : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) (ξ : ℕ → Ω → Ξ) (t : ℕ) (ω : Ω) :
     stochAegdmTraj f η μ c θ₀ ξ t ω =
-      aegdmTraj (fun s θ ↦ f (ξ s ω) θ) η μ c θ₀ t := rfl
+      aegdmTraj (fun s θ ↦ f (ξ s ω) θ) η μ c θ₀ t := by rfl
 
 @[simp, grind =]
 theorem stochAegdmTraj_zero (f : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) (ξ : ℕ → Ω → Ξ) (ω : Ω) :
     stochAegdmTraj f η μ c θ₀ ξ 0 ω =
-      AEGDMState.init θ₀ (Real.sqrt (f (ξ 0 ω) θ₀ + c)) := rfl
+      AEGDMState.init θ₀ (Real.sqrt (f (ξ 0 ω) θ₀ + c)) := by rfl
 
 @[simp, grind =]
 theorem stochAegdmTraj_succ (f : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) (ξ : ℕ → Ω → Ξ) (t : ℕ) (ω : Ω) :
     stochAegdmTraj f η μ c θ₀ ξ (t + 1) ω =
-      aegdmStep (f (ξ t ω)) η μ c (stochAegdmTraj f η μ c θ₀ ξ t ω) := rfl
+      aegdmStep (f (ξ t ω)) η μ c (stochAegdmTraj f η μ c θ₀ ξ t ω) := by rfl
 
 /-- Pathwise strict positivity of the stochastic energy coordinate `r_{t, i}`. -/
 theorem stochAegdmTraj_energy_pos (f : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) {η : ℝ} (hη : 0 ≤ η)
@@ -408,13 +411,13 @@ theorem measurable_uncurry_of_countable [MeasurableSpace Ξ] [Countable Ξ]
     measurable_from_prod_countable_right fun z ↦ TauCeti.measurable_gradient (f z)⟩
 
 /-- Sub-`σ`-algebra generated by the first `k` samples `{ξ s | s < k}` on `Ω`. -/
-@[implicit_reducible]
+@[implicit_reducible, nolint defsWithUnderscore]
 def sampleSigma [MeasurableSpace Ξ] (ξ : ℕ → Ω → Ξ) (k : ℕ) : MeasurableSpace Ω :=
   TauCeti.Probability.blockSigma ξ {s | s < k}
 
 /-- Definitional unfolding of `sampleSigma`. -/
 theorem sampleSigma_def [MeasurableSpace Ξ] (ξ : ℕ → Ω → Ξ) (k : ℕ) :
-    sampleSigma ξ k = TauCeti.Probability.blockSigma ξ {s | s < k} := rfl
+    sampleSigma ξ k = TauCeti.Probability.blockSigma ξ {s | s < k} := by rfl
 
 /-- Monotonicity of `sampleSigma` in the sample horizon `k`. -/
 theorem sampleSigma_mono [MeasurableSpace Ξ] (ξ : ℕ → Ω → Ξ) {j k : ℕ} (hjk : j ≤ k) :
@@ -608,7 +611,7 @@ theorem integrable_sqrt_of_integrable_add [IsFiniteMeasure P]
   have hsq : Real.sqrt (g ω) ^ 2 = g ω := Real.sq_sqrt (hg_nonneg ω)
   nlinarith [sq_nonneg (Real.sqrt (g ω) - 1)]
 
-/-- **Theorem 4.5 (stochastic energy stability, )**: for `0 ≤ η`,
+/-- **Theorem 4.5 (stochastic energy stability, Eq. (4.4))**: for `0 ≤ η`,
 `0 < f (ξ 0 ω) θ₀ + c`, and integrable initial energy `√(f (ξ 0 ω) θ₀ + c)`, the expected energy
 `t ↦ ∫ ω, r_{t, i}(ω) ∂P` is monotone nonincreasing. -/
 theorem stochAegdm_integral_energy_antitone (f : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) {η : ℝ}
@@ -626,7 +629,7 @@ theorem stochAegdm_integral_energy_antitone (f : Ξ → EuclideanSpace ℝ (Fin 
 
 /-- Exact characterization of strict expected energy decrease at step `t`:
 `E[r_{t+1,i}] < E[r_{t,i}]` if and only if the event `{ω | v_{t,i}(ω) ≠ 0}` has positive
-measure. This replaces the paper's unconditional strict-decrease wording in , which
+measure. This replaces the paper's unconditional strict-decrease wording in Theorem 4.5, which
 fails at stationary points where `v_{t,i} = 0` almost surely. -/
 theorem stochAegdm_integral_energy_succ_lt_iff (f : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) {η : ℝ}
     (hη : 0 < η) (μ c : ℝ) {θ₀ : EuclideanSpace ℝ (Fin n)} {ξ : ℕ → Ω → Ξ}
@@ -673,7 +676,7 @@ theorem stochAegdm_integral_energy_succ_lt_iff (f : Ξ → EuclideanSpace ℝ (F
       linarith
   rw [hpos_iff, hsupp]
 
-/-- **Theorem 4.5 (stochastic energy convergence, )**:
+/-- **Theorem 4.5 (stochastic energy convergence)**:
 `t ↦ ∫ ω, r_{t, i}(ω) ∂P` converges to `⨅ t, ∫ ω, r_{t, i}(ω) ∂P ≥ 0`. -/
 theorem stochAegdm_integral_energy_tendsto (f : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) {η : ℝ}
     (hη : 0 ≤ η) (μ c : ℝ) {θ₀ : EuclideanSpace ℝ (Fin n)} {ξ : ℕ → Ω → Ξ}
@@ -976,7 +979,7 @@ theorem stochAegdm_avg_integral_transformedGrad_abs_le [IsProbabilityMeasure P]
   rw [Real.sqrt_mul (div_nonneg (Real.sqrt_nonneg _) two_pos.le)] at hsqrt_bound
   exact hmono.trans hsqrt_bound
 
-/-- Expectation form of the stochastic AEGD squared-energy identity (, Section 2):
+/-- Expectation form of the stochastic AEGD squared-energy identity (Eq. (2.2), Section 2):
 for `0 < η`, `0 < f (ξ 0 ω) θ₀ + c`, and integrable initial objective `f (ξ 0 ω) θ₀ + c`,
 `E[r_{t+1,i}^2] = E[r_{t,i}^2] - E[(r_{t+1,i} - r_{t,i})^2] - η⁻¹ E[(θ_{t+1,i} - θ_{t,i})^2]`. -/
 theorem stochAegd_integral_energy_sq_identity (f : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) {η : ℝ}
@@ -1053,7 +1056,7 @@ theorem stochAegd_integral_energy_sq_identity (f : Ξ → EuclideanSpace ℝ (Fi
         η⁻¹ * ((stochAegdmTraj f η 0 c θ₀ ξ (t + 1) ω).theta i -
           (stochAegdmTraj f η 0 c θ₀ ξ t ω).theta i) ^ 2 := by
     intro ω
-    have hid := aegd_energy_sq_identity (fun s θ ↦ f (ξ s ω) θ) hη.ne' c θ₀ t i
+    have hid := aegd_energy_sq_identity (fun s θ ↦ f (ξ s ω) θ) hη c θ₀ t i
     simpa only [aegdTraj_eq_aegdmTraj_zero, stochAegdmTraj_def] using hid
   have hsub : Integrable (fun ω ↦ ((stochAegdmTraj f η 0 c θ₀ ξ t ω).energy i) ^ 2 -
       ((stochAegdmTraj f η 0 c θ₀ ξ (t + 1) ω).energy i -

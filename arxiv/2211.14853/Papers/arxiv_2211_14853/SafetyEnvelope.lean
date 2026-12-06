@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Creators: Jean Pierre Allamaa, Panagiotis Patrinos, Herman Van der Auweraer, Tong Duy Son.
    Title: Safety Envelope for Orthogonal Collocation Methods in Embedded Optimal Control.
-   Source: arXiv:2211.14853 (v1) (https://arxiv.org/abs/2211.14853).
+   Source: arXiv:2211.14853 (v2) (https://arxiv.org/abs/2211.14853).
    Copyright: Copyright (c) 2022 Jean Pierre Allamaa, Panagiotis Patrinos,
      Herman Van der Auweraer, Tong Duy Son.
    License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/;
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 Formalizes Section 4.1 and the SOCSE feasibility witness of Section 4.2 of Jean Pierre Allamaa,
 Panagiotis Patrinos, Herman Van der Auweraer, and Tong Duy Son, *Safety Envelope for Orthogonal
-Collocation Methods in Embedded Optimal Control* (`arXiv:2211.14853v1`), under standard Lean axioms
+Collocation Methods in Embedded Optimal Control* (`arXiv:2211.14853v2`), under standard Lean axioms
 (analytical Pontryagin optimality and uniqueness for Section 4.2 live in
 `Papers.arxiv_2211_14853.AcademicExample`):
 
@@ -36,10 +36,11 @@ Collocation Methods in Embedded Optimal Control* (`arXiv:2211.14853v1`), under s
    (`exists_nodal_safe_continuously_unsafe`).
 2. **Constrained academic OCP SOCSE witness (Section 4.2)**: exact rational degree-`2` SOCSE
    feasible witness (`exists_academic_socse_feasible_witness`).
-3. **Section 4.1 formalization notes**: Eq. `\label{eq:bernstein_coefficients}`
-   (`printedBernsteinCoeff_one_ne_eval`), `\mathcal{E}` triangularity
-   (`not_isUpperTriangular_affineUnitToSymmMatrix`), and Eq. `\label{eq:SOSCSE_nlp}` terminal-cost
-   bracketing (`socseNLPCost_ne_bracketed_terminal`).
+3. **Section 4.1 formalization notes**: Eq. (9a) (`ecc23_safetyenvelopecollocation.tex:227`,
+   `printedBernsteinCoeff_one_ne_eval`), `\mathcal{E}` triangularity
+   (`ecc23_safetyenvelopecollocation.tex:239-243`, `not_isUpperTriangular_affineUnitToSymmMatrix`),
+   and Eq. (13) terminal-cost bracketing (`ecc23_safetyenvelopecollocation.tex:258-259`,
+   `socseNLPCost_ne_bracketed_terminal`).
 
 ## Main declarations (`namespace Papers.arxiv_2211_14853`)
 
@@ -54,10 +55,10 @@ Collocation Methods in Embedded Optimal Control* (`arXiv:2211.14853v1`), under s
   `IsSOCSEFeasible`, `IsSOCSEFeasible.satisfiesCollocationDynamics`,
   `isSOCSEFeasible_continuous_safety`, `exists_nodal_safe_continuously_unsafe`,
   `exists_academic_socse_feasible_witness`.
-- Section 4.1 formalization notes (`arXiv:2211.14853v1`): `printedBernsteinCoeff`,
-  `printedBernsteinCoeff_one_ne_eval` (`a_j` typo in `\label{eq:bernstein_coefficients}`),
+- Section 4.1 formalization notes (`arXiv:2211.14853v2`): `printedBernsteinCoeff`,
+  `printedBernsteinCoeff_one_ne_eval` (`a_j` typo in Eq. (9a)),
   `not_isUpperTriangular_affineUnitToSymmMatrix` (`\mathcal{E}` is lower triangular), and
-  `socseNLPCost_ne_bracketed_terminal` (`\phi` unscaled vs. bracketed by `(t_f - t₀) / 2`).
+  `socseNLPCost_ne_bracketed_terminal` (`\phi` unscaled vs. bracketed in Eq. (13)).
 -/
 
 public section
@@ -551,8 +552,8 @@ end AcademicWitness
 
 section Section4FormalizationNotes
 
-/-- Literal Bernstein coefficient formula printed in `\label{eq:bernstein_coefficients}` with
-`a_j` in place of the summation variable `a_k`:
+/-- Literal Bernstein coefficient formula printed in Eq. (9a)
+(`ecc23_safetyenvelopecollocation.tex:227`) with `a_j` in place of the summation variable `a_k`:
 $b_j^{\mathrm{prt}} = \sum_{k = 0}^M a_j \binom{j}{k} / \binom{M}{k}$. -/
 def printedBernsteinCoeff (M : ℕ) (a : Fin (M + 1) → ℝ) (j : Fin (M + 1)) : ℝ :=
   ∑ k : Fin (M + 1), a j * (((j : ℕ).choose (k : ℕ) : ℝ) / (M.choose (k : ℕ) : ℝ))
@@ -568,11 +569,11 @@ lemma printedBernsteinCoeff_def (M : ℕ) (a : Fin (M + 1) → ℝ) (j : Fin (M 
       ∑ k : Fin (M + 1), a j * (((j : ℕ).choose (k : ℕ) : ℝ) / (M.choose (k : ℕ) : ℝ)) := by
   unfold printedBernsteinCoeff; rfl
 
-/-- **Counterexample to the `a_j` typo in `\label{eq:bernstein_coefficients}`**: for `M = 1`,
-`a = ![0, 1]` (representing $P(t) = t$ on $[0, 1]$ with $\max_{[0, 1]} P = 1$), the printed
-formula evaluates to `2` at `j = 1`, violating both endpoint interpolation ($P(1) = 1$) and the
-Cargo–Shisha envelope bound, whereas the true Bernstein vector `monomialToBernsteinMatrix 1 *ᵥ a`
-equals `![0, 1]`. -/
+/-- **Counterexample to the `a_j` typo in Eq. (9a) (`ecc23_safetyenvelopecollocation.tex:227`)**:
+for `M = 1`, `a = ![0, 1]` (representing $P(t) = t$ on $[0, 1]$ with $\max_{[0, 1]} P = 1$), the
+printed formula evaluates to `2` at `j = 1`, violating both endpoint interpolation ($P(1) = 1$)
+and the Cargo–Shisha envelope bound, whereas the true Bernstein vector
+`monomialToBernsteinMatrix 1 *ᵥ a` equals `![0, 1]`. -/
 theorem printedBernsteinCoeff_one_ne_eval :
     let a : Fin 2 → ℝ := ![0, 1]
     printedBernsteinCoeff 1 a 1 = 2 ∧
@@ -613,7 +614,8 @@ theorem not_isUpperTriangular_affineUnitToSymmMatrix {M : ℕ} (hM : 1 ≤ M) :
 /-- **Counterexample to scaling the Mayer terminal cost inside `(t_f - t_0) / 2`**: on the
 unit horizon `[0, 1]` with terminal cost `φ ≡ 1` and zero stage cost `l ≡ 0`, the true Bolza
 and SOCSE NLP cost `socseNLPCost` equals `1`, whereas placing `φ` inside `((t_f - t₀) / 2) * [...]`
-(as literally bracketed in `\label{eq:SOSCSE_nlp}`) yields `1 / 2 ≠ 1`. -/
+(as literally bracketed in Eq. (13), `ecc23_safetyenvelopecollocation.tex:258-259`) yields
+`1 / 2 ≠ 1`. -/
 theorem socseNLPCost_ne_bracketed_terminal :
     let φ : (Fin 1 → ℝ) → ℝ := fun _ ↦ 1
     let l : (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ := fun _ _ ↦ 0

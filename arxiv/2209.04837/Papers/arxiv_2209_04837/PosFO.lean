@@ -80,7 +80,7 @@ theorem realize_bot {M : Type w} [L.Structure M] (I : RelInterp baseAr M) {k : �
 
 theorem realize_lit {M : Type w} [L.Structure M] (I : RelInterp baseAr M) {k : ℕ}
     (l : Literal L (Fin k)) (v : Fin k → M) :
-    (PosFOFormula.lit l : PosFOFormula L baseAr k).Realize I v ↔ l.Realize v := Iff.rfl
+    (PosFOFormula.lit l : PosFOFormula L baseAr k).Realize I v ↔ l.Realize v := by rfl
 
 theorem realize_idb {M : Type w} [L.Structure M] (I : RelInterp baseAr M) {k : ℕ}
     (b : V) (args : Fin (baseAr b) → L.Term (Fin k)) (v : Fin k → M) :

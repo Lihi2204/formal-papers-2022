@@ -42,13 +42,13 @@ Errata 1–2 formalized in `Papers/arxiv_2208_07488/ErrataCounterexamples.lean`:
 - **Erratum 3 (`prop:CostProperties(d)`)**: `err3F`, `err3Obst`, `err3Psi`,
   `erratum3_obstacle_hausdorffDist_jump`, `erratum3_nonLipschitz_cost_counterexample`.
 - **Erratum 4 (`prop:DirectPropagation`)**: `err4F`, `erratum4_directPropagation_counterexample`.
-- **Erratum 5 (`thm:PersistentBddry`, `Ex 4.14(a)`)**:
+- **Erratum 5 (`thm:PersistentBddry`, `Ex 5.14(a)`)**:
   `erratum5_persistentBoundary_counterexample`, `erratum5_isolated_1d_not_isEnvelopeGenerator`.
 - **Erratum 6 (`ex:GalagaIntro` Slanted Wall)**: `erratum6_galagaSloped_clearance_z`.
 - **Erratum 7 (`Def:WaveEnvelope`, `rem:Envelope(c)`)**: `err7F`, `err7Obst`,
   `erratum7_waveSet_counterexample`, `erratum7_rhoMin_ne_clearance`.
-- **Erratum 8 (`Ex 4.11(b)`)**: `erratum8_modGalaga_original_x_miss`.
-- **Erratum 9 (`Ex 4.14(c)`)**: `erratum9_horzF_not_standingHypotheses`.
+- **Erratum 8 (`Ex 5.9(b)`)**: `erratum8_modGalaga_original_x_miss`.
+- **Erratum 9 (`Ex 5.14(c)`)**: `erratum9_horzF_not_standingHypotheses`.
 - **Erratum 10 (`lem:NoWitnessesInStarBall`)**: `err10Obst`,
   `erratum10_noWitnessesInStarBall_infinite_clearance`.
 
@@ -57,8 +57,8 @@ Errata 1–2 formalized in `Papers/arxiv_2208_07488/ErrataCounterexamples.lean`:
 - `DiscontinuousClearance_ArxivVersion_Aug15_2022.tex`:
   `prop:CostProperties` (`L422–426`), `prop:DirectPropagation` (`L513`), `thm:PersistentBddry`
   (`L654–666`), `ex:GalagaIntro` (`L840–844`), `Def:WaveEnvelope` (`L964`), `rem:Envelope(c)`
-  (`L991`), `Ex 4.11(b)` (`L1223–1228`), `lem:NoWitnessesInStarBall` (`L1311–1314`),
-  `Ex 4.14(a)` (`L1502`), `Ex 4.14(c)` (`L1635–1637`).
+  (`L991`), `Ex 5.9(b)` (`L1223–1228`), `lem:NoWitnessesInStarBall` (`L1311–1314`),
+  `Ex 5.14(a)` (`L1502`), `Ex 5.14(c)` (`L1635–1637`).
 
 ## Formalization Notes
 
@@ -609,7 +609,7 @@ theorem erratum4_directPropagation_counterexample :
 
 end Erratum4
 
-/-! ## 4. Erratum 5 (`thm:PersistentBddry` L654–666 & `Ex 4.14(a)` L1502–1519) -/
+/-! ## 4. Erratum 5 (`thm:PersistentBddry` L654–666 & `Ex 5.14(a)` L1502–1519) -/
 
 section Erratum5
 
@@ -691,7 +691,7 @@ theorem erratum5_persistentBoundary_counterexample :
       simp only [p1, PiLp.proj_apply, Matrix.cons_val_zero] at h0
       linarith [hμ.2]
 
-/-- Erratum 5b (`Ex 4.14(a)`, L1502–1519): in `EuclideanSpace ℝ (Fin 1)`, `y₀ = 0` is an isolated
+/-- Erratum 5b (`Ex 5.14(a)`, L1502–1519): in `EuclideanSpace ℝ (Fin 1)`, `y₀ = 0` is an isolated
 obstacle point of `Xobst = {0}` with `(err1F, 1)`, yet `waveEnvelope err1F {0} 1 = ∅` and `0` is
 not an envelope generator. -/
 theorem erratum5_isolated_1d_not_isEnvelopeGenerator :
@@ -930,11 +930,11 @@ theorem erratum7_rhoMin_ne_clearance :
 
 end Erratum7
 
-/-! ## 7. Errata 8 & 9 (`Ex 4.11(b)` L1223–1228 & `Ex 4.14(c)` L1635–1637) -/
+/-! ## 7. Errata 8 & 9 (`Ex 5.9(b)` L1223–1228 & `Ex 5.14(c)` L1635–1637) -/
 
 section Errata8And9
 
-/-- Erratum 8 (`Ex 4.11(b)`, L1223–1228): at the paper's original starting point
+/-- Erratum 8 (`Ex 5.9(b)`, L1223–1228): at the paper's original starting point
 `xOrig(v) = (-1/2, -(1 + 2*v)/4, v + 1/2)`, the paper's curve `πOrig(v)` evaluates at `t = 1/2` to
 `(-1, -1/8, v) ≠ (-1, 0, v) = y₀`, and `ENNReal.ofReal (1 / 2) < costDist ... xOrig y₀`, so `y₀`
 does not lie in `witnessSet` of `xOrig(v)` (whereas repaired `x'(v)` in `ExamplesGalaga` does). -/
@@ -1050,7 +1050,7 @@ theorem erratum8_modGalaga_original_x_miss {v : ℝ} (hv : 0 < v) :
   exact ⟨hx_free, hpi_half, hpi_ne,
     ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr (by linarith)).trans_le hdc_ge⟩
 
-/-- Erratum 9 (`Ex 4.14(c)`, L1635–1637): `horzF` violates `StandingHypotheses` because its
+/-- Erratum 9 (`Ex 5.14(c)`, L1635–1637): `horzF` violates `StandingHypotheses` because its
 upper-semicircle velocity set is not convex (proved directly as `horzF_not_standingHypotheses` in
 `ExamplesHorizontal`; convexifying to `horzConvF` resolves this while preserving clearance and the
 envelope generator at `0`). -/

@@ -72,6 +72,7 @@ from Devriendt & Lambiotte, *Discrete curvature on graphs from the effective res
   `Papers.arxiv_2201_06385.relativeResistance_cycleGraph`,
   `Papers.arxiv_2201_06385.nodeCurvature_cycleGraph`,
   `Papers.arxiv_2201_06385.linkCurvature_cycleGraph`,
+  `Papers.arxiv_2201_06385.connected_top`,
   `Papers.arxiv_2201_06385.nodeCurvature_top`, `Papers.arxiv_2201_06385.linkCurvature_top`,
   `Papers.arxiv_2201_06385.nodeCurvature_hypercubeGraph`,
   `Papers.arxiv_2201_06385.linkCurvature_hypercubeGraph`,
@@ -84,9 +85,9 @@ from Devriendt & Lambiotte, *Discrete curvature on graphs from the effective res
 ## Source correspondence
 
 `main_arXiv.tex`:
-- §3.1 (`\label{SS3.1: examples for resistance curvature}`, L253–293): Examples 1–4.
-- §4.1 (`\label{SS4.1: constant curvature graphs}`, L339–347): Platonic solids and regular trees.
-- App. C (`\label{A: res curvature and transitivity}`, L752–791): Biggs Prop. 15.2, shifted
+- §3.1 (`Examples`, L253–293): Examples 1–4.
+- §4.1 (`Constant curvature graphs`, L339–347): Platonic solids and regular trees.
+- App. C (`Resistance curvature and transitivity`, L752–791): Biggs Prop. 15.2, shifted
   Laplacian pseudoinverse equivariance, Godsil–Royle Lemma 3.2.1, and Property 7.
 
 ## Formalization Notes
@@ -705,9 +706,9 @@ theorem relativeResistance_of_isEdgeTransitive {V : Type*} [Fintype V] {G : Simp
 
 /-- Node resistance curvature at any vertex `i` of a connected finite edge-transitive graph with
 uniform positive link weight `c > 0` equals `1 - d_i * (|V| - 1) / (2 * m)`. -/
-theorem nodeCurvature_of_isEdgeTransitive {V : Type*} [Fintype V] {G : SimpleGraph V}
-    [DecidableRel G.Adj] (hconn : G.Connected) (het : G.IsEdgeTransitive) {c : ℝ} (hc : 0 < c)
-    (i : V) :
+theorem nodeCurvature_of_isEdgeTransitive {V : Type*} [Fintype V] [Nontrivial V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected) (het : G.IsEdgeTransitive)
+    {c : ℝ} (hc : 0 < c) (i : V) :
     nodeCurvature (weightedResistorNetwork G (fun _ ↦ c)) i =
       1 - (G.degree i : ℝ) * ((Fintype.card V : ℝ) - 1) /
         (2 * (linkCount (weightedResistorNetwork G (fun _ ↦ c)) : ℝ)) := by
@@ -721,10 +722,18 @@ theorem nodeCurvature_of_isEdgeTransitive {V : Type*} [Fintype V] {G : SimpleGra
       relativeResistance N i j = ((Fintype.card V : ℝ) - 1) / (linkCount N : ℝ) := fun j hj ↦ by
     rw [SimpleGraph.mem_neighborFinset, hsup] at hj
     exact relativeResistance_of_isEdgeTransitive hconn het hc hj
+  obtain ⟨k, hki⟩ := exists_ne i
+  obtain ⟨p⟩ := hconn.preconnected i k
+  have ⟨j₀, hj₀⟩ : ∃ j, G.Adj i j := by
+    cases p with | nil => exact absurd rfl hki | cons hadj _ => exact ⟨_, hadj⟩
+  have hm_pos : 0 < linkCount N := by
+    rw [linkCount_def, hsup, ← Set.fintypeCard_eq_ncard, G.card_edgeSet]
+    exact Finset.card_pos.mpr ⟨s(i, j₀), G.mem_edgeFinset.mpr hj₀⟩
+  have hm_ne : (linkCount N : ℝ) ≠ 0 := (Nat.cast_pos.mpr hm_pos).ne'
   rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul,
     ← combDegree_eq_card_neighborFinset N i, combDegree_def, hsup,
     show {j : V | G.Adj i j} = G.neighborSet i from rfl, G.ncard_neighborSet i]
-  ring
+  field_simp [hm_ne]
 
 /-- On any connected finite edge-transitive graph with uniform positive link weight `c > 0`, every
 link `{i, j}` has link resistance curvature `4 * c * m / (|V| - 1) - c * (d_i + d_j)`. -/
@@ -734,6 +743,7 @@ theorem linkCurvature_of_isEdgeTransitive {V : Type*} [Fintype V] {G : SimpleGra
     linkCurvature (weightedResistorNetwork G (fun _ ↦ c)) i j =
       4 * c * (linkCount (weightedResistorNetwork G (fun _ ↦ c)) : ℝ) /
         ((Fintype.card V : ℝ) - 1) - c * ((G.degree i : ℝ) + (G.degree j : ℝ)) := by
+  have : Nontrivial V := ⟨⟨i, j, hadj.ne⟩⟩
   have hsup : (weightedResistorNetwork G (fun _ ↦ c)).supportGraph = G :=
     weightedResistorNetwork_supportGraph G (fun _ _ ↦ hc)
   have hadj' : (weightedResistorNetwork G (fun _ ↦ c)).supportGraph.Adj i j := by rwa [hsup]
@@ -780,6 +790,7 @@ theorem bipartite_orbit_curvatures_of_isEdgeTransitive_of_not_isVertexTransitive
       (∀ x ∈ O₁, nodeCurvature N x = 1 - ((Fintype.card V : ℝ) - 1) / (2 * (O₁.ncard : ℝ))) ∧
       (∀ y ∈ O₂, nodeCurvature N y = 1 - ((Fintype.card V : ℝ) - 1) / (2 * (O₂.ncard : ℝ))) := by
   let _ : DecidableEq V := Classical.decEq V
+  have : Nontrivial V := ⟨⟨u₀, v₀, hadj₀.ne⟩⟩
   dsimp only
   set O₁ : Set V := {x | ∃ σ : G ≃g G, σ u₀ = x}
   set O₂ : Set V := {x | ∃ σ : G ≃g G, σ v₀ = x}
@@ -1380,6 +1391,8 @@ theorem completeBipartiteGraph_two_three_curvature {c : ℝ} (hc : 0 < c) :
   exact ⟨hconn, hbip, het, hnvt, hp_l, hp_r, hk⟩
 
 end SymmetricExamplesAndPlatonic
+
+attribute [nolint defsWithUnderscore] linkDensity
 
 end Papers.arxiv_2201_06385
 

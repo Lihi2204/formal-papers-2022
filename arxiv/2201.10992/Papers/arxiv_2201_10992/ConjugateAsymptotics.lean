@@ -22,16 +22,16 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Asymptotic Dynamics of the Conjugate EWA Map for Large Intensity of Choice
 
-Formalization of Section 4.5 (Lemmas `l1c`, `l2`, `l3`, `l4`, `l5`, Theorem `t1`, Lemmas `l2c`,
-`l3c`, Theorem `t1c`) of Bielawski, Chotibut, Falniowski, Misiurewicz, and Piliouras
+Formalization of Section 4.5 (Lemmas 4.15--4.19, Theorem 4.20, Lemmas 4.22--4.23, and
+Theorem 4.24) of Bielawski, Chotibut, Falniowski, Misiurewicz, and Piliouras
 (`arXiv:2201.10992v1`) for $F_{a,b,\sigma}(y) = (1 - \sigma) y + \frac{1}{\exp(a y) + 1} - b$:
 
 - **Period-2 asymptotics ($b \in (\frac{1-\sigma}{2-\sigma}, \frac{1}{2-\sigma})$)**:
   bounds via $F_-, F_+$, asymptotic period-2 points $x_\pm$, derivative and trapping estimates on
-  $I_\pm$, and Theorem `t1` (globally attracting period-2 orbit off a countable preimage set).
+  $I_\pm$, and Theorem 4.20 (globally attracting period-2 orbit off a countable preimage set).
 - **Chaotic regime ($b < \frac{1-\sigma}{2-\sigma}$ or $b > \frac{1}{2-\sigma}$)**:
-  critical-point characterization (`l2c`), preimage/iterate lower bound (`l3c`), and existence of
-  a minimal period-3 orbit (`t1c`).
+  critical-point characterization (Lemma 4.22), preimage/iterate lower bound (Lemma 4.23), and
+  existence of a minimal period-3 orbit (Theorem 4.24).
 
 ## Main declarations
 
@@ -57,6 +57,7 @@ open Dynamics Filter Function Set Topology
 section LinearComparisonsAndPeriodTwo
 
 /-- Left asymptotic linear comparison map $F_-(x) = (1 - \sigma) x + 1 - b$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaLinLeft (b σ x : ℝ) : ℝ := (1 - σ) * x + 1 - b
 /-- Definitional unfolding of `ewaLinLeft`. -/
 theorem ewaLinLeft_def : ewaLinLeft = fun b σ x : ℝ ↦ (1 - σ) * x + 1 - b := by rfl
@@ -64,6 +65,7 @@ theorem ewaLinLeft_def : ewaLinLeft = fun b σ x : ℝ ↦ (1 - σ) * x + 1 - b 
 @[simp] theorem ewaLinLeft_apply (b σ x : ℝ) : ewaLinLeft b σ x = (1 - σ) * x + 1 - b := by rfl
 
 /-- Right asymptotic linear comparison map $F_+(x) = (1 - \sigma) x - b$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaLinRight (b σ x : ℝ) : ℝ := (1 - σ) * x - b
 /-- Definitional unfolding of `ewaLinRight`. -/
 theorem ewaLinRight_def : ewaLinRight = fun b σ x : ℝ ↦ (1 - σ) * x - b := by rfl
@@ -86,7 +88,7 @@ theorem ewaConjugateMap_lt_ewaLinLeft (a b σ x : ℝ) :
     (div_lt_one (exp_add_one_pos (a * x))).mpr (by linarith [Real.exp_pos (a * x)])
   linarith
 
-/-- Quantitative left asymptotic estimate (Lemma `l1c`, $x < 0$):
+/-- Quantitative left asymptotic estimate (Lemma 4.15, `sigma-jet-arxiv.tex:1009-1012`, $x < 0$):
 $F_-(x) + \frac{1}{a x} < F_{a,b,\sigma}(x)$ for $a > 0$ and $x < 0$. -/
 theorem ewaLinLeft_add_inv_lt_ewaConjugateMap {a b σ x : ℝ} (ha : 0 < a) (hx : x < 0) :
     ewaLinLeft b σ x + 1 / (a * x) < ewaConjugateMap a b σ x := by
@@ -102,7 +104,7 @@ theorem ewaLinLeft_add_inv_lt_ewaConjugateMap {a b σ x : ℝ} (ha : 0 < a) (hx 
     _ = -(1 / (a * x)) := by ring
   linarith
 
-/-- Quantitative right asymptotic estimate (Lemma `l1c`, $x > 0$):
+/-- Quantitative right asymptotic estimate (Lemma 4.15, `sigma-jet-arxiv.tex:1009-1012`, $x > 0$):
 $F_{a,b,\sigma}(x) < F_+(x) + \frac{1}{a x}$ for $a > 0$ and $x > 0$. -/
 theorem ewaConjugateMap_lt_ewaLinRight_add_inv {a b σ x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     ewaConjugateMap a b σ x < ewaLinRight b σ x + 1 / (a * x) := by
@@ -112,6 +114,7 @@ theorem ewaConjugateMap_lt_ewaLinRight_add_inv {a b σ x : ℝ} (ha : 0 < a) (hx
     (by linarith [Real.add_one_le_exp (a * x)] : a * x < Real.exp (a * x))]
 
 /-- Auxiliary parameter $\phi(b) = 2 b - \sigma b - 1 + \sigma$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaPhi (b σ : ℝ) : ℝ := 2 * b - σ * b - 1 + σ
 /-- Definitional unfolding of `ewaPhi`. -/
 theorem ewaPhi_def : ewaPhi = fun b σ : ℝ ↦ 2 * b - σ * b - 1 + σ := by rfl
@@ -119,6 +122,7 @@ theorem ewaPhi_def : ewaPhi = fun b σ : ℝ ↦ 2 * b - σ * b - 1 + σ := by r
 @[simp] theorem ewaPhi_apply (b σ : ℝ) : ewaPhi b σ = 2 * b - σ * b - 1 + σ := by rfl
 
 /-- Left asymptotic period-2 point $x_- = -\phi(b) / (\sigma (2 - \sigma))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaAsympLeft (b σ : ℝ) : ℝ := -ewaPhi b σ / (σ * (2 - σ))
 /-- Definitional unfolding of `ewaAsympLeft`. -/
 theorem ewaAsympLeft_def : ewaAsympLeft = fun b σ : ℝ ↦ -ewaPhi b σ / (σ * (2 - σ)) := by rfl
@@ -127,6 +131,7 @@ theorem ewaAsympLeft_def : ewaAsympLeft = fun b σ : ℝ ↦ -ewaPhi b σ / (σ 
     ewaAsympLeft b σ = -ewaPhi b σ / (σ * (2 - σ)) := by rfl
 
 /-- Right asymptotic period-2 point $x_+ = \phi(1 - b) / (\sigma (2 - \sigma))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaAsympRight (b σ : ℝ) : ℝ := ewaPhi (1 - b) σ / (σ * (2 - σ))
 /-- Definitional unfolding of `ewaAsympRight`. -/
 theorem ewaAsympRight_def :
@@ -140,13 +145,15 @@ theorem ewaPhi_pos_of_mem {b σ : ℝ} (hσ : σ < 2) (hb : (1 - σ) / (2 - σ) 
     0 < ewaPhi b σ := by
   rw [ewaPhi_apply]; linarith [(div_lt_iff₀ (by linarith : 0 < 2 - σ)).mp hb]
 
-/-- Linear period-2 identity $F_-(x_-) = x_+$ (first part of Lemma `l2`). -/
+/-- Linear period-2 identity $F_-(x_-) = x_+$ (first part of Lemma 4.16,
+`sigma-jet-arxiv.tex:1041-1043`). -/
 theorem ewaLinLeft_ewaAsympLeft {b σ : ℝ} (hσ0 : 0 < σ) (hσ2 : σ < 2) :
     ewaLinLeft b σ (ewaAsympLeft b σ) = ewaAsympRight b σ := by
   simp only [ewaLinLeft_apply, ewaAsympLeft_apply, ewaAsympRight_apply, ewaPhi_apply]
   field_simp [mul_ne_zero hσ0.ne' (by linarith : 2 - σ ≠ 0)]; ring
 
-/-- Linear period-2 identity $F_+(x_+) = x_-$ (second part of Lemma `l2`). -/
+/-- Linear period-2 identity $F_+(x_+) = x_-$ (second part of Lemma 4.16,
+`sigma-jet-arxiv.tex:1041-1043`). -/
 theorem ewaLinRight_ewaAsympRight {b σ : ℝ} (hσ0 : 0 < σ) (hσ2 : σ < 2) :
     ewaLinRight b σ (ewaAsympRight b σ) = ewaAsympLeft b σ := by
   simp only [ewaLinRight_apply, ewaAsympRight_apply, ewaAsympLeft_apply, ewaPhi_apply]
@@ -163,7 +170,7 @@ private lemma exp_div_exp_add_one_sq_le_exp_neg_abs (z : ℝ) :
       _ = (Real.exp z)⁻¹ := by field_simp [(Real.exp_pos z).ne']
 
 /-- Uniform derivative bounds $0 \le F'_{a,b,\sigma}(x) < 1 - \sigma$ away from $0$ for
-sufficiently large $a$ (Lemma `l3`). -/
+sufficiently large $a$ (Lemma 4.17, `sigma-jet-arxiv.tex:1060-1064`). -/
 theorem exists_threshold_deriv_ewaConjugateMap_nonneg {σ ε : ℝ} (hσ : σ < 1) (hε : 0 < ε) :
     ∃ α > 0, ∀ a ≥ α, ∀ b x : ℝ, ε ≤ |x| →
       0 ≤ deriv (ewaConjugateMap a b σ) x ∧ deriv (ewaConjugateMap a b σ) x < 1 - σ := by
@@ -186,6 +193,7 @@ theorem exists_threshold_deriv_ewaConjugateMap_nonneg {σ ε : ℝ} (hσ : σ < 
   exact ⟨by linarith [hα₀ a ((le_max_left _ _).trans ha)], by linarith⟩
 
 /-- Half-width $K = \phi(b_0) / (2 \sigma (2 - \sigma))$ of the asymptotic period-2 intervals. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaAsympRadius (b₀ σ : ℝ) : ℝ := ewaPhi b₀ σ / (2 * σ * (2 - σ))
 /-- Definitional unfolding of `ewaAsympRadius`. -/
 theorem ewaAsympRadius_def :
@@ -195,6 +203,7 @@ theorem ewaAsympRadius_def :
     ewaAsympRadius b₀ σ = ewaPhi b₀ σ / (2 * σ * (2 - σ)) := by rfl
 
 /-- Left trapping interval $I_-(b) = [x_-(b, \sigma) - K, x_-(b, \sigma) + K]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaAsympIccLeft (b b₀ σ : ℝ) : Set ℝ :=
   Icc (ewaAsympLeft b σ - ewaAsympRadius b₀ σ) (ewaAsympLeft b σ + ewaAsympRadius b₀ σ)
 /-- Definitional unfolding of `ewaAsympIccLeft`. -/
@@ -207,6 +216,7 @@ theorem ewaAsympIccLeft_def : ewaAsympIccLeft = fun b b₀ σ : ℝ ↦
       (ewaAsympLeft b σ + ewaAsympRadius b₀ σ) := by rfl
 
 /-- Right trapping interval $I_+(b) = [x_+(b, \sigma) - K, x_+(b, \sigma) + K]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaAsympIccRight (b b₀ σ : ℝ) : Set ℝ :=
   Icc (ewaAsympRight b σ - ewaAsympRadius b₀ σ) (ewaAsympRight b σ + ewaAsympRadius b₀ σ)
 /-- Definitional unfolding of `ewaAsympIccRight`. -/
@@ -264,7 +274,8 @@ theorem disjoint_ewaAsympIccLeft_right {σ b₀ b : ℝ} (hσ0 : 0 < σ) (hσ1 :
     linarith [mem_Iic.mp (ewaAsympIccLeft_subset_Iic_neg hσ0 hσ1 hb hxL),
       mem_Ici.mp (ewaAsympIccRight_subset_Ici hσ0 hσ1 hb hxR)]
 
-/-- Uniform derivative bounds on $I_-(b) \cup I_+(b)$ for large $a$ (Lemma `l4`). -/
+/-- Uniform derivative bounds on $I_-(b) \cup I_+(b)$ for large $a$
+(Lemma 4.18, `sigma-jet-arxiv.tex:1082-1085`). -/
 theorem exists_threshold_deriv_Icc_asymp {σ b₀ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1)
     (hb₀ : b₀ ∈ Ioo ((1 - σ) / (2 - σ)) (1 / 2)) :
     ∃ a₀ > 0, ∀ a ≥ a₀, ∀ b ∈ Icc b₀ (1 - b₀),
@@ -313,7 +324,7 @@ private lemma inv_mul_asymp_le {a σ K φ₀ φ : ℝ} (ha : 0 < a) (hσ0 : 0 < 
   nlinarith [mul_le_mul_of_nonneg_left hφ hK.le]
 
 /-- Uniform period-2 trapping $F(I_-) \subseteq I_+$ and $F(I_+) \subseteq I_-$ for large $a$
-(Lemma `l5`). -/
+(Lemma 4.19, `sigma-jet-arxiv.tex:1109-1113`). -/
 theorem exists_threshold_mapsTo_Icc_asymp {σ b₀ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1)
     (hb₀ : b₀ ∈ Ioo ((1 - σ) / (2 - σ)) (1 / 2)) :
     ∃ a₀ > 0, ∀ a ≥ a₀, ∀ b ∈ Icc b₀ (1 - b₀),
@@ -635,7 +646,7 @@ private lemma shift_even_odd_pair {F : ℝ → ℝ} {y u v : ℝ} {m : ℕ}
       (h1.congr fun n ↦ by rw [← iterate_add_apply]; congr 1; omega)⟩
 
 /-- Existence of a globally attracting period-2 orbit for $b \in [b_0, 1 - b_0]$ and
-sufficiently large $a$ (Theorem `t1`). -/
+sufficiently large $a$ (Theorem 4.20, `sigma-jet-arxiv.tex:1149-1154`). -/
 theorem exists_threshold_attracting_period_two_ewaConjugateMap {σ b₀ : ℝ} (hσ0 : 0 < σ)
     (hσ1 : σ < 1) (hb₀ : b₀ ∈ Ioo ((1 - σ) / (2 - σ)) (1 / 2)) :
     ∃ a₁ > 0, ∀ a ≥ a₁, ∀ b ∈ Icc b₀ (1 - b₀),
@@ -763,7 +774,7 @@ end LinearComparisonsAndPeriodTwo
 section ChaoticRegime
 
 /-- Exact characterization of the two critical points $c_-$ and $c_+$ of `ewaConjugateMap`
-for $a > 4 (1 - \sigma)$ and $\sigma < 1$ (Lemma `l2c`). -/
+for $a > 4 (1 - \sigma)$ and $\sigma < 1$ (Lemma 4.22, `sigma-jet-arxiv.tex:1219-1223`). -/
 theorem deriv_ewaConjugateMap_eq_zero_iff {a b σ y : ℝ} (hσ : σ < 1) (haσ : 4 * (1 - σ) < a) :
     deriv (ewaConjugateMap a b σ) y = 0 ↔
       y = ewaConjugateCritLeft a σ ∨ y = ewaConjugateCritRight a σ := by
@@ -774,7 +785,8 @@ theorem deriv_ewaConjugateMap_eq_zero_iff {a b σ y : ℝ} (hσ : σ < 1) (haσ 
     ha.ne']
 
 /-- For $\sigma < 1$ and $b \in (0, \min(1, (1 - \sigma)/(2 - \sigma)))$, sufficiently large $a$
-admits $x_0 \in (c_-, c_+)$ with $F(x_0) = c_-$ and $F^{[3]}(x_0) > c_+$ (Lemma `l3c`). -/
+admits $x_0 \in (c_-, c_+)$ with $F(x_0) = c_-$ and $F^{[3]}(x_0) > c_+$
+(Lemma 4.23, `sigma-jet-arxiv.tex:1242-1247`). -/
 theorem exists_critLeft_preimage_iterate_three_gt {σ b : ℝ} (hσ1 : σ < 1)
     (hb : b ∈ Ioo 0 1) (hblt : b < (1 - σ) / (2 - σ)) :
     ∃ a₀ > 0, ∀ a > a₀, 4 * (1 - σ) < a ∧
@@ -872,7 +884,7 @@ private lemma exists_minimalPeriod_three_left {σ b : ℝ} (hσ1 : σ < 1)
 
 /-- Existence of a periodic point of minimal period $3$ for $\sigma < 1$,
 $b \in (0, 1) \setminus [\frac{1 - \sigma}{2 - \sigma}, \frac{1}{2 - \sigma}]$, and
-sufficiently large $a$ (Theorem `t1c`). -/
+sufficiently large $a$ (Theorem 4.24, `sigma-jet-arxiv.tex:1260-1265`). -/
 theorem exists_minimalPeriod_three_ewaConjugateMap {σ b : ℝ} (hσ1 : σ < 1)
     (hb : b ∈ Ioo 0 1) (hcond : b < (1 - σ) / (2 - σ) ∨ 1 / (2 - σ) < b) :
     ∃ a₀ > 0, ∀ a > a₀, ∃ y₀ : ℝ, Function.minimalPeriod (ewaConjugateMap a b σ) y₀ = 3 := by

@@ -50,19 +50,21 @@ Liu, and Sycara, *Noncooperative Herding With Control Barrier Functions: Theory 
 ## Source correspondence
 
 * `root.tex`, Section III,
-  equations `\eqref{sheepdynamics}`, `\eqref{doginput}`, `\eqref{protected_zone_def}`, and
+  Eqs. (1)–(3) (`root.tex:137-149`), Eq. (4) (`root.tex:156-159`), and
   Definition 1 (`root.tex:166-169`).
 * `root.tex`, Section IV,
-  safety index (`root.tex:181`), Jacobians (`root.tex:234-237`), and equation `\eqref{eq:dyn11}`.
+  safety index Eq. (5) (`root.tex:181`), Jacobians (`root.tex:234-237`), and Eq. (18)
+  (`root.tex:279-283`).
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for three source discrepancies (an index
-typo in `\eqref{hdd}` at `root.tex:230-231` and two exponent typos in the proof of Theorem 1 at
-`root.tex:297` and `root.tex:316`).
+None in this module; see `README.md#formalization-notes` for source discrepancies (an index
+typo in Eq. (14) at `root.tex:230-231`, two exponent typos in the proof of Theorem 1 at
+`root.tex:297` and `root.tex:316`, and implicit non-degeneracy hypotheses in Theorem 1 at
+`root.tex:273-276`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10945
 
@@ -81,14 +83,14 @@ def protectedZoneCompl (xP : Vec2) (rP : ℝ) : Set Vec2 :=
   (protectedZone xP rP)ᶜ
 
 theorem protectedZone_def (xP : Vec2) (rP : ℝ) :
-    protectedZone xP rP = {x : Vec2 | ‖x - xP‖ ≤ rP} := rfl
+    protectedZone xP rP = {x : Vec2 | ‖x - xP‖ ≤ rP} := by rfl
 
 theorem protectedZoneCompl_def (xP : Vec2) (rP : ℝ) :
-    protectedZoneCompl xP rP = (protectedZone xP rP)ᶜ := rfl
+    protectedZoneCompl xP rP = (protectedZone xP rP)ᶜ := by rfl
 
 @[simp]
 theorem mem_protectedZone_iff {xP x : Vec2} {rP : ℝ} :
-    x ∈ protectedZone xP rP ↔ ‖x - xP‖ ≤ rP := Iff.rfl
+    x ∈ protectedZone xP rP ↔ ‖x - xP‖ ≤ rP := by exact Iff.rfl
 
 @[simp]
 theorem mem_protectedZoneCompl_iff {xP x : Vec2} {rP : ℝ} :
@@ -101,7 +103,7 @@ noncomputable def zoneBarrier (xP : Vec2) (rP : ℝ) (xS : Vec2) : ℝ :=
   ‖xS - xP‖ ^ 2 - rP ^ 2
 
 theorem zoneBarrier_def (xP : Vec2) (rP : ℝ) (xS : Vec2) :
-    zoneBarrier xP rP xS = ‖xS - xP‖ ^ 2 - rP ^ 2 := rfl
+    zoneBarrier xP rP xS = ‖xS - xP‖ ^ 2 - rP ^ 2 := by rfl
 
 /-- For `0 ≤ rP`, `0 ≤ zoneBarrier xP rP xS` holds iff `xS` lies on the boundary or outside
 the protected zone. -/
@@ -116,8 +118,8 @@ theorem zoneBarrier_pos_iff {xP xS : Vec2} {rP : ℝ} (hrP : 0 ≤ rP) :
 
 /-- The Fréchet derivative of `zoneBarrier xP rP` at `xS` is `2 • innerSL ℝ (xS - xP)`. -/
 theorem hasFDerivAt_zoneBarrier (xP : Vec2) (rP : ℝ) (xS : Vec2) :
-    HasFDerivAt (zoneBarrier xP rP) (2 • innerSL ℝ (xS - xP)) xS :=
-  (TauCeti.hasFDerivAt_norm_sq_sub xP xS).sub_const (rP ^ 2)
+    HasFDerivAt (zoneBarrier xP rP) (2 • innerSL ℝ (xS - xP)) xS := by
+  exact (TauCeti.hasFDerivAt_norm_sq_sub xP xS).sub_const (rP ^ 2)
 
 /-- Pairwise sheep cohesion/collision-avoidance force exerted on sheep at `xSi` by sheep at
 `xSj`: $k_S (1 - R_S^3 / \|\boldsymbol{x}_{S_j} - \boldsymbol{x}_{S_i}\|^3)
@@ -126,7 +128,7 @@ noncomputable def cohesionForce (kS rS : ℝ) (xSi xSj : Vec2) : Vec2 :=
   (kS * (1 - rS ^ 3 / ‖xSj - xSi‖ ^ 3)) • (xSj - xSi)
 
 theorem cohesionForce_def (kS rS : ℝ) (xSi xSj : Vec2) :
-    cohesionForce kS rS xSi xSj = (kS * (1 - rS ^ 3 / ‖xSj - xSi‖ ^ 3)) • (xSj - xSi) := rfl
+    cohesionForce kS rS xSi xSj = (kS * (1 - rS ^ 3 / ‖xSj - xSi‖ ^ 3)) • (xSj - xSi) := by rfl
 
 @[simp]
 theorem cohesionForce_self (kS rS : ℝ) (xS : Vec2) :
@@ -139,7 +141,7 @@ noncomputable def repulsionForce (kD : ℝ) (xS xD : Vec2) : Vec2 :=
   (kD / ‖xS - xD‖ ^ 3) • (xS - xD)
 
 theorem repulsionForce_def (kD : ℝ) (xS xD : Vec2) :
-    repulsionForce kD xS xD = (kD / ‖xS - xD‖ ^ 3) • (xS - xD) := rfl
+    repulsionForce kD xS xD = (kD / ‖xS - xD‖ ^ 3) • (xS - xD) := by rfl
 
 @[simp]
 theorem repulsionForce_self (kD : ℝ) (x : Vec2) :
@@ -159,7 +161,7 @@ theorem sheepField_def {n m : ℕ} (kS kG kD rS : ℝ) (xG : Vec2) (i : Fin n)
     sheepField kS kG kD rS xG i xS xD =
       (∑ j : Fin n, cohesionForce kS rS (xS i) (xS j)) +
         kG • (xG - xS i) +
-        (∑ k : Fin m, repulsionForce kD (xS i) (xD k)) := rfl
+        (∑ k : Fin m, repulsionForce kD (xS i) (xD k)) := by rfl
 
 /-- Single-sheep, single-dog velocity field
 $\boldsymbol{f}(\boldsymbol{x}_S, \boldsymbol{x}_D) = k_G(\boldsymbol{x}_G - \boldsymbol{x}_S)
@@ -168,7 +170,7 @@ noncomputable def singleSheepField (kG kD : ℝ) (xG xS xD : Vec2) : Vec2 :=
   kG • (xG - xS) + repulsionForce kD xS xD
 
 theorem singleSheepField_def (kG kD : ℝ) (xG xS xD : Vec2) :
-    singleSheepField kG kD xG xS xD = kG • (xG - xS) + repulsionForce kD xS xD := rfl
+    singleSheepField kG kD xG xS xD = kG • (xG - xS) + repulsionForce kD xS xD := by rfl
 
 /-- For `n = 1` and `m = 1`, `sheepField` specializes identically to `singleSheepField`. -/
 theorem sheepField_one_one (kS kG kD rS : ℝ) (xG : Vec2) (xS : Fin 1 → Vec2)
@@ -186,7 +188,7 @@ noncomputable def invCubeJacobianMatrix (z : Vec2) : Matrix (Fin 2) (Fin 2) ℝ 
 
 theorem invCubeJacobianMatrix_apply (z : Vec2) (a b : Fin 2) :
     invCubeJacobianMatrix z a b =
-      (if a = b then ‖z‖ ^ 2 else 0) / ‖z‖ ^ 5 - 3 * z a * z b / ‖z‖ ^ 5 := rfl
+      (if a = b then ‖z‖ ^ 2 else 0) / ‖z‖ ^ 5 - 3 * z a * z b / ‖z‖ ^ 5 := by rfl
 
 @[simp]
 theorem invCubeJacobianMatrix_neg (z : Vec2) :
@@ -284,7 +286,7 @@ noncomputable def jacobianDog (kD : ℝ) (xSi xDk : Vec2) : Matrix (Fin 2) (Fin 
   (-kD) • invCubeJacobianMatrix (xSi - xDk)
 
 theorem jacobianDog_def (kD : ℝ) (xSi xDk : Vec2) :
-    jacobianDog kD xSi xDk = (-kD) • invCubeJacobianMatrix (xSi - xDk) := rfl
+    jacobianDog kD xSi xDk = (-kD) • invCubeJacobianMatrix (xSi - xDk) := by rfl
 
 /-- Analytic $2 \times 2$ Jacobian $\mathbb{J}_{ji}^S = \nabla_{\boldsymbol{x}_{S_j}}
 \boldsymbol{f}_i$ of sheep $i$'s dynamics with respect to sheep $j$'s position. -/
@@ -324,7 +326,7 @@ noncomputable def singleJacobianSheep (kG kD : ℝ) (xS xD : Vec2) : Matrix (Fin
 
 theorem singleJacobianSheep_def (kG kD : ℝ) (xS xD : Vec2) :
     singleJacobianSheep kG kD xS xD =
-      (-kG) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + kD • invCubeJacobianMatrix (xS - xD) := rfl
+      (-kG) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + kD • invCubeJacobianMatrix (xS - xD) := by rfl
 
 /-- Single-sheep, single-dog Jacobian $\mathbb{J}_{11}^D = \nabla_{\boldsymbol{x}_D}
 \boldsymbol{f}(\boldsymbol{x}_S, \boldsymbol{x}_D)$. -/
@@ -332,7 +334,7 @@ noncomputable def singleJacobianDog (kD : ℝ) (xS xD : Vec2) : Matrix (Fin 2) (
   jacobianDog kD xS xD
 
 theorem singleJacobianDog_def (kD : ℝ) (xS xD : Vec2) :
-    singleJacobianDog kD xS xD = jacobianDog kD xS xD := rfl
+    singleJacobianDog kD xS xD = jacobianDog kD xS xD := by rfl
 
 /-- For `n = 1` and `m = 1`, `jacobianSheep` coincides with `singleJacobianSheep`. -/
 theorem jacobianSheep_one_one (kS kG kD rS : ℝ) (xS : Fin 1 → Vec2) (xD : Fin 1 → Vec2) :
@@ -509,18 +511,31 @@ def IsProtectedZoneInvariant {n : ℕ} (xP : Vec2) (rP : ℝ) (xS : ℝ → Fin 
   (∀ i, xS 0 i ∈ protectedZoneCompl xP rP) →
     ∀ t : ℝ, 0 ≤ t → ∀ i, xS t i ∈ protectedZoneCompl xP rP
 
+theorem isProtectedZoneInvariant_iff {n : ℕ} {xP : Vec2} {rP : ℝ}
+    {xS : ℝ → Fin n → Vec2} :
+    IsProtectedZoneInvariant xP rP xS ↔
+      ((∀ i, xS 0 i ∈ protectedZoneCompl xP rP) →
+        ∀ t : ℝ, 0 ≤ t → ∀ i, xS t i ∈ protectedZoneCompl xP rP) := by
+  exact Iff.rfl
+
 /-- Finite-time convergence of all $n$ sheep trajectories into $\mathcal{P}^c$
 (Definition 1, recovery case $\boldsymbol{x}_S^{all}(0) \notin \mathcal{P}^c$). -/
 def IsFiniteTimeHerded {n : ℕ} (xP : Vec2) (rP : ℝ) (xS : ℝ → Fin n → Vec2) : Prop :=
   ∃ T : ℝ, 0 ≤ T ∧ ∀ t : ℝ, T ≤ t → ∀ i, xS t i ∈ protectedZoneCompl xP rP
+
+theorem isFiniteTimeHerded_iff {n : ℕ} {xP : Vec2} {rP : ℝ} {xS : ℝ → Fin n → Vec2} :
+    IsFiniteTimeHerded xP rP xS ↔
+      ∃ T : ℝ, 0 ≤ T ∧ ∀ t : ℝ, T ≤ t → ∀ i, xS t i ∈ protectedZoneCompl xP rP := by
+  exact Iff.rfl
 
 /-- Any trajectory remaining in $\mathcal{P}^c$ for all $t \ge 0$ satisfies `IsFiniteTimeHerded`
 with horizon $T = 0$. -/
 theorem isFiniteTimeHerded_of_mem_compl {n : ℕ} {xP : Vec2} {rP : ℝ}
     {xS : ℝ → Fin n → Vec2}
     (h : ∀ t : ℝ, 0 ≤ t → ∀ i, xS t i ∈ protectedZoneCompl xP rP) :
-    IsFiniteTimeHerded xP rP xS :=
-  ⟨0, le_rfl, h⟩
+    IsFiniteTimeHerded xP rP xS := by
+  rw [isFiniteTimeHerded_iff]
+  exact ⟨0, le_rfl, h⟩
 
 /-- Concrete non-vacuity witness for `IsFiniteTimeHerded` in the recovery regime
 ($\boldsymbol{x}_S(0) \in \mathcal{P}$, entering $\mathcal{P}^c$ for $t \ge 2$). -/

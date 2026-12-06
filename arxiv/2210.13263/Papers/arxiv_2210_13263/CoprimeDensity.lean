@@ -304,7 +304,7 @@ theorem tendsto_coprime_density {k : ℕ} (hk : 2 ≤ k) :
     · subst hd0
       have h0 : (fun N => f N 0) = fun _ => 0 := by ext N; simp [f]
       rw [h0]
-      simp only [g, Nat.cast_zero, zero_pow hk0, div_zero]
+      simp only [g, ArithmeticFunction.map_zero, Int.cast_zero, zero_div]
       exact tendsto_const_nhds
     · have hd1 : 1 ≤ d := Nat.pos_of_ne_zero hd0
       have hdpos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd1

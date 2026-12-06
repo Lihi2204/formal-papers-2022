@@ -84,7 +84,7 @@ strictly inside `namespace Papers.arxiv_2204_03220`:
   `Papers.arxiv_2204_03220.isUnit_iff_isEssentialMono_of_isEssentiallyCoHopfian`,
   `Papers.arxiv_2204_03220.instIsEssentiallyCoHopfianOfIsContinuousComodule`,
   `Papers.arxiv_2204_03220.isEssentiallyCoHopfian_of_isContinuousComodule`.
-* Section 4, lines 495–504 & 614/650 (`\label{starset}`, `α*`, `C*`-nonsingular)
+* Section 4, lines 495–504 & 614/650 (Eq. (8), `α*`, `C*`-nonsingular)
   — `Papers.arxiv_2204_03220.coe_convOrbit_eq_setOf_convolutionAction`,
   `Papers.arxiv_2204_03220.alphaMap_quotient_convOrbit_tmul_apply`,
   `Papers.arxiv_2204_03220.self_mem_orbitSubcomodule`,
@@ -93,7 +93,7 @@ strictly inside `namespace Papers.arxiv_2204_03220`:
   `Papers.arxiv_2204_03220.orbitSubcomodule_le_iff`,
   `Papers.arxiv_2204_03220.map_orbitSubcomodule`,
   `Papers.arxiv_2204_03220.isConvNonsingular_self_of_isTorsionFree`.
-* Proposition 2 (`\label{essenmono}`, lines 505–526) —
+* Proposition 2 (lines 505–526) —
   `Papers.arxiv_2204_03220.exists_isIdempotentElem_extension_isEssentialMono_sub`,
   `Papers.arxiv_2204_03220.isCleanElem_of_isEssentialMono_sub`,
   `Papers.arxiv_2204_03220.exists_isIdempotentElem_extension_isUnit_sub_of_isContinuous`, and

@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2211_09106.BadTriplesSetup
+import Papers.arxiv_2211_09106.Tools
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic

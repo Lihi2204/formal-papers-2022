@@ -318,7 +318,7 @@ private lemma isRelOrConst_targetLang {L₁ L₂ L_out : Language.{u, v}} [IsRel
 
 private def mapStratifiedFormula {L₁ L₂ : Language.{u, v}} {free : ℕ} (f : L₁ →ᴸ L₂)
     (F : StratifiedFormula L₁ free) : StratifiedFormula L₂ free where
-  L_mid := F.prefixProg.targetLang L₂
+  midLang := F.prefixProg.targetLang L₂
   prefixProg := F.prefixProg.map f
   final :=
     ⟨mapDatalogProgram (F.prefixProg.mapHom f) F.final.prog,
@@ -366,7 +366,7 @@ private lemma append_stratFormula_as_rel {L : Language.{u, v}} {ar : ℕ}
       ∀ (M : Type w) [inst : L.Structure M] (a : Fin ar → M),
         @RelMap L_out M (@StratifiedProg.eval _ _ SP M inst) ar sym a ↔
           @StratifiedFormula.Realize L ar M inst F a := by
-  let L_out := addRels F.L_mid F.final.prog.arity
+  let L_out := addRels F.midLang F.final.prog.arity
   let SP : StratifiedProg L L_out :=
     F.prefixProg.append (.cons F.final.prog (.nil L_out))
   let sym : L_out.Relations ar := .inr ⟨⟨F.final.target, F.final.arity_target⟩⟩
@@ -1013,7 +1013,7 @@ theorem soHornStrat_to_sdatalog (level : ℕ) :
     let Ψ : SOHornFormula L_mid free := ⟨_, arity, quant, clauses'⟩
     obtain ⟨D, hDD, hDS, hDR, hDReal⟩ := (prop4_soHorn_equiv_neg_datalog.{u, v, w}).1 Ψ
     let F : StratifiedFormula L free :=
-      { L_mid := addRels L_mid D.prog.arity
+      { midLang := addRels L_mid D.prog.arity
         prefixProg := SP.append (.cons D.prog (.nil _))
         final := ⟨negateDatalogProg D, 0, rfl⟩ }
     refine ⟨F, ?_, ?_, ?_, ?_⟩

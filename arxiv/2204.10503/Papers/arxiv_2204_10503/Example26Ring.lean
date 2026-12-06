@@ -45,7 +45,7 @@ Oleg Lyubimtsev and Askar Tuganbaev, *Centrally Essential Semirings* (`arXiv:220
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10503
 
@@ -54,7 +54,7 @@ open Semiring
 /-! ### The 7×7 Matrix Family `mat26` -/
 
 /-- The `7 × 7` upper-triangular integer matrix parameterized by `(α, a, b, c, d, e, f)`. -/
-def mat26 (α a b c d e f : ℤ) : Matrix (Fin 7) (Fin 7) ℤ :=
+@[expose, nolint defsWithUnderscore] def mat26 (α a b c d e f : ℤ) : Matrix (Fin 7) (Fin 7) ℤ :=
   Matrix.of fun i j ↦
     match i.val, j.val with
     | 0, 0 | 1, 1 | 2, 2 | 3, 3 | 4, 4 | 5, 5 | 6, 6 => α
@@ -232,6 +232,7 @@ theorem mat26_mul (α₁ a₁ b₁ c₁ d₁ e₁ f₁ α₂ a₂ b₂ c₂ d₂
 /-! ### The Centrally Essential Ring `R₂₆` -/
 
 /-- The `7 × 7` integer matrix ring `R₂₆` consisting of all `mat26` matrices over `ℤ`. -/
+@[nolint defsWithUnderscore]
 def R₂₆ : Subring (Matrix (Fin 7) (Fin 7) ℤ) where
   carrier := {M | ∃ α a b c d e f : ℤ, M = mat26 α a b c d e f}
   zero_mem' := ⟨0, 0, 0, 0, 0, 0, 0, by simp⟩

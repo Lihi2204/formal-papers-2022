@@ -271,8 +271,8 @@ theorem ddSubBlock_def (P : DDSystemParams) {L K : ℕ} (G : DDChannelGrid L K)
       ∑ k : Fin (2 * K + 1),
         (G k l * Complex.exp (2 * Real.pi * Complex.I *
           (((dopplerOffset K k : ℝ) * ((m : ℝ) - (l : ℝ))) / ((P.M : ℝ) * (P.N : ℝ))))) •
-        cyclicShiftPow P.N (dopplerOffset K k) := by
-  unfold ddSubBlock; rfl
+        cyclicShiftPow P.N (dopplerOffset K k) :=
+  by rfl
 
 private lemma finset_sum_circulant {ι : Type*} (s : Finset ι) (N : ℕ) (f : ι → Fin N → ℂ) :
     ∑ i ∈ s, Matrix.circulant (f i) = Matrix.circulant (∑ i ∈ s, f i) := by
@@ -303,7 +303,7 @@ theorem ddSubBlock_single_path (P : DDSystemParams) {L K : ℕ} (G : DDChannelGr
       (G k₀ l * Complex.exp (2 * Real.pi * Complex.I *
         (((dopplerOffset K k₀ : ℝ) * ((m : ℝ) - (l : ℝ))) / ((P.M : ℝ) * (P.N : ℝ))))) •
       cyclicShiftPow P.N (dopplerOffset K k₀) := by
-  rw [ddSubBlock_def]
+  rw [ddSubBlock_def P]
   rw [Finset.sum_eq_single k₀]
   · intro k _ hk
     simp [hsingle k hk]
@@ -315,7 +315,7 @@ theorem ddSubBlock_single_path (P : DDSystemParams) {L K : ℕ} (G : DDChannelGr
 theorem ddSubBlock_eq_zero (P : DDSystemParams) {L K : ℕ} (G : DDChannelGrid L K)
     (m : Fin P.M) (l : Fin L) (hzero : ∀ k : Fin (2 * K + 1), G k l = 0) :
     ddSubBlock P G m l = 0 := by
-  rw [ddSubBlock_def]
+  rw [ddSubBlock_def P]
   exact Finset.sum_eq_zero fun k _ ↦ by simp [hzero k]
 
 /-- Diagonal phase rotation matrix `D = diag(1, e^{-j 2π / N}, ..., e^{-j 2π (N - 1) / N})`

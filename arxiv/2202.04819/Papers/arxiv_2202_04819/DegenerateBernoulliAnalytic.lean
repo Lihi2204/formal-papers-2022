@@ -11,6 +11,9 @@ module
 -/
 
 public import Mathlib.NumberTheory.Padics.Complex
+public import PaperLib.NumberTheory.Padics.DegenerateExp
+public import PaperLib.NumberTheory.Padics.IwasawaLog
+public import PaperLib.NumberTheory.Padics.VolkenbornIntegral
 public import Papers.arxiv_2202_04819.DegenerateBernoulliSeries
 
 import Mathlib.Analysis.Analytic.Binomial
@@ -21,13 +24,16 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.RingTheory.PowerSeries.Binomial
+import PaperLib.NumberTheory.Bernoulli.FullyDegenerate
+import PaperLib.NumberTheory.Padics.DegenerateMoments
 import TauCeti.Analysis.Analytic.TaylorSeries
 
 /-!
 # Analytic Convergence, Classical Limits, and $p$-Adic Volkenborn Integrals
 
 Real and complex analytic generating series, classical $\lambda \to 0$ limits, and the $p$-adic
-Volkenborn integral Witt-type identity for fully degenerate Bernoulli polynomials.
+Volkenborn integral identities on $\mathbb{Z}_p$ (`Eq. (3-1)` and its Witt-type consequence) for
+fully degenerate Bernoulli polynomials.
 
 ## Main declarations
 
@@ -40,29 +46,52 @@ Volkenborn integral Witt-type identity for fully degenerate Bernoulli polynomial
   `hasSum_real_fullyDegBernoulliEval_of_disk`, `hasSum_real_fullyDegBernoulliEval`.
 - **Continuity and classical $\lambda \to 0$ limit (`Section 1, line 99`)**:
   `continuous_fullyDegBernoulliEval`, `tendsto_fullyDegBernoulliEval_zero`.
-- **Volkenborn $p$-adic integral Witt-type identity (`Section 1, lines 104–121`)**:
-  `volkenbornLimit`, `volkenbornLimit_pow`, `volkenbornLimit_degenerateDescFactorial_add`.
-- **Non-vacuity and separation witness**: `exists_degBernoulliAnalytic_witness`.
+- **Volkenborn $p$-adic integral identities (`Section 1, lines 104–121`, `Eq. (3-1)`)**:
+  `volkenbornLimit`, `volkenbornLimit_pow`, `volkenbornLimit_degenerateDescFactorial_add`,
+  `volkenbornLimit_iff_hasVolkenbornIntegral`, `volkenbornIntegral_shift_sub_eq_padicDeriv`,
+  `volkenbornLimit_shift_of_contDiffOne`, `padicComplex_degLog_eq_logOneAdd_div`,
+  `volkenbornIntegral_degenerateExp_add`, `volkenbornLimit_degenerateExp_add`,
+  `volkenbornIntegral_degenerateExp_add_of_ne_zero`,
+  `volkenbornLimit_degenerateExp_add_of_ne_zero`,
+  `volkenbornIntegral_degenerateExp_add_eq_tsum`, `volkenbornLimit_degenerateExp_add_eq_tsum`.
+- **Non-vacuity, separation, and domain-guard witnesses**:
+  `exists_degBernoulliAnalytic_witness`, `exists_padic_degExp_not_summable_witness`,
+  `volkenbornIntegral_degenerateExp_add_zero_ne`.
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2202.04819`):
-- Section 1, Eq.  (lines 85–88): `complexDegenerateExp`,
+Source file: `main.tex` (`arXiv:2202.04819v1`):
+- Section 1, Eq. `(1)` (lines 85–88): `complexDegenerateExp`,
   `hasSum_complex_degenerateExp`.
-- Section 1, Eq.  (lines 91–93): `hasSum_complex_carlitzDegBernoulliEval`,
+- Section 1, Eq. `(2)` (lines 91–93): `hasSum_complex_carlitzDegBernoulliEval`,
   `hasSum_real_carlitzDegBernoulliEval`.
-- Section 1, Eq.  and $\lambda \to 0$ limit (lines 96–102):
+- Section 1, Eq. `(3)` and $\lambda \to 0$ limit (lines 96–102):
   `hasSum_complex_fullyDegBernoulliEval`, `hasSum_real_fullyDegBernoulliEval`,
   `continuous_fullyDegBernoulliEval`, `tendsto_fullyDegBernoulliEval_zero`.
-- Section 1, Volkenborn integral and Witt-type identity (lines 104–121):
-  `volkenbornLimit`, `volkenbornLimit_pow`, `volkenbornLimit_degenerateDescFactorial_add`.
+- Section 1, Volkenborn integral, shift property, `Eq. (3-1)`, and Witt-type identity
+  (lines 104–121): `volkenbornLimit`, `volkenbornLimit_pow`,
+  `volkenbornLimit_degenerateDescFactorial_add`, `volkenbornLimit_iff_hasVolkenbornIntegral`,
+  `volkenbornIntegral_shift_sub_eq_padicDeriv`, `volkenbornLimit_shift_of_contDiffOne`,
+  `volkenbornIntegral_degenerateExp_add`, `volkenbornLimit_degenerateExp_add`,
+  `volkenbornIntegral_degenerateExp_add_of_ne_zero`,
+  `volkenbornLimit_degenerateExp_add_of_ne_zero`,
+  `volkenbornIntegral_degenerateExp_add_eq_tsum`, `volkenbornLimit_degenerateExp_add_eq_tsum`.
 
 ## Formalization Notes
 
-None.
+In `main.tex` (Section 1, lines 113–116), `Eq. (3-1)` states
+$\int_{\mathbb{Z}_p} e_\lambda^{x+y}(t)\, d\mu(y) =
+\frac{\log(1 + \lambda t)}{\lambda(e_\lambda(t) - 1)} e_\lambda^x(t)$
+under the single bound $|\lambda t|_p < p^{-1/(p-1)}$. That hypothesis alone is insufficient for
+convergence of $e_\lambda^{x+y}(t)$ on $\mathbb{Z}_p$ (as witnessed by
+`exists_padic_degExp_not_summable_witness` at $p = 3$ for $(\lambda, x, t) = (3, 1, 1)$,
+$(0, 1, 1)$, and $(3, 1/3, 3)$); the sharp sufficient condition is
+$\max(1, \|x\|_p, \|\lambda\|_p)\, \|t\|_p < p^{-1/(p-1)}$, together with $t \neq 0$ (and
+$\lambda \neq 0$ for the literal quotient $\log(1 + \lambda t)/\lambda$, whereas `Padic.degLog`
+extends continuously to $\lambda = 0$ and the power-series identity holds at $t = 0$ as well).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_04819
 
@@ -80,7 +109,7 @@ noncomputable def realDegLog (lam t : ℝ) : ℝ :=
 
 /-- Unfolding identity for `realDegLog`. -/
 theorem realDegLog_def (lam t : ℝ) :
-    realDegLog lam t = if lam = 0 then t else Real.log (1 + lam * t) / lam :=
+    realDegLog lam t = if lam = 0 then t else Real.log (1 + lam * t) / lam := by
   rfl
 
 /-- Evaluation at $\lambda = 0$: `realDegLog 0 t = t`. -/
@@ -121,7 +150,7 @@ noncomputable def complexDegLog (lam z : ℂ) : ℂ :=
 
 /-- Unfolding identity for `complexDegLog`. -/
 theorem complexDegLog_def (lam z : ℂ) :
-    complexDegLog lam z = if lam = 0 then z else Complex.log (1 + lam * z) / lam :=
+    complexDegLog lam z = if lam = 0 then z else Complex.log (1 + lam * z) / lam := by
   rfl
 
 /-- Evaluation at $\lambda = 0$: `complexDegLog 0 z = z`. -/
@@ -157,7 +186,7 @@ noncomputable def complexDegenerateExp (lam x z : ℂ) : ℂ :=
 /-- Unfolding identity for `complexDegenerateExp`. -/
 theorem complexDegenerateExp_def (lam x z : ℂ) :
     complexDegenerateExp lam x z =
-      if lam = 0 then Complex.exp (x * z) else Complex.exp (x * complexDegLog lam z) :=
+      if lam = 0 then Complex.exp (x * z) else Complex.exp (x * complexDegLog lam z) := by
   rfl
 
 /-- Evaluation at $\lambda = 0$: $e_0^x(z) = \exp(x z)$. -/
@@ -766,7 +795,7 @@ theorem tendsto_fullyDegBernoulliEval_zero (x : ℝ) (n : ℕ) :
 
 end RealLimits
 
-/-! ### $p$-adic Volkenborn integral Witt-type identity (`Section 1, lines 104–121`) -/
+/-! ### $p$-adic Volkenborn integral identities (`Section 1, lines 104–121`) -/
 
 section VolkenbornIntegral
 
@@ -1013,6 +1042,240 @@ theorem volkenbornLimit_degenerateDescFactorial_add (p : ℕ) [Fact p.Prime]
     degenerateDescFactorial lam x k)).mul hinner
   simpa [mul_comm, mul_left_comm, mul_assoc] using hmul
 
+private lemma volkenbornSum_padicComplex_eq (p : ℕ) [Fact p.Prime]
+    (f : PadicComplex p → PadicComplex p) (m : ℕ) :
+    PadicInt.volkenbornSum
+        (fun y : ℤ_[p] ↦ f (algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p]))) m =
+      (1 / (p : PadicComplex p) ^ m) *
+        ∑ j ∈ Finset.range (p ^ m), f (j : PadicComplex p) := by
+  rw [PadicInt.volkenbornSum_def, Algebra.smul_def, map_inv₀, map_pow, map_natCast, one_div]
+  congr 1
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  simp
+
+/-- Equivalence between `volkenbornLimit` on `ℂ_[p]` and `PadicInt.HasVolkenbornIntegral`
+(`Section 1, lines 105–108`). -/
+theorem volkenbornLimit_iff_hasVolkenbornIntegral (p : ℕ) [Fact p.Prime]
+    (f : PadicComplex p → PadicComplex p) (v : PadicComplex p) :
+    volkenbornLimit p f v ↔
+      PadicInt.HasVolkenbornIntegral
+        (fun y : ℤ_[p] ↦ f (algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p]))) v := by
+  rw [volkenbornLimit_def, PadicInt.hasVolkenbornIntegral_iff]
+  exact Filter.tendsto_congr (fun m ↦ (volkenbornSum_padicComplex_eq p f m).symm)
+
+/-- Fundamental translation property of the Volkenborn integral (`Section 1, line 111`):
+$\int_{\mathbb{Z}_p} f(y + 1)\, d\mu(y) - \int_{\mathbb{Z}_p} f(y)\, d\mu(y) = f'(0)$
+for any $C^1$ function $f : \mathbb{Z}_p \to \mathbb{C}_p$. -/
+theorem volkenbornIntegral_shift_sub_eq_padicDeriv (p : ℕ) [Fact p.Prime]
+    {f : ℤ_[p] → PadicComplex p} (hf : PadicInt.ContDiffOne f) :
+    PadicInt.volkenbornIntegral (fun y ↦ f (y + 1)) - PadicInt.volkenbornIntegral f =
+      PadicInt.padicDeriv f 0 :=
+  hf.volkenbornIntegral_shift_sub
+
+/-- `volkenbornLimit` form of the fundamental translation property (`Section 1, line 111`). -/
+theorem volkenbornLimit_shift_of_contDiffOne (p : ℕ) [Fact p.Prime]
+    {f : PadicComplex p → PadicComplex p}
+    (hf : PadicInt.ContDiffOne
+      (fun y : ℤ_[p] ↦ f (algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p])))) :
+    volkenbornLimit p (fun y ↦ f (y + 1))
+      (PadicInt.volkenbornIntegral
+          (fun y : ℤ_[p] ↦ f (algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p]))) +
+        PadicInt.padicDeriv
+          (fun y : ℤ_[p] ↦ f (algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p]))) 0) := by
+  rw [volkenbornLimit_iff_hasVolkenbornIntegral]
+  have hshift := hf.hasVolkenbornIntegral.shift_one (hf.hasPadicDerivAt 0)
+  simpa only [PadicInt.coe_add, PadicInt.coe_one, map_add, map_one] using hshift
+
+/-- On `‖lam * t‖ < 1` with `lam ≠ 0`, `Padic.degLog lam t = log(1 + lam * t) / lam`. -/
+theorem padicComplex_degLog_eq_logOneAdd_div (p : ℕ) [Fact p.Prime]
+    {lam t : PadicComplex p} (hlam : lam ≠ 0) (ht : ‖lam * t‖ < 1) :
+    Padic.degLog lam t = PadicComplex.logOneAdd (lam * t) / lam := by
+  have h1 : HasSum
+      (fun k : ℕ ↦ (-1 : PadicComplex p) ^ k * (lam * t) ^ (k + 1) /
+        ((k + 1 : ℕ) : PadicComplex p))
+      (PadicComplex.logOneAdd (lam * t)) :=
+    PadicComplex.hasSum_logOneAdd ht
+  have h2 : HasSum
+      (fun k : ℕ ↦ lam * ((-lam) ^ k * t ^ (k + 1) / ((k + 1 : ℕ) : PadicComplex p)))
+      (lam * Padic.degLog lam t) :=
+    (Padic.hasSum_degLog (p := p) ht).mul_left lam
+  have hfun :
+      (fun k : ℕ ↦ (-1 : PadicComplex p) ^ k * (lam * t) ^ (k + 1) /
+        ((k + 1 : ℕ) : PadicComplex p)) =
+      fun k : ℕ ↦ lam * ((-lam) ^ k * t ^ (k + 1) / ((k + 1 : ℕ) : PadicComplex p)) := by
+    ext k
+    rw [neg_pow, mul_pow, pow_succ]
+    ring
+  rw [hfun] at h1
+  exact eq_div_of_mul_eq hlam (by rw [mul_comm, ← h1.unique h2])
+
+/-- Analytic Volkenborn integral generating identity on $\mathbb{Z}_p$ (`Section 1, Eq. (3-1)`,
+lines 114–116), `PadicInt.volkenbornIntegral` form: for $\lambda, x, t \in \mathbb{C}_p$ with
+$t \ne 0$ and $\max(1, \|x\|_p, \|\lambda\|_p)\, \|t\|_p < p^{-1/(p-1)}$,
+$$\int_{\mathbb{Z}_p} e_\lambda^{x+y}(t)\, d\mu(y) =
+  \frac{L_\lambda(t)}{e_\lambda(t) - 1} e_\lambda^x(t).$$ -/
+theorem volkenbornIntegral_degenerateExp_add (p : ℕ) [Fact p.Prime]
+    {lam x t : PadicComplex p} (ht0 : t ≠ 0)
+    (ht : max 1 (max ‖x‖ ‖lam‖) * ‖t‖ < Padic.expRadius p) :
+    PadicInt.volkenbornIntegral
+        (fun y : ℤ_[p] ↦
+          Padic.degenerateExp lam (x + algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p])) t) =
+      Padic.degLog lam t / (Padic.degenerateExp lam 1 t - 1) *
+        Padic.degenerateExp lam x t := by
+  have ht1 : max 1 ‖lam‖ * ‖t‖ < Padic.expRadius p :=
+    (mul_le_mul_of_nonneg_right (max_le_max_left 1 (le_max_right ‖x‖ ‖lam‖))
+      (norm_nonneg t)).trans_lt ht
+  have htx : max ‖x‖ ‖lam‖ * ‖t‖ < Padic.expRadius p :=
+    (mul_le_mul_of_nonneg_right (le_max_right 1 (max ‖x‖ ‖lam‖)) (norm_nonneg t)).trans_lt ht
+  have hconv0 : max 1 (max ‖(0 : PadicComplex p)‖ ‖lam‖) * ‖t‖ < Padic.expRadius p := by
+    rwa [norm_zero, max_eq_right (norm_nonneg lam)]
+  have hc1 : PadicInt.ContDiffOne
+      (fun y : ℤ_[p] ↦
+        Padic.degenerateExp lam (algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p])) t) := by
+    simpa only [zero_add] using Padic.contDiffOne_degenerateExp_add (p := p) hconv0
+  have hfun :
+      (fun y : ℤ_[p] ↦
+        Padic.degenerateExp lam (x + algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p])) t) =
+      fun y : ℤ_[p] ↦ Padic.degenerateExp lam x t *
+        Padic.degenerateExp lam (algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p])) t :=
+    funext fun y ↦ by
+      have hy_norm : ‖algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p])‖ ≤ 1 := by
+        rw [norm_algebraMap']
+        exact y.norm_le_one
+      have hty : max ‖algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p])‖ ‖lam‖ * ‖t‖ <
+          Padic.expRadius p :=
+        (mul_le_mul_of_nonneg_right (max_le_max_right ‖lam‖ hy_norm)
+          (norm_nonneg t)).trans_lt ht1
+      exact Padic.degenerateExp_add (p := p) htx hty
+  let mulL : PadicComplex p →L[ℚ_[p]] PadicComplex p :=
+    ⟨LinearMap.mulLeft ℚ_[p] (Padic.degenerateExp lam x t), continuous_const.mul continuous_id⟩
+  have hmap := mulL.map_volkenbornIntegral hc1.volkenbornIntegrable
+  change Padic.degenerateExp lam x t *
+      PadicInt.volkenbornIntegral
+        (fun y : ℤ_[p] ↦
+          Padic.degenerateExp lam (algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p])) t) =
+      PadicInt.volkenbornIntegral
+        (fun y : ℤ_[p] ↦
+          Padic.degenerateExp lam x t *
+            Padic.degenerateExp lam (algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p])) t) at hmap
+  rw [hfun, ← hmap, PaperLib.PadicInt.volkenbornIntegral_degenerateExp (p := p) ht0 ht1, mul_comm]
+
+/-- Analytic Volkenborn integral generating identity on $\mathbb{Z}_p$ (`Section 1, Eq. (3-1)`,
+lines 114–116), `volkenbornLimit` form. -/
+theorem volkenbornLimit_degenerateExp_add (p : ℕ) [Fact p.Prime]
+    {lam x t : PadicComplex p} (ht0 : t ≠ 0)
+    (ht : max 1 (max ‖x‖ ‖lam‖) * ‖t‖ < Padic.expRadius p) :
+    volkenbornLimit p
+      (fun y : PadicComplex p ↦ Padic.degenerateExp lam (x + y) t)
+      (Padic.degLog lam t / (Padic.degenerateExp lam 1 t - 1) *
+        Padic.degenerateExp lam x t) := by
+  rw [volkenbornLimit_iff_hasVolkenbornIntegral, ← volkenbornIntegral_degenerateExp_add p ht0 ht]
+  exact (Padic.contDiffOne_degenerateExp_add (p := p) ht).hasVolkenbornIntegral
+
+/-- Literal `Eq. (3-1)` (`Section 1, lines 114–116`) for $\lambda \ne 0$, $t \ne 0$,
+`PadicInt.volkenbornIntegral` form:
+$$\int_{\mathbb{Z}_p} e_\lambda^{x+y}(t)\, d\mu(y) =
+  \frac{\log(1 + \lambda t)}{\lambda (e_\lambda(t) - 1)} e_\lambda^x(t).$$ -/
+theorem volkenbornIntegral_degenerateExp_add_of_ne_zero (p : ℕ) [Fact p.Prime]
+    {lam x t : PadicComplex p} (hlam : lam ≠ 0) (ht0 : t ≠ 0)
+    (ht : max 1 (max ‖x‖ ‖lam‖) * ‖t‖ < Padic.expRadius p) :
+    PadicInt.volkenbornIntegral
+        (fun y : ℤ_[p] ↦
+          Padic.degenerateExp lam (x + algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p])) t) =
+      PadicComplex.logOneAdd (lam * t) /
+        (lam * (Padic.degenerateExp lam 1 t - 1)) * Padic.degenerateExp lam x t := by
+  have hlt : ‖lam * t‖ < 1 := by
+    rw [norm_mul]
+    have h1 : ‖lam‖ * ‖t‖ ≤ max 1 (max ‖x‖ ‖lam‖) * ‖t‖ :=
+      mul_le_mul_of_nonneg_right ((le_max_right ‖x‖ ‖lam‖).trans (le_max_right 1 _))
+        (norm_nonneg t)
+    exact (h1.trans_lt ht).trans (Padic.expRadius_lt_one (p := p))
+  rw [volkenbornIntegral_degenerateExp_add p ht0 ht,
+    padicComplex_degLog_eq_logOneAdd_div p hlam hlt, div_div]
+
+/-- Literal `Eq. (3-1)` (`Section 1, lines 114–116`) for $\lambda \ne 0$, $t \ne 0$,
+`volkenbornLimit` form. -/
+theorem volkenbornLimit_degenerateExp_add_of_ne_zero (p : ℕ) [Fact p.Prime]
+    {lam x t : PadicComplex p} (hlam : lam ≠ 0) (ht0 : t ≠ 0)
+    (ht : max 1 (max ‖x‖ ‖lam‖) * ‖t‖ < Padic.expRadius p) :
+    volkenbornLimit p
+      (fun y : PadicComplex p ↦ Padic.degenerateExp lam (x + y) t)
+      (PadicComplex.logOneAdd (lam * t) /
+        (lam * (Padic.degenerateExp lam 1 t - 1)) * Padic.degenerateExp lam x t) := by
+  rw [volkenbornLimit_iff_hasVolkenbornIntegral,
+    ← volkenbornIntegral_degenerateExp_add_of_ne_zero p hlam ht0 ht]
+  exact (Padic.contDiffOne_degenerateExp_add (p := p) ht).hasVolkenbornIntegral
+
+private lemma fullyDegBernoulliSeries_zero_eq_paperLib {R : Type*} [CommRing R] [Algebra ℚ R]
+    (lam : R) :
+    fullyDegBernoulliSeries lam 0 = PaperLib.PowerSeries.fullyDegBernoulli R lam := by
+  apply eq_of_mul_degExp_sub_one_eq (lam := lam)
+  rw [fullyDegBernoulliSeries_mul_degExp_sub_one, PowerSeries.degExp_zero_right, mul_one,
+    mul_comm, PaperLib.PowerSeries.degExp_sub_one_mul_fullyDegBernoulli]
+
+/-- Volkenborn integral and generating-series identity for fully degenerate Bernoulli polynomials
+on $\mathbb{C}_p$ (`Section 1, Eqs. (1), (3), (3-1)`, lines 114–120), including `t = 0` and
+`\lambda = 0`:
+$$\int_{\mathbb{Z}_p} e_\lambda^{x+y}(t)\, d\mu(y) =
+  \sum_{n=0}^{\infty} \beta_{n, \lambda}(x) \frac{t^n}{n!}.$$ -/
+theorem volkenbornIntegral_degenerateExp_add_eq_tsum (p : ℕ) [Fact p.Prime]
+    {lam x t : PadicComplex p}
+    (ht : max 1 (max ‖x‖ ‖lam‖) * ‖t‖ < Padic.expRadius p) :
+    PadicInt.volkenbornIntegral
+        (fun y : ℤ_[p] ↦
+          Padic.degenerateExp lam (x + algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p])) t) =
+      ∑' n : ℕ, fullyDegBernoulliEval lam x n * (t ^ n / (n.factorial : PadicComplex p)) := by
+  rcases eq_or_ne t 0 with rfl | ht0
+  · simp only [Padic.degenerateExp_zero_right, PadicInt.volkenbornIntegral_const]
+    rw [tsum_eq_single 0]
+    · simp
+    · intro n hn
+      simp [zero_pow hn]
+  · set M : ℝ := max 1 (max ‖x‖ ‖lam‖)
+    have hM_pos : 0 < M := lt_of_lt_of_le zero_lt_one (le_max_left 1 _)
+    set r : ℝ := Padic.expRadius p / M
+    have hr0 : 0 ≤ r := div_nonneg Padic.expRadius_pos.le hM_pos.le
+    have htr : ‖t‖ < r := (lt_div_iff₀' hM_pos).mpr ht
+    have hr1 : r * max 1 ‖lam‖ ≤ Padic.expRadius p := by
+      have hle : max 1 ‖lam‖ ≤ M := max_le_max_left 1 (le_max_right ‖x‖ ‖lam‖)
+      calc r * max 1 ‖lam‖ ≤ r * M := mul_le_mul_of_nonneg_left hle hr0
+        _ = Padic.expRadius p := div_mul_cancel₀ _ hM_pos.ne'
+    have hr2 : max ‖x‖ ‖lam‖ * r ≤ Padic.expRadius p := by
+      have hle : max ‖x‖ ‖lam‖ ≤ M := le_max_right 1 _
+      calc max ‖x‖ ‖lam‖ * r ≤ M * r := mul_le_mul_of_nonneg_right hle hr0
+        _ = Padic.expRadius p := mul_div_cancel₀ _ hM_pos.ne'
+    have hb1 : PowerSeries.IsBoundedPadic r
+        (PaperLib.PowerSeries.fullyDegBernoulli (PadicComplex p) lam) :=
+      PaperLib.Padic.isBoundedPadic_fullyDegBernoulli (p := p) hr0 hr1
+    have hb2 : PowerSeries.IsBoundedPadic r (PowerSeries.degExp lam x) :=
+      Padic.isBoundedPadic_degExp (p := p) hr0 hr2
+    have htsum :
+        (∑' n : ℕ, fullyDegBernoulliEval lam x n * (t ^ n / (n.factorial : PadicComplex p))) =
+          PowerSeries.ultrametricEval (fullyDegBernoulliSeries lam x) t := by
+      rw [PowerSeries.ultrametricEval_def]
+      refine tsum_congr fun n ↦ ?_
+      rw [coeff_fullyDegBernoulliSeries, map_div₀, map_one, map_natCast, div_eq_mul_inv]
+      ring
+    have ht1 : max 1 ‖lam‖ * ‖t‖ < Padic.expRadius p :=
+      (mul_le_mul_of_nonneg_right (max_le_max_left 1 (le_max_right ‖x‖ ‖lam‖))
+        (norm_nonneg t)).trans_lt ht
+    rw [htsum, fullyDegBernoulliSeries_eq_zero_mul, fullyDegBernoulliSeries_zero_eq_paperLib,
+      PowerSeries.ultrametricEval_mul hb1 hb2 htr,
+      PaperLib.Padic.ultrametricEval_fullyDegBernoulli (p := p) ht0 ht1,
+      ← Padic.degenerateExp_eq_ultrametricEval, volkenbornIntegral_degenerateExp_add p ht0 ht]
+
+/-- `volkenbornLimit` form of `volkenbornIntegral_degenerateExp_add_eq_tsum` (`Section 1,
+Eqs. (1), (3), (3-1)`, lines 114–120). -/
+theorem volkenbornLimit_degenerateExp_add_eq_tsum (p : ℕ) [Fact p.Prime]
+    {lam x t : PadicComplex p}
+    (ht : max 1 (max ‖x‖ ‖lam‖) * ‖t‖ < Padic.expRadius p) :
+    volkenbornLimit p
+      (fun y : PadicComplex p ↦ Padic.degenerateExp lam (x + y) t)
+      (∑' n : ℕ, fullyDegBernoulliEval lam x n * (t ^ n / (n.factorial : PadicComplex p))) := by
+  rw [volkenbornLimit_iff_hasVolkenbornIntegral,
+    ← volkenbornIntegral_degenerateExp_add_eq_tsum p ht]
+  exact (Padic.contDiffOne_degenerateExp_add (p := p) ht).hasVolkenbornIntegral
+
 end VolkenbornIntegral
 
 /-- Concrete non-vacuity and separation witness on $\mathbb{Q}$ verifying explicit `n = 1, 2`
@@ -1071,5 +1334,147 @@ theorem exists_degBernoulliAnalytic_witness :
     norm_num
   · rw [hp1, hp1_1]
     norm_num
+
+private lemma padicComplex_three_norm : ‖(3 : PadicComplex 3)‖ = (3 : ℝ)⁻¹ := by
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  simpa using PadicComplex.norm_p 3
+
+private lemma padicComplex_three_norm_one_sub {y : PadicComplex 3} (hy : ‖y‖ < 1) :
+    ‖(1 : PadicComplex 3) - y‖ = 1 := by
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  refine le_antisymm ?_ ?_
+  · rw [sub_eq_add_neg]
+    refine (IsUltrametricDist.norm_add_le_max 1 (-y)).trans (max_le (by simp) ?_)
+    simpa [norm_neg] using hy.le
+  · by_contra! hlt
+    have h1 : ‖(1 : PadicComplex 3)‖ ≤ max ‖(1 : PadicComplex 3) - y‖ ‖y‖ := by
+      simpa using IsUltrametricDist.norm_add_le_max ((1 : PadicComplex 3) - y) y
+    have hmax : max ‖(1 : PadicComplex 3) - y‖ ‖y‖ < 1 := max_lt hlt hy
+    linarith [show ‖(1 : PadicComplex 3)‖ = 1 by simp]
+
+private lemma padicComplex_natCast_norm_le_one (p : ℕ) [Fact p.Prime] (n : ℕ) :
+    ‖(n : PadicComplex p)‖ ≤ 1 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Nat.cast_succ]
+    exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ih (by simp))
+
+private lemma padicComplex_three_not_summable_div_factorial {a : ℕ → PadicComplex 3}
+    (ha : ∀ k : ℕ, ‖a k‖ = 1) :
+    ¬ Summable (fun k : ℕ ↦ a k / (k.factorial : PadicComplex 3)) := by
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  intro hs
+  have hlim : Filter.Tendsto (fun k : ℕ ↦ ‖a k / (k.factorial : PadicComplex 3)‖)
+      Filter.atTop (𝓝 0) := by
+    simpa using hs.tendsto_atTop_zero.norm
+  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hlim 1 zero_lt_one
+  set k := max N 3
+  have hkN : N ≤ k := le_max_left N 3
+  have hk3 : 3 ≤ k := le_max_right N 3
+  have hdvd : 3 ∣ k.factorial := Nat.dvd_factorial (by decide) hk3
+  obtain ⟨m, hm⟩ := hdvd
+  have hfac_ne : (k.factorial : PadicComplex 3) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
+  have hm_norm : ‖(m : PadicComplex 3)‖ ≤ 1 := padicComplex_natCast_norm_le_one 3 m
+  have hfac_norm : ‖(k.factorial : PadicComplex 3)‖ ≤ (3 : ℝ)⁻¹ := by
+    simp only [hm, Nat.cast_mul, Nat.cast_ofNat, norm_mul, padicComplex_three_norm]
+    exact mul_le_of_le_one_right (by positivity) hm_norm
+  have hfac_pos : 0 < ‖(k.factorial : PadicComplex 3)‖ := norm_pos_iff.mpr hfac_ne
+  have hge : (1 : ℝ) ≤ ‖a k / (k.factorial : PadicComplex 3)‖ := by
+    rw [norm_div, ha k, one_div]
+    have hinv : ((3 : ℝ)⁻¹)⁻¹ ≤ ‖(k.factorial : PadicComplex 3)‖⁻¹ :=
+      inv_anti₀ hfac_pos hfac_norm
+    norm_num at hinv
+    linarith
+  have hlt : ‖a k / (k.factorial : PadicComplex 3)‖ < 1 := by
+    simpa [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)] using hN k hkN
+  linarith
+
+/-- Sharpness witness for `Section 1, Eq. (3-1)` (`main.tex:113`): the paper's stated
+condition $|\lambda t|_p < p^{-1/(p-1)}$ alone does not guarantee convergence of the degenerate
+exponential series (1) in $\mathbb{C}_p$, nor does $\max(1, \|\lambda\|_p)\|t\|_p < r_p$
+without bounding $\|x t\|_p$. -/
+theorem exists_padic_degExp_not_summable_witness :
+    ‖(3 : PadicComplex 3) * (1 : PadicComplex 3)‖ < Padic.expRadius 3 ∧
+      ¬ Summable (fun k : ℕ ↦
+        degenerateDescFactorial (3 : PadicComplex 3) 1 k *
+          ((1 : PadicComplex 3) ^ k / (k.factorial : PadicComplex 3))) ∧
+    ‖(0 : PadicComplex 3) * (1 : PadicComplex 3)‖ < Padic.expRadius 3 ∧
+      ¬ Summable (fun k : ℕ ↦
+        degenerateDescFactorial (0 : PadicComplex 3) 1 k *
+          ((1 : PadicComplex 3) ^ k / (k.factorial : PadicComplex 3))) ∧
+    max 1 ‖(3 : PadicComplex 3)‖ * ‖(3 : PadicComplex 3)‖ < Padic.expRadius 3 ∧
+      ¬ Summable (fun k : ℕ ↦
+        degenerateDescFactorial (3 : PadicComplex 3) ((3 : PadicComplex 3)⁻¹) k *
+          ((3 : PadicComplex 3) ^ k / (k.factorial : PadicComplex 3))) := by
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  have hrad : (3 : ℝ)⁻¹ < Padic.expRadius 3 := Padic.inv_lt_expRadius (p := 3) (by decide)
+  have h3_lt_1 : (3 : ℝ)⁻¹ < 1 := by norm_num
+  have hnorm_nat : ∀ j : ℕ, ‖(j : PadicComplex 3)‖ ≤ 1 := padicComplex_natCast_norm_le_one 3
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa [padicComplex_three_norm] using hrad
+  · have ha : ∀ k : ℕ, ‖degenerateDescFactorial (3 : PadicComplex 3) 1 k‖ = 1 := fun k ↦ by
+      rw [degenerateDescFactorial_def, norm_prod]
+      refine Finset.prod_eq_one fun j _ ↦ padicComplex_three_norm_one_sub ?_
+      rw [norm_mul, padicComplex_three_norm]
+      exact (mul_le_of_le_one_left (by positivity) (hnorm_nat j)).trans_lt h3_lt_1
+    have heq :
+        (fun k : ℕ ↦
+          degenerateDescFactorial (3 : PadicComplex 3) 1 k *
+            ((1 : PadicComplex 3) ^ k / (k.factorial : PadicComplex 3))) =
+        fun k : ℕ ↦
+          degenerateDescFactorial (3 : PadicComplex 3) 1 k / (k.factorial : PadicComplex 3) := by
+      ext k; rw [one_pow, one_div, div_eq_mul_inv]
+    rw [heq]
+    exact padicComplex_three_not_summable_div_factorial ha
+  · simpa using Padic.expRadius_pos (p := 3)
+  · have ha : ∀ k : ℕ, ‖(1 : PadicComplex 3)‖ = 1 := fun _ ↦ by simp
+    have heq :
+        (fun k : ℕ ↦
+          degenerateDescFactorial (0 : PadicComplex 3) 1 k *
+            ((1 : PadicComplex 3) ^ k / (k.factorial : PadicComplex 3))) =
+        fun k : ℕ ↦ (1 : PadicComplex 3) / (k.factorial : PadicComplex 3) := by
+      ext k; rw [degenerateDescFactorial_zero_left, one_pow, one_mul]
+    rw [heq]
+    exact padicComplex_three_not_summable_div_factorial ha
+  · rw [padicComplex_three_norm, max_eq_left (by norm_num), one_mul]
+    exact hrad
+  · have h3ne : (3 : PadicComplex 3) ≠ 0 := by norm_num
+    have heq :
+        (fun k : ℕ ↦
+          degenerateDescFactorial (3 : PadicComplex 3) ((3 : PadicComplex 3)⁻¹) k *
+            ((3 : PadicComplex 3) ^ k / (k.factorial : PadicComplex 3))) =
+        fun k : ℕ ↦
+          (∏ j ∈ Finset.range k, ((1 : PadicComplex 3) - (j : PadicComplex 3) * 9)) /
+            (k.factorial : PadicComplex 3) := by
+      ext k
+      rw [mul_div_assoc']
+      congr 1
+      rw [degenerateDescFactorial_def,
+        show (3 : PadicComplex 3) ^ k = ∏ _j ∈ Finset.range k, (3 : PadicComplex 3) by
+          rw [Finset.prod_const, Finset.card_range],
+        ← Finset.prod_mul_distrib]
+      refine Finset.prod_congr rfl fun j _ ↦ ?_
+      rw [sub_mul, inv_mul_cancel₀ h3ne]
+      ring_nf
+    rw [heq]
+    refine padicComplex_three_not_summable_div_factorial fun k ↦ ?_
+    rw [norm_prod]
+    refine Finset.prod_eq_one fun j _ ↦ padicComplex_three_norm_one_sub ?_
+    rw [norm_mul, show (9 : PadicComplex 3) = (3 : PadicComplex 3) * 3 by norm_num, norm_mul,
+      padicComplex_three_norm]
+    exact (mul_le_of_le_one_left (by positivity) (hnorm_nat j)).trans_lt (by norm_num)
+
+/-- Guard witness at `t = 0`: the Volkenborn integral of $e_\lambda^{x+y}(0)$ is $1$, whereas the
+totalized quotient $\frac{L_\lambda(0)}{e_\lambda(0) - 1} e_\lambda^x(0)$ evaluates to $0$. -/
+theorem volkenbornIntegral_degenerateExp_add_zero_ne (p : ℕ) [Fact p.Prime]
+    (lam x : PadicComplex p) :
+    PadicInt.volkenbornIntegral
+        (fun y : ℤ_[p] ↦
+          Padic.degenerateExp lam (x + algebraMap ℚ_[p] (PadicComplex p) (y : ℚ_[p])) 0) ≠
+      Padic.degLog lam 0 / (Padic.degenerateExp lam 1 0 - 1) *
+        Padic.degenerateExp lam x 0 := by
+  simp
 
 end Papers.arxiv_2202_04819

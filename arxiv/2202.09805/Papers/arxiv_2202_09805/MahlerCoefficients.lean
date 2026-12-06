@@ -49,7 +49,7 @@ expansions `(x - α^p)^{-m}`, proven under standard Lean axioms.
     `universalMahlerCoeff_three_two_one`, `mahlerOp_inv_sub_pow_three_two_example`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_09805
 
@@ -58,7 +58,7 @@ open Polynomial RatFunc
 section CyclotomicSum
 
 /-- The geometric sum polynomial `1 + X + ⋯ + X^{p-1} ∈ ℚ[X]`. -/
-noncomputable def cyclotomicSumPoly (p : ℕ) : ℚ[X] :=
+@[expose] noncomputable def cyclotomicSumPoly (p : ℕ) : ℚ[X] :=
   ∑ j ∈ Finset.range p, Polynomial.X ^ j
 
 lemma cyclotomicSumPoly_def (p : ℕ) :
@@ -134,7 +134,7 @@ lemma taylorInvCoeff_succ (Q : ℚ[X]) (r : ℕ) :
   exact Finset.sum_attach (Finset.Icc 1 (r + 1)) (fun j ↦ Q.coeff j * taylorInvCoeff Q (r + 1 - j))
 
 /-- The degree `< N` truncated Taylor inverse polynomial `∑_{r < N} taylorInvCoeff Q r * X^r`. -/
-noncomputable def taylorInvPoly (Q : ℚ[X]) (N : ℕ) : ℚ[X] :=
+@[expose] noncomputable def taylorInvPoly (Q : ℚ[X]) (N : ℕ) : ℚ[X] :=
   ∑ r ∈ Finset.range N, Polynomial.C (taylorInvCoeff Q r) * Polynomial.X ^ r
 
 lemma taylorInvPoly_def (Q : ℚ[X]) (N : ℕ) :
@@ -216,7 +216,7 @@ end TruncatedTaylorInverse
 section UniversalMahlerCoefficients
 
 /-- The shifted polynomial `Q_{p, m}(t) = (cyclotomicSumPoly p).comp (1 + X) ^ m ∈ ℚ[X]`. -/
-noncomputable def shiftedCyclotomicPow (p m : ℕ) : ℚ[X] :=
+@[expose] noncomputable def shiftedCyclotomicPow (p m : ℕ) : ℚ[X] :=
   ((cyclotomicSumPoly p).comp (1 + Polynomial.X)) ^ m
 
 lemma shiftedCyclotomicPow_def (p m : ℕ) :
@@ -231,7 +231,7 @@ lemma shiftedCyclotomicPow_coeff_zero_ne_zero {p : ℕ} (hp : 1 ≤ p) (m : ℕ)
 /-- The universal Mahler coefficient `𝕍^m_k ∈ ℚ` for `1 ≤ p`, `1 ≤ m`, and `1 ≤ k ≤ m`,
 defined as the coefficient of `(X - 1)^{m - k}` in the truncated Taylor inverse of
 `(1 + X + ⋯ + X^{p-1})^m` at `X = 1` (and `0` outside the valid index range). -/
-noncomputable def universalMahlerCoeff (p m k : ℕ) : ℚ :=
+@[expose] noncomputable def universalMahlerCoeff (p m k : ℕ) : ℚ :=
   if 1 ≤ p ∧ 1 ≤ m ∧ 1 ≤ k ∧ k ≤ m then
     taylorInvCoeff (shiftedCyclotomicPow p m) (m - k)
   else 0
@@ -249,7 +249,7 @@ lemma universalMahlerCoeff_of_valid {p m k : ℕ} (hp : 1 ≤ p) (hm : 1 ≤ m)
   simp [universalMahlerCoeff, hp, hm, hk1, hkm]
 
 /-- The truncated Taylor polynomial `∑_{k=1}^m 𝕍^m_k (X - 1)^{m - k} ∈ ℚ[X]`. -/
-noncomputable def universalMahlerPoly (p m : ℕ) : ℚ[X] :=
+@[expose] noncomputable def universalMahlerPoly (p m : ℕ) : ℚ[X] :=
   ∑ k ∈ Finset.Icc 1 m, Polynomial.C (universalMahlerCoeff p m k) * (Polynomial.X - 1) ^ (m - k)
 
 lemma universalMahlerPoly_def (p m : ℕ) :
@@ -446,7 +446,7 @@ section FieldMahlerCoefficients
 variable {K : Type*} [Field K] [CharZero K]
 
 /-- The Mahler coefficient `V^m_k(α) = 𝕍^m_k · α^{k - p m} ∈ K` for `α ∈ Kˣ`. -/
-noncomputable def mahlerCoeff (p m k : ℕ) (α : Kˣ) : K :=
+@[expose] noncomputable def mahlerCoeff (p m k : ℕ) (α : Kˣ) : K :=
   algebraMap ℚ K (universalMahlerCoeff p m k) * ((α : K) ^ ((k : ℤ) - (p * m : ℤ)))
 
 lemma mahlerCoeff_def (p m k : ℕ) (α : Kˣ) :
@@ -1103,5 +1103,9 @@ theorem mahlerOp_inv_sub_pow_three_two_example {K : Type*} [Field K] [CharZero K
         ring
 
 end ExplicitExample
+
+attribute [nolint defsWithUnderscore]
+  cyclotomicSumPoly taylorInvCoeff taylorInvPoly shiftedCyclotomicPow universalMahlerCoeff
+  universalMahlerPoly mahlerCoeff
 
 end Papers.arxiv_2202_09805

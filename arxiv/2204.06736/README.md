@@ -33,7 +33,6 @@ nondeterministic Büchi tree automata on infinite trees.
 | `Papers.arxiv_2204_06736.TableauDefs` | Section 6 | Augmentation `C_Aug`, generalized Fischer–Ladner closure `GFL`, Hintikka states, pseudo-fulfillment, greatest-fixed-point reduced tableau |
 | `Papers.arxiv_2204_06736.Tableau` | Section 6 | **Theorem 2** (soundness + Emerson–Halpern round-robin model extraction) and Definition 11 counterexample |
 | `Papers.arxiv_2204_06736.BNFToBuchi` | Sections 6–7 | Reduced-tableau Büchi tree automaton, **Theorem 3**, Section 7 example, and joint non-vacuity witnesses |
-| `Papers.arxiv_2204_06736` | Umbrella | Re-exports all seven submodules |
 
 Upstream reuse: `Cslib.ωSequence`, `Cslib.ωSequence.infOcc`,
 `Cslib.ωSequence.frequently_in_finite_type`, `Mathlib.SetTheory.Descriptive.Tree`
@@ -62,22 +61,24 @@ Upstream reuse: `Cslib.ωSequence`, `Cslib.ωSequence.infOcc`,
 
 ## Formalization Notes
 
-During formalization of `arXiv:2204.06736`, we observed and resolved three subtle points in the
-draft clause and tableau definitions of `main.tex`, each accompanied by a compiling counterexample
-theorem proved under standard Lean axioms:
+During formalization of `arXiv:2204.06736`, we observed and documented four points in the
+draft clause and tableau definitions of `main.tex` (with items 1–3 each accompanied by a
+compiling counterexample theorem proved under standard Lean axioms):
 
 1. **Section 5 acceptance clauses using indexed `E ◇` (`main.tex:717-719`, equations `(4.3)–(4.5)`)**:
    In `main.tex:717-719`, the Büchi acceptance condition is written with indexed existential
-   eventualities `E ◇ l_{ind_i}`, which check recurrence only along constant-direction rays
-   (`ind_i, ind_i, …`) rather than along arbitrary infinite branches that alternate directions.
+   clauses `u ⇒ E ◇ l_{ind_i}`, `l ⇒ E ○ w_{ind_i}`, and `w ⇒ E ◇ l_{ind_i}`, which check
+   recurrence only along constant-direction rays (`ind_i, ind_i, …`) rather than along arbitrary
+   infinite branches that alternate directions.
    `Papers.arxiv_2204_06736.counterexample_indexed_ef_acceptance` proves (using the 4-state
    deterministic binary automaton `Papers.arxiv_2204_06736.altCounterexampleAutomaton`) that the
    literal indexed-`E ◇` encoding `Papers.arxiv_2204_06736.characteristicBNFWithIndexedEF` is
    satisfiable even when the automaton has no accepting run (the alternating branch `1, 0, 1, 0, …`
    never visits an accepting state). In `Papers.arxiv_2204_06736.characteristicBNF`, we repair
-   this using BNF's universal path eventuality `A ◇ l` (`BNFClause.aSometime`), together with
-   explicit non-root state mutual-exclusion and symbol-conditioned transition clauses (which were
-   partially commented out in `main.tex:651-664`), yielding an unconditional proof of Theorem 1
+   this using BNF's universal path operators (`u ⇒ A ◇ l`, `l ⇒ A ○ w`, `w ⇒ A ◇ l` via
+   `BNFClause.aSometime` and `BNFClause.aStep`), together with explicit non-root state
+   mutual-exclusion and symbol-conditioned transition clauses (which were partially commented out in
+   `main.tex:651-664`), yielding an unconditional proof of Theorem 1
    (`Papers.arxiv_2204_06736.buchi_hasAcceptingRun_iff_characteristicBNF_satisfiable`).
 
 2. **Section 5 shared labelling variable `v` (`main.tex:696-698`, equations `(3.2)–(3.3)`)**:

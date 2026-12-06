@@ -30,14 +30,16 @@ and `(ROB-P2)` live in `Papers/arxiv_2207_04528/RobustMarket.lean`.
   $p_{g,i}^+ := \sum_{m \in \mathcal{M}} p_{m,i}^{\mathrm{bid}}$, allocated nodal flexibility,
   Step 2 bid-weighted objective, and net nodal active power injections.
 - `Papers.arxiv_2207_04528.AggregatorMarket.IsP1Feasible`, `IsP1SoundFeasible`,
-  `IsP1Feasible.toIsNLPFeasible`, `IsP1SoundFeasible.toIsNLPFeasible`, `P1Tuple`,
+  `IsP1Feasible.toIsNLPFeasible`, `IsP1SoundFeasible.toIsNLPFeasible`,
+  `IsP1SoundFeasible.exists_isNLPFeasible`, `P1Tuple`,
   `convex_isP1Feasible`, `convex_isP1SoundFeasible`: Step 1 feasibility `(P1)`, `(NLP)` enclosure
-  bridge, and convexity proofs.
+  and Brouwer fixed-point existence bridges, and convexity proofs.
 - `Papers.arxiv_2207_04528.AggregatorMarket.IsP2Feasible`, `IsP2NonnegFeasible`,
-  `IsP2SoundFeasible`, `IsP2SoundNonnegFeasible`, `IsP2Feasible.distFlow_admissible`, `P2Tuple`,
+  `IsP2SoundFeasible`, `IsP2SoundNonnegFeasible`, `IsP2Feasible.distFlow_admissible`,
+  `IsP2SoundFeasible.exists_distFlow_admissible`, `P2Tuple`,
   `convex_isP2Feasible`, `convex_isP2NonnegFeasible`, `convex_isP2SoundFeasible`,
-  `convex_isP2SoundNonnegFeasible`: Step 2 feasibility `(P2)`, *DistFlow* admissibility, and
-  convexity proofs.
+  `convex_isP2SoundNonnegFeasible`: Step 2 feasibility `(P2)`, *DistFlow* admissibility and
+  existence bridges, and convexity proofs.
 - `Papers.arxiv_2207_04528.AggregatorMarket.zero_slack_p1_iff_full_bid_p2`,
   `zero_slack_p1Sound_iff_full_bid_p2Sound`, `zero_slack_p1_implies_full_bid_p2Optimal`,
   `zero_slack_p1Sound_implies_full_bid_p2SoundOptimal`, `p2_optimal_prioritizes_higher_price`,
@@ -50,8 +52,7 @@ and `(ROB-P2)` live in `Papers/arxiv_2207_04528/RobustMarket.lean`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2207_04528/README.md` (`## Formalization Notes`) for compiled-TeX discrepancies
-in `(P1)` and `(P2)`.
+See `README.md` (`## Formalization Notes`) for compiled-TeX discrepancies in `(P1)` and `(P2)`.
 -/
 
 namespace Papers.arxiv_2207_04528
@@ -168,6 +169,21 @@ theorem IsP1SoundFeasible.toIsNLPFeasible {net : RadialNetwork N}
     (hlo : ∀ j, lLb j ≤ l j) (hhi : ∀ j, l j ≤ lUb j) :
     net.IsNLPFeasible lim mkt.totalBidAtNode mkt.pLoad mkt.q s v P Q l :=
   hp1.toIsP1Feasible.toIsNLPFeasible mkt hlMin hsol hlo hhi
+
+/-- Exact nonlinear `(NLP)` existence bridge from `IsP1SoundFeasible`: when `lim.lMin = 0` and
+`(x0 j).v0 ≤ V⁻` on every branch, any sound Step 1 certificate admits an exact nonlinear AC
+*DistFlow* state `(v, P, Q, l)` satisfying `IsNLPFeasible` without assuming `lLb ≤ l ≤ lUb`. -/
+theorem IsP1SoundFeasible.exists_isNLPFeasible {net : RadialNetwork N}
+    {lim : RadialNetwork.NetworkLimits N} {x0 : Fin N → NominalBranchPoint}
+    {s lLb lUb : Fin N → ℝ} (hp1 : mkt.IsP1SoundFeasible net lim x0 s lLb lUb)
+    (hlMin : ∀ j, lim.lMin j = 0)
+    (hv0 : ∀ j, (x0 j).v0 ≤ net.ciaLowerV (mkt.p1NetInjection s) mkt.q lLb lUb j) :
+    ∃ v P Q l : Fin N → ℝ,
+      net.IsNLPFeasible lim mkt.totalBidAtNode mkt.pLoad mkt.q s v P Q l := by
+  obtain ⟨v, P, Q, l, hsol, hl_box, _, _, _⟩ :=
+    RadialNetwork.IsCIASoundFeasible.exists_distFlowSolution net hp1.1 hv0
+  exact ⟨v, P, Q, l,
+    hp1.toIsNLPFeasible mkt hlMin hsol (fun j ↦ (hl_box j).1) (fun j ↦ (hl_box j).2)⟩
 
 /-- Decision tuple `(s, l_lb, l_ub)` for Step 1 and robust Step 1. -/
 abbrev P1Tuple (N : ℕ) := (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)
@@ -363,6 +379,25 @@ theorem IsP2Feasible.distFlow_admissible {net : RadialNetwork N}
   refine ⟨fun i ↦ ⟨le_trans (hp2.2.2.1 i).1 (henc.2.2 i).1,
     le_trans (henc.2.2 i).2 (hp2.2.2.1 i).2⟩, fun j ↦ ⟨?_, le_trans (hhi j) (hp2.2.2.2 j)⟩⟩
   rw [hlMin j]; exact hl_nn j
+
+/-- Exact nonlinear *DistFlow* existence and admissibility of any `IsP2SoundFeasible` allocation
+when `lim.lMin = 0` and `(x0 j).v0 ≤ V⁻`: constructs `(v, P, Q, l)` solving exact AC *DistFlow*
+within all operational voltage and branch-current limits without assuming `lLb ≤ l ≤ lUb`. -/
+theorem IsP2SoundFeasible.exists_distFlow_admissible {net : RadialNetwork N}
+    {lim : RadialNetwork.NetworkLimits N} {x0 : Fin N → NominalBranchPoint}
+    {alloc : Fin M → Fin N → ℝ} {lLb lUb : Fin N → ℝ}
+    (hp2 : mkt.IsP2SoundFeasible net lim x0 alloc lLb lUb)
+    (hlMin : ∀ j, lim.lMin j = 0)
+    (hv0 : ∀ j, (x0 j).v0 ≤ net.ciaLowerV (mkt.p2NetInjection alloc) mkt.q lLb lUb j) :
+    ∃ v P Q l : Fin N → ℝ,
+      net.IsDistFlowSolution (mkt.p2NetInjection alloc) mkt.q v P Q l ∧
+      (∀ i : Fin N, lim.vMin i ≤ v i ∧ v i ≤ lim.vMax i) ∧
+      (∀ j : Fin N, lim.lMin j ≤ l j ∧ l j ≤ lim.lMax j) := by
+  obtain ⟨v, P, Q, l, hsol, hl_box, _, _, _⟩ :=
+    RadialNetwork.IsCIASoundFeasible.exists_distFlowSolution net hp2.2.1 hv0
+  exact ⟨v, P, Q, l, hsol,
+    (hp2.toIsP2Feasible mkt).distFlow_admissible mkt hlMin hsol
+      (fun j ↦ (hl_box j).1) (fun j ↦ (hl_box j).2)⟩
 
 /-- Decision tuple `(alloc, l_lb, l_ub)` for Step 2 and robust Step 2. -/
 abbrev P2Tuple (N M : ℕ) := (Fin M → Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)

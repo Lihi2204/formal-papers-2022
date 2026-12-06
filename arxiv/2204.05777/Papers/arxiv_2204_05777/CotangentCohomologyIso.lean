@@ -29,7 +29,7 @@ identifying `T^1_{a - b}(Δ)` with `H⁰(⟨N_B(link_Δ A)⟩, ⟨Ñ_B(link_Δ 
   `dim_K T^1_{a - b}(Δ)` via connected components of `subsetGraph (nDel B (complexLink Δ A))`.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial
 
@@ -132,6 +132,7 @@ variable {ι : Type u} (K : Type u) [Field K] (Δ : LowerSet (Finset ι))
 
 /-- Evaluates a `(a - b)`-homogeneous homomorphism `φ : I_Δ →_S K[Δ]` on `F ∈ N_B(link_Δ A)`
 by taking the coefficient of `X^{F ∪ A} + a` in `φ(X^{F ∪ B ∪ A})`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def idealHomToLocallyConstant [DecidableEq ι]
     {a b : ι →₀ ℕ} (hdisj : Disjoint a.support b.support) :
     gradedIdealHomSubmodule K Δ (degVec a b) →ₗ[K]
@@ -313,6 +314,7 @@ lemma idealHomToLocallyConstant_eq_zero_of_mem_nDelRed [DecidableEq ι]
 
 /-- The `K`-submodule of `subsetLocallyConstantSubmodule K (nDel B (complexLink Δ A))` consisting
 of functions vanishing on `Ñ_B(link_Δ A)` when `1 < B.card`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cocycleKernelSubmodule [DecidableEq ι] (A B : Finset ι) :
     Submodule K (subsetLocallyConstantSubmodule K (nDel B (complexLink Δ A))) where
   carrier := {f | 1 < B.card →
@@ -327,11 +329,13 @@ noncomputable def cocycleKernelSubmodule [DecidableEq ι] (A B : Finset ι) :
 
 /-- Predicate on `m : ι →₀ ℕ` characterizing monomials on which a cocycle `f` on `N_B(link_Δ A)`
 acts nontrivially. -/
+@[expose, nolint defsWithUnderscore]
 def IsActiveMonomial [DecidableEq ι] (A B : Finset ι) (m : ι →₀ ℕ) : Prop :=
   m.support ∉ Δ ∧ B ⊆ m.support ∧ m.support \ (A ∪ B) ∈ nDel B (complexLink Δ A)
 
 /-- `K`-linear map on `S` sending `X^m` to `f(supp(m) \ (A ∪ B)) * X^{m + a - b} mod I_Δ` when
 `IsActiveMonomial Δ A B m`, and `0` otherwise. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cocycleRawPolyMap [DecidableEq ι]
     {a b : ι →₀ ℕ}
     (f : subsetLocallyConstantSubmodule K (nDel b.support (complexLink Δ a.support))) :
@@ -605,6 +609,7 @@ lemma cocycleRawPolyMap_mul_of_mem_ideal [DecidableEq ι]
 
 /-- Inverse linear map
 `cocycleKernelSubmodule K Δ A B →ₗ[K] gradedIdealHomSubmodule K Δ (degVec a b)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cocycleKernelToIdealHom [DecidableEq ι]
     {a b : ι →₀ ℕ} (hdisj : Disjoint a.support b.support)
     (hb_ne : b ≠ 0) (hb01 : ∀ i, b i ≤ 1) :
@@ -676,6 +681,7 @@ noncomputable def cocycleKernelToIdealHom [DecidableEq ι]
 
 /-- Linear equivalence `Hom_S(I_Δ, K[Δ])_{a - b} ≃ₗ[K] cocycleKernelSubmodule K Δ A B`
 for `B = supp(b) ≠ ∅` and `b ∈ {0, 1}^ι`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def idealHomEquivCocycleKernel [DecidableEq ι]
     {a b : ι →₀ ℕ} (hdisj : Disjoint a.support b.support)
     (hb_ne : b ≠ 0) (hb01 : ∀ i, b i ≤ 1) :

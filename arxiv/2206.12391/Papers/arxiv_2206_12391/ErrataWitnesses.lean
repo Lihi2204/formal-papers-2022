@@ -12,8 +12,8 @@ module
 
 public import Papers.arxiv_2206_12391.ExplicitIntegrator
 public import Papers.arxiv_2206_12391.SplitAndClassical
-public import Papers.arxiv_2206_12391.FpuAndString
 public import Mathlib.Analysis.Matrix.Order
+import Papers.arxiv_2206_12391.FpuAndString
 import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
@@ -24,9 +24,9 @@ discrete-time statement discrepancies in Stefan Bilbao, Michele Ducceschi, and F
 *Explicit Exactly Energy-conserving Methods for Hamiltonian Systems* (`arXiv:2206.12391v1`,
 `bilbao_submission_arxiv.tex`):
 
-1. **Missing square root in the split-scheme stability condition `\eqref{stabcond}` (Section 3.4,
-   line 387)**: `\eqref{stabcond}` writes `k ≤ 2 / λ_max(M^{-1/2} K M^{-T/2})`, omitting the
-   square root from `k ≤ 2 / √(λ_max(M^{-1/2} K M^{-T/2}))` required by eq. (37)
+1. **Missing square root in the split-scheme stability condition eq. (40) (Section 3.4,
+   line 387)**: eq. (40) writes `k ≤ 2 / λ_max(M^{-1/2} K M^{-T/2})`, omitting the
+   square root from `k ≤ 2 / √(λ_max(M^{-1/2} K M^{-T/2}))` required by eq. (39)
    (`M⁻¹ - (k² / 4) M⁻¹ K M⁻¹ ≥ 0`). Taking `M = I₂`, `K = (1 / 4) I₂`, and `k = 5` gives
    `λ_max(S) = 1 / 4` and `0 < k ≤ 2 / λ_max(S) = 8`, yet `splitStabilityMatrix M K k` is not
    positive semidefinite and `splitDiscreteEnergy M K qCur qNext pNext ψNext = -9 / 32 < 0` at
@@ -38,8 +38,8 @@ discrete-time statement discrepancies in Stefan Bilbao, Michele Ducceschi, and F
    the strictly positive potential `V(q) = (1 / 2) (q₀ + q₁ + 1)²` yields
    `(A^n)₀₁ = 25 ≠ 1 / 4 = (A^n)₁₀` (so `A^n` is neither symmetric nor positive definite) and
    `vᵀ A^n v = -39 / 2 < 0` for `v = (1, -2)`, while `IsUnit A^n` still holds unconditionally.
-3. **Time-level index misprint `2 q^{n+1}` on the right-hand side of `\eqref{eq:SVstring}` and
-   `\eqref{eq:NTstring}` (Section 4.2.2, lines 570 and 574)**: both display equations print
+3. **Time-level index misprint `2 q^{n+1}` on the right-hand side of eqs. (59) and (60)
+   (Section 4.2.2, lines 570 and 574)**: both display equations print
    `q^{n+1} = 2 q^{n+1} - q^{n-1} + ...` instead of `q^{n+1} = 2 q^n - q^{n-1} + ...`. Even for
    the tensionless zero-stiffness string (`E = 0`, `T₀ = 0`, `m = 1`) starting from `q⁰ = 0` and
    `q¹ = (1, 0)`, the literal update forces `q² = 2 q² - q⁰`, i.e., `q² = 0`, whereas the
@@ -56,13 +56,12 @@ discrete-time statement discrepancies in Stefan Bilbao, Michele Ducceschi, and F
 
 All declarations below reside in `namespace Papers.arxiv_2206_12391`:
 
-* `\label{split_sec}` (`\eqref{stabcond}`, Section 3.4, line 387):
+* Section 3.4 (eq. (40), line 387):
   `exists_splitStability_counterexample_to_missing_sqrt`,
   `splitDiscreteEnergy_nonneg_of_sqrt_inv_maxEigenvalue`.
-* `\label{numsec}` (`\eqref{Abdef}`, Section 3.3, line 313):
+* Section 3.3 (eq. (27), line 313):
   `exists_explicitStepMatrix_not_symm_not_posDef`.
-* `\label{stringsec}` (`\eqref{eq:SVstring}`, `\eqref{eq:NTstring}`, Section 4.2.2, lines 570,
-  574): `exists_svString_typo_witness`.
+* Section 4.2.2 (eqs. (59)–(60), lines 570, 574): `exists_svString_typo_witness`.
 -/
 
 public section
@@ -71,7 +70,7 @@ open scoped ComplexOrder InnerProductSpace Matrix MatrixOrder
 
 namespace Papers.arxiv_2206_12391
 
-/-! ### 1. Missing Square Root in Split-Scheme Stability Condition `\eqref{stabcond}` -/
+/-! ### 1. Missing Square Root in Split-Scheme Stability Condition eq. (40) -/
 
 section SplitStabilityErratum
 
@@ -97,7 +96,7 @@ private lemma maxEigenvalue_quarter_eye
     exact hray
 
 /-- Counterexample to the literal split-scheme stability bound
-`k ≤ 2 / λ_max(M^{-1/2} K M^{-T/2})` in `\eqref{stabcond}` (Section 3.4, line 387):
+`k ≤ 2 / λ_max(M^{-1/2} K M^{-T/2})` in eq. (40) (Section 3.4, line 387):
 taking `M = I₂`, `K = (1 / 4) I₂`, and `k = 5` gives `λ_max(S) = 1 / 4` and
 `0 < k ≤ 2 / λ_max(S) = 8`, yet the stability matrix `M⁻¹ - (k² / 4) M⁻¹ K M⁻¹` fails to be
 positive semidefinite and the discrete split energy `splitDiscreteEnergy` takes the strictly
@@ -153,7 +152,7 @@ theorem exists_splitStability_counterexample_to_missing_sqrt :
   refine ⟨M, K, k, qCur, qNext, pNext, ψNext, hS_symm, hM, hK, by norm_num [k], rfl,
     hmax_eq, hk_lit, hnot_psd, henergy, by linarith⟩
 
-/-- Sharp square-root repair of `\eqref{stabcond}` (Section 3.4, line 387): when `M.PosDef`,
+/-- Sharp square-root repair of eq. (40) (Section 3.4, line 387): when `M.PosDef`,
 `K.PosSemidef`, and `0 ≤ k ≤ 2 / √(λ_max(M^{-1/2} K M^{-T/2}))`, we have
 `k² λ_max(M^{-1/2} K M^{-T/2}) ≤ 4` and hence `0 ≤ splitDiscreteEnergy M K qCur qNext pNext ψNext`
 along every split step `qNext = qCur + k M⁻¹ pNext`. -/
@@ -318,13 +317,12 @@ theorem exists_explicitStepMatrix_not_symm_not_posDef :
 
 end StepMatrixSymmetryErratum
 
-/-! ### 3. Time-Level Index Misprint `2 q^{n+1}` in `\eqref{eq:SVstring}` and
-`\eqref{eq:NTstring}` -/
+/-! ### 3. Time-Level Index Misprint `2 q^{n+1}` in eqs. (59) and (60) -/
 
 section SvStringTypoErratum
 
-/-- Counterexample to the literal RHS `2 q^{n+1}` printed in `\eqref{eq:SVstring}` (line 570) and
-`\eqref{eq:NTstring}` (line 574): even for a tensionless free string (`E = 0`, `T₀ = 0`, `m = 1`,
+/-- Counterexample to the literal RHS `2 q^{n+1}` printed in eq. (59) (line 570) and
+eq. (60) (line 574): even for a tensionless free string (`E = 0`, `T₀ = 0`, `m = 1`,
 `ρ = 1`, `A = 1`, `h = 1`, `k = 1`) with `q⁰ = 0` and `q¹ = (1, 0)`, the literal equation
 `q² = 2 q² - q⁰ + 0` forces `q² = 0`, whereas the intended discrete-gradient /
 Störmer–Verlet recurrence `q² = 2 q¹ - q⁰ + 0` advances to `q² = (2, 0)`. -/

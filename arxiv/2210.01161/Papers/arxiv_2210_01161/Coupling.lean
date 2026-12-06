@@ -37,21 +37,22 @@ Learning with Buffered Asynchronous Aggregation*, `arXiv:2210.01161v1`).
 - `Papers.arxiv_2210_01161.serverIterate_eq_serverIterateWithout_of_le`
 - `Papers.arxiv_2210_01161.map_batches_at_eq_batchMeasure`
 - `Papers.arxiv_2210_01161.indepFun_batches_at_of_le`
+- `Papers.arxiv_2210_01161.indepFun_serverIterate_batches_at_of_le`
 - `Papers.arxiv_2210_01161.indepFun_serverIterate_batches_at`
 - `Papers.arxiv_2210_01161.indepFun_clientSel_of_boundedStaleness`
 
 ## Source correspondence
 
-- Counterfactual decoupling of stale mini-batches and causal client-selection independence
+- Counterfactual decoupling of mini-batches and causal client-selection independence
   (`BoundedStaleness`, `IndependentFedBuffSampling`) supporting Equations `(12)`, `(16)`–`(18)`,
-  and `(21)`–`(24)` in Section `3` of `arXiv:2210.01161v1`.
+  and `(21)`–`(25)` in Section `3` of `arXiv:2210.01161v1`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Topology ENNReal
@@ -60,8 +61,23 @@ namespace Papers.arxiv_2210_01161
 
 section Coupling
 
-/-- Under `BoundedStaleness`, on `{delay t i₀ ω = s₀}`, `serverIterate` coincides with
-`serverIterateWithout ... i₀ s₀` at all rounds `r ≤ t`. -/
+/-- Unconditionally at any round `t₀`, `serverIterate` and `serverIterateWithout ... i₀ t₀`
+coincide at all rounds `r ≤ t₀` because every preceding round satisfies `m < t₀`. -/
+theorem serverIterate_eq_serverIterateWithout_of_le {n d Q K : ℕ} {S : Fin n → Type*}
+    (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ) (b : Fin n → ℕ)
+    (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
+    {Ω : Type*} (clientSel : ℕ → Fin K → Ω → Fin n) (delay : ℕ → Fin n → Ω → ℕ)
+    (batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i)
+    (i₀ : Fin n) (t₀ : ℕ) (ω : Ω) :
+    ∀ r ≤ t₀, serverIterate ℓ b η β w₀ clientSel delay batches ω r =
+      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω r := by
+  refine serverIterate_eq_serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω t₀ ?_
+  intro r hr _ _
+  exact Nat.ne_of_lt hr
+
+/-- Under `BoundedStaleness`, on `{delay t i₀ ω = s₀}`, the download timestamp satisfies
+`s₀ ≤ t` and `t - s₀ ≤ τ`, and `serverIterate` coincides with `serverIterateWithout ... i₀ s₀`
+at all rounds `r ≤ s₀`. -/
 theorem serverIterate_eq_serverIterateWithout_of_boundedStaleness {n d Q K : ℕ} {S : Fin n → Type*}
     (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ) (b : Fin n → ℕ)
     (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
@@ -70,28 +86,12 @@ theorem serverIterate_eq_serverIterateWithout_of_boundedStaleness {n d Q K : ℕ
     (hstale : BoundedStaleness μ τ clientSel delay)
     (batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i)
     (i₀ : Fin n) (s₀ : ℕ) (ω : Ω) (t : ℕ) (hdel : delay t i₀ ω = s₀) :
-    ∀ r ≤ t, serverIterate ℓ b η β w₀ clientSel delay batches ω r =
-      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω r := by
-  refine serverIterate_eq_serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω t ?_
-  intro r hr k hi _
-  have hlt : delay r i₀ ω < delay t i₀ ω := hstale.2.2.2 r t k i₀ ω hr hi
-  have hle : min (delay r i₀ ω) r ≤ delay r i₀ ω := min_le_left _ _
-  omega
-
-/-- Unconditionally at any round `s₀`, `serverIterate` and `serverIterateWithout ... i₀ s₀`
-coincide at all rounds `r ≤ s₀` because `min (delay m i₀ ω) m ≤ m < s₀`. -/
-theorem serverIterate_eq_serverIterateWithout_of_le {n d Q K : ℕ} {S : Fin n → Type*}
-    (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ) (b : Fin n → ℕ)
-    (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
-    {Ω : Type*} (clientSel : ℕ → Fin K → Ω → Fin n) (delay : ℕ → Fin n → Ω → ℕ)
-    (batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i)
-    (i₀ : Fin n) (s₀ : ℕ) (ω : Ω) :
-    ∀ r ≤ s₀, serverIterate ℓ b η β w₀ clientSel delay batches ω r =
-      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω r := by
-  refine serverIterate_eq_serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω s₀ ?_
-  intro r hr _ _ _
-  have hle : min (delay r i₀ ω) r ≤ r := min_le_right _ _
-  omega
+    s₀ ≤ t ∧ t - s₀ ≤ τ ∧
+      ∀ r ≤ s₀, serverIterate ℓ b η β w₀ clientSel delay batches ω r =
+        serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω r := by
+  rw [boundedStaleness_iff] at hstale
+  refine ⟨hdel ▸ hstale.1 t i₀ ω, hdel ▸ hstale.2.1 t i₀ ω, ?_⟩
+  exact serverIterate_eq_serverIterateWithout_of_le ℓ b η β w₀ clientSel delay batches i₀ s₀ ω
 
 /-- Law of the mini-batch block `batches s i` under `μ` equals `batchMeasure (p i) Q (b i)`. -/
 theorem map_batches_at_eq_batchMeasure {n Q : ℕ} {S : Fin n → Type*}
@@ -130,11 +130,11 @@ theorem map_batches_at_eq_batchMeasure {n Q : ℕ} {S : Fin n → Type*}
   have hpi1 : (fun _ : Fin Q ↦ Measure.infinitePi (fun _ : Fin (b i) ↦ p i)) =
       fun _ : Fin Q ↦ Measure.pi (fun _ : Fin (b i) ↦ p i) :=
     funext fun _ ↦ infinitePi_eq_pi (fun _ : Fin (b i) ↦ p i)
-  rw [hpi1]
+  rw [hpi1, batchMeasure_apply]
   exact infinitePi_eq_pi (fun _ : Fin Q ↦ Measure.pi (fun _ : Fin (b i) ↦ p i))
 
-/-- Independence of `(serverIterateWithout ... i₀ s₀ · r)_{r ≤ N}` and `delay · i₀` from the
-mini-batch block `batches s₀ i₀` whenever `s₀ ≤ N`. -/
+/-- Independence of `(serverIterateWithout ... i₀ t₀ · r)_{r ≤ N}` and `delay · i₀` from the
+mini-batch block `batches t₀ i₀` whenever `t₀ ≤ N`. -/
 theorem indepFun_batches_at_of_le {n d Q K : ℕ} {S : Fin n → Type*}
     [∀ i, MeasurableSpace (S i)] {p : ∀ i, Measure (S i)}
     {ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ}
@@ -145,20 +145,22 @@ theorem indepFun_batches_at_of_le {n d Q K : ℕ} {S : Fin n → Type*}
     {batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i}
     (hsamp : IndependentFedBuffSampling p μ b clientSel delay batches)
     (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
-    (i₀ : Fin n) (s₀ N : ℕ) (hs₀ : s₀ ≤ N) :
+    (i₀ : Fin n) (t₀ N : ℕ) (ht₀ : t₀ ≤ N) :
     IndepFun
       (fun ω ↦ (fun r : Fin (N + 1) ↦
-        serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω r.1,
+        serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω r.1,
         fun t ↦ delay t i₀ ω))
-      (fun ω (q : Fin Q) (r : Fin (b i₀)) ↦ batches s₀ i₀ q r ω) μ := by
-  rcases hsamp with ⟨hcs, hdel, hbat, h_indep, _, h_sel_ind, _⟩
+      (fun ω (q : Fin Q) (r : Fin (b i₀)) ↦ batches t₀ i₀ q r ω) μ := by
+  have hsamp' := hsamp
+  rw [independentFedBuffSampling_iff] at hsamp'
+  rcases hsamp' with ⟨hcs, hdel, hbat, h_indep, _, h_sel_ind, _⟩
   let Idx := ℕ × Σ i : Fin n, Fin Q × Fin (b i)
   let allIdx : Finset Idx :=
     (Finset.range (N + 1)).product
       ((Finset.univ : Finset (Fin n)).sigma fun i ↦
         (Finset.univ : Finset (Fin Q)).product (Finset.univ : Finset (Fin (b i))))
-  let T_fin : Finset Idx := allIdx.filter (fun idx ↦ idx.1 = s₀ ∧ idx.2.1 = i₀)
-  let S_fin : Finset Idx := allIdx.filter (fun idx ↦ ¬ (idx.1 = s₀ ∧ idx.2.1 = i₀))
+  let T_fin : Finset Idx := allIdx.filter (fun idx ↦ idx.1 = t₀ ∧ idx.2.1 = i₀)
+  let S_fin : Finset Idx := allIdx.filter (fun idx ↦ ¬ (idx.1 = t₀ ∧ idx.2.1 = i₀))
   have h_disj : Disjoint S_fin T_fin :=
     Finset.disjoint_left.mpr fun x hxS hxT ↦
       (Finset.mem_filter.mp hxS).2 (Finset.mem_filter.mp hxT).2
@@ -188,16 +190,16 @@ theorem indepFun_batches_at_of_le {n d Q K : ℕ} {S : Fin n → Type*}
       IndepFun (fun ω ↦ ((fun t k ↦ clientSel t k ω, fun t i ↦ delay t i ω), B_S ω)) B_T μ :=
     (indepFun_of_indepFun_prod_left hSelDel_meas hBT_meas hBS_meas h_sel_BTBS h_BT_BS).symm
   have hmem_T : ∀ (q : Fin Q) (r : Fin (b i₀)),
-      (⟨s₀, ⟨i₀, q, r⟩⟩ : Idx) ∈ T_fin := by
+      (⟨t₀, ⟨i₀, q, r⟩⟩ : Idx) ∈ T_fin := by
     intro q r
     simp only [T_fin, allIdx, Finset.mem_filter, Finset.product_eq_sprod, Finset.mem_product,
       Finset.mem_range, Finset.mem_sigma, Finset.mem_univ, and_true]
-    exact Nat.lt_succ_of_le hs₀
+    exact Nat.lt_succ_of_le ht₀
   let projT : ((idx : T_fin) → S idx.1.2.1) → (Fin Q → Fin (b i₀) → S i₀) :=
-    fun f q r ↦ f ⟨⟨s₀, ⟨i₀, q, r⟩⟩, hmem_T q r⟩
+    fun f q r ↦ f ⟨⟨t₀, ⟨i₀, q, r⟩⟩, hmem_T q r⟩
   have hprojT_meas : Measurable projT :=
     measurable_pi_iff.mpr fun q ↦ measurable_pi_iff.mpr fun r ↦
-      measurable_pi_apply (⟨⟨s₀, ⟨i₀, q, r⟩⟩, hmem_T q r⟩ : T_fin)
+      measurable_pi_apply (⟨⟨t₀, ⟨i₀, q, r⟩⟩, hmem_T q r⟩ : T_fin)
   let ω₀ : Ω := Classical.choice (nonempty_of_isProbabilityMeasure μ)
   let fallback : ∀ i : Fin n, S i := fun i ↦ batches 0 i ⟨0, hQ⟩ ⟨0, hb i⟩ ω₀
   let Env := ((ℕ → Fin K → Fin n) × (ℕ → Fin n → ℕ)) × ((idx : S_fin) → S idx.1.2.1)
@@ -217,18 +219,18 @@ theorem indepFun_batches_at_of_le {n d Q K : ℕ} {S : Fin n → Type*}
       exact measurable_const
   let projEnv : Env → (Fin (N + 1) → EuclideanSpace ℝ (Fin d)) × (ℕ → ℕ) := fun env ↦
     (fun r : Fin (N + 1) ↦
-      serverIterateWithout ℓ b η β w₀ cselEnv delEnv batEnv i₀ s₀ env r.1,
+      serverIterateWithout ℓ b η β w₀ cselEnv delEnv batEnv i₀ t₀ env r.1,
       fun t ↦ env.1.2 t i₀)
   have hprojEnv_meas : Measurable projEnv :=
     (measurable_pi_iff.mpr fun r : Fin (N + 1) ↦
-      measurable_serverIterateWithout hreg b η β w₀ hcsEnv hdelEnv hbatEnv i₀ s₀ r.1).prodMk
+      measurable_serverIterateWithout hreg b η β w₀ hcsEnv hdelEnv hbatEnv i₀ t₀ r.1).prodMk
       (measurable_pi_iff.mpr fun t ↦
         (measurable_pi_apply i₀).comp
           ((measurable_pi_apply t).comp (measurable_snd.comp measurable_fst)))
   have hcoinc : ∀ ω (r : ℕ), r ≤ N →
-      serverIterateWithout ℓ b η β w₀ cselEnv delEnv batEnv i₀ s₀
+      serverIterateWithout ℓ b η β w₀ cselEnv delEnv batEnv i₀ t₀
         ((fun t k ↦ clientSel t k ω, fun t i ↦ delay t i ω), B_S ω) r =
-      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω r := by
+      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω r := by
     intro ω r hr
     induction r using Nat.strongRecOn with
     | ind r ih =>
@@ -239,7 +241,7 @@ theorem indepFun_batches_at_of_le {n d Q K : ℕ} {S : Fin n → Type*}
         rw [serverIterateWithout_succ, serverIterateWithout_succ,
           ih m (Nat.lt_succ_self m) hm_le]
         refine congrArg
-          (serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω m - ·)
+          (serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω m - ·)
           (congrArg (β • ·) (Finset.sum_congr rfl fun k _ ↦ ?_))
         dsimp only [cselEnv, delEnv]
         split_ifs with hcond
@@ -247,30 +249,70 @@ theorem indepFun_batches_at_of_le {n d Q K : ℕ} {S : Fin n → Type*}
         · set i := clientSel m k ω
           set s := min (delay m i ω) m
           have hs_le : s ≤ m := min_le_right _ _
-          have hs_lt : s < N + 1 := Nat.lt_succ_of_le (hs_le.trans hm_le)
-          have hnot_eq : ¬ (s = s₀ ∧ i = i₀) := fun ⟨hs', hi'⟩ ↦ hcond ⟨hi', hs'⟩
-          have hmem_S : ∀ q r', (⟨s, ⟨i, q, r'⟩⟩ : Idx) ∈ S_fin := fun q r' ↦ by
+          have hm_lt : m < N + 1 := Nat.lt_succ_of_le hm_le
+          have hnot_eq : ¬ (m = t₀ ∧ i = i₀) := fun ⟨hm', hi'⟩ ↦ hcond ⟨hi', hm'⟩
+          have hmem_S : ∀ q r', (⟨m, ⟨i, q, r'⟩⟩ : Idx) ∈ S_fin := fun q r' ↦ by
             simp only [S_fin, allIdx, Finset.mem_filter, Finset.product_eq_sprod,
               Finset.mem_product, Finset.mem_range, Finset.mem_sigma, Finset.mem_univ, and_true]
-            exact ⟨hs_lt, hnot_eq⟩
-          have hbat_eq : (fun q r' ↦ batEnv s i q r'
+            exact ⟨hm_lt, hnot_eq⟩
+          have hbat_eq : (fun q r' ↦ batEnv m i q r'
               ((fun t k ↦ clientSel t k ω, fun t i ↦ delay t i ω), B_S ω)) =
-              fun q r' ↦ batches s i q r' ω := by
+              fun q r' ↦ batches m i q r' ω := by
             ext q r'
             simp only [batEnv, hmem_S q r', ↓reduceDIte, B_S]
           rw [hbat_eq, ih s (Nat.lt_succ_of_le hs_le) (hs_le.trans hm_le)]
   have hcomp_left : projEnv ∘
       (fun ω ↦ ((fun t k ↦ clientSel t k ω, fun t i ↦ delay t i ω), B_S ω)) =
       fun ω ↦ (fun r : Fin (N + 1) ↦
-        serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω r.1,
+        serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω r.1,
         fun t ↦ delay t i₀ ω) := by
     refine funext fun ω ↦ Prod.ext ?_ rfl
     refine funext fun r : Fin (N + 1) ↦ ?_
     exact hcoinc ω r.1 (Nat.lt_succ_iff.mp r.2)
   have hcomp_right : projT ∘ B_T =
-      fun ω (q : Fin Q) (r : Fin (b i₀)) ↦ batches s₀ i₀ q r ω := rfl
+      fun ω (q : Fin Q) (r : Fin (b i₀)) ↦ batches t₀ i₀ q r ω := rfl
   rw [← hcomp_left, ← hcomp_right]
   exact h_env_BT.comp hprojEnv_meas hprojT_meas
+
+/-- Independence of `(serverIterate · r)_{r ≤ N}` and `delay · i₀` from the mini-batch block
+`batches t₀ i₀` whenever `N ≤ t₀`. -/
+theorem indepFun_serverIterate_batches_at_of_le {n d Q K : ℕ} {S : Fin n → Type*}
+    [∀ i, MeasurableSpace (S i)] {p : ∀ i, Measure (S i)}
+    {ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ}
+    (hreg : DifferentiableStochasticLoss p ℓ)
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {b : Fin n → ℕ} (hQ : 0 < Q) (hb : ∀ i, 0 < b i)
+    {clientSel : ℕ → Fin K → Ω → Fin n} {delay : ℕ → Fin n → Ω → ℕ}
+    {batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i}
+    (hsamp : IndependentFedBuffSampling p μ b clientSel delay batches)
+    (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
+    (i₀ : Fin n) (t₀ N : ℕ) (hNt₀ : N ≤ t₀) :
+    IndepFun
+      (fun ω ↦ (fun r : Fin (N + 1) ↦
+        serverIterate ℓ b η β w₀ clientSel delay batches ω r.1,
+        fun t ↦ delay t i₀ ω))
+      (fun ω (q : Fin Q) (r : Fin (b i₀)) ↦ batches t₀ i₀ q r ω) μ := by
+  have hind := indepFun_batches_at_of_le hreg hQ hb hsamp η β w₀ i₀ t₀ t₀ le_rfl
+  let proj : (Fin (t₀ + 1) → EuclideanSpace ℝ (Fin d)) × (ℕ → ℕ) →
+      (Fin (N + 1) → EuclideanSpace ℝ (Fin d)) × (ℕ → ℕ) :=
+    fun z ↦ (fun r : Fin (N + 1) ↦ z.1 ⟨r.1, Nat.lt_of_lt_of_le r.2 (Nat.succ_le_succ hNt₀)⟩,
+      z.2)
+  have hproj : Measurable proj :=
+    (measurable_pi_iff.mpr fun r : Fin (N + 1) ↦
+      (measurable_pi_apply (⟨r.1, Nat.lt_of_lt_of_le r.2 (Nat.succ_le_succ hNt₀)⟩ :
+        Fin (t₀ + 1))).comp measurable_fst).prodMk measurable_snd
+  have hcomp : proj ∘ (fun ω ↦ (fun r : Fin (t₀ + 1) ↦
+      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω r.1,
+      fun t ↦ delay t i₀ ω)) =
+      fun ω ↦ (fun r : Fin (N + 1) ↦
+        serverIterate ℓ b η β w₀ clientSel delay batches ω r.1,
+        fun t ↦ delay t i₀ ω) := by
+    refine funext fun ω ↦ Prod.ext ?_ rfl
+    refine funext fun r : Fin (N + 1) ↦ ?_
+    exact (serverIterate_eq_serverIterateWithout_of_le ℓ b η β w₀ clientSel delay batches
+      i₀ t₀ ω r.1 ((Nat.lt_succ_iff.mp r.2).trans hNt₀)).symm
+  rw [← hcomp]
+  exact hind.comp hproj measurable_id
 
 /-- Unconditional independence of `serverIterate ... ω s₀` from the mini-batch block
 `batches s₀ i₀`. -/
@@ -287,24 +329,16 @@ theorem indepFun_serverIterate_batches_at {n d Q K : ℕ} {S : Fin n → Type*}
     IndepFun
       (fun ω ↦ serverIterate ℓ b η β w₀ clientSel delay batches ω s₀)
       (fun ω (q : Fin Q) (r : Fin (b i₀)) ↦ batches s₀ i₀ q r ω) μ := by
-  have hind := indepFun_batches_at_of_le hreg hQ hb hsamp η β w₀ i₀ s₀ s₀ le_rfl
+  have hind := indepFun_serverIterate_batches_at_of_le hreg hQ hb hsamp η β w₀ i₀ s₀ s₀ le_rfl
   let proj : (Fin (s₀ + 1) → EuclideanSpace ℝ (Fin d)) × (ℕ → ℕ) →
       EuclideanSpace ℝ (Fin d) :=
     fun z ↦ z.1 ⟨s₀, Nat.lt_succ_self s₀⟩
   have hproj : Measurable proj :=
     (measurable_pi_apply (⟨s₀, Nat.lt_succ_self s₀⟩ : Fin (s₀ + 1))).comp measurable_fst
-  have hcomp : proj ∘ (fun ω ↦ (fun r : Fin (s₀ + 1) ↦
-      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω r.1,
-      fun t ↦ delay t i₀ ω)) =
-      fun ω ↦ serverIterate ℓ b η β w₀ clientSel delay batches ω s₀ := by
-    refine funext fun ω ↦ ?_
-    exact (serverIterate_eq_serverIterateWithout_of_le ℓ b η β w₀ clientSel delay batches
-      i₀ s₀ ω s₀ le_rfl).symm
-  rw [← hcomp]
   exact hind.comp hproj measurable_id
 
 /-- Independence of `clientSel t k` from the current server iterate `w^t`, all current delays
-`delay t`, and all currently active delayed mini-batch trajectories `(batches (delay t i) i)`. -/
+`delay t`, and all round-`t` mini-batch trajectories `(batches t i)`. -/
 theorem indepFun_clientSel_of_boundedStaleness {n d Q K : ℕ} {S : Fin n → Type*}
     [∀ i, MeasurableSpace (S i)] {p : ∀ i, Measure (S i)}
     {ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ}
@@ -319,8 +353,9 @@ theorem indepFun_clientSel_of_boundedStaleness {n d Q K : ℕ} {S : Fin n → Ty
     IndepFun (clientSel t k)
       (fun ω ↦ (serverIterate ℓ b η β w₀ clientSel delay batches ω t,
         fun i : Fin n ↦ serverIterate ℓ b η β w₀ clientSel delay batches ω (delay t i ω),
-        fun (i : Fin n) (q : Fin Q) (r : Fin (b i)) ↦ batches (delay t i ω) i q r ω)) μ := by
-  have hind := hsamp.2.2.2.2.2.2 t k
+        fun (i : Fin n) (q : Fin Q) (r : Fin (b i)) ↦ batches t i q r ω)) μ := by
+  have hind := ((independentFedBuffSampling_iff p μ b clientSel delay batches).mp
+    hsamp).2.2.2.2.2.2 t k
   let ω₀ : Ω := Classical.choice (nonempty_of_isProbabilityMeasure μ)
   let fallback : ∀ i : Fin n, S i := fun i ↦ batches 0 i ⟨0, hQ⟩ ⟨0, hb i⟩ ω₀
   let EnvHist := (Fin t → Fin K → Fin n) × (Fin (t + 1) → Fin n → ℕ) ×
@@ -368,12 +403,14 @@ theorem indepFun_clientSel_of_boundedStaleness {n d Q K : ℕ} {S : Fin n → Ty
       measurable_select_nat wHist t (fun r _ ↦ hwH_meas r) (tauHist i) (htauH_meas i)
         (fun _ ↦ min_le_right _ _)
   let batDelHist : EnvHist → ∀ i : Fin n, Fin Q → Fin (b i) → S i := fun h i q r' ↦
-    batHist (tauHist i h) i q r' h
+    h.2.2 ⟨t, Nat.lt_succ_self t⟩ i q r'
   have hbatDelH_meas : Measurable batDelHist :=
     measurable_pi_iff.mpr fun i ↦ measurable_pi_iff.mpr fun q ↦
       measurable_pi_iff.mpr fun r' ↦
-        measurable_batch_at (fun s h ↦ batHist s i q r' h) (fun s ↦ hbatH s i q r')
-          (tauHist i) (htauH_meas i)
+        (measurable_pi_apply r').comp ((measurable_pi_apply q).comp
+          ((measurable_pi_apply i).comp
+            ((measurable_pi_apply (⟨t, Nat.lt_succ_self t⟩ : Fin (t + 1))).comp
+              (measurable_snd.comp measurable_snd))))
   let projHist : EnvHist → EuclideanSpace ℝ (Fin d) × (Fin n → EuclideanSpace ℝ (Fin d)) ×
       (∀ i : Fin n, Fin Q → Fin (b i) → S i) :=
     fun h ↦ (wHist t h, wDelHist h, batDelHist h)
@@ -413,8 +450,7 @@ theorem indepFun_clientSel_of_boundedStaleness {n d Q K : ℕ} {S : Fin n → Ty
           rfl
         set i := clientSel m k' ω
         set s := min (delay m i ω) m
-        have hs_succ : s < t + 1 := Nat.lt_succ_of_le ((min_le_right _ _).trans hm_le)
-        have hbat_eq : (fun q r' ↦ batHist s i q r' (Hist ω)) = fun q r' ↦ batches s i q r' ω := by
+        have hbat_eq : (fun q r' ↦ batHist m i q r' (Hist ω)) = fun q r' ↦ batches m i q r' ω := by
           ext q r'
           dsimp only [batHist, Hist]
           split_ifs
@@ -426,7 +462,7 @@ theorem indepFun_clientSel_of_boundedStaleness {n d Q K : ℕ} {S : Fin n → Ty
   have hcomp : projHist ∘ Hist =
       fun ω ↦ (serverIterate ℓ b η β w₀ clientSel delay batches ω t,
         fun i : Fin n ↦ serverIterate ℓ b η β w₀ clientSel delay batches ω (delay t i ω),
-        fun (i : Fin n) (q : Fin Q) (r : Fin (b i)) ↦ batches (delay t i ω) i q r ω) := by
+        fun (i : Fin n) (q : Fin Q) (r : Fin (b i)) ↦ batches t i q r ω) := by
     refine funext fun ω ↦ ?_
     have htau_eq : ∀ i, tauHist i (Hist ω) = delay t i ω := fun i ↦ by
       dsimp only [tauHist, delHist, Hist]
@@ -441,13 +477,7 @@ theorem indepFun_clientSel_of_boundedStaleness {n d Q K : ℕ} {S : Fin n → Ty
       dsimp only [wDelHist]
       rw [htau_eq i, hw_coinc ω (delay t i ω) (hdelay_le t i ω)]
     have h3 : batDelHist (Hist ω) =
-        fun (i : Fin n) (q : Fin Q) (r : Fin (b i)) ↦ batches (delay t i ω) i q r ω := by
-      ext i q r'
-      have hdt : delay t i ω < t + 1 := Nat.lt_succ_of_le (hdelay_le t i ω)
-      dsimp only [batDelHist, batHist, Hist]
-      rw [htau_eq i]
-      split_ifs
-      rfl
+        fun (i : Fin n) (q : Fin Q) (r : Fin (b i)) ↦ batches t i q r ω := rfl
     simp only [Function.comp_apply, projHist, h1, h2, h3]
   rw [← hcomp]
   exact hind.comp measurable_id hprojH_meas

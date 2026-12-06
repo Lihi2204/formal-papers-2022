@@ -11,13 +11,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2206_10211.Defs
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Finset.BooleanAlgebra
 public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Data.Nat.Log
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Normalized Channel Gains and Phase A Bisection of FEAT
@@ -46,8 +50,8 @@ from `arXiv:2206.10211v1`.
 ## Source correspondence
 
 Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
-- Section 5 (`\label{sec:game-solution}`): `normGain`, `assignmentRatio`.
-- Algorithm 1 Phase A (`\label{alg:alpha_choice}`): `goodCarrierCount`, `featTryThreshold`,
+- Section 5 (`arxiv.tex:298–300`): `normGain`, `assignmentRatio`.
+- Algorithm 1 Phase A (`arxiv.tex:308–316`): `goodCarrierCount`, `featTryThreshold`,
   `featBisectionSteps`, `featBisection`.
 -/
 
@@ -752,6 +756,208 @@ theorem featBisection_lo_ge_of_all_one (K : ℕ) (rho : Fin N → Fin K → ℝ)
   rw [hsteps]
   simpa using featBisectionAux_lo_ge_of_all_one rho avail delta hrho
     (Nat.clog 2 (Nat.ceil (1 / delta)) + 1) 0 0 piStar 0 zero_le_one hlen
+
+private def findEmptySlotOps {N K : ℕ} (slots : Fin K → Option (Fin N)) : ℕ → ℕ
+  | 0 => 1
+  | m + 1 =>
+    if h : m < K then
+      if slots ⟨m, h⟩ = none then 1 else 1 + findEmptySlotOps slots m
+    else
+      1 + findEmptySlotOps slots m
+
+private lemma findEmptySlotOps_le {N K : ℕ} (slots : Fin K → Option (Fin N)) :
+    ∀ m : ℕ, findEmptySlotOps slots m ≤ m + 1
+  | 0 => le_rfl
+  | m + 1 => by
+    unfold findEmptySlotOps
+    split_ifs
+    · omega
+    · have := findEmptySlotOps_le slots m; omega
+    · have := findEmptySlotOps_le slots m; omega
+
+private noncomputable def assignSlotsOps {N K : ℕ} (rho : Fin N → Fin K → ℝ)
+    (avail : Finset (Fin K)) (alpha : ℝ) :
+    List (Fin N) → (Fin K → Option (Fin N)) → ℕ
+  | [], _ => 1
+  | u :: us, slots =>
+    let bound := goodCarrierCount rho avail alpha u
+    let stepOps := avail.card + findEmptySlotOps slots bound
+    match findEmptySlot slots bound with
+    | none => stepOps
+    | some s => stepOps + assignSlotsOps rho avail alpha us (Function.update slots s (some u))
+
+private lemma assignSlotsOps_le {N K : ℕ} (rho : Fin N → Fin K → ℝ)
+    (avail : Finset (Fin K)) (alpha : ℝ) :
+    ∀ (us : List (Fin N)) (slots : Fin K → Option (Fin N)),
+      assignSlotsOps rho avail alpha us slots ≤ us.length * (2 * K + 1) + 1
+  | [], _ => by simp [assignSlotsOps]
+  | u :: us, slots => by
+    dsimp only [assignSlotsOps]
+    have hgc : goodCarrierCount rho avail alpha u ≤ K := goodCarrierCount_le_K rho avail alpha u
+    have hav : avail.card ≤ K := by
+      simpa [Fintype.card_fin] using Finset.card_le_univ avail
+    have hfind := findEmptySlotOps_le slots (goodCarrierCount rho avail alpha u)
+    have hstep : avail.card + findEmptySlotOps slots (goodCarrierCount rho avail alpha u) ≤
+        2 * K + 1 := by omega
+    cases h : findEmptySlot slots (goodCarrierCount rho avail alpha u) with
+    | none =>
+      have hmul : 2 * K + 1 ≤ (us.length + 1) * (2 * K + 1) :=
+        Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
+      simp only [List.length_cons]
+      omega
+    | some s =>
+      have hrec := assignSlotsOps_le rho avail alpha us (Function.update slots s (some u))
+      simp only [List.length_cons]
+      nlinarith
+
+/-- Executed operation count of a single `featTryThreshold` feasibility check (`Step A.2` of
+Algorithm 1), tracking carrier-filter scans, slot searches, and output compaction. -/
+noncomputable def featTryThresholdOps (K : ℕ) (rho : Fin N → Fin K → ℝ)
+    (avail : Finset (Fin K)) (piStar : List (Fin N)) (alpha : ℝ) : ℕ :=
+  assignSlotsOps rho avail alpha piStar (fun _ ↦ none) + K
+
+/-- Upper bound on a single `featTryThreshold` feasibility check. -/
+theorem featTryThresholdOps_le (K : ℕ) (rho : Fin N → Fin K → ℝ)
+    (avail : Finset (Fin K)) (piStar : List (Fin N)) (alpha : ℝ) :
+    featTryThresholdOps K rho avail piStar alpha ≤ piStar.length * (2 * K + 1) + K + 1 := by
+  unfold featTryThresholdOps
+  have := assignSlotsOps_le rho avail alpha piStar (fun _ ↦ none)
+  omega
+
+private noncomputable def featBisectionAuxOps {N : ℕ} (K : ℕ) (rho : Fin N → Fin K → ℝ)
+    (avail : Finset (Fin K)) (delta : ℝ) :
+    ℕ → ℝ → ℝ → List (Fin N) → ℕ
+  | 0, _, _, _ => 0
+  | fuel + 1, lo, hi, piCur => by
+    classical
+    exact if hi - lo < delta then
+      0
+    else
+      let mid := (lo + hi) / 2
+      let tryOps := featTryThresholdOps K rho avail piCur mid
+      match featTryThreshold K rho avail piCur mid with
+      | some pi' => tryOps + featBisectionAuxOps K rho avail delta fuel mid hi pi'
+      | none => tryOps + featBisectionAuxOps K rho avail delta fuel lo mid piCur
+
+private lemma featBisectionAuxOps_le {N : ℕ} (K : ℕ) (rho : Fin N → Fin K → ℝ)
+    (avail : Finset (Fin K)) (delta : ℝ) :
+    ∀ (fuel : ℕ) (lo hi : ℝ) (piCur : List (Fin N)),
+      featBisectionAuxOps K rho avail delta fuel lo hi piCur ≤
+        fuel * (piCur.length * (2 * K + 1) + K + 1)
+  | 0, _, _, _ => by simp [featBisectionAuxOps]
+  | fuel + 1, lo, hi, piCur => by
+    classical
+    dsimp only [featBisectionAuxOps]
+    split_ifs with hlt
+    · exact Nat.zero_le _
+    · set mid := (lo + hi) / 2
+      have htry_le := featTryThresholdOps_le K rho avail piCur mid
+      cases htry : featTryThreshold K rho avail piCur mid with
+      | none =>
+        have hrec := featBisectionAuxOps_le K rho avail delta fuel lo mid piCur
+        simp only [Nat.add_mul, one_mul]
+        omega
+      | some pi' =>
+        have hlen : pi'.length = piCur.length := (featTryThreshold_perm htry).length_eq
+        have hrec := featBisectionAuxOps_le K rho avail delta fuel mid hi pi'
+        rw [hlen] at hrec
+        simp only [Nat.add_mul, one_mul]
+        omega
+
+/-- Executed operation count of Phase A of `FEAT` (`Algorithm 1` Phase A), summing initial
+per-user gain sorting over $K$ carriers and all executed `featTryThreshold` bisection checks. -/
+noncomputable def featPhaseAExecOps (K : ℕ) (rho : Fin N → Fin K → ℝ)
+    (avail : Finset (Fin K)) (piStar : List (Fin N)) (delta : ℝ) : ℕ :=
+  piStar.length * (K * Nat.clog 2 (K + 2)) +
+    featBisectionAuxOps K rho avail delta (featBisectionSteps delta) 0 1 piStar
+
+/-- Upper bound on the executed operation count of Phase A. -/
+theorem featPhaseAExecOps_le (K : ℕ) (rho : Fin N → Fin K → ℝ)
+    (avail : Finset (Fin K)) (piStar : List (Fin N)) (delta : ℝ) :
+    featPhaseAExecOps K rho avail piStar delta ≤
+      piStar.length * (K * Nat.clog 2 (K + 2)) +
+        featBisectionSteps delta * (piStar.length * (2 * K + 1) + K + 1) := by
+  unfold featPhaseAExecOps
+  exact Nat.add_le_add_left
+    (featBisectionAuxOps_le K rho avail delta (featBisectionSteps delta) 0 1 piStar) _
+
+/-- If every user in a nonempty ordering `piStar` has strictly fewer than `piStar.length` good
+carriers at threshold `alpha`, then `featTryThreshold` returns `none`. -/
+theorem featTryThreshold_eq_none_of_forall_lt {K : ℕ} {rho : Fin N → Fin K → ℝ}
+    {avail : Finset (Fin K)} {piStar : List (Fin N)} {alpha : ℝ}
+    (hne : piStar ≠ []) (hlt : ∀ u ∈ piStar, goodCarrierCount rho avail alpha u < piStar.length) :
+    featTryThreshold K rho avail piStar alpha = none := by
+  cases h : featTryThreshold K rho avail piStar alpha with
+  | none => rfl
+  | some piOut =>
+    have hperm := featTryThreshold_perm h
+    have hlen : piOut.length = piStar.length := hperm.length_eq
+    have hpos : 0 < piOut.length := by rw [hlen]; exact List.length_pos_iff.mpr hne
+    have hrank := featTryThreshold_rank_guarantee h (piOut.length - 1) (by omega)
+    have hmem : piOut[piOut.length - 1] ∈ piStar :=
+      hperm.mem_iff.mp (List.getElem_mem _)
+    have hlt_u := hlt _ hmem
+    omega
+
+/-- Exact bisection evaluation at `delta = 1 / 4` when thresholds `1 / 2`, `1 / 4`, `1 / 8` all
+fail: returns `alphaLow = 0` and `alphaLast = 1 / 8`. -/
+theorem featBisection_eq_of_none_three (K : ℕ) (rho : Fin N → Fin K → ℝ)
+    (avail : Finset (Fin K)) (piStar : List (Fin N))
+    (h12 : featTryThreshold K rho avail piStar (1 / 2) = none)
+    (h14 : featTryThreshold K rho avail piStar (1 / 4) = none)
+    (h18 : featTryThreshold K rho avail piStar (1 / 8) = none) :
+    featBisection K rho avail piStar (1 / 4) = (0, 1 / 8, piStar, 3) := by
+  unfold featBisection
+  have hsteps : featBisectionSteps (1 / 4 : ℝ) = 3 := by
+    unfold featBisectionSteps
+    have hpos : (0 : ℝ) < 1 / 4 := by norm_num
+    rw [ite_eq_left_iff.mpr fun h ↦ absurd hpos h]
+    have hceil : Nat.ceil (1 / (1 / 4 : ℝ)) = 4 := by norm_num
+    rw [hceil]
+    decide
+  rw [hsteps]
+  dsimp only [featBisectionAux]
+  rw [ite_eq_right_iff.mpr fun h ↦ by norm_num at h]
+  have hm1 : ((0 : ℝ) + 1) / 2 = 1 / 2 := by norm_num
+  rw [hm1, h12]
+  dsimp only [featBisectionAux]
+  rw [ite_eq_right_iff.mpr fun h ↦ by norm_num at h]
+  have hm2 : ((0 : ℝ) + 1 / 2) / 2 = 1 / 4 := by norm_num
+  rw [hm2, h14]
+  dsimp only [featBisectionAux]
+  rw [ite_eq_right_iff.mpr fun h ↦ by norm_num at h]
+  have hm3 : ((0 : ℝ) + 1 / 4) / 2 = 1 / 8 := by norm_num
+  rw [hm3, h18]
+
+/-- Exact bisection evaluation at `delta = 1 / 4` when `1 / 2` fails, `1 / 4` succeeds with
+`some pi'`, and `3 / 8` fails: returns `alphaLow = 1 / 4` and `alphaLast = 3 / 8`. -/
+theorem featBisection_eq_of_none_some_none (K : ℕ) (rho : Fin N → Fin K → ℝ)
+    (avail : Finset (Fin K)) (piStar pi' : List (Fin N))
+    (h12 : featTryThreshold K rho avail piStar (1 / 2) = none)
+    (h14 : featTryThreshold K rho avail piStar (1 / 4) = some pi')
+    (h38 : featTryThreshold K rho avail pi' (3 / 8) = none) :
+    featBisection K rho avail piStar (1 / 4) = (1 / 4, 3 / 8, pi', 3) := by
+  unfold featBisection
+  have hsteps : featBisectionSteps (1 / 4 : ℝ) = 3 := by
+    unfold featBisectionSteps
+    have hpos : (0 : ℝ) < 1 / 4 := by norm_num
+    rw [ite_eq_left_iff.mpr fun h ↦ absurd hpos h]
+    have hceil : Nat.ceil (1 / (1 / 4 : ℝ)) = 4 := by norm_num
+    rw [hceil]
+    decide
+  rw [hsteps]
+  dsimp only [featBisectionAux]
+  rw [ite_eq_right_iff.mpr fun h ↦ by norm_num at h]
+  have hm1 : ((0 : ℝ) + 1) / 2 = 1 / 2 := by norm_num
+  rw [hm1, h12]
+  dsimp only [featBisectionAux]
+  rw [ite_eq_right_iff.mpr fun h ↦ by norm_num at h]
+  have hm2 : ((0 : ℝ) + 1 / 2) / 2 = 1 / 4 := by norm_num
+  rw [hm2, h14]
+  dsimp only [featBisectionAux]
+  rw [ite_eq_right_iff.mpr fun h ↦ by norm_num at h]
+  have hm3 : ((1 / 4 : ℝ) + 1 / 2) / 2 = 3 / 8 := by norm_num
+  rw [hm3, h38]
 
 end PhaseA
 

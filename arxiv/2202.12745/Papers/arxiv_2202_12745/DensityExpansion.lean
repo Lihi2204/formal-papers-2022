@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Distribution.Distribution
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Function.L2Space
@@ -23,25 +24,37 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Delta Family Representation of Transition Densities
 
-This module formalizes Section 2.1 of Ma, Lu, and Cui (`arXiv:2202.12745v1`), establishing the
-distributional sifting representation of one-dimensional and multi-dimensional transition
-probability densities and their expansion in complete orthonormal bases of $L^2$ Hilbert spaces.
+This module formalizes Section 2.1 of Ma, Lu, and Cui (`arXiv:2202.12745v1`), establishing both the
+Schwartz-distributional Dirac delta representation (`Distribution.delta`, `Distribution.ofFun`) and
+the $L^2(\mu)$ Parseval / `MeasureTheory.HasPDF` representation of one-dimensional and
+multi-dimensional transition probability densities.
 
 ## Main declarations
 
-- `Papers.«arxiv-2202.12745».expectation_eq_integral_pdf`: Sifting identity expressing
+- `Papers.arxiv_2202_12745.expectedDelta`, `Papers.arxiv_2202_12745.expectedDelta_apply`, and
+  `Papers.arxiv_2202_12745.expectedDelta_eq_ofFun_pdf`: Distributional representation of
+  $\mathbb{E}[\delta(X - \cdot)]$ in `𝓓'(Ω₀, ℝ)` and its identification with `Distribution.ofFun`
+  of `MeasureTheory.pdf` (Lemma 2.1, Equation (2.1)).
+- `Papers.arxiv_2202_12745.expectation_eq_integral_pdf`: Sifting identity expressing
   $\mathbb{E}[\phi(X)]$ as an integral against the transition density `MeasureTheory.pdf`.
-- `Papers.«arxiv-2202.12745».IsL2Basis`: Predicate bundling an $L^2(\mu)$ function family with a
+- `Papers.arxiv_2202_12745.IsL2Basis`: Predicate bundling an $L^2(\mu)$ function family with a
   `HilbertBasis` of `MeasureTheory.Lp ℝ 2 μ`.
-- `Papers.«arxiv-2202.12745».integral_mul_eq_tsum_basis`: Parseval completeness expansion in
-  $L^2(\mu)$ corresponding to the formal Dirac delta completeness identity.
-- `Papers.«arxiv-2202.12745».expectation_eq_tsum_basis`: One-dimensional delta family series
-  expansion of $\mathbb{E}[\phi(X)]$ in terms of basis moments $\mathbb{E}[g_k(X)]$.
-- `Papers.«arxiv-2202.12745».tensorBasisFun` and
-  `Papers.«arxiv-2202.12745».tensorBasisFun_orthonormal`: Tensor-product basis functions on finite
+- `Papers.arxiv_2202_12745.integral_mul_eq_tsum_basis` and
+  `Papers.arxiv_2202_12745.tendsto_sum_ofFun_basis_delta_of_pointwise`: Parseval completeness
+  expansion in $L^2(\mu)$ and weak-* distributional Dirac delta completeness (Equation (2.2)).
+- `Papers.arxiv_2202_12745.expectation_eq_tsum_basis` and
+  `Papers.arxiv_2202_12745.expectedDelta_eq_tsum_ofFun_basis`: One-dimensional delta family series
+  expansion of $\mathbb{E}[\phi(X)]$ and `expectedDelta` in terms of basis moments
+  $\mathbb{E}[g_k(X)]$ (Equation (2.3)).
+- `Papers.arxiv_2202_12745.tensorBasisFun` and
+  `Papers.arxiv_2202_12745.tensorBasisFun_orthonormal`: Tensor-product basis functions on finite
   product spaces `Fin d → ℝ` and proof of $L^2(\bigotimes_i \mu_i)$ orthonormality.
-- `Papers.«arxiv-2202.12745».multi_expectation_eq_tsum_tensorBasis`: Multi-dimensional delta
-  family series expansion of $\mathbb{E}[\Phi(\mathbf{X})]$ on product spaces.
+- `Papers.arxiv_2202_12745.multi_expectedDelta_eq_ofFun_pdf`,
+  `Papers.arxiv_2202_12745.multi_expectedDelta_prod_delta`,
+  `Papers.arxiv_2202_12745.multi_expectation_eq_tsum_tensorBasis`, and
+  `Papers.arxiv_2202_12745.multi_expectedDelta_eq_tsum_ofFun_tensorBasis`: Multi-dimensional
+  distributional Dirac-product sifting and tensor-product delta family series expansion
+  (Lemma 2.2, Remark 2.1, Equations (2.4)–(2.5)).
 
 ## Source correspondence
 
@@ -55,7 +68,7 @@ public section
 namespace Papers.arxiv_2202_12745
 
 open MeasureTheory
-open scoped ENNReal InnerProductSpace
+open scoped Distributions ENNReal InnerProductSpace TopologicalSpace
 
 section OneDimSifting
 
@@ -106,6 +119,53 @@ theorem prob_mem_eq_setIntegral_pdf (ℙ : Measure Ω) [IsFiniteMeasure ℙ] (μ
     refine integral_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_)
     by_cases hy : y ∈ B <;> simp [hy]
   linarith
+
+/-- Expected Dirac delta distribution `𝔼[δ(X - ·)]` on an open domain
+`Ω₀ : TopologicalSpace.Opens E`, realized in Mathlib's distribution space `𝓓'(Ω₀, ℝ)` via the
+pushforward law `ℙ.map X`. -/
+@[expose] noncomputable def expectedDelta
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [OpensMeasurableSpace E]
+    (ℙ : Measure Ω) (Ω₀ : TopologicalSpace.Opens E) (X : Ω → E) : 𝓓'(Ω₀, ℝ) :=
+  Distribution.ofFun Ω₀ (1 : E → ℝ) (ℙ.map X) ⊤
+
+/-- Pairing `expectedDelta ℙ Ω₀ X` against any smooth compactly supported test function
+`φ : 𝓓(Ω₀, ℝ)` computes the expectation `𝔼[δ_X(φ)] = ∫ ω, (Distribution.delta (X ω)) φ ∂ℙ`. -/
+theorem expectedDelta_apply
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [OpensMeasurableSpace E]
+    (ℙ : Measure Ω) [IsFiniteMeasure ℙ] (Ω₀ : TopologicalSpace.Opens E) (X : Ω → E)
+    (hX : AEMeasurable X ℙ) (φ : 𝓓(Ω₀, ℝ)) :
+    expectedDelta ℙ Ω₀ X φ = ∫ ω, (Distribution.delta (X ω) : 𝓓'(Ω₀, ℝ)) φ ∂ℙ := by
+  have hloc : LocallyIntegrableOn (1 : E → ℝ) Ω₀ (ℙ.map X) :=
+    locallyIntegrableOn_const (1 : ℝ)
+  rw [expectedDelta, Distribution.ofFun_apply hloc]
+  simp only [Pi.one_apply, smul_eq_mul, mul_one, Distribution.delta_apply]
+  exact integral_map hX φ.aestronglyMeasurable
+
+/-- The real-valued probability density function `(pdf X ℙ μ ·).toReal` is `μ`-integrable on any
+finite measure space `(Ω, ℙ)` without any square-integrability assumption. -/
+theorem integrable_toReal_pdf (ℙ : Measure Ω) [IsFiniteMeasure ℙ] (μ : Measure E)
+    (X : Ω → E) [HasPDF X ℙ μ] :
+    Integrable (fun y ↦ (pdf X ℙ μ y).toReal) μ := by
+  have h := (pdf.integrable_pdf_smul_iff (X := X) (ℙ := ℙ) (μ := μ)
+    (f := fun _ : E ↦ (1 : ℝ)) aestronglyMeasurable_const).mpr (integrable_const (1 : ℝ))
+  simpa only [smul_eq_mul, mul_one] using h
+
+/-- Distributional Lemma 2.1 (Equation (2.1)): in `𝓓'(Ω₀, ℝ)`, the expected Dirac delta
+`𝔼[δ(X - ·)]` equals the distribution `Distribution.ofFun Ω₀ (fun y ↦ (pdf X ℙ μ y).toReal) μ ⊤`
+induced by the transition probability density (requiring no `MemLp · 2 μ` assumption). -/
+theorem expectedDelta_eq_ofFun_pdf
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [OpensMeasurableSpace E]
+    (ℙ : Measure Ω) [IsFiniteMeasure ℙ] (μ : Measure E) (X : Ω → E) [HasPDF X ℙ μ]
+    (Ω₀ : TopologicalSpace.Opens E) :
+    expectedDelta ℙ Ω₀ X =
+      Distribution.ofFun Ω₀ (fun y ↦ (pdf X ℙ μ y).toReal) μ ⊤ := by
+  ext φ
+  have hf_loc : LocallyIntegrableOn (fun y ↦ (pdf X ℙ μ y).toReal) Ω₀ μ :=
+    (integrable_toReal_pdf ℙ μ X).locallyIntegrable.locallyIntegrableOn Ω₀
+  rw [expectedDelta_apply ℙ Ω₀ X (HasPDF.aemeasurable (X := X) (ℙ := ℙ) (μ := μ)) φ,
+    Distribution.ofFun_apply hf_loc]
+  simpa only [Distribution.delta_apply, smul_eq_mul] using
+    expectation_eq_integral_pdf ℙ μ X φ.aestronglyMeasurable
 
 end OneDimSifting
 
@@ -182,6 +242,104 @@ theorem expectation_eq_tsum_basis {Ω : Type*} [MeasurableSpace Ω] (ℙ : Measu
     (hf : MemLp (fun y ↦ (pdf X ℙ μ y).toReal) 2 μ) :
     ∫ ω, φ (X ω) ∂ℙ = ∑' k, (∫ y, φ y * g k y ∂μ) * (∫ ω, g k (X ω) ∂ℙ) :=
   (hasSum_expectation_basis ℙ μ X hb hφ hf).tsum_eq.symm
+
+/-- Every smooth compactly supported test function `φ : 𝓓(Ω₀, ℝ)` lies in `L^2(μ)` for any
+locally finite measure `μ` (requiring no manual `MemLp φ 2 μ` hypothesis). -/
+theorem testFunction_memLp_two
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [OpensMeasurableSpace E]
+    {μ : Measure E} [IsLocallyFiniteMeasure μ]
+    {Ω₀ : TopologicalSpace.Opens E} (φ : 𝓓(Ω₀, ℝ)) :
+    MemLp (φ : E → ℝ) 2 μ :=
+  φ.continuous.memLp_of_hasCompactSupport (p := 2) (μ := μ) φ.hasCompactSupport
+
+/-- Any function in `L^2(μ)` is locally `μ`-integrable on any open set `Ω₀` whenever `μ` is
+locally finite on a finite-dimensional normed space `E`. -/
+theorem locallyIntegrableOn_of_memLp_two
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {μ : Measure E} [IsLocallyFiniteMeasure μ]
+    {Ω₀ : TopologicalSpace.Opens E} {f : E → ℝ} (hf : MemLp f 2 μ) :
+    LocallyIntegrableOn f Ω₀ μ := by
+  intro x _
+  obtain ⟨U, hUc, hxU⟩ := exists_compact_mem_nhds x
+  have : IsFiniteMeasure (μ.restrict U) :=
+    ⟨by rw [Measure.restrict_apply_univ]; exact hUc.measure_lt_top⟩
+  refine ⟨U, nhdsWithin_le_nhds hxU, (hf.restrict U).integrable one_le_two⟩
+
+/-- Weak-* distributional Dirac delta completeness identity (Equation (2.2)): if `{g_k}` is a
+locally integrable family and the basis expansion of a test function `φ : 𝓓(Ω₀, ℝ)` converges
+pointwise at `a : E` to `φ a`, then the partial sums `∑ k < N, g_k(a) • ofFun(g_k)` converge on
+`φ` to `Distribution.delta a φ`. -/
+theorem tendsto_sum_ofFun_basis_delta_of_pointwise
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [OpensMeasurableSpace E]
+    {μ : Measure E} {Ω₀ : TopologicalSpace.Opens E}
+    {g : ℕ → E → ℝ} (hg_loc : ∀ k : ℕ, LocallyIntegrableOn (g k) Ω₀ μ)
+    (a : E) (φ : 𝓓(Ω₀, ℝ))
+    (hpt : Filter.Tendsto (fun N : ℕ ↦ ∑ k ∈ Finset.range N,
+      (∫ y, φ y * g k y ∂μ) * g k a) Filter.atTop (nhds (φ a))) :
+    Filter.Tendsto (fun N : ℕ ↦
+      (∑ k ∈ Finset.range N, (g k a) • Distribution.ofFun Ω₀ (g k) μ ⊤) φ)
+      Filter.atTop (nhds ((Distribution.delta a : 𝓓'(Ω₀, ℝ)) φ)) := by
+  have hsum : ∀ N : ℕ,
+      (∑ k ∈ Finset.range N, (g k a) • Distribution.ofFun Ω₀ (g k) μ ⊤) φ =
+        ∑ k ∈ Finset.range N, (∫ y, φ y * g k y ∂μ) * g k a := by
+    intro N
+    simp only [sum_apply, smul_apply, smul_eq_mul]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [Distribution.ofFun_apply (hg_loc k)]
+    simp only [smul_eq_mul, mul_comm (g k a)]
+  simpa only [hsum, Distribution.delta_apply] using hpt
+
+/-- Distributional Parseval expansion (Equation (2.2) tested against `f ∈ L^2(μ)`): for any
+`f ∈ L^2(μ)` and any test function `φ : 𝓓(Ω₀, ℝ)`, the distribution `ofFun Ω₀ f μ ⊤` expands
+unconditionally in `{ofFun Ω₀ (g k) μ ⊤}` without requiring a manual `MemLp φ 2 μ` proof. -/
+theorem hasSum_ofFun_basis
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [OpensMeasurableSpace E]
+    {μ : Measure E} [IsLocallyFiniteMeasure μ]
+    {g : ι → E → ℝ} {b : HilbertBasis ι ℝ (Lp ℝ 2 μ)} (hb : IsL2Basis μ g b)
+    {f : E → ℝ} (hf : MemLp f 2 μ) (Ω₀ : TopologicalSpace.Opens E) (φ : 𝓓(Ω₀, ℝ)) :
+    HasSum (fun k ↦ (∫ y, f y * g k y ∂μ) * (Distribution.ofFun Ω₀ (g k) μ ⊤ φ))
+      (Distribution.ofFun Ω₀ f μ ⊤ φ) := by
+  have hmain := hasSum_integral_mul_basis hb (testFunction_memLp_two (μ := μ) φ) hf
+  rw [Distribution.ofFun_apply (locallyIntegrableOn_of_memLp_two (μ := μ) hf)]
+  simp only [smul_eq_mul]
+  convert hmain using 1
+  ext k
+  rw [Distribution.ofFun_apply (locallyIntegrableOn_of_memLp_two (μ := μ) (hb.memLp k))]
+  simp only [smul_eq_mul, mul_comm]
+
+/-- Distributional delta family series expansion (Equation (2.3)): for any test function
+`φ : 𝓓(Ω₀, ℝ)`, `expectedDelta ℙ Ω₀ X φ` is the unconditionally convergent series
+`∑' k, (∫ ω, g k (X ω) ∂ℙ) * (Distribution.ofFun Ω₀ (g k) μ ⊤ φ)`. -/
+theorem expectedDelta_hasSum_ofFun_basis {Ω : Type*} [MeasurableSpace Ω]
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [OpensMeasurableSpace E]
+    (ℙ : Measure Ω) [IsFiniteMeasure ℙ] (μ : Measure E) [IsLocallyFiniteMeasure μ]
+    (X : Ω → E) [HasPDF X ℙ μ]
+    {g : ι → E → ℝ} {b : HilbertBasis ι ℝ (Lp ℝ 2 μ)} (hb : IsL2Basis μ g b)
+    (hf : MemLp (fun y ↦ (pdf X ℙ μ y).toReal) 2 μ)
+    (Ω₀ : TopologicalSpace.Opens E) (φ : 𝓓(Ω₀, ℝ)) :
+    HasSum (fun k ↦ (∫ ω, g k (X ω) ∂ℙ) * (Distribution.ofFun Ω₀ (g k) μ ⊤ φ))
+      (expectedDelta ℙ Ω₀ X φ) := by
+  have hmain := hasSum_expectation_basis ℙ μ X hb (testFunction_memLp_two (μ := μ) φ) hf
+  rw [expectedDelta_apply ℙ Ω₀ X (HasPDF.aemeasurable (X := X) (ℙ := ℙ) (μ := μ)) φ]
+  simp only [Distribution.delta_apply]
+  convert hmain using 1
+  ext k
+  rw [Distribution.ofFun_apply (locallyIntegrableOn_of_memLp_two (μ := μ) (hb.memLp k))]
+  simp only [smul_eq_mul, mul_comm]
+
+/-- `tsum` form of `expectedDelta_hasSum_ofFun_basis` (Equation (2.3)). -/
+theorem expectedDelta_eq_tsum_ofFun_basis {Ω : Type*} [MeasurableSpace Ω]
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [OpensMeasurableSpace E]
+    (ℙ : Measure Ω) [IsFiniteMeasure ℙ] (μ : Measure E) [IsLocallyFiniteMeasure μ]
+    (X : Ω → E) [HasPDF X ℙ μ]
+    {g : ι → E → ℝ} {b : HilbertBasis ι ℝ (Lp ℝ 2 μ)} (hb : IsL2Basis μ g b)
+    (hf : MemLp (fun y ↦ (pdf X ℙ μ y).toReal) 2 μ)
+    (Ω₀ : TopologicalSpace.Opens E) (φ : 𝓓(Ω₀, ℝ)) :
+    expectedDelta ℙ Ω₀ X φ =
+      ∑' k, (∫ ω, g k (X ω) ∂ℙ) * (Distribution.ofFun Ω₀ (g k) μ ⊤ φ) :=
+  (expectedDelta_hasSum_ofFun_basis ℙ μ X hb hf Ω₀ φ).tsum_eq.symm
 
 end HilbertBasisExpansion
 
@@ -370,6 +528,54 @@ theorem multi_expectation_eq_tsum_tensorBasis {Ω : Type*} [MeasurableSpace Ω] 
         (∫ y, Φ y * (∏ i : Fin d, g i (k i) (y i)) ∂Measure.pi μ) *
           (∫ ω, (∏ i : Fin d, g i (k i) (X ω i)) ∂ℙ) := by
   simpa [tensorBasisFun_apply] using expectation_eq_tsum_basis ℙ (Measure.pi μ) X hb hΦ hf
+
+/-- Distributional Lemma 2.2 (Equation (2.4)): in `𝓓'(Ω₀, ℝ)` on `Fin d → ℝ`, the expected
+Dirac delta `𝔼[δ(X - ·)]` equals `Distribution.ofFun Ω₀ (fun y ↦ (pdf X ℙ (Measure.pi μ) y).toReal)
+(Measure.pi μ) ⊤` without requiring any `MemLp · 2` assumption. -/
+theorem multi_expectedDelta_eq_ofFun_pdf {Ω : Type*} [MeasurableSpace Ω] (ℙ : Measure Ω)
+    [IsFiniteMeasure ℙ] {d : ℕ} (μ : ∀ _ : Fin d, Measure ℝ)
+    (X : Ω → (Fin d → ℝ)) [HasPDF X ℙ (Measure.pi μ)]
+    (Ω₀ : TopologicalSpace.Opens (Fin d → ℝ)) :
+    expectedDelta ℙ Ω₀ X =
+      Distribution.ofFun Ω₀ (fun y ↦ (pdf X ℙ (Measure.pi μ) y).toReal) (Measure.pi μ) ⊤ :=
+  expectedDelta_eq_ofFun_pdf ℙ (Measure.pi μ) X Ω₀
+
+/-- Product-of-1D-deltas sifting identity (Lemma 2.2 & Remark 2.1, Equation (2.4)): pairing the
+tensor product of one-dimensional Dirac distributions `∏ i, Distribution.delta (X ω i)` against
+smooth compactly supported test functions `φ i : 𝓓(Ω₀ i, ℝ)` integrates `∏ i, φ i (y i)` against
+the joint transition density `(pdf X ℙ (Measure.pi μ) y).toReal`. -/
+theorem multi_expectedDelta_prod_delta {Ω : Type*} [MeasurableSpace Ω] (ℙ : Measure Ω)
+    [IsFiniteMeasure ℙ] {d : ℕ} (μ : ∀ _ : Fin d, Measure ℝ)
+    (X : Ω → (Fin d → ℝ)) [HasPDF X ℙ (Measure.pi μ)]
+    (Ω₀ : ∀ _ : Fin d, TopologicalSpace.Opens ℝ)
+    (φ : ∀ i : Fin d, 𝓓(Ω₀ i, ℝ)) :
+    ∫ ω, (∏ i : Fin d, (Distribution.delta (X ω i) : 𝓓'(Ω₀ i, ℝ)) (φ i)) ∂ℙ =
+      ∫ y, (∏ i : Fin d, φ i (y i)) * (pdf X ℙ (Measure.pi μ) y).toReal ∂(Measure.pi μ) := by
+  have hcont : Continuous (fun y : Fin d → ℝ ↦ ∏ i : Fin d, φ i (y i)) := by fun_prop
+  have hmeas : AEStronglyMeasurable (fun y : Fin d → ℝ ↦ ∏ i : Fin d, φ i (y i))
+      (Measure.pi μ) :=
+    hcont.aestronglyMeasurable
+  simpa only [Distribution.delta_apply] using
+    expectation_eq_integral_pdf ℙ (Measure.pi μ) X hmeas
+
+/-- Distributional multi-dimensional delta family expansion (Equation (2.5)): for any smooth
+compactly supported test function `Φ : 𝓓(Ω₀, ℝ)` on `Fin d → ℝ`, `expectedDelta ℙ Ω₀ X Φ` expands
+as the tensor-product series over multi-indices `k : ∀ i : Fin d, ι i`. -/
+theorem multi_expectedDelta_eq_tsum_ofFun_tensorBasis {Ω : Type*} [MeasurableSpace Ω]
+    (ℙ : Measure Ω) [IsFiniteMeasure ℙ] {d : ℕ} {ι : Fin d → Type*}
+    (μ : ∀ _ : Fin d, Measure ℝ) [IsLocallyFiniteMeasure (Measure.pi μ)]
+    (X : Ω → (Fin d → ℝ)) [HasPDF X ℙ (Measure.pi μ)]
+    {g : ∀ i : Fin d, ι i → ℝ → ℝ}
+    {b : HilbertBasis (∀ i : Fin d, ι i) ℝ (Lp ℝ 2 (Measure.pi μ))}
+    (hb : IsL2Basis (Measure.pi μ) (tensorBasisFun g) b)
+    (hf : MemLp (fun y ↦ (pdf X ℙ (Measure.pi μ) y).toReal) 2 (Measure.pi μ))
+    (Ω₀ : TopologicalSpace.Opens (Fin d → ℝ)) (Φ : 𝓓(Ω₀, ℝ)) :
+    expectedDelta ℙ Ω₀ X Φ =
+      ∑' k : ∀ i : Fin d, ι i,
+        (∫ ω, (∏ i : Fin d, g i (k i) (X ω i)) ∂ℙ) *
+          (Distribution.ofFun Ω₀ (tensorBasisFun g k) (Measure.pi μ) ⊤ Φ) := by
+  simpa [tensorBasisFun_apply] using
+    expectedDelta_eq_tsum_ofFun_basis ℙ (Measure.pi μ) X hb hf Ω₀ Φ
 
 end MultiDimSiftingAndTensorBasis
 

@@ -51,17 +51,17 @@ strictly smaller binary rank.
 ## Source correspondence
 
 - `circulant_block.tex` (`arXiv:2204.08942v2`):
-  - `\label{lemma:DinM}`:
+  - Lemma 3.3 (`circulant_block.tex:539-564`):
     `Papers.arxiv_2204_08942.memSpecialRectFamily_circulantZeros_zero`,
     `Papers.arxiv_2204_08942.memSpecialRectFamily_circulantZeros_self`,
     `Papers.arxiv_2204_08942.memSpecialRectFamily_circulantZeros_zero_and_self`,
     `Papers.arxiv_2204_08942.memSpecialRectFamily_circulantZeros`.
-  - `\label{thm:upper_new_ki}`:
+  - Theorem 1.2 (`circulant_block.tex:234-239, 569-574`):
     `Papers.arxiv_2204_08942.binaryRank_zoComplement_circulantBlockDiag_le`.
-  - `\label{thm:gap_kIntro}`:
+  - Theorem 1.3 (`circulant_block.tex:242-247, 595-608`):
     `Papers.arxiv_2204_08942.exists_isZeroOneRegular_binaryRank_and_zoComplement_le`,
     `Papers.arxiv_2204_08942.exists_isZeroOneRegular_two_binaryRank_and_zoComplement_le`.
-  - `\label{fig:upperbound}`:
+  - Figure 1 (`circulant_block.tex:499-533`):
     `Papers.arxiv_2204_08942.zoComplement_circulantBlockDiag_rat_witness`.
 
 ## Formalization notes

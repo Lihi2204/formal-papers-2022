@@ -23,10 +23,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Optimal Convergence Rate and Iteration Complexity
 
-Proof of Theorem 1 (`\label{thm1}`, `\eqref{result3}`) and Corollary 1 for
-`arXiv:2205.07003`, establishing the $\mathcal{O}(1/t^2) + \mathcal{O}(1/t)$ mean-squared Bregman
-convergence rate and $\mathcal{O}(\epsilon^{-1/2} + \epsilon^{-1})$ communication/iteration
-complexity of Algorithm 1 under strongly monotone pseudo-gradients.
+Proof of Theorem 1 (Eq. (21)) and Corollary 1 for `arXiv:2205.07003v1`, establishing the
+$\mathcal{O}(1/t^2) + \mathcal{O}(1/t)$ mean-squared Bregman convergence rate and
+$\mathcal{O}(\epsilon^{-1/2} + \epsilon^{-1})$ communication/iteration complexity of Algorithm 1
+under strongly monotone pseudo-gradients.
 
 ## Main declarations
 
@@ -36,10 +36,10 @@ complexity of Algorithm 1 under strongly monotone pseudo-gradients.
 
 ## Source correspondence
 
-- `Automatica_OE_AggregativeGame_0301.tex` (`arXiv:2205.07003`):
-  - Section 3.2 & Section 4.4 (`\label{thm1}`, `\eqref{result3}`, `\eqref{def-C1}`,
-    `\eqref{def-C2}`): `thmC1`, `thmC2`, `thmCe`,
-    `theorem1_optimal_convergence_rate`, `corollary1_iteration_complexity`.
+- `Automatica_OE_AggregativeGame_0301.tex` (`arXiv:2205.07003v1`):
+  - Section 3.2 & Section 4.4 (`Automatica_OE_AggregativeGame_0301.tex:540-585`, Eqs. (21)--(23)):
+    `thmC1`, `thmC2`, `thmCe`, `theorem1_optimal_convergence_rate`,
+    `corollary1_iteration_complexity`.
 -/
 
 public section
@@ -65,13 +65,15 @@ private lemma validGraph_one_sub_eta_pos {N : ℕ} {W : ℕ → Matrix (Fin N) (
 
 private lemma validGraph_nedicTheta_pos {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ}
     {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) :
-    0 < nedicTheta N η :=
-  zpow_pos (validGraph_one_sub_eta_pos hgraph) (-2)
+    0 < nedicTheta N η := by
+  rw [nedicTheta_def]
+  exact zpow_pos (validGraph_one_sub_eta_pos hgraph) (-2)
 
 private lemma validGraph_nedicBeta_pos {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ}
     {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) :
-    0 < nedicBeta N η B :=
-  Real.rpow_pos_of_pos (validGraph_one_sub_eta_pos hgraph) _
+    0 < nedicBeta N η B := by
+  rw [nedicBeta_def]
+  exact Real.rpow_pos_of_pos (validGraph_one_sub_eta_pos hgraph) _
 
 private lemma validGraph_nedicBeta_lt_one {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ}
     {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) :
@@ -82,6 +84,7 @@ private lemma validGraph_nedicBeta_lt_one {N : ℕ} {W : ℕ → Matrix (Fin N) 
   have hlt : 1 - η / (4 * (N : ℝ) ^ 2) < 1 := by
     have : 0 < η / (4 * (N : ℝ) ^ 2) := div_pos hgraph.eta_pos (by positivity)
     linarith
+  rw [nedicBeta_def]
   exact Real.rpow_lt_one (validGraph_one_sub_eta_pos hgraph).le hlt (div_pos zero_lt_one hB)
 
 private lemma validGraph_consensusConstant_nonneg {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ}
@@ -89,9 +92,7 @@ private lemma validGraph_consensusConstant_nonneg {N : ℕ} {W : ℕ → Matrix 
     0 ≤ consensusConstant N η B MH := by
   have hθ := (validGraph_nedicTheta_pos hgraph).le
   have hβ : 0 < 1 - nedicBeta N η B := sub_pos.mpr (validGraph_nedicBeta_lt_one hgraph)
-  have hcc_eq : consensusConstant N η B MH =
-      nedicTheta N η * MH + 2 * nedicTheta N η * MH / (1 - nedicBeta N η B) := rfl
-  rw [hcc_eq]
+  rw [consensusConstant_def]
   positivity
 
 private lemma gradBound_nonneg {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
@@ -101,12 +102,10 @@ private lemma gradBound_nonneg {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     (hlip : IsLipschitzGame X f L Lf R) (j : Fin N) :
     0 ≤ gradBound X f η B Lf j := by
   have hC_nn := validGraph_consensusConstant_nonneg hgraph (totalStrategyBound_nonneg hgame)
-  have hgb_eq : gradBound X f η B Lf j =
-      (N : ℝ) * consensusConstant N η B (totalStrategyBound X) * Lf j +
-        sSup ((fun z ↦ ‖pseudoGradComponent f z j‖) '' jointStrategySet X) := rfl
-  rw [hgb_eq]
-  have hx0 : WithLp.toLp 2 (fun l ↦ (hgame.nonempty l).some) ∈ jointStrategySet X :=
-    fun l ↦ (hgame.nonempty l).some_mem
+  rw [gradBound_def]
+  have hx0 : WithLp.toLp 2 (fun l ↦ (hgame.nonempty l).some) ∈ jointStrategySet X := by
+    rw [jointStrategySet_def]
+    exact fun l ↦ (hgame.nonempty l).some_mem
   have hpg : 0 ≤ sSup ((fun z ↦ ‖pseudoGradComponent f z j‖) '' jointStrategySet X) := by
     by_cases hb : BddAbove ((fun z ↦ ‖pseudoGradComponent f z j‖) '' jointStrategySet X)
     · exact (norm_nonneg _).trans (le_csSup hb ⟨_, hx0, rfl⟩)
@@ -513,7 +512,7 @@ end SchedulesAndSeries
 section MainConvergence
 
 /-- Constant $c_1 = 2 \theta M_H N (1+\beta)\mu\beta\left(\frac{c_0-1}{1-\beta} +
-\frac{1}{(1-\beta)^2}\right) \sum_{i=1}^N L_{f_i} M_i$ (`\eqref{def-C1}`). -/
+\frac{1}{(1-\beta)^2}\right) \sum_{i=1}^N L_{f_i} M_i$ (Eq. (22)). -/
 noncomputable def thmC1 {N m : ℕ} (X : Fin N → Set (StrategySpace m))
     (Lf : Fin N → ℝ) (L μ η : ℝ) (B : ℕ) : ℝ :=
   2 * nedicTheta N η * totalStrategyBound X * (N : ℝ) * (1 + nedicBeta N η B) * μ *
@@ -529,7 +528,7 @@ theorem thmC1_def {N m : ℕ} (X : Fin N → Set (StrategySpace m))
   unfold thmC1; rfl
 
 /-- Constant $c_2 = \frac{8 \theta N (3-\beta) \sum_{i=1}^N (C_i + \nu_i)}{(1-\beta)^2}
-\sum_{i=1}^N L_{f_i} M_i$ (`\eqref{def-C2}`). -/
+\sum_{i=1}^N L_{f_i} M_i$ (Eq. (23)). -/
 noncomputable def thmC2 {N m : ℕ} (X : Fin N → Set (StrategySpace m))
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ)
     (Lf : Fin N → ℝ) (η : ℝ) (B : ℕ) (ν : Fin N → ℝ) : ℝ :=
@@ -546,7 +545,8 @@ theorem thmC2_def {N m : ℕ} (X : Fin N → Set (StrategySpace m))
         ∑ i : Fin N, Lf i * playerBound (X i) := by
   unfold thmC2; rfl
 
-/-- Constant $c_e = 4 N \tilde{C} \sum_{i=1}^N L_{f_i} M_i$ (line 546). -/
+/-- Constant $c_e = 4 N \tilde{C} \sum_{i=1}^N L_{f_i} M_i$
+(`Automatica_OE_AggregativeGame_0301.tex:546`). -/
 noncomputable def thmCe {N m : ℕ} (X : Fin N → Set (StrategySpace m))
     (Lf : Fin N → ℝ) (η : ℝ) (B : ℕ) : ℝ :=
   4 * (N : ℝ) * consensusConstant N η B (totalStrategyBound X) *
@@ -564,11 +564,15 @@ private lemma expected_consensusError_weighted_sum_le {Ω : Type*} [MeasurableSp
     {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
     {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam θ : ℕ → ℝ}
+    {d : Fin N → ℕ}
+    {ψ : ∀ i : Fin N, StrategySpace m → StrategySpace m → EuclideanSpace ℝ (Fin (d i)) → ℝ}
+    {law : ∀ i : Fin N, Measure (EuclideanSpace ℝ (Fin (d i)))}
+    {ξ : ℕ → ∀ i : Fin N, Ω → EuclideanSpace ℝ (Fin (d i))}
     {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
     {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
     {L μ η c₀ : ℝ} {B : ℕ} {Lf : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν)
-    (hgraph : IsValidGraphSequence W η B)
+    (hmodel : StochasticAlgModel P ℱ X f h W α lam d ψ law ξ qSample x v vHat ν)
+    (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
     (hgame : IsValidPayoffGame X f)
     (hlip : IsLipschitzGame X f L Lf
       ((N : ℝ) * consensusConstant N η B (totalStrategyBound X) + totalStrategyBound X))
@@ -616,7 +620,7 @@ private lemma expected_consensusError_weighted_sum_le {Ω : Type*} [MeasurableSp
   have hcons : ∀ ω r i, ‖(N : ℝ) • vHat (r + 1) ω i - strategyAggregate (x r ω)‖ ≤
       (N : ℝ) * Ctilde := fun ω r i ↦ by
     rw [hCtilde_def, hMH_def]
-    exact norm_nsmul_vHat_sub_strategyAggregate_le (hmodel.traj ω) hgraph hgame hh_diff r i
+    exact norm_nsmul_vHat_sub_strategyAggregate_le (hmodel.traj ω) hgraph hself hgame hh_diff r i
   have hβ_pos : 0 < β := hβ_def ▸ validGraph_nedicBeta_pos hgraph
   have hβ_lt : β < 1 := hβ_def ▸ validGraph_nedicBeta_lt_one hgraph
   have h1β_pos : 0 < 1 - β := sub_pos.mpr hβ_lt
@@ -672,10 +676,10 @@ private lemma expected_consensusError_weighted_sum_le {Ω : Type*} [MeasurableSp
       intro s j
       have hm1 : Integrable (fun ω ↦ ‖gradNoise f (fun r ↦ x r ω) (fun r l ↦ vHat r ω l)
           (fun r l ↦ qSample r ω l) (s - 2) j‖) P :=
-        (hmodel.memLp_gradNoise_coord (s - 2) j).norm.integrable one_le_two
+        (hmodel.memLp_gradNoise_coord hgame hh_diff (s - 2) j).norm.integrable one_le_two
       have hm2 : Integrable (fun ω ↦ ‖gradNoise f (fun r ↦ x r ω) (fun r l ↦ vHat r ω l)
           (fun r l ↦ qSample r ω l) (s - 1) j‖) P :=
-        (hmodel.memLp_gradNoise_coord (s - 1) j).norm.integrable one_le_two
+        (hmodel.memLp_gradNoise_coord hgame hh_diff (s - 1) j).norm.integrable one_le_two
       exact ((integrable_const _).add (hm1.const_mul _)).add (hm2.const_mul _)
     have hsum_int_and_eq : ∀ {ι : Type} (s : Finset ι) (g : ι → Ω → ℝ),
         (∀ i ∈ s, Integrable (g i) P) →
@@ -706,8 +710,8 @@ private lemma expected_consensusError_weighted_sum_le {Ω : Type*} [MeasurableSp
     have hm : ∫ ω, ‖strategyAggregate (x k ω) - (N : ℝ) • vHat (k + 1) ω i‖ ∂P ≤
         ∫ ω, rhsFn ω ∂P := by
       refine integral_mono hnorm_int hrhs_int fun ω ↦ ?_
-      have hp2 := proposition2_consensus_aggregate_bound (hmodel.traj ω) hgraph hgame hlip hh_sc
-        hh_diff hα_pos hlam_nn hk i
+      have hp2 := proposition2_consensus_aggregate_bound (hmodel.traj ω) hgraph hself hgame hlip
+        hh_sc hh_diff hα_pos hlam_nn hk i
       simpa only [rhsFn, hθN_def, hMH_def, hβ_def] using hp2
     have hrhs_eq : ∫ ω, rhsFn ω ∂P =
         θN * MH * (N : ℝ) * β ^ k +
@@ -731,10 +735,10 @@ private lemma expected_consensusError_weighted_sum_le {Ω : Type*} [MeasurableSp
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       have hm1 : Integrable (fun ω ↦ ‖gradNoise f (fun r ↦ x r ω) (fun r l ↦ vHat r ω l)
           (fun r l ↦ qSample r ω l) (s - 2) j‖) P :=
-        (hmodel.memLp_gradNoise_coord (s - 2) j).norm.integrable one_le_two
+        (hmodel.memLp_gradNoise_coord hgame hh_diff (s - 2) j).norm.integrable one_le_two
       have hm2 : Integrable (fun ω ↦ ‖gradNoise f (fun r ↦ x r ω) (fun r l ↦ vHat r ω l)
           (fun r l ↦ qSample r ω l) (s - 1) j‖) P :=
-        (hmodel.memLp_gradNoise_coord (s - 1) j).norm.integrable one_le_two
+        (hmodel.memLp_gradNoise_coord hgame hh_diff (s - 1) j).norm.integrable one_le_two
       have ha12 : Integrable (fun ω ↦
           (1 + 2 * lam (s - 1)) * gradBound X f η B Lf j +
             lam (s - 1) * ‖gradNoise f (fun r ↦ x r ω) (fun r l ↦ vHat r ω l)
@@ -764,8 +768,8 @@ private lemma expected_consensusError_weighted_sum_le {Ω : Type*} [MeasurableSp
           4 * S_cv := by
         rw [hScv_def, Finset.mul_sum]
         refine Finset.sum_le_sum fun j _ ↦ ?_
-        have h1 := hmodel.integral_norm_gradNoise_le (s - 2) j (hν j)
-        have h2 := hmodel.integral_norm_gradNoise_le (s - 1) j (hν j)
+        have h1 := hmodel.integral_norm_gradNoise_le hgame hh_diff (s - 2) j (hν j)
+        have h2 := hmodel.integral_norm_gradNoise_le hgame hh_diff (s - 1) j (hν j)
         have hlam0 := hlam_nn (s - 1)
         have hlam1 := hlam_le (s - 1)
         have hCj := hC_nn j
@@ -1039,17 +1043,21 @@ private lemma expected_consensusError_weighted_sum_le {Ω : Type*} [MeasurableSp
   exact hε_weighted
 
 /-- Optimal $\mathcal{O}(1/t^2) + \mathcal{O}(1/t)$ mean-squared Bregman convergence rate of
-Algorithm 1 (Theorem 1, `\eqref{result3}`). -/
+Algorithm 1 (Theorem 1, Eq. (21)). -/
 theorem theorem1_optimal_convergence_rate {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
     {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
     {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
+    {d : Fin N → ℕ}
+    {ψ : ∀ i : Fin N, StrategySpace m → StrategySpace m → EuclideanSpace ℝ (Fin (d i)) → ℝ}
+    {law : ∀ i : Fin N, Measure (EuclideanSpace ℝ (Fin (d i)))}
+    {ξ : ℕ → ∀ i : Fin N, Ω → EuclideanSpace ℝ (Fin (d i))}
     {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
     {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
     {L μ η c₀ : ℝ} {B : ℕ} {Lf : Fin N → ℝ} {xStar : JointStrategy N m}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν)
-    (hgraph : IsValidGraphSequence W η B)
+    (hmodel : StochasticAlgModel P ℱ X f h W α lam d ψ law ξ qSample x v vHat ν)
+    (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
     (hgame : IsValidPayoffGame X f)
     (hlip : IsLipschitzGame X f L Lf
       ((N : ℝ) * consensusConstant N η B (totalStrategyBound X) + totalStrategyBound X))
@@ -1139,7 +1147,7 @@ theorem theorem1_optimal_convergence_rate {Ω : Type*} [MeasurableSpace Ω]
   obtain ⟨C2, hC2_def⟩ : ∃ val, val = thmC2 X f Lf η B ν := ⟨_, rfl⟩
   obtain ⟨Ce, hCe_def⟩ : ∃ val, val = thmCe X Lf η B := ⟨_, rfl⟩
   obtain ⟨νSq, hνSq_def⟩ : ∃ val, val = ∑ i : Fin N, (ν i) ^ 2 := ⟨_, rfl⟩
-  have hprp := proposition1_expected_bregman_bound hmodel hgraph hgame hlip hh_sc hh_diff
+  have hprp := proposition1_expected_bregman_bound hmodel hgraph hself hgame hlip hh_sc hh_diff
     hxStar hmono ht hθ0 hθ_pos (fun k _ ↦ hα_pos k)
     (fun k _ ↦ hlam_nn k) hrela1 hrela2 hθ_step hα_le
   have hε1_le :
@@ -1148,17 +1156,17 @@ theorem theorem1_optimal_convergence_rate {Ω : Type*} [MeasurableSpace Ω]
       fun ω ↦ by
         rw [hCe_def]
         exact consensusError_le hgame hlip le_rfl fun r i ↦
-          norm_nsmul_vHat_sub_strategyAggregate_le (hmodel.traj ω) hgraph hgame hh_diff r i
+          norm_nsmul_vHat_sub_strategyAggregate_le (hmodel.traj ω) hgraph hself hgame hh_diff r i
     calc ∫ ω, consensusError X Lf (fun r ↦ x r ω) (fun r i ↦ vHat r ω i) 1 ∂P
         ≤ ∫ _, Ce ∂P :=
-          integral_mono (integrable_consensusError hmodel hgraph hgame hlip hh_diff le_rfl)
+          integral_mono (integrable_consensusError hmodel hgraph hself hgame hlip hh_diff le_rfl)
             (integrable_const _) hpt
       _ = Ce := by simp
   have hε_weighted : 2 * ∑ k ∈ Finset.Icc 1 t, θ k * α k *
         ∫ ω, consensusError X Lf (fun r ↦ x r ω) (fun r i ↦ vHat r ω i) (k + 1) ∂P ≤
       4 / μ ^ 2 * (C1 + C2 * (t : ℝ)) := by
     rw [hC1_def, hC2_def]
-    exact expected_consensusError_weighted_sum_le hmodel hgraph hgame hlip hh_sc hh_diff
+    exact expected_consensusError_weighted_sum_le hmodel hgraph hself hgame hlip hh_sc hh_diff
       hμ hc₀_ge hν hc₀ hθ_eq hα hlam t
   have hθ1_α1_lam1 : θ 1 * α 1 * lam 1 = c₀ * (c₀ + 1) / (μ * (c₀ - 1)) := by
     rw [hθ_eq 1 le_rfl, hα, hlam]
@@ -1230,18 +1238,22 @@ theorem theorem1_optimal_convergence_rate {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Iteration complexity bound of Algorithm 1 (Corollary 1):
 $\mathcal{O}(\epsilon^{-1/2} + \epsilon^{-1})$ communication rounds / iterations suffice to achieve
-$\mathbb{E}[\widehat{D}(\mathbf{x}_{t+1}, \mathbf{x}^*)] \le \epsilon$, with explicit universal
-prefactor $\max(32, 8\sqrt{c_e})$. -/
+$\mathbb{E}[\widehat{D}(\mathbf{x}_{t+1}, \mathbf{x}^*)] \le \epsilon$, with explicit prefactor
+$32$ on the first, second, and fourth branches and $8\sqrt{c_e}$ on the third branch. -/
 theorem corollary1_iteration_complexity {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
     {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
     {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
+    {d : Fin N → ℕ}
+    {ψ : ∀ i : Fin N, StrategySpace m → StrategySpace m → EuclideanSpace ℝ (Fin (d i)) → ℝ}
+    {law : ∀ i : Fin N, Measure (EuclideanSpace ℝ (Fin (d i)))}
+    {ξ : ℕ → ∀ i : Fin N, Ω → EuclideanSpace ℝ (Fin (d i))}
     {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
     {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
     {L μ η c₀ ε : ℝ} {B : ℕ} {Lf : Fin N → ℝ} {xStar : JointStrategy N m}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν)
-    (hgraph : IsValidGraphSequence W η B)
+    (hmodel : StochasticAlgModel P ℱ X f h W α lam d ψ law ξ qSample x v vHat ν)
+    (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
     (hgame : IsValidPayoffGame X f)
     (hlip : IsLipschitzGame X f L Lf
       ((N : ℝ) * consensusConstant N η B (totalStrategyBound X) + totalStrategyBound X))
@@ -1253,14 +1265,15 @@ theorem corollary1_iteration_complexity {Ω : Type*} [MeasurableSpace Ω]
     (hα : ∀ k, α k = 1 / (μ * ((k : ℝ) + c₀ - 1)))
     (hlam : ∀ k, lam k = ((k : ℝ) + c₀ - 1) ^ 2 / (((k : ℝ) + c₀ + 1) * ((k : ℝ) + c₀ - 2)))
     (hε : 0 < ε) {t : ℕ} (ht : 1 ≤ t)
-    (ht_ge : max 32 (8 * Real.sqrt (thmCe X Lf η B)) *
-      max (L * Real.sqrt (∫ ω, jointBregmanDiv h (x 1 ω) xStar ∂P) / (μ * Real.sqrt ε))
-        (max (Real.sqrt ((∑ i : Fin N, (ν i) ^ 2) + thmC1 X Lf L μ η B) /
-            (μ * Real.sqrt ε))
-          (max (Real.sqrt L / (μ * Real.sqrt ε))
-            ((thmC2 X f Lf η B ν + 4 * ∑ i : Fin N, (ν i) ^ 2) / (μ ^ 2 * ε)))) ≤ (t : ℝ)) :
+    (ht_ge :
+      max (32 * (L * Real.sqrt (∫ ω, jointBregmanDiv h (x 1 ω) xStar ∂P) / (μ * Real.sqrt ε)))
+        (max (32 * (Real.sqrt ((∑ i : Fin N, (ν i) ^ 2) + thmC1 X Lf L μ η B) /
+            (μ * Real.sqrt ε)))
+          (max (8 * Real.sqrt (thmCe X Lf η B) * (Real.sqrt L / (μ * Real.sqrt ε)))
+            (32 * ((thmC2 X f Lf η B ν + 4 * ∑ i : Fin N, (ν i) ^ 2) / (μ ^ 2 * ε))))) ≤
+        (t : ℝ)) :
     ∫ ω, jointBregmanDiv h (x (t + 1) ω) xStar ∂P ≤ ε := by
-  have hthm := theorem1_optimal_convergence_rate hmodel hgraph hgame hlip hh_sc hh_diff
+  have hthm := theorem1_optimal_convergence_rate hmodel hgraph hself hgame hlip hh_sc hh_diff
     hxStar hmono hμL hν hc₀ hα hlam ht
   have hμ : 0 < μ := hmono.mu_pos
   have hL : 0 < L := lt_of_lt_of_le hμ hμL
@@ -1311,17 +1324,6 @@ theorem corollary1_iteration_complexity {Ω : Type*} [MeasurableSpace Ω]
       Finset.sum_nonneg fun j _ ↦ add_nonneg (gradBound_nonneg hgraph hgame hlip j) (hν j)
     have h3β : 0 ≤ 3 - nedicBeta N η B := by linarith
     positivity
-  set M := max (L * Real.sqrt D0 / (μ * Real.sqrt ε))
-    (max (Real.sqrt (νSq + c1) / (μ * Real.sqrt ε))
-      (max (Real.sqrt L / (μ * Real.sqrt ε)) ((c2 + 4 * νSq) / (μ ^ 2 * ε))))
-  have hM_nn : 0 ≤ M := le_trans (by positivity) (le_max_left _ _)
-  have hM1 : L * Real.sqrt D0 / (μ * Real.sqrt ε) ≤ M := by dsimp only [M]; exact le_max_left _ _
-  have hM2 : Real.sqrt (νSq + c1) / (μ * Real.sqrt ε) ≤ M := by
-    dsimp only [M]; exact (le_max_left _ _).trans (le_max_right _ _)
-  have hM3 : Real.sqrt L / (μ * Real.sqrt ε) ≤ M := by
-    dsimp only [M]; exact (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
-  have hM4 : (c2 + 4 * νSq) / (μ ^ 2 * ε) ≤ M := by
-    dsimp only [M]; exact (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
   have ht_pos : (0 : ℝ) < (t : ℝ) := Nat.cast_pos.mpr (Nat.succ_le_iff.mp ht)
   have hc01 : 0 < c₀ - 1 := by linarith
   have hden_ge : (t : ℝ) ^ 2 ≤ ((t : ℝ) + c₀ + 1) * ((t : ℝ) + c₀) := by nlinarith
@@ -1330,8 +1332,7 @@ theorem corollary1_iteration_complexity {Ω : Type*} [MeasurableSpace Ω]
   have hsqrtε : 0 < Real.sqrt ε := Real.sqrt_pos.mpr hε
   -- Term 1 <= ε / 4
   have ht_m1 : 32 * (L * Real.sqrt D0 / (μ * Real.sqrt ε)) ≤ (t : ℝ) :=
-    (mul_le_mul_of_nonneg_left hM1 (by norm_num)).trans
-      ((mul_le_mul_of_nonneg_right (le_max_left (32 : ℝ) (8 * Real.sqrt ce)) hM_nn).trans ht_ge)
+    (le_max_left _ _).trans ht_ge
   have hterm1 : 2 * (c₀ + 2) * (c₀ + 1) * D0 / (((t : ℝ) + c₀ + 1) * ((t : ℝ) + c₀)) ≤ ε / 4 := by
     have ht1_sq : (32 * (L * Real.sqrt D0 / (μ * Real.sqrt ε))) ^ 2 ≤ (t : ℝ) ^ 2 :=
       sq_le_sq.mpr (by rw [abs_of_nonneg (by positivity), abs_of_nonneg ht_pos.le]; exact ht_m1)
@@ -1359,8 +1360,7 @@ theorem corollary1_iteration_complexity {Ω : Type*} [MeasurableSpace Ω]
     exact le_of_mul_le_mul_right (hnum_mu.trans (hmul_den.trans_eq h5)) (sq_pos_of_pos hμ)
   -- Term 2 <= ε / 4
   have ht_m2 : 32 * (Real.sqrt (νSq + c1) / (μ * Real.sqrt ε)) ≤ (t : ℝ) :=
-    (mul_le_mul_of_nonneg_left hM2 (by norm_num)).trans
-      ((mul_le_mul_of_nonneg_right (le_max_left (32 : ℝ) (8 * Real.sqrt ce)) hM_nn).trans ht_ge)
+    ((le_max_left _ _).trans (le_max_right _ _)).trans ht_ge
   have hterm2 : 8 * (νSq + c1) / (μ ^ 2 * ((t : ℝ) + c₀ + 1) * ((t : ℝ) + c₀)) ≤ ε / 4 := by
     have ht2_sq : (32 * (Real.sqrt (νSq + c1) / (μ * Real.sqrt ε))) ^ 2 ≤ (t : ℝ) ^ 2 :=
       sq_le_sq.mpr (by rw [abs_of_nonneg (by positivity), abs_of_nonneg ht_pos.le]; exact ht_m2)
@@ -1379,8 +1379,7 @@ theorem corollary1_iteration_complexity {Ω : Type*} [MeasurableSpace Ω]
     linarith only [hmul_den, h1, h2]
   -- Term 3 <= ε / 4
   have ht_m3 : (8 * Real.sqrt ce) * (Real.sqrt L / (μ * Real.sqrt ε)) ≤ (t : ℝ) :=
-    (mul_le_mul_of_nonneg_left hM3 (by positivity)).trans
-      ((mul_le_mul_of_nonneg_right (le_max_right (32 : ℝ) (8 * Real.sqrt ce)) hM_nn).trans ht_ge)
+    ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans ht_ge
   have hterm3 : 2 * c₀ * (c₀ + 1) * ce /
       (μ * (c₀ - 1) * ((t : ℝ) + c₀ + 1) * ((t : ℝ) + c₀)) ≤ ε / 4 := by
     have ht3_sq : ((8 * Real.sqrt ce) * (Real.sqrt L / (μ * Real.sqrt ε))) ^ 2 ≤ (t : ℝ) ^ 2 :=
@@ -1408,8 +1407,7 @@ theorem corollary1_iteration_complexity {Ω : Type*} [MeasurableSpace Ω]
     exact le_of_mul_le_mul_right (hstep.trans (h3.trans_eq h4)) hμ
   -- Term 4 <= ε / 4
   have ht_m4 : 32 * ((c2 + 4 * νSq) / (μ ^ 2 * ε)) ≤ (t : ℝ) :=
-    (mul_le_mul_of_nonneg_left hM4 (by norm_num)).trans
-      ((mul_le_mul_of_nonneg_right (le_max_left (32 : ℝ) (8 * Real.sqrt ce)) hM_nn).trans ht_ge)
+    ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans ht_ge
   have hterm4 : 8 * (c2 + 4 * νSq) * (t : ℝ) /
       (μ ^ 2 * ((t : ℝ) + c₀ + 1) * ((t : ℝ) + c₀)) ≤ ε / 4 := by
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]

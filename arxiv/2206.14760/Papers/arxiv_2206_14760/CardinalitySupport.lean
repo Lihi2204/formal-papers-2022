@@ -20,15 +20,14 @@ import Mathlib.Topology.Compactness.Compact
 /-!
 # Cardinality Support Masking, Top-$k$ Projection, and Semi-Continuous Equivalence
 
-Formalization of Section 3.3 (`\label{subsec:consthndling}`, Eq. `\eqref{coding:real}`–
-`\eqref{opt_bis}`, Propositions `\ref{prop_proj}` and `\ref{prop_equiv}`) and Appendix A
-(`\label{Appendix_A}`, proofs of Propositions `\ref{prop_proj}` and `\ref{prop_equiv}`) of
-Kaucic, Piccotto, Sbaiz, and Valentinuz (`arXiv:2206.14760v1`):
+Formalization of Section 3.3 (`ArXiv_KPS.tex:466-515`, Eqs. (3.12)–(3.16), Propositions 3.4 and
+3.5) and Appendix A (`ArXiv_KPS.tex:955-1008`, proofs of Propositions 3.4 and 3.5) of Kaucic,
+Piccotto, Sbaiz, and Valentinuz (`arXiv:2206.14760v1`):
 
 1. **Cardinality vector masking and subset projection**:
-   `maskSupport` ($\vec x_K$ in `\eqref{coding:real}`), `projSubset` ($\pi_K$), `embedSubset`
+   `maskSupport` ($\vec x_K$ in Eq. (3.12)), `projSubset` ($\pi_K$), `embedSubset`
    ($\pi_K^{-1}$), and Pythagorean quadratic distance decomposition `half_norm_maskSupport_sub_sq`.
-2. **Proposition `\ref{prop_proj}` (cardinality-constrained nonnegative projection)**:
+2. **Proposition 3.4 (cardinality-constrained nonnegative projection)**:
    - Counterexample `erratum_prop_proj_varying_C` showing that for coordinatewise varying closed
      convex sets $C_i \subset \R_+$ (such as asset-specific intervals $[l_i, u_i] \subset (0, 1]$
      with distinct lower bounds), selecting the $k$ largest coordinates of $\vec y$ need not be
@@ -37,12 +36,12 @@ Kaucic, Piccotto, Sbaiz, and Valentinuz (`arXiv:2206.14760v1`):
      when all coordinates share a uniform nonnegative constraint set $C \subseteq [0, \infty)$,
      any $k$-element index set $K^*$ attaining the $k$ largest components of $\vec y$ minimizes
      $\frac{1}{2}\|\vec x_K - \vec y\|^2$ over all $k$-element subsets $K$.
-3. **Proposition `\ref{prop_equiv}` (mixed-integer to semi-continuous equivalence)**:
+3. **Proposition 3.5 (mixed-integer to semi-continuous equivalence)**:
    - Counterexamples `erratum_prop_equiv_delta_one_on_K` and `erratum_prop_equiv_fixed_K` showing
      that setting $\delta^*_i = 1$ on all $i \in K^*$ fails when $x^*_i = 0$ on $i \in K^*$, and
-     fixing a single $K^*$ ahead of optimization can miss the global optimum of `\eqref{opt1}`.
+     fixing a single $K^*$ ahead of optimization can miss the global optimum of Problem (2.11).
    - Repaired theorem `prop_equiv_repaired`: global minimization of `portfolioObj` over
-     `mixedFeasibleSet` (`\eqref{opt1}`) is equivalent to global minimization over
+     `mixedFeasibleSet` (Problem (2.11)) is equivalent to global minimization over
      `cardSemiContSimplexSet k l u` intersected with `SatisfiesTurnover`, via the canonical active
      selector $\delta^*_i = \mathrm{decide}(x^*_i \neq 0)$.
 
@@ -60,21 +59,21 @@ Kaucic, Piccotto, Sbaiz, and Valentinuz (`arXiv:2206.14760v1`):
 ## Source correspondence
 
 - `ArXiv_KPS.tex` (`arXiv:2206.14760v1`), Section 3.3 and Appendix A:
-  - Eq. `\eqref{coding:real}` & `\pi_K` (ll. 469–478): `Papers.arxiv_2206_14760.maskSupport`,
+  - Eq. (3.12) & `\pi_K` (ll. 469–478): `Papers.arxiv_2206_14760.maskSupport`,
     `Papers.arxiv_2206_14760.projSubset`, `Papers.arxiv_2206_14760.embedSubset`
-  - Proposition `\ref{prop_proj}`, Eq. `\eqref{probl_components}`, `\eqref{prob_min_sum}`
-    (ll. 481–487, 957–995): `Papers.arxiv_2206_14760.half_norm_maskSupport_sub_sq`,
+  - Proposition 3.4, Eqs. (3.13) & (A.1) (ll. 481–487, 957–995):
+    `Papers.arxiv_2206_14760.half_norm_maskSupport_sub_sq`,
     `Papers.arxiv_2206_14760.prop_proj_uniform_nonneg`,
     `Papers.arxiv_2206_14760.erratum_prop_proj_varying_C`
-  - Proposition `\ref{prop_equiv}`, Problems `\eqref{opt1}` and `\eqref{opt_bis}`
-    (ll. 500–515, 999–1008): `Papers.arxiv_2206_14760.prop_equiv_repaired`,
+  - Proposition 3.5, Problems (2.11) and (3.16) (ll. 500–515, 999–1008):
+    `Papers.arxiv_2206_14760.prop_equiv_repaired`,
     `Papers.arxiv_2206_14760.erratum_prop_equiv_delta_one_on_K`,
     `Papers.arxiv_2206_14760.erratum_prop_equiv_fixed_K`
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` (Items 1 and 2) for statement discrepancies, compiling
-counterexamples, and repaired statements for Propositions `\ref{prop_proj}` and `\ref{prop_equiv}`.
+counterexamples, and repaired statements for Propositions 3.4 and 3.5.
 -/
 
 public section
@@ -89,6 +88,7 @@ variable {n : ℕ}
 
 /-- Coordinate masking operator setting entries of `x` outside `K` to `0` while keeping entries in
 `K` unchanged. -/
+@[nolint defsWithUnderscore]
 def maskSupport (K : Finset (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦ if i ∈ K then x i else 0
@@ -124,6 +124,7 @@ lemma maskSupport_empty (x : EuclideanSpace ℝ (Fin n)) :
 
 /-- Coordinate restriction $\pi_K : \mathbb{R}^n \to \mathbb{R}^K$ onto a finite index subset `K`.
 -/
+@[nolint defsWithUnderscore]
 def projSubset (K : Finset (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ K :=
   WithLp.toLp 2 fun i : K ↦ x i.1
@@ -137,6 +138,7 @@ lemma projSubset_apply (K : Finset (Fin n)) (x : EuclideanSpace ℝ (Fin n)) (i 
 
 /-- Zero-extension embedding $\pi_K^{-1} : \mathbb{R}^K \to \mathbb{R}^n$ extending a vector on `K`
 by `0` outside `K`. -/
+@[nolint defsWithUnderscore]
 def embedSubset (K : Finset (Fin n)) (z : EuclideanSpace ℝ K) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦ if hi : i ∈ K then z ⟨i, hi⟩ else 0

@@ -24,8 +24,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Stochastic Aggregative Games and Distributed Operator Extrapolation: Consensus Tracking Bounds
 
-Section 4.3 consensus tracking error bounds (`\eqref{bd-consensus1}`, `\eqref{bd-con-err}`,
-`\eqref{bf-F}`) and Proposition 2 (`\label{prp2}`, `\eqref{agg-bd0}`) for `arXiv:2205.07003`.
+Section 4.3 consensus tracking error bounds (`Automatica_OE_AggregativeGame_0301.tex:912-929`)
+and Proposition 2 (Eq. (19), `Automatica_OE_AggregativeGame_0301.tex:523-534`) for
+`arXiv:2205.07003v1`.
 
 ## Main declarations
 
@@ -33,13 +34,14 @@ Section 4.3 consensus tracking error bounds (`\eqref{bd-consensus1}`, `\eqref{bd
   `norm_strategyAggregate_div_sub_vHat_le`,
   `norm_strategyAggregate_div_sub_vHat_le_consensusConstant`,
   `norm_nsmul_vHat_sub_strategyAggregate_le`, `algTrajectory_norm_localAggOperator_le_gradBound`.
-- Proposition 2 (`\label{prp2}`, `\eqref{agg-bd0}`): `proposition2_consensus_aggregate_bound`.
+- Proposition 2 (`Automatica_OE_AggregativeGame_0301.tex:523-534`, Eq. (19)):
+  `proposition2_consensus_aggregate_bound`.
 
 ## Source correspondence
 
-- `Automatica_OE_AggregativeGame_0301.tex` (`arXiv:2205.07003`):
-  - Section 3.2 & Section 4.3 (`\label{prp2}`, `\eqref{agg-bd0}`, `\eqref{bd-consensus1}`,
-    `\eqref{bd-con-err}`, `\eqref{bf-F}`): `vHat_eq_sum_transitionMatrix`,
+- `Automatica_OE_AggregativeGame_0301.tex` (`arXiv:2205.07003v1`):
+  - Section 3.2 & Section 4.3 (`Automatica_OE_AggregativeGame_0301.tex:523-534,912-959`,
+    Proposition 2, Eq. (19)): `vHat_eq_sum_transitionMatrix`,
     `norm_strategyAggregate_div_sub_vHat_le`,
     `norm_strategyAggregate_div_sub_vHat_le_consensusConstant`,
     `norm_nsmul_vHat_sub_strategyAggregate_le`, `algTrajectory_norm_localAggOperator_le_gradBound`,
@@ -47,7 +49,8 @@ Section 4.3 consensus tracking error bounds (`\eqref{bd-consensus1}`, `\eqref{bd
 
 ## Formalization Notes
 
-None.
+Proposition 2 and the intermediate consensus bounds take the Nedić–Ozdaglar self-loop lower
+bound `hself : ∀ k i, η ≤ W k i i` explicitly alongside `IsValidGraphSequence W η B`.
 -/
 
 public section
@@ -137,7 +140,7 @@ private lemma strategyAggregate_eq_init_add_sum {N m : ℕ} {X : Fin N → Set (
     simp only [strategyAggregate_def, Finset.sum_sub_distrib]
     abel
 
-/-- Consensus tracking error expansion `\eqref{bd-consensus1}` for $k \ge 1$:
+/-- Consensus tracking error expansion (`Automatica_OE_AggregativeGame_0301.tex:912`) for $k \ge 1$:
 $$\left\|\frac{\sigma(\mathbf{x}_k)}{N} - \hat{v}_{i,k+1}\right\| \le
 \theta \beta^k \sum_{j=1}^N \|x_{j,1}\| +
 \theta \sum_{s=1}^k \beta^{k-s} \sum_{j=1}^N \|x_{j,s} - x_{j,s-1}\|.$$ -/
@@ -146,7 +149,7 @@ theorem norm_strategyAggregate_div_sub_vHat_le {N m : ℕ} {X : Fin N → Set (S
     {qSample : ℕ → Fin N → StrategySpace m} {x : ℕ → JointStrategy N m}
     {v vHat : ℕ → Fin N → StrategySpace m} {η : ℝ} {B : ℕ}
     (halg : AlgTrajectory X h W α lam qSample x v vHat)
-    (hgraph : IsValidGraphSequence W η B)
+    (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
     {k : ℕ} (hk : 1 ≤ k) (i : Fin N) :
     ‖(N : ℝ)⁻¹ • strategyAggregate (x k) - vHat (k + 1) i‖ ≤
       nedicTheta N η * nedicBeta N η B ^ k * ∑ j : Fin N, ‖x 1 j‖ +
@@ -184,7 +187,7 @@ theorem norm_strategyAggregate_div_sub_vHat_le {N m : ℕ} {X : Fin N → Set (S
           rw [norm_smul, Real.norm_eq_abs, abs_sub_comm, halg.init_v j]
       _ ≤ ∑ j : Fin N, (nedicTheta N η * nedicBeta N η B ^ k) * ‖x 1 j‖ := by
           refine Finset.sum_le_sum fun j _ ↦ ?_
-          have htm := abs_transitionMatrix_sub_inv_le_of_one_le hgraph le_rfl hk i j
+          have htm := abs_transitionMatrix_sub_inv_le_of_one_le hgraph hself le_rfl hk i j
           rw [hk_eq] at htm
           exact mul_le_mul_of_nonneg_right htm (norm_nonneg _)
       _ = nedicTheta N η * nedicBeta N η B ^ k * ∑ j : Fin N, ‖x 1 j‖ := by
@@ -208,7 +211,7 @@ theorem norm_strategyAggregate_div_sub_vHat_le {N m : ℕ} {X : Fin N → Set (S
             (nedicTheta N η * nedicBeta N η B ^ (k - s)) * ‖x s j - x (s - 1) j‖ := by
           refine Finset.sum_le_sum fun s hs ↦ Finset.sum_le_sum fun j _ ↦ ?_
           have hsk : s ≤ k := (Finset.mem_Icc.mp hs).2
-          exact mul_le_mul_of_nonneg_right (abs_transitionMatrix_sub_inv_le hgraph hsk i j)
+          exact mul_le_mul_of_nonneg_right (abs_transitionMatrix_sub_inv_le hgraph hself hsk i j)
             (norm_nonneg _)
       _ = nedicTheta N η * ∑ s ∈ Finset.Icc 1 k,
             nedicBeta N η B ^ (k - s) * ∑ j : Fin N, ‖x s j - x (s - 1) j‖ := by
@@ -254,7 +257,7 @@ private lemma norm_strategyAggregate_div_sub_vHat_le_consensusConstant_of_pos
     {qSample : ℕ → Fin N → StrategySpace m} {x : ℕ → JointStrategy N m}
     {v vHat : ℕ → Fin N → StrategySpace m} {η : ℝ} {B : ℕ}
     (halg : AlgTrajectory X h W α lam qSample x v vHat)
-    (hgraph : IsValidGraphSequence W η B)
+    (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
     (hgame : IsValidPayoffGame X f) (hh_diff : ContDiff ℝ 1 h)
     {k : ℕ} (hk : 1 ≤ k) (i : Fin N) :
     ‖(N : ℝ)⁻¹ • strategyAggregate (x k) - vHat (k + 1) i‖ ≤
@@ -268,8 +271,10 @@ private lemma norm_strategyAggregate_div_sub_vHat_le_consensusConstant_of_pos
   have hβ_pos : 0 < β := nedicBeta_pos hgraph
   have hβ_lt : β < 1 := nedicBeta_lt_one hgraph
   have hMH_nn : 0 ≤ MH := totalStrategyBound_nonneg hgame
-  have hinit_le : ∑ j : Fin N, ‖x 1 j‖ ≤ MH :=
-    Finset.sum_le_sum fun j _ ↦ norm_le_playerBound (hgame.compact j) (hx_mem 1 j)
+  have hinit_le : ∑ j : Fin N, ‖x 1 j‖ ≤ MH := by
+    rw [show MH = ∑ j : Fin N, playerBound (X j) from totalStrategyBound_def X]
+    exact Finset.sum_le_sum fun j _ ↦
+      norm_le_playerBound (hgame.compact j) (mem_jointStrategySet.mp (hx_mem 1) j)
   have hstep_le : ∀ s ∈ Finset.Icc 1 k, ∑ j : Fin N, ‖x s j - x (s - 1) j‖ ≤ 2 * MH := by
     intro s _
     calc ∑ j : Fin N, ‖x s j - x (s - 1) j‖
@@ -277,11 +282,14 @@ private lemma norm_strategyAggregate_div_sub_vHat_le_consensusConstant_of_pos
           Finset.sum_le_sum fun j _ ↦ norm_sub_le _ _
       _ ≤ ∑ j : Fin N, (playerBound (X j) + playerBound (X j)) :=
           Finset.sum_le_sum fun j _ ↦
-            add_le_add (norm_le_playerBound (hgame.compact j) (hx_mem s j))
-              (norm_le_playerBound (hgame.compact j) (hx_mem (s - 1) j))
+            add_le_add
+              (norm_le_playerBound (hgame.compact j) (mem_jointStrategySet.mp (hx_mem s) j))
+              (norm_le_playerBound (hgame.compact j)
+                (mem_jointStrategySet.mp (hx_mem (s - 1)) j))
       _ = 2 * MH := by
           simp only [← two_mul, ← Finset.mul_sum]
-          rfl
+          dsimp only [MH]
+          rw [totalStrategyBound_def]
   have hterm1 : θ * β ^ k * ∑ j : Fin N, ‖x 1 j‖ ≤ θ * MH := by
     have hpow : β ^ k ≤ 1 := pow_le_one₀ hβ_pos.le hβ_lt.le
     calc θ * β ^ k * ∑ j : Fin N, ‖x 1 j‖
@@ -304,13 +312,14 @@ private lemma norm_strategyAggregate_div_sub_vHat_le_consensusConstant_of_pos
     calc θ * ∑ s ∈ Finset.Icc 1 k, β ^ (k - s) * ∑ j : Fin N, ‖x s j - x (s - 1) j‖
         ≤ θ * ((1 / (1 - β)) * (2 * MH)) := mul_le_mul_of_nonneg_left hsum hθ_pos.le
       _ = 2 * θ * MH / (1 - β) := by ring
-  have hmain := norm_strategyAggregate_div_sub_vHat_le halg hgraph hk i
+  have hmain := norm_strategyAggregate_div_sub_vHat_le halg hgraph hself hk i
   rw [consensusConstant_def]
   change ‖(N : ℝ)⁻¹ • strategyAggregate (x k) - vHat (k + 1) i‖ ≤
     θ * MH + 2 * θ * MH / (1 - β)
   linarith
 
-/-- Uniform consensus tracking bound `\eqref{bd-con-err}` for all $r \ge 0$ (including $r = 0$):
+/-- Uniform consensus tracking bound (`Automatica_OE_AggregativeGame_0301.tex:917`) for all
+$r \ge 0$ (including $r = 0$):
 $\left\|\frac{\sigma(\mathbf{x}_r)}{N} - \hat{v}_{i,r+1}\right\| \le \tilde{C}$. -/
 theorem norm_strategyAggregate_div_sub_vHat_le_consensusConstant
     {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
@@ -319,7 +328,7 @@ theorem norm_strategyAggregate_div_sub_vHat_le_consensusConstant
     {qSample : ℕ → Fin N → StrategySpace m} {x : ℕ → JointStrategy N m}
     {v vHat : ℕ → Fin N → StrategySpace m} {η : ℝ} {B : ℕ}
     (halg : AlgTrajectory X h W α lam qSample x v vHat)
-    (hgraph : IsValidGraphSequence W η B)
+    (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
     (hgame : IsValidPayoffGame X f) (hh_diff : ContDiff ℝ 1 h)
     (r : ℕ) (i : Fin N) :
     ‖(N : ℝ)⁻¹ • strategyAggregate (x r) - vHat (r + 1) i‖ ≤
@@ -328,13 +337,13 @@ theorem norm_strategyAggregate_div_sub_vHat_le_consensusConstant
   | zero =>
     rw [halg.init_x, zero_add, halg.init_vHat]
     exact norm_strategyAggregate_div_sub_vHat_le_consensusConstant_of_pos
-      halg hgraph hgame hh_diff le_rfl i
+      halg hgraph hself hgame hh_diff le_rfl i
   | succ k =>
     exact norm_strategyAggregate_div_sub_vHat_le_consensusConstant_of_pos
-      halg hgraph hgame hh_diff (Nat.le_add_left 1 k) i
+      halg hgraph hself hgame hh_diff (Nat.le_add_left 1 k) i
 
-/-- Scaled uniform consensus tracking bound `\eqref{bd-con-err}` for all $r \ge 0$:
-$\|N \hat{v}_{i,r+1} - \sigma(\mathbf{x}_r)\| \le N \tilde{C}$. -/
+/-- Scaled uniform consensus tracking bound (`Automatica_OE_AggregativeGame_0301.tex:917`) for
+all $r \ge 0$: $\|N \hat{v}_{i,r+1} - \sigma(\mathbf{x}_r)\| \le N \tilde{C}$. -/
 theorem norm_nsmul_vHat_sub_strategyAggregate_le
     {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
@@ -342,7 +351,7 @@ theorem norm_nsmul_vHat_sub_strategyAggregate_le
     {qSample : ℕ → Fin N → StrategySpace m} {x : ℕ → JointStrategy N m}
     {v vHat : ℕ → Fin N → StrategySpace m} {η : ℝ} {B : ℕ}
     (halg : AlgTrajectory X h W α lam qSample x v vHat)
-    (hgraph : IsValidGraphSequence W η B)
+    (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
     (hgame : IsValidPayoffGame X f) (hh_diff : ContDiff ℝ 1 h)
     (r : ℕ) (i : Fin N) :
     ‖(N : ℝ) • vHat (r + 1) i - strategyAggregate (x r)‖ ≤
@@ -353,11 +362,11 @@ theorem norm_nsmul_vHat_sub_strategyAggregate_le
     rw [smul_sub, smul_smul, mul_inv_cancel₀ hNpos.ne', one_smul]
   rw [hvec, norm_smul, Real.norm_of_nonneg hNpos.le, norm_sub_rev]
   exact mul_le_mul_of_nonneg_left
-    (norm_strategyAggregate_div_sub_vHat_le_consensusConstant halg hgraph hgame hh_diff r i)
+    (norm_strategyAggregate_div_sub_vHat_le_consensusConstant halg hgraph hself hgame hh_diff r i)
     hNpos.le
 
-/-- Uniform local operator norm bound `\eqref{bf-F}` along any `AlgTrajectory` for all $k \ge 0$:
-$\|F_i(x_{i,k}, N \hat{v}_{i,k+1})\| \le C_i$. -/
+/-- Uniform local operator norm bound (`Automatica_OE_AggregativeGame_0301.tex:929`) along any
+`AlgTrajectory` for all $k \ge 0$: $\|F_i(x_{i,k}, N \hat{v}_{i,k+1})\| \le C_i$. -/
 theorem algTrajectory_norm_localAggOperator_le_gradBound
     {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
@@ -365,7 +374,7 @@ theorem algTrajectory_norm_localAggOperator_le_gradBound
     {qSample : ℕ → Fin N → StrategySpace m} {x : ℕ → JointStrategy N m}
     {v vHat : ℕ → Fin N → StrategySpace m} {L η : ℝ} {B : ℕ} {Lf : Fin N → ℝ}
     (halg : AlgTrajectory X h W α lam qSample x v vHat)
-    (hgraph : IsValidGraphSequence W η B)
+    (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
     (hgame : IsValidPayoffGame X f)
     (hlip : IsLipschitzGame X f L Lf
       ((N : ℝ) * consensusConstant N η B (totalStrategyBound X) + totalStrategyBound X))
@@ -375,7 +384,7 @@ theorem algTrajectory_norm_localAggOperator_le_gradBound
   norm_localAggOperator_le_gradBound hgame hlip
     (consensusConstant_nonneg hgraph (totalStrategyBound_nonneg hgame))
     (algTrajectory_mem_jointStrategySet halg hgame hh_diff k)
-    (norm_strategyAggregate_div_sub_vHat_le_consensusConstant halg hgraph hgame hh_diff k i)
+    (norm_strategyAggregate_div_sub_vHat_le_consensusConstant halg hgraph hself hgame hh_diff k i)
     hgraph.one_le_N
 
 end ConsensusTracking
@@ -393,7 +402,7 @@ private lemma gradBound_nonneg {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
   have hC_nn := consensusConstant_nonneg hgraph (totalStrategyBound_nonneg hgame)
   rw [gradBound_def]
   have hx0 : WithLp.toLp 2 (fun l ↦ (hgame.nonempty l).some) ∈ jointStrategySet X :=
-    fun l ↦ (hgame.nonempty l).some_mem
+    mem_jointStrategySet.mpr fun l ↦ (hgame.nonempty l).some_mem
   have hpg : 0 ≤ sSup ((fun z ↦ ‖pseudoGradComponent f z j‖) '' jointStrategySet X) := by
     by_cases hb : BddAbove ((fun z ↦ ‖pseudoGradComponent f z j‖) '' jointStrategySet X)
     · exact (norm_nonneg _).trans (le_csSup hb ⟨_, hx0, rfl⟩)
@@ -401,8 +410,9 @@ private lemma gradBound_nonneg {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
   have := mul_nonneg (mul_nonneg (Nat.cast_nonneg N) hC_nn) (hlip.Lf_nonneg j)
   linarith
 
-/-- Proposition 2 (`\label{prp2}`, `\eqref{agg-bd0}`): under Assumptions 1–3, for every $k \ge 1$
-and player $i \in \mathcal{N}$,
+/-- Proposition 2 (Eq. (19), `Automatica_OE_AggregativeGame_0301.tex:523-534`): under Assumptions
+1–3 together with the self-loop lower bound $w_{ii,k} \ge \eta$, for every $k \ge 1$ and player
+$i \in \mathcal{N}$,
 $$\|\sigma(\mathbf{x}_k) - N \hat{v}_{i,k+1}\| \le \theta M_H N \beta^k +
 \theta N \sum_{s=1}^k \beta^{k-s} \alpha_{s-1} \sum_{j=1}^N
 \big((1 + 2\lambda_{s-1}) C_j + \lambda_{s-1} \|\zeta_{j,s-2}\| +
@@ -414,7 +424,7 @@ theorem proposition2_consensus_aggregate_bound
     {qSample : ℕ → Fin N → StrategySpace m} {x : ℕ → JointStrategy N m}
     {v vHat : ℕ → Fin N → StrategySpace m} {L η : ℝ} {B : ℕ} {Lf : Fin N → ℝ}
     (halg : AlgTrajectory X h W α lam qSample x v vHat)
-    (hgraph : IsValidGraphSequence W η B)
+    (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
     (hgame : IsValidPayoffGame X f)
     (hlip : IsLipschitzGame X f L Lf
       ((N : ℝ) * consensusConstant N η B (totalStrategyBound X) + totalStrategyBound X))
@@ -455,12 +465,13 @@ theorem proposition2_consensus_aggregate_bound
       have hr2 : (s - 1) - 1 = s - 2 := by omega
       have hprev : ‖localAggOperator (f j) (x ((s - 1) - 1) j) ((N : ℝ) • vHat (s - 1) j)‖ ≤
           gradBound X f η B Lf j := by
-        have h0 := algTrajectory_norm_localAggOperator_le_gradBound halg hgraph hgame hlip hh_diff
-          ((s - 1) - 1) j
+        have h0 := algTrajectory_norm_localAggOperator_le_gradBound halg hgraph hself hgame hlip
+          hh_diff ((s - 1) - 1) j
         rwa [hrs_prev] at h0
       have hbound := norm_x_sub_x_succ_le halg hgame hh_sc hh_diff hr1 (hα_pos (s - 1))
         (hlam_nonneg (s - 1)) j
-        (algTrajectory_norm_localAggOperator_le_gradBound halg hgraph hgame hlip hh_diff (s - 1) j)
+        (algTrajectory_norm_localAggOperator_le_gradBound halg hgraph hself hgame hlip hh_diff
+          (s - 1) j)
         hprev
       rw [hrs, hr2, norm_sub_rev] at hbound
       linarith [show α (s - 1) * ((1 + 2 * lam (s - 1)) * gradBound X f η B Lf j +
@@ -474,11 +485,12 @@ theorem proposition2_consensus_aggregate_bound
       (N : ℝ) • ((N : ℝ)⁻¹ • strategyAggregate (x k) - vHat (k + 1) i) := by
     rw [smul_sub, smul_smul, mul_inv_cancel₀ hNpos.ne', one_smul]
   rw [hvec, norm_smul, Real.norm_of_nonneg hNpos.le]
-  have hdiv_le := norm_strategyAggregate_div_sub_vHat_le halg hgraph hk i
-  have hinit_le : ∑ j : Fin N, ‖x 1 j‖ ≤ totalStrategyBound X :=
-    Finset.sum_le_sum fun j _ ↦
+  have hdiv_le := norm_strategyAggregate_div_sub_vHat_le halg hgraph hself hk i
+  have hinit_le : ∑ j : Fin N, ‖x 1 j‖ ≤ totalStrategyBound X := by
+    rw [totalStrategyBound_def]
+    exact Finset.sum_le_sum fun j _ ↦
       norm_le_playerBound (hgame.compact j)
-        (algTrajectory_mem_jointStrategySet halg hgame hh_diff 1 j)
+        (mem_jointStrategySet.mp (algTrajectory_mem_jointStrategySet halg hgame hh_diff 1) j)
   have hθ_nn := (nedicTheta_pos hgraph).le
   have hβ_nn := (nedicBeta_pos hgraph).le
   have h1 : (N : ℝ) * (nedicTheta N η * nedicBeta N η B ^ k * ∑ j : Fin N, ‖x 1 j‖) ≤

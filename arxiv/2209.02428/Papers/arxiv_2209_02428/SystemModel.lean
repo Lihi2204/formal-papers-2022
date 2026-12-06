@@ -52,7 +52,7 @@ for Hybrid Federated Split Learning* (`arXiv:2209.02428v1`):
 ## Source correspondence
 
 Formalized from `fed_split.tex` (`arXiv:2209.02428v1`),
-Section `\label{sys}` (equations `(4)`–`(7)` and `(9)`–`(19)`).
+Section 2 (`fed_split.tex:152–302`, equations `(4)`–`(7)` and `(9)`–`(19)`).
 
 ## Formalization Notes
 
@@ -61,7 +61,7 @@ None in Section 2; bandwidth positivity ($B_k > 0$) and split-worker edge freque
 Shannon capacity and server latency formulas.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_02428
 
@@ -98,6 +98,9 @@ structure LayerCost where
   /-- Nonnegativity of parameter sizes. -/
   paramBits_nonneg : ∀ l, 0 ≤ paramBits l
 
+attribute [nolint defsWithUnderscore] LayerCost.numLayers LayerCost.forwardFlops
+  LayerCost.backwardFlops LayerCost.forwardOutBits LayerCost.backwardGradBits LayerCost.paramBits
+
 /-- Hardware and dataset attributes of a single worker `k`. -/
 @[ext]
 structure WorkerCapabilities where
@@ -130,7 +133,12 @@ structure WorkerCapabilities where
   /-- Positive worker transmit power. -/
   transmitPower_pos : 0 < transmitPower
 
+attribute [nolint defsWithUnderscore] WorkerCapabilities.datasetSize WorkerCapabilities.localEpochs
+  WorkerCapabilities.batchSize WorkerCapabilities.flopsPerCycle WorkerCapabilities.maxFreq
+  WorkerCapabilities.capacitance WorkerCapabilities.transmitPower
+
 /-- Number of local iterations `N_k = ⌈e_k D_k / b_k⌉` for a worker. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def localIterCount (w : WorkerCapabilities) : ℕ :=
   Nat.ceil (((w.localEpochs * w.datasetSize : ℕ) : ℝ) / (w.batchSize : ℝ))
 
@@ -174,6 +182,10 @@ structure NetworkChannel (ι : Type*) where
   /-- Strictly positive channel gain in each round. -/
   channelGain_pos : ∀ t k, 0 < channelGain t k
 
+attribute [nolint defsWithUnderscore] NetworkChannel.maxEdgeFreq NetworkChannel.edgeFlopsPerCycle
+  NetworkChannel.maxBandwidth NetworkChannel.serverPower NetworkChannel.noiseDensity
+  NetworkChannel.channelGain
+
 /-- Decision vector `φ = (S_k, H_k, f_k^E, B_k)_{k ∈ K}` for model splitting and
 communication/computing resource allocation. -/
 @[ext]
@@ -188,6 +200,9 @@ structure SplitPolicy (ι : Type*) where
   /-- Wireless bandwidth `B_k` allocated to worker `k`. -/
   bandwidth : ι → ℝ
 
+attribute [nolint defsWithUnderscore] SplitPolicy.splitStart SplitPolicy.splitEnd
+  SplitPolicy.edgeFreq SplitPolicy.bandwidth
+
 /-! ### Split indicator, Shannon link rates, and stage durations -/
 
 section StageAndResourceFormulas
@@ -195,6 +210,7 @@ section StageAndResourceFormulas
 variable {ι : Type*}
 
 /-- Model-splitting indicator `I_k`: `1` if `S_k = H_k` (no splitting) and `0` if `S_k ≠ H_k`. -/
+@[expose, nolint defsWithUnderscore]
 def splitIndicator (φ : SplitPolicy ι) (k : ι) : ℝ :=
   if φ.splitStart k = φ.splitEnd k then 1 else 0
 
@@ -229,6 +245,7 @@ theorem splitIndicator_le_one (φ : SplitPolicy ι) (k : ι) : splitIndicator φ
   rw [splitIndicator_def]; split_ifs <;> norm_num
 
 /-- Shannon transmission rate `B * log (1 + p * g^2 / (B * N_0))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def shannonRate (p g B N₀ : ℝ) : ℝ :=
   B * Real.log (1 + p * g ^ 2 / (B * N₀))
 
@@ -245,6 +262,7 @@ theorem shannonRate_pos {p g B N₀ : ℝ} (hp : 0 < p) (hg : 0 < g) (hB : 0 < B
   linarith
 
 /-- Sum of `f l` over layer indices `l ∈ Finset.Icc a b`. -/
+@[expose, nolint defsWithUnderscore]
 def layerSum (f : ℕ → ℝ) (a b : ℕ) : ℝ :=
   ∑ l ∈ Finset.Icc a b, f l
 
@@ -256,42 +274,49 @@ theorem layerSum_nonneg {f : ℕ → ℝ} (hf : ∀ l, 0 ≤ f l) (a b : ℕ) : 
   Finset.sum_nonneg fun l _ ↦ hf l
 
 /-- Uplink transmission time `T_{k,t}^{UF}` for intermediate forward activations of part a. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def uploadForwardTime (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) (k : ι) : ℝ :=
   (w.batchSize : ℝ) * layers.forwardOutBits (φ.splitStart k) /
     shannonRate w.transmitPower (ch.channelGain t k) (φ.bandwidth k) ch.noiseDensity
 
 /-- Downlink transmission time `T_{k,t}^{DF}` for intermediate forward activations of part b. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def downloadForwardTime (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) (k : ι) : ℝ :=
   (w.batchSize : ℝ) * layers.forwardOutBits (φ.splitEnd k) /
     shannonRate ch.serverPower (ch.channelGain t k) (φ.bandwidth k) ch.noiseDensity
 
 /-- Edge server forward computation time `T_{k,t}^{EF}` for part b (`S_k+1..H_k`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def edgeForwardTime (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (k : ι) : ℝ :=
   (w.batchSize : ℝ) * layerSum layers.forwardFlops (φ.splitStart k + 1) (φ.splitEnd k) /
     (φ.edgeFreq k * ch.edgeFlopsPerCycle)
 
 /-- Uplink transmission time `T_{k,t}^{UB}` for backward gradients of part c. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def uploadBackwardTime (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) (k : ι) : ℝ :=
   (w.batchSize : ℝ) * layers.backwardGradBits (φ.splitEnd k + 1) /
     shannonRate w.transmitPower (ch.channelGain t k) (φ.bandwidth k) ch.noiseDensity
 
 /-- Downlink transmission time `T_{k,t}^{DB}` for backward gradients of part b. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def downloadBackwardTime (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) (k : ι) : ℝ :=
   (w.batchSize : ℝ) * layers.backwardGradBits (φ.splitStart k + 1) /
     shannonRate ch.serverPower (ch.channelGain t k) (φ.bandwidth k) ch.noiseDensity
 
 /-- Edge server backward computation time `T_{k,t}^{EB}` for part b (`S_k+1..H_k`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def edgeBackwardTime (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (k : ι) : ℝ :=
   (w.batchSize : ℝ) * layerSum layers.backwardFlops (φ.splitStart k + 1) (φ.splitEnd k) /
     (φ.edgeFreq k * ch.edgeFlopsPerCycle)
 
 /-- Four pipeline stages (`Fin 4`: stages 1..4 indexed `0, 1, 2, 3`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stageLocalFlops (layers : LayerCost) (w : WorkerCapabilities)
     (φ : SplitPolicy ι) (k : ι) (s : Fin 4) : ℝ :=
   let partC := (w.batchSize : ℝ) *
@@ -306,6 +331,7 @@ noncomputable def stageLocalFlops (layers : LayerCost) (w : WorkerCapabilities)
   | 3 => partA
 
 /-- Server+communication branch latency paired with each local pipeline stage `s : Fin 4`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stageEdgeCommTime (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) (k : ι) (s : Fin 4) : ℝ :=
   let fwdEdge := uploadForwardTime layers w ch φ t k + edgeForwardTime layers w ch φ k +
@@ -319,6 +345,7 @@ noncomputable def stageEdgeCommTime (layers : LayerCost) (w : WorkerCapabilities
   | 3 => fwdEdge
 
 /-- Duration `T_{k,t}^s` of pipeline stage `s ∈ {1,2,3,4}` (indexed `Fin 4`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stageDuration (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) (k : ι) (s : Fin 4) : ℝ :=
   max (stageEdgeCommTime layers w ch φ t k s)
@@ -326,6 +353,7 @@ noncomputable def stageDuration (layers : LayerCost) (w : WorkerCapabilities)
 
 /-- Adaptive local CPU frequency `f_{k,t}^s` in pipeline stage `s ∈ {1,2,3,4}`
 (eq. `(4)` and subsequent inline formulas). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stageFreq (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) (k : ι) (s : Fin 4) : ℝ :=
   stageLocalFlops layers w φ k s / (stageDuration layers w ch φ t k s * w.flopsPerCycle)
@@ -417,7 +445,7 @@ theorem stageFreq_def (layers : LayerCost) (w : WorkerCapabilities)
 /-- Nonnegativity of local pipeline stage FLOP workload. -/
 theorem stageLocalFlops_nonneg (layers : LayerCost) (w : WorkerCapabilities)
     (φ : SplitPolicy ι) (k : ι) (s : Fin 4) : 0 ≤ stageLocalFlops layers w φ k s := by
-  dsimp only [stageLocalFlops]
+  rw [stageLocalFlops_def layers w φ k s]
   have hsum := fun a b ↦ layerSum_nonneg
     (fun l ↦ add_nonneg (layers.forwardFlops_nonneg l) (layers.backwardFlops_nonneg l)) a b
   fin_cases s <;> exact mul_nonneg (Nat.cast_nonneg _) (hsum _ _)
@@ -452,8 +480,9 @@ theorem stageEdgeCommTime_nonneg (layers : LayerCost) (w : WorkerCapabilities)
 /-- Nonnegativity of pipeline stage duration `stageDuration`. -/
 theorem stageDuration_nonneg (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) (k : ι) (s : Fin 4) :
-    0 ≤ stageDuration layers w ch φ t k s :=
-  le_max_of_le_right <| div_nonneg (stageLocalFlops_nonneg layers w φ k s)
+    0 ≤ stageDuration layers w ch φ t k s := by
+  rw [stageDuration_def layers w ch φ t k s]
+  exact le_max_of_le_right <| div_nonneg (stageLocalFlops_nonneg layers w φ k s)
     (mul_pos w.maxFreq_pos w.flopsPerCycle_pos).le
 
 /-- Adaptive local stage CPU frequency is always nonnegative and never exceeds `w.maxFreq`,
@@ -498,6 +527,7 @@ theorem stageFreq_eq_maxFreq_of_compute_dominates (layers : LayerCost) (w : Work
 /-! ### Round latency, energy consumption, and multi-objective formulation -/
 
 /-- Total bits of locally executed layers (`part a` + `part c`). -/
+@[expose, nolint defsWithUnderscore]
 def localParamBits (layers : LayerCost) (φ : SplitPolicy ι) (k : ι) : ℝ :=
   layerSum layers.paramBits 1 (φ.splitStart k) +
     layerSum layers.paramBits (φ.splitEnd k + 1) layers.numLayers
@@ -509,12 +539,14 @@ theorem localParamBits_nonneg (layers : LayerCost) (φ : SplitPolicy ι) (k : ι
     (layerSum_nonneg layers.paramBits_nonneg _ _)
 
 /-- Parameter download latency `T_{k,t}^{ParD}` (eq. `(9)`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def paramDownloadTime (layers : LayerCost) (ch : NetworkChannel ι)
     (φ : SplitPolicy ι) (t : ℕ) (k : ι) : ℝ :=
   localParamBits layers φ k /
     shannonRate ch.serverPower (ch.channelGain t k) (φ.bandwidth k) ch.noiseDensity
 
 /-- Parameter upload latency `T_{k,t}^{ParU}` (eq. `(9)`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def paramUploadTime (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) (k : ι) : ℝ :=
   localParamBits layers φ k /
@@ -535,12 +567,14 @@ theorem paramUploadTime_nonneg (layers : LayerCost) (w : WorkerCapabilities)
     (shannonRate_pos w.transmitPower_pos (ch.channelGain_pos t k) hB ch.noiseDensity_pos).le
 
 /-- Round execution time `T_{k,t}^{sp}` of worker `k` when splitting (eq. `(10)`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def splitRoundTime (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) (k : ι) : ℝ :=
   ((localIterCount w : ℝ) / 2) * (∑ s : Fin 4, stageDuration layers w ch φ t k s) +
     paramDownloadTime layers ch φ t k + paramUploadTime layers w ch φ t k
 
 /-- Round energy consumption `E_{k,t}^{sp}` of worker `k` when splitting (eq. `(11)`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def splitRoundEnergy (layers : LayerCost) (w : WorkerCapabilities)
     (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) (k : ι) : ℝ :=
   ((localIterCount w : ℝ) / 2) *
@@ -551,6 +585,7 @@ noncomputable def splitRoundEnergy (layers : LayerCost) (w : WorkerCapabilities)
     w.transmitPower * paramUploadTime layers w ch φ t k
 
 /-- Full-model local computation time at maximum frequency for a non-splitting worker. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nonSplitMaxComputeTime (layers : LayerCost) (w : WorkerCapabilities) : ℝ :=
   ((w.localEpochs * w.datasetSize : ℕ) : ℝ) *
     layerSum (fun l ↦ layers.forwardFlops l + layers.backwardFlops l) 1 layers.numLayers /
@@ -564,6 +599,7 @@ theorem nonSplitMaxComputeTime_nonneg (layers : LayerCost) (w : WorkerCapabiliti
     1 layers.numLayers)) (mul_pos w.maxFreq_pos w.flopsPerCycle_pos).le
 
 /-- Global round duration `T_t^{max}` across all workers `k ∈ K` (eq. `(13)`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def roundMaxTime [Fintype ι] [Nonempty ι] (layers : LayerCost)
     (w : ι → WorkerCapabilities) (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun k ↦
@@ -572,6 +608,7 @@ noncomputable def roundMaxTime [Fintype ι] [Nonempty ι] (layers : LayerCost)
         paramDownloadTime layers ch φ t k + paramUploadTime layers (w k) ch φ t k)
 
 /-- Adaptive local CPU frequency `f_{k,t}^{nsp}` of a non-splitting worker (eq. `(12)`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nonSplitFreq [Fintype ι] [Nonempty ι] (layers : LayerCost)
     (w : ι → WorkerCapabilities) (ch : NetworkChannel ι) (φ : SplitPolicy ι)
     (t : ℕ) (k : ι) : ℝ :=
@@ -581,6 +618,7 @@ noncomputable def nonSplitFreq [Fintype ι] [Nonempty ι] (layers : LayerCost)
       paramUploadTime layers (w k) ch φ t k) * (w k).flopsPerCycle)
 
 /-- Energy consumption `E_{k,t}^{nsp}` of a non-splitting worker in round `t` (eq. `(15)`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nonSplitRoundEnergy [Fintype ι] [Nonempty ι] (layers : LayerCost)
     (w : ι → WorkerCapabilities) (ch : NetworkChannel ι) (φ : SplitPolicy ι)
     (t : ℕ) (k : ι) : ℝ :=
@@ -590,6 +628,7 @@ noncomputable def nonSplitRoundEnergy [Fintype ι] [Nonempty ι] (layers : Layer
     (w k).transmitPower * paramUploadTime layers (w k) ch φ t k
 
 /-- Total energy consumption `E_t^{sum}` of all workers in round `t` (eq. `(16)`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def roundTotalEnergy [Fintype ι] [Nonempty ι] (layers : LayerCost)
     (w : ι → WorkerCapabilities) (ch : NetworkChannel ι) (φ : SplitPolicy ι) (t : ℕ) : ℝ :=
   ∑ k : ι, ((1 - splitIndicator φ k) * splitRoundEnergy layers (w k) ch φ t k +
@@ -678,6 +717,7 @@ theorem roundTotalEnergy_def [Fintype ι] [Nonempty ι] (layers : LayerCost)
 
 /-- Bi-objective function `V(φ) = (V_1(φ), V_2(φ))` (total training time and energy over `τ`
 global rounds) on `Fin 2 → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hfslObjectives [Fintype ι] [Nonempty ι] (layers : LayerCost)
     (w : ι → WorkerCapabilities) (ch : NetworkChannel ι) (τ : ℕ)
     (φ : SplitPolicy ι) : Fin 2 → ℝ :=
@@ -707,6 +747,7 @@ theorem hfslObjectives_one [Fintype ι] [Nonempty ι] (layers : LayerCost)
 /-- Feasibility predicate for a policy `φ`: server frequency cap (eq. `(17)`), bandwidth cap
 (eq. `(18)`), privacy-preserving integer cut bounds `1 ≤ S_k ≤ H_k < L` (eq. `(19)`), and positive
 resource allocations required by the latency formulas. -/
+@[expose, nolint defsWithUnderscore]
 def IsFeasiblePolicy [Fintype ι] (layers : LayerCost) (ch : NetworkChannel ι)
     (φ : SplitPolicy ι) : Prop :=
   (∑ k : ι, (1 - splitIndicator φ k) * φ.edgeFreq k) ≤ ch.maxEdgeFreq ∧
@@ -842,6 +883,7 @@ theorem hfslObjectives_nonneg [Fintype ι] [Nonempty ι] (layers : LayerCost)
 
 /-- A feasible policy `φStar` is Pareto optimal for the HFSL problem over the feasible set
 `{φ | IsFeasiblePolicy layers ch φ}` iff it satisfies `Multiobjective.IsEfficient`. -/
+@[expose, nolint defsWithUnderscore]
 def IsParetoOptimalHfslPolicy [Fintype ι] [Nonempty ι] (layers : LayerCost)
     (w : ι → WorkerCapabilities) (ch : NetworkChannel ι) (τ : ℕ)
     (φStar : SplitPolicy ι) : Prop :=
@@ -863,7 +905,8 @@ theorem isParetoOptimalHfslPolicy_iff [Fintype ι] [Nonempty ι] (layers : Layer
     (φStar : SplitPolicy ι) :
     IsParetoOptimalHfslPolicy layers w ch τ φStar ↔
       Multiobjective.IsEfficient {φ | IsFeasiblePolicy layers ch φ}
-        (hfslObjectives layers w ch τ) φStar := Iff.rfl
+        (hfslObjectives layers w ch τ) φStar := by
+  rw [isParetoOptimalHfslPolicy_def layers w ch τ φStar]
 
 end StageAndResourceFormulas
 

@@ -15,8 +15,8 @@ public import PaperLib.Combinatorics.FractionalColoring.Basic
 public import PaperLib.Combinatorics.SimpleGraph.Kneser
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Fintype.Powerset
-public import Papers.arxiv_2208_06858.Defs
 public import Papers.arxiv_2208_06858.RandomSubgraphDefs
+import Papers.arxiv_2208_06858.Defs
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Finset.Max
@@ -27,7 +27,7 @@ import Mathlib.Tactic
 /-!
 # The Blocker-Partition Conjecture and Implication for Random-Subgraph Independence
 
-This module formalizes Section 5 (`Conjecture \ref{bold}`, `main.tex:901–907`) of
+This module formalizes Section 5 (Conjecture 5.1, `main.tex:879–884`) of
 Alon–Friedgut–Kalai–Kindler:
 - `BoldConjecture`, asserting that near-maximum maximal independent sets of graphs with
   independence ratio `α > 0` admit a subexponential partition into parts each admitting a
@@ -51,7 +51,7 @@ open Finset
 
 section Statement
 
-/-- Conjecture `\ref{bold}` (`main.tex:902–907`): for every `α > 0`, there exist `B ≥ 1` and
+/-- Conjecture 5.1 (`main.tex:879–884`): for every `α > 0`, there exist `B ≥ 1` and
 `τ, δ, ε > 0` with `δ < τ * 4⁻¹ ^ B` such that for sufficiently large `n` and any `n`-vertex
 graph `G` with `α(G) = α * n`, the family `ℐ` of maximal independent sets of size at least
 `(α - ε) * n` can be covered by at most `2 ^ (δ * n)` parts, each admitting `τ * n` pairwise
@@ -823,7 +823,7 @@ theorem le_barAlpha_sub_alphaStarStar_of_boldConjecture_rat (hBold : BoldConject
     linarith
   exact le_of_forall_pos_le_add hM_bound
 
-/-- Main implication (`main.tex:901`): Alon–Friedgut–Kalai–Kindler's blocker-partition
+/-- Main implication (`main.tex:877–884`): Alon–Friedgut–Kalai–Kindler's blocker-partition
 conjecture `BoldConjecture` implies `AlphaStarConjecture`. -/
 theorem boldConjecture_imp_alphaStarConjecture : BoldConjecture → AlphaStarConjecture := by
   rw [alphaStarConjecture_iff]

@@ -22,25 +22,25 @@ Stefan Bilbao, Michele Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-con
 for Hamiltonian Systems* (`arXiv:2206.12391v1`), over finite-dimensional real Euclidean state
 spaces `EuclideanSpace ℝ ι`:
 
-1. **Time-interleaved quadratised scheme (`\eqref{fd1}`, `\eqref{gnormal}`)**: three-equation
+1. **Time-interleaved quadratised scheme (eqs. (23)–(24))**: three-equation
    discretization `IsExplicitQuadStep` and trajectory predicate `IsExplicitQuadTrajectory`
    (with index convention `q n ≈ q(n k)`, `p (n + 1) ≈ p((n + 1/2) k)`,
    `ψ (n + 1) ≈ ψ((n + 1/2) k)`).
-2. **Linear system reformulation (`\eqref{linsys}`, `\eqref{Abdef}`)**: vectors
+2. **Linear system reformulation (eqs. (26)–(27))**: vectors
    `α^n = (k / 2) M⁻¹ g^n` and `β^n = (k / 2) g^n`, rank-1 perturbed step matrix
    `A^n = I + α^n (β^n)ᵀ`, right-hand side `b^n`, and bidirectional equivalence
    `isExplicitQuadStep_iff_linearSystem` when `k ≠ 0` and `IsUnit M`.
-3. **Closed-form Sherman–Morrison inversion (eq. (28))**: explicit rank-1 inverse
+3. **Closed-form Sherman–Morrison inversion (Section 3.3)**: explicit rank-1 inverse
    `shermanMorrisonInverse α β = I - (1 + β ⬝ᵥ α)⁻¹ α βᵀ`, invertibility `1 ≤ 1 + (β^n)ᵀ α^n`
    whenever `M.PosDef`, closed-form explicit updates `explicitNextCoord`, `explicitNextMomentum`,
    `explicitNextPsi`, and verification `isExplicitQuadStep_explicitNext`.
-4. **Second-order initialization (`\eqref{svinit}`, eq. (27))**: Störmer–Verlet initial coordinate
+4. **Second-order initialization (eq. (19), Section 3.3)**: Störmer–Verlet initial coordinate
    `svInitCoord1` and second-order auxiliary scalar initialization `quadInitPsiHalf`.
-5. **Exact numerical energy conservation and unconditional stability (`\eqref{explicit_energy}`)**:
+5. **Exact numerical energy conservation and unconditional stability (eq. (32))**:
    stepwise conservation `quadHamiltonian_step_eq` for symmetric `M` and arbitrary direction vectors
    `g`, trajectory conservation `quadHamiltonian_along_explicitQuadTrajectory`, and unconditional
    spectral momentum bound `norm_momentum_le_along_explicitQuadTrajectory` for all step sizes `k`.
-6. **Generalisations (`\eqref{fd4}`, `\eqref{fd5}`, gauge-shift regularisation)**: exact energy
+6. **Generalisations (eqs. (43)–(44), gauge-shift regularisation)**: exact energy
    conservation for arbitrary coordinate updates (`IsGenPosQuadStep`), variable time steps
    (`IsVarStepQuadStep`), potential gauge-shift regularisation `V ↦ V + ε` (`ε > 0`), and a
    concrete two-step `EuclideanSpace ℝ (Fin 2)` witness starting from `V(q 0) = 0`.
@@ -64,28 +64,28 @@ spaces `EuclideanSpace ℝ ι`:
 
 All declarations below reside in `namespace Papers.arxiv_2206_12391`:
 
-* `\label{numsec}` (Section 3.3):
-  * `\eqref{fd1}`, `\eqref{gnormal}`: `IsExplicitQuadStep`, `IsExplicitQuadTrajectory`.
-  * `\eqref{linsys}`, `\eqref{Abdef}`: `explicitStepAlpha`, `explicitStepBeta`,
+* Section 3.3:
+  * eqs. (23)–(24): `IsExplicitQuadStep`, `IsExplicitQuadTrajectory`.
+  * eqs. (26)–(27): `explicitStepAlpha`, `explicitStepBeta`,
     `explicitStepMatrix`, `explicitStepRhs`, `isExplicitQuadStep_iff_linearSystem`.
-  * `\eqref{svinit}` & eq. (27): `svInitCoord1`, `quadInitPsiHalf`.
-  * Eq. (28) (Sherman–Morrison): `shermanMorrisonInverse`, `shermanMorrisonInverse_mul`,
+  * eq. (19) & Section 3.3 (`ψ^{1/2}`): `svInitCoord1`, `quadInitPsiHalf`.
+  * Section 3.3 (Sherman–Morrison): `shermanMorrisonInverse`, `shermanMorrisonInverse_mul`,
     `mul_shermanMorrisonInverse`, `isUnit_one_add_vecMulVec`, `inv_one_add_vecMulVec_eq`,
     `shermanMorrison_mulVec`, `one_le_one_add_beta_dot_alpha`, `explicitNextCoord`,
     `explicitNextMomentum`, `explicitNextPsi`, `isExplicitQuadStep_explicitNext`.
-  * `\eqref{explicit_energy}`: `quadHamiltonian_step_eq`,
+  * eq. (32): `quadHamiltonian_step_eq`,
     `quadHamiltonian_along_explicitQuadTrajectory`,
     `norm_momentum_le_along_explicitQuadTrajectory`.
-* `\label{remarkssec}` (Section 3.5, Remarks 3–5):
-  * Remark 3 (`\eqref{fd4}`): `isExplicitQuadStep_iff_fd4`, `IsGenPosQuadStep`,
+* Section 3.5 (Remarks 3–5):
+  * Remark 3 (eq. (43)): `isExplicitQuadStep_iff_fd4`, `IsGenPosQuadStep`,
     `genPosQuadStep_energy_conserved`.
-  * Remark 4 (`\eqref{fd5}`): `IsVarStepQuadStep`, `varStepQuadStep_energy_conserved`,
+  * Remark 4 (eq. (44)): `IsVarStepQuadStep`, `varStepQuadStep_energy_conserved`,
     `norm_momentum_le_of_varStepQuadStep`.
   * Remark 5 (Regularisation): `isExplicitQuadStep_regExplicitNext`,
     `exists_explicitIntegrator_fin_two_witness`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -201,7 +201,8 @@ section BetaDef
 
 variable {ι : Type*}
 
-/-- Auxiliary vector `β^n = (k / 2) g^n` in `\eqref{Abdef}`. -/
+/-- Auxiliary vector `β^n = (k / 2) g^n` in eq. (27). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def explicitStepBeta (k : ℝ) (g : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   (k / 2 : ℝ) • g
 
@@ -218,7 +219,8 @@ end BetaDef
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Auxiliary vector `α^n = (k / 2) M⁻¹ g^n` in `\eqref{Abdef}`. -/
+/-- Auxiliary vector `α^n = (k / 2) M⁻¹ g^n` in eq. (27). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def explicitStepAlpha (M : Matrix ι ι ℝ) (k : ℝ)
     (g : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   (k / 2 : ℝ) • M⁻¹.toEuclideanLin g
@@ -232,7 +234,8 @@ theorem explicitStepAlpha_def (M : Matrix ι ι ℝ) (k : ℝ) (g : EuclideanSpa
 @[simp] theorem explicitStepAlpha_zero_vec (M : Matrix ι ι ℝ) (k : ℝ) :
     explicitStepAlpha M k 0 = 0 := by simp [explicitStepAlpha_def]
 
-/-- Rank-1 perturbed step matrix `A^n = I + α^n (β^n)ᵀ` in `\eqref{Abdef}`. -/
+/-- Rank-1 perturbed step matrix `A^n = I + α^n (β^n)ᵀ` in eq. (27). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def explicitStepMatrix (M : Matrix ι ι ℝ) (k : ℝ)
     (g : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   1 + Matrix.vecMulVec (explicitStepAlpha M k g).ofLp (explicitStepBeta k g).ofLp
@@ -264,7 +267,8 @@ theorem explicitStepMatrix_mulVec (M : Matrix ι ι ℝ) (k : ℝ)
     op_smul_eq_smul]
 
 /-- Right-hand side vector `b^n = 2 q^n - 2 k α^n ψ^{n-1/2} - (I - α^n (β^n)ᵀ) q^{n-1}` in
-`\eqref{Abdef}`. -/
+eq. (27). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def explicitStepRhs (M : Matrix ι ι ℝ) (k : ℝ)
     (g qPrev qCur : EuclideanSpace ℝ ι) (ψPrev : ℝ) : EuclideanSpace ℝ ι :=
   (2 : ℝ) • qCur - (2 * k * ψPrev) • explicitStepAlpha M k g -
@@ -278,9 +282,10 @@ theorem explicitStepRhs_def (M : Matrix ι ι ℝ) (k : ℝ)
         (1 - Matrix.vecMulVec (explicitStepAlpha M k g).ofLp
           (explicitStepBeta k g).ofLp).toEuclideanLin qPrev := rfl
 
-/-- Single time-interleaved quadratised update step `\eqref{fd1_1}`–`\eqref{fd1_3}` advancing
+/-- Single time-interleaved quadratised update step eqs. (23a)–(23c) advancing
 `(qPrev, qCur, pPrev, ψPrev)` (`(q^{n-1}, q^n, p^{n-1/2}, ψ^{n-1/2})`) to
 `(qNext, pNext, ψNext)` (`(q^{n+1}, p^{n+1/2}, ψ^{n+1/2})`) using auxiliary gradient `g = g^n`. -/
+@[expose, nolint defsWithUnderscore]
 def IsExplicitQuadStep (M : Matrix ι ι ℝ) (k : ℝ)
     (g qPrev qCur qNext pPrev pNext : EuclideanSpace ℝ ι) (ψPrev ψNext : ℝ) : Prop :=
   qCur = qPrev + k • M⁻¹.toEuclideanLin pPrev ∧
@@ -304,12 +309,13 @@ theorem isExplicitQuadStep_def (M : Matrix ι ι ℝ) (k : ℝ)
         pNext = pPrev - ((k / 2 : ℝ) * (ψNext + ψPrev)) • g ∧
         ψNext = ψPrev + (1 / 2 : ℝ) * ⟪g, qNext - qPrev⟫_ℝ := Iff.rfl
 
-/-- Discrete trajectory predicate for `\eqref{fd1}` over `n : ℕ`.
+/-- Discrete trajectory predicate for eq. (23) over `n : ℕ`.
 Index convention:
 * `q n` approximates `q(n k)` (`q 0 = q^0`, `q 1 = q^1`, `q (n + 2) = q^{n+1}`),
 * `p (n + 1)` approximates `p((n + 1/2) k)` (`p 1 = p^{1/2}`, `p (n + 2) = p^{n+1/2}`),
 * `ψ (n + 1)` approximates `ψ((n + 1/2) k)` (`ψ 1 = ψ^{1/2}`, `ψ (n + 2) = ψ^{n+1/2}`),
 * `g (n + 1)` is the auxiliary direction vector `g^n` at step `n`. -/
+@[expose, nolint defsWithUnderscore]
 def IsExplicitQuadTrajectory (M : Matrix ι ι ℝ) (k : ℝ)
     (g q p : ℕ → EuclideanSpace ℝ ι) (ψ : ℕ → ℝ) : Prop :=
   ∀ n : ℕ, IsExplicitQuadStep M k (g (n + 1)) (q n) (q (n + 1)) (q (n + 2))
@@ -327,7 +333,7 @@ theorem isExplicitQuadTrajectory_def (M : Matrix ι ι ℝ) (k : ℝ)
       ∀ n : ℕ, IsExplicitQuadStep M k (g (n + 1)) (q n) (q (n + 1)) (q (n + 2))
         (p (n + 1)) (p (n + 2)) (ψ (n + 1)) (ψ (n + 2)) := Iff.rfl
 
-/-- Equivalence `\eqref{linsys}` between `IsExplicitQuadStep` and the linear update system
+/-- Equivalence eq. (26) between `IsExplicitQuadStep` and the linear update system
 `A^n q^{n+1} = b^n` when `k ≠ 0` and `IsUnit M`. -/
 theorem isExplicitQuadStep_iff_linearSystem {M : Matrix ι ι ℝ} (hM : IsUnit M) {k : ℝ}
     (hk : k ≠ 0) (g qPrev qCur qNext pPrev pNext : EuclideanSpace ℝ ι) (ψPrev ψNext : ℝ) :
@@ -416,6 +422,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Closed-form Sherman–Morrison rank-1 inverse `I - (1 + β ⬝ᵥ α)⁻¹ α βᵀ` of `I + α βᵀ`
 (eq. (28)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def shermanMorrisonInverse (α β : ι → ℝ) : Matrix ι ι ℝ :=
   1 - (1 + dotProduct β α)⁻¹ • Matrix.vecMulVec α β
 
@@ -503,6 +510,7 @@ theorem isUnit_explicitStepMatrix {M : Matrix ι ι ℝ} (hM : M.PosDef) (k : �
   isUnit_one_add_vecMulVec (by linarith [one_le_one_add_beta_dot_alpha hM k g])
 
 /-- Closed-form explicit coordinate update `q^{n+1} = (A^n)⁻¹ b^n` using Sherman–Morrison. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def explicitNextCoord (M : Matrix ι ι ℝ) (k : ℝ)
     (g qPrev qCur : EuclideanSpace ℝ ι) (ψPrev : ℝ) : EuclideanSpace ℝ ι :=
   (shermanMorrisonInverse (explicitStepAlpha M k g).ofLp
@@ -517,6 +525,7 @@ theorem explicitNextCoord_def (M : Matrix ι ι ℝ) (k : ℝ)
         (explicitStepRhs M k g qPrev qCur ψPrev) := rfl
 
 /-- Closed-form explicit momentum update `p^{n+1/2} = (1 / k) M (q^{n+1} - q^n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def explicitNextMomentum (M : Matrix ι ι ℝ) (k : ℝ)
     (qCur qNext : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   (1 / k : ℝ) • M.toEuclideanLin (qNext - qCur)
@@ -527,6 +536,7 @@ theorem explicitNextMomentum_def (M : Matrix ι ι ℝ) (k : ℝ)
 
 /-- Closed-form explicit auxiliary scalar update
 `ψ^{n+1/2} = ψ^{n-1/2} + (1 / 2) ⟪g^n, q^{n+1} - q^{n-1}⟫_ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def explicitNextPsi (g qPrev qNext : EuclideanSpace ℝ ι) (ψPrev : ℝ) : ℝ :=
   ψPrev + (1 / 2 : ℝ) * ⟪g, qNext - qPrev⟫_ℝ
 
@@ -559,14 +569,15 @@ theorem isExplicitQuadStep_explicitNext {M : Matrix ι ι ℝ} (hM : M.PosDef) {
 
 end ShermanMorrison
 
-/-! ### 3. Second-Order Initialization (`\eqref{svinit}`, Eq. (27)) -/
+/-! ### 3. Second-Order Initialization (eq. (19), Section 3.3) -/
 
 section Initialization
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Second-order auxiliary scalar initialization
-`ψ^{1/2} = √(2 V(q^(0))) + (k / 2) ⟪g(q^(0)), M⁻¹ p^(0)⟫_ℝ` (eq. (27)). -/
+`ψ^{1/2} = √(2 V(q^(0))) + (k / 2) ⟪g(q^(0)), M⁻¹ p^(0)⟫_ℝ` (Section 3.3). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quadInitPsiHalf (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ ι → ℝ) (k : ℝ)
     (p₀ q₀ : EuclideanSpace ℝ ι) : ℝ :=
   quadPsi V q₀ + (k / 2 : ℝ) * ⟪quadGrad V q₀, M⁻¹.toEuclideanLin p₀⟫_ℝ
@@ -580,7 +591,7 @@ theorem quadInitPsiHalf_def (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ ι �
     (p₀ q₀ : EuclideanSpace ℝ ι) :
     quadInitPsiHalf M V 0 p₀ q₀ = quadPsi V q₀ := by simp [quadInitPsiHalf_def]
 
-/-- Expanded square-root form of `quadInitPsiHalf` matching eq. (27) verbatim. -/
+/-- Expanded square-root form of `quadInitPsiHalf` matching Section 3.3 verbatim. -/
 theorem quadInitPsiHalf_eq_sqrt (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ ι → ℝ) (k : ℝ)
     (p₀ q₀ : EuclideanSpace ℝ ι) :
     quadInitPsiHalf M V k p₀ q₀ =
@@ -591,14 +602,14 @@ theorem quadInitPsiHalf_eq_sqrt (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ �
 
 end Initialization
 
-/-! ### 4. Exact Energy Conservation and Unconditional Stability (`\eqref{explicit_energy}`) -/
+/-! ### 4. Exact Energy Conservation and Unconditional Stability (eq. (32)) -/
 
 section EnergyAndStability
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Rewrite equivalence between `IsExplicitQuadStep` (`\eqref{fd1}`) and the velocity-increment
-form `\eqref{fd4}`. -/
+/-- Rewrite equivalence between `IsExplicitQuadStep` (eq. (23)) and the velocity-increment
+form eq. (43). -/
 theorem isExplicitQuadStep_iff_fd4 (M : Matrix ι ι ℝ) (k : ℝ)
     (g qPrev qCur qNext pPrev pNext : EuclideanSpace ℝ ι) (ψPrev ψNext : ℝ) :
     IsExplicitQuadStep M k g qPrev qCur qNext pPrev pNext ψPrev ψNext ↔
@@ -619,7 +630,7 @@ theorem isExplicitQuadStep_iff_fd4 (M : Matrix ι ι ℝ) (k : ℝ)
     rw [hψ, hdiff, real_inner_smul_right]; ring
 
 /-- Exact stepwise conservation `H_quad(p^{n+1/2}, ψ^{n+1/2}) = H_quad(p^{n-1/2}, ψ^{n-1/2})`
-(`\eqref{explicit_energy}`) along any `IsExplicitQuadStep` for symmetric `M` and arbitrary `g`. -/
+(eq. (32)) along any `IsExplicitQuadStep` for symmetric `M` and arbitrary `g`. -/
 theorem quadHamiltonian_step_eq {M : Matrix ι ι ℝ} (hM : M.IsSymm) {k : ℝ}
     {g qPrev qCur qNext pPrev pNext : EuclideanSpace ℝ ι} {ψPrev ψNext : ℝ}
     (hStep : IsExplicitQuadStep M k g qPrev qCur qNext pPrev pNext ψPrev ψNext) :
@@ -663,8 +674,9 @@ section Remarks
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Remark 3 (`\eqref{fd4}`): quadratised step with an arbitrary position update rule `qUpdate`
-coupled to `\eqref{fd4_2}` and `\eqref{fd4_3}`. -/
+/-- Remark 3 (eq. (43)): quadratised step with an arbitrary position update rule `qUpdate`
+coupled to eqs. (43b) and (43c). -/
+@[expose, nolint defsWithUnderscore]
 def IsGenPosQuadStep (M : Matrix ι ι ℝ) (k : ℝ)
     (qUpdate : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι →
       EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
@@ -701,9 +713,10 @@ theorem genPosQuadStep_energy_conserved {M : Matrix ι ι ℝ} (hM : M.IsSymm) {
     quadHamiltonian M pNext ψNext = quadHamiltonian M pPrev ψPrev :=
   quadHamiltonian_step_energy_diff hM hStep.2.1 hStep.2.2
 
-/-- Remark 4 (`\eqref{fd5}`): variable-time-step quadratised update with coordinate step
+/-- Remark 4 (eq. (44)): variable-time-step quadratised update with coordinate step
 `kStep = k^{n+1/2} = t^{n+1} - t^n` and momentum/scalar step
 `kHalf = k^n = t^{n+1/2} - t^{n-1/2}`. -/
+@[expose, nolint defsWithUnderscore]
 def IsVarStepQuadStep (M : Matrix ι ι ℝ) (kStep kHalf : ℝ)
     (g qCur qNext pPrev pNext : EuclideanSpace ℝ ι) (ψPrev ψNext : ℝ) : Prop :=
   qNext = qCur + kStep • M⁻¹.toEuclideanLin pNext ∧

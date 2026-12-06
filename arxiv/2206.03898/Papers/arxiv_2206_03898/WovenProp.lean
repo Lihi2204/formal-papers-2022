@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simona Boyadzhiyska, Dennis Clemens,
    Pranshu Gupta, Jonathan Rollin, "Ramsey Equivalence for Asymmetric Pairs of Graphs",
-   arXiv:2206.03898, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
+   arXiv:2206.03898v1, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,23 +19,22 @@ public import Papers.arxiv_2206_03898.Defs
 
 This module formalizes Section 3.2 (`paper.tex:514-619`) of Simona Boyadzhiyska, Dennis Clemens,
 Pranshu Gupta, and Jonathan Rollin, *Ramsey equivalence for asymmetric pairs of graphs*
-(`arXiv:2206.03898`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms.
+(`arXiv:2206.03898v1`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03898».isKWoven_of_iso`: `k`-wovenness is preserved under graph
+- `Papers.arxiv_2206_03898.isKWoven_of_iso`: `k`-wovenness is preserved under graph
   isomorphism.
-- `Papers.«arxiv-2206.03898».starGraph_isKWoven`: every star `K_{1, s}` with `s ≥ 2` is `1`-woven.
-- `Papers.«arxiv-2206.03898».prop_woven`: Proposition 3.1 (`\label{prop:woven}`): if `G` is
-  `k`-woven, `a ≥ 1`, `b ≥ 2`, and `t ≥ 4k + 2(r(G, K_{b-1}) + (a-1)(b-1)) + (a-1)`, then
-  `(G, K_t)` and `(G, K_t · a K_b)` are Ramsey equivalent.
+- `Papers.arxiv_2206_03898.starGraph_isKWoven`: every star `K_{1, s}` with `s ≥ 2` is `1`-woven.
+- `Papers.arxiv_2206_03898.prop_woven`: Proposition 3.1: if `G` is `k`-woven, `a ≥ 1`, `b ≥ 2`,
+  and `t ≥ 4k + 2(r(G, K_{b-1}) + (a-1)(b-1)) + (a-1)`, then `(G, K_t)` and `(G, K_t · a K_b)`
+  are Ramsey equivalent.
 
 ## Source correspondence
 
 - `paper.tex:515-518`: `isKWoven_of_iso`.
 - `paper.tex:519-521`: `starGraph_isKWoven`.
-- `paper.tex:525-619` (`\label{prop:woven}`, `\label{clm:intersections}`, `\label{clm:leftover}`):
-  `prop_woven`.
+- `paper.tex:525-619` (Proposition 3.1, Claim 3.2, Claim 3.3): `prop_woven`.
 
 -/
 
@@ -200,7 +199,7 @@ theorem starGraph_isKWoven {s : ℕ} (hs : 2 ≤ s) :
 
 end StarsWoven
 
-/-! ### 2. Ramsey Equivalence for k-Woven Graphs (`prop:woven`) -/
+/-! ### 2. Ramsey Equivalence for k-Woven Graphs (Proposition 3.1) -/
 
 section PropWoven
 
@@ -674,7 +673,7 @@ private lemma exists_woven_covering {W V : Type*} [Finite V]
       (Finset.le_max' Sidx j (Finset.mem_filter.mpr ⟨Finset.mem_univ _, x, y, hxy, heq⟩)) hj)
   exact hnone i₀ a b hab hmem
 
-/-- **Proposition 3.1** (`\label{prop:woven}`, `paper.tex:525-619`): If `G` is `k`-woven,
+/-- **Proposition 3.1** (`paper.tex:525-619`): If `G` is `k`-woven,
 `a ≥ 1`, `b ≥ 2`, and `t ≥ 4k + 2(r(G, K_{b-1}) + (a - 1)(b - 1)) + (a - 1)`, then
 `(G, K_t)` and `(G, K_t · a K_b)` are Ramsey equivalent. -/
 theorem prop_woven {W : Type*} [Finite W] {G : SimpleGraph W} {k a b t : ℕ}

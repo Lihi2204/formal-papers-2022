@@ -1241,4 +1241,10 @@ theorem fullColoringLoopAlg_maxOps_le {m n : â„•} (A : Matrix (Fin m) (Fin n) â„
 
 end PhaseReduction
 
+attribute [nolint defsWithUnderscore] HasCountableSupport fcCpc fcShrink fcPhaseBound
+attribute [nolint defsWithUnderscore] fcThreshold fcBoostTrials fcMaxPhases unfixedCoords
+attribute [nolint defsWithUnderscore] updatePartialColoring boostTrial boostTrialAlg
+attribute [nolint defsWithUnderscore] fullColoringStep fullColoringStepAlg fullColoringLoop
+attribute [nolint defsWithUnderscore] fullColoringLoopAlg fullColoringRound fullColoringRoundAlg
+
 end Papers.arxiv_2206_04549

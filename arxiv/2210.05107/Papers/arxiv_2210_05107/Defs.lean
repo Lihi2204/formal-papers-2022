@@ -39,7 +39,8 @@ canonical `Dynamics.simplex`, `Dynamics.QuadraticStochasticOperator`, `Dynamics.
 - `fMap`, `permCoeff`, `permQSO`, `convexPermQSO`: the one-dimensional quadratic map $f$, the
   permutation QSO $V_\pi$, and the convex combination family
   $V_\alpha = \alpha V_1 + (1 - \alpha) V_\pi$, together with coordinate evaluation formulas,
-  non-Volterra verification, and forward invariance of `upperSimplex`.
+  non-Volterra verification (`not_isVolterraCubic_convexPermQSO`, `not_isVolterraCubic_permQSO`,
+  `isVolterraCubic_convexPermQSO_zero`), and forward invariance of `upperSimplex`.
 - `permOrbit`, `idLimitPt`, `permLimitPt`, `convexLimitPt`: permutation orbits and the explicit
   limit points $\widetilde{x}$, $x_\xi^r$, and $b \in X$ appearing in Theorems 3.1 and 3.5.
 -/
@@ -784,6 +785,21 @@ theorem not_isVolterraCubic_convexPermQSO {n : ℕ} [NeZero n] (π : Equiv.Perm 
     simp [permCoeff, hn]
   linarith
 
+/-- Every `permQSO π` on `Fin (n + 1)` with `n ≥ 1` is non-Volterra. -/
+theorem not_isVolterraCubic_permQSO {n : ℕ} [NeZero n] (π : Equiv.Perm (Fin n)) :
+    ¬ IsVolterraCubic (permQSO π).coeff := by
+  have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := Set.left_mem_Icc.mpr zero_le_one
+  rw [← convexPermQSO_zero π h0]
+  exact not_isVolterraCubic_convexPermQSO π h0
+
+/-- Sharpness of `[NeZero n]` ($m \ge 2$): when $n = 0$ ($m = 1$, index type `Fin 1`),
+`IsVolterraCubic` holds vacuously for `convexPermQSO π α hα`. -/
+theorem isVolterraCubic_convexPermQSO_zero (π : Equiv.Perm (Fin 0)) {α : ℝ}
+    (hα : α ∈ Set.Icc (0 : ℝ) 1) :
+    IsVolterraCubic (convexPermQSO π α hα).coeff := by
+  intro i j k hki _
+  exact False.elim (hki (Fin.ext (by omega)))
+
 /-- For every `x ∈ simplex (Fin (n + 1))`, `V_α x` lands in `upperSimplex n` ($x'_m \ge 1/2$). -/
 theorem convexPermQSO_apply_mem_upperSimplex {n : ℕ} (π : Equiv.Perm (Fin n)) {α : ℝ}
     (hα : α ∈ Set.Icc (0 : ℝ) 1) {x : Fin (n + 1) → ℝ} (hx : x ∈ simplex (Fin (n + 1))) :
@@ -1017,5 +1033,12 @@ theorem convexLimitPt_castSucc {n : ℕ} (π : Equiv.Perm (Fin n)) (x : Fin (n +
   simp
 
 end LimitPoints
+
+attribute [nolint defsWithUnderscore]
+  IsRegularQSO IsErgodicQSO omegaLimitSet IsLyapunovOn IsLyapunov
+  simplexBoundary simplexInterior fMap lastVertex gammaSet upperSimplex
+  cycleSum fixedCoord invariantZeroFace invariantCycleLevel
+  invariantCycleRatio fixedManifold permCoeff permQSO convexPermQSO
+  permOrbit idLimitPt permLimitPt convexLimitPt
 
 end Papers.arxiv_2210_05107

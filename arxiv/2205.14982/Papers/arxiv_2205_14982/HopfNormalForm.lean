@@ -54,13 +54,13 @@ axioms.
 ## Source correspondence
 
 * `Athero.tex`:
-  - Section 3.2 (`\label{sec:bifurcation}`), first Lyapunov coefficient `α = Re(c₁(0))` at Hopf
+  - Section 3.2 (Bifurcation analysis), first Lyapunov coefficient `α = Re(c₁(0))` at Hopf
     bifurcation: `hopfChart`, `hopfTransformedField`, `hasFDerivAt_hopfTransformedField_zero`,
     `isLocalForwardODESol_hopfTransformedField_iff`, `canonicalHopfCubicCoeff`,
     `planarHopfCubicCoeff`, `matcontHopfAlpha`, `kuznetsovFirstLyapunov`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14982
 
@@ -71,7 +71,7 @@ open scoped ContDiff NNReal Topology
 
 /-- Canonical real Hopf coordinate chart mapping `(u, w)` near `(0, 0)` to physical coordinates
 `(x₀ + u, y₀ - (a₁₁ / a₁₂) * u - (ω / a₁₂) * w)` near `q₀ = (x₀, y₀)`. -/
-noncomputable def hopfChart (q₀ : ℝ × ℝ) (a₁₁ a₁₂ om : ℝ) (uw : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def hopfChart (q₀ : ℝ × ℝ) (a₁₁ a₁₂ om : ℝ) (uw : ℝ × ℝ) : ℝ × ℝ :=
   (q₀.1 + uw.1, q₀.2 - (a₁₁ / a₁₂) * uw.1 - (om / a₁₂) * uw.2)
 
 /-- Defining equation for `hopfChart`. -/
@@ -90,7 +90,7 @@ theorem hopfChart_zero (q₀ : ℝ × ℝ) (a₁₁ a₁₂ om : ℝ) :
   ext <;> simp
 
 /-- Inverse real Hopf coordinate chart mapping `(x, y)` near `q₀` to `(u, w)` near `(0, 0)`. -/
-noncomputable def hopfChartInv (q₀ : ℝ × ℝ) (a₁₁ a₁₂ om : ℝ) (xy : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def hopfChartInv (q₀ : ℝ × ℝ) (a₁₁ a₁₂ om : ℝ) (xy : ℝ × ℝ) : ℝ × ℝ :=
   (xy.1 - q₀.1, -(a₁₁ / om) * (xy.1 - q₀.1) - (a₁₂ / om) * (xy.2 - q₀.2))
 
 /-- Defining equation for `hopfChartInv`. -/
@@ -160,7 +160,7 @@ private lemma hopfChartInv_eq_hopfLinearEquiv_symm (q₀ : ℝ × ℝ) {a₁₁ 
   ext <;> simp only [hopfChartInv_def, Prod.fst_sub, Prod.snd_sub] <;> ring
 
 /-- Transformed planar vector field in canonical Hopf coordinates `(u, w)`. -/
-noncomputable def hopfTransformedField (F : ℝ × ℝ → ℝ × ℝ) (q₀ : ℝ × ℝ) (a₁₁ a₁₂ om : ℝ)
+@[expose] noncomputable def hopfTransformedField (F : ℝ × ℝ → ℝ × ℝ) (q₀ : ℝ × ℝ) (a₁₁ a₁₂ om : ℝ)
     (uw : ℝ × ℝ) : ℝ × ℝ :=
   let xy := hopfChart q₀ a₁₁ a₁₂ om uw
   let v := F xy
@@ -302,27 +302,32 @@ theorem isLocalForwardODESol_hopfTransformedField_iff {F : ℝ × ℝ → ℝ ×
 /-! ### 2. Partial Derivative Extractors and First Lyapunov Coefficients -/
 
 /-- Second-order partial derivative `∂²_{uu} G(0, 0)` at the origin. -/
-noncomputable def pderiv20 (G : ℝ × ℝ → ℝ) : ℝ := deriv (deriv (fun u ↦ G (u, 0))) 0
+@[expose] noncomputable def pderiv20 (G : ℝ × ℝ → ℝ) : ℝ :=
+  deriv (deriv (fun u ↦ G (u, 0))) 0
 
 /-- Mixed second-order partial derivative `∂_u ∂_w G(0, 0)` at the origin. -/
-noncomputable def pderiv11 (G : ℝ × ℝ → ℝ) : ℝ := deriv (fun u ↦ deriv (fun w ↦ G (u, w)) 0) 0
+@[expose] noncomputable def pderiv11 (G : ℝ × ℝ → ℝ) : ℝ :=
+  deriv (fun u ↦ deriv (fun w ↦ G (u, w)) 0) 0
 
 /-- Second-order partial derivative `∂²_{ww} G(0, 0)` at the origin. -/
-noncomputable def pderiv02 (G : ℝ × ℝ → ℝ) : ℝ := deriv (deriv (fun w ↦ G (0, w))) 0
+@[expose] noncomputable def pderiv02 (G : ℝ × ℝ → ℝ) : ℝ :=
+  deriv (deriv (fun w ↦ G (0, w))) 0
 
 /-- Third-order partial derivative `∂³_{uuu} G(0, 0)` at the origin. -/
-noncomputable def pderiv30 (G : ℝ × ℝ → ℝ) : ℝ := deriv (deriv (deriv (fun u ↦ G (u, 0)))) 0
+@[expose] noncomputable def pderiv30 (G : ℝ × ℝ → ℝ) : ℝ :=
+  deriv (deriv (deriv (fun u ↦ G (u, 0)))) 0
 
 /-- Mixed third-order partial derivative `∂²_{uu} ∂_w G(0, 0)` at the origin. -/
-noncomputable def pderiv21 (G : ℝ × ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def pderiv21 (G : ℝ × ℝ → ℝ) : ℝ :=
   deriv (deriv (fun u ↦ deriv (fun w ↦ G (u, w)) 0)) 0
 
 /-- Mixed third-order partial derivative `∂_u ∂²_{ww} G(0, 0)` at the origin. -/
-noncomputable def pderiv12 (G : ℝ × ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def pderiv12 (G : ℝ × ℝ → ℝ) : ℝ :=
   deriv (fun u ↦ deriv (deriv (fun w ↦ G (u, w))) 0) 0
 
 /-- Third-order partial derivative `∂³_{www} G(0, 0)` at the origin. -/
-noncomputable def pderiv03 (G : ℝ × ℝ → ℝ) : ℝ := deriv (deriv (deriv (fun w ↦ G (0, w)))) 0
+@[expose] noncomputable def pderiv03 (G : ℝ × ℝ → ℝ) : ℝ :=
+  deriv (deriv (deriv (fun w ↦ G (0, w)))) 0
 
 /-- Defining equation for `pderiv20`. -/
 theorem pderiv20_def (G : ℝ × ℝ → ℝ) : pderiv20 G = deriv (deriv (fun u ↦ G (u, 0))) 0 := rfl
@@ -352,7 +357,7 @@ theorem pderiv03_def (G : ℝ × ℝ → ℝ) :
 
 /-- Guckenheimer–Holmes (1983, Eq. 3.4.11) canonical cubic Hopf coefficient for a planar vector
 field `G : ℝ × ℝ → ℝ × ℝ` in canonical Hopf coordinates with linear part `(-om * w, om * u)`. -/
-noncomputable def canonicalHopfCubicCoeff (G : ℝ × ℝ → ℝ × ℝ) (om : ℝ) : ℝ :=
+@[expose] noncomputable def canonicalHopfCubicCoeff (G : ℝ × ℝ → ℝ × ℝ) (om : ℝ) : ℝ :=
   let G₁ := fun p ↦ (G p).1
   let G₂ := fun p ↦ (G p).2
   ((pderiv30 G₁ + pderiv12 G₁ + pderiv21 G₂ + pderiv03 G₂) +
@@ -370,7 +375,7 @@ theorem canonicalHopfCubicCoeff_def (G : ℝ × ℝ → ℝ × ℝ) (om : ℝ) :
 
 /-- Canonical cubic Hopf coefficient of a general planar vector field `F` at equilibrium `q₀` with
 Hopf linearization matrix `J` (`J.trace = 0`, `0 < J.det`, `J 0 1 ≠ 0`). -/
-noncomputable def planarHopfCubicCoeff (F : ℝ × ℝ → ℝ × ℝ) (q₀ : ℝ × ℝ)
+@[expose] noncomputable def planarHopfCubicCoeff (F : ℝ × ℝ → ℝ × ℝ) (q₀ : ℝ × ℝ)
     (J : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   canonicalHopfCubicCoeff (hopfTransformedField F q₀ (J 0 0) (J 0 1) (Real.sqrt J.det))
     (Real.sqrt J.det)
@@ -384,7 +389,7 @@ theorem planarHopfCubicCoeff_def (F : ℝ × ℝ → ℝ × ℝ) (q₀ : ℝ × 
 
 /-- MATCONT normal-form real part `α = Re(c₁(0))` for a planar vector field `F` at equilibrium
 `q₀` with Hopf linearization `J` (using unit-Euclidean right eigenvector normalization). -/
-noncomputable def matcontHopfAlpha (F : ℝ × ℝ → ℝ × ℝ) (q₀ : ℝ × ℝ)
+@[expose] noncomputable def matcontHopfAlpha (F : ℝ × ℝ → ℝ × ℝ) (q₀ : ℝ × ℝ)
     (J : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   4 * planarHopfCubicCoeff F q₀ J / (1 - J 1 0 / J 0 1)
 
@@ -394,7 +399,7 @@ theorem matcontHopfAlpha_def (F : ℝ × ℝ → ℝ × ℝ) (q₀ : ℝ × ℝ)
 
 /-- Kuznetsov first Lyapunov coefficient `l₁(0) = Re(c₁(0)) / ω₀` for a planar vector field `F`
 at equilibrium `q₀` with Hopf linearization `J`. -/
-noncomputable def kuznetsovFirstLyapunov (F : ℝ × ℝ → ℝ × ℝ) (q₀ : ℝ × ℝ)
+@[expose] noncomputable def kuznetsovFirstLyapunov (F : ℝ × ℝ → ℝ × ℝ) (q₀ : ℝ × ℝ)
     (J : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   matcontHopfAlpha F q₀ J / Real.sqrt J.det
 
@@ -1097,7 +1102,7 @@ theorem pderiv_of_cubic_jet_add_pow_four (g : ℝ × ℝ → ℝ)
 
 /-- Canonical radial Hopf normal-form vector field
 `(-om * w + c * u * (u ^ 2 + w ^ 2), om * u + c * w * (u ^ 2 + w ^ 2))`. -/
-def radialHopfField (om c : ℝ) (uw : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] def radialHopfField (om c : ℝ) (uw : ℝ × ℝ) : ℝ × ℝ :=
   (-om * uw.2 + c * uw.1 * (uw.1 ^ 2 + uw.2 ^ 2),
     om * uw.1 + c * uw.2 * (uw.1 ^ 2 + uw.2 ^ 2))
 
@@ -1113,7 +1118,7 @@ theorem radialHopfField_def (om c : ℝ) (uw : ℝ × ℝ) :
       (-om * w + c * u * (u ^ 2 + w ^ 2), om * u + c * w * (u ^ 2 + w ^ 2)) := rfl
 
 /-- Linearization matrix `[[0, -om], [om, 0]]` of `radialHopfField om c` at `(0, 0)`. -/
-def radialHopfMatrix (om : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def radialHopfMatrix (om : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = 0 then (if j = 0 then 0 else -om) else (if j = 0 then om else 0)
 

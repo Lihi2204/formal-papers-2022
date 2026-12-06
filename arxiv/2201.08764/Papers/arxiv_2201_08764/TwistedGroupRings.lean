@@ -63,15 +63,15 @@ building directly on `TauCeti.CrossedSystem` and `PaperLib.Algebra.CrossedProduc
 
 ## Source correspondence
 
-- Definition 5 & ring/isomorphism properties (lines 222–230): `RingFactorSet.toCrossedSystem`,
+- Definition 6 & ring/isomorphism properties (lines 222–230): `RingFactorSet.toCrossedSystem`,
   `TwistedGroupRing`, `TwistedGroupRing.basis`, `TwistedGroupRing.repr_mul_apply`,
   `TwistedGroupRing.extToUnits`, `RingFactorSet.EquivWitness.toTwistedGroupRingEquiv`,
   `RingFactorSet.Equiv.nonempty_twistedGroupRing_ringEquiv`.
-- Regular representation in  (lines 235–237): `TwistedGroupRing.leftRegRep`,
+- Regular representation in Theorem 4 (lines 235–237): `TwistedGroupRing.leftRegRep`,
   `TwistedGroupRing.leftRegRep_isAssociatedWith`, `TwistedGroupRing.rank_eq_card`,
   `three_le_rank_twistedGroupRing`, `TwistedGroupRing.diagLeftRegRep`,
   `three_le_rank_fin_three_twistedGroupRing`.
-- Algebra criterion in  (lines 273–279): `TwistedGroupRing.IsCentralKAlgebra`,
+- Algebra criterion in Theorem 6 (lines 273–279): `TwistedGroupRing.IsCentralKAlgebra`,
   `TwistedGroupRing.isCentralKAlgebra_iff`,
   `RingFactorSet.IsProjectiveExt.twistedGroupRingAlgebra`.
 - Proposition 3 & summary (lines 282–298):
@@ -85,18 +85,18 @@ building directly on `TauCeti.CrossedSystem` and `PaperLib.Algebra.CrossedProduc
 
 ## Formalization Notes
 
-- In  (lines 235–237), $K(G; H)$ has left $K$-rank $|G|$, which satisfies
+- In Theorem 4 (lines 235–237), $K(G; H)$ has left $K$-rank $|G|$, which satisfies
   $\mathrm{rank}_K\, K(G; H) \ge 3$ (the Section 2 standing condition for a $G$-lattice over $K$)
   precisely when $|G| \ge 3$ (`three_le_rank_twistedGroupRing`); for arbitrary groups $G$
   (including $|G| < 3$), the three-fold free sum $K(G; H)^3$ (`diagLeftRegRep`,
   `three_le_rank_fin_three_twistedGroupRing`) unconditionally has rank $\ge 3$ and realizes $H$.
-- In the proof of  (line 278), specializing $\overline{g}(a\overline{h}) =
+- In the proof of Theorem 6 (line 278), specializing $\overline{g}(a\overline{h}) =
   a(\overline{g}\overline{h})$ at $h = 1$ yields $\chi(g)(a)\overline{g} =
   \overline{g}(a\overline{1}) = a\overline{g}$ (written with factors transposed as
   $(a\overline{1})\overline{g}$ in the middle step); the theorem statement itself holds as stated.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08764
 
@@ -118,11 +118,11 @@ def RingFactorSet.toCrossedSystem {K G : Type*} [DivisionRing K] [Group G]
 
 @[simp, grind =] theorem RingFactorSet.toCrossedSystem_action_apply {K G : Type*}
     [DivisionRing K] [Group G] (F : RingFactorSet K G) (g : G) (a : K) :
-    F.toCrossedSystem.action g a = F.ringAut g a := rfl
+    F.toCrossedSystem.action g a = F.ringAut g a := by rfl
 
 @[simp, grind =] theorem RingFactorSet.toCrossedSystem_factor {K G : Type*}
     [DivisionRing K] [Group G] (F : RingFactorSet K G) (g h : G) :
-    F.toCrossedSystem.factor g h = F.cocycle g h := rfl
+    F.toCrossedSystem.factor g h = F.cocycle g h := by rfl
 
 /-- The twisted group ring $K(G; H)$ associated with a division-ring factor system
 `F : RingFactorSet K G`, realized as the noncommutative crossed-product ring
@@ -132,6 +132,15 @@ abbrev TwistedGroupRing {K G : Type*} [DivisionRing K] [Group G] (F : RingFactor
   TauCeti.CrossedSystem.Algebra F.toCrossedSystem
 
 namespace TwistedGroupRing
+
+private lemma val_monomialUnit {K G : Type*} [DivisionRing K] [Group G]
+    (c : TauCeti.CrossedSystem ℤ K G) (u : Kˣ) (g : G) :
+    (PaperLib.CrossedSystem.Algebra.monomialUnit c u g : TauCeti.CrossedSystem.Algebra c) =
+      (u : K) • TauCeti.CrossedSystem.Algebra.basis c g := by
+  rw [PaperLib.CrossedSystem.Algebra.monomialUnit_def, Units.val_mul, Units.coe_map,
+    PaperLib.CrossedSystem.Algebra.basisUnit_def]
+  exact (TauCeti.CrossedSystem.Algebra.smul_def (u : K)
+    (TauCeti.CrossedSystem.Algebra.basis c g)).symm
 
 section RingAndBasis
 variable {K G : Type*} [DivisionRing K] [Group G] {F : RingFactorSet K G}
@@ -230,15 +239,6 @@ theorem repr_mul_apply [Fintype G] [DecidableEq G] (u v : TwistedGroupRing F) (k
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
     rw [← eq_inv_mul_of_mul_eq hp]
 
-private lemma val_monomialUnit {K G : Type*} [DivisionRing K] [Group G]
-    (c : TauCeti.CrossedSystem ℤ K G) (u : Kˣ) (g : G) :
-    (PaperLib.CrossedSystem.Algebra.monomialUnit c u g : TauCeti.CrossedSystem.Algebra c) =
-      (u : K) • TauCeti.CrossedSystem.Algebra.basis c g := by
-  rw [PaperLib.CrossedSystem.Algebra.monomialUnit_def, Units.val_mul, Units.coe_map,
-    PaperLib.CrossedSystem.Algebra.basisUnit_def]
-  exact (TauCeti.CrossedSystem.Algebra.smul_def (u : K)
-    (TauCeti.CrossedSystem.Algebra.basis c g)).symm
-
 /-- Multiplicative group embedding $H(\chi, [-,-]) \hookrightarrow K(G; H)^\times$ sending
 `⟨u, g⟩` to `PaperLib.CrossedSystem.Algebra.monomialUnit F.toCrossedSystem u g`. -/
 noncomputable def extToUnits (F : RingFactorSet K G) :
@@ -247,8 +247,10 @@ noncomputable def extToUnits (F : RingFactorSet K G) :
   map_one' := Units.ext <| by simp
   map_mul' x y := Units.ext <| by
     simp only [Units.val_mul, val_monomialUnit,
-      TauCeti.CrossedSystem.Algebra.smul_basis_mul_smul_basis]
-    rfl
+      TauCeti.CrossedSystem.Algebra.smul_basis_mul_smul_basis, SchreierExt.mul_coeff,
+      SchreierExt.mul_base, RingFactorSet.coe_toSchreierFactorSet_aut_apply,
+      RingFactorSet.toSchreierFactorSet_cocycle, RingFactorSet.toCrossedSystem_action_apply,
+      RingFactorSet.toCrossedSystem_factor]
 
 @[simp, grind =] theorem coe_extToUnits_apply (F : RingFactorSet K G) (x : RingSchreierExt F) :
     (extToUnits F x : TwistedGroupRing F) = (x.coeff : K) • basis F x.base :=
@@ -293,14 +295,16 @@ theorem EquivWitness.symm {μ : G → Kˣ} (hμ : F.EquivWitness F' μ) :
 `basis F g ↦ (μ g : K) • basis F' g` and fixing `K`. -/
 noncomputable def EquivWitness.toTwistedGroupRingAlgEquiv {μ : G → Kˣ}
     (hμ : F.EquivWitness F' μ) : TwistedGroupRing F ≃ₐ[ℤ] TwistedGroupRing F' :=
-  TauCeti.CrossedSystem.Algebra.gaugeEquiv F'.toCrossedSystem F.toCrossedSystem μ hμ.2.2
+  TauCeti.CrossedSystem.Algebra.gaugeEquiv F'.toCrossedSystem F.toCrossedSystem μ
+    (equivWitness_iff.mp hμ).2.2
     (fun g d ↦ by
       change F.ringAut g d = (μ g : K) * F'.ringAut g d * (↑(μ g)⁻¹ : K)
-      rw [hμ.1 g d]; simp [mul_assoc])
+      rw [(equivWitness_iff.mp hμ).1 g d]; simp [mul_assoc])
     (fun g h ↦ by
       have hc : (F.cocycle g h : K) * (μ (g * h) : K) =
           (μ g : K) * F'.ringAut g (μ h : K) * (F'.cocycle g h : K) := by
-        simpa [Units.val_mul] using congrArg (Units.val : Kˣ → K) (hμ.2.1 g h)
+        simpa [Units.val_mul] using
+          congrArg (Units.val : Kˣ → K) ((equivWitness_iff.mp hμ).2.1 g h)
       change (F.cocycle g h : K) =
         (μ g : K) * F'.ringAut g (μ h : K) * (F'.cocycle g h : K) * (↑(μ (g * h))⁻¹ : K)
       calc (F.cocycle g h : K)
@@ -343,8 +347,9 @@ noncomputable def EquivWitness.toTwistedGroupRingEquiv {μ : G → Kˣ}
 
 /-- Equivalent division-ring factor systems define isomorphic twisted group rings. -/
 theorem Equiv.nonempty_twistedGroupRing_ringEquiv (h : F.Equiv F') :
-    Nonempty (TwistedGroupRing F ≃+* TwistedGroupRing F') :=
-  let ⟨_, hμ⟩ := h; ⟨hμ.toTwistedGroupRingEquiv⟩
+    Nonempty (TwistedGroupRing F ≃+* TwistedGroupRing F') := by
+  rw [equiv_iff] at h
+  exact let ⟨_, hμ⟩ := h; ⟨hμ.toTwistedGroupRingEquiv⟩
 
 end TwistedGroupRingIso
 
@@ -384,12 +389,13 @@ noncomputable def leftRegRep {K G : Type*} [DivisionRing K] [Group G] (F : RingF
 
 @[simp, grind =] theorem leftRegRep_apply {K G : Type*} [DivisionRing K] [Group G]
     (F : RingFactorSet K G) (g : G) (v : TwistedGroupRing F) :
-    leftRegRep F g v = basis F g * v := rfl
+    leftRegRep F g v = basis F g * v := by rfl
 
 /-- `leftRegRep F` is associated with the given factor system `F`. -/
 theorem leftRegRep_isAssociatedWith {K G : Type*} [DivisionRing K] [Group G]
-    (F : RingFactorSet K G) : (leftRegRep F).IsAssociatedWith F :=
-  ⟨fun g a v ↦ basis_mul_smul g a v, fun g h ↦ SemilinearAut.ext fun v ↦ by
+    (F : RingFactorSet K G) : (leftRegRep F).IsAssociatedWith F := by
+  rw [SemilinearProjectiveRep.isAssociatedWith_iff]
+  exact ⟨fun g a v ↦ basis_mul_smul g a v, fun g h ↦ SemilinearAut.ext fun v ↦ by
     change basis F g * (basis F h * v) = (F.cocycle g h : K) • (basis F (g * h) * v)
     rw [← mul_assoc, TauCeti.CrossedSystem.Algebra.basis_mul_basis,
       ← TauCeti.CrossedSystem.Algebra.smul_def, smul_mul_assoc]
@@ -439,12 +445,13 @@ noncomputable def diagLeftRegRep {K G : Type*} [DivisionRing K] [Group G] (F : R
 
 @[simp, grind =] theorem diagLeftRegRep_apply {K G : Type*} [DivisionRing K] [Group G]
     (F : RingFactorSet K G) (g : G) (v : Fin 3 → TwistedGroupRing F) (i : Fin 3) :
-    diagLeftRegRep F g v i = basis F g * v i := rfl
+    diagLeftRegRep F g v i = basis F g * v i := by rfl
 
 /-- `diagLeftRegRep F` is associated with the factor system `F`. -/
 theorem diagLeftRegRep_isAssociatedWith {K G : Type*} [DivisionRing K] [Group G]
-    (F : RingFactorSet K G) : (diagLeftRegRep F).IsAssociatedWith F :=
-  ⟨fun g a v ↦ funext fun i ↦ basis_mul_smul g a (v i),
+    (F : RingFactorSet K G) : (diagLeftRegRep F).IsAssociatedWith F := by
+  rw [SemilinearProjectiveRep.isAssociatedWith_iff]
+  exact ⟨fun g a v ↦ funext fun i ↦ basis_mul_smul g a (v i),
     fun g h ↦ SemilinearAut.ext fun v ↦ funext fun i ↦ by
       change basis F g * (basis F h * v i) = (F.cocycle g h : K) • (basis F (g * h) * v i)
       rw [← mul_assoc, TauCeti.CrossedSystem.Algebra.basis_mul_basis,
@@ -514,12 +521,12 @@ def IsCentralKAlgebra (F : RingFactorSet K G) : Prop :=
 theorem isCentralKAlgebra_def (F : RingFactorSet K G) :
     IsCentralKAlgebra F =
       ∀ (a : K) (u v : TwistedGroupRing F),
-        (a • u) * v = a • (u * v) ∧ u * (a • v) = a • (u * v) := rfl
+        (a • u) * v = a • (u * v) ∧ u * (a • v) = a • (u * v) := by rfl
 /-- Unfolded equivalence form of `TwistedGroupRing.IsCentralKAlgebra`. -/
 theorem isCentralKAlgebra_iff_forall {F : RingFactorSet K G} :
     IsCentralKAlgebra F ↔
       ∀ (a : K) (u v : TwistedGroupRing F),
-        (a • u) * v = a • (u * v) ∧ u * (a • v) = a • (u * v) := Iff.rfl
+        (a • u) * v = a • (u * v) ∧ u * (a • v) = a • (u * v) := (Iff.rfl)
 
 /-- Factor-system characterization of when $K(G; H)$ is a central $K$-algebra:
 `TwistedGroupRing.IsCentralKAlgebra F` holds if and only if `F` is a projective extension
@@ -568,16 +575,17 @@ variable {K G : Type*} [Field K] [Group G] {F : RingFactorSet K G}
 /-- Over a field `K`, any projective factor system `h : F.IsProjectiveExt` equips
 `TwistedGroupRing F` with a canonical `Algebra K (TwistedGroupRing F)` structure compatible with
 its left `K`-module scalar multiplication. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def IsProjectiveExt.twistedGroupRingAlgebra (h : F.IsProjectiveExt) :
     Algebra K (TwistedGroupRing F) :=
   Algebra.ofModule (fun a u v ↦ smul_mul_assoc a u v)
-    (fun a u v ↦ ((TwistedGroupRing.isCentralKAlgebra_iff.mpr ⟨h, mul_comm⟩) a u v).2)
+    (fun a u v ↦ ((TwistedGroupRing.isCentralKAlgebra_iff_forall.mp
+      (TwistedGroupRing.isCentralKAlgebra_iff.mpr ⟨h, mul_comm⟩)) a u v).2)
 
 /-- Scalar multiplication in `h.twistedGroupRingAlgebra` agrees definitionally with `•`. -/
 @[simp, grind =] theorem IsProjectiveExt.twistedGroupRingAlgebra_smul (h : F.IsProjectiveExt)
     (a : K) (u : TwistedGroupRing F) :
-    @SMul.smul K (TwistedGroupRing F) h.twistedGroupRingAlgebra.toSMul a u = a • u := rfl
+    @SMul.smul K (TwistedGroupRing F) h.twistedGroupRingAlgebra.toSMul a u = a • u := by rfl
 /-- The `algebraMap` of `h.twistedGroupRingAlgebra` equals `(TwistedGroupRing.inc F).toRingHom`. -/
 @[simp] theorem IsProjectiveExt.twistedGroupRingAlgebra_algebraMap
     (h : F.IsProjectiveExt) :
@@ -608,14 +616,14 @@ noncomputable def IsAssociatedWith.toSemilinearAction (hρ : ρ.IsAssociatedWith
     ext v
     change ρ 1 v = v
     rw [isNormalized_iff.mp hρ.isNormalized, SemilinearAut.one_apply]
-  operator_smul g d v := hρ.1 g d v
+  operator_smul g d v := (SemilinearProjectiveRep.isAssociatedWith_iff.mp hρ).1 g d v
   operator_mul g h v := by
     change (ρ g * ρ h) v = (F.cocycle g h : K) • ρ (g * h) v
-    rw [hρ.2 g h, SemilinearAut.units_smul_apply]
+    rw [(SemilinearProjectiveRep.isAssociatedWith_iff.mp hρ).2 g h, SemilinearAut.units_smul_apply]
 
 @[simp, grind =] theorem IsAssociatedWith.toSemilinearAction_operator_apply
     (hρ : ρ.IsAssociatedWith F) (g : G) (v : V) :
-    hρ.toSemilinearAction.operator g v = ρ g v := rfl
+    hρ.toSemilinearAction.operator g v = ρ g v := by rfl
 
 /-- Left `Module (TwistedGroupRing F) V` induced by `hρ : ρ.IsAssociatedWith F` via
 `TauCeti.CrossedSystem.SemilinearAction.module`. -/
@@ -633,12 +641,12 @@ noncomputable def IsAssociatedWith.twistedSmul (hρ : ρ.IsAssociatedWith F)
 /-- Definitional unfolding of `hρ.twistedSmul`. -/
 theorem IsAssociatedWith.twistedSmul_def (hρ : ρ.IsAssociatedWith F)
     (s : TwistedGroupRing F) (v : V) :
-    hρ.twistedSmul s v = hρ.toSemilinearAction.toAlgHom s v := rfl
+    hρ.twistedSmul s v = hρ.toSemilinearAction.toAlgHom s v := by rfl
 
 /-- Definitional agreement between `hρ.twistedSmul` and `hρ.twistedGroupRingModule.toSMul`. -/
 theorem IsAssociatedWith.twistedSmul_eq_smul (hρ : ρ.IsAssociatedWith F)
     (s : TwistedGroupRing F) (v : V) :
-    hρ.twistedSmul s v = @SMul.smul _ _ hρ.twistedGroupRingModule.toSMul s v := rfl
+    hρ.twistedSmul s v = @SMul.smul _ _ hρ.twistedGroupRingModule.toSMul s v := by rfl
 
 @[grind =] theorem IsAssociatedWith.twistedSmul_smul_basis (hρ : ρ.IsAssociatedWith F)
     (a : K) (g : G) (v : V) :
@@ -730,7 +738,7 @@ noncomputable def restrictModule (F : RingFactorSet K G) (M : Type*) [AddCommGro
 /-- Definitional action `(inc F a) • m` of `a : K` in `restrictModule F M`. -/
 theorem restrictModule_smul (F : RingFactorSet K G) {M : Type*} [AddCommGroup M]
     [Module (TwistedGroupRing F) M] (a : K) (m : M) :
-    @SMul.smul K M (restrictModule F M).toSMul a m = inc F a • m := rfl
+    @SMul.smul K M (restrictModule F M).toSMul a m = inc F a • m := by rfl
 
 /-- `ℤ`-algebra homomorphism `TwistedGroupRing F →ₐ[ℤ] Module.End ℤ M` encoding scalar
 multiplication on any left `TwistedGroupRing F`-module `M`. -/
@@ -752,7 +760,7 @@ noncomputable def algHomOfModule (F : RingFactorSet K G) (M : Type*) [AddCommGro
 
 @[simp, grind =] theorem algHomOfModule_apply (F : RingFactorSet K G) (M : Type*)
     [AddCommGroup M] [Module (TwistedGroupRing F) M] (s : TwistedGroupRing F) (m : M) :
-    algHomOfModule F M s m = s • m := rfl
+    algHomOfModule F M s m = s • m := by rfl
 
 /-- Canonical `TauCeti.CrossedSystem.SemilinearAction` extracted from any left
 `TwistedGroupRing F`-module `M` via `TauCeti.CrossedSystem.SemilinearAction.ofAlgHom`. -/
@@ -815,15 +823,16 @@ noncomputable def repOfModule (F : RingFactorSet K G) (M : Type*) [AddCommGroup 
       (@EquivLike.toFunLike _ _ _ (@SemilinearAut.instEquivLike K M _ _ (restrictModule F M)))
       (@DFunLike.coe (@SemilinearProjectiveRep G K M _ _ _ (restrictModule F M)) _ _
         (@SemilinearProjectiveRep.instFunLike G K M _ _ _ (restrictModule F M))
-        (repOfModule F M) g) m = basis F g • m := rfl
+        (repOfModule F M) g) m = basis F g • m := by rfl
 
 /-- The representation `repOfModule F M` extracted from any `TwistedGroupRing F`-module `M` is
 associated with `F`. -/
 theorem repOfModule_isAssociatedWith (F : RingFactorSet K G) (M : Type*) [AddCommGroup M]
     [Module (TwistedGroupRing F) M] :
     @SemilinearProjectiveRep.IsAssociatedWith G K M _ _ _ (restrictModule F M)
-      (repOfModule F M) F :=
-  ⟨fun g a m ↦ by
+      (repOfModule F M) F := by
+  rw [@SemilinearProjectiveRep.isAssociatedWith_iff G K M _ _ _ (restrictModule F M)]
+  exact ⟨fun g a m ↦ by
       let _ : Module K M := restrictModule F M
       have h := (semilinearActionOfModule F M).operator_smul g a m
       rwa [semilinearActionOfModule_operator_apply, semilinearActionOfModule_operator_apply] at h,

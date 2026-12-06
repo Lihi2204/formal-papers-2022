@@ -56,7 +56,7 @@ optimality of the fourth problem of Susa Mathematical Text No. 26 from Heydari a
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_11139
 
@@ -83,12 +83,12 @@ private theorem stripArea_apply (T : EuclideanTrapezoid) (n j : ℕ) :
 /-! ### Sexagesimal Place-Value Helpers -/
 
 /-- Exact rational value `d₀ + d₁ / 60 + d₂ / 3600` of a sexagesimal fraction `d₀;d₁,d₂`. -/
-def sexagFrac (d₀ d₁ d₂ : ℚ) : ℚ :=
+@[expose] def sexagFrac (d₀ d₁ d₂ : ℚ) : ℚ :=
   d₀ + d₁ / 60 + d₂ / 3600
 
 /-- Exact rational value `d₂ * 3600 + d₁ * 60 + d₀` of a three-place sexagesimal integer
 `d₂,d₁,d₀`. -/
-def sexagInt (d₂ d₁ d₀ : ℚ) : ℚ :=
+@[expose] def sexagInt (d₂ d₁ d₀ : ℚ) : ℚ :=
   d₂ * 3600 + d₁ * 60 + d₀
 
 /-- Evaluation of `sexagFrac 1 40 0 = 5 / 3` (`1;40`). -/
@@ -190,33 +190,33 @@ namespace PartyWallPartition
 variable {T : RightTrapezoid}
 
 /-- Length `c = LK` of the left vertical edge of the party wall at horizontal coordinate `h₁`. -/
-noncomputable def leftWallEdge (P : PartyWallPartition T) : ℝ :=
+@[expose] noncomputable def leftWallEdge (P : PartyWallPartition T) : ℝ :=
   T.toEuclideanTrapezoid.transversalLength P.h₁
 
 /-- Length `e = NM` of the right vertical edge of the party wall at horizontal coordinate
 `h₁ + h₀`. -/
-noncomputable def rightWallEdge (P : PartyWallPartition T) : ℝ :=
+@[expose] noncomputable def rightWallEdge (P : PartyWallPartition T) : ℝ :=
   T.toEuclideanTrapezoid.transversalLength (P.h₁ + P.h₀)
 
 /-- Length `d̄ = FE` of the middle line bisecting the thickness of the party wall at horizontal
 coordinate `h₁ + h₀ / 2`. -/
-noncomputable def wallMidline (P : PartyWallPartition T) : ℝ :=
+@[expose] noncomputable def wallMidline (P : PartyWallPartition T) : ℝ :=
   T.toEuclideanTrapezoid.transversalLength (P.h₁ + P.h₀ / 2)
 
 /-- Difference `x = c - e = GK` between the left and right edges of the party wall. -/
-noncomputable def wallEdgeDiff (P : PartyWallPartition T) : ℝ :=
+@[expose] noncomputable def wallEdgeDiff (P : PartyWallPartition T) : ℝ :=
   P.leftWallEdge - P.rightWallEdge
 
 /-- Base area `S₀ = ((c + e) * h₀) / 2` of the party-wall trapezoid `KMNL`. -/
-noncomputable def wallArea (P : PartyWallPartition T) : ℝ :=
+@[expose] noncomputable def wallArea (P : PartyWallPartition T) : ℝ :=
   ((P.leftWallEdge + P.rightWallEdge) * P.h₀) / 2
 
 /-- Area `S_{AKLD} = ((a + c) * h₁) / 2` of the left brother's trapezoidal land `AKLD`. -/
-noncomputable def leftLandArea (P : PartyWallPartition T) : ℝ :=
+@[expose] noncomputable def leftLandArea (P : PartyWallPartition T) : ℝ :=
   ((T.baseLeft + P.leftWallEdge) * P.h₁) / 2
 
 /-- Area `S_{MBCN} = ((e + b) * h₂) / 2` of the right brother's trapezoidal land `MBCN`. -/
-noncomputable def rightLandArea (P : PartyWallPartition T) : ℝ :=
+@[expose] noncomputable def rightLandArea (P : PartyWallPartition T) : ℝ :=
   ((P.rightWallEdge + T.baseRight) * P.h₂) / 2
 
 /-- Positivity of the left party-wall edge `c = LK > 0`. -/
@@ -243,7 +243,7 @@ theorem wallMidline_pos (P : PartyWallPartition T) : 0 < P.wallMidline := by
   exact T.toEuclideanTrapezoid.transversalLength_pos hpos hle
 
 /-- Left brother's sub-trapezoid `AKLD` realized as a `EuclideanTrapezoid`. -/
-noncomputable def leftTrapezoid (P : PartyWallPartition T) : EuclideanTrapezoid where
+@[expose] noncomputable def leftTrapezoid (P : PartyWallPartition T) : EuclideanTrapezoid where
   baseLeft := T.baseLeft
   baseRight := P.leftWallEdge
   height := P.h₁
@@ -254,7 +254,7 @@ noncomputable def leftTrapezoid (P : PartyWallPartition T) : EuclideanTrapezoid 
   height_pos := P.h₁_pos
 
 /-- Party-wall sub-trapezoid `KMNL` realized as a `EuclideanTrapezoid`. -/
-noncomputable def wallTrapezoid (P : PartyWallPartition T) : EuclideanTrapezoid where
+@[expose] noncomputable def wallTrapezoid (P : PartyWallPartition T) : EuclideanTrapezoid where
   baseLeft := P.leftWallEdge
   baseRight := P.rightWallEdge
   height := P.h₀
@@ -265,7 +265,7 @@ noncomputable def wallTrapezoid (P : PartyWallPartition T) : EuclideanTrapezoid 
   height_pos := P.h₀_pos
 
 /-- Right brother's sub-trapezoid `MBCN` realized as a `EuclideanTrapezoid`. -/
-noncomputable def rightTrapezoid (P : PartyWallPartition T) : EuclideanTrapezoid where
+@[expose] noncomputable def rightTrapezoid (P : PartyWallPartition T) : EuclideanTrapezoid where
   baseLeft := P.rightWallEdge
   baseRight := T.baseRight
   height := P.h₂
@@ -445,7 +445,7 @@ theorem smt26_wall_thickness_units :
 
 /-- Right trapezoid of the reverse problem of Susa Mathematical Text No. 26:
 `a = 1;40 = 5 / 3`, `b = 0;20 = 1 / 3`, and `h = 1`. -/
-noncomputable def smt26RightTrapezoid : RightTrapezoid where
+@[expose] noncomputable def smt26RightTrapezoid : RightTrapezoid where
   baseLeft := sexagFrac 1 40 0
   baseRight := sexagFrac 0 20 0
   height := 1
@@ -455,7 +455,7 @@ noncomputable def smt26RightTrapezoid : RightTrapezoid where
 
 /-- Party-wall partition of `smt26RightTrapezoid` with left width `h₁ = 0;18 = 3 / 10`,
 party-wall thickness `h₀ = 0;6 = 1 / 10`, and right width `h₂ = 0;36 = 3 / 5`. -/
-noncomputable def smt26Partition : PartyWallPartition smt26RightTrapezoid where
+@[expose] noncomputable def smt26Partition : PartyWallPartition smt26RightTrapezoid where
   h₁ := sexagFrac 0 18 0
   h₀ := sexagFrac 0 6 0
   h₂ := sexagFrac 0 36 0
@@ -747,7 +747,7 @@ private theorem table1_smooth_iff (t : ℕ × ℕ × ℕ) (ht : t ∈ table1Solu
 
 /-- All entries `(r, n, k₀)` of `table1Solutions` (`2 ≤ r ≤ 20`, `3 ≤ n ≤ 1000`) for which the
 strip count `n` is a regular (`5`-smooth) number. -/
-noncomputable def table1AllRegularSolutions : List (ℕ × ℕ × ℕ) :=
+@[expose] noncomputable def table1AllRegularSolutions : List (ℕ × ℕ × ℕ) :=
   table1Solutions.filter fun t => decide (t.2.1 ∈ Nat.smoothNumbers 6)
 
 /-- Across the full range `2 ≤ r ≤ 20`, `3 ≤ n ≤ 1000`, the four solutions with regular (`5`-smooth)
@@ -761,7 +761,7 @@ theorem table1AllRegularSolutions_eq :
 
 /-- Entries `(r, n, k₀)` of `table1Solutions` in the single-digit ratio range `r ≤ 9`
 (`r ∈ {2, 3, 4, 5, 6, 8, 9}`) for which `n` is a regular (`5`-smooth) number. -/
-noncomputable def table1RegularSolutions : List (ℕ × ℕ × ℕ) :=
+@[expose] noncomputable def table1RegularSolutions : List (ℕ × ℕ × ℕ) :=
   table1Solutions.filter fun t => decide (t.1 ≤ 9 ∧ t.2.1 ∈ Nat.smoothNumbers 6)
 
 /-- In the single-digit ratio range `r ≤ 9`, the acceptable regular (`5`-smooth) solutions are

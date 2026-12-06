@@ -53,7 +53,7 @@ decomposition of `treePart f` over an algebraically closed field `K`.
   `pfCoeff`, `eq_sum_pfCoeff`, `pfCoeff_unique`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_09805
 
@@ -1170,5 +1170,8 @@ theorem poleOrder_mahlerOp [CharZero K] {p : ℕ} (hp : 1 ≤ p) (f : RatFunc K)
 end MahlerPoleShift
 
 end PartialFractions
+
+attribute [nolint defsWithUnderscore]
+  IsTreeRatFunc laurentPart treePart poleSet poleOrder pfCoeff
 
 end Papers.arxiv_2202_09805

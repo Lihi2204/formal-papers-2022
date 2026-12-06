@@ -624,11 +624,11 @@ theorem series_func {n : ℕ} (f : (Fin n → M PUnit.{u + 1}) → M PUnit.{u + 
 
 @[simp]
 theorem weight_eps (w : List A) :
-    weight w (eps : ProperExpr M A) = if w = [] then 1 else 0 :=
+    weight w (eps (M := M) (A := A)) = if w = [] then 1 else 0 :=
   FormalSeries.one_coeff w
 
 @[simp]
-theorem weight_empty (w : List A) : weight w (empty : ProperExpr M A) = 0 :=
+theorem weight_empty (w : List A) : weight w (empty (M := M) (A := A)) = 0 :=
   FormalSeries.zero_coeff w
 
 theorem weight_char_cons (a b : A) (w : List A) :
@@ -663,11 +663,11 @@ theorem weight_func {n : ℕ} (w : List A) (f : (Fin n → M PUnit.{u + 1}) → 
   FormalSeries.applyOp_coeff f (fun i ↦ (args i).series) w
 
 @[simp]
-theorem null_eps : (eps : ProperExpr M A).null = 1 := by
+theorem null_eps : (eps (M := M) (A := A)).null = 1 := by
   rw [null_eq_weight_nil]; simp
 
 @[simp]
-theorem null_empty : (empty : ProperExpr M A).null = 0 := by
+theorem null_empty : (empty (M := M) (A := A)).null = 0 := by
   rw [null_eq_weight_nil]; simp
 
 @[simp]
@@ -684,17 +684,17 @@ theorem null_mul (E₁ E₂ : ProperExpr M A) : (mul E₁ E₂).null = E₁.null
 
 @[simp]
 theorem null_star (E : ProperExpr M A) (h0 : E.null = 0) : (star E h0).null = 1 := by
-  simp only [null_eq_weight_nil, weight, series_star, FormalSeries.star_coeff_nil]
+  simp only [null_eq_weight_nil, weight, series_star E h0, FormalSeries.star_coeff_nil]
 
 @[simp]
 theorem null_lsmul (α : M PUnit.{u + 1}) (E : ProperExpr M A) :
     (lsmul α E).null = α * E.null := by
-  simp only [null_eq_weight_nil, weight_lsmul]
+  simp only [null_eq_weight_nil, weight_lsmul _ α E]
 
 @[simp]
 theorem null_rsmul (E : ProperExpr M A) (α : M PUnit.{u + 1}) :
     (rsmul E α).null = E.null * α := by
-  simp only [null_eq_weight_nil, weight_rsmul]
+  simp only [null_eq_weight_nil, weight_rsmul _ E α]
 
 @[simp]
 theorem null_func {n : ℕ} (f : (Fin n → M PUnit.{u + 1}) → M PUnit.{u + 1})
@@ -706,6 +706,13 @@ theorem null_func {n : ℕ} (f : (Fin n → M PUnit.{u + 1}) → M PUnit.{u + 1}
 def sumList : List (ProperExpr M A) → ProperExpr M A
   | [] => empty
   | E :: Es => add E (sumList Es)
+
+@[simp]
+theorem sumList_nil : sumList (M := M) (A := A) [] = empty := by rfl
+
+@[simp]
+theorem sumList_cons (E : ProperExpr M A) (Es : List (ProperExpr M A)) :
+    sumList (E :: Es) = add E (sumList Es) := by rfl
 
 @[simp]
 theorem weight_sumList (w : List A) (Es : List (ProperExpr M A)) :

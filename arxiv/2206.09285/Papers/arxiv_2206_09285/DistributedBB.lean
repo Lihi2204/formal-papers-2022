@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iyanuoluwa Emiola, "Q-linear Convergence of
-   Distributed Optimization with Barzilai-Borwein Step Sizes", arXiv:2206.09285,
+   Distributed Optimization with Barzilai-Borwein Step Sizes", arXiv:2206.09285v1,
    https://arxiv.org/abs/2206.09285. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,12 +19,12 @@ import PaperLib.Optimization.FirstOrder.HeavyBall
 import Mathlib.Tactic.Positivity
 
 /-!
-# Distributed Barzilai–Borwein Optimization (arXiv:2206.09285, Sections 4–6)
+# Distributed Barzilai–Borwein Optimization (arXiv:2206.09285v1, Sections 4–6)
 
 Formalization under standard Lean axioms of distributed Barzilai–Borwein (BB1/BB2) consensus
 algorithms, repaired consensus-deviation and Q-linear neighborhood convergence theorems, and
 repaired distributed isotropic two-step termination from Sections 4–6 of Emiola (2022),
-`arXiv:2206.09285` (Section 7 quadratic formulations and two-agent witness live in
+`arXiv:2206.09285v1` (Section 7 quadratic formulations and two-agent witness live in
 `Papers.arxiv_2206_09285.DistributedQuadratic`).
 
 ## Main declarations
@@ -38,23 +38,25 @@ repaired distributed isotropic two-step termination from Sections 4–6 of Emiol
   `corollary_cbb1_repaired`, `avg_step_size_gt_one_div_mul`, `nesterov_coeff_div_mul_le_one`,
   `lemma_bounds_neighborhood1_repaired`, `lemma_bounds_neighborhood2_repaired`,
   `theorem_main_result_repaired`, `corollary_main_result_safeguarded_bb`.
-- **Section 6**: `corollary_superlinear_distributed_repaired`.
+- **Section 6**: `corollary_superlinear_distributed_repaired`,
+  `example_superlinear_distributed_quadratic`.
 
 ## Source correspondence
 
-- Equations `(10)`–`(17)` (`\label{decentralizedupdatebeta}`–`\label{concatenation}`):
+- Equations `(9)`–`(16)`:
   `distStepDev`, `distGradDev`, `distBBStep1`, `distBBStep2`, `distConsensusStep`,
   `distBB1Iter`, `distBB2Iter`, `distConsensusStep_eq_kronecker`.
-- Theorem 1 (`\label{mainresult}`, Equation `(18)` `\label{eq:main-inequality}`), Lemmas 3–6,
+- Theorem 1 (Equation `(17)`), Lemmas 3–6,
   and Corollary 1:
   `dist_triangle_inequality`, `lemma_bounds1_repaired`, `lemma_bounds2_repaired`,
   `corollary_cbb1_repaired`, `lemma_bounds_neighborhood1_repaired`,
   `lemma_bounds_neighborhood2_repaired`, `theorem_main_result_repaired`,
   `corollary_main_result_safeguarded_bb`.
-- Corollary 2: `corollary_superlinear_distributed_repaired`.
+- Corollary 2 and Example 1: `corollary_superlinear_distributed_repaired`,
+  `example_superlinear_distributed_quadratic`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,31 +70,34 @@ open scoped InnerProductSpace Kronecker MatrixOrder RealInnerProductSpace
 section DistributedBBDefs
 
 /-- Local iterate displacement `s_i(k) = x_i(k + 1) - x_i(k)`. -/
+@[nolint defsWithUnderscore]
 def distStepDev {E : Type*} [Sub E] {n : ℕ} (x : ℕ → Fin n → E) (k : ℕ) (i : Fin n) : E :=
   x (k + 1) i - x k i
 
 /-- Definitional unfolding of `distStepDev`. -/
 theorem distStepDev_def {E : Type*} [Sub E] {n : ℕ} (x : ℕ → Fin n → E) (k : ℕ) (i : Fin n) :
-    distStepDev x k i = x (k + 1) i - x k i := rfl
+    distStepDev x k i = x (k + 1) i - x k i := by rfl
 
 /-- Evaluation of `distStepDev` at step `k` and agent `i`. -/
 @[simp, grind =] theorem distStepDev_apply {E : Type*} [Sub E] {n : ℕ} (x : ℕ → Fin n → E)
-    (k : ℕ) (i : Fin n) : distStepDev x k i = x (k + 1) i - x k i := rfl
+    (k : ℕ) (i : Fin n) : distStepDev x k i = x (k + 1) i - x k i := by rfl
 
 /-- Local gradient difference `y_i(k) = g_i(x_i(k + 1)) - g_i(x_i(k))`. -/
+@[nolint defsWithUnderscore]
 def distGradDev {E : Type*} [Sub E] {n : ℕ} (g : Fin n → E → E) (x : ℕ → Fin n → E)
     (k : ℕ) (i : Fin n) : E := g i (x (k + 1) i) - g i (x k i)
 
 /-- Definitional unfolding of `distGradDev`. -/
 theorem distGradDev_def {E : Type*} [Sub E] {n : ℕ} (g : Fin n → E → E) (x : ℕ → Fin n → E)
-    (k : ℕ) (i : Fin n) : distGradDev g x k i = g i (x (k + 1) i) - g i (x k i) := rfl
+    (k : ℕ) (i : Fin n) : distGradDev g x k i = g i (x (k + 1) i) - g i (x k i) := by rfl
 
 /-- Evaluation of `distGradDev` at step `k` and agent `i`. -/
 @[simp, grind =] theorem distGradDev_apply {E : Type*} [Sub E] {n : ℕ} (g : Fin n → E → E)
     (x : ℕ → Fin n → E) (k : ℕ) (i : Fin n) :
-    distGradDev g x k i = g i (x (k + 1) i) - g i (x k i) := rfl
+    distGradDev g x k i = g i (x (k + 1) i) - g i (x k i) := by rfl
 
 /-- Unmixed local gradient step `x i - α i • g i (x i)` at agent `i`. -/
+@[nolint defsWithUnderscore]
 def localGradStep {E : Type*} [Sub E] [SMul ℝ E] {n : ℕ}
     (g : Fin n → E → E) (α : Fin n → ℝ) (x : ℕ → Fin n → E) (k : ℕ) (i : Fin n) : E :=
   x k i - α i • g i (x k i)
@@ -100,14 +105,15 @@ def localGradStep {E : Type*} [Sub E] [SMul ℝ E] {n : ℕ}
 /-- Definitional unfolding of `localGradStep`. -/
 theorem localGradStep_def {E : Type*} [Sub E] [SMul ℝ E] {n : ℕ}
     (g : Fin n → E → E) (α : Fin n → ℝ) (x : ℕ → Fin n → E) (k : ℕ) (i : Fin n) :
-    localGradStep g α x k i = x k i - α i • g i (x k i) := rfl
+    localGradStep g α x k i = x k i - α i • g i (x k i) := by rfl
 
 /-- Evaluation of `localGradStep` at agent `i`. -/
 @[simp, grind =] theorem localGradStep_apply {E : Type*} [Sub E] [SMul ℝ E] {n : ℕ}
     (g : Fin n → E → E) (α : Fin n → ℝ) (x : ℕ → Fin n → E) (k : ℕ) (i : Fin n) :
-    localGradStep g α x k i = x k i - α i • g i (x k i) := rfl
+    localGradStep g α x k i = x k i - α i • g i (x k i) := by rfl
 
 /-- Consensus-coupled distributed gradient step `(∑ j, W i j • x j) - α i • g i (x i)`. -/
+@[nolint defsWithUnderscore]
 def distConsensusStep {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E) (α : Fin n → ℝ)
     (x : Fin n → E) (i : Fin n) : E := Optimization.distGradStep W g α x i
@@ -116,20 +122,21 @@ def distConsensusStep {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
 theorem distConsensusStep_def {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E) (α : Fin n → ℝ)
     (x : Fin n → E) (i : Fin n) :
-    distConsensusStep W g α x i = Optimization.distGradStep W g α x i := rfl
+    distConsensusStep W g α x i = Optimization.distGradStep W g α x i := by rfl
 
 /-- Function-level equality between `distConsensusStep` and `Optimization.distGradStep`. -/
 theorem distConsensusStep_eq_distGradStep {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E) (α : Fin n → ℝ) (x : Fin n → E) :
-    distConsensusStep W g α x = Optimization.distGradStep W g α x := rfl
+    distConsensusStep W g α x = Optimization.distGradStep W g α x := by rfl
 
 /-- Evaluation of `distConsensusStep` at agent `i`. -/
 @[simp, grind =] theorem distConsensusStep_apply {E : Type*} [AddCommGroup E] [Module ℝ E]
     {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E) (α : Fin n → ℝ)
     (x : Fin n → E) (i : Fin n) :
-    distConsensusStep W g α x i = Optimization.mixAgents W x i - α i • g i (x i) := rfl
+    distConsensusStep W g α x i = Optimization.mixAgents W x i - α i • g i (x i) := by rfl
 
 /-- Generic two-point state-pair recurrence `(x_{k+1}, x_k)` driven by `step i s_i y_i`. -/
+@[expose, nolint defsWithUnderscore]
 def distTwoPointState {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     (step : Fin n → E → E → ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
     (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x₀ : Fin n → E) : ℕ → (Fin n → E) × (Fin n → E)
@@ -141,7 +148,7 @@ def distTwoPointState {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
 @[simp, grind =] theorem distTwoPointState_zero {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     (step : Fin n → E → E → ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
     (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x₀ : Fin n → E) :
-    distTwoPointState step W g α₀ x₀ 0 = (distConsensusStep W g α₀ x₀, x₀) := rfl
+    distTwoPointState step W g α₀ x₀ 0 = (distConsensusStep W g α₀ x₀, x₀) := by rfl
 
 /-- Inductive step `k + 1` of `distTwoPointState`. -/
 @[simp, grind =] theorem distTwoPointState_succ {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
@@ -150,9 +157,10 @@ def distTwoPointState {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     distTwoPointState step W g α₀ x₀ (k + 1) =
       let p := distTwoPointState step W g α₀ x₀ k
       (distConsensusStep W g
-        (fun i ↦ step i (p.1 i - p.2 i) (g i (p.1 i) - g i (p.2 i))) p.1, p.1) := rfl
+        (fun i ↦ step i (p.1 i - p.2 i) (g i (p.1 i) - g i (p.2 i))) p.1, p.1) := by rfl
 
 /-- Generic two-point distributed iterate sequence extracted from `distTwoPointState`. -/
+@[expose, nolint defsWithUnderscore]
 def distTwoPointIter {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     (step : Fin n → E → E → ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
     (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x₀ : Fin n → E) (k : ℕ) : Fin n → E :=
@@ -162,7 +170,7 @@ def distTwoPointIter {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
 @[simp, grind =] theorem distTwoPointIter_apply {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     (step : Fin n → E → E → ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
     (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x₀ : Fin n → E) (k : ℕ) :
-    distTwoPointIter step W g α₀ x₀ k = (distTwoPointState step W g α₀ x₀ k).2 := rfl
+    distTwoPointIter step W g α₀ x₀ k = (distTwoPointState step W g α₀ x₀ k).2 := by rfl
 
 private lemma distTwoPointIter_succ_eq {E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
     (step : Fin n → E → E → ℝ) (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E)
@@ -192,6 +200,7 @@ section InnerBBDefs
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n : ℕ}
 
 /-- First (long) local Barzilai–Borwein step size `α_{i1}(k)`. -/
+@[nolint defsWithUnderscore]
 def distBBStep1 (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x : ℕ → Fin n → E) : ℕ → Fin n → ℝ
   | 0, i => α₀ i
   | k + 1, i => Optimization.bbStepLong (distStepDev x k i) (distGradDev g x k i)
@@ -204,14 +213,15 @@ theorem distBBStep1_def (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x : ℕ
 
 /-- Base case `k = 0` of `distBBStep1`. -/
 @[simp, grind =] theorem distBBStep1_zero (g : Fin n → E → E) (α₀ : Fin n → ℝ)
-    (x : ℕ → Fin n → E) (i : Fin n) : distBBStep1 g α₀ x 0 i = α₀ i := rfl
+    (x : ℕ → Fin n → E) (i : Fin n) : distBBStep1 g α₀ x 0 i = α₀ i := by rfl
 
 /-- Inductive step `k + 1` of `distBBStep1`. -/
 @[simp, grind =] theorem distBBStep1_succ (g : Fin n → E → E) (α₀ : Fin n → ℝ)
     (x : ℕ → Fin n → E) (k : ℕ) (i : Fin n) : distBBStep1 g α₀ x (k + 1) i =
-      Optimization.bbStepLong (distStepDev x k i) (distGradDev g x k i) := rfl
+      Optimization.bbStepLong (distStepDev x k i) (distGradDev g x k i) := by rfl
 
 /-- Second (short) local Barzilai–Borwein step size `α_{i2}(k)`. -/
+@[nolint defsWithUnderscore]
 def distBBStep2 (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x : ℕ → Fin n → E) : ℕ → Fin n → ℝ
   | 0, i => α₀ i
   | k + 1, i => Optimization.bbStepShort (distStepDev x k i) (distGradDev g x k i)
@@ -224,14 +234,15 @@ theorem distBBStep2_def (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x : ℕ
 
 /-- Base case `k = 0` of `distBBStep2`. -/
 @[simp, grind =] theorem distBBStep2_zero (g : Fin n → E → E) (α₀ : Fin n → ℝ)
-    (x : ℕ → Fin n → E) (i : Fin n) : distBBStep2 g α₀ x 0 i = α₀ i := rfl
+    (x : ℕ → Fin n → E) (i : Fin n) : distBBStep2 g α₀ x 0 i = α₀ i := by rfl
 
 /-- Inductive step `k + 1` of `distBBStep2`. -/
 @[simp, grind =] theorem distBBStep2_succ (g : Fin n → E → E) (α₀ : Fin n → ℝ)
     (x : ℕ → Fin n → E) (k : ℕ) (i : Fin n) : distBBStep2 g α₀ x (k + 1) i =
-      Optimization.bbStepShort (distStepDev x k i) (distGradDev g x k i) := rfl
+      Optimization.bbStepShort (distStepDev x k i) (distGradDev g x k i) := by rfl
 
 /-- Safeguarded local BB1 step size clamped to `[αMin i, αMax i]`. -/
+@[nolint defsWithUnderscore]
 def distSafeguardedBBStep1 (αMin αMax : Fin n → ℝ) (g : Fin n → E → E) (α₀ : Fin n → ℝ)
     (x : ℕ → Fin n → E) : ℕ → Fin n → ℝ
   | 0, i => min (αMax i) (max (αMin i) (α₀ i))
@@ -248,13 +259,13 @@ theorem distSafeguardedBBStep1_def (αMin αMax : Fin n → ℝ) (g : Fin n → 
 /-- Base case `k = 0` of `distSafeguardedBBStep1`. -/
 @[simp, grind =] theorem distSafeguardedBBStep1_zero (αMin αMax : Fin n → ℝ)
     (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x : ℕ → Fin n → E) (i : Fin n) :
-    distSafeguardedBBStep1 αMin αMax g α₀ x 0 i = min (αMax i) (max (αMin i) (α₀ i)) := rfl
+    distSafeguardedBBStep1 αMin αMax g α₀ x 0 i = min (αMax i) (max (αMin i) (α₀ i)) := by rfl
 
 /-- Inductive step `k + 1` of `distSafeguardedBBStep1`. -/
 @[simp, grind =] theorem distSafeguardedBBStep1_succ (αMin αMax : Fin n → ℝ)
     (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x : ℕ → Fin n → E) (k : ℕ) (i : Fin n) :
     distSafeguardedBBStep1 αMin αMax g α₀ x (k + 1) i =
-      Optimization.distBBStep (αMin i) (αMax i) (distStepDev x k i) (distGradDev g x k i) := rfl
+      Optimization.distBBStep (αMin i) (αMax i) (distStepDev x k i) (distGradDev g x k i) := by rfl
 
 /-- Safeguarded local BB1 step size lies in `Set.Icc (αMin i) (αMax i)`. -/
 theorem distSafeguardedBBStep1_mem_Icc {αMin αMax : Fin n → ℝ}
@@ -266,6 +277,7 @@ theorem distSafeguardedBBStep1_mem_Icc {αMin αMax : Fin n → ℝ}
   | succ j => exact Optimization.distBBStep_mem_Icc (hα i) _ _
 
 /-- Safeguarded local BB2 step size clamped to `[αMin i, αMax i]`. -/
+@[nolint defsWithUnderscore]
 def distSafeguardedBBStep2 (αMin αMax : Fin n → ℝ) (g : Fin n → E → E) (α₀ : Fin n → ℝ)
     (x : ℕ → Fin n → E) : ℕ → Fin n → ℝ
   | 0, i => min (αMax i) (max (αMin i) (α₀ i))
@@ -285,7 +297,7 @@ theorem distSafeguardedBBStep2_def (αMin αMax : Fin n → ℝ) (g : Fin n → 
 /-- Base case `k = 0` of `distSafeguardedBBStep2`. -/
 @[simp, grind =] theorem distSafeguardedBBStep2_zero (αMin αMax : Fin n → ℝ)
     (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x : ℕ → Fin n → E) (i : Fin n) :
-    distSafeguardedBBStep2 αMin αMax g α₀ x 0 i = min (αMax i) (max (αMin i) (α₀ i)) := rfl
+    distSafeguardedBBStep2 αMin αMax g α₀ x 0 i = min (αMax i) (max (αMin i) (α₀ i)) := by rfl
 
 private lemma distBBStep_bbStepShort_smul (αMin αMax : ℝ) (s y : E) :
     Optimization.distBBStep αMin αMax (Optimization.bbStepShort s y • y) y =
@@ -321,18 +333,19 @@ theorem distSafeguardedBBStep2_mem_Icc {αMin αMax : Fin n → ℝ}
   | succ j => exact Optimization.distBBStep_mem_Icc (hα i) _ _
 
 /-- Distributed BB1 iterate sequence generated by `distConsensusStep` and `distBBStep1`. -/
+@[expose, nolint defsWithUnderscore]
 def distBB1Iter (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E) (α₀ : Fin n → ℝ)
     (x₀ : Fin n → E) (k : ℕ) : Fin n → E :=
   distTwoPointIter (fun _ ↦ Optimization.bbStepLong) W g α₀ x₀ k
 
 /-- Base case `k = 0` of `distBB1Iter`. -/
 @[simp, grind =] theorem distBB1Iter_zero (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E)
-    (α₀ : Fin n → ℝ) (x₀ : Fin n → E) : distBB1Iter W g α₀ x₀ 0 = x₀ := rfl
+    (α₀ : Fin n → ℝ) (x₀ : Fin n → E) : distBB1Iter W g α₀ x₀ 0 = x₀ := by rfl
 
 /-- First iterate `k = 1` of `distBB1Iter`. -/
-@[simp, grind =] theorem distBB1Iter_one (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E)
+@[grind =] theorem distBB1Iter_one (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E)
     (α₀ : Fin n → ℝ) (x₀ : Fin n → E) :
-    distBB1Iter W g α₀ x₀ 1 = distConsensusStep W g α₀ x₀ := rfl
+    distBB1Iter W g α₀ x₀ 1 = distConsensusStep W g α₀ x₀ := by rfl
 
 /-- Inductive step `k + 1` of `distBB1Iter`. -/
 @[simp, grind =] theorem distBB1Iter_succ (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E)
@@ -359,21 +372,22 @@ theorem distBB1Iter_eq_distGradSeq (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n �
 theorem distBB1Iter_eq_distTwoPointIter (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E)
     (α₀ : Fin n → ℝ) (x₀ : Fin n → E) (k : ℕ) :
     distBB1Iter W g α₀ x₀ k =
-      distTwoPointIter (fun _ ↦ Optimization.bbStepLong) W g α₀ x₀ k := rfl
+      distTwoPointIter (fun _ ↦ Optimization.bbStepLong) W g α₀ x₀ k := by rfl
 
 /-- Distributed BB2 iterate sequence generated by `distConsensusStep` and `distBBStep2`. -/
+@[expose, nolint defsWithUnderscore]
 def distBB2Iter (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E) (α₀ : Fin n → ℝ)
     (x₀ : Fin n → E) (k : ℕ) : Fin n → E :=
   distTwoPointIter (fun _ ↦ Optimization.bbStepShort) W g α₀ x₀ k
 
 /-- Base case `k = 0` of `distBB2Iter`. -/
 @[simp, grind =] theorem distBB2Iter_zero (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E)
-    (α₀ : Fin n → ℝ) (x₀ : Fin n → E) : distBB2Iter W g α₀ x₀ 0 = x₀ := rfl
+    (α₀ : Fin n → ℝ) (x₀ : Fin n → E) : distBB2Iter W g α₀ x₀ 0 = x₀ := by rfl
 
 /-- First iterate `k = 1` of `distBB2Iter`. -/
-@[simp, grind =] theorem distBB2Iter_one (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E)
+@[grind =] theorem distBB2Iter_one (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E)
     (α₀ : Fin n → ℝ) (x₀ : Fin n → E) :
-    distBB2Iter W g α₀ x₀ 1 = distConsensusStep W g α₀ x₀ := rfl
+    distBB2Iter W g α₀ x₀ 1 = distConsensusStep W g α₀ x₀ := by rfl
 
 /-- Inductive step `k + 1` of `distBB2Iter`. -/
 @[simp, grind =] theorem distBB2Iter_succ (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E)
@@ -400,15 +414,16 @@ theorem distBB2Iter_eq_distGradSeq (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n �
 theorem distBB2Iter_eq_distTwoPointIter (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E)
     (α₀ : Fin n → ℝ) (x₀ : Fin n → E) (k : ℕ) :
     distBB2Iter W g α₀ x₀ k =
-      distTwoPointIter (fun _ ↦ Optimization.bbStepShort) W g α₀ x₀ k := rfl
+      distTwoPointIter (fun _ ↦ Optimization.bbStepShort) W g α₀ x₀ k := by rfl
 
 /-- First-component state representation of `distBB2Iter (k + 1)`. -/
 theorem distBB2Iter_succ_eq_state_fst (W : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → E → E)
     (α₀ : Fin n → ℝ) (x₀ : Fin n → E) (k : ℕ) :
     distBB2Iter W g α₀ x₀ (k + 1) =
-      (distTwoPointState (fun _ ↦ Optimization.bbStepShort) W g α₀ x₀ k).1 := rfl
+      (distTwoPointState (fun _ ↦ Optimization.bbStepShort) W g α₀ x₀ k).1 := by rfl
 
 /-- Distributed safeguarded BB1 iterate sequence. -/
+@[expose, nolint defsWithUnderscore]
 def distSafeguardedBB1Iter (W : Matrix (Fin n) (Fin n) ℝ) (αMin αMax : Fin n → ℝ)
     (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x₀ : Fin n → E) (k : ℕ) : Fin n → E :=
   distTwoPointIter (fun i ↦ Optimization.distBBStep (αMin i) (αMax i)) W g
@@ -417,7 +432,7 @@ def distSafeguardedBB1Iter (W : Matrix (Fin n) (Fin n) ℝ) (αMin αMax : Fin n
 /-- Base case `k = 0` of `distSafeguardedBB1Iter`. -/
 @[simp, grind =] theorem distSafeguardedBB1Iter_zero (W : Matrix (Fin n) (Fin n) ℝ)
     (αMin αMax : Fin n → ℝ) (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x₀ : Fin n → E) :
-    distSafeguardedBB1Iter W αMin αMax g α₀ x₀ 0 = x₀ := rfl
+    distSafeguardedBB1Iter W αMin αMax g α₀ x₀ 0 = x₀ := by rfl
 
 /-- Inductive step `k + 1` of `distSafeguardedBB1Iter`. -/
 @[simp, grind =] theorem distSafeguardedBB1Iter_succ (W : Matrix (Fin n) (Fin n) ℝ)
@@ -440,6 +455,7 @@ theorem distSafeguardedBB1Iter_eq_distGradSeq (W : Matrix (Fin n) (Fin n) ℝ)
     (distSafeguardedBB1Iter_succ W αMin αMax g α₀ x₀) k
 
 /-- Distributed safeguarded BB2 iterate sequence. -/
+@[expose, nolint defsWithUnderscore]
 def distSafeguardedBB2Iter (W : Matrix (Fin n) (Fin n) ℝ) (αMin αMax : Fin n → ℝ)
     (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x₀ : Fin n → E) (k : ℕ) : Fin n → E :=
   distTwoPointIter
@@ -449,7 +465,7 @@ def distSafeguardedBB2Iter (W : Matrix (Fin n) (Fin n) ℝ) (αMin αMax : Fin n
 /-- Base case `k = 0` of `distSafeguardedBB2Iter`. -/
 @[simp, grind =] theorem distSafeguardedBB2Iter_zero (W : Matrix (Fin n) (Fin n) ℝ)
     (αMin αMax : Fin n → ℝ) (g : Fin n → E → E) (α₀ : Fin n → ℝ) (x₀ : Fin n → E) :
-    distSafeguardedBB2Iter W αMin αMax g α₀ x₀ 0 = x₀ := rfl
+    distSafeguardedBB2Iter W αMin αMax g α₀ x₀ 0 = x₀ := by rfl
 
 /-- Inductive step `k + 1` of `distSafeguardedBB2Iter`. -/
 @[simp, grind =] theorem distSafeguardedBB2Iter_succ (W : Matrix (Fin n) (Fin n) ℝ)
@@ -794,12 +810,145 @@ theorem nesterov_coeff_div_mul_le_one {n : ℕ} (hn : 1 ≤ n) {μ L : ℝ}
     (nesterovCurvatureCoeff μ L / L) / n by ring]
   exact (div_le_one (by linarith)).2 ((nesterovCurvatureCoeff_div_le_one hμ hμL).trans h1n)
 
-private lemma het_zero_of_or {E : Type*} [NormedAddCommGroup E] (n : ℕ) (αMin αMax : ℝ)
-    (g : Fin n → E → E) (xStar : E) (h : (∀ j : Fin n, g j xStar = 0) ∨ αMax = αMin) :
-    (αMax - αMin) * ((n : ℝ)⁻¹ * ∑ j : Fin n, ‖g j xStar‖) = 0 := by
-  rcases h with hg0 | hαeq
-  · simp [hg0]
-  · simp [hαeq]
+private lemma distTwoPointIter_const_of_consensus {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {n : ℕ} (hn : n ≠ 0) {W : Matrix (Fin n) (Fin n) ℝ}
+    (hW : W ∈ doublyStochastic ℝ (Fin n)) (step0 : E → E → ℝ) (g : Fin n → E → E)
+    (αInit : Fin n → ℝ) (x₀ : Fin n → E)
+    (hce0 : Optimization.consensusEnergy x₀ = 0)
+    (hαInit : ∀ i j : Fin n, αInit i = αInit j)
+    (hg_eq : ∀ i j : Fin n, g i = g j) :
+    let x := distTwoPointIter (fun _ ↦ step0) W g αInit x₀
+    let α : ℕ → Fin n → ℝ := fun k i ↦ match k with
+      | 0 => αInit i
+      | m + 1 => step0 (distStepDev x m i) (distGradDev g x m i)
+    (∀ k : ℕ, ∃ c : E, x k = fun _ ↦ c) ∧
+    (∀ k : ℕ, Optimization.consensusEnergy (x k) = 0) ∧
+    (∀ (k : ℕ) (i j : Fin n), α k i = α k j) := by
+  intro x α
+  let i₀ : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
+  have hx₀_const : x₀ = fun _ ↦ Optimization.agentMean x₀ := by
+    ext i
+    have hdev0 : Optimization.agentDev x₀ i = 0 := by
+      rw [← norm_eq_zero]
+      exact le_antisymm
+        ((Optimization.norm_agentDev_le_sqrt_consensusEnergy x₀ i).trans
+          (by rw [hce0, Real.sqrt_zero]))
+        (norm_nonneg _)
+    exact sub_eq_zero.1 hdev0
+  have hstate : ∀ k : ℕ, ∃ c₁ c₀ : E,
+      distTwoPointState (fun _ ↦ step0) W g αInit x₀ k = (fun _ ↦ c₁, fun _ ↦ c₀) := by
+    intro k
+    induction k with
+    | zero =>
+      let c₀ := Optimization.agentMean x₀
+      refine ⟨c₀ - αInit i₀ • g i₀ c₀, c₀, ?_⟩
+      rw [distTwoPointState_zero]
+      ext1
+      · ext i
+        dsimp only
+        rw [distConsensusStep_apply, hx₀_const, Optimization.mixAgents_const hW c₀ i,
+          hαInit i i₀, hg_eq i i₀]
+      · exact hx₀_const
+    | succ k ih =>
+      obtain ⟨c₁, c₀, hk⟩ := ih
+      let a := step0 (c₁ - c₀) (g i₀ c₁ - g i₀ c₀)
+      refine ⟨c₁ - a • g i₀ c₁, c₁, ?_⟩
+      rw [distTwoPointState_succ, hk]
+      dsimp only
+      ext1
+      · ext i
+        dsimp only
+        rw [distConsensusStep_apply, Optimization.mixAgents_const hW c₁ i,
+          hg_eq i i₀]
+      · rfl
+  have hconst : ∀ k : ℕ, ∃ c : E, x k = fun _ ↦ c := fun k ↦ by
+    obtain ⟨_, c₀, hk⟩ := hstate k
+    exact ⟨c₀, by simp [x, hk]⟩
+  refine ⟨hconst, fun k ↦ ?_, fun k i j ↦ ?_⟩
+  · obtain ⟨c, hc⟩ := hconst k
+    rw [hc, Optimization.consensusEnergy_const]
+  · cases k with
+    | zero => exact hαInit i j
+    | succ m =>
+      obtain ⟨c₁, hc₁⟩ := hconst (m + 1)
+      obtain ⟨c₀, hc₀⟩ := hconst m
+      simp only [α, distStepDev_apply, distGradDev_apply, hc₁, hc₀, hg_eq i i₀, hg_eq j i₀]
+
+private lemma distTwoPointIter_neighborhood_exact {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {n : ℕ} (hn : n ≠ 0) {W : Matrix (Fin n) (Fin n) ℝ}
+    (hW : W ∈ doublyStochastic ℝ (Fin n)) {μ L : ℝ} (hμ : 0 < μ) (hL : 0 < L)
+    {f : Fin n → E → ℝ} {g : Fin n → E → E}
+    (hf : StrongConvexOn Set.univ μ (fun z ↦ (n : ℝ)⁻¹ * ∑ i : Fin n, f i z))
+    (hgrad : ∀ i : Fin n, TauCeti.HasLipschitzGrad L (f i) (g i))
+    {xStar : E} (hmin : IsMinOn (fun z ↦ (n : ℝ)⁻¹ * ∑ i : Fin n, f i z) Set.univ xStar)
+    {αMin αMax : ℝ} (hαMin : 0 ≤ αMin) (hαMinMax : αMin ≤ αMax)
+    (hαMax : αMax ≤ bbStepUpperBound μ L) (step0 : E → E → ℝ) (αInit : Fin n → ℝ)
+    (x₀ : Fin n → E) (α : ℕ → Fin n → ℝ)
+    (hα_def : ∀ k i, α k i = match k with
+      | 0 => αInit i
+      | m + 1 => step0 (distStepDev (distTwoPointIter (fun _ ↦ step0) W g αInit x₀) m i)
+          (distGradDev g (distTwoPointIter (fun _ ↦ step0) W g αInit x₀) m i))
+    (hα : ∀ k i, αMin ≤ α k i ∧ α k i ≤ αMax)
+    (hρ : 1 - μ * αMin + L * (αMax - αMin) < 1)
+    (hce0 : Optimization.consensusEnergy x₀ = 0)
+    (hαInit : ∀ i j : Fin n, αInit i = αInit j)
+    (hg_eq : ∀ i j : Fin n, g i = g j) :
+    let x := distTwoPointIter (fun _ ↦ step0) W g αInit x₀
+    let ρ := max (1 - μ * αMin + L * (αMax - αMin)) 0
+    (∀ k : ℕ, Optimization.consensusEnergy (x k) = 0) ∧
+    (∀ k : ℕ, ‖Optimization.agentMean (x k) - xStar‖ ≤
+      ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) ∧
+    (∀ k i, ‖x k i - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) := by
+  intro x ρ
+  obtain ⟨_, hce, hα_eq_raw⟩ :=
+    distTwoPointIter_const_of_consensus hn hW step0 g αInit x₀ hce0 hαInit hg_eq
+  have hα_eq : ∀ (k : ℕ) (i j : Fin n), α k i = α k j := fun k i j ↦ by
+    rw [hα_def k i, hα_def k j]
+    exact hα_eq_raw k i j
+  have hx_seq : ∀ k, x k = Optimization.distGradSeq W g α x₀ k :=
+    distTwoPointIter_eq_distGradSeq_aux _ W g αInit x₀ α fun k ↦
+      distTwoPointIter_succ_eq _ W g αInit x₀ α (funext fun i ↦ hα_def 0 i)
+        (fun m i ↦ hα_def (m + 1) i) k
+  have hx_fun : x = Optimization.distGradSeq W g α x₀ := funext hx_seq
+  have hαMax' : αMax ≤ 2 / (μ + L) := by simpa only [bbStepUpperBound_def] using hαMax
+  have hmean_step : ∀ k : ℕ, ‖Optimization.agentMean (x (k + 1)) - xStar‖ ≤
+      ρ * ‖Optimization.agentMean (x k) - xStar‖ + 0 := fun k ↦ by
+    have hmean_α := agentMean_mem_Icc_fin hn (hα k)
+    have hone := Optimization.norm_agentMean_distGradSeq_sub_le hn hW hμ hL hf hgrad hmin
+      (hαMin.trans hmean_α.1) (hmean_α.2.trans hαMax') x₀
+    rw [← hx_fun] at hone
+    let i₀ : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
+    have hα_const : α k = fun _ ↦ α k i₀ := funext fun i ↦ hα_eq k i i₀
+    have hmean_eq : Optimization.agentMean (α k) = α k i₀ := by
+      rw [hα_const, Optimization.agentMean_const hn]
+    have hspread0 : ∀ i : Fin n, |α k i - Optimization.agentMean (α k)| = 0 := fun i ↦ by
+      rw [hmean_eq, hα_eq k i i₀, sub_self, abs_zero]
+    have hdev0 : ∀ i : Fin n, ‖Optimization.agentDev (x k) i‖ = 0 := fun i ↦
+      le_antisymm
+        ((Optimization.norm_agentDev_le_sqrt_consensusEnergy (x k) i).trans
+          (by rw [hce k, Real.sqrt_zero]))
+        (norm_nonneg _)
+    simp only [hspread0, hdev0, mul_zero, zero_mul, Finset.sum_const_zero, add_zero] at hone
+    have hcoeff : 1 - μ * Optimization.agentMean (α k) ≤ ρ :=
+      (by nlinarith [hμ.le, hL.le, hmean_α.1, hαMinMax] :
+        1 - μ * Optimization.agentMean (α k) ≤ 1 - μ * αMin + L * (αMax - αMin)).trans
+        (le_max_left _ 0)
+    have hmul := mul_le_mul_of_nonneg_right hcoeff
+      (norm_nonneg (Optimization.agentMean (x k) - xStar))
+    linarith
+  have hmean_le : ∀ k : ℕ, ‖Optimization.agentMean (x k) - xStar‖ ≤
+      ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ := fun k ↦ by
+    have h := Optimization.geom_inhomog_recurrence_le
+      (u := fun m ↦ ‖Optimization.agentMean (x m) - xStar‖)
+      (le_max_right _ 0) (max_lt hρ (by norm_num)) le_rfl hmean_step k
+    simpa [hx_seq 0, Optimization.distGradSeq_zero] using h
+  refine ⟨hce, hmean_le, fun k i ↦ ?_⟩
+  have hdev0 : ‖Optimization.agentDev (x k) i‖ = 0 := le_antisymm
+    ((Optimization.norm_agentDev_le_sqrt_consensusEnergy (x k) i).trans
+      (by rw [hce k, Real.sqrt_zero]))
+    (norm_nonneg _)
+  have htri := (dist_triangle_inequality x xStar k i).trans_eq (by rw [hdev0, zero_add])
+  exact htri.trans (hmean_le k)
 
 section NeighborhoodTheorems
 
@@ -833,18 +982,13 @@ private lemma dist_neighborhood_aux (hn : n ≠ 0) {W : Matrix (Fin n) (Fin n) �
     (∀ k : ℕ, ‖Optimization.agentMean (x k) - xStar‖ ≤
       ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ + ε / (1 - ρ)) ∧
     (∀ k i, ‖x k i - xStar‖ ≤ lam ^ k * √(Optimization.consensusEnergy x₀) +
-      √n * αMax * G / (1 - lam) + ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ + ε / (1 - ρ)) ∧
-    (Optimization.consensusEnergy x₀ = 0 → G = 0 →
-      (αMax - αMin) * ((n : ℝ)⁻¹ * ∑ j : Fin n, ‖g j xStar‖) = 0 → ε = 0 ∧
-      (∀ k : ℕ, ‖Optimization.agentMean (x k) - xStar‖ ≤
-        ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) ∧
-      (∀ k i, ‖x k i - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖)) := by
+      √n * αMax * G / (1 - lam) + ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ + ε / (1 - ρ)) := by
   intro ρ δCons ε
   have hx_fun : x = Optimization.distGradSeq W g α x₀ := funext hx_seq
   have hαMax' : αMax ≤ 2 / (μ + L) := by simpa only [bbStepUpperBound_def] using hαMax
   have hg' : ∀ k j, ‖g j (Optimization.distGradSeq W g α x₀ k j)‖ ≤ G := fun k j ↦ by
     simpa only [hx_fun] using hg k j
-  obtain ⟨⟨hρ0, hρ1, hε0⟩, _, hlocal, hexact⟩ := Optimization.distGradSeq_neighborhood_convergence
+  obtain ⟨⟨hρ0, hρ1, hε0⟩, _, hlocal, _⟩ := Optimization.distGradSeq_neighborhood_convergence
     hn hW hop hlam hμ hL hf hgrad hmin hαMin hαMinMax hαMax' hα hρ hG x₀ hg'
   have hlam0 : 0 ≤ lam := nonneg_of_opNorm_sub_centering_fin hn hop
   have h1lam : 0 < 1 - lam := sub_pos.2 hlam
@@ -926,15 +1070,7 @@ private lemma dist_neighborhood_aux (hn : n ≠ 0) {W : Matrix (Fin n) (Fin n) �
     simpa only [hx_seq 0, Optimization.distGradSeq_zero] using
       Optimization.geom_inhomog_recurrence_le
         (u := fun m ↦ ‖Optimization.agentMean (x m) - xStar‖) hρ0 hρ1 hε0 hmean_step k
-  refine ⟨⟨hρ0, hρ1, hε0⟩, hmean_one, hmean_bound,
-    fun k i ↦ by simpa only [hx_fun] using hlocal k i, fun hce0 hG0 hhet0 ↦ ?_⟩
-  obtain ⟨hε0_eq, hloc0⟩ := hexact hce0 hG0 hhet0
-  refine ⟨hε0_eq, fun k ↦ ?_, fun k i ↦ by simpa only [hx_fun] using hloc0 k i⟩
-  have h := hmean_bound k
-  change ‖Optimization.agentMean (x k) - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ +
-    (L * αMax * δCons + (αMax - αMin) * ((n : ℝ)⁻¹ * ∑ j : Fin n, ‖g j xStar‖)) / (1 - ρ) at h
-  rw [hε0_eq, zero_div, add_zero] at h
-  exact h
+  exact ⟨⟨hρ0, hρ1, hε0⟩, hmean_one, hmean_bound, fun k i ↦ by simpa only [hx_fun] using hlocal k i⟩
 
 private lemma dist_neighborhood_single_aux (hn : n ≠ 0) {W : Matrix (Fin n) (Fin n) ℝ}
     {lam : ℝ} (hW : W ∈ doublyStochastic ℝ (Fin n)) (hop : ∀ u : EuclideanSpace ℝ (Fin n),
@@ -945,11 +1081,16 @@ private lemma dist_neighborhood_single_aux (hn : n ≠ 0) {W : Matrix (Fin n) (F
     (hgrad : ∀ i : Fin n, TauCeti.HasLipschitzGrad L (f i) (g i))
     {xStar : E} (hmin : IsMinOn (fun z ↦ (n : ℝ)⁻¹ * ∑ i : Fin n, f i z) Set.univ xStar)
     {αMin αMax : ℝ} (hαMin : 0 ≤ αMin) (hαMinMax : αMin ≤ αMax)
-    (hαMax : αMax ≤ bbStepUpperBound μ L) (x₀ : Fin n → E) (x : ℕ → Fin n → E)
-    (α : ℕ → Fin n → ℝ) (hx_seq : ∀ k, x k = Optimization.distGradSeq W g α x₀ k)
+    (hαMax : αMax ≤ bbStepUpperBound μ L) (step0 : E → E → ℝ) (α₀ : Fin n → ℝ)
+    (x₀ : Fin n → E) (α : ℕ → Fin n → ℝ)
+    (hα_def : ∀ k i, α k i = match k with
+      | 0 => α₀ i
+      | m + 1 => step0 (distStepDev (distTwoPointIter (fun _ ↦ step0) W g α₀ x₀) m i)
+          (distGradDev g (distTwoPointIter (fun _ ↦ step0) W g α₀ x₀) m i))
     (hα : ∀ k i, αMin ≤ α k i ∧ α k i ≤ αMax)
     (hρ : 1 - μ * αMin + L * (αMax - αMin) < 1) {G : ℝ} (hG : 0 ≤ G)
-    (hg : ∀ k j, ‖g j (x k j)‖ ≤ G) :
+    (hg : ∀ k j, ‖g j (distTwoPointIter (fun _ ↦ step0) W g α₀ x₀ k j)‖ ≤ G) :
+    let x := distTwoPointIter (fun _ ↦ step0) W g α₀ x₀
     let ρ := max (1 - μ * αMin + L * (αMax - αMin)) 0
     let δCons := √(Optimization.consensusEnergy x₀) + √n * αMax * G / (1 - lam)
     let ε := L * αMax * δCons +
@@ -960,20 +1101,26 @@ private lemma dist_neighborhood_single_aux (hn : n ≠ 0) {W : Matrix (Fin n) (F
       L * ((n : ℝ)⁻¹ * ∑ i : Fin n, |α k i| * ‖Optimization.agentDev (x k) i‖) +
       (n : ℝ)⁻¹ * ∑ i : Fin n, |α k i - Optimization.agentMean (α k)| * ‖g i xStar‖) ∧
     (∀ k : ℕ, ‖Optimization.agentMean (x k) - xStar‖ ≤
-      ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ + ε / (1 - ρ)) ∧ (ε = 0 → ∀ k : ℕ,
-      ‖Optimization.agentMean (x k) - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) ∧
-    (Optimization.consensusEnergy x₀ = 0 → G = 0 →
-      ((∀ j : Fin n, g j xStar = 0) ∨ αMax = αMin) → ε = 0 ∧ ∀ k : ℕ,
-      ‖Optimization.agentMean (x k) - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) := by
-  obtain ⟨h1, h2, h3, _, h5⟩ := dist_neighborhood_aux hn hW hop hlam hμ hL hf hgrad hmin
-    hαMin hαMinMax hαMax x₀ x α hx_seq hα hρ hG hg
-  refine ⟨h1, h2, h3, fun hε k ↦ ?_, fun hce0 hG0 hor ↦ ?_⟩
-  · have h := h3 k; rw [hε, zero_div, add_zero] at h; exact h
-  · obtain ⟨hε0, hm0, _⟩ := h5 hce0 hG0 (het_zero_of_or n αMin αMax g xStar hor)
-    exact ⟨hε0, hm0⟩
+      ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ + ε / (1 - ρ)) ∧
+    (Optimization.consensusEnergy x₀ = 0 →
+      (∀ i j : Fin n, α₀ i = α₀ j) → (∀ i j : Fin n, g i = g j) →
+      (∀ k : ℕ, Optimization.consensusEnergy (x k) = 0) ∧
+      (∀ k : ℕ,
+        ‖Optimization.agentMean (x k) - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) ∧
+      (∀ k i, ‖x k i - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖)) := by
+  have hx_seq : ∀ k, distTwoPointIter (fun _ ↦ step0) W g α₀ x₀ k =
+      Optimization.distGradSeq W g α x₀ k :=
+    distTwoPointIter_eq_distGradSeq_aux _ W g α₀ x₀ α fun k ↦
+      distTwoPointIter_succ_eq _ W g α₀ x₀ α (funext fun i ↦ hα_def 0 i)
+        (fun m i ↦ hα_def (m + 1) i) k
+  obtain ⟨h1, h2, h3, _⟩ := dist_neighborhood_aux hn hW hop hlam hμ hL hf hgrad hmin
+    hαMin hαMinMax hαMax x₀ (distTwoPointIter (fun _ ↦ step0) W g α₀ x₀) α hx_seq hα hρ hG hg
+  exact ⟨h1, h2, h3, fun hce0 hα0 hg_eq ↦ distTwoPointIter_neighborhood_exact hn hW hμ hL hf hgrad
+    hmin hαMin hαMinMax hαMax step0 α₀ x₀ α hα_def hα hρ hce0 hα0 hg_eq⟩
 
 /-- Repaired average-iterate contraction and Q-linear neighborhood convergence for distributed
-BB1 (`distBB1Iter` and `distBBStep1`), collapsing to exact Q-linear convergence at `ε = 0`. -/
+BB1 (`distBB1Iter` and `distBBStep1`), collapsing to exact consensus and exact Q-linear convergence
+under consensus initialization, uniform initial step size, and identical local gradients. -/
 theorem lemma_bounds_neighborhood1_repaired (hn : n ≠ 0) {W : Matrix (Fin n) (Fin n) ℝ}
     {lam : ℝ} (hW : W ∈ doublyStochastic ℝ (Fin n))
     (hop : ∀ u : EuclideanSpace ℝ (Fin n),
@@ -1002,17 +1149,19 @@ theorem lemma_bounds_neighborhood1_repaired (hn : n ≠ 0) {W : Matrix (Fin n) (
       (n : ℝ)⁻¹ * ∑ i : Fin n, |α k i - Optimization.agentMean (α k)| * ‖g i xStar‖) ∧
     (∀ k : ℕ, ‖Optimization.agentMean (x k) - xStar‖ ≤
       ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ + ε / (1 - ρ)) ∧
-    (ε = 0 → ∀ k : ℕ, ‖Optimization.agentMean (x k) - xStar‖ ≤
-      ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) ∧
-    (Optimization.consensusEnergy x₀ = 0 → G = 0 →
-      ((∀ j : Fin n, g j xStar = 0) ∨ αMax = αMin) → ε = 0 ∧ ∀ k : ℕ,
-      ‖Optimization.agentMean (x k) - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) :=
-  dist_neighborhood_single_aux hn hW hop hlam hμ hL hf hgrad hmin hαMin hαMinMax hαMax x₀
-    (distBB1Iter W g α₀ x₀) (distBBStep1 g α₀ (distBB1Iter W g α₀ x₀))
-    (distBB1Iter_eq_distGradSeq W g α₀ x₀) hα hρ hG hg
+    (Optimization.consensusEnergy x₀ = 0 → (∀ i j : Fin n, α₀ i = α₀ j) →
+      (∀ i j : Fin n, g i = g j) →
+      (∀ k : ℕ, Optimization.consensusEnergy (x k) = 0) ∧
+      (∀ k : ℕ, ‖Optimization.agentMean (x k) - xStar‖ ≤
+        ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) ∧
+      (∀ k i, ‖x k i - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖)) :=
+  dist_neighborhood_single_aux hn hW hop hlam hμ hL hf hgrad hmin hαMin hαMinMax hαMax
+    Optimization.bbStepLong α₀ x₀ (distBBStep1 g α₀ (distBB1Iter W g α₀ x₀))
+    (fun k i ↦ by cases k <;> rfl) hα hρ hG hg
 
 /-- Repaired average-iterate contraction and Q-linear neighborhood convergence for distributed
-BB2 (`distBB2Iter` and `distBBStep2`), collapsing to exact Q-linear convergence at `ε = 0`. -/
+BB2 (`distBB2Iter` and `distBBStep2`), collapsing to exact consensus and exact Q-linear convergence
+under consensus initialization, uniform initial step size, and identical local gradients. -/
 theorem lemma_bounds_neighborhood2_repaired (hn : n ≠ 0) {W : Matrix (Fin n) (Fin n) ℝ}
     {lam : ℝ} (hW : W ∈ doublyStochastic ℝ (Fin n))
     (hop : ∀ u : EuclideanSpace ℝ (Fin n),
@@ -1041,18 +1190,20 @@ theorem lemma_bounds_neighborhood2_repaired (hn : n ≠ 0) {W : Matrix (Fin n) (
       (n : ℝ)⁻¹ * ∑ i : Fin n, |α k i - Optimization.agentMean (α k)| * ‖g i xStar‖) ∧
     (∀ k : ℕ, ‖Optimization.agentMean (x k) - xStar‖ ≤
       ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ + ε / (1 - ρ)) ∧
-    (ε = 0 → ∀ k : ℕ, ‖Optimization.agentMean (x k) - xStar‖ ≤
-      ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) ∧
-    (Optimization.consensusEnergy x₀ = 0 → G = 0 →
-      ((∀ j : Fin n, g j xStar = 0) ∨ αMax = αMin) → ε = 0 ∧ ∀ k : ℕ,
-      ‖Optimization.agentMean (x k) - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) :=
-  dist_neighborhood_single_aux hn hW hop hlam hμ hL hf hgrad hmin hαMin hαMinMax hαMax x₀
-    (distBB2Iter W g α₀ x₀) (distBBStep2 g α₀ (distBB2Iter W g α₀ x₀))
-    (distBB2Iter_eq_distGradSeq W g α₀ x₀) hα hρ hG hg
+    (Optimization.consensusEnergy x₀ = 0 → (∀ i j : Fin n, α₀ i = α₀ j) →
+      (∀ i j : Fin n, g i = g j) →
+      (∀ k : ℕ, Optimization.consensusEnergy (x k) = 0) ∧
+      (∀ k : ℕ, ‖Optimization.agentMean (x k) - xStar‖ ≤
+        ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) ∧
+      (∀ k i, ‖x k i - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖)) :=
+  dist_neighborhood_single_aux hn hW hop hlam hμ hL hf hgrad hmin hαMin hαMinMax hαMax
+    Optimization.bbStepShort α₀ x₀ (distBBStep2 g α₀ (distBB2Iter W g α₀ x₀))
+    (fun k i ↦ by cases k <;> rfl) hα hρ hG hg
 
 /-- Repaired main distributed Barzilai–Borwein convergence theorem: establishes local and
 average Q-linear neighborhood convergence for both `distBB1Iter` and `distBB2Iter`, collapsing to
-exact Q-linear convergence when `consensusEnergy x₀ = 0`, `G = 0`, and heterogeneity vanishes. -/
+exact consensus and exact Q-linear convergence under consensus initialization, uniform initial step
+size, and identical local gradients. -/
 theorem theorem_main_result_repaired (hn : n ≠ 0) {W : Matrix (Fin n) (Fin n) ℝ} {lam : ℝ}
     (hW : W ∈ doublyStochastic ℝ (Fin n))
     (hop : ∀ u : EuclideanSpace ℝ (Fin n),
@@ -1085,23 +1236,32 @@ theorem theorem_main_result_repaired (hn : n ≠ 0) {W : Matrix (Fin n) (Fin n) 
       ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ + ε / (1 - ρ)) ∧
     (∀ k i, ‖x₂ k i - xStar‖ ≤ lam ^ k * √(Optimization.consensusEnergy x₀) +
       √n * αMax * G / (1 - lam) + ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ + ε / (1 - ρ)) ∧
-    (Optimization.consensusEnergy x₀ = 0 → G = 0 →
-      (αMax - αMin) * ((n : ℝ)⁻¹ * ∑ j : Fin n, ‖g j xStar‖) = 0 → ε = 0 ∧
+    (Optimization.consensusEnergy x₀ = 0 → (∀ i j : Fin n, α₀ i = α₀ j) →
+      (∀ i j : Fin n, g i = g j) →
+      (∀ k : ℕ, Optimization.consensusEnergy (x₁ k) = 0 ∧
+        Optimization.consensusEnergy (x₂ k) = 0) ∧
       (∀ k i, ‖x₁ k i - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) ∧
       (∀ k i, ‖x₂ k i - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖)) := by
-  obtain ⟨h1c, _, h1m, h1l, h1e⟩ := dist_neighborhood_aux hn hW hop hlam hμ hL hf hgrad hmin
+  obtain ⟨h1c, _, h1m, h1l⟩ := dist_neighborhood_aux hn hW hop hlam hμ hL hf hgrad hmin
     hαMin hαMinMax hαMax x₀ (distBB1Iter W g α₀ x₀) (distBBStep1 g α₀ (distBB1Iter W g α₀ x₀))
     (distBB1Iter_eq_distGradSeq W g α₀ x₀) hα1 hρ hG hg1
-  obtain ⟨_, _, h2m, h2l, h2e⟩ := dist_neighborhood_aux hn hW hop hlam hμ hL hf hgrad hmin
+  obtain ⟨_, _, h2m, h2l⟩ := dist_neighborhood_aux hn hW hop hlam hμ hL hf hgrad hmin
     hαMin hαMinMax hαMax x₀ (distBB2Iter W g α₀ x₀) (distBBStep2 g α₀ (distBB2Iter W g α₀ x₀))
     (distBB2Iter_eq_distGradSeq W g α₀ x₀) hα2 hρ hG hg2
-  refine ⟨h1c, h1m, h1l, h2m, h2l, fun hce0 hG0 hhet0 ↦ ?_⟩
-  obtain ⟨hε0, _, h1x⟩ := h1e hce0 hG0 hhet0
-  obtain ⟨_, _, h2x⟩ := h2e hce0 hG0 hhet0
-  exact ⟨hε0, h1x, h2x⟩
+  refine ⟨h1c, h1m, h1l, h2m, h2l, fun hce0 hα0 hg_eq ↦ ?_⟩
+  obtain ⟨h1ce, _, h1x⟩ := distTwoPointIter_neighborhood_exact hn hW hμ hL hf hgrad hmin
+    hαMin hαMinMax hαMax Optimization.bbStepLong α₀ x₀
+    (distBBStep1 g α₀ (distBB1Iter W g α₀ x₀)) (fun k i ↦ by cases k <;> rfl)
+    hα1 hρ hce0 hα0 hg_eq
+  obtain ⟨h2ce, _, h2x⟩ := distTwoPointIter_neighborhood_exact hn hW hμ hL hf hgrad hmin
+    hαMin hαMinMax hαMax Optimization.bbStepShort α₀ x₀
+    (distBBStep2 g α₀ (distBB2Iter W g α₀ x₀)) (fun k i ↦ by cases k <;> rfl)
+    hα2 hρ hce0 hα0 hg_eq
+  exact ⟨fun k ↦ ⟨h1ce k, h2ce k⟩, h1x, h2x⟩
 
 /-- Safeguarded distributed Barzilai–Borwein convergence corollary via
-`Optimization.distBBStep`. -/
+`Optimization.distBBStep`, collapsing to exact consensus and exact Q-linear convergence under
+consensus initialization, uniform initial step size, and identical local gradients. -/
 theorem corollary_main_result_safeguarded_bb (hn : n ≠ 0) {W : Matrix (Fin n) (Fin n) ℝ}
     {lam : ℝ} (hW : W ∈ doublyStochastic ℝ (Fin n))
     (hop : ∀ u : EuclideanSpace ℝ (Fin n),
@@ -1132,28 +1292,48 @@ theorem corollary_main_result_safeguarded_bb (hn : n ≠ 0) {W : Matrix (Fin n) 
       ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ + ε / (1 - ρ)) ∧
     (∀ k i, ‖x₂ k i - xStar‖ ≤ lam ^ k * √(Optimization.consensusEnergy x₀) +
       √n * αMax * G / (1 - lam) + ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖ + ε / (1 - ρ)) ∧
-    (Optimization.consensusEnergy x₀ = 0 → G = 0 →
-      (αMax - αMin) * ((n : ℝ)⁻¹ * ∑ j : Fin n, ‖g j xStar‖) = 0 → ε = 0 ∧
+    (Optimization.consensusEnergy x₀ = 0 → (∀ i j : Fin n, α₀ i = α₀ j) →
+      (∀ i j : Fin n, g i = g j) →
+      (∀ k : ℕ, Optimization.consensusEnergy (x₁ k) = 0 ∧
+        Optimization.consensusEnergy (x₂ k) = 0) ∧
       (∀ k i, ‖x₁ k i - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖) ∧
       (∀ k i, ‖x₂ k i - xStar‖ ≤ ρ ^ k * ‖Optimization.agentMean x₀ - xStar‖)) := by
-  obtain ⟨h1c, _, h1m, h1l, h1e⟩ := dist_neighborhood_aux hn hW hop hlam hμ hL hf hgrad hmin
+  have hα1 := fun k i ↦ distSafeguardedBBStep1_mem_Icc (fun _ ↦ hαMinMax) g α₀
+    (distSafeguardedBB1Iter W (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀ x₀) k i
+  have hα2 := fun k i ↦ distSafeguardedBBStep2_mem_Icc (fun _ ↦ hαMinMax) g α₀
+    (distSafeguardedBB2Iter W (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀ x₀) k i
+  obtain ⟨h1c, _, h1m, h1l⟩ := dist_neighborhood_aux hn hW hop hlam hμ hL hf hgrad hmin
     hαMin hαMinMax hαMax x₀
     (distSafeguardedBB1Iter W (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀ x₀)
     (distSafeguardedBBStep1 (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀
       (distSafeguardedBB1Iter W (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀ x₀))
     (distSafeguardedBB1Iter_eq_distGradSeq W (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀ x₀)
-    (fun k i ↦ distSafeguardedBBStep1_mem_Icc (fun _ ↦ hαMinMax) g α₀ _ k i) hρ hG hg1
-  obtain ⟨_, _, h2m, h2l, h2e⟩ := dist_neighborhood_aux hn hW hop hlam hμ hL hf hgrad hmin
+    hα1 hρ hG hg1
+  obtain ⟨_, _, h2m, h2l⟩ := dist_neighborhood_aux hn hW hop hlam hμ hL hf hgrad hmin
     hαMin hαMinMax hαMax x₀
     (distSafeguardedBB2Iter W (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀ x₀)
     (distSafeguardedBBStep2 (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀
       (distSafeguardedBB2Iter W (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀ x₀))
     (distSafeguardedBB2Iter_eq_distGradSeq W (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀ x₀)
-    (fun k i ↦ distSafeguardedBBStep2_mem_Icc (fun _ ↦ hαMinMax) g α₀ _ k i) hρ hG hg2
-  refine ⟨h1c, h1m, h1l, h2m, h2l, fun hce0 hG0 hhet0 ↦ ?_⟩
-  obtain ⟨hε0, _, h1x⟩ := h1e hce0 hG0 hhet0
-  obtain ⟨_, _, h2x⟩ := h2e hce0 hG0 hhet0
-  exact ⟨hε0, h1x, h2x⟩
+    hα2 hρ hG hg2
+  refine ⟨h1c, h1m, h1l, h2m, h2l, fun hce0 hα0 hg_eq ↦ ?_⟩
+  have hαInit : ∀ i j : Fin n,
+      min αMax (max αMin (α₀ i)) = min αMax (max αMin (α₀ j)) := fun i j ↦ by
+    rw [hα0 i j]
+  obtain ⟨h1ce, _, h1x⟩ := distTwoPointIter_neighborhood_exact hn hW hμ hL hf hgrad hmin
+    hαMin hαMinMax hαMax (Optimization.distBBStep αMin αMax)
+    (fun i ↦ min αMax (max αMin (α₀ i))) x₀
+    (distSafeguardedBBStep1 (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀
+      (distSafeguardedBB1Iter W (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀ x₀))
+    (fun k i ↦ by cases k <;> rfl) hα1 hρ hce0 hαInit hg_eq
+  obtain ⟨h2ce, _, h2x⟩ := distTwoPointIter_neighborhood_exact hn hW hμ hL hf hgrad hmin
+    hαMin hαMinMax hαMax
+    (fun s y ↦ Optimization.distBBStep αMin αMax (Optimization.bbStepShort s y • y) y)
+    (fun i ↦ min αMax (max αMin (α₀ i))) x₀
+    (distSafeguardedBBStep2 (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀
+      (distSafeguardedBB2Iter W (fun _ ↦ αMin) (fun _ ↦ αMax) g α₀ x₀))
+    (fun k i ↦ by cases k <;> rfl) hα2 hρ hce0 hαInit hg_eq
+  exact ⟨fun k ↦ ⟨h1ce k, h2ce k⟩, h1x, h2x⟩
 
 end NeighborhoodTheorems
 
@@ -1266,6 +1446,30 @@ theorem corollary_superlinear_distributed_repaired (hn : n ≠ 0) {W : Matrix (F
   · rw [Optimization.bbStepShort_def, real_inner_smul_right, norm_smul, Real.norm_eq_abs,
       mul_pow, sq_abs, real_inner_self_eq_norm_sq]
     field_simp [norm_ne_zero_iff.2 hs, hμ.ne']
+
+/-- Distributed isotropic quadratic example `f_i(x) = (1 / 2) * ‖x‖ ^ 2` (`g_i = id`,
+`μ = L = 1`, `xStar = 0`): consensus initialization `x₀ = fun _ ↦ z₀` and uniform nonzero `α₀`
+preserve exact consensus and hit `0` for all `k ≥ 2`. -/
+theorem example_superlinear_distributed_quadratic (hn : n ≠ 0) {W : Matrix (Fin n) (Fin n) ℝ}
+    (hW : W ∈ doublyStochastic ℝ (Fin n)) {α₀ : ℝ} (hα₀ : α₀ ≠ 0) (z₀ : E) :
+    let f : Fin n → E → ℝ := fun _ x ↦ (1 / 2 : ℝ) * ‖x‖ ^ 2
+    let g : Fin n → E → E := fun _ ↦ id
+    let x₁ := distBB1Iter W g (fun _ ↦ α₀) (fun _ ↦ z₀)
+    let x₂ := distBB2Iter W g (fun _ ↦ α₀) (fun _ ↦ z₀)
+    (∀ i : Fin n, ContDiff ℝ 2 (f i) ∧ StrongConvexOn Set.univ 1 (f i) ∧
+      TauCeti.HasLipschitzGrad 1 (f i) (g i) ∧ IsMinOn (f i) Set.univ 0) ∧
+    ((∀ k : ℕ, ∃ c : E, x₁ k = fun _ ↦ c) ∧
+      (∀ k : ℕ, Optimization.consensusEnergy (x₁ k) = 0) ∧
+      (∀ (k : ℕ) (i : Fin n), Optimization.agentDev (x₁ k) i = 0) ∧
+      (∀ k : ℕ, 2 ≤ k → ∀ i : Fin n, x₁ k i = 0)) ∧
+    ((∀ k : ℕ, ∃ c : E, x₂ k = fun _ ↦ c) ∧
+      (∀ k : ℕ, Optimization.consensusEnergy (x₂ k) = 0) ∧
+      (∀ (k : ℕ) (i : Fin n), Optimization.agentDev (x₂ k) i = 0) ∧
+      (∀ k : ℕ, 2 ≤ k → ∀ i : Fin n, x₂ k i = 0)) := by
+  obtain ⟨hC2, hsc, hlg, hmin, _⟩ := example_superlinear_quadratic hα₀ z₀
+  obtain ⟨h1, h2⟩ := corollary_superlinear_distributed_repaired hn hW zero_lt_one hα₀
+    (fun _ ↦ hsc) (fun _ ↦ hlg) (fun _ ↦ hmin) z₀
+  exact ⟨fun _ ↦ ⟨hC2, hsc, hlg, hmin⟩, h1, h2⟩
 
 end DistributedSuperlinear
 

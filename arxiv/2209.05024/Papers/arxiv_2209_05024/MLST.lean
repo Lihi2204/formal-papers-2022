@@ -38,7 +38,9 @@ on `K_4` for the literal paper remainder weight `M_{d-1} + 1 - 2^{M_d}` and the 
   `exists_binaryVec_of_rootedTreeOrdering`: exact hierarchical leaf-counting soundness and
   completeness.
 - `mlst_qubo_sound_and_optimal`, `maxLeaf_qubo_sound_and_optimal`: exact QUBO ground-state
-  soundness and optimality for MLST and MaxLeaf under `\lambda_A > \lambda_B |V| > 0`.
+  soundness and optimality `↔` characterizations for MLST and MaxLeaf under
+  `\lambda_A > \lambda_B |V| > 0`, plus existence (`exists_isQUBOMinSol_mlst`,
+  `exists_isQUBOMinSol_maxLeaf`) and concrete `K_4` witness (`mlst_and_maxLeaf_concrete_witness`).
 - `k4StarOrdering`, `k4PathOrdering`, `k4StarSlack`, `k4StarVec`,
   `paperMlstHamiltonian_suboptimal_star_on_K4`: `K_4` counterexample showing `paperMlstHamiltonian`
   minimizes to `\lambda_B` on the 3-leaf star `K_{1,3}` rather than a 2-leaf path `P_4`.
@@ -76,16 +78,44 @@ open PaperLib
 section SoundnessOptimalityAndErratum
 
 /-- Minimum-leaf spanning tree optimality predicate (`paper.tex:296-299`). -/
+@[expose]
 def IsMLSTSpanningTree {V : Type*} [Fintype V]
     (G : SimpleGraph V) (T : G.SpanningTree) : Prop :=
-  ∀ (T' : G.SpanningTree) [DecidableRel T.toSimpleGraph.Adj] [DecidableRel T'.toSimpleGraph.Adj],
-    T.toSimpleGraph.leafFinset.card ≤ T'.toSimpleGraph.leafFinset.card
+  ∀ T' : G.SpanningTree, T.toSimpleGraph.leafFinset.card ≤ T'.toSimpleGraph.leafFinset.card
+
+lemma isMLSTSpanningTree_def {V : Type*} [Fintype V]
+    (G : SimpleGraph V) (T : G.SpanningTree) :
+    IsMLSTSpanningTree G T =
+      (∀ T' : G.SpanningTree,
+        T.toSimpleGraph.leafFinset.card ≤ T'.toSimpleGraph.leafFinset.card) :=
+  rfl
+
+lemma isMLSTSpanningTree_iff {V : Type*} [Fintype V]
+    (G : SimpleGraph V) (T : G.SpanningTree) :
+    IsMLSTSpanningTree G T ↔
+      ∀ T' : G.SpanningTree,
+        T.toSimpleGraph.leafFinset.card ≤ T'.toSimpleGraph.leafFinset.card :=
+  Iff.rfl
 
 /-- Maximum-leaf spanning tree optimality predicate (`paper.tex:362-365`). -/
+@[expose]
 def IsMaxLeafSpanningTree {V : Type*} [Fintype V]
     (G : SimpleGraph V) (T : G.SpanningTree) : Prop :=
-  ∀ (T' : G.SpanningTree) [DecidableRel T.toSimpleGraph.Adj] [DecidableRel T'.toSimpleGraph.Adj],
-    T'.toSimpleGraph.leafFinset.card ≤ T.toSimpleGraph.leafFinset.card
+  ∀ T' : G.SpanningTree, T'.toSimpleGraph.leafFinset.card ≤ T.toSimpleGraph.leafFinset.card
+
+lemma isMaxLeafSpanningTree_def {V : Type*} [Fintype V]
+    (G : SimpleGraph V) (T : G.SpanningTree) :
+    IsMaxLeafSpanningTree G T =
+      (∀ T' : G.SpanningTree,
+        T'.toSimpleGraph.leafFinset.card ≤ T.toSimpleGraph.leafFinset.card) :=
+  rfl
+
+lemma isMaxLeafSpanningTree_iff {V : Type*} [Fintype V]
+    (G : SimpleGraph V) (T : G.SpanningTree) :
+    IsMaxLeafSpanningTree G T ↔
+      ∀ T' : G.SpanningTree,
+        T'.toSimpleGraph.leafFinset.card ≤ T.toSimpleGraph.leafFinset.card :=
+  Iff.rfl
 
 /-- Nonnegativity of the hierarchical counter penalty `mlstCounterPenaltyWith`. -/
 theorem mlstCounterPenaltyWith_nonneg {V : Type*} [Fintype V]
@@ -543,120 +573,411 @@ private lemma decode_valid_ordering_of_pen_zero {V : Type*} [Fintype V] [Decidab
     mlstTreeObj_eq_leaf_card_of_counterPenalty_eq_zero hn lamB hu w hxw hyw hcp0]
   ring
 
-private lemma mlstHamiltonianWith_signed_optimal {V : Type*} [Fintype V] [DecidableEq V]
+private lemma mlstHamiltonianWith_signed_optimal_iff {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hn : 2 ≤ Fintype.card V)
     (hconn : G.Connected) {sTree lamA lamB : ℝ} (hs : sTree = 1 ∨ sTree = -1)
-    (hB : 0 < lamB) (hAB : lamB * (Fintype.card V : ℝ) < lamA) {u : MLSTVar V → ℝ}
-    (hmin : Optimization.Qubo.IsQUBOMinSol
-      (mlstQuboMatrixWith sTree (mlstCounterWeight (Fintype.card V)) G lamA lamB)
-      (mlstQuboLinearWith sTree (mlstCounterWeight (Fintype.card V)) lamA lamB)
-      (mlstQuboConstWith (V := V) sTree lamA lamB) u) :
-    ∃ w : RootedTreeOrdering V (Fintype.card V),
-      mlstPosX u = ordPosX w ∧ mlstParY u = ordParY w ∧
-      ∃ (_hle : orderingTree w ≤ G),
-        ∀ (T' : G.SpanningTree) [DecidableRel T'.toSimpleGraph.Adj],
-          sTree * (orderingTree w).leafFinset.card ≤ sTree * T'.toSimpleGraph.leafFinset.card := by
+    (hB : 0 < lamB) (hAB : lamB * (Fintype.card V : ℝ) < lamA) (u : MLSTVar V → ℝ) :
+    Optimization.Qubo.IsQUBOMinSol
+        (mlstQuboMatrixWith sTree (mlstCounterWeight (Fintype.card V)) G lamA lamB)
+        (mlstQuboLinearWith sTree (mlstCounterWeight (Fintype.card V)) lamA lamB)
+        (mlstQuboConstWith (V := V) sTree lamA lamB) u ↔
+      UnitCommitment.IsBinaryVec u ∧ mlstCounterPenalty u = 0 ∧
+        ∃ w : RootedTreeOrdering V (Fintype.card V),
+          mlstPosX u = ordPosX w ∧ mlstParY u = ordParY w ∧
+          ∃ (_hle : orderingTree w ≤ G),
+            ∀ (T' : G.SpanningTree) [DecidableRel T'.toSimpleGraph.Adj],
+              sTree * (orderingTree w).leafFinset.card ≤
+                sTree * T'.toSimpleGraph.leafFinset.card := by
   classical
-  have hu : UnitCommitment.IsBinaryVec u := hmin.isBinaryVec
-  rcases hconn.exists_isTree_le with ⟨T₀_g, hT₀_le, hT₀_tree⟩
-  rcases spanningTree_to_ordering G hn ⟨T₀_g, hT₀_le, hT₀_tree⟩ with ⟨w₀, hw₀⟩
-  rcases mlstHamiltonianWith_feasible_value sTree G hn lamA lamB w₀ (hw₀ ▸ hT₀_le) with
-    ⟨u₀, hu₀, hval₀⟩
-  have hle_u₀ :
-      mlstHamiltonianWith sTree (mlstCounterWeight (Fintype.card V)) G lamA lamB u ≤
-        mlstHamiltonianWith sTree (mlstCounterWeight (Fintype.card V)) G lamA lamB u₀ := by
-    have hq := hmin.le_of_isBinaryVec hu₀
-    rwa [quboObj_mlstQuboMatrixWith_eq sTree _ G lamA lamB hu,
-      quboObj_mlstQuboMatrixWith_eq sTree _ G lamA lamB hu₀] at hq
-  have hcard_le₀ : ((orderingTree w₀).leafFinset.card : ℝ) ≤ (Fintype.card V : ℝ) := by
-    exact_mod_cast (Finset.card_le_univ (orderingTree w₀).leafFinset)
-  have hpen0 : nonEdgePenalty G (mlstPosX u) (mlstParY u) +
-      spanningStructuralPenalty (mlstPosX u) (mlstParY u) +
-      mlstCounterPenaltyWith (mlstCounterWeight (Fintype.card V)) u = 0 := by
-    by_contra hne
-    have hge1 := one_le_penalty_sum_of_ne_zero G (mlstCounterWeight (Fintype.card V)) hu hne
-    have hbounds := mlstTreeObj_bounds (by omega) hB hu
-    rcases hs with rfl | rfl
-    · rw [mlstHamiltonianWith_def, one_mul] at hle_u₀; rw [hval₀, one_mul] at hle_u₀; nlinarith
-    · rw [mlstHamiltonianWith_def] at hle_u₀; rw [hval₀] at hle_u₀
-      have : (0 : ℝ) ≤ lamB * ((orderingTree w₀).leafFinset.card : ℝ) := by positivity
-      nlinarith
-  rcases decode_valid_ordering_of_pen_zero G hn sTree lamA lamB hu hpen0 with
-    ⟨w, hxw, hyw, hw_le, hT_obj⟩
-  refine ⟨w, hxw, hyw, hw_le, fun T' _ ↦ ?_⟩
-  rcases spanningTree_to_ordering G hn T' with ⟨w', hw'⟩
-  rcases mlstHamiltonianWith_feasible_value sTree G hn lamA lamB w' (hw' ▸ T'.le) with
-    ⟨u', hu', hval'⟩
-  have hle' :
-      mlstHamiltonianWith sTree (mlstCounterWeight (Fintype.card V)) G lamA lamB u ≤
-        mlstHamiltonianWith sTree (mlstCounterWeight (Fintype.card V)) G lamA lamB u' := by
-    have hq := hmin.le_of_isBinaryVec hu'
-    rwa [quboObj_mlstQuboMatrixWith_eq sTree _ G lamA lamB hu,
-      quboObj_mlstQuboMatrixWith_eq sTree _ G lamA lamB hu'] at hq
-  rw [hT_obj, hval', hw'] at hle'
-  have hmul : lamB * (sTree * ((orderingTree w).leafFinset.card : ℝ)) ≤
-      lamB * (sTree * (T'.toSimpleGraph.leafFinset.card : ℝ)) := by linarith
-  exact (mul_le_mul_iff_of_pos_left hB).mp hmul
+  constructor
+  · intro hmin
+    have hu : UnitCommitment.IsBinaryVec u := hmin.isBinaryVec
+    rcases hconn.exists_isTree_le with ⟨T₀_g, hT₀_le, hT₀_tree⟩
+    rcases spanningTree_to_ordering G hn ⟨T₀_g, hT₀_le, hT₀_tree⟩ with ⟨w₀, hw₀⟩
+    rcases mlstHamiltonianWith_feasible_value sTree G hn lamA lamB w₀ (hw₀ ▸ hT₀_le) with
+      ⟨u₀, hu₀, hval₀⟩
+    have hle_u₀ :
+        mlstHamiltonianWith sTree (mlstCounterWeight (Fintype.card V)) G lamA lamB u ≤
+          mlstHamiltonianWith sTree (mlstCounterWeight (Fintype.card V)) G lamA lamB u₀ := by
+      have hq := hmin.le_of_isBinaryVec hu₀
+      rwa [quboObj_mlstQuboMatrixWith_eq sTree _ G lamA lamB hu,
+        quboObj_mlstQuboMatrixWith_eq sTree _ G lamA lamB hu₀] at hq
+    have hcard_le₀ : ((orderingTree w₀).leafFinset.card : ℝ) ≤ (Fintype.card V : ℝ) := by
+      exact_mod_cast (Finset.card_le_univ (orderingTree w₀).leafFinset)
+    have hpen0 : nonEdgePenalty G (mlstPosX u) (mlstParY u) +
+        spanningStructuralPenalty (mlstPosX u) (mlstParY u) +
+        mlstCounterPenaltyWith (mlstCounterWeight (Fintype.card V)) u = 0 := by
+      by_contra hne
+      have hge1 := one_le_penalty_sum_of_ne_zero G (mlstCounterWeight (Fintype.card V)) hu hne
+      have hbounds := mlstTreeObj_bounds (by omega) hB hu
+      rcases hs with rfl | rfl
+      · rw [mlstHamiltonianWith_def, one_mul] at hle_u₀
+        rw [hval₀, one_mul] at hle_u₀; nlinarith
+      · rw [mlstHamiltonianWith_def] at hle_u₀; rw [hval₀] at hle_u₀
+        have : (0 : ℝ) ≤ lamB * ((orderingTree w₀).leafFinset.card : ℝ) := by positivity
+        nlinarith
+    have hx_bin : IsBinaryMatrix (mlstPosX u) := ((isBinaryVec_iff_mlst u).mp hu).1
+    have hy_bin : IsBinaryMatrix (mlstParY u) := ((isBinaryVec_iff_mlst u).mp hu).2.1
+    have hp1 := nonEdgePenalty_nonneg G hx_bin hy_bin
+    have hp2 := spanningStructuralPenalty_nonneg hx_bin hy_bin
+    have hp3 := mlstCounterPenaltyWith_nonneg (mlstCounterWeight (Fintype.card V)) u
+    have hcp0 : mlstCounterPenalty u = 0 := by rw [mlstCounterPenalty_def]; linarith
+    rcases decode_valid_ordering_of_pen_zero G hn sTree lamA lamB hu hpen0 with
+      ⟨w, hxw, hyw, hw_le, hT_obj⟩
+    refine ⟨hu, hcp0, w, hxw, hyw, hw_le, fun T' _ ↦ ?_⟩
+    rcases spanningTree_to_ordering G hn T' with ⟨w', hw'⟩
+    rcases mlstHamiltonianWith_feasible_value sTree G hn lamA lamB w' (hw' ▸ T'.le) with
+      ⟨u', hu', hval'⟩
+    have hle' :
+        mlstHamiltonianWith sTree (mlstCounterWeight (Fintype.card V)) G lamA lamB u ≤
+          mlstHamiltonianWith sTree (mlstCounterWeight (Fintype.card V)) G lamA lamB u' := by
+      have hq := hmin.le_of_isBinaryVec hu'
+      rwa [quboObj_mlstQuboMatrixWith_eq sTree _ G lamA lamB hu,
+        quboObj_mlstQuboMatrixWith_eq sTree _ G lamA lamB hu'] at hq
+    rw [hT_obj, hval', hw'] at hle'
+    have hmul : lamB * (sTree * ((orderingTree w).leafFinset.card : ℝ)) ≤
+        lamB * (sTree * (T'.toSimpleGraph.leafFinset.card : ℝ)) := by linarith
+    exact (mul_le_mul_iff_of_pos_left hB).mp hmul
+  · rintro ⟨hu, hcp, w, hxw, hyw, hle, hopt⟩
+    rw [Optimization.Qubo.isQUBOMinSol_def]
+    refine ⟨hu, fun u' hu' ↦ ?_⟩
+    rw [quboObj_mlstQuboMatrixWith_eq sTree _ G lamA lamB hu,
+      quboObj_mlstQuboMatrixWith_eq sTree _ G lamA lamB hu']
+    have hne0 : nonEdgePenalty G (mlstPosX u) (mlstParY u) = 0 :=
+      hxw ▸ hyw ▸ (nonEdgePenalty_witness_eq_zero_iff G w).mpr hle
+    have hst0 : spanningStructuralPenalty (mlstPosX u) (mlstParY u) = 0 :=
+      hxw ▸ hyw ▸ (spanningStructuralPenalty_eq_zero_iff rfl (isBinaryMatrix_ordPosX w)
+        (isBinaryMatrix_ordParY w)).mpr ⟨w, rfl, rfl⟩
+    have hcp' : mlstCounterPenaltyWith (mlstCounterWeight (Fintype.card V)) u = 0 := by
+      rw [← mlstCounterPenalty_def]; exact hcp
+    have hu_val :
+        mlstHamiltonianWith sTree (mlstCounterWeight (Fintype.card V)) G lamA lamB u =
+          sTree * (lamB * ((orderingTree w).leafFinset.card : ℝ)) := by
+      rw [mlstHamiltonianWith_def, hne0, hst0, hcp',
+        mlstTreeObj_eq_leaf_card_of_counterPenalty_eq_zero hn lamB hu w hxw hyw hcp]
+      ring
+    by_cases hpen : nonEdgePenalty G (mlstPosX u') (mlstParY u') +
+        spanningStructuralPenalty (mlstPosX u') (mlstParY u') +
+        mlstCounterPenaltyWith (mlstCounterWeight (Fintype.card V)) u' = 0
+    · rcases decode_valid_ordering_of_pen_zero G hn sTree lamA lamB hu' hpen with
+        ⟨w', _, _, hw'_le, hval'⟩
+      rw [hu_val, hval']
+      let T' : G.SpanningTree :=
+        ⟨orderingTree w', hw'_le, isTree_orderingTree_of_card (by omega) rfl w'⟩
+      have hle_card := hopt T'
+      have hmul : lamB * (sTree * ((orderingTree w).leafFinset.card : ℝ)) ≤
+          lamB * (sTree * (T'.toSimpleGraph.leafFinset.card : ℝ)) :=
+        mul_le_mul_of_nonneg_left hle_card (le_of_lt hB)
+      linarith
+    · have hge1 := one_le_penalty_sum_of_ne_zero G (mlstCounterWeight (Fintype.card V)) hu' hpen
+      have hbounds := mlstTreeObj_bounds (by omega) hB hu'
+      have hcard_le : ((orderingTree w).leafFinset.card : ℝ) ≤ (Fintype.card V : ℝ) := by
+        exact_mod_cast (Finset.card_le_univ (orderingTree w).leafFinset)
+      rcases hs with rfl | rfl
+      · rw [hu_val, mlstHamiltonianWith_def, one_mul, one_mul]; nlinarith
+      · rw [hu_val, mlstHamiltonianWith_def]
+        have : (0 : ℝ) ≤ lamB * ((orderingTree w).leafFinset.card : ℝ) := by positivity
+        nlinarith
 
 /-- **Exact QUBO Ground-State Soundness and Optimality for MLST** (`paper.tex:357-360`, repaired):
-on any connected graph with `2 \le |V|` and `\lambda_A > \lambda_B |V| > 0`, every global binary
-minimizer `u` of `mlstQuboMatrix G lamA lamB` encodes a spanning tree of `G` achieving the
-minimum possible number of leaves. -/
+on any connected graph with `2 \le |V|` and `\lambda_A > \lambda_B |V| > 0`, a vector `u` is a
+global binary minimizer of `mlstQuboMatrix G lamA lamB` iff `u` is binary, has zero counter
+penalty, and encodes a spanning tree of `G` achieving the minimum possible number of leaves. -/
 theorem mlst_qubo_sound_and_optimal {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hn : 2 ≤ Fintype.card V)
     (hconn : G.Connected) {lamA lamB : ℝ} (hB : 0 < lamB)
-    (hAB : lamB * (Fintype.card V : ℝ) < lamA) {u : MLSTVar V → ℝ}
-    (hmin : Optimization.Qubo.IsQUBOMinSol (mlstQuboMatrix G lamA lamB)
-      (mlstQuboLinear lamA lamB) (mlstQuboConst (V := V) lamA lamB) u) :
-    ∃ w : RootedTreeOrdering V (Fintype.card V),
+    (hAB : lamB * (Fintype.card V : ℝ) < lamA) (u : MLSTVar V → ℝ) :
+    Optimization.Qubo.IsQUBOMinSol (mlstQuboMatrix G lamA lamB)
+        (mlstQuboLinear lamA lamB) (mlstQuboConst (V := V) lamA lamB) u ↔
+      UnitCommitment.IsBinaryVec u ∧ mlstCounterPenalty u = 0 ∧
+        ∃ w : RootedTreeOrdering V (Fintype.card V),
+          mlstPosX u = ordPosX w ∧ mlstParY u = ordParY w ∧
+          ∃ (hle : orderingTree w ≤ G),
+            IsMLSTSpanningTree G
+              ⟨orderingTree w, hle, isTree_orderingTree_of_card (by omega) rfl w⟩ := by
+  classical
+  rw [mlstQuboMatrix_def, mlstQuboLinear_def, mlstQuboConst_def,
+    mlstHamiltonianWith_signed_optimal_iff G hn hconn (Or.inl rfl) hB hAB u]
+  constructor
+  · rintro ⟨hu, hcp, w, hxw, hyw, hle, hopt⟩
+    refine ⟨hu, hcp, w, hxw, hyw, hle, fun T' ↦ ?_⟩
+    have h := hopt T'
+    simp only [one_mul] at h
+    exact_mod_cast h
+  · rintro ⟨hu, hcp, w, hxw, hyw, hle, hopt⟩
+    refine ⟨hu, hcp, w, hxw, hyw, hle, fun T' _ ↦ ?_⟩
+    simp only [one_mul]
+    exact_mod_cast hopt T'
+
+/-- **Exact QUBO Ground-State Soundness and Optimality for Maximum Leaf Spanning Tree**
+(`paper.tex:365`, repaired): on any connected graph with `2 \le |V|` and
+`\lambda_A > \lambda_B |V| > 0`, a vector `u` is a global binary minimizer of
+`maxLeafQuboMatrix G lamA lamB` iff `u` is binary, has zero counter penalty, and encodes a
+spanning tree of `G` maximizing the number of leaves. -/
+theorem maxLeaf_qubo_sound_and_optimal {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (hn : 2 ≤ Fintype.card V)
+    (hconn : G.Connected) {lamA lamB : ℝ} (hB : 0 < lamB)
+    (hAB : lamB * (Fintype.card V : ℝ) < lamA) (u : MLSTVar V → ℝ) :
+    Optimization.Qubo.IsQUBOMinSol (maxLeafQuboMatrix G lamA lamB)
+        (maxLeafQuboLinear lamA lamB) (maxLeafQuboConst (V := V) lamA lamB) u ↔
+      UnitCommitment.IsBinaryVec u ∧ mlstCounterPenalty u = 0 ∧
+        ∃ w : RootedTreeOrdering V (Fintype.card V),
+          mlstPosX u = ordPosX w ∧ mlstParY u = ordParY w ∧
+          ∃ (hle : orderingTree w ≤ G),
+            IsMaxLeafSpanningTree G
+              ⟨orderingTree w, hle, isTree_orderingTree_of_card (by omega) rfl w⟩ := by
+  classical
+  rw [maxLeafQuboMatrix_def, maxLeafQuboLinear_def, maxLeafQuboConst_def,
+    mlstHamiltonianWith_signed_optimal_iff G hn hconn (Or.inr rfl) hB hAB u]
+  constructor
+  · rintro ⟨hu, hcp, w, hxw, hyw, hle, hopt⟩
+    refine ⟨hu, hcp, w, hxw, hyw, hle, fun T' ↦ ?_⟩
+    have h := hopt T'
+    have hreal : (T'.toSimpleGraph.leafFinset.card : ℝ) ≤
+        ((orderingTree w).leafFinset.card : ℝ) := by linarith
+    exact_mod_cast hreal
+  · rintro ⟨hu, hcp, w, hxw, hyw, hle, hopt⟩
+    refine ⟨hu, hcp, w, hxw, hyw, hle, fun T' _ ↦ ?_⟩
+    have hnat : T'.toSimpleGraph.leafFinset.card ≤ (orderingTree w).leafFinset.card := hopt T'
+    have hreal : (T'.toSimpleGraph.leafFinset.card : ℝ) ≤
+        ((orderingTree w).leafFinset.card : ℝ) := by exact_mod_cast hnat
+    linarith
+
+/-- Existence of an optimal QUBO ground state for MLST on any connected graph with `2 ≤ |V|`. -/
+theorem exists_isQUBOMinSol_mlst {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (hn : 2 ≤ Fintype.card V)
+    (hconn : G.Connected) {lamA lamB : ℝ} (hB : 0 < lamB)
+    (hAB : lamB * (Fintype.card V : ℝ) < lamA) :
+    ∃ (u : MLSTVar V → ℝ) (w : RootedTreeOrdering V (Fintype.card V)),
+      Optimization.Qubo.IsQUBOMinSol (mlstQuboMatrix G lamA lamB)
+        (mlstQuboLinear lamA lamB) (mlstQuboConst (V := V) lamA lamB) u ∧
       mlstPosX u = ordPosX w ∧ mlstParY u = ordParY w ∧
       ∃ (hle : orderingTree w ≤ G),
         IsMLSTSpanningTree G
           ⟨orderingTree w, hle, isTree_orderingTree_of_card (by omega) rfl w⟩ := by
-  rw [mlstQuboMatrix_def, mlstQuboLinear_def, mlstQuboConst_def] at hmin
-  rcases mlstHamiltonianWith_signed_optimal G hn hconn (Or.inl rfl) hB hAB hmin with
-    ⟨w, hxw, hyw, hw_le, hopt⟩
-  refine ⟨w, hxw, hyw, hw_le, fun T' _ _ ↦ ?_⟩
-  have h := hopt T'; simp only [one_mul] at h; exact_mod_cast h
+  classical
+  let trees : Finset (SimpleGraph V) :=
+    Finset.univ.filter fun T : SimpleGraph V ↦ T ≤ G ∧ T.IsTree
+  have hne : trees.Nonempty := by
+    rcases hconn.exists_isTree_le with ⟨T₀, hle₀, ht₀⟩
+    exact ⟨T₀, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hle₀, ht₀⟩⟩
+  rcases trees.exists_min_image (fun T : SimpleGraph V ↦ T.leafFinset.card) hne with
+    ⟨Tmin, hTmin_mem, hTmin_le⟩
+  rcases Finset.mem_filter.mp hTmin_mem with ⟨_, hTmin_G, hTmin_tree⟩
+  rcases spanningTree_to_ordering G hn ⟨Tmin, hTmin_G, hTmin_tree⟩ with ⟨w, hw⟩
+  rcases exists_binaryVec_of_rootedTreeOrdering hn lamB w with ⟨u, hu, hxw, hyw, hpen, _⟩
+  have hle : orderingTree w ≤ G := hw ▸ hTmin_G
+  have hmlst :
+      IsMLSTSpanningTree G
+        ⟨orderingTree w, hle, isTree_orderingTree_of_card (by omega) rfl w⟩ := by
+    intro T'
+    have hmem : T'.toSimpleGraph ∈ trees :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, T'.le, T'.isTree⟩
+    have hmin := hTmin_le T'.toSimpleGraph hmem
+    simpa [hw] using hmin
+  have hsol : Optimization.Qubo.IsQUBOMinSol (mlstQuboMatrix G lamA lamB)
+      (mlstQuboLinear lamA lamB) (mlstQuboConst (V := V) lamA lamB) u :=
+    (mlst_qubo_sound_and_optimal G hn hconn hB hAB u).mpr
+      ⟨hu, hpen, w, hxw, hyw, hle, hmlst⟩
+  exact ⟨u, w, hsol, hxw, hyw, hle, hmlst⟩
 
-/-- **Exact QUBO Ground-State Soundness and Optimality for Maximum Leaf Spanning Tree**
-(`paper.tex:365`, repaired): on any connected graph with `2 \le |V|` and
-`\lambda_A > \lambda_B |V| > 0`, every global binary minimizer `u` of
-`maxLeafQuboMatrix G lamA lamB` encodes a spanning tree of `G` maximizing the number of leaves. -/
-theorem maxLeaf_qubo_sound_and_optimal {V : Type*} [Fintype V] [DecidableEq V]
+/-- Existence of an optimal QUBO ground state for Maximum Leaf Spanning Tree on any connected
+graph with `2 ≤ |V|`. -/
+theorem exists_isQUBOMinSol_maxLeaf {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hn : 2 ≤ Fintype.card V)
     (hconn : G.Connected) {lamA lamB : ℝ} (hB : 0 < lamB)
-    (hAB : lamB * (Fintype.card V : ℝ) < lamA) {u : MLSTVar V → ℝ}
-    (hmin : Optimization.Qubo.IsQUBOMinSol (maxLeafQuboMatrix G lamA lamB)
-      (maxLeafQuboLinear lamA lamB) (maxLeafQuboConst (V := V) lamA lamB) u) :
-    ∃ w : RootedTreeOrdering V (Fintype.card V),
+    (hAB : lamB * (Fintype.card V : ℝ) < lamA) :
+    ∃ (u : MLSTVar V → ℝ) (w : RootedTreeOrdering V (Fintype.card V)),
+      Optimization.Qubo.IsQUBOMinSol (maxLeafQuboMatrix G lamA lamB)
+        (maxLeafQuboLinear lamA lamB) (maxLeafQuboConst (V := V) lamA lamB) u ∧
       mlstPosX u = ordPosX w ∧ mlstParY u = ordParY w ∧
       ∃ (hle : orderingTree w ≤ G),
         IsMaxLeafSpanningTree G
           ⟨orderingTree w, hle, isTree_orderingTree_of_card (by omega) rfl w⟩ := by
-  rw [maxLeafQuboMatrix_def, maxLeafQuboLinear_def, maxLeafQuboConst_def] at hmin
-  rcases mlstHamiltonianWith_signed_optimal G hn hconn (Or.inr rfl) hB hAB hmin with
-    ⟨w, hxw, hyw, hw_le, hopt⟩
-  refine ⟨w, hxw, hyw, hw_le, fun T' _ _ ↦ ?_⟩
-  have h := hopt T'
-  have hreal : (T'.toSimpleGraph.leafFinset.card : ℝ) ≤
-      ((orderingTree w).leafFinset.card : ℝ) := by linarith
-  exact_mod_cast hreal
+  classical
+  let trees : Finset (SimpleGraph V) :=
+    Finset.univ.filter fun T : SimpleGraph V ↦ T ≤ G ∧ T.IsTree
+  have hne : trees.Nonempty := by
+    rcases hconn.exists_isTree_le with ⟨T₀, hle₀, ht₀⟩
+    exact ⟨T₀, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hle₀, ht₀⟩⟩
+  rcases trees.exists_max_image (fun T : SimpleGraph V ↦ T.leafFinset.card) hne with
+    ⟨Tmax, hTmax_mem, hTmax_le⟩
+  rcases Finset.mem_filter.mp hTmax_mem with ⟨_, hTmax_G, hTmax_tree⟩
+  rcases spanningTree_to_ordering G hn ⟨Tmax, hTmax_G, hTmax_tree⟩ with ⟨w, hw⟩
+  rcases exists_binaryVec_of_rootedTreeOrdering hn lamB w with ⟨u, hu, hxw, hyw, hpen, _⟩
+  have hle : orderingTree w ≤ G := hw ▸ hTmax_G
+  have hmax :
+      IsMaxLeafSpanningTree G
+        ⟨orderingTree w, hle, isTree_orderingTree_of_card (by omega) rfl w⟩ := by
+    intro T'
+    have hmem : T'.toSimpleGraph ∈ trees :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, T'.le, T'.isTree⟩
+    have hle' := hTmax_le T'.toSimpleGraph hmem
+    simpa [hw] using hle'
+  have hsol : Optimization.Qubo.IsQUBOMinSol (maxLeafQuboMatrix G lamA lamB)
+      (maxLeafQuboLinear lamA lamB) (maxLeafQuboConst (V := V) lamA lamB) u :=
+    (maxLeaf_qubo_sound_and_optimal G hn hconn hB hAB u).mpr
+      ⟨hu, hpen, w, hxw, hyw, hle, hmax⟩
+  exact ⟨u, w, hsol, hxw, hyw, hle, hmax⟩
+
+/-- Joint non-vacuity witness on `K_4 = (⊤ : SimpleGraph (Fin 4))` with `λ_B = 1`, `λ_A = 5`:
+the hypotheses of `mlst_qubo_sound_and_optimal` and `maxLeaf_qubo_sound_and_optimal` hold
+jointly, strictly outperforming the zero vector in both formulations. -/
+theorem mlst_and_maxLeaf_concrete_witness :
+    (∃ u : MLSTVar (Fin 4) → ℝ,
+      Optimization.Qubo.IsQUBOMinSol (mlstQuboMatrix (⊤ : SimpleGraph (Fin 4)) 5 1)
+        (mlstQuboLinear 5 1) (mlstQuboConst (V := Fin 4) 5 1) u ∧
+      Optimization.Qubo.quboObj (mlstQuboMatrix (⊤ : SimpleGraph (Fin 4)) 5 1)
+        (mlstQuboLinear 5 1) (mlstQuboConst (V := Fin 4) 5 1) u <
+      Optimization.Qubo.quboObj (mlstQuboMatrix (⊤ : SimpleGraph (Fin 4)) 5 1)
+        (mlstQuboLinear 5 1) (mlstQuboConst (V := Fin 4) 5 1) 0) ∧
+    (∃ v : MLSTVar (Fin 4) → ℝ,
+      Optimization.Qubo.IsQUBOMinSol (maxLeafQuboMatrix (⊤ : SimpleGraph (Fin 4)) 5 1)
+        (maxLeafQuboLinear 5 1) (maxLeafQuboConst (V := Fin 4) 5 1) v ∧
+      Optimization.Qubo.quboObj (maxLeafQuboMatrix (⊤ : SimpleGraph (Fin 4)) 5 1)
+        (maxLeafQuboLinear 5 1) (maxLeafQuboConst (V := Fin 4) 5 1) v <
+      Optimization.Qubo.quboObj (maxLeafQuboMatrix (⊤ : SimpleGraph (Fin 4)) 5 1)
+        (maxLeafQuboLinear 5 1) (maxLeafQuboConst (V := Fin 4) 5 1) 0) := by
+  have hconn : (⊤ : SimpleGraph (Fin 4)).Connected :=
+    ⟨fun u v ↦ by
+      by_cases huv : u = v
+      · subst huv; exact SimpleGraph.Reachable.refl u
+      · exact SimpleGraph.Adj.reachable huv⟩
+  have hn : 2 ≤ Fintype.card (Fin 4) := by decide
+  have hB : (0 : ℝ) < 1 := by norm_num
+  have hAB : (1 : ℝ) * (Fintype.card (Fin 4) : ℝ) < 5 := by norm_num
+  have h0_bin : UnitCommitment.IsBinaryVec (0 : MLSTVar (Fin 4) → ℝ) :=
+    (UnitCommitment.isBinaryVec_iff _).mpr fun _ ↦ Or.inl rfl
+  constructor
+  · rcases exists_isQUBOMinSol_mlst (⊤ : SimpleGraph (Fin 4)) hn hconn hB hAB with
+      ⟨u, w, hsol, -, -, -, -⟩
+    refine ⟨u, hsol, ?_⟩
+    rw [quboObj_mlstQuboMatrix_eq _ 5 1 hsol.isBinaryVec,
+      quboObj_mlstQuboMatrix_eq _ 5 1 h0_bin]
+    have hcp : mlstCounterPenalty u = 0 :=
+      ((mlst_qubo_sound_and_optimal (⊤ : SimpleGraph (Fin 4)) hn hconn hB hAB u).mp hsol).2.1
+    rcases ((mlst_qubo_sound_and_optimal (⊤ : SimpleGraph (Fin 4)) hn hconn hB hAB u).mp
+        hsol).2.2 with ⟨w', hxw', hyw', hle', _⟩
+    have hne0 : nonEdgePenalty (⊤ : SimpleGraph (Fin 4)) (mlstPosX u) (mlstParY u) = 0 :=
+      hxw' ▸ hyw' ▸ (nonEdgePenalty_witness_eq_zero_iff _ w').mpr hle'
+    have hst0 : spanningStructuralPenalty (mlstPosX u) (mlstParY u) = 0 :=
+      hxw' ▸ hyw' ▸ (spanningStructuralPenalty_eq_zero_iff rfl (isBinaryMatrix_ordPosX w')
+        (isBinaryMatrix_ordParY w')).mpr ⟨w', rfl, rfl⟩
+    have hu_le : mlstHamiltonian (⊤ : SimpleGraph (Fin 4)) 5 1 u ≤ 4 := by
+      rw [mlstHamiltonian_def, mlstHamiltonianWith_def, one_mul, hne0, hst0,
+        ← mlstCounterPenalty_def, hcp,
+        mlstTreeObj_eq_leaf_card_of_counterPenalty_eq_zero hn 1 hsol.isBinaryVec w' hxw' hyw' hcp]
+      have hcard : ((orderingTree w').leafFinset.card : ℝ) ≤ 4 := by
+        exact_mod_cast (Finset.card_le_univ (orderingTree w').leafFinset)
+      linarith
+    have h0_ge : 5 ≤ mlstHamiltonian (⊤ : SimpleGraph (Fin 4)) 5 1 0 := by
+      have hsp0 : spanningStructuralPenalty (mlstPosX (0 : MLSTVar (Fin 4) → ℝ))
+          (mlstParY (0 : MLSTVar (Fin 4) → ℝ)) ≠ 0 := by
+        intro hzero
+        rcases (spanningStructuralPenalty_eq_zero_iff rfl
+          ((isBinaryVec_iff_mlst _).mp h0_bin).1
+          ((isBinaryVec_iff_mlst _).mp h0_bin).2.1).mp hzero with ⟨w₀, hxw₀, _⟩
+        have h00 : ordPosX w₀ (w₀.ord ⟨0, by decide⟩) ⟨0, by decide⟩ = 0 := by
+          have := congrFun (congrFun hxw₀ (w₀.ord ⟨0, by decide⟩)) ⟨0, by decide⟩
+          simpa using this.symm
+        rw [ordPosX_apply] at h00; simp at h00
+      have hpen0 : nonEdgePenalty (⊤ : SimpleGraph (Fin 4))
+            (mlstPosX (0 : MLSTVar (Fin 4) → ℝ)) (mlstParY (0 : MLSTVar (Fin 4) → ℝ)) +
+          spanningStructuralPenalty (mlstPosX (0 : MLSTVar (Fin 4) → ℝ))
+            (mlstParY (0 : MLSTVar (Fin 4) → ℝ)) +
+          mlstCounterPenaltyWith (mlstCounterWeight (Fintype.card (Fin 4))) 0 ≠ 0 := by
+        have h1 := nonEdgePenalty_nonneg (⊤ : SimpleGraph (Fin 4))
+          ((isBinaryVec_iff_mlst _).mp h0_bin).1 ((isBinaryVec_iff_mlst _).mp h0_bin).2.1
+        have h2 := spanningStructuralPenalty_nonneg
+          ((isBinaryVec_iff_mlst _).mp h0_bin).1 ((isBinaryVec_iff_mlst _).mp h0_bin).2.1
+        have h3 := mlstCounterPenaltyWith_nonneg (mlstCounterWeight (Fintype.card (Fin 4)))
+          (0 : MLSTVar (Fin 4) → ℝ)
+        intro hsum; apply hsp0; linarith
+      have hge1 := one_le_penalty_sum_of_ne_zero (⊤ : SimpleGraph (Fin 4))
+        (mlstCounterWeight (Fintype.card (Fin 4))) h0_bin hpen0
+      have htree := (mlstTreeObj_bounds (by decide) hB h0_bin).1
+      rw [mlstHamiltonian_def, mlstHamiltonianWith_def, one_mul]; nlinarith
+    linarith
+  · rcases exists_isQUBOMinSol_maxLeaf (⊤ : SimpleGraph (Fin 4)) hn hconn hB hAB with
+      ⟨v, w, hsol, -, -, -, -⟩
+    refine ⟨v, hsol, ?_⟩
+    rw [quboObj_maxLeafQuboMatrix_eq _ 5 1 hsol.isBinaryVec,
+      quboObj_maxLeafQuboMatrix_eq _ 5 1 h0_bin]
+    have hcp : mlstCounterPenalty v = 0 :=
+      ((maxLeaf_qubo_sound_and_optimal (⊤ : SimpleGraph (Fin 4)) hn hconn hB hAB v).mp hsol).2.1
+    rcases ((maxLeaf_qubo_sound_and_optimal (⊤ : SimpleGraph (Fin 4)) hn hconn hB hAB v).mp
+        hsol).2.2 with ⟨w', hxw', hyw', hle', _⟩
+    have hne0 : nonEdgePenalty (⊤ : SimpleGraph (Fin 4)) (mlstPosX v) (mlstParY v) = 0 :=
+      hxw' ▸ hyw' ▸ (nonEdgePenalty_witness_eq_zero_iff _ w').mpr hle'
+    have hst0 : spanningStructuralPenalty (mlstPosX v) (mlstParY v) = 0 :=
+      hxw' ▸ hyw' ▸ (spanningStructuralPenalty_eq_zero_iff rfl (isBinaryMatrix_ordPosX w')
+        (isBinaryMatrix_ordParY w')).mpr ⟨w', rfl, rfl⟩
+    have hv_le : maxLeafHamiltonian (⊤ : SimpleGraph (Fin 4)) 5 1 v ≤ 0 := by
+      rw [maxLeafHamiltonian_def, mlstHamiltonianWith_def, hne0, hst0,
+        ← mlstCounterPenalty_def, hcp,
+        mlstTreeObj_eq_leaf_card_of_counterPenalty_eq_zero hn 1 hsol.isBinaryVec w' hxw' hyw' hcp]
+      have : (0 : ℝ) ≤ ((orderingTree w').leafFinset.card : ℝ) := by positivity
+      linarith
+    have h0_gt : 0 < maxLeafHamiltonian (⊤ : SimpleGraph (Fin 4)) 5 1 0 := by
+      have hsp0 : spanningStructuralPenalty (mlstPosX (0 : MLSTVar (Fin 4) → ℝ))
+          (mlstParY (0 : MLSTVar (Fin 4) → ℝ)) ≠ 0 := by
+        intro hzero
+        rcases (spanningStructuralPenalty_eq_zero_iff rfl
+          ((isBinaryVec_iff_mlst _).mp h0_bin).1
+          ((isBinaryVec_iff_mlst _).mp h0_bin).2.1).mp hzero with ⟨w₀, hxw₀, _⟩
+        have h00 : ordPosX w₀ (w₀.ord ⟨0, by decide⟩) ⟨0, by decide⟩ = 0 := by
+          have := congrFun (congrFun hxw₀ (w₀.ord ⟨0, by decide⟩)) ⟨0, by decide⟩
+          simpa using this.symm
+        rw [ordPosX_apply] at h00; simp at h00
+      have hpen0 : nonEdgePenalty (⊤ : SimpleGraph (Fin 4))
+            (mlstPosX (0 : MLSTVar (Fin 4) → ℝ)) (mlstParY (0 : MLSTVar (Fin 4) → ℝ)) +
+          spanningStructuralPenalty (mlstPosX (0 : MLSTVar (Fin 4) → ℝ))
+            (mlstParY (0 : MLSTVar (Fin 4) → ℝ)) +
+          mlstCounterPenaltyWith (mlstCounterWeight (Fintype.card (Fin 4))) 0 ≠ 0 := by
+        have h1 := nonEdgePenalty_nonneg (⊤ : SimpleGraph (Fin 4))
+          ((isBinaryVec_iff_mlst _).mp h0_bin).1 ((isBinaryVec_iff_mlst _).mp h0_bin).2.1
+        have h2 := spanningStructuralPenalty_nonneg
+          ((isBinaryVec_iff_mlst _).mp h0_bin).1 ((isBinaryVec_iff_mlst _).mp h0_bin).2.1
+        have h3 := mlstCounterPenaltyWith_nonneg (mlstCounterWeight (Fintype.card (Fin 4)))
+          (0 : MLSTVar (Fin 4) → ℝ)
+        intro hsum; apply hsp0; linarith
+      have hge1 := one_le_penalty_sum_of_ne_zero (⊤ : SimpleGraph (Fin 4))
+        (mlstCounterWeight (Fintype.card (Fin 4))) h0_bin hpen0
+      have htree := (mlstTreeObj_bounds (by decide) hB h0_bin).2
+      rw [maxLeafHamiltonian_def, mlstHamiltonianWith_def]; nlinarith
+    linarith
 
 /-- Rooted ordering of the 3-leaf star `K_{1,3}` on `Fin 4` (`0` connected to `1, 2, 3`). -/
+@[expose]
 def k4StarOrdering : RootedTreeOrdering (Fin 4) 4 where
   ord := Function.Embedding.refl (Fin 4)
   par _ _ := ⟨0, by decide⟩
   par_lt _ hi := hi
 
+lemma k4StarOrdering_def :
+    k4StarOrdering =
+      { ord := Function.Embedding.refl (Fin 4)
+        par := fun _ _ ↦ ⟨0, by decide⟩
+        par_lt := fun _ hi ↦ hi } :=
+  rfl
+
 /-- Rooted ordering of the 2-leaf spanning path `P_4` on `Fin 4` (`0 - 1 - 2 - 3`). -/
+@[expose]
 def k4PathOrdering : RootedTreeOrdering (Fin 4) 4 where
   ord := Function.Embedding.refl (Fin 4)
   par i _ := ⟨i.1 - 1, by omega⟩
   par_lt _ hi := by dsimp only; omega
 
+lemma k4PathOrdering_def :
+    k4PathOrdering =
+      { ord := Function.Embedding.refl (Fin 4)
+        par := fun i _ ↦ ⟨i.1 - 1, by omega⟩
+        par_lt := fun _ hi ↦ by dsimp only; omega } :=
+  rfl
+
 /-- Falsified slack assignment on `Fin 4` exploiting the zero remainder weight
 `paperMlstWeight 4 0 2 = 3 + 1 - 2^2 = 0` (`paper.tex:309-311`). -/
+@[expose]
 def k4StarSlack (d : Fin (mlstDepth (Fintype.card (Fin 4))))
     (i : Fin (Fintype.card (Fin 4) - 1))
     (j : Fin (mlstBitWidth (Fintype.card (Fin 4)) (d.1 + 1) + 1)) : ℝ :=
@@ -665,9 +986,24 @@ def k4StarSlack (d : Fin (mlstDepth (Fintype.card (Fin 4))))
   else
     if i.1 = 0 ∨ ((i.1 = 1 ∨ i.1 = 2) ∧ j.1 = 0) then 1 else 0
 
+lemma k4StarSlack_def (d : Fin (mlstDepth (Fintype.card (Fin 4))))
+    (i : Fin (Fintype.card (Fin 4) - 1))
+    (j : Fin (mlstBitWidth (Fintype.card (Fin 4)) (d.1 + 1) + 1)) :
+    k4StarSlack d i j =
+      if d.1 = 0 then
+        if (i.1 = 0 ∧ (j.1 = 1 ∨ j.1 = 2)) ∨ ((i.1 = 1 ∨ i.1 = 2) ∧ j.1 = 2) then 1 else 0
+      else
+        if i.1 = 0 ∨ ((i.1 = 1 ∨ i.1 = 2) ∧ j.1 = 0) then 1 else 0 :=
+  rfl
+
 /-- Complete `Fin 4` QUBO assignment encoding `k4StarOrdering` with falsified leaf bits. -/
+@[expose]
 def k4StarVec : MLSTVar (Fin 4) → ℝ :=
   packMLSTVar (ordPosX k4StarOrdering) (ordParY k4StarOrdering) k4StarSlack
+
+lemma k4StarVec_def :
+    k4StarVec = packMLSTVar (ordPosX k4StarOrdering) (ordParY k4StarOrdering) k4StarSlack :=
+  rfl
 
 private lemma mlstDepth_four : mlstDepth 4 = 2 := by
   rw [mlstDepth_def, iterLog2_of_two_le (by decide), iterLog2_of_two_le (by decide),
@@ -749,7 +1085,13 @@ theorem paperMlstHamiltonian_suboptimal_star_on_K4 {lamA lamB : ℝ}
       (∃ uPath : MLSTVar (Fin 4) → ℝ, UnitCommitment.IsBinaryVec uPath ∧
         mlstHamiltonian (⊤ : SimpleGraph (Fin 4)) lamA lamB uPath = 2 * lamB) ∧
       (orderingTree k4PathOrdering).leafFinset.card = 2 ∧
-      (orderingTree k4StarOrdering).leafFinset.card = 3 := by
+      (orderingTree k4StarOrdering).leafFinset.card = 3 ∧
+      mlstPosX k4StarVec = ordPosX k4StarOrdering ∧
+      mlstParY k4StarVec = ordParY k4StarOrdering ∧
+      ∃ (hle : orderingTree k4StarOrdering ≤ (⊤ : SimpleGraph (Fin 4))),
+        ¬ IsMLSTSpanningTree (⊤ : SimpleGraph (Fin 4))
+          ⟨orderingTree k4StarOrdering, hle,
+            isTree_orderingTree_of_card (by decide) rfl k4StarOrdering⟩ := by
   have hw0 : paperMlstWeight 4 (mlstFirstDepthIdx 4) ⟨2, fin4_first_bit2_lt⟩ = 0 := by
     rw [paperMlstWeight_def]
     simp only [mlstFirstDepthIdx_def, zero_add, mlstBitWidth_four_zero, mlstBitWidth_four_one]
@@ -867,8 +1209,18 @@ theorem paperMlstHamiltonian_suboptimal_star_on_K4 {lamA lamB : ℝ}
     rw [mlstHamiltonian_def, hvalPath]
     change (1 : ℝ) * (lamB * ((orderingTree k4PathOrdering).leafFinset.card : ℝ)) = 2 * lamB
     rw [k4Path_leaf_card]; norm_num; ring
+  have hnot_mlst :
+      ¬ IsMLSTSpanningTree (⊤ : SimpleGraph (Fin 4))
+        ⟨orderingTree k4StarOrdering, hstar_le,
+          isTree_orderingTree_of_card (by decide) rfl k4StarOrdering⟩ := by
+    intro hmlst
+    have hle_cards := hmlst ⟨orderingTree k4PathOrdering, hpath_le,
+      isTree_orderingTree_of_card (by decide) rfl k4PathOrdering⟩
+    dsimp only at hle_cards
+    rw [k4Star_leaf_card, k4Path_leaf_card] at hle_cards
+    omega
   exact ⟨hw0, hbin, hmin_star, hham_star, ⟨uPath, huPath, hham_path⟩,
-    k4Path_leaf_card, k4Star_leaf_card⟩
+    k4Path_leaf_card, k4Star_leaf_card, hx_star, hy_star, hstar_le, hnot_mlst⟩
 
 end SoundnessOptimalityAndErratum
 

@@ -236,8 +236,10 @@ private theorem cut_elim_and {Γ Δ : Multiset (Formula α)} {A B : Formula α}
     rw [Multiset.replicate_one, Multiset.add_comm, Multiset.singleton_add]
   have hΛ : C ::ₘ Γ = Γ + Multiset.replicate 1 C := by
     rw [Multiset.replicate_one, Multiset.add_comm, Multiset.singleton_add]
-  obtain ⟨qA, hqA_lt, _⟩ := invertAndRightAux A B true d₁ hla₁ hΩ
-  obtain ⟨qB, hqB_lt, _⟩ := invertAndRightAux A B false d₁ hla₁ hΩ
+  obtain ⟨qA, _, hqA_imp⟩ := invertAndRightAux A B true d₁ hΩ
+  obtain ⟨qB, _, hqB_imp⟩ := invertAndRightAux A B false d₁ hΩ
+  have hqA_lt := hqA_imp hla₁
+  have hqB_lt := hqB_imp hla₁
   obtain ⟨qAB, hqAB_lt, _⟩ := substAnt (C := C) (Ψ := {A, B}) (extraCut := fun _ ↦ False)
     (fun _ h ↦ nomatch h) (fun h ↦ nomatch h) (fun _ _ h ↦ nomatch h) (fun _ _ h ↦ nomatch h)
     (fun {A' B' U Δ' k} p hEq hp_lt ↦ by
@@ -495,139 +497,444 @@ end MainTheorems
 
 section Section4Invertibility
 
-/-- Removal of `⊤` from the antecedent without introducing new cuts (Section 4, line 1141). -/
-theorem elim_topL {Γ Δ : Multiset (Formula α)} (d : Proof (.top ::ₘ Γ) Δ)
-    (hla : d.IsLocallyAnalytic) :
-    ∃ d' : Proof Γ Δ, d'.IsLocallyAnalytic ∧ ∀ F ∈ d'.cutFormulas, F ∈ d.cutFormulas := by
+private theorem substAntInvert {C : Formula α} {Ψ : Multiset (Formula α)}
+    (hC_atom : ∀ p, C ≠ .atom p) (hC_bot : C ≠ .bot)
+    (hC_or : ∀ A B, C ≠ .or A B) (hC_imp : ∀ A B, C ≠ .imp A B)
+    (hC_coimp : ∀ A B, C ≠ .coimp A B)
+    (hAndL : ∀ {A B : Formula α} {U Δ : Multiset (Formula α)} {k : ℕ}
+      (p : Proof (A ::ₘ B ::ₘ U + repeatMultiset k Ψ) Δ),
+      C = .and A B →
+      ∃ q : Proof (U + repeatMultiset (k + 1) Ψ) Δ,
+        q.cutFormulas ≤ p.cutFormulas ∧ (p.IsLocallyAnalytic → q.IsLocallyAnalytic))
+    (hRed : ∀ {E : Formula α} {U Δ : Multiset (Formula α)} {k : ℕ},
+      E ≠ C → 0 < k → IsAnalyticCut E (U + Multiset.replicate k C) Δ →
+      IsAnalyticCut E (U + repeatMultiset k Ψ) Δ)
+    {Λ Δ : Multiset (Formula α)} (d : Proof Λ Δ)
+    {U : Multiset (Formula α)} {k : ℕ} (hΛ : Λ = U + Multiset.replicate k C) :
+    ∃ q : Proof (U + repeatMultiset k Ψ) Δ,
+      q.cutFormulas ≤ d.cutFormulas ∧ (d.IsLocallyAnalytic → q.IsLocallyAnalytic) := by
+  classical
+  induction d generalizing U k with
+  | init p =>
+    cases k with
+    | zero =>
+      simp only [Multiset.replicate_zero, Multiset.add_zero] at hΛ
+      subst hΛ
+      refine ⟨(Proof.init p).cast (add_repeatMultiset_zero _ Ψ).symm rfl, ?_, ?_⟩
+      · rw [Proof.cutFormulas_cast]
+      · intro _; rw [Proof.isLocallyAnalytic_cast]; exact Proof.isLocallyAnalytic_init _
+    | succ k' =>
+      have ⟨heq, _, _⟩ := multiset_singleton_eq_add_replicate_of_pos (Nat.succ_pos k') hΛ
+      exact (hC_atom p heq.symm).elim
+  | topR =>
+    cases k with
+    | zero =>
+      simp only [Multiset.replicate_zero, Multiset.add_zero] at hΛ
+      have hU : U = 0 := hΛ.symm
+      subst hU
+      refine ⟨Proof.topR.cast (add_repeatMultiset_zero 0 Ψ).symm rfl, ?_, ?_⟩
+      · rw [Proof.cutFormulas_cast]
+      · intro _; rw [Proof.isLocallyAnalytic_cast]; exact Proof.isLocallyAnalytic_topR
+    | succ k' =>
+      have hmem : C ∈ (0 : Multiset (Formula α)) := by
+        rw [hΛ]; exact Multiset.mem_add.mpr (Or.inr (Multiset.mem_replicate.mpr ⟨by omega, rfl⟩))
+      exact (Multiset.notMem_zero C hmem).elim
+  | botL =>
+    cases k with
+    | zero =>
+      simp only [Multiset.replicate_zero, Multiset.add_zero] at hΛ
+      subst hΛ
+      refine ⟨Proof.botL.cast (add_repeatMultiset_zero _ Ψ).symm rfl, ?_, ?_⟩
+      · rw [Proof.cutFormulas_cast]
+      · intro _; rw [Proof.isLocallyAnalytic_cast]; exact Proof.isLocallyAnalytic_botL
+    | succ k' =>
+      have ⟨heq, _, _⟩ := multiset_singleton_eq_add_replicate_of_pos (Nat.succ_pos k') hΛ
+      exact (hC_bot heq.symm).elim
+  | @cut Γ' Δ' E d₁ d₂ ih₁ ih₂ =>
+    cases k with
+    | zero =>
+      simp only [Multiset.replicate_zero, Multiset.add_zero] at hΛ
+      subst hΛ
+      refine ⟨(Proof.cut E d₁ d₂).cast (add_repeatMultiset_zero _ Ψ).symm rfl, ?_, ?_⟩
+      · rw [Proof.cutFormulas_cast]
+      · intro hla; rw [Proof.isLocallyAnalytic_cast]; exact hla
+    | succ k' =>
+      by_cases hEC : E = C
+      · subst E
+        have hprem : C ::ₘ Γ' = U + Multiset.replicate (k' + 2) C := by
+          rw [hΛ, ← Multiset.add_cons, ← Multiset.replicate_succ]
+        obtain ⟨q, hq_le, hq_la⟩ := ih₂ hprem
+        have hL₁ : U + repeatMultiset (k' + 2) Ψ = (U + repeatMultiset k' Ψ) + Ψ + Ψ := by
+          rw [repeatMultiset_succ, repeatMultiset_succ]
+          ext x; simp only [Multiset.count_add]; ring
+        have hL₂ : (U + repeatMultiset k' Ψ) + Ψ = U + repeatMultiset (k' + 1) Ψ := by
+          rw [repeatMultiset_succ]
+          ext x; simp only [Multiset.count_add]; ring
+        refine ⟨(Proof.contr (Γ := U + repeatMultiset k' Ψ) (Φ := Ψ) (Δ := 0) (Ψ := Δ')
+          (q.cast hL₁ (show Δ' = 0 + 0 + Δ' by simp only [Multiset.zero_add]))).cast
+          hL₂ (Multiset.zero_add _), ?_, ?_⟩
+        · rw [Proof.cutFormulas_cast, Proof.cutFormulas_contr, Proof.cutFormulas_cast,
+            Proof.cutFormulas_cut]
+          exact le_trans hq_le (le_trans (Multiset.le_add_left _ _) (Multiset.le_cons_self _ _))
+        · intro hla
+          rw [Proof.isLocallyAnalytic_cut_iff] at hla
+          rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_contr,
+            Proof.isLocallyAnalytic_cast]
+          exact hq_la hla.2.2
+      · obtain ⟨q₁, hq₁_le, hq₁_la⟩ := ih₁ hΛ
+        have hprem₂ : E ::ₘ Γ' = (E ::ₘ U) + Multiset.replicate (k' + 1) C := by
+          rw [hΛ, Multiset.cons_add]
+        obtain ⟨q₂, hq₂_le, hq₂_la⟩ := ih₂ hprem₂
+        refine ⟨Proof.cut E q₁ (q₂.cast (Multiset.cons_add E U _) rfl), ?_, ?_⟩
+        · rw [Proof.cutFormulas_cut, Proof.cutFormulas_cast, Proof.cutFormulas_cut]
+          exact Multiset.cons_le_cons E (multiset_add_le_add hq₁_le hq₂_le)
+        · intro hla
+          rw [Proof.isLocallyAnalytic_cut_iff] at hla
+          rw [Proof.isLocallyAnalytic_cut_iff, Proof.isLocallyAnalytic_cast]
+          exact ⟨hRed hEC (Nat.succ_pos k') (hΛ ▸ hla.1), hq₁_la hla.2.1, hq₂_la hla.2.2⟩
+  | @w Γ' Δ' Φ₁ Ψ₁ d' ih =>
+    obtain ⟨U₁, U₂, k₁, k₂, hΓ', hΦ₁, hU, hk⟩ := multiset_riesz_replicate hΛ
+    obtain ⟨q, hq_le, hq_la⟩ := ih hΓ'
+    have hcast : (U₁ + repeatMultiset k₁ Ψ) + (U₂ + repeatMultiset k₂ Ψ) =
+        U + repeatMultiset k Ψ := by
+      rw [hU, hk, repeatMultiset_add]
+      ext x; simp only [Multiset.count_add]; ring
+    refine ⟨(Proof.w (U₂ + repeatMultiset k₂ Ψ) Ψ₁ q).cast hcast rfl, ?_, ?_⟩
+    · rw [Proof.cutFormulas_cast, Proof.cutFormulas_w, Proof.cutFormulas_w]; exact hq_le
+    · intro hla
+      rw [Proof.isLocallyAnalytic_w] at hla
+      rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_w]; exact hq_la hla
+  | @contr Γ₁ Φ₁ Δ₁ Ψ₁ d' ih =>
+    obtain ⟨U₁, U₂, k₁, k₂, hΓ₁, hΦ₁, hU, hk⟩ := multiset_riesz_replicate hΛ
+    have hprem : Γ₁ + Φ₁ + Φ₁ =
+        (U₁ + U₂ + U₂) + Multiset.replicate (k₁ + k₂ + k₂) C := by
+      rw [hΓ₁, hΦ₁]
+      ext x
+      simp only [Multiset.count_add, Multiset.count_replicate]
+      split_ifs <;> ring
+    obtain ⟨q, hq_le, hq_la⟩ := ih hprem
+    have hcast₁ : (U₁ + U₂ + U₂) + repeatMultiset (k₁ + k₂ + k₂) Ψ =
+        (U₁ + repeatMultiset k₁ Ψ) + (U₂ + repeatMultiset k₂ Ψ) + (U₂ + repeatMultiset k₂ Ψ) := by
+      ext x; simp only [Multiset.count_add, count_repeatMultiset]; ring
+    have hcast₂ : (U₁ + repeatMultiset k₁ Ψ) + (U₂ + repeatMultiset k₂ Ψ) =
+        U + repeatMultiset k Ψ := by
+      rw [hU, hk, repeatMultiset_add]
+      ext x; simp only [Multiset.count_add]; ring
+    refine ⟨(Proof.contr (q.cast hcast₁ rfl)).cast hcast₂ rfl, ?_, ?_⟩
+    · rw [Proof.cutFormulas_cast, Proof.cutFormulas_contr, Proof.cutFormulas_cast,
+        Proof.cutFormulas_contr]
+      exact hq_le
+    · intro hla
+      rw [Proof.isLocallyAnalytic_contr] at hla
+      rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_contr,
+        Proof.isLocallyAnalytic_cast]
+      exact hq_la hla
+  | @andL Γ' Δ' A B d' ih =>
+    by_cases hAB : Formula.and A B = C
+    · cases k with
+      | zero =>
+        simp only [Multiset.replicate_zero, Multiset.add_zero] at hΛ
+        subst hΛ
+        refine ⟨(Proof.andL d').cast (add_repeatMultiset_zero _ Ψ).symm rfl, ?_, ?_⟩
+        · rw [Proof.cutFormulas_cast]
+        · intro hla; rw [Proof.isLocallyAnalytic_cast]; exact hla
+      | succ k' =>
+        have hΓ' : Γ' = U + Multiset.replicate k' C :=
+          multiset_cons_eq_add_replicate_of_pos (Nat.succ_pos k') (hAB ▸ hΛ)
+        have hprem : A ::ₘ B ::ₘ Γ' = (A ::ₘ B ::ₘ U) + Multiset.replicate k' C := by
+          rw [hΓ', Multiset.cons_add, Multiset.cons_add]
+        obtain ⟨p, hp_le, hp_la⟩ := ih hprem
+        obtain ⟨q, hq_le, hq_la⟩ := hAndL p hAB.symm
+        refine ⟨q, ?_, ?_⟩
+        · rw [Proof.cutFormulas_andL]; exact le_trans hq_le hp_le
+        · intro hla
+          rw [Proof.isLocallyAnalytic_andL] at hla
+          exact hq_la (hp_la hla)
+    · obtain ⟨U', hU, hΓ'⟩ := multiset_cons_eq_add_replicate_of_ne hAB hΛ
+      have hprem : A ::ₘ B ::ₘ Γ' = (A ::ₘ B ::ₘ U') + Multiset.replicate k C := by
+        rw [hΓ', Multiset.cons_add, Multiset.cons_add]
+      obtain ⟨q, hq_le, hq_la⟩ := ih hprem
+      have hcast : Formula.and A B ::ₘ (U' + repeatMultiset k Ψ) = U + repeatMultiset k Ψ := by
+        rw [hU, Multiset.cons_add]
+      refine ⟨(Proof.andL (q.cast (by rw [Multiset.cons_add, Multiset.cons_add]) rfl)).cast
+        hcast rfl, ?_, ?_⟩
+      · rw [Proof.cutFormulas_cast, Proof.cutFormulas_andL, Proof.cutFormulas_cast,
+          Proof.cutFormulas_andL]
+        exact hq_le
+      · intro hla
+        rw [Proof.isLocallyAnalytic_andL] at hla
+        rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_andL,
+          Proof.isLocallyAnalytic_cast]
+        exact hq_la hla
+  | @andR Γ' Δ' A B d₁ d₂ ih₁ ih₂ =>
+    obtain ⟨q₁, hq₁_le, hq₁_la⟩ := ih₁ hΛ
+    obtain ⟨q₂, hq₂_le, hq₂_la⟩ := ih₂ hΛ
+    refine ⟨Proof.andR q₁ q₂, ?_, ?_⟩
+    · rw [Proof.cutFormulas_andR, Proof.cutFormulas_andR]; exact multiset_add_le_add hq₁_le hq₂_le
+    · intro hla
+      rw [Proof.isLocallyAnalytic_andR] at hla
+      exact (Proof.isLocallyAnalytic_andR q₁ q₂).mpr ⟨hq₁_la hla.1, hq₂_la hla.2⟩
+  | @orL Γ' Δ' A B d₁ d₂ ih₁ ih₂ =>
+    have hAB : Formula.or A B ≠ C := fun h ↦ hC_or A B h.symm
+    obtain ⟨U', hU, hΓ'⟩ := multiset_cons_eq_add_replicate_of_ne hAB hΛ
+    obtain ⟨q₁, hq₁_le, hq₁_la⟩ := ih₁ (by rw [hΓ', Multiset.cons_add])
+    obtain ⟨q₂, hq₂_le, hq₂_la⟩ := ih₂ (by rw [hΓ', Multiset.cons_add])
+    have hcast : Formula.or A B ::ₘ (U' + repeatMultiset k Ψ) = U + repeatMultiset k Ψ := by
+      rw [hU, Multiset.cons_add]
+    refine ⟨(Proof.orL (q₁.cast (Multiset.cons_add A U' _) rfl)
+      (q₂.cast (Multiset.cons_add B U' _) rfl)).cast hcast rfl, ?_, ?_⟩
+    · rw [Proof.cutFormulas_cast, Proof.cutFormulas_orL, Proof.cutFormulas_cast,
+        Proof.cutFormulas_cast, Proof.cutFormulas_orL]
+      exact multiset_add_le_add hq₁_le hq₂_le
+    · intro hla
+      rw [Proof.isLocallyAnalytic_orL] at hla
+      rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_orL,
+        Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_cast]
+      exact ⟨hq₁_la hla.1, hq₂_la hla.2⟩
+  | @orR Γ' Δ' A B d' ih =>
+    obtain ⟨q, hq_le, hq_la⟩ := ih hΛ
+    refine ⟨Proof.orR q, ?_, ?_⟩
+    · rw [Proof.cutFormulas_orR, Proof.cutFormulas_orR]; exact hq_le
+    · intro hla
+      rw [Proof.isLocallyAnalytic_orR] at hla
+      exact (Proof.isLocallyAnalytic_orR q).mpr (hq_la hla)
+  | @impL Γ' Δ' A B d₁ d₂ ih₁ ih₂ =>
+    have hAB : Formula.imp A B ≠ C := fun h ↦ hC_imp A B h.symm
+    obtain ⟨U', hU, hΓ'⟩ := multiset_cons_eq_add_replicate_of_ne hAB hΛ
+    obtain ⟨q₁, hq₁_le, hq₁_la⟩ := ih₁ hΓ'
+    obtain ⟨q₂, hq₂_le, hq₂_la⟩ := ih₂ (by rw [hΓ', Multiset.cons_add])
+    have hcast : Formula.imp A B ::ₘ (U' + repeatMultiset k Ψ) = U + repeatMultiset k Ψ := by
+      rw [hU, Multiset.cons_add]
+    refine ⟨(Proof.impL q₁ (q₂.cast (Multiset.cons_add B U' _) rfl)).cast hcast rfl, ?_, ?_⟩
+    · rw [Proof.cutFormulas_cast, Proof.cutFormulas_impL, Proof.cutFormulas_cast,
+        Proof.cutFormulas_impL]
+      exact multiset_add_le_add hq₁_le hq₂_le
+    · intro hla
+      rw [Proof.isLocallyAnalytic_impL] at hla
+      rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_impL,
+        Proof.isLocallyAnalytic_cast]
+      exact ⟨hq₁_la hla.1, hq₂_la hla.2⟩
+  | @impR Γ' A B d' ih =>
+    obtain ⟨q, hq_le, hq_la⟩ := ih (by rw [hΛ, Multiset.cons_add])
+    refine ⟨Proof.impR (q.cast (Multiset.cons_add A U _) rfl), ?_, ?_⟩
+    · rw [Proof.cutFormulas_impR, Proof.cutFormulas_cast, Proof.cutFormulas_impR]
+      exact hq_le
+    · intro hla
+      rw [Proof.isLocallyAnalytic_impR] at hla
+      rw [Proof.isLocallyAnalytic_impR, Proof.isLocallyAnalytic_cast]
+      exact hq_la hla
+  | @coimpL Δ' A B d' _ =>
+    cases k with
+    | zero =>
+      simp only [Multiset.replicate_zero, Multiset.add_zero] at hΛ
+      subst hΛ
+      refine ⟨(Proof.coimpL d').cast (add_repeatMultiset_zero _ Ψ).symm rfl, ?_, ?_⟩
+      · rw [Proof.cutFormulas_cast]
+      · intro hla; rw [Proof.isLocallyAnalytic_cast]; exact hla
+    | succ k' =>
+      have ⟨heq, _, _⟩ := multiset_singleton_eq_add_replicate_of_pos (Nat.succ_pos k') hΛ
+      exact (hC_coimp A B heq.symm).elim
+  | @coimpR Γ' Δ' A B d₁ d₂ ih₁ ih₂ =>
+    obtain ⟨q₁, hq₁_le, hq₁_la⟩ := ih₁ hΛ
+    obtain ⟨q₂, hq₂_le, hq₂_la⟩ := ih₂ (by rw [hΛ, Multiset.cons_add])
+    refine ⟨Proof.coimpR q₁ (q₂.cast (Multiset.cons_add B U _) rfl), ?_, ?_⟩
+    · rw [Proof.cutFormulas_coimpR, Proof.cutFormulas_cast, Proof.cutFormulas_coimpR]
+      exact multiset_add_le_add hq₁_le hq₂_le
+    · intro hla
+      rw [Proof.isLocallyAnalytic_coimpR] at hla
+      rw [Proof.isLocallyAnalytic_coimpR, Proof.isLocallyAnalytic_cast]
+      exact ⟨hq₁_la hla.1, hq₂_la hla.2⟩
+
+/-- Removal of `⊤` from the antecedent with no new cuts (`d'.cutFormulas ≤ d.cutFormulas`,
+Section 4, lines 1098 & 1141). -/
+theorem elim_topL {Γ Δ : Multiset (Formula α)} (d : Proof (.top ::ₘ Γ) Δ) :
+    ∃ d' : Proof Γ Δ,
+      d'.cutFormulas ≤ d.cutFormulas ∧ (d.IsLocallyAnalytic → d'.IsLocallyAnalytic) := by
   have hΛ : Formula.top ::ₘ Γ = Γ + Multiset.replicate 1 .top := by
     rw [Multiset.replicate_one, Multiset.add_comm, Multiset.singleton_add]
-  obtain ⟨q, hq_lt, hq_cuts⟩ := substAnt (C := .top) (Ψ := 0) (extraCut := fun _ ↦ False)
-    (fun _ h ↦ nomatch h) (fun h ↦ nomatch h) (fun _ _ h ↦ nomatch h) (fun _ _ h ↦ nomatch h)
-    (fun _ h _ ↦ nomatch h) (fun _ _ h _ _ ↦ nomatch h)
-    d hla hΛ
+  obtain ⟨q, hq_le, hq_la⟩ := substAntInvert (C := .top) (Ψ := 0)
+    (fun _ h ↦ nomatch h) (fun h ↦ nomatch h) (fun _ _ h ↦ nomatch h)
+    (fun _ _ h ↦ nomatch h) (fun _ _ h ↦ nomatch h)
+    (fun _ h ↦ nomatch h)
+    (fun {E U Δ' k} hne _ hanal ↦ by
+      rw [isAnalyticCut_iff, Sequent.hasSubformula_iff] at hanal ⊢
+      rcases hanal with ⟨B, hB, hEB⟩ | ⟨B, hB, hEB⟩
+      · rcases Multiset.mem_add.mp hB with hBU | hBrep
+        · exact Or.inl ⟨B, Multiset.mem_add.mpr (Or.inl hBU), hEB⟩
+        · rw [(Multiset.mem_replicate.mp hBrep).2] at hEB
+          cases hEB
+          exact (hne rfl).elim
+      · exact Or.inr ⟨B, hB, hEB⟩)
+    d hΛ
   let q' : Proof Γ Δ := q.cast (by rw [repeatMultiset_one, Multiset.add_zero]) rfl
-  refine ⟨q', (allNonAnalyticLt_one_iff q').mp ?_, ?_⟩
-  · dsimp only [q']; rw [Proof.allNonAnalyticLt_cast]; exact hq_lt
-  · intro F hF
-    dsimp only [q'] at hF
-    rw [Proof.cutFormulas_cast] at hF
-    exact (hq_cuts F hF).resolve_right id
+  refine ⟨q', ?_, ?_⟩
+  · dsimp only [q']; rw [Proof.cutFormulas_cast]; exact hq_le
+  · intro hla; dsimp only [q']; rw [Proof.isLocallyAnalytic_cast]; exact hq_la hla
 
-/-- Removal of `⊥` from the succedent without introducing new cuts (Section 4, line 1141). -/
-theorem elim_botR {Γ Δ : Multiset (Formula α)} (d : Proof Γ (.bot ::ₘ Δ))
-    (hla : d.IsLocallyAnalytic) :
-    ∃ d' : Proof Γ Δ, d'.IsLocallyAnalytic := by
+private theorem dual_cutFormulas_le {Γ₁ Γ₂ Δ₁ Δ₂ : Multiset (Formula α)}
+    {q : Proof Γ₁ Δ₁} {d : Proof Γ₂ Δ₂}
+    (h : q.cutFormulas ≤ d.dual.cutFormulas) :
+    q.dual.cutFormulas ≤ d.cutFormulas := by
+  rw [Proof.cutFormulas_dual] at h ⊢
+  simpa only [Multiset.map_map, Function.comp_def, Formula.dual_dual, Multiset.map_id'] using
+    Multiset.map_le_map (f := Formula.dual) h
+
+/-- Removal of `⊥` from the succedent with no new cuts (`d'.cutFormulas ≤ d.cutFormulas`,
+Section 4, lines 1098 & 1141). -/
+theorem elim_botR {Γ Δ : Multiset (Formula α)} (d : Proof Γ (.bot ::ₘ Δ)) :
+    ∃ d' : Proof Γ Δ,
+      d'.cutFormulas ≤ d.cutFormulas ∧ (d.IsLocallyAnalytic → d'.IsLocallyAnalytic) := by
   let dd : Proof (.top ::ₘ Δ.map Formula.dual) (Γ.map Formula.dual) :=
     d.dual.cast (by rw [Multiset.map_cons, Formula.dual_bot]) rfl
-  have hdd : dd.IsLocallyAnalytic := by
-    dsimp only [dd]; rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_dual]; exact hla
-  obtain ⟨q, hq, _⟩ := elim_topL dd hdd
-  refine ⟨q.dual.cast (Proof.map_dual_dual Γ) (Proof.map_dual_dual Δ), ?_⟩
-  rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_dual]; exact hq
+  obtain ⟨q, hq_le, hq_la⟩ := elim_topL dd
+  refine ⟨q.dual.cast (Proof.map_dual_dual Γ) (Proof.map_dual_dual Δ), ?_, ?_⟩
+  · rw [Proof.cutFormulas_cast]
+    exact dual_cutFormulas_le (by simpa only [dd, Proof.cutFormulas_cast] using hq_le)
+  · intro hla
+    have hdd : dd.IsLocallyAnalytic := by
+      dsimp only [dd]; rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_dual]; exact hla
+    rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_dual]
+    exact hq_la hdd
 
 /-- Cut-preserving invertibility of `∧_L` (Section 4, lines 1098 & 1140):
-from a locally analytic proof of `Γ, A ∧ B ⇒ Δ`, obtain a proof of `Γ, A, B ⇒ Δ` with no new
-cuts. -/
+from a proof of `Γ, A ∧ B ⇒ Δ`, obtain a proof of `Γ, A, B ⇒ Δ` with no new cuts
+(`d'.cutFormulas ≤ d.cutFormulas`). -/
 theorem invert_andL {Γ Δ : Multiset (Formula α)} {A B : Formula α}
-    (d : Proof (.and A B ::ₘ Γ) Δ) (hla : d.IsLocallyAnalytic) :
+    (d : Proof (.and A B ::ₘ Γ) Δ) :
     ∃ d' : Proof (A ::ₘ B ::ₘ Γ) Δ,
-      d'.AllNonAnalyticLt (Formula.and A B).size ∧ ∀ F ∈ d'.cutFormulas, F ∈ d.cutFormulas := by
+      d'.cutFormulas ≤ d.cutFormulas ∧ (d.IsLocallyAnalytic → d'.IsLocallyAnalytic) := by
   have hΛ : Formula.and A B ::ₘ Γ = Γ + Multiset.replicate 1 (.and A B) := by
     rw [Multiset.replicate_one, Multiset.add_comm, Multiset.singleton_add]
-  obtain ⟨q, hq_lt, hq_cuts⟩ := substAnt (C := .and A B) (Ψ := {A, B}) (extraCut := fun _ ↦ False)
-    (fun _ h ↦ nomatch h) (fun h ↦ nomatch h) (fun _ _ h ↦ nomatch h) (fun _ _ h ↦ nomatch h)
-    (fun {A' B' U Δ' k} p hEq hp_lt ↦ by
+  obtain ⟨q, hq_le, hq_la⟩ := substAntInvert (C := .and A B) (Ψ := {A, B})
+    (fun _ h ↦ nomatch h) (fun h ↦ nomatch h) (fun _ _ h ↦ nomatch h)
+    (fun _ _ h ↦ nomatch h) (fun _ _ h ↦ nomatch h)
+    (fun {A' B' U Δ' k} p hEq ↦ by
       have ⟨hAeq, hBeq⟩ : A = A' ∧ B = B' := Formula.and.inj hEq
       subst hAeq; subst hBeq
-      exact ⟨p.cast and_subst_cast rfl, (Proof.allNonAnalyticLt_cast _ _ p).mpr hp_lt,
-        fun F hF ↦ Or.inl ((Proof.cutFormulas_cast _ _ p) ▸ hF)⟩)
-    (fun _ _ h _ _ ↦ nomatch h)
-    d hla hΛ
+      exact ⟨p.cast and_subst_cast rfl, by rw [Proof.cutFormulas_cast],
+        fun hp ↦ (Proof.isLocallyAnalytic_cast _ _ p).mpr hp⟩)
+    (fun {E U Δ' k} hne hk hanal ↦ by
+      rw [isAnalyticCut_iff, Sequent.hasSubformula_iff] at hanal ⊢
+      rcases hanal with ⟨F, hF, hEF⟩ | ⟨F, hF, hEF⟩
+      · rcases Multiset.mem_add.mp hF with hFU | hFrep
+        · exact Or.inl ⟨F, Multiset.mem_add.mpr (Or.inl hFU), hEF⟩
+        · rw [(Multiset.mem_replicate.mp hFrep).2] at hEF
+          cases hEF with
+          | refl => exact (hne rfl).elim
+          | andLeft hEA =>
+            have hmemA : A ∈ repeatMultiset k ({A, B} : Multiset (Formula α)) := by
+              obtain ⟨k', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hk)
+              rw [repeatMultiset_succ]
+              exact Multiset.mem_add.mpr (Or.inl (Multiset.mem_cons_self _ _))
+            exact Or.inl ⟨A, Multiset.mem_add.mpr (Or.inr hmemA), hEA⟩
+          | andRight hEB =>
+            have hmemB : B ∈ repeatMultiset k ({A, B} : Multiset (Formula α)) := by
+              obtain ⟨k', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hk)
+              rw [repeatMultiset_succ]
+              exact Multiset.mem_add.mpr
+                (Or.inl (Multiset.mem_cons_of_mem (Multiset.mem_singleton_self _)))
+            exact Or.inl ⟨B, Multiset.mem_add.mpr (Or.inr hmemB), hEB⟩
+      · exact Or.inr ⟨F, hF, hEF⟩)
+    d hΛ
   have hcast : Γ + repeatMultiset 1 {A, B} = A ::ₘ B ::ₘ Γ := by
     rw [repeatMultiset_one, Multiset.add_comm Γ {A, B}]
     change A ::ₘ B ::ₘ 0 + Γ = A ::ₘ B ::ₘ Γ
     rw [Multiset.cons_add, Multiset.cons_add, Multiset.zero_add]
-  refine ⟨q.cast hcast rfl, (Proof.allNonAnalyticLt_cast _ _ q).mpr hq_lt, ?_⟩
-  intro F hF
-  rw [Proof.cutFormulas_cast] at hF
-  exact (hq_cuts F hF).resolve_right id
+  refine ⟨q.cast hcast rfl, ?_, ?_⟩
+  · rw [Proof.cutFormulas_cast]; exact hq_le
+  · intro hla; rw [Proof.isLocallyAnalytic_cast]; exact hq_la hla
 
 /-- Cut-preserving invertibility of `∧_R` (left premise, Section 4, lines 1098 & 1140). -/
 theorem invert_andR_left {Γ Δ : Multiset (Formula α)} {A B : Formula α}
-    (d : Proof Γ (.and A B ::ₘ Δ)) (hla : d.IsLocallyAnalytic) :
+    (d : Proof Γ (.and A B ::ₘ Δ)) :
     ∃ d' : Proof Γ (A ::ₘ Δ),
-      d'.AllNonAnalyticLt (Formula.and A B).size ∧ ∀ F ∈ d'.cutFormulas, F ∈ d.cutFormulas := by
+      d'.cutFormulas ≤ d.cutFormulas ∧
+      (d.IsLocallyAnalytic → d'.AllNonAnalyticLt (Formula.and A B).size) := by
   have hΩ : Formula.and A B ::ₘ Δ = Δ + Multiset.replicate 1 (.and A B) := by
     rw [Multiset.replicate_one, Multiset.add_comm, Multiset.singleton_add]
-  obtain ⟨q, hq_lt, hq_cuts⟩ := invertAndRightAux A B true d hla hΩ
+  obtain ⟨q, hq_le, hq_lt⟩ := invertAndRightAux A B true d hΩ
   have hcast : Δ + repeatMultiset 1 {if true then A else B} = A ::ₘ Δ := by
     simp only [↓reduceIte, repeatMultiset_one, Multiset.add_comm Δ {A}, Multiset.singleton_add]
-  refine ⟨q.cast rfl hcast, (Proof.allNonAnalyticLt_cast _ _ q).mpr hq_lt, ?_⟩
-  intro F hF
-  rw [Proof.cutFormulas_cast] at hF
-  exact hq_cuts F hF
+  refine ⟨q.cast rfl hcast, ?_, ?_⟩
+  · rw [Proof.cutFormulas_cast]; exact hq_le
+  · intro hla; rw [Proof.allNonAnalyticLt_cast]; exact hq_lt hla
 
 /-- Cut-preserving invertibility of `∧_R` (right premise, Section 4, lines 1098 & 1140). -/
 theorem invert_andR_right {Γ Δ : Multiset (Formula α)} {A B : Formula α}
-    (d : Proof Γ (.and A B ::ₘ Δ)) (hla : d.IsLocallyAnalytic) :
+    (d : Proof Γ (.and A B ::ₘ Δ)) :
     ∃ d' : Proof Γ (B ::ₘ Δ),
-      d'.AllNonAnalyticLt (Formula.and A B).size ∧ ∀ F ∈ d'.cutFormulas, F ∈ d.cutFormulas := by
+      d'.cutFormulas ≤ d.cutFormulas ∧
+      (d.IsLocallyAnalytic → d'.AllNonAnalyticLt (Formula.and A B).size) := by
   have hΩ : Formula.and A B ::ₘ Δ = Δ + Multiset.replicate 1 (.and A B) := by
     rw [Multiset.replicate_one, Multiset.add_comm, Multiset.singleton_add]
-  obtain ⟨q, hq_lt, hq_cuts⟩ := invertAndRightAux A B false d hla hΩ
+  obtain ⟨q, hq_le, hq_lt⟩ := invertAndRightAux A B false d hΩ
   have hcast : Δ + repeatMultiset 1 {if false then A else B} = B ::ₘ Δ := by
     simp only [Bool.false_eq_true, ↓reduceIte, repeatMultiset_one,
       Multiset.add_comm Δ {B}, Multiset.singleton_add]
-  refine ⟨q.cast rfl hcast, (Proof.allNonAnalyticLt_cast _ _ q).mpr hq_lt, ?_⟩
-  intro F hF
-  rw [Proof.cutFormulas_cast] at hF
-  exact hq_cuts F hF
+  refine ⟨q.cast rfl hcast, ?_, ?_⟩
+  · rw [Proof.cutFormulas_cast]; exact hq_le
+  · intro hla; rw [Proof.allNonAnalyticLt_cast]; exact hq_lt hla
 
-/-- Invertibility of `∨_R` (Section 4, lines 1098 & 1140), via duality from `invert_andL`. -/
+/-- Cut-preserving invertibility of `∨_R` (Section 4, lines 1098 & 1140), via duality from
+`invert_andL`. -/
 theorem invert_orR {Γ Δ : Multiset (Formula α)} {A B : Formula α}
-    (d : Proof Γ (.or A B ::ₘ Δ)) (hla : d.IsLocallyAnalytic) :
-    ∃ d' : Proof Γ (A ::ₘ B ::ₘ Δ), d'.AllNonAnalyticLt (Formula.or A B).size := by
+    (d : Proof Γ (.or A B ::ₘ Δ)) :
+    ∃ d' : Proof Γ (A ::ₘ B ::ₘ Δ),
+      d'.cutFormulas ≤ d.cutFormulas ∧ (d.IsLocallyAnalytic → d'.IsLocallyAnalytic) := by
   let dd : Proof (.and A.dual B.dual ::ₘ Δ.map Formula.dual) (Γ.map Formula.dual) :=
     d.dual.cast (by rw [Multiset.map_cons, Formula.dual_or]) rfl
-  have hdd : dd.IsLocallyAnalytic := by
-    dsimp only [dd]; rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_dual]; exact hla
-  obtain ⟨q, hq_lt, _⟩ := invert_andL dd hdd
+  obtain ⟨q, hq_le, hq_la⟩ := invert_andL dd
   refine ⟨q.dual.cast (Proof.map_dual_dual Γ) (by
-    simp only [Multiset.map_cons, Formula.dual_dual, Proof.map_dual_dual]), ?_⟩
-  rw [Proof.allNonAnalyticLt_cast, Proof.allNonAnalyticLt_dual]
-  simpa only [Formula.size_and, Formula.size_or, Formula.size_dual] using hq_lt
+    simp only [Multiset.map_cons, Formula.dual_dual, Proof.map_dual_dual]), ?_, ?_⟩
+  · rw [Proof.cutFormulas_cast]
+    exact dual_cutFormulas_le (by simpa only [dd, Proof.cutFormulas_cast] using hq_le)
+  · intro hla
+    have hdd : dd.IsLocallyAnalytic := by
+      dsimp only [dd]; rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_dual]; exact hla
+    rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_dual]
+    exact hq_la hdd
 
-/-- Invertibility of `∨_L` (left premise, Section 4, lines 1098 & 1140), via duality from
-`invert_andR_left`. -/
+/-- Cut-preserving invertibility of `∨_L` (left premise, Section 4, lines 1098 & 1140), via duality
+from `invert_andR_left`. -/
 theorem invert_orL_left {Γ Δ : Multiset (Formula α)} {A B : Formula α}
-    (d : Proof (.or A B ::ₘ Γ) Δ) (hla : d.IsLocallyAnalytic) :
-    ∃ d' : Proof (A ::ₘ Γ) Δ, d'.AllNonAnalyticLt (Formula.or A B).size := by
+    (d : Proof (.or A B ::ₘ Γ) Δ) :
+    ∃ d' : Proof (A ::ₘ Γ) Δ,
+      d'.cutFormulas ≤ d.cutFormulas ∧
+      (d.IsLocallyAnalytic → d'.AllNonAnalyticLt (Formula.or A B).size) := by
   let dd : Proof (Δ.map Formula.dual) (.and A.dual B.dual ::ₘ Γ.map Formula.dual) :=
     d.dual.cast rfl (by rw [Multiset.map_cons, Formula.dual_or])
-  have hdd : dd.IsLocallyAnalytic := by
-    dsimp only [dd]; rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_dual]; exact hla
-  obtain ⟨q, hq_lt, _⟩ := invert_andR_left dd hdd
+  obtain ⟨q, hq_le, hq_lt⟩ := invert_andR_left dd
   refine ⟨q.dual.cast (by
     simp only [Multiset.map_cons, Formula.dual_dual, Proof.map_dual_dual])
-    (Proof.map_dual_dual Δ), ?_⟩
-  rw [Proof.allNonAnalyticLt_cast, Proof.allNonAnalyticLt_dual]
-  simpa only [Formula.size_and, Formula.size_or, Formula.size_dual] using hq_lt
+    (Proof.map_dual_dual Δ), ?_, ?_⟩
+  · rw [Proof.cutFormulas_cast]
+    exact dual_cutFormulas_le (by simpa only [dd, Proof.cutFormulas_cast] using hq_le)
+  · intro hla
+    have hdd : dd.IsLocallyAnalytic := by
+      dsimp only [dd]; rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_dual]; exact hla
+    rw [Proof.allNonAnalyticLt_cast, Proof.allNonAnalyticLt_dual]
+    simpa only [Formula.size_and, Formula.size_or, Formula.size_dual] using hq_lt hdd
 
-/-- Invertibility of `∨_L` (right premise, Section 4, lines 1098 & 1140), via duality from
-`invert_andR_right`. -/
+/-- Cut-preserving invertibility of `∨_L` (right premise, Section 4, lines 1098 & 1140), via
+duality from `invert_andR_right`. -/
 theorem invert_orL_right {Γ Δ : Multiset (Formula α)} {A B : Formula α}
-    (d : Proof (.or A B ::ₘ Γ) Δ) (hla : d.IsLocallyAnalytic) :
-    ∃ d' : Proof (B ::ₘ Γ) Δ, d'.AllNonAnalyticLt (Formula.or A B).size := by
+    (d : Proof (.or A B ::ₘ Γ) Δ) :
+    ∃ d' : Proof (B ::ₘ Γ) Δ,
+      d'.cutFormulas ≤ d.cutFormulas ∧
+      (d.IsLocallyAnalytic → d'.AllNonAnalyticLt (Formula.or A B).size) := by
   let dd : Proof (Δ.map Formula.dual) (.and A.dual B.dual ::ₘ Γ.map Formula.dual) :=
     d.dual.cast rfl (by rw [Multiset.map_cons, Formula.dual_or])
-  have hdd : dd.IsLocallyAnalytic := by
-    dsimp only [dd]; rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_dual]; exact hla
-  obtain ⟨q, hq_lt, _⟩ := invert_andR_right dd hdd
+  obtain ⟨q, hq_le, hq_lt⟩ := invert_andR_right dd
   refine ⟨q.dual.cast (by
     simp only [Multiset.map_cons, Formula.dual_dual, Proof.map_dual_dual])
-    (Proof.map_dual_dual Δ), ?_⟩
-  rw [Proof.allNonAnalyticLt_cast, Proof.allNonAnalyticLt_dual]
-  simpa only [Formula.size_and, Formula.size_or, Formula.size_dual] using hq_lt
+    (Proof.map_dual_dual Δ), ?_, ?_⟩
+  · rw [Proof.cutFormulas_cast]
+    exact dual_cutFormulas_le (by simpa only [dd, Proof.cutFormulas_cast] using hq_le)
+  · intro hla
+    have hdd : dd.IsLocallyAnalytic := by
+      dsimp only [dd]; rw [Proof.isLocallyAnalytic_cast, Proof.isLocallyAnalytic_dual]; exact hla
+    rw [Proof.allNonAnalyticLt_cast, Proof.allNonAnalyticLt_dual]
+    simpa only [Formula.size_and, Formula.size_or, Formula.size_dual] using hq_lt hdd
 
 end Section4Invertibility
 

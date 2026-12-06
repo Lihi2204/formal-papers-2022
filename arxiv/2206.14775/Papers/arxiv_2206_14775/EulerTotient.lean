@@ -14,14 +14,14 @@ See README.md. -/
 public import PaperLib.RingTheory.TwoSidedIdeal.Commuting
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.ZMod.QuotientRing
-public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
-public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.DedekindDomain.Factorization
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 public import Mathlib.RingTheory.PrincipalIdealDomain
 
 import Mathlib.Algebra.Group.Pi.Units
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.Tactic.IntervalCases
 import TauCeti.RingTheory.DedekindDomain.Totient
 import TauCeti.RingTheory.Norm.Cokernel

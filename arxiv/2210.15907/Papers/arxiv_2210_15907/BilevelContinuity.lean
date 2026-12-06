@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Data.EReal.Basic
 public import PaperLib.Topology.Semicontinuity.BergeMaximum
 public import Mathlib.Topology.MetricSpace.ProperSpace
 public import Papers.arxiv_2210_15907.ConvexProgram
@@ -26,7 +27,7 @@ import Mathlib.Topology.Sequences
 
 Formalization of correspondence regularity (Appendix B, Definitions 4–6), Kreps's sequential
 Berge Maximum Theorem (Appendix C.9), feasible-flow hemicontinuity, and
-Lemma 7 (`\label{lem:contRelations}`, Section 6.2 and Appendix C.9) of Jalota, Lazarus, Bayen,
+Lemma 7 (Section 6.2 and Appendix C.9) of Jalota, Lazarus, Bayen,
 and Pavone (`arXiv:2210.15907v1`) under standard Lean axioms.
 
 ## Main declarations
@@ -35,6 +36,7 @@ and Pavone (`arXiv:2210.15907v1`) under standard Lean axioms.
   `IsSeqUpperSemicontinuous`, `IsSeqLowerSemicontinuous`,
   `upperHemicontinuousOn_of_isSeqUpperSemicontinuous_of_isLocallyBounded`,
   `lowerHemicontinuousOn_of_isSeqLowerSemicontinuous`, `berge_maximum_kreps`,
+  `berge_maximum_kreps_witness`,
   `upperHemicontinuousOn_feasibleFlows`, `lowerHemicontinuousOn_feasibleFlows`,
   `upperHemicontinuousOn_equilibriumSet`, `continuousOn_uniqueEquilibriumEdgeFlow`,
   `continuousOn_equilibriumFlow_of_singleton`, `continuousOn_uniqueEquilibriumEdgeFlow_open`,
@@ -42,16 +44,22 @@ and Pavone (`arXiv:2210.15907v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-`Jalota.ea.Arxiv_Oct27_2022.tex` (`\arxivtrue`): Section 6.2, Appendix B Definitions 4–6, Theorem 3
-(`\label{thm:berge's}`, Appendix C.9), and Lemma 7 (`\label{lem:contRelations}`, Appendix C.9
-`\label{apdx:contRelations}`).
+`Jalota.ea.Arxiv_Oct27_2022.tex` (`\arxivtrue`): Section 6.2, Appendix B Definitions 4–6
+(`:1451-1505`), Theorem 3 (`:1839-1853`, Appendix C.9), and Lemma 7 (`:759-762`, Appendix C.9
+`:1835-2026`).
 
 ## Formalization Notes
 
-None.
+Theorem 3 (`berge_maximum_kreps`) cites Kreps (*A Course in Microeconomic Theory*), whose ambient
+spaces are finite-dimensional Euclidean spaces and whose constraint correspondence `A` is
+nonempty-valued. In general metric spaces, `berge_maximum_kreps` explicitly records
+`[ProperSpace Y]` (ensuring closed bounded subsets are compact, automatic on
+`EuclideanSpace ℝ ι`) and `∀ θ ∈ S, (A θ).Nonempty` (without which `A θ = B θ = ∅` gives empty
+`correspondenceArgmax`), and states the supremum equality in `EReal` so no artificial `BddAbove`
+or `(B θ).Nonempty` guards are needed.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_15907
 
@@ -66,12 +74,12 @@ def equilibriumSet (GE GI : Type*) [Fintype GE] [Fintype GI] {T : ℕ} (v : Fin 
 /-- Definitional equality for `equilibriumSet`. -/
 theorem equilibriumSet_def (GE GI : Type*) [Fintype GE] [Fintype GI] {T : ℕ}
     (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (p : CBCPParams T) :
-    equilibriumSet GE GI v l p = {y | IsCBCPEquilibrium v l p.1 p.2 y} := rfl
+    equilibriumSet GE GI v l p = {y | IsCBCPEquilibrium v l p.1 p.2 y} := by rfl
 /-- Membership characterization for `equilibriumSet`. -/
 @[simp, grind =]
 theorem mem_equilibriumSet_iff {GE GI : Type*} [Fintype GE] [Fintype GI] {T : ℕ}
     {v : Fin T → GE ⊕ GI → ℝ} {l : Fin 2 → ℝ → ℝ} {p : CBCPParams T} {y : Flow GE GI T} :
-    y ∈ equilibriumSet GE GI v l p ↔ IsCBCPEquilibrium v l p.1 p.2 y := Iff.rfl
+    y ∈ equilibriumSet GE GI v l p ↔ IsCBCPEquilibrium v l p.1 p.2 y := by exact Iff.rfl
 
 /-- Equivalence between `equilibriumSet` and the convex-program minimizer correspondence. -/
 theorem equilibriumSet_eq_correspondenceArgmin {GE GI : Type*} [Fintype GE] [Fintype GI] {T : ℕ}
@@ -89,11 +97,11 @@ theorem equilibriumSet_eq_correspondenceArgmin {GE GI : Type*} [Fintype GE] [Fin
 def positiveCBCPSet (T : ℕ) : Set (CBCPParams T) := {p | (∀ t, 0 < p.1 t) ∧ 0 ≤ p.2}
 /-- Definitional equality for `positiveCBCPSet`. -/
 theorem positiveCBCPSet_def (T : ℕ) :
-    positiveCBCPSet T = {p | (∀ t, 0 < p.1 t) ∧ 0 ≤ p.2} := rfl
+    positiveCBCPSet T = {p | (∀ t, 0 < p.1 t) ∧ 0 ≤ p.2} := by rfl
 /-- Membership characterization for `positiveCBCPSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_positiveCBCPSet_iff {T : ℕ} {p : CBCPParams T} :
-    p ∈ positiveCBCPSet T ↔ (∀ t, 0 < p.1 t) ∧ 0 ≤ p.2 := Iff.rfl
+    p ∈ positiveCBCPSet T ↔ (∀ t, 0 < p.1 t) ∧ 0 ≤ p.2 := by exact Iff.rfl
 
 /-! ### Correspondence Regularity Definitions and Sequential-Topological Bridges -/
 
@@ -104,7 +112,7 @@ def IsLocallyBoundedCorrespondence {X Y : Type*} [PseudoMetricSpace X] [Bornolog
 /-- Definitional equality for `IsLocallyBoundedCorrespondence`. -/
 theorem isLocallyBoundedCorrespondence_def {X Y : Type*} [PseudoMetricSpace X] [Bornology Y]
     (S : Set X) (φ : X → Set Y) : IsLocallyBoundedCorrespondence S φ = (∀ x ∈ S, ∃ ε > 0,
-      ∃ B : Set Y, Bornology.IsBounded B ∧ ∀ x' ∈ S, dist x' x < ε → φ x' ⊆ B) := rfl
+      ∃ B : Set Y, Bornology.IsBounded B ∧ ∀ x' ∈ S, dist x' x < ε → φ x' ⊆ B) := by rfl
 
 /-- Sequential closed-graph upper semicontinuity of `φ : X → Set Y` on `S`. -/
 def IsSeqUpperSemicontinuous {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
@@ -115,7 +123,7 @@ def IsSeqUpperSemicontinuous {X Y : Type*} [TopologicalSpace X] [TopologicalSpac
 theorem isSeqUpperSemicontinuous_def {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (S : Set X) (φ : X → Set Y) : IsSeqUpperSemicontinuous S φ = (∀ (xSeq : ℕ → X) (ySeq : ℕ → Y)
       (x : X) (y : Y), (∀ n, xSeq n ∈ S) → x ∈ S → Tendsto xSeq atTop (𝓝 x) →
-      (∀ n, ySeq n ∈ φ (xSeq n)) → Tendsto ySeq atTop (𝓝 y) → y ∈ φ x) := rfl
+      (∀ n, ySeq n ∈ φ (xSeq n)) → Tendsto ySeq atTop (𝓝 y) → y ∈ φ x) := by rfl
 
 /-- Sequential lower semicontinuity of `φ : X → Set Y` on `S`. -/
 def IsSeqLowerSemicontinuous {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
@@ -126,7 +134,7 @@ def IsSeqLowerSemicontinuous {X Y : Type*} [TopologicalSpace X] [TopologicalSpac
 theorem isSeqLowerSemicontinuous_def {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (S : Set X) (φ : X → Set Y) : IsSeqLowerSemicontinuous S φ = (∀ (x : X) (xSeq : ℕ → X) (y : Y),
       x ∈ S → (∀ n, xSeq n ∈ S) → Tendsto xSeq atTop (𝓝 x) → y ∈ φ x →
-      ∃ ySeq : ℕ → Y, (∀ᶠ n in atTop, ySeq n ∈ φ (xSeq n)) ∧ Tendsto ySeq atTop (𝓝 y)) := rfl
+      ∃ ySeq : ℕ → Y, (∀ᶠ n in atTop, ySeq n ∈ φ (xSeq n)) ∧ Tendsto ySeq atTop (𝓝 y)) := by rfl
 
 /-- In a regular space `Y`, an upper hemicontinuous closed-valued correspondence on `S` is
 sequentially upper semicontinuous on `S`. -/
@@ -201,10 +209,9 @@ theorem berge_maximum_kreps {X Y : Type*} [MetricSpace X] [MetricSpace Y] [Prope
     (hF : ContinuousOn (Function.uncurry F) (S ×ˢ Set.univ))
     (hA_lsc : IsSeqLowerSemicontinuous S A) (hB_usc : IsSeqUpperSemicontinuous S B)
     (hB_bdd : IsLocallyBoundedCorrespondence S B) (hBA : ∀ θ ∈ S, B θ ⊆ A θ)
-    (hB_ne : ∀ θ ∈ S, (B θ).Nonempty)
+    (hA_ne : ∀ θ ∈ S, (A θ).Nonempty)
     (hZ_sub : ∀ θ ∈ S, correspondenceArgmax A F θ ⊆ B θ)
-    (hA_bdd : ∀ θ ∈ S, BddAbove (F θ '' A θ))
-    (hSup : ∀ θ ∈ S, correspondenceSup B F θ = correspondenceSup A F θ) :
+    (hSup : ∀ θ ∈ S, (⨆ z ∈ B θ, (F θ z : EReal)) = ⨆ z ∈ A θ, (F θ z : EReal)) :
     ((∀ θ ∈ S, (correspondenceArgmax A F θ).Nonempty) ∧
       IsSeqUpperSemicontinuous S (correspondenceArgmax A F) ∧
       UpperHemicontinuousOn (correspondenceArgmax A F) S ∧
@@ -217,14 +224,27 @@ theorem berge_maximum_kreps {X Y : Type*} [MetricSpace X] [MetricSpace Y] [Prope
       (IsSeqClosed.isClosed fun ySeq y hyMem hty ↦
         hB_usc (fun _ ↦ θ) ySeq θ y (fun _ ↦ hθ) hθ tendsto_const_nhds hyMem hty)
       (hK_bdd.subset (hK_sub θ hθ (by simpa [dist_self] using hε)))
+  have hB_ne : ∀ θ ∈ S, (B θ).Nonempty := fun θ hθ ↦ by
+    by_contra hEmpty
+    rw [Set.not_nonempty_iff_eq_empty] at hEmpty
+    obtain ⟨a, ha⟩ := hA_ne θ hθ
+    have hbot : (F θ a : EReal) ≤ ⊥ := by
+      calc (F θ a : EReal) ≤ ⨆ z ∈ A θ, (F θ z : EReal) :=
+          le_iSup₂ (f := fun z _ ↦ (F θ z : EReal)) a ha
+        _ = ⨆ z ∈ B θ, (F θ z : EReal) := (hSup θ hθ).symm
+        _ = ⊥ := by simp [hEmpty]
+    exact EReal.coe_ne_bot (F θ a) (le_bot_iff.mp hbot)
   have hZ_ne : ∀ θ ∈ S, (correspondenceArgmax A F θ).Nonempty := fun θ hθ ↦ by
     have hFθ : ContinuousOn (F θ) (B θ) :=
       hF.comp (continuousOn_const.prodMk continuousOn_id) fun _ _ ↦ ⟨hθ, trivial⟩
     obtain ⟨z, hz⟩ := nonempty_correspondenceArgmax_of_continuousOn (hB_comp θ hθ) (hB_ne θ hθ) hFθ
     refine ⟨z, mem_correspondenceArgmax_iff.mpr ⟨hBA θ hθ hz.1, fun y hy ↦ ?_⟩⟩
-    rw [eq_correspondenceSup_of_mem_correspondenceArgmax (hB_comp θ hθ)
-      hFθ.upperSemicontinuousOn hz, hSup θ hθ, correspondenceSup_def]
-    exact le_csSup (hA_bdd θ hθ) ⟨y, hy, rfl⟩
+    have hle : (F θ y : EReal) ≤ (F θ z : EReal) := by
+      calc (F θ y : EReal) ≤ ⨆ w ∈ A θ, (F θ w : EReal) :=
+          le_iSup₂ (f := fun w _ ↦ (F θ w : EReal)) y hy
+        _ = ⨆ w ∈ B θ, (F θ w : EReal) := (hSup θ hθ).symm
+        _ ≤ (F θ z : EReal) := iSup₂_le fun w hw ↦ EReal.coe_le_coe_iff.mpr (hz.2 hw)
+    exact EReal.coe_le_coe_iff.mp hle
   have hZ_usc : IsSeqUpperSemicontinuous S (correspondenceArgmax A F) := fun θSeq zSeq θ z hθSeq hθ
       htθ hzMem htz ↦ mem_correspondenceArgmax_iff.mpr ⟨hBA θ hθ (hB_usc θSeq zSeq θ z hθSeq hθ htθ
       (fun n ↦ hZ_sub (θSeq n) (hθSeq n) (hzMem n)) htz), fun y hy ↦ by
@@ -251,17 +271,51 @@ theorem berge_maximum_kreps {X Y : Type*} [MetricSpace X] [MetricSpace Y] [Prope
   filter_upwards [hU_open.mem_nhds hθ₀, hSub] with θ hθU hθSub
   exact hθSub (by rw [hsing θ hθU]; exact mem_singleton _)
 
+/-- Non-vacuity witness for `berge_maximum_kreps` on unbounded `A θ = Set.Ici 0`,
+compact `B θ = Set.Icc 0 1`, and `F θ y = -(y - θ) ^ 2` over `S = Set.Icc (0 : ℝ) 1`. -/
+theorem berge_maximum_kreps_witness :
+    let S : Set ℝ := Set.Icc 0 1
+    let A : ℝ → Set ℝ := fun _ ↦ Set.Ici 0
+    let B : ℝ → Set ℝ := fun _ ↦ Set.Icc 0 1
+    let F : ℝ → ℝ → ℝ := fun θ y ↦ -(y - θ) ^ 2
+    ContinuousOn (Function.uncurry F) (S ×ˢ Set.univ) ∧
+      IsSeqLowerSemicontinuous S A ∧ IsSeqUpperSemicontinuous S B ∧
+      IsLocallyBoundedCorrespondence S B ∧ (∀ θ ∈ S, B θ ⊆ A θ) ∧
+      (∀ θ ∈ S, (A θ).Nonempty) ∧ (∀ θ ∈ S, correspondenceArgmax A F θ ⊆ B θ) ∧
+      (∀ θ ∈ S, (⨆ z ∈ B θ, (F θ z : EReal)) = ⨆ z ∈ A θ, (F θ z : EReal)) := by
+  intro S A B F
+  have hF : ContinuousOn (Function.uncurry F) (S ×ˢ Set.univ) :=
+    (Continuous.neg ((continuous_snd.sub continuous_fst).pow 2)).continuousOn
+  have hA_lsc : IsSeqLowerSemicontinuous S A :=
+    fun _ _ y _ _ _ hy ↦ ⟨fun _ ↦ y, Eventually.of_forall fun _ ↦ hy, tendsto_const_nhds⟩
+  have hB_usc : IsSeqUpperSemicontinuous S B :=
+    fun _ _ _ _ _ _ _ hy hty ↦ isClosed_Icc.mem_of_tendsto hty (Eventually.of_forall hy)
+  have hB_bdd : IsLocallyBoundedCorrespondence S B :=
+    fun _ _ ↦ ⟨1, zero_lt_one, Set.Icc 0 1, Metric.isBounded_Icc 0 1, fun _ _ _ ↦ Subset.rfl⟩
+  refine ⟨hF, hA_lsc, hB_usc, hB_bdd, fun _ _ ↦ Set.Icc_subset_Ici_self,
+    fun _ _ ↦ ⟨0, le_rfl⟩, fun θ hθ z hz ↦ ?_, fun θ hθ ↦ ?_⟩
+  · have hge : -(θ - θ) ^ 2 ≤ -(z - θ) ^ 2 :=
+      (mem_correspondenceArgmax_iff.mp hz).2 hθ.1
+    have hsq : (z - θ) ^ 2 ≤ 0 := by linarith
+    have hz_eq : z = θ := sub_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hsq (sq_nonneg _)))
+    exact hz_eq ▸ hθ
+  · refine le_antisymm
+      (iSup₂_le fun z hz ↦ le_iSup₂ (f := fun w _ ↦ (F θ w : EReal)) z hz.1)
+      (iSup₂_le fun z _ ↦ le_trans
+        (EReal.coe_le_coe_iff.mpr (show F θ z ≤ F θ θ by dsimp [F]; nlinarith [sq_nonneg (z - θ)]))
+        (le_iSup₂ (f := fun w _ ↦ (F θ w : EReal)) θ hθ))
+
 /-! ### Feasible-Flow Hemicontinuity and Equilibrium Continuity Relations -/
 
 /-- Compact unit hypercube `[0, 1]^I` in `Flow GE GI T` containing every feasible flow. -/
 def flowCube (GE GI : Type*) (T : ℕ) : Set (Flow GE GI T) := {y | ∀ p, y p ∈ Set.Icc (0 : ℝ) 1}
 /-- Definitional equality for `flowCube`. -/
 theorem flowCube_def (GE GI : Type*) (T : ℕ) :
-    flowCube GE GI T = {y | ∀ p, y p ∈ Set.Icc (0 : ℝ) 1} := rfl
+    flowCube GE GI T = {y | ∀ p, y p ∈ Set.Icc (0 : ℝ) 1} := by rfl
 /-- Membership characterization for `flowCube`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_flowCube_iff {GE GI : Type*} {T : ℕ} {y : Flow GE GI T} :
-    y ∈ flowCube GE GI T ↔ ∀ p, y p ∈ Set.Icc (0 : ℝ) 1 := Iff.rfl
+    y ∈ flowCube GE GI T ↔ ∀ p, y p ∈ Set.Icc (0 : ℝ) 1 := by exact Iff.rfl
 
 /-- `flowCube GE GI T` is compact in `Flow GE GI T`. -/
 theorem isCompact_flowCube (GE GI : Type*) (T : ℕ) : IsCompact (flowCube GE GI T) := by
@@ -417,7 +471,8 @@ theorem isSeqLowerSemicontinuous_feasibleFlows (GE GI : Type*) [Finite GE] [Fini
 /-- Every CBCP equilibrium belongs to `feasibleFlows`. -/
 theorem equilibriumSet_subset_feasibleFlows {GE GI : Type*} [Fintype GE] [Fintype GI] {T : ℕ}
     (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (p : CBCPParams T) :
-    equilibriumSet GE GI v l p ⊆ feasibleFlows GE GI p.1 p.2 := fun _ hy ↦ hy.1
+    equilibriumSet GE GI v l p ⊆ feasibleFlows GE GI p.1 p.2 := fun _ hy ↦ by
+  rw [mem_equilibriumSet_iff, isCBCPEquilibrium_def] at hy; exact hy.1
 
 /-- `equilibriumSet GE GI v l p` is compact under positive VoTs, time-invariant eligible VoTs,
 and continuous monotone latencies on `Set.Ici 0`. -/
@@ -538,8 +593,10 @@ theorem uniqueEquilibriumEdgeFlow_nonneg {GE GI : Type*} [Fintype GE] [Fintype G
     (hl_strict : ∀ e, StrictMonoOn (l e) (Set.Ici 0)) {p : CBCPParams T}
     (hp : p ∈ positiveCBCPSet T) (e : Fin 2) (t : Fin T) :
     0 ≤ uniqueEquilibriumEdgeFlow GE GI v l p.1 p.2 (e, t) := by
+  rw [mem_positiveCBCPSet_iff] at hp
   obtain ⟨y, hy⟩ := exists_isCBCPEquilibrium GE GI v hl_cont p.1 hp.2
   rw [← uniqueEquilibriumEdgeFlow_spec hv_pos hl_strict (fun t ↦ (hp.1 t).le) hp.2 hy]
+  rw [isCBCPEquilibrium_def] at hy
   exact edgeFlow_nonneg hy.1 e t
 
 end Papers.arxiv_2210_15907

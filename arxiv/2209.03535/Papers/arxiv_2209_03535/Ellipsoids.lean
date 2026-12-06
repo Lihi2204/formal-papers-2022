@@ -29,14 +29,13 @@ Funnel for Discrete-time Systems with Locally Lipschitz Nonlinearities* (`arXiv:
 
 ## Source correspondence
 
-Anchored to `wileyNJD-AMA.tex` (`arXiv:2209.03535v3`; compatible with `root.tex` `v1/v2`):
-- Section 2 (`\eqref{eq:nonlinear}`–`\eqref{eq:boundary_details}`, Definition 1): ellipsoid scaling,
-  Loewner monotonicity, Schur-complement propagation, radius bounds, and closed-loop safety.
-- Section 3.1 (`\eqref{eq:lin_dynamics}`–`\eqref{eq:traj_update}`): halfspace support-function
-  equivalences and `IsTrajUpdateFeasible.shiftedEllipsoid_subset_polytope`.
-- Section 3.2.1 & 3.2.3 (`\eqref{eq:converted_model}`–`\eqref{eq:funnelopt_initial}`): Lure
-  difference step, compact uncertainty sets, `locallyLipschitz_of_isConvertedModel`, and
-  `schur_inputBound_iff`.
+Anchored to `wileyNJD-AMA.tex` (`arXiv:2209.03535v3`):
+- Section 2 (Eqs. (1)–(8), Definition 1): ellipsoid scaling, Loewner monotonicity, Schur-complement
+  propagation, radius bounds, and closed-loop safety.
+- Section 3.1 (Eqs. (9)–(11c)): halfspace support-function equivalences and
+  `IsTrajUpdateFeasible.shiftedEllipsoid_subset_polytope`.
+- Section 3.2.1 & 3.2.3 (Eq. (13)–Eq. (20k)): Lure difference step, compact uncertainty sets,
+  `locallyLipschitz_of_isConvertedModel`, and `schur_inputBound_iff`.
 -/
 
 public section
@@ -361,11 +360,11 @@ theorem isQuadraticCIFInvariant_of_state_invariant {N : ℕ}
   rw [hu]
   exact mem_inputEllipsoid_of_mem_stateEllipsoid (hQ k.castSucc) (hKQK k) (hs k.castSucc)
 
-/-- **End-to-end closed-loop safety and terminal-set guarantee** (Section 2, eqs.
-`\eqref{eq:funnel_invariant}`–`\eqref{eq:boundary_details}`): if `(Q, K)` is a quadratic CIF
-around `(xBar, uBar)` satisfying `X₀ ⊆ {xBar 0} ⊕ E_{Q 0}` and `{xBar N} ⊕ E_{Q N} ⊆ X_N`,
-then every closed-loop trajectory `(x, u)` propagated from `x 0 ∈ X₀` under `‖w k‖ ≤ 1` remains
-in `X` at all nodes, applies feasible controls `u k ∈ U`, and terminates in `X_N`. -/
+/-- **End-to-end closed-loop safety and terminal-set guarantee** (Section 2, Eqs. (5)–(8)):
+if `(Q, K)` is a quadratic CIF around `(xBar, uBar)` satisfying `X₀ ⊆ {xBar 0} ⊕ E_{Q 0}` and
+`{xBar N} ⊕ E_{Q N} ⊆ X_N`, then every closed-loop trajectory `(x, u)` propagated from
+`x 0 ∈ X₀` under `‖w k‖ ≤ 1` remains in `X` at all nodes, applies feasible controls `u k ∈ U`,
+and terminates in `X_N`. -/
 theorem closedLoop_feasible_and_terminal_of_isQuadraticCIF {N : ℕ}
     {f : Fin N → EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nu) →
       EuclideanSpace ℝ (Fin nw) → EuclideanSpace ℝ (Fin nx)}
@@ -435,7 +434,7 @@ theorem closedLoop_feasible_and_terminal_of_state_invariant {N : ℕ}
 /-- Any feasible solution `(x, u, v)` of `IsTrajUpdateFeasible` guarantees that the reference
 state ellipsoids `{x k} ⊕ E_{QHat k}` and linear-image input ellipsoids
 `{u k} + KHat k '' E_{QHat k}` lie inside the linearized polytopes `P_k^x` and `P_k^u`
-(Section 3.1, eq. `\eqref{eq:lin_feasibility}`). -/
+(Section 3.1, Eq. (10)). -/
 theorem IsTrajUpdateFeasible.shiftedEllipsoid_subset_polytope {N mx mu : ℕ}
     {Abar : Fin N → Matrix (Fin nx) (Fin nx) ℝ}
     {Bbar : Fin N → Matrix (Fin nx) (Fin nu) ℝ}
@@ -678,7 +677,8 @@ theorem exists_localLipschitz_bound_on_uncertaintySet
   simpa only [dist_eq_norm] using hdist
 
 /-- **Inheritance of local Lipschitz continuity in the converted Lure model** (Section 3.2.1,
-line 308): if `f_k(x, u, w) = A_k x + B_k u + F_k w + E_k φ_k(C_k x + D_k u + G_k w)` is locally
+`wileyNJD-AMA.tex` lines 375–411): if
+`f_k(x, u, w) = A_k x + B_k u + F_k w + E_k φ_k(C_k x + D_k u + G_k w)` is locally
 Lipschitz, `E_k` is injective, and `(x, u, w) ↦ C_k x + D_k u + G_k w` is surjective, then `φ_k`
 is locally Lipschitz. -/
 theorem locallyLipschitz_of_isConvertedModel {N : ℕ}

@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.MixedGraph.MixedCage
+public import Papers.arxiv_2206_07153.GeneralMixedGraph
 public import PaperLib.Combinatorics.SimpleGraph.DegreeDiameter
 
 /-!
@@ -20,25 +20,31 @@ This module formalizes the definitions of regular mixed graphs, $(r, z, g)$-grap
 the minimum order function $f(r, z, g)$, Equation (1), and the AHM lower-bound sum from Section 1
 of Geoffrey Exoo, *"A Mixed Graph Achieving a Moore-like Bound"* (`arXiv:2206.07153v1`).
 
-All mixed-cage predicates and the minimum cage order function are defined directly on the
-canonical `PaperLib` carriers `MixedGraph` (`PaperLib.Combinatorics.MixedGraph.Basic`),
-`MixedGraph.IsMixedRegular`, `MixedGraph.IsMixedRegularOfGirth`,
-`MixedGraph.ExistsMixedRegularGirthOfOrder`, `MixedGraph.IsMixedCage`, and
-`MixedGraph.mixedCageOrder` (`PaperLib.Combinatorics.MixedGraph.MixedCage`), translating the
-paper's parameter ordering $(r, z, g)$ (undirected degree $r$, out-degree $z$, girth $g$) to the
-library's `(z r g)` convention.
+In full fidelity to `note.tex` (lines 56–79), general $(r, z, g)$-graphs (`IsRZG`), order existence
+(`ExistsRZGOrder`), mixed cages (`IsMixedCage`), and the minimum order `mixedCageOrder` are
+defined on `GeneralMixedGraph` (`Papers.arxiv_2206_07153.GeneralMixedGraph`), allowing `1`-cycles
+(loops) and `2`-cycles (parallel edges, edge/arc pairs, and opposing arcs). For simple loopless
+mixed graphs (`PaperLib.Combinatorics.MixedGraph.MixedCage`), `IsRegularParams` is preserved for
+`exooGraph` and related constructions, together with exact equivalence bridges showing that for
+`z = 1` and `3 ≤ g` the general and simple mixed-cage theories coincide identically.
 
 ## Main declarations
 
 - `Papers.arxiv_2206_07153.IsRegularParams`,
   `Papers.arxiv_2206_07153.IsRegularParams.inArcDegree_eq`,
   `Papers.arxiv_2206_07153.isRegularParams_iff_isMixedRegular`:
-  nonempty finite mixed graphs whose undirected, outgoing, and incoming degrees are constant,
-  proved equivalent via directed handshaking to `Nonempty V ∧ X.IsMixedRegular z r`.
+  nonempty finite simple mixed graphs whose undirected, outgoing, and incoming degrees are
+  constant, proved equivalent via directed handshaking to `Nonempty V ∧ X.IsMixedRegular z r`.
+- `Papers.arxiv_2206_07153.IsGenRegularParams`,
+  `Papers.arxiv_2206_07153.IsGenRegularParams.inArcDegree_eq`,
+  `Papers.arxiv_2206_07153.isGenRegularParams_iff_isMixedRegular`:
+  nonempty finite general mixed graphs (`GeneralMixedGraph V`) with constant undirected degree,
+  out-degree, and in-degree, proved equivalent to `Nonempty V ∧ G.IsMixedRegular z r`.
 - `Papers.arxiv_2206_07153.IsRZG`, `Papers.arxiv_2206_07153.ExistsRZGOrder`,
   `Papers.arxiv_2206_07153.mixedCageOrder`, `Papers.arxiv_2206_07153.IsMixedCage`:
-  transparent abbreviations for the canonical `MixedGraph.MixedCage` definitions in `(r, z, g)`
-  parameter order.
+  general $(r, z, g)$-graphs, order existence, minimum order $f(r, z, g)$, and cages in the
+  paper's $(r, z, g)$ parameter order, together with exact bridges to `PaperLib`'s simple
+  `MixedGraph` theory (`existsRZGOrder_one_iff_simple`, `mixedCageOrder_one_eq_simple`).
 - `Papers.arxiv_2206_07153.ahmBound`, `Papers.arxiv_2206_07153.ahmBound_three_six`,
   `Papers.arxiv_2206_07153.ahmBound_six_six`,
   `Papers.arxiv_2206_07153.mul_mooreBoundOdd_eq_sub_two`,
@@ -78,10 +84,10 @@ section Definitions
 
 variable {V : Type*}
 
-/-- A nonempty finite mixed graph `X` is `(r, z)`-regular in the literal sense of `note.tex`
-(lines 62–63) if every vertex has undirected degree `r`, outgoing arc degree `z`, and a constant
-incoming arc degree `z'`. -/
-def IsRegularParams [Fintype V] (X : MixedGraph V)
+/-- A nonempty finite simple mixed graph `X` is `(r, z)`-regular in the literal sense of
+`note.tex` (lines 62–63) if every vertex has undirected degree `r`, outgoing arc degree `z`, and
+a constant incoming arc degree `z'`. -/
+@[nolint defsWithUnderscore] def IsRegularParams [Fintype V] (X : MixedGraph V)
     [DecidableRel X.digon.Adj] [DecidableRel X.arc] (r z : ℕ) : Prop :=
   Nonempty V ∧
     (∀ v : V, X.digonDegree v = r) ∧
@@ -97,8 +103,8 @@ lemma isRegularParams_def [Fintype V] (X : MixedGraph V)
         (∀ v : V, X.outArcDegree v = z) ∧
         ∃ z' : ℕ, ∀ v : V, X.inArcDegree v = z') := by rfl
 
-/-- In any `(r, z)`-regular finite nonempty mixed graph, constant incoming arc degree necessarily
-equals `z` by the directed handshaking identity. -/
+/-- In any `(r, z)`-regular finite nonempty simple mixed graph, constant incoming arc degree
+necessarily equals `z` by the directed handshaking identity. -/
 theorem IsRegularParams.inArcDegree_eq [Fintype V] {X : MixedGraph V}
     [DecidableRel X.digon.Adj] [DecidableRel X.arc] {r z : ℕ}
     (h : IsRegularParams X r z) (v : V) : X.inArcDegree v = z := by
@@ -132,47 +138,123 @@ theorem isRegularParams_iff [Fintype V] {X : MixedGraph V}
   ⟨fun h ↦ ⟨h.1, h.2.1, h.2.2.1, h.inArcDegree_eq⟩,
     fun ⟨hne, hd, ho, hi⟩ ↦ ⟨hne, hd, ho, z, hi⟩⟩
 
+/-- A nonempty finite general mixed graph `G` is `(r, z)`-regular in the literal sense of
+`note.tex` (lines 62–63) if every vertex has undirected edge degree `r`, outgoing arc degree `z`,
+and a constant incoming arc degree `z'`. -/
+@[nolint defsWithUnderscore] def IsGenRegularParams [Fintype V] (G : GeneralMixedGraph V)
+    (r z : ℕ) : Prop :=
+  Nonempty V ∧
+    (∀ v : V, G.edgeDegree v = r) ∧
+    (∀ v : V, G.outArcDegree v = z) ∧
+    ∃ z' : ℕ, ∀ v : V, G.inArcDegree v = z'
+
+/-- Definitional unfolding of `IsGenRegularParams`. -/
+lemma isGenRegularParams_def [Fintype V] (G : GeneralMixedGraph V) (r z : ℕ) :
+    IsGenRegularParams G r z =
+      (Nonempty V ∧
+        (∀ v : V, G.edgeDegree v = r) ∧
+        (∀ v : V, G.outArcDegree v = z) ∧
+        ∃ z' : ℕ, ∀ v : V, G.inArcDegree v = z') := by rfl
+
+/-- In any `(r, z)`-regular finite nonempty general mixed graph, constant incoming arc degree
+necessarily equals `z` by directed handshaking. -/
+theorem IsGenRegularParams.inArcDegree_eq [Fintype V] {G : GeneralMixedGraph V} {r z : ℕ}
+    (h : IsGenRegularParams G r z) (v : V) : G.inArcDegree v = z := by
+  rcases h with ⟨hne, _, hout, z', hin⟩
+  have hsum : ∑ u : V, G.inArcDegree u = ∑ u : V, G.outArcDegree u :=
+    G.sum_outArcDegree_eq_sum_inArcDegree.symm
+  simp_rw [hin, hout, Finset.sum_const, Finset.card_univ, smul_eq_mul] at hsum
+  have hpos : 0 < Fintype.card V := Fintype.card_pos_iff.mpr hne
+  have hz : z' = z := Nat.eq_of_mul_eq_mul_left hpos hsum
+  exact hz ▸ hin v
+
+/-- Characterization of `IsGenRegularParams` in terms of `GeneralMixedGraph.IsMixedRegular`. -/
+theorem isGenRegularParams_iff_isMixedRegular [Fintype V] {G : GeneralMixedGraph V} {r z : ℕ} :
+    IsGenRegularParams G r z ↔ Nonempty V ∧ G.IsMixedRegular z r := by
+  rw [GeneralMixedGraph.isMixedRegular_iff]
+  constructor
+  · intro h
+    exact ⟨h.1, fun v ↦ ⟨h.inArcDegree_eq v, h.2.2.1 v, h.2.1 v⟩⟩
+  · rintro ⟨hne, hreg⟩
+    exact ⟨hne, fun v ↦ (hreg v).2.2, fun v ↦ (hreg v).2.1, z, fun v ↦ (hreg v).1⟩
+
+/-- Characterization of `IsGenRegularParams` with explicit `inArcDegree = z`. -/
+theorem isGenRegularParams_iff [Fintype V] {G : GeneralMixedGraph V} {r z : ℕ} :
+    IsGenRegularParams G r z ↔
+      Nonempty V ∧
+        (∀ v : V, G.edgeDegree v = r) ∧
+        (∀ v : V, G.outArcDegree v = z) ∧
+        (∀ v : V, G.inArcDegree v = z) :=
+  ⟨fun h ↦ ⟨h.1, h.2.1, h.2.2.1, h.inArcDegree_eq⟩,
+    fun ⟨hne, hd, ho, hi⟩ ↦ ⟨hne, hd, ho, z, hi⟩⟩
+
 /-- An `(r, z, g)`-graph in the `(r, z, g)` parameter convention of `note.tex`: a nonempty finite
-mixed graph satisfying `MixedGraph.IsMixedRegularOfGirth z r g`. -/
-abbrev IsRZG [Fintype V] (X : MixedGraph V)
-    [DecidableRel X.digon.Adj] [DecidableRel X.arc] (r z g : ℕ) : Prop :=
-  Nonempty V ∧ X.IsMixedRegularOfGirth z r g
+general mixed graph satisfying `GeneralMixedGraph.IsMixedRegularOfGirth z r g`. -/
+@[nolint defsWithUnderscore] abbrev IsRZG [Fintype V] (G : GeneralMixedGraph V)
+    (r z g : ℕ) : Prop :=
+  Nonempty V ∧ G.IsMixedRegularOfGirth z r g
 
-/-- Existence of an `(r, z, g)`-graph of order `n`, delegating to the canonical
-`MixedGraph.ExistsMixedRegularGirthOfOrder z r g n`. -/
-abbrev ExistsRZGOrder (r z g n : ℕ) : Prop :=
-  MixedGraph.ExistsMixedRegularGirthOfOrder z r g n
+/-- Existence of an `(r, z, g)`-graph of order `n` in general mixed graphs. -/
+@[nolint defsWithUnderscore] abbrev ExistsRZGOrder (r z g n : ℕ) : Prop :=
+  GeneralMixedGraph.ExistsMixedRegularGirthOfOrder z r g n
 
-/-- The minimum order $f(r, z, g)$ of an `(r, z, g)`-graph, delegating to the canonical
-`MixedGraph.mixedCageOrder z r g`. -/
-noncomputable abbrev mixedCageOrder (r z g : ℕ) : ℕ :=
-  MixedGraph.mixedCageOrder z r g
+/-- The minimum order $f(r, z, g)$ of an `(r, z, g)`-graph in general mixed graphs. -/
+@[nolint defsWithUnderscore] noncomputable abbrev mixedCageOrder (r z g : ℕ) : ℕ :=
+  GeneralMixedGraph.mixedCageOrder z r g
 
-/-- An `(r, z, g)`-cage: a nonempty finite `(r, z, g)`-graph of minimum possible order, delegating
-to the canonical `MixedGraph.IsMixedCage X z r g`. -/
-abbrev IsMixedCage [Fintype V] (X : MixedGraph V)
-    [DecidableRel X.digon.Adj] [DecidableRel X.arc] (r z g : ℕ) : Prop :=
-  X.IsMixedCage z r g
+/-- An `(r, z, g)`-cage in general mixed graphs: a nonempty finite `(r, z, g)`-graph of minimum
+possible order. -/
+@[nolint defsWithUnderscore] abbrev IsMixedCage [Fintype V] (G : GeneralMixedGraph V)
+    (r z g : ℕ) : Prop :=
+  G.IsMixedCage z r g
 
-/-- Characterization of `IsRZG` in terms of `IsRegularParams` and `mixedGirth`. -/
-theorem isRZG_iff_isRegularParams [Fintype V] {X : MixedGraph V}
-    [DecidableRel X.digon.Adj] [DecidableRel X.arc] {r z g : ℕ} :
-    IsRZG X r z g ↔ IsRegularParams X r z ∧ X.mixedGirth = g := by
-  rw [IsRZG, MixedGraph.isMixedRegularOfGirth_iff, isRegularParams_iff_isMixedRegular]
+/-- Characterization of `IsRZG` in terms of `IsGenRegularParams` and `mixedGirth`. -/
+theorem isRZG_iff_isGenRegularParams [Fintype V] {G : GeneralMixedGraph V} {r z g : ℕ} :
+    IsRZG G r z g ↔ IsGenRegularParams G r z ∧ G.mixedGirth = g := by
+  rw [IsRZG, GeneralMixedGraph.isMixedRegularOfGirth_iff, isGenRegularParams_iff_isMixedRegular]
   tauto
 
-/-- For `g ≠ 0`, an `(r, z, g)`-graph satisfies `X.mixedEgirth = g`. -/
-theorem IsRZG.mixedEgirth_eq [Fintype V] {X : MixedGraph V}
-    [DecidableRel X.digon.Adj] [DecidableRel X.arc] {r z g : ℕ}
-    (h : IsRZG X r z g) (hg : g ≠ 0) : X.mixedEgirth = g :=
-  (MixedGraph.mixedGirth_eq_iff_mixedEgirth_eq hg).mp h.2.mixedGirth_eq
+/-- For `g ≠ 0`, a general `(r, z, g)`-graph satisfies `G.mixedEgirth = g`. -/
+theorem IsRZG.mixedEgirth_eq [Fintype V] {G : GeneralMixedGraph V} {r z g : ℕ}
+    (h : IsRZG G r z g) (hg : g ≠ 0) : G.mixedEgirth = g :=
+  (GeneralMixedGraph.mixedGirth_eq_iff_mixedEgirth_eq hg).mp
+    (GeneralMixedGraph.isMixedRegularOfGirth_iff.mp h.2).2
 
-/-- Every `(r, z, g)`-graph with `0 < z` has `3 ≤ g` and `X.mixedEgirth = g`. -/
-theorem IsRZG.three_le_girth_of_pos [Fintype V] {X : MixedGraph V}
-    [DecidableRel X.digon.Adj] [DecidableRel X.arc] {r z g : ℕ}
-    (h : IsRZG X r z g) (hz : 0 < z) : 3 ≤ g := by
-  have : Nonempty V := h.1
-  exact h.2.three_le_girth_of_pos_arc hz
+/-- Correspondence between `IsRZG` on `GeneralMixedGraph.ofMixedGraph X` and `MixedGraph`. -/
+theorem isRZG_ofMixedGraph_iff [Fintype V] {X : MixedGraph V}
+    [DecidableRel X.digon.Adj] [DecidableRel X.arc] {r z g : ℕ} :
+    IsRZG (GeneralMixedGraph.ofMixedGraph X) r z g ↔
+      Nonempty V ∧ X.IsMixedRegularOfGirth z r g := by
+  rw [IsRZG, GeneralMixedGraph.isMixedRegularOfGirth_ofMixedGraph_iff]
+
+/-- Characterization of `IsRZG` on `GeneralMixedGraph.ofMixedGraph X` in terms of
+`IsRegularParams` and `X.mixedGirth`. -/
+theorem isRZG_iff_isRegularParams [Fintype V] {X : MixedGraph V}
+    [DecidableRel X.digon.Adj] [DecidableRel X.arc] {r z g : ℕ} :
+    IsRZG (GeneralMixedGraph.ofMixedGraph X) r z g ↔ IsRegularParams X r z ∧ X.mixedGirth = g := by
+  rw [isRZG_ofMixedGraph_iff, MixedGraph.isMixedRegularOfGirth_iff,
+    isRegularParams_iff_isMixedRegular]
+  tauto
+
+/-- Every simple `(r, z, g)`-graph `GeneralMixedGraph.ofMixedGraph X` with `0 < z` has `3 ≤ g`. -/
+theorem IsRZG.three_le_girth_of_pos [Fintype V] {X : MixedGraph V} {r z g : ℕ}
+    (h : IsRZG (GeneralMixedGraph.ofMixedGraph X) r z g) (hz : 0 < z) : 3 ≤ g := by
+  classical
+  obtain ⟨hne, hreg⟩ := isRZG_ofMixedGraph_iff.mp h
+  have : Nonempty V := hne
+  exact hreg.three_le_girth_of_pos_arc hz
+
+/-- For `3 ≤ g` and `z = 1`, `ExistsRZGOrder r 1 g n` coincides identically with
+`PaperLib`'s simple `MixedGraph.ExistsMixedRegularGirthOfOrder 1 r g n`. -/
+theorem existsRZGOrder_one_iff_simple {r g n : ℕ} (hg : 3 ≤ g) :
+    ExistsRZGOrder r 1 g n ↔ MixedGraph.ExistsMixedRegularGirthOfOrder 1 r g n :=
+  GeneralMixedGraph.existsMixedRegularGirthOfOrder_one_iff_simple hg
+
+/-- For `3 ≤ g`, general `mixedCageOrder r 1 g` coincides identically with `PaperLib`'s simple
+`MixedGraph.mixedCageOrder 1 r g`. -/
+theorem mixedCageOrder_one_eq_simple {r g : ℕ} (hg : 3 ≤ g) :
+    mixedCageOrder r 1 g = MixedGraph.mixedCageOrder 1 r g :=
+  GeneralMixedGraph.mixedCageOrder_one_eq_simple hg
 
 end Definitions
 
@@ -182,7 +264,7 @@ section AHMSum
 
 /-- The AHM lower-bound sum $\sum_{i=0}^{g-1} n(r, \min(i, g - i - 1))$ where $n(r, d)$ is
 `SimpleGraph.mooreBoundOdd r d`. -/
-@[expose] def ahmBound (r g : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def ahmBound (r g : ℕ) : ℕ :=
   ∑ i ∈ Finset.range g, SimpleGraph.mooreBoundOdd r (min i (g - 1 - i))
 
 /-- Definitional unfolding of `ahmBound`. -/

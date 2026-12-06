@@ -21,8 +21,8 @@ Section 4 (Part 2) of Nikken Prima Puspita, Indah Emilia Wijayanti, and Budi Sur
 Comodules* (`arXiv:2204.03220v1`, `Continuous_Comodules.tex`):
 the residual left ideal `I = {α ∈ C* | α ⇀ y ∈ W}` and its essentiality (lines 659–678), chain
 upper bounds, Zorn maximal elements, top/clean characterization, and direct-sum gluing on
-`Papers.arxiv_2204_03220.CleanPair` (`\label{remark1}`, lines 527–533), and the disjoint
-preimage lemmas for maximal clean pairs (`\label{35}`, lines 538–611).
+`Papers.arxiv_2204_03220.CleanPair` (Remark 1, lines 527–533), and the disjoint
+preimage lemmas for maximal clean pairs (Lemma 6, lines 538–611).
 
 ## Main declarations
 

@@ -38,8 +38,7 @@ generating function identity for Hunter Waldron, *Bijective Approaches for Schmi
 - Section 1 (`final_draft.tex`, line 240; Corollary 1.11, lines 312–319): under the standing
   assumption $t \ge 1, r \ge 1$, Corollary 1.11 omits $t \ge 2$. At $t = 1, r = 2$, every column
   diagram $(1^{m+1})$ has first part $1$ and unskipped weight $1$, so the left-hand series fails
-  to be summable (`unskipped_corollary_t_one_not_summable`). See
-  `Papers/arxiv-2207.14586/README.md`.
+  to be summable (`unskipped_corollary_t_one_not_summable`). See `README.md`.
 -/
 
 public section
@@ -363,7 +362,9 @@ theorem unskipped_corollary_mul_eq_one {R : Type*} [CommRing R] [TopologicalSpac
         (X 2) ^ YoungDiagram.schmidtWeight t r lam = monomial (dLam lam) 1 :=
     fun _ ↦ by simp [dLam, X_pow_eq, monomial_mul_monomial]
   have hcone_main : IsConeSupported (mainSeries (R := R) t r) := by
-    refine isConeSupported_of_tendsto (summable_mainSeries (R := R) t r).hasSum fun s d hd ↦ ?_
+    refine isConeSupported_of_tendsto
+      (mainSeries_def (R := R) t r ▸ (summable_mainSeries (R := R) t r).hasSum)
+      fun s d hd ↦ ?_
     rw [map_sum] at hd; obtain ⟨lam, _, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hd
     rw [hmon_lam, coeff_monomial] at hne
     split_ifs at hne with heq <;> [exact heq ▸ hcone_term lam; exact absurd rfl hne]

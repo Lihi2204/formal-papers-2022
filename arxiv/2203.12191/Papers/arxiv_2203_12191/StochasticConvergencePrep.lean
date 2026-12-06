@@ -28,8 +28,8 @@ import TauCeti.Probability.Independence.CondExp
 
 This module formalizes the coordinate minimum functional `minCoord`, the convergence constants
 `C₁`, `C₂`, `C₃`, freezing/Tonelli/Cauchy–Schwarz expectation bounds, and the pathwise one-step
-smoothness and energy-weighted sum estimates underlying Theorem 4.6 (, Appendix E
-) and Theorem 4.7 (, Appendix F ) from Hailiang Liu
+smoothness and energy-weighted sum estimates underlying Theorem 4.6 (Appendix E)
+and Theorem 4.7 (Appendix F) from Hailiang Liu
 and Xuping Tian, *An Adaptive Gradient Method with Energy and Momentum* (`arXiv:2203.12191`).
 
 ## Main declarations
@@ -46,17 +46,16 @@ and Xuping Tian, *An Adaptive Gradient Method with Energy and Momentum* (`arXiv:
 ## Source correspondence
 
 Anchored to `AEGDM.tex`:
-- Section 4.2 & Appendix E (, , , ,
-  , lines 550–563, 1441–1595): `stochConvConstC1`, `stochConvConstC2`,
-  `stochConvConstC3`, `stochAegdm_pathwise_step_bound`, `stochAegdm_pathwise_sums`,
-  `integral_sum_abs_sum_mul_le`.
+- Section 4.2 & Appendix E (Theorem 4.6, Eqs. (E.1)–(E.13), lines 550–563, 1441–1595):
+  `stochConvConstC1`, `stochConvConstC2`, `stochConvConstC3`, `stochAegdm_pathwise_step_bound`,
+  `stochAegdm_pathwise_sums`, `integral_sum_abs_sum_mul_le`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal Gradient MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -70,11 +69,12 @@ section ConstantsAndSmoothness
 variable {n : ℕ}
 
 /-- Minimum coordinate value `⨅ i : Fin n, x i` on `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minCoord (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ⨅ i : Fin n, x i
 
 /-- Definitional unfolding of `minCoord`. -/
-theorem minCoord_def (x : EuclideanSpace ℝ (Fin n)) : minCoord x = ⨅ i : Fin n, x i := rfl
+theorem minCoord_def (x : EuclideanSpace ℝ (Fin n)) : minCoord x = ⨅ i : Fin n, x i := by rfl
 
 /-- Each coordinate is bounded below by `minCoord x`. -/
 theorem minCoord_le (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) : minCoord x ≤ x i :=
@@ -93,22 +93,24 @@ theorem measurable_minCoord {Ω : Type*} [MeasurableSpace Ω]
     Measurable (fun ω ↦ minCoord (r ω)) :=
   Measurable.iInf fun i ↦ (PiLp.continuous_apply 2 (fun _ : Fin n ↦ ℝ) i).measurable.comp hr
 
-/-- First convergence constant `C₁` in Theorem 4.6 (, Appendix E line 1590):
+/-- First convergence constant `C₁` in Theorem 4.6 (Appendix E line 1590):
 `C₁ = (f θ₀ - fMin) * √B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stochConvConstC1 (fθ₀ fMin B : ℝ) : ℝ :=
   (fθ₀ - fMin) * Real.sqrt B
 
 /-- Definitional unfolding of `stochConvConstC1`. -/
 theorem stochConvConstC1_def (fθ₀ fMin B : ℝ) :
-    stochConvConstC1 fθ₀ fMin B = (fθ₀ - fMin) * Real.sqrt B := rfl
+    stochConvConstC1 fθ₀ fMin B = (fθ₀ - fMin) * Real.sqrt B := by rfl
 
 /-- Nonnegativity of `stochConvConstC1` when `fMin ≤ fθ₀`. -/
 theorem stochConvConstC1_nonneg {fθ₀ fMin : ℝ} (hf : fMin ≤ fθ₀) (B : ℝ) :
     0 ≤ stochConvConstC1 fθ₀ fMin B :=
   mul_nonneg (sub_nonneg.mpr hf) (Real.sqrt_nonneg _)
 
-/-- Second convergence constant `C₂` in Theorem 4.6 (, Appendix E lines 1591–1592).
+/-- Second convergence constant `C₂` in Theorem 4.6 (Appendix E lines 1591–1592).
 -/
+@[nolint defsWithUnderscore]
 noncomputable def stochConvConstC2 (η μ L Ginf a B fθ₀c : ℝ) : ℝ :=
   (η * Ginf ^ 2 / Real.sqrt a + 4 * B / Real.sqrt a + 2 * μ * B + μ / (2 * (1 - μ) ^ 2)) *
       Real.sqrt B * Real.sqrt fθ₀c +
@@ -119,7 +121,7 @@ theorem stochConvConstC2_def (η μ L Ginf a B fθ₀c : ℝ) :
     stochConvConstC2 η μ L Ginf a B fθ₀c =
       (η * Ginf ^ 2 / Real.sqrt a + 4 * B / Real.sqrt a + 2 * μ * B +
           μ / (2 * (1 - μ) ^ 2)) * Real.sqrt B * Real.sqrt fθ₀c +
-        η * L * Real.sqrt B * fθ₀c / (1 - μ) ^ 2 := rfl
+        η * L * Real.sqrt B * fθ₀c / (1 - μ) ^ 2 := by rfl
 
 /-- Nonnegativity of `stochConvConstC2` under nonnegative problem parameters. -/
 theorem stochConvConstC2_nonneg {η μ L Ginf B fθ₀c : ℝ} (hη : 0 ≤ η) (hμ0 : 0 ≤ μ)
@@ -133,14 +135,15 @@ theorem stochConvConstC2_nonneg {η μ L Ginf B fθ₀c : ℝ} (hη : 0 ≤ η) 
   have h5 : 0 ≤ η * L * Real.sqrt B * fθ₀c / (1 - μ) ^ 2 := by positivity
   positivity
 
-/-- Third convergence constant `C₃` in Theorem 4.6 (, Appendix E line 1593). -/
+/-- Third convergence constant `C₃` in Theorem 4.6 (Appendix E line 1593). -/
+@[nolint defsWithUnderscore]
 noncomputable def stochConvConstC3 (μ η a B fθ₀c : ℝ) : ℝ :=
   (2 * Real.sqrt (B / a) + μ / (1 - μ)) * Real.sqrt (2 * η * B) * Real.sqrt fθ₀c
 
 /-- Definitional unfolding of `stochConvConstC3`. -/
 theorem stochConvConstC3_def (μ η a B fθ₀c : ℝ) :
     stochConvConstC3 μ η a B fθ₀c =
-      (2 * Real.sqrt (B / a) + μ / (1 - μ)) * Real.sqrt (2 * η * B) * Real.sqrt fθ₀c := rfl
+      (2 * Real.sqrt (B / a) + μ / (1 - μ)) * Real.sqrt (2 * η * B) * Real.sqrt fθ₀c := by rfl
 
 /-- Nonnegativity of `stochConvConstC3` for `0 ≤ μ < 1`. -/
 theorem stochConvConstC3_nonneg {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ < 1) (η a B fθ₀c : ℝ) :
@@ -254,6 +257,7 @@ theorem integrable_of_measurable_norm_le {Ω E : Type*} [MeasurableSpace Ω] {P 
   (MemLp.of_bound hg.aestronglyMeasurable C (Eventually.of_forall hC)).integrable le_rfl
 
 /-- Effective diagonal step-size weight `η_{t-1} r_{t,i}` used in Appendix E. -/
+@[nolint defsWithUnderscore]
 noncomputable def stochStepScale {Ω Ξ : Type*} {n : ℕ}
     (fStoch : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) (ξ : ℕ → Ω → Ξ) (t : ℕ) (ω : Ω) (i : Fin n) : ℝ :=
@@ -266,7 +270,7 @@ noncomputable def stochStepScale {Ω Ξ : Type*} {n : ℕ}
 theorem stochStepScale_zero {Ω Ξ : Type*} {n : ℕ}
     (fStoch : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) (ξ : ℕ → Ω → Ξ) (ω : Ω) (i : Fin n) :
-    stochStepScale fStoch η μ c θ₀ ξ 0 ω i = η := rfl
+    stochStepScale fStoch η μ c θ₀ ξ 0 ω i = η := by rfl
 
 @[simp]
 theorem stochStepScale_succ {Ω Ξ : Type*} {n : ℕ}
@@ -275,7 +279,7 @@ theorem stochStepScale_succ {Ω Ξ : Type*} {n : ℕ}
     stochStepScale fStoch η μ c θ₀ ξ (k + 1) ω i =
       (η / Real.sqrt (fStoch (ξ k ω)
           (stochAegdmTraj fStoch η μ c θ₀ ξ k ω).theta + c)) *
-        (stochAegdmTraj fStoch η μ c θ₀ ξ (k + 1) ω).energy i := rfl
+        (stochAegdmTraj fStoch η μ c θ₀ ξ (k + 1) ω).energy i := by rfl
 
 /-- Adapted measurability of `stochStepScale` with respect to `sampleSigma ξ t`. -/
 theorem measurable_stochStepScale {Ω Ξ : Type*} [MeasurableSpace Ξ] {n : ℕ}
@@ -666,7 +670,8 @@ theorem stochAegdm_pathwise_sums {Ξ : Type*} {n : ℕ}
         fun i ↦ aegdm_energy_grad_sum_le (fun k θ ↦ fStoch (ξ k) θ) hη μ c θ₀ T i
       calc ∑ i : Fin n, ∑ t ∈ Finset.range T,
             r (t + 1) i * (transformedGrad (fStoch (ξ t)) c (traj t).theta i) ^ 2
-          = ∑ i : Fin n, coordEnergyGradSum (fun k θ ↦ fStoch (ξ k) θ) c traj T i := rfl
+          = ∑ i : Fin n, coordEnergyGradSum (fun k θ ↦ fStoch (ξ k) θ) c traj T i := by
+              simp_rw [coordEnergyGradSum_def]; rfl
         _ ≤ ∑ _i : Fin n, (F0 / (2 * η)) := Finset.sum_le_sum fun i _ ↦ hi i
         _ = (n : ℝ) * F0 / (2 * η) := by
             rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]; ring
@@ -698,7 +703,7 @@ theorem stochAegdm_pathwise_sums {Ξ : Type*} {n : ℕ}
           rw [Finset.sum_range_succ', coordEnergyMomentumSum_succ]
           have hm0 : m 0 i = 0 := by simp [m, traj]
           simp only [hm0, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
-            add_zero]
+            add_zero, coordEnergyMomentumSum_def]
           exact le_add_of_nonneg_right (mul_nonneg (hr_pos (K + 1) i).le (sq_nonneg _))
       exact hanti.trans hsc
     rw [Finset.sum_comm]

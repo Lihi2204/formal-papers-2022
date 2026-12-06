@@ -16,7 +16,7 @@ import TauCeti.Probability.Distributions.InverseGamma.Basic
 /-!
 # Unknown-Mean Conjugate Bayesian Analysis for Compound-Symmetric Gaussian Models
 
-Formalizes Section 4 (`\label{sec:unknown_mean}`, Theorems 4 and 5) and Appendix A of
+Formalizes Section 4 (Theorems 4.1 and 4.2) and Appendix A of
 `arXiv:2212.13612v1`, proved unconditionally under
 standard Lean axioms:
 
@@ -1234,6 +1234,24 @@ theorem thm_var_prior_unknown_mean_kernel {n d : ℕ} (hd : 2 ≤ d) (hn : 1 ≤
   · simp [normalCsCovPriorPDFReal_apply, csInvGammaLinearPriorPDFReal_of_not_mem_cone hσ]
 
 end UnknownMeanCovariancePrior
+
+/-- Positivity of `precUnknownMeanPostMμ`. -/
+theorem precUnknownMeanPostMμ_pos (n : ℕ) {m_μ : ℝ} (hm_μ : 0 < m_μ) :
+    0 < precUnknownMeanPostMμ n m_μ := by
+  dsimp only [precUnknownMeanPostMμ]
+  positivity
+
+/-- Positivity of `precUnknownMeanPostMH`. -/
+theorem precUnknownMeanPostMH_pos (n : ℕ) {m_H : ℝ} (hm_H : 0 < m_H) :
+    0 < precUnknownMeanPostMH n m_H := by
+  dsimp only [precUnknownMeanPostMH]
+  positivity
+
+/-- Positivity of `covUnknownMeanPostMSigma`. -/
+theorem covUnknownMeanPostMSigma_pos (n : ℕ) {mSigma : ℝ} (hmSigma : 0 < mSigma) :
+    0 < covUnknownMeanPostMSigma n mSigma := by
+  dsimp only [covUnknownMeanPostMSigma]
+  positivity
 
 end Papers.arxiv_2212_13612
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Litan Kumar Das, Kumar Sankar Ray, Prakash
-   Chandra Mali, "Coalgebraic Fuzzy geometric logic", arXiv:2205.13387,
+   Chandra Mali, "Coalgebraic Fuzzy geometric logic", arXiv:2205.13387v1,
    https://arxiv.org/abs/2205.13387. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2205_13387.FuzzyTopology
 # Coalgebraic Fuzzy Geometric Logic
 
 This module formalizes Section 3 (Coalgebraic logic) of Litan Kumar Das, Kumar Sankar Ray, and
-Prakash Chandra Mali, *Coalgebraic Fuzzy geometric logic* (`arXiv:2205.13387`, `main.tex`
+Prakash Chandra Mali, *Coalgebraic Fuzzy geometric logic* (`arXiv:2205.13387v1`, `main.tex`
 lines 365–476), together with the corresponding notions for endofunctors on **SFuzzy-Top**
 used in Section 4.
 
@@ -25,22 +25,22 @@ used in Section 4.
 * `PredicateLifting`, `PredicateLifting.toNatTrans`, `PredicateLifting.IsMonotone`:
   fuzzy-open predicate liftings `λ : Qⁿ ⟶ Q ∘ T` (`main.tex` lines 368–383).
 * `ModalSignature`, `ModalSignature.IsMonotone`, `ModalSignature.IsCharacteristic`:
-  fuzzy geometric modal signatures (`main.tex` Definition `\label{p4}`).
-* `Formula`: the infinitary modal language **FGML(Σ)** (`main.tex` Definition `\label{p5}`).
+  fuzzy geometric modal signatures (`main.tex` Definition 27).
+* `Formula`: the infinitary modal language **FGML(Σ)** (`main.tex` Definition 28).
 * `FuzzyGeometricModel`, `FuzzyGeometricModel.Hom`: fuzzy geometric models and the category
-  `FMOD(T)` (`main.tex` Definitions `\label{p6}` and `\label{p8}`).
+  `FMOD(T)` (`main.tex` Definitions 29 and 30).
 * `FuzzyGeometricModel.eval`, `FuzzyGeometricModel.grade`, `FuzzyGeometricModel.ModalEquiv`,
   `FuzzyGeometricModel.BehavEquiv`: truth-degree semantics, modal equivalence, and behavioural
-  equivalence (`main.tex` Definitions `\label{p9}` and `\label{BV}`).
+  equivalence (`main.tex` Definitions 31 and 32).
 * `SoberPredicateLifting`, `SoberModalSignature`, `SoberModel`: the exact counterparts for an
   endofunctor `T : SFuzzyTop ⥤ SFuzzyTop`.
 
 ## Main results
 
-* `FuzzyGeometricModel.hom_preserves_grade`: **Proposition 1** (`main.tex` Proposition
-  `\label{p10}`), fuzzy geometric model morphisms preserve truth degrees.
-* `FuzzyGeometricModel.behavEquiv_implies_modalEquiv`: **Proposition 2** (`main.tex` Proposition
-  `\label{BVTHM}`), behaviourally equivalent states are modally equivalent.
+* `FuzzyGeometricModel.hom_preserves_grade`: **Proposition 1** (`main.tex` lines 431–469),
+  fuzzy geometric model morphisms preserve truth degrees.
+* `FuzzyGeometricModel.behavEquiv_implies_modalEquiv`: **Proposition 2** (`main.tex` lines
+  471–476), behaviourally equivalent states are modally equivalent.
 * `SoberModel.hom_preserves_grade`, `SoberModel.behavEquiv_implies_modalEquiv`: the sober
   counterparts for `T : SFuzzyTop ⥤ SFuzzyTop`.
 -/
@@ -87,15 +87,98 @@ public noncomputable def ofNatTrans {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {n : ℕ
     exact hnat.symm
 
 /-- Dual predicate lifting `λ̌(μ₁, …, μₙ) = 1 - λ(1 - μ₁, …, 1 - μₙ)` on clopen fuzzy open sets
-(`main.tex` line 374). -/
+(`main.tex` line 374). Because the complement `1 - μᵢ` of an arbitrary fuzzy open set `μᵢ ∈ Q(S)`
+need not be fuzzy open (`exists_not_open_compl`), clopenness `hμ` is required for `λ_S(1 - μ)` to
+be well-typed; moreover, `dualApp` returns a `FuzzySet (T.obj S)` rather than `FuzzyOpens`
+because `1 - λ_S(1 - μ)` need not be fuzzy open (`exists_dualApp_not_open`). -/
 @[expose]
 public def dualApp {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {n : ℕ}
     (lam : PredicateLifting T n) (S : FuzzyTop.{u}) (μ : Fin n → FuzzyOpens S)
     (hμ : ∀ i, FuzzySet.compl (μ i).val ∈ S.top.IsOpen) : FuzzySet (T.obj S) :=
   FuzzySet.compl (lam.app S (fun i ↦ ⟨FuzzySet.compl (μ i).val, hμ i⟩)).val
 
+private def sierpinskiDelta : FuzzySet (ULift.{u} Bool) :=
+  fun b ↦ if b.down then ⊤ else ⊥
+
+private def sierpinskiSpace : FuzzyTop.{u} where
+  carrier := ULift.{u} Bool
+  top :=
+    { IsOpen := { μ | μ = ⊥ ∨ μ = ⊤ ∨ μ = sierpinskiDelta.{u} }
+      isOpen_bot := Or.inl rfl
+      isOpen_top := Or.inr (Or.inl rfl)
+      isOpen_inf := by
+        rintro μ η (rfl | rfl | rfl) (rfl | rfl | rfl)
+        · left; simp
+        · left; simp
+        · left; simp
+        · left; simp
+        · right; left; simp
+        · right; right; simp
+        · left; simp
+        · right; right; simp
+        · right; right; simp
+      isOpen_sSup := by
+        intro C hC
+        classical
+        by_cases htop : (⊤ : FuzzySet (ULift.{u} Bool)) ∈ C
+        · right; left
+          exact le_antisymm le_top (le_sSup htop)
+        · by_cases hdel : sierpinskiDelta.{u} ∈ C
+          · right; right
+            apply le_antisymm _ (le_sSup hdel)
+            refine sSup_le fun μ hμ ↦ ?_
+            rcases hC μ hμ with rfl | rfl | rfl
+            · exact bot_le
+            · exact False.elim (htop hμ)
+            · exact le_rfl
+          · left
+            apply le_antisymm _ bot_le
+            refine sSup_le fun μ hμ ↦ ?_
+            rcases hC μ hμ with rfl | rfl | rfl
+            · exact le_rfl
+            · exact False.elim (htop hμ)
+            · exact False.elim (hdel hμ) }
+
+private theorem not_sierpinski_compl :
+    FuzzySet.compl sierpinskiDelta.{u} ∉ sierpinskiSpace.{u}.top.IsOpen := by
+  rintro (h | h | h)
+  · have h0 : unitInterval.symm (0 : I) = 0 := congrFun h ⟨false⟩
+    rw [unitInterval.symm_zero] at h0
+    exact one_ne_zero h0
+  · have h1 : unitInterval.symm (1 : I) = 1 := congrFun h ⟨true⟩
+    rw [unitInterval.symm_one] at h1
+    exact zero_ne_one h1
+  · have h1 : unitInterval.symm (1 : I) = 1 := congrFun h ⟨true⟩
+    rw [unitInterval.symm_one] at h1
+    exact zero_ne_one h1
+
+/-- A fuzzy open set `μ ∈ Q(S)` need not have a fuzzy open complement `1 - μ` (`main.tex` line
+374), showing that clopenness in `dualApp` is necessary for well-typedness. -/
+theorem exists_not_open_compl :
+    ∃ (S : FuzzyTop.{u}) (μ : FuzzyOpens S), FuzzySet.compl μ.val ∉ S.top.IsOpen :=
+  ⟨sierpinskiSpace.{u}, ⟨sierpinskiDelta.{u}, Or.inr (Or.inr rfl)⟩, not_sierpinski_compl.{u}⟩
+
+/-- Even on clopen inputs, `dualApp` need not produce a fuzzy open set in `T(S)` (`main.tex`
+line 374), so its codomain is `FuzzySet (T.obj S)` rather than `FuzzyOpens (T.obj S)`. -/
+theorem exists_dualApp_not_open :
+    ∃ (T : FuzzyTop.{u} ⥤ FuzzyTop.{u}) (lam : PredicateLifting T 1) (S : FuzzyTop.{u})
+      (μ : Fin 1 → FuzzyOpens S) (hμ : ∀ i, FuzzySet.compl (μ i).val ∈ S.top.IsOpen),
+      lam.dualApp S μ hμ ∉ (T.obj S).top.IsOpen := by
+  let T : FuzzyTop.{u} ⥤ FuzzyTop.{u} := (Functor.const FuzzyTop.{u}).obj sierpinskiSpace.{u}
+  let lam : PredicateLifting T 1 :=
+    { app := fun _ _ ↦ ⟨sierpinskiDelta.{u}, Or.inr (Or.inr rfl)⟩
+      naturality := fun _ _ ↦ rfl }
+  have hclopen : ∀ _ : Fin 1,
+      FuzzySet.compl (⊤ : FuzzyOpens sierpinskiSpace.{u}).val ∈
+        sierpinskiSpace.{u}.top.IsOpen := by
+    intro _
+    rw [show FuzzySet.compl (⊤ : FuzzyOpens sierpinskiSpace.{u}).val = ⊥ from
+      funext fun _ ↦ unitInterval.symm_one]
+    exact sierpinskiSpace.{u}.top.isOpen_bot
+  exact ⟨T, lam, sierpinskiSpace.{u}, fun _ ↦ ⊤, hclopen, not_sierpinski_compl.{u}⟩
+
 /-- A fuzzy-open predicate lifting `λ` is monotone if it is coordinatewise order-preserving
-(`main.tex` Definition `\label{p2}`, lines 376–383). -/
+(`main.tex` Definition 26, lines 376–383). -/
 @[expose]
 public def IsMonotone {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {n : ℕ}
     (lam : PredicateLifting T n) : Prop :=
@@ -130,14 +213,14 @@ public def subbasisSet {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} (sig : ModalSignature
     g = ((sig.lifting op).app S μ).val }
 
 /-- A signature `sig` is characteristic for `T` if `{ λ_S(μ₁, …, μₙ) }` is a subbasis for the
-fuzzy topology on `T(S)` for every `S` (`main.tex` Definition `\label{p4}`, lines 388–390). -/
+fuzzy topology on `T(S)` for every `S` (`main.tex` Definition 27, lines 388–390). -/
 @[expose]
 public def IsCharacteristic {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} (sig : ModalSignature T) : Prop :=
   ∀ S : FuzzyTop.{u}, (T.obj S).top.IsSubbasis (sig.subbasisSet S)
 
 end ModalSignature
 
-/-! ### The modal language `FGML(Σ)` (`main.tex` Definition `\label{p5}`) -/
+/-! ### The modal language `FGML(Σ)` (`main.tex` Definition 28) -/
 
 /-- Formulas of fuzzy geometric modal logic **FGML(Σ)** over propositional variables `Φ` and
 modal operators `Op` with arities `arity` (`main.tex` lines 392–396). -/
@@ -167,7 +250,7 @@ end Formula
 /-! ### Fuzzy geometric models and category `FMOD(T)` (`main.tex` lines 397–476) -/
 
 /-- A fuzzy geometric model `(S, σ, V)` for an endofunctor `T : FuzzyTop ⥤ FuzzyTop`
-(`main.tex` Definition `\label{p6}`, lines 397–400). -/
+(`main.tex` Definition 29, lines 397–400). -/
 public structure FuzzyGeometricModel (T : FuzzyTop.{u} ⥤ FuzzyTop.{u}) (Φ : Type u) where
   /-- Underlying fuzzy topological space `S`. -/
   carrier : FuzzyTop.{u}
@@ -184,7 +267,7 @@ public abbrev toCoalgebra {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
   ⟨M.carrier, M.str⟩
 
 /-- Morphisms in `FMOD(T)`: `T`-coalgebra morphisms preserving valuations (`main.tex` Definition
-`\label{p8}`, lines 404–412). -/
+30, lines 404–412). -/
 @[ext]
 public structure Hom {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
     (M₁ M₂ : FuzzyGeometricModel T Φ) where
@@ -222,7 +305,7 @@ theorem comp_toHom {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
     (f ≫ g).toHom = f.toHom ≫ g.toHom := rfl
 
 /-- Semantics `⟦α⟧_S ∈ Q(S)` of a formula `α ∈ FGML(Σ)` on a fuzzy geometric model `M`
-(`main.tex` Definition `\label{p9}`, lines 413–423). -/
+(`main.tex` Definition 31, lines 413–423). -/
 @[expose]
 public noncomputable def eval {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
     (sig : ModalSignature T) (M : FuzzyGeometricModel T Φ) :
@@ -265,10 +348,17 @@ theorem eval_modal {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
 theorem eval_finInf {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
     (sig : ModalSignature T) (M : FuzzyGeometricModel T Φ) :
     ∀ {m : ℕ} (f : Fin m → Formula Φ sig.Op sig.arity),
-      M.eval sig (Formula.finInf f) = ⨅ i : Fin m, M.eval sig (f i)
-  | 0, _ => by simp [Formula.finInf]
-  | _ + 1, f => by
-      rw [Formula.finInf, eval_inf, eval_finInf sig M (fun i ↦ f i.succ)]
+      M.eval sig (Formula.finInf f) = ⨅ i : Fin m, M.eval sig (f i) := by
+  intro m
+  induction m with
+  | zero =>
+      intro f
+      change M.eval sig .top = ⨅ i : Fin 0, M.eval sig (f i)
+      rw [eval_top sig M]
+      exact (iInf_of_empty (fun i : Fin 0 ↦ M.eval sig (f i))).symm
+  | succ k ih =>
+      intro f
+      rw [Formula.finInf, eval_inf sig M, ih (fun i ↦ f i.succ)]
       exact le_antisymm
         (le_iInf fun i ↦ Fin.cases inf_le_left (fun j ↦ inf_le_right.trans (iInf_le _ j)) i)
         (le_inf (iInf_le _ 0) (le_iInf fun j ↦ iInf_le _ j.succ))
@@ -288,13 +378,13 @@ public def ModalEquiv {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
     (s₁ : M₁.carrier) (s₂ : M₂.carrier) : Prop :=
   ∀ α : Formula Φ sig.Op sig.arity, M₁.grade sig s₁ α = M₂.grade sig s₂ α
 
-/-- Behavioural equivalence in `FMOD(T)` (`main.tex` Definition `\label{BV}`, lines 425–428). -/
+/-- Behavioural equivalence in `FMOD(T)` (`main.tex` Definition 32, lines 425–428). -/
 @[expose]
 public def BehavEquiv {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
     {M₁ M₂ : FuzzyGeometricModel T Φ} (s₁ : M₁.carrier) (s₂ : M₂.carrier) : Prop :=
   ∃ (C : FuzzyGeometricModel T Φ) (g : M₁ ⟶ C) (h : M₂ ⟶ C), g.toHom.toFun s₁ = h.toHom.toFun s₂
 
-/-- Semantic inverse-image form of Proposition 1 (`main.tex` Proposition `\label{p10}`):
+/-- Semantic inverse-image form of **Proposition 1** (`main.tex` lines 431–469):
 `f⁻¹(⟦α⟧_K) = ⟦α⟧_S`. -/
 theorem hom_preserves_eval {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
     (sig : ModalSignature T) {S K : FuzzyGeometricModel T Φ} (f : S ⟶ K) :
@@ -332,8 +422,8 @@ theorem hom_preserves_eval {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
               (S.str.toFun s) := by rw [ih]
         _ = (S.eval sig (.modal op args)).val s := rfl
 
-/-- **Proposition 1** (`main.tex` Proposition `\label{p10}`, lines 431–469): morphisms between
-fuzzy geometric models preserve truth degrees, `gr(s ⊨ α) = gr(f(s) ⊨ α)`. -/
+/-- **Proposition 1** (`main.tex` lines 431–469): morphisms between fuzzy geometric models preserve
+truth degrees, `gr(s ⊨ α) = gr(f(s) ⊨ α)`. -/
 theorem hom_preserves_grade {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
     (sig : ModalSignature T) {S K : FuzzyGeometricModel T Φ} (f : S ⟶ K)
     (s : S.carrier) (α : Formula Φ sig.Op sig.arity) :
@@ -341,8 +431,8 @@ theorem hom_preserves_grade {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
   have h := congrArg (fun u : FuzzyOpens S.carrier ↦ u.val s) (hom_preserves_eval sig f α)
   exact h.symm
 
-/-- **Proposition 2** (`main.tex` Proposition `\label{BVTHM}`, lines 471–476): behaviourally
-equivalent states in `FMOD(T)` are modally equivalent. -/
+/-- **Proposition 2** (`main.tex` lines 471–476): behaviourally equivalent states in `FMOD(T)`
+are modally equivalent. -/
 theorem behavEquiv_implies_modalEquiv {T : FuzzyTop.{u} ⥤ FuzzyTop.{u}} {Φ : Type u}
     (sig : ModalSignature T) {M₁ M₂ : FuzzyGeometricModel T Φ}
     {s₁ : M₁.carrier} {s₂ : M₂.carrier} (h : BehavEquiv s₁ s₂) :
@@ -389,7 +479,7 @@ public def subbasisSet {T : SFuzzyTop.{u} ⥤ SFuzzyTop.{u}} (sig : SoberModalSi
     g = ((sig.lifting op).app S μ).val }
 
 /-- Characteristicity of a modal signature for `T : SFuzzyTop ⥤ SFuzzyTop`
-(`main.tex` Definition `\label{p4}` restricted to Section 4's setting). -/
+(`main.tex` Definition 27 restricted to Section 4's setting). -/
 @[expose]
 public def IsCharacteristic {T : SFuzzyTop.{u} ⥤ SFuzzyTop.{u}}
     (sig : SoberModalSignature T) : Prop :=
@@ -490,16 +580,23 @@ theorem eval_modal {T : SFuzzyTop.{u} ⥤ SFuzzyTop.{u}} {Φ : Type u}
 theorem eval_bot {T : SFuzzyTop.{u} ⥤ SFuzzyTop.{u}} {Φ : Type u}
     (sig : SoberModalSignature T) (M : SoberModel T Φ) :
     M.eval sig Formula.bot = ⊥ := by
-  simp only [Formula.bot, eval_iSup]
+  rw [Formula.bot, eval_iSup sig M]
   exact iSup_eq_bot.mpr fun e ↦ PEmpty.elim e
 
 theorem eval_finInf {T : SFuzzyTop.{u} ⥤ SFuzzyTop.{u}} {Φ : Type u}
     (sig : SoberModalSignature T) (M : SoberModel T Φ) :
     ∀ {m : ℕ} (f : Fin m → Formula Φ sig.Op sig.arity),
-      M.eval sig (Formula.finInf f) = ⨅ i : Fin m, M.eval sig (f i)
-  | 0, _ => by simp [Formula.finInf]
-  | _ + 1, f => by
-      rw [Formula.finInf, eval_inf, eval_finInf sig M (fun i ↦ f i.succ)]
+      M.eval sig (Formula.finInf f) = ⨅ i : Fin m, M.eval sig (f i) := by
+  intro m
+  induction m with
+  | zero =>
+      intro f
+      change M.eval sig .top = ⨅ i : Fin 0, M.eval sig (f i)
+      rw [eval_top sig M]
+      exact (iInf_of_empty (fun i : Fin 0 ↦ M.eval sig (f i))).symm
+  | succ k ih =>
+      intro f
+      rw [Formula.finInf, eval_inf sig M, ih (fun i ↦ f i.succ)]
       exact le_antisymm
         (le_iInf fun i ↦ Fin.cases inf_le_left (fun j ↦ inf_le_right.trans (iInf_le _ j)) i)
         (le_inf (iInf_le _ 0) (le_iInf fun j ↦ iInf_le _ j.succ))

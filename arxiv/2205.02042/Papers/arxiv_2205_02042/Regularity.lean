@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Regularity of the Homotopy Function and Existence of a Smooth Homotopy Path
 
-Formalization of homotopy regularity and path existence (`\label{reg}` in `output.tex`, Section 3),
+Formalization of homotopy regularity and path existence (Theorem 3.1 in `output.tex`, Section 3),
 applying the Section 2 background tools from `MeasureSard`, `TauCeti.regularLevelChartedSpace`, and
 `NoncompactLine` (`arXiv:2205.02042`):
 

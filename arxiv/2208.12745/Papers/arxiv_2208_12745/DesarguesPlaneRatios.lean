@@ -10,11 +10,15 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Algebra.Quaternion
+public import Mathlib.Basic.Real.Basic
 public import PaperLib.Combinatorics.Configuration.DesarguesCoordinatization
-public import Papers.arxiv_2208_12745.RatioThreePoints
-public import Papers.arxiv_2208_12745.RatioTwoPoints
+public import PaperLib.Combinatorics.Configuration.LeftAffinePlane
 
 import Mathlib.Data.ZMod.Basic
+import Papers.arxiv_2208_12745.Defs
+import Papers.arxiv_2208_12745.RatioThreePoints
+import Papers.arxiv_2208_12745.RatioTwoPoints
 
 /-!
 # Linear-Point Ratios on the Skew Field of a Desarguesian Affine Line (`arXiv:2208.12745v1`)
@@ -44,6 +48,7 @@ non-vacuity witnesses.
   `Papers.arxiv_2208_12745.planeRatio2_add_left`,
   `Papers.arxiv_2208_12745.planeRatio2_mul_left`,
   `Papers.arxiv_2208_12745.planeRatio2_mul_right`,
+  `Papers.arxiv_2208_12745.planeRatio2_left_mul`,
   `Papers.arxiv_2208_12745.planeRatio2_eq_swap_iff`,
   `Papers.arxiv_2208_12745.planeRatio2_eq_swap_iff_of_charP_two`,
   `Papers.arxiv_2208_12745.planeRatio2Map_bijective`,
@@ -60,6 +65,8 @@ non-vacuity witnesses.
   `Papers.arxiv_2208_12745.planeRatio3_inv`,
   `Papers.arxiv_2208_12745.planeRatio3_properties`,
   `Papers.arxiv_2208_12745.planeRatio3_luneburg_eq`,
+  `Papers.arxiv_2208_12745.planeRatio3_add_right_invariant`,
+  `Papers.arxiv_2208_12745.planeRatio3_left_mul_invariant`,
   `Papers.arxiv_2208_12745.planeRatio3_inverses`,
   `Papers.arxiv_2208_12745.planeRatio3_inverses_pappian`,
   `Papers.arxiv_2208_12745.planeRatio3Map_linear_and_midpoint`,
@@ -74,12 +81,12 @@ non-vacuity witnesses.
 ## Source correspondence
 
 - `Paper.1.Ratio.22.August.2022.tex` Sections 2.2–2.3 and 3.1–3.2 (L163–1155), Figures
-  `\ref{Ratio2points}` (`ratio2point.png`) and `\ref{ratioThreepoints}` (`ratio3points1.png`).
+  2 (`ratio2point.png`) and 3 (`ratio3points1.png`).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` and `RatioTwoPoints.lean` / `RatioThreePoints.lean` for
-the Section 3.1–3.2 Case-1 repairs transferred onto `AffinePlane.LinePoint (lineOf L hOI)`.
+the Section 3.1–3.2 local repairs transferred onto `AffinePlane.LinePoint (lineOf L hOI)`.
 -/
 
 public section
@@ -115,7 +122,18 @@ noncomputable def planeCenter {P L : Type*} [Membership P L] [AffinePlane P L]
     Subfield (AffinePlane.LinePoint (lineOf L hOI)) :=
   @skewCenter _ (desarguesDivisionRing hOI hB₁)
 
-/-- Proposition (Section 2.3, L209): `planeCenter` is a commutative subfield of the Desargues
+/-- Membership in `planeCenter` characterizes points commuting with every point on `ℓ^{OI}`. -/
+lemma mem_planeCenter_iff {P L : Type*} [Membership P L] [AffinePlane P L]
+    [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
+    {z : AffinePlane.LinePoint (lineOf L hOI)} :
+    z ∈ planeCenter hOI hB₁ ↔
+      ∀ a : AffinePlane.LinePoint (lineOf L hOI),
+        AffinePlane.lineMul hOI hB₁ a z = AffinePlane.lineMul hOI hB₁ z a := by
+  let _ := desarguesDivisionRing hOI hB₁
+  change z ∈ skewCenter _ ↔ _
+  simp only [mem_skewCenter_iff, ← desarguesDivisionRing_mul hOI hB₁]
+
+/-- Proposition 1 (Section 2.3, L209): `planeCenter` is a commutative subfield of the Desargues
 line skew field, containing `lineZero` and `lineOne` and closed under `lineAdd`, `lineMul`,
 subtraction, and nonzero inverses. -/
 theorem planeCenter_subfield {P L : Type*} [Membership P L] [AffinePlane P L]
@@ -151,6 +169,16 @@ noncomputable def planeCentralizer {P L : Type*} [Membership P L] [AffinePlane P
     Subfield (AffinePlane.LinePoint (lineOf L hOI)) :=
   @skewCentralizer _ (desarguesDivisionRing hOI hB₁) p
 
+/-- Membership in `planeCentralizer` characterizes points commuting with `p` under `lineMul`. -/
+lemma mem_planeCentralizer_iff {P L : Type*} [Membership P L] [AffinePlane P L]
+    [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
+    {p k : AffinePlane.LinePoint (lineOf L hOI)} :
+    k ∈ planeCentralizer hOI hB₁ p ↔
+      AffinePlane.lineMul hOI hB₁ p k = AffinePlane.lineMul hOI hB₁ k p := by
+  let _ := desarguesDivisionRing hOI hB₁
+  change k ∈ skewCentralizer _ p ↔ _
+  simp only [mem_skewCentralizer_iff, ← desarguesDivisionRing_mul hOI hB₁]
+
 /-- Conjugacy class `[p_{ℓ^{OI}}]` in the Desargues line skew field (Section 2.3, L238). -/
 noncomputable def planeConjClass {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
@@ -175,58 +203,51 @@ private lemma quaternion_xAxis_b1_notMem :
 
 /-- Standard Lean axioms witness (Section 2.3, L236): on the `x`-axis of the quaternion
 left-affine plane `(Quaternion ℝ × Quaternion ℝ, LeftAffineLine (Quaternion ℝ))`, the centralizer
-of `I` is noncommutative (using `LeftAffineLine.isSkewFieldOps_xAxis`, zero megatheorems). -/
+of `I` contains elements `a, b` with `lineMul a b ≠ lineMul b a`. -/
 theorem leftAffine_quaternion_centralizer_noncomm :
     ∃ (B₁ : Quaternion ℝ × Quaternion ℝ)
-      (hB₁ : B₁ ∉ lineOf (LeftAffineLine (Quaternion ℝ)) (xAxisO_ne_xAxisI (Quaternion ℝ))),
-      let _ := (LeftAffineLine.isSkewFieldOps_xAxis (Quaternion ℝ) hB₁).toDivisionRing
-        (AffinePlane.lineZero_ne_lineOne (xAxisO_ne_xAxisI (Quaternion ℝ)))
-      ∃ a b : skewCentralizer
-          (AffinePlane.LinePoint (lineOf (LeftAffineLine (Quaternion ℝ))
-            (xAxisO_ne_xAxisI (Quaternion ℝ))))
+      (hB₁ : B₁ ∉ lineOf (LeftAffineLine (Quaternion ℝ)) (xAxisO_ne_xAxisI (Quaternion ℝ)))
+      (a b : AffinePlane.LinePoint
+        (lineOf (LeftAffineLine (Quaternion ℝ)) (xAxisO_ne_xAxisI (Quaternion ℝ)))),
+      (AffinePlane.lineMul (xAxisO_ne_xAxisI (Quaternion ℝ)) hB₁
           (AffinePlane.lineOne (LeftAffineLine (Quaternion ℝ))
-            (xAxisO_ne_xAxisI (Quaternion ℝ))),
-        a * b ≠ b * a := by
+            (xAxisO_ne_xAxisI (Quaternion ℝ))) a =
+        AffinePlane.lineMul (xAxisO_ne_xAxisI (Quaternion ℝ)) hB₁ a
+          (AffinePlane.lineOne (LeftAffineLine (Quaternion ℝ))
+            (xAxisO_ne_xAxisI (Quaternion ℝ)))) ∧
+      (AffinePlane.lineMul (xAxisO_ne_xAxisI (Quaternion ℝ)) hB₁
+          (AffinePlane.lineOne (LeftAffineLine (Quaternion ℝ))
+            (xAxisO_ne_xAxisI (Quaternion ℝ))) b =
+        AffinePlane.lineMul (xAxisO_ne_xAxisI (Quaternion ℝ)) hB₁ b
+          (AffinePlane.lineOne (LeftAffineLine (Quaternion ℝ))
+            (xAxisO_ne_xAxisI (Quaternion ℝ)))) ∧
+      AffinePlane.lineMul (xAxisO_ne_xAxisI (Quaternion ℝ)) hB₁ a b ≠
+        AffinePlane.lineMul (xAxisO_ne_xAxisI (Quaternion ℝ)) hB₁ b a := by
   let hOI := xAxisO_ne_xAxisI (Quaternion ℝ)
   let hB₁ := quaternion_xAxis_b1_notMem
-  refine ⟨(0, 1), hB₁, ?_⟩
-  let _ := (LeftAffineLine.isSkewFieldOps_xAxis (Quaternion ℝ) hB₁).toDivisionRing
-    (AffinePlane.lineZero_ne_lineOne hOI)
   let qi : Quaternion ℝ := ⟨0, 1, 0, 0⟩
   let qj : Quaternion ℝ := ⟨0, 0, 1, 0⟩
   let a0 := LeftAffineLine.xAxisEquiv (Quaternion ℝ) qi
   let b0 := LeftAffineLine.xAxisEquiv (Quaternion ℝ) qj
-  have ha_mem : a0 ∈ skewCentralizer _
-      (AffinePlane.lineOne (LeftAffineLine (Quaternion ℝ)) hOI) := by
-    rw [mem_skewCentralizer_iff]
-    change AffinePlane.lineMul hOI hB₁ (AffinePlane.lineOne _ hOI) a0 =
-      AffinePlane.lineMul hOI hB₁ a0 (AffinePlane.lineOne _ hOI)
-    rw [LeftAffineLine.lineOne_xAxis (Quaternion ℝ), LeftAffineLine.lineMul_xAxis,
+  refine ⟨(0, 1), hB₁, a0, b0, ?_, ?_, ?_⟩
+  · rw [LeftAffineLine.lineOne_xAxis (Quaternion ℝ), LeftAffineLine.lineMul_xAxis,
       LeftAffineLine.lineMul_xAxis]
     simp
-  have hb_mem : b0 ∈ skewCentralizer _
-      (AffinePlane.lineOne (LeftAffineLine (Quaternion ℝ)) hOI) := by
-    rw [mem_skewCentralizer_iff]
-    change AffinePlane.lineMul hOI hB₁ (AffinePlane.lineOne _ hOI) b0 =
-      AffinePlane.lineMul hOI hB₁ b0 (AffinePlane.lineOne _ hOI)
-    rw [LeftAffineLine.lineOne_xAxis (Quaternion ℝ), LeftAffineLine.lineMul_xAxis,
+  · rw [LeftAffineLine.lineOne_xAxis (Quaternion ℝ), LeftAffineLine.lineMul_xAxis,
       LeftAffineLine.lineMul_xAxis]
     simp
-  refine ⟨⟨a0, ha_mem⟩, ⟨b0, hb_mem⟩, ?_⟩
-  intro heq
-  have hmul : AffinePlane.lineMul hOI hB₁ a0 b0 = AffinePlane.lineMul hOI hB₁ b0 a0 :=
-    congrArg Subtype.val heq
-  rw [LeftAffineLine.lineMul_xAxis, LeftAffineLine.lineMul_xAxis] at hmul
-  have hq := (LeftAffineLine.xAxisEquiv (Quaternion ℝ)).injective hmul
-  have hk := congrArg QuaternionAlgebra.imK hq
-  norm_num [qi, qj] at hk
+  · intro hmul
+    rw [LeftAffineLine.lineMul_xAxis, LeftAffineLine.lineMul_xAxis] at hmul
+    have hq := (LeftAffineLine.xAxisEquiv (Quaternion ℝ)).injective hmul
+    have hk := congrArg QuaternionAlgebra.imK hq
+    norm_num [qi, qj] at hk
 
 end DesarguesLineCoordinatizationAndCenter
 
 section Section31OnDesarguesLine
 
 /-- Geometric 2-point ratio `r(A : B) = B⁻¹ * A` on a line `ℓ^{OI}` of a Desarguesian affine
-plane (Definition `\ref{ratio2points}`, L264). -/
+plane (Definition 2, L264). -/
 noncomputable def planeRatio2 {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
     (A B : AffinePlane.LinePoint (lineOf L hOI)) :
@@ -265,7 +286,7 @@ private lemma planeRatio2Set_eq_ratio2Set {P L : Type*} [Membership P L] [Affine
   simp only [planeRatio2Set, Set.mem_range, mem_ratio2Set_iff, planeRatio2Map, planeRatio2]
 
 /-- Geometric characterizing equation `B · R = A` in `(LinePoint, lineMul)` for
-`R = planeRatio2 A B` (Definition `\ref{ratio2points}`, L274, Fig. `ratio2point.png`). -/
+`R = planeRatio2 A B` (Definition 2, L274, Fig. 2 `ratio2point.png`). -/
 theorem planeRatio2_geom_eq_iff {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
     {A B R : AffinePlane.LinePoint (lineOf L hOI)} (hB : B ≠ AffinePlane.lineZero L hOI) :
@@ -284,8 +305,8 @@ theorem planeRatio2_unique {P L : Type*} [Membership P L] [AffinePlane P L]
   let _ := desarguesDivisionRing hOI hB₁
   exact ratio2_unique hB
 
-/-- Standard Lean axioms witness for Remark (L283) on the geometric line `ℓ^{OI}` of the
-quaternion left-affine plane (using `LeftAffineLine.isSkewFieldOps_xAxis`, zero megatheorems). -/
+/-- Standard Lean axioms witness for Remark 1 (L283) on the geometric line `ℓ^{OI}` of the
+quaternion left-affine plane (using `LeftAffineLine.isSkewFieldOps_xAxis`). -/
 theorem leftAffine_quaternion_ratio2_ne_right :
     ∃ (B₁ : Quaternion ℝ × Quaternion ℝ)
       (hB₁ : B₁ ∉ lineOf (LeftAffineLine (Quaternion ℝ)) (xAxisO_ne_xAxisI (Quaternion ℝ))),
@@ -326,26 +347,27 @@ theorem leftAffine_quaternion_ratio2_ne_right :
     have hk := congrArg QuaternionAlgebra.imK hq
     norm_num [qi, qj] at hk
 
-/-- Properties `\ref{properties:2points}` (L291–299) on `ℓ^{OI}` (with sharp Case-1 corrections at
-L297 and L298). -/
+/-- Properties 1 (L291–299) on `ℓ^{OI}` (with sharp repairs at L297 and L298). -/
 theorem planeRatio2_properties {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI) :
     let _ := desarguesDivisionRing hOI hB₁
     (∀ A, A ≠ AffinePlane.lineZero L hOI → planeRatio2 hOI hB₁ A A = AffinePlane.lineOne L hOI) ∧
-      (∀ B, planeRatio2 hOI hB₁ (AffinePlane.lineZero L hOI) B = AffinePlane.lineZero L hOI) ∧
-      (∀ B, planeRatio2 hOI hB₁ (AffinePlane.lineOne L hOI) B = B⁻¹) ∧
+      (∀ B, B ≠ AffinePlane.lineZero L hOI →
+        planeRatio2 hOI hB₁ (AffinePlane.lineZero L hOI) B = AffinePlane.lineZero L hOI) ∧
+      (∀ B, B ≠ AffinePlane.lineZero L hOI →
+        planeRatio2 hOI hB₁ (AffinePlane.lineOne L hOI) B = B⁻¹) ∧
       (∀ B, B ≠ AffinePlane.lineZero L hOI → B ≠ AffinePlane.lineOne L hOI →
         planeRatio2 hOI hB₁ (AffinePlane.lineOne L hOI) B ≠ AffinePlane.lineOne L hOI) ∧
       (∀ A, A ≠ AffinePlane.lineZero L hOI →
         ¬ ∃ R, AffinePlane.lineMul hOI hB₁ (AffinePlane.lineZero L hOI) R = A) := by
   let _ := desarguesDivisionRing hOI hB₁
-  refine ⟨fun _ hA ↦ ratio2_self hA, fun B ↦ ratio2_zero_left B,
-    fun B ↦ ratio2_one_left B, fun _ hB0 hB1 ↦ ratio2_one_left_ne_one hB0 hB1, ?_⟩
+  refine ⟨fun _ hA ↦ ratio2_self hA, fun _ hB ↦ ratio2_zero_left hB,
+    fun _ hB ↦ ratio2_one_left hB, fun _ hB0 hB1 ↦ ratio2_one_left_ne_one hB0 hB1, ?_⟩
   intro A hA ⟨R, hR⟩
   rw [← desarguesDivisionRing_mul hOI hB₁, ← desarguesDivisionRing_zero hOI hB₁, zero_mul] at hR
   exact hA hR.symm
 
-/-- Theorem (L303) on `ℓ^{OI}`: `(planeRatio2 A B)⁻¹ = planeRatio2 B A` for `A, B ≠ O`. -/
+/-- Theorem 1 (L303) on `ℓ^{OI}`: `(planeRatio2 A B)⁻¹ = planeRatio2 B A` for `A, B ≠ O`. -/
 theorem planeRatio2_inv {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
     {A B : AffinePlane.LinePoint (lineOf L hOI)}
@@ -355,35 +377,48 @@ theorem planeRatio2_inv {P L : Type*} [Membership P L] [AffinePlane P L]
   let _ := desarguesDivisionRing hOI hB₁
   exact ratio2_inv hA hB
 
-/-- Theorem (L322) on `ℓ^{OI}`: `r(A + B : C) = r(A : C) + r(B : C)`. -/
+/-- Theorem 2 (L322) on `ℓ^{OI}`: for `C ≠ O`, `r(A + B : C) = r(A : C) + r(B : C)`. -/
 theorem planeRatio2_add_left {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
-    (A B C : AffinePlane.LinePoint (lineOf L hOI)) :
+    (A B C : AffinePlane.LinePoint (lineOf L hOI)) (hC : C ≠ AffinePlane.lineZero L hOI) :
     planeRatio2 hOI hB₁ (AffinePlane.lineAdd hOI hB₁ A B) C =
       AffinePlane.lineAdd hOI hB₁ (planeRatio2 hOI hB₁ A C) (planeRatio2 hOI hB₁ B C) := by
   let _ := desarguesDivisionRing hOI hB₁
-  exact ratio2_add_left A B C
+  exact ratio2_add_left A B C hC
 
-/-- Theorem (L341, part 1) on `ℓ^{OI}`: `r(A · B : C) = r(A : C) · B`. -/
+/-- Theorem 3(1) (L341) on `ℓ^{OI}`: for `C ≠ O`, `r(A · B : C) = r(A : C) · B`. -/
 theorem planeRatio2_mul_left {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
-    (A B C : AffinePlane.LinePoint (lineOf L hOI)) :
+    (A B C : AffinePlane.LinePoint (lineOf L hOI)) (hC : C ≠ AffinePlane.lineZero L hOI) :
     planeRatio2 hOI hB₁ (AffinePlane.lineMul hOI hB₁ A B) C =
       AffinePlane.lineMul hOI hB₁ (planeRatio2 hOI hB₁ A C) B := by
   let _ := desarguesDivisionRing hOI hB₁
-  exact ratio2_mul_left A B C
+  exact ratio2_mul_left A B C hC
 
-/-- Sharp repair of Theorem (L341, part 2) on `ℓ^{OI}`: `r(A : B · C) = C⁻¹ · r(A : B)`. -/
+/-- Sharp repair of Theorem 3(2) (L345) on `ℓ^{OI}`: for `B ≠ O` and `C ≠ O`,
+`r(A : B · C) = C⁻¹ · r(A : B)`. -/
 theorem planeRatio2_mul_right {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
-    (A B C : AffinePlane.LinePoint (lineOf L hOI)) :
+    (A B C : AffinePlane.LinePoint (lineOf L hOI))
+    (hB : B ≠ AffinePlane.lineZero L hOI) (hC : C ≠ AffinePlane.lineZero L hOI) :
     let _ := desarguesDivisionRing hOI hB₁
     planeRatio2 hOI hB₁ A (AffinePlane.lineMul hOI hB₁ B C) =
       AffinePlane.lineMul hOI hB₁ C⁻¹ (planeRatio2 hOI hB₁ A B) := by
   let _ := desarguesDivisionRing hOI hB₁
-  exact ratio2_mul_right A B C
+  exact ratio2_mul_right A B C hB hC
 
-/-- Sharp repair of Theorem (L373) on `ℓ^{OI}`: `r(A : B) = r(B : A) ↔ A = B ∨ A = -B`. -/
+/-- Left-dilation invariance (Section 3 introduction) on `ℓ^{OI}`: for `k ≠ O` and `B ≠ O`,
+`r(k · A : k · B) = r(A : B)`. -/
+theorem planeRatio2_left_mul {P L : Type*} [Membership P L] [AffinePlane P L]
+    [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
+    {k : AffinePlane.LinePoint (lineOf L hOI)} (hk : k ≠ AffinePlane.lineZero L hOI)
+    (A B : AffinePlane.LinePoint (lineOf L hOI)) (hB : B ≠ AffinePlane.lineZero L hOI) :
+    planeRatio2 hOI hB₁ (AffinePlane.lineMul hOI hB₁ k A) (AffinePlane.lineMul hOI hB₁ k B) =
+      planeRatio2 hOI hB₁ A B := by
+  let _ := desarguesDivisionRing hOI hB₁
+  exact ratio2_left_mul hk A B hB
+
+/-- Sharp repair of Theorem 4 (L373) on `ℓ^{OI}`: `r(A : B) = r(B : A) ↔ A = B ∨ A = -B`. -/
 theorem planeRatio2_eq_swap_iff {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
     {A B : AffinePlane.LinePoint (lineOf L hOI)}
@@ -393,7 +428,7 @@ theorem planeRatio2_eq_swap_iff {P L : Type*} [Membership P L] [AffinePlane P L]
   let _ := desarguesDivisionRing hOI hB₁
   exact ratio2_eq_swap_iff hA hB
 
-/-- Characteristic-`2` form of Theorem (L373) on `ℓ^{OI}` (Abstract claim 1). -/
+/-- Characteristic-`2` form of Theorem 4 (L373) on `ℓ^{OI}`. -/
 theorem planeRatio2_eq_swap_iff_of_charP_two {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
     (hchar : AffinePlane.lineAdd hOI hB₁ (AffinePlane.lineOne L hOI)
@@ -417,7 +452,7 @@ theorem planeRatio2_eq_swap_iff_of_charP_two {P L : Type*} [Membership P L] [Aff
       exact neg_eq_iff_add_eq_zero.mpr hadd
   · exact fun h ↦ Or.inl h
 
-/-- Theorem (L411) on `ℓ^{OI}`: `r_B : ℓ^{OI} → ℓ^{OI}` is bijective for `B ≠ O`. -/
+/-- Theorem 5 (L411) on `ℓ^{OI}`: `r_B : ℓ^{OI} → ℓ^{OI}` is bijective for `B ≠ O`. -/
 theorem planeRatio2Map_bijective {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
     {B : AffinePlane.LinePoint (lineOf L hOI)} (hB : B ≠ AffinePlane.lineZero L hOI) :
@@ -428,30 +463,41 @@ theorem planeRatio2Map_bijective {P L : Type*} [Membership P L] [AffinePlane P L
   rw [hfn]
   exact ratio2Map_bijective hB
 
-/-- Theorem `\ref{thm.01}` (L448) on `ℓ^{OI}`: `R₂` is an additive abelian subgroup under
+/-- Theorem 6 (L448) on `ℓ^{OI}`: for `B ≠ O`, `R₂` is an additive abelian subgroup under
 `lineAdd`. -/
 noncomputable def planeRatio2AddSubgroup {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
-    (B : AffinePlane.LinePoint (lineOf L hOI)) :
+    {B : AffinePlane.LinePoint (lineOf L hOI)} (hB : B ≠ AffinePlane.lineZero L hOI) :
     let _ := desarguesDivisionRing hOI hB₁
     AddSubgroup (AffinePlane.LinePoint (lineOf L hOI)) :=
-  @ratio2AddSubgroup _ (desarguesDivisionRing hOI hB₁) B
+  @ratio2AddSubgroup _ (desarguesDivisionRing hOI hB₁) B hB
 
-/-- Case-1 disproof of Theorem `\ref{thm.02}` (L508) on `ℓ^{OI}`: `O ∈ R₂` lacks a
+/-- Membership in `planeRatio2AddSubgroup` agrees with `planeRatio2Set`. -/
+lemma mem_planeRatio2AddSubgroup_iff {P L : Type*} [Membership P L] [AffinePlane P L]
+    [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
+    {B : AffinePlane.LinePoint (lineOf L hOI)} (hB : B ≠ AffinePlane.lineZero L hOI)
+    {r : AffinePlane.LinePoint (lineOf L hOI)} :
+    let _ := desarguesDivisionRing hOI hB₁
+    r ∈ planeRatio2AddSubgroup hOI hB₁ hB ↔ r ∈ planeRatio2Set hOI hB₁ B := by
+  let _ := desarguesDivisionRing hOI hB₁
+  rw [planeRatio2Set_eq_ratio2Set hOI hB₁ B]
+  exact mem_ratio2AddSubgroup_iff hB
+
+/-- Disproof of Theorem 7 (L508) on `ℓ^{OI}`: for `B ≠ O`, `O ∈ R₂` lacks a
 multiplicative inverse. -/
 theorem planeRatio2Set_not_mulGroup {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
-    (B : AffinePlane.LinePoint (lineOf L hOI)) :
+    {B : AffinePlane.LinePoint (lineOf L hOI)} (hB : B ≠ AffinePlane.lineZero L hOI) :
     AffinePlane.lineZero L hOI ∈ planeRatio2Set hOI hB₁ B ∧
       ¬ ∃ Y, AffinePlane.lineMul hOI hB₁ (AffinePlane.lineZero L hOI) Y =
         AffinePlane.lineOne L hOI := by
   let _ := desarguesDivisionRing hOI hB₁
-  refine ⟨⟨AffinePlane.lineZero L hOI, ratio2_zero_left B⟩, fun ⟨Y, hY⟩ ↦ ?_⟩
+  refine ⟨⟨AffinePlane.lineZero L hOI, ratio2_zero_left hB⟩, fun ⟨Y, hY⟩ ↦ ?_⟩
   rw [← desarguesDivisionRing_mul hOI hB₁, ← desarguesDivisionRing_zero hOI hB₁,
     ← desarguesDivisionRing_one hOI hB₁, zero_mul] at hY
   exact zero_ne_one hY
 
-/-- Sharp repair of Theorem `\ref{thm.02}` (L508) on `R₂ \ {O}` and Theorem `\ref{thm.03}` (L544)
+/-- Sharp repair of Theorem 7 (L508) on `R₂ \ {O}` and Theorem 8 (L544)
 on `ℓ^{OI}`: nonzero elements of `R₂` have inverse `r_X(B)` and satisfy distributivity. -/
 theorem planeRatio2Map_mul_swap_inv_and_distrib {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
@@ -484,9 +530,9 @@ theorem planeRatio2Map_mul_swap_inv_and_distrib {P L : Type*} [Membership P L] [
     ← desarguesDivisionRing_zero hOI hB₁, ← desarguesDivisionRing_one hOI hB₁,
     ← desarguesDivisionRing_add hOI hB₁, ← desarguesDivisionRing_mul hOI hB₁]
   exact ⟨ratio2Map_mul_swap_inv hB hX,
-    fun U V W ↦ ⟨ratio2Map_left_distrib B U V W, ratio2Map_right_distrib B U V W⟩⟩
+    fun U V W ↦ ⟨ratio2Map_left_distrib hB U V W, ratio2Map_right_distrib hB U V W⟩⟩
 
-/-- Theorem (L561) on `ℓ^{OI}`: for `B ≠ O`, `R₂` is a sub-skew-field (`Subfield`) equal to `⊤`
+/-- Theorem 9 (L561) on `ℓ^{OI}`: for `B ≠ O`, `R₂` is a sub-skew-field (`Subfield`) equal to `⊤`
 of the Desargues line skew field `ℓ^{OI}` (and commutative when `[IsPappian P L]`). -/
 noncomputable def planeRatio2Subfield {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
@@ -495,7 +541,7 @@ noncomputable def planeRatio2Subfield {P L : Type*} [Membership P L] [AffinePlan
     Subfield (AffinePlane.LinePoint (lineOf L hOI)) :=
   @ratio2Subfield _ (desarguesDivisionRing hOI hB₁) B hB
 
-/-- Equality `planeRatio2Subfield hOI hB₁ hB = ⊤` on `ℓ^{OI}` (Theorem L561). -/
+/-- Equality `planeRatio2Subfield hOI hB₁ hB = ⊤` on `ℓ^{OI}` (Theorem 9, L561). -/
 theorem planeRatio2Subfield_eq_top {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
     {B : AffinePlane.LinePoint (lineOf L hOI)} (hB : B ≠ AffinePlane.lineZero L hOI) :
@@ -509,12 +555,21 @@ end Section31OnDesarguesLine
 section Section32OnDesarguesLine
 
 /-- Geometric 3-point ratio `r(A, B; C) = (B - C)⁻¹ * (A - C)` on `ℓ^{OI}` of a Desarguesian
-affine plane (Definition `\ref{ratiodef}`, L595). -/
+affine plane (Definition 3, L595). -/
 noncomputable def planeRatio3 {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
     (A B C : AffinePlane.LinePoint (lineOf L hOI)) :
     AffinePlane.LinePoint (lineOf L hOI) :=
   @ratio3 _ (desarguesDivisionRing hOI hB₁) A B C
+
+/-- Definitional unfolding of `planeRatio3`. -/
+lemma planeRatio3_def {P L : Type*} [Membership P L] [AffinePlane P L]
+    [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
+    (A B C : AffinePlane.LinePoint (lineOf L hOI)) :
+    let _ := desarguesDivisionRing hOI hB₁
+    planeRatio3 hOI hB₁ A B C = (B - C)⁻¹ * (A - C) := by
+  let _ := desarguesDivisionRing hOI hB₁
+  exact ratio3_def A B C
 
 /-- Geometric 3-point ratio map `r_{BC}(X) = planeRatio3 X B C` on `ℓ^{OI}` (L783). -/
 noncomputable def planeRatio3Map {P L : Type*} [Membership P L] [AffinePlane P L]
@@ -548,7 +603,7 @@ private lemma planeRatio3Set_eq_ratio3Set {P L : Type*} [Membership P L] [Affine
   simp only [planeRatio3Set, Set.mem_range, mem_ratio3Set_iff, planeRatio3Map, planeRatio3]
 
 /-- Geometric characterizing equation `(B - C) · R = A - C` in `(LinePoint, lineMul)` and
-Lüneburg form `A = B · R + C · (I - R)` on `ℓ^{OI}` (L598, L703, Fig. `ratio3points1.png`). -/
+Lüneburg form `A = B · R + C · (I - R)` on `ℓ^{OI}` (L598, L703, Fig. 3 `ratio3points1.png`). -/
 theorem planeRatio3_geom_eq_iff {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
     {A B C R : AffinePlane.LinePoint (lineOf L hOI)} (hBC : B ≠ C) :
@@ -577,8 +632,8 @@ theorem planeRatio3_unique {P L : Type*} [Membership P L] [AffinePlane P L]
   let _ := desarguesDivisionRing hOI hB₁
   exact ratio3_unique hBC
 
-/-- Standard Lean axioms witness for Remark (L617) on the geometric line `ℓ^{OI}` of the
-quaternion left-affine plane (zero megatheorems). -/
+/-- Standard Lean axioms witness for Remark 2 (L617) on the geometric line `ℓ^{OI}` of the
+quaternion left-affine plane. -/
 theorem leftAffine_quaternion_ratio3_ne_right :
     ∃ (B₁ : Quaternion ℝ × Quaternion ℝ)
       (hB₁ : B₁ ∉ lineOf (LeftAffineLine (Quaternion ℝ)) (xAxisO_ne_xAxisI (Quaternion ℝ))),
@@ -595,17 +650,17 @@ theorem leftAffine_quaternion_ratio3_ne_right :
   change (B - 0)⁻¹ * (A - 0) ≠ (A - 0) * (B - 0)⁻¹
   simpa only [sub_zero] using hne
 
-/-- Theorem `\ref{reverse.ratio}` (L632) on `ℓ^{OI}`:
+/-- Theorem 10 (L632) on `ℓ^{OI}`: for `B ≠ C`,
 `planeRatio3 (-A) (-B) (-C) = planeRatio3 A B C`. -/
 theorem planeRatio3_neg {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
-    (A B C : AffinePlane.LinePoint (lineOf L hOI)) :
+    (A B C : AffinePlane.LinePoint (lineOf L hOI)) (hBC : B ≠ C) :
     let _ := desarguesDivisionRing hOI hB₁
     planeRatio3 hOI hB₁ (-A) (-B) (-C) = planeRatio3 hOI hB₁ A B C := by
   let _ := desarguesDivisionRing hOI hB₁
-  exact ratio3_neg A B C
+  exact ratio3_neg A B C hBC
 
-/-- Theorem `\ref{inversratio}` (L653) on `ℓ^{OI}`:
+/-- Theorem 11 (L653) on `ℓ^{OI}`:
 `(planeRatio3 A B C)⁻¹ = planeRatio3 B A C` for `A ≠ C` and `B ≠ C`. -/
 theorem planeRatio3_inv {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
@@ -615,20 +670,20 @@ theorem planeRatio3_inv {P L : Type*} [Membership P L] [AffinePlane P L]
   let _ := desarguesDivisionRing hOI hB₁
   exact ratio3_inv hAC hBC
 
-/-- Properties `\ref{properties:3points}` (L671–689) and Theorem (L695) on `ℓ^{OI}`. -/
+/-- Properties 2 (L671–689) and Theorem 12 (L695) on `ℓ^{OI}`. -/
 theorem planeRatio3_properties {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI) :
     let _ := desarguesDivisionRing hOI hB₁
     (∀ A B C, A = B → C ≠ A → planeRatio3 hOI hB₁ A B C = AffinePlane.lineOne L hOI) ∧
-      (∀ A B C, A = C → planeRatio3 hOI hB₁ A B C = AffinePlane.lineZero L hOI) ∧
+      (∀ A B C, A = C → B ≠ C → planeRatio3 hOI hB₁ A B C = AffinePlane.lineZero L hOI) ∧
       (∀ A B C, B = C → A ≠ C →
         ¬ ∃ R, AffinePlane.lineMul hOI hB₁ (B - C) R = A - C) := by
   let _ := desarguesDivisionRing hOI hB₁
   exact ⟨fun _ _ _ hAB hCA ↦ ratio3_eq_one_of_eq hAB hCA,
-    fun _ _ _ hAC ↦ ratio3_eq_zero_of_eq hAC,
+    fun _ _ _ hAC hBC ↦ ratio3_eq_zero_of_eq hAC hBC,
     fun _ _ _ hBC hAC ↦ ratio3_zero_denom_impossible hBC hAC⟩
 
-/-- Theorem (L719, part 1) and sharp repair of Theorem (L719, part 2) on `ℓ^{OI}`. -/
+/-- Theorem 13(1) (L719) and sharp repair of Theorem 13(2) (L719) on `ℓ^{OI}`. -/
 theorem planeRatio3_luneburg_eq {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
     {A B C R : AffinePlane.LinePoint (lineOf L hOI)} :
@@ -640,7 +695,30 @@ theorem planeRatio3_luneburg_eq {P L : Type*} [Membership P L] [AffinePlane P L]
   exact ⟨fun hR hBC ↦ ratio3_luneburg_eq_right hR hBC,
     fun hR hAC hR0 ↦ ratio3_luneburg_eq_left hR hAC hR0⟩
 
-/-- Theorem `\ref{ratio-inverses}` (L727) on `ℓ^{OI}`:
+/-- Translation invariance (Section 3 introduction) on `ℓ^{OI}`: for `B ≠ C`,
+`r(A + T, B + T; C + T) = r(A, B; C)`. -/
+theorem planeRatio3_add_right_invariant {P L : Type*} [Membership P L] [AffinePlane P L]
+    [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
+    (A B C T : AffinePlane.LinePoint (lineOf L hOI)) (hBC : B ≠ C) :
+    planeRatio3 hOI hB₁ (AffinePlane.lineAdd hOI hB₁ A T)
+        (AffinePlane.lineAdd hOI hB₁ B T) (AffinePlane.lineAdd hOI hB₁ C T) =
+      planeRatio3 hOI hB₁ A B C := by
+  let _ := desarguesDivisionRing hOI hB₁
+  exact ratio3_add_right_invariant A B C T hBC
+
+/-- Left-dilation invariance (Section 3 introduction) on `ℓ^{OI}`: for `k ≠ O` and `B ≠ C`,
+`r(k · A, k · B; k · C) = r(A, B; C)`. -/
+theorem planeRatio3_left_mul_invariant {P L : Type*} [Membership P L] [AffinePlane P L]
+    [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
+    {k : AffinePlane.LinePoint (lineOf L hOI)} (hk : k ≠ AffinePlane.lineZero L hOI)
+    (A B C : AffinePlane.LinePoint (lineOf L hOI)) (hBC : B ≠ C) :
+    planeRatio3 hOI hB₁ (AffinePlane.lineMul hOI hB₁ k A)
+        (AffinePlane.lineMul hOI hB₁ k B) (AffinePlane.lineMul hOI hB₁ k C) =
+      planeRatio3 hOI hB₁ A B C := by
+  let _ := desarguesDivisionRing hOI hB₁
+  exact ratio3_left_mul_invariant hk A B C hBC
+
+/-- Theorem 14 (L727) on `ℓ^{OI}`:
 `r(A⁻¹, B⁻¹; C⁻¹) = B · r(A, B; C) · A⁻¹` for nonzero `A, B, C` with `A ≠ C`, `B ≠ C`. -/
 theorem planeRatio3_inverses {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
@@ -654,7 +732,7 @@ theorem planeRatio3_inverses {P L : Type*} [Membership P L] [AffinePlane P L]
   let _ := desarguesDivisionRing hOI hB₁
   exact ratio3_inverses hA hB hC hAC hBC
 
-/-- Corollary (L766, Pappian case) on `ℓ^{OI}`: when `(P, L)` is additionally Pappian,
+/-- Corollary 1 (L766, Pappian case) on `ℓ^{OI}`: when `(P, L)` is additionally Pappian,
 `r(A⁻¹, B⁻¹; C⁻¹) = r(A, B; C) · r(B, A; O)`. -/
 theorem planeRatio3_inverses_pappian {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] [IsPappian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
@@ -684,22 +762,21 @@ theorem planeRatio3_inverses_pappian {P L : Type*} [Membership P L] [AffinePlane
 theorem planeRatio3Map_linear_and_midpoint {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI) :
     let _ := desarguesDivisionRing hOI hB₁
-    (∀ B C X, planeRatio3Map hOI hB₁ B C X =
+    (∀ B C X, B ≠ C → planeRatio3Map hOI hB₁ B C X =
       AffinePlane.lineAdd hOI hB₁ (AffinePlane.lineMul hOI hB₁ (B - C)⁻¹ X)
         (-(AffinePlane.lineMul hOI hB₁ (B - C)⁻¹ C))) ∧
     (∀ B C M N, B ≠ C → (∀ X, planeRatio3Map hOI hB₁ B C X =
         AffinePlane.lineAdd hOI hB₁ (AffinePlane.lineMul hOI hB₁ M X) N) →
       M = (B - C)⁻¹ ∧ N = -(B - C)⁻¹ * C) ∧
-    (∀ A B C M N, A ≠ B →
+    (∀ A B C M N, A ≠ B → C ≠ A → C ≠ B →
       planeRatio3Map hOI hB₁ C A B =
         AffinePlane.lineAdd hOI hB₁ (AffinePlane.lineMul hOI hB₁ M B) N →
       planeRatio3Map hOI hB₁ C B A =
         AffinePlane.lineAdd hOI hB₁ (AffinePlane.lineMul hOI hB₁ M A) N →
       M = (C - B)⁻¹ + (C - A)⁻¹ ∧
-        (C ≠ A → C ≠ B →
-          (M = AffinePlane.lineZero L hOI ↔
-            (2 : AffinePlane.LinePoint (lineOf L hOI)) ≠ AffinePlane.lineZero L hOI ∧
-              AffinePlane.lineAdd hOI hB₁ C C = AffinePlane.lineAdd hOI hB₁ A B)) ∧
+        (M = AffinePlane.lineZero L hOI ↔
+          (2 : AffinePlane.LinePoint (lineOf L hOI)) ≠ AffinePlane.lineZero L hOI ∧
+            AffinePlane.lineAdd hOI hB₁ C C = AffinePlane.lineAdd hOI hB₁ A B) ∧
         (M = AffinePlane.lineZero L hOI →
           N = AffinePlane.lineAdd hOI hB₁ (AffinePlane.lineOne L hOI)
             (AffinePlane.lineOne L hOI))) := by
@@ -708,14 +785,14 @@ theorem planeRatio3Map_linear_and_midpoint {P L : Type*} [Membership P L] [Affin
     fun B C X ↦ planeRatio3Map_eq_ratio3Map hOI hB₁ B C X
   simp only [hmap, ← desarguesDivisionRing_zero hOI hB₁, ← desarguesDivisionRing_one hOI hB₁,
     ← desarguesDivisionRing_add hOI hB₁, ← desarguesDivisionRing_mul hOI hB₁]
-  refine ⟨fun B C X ↦ by rw [ratio3Map_eq_linear B C X, neg_mul],
-    fun _ _ _ _ hBC h ↦ ratio3Map_coeffs_unique hBC h, fun A B C M N hAB hB hA ↦ ?_⟩
-  rcases ratio3Map_eval_midpoint_char hAB hB hA with ⟨hM, hmid, hN⟩
+  refine ⟨fun _ _ X hBC ↦ by rw [ratio3Map_eq_linear hBC X, neg_mul],
+    fun _ _ _ _ hBC h ↦ ratio3Map_coeffs_unique hBC h, fun A B C M N hAB hCA hCB hB hA ↦ ?_⟩
+  rcases ratio3Map_eval_midpoint_char hAB hCA hCB hB hA with ⟨hM, hmid, hN⟩
   refine ⟨hM, hmid, fun hM0 ↦ ?_⟩
   calc N = 2 := hN hM0
     _ = 1 + 1 := one_add_one_eq_two.symm
 
-/-- Theorem (L937) on `ℓ^{OI}`: `r_{BC} : ℓ^{OI} → ℓ^{OI}` is bijective for `B ≠ C`. -/
+/-- Theorem 15 (L937) on `ℓ^{OI}`: `r_{BC} : ℓ^{OI} → ℓ^{OI}` is bijective for `B ≠ C`. -/
 theorem planeRatio3Map_bijective {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
     {B C : AffinePlane.LinePoint (lineOf L hOI)} (hBC : B ≠ C) :
@@ -726,31 +803,42 @@ theorem planeRatio3Map_bijective {P L : Type*} [Membership P L] [AffinePlane P L
   rw [hfn]
   exact ratio3Map_bijective hBC
 
-/-- Theorem `\ref{thm.11}` (L983) on `ℓ^{OI}`: `R₃` is an additive abelian subgroup under
+/-- Theorem 16 (L983) on `ℓ^{OI}`: for `B ≠ C`, `R₃` is an additive abelian subgroup under
 `lineAdd`. -/
 noncomputable def planeRatio3AddSubgroup {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
-    (B C : AffinePlane.LinePoint (lineOf L hOI)) :
+    {B C : AffinePlane.LinePoint (lineOf L hOI)} (hBC : B ≠ C) :
     let _ := desarguesDivisionRing hOI hB₁
     AddSubgroup (AffinePlane.LinePoint (lineOf L hOI)) :=
-  @ratio3AddSubgroup _ (desarguesDivisionRing hOI hB₁) B C
+  @ratio3AddSubgroup _ (desarguesDivisionRing hOI hB₁) B C hBC
 
-/-- Case-1 disproof of Theorem `\ref{thm.12}` (L1065) on `ℓ^{OI}`: `O ∈ R₃` lacks a
+/-- Membership in `planeRatio3AddSubgroup` agrees with `planeRatio3Set`. -/
+lemma mem_planeRatio3AddSubgroup_iff {P L : Type*} [Membership P L] [AffinePlane P L]
+    [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
+    {B C : AffinePlane.LinePoint (lineOf L hOI)} (hBC : B ≠ C)
+    {r : AffinePlane.LinePoint (lineOf L hOI)} :
+    let _ := desarguesDivisionRing hOI hB₁
+    r ∈ planeRatio3AddSubgroup hOI hB₁ hBC ↔ r ∈ planeRatio3Set hOI hB₁ B C := by
+  let _ := desarguesDivisionRing hOI hB₁
+  rw [planeRatio3Set_eq_ratio3Set hOI hB₁ B C]
+  exact mem_ratio3AddSubgroup_iff hBC
+
+/-- Disproof of Theorem 17 (L1065) on `ℓ^{OI}`: for `B ≠ C`, `O ∈ R₃` lacks a
 multiplicative inverse. -/
 theorem planeRatio3Set_not_mulGroup {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
-    (B C : AffinePlane.LinePoint (lineOf L hOI)) :
+    {B C : AffinePlane.LinePoint (lineOf L hOI)} (hBC : B ≠ C) :
     AffinePlane.lineZero L hOI ∈ planeRatio3Set hOI hB₁ B C ∧
       ¬ ∃ Y, AffinePlane.lineMul hOI hB₁ (AffinePlane.lineZero L hOI) Y =
         AffinePlane.lineOne L hOI := by
   let _ := desarguesDivisionRing hOI hB₁
-  refine ⟨⟨C, ratio3_eq_zero_of_eq rfl⟩, fun ⟨Y, hY⟩ ↦ ?_⟩
+  refine ⟨⟨C, ratio3_eq_zero_of_eq rfl hBC⟩, fun ⟨Y, hY⟩ ↦ ?_⟩
   rw [← desarguesDivisionRing_mul hOI hB₁, ← desarguesDivisionRing_zero hOI hB₁,
     ← desarguesDivisionRing_one hOI hB₁, zero_mul] at hY
   exact zero_ne_one hY
 
-/-- Sharp repair of Theorem `\ref{thm.12}` (L1065) on `R₃ \ {O}` and Theorem `\ref{thm.13}`
-(L1112) on `ℓ^{OI}`: nonzero elements of `R₃` have inverse `r_{XC}(B)` and satisfy
+/-- Sharp repair of Theorem 17 (L1065) on `R₃ \ {O}` and Theorem 18 (L1112)
+on `ℓ^{OI}`: nonzero elements of `R₃` have inverse `r_{XC}(B)` and satisfy
 distributivity. -/
 theorem planeRatio3Map_mul_swap_inv_and_distrib {P L : Type*} [Membership P L] [AffinePlane P L]
     [IsDesarguesian P L] {O I B₁ : P} (hOI : O ≠ I) (hB₁ : B₁ ∉ lineOf L hOI)
@@ -786,7 +874,7 @@ theorem planeRatio3Map_mul_swap_inv_and_distrib {P L : Type*} [Membership P L] [
     ← desarguesDivisionRing_zero hOI hB₁, ← desarguesDivisionRing_one hOI hB₁,
     ← desarguesDivisionRing_add hOI hB₁, ← desarguesDivisionRing_mul hOI hB₁]
   exact ⟨ratio3Map_mul_swap_inv hBC hXC,
-    fun U V W ↦ ⟨ratio3Map_left_distrib B C U V W, ratio3Map_right_distrib B C U V W⟩⟩
+    fun U V W ↦ ⟨ratio3Map_left_distrib hBC U V W, ratio3Map_right_distrib hBC U V W⟩⟩
 
 /-- Theorem (L1150) on `ℓ^{OI}`: for `B ≠ C`, `R₃` is a sub-skew-field (`Subfield`) equal to
 `⊤` of the Desargues line skew field `ℓ^{OI}` (and commutative when `[IsPappian P L]`). -/
@@ -831,9 +919,8 @@ theorem desarguesPlaneRatios_nonvacuity :
           (xAxisO_ne_xAxisI (ZMod 2)))) 2) := by
   have hnot_pap : ¬ IsPappian (Quaternion ℝ × Quaternion ℝ) (LeftAffineLine (Quaternion ℝ)) := by
     intro _
-    obtain ⟨B₁, hB₁, a, b, hne⟩ := leftAffine_quaternion_centralizer_noncomm
-    apply hne
-    exact Subtype.ext (pappus_lineMul_comm (xAxisO_ne_xAxisI (Quaternion ℝ)) hB₁ a.1 b.1)
+    obtain ⟨B₁, hB₁, a, b, _, _, hne⟩ := leftAffine_quaternion_centralizer_noncomm
+    exact hne (pappus_lineMul_comm (xAxisO_ne_xAxisI (Quaternion ℝ)) hB₁ a b)
   refine ⟨⟨inferInstance, hnot_pap⟩,
     ⟨isDesarguesian_coord ℝ, isPappian_coord ℝ⟩,
     ⟨isDesarguesian_coord (ZMod 2), isPappian_coord (ZMod 2), inferInstance, inferInstance, ?_⟩⟩

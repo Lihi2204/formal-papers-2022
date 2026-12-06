@@ -50,8 +50,8 @@ Split Learning* (`arXiv:2209.02428v1`):
 ## Source correspondence
 
 Formalized from `fed_split.tex` (`arXiv:2209.02428v1`),
-Section `\label{converge}` (Theorem 1, eq. `(27)`; Discussion, eqs. `(28)`–`(29)`) and
-Appendix B (`\label{theorem1}`, eqs. `(37)`–`(45)`).
+Section 3 (`fed_split.tex:304–379`, Theorem 1, eq. `(27)`; Discussion, eqs. `(28)`–`(29)`) and
+Appendix B (`fed_split.tex:678–740`, eqs. `(37)`–`(45)`).
 
 ## Formalization Notes
 
@@ -61,7 +61,7 @@ gradients (`TauCeti.HasLipschitzGrad`), and bounded gradient second moments alon
 `alphaInfiniteHorizon < ε` to decouple `τ` from `α̂(τ)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_02428
 
@@ -119,6 +119,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Per-step gradient-delay error term `α(n)` in Theorem 1:
 `η^3 * G^2 * L^2 * ∑ k, (D_k / D) * (2 * I_k * (n - 1)^2 + (1 - I_k) * ((n - 1)^2 + (n - 2)^2))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def alphaStep (D I : ι → ℝ) (η G L : ℝ) (n : ℕ) : ℝ :=
   η ^ 3 * G ^ 2 * L ^ 2 * ∑ k : ι, workerWeight D k *
     (2 * I k * ((n : ℝ) - 1) ^ 2 +
@@ -133,6 +134,7 @@ theorem alphaStep_def (D I : ι → ℝ) (η G L : ℝ) (n : ℕ) :
 
 /-- Tighter `ℕ`-truncated per-step error term `α_tight(n)` matching Lemma 1 at step `n = 1`
 (where the `(n - 2)` delayed index vanishes rather than contributing `(-1)^2 = 1`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def alphaStepTight (D I : ι → ℝ) (η G L : ℝ) (n : ℕ) : ℝ :=
   η ^ 3 * G ^ 2 * L ^ 2 * ∑ k : ι, workerWeight D k *
     (2 * I k * (((n - 1 : ℕ) : ℝ) ^ 2) +
@@ -189,6 +191,7 @@ theorem alphaStepTight_le_alphaStep {D I : ι → ℝ} (hD : ∀ k, 0 ≤ D k) (
 
 /-- Cumulative error offset `α̂(τ)` in Theorem 1 (eq. `(27)` / Appendix B, eq. `(45)`):
 `∑ t ∈ range τ, (1 - μ * η)^(Nmax * t) * ∑ n ∈ range Nmax, (1 - μ * η)^n * alphaStep (Nmax - n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def alphaAccum (D I : ι → ℝ) (μ η G L : ℝ) (Nmax τ : ℕ) : ℝ :=
   ∑ t ∈ Finset.range τ, (1 - μ * η) ^ (Nmax * t) *
     ∑ n ∈ Finset.range Nmax, (1 - μ * η) ^ n * alphaStep D I η G L (Nmax - n)
@@ -200,6 +203,7 @@ theorem alphaAccum_def (D I : ι → ℝ) (μ η G L : ℝ) (Nmax τ : ℕ) :
         ∑ n ∈ Finset.range Nmax, (1 - μ * η) ^ n * alphaStep D I η G L (Nmax - n) := rfl
 
 /-- Tighter cumulative error offset using `alphaStepTight`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def alphaAccumTight (D I : ι → ℝ) (μ η G L : ℝ) (Nmax τ : ℕ) : ℝ :=
   ∑ t ∈ Finset.range τ, (1 - μ * η) ^ (Nmax * t) *
     ∑ n ∈ Finset.range Nmax, (1 - μ * η) ^ n * alphaStepTight D I η G L (Nmax - n)
@@ -244,6 +248,7 @@ theorem alphaAccumTight_le_alphaAccum {D I : ι → ℝ} (hD : ∀ k, 0 ≤ D k)
 
 /-- Infinite-horizon geometric upper bound `α̂_∞` for `alphaAccum D I μ η G L Nmax τ`, independent
 of `τ`: `(∑ n ∈ range Nmax, ρ^n * alphaStep (Nmax - n)) / (1 - ρ^Nmax)` with `ρ = 1 - μ * η`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def alphaInfiniteHorizon (D I : ι → ℝ) (μ η G L : ℝ) (Nmax : ℕ) : ℝ :=
   (∑ n ∈ Finset.range Nmax, (1 - μ * η) ^ n * alphaStep D I η G L (Nmax - n)) /
     (1 - (1 - μ * η) ^ Nmax)

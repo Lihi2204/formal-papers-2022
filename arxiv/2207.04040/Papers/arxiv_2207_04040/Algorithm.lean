@@ -54,12 +54,11 @@ and Alvarado, *Log-CCDM: Distribution Matching via Multiplication-free Arithmeti
 ## Source correspondence
 
 * `Main_logCCDM_CamRead.tex` (`arXiv:2207.04040v1`):
-  * Section III-A (`\label{ssec:logccdm}`), eq. `\label{eq:logupdate}` and Algorithm 2
-    (`\label{alg:ccdmatchinglogtable}`): `LogCCDMState`, `logCCDMCandZero`, `logCCDMCandOne`,
+  * Section III-A, eq. (11), and Algorithm 2: `LogCCDMState`, `logCCDMCandZero`, `logCCDMCandOne`,
     `logCCDMStep`, `logCCDMState`, `logCCDMSeq`.
   * Section IV-A (lines 723–729), eq. (17): `logCCDMGamma`, `logCCDMWordTrajectory_final_expIdx`,
     `logCCDMState_final_expIdx_and_mem_Ico`.
-  * Section IV-B (`\label{ssec:storagearithmetic}`), Lemma 2 (`\label{lem2}`):
+  * Section IV-B, Lemma 2 (lines 755–784):
     `logCCDM_step_invariant`, `logCCDMState_invariant`.
 -/
 
@@ -93,8 +92,8 @@ noncomputable def logCCDMCandZero (S M : ℕ) (st : LogCCDMState) : ℤ :=
 /-- Definitional unfolding of `logCCDMCandZero`. -/
 lemma logCCDMCandZero_def (S M : ℕ) (st : LogCCDMState) :
     logCCDMCandZero S M st =
-      st.expIdx - (lgPlus S M st.remZero : ℤ) + (lgMinus S M (st.remZero + st.remOne) : ℤ) := by
-  rfl
+      st.expIdx - (lgPlus S M st.remZero : ℤ) +
+        (lgMinus S M (st.remZero + st.remOne) : ℤ) := by rfl
 
 /-- Candidate exponential index `s_{n,1} = s_n - Lg⁺(n₁) + Lg⁻(n₀ + n₁)` for emitting `1`. -/
 noncomputable def logCCDMCandOne (S M : ℕ) (st : LogCCDMState) : ℤ :=
@@ -103,8 +102,8 @@ noncomputable def logCCDMCandOne (S M : ℕ) (st : LogCCDMState) : ℤ :=
 /-- Definitional unfolding of `logCCDMCandOne`. -/
 lemma logCCDMCandOne_def (S M : ℕ) (st : LogCCDMState) :
     logCCDMCandOne S M st =
-      st.expIdx - (lgPlus S M st.remOne : ℤ) + (lgMinus S M (st.remZero + st.remOne) : ℤ) := by
-  rfl
+      st.expIdx - (lgPlus S M st.remOne : ℤ) +
+        (lgMinus S M (st.remZero + st.remOne) : ℤ) := by rfl
 
 /-- Single step of Algorithm 2 (Log-CCDM matching) from `st`. When `st.remZero = 0`, the zero-mass
 threshold `0` selects symbol `1` without indexing `Lg⁺(0)`; otherwise it compares

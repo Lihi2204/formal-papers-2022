@@ -28,8 +28,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 # Bonami–Kiener Hypercontractive Inequality for Rademacher and Walsh Chaos
 
 Self-contained proof of two-point and Boolean-cube Bonami–Beckner hypercontractivity, the
-Bonami–Kiener `L^p`–`L^2` inequality (`\eqref{d1}`–`\eqref{d2}`), and the `L^p`–`L^q`
-Rademacher/Walsh chaos comparison (`\eqref{d3}`) on `(0, 1)`.
+Bonami–Kiener `L^p`–`L^2` inequality (Eq. (1.12)–Eq. (1.13)), and the `L^p`–`L^q`
+Rademacher/Walsh chaos comparison (Eq. (1.14)) on `(0, 1)`.
 
 ## Main declarations
 
@@ -37,6 +37,8 @@ Rademacher/Walsh chaos comparison (`\eqref{d3}`) on `(0, 1)`.
 * `Papers.arxiv_2212_05431.boolSign`, `Papers.arxiv_2212_05431.evalBool`,
   `Papers.arxiv_2212_05431.bonami_beckner_finBool`
 * `Papers.arxiv_2212_05431.integral_rademacher_comp_eq_finBool`
+* `Papers.arxiv_2212_05431.dyadicSupport_sum_two_pow`,
+  `Papers.arxiv_2212_05431.prod_rademacherFun_eq_walshFun`
 * `Papers.arxiv_2212_05431.integral_rademacher_chaos_finset_sq`,
   `Papers.arxiv_2212_05431.bonami_kiener_rademacher_chaos_finset`,
   `Papers.arxiv_2212_05431.bonami_kiener_rademacher_chaos`,
@@ -49,7 +51,7 @@ Rademacher/Walsh chaos comparison (`\eqref{d3}`) on `(0, 1)`.
 
 ## Source correspondence & errata
 
-- Specification file: `main.tex` (`\eqref{d1}`–`\eqref{d3}`).
+- Specification file: `main.tex` (Eq. (1.12)–Eq. (1.14)).
 - Source discrepancies: None.
 -/
 
@@ -765,7 +767,7 @@ private lemma walsh_chaos_eq_rademacher_chaos (d N : ℕ) (b : ℕ → ℝ) (x :
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [sum_two_pow_dyadicSupport, walshFun_eq_prod_dyadicSupport]
 
-/-- Exact `L^2(0, 1)` norm identity for canonical Walsh chaos sums (`\eqref{d1}`). -/
+/-- Exact `L^2(0, 1)` norm identity for canonical Walsh chaos sums (Eq. (1.12)). -/
 theorem integral_walsh_chaos_sq {d N : ℕ} (b : ℕ → ℝ) :
     ∫ x in Set.Ioo (0 : ℝ) 1,
       (∑ k ∈ (Finset.Icc 1 N).filter (fun k ↦ dyadicWeight k = d),
@@ -776,7 +778,7 @@ theorem integral_walsh_chaos_sq {d N : ℕ} (b : ℕ → ℝ) :
     Finset.sum_image (fun k₁ _ k₂ _ h ↦ dyadicSupport_injective h)]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [sum_two_pow_dyadicSupport]
 
-/-- **Bonami–Kiener inequality in canonical Walsh numeration (`\eqref{d1}`–`\eqref{d2}`)**:
+/-- **Bonami–Kiener inequality in canonical Walsh numeration (Eq. (1.12)–Eq. (1.13))**:
 for `d : ℕ` (in particular `d ≥ 2`), `p > 2`, and `S(x) = ∑_{1 ≤ k ≤ N, ρ(k) = d} b_k w_k(x)`,
 `‖S‖_p ≤ (p - 1)^{d/2} ‖S‖_2`. -/
 theorem bonami_kiener_walsh_chaos {d N : ℕ} {p : ℝ} (hp : 2 < p) (b : ℕ → ℝ) :
@@ -798,7 +800,7 @@ end BonamiKiener
 section BonamiKienerLpLq
 
 /-- Explicit constant `C_{p,q,d}` for the `L^p`–`L^q` Rademacher/Walsh chaos comparison
-`\eqref{d3}` (`1 ≤ q < p < ∞`). -/
+Eq. (1.14) (`1 ≤ q < p < ∞`). -/
 noncomputable def bonamiKienerLpLqConst (p q : ℝ) (d : ℕ) : ℝ :=
   if 2 ≤ q then (p - 1) ^ ((d : ℝ) / 2)
   else (max p 4 - 1) ^ ((d : ℝ) / 2) * (3 : ℝ) ^ ((d : ℝ) * (2 - q) / q)
@@ -955,7 +957,7 @@ private lemma exists_finBool_rademacher_chaos (ℱ : Finset (Finset ℕ)) (b : F
     simp [hkn]
   simp_rw [hR]; exact integral_rademacher_comp_eq_finBool n (fun v ↦ |H v| ^ r)
 
-/-- **Bonami–Kiener `L^p`–`L^q` comparison (`\eqref{d3}`) for finite families `ℱ ⊆ 𝒫_d(ℕ)`**:
+/-- **Bonami–Kiener `L^p`–`L^q` comparison (Eq. (1.14)) for finite families `ℱ ⊆ 𝒫_d(ℕ)`**:
 for `1 ≤ q < p < ∞` and `ℱ : Finset (Finset ℕ)` with `∀ A ∈ ℱ, A.card = d`,
 `‖∑_{A ∈ ℱ} b_A w_A‖_p ≤ C_{p,q,d} ‖∑_{A ∈ ℱ} b_A w_A‖_q`. -/
 theorem bonami_kiener_lp_lq_rademacher_chaos_finset {d : ℕ} {p q : ℝ} (hq : 1 ≤ q) (hqp : q < p)
@@ -1012,7 +1014,7 @@ theorem bonami_kiener_lp_lq_rademacher_chaos_finset {d : ℕ} {p q : ℝ} (hq : 
           mul_le_mul_of_nonneg_left hN2_le (Real.rpow_nonneg (by linarith) _)
       _ = ((r - 1) ^ ((d : ℝ) / 2) * (3 : ℝ) ^ ((d : ℝ) * (2 - q) / q)) * N q := by ring
 
-/-- **Bonami–Kiener `L^p`–`L^q` comparison in canonical Walsh numeration (`\eqref{d3}`)**:
+/-- **Bonami–Kiener `L^p`–`L^q` comparison in canonical Walsh numeration (Eq. (1.14))**:
 for `1 ≤ q < p < ∞` and `S(x) = ∑_{1 ≤ k ≤ N, ρ(k) = d} b_k w_k(x)`,
 `‖S‖_p ≤ C_{p,q,d} ‖S‖_q`. -/
 theorem bonami_kiener_lp_lq_walsh_chaos {d N : ℕ} {p q : ℝ} (hq : 1 ≤ q) (hqp : q < p)

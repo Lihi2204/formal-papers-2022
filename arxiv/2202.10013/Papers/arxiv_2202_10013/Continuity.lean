@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Tomasz Witczak, "Some remarks on
-anti-topological spaces", arXiv:2202.10013 (v1), https://arxiv.org/abs/2202.10013v1.
+anti-topological spaces", arXiv:2202.10013 (v2), https://arxiv.org/abs/2202.10013v2.
 Original paper copyright (c) 2022 Tomasz Witczak, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 # Anti-Continuity and Point-Anti-Continuity
 
 This module formalizes Section 5 (*Continuity*) of Tomasz Witczak, *Some remarks on
-anti-topological spaces* (`arXiv:2202.10013v1`, lines 415–457).
+anti-topological spaces* (`arXiv:2202.10013v2`, lines 415–457).
 
 Given set families `𝒯 : Set (Set X)` and `𝒮 : Set (Set Y)`, a map `f : X → Y` is
 *anti-continuous* (`Papers.arxiv_2202_10013.IsAntiContinuous`) if the preimage of every member of
@@ -105,7 +105,7 @@ Section 5—including the strict non-converse witness on `ℕ` and `Set.Ici (0 :
   `Papers.arxiv_2202_10013.exists_isPointAntiContinuous_not_isAntiContinuous`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_10013
 
@@ -119,6 +119,7 @@ variable {X : Type u} {Y : Type v}
 
 /-- A function `f : X → Y` is anti-continuous with respect to set families `𝒯` on `X` and `𝒮` on
 `Y` if the preimage of every member of `𝒮` belongs to `𝒯`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAntiContinuous (𝒯 : Set (Set X)) (𝒮 : Set (Set Y)) (f : X → Y) : Prop :=
   ∀ A ∈ 𝒮, f ⁻¹' A ∈ 𝒯
 
@@ -135,6 +136,7 @@ theorem isAntiContinuous_iff {𝒯 : Set (Set X)} {𝒮 : Set (Set Y)} {f : X �
 /-- A function `f : X → Y` is point-anti-continuous with respect to set families `𝒯` on `X` and `𝒮`
 on `Y` if for every `x : X` and `V ∈ 𝒮` with `f x ∈ V`, there exists `U ∈ 𝒯` with `x ∈ U` and
 `f '' U ⊆ V`. -/
+@[expose, nolint defsWithUnderscore]
 def IsPointAntiContinuous (𝒯 : Set (Set X)) (𝒮 : Set (Set Y)) (f : X → Y) : Prop :=
   ∀ (x : X) (V : Set Y), V ∈ 𝒮 → f x ∈ V → ∃ U ∈ 𝒯, x ∈ U ∧ f '' U ⊆ V
 
@@ -227,6 +229,7 @@ end ContinuityProps
 /-! ### Finite examples of anti-continuity -/
 
 /-- The five-element partition anti-topology `{{0, 1}, {2, 3}, {4}}` on `Fin 5`. -/
+@[expose, nolint defsWithUnderscore]
 def contExOneSets : Set (Set (Fin 5)) :=
   {{0, 1}, {2, 3}, {4}}
 
@@ -373,6 +376,7 @@ theorem isAntiContinuous_equiv_contExOneSets (e : Fin 5 ≃ Fin 5)
     simp
 
 /-- The four-element domain family `{{0, 1}, {2}}` on `Fin 4`. -/
+@[expose, nolint defsWithUnderscore]
 def contExTwoDomFourSets : Set (Set (Fin 4)) :=
   {{0, 1}, {2}}
 
@@ -406,6 +410,7 @@ instance instIsAntiTopologyContExTwoDomFourSets : IsAntiTopology contExTwoDomFou
     · exact hAB rfl
 
 /-- The five-element codomain family `{{0, 1, 2, 3}, {4}}` on `Fin 5`. -/
+@[expose, nolint defsWithUnderscore]
 def contExTwoCodSets : Set (Set (Fin 5)) :=
   {{0, 1, 2, 3}, {4}}
 
@@ -460,6 +465,7 @@ theorem not_exists_isAntiContinuous_contExTwoFinFour :
     rcases hpre with hpre | hpre <;> rw [hpre] at h3 <;> simp at h3
 
 /-- The three-element domain family `{{0, 1}, {2}}` on `Fin 3`. -/
+@[expose, nolint defsWithUnderscore]
 def contExTwoDomThreeSets : Set (Set (Fin 3)) :=
   {{0, 1}, {2}}
 
@@ -493,6 +499,7 @@ instance instIsAntiTopologyContExTwoDomThreeSets : IsAntiTopology contExTwoDomTh
     · exact hAB rfl
 
 /-- The map `Fin 3 → Fin 5` sending `0 ↦ 0`, `1 ↦ 1`, `2 ↦ 4`. -/
+@[expose, nolint defsWithUnderscore]
 def contExTwoMap : Fin 3 → Fin 5 :=
   ![0, 1, 4]
 
@@ -540,6 +547,7 @@ theorem isAntiContinuous_contExTwoMap :
 
 /-- The family of unit-length closed intervals `[n, n + 1]` with natural-number endpoints in
 `Set.Ici (0 : ℝ)`. -/
+@[expose, nolint defsWithUnderscore]
 def nonnegUnitIntervalSets : Set (Set ↥(Set.Ici (0 : ℝ))) :=
   {V | ∃ n : ℕ, V = {y : ↥(Set.Ici (0 : ℝ)) | (n : ℝ) ≤ y.1 ∧ y.1 ≤ (n : ℝ) + 1}}
 
@@ -589,6 +597,7 @@ instance instIsAntiTopologyNonnegUnitIntervalSets :
     exact hAB (hm ▸ rfl)
 
 /-- The family of consecutive pairs `{n, n + 1}` on `ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def natConsecutiveSets : Set (Set ℕ) :=
   {U | ∃ n : ℕ, U = {n, n + 1}}
 
@@ -628,6 +637,7 @@ instance instIsAntiTopologyNatConsecutiveSets : IsAntiTopology natConsecutiveSet
     exact hAB (hmn ▸ rfl)
 
 /-- The canonical inclusion `ℕ → Set.Ici (0 : ℝ)`. -/
+@[expose, nolint defsWithUnderscore]
 def natToNonneg (n : ℕ) : ↥(Set.Ici (0 : ℝ)) :=
   ⟨(n : ℝ), Nat.cast_nonneg n⟩
 
@@ -665,6 +675,7 @@ theorem isAntiContinuous_natToNonneg_consecutive :
   exact ⟨n, rfl⟩
 
 /-- The family of all singletons `{n}` on `ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def natSingletons : Set (Set ℕ) :=
   Set.range singleton
 

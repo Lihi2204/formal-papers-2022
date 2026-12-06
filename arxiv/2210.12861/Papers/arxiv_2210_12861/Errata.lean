@@ -14,6 +14,7 @@ public import Papers.arxiv_2210_12861.GeoExpGamma
 public import Papers.arxiv_2210_12861.ShiftedGridUnbiased
 
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Probability.Moments.Variance
 import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
 import TauCeti.Probability.Distributions.Gamma.Cdf
 
@@ -21,29 +22,34 @@ import TauCeti.Probability.Distributions.Gamma.Cdf
 # Source Discrepancy Counterexamples for `arXiv:2210.12861v1`
 
 Provides compiling counterexamples on genuine probability carriers (verified under standard Lean
-axioms `propext`, `Classical.choice`, `Quot.sound`) for three formula and monotonicity slips in
+axioms `propext`, `Classical.choice`, `Quot.sound`) for formula and monotonicity slips in
 Mark Huber, *Tight relative estimation in the mean of Bernoulli random variables*
 (`arXiv:2210.12861v1`), alongside cross-references to the repaired statements proved in
 `TwoStageDKLR.lean` and `ShiftedGridUnbiased.lean`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.12861».counterexample_twoStage_step1_lower_bound` and
-  `Papers.«arxiv-2210.12861».counterexample_twoStage_step1_lower_bound_gbas`: setting
+* `Papers.arxiv_2210_12861.counterexample_twoStage_step1_lower_bound` and
+  `Papers.arxiv_2210_12861.counterexample_twoStage_step1_lower_bound_gbas`: setting
   `a = p̂₁ / (1 + ε)` in Step 1 of `two_stage_dklr` (`arXiv:2210.12861v1`, §2) violates
   `ℙ(p < a) ≤ δ / 2`, both on a Dirac `(√ε, δ / 2)`-ras for every `0 < ε < 1, 0 < δ < 1` and on
   the actual `GBAS` estimator (`k = gbasSampleSize (√ε) (δ / 2) = 2`) at `ε = 81 / 100`,
   `δ = 1 / 5` for every `0 < p ≤ 1`; the sharp bound `a = p̂₁ / (1 + √ε)` is formalized in
   `twoStageLowerBound` and `twoStageDklr_isRas`.
-* `Papers.«arxiv-2210.12861».counterexample_findKError_not_antitone`: increasing `k` above
+* `Papers.arxiv_2210_12861.counterexample_findKError_not_antitone`: increasing `k` above
   `findK` (`arXiv:2210.12861v1`, §2) does not preserve `findKError ≤ δ`, as witnessed at
   `ε = 1 / 10`, `δ = 4 / 5`, `[a, b] = [1 / 2, 13 / 25]`, where `findK = 2` (`findKError = 3 / 4`)
   but `findKError` at `k = 3` equals `207027 / 250000 > 4 / 5`.
-* `Papers.«arxiv-2210.12861».counterexample_shiftedGridPoint_not_uniform`,
-  `Papers.«arxiv-2210.12861».counterexample_shiftedGridPoint_individual_biased`, and
-  `Papers.«arxiv-2210.12861».counterexample_shiftedGridPoint_unconditional_biased`: for `n = 2` and
+* `Papers.arxiv_2210_12861.counterexample_twoStage_step_width`: the literal Stage-2 uniform
+  subinterval step width `ε * (1 - a) / 10` (`arXiv:2210.12861v1`, §2, `two_stage_dklr`) yields
+  `(1 + ε) * a < b` whenever `0 < a < 1 / 11`, causing `findKError ε a b k` to stay strictly
+  above `1 / 2` for all sufficiently large `k` (repaired by `twoStagePartitionSteps` using
+  `min (ε * (1 - a) / 10) (ε * a / 2)`).
+* `Papers.arxiv_2210_12861.counterexample_shiftedGridPoint_not_uniform`,
+  `Papers.arxiv_2210_12861.counterexample_shiftedGridPoint_individual_biased`, and
+  `Papers.arxiv_2210_12861.counterexample_shiftedGridPoint_unconditional_biased`: for `n = 2` and
   `U ~ Unif([0, 1])`, the first shifted-grid coordinate `U₀ = U / 2` (`arXiv:2210.12861v1`, §3,
-  eq. (21)) has law `Unif([0, 1 / 2])` rather than `Unif([0, 1])`, and the individual estimator
+  eq. (18)) has law `Unif([0, 1 / 2])` rather than `Unif([0, 1])`, and the individual estimator
   `(k - 1) / F⁻¹_{[G | M]}(U₀)` is strictly biased upward both conditionally at `M = 2, k = 2` and
   unconditionally over `M ~ NegBin(2, p)` for every `0 < p ≤ 1`, whereas the grid average
   `p̂_unb` is strictly unbiased (`unbiased_shiftedGridUnbiasedEstimator`).
@@ -52,17 +58,16 @@ Mark Huber, *Tight relative estimation in the mean of Bernoulli random variables
 
 * Section 2, Step 1 of `two_stage_dklr` (`arXiv:2210.12861v1`):
   `counterexample_twoStage_step1_lower_bound`, `counterexample_twoStage_step1_lower_bound_gbas`.
-* Section 2, `find_k` monotonicity (`arXiv:2210.12861v1`):
-  `counterexample_findKError_not_antitone`.
-* Section 3, eq. (21) and individual coordinate claim (`arXiv:2210.12861v1`):
+* Section 2, `find_k` monotonicity & Stage-2 grid width (`arXiv:2210.12861v1`):
+  `counterexample_findKError_not_antitone`, `counterexample_twoStage_step_width`.
+* Section 3, eq. (18) and individual coordinate claim (`arXiv:2210.12861v1`):
   `counterexample_shiftedGridPoint_not_uniform`,
   `counterexample_shiftedGridPoint_individual_biased`,
   `counterexample_shiftedGridPoint_unconditional_biased`.
 
 ## Formalization notes
 
-See `Papers/arxiv-2210.12861/README.md` (`## Formalization Notes`) for full bibliographic details
-and discussion.
+See `README.md` (`## Formalization Notes`) for full bibliographic details and discussion.
 -/
 
 public section
@@ -396,9 +401,115 @@ theorem counterexample_findKError_not_antitone :
     linarith
   exact ⟨hfind, herr2, herr3⟩
 
+/-- **Counterexample to uniform Stage-2 step width `ε * (1 - a) / 10` (`arXiv:2210.12861v1`,
+§2, `two_stage_dklr`)**: For any `0 < a < 1 / 11` and `0 < ε < 1`, setting
+`b := a + ε * (1 - a) / 10` gives `a < b ≤ 1` and `(1 + ε) * a < b`, yet `findKError ε a b k`
+remains strictly above `1 / 2` for all sufficiently large `k` (so `find_k` fails to terminate
+when `δ ≤ 1 / 2`). -/
+theorem counterexample_twoStage_step_width {a ε : ℝ} (ha0 : 0 < a) (ha11 : a < 1 / 11)
+    (hε0 : 0 < ε) (hε1 : ε < 1) :
+    let b : ℝ := a + ε * (1 - a) / 10
+    a < b ∧ b ≤ 1 ∧ (1 + ε) * a < b ∧
+      ∃ K₀ : ℕ, 2 ≤ K₀ ∧ ∀ k : ℕ, K₀ ≤ k → 1 / 2 < findKError ε a b k := by
+  intro b
+  have ha1 : a < 1 := by linarith
+  have hab : a < b := by
+    dsimp only [b]
+    linarith [mul_pos hε0 (sub_pos.mpr ha1)]
+  have hb0 : 0 < b := lt_trans ha0 hab
+  have hb1 : b ≤ 1 := by
+    dsimp only [b]
+    nlinarith
+  have hgap : (1 + ε) * a < b := by
+    dsimp only [b]
+    nlinarith
+  set c : ℝ := (1 / ((1 + ε) * a) - 1 / b) / 2
+  have hc : 0 < c := by
+    have := one_div_lt_one_div_of_lt (mul_pos (by linarith) ha0) hgap
+    dsimp only [c]
+    linarith
+  set K₀ : ℕ := max 2 (max ⌈1 / (c * ((1 + ε) * a))⌉₊ ⌈4 * (1 - b) / (b ^ 2 * c ^ 2)⌉₊)
+  refine ⟨hab, hb1, hgap, K₀, le_max_left _ _, fun k hk ↦ ?_⟩
+  have hk2 : 2 ≤ k := (le_max_left _ _).trans hk
+  have hk1 : 1 ≤ k := by omega
+  have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk1
+  have hk_b1 : 1 / (c * ((1 + ε) * a)) ≤ (k : ℝ) :=
+    (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_left _ _).trans
+      ((le_max_right _ _).trans hk)))
+  have hk_b2 : 4 * (1 - b) / (b ^ 2 * c ^ 2) ≤ (k : ℝ) :=
+    (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right _ _).trans
+      ((le_max_right _ _).trans hk)))
+  have hshift : c * (k : ℝ) ≤ ((k : ℝ) - 1) / ((1 + ε) * a) - (k : ℝ) / b := by
+    have hmul : 1 ≤ (k : ℝ) * (c * ((1 + ε) * a)) :=
+      (div_le_iff₀ (mul_pos hc (mul_pos (by linarith) ha0))).mp hk_b1
+    have h1 : 1 / ((1 + ε) * a) ≤ c * (k : ℝ) := by
+      rw [div_le_iff₀ (mul_pos (by linarith) ha0)]
+      linarith
+    have hid : ((k : ℝ) - 1) / ((1 + ε) * a) - (k : ℝ) / b =
+        2 * c * (k : ℝ) - 1 / ((1 + ε) * a) := by
+      simp only [c]
+      ring
+    linarith
+  have : IsProbabilityMeasure (shiftedNegBinMeasure k b) :=
+    isProbabilityMeasure_shiftedNegBinMeasure hb0 hb1
+  set μ := (shiftedNegBinMeasure k b).map (Nat.cast : ℕ → ℝ)
+  have hcast : Measurable (Nat.cast : ℕ → ℝ) := measurable_from_nat
+  have : IsProbabilityMeasure μ :=
+    (Measure.isProbabilityMeasure_map_iff hcast.aemeasurable).mpr inferInstance
+  have hmem : MemLp id 2 μ := memLp_id_map_cast_shiftedNegBinMeasure hb0 hb1
+  have hmean : ∫ x, x ∂μ = (k : ℝ) / b := integral_id_map_cast_shiftedNegBinMeasure hb0 hb1
+  have hvar : variance id μ = (k : ℝ) * (1 - b) / b ^ 2 :=
+    variance_id_map_cast_shiftedNegBinMeasure hb0 hb1
+  set S : Set ℕ := {t : ℕ | ((k : ℝ) - 1) / ((1 + ε) * a) ≤ (t : ℝ)}
+  have hsub' : S ⊆ (Nat.cast : ℕ → ℝ) ⁻¹' {x : ℝ | c * (k : ℝ) ≤ |x - ∫ z, z ∂μ|} := by
+    intro t ht
+    simp only [mem_ofPred_eq, mem_preimage, hmean]
+    have hle : c * (k : ℝ) ≤ (t : ℝ) - (k : ℝ) / b := by
+      have : ((k : ℝ) - 1) / ((1 + ε) * a) ≤ (t : ℝ) := ht
+      linarith
+    exact hle.trans (le_abs_self _)
+  have hmeas_S : MeasurableSet S := measurableSet_le measurable_const measurable_from_nat
+  have hmeas_dev : MeasurableSet {x : ℝ | c * (k : ℝ) ≤ |x - ∫ z, z ∂μ|} :=
+    measurableSet_le measurable_const (by fun_prop)
+  have hcheb := ProbabilityTheory.meas_ge_le_variance_div_sq hmem (mul_pos hc hk_pos)
+  have hcheb_real : μ.real {x : ℝ | c * (k : ℝ) ≤ |x - ∫ z, z ∂μ|} ≤
+      variance id μ / (c * (k : ℝ)) ^ 2 := by
+    rw [Measure.real,
+      ← ENNReal.toReal_ofReal (div_nonneg (variance_nonneg id μ) (sq_nonneg _))]
+    exact ENNReal.toReal_mono ENNReal.ofReal_ne_top hcheb
+  have hvar_eq : variance id μ / (c * (k : ℝ)) ^ 2 = (1 - b) / (b ^ 2 * c ^ 2 * (k : ℝ)) := by
+    rw [hvar]
+    field_simp [hb0.ne', hc.ne', hk_pos.ne']
+  have hbound_le : (1 - b) / (b ^ 2 * c ^ 2 * (k : ℝ)) ≤ 1 / 4 := by
+    have hmul : 4 * (1 - b) ≤ (k : ℝ) * (b ^ 2 * c ^ 2) :=
+      (div_le_iff₀ (by positivity)).mp hk_b2
+    rw [div_le_iff₀ (by positivity)]
+    linarith
+  have hS_le : (shiftedNegBinMeasure k b).real S ≤ 1 / 4 := by
+    calc (shiftedNegBinMeasure k b).real S
+        ≤ (shiftedNegBinMeasure k b).real
+            ((Nat.cast : ℕ → ℝ) ⁻¹' {x : ℝ | c * (k : ℝ) ≤ |x - ∫ z, z ∂μ|}) :=
+          measureReal_mono hsub'
+      _ = μ.real {x : ℝ | c * (k : ℝ) ≤ |x - ∫ z, z ∂μ|} := by
+          rw [Measure.real, Measure.real, Measure.map_apply hcast hmeas_dev]
+      _ ≤ variance id μ / (c * (k : ℝ)) ^ 2 := hcheb_real
+      _ = (1 - b) / (b ^ 2 * c ^ 2 * (k : ℝ)) := hvar_eq
+      _ ≤ 1 / 4 := hbound_le
+  have hcompl : {t : ℕ | (t : ℝ) < ((k : ℝ) - 1) / ((1 + ε) * a)} = Sᶜ := by
+    ext t
+    simp [S, not_le]
+  have hlow_ge : 3 / 4 ≤ (shiftedNegBinMeasure k b).real
+      {t : ℕ | (t : ℝ) < ((k : ℝ) - 1) / ((1 + ε) * a)} := by
+    rw [hcompl, measureReal_compl hmeas_S, probReal_univ]
+    linarith
+  rw [findKError_def]
+  have hfirst : 0 ≤ (shiftedNegBinMeasure k a).real
+      {t : ℕ | ((k : ℝ) - 1) / ((1 - ε) * b) < (t : ℝ)} := measureReal_nonneg
+  linarith
+
 /-! ### Discrepancy 3: Individual Shifted-Grid Coordinate Law and Bias -/
 
-/-- **Counterexample to individual coordinate uniformity (`arXiv:2210.12861v1`, §3, eq. (21))**:
+/-- **Counterexample to individual coordinate uniformity (`arXiv:2210.12861v1`, §3, eq. (18))**:
 For `n = 2` and `U ~ Unif([0, 1])`, the first shifted-grid coordinate `U₀ = U / 2` satisfies
 `ℙ(U₀ ≤ 1 / 2) = 1 ≠ 1 / 2 = ℙ(U ≤ 1 / 2)`, so `U₀` does not have law `Unif([0, 1])`. -/
 theorem counterexample_shiftedGridPoint_not_uniform :

@@ -52,7 +52,7 @@ Mondal, *Integration of Bicomplex Valued Function along Hyperbolic Curve* (`arXi
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,7 +107,13 @@ def support (P : RealPartition a b) : Finset ℝ := Finset.univ.image P.pts
 /-- Membership in `P.support` is equivalent to being one of `P.pts i`. -/
 @[simp, grind =]
 theorem mem_support_iff (P : RealPartition a b) {x : ℝ} :
-    x ∈ P.support ↔ ∃ i : Fin (P.n + 1), P.pts i = x := by simp [support]
+    x ∈ P.support ↔ ∃ i : Fin (P.n + 1), P.pts i = x := by
+  refine ⟨fun hx ↦ ?_, ?_⟩
+  · rw [support, Finset.mem_image] at hx
+    rcases hx with ⟨i, _, hi⟩
+    exact ⟨i, hi⟩
+  · rintro ⟨i, rfl⟩
+    exact Finset.mem_image_of_mem P.pts (Finset.mem_univ i)
 
 /-- Every indexed point `P.pts i` belongs to `P.support`. -/
 theorem pts_mem_support (P : RealPartition a b) (i : Fin (P.n + 1)) : P.pts i ∈ P.support :=
@@ -196,7 +202,7 @@ theorem subset_support_union_right (P Q : RealPartition a b) : Q.support ⊆ (P.
   exact Finset.subset_union_right
 
 /-- The mesh `‖P‖ = max_{0 ≤ k < n} (t_{k+1} - t_k)` of a partition `P`. -/
-def mesh (P : RealPartition a b) : ℝ :=
+@[expose] def mesh (P : RealPartition a b) : ℝ :=
   Finset.univ.sup' ⟨⟨0, P.hn⟩, Finset.mem_univ _⟩ fun k : Fin P.n ↦ P.pts k.succ - P.pts k.castSucc
 
 /-- Unfolding formula for `RealPartition.mesh`. -/
@@ -370,7 +376,7 @@ theorem mesh_union_le_right (P Q : RealPartition a b) : (P.union Q).mesh ≤ Q.m
   mesh_mono (P.subset_support_union_right Q)
 
 /-- Uniform partition of `[a, b]` (`a < b`) into `N ≥ 1` equal subintervals. -/
-def uniform (hab : a < b) (N : ℕ) (hN : 1 ≤ N) : RealPartition a b where
+@[expose] def uniform (hab : a < b) (N : ℕ) (hN : 1 ≤ N) : RealPartition a b where
   n := N
   hn := hN
   pts i := a + (i.1 : ℝ) / (N : ℝ) * (b - a)
@@ -475,7 +481,7 @@ end RealPartition
 /-! ### 2. Polygonal variation and Conway Proposition 1.3 -/
 
 /-- Polygonal variation `v(γ; P) = ∑ k, ‖γ(t_{k+1}) - γ(t_k)‖` of `γ : ℝ → ℂ` over `P`. -/
-def realPartVar (γ : ℝ → ℂ) {a b : ℝ} (P : RealPartition a b) : ℝ :=
+@[expose] def realPartVar (γ : ℝ → ℂ) {a b : ℝ} (P : RealPartition a b) : ℝ :=
   ∑ k : Fin P.n, ‖γ (P.pts k.succ) - γ (P.pts k.castSucc)‖
 
 /-- Unfolding formula for `realPartVar`. -/
@@ -647,6 +653,10 @@ theorem isPiecewiseC1On_toReal_eVariationOn_eq_integral_norm_deriv {γ : ℝ →
     (eVariationOn γ (Set.Icc a b)).toReal = ∫ t in a..b, ‖deriv γ t‖ :=
   Set.uIcc_of_le hab ▸ ((isPiecewiseC1On_absolutelyContinuousOnInterval hγ
     ).integral_norm_deriv_eq_eVariationOn_toReal hab).symm
+
+attribute [nolint defsWithUnderscore] RealPartition.n RealPartition.pts RealPartition.support
+  RealPartition.ofFinset RealPartition.union RealPartition.mesh RealPartition.embedIdx
+  RealPartition.uniform realPartVar
 
 end Papers.arxiv_2207_08354
 

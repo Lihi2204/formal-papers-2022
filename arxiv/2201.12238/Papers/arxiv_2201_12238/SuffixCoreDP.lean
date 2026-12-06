@@ -44,8 +44,7 @@ Ge, and Zhang (`arXiv:2201.12238v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section IV (, ,
-, lines 256–302) of
+Corresponds to Section IV (Algorithm 1, Construction 3, and Table 4, lines 256–302) of
 `Coding-for-locally-balanced-ISIT.tex`.
 
 ## Formalization Notes
@@ -53,7 +52,7 @@ Corresponds to Section IV (, ,
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12238
 
@@ -63,10 +62,25 @@ section SuffixTreeDP
 inductive BinTree (α : Type*) : Type _
   | leaf : α → BinTree α
   | node : BinTree α → BinTree α → BinTree α
-  deriving DecidableEq
+
+/-- Exposed structural equality decision procedure for `BinTree`. -/
+@[expose] def binTreeDecEq {α : Type*} [DecidableEq α] : (a b : BinTree α) → Decidable (a = b)
+  | .leaf a, .leaf b =>
+      if h : a = b then isTrue (by subst h; rfl)
+      else isFalse (by intro heq; cases heq; exact h rfl)
+  | .node l1 r1, .node l2 r2 =>
+      match binTreeDecEq l1 l2, binTreeDecEq r1 r2 with
+      | isTrue hl, isTrue hr => isTrue (by subst hl; subst hr; rfl)
+      | isFalse hl, _ => isFalse (by intro heq; cases heq; exact hl rfl)
+      | _, isFalse hr => isFalse (by intro heq; cases heq; exact hr rfl)
+  | .leaf _, .node _ _ => isFalse (by intro h; cases h)
+  | .node _ _, .leaf _ => isFalse (by intro h; cases h)
+
+instance instDecidableEqBinTree {α : Type*} [DecidableEq α] : DecidableEq (BinTree α) :=
+  binTreeDecEq
 
 /-- Tabulate `f` on `base ..< base + 2 ^ p` as a balanced binary tree of height `p`. -/
-def ofFnTree {α : Type*} (f : ℕ → α) : ℕ → ℕ → BinTree α
+@[expose] def ofFnTree {α : Type*} (f : ℕ → α) : ℕ → ℕ → BinTree α
   | 0, base => .leaf (f base)
   | p + 1, base => .node (ofFnTree f p base) (ofFnTree f p (base + 2 ^ p))
 
@@ -90,7 +104,7 @@ lemma ofFnTree_congr {α : Type*} {f g : ℕ → α} :
           exact h (2 ^ p + i) (by rw [Nat.pow_succ']; omega)
 
 /-- Convert a `BinTree Bool` mask to `0`/`1` `BinTree ℕ` indicator leaves. -/
-def mapBoolToNatTree : BinTree Bool → BinTree ℕ
+@[expose] def mapBoolToNatTree : BinTree Bool → BinTree ℕ
   | .leaf true => .leaf 1
   | .leaf false => .leaf 0
   | .node l r => .node (mapBoolToNatTree l) (mapBoolToNatTree r)
@@ -116,7 +130,7 @@ private lemma mapBoolToNatTree_ofFnTree (m : ℕ → Bool) :
         mapBoolToNatTree_ofFnTree m p (base + 2 ^ p), ofFnTree]
 
 /-- Filter a `BinTree Bool` mask by `twoPowS ≤ deg` against a `BinTree ℕ` degree tree. -/
-def andThresholdTree (twoPowS : ℕ) : BinTree Bool → BinTree ℕ → BinTree Bool
+@[expose] def andThresholdTree (twoPowS : ℕ) : BinTree Bool → BinTree ℕ → BinTree Bool
   | .leaf true, .leaf deg => .leaf (decide (twoPowS ≤ deg))
   | .leaf false, .leaf _ => .leaf false
   | .node ml mr, .node dl dr =>
@@ -146,7 +160,7 @@ private lemma andThresholdTree_ofFnTree (twoPowS : ℕ) (m : ℕ → Bool) (d : 
         andThresholdTree_ofFnTree twoPowS m d p (base + 2 ^ p), ofFnTree]
 
 /-- Existential check over a `BinTree Bool` mask. -/
-def anyTree : BinTree Bool → Bool
+@[expose] def anyTree : BinTree Bool → Bool
   | .leaf b => b
   | .node l r => anyTree l || anyTree r
 
@@ -183,7 +197,7 @@ private lemma anyTree_ofFnTree (m : ℕ → Bool) :
         · exact Or.inr ⟨i - 2 ^ p, by omega, by rwa [add_assoc, Nat.add_sub_cancel' (by omega)]⟩
 
 /-- `O(p)`-depth strict spine evaluation helper for `BinTree Bool`. -/
-def strictBoolTree : BinTree Bool → BinTree Bool
+@[expose] def strictBoolTree : BinTree Bool → BinTree Bool
   | .leaf true => .leaf true
   | .leaf false => .leaf false
   | .node l r =>
@@ -202,7 +216,7 @@ private lemma strictBoolTree_eq : ∀ t : BinTree Bool, strictBoolTree t = t
       cases l <;> cases r <;> rfl
 
 /-- Strict evaluation wrapper for `BinTree Bool` with `O(p)` recursion depth. -/
-def forceBoolTree {α : Type*} (t : BinTree Bool) (k : BinTree Bool → α) : α :=
+@[expose] def forceBoolTree {α : Type*} (t : BinTree Bool) (k : BinTree Bool → α) : α :=
   match strictBoolTree t with
   | t' => k t'
 
@@ -212,7 +226,7 @@ private lemma forceBoolTree_eq {α : Type*} (t : BinTree Bool) (k : BinTree Bool
   rw [strictBoolTree_eq]
 
 /-- Reify a nibble `0 ..< 16` into a concrete `ℕ` literal to collapse arithmetic thunks. -/
-def reifyNibble (b : ℕ) : ℕ :=
+@[expose] def reifyNibble (b : ℕ) : ℕ :=
   if b < 8 then
     if b < 4 then (if b < 2 then (if b == 0 then 0 else 1) else (if b == 2 then 2 else 3))
     else (if b < 6 then (if b == 4 then 4 else 5) else (if b == 6 then 6 else 7))
@@ -225,7 +239,7 @@ private lemma reifyNibble_eq (b : ℕ) (hb : b < 16) : reifyNibble b = b := by
   split_ifs <;> simp_all <;> omega
 
 /-- Reify any `x < 65536` into a literal-free sum of `4` nibbles, leaving `x ≥ 65536` unchanged. -/
-def reifyNat16 (x : ℕ) : ℕ :=
+@[expose] def reifyNat16 (x : ℕ) : ℕ :=
   if x < 65536 then
     reifyNibble (x % 16) + 16 * (reifyNibble ((x / 16) % 16) +
       16 * (reifyNibble ((x / 256) % 16) + 16 * reifyNibble (x / 4096)))
@@ -240,7 +254,7 @@ private lemma reifyNat16_eq (x : ℕ) : reifyNat16 x = x := by
   · rfl
 
 /-- `O(p)`-depth strict spine and leaf reification helper for `BinTree ℕ`. -/
-def strictNatTree : BinTree ℕ → BinTree ℕ
+@[expose] def strictNatTree : BinTree ℕ → BinTree ℕ
   | .leaf x => .leaf (reifyNat16 x)
   | .node l r =>
       match strictNatTree l, strictNatTree r with
@@ -257,7 +271,7 @@ private lemma strictNatTree_eq : ∀ t : BinTree ℕ, strictNatTree t = t
       cases l <;> cases r <;> rfl
 
 /-- Spine-strict evaluation helper for `BinTree ℕ` across DP iterations. -/
-def forceNatTree {α : Type*} (t : BinTree ℕ) (k : BinTree ℕ → α) : α :=
+@[expose] def forceNatTree {α : Type*} (t : BinTree ℕ) (k : BinTree ℕ → α) : α :=
   match strictNatTree t with
   | t' => k t'
 
@@ -267,7 +281,7 @@ private lemma forceNatTree_eq {α : Type*} (t : BinTree ℕ) (k : BinTree ℕ �
   rw [strictNatTree_eq]
 
 /-- `O(p)`-depth strict evaluation helper for `BinTree (Bool × Bool)` transition tables. -/
-def strictWbTree : BinTree (Bool × Bool) → BinTree (Bool × Bool)
+@[expose] def strictWbTree : BinTree (Bool × Bool) → BinTree (Bool × Bool)
   | .leaf (true, true) => .leaf (true, true)
   | .leaf (true, false) => .leaf (true, false)
   | .leaf (false, true) => .leaf (false, true)
@@ -290,6 +304,7 @@ private lemma strictWbTree_eq : ∀ t : BinTree (Bool × Bool), strictWbTree t =
       cases l <;> cases r <;> rfl
 
 /-- Strict evaluation helper for `BinTree (Bool × Bool)` transition tables. -/
+@[expose]
 def forceWbTree {α : Type*} (t : BinTree (Bool × Bool)) (k : BinTree (Bool × Bool) → α) : α :=
   match strictWbTree t with
   | t' => k t'
@@ -300,7 +315,7 @@ private lemma forceWbTree_eq {α : Type*} (t : BinTree (Bool × Bool))
   rw [strictWbTree_eq]
 
 /-- Bounded fixed-point iteration on `BinTree Bool` with strict intermediate masks. -/
-def peelFixBool : ℕ → (BinTree Bool → BinTree Bool) → BinTree Bool → BinTree Bool
+@[expose] def peelFixBool : ℕ → (BinTree Bool → BinTree Bool) → BinTree Bool → BinTree Bool
   | 0, _, x => x
   | k + 1, f, x =>
       forceBoolTree (f x) fun y ↦
@@ -341,7 +356,7 @@ lemma peelFixBool_exists_iterate (f : BinTree Bool → BinTree Bool) :
         exact ⟨r + 1, Nat.succ_le_succ hr, by rwa [Function.iterate_succ_apply]⟩
 
 /-- Largest `s ≤ m` satisfying `P s = true`, or `0` if none exists. -/
-def findMaxSat (P : ℕ → Bool) : ℕ → ℕ
+@[expose] def findMaxSat (P : ℕ → Bool) : ℕ → ℕ
   | 0 => 0
   | s + 1 => if P (s + 1) then s + 1 else findMaxSat P s
 
@@ -362,7 +377,7 @@ private lemma findMaxSat_eq_sup (P : ℕ → Bool) :
       · simp
 
 /-- Pure `ℕ` local-balance check for a `(p + 1)`-bit window with total Hamming weight `wt`. -/
-def windowWtBalanced (p δ wt : ℕ) : Bool :=
+@[expose] def windowWtBalanced (p δ wt : ℕ) : Bool :=
   let lo := if 2 * δ ≤ p + 1 then (p + 1 - 2 * δ + 1) / 2 else 0
   let hi := (p + 1 + 2 * δ) / 2
   lo ≤ wt && wt ≤ hi
@@ -383,7 +398,7 @@ private lemma windowWtBalanced_eq_true (p δ wt : ℕ) :
   split_ifs <;> omega
 
 /-- Local-balance window check for a `p`-bit word `τ` followed by bit `b`. -/
-def windowBalancedBool (p δ τ b : ℕ) : Bool :=
+@[expose] def windowBalancedBool (p δ τ b : ℕ) : Bool :=
   windowWtBalanced p δ (popcountBits p τ + b)
 
 /-- Definitional unfolding of `windowBalancedBool`. -/
@@ -392,7 +407,7 @@ lemma windowBalancedBool_def (p δ τ b : ℕ) :
   rfl
 
 /-- Precomputed `(windowBalancedBool p δ σ 0, windowBalancedBool p δ σ 1)` tree for `σ < 2 ^ p`. -/
-def wbTree (p δ : ℕ) : BinTree (Bool × Bool) :=
+@[expose] def wbTree (p δ : ℕ) : BinTree (Bool × Bool) :=
   ofFnTree (fun σ ↦ (windowBalancedBool p δ σ 0, windowBalancedBool p δ σ 1)) p 0
 
 /-- Definitional unfolding of `wbTree`. -/
@@ -403,7 +418,7 @@ lemma wbTree_def (p δ : ℕ) :
 
 /-- Fused leafwise linear combination of two height-`p` `BinTree ℕ` subtrees guarded by a
 height-`(p + 1)` `BinTree (Bool × Bool)` transition table without allocating duplicated leaves. -/
-def fusedRevDpStep : BinTree (Bool × Bool) → BinTree ℕ → BinTree ℕ → BinTree ℕ
+@[expose] def fusedRevDpStep : BinTree (Bool × Bool) → BinTree ℕ → BinTree ℕ → BinTree ℕ
   | .node (.leaf (b00, b01)) (.leaf (b10, b11)), .leaf x0, .leaf x1 =>
       .node
         (.leaf ((if b00 then x0 else 0) + (if b01 then x1 else 0)))
@@ -477,12 +492,12 @@ private lemma fusedRevDpStep_ofFnTree (wbFn : ℕ → Bool × Bool) (f0 f1 : ℕ
         simp only [add_assoc]
 
 /-- Leafwise linear combination for the degenerate `p = 0` case. -/
-def zipRevDpStepZero : BinTree (Bool × Bool) → BinTree ℕ → BinTree ℕ
+@[expose] def zipRevDpStepZero : BinTree (Bool × Bool) → BinTree ℕ → BinTree ℕ
   | .leaf (b0, b1), .leaf x => .leaf ((if b0 then x else 0) + (if b1 then x else 0))
   | _, _ => .leaf 0
 
 /-- One backward DP step computing out-degrees for all `2 ^ p` suffixes simultaneously. -/
-def revDpStepTree : ℕ → BinTree (Bool × Bool) → BinTree ℕ → BinTree ℕ
+@[expose] def revDpStepTree : ℕ → BinTree (Bool × Bool) → BinTree ℕ → BinTree ℕ
   | 0, wb, t => zipRevDpStepZero wb t
   | _ + 1, wb, .node tL tR => fusedRevDpStep wb tL tR
   | _ + 1, _, .leaf _ => .leaf 0
@@ -510,7 +525,7 @@ private lemma revDpStepTree_ofFnTree (p δ : ℕ) (g : ℕ → ℕ) :
       rw [add_comm (2 ^ p) (σ / 2)]
 
 /-- Strict `m`-step backward DP evaluator reifying every `4` steps to prevent thunk blowup. -/
-def revDpIterTree (p : ℕ) (wb : BinTree (Bool × Bool)) : ℕ → BinTree ℕ → BinTree ℕ
+@[expose] def revDpIterTree (p : ℕ) (wb : BinTree (Bool × Bool)) : ℕ → BinTree ℕ → BinTree ℕ
   | 0, t => t
   | k + 1, t =>
       let next := revDpStepTree p wb t
@@ -527,7 +542,7 @@ lemma revDpIterTree_eq_iterate (p : ℕ) (wb : BinTree (Bool × Bool)) :
         simp [forceNatTree_eq, revDpIterTree_eq_iterate p wb k, Function.iterate_succ_apply]
 
 /-- Fast `(ℓ - 1)`-bit suffix-class DP computation of the maximum out-core exponent `s(m)`. -/
-def suffixCoreExp (ℓ δ m : ℕ) : ℕ :=
+@[expose] def suffixCoreExp (ℓ δ m : ℕ) : ℕ :=
   let p := ℓ - 1
   let n := 2 ^ p
   let initMask := ofFnTree (fun _ ↦ true) p 0
@@ -785,9 +800,12 @@ private lemma revDpCount_succ (p δ k : ℕ) (g₀ : ℕ → ℕ) (σ : ℕ) (h�
         · rw [ite_eq_left_iff.mpr fun h ↦ False.elim (h hwb), revDpCount]
           refine Finset.sum_congr rfl fun v _ ↦ ?_
           have hsuf0 : bitsToNat (suffixWord 0 (0 + (k + 1)) (Nat.le_add_right 0 (k + 1))
-              (Fin.append (natToBits 0 0) (Fin.cons c v : Fin (k + 1) → ZMod 2))) = 0 := rfl
+              (Fin.append (natToBits 0 0)
+                (Fin.cons c v : Fin (k + 1) → ZMod 2))) = 0 := by
+            exact Nat.lt_one_iff.mp (bitsToNat_lt _)
           have hsuf1 : bitsToNat (suffixWord 0 (0 + k) (Nat.le_add_right 0 k)
-              (Fin.append (natToBits 0 0) v)) = 0 := rfl
+              (Fin.append (natToBits 0 0) v)) = 0 := by
+            exact Nat.lt_one_iff.mp (bitsToNat_lt _)
           rw [hsuf0, hsuf1]
           exact if_congr (by simp [hlb_c v, hwb]) rfl rfl
         · rw [ite_eq_right_iff.mpr fun h ↦ False.elim (hwb h)]
@@ -897,7 +915,7 @@ private lemma revDpCount_eq_abstractSuffixOutDeg (ℓ δ m : ℕ) (hℓ : 1 ≤ 
             have h2 : (⟨i + j.1, by omega⟩ : Fin ((ℓ - 1) + (ℓ - 1))) =
                 Fin.natAdd (ℓ - 1) ⟨i + j.1 - (ℓ - 1), by omega⟩ := by ext; simp; omega
             rw [h1, Fin.append_right, h2, Fin.append_right]
-            rfl
+            simp [prefixWord_apply]
         rwa [hslice] at hs
     · rintro ⟨hv, hcross⟩ i hi
       by_cases hip : ℓ - 1 ≤ i
@@ -928,7 +946,7 @@ private lemma revDpCount_eq_abstractSuffixOutDeg (ℓ δ m : ℕ) (hℓ : 1 ≤ 
             have h2 : (⟨i + j.1, by omega⟩ : Fin ((ℓ - 1) + (ℓ - 1))) =
                 Fin.natAdd (ℓ - 1) ⟨i + j.1 - (ℓ - 1), by omega⟩ := by ext; simp; omega
             rw [h1, Fin.append_right, h2, Fin.append_right]
-            rfl
+            simp [prefixWord_apply]
         rw [hslice]
         exact hcross i hi'
   by_cases h0 : Coding.IsLocallyBalanced ((ℓ - 1) + 1) δ (Fin.append (natToBits (ℓ - 1) σ) v)
@@ -1174,7 +1192,7 @@ theorem algorithm1OutDegExp_le_of_peel_empty {ℓ δ m s : ℕ} (hℓ1 : 1 ≤ �
     · obtain ⟨d, hd⟩ : ∃ d, r = 2 ^ p + d := ⟨r - 2 ^ p, by omega⟩
       have h2 : (abstractSuffixPeel ℓ δ m (s + 1) hm)^[2 ^ p + 1] Finset.univ =
           (abstractSuffixPeel ℓ δ m (s + 1) hm)^[2 ^ p] Finset.univ := by
-        rw [Function.iterate_succ_apply']
+        rw [Function.iterate_succ_apply', ← abstractSuffixCore_def]
         exact abstractSuffixPeel_abstractSuffixCore_eq ℓ δ m (s + 1) hm
       have heq := iterate_add_eq_of_succ_eq (abstractSuffixPeel ℓ δ m (s + 1) hm) h2 d
       rw [← hd, hiter_empty] at heq

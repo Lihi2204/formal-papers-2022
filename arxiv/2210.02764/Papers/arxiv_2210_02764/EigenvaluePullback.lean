@@ -22,7 +22,7 @@ import Mathlib.Analysis.Matrix.PosDef
 # Regularized Hessian Pullback Metric and Rank-Deficient Pushforward for Rayleigh Quotients
 
 Formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
-of Section 4.3 Part 2 (, Eq. `\ref{matrix::Hamiltonian}`) of Shaojun Dong,
+of Section 4.3 Part 2 (Eq. (27), `NG.tex:409`) of Shaojun Dong,
 Fengyu Le, Meng Zhang, Si-Jing Tao, Chao Wang, Yong-Jian Han, and Guo-Ping Guo, *Generalization to
 the Natural Gradient Descent* (`arXiv:2210.02764`):
 
@@ -88,6 +88,7 @@ private lemma mulVec_dotProduct {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
 section RayleighPullbackMetric
 
 /-- Regularized Hessian pullback metric `G^{eig}(x) = J(x)^T (H + ε I) J(x)`. -/
+@[nolint defsWithUnderscore]
 def eigPullbackMetric {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) (ε : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   pullbackMetricMatrix (coordJacobianMatrix rayleighRefMap x) (regHessianMatrix H ε)
@@ -188,6 +189,7 @@ theorem coordJacobianMatrix_rayleighRefMap_transpose_mulVec {n : ℕ}
 
 /-- Explicit `G_Y`-orthogonal projection matrix onto `x^⊥ = im(d(rayleighRefMap)_x)`:
 $P_{x^\perp, G_Y} = I - \frac{1}{x^{\mathsf{T}} G_Y^{-1} x} (G_Y^{-1} x) x^{\mathsf{T}}$. -/
+@[nolint defsWithUnderscore]
 def rayleighOrthProjMatrix {n : ℕ} (G_Y : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   1 - ((x.ofLp ⬝ᵥ (G_Y⁻¹ *ᵥ x.ofLp))⁻¹) • Matrix.vecMulVec (G_Y⁻¹ *ᵥ x.ofLp) x.ofLp

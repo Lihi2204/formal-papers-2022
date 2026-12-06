@@ -23,6 +23,7 @@ public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Prod
@@ -40,8 +41,9 @@ distributed mirror descent algorithm with operator extrapolation for `arXiv:2205
 
 - Carriers & aggregation: `StrategySpace`, `JointStrategy`, `jointStrategySet`,
   `jointStrategySet_nonempty`, `convex_jointStrategySet`, `isCompact_jointStrategySet`,
-  `strategyAggregate`, `rivalAggregate`, `localAggOperator`, `continuous_localAggOperator`,
-  `pseudoGradComponent`, `pseudoGrad`, `continuous_pseudoGrad`.
+  `strategyAggregate`, `rivalAggregate`, `localAggOperator`, `continuousOn_localAggOperator`,
+  `continuous_localAggOperator`, `pseudoGradComponent`, `pseudoGrad`, `continuousOn_pseudoGrad`,
+  `continuous_pseudoGrad`.
 - Equilibria & variational inequalities: `IsAggregativeNashEquilibrium`,
   `isAggregativeNashEquilibrium_iff`,
   `isAggregativeNashEquilibrium_iff_isVariationalInequalitySol`,
@@ -55,32 +57,26 @@ distributed mirror descent algorithm with operator extrapolation for `arXiv:2205
 
 ## Source correspondence
 
-- `Automatica_OE_AggregativeGame_0301.tex` (`arXiv:2205.07003`):
-  - Section 2.1: `StrategySpace`, `JointStrategy`, `strategyAggregate`,
-    `rivalAggregate`, `IsAggregativeNashEquilibrium`.
-  - Section 2.2 (`\label{ass-graph}`, `\eqref{def-phi}`, `\eqref{VI}`,
-    `\eqref{def-bdst}`, `\eqref{def-tC}`): `IsValidGraphSequence`,
-    `IsValidPayoffGame`, `localAggOperator`, `continuous_localAggOperator`,
-    `pseudoGradComponent`, `pseudoGrad`, `continuous_pseudoGrad`,
-    `isAggregativeNashEquilibrium_iff_isVariationalInequalitySol`,
+- `Automatica_OE_AggregativeGame_0301.tex` (`arXiv:2205.07003v1`):
+  - Section 2.1 (`Automatica_OE_AggregativeGame_0301.tex:288-314`): `StrategySpace`,
+    `JointStrategy`, `strategyAggregate`, `rivalAggregate`, `IsAggregativeNashEquilibrium`.
+  - Section 2.2 (`Automatica_OE_AggregativeGame_0301.tex:315-380`, Assumption 1, Eq. (3)--(6)):
+    `IsValidGraphSequence`, `IsValidPayoffGame`, `localAggOperator`,
+    `continuousOn_localAggOperator`, `continuous_localAggOperator`, `pseudoGradComponent`,
+    `pseudoGrad`, `continuousOn_pseudoGrad`,
+    `continuous_pseudoGrad`, `isAggregativeNashEquilibrium_iff_isVariationalInequalitySol`,
     `exists_aggregativeNashEquilibrium`,
     `existsUnique_aggregativeNashEquilibrium_of_stronglyMonotone`, `playerBound`,
     `totalStrategyBound`, `consensusConstant`, `IsLipschitzGame`.
-  - Section 3.1 (`\eqref{def_breg}`, `\eqref{alg-consensus}`,
-    `\eqref{alg-strategy0}`, `\eqref{alg-average}`): `bregmanDiv`, `algConsensus`,
-    `algStrategyUpdate`, `algAverageUpdate`, `AlgTrajectory`.
-  - Section 3.2 (`\eqref{def-hatD3}`, `\eqref{def-C}`):
+  - Section 3.1 (`Automatica_OE_AggregativeGame_0301.tex:407-455`, Eqs. (7)--(10)): `bregmanDiv`,
+    `algConsensus`, `algStrategyUpdate`, `algAverageUpdate`, `AlgTrajectory`.
+  - Section 3.2 (`Automatica_OE_AggregativeGame_0301.tex:473-534`, Eqs. (13), (20)):
     `jointBregmanDiv`, `IsStronglyMonotoneGame`, `gradBound`.
-  - Section 4.3 (`\eqref{equi}`): `sum_v_eq_strategyAggregate`.
-
-## Formalization Notes
-
-- Assumption 1 omits the self-loop lower bound $w_{ii,k} \ge \eta$ required
-  by Nedić and Ozdaglar (2009, Assumption 2(b) and Proposition 1); `IsValidGraphSequence` includes
-  `selfLoop_ge : ∀ k i, η ≤ W k i i`.
+  - Section 4.3 (`Automatica_OE_AggregativeGame_0301.tex:887`, Eq. (47)):
+    `sum_v_eq_strategyAggregate`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped InnerProductSpace Topology
@@ -103,14 +99,14 @@ def jointStrategySet {N m : ℕ} (X : Fin N → Set (StrategySpace m)) : Set (Jo
   {x | ∀ i, x i ∈ X i}
 
 theorem jointStrategySet_def {N m : ℕ} (X : Fin N → Set (StrategySpace m)) :
-    jointStrategySet X = {x | ∀ i, x i ∈ X i} :=
-  rfl
+    jointStrategySet X = {x | ∀ i, x i ∈ X i} := by
+  unfold jointStrategySet; rfl
 
 @[simp, grind =]
 theorem mem_jointStrategySet {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {x : JointStrategy N m} :
-    x ∈ jointStrategySet X ↔ ∀ i, x i ∈ X i :=
-  Iff.rfl
+    x ∈ jointStrategySet X ↔ ∀ i, x i ∈ X i := by
+  unfold jointStrategySet; rfl
 
 /-- Nonemptiness of $X = \prod_{i=1}^N X_i$ when each $X_i$ is nonempty. -/
 theorem jointStrategySet_nonempty {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
@@ -142,16 +138,16 @@ def strategyAggregate {N m : ℕ} (x : JointStrategy N m) : StrategySpace m :=
   ∑ j : Fin N, x j
 
 theorem strategyAggregate_def {N m : ℕ} (x : JointStrategy N m) :
-    strategyAggregate x = ∑ j : Fin N, x j :=
-  rfl
+    strategyAggregate x = ∑ j : Fin N, x j := by
+  unfold strategyAggregate; rfl
 
 /-- Rival aggregate strategy $\sigma(\mathbf{x}_{-i}) = \sum_{j \neq i} x_j \in \mathbb{R}^m$. -/
 def rivalAggregate {N m : ℕ} (x : JointStrategy N m) (i : Fin N) : StrategySpace m :=
   ∑ j ∈ Finset.univ.erase i, x j
 
 theorem rivalAggregate_def {N m : ℕ} (x : JointStrategy N m) (i : Fin N) :
-    rivalAggregate x i = ∑ j ∈ Finset.univ.erase i, x j :=
-  rfl
+    rivalAggregate x i = ∑ j ∈ Finset.univ.erase i, x j := by
+  unfold rivalAggregate; rfl
 
 /-- Decomposition $\sigma(\mathbf{x}) = x_i + \sigma(\mathbf{x}_{-i})$. -/
 theorem strategyAggregate_eq_add_rivalAggregate {N m : ℕ} (x : JointStrategy N m) (i : Fin N) :
@@ -172,72 +168,79 @@ theorem strategyAggregate_update {N m : ℕ} (x : JointStrategy N m) (i : Fin N)
   rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
 
 /-- Player $i$'s local operator $F_i(x_i, z) = \nabla_{x_i} f_i(x_i, z) + \nabla_\sigma f_i(x_i, z)$
-(`\eqref{def-phi}`). -/
+(`Eq. (3)`). -/
 noncomputable def localAggOperator {m : ℕ} (f : StrategySpace m → StrategySpace m → ℝ)
     (xi z : StrategySpace m) : StrategySpace m :=
   gradient (fun u ↦ f u z) xi + gradient (fun σ ↦ f xi σ) z
 
 theorem localAggOperator_def {m : ℕ} (f : StrategySpace m → StrategySpace m → ℝ)
     (xi z : StrategySpace m) :
-    localAggOperator f xi z = gradient (fun u ↦ f u z) xi + gradient (fun σ ↦ f xi σ) z :=
-  rfl
+    localAggOperator f xi z = gradient (fun u ↦ f u z) xi + gradient (fun σ ↦ f xi σ) z := by
+  unfold localAggOperator; rfl
+
+/-- Continuity of the local operator $(x_i, z) \mapsto F_i(x_i, z)$ at $p$ when $f_i$ is $C^1$
+at $p$. -/
+theorem continuousAt_localAggOperator {m : ℕ} {f : StrategySpace m → StrategySpace m → ℝ}
+    {p : StrategySpace m × StrategySpace m}
+    (hf : ContDiffAt ℝ 1 (fun q : StrategySpace m × StrategySpace m ↦ f q.1 q.2) p) :
+    ContinuousAt (fun q : StrategySpace m × StrategySpace m ↦ localAggOperator f q.1 q.2) p := by
+  let F : StrategySpace m × StrategySpace m → ℝ := fun q ↦ f q.1 q.2
+  let g₁ : StrategySpace m × StrategySpace m → StrategySpace m := fun q ↦
+    (InnerProductSpace.toDual ℝ (StrategySpace m)).symm
+      ((fderiv ℝ F q).comp ((ContinuousLinearMap.id ℝ (StrategySpace m)).prod 0))
+  let g₂ : StrategySpace m × StrategySpace m → StrategySpace m := fun q ↦
+    (InnerProductSpace.toDual ℝ (StrategySpace m)).symm
+      ((fderiv ℝ F q).comp
+        ((0 : StrategySpace m →L[ℝ] StrategySpace m).prod
+          (ContinuousLinearMap.id ℝ (StrategySpace m))))
+  have hg₁ : ContinuousAt g₁ p :=
+    (InnerProductSpace.toDual ℝ (StrategySpace m)).symm.continuous.continuousAt.comp
+      (((ContinuousLinearMap.compL ℝ (StrategySpace m) (StrategySpace m × StrategySpace m) ℝ).flip
+        ((ContinuousLinearMap.id ℝ (StrategySpace m)).prod 0)).continuous.continuousAt.comp
+        (hf.continuousAt_fderiv one_ne_zero))
+  have hg₂ : ContinuousAt g₂ p :=
+    (InnerProductSpace.toDual ℝ (StrategySpace m)).symm.continuous.continuousAt.comp
+      (((ContinuousLinearMap.compL ℝ (StrategySpace m) (StrategySpace m × StrategySpace m) ℝ).flip
+        ((0 : StrategySpace m →L[ℝ] StrategySpace m).prod
+          (ContinuousLinearMap.id ℝ (StrategySpace m)))).continuous.continuousAt.comp
+        (hf.continuousAt_fderiv one_ne_zero))
+  have hev : (fun q : StrategySpace m × StrategySpace m ↦ localAggOperator f q.1 q.2) =ᶠ[𝓝 p]
+      fun q ↦ g₁ q + g₂ q := by
+    filter_upwards [hf.eventually (by simp)] with q hq
+    have hq_diff : DifferentiableAt ℝ F q := hq.differentiableAt_one
+    have hc1 : fderiv ℝ (fun u ↦ f u q.2) q.1 =
+        (fderiv ℝ F q).comp ((ContinuousLinearMap.id ℝ (StrategySpace m)).prod 0) := by
+      have h1 : (fun u ↦ f u q.2) = F ∘ (fun u ↦ (u, q.2)) := rfl
+      have h2 : HasFDerivAt (fun u ↦ (u, q.2))
+          ((ContinuousLinearMap.id ℝ (StrategySpace m)).prod 0) q.1 :=
+        (hasFDerivAt_id (𝕜 := ℝ) q.1).prodMk (hasFDerivAt_const (𝕜 := ℝ) q.2 q.1)
+      rw [h1, fderiv_comp q.1 hq_diff h2.differentiableAt, h2.fderiv]
+    have hc2 : fderiv ℝ (fun σ ↦ f q.1 σ) q.2 =
+        (fderiv ℝ F q).comp
+          ((0 : StrategySpace m →L[ℝ] StrategySpace m).prod
+            (ContinuousLinearMap.id ℝ (StrategySpace m))) := by
+      have h1 : (fun σ ↦ f q.1 σ) = F ∘ (fun σ ↦ (q.1, σ)) := rfl
+      have h2 : HasFDerivAt (fun σ ↦ (q.1, σ))
+          ((0 : StrategySpace m →L[ℝ] StrategySpace m).prod
+            (ContinuousLinearMap.id ℝ (StrategySpace m))) q.2 :=
+        (hasFDerivAt_const (𝕜 := ℝ) q.1 q.2).prodMk (hasFDerivAt_id (𝕜 := ℝ) q.2)
+      rw [h1, fderiv_comp q.2 hq_diff h2.differentiableAt, h2.fderiv]
+    simp only [localAggOperator_def, gradient, hc1, hc2, g₁, g₂]
+  exact (hg₁.add hg₂).congr hev.symm
+
+/-- Continuity of the local operator $(x_i, z) \mapsto F_i(x_i, z)$ on $S$ when $f_i$ is $C^1$
+at every point of $S$. -/
+theorem continuousOn_localAggOperator {m : ℕ} {f : StrategySpace m → StrategySpace m → ℝ}
+    {S : Set (StrategySpace m × StrategySpace m)}
+    (hf : ∀ p ∈ S, ContDiffAt ℝ 1 (fun q : StrategySpace m × StrategySpace m ↦ f q.1 q.2) p) :
+    ContinuousOn (fun p : StrategySpace m × StrategySpace m ↦ localAggOperator f p.1 p.2) S :=
+  fun p hp ↦ (continuousAt_localAggOperator (hf p hp)).continuousWithinAt
 
 /-- Continuity of the local operator $(x_i, z) \mapsto F_i(x_i, z)$ when $f_i$ is $C^1$. -/
 theorem continuous_localAggOperator {m : ℕ} {f : StrategySpace m → StrategySpace m → ℝ}
     (hf : ContDiff ℝ 1 (fun p : StrategySpace m × StrategySpace m ↦ f p.1 p.2)) :
-    Continuous (fun p : StrategySpace m × StrategySpace m ↦ localAggOperator f p.1 p.2) := by
-  simp only [localAggOperator_def]
-  have hf_diff : Differentiable ℝ (fun q : StrategySpace m × StrategySpace m ↦ f q.1 q.2) :=
-    hf.differentiable one_ne_zero
-  have hg1 : Continuous (fun p : StrategySpace m × StrategySpace m ↦
-      gradient (fun u ↦ f u p.2) p.1) := by
-    have heq : (fun p : StrategySpace m × StrategySpace m ↦ gradient (fun u ↦ f u p.2) p.1) =
-        fun p ↦ (InnerProductSpace.toDual ℝ (StrategySpace m)).symm
-          ((fderiv ℝ (fun q : StrategySpace m × StrategySpace m ↦ f q.1 q.2) p).comp
-            ((ContinuousLinearMap.id ℝ (StrategySpace m)).prod 0)) := by
-      ext p
-      have hc : fderiv ℝ (fun u ↦ f u p.2) p.1 =
-          (fderiv ℝ (fun q : StrategySpace m × StrategySpace m ↦ f q.1 q.2) p).comp
-            ((ContinuousLinearMap.id ℝ (StrategySpace m)).prod 0) := by
-        have h1 : (fun u ↦ f u p.2) =
-            (fun q : StrategySpace m × StrategySpace m ↦ f q.1 q.2) ∘ (fun u ↦ (u, p.2)) := rfl
-        have h2 : HasFDerivAt (fun u ↦ (u, p.2))
-            ((ContinuousLinearMap.id ℝ (StrategySpace m)).prod 0) p.1 :=
-          (hasFDerivAt_id (𝕜 := ℝ) p.1).prodMk (hasFDerivAt_const (𝕜 := ℝ) p.2 p.1)
-        rw [h1, fderiv_comp p.1 (hf_diff p) h2.differentiableAt, h2.fderiv]
-      simp only [gradient, hc]
-    rw [heq]
-    exact (InnerProductSpace.toDual ℝ (StrategySpace m)).symm.continuous.comp
-      (((ContinuousLinearMap.compL ℝ (StrategySpace m) (StrategySpace m × StrategySpace m) ℝ).flip
-        ((ContinuousLinearMap.id ℝ (StrategySpace m)).prod 0)).continuous.comp
-        (hf.continuous_fderiv one_ne_zero))
-  have hg2 : Continuous (fun p : StrategySpace m × StrategySpace m ↦
-      gradient (fun σ ↦ f p.1 σ) p.2) := by
-    have heq : (fun p : StrategySpace m × StrategySpace m ↦ gradient (fun σ ↦ f p.1 σ) p.2) =
-        fun p ↦ (InnerProductSpace.toDual ℝ (StrategySpace m)).symm
-          ((fderiv ℝ (fun q : StrategySpace m × StrategySpace m ↦ f q.1 q.2) p).comp
-            ((0 : StrategySpace m →L[ℝ] StrategySpace m).prod
-              (ContinuousLinearMap.id ℝ (StrategySpace m)))) := by
-      ext p
-      have hc : fderiv ℝ (fun σ ↦ f p.1 σ) p.2 =
-          (fderiv ℝ (fun q : StrategySpace m × StrategySpace m ↦ f q.1 q.2) p).comp
-            ((0 : StrategySpace m →L[ℝ] StrategySpace m).prod
-              (ContinuousLinearMap.id ℝ (StrategySpace m))) := by
-        have h1 : (fun σ ↦ f p.1 σ) =
-            (fun q : StrategySpace m × StrategySpace m ↦ f q.1 q.2) ∘ (fun σ ↦ (p.1, σ)) := rfl
-        have h2 : HasFDerivAt (fun σ ↦ (p.1, σ))
-            ((0 : StrategySpace m →L[ℝ] StrategySpace m).prod
-              (ContinuousLinearMap.id ℝ (StrategySpace m))) p.2 :=
-          (hasFDerivAt_const (𝕜 := ℝ) p.1 p.2).prodMk (hasFDerivAt_id (𝕜 := ℝ) p.2)
-        rw [h1, fderiv_comp p.2 (hf_diff p) h2.differentiableAt, h2.fderiv]
-      simp only [gradient, hc]
-    rw [heq]
-    exact (InnerProductSpace.toDual ℝ (StrategySpace m)).symm.continuous.comp
-      (((ContinuousLinearMap.compL ℝ (StrategySpace m) (StrategySpace m × StrategySpace m) ℝ).flip
-        ((0 : StrategySpace m →L[ℝ] StrategySpace m).prod
-          (ContinuousLinearMap.id ℝ (StrategySpace m)))).continuous.comp
-        (hf.continuous_fderiv one_ne_zero))
-  exact hg1.add hg2
+    Continuous (fun p : StrategySpace m × StrategySpace m ↦ localAggOperator f p.1 p.2) :=
+  continuousOn_univ.mp (continuousOn_localAggOperator fun _ _ ↦ hf.contDiffAt)
 
 /-- Player $i$'s pseudo-gradient component $\phi_i(\mathbf{x}) = F_i(x_i, \sigma(\mathbf{x}))$. -/
 noncomputable def pseudoGradComponent {N m : ℕ}
@@ -247,8 +250,8 @@ noncomputable def pseudoGradComponent {N m : ℕ}
 
 theorem pseudoGradComponent_def {N m : ℕ}
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ) (x : JointStrategy N m) (i : Fin N) :
-    pseudoGradComponent f x i = localAggOperator (f i) (x i) (strategyAggregate x) :=
-  rfl
+    pseudoGradComponent f x i = localAggOperator (f i) (x i) (strategyAggregate x) := by
+  unfold pseudoGradComponent; rfl
 
 /-- Joint pseudo-gradient mapping $\phi(\mathbf{x}) = (\phi_i(\mathbf{x}))_{i=1}^N$. -/
 noncomputable def pseudoGrad {N m : ℕ}
@@ -258,25 +261,22 @@ noncomputable def pseudoGrad {N m : ℕ}
 
 theorem pseudoGrad_def {N m : ℕ}
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ) (x : JointStrategy N m) :
-    pseudoGrad f x = WithLp.toLp 2 (fun i ↦ pseudoGradComponent f x i) :=
-  rfl
+    pseudoGrad f x = WithLp.toLp 2 (fun i ↦ pseudoGradComponent f x i) := by
+  unfold pseudoGrad; rfl
 
 @[simp, grind =]
 theorem pseudoGrad_apply {N m : ℕ}
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ) (x : JointStrategy N m) (i : Fin N) :
-    pseudoGrad f x i = pseudoGradComponent f x i :=
-  rfl
+    pseudoGrad f x i = pseudoGradComponent f x i := by
+  unfold pseudoGrad; rfl
 
-/-- Continuity of the joint pseudo-gradient $\phi(\mathbf{x})$ when each cost function $f_i$ is
-$C^1$ (Section 2.2, line 357). -/
-theorem continuous_pseudoGrad {N m : ℕ} {f : Fin N → StrategySpace m → StrategySpace m → ℝ}
-    (hf : ∀ i, ContDiff ℝ 1 (fun p : StrategySpace m × StrategySpace m ↦ f i p.1 p.2)) :
-    Continuous (pseudoGrad f) := by
-  rw [show pseudoGrad f =
-      (WithLp.equiv 2 (Fin N → StrategySpace m)).symm ∘
-        (fun x i ↦ pseudoGradComponent f x i) from rfl]
-  refine (PiLp.continuous_toLp 2 (fun _ : Fin N ↦ StrategySpace m)).comp ?_
-  refine continuous_pi fun i ↦ ?_
+/-- Continuity of the joint pseudo-gradient $\phi(\mathbf{x})$ on $X$ when each cost function
+$f_i$ is $C^1$ on $X_i \times \mathbb{R}^m$ (`Automatica_OE_AggregativeGame_0301.tex:357`). -/
+theorem continuousOn_pseudoGrad {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
+    {f : Fin N → StrategySpace m → StrategySpace m → ℝ}
+    (hf : ∀ i, ∀ p ∈ X i ×ˢ (Set.univ : Set (StrategySpace m)),
+      ContDiffAt ℝ 1 (fun p : StrategySpace m × StrategySpace m ↦ f i p.1 p.2) p) :
+    ContinuousOn (pseudoGrad f) (jointStrategySet X) := by
   have hagg : Continuous (fun x : JointStrategy N m ↦ strategyAggregate x) := by
     simp only [strategyAggregate_def]
     induction (Finset.univ : Finset (Fin N)) using Finset.induction_on with
@@ -286,8 +286,35 @@ theorem continuous_pseudoGrad {N m : ℕ} {f : Fin N → StrategySpace m → Str
           fun x ↦ x a + ∑ j ∈ s, x j := funext fun x ↦ Finset.sum_insert ha
       rw [h1]
       exact (PiLp.continuous_apply 2 (fun _ : Fin N ↦ StrategySpace m) a).add ih
-  exact (continuous_localAggOperator (hf i)).comp
-    ((PiLp.continuous_apply 2 (fun _ : Fin N ↦ StrategySpace m) i).prodMk hagg)
+  have hfun : pseudoGrad f =
+      WithLp.toLp 2 ∘ (fun x i ↦ pseudoGradComponent f x i) := by
+    ext x i
+    simp [pseudoGrad_apply]
+  rw [hfun]
+  refine (PiLp.continuous_toLp 2 (fun _ : Fin N ↦ StrategySpace m)).comp_continuousOn ?_
+  refine continuousOn_pi.mpr fun i ↦ ?_
+  have hmap : Continuous (fun x : JointStrategy N m ↦ (x i, strategyAggregate x)) :=
+    (PiLp.continuous_apply 2 (fun _ : Fin N ↦ StrategySpace m) i).prodMk hagg
+  intro x hx
+  have hcomp :
+      ContinuousAt
+        ((fun p : StrategySpace m × StrategySpace m ↦ localAggOperator (f i) p.1 p.2) ∘
+          (fun y : JointStrategy N m ↦ (y i, strategyAggregate y))) x :=
+    ContinuousAt.comp
+      (continuousAt_localAggOperator
+        (hf i (x i, strategyAggregate x) ⟨hx i, Set.mem_univ _⟩))
+      hmap.continuousAt
+  simpa only [pseudoGradComponent_def, Function.comp_def] using hcomp.continuousWithinAt
+
+/-- Continuity of the joint pseudo-gradient $\phi(\mathbf{x})$ when each cost function $f_i$ is
+globally $C^1$ (`Automatica_OE_AggregativeGame_0301.tex:357`). -/
+theorem continuous_pseudoGrad {N m : ℕ} {f : Fin N → StrategySpace m → StrategySpace m → ℝ}
+    (hf : ∀ i, ContDiff ℝ 1 (fun p : StrategySpace m × StrategySpace m ↦ f i p.1 p.2)) :
+    Continuous (pseudoGrad f) := by
+  have h := continuousOn_pseudoGrad (X := fun _ ↦ Set.univ) (fun i _ _ ↦ (hf i).contDiffAt)
+  rw [show jointStrategySet (fun _ : Fin N ↦ (Set.univ : Set (StrategySpace m))) = Set.univ from by
+    ext x; simp] at h
+  exact continuousOn_univ.mp h
 
 end CarriersAndOperators
 
@@ -296,16 +323,23 @@ end CarriersAndOperators
 section AssumptionsAndEquilibria
 
 /-- Union-graph strong connectivity over $B$ consecutive steps $\{W_{k+1}, \dots, W_{k+B}\}$
-(Assumption 1(c)): every player $i$ has a directed information path to every
-player $j$ using edges with positive weights in $\bigcup_{l=1}^B \mathcal{E}_{k+l}$. -/
+(Assumption 1(c), `Automatica_OE_AggregativeGame_0301.tex:322-324`): every player $i$ has a
+directed information path to every player $j$ using edges with positive weights in
+$\bigcup_{l=1}^B \mathcal{E}_{k+l}$. -/
 def IsStronglyConnectedUnion {N : ℕ} (W : ℕ → Matrix (Fin N) (Fin N) ℝ) (B : ℕ) (k : ℕ) : Prop :=
   ∀ i j : Fin N, ∃ (p : ℕ) (u : Fin (p + 1) → Fin N),
     u 0 = i ∧ u (Fin.last p) = j ∧
       ∀ r : Fin p, ∃ l ∈ Finset.Icc 1 B, 0 < W (k + l) (u r.succ) (u r.castSucc)
 
+theorem isStronglyConnectedUnion_iff {N : ℕ} (W : ℕ → Matrix (Fin N) (Fin N) ℝ) (B k : ℕ) :
+    IsStronglyConnectedUnion W B k ↔
+      ∀ i j : Fin N, ∃ (p : ℕ) (u : Fin (p + 1) → Fin N),
+        u 0 = i ∧ u (Fin.last p) = j ∧
+          ∀ r : Fin p, ∃ l ∈ Finset.Icc 1 B, 0 < W (k + l) (u r.succ) (u r.castSucc) := by
+  unfold IsStronglyConnectedUnion; rfl
+
 /-- Time-varying doubly stochastic communication graph sequence conditions (Assumption 1,
-supplemented with the self-loop lower bound $w_{ii,k} \ge \eta$ from
-Nedić–Ozdaglar 2009, Assumption 2(b)). -/
+`Automatica_OE_AggregativeGame_0301.tex:319-324`). -/
 structure IsValidGraphSequence {N : ℕ} (W : ℕ → Matrix (Fin N) (Fin N) ℝ) (η : ℝ) (B : ℕ) :
     Prop where
   /-- Positive number of players $N \ge 1$. -/
@@ -318,15 +352,13 @@ structure IsValidGraphSequence {N : ℕ} (W : ℕ → Matrix (Fin N) (Fin N) ℝ
   one_le_B : 1 ≤ B
   /-- Each weight matrix $W_k$ is doubly stochastic. -/
   doublyStochastic : ∀ k, W k ∈ doublyStochastic ℝ (Fin N)
-  /-- Positive self-loop lower bound $w_{ii,k} \ge \eta$. -/
-  selfLoop_ge : ∀ k i, η ≤ W k i i
   /-- Positive edge weight lower bound $w_{ij,k} > 0 \implies w_{ij,k} \ge \eta$. -/
   pos_weight_ge : ∀ k i j, 0 < W k i j → η ≤ W k i j
   /-- Every $B$-step union graph is strongly connected. -/
   union_stronglyConnected : ∀ k, IsStronglyConnectedUnion W B k
 
 /-- Convexity, compactness, and $C^1$ smoothness conditions on strategy sets and expected cost
-functions (Assumption 2). -/
+functions (Assumption 2, `Automatica_OE_AggregativeGame_0301.tex:341-347`). -/
 structure IsValidPayoffGame {N m : ℕ} (X : Fin N → Set (StrategySpace m))
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ) : Prop where
   /-- Each strategy set $X_i$ is nonempty. -/
@@ -339,11 +371,14 @@ structure IsValidPayoffGame {N m : ℕ} (X : Fin N → Set (StrategySpace m))
   on $X_i$ for every fixed rival strategy profile $\mathbf{x}_{-i} \in X_{-i}$. -/
   convex_cost : ∀ i (xMinus : Fin N → StrategySpace m), (∀ j, j ≠ i → xMinus j ∈ X j) →
     ConvexOn ℝ (X i) (fun xi ↦ f i xi (xi + ∑ j ∈ Finset.univ.erase i, xMinus j))
-  /-- Each cost function $(x_i, \sigma) \mapsto f_i(x_i, \sigma)$ is continuously differentiable. -/
-  contDiff_cost : ∀ i, ContDiff ℝ 1 (fun p : StrategySpace m × StrategySpace m ↦ f i p.1 p.2)
+  /-- Each cost function $(x_i, \sigma) \mapsto f_i(x_i, \sigma)$ is continuously differentiable
+  on $X_i \times \mathbb{R}^m$. -/
+  contDiff_cost : ∀ i, ∀ p ∈ X i ×ˢ (Set.univ : Set (StrategySpace m)),
+    ContDiffAt ℝ 1 (fun p : StrategySpace m × StrategySpace m ↦ f i p.1 p.2) p
 
-/-- Nash equilibrium of the aggregative cost-minimization game `\eqref{Ngame_agg}`, formulated
-directly via `GameTheory.IsNashEquilibriumOn` on negated costs. -/
+/-- Nash equilibrium of the aggregative cost-minimization game (Eq. (1),
+`Automatica_OE_AggregativeGame_0301.tex:294-308`), formulated directly via
+`GameTheory.IsNashEquilibriumOn` on negated costs. -/
 def IsAggregativeNashEquilibrium {N m : ℕ} (X : Fin N → Set (StrategySpace m))
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ) (xStar : JointStrategy N m) : Prop :=
   GameTheory.IsNashEquilibriumOn X (fun i (x : Fin N → StrategySpace m) ↦ -f i (x i) (∑ j, x j))
@@ -353,11 +388,11 @@ theorem isAggregativeNashEquilibrium_def {N m : ℕ} (X : Fin N → Set (Strateg
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ) (xStar : JointStrategy N m) :
     IsAggregativeNashEquilibrium X f xStar =
       GameTheory.IsNashEquilibriumOn X
-        (fun i (x : Fin N → StrategySpace m) ↦ -f i (x i) (∑ j, x j)) xStar.ofLp :=
-  rfl
+        (fun i (x : Fin N → StrategySpace m) ↦ -f i (x i) (∑ j, x j)) xStar.ofLp := by
+  unfold IsAggregativeNashEquilibrium; rfl
 
 /-- Characterization of `IsAggregativeNashEquilibrium` in terms of unilateral strategy deviations
-`\eqref{Ngame_agg}`. -/
+(Eq. (1), `Automatica_OE_AggregativeGame_0301.tex:305-308`). -/
 theorem isAggregativeNashEquilibrium_iff {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {xStar : JointStrategy N m} :
     IsAggregativeNashEquilibrium X f xStar ↔
@@ -369,13 +404,12 @@ theorem isAggregativeNashEquilibrium_iff {N m : ℕ} {X : Fin N → Set (Strateg
   rw [Function.update_self, strategyAggregate_update, strategyAggregate_def, neg_le_neg_iff]
 
 private lemma hasGradientAt_unilateral_cost {m : ℕ}
-    {f : StrategySpace m → StrategySpace m → ℝ}
-    (hf : ContDiff ℝ 1 (fun p : StrategySpace m × StrategySpace m ↦ f p.1 p.2))
-    (xi r : StrategySpace m) :
+    {f : StrategySpace m → StrategySpace m → ℝ} {xi r : StrategySpace m}
+    (hf : ContDiffAt ℝ 1 (fun p : StrategySpace m × StrategySpace m ↦ f p.1 p.2) (xi, xi + r)) :
     HasGradientAt (fun u ↦ f u (u + r)) (localAggOperator f xi (xi + r)) xi := by
   set F : StrategySpace m × StrategySpace m → ℝ := fun p ↦ f p.1 p.2
   have hdiff : HasFDerivAt F (fderiv ℝ F (xi, xi + r)) (xi, xi + r) :=
-    ((hf.differentiable one_ne_zero).differentiableAt).hasFDerivAt
+    (hf.differentiableAt one_ne_zero).hasFDerivAt
   have hid1 : HasFDerivAt (fun u : StrategySpace m ↦ u)
       (ContinuousLinearMap.id ℝ (StrategySpace m)) xi := hasFDerivAt_id (𝕜 := ℝ) xi
   have hid2 : HasFDerivAt (fun σ : StrategySpace m ↦ σ)
@@ -462,7 +496,8 @@ private lemma isMinOn_iff_inner_gradient_nonneg {m : ℕ} {S : Set (StrategySpac
     linarith
 
 /-- Equivalence between Nash equilibria of the aggregative game and solutions to the variational
-inequality $\mathrm{VI}(X, \phi)$ `\eqref{VI}` (Facchinei and Pang 2003, Proposition 1.4.2). -/
+inequality $\mathrm{VI}(X, \phi)$ (Eq. (4), `Automatica_OE_AggregativeGame_0301.tex:358-361`;
+Facchinei and Pang 2003, Proposition 1.4.2). -/
 theorem isAggregativeNashEquilibrium_iff_isVariationalInequalitySol {N m : ℕ}
     {X : Fin N → Set (StrategySpace m)} {f : Fin N → StrategySpace m → StrategySpace m → ℝ}
     (hgame : IsValidPayoffGame X f) {xStar : JointStrategy N m} :
@@ -480,7 +515,9 @@ theorem isAggregativeNashEquilibrium_iff_isVariationalInequalitySol {N m : ℕ}
       hgame.convex_cost i xStar.ofLp fun j _ ↦ hxStar j
     have hg_grad : HasGradientAt g (pseudoGradComponent f xStar i) (xStar i) := by
       rw [pseudoGradComponent_def, strategyAggregate_eq_add_rivalAggregate xStar i]
-      exact hasGradientAt_unilateral_cost (hgame.contDiff_cost i) (xStar i) (rivalAggregate xStar i)
+      exact hasGradientAt_unilateral_cost
+        (hgame.contDiff_cost i (xStar i, xStar i + rivalAggregate xStar i)
+          ⟨hxStar i, Set.mem_univ _⟩)
     have hmin_iff := isMinOn_iff_inner_gradient_nonneg hg_conv (hxStar i) hg_grad
     rw [strategyAggregate_eq_add_rivalAggregate xStar i]
     exact hmin_iff
@@ -511,7 +548,8 @@ theorem isAggregativeNashEquilibrium_iff_isVariationalInequalitySol {N m : ℕ}
     linarith
 
 /-- Existence of an aggregative Nash equilibrium under Assumption 2 (`IsValidPayoffGame`) via the
-Hartman–Stampacchia theorem (`\cite[Corollary 2.2.5]{facchinei02finite}`). -/
+Hartman–Stampacchia theorem (Facchinei and Pang 2003, Corollary 2.2.5;
+`Automatica_OE_AggregativeGame_0301.tex:362`). -/
 theorem exists_aggregativeNashEquilibrium {N m : ℕ}
     {X : Fin N → Set (StrategySpace m)} {f : Fin N → StrategySpace m → StrategySpace m → ℝ}
     (hgame : IsValidPayoffGame X f) :
@@ -520,7 +558,7 @@ theorem exists_aggregativeNashEquilibrium {N m : ℕ}
   have hcomp : IsCompact (jointStrategySet X) := isCompact_jointStrategySet hgame.compact
   have hconv : Convex ℝ (jointStrategySet X) := convex_jointStrategySet hgame.convex_set
   have hcont : ContinuousOn (pseudoGrad f) (jointStrategySet X) :=
-    (continuous_pseudoGrad hgame.contDiff_cost).continuousOn
+    continuousOn_pseudoGrad hgame.contDiff_cost
   obtain ⟨xStar, hxVi⟩ :=
     GameTheory.exists_isVariationalInequalitySol_of_compact_convex hne hcomp hconv hcont
   exact ⟨xStar, (isAggregativeNashEquilibrium_iff_isVariationalInequalitySol hgame).mpr hxVi⟩
@@ -542,7 +580,8 @@ structure IsLipschitzGame {N m : ℕ} (X : Fin N → Set (StrategySpace m))
       ‖localAggOperator (f i) xi z₁ - localAggOperator (f i) xi z₂‖ ≤ Lf i * ‖z₁ - z₂‖
 
 /-- Existence and uniqueness of a Nash equilibrium when $\phi$ is strongly monotone on the
-nonempty compact convex joint strategy set $X$ (`\cite[Corollary 2.2.5]{facchinei02finite}`). -/
+nonempty compact convex joint strategy set $X$ (Facchinei and Pang 2003, Corollary 2.2.5;
+`Automatica_OE_AggregativeGame_0301.tex:362`). -/
 theorem existsUnique_aggregativeNashEquilibrium_of_stronglyMonotone {N m : ℕ}
     {X : Fin N → Set (StrategySpace m)} {f : Fin N → StrategySpace m → StrategySpace m → ℝ}
     {μ : ℝ} (hgame : IsValidPayoffGame X f) (hμ : 0 < μ)
@@ -561,13 +600,19 @@ end AssumptionsAndEquilibria
 
 section ConstantsAndAlgorithm
 
-/-- Strategy norm bound $M_i = \sup_{x_i \in X_i} \|x_i\|$ (`\eqref{def-bdst}`). -/
+/-- Strategy norm bound $M_i = \sup_{x_i \in X_i} \|x_i\|$ (Eq. (5),
+`Automatica_OE_AggregativeGame_0301.tex:370`). -/
 noncomputable def playerBound {m : ℕ} (Xi : Set (StrategySpace m)) : ℝ :=
   sSup ((fun x ↦ ‖x‖) '' Xi)
 
-/-- Total strategy norm bound $M_H = \sum_{i=1}^N M_i$ (`\eqref{def-bdst}`). -/
+/-- Total strategy norm bound $M_H = \sum_{i=1}^N M_i$ (Eq. (5),
+`Automatica_OE_AggregativeGame_0301.tex:370`). -/
 noncomputable def totalStrategyBound {N m : ℕ} (X : Fin N → Set (StrategySpace m)) : ℝ :=
   ∑ i : Fin N, playerBound (X i)
+
+theorem totalStrategyBound_def {N m : ℕ} (X : Fin N → Set (StrategySpace m)) :
+    totalStrategyBound X = ∑ i : Fin N, playerBound (X i) := by
+  unfold totalStrategyBound; rfl
 
 /-- Every point $x_i \in X_i$ in a compact set has $\|x_i\| \le M_i$. -/
 theorem norm_le_playerBound {m : ℕ} {Xi : Set (StrategySpace m)} (hcomp : IsCompact Xi)
@@ -595,41 +640,44 @@ theorem norm_strategyAggregate_le {N m : ℕ} {X : Fin N → Set (StrategySpace 
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ} (hgame : IsValidPayoffGame X f)
     {x : JointStrategy N m} (hx : x ∈ jointStrategySet X) :
     ‖strategyAggregate x‖ ≤ totalStrategyBound X := by
-  calc ‖strategyAggregate x‖
+  rw [strategyAggregate_def]
+  calc ‖∑ j : Fin N, x j‖
       ≤ ∑ i : Fin N, ‖x i‖ := norm_sum_le _ _
     _ ≤ ∑ i : Fin N, playerBound (X i) :=
         Finset.sum_le_sum fun i _ ↦ norm_le_playerBound (hgame.compact i) (hx i)
-    _ = totalStrategyBound X := rfl
+    _ = totalStrategyBound X := by unfold totalStrategyBound; rfl
 
-/-- Nedić–Ozdaglar prefactor $\theta = (1 - \eta / (4 N^2))^{-2}$ (`\eqref{geometric}`). -/
+/-- Nedić–Ozdaglar prefactor $\theta = (1 - \eta / (4 N^2))^{-2}$ (Eq. (2),
+`Automatica_OE_AggregativeGame_0301.tex:332`). -/
 noncomputable def nedicTheta (N : ℕ) (η : ℝ) : ℝ :=
   (1 - η / (4 * (N : ℝ) ^ 2)) ^ (-2 : ℤ)
 
 theorem nedicTheta_def (N : ℕ) (η : ℝ) :
-    nedicTheta N η = (1 - η / (4 * (N : ℝ) ^ 2)) ^ (-2 : ℤ) :=
-  rfl
+    nedicTheta N η = (1 - η / (4 * (N : ℝ) ^ 2)) ^ (-2 : ℤ) := by
+  unfold nedicTheta; rfl
 
-/-- Nedić–Ozdaglar geometric decay base $\beta = (1 - \eta / (4 N^2))^{1/B}$
-(`\eqref{geometric}`). -/
+/-- Nedić–Ozdaglar geometric decay base $\beta = (1 - \eta / (4 N^2))^{1/B}$ (Eq. (2),
+`Automatica_OE_AggregativeGame_0301.tex:332`). -/
 noncomputable def nedicBeta (N : ℕ) (η : ℝ) (B : ℕ) : ℝ :=
   (1 - η / (4 * (N : ℝ) ^ 2)) ^ ((1 : ℝ) / (B : ℝ))
 
 theorem nedicBeta_def (N : ℕ) (η : ℝ) (B : ℕ) :
-    nedicBeta N η B = (1 - η / (4 * (N : ℝ) ^ 2)) ^ ((1 : ℝ) / (B : ℝ)) :=
-  rfl
+    nedicBeta N η B = (1 - η / (4 * (N : ℝ) ^ 2)) ^ ((1 : ℝ) / (B : ℝ)) := by
+  unfold nedicBeta; rfl
 
 /-- Consensus error bound constant $\tilde{C} = \theta M_H + \frac{2 \theta M_H}{1 - \beta}$
-(`\eqref{def-tC}`). -/
+(Eq. (6), `Automatica_OE_AggregativeGame_0301.tex:371`). -/
 noncomputable def consensusConstant (N : ℕ) (η : ℝ) (B : ℕ) (MH : ℝ) : ℝ :=
   nedicTheta N η * MH + 2 * nedicTheta N η * MH / (1 - nedicBeta N η B)
 
 theorem consensusConstant_def (N : ℕ) (η : ℝ) (B : ℕ) (MH : ℝ) :
     consensusConstant N η B MH =
-      nedicTheta N η * MH + 2 * nedicTheta N η * MH / (1 - nedicBeta N η B) :=
-  rfl
+      nedicTheta N η * MH + 2 * nedicTheta N η * MH / (1 - nedicBeta N η B) := by
+  unfold consensusConstant; rfl
 
 /-- Gradient bound constant
-$C_i = N \tilde{C} L_{f_i} + \sup_{\mathbf{x} \in X} \|\phi_i(\mathbf{x})\|$ (`\eqref{def-C}`). -/
+$C_i = N \tilde{C} L_{f_i} + \sup_{\mathbf{x} \in X} \|\phi_i(\mathbf{x})\|$ (Eq. (20),
+`Automatica_OE_AggregativeGame_0301.tex:532`). -/
 noncomputable def gradBound {N m : ℕ} (X : Fin N → Set (StrategySpace m))
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ) (η : ℝ) (B : ℕ) (Lf : Fin N → ℝ)
     (i : Fin N) : ℝ :=
@@ -641,17 +689,18 @@ theorem gradBound_def {N m : ℕ} (X : Fin N → Set (StrategySpace m))
     (i : Fin N) :
     gradBound X f η B Lf i =
       (N : ℝ) * consensusConstant N η B (totalStrategyBound X) * Lf i +
-        sSup ((fun x ↦ ‖pseudoGradComponent f x i‖) '' jointStrategySet X) :=
-  rfl
+        sSup ((fun x ↦ ‖pseudoGradComponent f x i‖) '' jointStrategySet X) := by
+  unfold gradBound; rfl
 
-/-- Bregman divergence $D(x, y) = h(y) - h(x) - Dh(x)(y - x)$ (`\eqref{def_breg}`), matching
-`bregmanDivergence h y x` in `PaperLib.Optimization.FirstOrder.BregmanProximal`. -/
+/-- Bregman divergence $D(x, y) = h(y) - h(x) - Dh(x)(y - x)$ (Eq. (7),
+`Automatica_OE_AggregativeGame_0301.tex:417-419`), matching `bregmanDivergence h y x` in
+`PaperLib.Optimization.FirstOrder.BregmanProximal`. -/
 noncomputable def bregmanDiv {m : ℕ} (h : StrategySpace m → ℝ) (x y : StrategySpace m) : ℝ :=
   bregmanDivergence h y x
 
 theorem bregmanDiv_def {m : ℕ} (h : StrategySpace m → ℝ) (x y : StrategySpace m) :
-    bregmanDiv h x y = bregmanDivergence h y x :=
-  rfl
+    bregmanDiv h x y = bregmanDivergence h y x := by
+  unfold bregmanDiv; rfl
 
 @[simp, grind =]
 theorem bregmanDiv_self {m : ℕ} (h : StrategySpace m → ℝ) (x : StrategySpace m) :
@@ -659,14 +708,14 @@ theorem bregmanDiv_self {m : ℕ} (h : StrategySpace m → ℝ) (x : StrategySpa
   bregmanDivergence_self h x
 
 /-- Joint Bregman divergence $\widehat{D}(\mathbf{x}, \mathbf{y}) = \sum_{i=1}^N D(x_i, y_i)$
-(`\eqref{def-hatD3}`). -/
+(Eq. (13), `Automatica_OE_AggregativeGame_0301.tex:476-478`). -/
 noncomputable def jointBregmanDiv {N m : ℕ} (h : StrategySpace m → ℝ)
     (x y : JointStrategy N m) : ℝ :=
   ∑ i : Fin N, bregmanDiv h (x i) (y i)
 
 theorem jointBregmanDiv_def {N m : ℕ} (h : StrategySpace m → ℝ) (x y : JointStrategy N m) :
-    jointBregmanDiv h x y = ∑ i : Fin N, bregmanDiv h (x i) (y i) :=
-  rfl
+    jointBregmanDiv h x y = ∑ i : Fin N, bregmanDiv h (x i) (y i) := by
+  unfold jointBregmanDiv; rfl
 
 @[simp, grind =]
 theorem jointBregmanDiv_self {N m : ℕ} (h : StrategySpace m → ℝ) (x : JointStrategy N m) :
@@ -674,8 +723,9 @@ theorem jointBregmanDiv_self {N m : ℕ} (h : StrategySpace m → ℝ) (x : Join
   simp [jointBregmanDiv_def]
 
 /-- Strong monotonicity of the pseudo-gradient with respect to the Bregman divergence
-(Assumption 5): $\langle \phi(\mathbf{x}), \mathbf{x} - \mathbf{x}^* \rangle
-\ge 2 \mu \widehat{D}(\mathbf{x}, \mathbf{x}^*)$ for all $\mathbf{x} \in X$. -/
+(Assumption 5, `Automatica_OE_AggregativeGame_0301.tex:481-484`):
+$\langle \phi(\mathbf{x}), \mathbf{x} - \mathbf{x}^* \rangle \ge 2 \mu \widehat{D}(\mathbf{x},
+\mathbf{x}^*)$ for all $\mathbf{x} \in X$. -/
 structure IsStronglyMonotoneGame {N m : ℕ} (X : Fin N → Set (StrategySpace m))
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ) (h : StrategySpace m → ℝ)
     (xStar : JointStrategy N m) (μ : ℝ) : Prop where
@@ -685,17 +735,19 @@ structure IsStronglyMonotoneGame {N m : ℕ} (X : Fin N → Set (StrategySpace m
   monotone_ineq : ∀ x ∈ jointStrategySet X,
     2 * μ * jointBregmanDiv h x xStar ≤ inner ℝ (pseudoGrad f x) (x - xStar)
 
-/-- Consensus step `\eqref{alg-consensus}`: $\hat{v}_{i,k+1} = \sum_{j=1}^N w_{ij,k} v_{j,k}$. -/
+/-- Consensus step (Eq. (8), `Automatica_OE_AggregativeGame_0301.tex:441-443`):
+$\hat{v}_{i,k+1} = \sum_{j=1}^N w_{ij,k} v_{j,k}$. -/
 def algConsensus {N m : ℕ} (W : Matrix (Fin N) (Fin N) ℝ) (v : Fin N → StrategySpace m)
     (i : Fin N) : StrategySpace m :=
   ∑ j : Fin N, W i j • v j
 
 theorem algConsensus_def {N m : ℕ} (W : Matrix (Fin N) (Fin N) ℝ) (v : Fin N → StrategySpace m)
     (i : Fin N) :
-    algConsensus W v i = ∑ j : Fin N, W i j • v j :=
-  rfl
+    algConsensus W v i = ∑ j : Fin N, W i j • v j := by
+  unfold algConsensus; rfl
 
-/-- Mirror descent strategy update with operator extrapolation `\eqref{alg-strategy0}`:
+/-- Mirror descent strategy update with operator extrapolation (Eq. (9),
+`Automatica_OE_AggregativeGame_0301.tex:447-449`):
 $x_{i,k+1} = \mathrm{argmin}_{x_i \in X_i} (\alpha_k \langle (1+\lambda_k) q_{i,k} -
 \lambda_k q_{i,k-1}, x_i \rangle + D(x_{i,k}, x_i))$. -/
 noncomputable def algStrategyUpdate {N m : ℕ} (X : Fin N → Set (StrategySpace m))
@@ -710,18 +762,18 @@ theorem algStrategyUpdate_apply {N m : ℕ} (X : Fin N → Set (StrategySpace m)
     (xCurr : JointStrategy N m) (i : Fin N) :
     algStrategyUpdate X h α lam qCurr qPrev xCurr i =
       Optimization.bregmanProx (X i) h (innerSL ℝ ((1 + lam) • qCurr i - lam • qPrev i))
-        α⁻¹ (xCurr i) :=
-  rfl
+        α⁻¹ (xCurr i) := by
+  unfold algStrategyUpdate; rfl
 
-/-- Dynamic average tracking update `\eqref{alg-average}`:
+/-- Dynamic average tracking update (Eq. (10), `Automatica_OE_AggregativeGame_0301.tex:452`):
 $v_{i,k+1} = \hat{v}_{i,k+1} + x_{i,k+1} - x_{i,k}$. -/
 def algAverageUpdate {N m : ℕ} (vHat xNext xCurr : Fin N → StrategySpace m) (i : Fin N) :
     StrategySpace m :=
   vHat i + xNext i - xCurr i
 
 theorem algAverageUpdate_def {N m : ℕ} (vHat xNext xCurr : Fin N → StrategySpace m) (i : Fin N) :
-    algAverageUpdate vHat xNext xCurr i = vHat i + xNext i - xCurr i :=
-  rfl
+    algAverageUpdate vHat xNext xCurr i = vHat i + xNext i - xCurr i := by
+  unfold algAverageUpdate; rfl
 
 /-- Deterministic realization of Algorithm 1 driven by weight matrices $W_k$,
 step sizes $\alpha_k$, extrapolation weights $\lambda_k$, and sampled gradient vectors $q_{i,k}$
@@ -741,16 +793,16 @@ structure AlgTrajectory {N m : ℕ} (X : Fin N → Set (StrategySpace m))
   init_v : ∀ i, v 1 i = x 1 i
   /-- Initial extrapolated gradient history $q_{i,0} = q_{i,1}$. -/
   init_q : qSample 0 = qSample 1
-  /-- Consensus update `\eqref{alg-consensus}` for all $k \ge 1$. -/
+  /-- Consensus update (Eq. (8)) for all $k \ge 1$. -/
   consensus_step : ∀ k ≥ 1, vHat (k + 1) = algConsensus (W k) (v k)
-  /-- Mirror-descent operator-extrapolation strategy update `\eqref{alg-strategy0}`
-  for all $k \ge 1$. -/
+  /-- Mirror-descent operator-extrapolation strategy update (Eq. (9)) for all $k \ge 1$. -/
   strategy_step : ∀ k ≥ 1,
     x (k + 1) = algStrategyUpdate X h (α k) (lam k) (qSample k) (qSample (k - 1)) (x k)
-  /-- Dynamic average tracking update `\eqref{alg-average}` for all $k \ge 1$. -/
+  /-- Dynamic average tracking update (Eq. (10)) for all $k \ge 1$. -/
   average_step : ∀ k ≥ 1, v (k + 1) = algAverageUpdate (vHat (k + 1)) (x (k + 1)).ofLp (x k).ofLp
 
-/-- Average-tracking conservation invariant `\eqref{equi}`: for doubly stochastic matrices $W_k$,
+/-- Average-tracking conservation invariant (Eq. (47),
+`Automatica_OE_AggregativeGame_0301.tex:887`): for doubly stochastic matrices $W_k$,
 $\sum_{i=1}^N v_{i,k} = \sum_{i=1}^N x_{i,k} = \sigma(\mathbf{x}_k)$ for all $k \ge 1$. -/
 theorem sum_v_eq_strategyAggregate {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {h : StrategySpace m → ℝ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}

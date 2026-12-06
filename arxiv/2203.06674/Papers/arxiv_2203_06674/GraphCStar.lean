@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of the `⋆`-algebra involution, `C^*`-boundedness, enveloping Cuntz–Krieger graph
 `C^*`-algebra `C^*(T(\Gamma))`, relation `(TCK2)`, and concrete nontriviality and counterexample
-witnesses from Section 5 (, lines 599–613) of Yanhui Wang and Dazhi Meng,
+witnesses from Section 5 (lines 599–613) of Yanhui Wang and Dazhi Meng,
 *Quasi-semilattices on networks* (`arXiv:2203.06674v1`), over `(V : Type u) [Quiver.{v} V]`:
 
 1. **Involution, `C^*`-boundedness, `TensorGraphCStarAlgebra V`, and `(TCK2)`**:
@@ -29,7 +29,7 @@ witnesses from Section 5 (, lines 599–613) of Yanhui Wang and Dazhi Meng,
    `(TCK2)` (`proj_le_source`, `cstarEdge_mul_cstarInvEdge_le_cstarVertex`).
 2. **Nontriviality and unbounded-norm counterexample**: nontriviality on `OneLoopQuiver` and
    `OrientedA2` (norm `1`), plus `Matrix (Fin 2) (Fin 2) ℂ` shear matrices showing `(I1)`–`(I4)` +
-   `(CK1)` without `star (p v) = p v` and `star (s e) = t e` fail `C^*`-boundedness.
+   `(CK1)` + `(CK2)` without `star (p v) = p v` and `star (s e) = t e` fail `C^*`-boundedness.
 
 ## Main declarations
 
@@ -45,11 +45,12 @@ witnesses from Section 5 (, lines 599–613) of Yanhui Wang and Dazhi Meng,
   `OrientedA2.instNontrivialTensorGraphCStarAlgebra`,
   `OneLoopQuiver.isTensorCKFamily_unbounded`, `OneLoopQuiver.norm_unboundedEdge_ge`,
   `OneLoopQuiver.not_isSelfAdjointTensorCKFamily_unbounded`,
-  `OneLoopQuiver.exists_isTensorCKFamily_norm_gt`.
+  `OneLoopQuiver.exists_isTensorCKFamily_norm_gt`,
+  `OneLoopQuiver.exists_isTensorCKFamily_ck2_norm_gt`.
 
 ## Source correspondence
 
-- `main.tex` (Section 5, , lines 599–613):
+- `main.tex` (Section 5, lines 599–613):
   `TensorLeavittPathAlgebra.instIsCStarBounded`, `TensorGraphCStarAlgebra`,
   `TensorGraphCStarAlgebra.liftNonUnitalEquiv`, `TensorGraphCStarAlgebra.liftEquiv`,
   `IsSelfAdjointTensorCKFamily.proj_le_source`,
@@ -68,7 +69,7 @@ witnesses from Section 5 (, lines 599–613) of Yanhui Wang and Dazhi Meng,
     (`IsSelfAdjointTensorCKFamily.proj_le_source`).
 -/
 
-@[expose] public section
+public section
 
 universe u v w w'
 
@@ -325,18 +326,18 @@ namespace TensorGraphCStarAlgebra
 section GeneratorsAndUniversal
 variable (V : Type u) [Quiver.{v} V]
 /-- Canonical vertex projection in `TensorGraphCStarAlgebra V`. -/
-noncomputable def cstarVertex (v : V) : TensorGraphCStarAlgebra V :=
+@[expose] noncomputable def cstarVertex (v : V) : TensorGraphCStarAlgebra V :=
   StarAlgebra.toEnvelopingNonUnital _ (TensorLeavittPathAlgebra.vertex ℂ v)
 theorem cstarVertex_def (v : V) : cstarVertex V v =
     StarAlgebra.toEnvelopingNonUnital _ (TensorLeavittPathAlgebra.vertex ℂ v) := rfl
 variable {V}
 /-- Canonical forward edge partial isometry in `TensorGraphCStarAlgebra V`. -/
-noncomputable def cstarEdge ⦃u w : V⦄ (e : u ⟶ w) : TensorGraphCStarAlgebra V :=
+@[expose] noncomputable def cstarEdge ⦃u w : V⦄ (e : u ⟶ w) : TensorGraphCStarAlgebra V :=
   StarAlgebra.toEnvelopingNonUnital _ (TensorLeavittPathAlgebra.edge ℂ e)
 theorem cstarEdge_def ⦃u w : V⦄ (e : u ⟶ w) :
     cstarEdge e = StarAlgebra.toEnvelopingNonUnital _ (TensorLeavittPathAlgebra.edge ℂ e) := rfl
 /-- Canonical inverse edge partial isometry in `TensorGraphCStarAlgebra V`. -/
-noncomputable def cstarInvEdge ⦃u w : V⦄ (e : u ⟶ w) : TensorGraphCStarAlgebra V :=
+@[expose] noncomputable def cstarInvEdge ⦃u w : V⦄ (e : u ⟶ w) : TensorGraphCStarAlgebra V :=
   StarAlgebra.toEnvelopingNonUnital _ (TensorLeavittPathAlgebra.invEdge ℂ e)
 theorem cstarInvEdge_def ⦃u w : V⦄ (e : u ⟶ w) : cstarInvEdge e =
     StarAlgebra.toEnvelopingNonUnital _ (TensorLeavittPathAlgebra.invEdge ℂ e) := rfl
@@ -559,7 +560,7 @@ instance instNontrivialTensorGraphCStarAlgebra :
   exact ⟨⟨(1 : TensorGraphCStarAlgebra OneLoopQuiver), 0, fun h ↦
     one_ne_zero (by simpa only [map_one, map_zero] using congrArg ρ h)⟩⟩
 /-- Upper-triangular shear matrix `[[1, z], [0, 1]]` in `Matrix (Fin 2) (Fin 2) ℂ`. -/
-def shearMat (z : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose] def shearMat (z : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => 1 | 0, 1 => z | 1, 0 => 0 | 1, 1 => 1
 theorem shearMat_def (z : ℂ) : shearMat z = Matrix.of fun i j ↦
     match i, j with | 0, 0 => 1 | 0, 1 => z | 1, 0 => 0 | 1, 1 => 1 := rfl
@@ -569,15 +570,17 @@ theorem shearMat_def (z : ℂ) : shearMat z = Matrix.of fun i j ↦
   ext i j; fin_cases i <;> fin_cases j <;> simp [shearMat_def, Matrix.mul_apply, Fin.sum_univ_two,
     add_comm]
 /-- Identity vertex projection `pt ↦ I_2` in `Matrix (Fin 2) (Fin 2) ℂ`. -/
-def unboundedVertex (_ : OneLoopQuiver) : Matrix (Fin 2) (Fin 2) ℂ := 1
+@[expose] def unboundedVertex (_ : OneLoopQuiver) : Matrix (Fin 2) (Fin 2) ℂ := 1
 theorem unboundedVertex_def (v : OneLoopQuiver) : unboundedVertex v = 1 := rfl
 /-- Unbounded forward edge `loopE ↦ shearMat n` in `Matrix (Fin 2) (Fin 2) ℂ`. -/
-def unboundedEdge (n : ℕ) ⦃u w : OneLoopQuiver⦄ (_ : u ⟶ w) : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose] def unboundedEdge (n : ℕ) ⦃u w : OneLoopQuiver⦄ (_ : u ⟶ w) :
+    Matrix (Fin 2) (Fin 2) ℂ :=
   shearMat (n : ℂ)
 theorem unboundedEdge_def (n : ℕ) ⦃u w : OneLoopQuiver⦄ (e : u ⟶ w) :
     unboundedEdge n e = shearMat (n : ℂ) := rfl
 /-- Unbounded inverse edge `loopE ↦ shearMat (-n)` in `Matrix (Fin 2) (Fin 2) ℂ`. -/
-def unboundedInvEdge (n : ℕ) ⦃u w : OneLoopQuiver⦄ (_ : u ⟶ w) : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose] def unboundedInvEdge (n : ℕ) ⦃u w : OneLoopQuiver⦄ (_ : u ⟶ w) :
+    Matrix (Fin 2) (Fin 2) ℂ :=
   shearMat (-(n : ℂ))
 theorem unboundedInvEdge_def (n : ℕ) ⦃u w : OneLoopQuiver⦄ (e : u ⟶ w) :
     unboundedInvEdge n e = shearMat (-(n : ℂ)) := rfl
@@ -612,6 +615,24 @@ theorem exists_isTensorCKFamily_norm_gt (C : ℝ) :
   obtain ⟨n, hn⟩ := exists_nat_gt C
   exact ⟨unboundedVertex, unboundedEdge n, unboundedInvEdge n,
     isTensorCKFamily_unbounded n, hn.trans_le (norm_unboundedEdge_ge n)⟩
+
+open scoped Matrix.Norms.L2Operator in
+/-- The shear-matrix family on `OneLoopQuiver` also satisfies `(TCK2)` (`s e * t e ≤ p u` in
+`CStarAlgebra.spectralOrder`) while still having unbounded operator norm `C < ‖s loopE‖`. -/
+theorem exists_isTensorCKFamily_ck2_norm_gt (C : ℝ) :
+    ∃ (p : OneLoopQuiver → Matrix (Fin 2) (Fin 2) ℂ)
+      (s t : ∀ ⦃u w : OneLoopQuiver⦄, (u ⟶ w) → Matrix (Fin 2) (Fin 2) ℂ),
+      IsTensorCKFamily p s t ∧
+        (let _ := CStarAlgebra.spectralOrder (Matrix (Fin 2) (Fin 2) ℂ)
+         ∀ ⦃u w : OneLoopQuiver⦄ (e : u ⟶ w), s e * t e ≤ p u) ∧
+        C < ‖s loopE‖ := by
+  obtain ⟨n, hn⟩ := exists_nat_gt C
+  refine ⟨unboundedVertex, unboundedEdge n, unboundedInvEdge n,
+    isTensorCKFamily_unbounded n, fun u w e ↦ ?_, hn.trans_le (norm_unboundedEdge_ge n)⟩
+  let _ := CStarAlgebra.spectralOrder (Matrix (Fin 2) (Fin 2) ℂ)
+  cases u; cases w; cases e
+  rw [unboundedEdge_def, unboundedInvEdge_def, unboundedVertex_def, shearMat_mul,
+    add_neg_cancel, shearMat_zero]
 end OneLoopQuiver
 
 namespace OrientedA2

@@ -43,17 +43,17 @@ regret bounds under partial monitoring* (`arXiv:2209.01256`).
   `shiftWasserstein`, `scaleWasserstein`.
 - Sec. 2: `ForecasterDist`, `AdvDist`, `Signal`, `signalOf`, `stepVec`, `History`, `AdvStrategy`,
   `ForecasterStrategy`, `regret`, `valueFun`, `regretGame`, `valueGame`.
-- Sec. 2.1, Prop. `\label{prop:updatebelief}`: `hatAdv`, `updateBelief`, `oneStepJointMeasure`,
+- Sec. 2.1, Prop. 2.1: `hatAdv`, `updateBelief`, `oneStepJointMeasure`,
   `oneStepJointMeasure_signal_eq`, `cond_map_oneStepJointMeasure_eq`, `toMeasure_updateBelief_pos`,
   `toMeasure_updateBelief_neg`, `toMeasure_updateBelief_eq_zero`.
-- Sec. 2.1, Thm. `\label{thm:dpp}`: `regret_succ`, `valueFun_succ`, `valueGame_dpp`.
+- Sec. 2.1, Thm. 2.1: `regret_succ`, `valueFun_succ`, `valueGame_dpp`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,6 +75,7 @@ private lemma measure_finset_sum_apply {α ι : Type*} [MeasurableSpace α] (s :
 section VectorsAndPayoff
 
 /-- The $i$-th canonical basis vector $e_i$ in $\mathbb{R}^K$. -/
+@[expose]
 def basisVec (K : ℕ) (i : Fin K) : EuclideanSpace ℝ (Fin K) := EuclideanSpace.single i (1 : ℝ)
 /-- Unfolding formula for `basisVec`. -/
 lemma basisVec_def (K : ℕ) (i : Fin K) : basisVec K i = EuclideanSpace.single i (1 : ℝ) := rfl
@@ -82,7 +83,7 @@ lemma basisVec_def (K : ℕ) (i : Fin K) : basisVec K i = EuclideanSpace.single 
 @[simp, grind =] lemma basisVec_apply (K : ℕ) (i k : Fin K) :
     basisVec K i k = if k = i then (1 : ℝ) else 0 := by simp [basisVec_def]
 /-- The indicator vector $e_j = \sum_{i \in j} e_i \in \mathbb{R}^K$ for $j \subseteq [K]$. -/
-def subsetVec (K : ℕ) (j : Finset (Fin K)) : EuclideanSpace ℝ (Fin K) :=
+@[expose] def subsetVec (K : ℕ) (j : Finset (Fin K)) : EuclideanSpace ℝ (Fin K) :=
   ∑ i ∈ j, EuclideanSpace.single i (1 : ℝ)
 /-- Unfolding formula for `subsetVec`. -/
 lemma subsetVec_def (K : ℕ) (j : Finset (Fin K)) :
@@ -95,6 +96,7 @@ private lemma sum_euclidean_apply {ι : Type*} {K : ℕ} (s : Finset ι)
     subsetVec K j k = if k ∈ j then (1 : ℝ) else 0 := by
   rw [subsetVec_def, sum_euclidean_apply]; simp
 /-- The all-ones vector $e = \sum_{i=1}^K e_i \in \mathbb{R}^K$. -/
+@[expose]
 def onesVec (K : ℕ) : EuclideanSpace ℝ (Fin K) := ∑ i : Fin K, EuclideanSpace.single i (1 : ℝ)
 /-- Unfolding formula for `onesVec`. -/
 lemma onesVec_def (K : ℕ) : onesVec K = ∑ i : Fin K, EuclideanSpace.single i (1 : ℝ) := rfl
@@ -120,7 +122,7 @@ lemma norm_subsetVec_le (K : ℕ) (j : Finset (Fin K)) : ‖subsetVec K j‖ ≤
 lemma norm_onesVec (K : ℕ) : ‖onesVec K‖ = √(K : ℝ) := by simpa using norm_subsetVec K Finset.univ
 
 /-- Maximum coordinate $x \mapsto \max_i x^i$ on $\mathbb{R}^K$ (totalized to $0$ when $K = 0$). -/
-def maxCoord {K : ℕ} (x : EuclideanSpace ℝ (Fin K)) : ℝ :=
+@[expose] def maxCoord {K : ℕ} (x : EuclideanSpace ℝ (Fin K)) : ℝ :=
   if h : 0 < K then Finset.univ.sup' ⟨⟨0, h⟩, Finset.mem_univ _⟩ (fun i ↦ x i) else 0
 /-- Unfolding formula for `maxCoord`. -/
 lemma maxCoord_def {K : ℕ} (x : EuclideanSpace ℝ (Fin K)) : maxCoord x =
@@ -192,6 +194,14 @@ lemma continuous_maxCoord (K : ℕ) : Continuous (maxCoord (K := K)) :=
 /-- `maxCoord` is Borel measurable on $\mathbb{R}^K$. -/
 lemma measurable_maxCoord (K : ℕ) : Measurable (maxCoord (K := K)) :=
   (continuous_maxCoord K).measurable
+/-- `maxCoord` is integrable whenever the Euclidean norm is integrable. -/
+lemma integrable_maxCoord_of_norm {K : ℕ}
+    {m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))}
+    (hm : Integrable (fun x : EuclideanSpace ℝ (Fin K) ↦ ‖x‖)
+      (m : Measure (EuclideanSpace ℝ (Fin K)))) :
+    Integrable (maxCoord (K := K)) (m : Measure (EuclideanSpace ℝ (Fin K))) :=
+  hm.mono' (continuous_maxCoord K).aestronglyMeasurable
+    (.of_forall fun x ↦ by simpa [Real.norm_eq_abs] using abs_maxCoord_le_norm x)
 
 end VectorsAndPayoff
 
@@ -200,7 +210,7 @@ end VectorsAndPayoff
 section ActionsAndSignals
 
 /-- Mixed strategies of the forecaster on $[K]$: probability distributions on `Fin K`. -/
-def ForecasterDist (K : ℕ) : Type := {b : Fin K → ℝ // ProbabilityTheory.IsProbDist b}
+@[expose] def ForecasterDist (K : ℕ) : Type := {b : Fin K → ℝ // ProbabilityTheory.IsProbDist b}
 /-- Subtype Euclidean topology on `ForecasterDist K`. -/
 instance instTopologicalSpaceForecasterDist (K : ℕ) : TopologicalSpace (ForecasterDist K) :=
   inferInstanceAs (TopologicalSpace {b : Fin K → ℝ // ProbabilityTheory.IsProbDist b})
@@ -208,7 +218,7 @@ instance instTopologicalSpaceForecasterDist (K : ℕ) : TopologicalSpace (Foreca
 instance instMeasurableSpaceForecasterDist (K : ℕ) : MeasurableSpace (ForecasterDist K) :=
   inferInstanceAs (MeasurableSpace {b : Fin K → ℝ // ProbabilityTheory.IsProbDist b})
 /-- Subtype `BorelSpace` instance on `ForecasterDist K`. -/
-instance instBorelSpaceForecasterDist (K : ℕ) : BorelSpace (ForecasterDist K) :=
+@[expose] instance instBorelSpaceForecasterDist (K : ℕ) : BorelSpace (ForecasterDist K) :=
   inferInstanceAs (BorelSpace {b : Fin K → ℝ // ProbabilityTheory.IsProbDist b})
 /-- Extensionality for `ForecasterDist K`. -/
 @[ext] lemma ForecasterDist.ext {K : ℕ} {b₁ b₂ : ForecasterDist K} (h : ∀ i, b₁.1 i = b₂.1 i) :
@@ -221,14 +231,14 @@ lemma continuous_forecasterDist_apply {K : ℕ} (i : Fin K) :
 lemma measurable_forecasterDist_apply {K : ℕ} (i : Fin K) :
     Measurable (fun b : ForecasterDist K ↦ b.1 i) := (continuous_forecasterDist_apply i).measurable
 /-- Deterministic forecaster strategy concentrated on action $i \in [K]$. -/
-def diracForecaster {K : ℕ} (i : Fin K) : ForecasterDist K :=
+@[expose] def diracForecaster {K : ℕ} (i : Fin K) : ForecasterDist K :=
   ⟨fun k ↦ if k = i then 1 else 0, ProbabilityTheory.isProbDist_ite_eq i⟩
 /-- Coordinate evaluation of `diracForecaster`. -/
 @[simp, grind =] lemma diracForecaster_apply {K : ℕ} (i k : Fin K) :
     (diracForecaster i).1 k = if k = i then 1 else 0 := rfl
 
 /-- Mixed strategies of the adversary on $\{0,1\}^K$. -/
-def AdvDist (K : ℕ) : Type := {a : Finset (Fin K) → ℝ // ProbabilityTheory.IsProbDist a}
+@[expose] def AdvDist (K : ℕ) : Type := {a : Finset (Fin K) → ℝ // ProbabilityTheory.IsProbDist a}
 /-- Subtype Euclidean topology on `AdvDist K`. -/
 instance instTopologicalSpaceAdvDist (K : ℕ) : TopologicalSpace (AdvDist K) :=
   inferInstanceAs (TopologicalSpace {a : Finset (Fin K) → ℝ // ProbabilityTheory.IsProbDist a})
@@ -236,7 +246,7 @@ instance instTopologicalSpaceAdvDist (K : ℕ) : TopologicalSpace (AdvDist K) :=
 instance instMeasurableSpaceAdvDist (K : ℕ) : MeasurableSpace (AdvDist K) :=
   inferInstanceAs (MeasurableSpace {a : Finset (Fin K) → ℝ // ProbabilityTheory.IsProbDist a})
 /-- Subtype `BorelSpace` instance on `AdvDist K`. -/
-instance instBorelSpaceAdvDist (K : ℕ) : BorelSpace (AdvDist K) :=
+@[expose] instance instBorelSpaceAdvDist (K : ℕ) : BorelSpace (AdvDist K) :=
   inferInstanceAs (BorelSpace {a : Finset (Fin K) → ℝ // ProbabilityTheory.IsProbDist a})
 /-- Extensionality for `AdvDist K`. -/
 @[ext] lemma AdvDist.ext {K : ℕ} {a₁ a₂ : AdvDist K} (h : ∀ j, a₁.1 j = a₂.1 j) : a₁ = a₂ :=
@@ -248,10 +258,10 @@ lemma continuous_advDist_apply {K : ℕ} (j : Finset (Fin K)) :
 lemma measurable_advDist_apply {K : ℕ} (j : Finset (Fin K)) :
     Measurable (fun a : AdvDist K ↦ a.1 j) := (continuous_advDist_apply j).measurable
 /-- Deterministic adversary strategy concentrated on reward subset $j \subseteq [K]$. -/
-def diracAdv {K : ℕ} (j : Finset (Fin K)) : AdvDist K :=
+@[expose] def diracAdv {K : ℕ} (j : Finset (Fin K)) : AdvDist K :=
   ⟨fun j' ↦ if j' = j then 1 else 0, ProbabilityTheory.isProbDist_ite_eq j⟩
 /-- `AdvDist K` is nonempty for all $K$. -/
-instance instNonemptyAdvDist (K : ℕ) : Nonempty (AdvDist K) := ⟨diracAdv ∅⟩
+@[expose] instance instNonemptyAdvDist (K : ℕ) : Nonempty (AdvDist K) := ⟨diracAdv ∅⟩
 /-- Coordinate evaluation of `diracAdv`. -/
 @[simp, grind =] lemma diracAdv_apply {K : ℕ} (j j' : Finset (Fin K)) :
     (diracAdv j).1 j' = if j' = j then 1 else 0 := rfl
@@ -259,7 +269,7 @@ instance instNonemptyAdvDist (K : ℕ) : Nonempty (AdvDist K) := ⟨diracAdv ∅
 /-- Signal space $\{\pm i : i \in [K]\}$, encoded as `Fin K × Bool`. -/
 abbrev Signal (K : ℕ) : Type := Fin K × Bool
 /-- Observation signal produced when the forecaster plays $i$ and the adversary picks subset $j$. -/
-def signalOf {K : ℕ} (i : Fin K) (j : Finset (Fin K)) : Signal K := (i, decide (i ∈ j))
+@[expose] def signalOf {K : ℕ} (i : Fin K) (j : Finset (Fin K)) : Signal K := (i, decide (i ∈ j))
 /-- Unfolding formula for `signalOf`. -/
 lemma signalOf_def {K : ℕ} (i : Fin K) (j : Finset (Fin K)) :
     signalOf i j = (i, decide (i ∈ j)) := rfl
@@ -280,7 +290,7 @@ lemma sum_action_by_signal {K : ℕ} {M : Type*} [AddCommMonoid M] (f : Fin K �
   exact (Finset.sum_filter_add_sum_filter_not _ _ _).symm
 
 /-- Single-round state increment $e_j - \mathbf{1}_{i \in j} e \in \mathbb{R}^K$. -/
-def stepVec {K : ℕ} (i : Fin K) (j : Finset (Fin K)) : EuclideanSpace ℝ (Fin K) :=
+@[expose] def stepVec {K : ℕ} (i : Fin K) (j : Finset (Fin K)) : EuclideanSpace ℝ (Fin K) :=
   subsetVec K j - (if i ∈ j then (1 : ℝ) else 0) • onesVec K
 /-- Unfolding formula for `stepVec`. -/
 lemma stepVec_def {K : ℕ} (i : Fin K) (j : Finset (Fin K)) :
@@ -299,7 +309,7 @@ lemma norm_stepVec_le {K : ℕ} (i : Fin K) (j : Finset (Fin K)) : ‖stepVec i 
   · rw [stepVec_of_not_mem hi]; exact norm_subsetVec_le K j
 
 /-- Marginal signal probability $\hat{a}(y)$ given adversary mixed action $a$. -/
-def hatAdv {K : ℕ} (a : AdvDist K) (y : Signal K) : ℝ :=
+@[expose] def hatAdv {K : ℕ} (a : AdvDist K) (y : Signal K) : ℝ :=
   ∑ j ∈ Finset.univ.filter (fun j ↦ signalOf y.1 j = y), a.1 j
 /-- Unfolding formula for `hatAdv`. -/
 lemma hatAdv_def {K : ℕ} (a : AdvDist K) (y : Signal K) :
@@ -352,7 +362,7 @@ section MeasuresAndBayes
 
 /-- Translation pushforward $m_{\sharp v} = (\mathrm{Id} + v)_\# m$ on
 $\mathcal{P}(\mathbb{R}^K)$. -/
-def shiftMeasure {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+@[expose] def shiftMeasure {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
     (v : EuclideanSpace ℝ (Fin K)) : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)) := m.map (· + v)
 /-- Unfolding formula for `shiftMeasure`. -/
 lemma shiftMeasure_def {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
@@ -363,7 +373,7 @@ lemma shiftMeasure_def {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fi
     (shiftMeasure m v : Measure (EuclideanSpace ℝ (Fin K))) = (m : Measure _).map (· + v) := rfl
 /-- Scaling pushforward $m^{*\lambda} = (\lambda \, \mathrm{Id})_\# m$ on
 $\mathcal{P}(\mathbb{R}^K)$. -/
-def scaleMeasure {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) (lam : ℝ) :
+@[expose] def scaleMeasure {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) (lam : ℝ) :
     ProbabilityMeasure (EuclideanSpace ℝ (Fin K)) := m.map (lam • ·)
 /-- Unfolding formula for `scaleMeasure`. -/
 lemma scaleMeasure_def {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) (lam : ℝ) :
@@ -456,7 +466,7 @@ lemma hasFiniteMoment_scaleMeasure {K : ℕ} {p : ℝ≥0∞}
     (K := ‖lam‖₊) (LipschitzWith.of_dist_le_mul fun x y ↦ by
       simp [dist_eq_norm, ← smul_sub, norm_smul])
 /-- Translation pushforward lifted to the $2$-Wasserstein space $\mathcal{P}_2(\mathbb{R}^K)$. -/
-def shiftWasserstein {K : ℕ} (v : EuclideanSpace ℝ (Fin K))
+@[expose] def shiftWasserstein {K : ℕ} (v : EuclideanSpace ℝ (Fin K))
     (m : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K))) :
     TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K)) :=
   TauCeti.WassersteinSpace.map (· + v) (fun _ ↦ measurable_edist_right)
@@ -467,7 +477,7 @@ def shiftWasserstein {K : ℕ} (v : EuclideanSpace ℝ (Fin K))
     (shiftWasserstein v m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) =
       shiftMeasure (m : ProbabilityMeasure _) v := TauCeti.WassersteinSpace.coe_map _ _ _ _ m
 /-- Rescaling pushforward lifted to the $2$-Wasserstein space $\mathcal{P}_2(\mathbb{R}^K)$. -/
-def scaleWasserstein {K : ℕ} (lam : ℝ)
+@[expose] def scaleWasserstein {K : ℕ} (lam : ℝ)
     (m : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K))) :
     TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K)) :=
   TauCeti.WassersteinSpace.map (lam • ·) (fun _ ↦ measurable_edist_right)
@@ -484,7 +494,7 @@ private abbrev sigSet {K : ℕ} (y : Signal K) : Finset (Finset (Fin K)) :=
 
 /-- Bayesian belief update $l(m, a, y) \in \mathcal{P}(\mathbb{R}^K)$ given current belief $m$,
 adversary action $a$, and signal $y$, with $l(m, a, y) = \delta_0$ when $\hat{a}(y) = 0$. -/
-def updateBelief {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+@[expose] def updateBelief {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
     (a : AdvDist K) (y : Signal K) : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)) :=
   ⟨if hatAdv a y = 0 then Measure.dirac 0
     else ∑ j ∈ Finset.univ.filter (fun j ↦ signalOf y.1 j = y),
@@ -618,7 +628,7 @@ lemma shiftMeasure_updateBelief {K : ℕ} (m : ProbabilityMeasure (EuclideanSpac
   congr 2; congr 1; ext1 x; simp [add_assoc, add_comm v (stepVec y.1 j)]
 
 /-- One-step joint law of $(X, I, J)$ on $\mathbb{R}^K \times [K] \times 2^{[K]}$. -/
-def oneStepJointMeasure {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+@[expose] def oneStepJointMeasure {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
     (a : AdvDist K) (b : ForecasterDist K) :
     Measure (EuclideanSpace ℝ (Fin K) × (Fin K × Finset (Fin K))) :=
   (m : Measure _).prod ((b.2.toPMF.toMeasure).prod (a.2.toPMF.toMeasure))
@@ -725,13 +735,14 @@ section DynamicGameAndDPP
 abbrev History (K n : ℕ) : Type :=
   ProbabilityMeasure (EuclideanSpace ℝ (Fin K)) × (Fin n → AdvDist K × Signal K)
 /-- Initial history `h_0` associated to an initial belief $m_0$. -/
+@[expose]
 def initHistory {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) : History K 0 :=
   (m, Fin.elim0)
 /-- Any zero-round history equals `initHistory h.1`. -/
 lemma eq_initHistory {K : ℕ} (h : History K 0) : h = initHistory h.1 :=
   Prod.ext rfl (Subsingleton.elim _ _)
 /-- Prepend $(a_0, y_0)$ while re-anchoring the initial belief to $m$. -/
-def prependHistory {K s : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+@[expose] def prependHistory {K s : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
     (a₀ : AdvDist K) (y₀ : Signal K) (h : History K s) : History K (s + 1) :=
   (m, Fin.cons (a₀, y₀) h.2)
 /-- `prependHistory m a₀ y₀` is measurable. -/
@@ -748,12 +759,12 @@ abbrev AdvStrategy (K n : ℕ) : Type := ∀ s : Fin n, {f : History K s → Adv
 abbrev ForecasterStrategy (K n : ℕ) : Type :=
   ∀ s : Fin n, {f : History K s → ForecasterDist K // Measurable f}
 /-- Continuation adversary strategy induced by initial belief $m$ and $(a_0, y_0)$. -/
-def tailAdv {K n : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+@[expose] def tailAdv {K n : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
     (a₀ : AdvDist K) (y₀ : Signal K) (α : AdvStrategy K (n + 1)) : AdvStrategy K n :=
   fun s ↦ ⟨fun h ↦ (α s.succ).1 (prependHistory m a₀ y₀ h),
     (α s.succ).2.comp (measurable_prependHistory m a₀ y₀)⟩
 /-- Continuation forecaster strategy induced by initial belief $m$ and $(a_0, y_0)$. -/
-def tailForecaster {K n : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+@[expose] def tailForecaster {K n : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
     (a₀ : AdvDist K) (y₀ : Signal K) (β : ForecasterStrategy K (n + 1)) : ForecasterStrategy K n :=
   fun s ↦ ⟨fun h ↦ (β s.succ).1 (prependHistory m a₀ y₀ h),
     (β s.succ).2.comp (measurable_prependHistory m a₀ y₀)⟩
@@ -763,7 +774,7 @@ private def reanchorForecaster {K n : ℕ} (m₀ : ProbRK K) (β : ForecasterStr
     ForecasterStrategy K n :=
   fun s ↦ ⟨fun h ↦ (β s).1 (m₀, h.2), (β s).2.comp (measurable_const.prodMk measurable_snd)⟩
 /-- History at round $s \le n$ along a realization path $\omega$. -/
-def pathHistory {K n : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+@[expose] def pathHistory {K n : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
     (α : AdvStrategy K n) (ω : Fin n → Fin K × Finset (Fin K)) : (s : ℕ) → s ≤ n → History K s
   | 0, _ => initHistory m
   | s + 1, hs => let h := pathHistory m α ω s (Nat.le_of_succ_le hs)
@@ -797,7 +808,7 @@ private lemma pathHistory_succ {K n : ℕ} (m m' : ProbRK K) (α : AdvStrategy K
       · refine congrArg₂ Prod.mk ?_ rfl; change (α ⟨s + 1, Nat.succ_le_succ hs⟩).1
           (pathHistory m α ω (s + 1) (Nat.le_of_succ_le (Nat.succ_le_succ hs))) = _; rw [ih]; rfl
 /-- Probability weight of a realization path $\omega$. -/
-def pathWeight {K n : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+@[expose] def pathWeight {K n : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
     (α : AdvStrategy K n) (β : ForecasterStrategy K n) (ω : Fin n → Fin K × Finset (Fin K)) : ℝ :=
   ∏ s : Fin n,
     let h := pathHistory m α ω s.1 s.isLt.le; ((β s).1 h).1 (ω s).1 * ((α s).1 h).1 (ω s).2
@@ -833,14 +844,14 @@ lemma sum_pathWeight_eq_one {K n : ℕ} (m : ProbabilityMeasure (EuclideanSpace 
     rw [Fintype.sum_prod_type]; simp_rw [← Finset.mul_sum,
       ((α 0).1 (initHistory m)).2.sum_eq_one, mul_one, ((β 0).1 (initHistory m)).2.sum_eq_one]
 /-- Cumulative state shift along a realization path $\omega$. -/
-def pathShift {K n : ℕ} (ω : Fin n → Fin K × Finset (Fin K)) : EuclideanSpace ℝ (Fin K) :=
+@[expose] def pathShift {K n : ℕ} (ω : Fin n → Fin K × Finset (Fin K)) : EuclideanSpace ℝ (Fin K) :=
   ∑ s : Fin n, stepVec (ω s).1 (ω s).2
 /-- Uniform norm bound $\lVert \mathrm{pathShift}(\omega) \rVert \le n \sqrt{K}$. -/
 lemma norm_pathShift_le {K n : ℕ} (ω : Fin n → Fin K × Finset (Fin K)) :
     ‖pathShift ω‖ ≤ (n : ℝ) * √(K : ℝ) :=
   (norm_sum_le _ _).trans <| (Finset.sum_le_sum fun _ _ ↦ norm_stepVec_le _ _).trans_eq (by simp)
 /-- Genuine $n$-round terminal law $\mathcal{L}^{m, \alpha, \beta}(X_n)$ on $\mathbb{R}^K$. -/
-def terminalLaw {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+@[expose] def terminalLaw {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
     (α : AdvStrategy K n) (β : ForecasterStrategy K n) :
     ProbabilityMeasure (EuclideanSpace ℝ (Fin K)) :=
   ⟨∑ ω : Fin n → Fin K × Finset (Fin K), ENNReal.ofReal (pathWeight m α β ω) •
@@ -861,7 +872,7 @@ lemma toMeasure_terminalLaw {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (Euclide
   apply ProbabilityMeasure.toMeasure_injective; rw [toMeasure_terminalLaw]
   simp [pathWeight_def, pathShift]
 /-- Expected regret $\mathbb{E}^{m, \alpha, \beta}[\max_i X_n^i]$ over an $n$-round game. -/
-def regret {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+@[expose] def regret {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
     (α : AdvStrategy K n) (β : ForecasterStrategy K n) : ℝ :=
   ∫ x, maxCoord x ∂(terminalLaw n m α β : Measure (EuclideanSpace ℝ (Fin K)))
 /-- Unfolding formula for `regret`. -/
@@ -873,114 +884,92 @@ lemma regret_def {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ
     (α : AdvStrategy K 0) (β : ForecasterStrategy K 0) :
     regret 0 m α β = ∫ x, maxCoord x ∂(m : Measure (EuclideanSpace ℝ (Fin K))) := by
   simp [regret_def]
-/-- Path-sum formula for `regret`, valid for all initial measures $m$. -/
+/-- Path-sum formula for `regret` when `maxCoord` is integrable under $m$. -/
 lemma regret_eq_sum_pathWeight {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+    (hm : Integrable (maxCoord (K := K)) (m : Measure (EuclideanSpace ℝ (Fin K))))
     (α : AdvStrategy K n) (β : ForecasterStrategy K n) :
     regret n m α β = ∑ ω : Fin n → Fin K × Finset (Fin K), pathWeight m α β ω *
       ∫ x, maxCoord (x + pathShift ω) ∂(m : Measure (EuclideanSpace ℝ (Fin K))) := by
-  by_cases hm : Integrable (maxCoord (K := K)) (m : MeasRK K)
-  · rw [regret_def, toMeasure_terminalLaw, integral_finsetSum_measure]
-    · exact Finset.sum_congr rfl fun ω _ ↦ by
-        rw [integral_smul_measure, smul_eq_mul, ENNReal.toReal_ofReal (pathWeight_nonneg m α β ω),
-          integral_shiftMeasure m (pathShift ω) (continuous_maxCoord K).aestronglyMeasurable]
-    · intro ω _; exact ((integrable_maxCoord_shiftMeasure_iff m (pathShift ω)).mpr hm).smul_measure
-        ENNReal.ofReal_ne_top
-  · have hex : ∃ ω₀ : Fin n → Fin K × Finset (Fin K), 0 < pathWeight m α β ω₀ := by
-      by_contra! hle
-      have hz : ∑ ω, pathWeight m α β ω = 0 :=
-        Finset.sum_eq_zero fun ω _ ↦ le_antisymm (hle ω) (pathWeight_nonneg m α β ω)
-      linarith [sum_pathWeight_eq_one m α β]
-    obtain ⟨ω₀, hω₀⟩ := hex
-    have hnot : ¬ Integrable (maxCoord (K := K)) (terminalLaw n m α β : MeasRK K) := by
-      intro hint; have hc0 : ENNReal.ofReal (pathWeight m α β ω₀) ≠ 0 :=
-        ENNReal.ofReal_ne_zero_iff.mpr hω₀
-      have hle_sum : ENNReal.ofReal (pathWeight m α β ω₀) •
-          (shiftMeasure m (pathShift ω₀) : MeasRK K) ≤ (terminalLaw n m α β : MeasRK K) := by
-        rw [toMeasure_terminalLaw]; exact Finset.single_le_sum (f := fun ω ↦
-          ENNReal.ofReal (pathWeight m α β ω) • (shiftMeasure m (pathShift ω) : MeasRK K))
-          (fun _ _ ↦ bot_le) (Finset.mem_univ ω₀)
-      have hinv := (hint.mono_measure hle_sum).smul_measure
-        (c := (ENNReal.ofReal (pathWeight m α β ω₀))⁻¹) (ENNReal.inv_ne_top.mpr hc0)
-      rw [smul_smul, ENNReal.inv_mul_cancel hc0 ENNReal.ofReal_ne_top, one_smul] at hinv
-      exact hm ((integrable_maxCoord_shiftMeasure_iff m (pathShift ω₀)).mp hinv)
-    rw [regret_def, integral_undef hnot]; symm; exact Finset.sum_eq_zero fun ω _ ↦ by
-      rw [integral_undef fun hω ↦ hm ((integrable_maxCoord_add_iff m (pathShift ω)).mp hω),
-        mul_zero]
+  rw [regret_def, toMeasure_terminalLaw, integral_finsetSum_measure]
+  · exact Finset.sum_congr rfl fun ω _ ↦ by
+      rw [integral_smul_measure, smul_eq_mul, ENNReal.toReal_ofReal (pathWeight_nonneg m α β ω),
+        integral_shiftMeasure m (pathShift ω) (continuous_maxCoord K).aestronglyMeasurable]
+  · intro ω _; exact ((integrable_maxCoord_shiftMeasure_iff m (pathShift ω)).mpr hm).smul_measure
+      ENNReal.ofReal_ne_top
 /-- Uniform finite regret bound:
 $|\mathrm{regret}\,n\,m\,\alpha\,\beta - \int \max_i x^i \, dm| \le n \sqrt{K}$. -/
 lemma abs_regret_sub_le {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+    (hm : Integrable (maxCoord (K := K)) (m : Measure (EuclideanSpace ℝ (Fin K))))
     (α : AdvStrategy K n) (β : ForecasterStrategy K n) :
     |regret n m α β - ∫ x, maxCoord x ∂(m : Measure (EuclideanSpace ℝ (Fin K)))| ≤
       (n : ℝ) * √(K : ℝ) := by
-  by_cases hm : Integrable (maxCoord (K := K)) (m : MeasRK K)
-  · rw [regret_eq_sum_pathWeight]
-    have hsum1 : ∑ ω : Fin n → Fin K × Finset (Fin K),
-        pathWeight m α β ω * ∫ x, maxCoord x ∂(m : MeasRK K) = ∫ x, maxCoord x ∂(m : MeasRK K) := by
-      rw [← Finset.sum_mul, sum_pathWeight_eq_one, one_mul]
-    calc _ = |∑ ω, pathWeight m α β ω * (∫ x, maxCoord (x + pathShift ω) ∂(m : MeasRK K) -
-              ∫ x, maxCoord x ∂(m : MeasRK K))| := by
-          conv_lhs => rw [← hsum1, ← Finset.sum_sub_distrib]
-          congr 1; exact Finset.sum_congr rfl fun ω _ ↦ by ring
-      _ ≤ ∑ ω, pathWeight m α β ω * ((n : ℝ) * √(K : ℝ)) := by
-          refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun ω _ ↦ ?_)
-          rw [abs_mul, abs_of_nonneg (pathWeight_nonneg m α β ω)]
-          refine mul_le_mul_of_nonneg_left ?_ (pathWeight_nonneg m α β ω)
-          rw [← integral_sub ((integrable_maxCoord_add_iff m (pathShift ω)).mpr hm) hm]
-          refine le_trans ?_ (norm_pathShift_le ω)
-          calc |∫ x, (maxCoord (x + pathShift ω) - maxCoord x) ∂(m : MeasRK K)|
-              _ ≤ ∫ x, |maxCoord (x + pathShift ω) - maxCoord x| ∂(m : MeasRK K) := by
-                  simpa [Real.norm_eq_abs] using norm_integral_le_integral_norm
-                    (fun x ↦ maxCoord (x + pathShift ω) - maxCoord x)
-              _ ≤ ∫ _x, ‖pathShift ω‖ ∂(m : MeasRK K) := integral_mono_of_nonneg
-                  (.of_forall fun _ ↦ abs_nonneg _) (integrable_const _) (.of_forall fun x ↦ by
-                    simpa [add_sub_cancel_left] using abs_maxCoord_sub_le (x + pathShift ω) x)
-              _ = ‖pathShift ω‖ := by simp
-      _ = (n : ℝ) * √(K : ℝ) := by rw [← Finset.sum_mul, sum_pathWeight_eq_one, one_mul]
-  · rw [regret_eq_sum_pathWeight, integral_undef hm]
-    simp_rw [fun ω ↦
-      integral_undef fun hω ↦ hm ((integrable_maxCoord_add_iff m (pathShift ω)).mp hω)]
-    simp only [mul_zero, Finset.sum_const_zero, sub_self, abs_zero]
-    exact mul_nonneg (Nat.cast_nonneg _) (Real.sqrt_nonneg _)
+  rw [regret_eq_sum_pathWeight n m hm α β]
+  have hsum1 : ∑ ω : Fin n → Fin K × Finset (Fin K),
+      pathWeight m α β ω * ∫ x, maxCoord x ∂(m : MeasRK K) = ∫ x, maxCoord x ∂(m : MeasRK K) := by
+    rw [← Finset.sum_mul, sum_pathWeight_eq_one, one_mul]
+  calc _ = |∑ ω, pathWeight m α β ω * (∫ x, maxCoord (x + pathShift ω) ∂(m : MeasRK K) -
+            ∫ x, maxCoord x ∂(m : MeasRK K))| := by
+        conv_lhs => rw [← hsum1, ← Finset.sum_sub_distrib]
+        congr 1; exact Finset.sum_congr rfl fun ω _ ↦ by ring
+    _ ≤ ∑ ω, pathWeight m α β ω * ((n : ℝ) * √(K : ℝ)) := by
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun ω _ ↦ ?_)
+        rw [abs_mul, abs_of_nonneg (pathWeight_nonneg m α β ω)]
+        refine mul_le_mul_of_nonneg_left ?_ (pathWeight_nonneg m α β ω)
+        rw [← integral_sub ((integrable_maxCoord_add_iff m (pathShift ω)).mpr hm) hm]
+        refine le_trans ?_ (norm_pathShift_le ω)
+        calc |∫ x, (maxCoord (x + pathShift ω) - maxCoord x) ∂(m : MeasRK K)|
+            _ ≤ ∫ x, |maxCoord (x + pathShift ω) - maxCoord x| ∂(m : MeasRK K) := by
+                simpa [Real.norm_eq_abs] using norm_integral_le_integral_norm
+                  (fun x ↦ maxCoord (x + pathShift ω) - maxCoord x)
+            _ ≤ ∫ _x, ‖pathShift ω‖ ∂(m : MeasRK K) := integral_mono_of_nonneg
+                (.of_forall fun _ ↦ abs_nonneg _) (integrable_const _) (.of_forall fun x ↦ by
+                  simpa [add_sub_cancel_left] using abs_maxCoord_sub_le (x + pathShift ω) x)
+            _ = ‖pathShift ω‖ := by simp
+    _ = (n : ℝ) * √(K : ℝ) := by rw [← Finset.sum_mul, sum_pathWeight_eq_one, one_mul]
 /-- Minimax value $v_n(m) = \inf_{\beta} \sup_{\alpha} \mathrm{regret}(n, m, \alpha, \beta)$. -/
-def valueFun {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) : ℝ :=
+@[expose] def valueFun {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) : ℝ :=
   sInf (Set.range fun β : ForecasterStrategy K n ↦
     sSup (Set.range fun α : AdvStrategy K n ↦ regret n m α β))
 /-- Expected regret $\gamma_T(t, m, \alpha, \beta)$ for horizon $T$ starting at time $t$. -/
-def regretGame {K : ℕ} (T t : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+@[expose] def regretGame {K : ℕ} (T t : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
     (α : AdvStrategy K (T - t)) (β : ForecasterStrategy K (T - t)) : ℝ := regret (T - t) m α β
 /-- Minimax value $v_T(t, m)$ for horizon $T$ starting at time $t$. -/
-def valueGame {K : ℕ} (T t : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) : ℝ :=
+@[expose] def valueGame {K : ℕ} (T t : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) : ℝ :=
   valueFun (T - t) m
 /-- For every forecaster strategy $\beta$, the set of regrets is bounded above. -/
 lemma bddAbove_regret {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+    (hm : Integrable (maxCoord (K := K)) (m : Measure (EuclideanSpace ℝ (Fin K))))
     (β : ForecasterStrategy K n) :
     BddAbove (Set.range fun α : AdvStrategy K n ↦ regret n m α β) := by
   refine ⟨∫ x, maxCoord x ∂(m : MeasRK K) + (n : ℝ) * √(K : ℝ), ?_⟩
-  rintro _ ⟨α, rfl⟩; linarith [(abs_sub_le_iff.mp (abs_regret_sub_le n m α β)).1]
-private lemma sup_regret_ge {K : ℕ} (n : ℕ) (m : ProbRK K) (β : ForecasterStrategy K n) :
+  rintro _ ⟨α, rfl⟩; linarith [(abs_sub_le_iff.mp (abs_regret_sub_le n m hm α β)).1]
+private lemma sup_regret_ge {K : ℕ} (n : ℕ) (m : ProbRK K)
+    (hm : Integrable (maxCoord (K := K)) (m : MeasRK K)) (β : ForecasterStrategy K n) :
     ∫ x, maxCoord x ∂(m : MeasRK K) - (n : ℝ) * √(K : ℝ) ≤
       sSup (Set.range fun α : AdvStrategy K n ↦ regret n m α β) := by
   let α₀ : AdvStrategy K n := fun _ ↦ ⟨fun _ ↦ diracAdv ∅, measurable_const⟩
-  exact (by linarith [(abs_sub_le_iff.mp (abs_regret_sub_le n m α₀ β)).2] :
-    _ ≤ regret n m α₀ β).trans (le_csSup (bddAbove_regret n m β) ⟨α₀, rfl⟩)
+  exact (by linarith [(abs_sub_le_iff.mp (abs_regret_sub_le n m hm α₀ β)).2] :
+    _ ≤ regret n m α₀ β).trans (le_csSup (bddAbove_regret n m hm β) ⟨α₀, rfl⟩)
 /-- The set of worst-case regrets over forecaster strategies is bounded below. -/
-lemma bddBelow_sup_regret {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) :
+lemma bddBelow_sup_regret {K : ℕ} (n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+    (hm : Integrable (maxCoord (K := K)) (m : Measure (EuclideanSpace ℝ (Fin K)))) :
     BddBelow (Set.range fun β : ForecasterStrategy K n ↦
       sSup (Set.range fun α : AdvStrategy K n ↦ regret n m α β)) := by
   refine ⟨∫ x, maxCoord x ∂(m : MeasRK K) - (n : ℝ) * √(K : ℝ), ?_⟩
-  rintro _ ⟨β, rfl⟩; exact sup_regret_ge n m β
+  rintro _ ⟨β, rfl⟩; exact sup_regret_ge n m hm β
 /-- Uniform finite value bound $|v_n(m) - \int \max_i x^i \, dm| \le n \sqrt{K}$ when $0 < K$. -/
 lemma abs_valueFun_sub_le {K : ℕ} (hK : 0 < K) (n : ℕ)
-    (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) :
+    (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+    (hm : Integrable (maxCoord (K := K)) (m : Measure (EuclideanSpace ℝ (Fin K)))) :
     |valueFun n m - ∫ x, maxCoord x ∂(m : Measure (EuclideanSpace ℝ (Fin K)))| ≤
       (n : ℝ) * √(K : ℝ) := by
   let β₀ : ForecasterStrategy K n := fun _ ↦ ⟨fun _ ↦ diracForecaster ⟨0, hK⟩, measurable_const⟩
   have hup : valueFun n m ≤ ∫ x, maxCoord x ∂(m : MeasRK K) + (n : ℝ) * √(K : ℝ) :=
-    (csInf_le (bddBelow_sup_regret n m) ⟨β₀, rfl⟩).trans <|
+    (csInf_le (bddBelow_sup_regret n m hm) ⟨β₀, rfl⟩).trans <|
       csSup_le ⟨_, ⟨fun _ ↦ ⟨fun _ ↦ diracAdv ∅, measurable_const⟩, rfl⟩⟩
-        (by rintro _ ⟨α, rfl⟩; linarith [(abs_sub_le_iff.mp (abs_regret_sub_le n m α β₀)).1])
+        (by rintro _ ⟨α, rfl⟩; linarith [(abs_sub_le_iff.mp (abs_regret_sub_le n m hm α β₀)).1])
   have hlo : ∫ x, maxCoord x ∂(m : MeasRK K) - (n : ℝ) * √(K : ℝ) ≤ valueFun n m :=
-    le_csInf ⟨_, ⟨β₀, rfl⟩⟩ (by rintro _ ⟨β, rfl⟩; exact sup_regret_ge n m β)
+    le_csInf ⟨_, ⟨β₀, rfl⟩⟩ (by rintro _ ⟨β, rfl⟩; exact sup_regret_ge n m hm β)
   exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
 private lemma pathWeight_congr {K n : ℕ} (m₁ m₂ : ProbRK K)
     {α₁ α₂ : AdvStrategy K n} {β₁ β₂ : ForecasterStrategy K n}
@@ -1006,8 +995,11 @@ private lemma regret_congr_strategies {K n : ℕ} (m : ProbRK K)
       (α₁ s).1 (m, hist) = (α₂ s).1 (m, hist))
     (hβ : ∀ (s : Fin n) (hist : Fin s.1 → AdvDist K × Signal K),
       (β₁ s).1 (m, hist) = (β₂ s).1 (m, hist)) : regret n m α₁ β₁ = regret n m α₂ β₂ := by
-  rw [regret_eq_sum_pathWeight, regret_eq_sum_pathWeight]
-  exact Finset.sum_congr rfl fun ω _ ↦ by rw [pathWeight_congr m m hα hβ ω]
+  have hlaw : terminalLaw n m α₁ β₁ = terminalLaw n m α₂ β₂ := by
+    apply ProbabilityMeasure.toMeasure_injective
+    rw [toMeasure_terminalLaw, toMeasure_terminalLaw]
+    exact Finset.sum_congr rfl fun ω _ ↦ by rw [pathWeight_congr m m hα hβ ω]
+  simp only [regret_def, hlaw]
 private lemma integrable_maxCoord_add_shift {K : ℕ} {m : ProbRK K}
     (hm : Integrable (maxCoord (K := K)) (m : MeasRK K)) (v w : EuclideanSpace ℝ (Fin K)) :
     Integrable (fun x ↦ maxCoord (x + w)) (shiftMeasure m v : MeasRK K) := by
@@ -1020,6 +1012,7 @@ private lemma integrable_maxCoord_add_shift {K : ℕ} {m : ProbRK K}
 
 /-- One-step induction formula for expected regret across the first round. -/
 theorem regret_succ {K n : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+    (hm : Integrable (maxCoord (K := K)) (m : Measure (EuclideanSpace ℝ (Fin K))))
     (α : AdvStrategy K (n + 1)) (β : ForecasterStrategy K (n + 1)) :
     regret (n + 1) m α β = ∑ y : Signal K,
       ((β 0).1 (initHistory m)).1 y.1 * hatAdv ((α 0).1 (initHistory m)) y *
@@ -1027,7 +1020,7 @@ theorem regret_succ {K n : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin
           (tailAdv m ((α 0).1 (initHistory m)) y α)
           (tailForecaster m ((α 0).1 (initHistory m)) y β) := by
   let a₀ := (α 0).1 (initHistory m); let b₀ := (β 0).1 (initHistory m)
-  rw [regret_eq_sum_pathWeight,
+  rw [regret_eq_sum_pathWeight (n + 1) m hm α β,
     ← (Fin.consEquiv (fun _ : Fin (n + 1) ↦ Fin K × Finset (Fin K))).sum_comp,
     Fintype.sum_prod_type]
   have hsplit : (∑ p : Fin K × Finset (Fin K), ∑ ω' : Fin n → Fin K × Finset (Fin K),
@@ -1075,18 +1068,14 @@ theorem regret_succ {K n : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin
           (tailAdv m a₀ y α) (tailForecaster m a₀ y β) ω' *
           ∫ x, maxCoord (x + stepVec y.1 j + pathShift ω') ∂(m : MeasRK K) by
           rw [mul_div_cancel₀ _ hy0]]; ring
-    rw [hstep_sum, regret_eq_sum_pathWeight]
+    have hm_up : Integrable (maxCoord (K := K)) (updateBelief m a₀ y : MeasRK K) :=
+      integrable_maxCoord_updateBelief hm a₀ y
+    rw [hstep_sum, regret_eq_sum_pathWeight n (updateBelief m a₀ y) hm_up]
     refine congrArg (b₀.1 y.1 * hatAdv a₀ y * ·) (Finset.sum_congr rfl fun ω' _ ↦ congrArg _ ?_)
-    by_cases hm : Integrable (maxCoord (K := K)) (m : MeasRK K)
-    · rw [integral_updateBelief_of_pos m hy_pos (fun j _ ↦ integrable_maxCoord_add_shift hm _ _)]
-      exact Finset.sum_congr rfl fun j _ ↦ congrArg _ (integral_shiftMeasure
-        (f := fun x ↦ maxCoord (x + pathShift ω')) m _
-        ((continuous_maxCoord K).comp (continuous_add_const _)).aestronglyMeasurable).symm
-    · rw [integral_undef fun hup ↦ hm ((integrable_maxCoord_updateBelief_iff hy0).mp
-        ((integrable_maxCoord_add_iff (updateBelief m a₀ y) (pathShift ω')).mp hup))]
-      exact Finset.sum_eq_zero fun j _ ↦ by
-        rw [integral_undef fun hj ↦ hm ((integrable_maxCoord_add_iff m
-          (stepVec y.1 j + pathShift ω')).mp (by simpa [add_assoc] using hj)), mul_zero]
+    rw [integral_updateBelief_of_pos m hy_pos (fun j _ ↦ integrable_maxCoord_add_shift hm _ _)]
+    exact Finset.sum_congr rfl fun j _ ↦ congrArg _ (integral_shiftMeasure
+      (f := fun x ↦ maxCoord (x + pathShift ω')) m _
+      ((continuous_maxCoord K).comp (continuous_add_const _)).aestronglyMeasurable).symm
 
 private lemma measurable_piecewise_countable {Ω ι Z : Type*} [MeasurableSpace Ω] [MeasurableSpace ι]
     [Countable ι] [MeasurableSingletonClass ι] [MeasurableSpace Z] {g : Ω → ι} (hg : Measurable g)
@@ -1123,7 +1112,8 @@ private lemma abs_regret_updateBelief_sub_le {K n : ℕ} {m : ProbRK K}
     (hβ : ∀ (s : Fin n) (m₁ m₂ : ProbRK K) (rest), (β s).1 (m₁, rest) = (β s).1 (m₂, rest)) :
     |regret n (updateBelief m a₁ y) α β - regret n (updateBelief m a₂ y) α β| ≤
       stepBound n m * ∑ j ∈ sigSet y, |a₁.1 j / hatAdv a₁ y - a₂.1 j / hatAdv a₂ y| := by
-  rw [regret_eq_sum_pathWeight, regret_eq_sum_pathWeight]
+  rw [regret_eq_sum_pathWeight n (updateBelief m a₁ y) (integrable_maxCoord_updateBelief hm a₁ y),
+    regret_eq_sum_pathWeight n (updateBelief m a₂ y) (integrable_maxCoord_updateBelief hm a₂ y)]
   simp_rw [pathWeight_congr (updateBelief m a₁ y) (updateBelief m a₂ y)
     (fun s rest ↦ hα s _ _ rest) (fun s rest ↦ hβ s _ _ rest)]; rw [← Finset.sum_sub_distrib]
   calc _ ≤ ∑ ω, pathWeight (updateBelief m a₂ y) α β ω *
@@ -1169,12 +1159,14 @@ private lemma abs_valueFun_updateBelief_sub_le {K n : ℕ} {m : ProbRK K}
         regret_congr_strategies _ (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
       have hdiff := abs_regret_updateBelief_sub_le hm hu₁ hu₂ α' β'
         (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl)
-      have hsup := le_csSup (bddAbove_regret n (updateBelief m u₂ y) β) ⟨α', rfl⟩
+      have hsup := le_csSup (bddAbove_regret n (updateBelief m u₂ y)
+        (integrable_maxCoord_updateBelief hm u₂ y) β) ⟨α', rfl⟩
       linarith [(abs_sub_le_iff.mp hdiff).1]
     suffices h : valueFun n (updateBelief m u₁ y) - D ≤ valueFun n (updateBelief m u₂ y) by linarith
     refine le_csInf ⟨_, ⟨fun _ ↦ ⟨fun _ ↦ diracForecaster y.1, measurable_const⟩, rfl⟩⟩ ?_
-    rintro _ ⟨β, rfl⟩; have hinf := csInf_le (bddBelow_sup_regret n (updateBelief m u₁ y))
-      ⟨reanchorForecaster (updateBelief m u₂ y) β, rfl⟩
+    rintro _ ⟨β, rfl⟩
+    have hinf := csInf_le (bddBelow_sup_regret n (updateBelief m u₁ y)
+      (integrable_maxCoord_updateBelief hm u₁ y)) ⟨reanchorForecaster (updateBelief m u₂ y) β, rfl⟩
     change valueFun n (updateBelief m u₁ y) ≤ sSup (Set.range fun α ↦
       regret n (updateBelief m u₁ y) α (reanchorForecaster (updateBelief m u₂ y) β)) at hinf
     linarith [hsup_le β]
@@ -1240,6 +1232,7 @@ private lemma abs_valueFun_updateBelief_le {K : ℕ} (hK : 0 < K) (n : ℕ) {m :
     (hm : Integrable (maxCoord (K := K)) (m : MeasRK K)) (a : AdvDist K) (y : Signal K) :
     |valueFun n (updateBelief m a y)| ≤ stepBound n m := by
   have hval := abs_valueFun_sub_le hK n (updateBelief m a y)
+    (integrable_maxCoord_updateBelief hm a y)
   have hint_le : |∫ x, maxCoord x ∂(updateBelief m a y : MeasRK K)| ≤
       ∫ x, |maxCoord x| ∂(m : MeasRK K) + √(K : ℝ) := by
     by_cases hy0 : hatAdv a y = 0
@@ -1329,10 +1322,16 @@ theorem valueFun_succ {K : ℕ} (hK : 0 < K) (n : ℕ)
         cellOf N hN q.1 a = q.2.2 then h.choose else diracAdv ∅) else diracAdv ∅
     let repBelief : PieceIdx K N → ProbRK K := fun q ↦
       if q.2.1 then updateBelief m (repAdv q) q.1 else diracProba 0
+    have hrep_int : ∀ q : PieceIdx K N,
+        Integrable (maxCoord (K := K)) (repBelief q : MeasRK K) := fun q ↦ by
+      dsimp only [repBelief]
+      split_ifs
+      · exact integrable_maxCoord_updateBelief hm (repAdv q) q.1
+      · exact integrable_dirac (by simp)
     have hβ_exists : ∀ q : PieceIdx K N, ∃ β' : ForecasterStrategy K n,
         sSup (Set.range fun α' : AdvStrategy K n ↦ regret n (repBelief q) α' β') <
           valueFun n (repBelief q) + ε / 4 := fun q ↦
-      (csInf_lt_iff (bddBelow_sup_regret n (repBelief q))
+      (csInf_lt_iff (bddBelow_sup_regret n (repBelief q) (hrep_int q))
         ⟨_, ⟨fun _ ↦ ⟨fun _ ↦ diracForecaster ⟨0, hK⟩, measurable_const⟩, rfl⟩⟩).mp
         (by linarith : valueFun n (repBelief q) < valueFun n (repBelief q) + ε / 4) |>
         fun ⟨_, ⟨β', rfl⟩, hβ'⟩ ↦ ⟨β', hβ'⟩
@@ -1349,7 +1348,8 @@ theorem valueFun_succ {K : ℕ} (hK : 0 < K) (n : ℕ)
     have hsup_star : sSup (Set.range fun α : AdvStrategy K (n + 1) ↦
         regret (n + 1) m α β_star) ≤ rhs + ε := by
       refine csSup_le ⟨_, ⟨fun _ ↦ ⟨fun _ ↦ diracAdv ∅, measurable_const⟩, rfl⟩⟩ ?_
-      rintro _ ⟨α, rfl⟩; dsimp only; rw [regret_succ]; let a₀ : AdvDist K := (α 0).1 (initHistory m)
+      rintro _ ⟨α, rfl⟩; dsimp only; rw [regret_succ m hm]
+      let a₀ : AdvDist K := (α 0).1 (initHistory m)
       change ∑ y : Signal K, b₀.1 y.1 * hatAdv a₀ y * regret n (updateBelief m a₀ y)
         (tailAdv m a₀ y α) (tailForecaster m a₀ y β_star) ≤ rhs + ε
       have hbound_y : ∀ y : Signal K, b₀.1 y.1 * hatAdv a₀ y * regret n (updateBelief m a₀ y)
@@ -1388,7 +1388,7 @@ theorem valueFun_succ {K : ℕ} (hK : 0 < K) (n : ℕ)
               (mul_le_mul_of_nonneg_left hcell_dist hM₀.le); linarith
           have hopt_q : regret n (repBelief q) (tailAdv m a₀ y α) (β_choice q) <
               valueFun n (repBelief q) + ε / 4 := lt_of_le_of_lt (le_csSup
-            (bddAbove_regret n (repBelief q) (β_choice q)) ⟨_, rfl⟩)
+            (bddAbove_regret n (repBelief q) (hrep_int q) (β_choice q)) ⟨_, rfl⟩)
             (Classical.choose_spec (hβ_exists q))
           have hdiff2 : valueFun n (repBelief q) ≤ valueFun n (updateBelief m a₀ y) + ε / 4 := by
             have hdist := abs_valueFun_updateBelief_sub_le (n := n) hm hrep_pos hy_pos
@@ -1405,7 +1405,7 @@ theorem valueFun_succ {K : ℕ} (hK : 0 < K) (n : ℕ)
               (∑ y : Signal K, b₀.1 y.1 * hatAdv a₀ y) * (3 * ε / 4) := by
             simp_rw [mul_add, Finset.sum_add_distrib, Finset.sum_mul]
         _ ≤ rhs + ε := by rw [sum_forecaster_mul_hatAdv]; linarith
-    exact (csInf_le (bddBelow_sup_regret (n + 1) m) ⟨β_star, rfl⟩).trans hsup_star
+    exact (csInf_le (bddBelow_sup_regret (n + 1) m hm) ⟨β_star, rfl⟩).trans hsup_star
   · refine le_csInf ⟨_, ⟨fun _ ↦ ⟨fun _ ↦ diracForecaster ⟨0, hK⟩, measurable_const⟩, rfl⟩⟩ ?_
     rintro _ ⟨β, rfl⟩; refine le_of_forall_pos_le_add fun ε hε ↦ ?_
     let b₀ : ForecasterDist K := (β 0).1 (initHistory m)
@@ -1414,10 +1414,12 @@ theorem valueFun_succ {K : ℕ} (hK : 0 < K) (n : ℕ)
       ⟨_, ⟨diracAdv ∅, rfl⟩⟩).mp (sub_lt_self _ (half_pos hε))
     have hα_exists : ∀ y : Signal K, ∃ α' : AdvStrategy K n, valueFun n (updateBelief m a₀ y) -
         ε / 2 < regret n (updateBelief m a₀ y) α' (tailForecaster m a₀ y β) := fun y ↦
-      let ⟨_, ⟨α', rfl⟩, hα'⟩ := (lt_csSup_iff (bddAbove_regret n _ (tailForecaster m a₀ y β))
+      let ⟨_, ⟨α', rfl⟩, hα'⟩ := (lt_csSup_iff (bddAbove_regret n _
+        (integrable_maxCoord_updateBelief hm a₀ y) (tailForecaster m a₀ y β))
         ⟨_, ⟨fun _ ↦ ⟨fun _ ↦ diracAdv ∅, measurable_const⟩, rfl⟩⟩).mp (sub_lt_self _ (half_pos hε))
       ⟨α', lt_of_le_of_lt (sub_le_sub_right
-        (csInf_le (bddBelow_sup_regret n _) ⟨tailForecaster m a₀ y β, rfl⟩) (ε / 2)) hα'⟩
+        (csInf_le (bddBelow_sup_regret n _ (integrable_maxCoord_updateBelief hm a₀ y))
+          ⟨tailForecaster m a₀ y β, rfl⟩) (ε / 2)) hα'⟩
     let α_choice : Signal K → AdvStrategy K n := fun y ↦ Classical.choose (hα_exists y)
     let α_star : AdvStrategy K (n + 1) := Fin.cases ⟨fun _ ↦ a₀, measurable_const⟩ fun r ↦
       ⟨fun h ↦ (α_choice (h.2 ⟨0, Nat.succ_pos r.1⟩).2 r).1 (updateBelief m a₀
@@ -1429,7 +1431,7 @@ theorem valueFun_succ {K : ℕ} (hK : 0 < K) (n : ℕ)
           fun y ↦ (α_choice y r).2.comp (measurable_const.prodMk measurable_tailSlice)⟩
     have hreg_star : ∑ y : Signal K, b₀.1 y.1 * hatAdv a₀ y * valueFun n (updateBelief m a₀ y) -
         ε / 2 ≤ regret (n + 1) m α_star β := by
-      rw [regret_succ]
+      rw [regret_succ m hm]
       change ∑ y : Signal K, b₀.1 y.1 * hatAdv a₀ y * valueFun n (updateBelief m a₀ y) - ε / 2 ≤
         ∑ y : Signal K, b₀.1 y.1 * hatAdv a₀ y *
           regret n (updateBelief m a₀ y) (tailAdv m a₀ y α_star) (tailForecaster m a₀ y β)
@@ -1452,7 +1454,7 @@ theorem valueFun_succ {K : ℕ} (hK : 0 < K) (n : ℕ)
               (valueFun n (updateBelief m a₀ y) - ε / 2) := by
             simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
         _ ≤ _ := Finset.sum_le_sum fun y _ ↦ hterm_ge y
-    have hsup_ge := le_csSup (bddAbove_regret (n + 1) m β) ⟨α_star, rfl⟩; linarith
+    have hsup_ge := le_csSup (bddAbove_regret (n + 1) m hm β) ⟨α_star, rfl⟩; linarith
 
 /-- Split form of the dynamic programming principle in horizon notation. -/
 theorem valueFun_succ_split {K : ℕ} (hK : 0 < K) (n : ℕ)

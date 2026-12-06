@@ -62,17 +62,19 @@ Section IV, organized into ten focused submodules under `Papers/arxiv_2209_06760
      `Fin 2` non-vacuity and sharpness witnesses (`exists_coupled_fin_two_mmkf_realization`).
 
 3. **Binary Mode Detection & Multivariate Gaussian Bhattacharyya Bound (`BinaryDetection`, `Bhattacharyya`)**:
-   - Joint mode-observation probability model (`binaryModeJointMeasure`), zero-one and unit-bounded
-     classification losses (`zeroOneModeLoss`, `IsUnitBoundedModeLoss`, `detectionObjective`), and
-     Bayes optimality of the maximum a posteriori (MAP) detector (`mapModeDetector`,
-     `bayesModePosterior_le_mapModeDetector`, `detectionObjective_mapModeDetector_le`).
-   - Hellinger-affinity risk upper bound (`detectionObjective_mapModeDetector_le_hellingerAffinity`),
-     closed-form multivariate Gaussian Bhattacharyya distance $\phi \ge 0$ (`gaussianBhattacharyyaPhi`,
+   - Joint mode-observation probability model (`binaryModeJointMeasure`), zero-one, unit-bounded,
+     and general nonnegative diagonal-zero classification losses (`zeroOneModeLoss`,
+     `IsUnitBoundedModeLoss`, `detectionObjective`), and Bayes optimality of the maximum a
+     posteriori (MAP) detector (`mapModeDetector`, `bayesModePosterior_le_mapModeDetector`,
+     `detectionObjective_mapModeDetector_le`).
+   - Hellinger-affinity risk upper bounds (`detectionObjective_mapModeDetector_le_hellingerAffinity`,
+     `detectionObjective_mapModeDetector_le_mul_hellingerAffinity`), closed-form multivariate Gaussian
+     Bhattacharyya distance $\phi \ge 0$ (`gaussianBhattacharyyaPhi`,
      `gaussianBhattacharyyaPhi_nonneg`, `gaussianBhattacharyyaPhi_eq_zero_iff`), exact Gaussian
      Hellinger affinity identity (`hellingerAffinity_multivariateGaussian`), multivariate Gaussian
-     Bhattacharyya detection risk bound (Theorem 1, `detectionObjective_map_multivariateGaussian_le`),
-     and data-processing monotonicity (`gaussianBhattacharyyaPhi_map_le`,
-     `gaussianBhattacharyyaPhi_submatrix_le`).
+     Bhattacharyya detection risk bounds (Theorem 1, `detectionObjective_map_multivariateGaussian_le`
+     and `detectionObjective_map_multivariateGaussian_le_mul`), and data-processing monotonicity
+     (`gaussianBhattacharyyaPhi_map_le`, `gaussianBhattacharyyaPhi_submatrix_le`).
 
 4. **End-to-End Active Fault Detection & Optimal Perturbation Design (`PerturbationDesign`, `OptimalPerturbation`)**:
    - Forward-Euler discretized fault-free and faulty inverter modes (`faultFreeDiscreteMode`,
@@ -83,7 +85,9 @@ Section IV, organized into ten focused submodules under `Papers/arxiv_2209_06760
    - Exact multivariate Gaussian law (`hasLaw_horizonOutputGaussian`) and Theorem 1
      (Eqs. (22)–(23)) specialized to stacked state-space output trajectories
      (`detectionObjective_map_horizonOutputGaussian_le`,
-     `integral_loss_stackedModeOutputTrajectory_le`).
+     `detectionObjective_map_horizonOutputGaussian_le_mul`,
+     `integral_loss_stackedModeOutputTrajectory_le`,
+     `integral_loss_stackedModeOutputTrajectory_le_mul`).
    - Compactness of the $\ell_\infty$-bounded perturbation set (`feasiblePerturbationSet`),
      existence of an optimal perturbation sequence (`exists_optimal_perturbation_bound`,
      Eq. (24)), equivalence between minimizing $\hat{J}_d$ and maximizing $\phi$ or Mahalanobis
@@ -96,8 +100,10 @@ Section IV, organized into ten focused submodules under `Papers/arxiv_2209_06760
      (`exists_strictly_better_than_passive_of_diffMarkov_ne_zero`), suboptimality of
      $3^{\mathrm{rd}}/5^{\mathrm{th}}/7^{\mathrm{th}}$-harmonic injection
      (`optimalBhattacharyyaBound_le_harmonic`), and end-to-end instantiations on
-     `paperInverterCircuit` (`paperInverter_active_perturbation_strictly_improves_passive` and
-     Example 1 `paperInverter_example1_active_improves_passive`).
+     `paperInverterCircuit` (`inverter_diffMarkov_one_eq_zero`,
+     `inverter_horizon_one_bound_eq_passive`,
+     `paperInverter_active_perturbation_strictly_improves_passive`, and Example 1
+     `paperInverter_example1_active_improves_passive`).
 
 5. **Source Discrepancy Repairs and Counterexamples (`Errata`)**:
    - Compiled Lean counterexamples under standard Lean axioms refuting six localized typographical
@@ -121,9 +127,9 @@ and Section IV-C harmonic-injection suboptimality) are formalized.
 | Section III, Eqs. (14)–(16) (MMKF posterior & MAP rule) | `modeStepLikelihood`, `mmkfBayesStep`, `mmkfPosterior`, `mmkfPosterior_nonneg_and_sum_eq_one`, `mmkfPosterior_eq_prod_div_sum`, `mmkfPosterior_eq_exp_stateSpaceInnovLogLikelihood`, `bayesModePosterior`, `mapModeDetector`, `bayesModePosterior_le_mapModeDetector`, `detectionObjective_mapModeDetector_le` |
 | Section III-A, Problem 1 & Eq. (17) (detection objective) | `zeroOneModeLoss`, `IsUnitBoundedModeLoss`, `detectionObjective`, `feasiblePerturbationSet` |
 | Section III-A, Eqs. (18)–(21) (horizon moments) | `modeMeanState`, `modeMeanState_eq_pow_add_sum`, `vecMean_modeStateTrajectory`, `vecMean_modeOutputTrajectory`, `stateCrossCov`, `cov_modeStateTrajectory_eq_stateCrossCov`, `outputCrossCov`, `cov_modeOutputTrajectory_eq_outputCrossCov`, `stackedOutputMean`, `stackedOutputCov`, `posDef_stackedOutputCov`, `hasLaw_stackedModeOutputTrajectory`, `stackedOutputMean_perturbedInput`, `outputMeanDiff_eq_affine` |
-| Section III-A, Theorem 1 and Eqs. (22)–(23) | `gaussianBhattacharyyaPhi`, `gaussianBhattacharyyaBound`, `gaussianBhattacharyyaPhi_nonneg`, `hellingerAffinity_multivariateGaussian`, `detectionObjective_map_multivariateGaussian_le`, `modeBhattacharyyaPhi`, `modeBhattacharyyaBound`, `hasLaw_horizonOutputGaussian`, `detectionObjective_map_horizonOutputGaussian_le`, `integral_loss_stackedModeOutputTrajectory_le` |
+| Section III-A, Theorem 1 and Eqs. (22)–(23) | `gaussianBhattacharyyaPhi`, `gaussianBhattacharyyaBound`, `gaussianBhattacharyyaPhi_nonneg`, `hellingerAffinity_multivariateGaussian`, `detectionObjective_map_multivariateGaussian_le`, `detectionObjective_map_multivariateGaussian_le_mul`, `modeBhattacharyyaPhi`, `modeBhattacharyyaBound`, `hasLaw_horizonOutputGaussian`, `detectionObjective_map_horizonOutputGaussian_le`, `detectionObjective_map_horizonOutputGaussian_le_mul`, `integral_loss_stackedModeOutputTrajectory_le`, `integral_loss_stackedModeOutputTrajectory_le_mul` |
 | Section III-A, Eq. (24) & Remarks 2–3 | `exists_optimal_perturbation_bound`, `isMinOn_modeBhattacharyyaBound_iff_isMaxOn_phi`, `isMaxOn_modeBhattacharyyaPhi_iff_mahalanobis`, `exists_bangBang_optimal_perturbation_bound`, `passiveFaultIndicator`, `passiveFaultIndicator_eq_zero_iff` |
-| Section III (Example 1) & Section IV-A–IV-C (analytical properties) | `optimalBhattacharyyaBound_antitone_in_bound`, `exists_strictly_better_than_passive_of_diffMarkov_ne_zero`, `faultFree_equilibrium_pccVoltage`, `faulty_equilibrium_pccVoltage`, `optimalBhattacharyyaBound_le_harmonic`, `paperInverter_active_perturbation_strictly_improves_passive`, `paperInverter_example1_active_improves_passive` |
+| Section III (Example 1) & Section IV-A–IV-C (analytical properties) | `optimalBhattacharyyaBound_antitone_in_bound`, `exists_strictly_better_than_passive_of_diffMarkov_ne_zero`, `faultFree_equilibrium_pccVoltage`, `faulty_equilibrium_pccVoltage`, `optimalBhattacharyyaBound_le_harmonic`, `inverter_diffMarkov_one_eq_zero`, `inverter_horizon_one_bound_eq_passive`, `paperInverter_active_perturbation_strictly_improves_passive`, `paperInverter_example1_active_improves_passive` |
 
 ## Formalization Notes
 
@@ -198,3 +204,20 @@ counterexample under standard Lean axioms in
      `paperOutputCrossCov_one_one_ne_outputCrossCov`,
      `paperOutputCrossCov_one_one_ne_vecCov_modeOutputTrajectory`, and
      `exists_secondOrderRealization_paperOutputCrossCov_ne_vecCov`.
+
+Additional statement clarifications (no extra regularity assumptions beyond the source model):
+
+- **General scaled loss and heterogeneous mode dimensions in Theorem 1**: Theorem 1 is formalized
+  both for unit-bounded losses (`IsUnitBoundedModeLoss`, matching the canonical zero-one loss
+  case) and for arbitrary nonnegative diagonal-zero losses scaled by
+  $\max(\ell(\mathrm{true}, \mathrm{false}), \ell(\mathrm{false}, \mathrm{true}))$
+  (`detectionObjective_map_multivariateGaussian_le_mul`,
+  `detectionObjective_map_horizonOutputGaussian_le_mul`, and
+  `integral_loss_stackedModeOutputTrajectory_le_mul`). Mode families support heterogeneous state
+  dimensions (`nxh`, `nxf`, matching $n_h = 6 \neq 4 = n_f$ in the inverter model).
+- **Sharpness of horizon $N \ge 2$ on `paperInverterCircuit`**: At horizon $N = 1$, the one-step
+  perturbation feedthrough blocks $C_h B_h E$ and $C_f B_f E$ agree identically for every
+  `InverterCircuit`, so no perturbation improves on passive detection at $N = 1$
+  (`inverter_diffMarkov_one_eq_zero`, `inverter_horizon_one_bound_eq_passive`). Strict active
+  improvement therefore holds starting at $N \ge 2$
+  (`paperInverter_active_perturbation_strictly_improves_passive`), including Example 1 at $N = 8$.

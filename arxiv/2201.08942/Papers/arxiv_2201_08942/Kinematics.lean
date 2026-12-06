@@ -30,7 +30,8 @@ coordinate index used throughout the multi-body/modal formulation.
 - **Generalized coordinate indexing**: `GeneralizedCoordIdx`, `generalizedCoordEquiv`.
 - **Section 1 (Cummins heave equation & Yu–Falnes radiation)**: `cumminsExcitationForce`,
   `cumminsRadiationForce`, `IsCumminsHeaveSolution`, `cummins_added_mass_form`,
-  `IsRadiationStateRealization`, `radiation_stateSpace_duhamel`.
+  `cumminsHeaveSolution_nonvacuity`, `IsRadiationStateRealization`,
+  `radiation_stateSpace_duhamel`, `radiationStateRealization_nonvacuity`.
 - **Section 2 (Frames, 3-2-1 Euler DCM, and flexible-shell transport)**: `passiveRot1`,
   `passiveRot2`, `passiveRot3`, `surfaceDCM`, `surfaceToBodyDCM`, `euler321DCM`,
   `undeformedSurfVec`, `axisymDisp`, `surfaceInertialPos`, `shellLeverSkew`, `shellVelBlockMat`,
@@ -40,8 +41,9 @@ coordinate index used throughout the multi-body/modal formulation.
 
 From `bare_jrnl_new_sample4.tex` (`arXiv:2201.08942v2`):
 - Eq. (1): `cumminsExcitationForce`, `cumminsRadiationForce`, `IsCumminsHeaveSolution`,
-  `cummins_added_mass_form`.
-- Eq. (2): `IsRadiationStateRealization`, `radiation_stateSpace_duhamel`.
+  `cummins_added_mass_form`, `cumminsHeaveSolution_nonvacuity`.
+- Eq. (2): `IsRadiationStateRealization`, `radiation_stateSpace_duhamel`,
+  `radiationStateRealization_nonvacuity`.
 - Section 2 (reference-frame definitions): `passiveRot1`, `passiveRot2`, `passiveRot3`,
   `surfaceDCM`, `surfaceToBodyDCM`, `euler321DCM`.
 - Eq. (3): `axisymDisp`.
@@ -50,7 +52,7 @@ From `bare_jrnl_new_sample4.tex` (`arXiv:2201.08942v2`):
 - Eq. (81): `GeneralizedCoordIdx`, `generalizedCoordEquiv`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08942
 
@@ -71,13 +73,13 @@ def generalizedCoordEquiv (N : ℕ) : GeneralizedCoordIdx N ≃ Fin (6 + N) :=
 
 theorem generalizedCoordEquiv_def (N : ℕ) :
     generalizedCoordEquiv N = (finSumFinEquiv.sumCongr (Equiv.refl (Fin N))).trans finSumFinEquiv :=
-  rfl
+  by rfl
 @[simp, grind =] theorem generalizedCoordEquiv_trans (N : ℕ) (i : Fin 3) :
-    generalizedCoordEquiv N (Sum.inl (Sum.inl i)) = Fin.castAdd N (Fin.castAdd 3 i) := rfl
+    generalizedCoordEquiv N (Sum.inl (Sum.inl i)) = Fin.castAdd N (Fin.castAdd 3 i)  := by rfl
 @[simp, grind =] theorem generalizedCoordEquiv_rot (N : ℕ) (i : Fin 3) :
-    generalizedCoordEquiv N (Sum.inl (Sum.inr i)) = Fin.castAdd N (Fin.natAdd 3 i) := rfl
+    generalizedCoordEquiv N (Sum.inl (Sum.inr i)) = Fin.castAdd N (Fin.natAdd 3 i)  := by rfl
 @[simp, grind =] theorem generalizedCoordEquiv_modal (N : ℕ) (k : Fin N) :
-    generalizedCoordEquiv N (Sum.inr k) = Fin.natAdd 6 k := rfl
+    generalizedCoordEquiv N (Sum.inr k) = Fin.natAdd 6 k  := by rfl
 @[simp, grind =] theorem generalizedCoordEquiv_symm_trans (N : ℕ) (i : Fin 3) :
     (generalizedCoordEquiv N).symm (Fin.castAdd N (Fin.castAdd 3 i)) = Sum.inl (Sum.inl i) :=
   (generalizedCoordEquiv N).symm_apply_apply (Sum.inl (Sum.inl i))
@@ -102,12 +104,12 @@ noncomputable def cumminsExcitationForce (hf : ℝ → ℝ) (η : ℝ → ℝ �
 
 /-- Definitional expansion of `cumminsExcitationForce`. -/
 theorem cumminsExcitationForce_def (hf : ℝ → ℝ) (η : ℝ → ℝ → ℝ) :
-    cumminsExcitationForce hf η = fun t z ↦ ∫ τ, hf τ * η (t - τ) z := rfl
+    cumminsExcitationForce hf η = fun t z ↦ ∫ τ, hf τ * η (t - τ) z  := by rfl
 
 /-- Evaluation of `cumminsExcitationForce`. -/
 @[simp, grind =]
 theorem cumminsExcitationForce_apply (hf : ℝ → ℝ) (η : ℝ → ℝ → ℝ) (t z : ℝ) :
-    cumminsExcitationForce hf η t z = ∫ τ, hf τ * η (t - τ) z := rfl
+    cumminsExcitationForce hf η t z = ∫ τ, hf τ * η (t - τ) z  := by rfl
 
 /-- Hydrodynamic heave radiation force $f_r(t) = -\mu \ddot{z}(t) -
 \int_{-\infty}^{t} h_r(\tau)\,\dot{z}(t - \tau)\,d\tau$ from the Cummins equation. -/
@@ -117,13 +119,13 @@ noncomputable def cumminsRadiationForce (μ : ℝ) (hr : ℝ → ℝ) (z : ℝ �
 /-- Definitional expansion of `cumminsRadiationForce`. -/
 theorem cumminsRadiationForce_def (μ : ℝ) (hr : ℝ → ℝ) (z : ℝ → ℝ) :
     cumminsRadiationForce μ hr z =
-      fun t ↦ -μ * deriv (deriv z) t - ∫ τ in Set.Iic t, hr τ * deriv z (t - τ) := rfl
+      fun t ↦ -μ * deriv (deriv z) t - ∫ τ in Set.Iic t, hr τ * deriv z (t - τ)  := by rfl
 
 /-- Evaluation of `cumminsRadiationForce`. -/
 @[simp, grind =]
 theorem cumminsRadiationForce_apply (μ : ℝ) (hr : ℝ → ℝ) (z : ℝ → ℝ) (t : ℝ) :
     cumminsRadiationForce μ hr z t =
-      -μ * deriv (deriv z) t - ∫ τ in Set.Iic t, hr τ * deriv z (t - τ) := rfl
+      -μ * deriv (deriv z) t - ∫ τ in Set.Iic t, hr τ * deriv z (t - τ)  := by rfl
 
 /-- Predicate expressing the 1-DoF fixed-shape buoy Cummins equation of motion in heave:
 $m \ddot{z}(t) = f_e(t, z(t)) + f_s(t) + f_r(t) - u(t)$. -/
@@ -137,16 +139,17 @@ theorem isCumminsHeaveSolution_def (m μ : ℝ) (hf hr : ℝ → ℝ) (η : ℝ 
     (fs u z : ℝ → ℝ) :
     IsCumminsHeaveSolution m μ hf hr η fs u z =
       (∀ t, m * deriv (deriv z) t =
-        cumminsExcitationForce hf η t (z t) + fs t + cumminsRadiationForce μ hr z t - u t) := rfl
+        cumminsExcitationForce hf η t (z t) + fs t + cumminsRadiationForce μ hr z t - u t)  :=
+  by rfl
 
 /-- Characterization of `IsCumminsHeaveSolution`. -/
-@[simp, grind =]
+@[grind =]
 theorem isCumminsHeaveSolution_iff {m μ : ℝ} {hf hr : ℝ → ℝ} {η : ℝ → ℝ → ℝ}
     {fs u z : ℝ → ℝ} :
     IsCumminsHeaveSolution m μ hf hr η fs u z ↔
       ∀ t, m * deriv (deriv z) t =
         cumminsExcitationForce hf η t (z t) + fs t + cumminsRadiationForce μ hr z t - u t :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Added-mass rearrangement of the Cummins heave equation: moving $-\mu \ddot{z}(t)$ to the
 left-hand side yields $(m + \mu)\ddot{z}(t) = f_e(t, z(t)) + f_s(t) -
@@ -160,6 +163,36 @@ theorem cummins_added_mass_form {m μ : ℝ} {hf hr : ℝ → ℝ} {η : ℝ →
   rw [cumminsRadiationForce_apply] at ht
   linarith
 
+/-- Unconditional non-vacuity witness for `IsCumminsHeaveSolution` and `cummins_added_mass_form` on
+an oscillatory heave trajectory $z(t) = \sin t$ with positive mass, added mass, restoring force,
+and control force. -/
+theorem cumminsHeaveSolution_nonvacuity :
+    let m : ℝ := 1
+    let μ : ℝ := 1 / 2
+    let hf : ℝ → ℝ := 0
+    let hr : ℝ → ℝ := 0
+    let η : ℝ → ℝ → ℝ := fun _ _ ↦ 0
+    let fs : ℝ → ℝ := Real.sin
+    let u : ℝ → ℝ := fun t ↦ (5 / 2 : ℝ) * Real.sin t
+    let z : ℝ → ℝ := Real.sin
+    IsCumminsHeaveSolution m μ hf hr η fs u z ∧
+      z (Real.pi / 2) = 1 ∧
+      z ≠ 0 := by
+  intro m μ hf hr η fs u z
+  have hsol : IsCumminsHeaveSolution m μ hf hr η fs u z := by
+    intro t
+    have hdz : deriv Real.sin = Real.cos := by
+      ext s; exact (Real.hasDerivAt_sin s).deriv
+    have hddz : deriv (deriv Real.sin) t = -Real.sin t := by
+      rw [hdz]; exact (Real.hasDerivAt_cos t).deriv
+    simp only [m, μ, hf, hr, η, fs, u, z, cumminsExcitationForce_apply,
+      cumminsRadiationForce_apply, Pi.zero_apply, zero_mul, integral_zero, sub_zero, hddz]
+    ring
+  refine ⟨hsol, Real.sin_pi_div_two, fun h0 ↦ ?_⟩
+  have hpi := congrFun h0 (Real.pi / 2)
+  simp only [z, Real.sin_pi_div_two, Pi.zero_apply] at hpi
+  norm_num at hpi
+
 /-- Yu–Falnes finite-dimensional state-space realization of the radiation force:
 $\dot{\vec{x}}_r = A_r \vec{x}_r + B_r \dot{z}$ and $f_r = C_r \cdot \vec{x}_r$. -/
 def IsRadiationStateRealization {N : ℕ} (Ar : Matrix (Fin N) (Fin N) ℝ)
@@ -172,15 +205,15 @@ theorem isRadiationStateRealization_def {N : ℕ} (Ar : Matrix (Fin N) (Fin N) �
     (Br Cr : Fin N → ℝ) (z : ℝ → ℝ) (xr : ℝ → Fin N → ℝ) (fr : ℝ → ℝ) :
     IsRadiationStateRealization Ar Br Cr z xr fr =
       (∀ t, (∀ i, HasDerivAt (fun s ↦ xr s i) ((Ar *ᵥ xr t + deriv z t • Br) i) t) ∧
-        fr t = dotProduct Cr (xr t)) := rfl
+        fr t = dotProduct Cr (xr t))  := by rfl
 
 /-- Characterization of `IsRadiationStateRealization`. -/
-@[simp, grind =]
+@[grind =]
 theorem isRadiationStateRealization_iff {N : ℕ} {Ar : Matrix (Fin N) (Fin N) ℝ}
     {Br Cr : Fin N → ℝ} {z : ℝ → ℝ} {xr : ℝ → Fin N → ℝ} {fr : ℝ → ℝ} :
     IsRadiationStateRealization Ar Br Cr z xr fr ↔
       ∀ t, (∀ i, HasDerivAt (fun s ↦ xr s i) ((Ar *ᵥ xr t + deriv z t • Br) i) t) ∧
-        fr t = dotProduct Cr (xr t) := Iff.rfl
+        fr t = dotProduct Cr (xr t)  := by exact Iff.rfl
 
 /-- **Duhamel convolution theorem** for the Yu–Falnes radiation state-space realization: if
 $z$ is $C^1$, $(A_r, B_r, C_r)$ realizes $f_r$ via $\vec{x}_r$, and $\vec{x}_r(t_0) = 0$, then
@@ -229,6 +262,57 @@ theorem radiation_stateSpace_duhamel {N : ℕ} {Ar : Matrix (Fin N) (Fin N) ℝ}
     simp only [F, hinit, Matrix.mulVec_zero]
   rw [hint, hFt, hFt0, dotProduct_zero, sub_zero, (hsol t).2]
 
+/-- Unconditional non-vacuity witness for `IsRadiationStateRealization` and
+`radiation_stateSpace_duhamel` on a two-state diagonal exponential realization with zero initial
+state and nonzero output. -/
+theorem radiationStateRealization_nonvacuity :
+    let Ar : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![-1, -2]
+    let Br : Fin 2 → ℝ := ![1, 1]
+    let Cr : Fin 2 → ℝ := ![1, 2]
+    let z : ℝ → ℝ := id
+    let xr : ℝ → Fin 2 → ℝ := fun t ↦ ![1 - Real.exp (-t), (1 - Real.exp (-2 * t)) / 2]
+    let fr : ℝ → ℝ := fun t ↦ (1 - Real.exp (-t)) + (1 - Real.exp (-2 * t))
+    ContDiff ℝ 1 z ∧
+      IsRadiationStateRealization Ar Br Cr z xr fr ∧
+      xr 0 = 0 ∧
+      fr 1 ≠ 0 := by
+  intro Ar Br Cr z xr fr
+  have hz : ContDiff ℝ 1 z := contDiff_id
+  have hsol : IsRadiationStateRealization Ar Br Cr z xr fr := by
+    intro t
+    have hdz : deriv z t = 1 := by simp [z]
+    refine ⟨fun i ↦ ?_, ?_⟩
+    · fin_cases i
+      · have hd0 : HasDerivAt (fun s : ℝ ↦ 1 - Real.exp (-s)) (Real.exp (-t)) t := by
+          have hexp : HasDerivAt (fun s : ℝ ↦ Real.exp (-s)) (-Real.exp (-t)) t := by
+            convert (hasDerivAt_id t).neg.exp using 1 <;> simp [id]
+          convert (hasDerivAt_const t (1 : ℝ)).sub hexp using 1; simp
+        refine hd0.congr_deriv ?_
+        simp only [Ar, Br, xr, hdz, Fin.zero_eta, Fin.isValue, Pi.add_apply, Matrix.mulVec_diagonal,
+          Matrix.cons_val_zero, Pi.smul_apply, smul_eq_mul, one_mul]
+        ring
+      · have hd1 : HasDerivAt (fun s : ℝ ↦ (1 - Real.exp (-2 * s)) / 2) (Real.exp (-2 * t)) t := by
+          have hlin : HasDerivAt (fun s : ℝ ↦ -2 * s) (-2) t := by
+            convert (hasDerivAt_id t).const_mul (-2) using 1 <;> simp
+          have hexp : HasDerivAt (fun s : ℝ ↦ Real.exp (-2 * s)) (Real.exp (-2 * t) * (-2)) t :=
+            hlin.exp
+          convert ((hasDerivAt_const t (1 : ℝ)).sub hexp).div_const 2 using 1; simp
+        refine hd1.congr_deriv ?_
+        simp only [Ar, Br, xr, hdz, Fin.mk_one, Fin.isValue, Pi.add_apply, Matrix.mulVec_diagonal,
+          Matrix.cons_val_one, Matrix.cons_val_zero, Pi.smul_apply, smul_eq_mul, one_mul]
+        ring
+    · simp only [Cr, xr, fr, dotProduct, Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero,
+        Matrix.cons_val_one]
+      ring
+  have hinit : xr 0 = 0 := by
+    ext i; fin_cases i <;> simp [xr]
+  have hfr1 : fr 1 ≠ 0 := by
+    have h1 : Real.exp (-1 : ℝ) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
+    have h2 : Real.exp (-2 : ℝ) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
+    have hpos : 0 < fr 1 := by simp only [fr, mul_one]; linarith
+    exact hpos.ne'
+  exact ⟨hz, hsol, hinit, hfr1⟩
+
 end CumminsAndRadiation
 
 /-! ### 2. Reference Frames, 3-2-1 Euler DCM, and Flexible-Shell Kinematics -/
@@ -240,7 +324,7 @@ $C_1(x) = R_x(x)^\mathsf{T}$. -/
 noncomputable def passiveRot1 (x : ℝ) : Matrix (Fin 3) (Fin 3) ℝ := (rotMatX x)ᵀ
 
 /-- Definitional expansion of `passiveRot1`. -/
-theorem passiveRot1_def (x : ℝ) : passiveRot1 x = (rotMatX x)ᵀ := rfl
+theorem passiveRot1_def (x : ℝ) : passiveRot1 x = (rotMatX x)ᵀ  := by rfl
 
 /-- Entry `(i, j)` of `passiveRot1 x`. -/
 @[simp, grind =]
@@ -274,7 +358,7 @@ $C_2(x) = R_y(x)^\mathsf{T}$. -/
 noncomputable def passiveRot2 (x : ℝ) : Matrix (Fin 3) (Fin 3) ℝ := (rotMatY x)ᵀ
 
 /-- Definitional expansion of `passiveRot2`. -/
-theorem passiveRot2_def (x : ℝ) : passiveRot2 x = (rotMatY x)ᵀ := rfl
+theorem passiveRot2_def (x : ℝ) : passiveRot2 x = (rotMatY x)ᵀ  := by rfl
 
 /-- Entry `(i, j)` of `passiveRot2 x`. -/
 @[simp, grind =]
@@ -308,7 +392,7 @@ $C_3(x) = R_z(x)^\mathsf{T}$. -/
 noncomputable def passiveRot3 (x : ℝ) : Matrix (Fin 3) (Fin 3) ℝ := (rotMatZ x)ᵀ
 
 /-- Definitional expansion of `passiveRot3`. -/
-theorem passiveRot3_def (x : ℝ) : passiveRot3 x = (rotMatZ x)ᵀ := rfl
+theorem passiveRot3_def (x : ℝ) : passiveRot3 x = (rotMatZ x)ᵀ  := by rfl
 
 /-- Entry `(i, j)` of `passiveRot3 x`. -/
 @[simp, grind =]
@@ -343,12 +427,12 @@ noncomputable def surfaceDCM (φ θ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   passiveRot2 φ * passiveRot3 θ
 
 /-- Definitional expansion of `surfaceDCM`. -/
-theorem surfaceDCM_def (φ θ : ℝ) : surfaceDCM φ θ = passiveRot2 φ * passiveRot3 θ := rfl
+theorem surfaceDCM_def (φ θ : ℝ) : surfaceDCM φ θ = passiveRot2 φ * passiveRot3 θ  := by rfl
 
 /-- Entry `(i, j)` of `surfaceDCM φ θ`. -/
 @[simp, grind =]
 theorem surfaceDCM_apply (φ θ : ℝ) (i j : Fin 3) :
-    surfaceDCM φ θ i j = (passiveRot2 φ * passiveRot3 θ) i j := rfl
+    surfaceDCM φ θ i j = (passiveRot2 φ * passiveRot3 θ) i j  := by rfl
 
 /-- Every `surfaceDCM φ θ` lies in `SO(3)`. -/
 theorem surfaceDCM_mem_specialOrthogonalGroup (φ θ : ℝ) :
@@ -362,12 +446,12 @@ noncomputable def surfaceToBodyDCM (φ θ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   (surfaceDCM φ θ)ᵀ
 
 /-- Definitional expansion of `surfaceToBodyDCM`. -/
-theorem surfaceToBodyDCM_def (φ θ : ℝ) : surfaceToBodyDCM φ θ = (surfaceDCM φ θ)ᵀ := rfl
+theorem surfaceToBodyDCM_def (φ θ : ℝ) : surfaceToBodyDCM φ θ = (surfaceDCM φ θ)ᵀ  := by rfl
 
 /-- Entry `(i, j)` of `surfaceToBodyDCM φ θ`. -/
 @[simp, grind =]
 theorem surfaceToBodyDCM_apply (φ θ : ℝ) (i j : Fin 3) :
-    surfaceToBodyDCM φ θ i j = (surfaceDCM φ θ)ᵀ i j := rfl
+    surfaceToBodyDCM φ θ i j = (surfaceDCM φ θ)ᵀ i j  := by rfl
 
 /-- Active factorization $C_{se}(\phi, \theta) = R_z(\theta) R_y(\phi)$. -/
 theorem surfaceToBodyDCM_eq_rotMatZ_mul_rotMatY (φ θ : ℝ) :
@@ -400,12 +484,12 @@ noncomputable def euler321DCM (α β γ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
 
 /-- Definitional expansion of `euler321DCM`. -/
 theorem euler321DCM_def (α β γ : ℝ) :
-    euler321DCM α β γ = passiveRot1 α * passiveRot2 β * passiveRot3 γ := rfl
+    euler321DCM α β γ = passiveRot1 α * passiveRot2 β * passiveRot3 γ  := by rfl
 
 /-- Entry `(i, j)` of `euler321DCM α β γ`. -/
 @[simp, grind =]
 theorem euler321DCM_apply (α β γ : ℝ) (i j : Fin 3) :
-    euler321DCM α β γ i j = (passiveRot1 α * passiveRot2 β * passiveRot3 γ) i j := rfl
+    euler321DCM α β γ i j = (passiveRot1 α * passiveRot2 β * passiveRot3 γ) i j  := by rfl
 
 /-- Every `euler321DCM α β γ` lies in `SO(3)`. -/
 theorem euler321DCM_mem_specialOrthogonalGroup (α β γ : ℝ) :
@@ -419,12 +503,12 @@ theorem euler321DCM_mem_specialOrthogonalGroup (α β γ : ℝ) :
 def undeformedSurfVec (r : ℝ) : Fin 3 → ℝ := ![0, 0, r]
 
 /-- Definitional expansion of `undeformedSurfVec`. -/
-theorem undeformedSurfVec_def (r : ℝ) : undeformedSurfVec r = ![0, 0, r] := rfl
+theorem undeformedSurfVec_def (r : ℝ) : undeformedSurfVec r = ![0, 0, r]  := by rfl
 
 /-- Coordinate `i` of `undeformedSurfVec r`. -/
 @[simp, grind =]
 theorem undeformedSurfVec_apply (r : ℝ) (i : Fin 3) :
-    undeformedSurfVec r i = ![0, 0, r] i := rfl
+    undeformedSurfVec r i = ![0, 0, r] i  := by rfl
 
 /-- Axisymmetric shell displacement vector in the $\hat{e}$ frame:
 ${}^e\vec{r}_{dmc}(\phi, t) = [u(\phi, t), 0, v(\phi, t)]^T$. -/
@@ -432,12 +516,12 @@ def axisymDisp (u v : ℝ → ℝ → ℝ) (φ t : ℝ) : Fin 3 → ℝ := ![u �
 
 /-- Definitional expansion of `axisymDisp`. -/
 theorem axisymDisp_def (u v : ℝ → ℝ → ℝ) (φ t : ℝ) :
-    axisymDisp u v φ t = ![u φ t, 0, v φ t] := rfl
+    axisymDisp u v φ t = ![u φ t, 0, v φ t]  := by rfl
 
 /-- Coordinate `i` of `axisymDisp u v φ t`. -/
 @[simp, grind =]
 theorem axisymDisp_apply (u v : ℝ → ℝ → ℝ) (φ t : ℝ) (i : Fin 3) :
-    axisymDisp u v φ t i = ![u φ t, 0, v φ t] i := rfl
+    axisymDisp u v φ t i = ![u φ t, 0, v φ t] i  := by rfl
 
 /-- Inertial position vector ${}^a\vec{r}_{dma}$ of a deformed spherical-shell surface element
 in the $\hat{a}$ frame:
@@ -451,7 +535,7 @@ theorem surfaceInertialPos_def (r : ℝ) (r_sa : ℝ → Fin 3 → ℝ)
     (C_sa : ℝ → Matrix (Fin 3) (Fin 3) ℝ) (φ θ : ℝ) (u v : ℝ → ℝ → ℝ) (t : ℝ) :
     surfaceInertialPos r r_sa C_sa φ θ u v t =
       r_sa t + (C_sa t)ᵀ *ᵥ (surfaceToBodyDCM φ θ *ᵥ (undeformedSurfVec r + axisymDisp u v φ t)) :=
-  rfl
+  by rfl
 
 /-- Coordinate `i` of `surfaceInertialPos`. -/
 @[simp, grind =]
@@ -461,7 +545,7 @@ theorem surfaceInertialPos_apply (r : ℝ) (r_sa : ℝ → Fin 3 → ℝ)
     surfaceInertialPos r r_sa C_sa φ θ u v t i =
       (r_sa t +
         (C_sa t)ᵀ *ᵥ (surfaceToBodyDCM φ θ *ᵥ (undeformedSurfVec r + axisymDisp u v φ t))) i :=
-  rfl
+  by rfl
 
 /-- Skew-symmetric lever matrix $\mathcal{H} = [C_{se}({}^e\vec{r}_{cs} +
 {}^e\vec{r}_{dmc})]^\times$ appearing in the body-frame velocity of a surface element. -/
@@ -471,14 +555,15 @@ def shellLeverSkew (C_se : Matrix (Fin 3) (Fin 3) ℝ) (r_cs r_dmc : Fin 3 → �
 
 /-- Definitional expansion of `shellLeverSkew`. -/
 theorem shellLeverSkew_def (C_se : Matrix (Fin 3) (Fin 3) ℝ) (r_cs r_dmc : Fin 3 → ℝ) :
-    shellLeverSkew C_se r_cs r_dmc = TauCeti.crossProductMatrix ℝ (C_se *ᵥ (r_cs + r_dmc)) := rfl
+    shellLeverSkew C_se r_cs r_dmc = TauCeti.crossProductMatrix ℝ (C_se *ᵥ (r_cs + r_dmc))  :=
+  by rfl
 
 /-- Entry `(i, j)` of `shellLeverSkew`. -/
 @[simp, grind =]
 theorem shellLeverSkew_apply (C_se : Matrix (Fin 3) (Fin 3) ℝ) (r_cs r_dmc : Fin 3 → ℝ)
     (i j : Fin 3) :
     shellLeverSkew C_se r_cs r_dmc i j =
-      TauCeti.crossProductMatrix ℝ (C_se *ᵥ (r_cs + r_dmc)) i j := rfl
+      TauCeti.crossProductMatrix ℝ (C_se *ᵥ (r_cs + r_dmc)) i j  := by rfl
 
 /-- `shellLeverSkew` is skew-symmetric. -/
 @[simp]
@@ -495,13 +580,14 @@ def shellVelBlockMat (C_sa C_se H : Matrix (Fin 3) (Fin 3) ℝ) :
 
 /-- Definitional expansion of `shellVelBlockMat`. -/
 theorem shellVelBlockMat_def (C_sa C_se H : Matrix (Fin 3) (Fin 3) ℝ) :
-    shellVelBlockMat C_sa C_se H = Matrix.fromCols (Matrix.fromCols C_sa (-H)) C_se := rfl
+    shellVelBlockMat C_sa C_se H = Matrix.fromCols (Matrix.fromCols C_sa (-H)) C_se  := by rfl
 
 /-- Entry `(i, j)` of `shellVelBlockMat`. -/
 @[simp, grind =]
 theorem shellVelBlockMat_apply (C_sa C_se H : Matrix (Fin 3) (Fin 3) ℝ)
     (i : Fin 3) (j : (Fin 3 ⊕ Fin 3) ⊕ Fin 3) :
-    shellVelBlockMat C_sa C_se H i j = Matrix.fromCols (Matrix.fromCols C_sa (-H)) C_se i j := rfl
+    shellVelBlockMat C_sa C_se H i j = Matrix.fromCols (Matrix.fromCols C_sa (-H)) C_se i j  :=
+  by rfl
 
 /-- Block-matrix action of `shellVelBlockMat`:
 $\begin{bmatrix} C_{sa} & -\mathcal{H} & C_{se} \end{bmatrix} [v_{sa}, \omega_{sa}, v_{dmc}]^T
@@ -603,5 +689,11 @@ theorem surfaceInertialPos_body_vel_eq
   rw [hv_eq, hbody, shellVelBlockMat_mulVec]
 
 end ReferenceFramesAndKinematics
+
+attribute [nolint defsWithUnderscore]
+  GeneralizedCoordIdx generalizedCoordEquiv cumminsExcitationForce cumminsRadiationForce
+  IsCumminsHeaveSolution IsRadiationStateRealization passiveRot1 passiveRot2 passiveRot3
+  surfaceDCM surfaceToBodyDCM euler321DCM undeformedSurfVec axisymDisp
+  surfaceInertialPos shellLeverSkew shellVelBlockMat
 
 end Papers.arxiv_2201_08942

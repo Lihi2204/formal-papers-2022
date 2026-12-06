@@ -52,7 +52,7 @@ diagonal weight-scaling conjugation for three-part spans, and
   `Papers.arxiv_2205_00252.map_three_part_span_weightScalingCLE_symm`: inductive basis
   extraction and diagonal weight-scaling transport for three-part spans.
 - `Papers.arxiv_2205_00252.nonCyclic_invt_adjoint_cube_clause_one`: sharp conditional structural
-  theorem for the first spanning form in Theorem 2.8.
+  theorem for the first spanning form in Theorem 2.7.
 
 ## Source correspondence
 
@@ -64,7 +64,7 @@ lines 335–484):
   `not_isCyclicSubspace_adjoint_cube_iff_exists_le_initialSubspace`,
   `isCyclicSubspace_adjoint_cube_iff_of_minimal`, `isCyclicSubspace_adjoint_cube_iff`,
   `counterexample_unguarded_isCyclicSubspace_adjoint_cube`.
-- Theorem 2.8 (`\label{ thm 2.8}`, first possibility and splitting/basis-extraction machinery,
+- Theorem 2.7 (first possibility and splitting/basis-extraction machinery,
   lines 343–483): `nonCyclic_invt_adjoint_cube_clause_one`,
   `exists_invt_compl_of_pow_succ_eq_zero`, `exists_cyclic_third_summand`,
   `unitWeight_initialSubspace_two_mod_three_le`, `unitWeight_initialSubspace_three_mod_three_le`,
@@ -75,8 +75,8 @@ lines 335–484):
 In `arXiv:2205.00252v1`: (1) the $(T^*)^3$ cyclicity bound `(ii)` (line 340) requires $k$ to be
 minimal (`isCyclicSubspace_adjoint_cube_iff`, refuted without minimality on Donoghue's shift by
 `counterexample_unguarded_isCyclicSubspace_adjoint_cube`, whereas `(i)` holds verbatim via
-`not_isCyclicSubspace_adjoint_cube_iff_exists_le_initialSubspace`); and (2) Theorem 2.8(1)
-(`\label{ thm 2.8}`, lines 346–350) implicitly uses $((T^\dagger)^3)^{n - j - 1} y = 0$ on an
+`not_isCyclicSubspace_adjoint_cube_iff_exists_le_initialSubspace`); and (2) Theorem 2.7(1)
+(lines 346–350) implicitly uses $((T^\dagger)^3)^{n - j - 1} y = 0$ on an
 invariant complement $\mathcal{W}$ (verified unconditionally in `FiniteDimCubeClassification`,
 with unguarded Clause (1) refuted by `counterexample_unguarded_adjoint_cube_clause_one`; note also
 the sign typo $\frac{2n-p-6-t}{3}$ on line 386 in place of $\frac{2n-p-6+t}{3} = n - j - 2$).

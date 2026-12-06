@@ -15,7 +15,7 @@ public import Papers.arxiv_2203_16438.Formulation
 # Accelerated Learning with the Heavy Ball High-Order Tuner
 
 This module formalizes Section 3 (*Main Result 1: Accelerated Learning with Heavy Ball Method*,
-) of Yingnan Cui and Anuradha M. Annaswamy, "Accelerated Performance and
+`main.tex:169-345`) of Yingnan Cui and Anuradha M. Annaswamy, "Accelerated Performance and
 Accelerated Learning with Discrete-Time High-Order Tuners" (`arXiv:2203.16438`), covering the
 second-order momentum recurrence and its coupled first-order high-order tuner state-space
 realization, the quadratic Lyapunov function, one-step dissipation, window-sum contraction under
@@ -38,7 +38,8 @@ persistent excitation, and boundedness plus exponential convergence.
   `Papers.arxiv_2203_16438.htLyapunov_nonneg`,
   `Papers.arxiv_2203_16438.norm_sub_sq_le_gamma_mul_htLyapunov`,
   `Papers.arxiv_2203_16438.norm_diff_sq_le_gamma_mul_htLyapunov`,
-  `Papers.arxiv_2203_16438.hbC1`, `Papers.arxiv_2203_16438.hbC2`,
+  `Papers.arxiv_2203_16438.hbC1`, `Papers.arxiv_2203_16438.hbC1_def`,
+  `Papers.arxiv_2203_16438.hbC2`, `Papers.arxiv_2203_16438.hbC2_def`,
   `Papers.arxiv_2203_16438.hbEps1`, `Papers.arxiv_2203_16438.hbEps1_def`,
   `Papers.arxiv_2203_16438.hbEps1_apply`, `Papers.arxiv_2203_16438.hbEps1_pos`,
   `Papers.arxiv_2203_16438.hbMu1`, `Papers.arxiv_2203_16438.hbMu1_def`,
@@ -66,19 +67,18 @@ persistent excitation, and boundedness plus exponential convergence.
 
 Anchored to `main.tex`:
 
-- : `Papers.arxiv_2203_16438.hbMomentumStep`.
-- : `Papers.arxiv_2203_16438.hbStep`, `Papers.arxiv_2203_16438.hbTrajectory`,
-  `Papers.arxiv_2203_16438.hbTrajectory_second_order_eq`, and
-  `Papers.arxiv_2203_16438.hbTrajectory_second_order_eq_momentumStep`.
-- : `Papers.arxiv_2203_16438.htLyapunov` and its nonnegativity and component
-  norm bounds.
-- , , and :
+- `Eq. (10)` (`main.tex:172-175`): `Papers.arxiv_2203_16438.hbMomentumStep`.
+- `Eq. (11)` (`main.tex:177-183`): `Papers.arxiv_2203_16438.hbStep`,
+  `Papers.arxiv_2203_16438.hbTrajectory`, `Papers.arxiv_2203_16438.hbTrajectory_second_order_eq`,
+  and `Papers.arxiv_2203_16438.hbTrajectory_second_order_eq_momentumStep`.
+- `Eq. (12)` (`main.tex:185-188`): `Papers.arxiv_2203_16438.htLyapunov` and its nonnegativity
+  and component norm bounds.
+- `Eqs. (13)–(15)` (`main.tex:191-221`):
   `Papers.arxiv_2203_16438.hbC1`, `Papers.arxiv_2203_16438.hbC2`,
   `Papers.arxiv_2203_16438.hbEps1`, `Papers.arxiv_2203_16438.hbMu1`,
   `Papers.arxiv_2203_16438.hbMu2`, `Papers.arxiv_2203_16438.hbMu3`,
   `Papers.arxiv_2203_16438.hbMu`, and `Papers.arxiv_2203_16438.hb_eta_cond_iff_div`.
-- , , , , ,
-  , and :
+- `Theorem 3.1` and `Eqs. (16)–(21)` (`main.tex:223-342`):
   `Papers.arxiv_2203_16438.hbStep_lyapunov_sub_le`,
   `Papers.arxiv_2203_16438.hbTrajectory_window_lyapunov_sub_le`,
   `Papers.arxiv_2203_16438.hbTrajectory_window_contraction`,
@@ -87,10 +87,18 @@ Anchored to `main.tex`:
 
 ## Formalization Notes
 
-None.
+1. `Theorem 3.1` (`main.tex:196, 223-227`) writes `\epsilon_1 = \epsilon / \max_k \{ \sqrt{N_k} \}`,
+   implicitly assuming bounded regressors (`\phi \in \ell^\infty`, matching BIBO stability in
+   Section 2, `main.tex:116`). The formalization states `Memℓp φ ∞` explicitly and uses
+   `sSup` (`Optimization.supSqrtNormalizingSignal`) in place of `max_k`.
+2. `Eq. (14)` (`main.tex:203`) writes `0 < \eta < \epsilon_1 / (\gamma |1 - \beta|)`;
+   `Papers.arxiv_2203_16438.heavyBall_bounded_and_exp_convergence` uses the equivalent
+   division-free inequality `γ * η * |1 - β| < hbEps1 φ ε` so that `β = 1` (permitted by
+   `0 < β < 2`) remains valid (`Papers.arxiv_2203_16438.hb_eta_cond_iff_div` establishes
+   equivalence for all `β ≠ 1`).
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace ENNReal
 
@@ -104,6 +112,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Second-order Heavy Ball momentum update
 `θCurr - (γBar / normalizingSignal φ k) • sqLossGrad φ θstar k θCurr + βBar • (θCurr - θPrev)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbMomentumStep (φ : ℕ → E) (θstar : E) (γBar βBar : ℝ) (k : ℕ)
     (θCurr θPrev : E) : E :=
   θCurr - (γBar / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θCurr +
@@ -114,7 +123,7 @@ theorem hbMomentumStep_def (φ : ℕ → E) (θstar : E) (γBar βBar : ℝ) (k 
     (θCurr θPrev : E) :
     hbMomentumStep φ θstar γBar βBar k θCurr θPrev =
       θCurr - (γBar / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θCurr +
-        βBar • (θCurr - θPrev) :=
+        βBar • (θCurr - θPrev) := by
   rfl
 
 @[simp, grind =]
@@ -122,12 +131,13 @@ theorem hbMomentumStep_apply (φ : ℕ → E) (θstar : E) (γBar βBar : ℝ) (
     (θCurr θPrev : E) :
     hbMomentumStep φ θstar γBar βBar k θCurr θPrev =
       θCurr - (γBar / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θCurr +
-        βBar • (θCurr - θPrev) :=
+        βBar • (θCurr - θPrev) := by
   rfl
 
 /-- Coupled first-order Heavy Ball high-order tuner step on state `(ϑ, θ) : E × E`:
 first updates `θNext = θ - β • (θ - ϑ)` and then updates
 `ϑNext = ϑ - (γ / normalizingSignal φ k) • sqLossGrad φ θstar k θNext`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbStep (φ : ℕ → E) (θstar : E) (β γ : ℝ) (k : ℕ) (p : E × E) : E × E :=
   let θNext := p.2 - β • (p.2 - p.1)
   let ϑNext := p.1 - (γ / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θNext
@@ -138,51 +148,52 @@ theorem hbStep_def (φ : ℕ → E) (θstar : E) (β γ : ℝ) (k : ℕ) (p : E 
     hbStep φ θstar β γ k p =
       let θNext := p.2 - β • (p.2 - p.1)
       let ϑNext := p.1 - (γ / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θNext
-      (ϑNext, θNext) :=
+      (ϑNext, θNext) := by
   rfl
 
 @[simp, grind =]
 theorem hbStep_fst (φ : ℕ → E) (θstar : E) (β γ : ℝ) (k : ℕ) (p : E × E) :
     (hbStep φ θstar β γ k p).1 =
       p.1 - (γ / Optimization.normalizingSignal φ k) •
-        sqLossGrad φ θstar k (p.2 - β • (p.2 - p.1)) :=
+        sqLossGrad φ θstar k (p.2 - β • (p.2 - p.1)) := by
   rfl
 
 @[simp, grind =]
 theorem hbStep_snd (φ : ℕ → E) (θstar : E) (β γ : ℝ) (k : ℕ) (p : E × E) :
-    (hbStep φ θstar β γ k p).2 = p.2 - β • (p.2 - p.1) :=
+    (hbStep φ θstar β γ k p).2 = p.2 - β • (p.2 - p.1) := by
   rfl
 
 /-- State trajectory `(ϑ_k, θ_k)` generated by iterating
 `Papers.arxiv_2203_16438.hbStep` from initial state `(ϑ₀, θ₀)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbTrajectory (φ : ℕ → E) (θstar : E) (β γ : ℝ) (ϑ₀ θ₀ : E) : ℕ → E × E
   | 0 => (ϑ₀, θ₀)
   | k + 1 => hbStep φ θstar β γ k (hbTrajectory φ θstar β γ ϑ₀ θ₀ k)
 
 @[simp, grind =]
 theorem hbTrajectory_zero (φ : ℕ → E) (θstar : E) (β γ : ℝ) (ϑ₀ θ₀ : E) :
-    hbTrajectory φ θstar β γ ϑ₀ θ₀ 0 = (ϑ₀, θ₀) :=
+    hbTrajectory φ θstar β γ ϑ₀ θ₀ 0 = (ϑ₀, θ₀) := by
   rfl
 
 @[simp, grind =]
 theorem hbTrajectory_succ (φ : ℕ → E) (θstar : E) (β γ : ℝ) (ϑ₀ θ₀ : E) (k : ℕ) :
     hbTrajectory φ θstar β γ ϑ₀ θ₀ (k + 1) =
-      hbStep φ θstar β γ k (hbTrajectory φ θstar β γ ϑ₀ θ₀ k) :=
+      hbStep φ θstar β γ k (hbTrajectory φ θstar β γ ϑ₀ θ₀ k) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hbTrajectory_fst_succ (φ : ℕ → E) (θstar : E) (β γ : ℝ) (ϑ₀ θ₀ : E) (k : ℕ) :
     (hbTrajectory φ θstar β γ ϑ₀ θ₀ (k + 1)).1 =
       (hbTrajectory φ θstar β γ ϑ₀ θ₀ k).1 -
         (γ / Optimization.normalizingSignal φ k) •
-          sqLossGrad φ θstar k (hbTrajectory φ θstar β γ ϑ₀ θ₀ (k + 1)).2 :=
+          sqLossGrad φ θstar k (hbTrajectory φ θstar β γ ϑ₀ θ₀ (k + 1)).2 := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hbTrajectory_snd_succ (φ : ℕ → E) (θstar : E) (β γ : ℝ) (ϑ₀ θ₀ : E) (k : ℕ) :
     (hbTrajectory φ θstar β γ ϑ₀ θ₀ (k + 1)).2 =
       (hbTrajectory φ θstar β γ ϑ₀ θ₀ k).2 -
-        β • ((hbTrajectory φ θstar β γ ϑ₀ θ₀ k).2 - (hbTrajectory φ θstar β γ ϑ₀ θ₀ k).1) :=
+        β • ((hbTrajectory φ θstar β γ ϑ₀ θ₀ k).2 - (hbTrajectory φ θstar β γ ϑ₀ θ₀ k).1) := by
   rfl
 
 /-- Eliminating `ϑ` from the coupled Heavy Ball trajectory yields the second-order momentum
@@ -215,8 +226,11 @@ of `Papers.arxiv_2203_16438.hbMomentumStep`. -/
 theorem hbTrajectory_second_order_eq_momentumStep (φ : ℕ → E) (θstar : E) (β γ : ℝ) (ϑ₀ θ₀ : E)
     (k : ℕ) :
     let θ := fun m ↦ (hbTrajectory φ θstar β γ ϑ₀ θ₀ m).2
-    θ (k + 2) = hbMomentumStep φ θstar (β * γ) (1 - β) k (θ (k + 1)) (θ k) :=
-  hbTrajectory_second_order_eq φ θstar β γ ϑ₀ θ₀ k
+    θ (k + 2) = hbMomentumStep φ θstar (β * γ) (1 - β) k (θ (k + 1)) (θ k) := by
+  dsimp only
+  have h := hbTrajectory_second_order_eq φ θstar β γ ϑ₀ θ₀ k
+  dsimp only at h
+  rw [h, hbMomentumStep_apply]
 
 end HeavyBallAlgorithm
 
@@ -228,19 +242,20 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Quadratic Lyapunov function `V(ϑ, θ) = (1 / γ) * ‖ϑ - θstar‖ ^ 2 + (1 / γ) * ‖θ - ϑ‖ ^ 2`
 for the Heavy Ball high-order tuner. -/
+@[nolint defsWithUnderscore]
 noncomputable def htLyapunov (θstar : E) (γ : ℝ) (p : E × E) : ℝ :=
   (1 / γ) * ‖p.1 - θstar‖ ^ 2 + (1 / γ) * ‖p.2 - p.1‖ ^ 2
 
 omit [InnerProductSpace ℝ E] in
 /-- Definitional equality for `Papers.arxiv_2203_16438.htLyapunov`. -/
 theorem htLyapunov_def (θstar : E) (γ : ℝ) (p : E × E) :
-    htLyapunov θstar γ p = (1 / γ) * ‖p.1 - θstar‖ ^ 2 + (1 / γ) * ‖p.2 - p.1‖ ^ 2 :=
+    htLyapunov θstar γ p = (1 / γ) * ‖p.1 - θstar‖ ^ 2 + (1 / γ) * ‖p.2 - p.1‖ ^ 2 := by
   rfl
 
 omit [InnerProductSpace ℝ E] in
 @[simp, grind =]
 theorem htLyapunov_apply (θstar : E) (γ : ℝ) (p : E × E) :
-    htLyapunov θstar γ p = (1 / γ) * ‖p.1 - θstar‖ ^ 2 + (1 / γ) * ‖p.2 - p.1‖ ^ 2 :=
+    htLyapunov θstar γ p = (1 / γ) * ‖p.1 - θstar‖ ^ 2 + (1 / γ) * ‖p.2 - p.1‖ ^ 2 := by
   rfl
 
 omit [InnerProductSpace ℝ E] in
@@ -279,25 +294,36 @@ section Parameters
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- First Lyapunov dissipation constant `c₁ = 11 / 8`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbC1 : ℝ := 11 / 8
 
+/-- Definitional equality for `Papers.arxiv_2203_16438.hbC1`. -/
+theorem hbC1_def : hbC1 = 11 / 8 := by
+  rfl
+
 /-- Second Lyapunov dissipation constant `c₂ = 21 / 32`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbC2 : ℝ := 21 / 32
 
+/-- Definitional equality for `Papers.arxiv_2203_16438.hbC2`. -/
+theorem hbC2_def : hbC2 = 21 / 32 := by
+  rfl
+
 /-- Normalized excitation level `ε₁ = ε / supSqrtNormalizingSignal φ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbEps1 (φ : ℕ → E) (ε : ℝ) : ℝ :=
   ε / Optimization.supSqrtNormalizingSignal φ
 
 omit [InnerProductSpace ℝ E] in
 /-- Definitional equality for `Papers.arxiv_2203_16438.hbEps1`. -/
 theorem hbEps1_def (φ : ℕ → E) (ε : ℝ) :
-    hbEps1 φ ε = ε / Optimization.supSqrtNormalizingSignal φ :=
+    hbEps1 φ ε = ε / Optimization.supSqrtNormalizingSignal φ := by
   rfl
 
 omit [InnerProductSpace ℝ E] in
 @[simp, grind =]
 theorem hbEps1_apply (φ : ℕ → E) (ε : ℝ) :
-    hbEps1 φ ε = ε / Optimization.supSqrtNormalizingSignal φ :=
+    hbEps1 φ ε = ε / Optimization.supSqrtNormalizingSignal φ := by
   rfl
 
 omit [InnerProductSpace ℝ E] in
@@ -307,64 +333,68 @@ theorem hbEps1_pos {φ : ℕ → E} (hφ : Memℓp φ ∞) {ε : ℝ} (hε : 0 <
   div_pos hε (Optimization.supSqrtNormalizingSignal_pos hφ)
 
 /-- First window contraction rate `μ₁ = c₁ * λ * γ * η ^ 2 / ΔT`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbMu1 (ΔT : ℕ) (γ lam η : ℝ) : ℝ :=
   hbC1 * lam * γ * η ^ 2 / (ΔT : ℝ)
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.hbMu1`. -/
 theorem hbMu1_def (ΔT : ℕ) (γ lam η : ℝ) :
-    hbMu1 ΔT γ lam η = hbC1 * lam * γ * η ^ 2 / (ΔT : ℝ) :=
+    hbMu1 ΔT γ lam η = hbC1 * lam * γ * η ^ 2 / (ΔT : ℝ) := by
   rfl
 
 @[simp, grind =]
 theorem hbMu1_apply (ΔT : ℕ) (γ lam η : ℝ) :
-    hbMu1 ΔT γ lam η = hbC1 * lam * γ * η ^ 2 / (ΔT : ℝ) :=
+    hbMu1 ΔT γ lam η = hbC1 * lam * γ * η ^ 2 / (ΔT : ℝ) := by
   rfl
 
 /-- Second window contraction rate
 `μ₂ = c₂ * ΔT * (ε₁ - γ * η * |1 - β|) ^ 2 * λ * γ / (1 + γ * ΔT) ^ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbMu2 (ΔT : ℕ) (β γ ε₁ lam η : ℝ) : ℝ :=
   hbC2 * (ΔT : ℝ) * (ε₁ - γ * η * |1 - β|) ^ 2 * lam * γ / (1 + γ * (ΔT : ℝ)) ^ 2
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.hbMu2`. -/
 theorem hbMu2_def (ΔT : ℕ) (β γ ε₁ lam η : ℝ) :
     hbMu2 ΔT β γ ε₁ lam η =
-      hbC2 * (ΔT : ℝ) * (ε₁ - γ * η * |1 - β|) ^ 2 * lam * γ / (1 + γ * (ΔT : ℝ)) ^ 2 :=
+      hbC2 * (ΔT : ℝ) * (ε₁ - γ * η * |1 - β|) ^ 2 * lam * γ / (1 + γ * (ΔT : ℝ)) ^ 2 := by
   rfl
 
 @[simp, grind =]
 theorem hbMu2_apply (ΔT : ℕ) (β γ ε₁ lam η : ℝ) :
     hbMu2 ΔT β γ ε₁ lam η =
-      hbC2 * (ΔT : ℝ) * (ε₁ - γ * η * |1 - β|) ^ 2 * lam * γ / (1 + γ * (ΔT : ℝ)) ^ 2 :=
+      hbC2 * (ΔT : ℝ) * (ε₁ - γ * η * |1 - β|) ^ 2 * lam * γ / (1 + γ * (ΔT : ℝ)) ^ 2 := by
   rfl
 
 /-- Third window contraction rate `μ₃ = c₁ * (1 / ΔT) * (1 - λ) * γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbMu3 (ΔT : ℕ) (γ lam : ℝ) : ℝ :=
   hbC1 * (1 / (ΔT : ℝ)) * (1 - lam) * γ
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.hbMu3`. -/
 theorem hbMu3_def (ΔT : ℕ) (γ lam : ℝ) :
-    hbMu3 ΔT γ lam = hbC1 * (1 / (ΔT : ℝ)) * (1 - lam) * γ :=
+    hbMu3 ΔT γ lam = hbC1 * (1 / (ΔT : ℝ)) * (1 - lam) * γ := by
   rfl
 
 @[simp, grind =]
 theorem hbMu3_apply (ΔT : ℕ) (γ lam : ℝ) :
-    hbMu3 ΔT γ lam = hbC1 * (1 / (ΔT : ℝ)) * (1 - lam) * γ :=
+    hbMu3 ΔT γ lam = hbC1 * (1 / (ΔT : ℝ)) * (1 - lam) * γ := by
   rfl
 
 /-- Overall Heavy Ball window contraction rate `μ = min μ₁ (min μ₂ μ₃)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbMu (ΔT : ℕ) (β γ ε₁ lam η : ℝ) : ℝ :=
   min (hbMu1 ΔT γ lam η) (min (hbMu2 ΔT β γ ε₁ lam η) (hbMu3 ΔT γ lam))
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.hbMu`. -/
 theorem hbMu_def (ΔT : ℕ) (β γ ε₁ lam η : ℝ) :
     hbMu ΔT β γ ε₁ lam η =
-      min (hbMu1 ΔT γ lam η) (min (hbMu2 ΔT β γ ε₁ lam η) (hbMu3 ΔT γ lam)) :=
+      min (hbMu1 ΔT γ lam η) (min (hbMu2 ΔT β γ ε₁ lam η) (hbMu3 ΔT γ lam)) := by
   rfl
 
 @[simp, grind =]
 theorem hbMu_apply (ΔT : ℕ) (β γ ε₁ lam η : ℝ) :
     hbMu ΔT β γ ε₁ lam η =
-      min (hbMu1 ΔT γ lam η) (min (hbMu2 ΔT β γ ε₁ lam η) (hbMu3 ΔT γ lam)) :=
+      min (hbMu1 ΔT γ lam η) (min (hbMu2 ΔT β γ ε₁ lam η) (hbMu3 ΔT γ lam)) := by
   rfl
 
 /-- Whenever `β ≠ 1` and `0 < γ`, the product condition `0 < η ∧ γ * η * |1 - β| < ε₁` is
@@ -467,7 +497,7 @@ theorem hbStep_lyapunov_sub_le (φ : ℕ → E) (θstar : E) {β γ : ℝ} (hβ�
     module
   have he_eq : e = α * x + y := by
     dsimp [e]
-    rw [hθNext_sub, inner_add_right, real_inner_smul_right]
+    rw [predError_apply, hθNext_sub, inner_add_right, real_inner_smul_right]
   have hϑNext_sub : (hbStep φ θstar β γ k p).1 - θstar = u - (γ / N) • g := by
     rw [hbStep_fst]
     dsimp [u, d, g, θNext, N]
@@ -497,7 +527,8 @@ theorem hbStep_lyapunov_sub_le (φ : ℕ → E) (θstar : E) {β γ : ℝ} (hβ�
     rw [hu_eq, inner_sub_left, real_inner_smul_left]
   have hinner_θg : ⟪θNext - θstar, g⟫_ℝ = e ^ 2 := inner_sub_sqLossGrad φ θstar k θNext
   have hinner_dg : ⟪d, g⟫_ℝ = e * x := by
-    rw [show g = e • φ k from rfl, real_inner_smul_right, real_inner_comm]
+    rw [show g = e • φ k from sqLossGrad_apply φ θstar k θNext, real_inner_smul_right,
+      real_inner_comm]
   have hnorm_g : ‖g‖ ^ 2 = s * e ^ 2 := norm_sqLossGrad_sq φ θstar k θNext
   have hΔV : htLyapunov θstar γ (hbStep φ θstar β γ k p) - htLyapunov θstar γ p =
       -(β * (2 - β) / γ) * ‖d‖ ^ 2 - (2 * (1 - γ * s / N) / N) * e ^ 2 +
@@ -603,19 +634,20 @@ section WindowContractionAndConvergence
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Sliding-window sum `W₁ = ∑_{i=k-ΔT}^{k-1} ‖θ i - ϑ i‖` of iterate discrepancies. -/
+@[nolint defsWithUnderscore]
 def hbW1 (ϑ θ : ℕ → E) (k ΔT : ℕ) : ℝ :=
   ∑ i ∈ Finset.Ico (k - ΔT) k, ‖θ i - ϑ i‖
 
 omit [InnerProductSpace ℝ E] in
 /-- Definitional equality for `Papers.arxiv_2203_16438.hbW1`. -/
 theorem hbW1_def (ϑ θ : ℕ → E) (k ΔT : ℕ) :
-    hbW1 ϑ θ k ΔT = ∑ i ∈ Finset.Ico (k - ΔT) k, ‖θ i - ϑ i‖ :=
+    hbW1 ϑ θ k ΔT = ∑ i ∈ Finset.Ico (k - ΔT) k, ‖θ i - ϑ i‖ := by
   rfl
 
 omit [InnerProductSpace ℝ E] in
 @[simp, grind =]
 theorem hbW1_apply (ϑ θ : ℕ → E) (k ΔT : ℕ) :
-    hbW1 ϑ θ k ΔT = ∑ i ∈ Finset.Ico (k - ΔT) k, ‖θ i - ϑ i‖ :=
+    hbW1 ϑ θ k ΔT = ∑ i ∈ Finset.Ico (k - ΔT) k, ‖θ i - ϑ i‖ := by
   rfl
 
 omit [InnerProductSpace ℝ E] in
@@ -625,6 +657,7 @@ private lemma hbW1_nonneg (ϑ θ : ℕ → E) (k ΔT : ℕ) : 0 ≤ hbW1 ϑ θ k
 /-- Sliding-window sum
 `W₂ = ∑_{i=k-ΔT}^{k-1} |⟪φ i, ϑ i - θstar⟫_ℝ| / Real.sqrt (normalizingSignal φ i)`
 of normalized prediction errors. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbW2 (φ ϑ : ℕ → E) (θstar : E) (k ΔT : ℕ) : ℝ :=
   ∑ i ∈ Finset.Ico (k - ΔT) k,
     |⟪φ i, ϑ i - θstar⟫_ℝ| / Real.sqrt (Optimization.normalizingSignal φ i)
@@ -633,14 +666,14 @@ noncomputable def hbW2 (φ ϑ : ℕ → E) (θstar : E) (k ΔT : ℕ) : ℝ :=
 theorem hbW2_def (φ ϑ : ℕ → E) (θstar : E) (k ΔT : ℕ) :
     hbW2 φ ϑ θstar k ΔT =
       ∑ i ∈ Finset.Ico (k - ΔT) k,
-        |⟪φ i, ϑ i - θstar⟫_ℝ| / Real.sqrt (Optimization.normalizingSignal φ i) :=
+        |⟪φ i, ϑ i - θstar⟫_ℝ| / Real.sqrt (Optimization.normalizingSignal φ i) := by
   rfl
 
 @[simp, grind =]
 theorem hbW2_apply (φ ϑ : ℕ → E) (θstar : E) (k ΔT : ℕ) :
     hbW2 φ ϑ θstar k ΔT =
       ∑ i ∈ Finset.Ico (k - ΔT) k,
-        |⟪φ i, ϑ i - θstar⟫_ℝ| / Real.sqrt (Optimization.normalizingSignal φ i) :=
+        |⟪φ i, ϑ i - θstar⟫_ℝ| / Real.sqrt (Optimization.normalizingSignal φ i) := by
   rfl
 
 private lemma hbW2_nonneg (φ ϑ : ℕ → E) (θstar : E) (k ΔT : ℕ) : 0 ≤ hbW2 φ ϑ θstar k ΔT :=
@@ -780,7 +813,7 @@ private lemma hb_case1b_w2_lower {φ : ℕ → E} {ΔT : ℕ} {ε β γ η : ℝ
       W2 + ∑ i ∈ Finset.Ico (k - ΔT) k,
         |⟪φ i, ϑ i - ϑ (k - ΔT)⟫_ℝ| / Real.sqrt (Optimization.normalizingSignal φ i) := by
     dsimp [W2]
-    rw [← Finset.sum_add_distrib]
+    rw [hbW2_apply, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun i _ ↦ ?_
     have hs_pos : 0 < Real.sqrt (Optimization.normalizingSignal φ i) :=
       Optimization.sqrt_normalizingSignal_pos φ i
@@ -789,6 +822,7 @@ private lemma hb_case1b_w2_lower {φ : ℕ → E} {ΔT : ℕ} {ε β γ η : ℝ
         |⟪φ i, ϑ i - θstar⟫_ℝ| + |⟪φ i, ϑ i - ϑ (k - ΔT)⟫_ℝ| := by
       rw [hvec, inner_sub_right]
       exact abs_sub _ _
+    simp only [Optimization.normalizingSignal_apply]
     rw [← add_div]
     exact div_le_div_of_nonneg_right habs hs_pos.le
   have hdrift_sum : ∑ i ∈ Finset.Ico (k - ΔT) k,
@@ -862,7 +896,9 @@ private lemma hb_case1b_w2_lower {φ : ℕ → E} {ΔT : ℕ} {ε β γ η : ℝ
               γ * |1 - β| * ‖θ j - ϑ j‖) := Finset.sum_le_sum hterm
       _ = γ * W2 + γ * |1 - β| * W1 := by
           dsimp [W1, W2]
-          rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+          rw [hbW1_apply, hbW2_apply, Finset.sum_add_distrib, ← Finset.mul_sum,
+            ← Finset.mul_sum]
+          simp only [Optimization.normalizingSignal_apply]
   have hcomb : (ΔT : ℝ) * hbEps1 φ ε * ‖ϑ (k - ΔT) - θstar‖ ≤
       (1 + γ * (ΔT : ℝ)) * W2 + γ * (ΔT : ℝ) * |1 - β| * W1 := by
     rw [hbEps1_apply]
@@ -967,6 +1003,7 @@ theorem hbTrajectory_window_contraction {φ : ℕ → E} {ΔT : ℕ} {ε β γ l
       nlinarith
   · have hV_eq : γ * V (k - ΔT) = ‖ϑ (k - ΔT) - θstar‖ ^ 2 + ‖θ (k - ΔT) - ϑ (k - ΔT)‖ ^ 2 := by
       dsimp [V, ϑ, θ]
+      rw [htLyapunov_apply]
       field_simp [hγ₀.ne']
     have hdiff_ge : (1 - lam) * γ * V (k - ΔT) ≤ ‖θ (k - ΔT) - ϑ (k - ΔT)‖ ^ 2 := by
       linarith [show (1 - lam) * γ * V (k - ΔT) = γ * V (k - ΔT) - lam * γ * V (k - ΔT) by ring]

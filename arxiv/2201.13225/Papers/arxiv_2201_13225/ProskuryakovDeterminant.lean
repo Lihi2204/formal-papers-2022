@@ -28,13 +28,13 @@ linear algebra book* (`arXiv:2201.13225v1`).
 ## Main declarations
 
 - `Papers.arxiv_2201_13225.proskuryakovMatrix`: the matrix with diagonal entries `x i` and
-  off-diagonal entries `a i * b j` (`\eqref{eq:4}`).
+  off-diagonal entries `a i * b j` (Eq. (1)).
 - `Papers.arxiv_2201_13225.proskuryakovMatrix_eq_diagonal_add_col_mul_row`: decomposition
   $M = \mathrm{diag}(x_1 - a_1 b_1, \dots, x_n - a_n b_n) + a \cdot b^T$.
 - `Papers.arxiv_2201_13225.det_proskuryakovMatrix`: division-free polynomial identity
   $\det(M) = \prod_k (x_k - a_k b_k) + \sum_k a_k b_k \prod_{l \ne k} (x_l - a_l b_l)$ over any
   commutative ring.
-- `Papers.arxiv_2201_13225.det_proskuryakovMatrix_div`: rational formula (`\eqref{eq:1}`)
+- `Papers.arxiv_2201_13225.det_proskuryakovMatrix_div`: rational formula (Eq. (2))
   for $\det(M)$ over a field when $x_k - a_k b_k \ne 0$ for all $k$.
 - `Papers.arxiv_2201_13225.det_proskuryakovMatrix_ne_bookFormula`: explicit counterexample
   showing Proskuryakov's book formula with denominators $x_k$ differs from $\det(M)$.
@@ -43,8 +43,8 @@ linear algebra book* (`arXiv:2201.13225v1`).
 
 From `Proskuryakov308-2022-01-18.tex` (`arXiv:2201.13225v1`):
 
--  (lines 94–103): `proskuryakovMatrix`.
--  (lines 105–108) and proof (lines 117–141):
+- Eq. (1) (lines 94–103): `proskuryakovMatrix`.
+- Eq. (2) (lines 105–108) and proof (lines 117–141):
   `proskuryakovMatrix_eq_diagonal_add_col_mul_row`, `det_proskuryakovMatrix_eq_sum`,
   `det_proskuryakovMatrix`, `det_proskuryakovMatrix_isUnit`, `det_proskuryakovMatrix_div`.
 - Comparison with Proskuryakov's book formula (lines 109–110):
@@ -398,7 +398,7 @@ theorem det_proskuryakovMatrix_isUnit
     _ = ((x k - a k * b k) * ∏ l ∈ Finset.univ.erase k, (x l - a l * b l)) *
           (a k * b k * (((hx k).unit⁻¹ : Rˣ) : R)) := by ring
 
-/-- Rational determinant formula (`\eqref{eq:1}`) for Proskuryakov's Problem 308 matrix over a
+/-- Rational determinant formula (Eq. (2)) for Proskuryakov's Problem 308 matrix over a
 field `K` when `x k - a k * b k ≠ 0` for all `k`. -/
 theorem det_proskuryakovMatrix_div
     {n : Type*} [Fintype n] [DecidableEq n] {K : Type*} [Field K]
@@ -418,20 +418,22 @@ end MultilinearityProof
 
 section BookComparison
 
-/-- The erroneous formula printed in Proskuryakov's book (`[MR797072, page 321]`), which uses
-denominators `x k` instead of `x k - a k * b k`. -/
+/-- The erroneous formula printed in Proskuryakov's book (`[MR797072, page 321]`), which retains
+the prefactor `∏ k, (x k - a k * b k)` and uses denominators `x k` instead of `x k - a k * b k`. -/
 def proskuryakovBookFormula {n : Type*} [Fintype n] {K : Type*} [Field K]
     (x a b : n → K) : K :=
-  (∏ k : n, x k) * (1 + ∑ k : n, (a k * b k) / x k)
+  (∏ k : n, (x k - a k * b k)) * (1 + ∑ k : n, (a k * b k) / x k)
 
 /-- Definitional unfolding of `proskuryakovBookFormula`. -/
 theorem proskuryakovBookFormula_def {n : Type*} [Fintype n] {K : Type*} [Field K]
     (x a b : n → K) :
-    proskuryakovBookFormula x a b = (∏ k : n, x k) * (1 + ∑ k : n, (a k * b k) / x k) := by
+    proskuryakovBookFormula x a b =
+      (∏ k : n, (x k - a k * b k)) * (1 + ∑ k : n, (a k * b k) / x k) := by
   rw [proskuryakovBookFormula]
 
-/-- Explicit `2 × 2` rational witness showing that Proskuryakov's book formula differs from the
-actual determinant of `proskuryakovMatrix`. -/
+/-- Explicit `2 × 2` rational witness showing that Proskuryakov's book formula (`2` at
+`x = ![2, 2]`, `a = ![1, 1]`, `b = ![1, 1]`) differs from the actual determinant (`3`) of
+`proskuryakovMatrix`. -/
 theorem det_proskuryakovMatrix_ne_bookFormula :
     let x : Fin 2 → ℚ := ![2, 2]
     let a : Fin 2 → ℚ := ![1, 1]
@@ -445,7 +447,7 @@ theorem det_proskuryakovMatrix_ne_bookFormula :
     simp only [Fin.prod_univ_two, Fin.isValue, Fin.sum_univ_two, h0, h1,
       Finset.prod_singleton]
     norm_num [x, a, b]
-  have hbook : proskuryakovBookFormula x a b = 8 := by
+  have hbook : proskuryakovBookFormula x a b = 2 := by
     simp only [proskuryakovBookFormula, Fin.prod_univ_two, Fin.isValue, Fin.sum_univ_two]
     norm_num [x, a, b]
   rw [hdet, hbook]

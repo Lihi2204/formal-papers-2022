@@ -55,13 +55,14 @@ open Cslib Cslib.GameTheory Finset Matrix Mathlib.Tactic.Matrix
 section RationalImprovedConstruction
 
 /-- Convert an integer-scaled strategy into a list of rationals via `Rat.divInt`. -/
+@[nolint defsWithUnderscore]
 def ScaledStrat.toRatList (u : ScaledStrat) : List ℚ :=
   u.vec.map fun a => Rat.divInt a u.den
 
 /-- Equation lemma for `ScaledStrat.toRatList`. -/
 theorem ScaledStrat.toRatList_eq (u : ScaledStrat) :
     u.toRatList = u.vec.map fun a => Rat.divInt a u.den := by
-  rw [ScaledStrat.toRatList]
+  cases u; rw [ScaledStrat.toRatList]
 
 /-- Rational-list validity and `strategyVec` agreement for a valid `ScaledStrat`. -/
 theorem ScaledStrat.toRatList_spec {m : ℕ} {u : ScaledStrat} (hu : u.Valid m) :
@@ -96,6 +97,7 @@ theorem ScaledStrat.toRatList_spec {m : ℕ} {u : ScaledStrat} (hu : u.Valid m) 
     push_cast; rfl
 
 /-- Exact integer-scaled convex combination of two `ScaledStrat`s with weight `p ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def ScaledStrat.mixRat (len : ℕ) (p : ℚ) (u v : ScaledStrat) : ScaledStrat :=
   let pN : ℤ := p.num
   let pD : ℤ := (p.den : ℤ)
@@ -158,6 +160,7 @@ theorem ScaledStrat.mixRat_spec {len : ℕ} {p : ℚ} (hp0 : 0 ≤ p) (hp1 : p �
     field_simp [hD_R, hu_R, hv_R]
 
 /-- Integer-scaled rational row payoff `R(x, y)` on integer matrix `A` scaled by `D`. -/
+@[nolint defsWithUnderscore]
 def scaledPayoff1 (D : ℤ) (m n : ℕ) (A : List (List ℤ)) (x y : ScaledStrat) : ℚ :=
   Rat.divInt (matBilinInt m n A x.vec y.vec) (D * x.den * y.den)
 
@@ -168,6 +171,7 @@ theorem scaledPayoff1_eq (D : ℤ) (m n : ℕ) (A : List (List ℤ)) (x y : Scal
   rw [scaledPayoff1]
 
 /-- Integer-scaled rational column payoff `C(x, y)` on transposed matrix `Bt` scaled by `D`. -/
+@[nolint defsWithUnderscore]
 def scaledPayoff2 (D : ℤ) (m n : ℕ) (Bt : List (List ℤ)) (x y : ScaledStrat) : ℚ :=
   Rat.divInt (matBilinInt n m Bt y.vec x.vec) (D * x.den * y.den)
 
@@ -178,6 +182,7 @@ theorem scaledPayoff2_eq (D : ℤ) (m n : ℕ) (Bt : List (List ℤ)) (x y : Sca
   rw [scaledPayoff2]
 
 /-- Integer-scaled rational maximum regret `g(x, y)` on `(A, Bt)` scaled by `D`. -/
+@[nolint defsWithUnderscore]
 def scaledMaxRegret (D : ℤ) (m n : ℕ) (A Bt : List (List ℤ)) (x y : ScaledStrat) : ℚ :=
   let regR := Rat.divInt (x.den * maxListInt (matVecInt m n A y.vec) -
     matBilinInt m n A x.vec y.vec) (D * x.den * y.den)
@@ -196,6 +201,7 @@ theorem scaledMaxRegret_eq (D : ℤ) (m n : ℕ) (A Bt : List (List ℤ)) (x y :
   rw [scaledMaxRegret]
 
 /-- Pick whichever integer-scaled profile has smaller maximum regret. -/
+@[nolint defsWithUnderscore]
 def betterScaled (D : ℤ) (m n : ℕ) (A Bt : List (List ℤ))
     (x1 y1 x2 y2 : ScaledStrat) : ScaledStrat × ScaledStrat :=
   if scaledMaxRegret D m n A Bt x1 y1 ≤ scaledMaxRegret D m n A Bt x2 y2 then (x1, y1) else (x2, y2)
@@ -209,17 +215,19 @@ theorem betterScaled_eq (D : ℤ) (m n : ℕ) (A Bt : List (List ℤ))
   rw [betterScaled]
 
 /-- Pure best-response row `ScaledStrat` against `y` on integer matrix `A`. -/
+@[nolint defsWithUnderscore]
 def bestRowScaled (m n : ℕ) (A : List (List ℤ)) (y : ScaledStrat) : ScaledStrat :=
   ⟨unitVec m (argmaxIdx (matVecInt m n A y.vec)), 1⟩
 
 /-- Equation lemma for `bestRowScaled`. -/
 theorem bestRowScaled_eq (m n : ℕ) (A : List (List ℤ)) (y : ScaledStrat) :
     bestRowScaled m n A y = ⟨unitVec m (argmaxIdx (matVecInt m n A y.vec)), 1⟩ := by
-  rw [bestRowScaled]
+  cases y; rw [bestRowScaled]
 
 /-- Generic Case 4 of the Improved Strategy-Construction Phase (`main.tex:387–398`) in exact
 integer-scaled rational arithmetic (used directly for Case 4 and with swapped `(n, m, Bt, A)` for
 Case 5). -/
+@[nolint defsWithUnderscore]
 def improvedCase4Scaled (D : ℤ) (m n : ℕ) (A Bt : List (List ℤ))
     (x_s w wHat y_s z : ScaledStrat) : ScaledStrat × ScaledStrat :=
   let lam := scaledPayoff1 D m n A w z - scaledPayoff1 D m n A x_s z
@@ -255,6 +263,7 @@ theorem improvedCase4Scaled_eq (D : ℤ) (m n : ℕ) (A Bt : List (List ℤ))
 
 /-- Complete executable integer-scaled Improved Strategy-Construction Phase (`main.tex:379–414`)
 from a stopped `DescentState`. -/
+@[nolint defsWithUnderscore]
 def improvedStrategyScaled (c : BimatrixCode) (st : DescentState) (L : ℤ) :
     ScaledStrat × ScaledStrat :=
   let D := c.clearScale
@@ -311,6 +320,7 @@ theorem improvedStrategyScaled_eq (c : BimatrixCode) (st : DescentState) (L : �
 
 /-- Main executable algorithm: given unary precision `k : ℕ` and `c : BimatrixCode`, compute a
 rational `(1/3 + 1/(k + 1))`-approximate Nash equilibrium `StrategyPair`. -/
+@[nolint defsWithUnderscore]
 def computeApproxNash (k : ℕ) (c : BimatrixCode) : StrategyPair :=
   if isNormalizedB c then
     let st := runDescent k c
@@ -332,6 +342,7 @@ theorem computeApproxNash_eq (k : ℕ) (c : BimatrixCode) :
 
 /-- Fixed-`δ` wrapper: for any rational `δ > 0`, sets `k = δ.den` (so `1 / (k + 1) < 1 / δ.den ≤ δ`)
 and runs `computeApproxNash k c`, achieving a `(1/3 + δ)`-approximate Nash equilibrium. -/
+@[nolint defsWithUnderscore]
 def computeApproxNashFor (δ : ℚ) (c : BimatrixCode) : StrategyPair :=
   computeApproxNash δ.den c
 

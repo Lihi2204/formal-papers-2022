@@ -49,9 +49,9 @@ linked with a PDE system"* (`arXiv:2205.03141`).
 ## Source correspondence
 
 - `main.tex`:
-  - Section 1 (, lines 138–142; , lines 145–150).
+  - Section 1 (Eq. (1.1), lines 138–142; Eq. (1.2), lines 145–150).
   - Section 2, lines 162–169 ($\varphi(x) = x + F(x)$ and zero witness) and Lemma 2.6
-    (, lines 242–261).
+    (lines 242–261).
 
 ## Formalization Notes
 
@@ -59,7 +59,7 @@ None in this module (see `README.md#formalization-notes` for Proposition 2.1(v),
 Proposition 2.5, and Theorem 4.1).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_03141
 
@@ -69,6 +69,7 @@ section CoreDefinitions
 
 /-- The associated map $\varphi(x) = x + F(x)$ attached to a function $F \colon \mathbb{R} \to
 \mathbb{R}$ in connection with the functional equation $F(x + F(x)) = -F(x)$. -/
+@[expose, nolint defsWithUnderscore]
 def freezingAssocMap (F : ℝ → ℝ) (x : ℝ) : ℝ :=
   x + F x
 
@@ -85,6 +86,7 @@ theorem freezingAssocMap_apply (F : ℝ → ℝ) (x : ℝ) :
 
 /-- Reconstruction $F(x) = \varphi(x) - x$ of a candidate solution to $F(x + F(x)) = -F(x)$ from
 an involution $\varphi \colon \mathbb{R} \to \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def freezingOfInvolution (φ : ℝ → ℝ) (x : ℝ) : ℝ :=
   φ x - x
 
@@ -116,6 +118,7 @@ theorem freezingOfInvolution_freezingAssocMap (F : ℝ → ℝ) :
 /-- A function $F \colon \mathbb{R} \to \mathbb{R}$ solves the freezing functional equation
 $F(x + F(x)) = -F(x)$ pointwise on a subset $S \subseteq \mathbb{R}$ (allowing the image
 $x + F(x)$ to lie outside $S$, as in Proposition 2.1 when $J = \varphi(I)$ is disjoint from $I$). -/
+@[expose, nolint defsWithUnderscore]
 def SolvesFreezingEqOn (F : ℝ → ℝ) (S : Set ℝ) : Prop :=
   ∀ x ∈ S, F (x + F x) = -F x
 
@@ -178,6 +181,7 @@ theorem SolvesFreezingEqOn.isInvolutionOn_union_image {F : ℝ → ℝ} {S : Set
 /-- A function $F \colon \mathbb{R} \to \mathbb{R}$ is a domain-invariant solution of the freezing
 functional equation on $A \subseteq \mathbb{R}$ if $x + F(x) \in A$ and $F(x + F(x)) = -F(x)$ for
 every $x \in A$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFreezingEqOn (F : ℝ → ℝ) (A : Set ℝ) : Prop :=
   Set.MapsTo (freezingAssocMap F) A A ∧ ∀ x ∈ A, F (x + F x) = -F x
 
@@ -217,6 +221,7 @@ theorem isFreezingEqOn_freezingOfInvolution_iff {φ : ℝ → ℝ} {A : Set ℝ}
 
 /-- A function $F \colon \mathbb{R} \to \mathbb{R}$ solves the freezing functional equation
 globally on $\mathbb{R}$ if $F(x + F(x)) = -F(x)$ for all $x \in \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFreezingEq (F : ℝ → ℝ) : Prop :=
   ∀ x : ℝ, F (x + F x) = -F x
 
@@ -263,8 +268,9 @@ end CoreDefinitions
 section GolabSchinzel
 
 /-- A function $F \colon \mathbb{R} \to \mathbb{R}$ satisfies the **Gołąb–Schinzel functional
-equation** (, equation `(1.2)`) if $F(x + y F(x)) = F(x) F(y)$ for all
+equation** (Section 1, equation `(1.2)`) if $F(x + y F(x)) = F(x) F(y)$ for all
 $x, y \in \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsGolabSchinzel (F : ℝ → ℝ) : Prop :=
   ∀ x y : ℝ, F (x + y * F x) = F x * F y
 
@@ -334,6 +340,7 @@ end GolabSchinzel
 section Symmetries
 
 /-- The scaling conjugacy transform $F_a^\times(x) = a^{-1} F(a x)$ from Lemma 2.6. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def freezingScale (a : ℝ) (F : ℝ → ℝ) (x : ℝ) : ℝ :=
   a⁻¹ * F (a * x)
 
@@ -349,6 +356,7 @@ theorem freezingScale_apply (a : ℝ) (F : ℝ → ℝ) (x : ℝ) :
   rfl
 
 /-- The shift transform $F_a^+(x) = F(a + x)$ from Lemma 2.6. -/
+@[expose, nolint defsWithUnderscore]
 def freezingShift (a : ℝ) (F : ℝ → ℝ) (x : ℝ) : ℝ :=
   F (a + x)
 
@@ -364,6 +372,7 @@ theorem freezingShift_apply (a : ℝ) (F : ℝ → ℝ) (x : ℝ) :
   rfl
 
 /-- The reflection transform $F^-(x) = -F(-x)$ from Lemma 2.6. -/
+@[expose, nolint defsWithUnderscore]
 def freezingReflect (F : ℝ → ℝ) (x : ℝ) : ℝ :=
   -F (-x)
 
@@ -384,7 +393,7 @@ theorem freezingReflect_eq_freezingScale_neg_one (F : ℝ → ℝ) :
   ext x
   simp [freezingReflect, freezingScale]
 
-/-- **Lemma 2.6 (, scaling conjugacy, pointwise form)**: If $F$ solves
+/-- **Lemma 2.6 (scaling conjugacy, pointwise form)**: If $F$ solves
 $F(x + F(x)) = -F(x)$ on $A$ and $a \neq 0$, then $F_a^\times(x) = a^{-1} F(a x)$ solves
 $F_a^\times(x + F_a^\times(x)) = -F_a^\times(x)$ on $A / a = \{y \in \mathbb{R} \mid y a \in A\}$.
 -/
@@ -397,7 +406,7 @@ theorem SolvesFreezingEqOn.freezingScale {F : ℝ → ℝ} {A : Set ℝ}
     rw [mul_add, ← mul_assoc, mul_inv_cancel₀ ha, one_mul]
   simp only [freezingScale_apply, harg, hF (a * x) hax, mul_neg]
 
-/-- **Lemma 2.6 (, scaling conjugacy, domain-invariant form)**: If $F$ is a
+/-- **Lemma 2.6 (scaling conjugacy, domain-invariant form)**: If $F$ is a
 domain-invariant solution of $F(x + F(x)) = -F(x)$ on $A$ and $a \neq 0$, then
 $F_a^\times(x) = a^{-1} F(a x)$ is a domain-invariant solution on
 $A / a = \{y \in \mathbb{R} \mid y a \in A\}$. -/
@@ -423,7 +432,7 @@ theorem IsFreezingEq.freezingScale {F : ℝ → ℝ} (hF : IsFreezingEq F) {a : 
   have h := (hF.solvesFreezingEqOn Set.univ).freezingScale ha x (Set.mem_univ _)
   exact h
 
-/-- **Lemma 2.6 (, shift invariance, pointwise form)**: If $F$ solves
+/-- **Lemma 2.6 (shift invariance, pointwise form)**: If $F$ solves
 $F(x + F(x)) = -F(x)$ on $A$, then $F_a^+(x) = F(a + x)$ solves
 $F_a^+(x + F_a^+(x)) = -F_a^+(x)$ on $A - a = \{y \in \mathbb{R} \mid y + a \in A\}$. -/
 theorem SolvesFreezingEqOn.freezingShift {F : ℝ → ℝ} {A : Set ℝ}
@@ -434,7 +443,7 @@ theorem SolvesFreezingEqOn.freezingShift {F : ℝ → ℝ} {A : Set ℝ}
   have harg : a + (x + F (a + x)) = a + x + F (a + x) := by ring
   simp only [freezingShift_apply, harg, hF (a + x) hax]
 
-/-- **Lemma 2.6 (, shift invariance, domain-invariant form)**: If $F$ is a
+/-- **Lemma 2.6 (shift invariance, domain-invariant form)**: If $F$ is a
 domain-invariant solution of $F(x + F(x)) = -F(x)$ on $A$, then $F_a^+(x) = F(a + x)$ is a
 domain-invariant solution on $A - a = \{y \in \mathbb{R} \mid y + a \in A\}$. -/
 theorem IsFreezingEqOn.freezingShift {F : ℝ → ℝ} {A : Set ℝ}
@@ -454,7 +463,7 @@ theorem IsFreezingEq.freezingShift {F : ℝ → ℝ} (hF : IsFreezingEq F) (a : 
   intro x
   exact (hF.solvesFreezingEqOn Set.univ).freezingShift a x (Set.mem_univ _)
 
-/-- **Lemma 2.6 (, reflection invariance, pointwise form)**: If $F$ solves
+/-- **Lemma 2.6 (reflection invariance, pointwise form)**: If $F$ solves
 $F(x + F(x)) = -F(x)$ on $A$, then $F^-(x) = -F(-x)$ solves $F^-(x + F^-(x)) = -F^-(x)$ on
 $-A = \{y \in \mathbb{R} \mid -y \in A\}$. -/
 theorem SolvesFreezingEqOn.freezingReflect {F : ℝ → ℝ} {A : Set ℝ}
@@ -463,7 +472,7 @@ theorem SolvesFreezingEqOn.freezingReflect {F : ℝ → ℝ} {A : Set ℝ}
   rw [freezingReflect_eq_freezingScale_neg_one]
   simpa using hF.freezingScale (by norm_num : (-1 : ℝ) ≠ 0)
 
-/-- **Lemma 2.6 (, reflection invariance, domain-invariant form)**: If $F$ is a
+/-- **Lemma 2.6 (reflection invariance, domain-invariant form)**: If $F$ is a
 domain-invariant solution of $F(x + F(x)) = -F(x)$ on $A$, then $F^-(x) = -F(-x)$ is a
 domain-invariant solution on $-A = \{y \in \mathbb{R} \mid -y \in A\}$. -/
 theorem IsFreezingEqOn.freezingReflect {F : ℝ → ℝ} {A : Set ℝ}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -50,8 +50,8 @@ Euler-Poisson equations* (`arXiv:2201.11099v2`).
 ## Source correspondence
 
 Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 1 radial Ansätze
-(`\eqref{sol_form}`, `\eqref{n}`, lines 167–199) and Section 3 Jacobian minor identities
-(`\eqref{DJ}`, `\eqref{2J}`, lines 466–485).
+(Eqs. (4)–(5), lines 167–199) and Section 3 Jacobian minor identities
+(Eqs. (18)–(19), lines 466–485).
 
 ## Formalization Notes
 
@@ -634,7 +634,7 @@ theorem euclideanLaplacian_radialPotential_eq_density_sub_one {d : ℕ} {G : ℝ
     (hG : ContDiffOn ℝ 1 G (Ici 0)) (x : EuclideanSpace ℝ (Fin d)) :
     euclideanLaplacian (radialPotential G) x = radialDensityProfile d G ‖x‖ - 1 := by
   rw [euclideanLaplacian_radialPotential hG, radialDensityProfile_def]; ring
-/-! ### Principal $2 \times 2$ Velocity-Jacobian Minors (`\eqref{DJ}` and `\eqref{2J}`) -/
+/-! ### Principal $2 \times 2$ Velocity-Jacobian Minors (Eqs. (18) and (19)) -/
 /-- Principal $2 \times 2$ minor $J_{ij}(\mathbf{x}) = \partial_{x_i} V_i \partial_{x_j} V_j -
 \partial_{x_j} V_i \partial_{x_i} V_j$. -/
 def velMinorPair {d : ℕ} (V : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -706,7 +706,7 @@ private lemma two_mul_velMinorSum_eq_sum_all {d : ℕ}
     rw [velMinorSum_def]; simp_rw [Finset.sum_filter]; rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [velMinorPair_symm]
   rw [hswap, ← velMinorSum_def]; ring
-/-- Radial identity `\eqref{DJ}` for all $\mathbf{x} \in \mathbb{R}^d$ (including $0$). -/
+/-- Radial identity Eq. (18) for all $\mathbf{x} \in \mathbb{R}^d$ (including $0$). -/
 theorem velMinorSum_radialField {d : ℕ} {F : ℝ → ℝ}
     (hF : ContDiffOn ℝ 1 F (Ici 0)) (x : EuclideanSpace ℝ (Fin d)) :
     velMinorSum (radialField F) x =
@@ -755,7 +755,7 @@ theorem velMinorSum_radialField {d : ℕ} {F : ℝ → ℝ}
       _ = ((d : ℝ) - 1) * (d : ℝ) * F ‖x‖ ^ 2 +
             2 * ((d : ℝ) - 1) * F ‖x‖ * (derivWithin F (Ici 0) ‖x‖ * ‖x‖) := by rw [hb]
   linarith
-/-- Radial identity `\eqref{2J}` for all $\mathbf{x} \in \mathbb{R}^d$ (including $0$). -/
+/-- Radial identity Eq. (19) for all $\mathbf{x} \in \mathbb{R}^d$ (including $0$). -/
 theorem two_mul_velMinorSum_radialField {d : ℕ} {F : ℝ → ℝ}
     (hF : ContDiffOn ℝ 1 F (Ici 0)) (x : EuclideanSpace ℝ (Fin d)) :
     2 * velMinorSum (radialField F) x =

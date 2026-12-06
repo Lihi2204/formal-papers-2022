@@ -56,13 +56,13 @@ independent of `Papers.arxiv_2201_06385.Basic`.
 ## Source correspondence
 
 * `main_arXiv.tex`:
-  - Section 4.3 (`\label{SS4.3: resistance curvature for ERGs}`, lines 428–466):
-    ERG ensemble on `𝔻`, heuristic effective resistance `\eqref{eq: heuristic for resistance}`,
-    and boundary curvature expectation `\eqref{eq: boundary function formula}`.
-  - Appendix E (`\label{A: res curvature in ERGs}`, lines 863–938):
-    local flat-boundary overlap area `\eqref{eq: area around node}`, circular segment identities,
-    sample curvature `\eqref{eq: heuristic for p for one sample}`, expected curvature
-    `\eqref{eq: heuristic for p in expectation}`, and the bulk, near-boundary, and boundary regimes.
+  - Section 4.3 (`Resistance curvature for Euclidean random graphs`, lines 428–466):
+    ERG ensemble on `𝔻`, heuristic effective resistance Equation (11),
+    and boundary curvature expectation Equation (12).
+  - Appendix E (`Resistance curvature in Euclidean random graphs`, lines 863–938):
+    local flat-boundary overlap area Equation (25), circular segment identities,
+    sample curvature Equation (26), expected curvature Equation (27),
+    and the bulk, near-boundary, and boundary regimes.
 
 ## Formalization Notes
 
@@ -704,23 +704,25 @@ lemma heuristicResistance_nonneg (𝔻 : Set (EuclideanSpace ℝ (Fin 2))) (lam 
   positivity
 
 /-- Sample heuristic node resistance curvature $\hat{p}_x(\omega) = 1 - \frac{1}{2}
-\sum_{y \in \omega \cap \mathbb{D} \cap B(x, r)} \hat{\omega}_{xy}$ at a planted node $x$. -/
+\sum_{y \in \omega \cap \mathbb{D} \cap B(x, r),\, y \neq x} \hat{\omega}_{xy}$ at a planted
+node $x$. -/
 noncomputable def sampleHeuristicCurvature (𝔻 : Set (EuclideanSpace ℝ (Fin 2))) (lam : ℝ≥0)
     (r : ℝ) (x : EuclideanSpace ℝ (Fin 2)) (ω : PointConfig (EuclideanSpace ℝ (Fin 2))) : ℝ := by
   classical
   exact 1 - (1 / 2 : ℝ) * ∑' y : ω.pts,
-    if y.1 ∈ 𝔻 ∩ Metric.closedBall x r then heuristicResistance 𝔻 lam r x y.1 else 0
+    if y.1 ∈ (𝔻 ∩ Metric.closedBall x r) \ {x} then heuristicResistance 𝔻 lam r x y.1 else 0
 
 /-- Definitional unfolding of `Papers.arxiv_2201_06385.sampleHeuristicCurvature`. -/
 lemma sampleHeuristicCurvature_def (𝔻 : Set (EuclideanSpace ℝ (Fin 2))) (lam : ℝ≥0) (r : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) (ω : PointConfig (EuclideanSpace ℝ (Fin 2))) :
     sampleHeuristicCurvature 𝔻 lam r x ω =
       1 - (1 / 2 : ℝ) * ∑' y : ω.pts,
-        (𝔻 ∩ Metric.closedBall x r).indicator (heuristicResistance 𝔻 lam r x) y.1 := by
+        ((𝔻 ∩ Metric.closedBall x r) \ {x}).indicator
+          (heuristicResistance 𝔻 lam r x) y.1 := by
   classical
   unfold sampleHeuristicCurvature
   refine congrArg (1 - (1 / 2 : ℝ) * ·) (tsum_congr fun y ↦ ?_)
-  by_cases hy : y.1 ∈ 𝔻 ∩ Metric.closedBall x r
+  by_cases hy : y.1 ∈ (𝔻 ∩ Metric.closedBall x r) \ {x}
   · rw [ite_eq_left_of_eq_true _ _ (eq_true hy), Set.indicator_of_mem hy]
   · rw [ite_eq_right_of_eq_false _ _ (eq_false hy), Set.indicator_of_notMem hy]
 
@@ -729,28 +731,29 @@ lemma sampleHeuristicCurvature_def (𝔻 : Set (EuclideanSpace ℝ (Fin 2))) (la
 lemma sampleHeuristicCurvature_window_eq (𝔻 : Set (EuclideanSpace ℝ (Fin 2))) (lam : ℝ≥0) (r : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) (ω : PointConfig (EuclideanSpace ℝ (Fin 2))) :
     sampleHeuristicCurvature 𝔻 lam r x (ω.window 𝔻) = sampleHeuristicCurvature 𝔻 lam r x ω := by
-  have hB : IsBounded (𝔻 ∩ Metric.closedBall x r) :=
-    Metric.isBounded_closedBall.subset inter_subset_right
+  have hB : IsBounded ((𝔻 ∩ Metric.closedBall x r) \ {x}) :=
+    Metric.isBounded_closedBall.subset (sdiff_subset.trans inter_subset_right)
   rw [sampleHeuristicCurvature_def, sampleHeuristicCurvature_def,
     tsum_indicator_eq_finset_sum (ω.window 𝔻) hB (heuristicResistance 𝔻 lam r x),
     tsum_indicator_eq_finset_sum ω hB (heuristicResistance 𝔻 lam r x)]
   congr 2
   refine Finset.sum_congr ?_ fun _ _ ↦ rfl
   ext y
-  simp [PointConfig.pts_window, inter_assoc]
+  simp only [Set.Finite.mem_toFinset, mem_inter_iff, PointConfig.pts_window, mem_sdiff]
+  tauto
 
 /-- On any configuration `ω` supported in `𝔻` with `x ∉ ω.pts`, `sampleHeuristicCurvature` equals
 $1 - \frac{1}{2} \sum_{y \sim x} \hat{\omega}_{xy}$ over the neighbors of `x` in
 `ergGraph r (ω.insertPt x)`. -/
 theorem sampleHeuristicCurvature_eq_sum_neighborSet {𝔻 : Set (EuclideanSpace ℝ (Fin 2))}
     (lam : ℝ≥0) (r : ℝ) (x : EuclideanSpace ℝ (Fin 2))
-    {ω : PointConfig (EuclideanSpace ℝ (Fin 2))} (hω : ω.pts ⊆ 𝔻) (hx : x ∉ ω.pts) :
+    {ω : PointConfig (EuclideanSpace ℝ (Fin 2))} (hω : ω.pts ⊆ 𝔻) (_hx : x ∉ ω.pts) :
     sampleHeuristicCurvature 𝔻 lam r x ω =
       1 - (1 / 2 : ℝ) *
         ∑' y : (ergGraph r (ω.insertPt x)).neighborSet ⟨x, by simp⟩,
           heuristicResistance 𝔻 lam r x y.1.1 := by
-  have hB : IsBounded (𝔻 ∩ Metric.closedBall x r) :=
-    Metric.isBounded_closedBall.subset inter_subset_right
+  have hB : IsBounded ((𝔻 ∩ Metric.closedBall x r) \ {x}) :=
+    Metric.isBounded_closedBall.subset (sdiff_subset.trans inter_subset_right)
   rw [sampleHeuristicCurvature_def, tsum_indicator_eq_finset_sum ω hB]
   congr 2
   let s : Finset (EuclideanSpace ℝ (Fin 2)) := (ω.finite_inter hB).toFinset
@@ -758,10 +761,10 @@ theorem sampleHeuristicCurvature_eq_sum_neighborSet {𝔻 : Set (EuclideanSpace 
     { toFun := fun y ↦
         ⟨⟨y.1, by simp [((ω.finite_inter hB).mem_toFinset.mp y.2).1]⟩, by
           have hy := (ω.finite_inter hB).mem_toFinset.mp y.2
-          have hne : x ≠ y.1 := fun h ↦ hx (h ▸ hy.1)
+          have hne : x ≠ y.1 := fun h ↦ hy.2.2 h.symm
           exact (ergGraph_adj_iff r (ω.insertPt x) ⟨x, by simp⟩ ⟨y.1, by simp [hy.1]⟩).mpr
             ⟨fun h ↦ hne (congrArg Subtype.val h),
-              by simpa [dist_comm] using Metric.mem_closedBall.mp hy.2.2⟩⟩
+              by simpa [dist_comm] using Metric.mem_closedBall.mp hy.2.1.2⟩⟩
       invFun := fun y ↦
         ⟨y.1.1, by
           have hadj := (ergGraph_adj_iff r (ω.insertPt x) ⟨x, by simp⟩ y.1).mp y.2
@@ -770,7 +773,7 @@ theorem sampleHeuristicCurvature_eq_sum_neighborSet {𝔻 : Set (EuclideanSpace 
             simpa only [PointConfig.pts_insertPt, mem_insert_iff] using y.1.2
           have hyω : y.1.1 ∈ ω.pts := hypts.resolve_left hne
           exact (ω.finite_inter hB).mem_toFinset.mpr
-            ⟨hyω, hω hyω, Metric.mem_closedBall.mpr (by simpa [dist_comm] using hadj.2)⟩⟩
+            ⟨hyω, ⟨hω hyω, Metric.mem_closedBall.mpr (by simpa [dist_comm] using hadj.2)⟩, hne⟩⟩
       left_inv := fun _ ↦ Subtype.ext rfl
       right_inv := fun _ ↦ Subtype.ext (Subtype.ext rfl) }
   rw [← e.tsum_eq (fun y ↦ heuristicResistance 𝔻 lam r x y.1.1)]
@@ -909,15 +912,16 @@ private lemma integrable_sum_heuristicResistance {r D : ℝ} (hr : 0 < r) {lam :
     (hlam : 0 < lam) (hD : 0 ≤ D) {x : EuclideanSpace ℝ (Fin 2)} (hx : x 1 = D) :
     let P := poissonConfigMeasure lam (volume : Measure (EuclideanSpace ℝ (Fin 2)))
     let f : EuclideanSpace ℝ (Fin 2) → ℝ :=
-      (upperHalfPlane ∩ Metric.closedBall x r).indicator
+      ((upperHalfPlane ∩ Metric.closedBall x r) \ {x}).indicator
         (heuristicResistance upperHalfPlane lam r x)
     let S : PointConfig (EuclideanSpace ℝ (Fin 2)) → ℝ := fun ω ↦ ∑' y : ω.pts, f y.1
     Measurable S ∧ Integrable S P ∧
       ∫ ω, S ω ∂P = (lam : ℝ) * ∫ y, f y ∂volume := by
   have := nontrivial_eucl_two
   intro P f S
-  let U := upperHalfPlane ∩ Metric.closedBall x r
-  have hUm : MeasurableSet U := measurableSet_upperHalfPlane.inter measurableSet_closedBall
+  let U := (upperHalfPlane ∩ Metric.closedBall x r) \ {x}
+  have hUm : MeasurableSet U :=
+    (measurableSet_upperHalfPlane.inter measurableSet_closedBall).diff (measurableSet_singleton x)
   have hf_meas : Measurable f := by
     have hres : Measurable (heuristicResistance upperHalfPlane lam r x) := by
       unfold heuristicResistance
@@ -932,7 +936,7 @@ private lemma integrable_sum_heuristicResistance {r D : ℝ} (hr : 0 < r) {lam :
     by_cases hy : y ∈ U
     · dsimp only [f]
       rw [Set.indicator_of_mem hy]
-      have hy1 : 0 ≤ y 1 := mem_upperHalfPlane_iff.mp hy.1
+      have hy1 : 0 ≤ y 1 := mem_upperHalfPlane_iff.mp hy.1.1
       have hSx : Real.pi * r ^ 2 / 2 ≤ diskOverlapArea upperHalfPlane r x := by
         rw [diskOverlapArea_upperHalfPlane_eq hr hD hx]
         exact boundaryOverlapArea_ge_half hr hD
@@ -955,14 +959,16 @@ private lemma integrable_sum_heuristicResistance {r D : ℝ} (hr : 0 < r) {lam :
       rw [Set.indicator_of_notMem hy]
       positivity
   have hS_nn : ∀ ω, 0 ≤ S ω := fun ω ↦ by
-    have hUb : IsBounded U := Metric.isBounded_closedBall.subset inter_subset_right
+    have hUb : IsBounded U :=
+      Metric.isBounded_closedBall.subset (sdiff_subset.trans inter_subset_right)
     have heq : S ω = ∑ y ∈ (ω.finite_inter hUb).toFinset,
         heuristicResistance upperHalfPlane lam r x y :=
       tsum_indicator_eq_finset_sum ω hUb _
     rw [heq]
     exact Finset.sum_nonneg fun y _ ↦ heuristicResistance_nonneg _ _ _ _ _
   have hS_ofReal : ∀ ω, ENNReal.ofReal (S ω) = ∑' y : ω.pts, ENNReal.ofReal (f y.1) := fun ω ↦ by
-    have hUb : IsBounded U := Metric.isBounded_closedBall.subset inter_subset_right
+    have hUb : IsBounded U :=
+      Metric.isBounded_closedBall.subset (sdiff_subset.trans inter_subset_right)
     have heq1 : S ω = ∑ y ∈ (ω.finite_inter hUb).toFinset,
         heuristicResistance upperHalfPlane lam r x y :=
       tsum_indicator_eq_finset_sum ω hUb _
@@ -1002,7 +1008,8 @@ private lemma integrable_sum_heuristicResistance {r D : ℝ} (hr : 0 < r) {lam :
           exact hy (by
             dsimp only [f]
             rw [Set.indicator_of_notMem
-              (fun (hmem : y.1 ∈ upperHalfPlane ∩ Metric.closedBall x r) ↦ hyB hmem.2),
+              (fun (hmem : y.1 ∈ (upperHalfPlane ∩ Metric.closedBall x r) \ {x}) ↦
+                hyB hmem.1.2),
               ENNReal.ofReal_zero]))]
       exact (e.tsum_eq (fun y : {y : ω.pts // y.1 ∈ Metric.closedBall x r} ↦
         ENNReal.ofReal (f y.1.1))).symm
@@ -1037,7 +1044,7 @@ private lemma integrable_sum_heuristicResistance {r D : ℝ} (hr : 0 < r) {lam :
       have h0 : f y = 0 := by
         dsimp only [f]
         exact Set.indicator_of_notMem
-          (fun (hmem : y ∈ upperHalfPlane ∩ Metric.closedBall x r) ↦ hy hmem.2) _
+          (fun (hmem : y ∈ (upperHalfPlane ∩ Metric.closedBall x r) \ {x}) ↦ hy hmem.1.2) _
       simp [h0]
   have hf_lint_lt : ∫⁻ y, ENNReal.ofReal (f y) ∂volume < ⊤ := by
     calc ∫⁻ y, ENNReal.ofReal (f y) ∂volume
@@ -1080,7 +1087,8 @@ theorem integral_sampleHeuristicCurvature_poissonConfigMeasure {r D : ℝ} (hr :
       expectedHeuristicCurvatureFormula r D := by
   have := nontrivial_eucl_two
   let P := poissonConfigMeasure lam (volume : Measure (EuclideanSpace ℝ (Fin 2)))
-  let U := upperHalfPlane ∩ Metric.closedBall x r
+  let U₀ := upperHalfPlane ∩ Metric.closedBall x r
+  let U := U₀ \ {x}
   let f : EuclideanSpace ℝ (Fin 2) → ℝ :=
     U.indicator (heuristicResistance upperHalfPlane lam r x)
   let S : PointConfig (EuclideanSpace ℝ (Fin 2)) → ℝ := fun ω ↦ ∑' y : ω.pts, f y.1
@@ -1093,10 +1101,13 @@ theorem integral_sampleHeuristicCurvature_poissonConfigMeasure {r D : ℝ} (hr :
     rw [hfun, integral_sub (integrable_const _) (hS_int.const_mul _), integral_const,
       measureReal_def, measure_univ, ENNReal.toReal_one, one_smul, integral_const_mul]
   rw [hP_sub, hS_eq]
-  have hUm : MeasurableSet U := measurableSet_upperHalfPlane.inter measurableSet_closedBall
+  have hUm : MeasurableSet U :=
+    (measurableSet_upperHalfPlane.inter measurableSet_closedBall).diff (measurableSet_singleton x)
   have hvol_lt : volume U < ⊤ :=
-    (measure_mono inter_subset_right).trans_lt measure_closedBall_lt_top
+    (measure_mono (sdiff_subset.trans inter_subset_right)).trans_lt measure_closedBall_lt_top
   have : IsFiniteMeasure (volume.restrict U) := ⟨by simpa [U] using hvol_lt⟩
+  have hU_ae : (U : Set (EuclideanSpace ℝ (Fin 2))) =ᵐ[volume] U₀ :=
+    sdiff_ae_eq_self.mpr (measure_mono_null inter_subset_right (measure_singleton x))
   have hS_x_pos : 0 < diskOverlapArea upperHalfPlane r x := by
     rw [diskOverlapArea_upperHalfPlane_eq hr hD hx]
     have hhalf : 0 < Real.pi * r ^ 2 / 2 := by positivity
@@ -1116,11 +1127,15 @@ theorem integral_sampleHeuristicCurvature_poissonConfigMeasure {r D : ℝ} (hr :
       · dsimp only [f]
         rw [Set.indicator_of_notMem hy, Set.indicator_of_notMem hy, mul_zero]
     rw [← integral_const_mul, hf_rew, integral_indicator hUm,
-      integral_add (integrable_const _) (integrableOn_inv_diskOverlapArea_upperHalfPlane hr x)]
+      integral_add (integrable_const _)
+        ((integrableOn_inv_diskOverlapArea_upperHalfPlane hr x).mono_set sdiff_subset)]
   have hfirst : ∫ _ in U, (diskOverlapArea upperHalfPlane r x)⁻¹ = 1 := by
-    rw [setIntegral_const, smul_eq_mul, ← diskOverlapArea_def,
-      mul_inv_cancel₀ hS_x_pos.ne']
-  rw [hf_split, hfirst, setIntegral_inv_diskOverlapArea_upperHalfPlane hr hD hx,
+    rw [setIntegral_const, smul_eq_mul, measureReal_def, measure_congr hU_ae, ← measureReal_def,
+      ← diskOverlapArea_def, mul_inv_cancel₀ hS_x_pos.ne']
+  have hsecond : ∫ y in U, (diskOverlapArea upperHalfPlane r y)⁻¹ =
+      ∫ y in U₀, (diskOverlapArea upperHalfPlane r y)⁻¹ :=
+    setIntegral_congr_set hU_ae
+  rw [hf_split, hfirst, hsecond, setIntegral_inv_diskOverlapArea_upperHalfPlane hr hD hx,
     expectedHeuristicCurvatureFormula_def]
   ring
 
@@ -1144,7 +1159,8 @@ theorem integral_sampleHeuristicCurvature_windowPoissonConfigMeasure_upperHalfPl
       expectedHeuristicCurvatureFormula r D := by
   have := nontrivial_eucl_two
   let f : EuclideanSpace ℝ (Fin 2) → ℝ :=
-    (upperHalfPlane ∩ Metric.closedBall x r).indicator (heuristicResistance upperHalfPlane lam r x)
+    ((upperHalfPlane ∩ Metric.closedBall x r) \ {x}).indicator
+      (heuristicResistance upperHalfPlane lam r x)
   let S : PointConfig (EuclideanSpace ℝ (Fin 2)) → ℝ := fun ω ↦ ∑' y : ω.pts, f y.1
   obtain ⟨hS_meas, _, _⟩ := integrable_sum_heuristicResistance hr hlam hD hx
   have hmeas_sample : Measurable (sampleHeuristicCurvature upperHalfPlane lam r x) := by
@@ -1436,10 +1452,8 @@ theorem exists_finiteWindow_geometricGraph_witness :
   have hsq_b : IsBounded (centeredSquare 10) :=
     (Metric.isBounded_closedBall (x := (0 : EuclideanSpace ℝ (Fin 2))) (r := 10)).subset
       fun p hp ↦ by
-        have hp0 := (mem_centeredSquare_iff.mp hp).1
-        have hp1 := (mem_centeredSquare_iff.mp hp).2
-        rw [Metric.mem_closedBall, ← sq_le_sq₀ dist_nonneg (by norm_num : (0 : ℝ) ≤ 10),
-          dist_sq_eq]
+        have ⟨hp0, hp1⟩ := mem_centeredSquare_iff.mp hp
+        rw [Metric.mem_closedBall, ← sq_le_sq₀ dist_nonneg (by norm_num : (0 : ℝ) ≤ 10), dist_sq_eq]
         simp only [PiLp.zero_apply, sub_zero, mem_Icc] at hp0 hp1 ⊢
         nlinarith [hp0.1, hp0.2, hp1.1, hp1.2]
   refine ⟨ae_window_pts_finite_of_isBounded 1 hsq_b (measurableSet_centeredSquare 10), ?_, ?_, ?_⟩
@@ -1462,8 +1476,7 @@ theorem exists_finiteWindow_geometricGraph_witness :
       constructor
       · rintro ⟨rfl | rfl, hy⟩
         · rfl
-        · exfalso
-          rw [dist_planarPoint] at hy
+        · exfalso; rw [dist_planarPoint] at hy
           have hsq : Real.sqrt ((2 - 0 : ℝ) ^ 2 + (0 - 0) ^ 2) = 2 := by
             rw [show (2 - 0 : ℝ) ^ 2 + (0 - 0) ^ 2 = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
           linarith
@@ -1477,5 +1490,7 @@ theorem exists_finiteWindow_geometricGraph_witness :
     rw [plantedErgDegree_eq_ncard_of_notMem _ hp0_not, hinter, ncard_singleton]
 
 end RegimesAndWitnesses
-
+attribute [nolint defsWithUnderscore] circleChordLength circleSegmentArea upperHalfPlane
+  diskOverlapArea boundaryOverlapArea plantedErgDegree ergGraph heuristicResistance
+  sampleHeuristicCurvature expectedHeuristicCurvatureFormula
 end Papers.arxiv_2201_06385

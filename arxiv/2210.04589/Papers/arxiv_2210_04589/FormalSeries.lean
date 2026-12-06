@@ -37,7 +37,7 @@ rebased onto `FormalSeriesModule`:
 
 ## Source correspondence
 
-- `main.tex`, Section 5.1, Eqs. `\label{284.1}`–`\label{284.3}`:
+- `main.tex`, Section 5.1, Eqs. (5.3)–(5.5):
   `FormalSeriesModule`, `formalLTS`, `formalRep`, `extendFormal`.
 
 ## Formalization Notes
@@ -746,5 +746,8 @@ theorem coeff_extendFormal_of_vanish {A B : Type*}
   coeff_seriesLinearMap_of_vanish Tseq n f hf
 
 end BaseChange
+
+attribute [nolint defsWithUnderscore]
+  extendFormal formalLTS formalRep liftTri
 
 end Papers.arxiv_2210_04589

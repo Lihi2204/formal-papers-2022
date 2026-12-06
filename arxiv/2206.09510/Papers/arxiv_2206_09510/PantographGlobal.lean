@@ -28,15 +28,14 @@ Lean axioms.
 
 Connecting the global analytic continuation `globalMirrorPantograph m a₀` from `Pantograph.lean`
 with the mirror pantograph predicate `IsMirrorPantographSol` from `MirrorPantograph.lean`, we prove
-the Global Analytic Solution Theorem (, l. 480): any solution analytic at `0`
-with vanishing order `m` on `[0, ∞)` forces `a = (m + 3) / 2 ^ (m + 2)` and agrees globally with
-`globalMirrorPantograph m a₀` (unique up to nonzero scale). We then identify the `m = 1` solution
-with `a₀ * sin θ` and the cycloidal mirror `cycloidMirrorCurve`, provide concrete mirror
-witnesses for `m = 0, 1, 2, 3`, and establish rigorously the Section 5.3 failure of verticality
-for all `m ≥ 2` and `a₀ ≠ 0`: `globalMirrorPantograph m a₀ π ≠ 0` (strictly positive when `a₀ > 0`),
-so `Q(θ) = R(θ) / sin θ` blows up at `θ = π` and the ratio `R(θ + π) / R(θ)` is not constant
-(see `README.md`, `## Formalization Notes`, regarding `\eqref{RefPantQ}` vs. `\eqref{RefPant}` in
-`main.tex` l. 480).
+Theorem 2 (l. 480): any solution analytic at `0` with vanishing order `m` on `[0, ∞)` forces
+`a = (m + 3) / 2 ^ (m + 2)` and agrees globally with `globalMirrorPantograph m a₀` (unique up to
+nonzero scale). We then identify the `m = 1` solution with `a₀ * sin θ` and the cycloidal mirror
+`cycloidMirrorCurve`, provide concrete mirror witnesses for `m = 0, 1, 2, 3`, and establish
+rigorously the Section 5.3 failure of verticality for all `m ≥ 2` and `a₀ ≠ 0`:
+`globalMirrorPantograph m a₀ π ≠ 0` (strictly positive when `a₀ > 0`), so `Q(θ) = R(θ) / sin θ`
+blows up at `θ = π` and the ratio `R(θ + π) / R(θ)` is not constant (see `README.md`,
+`## Formalization Notes`, regarding Eq. (20) vs. Eq. (19) in `main.tex` l. 480).
 
 ## Main declarations
 
@@ -54,7 +53,7 @@ so `Q(θ) = R(θ) / sin θ` blows up at `θ = π` and the ratio `R(θ + π) / R(
   `Papers.arxiv_2206_09510.HasOrderAtZero.leading_eq`,
   `Papers.arxiv_2206_09510.hasOrderAtZero_globalMirrorPantograph`,
   `Papers.arxiv_2206_09510.iteratedDeriv_globalMirrorPantograph_zero`.
-- **Global uniqueness and existence (, l. 480)**:
+- **Global uniqueness and existence (Theorem 2, l. 480)**:
   `Papers.arxiv_2206_09510.mirrorPantograph_analytic_uniqueness_Ici`,
   `Papers.arxiv_2206_09510.mirrorPantograph_analytic_uniqueness_univ`,
   `Papers.arxiv_2206_09510.existsUnique_global_analytic_mirrorPantographSol_iff`.
@@ -74,7 +73,7 @@ so `Q(θ) = R(θ) / sin θ` blows up at `θ = π` and the ratio `R(θ + π) / R(
 
 ## Source correspondence
 
-- `main.tex` (, ll. 479–520):
+- `main.tex` (Section 5, Theorem 2, ll. 479–520):
   - Global analytic solution theorem (ll. 480–497): `HasOrderAtZero`,
     `mirrorPantograph_analytic_uniqueness_Ici`, `mirrorPantograph_analytic_uniqueness_univ`,
     `existsUnique_global_analytic_mirrorPantographSol_iff`.
@@ -185,11 +184,11 @@ theorem HasOrderAtZero.leading_eq {R u : ℝ → ℝ} {m : ℕ} (hu : AnalyticAt
     exact False.elim (hm (Finset.mem_range.mpr (Nat.lt_succ_self m)))
 
 private lemma analyticAt_real_sinc (θ : ℝ) : AnalyticAt ℝ Real.sinc θ := by
-  have hfun : Real.sinc = Complex.reCLM ∘ Complex.sinc ∘ Complex.ofRealCLM :=
+  have hfun : Real.sinc = Complex.reCLM ∘ PaperLib.Complex.sinc ∘ Complex.ofRealCLM :=
     funext fun t ↦ by simp
   rw [hfun]
   exact (Complex.reCLM.analyticAt _).comp
-    (((Complex.analyticAt_sinc (θ : ℂ)).restrictScalars (𝕜 := ℝ)).comp
+    (((PaperLib.Complex.analyticAt_sinc (θ : ℂ)).restrictScalars (𝕜 := ℝ)).comp
       (Complex.ofRealCLM.analyticAt θ))
 
 /-- `globalMirrorPantograph m a₀` has order `m` at `0` whenever `a₀ ≠ 0`. -/
@@ -569,7 +568,7 @@ theorem globalMirrorPantograph_one_eq_sin (a₀ θ : ℝ) :
     by_cases hw0 : w = 0
     · subst hw0
       simp
-    · rw [Complex.sinc_of_ne_zero hw0]
+    · rw [PaperLib.Complex.sinc_of_ne_zero hw0]
       field_simp [hw0]
   rw [globalMirrorPantograph_def, hC]
   dsimp only

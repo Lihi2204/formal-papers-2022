@@ -45,17 +45,17 @@ expressed via `MeasureTheory.eLorentzNorm`.
 
 Corresponds to `snippet.tex` (`arXiv:2202.10267`):
 
-* Section 1, Eq. `\eqref{def:car}`:
+* Section 1, Eq. `(1.1)` (`snippet.tex:195`):
   `shadow`, `carlesonConst`, `carlesonConstFinset`.
-* Definition  (`\eqref{def:sparse:1}`, `\eqref{def:sparse:2}`):
+* Definition 1 (Eqs. `(1.2)`–`(1.3)`, `snippet.tex:207-218`):
   `IsSparse`, `IsSparseFinset`, `sparseConst`, `sparseConstFinset`, and the elementary bound
   `carlesonConst_le_inv_of_isSparse`.
-* Eq. `\eqref{rwt}` and Section 3:
+* Eq. `(1.4)` (`snippet.tex:261`) and Section 3:
   `collectionMaximal`, `collectionMaximalFinset`, `HasMaximalRWT`, `HasMaximalRWTFinset`,
   `maximalRWTConst`, `maximalRWTConstFinset`.
 * Section 2, height and average height:
   `height`, `avgHeight`.
-* Eq. `\eqref{maximal:selection_lemma:wt}`, `\eqref{maximal:easy}`, `\eqref{maximal:gf}`:
+* Eqs. `(3.1)`, `(3.4)`, `(3.5)` (`snippet.tex:505, 543, 550`):
   `weakL1HeightRatio`, `weakL1HeightRatio_le_avgHeight`.
 
 ## Formalization Notes
@@ -657,7 +657,7 @@ theorem div_le_collectionMaximal {μ : Measure α} {R : ι → Set α} (i : ι)
     _ ≤ collectionMaximal μ R f x :=
         le_iSup (fun j ↦ (R j).indicator 1 x * ((∫⁻ y in R j, f y ∂μ) / μ (R j))) i
 
-/-- The restricted weak-type condition (Eq. `(1.3)`):
+/-- The restricted weak-type condition (Eq. `(1.4)`):
 `μ {x | η < ℳ_ℰ^μ(1_E)(x)} ≤ M * μ E` for every measurable set `E`. -/
 def HasMaximalRWT (μ : Measure α) (R : ι → Set α) (η M : ℝ≥0∞) : Prop :=
   ∀ E : Set α, MeasurableSet E →
@@ -690,7 +690,7 @@ theorem HasMaximalRWTFinset.mono_subset {μ : Measure α} {R : ι → Set α} {s
   (measure_mono fun _ hx ↦ lt_of_lt_of_le hx
     (collectionMaximalFinset_mono hs _ _)).trans (h E hE)
 
-/-- Best constant `M_η(ℰ)` in the restricted weak-type condition `(1.3)`. -/
+/-- Best constant `M_η(ℰ)` in the restricted weak-type condition `(1.4)`. -/
 def maximalRWTConst (μ : Measure α) (R : ι → Set α) (η : ℝ≥0∞) : ℝ≥0∞ :=
   sInf {M : ℝ≥0∞ | HasMaximalRWT μ R η M}
 

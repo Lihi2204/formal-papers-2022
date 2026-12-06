@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Gholam Reza Rokni Lamouki, Mahmoud Soufbaf,
-   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630,
+   Adapted (AI-generated Lean 4 formalization) from: Mahmoud Soufbaf, Gholam Reza Rokni Lamouki,
+   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630v2,
    https://arxiv.org/abs/2212.07630. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,10 +31,10 @@ import Mathlib.Tactic.FinCases
 /-!
 # Hopf and Zero-Hopf Normal Forms and Bifurcation Catalog
 
-Standard-form coordinate transformation (`\eqref{stdf}`), quadratic center manifold approximation
-(`\eqref{eq13}`), first Lyapunov coefficient (`\eqref{eq16}`), the four Hopf bifurcation sign
-regimes, and the truncated zero-Hopf normal form (`\eqref{eq44}`), its first integral, and the
-six-type zero-Hopf catalog (`RO_LV-RM.tex`, Section 3.1 L355–403, L416–736 and Section 3.2
+Standard-form coordinate transformation (Eq. (29)), quadratic center manifold approximation
+(Eq. (38)), first Lyapunov coefficient (Eq. (39)), the four Hopf bifurcation sign
+regimes, and the truncated zero-Hopf normal form (Eq. (45)), its first integral, and the
+six-type zero-Hopf catalog (`RO_LV-RM.tex`, Section 2.1 L355–403, L416–736 and Section 2.2
 L784–1008) proved under standard Lean axioms.
 
 ## Main declarations
@@ -42,30 +42,30 @@ L784–1008) proved under standard Lean axioms.
 * `Papers.arxiv_2212_07630.hopfStdMatrix`, `Papers.arxiv_2212_07630.stdFormNonlinear`,
   `Papers.arxiv_2212_07630.stdFormVectorField`,
   `Papers.arxiv_2212_07630.isIntegralCurveOn_stdForm_iff`: linear-conjugacy reduction of the
-  shifted system to the Hopf standard form `\eqref{stdf}`.
+  shifted system to the Hopf standard form Eq. (29).
 * `Papers.arxiv_2212_07630.quadCenterManifold`,
   `Papers.arxiv_2212_07630.quadCenterManifoldFDeriv`,
   `Papers.arxiv_2212_07630.hasFDerivAt_quadCenterManifold`,
   `Papers.arxiv_2212_07630.centerManifoldQuadCoeffs`,
   `Papers.arxiv_2212_07630.invarianceDefect_quadCenterManifold_eq_zero`,
-  `Papers.arxiv_2212_07630.reducedPlanarField`: quadratic center manifold `\eqref{eq13}`,
+  `Papers.arxiv_2212_07630.reducedPlanarField`: quadratic center manifold Eq. (38),
   exact homological solution, vanishing quasilinear invariance defect, and planar reduced field.
 * `Papers.arxiv_2212_07630.firstLyapunovCoeff`,
   `Papers.arxiv_2212_07630.firstLyapunovCoeff_eq_re_complexNormalForm`,
   `Papers.arxiv_2212_07630.HopfBifurcationCase`,
   `Papers.arxiv_2212_07630.existsUnique_hopfBifurcationCase`: real and complex forms of the
-  first Lyapunov coefficient `\eqref{eq16}` and partition into the four Hopf sign regimes.
+  first Lyapunov coefficient Eq. (39) and partition into the four Hopf sign regimes.
 * `Papers.arxiv_2212_07630.zeroHopfNormalFormField`,
   `Papers.arxiv_2212_07630.zeroHopfNormalFormField_rescaled`,
   `Papers.arxiv_2212_07630.zeroHopfFirstIntegral`,
   `Papers.arxiv_2212_07630.zeroHopfFirstIntegral_const_on`,
   `Papers.arxiv_2212_07630.ZeroHopfCatalogType`,
   `Papers.arxiv_2212_07630.existsUnique_zeroHopfCatalogType`: rescaled zero-Hopf planar normal
-  form `\eqref{eq44}`, conserved first integral, invariant subspaces, and six-type catalog.
+  form Eq. (45), conserved first integral, invariant subspaces, and six-type catalog.
 
 ## Source correspondence
 
-- `RO_LV-RM.tex` (`arXiv:2212.07630`, Section 3.1 & Section 3.2):
+- `RO_LV-RM.tex` (`arXiv:2212.07630v2`, Section 2.1 & Section 2.2):
   - Eq. `(stdf)` (L358–375): `hopfStdMatrix`, `stdFormNonlinear`, `stdFormVectorField`,
     `isIntegralCurveOn_stdForm_iff`.
   - Eq. `(eq13)` (L376–383): `quadCenterManifold`, `quadCenterManifoldFDeriv`,
@@ -80,7 +80,9 @@ L784–1008) proved under standard Lean axioms.
 
 ## Formalization Notes
 
-None in this module.
+`zeroHopfRescale` uses `-√|c₁ c₃| r` rather than the literal `-√(c₁ c₃) r` in `RO_LV-RM.tex`
+L786 so that the rescaling conjugacy `zeroHopfNormalFormField_rescaled` covers both `b = +1`
+(`c₁ c₃ > 0`) and `b = -1` (`c₁ c₃ < 0`) in Eq. (45). See `README.md#formalization-notes`.
 -/
 
 noncomputable section
@@ -89,9 +91,9 @@ public section
 
 namespace Papers.arxiv_2212_07630
 
-/-! ### 1. Standard Form Coordinate Transformation (`\eqref{stdf}`) -/
+/-! ### 1. Standard Form Coordinate Transformation (Eq. (29)) -/
 
-/-- Block-diagonal real normal-form matrix `diag([[0, -ω₀], [ω₀, 0]], lam3)` from `\eqref{stdf}`. -/
+/-- Block-diagonal real normal-form matrix `diag([[0, -ω₀], [ω₀, 0]], lam3)` from Eq. (29). -/
 @[expose] def hopfStdMatrix (ω₀ lam3 : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   ![![0, -ω₀, 0], ![ω₀, 0, 0], ![0, 0, lam3]]
 
@@ -135,7 +137,7 @@ theorem charpoly_hopfStdMatrix (ω₀ lam3 : ℝ) :
     hopfStdMatrix_22, map_zero, map_neg, map_pow]
   ring
 
-/-- Transformed nonlinear part `V ↦ M₁⁻¹ (Fhat (M₁ V))` in `\eqref{stdf}`. -/
+/-- Transformed nonlinear part `V ↦ M₁⁻¹ (Fhat (M₁ V))` in Eq. (29). -/
 @[expose] def stdFormNonlinear (M₁ : Matrix (Fin 3) (Fin 3) ℝ)
     (Fhat : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (V : Fin 3 → ℝ) : Fin 3 → ℝ :=
   M₁⁻¹.mulVec (Fhat (M₁.mulVec V))
@@ -176,7 +178,7 @@ theorem stdFormVectorField_apply_inv_mulVec {ω₀ lam3 : ℝ} {M₁ J : Matrix 
     Matrix.mulVec_mulVec, mul_assoc (M₁⁻¹ * J), Matrix.mul_nonsing_inv M₁ hM₁, mul_one,
     ← Matrix.mulVec_mulVec, Matrix.mulVec_add]
 
-/-- Trajectory equivalence for `\eqref{stdf}`: when `IsUnit M₁.det` and
+/-- Trajectory equivalence for Eq. (29): when `IsUnit M₁.det` and
 `M₁⁻¹ * J * M₁ = hopfStdMatrix ω₀ lam3`, `χ` solves `χ' = J χ + Fhat χ` on `s` if and only if
 `t ↦ M₁⁻¹ (χ t)` solves `stdFormVectorField ω₀ lam3 M₁ Fhat` on `s`. -/
 theorem isIntegralCurveOn_stdForm_iff {ω₀ lam3 : ℝ} {M₁ J : Matrix (Fin 3) (Fin 3) ℝ}
@@ -206,7 +208,7 @@ theorem isIntegralCurveOn_stdForm_iff {ω₀ lam3 : ℝ} {M₁ J : Matrix (Fin 3
     rw [Function.comp_def, hfun, hval] at hd
     exact hd
 
-/-- Global integral-curve equivalence for `\eqref{stdf}` on `Set.univ`. -/
+/-- Global integral-curve equivalence for Eq. (29) on `Set.univ`. -/
 theorem isIntegralCurve_stdForm_iff {ω₀ lam3 : ℝ} {M₁ J : Matrix (Fin 3) (Fin 3) ℝ}
     (hM₁ : IsUnit M₁.det) (hJ : M₁⁻¹ * J * M₁ = hopfStdMatrix ω₀ lam3)
     (Fhat : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (χ : ℝ → Fin 3 → ℝ) :
@@ -216,10 +218,10 @@ theorem isIntegralCurve_stdForm_iff {ω₀ lam3 : ℝ} {M₁ J : Matrix (Fin 3) 
   simp only [← isIntegralCurveOn_univ]
   exact isIntegralCurveOn_stdForm_iff hM₁ hJ Fhat χ Set.univ
 
-/-! ### 2. Quadratic Center Manifold Approximation (`\eqref{eq13}`) -/
+/-! ### 2. Quadratic Center Manifold Approximation (Eq. (38)) -/
 
 /-- Quadratic center manifold graph approximation `H(u, v) = θ u^2 + κ u v + ι v^2` from
-`\eqref{eq13}`. -/
+Eq. (38). -/
 @[expose] def quadCenterManifold (θ κ ι : ℝ) (uv : ℝ × ℝ) : ℝ :=
   θ * uv.1 ^ 2 + κ * uv.1 * uv.2 + ι * uv.2 ^ 2
 
@@ -262,7 +264,7 @@ theorem hasFDerivAt_quadCenterManifold (θ κ ι : ℝ) (uv : ℝ × ℝ) :
   · funext p; simp [quadCenterManifold_apply]; ring
   · apply ContinuousLinearMap.ext; intro w; simp; ring
 
-/-- Planar center linearization `(u, v) ↦ (-ω₀ v, ω₀ u)` in `\eqref{stdf}`. -/
+/-- Planar center linearization `(u, v) ↦ (-ω₀ v, ω₀ u)` in Eq. (29). -/
 @[expose] def hopfCenterLinear (ω₀ : ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
   ((-ω₀) • ContinuousLinearMap.snd ℝ ℝ ℝ).prod (ω₀ • ContinuousLinearMap.fst ℝ ℝ ℝ)
 
@@ -347,7 +349,7 @@ theorem invarianceDefect_quadCenterManifold_eq_zero {ω₀ lam3 : ℝ} (hlam : l
   linear_combination uv.1 ^ 2 * heq1 + uv.1 * uv.2 * heq2 + uv.2 ^ 2 * heq3
 
 /-- Two-dimensional reduced planar vector field `(u, v) ↦ (f(u, v, H(u, v)), g(u, v, H(u, v)))`
-induced on the quadratic center manifold `\eqref{eq13}`. -/
+induced on the quadratic center manifold Eq. (38). -/
 @[expose] def reducedPlanarField (f g : (Fin 3 → ℝ) → ℝ) (θ κ ι : ℝ) (uv : ℝ × ℝ) : ℝ × ℝ :=
   (f ![uv.1, uv.2, quadCenterManifold θ κ ι uv], g ![uv.1, uv.2, quadCenterManifold θ κ ι uv])
 
@@ -380,9 +382,9 @@ theorem reducedPlanarField_eq_reducedVectorField {ω₀ θ κ ι : ℝ} {f g : (
         (quadCenterManifold θ κ ι) uv := by
   ext <;> simp [hf, hg]
 
-/-! ### 3. First Lyapunov Coefficient (`\eqref{eq16}`) and Four Hopf Bifurcation Regimes -/
+/-! ### 3. First Lyapunov Coefficient (Eq. (39)) and Four Hopf Bifurcation Regimes -/
 
-/-- First Lyapunov coefficient `\sigma` from `\eqref{eq16}` in terms of the second- and
+/-- First Lyapunov coefficient `\sigma` from Eq. (39) in terms of the second- and
 third-order partial derivatives of the reduced planar vector field `(𝐟, 𝐠)`. -/
 @[expose] def firstLyapunovCoeff
     (ω₀ f_uu f_uv f_vv f_uuu f_uvv g_uu g_uv g_vv g_uuv g_vvv : ℝ) : ℝ :=
@@ -456,7 +458,7 @@ lemma firstLyapunovCoeff_def :
       (g_uuu + g_uvv - f_uuv - f_vvv) / 8 := by
   simp [hopfComplexG21]; ring
 
-/-- Equivalence between the real first Lyapunov coefficient `\eqref{eq16}` and the complex
+/-- Equivalence between the real first Lyapunov coefficient Eq. (39) and the complex
 Poincaré–Andronov–Hopf formula `Re((i / (2 ω₀)) g₂₀ g₁₁ + (1 / 2) g₂₁)` for `ω₀ ≠ 0`. -/
 theorem firstLyapunovCoeff_eq_re_complexNormalForm {ω₀ : ℝ} (hω : ω₀ ≠ 0)
     (f_uu f_uv f_vv f_uuu f_uuv f_uvv f_vvv g_uu g_uv g_vv g_uuu g_uuv g_uvv g_vvv : ℝ) :
@@ -477,7 +479,7 @@ theorem firstLyapunovCoeff_eq_re_complexNormalForm {ω₀ : ℝ} (hω : ω₀ �
   field_simp [hω, hω2]
   ring
 
-/-- The four sign regimes of `(lam3, σ)` for nondegenerate Hopf bifurcation in Section 3.1
+/-- The four sign regimes of `(lam3, σ)` for nondegenerate Hopf bifurcation in Section 2.1
 (L402, L416–736). -/
 inductive HopfBifurcationCase
   | case1
@@ -523,7 +525,7 @@ theorem existsUnique_hopfBifurcationCase {lam3 σ : ℝ} (hlam : lam3 ≠ 0) (h�
   · exact ⟨.case3, ⟨hlam_pos, hσ_pos⟩,
       fun c hc ↦ HopfBifurcationCase.pairwise_disjoint hc ⟨hlam_pos, hσ_pos⟩⟩
 
-/-! ### 4. Zero-Hopf Truncated Normal Form (`\eqref{eq44}`), First Integral, and 6-Type Catalog -/
+/-! ### 4. Zero-Hopf Truncated Normal Form (Eq. (45)), First Integral, and 6-Type Catalog -/
 
 /-- Unrescaled planar zero-Hopf truncated normal form `(r, z) ↦ (a₁ r z, c₁ r^2 + c₃ z^2)`
 prior to the rescaling in L786. -/
@@ -541,21 +543,23 @@ lemma zeroHopfUnrescaledField_def (a₁ c₁ c₃ : ℝ) :
 @[simp, grind =] lemma zeroHopfUnrescaledField_snd (a₁ c₁ c₃ : ℝ) (rz : ℝ × ℝ) :
     (zeroHopfUnrescaledField a₁ c₁ c₃ rz).2 = c₁ * rz.1 ^ 2 + c₃ * rz.2 ^ 2 := rfl
 
-/-- Coordinate rescaling `(r, z) ↦ (-√(c₁ c₃) r, -c₃ z)` from L786. -/
+/-- Coordinate rescaling `(r, z) ↦ (-√|c₁ c₃| r, -c₃ z)`, repairing the missing absolute value
+inside `√(c₁ c₃)` in `RO_LV-RM.tex` L786 so that Eq. (45) covers both `c₁ c₃ > 0`
+(`b = +1`) and `c₁ c₃ < 0` (`b = -1`). -/
 @[expose] def zeroHopfRescale (c₁ c₃ : ℝ) (rz : ℝ × ℝ) : ℝ × ℝ :=
-  (-Real.sqrt (c₁ * c₃) * rz.1, -c₃ * rz.2)
+  (-Real.sqrt |c₁ * c₃| * rz.1, -c₃ * rz.2)
 
 lemma zeroHopfRescale_def (c₁ c₃ : ℝ) :
-    zeroHopfRescale c₁ c₃ = fun rz ↦ (-Real.sqrt (c₁ * c₃) * rz.1, -c₃ * rz.2) := rfl
+    zeroHopfRescale c₁ c₃ = fun rz ↦ (-Real.sqrt |c₁ * c₃| * rz.1, -c₃ * rz.2) := rfl
 
 @[simp, grind =] lemma zeroHopfRescale_apply (c₁ c₃ : ℝ) (rz : ℝ × ℝ) :
-    zeroHopfRescale c₁ c₃ rz = (-Real.sqrt (c₁ * c₃) * rz.1, -c₃ * rz.2) := rfl
+    zeroHopfRescale c₁ c₃ rz = (-Real.sqrt |c₁ * c₃| * rz.1, -c₃ * rz.2) := rfl
 @[simp, grind =] lemma zeroHopfRescale_fst (c₁ c₃ : ℝ) (rz : ℝ × ℝ) :
-    (zeroHopfRescale c₁ c₃ rz).1 = -Real.sqrt (c₁ * c₃) * rz.1 := rfl
+    (zeroHopfRescale c₁ c₃ rz).1 = -Real.sqrt |c₁ * c₃| * rz.1 := rfl
 @[simp, grind =] lemma zeroHopfRescale_snd (c₁ c₃ : ℝ) (rz : ℝ × ℝ) :
     (zeroHopfRescale c₁ c₃ rz).2 = -c₃ * rz.2 := rfl
 
-/-- Rescaled planar zero-Hopf truncated normal form `\eqref{eq44}`:
+/-- Rescaled planar zero-Hopf truncated normal form Eq. (45):
 `r̄' = a r̄ z̄`, `z̄' = -b r̄^2 - z̄^2` with `a = -a₁ / c₃` and `b = (c₃ / |c₃|) * (c₁ / |c₁|)`. -/
 @[expose] def zeroHopfNormalFormField (a b : ℝ) (rz : ℝ × ℝ) : ℝ × ℝ :=
   (a * rz.1 * rz.2, -b * rz.1 ^ 2 - rz.2 ^ 2)
@@ -570,25 +574,41 @@ lemma zeroHopfNormalFormField_def (a b : ℝ) :
 @[simp, grind =] lemma zeroHopfNormalFormField_snd (a b : ℝ) (rz : ℝ × ℝ) :
     (zeroHopfNormalFormField a b rz).2 = -b * rz.1 ^ 2 - rz.2 ^ 2 := rfl
 
-private lemma sq_div_abs {x : ℝ} (hx : x ≠ 0) : x ^ 2 / |x| = |x| := by
-  have habs : |x| ≠ 0 := abs_ne_zero.mpr hx
-  rw [div_eq_iff habs, sq, ← abs_mul, abs_of_nonneg (mul_self_nonneg x)]
+/-- When `0 < c₁ * c₃`, the normal-form sign coefficient `(c₃ / |c₃|) * (c₁ / |c₁|)` is `+1`. -/
+theorem zeroHopfSignCoeff_eq_one_of_pos {c₁ c₃ : ℝ} (hpos : 0 < c₁ * c₃) :
+    (c₃ / |c₃|) * (c₁ / |c₁|) = 1 := by
+  have hc₁ : c₁ ≠ 0 := left_ne_zero_of_mul hpos.ne'
+  have hc₃ : c₃ ≠ 0 := right_ne_zero_of_mul hpos.ne'
+  have hmul : c₃ * c₁ = |c₃| * |c₁| := by
+    rw [← abs_mul, mul_comm c₃ c₁, abs_of_pos hpos]
+  rw [div_mul_div_comm, div_eq_one_iff_eq (mul_ne_zero (abs_ne_zero.mpr hc₃) (abs_ne_zero.mpr hc₁))]
+  exact hmul
+
+/-- When `c₁ * c₃ < 0`, the normal-form sign coefficient `(c₃ / |c₃|) * (c₁ / |c₁|)` is `-1`. -/
+theorem zeroHopfSignCoeff_eq_neg_one_of_neg {c₁ c₃ : ℝ} (hneg : c₁ * c₃ < 0) :
+    (c₃ / |c₃|) * (c₁ / |c₁|) = -1 := by
+  have hc₁ : c₁ ≠ 0 := left_ne_zero_of_mul hneg.ne
+  have hc₃ : c₃ ≠ 0 := right_ne_zero_of_mul hneg.ne
+  have hmul : c₃ * c₁ = -(|c₃| * |c₁|) := by
+    rw [← abs_mul, mul_comm c₃ c₁, abs_of_neg hneg]; ring
+  rw [div_mul_div_comm, div_eq_iff (mul_ne_zero (abs_ne_zero.mpr hc₃) (abs_ne_zero.mpr hc₁))]
+  linarith
 
 /-- Algebraic vector-field conjugacy between `zeroHopfUnrescaledField a₁ c₁ c₃` and
-`zeroHopfNormalFormField (-a₁ / c₃) ((c₃ / |c₃|) * (c₁ / |c₁|))` under `zeroHopfRescale c₁ c₃`. -/
-theorem zeroHopfNormalFormField_rescaled_apply {a₁ c₁ c₃ : ℝ} (hpos : 0 < c₁ * c₃) (hc₃ : c₃ ≠ 0)
+`zeroHopfNormalFormField (-a₁ / c₃) ((c₃ / |c₃|) * (c₁ / |c₁|))` under `zeroHopfRescale c₁ c₃`
+for all nonzero `c₁, c₃` (covering both `b = +1` and `b = -1`). -/
+theorem zeroHopfNormalFormField_rescaled_apply {a₁ c₁ c₃ : ℝ} (hc₁ : c₁ ≠ 0) (hc₃ : c₃ ≠ 0)
     (rz : ℝ × ℝ) :
     zeroHopfNormalFormField (-a₁ / c₃) ((c₃ / |c₃|) * (c₁ / |c₁|)) (zeroHopfRescale c₁ c₃ rz) =
       zeroHopfRescale c₁ c₃ (zeroHopfUnrescaledField a₁ c₁ c₃ rz) := by
-  have hc₁ : c₁ ≠ 0 := left_ne_zero_of_mul hpos.ne'
-  have hsq : Real.sqrt (c₁ * c₃) ^ 2 = c₁ * c₃ := Real.sq_sqrt hpos.le
-  have hb : (c₃ / |c₃|) * (c₁ / |c₁|) * (c₁ * c₃) = c₁ * c₃ := by
+  have hsq : Real.sqrt |c₁ * c₃| ^ 2 = |c₁ * c₃| := Real.sq_sqrt (abs_nonneg _)
+  have hb : (c₃ / |c₃|) * (c₁ / |c₁|) * |c₁ * c₃| = c₁ * c₃ := by
     calc
-      (c₃ / |c₃|) * (c₁ / |c₁|) * (c₁ * c₃)
-          = (c₃ ^ 2 / |c₃|) * (c₁ ^ 2 / |c₁|) := by ring
-      _ = |c₃| * |c₁| := by rw [sq_div_abs hc₃, sq_div_abs hc₁]
-      _ = |c₁ * c₃| := by rw [mul_comm, ← abs_mul]
-      _ = c₁ * c₃ := abs_of_pos hpos
+      (c₃ / |c₃|) * (c₁ / |c₁|) * |c₁ * c₃|
+          = (c₃ / |c₃| * |c₃|) * (c₁ / |c₁| * |c₁|) := by rw [abs_mul]; ring
+      _ = c₃ * c₁ := by
+          rw [div_mul_cancel₀ _ (abs_ne_zero.mpr hc₃), div_mul_cancel₀ _ (abs_ne_zero.mpr hc₁)]
+      _ = c₁ * c₃ := mul_comm c₃ c₁
   ext
   · simp only [zeroHopfNormalFormField_fst, zeroHopfRescale_fst, zeroHopfRescale_snd,
       zeroHopfUnrescaledField_fst]
@@ -596,28 +616,30 @@ theorem zeroHopfNormalFormField_rescaled_apply {a₁ c₁ c₃ : ℝ} (hpos : 0 
   · simp only [zeroHopfNormalFormField_snd, zeroHopfRescale_fst, zeroHopfRescale_snd,
       zeroHopfUnrescaledField_snd]
     calc
-      -((c₃ / |c₃|) * (c₁ / |c₁|)) * (-Real.sqrt (c₁ * c₃) * rz.1) ^ 2 - (-c₃ * rz.2) ^ 2
-          = -((c₃ / |c₃|) * (c₁ / |c₁|) * Real.sqrt (c₁ * c₃) ^ 2) * rz.1 ^ 2 -
+      -((c₃ / |c₃|) * (c₁ / |c₁|)) * (-Real.sqrt |c₁ * c₃| * rz.1) ^ 2 - (-c₃ * rz.2) ^ 2
+          = -((c₃ / |c₃|) * (c₁ / |c₁|) * Real.sqrt |c₁ * c₃| ^ 2) * rz.1 ^ 2 -
               c₃ ^ 2 * rz.2 ^ 2 := by ring
       _ = -(c₁ * c₃) * rz.1 ^ 2 - c₃ ^ 2 * rz.2 ^ 2 := by rw [hsq, hb]
       _ = -c₃ * (c₁ * rz.1 ^ 2 + c₃ * rz.2 ^ 2) := by ring
 
-/-- Rescaling equivalence `\eqref{eq44}`: for `0 < c₁ * c₃` and `c₃ ≠ 0`, a curve `rz` solves
+/-- Rescaling equivalence Eq. (45): for any `c₁ ≠ 0` and `c₃ ≠ 0` (covering both `b = +1`
+when `0 < c₁ * c₃` and `b = -1` when `c₁ * c₃ < 0`), a curve `rz` solves
 `r' = a₁ r z`, `z' = c₁ r^2 + c₃ z^2` on `s` if and only if
-`t ↦ (-√(c₁ c₃) (rz t).1, -c₃ (rz t).2)` solves
+`t ↦ (-√|c₁ c₃| (rz t).1, -c₃ (rz t).2)` solves
 `zeroHopfNormalFormField (-a₁ / c₃) ((c₃ / |c₃|) * (c₁ / |c₁|))` on `s`. -/
-theorem zeroHopfNormalFormField_rescaled {a₁ c₁ c₃ : ℝ} (hpos : 0 < c₁ * c₃) (hc₃ : c₃ ≠ 0)
+theorem zeroHopfNormalFormField_rescaled {a₁ c₁ c₃ : ℝ} (hc₁ : c₁ ≠ 0) (hc₃ : c₃ ≠ 0)
     (rz : ℝ → ℝ × ℝ) (s : Set ℝ) :
     IsIntegralCurveOn rz (fun _ ↦ zeroHopfUnrescaledField a₁ c₁ c₃) s ↔
       IsIntegralCurveOn (fun t ↦ zeroHopfRescale c₁ c₃ (rz t))
         (fun _ ↦ zeroHopfNormalFormField (-a₁ / c₃) ((c₃ / |c₃|) * (c₁ / |c₁|))) s := by
-  have hsq_ne : -Real.sqrt (c₁ * c₃) ≠ 0 := neg_ne_zero.mpr (Real.sqrt_pos.mpr hpos).ne'
+  have habs : 0 < |c₁ * c₃| := abs_pos.mpr (mul_ne_zero hc₁ hc₃)
+  have hsq_ne : -Real.sqrt |c₁ * c₃| ≠ 0 := neg_ne_zero.mpr (Real.sqrt_pos.mpr habs).ne'
   have hc₃_ne : -c₃ ≠ 0 := neg_ne_zero.mpr hc₃
   let L : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
-    ((-Real.sqrt (c₁ * c₃)) • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
+    ((-Real.sqrt |c₁ * c₃|) • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
       ((-c₃) • ContinuousLinearMap.snd ℝ ℝ ℝ)
   let Linv : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) :=
-    ((-Real.sqrt (c₁ * c₃))⁻¹ • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
+    ((-Real.sqrt |c₁ * c₃|)⁻¹ • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
       ((-c₃)⁻¹ • ContinuousLinearMap.snd ℝ ℝ ℝ)
   have hL_apply : ∀ p : ℝ × ℝ, L p = zeroHopfRescale c₁ c₃ p := fun _ ↦ rfl
   have hLinvL : ∀ p : ℝ × ℝ, Linv (zeroHopfRescale c₁ c₃ p) = p := fun p ↦ by
@@ -635,7 +657,7 @@ theorem zeroHopfNormalFormField_rescaled {a₁ c₁ c₃ : ℝ} (hpos : 0 < c₁
     have hval : L (zeroHopfUnrescaledField a₁ c₁ c₃ (rz t)) =
         zeroHopfNormalFormField (-a₁ / c₃) ((c₃ / |c₃|) * (c₁ / |c₁|))
           (zeroHopfRescale c₁ c₃ (rz t)) :=
-      (hL_apply _).trans (zeroHopfNormalFormField_rescaled_apply hpos hc₃ (rz t)).symm
+      (hL_apply _).trans (zeroHopfNormalFormField_rescaled_apply hc₁ hc₃ (rz t)).symm
     rw [hfun, hval] at hd
     exact hd
   · intro h t ht
@@ -644,13 +666,13 @@ theorem zeroHopfNormalFormField_rescaled {a₁ c₁ c₃ : ℝ} (hpos : 0 < c₁
       funext fun τ ↦ hLinvL (rz τ)
     have hval : Linv (zeroHopfNormalFormField (-a₁ / c₃) ((c₃ / |c₃|) * (c₁ / |c₁|))
         (zeroHopfRescale c₁ c₃ (rz t))) = zeroHopfUnrescaledField a₁ c₁ c₃ (rz t) := by
-      rw [zeroHopfNormalFormField_rescaled_apply hpos hc₃ (rz t)]
+      rw [zeroHopfNormalFormField_rescaled_apply hc₁ hc₃ (rz t)]
       exact hLinvL _
     rw [hfun, hval] at hd
     exact hd
 
 /-- First integral `I(r, z) = r^{2 / a} (b r^2 + (a + 1) z^2)` of the truncated zero-Hopf
-normal form `\eqref{eq44}`. -/
+normal form Eq. (45). -/
 @[expose] def zeroHopfFirstIntegral (a b r z : ℝ) : ℝ :=
   Real.rpow r (2 / a) * (b * r ^ 2 + (a + 1) * z ^ 2)
 
@@ -738,15 +760,16 @@ theorem hasDerivWithinAt_zeroHopfInvariantQuad (a b : ℝ) {rz : ℝ → ℝ × 
   simp only [Nat.reduceSub, pow_one]
   ring
 
-/-- For `r > 0`, the zero-level set of `zeroHopfFirstIntegral` coincides with the invariant locus
-`b r^2 + (a + 1) z^2 = 0`. -/
-theorem zeroHopfFirstIntegral_eq_zero_iff {a b r z : ℝ} (hr : 0 < r) :
+/-- For `a ≠ 0` and `r > 0`, the zero-level set of `zeroHopfFirstIntegral` coincides with the
+invariant locus `b r^2 + (a + 1) z^2 = 0`. -/
+theorem zeroHopfFirstIntegral_eq_zero_iff {a b r z : ℝ} (ha : a ≠ 0) (hr : 0 < r) :
     zeroHopfFirstIntegral a b r z = 0 ↔ b * r ^ 2 + (a + 1) * z ^ 2 = 0 := by
+  have _ := ha
   change r ^ (2 / a) * (b * r ^ 2 + (a + 1) * z ^ 2) = 0 ↔ _
   rw [mul_eq_zero, or_iff_right (Real.rpow_pos_of_pos hr (2 / a)).ne']
 
 /-- The six topological types in the Guckenheimer–Holmes zero-Hopf normal form catalog
-(Section 3.2, L811–1008). -/
+(Section 2.2, L811–1008). -/
 inductive ZeroHopfCatalogType
   | typeI
   | typeIIa

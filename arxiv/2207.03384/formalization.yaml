@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv-2207.03384"
-  description: "Lean 4 formalization of \"Efficient Pruning for Machine Learning Under Homomorphic Encryption\" (arxiv:2207.03384)."
+  description: "Lean 4 formalization of \"Efficient Pruning for Machine Learning Under Homomorphic Encryption\" (arxiv:2207.03384v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -33,9 +33,10 @@ sources:
     url: "https://arxiv.org/abs/2207.03384"
     source_category: "arxiv"
     arxiv: "2207.03384"
+    arxiv_version: "v1"
     doi: "10.1007/978-3-031-51482-1_11"
     language: "en"
-    note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
+    note: "Formalizes arXiv:2207.03384v1 (single-file 2022 preprint staged in .source/main.tex), open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
@@ -49,9 +50,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

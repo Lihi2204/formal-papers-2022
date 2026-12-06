@@ -461,7 +461,7 @@ theorem isTwoVarEquilibrium_cubicTwoField_horizontal_iff (a₀ a₁ a₂ c₁ b�
     and_true]
   exact ⟨fun h ↦ (mul_eq_zero.mp h).resolve_left hx, fun h ↦ by rw [h, mul_zero]⟩
 
-/-- Quadratic root formula (`Gumilev9.tex`, equation (5), , line 124) for
+/-- Quadratic root formula (`Gumilev9.tex`, equation (5), line 124) for
 horizontal-axis equilibria `(x, 0)` (`x ≠ 0`) of `cubicTwoField` when `a₂ ≠ 0` and
 `0 ≤ a₁^2 - 4 a₀ a₂`. -/
 theorem isTwoVarEquilibrium_cubicTwoField_horizontal_roots (a₀ a₁ c₁ b₀ b₁ d₁ : ℝ)

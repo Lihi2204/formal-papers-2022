@@ -64,8 +64,7 @@ axioms.
 
 ## Source correspondence
 
-* `arXiv:2206.03712v1`, Section 2 and Figure 1 (,
-  `img/5_1_3_5_encoder.pdf`).
+* `arXiv:2206.03712v1`, Section 2 and Figure 1 (`img/5_1_3_5_encoder.pdf`).
 
 ## Formalization Notes
 
@@ -82,7 +81,7 @@ axioms.
   Section 2 check-if ancilla count and Table I boundary analysis.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03712
 
@@ -192,7 +191,7 @@ theorem quditDFTGate_ket_zero (d : ℕ) [NeZero d] :
   QuantumInformation.quditDFTOp_quditKet_zero d
 
 /-- Number of $\mathrm{SUM}$ gates $(d^2 + d - 4) / 2$ in the unit-rate QRS encoder. -/
-def qrsEncoderSumCount (d : ℕ) : ℕ := (d ^ 2 + d - 4) / 2
+@[expose] def qrsEncoderSumCount (d : ℕ) : ℕ := (d ^ 2 + d - 4) / 2
 
 /-- Definitional expansion of `qrsEncoderSumCount`. -/
 theorem qrsEncoderSumCount_def (d : ℕ) : qrsEncoderSumCount d = (d ^ 2 + d - 4) / 2 := (rfl)

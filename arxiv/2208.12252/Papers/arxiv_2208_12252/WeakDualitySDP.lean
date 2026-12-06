@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaskaran Singh Grover, Changliu Liu, Katia
    Sycara, "Control Barrier Functions-based Semi-Definite Programs (CBF-SDPs): Robust Safe
-   Control For Dynamic Systems with Relative Degree Two Safety Indices", arXiv:2208.12252,
+   Control For Dynamic Systems with Relative Degree Two Safety Indices", arXiv:2208.12252v1,
    https://arxiv.org/abs/2208.12252. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -101,18 +101,22 @@ dimension `p` and robot control dimension `m`, we formulate:
 
 ## Source correspondence
 
-* `main.tex`, Subsection 1.1 (`\label{dog_control}`, lines 156–198) and Subsubsection 1.2.1
-  (`\label{normalized QP conservative}`, lines 200–307).
+* `main.tex`, Subsection 1.1 (eqs. (10)–(14), lines 156–198) and Subsubsection 1.2.1
+  (eqs. (15)–(24), lines 200–307).
 
 ## Formalization Notes
 
-* In eq. (8) (`\label{cdhfg}`, line 148), `H = (∂w / ∂x_A) G(x_A, x_R)` is not symmetric in
-  general, whereas `f̃ = η f + 2 η H θ̂` in eq. (14) (line 195), `(H̃ + λ I)⁺` (line 258), and
-  the block LMI `\label{lmi}` (line 270) treat `H` as symmetric: expanding
+* In eq. (8) (`main.tex`, line 148), `H = (∂w / ∂x_A) G(x_A, x_R)` is not symmetric in general,
+  whereas `f̃ = η f + 2 η H θ̂` in eq. (14) (`main.tex`, line 195), `(H̃ + λ I)⁺` (eq. (21),
+  line 258), and the block LMI (eq. (22), line 270) treat `H` as symmetric: expanding
   `(θ̂ + η z)ᵀ H (θ̂ + η z)` yields `η (H + Hᵀ) θ̂ · z` rather than `2 η H θ̂ · z`. Defining
   `normMatH` and `normVecF` via `symmPart H = (1 / 2) • (H + Hᵀ)` preserves exact equivalence
-  with `\label{robust QP}` for arbitrary `H` while recovering lines 194–195 verbatim whenever
-  `H.IsSymm`.
+  with the robust QP (eq. (11), line 167) for arbitrary `H` while recovering lines 194–195
+  verbatim whenever `H.IsSymm`.
+* The equivalence theorems `isRobustQPFeasible_iff_isNormalizedQPFeasible`,
+  `isRobustQPOptimal_iff_isNormalizedQPOptimal`, and `isRobustQPFeasible_of_isPreFinalSDPFeasible`
+  explicitly assume `0 ≤ η`, matching the norm-bound interpretation in `main.tex` (lines 166, 173,
+  178–179) so that the uncertainty ball `{θ̃ | ‖θ̃ - θ̂‖ ≤ η}` is nonempty.
 -/
 
 public section

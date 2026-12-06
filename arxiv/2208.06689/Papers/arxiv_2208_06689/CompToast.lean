@@ -390,7 +390,9 @@ noncomputable def incBool (G : ComputableRegGraph Δ) (x e : ℕ) : Bool := by
 
 lemma incBool_eq_true (G : ComputableRegGraph Δ) {x e : ℕ} :
     G.incBool x e = true ↔ ∃ (hx : x ∈ G.V) (he : e ∈ G.E), G.graph.inc ⟨x, hx⟩ ⟨e, he⟩ := by
-  classical simp [incBool]
+  classical
+  show G.incBool x e = true ↔ _
+  simp [incBool]
 
 lemma computable_incBool (G : ComputableRegGraph Δ) : Computable₂ G.incBool := by
   classical
@@ -460,12 +462,14 @@ noncomputable def incList (G : ComputableRegGraph Δ) (x : ℕ) : List ℕ :=
   else []
 
 lemma nodup_incList (G : ComputableRegGraph Δ) (x : ℕ) : (G.incList x).Nodup := by
+  show (G.incList x).Nodup
   unfold incList
   split_ifs
   · exact List.Nodup.filter _ List.nodup_range
   · exact List.nodup_nil
 
 lemma pairwise_lt_incList (G : ComputableRegGraph Δ) (x : ℕ) : (G.incList x).Pairwise (· < ·) := by
+  show (G.incList x).Pairwise (· < ·)
   unfold incList
   split_ifs
   · exact List.Pairwise.filter _ List.pairwise_lt_range
@@ -571,8 +575,9 @@ private lemma exists_bound_nbrList (G : ComputableRegGraph Δ) (x : ℕ) :
 noncomputable def nbrList (G : ComputableRegGraph Δ) (x : ℕ) : List ℕ :=
   (List.range (Nat.find (G.exists_bound_nbrList x))).filter (G.adjBool x)
 
-lemma nodup_nbrList (G : ComputableRegGraph Δ) (x : ℕ) : (G.nbrList x).Nodup :=
-  List.Nodup.filter _ List.nodup_range
+lemma nodup_nbrList (G : ComputableRegGraph Δ) (x : ℕ) : (G.nbrList x).Nodup := by
+  show (G.nbrList x).Nodup
+  exact List.Nodup.filter _ List.nodup_range
 
 lemma mem_nbrList (G : ComputableRegGraph Δ) {x y : ℕ} :
     y ∈ G.nbrList x ↔

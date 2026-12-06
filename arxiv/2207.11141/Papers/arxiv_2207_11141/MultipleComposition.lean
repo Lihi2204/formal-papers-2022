@@ -187,7 +187,7 @@ theorem multipleComposition_supNorm_le {m : ℕ∞} {Ω : Set E} (hΩc : IsCompa
   derivNorm_zero_compPerturbFin_le hΩc f _
 
 /-- Unconditional optimal Lipschitz inequality chain (`main.tex`, Remark 4.4, eqs. (4.6)–(4.8),
-–). -/
+lines 712–745). -/
 theorem multipleComposition_lipConst_chain {m : ℕ∞} {Ω : Set E} (hΩc : IsCompact Ω)
     (hΩv : Convex ℝ Ω) (hΩne : Ω.Nonempty) (hΩd : closure (interior Ω) = Ω)
     (h1m : (1 : ℕ∞) ≤ m) {L : ℕ} (f : Fin L → CompactContDiffMap m Ω E)
@@ -604,7 +604,7 @@ private lemma ckNorm_two_curveBasis_le {n : ℕ} (hn : 1 ≤ n) :
     exact (mul_le_mul_of_nonneg_right (Real.abs_sin_le_one _) hnπ_pos.le).trans_eq (one_mul _)
 
 /-- `C^2` norm bound `ckNorm 2 (curveResidual w) ≤ ∑ i, |w i| * ((i.1 + 1) * π)`
-(`main.tex`, Appendix B, ). -/
+(`main.tex`, Appendix B, eq. (B.3), lines 1407–1413). -/
 theorem ckNorm_two_curveResidual_le {M : ℕ} (w : Fin M → ℝ) :
     ckNorm 2 (curveResidual w) ≤ ∑ i : Fin M, |w i| * (((i.1 + 1 : ℕ) : ℝ) * π) := by
   rw [curveResidual_def]
@@ -657,7 +657,7 @@ private lemma sum_ckNorm_unitNormSumScale_le_one {L M : ℕ} (k : ℕ) (W : Fin 
   simp_rw [hck_eq]; exact sum_mul_unitNormSumScale_le_one hnorms
 
 /-- Appendix B rescaled multiple-composition `C^k` estimate when each rescaled layer has
-`derivNorm 1 < 1` (`main.tex`, Appendix B, eq. (B.4) ,
+`derivNorm 1 < 1` (`main.tex`, Appendix B, eq. (B.4),
 lines 1407–1417). -/
 theorem curveResidual_unitNormSumScale_multipleComposition_of_derivNorm_lt {L M : ℕ} (k : ℕ)
     (W : Fin L → Fin M → ℝ)
@@ -731,7 +731,7 @@ theorem curveResidual_unitNormSumScale_multipleComposition_of_two_le {L M k : �
     simpa [← hcongr] using hres.2.2.1; simpa [← hcongr] using hres.2.2.2]
 
 /-- Concrete two-layer 1D Fourier curve residual family `Fin 2 → CompactSmoothMap [0, 1] ℝ`
-(`main.tex`, Appendix B, eq. (B.3) , lines 1393–1399):
+(`main.tex`, Appendix B, eq. (B.3), lines 1393–1399):
 `f 0 = curveResidual ![1 / 16, 0]` and `f 1 = curveResidual ![0, 1 / 32]`. -/
 def twoLayerCurveWitness : Fin 2 → CompactSmoothMap unitIntervalSet ℝ :=
   ![curveResidual ![(1 / 16 : ℝ), 0], curveResidual ![0, (1 / 32 : ℝ)]]

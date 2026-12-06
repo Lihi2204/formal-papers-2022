@@ -32,7 +32,7 @@ constructing the general greedy selection algorithm (`approxCarlesonOrder`, `app
 * `Papers.arxiv_2202_10267.approxCarlesonOrder`, `Papers.arxiv_2202_10267.approxCarlesonTail`,
   `Papers.arxiv_2202_10267.approxCarlesonLocalConst`,
   `Papers.arxiv_2202_10267.approxCarlesonConst`,
-  `Papers.arxiv_2202_10267.approxCarlesonFun`: outputs of `\ApproxCarleson`.
+  `Papers.arxiv_2202_10267.approxCarlesonFun`: outputs of `ApproximateCarleson`.
 * `Papers.arxiv_2202_10267.general_correctness_upper`,
   `Papers.arxiv_2202_10267.general_correctness`: logarithmic approximation theorem
   `A ≤ ‖ℰ‖_{Carleson(μ)} ≤ 4 A log(e + A)`.
@@ -41,17 +41,21 @@ constructing the general greedy selection algorithm (`approxCarlesonOrder`, `app
 
 Corresponds to `snippet.tex` (`arXiv:2202.10267`), Section 2:
 
-* Lemma : `generalSelectionFn`, `general_selection_lemma`.
-* Algorithm  (`\ApproxCarleson`): `approxCarlesonOrder`,
+* Lemma 2.1 (`snippet.tex:345-357`): `generalSelectionFn`, `general_selection_lemma`.
+* Algorithm 1 (`ApproximateCarleson`, `snippet.tex:390-412`): `approxCarlesonOrder`,
   `approxCarlesonTail`, `approxCarlesonLocalConst`, `approxCarlesonConst`, `approxCarlesonFun`.
-* Theorem : `general_correctness_upper`, `general_correctness`.
+* Theorem 2.2 (`snippet.tex:421-427`): `general_correctness_upper`, `general_correctness`.
 
 ## Formalization Notes
 
-None for Section 2 (the paper's `0 / 0 = 0` convention matches `ℝ≥0∞` division, and the strict
-inequality in the proof of Lemma  only requires the weak Markov
-lower bound `μ(G) ≥ (1 / 2) μ(sh(ℰ))` since the sum over the nonempty collection is strictly
-bounded by `(2 Λ)⁻¹ ∑ μ(R)`).
+* The paper's `0 / 0 = 0` convention (`snippet.tex:348`) matches `ℝ≥0∞` division, and the strict
+  inequality in the proof of Lemma 2.1 only requires the weak Markov lower bound
+  `μ(G) ≥ (1 / 2) μ(sh(ℰ))` since the sum over the nonempty collection is strictly bounded by
+  `(2 Λ)⁻¹ ∑ μ(R)`.
+* In `general_correctness` (Theorem 2.2), the non-degeneracy guard `hpos : ∃ i ∈ s, 0 < μ (R i)`
+  is required for the lower bound `A ≤ carlesonConstFinset μ R s` because Algorithm 1 initializes
+  `A = 1` (`snippet.tex:394`), whereas `carlesonConstFinset μ R s = 0` when `s = ∅` or every set
+  has measure zero; `general_correctness_upper` holds unconditionally without `hpos`.
 -/
 
 public noncomputable section
@@ -175,7 +179,7 @@ private lemma sum_lt_sum_of_nonempty_ennreal {s : Finset ι} (hs : s.Nonempty)
     exact ENNReal.add_lt_add (hfg a (Finset.mem_cons_self a t))
       (ih fun b hb ↦ hfg b (Finset.mem_cons_of_mem hb))
 
-/-- Lemma : for any nonempty finite collection of measurable sets
+/-- Lemma 2.1 (`snippet.tex:345-357`): for any nonempty finite collection of measurable sets
 of finite measure, some `i ∈ s` captures at least `(2 Λ_μ(s))⁻¹ μ(R i)` of mass from `g_R`. -/
 theorem general_selection_lemma {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     (hs : s.Nonempty) (hR : ∀ i ∈ s, MeasurableSet (R i)) (hfin : ∀ i ∈ s, μ (R i) ≠ ⊤) :
@@ -265,8 +269,8 @@ private lemma approxStep_spec {μ : Measure α} {R : ι → Set α} {s : Finset 
         generalSelectionFn μ R s (approxStep hs hR hfin) x ∂μ :=
   (general_selection_lemma hs hR hfin).choose_spec.2
 
-/-- The removal order produced by `\ApproxCarleson` (Algorithm ) on a finite
-collection `s : Finset ι`. Returns `[]` if any validity condition fails. -/
+/-- The removal order produced by `ApproximateCarleson` (Algorithm 1, `snippet.tex:390-412`) on a
+finite collection `s : Finset ι`. Returns `[]` if any validity condition fails. -/
 def approxCarlesonOrder (μ : Measure α) (R : ι → Set α) (s : Finset ι) : List ι :=
   let _ : DecidableEq ι := Classical.decEq ι
   let _ := Classical.propDecidable
@@ -378,7 +382,7 @@ private lemma self_mem_listSuffixFrom [DecidableEq ι] {l : List ι} {i : ι} (h
     · simp [heq]
     · exact ih ((List.mem_cons.1 hi).resolve_left (Ne.symm heq))
 
-/-- The remaining subcollection `ℰ_{⪰ i}` at the moment `i` is removed by `\ApproxCarleson`. -/
+/-- The remaining subcollection `ℰ_{⪰ i}` at the moment `i` is removed by `ApproximateCarleson`. -/
 def approxCarlesonTail (μ : Measure α) (R : ι → Set α) (s : Finset ι) (i : ι) : Finset ι :=
   let _ : DecidableEq ι := Classical.decEq ι
   (listSuffixFrom (approxCarlesonOrder μ R s) i).toFinset
@@ -438,7 +442,7 @@ private noncomputable def maxAvgHeightTails (μ : Measure α) (R : ι → Set α
     let _ : DecidableEq ι := Classical.decEq ι
     max (avgHeight μ R (a :: t).toFinset) (maxAvgHeightTails μ R t)
 
-/-- The constant `A` returned by `\ApproxCarleson` (Algorithm ). -/
+/-- The constant `A` returned by `ApproximateCarleson` (Algorithm 1, `snippet.tex:390-412`). -/
 def approxCarlesonConst (μ : Measure α) (R : ι → Set α) (s : Finset ι) : ℝ≥0∞ :=
   maxAvgHeightTails μ R (approxCarlesonOrder μ R s)
 
@@ -483,7 +487,7 @@ theorem approxCarlesonLocalConst_le_approxCarlesonConst (μ : Measure α) (R : �
   let _ : DecidableEq ι := Classical.decEq ι
   exact avgHeight_listSuffixFrom_le_maxAvgHeightTails μ R (approxCarlesonOrder μ R s) i
 
-/-- The selection function `f_{R_i} = g_{R_i}` assigned to `i` by `\ApproxCarleson`. -/
+/-- The selection function `f_{R_i} = g_{R_i}` assigned to `i` by `ApproximateCarleson`. -/
 def approxCarlesonFun (μ : Measure α) (R : ι → Set α) (s : Finset ι) (i : ι) (x : α) : ℝ≥0∞ :=
   generalSelectionFn μ R (approxCarlesonTail μ R s i) i x
 
@@ -736,7 +740,7 @@ private lemma sum_approxCarlesonFun_le (μ : Measure α) (R : ι → Set α) {s 
     _ = 2 * ENNReal.ofReal (Real.log (Real.exp 1 + (approxCarlesonConst μ R s).toReal)) := by
         rw [ENNReal.ofReal_mul (by norm_num)]; simp
 
-/-- Upper half of Theorem  (unconditional on nonzero measure). -/
+/-- Upper half of Theorem 2.2 (`snippet.tex:421-427`, unconditional on nonzero measure). -/
 theorem general_correctness_upper {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     (hR : ∀ i ∈ s, MeasurableSet (R i)) (hfin : ∀ i ∈ s, μ (R i) ≠ ⊤) :
     carlesonConstFinset μ R s ≤
@@ -782,9 +786,9 @@ theorem general_correctness_upper {μ : Measure α} {R : ι → Set α} {s : Fin
     (ENNReal.inv_ne_top.2 (mul_ne_zero (mul_ne_zero (by norm_num) hA0) hL0)) hsp
   simpa only [inv_inv] using hle
 
-/-- Theorem : on any finite measurable collection with finite measures
-and at least one positive-measure set, `\ApproxCarleson` approximates `carlesonConstFinset` within
-the factor `4 log(e + A)`. -/
+/-- Theorem 2.2 (`snippet.tex:421-427`): on any finite measurable collection with finite measures
+and at least one positive-measure set, `ApproximateCarleson` approximates `carlesonConstFinset`
+within the factor `4 log(e + A)`. -/
 theorem general_correctness {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     (hR : ∀ i ∈ s, MeasurableSet (R i)) (hfin : ∀ i ∈ s, μ (R i) ≠ ⊤)
     (hpos : ∃ i ∈ s, 0 < μ (R i)) :

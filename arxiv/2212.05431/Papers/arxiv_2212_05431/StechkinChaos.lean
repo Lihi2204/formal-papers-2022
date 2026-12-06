@@ -156,7 +156,7 @@ private lemma lpL2CounterexamplePhi_isMultiplicative :
         simp [lpL2CounterexamplePhi, hk8]]
       exact integral_walshFun_unitIco_eq_zero ((lt_of_lt_of_le (Nat.two_pow_pos k₀)
         (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) hk₀)).ne')
-/-- Counterexample on `[0, 1)` for the `L^2`-norm form of Theorem 1.2 (`\eqref{d10}`): for an
+/-- Counterexample on `[0, 1)` for the `L^2`-norm form of Theorem 1.2 (Eq. (1.18)): for an
 infinite multiplicative system `φ : ℕ → ℝ → ℝ` with `|φ k x| ≤ 1` and a finite degree-`2` chaos
 sum `S = ∑ A ∈ ℱ, b A * φ_A`, the bound `‖S‖_p ≤ (p - 1)^{d/2} ‖S‖_2` fails without
 `L^2`-orthonormality of `{φ_A}` (`d = 2`, `p = 4`:
@@ -301,7 +301,7 @@ private lemma integral_rademacher_eq_integral_twoValued {n : ℕ} {r : Fin n →
     rw [setIntegral_congr_fun (hidxR (measurableSet_singleton ε)) fun x hx ↦ by
         rw [hG_eq x, show idxR x = ε from hx], setIntegral_const, smul_eq_mul, hprob ε]
     simp [valOf, one_div, inv_pow]
-/-- **Theorem 1.2 (`\label{d10}`, repaired `L^p`–`ℓ^2` bound with multiplicative error)**:
+/-- **Theorem 1.2 (Eq. (1.18), repaired `L^p`–`ℓ^2` bound with multiplicative error)**:
 For any `d : ℕ`, `2 < p`, measurable `φ : Fin n → Ω → ℝ` with `|φ k ω| ≤ 1`, and real
 coefficients `b`, the degree-`d` chaos sum satisfies
 `‖∑_{|S|=d} b_S φ_S‖_{L^p(μ)} ≤ (1 + μ_n(φ))^{1/p} (p - 1)^{d/2} (∑_{|S|=d} b_S^2)^{1/2}`. -/
@@ -371,7 +371,7 @@ theorem chaos_lp_bound_of_dMultError {Ω : Type*} [MeasurableSpace Ω] {μ : Mea
       Real.mul_rpow (by positivity) (by positivity),
       ← Real.rpow_mul hp1.le, ← Real.rpow_mul (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _),
       mul_assoc, mul_assoc, mul_one_div_cancel hp0.ne', mul_one, mul_one, ← mul_assoc]
-/-- **Theorem 1.2 (`\label{d10}`, multiplicative system case)**: When `φ` is a multiplicative
+/-- **Theorem 1.2 (Eq. (1.18), multiplicative system case)**: When `φ` is a multiplicative
 system (`IsMultiplicativeSystem μ φ`), the multiplicative error vanishes and
 `‖∑_{|S|=d} b_S φ_S‖_{L^p(μ)} ≤ (p - 1)^{d/2} (∑_{|S|=d} b_S^2)^{1/2}`. -/
 theorem chaos_lp_bound_of_multiplicative {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -387,7 +387,7 @@ theorem chaos_lp_bound_of_multiplicative {Ω : Type*} [MeasurableSpace Ω] {μ :
     (A := fun _ ↦ -1) (B := fun _ ↦ 1) (fun _ : Fin n ↦ ⟨by norm_num, by norm_num⟩) φ n).mpr
     ((isMultiplicativeSystem_iff_forall_isDMultiplicative μ φ).mp hφ_mult n)
   simpa [h0] using chaos_lp_bound_of_dMultError (μ := μ) (d := d) hp hφ_meas hφ_bd b
-/-- **Theorem 1.2 (`\label{d10}`, orthonormal chaos recovery)**: When `φ` is multiplicative and
+/-- **Theorem 1.2 (Eq. (1.18), orthonormal chaos recovery)**: When `φ` is multiplicative and
 `{prodSubset φ S}_{S.card = d}` are `L^2(μ)`-orthonormal, `∑_{|S|=d} b_S^2 = ‖S‖_{L^2(μ)}^2`,
 recovering `‖S‖_{L^p(μ)} ≤ (p - 1)^{d/2} ‖S‖_{L^2(μ)}`. -/
 theorem chaos_lp_bound_of_multiplicative_orthonormal {Ω : Type*} [MeasurableSpace Ω]
@@ -429,7 +429,7 @@ theorem chaos_lp_bound_of_multiplicative_orthonormal {Ω : Type*} [MeasurableSpa
       split_ifs; rfl :
       ∑ S₂ ∈ S_d, ∫ ω, (b S₁ * b S₂) * (prodSubset φ S₁ ω * prodSubset φ S₂ ω) ∂μ = b S₁ ^ 2)]
   exact chaos_lp_bound_of_multiplicative (d := d) hp hφ_meas hφ_bd hφ_mult b
-/-- **Theorem 1.2 (`\eqref{x16}`, `\eqref{d10}`, infinite sequence, a.e.-bounded)**:
+/-- **Theorem 1.2 (Eq. (1.17), Eq. (1.18), infinite sequence, a.e.-bounded)**:
 For any `d : ℕ`, `2 < p`, a measurable a.e.-bounded multiplicative system `φ : ℕ → Ω → ℝ`
 (`∀ n, ∀ᵐ ω ∂μ, |φ n ω| ≤ 1`), a finite family `ℱ : Finset (Finset ℕ)` of `d`-element subsets,
 and real coefficients `b : Finset ℕ → ℝ`,
@@ -503,7 +503,7 @@ theorem chaos_lp_bound_of_multiplicative_finset {Ω : Type*} [MeasurableSpace Ω
   rw [hint_eq]
   simpa only [S_d, hsum_phi, hsum_sq] using chaos_lp_bound_of_multiplicative (μ := μ) (n := N)
     (d := d) hp (fun k : Fin N ↦ hφ'_meas k.1) (fun (k : Fin N) ω ↦ hφ'_bd k.1 ω) hφ'_fin_mult bN
-/-- **Theorem 1.2 (`\eqref{x16}`, `\eqref{d10}`, infinite sequence, a.e.-bounded, orthonormal)**:
+/-- **Theorem 1.2 (Eq. (1.17), Eq. (1.18), infinite sequence, a.e.-bounded, orthonormal)**:
 When `φ : ℕ → Ω → ℝ` is a measurable a.e.-bounded multiplicative system and `{φ_A | A ∈ ℱ}` is
 `L^2(μ)`-orthonormal, `∑ A ∈ ℱ, b A ^ 2 = ‖S‖_{L^2(μ)}^2`, recovering
 `‖S‖_{L^p(μ)} ≤ (p - 1)^{d/2} ‖S‖_{L^2(μ)}`. -/

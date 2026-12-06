@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2205_02607.SystemModel
+public import Papers.arxiv_2205_02607.EffectiveInterfererProbability
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
@@ -45,6 +46,7 @@ Tataria, *RF Interference in Lens-Based Massive MIMO Systems --- An Application 
   `Papers.arxiv_2205_02607.pairwiseLOSInterference_nonneg`,
   `Papers.arxiv_2205_02607.pairwiseLOSInterference_le`,
   `Papers.arxiv_2205_02607.pairwiseLOSInterference_zero_at_integer_sep`,
+  `Papers.arxiv_2205_02607.pairwiseLOSInterference_pos_at_unit_sep`,
   `Papers.arxiv_2205_02607.normalizedSinc_sum_zero_at_integer_sep`: symmetry, nonnegativity,
   peak bound $I_{\ell,k}^{\mathrm{LOS}} \le M A^2$, and exact vanishing at integer beam nulls.
 * `Papers.arxiv_2205_02607.normAngularSep`, `Papers.arxiv_2205_02607.normAngularSum`,
@@ -71,6 +73,7 @@ noncomputable section
 $I_{\ell,k}^{\mathrm{LOS}} = \frac{1}{M}\left\|\sum_{m \in \mathcal{M}}
 g_{\ell,m}^{\mathrm{LOS}} h_{k,m}^{\mathrm{LOS}}\right\|^2$
 over the symmetric focal-arc index set $\mathcal{M}$. -/
+@[nolint defsWithUnderscore]
 def pairwiseLOSInterference (M : ℕ) (A Dtilde Phi0 phi_l phi_k : ℝ) : ℝ :=
   (1 / (M : ℝ)) *
     ‖∑ m ∈ antennaIndices M,
@@ -83,6 +86,7 @@ theorem pairwiseLOSInterference_def (M : ℕ) (A Dtilde Phi0 phi_l phi_k : ℝ) 
   rw [pairwiseLOSInterference]
 
 /-- Pairwise LOS interference power summed over $\{0, \dots, M - 1\}$. -/
+@[nolint defsWithUnderscore]
 def pairwiseLOSInterferenceIco (M : ℕ) (A Dtilde Phi0 phi_l phi_k : ℝ) : ℝ :=
   (1 / (M : ℝ)) * ‖∑ m ∈ Finset.range M,
     mrcVector A Dtilde Phi0 phi_l (m : ℤ) * losChannelVector A Dtilde Phi0 phi_k (m : ℤ)‖ ^ 2
@@ -95,6 +99,7 @@ theorem pairwiseLOSInterferenceIco_def (M : ℕ) (A Dtilde Phi0 phi_l phi_k : �
 
 /-- Aggregate LOS interference power exerted by the $L - 1$ interfering terminals $k \ne \ell$
 onto desired terminal $\ell$. -/
+@[nolint defsWithUnderscore]
 def userLOSInterference {L : ℕ} (M : ℕ) (A Dtilde Phi0 : ℝ) (phi : Fin L → ℝ) (l : Fin L) : ℝ :=
   ∑ k ∈ Finset.univ.erase l, pairwiseLOSInterference M A Dtilde Phi0 (phi l) (phi k)
 
@@ -106,6 +111,7 @@ theorem userLOSInterference_def {L : ℕ} (M : ℕ) (A Dtilde Phi0 : ℝ) (phi :
 
 /-- Total multiuser LOS interference power
 $I^{\mathrm{LOS}} = \sum_{\ell=1}^L I_\ell^{\mathrm{LOS}}$ across all $L$ terminals at the BS. -/
+@[nolint defsWithUnderscore]
 def totalLOSInterference {L : ℕ} (M : ℕ) (A Dtilde Phi0 : ℝ) (phi : Fin L → ℝ) : ℝ :=
   ∑ l : Fin L, userLOSInterference M A Dtilde Phi0 phi l
 
@@ -145,6 +151,7 @@ theorem pairwiseLOSInterferenceIco_eq_sinc_sq {A : ℝ} (hA : 0 ≤ A)
 
 /-- Spatial-frequency difference (angular separation)
 $\Delta_{\ell,k} = \tilde{\phi}_\ell - \tilde{\phi}_k$. -/
+@[nolint defsWithUnderscore]
 def spatialFreqDiff (phi_l phi_k : ℝ) : ℝ := spatialFreq phi_l - spatialFreq phi_k
 
 theorem spatialFreqDiff_def (phi_l phi_k : ℝ) :
@@ -161,6 +168,7 @@ theorem spatialFreqDiff_anticomm (phi_l phi_k : ℝ) :
 /-- Spatial-frequency sum
 $\tilde{\Delta}_{\ell,k} = \tilde{\phi}_\ell - (-\tilde{\phi}_k) =
 \tilde{\phi}_\ell + \tilde{\phi}_k$. -/
+@[nolint defsWithUnderscore]
 def spatialFreqSum (phi_l phi_k : ℝ) : ℝ := spatialFreq phi_l + spatialFreq phi_k
 
 theorem spatialFreqSum_def (phi_l phi_k : ℝ) :
@@ -174,6 +182,7 @@ theorem spatialFreqSum_comm (phi_l phi_k : ℝ) :
 $N_\ell^{\mathrm{LOS}} = \frac{A}{2}\left[\cos(\tilde{D}\Delta_{\ell,k}) -
 \cos(2m - \tilde{D}\tilde{\Delta}_{\ell,k})\right]$
 from $\sin x \sin y = \frac{1}{2}[\cos(x - y) - \cos(x + y)]$. -/
+@[nolint defsWithUnderscore]
 def losNumerator (A Dtilde phi_l phi_k : ℝ) (m : ℤ) : ℝ :=
   (A / 2) * (Real.cos (Dtilde * spatialFreqDiff phi_l phi_k) -
     Real.cos (2 * (m : ℝ) - Dtilde * spatialFreqSum phi_l phi_k))
@@ -188,6 +197,7 @@ theorem losNumerator_def (A Dtilde phi_l phi_k : ℝ) (m : ℤ) :
 $D_\ell^{\mathrm{LOS}} = m(m - \tilde{D}\tilde{\Delta}_{\ell,k}) +
 \tilde{D}^2(\tilde{\phi}_\ell \tilde{\phi}_k)$
 expanding $(m - \tilde{D}\tilde{\phi}_\ell)(m - \tilde{D}\tilde{\phi}_k)$. -/
+@[nolint defsWithUnderscore]
 def losDenominator (Dtilde phi_l phi_k : ℝ) (m : ℤ) : ℝ :=
   (m : ℝ) * ((m : ℝ) - Dtilde * spatialFreqSum phi_l phi_k) +
     Dtilde ^ 2 * (spatialFreq phi_l * spatialFreq phi_k)
@@ -349,9 +359,10 @@ theorem sinc_int_mul_pi_of_ne_zero {n : ℤ} (hn : n ≠ 0) :
   rw [Real.sinc_of_ne_zero (mul_ne_zero (Int.cast_ne_zero.mpr hn) Real.pi_ne_zero),
     Real.sin_int_mul_pi, zero_div]
 
-/-- Exact single-beam null property for `pairwiseLOSInterference`: for $M = 1$, when
-$\tilde{\phi}_\ell = 0$ and $\Delta_{\ell,k} = n\pi / \tilde{D}$ for $n \in \mathbb{Z} \setminus
-\{0\}$, the pairwise LOS interference vanishes under `Real.sinc`. -/
+/-- Exact single-beam null property for `pairwiseLOSInterference`: for $M = 1$ (treated as a
+standalone algebraic identity independent of the Section I relation $M = 1 + \lfloor 2\tilde{D}
+\rfloor$), when $\tilde{\phi}_\ell = 0$ and $\Delta_{\ell,k} = n\pi / \tilde{D}$ for $n \in
+\mathbb{Z} \setminus \{0\}$, the pairwise LOS interference vanishes under `Real.sinc`. -/
 theorem pairwiseLOSInterference_zero_at_integer_sep {A Dtilde : ℝ} (hA : 0 ≤ A) (hD : Dtilde ≠ 0)
     (Phi0 phi_l phi_k : ℝ) (hl : spatialFreq phi_l = 0)
     {n : ℤ} (hn : n ≠ 0) (hsep : spatialFreqDiff phi_l phi_k = (n : ℝ) * Real.pi / Dtilde) :
@@ -365,11 +376,51 @@ theorem pairwiseLOSInterference_zero_at_integer_sep {A Dtilde : ℝ} (hA : 0 ≤
     Real.sinc_zero, one_mul, hfk, sub_neg_eq_add, zero_add, sinc_int_mul_pi_of_ne_zero hn]
   ring
 
+/-- Under the paper's unnormalized $\mathrm{sinc}(x) = \sin(x)/x$ (`Real.sinc`), the interference
+at the Section I element count $M = 1 + \lfloor 2\tilde{D} \rfloor = 5$ for $\tilde{D} = 2$,
+$A = 1$, $\tilde{\phi}_\ell = 0$, and $\phi_k = -\arcsin(1/2)$—where
+$\Delta_{\ell,k} = 1/\tilde{D}$—is strictly positive rather than a mainlobe null
+(cf. Remark 2, item 3). -/
+theorem pairwiseLOSInterference_pos_at_unit_sep :
+    elementCount 2 = 5 ∧ spatialFreqDiff 0 (-Real.arcsin (1 / 2)) = 1 / 2 ∧
+      0 < pairwiseLOSInterference 5 1 2 0 0 (-Real.arcsin (1 / 2)) := by
+  have hcnt : elementCount 2 = 5 := by
+    rw [elementCount_def]
+    have hfl : Nat.floor (2 * (2 : ℝ)) = 4 := by norm_num
+    rw [hfl]
+  have hsin : spatialFreq (-Real.arcsin (1 / 2)) = -(1 / 2) := by
+    rw [spatialFreq_def, Real.sin_neg, Real.sin_arcsin (by norm_num) (by norm_num)]
+  have hdiff : spatialFreqDiff 0 (-Real.arcsin (1 / 2)) = 1 / 2 := by
+    rw [spatialFreqDiff_def, spatialFreq_def, Real.sin_zero, hsin]
+    ring
+  refine ⟨hcnt, hdiff, ?_⟩
+  rw [pairwiseLOSInterference_eq_sinc_sq (by norm_num), spatialFreq_def, Real.sin_zero, hsin]
+  have hsum_pos :
+      0 < ∑ m ∈ antennaIndices 5,
+        Real.sinc ((m : ℝ) - 2 * 0) * Real.sinc ((m : ℝ) - 2 * -(1 / 2)) := by
+    refine Finset.sum_pos (fun m hm => ?_) ⟨0, zero_mem_antennaIndices (by norm_num)⟩
+    rw [mem_antennaIndices_iff] at hm
+    have hm_lo : (-2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast (by omega : (-2 : ℤ) ≤ m)
+    have hm_hi : (m : ℝ) ≤ 2 := by exact_mod_cast (by omega : m ≤ 2)
+    have hpi : (3 : ℝ) < Real.pi := Real.pi_gt_three
+    have hs1 : 0 < Real.sinc ((m : ℝ) - 2 * 0) :=
+      Real.sinc_pos (abs_lt.mpr ⟨by linarith, by linarith⟩)
+    have hs2 : 0 < Real.sinc ((m : ℝ) - 2 * -(1 / 2)) :=
+      Real.sinc_pos (abs_lt.mpr ⟨by linarith, by linarith⟩)
+    exact mul_pos hs1 hs2
+  have hsq_pos :
+      0 < (1 * ∑ m ∈ antennaIndices 5,
+        Real.sinc ((m : ℝ) - 2 * 0) * Real.sinc ((m : ℝ) - 2 * -(1 / 2))) ^ 2 := by
+    rw [one_mul]
+    exact sq_pos_of_pos hsum_pos
+  positivity
+
 /-- Exact multi-element null property under the normalized sinc convention
 $\mathrm{sinc}_{\pi}(x) = \mathrm{sinc}(\pi x)$: for any array size $M$, when
 $\tilde{\phi}_\ell = 0$ and $\Delta_{\ell,k} = n / \tilde{D}$ for
 $n \in \mathbb{Z} \setminus \{0\}$, every term vanishes across all $m \in \mathcal{M}$, yielding
-first nulls at $\Delta_{\ell,k} = \pm 1 / \tilde{D}$ and mainlobe width $2 / \tilde{D}$. -/
+first nulls at $\Delta_{\ell,k} = \pm 1 / \tilde{D}$ and mainlobe width $2 / \tilde{D}$
+(Remark 2, item 3, with normalized aperture $\tilde{D}$ in place of $Md$). -/
 theorem normalizedSinc_sum_zero_at_integer_sep (M : ℕ) {Dtilde : ℝ} (hD : Dtilde ≠ 0)
     (phi_l phi_k : ℝ) (hl : spatialFreq phi_l = 0)
     {n : ℤ} (hn : n ≠ 0) (hsep : spatialFreqDiff phi_l phi_k = (n : ℝ) / Dtilde) :
@@ -394,6 +445,7 @@ theorem normalizedSinc_sum_zero_at_integer_sep (M : ℕ) {Dtilde : ℝ} (hD : Dt
 
 /-- Normalized angular separation
 $\Theta_{\ell,k} = \tilde{D}(\tilde{\phi}_\ell - \tilde{\phi}_k)$ over half the mainlobe width. -/
+@[nolint defsWithUnderscore]
 def normAngularSep (Dtilde phi_l phi_k : ℝ) : ℝ := Dtilde * (spatialFreq phi_l - spatialFreq phi_k)
 
 theorem normAngularSep_def (Dtilde phi_l phi_k : ℝ) :
@@ -407,6 +459,7 @@ theorem normAngularSep_eq_mul_diff (Dtilde phi_l phi_k : ℝ) :
 /-- Normalized spatial-frequency sum
 $\tilde{\Theta}_{\ell,k} = \tilde{D}(\tilde{\phi}_\ell - \tilde{\phi}_k / (-1))
 = \tilde{D}(\tilde{\phi}_\ell + \tilde{\phi}_k)$. -/
+@[nolint defsWithUnderscore]
 def normAngularSum (Dtilde phi_l phi_k : ℝ) : ℝ := Dtilde * (spatialFreq phi_l + spatialFreq phi_k)
 
 theorem normAngularSum_def (Dtilde phi_l phi_k : ℝ) :
@@ -419,6 +472,7 @@ theorem normAngularSum_eq_mul_sum (Dtilde phi_l phi_k : ℝ) :
 
 /-- Mainlobe interference expression $J_{\ell,k}^{\mathrm{LOS}}$ over $\mathcal{M}$ written in
 terms of $\Theta_{\ell,k}$ and $\tilde{\Theta}_{\ell,k}$ (repaired trigonometric form). -/
+@[nolint defsWithUnderscore]
 def mainlobeInterference (M : ℕ) (A Dtilde phi_l phi_k : ℝ) : ℝ :=
   (1 / (M : ℝ)) * (∑ m ∈ antennaIndices M,
     ((A / 2) * (Real.cos (normAngularSep Dtilde phi_l phi_k) -
@@ -438,6 +492,7 @@ theorem mainlobeInterference_def (M : ℕ) (A Dtilde phi_l phi_k : ℝ) :
 /-- Mainlobe effective interference approximation
 $J_{\ell,k}^{\mathrm{LOS}} \cdot \mathbf{1}(|\Theta_{\ell,k}| \le 1)$
 truncating sidelobe contributions outside $|\Theta_{\ell,k}| \le 1$. -/
+@[nolint defsWithUnderscore]
 def approxMainlobeInterference (M : ℕ) (A Dtilde phi_l phi_k : ℝ) : ℝ :=
   if |normAngularSep Dtilde phi_l phi_k| ≤ 1 then mainlobeInterference M A Dtilde phi_l phi_k else 0
 
@@ -585,13 +640,26 @@ theorem errata_theorem1_index_shift_counterexample :
 
 /-- Counterexample to the misplaced exponent in the density integrand, where
 $\sqrt{1 - (z/\tilde{D} + y^2)}$ is printed instead of $\sqrt{1 - (z/\tilde{D} + y)^2}$: at
-$\tilde{D} = 1$, $z = 1/2$, $y = 1/2$, the true radicand $1 - (z/\tilde{D} + y)^2$ equals $0$
-whereas $1 - (z/\tilde{D} + y^2) = 1/4 \ne 0$. -/
+$\tilde{D} = 1$, $z = 1$, $y = -1/2$, the point lies in the eq. (12) integration domain
+($|z| \le \sqrt{3}\tilde{D}$ and $y \in [y_L, y_U]$), and the true radicand
+$1 - (z/\tilde{D} + y)^2 = 3/4 > 0$ whereas the printed radicand
+$1 - (z/\tilde{D} + y^2) = -1/4 < 0$. -/
 theorem errata_prop1_density_exponent_counterexample :
-    let Dtilde : ℝ := 1; let z : ℝ := 1 / 2; let y : ℝ := 1 / 2
-    1 - (z / Dtilde + y) ^ 2 = 0 ∧ 1 - (z / Dtilde + y ^ 2) = 1 / 4 ∧
+    let Dtilde : ℝ := 1; let z : ℝ := 1; let y : ℝ := -1 / 2
+    |z| ≤ Real.sqrt 3 * Dtilde ∧
+      densityLowerBound Dtilde z ≤ y ∧ y ≤ densityUpperBound Dtilde z ∧
+      1 - (z / Dtilde + y) ^ 2 = 3 / 4 ∧ 1 - (z / Dtilde + y ^ 2) = -(1 / 4) ∧
       1 - (z / Dtilde + y) ^ 2 ≠ 1 - (z / Dtilde + y ^ 2) := by
-  norm_num
+  dsimp only
+  have hsqrt : (1 : ℝ) < Real.sqrt 3 := by
+    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3), Real.sqrt_nonneg 3]
+  refine ⟨?_, ?_, ?_, by norm_num, by norm_num, by norm_num⟩
+  · rw [abs_of_pos (by norm_num), mul_one]
+    exact hsqrt.le
+  · rw [densityLowerBound_def, max_le_iff]
+    constructor <;> linarith
+  · rw [densityUpperBound_def, le_min_iff]
+    constructor <;> linarith
 
 end
 

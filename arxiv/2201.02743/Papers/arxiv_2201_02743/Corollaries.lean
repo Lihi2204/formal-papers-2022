@@ -66,19 +66,23 @@ Excursion Sets in Image Analysis"* (`arXiv:2201.02743v1`):
 
 ## Source correspondence
 
-* Example 2.1 & Corollary 2.1 (, lines 240–256 of `JASA-template.tex`):
+* Example 2.1 & Corollary 2.1 (`JASA-template.tex:240-256`):
   `signedField`, `signedField_neg_one`, `signedCtsField`, `signedConjExcursionSet`,
   `signedBoundarySegment`, `signedLowerConfRegion`, `signedUpperConfRegion`,
   `signedBoundaryMaxStat`, `tendsto_prob_signedConfRegion_inclusion`.
 
 ## Formalization notes
 
-* In **Corollary 2.1 (, line 250)** of `arXiv:2201.02743v1`, the displayed set
+* In **Corollary 2.1 (`JASA-template.tex:250`)** of `arXiv:2201.02743v1`, the displayed set
   comprehensions omit the sign factor $\delta_i$ on $\pm a$; the definitions
   `signedLowerConfRegion` and `signedUpperConfRegion` include the factor $\delta_i$ matching the
   reflection transformation $\tilde{\mu}^i = c + \delta_i(\mu^i - c)$ of Example 2.1. See
   `Papers.arxiv_2201_02743.DisjunctionCorollaries` for the literal printed definitions and
   `Papers.arxiv_2201_02743.NonVacuity` for the standing-hypothesis counterexample.
+* `Corollary1Proof` assumes `[CompactSpace S]` (`JASA-template.tex:97`) and
+  `tendsto_prob_signedConfRegion_inclusion` makes explicit `hcont_a : P' {ω' | H_δ(G ω') = a} = 0`
+  (`JASA-template.tex:248-256`); the unconditional Portmanteau sandwich
+  `prob_signed_lt_le_liminf_and_limsup_le_prob_le` is proved without `hcont_a`.
 -/
 
 public section
@@ -353,8 +357,10 @@ theorem signedConjExcursionSet_eq_conjExcursionSet_signedField_of_regularity [Fi
       have hsub : (excursionSet μ c i)ᶜ ⊆ {z : S | stdField μ σ c i z ≤ 0} := by
         intro z hz
         simp only [mem_compl_iff, mem_excursionSet_iff, not_le] at hz
+        rw [Set.mem_ofPred_eq, stdField_def]
         exact (div_neg_of_neg_of_pos (sub_neg.2 hz) (hσ i z)).le
       have hgs : stdField μ σ c i s ≤ 0 := (hclosed.closure_subset_iff.2 hsub) hi
+      rw [stdField_def] at hgs
       have hμs : μ i s ≤ c := sub_nonpos.1 ((div_nonpos_iff.1 hgs).resolve_left
         (fun h ↦ (hσ i s).not_ge h.2)).1
       rw [signedField_neg_one μ c δ hneg1]
@@ -371,25 +377,23 @@ theorem signedConjExcursionSet_eq_conjExcursionSet_signedField_of_regularity [Fi
       rcases lt_or_eq_of_le hμs with hlt | heq
       · exact subset_closure (by simp [mem_excursionSet_iff, hlt])
       · have hs_lvl : s ∈ conjLevelSet (signedField μ c δ) c := by
+          rw [mem_conjLevelSet_iff]
           refine ⟨hs, ⟨i, ?_⟩⟩
           rw [signedField_neg_one μ c δ hneg1, heq]
           ring
-        obtain ⟨U, hU_open, hU_level, hUS, ⟨gExt, hgExt⟩, _⟩ := hreg.exists_c1_nhds
-        have hsU : (s : EuclideanSpace ℝ (Fin N)) ∈ U := hU_level ⟨s, hs_lvl, rfl⟩
-        have hs0 : stdField (signedField μ c δ) σ c i s = 0 := by
-          rw [stdField_signedField, stdField_def, heq, sub_self, zero_div, mul_zero]
         refine Metric.mem_closure_iff.2 fun r hr ↦ ?_
-        obtain ⟨⟨z, hz_ball, hz_pos⟩, _⟩ :=
-          exists_pos_and_neg_in_ball_of_fderiv_ne_zero hU_open hUS (hgExt i).2.1 hsU
-            ((hgExt i).2.2 _ hsU) hs0 hr
+        obtain ⟨z, hz_ball, hz_int⟩ := hreg.ball_inter_interior_nonempty s hs_lvl r hr
+        have hz_conj : z ∈ conjExcursionSet (signedField μ c δ) c := interior_subset hz_int
+        have hz_not_fr : z ∉ frontier (conjExcursionSet (signedField μ c δ) c) :=
+          fun hfr ↦ hfr.2 hz_int
+        rw [frontier_conjExcursionSet_eq_conjLevelSet hσ (hcont.signed δ) hreg] at hz_not_fr
+        have hz_ne : signedField μ c δ i z ≠ c := fun hzi ↦
+          hz_not_fr (mem_conjLevelSet_iff.2 ⟨mem_conjExcursionSet_iff.1 hz_conj, ⟨i, hzi⟩⟩)
+        have hz_gt : c < signedField μ c δ i z :=
+          lt_of_le_of_ne ((mem_conjExcursionSet_iff.1 hz_conj) i) hz_ne.symm
+        rw [signedField_neg_one μ c δ hneg1] at hz_gt
         refine ⟨z, ?_, Metric.mem_ball'.1 hz_ball⟩
-        rw [stdField_signedField, hneg1, Int.cast_neg, Int.cast_one, neg_one_mul, neg_pos,
-          stdField_def, div_neg_iff] at hz_pos
-        have hz_lt : μ i z < c := by
-          rcases hz_pos with ⟨_, hneg⟩ | ⟨hneg, _⟩
-          · exact False.elim ((hσ i z).not_gt hneg)
-          · exact sub_neg.1 hneg
-        simp [mem_excursionSet_iff, hz_lt]
+        simp [mem_excursionSet_iff, show μ i z < c by linarith]
 
 /-- Under the Section 2.2 assumptions on the reflected system, the topological boundary
 $\partial(\mathcal{F}_c(\delta))$ coincides with $\partial \tilde{\mathcal{F}}_c$. -/
@@ -442,7 +446,9 @@ theorem signedFieldLowerConfRegion_subset_fieldConfRegion
     (hcont : ∀ i, Continuous (stdField μ σ c i)) (ha : a₁ ≤ a) (f : C(S, ι → ℝ)) :
     signedFieldLowerConfRegion μ σ c τ a δ f ⊆
       fieldConfRegion (signedField μ c δ) σ c τ a₁ (signedCtsField δ f) := by
-  intro s hs i
+  intro s hs
+  rw [mem_fieldConfRegion_iff]
+  intro i
   have hi := mem_iInter.1 hs i
   rw [stdField_signedField, signedCtsField_apply]
   rcases hδ i with h1 | hneg1
@@ -472,7 +478,7 @@ theorem fieldConfRegion_subset_signedFieldUpperConfRegion
       signedFieldUpperConfRegion μ σ c τ a δ f := by
   intro s hs
   refine mem_iInter.2 fun i ↦ ?_
-  have hi := hs i
+  have hi := mem_fieldConfRegion_iff.1 hs i
   rw [stdField_signedField, signedCtsField_apply] at hi
   rcases hδ i with h1 | hneg1
   · rw [h1, signedSet_one]
@@ -493,7 +499,7 @@ theorem fieldConfRegion_subset_signedFieldLowerConfRegion
       signedFieldLowerConfRegion μ σ c τ a δ f := by
   intro s hs
   refine mem_iInter.2 fun i ↦ ?_
-  have hi := hs i
+  have hi := mem_fieldConfRegion_iff.1 hs i
   rw [stdField_signedField, signedCtsField_apply] at hi
   rcases hδ i with h1 | hneg1
   · rw [h1, signedSet_one]
@@ -512,7 +518,9 @@ theorem signedFieldUpperConfRegion_subset_fieldConfRegion
     (hcont : ∀ i, Continuous (stdField μ σ c i)) (ha : a ≤ a₂) (f : C(S, ι → ℝ)) :
     signedFieldUpperConfRegion μ σ c τ a δ f ⊆
       fieldConfRegion (signedField μ c δ) σ c τ (-a₂) (signedCtsField δ f) := by
-  intro s hs i
+  intro s hs
+  rw [mem_fieldConfRegion_iff]
+  intro i
   have hi := mem_iInter.1 hs i
   rw [stdField_signedField, signedCtsField_apply]
   rcases hδ i with h1 | hneg1
@@ -562,7 +570,7 @@ theorem eventually_ball_subset_signedConfInclusionSet_of_lt {Ω' : Type*} {Ω : 
   have hF_eq := signedConjExcursionSet_eq_conjExcursionSet_signedField_of_regularity
     hδ hclt.sigma_pos hcont hreg
   refine ⟨ε', hε', N₀, fun n hn f hf ↦ ?_⟩
-  have hinc := hN₀ n hn (hmap f hf)
+  have hinc := mem_confInclusionSet_iff.1 (hN₀ n hn (hmap f hf))
   refine ⟨?_, ?_⟩
   · rw [hF_eq]
     exact (signedFieldLowerConfRegion_subset_fieldConfRegion hδ hcont.continuous_stdTarget
@@ -594,7 +602,7 @@ private lemma eventually_disjoint_ball_signedConfInclusionSet_of_gt {Ω' : Type*
   have hF_eq := signedConjExcursionSet_eq_conjExcursionSet_signedField_of_regularity
     hδ hclt.sigma_pos hcont hreg
   refine ⟨ε', hε', N₀, fun n hn ↦ Set.disjoint_left.2 fun f hf hinc ↦ ?_⟩
-  refine Set.disjoint_left.1 (hN₀ n hn) (hmap f hf) ⟨?_, ?_⟩
+  refine Set.disjoint_left.1 (hN₀ n hn) (hmap f hf) (mem_confInclusionSet_iff.2 ⟨?_, ?_⟩)
   · rw [← hF_eq]
     exact (fieldConfRegion_subset_signedFieldLowerConfRegion hδ ha₂_gt f).trans hinc.1
   · rw [← hF_eq]
@@ -665,7 +673,7 @@ theorem prob_signed_lt_le_liminf_and_limsup_le_prob_le {Ω' : Type*} {Ω : ℕ �
   rw [h_minus_eq, h_plus_eq, Filter.liminf_congr h_prob_eq, Filter.limsup_congr h_prob_eq] at hsand
   exact hsand
 
-/-- **Corollary 2.1 (, repaired sign factors on $\pm \delta_i a$).**
+/-- **Corollary 2.1 (`JASA-template.tex:248-256`, repaired sign factors on $\pm \delta_i a$).**
 Under Assumptions 2.2.1–2.2.3 on the reflected system
 $\tilde{\mu}^i = c + \delta_i(\mu^i - c)$, for any threshold $a \geq 0$ with
 $\mathbb{P}[H_\delta = a] = 0$,

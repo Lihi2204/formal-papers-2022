@@ -31,15 +31,15 @@ Construction* (`arXiv:2206.05134v1`, `MyBib.tex:433-478, 756-868, 897-980, 2062-
    - `linearPrediction`: $\hat{\bm{y}}_t = \bm{\theta}^\top \bm{x}_t$.
    - `predictionErrors`: $\bm{\epsilon}_j = \bm{y}_j - \hat{\bm{y}}_j$.
    - Bilinearity (`linearPrediction_add_theta`, `linearPrediction_smul_theta`,
-     `linearPrediction_add_x`, `linearPrediction_smul_x`, `linearPrediction_isLinearMap_theta`,
-     `linearPrediction_isLinearMap_x`) and Fréchet differentiability in $\bm{\theta}$
+     `linearPrediction_add_x`, `linearPrediction_smul_x`, `linearPredictionLinearInTheta`,
+     `linearPredictionLinearInX`) and Fréchet differentiability in $\bm{\theta}$
      (`hasFDerivAt_linearPrediction_theta`).
 2. **Task losses (Section 2.3 & Section 3.1, `MyBib.tex:756-807, 963-974`)**:
    - `mseLoss`: mean squared error $l_{\mathrm{mse}}(\hat{\bm{y}}_t, \bm{y}_t) =
-     \frac{1}{n}\|\bm{y}_t - \hat{\bm{y}}_t\|_2^2$ (`\eqref{eq:loss_mse}`), with nonnegativity and
+     \frac{1}{n}\|\bm{y}_t - \hat{\bm{y}}_t\|_2^2$ (eq. (6)), with nonnegativity and
      zero-iff-equality (`mseLoss_nonneg`, `mseLoss_self`, `mseLoss_eq_zero_iff`).
    - `portfolioReturn`, `sampleMean`, `sampleStd`, and `sharpeRatioLoss`: Sharpe ratio loss
-     $l_{\mathrm{SR}}(\bm{z}_t^*, \{\bm{y}_j\}_{j=t}^{t+v})$ (`\eqref{eq:loss_perf_sharpe}`),
+     $l_{\mathrm{SR}}(\bm{z}_t^*, \{\bm{y}_j\}_{j=t}^{t+v})$ (eq. (7)),
      with positive scale invariance (`sharpeRatioLoss_scale_invariant`).
    - `combinedTaskLoss`: weighted combination $w \cdot l_{\mathrm{mse}} + l_{\mathrm{SR}}$
      (Section 3.1, $w = 1/2$).
@@ -159,7 +159,7 @@ end PredictionLayer
 section TaskLosses
 
 /-- Mean squared prediction error `l_mse(\hat{y}_t, y_t) = (1 / n) ‖y_t - \hat{y}_t‖_2^2`
-(Section 2.3, eq. `\eqref{eq:loss_mse}`, `MyBib.tex:763-767`). -/
+(Section 2.3, eq. (6), `MyBib.tex:763-767`). -/
 @[expose] def mseLoss {ι : Type*} [Fintype ι] (yhat y : ι → ℝ) : ℝ :=
   (Fintype.card ι : ℝ)⁻¹ * ∑ i, (y i - yhat i) ^ 2
 
@@ -278,7 +278,7 @@ theorem sampleStd_smul_of_nonneg {ν : Type*} [Fintype ν]
 
 /-- Negative out-of-sample Sharpe ratio task loss
 `l_SR(z, {y_j}) = -mean({y_jᵀ z}) / std({y_jᵀ z})`
-(Section 2.3, eq. `\eqref{eq:loss_perf_sharpe}`, `MyBib.tex:800-803`). -/
+(Section 2.3, eq. (7), `MyBib.tex:800-803`). -/
 @[expose] def sharpeRatioLoss {ν ι : Type*} [Fintype ν] [Fintype ι]
     (z : ι → ℝ) (y : ν → ι → ℝ) : ℝ :=
   -(sampleMean (fun j ↦ portfolioReturn (y j) z) /

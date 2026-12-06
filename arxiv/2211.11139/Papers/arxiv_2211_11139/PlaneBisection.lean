@@ -36,7 +36,7 @@ intermediate value theorem (`intermediate_value_Icc`), working strictly under st
    pieces each of 2-dimensional Lebesgue area `(1 / 2) * Λ.area`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -48,7 +48,7 @@ open MeasureTheory Set
 
 /-- The quarter-turn counterclockwise orthogonal vector `(-u₁, u₀)` in
 `EuclideanSpace ℝ (Fin 2)`. -/
-def orthoVec (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def orthoVec (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-u 1, u 0]
 
 @[simp]
@@ -93,7 +93,7 @@ theorem inner_ortho_expansion {u : EuclideanSpace ℝ (Fin 2)} (hu : ‖u‖ = 1
 
 /-- The orthogonal linear isometry on `EuclideanSpace ℝ (Fin 2)` sending `x` to its coordinates
 `(⟪x, u⟫, ⟪x, orthoVec u⟫)` in the orthonormal frame `(u, orthoVec u)`. -/
-def orthoFrameEquiv {u : EuclideanSpace ℝ (Fin 2)} (hu : ‖u‖ = 1) :
+@[expose] def orthoFrameEquiv {u : EuclideanSpace ℝ (Fin 2)} (hu : ‖u‖ = 1) :
     EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) :=
   let L : EuclideanSpace ℝ (Fin 2) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin 2) :=
     { toFun := fun x => WithLp.toLp 2 ![inner ℝ x u, inner ℝ x (orthoVec u)]
@@ -210,7 +210,7 @@ structure PlaneFigure where
   pos_area : 0 < (MeasureTheory.volume carrier).toReal
 
 /-- The 2-dimensional Lebesgue area of a planar figure. -/
-def PlaneFigure.area (Λ : PlaneFigure) : ℝ :=
+@[expose] def PlaneFigure.area (Λ : PlaneFigure) : ℝ :=
   (MeasureTheory.volume Λ.carrier).toReal
 
 @[simp]
@@ -223,12 +223,13 @@ theorem PlaneFigure.volume_ne_top (Λ : PlaneFigure) :
 
 /-- The sub-region of `Λ` swept between the parallel lines `⟪x, u⟫ = c₀` and
 `⟪x, u⟫ = c₀ + t * (c₁ - c₀)`. -/
-def parallelSweepSet (Λ : PlaneFigure) (u : EuclideanSpace ℝ (Fin 2)) (c₀ c₁ t : ℝ) :
+@[expose] def parallelSweepSet (Λ : PlaneFigure) (u : EuclideanSpace ℝ (Fin 2)) (c₀ c₁ t : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   Λ.carrier ∩ {x | c₀ ≤ inner ℝ x u ∧ inner ℝ x u ≤ c₀ + t * (c₁ - c₀)}
 
 /-- The 2-dimensional Lebesgue area `S_t` of `parallelSweepSet Λ u c₀ c₁ t`. -/
-def parallelSweepArea (Λ : PlaneFigure) (u : EuclideanSpace ℝ (Fin 2)) (c₀ c₁ t : ℝ) : ℝ :=
+@[expose] def parallelSweepArea (Λ : PlaneFigure) (u : EuclideanSpace ℝ (Fin 2)) (c₀ c₁ t : ℝ) :
+    ℝ :=
   (MeasureTheory.volume (parallelSweepSet Λ u c₀ c₁ t)).toReal
 
 theorem measurableSet_parallelSweepSet (Λ : PlaneFigure) (u : EuclideanSpace ℝ (Fin 2))
@@ -425,7 +426,8 @@ theorem exists_direction_area_bisector (Λ : PlaneFigure) {v : EuclideanSpace �
   exact ⟨t₀, ht₀, inner_orthoVec_self v, heq⟩
 
 /-- A non-degenerate axis-aligned rectangle `[x₀, x₁] × [y₀, y₁]` as a `PlaneFigure`. -/
-def PlaneFigure.rectangle (x₀ x₁ y₀ y₁ : ℝ) (hx : x₀ < x₁) (hy : y₀ < y₁) : PlaneFigure where
+@[expose] def PlaneFigure.rectangle (x₀ x₁ y₀ y₁ : ℝ) (hx : x₀ < x₁) (hy : y₀ < y₁) :
+    PlaneFigure where
   carrier := (fun x : EuclideanSpace ℝ (Fin 2) => WithLp.ofLp x) ⁻¹' Set.Icc ![x₀, y₀] ![x₁, y₁]
   measurableSet := measurableSet_Icc.preimage (PiLp.continuous_ofLp 2 _).measurable
   bounded := by
@@ -466,7 +468,7 @@ theorem PlaneFigure.rectangle_area (x₀ x₁ y₀ y₁ : ℝ) (hx : x₀ < x₁
   rw [← ENNReal.ofReal_mul (sub_nonneg.mpr hx.le), ENNReal.toReal_ofReal (by positivity)]
 
 /-- The unit square `[0, 1] × [0, 1]` as a concrete `PlaneFigure` of area `1`. -/
-def PlaneFigure.unitSquare : PlaneFigure :=
+@[expose] def PlaneFigure.unitSquare : PlaneFigure :=
   PlaneFigure.rectangle 0 1 0 1 zero_lt_one zero_lt_one
 
 theorem PlaneFigure.unitSquare_area : PlaneFigure.unitSquare.area = 1 := by

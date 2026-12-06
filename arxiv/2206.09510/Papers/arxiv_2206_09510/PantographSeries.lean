@@ -23,7 +23,7 @@ import TauCeti.Analysis.Analytic.TaylorSeries
 # Local Laurent and Power Series Solutions of the Mirror Pantograph Equation
 
 This module formalizes the power-series convergence (on disks of radius `2` and `π / 2`),
-complex and real ODE verification, Laurent uniqueness and existence (`Lemma \ref{SolQ}`), and
+complex and real ODE verification, Laurent uniqueness and existence (Lemma 1), and
 concrete witnesses (`k = -4..2`) for the auxiliary mirror pantograph equation from Section 5 of
 Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's angle of inclination*
 (`arXiv:2206.09510v1`), under standard Lean axioms.
@@ -429,7 +429,7 @@ theorem auxPantographSol_neg_four_eq {a₀ a₁ θ : ℝ} (hθ0 : θ ≠ 0) (hθ
     intro hs; apply hC; rw [← Complex.ofReal_sin, hs, Complex.ofReal_zero]
   rw [show (-4 : ℤ) = -(4 : ℕ) by rfl, zpow_neg, zpow_natCast, div_pow]; field_simp [hθ0, hsin]
 
-/-! ### Necessity and uniqueness (repaired Lemma `\ref{SolQ}`) -/
+/-! ### Necessity and uniqueness (repaired Lemma 1) -/
 
 private lemma hasFPowerSeriesAt_comp_two_mul {f : ℝ → ℝ} {c : ℕ → ℝ} {r : ℝ≥0∞}
     (hf : HasFPowerSeriesOnBall f (FormalMultilinearSeries.ofScalars ℝ c) 0 r) :

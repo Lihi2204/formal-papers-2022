@@ -316,6 +316,7 @@ theorem gradient_modifiedLoss_eq {d : ℕ} {L : Euc d → ℝ}
   exact (hasGradientAt_iff_hasFDerivAt.mpr hfd).gradient
 
 /-- Explicit Lipschitz smoothness constant `β̃` of `∇ (modifiedLoss L σ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def modifiedLossSmoothnessConst (d : ℕ) (L₁ β : ℝ≥0) (σ : ℝ) : ℝ≥0 :=
   L₁ + ⟨(σ ^ 2 / 2) * (d : ℝ) * Real.sqrt d * (β : ℝ), by positivity⟩
 
@@ -375,6 +376,7 @@ theorem lipschitzWith_gradient_modifiedLoss {d : ℕ} {L : Euc d → ℝ} {L₁ 
 
 /-- Mean-zero perturbation vector `B(z, ξ)` from the coordinate-wise second-order Taylor
 expansion of `∇ L(z + ξ)` (`eq:z_n_dyn_by_dim`, `eq:writing_out_z_n_for_Ber`). -/
+@[nolint defsWithUnderscore]
 noncomputable def antiPgdNoiseTerm {d : ℕ} (L : Euc d → ℝ) (z ξ : Euc d) : Euc d :=
   (EuclideanSpace.equiv (Fin d) ℝ).symm fun i ↦
     (∑ j : Fin d, iteratedFDeriv ℝ 2 L z ![stdBasis i, stdBasis j] * ξ j) +
@@ -392,6 +394,7 @@ theorem antiPgdNoiseTerm_apply {d : ℕ} (L : Euc d → ℝ) (z ξ : Euc d) (i :
             ξ j * ξ k := by rfl
 
 /-- Third-order Taylor remainder `R(z, ξ) = ∇ L(z + ξ) - ∇ L̃(z) - B(z, ξ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def antiPgdTaylorRemainder {d : ℕ} (L : Euc d → ℝ) (σ : ℝ) (z ξ : Euc d) : Euc d :=
   gradient L (z + ξ) - gradient (modifiedLoss L σ) z - antiPgdNoiseTerm L z ξ
 
@@ -620,6 +623,7 @@ theorem norm_antiPgdTaylorRemainder_le {d : ℕ} {L : Euc d → ℝ} {β : ℝ�
 
 /-- Explicit dimension-and-smoothness constant `C_B` bounding `‖antiPgdNoiseTerm L z ξ‖^2` by
 `C_B * (σ^2 + σ^4)` when every coordinate of `ξ` has magnitude `|σ|`. -/
+@[nolint defsWithUnderscore]
 noncomputable def noiseVarianceConst (d : ℕ) (L₁ β : ℝ≥0) : ℝ :=
   2 * (d : ℝ) ^ 3 * (L₁ : ℝ) ^ 2 + (1 / 2) * (d : ℝ) ^ 5 * ((L₁ : ℝ) + (β : ℝ) / 2) ^ 2
 

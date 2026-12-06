@@ -92,7 +92,7 @@ Formalized under standard Lean axioms from `arXiv:2212.02369v1`:
    `triangleD_mult_typo_and_inv1_domain_erratum`, `gaussCylinder_composite_exponent_erratum`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_02369
 
@@ -102,7 +102,7 @@ open Nat.Partition
 
 /-- Repaired item-(3) union $(\mathcal{O}(n) \cap \mathcal{P}_1(n)) \cup \mathcal{F}_0(n) \cup
 \mathcal{F}_1(n)$ combining dimension-one odd partitions with `extOdd0 n` and `extOdd1 n`. -/
-def extOddUnion (n : ℕ) : Finset n.Partition :=
+@[expose] def extOddUnion (n : ℕ) : Finset n.Partition :=
   (odds n ∩ distinctPartSizes n 1) ∪ extOdd0 n ∪ extOdd1 n
 
 /-- Definitional unfolding of `extOddUnion`. -/
@@ -202,7 +202,7 @@ theorem extOddUnionToOdds_mem {n : ℕ} {q : n.Partition} (hq : q ∈ extOddUnio
 /-- Explicit fiberwise bijection $\mathcal{O}(n) \simeq \mathrm{extOddUnion}(n)$ for any positive
 integer `n`, acting as `triangleMap` on odd partitions with at least two distinct part sizes and as
 the identity on dimension-one odd partitions. -/
-def oddsEquivExtOddUnion {n : ℕ} (hn : 0 < n) :
+@[expose] def oddsEquivExtOddUnion {n : ℕ} (hn : 0 < n) :
     ↥(odds n) ≃ ↥(extOddUnion n) where
   toFun p := ⟨if hp2 : 2 ≤ p.1.numDistinctParts then triangleMap p.1 hp2 else p.1,
     oddsToExtOddUnion_mem hn p.2⟩

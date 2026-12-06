@@ -63,12 +63,9 @@ Examples 1–2) are formalized in `Papers.arxiv_2201_06385.RicciFlowSolutions`.
 ## Source correspondence
 
 `main_arXiv.tex` (§5 L470–510, L524; Appendix F L942–998):
-`\eqref{eq: definition resistance ricci flow}` (L478), Proposition 4
-`\label{proposition: gradient expression for resistance Ricci flow}` /
-`\eqref{eq: gradient dynamics}` (L483–488, L944–965), potential–`σ²` identity (L493, L968–982),
-Proposition 5 `\label{propos: Laplacian form for Ricci flow}` / `\eqref{eq: dQ=2Q^2}` (L500–505,
-L986–998), `\eqref{eq: resistance Ricci flow for link weights}` (L508), and degree-normalized Ricci
-flow (L524).
+Equation (13) (L478), Proposition 4 / Equation (14) (L483–488, L944–965), potential–`σ²` identity
+(L493, L968–982), Proposition 5 / Equation (15) (L500–505, L986–998), Equation (16) (L508), and
+degree-normalized Ricci flow (L524).
 
 ## Formalization Notes
 
@@ -904,6 +901,11 @@ theorem normalizedLaplacianRicciFlowRHS_mulVec_ones [DecidableEq V] (N : Resisto
   weightedLaplacianFlowRHS_mulVec_ones _ (N.laplacianMatrix_mulVec_const 1)
 
 end LaplacianFlow
+
+attribute [nolint defsWithUnderscore]
+  IsSymmetricHollow symmHollowBasis symmHollowGrad ricciFlowPotential resistanceRicciFlowRHS
+  omegaOfLaplacian shiftedPseudoInverse laplacianRicciFlowRHS allOnesProj weightedLaplacianFlowRHS
+  linkWeightRicciFlowRHS normalizedResistanceRicciFlowRHS normalizedLaplacianRicciFlowRHS
 
 end Papers.arxiv_2201_06385
 

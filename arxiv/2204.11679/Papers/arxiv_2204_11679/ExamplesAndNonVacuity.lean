@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2204_11679.ThermalCorrelators
-public import Papers.arxiv_2204_11679.DiagramsAndNoncrossing
+public import Papers.arxiv_2204_11679.LocalUnitaryAveraging
 public import Papers.arxiv_2204_11679.ThermalFreeCumulants
 public import Papers.arxiv_2204_11679.GeneralizedKMS
 public import Papers.arxiv_2204_11679.FrequencyDecayBounds
@@ -21,9 +21,13 @@ public import Papers.arxiv_2204_11679.LaplaceSaddlePoint
 public import TauCeti.Analysis.CStarAlgebra.Action.Gibbs
 public import TauCeti.Analysis.CStarAlgebra.Action.Inner
 public import TauCeti.Analysis.CStarAlgebra.Action.KMS.Basic
+public import TauCeti.Topology.Algebra.UnitaryGroup
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.Topology.Algebra.Group.ClosedSubgroup
 
+import Papers.arxiv_2204_11679.DiagramsAndNoncrossing
 import TauCeti.MeasureTheory.Integral.Exp.Decay
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -46,10 +50,11 @@ all main hypotheses and bridges in the formalization of Pappalardi, Foini, and K
 
 1. **Canonical `TauCeti.CStarAction.IsKMSState` Bridge**: Identifies `gibbsStateOfEnergy E β`
    with the unique $\beta$-KMS state for the inner Heisenberg C*-dynamics of `hamiltonianMatrix E`.
-2. **Non-Degenerate 3-Level Matrix & Fig. 1 Phase-Averaging Witnesses**: Concrete 3-level
-   non-degenerate Hamiltonian `![0, 1, 3]` with a Hermitian, zero-diagonal, non-commuting
-   observable having nonzero $q = 2$ loop cumulant, together with Fig. 1(a) phase cancellation and
-   Fig. 1(b) closed-loop invariance.
+2. **Non-Degenerate 3-Level Matrix, Fig. 1 Unitary Averaging & $R$-Transform Witnesses**:
+   Concrete 3-level non-degenerate Hamiltonian `![0, 1, 3]` with a Hermitian, zero-diagonal,
+   non-commuting observable having nonzero $q = 2$ loop cumulant, Fig. 1(a)-(b) phase,
+   block-unitary, and full Haar unitary averaging witnesses, and Voiculescu's $R$-series and
+   analytic Stieltjes transform expansion.
 3. **Probabilistic ETH Ensemble Witness**: An owned finite sign-configuration probability space
    `ETHSpinSpace` and random matrix ensemble `sampleRandomETH` satisfying `SatisfiesETH2`,
    `SatisfiesETH2Cross`, `SatisfiesETHq` ($q = 2, 3$), `SatisfiesETHFactorization`, vanishing
@@ -208,6 +213,115 @@ theorem sample_phase_averaging_fig1 (θ : Fin 3 → ℝ) :
       ![0, 1, 2] ![1, 2, 1] 0 (by decide)
   · exact prod_phaseDiagonal_conj_cycle_eq θ sampleObs3 ![0, 1, 2]
 
+/-- Two-shell energy partition `{0, 1} ⊔ {2}` on `Fin 3` for Fig. 1 block-unitary averaging. -/
+def sampleBlock3 : Fin 3 → Fin 2 := ![0, 0, 1]
+
+/-- General Haar unitary and block-diagonal energy-shell unitary averaging witness (Fig. 1):
+unbalanced 3-edge matrix-element products vanish under both `blockUnitaryGroup sampleBlock3`
+and full `Matrix.unitaryGroup (Fin 3) ℂ` Haar measures, while closed energy-shell loop traces
+are strictly invariant under arbitrary block-diagonal local unitaries. -/
+theorem sample_haar_unitary_averaging_fig1 (U : blockUnitaryGroup sampleBlock3) :
+    (let H := blockUnitaryGroup sampleBlock3
+     let : MeasurableSpace H := borel H
+     have : BorelSpace H := ⟨rfl⟩
+     have : IsTopologicalGroup H :=
+       Topology.IsInducing.subtypeVal.isTopologicalGroup H.toSubgroup.subtype
+     let μH : Measure H := Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts H)
+     (∫ V : H,
+       ∏ r : Fin 3,
+         (((V : Matrix.unitaryGroup (Fin 3) ℂ) : Matrix (Fin 3) (Fin 3) ℂ) * sampleObs3 *
+           star ((V : Matrix.unitaryGroup (Fin 3) ℂ) : Matrix (Fin 3) (Fin 3) ℂ))
+           ((![0, 1, 2] : Fin 3 → Fin 3) r) ((![1, 2, 1] : Fin 3 → Fin 3) r) ∂μH) = 0) ∧
+    (let : MeasurableSpace (Matrix.unitaryGroup (Fin 3) ℂ) :=
+       borel (Matrix.unitaryGroup (Fin 3) ℂ)
+     have : BorelSpace (Matrix.unitaryGroup (Fin 3) ℂ) := ⟨rfl⟩
+     let μU : Measure (Matrix.unitaryGroup (Fin 3) ℂ) :=
+       Measure.haarMeasure
+         (⊤ : TopologicalSpace.PositiveCompacts (Matrix.unitaryGroup (Fin 3) ℂ))
+     (∫ V : Matrix.unitaryGroup (Fin 3) ℂ,
+       ∏ r : Fin 3,
+         ((V : Matrix (Fin 3) (Fin 3) ℂ) * sampleObs3 * star (V : Matrix (Fin 3) (Fin 3) ℂ))
+           ((![0, 1, 2] : Fin 3 → Fin 3) r) ((![1, 2, 1] : Fin 3 → Fin 3) r) ∂μU) = 0) ∧
+    (List.ofFn fun r : Fin 3 =>
+      (((U : Matrix.unitaryGroup (Fin 3) ℂ) : Matrix (Fin 3) (Fin 3) ℂ) * sampleObs3 *
+        star ((U : Matrix.unitaryGroup (Fin 3) ℂ) : Matrix (Fin 3) (Fin 3) ℂ)) *
+        blockProjector sampleBlock3 ((![0, 1, 0] : Fin 3 → Fin 2) r)).prod.trace =
+      (List.ofFn fun r : Fin 3 =>
+        sampleObs3 * blockProjector sampleBlock3 ((![0, 1, 0] : Fin 3 → Fin 2) r)).prod.trace :=
+  ⟨integral_blockUnitaryGroup_conj_eq_zero_of_unbalanced sampleBlock3 sampleObs3
+      ![0, 1, 2] ![1, 2, 1] 0 (by decide),
+    integral_haar_unitaryGroup_conj_eq_zero_of_unbalanced sampleObs3
+      ![0, 1, 2] ![1, 2, 1] 0 (by decide),
+    trace_prod_blockUnitaryGroup_conj_blockProjector_eq sampleBlock3 U sampleObs3 ![0, 1, 0]⟩
+
+theorem sampleObs3_norm_le_three : ‖sampleObs3‖ ≤ 3 := by
+  rw [Matrix.cstar_norm_def]
+  refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num) fun x => ?_
+  have hsq : ‖Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ) sampleObs3 x‖ ^ 2 ≤
+      (3 * ‖x‖) ^ 2 := by
+    have hLHS : ‖Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ) sampleObs3 x‖ ^ 2 =
+        ∑ i : Fin 3, ‖Matrix.mulVec sampleObs3 x.ofLp i‖ ^ 2 := by
+      simpa [Matrix.ofLp_toEuclideanCLM] using
+        EuclideanSpace.norm_sq_eq (Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ) sampleObs3 x)
+    have hRHS : ‖x‖ ^ 2 = ∑ j : Fin 3, ‖x.ofLp j‖ ^ 2 := EuclideanSpace.norm_sq_eq x
+    rw [hLHS, mul_pow, hRHS]
+    have hrow : ∀ i : Fin 3,
+        ‖Matrix.mulVec sampleObs3 x.ofLp i‖ ^ 2 ≤ 3 * ∑ j : Fin 3, ‖x.ofLp j‖ ^ 2 := by
+      intro i
+      have h1 : ‖Matrix.mulVec sampleObs3 x.ofLp i‖ ≤ ∑ j : Fin 3, ‖x.ofLp j‖ := by
+        rw [Matrix.mulVec, dotProduct]
+        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
+        rw [norm_mul, sampleObs3_apply]
+        split_ifs <;> simp
+      calc ‖Matrix.mulVec sampleObs3 x.ofLp i‖ ^ 2
+          ≤ (∑ j : Fin 3, ‖x.ofLp j‖) ^ 2 := by gcongr
+        _ ≤ 3 * ∑ j : Fin 3, ‖x.ofLp j‖ ^ 2 := by
+            rw [Fin.sum_univ_three, Fin.sum_univ_three]
+            nlinarith [sq_nonneg (‖x.ofLp 0‖ - ‖x.ofLp 1‖),
+              sq_nonneg (‖x.ofLp 1‖ - ‖x.ofLp 2‖), sq_nonneg (‖x.ofLp 2‖ - ‖x.ofLp 0‖)]
+    calc ∑ i : Fin 3, ‖Matrix.mulVec sampleObs3 x.ofLp i‖ ^ 2
+        ≤ ∑ _i : Fin 3, 3 * ∑ j : Fin 3, ‖x.ofLp j‖ ^ 2 :=
+          Finset.sum_le_sum fun i _ => hrow i
+      _ = 3 ^ 2 * ∑ j : Fin 3, ‖x.ofLp j‖ ^ 2 := by simp; ring
+  nlinarith [norm_nonneg (Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ) sampleObs3 x),
+    norm_nonneg x]
+
+/-- Concrete witness for Voiculescu's formal $R$-series and analytic Stieltjes transform
+expansion (Eq. (13)) on `sampleEnergies3` and `sampleObs3`. -/
+theorem sample_rSeries_and_stieltjes :
+    PowerSeries.coeff 0 (thermalRSeries sampleEnergies3 sampleObs3 1) = 0 ∧
+    PowerSeries.coeff 1 (thermalRSeries sampleEnergies3 sampleObs3 1) =
+      thermalFreeCumulant sampleEnergies3 sampleObs3 1 (fun _ : Fin 2 => 0) ∧
+    PowerSeries.coeff 1 (thermalRSeries sampleEnergies3 sampleObs3 1) ≠ 0 ∧
+    thermalMomentSeries sampleEnergies3 sampleObs3 1 =
+      1 + PowerSeries.X * thermalMomentSeries sampleEnergies3 sampleObs3 1 *
+        (thermalRSeries sampleEnergies3 sampleObs3 1).subst
+          (PowerSeries.X * thermalMomentSeries sampleEnergies3 sampleObs3 1) ∧
+    thermalStieltjesTransform sampleEnergies3 sampleObs3 1 (10 : ℂ) =
+      ∑' n : ℕ, gibbsStateOfEnergy sampleEnergies3 1 (sampleObs3 ^ n) * (10 : ℂ)⁻¹ ^ (n + 1) := by
+  have hz : ‖sampleObs3‖ < ‖(10 : ℂ)‖ := by
+    have h10 : ‖(10 : ℂ)‖ = 10 := by norm_num
+    linarith [sampleObs3_norm_le_three]
+  have hdiag0 : gibbsStateOfEnergy sampleEnergies3 1 sampleObs3 = 0 := by
+    rw [gibbsStateOfEnergy_eq_trace_div]
+    have htr : (Matrix.diagonal (fun i => (Real.exp (-1 * sampleEnergies3 i) : ℂ)) *
+        sampleObs3).trace = 0 := by
+      simp [Matrix.trace, Matrix.diag, Matrix.diagonal_mul]
+    rw [htr, zero_div]
+  have hk0 : PowerSeries.coeff 0 (thermalRSeries sampleEnergies3 sampleObs3 1) = 0 := by
+    rw [thermalRSeries_def, TauCeti.coeff_rSeries,
+      show (Finset.univ : Finset (Fin 1)) = {0} from rfl, TauCeti.freeCumulant_singleton]
+    exact hdiag0
+  have hk1_eq : PowerSeries.coeff 1 (thermalRSeries sampleEnergies3 sampleObs3 1) =
+      thermalFreeCumulant sampleEnergies3 sampleObs3 1 (fun _ : Fin 2 => 0) :=
+    coeff_thermalRSeries sampleEnergies3 sampleObs3 1 1
+  have hk1_ne : PowerSeries.coeff 1 (thermalRSeries sampleEnergies3 sampleObs3 1) ≠ 0 := by
+    rw [hk1_eq, thermalFreeCumulant_fin2_eq_ethLoop_of_diag_zero sampleEnergies3
+      sampleObs3_diag_zero 1 (fun _ : Fin 2 => 0)]
+    exact sampleObs3_ethLoopCumulant_ne_zero
+  exact ⟨hk0, hk1_eq, hk1_ne, thermalRSeries_functional_eq sampleEnergies3 sampleObs3 1,
+    thermalStieltjesTransform_eq_tsum sampleEnergies3 sampleObs3 1 (10 : ℂ) hz⟩
+
 end FiniteMatrixWitnesses
 
 /-! ### 3. Probabilistic ETH Ensemble Witness -/
@@ -228,7 +342,8 @@ def ethSpinSpaceEquiv : ETHSpinSpace ≃ (Fin 3 → Bool) where
   left_inv := fun ⟨_⟩ => rfl
   right_inv := fun _ => rfl
 
-instance instFintypeETHSpinSpace : Fintype ETHSpinSpace :=
+/-- Canonical `Fintype` instance on `ETHSpinSpace` via `ethSpinSpaceEquiv`. -/
+scoped instance instFintypeETHSpinSpace : Fintype ETHSpinSpace :=
   Fintype.ofEquiv (Fin 3 → Bool) ethSpinSpaceEquiv.symm
 
 theorem card_ethSpinSpace : Fintype.card ETHSpinSpace = 8 := by

@@ -56,6 +56,7 @@ from `Papers.arxiv_2208_12682.DiagonalLemma`, under standard Lean axioms).
   `Θ(n^{d - 1})` asymptotics, and staircase decomposition for `identityMatrix d (k + 1)`.
 * `ZeroOneMatrix.not_isCompleteStaircase_preimage_strictChainShell`,
   `ZeroOneMatrix.not_satUnif_identityMatrix_one_isTheta_pow`,
+  `ZeroOneMatrix.not_exUnif_identityMatrix_one_isTheta_pow`,
   `ZeroOneMatrix.exists_isSaturating_identityMatrix_dim_three`: boundary sharpness and
   intended-domain non-vacuity witnesses.
 
@@ -63,14 +64,14 @@ from `Papers.arxiv_2208_12682.DiagonalLemma`, under standard Lean axioms).
 
 Corresponds to Section 4 (lines 76–98) of Shen-Fu Tsai,
 *Saturation of multidimensional 0-1 matrices*, `arXiv:2208.12682v1` (with Section 3's
-`ZeroOneMatrix.supportFinset`, `ZeroOneMatrix.staircaseWeight`, Section 4 `\label{lemma:diagonal}`'s
+`ZeroOneMatrix.supportFinset`, `ZeroOneMatrix.staircaseWeight`, Section 4 Lemma 1's
 `ZeroOneMatrix.exists_completeStaircase_of_isSaturating`, and the shell-extension half of
-`\label{lemma:add}` in `Papers.arxiv_2208_12682.DiagonalLemma`):
+Lemma 2 in `Papers.arxiv_2208_12682.DiagonalLemma`):
 
-* Section 4, `\label{lemma:add}` (lines 76–88): `ZeroOneMatrix.eraseStaircaseRestrict`,
+* Section 4, Lemma 2 (lines 76–88): `ZeroOneMatrix.eraseStaircaseRestrict`,
   `ZeroOneMatrix.isSaturating_eraseStaircaseRestrict_of_isSaturating`,
   `ZeroOneMatrix.sat_diagConcat_one_twice`, `ZeroOneMatrix.ex_diagConcat_one_twice`.
-* Section 4, identity-matrix theorem (lines 91–98):
+* Section 4, Theorem 1 (lines 91–98):
   `ZeroOneMatrix.isSaturating_identityMatrix_one_iff`, `ZeroOneMatrix.sat_identityMatrix_eq`,
   `ZeroOneMatrix.ex_identityMatrix_eq`, `ZeroOneMatrix.satUnif_identityMatrix_eq`,
   `ZeroOneMatrix.exUnif_identityMatrix_eq`, `ZeroOneMatrix.satUnif_identityMatrix_isTheta_pow`,
@@ -79,18 +80,20 @@ Corresponds to Section 4 (lines 76–98) of Shen-Fu Tsai,
 
 ## Formalization notes
 
-* **Proof-step note on Section 4, `\label{lemma:add}` proof (line 87) of `arXiv:2208.12682v1`**:
+* **Proof-step note on Section 4, Lemma 2 proof (line 87) of `arXiv:2208.12682v1`**:
   When erasing the complete staircase `T` of `N` and removing the boundary shell of `N` to form
   `N'`, the proof prose remarks that the coordinates `T'` of `N'` corresponding to `T` also form a
   complete staircase of `N'`. When `T = Order.strictChainShell n`, its preimage in `N'` is empty
   and hence not a complete staircase
   (`ZeroOneMatrix.not_isCompleteStaircase_preimage_strictChainShell`). The statement of
-  `\label{lemma:add}` holds unconditionally via complete-staircase trichotomy in `N`.
-* **`k = 0` boundary on Section 4, identity-matrix theorem (line 95) of `arXiv:2208.12682v1`**:
+  Lemma 2 holds unconditionally via complete-staircase trichotomy in `N`.
+* **`k = 0` boundary on Section 4, Theorem 1 (line 95) of `arXiv:2208.12682v1`**:
   At `k = 0` (`identityMatrix d 1`), the exact formulas `sat = ex = 0` and `satUnif = exUnif = 0`
   hold, whereas `sat(n; P, d) = ex(n; P, d) = Θ(n^{d - 1})` requires `0 < k`
   (`ZeroOneMatrix.not_satUnif_identityMatrix_one_isTheta_pow`,
-  `ZeroOneMatrix.satUnif_identityMatrix_isTheta_pow`).
+  `ZeroOneMatrix.not_exUnif_identityMatrix_one_isTheta_pow`,
+  `ZeroOneMatrix.satUnif_identityMatrix_isTheta_pow`,
+  `ZeroOneMatrix.exUnif_identityMatrix_isTheta_pow`).
 -/
 
 namespace Papers.arxiv_2208_12682
@@ -641,6 +644,22 @@ theorem not_satUnif_identityMatrix_one_isTheta_pow {d : ℕ} (hd : 0 < d) :
   have hbound := hN n (le_max_left N 1)
   rw [show satUnif n (identityMatrix d 1) = 0 by
       simpa using satUnif_identityMatrix_eq (k := 0) hd (Nat.zero_le n),
+    Nat.cast_zero, norm_zero, mul_zero,
+    Real.norm_of_nonneg (pow_nonneg (Nat.cast_nonneg _) _)] at hbound
+  exact absurd ((one_le_pow₀ (by exact_mod_cast le_max_right N 1)).trans hbound) (by norm_num)
+
+/-- Boundary counterexample at `k = 0`: for `0 < d`, `exUnif n (identityMatrix d 1) = 0` for all
+`n`, which does not grow as `Θ(n^{d - 1})`. -/
+theorem not_exUnif_identityMatrix_one_isTheta_pow {d : ℕ} (hd : 0 < d) :
+    ¬ ((fun n : ℕ ↦ (exUnif n (identityMatrix d 1) : ℝ)) =Θ[Filter.atTop]
+      (fun n : ℕ ↦ (n : ℝ) ^ (d - 1))) := by
+  intro htheta
+  obtain ⟨c, hc⟩ := Asymptotics.isBigO_iff.mp htheta.2
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hc
+  let n := max N 1
+  have hbound := hN n (le_max_left N 1)
+  rw [show exUnif n (identityMatrix d 1) = 0 by
+      simpa using exUnif_identityMatrix_eq (k := 0) hd (Nat.zero_le n),
     Nat.cast_zero, norm_zero, mul_zero,
     Real.norm_of_nonneg (pow_nonneg (Nat.cast_nonneg _) _)] at hbound
   exact absurd ((one_le_pow₀ (by exact_mod_cast le_max_right N 1)).trans hbound) (by norm_num)

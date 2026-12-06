@@ -31,59 +31,59 @@ from Sections 1–2 of Antônio H. Ribeiro, Dave Zachariah, and Thomas B. Schön
 adversarially-trained linear regression* (`arXiv:2205.12695v1`):
 
 1. **Empirical adversarial risk and Hölder dual formulation**:
-   Closed-form Hölder dual identities `Papers.«arxiv-2205.12695».dualFormulationAdversarialRisk`,
-   `Papers.«arxiv-2205.12695».linfDualFormulation`, and
-   `Papers.«arxiv-2205.12695».l1DualFormulation` for `ProbabilityTheory.empiricalAdvRisk`,
-   global convexity `Papers.«arxiv-2205.12695».convexOn_empiricalAdvRisk_fin`, and expanded
+   Closed-form Hölder dual identities `Papers.arxiv_2205_12695.dualFormulationAdversarialRisk`,
+   `Papers.arxiv_2205_12695.linfDualFormulation`, and
+   `Papers.arxiv_2205_12695.l1DualFormulation` for `ProbabilityTheory.empiricalAdvRisk`,
+   global convexity `Papers.arxiv_2205_12695.convexOn_empiricalAdvRisk_fin`, and expanded
    mean-squared-error / cross-term / quadratic-penalty decompositions
-   (`Papers.«arxiv-2205.12695».dualAdvRisk_eq_mse_add_cross_add_pen`,
-   `Papers.«arxiv-2205.12695».empiricalAdvRisk_eq_mse_add_cross_add_pen`).
+   (`Papers.arxiv_2205_12695.dualAdvRisk_eq_mse_add_cross_add_pen`,
+   `Papers.arxiv_2205_12695.empiricalAdvRisk_eq_mse_add_cross_add_pen`).
 2. **Penalized linear regression objectives and sparsity**:
-   Lasso (`Papers.«arxiv-2205.12695».lassoRisk`, bridged to `Matrix.lassoObjective` via
-   `Papers.«arxiv-2205.12695».lassoRisk_eq_two_mul_lassoObjective`), Ridge
-   (`Papers.«arxiv-2205.12695».ridgeRisk`), regularization-path solution sets
-   (`Papers.«arxiv-2205.12695».lassoSolutionSet`, `Papers.«arxiv-2205.12695».ridgeSolutionSet`,
-   `Papers.«arxiv-2205.12695».advSolutionSet`), with cross-term comparison identities
-   (`Papers.«arxiv-2205.12695».linfAdvRisk_eq_lassoRisk_add`,
-   `Papers.«arxiv-2205.12695».l2AdvRisk_eq_ridgeRisk_add`) and an explicit multi-feature example
-   `Papers.«arxiv-2205.12695».exists_sparse_linfAdv_minimizer` where $\ell_\infty$-adversarial
+   Lasso (`Papers.arxiv_2205_12695.lassoRisk`, bridged to `PaperLib.Matrix.lassoObjective` via
+   `Papers.arxiv_2205_12695.lassoRisk_eq_two_mul_lassoObjective`), Ridge
+   (`Papers.arxiv_2205_12695.ridgeRisk`), regularization-path solution sets
+   (`Papers.arxiv_2205_12695.lassoSolutionSet`, `Papers.arxiv_2205_12695.ridgeSolutionSet`,
+   `Papers.arxiv_2205_12695.advSolutionSet`), with cross-term comparison identities
+   (`Papers.arxiv_2205_12695.linfAdvRisk_eq_lassoRisk_add`,
+   `Papers.arxiv_2205_12695.l2AdvRisk_eq_ridgeRisk_add`) and an explicit multi-feature example
+   `Papers.arxiv_2205_12695.exists_sparse_linfAdv_minimizer` where $\ell_\infty$-adversarial
    training uniquely selects a sparse predictor with a nonzero active coordinate and an exact zero
    coordinate.
 3. **Worst-case robust linear regression equivalences**:
    Full proof of the sample-wise $\ell_p$ row-uncertainty supremum
-   (`Papers.«arxiv-2205.12695».isGreatest_robustLinearRisk_rowLp`,
-   `Papers.«arxiv-2205.12695».robustLinearRisk_rowLp_eq`), quadratic risk relation
-   `Papers.«arxiv-2205.12695».empiricalAdvRisk_eq_sq_robustLinearRisk`, monotonicity transfer of
-   global minimizers `Papers.«arxiv-2205.12695».robustTraining_rowLp_eq_advRisk`, column-wise
+   (`Papers.arxiv_2205_12695.isGreatest_robustLinearRisk_rowLp`,
+   `Papers.arxiv_2205_12695.robustLinearRisk_rowLp_eq`), quadratic risk relation
+   `Papers.arxiv_2205_12695.empiricalAdvRisk_eq_sq_robustLinearRisk`, monotonicity transfer of
+   global minimizers `Papers.arxiv_2205_12695.robustTraining_rowLp_eq_advRisk`, column-wise
    Square-Root Lasso minimizer identity
-   `Papers.«arxiv-2205.12695».robustTraining_colL2_eq_sqrtLasso`, and the combined robust-training
-   equivalence `Papers.«arxiv-2205.12695».robustTraining_advtrain`.
+   `Papers.arxiv_2205_12695.robustTraining_colL2_eq_sqrtLasso`, and the combined robust-training
+   equivalence `Papers.arxiv_2205_12695.robustTraining_advtrain`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2205.12695».dualFormulationAdversarialRisk`,
-  `Papers.«arxiv-2205.12695».linfDualFormulation`,
-  `Papers.«arxiv-2205.12695».l1DualFormulation`,
-  `Papers.«arxiv-2205.12695».convexOn_empiricalAdvRisk_fin`.
-* `Papers.«arxiv-2205.12695».dualAdvRisk_eq_mse_add_cross_add_pen`,
-  `Papers.«arxiv-2205.12695».empiricalAdvRisk_eq_mse_add_cross_add_pen`.
-* `Papers.«arxiv-2205.12695».lassoRisk`, `Papers.«arxiv-2205.12695».lassoSolutionSet`,
-  `Papers.«arxiv-2205.12695».mem_lassoSolutionSet_iff`,
-  `Papers.«arxiv-2205.12695».ridgeRisk`, `Papers.«arxiv-2205.12695».ridgeSolutionSet`,
-  `Papers.«arxiv-2205.12695».mem_ridgeSolutionSet_iff`,
-  `Papers.«arxiv-2205.12695».advSolutionSet`,
-  `Papers.«arxiv-2205.12695».mem_advSolutionSet_iff`,
-  `Papers.«arxiv-2205.12695».lassoRisk_eq_two_mul_lassoObjective`,
-  `Papers.«arxiv-2205.12695».linfAdvRisk_eq_lassoRisk_add`,
-  `Papers.«arxiv-2205.12695».l2AdvRisk_eq_ridgeRisk_add`,
-  `Papers.«arxiv-2205.12695».exists_sparse_linfAdv_minimizer`.
-* `Papers.«arxiv-2205.12695».isGreatest_robustLinearRisk_rowLp`,
-  `Papers.«arxiv-2205.12695».robustLinearRisk_rowLp_eq`,
-  `Papers.«arxiv-2205.12695».empiricalAdvRisk_eq_sq_robustLinearRisk`,
-  `Papers.«arxiv-2205.12695».robustTraining_colL2_eq_sqrtLasso`,
-  `Papers.«arxiv-2205.12695».robustTraining_rowLp_eq_advRisk`,
-  `Papers.«arxiv-2205.12695».robustTraining_advtrain`,
-  `Papers.«arxiv-2205.12695».exists_formulation_witness`.
+* `Papers.arxiv_2205_12695.dualFormulationAdversarialRisk`,
+  `Papers.arxiv_2205_12695.linfDualFormulation`,
+  `Papers.arxiv_2205_12695.l1DualFormulation`,
+  `Papers.arxiv_2205_12695.convexOn_empiricalAdvRisk_fin`.
+* `Papers.arxiv_2205_12695.dualAdvRisk_eq_mse_add_cross_add_pen`,
+  `Papers.arxiv_2205_12695.empiricalAdvRisk_eq_mse_add_cross_add_pen`.
+* `Papers.arxiv_2205_12695.lassoRisk`, `Papers.arxiv_2205_12695.lassoSolutionSet`,
+  `Papers.arxiv_2205_12695.mem_lassoSolutionSet_iff`,
+  `Papers.arxiv_2205_12695.ridgeRisk`, `Papers.arxiv_2205_12695.ridgeSolutionSet`,
+  `Papers.arxiv_2205_12695.mem_ridgeSolutionSet_iff`,
+  `Papers.arxiv_2205_12695.advSolutionSet`,
+  `Papers.arxiv_2205_12695.mem_advSolutionSet_iff`,
+  `Papers.arxiv_2205_12695.lassoRisk_eq_two_mul_lassoObjective`,
+  `Papers.arxiv_2205_12695.linfAdvRisk_eq_lassoRisk_add`,
+  `Papers.arxiv_2205_12695.l2AdvRisk_eq_ridgeRisk_add`,
+  `Papers.arxiv_2205_12695.exists_sparse_linfAdv_minimizer`.
+* `Papers.arxiv_2205_12695.isGreatest_robustLinearRisk_rowLp`,
+  `Papers.arxiv_2205_12695.robustLinearRisk_rowLp_eq`,
+  `Papers.arxiv_2205_12695.empiricalAdvRisk_eq_sq_robustLinearRisk`,
+  `Papers.arxiv_2205_12695.robustTraining_colL2_eq_sqrtLasso`,
+  `Papers.arxiv_2205_12695.robustTraining_rowLp_eq_advRisk`,
+  `Papers.arxiv_2205_12695.robustTraining_advtrain`,
+  `Papers.arxiv_2205_12695.exists_formulation_witness`.
 
 ## Source correspondence
 
@@ -226,19 +226,20 @@ section PenalizedObjectives
 /-- Lasso penalized empirical mean squared error objective
 $R^{\mathrm{lasso}}(\beta; \delta) = \frac{1}{n} \sum_{i=1}^n |y_i - x_i^\top \beta|^2 +
 \delta \|\beta\|_1$. -/
+@[nolint defsWithUnderscore]
 def lassoRisk {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (δ : ℝ)
     (β : Fin m → ℝ) : ℝ :=
   (∑ i : Fin n, |y i - (X *ᵥ β) i| ^ 2) / (n : ℝ) + δ * ‖WithLp.toLp 1 β‖
 
-/-- Definitional unfolding of `Papers.«arxiv-2205.12695».lassoRisk`. -/
+/-- Definitional unfolding of `Papers.arxiv_2205_12695.lassoRisk`. -/
 lemma lassoRisk_def {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (δ : ℝ)
     (β : Fin m → ℝ) :
     lassoRisk X y δ β =
       (∑ i : Fin n, |y i - (X *ᵥ β) i| ^ 2) / (n : ℝ) + δ * ‖WithLp.toLp 1 β‖ := by
   rfl
 
-/-- Algebraic scaling bridge between `Papers.«arxiv-2205.12695».lassoRisk` (normalized by $1/n$)
-and `Matrix.lassoObjective` (normalized by $1/(2n)$):
+/-- Algebraic scaling bridge between `Papers.arxiv_2205_12695.lassoRisk` (normalized by $1/n$)
+and `PaperLib.Matrix.lassoObjective` (normalized by $1/(2n)$):
 $R^{\mathrm{lasso}}(\beta; \delta) = 2 \, \mathcal{L}_{X, y, \delta / 2}(\beta)$. -/
 theorem lassoRisk_eq_two_mul_lassoObjective {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
     (y : Fin n → ℝ) (δ : ℝ) (β : Fin m → ℝ) :
@@ -250,11 +251,12 @@ theorem lassoRisk_eq_two_mul_lassoObjective {n m : ℕ} (X : Matrix (Fin n) (Fin
 
 /-- Global minimizer set $\hat{\beta}^{\mathrm{lasso}}(\delta) = \arg\min_\beta
 R^{\mathrm{lasso}}(\beta; \delta)$ defining the Lasso regularization path at parameter $\delta$. -/
+@[nolint defsWithUnderscore]
 def lassoSolutionSet {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (δ : ℝ) :
     Set (Fin m → ℝ) :=
   { β : Fin m → ℝ | IsMinOn (lassoRisk X y δ) Set.univ β }
 
-/-- Membership characterization for `Papers.«arxiv-2205.12695».lassoSolutionSet`. -/
+/-- Membership characterization for `Papers.arxiv_2205_12695.lassoSolutionSet`. -/
 @[simp, grind =]
 theorem mem_lassoSolutionSet_iff {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
     (δ : ℝ) (β : Fin m → ℝ) :
@@ -264,11 +266,12 @@ theorem mem_lassoSolutionSet_iff {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y
 /-- Ridge penalized empirical mean squared error objective
 $R^{\mathrm{ridge}}(\beta; \delta) = \frac{1}{n} \sum_{i=1}^n |y_i - x_i^\top \beta|^2 +
 \delta \|\beta\|_2^2$. -/
+@[nolint defsWithUnderscore]
 def ridgeRisk {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (δ : ℝ)
     (β : Fin m → ℝ) : ℝ :=
   (∑ i : Fin n, |y i - (X *ᵥ β) i| ^ 2) / (n : ℝ) + δ * ‖WithLp.toLp 2 β‖ ^ 2
 
-/-- Definitional unfolding of `Papers.«arxiv-2205.12695».ridgeRisk`. -/
+/-- Definitional unfolding of `Papers.arxiv_2205_12695.ridgeRisk`. -/
 lemma ridgeRisk_def {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (δ : ℝ)
     (β : Fin m → ℝ) :
     ridgeRisk X y δ β =
@@ -278,11 +281,12 @@ lemma ridgeRisk_def {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → 
 /-- Global minimizer set $\hat{\beta}^{\mathrm{ridge}}(\delta) = \arg\min_\beta
 R^{\mathrm{ridge}}(\beta; \delta)$ defining the Ridge regularization path at parameter
 $\delta$. -/
+@[nolint defsWithUnderscore]
 def ridgeSolutionSet {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (δ : ℝ) :
     Set (Fin m → ℝ) :=
   { β : Fin m → ℝ | IsMinOn (ridgeRisk X y δ) Set.univ β }
 
-/-- Membership characterization for `Papers.«arxiv-2205.12695».ridgeSolutionSet`. -/
+/-- Membership characterization for `Papers.arxiv_2205_12695.ridgeSolutionSet`. -/
 @[simp, grind =]
 theorem mem_ridgeSolutionSet_iff {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
     (δ : ℝ) (β : Fin m → ℝ) :
@@ -292,11 +296,12 @@ theorem mem_ridgeSolutionSet_iff {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y
 /-- Global minimizer set $\hat{\beta}_p^{\mathrm{adv}}(\delta) = \arg\min_\beta
 R_p^{\mathrm{adv}}(\beta; \delta)$ defining the $\ell_p$-adversarial training regularization
 path at parameter $\delta$. -/
+@[nolint defsWithUnderscore]
 def advSolutionSet (p : ℝ≥0∞) [Fact (1 ≤ p)] {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
     (y : Fin n → ℝ) (δ : ℝ) : Set (Fin m → ℝ) :=
   { β : Fin m → ℝ | IsMinOn (ProbabilityTheory.empiricalAdvRisk p X y δ) Set.univ β }
 
-/-- Membership characterization for `Papers.«arxiv-2205.12695».advSolutionSet`. -/
+/-- Membership characterization for `Papers.arxiv_2205_12695.advSolutionSet`. -/
 @[simp, grind =]
 theorem mem_advSolutionSet_iff (p : ℝ≥0∞) [Fact (1 ≤ p)] {n m : ℕ}
     (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (δ : ℝ) (β : Fin m → ℝ) :

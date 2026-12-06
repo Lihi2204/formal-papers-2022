@@ -16,11 +16,11 @@ public import Papers.arxiv_2208_06689.Defs
 public import Papers.arxiv_2208_06689.HCConstructionState
 
 /-!
-# Bridging, Path-Extension DP, and Coloring Evaluators for `prop:hcconstruction`
+# Bridging, Path-Extension DP, and Coloring Evaluators for Proposition 10
 
-This module provides the first half of the forest-repaired `HCOMP` diagonalization construction
-from Felix Weilacher, *Computable vs Descriptive Combinatorics of Local Problems on Trees*
-(`arXiv:2208.06689`, `main.tex:173-262`):
+This module provides the first half of the `HCOMP` diagonalization forest construction from Felix
+Weilacher, *Computable vs Descriptive Combinatorics of Local Problems on Trees*
+(`arXiv:2208.06689`, Proposition 10 and Claim 11, `main.tex:173-262`):
 
 - `bridgeVirtual` and its primitive-recursiveness and structural specification,
 - finite LCL encoding `FinLCL`, path-extension dynamic programming `pathColorableDP`, and

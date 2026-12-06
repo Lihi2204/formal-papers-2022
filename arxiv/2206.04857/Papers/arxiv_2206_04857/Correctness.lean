@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Correctness and MILO Equivalence of Binary Classification Tree Formulations
 
-Formalizes `Theorem~\ref{flowcorrect}`, `Theorem~\ref{cutcorrect}`, and binary MILO equivalence
+Formalizes `Theorem 2`, `Theorem 3`, and binary MILO equivalence
 across `FlowOCT`, `MCF1`, `MCF2`, `CUT1`, `CUT2`, and `BinaryClassificationTree` for Alston,
 Validi, and Hicks (`arXiv:2206.04857v2`).
 
@@ -31,17 +31,16 @@ Validi, and Hicks (`arXiv:2206.04857v2`).
 - `basePoint_leaf_structure`, `basePoint_branch_structure`, `decodeBaseTree`: pruned tree
   structure and recursive decoder for binary points in `basePolytope`.
 - `flowOCT_feasible_correct`, `flowOCT_correct_count_le`, `flowOCT_optimal_tree`:
-  `Theorem~\ref{flowcorrect}` (`main.tex:627-629, 1839-1857`) and optimality correspondence.
+  `Theorem 2` (`main.tex:627-629, 1839-1857`) and optimality correspondence.
 - `treeToCutPoint`, `cutTwo_of_tree`, `treeToCutPoint_objective`: tree encoding and
-  `Theorem~\ref{cutcorrect}` (`main.tex:630-632, 1860-1882`).
+  `Theorem 3` (`main.tex:630-632, 1860-1882`).
 - `cutOneBinary_iff_cutTwoBinary`, `cutPoint_binary_equiv`, `flowOCT_of_mcfOne`,
   `cutTwo_of_flowOCT_binary`, `treeToCutPoint_mem_all_formulations`, `binary_feasible_base_equiv`,
   `milo_binary_optima_equiv`: binary feasibility and bi-objective equivalence across all five MILOs.
 
 ## Source correspondence
 
-- `main.tex:627-629, 1839-1857`: `Theorem~\ref{flowcorrect}`; `main.tex:630-632, 1860-1882`:
-  `Theorem~\ref{cutcorrect}`.
+- `main.tex:627-629, 1839-1857`: `Theorem 2`; `main.tex:630-632, 1860-1882`: `Theorem 3`.
 -/
 
 public section
@@ -603,7 +602,7 @@ private lemma flowOCT_routed_of_s_eq_one {h : ℕ} {x : I → F → Bool} {y : I
   have h1 := hRoute T 1 (by decide) (one_mem_pathToRoot (mem_vertexSet.mp hv).1) (subtreeAt?_one T)
   rw [← routedVertex_def] at h1; exact ⟨h1.1, h1.2, hz_path, hz_not_path⟩
 
-/-- Formalization of `Theorem~\ref{flowcorrect}` (`main.tex:627-629, 1839-1857`): binary feasible
+/-- Formalization of `Theorem 2` (`main.tex:627-629, 1839-1857`): binary feasible
 `FlowOCT` points `(pt, z)` decode to trees `T` of depth `≤ h` matching `(pt, z)`. -/
 theorem flowOCT_feasible_correct {h : ℕ} {x : I → F → Bool} {y : I → K}
     {pt : BasePoint I F K} {z : I → ℕ → ℕ → ℝ}
@@ -655,7 +654,7 @@ theorem flowOCT_correct_count_le [Fintype I] [DecidableEq K] {h : ℕ}
 end FlowOCTCorrectness
 
 section TreeEncoding
-/-- Encode a `BinaryClassificationTree` into a `CutPoint` on `G_h` (`Theorem~\ref{cutcorrect}`). -/
+/-- Encode a `BinaryClassificationTree` into a `CutPoint` on `G_h` (`Theorem 3`). -/
 noncomputable def treeToCutPoint {I F K : Type*} (h : ℕ) (T : BinaryClassificationTree F K)
     (x : I → F → Bool) (y : I → K) : CutPoint I F K where
   b v f := @ite _ (v ∈ branchSet h ∧ ∃ l r, T.subtreeAt? v = some (.branch f l r))
@@ -897,7 +896,7 @@ private lemma treeCutPoint_mem_cutTwo_of_s {I F K : Type*} [Fintype F] [Fintype 
       exact (treeToCutPoint_s_isBinary h T x y i _).le_one
     linarith [Finset.sum_le_sum fun v hv ↦ hsLe i v hv]
 
-/-- Formalization of `Theorem~\ref{cutcorrect}` (`main.tex:630-632, 1860-1882`): any tree `T` of
+/-- Formalization of `Theorem 3` (`main.tex:630-632, 1860-1882`): any tree `T` of
 depth `≤ h` encodes to a binary point `treeToCutPoint h T x y ∈ cutTwoPolytope h x y`. -/
 theorem cutTwo_of_tree {I F K : Type*} [Fintype F] [Fintype K] {h : ℕ}
     {T : BinaryClassificationTree F K} (hT : T.depth ≤ h) (x : I → F → Bool) (y : I → K) :

@@ -17,7 +17,7 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 /-!
 # Two-Sided Brownian Running Supremum/Infimum and Oscillation Tail Bounds
 
-Formalization of Appendix Lemma `la2` and the Brownian oscillation tail bound from Section 4
+Formalization of Appendix Lemma 7.1 and the Brownian oscillation tail bound from Section 4
 (Step 2 of the strong existence proof) of Piunovskiy and Vasiev (`arXiv:2201.12873v1`):
 
 1. **Running minimum and reflection duality**: `processRunningMin X T ω` on `[0, T]`, compact
@@ -26,7 +26,7 @@ Formalization of Appendix Lemma `la2` and the Brownian oscillation tail bound fr
 2. **Sign-symmetry of filtered pre-Brownian motion**: `IsFilteredPreBrownianReal.neg` showing that
    `fun t ω ↦ -W t ω` is again a filtered pre-Brownian motion relative to `ℱ`, yielding
    `P {ω | processRunningMin W T ω ≤ -a} = 2 * P {ω | a ≤ W T ω}`.
-3. **Two-sided running supremum/infimum Gaussian tail bound (Lemma `la2`)**: for `a, τ > 0`,
+3. **Two-sided running supremum/infimum Gaussian tail bound (Lemma 7.1)**: for `a, τ > 0`,
    `P {ω | a ≤ processRunningMax W τ ω ∨ processRunningMin W τ ω ≤ -a}` is bounded by
    `ENNReal.ofReal ((4 / Real.sqrt (2 * Real.pi)) *
      ∫ y in Set.Ici (a / Real.sqrt (τ : ℝ)), Real.exp (-y ^ 2 / 2))`.
@@ -56,7 +56,7 @@ Formalization of Appendix Lemma `la2` and the Brownian oscillation tail bound fr
 ## Source correspondence
 
 * `Gumilev9.tex` (`arXiv:2201.12873v1`):
-  * Appendix Lemma `la2` and equation `(ea1)` (lines 672–685): `processRunningMin`,
+  * Appendix Lemma 7.1 and equation (27) (lines 672–685): `processRunningMin`,
     `processRunningMin_eq_neg_processRunningMax_neg`, `IsFilteredPreBrownianReal.neg`,
     `measure_processRunningMin_le_eq_two_mul`, `brownian_twoSided_sup_inf_tail_le_four_mul`,
     `brownian_twoSided_sup_inf_tail_le`.
@@ -253,14 +253,14 @@ theorem measure_processRunningMin_le_eq_two_mul (hW : IsFilteredPreBrownianReal 
 
 end BrownianSymmetry
 
-/-! ### 3. Two-Sided Running Supremum/Infimum Gaussian Tail Bound (Appendix Lemma `la2`) -/
+/-! ### 3. Two-Sided Running Supremum/Infimum Gaussian Tail Bound (Appendix Lemma 7.1) -/
 
 section TwoSidedTail
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
   {W : ℝ≥0 → Ω → ℝ}
 
-/-- Union-bound and reflection intermediate inequality (`Gumilev9.tex`, equation `(ea1)` and
+/-- Union-bound and reflection intermediate inequality (`Gumilev9.tex`, equation (27) and
 lines 679–682): for `0 < τ` and `0 ≤ a`,
 `P {ω | a ≤ processRunningMax W τ ω ∨ processRunningMin W τ ω ≤ -a} ≤ 4 * P {ω | a ≤ W τ ω}`. -/
 theorem brownian_twoSided_sup_inf_tail_le_four_mul (hW : IsFilteredPreBrownianReal ℱ W P)
@@ -301,7 +301,7 @@ private lemma gaussianReal_tail_eq_integral {τ : ℝ≥0} (hτ : 0 < τ) (a : �
   simp_rw [gaussianPDFReal_zero_one, neg_div]
   rw [integral_const_mul]
 
-/-- **Appendix Lemma `la2`** (`Gumilev9.tex`, lines 672–675): for a continuous filtered
+/-- **Appendix Lemma 7.1** (`Gumilev9.tex`, lines 672–675): for a continuous filtered
 pre-Brownian motion `W` with `W 0 = 0` and `a, τ > 0`,
 `P {ω | a ≤ processRunningMax W τ ω ∨ processRunningMin W τ ω ≤ -a}` is at most
 `ENNReal.ofReal ((4 / Real.sqrt (2 * Real.pi)) *

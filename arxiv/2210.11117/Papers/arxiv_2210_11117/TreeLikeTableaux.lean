@@ -45,8 +45,8 @@ system (`rowPos` and `colPos`), and concrete examples inside `Papers.arxiv_2210_
 ## Source correspondence
 
 - Semi-perimeter identity and boundary-path coordinate characterization of cells and corners for
-  the inverse of : Daniel Chen and Sebastian Ohlig, *Associated Permutations of
-  Complete Non-Ambiguous Trees*, `arXiv:2210.11117v2`, Section 4.2.
+  the inverse of Theorem 4.15: Daniel Chen and Sebastian Ohlig, *Associated Permutations of
+  Complete Non-Ambiguous Trees*, `arXiv:2210.11117v2`, Section 4.1.2.
 
 ## Formalization Notes
 
@@ -94,13 +94,13 @@ theorem mem_shape_snd_lt (T : TreeLikeTableau n) {c : ℕ × ℕ} (hc : c ∈ T.
 /-- Every row `i < T.numRows` of `T.shape` has positive length. -/
 theorem rowLen_pos (T : TreeLikeTableau n) {i : ℕ} (hi : i < T.numRows) :
     0 < T.shape.rowLen i := by
-  rw [← YoungDiagram.mem_iff_lt_rowLen, YoungDiagram.mem_iff_lt_colLen, ← numRows_def]
+  rw [← YoungDiagram.mem_iff_lt_rowLen, YoungDiagram.mem_iff_lt_colLen, ← T.numRows_def]
   exact hi
 
 /-- Every column `j < T.numCols` of `T.shape` has positive length. -/
 theorem colLen_pos (T : TreeLikeTableau n) {j : ℕ} (hj : j < T.numCols) :
     0 < T.shape.colLen j := by
-  rw [← YoungDiagram.mem_iff_lt_colLen, YoungDiagram.mem_iff_lt_rowLen, ← numCols_def]
+  rw [← YoungDiagram.mem_iff_lt_colLen, YoungDiagram.mem_iff_lt_rowLen, ← T.numCols_def]
   exact hj
 
 /-- Every row `i < T.numRows` of `T` contains at least one pointed cell. -/
@@ -378,7 +378,7 @@ def rowPos (T : TreeLikeTableau n) (i : Fin T.numRows) : Fin (n + 1) :=
 
 theorem rowPos_val (T : TreeLikeTableau n) (i : Fin T.numRows) :
     (T.rowPos i).val = i.val + T.numCols - T.shape.rowLen i.val := by
-  rw [rowPos]
+  let _ := T.shape; rw [rowPos]
 
 /-- The boundary-path column coordinate `colPos T j = j + numRows - colLen j` in `Fin (n + 1)`. -/
 def colPos (T : TreeLikeTableau n) (j : Fin T.numCols) : Fin (n + 1) :=
@@ -389,7 +389,7 @@ def colPos (T : TreeLikeTableau n) (j : Fin T.numCols) : Fin (n + 1) :=
 
 theorem colPos_val (T : TreeLikeTableau n) (j : Fin T.numCols) :
     (T.colPos j).val = j.val + T.numRows - T.shape.colLen j.val := by
-  rw [colPos]
+  let _ := T.shape; rw [colPos]
 
 /-- The boundary-path row coordinates `T.rowPos` are strictly increasing. -/
 theorem rowPos_strictMono (T : TreeLikeTableau n) : StrictMono T.rowPos := by
@@ -416,13 +416,13 @@ theorem colPos_strictMono (T : TreeLikeTableau n) : StrictMono T.colPos := by
 @[simp]
 theorem rowPos_zero (T : TreeLikeTableau n) :
     (T.rowPos ⟨0, T.numRows_pos⟩).val = 0 := by
-  rw [rowPos_val, numCols_def]
+  rw [T.rowPos_val, T.numCols_def]
   simp
 
 @[simp]
 theorem colPos_zero (T : TreeLikeTableau n) :
     (T.colPos ⟨0, T.numCols_pos⟩).val = 0 := by
-  rw [colPos_val, numRows_def]
+  rw [T.colPos_val, T.numRows_def]
   simp
 
 /-- Every boundary-path row coordinate is strictly less than `n`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fiona Sloothaak, Alp Akçay, Matthieu van
    der Heijden, Geert-Jan van Houtum, "After-sales services during an asset's lifetime:
-   collaborative planning of system upgrades", arXiv:2202.12128 (v1),
+   collaborative planning of system upgrades", arXiv:2202.12128 (v2),
    https://arxiv.org/abs/2202.12128. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,8 +45,9 @@ general alternating piecewise convex-concave cycle cost functions.
 * `ex49Salvage`, `ex49_costAssumptions`, `ex49_cycleCost_mem_Ioo`, `ex49_deriv_cycleCost`,
   `ex49_deriv_symm`, `ex49_strictMonoOn_deriv_Iic`, `ex49_strictAntiOn_deriv_Ici`,
   `ex49_not_mem_Ioo_twenty_thirty_of_isOptimalBase`, `ex49_isSShapedWithInflection`,
-  `ex49_sShapedCandidateSet_eq`, `ex49_sShapedTail_pos_cost`, `ex49_optimal_structure`: logistic
-  salvage value S-shaped analysis showing unequal-tail candidates are strictly suboptimal and
+  `ex49_sShapedCandidateSet_eq`, `ex49_sShapedCandidateSet_two_eq_empty`,
+  `ex49_sShapedTail_pos_cost`, `ex49_optimal_structure`: logistic salvage value S-shaped analysis
+  showing unequal-tail candidates are empty at `N = 2` and strictly suboptimal for `N ≥ 3`, so
   either never upgrading or `N ≥ 2` equidistant upgrades are optimal.
 * `ex410Salvage`, `ex410Gap`, `ex410_costAssumptions`, `ex410_cycleCost_eq`,
   `ex410_isSShapedWithInflection`, `ex410_cycleCost_ten`, `ex410_upperBoundUpgrades`,
@@ -54,34 +55,35 @@ general alternating piecewise convex-concave cycle cost functions.
   `ex410_minBaseCost`: piecewise-quadratic `C¹` S-shaped benchmark with unique non-equidistant
   optimal upgrade time.
 * `IsAlternatingConvexConcavePartition`, `isAlternatingConvexConcavePartition_singleton_convex`,
-  `isAlternatingConvexConcavePartition_of_sShaped`,
-  `exists_isOptimalBase_piecewise_convex_concave`: optimal policy structure for general alternating
-  piecewise convex-concave cycle cost functions.
+  `isAlternatingConvexConcavePartition_concave`, `isAlternatingConvexConcavePartition_of_sShaped`,
+  `exists_isOptimalBase_piecewise_convex_concave`, `prop49_closedEven_counterexample`: optimal
+  policy structure for general alternating piecewise convex-concave cycle cost functions and
+  boundary-endpoint counterexample when interior even intervals are closed.
 
 ## Source correspondence
 
-* Section 4.3, Remark 4.5 (eq. 4.6
-  ), Lemma 4.6,
-  Lemma 4.7, Proposition 4.8, and eq. 4.7:
+* Section 4.3, Remark 4.5 (eq. 4.10), Proposition 4.6 (`UpgradePolicy.tex:543–546`), eq. 4.11
+  (`UpgradePolicy.tex:568–571`), and Appendix C.1 (Lemmas C.1–C.2):
   `IsSShapedWithInflection.add_lt_add_of_gt`, `exists_no_cycle_mem_Ioo_min_max_of_sShaped`,
   `exists_cycle_le_inflection_of_isOptimalBase`, `exists_structured_isOptimalBase_of_sShaped`,
   `sShapedCandidateSet`, `mem_sShapedCandidateSet_of_isOptimalBase_sShapedTail`.
-* Section 4.3, Example 4.9 (`UpgradePolicy.tex` lines 460–479): `ex49Salvage`,
+* Section 4.3, Example 4.7 (`UpgradePolicy.tex:574–596`): `ex49Salvage`,
   `ex49_costAssumptions`, `ex49_cycleCost_mem_Ioo`, `ex49_deriv_cycleCost`, `ex49_deriv_symm`,
   `ex49_strictMonoOn_deriv_Iic`, `ex49_strictAntiOn_deriv_Ici`,
   `ex49_not_mem_Ioo_twenty_thirty_of_isOptimalBase`, `ex49_isSShapedWithInflection`,
-  `ex49_sShapedCandidateSet_eq`, `ex49_sShapedTail_pos_cost`, `ex49_optimal_structure`.
-* Section 4.3, Example 4.10: `ex410Salvage`, `ex410Gap`,
+  `ex49_sShapedCandidateSet_eq`, `ex49_sShapedCandidateSet_two_eq_empty`,
+  `ex49_sShapedTail_pos_cost`, `ex49_optimal_structure`.
+* Section 4.3, Example 4.8 (`UpgradePolicy.tex:618–648`): `ex410Salvage`, `ex410Gap`,
   `ex410_costAssumptions`, `ex410_cycleCost_eq`, `ex410_isSShapedWithInflection`,
   `ex410_cycleCost_ten`, `ex410_upperBoundUpgrades`, `ex410_sShapedTailCost`,
   `ex410_equidistantBaseCost`, `ex410_isOptimalBase_sShapedTail`, `ex410_minBaseCost`.
-* Section 4.4: `IsAlternatingConvexConcavePartition`,
-  `isAlternatingConvexConcavePartition_singleton_convex`,
-  `isAlternatingConvexConcavePartition_of_sShaped`,
-  `exists_isOptimalBase_piecewise_convex_concave`.
+* Section 4.4, Proposition 4.9 (`UpgradePolicy.tex:662–682`):
+  `IsAlternatingConvexConcavePartition`, `isAlternatingConvexConcavePartition_singleton_convex`,
+  `isAlternatingConvexConcavePartition_concave`, `isAlternatingConvexConcavePartition_of_sShaped`,
+  `exists_isOptimalBase_piecewise_convex_concave`, `prop49_closedEven_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_12128
 open Function
@@ -300,7 +302,7 @@ theorem exists_no_cycle_mem_Ioo_min_max_of_sShaped {c₀ : ℝ} {v c_f h k : ℝ
       [linarith [hmem.1, le_min havg_le havg_lt.le]; linarith [hmem.2, max_lt hxt hdiv_lt]]
 
 /-- Candidate pairs `(t₁, t₂)` for S-shaped costs (`N₁` cycles `≤ x`, `N₂ ∈ {0, 1}` `> x`). -/
-def sShapedCandidateSet (C : ℝ → ℝ) (H x : ℝ) (N₁ N₂ : ℕ) : Set (ℝ × ℝ) :=
+@[expose] def sShapedCandidateSet (C : ℝ → ℝ) (H x : ℝ) (N₁ N₂ : ℕ) : Set (ℝ × ℝ) :=
   { p | 0 < p.1 ∧ p.1 ≤ x ∧ x < p.2 ∧ p.2 < H ∧ (N₂ = 0 ∨ N₂ = 1) ∧
       (N₁ : ℝ) * p.1 + (N₂ : ℝ) * p.2 = H ∧ deriv C p.1 = deriv C p.2 }
 
@@ -355,7 +357,7 @@ theorem mem_sShapedCandidateSet_of_isOptimalBase_sShapedTail {c₀ : ℝ} {v c_f
 
 /-- Logistic salvage value `v(t) = 1 - (1 + exp(-(t - 10)))⁻¹` for the smooth S-shaped setting
 over `H = 30` with inflection point `x = 10`. -/
-noncomputable def ex49Salvage (t : ℝ) : ℝ := 1 - (1 + Real.exp (-(t - 10)))⁻¹
+@[expose] noncomputable def ex49Salvage (t : ℝ) : ℝ := 1 - (1 + Real.exp (-(t - 10)))⁻¹
 
 /-- Explicit formula unfolding of `ex49Salvage`. -/
 theorem ex49Salvage_def (t : ℝ) : ex49Salvage t = 1 - (1 + Real.exp (-(t - 10)))⁻¹ := rfl
@@ -586,6 +588,17 @@ theorem ex49_sShapedCandidateSet_eq (N : ℕ) (t₁ t₂ : ℝ) :
     refine ⟨hdiv_pos, by linarith, by linarith, by linarith, Or.inr rfl, ?_, ex49_deriv_symm _⟩
     field_simp [hNm1_pos.ne']
     ring
+
+/-- At `N = 2`, the unequal-tail candidate set `sShapedCandidateSet C 30 10 2 1` is empty, because
+the formula `(10 / (N - 1), 20 - 10 / (N - 1))` yields `(10, 10)`, violating `10 < t₂`. -/
+theorem ex49_sShapedCandidateSet_two_eq_empty :
+    sShapedCandidateSet
+      (cycleCost ex49Salvage (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0)) 30 10 2 1 = ∅ := by
+  ext ⟨t₁, t₂⟩
+  simp only [Set.mem_empty_iff_false, iff_false]
+  intro h
+  have hle := ((ex49_sShapedCandidateSet_eq 2 t₁ t₂).mp h).1
+  omega
 
 /-- Antisymmetry identity `C(t) + C(20 - t) = -1` for the logistic cycle cost around `x = 10`. -/
 theorem ex49_cycleCost_add_symm (t : ℝ) :
@@ -942,6 +955,37 @@ theorem isAlternatingConvexConcavePartition_singleton_convex {C : ℝ → ℝ} {
     fun l _ ↦ by fin_cases l; exact ⟨0, H, le_rfl, hH, le_rfl, rfl, hConv⟩,
     fun l hl ↦ by fin_cases l; rcases hl with ⟨k, hk⟩; simp at hk; omega⟩
 
+/-- Any concave function on `[0, H]` (`0 < H`) forms a 3-piece alternating partition
+`![Set.Icc 0 0, Set.Ioo 0 H, Set.Icc H H]`. -/
+theorem isAlternatingConvexConcavePartition_concave {C : ℝ → ℝ} {H : ℝ} (hH : 0 < H)
+    (hConc : ConcaveOn ℝ (Set.Icc 0 H) C) :
+    IsAlternatingConvexConcavePartition C H (![Set.Icc 0 0, Set.Ioo 0 H, Set.Icc H H]) := by
+  rw [isAlternatingConvexConcavePartition_def]; refine ⟨?_, ?_, ?_, ?_⟩
+  · ext y
+    simp only [Set.mem_iUnion, Fin.exists_fin_succ, Fin.isValue, Matrix.cons_val_zero,
+      Matrix.cons_val_succ, IsEmpty.exists_iff, or_false, Set.mem_Icc, Set.mem_Ioo]
+    refine ⟨?_, fun ⟨hy0, hyH⟩ ↦
+      if hyz : y ≤ 0 then Or.inl ⟨hy0, hyz⟩
+      else if hyH' : y < H then Or.inr (Or.inl ⟨not_le.mp hyz, hyH'⟩)
+      else Or.inr (Or.inr ⟨not_lt.mp hyH', hyH⟩)⟩
+    rintro (⟨hy0, hyz⟩ | ⟨hy0, hyH⟩ | ⟨hyH1, hyH2⟩) <;>
+      [exact ⟨hy0, le_trans hyz hH.le⟩; exact ⟨hy0.le, hyH.le⟩; exact ⟨le_trans hH.le hyH1, hyH2⟩]
+  · intro i j hij; rw [Function.onFun, Set.disjoint_left]; intro y hyi hyj
+    fin_cases i <;> fin_cases j <;> simp at hij hyi hyj <;> linarith
+  · intro l hl; fin_cases l
+    · refine ⟨0, 0, le_rfl, le_rfl, hH.le, rfl, convex_Icc 0 0, ?_⟩
+      intro a ha b hb α β _ _ hαβ; rw [le_antisymm ha.2 ha.1, le_antisymm hb.2 hb.1]
+      simp only [smul_eq_mul, ← add_mul, hαβ, one_mul, le_rfl]
+    · rcases hl with ⟨k, hk⟩; simp at hk
+    · refine ⟨H, H, hH.le, le_rfl, le_rfl, rfl, convex_Icc H H, ?_⟩
+      intro a ha b hb α β _ _ hαβ; rw [le_antisymm ha.2 ha.1, le_antisymm hb.2 hb.1]
+      simp only [smul_eq_mul, ← add_mul, hαβ, one_mul, le_rfl]
+  · intro l hl; fin_cases l
+    · rcases hl with ⟨k, hk⟩; simp at hk; omega
+    · exact ⟨0, H, le_rfl, hH, le_rfl, rfl,
+        hConc.subset Set.Ioo_subset_Icc_self (convex_Ioo 0 H)⟩
+    · rcases hl with ⟨k, hk⟩; simp at hk; omega
+
 /-- Any S-shaped function on `[0, H]` with inflection `x ∈ (0, H)` forms a 3-piece alternating
 partition `![Set.Icc 0 x, Set.Ioo x H, Set.Icc H H]`. -/
 theorem isAlternatingConvexConcavePartition_of_sShaped {C : ℝ → ℝ} {H x : ℝ}
@@ -1207,6 +1251,245 @@ theorem exists_isOptimalBase_piecewise_convex_concave {c₀ : ℝ} {v c_f h k : 
     fun l _ i j hi hj ↦ ?_⟩
   change avg (idx i) = avg (idx j)
   rw [huniq_part i (hidx i) ((hmem_iff i l).mp hi), huniq_part j (hidx j) ((hmem_iff j l).mp hj)]
+
+/-- Smooth (`C¹`) salvage value on `[0, 10]` generating a cycle cost convex on `[0, 1]` and
+`[5, 10]` and concave on `[1, 5]` with `C(5) = 7`, `C'(5) = 1`, and `C(10) = 37`. -/
+noncomputable def prop49CounterexampleSalvage (t : ℝ) : ℝ := by
+  classical
+  exact if t ≤ 0 then 0
+    else if t ≤ 1 then -(t ^ 2)
+    else if t ≤ 5 then -(1 + 2 * (t - 1) - (1 / 8) * (t - 1) ^ 2)
+    else if t ≤ 10 then -(7 + (t - 5) + (t - 5) ^ 2)
+    else -(37 + 11 * (t - 10))
+
+private noncomputable def prop49CounterexampleSalvageDeriv (t : ℝ) : ℝ := by
+  classical
+  exact if t ≤ 0 then 0
+    else if t ≤ 1 then -(2 * t)
+    else if t ≤ 5 then -(2 - (1 / 4) * (t - 1))
+    else if t ≤ 10 then -(1 + 2 * (t - 5))
+    else -11
+
+private lemma hasDerivAt_prop49CounterexampleSalvage (t : ℝ) :
+    HasDerivAt prop49CounterexampleSalvage (prop49CounterexampleSalvageDeriv t) t := by
+  classical
+  have hd1 : ∀ x : ℝ, HasDerivAt (fun y : ℝ ↦ -(y ^ 2)) (-(2 * x)) x := fun x ↦ by
+    convert ((hasDerivAt_id' x).pow 2).neg using 1; ring
+  have hd2 : ∀ x : ℝ, HasDerivAt (fun y : ℝ ↦ -(1 + 2 * (y - 1) - (1 / 8) * (y - 1) ^ 2))
+      (-(2 - (1 / 4) * (x - 1))) x := fun x ↦ by
+    have h1 := ((hasDerivAt_id' x).sub_const (1 : ℝ)).const_mul (2 : ℝ)
+    have h2 := (((hasDerivAt_id' x).sub_const (1 : ℝ)).pow 2).const_mul ((1 : ℝ) / 8)
+    convert ((h1.const_add (1 : ℝ)).sub h2).neg using 1; ring
+  have hd3 : ∀ x : ℝ, HasDerivAt (fun y : ℝ ↦ -(7 + (y - 5) + (y - 5) ^ 2))
+      (-(1 + 2 * (x - 5))) x := fun x ↦ by
+    have h1 := (hasDerivAt_id' x).sub_const (5 : ℝ)
+    have h2 := ((hasDerivAt_id' x).sub_const (5 : ℝ)).pow 2
+    convert (((h1.const_add (7 : ℝ)).add h2)).neg using 1; ring
+  have hd4 : ∀ x : ℝ, HasDerivAt (fun y : ℝ ↦ -(37 + 11 * (y - 10))) (-11) x := fun x ↦ by
+    have h1 := ((hasDerivAt_id' x).sub_const (10 : ℝ)).const_mul (11 : ℝ)
+    convert (h1.const_add (37 : ℝ)).neg using 1; ring
+  have hs4 := hasDerivAt_ite_le_smooth (a := 10) (by norm_num) (by norm_num) hd3 hd4
+  have hs3 := hasDerivAt_ite_le_smooth (a := 5) (by norm_num) (by norm_num) hd2 hs4
+  have hs2 := hasDerivAt_ite_le_smooth (a := 1) (by norm_num) (by norm_num) hd1 hs3
+  have hs1 := hasDerivAt_ite_le_smooth (a := 0) (by norm_num) (by norm_num)
+    (fun x ↦ hasDerivAt_const x 0) hs2 t
+  convert hs1 using 1 <;> [ext y; skip] <;>
+    simp [prop49CounterexampleSalvage, prop49CounterexampleSalvageDeriv]
+
+private lemma prop49CounterexampleSalvage_differentiable :
+    Differentiable ℝ prop49CounterexampleSalvage :=
+  fun t ↦ (hasDerivAt_prop49CounterexampleSalvage t).differentiableAt
+
+private lemma prop49CounterexampleSalvageDeriv_nonpos (t : ℝ) :
+    prop49CounterexampleSalvageDeriv t ≤ 0 := by
+  dsimp only [prop49CounterexampleSalvageDeriv]; split_ifs <;> linarith
+
+/-- Standing cost assumptions hold for `c₀ = 15`, `v = prop49CounterexampleSalvage`, `c_f = 0`,
+`h = 0`, `k = 0`. -/
+theorem prop49Counterexample_costAssumptions :
+    CostAssumptions 15 prop49CounterexampleSalvage (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) where
+  c₀_pos := by norm_num
+  salvage_zero_lt := by norm_num [prop49CounterexampleSalvage]
+  salvage_antitone := antitoneOn_of_deriv_nonpos (convex_Ici 0)
+    prop49CounterexampleSalvage_differentiable.continuous.continuousOn
+    prop49CounterexampleSalvage_differentiable.differentiableOn fun t _ ↦ by
+      rw [(hasDerivAt_prop49CounterexampleSalvage t).deriv]
+      exact prop49CounterexampleSalvageDeriv_nonpos t
+  salvage_differentiable := prop49CounterexampleSalvage_differentiable.differentiableOn
+  gap_zero := rfl
+  gap_monotone _ _ _ _ _ := le_rfl
+  rate_nonneg _ _ := le_rfl
+  repair_nonneg _ _ := le_rfl
+  rate_monotone _ _ _ _ _ := le_rfl
+  repair_monotone _ _ _ _ _ := le_rfl
+
+private lemma prop49Counterexample_cycleCost_eq (t : ℝ) :
+    cycleCost prop49CounterexampleSalvage (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) t =
+      -prop49CounterexampleSalvage t := by
+  rw [cycleCost_def]; simp
+
+/-- Counterexample showing why `IsAlternatingConvexConcavePartition` separates even (concave)
+intervals as open `Set.Ioo`: if an interior even interval includes its inflection endpoint `5`
+(here `part 1 = Set.Ioc 1 5`), the unique optimal policy (`N = 1`, `T₀ = T₁ = 5`) places two
+distinct cycles in `part 1`, violating Proposition 4.9(i). -/
+theorem prop49_closedEven_counterexample :
+    let C := cycleCost prop49CounterexampleSalvage (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0)
+    let part : Fin 3 → Set ℝ := ![Set.Icc 0 1, Set.Ioc 1 5, Set.Ioc 5 10]
+    (⋃ l, part l) = Set.Icc 0 10 ∧ Pairwise (Disjoint on part) ∧
+    ConvexOn ℝ (part 0) C ∧ ConcaveOn ℝ (part 1) C ∧ ConvexOn ℝ (part 2) C ∧
+    IsOptimalBase C 15 (UpgradePolicy.equidistant (by norm_num : (0 : ℝ) ≤ 10) 1) ∧
+    (∀ pi : UpgradePolicy 10, IsOptimalBase C 15 pi →
+      ∃ i j : Fin (pi.N + 1), i ≠ j ∧ pi.T i ∈ part 1 ∧ pi.T j ∈ part 1) := by
+  dsimp only
+  set C := cycleCost prop49CounterexampleSalvage (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0)
+  let part : Fin 3 → Set ℝ := ![Set.Icc 0 1, Set.Ioc 1 5, Set.Ioc 5 10]
+  have hC_deriv : ∀ t : ℝ, HasDerivAt C (-prop49CounterexampleSalvageDeriv t) t := fun t ↦ by
+    have hCeq : C = fun u ↦ -prop49CounterexampleSalvage u :=
+      funext prop49Counterexample_cycleCost_eq
+    rw [hCeq]
+    exact (hasDerivAt_prop49CounterexampleSalvage t).neg
+  have hC_diff : Differentiable ℝ C := fun t ↦ (hC_deriv t).differentiableAt
+  have hconv0 : ConvexOn ℝ (Set.Icc 0 1) C := by
+    refine MonotoneOn.convexOn_of_deriv (convex_Icc 0 1) hC_diff.continuous.continuousOn
+      hC_diff.differentiableOn fun a ha b hb hab ↦ ?_
+    rw [interior_Icc] at ha hb
+    rw [(hC_deriv a).deriv, (hC_deriv b).deriv]
+    dsimp only [prop49CounterexampleSalvageDeriv]
+    simp only [show ¬ a ≤ 0 by linarith [ha.1], ha.2.le,
+      show ¬ b ≤ 0 by linarith [hb.1], hb.2.le, ↓reduceIte]
+    linarith
+  have hconc1 : ConcaveOn ℝ (Set.Ioc 1 5) C := by
+    have hconc_Icc : ConcaveOn ℝ (Set.Icc 1 5) C := by
+      refine AntitoneOn.concaveOn_of_deriv (convex_Icc 1 5) hC_diff.continuous.continuousOn
+        hC_diff.differentiableOn fun a ha b hb hab ↦ ?_
+      rw [interior_Icc] at ha hb
+      rw [(hC_deriv a).deriv, (hC_deriv b).deriv]
+      dsimp only [prop49CounterexampleSalvageDeriv]
+      simp only [show ¬ a ≤ 0 by linarith [ha.1], show ¬ a ≤ 1 by linarith [ha.1], ha.2.le,
+        show ¬ b ≤ 0 by linarith [hb.1], show ¬ b ≤ 1 by linarith [hb.1], hb.2.le, ↓reduceIte]
+      linarith
+    exact hconc_Icc.subset Set.Ioc_subset_Icc_self (convex_Ioc 1 5)
+  have hconv2 : ConvexOn ℝ (Set.Ioc 5 10) C := by
+    have hconv_Icc : ConvexOn ℝ (Set.Icc 5 10) C := by
+      refine MonotoneOn.convexOn_of_deriv (convex_Icc 5 10) hC_diff.continuous.continuousOn
+        hC_diff.differentiableOn fun a ha b hb hab ↦ ?_
+      rw [interior_Icc] at ha hb
+      rw [(hC_deriv a).deriv, (hC_deriv b).deriv]
+      dsimp only [prop49CounterexampleSalvageDeriv]
+      simp only [show ¬ a ≤ 0 by linarith [ha.1], show ¬ a ≤ 1 by linarith [ha.1],
+        show ¬ a ≤ 5 by linarith [ha.1], ha.2.le,
+        show ¬ b ≤ 0 by linarith [hb.1], show ¬ b ≤ 1 by linarith [hb.1],
+        show ¬ b ≤ 5 by linarith [hb.1], hb.2.le, ↓reduceIte]
+      linarith
+    exact hconv_Icc.subset Set.Ioc_subset_Icc_self (convex_Ioc 5 10)
+  have hC_nonneg : ∀ t ≥ 0, 0 ≤ C t := fun t ht ↦ by
+    have h := neg_salvage_zero_le_cycleCost prop49Counterexample_costAssumptions ht
+    have hv0 : prop49CounterexampleSalvage 0 = 0 := by norm_num [prop49CounterexampleSalvage]
+    dsimp only [C] at h ⊢; linarith
+  have hC5 : C 5 = 7 := by
+    dsimp only [C]; rw [prop49Counterexample_cycleCost_eq]; norm_num [prop49CounterexampleSalvage]
+  have hC10 : C 10 = 37 := by
+    dsimp only [C]; rw [prop49Counterexample_cycleCost_eq]; norm_num [prop49CounterexampleSalvage]
+  have hpair_ge : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → a + b = 10 → 14 ≤ C a + C b ∧
+      (C a + C b = 14 → a = 5 ∧ b = 5) := by
+    suffices hord : ∀ a b : ℝ, 0 ≤ a → 5 ≤ b → a + b = 10 → 14 ≤ C a + C b ∧
+        (C a + C b = 14 → a = 5 ∧ b = 5) by
+      intro a b ha hb hab
+      rcases le_or_gt 5 b with hb5 | hb5
+      · exact hord a b ha hb5 hab
+      · have ha5 : 5 ≤ a := by linarith
+        have h := hord b a hb ha5 (by linarith)
+        exact ⟨by linarith [h.1], fun heq ↦ (h.2 (by linarith)).symm⟩
+    intro a b ha hb5 hab
+    have hb10 : b ≤ 10 := by linarith
+    have hCb : C b = 7 + (b - 5) + (b - 5) ^ 2 := by
+      dsimp only [C]; rw [prop49Counterexample_cycleCost_eq]
+      dsimp only [prop49CounterexampleSalvage]
+      by_cases hb5_eq : b = 5
+      · subst hb5_eq; norm_num
+      · simp only [show ¬ b ≤ 0 by linarith, show ¬ b ≤ 1 by linarith,
+          show ¬ b ≤ 5 by exact fun h ↦ hb5_eq (le_antisymm h hb5), hb10, ↓reduceIte]
+        ring
+    by_cases ha1 : a ≤ 1
+    · have ha0 := hC_nonneg a ha
+      have hb9 : 9 ≤ b := by linarith
+      have hCb_gt : 27 ≤ C b := by rw [hCb]; nlinarith
+      exact ⟨by linarith, fun heq ↦ by exfalso; linarith⟩
+    · have ha5 : a ≤ 5 := by linarith
+      have hCa : C a = 1 + 2 * (a - 1) - (1 / 8) * (a - 1) ^ 2 := by
+        dsimp only [C]; rw [prop49Counterexample_cycleCost_eq]
+        dsimp only [prop49CounterexampleSalvage]
+        simp only [show ¬ a ≤ 0 by linarith, ha1, ha5, ↓reduceIte]; ring
+      have hdiff : C a + C b - 14 = (7 / 8) * (5 - a) ^ 2 := by
+        rw [hCa, hCb, show b - 5 = 5 - a by linarith]; ring
+      have hsq : 0 ≤ (7 / 8 : ℝ) * (5 - a) ^ 2 := by positivity
+      refine ⟨by linarith, fun heq ↦ ?_⟩
+      have h5a : (5 - a) ^ 2 = 0 := by nlinarith
+      have ha_eq : a = 5 := by nlinarith
+      exact ⟨ha_eq, by linarith⟩
+  have heq_opt : ∀ pi : UpgradePolicy 10, IsOptimalBase C 15 pi ↔
+      pi = UpgradePolicy.equidistant (by norm_num : (0 : ℝ) ≤ 10) 1 := by
+    have hbase1 :
+        baseCost C 15 (UpgradePolicy.equidistant (by norm_num : (0 : ℝ) ≤ 10) 1) = 29 := by
+      rw [baseCost_equidistant, equidistantBaseCost_def]
+      have hdiv : (10 : ℝ) / (((1 : ℕ) : ℝ) + 1) = 5 := by norm_num
+      rw [hdiv, hC5]; norm_num
+    have hisopt1 : IsOptimalBase C 15
+        (UpgradePolicy.equidistant (by norm_num : (0 : ℝ) ≤ 10) 1) := by
+      rintro ⟨_ | _ | n, T, hnonneg, hsum⟩
+      · rw [hbase1, UpgradePolicy.eq_noUpgrade_of_N_eq_zero (pi := ⟨0, T, hnonneg, hsum⟩) rfl
+          (by norm_num), baseCost_noUpgrade, hC10]
+        norm_num
+      · rw [hbase1, baseCost_def]
+        change (29 : ℝ) ≤ ((1 : ℕ) : ℝ) * 15 + ∑ i : Fin 2, C (T i)
+        rw [Fin.sum_univ_two] at hsum ⊢
+        have hp := (hpair_ge (T 0) (T 1) (hnonneg 0) (hnonneg 1) hsum).1
+        push_cast; linarith
+      · rw [hbase1, baseCost_def]
+        have hsum_nn : 0 ≤ ∑ i : Fin (n + 2 + 1), C (T i) :=
+          Finset.sum_nonneg fun i _ ↦ hC_nonneg (T i) (hnonneg i)
+        have hN2 : (2 : ℝ) ≤ ((n + 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 ≤ n + 2)
+        linarith
+    refine fun pi ↦ ⟨fun hopt ↦ ?_, fun hpi ↦ hpi ▸ hisopt1⟩
+    have hcost_eq : baseCost C 15 pi = 29 :=
+      le_antisymm (hbase1 ▸ hopt _) (hbase1 ▸ hisopt1 pi)
+    rcases pi with ⟨N, T, hnonneg, hsum⟩
+    rcases Nat.lt_trichotomy N 1 with hN0 | rfl | hN2
+    · have hN0' : N = 0 := by omega
+      subst hN0'
+      rw [UpgradePolicy.eq_noUpgrade_of_N_eq_zero (pi := ⟨0, T, hnonneg, hsum⟩) rfl (by norm_num),
+        baseCost_noUpgrade, hC10] at hcost_eq
+      norm_num at hcost_eq
+    · rw [baseCost_def] at hcost_eq
+      change ((1 : ℕ) : ℝ) * 15 + ∑ i : Fin 2, C (T i) = 29 at hcost_eq
+      rw [Fin.sum_univ_two] at hsum hcost_eq
+      have h14 : C (T 0) + C (T 1) = 14 := by push_cast at hcost_eq; linarith
+      obtain ⟨hT0, hT1⟩ := (hpair_ge (T 0) (T 1) (hnonneg 0) (hnonneg 1) hsum).2 h14
+      refine UpgradePolicy.ext rfl (heq_of_eq (funext fun i ↦ ?_))
+      change T i =
+        (UpgradePolicy.equidistant (by norm_num : (0 : ℝ) ≤ 10) 1).T (Fin.cast (by simp) i)
+      rw [UpgradePolicy.equidistant_T]
+      have h5 : (10 : ℝ) / (((1 : ℕ) : ℝ) + 1) = 5 := by norm_num
+      rw [h5]; fin_cases i <;> [exact hT0; exact hT1]
+    · rw [baseCost_def] at hcost_eq
+      have hsum_nn : 0 ≤ ∑ i : Fin (N + 1), C (T i) :=
+        Finset.sum_nonneg fun i _ ↦ hC_nonneg (T i) (hnonneg i)
+      have hN2' : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN2
+      exfalso; linarith
+  refine ⟨?_, ?_, hconv0, hconc1, hconv2, (heq_opt _).mpr rfl, fun pi hopt ↦ ?_⟩
+  · ext y
+    simp only [Set.mem_iUnion, Fin.exists_fin_succ, Fin.isValue, Matrix.cons_val_zero,
+      Matrix.cons_val_succ, IsEmpty.exists_iff, or_false, Set.mem_Icc, Set.mem_Ioc]
+    refine ⟨?_, fun ⟨hy0, hy10⟩ ↦
+      if hy1 : y ≤ 1 then Or.inl ⟨hy0, hy1⟩
+      else if hy5 : y ≤ 5 then Or.inr (Or.inl ⟨not_le.mp hy1, hy5⟩)
+      else Or.inr (Or.inr ⟨not_le.mp hy5, hy10⟩)⟩
+    rintro (⟨hy0, hy1⟩ | ⟨hy1, hy5⟩ | ⟨hy5, hy10⟩) <;> constructor <;> linarith
+  · intro i j hij; rw [Function.onFun, Set.disjoint_left]; intro y hyi hyj
+    fin_cases i <;> fin_cases j <;> simp at hij hyi hyj <;> linarith
+  · rcases (heq_opt pi).mp hopt with rfl
+    refine ⟨0, 1, by decide, ?_, ?_⟩ <;>
+      simp [UpgradePolicy.equidistant_T] <;> norm_num
 
 end Papers.arxiv_2202_12128
 

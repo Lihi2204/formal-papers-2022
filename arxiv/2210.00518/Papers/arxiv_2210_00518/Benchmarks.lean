@@ -23,17 +23,17 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Benchmarks: Shifted NRMSE and Heat, Diffusion, and Wave Propagation Equations
 
 Formalizes Section 4 of Marat S. Mukhametzhanov, *High Precision Differentiation Techniques for
-Data-Driven Solution of Nonlinear PDEs by Physics-Informed Neural Networks* (`arXiv:2210.00518`,
+Data-Driven Solution of Nonlinear PDEs by Physics-Informed Neural Networks* (`arXiv:2210.00518v1`,
 lines 191–361):
 1. **Shifted NRMSE** (Eq. (14), line 198): `paperNRMSE`, nonnegativity, strictly positive
    denominator, definiteness, RMSE bridge, $L^\infty$ bound, and constant-profile witness.
-2. **Heat equation** (`\label{eq:heat}`, lines 203–253): `heatRHS`, `heatIC`, `heatExact`,
+2. **Heat equation** (Eq. (15), lines 203–253): `heatRHS`, `heatIC`, `heatExact`,
    smoothness, scalar & system PDE satisfaction, Dirichlet BCs, time derivatives, Algorithm 1
    recovery, and quantitative Taylor/NRMSE bounds for $\alpha = 0.4, L = 1, n = 1, t \in [0, 0.1]$.
-3. **Forced diffusion equation** (`\label{eq:diffusion}`, lines 284–312): `diffusionRHS`,
+3. **Forced diffusion equation** (Eq. (20), lines 284–312): `diffusionRHS`,
    `diffusionIC`, `diffusionExact`, smoothness, scalar & system PDE satisfaction, Dirichlet BCs at
    $x = \pm 1$, time derivatives, Algorithm 1 derivative/coefficient recovery, and Taylor bounds.
-4. **Wave propagation equation** (`\label{eq:wave}`, lines 313–360) **& lines 322–329
+4. **Wave propagation equation** (Eq. (25), lines 313–360) **& lines 322–329
    discrepancy**: `waveExact`, `waveCosFactor`, `waveSecondOrderRHS`, `waveFirstOrderRHS`,
    `waveIC₀`, `waveIC₁`, smoothness, second-order & first-order PDE satisfaction via
    `secondOrderPDESystemEquiv`, mod-4 derivatives, odd-order vanishing at $t = 0$, Algorithm 1
@@ -98,15 +98,15 @@ lines 191–361):
 
 ## Source correspondence
 
-`pde_diff.tex` (`arXiv:2210.00518`, Section 4, lines 191–361):
+`pde_diff.tex` (`arXiv:2210.00518v1`, Section 4, lines 191–361):
 - Eq. (14) (198): `paperNRMSE` and NRMSE properties.
-- Section 4.1 `\label{eq:heat}` (203–253): `heatRHS`, `heatIC`, `heatExact`,
+- Section 4.1, Eq. (15) (203–253): `heatRHS`, `heatIC`, `heatExact`,
   `heatExact_solves_pde`, `heatExact_dirichlet_bc`, `heatExact_iteratedDeriv_time`,
   `heatExact_paperAlg_recovers`, `heatExact_benchmark_params_err_bound`.
-- Section 4.2 `\label{eq:diffusion}` (284–312): `diffusionRHS`, `diffusionIC`, `diffusionExact`,
+- Section 4.2, Eq. (20) (284–312): `diffusionRHS`, `diffusionIC`, `diffusionExact`,
   `diffusionExact_solves_pde`, `diffusionExact_dirichlet_bc`, `diffusionExact_iteratedDeriv_time`,
   `diffusionExact_paperAlg_recovers`, `diffusionExact_taylor_error_bound`.
-- Section 4.3 `\label{eq:wave}` (313–360): `waveExact`, `waveCosFactor`, `waveSecondOrderRHS`,
+- Section 4.3, Eq. (25) (313–360): `waveExact`, `waveCosFactor`, `waveSecondOrderRHS`,
   `waveFirstOrderRHS`, `waveIC₀`, `waveIC₁`, `waveExact_solves_secondOrder`,
   `waveExact_solves_firstOrder`, `waveExact_iteratedDeriv_time`, `waveExact_odd_iteratedDeriv_zero`,
   `waveExact_paperAlg_recovers`, `waveExact_unit_paperAlg_recovers`,
@@ -123,7 +123,7 @@ lines 191–361):
   `waveExact_bc_right_of_nat` restores $U(t, 1) = 0$ for all $t$ when $A \in \mathbb{N}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_00518
 
@@ -204,9 +204,9 @@ section PaperNRMSE
 
 variable {ι : Type*} [Fintype ι] [Nonempty ι]
 
-/-- Shifted grid-size-normalized root mean square error from Eq. (14) of `arXiv:2210.00518`:
+/-- Shifted grid-size-normalized root mean square error from Eq. (14) of `arXiv:2210.00518v1`:
 `‖yTrue - yApprox‖₂ / (|ι| * (gridRange yTrue + 1))`. -/
-noncomputable def paperNRMSE (yTrue yApprox : ι → ℝ) : ℝ :=
+@[expose] noncomputable def paperNRMSE (yTrue yApprox : ι → ℝ) : ℝ :=
   NumericalAnalysis.l2GridNorm (yTrue - yApprox) /
     ((Fintype.card ι : ℝ) * (NumericalAnalysis.gridRange yTrue + 1))
 
@@ -282,7 +282,7 @@ end PaperNRMSE
 section HeatEquation
 
 /-- Right-hand side `F(u, u_x, u_{xx}, t, x) = α · u_{xx}` of the heat equation. -/
-def heatRHS (α : ℝ) : (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ → ℝ → Fin 1 → ℝ :=
+@[expose] def heatRHS (α : ℝ) : (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ → ℝ → Fin 1 → ℝ :=
   fun _ _ uxx _ _ j ↦ α * uxx j
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.heatRHS`. -/
@@ -290,14 +290,15 @@ theorem heatRHS_def (α : ℝ) (u ux uxx : Fin 1 → ℝ) (t x : ℝ) (j : Fin 1
     heatRHS α u ux uxx t x j = α * uxx j := rfl
 
 /-- Initial condition `U(0, x) = sin (n π x / L)` for the heat equation. -/
+@[expose]
 noncomputable def heatIC (L : ℝ) (n : ℕ) (x : ℝ) : ℝ := Real.sin ((n : ℝ) * Real.pi * x / L)
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.heatIC`. -/
 theorem heatIC_def (L : ℝ) (n : ℕ) (x : ℝ) :
     heatIC L n x = Real.sin ((n : ℝ) * Real.pi * x / L) := rfl
 
-/-- Exact solution `U(t, x) = exp (-n² π² α t / L²) · sin (n π x / L)` of `\label{eq:heat}`. -/
-noncomputable def heatExact (α L : ℝ) (n : ℕ) (p : ℝ × ℝ) : ℝ :=
+/-- Exact solution `U(t, x) = exp (-n² π² α t / L²) · sin (n π x / L)` of `Eq. (15)`. -/
+@[expose] noncomputable def heatExact (α L : ℝ) (n : ℕ) (p : ℝ × ℝ) : ℝ :=
   Real.exp (-(n : ℝ) ^ 2 * Real.pi ^ 2 * α * p.1 / L ^ 2) *
     Real.sin ((n : ℝ) * Real.pi * p.2 / L)
 
@@ -452,7 +453,7 @@ section DiffusionEquation
 
 /-- Right-hand side `F(u, u_x, u_{xx}, t, x) = u_{xx} - exp (-t) · (sin (π x) - π² sin (π x))` of
 the forced diffusion equation. -/
-noncomputable def diffusionRHS :
+@[expose] noncomputable def diffusionRHS :
     (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ → ℝ → Fin 1 → ℝ :=
   fun _ _ uxx t x j ↦
     uxx j - Real.exp (-t) * (Real.sin (Real.pi * x) - Real.pi ^ 2 * Real.sin (Real.pi * x))
@@ -464,12 +465,13 @@ theorem diffusionRHS_def (u ux uxx : Fin 1 → ℝ) (t x : ℝ) (j : Fin 1) :
   rfl
 
 /-- Initial condition `U(0, x) = sin (π x)` for the forced diffusion equation. -/
-noncomputable def diffusionIC (x : ℝ) : ℝ := Real.sin (Real.pi * x)
+@[expose] noncomputable def diffusionIC (x : ℝ) : ℝ := Real.sin (Real.pi * x)
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.diffusionIC`. -/
 theorem diffusionIC_def (x : ℝ) : diffusionIC x = Real.sin (Real.pi * x) := rfl
 
-/-- Exact solution `U(t, x) = exp (-t) · sin (π x)` of `\label{eq:diffusion}`. -/
+/-- Exact solution `U(t, x) = exp (-t) · sin (π x)` of `Eq. (20)`. -/
+@[expose]
 noncomputable def diffusionExact (p : ℝ × ℝ) : ℝ := Real.exp (-p.1) * Real.sin (Real.pi * p.2)
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.diffusionExact`. -/
@@ -612,8 +614,8 @@ end DiffusionEquation
 section WaveEquation
 
 /-- Exact solution `U(t, x) = sin (π x) · cos (C π t) + sin (A π x) · cos (A C π t)` of
-`\label{eq:wave}`. -/
-noncomputable def waveExact (C A : ℝ) (p : ℝ × ℝ) : ℝ :=
+`Eq. (25)`. -/
+@[expose] noncomputable def waveExact (C A : ℝ) (p : ℝ × ℝ) : ℝ :=
   Real.sin (Real.pi * p.2) * Real.cos (C * Real.pi * p.1) +
     Real.sin (A * Real.pi * p.2) * Real.cos (A * C * Real.pi * p.1)
 
@@ -622,8 +624,8 @@ theorem waveExact_def (C A : ℝ) (p : ℝ × ℝ) :
     waveExact C A p = Real.sin (Real.pi * p.2) * Real.cos (C * Real.pi * p.1) +
       Real.sin (A * Real.pi * p.2) * Real.cos (A * C * Real.pi * p.1) := rfl
 
-/-- Mod-4 periodic factor `f₁(t)` / `f₂(t)` from lines 340–347 of `arXiv:2210.00518`. -/
-noncomputable def waveCosFactor (i : ℕ) (w t : ℝ) : ℝ :=
+/-- Mod-4 periodic factor `f₁(t)` / `f₂(t)` from lines 340–347 of `arXiv:2210.00518v1`. -/
+@[expose] noncomputable def waveCosFactor (i : ℕ) (w t : ℝ) : ℝ :=
   match i % 4 with
   | 0 => Real.cos (w * t)
   | 1 => -Real.sin (w * t)
@@ -665,7 +667,7 @@ theorem abs_waveCosFactor_le_one (i : ℕ) (w t : ℝ) : |waveCosFactor i w t| �
   rcases hmod with h | h | h | h <;> simp [h, Real.abs_cos_le_one, Real.abs_sin_le_one]
 
 /-- Second-order wave PDE right-hand side `G(u, u_t, u_x, u_{tx}, u_{xx}, t, x) = C² · u_{xx}`. -/
-def waveSecondOrderRHS (C : ℝ) :
+@[expose] def waveSecondOrderRHS (C : ℝ) :
     (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ → ℝ → Fin 1 → ℝ :=
   fun _ _ _ _ uxx _ _ j ↦ C ^ 2 * uxx j
 
@@ -675,7 +677,7 @@ theorem waveSecondOrderRHS_def (C : ℝ) (u ut ux utx uxx : Fin 1 → ℝ) (t x 
 
 /-- First-order 2-component system RHS for `(U, V)` corresponding to `U_t = V, V_t = C² · U_{xx}`
 (Eq. (31)). -/
-def waveFirstOrderRHS (C : ℝ) :
+@[expose] def waveFirstOrderRHS (C : ℝ) :
     (Fin 2 → ℝ) → (Fin 2 → ℝ) → (Fin 2 → ℝ) → ℝ → ℝ → Fin 2 → ℝ :=
   TaylorJet.secondOrderToFirstOrderRHS (waveSecondOrderRHS C)
 
@@ -692,6 +694,7 @@ theorem waveFirstOrderRHS_apply_one (C : ℝ) (y yx yxx : Fin 2 → ℝ) (t x : 
     waveFirstOrderRHS C y yx yxx t x 1 = C ^ 2 * yxx 0 := rfl
 
 /-- Initial position `U(0, x) = sin (π x) + sin (A π x)` for the wave equation. -/
+@[expose]
 noncomputable def waveIC₀ (A x : ℝ) : ℝ := Real.sin (Real.pi * x) + Real.sin (A * Real.pi * x)
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.waveIC₀`. -/
@@ -699,7 +702,7 @@ theorem waveIC₀_def (A x : ℝ) :
     waveIC₀ A x = Real.sin (Real.pi * x) + Real.sin (A * Real.pi * x) := rfl
 
 /-- Initial velocity `U_t(0, x) = 0` for the wave equation. -/
-def waveIC₁ (_ : ℝ) : ℝ := 0
+@[expose] def waveIC₁ (_ : ℝ) : ℝ := 0
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.waveIC₁`. -/
 theorem waveIC₁_def (x : ℝ) : waveIC₁ x = 0 := rfl

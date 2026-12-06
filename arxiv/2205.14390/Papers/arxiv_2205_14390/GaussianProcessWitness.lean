@@ -69,6 +69,7 @@ open AlgebraicTopology MeasureTheory ProbabilityTheory
 /-! ### 1. Infinite i.i.d. standard Gaussian sequence space -/
 
 /-- Infinite product measure of i.i.d. standard normal distributions on `ℕ → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gpMeasure : Measure (ℕ → ℝ) :=
   Measure.infinitePi (fun _ : ℕ ↦ gaussianReal 0 1)
 
@@ -79,6 +80,7 @@ scoped instance instIsProbabilityMeasureGpMeasure : IsProbabilityMeasure gpMeasu
   rw [gpMeasure_def]; infer_instance
 
 /-- Coordinate evaluation `ω ↦ ω n` on the Gaussian sequence space `ℕ → ℝ`. -/
+@[nolint defsWithUnderscore]
 def gpCoord (n : ℕ) (ω : ℕ → ℝ) : ℝ := ω n
 
 /-- Unapplied definitional formula for `gpCoord`. -/
@@ -131,6 +133,7 @@ theorem integral_mul_gpCoord_ne {m n : ℕ} (hmn : m ≠ n) :
 /-! ### 2. Almost-sure linear growth event `gpGrowthGoodSet` -/
 
 /-- Event of sequences `ω : ℕ → ℝ` satisfying `|ω n| ≤ n + 1` eventually as `n → ∞`. -/
+@[nolint defsWithUnderscore]
 def gpGrowthGoodSet : Set (ℕ → ℝ) :=
   {ω : ℕ → ℝ | ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → |ω n| ≤ (n : ℝ) + 1}
 
@@ -183,6 +186,7 @@ theorem ae_mem_gpGrowthGoodSet : ∀ᵐ ω ∂gpMeasure, ω ∈ gpGrowthGoodSet 
 
 /-- `n`-th Hermite / Taylor coefficient
 `φ_n(s) = σ * exp(-s^2 / (2 l^2)) * (s / l)^n / √(n!)` for the squared-exponential kernel. -/
+@[nolint defsWithUnderscore]
 noncomputable def gpHermiteCoeff (σ l : ℝ) (n : ℕ) (s : ℝ) : ℝ :=
   σ * Real.exp (-(s ^ 2) / (2 * l ^ 2)) * (s / l) ^ n / Real.sqrt (n.factorial : ℝ)
 
@@ -203,6 +207,7 @@ lemma continuous_gpHermiteCoeff (σ l : ℝ) (n : ℕ) : Continuous (gpHermiteCo
   rw [gpHermiteCoeff_def]; fun_prop
 
 /-- Explicit stationary squared-exponential Gaussian process `gpProcess σ l t ω` on `ℕ → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gpProcess (σ l t : ℝ) (ω : ℕ → ℝ) : ℝ := by classical
   exact if ω ∈ gpGrowthGoodSet then ∑' n : ℕ, gpHermiteCoeff σ l n t * ω n else 0
 
@@ -350,6 +355,7 @@ theorem continuous_gpProcess {σ l : ℝ} (hl : 0 < l) (ω : ℕ → ℝ) :
     (Icc_mem_nhds (by linarith [neg_abs_le t]) (by linarith [le_abs_self t]))
 
 /-- `K`-th partial sum approximation of `gpProcess σ l t ω`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gpPartialSum (σ l : ℝ) (K : ℕ) (t : ℝ) (ω : ℕ → ℝ) : ℝ :=
   ∑ n ∈ Finset.range K, gpHermiteCoeff σ l n t * ω n
 
@@ -382,6 +388,7 @@ lemma measurable_gpProcess (σ l t : ℝ) : Measurable (gpProcess σ l t) := by
 /-! ### 4. `L²` domination, mean zero, covariance kernel, and `IsGaussianProcess` -/
 
 /-- Absolute-series envelope `gpDom σ l t ω = ∑' n, |gpHermiteCoeff σ l n t| * |ω n|`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gpDom (σ l t : ℝ) (ω : ℕ → ℝ) : ℝ :=
   ∑' n : ℕ, |gpHermiteCoeff σ l n t| * |ω n|
 

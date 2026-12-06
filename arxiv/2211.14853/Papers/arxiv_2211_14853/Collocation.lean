@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Creators: Jean Pierre Allamaa, Panagiotis Patrinos, Herman Van der Auweraer, Tong Duy Son.
    Title: Safety Envelope for Orthogonal Collocation Methods in Embedded Optimal Control.
-   Source: arXiv:2211.14853 (v1) (https://arxiv.org/abs/2211.14853).
+   Source: arXiv:2211.14853 (v2) (https://arxiv.org/abs/2211.14853).
    Copyright: Copyright (c) 2022 Jean Pierre Allamaa, Panagiotis Patrinos,
      Herman Van der Auweraer, Tong Duy Son.
    License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/;
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 Formalization of Section 3.2 (including the Section 3.2 Legendre matrix triangularity note) of
 Allamaa, Patrinos, Van der Auweraer, and Son, *Safety Envelope for Orthogonal Collocation Methods
-in Embedded Optimal Control* (`arXiv:2211.14853v1`): Rodrigues' formula and $L^2([-1, 1])$
+in Embedded Optimal Control* (`arXiv:2211.14853v2`): Rodrigues' formula and $L^2([-1, 1])$
 orthogonality of Legendre polynomials, Legendre-spline trajectories and analytical derivatives,
 physical-time collocation dynamics equivalence, degree-of-freedom counting, and uniqueness vs.
 underdetermination of collocation solutions.
@@ -177,23 +177,23 @@ $t \mapsto \tilde{x}(\tau(t))$ satisfies $\dot{x}(t_i) = f(x(t_i), u(t_i))$ at $
 theorem satisfiesCollocationDynamics_iff_hasDerivAt_physical {M N Nx Nu : ℕ}
     {f : (Fin Nx → ℝ) → (Fin Nu → ℝ) → (Fin Nx → ℝ)} {t₀ t_f : ℝ} (hne : t₀ ≠ t_f) (ξ : Fin N → ℝ)
     (α_x : Matrix (Fin (M + 1)) (Fin Nx) ℝ) (α_u : Matrix (Fin (M + 1)) (Fin Nu) ℝ) :
-    let xPhys : ℝ → Fin Nx → ℝ := fun t ↦ legendreSpline M Nx α_x (invAffineTime t₀ t_f t)
-    let uPhys : ℝ → Fin Nu → ℝ := fun t ↦ legendreSpline M Nu α_u (invAffineTime t₀ t_f t)
     SatisfiesCollocationDynamics f t₀ t_f ξ α_x α_u ↔
       ∀ i : Fin N,
-        HasDerivAt xPhys (f (xPhys (affineTime t₀ t_f (ξ i))) (uPhys (affineTime t₀ t_f (ξ i))))
+        HasDerivAt (fun t ↦ legendreSpline M Nx α_x (invAffineTime t₀ t_f t))
+          (f (legendreSpline M Nx α_x (invAffineTime t₀ t_f (affineTime t₀ t_f (ξ i))))
+            (legendreSpline M Nu α_u (invAffineTime t₀ t_f (affineTime t₀ t_f (ξ i)))))
           (affineTime t₀ t_f (ξ i)) := by
-  intro xPhys uPhys
   have hsub : t_f - t₀ ≠ 0 := sub_ne_zero.mpr hne.symm
   have hderiv : ∀ i : Fin N,
-      HasDerivAt xPhys ((2 / (t_f - t₀)) • legendreSplineDeriv M Nx α_x (ξ i))
+      HasDerivAt (fun t ↦ legendreSpline M Nx α_x (invAffineTime t₀ t_f t))
+        ((2 / (t_f - t₀)) • legendreSplineDeriv M Nx α_x (ξ i))
         (affineTime t₀ t_f (ξ i)) := fun i ↦ by
     have hcomp := (hasDerivAt_legendreSpline M Nx α_x
       (invAffineTime t₀ t_f (affineTime t₀ t_f (ξ i)))).scomp
       (affineTime t₀ t_f (ξ i)) (hasDerivAt_invAffineTime t₀ t_f (affineTime t₀ t_f (ξ i)))
     rwa [invAffineTime_affineTime hne (ξ i)] at hcomp
   rw [satisfiesCollocationDynamics_iff]; refine forall_congr' fun i ↦ ?_
-  simp only [xPhys, uPhys, invAffineTime_affineTime hne]
+  simp only [invAffineTime_affineTime hne]
   refine ⟨fun heq ↦ ?_, fun hphys ↦ ?_⟩
   · have hval : (2 / (t_f - t₀)) • legendreSplineDeriv M Nx α_x (ξ i) =
         f (legendreSpline M Nx α_x (ξ i)) (legendreSpline M Nu α_u (ξ i)) := by

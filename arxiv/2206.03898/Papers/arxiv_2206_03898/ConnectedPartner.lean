@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simona Boyadzhiyska, Dennis Clemens,
    Pranshu Gupta, Jonathan Rollin, "Ramsey Equivalence for Asymmetric Pairs of Graphs",
-   arXiv:2206.03898, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
+   arXiv:2206.03898v1, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,19 +18,18 @@ import Papers.arxiv_2206_03898.TreeDeterminers
 /-!
 # Connected Partners for Asymmetric Ramsey Equivalence
 
-Formalization of Section 4.3 (`thm:non-equivalentpairs` (c), `\label{thm:connectedG}`) of
+Formalization of Section 4.3 (Theorem 1.7(c)) of
 Boyadzhiyska, Clemens, Gupta, and Rollin, *Ramsey equivalence for asymmetric pairs of graphs*
-(`arXiv:2206.03898`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms.
+(`arXiv:2206.03898v1`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03898».thm_connectedG`: `thm:non-equivalentpairs` (c)
-  (`\label{thm:connectedG}`): if `T` is a finite tree, `t ≥ 3`, and `G` is a finite connected
-  graph not isomorphic to `T`, then `(T, K_t) ≁ (G, K_t)`.
+- `Papers.arxiv_2206_03898.thm_connectedG`: Theorem 1.7(c): if `T` is a finite tree, `t ≥ 3`,
+  and `G` is a finite connected graph not isomorphic to `T`, then `(T, K_t) ≁ (G, K_t)`.
 
 ## Source correspondence
 
-- `paper.tex:255`, `826-852` (`\label{thm:connectedG}`): `thm_connectedG`.
+- `paper.tex:255`, `826-852` (Theorem 1.7(c)): `thm_connectedG`.
 
 -/
 
@@ -77,7 +76,7 @@ private lemma walk_map_isCycle_of_injective {V W : Type*} {G : SimpleGraph V} {H
 
 end Helpers
 
-/-! ### 2. Section 4.3: Connected Partners (`thm:connectedG`) -/
+/-! ### 2. Section 4.3: Connected Partners (Theorem 1.7(c)) -/
 
 section ConnectedPartner
 
@@ -1026,9 +1025,8 @@ private lemma not_areRamseyEquiv_of_not_isContained {t : ℕ} (ht : 3 ≤ t)
       exact (isEdgeRamsey₂_iff.mp hRam c₁).elim hc₁_noG hc₁_K
   exact hF_not_GK ((hEq.isEdgeRamsey₂_iff F).mp hF_TK)
 
-/-- **Theorem `thm:non-equivalentpairs` (c)** (`\label{thm:connectedG}`, `paper.tex:255`,
-`826-852`): if `T` is a finite tree, `t ≥ 3`, and `G` is a finite connected graph not isomorphic
-to `T`, then `(T, K_t) ≁ (G, K_t)`. -/
+/-- **Theorem 1.7(c)** (`paper.tex:255`, `826-852`): if `T` is a finite tree, `t ≥ 3`, and `G`
+is a finite connected graph not isomorphic to `T`, then `(T, K_t) ≁ (G, K_t)`. -/
 theorem thm_connectedG {t : ℕ} (ht : 3 ≤ t) {W V : Type*} [Finite W] [Finite V]
     {T : SimpleGraph W} {G : SimpleGraph V}
     (hT : T.IsTree) (hG_conn : G.Connected) (hne : IsEmpty (G ≃g T)) :

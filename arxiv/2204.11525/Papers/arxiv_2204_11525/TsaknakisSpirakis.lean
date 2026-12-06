@@ -43,10 +43,10 @@ This module formalizes Section 3 of
 * `maxRegret_le_min_mul_add`, `lemma_TS_lambda_mu_bound`, `corollary_lambda_mu`:
   Lemma `lem:TS-lambda-mu-bound` (`main.tex:323–326`) and Corollary `cor:lambda-mu`
   (`main.tex:340–343`), together with `counterexample_TS_lambda_mu_bound_neg` documenting the
-  positivity requirement `λ > 0, μ > 0` for the rational upper bounds.
+  positivity requirement `λ > 0, μ > 0` (witnessed on a genuine game in `ImprovedStrategy.lean`).
 * `lemma_TS_good_cases`: Lemma `lem:TS-good-cases` (`main.tex:353–356`) for Cases 1–3.
-* `ts_strategy_construction_bound`: analysis of Cases 4–5 of the original TS algorithm
-  (`main.tex:265–280`).
+* `ts_strategy_construction_case4`, `ts_strategy_construction_case5`, `ts_constant_gt_03393`:
+  analysis of Cases 4–5 of the original TS algorithm (`main.tex:265–280`).
 * `exact_descent_step_can_increase_regret`: counterexample showing the exact-best-response
   fixed-step Descent Phase box (`main.tex:210–223`) can strictly increase maximum regret,
   paired with `repaired_descent_step_decrease` for the `ρ`-active-set descent phase.
@@ -711,6 +711,7 @@ theorem dualObj_eq_of_optimal [Nonempty M] [Nonempty N]
 
 /-- Extract the dual row strategy `w` from dual weights `p`: normalized `p / ∑ p` when
 `∑ p > 0`, falling back to a pure best response against `y` when `∑ p = 0` (`main.tex:248–249`). -/
+@[nolint defsWithUnderscore]
 noncomputable def dualRowStrategy [Nonempty M] (G : BimatrixGame M N) (y : N → ℝ)
     (p : M → ℝ) : M → ℝ := by
   classical
@@ -719,6 +720,7 @@ noncomputable def dualRowStrategy [Nonempty M] (G : BimatrixGame M N) (y : N →
 
 /-- Extract the dual column strategy `z` from dual weights `q`: normalized `q / ∑ q` when
 `∑ q > 0`, falling back to a pure best response against `x` when `∑ q = 0` (`main.tex:250–252`). -/
+@[nolint defsWithUnderscore]
 noncomputable def dualColStrategy [Nonempty N] (G : BimatrixGame M N) (x : M → ℝ)
     (q : N → ℝ) : N → ℝ := by
   classical
@@ -943,6 +945,7 @@ theorem stationary_bound_of_dualOptimal {G : BimatrixGame M N} {δ : ℝ}
 
 /-- Package an exact `δ`-stationary point and optimal dual solution into `StationaryDualData`
 with `ρ = 0` (`main.tex:246–254, 290–298`). -/
+@[nolint defsWithUnderscore]
 noncomputable def StationaryDualData.ofDualOptimal {G : BimatrixGame M N} {δ : ℝ}
     {x_s : M → ℝ} {y_s : N → ℝ} {p : M → ℝ} {q : N → ℝ} {a b : ℝ}
     (hstat : IsDeltaStationary G δ x_s y_s)
@@ -1175,6 +1178,24 @@ theorem ts_strategy_construction_case4 {G : BimatrixGame M N} (hG : IsNormalized
       have hmul : α * (1 - mu) = (1 - mu) / (1 + lam - mu) := by
         dsimp only [α]; ring
       nlinarith
+
+/-- Concrete TS Strategy-Construction Phase Case 5 bound (`main.tex:275, 278–280`) at
+`c = 3394 / 10000` (symmetric to Case 4 by player swap). -/
+theorem ts_strategy_construction_case5 {G : BimatrixGame M N} (hG : IsNormalized G) {δ : ℝ}
+    (hδ : 0 ≤ δ) (D : StationaryDualData G δ 0)
+    (hlam_lo : 1 / 2 < lambdaParam G D.x_s D.w D.z)
+    (hlam_hi : lambdaParam G D.x_s D.w D.z ≤ 2 / 3)
+    (hmu_lo : 2 / 3 < muParam G D.w D.y_s D.z) :
+    let lam := lambdaParam G D.x_s D.w D.z
+    let mu := muParam G D.w D.y_s D.z
+    let α := 1 / (1 + mu - lam)
+    IsApproxNash G (3394 / 10000 + δ) D.x_s D.y_s ∨
+      IsApproxNash G (3394 / 10000) D.w (mix α D.z D.y_s) := by
+  have h := ts_strategy_construction_case4 hG.swap hδ D.swap
+    (by simpa using hlam_lo) (by simpa using hlam_hi) (by simpa using hmu_lo)
+  simpa only [StationaryDualData.swap_x_s, StationaryDualData.swap_y_s,
+    StationaryDualData.swap_w, StationaryDualData.swap_z,
+    lambdaParam_swap, muParam_swap, isApproxNash_swap] using h
 
 /-- Witness showing the TS Case 4/5 expression exceeds `0.3393` at `(λ, μ) = (808/1000, 585/1000)`
 (confirming `0.3393` in `main.tex:279` is a 4-decimal rounding of `0.339325...`). -/

@@ -30,26 +30,26 @@ import TauCeti.Analysis.Convex.StdSimplex
 This module defines the standing game parameters `(C1)–(C3)`, the relaxed Kolmogorov matrix and
 running payoff, the coordinatewise Hamiltonian and `ArgMax` optimality condition, and the weakly
 measurable and Young-measure randomized feedback strategy spaces from Sections 2, 3, and 6 of
-`PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736`).
+`PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.08736».IsStrictlyPositive`, `Papers.«arxiv-2204.08736».simplexOfVec`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG`, `Papers.«arxiv-2204.08736».FiniteStateMFG.relaxedQ`,
-  `Papers.«arxiv-2204.08736».FiniteStateMFG.relaxedG`,
-  `Papers.«arxiv-2204.08736».FiniteStateMFG.hamiltonian`,
-  `Papers.«arxiv-2204.08736».FiniteStateMFG.IsOptimalControl`
-- `Papers.«arxiv-2204.08736».IsWeaklyMeasurableStrategy`,
-  `Papers.«arxiv-2204.08736».timeMeasure`, `Papers.«arxiv-2204.08736».timeProb`,
-  `Papers.«arxiv-2204.08736».YoungStrategy`, `Papers.«arxiv-2204.08736».YoungStrategy.kernel`
+- `Papers.arxiv_2204_08736.IsStrictlyPositive`, `Papers.arxiv_2204_08736.simplexOfVec`
+- `Papers.arxiv_2204_08736.FiniteStateMFG`, `Papers.arxiv_2204_08736.FiniteStateMFG.relaxedQ`,
+  `Papers.arxiv_2204_08736.FiniteStateMFG.relaxedG`,
+  `Papers.arxiv_2204_08736.FiniteStateMFG.hamiltonian`,
+  `Papers.arxiv_2204_08736.FiniteStateMFG.IsOptimalControl`
+- `Papers.arxiv_2204_08736.IsWeaklyMeasurableStrategy`,
+  `Papers.arxiv_2204_08736.timeMeasure`, `Papers.arxiv_2204_08736.timeProb`,
+  `Papers.arxiv_2204_08736.YoungStrategy`, `Papers.arxiv_2204_08736.YoungStrategy.kernel`
 
 ## Source correspondence
 
-Corresponds to `PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736`):
-- `\ref{cond:compact}`–`\ref{cond:Lipschitz}`: `FiniteStateMFG`
-- `\eqref{intro:hamiltonian}`–`\eqref{intro:coordinate_wise_ArgMax}`:
+Corresponds to `PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736v1`):
+- `(C1)–(C3)` (`PPMarkovMFG_a_arxiv.tex:271-275`): `FiniteStateMFG`
+- `Eqs. (12)–(13)` (`PPMarkovMFG_a_arxiv.tex:226-233`):
   `FiniteStateMFG.hamiltonian`, `FiniteStateMFG.IsOptimalControl`
-- Section `\ref{sect:randomized_control}` and `\ref{sect:regularization}`:
+- `Section 3` and `Section 6`:
   `IsWeaklyMeasurableStrategy`, `FiniteStateMFG.relaxedQ`, `FiniteStateMFG.relaxedG`,
   `timeProb`, `YoungStrategy`, `YoungStrategy.kernel`.
 -/
@@ -71,6 +71,7 @@ variable {d : ℕ}
 
 /-- A distribution in the standard simplex `Σ^d` has strictly positive coordinates
 (`μ_{0,i} > 0` for every `i`). -/
+@[nolint defsWithUnderscore]
 def IsStrictlyPositive (μ₀ : Convexity.StdSimplex ℝ (Fin d)) : Prop :=
   ∀ i : Fin d, 0 < μ₀.weights i
 
@@ -84,6 +85,7 @@ theorem isStrictlyPositive_iff {μ₀ : Convexity.StdSimplex ℝ (Fin d)} :
 
 /-- Constructs an element of `Convexity.StdSimplex ℝ (Fin d)` from a vector `v : Fin d → ℝ`
 with nonnegative coordinates summing to `1`. -/
+@[nolint defsWithUnderscore]
 def simplexOfVec (v : Fin d → ℝ) (hnonneg : ∀ i, 0 ≤ v i) (hsum : ∑ i, v i = 1) :
     Convexity.StdSimplex ℝ (Fin d) where
   weights := Finsupp.equivFunOnFinite.symm v
@@ -131,6 +133,8 @@ structure FiniteStateMFG (T : ℝ) (U : Type*) (d : ℕ)
   lipschitz_Q : ∃ L : ℝ≥0, ∀ t ∈ Set.Icc (0 : ℝ) T, ∀ u : U,
     ∀ m₁ m₂ : Convexity.StdSimplex ℝ (Fin d), ∀ i j : Fin d,
       |Q t m₁ u i j - Q t m₂ u i j| ≤ (L : ℝ) * dist (⇑m₁.weights) (⇑m₂.weights)
+
+attribute [nolint defsWithUnderscore] FiniteStateMFG.Q FiniteStateMFG.g
 
 namespace FiniteStateMFG
 
@@ -227,6 +231,7 @@ variable {T : ℝ} {U : Type*} {d : ℕ}
   [MetricSpace U] [CompactSpace U] [MeasurableSpace U]
 
 /-- Relaxed Kolmogorov matrix `𝒬(t, m, ν)` with `(i, j)`-entry `∫ u, Q_{ij}(t, m, u) dν_i(u)`. -/
+@[nolint defsWithUnderscore]
 def relaxedQ (G : FiniteStateMFG T U d) (t : ℝ) (m : Convexity.StdSimplex ℝ (Fin d))
     (ν : Fin d → ProbabilityMeasure U) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ ∫ u, G.Q t m u i j ∂(ν i : Measure U)
@@ -244,6 +249,7 @@ theorem relaxedQ_apply (G : FiniteStateMFG T U d) (t : ℝ) (m : Convexity.StdSi
   rfl
 
 /-- Relaxed running payoff `g(t, m, ν)` with `i`-th entry `∫ u, g_i(t, m, u) dν_i(u)`. -/
+@[nolint defsWithUnderscore]
 def relaxedG (G : FiniteStateMFG T U d) (t : ℝ) (m : Convexity.StdSimplex ℝ (Fin d))
     (ν : Fin d → ProbabilityMeasure U) : Fin d → ℝ :=
   fun i ↦ ∫ u, G.g t m u i ∂(ν i : Measure U)
@@ -251,17 +257,17 @@ def relaxedG (G : FiniteStateMFG T U d) (t : ℝ) (m : Convexity.StdSimplex ℝ 
 theorem relaxedG_def (G : FiniteStateMFG T U d) (t : ℝ) (m : Convexity.StdSimplex ℝ (Fin d))
     (ν : Fin d → ProbabilityMeasure U) :
     G.relaxedG t m ν = fun i ↦ ∫ u, G.g t m u i ∂(ν i : Measure U) := by
-  ext i
-  rw [relaxedG]
+  ext i; show G.relaxedG t m ν i = _; rw [relaxedG]
 
 @[simp]
 theorem relaxedG_apply (G : FiniteStateMFG T U d) (t : ℝ) (m : Convexity.StdSimplex ℝ (Fin d))
     (ν : Fin d → ProbabilityMeasure U) (i : Fin d) :
     G.relaxedG t m ν i = ∫ u, G.g t m u i ∂(ν i : Measure U) := by
-  rw [relaxedG]
+  show G.relaxedG t m ν i = _; rw [relaxedG]
 
 /-- Coordinatewise Hamiltonian
 `H_i(t, m, φ) = max_{u ∈ U} [∑_j Q_{ij}(t, m, u) φ_j + g_i(t, m, u)]`. -/
+@[nolint defsWithUnderscore]
 def hamiltonian (G : FiniteStateMFG T U d) (t : ℝ) (m : Convexity.StdSimplex ℝ (Fin d))
     (φ : Fin d → ℝ) : Fin d → ℝ :=
   fun i ↦ sSup (Set.range fun u : U ↦ (∑ j : Fin d, G.Q t m u i j * φ j) + G.g t m u i)
@@ -270,18 +276,18 @@ theorem hamiltonian_def (G : FiniteStateMFG T U d) (t : ℝ) (m : Convexity.StdS
     (φ : Fin d → ℝ) :
     G.hamiltonian t m φ =
       fun i ↦ sSup (Set.range fun u : U ↦ (∑ j : Fin d, G.Q t m u i j * φ j) + G.g t m u i) := by
-  ext i
-  rw [hamiltonian]
+  ext i; show G.hamiltonian t m φ i = _; rw [hamiltonian]
 
 @[simp]
 theorem hamiltonian_apply (G : FiniteStateMFG T U d) (t : ℝ) (m : Convexity.StdSimplex ℝ (Fin d))
     (φ : Fin d → ℝ) (i : Fin d) :
     G.hamiltonian t m φ i =
       sSup (Set.range fun u : U ↦ (∑ j : Fin d, G.Q t m u i j * φ j) + G.g t m u i) := by
-  rw [hamiltonian]
+  show G.hamiltonian t m φ i = _; rw [hamiltonian]
 
 /-- Instantaneous `ArgMax` optimality condition for a randomized control `ν : Fin d → 𝒫(U)`:
 `𝒬(t, m, ν) φ + g(t, m, ν) = H(t, m, φ)`. -/
+@[nolint defsWithUnderscore]
 def IsOptimalControl (G : FiniteStateMFG T U d) (t : ℝ) (m : Convexity.StdSimplex ℝ (Fin d))
     (φ : Fin d → ℝ) (ν : Fin d → ProbabilityMeasure U) : Prop :=
   G.relaxedQ t m ν *ᵥ φ + G.relaxedG t m ν = G.hamiltonian t m φ
@@ -290,19 +296,20 @@ theorem isOptimalControl_def (G : FiniteStateMFG T U d) (t : ℝ)
     (m : Convexity.StdSimplex ℝ (Fin d)) (φ : Fin d → ℝ) (ν : Fin d → ProbabilityMeasure U) :
     G.IsOptimalControl t m φ ν =
       (G.relaxedQ t m ν *ᵥ φ + G.relaxedG t m ν = G.hamiltonian t m φ) := by
-  rw [IsOptimalControl]
+  show G.IsOptimalControl t m φ ν = _; rw [IsOptimalControl]
 
 @[simp]
 theorem isOptimalControl_iff (G : FiniteStateMFG T U d) (t : ℝ)
     (m : Convexity.StdSimplex ℝ (Fin d)) (φ : Fin d → ℝ) (ν : Fin d → ProbabilityMeasure U) :
     G.IsOptimalControl t m φ ν ↔
-      G.relaxedQ t m ν *ᵥ φ + G.relaxedG t m ν = G.hamiltonian t m φ := Iff.rfl
+      G.relaxedQ t m ν *ᵥ φ + G.relaxedG t m ν = G.hamiltonian t m φ := by
+  show G.IsOptimalControl t m φ ν ↔ _; rw [IsOptimalControl]
 
 theorem isOptimalControl_iff_forall (G : FiniteStateMFG T U d) (t : ℝ)
     (m : Convexity.StdSimplex ℝ (Fin d)) (φ : Fin d → ℝ) (ν : Fin d → ProbabilityMeasure U) :
     G.IsOptimalControl t m φ ν ↔
       ∀ i : Fin d, (G.relaxedQ t m ν *ᵥ φ + G.relaxedG t m ν) i = G.hamiltonian t m φ i := by
-  simp [IsOptimalControl, funext_iff]
+  rw [G.isOptimalControl_iff, funext_iff]
 
 section IntegrationProperties
 
@@ -471,6 +478,7 @@ section Strategies
 /-- A randomized feedback strategy `ν : ℝ → Fin d → 𝒫(U)` is weakly measurable if for every
 state `i` and every continuous function `ζ ∈ C(U, ℝ)`, the map `t ↦ ∫ u, ζ u dν_i(t)` is
 measurable. -/
+@[nolint defsWithUnderscore]
 def IsWeaklyMeasurableStrategy {U : Type*} {d : ℕ} [TopologicalSpace U] [MeasurableSpace U]
     (ν : ℝ → Fin d → ProbabilityMeasure U) : Prop :=
   ∀ i : Fin d, ∀ ζ : C(U, ℝ), Measurable (fun t ↦ ∫ u, ζ u ∂(ν t i : Measure U))
@@ -489,6 +497,7 @@ theorem isWeaklyMeasurableStrategy_iff {U : Type*} {d : ℕ}
 
 /-- Normalized uniform measure on `Set.Icc (0 : ℝ) T`, constructed by pulling back
 `TauCeti.Probability.uniformMeasure 0 T`. -/
+@[nolint defsWithUnderscore]
 def timeMeasure (T : ℝ) : Measure (Set.Icc (0 : ℝ) T) :=
   (TauCeti.Probability.uniformMeasure 0 T).comap (Subtype.val : Set.Icc (0 : ℝ) T → ℝ)
 
@@ -516,6 +525,7 @@ theorem isProbabilityMeasure_timeMeasure {T : ℝ} (hT : 0 < T) :
     (tsub_eq_zero_iff_le.mp hcompl'.symm)
 
 /-- The canonical uniform probability measure on `[0, T]` (`0 < T`) as a `ProbabilityMeasure`. -/
+@[nolint defsWithUnderscore]
 def timeProb (T : ℝ) (hT : 0 < T) : ProbabilityMeasure (Set.Icc (0 : ℝ) T) :=
   ⟨timeMeasure T, isProbabilityMeasure_timeMeasure hT⟩
 
@@ -536,6 +546,9 @@ structure YoungStrategy (T : ℝ) (hT : 0 < T) (U : Type*) (d : ℕ)
   /-- Marginals on `[0, T]` equal the normalized uniform time measure. -/
   fst_eq : ∀ i : Fin d, (measure i).map Prod.fst = timeProb T hT
 
+attribute [nolint defsWithUnderscore] YoungStrategy.measure
+
+@[nolint defsWithUnderscore]
 instance instTopologicalSpaceYoungStrategy {T : ℝ} {hT : 0 < T} {U : Type*} {d : ℕ}
     [MetricSpace U] [CompactSpace U] [MeasurableSpace U] [BorelSpace U] :
     TopologicalSpace (YoungStrategy T hT U d) :=
@@ -561,6 +574,7 @@ instance instT2SpaceYoungStrategy {T : ℝ} {hT : 0 < T} {U : Type*} {d : ℕ}
 
 /-- Disintegration kernel `t ↦ ν_i(t)` extracted from a `YoungStrategy` via `Measure.condKernel`
 on `[0, T]` (taking a fixed Dirac measure outside `[0, T]`). -/
+@[nolint defsWithUnderscore]
 def YoungStrategy.kernel {T : ℝ} {hT : 0 < T} {U : Type*} {d : ℕ}
     [MetricSpace U] [CompactSpace U] [Nonempty U] [MeasurableSpace U] [BorelSpace U]
     (η : YoungStrategy T hT U d) (t : ℝ) (i : Fin d) : ProbabilityMeasure U := by
@@ -578,6 +592,15 @@ theorem YoungStrategy.kernel_apply_of_mem {T : ℝ} {hT : 0 < T} {U : Type*} {d 
   classical
   rw [YoungStrategy.kernel]
   simp [ht, ProbabilityTheory.Kernel.probabilityMeasure_toMeasure]
+
+theorem YoungStrategy.kernel_apply_of_not_mem {T : ℝ} {hT : 0 < T} {U : Type*} {d : ℕ}
+    [MetricSpace U] [CompactSpace U] [Nonempty U] [MeasurableSpace U] [BorelSpace U]
+    (η : YoungStrategy T hT U d) {t : ℝ} (ht : t ∉ Set.Icc (0 : ℝ) T) (i : Fin d) :
+    (η.kernel t i : Measure U) = Measure.dirac (Classical.arbitrary U) := by
+  classical
+  show (η.kernel t i : Measure U) = _
+  rw [YoungStrategy.kernel]
+  simp [ht]
 
 end Strategies
 

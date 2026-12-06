@@ -73,7 +73,7 @@ theorem mem_internals_iff_exists_down {M : CNM n} {p : Fin n × Fin n} (hp : p �
 theorem disjoint_leaves_internals (M : CNM n) : Disjoint M.leaves M.internals := by
   rw [Finset.disjoint_left]
   intro p hpL hpI
-  exact (mem_internals.mp hpI).2 (mem_leaves.mp hpL)
+  exact (M.mem_internals.mp hpI).2 (M.mem_leaves.mp hpL)
 
 theorem leaves_union_internals (M : CNM n) : M.leaves ∪ M.internals = M.vertices := by
   ext p
@@ -93,7 +93,7 @@ theorem isLeftParent_iff_max_left (M : CNM n) (p q : Fin n × Fin n) :
     M.isLeftParent p q ↔
       p ∈ M.vertices ∧ q ∈ M.vertices ∧ q.1 = p.1 ∧ p.2 < q.2 ∧
         ∀ r ∈ M.vertices, r.1 = q.1 → r.2 < q.2 → r.2 ≤ p.2 := by
-  rw [isLeftParent_def]
+  rw [M.isLeftParent_def]
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦
     and_congr_right fun h1 ↦ and_congr_right fun _ ↦ ?_
   constructor
@@ -110,7 +110,7 @@ theorem isUpParent_iff_max_up (M : CNM n) (p q : Fin n × Fin n) :
     M.isUpParent p q ↔
       p ∈ M.vertices ∧ q ∈ M.vertices ∧ q.2 = p.2 ∧ p.1 < q.1 ∧
         ∀ r ∈ M.vertices, r.2 = q.2 → r.1 < q.1 → r.1 ≤ p.1 := by
-  rw [isUpParent_def]
+  rw [M.isUpParent_def]
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦
     and_congr_right fun h2 ↦ and_congr_right fun _ ↦ ?_
   constructor
@@ -261,12 +261,12 @@ def downChild (M : CNM n) (p : Fin n × Fin n) (hp : p ∈ M.internals) : Fin n 
 @[simp]
 theorem rightChild_fst (M : CNM n) (p : Fin n × Fin n) (hp : p ∈ M.internals) :
     (M.rightChild p hp).1 = p.1 := by
-  rw [rightChild]
+  let _ := M.vertices; rw [rightChild]
 
 @[simp]
 theorem downChild_snd (M : CNM n) (p : Fin n × Fin n) (hp : p ∈ M.internals) :
     (M.downChild p hp).2 = p.2 := by
-  rw [downChild]
+  let _ := M.vertices; rw [downChild]
 
 theorem isLeftParent_rightChild (M : CNM n) (p : Fin n × Fin n) (hp : p ∈ M.internals) :
     M.isLeftParent p (M.rightChild p hp) := by

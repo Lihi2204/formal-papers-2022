@@ -1160,4 +1160,9 @@ theorem globalConductivityTensor_affine_const (Ω : Set (EuclideanSpace ℝ (Fin
 
 end SymmetryAndAffine
 
+attribute [nolint defsWithUnderscore]
+  nonlinearMassMatrix nonlinearConductivityMatrix nonlinearReactionMatrix nonlinearStiffnessMatrix
+  nonlinearLoadVec uniformTimeStep implicitEulerResidual newtonStep globalMassTensor
+  globalConductivityTensor globalReactionTensor globalStiffnessTensor globalNeumannTangentMatrix
+
 end Papers.arxiv_2204_03893

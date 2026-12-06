@@ -71,10 +71,10 @@ Lepšová's paper (`arXiv:2205.02574v5`).
 ## Source correspondence
 
 * `main.tex` (`arXiv:2205.02574v5`):
-  * Section 3 (`\label{sec:addtion-Zeck-N}`, `main.tex:1075–1113`) & Section 4 Equations (4)–(5)
+  * Section 3 (`main.tex:1075–1113`) & Section 4 Equations (4)–(5)
     — `MealyMachine`,
     `MealyMachine.outputFrom_append`, `MealyMachine.lastStateFrom_append`
-  * Section 3, Figure 1 (`\label{fig:berstel_transducer}`, `SAGEOUTPUTS/Berstel_adder.pdf`),
+  * Section 3, Figure 1 (`main.tex:488-499`, `SAGEOUTPUTS/Berstel_adder.pdf`),
     Theorem 3.1, Table 3,
     Example 3.2 & Example 3.3 — `BerstelState`, `berstelDelta`, `berstelEtaDigit`,
     `berstelMealyTransducer`, `berstelAdder`, `thm_Berstel`, `table3BerstelRows`,
@@ -83,11 +83,11 @@ Lepšová's paper (`arXiv:2205.02574v5`).
     `example_berstel_addition_2_trace`
   * Section 6, Definition 6.6,
     Lemma 6.8, Equation (9), Lemma 6.9,
-    Figure 3, and proof of Theorem 3.1 (`\label{thm:Berstel}`,
-    `main.tex:2826–3009`) — `quotientBerstelAdder`, `valF_quotientBerstelAdder`,
-    `BerstelState.deltaVal`, `berstelAdder_canonical_invariant`, `deltaMap_bounds`,
-    `berstelWordEquiv_iff_lastState_eq`, `BerstelState.minRep`, `BerstelState.minRep_minimal`,
-    `figTreeEdgeList`, `fig_tree_edges`, `quotientBerstelEquiv`, `card_quotientBerstelWordSetoid`
+    Figure 3, and proof of Theorem 3.1 (`main.tex:2826–3009`) — `quotientBerstelAdder`,
+    `valF_quotientBerstelAdder`, `BerstelState.deltaVal`, `berstelAdder_canonical_invariant`,
+    `deltaMap_bounds`, `berstelWordEquiv_iff_lastState_eq`, `BerstelState.minRep`,
+    `BerstelState.minRep_minimal`, `figTreeEdgeList`, `fig_tree_edges`, `quotientBerstelEquiv`,
+    `card_quotientBerstelWordSetoid`
 -/
 
 public section

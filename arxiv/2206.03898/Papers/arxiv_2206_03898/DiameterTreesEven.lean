@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simona Boyadzhiyska, Dennis Clemens,
    Pranshu Gupta, Jonathan Rollin, "Ramsey Equivalence for Asymmetric Pairs of Graphs",
-   arXiv:2206.03898, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
+   arXiv:2206.03898v1, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,42 +24,39 @@ import Papers.arxiv_2206_03898.TreeGadgets
 /-!
 # Even-Diameter Tree Ramsey Non-Equivalence and Main Tree Theorems
 
-This module completes Section 4.1 (`thm:non-equivalent_trees`) and proves Theorem 1.7(a)
-(`thm:non-equivalentpairs` / `thm:diameterTrees`) of Simona Boyadzhiyska, Dennis Clemens, Pranshu
-Gupta, and Jonathan Rollin, *Ramsey equivalence for asymmetric pairs of graphs*
-(`arXiv:2206.03898`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms (using
-the Nešetřil–Rödl and Folkman results imported via `TreeGadgets.lean`). It also formalizes the
-Case-1 counterexample, literal disproof, and non-vacuity witness for the omitted `3 ≤ T.diam` and
-`H ≄g K_t` hypotheses in `thm:non-equivalent_trees`.
+This module completes Section 4.1 (Theorem 4.1) and proves Theorem 1.7(a) of Simona Boyadzhiyska,
+Dennis Clemens, Pranshu Gupta, and Jonathan Rollin, *Ramsey equivalence for asymmetric pairs of
+graphs* (`arXiv:2206.03898v1`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms
+(using the Nešetřil–Rödl and Folkman results imported via `TreeGadgets.lean`). It also formalizes
+the counterexample, literal disproof, and non-vacuity witness for the omitted `3 ≤ T.diam` and
+`H ≄g K_t` hypotheses in Theorem 4.1.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03898».exists_distinguishing_of_even_diam`: constructs a finite graph `F'`
+- `Papers.arxiv_2206_03898.exists_distinguishing_of_even_diam`: constructs a finite graph `F'`
   with `F'.IsEdgeRamsey₂ T K_t` and `¬ F'.IsEdgeRamsey₂ T (K_t · K_2)` when `T ∈ \mathcal{T}'`,
   `3 ≤ T.diam`, `Even T.diam`, and `3 ≤ t`.
-- `Papers.«arxiv-2206.03898».thm_nonEquivalentTrees_counterexample`,
-  `Papers.«arxiv-2206.03898».thm_nonEquivalentTrees_literal_false`,
-  `Papers.«arxiv-2206.03898».thm_nonEquivalentTrees_nonvacuous`: Case-1 counterexample
-  (`K_{1, 2}`, `t = 3`, `K_3 · K_2`), disproof of the literal `thm:non-equivalent_trees`, and
+- `Papers.arxiv_2206_03898.thm_nonEquivalentTrees_counterexample`,
+  `Papers.arxiv_2206_03898.thm_nonEquivalentTrees_literal_false`,
+  `Papers.arxiv_2206_03898.thm_nonEquivalentTrees_nonvacuous`: counterexample
+  (`K_{1, 2}`, `t = 3`, `K_3 · K_2`), disproof of the literal Theorem 4.1, and
   non-vacuity witness (`P_4`, `t = 3`, `K_3 · K_2`).
-- `Papers.«arxiv-2206.03898».thm_nonEquivalentTrees`: sharp repaired version of
-  `thm:non-equivalent_trees` with `3 ≤ T.diam` and `IsEmpty (H ≃g K_t)`.
-- `Papers.«arxiv-2206.03898».thm_diameterTrees`: Theorem 1.7(a) (`thm:diameterTrees`).
+- `Papers.arxiv_2206_03898.thm_nonEquivalentTrees`: sharp repaired version of
+  Theorem 4.1 with `3 ≤ T.diam` and `IsEmpty (H ≃g K_t)`.
+- `Papers.arxiv_2206_03898.thm_diameterTrees`: Theorem 1.7(a).
 
 ## Source correspondence
 
-- `paper.tex:248-257` (`\label{thm:non-equivalentpairs}`, `\label{thm:diameterTrees}`),
-  `687-706`, `755-802` (`\label{thm:non-equivalent_trees}`):
+- `paper.tex:248-257` (Theorem 1.7(a)), `687-706`, `755-802` (Theorem 4.1):
   `exists_distinguishing_of_even_diam`, `thm_nonEquivalentTrees`, `thm_diameterTrees`.
 
 ## Formalization notes
 
-- **Missing `3 ≤ T.diam` and `H ≄g K_t` hypotheses in `thm:non-equivalent_trees`
-  (`paper.tex:696-699`)**: the literal definition of `\mathcal{T}'` at `paper.tex:687-691` omits
-  `3 ≤ T.diam`, and the literal statement of `thm:non-equivalent_trees` omits both `3 ≤ T.diam`
-  and `H ≄g K_t`. Consequently, `T = K_{1, 2}`, `t = 3`, `H = K_3 · K_2` satisfies all literal
-  and standing hypotheses while `(T, K_3) ~ (T, H)` by `thm_starClique`. See
-  `README.md#formalization-notes`.
+- **Missing `3 ≤ T.diam` and `H ≄g K_t` hypotheses in Theorem 4.1 (`paper.tex:696-699`)**:
+  the literal definition of `\mathcal{T}'` at `paper.tex:687-691` omits `3 ≤ T.diam`, and the
+  literal statement of Theorem 4.1 omits both `3 ≤ T.diam` and `H ≄g K_t`. Consequently,
+  `T = K_{1, 2}`, `t = 3`, `H = K_3 · K_2` satisfies all literal and standing hypotheses while
+  `(T, K_3) ~ (T, H)` by `thm_starClique`. See `README.md#formalization-notes`.
 -/
 
 public section

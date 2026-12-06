@@ -89,20 +89,20 @@ Jacobian, and probability-measure identities.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2202.03145v1`):
-  - Section 2, Definition 1 and
+  - Section 2, Definition 1 (Eqs. (1)–(2)) and
     Riemann–Liouville fractional derivatives (lines 132–156): `rlIntegralLeftComplex`,
     `rlIntegralRightComplex`, `rlIntegralLeft`, `rlIntegralRight`, `rlIntegralLeftComplex_ofReal`,
     `rlIntegralRightComplex_ofReal`, `rlIntegralLeft_eq_riemannLiouvilleIntegral`,
     `rlIntegralRight_eq_riemannLiouvilleIntegralRight`, `rlDerivLeft`, `rlDerivRight`,
     `rlDerivLeft_eq_inv_gamma_mul_deriv`, `rlDerivRight_eq_neg_inv_gamma_mul_deriv`.
-  - Section 2, Definition 2 and Hadamard fractional
+  - Section 2, Definition 2 (Eqs. (3)–(4)) and Hadamard fractional
     derivatives (lines 161–195): `hadamardIntegralLeftComplex`, `hadamardIntegralRightComplex`,
     `hadamardIntegralLeft`, `hadamardIntegralRight`, `hadamardIntegralLeftComplex_ofReal`,
     `hadamardIntegralRightComplex_ofReal`, `hadamardDerivLeft`, `hadamardDerivRight`,
     `hadamardDerivLeft_eq_inv_gamma_mul_deriv`, `hadamardDerivRight_eq_neg_inv_gamma_mul_deriv`.
-  - Section 2, Definition 3 (, , , lines 246–261):
+  - Section 2, Definition 3 (Eqs. (5)–(6), lines 246–261):
     `kmsIntegralLeft`, `kmsIntegralRight`.
-  - Section 3, Definition 4 (, , , lines 274–295):
+  - Section 3, Definition 4 (Eqs. (7)–(8), lines 274–295):
     `genKernel`, `genFractionalIntegralLeft`, `genFractionalIntegralRight`, `MemGenFractionalL1`,
     `IsGenFractionalKernel`, `IsGenFractionalKernelOrder`.
   - Section 3, Specializations `(A)`, `(B)`, `(C)` (lines 304–395): `genKernel_id`,
@@ -114,14 +114,13 @@ Jacobian, and probability-measure identities.
     `genFractionalIntegralLeft_hadamardPrintedKernel_ne_hadamardIntegralLeft`,
     `genFractionalIntegralLeft_eq_kmsIntegralLeft`,
     `genFractionalIntegralRight_eq_kmsIntegralRight`.
-  - Section 3, Definition 5 (, , lines 419–446):
+  - Section 3, Definition 5 (Eq. (9), lines 419–446):
     `genFractionalDerivLeft`, `genFractionalDerivRight`,
     `genFractionalDerivLeft_id_eq_rlDerivLeft`, `genFractionalDerivRight_id_eq_rlDerivRight`,
     `genFractionalDerivLeft_log_eq_hadamardDerivLeft`,
     `genFractionalDerivRight_log_eq_hadamardDerivRight`.
-  - Section 4, Propositions 2 and 3 normalization identity (,
-    , lines 1046–1050, 1065–1068): `genKernelNorm`,
-    `integrableOn_one_div_genKernel_iff`, `genKernelNorm_eq_integral_one_div_G`,
+  - Section 4, Propositions 18 and 19 normalization identity (lines 1046–1050, 1065–1068):
+    `genKernelNorm`, `integrableOn_one_div_genKernel_iff`, `genKernelNorm_eq_integral_one_div_G`,
     `genKernelNorm_pos`, `genKernelProbMeasure`, `isProbabilityMeasure_genKernelProbMeasure`,
     `integrableOn_div_genKernel_of_mem_Icc`, `integral_genKernelProbMeasure`.
 
@@ -596,7 +595,6 @@ def MemGenFractionalL1 (T : ℝ → ℝ → ℝ → ℝ) (α a b : ℝ) (f : ℝ
         IntegrableOn (fun s ↦ |f s| / T t s α) (Ioo t b)
 
 /-- Unfolding equivalence for `MemGenFractionalL1`. -/
-@[simp, grind =]
 theorem memGenFractionalL1_iff {T : ℝ → ℝ → ℝ → ℝ} {α a b : ℝ} {f : ℝ → ℝ} :
     MemGenFractionalL1 T α a b f ↔
       AEStronglyMeasurable f (volume.restrict (Icc a b)) ∧

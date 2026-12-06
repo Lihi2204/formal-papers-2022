@@ -55,10 +55,10 @@ Appendix A of Baker et al. (`arXiv:2204.08621v1`).
 ## Source correspondence
 
 - `main_arxiv.tex`:
-  - Section 3.1 (, lines 911–958): `dopri5Poly1`, `dopri5Poly2`,
+  - Section 3.1 (`Table 1`, lines 911–958): `dopri5Poly1`, `dopri5Poly2`,
     `stabilityDomainDP`, `mem_stabilityDomainDP_iff`, `dopri5_scalar_tendsto_zero_iff`,
     `not_isAStable_dopri5Tableau`, `not_isAStable_dopri5EmbeddedTableau`.
-  - Appendix A (, lines 1498–1530): `dopri5Stages`, `dopri5Step`,
+  - Appendix A (`main_arxiv.tex:1498–1530`): `dopri5Stages`, `dopri5Step`,
     `dopri5EmbeddedStep`, `dopri5AdaptiveStepSize`, `dopri5AdaptiveStepSize_pos`,
     `dopri5AdaptiveStepSize_gt_iff`, `dopri5AdaptiveStepSize_eq_self_iff`,
     `dopri5Stages_six_fsal`, `dopri5Tableau`, `dopri5EmbeddedTableau`,
@@ -69,7 +69,7 @@ Appendix A of Baker et al. (`arXiv:2204.08621v1`).
 
 ## Formalization Notes
 
-In Appendix A (, `main_arxiv.tex:1504–1524`, `arXiv:2204.08621v1`),
+In Appendix A (`main_arxiv.tex:1504–1524`, `arXiv:2204.08621v1`),
 the printed Dormand–Prince tableau has three typographical slips relative to standard DOPRI5 and
 Table 1:
 1. In the sixth stage $\mathbf{k}_6$, the coefficient of $\mathbf{k}_3$ is printed as
@@ -87,7 +87,7 @@ identically (`dopri5Step_scalar_linear`, `dopri5Tableau_stabilityFunction`,
 `dopri5EmbeddedTableau_stabilityFunction`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_08621
 
@@ -99,17 +99,19 @@ section StabilityDomain
 
 /-- Fifth-order DOPRI5 stability amplification polynomial
 $F_1(z) = \sum_{r=0}^5 \frac{z^r}{r!} + \frac{z^6}{600}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dopri5Poly1 (z : ℂ) : ℂ :=
   1 + z + z ^ 2 / 2 + z ^ 3 / 6 + z ^ 4 / 24 + z ^ 5 / 120 + z ^ 6 / 600
 
 /-- Definitional unfolding of `dopri5Poly1`. -/
 lemma dopri5Poly1_def (z : ℂ) :
     dopri5Poly1 z =
-      1 + z + z ^ 2 / 2 + z ^ 3 / 6 + z ^ 4 / 24 + z ^ 5 / 120 + z ^ 6 / 600 := rfl
+      1 + z + z ^ 2 / 2 + z ^ 3 / 6 + z ^ 4 / 24 + z ^ 5 / 120 + z ^ 6 / 600 := by rfl
 
 /-- Embedded fourth-order DOPRI5 stability amplification polynomial
 $F_2(z) = \sum_{r=0}^4 \frac{z^r}{r!} + \frac{1097 z^5}{120000} +
 \frac{161 z^6}{120000} + \frac{z^7}{24000}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dopri5Poly2 (z : ℂ) : ℂ :=
   1 + z + z ^ 2 / 2 + z ^ 3 / 6 + z ^ 4 / 24 +
     1097 * z ^ 5 / 120000 + 161 * z ^ 6 / 120000 + z ^ 7 / 24000
@@ -118,20 +120,21 @@ noncomputable def dopri5Poly2 (z : ℂ) : ℂ :=
 lemma dopri5Poly2_def (z : ℂ) :
     dopri5Poly2 z =
       1 + z + z ^ 2 / 2 + z ^ 3 / 6 + z ^ 4 / 24 +
-        1097 * z ^ 5 / 120000 + 161 * z ^ 6 / 120000 + z ^ 7 / 24000 := rfl
+        1097 * z ^ 5 / 120000 + 161 * z ^ 6 / 120000 + z ^ 7 / 24000 := by rfl
 
 /-- Linear stability domain of DOPRI5: $\mathcal{D}_{\mathrm{DP}} =
 \{z \in \mathbb{C} \mid |F_1(z)| < 1 \land |F_2(z)| < 1\}$. -/
+@[nolint defsWithUnderscore]
 def stabilityDomainDP : Set ℂ := {z : ℂ | ‖dopri5Poly1 z‖ < 1 ∧ ‖dopri5Poly2 z‖ < 1}
 
 /-- Definitional unfolding of `stabilityDomainDP`. -/
 lemma stabilityDomainDP_def :
-    stabilityDomainDP = {z : ℂ | ‖dopri5Poly1 z‖ < 1 ∧ ‖dopri5Poly2 z‖ < 1} := rfl
+    stabilityDomainDP = {z : ℂ | ‖dopri5Poly1 z‖ < 1 ∧ ‖dopri5Poly2 z‖ < 1} := by rfl
 
 /-- Membership characterization for `stabilityDomainDP`. -/
 @[simp, grind =]
 lemma mem_stabilityDomainDP_iff {z : ℂ} :
-    z ∈ stabilityDomainDP ↔ ‖dopri5Poly1 z‖ < 1 ∧ ‖dopri5Poly2 z‖ < 1 := Iff.rfl
+    z ∈ stabilityDomainDP ↔ ‖dopri5Poly1 z‖ < 1 ∧ ‖dopri5Poly2 z‖ < 1 := by exact Iff.rfl
 
 private lemma tendsto_pow_mul_const_zero_iff {w y₀ : ℂ} (hy₀ : y₀ ≠ 0) :
     Filter.Tendsto (fun k : ℕ ↦ w ^ k * y₀) Filter.atTop (𝓝 0) ↔ ‖w‖ < 1 := by
@@ -171,6 +174,7 @@ section StageEquations
 
 /-- The seven Dormand–Prince DOPRI5 stage increments $\mathbf{k}_1, \dots, \mathbf{k}_7 \in E$
 for an ODE $\mathbf{h}'(t) = \mathbf{f}(t, \mathbf{h}(t))$ at $(t_0, s, \mathbf{h}_k)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dopri5Stages {E : Type*} [AddCommGroup E] [Module ℝ E]
     (f : ℝ → E → E) (t₀ s : ℝ) (h_k : E) : Fin 7 → E :=
   let k₁ := s • f t₀ h_k
@@ -209,10 +213,11 @@ lemma dopri5Stages_def {E : Type*} [AddCommGroup E] [Module ℝ E]
       let k₇ := s • f (t₀ + s)
         (h_k + (35 / 384 : ℝ) • k₁ + (500 / 1113 : ℝ) • k₃ +
           (125 / 192 : ℝ) • k₄ - (2187 / 6784 : ℝ) • k₅ + (11 / 84 : ℝ) • k₆)
-      ![k₁, k₂, k₃, k₄, k₅, k₆, k₇] := rfl
+      ![k₁, k₂, k₃, k₄, k₅, k₆, k₇] := by rfl
 
 /-- Fifth-order Dormand–Prince DOPRI5 one-step update $\mathbf{h}_{k+1}$ (using the canonical
 FSAL weight $\frac{125}{192}$ on $\mathbf{k}_4$). -/
+@[nolint defsWithUnderscore]
 noncomputable def dopri5Step {E : Type*} [AddCommGroup E] [Module ℝ E]
     (f : ℝ → E → E) (t₀ s : ℝ) (h_k : E) : E :=
   let k := dopri5Stages f t₀ s h_k
@@ -225,10 +230,11 @@ lemma dopri5Step_def {E : Type*} [AddCommGroup E] [Module ℝ E]
     dopri5Step f t₀ s h_k =
       let k := dopri5Stages f t₀ s h_k
       h_k + (35 / 384 : ℝ) • k 0 + (500 / 1113 : ℝ) • k 2 + (125 / 192 : ℝ) • k 3 -
-        (2187 / 6784 : ℝ) • k 4 + (11 / 84 : ℝ) • k 5 := rfl
+        (2187 / 6784 : ℝ) • k 4 + (11 / 84 : ℝ) • k 5 := by rfl
 
 /-- Embedded fourth-order Dormand–Prince DOPRI5 step $\mathbf{h}'_{k+1}$ used for local error
 estimation. -/
+@[nolint defsWithUnderscore]
 noncomputable def dopri5EmbeddedStep {E : Type*} [AddCommGroup E] [Module ℝ E]
     (f : ℝ → E → E) (t₀ s : ℝ) (h_k : E) : E :=
   let k := dopri5Stages f t₀ s h_k
@@ -241,23 +247,24 @@ lemma dopri5EmbeddedStep_def {E : Type*} [AddCommGroup E] [Module ℝ E]
     dopri5EmbeddedStep f t₀ s h_k =
       let k := dopri5Stages f t₀ s h_k
       h_k + (5179 / 57600 : ℝ) • k 0 + (7571 / 16695 : ℝ) • k 2 + (393 / 640 : ℝ) • k 3 -
-        (92097 / 339200 : ℝ) • k 4 + (187 / 2100 : ℝ) • k 5 + (1 / 40 : ℝ) • k 6 := rfl
+        (92097 / 339200 : ℝ) • k 4 + (187 / 2100 : ℝ) • k 5 + (1 / 40 : ℝ) • k 6 := by rfl
 
 /-- First-Same-As-Last (FSAL) property of DOPRI5 on autonomous vector fields: the seventh stage
 equals $s\,\mathbf{g}(\mathbf{h}_{k+1})$. -/
 theorem dopri5Stages_six_fsal {E : Type*} [AddCommGroup E] [Module ℝ E]
     (g : E → E) (t₀ s : ℝ) (h_k : E) :
-    dopri5Stages (fun _ y ↦ g y) t₀ s h_k 6 = s • g (dopri5Step (fun _ y ↦ g y) t₀ s h_k) :=
+    dopri5Stages (fun _ y ↦ g y) t₀ s h_k 6 = s • g (dopri5Step (fun _ y ↦ g y) t₀ s h_k) := by
   rfl
 
 /-- Dormand–Prince DOPRI5 adaptive step-size selection formula
 $s_{\mathrm{opt}} = s \bigl(\frac{\epsilon s}{2\,\mathrm{err}}\bigr)^{1/5}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dopri5AdaptiveStepSize (s eps err : ℝ) : ℝ :=
   s * (eps * s / (2 * err)) ^ ((1 : ℝ) / 5)
 
 /-- Definitional unfolding of `dopri5AdaptiveStepSize`. -/
 lemma dopri5AdaptiveStepSize_def (s eps err : ℝ) :
-    dopri5AdaptiveStepSize s eps err = s * (eps * s / (2 * err)) ^ ((1 : ℝ) / 5) := rfl
+    dopri5AdaptiveStepSize s eps err = s * (eps * s / (2 * err)) ^ ((1 : ℝ) / 5) := by rfl
 
 /-- Positivity of `dopri5AdaptiveStepSize` when step size, tolerance, and error are positive. -/
 lemma dopri5AdaptiveStepSize_pos {s eps err : ℝ} (hs : 0 < s) (heps : 0 < eps)
@@ -322,6 +329,7 @@ end StageEquations
 section ButcherTableauRealization
 
 /-- Butcher tableau representation of the 7-stage fifth-order DOPRI5 method. -/
+@[nolint defsWithUnderscore]
 noncomputable def dopri5Tableau : ButcherTableau 7 where
   matrix := ![
     ![0, 0, 0, 0, 0, 0, 0],
@@ -349,9 +357,10 @@ lemma dopri5Tableau_def :
       ]
       weights := ![35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84, 0]
       nodes := ![0, 1 / 5, 3 / 10, 4 / 5, 8 / 9, 1, 1]
-    } := rfl
+    } := by rfl
 
 /-- Butcher tableau representation of the embedded fourth-order DOPRI5 method. -/
+@[nolint defsWithUnderscore]
 noncomputable def dopri5EmbeddedTableau : ButcherTableau 7 where
   matrix := dopri5Tableau.matrix
   weights := ![5179 / 57600, 0, 7571 / 16695, 393 / 640, -92097 / 339200, 187 / 2100, 1 / 40]
@@ -363,10 +372,11 @@ lemma dopri5EmbeddedTableau_def :
       matrix := dopri5Tableau.matrix
       weights := ![5179 / 57600, 0, 7571 / 16695, 393 / 640, -92097 / 339200, 187 / 2100, 1 / 40]
       nodes := dopri5Tableau.nodes
-    } := rfl
+    } := by rfl
 
 /-- Embedded Runge–Kutta Butcher tableau pairing the 5th-order DOPRI5 primary weights with the
 4th-order DOPRI5 embedded weights on the shared 7-stage explicit Butcher matrix and nodes. -/
+@[nolint defsWithUnderscore]
 noncomputable def dopri5EmbeddedButcherTableau : EmbeddedButcherTableau 7 where
   toButcherTableau := dopri5Tableau
   embeddedWeights := dopri5EmbeddedTableau.weights
@@ -375,17 +385,17 @@ noncomputable def dopri5EmbeddedButcherTableau : EmbeddedButcherTableau 7 where
 lemma dopri5EmbeddedButcherTableau_def :
     dopri5EmbeddedButcherTableau =
       { toButcherTableau := dopri5Tableau
-        embeddedWeights := dopri5EmbeddedTableau.weights } := rfl
+        embeddedWeights := dopri5EmbeddedTableau.weights } := by rfl
 
 /-- The primary Butcher tableau of `dopri5EmbeddedButcherTableau` is `dopri5Tableau`. -/
 @[simp, grind =]
 lemma dopri5EmbeddedButcherTableau_toButcherTableau :
-    dopri5EmbeddedButcherTableau.toButcherTableau = dopri5Tableau := rfl
+    dopri5EmbeddedButcherTableau.toButcherTableau = dopri5Tableau := by rfl
 
 /-- The embedded Butcher tableau of `dopri5EmbeddedButcherTableau` is `dopri5EmbeddedTableau`. -/
 @[simp, grind =]
 lemma dopri5EmbeddedButcherTableau_embeddedTableau :
-    dopri5EmbeddedButcherTableau.embeddedTableau = dopri5EmbeddedTableau := rfl
+    dopri5EmbeddedButcherTableau.embeddedTableau = dopri5EmbeddedTableau := by rfl
 
 /-- `dopri5Tableau` is an explicit Butcher tableau. -/
 theorem isExplicit_dopri5Tableau : dopri5Tableau.IsExplicit := by

@@ -11,7 +11,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2207_01618.Background
 public import Papers.arxiv_2207_01618.BrownianBridgeModel
+public import Papers.arxiv_2207_01618.RiceLaguerre
 
 /-!
 # Limiting Properties of Expected Path Length, Diffusion MLE, and Radius of Gyration
@@ -85,23 +87,30 @@ Section 5.2, and Section 6.1 of `arXiv:2207.01618v1`:
 ## Source correspondence
 
 * `cbs_project.tex` (`arXiv:2207.01618v1`):
-  * Section 4.1.3 (`\label{subsec:limits}`, lines 366–395):
+  * Section 4.1.3 (`cbs_project.tex:366–395`):
     `expectedPathLengthFun` and all parameter limit theorems.
-  * Section 4.2 (`\label{eq:likelihood}`, Equation (6), lines 398–426):
+  * Section 4.2 (Equation (6), `cbs_project.tex:398–426`):
     `bridgeObsPDF`, `diffusionLikelihood`, `diffusionVarianceMLE`,
     `diffusionLikelihood_le_at_sqrt_mle`.
-  * Section 4.3 (`\label{subsec:rogtheory}`, Equation (7), lines 429–443) and
-    Section 5.2 (`\label{subsec:rog}`, lines 505–509):
+  * Section 4.3 (Equation (7), `cbs_project.tex:429–443`) and
+    Section 5.2 (`cbs_project.tex:505–509`):
     `pathCenter`, `radiusOfGyration`, `mean_sq_dist_eq_radiusOfGyration_sq_add`,
     `radiusOfGyration_le_sqrt_mean_sq_dist`, `rogRelativeError`.
-  * Section 6.1 (lines 612–621): `gapPathLengthEstimator`, `norm_le_gapPathLengthEstimator`.
+  * Section 6.1 (`cbs_project.tex:612–621`): `gapPathLengthEstimator`,
+    `norm_le_gapPathLengthEstimator`.
 
 ## Formalization Notes
 
-None in this module.
+* Section 4.2, Equation (6) (`cbs_project.tex:404, 422–424`): for `2m + 1` points
+  `(z₀, t₀), ..., (z_{2m}, t_{2m})`, the paper writes `∏_{k=0}^n f_k(z_{2k+1})`, which goes out of
+  bounds at `k = n` (`z_{2n+1}`, `z_{2n+2}`). `diffusionLikelihood` indexes over the `m` bridge
+  segments `Finset.range m` (`k = 0, ..., m - 1`), matching Figure 1 (`cbs_project.tex:128–133`).
+* Section 4.3, Equation (7) (`cbs_project.tex:431–435`): `radiusOfGyration` uses `‖z_i - z_c‖²`
+  (supplying the omitted subscript `i` in `cbs_project.tex:433`) over 1-based indices
+  `i ∈ Finset.Icc 1 n` (`1, ..., n`), matching `z_c = (1/n) ∑_{i=1}^n z_i`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -127,11 +136,11 @@ def expectedPathLengthFun (σ_m T : ℝ) (d : EuclideanSpace ℝ (Fin 2)) (n : �
 theorem expectedPathLengthFun_def (σ_m T : ℝ) (d : EuclideanSpace ℝ (Fin 2)) (n : ℝ) :
     expectedPathLengthFun σ_m T d n =
       σ_m * Real.sqrt (T * (n - 1)) * Real.sqrt (Real.pi / 2) *
-        laguerreHalf (-‖d‖ ^ 2 / (2 * σ_m ^ 2 * T * (n - 1))) :=
+        laguerreHalf (-‖d‖ ^ 2 / (2 * σ_m ^ 2 * T * (n - 1))) := by
   rfl
 
 /-- Agreement of `expectedPathLengthFun` with `E[ℓ^n(Z)]` from Equation (4)
-(`\label{eq:pathlengthexpectation}`, Section 4.1.3 line 370). -/
+(`cbs_project.tex:356`, Section 4.1.3 `cbs_project.tex:370`). -/
 theorem expectation_uniformDiscretePathLength_eq_expectedPathLengthFun
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {W₁ W₂ : ℝ≥0 → Ω → ℝ}
     (hW₁ : IsPreBrownianReal W₁ P) (hW₂ : IsPreBrownianReal W₂ P)
@@ -139,8 +148,8 @@ theorem expectation_uniformDiscretePathLength_eq_expectedPathLengthFun
     {σ_m : ℝ} {T : ℝ≥0} (hσ : 0 < σ_m) (hT : 0 < T) (d : EuclideanSpace ℝ (Fin 2))
     {n : ℕ} (hn : 2 ≤ n) :
     ∫ ω, uniformDiscretePathLength n T (generalBrownianBridge2D σ_m T d W₁ W₂) ω ∂P =
-      expectedPathLengthFun σ_m (T : ℝ) d (n : ℝ) :=
-  expectation_uniformDiscretePathLength hW₁ hW₂ hIndep hσ hT d hn
+      expectedPathLengthFun σ_m (T : ℝ) d (n : ℝ) := by
+  exact expectation_uniformDiscretePathLength hW₁ hW₂ hIndep hσ hT d hn
 
 /-- **Lower bound `‖d‖ ≤ f(σ_m, T, d, n)`** (Section 4.1.2 line 362 and Section 4.1.3 line 388):
 for `0 < σ_m`, `0 < T`, and `1 < n`, `‖d‖ ≤ expectedPathLengthFun σ_m T d n`. -/
@@ -170,7 +179,7 @@ theorem expectedPathLengthFun_zero_dist {σ_m T n : ℝ} (hT : 0 ≤ T) (hn : 1 
 
 /-- Master small-scale limit: for `0 ≤ A`,
 `lim_{s → 0⁺} s * √(π / 2) * L_{1/2}(-A² / (2 s²)) = A`, derived from Equation (5)
-(`\label{eq:limit}`, `tendsto_sqrt_pi_div_two_mul_laguerreHalf`). -/
+(`cbs_project.tex:374`, `tendsto_sqrt_pi_div_two_mul_laguerreHalf`). -/
 theorem tendsto_scale_mul_laguerreHalf_nhdsGT_zero {A : ℝ} (hA : 0 ≤ A) :
     Tendsto (fun s : ℝ ↦ s * Real.sqrt (Real.pi / 2) * laguerreHalf (-A ^ 2 / (2 * s ^ 2)))
       (𝓝[>] 0) (𝓝 A) := by
@@ -377,7 +386,7 @@ def gapPathLengthEstimator (σ_hat T : ℝ) (d : EuclideanSpace ℝ (Fin 2)) : �
 theorem gapPathLengthEstimator_def (σ_hat T : ℝ) (d : EuclideanSpace ℝ (Fin 2)) :
     gapPathLengthEstimator σ_hat T d =
       σ_hat * Real.sqrt (T * (T - 1)) * Real.sqrt (Real.pi / 2) *
-        laguerreHalf (-‖d‖ ^ 2 / (2 * σ_hat ^ 2 * T * (T - 1))) :=
+        laguerreHalf (-‖d‖ ^ 2 / (2 * σ_hat ^ 2 * T * (T - 1))) := by
   rfl
 
 /-- **Lower bound `‖d‖ ≤ L̂`** (Section 6.1, line 620):
@@ -385,8 +394,8 @@ for `0 < σ̂_m` and `1 < T`, the gap path-length estimator is bounded below by 
 distance `‖d‖`. -/
 theorem norm_le_gapPathLengthEstimator {σ_hat T : ℝ} (hσ : 0 < σ_hat) (hT : 1 < T)
     (d : EuclideanSpace ℝ (Fin 2)) :
-    ‖d‖ ≤ gapPathLengthEstimator σ_hat T d :=
-  norm_le_expectedPathLengthFun hσ ( zero_lt_one.trans hT ) hT d
+    ‖d‖ ≤ gapPathLengthEstimator σ_hat T d := by
+  exact norm_le_expectedPathLengthFun hσ (zero_lt_one.trans hT) hT d
 
 end GapEstimator
 
@@ -400,11 +409,21 @@ section DiffusionLikelihood
 def bridgeSegmentHorizon (t : ℕ → ℝ) (k : ℕ) : ℝ :=
   t (2 * k + 2) - t (2 * k)
 
+/-- Definitional unfolding of `bridgeSegmentHorizon`. -/
+theorem bridgeSegmentHorizon_def (t : ℕ → ℝ) (k : ℕ) :
+    bridgeSegmentHorizon t k = t (2 * k + 2) - t (2 * k) := by
+  rfl
+
 /-- **Displacement `d_k = z_{2k+2} - z_{2k}`** of the `k`-th estimation bridge
 (Section 4.2, line 409). -/
 def bridgeSegmentDisp (z : ℕ → EuclideanSpace ℝ (Fin 2)) (k : ℕ) :
     EuclideanSpace ℝ (Fin 2) :=
   z (2 * k + 2) - z (2 * k)
+
+/-- Definitional unfolding of `bridgeSegmentDisp`. -/
+theorem bridgeSegmentDisp_def (z : ℕ → EuclideanSpace ℝ (Fin 2)) (k : ℕ) :
+    bridgeSegmentDisp z k = z (2 * k + 2) - z (2 * k) := by
+  rfl
 
 /-- **Mean `m_k(u) = (u / T_k) d_k`** of the `k`-th estimation bridge at relative time
 `u ∈ [0, T_k]` (Section 4.2, line 410). -/
@@ -412,10 +431,21 @@ def bridgeSegmentMean (z : ℕ → EuclideanSpace ℝ (Fin 2)) (t : ℕ → ℝ)
     EuclideanSpace ℝ (Fin 2) :=
   bridgeMean (bridgeSegmentHorizon t k) (bridgeSegmentDisp z k) u
 
+/-- Definitional unfolding of `bridgeSegmentMean`. -/
+theorem bridgeSegmentMean_def (z : ℕ → EuclideanSpace ℝ (Fin 2)) (t : ℕ → ℝ) (k : ℕ) (u : ℝ) :
+    bridgeSegmentMean z t k u =
+      bridgeMean (bridgeSegmentHorizon t k) (bridgeSegmentDisp z k) u := by
+  rfl
+
 /-- **Per-coordinate variance `s_k²(u) = σ_m² u (T_k - u) / T_k`** of the `k`-th estimation bridge
 at relative time `u ∈ [0, T_k]` (Section 4.2, line 411). -/
 def bridgeSegmentVar (σ_m : ℝ) (t : ℕ → ℝ) (k : ℕ) (u : ℝ) : ℝ :=
   bridgeVar σ_m (bridgeSegmentHorizon t k) u
+
+/-- Definitional unfolding of `bridgeSegmentVar`. -/
+theorem bridgeSegmentVar_def (σ_m : ℝ) (t : ℕ → ℝ) (k : ℕ) (u : ℝ) :
+    bridgeSegmentVar σ_m t k u = bridgeVar σ_m (bridgeSegmentHorizon t k) u := by
+  rfl
 
 /-- **Observation probability density function `f_k(w)`** for the midpoint realization `z_{2k+1}`
 at time `t_{2k+1}` on the `k`-th Brownian bridge between `(z_{2k}, t_{2k})` and
@@ -435,11 +465,12 @@ theorem bridgeObsPDF_def (σ_m : ℝ) (z : ℕ → EuclideanSpace ℝ (Fin 2)) (
     bridgeObsPDF σ_m z t k w =
       (2 * Real.pi * bridgeSegmentVar σ_m t k (t (2 * k + 1) - t (2 * k)))⁻¹ *
         Real.exp (-‖w - z (2 * k) - bridgeSegmentMean z t k (t (2 * k + 1) - t (2 * k))‖ ^ 2 /
-          (2 * bridgeSegmentVar σ_m t k (t (2 * k + 1) - t (2 * k)))) :=
+          (2 * bridgeSegmentVar σ_m t k (t (2 * k + 1) - t (2 * k)))) := by
   rfl
 
-/-- Identification of `bridgeObsPDF` with `isotropicBivariateNormalPDF` (`\label{def:pdf2}`,
-Section 4.2 line 420) when `t_{2k} ≤ t_{2k+1} ≤ t_{2k+2}` and `0 < T_k`. -/
+/-- Identification of `bridgeObsPDF` with `isotropicBivariateNormalPDF` (Definition A.2,
+`cbs_project.tex:707–712`, Section 4.2 `cbs_project.tex:420`) when `t_{2k} ≤ t_{2k+1} ≤ t_{2k+2}`
+and `0 < T_k`. -/
 theorem bridgeObsPDF_eq_isotropicBivariateNormalPDF (σ_m : ℝ)
     (z : ℕ → EuclideanSpace ℝ (Fin 2)) (t : ℕ → ℝ) (k : ℕ)
     (h1 : t (2 * k) ≤ t (2 * k + 1)) (h2 : t (2 * k + 1) ≤ t (2 * k + 2))
@@ -466,7 +497,7 @@ def diffusionLikelihood (m : ℕ) (z : ℕ → EuclideanSpace ℝ (Fin 2)) (t : 
 theorem diffusionLikelihood_def (m : ℕ) (z : ℕ → EuclideanSpace ℝ (Fin 2)) (t : ℕ → ℝ)
     (σ_m : ℝ) :
     diffusionLikelihood m z t σ_m =
-      ∏ k ∈ Finset.range m, bridgeObsPDF σ_m z t k (z (2 * k + 1)) :=
+      ∏ k ∈ Finset.range m, bridgeObsPDF σ_m z t k (z (2 * k + 1)) := by
   rfl
 
 /-- Time-geometry factor `τ_k = (t_{2k+1} - t_{2k})(t_{2k+2} - t_{2k+1}) / (t_{2k+2} - t_{2k})`
@@ -476,18 +507,32 @@ def bridgeSegmentTimeFactor (t : ℕ → ℝ) (k : ℕ) : ℝ :=
   let Tk := bridgeSegmentHorizon t k
   u * (Tk - u) / Tk
 
+/-- Definitional unfolding of `bridgeSegmentTimeFactor`. -/
+theorem bridgeSegmentTimeFactor_def (t : ℕ → ℝ) (k : ℕ) :
+    bridgeSegmentTimeFactor t k =
+      (t (2 * k + 1) - t (2 * k)) * (bridgeSegmentHorizon t k - (t (2 * k + 1) - t (2 * k))) /
+        bridgeSegmentHorizon t k := by
+  rfl
+
 /-- Factorization
 `bridgeSegmentVar σ_m t k (t_{2k+1} - t_{2k}) = σ_m² * bridgeSegmentTimeFactor t k`. -/
 theorem bridgeSegmentVar_eq_mul_timeFactor (σ_m : ℝ) (t : ℕ → ℝ) (k : ℕ) :
     bridgeSegmentVar σ_m t k (t (2 * k + 1) - t (2 * k)) =
-      σ_m ^ 2 * bridgeSegmentTimeFactor t k :=
-  rfl
+      σ_m ^ 2 * bridgeSegmentTimeFactor t k := by
+  rw [bridgeSegmentVar_def, bridgeVar_def, bridgeSegmentTimeFactor_def]
 
 /-- Normalized squared midpoint residual of the `k`-th bridge segment:
 `R_k = ‖z_{2k+1} - z_{2k} - m_k(t_{2k+1} - t_{2k})‖² / τ_k`. -/
 def bridgeNormalizedSqResidual (z : ℕ → EuclideanSpace ℝ (Fin 2)) (t : ℕ → ℝ) (k : ℕ) : ℝ :=
   ‖z (2 * k + 1) - z (2 * k) - bridgeSegmentMean z t k (t (2 * k + 1) - t (2 * k))‖ ^ 2 /
     bridgeSegmentTimeFactor t k
+
+/-- Definitional unfolding of `bridgeNormalizedSqResidual`. -/
+theorem bridgeNormalizedSqResidual_def (z : ℕ → EuclideanSpace ℝ (Fin 2)) (t : ℕ → ℝ) (k : ℕ) :
+    bridgeNormalizedSqResidual z t k =
+      ‖z (2 * k + 1) - z (2 * k) - bridgeSegmentMean z t k (t (2 * k + 1) - t (2 * k))‖ ^ 2 /
+        bridgeSegmentTimeFactor t k := by
+  rfl
 
 /-- **Closed-form Maximum Likelihood Estimator `σ̂_m²`** for the diffusion variance `σ_m²`
 maximizing the likelihood `diffusionLikelihood m z t` (Section 4.2, lines 422–426):
@@ -498,7 +543,7 @@ def diffusionVarianceMLE (m : ℕ) (z : ℕ → EuclideanSpace ℝ (Fin 2)) (t :
 /-- Definitional unfolding of `diffusionVarianceMLE`. -/
 theorem diffusionVarianceMLE_def (m : ℕ) (z : ℕ → EuclideanSpace ℝ (Fin 2)) (t : ℕ → ℝ) :
     diffusionVarianceMLE m z t =
-      (∑ k ∈ Finset.range m, bridgeNormalizedSqResidual z t k) / (2 * (m : ℝ)) :=
+      (∑ k ∈ Finset.range m, bridgeNormalizedSqResidual z t k) / (2 * (m : ℝ)) := by
   rfl
 
 /-- Explicit product-exponential factorization of `diffusionLikelihood`:
@@ -630,7 +675,7 @@ def pathCenter (n : ℕ) (z : ℕ → EuclideanSpace ℝ (Fin 2)) :
 
 /-- Definitional unfolding of `pathCenter`. -/
 theorem pathCenter_def (n : ℕ) (z : ℕ → EuclideanSpace ℝ (Fin 2)) :
-    pathCenter n z = (n : ℝ)⁻¹ • ∑ i ∈ Finset.Icc 1 n, z i :=
+    pathCenter n z = (n : ℝ)⁻¹ • ∑ i ∈ Finset.Icc 1 n, z i := by
   rfl
 
 /-- **Radius of Gyration (`RoG`)** of a planar path `P = ((z_1, t_1), ..., (z_n, t_n))`
@@ -642,13 +687,13 @@ def radiusOfGyration (n : ℕ) (z : ℕ → EuclideanSpace ℝ (Fin 2)) : ℝ :=
 /-- Definitional unfolding of `radiusOfGyration`. -/
 theorem radiusOfGyration_def (n : ℕ) (z : ℕ → EuclideanSpace ℝ (Fin 2)) :
     radiusOfGyration n z =
-      Real.sqrt ((n : ℝ)⁻¹ * ∑ i ∈ Finset.Icc 1 n, ‖z i - pathCenter n z‖ ^ 2) :=
+      Real.sqrt ((n : ℝ)⁻¹ * ∑ i ∈ Finset.Icc 1 n, ‖z i - pathCenter n z‖ ^ 2) := by
   rfl
 
 /-- `radiusOfGyration n z` is always nonnegative. -/
 theorem radiusOfGyration_nonneg (n : ℕ) (z : ℕ → EuclideanSpace ℝ (Fin 2)) :
-    0 ≤ radiusOfGyration n z :=
-  Real.sqrt_nonneg _
+    0 ≤ radiusOfGyration n z := by
+  exact Real.sqrt_nonneg _
 
 /-- Squared Radius of Gyration:
 `(radiusOfGyration n z)² = (1 / n) ∑_{i=1}^n ‖z_i - z_c‖²`. -/
@@ -734,37 +779,37 @@ def rogRelativeError (n : ℕ) (zAfter zBefore : ℕ → EuclideanSpace ℝ (Fin
 /-- Definitional unfolding of `rogRelativeError`. -/
 theorem rogRelativeError_def (n : ℕ) (zAfter zBefore : ℕ → EuclideanSpace ℝ (Fin 2)) :
     rogRelativeError n zAfter zBefore =
-      radiusOfGyration n zAfter / radiusOfGyration n zBefore :=
+      radiusOfGyration n zAfter / radiusOfGyration n zBefore := by
   rfl
 
 /-- `rogRelativeError n zAfter zBefore` is always nonnegative. -/
 theorem rogRelativeError_nonneg (n : ℕ) (zAfter zBefore : ℕ → EuclideanSpace ℝ (Fin 2)) :
-    0 ≤ rogRelativeError n zAfter zBefore :=
-  div_nonneg (radiusOfGyration_nonneg n zAfter) (radiusOfGyration_nonneg n zBefore)
+    0 ≤ rogRelativeError n zAfter zBefore := by
+  exact div_nonneg (radiusOfGyration_nonneg n zAfter) (radiusOfGyration_nonneg n zBefore)
 
 /-- Perfect RoG estimation corresponds to `rogRelativeError = 1`
 (Section 5.2, line 509). -/
 theorem rogRelativeError_eq_one_iff (n : ℕ) (zAfter zBefore : ℕ → EuclideanSpace ℝ (Fin 2))
     (hBefore : 0 < radiusOfGyration n zBefore) :
     rogRelativeError n zAfter zBefore = 1 ↔
-      radiusOfGyration n zAfter = radiusOfGyration n zBefore :=
-  div_eq_one_iff_eq hBefore.ne'
+      radiusOfGyration n zAfter = radiusOfGyration n zBefore := by
+  exact div_eq_one_iff_eq hBefore.ne'
 
 /-- Underestimation of the Radius of Gyration corresponds to `rogRelativeError < 1`
 (Section 5.2, line 509). -/
 theorem rogRelativeError_lt_one_iff (n : ℕ) (zAfter zBefore : ℕ → EuclideanSpace ℝ (Fin 2))
     (hBefore : 0 < radiusOfGyration n zBefore) :
     rogRelativeError n zAfter zBefore < 1 ↔
-      radiusOfGyration n zAfter < radiusOfGyration n zBefore :=
-  div_lt_one hBefore
+      radiusOfGyration n zAfter < radiusOfGyration n zBefore := by
+  exact div_lt_one hBefore
 
 /-- Overestimation of the Radius of Gyration corresponds to `1 < rogRelativeError`
 (Section 5.2, line 509). -/
 theorem one_lt_rogRelativeError_iff (n : ℕ) (zAfter zBefore : ℕ → EuclideanSpace ℝ (Fin 2))
     (hBefore : 0 < radiusOfGyration n zBefore) :
     1 < rogRelativeError n zAfter zBefore ↔
-      radiusOfGyration n zBefore < radiusOfGyration n zAfter :=
-  one_lt_div hBefore
+      radiusOfGyration n zBefore < radiusOfGyration n zAfter := by
+  exact one_lt_div hBefore
 
 end RadiusOfGyration
 

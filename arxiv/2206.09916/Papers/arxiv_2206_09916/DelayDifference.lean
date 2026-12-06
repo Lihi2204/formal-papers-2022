@@ -89,29 +89,28 @@ convergence factor, and convergence time over finite-dimensional real state spac
 
 ## Source correspondence
 
-Formalized from `main.tex` (`arXiv:2206.09916v1`, Section II
-`\label{sec::prelim}`):
-- `\eqref{eq::spectral_formula}`:
+Formalized from `main.tex` (`arXiv:2206.09916v1`, Section II, lines 391–437):
+- Eq. (3) (`main.tex:396-398`):
   `Papers.arxiv_2206_09916.tendsto_norm_pow_delayCompanionMatrix`,
   `Papers.arxiv_2206_09916.tendsto_norm_pow_one_add_smul`.
-- `\eqref{eq::delay_difference}`: `Papers.arxiv_2206_09916.delayDiffTraj`,
+- Eq. (4) (`main.tex:407-410`): `Papers.arxiv_2206_09916.delayDiffTraj`,
   `Papers.arxiv_2206_09916.delayDiffTraj_def`,
   `Papers.arxiv_2206_09916.delayDiffTraj_le_zero`,
   `Papers.arxiv_2206_09916.delayDiffTraj_succ`,
   `Papers.arxiv_2206_09916.delayCompanionMatrix`,
   `Papers.arxiv_2206_09916.delayDiffTraj_lifted_eq`.
-- `\eqref{eq::char_dis}`: `Papers.arxiv_2206_09916.delayCharPoly`,
+- Eq. (5) (`main.tex:412-414`): `Papers.arxiv_2206_09916.delayCharPoly`,
   `Papers.arxiv_2206_09916.delayCharPoly_def`,
   `Papers.arxiv_2206_09916.charpoly_delayCompanionMatrix`.
-- `\label{thm::rate_discrete}` (with discrete delay `d : ℕ`):
+- Theorem II.1 (`main.tex:417-419`, with discrete delay `d : ℕ`):
   `Papers.arxiv_2206_09916.isDelayAsympStable_iff_isSchurStable`,
   `Papers.arxiv_2206_09916.isDelayAsympStable_iff_roots_norm_lt_one`.
-- `\eqref{eq::delta_rang}`: `Papers.arxiv_2206_09916.isDelayAsympStable_zero_of_spectrum`.
-- `\eqref{eq::asym_rate}` and `\eqref{eq::r0}`: `Papers.arxiv_2206_09916.delayAsympFactor`,
+- Eq. (6) (`main.tex:421-423`): `Papers.arxiv_2206_09916.isDelayAsympStable_zero_of_spectrum`.
+- Eq. (7) and Eq. (9) (`main.tex:425-436`): `Papers.arxiv_2206_09916.delayAsympFactor`,
   `Papers.arxiv_2206_09916.isDelayAsympStable_iff_delayAsympFactor_lt_one`,
   `Papers.arxiv_2206_09916.delayAsympFactor_zero_eq`,
   `Papers.arxiv_2206_09916.tendsto_norm_pow_one_add_smul`.
-- Section II, line 431 ($\mathsf{t}_d = 1 / \log(1 / \mathsf{r}_d)$):
+- Section II, Eq. (8) (`main.tex:430-432`, $\mathsf{t}_d = 1 / \log(1 / \mathsf{r}_d)$):
   `Papers.arxiv_2206_09916.delayConvergenceTime`,
   `Papers.arxiv_2206_09916.delayConvergenceTime_def`,
   `Papers.arxiv_2206_09916.delayConvergenceTime_pos`,
@@ -119,7 +118,10 @@ Formalized from `main.tex` (`arXiv:2206.09916v1`, Section II
 
 ## Formalization Notes
 
-None.
+Delay $d$ in Theorem II.1 (`main.tex:417`, printed $d \in \mathbb{R}_{\ge 0}$) is modeled over
+discrete delays `d : ℕ`, and `delayAsympFactor` is defined via the companion spectral radius
+(justified by Gelfand's formula `tendsto_norm_pow_delayCompanionMatrix`) rather than as an explicit
+$\sup_{x(0)\ne 0}\lim_{k\to\infty}$ ratio as in Eq. (7) (`main.tex:425-427`).
 -/
 
 public section

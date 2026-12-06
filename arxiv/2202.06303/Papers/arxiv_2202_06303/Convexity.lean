@@ -121,7 +121,7 @@ Anchored to `arXiv:2202.06303v1` (Subsection 2.3):
   `Papers.arxiv_2202_06303.convex_nonnegSqLeEpigraph`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 
@@ -134,27 +134,27 @@ reciprocal speed constraint `1 / v ≤ α`. -/
 noncomputable def socpX : ℝ := 2
 
 /-- Definitional value `socpX = 2`. -/
-lemma socpX_def : socpX = 2 := rfl
+lemma socpX_def : socpX = 2 := by rfl
 
 /-- Second spatial coordinate `y(v, α) = α - v` in the second-order cone reformulation of
 `1 / v ≤ α`. -/
 noncomputable def socpY (v α : ℝ) : ℝ := α - v
 
 /-- Definitional function equality for `Papers.arxiv_2202_06303.socpY`. -/
-lemma socpY_def : socpY = fun v α ↦ α - v := rfl
+lemma socpY_def : socpY = fun v α ↦ α - v := by rfl
 
 /-- Evaluation formula `socpY v α = α - v`. -/
-@[simp, grind =] lemma socpY_apply (v α : ℝ) : socpY v α = α - v := rfl
+@[simp, grind =] lemma socpY_apply (v α : ℝ) : socpY v α = α - v := by rfl
 
 /-- Scalar epigraph coordinate `z(v, α) = α + v` in the second-order cone reformulation of
 `1 / v ≤ α`. -/
 noncomputable def socpZ (v α : ℝ) : ℝ := α + v
 
 /-- Definitional function equality for `Papers.arxiv_2202_06303.socpZ`. -/
-lemma socpZ_def : socpZ = fun v α ↦ α + v := rfl
+lemma socpZ_def : socpZ = fun v α ↦ α + v := by rfl
 
 /-- Evaluation formula `socpZ v α = α + v`. -/
-@[simp, grind =] lemma socpZ_apply (v α : ℝ) : socpZ v α = α + v := rfl
+@[simp, grind =] lemma socpZ_apply (v α : ℝ) : socpZ v α = α + v := by rfl
 
 private lemma prodLp2_ext {x y : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin 2))}
     (h₁ : x.fst = y.fst) (h₂ : x.snd = y.snd) : x = y :=
@@ -206,21 +206,21 @@ noncomputable def socpAffineLift :
 /-- Definitional formula for `Papers.arxiv_2202_06303.socpAffineLift` on arbitrary pairs `p : ℝ ×
 ℝ`. -/
 lemma socpAffineLift_def (p : ℝ × ℝ) :
-    socpAffineLift p = WithLp.toLp 2 (p.2 + p.1, !₂[2, p.2 - p.1]) := rfl
+    socpAffineLift p = WithLp.toLp 2 (p.2 + p.1, !₂[2, p.2 - p.1]) := by rfl
 
 /-- Definitional formula for `Papers.arxiv_2202_06303.socpAffineLift` on explicit pairs `(v, α)`.
 -/
 lemma socpAffineLift_mk_def (v α : ℝ) :
-    socpAffineLift (v, α) = WithLp.toLp 2 (α + v, !₂[2, α - v]) := rfl
+    socpAffineLift (v, α) = WithLp.toLp 2 (α + v, !₂[2, α - v]) := by rfl
 
 /-- Scalar coordinate of `Papers.arxiv_2202_06303.socpAffineLift p`. -/
 @[simp, grind =] lemma socpAffineLift_fst (p : ℝ × ℝ) :
-    (socpAffineLift p).fst = p.2 + p.1 := rfl
+    (socpAffineLift p).fst = p.2 + p.1 := by rfl
 
 /-- Spatial `EuclideanSpace ℝ (Fin 2)` coordinate of `Papers.arxiv_2202_06303.socpAffineLift p`.
 -/
 @[simp, grind =] lemma socpAffineLift_snd (p : ℝ × ℝ) :
-    (socpAffineLift p).snd = !₂[2, p.2 - p.1] := rfl
+    (socpAffineLift p).snd = !₂[2, p.2 - p.1] := by rfl
 
 /-- Euclidean norm of the spatial component `(socpAffineLift (v, α)).snd`. -/
 theorem norm_socpAffineLift_snd (v α : ℝ) :
@@ -388,11 +388,11 @@ noncomputable def quadRelaxFun (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (x 0) ^ 2 - x 1
 
 /-- Definitional function equality for `Papers.arxiv_2202_06303.quadRelaxFun`. -/
-lemma quadRelaxFun_def : quadRelaxFun = fun x ↦ (x 0) ^ 2 - x 1 := rfl
+lemma quadRelaxFun_def : quadRelaxFun = fun x ↦ (x 0) ^ 2 - x 1 := by rfl
 
 /-- Evaluation formula `quadRelaxFun x = (x 0) ^ 2 - x 1`. -/
 @[simp, grind =] lemma quadRelaxFun_apply (x : EuclideanSpace ℝ (Fin 2)) :
-    quadRelaxFun x = (x 0) ^ 2 - x 1 := rfl
+    quadRelaxFun x = (x 0) ^ 2 - x 1 := by rfl
 
 /-- Euclidean gradient vector `∇f(x) = !₂[2 * x₀, -1]` of `Papers.arxiv_2202_06303.quadRelaxFun`.
 -/
@@ -400,19 +400,19 @@ noncomputable def quadRelaxGrad (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpac
   !₂[2 * x 0, -1]
 
 /-- Definitional function equality for `Papers.arxiv_2202_06303.quadRelaxGrad`. -/
-lemma quadRelaxGrad_def : quadRelaxGrad = fun x ↦ !₂[2 * x 0, -1] := rfl
+lemma quadRelaxGrad_def : quadRelaxGrad = fun x ↦ !₂[2 * x 0, -1] := by rfl
 
 /-- Explicit vector formula for `Papers.arxiv_2202_06303.quadRelaxGrad x`. -/
 lemma quadRelaxGrad_apply (x : EuclideanSpace ℝ (Fin 2)) :
-    quadRelaxGrad x = !₂[2 * x 0, -1] := rfl
+    quadRelaxGrad x = !₂[2 * x 0, -1] := by rfl
 
 /-- First coordinate `(quadRelaxGrad x) 0 = 2 * x 0`. -/
 @[simp, grind =] lemma quadRelaxGrad_zero (x : EuclideanSpace ℝ (Fin 2)) :
-    quadRelaxGrad x 0 = 2 * x 0 := rfl
+    quadRelaxGrad x 0 = 2 * x 0 := by rfl
 
 /-- Second coordinate `(quadRelaxGrad x) 1 = -1`. -/
 @[simp, grind =] lemma quadRelaxGrad_one (x : EuclideanSpace ℝ (Fin 2)) :
-    quadRelaxGrad x 1 = -1 := rfl
+    quadRelaxGrad x 1 = -1 := by rfl
 
 private lemma inner_quadRelaxGrad_eq (x v : EuclideanSpace ℝ (Fin 2)) :
     ⟪quadRelaxGrad x, v⟫_ℝ = 2 * x 0 * v 0 - v 1 := by

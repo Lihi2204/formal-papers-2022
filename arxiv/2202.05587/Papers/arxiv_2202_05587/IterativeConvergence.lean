@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohit Tekriwal, Joshua Miller,
    Jean-Baptiste Jeannin, "Formalization of Asymptotic Convergence for Stationary Iterative
-   Methods", arXiv:2202.05587, https://arxiv.org/abs/2202.05587. Original paper copyright (c)
+   Methods", arXiv:2202.05587v3, https://arxiv.org/abs/2202.05587v3. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,8 +23,8 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 /-!
 # Necessary and Sufficient Conditions for Stationary Iterative Convergence
 
-This module formalizes Section 3 and Appendices A--B of Tekriwal, Miller, and Jeannin
-(`arXiv:2202.05587`), establishing the necessary and sufficient spectral condition for asymptotic
+This module formalizes Sections 2--4 and Appendices A--E of Tekriwal, Miller, and Jeannin
+(`arXiv:2202.05587v3`), establishing the necessary and sufficient spectral condition for asymptotic
 convergence of stationary iterative methods `A1 * x_m + A2 * x_{m-1} = b` to `x = A⁻¹ *ᵥ b`
 for every initial guess `x0` whenever `A = A1 + A2` with `A` and `A1` invertible.
 
@@ -40,37 +40,44 @@ for every initial guess `x0` whenever `A = A1 + A2` with `A` and `A1` invertible
   `tendsto_matFrobNorm_jordanNormalMatrix_pow`, `tendsto_matrixNorm_jordanNormalMatrix_pow`,
   `subproof_2`, `subproof_2_splitting`, `spectralRadius_lt_one_iff_forall_hasEigenvalue`,
   `tendsto_matrixNorm_pow_iff_spectralRadius_lt_one`.
-- **Main convergence equivalence**: `iter_convergence`, `iter_convergence_spectralRadius`.
+- **Jordan-diagonal eigenvalue indexing (`lambda`)**: `jordanForm`, `jordanForm_isSimilar`,
+  `lambda`, `lambda_def`, `jordan_ii_is_eigen`, `exists_lambda_eq_of_hasEigenvalue`,
+  `forall_cMod_lambda_lt_one_iff`.
+- **Main convergence equivalence**: `iter_convergence`, `iter_convergence_spectralRadius`,
+  `iter_convergence_lambda`.
 
 ## Source correspondence
 
-- Compiled `sn-article.tex`, Section `\ref{iter_convergence}` and Appendices
-  `\ref{ratio_test_proof}` and `\ref{choose_prove_appendix}`:
-  - Eq. `(\ref{iterative_solution})` (`X_m`): `iterSeq` (with `iterSeq_eq_splittingStep_iterate`
-    bridging to `Matrix.splittingStep A1 (-A2) b`).
-  - Proof of Theorem `\ref{nec_suf}` error recurrence, Eq. `(\ref{iter1})`, Eq. `(\ref{iter2})`:
+- `arXiv:2202.05587v3`, Sections 2--4 (`samplepaper.tex:92-735`) and Appendices A--E
+  (`samplepaper.tex:1039-1346`):
+  - Eq. (4) (`X_m`, `samplepaper.tex:124, 617-621`): `iterSeq` (with
+    `iterSeq_eq_splittingStep_iterate` bridging to `Matrix.splittingStep A1 (-A2) b`).
+  - Proof of Theorem 1 error recurrence, Eq. (8)--Eq. (9) (`samplepaper.tex:235-254`):
     `iterError_succ`, `iter1_norm_eq`, `iterError_eq_pow`, `iter2_norm_eq`.
-  - Coordinate decomposition (`base_exp`): `vec_eq_sum_smul_eVec` in `Preliminaries.lean`.
-  - Eq. `(\ref{upper_bound})`, `lim_max`, Eq. `(\ref{subproof_1})`:
+  - Coordinate decomposition (`samplepaper.tex:1116`): `vec_eq_sum_smul_eVec` in
+    `Preliminaries.lean`.
+  - Lemma 1, Eq. (11) (`samplepaper.tex:256-264`), Eq. (28) (`samplepaper.tex:1070`), Appendix A
+    (`samplepaper.tex:1039-1108`), Appendix B (`samplepaper.tex:1112-1148`):
     `matrixNorm_le_sum_eVec`, `lim_max`, `subproof_1`.
-  - `is_lim_seq_geom_nec`, Theorem `\ref{ratio_test}` (Appendix `\ref{ratio_test_proof}`),
-    Eq. `(\ref{sequence_prove})` (`lim_npowk_mul_to_zero`), Eq. `(\ref{choose_prove})` /
-    Appendix `\ref{choose_prove_appendix}` (`choice_to_ring_le`):
+  - `is_lim_seq_geom_nec`, Lemma 3 (`ratio_test`, `samplepaper.tex:660-663, 1291-1293`, Appendix E
+    at `samplepaper.tex:1329-1346`), Eq. (38) (`lim_npowk_mul_to_zero`,
+    `samplepaper.tex:1282-1284`), Eq. (37) / Appendix D (`choice_to_ring_le`,
+    `samplepaper.tex:1278-1280, 1310-1325`):
     `is_lim_seq_geom_nec`, `ratio_test`, `lim_npowk_mul_to_zero`, `lim_npowk_mul_to_zero_nonneg`,
-    `choice_to_ring_le` (noting Coq's `nat_ring_mn_le` corresponds to `Nat.cast_le`, and
-    `choice_to_ring_le` holds unconditionally for all `n k : ℕ`).
-  - Block decomposition (`diag_destruct`, `total_eigen_val`) and eigenvalue-list linkage
-    (`lambda_seq`, `lambda`, `Jordan_ii_is_eigen`): represented via
+    `choice_to_ring_le` (noting `choice_to_ring_le` holds unconditionally for all `n k : ℕ`).
+  - Jordan block decomposition and eigenvalue-list linkage (`lambda_seq`, `lambda`,
+    `Jordan_ii_is_eigen`, `total_eigen_val`, `samplepaper.tex:630-649`): formalized via
     `Matrix.sigmaBlockDiag_apply`, `Matrix.exists_isSimilar_jordanNormalMatrix`,
     `Matrix.hasEigenvalue_jordanNormalMatrix_iff`, `Matrix.IsSimilar.hasEigenvalue_iff`,
+    `jordanForm`, `lambda`, `jordan_ii_is_eigen`, `forall_cMod_lambda_lt_one_iff`,
     `Module.End.HasEigenvalue`, and `spectralRadius`.
-  - Eq. `(\ref{each_entry_zero})` (`each_entry_zero_lim`) and Eq. `(\ref{subproof_2})`:
-    `each_entry_zero_lim`, `tendsto_matFrobNorm_jordanNormalMatrix_pow`,
-    `tendsto_matrixNorm_jordanNormalMatrix_pow`, `subproof_2`, `subproof_2_splitting`,
-    `spectralRadius_lt_one_iff_forall_hasEigenvalue`,
+  - Eq. (36) (`each_entry_zero_lim`, `samplepaper.tex:708-715, 1268-1270`), Lemma 2, and Eq. (12)
+    (`samplepaper.tex:266-273`): `each_entry_zero_lim`,
+    `tendsto_matFrobNorm_jordanNormalMatrix_pow`, `tendsto_matrixNorm_jordanNormalMatrix_pow`,
+    `subproof_2`, `subproof_2_splitting`, `spectralRadius_lt_one_iff_forall_hasEigenvalue`,
     `tendsto_matrixNorm_pow_iff_spectralRadius_lt_one`.
-  - Theorem `\ref{nec_suf}` (`iter_convergence`): `iter_convergence` and
-    `iter_convergence_spectralRadius`.
+  - Theorem 1 (`samplepaper.tex:220-226`) and Coq `iter_convergence` (`samplepaper.tex:593-599`):
+    `iter_convergence`, `iter_convergence_spectralRadius`, and `iter_convergence_lambda`.
 
 ## Formalization Notes
 
@@ -630,7 +637,94 @@ theorem tendsto_matrixNorm_pow_iff_spectralRadius_lt_one {n : ℕ}
 
 end JordanNormalFormConvergence
 
-/-! ### 5. Main Iterative Convergence Equivalence -/
+/-! ### 5. Jordan-Diagonal Eigenvalue Indexing (`lambda`) -/
+
+section JordanDiagonalEigenvalues
+
+private noncomputable def jordanP {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) : ℕ :=
+  (Matrix.exists_isSimilar_jordanNormalMatrix A).choose
+
+private noncomputable def jordanR {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
+    Fin (jordanP A) → ℕ :=
+  (Matrix.exists_isSimilar_jordanNormalMatrix A).choose_spec.choose
+
+private noncomputable def jordanMu {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
+    Fin (jordanP A) → ℂ :=
+  (Matrix.exists_isSimilar_jordanNormalMatrix A).choose_spec.choose_spec.choose
+
+private lemma jordanSum {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
+    ∑ i : Fin (jordanP A), jordanR A i = n + 1 :=
+  (Matrix.exists_isSimilar_jordanNormalMatrix A).choose_spec.choose_spec.choose_spec.choose
+
+private lemma jordanPos {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
+    ∀ i : Fin (jordanP A), 0 < jordanR A i :=
+  (Matrix.exists_isSimilar_jordanNormalMatrix A).choose_spec.choose_spec.choose_spec.choose_spec.1
+
+private lemma jordanSim {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
+    Matrix.IsSimilar A (Matrix.jordanNormalMatrix (jordanR A) (jordanMu A) (jordanSum A)) :=
+  (Matrix.exists_isSimilar_jordanNormalMatrix A).choose_spec.choose_spec.choose_spec.choose_spec.2
+
+/-- A Jordan normal form matrix similar to `A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ`. -/
+noncomputable def jordanForm {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
+    Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
+  Matrix.jordanNormalMatrix (jordanR A) (jordanMu A) (jordanSum A)
+
+/-- `A` is similar to `jordanForm A`. -/
+theorem jordanForm_isSimilar {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
+    Matrix.IsSimilar A (jordanForm A) :=
+  jordanSim A
+
+/-- The `i`-th diagonal entry of `jordanForm A`, matching the paper's `lambda A i`
+(`samplepaper.tex:636-637`). -/
+noncomputable def lambda {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
+    (i : Fin (n + 1)) : ℂ :=
+  jordanForm A i i
+
+/-- Definitional unfolding of `lambda`. -/
+theorem lambda_def {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) (i : Fin (n + 1)) :
+    lambda A i = jordanForm A i i := by rfl
+
+/-- Every Jordan-diagonal entry `lambda A i` is an eigenvalue of `A.mulVecLin`, corresponding to
+`Jordan_ii_is_eigen` (`samplepaper.tex:642-643`). -/
+theorem jordan_ii_is_eigen {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) (i : Fin (n + 1)) :
+    Module.End.HasEigenvalue A.mulVecLin (lambda A i) := by
+  let e := finSigmaFinEquiv.trans (finCongr (jordanSum A))
+  have hdiag : lambda A i = jordanMu A (e.symm i).1 := by
+    rw [lambda_def, jordanForm, Matrix.jordanNormalMatrix_apply]
+    simp [e]
+  rw [hdiag]
+  exact (jordanSim A).hasEigenvalue_iff _ |>.mpr
+    ((Matrix.hasEigenvalue_jordanNormalMatrix_iff (jordanR A) (jordanMu A) (jordanSum A)
+      (jordanPos A) (jordanMu A (e.symm i).1)).mpr ⟨(e.symm i).1, rfl⟩)
+
+/-- Every eigenvalue `μ` of `A.mulVecLin` appears as `lambda A i` for some `i : Fin (n + 1)`. -/
+theorem exists_lambda_eq_of_hasEigenvalue {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
+    {μ : ℂ} (hμ : Module.End.HasEigenvalue A.mulVecLin μ) :
+    ∃ i : Fin (n + 1), lambda A i = μ := by
+  have hJ : Module.End.HasEigenvalue (jordanForm A).mulVecLin μ :=
+    (jordanSim A).hasEigenvalue_iff μ |>.mp hμ
+  obtain ⟨k, hk⟩ := (Matrix.hasEigenvalue_jordanNormalMatrix_iff
+    (jordanR A) (jordanMu A) (jordanSum A) (jordanPos A) μ).mp hJ
+  refine ⟨Fin.cast (jordanSum A) (finSigmaFinEquiv ⟨k, ⟨0, jordanPos A k⟩⟩), ?_⟩
+  rw [lambda_def, jordanForm, Matrix.jordanNormalMatrix_apply_same,
+    Matrix.upperJordanBlock_apply_diag, hk]
+
+/-- Equivalence between the Jordan-diagonal eigenvalue modulus bound
+`∀ i : Fin (n + 1), cMod (lambda A i) < 1` and quantifying over all eigenvalues
+`μ` of `A.mulVecLin`. -/
+theorem forall_cMod_lambda_lt_one_iff {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) :
+    (∀ i : Fin (n + 1), cMod (lambda A i) < 1) ↔
+      (∀ μ : ℂ, Module.End.HasEigenvalue A.mulVecLin μ → cMod μ < 1) := by
+  constructor
+  · intro hi μ hμ
+    obtain ⟨i, rfl⟩ := exists_lambda_eq_of_hasEigenvalue A hμ
+    exact hi i
+  · intro hμ i
+    exact hμ (lambda A i) (jordan_ii_is_eigen A i)
+
+end JordanDiagonalEigenvalues
+
+/-! ### 6. Main Iterative Convergence Equivalence -/
 
 section MainTheorem
 
@@ -657,6 +751,20 @@ theorem iter_convergence_spectralRadius {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin
       (∀ x0 : Fin (n + 1) → ℝ,
         Tendsto (fun m : ℕ ↦ vecNorm (iterSeq (m + 1) x0 b A1 A2 - x)) atTop (nhds 0)) :=
   (spectralRadius_lt_one_iff_forall_hasEigenvalue (RtoCMat (-(A1⁻¹ * A2)))).trans
+    (iter_convergence A b A1 A2 hA hA1 hsplit)
+
+/-- Jordan-diagonal indexed form of `iter_convergence` matching the Coq statement in
+`samplepaper.tex:593-599`: `(∀ i : Fin (n + 1), cMod (lambda S_mat i) < 1)` if and only if
+`iterSeq` converges to `A⁻¹ *ᵥ b` for every initial vector `x0`. -/
+theorem iter_convergence_lambda {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
+    (b : Fin (n + 1) → ℝ) (A1 A2 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
+    (hA : IsUnit A) (hA1 : IsUnit A1) (hsplit : A = A1 + A2) :
+    let x := A⁻¹ *ᵥ b
+    let S_mat := RtoCMat (-(A1⁻¹ * A2))
+    (∀ i : Fin (n + 1), cMod (lambda S_mat i) < 1) ↔
+      (∀ x0 : Fin (n + 1) → ℝ,
+        Tendsto (fun m : ℕ ↦ vecNorm (iterSeq (m + 1) x0 b A1 A2 - x)) atTop (nhds 0)) :=
+  (forall_cMod_lambda_lt_one_iff (RtoCMat (-(A1⁻¹ * A2)))).trans
     (iter_convergence A b A1 A2 hA hA1 hsplit)
 
 end MainTheorem

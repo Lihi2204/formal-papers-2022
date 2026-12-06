@@ -121,25 +121,20 @@ noncomputable def PlanarCurveEdge.arcLength (C : PlanarCurveEdge) : ℝ :=
 
 @[simp]
 theorem PlanarCurveEdge.startPoint_def (C : PlanarCurveEdge) :
-    C.startPoint = C.curve 0 := by
-  rfl
+    C.startPoint = C.curve 0 := by rfl
 
 @[simp]
 theorem PlanarCurveEdge.endPoint_def (C : PlanarCurveEdge) :
-    C.endPoint = C.curve 1 := by
-  rfl
+    C.endPoint = C.curve 1 := by rfl
 
 theorem PlanarCurveEdge.endpoints_def (C : PlanarCurveEdge) :
-    C.endpoints = {C.startPoint, C.endPoint} := by
-  rfl
+    C.endpoints = {C.startPoint, C.endPoint} := by rfl
 
 theorem PlanarCurveEdge.trace_def (C : PlanarCurveEdge) :
-    C.trace = C.curve '' Icc 0 1 := by
-  rfl
+    C.trace = C.curve '' Icc 0 1 := by rfl
 
 theorem PlanarCurveEdge.arcLength_def (C : PlanarCurveEdge) :
-    C.arcLength = ∫ t in (0 : ℝ)..1, ‖deriv C.curve t‖ := by
-  rfl
+    C.arcLength = ∫ t in (0 : ℝ)..1, ‖deriv C.curve t‖ := by rfl
 
 theorem PlanarCurveEdge.differentiableAt (C : PlanarCurveEdge) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     DifferentiableAt ℝ C.curve t :=
@@ -240,14 +235,12 @@ def PlanarShapeGraph.canonicalNodeFeature {V E : Type*} (G : PlanarShapeGraph V 
   G.nodePos
 
 theorem PlanarShapeGraph.canonicalNodeFeature_def {V E : Type*} (G : PlanarShapeGraph V E) :
-    G.canonicalNodeFeature = G.nodePos := by
-  rfl
+    G.canonicalNodeFeature = G.nodePos := by rfl
 
 @[simp]
 theorem PlanarShapeGraph.canonicalNodeFeature_apply {V E : Type*}
     (G : PlanarShapeGraph V E) (v : V) :
-    G.canonicalNodeFeature v = G.nodePos v := by
-  rfl
+    G.canonicalNodeFeature v = G.nodePos v := by rfl
 
 private theorem lineMap_eq_smul_add (p q : PlanarPoint) :
     (AffineMap.lineMap p q : ℝ → PlanarPoint) = fun s ↦ s • (q - p) + p := by
@@ -371,7 +364,7 @@ theorem twoBranchPlanarShapeGraph_dst :
 /-! ### Section 2.1: Attributed graph carriers -/
 
 /-- The space of `X`-attributed graphs (adjacency functions `A : V × V → X`) endowed with the
-standard `ℓ₂` product metric (`main.tex` equation (1), ). -/
+standard `ℓ₂` product metric (`main.tex` equation (1)). -/
 abbrev AdjacencyFun (V X : Type*) : Type _ :=
   PiLp 2 (fun _ : V × V ↦ X)
 

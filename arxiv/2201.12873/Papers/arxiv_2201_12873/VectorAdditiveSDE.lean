@@ -64,7 +64,7 @@ formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.soun
 ## Source correspondence
 
 * `Gumilev9.tex` (`arXiv:2201.12873v1`):
-  * Section 4, Equations (10)–(11) and Lemma `l1` (lines 264–294), and Appendix proof of Lemma `l1`
+  * Section 4, Equations (10)–(11) and Lemma 4.1 (lines 264–294), and Appendix proof of Lemma 4.1
     (lines 408–429): global strong existence, uniqueness, and Itô exponential transformation for
     bounded Lipschitz additive-noise SDEs.
   * Section 5, Equation (12) (lines 320–338): six-dimensional time-dependent indicator-switched

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simona Boyadzhiyska, Dennis Clemens,
    Pranshu Gupta, Jonathan Rollin, "Ramsey Equivalence for Asymmetric Pairs of Graphs",
-   arXiv:2206.03898, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
+   arXiv:2206.03898v1, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,29 +21,29 @@ import Papers.arxiv_2206_03898.TreeGadgets
 /-!
 # External Cycles for Asymmetric Ramsey Equivalence
 
-Formalization of Section 4.2 (`thm:non-equivalentpairs` (b), `\label{thm:noexternalcycle}`) of
+Formalization of Section 4.2 (Theorem 1.7(b)) of
 Boyadzhiyska, Clemens, Gupta, and Rollin, *Ramsey equivalence for asymmetric pairs of graphs*
-(`arXiv:2206.03898`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms together
+(`arXiv:2206.03898v1`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms together
 with the Erdős–Hajnal high-girth hypergraph theorem imported via `TreeGadgets.lean`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03898».thm_noExternalCycle`: sharp repaired version of
-  `thm:non-equivalentpairs` (b) (`\label{thm:noexternalcycle}`): if `T` is a finite tree with at
-  least three vertices, `t ≥ 3`, and `H` contains a `t`-clique `K` and a cycle containing at least
-  two distinct vertices of `K` and at least one vertex outside `K`, then `(T, K_t) ≁ (G, H)`.
-- `Papers.«arxiv-2206.03898».thm_noExternalCycle_counterexample`: explicit counterexample
+- `Papers.arxiv_2206_03898.thm_noExternalCycle`: sharp repaired version of Theorem 1.7(b):
+  if `T` is a finite tree with at least three vertices, `t ≥ 3`, and `H` contains a `t`-clique
+  `K` and a cycle containing at least two distinct vertices of `K` and at least one vertex
+  outside `K`, then `(T, K_t) ≁ (G, H)`.
+- `Papers.arxiv_2206_03898.thm_noExternalCycle_counterexample`: explicit counterexample
   (`T = G = K_{1, 2}`, `t = 10`, `H = K_{10} · 1 K_3`) satisfying all standing assumptions and the
   literal single-vertex-intersection hypothesis of `paper.tex:253` while `(T, K_{10}) ~ (G, H)`.
-- `Papers.«arxiv-2206.03898».thm_noExternalCycle_literal_false`: disproof of the literal
+- `Papers.arxiv_2206_03898.thm_noExternalCycle_literal_false`: disproof of the literal
   universal statement at `paper.tex:253`.
-- `Papers.«arxiv-2206.03898».thm_noExternalCycle_nonvacuous`: non-vacuity witness (`T = G = P_4`,
+- `Papers.arxiv_2206_03898.thm_noExternalCycle_nonvacuous`: non-vacuity witness (`T = G = P_4`,
   `t = 3`, `H = K_4 - e`) satisfying all hypotheses of `thm_noExternalCycle` and standing
   connectivity/non-isomorphism assumptions.
 
 ## Source correspondence
 
-- `paper.tex:253`, `805-824` (`\label{thm:noexternalcycle}`): `thm_noExternalCycle`,
+- `paper.tex:253`, `805-824` (Theorem 1.7(b)): `thm_noExternalCycle`,
   `thm_noExternalCycle_counterexample`, `thm_noExternalCycle_literal_false`,
   `thm_noExternalCycle_nonvacuous`.
 
@@ -115,7 +115,7 @@ private lemma walk_map_isCycle_of_injective {V W : Type*} {G : SimpleGraph V} {H
 
 end Helpers
 
-/-! ### 2. Section 4.2: External Cycles (`thm:noexternalcycle`) -/
+/-! ### 2. Section 4.2: External Cycles (Theorem 1.7(b)) -/
 
 section NoExternalCycle
 
@@ -779,10 +779,9 @@ private lemma red_edges_ge_of_no_blue_clique {n t k : ℕ} (ht : 2 ≤ t)
           exact hpick_mem e
   exact hE_ge.trans hcard_le
 
-/-- **Theorem `thm:non-equivalentpairs` (b), sharp repaired version**
-(`\label{thm:noexternalcycle}`, `paper.tex:253`, `805-824`): if `T` is a finite tree with at
-least three vertices, `t ≥ 3`, and `H` contains a `t`-clique `K` together with a cycle meeting
-at least two distinct vertices of `K` and at least one vertex outside `K`, then
+/-- **Theorem 1.7(b), sharp repaired version** (`paper.tex:253`, `805-824`): if `T` is a finite tree
+with at least three vertices, `t ≥ 3`, and `H` contains a `t`-clique `K` together with a cycle
+meeting at least two distinct vertices of `K` and at least one vertex outside `K`, then
 `(T, K_t) ≁ (G, H)`. -/
 theorem thm_noExternalCycle {t : ℕ} (ht : 3 ≤ t) {W V_G V_H : Type*}
     [Finite W] [Finite V_G] [Finite V_H]
@@ -1299,7 +1298,7 @@ theorem thm_noExternalCycle_counterexample :
   · simp [c, w₁]
   · simp
 
-/-- **Literal falsity of `thm:noexternalcycle`** (`paper.tex:253`): without requiring the external
+/-- **Literal falsity of Theorem 1.7(b)** (`paper.tex:253`): without requiring the external
 cycle to contain at least two distinct vertices of `K`, the statement fails even with all standing
 assumptions (`T.IsTree`, `3 ≤ Nat.card W`, `3 ≤ t`, `G.Connected`, `H.Connected`, and
 `(G, H) ≠ (T, K_t)`). -/

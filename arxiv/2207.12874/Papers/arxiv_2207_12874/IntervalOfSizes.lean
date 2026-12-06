@@ -13,8 +13,9 @@ module
 public import Papers.arxiv_2207_12874.DegreeControl
 public import Papers.arxiv_2207_12874.DensityControl
 public import Papers.arxiv_2207_12874.ModularObstructions
-public import Papers.arxiv_2207_12874.Sumsets
 
+import Papers.arxiv_2207_12874.Sumsets
+import Papers.arxiv_2207_12874.SumsetTools
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Probability.Moments.Variance
 import TauCeti.Probability.Distributions.Uniform.Finite
@@ -22,8 +23,8 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 /-!
 # Dyadic Interval of Induced Subgraph Edge Sizes
 
-This module formalizes the dyadic interval lemma (`\ref{lem-interval-of-sizes}`) from Section 3.4
-("Completing the proof of Theorem `\ref{main-theorem}`") of Eoin Long and Laurențiu Ploscaru
+This module formalizes the dyadic interval lemma (Lemma 3.6) from Section 3.4
+("Completing the proof of Theorem 1.2") of Eoin Long and Laurențiu Ploscaru
 (`main.tex`, `arXiv:2207.12874v2`), under standard Lean axioms.
 
 Given `C > 1`, we prove that there exist constants `a_C > 0` and `n_C : ℕ` such that every
@@ -38,11 +39,11 @@ dyadic interval `[a_C |V₁| |V₂|, 2 a_C |V₁| |V₂|]` as the number of edge
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2207.12874v2`), Section 3.4,
-Lemma `\ref{lem-interval-of-sizes}` (lines 596–668).
+Lemma 3.6 (lines 596–668).
 
 ## Formalization notes
 
-In observation (ii) of the proof of `\ref{lem-interval-of-sizes}` (lines 624–627), removing the
+In observation (ii) of the proof of Lemma 3.6 (lines 624–627), removing the
 first vertex `x` of an ordered pair `(x, y)` in a pair-matching from `H(P_M)` and inserting `y`
 changes the edge count into `W` by `d^W(y) - d^W(x) = -deg-diff^W(x, y) = -a` rather than `+a`.
 Negating `pairMatchingWindow` (`(pairMatchingWindow G P W).image Neg.neg`) preserves both its

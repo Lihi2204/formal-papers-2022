@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ammu E. Antony, Sathasivam K, Viji Z.
    Thomas, "Invariance of Schur multiplier, Bogomolov multiplier and the minimal number of
-   generators under a variant of isoclinism", arXiv:2207.06005v1,
-   https://arxiv.org/abs/2207.06005v1. Original paper copyright (c) 2022 the author(s), licensed
+   generators under a variant of isoclinism", arXiv:2207.06005,
+   https://arxiv.org/abs/2207.06005. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,8 +26,8 @@ Thomas (`arXiv:2207.06005`):
   (`isIsoclinic_comm_diagram`).
 - Equivalence relation properties of `IsQExteriorIsoclinic` and `IsExteriorIsoclinic`, and the
   fact that every cyclic group is exterior isoclinic to `PUnit`.
-- **Theorem 3.3 (`\label{T:5.1}`)**: Quotient invariance of $G \wedge^q G$ under subgroups of
-  $E^\wedge_q(G)$ (`exteriorSquareModMulEquivOfQuotient`), intertwining with
+- **Theorem 3.3 (`AKTQBogo9.tex:184–190`)**: Quotient invariance of $G \wedge^q G$ under subgroups
+  of $E^\wedge_q(G)$ (`exteriorSquareModMulEquivOfQuotient`), intertwining with
   `etaHomToPowCommutator`, and invariance of $M^q(G)$ under weak $q$-exterior isoclinism
   (`schurMultiplierModMulEquivOfWeakQExteriorIsoclinic`) and $q$-exterior isoclinism.
 - **Corollaries 3.4, 3.5, 3.7, and 3.8**: Invariance of $M(G)$ under exterior isoclinism, under
@@ -312,8 +312,9 @@ end ExteriorIsoclinismEquivalence
 
 section Theorem3_3
 
-/-- **Theorem 3.3 (i)** (`\label{T:5.1}`): If $A \le E^\wedge_q(G)$, $B \le E^\wedge_q(H)$, and
-$\varphi : G / A \simeq_* H / B$, then $G \wedge^q G \simeq_* H \wedge^q H$. -/
+/-- **Theorem 3.3 (i)** (`AKTQBogo9.tex:184–190`): If $A \le E^\wedge_q(G)$,
+$B \le E^\wedge_q(H)$, and $\varphi : G / A \simeq_* H / B$, then
+$G \wedge^q G \simeq_* H \wedge^q H$. -/
 noncomputable def exteriorSquareModMulEquivOfQuotient {q : ℕ} {G : Type u} {H : Type v}
     [Group G] [Group H] {A : Subgroup G} {B : Subgroup H} [A.Normal] [B.Normal]
     (hA : A ≤ exteriorQPowerCenter q G) (hB : B ≤ exteriorQPowerCenter q H)
@@ -419,8 +420,8 @@ noncomputable def schurMultiplierModMulEquivOfCompat {q : ℕ}
     right_inv := fun y ↦ Subtype.ext (Φ.apply_symm_apply y.1)
     map_mul' := fun x₁ x₂ ↦ Subtype.ext (map_mul Φ x₁.1 x₂.1) }
 
-/-- **Theorem 3.3 (ii)** (`\label{T:5.1}`): If $G$ and $H$ are weak $q$-exterior isoclinic, then
-$M^q(G) \simeq_* M^q(H)$. -/
+/-- **Theorem 3.3 (ii)** (`AKTQBogo9.tex:184–190`): If $G$ and $H$ are weak $q$-exterior
+isoclinic, then $M^q(G) \simeq_* M^q(H)$. -/
 theorem schurMultiplierModMulEquivOfWeakQExteriorIsoclinic {q : ℕ}
     {G : Type u} {H : Type v} [Group G] [Group H]
     (h : IsWeakQExteriorIsoclinic q G H) :
@@ -553,7 +554,7 @@ theorem isWeakQExteriorIsoclinic_zero_of_sup_exteriorCenter {G : Type u} [Group 
     simpa only [MulEquiv.symm_apply_apply] using (congrArg (fun x ↦ (eComm.symm x : H)) he).symm
   · simp only [pow_zero]; change (β 1 : H) = 1; rw [map_one, OneMemClass.coe_one]
 
-/-- **Corollary 3.5** (`\label{C:5.1}`): Let $H \le G$, $K \le Z^\wedge(G)$. If $G = HK$
+/-- **Corollary 3.5** (`AKTQBogo9.tex:210–212`): Let $H \le G$, $K \le Z^\wedge(G)$. If $G = HK$
 (`H ⊔ K = ⊤`) and $H \cap K \le Z^\wedge(H)$, then $M(G) \simeq_+ M(H)$. -/
 theorem schurMultiplierAddEquivOfSupExteriorCenter {G : Type u} [Group G]
     {H K : Subgroup G} (hK : K ≤ Group.exteriorCenter G) (hHK : H ⊔ K = ⊤)
@@ -564,7 +565,7 @@ theorem schurMultiplierAddEquivOfSupExteriorCenter {G : Type u} [Group G]
   exact ⟨mulEquivToAddEquiv
     ((schurMultiplierModZeroMulEquiv G).symm.trans (e.trans (schurMultiplierModZeroMulEquiv H)))⟩
 
-/-- **Corollary 3.5** (`\label{C:5.1}`, product hypothesis $G = HK$): Let $H \le G$,
+/-- **Corollary 3.5** (`AKTQBogo9.tex:210–212`, product hypothesis $G = HK$): Let $H \le G$,
 $K \le Z^\wedge(G)$. If every $g \in G$ factors as $h k$ with $h \in H, k \in K$, and
 $H \cap K \le Z^\wedge(H)$, then $M(G) \simeq_+ M(H)$. -/
 theorem schurMultiplierAddEquivOfMulSupExteriorCenter {G : Type u} [Group G]
@@ -716,9 +717,9 @@ theorem IsInternalCentralProduct.right_le_exteriorCenter_of_isCyclic_of_coprime
         (hp.commute hh hk₁).eq, mul_inv_cancel_right, hwedge_h h hh, hwedge_KK k k₁ hk hk₁,
         mul_one]
 
-/-- **Corollary 3.7** (`\label{C:5.1}`): Let $G$ be an internal central product of $H$ and $K$
-amalgamating $D$. If $K$ is cyclic, $\gcd(|H / D|, |K / D|) = 1$, and $D \le Z^\wedge(H)$, then
-$M(G) \simeq_+ M(H)$. -/
+/-- **Corollary 3.7** (`AKTQBogo9.tex:220–222`): Let $G$ be an internal central product of $H$
+and $K$ amalgamating $D$. If $K$ is cyclic, $\gcd(|H / D|, |K / D|) = 1$, and $D \le Z^\wedge(H)$,
+then $M(G) \simeq_+ M(H)$. -/
 theorem schurMultiplierAddEquivOfInternalCentralProduct {G : Type u} [Group G]
     {H K D : Subgroup G} (hp : IsInternalCentralProduct H K D) [IsCyclic K]
     (hcop : Nat.Coprime (Nat.card (H ⧸ D.subgroupOf H)) (Nat.card (K ⧸ D.subgroupOf K)))

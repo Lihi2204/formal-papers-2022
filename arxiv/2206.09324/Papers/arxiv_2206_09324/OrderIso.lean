@@ -35,38 +35,38 @@ with vector-Choi nonsingularity and linear bijectivity of $C^\Sigma_\varphi$:
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.09324».satisfiesChoiCorrespondence_choiMatrix_iff`,
-  `Papers.«arxiv-2206.09324».satisfiesChoiCorrespondence_iff_forall_fintype`: reformulation of the
+- `Papers.arxiv_2206_09324.satisfiesChoiCorrespondence_choiMatrix_iff`,
+  `Papers.arxiv_2206_09324.satisfiesChoiCorrespondence_iff_forall_fintype`: reformulation of the
   Choi correspondence for $C_\sigma$ and arbitrary nonempty finite codomains.
-- `Papers.«arxiv-2206.09324».isCompletelyPositive_comp_tfae`,
-  `Papers.«arxiv-2206.09324».forall_isCompletelyPositive_iff_comp_iff_isCompleteOrderIso`,
-  `Papers.«arxiv-2206.09324».forall_cpCone_eq_image_comp_iff_isCompleteOrderIso`,
-  `Papers.«arxiv-2206.09324».forall_cpCone_eq_image_comp_transposeDual_iff_isCompleteOrderIso`:
+- `Papers.arxiv_2206_09324.isCompletelyPositive_comp_tfae`,
+  `Papers.arxiv_2206_09324.forall_isCompletelyPositive_iff_comp_iff_isCompleteOrderIso`,
+  `Papers.arxiv_2206_09324.forall_cpCone_eq_image_comp_iff_isCompleteOrderIso`,
+  `Papers.arxiv_2206_09324.forall_cpCone_eq_image_comp_transposeDual_iff_isCompleteOrderIso`:
   cone-duality equivalences characterizing `IsCompleteOrderIso σ`.
-- `Papers.«arxiv-2206.09324».bijective_adMap_iff_isUnit`,
-  `Papers.«arxiv-2206.09324».isCompleteOrderIso_iff_exists_isUnit_adMap`,
-  `Papers.«arxiv-2206.09324».satisfiesChoiCorrespondence_choiMatrix_iff_exists_isUnit_adMap`:
+- `Papers.arxiv_2206_09324.bijective_adMap_iff_isUnit`,
+  `Papers.arxiv_2206_09324.isCompleteOrderIso_iff_exists_isUnit_adMap`,
+  `Papers.arxiv_2206_09324.satisfiesChoiCorrespondence_choiMatrix_iff_exists_isUnit_adMap`:
   invertibility of $\mathrm{Ad}_s$ and classification of complete order isomorphisms as
   $\mathrm{Ad}_s$ for nonsingular $s$.
-- `Papers.«arxiv-2206.09324».satisfiesChoiCorrespondence_tildeVec_iff_isUnit`,
-  `Papers.«arxiv-2206.09324».vecChoi_choi_correspondence_iff_isUnit`,
-  `Papers.«arxiv-2206.09324».bijective_genChoi_choiMatrix_iff_bijective_comp`,
-  `Papers.«arxiv-2206.09324».bijective_comp_right_iff_bijective`,
-  `Papers.«arxiv-2206.09324».SatisfiesChoiCorrespondence.bijective_genChoi`: vector-Choi
+- `Papers.arxiv_2206_09324.satisfiesChoiCorrespondence_tildeVec_iff_isUnit`,
+  `Papers.arxiv_2206_09324.vecChoi_choi_correspondence_iff_isUnit`,
+  `Papers.arxiv_2206_09324.bijective_genChoi_choiMatrix_iff_bijective_comp`,
+  `Papers.arxiv_2206_09324.bijective_comp_right_iff_bijective`,
+  `Papers.arxiv_2206_09324.SatisfiesChoiCorrespondence.bijective_genChoi`: vector-Choi
   nonsingularity and bijectivity of generalized Choi maps.
 
 ## Source correspondence
 
 Cites `main.tex`:
-- `\label{c1}`, `\label{c2}` (lines 197–234): `satisfiesChoiCorrespondence_choiMatrix_iff`,
+- Eq. (8), Eq. (9) (lines 197–234): `satisfiesChoiCorrespondence_choiMatrix_iff`,
   `satisfiesChoiCorrespondence_iff_forall_fintype`, `isCompletelyPositive_comp_tfae`,
   `forall_isCompletelyPositive_iff_comp_iff_isCompleteOrderIso`,
   `forall_cpCone_eq_image_comp_iff_isCompleteOrderIso`,
   `forall_cpCone_eq_image_comp_transposeDual_iff_isCompleteOrderIso`.
-- `(iv) ↔ (v)` and `(i) ↔ (v)` (lines 238–250, 270–283, 293–294):
+- Theorem 1 `(iv) ↔ (v)` and `(i) ↔ (v)` (lines 238–250, 270–283, 293–294):
   `bijective_adMap_iff_isUnit`, `isCompleteOrderIso_iff_exists_isUnit_adMap`,
   `satisfiesChoiCorrespondence_choiMatrix_iff_exists_isUnit_adMap`.
-- `\label{kkk}`, `\label{kk}`, `\label{rel}` (lines 175–177, 263–265, 291–296):
+- Eq. (5), Eq. (6), Eq. (7) (lines 175–177, 263–265, 291–296):
   `satisfiesChoiCorrespondence_tildeVec_iff_isUnit`, `vecChoi_choi_correspondence_iff_isUnit`,
   `bijective_genChoi_choiMatrix_iff_bijective_comp`, `bijective_comp_right_iff_bijective`,
   `SatisfiesChoiCorrespondence.bijective_genChoi`.

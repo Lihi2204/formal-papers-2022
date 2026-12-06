@@ -40,7 +40,7 @@ convergence theorems, proved under standard Lean axioms.
   `Papers.arxiv_2204_08281.sfpark_isLocationScaleFamily`,
   `Papers.arxiv_2204_08281.sfpark_isMixtureDominant`,
   `Papers.arxiv_2204_08281.sfpark_isSmoothPerformativeRisk`,
-  `Papers.arxiv_2204_08281.sfparkBeachST_X`: SFpark dynamic pricing model (`experiments.tex`)
+  `Papers.arxiv_2204_08281.sfparkBeachSTX`: SFpark dynamic pricing model (`experiments.tex`)
   with exact quadratic performative risk, mixture dominance, and Beach ST 600 instantiation.
 - `Papers.arxiv_2204_08281.strategicUtility`,
   `Papers.arxiv_2204_08281.strategicBestResponse`,
@@ -63,7 +63,7 @@ convergence theorems, proved under standard Lean axioms.
 
 - Section 4 (`experiments.tex:35–75`) & Appendix D.1–D.3 (`2022aaai_final.tex:574–640`):
   `sfparkLoss`, `sfparkDist`, `sfpark_isLocationScaleFamily`, `sfpark_isMixtureDominant`,
-  `sfpark_isSmoothPerformativeRisk`, `sfparkBeachST_X`.
+  `sfpark_isSmoothPerformativeRisk`, `sfparkBeachSTX`.
 - Appendix D.4–D.5 (`2022aaai_final.tex:641–755`): `strategicUtility`,
   `strategicBestResponse`, `strategicBestResponse_isMaxOn`, `strategicLogisticLoss`,
   `strategicLogisticLoss_strongConvexOn`, `strategic_isMixtureDominant`.
@@ -85,7 +85,8 @@ section SFpark
 
 /-- SFpark dynamic decision-dependent loss (`experiments.tex`):
 `sfparkLoss target ν x z = ‖z - target‖^2 + (ν / 2) * ‖x‖^2`. -/
-@[expose] def sfparkLoss {E Z : Type*} [NormedAddCommGroup E] [NormedAddCommGroup Z]
+@[expose, nolint defsWithUnderscore]
+def sfparkLoss {E Z : Type*} [NormedAddCommGroup E] [NormedAddCommGroup Z]
     (target : Z) (ν : ℝ) (x : E) (z : Z) : ℝ :=
   ‖z - target‖ ^ 2 + (ν / 2) * ‖x‖ ^ 2
 
@@ -95,7 +96,8 @@ theorem sfparkLoss_def {E Z : Type*} [NormedAddCommGroup E] [NormedAddCommGroup 
     sfparkLoss target ν x z = ‖z - target‖ ^ 2 + (ν / 2) * ‖x‖ ^ 2 := rfl
 
 /-- SFpark linear-shift response distribution `D(x) = P.map (ζ ↦ ζ + A x)`. -/
-@[expose] noncomputable def sfparkDist {E Z : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose, nolint defsWithUnderscore]
+noncomputable def sfparkDist {E Z : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup Z] [NormedSpace ℝ Z] [MeasurableSpace Z]
     (P : Measure Z) (A : E →L[ℝ] Z) (x : E) : Measure Z :=
   P.map (fun ζ ↦ ζ + A x)
@@ -331,14 +333,14 @@ theorem sfpark_isSmoothPerformativeRisk {E Z : Type*} [NormedAddCommGroup E]
 
 /-- Concrete SFpark Beach ST 600 decision set `[-3, 5]` and parameters (`experiments.tex`):
 `A = -0.157`, `lam = 0.959`, `ν = 1e-3`, `target = 0.7`. -/
-@[expose] def sfparkBeachST_X : Set ℝ := Set.Icc (-3 : ℝ) 5
+@[expose, nolint defsWithUnderscore] def sfparkBeachSTX : Set ℝ := Set.Icc (-3 : ℝ) 5
 
 /-- Beach ST 600 price elasticity linear operator `A = -0.157 • id`. -/
-@[expose] noncomputable def sfparkBeachST_A : ℝ →L[ℝ] ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def sfparkBeachSTA : ℝ →L[ℝ] ℝ :=
   (-(157 : ℝ) / 1000) • ContinuousLinearMap.id ℝ ℝ
 
-/-- `0 ∈ sfparkBeachST_X` (nominal starting price perturbation `0` is feasible). -/
-theorem zero_mem_sfparkBeachST_X : (0 : ℝ) ∈ sfparkBeachST_X := ⟨by norm_num, by norm_num⟩
+/-- `0 ∈ sfparkBeachSTX` (nominal starting price perturbation `0` is feasible). -/
+theorem zero_mem_sfparkBeachST_X : (0 : ℝ) ∈ sfparkBeachSTX := ⟨by norm_num, by norm_num⟩
 
 end SFpark
 
@@ -348,12 +350,14 @@ section StrategicClassification
 
 /-- Agent best-response utility in strategic classification (`eq:best_response`, Appendix D.4):
 `strategicUtility eps x φBar w = -⟪x, w⟫ - (1 / (2 * eps)) * ‖w - φBar‖^2`. -/
-@[expose] def strategicUtility {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+@[expose, nolint defsWithUnderscore]
+def strategicUtility {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (eps : ℝ) (x φBar w : E) : ℝ :=
   -⟪x, w⟫_ℝ - (1 / (2 * eps)) * ‖w - φBar‖ ^ 2
 
 /-- Closed-form agent best response `φBar - eps • x` (`eq:best_response`). -/
-@[expose] def strategicBestResponse {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+@[expose, nolint defsWithUnderscore]
+def strategicBestResponse {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (eps : ℝ) (x φBar : E) : E :=
   φBar - eps • x
 
@@ -391,7 +395,8 @@ theorem strategicBestResponse_isMaxOn {E : Type*} [NormedAddCommGroup E] [InnerP
 
 /-- Regularized logistic loss for strategic classification (Appendix D.4):
 `strategicLogisticLoss y ν x φ = -y * ⟪x, φ⟫ + log(1 + exp ⟪x, φ⟫) + (ν / 2) * ‖x‖^2`. -/
-@[expose] noncomputable def strategicLogisticLoss {E : Type*} [NormedAddCommGroup E]
+@[expose, nolint defsWithUnderscore]
+noncomputable def strategicLogisticLoss {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (y ν : ℝ) (x φ : E) : ℝ :=
   -y * ⟪x, φ⟫_ℝ + Real.log (1 + Real.exp ⟪x, φ⟫_ℝ) + (ν / 2) * ‖x‖ ^ 2
 
@@ -512,10 +517,11 @@ end StrategicClassification
 section ContinuousWitness2D
 
 /-- 2D Euclidean space `ℝ^2` (`finrank ℝ E₂ = 2`). -/
+@[nolint defsWithUnderscore]
 abbrev E₂ : Type := EuclideanSpace ℝ (Fin 2)
 
 /-- Decision set `X₂ = closedBall (0 : E₂) 1` (`r = 1`, `R = 1`). -/
-@[expose] def emp2dX : Set E₂ := Metric.closedBall (0 : E₂) 1
+@[expose, nolint defsWithUnderscore] def emp2dX : Set E₂ := Metric.closedBall (0 : E₂) 1
 
 /-- `emp2dX` is a valid decision set with `r = 1` and `R = 1`. -/
 theorem emp2dX_isDecisionSet : IsDecisionSet emp2dX 1 1 := by
@@ -524,6 +530,7 @@ theorem emp2dX_isDecisionSet : IsDecisionSet emp2dX 1 1 := by
     subset_rfl, subset_rfl⟩
 
 /-- Uniform product probability measure on `[-1 / 2, 1 / 2]^2` in `Fin 2 → ℝ`. -/
+@[nolint defsWithUnderscore]
 def emp2dCoordMeas : Measure (Fin 2 → ℝ) :=
   Measure.pi fun _ : Fin 2 ↦ volume.restrict (Set.Icc (-1 / 2 : ℝ) (1 / 2))
 
@@ -540,6 +547,7 @@ private instance instIsProbEmp2dCoord : IsProbabilityMeasure emp2dCoordMeas := b
   infer_instance
 
 /-- Continuous non-atomic uniform probability measure on `[-1/2, 1/2]^2 ⊆ E₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def emp2dP : Measure E₂ :=
   emp2dCoordMeas.map (EuclideanSpace.equiv (Fin 2) ℝ).symm
 
@@ -625,7 +633,7 @@ theorem emp2dP_ne_dirac (z : E₂) : emp2dP ≠ Measure.dirac z := by
   exact zero_ne_one h
 
 /-- Nonzero 2D location-scale shift map `A₂ = (1 / 16) • id`. -/
-@[expose] noncomputable def emp2dA : E₂ →L[ℝ] E₂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def emp2dA : E₂ →L[ℝ] E₂ :=
   (1 / 16 : ℝ) • ContinuousLinearMap.id ℝ E₂
 
 /-- Exact operator norm `‖emp2dA‖ = 1 / 16`. -/
@@ -634,7 +642,8 @@ theorem norm_emp2dA : ‖emp2dA‖ = 1 / 16 := by
   norm_num
 
 /-- Non-atomic continuous location-scale family `D₂(x) = emp2dP.map (ζ ↦ ζ + emp2dA x)`. -/
-@[expose] noncomputable def emp2dD (x : E₂) : Measure E₂ := emp2dP.map (fun ζ ↦ ζ + emp2dA x)
+@[expose, nolint defsWithUnderscore]
+noncomputable def emp2dD (x : E₂) : Measure E₂ := emp2dP.map (fun ζ ↦ ζ + emp2dA x)
 
 /-- `emp2dD` is a location-scale family with non-atomic base `emp2dP` and `emp2dA`. -/
 theorem emp2d_isLocationScale : IsLocationScaleFamily emp2dD emp2dP emp2dA := by
@@ -643,7 +652,7 @@ theorem emp2d_isLocationScale : IsLocationScaleFamily emp2dD emp2dP emp2dA := by
 /-- Smooth, globally Lipschitz, globally bounded, strongly convex (on `emp2dX`) 2D loss:
 `emp2dLoss x z = 2 * ((1 - cos(x₀)) + (1 - cos(x₁))) + (1 / 4) * ((1 - cos(z₀)) + (1 - cos(z₁)))`.
 -/
-@[expose] noncomputable def emp2dLoss (x z : E₂) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def emp2dLoss (x z : E₂) : ℝ :=
   2 * ((1 - Real.cos (x 0)) + (1 - Real.cos (x 1))) +
     (1 / 4 : ℝ) * ((1 - Real.cos (z 0)) + (1 - Real.cos (z 1)))
 
@@ -1221,13 +1230,14 @@ theorem emp2dLoss_abs_le_nine : ∀ x ∈ emp2dX, ∀ z : E₂, |emp2dLoss x z| 
   rw [abs_of_nonneg hnn]
   exact hub
 
-/-- Finite gradient variance for `(emp2dX, 1 / 2, emp2dA, emp2dLoss)` via
+/-- Finite gradient variance for `(emp2dX, 1 / 2, emp2dD, emp2dA, emp2dLoss)` via
 `hasFiniteGradVariance_of_standingAssumptions`. -/
-theorem emp2d_hasFiniteGradVariance :
-    HasFiniteGradVariance emp2dX (1 / 2) emp2dA emp2dLoss
+theorem emp2d_hasFiniteGradVariance (η : ℕ → ℝ) (n : ℕ → ℕ) (x₁ : E₂) {p₀ : Measure E₂}
+    (hp₀ : IsFiniteFirstMomentProb p₀) :
+    HasFiniteGradVariance emp2dX (1 / 2) emp2dD emp2dA emp2dLoss η n x₁ p₀
       (Real.sqrt (2 * ((3 : ℝ) ^ 2 + ‖emp2dA‖ ^ 2 * (3 : ℝ) ^ 2))) :=
   hasFiniteGradVariance_of_standingAssumptions emp2d_standing (by norm_num) (by norm_num)
-    (by norm_num) emp2dA
+    (by norm_num) emp2dA η n x₁ hp₀
 
 /-- **Joint 2D continuous-measure instantiation of `fo_convergence_repaired_of_log_epoch`**:
 on the non-atomic continuous 2D location-scale family `(emp2dX, emp2dLoss, emp2dD, emp2dP, emp2dA)`,
@@ -1265,8 +1275,9 @@ theorem emp2d_fo_convergence :
         simpa [Metric.mem_closedBall, dist_zero_right] using hζ)⟩
   exact fo_convergence_repaired_of_log_epoch emp2dX_isDecisionSet emp2d_standing
     emp2d_isMixtureDominant emp2d_isSmoothPerformativeRisk emp2d_isLocationScale
-    emp2d_hasFiniteGradVariance hα (by norm_num) (by norm_num) emp2dX_isDecisionSet.zero_mem
-    hp₀ (show 0 < η_c by dsimp [η_c, α, G]; positivity) le_rfl (le_max_left 1 _)
+    hα (by norm_num) (by norm_num) emp2dX_isDecisionSet.zero_mem hp₀
+    (show 0 < η_c by dsimp [η_c, α, G]; positivity) le_rfl (le_max_left 1 _)
+    (emp2d_hasFiniteGradVariance (fun _ ↦ η_c) (fun _ ↦ n_c) 0 hp₀)
     ((Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right 1 _))) T
 
 /-- **Joint 2D continuous-measure instantiation of repaired Corollary 2
@@ -1315,8 +1326,9 @@ theorem emp2d_fo_superEpoch_convergence :
         simpa [Metric.mem_closedBall, dist_zero_right] using hζ)⟩
   exact fo_superEpoch_convergence_concrete emp2dX_isDecisionSet emp2d_standing
     emp2d_isMixtureDominant emp2d_isSmoothPerformativeRisk emp2d_isLocationScale
-    emp2d_hasFiniteGradVariance (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
     emp2dX_isDecisionSet.zero_mem hp₀ (by norm_num) hR₀
+    (emp2d_hasFiniteGradVariance _ _ 0 hp₀)
 
 /-- Bounded loss `IsBoundedLossOn emp2dX emp2dLoss 9`. -/
 theorem emp2d_isBoundedLossOn : IsBoundedLossOn emp2dX emp2dLoss 9 :=

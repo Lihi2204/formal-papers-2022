@@ -11,12 +11,13 @@ module
 -/
 
 public import PaperLib.InformationTheory.Entropy.Differential
-public import PaperLib.InformationTheory.Entropy.Shannon
+import PaperLib.InformationTheory.Entropy.Shannon
 public import PaperLib.InformationTheory.KullbackLeibler.MutualInformation
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Kernel.Composition.Comp
-public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
-public import Mathlib.Probability.Kernel.CondDistrib
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+import Mathlib.Probability.Kernel.Composition.IntegralCompProd
+import Mathlib.Probability.Kernel.CondDistrib
 
 /-!
 # Digital Semantic Communication System Model and Information-Theoretic Objectives
@@ -54,7 +55,7 @@ from Section II and Section III-A of Bo, Duan, Shao, and Tao (`arXiv:2208.05704v
 - `conference_101719.tex` Section II (Eq. (1)) and Section III-A (Eqs. (8)–(9)).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 open MeasureTheory ProbabilityTheory InformationTheory
@@ -69,13 +70,13 @@ def bpskVal (b : Bool) : ℝ :=
   if b then 1 else -1
 
 /-- Definitional unfolding of `bpskVal`. -/
-lemma bpskVal_def (b : Bool) : bpskVal b = if b then 1 else -1 := rfl
+lemma bpskVal_def (b : Bool) : bpskVal b = if b then 1 else -1 := by rw [bpskVal]
 
 @[simp]
-lemma bpskVal_true : bpskVal true = 1 := rfl
+lemma bpskVal_true : bpskVal true = 1 := by simp [bpskVal]
 
 @[simp]
-lemma bpskVal_false : bpskVal false = -1 := rfl
+lemma bpskVal_false : bpskVal false = -1 := by simp [bpskVal]
 
 lemma bpskVal_mem_pair (b : Bool) : bpskVal b ∈ ({-1, 1} : Set ℝ) := by
   cases b <;> simp
@@ -89,10 +90,13 @@ def bpskVec {n : ℕ} (z : Fin n → Bool) : Fin n → ℝ :=
   fun i ↦ bpskVal (z i)
 
 /-- Definitional unfolding of `bpskVec`. -/
-lemma bpskVec_def {n : ℕ} (z : Fin n → Bool) : bpskVec z = fun i ↦ bpskVal (z i) := rfl
+lemma bpskVec_def {n : ℕ} (z : Fin n → Bool) : bpskVec z = fun i ↦ bpskVal (z i) := by
+  funext i
+  rw [bpskVec]
 
 @[simp]
-lemma bpskVec_apply {n : ℕ} (z : Fin n → Bool) (i : Fin n) : bpskVec z i = bpskVal (z i) := rfl
+lemma bpskVec_apply {n : ℕ} (z : Fin n → Bool) (i : Fin n) : bpskVec z i = bpskVal (z i) := by
+  rw [bpskVec]
 
 /-- Single-coordinate BPSK Bernoulli factor `p^((1 + z_i)/2) * (1 - p)^((1 - z_i)/2)` from
 Eq. (9). -/
@@ -101,7 +105,8 @@ noncomputable def bpskCoordFactor (p : ℝ) (b : Bool) : ℝ :=
 
 /-- Definitional unfolding of `bpskCoordFactor`. -/
 lemma bpskCoordFactor_def (p : ℝ) (b : Bool) :
-    bpskCoordFactor p b = p ^ ((1 + bpskVal b) / 2) * (1 - p) ^ ((1 - bpskVal b) / 2) := rfl
+    bpskCoordFactor p b = p ^ ((1 + bpskVal b) / 2) * (1 - p) ^ ((1 - bpskVal b) / 2) := by
+  rw [bpskCoordFactor]
 
 @[simp]
 lemma bpskCoordFactor_true (p : ℝ) : bpskCoordFactor p true = p := by
@@ -126,7 +131,8 @@ noncomputable def bpskJointWeight {n : ℕ} (p : Fin n → ℝ) (z : Fin n → B
 
 /-- Definitional unfolding of `bpskJointWeight`. -/
 lemma bpskJointWeight_def {n : ℕ} (p : Fin n → ℝ) (z : Fin n → Bool) :
-    bpskJointWeight p z = ∏ i : Fin n, bpskCoordFactor (p i) (z i) := rfl
+    bpskJointWeight p z = ∏ i : Fin n, bpskCoordFactor (p i) (z i) := by
+  rw [bpskJointWeight]
 
 lemma bpskJointWeight_nonneg {n : ℕ} {p : Fin n → ℝ} (hp0 : ∀ i, 0 ≤ p i) (hp1 : ∀ i, p i ≤ 1)
     (z : Fin n → Bool) : 0 ≤ bpskJointWeight p z :=
@@ -183,7 +189,8 @@ lemma bpskEncoderKernel_apply {𝒳 : Type*} [MeasurableSpace 𝒳] {n : ℕ}
     (p : 𝒳 → Fin n → ℝ) (hp_meas : Measurable p)
     (hp0 : ∀ x i, 0 ≤ p x i) (hp1 : ∀ x i, p x i ≤ 1) (x : 𝒳) :
     bpskEncoderKernel p hp_meas hp0 hp1 x =
-      (bpskEncoderPMF (p x) (hp0 x) (hp1 x)).toMeasure := rfl
+      (bpskEncoderPMF (p x) (hp0 x) (hp1 x)).toMeasure := by
+  dsimp [bpskEncoderKernel]
 
 instance instIsMarkovKernel_bpskEncoderKernel {𝒳 : Type*} [MeasurableSpace 𝒳] {n : ℕ}
     (p : 𝒳 → Fin n → ℝ) (hp_meas : Measurable p)
@@ -206,7 +213,8 @@ noncomputable def bpskAwgnChannel (n : ℕ) (v : ℝ≥0) : Kernel (Fin n → Bo
 
 @[simp]
 lemma bpskAwgnChannel_apply (n : ℕ) (v : ℝ≥0) (z : Fin n → Bool) :
-    bpskAwgnChannel n v z = Measure.pi fun i ↦ gaussianReal (bpskVal (z i)) v := rfl
+    bpskAwgnChannel n v z = Measure.pi fun i ↦ gaussianReal (bpskVal (z i)) v := by
+  dsimp [bpskAwgnChannel]
 
 instance instIsMarkovKernel_bpskAwgnChannel (n : ℕ) (v : ℝ≥0) :
     IsMarkovKernel (bpskAwgnChannel n v) where
@@ -228,7 +236,8 @@ lemma jointSystemMeasure_def {𝒮 𝒳 𝒵 𝒵hat : Type*}
     [MeasurableSpace 𝒮] [MeasurableSpace 𝒳] [MeasurableSpace 𝒵] [MeasurableSpace 𝒵hat]
     (P_SX : Measure (𝒮 × 𝒳)) (κ_en : Kernel 𝒳 𝒵) (κ_ch : Kernel 𝒵 𝒵hat) :
     jointSystemMeasure P_SX κ_en κ_ch =
-      P_SX ⊗ₘ ((κ_en ⊗ₖ (κ_ch.comap Prod.snd measurable_snd)).comap Prod.snd measurable_snd) := rfl
+      P_SX ⊗ₘ ((κ_en ⊗ₖ (κ_ch.comap Prod.snd measurable_snd)).comap Prod.snd measurable_snd) := by
+  rw [jointSystemMeasure]
 
 instance instIsProbabilityMeasure_jointSystemMeasure {𝒮 𝒳 𝒵 𝒵hat : Type*}
     [MeasurableSpace 𝒮] [MeasurableSpace 𝒳] [MeasurableSpace 𝒵] [MeasurableSpace 𝒵hat]
@@ -277,11 +286,19 @@ theorem jointSystemMeasure_map_X {𝒮 𝒳 𝒵 𝒵hat : Type*}
 
 /-- Marginal law of the channel output `Z_hat` under `jointSystemMeasure`, corresponding to
 Eq. (8): `p(z_hat) = int p(s, x) p_en(z | x, theta) p(z_hat | z)`. -/
-noncomputable def channelOutputMarginal {𝒮 𝒳 𝒵 𝒵hat : Type*}
+@[expose] noncomputable def channelOutputMarginal {𝒮 𝒳 𝒵 𝒵hat : Type*}
     [MeasurableSpace 𝒮] [MeasurableSpace 𝒳] [MeasurableSpace 𝒵] [MeasurableSpace 𝒵hat]
     (P_SX : Measure (𝒮 × 𝒳)) (κ_en : Kernel 𝒳 𝒵) (κ_ch : Kernel 𝒵 𝒵hat) :
     Measure 𝒵hat :=
   (jointSystemMeasure P_SX κ_en κ_ch).map (fun ω ↦ ω.2.2)
+
+/-- Definitional unfolding of `channelOutputMarginal`. -/
+lemma channelOutputMarginal_def {𝒮 𝒳 𝒵 𝒵hat : Type*}
+    [MeasurableSpace 𝒮] [MeasurableSpace 𝒳] [MeasurableSpace 𝒵] [MeasurableSpace 𝒵hat]
+    (P_SX : Measure (𝒮 × 𝒳)) (κ_en : Kernel 𝒳 𝒵) (κ_ch : Kernel 𝒵 𝒵hat) :
+    channelOutputMarginal P_SX κ_en κ_ch =
+      (jointSystemMeasure P_SX κ_en κ_ch).map (fun ω ↦ ω.2.2) := by
+  rw [channelOutputMarginal]
 
 /-- Marginal expansion of `channelOutputMarginal` as the nested composition of `P_SX.snd`,
 `κ_en`, and `κ_ch`, formalizing Eq. (8). -/
@@ -350,7 +367,7 @@ noncomputable def refDiffEntropy {𝒰 : Type*} [MeasurableSpace 𝒰]
 
 /-- Definitional unfolding of `refDiffEntropy`. -/
 lemma refDiffEntropy_def {𝒰 : Type*} [MeasurableSpace 𝒰] (μ : Measure 𝒰) (P : Measure 𝒰) :
-    refDiffEntropy μ P = (relDiffEntropy μ P).toReal := rfl
+    refDiffEntropy μ P = (relDiffEntropy μ P).toReal := by rw [refDiffEntropy]
 
 /-- Reference-measure cross-entropy `CE_mu(p || q) = -int u, log(dq/dmu(u)) dp(u)` between
 two probability measures `p` and `q` with respect to a reference measure `mu`. -/
@@ -360,7 +377,8 @@ noncomputable def refCrossEntropy {𝒰 : Type*} [MeasurableSpace 𝒰]
 
 /-- Definitional unfolding of `refCrossEntropy`. -/
 lemma refCrossEntropy_def {𝒰 : Type*} [MeasurableSpace 𝒰] (μ : Measure 𝒰) (p q : Measure 𝒰) :
-    refCrossEntropy μ p q = -∫ u, Real.log ((q.rnDeriv μ u).toReal) ∂p := rfl
+    refCrossEntropy μ p q = -∫ u, Real.log ((q.rnDeriv μ u).toReal) ∂p := by
+  rw [refCrossEntropy]
 
 /-- Mutual information objective `MI-OBJ = I(S; Z_hat) + lam * I(X; Z_hat)` from Eq. (1),
 evaluated on the joint system measure. -/
@@ -378,7 +396,8 @@ lemma miObj_def {𝒮 𝒳 𝒵 𝒵hat : Type*}
     miObj P_SX κ_en κ_ch lam =
       (mutualInfoRV (fun ω ↦ ω.1.1) (fun ω ↦ ω.2.2) (jointSystemMeasure P_SX κ_en κ_ch)).toReal +
         lam * (mutualInfoRV (fun ω ↦ ω.1.2) (fun ω ↦ ω.2.2)
-          (jointSystemMeasure P_SX κ_en κ_ch)).toReal := rfl
+          (jointSystemMeasure P_SX κ_en κ_ch)).toReal := by
+  rw [miObj]
 
 end EntropyAndObjective
 

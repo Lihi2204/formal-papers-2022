@@ -18,8 +18,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 # A-Stability of NFLMM2 and Stability Region Comparisons (FT2, FBDF2, NFLMM2, FAM1)
 
 Formalizes the linear stability analysis of NFLMM2 (boundedness, real-axis symmetry, unit-circle
-boundary trigonometric formulas, closed-upper-half-disk sign and sector inequalities, Theorem 4
-with its closed-unit-disk repair, and Theorem 5 establishing $A$-stability, $A(\pi/2)$-stability,
+boundary trigonometric formulas, closed-upper-half-disk sign and sector inequalities, Theorem 5
+with its closed-unit-disk repair, and Theorem 6 establishing $A$-stability, $A(\pi/2)$-stability,
 and unconditional stability across $0 < \beta \le 1$) together with the Section 6 comparison
 against FT2, FBDF2, and FAM1 (FT2 blowup and sector boundary, strict negative-one intercept
 ordering $0 < \delta_{\mathrm{FBDF2}}(-1) < \delta_{\mathrm{NFLMM2}}(-1) <
@@ -68,17 +68,16 @@ Lean axioms.
 ## Source correspondence
 
 - `Nasir_Katheejah_21.tex` (`arXiv:2201.09103v1`):
-  - Section 5 (, , ,
-    , , lines 690–811): `nflmm2UnstableRegion`,
+  - Section 5 (Theorem 5, Theorem 6, lines 690–811): `nflmm2UnstableRegion`,
     unit-circle boundary functions, closed upper-half-disk sign and sector theorems, and
     $A$-stability.
-  - Section 6 (, lines 813–870): FT2 blowup and unit-circle argument,
+  - Section 6 (lines 813–870): FT2 blowup and unit-circle argument,
     negative-one intercept formulas and strict ordering, $\beta = 1$ boundary, and $\beta \to 1^-$
     generating-function convergence.
 
 ## Formalization Notes
 
-- In Section 5 (`arXiv:2201.09103v1`, , lines 701–703), Theorem 4
+- In Section 5 (`arXiv:2201.09103v1`, Theorem 5, lines 701–703), the text
   states the sign inequalities $\mathrm{Re}\,\delta(\xi) > 0$ and $\mathrm{Im}\,\delta(\xi) < 0$
   assuming only $\mathrm{Im}(\xi) > 0$ without restricting to $|\xi| \le 1$, whereas they fail
   outside the unit disk; witnessed by `errata_thm4_outside_disk`, and proved for all $|\xi| \le 1$
@@ -87,14 +86,14 @@ Lean axioms.
   omits $\xi^2$ on the quadratic term; witnessed by `errata_sec6_fbdf2_typo`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Real Topology
 
 namespace Papers.arxiv_2201_09103
 
-/-! ### 1. Boundedness, Symmetry, Theorem 4 (Half-Disk Signs), Errata 3, and Theorem 5 -/
+/-! ### 1. Boundedness, Symmetry, Theorem 5 (Half-Disk Signs), and Theorem 6 (A-Stability) -/
 
 section NFLMM2Stability
 
@@ -104,7 +103,7 @@ def nflmm2UnstableRegion (β : ℝ) : Set ℂ :=
   {z : ℂ | ∃ ξ : ℂ, ‖ξ‖ ≤ 1 ∧ nflmm2Gen β ξ = z}
 
 lemma mem_nflmm2UnstableRegion_iff (β : ℝ) (z : ℂ) :
-    z ∈ nflmm2UnstableRegion β ↔ ∃ ξ : ℂ, ‖ξ‖ ≤ 1 ∧ nflmm2Gen β ξ = z := Iff.rfl
+    z ∈ nflmm2UnstableRegion β ↔ ∃ ξ : ℂ, ‖ξ‖ ≤ 1 ∧ nflmm2Gen β ξ = z := by rfl
 
 /-- Explicit norm bound on the closed unit disk: for $0 \le \beta$ and $\|\xi\| \le 1$,
 `‖nflmm2Gen β ξ‖ ≤ 2 ^ β * (1 + β)`. -/
@@ -141,7 +140,7 @@ theorem norm_nflmm2Gen_le {β : ℝ} (hβ₀ : 0 ≤ β) {ξ : ℂ} (hξ : ‖ξ
       _ = 1 + β := by ring
   exact mul_le_mul hpow hpoly (norm_nonneg _) (Real.rpow_nonneg zero_le_two β)
 
-/-- **Boundedness** (Theorem 4 part 1): for $\beta \ge 0$, `nflmm2UnstableRegion β` is bounded. -/
+/-- **Boundedness** (Theorem 5 part 1): for $\beta \ge 0$, `nflmm2UnstableRegion β` is bounded. -/
 theorem isBounded_nflmm2UnstableRegion {β : ℝ} (hβ₀ : 0 ≤ β) :
     Bornology.IsBounded (nflmm2UnstableRegion β) := by
   rw [isBounded_iff_forall_norm_le]
@@ -172,7 +171,7 @@ theorem nflmm2Gen_conj_of_norm_le_one (β : ℝ) {ξ : ℂ} (hξ : ‖ξ‖ ≤ 
     simp only [map_sub, map_add, map_one, map_div₀, map_mul, Complex.conj_ofReal, map_ofNat]
   rw [h1, h2]
 
-/-- **Symmetry about the real axis** (Theorem 4 part 2): `z ∈ nflmm2UnstableRegion β` iff
+/-- **Symmetry about the real axis** (Theorem 5 part 2): `z ∈ nflmm2UnstableRegion β` iff
 `conj z ∈ nflmm2UnstableRegion β`. -/
 theorem mem_nflmm2UnstableRegion_conj_iff (β : ℝ) (z : ℂ) :
     starRingEnd ℂ z ∈ nflmm2UnstableRegion β ↔ z ∈ nflmm2UnstableRegion β := by
@@ -203,14 +202,14 @@ noncomputable def nflmm2CirclePhi (β θ : ℝ) : ℝ :=
 lemma nflmm2CirclePhi_def (β θ : ℝ) :
     nflmm2CirclePhi β θ =
       β * (θ - Real.pi) / 2 +
-        Real.arctan (-(β / 2 * Real.sin θ) / (1 + β / 2 * (1 - Real.cos θ))) := rfl
+        Real.arctan (-(β / 2 * Real.sin θ) / (1 + β / 2 * (1 - Real.cos θ))) := by rfl
 
 /-- Boundary denominator $b(\theta) = 1 + \frac{\beta}{2}(1 - \cos\theta) > 0$. -/
 noncomputable def nflmm2CircleB (β θ : ℝ) : ℝ :=
   1 + β / 2 * (1 - Real.cos θ)
 
 lemma nflmm2CircleB_def (β θ : ℝ) :
-    nflmm2CircleB β θ = 1 + β / 2 * (1 - Real.cos θ) := rfl
+    nflmm2CircleB β θ = 1 + β / 2 * (1 - Real.cos θ) := by rfl
 
 /-- Auxiliary boundary numerator $h(\theta) = -\frac{\beta}{2}\sin\theta$ in
 $\phi(\theta) = \frac{\beta(\theta - \pi)}{2} + \arctan(h(\theta) / g(\theta))$. -/
@@ -218,14 +217,14 @@ noncomputable def nflmm2CircleH (β θ : ℝ) : ℝ :=
   -(β / 2 * Real.sin θ)
 
 lemma nflmm2CircleH_def (β θ : ℝ) :
-    nflmm2CircleH β θ = -(β / 2 * Real.sin θ) := rfl
+    nflmm2CircleH β θ = -(β / 2 * Real.sin θ) := by rfl
 
 /-- Alias for the boundary denominator $g(\theta) = 1 + \frac{\beta}{2}(1 - \cos\theta)$. -/
 noncomputable def nflmm2CircleG (β θ : ℝ) : ℝ :=
   nflmm2CircleB β θ
 
 lemma nflmm2CircleG_def (β θ : ℝ) :
-    nflmm2CircleG β θ = 1 + β / 2 * (1 - Real.cos θ) := rfl
+    nflmm2CircleG β θ = 1 + β / 2 * (1 - Real.cos θ) := by rfl
 
 lemma nflmm2CircleG_pos {β : ℝ} (hβ₀ : 0 ≤ β) (θ : ℝ) : 0 < nflmm2CircleG β θ := by
   rw [nflmm2CircleG_def]
@@ -671,7 +670,7 @@ theorem arg_nflmm2Gen_mem_Icc_of_im_nonneg {β : ℝ} (hβ₀ : 0 < β) (hβ₁ 
   · rw [nflmm2Gen_def, hsum_arg, hcpow_arg]
     nlinarith [h1ξ_arg.2, hpoly_arg_le0]
 
-/-- **Repaired Theorem 4 positive real part**: for $0 < \beta \le 1$,
+/-- **Repaired Theorem 5 positive real part**: for $0 < \beta \le 1$,
 every $\xi$ in the open upper half of the closed unit disk (`‖ξ‖ ≤ 1` and `0 < ξ.im`) satisfies
 `(nflmm2Gen β ξ).re > 0`. -/
 theorem re_nflmm2Gen_pos_of_im_pos {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β ≤ 1)
@@ -697,7 +696,7 @@ theorem re_nflmm2Gen_pos_of_im_pos {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β ≤
     · exact hre
     · exact absurd h0 hne
 
-/-- **Repaired Theorem 4 negative imaginary part**: for $0 < \beta \le
+/-- **Repaired Theorem 5 negative imaginary part**: for $0 < \beta \le
 1$, every $\xi$ in the open upper half of the closed unit disk (`‖ξ‖ ≤ 1` and `0 < ξ.im`) satisfies
 `(nflmm2Gen β ξ).im < 0`. -/
 theorem im_nflmm2Gen_neg_of_im_pos {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β ≤ 1)
@@ -755,11 +754,11 @@ theorem im_nflmm2Gen_neg_of_im_pos {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β ≤
     rw [hsum_arg, hcpow_arg]; nlinarith [h1ξ_arg_neg, hpoly_arg_neg]
   linarith
 
-/-- **Errata Item 3 witness**: in Section 5 (, lines 701–703 of
-`arXiv:2201.09103v1`), Theorem 4 omits the unit-disk restriction $|\xi| \le 1$ when claiming
-$\mathrm{Re}\,\delta(\xi) > 0$ and $\mathrm{Im}\,\delta(\xi) < 0$ for $\mathrm{Im}(\xi) > 0$.
-At $\beta = 1$ and $\xi = 2 + i$ (`0 < (2 + I).im`, `‖2 + I‖ > 1`), $\delta(2 + i) = -1$ has
-`re = -1 < 0` and `im = 0`. -/
+/-- **Section 5 Theorem 5 counterexample outside the unit disk**: in Section 5
+(`arXiv:2201.09103v1`, lines 701–703), Theorem 5 omits the unit-disk restriction $|\xi| \le 1$
+when claiming $\mathrm{Re}\,\delta(\xi) > 0$ and $\mathrm{Im}\,\delta(\xi) < 0$ for
+$\mathrm{Im}(\xi) > 0$. At $\beta = 1$ and $\xi = 2 + i$ (`0 < (2 + I).im`, `‖2 + I‖ > 1`),
+$\delta(2 + i) = -1$ has `re = -1 < 0` and `im = 0`. -/
 theorem errata_thm4_outside_disk :
     0 < (2 + Complex.I).im ∧ (nflmm2Gen 1 (2 + Complex.I)).re < 0 ∧
       (nflmm2Gen 1 (2 + Complex.I)).im = 0 := by
@@ -801,12 +800,14 @@ theorem abs_arg_nflmm2Gen_le {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β ≤ 1)
     rw [hconj_eq, harg_conj_eq] at hlo hhi
     exact abs_le.mpr ⟨by linarith [mul_nonneg hβ₀.le Real.pi_pos.le], by linarith⟩
 
-/-- **Unconditional stability of NFLMM2** (stronger sectorial form of Theorem 5,
-): for every $0 < \beta \le 1$,
-`analyticalStableRegion β ⊆ flmmStabilityRegion (nflmm2Weight β)`. -/
-theorem isUnconditionallyStable_nflmm2 {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β ≤ 1) :
-    IsUnconditionallyStable (nflmm2Weight β) β := by
+/-- **Theorem 6 ($A$-stability of NFLMM2)**: for every $0 < \beta \le 1$, NFLMM2 is $A$-stable
+($\Sigma_\beta \subseteq S$, i.e.,
+`analyticalStableRegion β ⊆ flmmStabilityRegion (nflmm2Weight β)`). -/
+theorem isAStable_nflmm2 {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β ≤ 1) :
+    IsAStable (nflmm2Weight β) β := by
+  rw [isAStable_def]
   intro z hz
+  rw [mem_analyticalStableRegion_iff] at hz
   rw [flmmStabilityRegion_nflmm2Weight hβ₀ hβ₁]
   rintro ⟨ξ, hξ, hgen⟩
   rcases eq_or_ne ξ 1 with rfl | hne1
@@ -817,15 +818,15 @@ theorem isUnconditionallyStable_nflmm2 {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β
     rw [hgen] at harg_le
     exact hz.2.not_ge harg_le
 
-/-- **Theorem 5**: for every $0 < \beta \le 1$, NFLMM2 is $A$-stable. -/
-theorem isAStable_nflmm2 {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β ≤ 1) :
-    IsAStable (nflmm2Weight β) :=
-  (isUnconditionallyStable_nflmm2 hβ₀ hβ₁).isAStable hβ₁
-
-/-- For every $0 < \beta \le 1$, NFLMM2 is $A(\pi / 2)$-stable. -/
+/-- For every $0 < \beta \le 1$, NFLMM2 is $A(\pi / 2)$-stable (`{z : z.re < 0} ⊆ S`). -/
 theorem isAAlphaStable_pi_div_two_nflmm2 {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β ≤ 1) :
     IsAAlphaStable (nflmm2Weight β) (Real.pi / 2) :=
-  (isAStable_iff_isAAlphaStable_pi_div_two (nflmm2Weight β)).mp (isAStable_nflmm2 hβ₀ hβ₁)
+  (isAStable_nflmm2 hβ₀ hβ₁).isAAlphaStable_pi_div_two hβ₁
+
+/-- For every $0 < \beta \le 1$, NFLMM2 is unconditionally stable (`(-∞, 0) ⊆ S`). -/
+theorem isUnconditionallyStable_nflmm2 {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β ≤ 1) :
+    IsUnconditionallyStable (nflmm2Weight β) :=
+  (isAStable_nflmm2 hβ₀ hβ₁).isUnconditionallyStable hβ₁
 
 end NFLMM2Stability
 
@@ -959,8 +960,9 @@ theorem fam1Gen_neg_one (β : ℝ) : fam1Gen β (-1) = ((2 ^ β / (1 - β) : ℝ
   rw [h1, h2, ← Complex.ofReal_cpow zero_le_two]
   push_cast; rfl
 
-/-- Strict negative-one intercept ordering `δ_{FBDF2}(-1) < δ_{NFLMM2}(-1)` for `0 < β < 1`
-(since `2^β < 1 + β` by strict concavity of `t ↦ 2^t` on `[0, 1]`, giving `4^β < 2^β (1 + β)`). -/
+/-- Strict ordering of the positive real-axis unstable-region intercepts at `ξ = -1`,
+`δ_{FBDF2}(-1) < δ_{NFLMM2}(-1)` for `0 < β < 1` (since `2^β < 1 + β` by strict convexity of
+`t ↦ 2^t` on `[0, 1]`, giving `4^β < 2^β (1 + β)`). -/
 theorem fbdf2Gen_neg_one_lt_nflmm2Gen_neg_one {β : ℝ} (hβ₀ : 0 < β) (hβ₁ : β < 1) :
     (fbdf2Gen β (-1)).re < (nflmm2Gen β (-1)).re := by
   rw [fbdf2Gen_neg_one, nflmm2Gen_neg_one, Complex.ofReal_re, Complex.ofReal_re,
@@ -988,8 +990,9 @@ theorem nflmm2Gen_neg_one_lt_fam1Gen_neg_one {β : ℝ} (hβ₀ : 0 < β) (hβ�
   rw [lt_div_iff₀ h1β_pos]
   nlinarith [sq_pos_of_pos hβ₀]
 
-/-- As `β → 1⁻`, the FAM1 negative-one intercept blows up to `+∞`, reflecting its vanishing
-stability interval on the negative real axis as `β → 1⁻`. -/
+/-- As `β → 1⁻`, the positive real-axis unstable-region intercept `δ_{FAM1}(-1)` of FAM1 blows up
+to `+∞`, reflecting the unbounded expansion of FAM1's unstable region along `[0, +∞)` toward the
+right-half-plane unstable region of FT2 as `β → 1⁻`. -/
 theorem tendsto_fam1Gen_neg_one_nhdsLT_one :
     Tendsto (fun β : ℝ ↦ (fam1Gen β (-1)).re) (𝓝[<] 1) atTop := by
   have heq : (fun β : ℝ ↦ (fam1Gen β (-1)).re) = fun β ↦ 2 ^ β / (1 - β) := by

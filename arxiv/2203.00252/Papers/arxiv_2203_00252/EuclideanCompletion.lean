@@ -294,46 +294,56 @@ theorem proximalOp_completionLiftPrimal {f : E → EReal} (hf : InGamma0 f) {τ 
       have hbot : f u'.fst ≠ ⊥ := hf.ne_bot u'.fst
       simp [htop, EReal.add_top_of_ne_bot hbot]
 
+private lemma gradient_completionLiftSmooth_of_differentiableAt {h : E → ℝ}
+    {u : WithLp 2 (E × G)} (hd : DifferentiableAt ℝ h u.fst) :
+    gradient (completionLiftSmooth (G := G) h) u = WithLp.toLp 2 (gradient h u.fst, 0) := by
+  have hgrad : HasGradientAt h (gradient h u.fst) u.fst := hd.hasGradientAt
+  have hfderiv : HasFDerivAt h (innerSL ℝ (gradient h u.fst)) u.fst := hgrad.hasFDerivAt
+  have hcomp : HasFDerivAt (completionLiftSmooth (G := G) h)
+      ((innerSL ℝ (gradient h u.fst)).comp (WithLp.fstL 2 ℝ E G)) u :=
+    hfderiv.comp u (WithLp.fstL 2 ℝ E G).hasFDerivAt
+  have hdual : (innerSL ℝ (gradient h u.fst)).comp (WithLp.fstL 2 ℝ E G) =
+      innerSL ℝ (WithLp.toLp 2 (gradient h u.fst, (0 : G))) := by
+    ext v
+    simp [WithLp.prod_inner_apply, WithLp.fstL_apply]
+  rw [hdual] at hcomp
+  exact (hasGradientAt_iff_hasFDerivAt.2 hcomp).gradient
+
+private lemma gradient_completionLiftSmooth_of_not_differentiableAt {h : E → ℝ}
+    {u : WithLp 2 (E × G)} (hd : ¬ DifferentiableAt ℝ h u.fst) :
+    gradient (completionLiftSmooth (G := G) h) u = WithLp.toLp 2 (gradient h u.fst, 0) := by
+  have hnd : ¬ DifferentiableAt ℝ (completionLiftSmooth (G := G) h) u := by
+    intro hdiff
+    let ι : E → WithLp 2 (E × G) := fun x ↦ WithLp.toLp 2 (x, u.snd)
+    have hι : DifferentiableAt ℝ ι u.fst := by
+      have hlin : ι = fun x ↦
+          ((WithLp.prodContinuousLinearEquiv 2 ℝ E G).symm :
+            (E × G) →L[ℝ] WithLp 2 (E × G)) (ContinuousLinearMap.inl ℝ E G x) +
+            WithLp.toLp 2 (0, u.snd) := by
+        funext x
+        exact lp_ext (by simp [ι]) (by simp [ι])
+      rw [hlin]
+      exact ((((WithLp.prodContinuousLinearEquiv 2 ℝ E G).symm :
+        (E × G) →L[ℝ] WithLp 2 (E × G)).comp
+          (ContinuousLinearMap.inl ℝ E G)).differentiableAt).add_const _
+    have hdiff' : DifferentiableAt ℝ (completionLiftSmooth (G := G) h) (ι u.fst) := by
+      convert hdiff
+      exact lp_ext rfl rfl
+    have hcomp : DifferentiableAt ℝ (completionLiftSmooth (G := G) h ∘ ι) u.fst :=
+      hdiff'.comp u.fst hι
+    have heq : completionLiftSmooth (G := G) h ∘ ι = h := funext fun x ↦ by simp [ι]
+    rw [heq] at hcomp
+    exact hd hcomp
+  simp only [gradient, fderiv_zero_of_not_differentiableAt hd,
+    fderiv_zero_of_not_differentiableAt hnd, map_zero]
+  exact Eq.symm (by simp)
+
 /-- Unconditional gradient formula `∇(h ∘ fst)(u) = (∇h(u.fst), 0)` on `WithLp 2 (E × G)`. -/
 theorem gradient_completionLiftSmooth (h : E → ℝ) (u : WithLp 2 (E × G)) :
     gradient (completionLiftSmooth (G := G) h) u = WithLp.toLp 2 (gradient h u.fst, 0) := by
   by_cases hd : DifferentiableAt ℝ h u.fst
-  · have hgrad : HasGradientAt h (gradient h u.fst) u.fst := hd.hasGradientAt
-    have hfderiv : HasFDerivAt h (innerSL ℝ (gradient h u.fst)) u.fst := hgrad.hasFDerivAt
-    have hcomp : HasFDerivAt (completionLiftSmooth (G := G) h)
-        ((innerSL ℝ (gradient h u.fst)).comp (WithLp.fstL 2 ℝ E G)) u :=
-      hfderiv.comp u (WithLp.fstL 2 ℝ E G).hasFDerivAt
-    have hdual : (innerSL ℝ (gradient h u.fst)).comp (WithLp.fstL 2 ℝ E G) =
-        innerSL ℝ (WithLp.toLp 2 (gradient h u.fst, (0 : G))) := by
-      ext v
-      simp [WithLp.prod_inner_apply, WithLp.fstL_apply]
-    rw [hdual] at hcomp
-    exact (hasGradientAt_iff_hasFDerivAt.2 hcomp).gradient
-  · have hnd : ¬ DifferentiableAt ℝ (completionLiftSmooth (G := G) h) u := by
-      intro hdiff
-      let ι : E → WithLp 2 (E × G) := fun x ↦ WithLp.toLp 2 (x, u.snd)
-      have hι : DifferentiableAt ℝ ι u.fst := by
-        have hlin : ι = fun x ↦
-            ((WithLp.prodContinuousLinearEquiv 2 ℝ E G).symm :
-              (E × G) →L[ℝ] WithLp 2 (E × G)) (ContinuousLinearMap.inl ℝ E G x) +
-              WithLp.toLp 2 (0, u.snd) := by
-          funext x
-          exact lp_ext (by simp [ι]) (by simp [ι])
-        rw [hlin]
-        exact ((((WithLp.prodContinuousLinearEquiv 2 ℝ E G).symm :
-          (E × G) →L[ℝ] WithLp 2 (E × G)).comp
-            (ContinuousLinearMap.inl ℝ E G)).differentiableAt).add_const _
-      have hdiff' : DifferentiableAt ℝ (completionLiftSmooth (G := G) h) (ι u.fst) := by
-        convert hdiff
-        exact lp_ext rfl rfl
-      have hcomp : DifferentiableAt ℝ (completionLiftSmooth (G := G) h ∘ ι) u.fst :=
-        hdiff'.comp u.fst hι
-      have heq : completionLiftSmooth (G := G) h ∘ ι = h := funext fun x ↦ by simp [ι]
-      rw [heq] at hcomp
-      exact hd hcomp
-    simp only [gradient, fderiv_zero_of_not_differentiableAt hd,
-      fderiv_zero_of_not_differentiableAt hnd, map_zero]
-    exact Eq.symm (by simp)
+  · exact gradient_completionLiftSmooth_of_differentiableAt hd
+  · exact gradient_completionLiftSmooth_of_not_differentiableAt hd
 
 /-- `L`-Lipschitz gradient of `h` lifts to `L`-Lipschitz gradient of `completionLiftSmooth h`. -/
 theorem lipschitzWith_gradient_completionLiftSmooth {h : E → ℝ} {L : ℝ≥0}

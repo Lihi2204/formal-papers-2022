@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Pirani, Mehdi Hosseinzadeh, Joshua
    A. Taylor, Bruno Sinopoli, "Optimal Active Fault Detection in Inverter-Based Grids",
-   arXiv:2209.06760, https://arxiv.org/abs/2209.06760. Original paper copyright (c) 2022 the
+   arXiv:2209.06760 (v1), https://arxiv.org/abs/2209.06760. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -29,7 +29,8 @@ instantiations on `paperInverterCircuit` (including Example 1).
   `optimalBhattacharyyaBound_antitone_in_bound`,
   `exists_strictly_better_than_passive_of_diffMarkov_ne_zero`, `harmonicPerturbationSet`,
   `optimalBhattacharyyaBound_le_harmonic`.
-- `paperInverter_active_perturbation_strictly_improves_passive`,
+- `inverter_diffMarkov_one_eq_zero`, `inverter_horizon_one_bound_eq_passive`,
+  `paperInverter_active_perturbation_strictly_improves_passive`,
   `paperInverter_example1_active_improves_passive`.
 
 ## Formalization Notes
@@ -37,7 +38,7 @@ instantiations on `paperInverterCircuit` (including Example 1).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix MeasureTheory ProbabilityTheory Real Set TauCeti.Probability
 open scoped ENNReal NNReal Matrix RealInnerProductSpace
@@ -49,16 +50,16 @@ namespace Papers.arxiv_2209_06760
 section PerturbationOptimization
 
 /-- Feasible perturbation hypercube $\{\Delta u_{0:N-1} : \|\Delta u_{0:N-1}\|_\infty \le \gamma\}$
-(`Problem 1(i)` and `\label{eqn:sidugb}`). -/
+(`Problem 1(i)` and Eq. (24)). -/
 def feasiblePerturbationSet (N : ℕ) (np : Type*) (γ : ℝ) : Set (Fin N → np → ℝ) :=
   {du | ∀ k j, |du k j| ≤ γ}
 
 lemma feasiblePerturbationSet_def (N : ℕ) (np : Type*) (γ : ℝ) :
-    feasiblePerturbationSet N np γ = {du | ∀ k j, |du k j| ≤ γ} := rfl
+    feasiblePerturbationSet N np γ = {du | ∀ k j, |du k j| ≤ γ} := by rfl
 
 @[simp, grind =] lemma mem_feasiblePerturbationSet_iff {N : ℕ} {np : Type*} {γ : ℝ}
     {du : Fin N → np → ℝ} :
-    du ∈ feasiblePerturbationSet N np γ ↔ ∀ k j, |du k j| ≤ γ := Iff.rfl
+    du ∈ feasiblePerturbationSet N np γ ↔ ∀ k j, |du k j| ≤ γ := by exact Iff.rfl
 
 /-- `feasiblePerturbationSet N np γ` is nonempty whenever `0 ≤ γ` (containing `0`). -/
 theorem nonempty_feasiblePerturbationSet (N : ℕ) (np : Type*) {γ : ℝ} (hγ : 0 ≤ γ) :
@@ -91,13 +92,9 @@ theorem continuous_modeBhattacharyyaPhi {nxh nxf nu nz np : Type*}
       (1 / 4 : ℝ) * dotProduct (d₀ + ΔG *ᵥ (fun q : Fin N × np ↦ du q.1 q.2))
         (W *ᵥ (d₀ + ΔG *ᵥ (fun q : Fin N × np ↦ du q.1 q.2))) + cLog := by
     ext du
-    rw [modeBhattacharyyaPhi_def, gaussianBhattacharyyaPhi_def,
-      show (WithLp.toLp 2 (stackedOutputMean Mh N
-          (perturbedInput uNomH Eh (extendPerturbation N du)))).ofLp -
-        (WithLp.toLp 2 (stackedOutputMean Mf N
-          (perturbedInput uNomF Ef (extendPerturbation N du)))).ofLp =
-        d₀ + ΔG *ᵥ (fun q : Fin N × np ↦ du q.1 q.2) from
-        outputMeanDiff_eq_affine Mh Mf uNomH uNomF Eh Ef N du]
+    rw [modeBhattacharyyaPhi_def, gaussianBhattacharyyaPhi_def]
+    dsimp only
+    rw [← outputMeanDiff_def, outputMeanDiff_eq_affine Mh Mf uNomH uNomF Eh Ef N du]
   rw [hphi_eq]
   have hvec : Continuous fun du : Fin N → np → ℝ ↦
       d₀ + ΔG *ᵥ (fun q : Fin N × np ↦ du q.1 q.2) := by
@@ -115,8 +112,12 @@ theorem continuous_modeBhattacharyyaBound {nxh nxf nu nz np : Type*}
     [Fintype nu] [Fintype nz] [DecidableEq nz] [Fintype np]
     (ph pf : ℝ) (Mh : DiscreteStateSpace nxh nu nz) (Mf : DiscreteStateSpace nxf nu nz)
     (uNomH uNomF : ℕ → nu → ℝ) (Eh Ef : Matrix nu np ℝ) (N : ℕ) :
-    Continuous (modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N) :=
-  continuous_const.mul
+    Continuous (modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N) := by
+  have hfun : modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N = fun du ↦
+      Real.sqrt (ph * pf) * Real.exp (-modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N du) :=
+    funext fun du ↦ modeBhattacharyyaBound_def ph pf Mh Mf uNomH uNomF Eh Ef N du
+  rw [hfun]
+  exact continuous_const.mul
     (Real.continuous_exp.comp (continuous_modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N).neg)
 
 /-- **Existence of an optimal active fault detection perturbation**:
@@ -143,13 +144,19 @@ theorem isMinOn_modeBhattacharyyaBound_iff_isMaxOn_phi {nxh nxf nu nz np : Type*
     (uNomH uNomF : ℕ → nu → ℝ) (Eh Ef : Matrix nu np ℝ) (N : ℕ)
     (S : Set (Fin N → np → ℝ)) (duStar : Fin N → np → ℝ) :
     IsMinOn (modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N) S duStar ↔
-      IsMaxOn (modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N) S duStar :=
-  ⟨fun h _ hdu ↦
-    (gaussianBhattacharyyaBound_le_gaussianBhattacharyyaBound_iff hph hpf _ _ _ _ _ _ _ _).mp
-      (h hdu),
-   fun h _ hdu ↦
-    (gaussianBhattacharyyaBound_le_gaussianBhattacharyyaBound_iff hph hpf _ _ _ _ _ _ _ _).mpr
-      (h hdu)⟩
+      IsMaxOn (modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N) S duStar := by
+  have hsqrt : 0 < Real.sqrt (ph * pf) := Real.sqrt_pos.mpr (mul_pos hph hpf)
+  refine ⟨fun h du hdu ↦ ?_, fun h du hdu ↦ ?_⟩
+  · have hle : modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N duStar ≤
+        modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N du := h hdu
+    rwa [modeBhattacharyyaBound_def, modeBhattacharyyaBound_def,
+      mul_le_mul_iff_right₀ hsqrt, Real.exp_le_exp, neg_le_neg_iff] at hle
+  · have hle : modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N du ≤
+        modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N duStar := h hdu
+    change modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N duStar ≤
+      modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N du
+    rwa [modeBhattacharyyaBound_def, modeBhattacharyyaBound_def,
+      mul_le_mul_iff_right₀ hsqrt, Real.exp_le_exp, neg_le_neg_iff]
 
 /-- **Remark (`Body.tex:346-348`, expected output separation)**: since $\Sigma_{y|h}$ and
 $\Sigma_{y|f}$ do not depend on $\Delta u$, maximizing `modeBhattacharyyaPhi` on `S` is equivalent
@@ -163,11 +170,23 @@ theorem isMaxOn_modeBhattacharyyaPhi_iff_mahalanobis {nxh nxf nu nz np : Type*}
     IsMaxOn (modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N) S duStar ↔
       IsMaxOn (fun du : Fin N → np → ℝ ↦
         let d := outputMeanDiff Mh Mf uNomH uNomF Eh Ef N du
-        dotProduct d ((stackedOutputCov Mh N + stackedOutputCov Mf N)⁻¹ *ᵥ d)) S duStar :=
-  ⟨fun h _ hdu ↦ (gaussianBhattacharyyaPhi_le_gaussianBhattacharyyaPhi_same_cov_iff _ _ _ _ _ _).mp
-      (h hdu),
-   fun h _ hdu ↦ (gaussianBhattacharyyaPhi_le_gaussianBhattacharyyaPhi_same_cov_iff _ _ _ _ _ _).mpr
-      (h hdu)⟩
+        dotProduct d ((stackedOutputCov Mh N + stackedOutputCov Mf N)⁻¹ *ᵥ d)) S duStar := by
+  refine ⟨fun h du hdu ↦ ?_, fun h du hdu ↦ ?_⟩
+  · have hle : modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N du ≤
+        modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N duStar := h hdu
+    rw [modeBhattacharyyaPhi_def, modeBhattacharyyaPhi_def,
+      gaussianBhattacharyyaPhi_le_gaussianBhattacharyyaPhi_same_cov_iff] at hle
+    simpa [outputMeanDiff_def] using hle
+  · have hle :
+        let d := outputMeanDiff Mh Mf uNomH uNomF Eh Ef N du
+        let dStar := outputMeanDiff Mh Mf uNomH uNomF Eh Ef N duStar
+        dotProduct d ((stackedOutputCov Mh N + stackedOutputCov Mf N)⁻¹ *ᵥ d) ≤
+          dotProduct dStar ((stackedOutputCov Mh N + stackedOutputCov Mf N)⁻¹ *ᵥ dStar) := h hdu
+    change modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N du ≤
+      modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N duStar
+    rw [modeBhattacharyyaPhi_def, modeBhattacharyyaPhi_def,
+      gaussianBhattacharyyaPhi_le_gaussianBhattacharyyaPhi_same_cov_iff]
+    simpa [outputMeanDiff_def] using hle
 
 private lemma dotProduct_mulVec_symm_of_posDef {ι : Type*} [Fintype ι]
     {W : Matrix ι ι ℝ} (hW : W.PosDef) (u v : ι → ℝ) :
@@ -257,20 +276,14 @@ theorem exists_bangBang_dominating_modeBhattacharyyaPhi {nxh nxf nu nz np : Type
   obtain ⟨v, hv_feas, hv_bb, hv_le⟩ := hclaim Finset.univ
   refine ⟨ofFlat v, fun k j ↦ hv_bb (k, j) (Finset.mem_univ _), fun k j ↦ hv_feas (k, j), ?_⟩
   rw [modeBhattacharyyaPhi_def, modeBhattacharyyaPhi_def,
-    gaussianBhattacharyyaPhi_le_gaussianBhattacharyyaPhi_same_cov_iff,
-    show (WithLp.toLp 2 (stackedOutputMean Mh N
-        (perturbedInput uNomH Eh (extendPerturbation N du)))).ofLp -
-      (WithLp.toLp 2 (stackedOutputMean Mf N
-        (perturbedInput uNomF Ef (extendPerturbation N du)))).ofLp = d₀ + ΔG *ᵥ toFlat du from
-      outputMeanDiff_eq_affine Mh Mf uNomH uNomF Eh Ef N du,
-    show (WithLp.toLp 2 (stackedOutputMean Mh N
-        (perturbedInput uNomH Eh (extendPerturbation N (ofFlat v))))).ofLp -
-      (WithLp.toLp 2 (stackedOutputMean Mf N
-        (perturbedInput uNomF Ef (extendPerturbation N (ofFlat v))))).ofLp = d₀ + ΔG *ᵥ v from
-      outputMeanDiff_eq_affine Mh Mf uNomH uNomF Eh Ef N (ofFlat v)]
+    gaussianBhattacharyyaPhi_le_gaussianBhattacharyyaPhi_same_cov_iff]
+  dsimp only
+  rw [← outputMeanDiff_def, ← outputMeanDiff_def,
+    outputMeanDiff_eq_affine Mh Mf uNomH uNomF Eh Ef N du,
+    outputMeanDiff_eq_affine Mh Mf uNomH uNomF Eh Ef N (ofFlat v)]
   exact hv_le
 
-/-- **Existence of a bang-bang optimal perturbation sequence for `\label{eqn:sidugb}`**:
+/-- **Existence of a bang-bang optimal perturbation sequence for Eq. (24)**:
 for every `γ ≥ 0`, the global minimum of `modeBhattacharyyaBound` over
 `feasiblePerturbationSet N np γ` is attained at a bang-bang vertex `duStar k j ∈ {γ, -γ}`. -/
 theorem exists_bangBang_optimal_perturbation_bound {nxh nxf nu nz np : Type*}
@@ -288,8 +301,13 @@ theorem exists_bangBang_optimal_perturbation_bound {nxh nxf nu nz np : Type*}
     exists_optimal_perturbation_bound ph pf Mh Mf uNomH uNomF Eh Ef N hγ
   obtain ⟨duBB, hduBB_bb, hduBB_mem, hphi_le⟩ :=
     exists_bangBang_dominating_modeBhattacharyyaPhi hMh hMf uNomH uNomF Eh Ef N hγ hdu₀_mem
-  exact ⟨duBB, hduBB_bb, hduBB_mem, fun du hdu ↦
-    (gaussianBhattacharyyaBound_antitone ph pf hphi_le).trans (hdu₀_min hdu)⟩
+  refine ⟨duBB, hduBB_bb, hduBB_mem, fun du hdu ↦ ?_⟩
+  have hle : modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N duBB ≤
+      modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N du₀ := by
+    rw [modeBhattacharyyaBound_def, modeBhattacharyyaBound_def]
+    exact mul_le_mul_of_nonneg_left
+      (Real.exp_le_exp.mpr (neg_le_neg hphi_le)) (Real.sqrt_nonneg _)
+  exact hle.trans (hdu₀_min hdu)
 
 end PerturbationOptimization
 
@@ -303,10 +321,10 @@ def passiveFaultIndicator {ι : Type*} (iRef zetaU : ι → ℝ) (j : ι) : ℝ 
   |iRef j - zetaU j|
 
 lemma passiveFaultIndicator_def {ι : Type*} (iRef zetaU : ι → ℝ) :
-    passiveFaultIndicator iRef zetaU = fun j ↦ |iRef j - zetaU j| := rfl
+    passiveFaultIndicator iRef zetaU = fun j ↦ |iRef j - zetaU j| := by rfl
 
 @[simp, grind =] lemma passiveFaultIndicator_apply {ι : Type*} (iRef zetaU : ι → ℝ) (j : ι) :
-    passiveFaultIndicator iRef zetaU j = |iRef j - zetaU j| := rfl
+    passiveFaultIndicator iRef zetaU j = |iRef j - zetaU j| := by rfl
 
 /-- The passive fault indicator vanishes identically iff $I_i^{\mathrm{ref}} = \zeta_U$. -/
 theorem passiveFaultIndicator_eq_zero_iff {ι : Type*} (iRef zetaU : ι → ℝ) :
@@ -329,7 +347,7 @@ lemma optimalBhattacharyyaBound_def {nxh nxf nu nz np : Type*}
     (uNomH uNomF : ℕ → nu → ℝ) (Eh Ef : Matrix nu np ℝ) (N : ℕ) (γ : ℝ) :
     optimalBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N γ =
       sInf ((modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N) ''
-        feasiblePerturbationSet N np γ) := rfl
+        feasiblePerturbationSet N np γ) := by rfl
 
 /-- **Section IV-A Detection-Performance Tradeoff (`Body.tex:412-414`)**: increasing `0 ≤ γ₁ ≤ γ₂`
 monotonically decreases the optimal Bhattacharyya risk bound $\hat{J}_d^*(\gamma)$. -/
@@ -348,7 +366,7 @@ theorem optimalBhattacharyyaBound_antitone_in_bound {nxh nxf nu nz np : Type*}
     (nonempty_feasiblePerturbationSet N np hγ₁).image _
   have hbdd : BddBelow ((modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N) ''
       feasiblePerturbationSet N np γ₂) :=
-    ⟨0, by rintro _ ⟨du, _, rfl⟩; exact gaussianBhattacharyyaBound_nonneg _ _ _ _ _ _⟩
+    ⟨0, by rintro _ ⟨du, _, rfl⟩; rw [modeBhattacharyyaBound_def]; positivity⟩
   exact csInf_le_csInf hbdd hne (Set.image_mono hsub)
 
 /-- **Strict superiority of active perturbation over passive detection (`γ = 0`)**: whenever
@@ -409,11 +427,8 @@ theorem exists_strictly_better_than_passive_of_diffMarkov_ne_zero {nxh nxf nu nz
       lt_iff_not_ge, modeBhattacharyyaPhi_def, modeBhattacharyyaPhi_def,
       gaussianBhattacharyyaPhi_le_gaussianBhattacharyyaPhi_same_cov_iff]
     have hdiff := outputMeanDiff_eq_affine Mh Mf uNomH uNomF Eh Ef N (spike s)
-    change ¬ (dotProduct (outputMeanDiff Mh Mf uNomH uNomF Eh Ef N (spike s))
-      (W *ᵥ outputMeanDiff Mh Mf uNomH uNomF Eh Ef N (spike s)) ≤
-      dotProduct (outputMeanDiff Mh Mf uNomH uNomF Eh Ef N 0)
-        (W *ᵥ outputMeanDiff Mh Mf uNomH uNomF Eh Ef N 0))
-    rw [hd0_eq, hdiff, hd_spike s]; linarith
+    dsimp only
+    rw [← outputMeanDiff_def, ← outputMeanDiff_def, hd0_eq, hdiff, hd_spike s]; linarith
   exact hstrict.elim (hfinish γ (by simp [abs_of_pos hγ])) (hfinish (-γ) (by simp [abs_of_pos hγ]))
 
 /-- Feasible perturbation set restricted to linear combinations of $3^{\mathrm{rd}}$,
@@ -446,7 +461,7 @@ theorem optimalBhattacharyyaBound_le_harmonic {nxh nxf nu nz np : Type*}
       ⟨fun _ _ ↦ by simpa using hγ, 0, 0, 0, 0, 0, 0, fun _ _ ↦ by simp⟩, rfl⟩
   have hbdd : BddBelow ((modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N) ''
       feasiblePerturbationSet N np γ) :=
-    ⟨0, by rintro _ ⟨du, _, rfl⟩; exact gaussianBhattacharyyaBound_nonneg _ _ _ _ _ _⟩
+    ⟨0, by rintro _ ⟨du, _, rfl⟩; rw [modeBhattacharyyaBound_def]; positivity⟩
   exact csInf_le_csInf hbdd hne (Set.image_mono hsub)
 
 end TradeoffAndHarmonicComparison
@@ -454,6 +469,57 @@ end TradeoffAndHarmonicComparison
 /-! ### 6. End-to-End Instantiation on `paperInverterCircuit` -/
 
 section PaperInverterEndToEnd
+
+/-- **Sharpness of `2 ≤ N` on discretized inverter modes**: at horizon `N = 1`, the one-step
+impulse-response blocks $C_h B_h E$ and $C_f B_f E$ coincide identically for every
+`p : InverterCircuit` and `Ts : ℝ`, so `stackedMarkovMatrix Mh E 1` equals
+`stackedMarkovMatrix Mf E 1`. -/
+theorem inverter_diffMarkov_one_eq_zero (p : InverterCircuit) (Ts : ℝ)
+    (mean0H : Fin 6 → ℝ) (cov0H covWH : Matrix (Fin 6) (Fin 6) ℝ)
+    (mean0F : Fin 4 → ℝ) (cov0F covWF : Matrix (Fin 4) (Fin 4) ℝ)
+    (covV : Matrix (Fin 2) (Fin 2) ℝ) :
+    stackedMarkovMatrix (faultFreeDiscreteMode p Ts mean0H cov0H covWH covV)
+        inverterPerturbationMatrix 1 -
+      stackedMarkovMatrix (faultyDiscreteMode p Ts mean0F cov0F covWF covV)
+        inverterPerturbationMatrix 1 = 0 := by
+  ext ⟨t, r⟩ ⟨k, c⟩
+  fin_cases t <;> fin_cases r <;> fin_cases k <;> fin_cases c <;>
+    simp [stackedMarkovMatrix_apply, Matrix.mul_apply, Fin.sum_univ_six, Fin.sum_univ_four]
+
+/-- **No active improvement at `N = 1` on discretized inverter modes**: because
+$C_h B_h E = C_f B_f E$, `modeBhattacharyyaBound` at horizon `N = 1` is independent of the
+perturbation `du` and equals the passive (`du = 0`) bound. -/
+theorem inverter_horizon_one_bound_eq_passive (ph pf : ℝ) (p : InverterCircuit) (Ts : ℝ)
+    (mean0H : Fin 6 → ℝ) (cov0H covWH : Matrix (Fin 6) (Fin 6) ℝ)
+    (mean0F : Fin 4 → ℝ) (cov0F covWF : Matrix (Fin 4) (Fin 4) ℝ)
+    (covV : Matrix (Fin 2) (Fin 2) ℝ)
+    (uNomH uNomF : ℕ → Fin 4 → ℝ) (du : Fin 1 → Fin 2 → ℝ) :
+    let Mh := faultFreeDiscreteMode p Ts mean0H cov0H covWH covV
+    let Mf := faultyDiscreteMode p Ts mean0F cov0F covWF covV
+    modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF
+        inverterPerturbationMatrix inverterPerturbationMatrix 1 du =
+      modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF
+        inverterPerturbationMatrix inverterPerturbationMatrix 1 0 := by
+  intro Mh Mf
+  have hdiff : outputMeanDiff Mh Mf uNomH uNomF
+      inverterPerturbationMatrix inverterPerturbationMatrix 1 du =
+      outputMeanDiff Mh Mf uNomH uNomF
+        inverterPerturbationMatrix inverterPerturbationMatrix 1 0 := by
+    rw [outputMeanDiff_eq_affine, outputMeanDiff_eq_affine,
+      inverter_diffMarkov_one_eq_zero p Ts mean0H cov0H covWH mean0F cov0F covWF covV,
+      Matrix.zero_mulVec, Matrix.zero_mulVec]
+  simp only [modeBhattacharyyaBound_def, modeBhattacharyyaPhi_def, gaussianBhattacharyyaPhi_def]
+  have hmean :
+      (WithLp.toLp 2 (stackedOutputMean Mh 1
+          (perturbedInput uNomH inverterPerturbationMatrix (extendPerturbation 1 du)))).ofLp -
+        (WithLp.toLp 2 (stackedOutputMean Mf 1
+          (perturbedInput uNomF inverterPerturbationMatrix (extendPerturbation 1 du)))).ofLp =
+      (WithLp.toLp 2 (stackedOutputMean Mh 1
+          (perturbedInput uNomH inverterPerturbationMatrix (extendPerturbation 1 0)))).ofLp -
+        (WithLp.toLp 2 (stackedOutputMean Mf 1
+          (perturbedInput uNomF inverterPerturbationMatrix (extendPerturbation 1 0)))).ofLp := by
+    simpa [outputMeanDiff_def] using hdiff
+  rw [hmean]
 
 /-- **End-to-end active fault detection theorem on `paperInverterCircuit` (`Section IV`,
 `Body.tex:407-414`)**: for `T_s = 10^{-3}`, `p_{0|h} = p_{0|f} = 1/2`, `N ≥ 2`, and `γ > 0`,
@@ -483,8 +549,12 @@ theorem paperInverter_active_perturbation_strictly_improves_passive
         modeBhattacharyyaBound (1 / 2) (1 / 2) Mh Mf uNomH uNomF
           inverterPerturbationMatrix inverterPerturbationMatrix N 0 := by
   intro Mh Mf
-  have hMh : Mh.IsWellPosed := ⟨PosDef.one.posSemidef, PosDef.one.posSemidef, PosDef.one⟩
-  have hMf : Mf.IsWellPosed := ⟨PosDef.one.posSemidef, PosDef.one.posSemidef, PosDef.one⟩
+  have hMh : Mh.IsWellPosed := by
+    simp only [Mh, faultFreeDiscreteMode_def, DiscreteStateSpace.isWellPosed_iff]
+    exact ⟨PosDef.one.posSemidef, PosDef.one.posSemidef, PosDef.one⟩
+  have hMf : Mf.IsWellPosed := by
+    simp only [Mf, faultyDiscreteMode_def, DiscreteStateSpace.isWellPosed_iff]
+    exact ⟨PosDef.one.posSemidef, PosDef.one.posSemidef, PosDef.one⟩
   have hG : stackedMarkovMatrix Mh inverterPerturbationMatrix N -
       stackedMarkovMatrix Mf inverterPerturbationMatrix N ≠ 0 := by
     intro h0
@@ -508,7 +578,7 @@ theorem paperInverter_active_perturbation_strictly_improves_passive
       isUnitBoundedModeLoss_zeroOneModeLoss,
     hdu_lt⟩
 
-/-- **Example 1 (`\label{exp:1}`, `Body.tex:259-261`)**: specialization of
+/-- **Example 1 (`Body.tex:259-261`)**: specialization of
 `paperInverter_active_perturbation_strictly_improves_passive` at horizon `N = 8`, perturbation
 budget `γ = 1 / 2`, and equal priors `p_{0|h} = p_{0|f} = 1 / 2`. -/
 theorem paperInverter_example1_active_improves_passive
@@ -541,5 +611,9 @@ theorem paperInverter_example1_active_improves_passive
     uNomH uNomF (by norm_num) (by norm_num)
 
 end PaperInverterEndToEnd
+
+attribute [nolint defsWithUnderscore]
+  feasiblePerturbationSet passiveFaultIndicator optimalBhattacharyyaBound
+  harmonicPerturbationSet
 
 end Papers.arxiv_2209_06760

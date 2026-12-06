@@ -52,8 +52,7 @@ zero-slack characterization, and canonical `PaperLib.Optimization.BranchFlow` br
 
 In `bare_conf.tex` line 688, $Z^2 := \mathrm{diag}\{z_{ij}^2\}$ denotes
 $|z_{ij}|^2 = r_{ij}^2 + x_{ij}^2$, and $A := [0_N \;\; I_N] B - I_N$ holds directly for the
-unsigned $(N+1)\times N$ incidence matrix $B$. See `Papers/arxiv_2207_04528/README.md`
-(`## Formalization Notes`).
+unsigned $(N+1)\times N$ incidence matrix $B$. See `README.md` (`## Formalization Notes`).
 -/
 
 namespace Papers.arxiv_2207_04528
@@ -547,14 +546,15 @@ theorem zero_slack_isNLPFeasible_iff (lim : NetworkLimits N) (pgMax pLoad q v P 
       net.IsDistFlowSolution (pgMax - pLoad) q v P Q l ∧
       (∀ i : Fin N, lim.vMin i ≤ v i ∧ v i ≤ lim.vMax i) ∧
       (∀ j : Fin N, lim.lMin j ≤ l j ∧ l j ≤ lim.lMax j) := by
-  simp only [isNLPFeasible_iff, sub_zero, Pi.zero_apply, le_refl, implies_true, and_true]
+  rw [net.isNLPFeasible_iff lim]
+  simp only [sub_zero, Pi.zero_apply, le_refl, implies_true, and_true]
 
 /-- Any zero-slack feasible point achieves the global minimum value `0` of `slackObjective` over
 all feasible tuples. -/
 theorem zero_slack_minimizes_nlp (lim : NetworkLimits N) (pgMax pLoad q : Fin N → ℝ)
     {s v P Q l : Fin N → ℝ} (hfeas : net.IsNLPFeasible lim pgMax pLoad q s v P Q l) :
     slackObjective (0 : Fin N → ℝ) ≤ slackObjective s := by
-  rw [isNLPFeasible_iff] at hfeas
+  rw [net.isNLPFeasible_iff lim] at hfeas
   rw [show slackObjective (0 : Fin N → ℝ) = 0 by rw [slackObjective_def]; simp]
   exact slackObjective_nonneg hfeas.2.2.2
 

@@ -47,13 +47,13 @@ All declarations live in `namespace Papers.arxiv_2206_09916`:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2206.09916v1`):
-  - Section III (`\label{sec::Prob_formu}`, `\eqref{eq::delta_rang}`):
+  - Section III (`main.tex:444-460`, Eq. (6) at `main.tex:421`):
     `consensusDelayFactor_zero_eq`, `consensusDelayFactor_zero_of_le_inv_lapLambdaMax`,
     `consensusDelayTraj_zero_tendsto`.
-  - Section IV (`\label{lem::admissible-d}`, `\eqref{eq::stability con_dis}`):
+  - Section IV, Lemma IV.1 and Eq. (14) (`main.tex:514-522`):
     `consensusDelayFactor_lt_one_iff`, `mul_lapLambdaMax_lt_two_mul_sin_iff`,
     `consensusDelayTraj_tendsto_iff`, `exists_not_tendsto_consensusDelayTraj_of_sin_le`.
-  - Section IV & Appendix (`\label{lem::beta-dis_scalar}`, `\eqref{eq::delay_bound_dis_rate}`):
+  - Section IV & Appendix, Theorem IV.1 and Eq. (16) (`main.tex:530-536, 702-714`):
     `kuruklisMaxRootMod_lt_abs_one_sub_iff`, `consensusDelayFactor_lt_zero_iff`,
     `consensusDelayFactor_lt_zero_of_mode_bounds`,
     `consensusDelayFactor_succ_lt_of_lt_kuruklisCrit`.
@@ -61,11 +61,13 @@ All declarations live in `namespace Papers.arxiv_2206_09916`:
 ## Formalization Notes
 
 Two discrepancies in `arXiv:2206.09916v1` are resolved with repaired statements and $K_2$
-witnesses: (1) `\label{lem::admissible-d}` (`\eqref{eq::stability con_dis}`) states `d > \hat{d}`
-(including the unstable threshold `d = \bar{d}` and diverging at `d = 1` for `\delta \lambda_N \in
-[1, 2)`); the sharp condition is `d < \hat{d}` (`\delta \lambda_N < 2 \sin(\pi / (4d + 2))`).
-(2) `\label{lem::beta-dis_scalar}` requires `\delta \lambda_i \ne 1` and reverses monotonicity
-(`d^d / (d + 1)^{d + 1} < \delta \lambda_i` rather than `< (d + 1)^{d + 1} / (d + 2)^{d + 2}`).
+witnesses: (1) Lemma IV.1 and Eq. (14) (`main.tex:514-522`) write $d > \hat{d}$ (making $\bar{d}$
+the first unstable delay and claiming $\delta \lambda_N \in [1, 2)$ tolerates $d = 1$); the sharp
+condition is $d < \hat{d}$ ($\delta \lambda_N < 2 \sin(\pi / (4d + 2))$).
+(2) Theorem IV.1 and Eq. (16) (`main.tex:530-536, 702-714`) write
+$\sin(d\phi) / \sin((d + 1)\phi) = 1 / |1 - \delta \lambda_i|$ instead of $|1 - \delta \lambda_i|$,
+omit $\delta \lambda_i \ne 1$, and invert monotonicity ($d^d / (d + 1)^{d + 1} < \delta \lambda_i$
+instead of $< (d + 1)^{d + 1} / (d + 2)^{d + 2}$).
 -/
 
 public section
@@ -802,9 +804,10 @@ theorem completeGraph_two_delay_acceleration_witness :
   have hlt01 : consensusDelayFactor A (1 / 10) 0 < 1 := by rw [hf0]; norm_num
   exact ⟨hlt10, hlt01, fun r v ↦ consensusDelayTraj_tendsto_of_consensusDelayFactor_lt_one
     completeGraph_two_adjMatrix_isUndirectedConnectedGraph (hlt10.trans hlt01) r v⟩
-/-- **Admissible-delay errata counterexample on $K_2$**: at stepsize `δ = 3 / 4 ∈ (0, 2 / λ_N)`,
-the delay-free system is stable (`0 < δ < 2 / λ_N`), yet one-step delayed feedback `d = 1` has
-`consensusDelayFactor A (3 / 4) 1 > 1` and fails to converge to consensus. -/
+/-- **Admissible-delay discrepancy counterexample on $K_2$**: at stepsize
+`δ = 3 / 4 ∈ (0, 2 / λ_N)`, the delay-free system is stable (`0 < δ < 2 / λ_N`), yet one-step
+delayed feedback `d = 1` has `consensusDelayFactor A (3 / 4) 1 > 1` and fails to converge to
+consensus. -/
 theorem completeGraph_two_one_step_delay_instability_witness :
     let A := (SimpleGraph.completeGraph (Fin 2)).adjMatrix ℝ
     0 < (3 / 4 : ℝ) ∧ (3 / 4 : ℝ) < 2 / lapLambdaMax A ∧
@@ -822,7 +825,7 @@ theorem completeGraph_two_one_step_delay_instability_witness :
   by_contra hall; push Not at hall
   linarith [(consensusDelayTraj_tendsto_iff_consensusDelayFactor_lt_one
     completeGraph_two_adjMatrix_isUndirectedConnectedGraph (3 / 4) 1).mp hall]
-/-- **Supercritical delay-monotonicity errata counterexample on $K_2$**: at `δ = 3 / 20` and
+/-- **Supercritical delay-monotonicity discrepancy counterexample on $K_2$**: at `δ = 3 / 20` and
 `d = 1`, `kuruklisCrit 1 < δ * lapLambdaTwo A` (`1 / 4 < 3 / 10`), yet the convergence factor
 strictly increases from `d = 1` to `d = 2`:
 `consensusDelayFactor A (3 / 20) 1 < consensusDelayFactor A (3 / 20) 2`. -/

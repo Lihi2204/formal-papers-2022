@@ -28,7 +28,7 @@ leaving an interior-disjoint axis-parallel empty box of dimensions `(5 / 252) ×
 ## Source correspondence
 
 Corresponds to `packing_rectangles02.3.tex` (`arXiv:2211.10356v1`):
-- Section 2 (, 1000-rectangle packing illustration) and Subsection 2.3
+- Section 2 (Figure 1, 1000-rectangle packing illustration) and Subsection 2.3
   (`n ≥ 1000` prefix packing assumption in the area-estimate theorem):
   `hasMeirMoserPackingWithEmptyBox_999`, `hasMeirMoserPrefixPacking_999`.
 

@@ -16,6 +16,7 @@ public import PaperLib.NumericalAnalysis.FiniteVolume.SlopeLimiter
 public import Papers.arxiv_2210_14075.LDirk3OneD
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Papers.arxiv_2210_14075.Dirk3ResolventHelpers
 
 /-!
 # 1D Scalar/Euler Time-Limiters, Convection–Diffusion, Huynh Parabolic Monotonicity, and Global TVD
@@ -56,11 +57,11 @@ analysis (Section 4.4) from Lu and Baeder (`arXiv:2210.14075v1`).
 
 ## Source correspondence
 
-`main.tex`: Section 4.1 (`\eqref{eq:limiter}`,
-`\eqref{eq:convec-diffu}`, lines 249–276), Section 4.3 (`\eqref{eq:old time-limiter}`,
+`main.tex`: Section 4.1 (Eq. (4.4),
+Eq. (4.5), lines 249–276), Section 4.3 (Eq. (4.8),
 lines 352–363), Section 4.4 (lines 364–376; note line 373 writes "If $\sigma = 0$" a second time
 where the global sensor definition on lines 368–371 triggers the `IE-IE-IE` fallback on the
-complement $\sigma = 1$), Section 5.4 (`\eqref{eq:discontinuous diffusion}`, lines 617–651), and
+complement $\sigma = 1$), Section 5.4 (Eq. (5.2), lines 617–651), and
 Section 5.6 (line 823).
 -/
 
@@ -89,7 +90,7 @@ private lemma minmod_div_one_eq_zero_of_mul_nonpos {a b : ℝ} (h : a * b ≤ 0)
     · exact div_nonpos_of_nonpos_of_nonneg (by nlinarith) hp.le
   exact minmod_eq_zero_of_mul_nonpos (by linarith)
 
-/-- Periodic guarded monotonicity indicator `r^(k)_j` (`\eqref{eq:limiter}`, `main.tex:253`) at
+/-- Periodic guarded monotonicity indicator `r^(k)_j` (Eq. (4.4), `main.tex:253`) at
 cell `j : Fin N`, returning `0` when `uPrev (periodicNext j) - uPrev (periodicPrev j) = 0`
 (matching `dirIndicatorX2D` in 2D). -/
 noncomputable def periodicGradRatio {N : ℕ} [NeZero N]
@@ -126,7 +127,7 @@ theorem periodicGradRatio_of_eq {N : ℕ} [NeZero N] {uPrev uCurr : Fin N → �
     periodicGradRatio uPrev uCurr j = 0 := by
   rw [periodicGradRatio_apply, ite_eq_left (sub_eq_zero.mpr heq)]
 
-/-- Integer-grid guarded monotonicity indicator `r^(k)_j` (`\eqref{eq:limiter}`) at `j : ℤ`. -/
+/-- Integer-grid guarded monotonicity indicator `r^(k)_j` (Eq. (4.4)) at `j : ℤ`. -/
 noncomputable def intGradRatio (uPrev uCurr : ℤ → ℝ) (j : ℤ) : ℝ :=
   if uPrev (j + 1) - uPrev (j - 1) = 0 then 0
   else (uCurr (j + 1) - uCurr (j - 1)) / (uPrev (j + 1) - uPrev (j - 1))
@@ -148,7 +149,7 @@ theorem intGradRatio_of_ne {uPrev uCurr : ℤ → ℝ} {j : ℤ}
       (uCurr (j + 1) - uCurr (j - 1)) / (uPrev (j + 1) - uPrev (j - 1)) := by
   rw [intGradRatio_apply, ite_eq_right (sub_ne_zero.mpr hneq)]
 
-/-- Periodic scalar time-limiter `\eqref{eq:limiter}` at cell `j : Fin N`, defined via the
+/-- Periodic scalar time-limiter (Eq. (4.4)) at cell `j : Fin N`, defined via the
 guarded monotonicity ratio `periodicGradRatio`. -/
 noncomputable def periodicScalarTimeLimiter {N : ℕ} [NeZero N]
     (uPrev uCurr : Fin N → ℝ) (j : Fin N) : ℝ :=
@@ -232,7 +233,7 @@ theorem periodicScalarTimeLimiter_scale {N : ℕ} [NeZero N] {c : ℝ} (hc : c �
   · rw [ite_eq_right (mt hzero.mp h0), ite_eq_right h0]
     congr 1; field_simp [hc, h0]
 
-/-- Integer-grid scalar time-limiter `\eqref{eq:limiter}` at cell `j : ℤ`, defined via the
+/-- Integer-grid scalar time-limiter (Eq. (4.4)) at cell `j : ℤ`, defined via the
 guarded monotonicity ratio `intGradRatio`. -/
 noncomputable def intScalarTimeLimiter (uPrev uCurr : ℤ → ℝ) (j : ℤ) : ℝ :=
   minmod (intGradRatio uPrev uCurr j) 1
@@ -466,7 +467,7 @@ def IsParabolicDiffusiveFlux (q : ℝ → ℝ → ℝ) : Prop := ∀ u s₁ s₂
 lemma isParabolicDiffusiveFlux_def (q : ℝ → ℝ → ℝ) :
     IsParabolicDiffusiveFlux q = (∀ u s₁ s₂ : ℝ, s₁ ≤ s₂ → q u s₁ ≤ q u s₂) := by rfl
 /-- Equivalence characterization of `IsParabolicDiffusiveFlux`. -/
-@[simp, grind =] lemma isParabolicDiffusiveFlux_iff {q : ℝ → ℝ → ℝ} :
+@[grind =] lemma isParabolicDiffusiveFlux_iff {q : ℝ → ℝ → ℝ} :
     IsParabolicDiffusiveFlux q ↔ ∀ u s₁ s₂ : ℝ, s₁ ≤ s₂ → q u s₁ ≤ q u s₂ := by rfl
 
 /-- **Derivative Criterion for `IsParabolicDiffusiveFlux` (`main.tex:271`)**:
@@ -494,7 +495,7 @@ theorem isParabolicDiffusiveFlux_viscousBurgers {ε : ℝ} (hε : 0 ≤ ε)
     (fun u _ ↦ by simpa using mul_nonneg hε (hν u))
 
 /-- Discontinuous degenerate diffusion switch `1_{|u| ≥ c}`
-(`\eqref{eq:discontinuous diffusion}`). -/
+(Eq. (5.2)). -/
 noncomputable def discontinuousDiffCoeff (c u : ℝ) : ℝ := if c ≤ |u| then 1 else 0
 /-- Definitional unfolding of `discontinuousDiffCoeff`. -/
 lemma discontinuousDiffCoeff_def (c : ℝ) :
@@ -645,7 +646,7 @@ end ConvectionDiffusion
 
 section LegacyDuraisamyAndHuynh
 
-/-- Legacy Duraisamy–Baeder parabolic time-limiter `\eqref{eq:old time-limiter}`
+/-- Legacy Duraisamy–Baeder parabolic time-limiter (Eq. (4.8))
 (`main.tex:354`). -/
 noncomputable def duraisamyTimeLimiter {N : ℕ}
     (u0 u1 L0 L1 : Fin N → ℝ) (dt eps : ℝ) (j : Fin N) : ℝ :=
@@ -814,7 +815,7 @@ theorem duraisamyTimeLimiter_pos_iff {N : ℕ}
 
 /-- **Trapezoidal Huynh Bridge (`main.tex:360`, Duraisamy–Baeder–Liu [4])**:
 for a Trapezoidal step `u1 j - u0 j = (dt / 2) * (L0 j + L1 j)` (`0 < dt`, `eps = 0`,
-`L0 j ≠ 0`, `L1 j ≠ 0`), positivity of the two ratios in `\eqref{eq:old time-limiter}`
+`L0 j ≠ 0`, `L1 j ≠ 0`), positivity of the two ratios in Eq. (4.8)
 (equivalently `0 < duraisamyTimeLimiter u0 u1 L0 L1 dt 0 j`) implies that the two parabolic
 Hermite interpolants on `[0, 1]` agree (`parabolicInterp0 = parabolicInterp1`), the common
 parabolic trajectory is monotone on `[0, 1]` (`MonotoneOn` or `AntitoneOn`), and in fact
@@ -1085,45 +1086,298 @@ theorem globalTimeLimited_linear_aStability {z y₀ : ℂ} (hz : z.re ≤ 0) (σ
   · rw [norm_mul]; exact mul_le_of_le_one_left (norm_nonneg y₀) hD.2
   · rw [norm_mul]; exact mul_le_of_le_one_left (norm_nonneg y₀) hI.2
 
+
+private lemma globalTimeLimited_restart_branch_fin20 :
+    ∃ (uRef : Fin 20 → ℝ) (U_D U_IE : Fin 3 → Fin 20 → ℝ),
+      let L := periodicConservativeRhs (N := 20) 1 (twoPointPeriodicFlux (rusanovFlux id 1))
+      let uOsc := dirk3Tableau.stageOut L 4 uRef U_D
+      let uIE3 := ieThreeTableau.stageOut L 4 uRef U_IE
+      dirk3Tableau.IsStageSolution L 4 uRef U_D ∧
+      ieThreeTableau.IsStageSolution L 4 uRef U_IE ∧
+      periodicTotalVariation uRef < periodicTotalVariation uOsc ∧
+      globalTvSensor uRef uOsc = 1 ∧
+      (∀ v : Fin 20 → ℝ, globalTimeLimitedUpdate uRef uOsc v = v) ∧
+      periodicTotalVariation (globalTimeLimitedUpdate uRef uOsc uIE3) ≤
+        periodicTotalVariation uRef := by
+  have hnu_lo : (0.4358665 : ℝ) < dirk3Nu := lt_trans (by norm_num) dirk3Nu_gt
+  have hnu_hi : dirk3Nu < (0.4358666 : ℝ) := lt_trans dirk3Nu_lt (by norm_num)
+  have hc_lo : (1743 : ℝ) / 1000 ≤ dirk3Nu * 4 := by linarith
+  have hc_hi : dirk3Nu * 4 ≤ 1744 / 1000 := by linarith
+  have hc_nn : 0 ≤ dirk3Nu * 4 := (mul_pos dirk3Nu_pos (by norm_num : (0 : ℝ) < 4)).le
+  obtain ⟨hc1_bd, hc2_bd, hc3_bd⟩ := dirk3_stage3_coeffs_bounds
+  let uRef : Fin 20 → ℝ := fun j ↦ if j.1 < 10 then 1 else 0
+  let L := periodicConservativeRhs (N := 20) 1 (twoPointPeriodicFlux (rusanovFlux id 1))
+  let c := dirk3Nu * 4
+  let B1 := beNInv c uRef
+  let B2 := beNInv c B1
+  let B3 := beNInv c B2
+  let U0 := beNInv c uRef
+  let rhs1 := uRef + ((dirk3Tau2 - dirk3Nu) * 4) • L U0
+  let U1 := beNInv c rhs1
+  let rhs2 := uRef + (dirk3Beta1 * 4) • L U0 + (dirk3Beta2 * 4) • L U1
+  let U2 := beNInv c rhs2
+  let U_D : Fin 3 → Fin 20 → ℝ := ![U0, U1, U2]
+  let V0 := beNInv (dirk3Nu * 4) uRef
+  let V1 := beNInv (((1 - dirk3Nu) / 2) * 4) V0
+  let V2 := beNInv (((1 - dirk3Nu) / 2) * 4) V1
+  let U_IE : Fin 3 → Fin 20 → ℝ := ![V0, V1, V2]
+  obtain ⟨hD_stage, hD_out⟩ := dirk3_finN_stage_solution (by norm_num : (0 : ℝ) < 4) uRef
+  obtain ⟨hIE_stage, _⟩ := ieThree_finN_stage_solution (by norm_num : (0 : ℝ) < 4) uRef
+  have hU2_comb := dirk3_finN_stage3_linear_comb (by norm_num : (0 : ℝ) < 4) uRef
+  have hu_nn : ∀ j : Fin 20, 0 ≤ uRef j := fun j ↦ by dsimp [uRef]; split_ifs <;> norm_num
+  have hB1_nn : ∀ j : Fin 20, 0 ≤ B1 j := beNInv_nonneg hc_nn hu_nn
+  have hB2_nn : ∀ j : Fin 20, 0 ≤ B2 j := beNInv_nonneg hc_nn hB1_nn
+  let u_nat : Fin 20 → ℕ := fun j ↦ if j.1 < 10 then 1000 else 0
+  have hu_lo : ∀ j : Fin 20, (u_nat j : ℝ) / 1000 ≤ uRef j := fun j ↦ by
+    dsimp [u_nat, uRef]; split_ifs <;> norm_num
+  have hu_hi : ∀ j : Fin 20, uRef j ≤ (u_nat j : ℝ) / 1000 := fun j ↦ by
+    dsimp [u_nat, uRef]; split_ifs <;> norm_num
+  let b1_lo : Fin 20 → ℕ :=
+    ![368, 596, 740, 832, 890, 928, 951, 966, 976, 982,
+      624, 396, 252, 160, 101, 64, 41, 26, 16, 10]
+  let b1_hi : Fin 20 → ℕ :=
+    ![374, 605, 752, 845, 904, 942, 966, 981, 991, 997,
+      634, 403, 256, 163, 104, 66, 42, 27, 17, 11]
+  let b2_lo : Fin 20 → ℕ :=
+    ![163, 319, 470, 600, 703, 782, 841, 884, 915, 936,
+      821, 665, 513, 384, 280, 201, 142, 100, 69, 47]
+  let b2_hi : Fin 20 → ℕ :=
+    ![170, 330, 486, 619, 726, 807, 868, 912, 944, 966,
+      847, 686, 530, 397, 291, 209, 149, 105, 73, 51]
+  let b3_lo : Fin 20 → ℕ :=
+    ![135, 201, 298, 406, 512, 608, 691, 759, 813, 855,
+      840, 775, 678, 569, 463, 367, 284, 217, 162, 120]
+  have hB1_lo : ∀ j : Fin 20, (b1_lo j : ℝ) / 1000 ≤ B1 j :=
+    beNInv_lower_of_nat hc_lo hc_hi hu_lo (fun j ↦ by fin_cases j <;> decide)
+  have hB1_hi : ∀ j : Fin 20, B1 j ≤ (b1_hi j : ℝ) / 1000 :=
+    beNInv_upper_of_nat hc_lo hc_hi hu_nn hu_hi (fun j ↦ by fin_cases j <;> decide)
+  have hB2_lo : ∀ j : Fin 20, (b2_lo j : ℝ) / 1000 ≤ B2 j :=
+    beNInv_lower_of_nat hc_lo hc_hi hB1_lo (fun j ↦ by fin_cases j <;> decide)
+  have hB2_hi : ∀ j : Fin 20, B2 j ≤ (b2_hi j : ℝ) / 1000 :=
+    beNInv_upper_of_nat hc_lo hc_hi hB1_nn hB1_hi (fun j ↦ by fin_cases j <;> decide)
+  have hB3_lo : ∀ j : Fin 20, (b3_lo j : ℝ) / 1000 ≤ B3 j :=
+    beNInv_lower_of_nat hc_lo hc_hi hB2_lo (fun j ↦ by fin_cases j <;> decide)
+  have hB1_0 : (368 : ℝ) / 1000 ≤ B1 0 := by simpa [b1_lo] using hB1_lo 0
+  have hB2_0 : B2 0 ≤ (170 : ℝ) / 1000 := by simpa [b2_hi] using hB2_hi 0
+  have hB3_0 : (135 : ℝ) / 1000 ≤ B3 0 := by simpa [b3_lo] using hB3_lo 0
+  have hU2_0_neg : U2 0 < 0 := by
+    have h0 : U2 0 =
+        (1 - dirk3Beta1 / dirk3Nu +
+          (dirk3Beta2 / dirk3Nu) * ((dirk3Tau2 - dirk3Nu) / dirk3Nu - 1)) * B1 0 +
+        (dirk3Beta1 / dirk3Nu +
+          (dirk3Beta2 / dirk3Nu) * (1 - 2 * ((dirk3Tau2 - dirk3Nu) / dirk3Nu))) * B2 0 +
+        ((dirk3Beta2 / dirk3Nu) * ((dirk3Tau2 - dirk3Nu) / dirk3Nu)) * B3 0 := by
+      simpa [Pi.add_apply, Pi.smul_apply, smul_eq_mul] using congrFun hU2_comb 0
+    rw [h0]
+    nlinarith [hc1_bd.2, hc2_bd.2, hc3_bd.2, hB1_0, hB2_0, hB3_0]
+  have hu_anti : ∀ j : Fin 20, uRef (j + 10) = 1 - uRef j := fun j ↦ by
+    dsimp [uRef]
+    have h10 : ((j + 10 : Fin 20).1 < 10) ↔ ¬ (j.1 < 10) := by
+      rw [Fin.val_add]; change (j.1 + 10) % 20 < 10 ↔ ¬ j.1 < 10; omega
+    split_ifs with h1 h2 <;> simp_all
+  have hB1_anti : ∀ j : Fin 20, B1 (j + 10) = 1 - B1 j := beNInv_anti20 hc_nn hu_anti
+  have hB2_anti : ∀ j : Fin 20, B2 (j + 10) = 1 - B2 j := beNInv_anti20 hc_nn hB1_anti
+  have hB3_anti : ∀ j : Fin 20, B3 (j + 10) = 1 - B3 j := beNInv_anti20 hc_nn hB2_anti
+  have hc_sum :
+      (1 - dirk3Beta1 / dirk3Nu +
+        (dirk3Beta2 / dirk3Nu) * ((dirk3Tau2 - dirk3Nu) / dirk3Nu - 1)) +
+      (dirk3Beta1 / dirk3Nu +
+        (dirk3Beta2 / dirk3Nu) * (1 - 2 * ((dirk3Tau2 - dirk3Nu) / dirk3Nu))) +
+      ((dirk3Beta2 / dirk3Nu) * ((dirk3Tau2 - dirk3Nu) / dirk3Nu)) = 1 := by ring
+  have hU2_10 : U2 10 = 1 - U2 0 := by
+    have h10 := congrFun hU2_comb 10
+    have h0 := congrFun hU2_comb 0
+    change U2 10 = _ at h10; change U2 0 = _ at h0
+    dsimp only [B1, B2, B3, c] at hB1_anti hB2_anti hB3_anti
+    have h10_eq : (0 : Fin 20) + 10 = 10 := by decide
+    have hb1 := hB1_anti 0; rw [h10_eq] at hb1
+    have hb2 := hB2_anti 0; rw [h10_eq] at hb2
+    have hb3 := hB3_anti 0; rw [h10_eq] at hb3
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at h10 h0
+    rw [hb1, hb2, hb3] at h10
+    linear_combination h10 + h0 + hc_sum
+  have htv_u : periodicTotalVariation uRef = 2 := by
+    rw [periodicTotalVariation_def]
+    have hsum : (∑ j : Fin 20, |uRef (periodicNext j) - uRef j|) =
+        ((∑ j : Fin 20, if j.1 = 9 ∨ j.1 = 19 then 1 else 0 : ℕ) : ℝ) := by
+      push_cast
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      fin_cases j <;> simp [uRef, periodicNext_val]
+    rw [hsum, show (∑ j : Fin 20, if j.1 = 9 ∨ j.1 = 19 then 1 else 0) = 2 by decide]
+    norm_num
+  have htv_lt : periodicTotalVariation uRef <
+      periodicTotalVariation (dirk3Tableau.stageOut L 4 uRef U_D) := by
+    rw [hD_out, htv_u]
+    have hge := periodicTotalVariation_ge_two_sub_fin20 U2
+    rw [hU2_10] at hge
+    linarith
+  have hs1 : globalTvSensor uRef (dirk3Tableau.stageOut L 4 uRef U_D) = 1 :=
+    (globalTvSensor_eq_one_iff _ _).mpr htv_lt.le
+  have hupd : ∀ v : Fin 20 → ℝ,
+      globalTimeLimitedUpdate uRef (dirk3Tableau.stageOut L 4 uRef U_D) v = v := fun v ↦ by
+    rw [globalTimeLimitedUpdate_def, hs1]; norm_num
+  have htv_ie : periodicTotalVariation
+      (globalTimeLimitedUpdate uRef (dirk3Tableau.stageOut L 4 uRef U_D)
+        (ieThreeTableau.stageOut L 4 uRef U_IE)) ≤ periodicTotalVariation uRef := by
+    rw [hupd]
+    exact (ieThreeTableau_periodic_rusanov_tvd_and_bounds
+      (f := id) (aMax := 1) (α := 1) (dx := 1) (dt := 4)
+      (fun a b ↦ by simp) le_rfl one_pos (by norm_num) hIE_stage).1
+  exact ⟨uRef, U_D, U_IE, hD_stage, hIE_stage, htv_lt, hs1, hupd, htv_ie⟩
+
+private lemma globalTimeLimited_accept_branch_fin4 :
+    let uCurr : Fin 4 → ℝ := ![1, 0, 0, 0]
+    let L := periodicConservativeRhs (N := 4) 1 (twoPointPeriodicFlux (rusanovFlux id 1))
+    ∃ U : Fin 3 → Fin 4 → ℝ,
+      let uDirk3 := dirk3Tableau.stageOut L 4 uCurr U
+      dirk3Tableau.IsStageSolution L 4 uCurr U ∧
+      periodicTotalVariation uDirk3 < periodicTotalVariation uCurr ∧
+      globalTvSensor uCurr uDirk3 = 0 ∧
+      ∀ uIE3 : Fin 4 → ℝ, globalTimeLimitedUpdate uCurr uDirk3 uIE3 = uDirk3 := by
+  intro uCurr L
+  have hnu_lo : (0.4358665 : ℝ) < dirk3Nu := lt_trans (by norm_num) dirk3Nu_gt
+  have hnu_hi : dirk3Nu < (0.4358666 : ℝ) := lt_trans dirk3Nu_lt (by norm_num)
+  have hc_lo : (1743 : ℝ) / 1000 ≤ dirk3Nu * 4 := by linarith
+  have hc_hi : dirk3Nu * 4 ≤ 1744 / 1000 := by linarith
+  have hc_nn : 0 ≤ dirk3Nu * 4 := (mul_pos dirk3Nu_pos (by norm_num : (0 : ℝ) < 4)).le
+  obtain ⟨hc1_bd, hc2_bd, hc3_bd⟩ := dirk3_stage3_coeffs_bounds
+  let c := dirk3Nu * 4
+  let B1 := beNInv c uCurr
+  let B2 := beNInv c B1
+  let B3 := beNInv c B2
+  let U0 := beNInv c uCurr
+  let rhs1 := uCurr + ((dirk3Tau2 - dirk3Nu) * 4) • L U0
+  let U1 := beNInv c rhs1
+  let rhs2 := uCurr + (dirk3Beta1 * 4) • L U0 + (dirk3Beta2 * 4) • L U1
+  let U2 := beNInv c rhs2
+  let U : Fin 3 → Fin 4 → ℝ := ![U0, U1, U2]
+  obtain ⟨hstage, hout⟩ := dirk3_finN_stage_solution (by norm_num : (0 : ℝ) < 4) uCurr
+  have hU2_comb := dirk3_finN_stage3_linear_comb (by norm_num : (0 : ℝ) < 4) uCurr
+  have hu_nn : ∀ j : Fin 4, 0 ≤ uCurr j := fun j ↦ by fin_cases j <;> norm_num [uCurr]
+  have hB1_nn : ∀ j : Fin 4, 0 ≤ B1 j := beNInv_nonneg hc_nn hu_nn
+  have hB2_nn : ∀ j : Fin 4, 0 ≤ B2 j := beNInv_nonneg hc_nn hB1_nn
+  let u_nat : Fin 4 → ℕ := ![1000, 0, 0, 0]
+  have hu_lo : ∀ j : Fin 4, (u_nat j : ℝ) / 1000 ≤ uCurr j := fun j ↦ by
+    fin_cases j <;> norm_num [u_nat, uCurr]
+  have hu_hi : ∀ j : Fin 4, uCurr j ≤ (u_nat j : ℝ) / 1000 := fun j ↦ by
+    fin_cases j <;> norm_num [u_nat, uCurr]
+  let b1_lo : Fin 4 → ℕ := ![435, 276, 175, 111]
+  let b1_hi : Fin 4 → ℕ := ![437, 278, 177, 112]
+  let b2_lo : Fin 4 → ℕ := ![281, 279, 241, 193]
+  let b2_hi : Fin 4 → ℕ := ![284, 282, 244, 196]
+  let b3_lo : Fin 4 → ℕ := ![249, 259, 252, 230]
+  let b3_hi : Fin 4 → ℕ := ![253, 264, 257, 235]
+  have hB1_lo : ∀ j : Fin 4, (b1_lo j : ℝ) / 1000 ≤ B1 j :=
+    beNInv_lower_of_nat hc_lo hc_hi hu_lo (by decide)
+  have hB1_hi : ∀ j : Fin 4, B1 j ≤ (b1_hi j : ℝ) / 1000 :=
+    beNInv_upper_of_nat hc_lo hc_hi hu_nn hu_hi (by decide)
+  have hB2_lo : ∀ j : Fin 4, (b2_lo j : ℝ) / 1000 ≤ B2 j :=
+    beNInv_lower_of_nat hc_lo hc_hi hB1_lo (by decide)
+  have hB2_hi : ∀ j : Fin 4, B2 j ≤ (b2_hi j : ℝ) / 1000 :=
+    beNInv_upper_of_nat hc_lo hc_hi hB1_nn hB1_hi (by decide)
+  have hB3_lo : ∀ j : Fin 4, (b3_lo j : ℝ) / 1000 ≤ B3 j :=
+    beNInv_lower_of_nat hc_lo hc_hi hB2_lo (by decide)
+  have hB3_hi : ∀ j : Fin 4, B3 j ≤ (b3_hi j : ℝ) / 1000 :=
+    beNInv_upper_of_nat hc_lo hc_hi hB2_nn hB2_hi (by decide)
+  have hU2_bdd : ∀ j : Fin 4, U2 j ∈ Set.Icc (0 : ℝ) 0.4 := fun j ↦ by
+    have hj := congrFun hU2_comb j
+    change U2 j = _ at hj
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hj
+    have hb1l := hB1_lo j; have hb1h := hB1_hi j
+    have hb2l := hB2_lo j; have hb2h := hB2_hi j
+    have hb3l := hB3_lo j; have hb3h := hB3_hi j
+    dsimp only [B1, B2, B3, c] at hb1l hb1h hb2l hb2h hb3l hb3h
+    set c1 := 1 - dirk3Beta1 / dirk3Nu +
+      (dirk3Beta2 / dirk3Nu) * ((dirk3Tau2 - dirk3Nu) / dirk3Nu - 1)
+    set c2 := dirk3Beta1 / dirk3Nu +
+      (dirk3Beta2 / dirk3Nu) * (1 - 2 * ((dirk3Tau2 - dirk3Nu) / dirk3Nu))
+    set c3 := (dirk3Beta2 / dirk3Nu) * ((dirk3Tau2 - dirk3Nu) / dirk3Nu)
+    have hc1' : c1 ∈ Set.Icc (-1.26 : ℝ) (-1.25) := hc1_bd
+    have hc2' : c2 ∈ Set.Icc (3.20 : ℝ) 3.21 := hc2_bd
+    have hc3' : c3 ∈ Set.Icc (-0.96 : ℝ) (-0.95) := hc3_bd
+    set x1 := beNInv (dirk3Nu * 4) uCurr j
+    set x2 := beNInv (dirk3Nu * 4) (beNInv (dirk3Nu * 4) uCurr) j
+    set x3 := beNInv (dirk3Nu * 4) (beNInv (dirk3Nu * 4) (beNInv (dirk3Nu * 4) uCurr)) j
+    change (b1_lo j : ℝ) / 1000 ≤ x1 at hb1l
+    change x1 ≤ (b1_hi j : ℝ) / 1000 at hb1h
+    change (b2_lo j : ℝ) / 1000 ≤ x2 at hb2l
+    change x2 ≤ (b2_hi j : ℝ) / 1000 at hb2h
+    change (b3_lo j : ℝ) / 1000 ≤ x3 at hb3l
+    change x3 ≤ (b3_hi j : ℝ) / 1000 at hb3h
+    rw [hj]
+    change c1 * x1 + c2 * x2 + c3 * x3 ∈ Set.Icc (0 : ℝ) 0.4
+    fin_cases j <;>
+      (norm_num [b1_lo, b1_hi, b2_lo, b2_hi, b3_lo, b3_hi] at hb1l hb1h hb2l hb2h hb3l hb3h;
+       constructor <;> nlinarith [hc1'.1, hc1'.2, hc2'.1, hc2'.2, hc3'.1, hc3'.2])
+  have htv_u : periodicTotalVariation uCurr = 2 := by
+    rw [periodicTotalVariation_def, Fin.sum_univ_four, pNext (0 : Fin 4) 1, pNext (1 : Fin 4) 2,
+      pNext (2 : Fin 4) 3, pNext (3 : Fin 4) 0]
+    norm_num [uCurr]
+  have htv_fn : ∀ w : Fin 4 → ℝ, (∀ j : Fin 4, w j ∈ Set.Icc (0 : ℝ) 0.4) →
+      periodicTotalVariation w ≤ 1.6 := fun w hw ↦ by
+    have h0 := hw 0; have h1 := hw 1; have h2 := hw 2; have h3 := hw 3
+    rw [periodicTotalVariation_def, Fin.sum_univ_four, pNext (0 : Fin 4) 1, pNext (1 : Fin 4) 2,
+      pNext (2 : Fin 4) 3, pNext (3 : Fin 4) 0]
+    have h01 : |w 1 - w 0| ≤ 0.4 :=
+      abs_sub_le_iff.mpr ⟨by linarith [h1.2, h0.1], by linarith [h0.2, h1.1]⟩
+    have h12 : |w 2 - w 1| ≤ 0.4 :=
+      abs_sub_le_iff.mpr ⟨by linarith [h2.2, h1.1], by linarith [h1.2, h2.1]⟩
+    have h23 : |w 3 - w 2| ≤ 0.4 :=
+      abs_sub_le_iff.mpr ⟨by linarith [h3.2, h2.1], by linarith [h2.2, h3.1]⟩
+    have h30 : |w 0 - w 3| ≤ 0.4 :=
+      abs_sub_le_iff.mpr ⟨by linarith [h0.2, h3.1], by linarith [h3.2, h0.1]⟩
+    linarith
+  have htv_U2 : periodicTotalVariation (dirk3Tableau.stageOut L 4 uCurr U) ≤ 1.6 := by
+    rw [hout]; exact htv_fn U2 hU2_bdd
+  have htv_lt : periodicTotalVariation (dirk3Tableau.stageOut L 4 uCurr U) <
+      periodicTotalVariation uCurr := by linarith
+  have hs0 : globalTvSensor uCurr (dirk3Tableau.stageOut L 4 uCurr U) = 0 :=
+    (globalTvSensor_eq_zero_iff _ _).mpr htv_lt
+  exact ⟨U, hstage, htv_lt, hs0, fun uIE3 ↦ by rw [globalTimeLimitedUpdate_def, hs0]; simp⟩
+
 /-- **Section 4.4 Restart & Order-Reduction Witness (`main.tex:375`)**:
-1. On the oscillatory `Fin 4` profile from `dirk3_stage3_tv_increase_over_stage2_fin4` (where
-   stage 3 has strictly larger total variation than stage 2), `globalTvSensor = 1` rejects the
-   tentative step and triggers the `IE-IE-IE` (`uniformThetaTableau 0 = ieThreeTableau`) fallback,
-   whose Butcher tableau is order 1 (`IsOrderOne`) and strictly fails order 2 (`¬ IsOrderTwo`).
-2. Conversely, on a strictly TV-decreasing step (`uCurr = ![1, 0, 0, 0]`,
-   `uDirk3 = ![1 / 2, 0, 0, 0]`), `globalTvSensor = 0` accepts the 3rd-order `dirk3Tableau`
-   (`uniformThetaTableau 1`) update without restart. -/
+1. `ieThreeTableau` (`θ = 0`) is order 1 (`IsOrderOne`) and strictly fails order 2 (`¬ IsOrderTwo`),
+   whereas `dirk3Tableau` (`θ = 1`) is order 3 (`IsOrderThree`).
+2. **Restart branch (TV blowup on a full `dirk3Tableau` step)**: on `Fin 20` with unit-speed upwind
+   Rusanov operator `L₂₀ := periodicConservativeRhs 1 (twoPointPeriodicFlux (rusanovFlux id 1))`
+   and `dt = 4`, there exist initial data `uRef : Fin 20 → ℝ` and stage solutions `U_D`, `U_IE`
+   for `dirk3Tableau` and `ieThreeTableau` such that the full `dirk3Tableau` update
+   `uOsc := dirk3Tableau.stageOut L₂₀ 4 uRef U_D` strictly increases periodic total variation
+   (`periodicTotalVariation uRef < periodicTotalVariation uOsc`), forcing
+   `globalTvSensor uRef uOsc = 1` and triggering the `IE-IE-IE` fallback
+   `globalTimeLimitedUpdate uRef uOsc uIE3 = uIE3` (which restores TVD at the cost of first-order
+   reduction).
+3. **Acceptance branch**: on `Fin 4` with `uCurr = ![1, 0, 0, 0]`, `L₄`, and `dt = 4`, the full
+   `dirk3Tableau` step `uDirk3 := dirk3Tableau.stageOut L₄ 4 uCurr U` strictly reduces total
+   variation (`periodicTotalVariation uDirk3 < periodicTotalVariation uCurr`), so
+   `globalTvSensor uCurr uDirk3 = 0` and `globalTimeLimitedUpdate uCurr uDirk3 uIE3 = uDirk3`. -/
 theorem globalTimeLimited_restart_and_order_reduction_witness :
     ieThreeTableau.IsOrderOne ∧ ¬ ieThreeTableau.IsOrderTwo ∧ dirk3Tableau.IsOrderThree ∧
-      (∃ uRef uOsc : Fin 4 → ℝ,
+      (∃ (uRef : Fin 20 → ℝ) (U_D U_IE : Fin 3 → Fin 20 → ℝ),
+        let L := periodicConservativeRhs (N := 20) 1 (twoPointPeriodicFlux (rusanovFlux id 1))
+        let uOsc := dirk3Tableau.stageOut L 4 uRef U_D
+        let uIE3 := ieThreeTableau.stageOut L 4 uRef U_IE
+        dirk3Tableau.IsStageSolution L 4 uRef U_D ∧
+        ieThreeTableau.IsStageSolution L 4 uRef U_IE ∧
+        periodicTotalVariation uRef < periodicTotalVariation uOsc ∧
         globalTvSensor uRef uOsc = 1 ∧
-        ∀ uIE3 : Fin 4 → ℝ, globalTimeLimitedUpdate uRef uOsc uIE3 = uIE3) ∧
+        (∀ v : Fin 20 → ℝ, globalTimeLimitedUpdate uRef uOsc v = v) ∧
+        periodicTotalVariation (globalTimeLimitedUpdate uRef uOsc uIE3) ≤
+          periodicTotalVariation uRef) ∧
       (let uCurr : Fin 4 → ℝ := ![1, 0, 0, 0]
-       let uSmooth : Fin 4 → ℝ := ![1 / 2, 0, 0, 0]
-       globalTvSensor uCurr uSmooth = 0 ∧
-         ∀ uIE3 : Fin 4 → ℝ, globalTimeLimitedUpdate uCurr uSmooth uIE3 = uSmooth) := by
+       let L := periodicConservativeRhs (N := 4) 1 (twoPointPeriodicFlux (rusanovFlux id 1))
+       ∃ U : Fin 3 → Fin 4 → ℝ,
+         let uDirk3 := dirk3Tableau.stageOut L 4 uCurr U
+         dirk3Tableau.IsStageSolution L 4 uCurr U ∧
+         periodicTotalVariation uDirk3 < periodicTotalVariation uCurr ∧
+         globalTvSensor uCurr uDirk3 = 0 ∧
+         ∀ uIE3 : Fin 4 → ℝ, globalTimeLimitedUpdate uCurr uDirk3 uIE3 = uDirk3) := by
   have hO1 : ieThreeTableau.IsOrderOne :=
     uniformThetaTableau_zero ▸ uniformThetaTableau_isOrderOne 0
   have hnotO2 : ¬ ieThreeTableau.IsOrderTwo := by
     rw [← uniformThetaTableau_zero, uniformThetaTableau_isOrderTwo_iff]; norm_num
-  obtain ⟨U, _, hlt⟩ := dirk3_stage3_tv_increase_over_stage2_fin4
-  have hs1 : globalTvSensor (U 1) (U 2) = 1 := (globalTvSensor_eq_one_iff _ _).mpr hlt.le
-  refine ⟨hO1, hnotO2, dirk3Tableau_isOrderThree, ⟨U 1, U 2, hs1, fun uIE3 ↦ ?_⟩, ?_⟩
-  · rw [globalTimeLimitedUpdate_def, hs1]; norm_num
-  · dsimp only
-    set uCurr : Fin 4 → ℝ := ![1, 0, 0, 0]
-    set uSmooth : Fin 4 → ℝ := ![1 / 2, 0, 0, 0]
-    have htv_curr : periodicTotalVariation uCurr = 2 := by
-      rw [periodicTotalVariation_def, Fin.sum_univ_four, pNext (0 : Fin 4) 1, pNext (1 : Fin 4) 2,
-        pNext (2 : Fin 4) 3, pNext (3 : Fin 4) 0]
-      norm_num [uCurr]
-    have htv_sm : periodicTotalVariation uSmooth = 1 := by
-      rw [periodicTotalVariation_def, Fin.sum_univ_four, pNext (0 : Fin 4) 1, pNext (1 : Fin 4) 2,
-        pNext (2 : Fin 4) 3, pNext (3 : Fin 4) 0]
-      norm_num [uSmooth]
-    have hs0 : globalTvSensor uCurr uSmooth = 0 :=
-      (globalTvSensor_eq_zero_iff uCurr uSmooth).mpr (by linarith)
-    exact ⟨hs0, fun uIE3 ↦ by rw [globalTimeLimitedUpdate_def, hs0]; simp⟩
+  exact ⟨hO1, hnotO2, dirk3Tableau_isOrderThree,
+    globalTimeLimited_restart_branch_fin20, globalTimeLimited_accept_branch_fin4⟩
 
 end GlobalTimeLimiting
 

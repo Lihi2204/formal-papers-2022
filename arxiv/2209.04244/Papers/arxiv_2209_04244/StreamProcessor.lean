@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S Hitarth, M. Praveen, "WEX: Formal
-   Specifications for Windows in Stream Processing", arXiv:2209.04244,
-   https://arxiv.org/abs/2209.04244. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: M. Praveen, S. Hitarth, "Window Expressions
+   for Stream Data Processing", arXiv:2209.04244v1, https://arxiv.org/abs/2209.04244v1. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2209_04244.KSLA
@@ -24,9 +24,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Skeleton Stream Processor (Algorithm 1, Lemma `lem:mainLoopInvariant`, Corollary 1)
 
-This module formalizes Section 3.1 (`main.tex:763-918`) and the stock-trend application from
-Section 4 (`main.tex:1016-1030`) of arXiv:2209.04244 (*WEX: Formal Specifications for Windows in
-Stream Processing*).
+This module formalizes Section 4 (`main.tex:763-918`) and the stock-trend application from
+Section 5 (`main.tex:1016-1030`) of arXiv:2209.04244v1 (*Window Expressions for Stream Data
+Processing*).
 
 ## Main definitions
 
@@ -51,7 +51,7 @@ Stream Processing*).
 * `Papers.arxiv_2209_04244.processor_correctness`: Corollary `cor:processorCorrectness`
   (`main.tex:912-917`) — exact characterization of emitted windows `(x + 1, y)`.
 * `Papers.arxiv_2209_04244.wsiCard_le_panes_length`: General memory invariant `|WSI| ≤ |P|`.
-* `Papers.arxiv_2209_04244.stock_trend_example`: Intended-domain witness from Section 4
+* `Papers.arxiv_2209_04244.stock_trend_example`: Intended-domain witness from Section 5
   Example 3 (`main.tex:1016-1030`) over `(ℚ, <)`.
 -/
 
@@ -130,12 +130,12 @@ theorem init_wsiCard [Fintype Q_W] (q₀P : Q_P) :
 /-- Membership in `activeIndices`. -/
 theorem mem_activeIndices_iff [Fintype Q_W] (s : ProcessorState Q_P Q_W) (x : ℕ) :
     x ∈ s.activeIndices ↔ ∃ q : Q_W, x ∈ s.wsi q := by
+  show x ∈ s.activeIndices ↔ ∃ q : Q_W, x ∈ s.wsi q
   simp [activeIndices]
 
 /-- Explicit sum formula for `wsiCard`. -/
 theorem wsiCard_eq [Fintype Q_W] (s : ProcessorState Q_P Q_W) :
-    s.wsiCard = ∑ q : Q_W, (s.wsi q).card := by
-  rfl
+    s.wsiCard = ∑ q : Q_W, (s.wsi q).card := by rfl
 
 end ProcessorState
 
@@ -214,16 +214,14 @@ noncomputable def runProcessor [Fintype Q_W]
 theorem runProcessor_zero [Fintype Q_W]
     (PA : KSLA k 𝒜 Q_P) (hPA_tot : PA.IsTotal)
     (WA : KSLA k 𝒜 Q_W) (hWA_tot : WA.IsTotal) (w : ℕ → α) :
-    runProcessor PA hPA_tot WA hWA_tot w 0 = ProcessorState.init PA.init := by
-  rfl
+    runProcessor PA hPA_tot WA hWA_tot w 0 = ProcessorState.init PA.init := by rfl
 
 /-- `runProcessor` step recurrence. -/
 theorem runProcessor_succ [Fintype Q_W]
     (PA : KSLA k 𝒜 Q_P) (hPA_tot : PA.IsTotal)
     (WA : KSLA k 𝒜 Q_W) (hWA_tot : WA.IsTotal) (w : ℕ → α) (t : ℕ) :
     runProcessor PA hPA_tot WA hWA_tot w (t + 1) =
-      stepProcessor PA hPA_tot WA hWA_tot w (runProcessor PA hPA_tot WA hWA_tot w t) := by
-  rfl
+      stepProcessor PA hPA_tot WA hWA_tot w (runProcessor PA hPA_tot WA hWA_tot w t) := by rfl
 
 /-- The `steps` counter of `runProcessor ... w t` equals `t`. -/
 theorem steps_runProcessor [Fintype Q_W]
@@ -232,7 +230,9 @@ theorem steps_runProcessor [Fintype Q_W]
     (runProcessor PA hPA_tot WA hWA_tot w t).steps = t := by
   induction t with
   | zero => rfl
-  | succ t ih => simp [runProcessor_succ, stepProcessor, ih]
+  | succ t ih =>
+    rw [runProcessor_succ PA hPA_tot WA hWA_tot w t]
+    simp [stepProcessor, ih]
 
 /-- Explicit list formula for `closeAndOpenPane`. -/
 theorem closeAndOpenPane_eq (ps : List Pane) (endPos : ℕ) :
@@ -416,33 +416,27 @@ noncomputable def literalStepEmitted [Fintype Q_W]
     (wsiIns q).toList.map fun x' ↦ (x', x)
 
 /-- Counterexample to the literal line order of Algorithm 1 (`main.tex:812-830`) and Corollary 1
-(`main.tex:915-916`): whenever `PA.init ∈ PA.final` and `WA.init ∈ WA.final`, literal Algorithm 1
-immediately emits the invalid inverted pair `(x + 1, x)` at the very first iteration (`x = k - 1`,
-or any `x` where `PA` accepts), even though `x + 1 > x` and no word of length `< k + 1` belongs
-to `L(PA)`. -/
-theorem literal_processor_counterexample {k : ℕ} (hk : 1 ≤ k) :
-    let 𝒜 : AlphabetTheory Unit (Fin (k + 1)) Bool :=
-      { bot := false, top := true, not := (!·), and := (· && ·), or := (· || ·),
-        models := fun _ b ↦ b = true,
-        decModels := fun _ b ↦ inferInstanceAs (Decidable (b = true)),
-        models_bot := fun _ ↦ by simp, models_top := fun _ ↦ rfl,
-        models_not := fun _ b ↦ by cases b <;> simp,
-        models_and := fun _ a b ↦ by cases a <;> cases b <;> simp,
-        models_or := fun _ a b ↦ by cases a <;> cases b <;> simp }
-    let PA : KSLA k 𝒜 Unit := ⟨(), {()}, fun _ _ ↦ true⟩
-    let WA : KSLA k 𝒜 Unit := ⟨(), {()}, fun _ _ ↦ true⟩
+(`main.tex:915-916`) over any nonempty alphabet `α` and alphabet theory `𝒜`: whenever
+`PA.init ∈ PA.final` and `WA.init ∈ WA.final`, literal Algorithm 1 immediately emits the invalid
+inverted pair `(x + 1, x)` at the very first iteration (`x = k - 1`, or any `x` where `PA`
+accepts), even though `x + 1 > x` and no word of length `< k + 1` belongs to `L(PA)`. -/
+theorem literal_processor_counterexample [Nonempty α]
+    (𝒜 : AlphabetTheory α (Fin (k + 1)) Ψ) (hk : 1 ≤ k) :
+    let PA : KSLA k 𝒜 Unit := ⟨(), {()}, fun _ _ ↦ 𝒜.top⟩
+    let WA : KSLA k 𝒜 Unit := ⟨(), {()}, fun _ _ ↦ 𝒜.top⟩
     PA.IsDeterministic ∧ PA.IsTotal ∧ WA.IsDeterministic ∧ WA.IsTotal ∧
       (k, k - 1) ∈ literalStepEmitted PA WA (ProcessorState.init PA.init) (k - 1) ∧
       k > k - 1 ∧
-      streamSlice (fun _ ↦ ()) 0 (k - 1) ∉ PA.language := by
-  intro 𝒜 PA WA
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+      ∃ w : ℕ → α, streamSlice w 0 (k - 1) ∉ PA.language := by
+  intro PA WA
+  obtain ⟨a⟩ := ‹Nonempty α›
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, fun _ ↦ a, ?_⟩
   · rw [KSLA.isDeterministic_iff]
     intro _ q₁ q₂ _ _ _; exact Subsingleton.elim q₁ q₂
-  · rw [KSLA.isTotal_iff]; intro _ _; exact ⟨(), rfl⟩
+  · rw [KSLA.isTotal_iff]; intro _ _; exact ⟨(), 𝒜.models_top _⟩
   · rw [KSLA.isDeterministic_iff]
     intro _ q₁ q₂ _ _ _; exact Subsingleton.elim q₁ q₂
-  · rw [KSLA.isTotal_iff]; intro _ _; exact ⟨(), rfl⟩
+  · rw [KSLA.isTotal_iff]; intro _ _; exact ⟨(), 𝒜.models_top _⟩
   · classical
     simp only [literalStepEmitted, ProcessorState.init, List.mem_flatMap, List.mem_map,
       Finset.mem_toList, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -958,7 +952,7 @@ theorem wsiCard_le_panes_length [Fintype Q_W]
   · rw [Finset.not_nonempty_iff_eq_empty.mp hne]
     simp
 
-/-! ### Section 4 Example 3: Stock-Market Trend Witness (`main.tex:1016-1030`) -/
+/-! ### Section 5 Example 3: Stock-Market Trend Witness (`main.tex:1016-1030`) -/
 
 /-- Guard `x_{-1} < x_0` ("current stock price strictly higher than previous price") in the
 theory `(ℚ, <)` with lookback `k = 1` (`main.tex:1022-1026`). -/
@@ -985,7 +979,7 @@ def stockTrendWA : KSLA 1 (ratLtTheory.toAlphabetTheory (Fin 2)) (Fin 3) where
     | 2, 2 => .top
     | _, _ => .bot
 
-/-- Intended-domain witness from Section 4 Example 3 (`main.tex:1016-1030`): `stockTrendPA` and
+/-- Intended-domain witness from Section 5 Example 3 (`main.tex:1016-1030`): `stockTrendPA` and
 `stockTrendWA` are deterministic and total over `(ℚ, <)`, and on the stock price stream
 `(10, 12, 11, 15, 15, ...)` the stream processor emits `(3, 3)` (rising step `11 < 15`) and
 does not emit `(2, 2)` (falling step `12 > 11`). -/

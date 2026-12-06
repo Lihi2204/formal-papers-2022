@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Magnus Hellstrøm-Finnsen, "Hochschild
-   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401,
+   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401v1,
    https://arxiv.org/abs/2201.09401, DOI: https://doi.org/10.1007/s41980-020-00443-0. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,20 +16,20 @@ public import Papers.arxiv_2201_09401.HochschildCochainComplex
 public import Papers.arxiv_2201_09401.HochschildCosimplicial
 
 /-!
-# Intended-Domain Benchmarks and Errata Counterexamples
+# Intended-Domain Benchmarks and Discrepancy Counterexamples
 
 Non-degenerate intended-domain benchmarks in `ModuleCat ℤ` and genuine-carrier counterexamples
-for `hochschild_bims_jul_rev_submission.tex` (`arXiv:2201.09401`).
+for `hochschild_bims_jul_rev_submission.tex` (`arXiv:2201.09401v1`).
 
-All declarations reside in `namespace Papers.«arxiv-2201.09401»`.
+All declarations reside in `namespace Papers.arxiv_2201_09401`.
 
 ## Main declarations
 
-- **Part A (Benchmarks in `ModuleCat ℤ`)**: `Papers.«arxiv-2201.09401».cochainToHom`, `simpToHom`,
+- **Part A (Benchmarks in `ModuleCat ℤ`)**: `Papers.arxiv_2201_09401.cochainToHom`, `simpToHom`,
   `intOfMod`, `intOfAddGrp`, `matE11`, `matE12`, `matE21`, `mat2ZUnitHom`,
   `matrixTwoIntQuasiCentreIsoInt`, `matrixTwoInt_quasiCentre_iso_int`,
   `matrixTwoInt_deg1_coboundary_witness`.
-- **Part B (Errata counterexamples)**: `biproductAddCommGrp_not_monoidalPreadditive`,
+- **Part B (Discrepancy counterexamples)**: `biproductAddCommGrp_not_monoidalPreadditive`,
   `biproductIntMon`, `biprodPair`, `biproductAddCommGrp_literal_d1_zero_ne_zero`,
   `literalDefHochD1`, `literalDefHochD1_comp_d0_ne_zero`, `prodIntMon`, `prodIntSwitchBimod`,
   `swappedDeg0Coface0`, `swappedDeg0Coface1`,
@@ -38,19 +38,19 @@ All declarations reside in `namespace Papers.«arxiv-2201.09401»`.
   `prodIntSwitchBimod_cosimplicial_third_identity_swapped_ne`,
   `matrixTwoInt_cosimplicial_third_identity_swapped_ne`.
 
-## Source correspondence & errata
+## Source correspondence & discrepancies
 
 `hochschild_bims_jul_rev_submission.tex`: Section 2
-(`lines 1210–1214`, `\label{def:hoch}`, `\label{def:HH}`) and Section 3 (`\label{prop:cosimp}`,
-`line 1542`; `\label{def:coshoch}`, `lines 1561–1581`). Errata witnessed on genuine carriers:
+(`lines 1210–1214`, Definition 2.5, Definition 2.6) and Section 3 (Proposition 3.4,
+`line 1542`; Definition 3.6, `lines 1561–1581`). Discrepancies witnessed on genuine carriers:
 1. Section 2 (`lines 1210–1214`): `Preadditive` + `MonoidalCategory` do not imply
    `MonoidalPreadditive` (`AddCommGrpCat` under cartesian product fails coface additivity and
    `d^1(d^0(0)) = 0`).
-2. Definition `\label{def:hoch}` (`lines 1389–1402`): `0 ≤ i ≤ k` omits `μ` at `k = 1`, breaking
+2. Definition 2.5 (`lines 1389–1402`): `0 ≤ i ≤ k` omits `μ` at `k = 1`, breaking
    `d^1 ∘ d^0 = 0` on `Matrix (Fin 2) (Fin 2) ℤ`.
-3. Definition `\label{def:coshoch}` (`lines 1564–1565`): swapping `δ^0` and `δ^1` at `k = 0`
+3. Definition 3.6 (`lines 1564–1565`): swapping `δ^0` and `δ^1` at `k = 0`
    breaks `δ^1 δ^0 = δ^0 δ^0`, `δ^2 δ^0 = δ^0 δ^1`, and `σ^0 δ^2 = δ^1 σ^0`.
-4. Proposition `\label{prop:cosimp}` (`line 1542`): printing `σ^j δ^i = σ^{i-1} δ^j` instead of
+4. Proposition 3.4 (`line 1542`): printing `σ^j δ^i = σ^{i-1} δ^j` instead of
    `σ^j δ^i = δ^{i-1} σ^j` (`i > j + 1`) fails on `ℤ × ℤ` (degree `2`), `prodIntSwitchBimod`, and
    `Matrix (Fin 2) (Fin 2) ℤ` (degree `1`), matching `Simplex.delta_two_comp_sigma_zero_ne`.
 -/
@@ -66,19 +66,23 @@ open Papers.arxiv_2201_09401.Simplex
 open scoped Simplicial
 
 /-- View an element of `hochschildObj M X n` as a morphism `leftTensorPow M.X n ⟶ X.X`. -/
+@[nolint defsWithUnderscore]
 abbrev cochainToHom {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
     {M : Mon C} {X : Bimod M M} {n : ℕ} (f : hochschildObj M X n) : leftTensorPow M.X n ⟶ X.X :=
   f
 
 /-- View `hochschildCosimplicialTerm M X n` as a morphism `leftTensorPow M.X n ⟶ X.X`. -/
+@[nolint defsWithUnderscore]
 abbrev simpToHom {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
     {M : Mon C} {X : Bimod M M} {n : ℕ} (f : hochschildCosimplicialTerm M X n) :
     leftTensorPow M.X n ⟶ X.X := f
 
 /-- View an element of `ModuleCat.of ℤ ℤ` as an integer `ℤ`. -/
+@[nolint defsWithUnderscore]
 abbrev intOfMod (x : ModuleCat.of ℤ ℤ) : ℤ := x
 
 /-- View an element of `AddCommGrpCat.of ℤ` as an integer `ℤ`. -/
+@[nolint defsWithUnderscore]
 abbrev intOfAddGrp (x : AddCommGrpCat.of ℤ) : ℤ := x
 
 private lemma cosimp_comp_apply {C : Type u} [Category.{v} C] [Preadditive C]
@@ -119,16 +123,20 @@ section MatrixTwoIntBenchmarks
 open scoped TensorProduct
 
 /-- The elementary matrix `E₁₁` in `Matrix (Fin 2) (Fin 2) ℤ`. -/
-@[expose] def matE11 : Mat2Z := Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then (1 : ℤ) else 0
+@[expose, nolint defsWithUnderscore]
+def matE11 : Mat2Z := Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then (1 : ℤ) else 0
 
 /-- The elementary matrix `E₁₂` in `Matrix (Fin 2) (Fin 2) ℤ`. -/
-@[expose] def matE12 : Mat2Z := Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then (1 : ℤ) else 0
+@[expose, nolint defsWithUnderscore]
+def matE12 : Mat2Z := Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then (1 : ℤ) else 0
 
 /-- The elementary matrix `E₂₁` in `Matrix (Fin 2) (Fin 2) ℤ`. -/
-@[expose] def matE21 : Mat2Z := Matrix.of fun i j ↦ if i = 1 ∧ j = 0 then (1 : ℤ) else 0
+@[expose, nolint defsWithUnderscore]
+def matE21 : Mat2Z := Matrix.of fun i j ↦ if i = 1 ∧ j = 0 then (1 : ℤ) else 0
 
 /-- The `ℤ`-linear morphism `𝟙_ (ModuleCat.{0} ℤ) ⟶ matrixTwoIntMon.X` sending `1` to `a`. -/
-@[expose] noncomputable def mat2ZUnitHom (a : Mat2Z) : 𝟙_ (ModuleCat.{0} ℤ) ⟶ matrixTwoIntMon.X :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def mat2ZUnitHom (a : Mat2Z) : 𝟙_ (ModuleCat.{0} ℤ) ⟶ matrixTwoIntMon.X :=
   ModuleCat.ofHom (X := (ℤ : Type)) (Y := Mat2Z)
     { toFun := fun n ↦ n • a, map_add' := fun x y ↦ add_zsmul a x y,
       map_smul' := fun r x ↦ mul_smul r x a }
@@ -193,6 +201,7 @@ private lemma mat2Z_smul_one_mem_ker (k : ℤ) :
 
 /-- Explicit isomorphism `AddCommGrpCat.of ℤ ≅ quasiCentre matrixTwoIntMon B` identifying the
 quasi-centre of `Matrix (Fin 2) (Fin 2) ℤ` with `ℤ` via `k ↦ k • 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matrixTwoIntQuasiCentreIsoInt :
     AddCommGrpCat.of ℤ ≅
       quasiCentre matrixTwoIntMon (_root_.Bimod.regular matrixTwoIntMon) := by
@@ -334,7 +343,7 @@ theorem matrixTwoInt_deg1_coboundary_witness :
 
 end MatrixTwoIntBenchmarks
 
-/-! ### Part B, Erratum 1: Preadditive + MonoidalCategory without MonoidalPreadditive -/
+/-! ### Part B, Discrepancy 1: Preadditive + MonoidalCategory without MonoidalPreadditive -/
 
 section BiproductCounterexample
 
@@ -342,7 +351,8 @@ attribute [local instance] AddCommGrpCat.cartesianMonoidalCategory
 
 /-- Genuine internal monoid object on `AddCommGrpCat.of ℤ` in `(AddCommGrpCat.{0}, ×, PUnit)`:
 unit `0 : 𝟙_ _ ⟶ of ℤ` and addition `fst + snd : of ℤ ⊗ of ℤ ⟶ of ℤ` (sending `(a, b) ↦ a + b`). -/
-@[expose] noncomputable def biproductIntMon : Mon AddCommGrpCat.{0} where
+@[expose, nolint defsWithUnderscore]
+noncomputable def biproductIntMon : Mon AddCommGrpCat.{0} where
   X := AddCommGrpCat.of ℤ
   mon :=
     { one := 0
@@ -378,7 +388,8 @@ unit `0 : 𝟙_ _ ⟶ of ℤ` and addition `fst + snd : of ℤ ⊗ of ℤ ⟶ of
 
 /-- The ordered pair `(a, b)` inside `biproductIntMon.X ⊗ biproductIntMon.X` in
 `(AddCommGrpCat.{0}, ×)`. -/
-@[expose] noncomputable def biprodPair (a b : ℤ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def biprodPair (a b : ℤ) :
     (biproductIntMon.X ⊗ biproductIntMon.X : AddCommGrpCat.{0}) :=
   CartesianMonoidalCategory.lift (a • 𝟙 biproductIntMon.X) (b • 𝟙 biproductIntMon.X)
     (AddCommGrpCat.ofHom (AddMonoidHom.id ℤ) (1 : ℤ))
@@ -472,7 +483,7 @@ private lemma biprod_ne_zero_of_eval_ne_zero
     (_root_.Bimod.regular biproductIntMon).X ↦ intOfAddGrp (ψ (biprodPair 0 1))) h
   rw [hev] at h0; exact hc h0
 
-/-- Refutation of the Section 2 setup omission (`\label{def:hoch}`, `lines 1210–1214`):
+/-- Refutation of the Section 2 setup omission (Definition 2.5, `lines 1210–1214`):
 for `biproductIntMon` and `_root_.Bimod.regular biproductIntMon` in `AddCommGrpCat.{0}` under
 cartesian product, literal coface maps fail `map_zero`/additivity and `d^1(d^0(0)) ≠ 0`. -/
 theorem biproductAddCommGrp_literal_d1_zero_ne_zero :
@@ -535,7 +546,7 @@ theorem biproductAddCommGrp_literal_d1_zero_ne_zero :
 
 end BiproductCounterexample
 
-/-! ### Part B, Erratum 2: Omitting `μ` in `d^1` (`\label{def:hoch}`, `lines 1389–1402`) -/
+/-! ### Part B, Discrepancy 2: Omitting `μ` in `d^1` (Definition 2.5, `lines 1389–1402`) -/
 
 section LiteralDefHochD1
 
@@ -543,9 +554,10 @@ open scoped TensorProduct
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C] [MonoidalPreadditive C]
 
-/-- The literal `k = 1` differential from `\label{def:hoch}` (`lines 1389–1402`), summing only
+/-- The literal `k = 1` differential from Definition 2.5 (`lines 1389–1402`), summing only
 `0 ≤ i ≤ 1`: `hochschildCoface M X 1 0 - hochschildCoface M X 1 (Fin.last 2)`, omitting `μ`. -/
-@[expose] noncomputable def literalDefHochD1 (M : Mon C) (X : Bimod M M) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def literalDefHochD1 (M : Mon C) (X : Bimod M M) :
     hochschildObj M X 1 ⟶ hochschildObj M X 2 :=
   hochschildCoface M X 1 0 - hochschildCoface M X 1 (Fin.last 2)
 
@@ -553,7 +565,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C] [Mon
     literalDefHochD1 M X f =
       hochschildCoface M X 1 0 f - hochschildCoface M X 1 (Fin.last 2) f := rfl
 
-/-- Refutation of the literal `k = 1` differential formula from `\label{def:hoch}` (`lines
+/-- Refutation of the literal `k = 1` differential formula from Definition 2.5 (`lines
 1389–1402`) on `matrixTwoIntMon`. -/
 theorem literalDefHochD1_comp_d0_ne_zero :
     let B := _root_.Bimod.regular matrixTwoIntMon
@@ -634,14 +646,15 @@ theorem literalDefHochD1_comp_d0_ne_zero :
 
 end LiteralDefHochD1
 
-/-! ### Part B, Errata 3 & 4: `ℤ × ℤ` monoid object and bimodules in `ModuleCat ℤ` -/
+/-! ### Part B, Discrepancies 3 & 4: `ℤ × ℤ` monoid object and bimodules in `ModuleCat ℤ` -/
 
 section ProdIntCounterexamples
 
 open scoped TensorProduct
 
 /-- The commutative ring `ℤ × ℤ` viewed as a monoid object in `ModuleCat ℤ`. -/
-@[expose] noncomputable def prodIntMon : Mon (ModuleCat.{0} ℤ) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def prodIntMon : Mon (ModuleCat.{0} ℤ) :=
   { X := ModuleCat.of ℤ (AlgCat.of ℤ (ℤ × ℤ))
     mon := ModuleCat.MonModuleEquivalenceAlgebra.inverseObj (AlgCat.of ℤ (ℤ × ℤ)) }
 
@@ -653,7 +666,8 @@ open scoped TensorProduct
 
 /-- A `prodIntMon`-`prodIntMon`-bimodule on `ModuleCat.of ℤ ℤ` where `(a, b)` acts on the left by
 `a * x` and on the right by `x * b`. -/
-@[expose] noncomputable def prodIntSwitchBimod : Bimod prodIntMon prodIntMon where
+@[expose, nolint defsWithUnderscore]
+noncomputable def prodIntSwitchBimod : Bimod prodIntMon prodIntMon where
   X := ModuleCat.of ℤ ℤ
   actLeft := ModuleCat.MonoidalCategory.tensorLift
     (fun (p : prodIntMon.X) (x : ModuleCat.of ℤ ℤ) ↦ (p : ℤ × ℤ).1 * (x : ℤ))
@@ -691,15 +705,17 @@ open scoped TensorProduct
     change ((p : ℤ × ℤ).1 * (x : ℤ)) * (q : ℤ × ℤ).2 =
       (p : ℤ × ℤ).1 * ((x : ℤ) * (q : ℤ × ℤ).2); exact _root_.mul_assoc _ _ _
 
-/-- The swapped degree-`0` coface `δ^0` from `\label{def:coshoch}` (`line 1564`), using the right
+/-- The swapped degree-`0` coface `δ^0` from Definition 3.6 (`line 1564`), using the right
 action `hochschildCosimplicialCoface prodIntMon prodIntSwitchBimod 0 1`. -/
-@[expose] noncomputable def swappedDeg0Coface0 : hochschildCosimplicialTerm prodIntMon
+@[expose, nolint defsWithUnderscore]
+noncomputable def swappedDeg0Coface0 : hochschildCosimplicialTerm prodIntMon
     prodIntSwitchBimod 0 ⟶ hochschildCosimplicialTerm prodIntMon prodIntSwitchBimod 1 :=
   hochschildCosimplicialCoface prodIntMon prodIntSwitchBimod 0 1
 
-/-- The swapped degree-`0` coface `δ^1` from `\label{def:coshoch}` (`line 1565`), using the left
+/-- The swapped degree-`0` coface `δ^1` from Definition 3.6 (`line 1565`), using the left
 action `hochschildCosimplicialCoface prodIntMon prodIntSwitchBimod 0 0`. -/
-@[expose] noncomputable def swappedDeg0Coface1 : hochschildCosimplicialTerm prodIntMon
+@[expose, nolint defsWithUnderscore]
+noncomputable def swappedDeg0Coface1 : hochschildCosimplicialTerm prodIntMon
     prodIntSwitchBimod 0 ⟶ hochschildCosimplicialTerm prodIntMon prodIntSwitchBimod 1 :=
   hochschildCosimplicialCoface prodIntMon prodIntSwitchBimod 0 0
 
@@ -780,7 +796,7 @@ private lemma prodIntSwitch_deg0_delta_delta0_eval
   rw [hochschildCosimplicialCoface_succ_zero, splitLeftAssoc_zero]
   change 0 * intOfMod (simpToHom c ((0, 1) : prodIntMon.X)) = 0; exact Int.zero_mul _
 
-/-- Refutation of the swapped degree-`0` cofaces in `\label{def:coshoch}` (`lines 1564–1565`). -/
+/-- Refutation of the swapped degree-`0` cofaces in Definition 3.6 (`lines 1564–1565`). -/
 theorem prodIntBimod_swapped_deg0_coface_fails_cosimplicial :
     let A := hochschildCosimplicialObject prodIntMon prodIntSwitchBimod
     (swappedDeg0Coface0 ≫ hochschildCosimplicialCoface prodIntMon prodIntSwitchBimod 1 1 ≠
@@ -854,7 +870,8 @@ theorem prodIntBimod_swapped_deg0_coface_fails_cosimplicial :
 
 /-- The `2`-cochain `(a, b) ⊗ₜ (c, d) ↦ (a * d, 0)` in
 `hochschildCosimplicialTerm prodIntMon (_root_.Bimod.regular prodIntMon) 2`. -/
-@[expose] noncomputable def prodIntDiagCochain2 :
+@[expose, nolint defsWithUnderscore]
+noncomputable def prodIntDiagCochain2 :
     hochschildCosimplicialTerm prodIntMon (_root_.Bimod.regular prodIntMon) 2 :=
   ModuleCat.MonoidalCategory.tensorLift
     (fun (p q : prodIntMon.X) ↦ (((p : ℤ × ℤ).1 * (q : ℤ × ℤ).2, (0 : ℤ)) : prodIntMon.X))
@@ -904,7 +921,7 @@ private lemma prodInt_sigma1_delta0_eval (a b c d : ℤ) :
   change (a * (c * 1), b * 0) = (a * c, 0); simp [mul_zero]
 
 /-- Refutation of the swapped third cosimplicial identity `σ^j δ^i = σ^{i-1} δ^j` (`i > j + 1`)
-from `\label{prop:cosimp}` (`line 1542`) on the regular bimodule over `ℤ × ℤ` (`prodIntMon`). -/
+from Proposition 3.4 (`line 1542`) on the regular bimodule over `ℤ × ℤ` (`prodIntMon`). -/
 theorem prodInt_cosimplicial_third_identity_swapped_ne :
     let B := _root_.Bimod.regular prodIntMon
     let A := hochschildCosimplicialObject prodIntMon B

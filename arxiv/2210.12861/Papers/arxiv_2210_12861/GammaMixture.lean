@@ -24,14 +24,14 @@ sampling via the inverse regularized incomplete Gamma function from Section 3 of
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.12861».gamma_negBin_mixture_eq`: hierarchical mixture identity
+* `Papers.arxiv_2210_12861.gamma_negBin_mixture_eq`: hierarchical mixture identity
   `∑_m ℙ(M = m) Gamma(m, 1) = Gamma(k, p)` for `M ~ NegBin(k, p)`.
-* `Papers.«arxiv-2210.12861».hasLaw_inverseRegularizedGamma_uniform`: inverse transform sampling
+* `Papers.arxiv_2210_12861.hasLaw_inverseRegularizedGamma_uniform`: inverse transform sampling
   `F⁻¹_{[G | M]}(U) ~ Gamma(M, 1)`.
 
 ## Source correspondence
 
-* Section 3 (`arXiv:2210.12861v1`, eqs. (21)–(22)): `gamma_negBin_mixture_eq`,
+* Section 3 (`arXiv:2210.12861v1`, eq. (19) & `L457–L464`): `gamma_negBin_mixture_eq`,
   `hasLaw_inverseRegularizedGamma_uniform`.
 -/
 

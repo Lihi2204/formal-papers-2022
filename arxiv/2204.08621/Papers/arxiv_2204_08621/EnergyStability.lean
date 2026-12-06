@@ -72,7 +72,7 @@ Learning Neural ODEs* (`arXiv:2204.08621v1`).
 ## Source correspondence
 
 - `main_arxiv.tex`:
-  - Section 3.3 (, , lines 1134–1156):
+  - Section 3.3 (`Prop. 3.1`, `Eq. (14)`, lines 1134–1156):
     `proxBackwardEuler_exists_energy_stable`,
     `strongConvexOn_proxBackwardEulerObj_of_convexOn`,
     `proxBackwardEuler_unique_of_convexOn`, `HasHessianLowerBound`,
@@ -81,7 +81,7 @@ Learning Neural ODEs* (`arXiv:2204.08621v1`).
     `proxBackwardEuler_unique_of_lt_neg_inv_eigenvalue`,
     `proxBackwardEuler_unique_of_matrixEigenvalues`,
     `bdf2_energy_stability`, `crankNicolson_energy_stability`.
-  - Appendix C (, lines 1596–1635):
+  - Appendix C (`main_arxiv.tex:1596–1635`):
     `strongConvexOn_proxBackwardEulerObj_of_convexOn`,
     `proxBackwardEuler_unique_of_convexOn`,
     `proxBackwardEuler_seq_step_dissipation`, `proxBackwardEuler_seq_sum_sq_le`,
@@ -116,7 +116,7 @@ Learning Neural ODEs* (`arXiv:2204.08621v1`).
    is proved in `proxBackwardEuler_seq_tendsto_of_isolated_stationary`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -315,6 +315,9 @@ theorem proxBackwardEuler_exists_energy_stable
     rw [proxBackwardEulerObj_def]
     exact le_add_of_nonneg_left (by positivity)
   have hG_cont : Continuous G := by
+    have hG_eq : G = fun z : H ↦ (1 / (2 * s)) * ‖z - h_k‖ ^ 2 + F z :=
+      funext (proxBackwardEulerObj_def F s h_k)
+    rw [hG_eq]
     refine Continuous.add (continuous_const.mul ((continuous_id.sub continuous_const).norm.pow 2))
       hF_diff.continuous
   have hG_coer : Filter.Tendsto G (Filter.cocompact H) Filter.atTop :=
@@ -325,7 +328,8 @@ theorem proxBackwardEuler_exists_energy_stable
     rintro _ ⟨z, rfl⟩
     exact (hC_F (Set.mem_range_self z)).trans (hF_le_G z)
   obtain ⟨h_next, hmin⟩ := exists_isMinOn_of_continuous_tendsto_cocompact hG_cont hG_coer hG_bdd
-  have hprox : IsProxBackwardEulerStep F s h_k h_next := hmin
+  have hprox : IsProxBackwardEulerStep F s h_k h_next :=
+    (isProxBackwardEulerStep_iff F s h_k h_next).mpr hmin
   have hg : HasGradientAt F (-(-gradient F h_next)) h_next := by
     simpa using (hF_diff h_next).hasGradientAt
   have hbe : IsBackwardEulerStep (fun z ↦ -gradient F z) s h_k h_next :=
@@ -401,11 +405,12 @@ theorem proxBackwardEuler_unique_of_convexOn
     have hle₁ :
         proxBackwardEulerObj F s h_k z ≤
           proxBackwardEulerObj F s h_k ((1 / 2 : ℝ) • z + (1 / 2 : ℝ) • h_next) :=
-      hz (Set.mem_univ ((1 / 2 : ℝ) • z + (1 / 2 : ℝ) • h_next))
+      (isProxBackwardEulerStep_iff F s h_k z).mp hz
+        (Set.mem_univ ((1 / 2 : ℝ) • z + (1 / 2 : ℝ) • h_next))
     have hle₂ : proxBackwardEulerObj F s h_k z ≤ proxBackwardEulerObj F s h_k h_next :=
-      hz (Set.mem_univ h_next)
+      (isProxBackwardEulerStep_iff F s h_k z).mp hz (Set.mem_univ h_next)
     have hle₃ : proxBackwardEulerObj F s h_k h_next ≤ proxBackwardEulerObj F s h_k z :=
-      hprox (Set.mem_univ z)
+      (isProxBackwardEulerStep_iff F s h_k h_next).mp hprox (Set.mem_univ z)
     rw [smul_eq_mul, smul_eq_mul] at hmid
     linarith
   have hgrad : ∀ z, HasGradientAt F (-(-gradient F z)) z := fun z ↦ by
@@ -420,6 +425,7 @@ theorem proxBackwardEuler_unique_of_convexOn
 
 /-- Uniform Hessian lower bound predicate on a real Hilbert space: `F` is `C^2` and
 `lam₁ * ‖v‖ ^ 2 ≤ inner ℝ ((fderiv ℝ (gradient F) z) v) v` for all `z, v : H`. -/
+@[nolint defsWithUnderscore]
 def HasHessianLowerBound {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (F : H → ℝ) (lam₁ : ℝ) : Prop :=
   ContDiff ℝ 2 F ∧ ∀ z v : H, lam₁ * ‖v‖ ^ 2 ≤ inner ℝ ((fderiv ℝ (gradient F) z) v) v
@@ -429,16 +435,16 @@ theorem hasHessianLowerBound_def {H : Type*} [NormedAddCommGroup H] [InnerProduc
     [CompleteSpace H] (F : H → ℝ) (lam₁ : ℝ) :
     HasHessianLowerBound F lam₁ ↔
       ContDiff ℝ 2 F ∧
-        ∀ z v : H, lam₁ * ‖v‖ ^ 2 ≤ inner ℝ ((fderiv ℝ (gradient F) z) v) v :=
-  Iff.rfl
+        ∀ z v : H, lam₁ * ‖v‖ ^ 2 ≤ inner ℝ ((fderiv ℝ (gradient F) z) v) v := by
+  exact Iff.rfl
 
 /-- Characterization of `HasHessianLowerBound`. -/
 @[simp] theorem hasHessianLowerBound_iff {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (F : H → ℝ) (lam₁ : ℝ) :
     HasHessianLowerBound F lam₁ ↔
       ContDiff ℝ 2 F ∧
-        ∀ z v : H, lam₁ * ‖v‖ ^ 2 ≤ inner ℝ ((fderiv ℝ (gradient F) z) v) v :=
-  Iff.rfl
+        ∀ z v : H, lam₁ * ‖v‖ ^ 2 ≤ inner ℝ ((fderiv ℝ (gradient F) z) v) v := by
+  exact Iff.rfl
 
 /-- Spectral bridge on `EuclideanSpace ℝ (Fin d)`: if `F` is `C^2` and its Hessian matrix `Hmat z`
 is symmetric with all eigenvalues bounded below by `lam₁`, then `HasHessianLowerBound F lam₁`. -/
@@ -535,11 +541,12 @@ theorem isProxBackwardEulerStep_unique_of_lt_neg_inv_eigenvalue
   have hle₁ :
       proxBackwardEulerObj F s h_k h₁ ≤
         proxBackwardEulerObj F s h_k ((1 / 2 : ℝ) • h₁ + (1 / 2 : ℝ) • h₂) :=
-    hprox₁ (Set.mem_univ ((1 / 2 : ℝ) • h₁ + (1 / 2 : ℝ) • h₂))
+    (isProxBackwardEulerStep_iff F s h_k h₁).mp hprox₁
+      (Set.mem_univ ((1 / 2 : ℝ) • h₁ + (1 / 2 : ℝ) • h₂))
   have hle₂ : proxBackwardEulerObj F s h_k h₁ ≤ proxBackwardEulerObj F s h_k h₂ :=
-    hprox₁ (Set.mem_univ h₂)
+    (isProxBackwardEulerStep_iff F s h_k h₁).mp hprox₁ (Set.mem_univ h₂)
   have hle₃ : proxBackwardEulerObj F s h_k h₂ ≤ proxBackwardEulerObj F s h_k h₁ :=
-    hprox₂ (Set.mem_univ h₁)
+    (isProxBackwardEulerStep_iff F s h_k h₂).mp hprox₂ (Set.mem_univ h₁)
   rw [smul_eq_mul, smul_eq_mul] at hmid
   linarith
 
@@ -626,6 +633,10 @@ theorem bdf2_energy_stability
         F h_curr + ‖h_curr - h_prev‖ ^ 2 / (4 * s) := by
   let G : H → ℝ := proxBdf2Obj F s h_curr h_prev
   have hG_cont : Continuous G := by
+    have hG_eq : G = fun z : H ↦
+        (1 / s) * ‖z - h_curr‖ ^ 2 - (1 / (4 * s)) * ‖z - h_prev‖ ^ 2 + F z :=
+      funext (proxBdf2Obj_def F s h_curr h_prev)
+    rw [hG_eq]
     refine Continuous.add (Continuous.sub
       (continuous_const.mul ((continuous_id.sub continuous_const).norm.pow 2))
       (continuous_const.mul ((continuous_id.sub continuous_const).norm.pow 2))) hF_cont
@@ -647,9 +658,11 @@ theorem bdf2_energy_stability
     have hnonneg : 0 ≤ (1 / (2 * s)) * ‖z - h_curr‖ ^ 2 := by positivity
     linarith [hG_lb z]
   obtain ⟨h_next, hmin⟩ := exists_isMinOn_of_continuous_tendsto_cocompact hG_cont hG_coer hG_bdd
-  refine ⟨h_next, hmin, fun hF_diff ↦ ?_, ?_⟩
+  have hprox : IsProxBdf2Step F s h_curr h_prev h_next :=
+    (isProxBdf2Step_iff F s h_curr h_prev h_next).mpr hmin
+  refine ⟨h_next, hprox, fun hF_diff ↦ ?_, ?_⟩
   · exact isBdf2Step_of_isProxBdf2Step hs.ne'
-      (by simpa using (hF_diff h_next).hasGradientAt) hmin
+      (by simpa using (hF_diff h_next).hasGradientAt) hprox
   · have hk : proxBdf2Obj F s h_curr h_prev h_next ≤ proxBdf2Obj F s h_curr h_prev h_curr :=
       hmin (Set.mem_univ h_curr)
     have hq := bdf2_quad_lower_bound hs h_curr h_prev h_next
@@ -682,6 +695,10 @@ theorem crankNicolson_energy_stability
       F h_next + inner ℝ (h_next - h_k) (gradient F h_k) ≤ F h_k := by
   let G : H → ℝ := proxCrankNicolsonObj F s h_k
   have hG_cont : Continuous G := by
+    have hG_eq : G = fun z : H ↦
+        (1 / s) * ‖z - h_k‖ ^ 2 + F z + inner ℝ (z - h_k) (gradient F h_k) :=
+      funext (proxCrankNicolsonObj_def F s h_k)
+    rw [hG_eq]
     refine Continuous.add (Continuous.add
       (continuous_const.mul ((continuous_id.sub continuous_const).norm.pow 2))
       hF_diff.continuous)
@@ -704,12 +721,14 @@ theorem crankNicolson_energy_stability
     have hnonneg : 0 ≤ (1 / (2 * s)) * ‖z - h_k‖ ^ 2 := by positivity
     linarith [hG_lb z]
   obtain ⟨h_next, hmin⟩ := exists_isMinOn_of_continuous_tendsto_cocompact hG_cont hG_coer hG_bdd
+  have hprox : IsProxCrankNicolsonStep F s h_k h_next :=
+    (isProxCrankNicolsonStep_iff F s h_k h_next).mpr hmin
   have hgk : HasGradientAt F (-(-gradient F h_k)) h_k := by
     simpa using (hF_diff h_k).hasGradientAt
   have hgnext : HasGradientAt F (-(-gradient F h_next)) h_next := by
     simpa using (hF_diff h_next).hasGradientAt
   have hcn : IsCrankNicolsonStep (fun z ↦ -gradient F z) s h_k h_next :=
-    isCrankNicolsonStep_of_isProxCrankNicolsonStep hs.ne' hgk hgnext hmin
+    isCrankNicolsonStep_of_isProxCrankNicolsonStep hs.ne' hgk hgnext hprox
   have hineq : F h_next + inner ℝ (h_next - h_k) (gradient F h_k) ≤ F h_k := by
     have hk : proxCrankNicolsonObj F s h_k h_next ≤ proxCrankNicolsonObj F s h_k h_k :=
       hmin (Set.mem_univ h_k)
@@ -717,7 +736,7 @@ theorem crankNicolson_energy_stability
       zero_pow two_ne_zero, mul_zero, zero_add, inner_zero_left, add_zero] at hk
     have hnonneg : 0 ≤ (1 / s) * ‖h_next - h_k‖ ^ 2 := by positivity
     linarith
-  exact ⟨h_next, hmin, hcn, hineq⟩
+  exact ⟨h_next, hprox, hcn, hineq⟩
 
 end Section33
 
@@ -737,7 +756,7 @@ theorem proxBackwardEuler_seq_step_dissipation
     intro k
     have hk : proxBackwardEulerObj F s (h k) (h (k + 1)) ≤
         proxBackwardEulerObj F s (h k) (h k) :=
-      hstep k (Set.mem_univ (h k))
+      ((isProxBackwardEulerStep_iff F s (h k) (h (k + 1))).mp (hstep k)) (Set.mem_univ (h k))
     rw [proxBackwardEulerObj_def, proxBackwardEulerObj_def, sub_self, norm_zero,
       zero_pow two_ne_zero, mul_zero, zero_add] at hk
     exact hk
@@ -810,7 +829,8 @@ theorem proxBackwardEuler_seq_tendsto_gradient_zero
     have hbe : IsBackwardEulerStep (fun z ↦ -gradient F z) s (h k) (h (k + 1)) :=
       isBackwardEulerStep_of_isProxBackwardEulerStep hs.ne'
         (by simpa using (hF_diff (h (k + 1))).hasGradientAt) (hstep k)
-    have heq : h (k + 1) = h k + s • (-gradient F (h (k + 1))) := hbe
+    have heq : h (k + 1) = h k + s • (-gradient F (h (k + 1))) :=
+      (isBackwardEulerStep_iff _ _ _ _).mp hbe
     have hgrad_eq : gradient F (h (k + 1)) = (-(1 / s)) • (h (k + 1) - h k) := by
       have hsub : h (k + 1) - h k = -(s • gradient F (h (k + 1))) := by
         conv_lhs => rw [heq]
@@ -864,7 +884,7 @@ theorem proxBackwardEuler_seq_subseq_stationary
   exact ⟨hStar, φ, hφ_mono, hφ_lim, tendsto_nhds_unique hgrad_lim1 hgrad_lim2⟩
 
 /-- Full sequence convergence to an isolated stationary cluster point for proximal backward Euler
-on a proper real Hilbert space (, `main_arxiv.tex:1620–1634`).
+on a proper real Hilbert space (Appendix C, `main_arxiv.tex:1620–1634`).
 Full-sequence convergence requires the additional isolation and gradient-continuity hypotheses
 (`hiso`, `hF_grad_cont`) beyond the square-summable-increment deduction in Appendix C; see
 `counterexample_appendixC_square_summable_increments_diverges` in `Counterexamples.lean`. -/

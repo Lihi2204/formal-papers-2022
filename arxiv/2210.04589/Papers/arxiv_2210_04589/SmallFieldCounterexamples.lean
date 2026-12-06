@@ -27,7 +27,7 @@ Rota-Baxter operators on Leibniz Triple Systems* (`arXiv:2210.04589v1`):
     both matrix families listed in Example 3.2.
   - `not_isCompatibilityPair_of_areCompatible_zmod2`: over `ZMod 2`, `compatT₁` and `compatT₂` are
     compatible relative Rota–Baxter operators on `compatCounterexampleLTS` with respect to the
-    trivial representation, yet Eq. `\label{283.22}` (`IsCompatibilityPair`) of Lemma 3.9 fails.
+    trivial representation, yet Eq. (3.2) (`IsCompatibilityPair`) of Lemma 3.9 fails.
   - `not_isNijenhuis_of_areCompatible_zmod2`: over `ZMod 2`, `nijCounterexampleOp` and
     `LinearEquiv.refl` are compatible relative Rota–Baxter operators on `nijCounterexampleLTS`
     with respect to `nijCounterexampleRep`, yet `T₁ ∘ T₂⁻¹` is not a Nijenhuis operator
@@ -36,7 +36,7 @@ Rota-Baxter operators on Leibniz Triple Systems* (`arXiv:2210.04589v1`):
   - `not_isLinearDeformationCoeffs_zmod3`: over `ZMod 3` (`|F| = 3`), `zmod3PerturbOp` generates a
     linear deformation of `zmod3BaseOp` on `zmod3DeformLTS` (because `t³ - t = 0` on `ZMod 3`), yet
     `zmod3PerturbOp` is not relative Rota–Baxter and `(zmod3BaseOp, zmod3PerturbOp)` fails
-    Eq. `\label{284.11}`, showing sharpness of `|F| ≥ 4` in
+    Eq. (5.1), showing sharpness of `|F| ≥ 4` in
     `isLinearDeformation_iff_coeffs_of_three_nonzero`.
   - `not_sub_eq_innerCocycle_of_linearDeformationEquiv_zmod2`: over `ZMod 2` (`|F| = 2`),
     `zmod2EquivT₁` and `zmod2EquivT₂` generate equivalent linear deformations of `0` on
@@ -71,12 +71,12 @@ Rota-Baxter operators on Leibniz Triple Systems* (`arXiv:2210.04589v1`):
 
 - `main.tex`, Section 3, Example 3.2 (lines 203–250):
   `not_twoDimLTS_classification_zmod2`.
-- Section 3, Lemma 3.9 (lines 353–386, Eq. `\label{283.22}`):
+- Section 3, Lemma 3.9 (lines 353–386, Eq. (3.2)):
   `compatCounterexampleLTS`, `compatT₁`, `compatT₂`,
   `not_isCompatibilityPair_of_areCompatible_zmod2`.
 - Section 3, Proposition 3.10 (lines 388–429): `nijCounterexampleLTS`, `nijCounterexampleRep`,
   `nijCounterexampleOp`, `not_isNijenhuis_of_areCompatible_zmod2`.
-- Section 5, lines 655–679 (Eq. `\label{284.11}`): `zmod3DeformLTS`, `zmod3BaseOp`,
+- Section 5, lines 655–679 (Eq. (5.1)): `zmod3DeformLTS`, `zmod3BaseOp`,
   `zmod3PerturbOp`, `not_isLinearDeformationCoeffs_zmod3`.
 - Section 5, lines 703–740 (and Theorem 5.4): `zmod2EquivLTS`, `zmod2EquivT₁`, `zmod2EquivT₂`,
   `not_sub_eq_innerCocycle_of_linearDeformationEquiv_zmod2`.
@@ -202,7 +202,7 @@ theorem compatT₂_apply (t : ZMod 2) (i : Fin 3) :
 
 /-- Counterexample to Lemma 3.9 over `𝔽₂` (`ZMod 2`): `compatT₁` and `compatT₂` are compatible
 relative Rota–Baxter operators on `compatCounterexampleLTS` with respect to the trivial
-representation on `ZMod 2`, yet Eq. `\label{283.22}` fails at `u = v = w = 1`. -/
+representation on `ZMod 2`, yet Eq. (3.2) fails at `u = v = w = 1`. -/
 theorem not_isCompatibilityPair_of_areCompatible_zmod2 :
     let ρ := Rep.trivial compatCounterexampleLTS (ZMod 2)
     IsRelRotaBaxter ρ compatT₁ ∧
@@ -735,5 +735,11 @@ theorem rightLeibnizWitness_exists_d1_diag_ne_zero :
   RightLeibnizAlgebra.Bimodule.exists_d1_diag_ne_zero (R := ℚ)
 
 end Section6Witness
+
+attribute [nolint defsWithUnderscore]
+  compatCounterexampleLTS compatT₁ compatT₂ mkCompatTriple mkNijTriple
+  mkZMod2EquivTriple mkZMod3Triple nijCounterexampleLTS nijCounterexampleOp
+  nijCounterexampleRep zmod2EquivLTS zmod2EquivT₁ zmod2EquivT₂ zmod3BaseOp
+  zmod3DeformLTS zmod3PerturbOp
 
 end Papers.arxiv_2210_04589

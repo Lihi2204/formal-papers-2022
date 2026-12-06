@@ -46,14 +46,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md (Formalization Notes): three minor statement typos in arXiv:2204.03220v1 (Lemma 3(3), Theorem 1, Theorem 1(C)) paired with counterexamples and sharp repairs."
+  divergences: "See README.md (Formalization Notes): four minor statement discrepancies in arXiv:2204.03220v1 (Lemma 3(3) reversed inclusions, Theorem 1 omitted 'essential' annihilator qualifier, Theorem 1(C) unit-vs-idempotent restriction, and Section 3 Lemmas 2–3 standing flatness hypothesis) paired with counterexamples and sharp repairs."
 
 review:
   status: "agent-reviewed"

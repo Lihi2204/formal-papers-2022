@@ -57,12 +57,11 @@ axioms:
 ## Source correspondence
 
 * `Main_logCCDM_CamRead.tex` (`arXiv:2207.04040v1`):
-  * Section II (`\label{sec:ACDM}`), equations `\label{eq:b_update}`–`\label{eq:ccdmprobmodel}`,
-    and Algorithm 1 (`\label{alg:ccdmatching}`): `FPCCDMState`, `fpCCDMStep`, `fpCCDMState`,
+  * Section II, eqs. (1)–(3), and Algorithm 1: `FPCCDMState`, `fpCCDMStep`, `fpCCDMState`,
     `fpCCDMMatch`, `fpCCDMState_invariant`, `fpCCDMMatch_mem_constCompWords`,
     `dyadicVal_mem_acInterval_fpCCDMMatch`, `fpCCDMMatch_eq_ccdmMatch`, `fpCCDMMatch_injective`,
     `ccdmDematch_fpCCDMMatch`.
-  * Example 1 (lines 321–330) and Figure 2 (`\label{fig:MatchExample}`): `example1_card_and_k`,
+  * Example 1 (lines 321–330) and Figure 2: `example1_card_and_k`,
     `example1_trace_blue`, `figure2_matching_table`, `figure2_unused_sequences`.
 -/
 

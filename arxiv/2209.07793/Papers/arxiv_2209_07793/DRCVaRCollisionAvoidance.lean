@@ -11,8 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.DistributionallyRobust.PolyhedralTailRisk
+public import PaperLib.Optimization.DistributionallyRobust.WassersteinTailRisk
 public import Papers.arxiv_2209_07793.PolyhedralObstacle
+
+import Mathlib.Analysis.Convex.Topology
+import Mathlib.Topology.Sion
 
 /-!
 # Distributionally Robust CVaR Collision Avoidance Reformulations and MPC Safety
@@ -26,14 +29,13 @@ Hota (`arXiv:2209.07793v1`):
    shifted Rockafellar–Uryasev feasibility `ChanceConstrained.IsDRCVaRFeasible`, plus minimax
    threshold sufficiency and Kantorovich weak-duality sufficiency.
 2. **Step 1 & Step 2 conic and support dual reformulations**: affine upper bound on
-`collisionLoss` via obstacle dual
-   multipliers, weak duality for arbitrary polyhedral support `{w | C *ᵥ WithLp.ofLp w ≤ h}`,
-   and strong duality attainment on compact polyhedral support.
+   `collisionLoss` via obstacle dual multipliers, weak duality for arbitrary polyhedral support
+   `{w | C *ᵥ WithLp.ofLp w ≤ h}`, and strong duality attainment on nonempty polyhedral support.
 3. **Finite-dimensional DR-CVaR soundness theorems and MPC horizon safety**: soundness of
-`IsPolyhedralDRCVaRConstraint`
-   and `IsDRCVaRCollisionConstraint` for 1-Wasserstein distributionally robust CVaR collision
-   avoidance, multi-agent horizon safety `mpc_horizon_dr_cvar_safe`, and a concrete 3D box
-   obstacle witness `exists_isDRCVaRCollisionConstraint_witness`.
+   `IsPolyhedralDRCVaRConstraint` and `IsDRCVaRCollisionConstraint` for 1-Wasserstein
+   distributionally robust CVaR collision avoidance, multi-agent horizon safety
+   `mpc_horizon_dr_cvar_safe`, and a concrete 3D box obstacle witness
+   `exists_isDRCVaRCollisionConstraint_witness`.
 
 ## Main declarations
 
@@ -56,26 +58,29 @@ Hota (`arXiv:2209.07793v1`):
 
 ## Source correspondence
 
-Corresponds to `sections/constraints.tex` and `\label{eq:OCP}` of `arXiv:2209.07793v1`:
-- `\label{eq:cvar}`, `\label{eq:cvar_cons2}`:
+Corresponds to `sections/constraints.tex` and Eq. (2) (`sections/system_description.tex:8-16`)
+of `arXiv:2209.07793v1`:
+- Eq. (9) (`sections/constraints.tex:10-13`) and Eq. (10) (`sections/constraints.tex:19-21`):
   `cvarShiftObj_le_zero_iff_integral_le_zero`,
   `isDRCVaRFeasible_collisionLoss_iff_expectedShortfall_le_zero`.
-- `\label{eq:partb}`: `isDRCVaRFeasible_collisionLoss_of_wasserstein_sup_slack`.
-- `\label{eq:int_minmax}`, `\label{eq:rearranging}`: `collisionLoss_le_affine_of_obstacleDual`.
-- `\label{eq:inner3}`, `\label{eq:rearranging2}`:
+- Eq. (12b) (`sections/constraints.tex:33`):
+  `isDRCVaRFeasible_collisionLoss_of_wasserstein_sup_slack`.
+- Eq. (15)–Eq. (17) (`sections/constraints.tex:58-84`): `collisionLoss_le_affine_of_obstacleDual`.
+- Eq. (19)–Eq. (23) (`sections/constraints.tex:89-110`):
   `inner_support_weak_duality`, `inner_support_strong_duality`,
   `IsPolyhedralDRCVaRConstraint`, `isDRCVaRFeasible_polyhedral_of_isPolyhedralDRCVaRConstraint`.
-- `\label{eq:drcvar_final}`: `IsDRCVaRCollisionConstraint`,
+- Eqs. (26a)–(26d) (`sections/constraints.tex:132-139`): `IsDRCVaRCollisionConstraint`,
   `isDRCVaRFeasible_univ_of_isDRCVaRCollisionConstraint`,
   `isPolyhedralDRCVaRConstraint_of_isDRCVaRCollisionConstraint`.
-- `\label{eq:OCP}`: `mpc_horizon_dr_cvar_safe`.
+- Eq. (2) (`sections/system_description.tex:8-16`; `sections/constraints.tex:140`):
+  `mpc_horizon_dr_cvar_safe`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_07793
 
@@ -318,8 +323,8 @@ theorem inner_support_weak_duality {m q : ℕ}
     ring
   linarith
 
-/-- **Step 2 strong duality over a compact polyhedral error support**: when `polyhedralObstacle
-C h` is nonempty and compact and `0 ≤ lamTheta`,
+/-- **Step 2 strong duality over a nonempty polyhedral error support**: when
+`polyhedralObstacle C h` is nonempty and `0 ≤ lamTheta`,
 `(∀ w ∈ polyhedralObstacle C h,
   (Aᵀ *ᵥ lam) ⬝ᵥ WithLp.ofLp w - lamTheta * dist w wHat_n ≤ γ)`
 is equivalent to the existence of `eta ≥ 0` with
@@ -328,7 +333,6 @@ is equivalent to the existence of `eta ≥ 0` with
 theorem inner_support_strong_duality {m q : ℕ}
     (A : Matrix (Fin m) (Fin 3) ℝ) (C : Matrix (Fin q) (Fin 3) ℝ) (h : Fin q → ℝ)
     (hne : (polyhedralObstacle C h).Nonempty)
-    (hcomp : IsCompact (polyhedralObstacle C h))
     (lam : Fin m → ℝ) {lamTheta : ℝ} (hlamTheta : 0 ≤ lamTheta)
     (wHat_n : EuclideanSpace ℝ (Fin 3)) (γ : ℝ) :
     (∀ w ∈ polyhedralObstacle C h,
@@ -339,32 +343,159 @@ theorem inner_support_strong_duality {m q : ℕ}
           (Aᵀ *ᵥ lam - Cᵀ *ᵥ eta) ⬝ᵥ WithLp.ofLp wHat_n + eta ⬝ᵥ h ≤ γ := by
   constructor
   · intro hforall
-    let S : Set (PiLp (2 : ℝ≥0∞) (fun _ : Fin 3 ↦ ℝ)) :=
-      {ζ | C *ᵥ WithLp.ofLp ζ ≤ h}
-    have hcomp' : IsCompact S := hcomp
-    have hne' : S.Nonempty := hne
-    let f : PiLp (2 : ℝ≥0∞) (fun _ : Fin 3 ↦ ℝ) → ℝ := fun ζ ↦
-      |(Aᵀ *ᵥ lam) ⬝ᵥ WithLp.ofLp ζ|
-    have hf_cont : Continuous f := by
-      have hof : Continuous (WithLp.ofLp : PiLp (2 : ℝ≥0∞) (fun _ : Fin 3 ↦ ℝ) → Fin 3 → ℝ) :=
-        (PiLp.continuous_ofLp (2 : ℝ≥0∞) (fun _ : Fin 3 ↦ ℝ))
-      simp only [f, dotProduct]
-      fun_prop
-    set M : ℝ := sSup (f '' S)
-    have hbdd : BddAbove (f '' S) := (hcomp'.image hf_cont).bddAbove
-    have hM_ge : ∀ ζ ∈ S, 0 ≤ (Aᵀ *ᵥ lam) ⬝ᵥ WithLp.ofLp ζ + M := fun ζ hζ ↦ by
-      have hle := le_csSup hbdd ⟨ζ, hζ, rfl⟩
-      have habs := neg_le_abs ((Aᵀ *ᵥ lam) ⬝ᵥ WithLp.ofLp ζ)
-      dsimp only [f, M] at hle habs ⊢
+    let S : Set (EuclideanSpace ℝ (Fin 3)) := polyhedralObstacle C h
+    let Z : Set (EuclideanSpace ℝ (Fin 3)) := Metric.closedBall 0 lamTheta
+    have hZ_ne : Z.Nonempty := ⟨0, Metric.mem_closedBall_self hlamTheta⟩
+    have hZ_conv : Convex ℝ Z := convex_closedBall 0 lamTheta
+    have hZ_comp : IsCompact Z := isCompact_closedBall 0 lamTheta
+    let φ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ := fun z ζ ↦
+      (Aᵀ *ᵥ lam) ⬝ᵥ WithLp.ofLp ζ -
+        (WithLp.ofLp z) ⬝ᵥ (WithLp.ofLp ζ - WithLp.ofLp wHat_n)
+    let K : S → Set (EuclideanSpace ℝ (Fin 3)) := fun ζ ↦ {z | φ z ζ.1 ≤ γ}
+    have hK_closed : ∀ ζ : S, IsClosed (K ζ) := fun ζ ↦ by
+      have hcont : Continuous (fun z : EuclideanSpace ℝ (Fin 3) ↦ φ z ζ.1) := by
+        have hof : Continuous (WithLp.ofLp : EuclideanSpace ℝ (Fin 3) → Fin 3 → ℝ) :=
+          PiLp.continuous_ofLp 2 (fun _ : Fin 3 ↦ ℝ)
+        simp only [φ, dotProduct]
+        fun_prop
+      exact isClosed_le hcont continuous_const
+    have hZ_inter_ne : (Z ∩ ⋂ ζ : S, K ζ).Nonempty := by
+      by_contra h_empty
+      rw [Set.not_nonempty_iff_eq_empty, ← Set.disjoint_iff_inter_eq_empty] at h_empty
+      obtain ⟨F, hF_empty⟩ := hZ_comp.elim_finite_subfamily_closed K hK_closed h_empty
+      have hF_ne : F.Nonempty := by
+        by_contra hF0
+        rw [Finset.not_nonempty_iff_eq_empty] at hF0
+        obtain ⟨z₀, hz₀⟩ := hZ_ne
+        exact Set.disjoint_left.mp hF_empty hz₀ (by simp [hF0])
+      let F' : Finset (EuclideanSpace ℝ (Fin 3)) := F.image Subtype.val
+      have hF'_ne : F'.Nonempty := hF_ne.image _
+      have hF'_sub : (F' : Set (EuclideanSpace ℝ (Fin 3))) ⊆ S := by
+        intro x hx
+        simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe, F'] at hx
+        obtain ⟨ζ, _, rfl⟩ := hx
+        exact ζ.2
+      let S_F : Set (EuclideanSpace ℝ (Fin 3)) :=
+        convexHull ℝ (F' : Set (EuclideanSpace ℝ (Fin 3)))
+      have hSF_ne : S_F.Nonempty := (Finset.coe_nonempty.mpr hF'_ne).convexHull
+      have hSF_conv : Convex ℝ S_F := convex_convexHull ℝ _
+      have hSF_comp : IsCompact S_F := F'.finite_toSet.isCompact_convexHull ℝ
+      have hSF_sub : S_F ⊆ S := convexHull_min hF'_sub (convex_polyhedralObstacle C h)
+      have hof : Continuous (WithLp.ofLp : EuclideanSpace ℝ (Fin 3) → Fin 3 → ℝ) :=
+        PiLp.continuous_ofLp 2 (fun _ : Fin 3 ↦ ℝ)
+      have hfy : ∀ ζ ∈ S_F, LowerSemicontinuousOn (fun z ↦ φ z ζ) Z := fun ζ _ ↦ by
+        have hcont : Continuous (fun z : EuclideanSpace ℝ (Fin 3) ↦ φ z ζ) := by
+          simp only [φ, dotProduct]
+          fun_prop
+        exact hcont.lowerSemicontinuous.lowerSemicontinuousOn _
+      have hfy' : ∀ ζ ∈ S_F, QuasiconvexOn ℝ Z (fun z ↦ φ z ζ) := fun ζ _ ↦ by
+        refine ConvexOn.quasiconvexOn ⟨hZ_conv, fun z₁ _ z₂ _ α₁ α₂ _ _ hα₁₂ ↦ le_of_eq ?_⟩
+        dsimp only [φ]
+        rw [WithLp.ofLp_add, WithLp.ofLp_smul, WithLp.ofLp_smul, add_dotProduct, smul_dotProduct,
+          smul_dotProduct, smul_eq_mul, smul_eq_mul]
+        calc (Aᵀ *ᵥ lam) ⬝ᵥ WithLp.ofLp ζ -
+              (α₁ * (WithLp.ofLp z₁ ⬝ᵥ (WithLp.ofLp ζ - WithLp.ofLp wHat_n)) +
+                α₂ * (WithLp.ofLp z₂ ⬝ᵥ (WithLp.ofLp ζ - WithLp.ofLp wHat_n)))
+            = (α₁ + α₂) * ((Aᵀ *ᵥ lam) ⬝ᵥ WithLp.ofLp ζ) -
+              (α₁ * (WithLp.ofLp z₁ ⬝ᵥ (WithLp.ofLp ζ - WithLp.ofLp wHat_n)) +
+                α₂ * (WithLp.ofLp z₂ ⬝ᵥ (WithLp.ofLp ζ - WithLp.ofLp wHat_n))) := by
+                rw [hα₁₂, one_mul]
+          _ = α₁ * ((Aᵀ *ᵥ lam) ⬝ᵥ WithLp.ofLp ζ -
+                  WithLp.ofLp z₁ ⬝ᵥ (WithLp.ofLp ζ - WithLp.ofLp wHat_n)) +
+                α₂ * ((Aᵀ *ᵥ lam) ⬝ᵥ WithLp.ofLp ζ -
+                  WithLp.ofLp z₂ ⬝ᵥ (WithLp.ofLp ζ - WithLp.ofLp wHat_n)) := by ring
+      have hfx : ∀ z ∈ Z, UpperSemicontinuousOn (fun ζ ↦ φ z ζ) S_F := fun z _ ↦ by
+        have hcont : Continuous (fun ζ : EuclideanSpace ℝ (Fin 3) ↦ φ z ζ) := by
+          simp only [φ, dotProduct]
+          fun_prop
+        exact hcont.upperSemicontinuous.upperSemicontinuousOn _
+      have hfx' : ∀ z ∈ Z, QuasiconcaveOn ℝ S_F (fun ζ ↦ φ z ζ) := fun z _ ↦ by
+        refine ConcaveOn.quasiconcaveOn
+          ⟨hSF_conv, fun ζ₁ _ ζ₂ _ α₁ α₂ _ _ hα₁₂ ↦ (?_ : φ z _ = _).symm.le⟩
+        simp only [φ, WithLp.ofLp_add, WithLp.ofLp_smul, dotProduct_add, dotProduct_smul,
+          smul_eq_mul]
+        have hsub : α₁ • WithLp.ofLp ζ₁ + α₂ • WithLp.ofLp ζ₂ - WithLp.ofLp wHat_n =
+            α₁ • (WithLp.ofLp ζ₁ - WithLp.ofLp wHat_n) +
+              α₂ • (WithLp.ofLp ζ₂ - WithLp.ofLp wHat_n) := by
+          ext j
+          simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+          calc α₁ * ζ₁ j + α₂ * ζ₂ j - wHat_n j
+              = α₁ * ζ₁ j + α₂ * ζ₂ j - (α₁ + α₂) * wHat_n j := by rw [hα₁₂, one_mul]
+            _ = α₁ * (ζ₁ j - wHat_n j) + α₂ * (ζ₂ j - wHat_n j) := by ring
+        rw [hsub, dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
+        ring
+      obtain ⟨zStar, hzStarZ, ζStar, hζStarSF, hsaddle⟩ :=
+        Sion.exists_isSaddlePointOn' hZ_ne hZ_comp hfy hfy' hSF_conv hSF_comp hfx hfx' hZ_conv
+          hSF_ne
+      let dVec : EuclideanSpace ℝ (Fin 3) := ζStar - wHat_n
+      let zmax : EuclideanSpace ℝ (Fin 3) :=
+        if ζStar = wHat_n then 0 else (lamTheta / ‖dVec‖) • dVec
+      have hzmaxZ : zmax ∈ Z := by
+        by_cases h0 : ζStar = wHat_n
+        · simp [zmax, h0, Z, Metric.mem_closedBall_self hlamTheta]
+        · have hd_ne : ‖dVec‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr h0)
+          have hd_pos : 0 < ‖dVec‖ := lt_of_le_of_ne (norm_nonneg dVec) hd_ne.symm
+          simp only [zmax, h0, ↓reduceIte, Z, Metric.mem_closedBall, dist_zero_right, norm_smul,
+            Real.norm_of_nonneg (div_nonneg hlamTheta hd_pos.le)]
+          rw [div_mul_cancel₀ _ hd_ne]
+      have hzmax_dot :
+          (WithLp.ofLp zmax) ⬝ᵥ (WithLp.ofLp ζStar - WithLp.ofLp wHat_n) =
+            lamTheta * dist ζStar wHat_n := by
+        have hdot_inner : ∀ u v : EuclideanSpace ℝ (Fin 3),
+            WithLp.ofLp u ⬝ᵥ WithLp.ofLp v = inner ℝ u v := fun u v ↦ by
+          rw [PiLp.inner_apply]
+          unfold dotProduct
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
+          simp [mul_comm]
+        by_cases h0 : ζStar = wHat_n
+        · simp [zmax, h0, dist_self]
+        · have hd_ne : ‖dVec‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr h0)
+          have hsub_lp : WithLp.ofLp ζStar - WithLp.ofLp wHat_n = WithLp.ofLp dVec := by
+            simp [dVec, WithLp.ofLp_sub]
+          rw [hsub_lp, hdot_inner]
+          simp only [zmax, h0, ↓reduceIte, inner_smul_left, RCLike.conj_to_real,
+            real_inner_self_eq_norm_sq, dist_eq_norm]
+          change (lamTheta / ‖dVec‖) * ‖dVec‖ ^ 2 = lamTheta * ‖dVec‖
+          field_simp [hd_ne]
+      have hval_le_γ : φ zStar ζStar ≤ γ := by
+        have h1 : φ zmax ζStar ≤ γ := by
+          dsimp only [φ]
+          rw [hzmax_dot]
+          exact hforall ζStar (hSF_sub hζStarSF)
+        exact (hsaddle zmax hzmaxZ ζStar hζStarSF).trans h1
+      have hzStar_in : zStar ∈ ⋂ ζ ∈ F, K ζ := by
+        refine Set.mem_iInter₂.mpr fun ζ hζ ↦ ?_
+        have hζ_mem : ζ.1 ∈ (F' : Set (EuclideanSpace ℝ (Fin 3))) :=
+          Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hζ)
+        have hζ_SF : ζ.1 ∈ S_F := by
+          dsimp only [S_F]
+          exact subset_convexHull ℝ _ hζ_mem
+        exact (hsaddle zStar hzStarZ ζ.1 hζ_SF).trans hval_le_γ
+      exact Set.disjoint_left.mp hF_empty hzStarZ hzStar_in
+    obtain ⟨zStar, hzStarZ, hzStar_K⟩ := hZ_inter_ne
+    have h_poly_ne : (Matrix.matrixPolyhedron C h).Nonempty :=
+      polyhedralObstacle_nonempty_iff.mp hne
+    have h_poly_le : ∀ w ∈ Matrix.matrixPolyhedron C h,
+        (Aᵀ *ᵥ lam - WithLp.ofLp zStar) ⬝ᵥ w ≤
+          γ - (WithLp.ofLp zStar) ⬝ᵥ WithLp.ofLp wHat_n := by
+      intro w hw
+      have hwS : WithLp.toLp (2 : ℝ≥0∞) w ∈ S := hw
+      have hK := Set.mem_iInter.mp hzStar_K ⟨WithLp.toLp 2 w, hwS⟩
+      change (Aᵀ *ᵥ lam) ⬝ᵥ w - (WithLp.ofLp zStar) ⬝ᵥ (w - WithLp.ofLp wHat_n) ≤ γ at hK
+      simp only [sub_dotProduct, dotProduct_sub] at hK ⊢
       linarith
-    obtain ⟨eta, heta0, hnorm, hobj⟩ :=
-      ChanceConstrained.sion_farkas_polyhedron_dual (2 : ℝ≥0∞) (2 : ℝ≥0∞) C h hne' hcomp'
-        (Aᵀ *ᵥ lam) M 0 (γ + M) lamTheta hlamTheta wHat_n fun ζ hζ ↦ by
-          rw [add_zero, max_eq_left (hM_ge ζ hζ)]
-          linarith [hforall ζ hζ]
-    refine ⟨eta, heta0, hnorm, ?_⟩
-    rw [add_zero, dotProduct_comm h eta] at hobj
-    linarith
+    obtain ⟨eta, heta0, hCeta, hetah⟩ :=
+      (Matrix.forall_mem_matrixPolyhedron_dotProduct_le_iff h_poly_ne _ _).mp h_poly_le
+    have hz_eq : Aᵀ *ᵥ lam - Cᵀ *ᵥ eta = WithLp.ofLp zStar := by
+      rw [hCeta]
+      ext j
+      simp
+    refine ⟨eta, heta0, ?_, ?_⟩
+    · rw [hz_eq]
+      rw [Metric.mem_closedBall, dist_zero_right] at hzStarZ
+      simpa using hzStarZ
+    · rw [hz_eq]
+      linarith
   · rintro ⟨eta, heta0, hnorm, hobj⟩ w hw
     exact (inner_support_weak_duality A C h lam eta lamTheta w wHat_n hw heta0 hnorm).trans hobj
 
@@ -376,7 +507,8 @@ section FiniteDimensionalDRCVaR
 
 /-- Finite-dimensional second-order cone reformulation of the distributionally robust CVaR
 collision-avoidance constraint under polyhedral error support `polyhedralObstacle C h`
-(`sections/constraints.tex`, Eqs. (32) and (115)–(119)). -/
+(Eq. (12a) at `sections/constraints.tex:32` and Eqs. (24a)–(24c) at
+`sections/constraints.tex:114-119`). -/
 def IsPolyhedralDRCVaRConstraint {m q N_s : ℕ} (dMin : ℝ)
     (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ)
     (C : Matrix (Fin q) (Fin 3) ℝ) (h : Fin q → ℝ)
@@ -438,9 +570,8 @@ theorem isDRCVaRFeasible_polyhedral_of_isPolyhedralDRCVaRConstraint {m q N_s : �
     (heta0 n) (heta_norm n)
   linarith [hsample_ineq n]
 
-/-- **Final finite-dimensional DR-CVaR collision-avoidance constraint** (`\label{eq:drcvar_final}`,
-`sections/constraints.tex`, Eqs. (133)–(138)) for unconstrained prediction-error support
-`Ω = Set.univ`:
+/-- **Final finite-dimensional DR-CVaR collision-avoidance constraint** (Eqs. (26a)–(26d),
+`sections/constraints.tex:132-139`) for unconstrained prediction-error support `Ω = Set.univ`:
 - `0 ≤ lam` and `‖WithLp.toLp 2 (Aᵀ *ᵥ lam)‖ ≤ min 1 lamTheta`;
 - `0 ≤ lamTheta` and `∀ n, 0 ≤ s n`;
 - `∀ n, dMin + t - s n ≤ (A *ᵥ (WithLp.ofLp zᵢ - WithLp.ofLp zⱼ) - b) ⬝ᵥ lam -
@@ -479,7 +610,7 @@ theorem isDRCVaRCollisionConstraint_def {m N_s : ℕ} (dMin : ℝ)
         lamTheta * θ - t * α + (N_s : ℝ)⁻¹ * ∑ n : Fin N_s, s n ≤ 0 :=
   Iff.rfl
 
-/-- Specialization bridge (`sections/constraints.tex`, Eqs. (122)–(129)):
+/-- Specialization bridge (Eqs. (25a)–(25b), `sections/constraints.tex:122-129`):
 `IsDRCVaRCollisionConstraint` implies `IsPolyhedralDRCVaRConstraint` with zero support
 multipliers `eta = 0` for any polyhedral support `(C, h)`. -/
 theorem isPolyhedralDRCVaRConstraint_of_isDRCVaRCollisionConstraint {m q N_s : ℕ} (dMin : ℝ)
@@ -492,7 +623,7 @@ theorem isPolyhedralDRCVaRConstraint_of_isDRCVaRCollisionConstraint {m q N_s : �
   obtain ⟨lam, lamTheta, t, s, hlam0, hnorm_min, hlamTheta, hs0, hline, hbudget⟩ := hcons
   have hzero : Cᵀ *ᵥ (0 : Fin q → ℝ) = 0 := Matrix.mulVec_zero Cᵀ
   refine ⟨lam, lamTheta, t, s, fun _ ↦ 0,
-    ⟨hlam0, hnorm_min.trans (min_le_left _ _)⟩, hlamTheta, hs0,
+    isObstacleDualFeasible_iff.mpr ⟨hlam0, hnorm_min.trans (min_le_left _ _)⟩, hlamTheta, hs0,
     fun _ ↦ le_rfl, ?_, ?_, hbudget⟩
   · intro n
     rw [hzero, sub_zero]
@@ -502,7 +633,7 @@ theorem isPolyhedralDRCVaRConstraint_of_isDRCVaRCollisionConstraint {m q N_s : �
       Matrix.mulVec_transpose, dotProduct_comm (WithLp.ofLp (wHat n)), ← Matrix.dotProduct_mulVec]
     linarith [hline n]
 
-/-- **Main Soundness Theorem (`\label{eq:drcvar_final}` → `\label{eq:cvar_cons}`)**:
+/-- **Main Soundness Theorem (Eqs. (26a)–(26d) → Eq. (8))**:
 whenever `polyhedralObstacle A b` is nonempty, `0 < N_s`, `0 ≤ θ`, and `0 < α`, feasibility of
 the finite-dimensional constraint system `IsDRCVaRCollisionConstraint`
 guarantees `ChanceConstrained.IsDRCVaRFeasible` for `collisionLoss dMin A b zᵢ zⱼ` over the entire
@@ -527,7 +658,8 @@ theorem isDRCVaRFeasible_univ_of_isDRCVaRCollisionConstraint {m N_s : ℕ}
     (isPolyhedralDRCVaRConstraint_of_isDRCVaRCollisionConstraint dMin A b
       (0 : Matrix (Fin 0) (Fin 3) ℝ) 0 zᵢ zⱼ wHat θ α hcons)
 
-/-- **Multi-agent MPC horizon safety theorem** (`\label{eq:OCP}`, `sections/constraints.tex`):
+/-- **Multi-agent MPC horizon safety theorem** (Eq. (2) at `sections/system_description.tex:8-16`;
+`sections/constraints.tex:140`):
 if for ego agent `i`, every neighbor `j ≠ i`, and every prediction step `l : Fin T`, the planned
 positions `z i l` and `z j l` satisfy `IsDRCVaRCollisionConstraint`, then for every `j ≠ i`,
 `l : Fin T`, and every error distribution `P` in the empirical 1-Wasserstein ball around
@@ -559,7 +691,7 @@ theorem mpc_horizon_dr_cvar_safe {N_agents T N_s : ℕ} (hN : 0 < N_s)
 
 /-- Unit-cube half-space normal matrix `unitCubeMatrix : Matrix (Fin 6) (Fin 3) ℝ` defining
 `[-1, 1]^3` in `EuclideanSpace ℝ (Fin 3)`. -/
-def unitCubeMatrix : Matrix (Fin 6) (Fin 3) ℝ :=
+@[expose] def unitCubeMatrix : Matrix (Fin 6) (Fin 3) ℝ :=
   Matrix.of fun r c ↦
     if r = 0 then (if c = 0 then 1 else 0)
     else if r = 1 then (if c = 0 then -1 else 0)

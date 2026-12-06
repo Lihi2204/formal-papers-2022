@@ -10,9 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Normed.Field.Ultra
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Topology.Defs.Filter
 
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -56,8 +57,8 @@ type functional equation"* (`arXiv:2206.03561`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2206.03561`):
-  - Eq. `(\ref{eq0})` (Section 1, line 120): `IsReciprocalEqReal`, `IsReciprocalEqNonarch`.
-  - Eq. `(\ref{eqbinom})` (Section 2, line 137): `evenChooseTwoPowSum`,
+  - Eq. (1.10) (Section 1, line 120): `IsReciprocalEqReal`, `IsReciprocalEqNonarch`.
+  - Eq. (2.1) (Section 2, line 137): `evenChooseTwoPowSum`,
     `two_mul_evenChooseTwoPowSum`, `sum_even_choose_two_pow_div`.
   - Difference operator $\Lambda(x,y)$ (Section 3, lines 156–158): `diffOpReal`, `diffOpNonarch`.
 
@@ -67,7 +68,7 @@ See `## Formalization Notes` in `Papers/arxiv_2206_03561/README.md` for side con
 divergences in Sections 2–5.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03561
 
@@ -76,7 +77,7 @@ open Finset
 /-! ### Combinatorial & Field Kernel Identities -/
 
 /-- Sum over even `k ≤ l` of `2 ^ (l - k) * Nat.choose l k`. -/
-def evenChooseTwoPowSum (l : ℕ) : ℕ :=
+@[expose] def evenChooseTwoPowSum (l : ℕ) : ℕ :=
   ∑ k ∈ (Finset.range (l + 1)).filter Even, 2 ^ (l - k) * Nat.choose l k
 
 theorem evenChooseTwoPowSum_def (l : ℕ) :
@@ -230,7 +231,7 @@ theorem rationalRecip_self_eq {K : Type*} [Field K] (h3 : (3 : K) ≠ 0) (l : �
 
 /-- Real rational power `u ^ (p / q)` using principal `Real.rpow` for `u ≥ 0` and exact signed
 real roots when the reduced denominator `q / Nat.gcd p q` is odd. -/
-noncomputable def realRatPow (u : ℝ) (p q : ℕ) : ℝ :=
+@[expose] noncomputable def realRatPow (u : ℝ) (p q : ℕ) : ℝ :=
   let g := Nat.gcd p q
   let p' := p / g
   let q' := q / g
@@ -396,7 +397,7 @@ theorem continuousAt_realRatPow_of_pos {u : ℝ} (hu : 0 < u) (p q : ℕ) :
   exact (ContinuousAt.rpow continuousAt_id continuousAt_const (Or.inl hu.ne')).congr hev.symm
 
 /-- Helper constructing a unit in `ℝˣ` from a nonzero real number. -/
-noncomputable def nzReal (x : ℝ) (hx : x ≠ 0) : ℝˣ :=
+@[expose] noncomputable def nzReal (x : ℝ) (hx : x ≠ 0) : ℝˣ :=
   Units.mk0 x hx
 
 @[simp]
@@ -405,7 +406,7 @@ theorem coe_nzReal (x : ℝ) (hx : x ≠ 0) : ((nzReal x hx : ℝˣ) : ℝ) = x 
 
 /-- Real generalized reciprocal difference operator `Λ(x, y)` of order `l` on `ℝˣ`, returning
 `0` on singular sum/difference arguments `2 * x + y = 0` or `2 * x - y = 0`. -/
-noncomputable def diffOpReal (l : ℕ) (f : ℝˣ → ℝ) (x y : ℝˣ) : ℝ :=
+@[expose] noncomputable def diffOpReal (l : ℕ) (f : ℝˣ → ℝ) (x y : ℝˣ) : ℝ :=
   let sumTerm := ∑ k ∈ (Finset.range (l + 1)).filter Even,
     (2 : ℝ) ^ (l - k) * (Nat.choose l k : ℝ) *
       realRatPow (f x) k l * realRatPow (f y) (l - k) l
@@ -436,7 +437,7 @@ theorem diffOpReal_eq_of_ne (l : ℕ) (f : ℝˣ → ℝ) {x y : ℝˣ}
 
 /-- The generalized reciprocal functional equation of order `l` for `f : ℝˣ → ℝ` on its
 non-singular domain (`2 * x + y ≠ 0`, `2 * x - y ≠ 0`, and `4 * f(y)^(2/l) - f(x)^(2/l) ≠ 0`). -/
-def IsReciprocalEqReal (l : ℕ) (f : ℝˣ → ℝ) : Prop :=
+@[expose] def IsReciprocalEqReal (l : ℕ) (f : ℝˣ → ℝ) : Prop :=
   ∀ x y : ℝˣ,
     2 * (x : ℝ) + (y : ℝ) ≠ 0 →
     2 * (x : ℝ) - (y : ℝ) ≠ 0 →
@@ -972,7 +973,7 @@ theorem isReciprocalEqReal_const_div_pow_of_not_four_dvd {l : ℕ} (hl : 0 < l) 
 
 /-- Rational power `b ^ (p / q)` in a field `B` equipped with an `l`-th root map `root : B → B`,
 reducing directly to `b ^ (p / q)` whenever `q ∣ p` (so `l = 2` requires no root extraction). -/
-def nonarchRatPow {B : Type*} [Field B] (root : B → B) (b : B) (p q : ℕ) : B :=
+@[expose] def nonarchRatPow {B : Type*} [Field B] (root : B → B) (b : B) (p q : ℕ) : B :=
   if q ∣ p then b ^ (p / q) else (root b) ^ p
 
 theorem nonarchRatPow_def {B : Type*} [Field B] (root : B → B) (b : B) (p q : ℕ) :
@@ -1005,7 +1006,7 @@ theorem nonarchRatPow_eq_root_pow {B : Type*} [Field B] (root : B → B) {b : B}
   · rfl
 
 /-- Difference operator `\Lambda(x, y)` on `Aˣ → B` for fields `A, B`. -/
-noncomputable def diffOpNonarch {A B : Type*} [Field A] [Field B]
+@[expose] noncomputable def diffOpNonarch {A B : Type*} [Field A] [Field B]
     (l : ℕ) (root : B → B) (f : Aˣ → B) (x y : Aˣ) : B := by
   classical
   exact
@@ -1046,7 +1047,7 @@ theorem diffOpNonarch_eq_of_ne {A B : Type*} [Field A] [Field B]
 
 /-- Non-Archimedean generalized reciprocal functional equation of order `l` for `f : Aˣ → B` on
 its non-singular domain. -/
-def IsReciprocalEqNonarch {A B : Type*} [Field A] [Field B]
+@[expose] def IsReciprocalEqNonarch {A B : Type*} [Field A] [Field B]
     (l : ℕ) (root : B → B) (f : Aˣ → B) : Prop :=
   ∀ x y : Aˣ,
     2 * (x : A) + (y : A) ≠ 0 →
@@ -1139,7 +1140,7 @@ theorem isReciprocalEqNonarch_const_div_sq {B : Type*} [Field B] (root : B → B
 /-- Explicit positive non-reciprocal function `f(x) = 1/x^2` (`|x| < 1`), `1/8` (`|x| ≥ 1`)
 on `ℝˣ` with globally non-vanishing denominator whose difference operator vanishes for
 `|x|, |y| < 1/3`. -/
-noncomputable def piecewiseQuadWitness (x : ℝˣ) : ℝ :=
+@[expose] noncomputable def piecewiseQuadWitness (x : ℝˣ) : ℝ :=
   if |(x : ℝ)| < 1 then 1 / (x : ℝ) ^ 2 else 1 / 8
 
 theorem piecewiseQuadWitness_def (x : ℝˣ) :

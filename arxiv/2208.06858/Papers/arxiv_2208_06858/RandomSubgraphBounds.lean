@@ -14,8 +14,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Papers.arxiv_2208_06858.Defs
 public import Papers.arxiv_2208_06858.RandomSubgraphDefs
+import Papers.arxiv_2208_06858.Defs
 import PaperLib.Combinatorics.SimpleGraph.Kneser
 import PaperLib.Combinatorics.SimpleGraph.MaxIndepHitting
 import PaperLib.Combinatorics.SimpleGraph.RegularContainer
@@ -40,9 +40,9 @@ This module formalizes Subsections 2.4--2.5 of Alon--Friedgut--Kalai--Kindler (`
   `card_filter_card_sub_half_ge`, `card_filter_inter_card_sub_half_ge`),
 - 1-step deletion monotonicity and the universal injective-deletion lemma
   (`card_filter_inducedIndepNum_ge_of_deletion`),
-- Theorem `\ref{t16}` (`theorem_t16`, `theorem_t16_le`) for `α(G) = (1/4 + τ) n`, plus the
+- Theorem 2.10 (`theorem_t16`, `theorem_t16_le`) for `α(G) = (1/4 + τ) n`, plus the
   uniform `3/8` gap `alphaStarStar_gap_ge_three_eighths`,
-- Theorem `\ref{p17}` (`theorem_p17`) for `d`-regular graphs with `α(G) = (1/8 + τ) n`,
+- Theorem 2.11 (`theorem_p17`) for `d`-regular graphs with `α(G) = (1/8 + τ) n`,
 - Finite upper-bound witnesses on `ε**(α)` (`barAlpha_sub_alphaStarStar_top_fin`,
   `epsStarStar_le_inv_two_pow_mul`).
 
@@ -686,7 +686,7 @@ private lemma card_filter_window_inducedIndepNum_ge {V' : Type*} [Fintype V']
 
 end DeletionLemma
 
-/-! ### 3. Theorem `\ref{t16}` and the Uniform `[3/8, 1]` Gap -/
+/-! ### 3. Theorem 2.10 (`main.tex:437–443`) and the Uniform `[3/8, 1]` Gap -/
 
 section TheoremT16
 
@@ -867,7 +867,7 @@ private lemma alphaStarStar_le_sub_of_blowup_deletion {V : Type*} [Fintype V] [D
       s₀ * ((2 : ℝ) ^ N * ((s₀ - s₁) / 2)) =
       (2 : ℝ) ^ N * (barAlpha G - s₀ + s₀ * (s₀ - s₁)) by ring]
 
-/-- **Theorem 2.13 (`\ref{t16}`)**: if `α(G) = (1 / 4 + τ) |V|` with `0 < τ < 1 / 4`, then
+/-- **Theorem 2.10 (`main.tex:437–443`)**: if `α(G) = (1 / 4 + τ) |V|` with `0 < τ < 1 / 4`, then
 `α**(G) ≤ 1 / 4 + τ - τ ^ 2 / 3`. -/
 theorem theorem_t16 {V : Type*} [Fintype V] [Nonempty V] (G : SimpleGraph V) {τ : ℝ}
     (hτ0 : 0 < τ) (hτ4 : τ < 1 / 4)
@@ -922,7 +922,7 @@ theorem alphaStarStar_gap_ge_three_eighths {V : Type*} [Fintype V] [Nonempty V]
 
 end TheoremT16
 
-/-! ### 4. Theorem `\ref{p17}` for Regular Graphs (`α(G) = (1/8 + τ) |V|`) -/
+/-! ### 4. Theorem 2.11 (`main.tex:445–453`) for Regular Graphs (`α(G) = (1/8 + τ) |V|`) -/
 
 section TheoremP17
 
@@ -1393,7 +1393,7 @@ private lemma alphaStarStar_le_of_high_degree_container {V : Type*} [Fintype V] 
       (1 / 8 + τ - ε ^ 2 / 40) * (2 : ℝ) ^ N := by ring
   exact hsum_all.trans (by linarith [hbad_card, hfin])
 
-/-- **Theorem 2.14 (`\ref{p17}`)**: for every `τ > 0` there exists `g > 0` such that every
+/-- **Theorem 2.11 (`main.tex:445–453`)**: for every `τ > 0` there exists `g > 0` such that every
 nonempty finite `d`-regular graph `G` with `α(G) = (1 / 8 + τ) |V|` satisfies
 `α**(G) ≤ 1 / 8 + τ - g`. -/
 theorem theorem_p17 {τ : ℝ} (hτ : 0 < τ) :
@@ -1443,7 +1443,7 @@ theorem theorem_p17 {τ : ℝ} (hτ : 0 < τ) :
 
 end TheoremP17
 
-/-! ### 5. Finite Upper-Bound Witnesses for `ε**(α)` (`main.tex:459--463`) -/
+/-! ### 5. Finite Upper-Bound Witnesses for `ε**(α)` (`main.tex:455–459`) -/
 
 section UpperBoundWitness
 

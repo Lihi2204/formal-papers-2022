@@ -42,14 +42,14 @@ Yamabe gradient solitons, the contact metric structure operators `h = (1 / 2) �
 - `484.tex` (`arXiv:2206.04898v1`):
   - Section 1: `IsYamabeSoliton`, `IsYamabeGradientSoliton`,
     `IsQuasiYamabeSoliton`, `IsQuasiYamabeGradientSoliton`.
-  - Section 2 (`\label{2.3}`, `Q\varphi = \varphi Q`): `hOp`, `lOp`,
+  - Section 2 (Eq. (6), `484.tex:81`, `Q φ = φ Q`): `hOp`, `lOp`,
     `RicciCommutesPhi`.
 
 ## Formalization Notes
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,6 +70,7 @@ variable
 /-- A smooth vector field `V` with constant `λ : ℝ` defines a *Yamabe soliton* on `(M, g)` if
 `(1 / 2) (𝓛_V g)_x(u, v) = (r(x) - λ) ⟪u, v⟫` at every point `x : M`, where `r` is the scalar
 curvature of `(M, g)`. -/
+@[nolint defsWithUnderscore]
 def IsYamabeSoliton (V : Π x : M, TangentSpace I x) (lam : ℝ) : Prop :=
   CMDiff ∞ (T% V) ∧ ∀ (x : M) (u v : TangentSpace I x),
     (1 / 2 : ℝ) * lieDerivMetric I V x u v =
@@ -84,6 +85,7 @@ theorem isYamabeSoliton_def (V : Π x : M, TangentSpace I x) (lam : ℝ) :
 
 /-- A smooth function `f : M → ℝ` with constant `λ : ℝ` defines a *Yamabe gradient soliton* on
 `(M, g)` (`m = ∞`) if `Hess f(u, v) = (r(x) - λ) ⟪u, v⟫` at every point `x : M`. -/
+@[nolint defsWithUnderscore]
 def IsYamabeGradientSoliton (f : M → ℝ) (lam : ℝ) : Prop :=
   ContMDiff I 𝓘(ℝ) ∞ f ∧ ∀ (x : M) (u v : TangentSpace I x),
     hessian I f x u v = ((leviCivitaConnection I M).scalarCurvature x - lam) * inner ℝ u v
@@ -129,6 +131,7 @@ theorem isYamabeGradientSoliton_iff_isYamabeSoliton
 /-- A smooth vector field `V` with constants `λ, m : ℝ` (`m ≠ 0`) defines a *quasi Yamabe soliton*
 on `(M, g)` if `(1 / 2) (𝓛_V g)_x(u, v) = (r(x) - λ) ⟪u, v⟫ + m⁻¹ ⟪V(x), u⟫ ⟪V(x), v⟫` at every
 point `x : M`. -/
+@[nolint defsWithUnderscore]
 def IsQuasiYamabeSoliton (V : Π x : M, TangentSpace I x) (lam m : ℝ) : Prop :=
   m ≠ 0 ∧ CMDiff ∞ (T% V) ∧ ∀ (x : M) (u v : TangentSpace I x),
     (1 / 2 : ℝ) * lieDerivMetric I V x u v =
@@ -146,6 +149,7 @@ theorem isQuasiYamabeSoliton_def (V : Π x : M, TangentSpace I x) (lam m : ℝ) 
 /-- A smooth function `f : M → ℝ` with constants `λ, m : ℝ` (`m ≠ 0`) defines a *quasi Yamabe
 gradient soliton* on `(M, g)` if `Hess f(u, v) = (r(x) - λ) ⟪u, v⟫ + m⁻¹ df(u) df(v)` at every
 point `x : M`. -/
+@[nolint defsWithUnderscore]
 def IsQuasiYamabeGradientSoliton (f : M → ℝ) (lam m : ℝ) : Prop :=
   m ≠ 0 ∧ ContMDiff I 𝓘(ℝ) ∞ f ∧ ∀ (x : M) (u v : TangentSpace I x),
     hessian I f x u v =
@@ -212,7 +216,7 @@ variable
 
 /-- The fundamental contact metric `(1, 1)`-tensor field `h = (1 / 2) 𝓛_ξ φ`, realized pointwise as
 `h_x(u) = φ_x(∇_u ξ) + φ_x(φ_x(u))` so that `∇_u ξ = -φ_x(u) - φ_x(h_x(u))`. -/
-def hOp (S : AlmostContactMetricStructure I M) (x : M) :
+@[expose, nolint defsWithUnderscore] def hOp (S : AlmostContactMetricStructure I M) (x : M) :
     TangentSpace I x →ₗ[ℝ] TangentSpace I x where
   toFun u := S.φ x (leviCivitaConnection I M S.ξ x u) + S.φ x (S.φ x u)
   map_add' u v := by simp only [map_add]; abel
@@ -234,7 +238,7 @@ variable
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
 
 /-- The Jacobi-type operator `l_x(u) = R_x(u, ξ_x) ξ_x` along the Reeb vector field `ξ`. -/
-def lOp (S : AlmostContactMetricStructure I M) (x : M) :
+@[expose, nolint defsWithUnderscore] def lOp (S : AlmostContactMetricStructure I M) (x : M) :
     TangentSpace I x →ₗ[ℝ] TangentSpace I x where
   toFun u := (leviCivitaConnection I M).curvatureTensor x u (S.ξ x) (S.ξ x)
   map_add' u v := by simp only [map_add, LinearMap.add_apply]
@@ -246,6 +250,7 @@ theorem lOp_def (S : AlmostContactMetricStructure I M) (x : M) (u : TangentSpace
 
 /-- Commutativity `Q φ = φ Q` of the Ricci operator `Q` with the structure endomorphism `φ` at
 every point of `M`. -/
+@[nolint defsWithUnderscore]
 def RicciCommutesPhi (S : AlmostContactMetricStructure I M) : Prop :=
   ∀ (x : M) (u : TangentSpace I x), ricciOperator I x (S.φ x u) = S.φ x (ricciOperator I x u)
 

@@ -10,25 +10,26 @@ module
    README.md.
 -/
 
-public import PaperLib.Optimization.FirstOrder.Smoothness
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
-public import Mathlib.Probability.Independence.Basic
-public import Mathlib.Probability.ProbabilityMassFunction.Constructions
-public import Mathlib.Probability.ProductMeasure
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import Papers.arxiv_2210_01161.Algorithm
-public import Papers.arxiv_2210_01161.Convergence
 
+import PaperLib.Optimization.FirstOrder.Smoothness
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.Dual
+import Mathlib.Probability.Independence.Basic
 import Mathlib.Probability.Independence.InfinitePi
+import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
+import Mathlib.Probability.ProductMeasure
+import Papers.arxiv_2210_01161.Convergence
 
 /-!
 # Canonical Product Probability Space and Unbounded-Gradient FedBuff Witness
@@ -68,7 +69,7 @@ asynchronous staleness (`τ = 1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Topology ENNReal
@@ -86,23 +87,22 @@ noncomputable def uniformFinPMF (n : ℕ) (hn : 0 < n) : PMF (Fin n) :=
     exact ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr hn.ne') (ENNReal.natCast_ne_top n))
 
 /-- Pointwise mass of `uniformFinPMF`. -/
-@[simp]
 theorem uniformFinPMF_apply (n : ℕ) (hn : 0 < n) (i : Fin n) :
-    uniformFinPMF n hn i = (n : ℝ≥0∞)⁻¹ := rfl
+    uniformFinPMF n hn i = (n : ℝ≥0∞)⁻¹ := by rfl
 
 /-- Coordinate index type for the canonical FedBuff infinite-product probability space. -/
 abbrev CanonicalFedBuffIdx (n Q K : ℕ) (b : Fin n → ℕ) : Type :=
   (ℕ × Fin K) ⊕ (ℕ × Σ i : Fin n, Fin Q × Fin (b i))
 
 /-- Coordinate sample type at index `α` of `CanonicalFedBuffIdx`. -/
-@[reducible]
+@[expose, reducible]
 def CanonicalFedBuffCoord {n Q K : ℕ} (b : Fin n → ℕ) (S : Fin n → Type u) :
     CanonicalFedBuffIdx n Q K b → Type u
   | Sum.inl _ => ULift.{u} (Fin n)
   | Sum.inr idx => S idx.2.1
 
 /-- Measurable space instance on each coordinate of `CanonicalFedBuffIdx`. -/
-instance measurableSpace_canonicalFedBuffCoord {n Q K : ℕ} (b : Fin n → ℕ)
+scoped instance instMeasurableSpaceCanonicalFedBuffCoord {n Q K : ℕ} (b : Fin n → ℕ)
     (S : Fin n → Type u) [∀ i, MeasurableSpace (S i)] :
     ∀ α : CanonicalFedBuffIdx n Q K b, MeasurableSpace (CanonicalFedBuffCoord b S α)
   | Sum.inl _ => inferInstance
@@ -121,8 +121,8 @@ noncomputable def canonicalCoordMeasure {n Q K : ℕ} (hn : 0 < n) (b : Fin n �
   | Sum.inr idx => p idx.2.1
 
 /-- Probability measure instance on each coordinate of `canonicalCoordMeasure`. -/
-instance isProbabilityMeasure_canonicalCoordMeasure {n Q K : ℕ} (hn : 0 < n) (b : Fin n → ℕ)
-    {S : Fin n → Type u} [∀ i, MeasurableSpace (S i)] (p : ∀ i, Measure (S i))
+scoped instance isProbabilityMeasure_canonicalCoordMeasure {n Q K : ℕ} (hn : 0 < n)
+    (b : Fin n → ℕ) {S : Fin n → Type u} [∀ i, MeasurableSpace (S i)] (p : ∀ i, Measure (S i))
     [∀ i, IsProbabilityMeasure (p i)] :
     ∀ α : CanonicalFedBuffIdx n Q K b, IsProbabilityMeasure (canonicalCoordMeasure hn b p α) := by
   intro α
@@ -141,7 +141,7 @@ noncomputable def canonicalFedBuffMeasure {n : ℕ} (Q K : ℕ) (hn : 0 < n) (b 
   Measure.infinitePi (canonicalCoordMeasure hn b p)
 
 /-- Probability measure instance on `canonicalFedBuffMeasure`. -/
-instance isProbabilityMeasure_canonicalFedBuffMeasure {n : ℕ} (Q K : ℕ) (hn : 0 < n)
+scoped instance isProbabilityMeasure_canonicalFedBuffMeasure {n : ℕ} (Q K : ℕ) (hn : 0 < n)
     (b : Fin n → ℕ) {S : Fin n → Type u} [∀ i, MeasurableSpace (S i)] (p : ∀ i, Measure (S i))
     [∀ i, IsProbabilityMeasure (p i)] :
     IsProbabilityMeasure (canonicalFedBuffMeasure Q K hn b p) := by
@@ -190,7 +190,8 @@ theorem boundedStaleness_canonicalFedBuff {n : ℕ} (Q K : ℕ) (hn : 0 < n) (b 
     [∀ i, IsProbabilityMeasure (p i)] :
     BoundedStaleness (canonicalFedBuffMeasure Q K hn b p) 1
       (canonicalClientSel n Q K b S) (causalFedBuffDelay (canonicalClientSel n Q K b S)) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+  rw [boundedStaleness_iff]
+  refine ⟨?_, ?_, ?_⟩
   · intro t i ω
     cases t with
     | zero => simp [causalFedBuffDelay]
@@ -220,24 +221,6 @@ theorem boundedStaleness_canonicalFedBuff {n : ℕ} (Q K : ℕ) (hn : 0 < n) (b 
     simp only [ULift.up_inj, uniformFinPMF_apply]
     rw [tsum_eq_single i (fun j hj ↦ by simp [hj.symm])]
     simp
-  · intro r t k i ω hrt hsel
-    obtain ⟨m, rfl⟩ : ∃ m, t = m + 1 := ⟨t - 1, by omega⟩
-    have hle_r : causalFedBuffDelay (canonicalClientSel n Q K b S) r i ω ≤ r := by
-      cases r with
-      | zero => simp [causalFedBuffDelay]
-      | succ r' =>
-        dsimp only [causalFedBuffDelay]
-        split_ifs <;> omega
-    rcases eq_or_lt_of_le (Nat.lt_succ_iff.mp hrt) with rfl | hrm
-    · have hex : ∃ k' : Fin K, canonicalClientSel n Q K b S r k' ω = i := ⟨k, hsel⟩
-      have hstep : causalFedBuffDelay (canonicalClientSel n Q K b S) (r + 1) i ω = r + 1 := by
-        dsimp only [causalFedBuffDelay]
-        split_ifs; simp_all
-      omega
-    · have hge_m : m ≤ causalFedBuffDelay (canonicalClientSel n Q K b S) (m + 1) i ω := by
-        dsimp only [causalFedBuffDelay]
-        split_ifs <;> omega
-      omega
 
 /-- The canonical process `(canonicalClientSel, causalFedBuffDelay, canonicalBatches)` satisfies
 `IndependentFedBuffSampling`. -/
@@ -247,6 +230,7 @@ theorem independentFedBuffSampling_canonicalFedBuff {n : ℕ} (Q K : ℕ) (hn : 
     IndependentFedBuffSampling p (canonicalFedBuffMeasure Q K hn b p) b
       (canonicalClientSel n Q K b S) (causalFedBuffDelay (canonicalClientSel n Q K b S))
       (canonicalBatches n Q K b S) := by
+  rw [independentFedBuffSampling_iff]
   let μ := canonicalFedBuffMeasure Q K hn b p
   let cs := canonicalClientSel n Q K b S
   let del := causalFedBuffDelay cs
@@ -452,7 +436,7 @@ noncomputable def twoClientMeasure : Fin 2 → Measure (Fin 2) :=
   fun _ ↦ (uniformFinPMF 2 (by decide)).toMeasure
 
 /-- Probability measure instance on `twoClientMeasure i`. -/
-instance isProbabilityMeasure_twoClientMeasure (i : Fin 2) :
+scoped instance isProbabilityMeasure_twoClientMeasure (i : Fin 2) :
     IsProbabilityMeasure (twoClientMeasure i) := by
   dsimp only [twoClientMeasure]
   infer_instance
@@ -588,6 +572,7 @@ theorem unbounded_localGradient_twoClientLoss :
 /-- `twoClientLoss` satisfies `DifferentiableStochasticLoss`. -/
 theorem differentiableStochasticLoss_twoClientLoss :
     DifferentiableStochasticLoss twoClientMeasure twoClientLoss := by
+  rw [differentiableStochasticLoss_iff]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro i w ξ
     exact (hasGradientAt_twoClientLoss i w ξ).differentiableAt
@@ -631,6 +616,7 @@ theorem differentiableStochasticLoss_twoClientLoss :
 minimum `f_star = 1 / 2`. -/
 theorem smoothObjectives_twoClientLoss :
     SmoothObjectives twoClientMeasure twoClientLoss 1 (1 / 2) := by
+  rw [smoothObjectives_iff]
   refine ⟨zero_lt_one, ?_, ?_⟩
   · intro i
     refine ⟨zero_le_one, fun w ↦ ?_, fun w u ↦ ?_⟩
@@ -651,6 +637,7 @@ theorem smoothObjectives_twoClientLoss :
 /-- `twoClientLoss` satisfies `BoundedVariance` with positive variance bound `σ = 1`. -/
 theorem boundedVariance_twoClientLoss :
     BoundedVariance twoClientMeasure twoClientLoss 1 := by
+  rw [boundedVariance_iff]
   refine ⟨zero_le_one, fun _ _ ↦ Integrable.of_finite, fun i w ↦ ?_⟩
   have hpt : ∀ ξ : Fin 2,
       ‖gradient (fun u ↦ twoClientLoss i u ξ) w -
@@ -666,6 +653,7 @@ theorem boundedVariance_twoClientLoss :
 with positive heterogeneity bound `γ = 1`. -/
 theorem uniformBoundedHeterogeneity_twoClientLoss :
     UniformBoundedHeterogeneity twoClientMeasure twoClientLoss 1 := by
+  rw [uniformBoundedHeterogeneity_iff]
   refine ⟨zero_le_one, fun i w ↦ ?_⟩
   rw [gradient_localObjective_twoClientLoss i w, gradient_globalObjective_twoClientLoss w,
     ← sub_smul, norm_smul, Real.norm_eq_abs, norm_unitVec1, mul_one]
@@ -714,7 +702,6 @@ noncomputable def twoClientAvgGradNormSq (β : ℝ) : ℝ :=
         twoClientSel twoClientDelay twoClientBatches ω t)‖ ^ 2 ∂twoClientMeas
 
 /-- Evaluation lemma for `twoClientAvgGradNormSq`. -/
-@[simp]
 theorem twoClientAvgGradNormSq_eq (β : ℝ) :
     twoClientAvgGradNormSq β =
       let w₀ : EuclideanSpace ℝ (Fin 1) := (2 : ℝ) • unitVec1
@@ -722,7 +709,7 @@ theorem twoClientAvgGradNormSq_eq (β : ℝ) :
       (10240 : ℝ)⁻¹ * ∑ t ∈ Finset.range 10240, ∫ ω,
         ‖gradient (globalObjective 2 twoClientMeasure twoClientLoss)
           (serverIterate twoClientLoss twoClientB η β w₀
-            twoClientSel twoClientDelay twoClientBatches ω t)‖ ^ 2 ∂twoClientMeas := rfl
+            twoClientSel twoClientDelay twoClientBatches ω t)‖ ^ 2 ∂twoClientMeas := by rfl
 
 private lemma twoClient_boundedStaleness :
     BoundedStaleness twoClientMeas 1 twoClientSel twoClientDelay :=

@@ -1127,7 +1127,7 @@ lemma gcSimpleGraph_adj_iff (st : GCState) {x y : ℕ} :
     (gcSimpleGraph st).Adj x y ↔
       x ≠ y ∧ ∃ e, ∃ (he : e < st.eFirst.length),
         (st.eFirst[e]'he = x ∧ (e, y) ∈ st.eSecond) ∨
-        (st.eFirst[e]'he = y ∧ (e, x) ∈ st.eSecond) := Iff.rfl
+        (st.eFirst[e]'he = y ∧ (e, x) ∈ st.eSecond) := by rfl
 
 /-- Ghost slice-owner function: each vertex created at global stage `k` belongs to slice
 `(Nat.unpair k).1`. -/

@@ -51,7 +51,8 @@ and Alvarado, *Log-CCDM: Distribution Matching via Multiplication-free Arithmeti
   `Papers.«arxiv-2207.04040».logExpLUT_eq_of_mem_Icc`, `Papers.«arxiv-2207.04040».logExpLUT_pos`,
   `Papers.«arxiv-2207.04040».logExpLUT_nonneg`, `Papers.«arxiv-2207.04040».logExpLUT_add_mul`,
   `Papers.«arxiv-2207.04040».logExpLUT_antitone`, `Papers.«arxiv-2207.04040».logExpLUT_lt_iff`,
-  `Papers.«arxiv-2207.04040».logExpLUT_one_lt_of_two_mul_le`.
+  `Papers.«arxiv-2207.04040».logExpLUT_one_lt_of_two_mul_le`,
+  `Papers.«arxiv-2207.04040».logExpLUT_one_lt_of_pow_two_lt`.
 * `Papers.«arxiv-2207.04040».lgPlus`, `Papers.«arxiv-2207.04040».lgPlus_def`,
   `Papers.«arxiv-2207.04040».lgMinus`, `Papers.«arxiv-2207.04040».lgMinus_def`,
   `Papers.«arxiv-2207.04040».lgPlus_le_mul_clog`, `Papers.«arxiv-2207.04040».lgPlus_one`,
@@ -69,14 +70,11 @@ and Alvarado, *Log-CCDM: Distribution Matching via Multiplication-free Arithmeti
 ## Source correspondence
 
 * `Main_logCCDM_CamRead.tex` (`arXiv:2207.04040v1`):
-  * Section III-A (`\label{ssec:logccdm}`), equations `\label{eq:expfunc}`, `\label{eq:lgplus}`,
-    `\label{eq:lgminus}`, and Figure 3 (`\label{fig:exptable}`): `logExpLUT`, `lgPlus`, `lgMinus`,
+  * Section III-A, eqs. (4), (7), (8), and Figure 3: `logExpLUT`, `lgPlus`, `lgMinus`,
     `logExpLUT_add_mul`, `logExpLUT_antitone`, `logExpLUT_lt_iff`,
     `logExpLUT_one_lt_of_two_mul_le`, `figure3_lut16_32_table`,
     `figure3_lut16_32_lgMinus_tikz_discrepancies`.
-  * Section III-B (`\label{ssec:represent}`), Lemma 1 (lines 696–717), equations
-    `\label{eq:overlapcondition}`, `\label{eq:pluslogconsequence}`,
-    `\label{eq:minuslogconsequence}`, `\label{eq:decode1}`, `\label{eq:decode2}`:
+  * Section III-B, Lemma 1 (lines 696–717), eqs. (12)–(16):
     `mul_logExpLUT_le_of_lgPlus`, `div_logExpLUT_le_of_lgMinus`, `logRepresentability_branch`,
     `logRepresentability_lemma`.
 -/
@@ -255,6 +253,18 @@ lemma logExpLUT_one_lt_of_two_mul_le {S M : ℕ} (hS : 0 < S) (hSM : 2 * S ≤ M
       rw [mul_one_div, le_div_iff₀ (by positivity)]; linarith
     linarith
   exact_mod_cast (Nat.lt_of_le_of_lt (Nat.ceil_le.mpr hmul_le) (Nat.sub_lt hM Nat.one_pos))
+
+/-- When `S = 2 ^ a` and `M = 2 ^ bM` are both powers of two, `S < M` implies `2 * S ≤ M` and
+hence `logExpLUT S M 1 < M`. -/
+lemma logExpLUT_one_lt_of_pow_two_lt {S M a bM : ℕ}
+    (hS : S = 2 ^ a) (hM : M = 2 ^ bM) (hSM : S < M) :
+    logExpLUT S M 1 < M := by
+  have hS_pos : 0 < S := hS ▸ Nat.two_pow_pos a
+  have ha_lt : a < bM := (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp (hS ▸ hM ▸ hSM)
+  have h2SM : 2 * S ≤ M := by
+    rw [hS, hM, ← pow_succ']
+    exact Nat.pow_le_pow_right (by decide) ha_lt
+  exact logExpLUT_one_lt_of_two_mul_le hS_pos h2SM
 
 end LogExpLUT
 
@@ -804,35 +814,35 @@ lemma logExpLUT_eq_nat_of_pow_le {S M r c : ℕ} (hS : 0 < S) (hr1 : 1 ≤ r) (h
   rw [(Nat.ceil_eq_iff (by omega)).mpr ⟨hlower, hupper⟩]
 
 /-- Fundamental table of `F_{16, 32}(r)` for `1 ≤ r ≤ 16` from Figure 3. -/
-def lut16_32Table : ℕ → ℕ
+def lut1632Table : ℕ → ℕ
   | 1 => 31 | 2 => 30 | 3 => 29 | 4 => 27 | 5 => 26 | 6 => 25 | 7 => 24 | 8 => 23
   | 9 => 22 | 10 => 21 | 11 => 20 | 12 => 20 | 13 => 19 | 14 => 18 | 15 => 17 | _ => 16
 
-/-- Definitional unfolding of `lut16_32Table`. -/
-lemma lut16_32Table_def (r : ℕ) :
-    lut16_32Table r = match r with
+/-- Definitional unfolding of `lut1632Table`. -/
+lemma lut1632Table_def (r : ℕ) :
+    lut1632Table r = match r with
       | 1 => 31 | 2 => 30 | 3 => 29 | 4 => 27 | 5 => 26 | 6 => 25 | 7 => 24 | 8 => 23
       | 9 => 22 | 10 => 21 | 11 => 20 | 12 => 20 | 13 => 19 | 14 => 18 | 15 => 17 | _ => 16 := by
   rfl
 
-private lemma lut16_32Table_spec : ∀ r ∈ Finset.Icc 1 16,
-    1 ≤ lut16_32Table r ∧ (lut16_32Table r - 1) ^ 16 * 2 ^ r < 32 ^ 16 ∧
-    32 ^ 16 ≤ lut16_32Table r ^ 16 * 2 ^ r := by
+private lemma lut1632Table_spec : ∀ r ∈ Finset.Icc 1 16,
+    1 ≤ lut1632Table r ∧ (lut1632Table r - 1) ^ 16 * 2 ^ r < 32 ^ 16 ∧
+    32 ^ 16 ≤ lut1632Table r ^ 16 * 2 ^ r := by
   intro r hr
   obtain ⟨hr1, hr16⟩ := Finset.mem_Icc.mp hr
-  interval_cases r <;> simp only [lut16_32Table_def] <;> decide
+  interval_cases r <;> simp only [lut1632Table_def] <;> decide
 
 /-- Exact agreement of `logExpLUT 16 32 r` with the Figure 3 LUT for `1 ≤ r ≤ 16`. -/
 lemma logExpLUT_16_32_eq_table {r : ℕ} (hr : r ∈ Finset.Icc 1 16) :
-    logExpLUT 16 32 (r : ℤ) = (lut16_32Table r : ℝ) := by
-  obtain ⟨hc, hlt, hle⟩ := lut16_32Table_spec r hr
+    logExpLUT 16 32 (r : ℤ) = (lut1632Table r : ℝ) := by
+  obtain ⟨hc, hlt, hle⟩ := lut1632Table_spec r hr
   obtain ⟨hr1, hr16⟩ := Finset.mem_Icc.mp hr
   exact logExpLUT_eq_nat_of_pow_le (by decide) hr1 hr16 hc hlt hle
 
 /-- Shift evaluation of `logExpLUT 16 32` for `1 ≤ s` and `Δ : ℕ`. -/
 lemma logExpLUT_16_32_shift (s Δ : ℕ) (hs1 : 1 ≤ s) :
     logExpLUT 16 32 ((s : ℤ) + (Δ : ℤ)) =
-      (lut16_32Table ((s + Δ - 1) % 16 + 1) : ℝ) *
+      (lut1632Table ((s + Δ - 1) % 16 + 1) : ℝ) *
         (2 : ℝ) ^ (-(((s + Δ - 1) / 16 : ℕ) : ℤ)) := by
   have hr_mem : (s + Δ - 1) % 16 + 1 ∈ Finset.Icc 1 16 :=
     Finset.mem_Icc.mpr ⟨by omega, by omega⟩
@@ -843,24 +853,24 @@ lemma logExpLUT_16_32_shift (s Δ : ℕ) (hs1 : 1 ≤ s) :
 
 private lemma mul_logExpLUT_16_32_le_iff {s Δ n : ℕ} (hs : s ∈ Finset.Icc 1 16) :
     (n : ℝ) * logExpLUT 16 32 ((s : ℤ) + (Δ : ℤ)) ≤ logExpLUT 16 32 (s : ℤ) ↔
-      n * lut16_32Table ((s + Δ - 1) % 16 + 1) ≤ lut16_32Table s * 2 ^ ((s + Δ - 1) / 16) := by
+      n * lut1632Table ((s + Δ - 1) % 16 + 1) ≤ lut1632Table s * 2 ^ ((s + Δ - 1) / 16) := by
   rw [logExpLUT_16_32_shift s Δ (Finset.mem_Icc.mp hs).1, logExpLUT_16_32_eq_table hs,
     zpow_neg, zpow_natCast, ← mul_assoc, mul_inv_le_iff₀ (by positivity)]
   exact_mod_cast Iff.rfl
 
 private lemma logExpLUT_16_32_le_mul_iff {s Δ n : ℕ} (hs : s ∈ Finset.Icc 1 16) :
     logExpLUT 16 32 (s : ℤ) ≤ (n : ℝ) * logExpLUT 16 32 ((s : ℤ) + (Δ : ℤ)) ↔
-      lut16_32Table s * 2 ^ ((s + Δ - 1) / 16) ≤ n * lut16_32Table ((s + Δ - 1) % 16 + 1) := by
+      lut1632Table s * 2 ^ ((s + Δ - 1) / 16) ≤ n * lut1632Table ((s + Δ - 1) % 16 + 1) := by
   rw [logExpLUT_16_32_shift s Δ (Finset.mem_Icc.mp hs).1, logExpLUT_16_32_eq_table hs,
     zpow_neg, zpow_natCast, ← mul_assoc, le_mul_inv_iff₀ (by positivity)]
   exact_mod_cast Iff.rfl
 
 private lemma lgMinus_16_32_eq (n K : ℕ) (hn : 0 < n)
     (hall : ∀ s ∈ Finset.Icc 1 16,
-      lut16_32Table s * 2 ^ ((s + K - 1) / 16) ≤ n * lut16_32Table ((s + K - 1) % 16 + 1))
+      lut1632Table s * 2 ^ ((s + K - 1) / 16) ≤ n * lut1632Table ((s + K - 1) % 16 + 1))
     (s₀ : ℕ) (hs₀ : s₀ ∈ Finset.Icc 1 16)
-    (hwit : ¬ (lut16_32Table s₀ * 2 ^ ((s₀ + (K + 1) - 1) / 16) ≤
-      n * lut16_32Table ((s₀ + (K + 1) - 1) % 16 + 1))) :
+    (hwit : ¬ (lut1632Table s₀ * 2 ^ ((s₀ + (K + 1) - 1) / 16) ≤
+      n * lut1632Table ((s₀ + (K + 1) - 1) % 16 + 1))) :
     lgMinus 16 32 n = K :=
   le_antisymm
     (lgMinus_le_of_exists (by decide) (by decide) hn hs₀ (by
@@ -872,40 +882,40 @@ private lemma lgMinus_16_32_eq (n K : ℕ) (hn : 0 < n)
 `Lg⁺(1..3) = (0, 16, 26)`, and `Lg⁻(1..5) = (0, 16, 24, 32, 36)` directly from equations (4),
 (7), and (8) (see `README.md#formalization-notes` regarding the TikZ plot marks in Figure 3). -/
 theorem figure3_lut16_32_table :
-    (∀ r : ℕ, r ∈ Finset.Icc 1 16 → logExpLUT 16 32 (r : ℤ) = (lut16_32Table r : ℝ)) ∧
+    (∀ r : ℕ, r ∈ Finset.Icc 1 16 → logExpLUT 16 32 (r : ℤ) = (lut1632Table r : ℝ)) ∧
     logExpLUT 16 32 1 = 31 ∧ logExpLUT 16 32 1 < 32 ∧
     lgPlus 16 32 1 = 0 ∧ lgPlus 16 32 2 = 16 ∧ lgPlus 16 32 3 = 26 ∧
     lgMinus 16 32 1 = 0 ∧ lgMinus 16 32 2 = 16 ∧ lgMinus 16 32 3 = 24 ∧
     lgMinus 16 32 4 = 32 ∧ lgMinus 16 32 5 = 36 := by
   have hs1 : (1 : ℕ) ∈ Finset.Icc 1 16 := by decide
   have hF1 : logExpLUT 16 32 1 = 31 := by
-    simpa only [Nat.cast_one, lut16_32Table_def, Nat.cast_ofNat] using logExpLUT_16_32_eq_table hs1
+    simpa only [Nat.cast_one, lut1632Table_def, Nat.cast_ofNat] using logExpLUT_16_32_eq_table hs1
   have hplus3 : lgPlus 16 32 3 = 26 :=
     le_antisymm
       (lgPlus_le_of_forall (by decide) (by decide) (by decide) fun s hs ↦ by
         rw [mul_logExpLUT_16_32_le_iff hs]
         obtain ⟨hs1', hs16'⟩ := Finset.mem_Icc.mp hs
-        interval_cases s <;> simp only [lut16_32Table_def] <;> decide)
+        interval_cases s <;> simp only [lut1632Table_def] <;> decide)
       (le_lgPlus_of_exists (by decide) (by decide) (by decide) (by decide) hs1 (by
-        rw [← not_le, mul_logExpLUT_16_32_le_iff hs1]; simp only [lut16_32Table_def]; decide))
+        rw [← not_le, mul_logExpLUT_16_32_le_iff hs1]; simp only [lut1632Table_def]; decide))
   have hminus3 : lgMinus 16 32 3 = 24 :=
     lgMinus_16_32_eq 3 24 (by decide)
       (fun s hs ↦ by
         obtain ⟨hs1', hs16'⟩ := Finset.mem_Icc.mp hs
-        interval_cases s <;> simp only [lut16_32Table_def] <;> decide)
-      12 (by decide) (by simp only [lut16_32Table_def]; decide)
+        interval_cases s <;> simp only [lut1632Table_def] <;> decide)
+      12 (by decide) (by simp only [lut1632Table_def]; decide)
   have hminus4 : lgMinus 16 32 4 = 32 :=
     lgMinus_16_32_eq 4 32 (by decide)
       (fun s hs ↦ by
         obtain ⟨hs1', hs16'⟩ := Finset.mem_Icc.mp hs
-        interval_cases s <;> simp only [lut16_32Table_def] <;> decide)
-      1 (by decide) (by simp only [lut16_32Table_def]; decide)
+        interval_cases s <;> simp only [lut1632Table_def] <;> decide)
+      1 (by decide) (by simp only [lut1632Table_def]; decide)
   have hminus5 : lgMinus 16 32 5 = 36 :=
     lgMinus_16_32_eq 5 36 (by decide)
       (fun s hs ↦ by
         obtain ⟨hs1', hs16'⟩ := Finset.mem_Icc.mp hs
-        interval_cases s <;> simp only [lut16_32Table_def] <;> decide)
-      12 (by decide) (by simp only [lut16_32Table_def]; decide)
+        interval_cases s <;> simp only [lut1632Table_def] <;> decide)
+      12 (by decide) (by simp only [lut1632Table_def]; decide)
   exact ⟨fun r hr ↦ logExpLUT_16_32_eq_table hr, hF1, by linarith,
     lgPlus_one 16 32, lgPlus_two (by decide) (by decide), hplus3,
     lgMinus_one 16 32, lgMinus_two (by decide) (by decide), hminus3, hminus4, hminus5⟩
@@ -926,8 +936,8 @@ theorem figure3_lut16_32_lgMinus_tikz_discrepancies :
     lgMinus_16_32_eq 9 50 (by decide)
       (fun s hs ↦ by
         obtain ⟨hs1', hs16'⟩ := Finset.mem_Icc.mp hs
-        interval_cases s <;> simp only [lut16_32Table_def] <;> decide)
-      1 (by decide) (by simp only [lut16_32Table_def]; decide)
+        interval_cases s <;> simp only [lut1632Table_def] <;> decide)
+      1 (by decide) (by simp only [lut1632Table_def]; decide)
   have hm10 : lgMinus 16 32 10 = 52 := by
     rw [show (10 : ℕ) = 2 * 5 by rfl, lgMinus_two_mul (by decide) (by decide) (by decide), hm5]
   have hm16 : lgMinus 16 32 16 = 64 := by
@@ -938,8 +948,8 @@ theorem figure3_lut16_32_lgMinus_tikz_discrepancies :
     lgMinus_16_32_eq 19 67 (by decide)
       (fun s hs ↦ by
         obtain ⟨hs1', hs16'⟩ := Finset.mem_Icc.mp hs
-        interval_cases s <;> simp only [lut16_32Table_def] <;> decide)
-      1 (by decide) (by simp only [lut16_32Table_def]; decide)
+        interval_cases s <;> simp only [lut1632Table_def] <;> decide)
+      1 (by decide) (by simp only [lut1632Table_def]; decide)
   have hm20 : lgMinus 16 32 20 = 68 := by
     rw [show (20 : ℕ) = 2 * 10 by rfl, lgMinus_two_mul (by decide) (by decide) (by decide), hm10]
   have hm32 : lgMinus 16 32 32 = 80 := by

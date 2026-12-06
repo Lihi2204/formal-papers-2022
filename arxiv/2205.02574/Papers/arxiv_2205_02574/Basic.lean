@@ -60,14 +60,14 @@ $F_{-5} = 2$, $F_{-6} = -3$, and $F_{-i} = (-1)^{i+1} F_{i-4}$ (`fibInt`).
 ## Source correspondence
 
 * `main.tex` (`arXiv:2205.02574v5`):
-  * Section 1, Equation `\label{eq:twos-complement-value}` & $\mathrm{rep}_{2c}$ — `valTwo`,
+  * Section 1, Equation (1) (`main.tex:174`) & $\mathrm{rep}_{2c}$ — `valTwo`,
     `valTwo_eq_sum_fin`, `valTwoC`, `valTwoC_eq_sum_fin`, `valTwoC_cons_simplified`,
     `valTwoC_modEq_valTwo`, `valTwoC_zero_zero_cons`, `valTwoC_one_one_cons`, `twosComplLang`,
     `valTwoC_bijective`, `existsUnique_twosComplLang`, `repTwoC`, `example_twos_complement_sum`
   * Section 1 & Section 6 (`F_0 = 1`, `F_1 = 2`, negaFibonacci extension) — `fibSeq`, `fibInt`,
     `fibInt_add_two`, `fibInt_neg`, `fibInt_mono`, `one_le_fibInt`
-  * Section 6, Lemma 6.1 & identity in proof of
-    `\label{lem:append0-change-at-most-1}` — `lem_Fibo_identities_one`,
+  * Section 6, Lemma 6.1 (`main.tex:2246-2253`) & identity in proof of
+    Lemma 6.2 (`main.tex:2304`) — `lem_Fibo_identities_one`,
     `lem_Fibo_identities_two`, `lem_Fibo_identities_three`, `lem_Fibo_identities`
 -/
 

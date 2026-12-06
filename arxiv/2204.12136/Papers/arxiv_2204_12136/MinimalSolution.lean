@@ -2,10 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Walter Fischer,
-   "Explicit minimal positive solution to linear coefficient non-homogeneous second order
-   recurrence relation with constant non-homogenity." (SOURCE_LICENSE.txt title: "Transcendental
-   solution to linear coefficient non-homogeneous second order recurrence relation with constant
-   non-homogenity"), arXiv:2204.12136 (2022-04-26), https://arxiv.org/abs/2204.12136.
+   "Transcendental solution to linear coefficient non-homogeneous second order recurrence
+   relation with constant non-homogenity", arXiv:2204.12136v3 (submitted 2022-04-26, updated
+   2022-08-17), https://arxiv.org/abs/2204.12136v3.
    Original paper copyright (c) 2022 Jens Walter Fischer, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,16 +18,16 @@ public import Papers.arxiv_2204_12136.Recurrence
 import Mathlib.Analysis.PSeries
 
 /-!
-# Explicit Minimal Positive Solution and Generating Function Theory (`arXiv:2204.12136`)
+# Explicit Minimal Positive Solution and Generating Function Theory (`arXiv:2204.12136v3`)
 
 Explicit closed-form solutions for the affine-rate second-order recurrence (with both constant and
 variable non-homogeneity), power-series generating function radius of convergence and rational-Lerch
 identities, critical initial value `Papers.arxiv_2204_12136.criticalInit`, `O(i⁻¹)` decay,
 threshold dichotomy between divergence to `-∞` and `+∞`, existence and characterization of the
-minimal positive solution, and standing-assumption-compliant counterexamples documenting source
-statement discrepancies in Sections 2–3 of Jens Walter Fischer, *Explicit minimal positive solution
-to linear coefficient non-homogeneous second order recurrence relation with constant non-homogenity*
-(`arXiv:2204.12136`).
+minimal positive solution, and standing-assumption-compliant counterexamples documenting statement
+refinements in Sections 2–3 of Jens Walter Fischer, *Transcendental solution to linear coefficient
+non-homogeneous second order recurrence relation with constant non-homogenity*
+(`arXiv:2204.12136v3`).
 
 ## Main declarations
 
@@ -75,42 +74,40 @@ to linear coefficient non-homogeneous second order recurrence relation with cons
 
 ## Source correspondence
 
-Corresponds to `Publication.tex` (`190–210`, `254–368`, `386–416`,
-`470–474`):
-- `Theorem \ref{thm:explicit_form_any_solution}` (`190–200`, `324–356`) and `Outlook` (`470–474`):
+Corresponds to `Publication_transcendental_positive_sol_Recurrence_order_2.tex`
+(`185–205`, `267–429`, `474–480`):
+- Theorem 2.2 (`185–195`, proof `337–369`) and Section 5 Outlook (`474–480`):
   `explicit_form_varNonhom`, `explicit_form_any_solution`, `lerchPsi`, `lerchPsi_const`.
-- `Theorem \ref{thm:minimal_solution_result}` (`202–210`, `386–416`) and
-  `\eqref{eq:x_hat_minimal_solution}` (`205`), `\eqref{eq:x_hat_minimal_solution_Phi}` (`365`):
+- Theorem 2.3 (`197–203`, proof `399–429`), Eq. (2.2) (`199–201`), Eq. (3.7) (`377–379`):
   `criticalInit`, `criticalInit_sol_tail_decomp`, `isBigO_inv_of_criticalInit`,
   `minimal_solution_pos`, `minimal_solution_result`, `isBounded_iff_eq_criticalInit`.
-- `Lemma \ref{prop:behavior_above_below_threshhold}` (`254–260`):
+- Lemma 3.4 (`267–273`, proof `274–295`):
   `behavior_above_below_threshold`, `behavior_above_below_threshold_nonneg`.
-- `Lemma \ref{thm:explicit_generating_function_form}` (`284–307`):
+- Lemma 3.5 (`297–303`, proof `304–320`):
   `genFun`, `charPoly_mul_genFun_eq`, `explicit_generating_function_form`,
   `explicit_generating_function_form_of_abs_lt_lowerCharRoot`.
-- `Lemma \ref{minimal_radius_of_convergence_E}` (`309–322`):
+- Lemma 3.6 (`322–324`, proof `325–335`):
   `summable_genFun_of_abs_lt_lowerCharRoot`, `minimal_radius_of_convergence`.
-- `Lemma \ref{lem:small_initial_value}` (`362–384`): `tendsto_atBot_of_lt_criticalInit`,
+- Lemma 3.7 (`375–381`, proof `382–397`): `tendsto_atBot_of_lt_criticalInit`,
   `tendsto_atTop_of_gt_criticalInit`.
 
 ## Formalization Notes
 
-- `Theorem \ref{thm:explicit_form_any_solution}` (`191`) writes `\underline{a}, \overline{a} ∈
-  (0, 1)`, whereas `no_two_charRoots_in_Ioo_zero_one` shows `charPoly γ lam μ` never has two
-  distinct roots in `(0, 1)` for `γ, lam, μ > 0` (`\overline{a} > 1`).
-- `Assumption \ref{amp:affine_rates}` (`165`) permits `\xi = 0`, whereas
-  `Theorem \ref{thm:minimal_solution_result}` (`202–208`) and
-  `Lemma \ref{prop:behavior_above_below_threshhold}` (`254–260`, `\hat{a} > 0`) require `\xi > 0`:
-  for `\xi = 0`, `not_exists_minimalPositiveMainSol_xi_zero` proves no minimal positive solution
-  exists and `not_exists_pos_threshold_xi_zero` proves no positive threshold `\hat{a} > 0` sends
-  trajectories with `0 < a_1 < \hat{a}` to `-∞` (the non-negative threshold `\hat{a} = 0` holds via
+- Theorem 2.2 (`186`) writes `\underline{a}, \overline{a} ∈ (0, 1)`, whereas
+  `no_two_charRoots_in_Ioo_zero_one` shows `charPoly γ lam μ` never has two distinct roots in
+  `(0, 1)` for `γ, lam, μ > 0` (`\overline{a} > 1`).
+- Assumption 1.2 (`169`) permits `\xi = 0`, whereas Theorem 2.3 (`197–203`) and Lemma 3.4
+  (`267–273`, `\hat{a} > 0`) require `\xi > 0`: for `\xi = 0`,
+  `not_exists_minimalPositiveMainSol_xi_zero` proves no minimal positive solution exists and
+  `not_exists_pos_threshold_xi_zero` proves no positive threshold `\hat{a} > 0` sends trajectories
+  with `0 < a_1 < \hat{a}` to `-∞` (the non-negative threshold `\hat{a} = 0` holds via
   `behavior_above_below_threshold_nonneg`).
-- `Lemma \ref{thm:explicit_generating_function_form}` (`285–290`) states the quotient formula for
-  `\mathcal{E}(z)` throughout its radius of convergence `R`; for `a = \hat{a}`,
-  `genFun_criticalInit_removable_singularity` shows `R = 1` while `z = \underline{a} ∈ (0, 1)`
-  annihilates the quadratic denominator with `\mathcal{E}(\underline{a}) > 0` (`0 / 0` removable
-  singularity). Both the cleared-denominator form `charPoly_mul_genFun_eq` on `|z| < 1` and the
-  quotient forms `explicit_generating_function_form` /
+- Lemma 3.5 (`297–303`) states the quotient formula for `\mathcal{E}(z)` throughout its radius
+  of convergence `R`; for `a = \hat{a}`, `genFun_criticalInit_removable_singularity` shows `R = 1`
+  while `z = \underline{a} ∈ (0, 1)` annihilates the quadratic denominator with
+  `\mathcal{E}(\underline{a}) > 0` (`0 / 0` removable singularity). Both the cleared-denominator
+  form `charPoly_mul_genFun_eq` on `|z| < 1` and the quotient forms
+  `explicit_generating_function_form` /
   `explicit_generating_function_form_of_abs_lt_lowerCharRoot` are provided.
 -/
 
@@ -126,7 +123,8 @@ open scoped Topology
 section Definitions
 
 /-- Power-series generating function `∑' i : ℕ, seq i * z ^ i` of a real sequence `seq`. -/
-@[expose] noncomputable def genFun (seq : ℕ → ℝ) (z : ℝ) : ℝ := ∑' i : ℕ, seq i * z ^ i
+@[expose, nolint defsWithUnderscore]
+noncomputable def genFun (seq : ℕ → ℝ) (z : ℝ) : ℝ := ∑' i : ℕ, seq i * z ^ i
 
 /-- Definitional series formula for `Papers.arxiv_2204_12136.genFun`. -/
 theorem genFun_def (seq : ℕ → ℝ) (z : ℝ) : genFun seq z = ∑' i : ℕ, seq i * z ^ i := rfl
@@ -136,7 +134,8 @@ theorem genFun_def (seq : ℕ → ℝ) (z : ℝ) : genFun seq z = ∑' i : ℕ, 
   rw [genFun_def, tsum_eq_single 0 (fun _ hi ↦ by simp [zero_pow hi])]; simp
 
 /-- Variable-non-homogeneity Lerch-type series `∑' i : ℕ, xiSeq i * z ^ i / (i + n)`. -/
-@[expose] noncomputable def lerchPsi (n : ℕ) (xiSeq : ℕ → ℝ) (z : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lerchPsi (n : ℕ) (xiSeq : ℕ → ℝ) (z : ℝ) : ℝ :=
   ∑' i : ℕ, xiSeq i * z ^ i / ((i + n : ℕ) : ℝ)
 
 /-- Definitional series formula for `Papers.arxiv_2204_12136.lerchPsi`. -/
@@ -152,7 +151,8 @@ theorem lerchPsi_const {n : ℕ} (hn : 0 < n) (xi : ℝ) {z : ℝ} (hz : |z| < 1
 
 /-- Critical second initial value `(xi / lam) * (lerchPhi n (lowerCharRoot γ lam μ) - n⁻¹)`
 separating divergence to `-∞` and `+∞` for the affine-rate recurrence. -/
-@[expose] noncomputable def criticalInit (n : ℕ) (γ lam μ xi : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def criticalInit (n : ℕ) (γ lam μ xi : ℝ) : ℝ :=
   (xi / lam) * (lerchPhi n (lowerCharRoot γ lam μ) - (n : ℝ)⁻¹)
 
 /-- Definitional formula for `Papers.arxiv_2204_12136.criticalInit`. -/
@@ -769,9 +769,9 @@ theorem isBounded_iff_eq_criticalInit {n : ℕ} {γ lam μ xi a : ℝ} {seq : �
 
 end MinimalSolution
 
-/-! ### Standing-assumption-compliant source-errata counterexamples -/
+/-! ### Standing-assumption-compliant boundary counterexamples -/
 
-section SourceErrata
+section BoundaryCounterexamples
 
 /-- For `γ, lam, μ > 0`, `Papers.arxiv_2204_12136.charPoly γ lam μ` never admits two distinct
 real roots inside `Set.Ioo 0 1` (its larger root always satisfies `1 < upperCharRoot γ lam μ`). -/
@@ -906,6 +906,6 @@ theorem genFun_criticalInit_removable_singularity :
     rw [eval_charPoly] at hev; dsimp [r₁]; linarith
   exact ⟨hsum_disk, hnot_sum_one, hr₁_abs, hgen_pos, hchar_zero⟩
 
-end SourceErrata
+end BoundaryCounterexamples
 
 end Papers.arxiv_2204_12136

@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S Hitarth, M. Praveen, "WEX: Formal
-   Specifications for Windows in Stream Processing", arXiv:2209.04244,
-   https://arxiv.org/abs/2209.04244. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: M. Praveen, S. Hitarth, "Window Expressions
+   for Stream Data Processing", arXiv:2209.04244v1, https://arxiv.org/abs/2209.04244v1. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2209_04244.KSLAClosure
@@ -19,7 +19,7 @@ public import Mathlib.Data.Fintype.Sum
 
 This module formalizes Definition 3 (Symbolic Regular Expressions) and the expressive
 equivalence between Symbolic Regular Expressions and `k`-Symbolic Lookback Automata from
-Section 2 (`main.tex:416-434`) of arXiv:2209.04244.
+Section 2 (`main.tex:416-434`) of arXiv:2209.04244v1.
 
 ## Main definitions
 

@@ -1,19 +1,20 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S Hitarth, M. Praveen, "WEX: Formal
-   Specifications for Windows in Stream Processing", arXiv:2209.04244,
-   https://arxiv.org/abs/2209.04244. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: M. Praveen, S. Hitarth, "Window Expressions
+   for Stream Data Processing", arXiv:2209.04244v1, https://arxiv.org/abs/2209.04244v1. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2209_04244.SMSOEquiv
 public import Papers.arxiv_2209_04244.MemoryBound
 public import Mathlib.Computability.Primrec.List
 
+import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -169,18 +170,17 @@ private lemma arithGuard_eval_not {k : ℕ} (hk : 1 ≤ k) (b : Fin (k + 1) → 
 /-- Concrete decidable arithmetic alphabet theory on `ℕ × ℕ × ℕ` with `k ≥ 1` lookback. -/
 def arithTheory {k : ℕ} (hk : 1 ≤ k) :
     AlphabetTheory (ℕ × ℕ × ℕ) (Fin (k + 1)) ArithGuard where
-  models b g := ArithGuard.eval hk b g = true
-  decModels b g := inferInstanceAs (Decidable (ArithGuard.eval hk b g = true))
+  eval b g := ArithGuard.eval hk b g
   bot := []
   top := [[]]
   not := ArithGuard.not
   and := ArithGuard.and
   or f g := f ++ g
-  models_bot _ := by simp [arithGuard_eval_iff]
-  models_top _ := by simp [arithGuard_eval_iff]
-  models_not b f := arithGuard_eval_not hk b f
-  models_and b f g := arithGuard_eval_and hk b f g
-  models_or b f g := by
+  models_bot' _ := by simp [arithGuard_eval_iff]
+  models_top' _ := by simp [arithGuard_eval_iff]
+  models_not' b f := arithGuard_eval_not hk b f
+  models_and' b f g := arithGuard_eval_and hk b f g
+  models_or' b f g := by
     simp only [arithGuard_eval_iff, List.mem_append]
     constructor
     · rintro ⟨c, h | h, hall⟩
@@ -254,8 +254,7 @@ instance {Ψ : Type*} [Primcodable Ψ] : Primcodable (FinKSLA Ψ) :=
 
 /-- Unfolding of `finKSLAEquiv`. -/
 theorem finKSLAEquiv_apply {Ψ : Type*} (M : FinKSLA Ψ) :
-    finKSLAEquiv Ψ M = (M.numStates, M.init, M.final, M.delta) := by
-  rfl
+    finKSLAEquiv Ψ M = (M.numStates, M.init, M.final, M.delta) := by rfl
 
 /-- Realize a `FinKSLA Ψ` as a `KSLA k 𝒜 (Fin (M.numStates + 1))`. -/
 @[expose] def FinKSLA.toKSLA {α Ψ : Type*} {k : ℕ} (𝒜 : AlphabetTheory α (Fin (k + 1)) Ψ)
@@ -273,7 +272,7 @@ def FinKSLA.LangNonempty {α Ψ : Type*} {k : ℕ} (𝒜 : AlphabetTheory α (Fi
 theorem FinKSLA.langNonempty_iff {α Ψ : Type*} {k : ℕ} (𝒜 : AlphabetTheory α (Fin (k + 1)) Ψ)
     (M : FinKSLA Ψ) :
     M.LangNonempty 𝒜 ↔ (M.toKSLA 𝒜).LangNonempty :=
-  Iff.rfl
+  show M.LangNonempty 𝒜 ↔ (M.toKSLA 𝒜).LangNonempty from Iff.rfl
 
 /-- Explicit finite-state triple `(S, PA, WA)` for the bounded-memory decision problem. -/
 structure FinWindowSystem (Ψ : Type*) where
@@ -297,8 +296,7 @@ instance {Ψ : Type*} [Primcodable Ψ] : Primcodable (FinWindowSystem Ψ) :=
 
 /-- Unfolding of `finWindowSystemEquiv`. -/
 theorem finWindowSystemEquiv_apply {Ψ : Type*} (s : FinWindowSystem Ψ) :
-    finWindowSystemEquiv Ψ s = (s.spec, s.pref, s.win) := by
-  rfl
+    finWindowSystemEquiv Ψ s = (s.spec, s.pref, s.win) := by rfl
 
 /-- Bounded-memory decision predicate on finite `(S, PA, WA)` systems (`main.tex:1106-1117`):
 `S` is an input specifier, `PA` and `WA` are deterministic and total, and `(PA, WA)` processes
@@ -320,7 +318,7 @@ theorem FinWindowSystem.hasBoundedMemory_iff {α Ψ : Type*} {k : ℕ}
         (sys.pref.toKSLA 𝒜).IsDeterministic ∧
         (sys.win.toKSLA 𝒜).IsDeterministic ∧
         BoundedMemory (sys.spec.toKSLA 𝒜) (sys.pref.toKSLA 𝒜) hPA_tot (sys.win.toKSLA 𝒜) hWA_tot :=
-  Iff.rfl
+  show sys.HasBoundedMemory 𝒜 ↔ _ from Iff.rfl
 
 /-! #### `Primcodable` Instance on `SMSOFormula Ψ m n` via Reverse-Polish Serialization -/
 
@@ -932,6 +930,356 @@ theorem primrec_to_smsoFormula_of_rpn {α Ψ : Type*} [Primcodable α] [Primcoda
     Primrec f := by
   have h : Primrec (fun a ↦ Encodable.encode (smsoToRPN (f a))) := Primrec.encode_iff.mpr hf
   exact Primrec.encode_iff.mp h
+
+/-! #### `0`-SLA Non-Emptiness Reachability Decision Kernel -/
+
+private def SatReach {α Ψ Q : Type*} {𝒜 : AlphabetTheory α (Fin (0 + 1)) Ψ}
+    (S : KSLA 0 𝒜 Q) : ℕ → Q → Q → Prop
+  | 0, q₁, q₂ => q₁ = q₂
+  | n + 1, q₁, q₂ => ∃ r, 𝒜.Satisfiable (S.delta q₁ r) ∧ SatReach S n r q₂
+
+private lemma satReach_add {α Ψ Q : Type*} {𝒜 : AlphabetTheory α (Fin (0 + 1)) Ψ}
+    {S : KSLA 0 𝒜 Q} {m n : ℕ} {q₁ q₂ q₃ : Q}
+    (h₁ : SatReach S m q₁ q₂) (h₂ : SatReach S n q₂ q₃) :
+    SatReach S (m + n) q₁ q₃ := by
+  induction m generalizing q₁ with
+  | zero => subst h₁; simpa using h₂
+  | succ m ih =>
+    rcases h₁ with ⟨r, hr, hrest⟩
+    rw [Nat.succ_add]
+    exact ⟨r, hr, ih hrest⟩
+
+private lemma satReach_succ_right {α Ψ Q : Type*} {𝒜 : AlphabetTheory α (Fin (0 + 1)) Ψ}
+    {S : KSLA 0 𝒜 Q} {n : ℕ} {q₁ q₃ : Q} :
+    SatReach S (n + 1) q₁ q₃ ↔
+      ∃ q₂, SatReach S n q₁ q₂ ∧ 𝒜.Satisfiable (S.delta q₂ q₃) := by
+  constructor
+  · induction n generalizing q₁ with
+    | zero => rintro ⟨r, hr, rfl⟩; exact ⟨q₁, rfl, hr⟩
+    | succ n ih =>
+      rintro ⟨r, hr, hrest⟩
+      rcases ih hrest with ⟨q₂, hq₂, hlast⟩
+      exact ⟨q₂, ⟨r, hr, hq₂⟩, hlast⟩
+  · rintro ⟨q₂, hq₂, hlast⟩
+    exact satReach_add hq₂ ⟨q₃, hlast, rfl⟩
+
+private lemma satReach_of_reachable {α Ψ Q : Type*} {𝒜 : AlphabetTheory α (Fin (0 + 1)) Ψ}
+    {S : KSLA 0 𝒜 Q} {q q' : Q} {bs : List (Fin (0 + 1) → α)}
+    (h : S.Reachable q bs q') : SatReach S bs.length q q' := by
+  induction bs generalizing q with
+  | nil => rw [KSLA.reachable_nil] at h; subst h; rfl
+  | cons b bs ih =>
+    rw [KSLA.reachable_cons] at h
+    rcases h with ⟨r, hb, hrest⟩
+    exact ⟨r, ⟨b, hb⟩, ih hrest⟩
+
+private lemma reachable_of_satReach {α Ψ Q : Type*} {𝒜 : AlphabetTheory α (Fin (0 + 1)) Ψ}
+    {S : KSLA 0 𝒜 Q} {n : ℕ} {q q' : Q} (h : SatReach S n q q') :
+    ∃ bs : List (Fin (0 + 1) → α), bs.length = n ∧ S.Reachable q bs q' := by
+  induction n generalizing q with
+  | zero => subst h; exact ⟨[], rfl, (KSLA.reachable_nil _ _ _).mpr rfl⟩
+  | succ n ih =>
+    rcases h with ⟨r, ⟨b, hb⟩, hrest⟩
+    obtain ⟨bs, hlen, hreach⟩ := ih hrest
+    exact ⟨b :: bs, by simp [hlen], (KSLA.reachable_cons _ _ _ _ _).mpr ⟨r, hb, hreach⟩⟩
+
+private lemma blockList_zero_map {α : Type*} (bs : List (Fin (0 + 1) → α)) :
+    blockList 0 (bs.map fun b ↦ b 0) = bs := by
+  apply List.ext_getElem
+  · simp [length_blockList]
+  · intro t ht₁ ht₂
+    funext j
+    fin_cases j
+    rw [getElem_blockList]
+    simp
+
+private lemma satReach_to_path {α Ψ Q : Type*} {𝒜 : AlphabetTheory α (Fin (0 + 1)) Ψ}
+    {S : KSLA 0 𝒜 Q} {n : ℕ} {q₀ qf : Q} (h : SatReach S n q₀ qf) :
+    ∃ v : ℕ → Q, v 0 = q₀ ∧ v n = qf ∧
+      ∀ i < n, 𝒜.Satisfiable (S.delta (v i) (v (i + 1))) := by
+  induction n generalizing q₀ with
+  | zero =>
+    subst h
+    exact ⟨fun _ ↦ q₀, rfl, rfl, fun _ hi ↦ absurd hi (Nat.not_lt_zero _)⟩
+  | succ n ih =>
+    rcases h with ⟨r, hr, hrest⟩
+    obtain ⟨v', hv0, hvn, hstep⟩ := ih hrest
+    refine ⟨fun i ↦ match i with | 0 => q₀ | j + 1 => v' j, rfl, hvn, ?_⟩
+    intro i hi
+    cases i with
+    | zero => simpa [hv0] using hr
+    | succ j => exact hstep j (by omega)
+
+private lemma satReach_of_path_sub {α Ψ Q : Type*} {𝒜 : AlphabetTheory α (Fin (0 + 1)) Ψ}
+    {S : KSLA 0 𝒜 Q} {n : ℕ} (v : ℕ → Q)
+    (hv : ∀ i < n, 𝒜.Satisfiable (S.delta (v i) (v (i + 1))))
+    {a d : ℕ} (hd : a + d ≤ n) :
+    SatReach S d (v a) (v (a + d)) := by
+  induction d generalizing a with
+  | zero => rfl
+  | succ d ih =>
+    refine ⟨v (a + 1), hv a (by omega), ?_⟩
+    simpa [Nat.add_assoc, Nat.add_comm 1 d] using ih (a := a + 1) (by omega)
+
+private lemma ksla_zero_langNonempty_iff_satReach {α Ψ Q : Type*} [Fintype Q]
+    {𝒜 : AlphabetTheory α (Fin (0 + 1)) Ψ} (S : KSLA 0 𝒜 Q) :
+    S.LangNonempty ↔
+      ∃ qf ∈ S.final, ∃ m, 1 ≤ m ∧ m ≤ Fintype.card Q ∧ SatReach S m S.init qf := by
+  rw [KSLA.langNonempty_iff]
+  constructor
+  · rintro ⟨w, hw⟩
+    rw [KSLA.mem_language_iff] at hw
+    rcases hw with ⟨qf, hqf, hlen, hreach⟩
+    have hsat : ∃ m, 1 ≤ m ∧ SatReach S m S.init qf := by
+      refine ⟨(blockList 0 w).length, ?_, satReach_of_reachable hreach⟩
+      rw [length_blockList]; omega
+    classical
+    let m := Nat.find hsat
+    have hm : 1 ≤ m ∧ SatReach S m S.init qf := Nat.find_spec hsat
+    refine ⟨qf, hqf, m, hm.1, ?_, hm.2⟩
+    by_contra hlt
+    rw [not_le] at hlt
+    obtain ⟨v, hv0, hvm, hvstep⟩ := satReach_to_path hm.2
+    let f : Fin m → Q := fun i ↦ v i.val
+    obtain ⟨i, j, hne, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt f (by simpa using hlt)
+    have hij : i.val < j.val ∨ j.val < i.val := lt_or_gt_of_ne (Fin.val_ne_of_ne hne)
+    suffices hshort : ∀ (a b : Fin m), a.val < b.val → f a = f b → False by
+      rcases hij with h1 | h1
+      · exact hshort i j h1 heq
+      · exact hshort j i h1 heq.symm
+    intro a b hab hfab
+    have h1 : SatReach S a.val S.init (f a) := by
+      simpa [f, hv0] using satReach_of_path_sub v hvstep (a := 0) (d := a.val) (by omega)
+    have h2 : SatReach S (m - b.val) (f b) qf := by
+      have hm_eq : b.val + (m - b.val) = m := by omega
+      simpa [f, hm_eq, hvm] using
+        satReach_of_path_sub v hvstep (a := b.val) (d := m - b.val) (by omega)
+    have hcomp : SatReach S (a.val + (m - b.val)) S.init qf :=
+      satReach_add h1 (hfab ▸ h2)
+    have hm' : 1 ≤ a.val + (m - b.val) ∧ a.val + (m - b.val) < m := by omega
+    exact Nat.find_min hsat hm'.2 ⟨hm'.1, hcomp⟩
+  · rintro ⟨qf, hqf, m, hm1, _, hreach⟩
+    obtain ⟨bs, hlen, hbs⟩ := reachable_of_satReach hreach
+    refine ⟨bs.map fun b ↦ b 0, ?_⟩
+    rw [KSLA.mem_language_iff]
+    refine ⟨qf, hqf, ?_, ?_⟩
+    · simp [hlen]; omega
+    · rw [blockList_zero_map]; exact hbs
+
+private def zeroHasEdge (mat : List (List Bool)) (botSat : Bool) (q₁ q₂ : ℕ) : Bool :=
+  ((mat[q₁]?).getD []).getD q₂ botSat
+
+private def zeroStepVec (mat : List (List Bool)) (botSat : Bool) (N : ℕ)
+    (cur : List Bool) : List Bool :=
+  (List.range N).map fun q₂ ↦
+    cur.getD q₂ false ||
+      (List.range N).any fun q₁ ↦ cur.getD q₁ false && zeroHasEdge mat botSat q₁ q₂
+
+/-- Boolean BFS reachability kernel for finite `0`-SLAs given a satisfiability matrix. -/
+def zeroReachBool (numStates init : ℕ) (final : List ℕ) (botSat : Bool)
+    (mat : List (List Bool)) : Bool :=
+  let N := numStates + 1
+  let initIdx := init % N
+  let initVec := (List.range N).map (zeroHasEdge mat botSat initIdx)
+  let reachVec := (zeroStepVec mat botSat N)^[numStates] initVec
+  (List.range N).any fun qf ↦ (final.any (· == qf)) && reachVec.getD qf false
+
+private lemma list_any_eq_foldl {α : Type*} (l : List α) (p : α → Bool) :
+    l.any p = l.foldl (fun acc x ↦ acc || p x) false := by
+  have hgen : ∀ b : Bool, l.foldl (fun acc x ↦ acc || p x) b = (b || l.any p) := by
+    induction l with
+    | nil => intro b; simp
+    | cons a l ih =>
+      intro b
+      rw [List.foldl_cons, List.any_cons, ih, Bool.or_assoc]
+  simpa using (hgen false).symm
+
+private lemma primrec_list_any {α β : Type*} [Primcodable α] [Primcodable β]
+    {f : α → List β} {g : α → β → Bool} (hf : Primrec f) (hg : Primrec₂ g) :
+    Primrec fun a ↦ (f a).any (g a) := by
+  have hh : Primrec₂ fun a (p : Bool × β) ↦ p.1 || g a p.2 :=
+    (Primrec.or.comp (Primrec.fst.comp Primrec.snd)
+      (hg.comp Primrec.fst (Primrec.snd.comp Primrec.snd))).to₂
+  have hfold : Primrec fun a ↦ (f a).foldl (fun acc x ↦ acc || g a x) false :=
+    Primrec.list_foldl hf (Primrec.const false) hh
+  exact hfold.of_eq fun a ↦ (list_any_eq_foldl (f a) (g a)).symm
+
+private lemma primrec_zeroHasEdge :
+    Primrec fun p : (List (List Bool) × Bool) × ℕ × ℕ ↦
+      zeroHasEdge p.1.1 p.1.2 p.2.1 p.2.2 := by
+  have hmat : Primrec fun p : (List (List Bool) × Bool) × ℕ × ℕ ↦ p.1.1 :=
+    Primrec.fst.comp Primrec.fst
+  have hbot : Primrec fun p : (List (List Bool) × Bool) × ℕ × ℕ ↦ p.1.2 :=
+    Primrec.snd.comp Primrec.fst
+  have hq1 : Primrec fun p : (List (List Bool) × Bool) × ℕ × ℕ ↦ p.2.1 :=
+    Primrec.fst.comp Primrec.snd
+  have hq2 : Primrec fun p : (List (List Bool) × Bool) × ℕ × ℕ ↦ p.2.2 :=
+    Primrec.snd.comp Primrec.snd
+  have hrow : Primrec fun p : (List (List Bool) × Bool) × ℕ × ℕ ↦
+      (p.1.1[p.2.1]?).getD [] :=
+    Primrec.option_getD.comp (Primrec.list_getElem?.comp hmat hq1) (Primrec.const [])
+  have hcell : Primrec fun p : (List (List Bool) × Bool) × ℕ × ℕ ↦
+      ((p.1.1[p.2.1]?).getD [])[p.2.2]?.getD p.1.2 :=
+    Primrec.option_getD.comp (Primrec.list_getElem?.comp hrow hq2) hbot
+  exact hcell.of_eq fun p ↦ by simp [zeroHasEdge, List.getD_eq_getElem?_getD]
+
+private lemma primrec_zeroStepVec :
+    Primrec₂ fun (x : (List (List Bool) × Bool) × ℕ) (cur : List Bool) ↦
+      zeroStepVec x.1.1 x.1.2 x.2 cur := by
+  let Q := ((List (List Bool) × Bool) × ℕ) × List Bool
+  have hmb : Primrec fun y : Q ↦ y.1.1 := Primrec.fst.comp Primrec.fst
+  have hN : Primrec fun y : Q ↦ y.1.2 := Primrec.snd.comp Primrec.fst
+  have hcur : Primrec fun y : Q ↦ y.2 := Primrec.snd
+  have hinner : Primrec₂ fun y : Q × ℕ ↦ fun q₁ : ℕ ↦
+      y.1.2.getD q₁ false && zeroHasEdge y.1.1.1.1 y.1.1.1.2 q₁ y.2 := by
+    have hc : Primrec fun z : (Q × ℕ) × ℕ ↦ z.1.1.2.getD z.2 false :=
+      (Primrec.list_getD false).comp (hcur.comp (Primrec.fst.comp Primrec.fst)) Primrec.snd
+    have he : Primrec fun z : (Q × ℕ) × ℕ ↦
+        zeroHasEdge z.1.1.1.1.1 z.1.1.1.1.2 z.2 z.1.2 :=
+      primrec_zeroHasEdge.comp (Primrec.pair
+        (hmb.comp (Primrec.fst.comp Primrec.fst))
+        (Primrec.pair Primrec.snd (Primrec.snd.comp Primrec.fst)))
+    exact (Primrec.and.comp hc he).to₂
+  have hany : Primrec₂ fun y : Q ↦ fun q₂ : ℕ ↦
+      (List.range y.1.2).any fun q₁ ↦
+        y.2.getD q₁ false && zeroHasEdge y.1.1.1 y.1.1.2 q₁ q₂ :=
+    (primrec_list_any (Primrec.list_range.comp (hN.comp Primrec.fst)) hinner).to₂
+  have hcur2 : Primrec₂ fun y : Q ↦ fun q₂ : ℕ ↦ y.2.getD q₂ false :=
+    ((Primrec.list_getD false).comp (hcur.comp Primrec.fst) Primrec.snd).to₂
+  have hor : Primrec₂ fun y : Q ↦ fun q₂ : ℕ ↦
+      y.2.getD q₂ false ||
+        (List.range y.1.2).any fun q₁ ↦
+          y.2.getD q₁ false && zeroHasEdge y.1.1.1 y.1.1.2 q₁ q₂ :=
+    (Primrec.or.comp hcur2 hany).to₂
+  exact (Primrec.list_map (Primrec.list_range.comp hN) hor).to₂
+
+/-- Primitive recursiveness of `zeroReachBool`. -/
+theorem primrec_zeroReachBool :
+    Primrec fun p : ℕ × ℕ × List ℕ × Bool × List (List Bool) ↦
+      zeroReachBool p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 := by
+  let P := ℕ × ℕ × List ℕ × Bool × List (List Bool)
+  have hns : Primrec fun p : P ↦ p.1 := Primrec.fst
+  have hinit : Primrec fun p : P ↦ p.2.1 := Primrec.fst.comp Primrec.snd
+  have hfin : Primrec fun p : P ↦ p.2.2.1 := Primrec.fst.comp (Primrec.snd.comp Primrec.snd)
+  have hbot : Primrec fun p : P ↦ p.2.2.2.1 :=
+    Primrec.fst.comp (Primrec.snd.comp (Primrec.snd.comp Primrec.snd))
+  have hmat : Primrec fun p : P ↦ p.2.2.2.2 :=
+    Primrec.snd.comp (Primrec.snd.comp (Primrec.snd.comp Primrec.snd))
+  have hN : Primrec fun p : P ↦ p.1 + 1 := Primrec.nat_add.comp hns (Primrec.const 1)
+  have hinitIdx : Primrec fun p : P ↦ p.2.1 % (p.1 + 1) := Primrec.nat_mod.comp hinit hN
+  have hinitEdge : Primrec₂ fun p : P ↦ fun q : ℕ ↦
+      zeroHasEdge p.2.2.2.2 p.2.2.2.1 (p.2.1 % (p.1 + 1)) q :=
+    (primrec_zeroHasEdge.comp (Primrec.pair
+      (Primrec.pair (hmat.comp Primrec.fst) (hbot.comp Primrec.fst))
+      (Primrec.pair (hinitIdx.comp Primrec.fst) Primrec.snd))).to₂
+  have hinitVec : Primrec fun p : P ↦
+      (List.range (p.1 + 1)).map (zeroHasEdge p.2.2.2.2 p.2.2.2.1 (p.2.1 % (p.1 + 1))) :=
+    Primrec.list_map (Primrec.list_range.comp hN) hinitEdge
+  have hstep : Primrec₂ fun p : P ↦ fun cur : List Bool ↦
+      zeroStepVec p.2.2.2.2 p.2.2.2.1 (p.1 + 1) cur :=
+    (primrec_zeroStepVec.comp
+      (Primrec.pair (Primrec.pair (hmat.comp Primrec.fst) (hbot.comp Primrec.fst))
+        (hN.comp Primrec.fst))
+      Primrec.snd).to₂
+  have hreachVec : Primrec fun p : P ↦
+      (zeroStepVec p.2.2.2.2 p.2.2.2.1 (p.1 + 1))^[p.1]
+        ((List.range (p.1 + 1)).map (zeroHasEdge p.2.2.2.2 p.2.2.2.1 (p.2.1 % (p.1 + 1)))) :=
+    Primrec.nat_iterate hns hinitVec hstep
+  have ha : Primrec₂ fun p : P ↦ fun qf : ℕ ↦ p.2.2.1.any (· == qf) :=
+    (primrec_list_any (hfin.comp Primrec.fst)
+      (Primrec.beq.comp Primrec.snd (Primrec.snd.comp Primrec.fst)).to₂).to₂
+  have hb : Primrec₂ fun p : P ↦ fun qf : ℕ ↦
+      ((zeroStepVec p.2.2.2.2 p.2.2.2.1 (p.1 + 1))^[p.1]
+        ((List.range (p.1 + 1)).map
+          (zeroHasEdge p.2.2.2.2 p.2.2.2.1 (p.2.1 % (p.1 + 1))))).getD qf false :=
+    ((Primrec.list_getD false).comp (hreachVec.comp Primrec.fst) Primrec.snd).to₂
+  exact primrec_list_any (Primrec.list_range.comp hN) (Primrec.and.comp ha hb).to₂
+
+private lemma zeroHasEdge_eq {α Ψ : Type*} (𝒜 : AlphabetTheory α (Fin (0 + 1)) Ψ)
+    (sat : Ψ → Bool) (M : FinKSLA Ψ) (q₁ q₂ : Fin (M.numStates + 1)) :
+    zeroHasEdge (M.delta.map (List.map sat)) (sat 𝒜.bot) q₁.val q₂.val =
+      sat ((M.toKSLA 𝒜).delta q₁ q₂) := by
+  simp only [zeroHasEdge, FinKSLA.toKSLA, List.getD_eq_getElem?_getD, List.getElem?_map]
+  cases hrow : M.delta[q₁.val]? with
+  | none => simp
+  | some row =>
+    simp only [Option.map_some, Option.getD_some, List.getElem?_map]
+    cases row[q₂.val]? <;> simp
+
+/-- `zeroReachBool` decides `FinKSLA.LangNonempty` when `k = 0` and `sat` decides
+`𝒜.Satisfiable`. -/
+theorem zeroReachBool_iff {α Ψ : Type*} (𝒜 : AlphabetTheory α (Fin (0 + 1)) Ψ)
+    (sat : Ψ → Bool) (hsat : ∀ ψ, sat ψ = true ↔ 𝒜.Satisfiable ψ) (M : FinKSLA Ψ) :
+    zeroReachBool M.numStates M.init M.final (sat 𝒜.bot) (M.delta.map (List.map sat)) = true ↔
+      FinKSLA.LangNonempty (k := 0) 𝒜 M := by
+  let N := M.numStates + 1
+  let S := M.toKSLA 𝒜
+  let mat := M.delta.map (List.map sat)
+  let botSat := sat 𝒜.bot
+  let initVec := (List.range N).map (zeroHasEdge mat botSat (M.init % N))
+  have heq_step : ∀ (t : ℕ) (q : ℕ) (hq : q < N),
+      ((zeroStepVec mat botSat N)^[t] initVec).getD q false = true ↔
+        ∃ m, 1 ≤ m ∧ m ≤ t + 1 ∧ SatReach S m S.init ⟨q, hq⟩ := by
+    intro t
+    induction t with
+    | zero =>
+      intro q hq
+      simp only [Function.iterate_zero, id_eq, Nat.zero_add, initVec, List.getD_eq_getElem?_getD,
+        List.getElem?_map, List.getElem?_range hq, Option.map_some, Option.getD_some]
+      have hedge : zeroHasEdge mat botSat (M.init % N) q = true ↔
+          𝒜.Satisfiable (S.delta S.init ⟨q, hq⟩) := by
+        have h :=
+          zeroHasEdge_eq 𝒜 sat M ⟨M.init % N, Nat.mod_lt _ (Nat.succ_pos _)⟩ ⟨q, hq⟩
+        exact h ▸ hsat _
+      rw [hedge]
+      constructor
+      · intro hs
+        exact ⟨1, le_rfl, le_rfl, ⟨⟨q, hq⟩, hs, rfl⟩⟩
+      · rintro ⟨m, hm1, hm2, hr⟩
+        have hm : m = 1 := by omega
+        subst hm
+        rcases hr with ⟨r, hr, rfl⟩
+        exact hr
+    | succ t ih =>
+      intro q hq
+      rw [Function.iterate_succ_apply']
+      simp only [zeroStepVec, List.getD_eq_getElem?_getD, List.getElem?_map,
+        List.getElem?_range hq, Option.map_some, Option.getD_some, Bool.or_eq_true,
+        List.any_eq_true, List.mem_range, Bool.and_eq_true]
+      simp only [← List.getD_eq_getElem?_getD]
+      constructor
+      · rintro (hcur | ⟨q₁, hq₁, hcur1, hedge⟩)
+        · obtain ⟨m, hm1, hm2, hr⟩ := (ih q hq).mp hcur
+          exact ⟨m, hm1, by omega, hr⟩
+        · obtain ⟨m, hm1, hm2, hr⟩ := (ih q₁ hq₁).mp hcur1
+          have hedge' : 𝒜.Satisfiable (S.delta ⟨q₁, hq₁⟩ ⟨q, hq⟩) := by
+            have h := zeroHasEdge_eq 𝒜 sat M ⟨q₁, hq₁⟩ ⟨q, hq⟩
+            exact (hsat _).mp (h ▸ hedge)
+          exact ⟨m + 1, by omega, by omega,
+            satReach_succ_right.mpr ⟨⟨q₁, hq₁⟩, hr, hedge'⟩⟩
+      · rintro ⟨m, hm1, hm2, hr⟩
+        by_cases hle : m ≤ t + 1
+        · exact Or.inl ((ih q hq).mpr ⟨m, hm1, hle, hr⟩)
+        · have hm : m = t + 2 := by omega
+          subst hm
+          obtain ⟨q₁, hq₁, hlast⟩ := satReach_succ_right.mp hr
+          right
+          refine ⟨q₁.val, q₁.isLt,
+            (ih q₁.val q₁.isLt).mpr ⟨t + 1, by omega, le_rfl, hq₁⟩, ?_⟩
+          have h := zeroHasEdge_eq 𝒜 sat M q₁ ⟨q, hq⟩
+          exact h ▸ (hsat _).mpr hlast
+  rw [FinKSLA.langNonempty_iff, ksla_zero_langNonempty_iff_satReach]
+  simp only [zeroReachBool, List.any_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq]
+  constructor
+  · rintro ⟨qf, hqf_lt, ⟨m, hm_fin, hmeq⟩, hreach⟩
+    subst hmeq
+    obtain ⟨len, hl1, hl2, hs⟩ := (heq_step M.numStates m hqf_lt).mp hreach
+    exact ⟨⟨m, hqf_lt⟩, hm_fin, len, hl1, by simpa [Fintype.card_fin] using hl2, hs⟩
+  · rintro ⟨qf, hqf, len, hl1, hl2, hs⟩
+    have hqf_fin : qf.val ∈ M.final := hqf
+    refine ⟨qf.val, qf.isLt, ⟨qf.val, hqf_fin, rfl⟩,
+      (heq_step M.numStates qf.val qf.isLt).mpr ⟨len, hl1, ?_, hs⟩⟩
+    simpa [N, Fintype.card_fin] using hl2
 
 end Encodings
 

@@ -296,4 +296,8 @@ theorem unvecUpperTri_upperTriRows_alternativeCondCols {n : ℕ} {quad elem : Ty
     ((alternativeCondCols_def w J_q S_c B).symm.trans
       (alternativeCondCols_eq_colStack w J_q S_c B)) e
 
+attribute [nolint defsWithUnderscore]
+  isoparametricMassCols isoparametricCondCols exactAnisoLocalConductivityMatrix
+  quadAnisoLocalConductivityMatrix
+
 end Papers.arxiv_2204_03893

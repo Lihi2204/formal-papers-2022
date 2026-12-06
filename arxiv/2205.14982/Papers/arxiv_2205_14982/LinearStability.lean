@@ -76,19 +76,19 @@ Routh–Hurwitz criterion `trace < 0 ∧ 0 < det` (`isLocallyAsymptoticallyStabl
 ## Source correspondence
 
 * `Athero.tex`:
-  - Section 3 (`\label{s2}`), divergence formula `\label{eq:divergence}` and Fig. 3.1
-    (`\label{fig:divtime}`): `planarDivergence_reducedField_eq`, `paperDivergenceFormula`,
+  - Section 3 (Dynamics of the reduced ODE model), divergence formula Eq. (10) and Fig. 3.1
+    (local divergence evolution): `planarDivergence_reducedField_eq`, `paperDivergenceFormula`,
     `fig31Params`, `paperDivergenceFormula_fig31_zero_ne`, `paperDivergenceFormula_fig31_one_ne`.
-  - Section 3.1 (`\label{ss22}`), quadratic equation `\label{eq10}`, Jacobian matrix `\label{10}`,
-    and roots `\label{eq:posE2M}`–`\label{eq:negE2}`: `quadA`, `quadB`, `quadC`, `quadDisc`,
-    `interiorMonocyte`, `upperEquilM`, `lowerEquilM`, `upperEquil`, `lowerEquil`,
-    `reducedField_eq_zero_iff`, `reducedJacobian`, `hasFDerivAt_reducedField`.
+  - Section 3.1 (Linear stability analysis), quadratic Eq. (11), Jacobian matrix Eq. (13),
+    and roots Eqs. (15)–(17): `quadA`, `quadB`, `quadC`, `quadDisc`, `interiorMonocyte`,
+    `upperEquilM`, `lowerEquilM`, `upperEquil`, `lowerEquil`, `reducedField_eq_zero_iff`,
+    `reducedJacobian`, `hasFDerivAt_reducedField`.
   - Section 3.1, Theorem 1 (boundary equilibrium `E₁ = (0, M₁)`): `reducedJacobian_zero_fst`,
     `charpoly_reducedJacobian_zero_fst`, `isLyapunovStable_boundaryEquil`,
     `not_isLocallyAsymptoticallyStable_boundaryEquil`, `isLyapunovStable_defaultTable1_boundary`,
     `theorem1_standing_hypotheses_nonvacuous`, `theorem1_refuted`.
   - Section 3.1, Theorem 2 (interior equilibrium `E₂ = (m₂, M₂)`), Fig. 3.2(j)–(l)
-    (`\label{fig:TT_Pplane}`), and Fig. 3.3 (`\label{fig:MSNd3}`): `thm2Cond1`, `thm2Cond2`,
+    (phase-plane series), and Fig. 3.3 (`(b, d)` stability plane): `thm2Cond1`, `thm2Cond2`,
     `reducedJacobian_hurwitz_of_thm2Cond`, `exists_thm2Cond_off_equil`,
     `not_thm2Cond1_at_pos_interior_equil`, `reducedJacobian_det_at_interior_equil`,
     `reducedJacobian_det_upperEquil_pos`, `reducedJacobian_det_lowerEquil_neg`,
@@ -97,7 +97,7 @@ Routh–Hurwitz criterion `trace < 0 ∧ 0 < det` (`isLocallyAsymptoticallyStabl
     `upperEquil_fig32j_stable_and_not_thm2Cond1`, `upperEquil_fig32j_ode_and_pde_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14982
 
@@ -108,6 +108,7 @@ open scoped ContDiff NNReal Topology
 
 /-- The `2 × 2` Jacobian matrix of the reduced planar atherosclerosis system at `(m, M)`, written
 in the exact rational form of the source paper. -/
+@[expose]
 noncomputable def reducedJacobian (p : AtheroParams) (m M : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 then
@@ -342,7 +343,7 @@ theorem planarDivergence_reducedField_zero_fst_neg {p : AtheroParams} {M : ℝ}
   linarith
 
 /-- Literal divergence formula printed in the source paper's phase-space divergence section. -/
-noncomputable def paperDivergenceFormula (p : AtheroParams) (m M : ℝ) : ℝ :=
+@[expose] noncomputable def paperDivergenceFormula (p : AtheroParams) (m M : ℝ) : ℝ :=
   -p.ε - p.c + p.a * p.d * p.f * (1 + p.σ) * (M * p.e + 1) /
     ((1 + p.σ) ^ 2 * reducedDenom p m M ^ 2) -
     p.b * p.d * ((p.f + m) * m + (p.f + m) * p.d * m ^ 2) / reducedDenom p m M ^ 2
@@ -363,7 +364,7 @@ theorem paperDivergenceFormula_def (p : AtheroParams) (m M : ℝ) :
 
 /-- Benchmark parameter tuple `a = 1, b = 0.318, c = 0.05, d = 0.9, e = 1, f = 1, ε = 0.01, σ = 1`
 used in the paper's local divergence plot. -/
-noncomputable def fig31Params : AtheroParams := table1Params (318 / 1000) (9 / 10) 1
+@[expose] noncomputable def fig31Params : AtheroParams := table1Params (318 / 1000) (9 / 10) 1
 
 /-- Explicit defining formula for `fig31Params`. -/
 theorem fig31Params_def : fig31Params = table1Params (318 / 1000) (9 / 10) 1 := rfl
@@ -403,7 +404,7 @@ theorem paperDivergenceFormula_fig31_one_ne :
 
 /-- Leading coefficient `A` of the macrophage equilibrium quadratic `A * M ^ 2 + B * M + C = 0`,
 written in literal expanded source form. -/
-def quadA (p : AtheroParams) : ℝ :=
+@[expose] def quadA (p : AtheroParams) : ℝ :=
   p.b * p.c * p.e * p.σ + p.b * p.e * p.ε * p.σ + p.b * p.c * p.e + p.b * p.e * p.ε
 /-- Explicit defining formula for `quadA`. -/
 theorem quadA_def (p : AtheroParams) :
@@ -415,7 +416,7 @@ theorem quadA_eq (p : AtheroParams) :
 
 /-- Linear coefficient `B` of the macrophage equilibrium quadratic `A * M ^ 2 + B * M + C = 0`,
 written in literal expanded source form. -/
-def quadB (p : AtheroParams) : ℝ :=
+@[expose] def quadB (p : AtheroParams) : ℝ :=
   p.a * p.c * p.e * p.f + p.b * p.c * p.d * p.σ + p.b * p.d * p.ε * p.σ - p.a * p.b * p.d +
     p.b * p.c * p.d + p.b * p.c * p.σ + p.b * p.d * p.ε + p.b * p.ε * p.σ + p.b * p.c +
     p.b * p.ε
@@ -433,20 +434,20 @@ theorem quadB_eq (p : AtheroParams) :
   dsimp [quadB]; ring
 
 /-- Constant coefficient `C = a * c * f` of the macrophage equilibrium quadratic. -/
-def quadC (p : AtheroParams) : ℝ := p.a * p.c * p.f
+@[expose] def quadC (p : AtheroParams) : ℝ := p.a * p.c * p.f
 /-- Explicit defining formula for `quadC`. -/
 theorem quadC_def (p : AtheroParams) : quadC p = p.a * p.c * p.f := rfl
 /-- Equational unfolding of `quadC`. -/
 @[simp, grind =] theorem quadC_apply (p : AtheroParams) : quadC p = p.a * p.c * p.f := rfl
 
 /-- Discriminant `B ^ 2 - 4 * A * C` of the macrophage equilibrium quadratic. -/
-def quadDisc (p : AtheroParams) : ℝ := quadB p ^ 2 - 4 * quadA p * quadC p
+@[expose] def quadDisc (p : AtheroParams) : ℝ := quadB p ^ 2 - 4 * quadA p * quadC p
 /-- Explicit defining formula for `quadDisc`. -/
 theorem quadDisc_def (p : AtheroParams) : quadDisc p = quadB p ^ 2 - 4 * quadA p * quadC p := rfl
 
 /-- Rational formula expressing the interior equilibrium monocyte concentration `m` in terms of the
 macrophage concentration `M`. -/
-noncomputable def interiorMonocyte (p : AtheroParams) (M : ℝ) : ℝ :=
+@[expose] noncomputable def interiorMonocyte (p : AtheroParams) (M : ℝ) : ℝ :=
   (-M * p.c * p.e * p.f + M * p.b * p.d - p.c * p.f) / (p.c * (M * p.e + p.d + 1))
 /-- Explicit defining formula for `interiorMonocyte`. -/
 theorem interiorMonocyte_def (p : AtheroParams) (M : ℝ) :
@@ -455,7 +456,7 @@ theorem interiorMonocyte_def (p : AtheroParams) (M : ℝ) :
 
 /-- Upper macrophage root `M_p = (-B + √(B^2 - 4AC)) / (2A)` of the interior equilibrium
 quadratic. -/
-noncomputable def upperEquilM (p : AtheroParams) : ℝ :=
+@[expose] noncomputable def upperEquilM (p : AtheroParams) : ℝ :=
   (-quadB p + Real.sqrt (quadDisc p)) / (2 * quadA p)
 /-- Explicit defining formula for `upperEquilM`. -/
 theorem upperEquilM_def (p : AtheroParams) :
@@ -463,14 +464,14 @@ theorem upperEquilM_def (p : AtheroParams) :
 
 /-- Lower macrophage root `M_n = (-B - √(B^2 - 4AC)) / (2A)` of the interior equilibrium
 quadratic. -/
-noncomputable def lowerEquilM (p : AtheroParams) : ℝ :=
+@[expose] noncomputable def lowerEquilM (p : AtheroParams) : ℝ :=
   (-quadB p - Real.sqrt (quadDisc p)) / (2 * quadA p)
 /-- Explicit defining formula for `lowerEquilM`. -/
 theorem lowerEquilM_def (p : AtheroParams) :
     lowerEquilM p = (-quadB p - Real.sqrt (quadDisc p)) / (2 * quadA p) := rfl
 
 /-- Upper interior equilibrium `(m_p, M_p)` of the reduced planar atherosclerosis system. -/
-noncomputable def upperEquil (p : AtheroParams) : ℝ × ℝ :=
+@[expose] noncomputable def upperEquil (p : AtheroParams) : ℝ × ℝ :=
   (interiorMonocyte p (upperEquilM p), upperEquilM p)
 /-- Explicit defining formula for `upperEquil`. -/
 theorem upperEquil_def (p : AtheroParams) :
@@ -483,7 +484,7 @@ theorem upperEquil_def (p : AtheroParams) :
     (upperEquil p).2 = upperEquilM p := rfl
 
 /-- Lower interior equilibrium `(m_n, M_n)` of the reduced planar atherosclerosis system. -/
-noncomputable def lowerEquil (p : AtheroParams) : ℝ × ℝ :=
+@[expose] noncomputable def lowerEquil (p : AtheroParams) : ℝ × ℝ :=
   (interiorMonocyte p (lowerEquilM p), lowerEquilM p)
 /-- Explicit defining formula for `lowerEquil`. -/
 theorem lowerEquil_def (p : AtheroParams) :
@@ -1081,7 +1082,7 @@ theorem theorem1_refuted :
 
 /-- First sufficient-stability inequality stated in the source paper for an interior equilibrium
 `(m₂, M₂)` (equivalent to negativity of the `(0, 0)` Jacobian entry). -/
-def thm2Cond1 (p : AtheroParams) (m₂ M₂ : ℝ) : Prop :=
+@[expose] def thm2Cond1 (p : AtheroParams) (m₂ M₂ : ℝ) : Prop :=
   p.d * p.a * m₂ * (2 * M₂ * p.e * p.f + M₂ * p.e * m₂ + p.d * m₂ + 2 * p.f + m₂) /
     ((M₂ * p.e * p.f + M₂ * p.e * m₂ + p.d * m₂ + p.f + m₂) ^ 2 * (1 + p.σ)) < p.ε + p.c
 
@@ -1101,7 +1102,7 @@ theorem thm2Cond1_def (p : AtheroParams) (m₂ M₂ : ℝ) :
 
 /-- Second sufficient-stability inequality stated in the source paper for an interior equilibrium
 `(m₂, M₂)` (equivalent to positivity of the `(1, 0)` Jacobian entry). -/
-def thm2Cond2 (p : AtheroParams) (m₂ M₂ : ℝ) : Prop :=
+@[expose] def thm2Cond2 (p : AtheroParams) (m₂ M₂ : ℝ) : Prop :=
   M₂ * p.b * p.d * p.f * (M₂ * p.e + 1) /
     (p.e * (p.f + m₂) * M₂ + p.f + (p.d + 1) * m₂) ^ 2 < p.c
 
@@ -1344,7 +1345,7 @@ theorem isLocallyAsymptoticallyStable_upperEquil_of_trace_neg {p : AtheroParams}
 
 /-- Benchmark parameter tuple `table1Params (3 / 2) 3 1` (`b = 1.5, d = 3, e = 1`) from the
 phase-plane stability series. -/
-noncomputable def fig32jParams : AtheroParams := table1Params (3 / 2) 3 1
+@[expose] noncomputable def fig32jParams : AtheroParams := table1Params (3 / 2) 3 1
 
 /-- Explicit defining formula for `fig32jParams`. -/
 theorem fig32jParams_def : fig32jParams = table1Params (3 / 2) 3 1 := rfl

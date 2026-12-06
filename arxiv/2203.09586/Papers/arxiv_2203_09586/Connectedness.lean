@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Themba Dube, Amartya Goswami, "Ideal
-   spaces: An extension of structure spaces of rings", arXiv:2203.09586,
+   spaces: An extension of structure spaces of rings", arXiv:2203.09586v2,
    https://arxiv.org/abs/2203.09586, DOI: https://doi.org/10.1142/s0219498823502456. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.RingTheory.ZMod.LocalRing
 /-!
 # Connectedness of Ideal Spaces
 
-Formalizes (inside `namespace Papers.«arxiv-2203.09586»`, under standard Lean axioms)
+Formalizes (inside `namespace Papers.arxiv_2203_09586`, under standard Lean axioms)
 Subsection 3.3 of *Ideal spaces: An extension of structure spaces of rings* by
 Themba Dube and Amartya Goswami (`arXiv:2203.09586v2`, `hull-kernel.tex`),
 covering strong disconnectivity of closed subbases and bases, binary intersection closure of
@@ -34,7 +34,7 @@ domains, fields, and local rings.
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2203.09586»` under `IdealSpace`:
+All declarations reside in `namespace Papers.arxiv_2203_09586` under `IdealSpace`:
 
 - **Strong disconnectivity**: `IdealSpace.StronglyDisconnects`,
   `IdealSpace.not_connectedSpace_of_stronglyDisconnects`,
@@ -95,7 +95,7 @@ All declarations reside in `namespace Papers.«arxiv-2203.09586»` under `IdealS
   `connectedSpace_maximalIdeals_continuousMap_unitInterval_bot_notMem`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_09586
 
@@ -116,9 +116,9 @@ def StronglyDisconnects (𝒮 : Set (Set Y)) : Prop :=
 
 lemma stronglyDisconnects_def (𝒮 : Set (Set Y)) :
     StronglyDisconnects 𝒮 =
-      (∃ A ∈ 𝒮, ∃ B ∈ 𝒮, A.Nonempty ∧ B.Nonempty ∧ A ∪ B = Set.univ ∧ A ∩ B = ∅) := rfl
+      (∃ A ∈ 𝒮, ∃ B ∈ 𝒮, A.Nonempty ∧ B.Nonempty ∧ A ∪ B = Set.univ ∧ A ∩ B = ∅) := by rfl
 
-@[simp, grind =] theorem stronglyDisconnects_iff {𝒮 : Set (Set Y)} :
+@[grind =] theorem stronglyDisconnects_iff {𝒮 : Set (Set Y)} :
     StronglyDisconnects 𝒮 ↔
       ∃ A ∈ 𝒮, ∃ B ∈ 𝒮, A.Nonempty ∧ B.Nonempty ∧ A ∪ B = Set.univ ∧ A ∩ B = ∅ := Iff.rfl
 
@@ -373,7 +373,8 @@ theorem exists_nontrivial_idempotent_hull_partition_of_stronglyDisconnects
   obtain ⟨a, rfl⟩ := (mem_subbasicCloseds_iff X).mp hA
   obtain ⟨b, rfl⟩ := (mem_subbasicCloseds_iff X).mp hB
   have hsup : a ⊔ b = ⊤ :=
-    (hasPartitionOfUnity_iff_maximalIdeals_subset hX).mpr hmax (a ⊔ b) (by rw [hull_sup, hinter])
+    (hasPartitionOfUnity_iff.mp ((hasPartitionOfUnity_iff_maximalIdeals_subset hX).mpr hmax))
+      (a ⊔ b) (by rw [hull_sup, hinter])
   have hmul_univ : hull X (a * b) = Set.univ := Set.eq_univ_of_subset
     ((hull_union_subset_hull_inf X a b).trans (hull_inf_subset_hull_mul X a b)) hunion
   have hmul_le_jac : a * b ≤ Ring.jacobson R := by
@@ -797,7 +798,7 @@ noncomputable def homeomorphMaximalSpectrumContinuousMap (Y : Type*) [Topologica
 @[simp, grind =] theorem homeomorphMaximalSpectrumContinuousMap_apply_asIdeal
     (Y : Type*) [TopologicalSpace Y] [CompactSpace Y] [T2Space Y] (y : Y) :
     (homeomorphMaximalSpectrumContinuousMap Y y).asIdeal =
-      ContinuousMap.idealOfSet ℝ ({y}ᶜ : Set Y) := rfl
+      ContinuousMap.idealOfSet ℝ ({y}ᶜ : Set Y) := by rfl
 
 /-- Evaluating the inverse of `homeomorphMaximalSpectrumContinuousMap Y` at a maximal ideal `s`
 characterizes the point `y : Y` whose vanishing ideal equals `s.asIdeal`. -/

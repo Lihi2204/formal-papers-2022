@@ -10,7 +10,6 @@ module
 -/
 
 public import Mathlib.Algebra.CharP.Two
-public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
@@ -66,9 +65,14 @@ vectorial Boolean functions* (`arXiv:2212.05887v1`).
   `G_H = {I_2}` fixes all of $\mathbb{F}_2^2$, witnessed by
   `exists_counterexample_lm_groups_q2_hyperbola_fixedPoint`; for `q ≥ 3` (hence `q ≥ 4` in
   characteristic `2`), uniqueness holds (`hyperbolaGroup_unique_fixed_point`).
+* Remark `rem:hyperbola` (`apn_sidon_dist5.tex`, lines 394–396) identifies
+  `insert 0 (hyperbolaSet F)` with the graph of `x ↦ x ^ (q - 2)`. Over $\mathbb{F}_2$ (`q = 2`),
+  Lean's totalized `ℕ`-exponent gives `0 ^ (2 - 2) = 0 ^ 0 = 1 ≠ 0 = 0⁻¹`
+  (`exists_counterexample_rem_hyperbola_q2`), so `insert_zero_hyperbolaSet_eq_functionGraph_aesInv`
+  explicitly guards `3 ≤ Fintype.card F`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05887
 
@@ -151,6 +155,11 @@ every point `(x, y) ∈ ellipseSet γ` is either `(0, 1)` or
 `(γ / (t ^ 2 + γ * t + 1), (t ^ 2 + 1) / (t ^ 2 + γ * t + 1))` for a unique `t : F`. -/
 def ellipseParamMap {F : Type*} [Field F] (γ : F) (t : F) : F × F :=
   (γ / (t ^ 2 + γ * t + 1), (t ^ 2 + 1) / (t ^ 2 + γ * t + 1))
+
+/-- Definitional unfolding of `ellipseParamMap`. -/
+theorem ellipseParamMap_def {F : Type*} [Field F] (γ t : F) :
+    ellipseParamMap γ t = (γ / (t ^ 2 + γ * t + 1), (t ^ 2 + 1) / (t ^ 2 + γ * t + 1)) := by
+  rfl
 
 lemma ellipseParamMap_mem {F : Type*} [Field F] [CharP F 2] {γ : F}
     (hγ : Irreducible (X ^ 2 + C γ * X + 1 : F[X])) (t : F) :
@@ -260,6 +269,11 @@ noncomputable def ellipseSetEquivOption {F : Type*} [Field F] [CharP F 2] {γ : 
           _ = (γ * x * y) / x := by rw [hnum_y]
           _ = γ * y := by field_simp [hx]
 
+/-- Application of `ellipseSetEquivOption hγ` to `some t` coerces to `ellipseParamMap γ t`. -/
+theorem ellipseSetEquivOption_apply_some {F : Type*} [Field F] [CharP F 2] {γ : F}
+    (hγ : Irreducible (X ^ 2 + C γ * X + 1 : F[X])) (t : F) :
+    (ellipseSetEquivOption hγ (some t) : F × F) = ellipseParamMap γ t := by rfl
+
 /-- The ellipse `ellipseSet γ` over a finite field `F` of characteristic `2` (with
 `X ^ 2 + γ X + 1` irreducible) has `Fintype.card F + 1` points. -/
 @[simp]
@@ -337,7 +351,8 @@ def hyperbolaGroupHom (F : Type*) [Field F] :
         fin_cases i <;> fin_cases j <;> simp [hyperbolaGroupMat] }
   map_one' := by ext i j; fin_cases i <;> fin_cases j <;> simp [hyperbolaGroupMat]
   map_mul' a b := by
-    ext i j; rw [Units.val_mul]
+    apply Units.ext
+    ext i j
     change (hyperbolaGroupMat (a * b)) i j = (hyperbolaGroupMat a * hyperbolaGroupMat b) i j
     rw [Matrix.mul_apply, Fin.sum_univ_two]
     fin_cases i <;> fin_cases j <;> simp [hyperbolaGroupMat, mul_comm]
@@ -355,7 +370,7 @@ def hyperbolaAction {F : Type*} [Field F] (a : Fˣ) (p : F × F) : F × F :=
 
 @[simp, grind =]
 theorem hyperbolaAction_apply {F : Type*} [Field F] (a : Fˣ) (p : F × F) :
-    hyperbolaAction a p = ((a : F) * p.1, (a⁻¹ : F) * p.2) := rfl
+    hyperbolaAction a p = ((a : F) * p.1, (a⁻¹ : F) * p.2) := by rfl
 
 theorem hyperbolaAction_zero {F : Type*} [Field F] (a : Fˣ) :
     hyperbolaAction a (0, 0) = (0, 0) := by simp [hyperbolaAction]
@@ -476,7 +491,7 @@ def ellipseAction {F : Type*} [Field F] (γ : F) (g p : F × F) : F × F :=
 
 @[simp, grind =]
 theorem ellipseAction_apply {F : Type*} [Field F] (γ : F) (g p : F × F) :
-    ellipseAction γ g p = (g.1 * p.1 + g.2 * p.2, g.2 * p.1 + (g.1 + γ * g.2) * p.2) := rfl
+    ellipseAction γ g p = (g.1 * p.1 + g.2 * p.2, g.2 * p.1 + (g.1 + γ * g.2) * p.2) := by rfl
 
 theorem ellipseAction_zero {F : Type*} [Field F] (γ : F) (g : F × F) :
     ellipseAction γ g (0, 0) = (0, 0) := by simp [ellipseAction]
@@ -672,6 +687,13 @@ noncomputable def ellipseSetToQuadExt {F : Type*} [Field F] {γ : F}
     AdjoinRoot (X ^ 2 + C γ * X + 1 : F[X]) :=
   algebraMap F _ p.1 + algebraMap F _ p.2 * AdjoinRoot.root (X ^ 2 + C γ * X + 1 : F[X])
 
+/-- Definitional unfolding of `ellipseSetToQuadExt`. -/
+theorem ellipseSetToQuadExt_def {F : Type*} [Field F] {γ : F}
+    (hγ : Irreducible (X ^ 2 + C γ * X + 1 : F[X])) (p : F × F) :
+    ellipseSetToQuadExt hγ p =
+      algebraMap F _ p.1 + algebraMap F _ p.2 * AdjoinRoot.root (X ^ 2 + C γ * X + 1 : F[X]) := by
+  rfl
+
 end ConicGroups
 
 section ConicSidon
@@ -717,6 +739,7 @@ private lemma isSidonSet_insert_zero_of_no_three_sum_zero
       subst h; exact hb0 (add_right_cancel (by simpa using hsum : 0 + a = b + a)).symm
     have hbc : b ≠ c := fun h ↦ by subst h; rw [h2] at hsum; exact ha0 hsum
     exact h3 a haS b hbS c hcS hab hac hbc (by rw [add_assoc, ← hsum, h2])
+  rw [isSidonSet_def]
   intro x hx y hy z hz w hw hcard3 hsum
   by_cases hx0 : x = 0
   · subst hx0; exact hzero_case hy hz hw hcard3 hsum
@@ -736,7 +759,7 @@ private lemma isSidonSet_insert_zero_of_no_three_sum_zero
             ext u; simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; tauto
           exact hzero_case hz hx hy (hset ▸ hcard3)
             (by rw [add_comm z 0] at hsum; exact hsum.symm)
-        · exact hS ((Set.mem_insert_iff.mp hx).resolve_left hx0)
+        · exact (isSidonSet_def _).mp hS ((Set.mem_insert_iff.mp hx).resolve_left hx0)
             ((Set.mem_insert_iff.mp hy).resolve_left hy0)
             ((Set.mem_insert_iff.mp hz).resolve_left hz0)
             ((Set.mem_insert_iff.mp hw).resolve_left hw0) hcard3 hsum
@@ -1024,7 +1047,7 @@ private lemma not_isSidonSet_insert_zero_of_three_dvd_hyperbola
     ext <;> simp only [p₁, p₂, p₃, Prod.fst_add, Prod.snd_add, add_zero, ha_inv, ha2_inv]
     · exact CharTwo.add_eq_zero.mp (by rw [← ha_sum]; ring)
     · exact CharTwo.add_eq_zero.mp (by rw [← ha_sum]; ring)
-  exact hS hp1 hp2 hp3 hp0 hcard hsum
+  exact (isSidonSet_def _).mp hS hp1 hp2 hp3 hp0 hcard hsum
 
 private lemma isSidonSet_insert_zero_hyperbolaSet_of_not_three_dvd
     {F : Type*} [Field F] [Fintype F] [CharP F 2] (h3 : ¬ 3 ∣ Fintype.card F - 1) :
@@ -1205,7 +1228,7 @@ theorem isSidonSet_insert_zero_ellipseSet_iff {F : Type*} [Field F] [Finite F] [
         rw [add_zero]; exact CharTwo.add_eq_zero.mp hf
       · have hs := congrArg Prod.snd hsum; simp only [Prod.snd_add, Prod.snd_zero] at hs ⊢
         rw [add_zero]; exact CharTwo.add_eq_zero.mp hs
-    exact hS (Set.mem_insert_of_mem _ hp1) (Set.mem_insert_of_mem _ hp2)
+    exact (isSidonSet_def _).mp hS (Set.mem_insert_of_mem _ hp1) (Set.mem_insert_of_mem _ hp2)
       (Set.mem_insert_of_mem _ hp3) (Set.mem_insert _ _) hcard hsum'
   · intro hnot3
     let _ : Module (ZMod 2) (F × F) := (ZMod.algebra (F × F) 2).toModule

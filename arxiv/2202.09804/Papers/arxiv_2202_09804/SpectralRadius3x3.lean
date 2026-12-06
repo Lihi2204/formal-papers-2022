@@ -49,10 +49,10 @@ Lean axioms.
 ## Source correspondence
 
 * `work8.tex` (`arXiv:2202.09804`):
-  - `\label{rho}` (Lemma 5): `perronRoot_lt_iff_det_scalar_sub_pos`.
-  - `\label{the1}` (Theorem 1, spectral radius bound): `matrixG1_nonneg`,
+  - Appendix, Lemma 5: `perronRoot_lt_iff_det_scalar_sub_pos`.
+  - Section III, Theorem 1 (spectral radius bound): `matrixG1_nonneg`,
     `matrixG1_isIrreducible`, `det_one_sub_matrixG1`, `matrixG1_perronRoot_lt_one`.
-  - `\label{the2}` (Theorem 2, spectral radius bound): `matrixG2_nonneg`,
+  - Section III, Theorem 2 (spectral radius bound): `matrixG2_nonneg`,
     `matrixG2_isIrreducible`, `det_one_sub_matrixG2`, `matrixG2_perronRoot_lt_one`.
 -/
 
@@ -239,7 +239,7 @@ private lemma det_scalar_sub_div_strictMono {B : Matrix (Fin 3) (Fin 3) ℝ}
       div_lt_div_of_pos_left hpos (mul_pos (mul_pos ha₀ ha₁) ha₂) hd₄
     linarith
 
-/-- **Lemma 5 (`\label{rho}`)**: for a nonnegative irreducible $3 \times 3$ real matrix $B$ and
+/-- **Lemma 5 (Appendix)**: for a nonnegative irreducible $3 \times 3$ real matrix $B$ and
 $\lambda^* > 0$ satisfying $B_{ii} < \lambda^*$ for all $i \in \{0, 1, 2\}$, we have
 $\rho(B) < \lambda^*$ if and only if $\det(\lambda^* I - B) > 0$. -/
 theorem perronRoot_lt_iff_det_scalar_sub_pos {B : Matrix (Fin 3) (Fin 3) ℝ}
@@ -326,10 +326,10 @@ private lemma isIrreducible_fin_three_of_cycle {B : Matrix (Fin 3) (Fin 3) ℝ}
     linarith
 
 /-- Entrywise nonnegativity of the CTA-UGT comparison matrix $G_1(\alpha, \beta)$. -/
-theorem matrixG1_nonneg {σ₁ σ₂ l μ α β : ℝ}
+theorem matrixG1_nonneg {σ₁ σ₂ l lBar μ α β : ℝ}
     (hσ₁ : 0 ≤ σ₁) (hσ₂ : 0 ≤ σ₂) (hl : 0 ≤ l) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (i j : Fin 3) :
-    0 ≤ matrixG1 σ₁ σ₂ l μ α β i j := by
+    0 ≤ matrixG1 σ₁ σ₂ l lBar μ α β i j := by
   fin_cases i <;> fin_cases j <;> simp only [matrixG1_def, Matrix.of_apply, gdContractFactor_def]
   · exact hσ₁
   · exact zero_le_one
@@ -342,10 +342,10 @@ theorem matrixG1_nonneg {σ₁ σ₂ l μ α β : ℝ}
   · exact le_trans (abs_nonneg _) (le_max_left _ _)
 
 /-- Entrywise nonnegativity of the ATC-UGT comparison matrix $G_2(\alpha, \beta)$. -/
-theorem matrixG2_nonneg {σ₁ σ₂ l μ α β : ℝ}
+theorem matrixG2_nonneg {σ₁ σ₂ l lBar μ α β : ℝ}
     (hσ₁ : 0 ≤ σ₁) (hσ₂ : 0 ≤ σ₂) (hl : 0 ≤ l) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (i j : Fin 3) :
-    0 ≤ matrixG2 σ₁ σ₂ l μ α β i j := by
+    0 ≤ matrixG2 σ₁ σ₂ l lBar μ α β i j := by
   fin_cases i <;> fin_cases j <;> simp only [matrixG2_def, Matrix.of_apply, gdContractFactor_def]
   · exact hσ₁
   · exact hσ₁
@@ -359,22 +359,22 @@ theorem matrixG2_nonneg {σ₁ σ₂ l μ α β : ℝ}
 
 /-- Irreducibility of the CTA-UGT comparison matrix $G_1(\alpha, \beta)$ when
 $\sigma_1, l, \alpha > 0$ and $\sigma_2, \beta \ge 0$. -/
-theorem matrixG1_isIrreducible {σ₁ σ₂ l μ α β : ℝ}
+theorem matrixG1_isIrreducible {σ₁ σ₂ l lBar μ α β : ℝ}
     (hσ₁ : 0 < σ₁) (hσ₂ : 0 ≤ σ₂) (hl : 0 < l) (hα : 0 < α) (hβ : 0 ≤ β) :
-    (matrixG1 σ₁ σ₂ l μ α β).IsIrreducible := by
+    (matrixG1 σ₁ σ₂ l lBar μ α β).IsIrreducible := by
   refine isIrreducible_fin_three_of_cycle
-    (matrixG1_nonneg (μ := μ) hσ₁.le hσ₂ hl.le hα.le hβ) ?_ ?_ ?_
+    (matrixG1_nonneg (lBar := lBar) (μ := μ) hσ₁.le hσ₂ hl.le hα.le hβ) ?_ ?_ ?_
   · simp [matrixG1_def]
   · simp only [matrixG1_def, Matrix.of_apply]; positivity
   · simp only [matrixG1_def, Matrix.of_apply]; positivity
 
 /-- Irreducibility of the ATC-UGT comparison matrix $G_2(\alpha, \beta)$ when
 $\sigma_1, l, \alpha > 0$ and $\sigma_2, \beta \ge 0$. -/
-theorem matrixG2_isIrreducible {σ₁ σ₂ l μ α β : ℝ}
+theorem matrixG2_isIrreducible {σ₁ σ₂ l lBar μ α β : ℝ}
     (hσ₁ : 0 < σ₁) (hσ₂ : 0 ≤ σ₂) (hl : 0 < l) (hα : 0 < α) (hβ : 0 ≤ β) :
-    (matrixG2 σ₁ σ₂ l μ α β).IsIrreducible := by
+    (matrixG2 σ₁ σ₂ l lBar μ α β).IsIrreducible := by
   refine isIrreducible_fin_three_of_cycle
-    (matrixG2_nonneg (μ := μ) hσ₁.le hσ₂ hl.le hα.le hβ) ?_ ?_ ?_
+    (matrixG2_nonneg (lBar := lBar) (μ := μ) hσ₁.le hσ₂ hl.le hα.le hβ) ?_ ?_ ?_
   · simpa [matrixG2_def] using hσ₁
   · simp only [matrixG2_def, Matrix.of_apply]; positivity
   · simp only [matrixG2_def, Matrix.of_apply]; positivity
@@ -386,9 +386,9 @@ end ComparisonIrreducibility
 section StepSizeBounds
 
 /-- **Equation (21)** of Li and Su: explicit expansion of $\det(I - G_1(\alpha, \beta))$. -/
-theorem det_one_sub_matrixG1 (σ₁ σ₂ l μ α β : ℝ) :
-    (1 - matrixG1 σ₁ σ₂ l μ α β).det =
-      -(α * l) ^ 3 + (1 - gdContractFactor α μ l) *
+theorem det_one_sub_matrixG1 (σ₁ σ₂ l lBar μ α β : ℝ) :
+    (1 - matrixG1 σ₁ σ₂ l lBar μ α β).det =
+      -(α * l) ^ 3 + (1 - gdContractFactor α μ lBar) *
         (-(α * l) ^ 2 - 2 * α * l + (1 - σ₁) * (1 - σ₂) - β * σ₁ * (1 + σ₂)) := by
   rw [Matrix.det_fin_three]
   simp only [Matrix.sub_apply, Matrix.one_apply_eq,
@@ -402,9 +402,9 @@ theorem det_one_sub_matrixG1 (σ₁ σ₂ l μ α β : ℝ) :
   ring
 
 /-- Explicit expansion of $\det(I - G_2(\alpha, \beta))$ for ATC-UGT. -/
-theorem det_one_sub_matrixG2 (σ₁ σ₂ l μ α β : ℝ) :
-    (1 - matrixG2 σ₁ σ₂ l μ α β).det =
-      -σ₁ * (α * l) ^ 3 + (1 - gdContractFactor α μ l) *
+theorem det_one_sub_matrixG2 (σ₁ σ₂ l lBar μ α β : ℝ) :
+    (1 - matrixG2 σ₁ σ₂ l lBar μ α β).det =
+      -σ₁ * (α * l) ^ 3 + (1 - gdContractFactor α μ lBar) *
         (-σ₁ * (α * l) ^ 2 - (1 + σ₁ ^ 2) * α * l +
           (1 - σ₁) * (1 - σ₂) - β * σ₁ * (1 + σ₂)) := by
   rw [Matrix.det_fin_three]
@@ -494,26 +494,29 @@ private lemma gdContractFactor_eq_one_sub_mul {l μ α : ℝ}
   rw [abs_of_nonneg h3, abs_of_nonneg h1]
   exact max_eq_left (by linarith)
 
-/-- **Theorem 1 (spectral radius bound, `\label{the1}`)**: under the step-size conditions
+/-- **Theorem 1 (Section III, spectral radius bound)**: under the step-size conditions
 $0 \le \beta < \frac{(1-\sigma_1)(1-\sigma_2)}{\sigma_1(1+\sigma_2)}$ and
 $0 < \alpha < \mathrm{ctaAlphaUpperBound}(\sigma_1, \sigma_2, l, \mu, \beta)$, the CTA-UGT
 comparison matrix $G_1(\alpha, \beta)$ has Perron root $\rho(G_1(\alpha, \beta)) < 1$. -/
-theorem matrixG1_perronRoot_lt_one {σ₁ σ₂ l μ α β : ℝ}
+theorem matrixG1_perronRoot_lt_one {σ₁ σ₂ l lBar μ α β : ℝ}
     (hσ₁ : σ₁ ∈ Set.Ioo (0 : ℝ) 1) (hσ₂ : σ₂ ∈ Set.Ioo (0 : ℝ) 1)
-    (hμ : 0 < μ) (hμl : μ ≤ l)
+    (hμ : 0 < μ) (hμlBar : μ ≤ lBar) (hlBarl : lBar ≤ l)
     (hβ₀ : 0 ≤ β) (hβ : β < betaUpperBound σ₁ σ₂)
     (hα₀ : 0 < α) (hα : α < ctaAlphaUpperBound σ₁ σ₂ l μ β) :
-    (matrixG1 σ₁ σ₂ l μ α β).perronRoot < 1 := by
-  have hl : 0 < l := lt_of_lt_of_le hμ hμl
-  have hnonneg := matrixG1_nonneg (μ := μ) hσ₁.1.le hσ₂.1.le hl.le hα₀.le hβ₀
-  have hirr := matrixG1_isIrreducible (μ := μ) hσ₁.1 hσ₂.1.le hl hα₀ hβ₀
+    (matrixG1 σ₁ σ₂ l lBar μ α β).perronRoot < 1 := by
+  have hlBar : 0 < lBar := lt_of_lt_of_le hμ hμlBar
+  have hl : 0 < l := lt_of_lt_of_le hlBar hlBarl
+  have hnonneg := matrixG1_nonneg (lBar := lBar) (μ := μ) hσ₁.1.le hσ₂.1.le hl.le hα₀.le hβ₀
+  have hirr := matrixG1_isIrreducible (lBar := lBar) (μ := μ) hσ₁.1 hσ₂.1.le hl hα₀ hβ₀
   rw [ctaAlphaUpperBound_def] at hα
   have hα_s2 : α < (1 - σ₂) / l := lt_of_lt_of_le hα (min_le_left _ _)
   have hαl_s2 : α * l < 1 - σ₂ := (lt_div_iff₀ hl).mp hα_s2
   have hαl_one : α * l < 1 := by linarith [hσ₂.1]
-  have heta : gdContractFactor α μ l = 1 - α * μ :=
-    gdContractFactor_eq_one_sub_mul hμl hα₀ hαl_one
-  have hdiag : ∀ i : Fin 3, matrixG1 σ₁ σ₂ l μ α β i i < 1 := by
+  have hαlBar_one : α * lBar < 1 :=
+    (mul_le_mul_of_nonneg_left hlBarl hα₀.le).trans_lt hαl_one
+  have heta : gdContractFactor α μ lBar = 1 - α * μ :=
+    gdContractFactor_eq_one_sub_mul hμlBar hα₀ hαlBar_one
+  have hdiag : ∀ i : Fin 3, matrixG1 σ₁ σ₂ l lBar μ α β i i < 1 := by
     intro i
     fin_cases i <;> simp only [matrixG1_def, Matrix.of_apply]
     · exact hσ₁.2
@@ -543,26 +546,29 @@ theorem matrixG1_perronRoot_lt_one {σ₁ σ₂ l μ α β : ℝ}
   rw [hid]
   exact mul_pos_of_neg_of_neg (neg_lt_zero.mpr hα₀) hquad
 
-/-- **Theorem 2 (spectral radius bound, `\label{the2}`)**: under the step-size conditions
+/-- **Theorem 2 (Section III, spectral radius bound)**: under the step-size conditions
 $0 \le \beta < \frac{(1-\sigma_1)(1-\sigma_2)}{\sigma_1(1+\sigma_2)}$ and
 $0 < \alpha < \mathrm{atcAlphaUpperBound}(\sigma_1, \sigma_2, l, \mu, \beta)$, the ATC-UGT
 comparison matrix $G_2(\alpha, \beta)$ has Perron root $\rho(G_2(\alpha, \beta)) < 1$. -/
-theorem matrixG2_perronRoot_lt_one {σ₁ σ₂ l μ α β : ℝ}
+theorem matrixG2_perronRoot_lt_one {σ₁ σ₂ l lBar μ α β : ℝ}
     (hσ₁ : σ₁ ∈ Set.Ioo (0 : ℝ) 1) (hσ₂ : σ₂ ∈ Set.Ioo (0 : ℝ) 1)
-    (hμ : 0 < μ) (hμl : μ ≤ l)
+    (hμ : 0 < μ) (hμlBar : μ ≤ lBar) (hlBarl : lBar ≤ l)
     (hβ₀ : 0 ≤ β) (hβ : β < betaUpperBound σ₁ σ₂)
     (hα₀ : 0 < α) (hα : α < atcAlphaUpperBound σ₁ σ₂ l μ β) :
-    (matrixG2 σ₁ σ₂ l μ α β).perronRoot < 1 := by
-  have hl : 0 < l := lt_of_lt_of_le hμ hμl
-  have hnonneg := matrixG2_nonneg (μ := μ) hσ₁.1.le hσ₂.1.le hl.le hα₀.le hβ₀
-  have hirr := matrixG2_isIrreducible (μ := μ) hσ₁.1 hσ₂.1.le hl hα₀ hβ₀
+    (matrixG2 σ₁ σ₂ l lBar μ α β).perronRoot < 1 := by
+  have hlBar : 0 < lBar := lt_of_lt_of_le hμ hμlBar
+  have hl : 0 < l := lt_of_lt_of_le hlBar hlBarl
+  have hnonneg := matrixG2_nonneg (lBar := lBar) (μ := μ) hσ₁.1.le hσ₂.1.le hl.le hα₀.le hβ₀
+  have hirr := matrixG2_isIrreducible (lBar := lBar) (μ := μ) hσ₁.1 hσ₂.1.le hl hα₀ hβ₀
   rw [atcAlphaUpperBound_def] at hα
   have hα_s2 : α < (1 - σ₂) / l := lt_of_lt_of_le hα (min_le_left _ _)
   have hαl_s2 : α * l < 1 - σ₂ := (lt_div_iff₀ hl).mp hα_s2
   have hαl_one : α * l < 1 := by linarith [hσ₂.1]
-  have heta : gdContractFactor α μ l = 1 - α * μ :=
-    gdContractFactor_eq_one_sub_mul hμl hα₀ hαl_one
-  have hdiag : ∀ i : Fin 3, matrixG2 σ₁ σ₂ l μ α β i i < 1 := by
+  have hαlBar_one : α * lBar < 1 :=
+    (mul_le_mul_of_nonneg_left hlBarl hα₀.le).trans_lt hαl_one
+  have heta : gdContractFactor α μ lBar = 1 - α * μ :=
+    gdContractFactor_eq_one_sub_mul hμlBar hα₀ hαlBar_one
+  have hdiag : ∀ i : Fin 3, matrixG2 σ₁ σ₂ l lBar μ α β i i < 1 := by
     intro i
     fin_cases i <;> simp only [matrixG2_def, Matrix.of_apply]
     · exact hσ₁.2

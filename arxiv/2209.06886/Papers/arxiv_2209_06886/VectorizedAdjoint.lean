@@ -10,7 +10,11 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_06886.CalculusAndJacobians
+public import Papers.arxiv_2209_06886.Defs
+public import Mathlib.LinearAlgebra.Matrix.Hadamard
+import Papers.arxiv_2209_06886.CalculusAndJacobians
+import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.Calculus.Deriv.Comp
 
 /-!
 # Vectorized Adjoint Equations for Matrix Multiplication and GCDE
@@ -45,7 +49,7 @@ gradient forms from Equations (4)–(6), (22)–(28), and (30)–(33).
   (Equations (22)–(33)) and Equations (4)–(6).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_06886
 

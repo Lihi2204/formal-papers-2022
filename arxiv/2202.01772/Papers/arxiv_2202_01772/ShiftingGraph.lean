@@ -58,7 +58,7 @@ Compiled source `Paper_Daniel_Collin.tex` (`arXiv:2202.01772`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_01772
 
@@ -68,58 +68,64 @@ variable {V_E K : Type*}
 
 /-- A shifted and differentiated variable $\Delta_{p\tau} x_k^{(q)}$ in a DDAE, represented by its
 variable index `k : K`, shift order `p : ℤ` (`-1 ≤ p`), and differentiation order `q : ℕ`. -/
+@[nolint defsWithUnderscore]
 abbrev ShiftedDiffVar (K : Type*) := Σ (_k : K) (_p : ℤ), ℕ
 
 /-- The equivalence class $[\Delta_{p\tau} x_k] = \{\Delta_{p\tau} x_k^{(q)} \mid q \ge 0\}$
 of all differentiation orders of variable `k` at shift `p` (`-1 ≤ p`). -/
+@[nolint defsWithUnderscore]
 def ShiftEquivClass (k : K) (p : ℤ) : Set (ShiftedDiffVar K) :=
   { v | v.1 = k ∧ v.2.1 = p }
 
 /-- Unfolding of `ShiftEquivClass`. -/
 lemma shiftEquivClass_def (k : K) (p : ℤ) :
-    ShiftEquivClass k p = { v : ShiftedDiffVar K | v.1 = k ∧ v.2.1 = p } := rfl
+    ShiftEquivClass k p = { v : ShiftedDiffVar K | v.1 = k ∧ v.2.1 = p } := by rfl
 
 /-- Membership characterization for `ShiftEquivClass`. -/
 @[simp, grind =]
 theorem mem_shiftEquivClass_iff (k : K) (p : ℤ) (v : ShiftedDiffVar K) :
-    v ∈ ShiftEquivClass k p ↔ v.1 = k ∧ v.2.1 = p := Iff.rfl
+    v ∈ ShiftEquivClass k p ↔ v.1 = k ∧ v.2.1 = p := by exact Iff.rfl
 
 /-- Canonical projection mapping a differentiated variable $\Delta_{p\tau} x_k^{(q)}$ to its
 equivalence-class representative `(k, p)`. -/
+@[nolint defsWithUnderscore]
 def shiftClassOfVar (v : ShiftedDiffVar K) : K × ℤ := (v.1, v.2.1)
 
 /-- Evaluation of `shiftClassOfVar` on `⟨k, p, q⟩`. -/
 @[simp, grind =]
 theorem shiftClassOfVar_mk (k : K) (p : ℤ) (q : ℕ) :
-    shiftClassOfVar (⟨k, p, q⟩ : ShiftedDiffVar K) = (k, p) := rfl
+    shiftClassOfVar (⟨k, p, q⟩ : ShiftedDiffVar K) = (k, p) := by rfl
 
 /-- The **graph of the DDAE** $G = (V_E \dot\cup V_V, E)$ induced by a structural occurrence
 relation `Occurs : V_E → K → ℤ → ℕ → Prop` (requiring `-1 ≤ p` for valid DDAE shifts). -/
+@[nolint defsWithUnderscore]
 def ddaeGraph (Occurs : V_E → K → ℤ → ℕ → Prop) : BipartiteGraph V_E (ShiftedDiffVar K) :=
   BipartiteGraph.ofAdj fun i v ↦ -1 ≤ v.2.1 ∧ Occurs i v.1 v.2.1 v.2.2
 
 /-- Adjacency characterization in `ddaeGraph`. -/
 @[simp, grind =]
 theorem ddaeGraph_adj (Occurs : V_E → K → ℤ → ℕ → Prop) (i : V_E) (v : ShiftedDiffVar K) :
-    (ddaeGraph Occurs).Adj i v ↔ -1 ≤ v.2.1 ∧ Occurs i v.1 v.2.1 v.2.2 := Iff.rfl
+    (ddaeGraph Occurs).Adj i v ↔ -1 ≤ v.2.1 ∧ Occurs i v.1 v.2.1 v.2.2 := by exact Iff.rfl
 
 /-- The **shifting graph** $G^S = (V^S_E \dot\cup V^S_V, E^S)$ induced by `Occurs`, connecting
 equation node `i` to equivalence class `(k, p)` iff `-1 ≤ p` and some differentiation order `q`
 of $\Delta_{p\tau} x_k$ occurs in equation `i`. -/
+@[nolint defsWithUnderscore]
 def shiftingGraph (Occurs : V_E → K → ℤ → ℕ → Prop) : BipartiteGraph V_E (K × ℤ) :=
   BipartiteGraph.ofAdj fun i kp ↦ -1 ≤ kp.2 ∧ ∃ q : ℕ, Occurs i kp.1 kp.2 q
 
 /-- Adjacency characterization in `shiftingGraph`. -/
 @[simp, grind =]
 theorem shiftingGraph_adj (Occurs : V_E → K → ℤ → ℕ → Prop) (i : V_E) (kp : K × ℤ) :
-    (shiftingGraph Occurs).Adj i kp ↔ -1 ≤ kp.2 ∧ ∃ q : ℕ, Occurs i kp.1 kp.2 q := Iff.rfl
+    (shiftingGraph Occurs).Adj i kp ↔ -1 ≤ kp.2 ∧ ∃ q : ℕ, Occurs i kp.1 kp.2 q := by
+  exact Iff.rfl
 
 /-- An edge in `ddaeGraph Occurs` projects under `shiftClassOfVar` to an edge in
 `shiftingGraph Occurs`. -/
 theorem shiftingGraph_adj_of_ddaeGraph_adj {Occurs : V_E → K → ℤ → ℕ → Prop} {i : V_E}
     {v : ShiftedDiffVar K} (h : (ddaeGraph Occurs).Adj i v) :
-    (shiftingGraph Occurs).Adj i (shiftClassOfVar v) :=
-  ⟨h.1, v.2.2, h.2⟩
+    (shiftingGraph Occurs).Adj i (shiftClassOfVar v) := by
+  exact ⟨h.1, v.2.2, h.2⟩
 
 /-- Adjacency in `shiftingGraph Occurs` is equivalent to the existence of a witness in
 `ddaeGraph Occurs` within the corresponding shift equivalence class. -/
@@ -136,15 +142,26 @@ theorem shiftingGraph_adj_iff_exists_ddaeGraph_adj (Occurs : V_E → K → ℤ �
 /-- A matching `M` in `shiftingGraph Occurs` is a **highest-shift matching** in the sense of the
 Pantelides algorithm if it is a bipartite matching, never matches negative-shift classes (`p = -1`),
 and only matches variables `(k, p)` of maximal occurring shift order `p` for index `k`. -/
+@[nolint defsWithUnderscore]
 def IsHighestShiftMatching (Occurs : V_E → K → ℤ → ℕ → Prop) (M : Set (V_E × (K × ℤ))) : Prop :=
   (shiftingGraph Occurs).IsMatching M ∧
     ∀ ⦃i : V_E⦄ ⦃k : K⦄ ⦃p : ℤ⦄, (i, (k, p)) ∈ M →
       0 ≤ p ∧ ∀ ⦃i' : V_E⦄ ⦃p' : ℤ⦄ ⦃q' : ℕ⦄, Occurs i' k p' q' → p' ≤ p
 
+/-- Characterization of `IsHighestShiftMatching`. -/
+theorem isHighestShiftMatching_iff (Occurs : V_E → K → ℤ → ℕ → Prop)
+    (M : Set (V_E × (K × ℤ))) :
+    IsHighestShiftMatching Occurs M ↔
+      (shiftingGraph Occurs).IsMatching M ∧
+        ∀ ⦃i : V_E⦄ ⦃k : K⦄ ⦃p : ℤ⦄, (i, (k, p)) ∈ M →
+          0 ≤ p ∧ ∀ ⦃i' : V_E⦄ ⦃p' : ℤ⦄ ⦃q' : ℕ⦄, Occurs i' k p' q' → p' ≤ p := by
+  exact Iff.rfl
+
 /-- Every highest-shift matching is a bipartite matching in `shiftingGraph Occurs`. -/
 theorem IsHighestShiftMatching.isMatching {Occurs : V_E → K → ℤ → ℕ → Prop}
     {M : Set (V_E × (K × ℤ))} (hM : IsHighestShiftMatching Occurs M) :
-    (shiftingGraph Occurs).IsMatching M := hM.1
+    (shiftingGraph Occurs).IsMatching M := by
+  exact ((isHighestShiftMatching_iff Occurs M).mp hM).1
 
 end DDAEGraphs
 
@@ -154,20 +171,22 @@ variable {V_E V_V : Type*}
 
 /-- An equation node `F_j : V_E` is **exposed** with respect to a matching `M : Set (V_E × V_V)` if
 no edge of `M` is incident to `F_j`. -/
+@[nolint defsWithUnderscore]
 def IsExposed (M : Set (V_E × V_V)) (F_j : V_E) : Prop :=
   ∀ v : V_V, (F_j, v) ∉ M
 
 /-- Unfolding of `IsExposed`. -/
 lemma isExposed_def (M : Set (V_E × V_V)) (F_j : V_E) :
-    IsExposed M F_j = ∀ v : V_V, (F_j, v) ∉ M := rfl
+    IsExposed M F_j = ∀ v : V_V, (F_j, v) ∉ M := by rfl
 
 /-- Characterization of `IsExposed`. -/
 @[simp, grind =]
 theorem isExposed_iff (M : Set (V_E × V_V)) (F_j : V_E) :
-    IsExposed M F_j ↔ ∀ v : V_V, (F_j, v) ∉ M := Iff.rfl
+    IsExposed M F_j ↔ ∀ v : V_V, (F_j, v) ∉ M := by exact Iff.rfl
 
 /-- An elementary 2-edge alternating step `(F_i, v_k, F_ℓ)` with respect to `M` in `G`:
 `(F_i, v_k) ∈ E(G) \ M` is a non-matching edge and `(F_ℓ, v_k) ∈ M` is a matching edge. -/
+@[nolint defsWithUnderscore]
 def IsAltStep (G : BipartiteGraph V_E V_V) (M : Set (V_E × V_V))
     (F_i : V_E) (v_k : V_V) (F_l : V_E) : Prop :=
   (F_i, v_k) ∈ G.edgeSet \ M ∧ (F_l, v_k) ∈ M
@@ -175,13 +194,13 @@ def IsAltStep (G : BipartiteGraph V_E V_V) (M : Set (V_E × V_V))
 /-- Unfolding of `IsAltStep`. -/
 lemma isAltStep_def (G : BipartiteGraph V_E V_V) (M : Set (V_E × V_V))
     (F_i : V_E) (v_k : V_V) (F_l : V_E) :
-    IsAltStep G M F_i v_k F_l = ((F_i, v_k) ∈ G.edgeSet \ M ∧ (F_l, v_k) ∈ M) := rfl
+    IsAltStep G M F_i v_k F_l = ((F_i, v_k) ∈ G.edgeSet \ M ∧ (F_l, v_k) ∈ M) := by rfl
 
 /-- Characterization of `IsAltStep`. -/
 @[simp, grind =]
 theorem isAltStep_iff (G : BipartiteGraph V_E V_V) (M : Set (V_E × V_V))
     (F_i : V_E) (v_k : V_V) (F_l : V_E) :
-    IsAltStep G M F_i v_k F_l ↔ (F_i, v_k) ∈ G.edgeSet \ M ∧ (F_l, v_k) ∈ M := Iff.rfl
+    IsAltStep G M F_i v_k F_l ↔ (F_i, v_k) ∈ G.edgeSet \ M ∧ (F_l, v_k) ∈ M := by exact Iff.rfl
 
 /-- A nonempty simple **alternating path** with respect to `M` in `G` from `F_start` to `F_end`,
 represented by its list of 2-step segments `steps : List (V_E × V_V × V_E)` with pairwise distinct
@@ -205,13 +224,17 @@ structure AltPath (G : BipartiteGraph V_E V_V) (M : Set (V_E × V_V))
   /-- All variable nodes traversed along the path are pairwise distinct. -/
   nodup_vars : (steps.map fun s ↦ s.2.1).Nodup
 
+attribute [nolint defsWithUnderscore] AltPath.steps
+
 /-- Existence of a simple alternating path from `F_start` to `F_end` with respect to `M` in `G`. -/
+@[nolint defsWithUnderscore]
 def ExistsAltPath (G : BipartiteGraph V_E V_V) (M : Set (V_E × V_V))
     (F_start F_end : V_E) : Prop :=
   Nonempty (AltPath G M F_start F_end)
 
 /-- The set $C_{F_j}$ of equation nodes reachable from an exposed node `F_j` via alternating
 paths with respect to `M` in `G`. -/
+@[nolint defsWithUnderscore]
 def reachableEquations (G : BipartiteGraph V_E V_V) (M : Set (V_E × V_V))
     (F_j : V_E) : Set V_E :=
   { F_k : V_E | ExistsAltPath G M F_j F_k }
@@ -220,7 +243,7 @@ def reachableEquations (G : BipartiteGraph V_E V_V) (M : Set (V_E × V_V))
 @[simp, grind =]
 theorem mem_reachableEquations_iff (G : BipartiteGraph V_E V_V) (M : Set (V_E × V_V))
     (F_j F_k : V_E) :
-    F_k ∈ reachableEquations G M F_j ↔ ExistsAltPath G M F_j F_k := Iff.rfl
+    F_k ∈ reachableEquations G M F_j ↔ ExistsAltPath G M F_j F_k := by exact Iff.rfl
 
 /-- Every equation node in `reachableEquations G M F_j` is incident to a matching edge in `M`. -/
 theorem exists_matched_of_mem_reachableEquations {G : BipartiteGraph V_E V_V}
@@ -247,6 +270,7 @@ theorem notMem_reachableEquations_self {G : BipartiteGraph V_E V_V}
 
 /-- Single-step alternating reachability from `F_j`: `AltStepRel G M F_i F_l` holds iff there is
 some variable node `v` forming an alternating step `(F_i, v, F_l)`. -/
+@[nolint defsWithUnderscore]
 def AltStepRel (G : BipartiteGraph V_E V_V) (M : Set (V_E × V_V)) (F_i F_l : V_E) : Prop :=
   ∃ v : V_V, IsAltStep G M F_i v F_l
 
@@ -512,17 +536,33 @@ variable {V_E K : Type*}
 **explicit** in the graph of the DDAE `ddaeGraph Occurs` if every alternating step
 `(F_i, (k, p), F_l) ∈ C` is connected in `ddaeGraph Occurs` through a common differentiation order
 `q : ℕ` (so the path already exists in $G$ without differentiating equations). -/
+@[nolint defsWithUnderscore]
 def IsExplicitConnection (Occurs : V_E → K → ℤ → ℕ → Prop)
     (C : Set (V_E × (K × ℤ) × V_E)) : Prop :=
   ∀ ⦃F_i F_l : V_E⦄ ⦃k : K⦄ ⦃p : ℤ⦄, (F_i, (k, p), F_l) ∈ C →
     ∃ q : ℕ, (ddaeGraph Occurs).Adj F_i ⟨k, p, q⟩ ∧ (ddaeGraph Occurs).Adj F_l ⟨k, p, q⟩
 
+/-- Characterization of `IsExplicitConnection`. -/
+theorem isExplicitConnection_iff (Occurs : V_E → K → ℤ → ℕ → Prop)
+    (C : Set (V_E × (K × ℤ) × V_E)) :
+    IsExplicitConnection Occurs C ↔
+      ∀ ⦃F_i F_l : V_E⦄ ⦃k : K⦄ ⦃p : ℤ⦄, (F_i, (k, p), F_l) ∈ C →
+        ∃ q : ℕ, (ddaeGraph Occurs).Adj F_i ⟨k, p, q⟩ ∧ (ddaeGraph Occurs).Adj F_l ⟨k, p, q⟩ := by
+  exact Iff.rfl
+
 /-- A connection `C : Set (V_E × (K × ℤ) × V_E)` in `shiftingGraph Occurs` is **implicit** if it is
 not explicit in `ddaeGraph Occurs` (requiring differentiation of equations whose variable
 occurrences in equivalence class $[\Delta_{p\tau} x_k]$ have lower differentiation order). -/
+@[nolint defsWithUnderscore]
 def IsImplicitConnection (Occurs : V_E → K → ℤ → ℕ → Prop)
     (C : Set (V_E × (K × ℤ) × V_E)) : Prop :=
   ¬ IsExplicitConnection Occurs C
+
+/-- Characterization of `IsImplicitConnection`. -/
+theorem isImplicitConnection_iff (Occurs : V_E → K → ℤ → ℕ → Prop)
+    (C : Set (V_E × (K × ℤ) × V_E)) :
+    IsImplicitConnection Occurs C ↔ ¬ IsExplicitConnection Occurs C := by
+  exact Iff.rfl
 
 end ExplicitImplicit
 

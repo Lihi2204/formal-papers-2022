@@ -45,10 +45,10 @@ chord intersections.
 ## Source correspondence
 
 - `Orientation-preserving-version-January-2022.tex`, Section 3,
-  Lemma 5 (`\label{lem:chords}`, lines 205–233):
+  Lemma 5 (lines 205–233):
   `Papers.arxiv_2201_05879.circleChord_inter_nonempty_iff_isOrientedSeq`.
 - `Orientation-preserving-version-January-2022.tex`, Section 3,
-  Proposition 6 (`\label{prop:chords}`, lines 234–253):
+  Proposition 6 (lines 234–253):
   `Papers.arxiv_2201_05879.hasChordProperty_iff_forall_quadruple_isOrientedSeq`.
 - `Orientation-preserving-version-January-2022.tex`, Section 3,
   Theorem 7(a)–(b) and Abstract (lines 37–43, 254–318):
@@ -57,7 +57,7 @@ chord intersections.
   `Papers.arxiv_2201_05879.chordPropertySubmonoid`,
   `Papers.arxiv_2201_05879.chordPropertySubmonoid_eq_orientationSubmonoid`.
 - `Orientation-preserving-version-January-2022.tex`, Section 3,
-  Figure 3.1 (`\label{fig:chords}`, lines 188–198):
+  Figure 3.1 (lines 188–198):
   `Papers.arxiv_2201_05879.fig1_chords_intersect`, `Papers.arxiv_2201_05879.fig1MapB`,
   `Papers.arxiv_2201_05879.fig1MapB_mem_orientationReversingSet`,
   `Papers.arxiv_2201_05879.fig1MapB_mem_orientationSet`,
@@ -68,7 +68,7 @@ chord intersections.
   `Papers.arxiv_2201_05879.fig1MapC_notMem_orientationSet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_05879
 
@@ -773,7 +773,7 @@ theorem hasChordProperty_iff_mem_orientationSet {n : ℕ} (α : Fin n → Fin n)
 
 /-- The submonoid of $\mathrm{End}(\mathrm{Fin}\,n)$ consisting of all transformations satisfying
 the Euclidean chord intersection property. -/
-def chordPropertySubmonoid (n : ℕ) : Submonoid (Function.End (Fin n)) where
+@[expose] def chordPropertySubmonoid (n : ℕ) : Submonoid (Function.End (Fin n)) where
   carrier := {α | HasChordProperty α}
   one_mem' := hasChordProperty_id
   mul_mem' hα hβ := hasChordProperty_iff.mpr fun a b c d h ↦
@@ -810,7 +810,7 @@ theorem fig1_chords_intersect : (circleChord 4 1 3 ∩ circleChord 4 0 2).Nonemp
 
 /-- The four-point transformation $0 \mapsto 0, 1 \mapsto 0, 2 \mapsto 3, 3 \mapsto 2$ on
 $\mathrm{Fin}\,4$. -/
-def fig1MapB : Fin 4 → Fin 4 := ![0, 0, 3, 2]
+@[expose] def fig1MapB : Fin 4 → Fin 4 := ![0, 0, 3, 2]
 
 lemma fig1MapB_def : fig1MapB = ![0, 0, 3, 2] := rfl
 
@@ -845,7 +845,7 @@ theorem fig1MapB_chords_intersect :
 
 /-- The four-point permutation $0 \mapsto 0, 1 \mapsto 1, 2 \mapsto 3, 3 \mapsto 2$ on
 $\mathrm{Fin}\,4$. -/
-def fig1MapC : Fin 4 → Fin 4 := ![0, 1, 3, 2]
+@[expose] def fig1MapC : Fin 4 → Fin 4 := ![0, 1, 3, 2]
 
 lemma fig1MapC_def : fig1MapC = ![0, 1, 3, 2] := rfl
 

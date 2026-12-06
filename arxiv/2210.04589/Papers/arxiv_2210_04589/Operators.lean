@@ -28,7 +28,7 @@ Systems* (`arXiv:2210.04589v1`) on top of `LeibnizTriple.Algebra` and
 - Semidirect lift `liftSemidirect` (Proposition 3.5), graph characterization `graphSubmodule`
   (Proposition 3.6), and Nijenhuis lift `nijenhuisLift` (Proposition 3.7).
 - Compatible relative Rota–Baxter operators (`AreCompatible`), polarized compatibility equations
-  (`IsCompatibilityEq`, `IsCompatibilityPair`, Eq. `\label{283.22}`), Lemma 3.9 over fields with
+  (`IsCompatibilityEq`, `IsCompatibilityPair`, Eq. (3.2)), Lemma 3.9 over fields with
   `|F| ≥ 3` (`areCompatible_iff_isCompatibilityPair_of_exists_ne_zero_one`), and Proposition 3.10
   (`isNijenhuis_comp_symm_of_isCompatibilityPair`, `isNijenhuis_comp_symm_of_areCompatible`,
   `isNijenhuis_comp_symm_left_of_areCompatible`).
@@ -62,12 +62,12 @@ Systems* (`arXiv:2210.04589v1`) on top of `LeibnizTriple.Algebra` and
 - `main.tex`, Section 3, Definition 3.1: `IsRotaBaxter`.
 - Section 3, Example 3.2: `twoDimLTS`, `mat2Lin`, `linearMap_prod_eq_mat2Lin`,
   `isRotaBaxter_twoDimLTS_iff_of_two_ne_zero`.
-- Section 3, Definition 3.3 (`\label{def283.2}`, Eq. `\label{282.3}`) and Remark 3.4:
+- Section 3, Definition 3.3 (Eq. (3.1)) and Remark 3.4:
   `IsRelRotaBaxter`, `isRelRotaBaxter_adjoint_iff`.
 - Section 3, Proposition 3.5: `liftSemidirect`, `isRotaBaxter_liftSemidirect_iff`.
 - Section 3, Proposition 3.6: `graphSubmodule`, `isClosed_graphSubmodule_iff`.
 - Section 3, Proposition 3.7: `IsNijenhuis`, `nijenhuisLift`, `isNijenhuis_nijenhuisLift_iff`.
-- Section 3, Definition 3.8, Lemma 3.9 (Eq. `\label{283.22}`), and Proposition 3.10:
+- Section 3, Definition 3.8, Lemma 3.9 (Eq. (3.2)), and Proposition 3.10:
   `AreCompatible`, `IsCompatibilityEq`, `IsCompatibilityPair`,
   `areCompatible_iff_isCompatibilityPair_of_exists_ne_zero_one`,
   `isNijenhuis_comp_symm_of_areCompatible`, `isNijenhuis_comp_symm_left_of_areCompatible`.
@@ -77,7 +77,7 @@ Systems* (`arXiv:2210.04589v1`) on top of `LeibnizTriple.Algebra` and
 - Example 3.2 (`arXiv:2210.04589v1`): when `2 = 0`, `LinearMap.id` is Rota–Baxter
   (`isRotaBaxter_id_of_char_two`), so the two-family classification requires `2 ≠ 0`
   (`isRotaBaxter_twoDimLTS_iff_of_two_ne_zero`).
-- Lemma 3.9 and Proposition 3.10 (`arXiv:2210.04589v1`): equivalence with Eq. `\label{283.22}`
+- Lemma 3.9 and Proposition 3.10 (`arXiv:2210.04589v1`): equivalence with Eq. (3.2)
   and the induced Nijenhuis property require a scalar `c ≠ 0, 1` (`|F| ≥ 3`). See
   `README.md#formalization-notes` for characteristic-`2` counterexamples.
 -/
@@ -774,5 +774,10 @@ theorem isRotaBaxter_twoDimLTS_iff_of_two_ne_zero {F : Type u} [Field F] (h2 : (
       · simp
 
 end TwoDimExample
+
+attribute [nolint defsWithUnderscore]
+  AreCompatible IsCompatibilityEq IsCompatibilityPair IsNijenhuis
+  IsRelRotaBaxter IsRotaBaxter graphSubmodule liftSemidirect mat2Lin
+  nijenhuisLift twoDimLTS
 
 end Papers.arxiv_2210_04589

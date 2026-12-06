@@ -36,18 +36,18 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
 Formalizes the quadratic-form theory of Gardini, Greco, and Trivisano (`arXiv:2212.09544v1`):
 * Centering matrix `M = I - n⁻¹ 1 1ᵀ` and the quadratic-form representation of `samplingVariance`
-  (Section 3.1, `\eqref{eq:var_nu}`).
+  (Section 3.1, Eq. (3)).
 * Spectral representation of quadratic forms `xᵀ A x` under `𝒩_p(0, Σ)` with `Σ = Lᵀ L` as
   weighted sums of independent `χ²_1` variables, restriction to positive eigenvalues, and trace /
   nonzero-eigenvalue coincidence between `L M Lᵀ`, `√Σ M √Σ`, and `Zᵀ M Z K⁻¹`
-  (Appendix B, `\eqref{eq:can_QF}`–`\eqref{eq:c_lin_QF}`, and Section 3.1).
+  (Appendix B, Eqs. (24)–(25), and Section 3.1).
 * Conditional law, expectation, and variance of `V_ν | σ²`, existence of a zero eigenvalue, the
   i.i.d. benchmark model `K_ν = I_n` (`V | σ² ~ Gamma((n-1)/2, ((n-1)/2) / σ²)` and
   `𝔼[V | σ²] = σ²`, Section 3.2), and the Sørbye–Rue counterexample showing that scalar
   normalization of `K_ν` equates conditional means while leaving conditional variances and marginal
-  distributions distinct (Section 3.1, `\eqref{eq:qf}`).
+  distributions distinct (Section 3.1, Eq. (4)).
 * Box (1954) two-moment Gamma approximation parameters `α̃ ≥ 1/2` and exact first-two-moment
-  matching (Section 3.2, `\eqref{eq:approx_qf}`–`\eqref{eq:tildes}`).
+  matching (Section 3.2, Eqs. (11)–(12)).
 -/
 
 public section
@@ -133,7 +133,7 @@ lemma trace_centeringMatrix [Nonempty ι] :
     Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
   field_simp
 
-/-- Quadratic-form expression for `samplingVariance ν` (`\eqref{eq:var_nu}`). -/
+/-- Quadratic-form expression for `samplingVariance ν` (Eq. (3)). -/
 lemma samplingVariance_eq_inner_centeringMatrix (ν : EuclideanSpace ℝ ι) :
     samplingVariance ν.ofLp =
       ⟪ν, (centeringMatrix ι).toEuclideanLin ν⟫ / ((Fintype.card ι : ℝ) - 1) := by
@@ -142,7 +142,7 @@ lemma samplingVariance_eq_inner_centeringMatrix (ν : EuclideanSpace ℝ ι) :
   congr 1
   simp [PiLp.inner_apply, dotProduct, Matrix.toEuclideanLin, Matrix.toLpLin_apply, mul_comm]
 
-/-- Design-matrix pullback of `samplingVariance (Z.toEuclideanLin γ)` (`\eqref{eq:var_nu}`). -/
+/-- Design-matrix pullback of `samplingVariance (Z.toEuclideanLin γ)` (Eq. (3)). -/
 lemma samplingVariance_mulVec_eq {κ : Type*} [Fintype κ] [DecidableEq κ]
     (Z : Matrix ι κ ℝ) (γ : EuclideanSpace ℝ κ) :
     samplingVariance (Z.toEuclideanLin γ).ofLp =
@@ -194,7 +194,7 @@ theorem multivariateGaussian_zero_eq_map_transpose (L : Matrix κ ι ℝ) :
 
 /-- Spectral representation of a Gaussian quadratic form: for `Σ = Lᵀ * L` and symmetric `A`,
 `x ↦ ⟪x, A x⟫` under `𝒩(0, Σ)` has the law of `∑ i, λ_i W_i` with `W_i ~ χ²_1` i.i.d. and
-`λ = eig(L * A * Lᵀ)` (`\eqref{eq:c_lin_QF}`). -/
+`λ = eig(L * A * Lᵀ)` (Eq. (25)). -/
 theorem multivariateGaussian_map_inner_eq_sum_chiSquared (L : Matrix κ ι ℝ)
     {A : Matrix ι ι ℝ} (hA : A.IsHermitian) :
     let B := L * A * Lᵀ
@@ -243,7 +243,7 @@ lemma eigenvalues_nonneg_of_posSemidef (L : Matrix κ ι ℝ) {A : Matrix ι ι 
     simpa [B, Matrix.conjTranspose_eq_transpose_of_trivial] using hA.mul_mul_conjTranspose_same L
   exact hBpsd.eigenvalues_nonneg i
 
-/-- Positive-eigenvalue restriction of the quadratic-form law (`\eqref{eq:c_lin_QF}`):
+/-- Positive-eigenvalue restriction of the quadratic-form law (Eq. (25)):
 when `A.PosSemidef`, the sum over all `κ` reduces to the sum over the positive-eigenvalue
 subtype `{i : κ // 0 < hB.eigenvalues i}`. -/
 theorem multivariateGaussian_map_inner_eq_sum_pos_chiSquared (L : Matrix κ ι ℝ)
@@ -290,7 +290,7 @@ private lemma trace_mul_pow_comm {m n : Type*} [Fintype m] [DecidableEq m]
   rw [hpow d, Matrix.trace_mul_cycle, ← pow_succ']
 
 /-- Trace coincidence for every power `k ≥ 1` between `L * M * Lᵀ`, `M * S`, and
-`Zᵀ * M * Z * K⁻¹` when `S = Z * K⁻¹ * Zᵀ` and `L = (CFC.sqrt K⁻¹) * Zᵀ` (`\eqref{eq:qf}`). -/
+`Zᵀ * M * Z * K⁻¹` when `S = Z * K⁻¹ * Zᵀ` and `L = (CFC.sqrt K⁻¹) * Zᵀ` (Eq. (4)). -/
 theorem trace_pow_eq_trace_pow {p : Type*} [Fintype p] [DecidableEq p]
     (M : Matrix ι ι ℝ) (Z : Matrix ι p ℝ) {K : Matrix p p ℝ} (hK : K.PosDef)
     {k : ℕ} (hk : 1 ≤ k) :
@@ -377,7 +377,7 @@ theorem filter_map_eigenvalues_sandwich_eq_sqrt (L : Matrix κ ι ℝ)
 
 end GaussianQuadraticForm
 
-/-! ### 3. Conditional distribution, moments, and Sørbye–Rue limitation (`sec:distr_V`) -/
+/-! ### 3. Conditional distribution, moments, and Sørbye–Rue limitation (Section 3.1) -/
 
 section ConditionalMoments
 
@@ -400,7 +400,7 @@ theorem exists_zero_eigenvalue_centering_mul [Nonempty ι] (S : Matrix ι ι ℝ
 
 /-- Conditional distribution of the sampling variance `V_ν | σ²` as a weighted sum of independent
 `χ²_1` variables with weights `(σ² / (n - 1)) λ_k`, where `λ_k` are the eigenvalues of
-`√S M √S` (`3_Balanced_priors.tex` L29–30, `\eqref{eq:qf}`). -/
+`√S M √S` (`3_Balanced_priors.tex` L29–30, Eq. (4)). -/
 theorem map_samplingVariance_multivariateGaussian {S : Matrix ι ι ℝ} (hS : S.PosSemidef)
     {σSq : ℝ} (hσ : 0 < σSq) :
     let B := (CFC.sqrt S) * centeringMatrix ι * (CFC.sqrt S)
@@ -446,7 +446,7 @@ private lemma memLp_id_chiSquared_one :
   rw [TauCeti.Probability.chiSquaredMeasure_eq_gammaMeasure zero_lt_one]
   exact TauCeti.Probability.memLp_id_gammaMeasure (by positivity) (by positivity)
 
-/-- Conditional expectation `𝔼[V_ν | σ²] = (σ² / (n - 1)) ∑_k λ_k` (`\eqref{eq:qf}`). -/
+/-- Conditional expectation `𝔼[V_ν | σ²] = (σ² / (n - 1)) ∑_k λ_k` (Eq. (4)). -/
 theorem integral_samplingVariance_multivariateGaussian {S : Matrix ι ι ℝ} (hS : S.PosSemidef)
     {σSq : ℝ} (hσ : 0 < σSq) :
     let B := (CFC.sqrt S) * centeringMatrix ι * (CFC.sqrt S)
@@ -488,7 +488,7 @@ theorem integral_samplingVariance_multivariateGaussian {S : Matrix ι ι ℝ} (h
     integral_map (measurable_linear_pi _).aemeasurable (by fun_prop), (hsum_int Finset.univ).2]
   simp_rw [c, hint_ev, mul_one, ← Finset.mul_sum]
 
-/-- Conditional variance `𝕍[V_ν | σ²] = (σ² / (n - 1))² ∑_k 2 λ_k²` (`\eqref{eq:qf}`). -/
+/-- Conditional variance `𝕍[V_ν | σ²] = (σ² / (n - 1))² ∑_k 2 λ_k²` (Eq. (4)). -/
 theorem variance_samplingVariance_multivariateGaussian {S : Matrix ι ι ℝ} (hS : S.PosSemidef)
     {σSq : ℝ} (hσ : 0 < σSq) :
     let B := (CFC.sqrt S) * centeringMatrix ι * (CFC.sqrt S)
@@ -696,7 +696,7 @@ private lemma lintegral_exp_neg_samplingVariance_fin3
     congr 1; refine Finset.prod_congr rfl fun j _ ↦ ?_; norm_num; ring
   rw [hprod, hS.det_one_sub_smul_sqrt_mul_mul_sqrt_eq_det_one_sub_smul_mul]
 
-/-- Sørbye–Rue scaling (`sec:distr_V`, L38–50): two `3 × 3` PSD matrices normalized so that
+/-- Sørbye–Rue scaling (Section 3.1, L38–50): two `3 × 3` PSD matrices normalized so that
 `𝔼[V_ν | σ²] = σ²` identically have strictly different conditional variances (`σ⁴` vs `2 σ⁴`)
 and distinct marginal laws under any `B2(b, p, q)` prior on `σ²`. -/
 theorem sorbyeRue_different_variances_and_marginals :
@@ -861,7 +861,7 @@ theorem sorbyeRue_different_variances_and_marginals :
 
 end ConditionalMoments
 
-/-! ### 4. Box (1954) Gamma approximation (`eq:approx_qf`, `eq:tildes`) -/
+/-! ### 4. Box (1954) Gamma approximation (Eqs. (11)–(12)) -/
 
 section BoxApproximation
 
@@ -941,7 +941,7 @@ theorem boxTildeAlpha_eq_half_iff {lam : ι → ℝ}
     · exact absurd h hnot
 
 /-- Exact first-two-moment matching of Box's (1954) `Gamma(α̃, β̃ / σ²)` approximation
-(`eq:approx_qf`–`eq:tildes`). -/
+(Eqs. (11)–(12)). -/
 theorem boxGamma_moment_match {n : ℕ} (hn : 2 ≤ n) {σSq : ℝ} (hσ : 0 < σSq)
     {lam : ι → ℝ} (hnonneg : ∀ i, 0 ≤ lam i) (hpos : ∃ i, 0 < lam i) :
     ∫ v, v ∂ProbabilityTheory.gammaMeasure (boxTildeAlpha lam) (boxTildeBeta n lam / σSq) =

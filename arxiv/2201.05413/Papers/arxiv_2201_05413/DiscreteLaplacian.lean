@@ -63,8 +63,11 @@ for Sparse Linear Systems with Applications to PDEs* (`arXiv:2201.05413v1`,
   `nnzPercentage_blockJacobiPrecond_le`, `nnzDensity_cube3DDirichletMatrix_le_seven_div`,
   `tendsto_nnzDensity_cube3DDirichletMatrix`.
 - **Polynomial FEM Basis Hierarchy `P_1 ⊂ P_2 ⊂ P_3 ⊂ P_4`**:
-  `card_principalLattice_strictMono`, `tetrahedralLagrange_dof_p1_to_p4`, `polyFunSubmodule_mono`,
-  `polyFunSubmodule_strictMono`, `infDist_subspace_anti`,
+  `card_principalLattice_strictMono`, `triangularLagrange_dof_p1_to_p4`,
+  `tetrahedralLagrange_dof_p1_to_p4`, `globalTriangularLagrangeDof`,
+  `globalTriangularLagrangeDof_single_triangle`, `globalTriangularLagrangeDof_mono`,
+  `globalTriangularLagrangeDof_strictMono`, `table7_2d_lagrange_dof_exact`,
+  `polyFunSubmodule_mono`, `polyFunSubmodule_strictMono`, `infDist_subspace_anti`,
   `norm_sub_galerkinProjector_le_mul_infDist_of_le`,
   `norm_sub_galerkinProjector_le_sqrt_mul_infDist_of_le`,
   `apply_sub_galerkinProjector_anti_subspace`,
@@ -73,15 +76,17 @@ for Sparse Linear Systems with Applications to PDEs* (`arXiv:2201.05413v1`,
 
 ## Source correspondence
 
-- Section 2.2 (`\label{sec:CASE-STUDIES}`, lines 108–153) and Table 1
-  (`\label{tab:DomainandGrid}`): weighted discrete Laplace–Beltrami operator, tetrahedral
-  cotangent edge weights, lumped-mass tetrahedral operator `B⁻¹ L`, 3D regular cube interior
-  Kronecker-sum and full Dirichlet-identity-row 7-point matrices (`Cube 1`–`Cube 3`), and matrix
-  non-zero density percentage.
-- Section 4.2 (`\label{sec:ERROR-ANALYSIS}`, lines 363–383) and Table 7 (`\label{tab:basis}`):
-  simplicial Lagrange degree-of-freedom growth from `P_1` to `P_4`, nested polynomial function
-  spaces, best-approximation distance monotonicity, Céa Galerkin error bound monotonicity, and
-  symmetric Ritz–Galerkin Dirichlet energy monotonicity.
+- Section 2.2 (`HPC-PDE-PAPER.tex:108-153`) and Table 1 (`HPC-PDE-PAPER.tex:134-152`): weighted
+  discrete Laplace–Beltrami operator, tetrahedral cotangent edge weights, lumped-mass tetrahedral
+  operator `B⁻¹ L`, 3D regular cube interior Kronecker-sum and full Dirichlet-identity-row 7-point
+  matrices (`Cube 1`–`Cube 3`), and matrix non-zero density percentage.
+- Section 4.2 (`HPC-PDE-PAPER.tex:363-383`) and Table 7 (`HPC-PDE-PAPER.tex:366-380`):
+  global 2D triangular Lagrange degree-of-freedom counts (`86425, 344697, 774817, 1376785`, matching
+  the `Elem.` / matrix-size column of Table 7 for `V = 86425` vertices, `E = 258272` edges, and
+  `F = 171848` triangles), local 2D triangular (`3, 6, 10, 15`) and 3D tetrahedral
+  (`4, 10, 20, 35`) simplicial Lagrange DOF counts, nested polynomial function spaces,
+  best-approximation distance monotonicity, Céa Galerkin error bound monotonicity, and symmetric
+  Ritz–Galerkin Dirichlet energy monotonicity.
 
 ## Formalization Notes
 
@@ -110,7 +115,7 @@ operator signs and inner-product weighting:
    `eigenvalue_nonneg_of_lumpedInvStiffness_neg_meshLaplacian`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_05413
 
@@ -129,10 +134,10 @@ def meshLaplacian (w : I → I → ℝ) : Matrix I I ℝ :=
 
 theorem meshLaplacian_def (w : I → I → ℝ) :
     meshLaplacian w =
-      Matrix.of fun i j ↦ if i = j then -∑ k ∈ Finset.univ.erase i, w i k else w i j := rfl
+      Matrix.of fun i j ↦ if i = j then -∑ k ∈ Finset.univ.erase i, w i k else w i j := by rfl
 
 @[grind =] theorem meshLaplacian_apply (w : I → I → ℝ) (i j : I) :
-    meshLaplacian w i j = if i = j then -∑ k ∈ Finset.univ.erase i, w i k else w i j := rfl
+    meshLaplacian w i j = if i = j then -∑ k ∈ Finset.univ.erase i, w i k else w i j := by rfl
 
 @[simp, grind =] theorem meshLaplacian_apply_self (w : I → I → ℝ) (i : I) :
     meshLaplacian w i i = -∑ k ∈ Finset.univ.erase i, w i k := by
@@ -247,10 +252,10 @@ section UnitEdgeAndCotangent
 /-- Regular 2-vertex unit-edge weight `w(i, j) = 1` for `i ≠ j` and `0` on the diagonal. -/
 def unitEdgeWeights (i j : Fin 2) : ℝ := if i = j then 0 else 1
 
-theorem unitEdgeWeights_def (i j : Fin 2) : unitEdgeWeights i j = if i = j then 0 else 1 := rfl
+theorem unitEdgeWeights_def (i j : Fin 2) : unitEdgeWeights i j = if i = j then 0 else 1 := by rfl
 
 @[simp, grind =] theorem unitEdgeWeights_apply (i j : Fin 2) :
-    unitEdgeWeights i j = if i = j then 0 else 1 := rfl
+    unitEdgeWeights i j = if i = j then 0 else 1 := by rfl
 
 /-- The negated unit-edge Laplacian `-meshLaplacian unitEdgeWeights` on `Fin 2` is positive
 semi-definite. -/
@@ -275,7 +280,7 @@ noncomputable def cotangentEdgeWeight {m : ℕ} (edgeLen dihedralAngle : Fin m �
 
 theorem cotangentEdgeWeight_def {m : ℕ} (edgeLen dihedralAngle : Fin m → ℝ) :
     cotangentEdgeWeight edgeLen dihedralAngle =
-      (1 / 6 : ℝ) * ∑ k : Fin m, edgeLen k * Real.cot (dihedralAngle k) := rfl
+      (1 / 6 : ℝ) * ∑ k : Fin m, edgeLen k * Real.cot (dihedralAngle k) := by rfl
 
 /-- Nonnegativity of `cotangentEdgeWeight` when all edge lengths are nonnegative and all opposite
 dihedral angles lie in `(0, π / 2]`. -/
@@ -422,7 +427,7 @@ section UnequalVolumeCounterexample
 whose endpoints have distinct incident tetrahedral volumes. -/
 def unequalVertexVolumes : Fin 2 → ℝ := ![1, 4]
 
-theorem unequalVertexVolumes_def : unequalVertexVolumes = ![1, 4] := rfl
+theorem unequalVertexVolumes_def : unequalVertexVolumes = ![1, 4] := by rfl
 
 /-- Both vertex volumes in `unequalVertexVolumes` are strictly positive. -/
 theorem unequalVertexVolumes_pos (i : Fin 2) : 0 < unequalVertexVolumes i := by
@@ -475,7 +480,7 @@ def cube3DInteriorLaplacian (m : ℕ) :
 theorem cube3DInteriorLaplacian_def (m : ℕ) :
     cube3DInteriorLaplacian m =
       Matrix.kroneckerSum3 (Matrix.poissonTridiag m) (Matrix.poissonTridiag m)
-        (Matrix.poissonTridiag m) := rfl
+        (Matrix.poissonTridiag m) := by rfl
 
 /-- `cube3DInteriorLaplacian m` is symmetric for every `m : ℕ`. -/
 theorem isSymm_cube3DInteriorLaplacian (m : ℕ) : (cube3DInteriorLaplacian m).IsSymm :=
@@ -513,16 +518,16 @@ def isCube3DBoundary {k : ℕ} (p : (Fin k × Fin k) × Fin k) : Prop :=
 theorem isCube3DBoundary_def {k : ℕ} (p : (Fin k × Fin k) × Fin k) :
     isCube3DBoundary p ↔
       p.1.1.1 = 0 ∨ p.1.1.1 + 1 = k ∨ p.1.2.1 = 0 ∨ p.1.2.1 + 1 = k ∨
-        p.2.1 = 0 ∨ p.2.1 + 1 = k := Iff.rfl
+        p.2.1 = 0 ∨ p.2.1 + 1 = k := by exact Iff.rfl
 
 @[simp, grind =] theorem isCube3DBoundary_iff {k : ℕ} {p : (Fin k × Fin k) × Fin k} :
     isCube3DBoundary p ↔
       p.1.1.1 = 0 ∨ p.1.1.1 + 1 = k ∨ p.1.2.1 = 0 ∨ p.1.2.1 + 1 = k ∨
-        p.2.1 = 0 ∨ p.2.1 + 1 = k := Iff.rfl
+        p.2.1 = 0 ∨ p.2.1 + 1 = k := by exact Iff.rfl
 
 /-- Computable decidability of `isCube3DBoundary`. -/
 instance instDecidableIsCube3DBoundary {k : ℕ} (p : (Fin k × Fin k) × Fin k) :
-    Decidable (isCube3DBoundary p) := inferInstanceAs (Decidable (_ ∨ _ ∨ _ ∨ _ ∨ _ ∨ _))
+    Decidable (isCube3DBoundary p) := decidable_of_iff _ isCube3DBoundary_iff.symm
 
 /-- Six-point Cartesian grid neighbor relation on `(Fin k × Fin k) × Fin k`: two nodes are grid
 neighbors when two coordinates coincide and the remaining coordinate differs by `1`. -/
@@ -535,17 +540,19 @@ theorem areCube3DGridNeighbors_def {k : ℕ} (p q : (Fin k × Fin k) × Fin k) :
     areCube3DGridNeighbors p q ↔
       ((p.1.1.1 + 1 = q.1.1.1 ∨ q.1.1.1 + 1 = p.1.1.1) ∧ p.1.2 = q.1.2 ∧ p.2 = q.2) ∨
         (p.1.1 = q.1.1 ∧ (p.1.2.1 + 1 = q.1.2.1 ∨ q.1.2.1 + 1 = p.1.2.1) ∧ p.2 = q.2) ∨
-        (p.1.1 = q.1.1 ∧ p.1.2 = q.1.2 ∧ (p.2.1 + 1 = q.2.1 ∨ q.2.1 + 1 = p.2.1)) := Iff.rfl
+        (p.1.1 = q.1.1 ∧ p.1.2 = q.1.2 ∧ (p.2.1 + 1 = q.2.1 ∨ q.2.1 + 1 = p.2.1)) := by
+  exact Iff.rfl
 
 @[simp, grind =] theorem areCube3DGridNeighbors_iff {k : ℕ} {p q : (Fin k × Fin k) × Fin k} :
     areCube3DGridNeighbors p q ↔
       ((p.1.1.1 + 1 = q.1.1.1 ∨ q.1.1.1 + 1 = p.1.1.1) ∧ p.1.2 = q.1.2 ∧ p.2 = q.2) ∨
         (p.1.1 = q.1.1 ∧ (p.1.2.1 + 1 = q.1.2.1 ∨ q.1.2.1 + 1 = p.1.2.1) ∧ p.2 = q.2) ∨
-        (p.1.1 = q.1.1 ∧ p.1.2 = q.1.2 ∧ (p.2.1 + 1 = q.2.1 ∨ q.2.1 + 1 = p.2.1)) := Iff.rfl
+        (p.1.1 = q.1.1 ∧ p.1.2 = q.1.2 ∧ (p.2.1 + 1 = q.2.1 ∨ q.2.1 + 1 = p.2.1)) := by
+  exact Iff.rfl
 
 /-- Computable decidability of `areCube3DGridNeighbors`. -/
 instance instDecidableAreCube3DGridNeighbors {k : ℕ} (p q : (Fin k × Fin k) × Fin k) :
-    Decidable (areCube3DGridNeighbors p q) := inferInstanceAs (Decidable (_ ∨ _ ∨ _))
+    Decidable (areCube3DGridNeighbors p q) := decidable_of_iff _ areCube3DGridNeighbors_iff.symm
 
 private lemma not_areCube3DGridNeighbors_self {k : ℕ} (p : (Fin k × Fin k) × Fin k) :
     ¬ areCube3DGridNeighbors p p := by rw [areCube3DGridNeighbors_iff]; omega
@@ -562,12 +569,12 @@ def cube3DDirichletMatrix (k : ℕ) :
 theorem cube3DDirichletMatrix_def (k : ℕ) :
     cube3DDirichletMatrix k = Matrix.of fun p q ↦
       if isCube3DBoundary p then (if p = q then 1 else 0)
-      else if p = q then 6 else if areCube3DGridNeighbors p q then -1 else 0 := rfl
+      else if p = q then 6 else if areCube3DGridNeighbors p q then -1 else 0 := by rfl
 
 @[simp, grind =] theorem cube3DDirichletMatrix_apply (k : ℕ) (p q : (Fin k × Fin k) × Fin k) :
     cube3DDirichletMatrix k p q =
       if isCube3DBoundary p then (if p = q then 1 else 0)
-      else if p = q then 6 else if areCube3DGridNeighbors p q then -1 else 0 := rfl
+      else if p = q then 6 else if areCube3DGridNeighbors p q then -1 else 0 := by rfl
 
 private lemma cube3DDirichletMatrix_apply_of_boundary {k : ℕ} {p : (Fin k × Fin k) × Fin k}
     (hp : isCube3DBoundary p) (q : (Fin k × Fin k) × Fin k) :
@@ -798,14 +805,14 @@ noncomputable def nnzDensity {I R : Type*} [Fintype I] [Zero R] (A : Matrix I I 
   (A.nnz : ℝ) / ((Fintype.card I : ℝ) ^ 2)
 
 theorem nnzDensity_def {I R : Type*} [Fintype I] [Zero R] (A : Matrix I I R) :
-    nnzDensity A = (A.nnz : ℝ) / ((Fintype.card I : ℝ) ^ 2) := rfl
+    nnzDensity A = (A.nnz : ℝ) / ((Fintype.card I : ℝ) ^ 2) := by rfl
 
 /-- Non-zero density percentage `100 * nnzDensity A` of a finite square matrix `A`. -/
 noncomputable def nnzPercentage {I R : Type*} [Fintype I] [Zero R] (A : Matrix I I R) : ℝ :=
   100 * nnzDensity A
 
 theorem nnzPercentage_def {I R : Type*} [Fintype I] [Zero R] (A : Matrix I I R) :
-    nnzPercentage A = 100 * nnzDensity A := rfl
+    nnzPercentage A = 100 * nnzDensity A := by rfl
 
 @[simp, grind =] theorem nnzDensity_zero {I R : Type*} [Fintype I] [Zero R] :
     nnzDensity (0 : Matrix I I R) = 0 := by simp [nnzDensity_def]
@@ -901,14 +908,83 @@ theorem card_principalLattice_strictMono {d : ℕ} (hd : 1 ≤ d) :
     show d + (p + 1) = (d + p) + 1 by omega, Nat.choose_succ_succ]
   linarith [Nat.choose_pos (by omega : p + 1 ≤ d + p)]
 
-/-- Exact 3D tetrahedral (`d = 3`) local Lagrange degree-of-freedom counts `(4, 10, 20, 35)` for
+/-- Exact 2D triangular (`d = 2`) local Lagrange degree-of-freedom counts `(3, 6, 10, 15)` for
 polynomial degrees `p = 1, 2, 3, 4`. -/
+theorem triangularLagrange_dof_p1_to_p4 :
+    Fintype.card (MvPolynomial.PrincipalLattice 2 1) = 3 ∧
+      Fintype.card (MvPolynomial.PrincipalLattice 2 2) = 6 ∧
+      Fintype.card (MvPolynomial.PrincipalLattice 2 3) = 10 ∧
+      Fintype.card (MvPolynomial.PrincipalLattice 2 4) = 15 := by
+  simp only [MvPolynomial.card_principalLattice]; decide
+
+/-- Exact 3D tetrahedral (`d = 3`) local Lagrange degree-of-freedom counts `(4, 10, 20, 35)` for
+polynomial degrees `p = 1, 2, 3, 4` (relevant to the 3D tetrahedral meshes of Section 2.2, rather
+than the global 2D mesh counts reported in Table 7). -/
 theorem tetrahedralLagrange_dof_p1_to_p4 :
     Fintype.card (MvPolynomial.PrincipalLattice 3 1) = 4 ∧
       Fintype.card (MvPolynomial.PrincipalLattice 3 2) = 10 ∧
       Fintype.card (MvPolynomial.PrincipalLattice 3 3) = 20 ∧
       Fintype.card (MvPolynomial.PrincipalLattice 3 4) = 35 := by
   simp only [MvPolynomial.card_principalLattice]; decide
+
+/-- Global degree-of-freedom count `V + (p - 1) * E + ((p - 1) * (p - 2) / 2) * F` for a
+conforming `P_p` (`1 ≤ p`) simplicial Lagrange finite element space on a 2D triangular mesh with
+`V` vertices, `E` edges, and `F` triangles. -/
+def globalTriangularLagrangeDof (V E F p : ℕ) : ℕ :=
+  V + (p - 1) * E + ((p - 1) * (p - 2) / 2) * F
+
+theorem globalTriangularLagrangeDof_def (V E F p : ℕ) :
+    globalTriangularLagrangeDof V E F p = V + (p - 1) * E + ((p - 1) * (p - 2) / 2) * F := by rfl
+
+/-- On a single triangle (`V = 3`, `E = 3`, `F = 1`), `globalTriangularLagrangeDof` agrees with
+the local 2D simplicial Lagrange count `Fintype.card (MvPolynomial.PrincipalLattice 2 p)` for
+every polynomial degree `1 ≤ p`. -/
+theorem globalTriangularLagrangeDof_single_triangle {p : ℕ} (hp : 1 ≤ p) :
+    globalTriangularLagrangeDof 3 3 1 p = Fintype.card (MvPolynomial.PrincipalLattice 2 p) := by
+  rw [globalTriangularLagrangeDof_def, MvPolynomial.card_principalLattice,
+    ← Nat.choose_symm (by omega : p ≤ 2 + p), show 2 + p - p = 2 by omega, mul_one]
+  obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_le' hp
+  rw [show 2 + (q + 1) = q + 3 by omega, show q + 1 - 1 = q by omega,
+    show q + 1 - 2 = q - 1 by omega, ← Nat.choose_two_right q]
+  simp only [Nat.choose_succ_succ, Nat.choose_one_right, Nat.choose_zero_right]
+  have h2 : q.choose (Nat.succ 1) = q.choose 2 := rfl
+  omega
+
+/-- Monotonicity of the global 2D triangular Lagrange DOF count in polynomial degree `p₁ ≤ p₂`. -/
+theorem globalTriangularLagrangeDof_mono (V E F : ℕ) {p₁ p₂ : ℕ} (hp : p₁ ≤ p₂) :
+    globalTriangularLagrangeDof V E F p₁ ≤ globalTriangularLagrangeDof V E F p₂ := by
+  simp only [globalTriangularLagrangeDof_def]
+  have hEdge : (p₁ - 1) * E ≤ (p₂ - 1) * E := Nat.mul_le_mul_right E (by omega)
+  have hFace : ((p₁ - 1) * (p₁ - 2) / 2) * F ≤ ((p₂ - 1) * (p₂ - 2) / 2) * F :=
+    Nat.mul_le_mul_right F (Nat.div_le_div_right (Nat.mul_le_mul (by omega) (by omega)))
+  omega
+
+/-- Strict monotonicity of the global 2D triangular Lagrange DOF count in polynomial degree
+`1 ≤ p₁ < p₂` whenever the mesh has at least one edge (`0 < E`). -/
+theorem globalTriangularLagrangeDof_strictMono {V E F : ℕ} (hE : 0 < E)
+    {p₁ p₂ : ℕ} (hp₁ : 1 ≤ p₁) (hlt : p₁ < p₂) :
+    globalTriangularLagrangeDof V E F p₁ < globalTriangularLagrangeDof V E F p₂ := by
+  simp only [globalTriangularLagrangeDof_def]
+  have hEdgeLt : (p₁ - 1) * E < (p₂ - 1) * E := Nat.mul_lt_mul_of_pos_right (by omega) hE
+  have hFace : ((p₁ - 1) * (p₁ - 2) / 2) * F ≤ ((p₂ - 1) * (p₂ - 2) / 2) * F :=
+    Nat.mul_le_mul_right F (Nat.div_le_div_right (Nat.mul_le_mul (by omega) (by omega)))
+  omega
+
+/-- Exact verification of Table 7 (`HPC-PDE-PAPER.tex:374-377`): on a planar triangular mesh with
+`V = 86425` vertices, `E = 258272` edges, and `F = 171848` triangles (Euler characteristic
+`V - E + F = 1`, `1000` boundary edges `2 * E - 3 * F = 1000`, and `P_1` matrix nonzeros
+`V + 2 * E = 602969`), the global 2D `P_p` Lagrange degree-of-freedom counts for `p = 1, 2, 3, 4`
+equal `(86425, 344697, 774817, 1376785)`, matching the quadratic `O(p²)` growth in the `Elem.` /
+matrix-dimension column of Table 7. -/
+theorem table7_2d_lagrange_dof_exact :
+    (86425 : ℤ) - 258272 + 171848 = 1 ∧
+      2 * 258272 - 3 * 171848 = 1000 ∧
+      86425 + 2 * 258272 = 602969 ∧
+      globalTriangularLagrangeDof 86425 258272 171848 1 = 86425 ∧
+      globalTriangularLagrangeDof 86425 258272 171848 2 = 344697 ∧
+      globalTriangularLagrangeDof 86425 258272 171848 3 = 774817 ∧
+      globalTriangularLagrangeDof 86425 258272 171848 4 = 1376785 := by
+  simp only [globalTriangularLagrangeDof_def]; norm_num
 
 /-- Nested polynomial subspace inclusion
 `Module.polyFunSubmodule E p₁ ≤ Module.polyFunSubmodule E p₂` for `p₁ ≤ p₂` on any

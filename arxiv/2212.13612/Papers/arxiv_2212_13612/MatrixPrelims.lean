@@ -47,13 +47,13 @@ formulas, and the half-precision/variance-covariance bijection on $\mathcal{C}_d
     `det_csLinTransMat`, `csLinTrans_mem_csCone`, `csLinTransInv_mem_quadrantPos`,
     `quadrantPosEquivCsCone`.
   * Appendix B: `csConeEquivRect`, `csMatrix_posDef_iff`.
-  * Appendix B, Lemma `\label{trace_inequality}`: `csMatrix_trace_inequality`,
+  * Appendix B, Lemma B.1: `csMatrix_trace_inequality`,
     `csMatrix_trace_bounds_consequence`.
-  * Appendix B, Lemma `\label{optimal_CS_mat}`: `optimalCsMatrix`, `optimalCsMatrix_posDef`,
+  * Appendix B, Lemma B.2: `optimalCsMatrix`, `optimalCsMatrix_posDef`,
     `frobenius_norm_sq_sub_optimalCsMatrix_le`.
-  * Appendix B, Lemma `\label{cs_trace_lemma}`: `cs_trace_lemma`.
-  * Appendix B, Lemma `\label{mat_det_lem}`: `mat_det_lem`.
-  * Appendix B, Lemma `\label{cs_inverse_entries}`: `cs_inverse_entries`.
+  * Appendix B, Lemma B.3: `cs_trace_lemma`.
+  * Appendix B, Lemma B.4: `mat_det_lem`.
+  * Appendix B, Lemma B.5: `cs_inverse_entries`.
 
 ## Formalization Notes
 
@@ -284,7 +284,7 @@ theorem csMatrix_posDef_iff_sub_pos {d : ℕ} (hd : 2 ≤ d) (η₁ η₂ : ℝ)
     (csMatrix d η₁ η₂).PosDef ↔ 0 < η₁ - η₂ ∧ 0 < η₁ + ((d : ℝ) - 1) * η₂ := by
   rw [csMatrix_posDef_iff hd, mem_csCone_iff_sub_pos hd]
 
-/-- **Positive-definite trace inequality** (Appendix B, Lemma `\label{trace_inequality}`):
+/-- **Positive-definite trace inequality** (Appendix B, Lemma B.1):
 for any positive-definite `B : Matrix (Fin d) (Fin d) ℝ` with `2 ≤ d`,
 `-tr(B) / (d(d - 1)) < (1ᵀ B 1 - tr(B)) / (d(d - 1)) < tr(B) / d`. -/
 theorem csMatrix_trace_inequality {d : ℕ} (hd : 2 ≤ d) {B : Matrix (Fin d) (Fin d) ℝ}
@@ -296,7 +296,7 @@ theorem csMatrix_trace_inequality {d : ℕ} (hd : 2 ≤ d) {B : Matrix (Fin d) (
   have hd' : 2 ≤ Fintype.card (Fin d) := by simpa using hd
   simpa [onesDotMulVecOne_def] using hB.trace_inequality hd'
 
-/-- Immediate trace-bound consequence (Appendix B, equation following `\label{trace_inequality}`):
+/-- Immediate trace-bound consequence (Appendix B, equation following Lemma B.1):
 `-tr(B) < 1ᵀ B 1 - tr(B) < (d - 1) tr(B)`. -/
 theorem csMatrix_trace_bounds_consequence {d : ℕ} (hd : 2 ≤ d) {B : Matrix (Fin d) (Fin d) ℝ}
     (hB : B.PosDef) :
@@ -338,7 +338,7 @@ theorem optimalCsMatrix_eq_csMatrix {d : ℕ} (B : Matrix (Fin d) (Fin d) ℝ) :
   simp
 
 /-- Positive definiteness of `optimalCsMatrix B` when `B.PosDef` and `2 ≤ d`
-(Appendix B, Lemma `\label{optimal_CS_mat}`). -/
+(Appendix B, Lemma B.2). -/
 theorem optimalCsMatrix_posDef {d : ℕ} (hd : 2 ≤ d) {B : Matrix (Fin d) (Fin d) ℝ}
     (hB : B.PosDef) :
     (optimalCsMatrix B).PosDef := by
@@ -346,7 +346,7 @@ theorem optimalCsMatrix_posDef {d : ℕ} (hd : 2 ≤ d) {B : Matrix (Fin d) (Fin
   exact Matrix.optimalCompoundSymmetric_posDef hB (by simpa using hd)
 
 /-- Frobenius-norm optimality of `optimalCsMatrix B` among all compound-symmetric matrices
-(Appendix B, Lemma `\label{optimal_CS_mat}`). -/
+(Appendix B, Lemma B.2). -/
 theorem frobenius_norm_sq_sub_optimalCsMatrix_le {d : ℕ} (B : Matrix (Fin d) (Fin d) ℝ)
     (b₁ b₂ : ℝ) :
     ‖B - optimalCsMatrix B‖ ^ 2 ≤ ‖B - csMatrix d b₁ b₂‖ ^ 2 := by
@@ -354,7 +354,7 @@ theorem frobenius_norm_sq_sub_optimalCsMatrix_le {d : ℕ} (B : Matrix (Fin d) (
   exact Matrix.frobenius_norm_sq_sub_optimalCompoundSymmetric_le B b₁ b₂
 
 /-- Trace-product invariance `tr(A B) = tr(A B̂)` for any compound-symmetric matrix `A`
-(Appendix B, Lemma `\label{cs_trace_lemma}`). -/
+(Appendix B, Lemma B.3). -/
 theorem cs_trace_lemma {d : ℕ} (B : Matrix (Fin d) (Fin d) ℝ) (a₁ a₂ : ℝ) :
     (csMatrix d a₁ a₂ * B).trace = (csMatrix d a₁ a₂ * optimalCsMatrix B).trace := by
   rw [csMatrix_def, optimalCsMatrix_def]
@@ -362,7 +362,7 @@ theorem cs_trace_lemma {d : ℕ} (B : Matrix (Fin d) (Fin d) ℝ) (a₁ a₂ : �
     (Matrix.isCompoundSymmetric_compoundSymmetric a₁ a₂)
 
 /-- Determinant of a compound-symmetric matrix `(csMatrix d b₁ b₂).det` for `1 ≤ d`
-(Appendix B, Lemma `\label{mat_det_lem}`). -/
+(Appendix B, Lemma B.4). -/
 theorem mat_det_lem {d : ℕ} (hd : 1 ≤ d) (b₁ b₂ : ℝ) :
     (csMatrix d b₁ b₂).det = (b₁ - b₂) ^ (d - 1) * (b₁ + ((d : ℝ) - 1) * b₂) := by
   have : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp (by omega)
@@ -371,7 +371,7 @@ theorem mat_det_lem {d : ℕ} (hd : 1 ≤ d) (b₁ b₂ : ℝ) :
 
 /-- Closed-form Sherman--Morrison inverse of a positive-definite compound-symmetric matrix
 `(b₁, b₂) ∈ csCone d` and membership of the inverse entries in `csCone d`
-(Appendix B, Lemma `\label{cs_inverse_entries}`). -/
+(Appendix B, Lemma B.5). -/
 theorem cs_inverse_entries {d : ℕ} (hd : 2 ≤ d) {b₁ b₂ : ℝ} (hb : (b₁, b₂) ∈ csCone d) :
     let b₁' := (b₁ + ((d : ℝ) - 2) * b₂) / ((b₁ - b₂) * (b₁ + ((d : ℝ) - 1) * b₂))
     let b₂' := -b₂ / ((b₁ - b₂) * (b₁ + ((d : ℝ) - 1) * b₂))

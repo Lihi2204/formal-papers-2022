@@ -15,8 +15,9 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.Words.Primitivity
 public import PaperLib.Combinatorics.Words.RauzyGraph
-public import Papers.arxiv_2204_10204.Defs
+import Papers.arxiv_2204_10204.Defs
 
 /-!
 # Total Rauzy Graphs, Directed Elementary Circuits, and Small-Circuit Classification
@@ -25,7 +26,7 @@ Formalizes the first part of Section 3 (`Rauzy graph and small circuits`) of S. 
 *"On the number of squares in a finite word"* (`arXiv:2204.10204v2`,
 `number-of-squares-2.tex:1-20`): the union Rauzy graph
 $\Gamma(w) = \bigcup_{n=1}^{|w|} \Gamma_n(w)$, directed elementary circuits and small circuits on
-$\Gamma_r(w)$, canonical small circuits $C(q, r)$, and Lemma  under
+$\Gamma_r(w)$, canonical small circuits $C(q, r)$, and Lemma 5 under
 standard Lean axioms.
 
 ## Main declarations

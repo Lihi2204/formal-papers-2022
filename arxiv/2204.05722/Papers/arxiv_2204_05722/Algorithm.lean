@@ -25,41 +25,49 @@ exit-loop comparison) of Amigó and Giménez, *"A simplified algorithm for the t
 entropy of multimodal maps"*, `arXiv:2204.05722v1`:
 
 - Section 5 algorithm `(A1)-(A5)` (`AlgoLoopState`, `algoInit`, `algoStep`, `algoState`,
-  `algoState_correct`, `algoEstimate`, `algoRun`, `algoRun_eq_some_iff`, `algoRun_eq_none_iff`,
-  `algoRun_correct`, `refute_literal_halt_eq`).
+  `algoState_correct`, `algoState_correct_of_isMultimodal`, `algoEstimate`, `algoRun`,
+  `algoRun_eq_some_iff`, `algoRun_eq_none_iff`, `algoRun_correct`,
+  `algoRun_correct_of_isMultimodal`, `algoEstimate_tendsto_coverEntropy`,
+  `algoEstimate_tendsto_coverEntropy_logb`, `algoEstimate_ge_coverEntropy`,
+  `refute_literal_halt_eq`).
 - Exit-loop comparison (`haltCriteriaNat`, `haltCriteriaBit`, `haltCriteriaNatScaled`,
   `haltCriteriaBitScaled`, `haltCriteriaBit_imp_haltCriteriaNat`,
   `haltCriteriaBitScaled_imp_haltCriteriaNatScaled`, `exit_loop_bit_ge_nat_raw`,
   `exit_loop_bit_ge_nat`, `algoRun_exit_bit_ge_nat`,
-  `algoRun_exit_bit_ge_nat_of_isBoundaryAnchored`).
+  `algoRun_exit_bit_ge_nat_of_isMultimodal`, `algoRun_exit_bit_ge_nat_of_isBoundaryAnchored`).
 
 ## Source correspondence
 
 - `SIMPLIFIEDALGOarXiv2022.tex:585-592, 727-733`: re-exported from `AlgorithmBase`.
-- `SIMPLIFIEDALGOarXiv2022.tex:624-668` (`(A1)-(A5)`, `(loop)`, `(halt)`, `(approx)`):
-  `AlgoLoopState`, `algoInit`, `algoStep`, `algoState`, `algoState_correct`, `algoEstimate`,
-  `algoRun`, `algoRun_eq_some_iff`, `algoRun_eq_none_iff`, `algoRun_correct`,
-  `refute_literal_halt_eq`.
+- `SIMPLIFIEDALGOarXiv2022.tex:601-668` (`(A1)-(A5)`, `(loop)`, `(halt)`, `(approx)`):
+  `AlgoLoopState`, `algoInit`, `algoStep`, `algoState`, `algoState_correct`,
+  `algoState_correct_of_isMultimodal`, `algoEstimate`, `algoRun`, `algoRun_eq_some_iff`,
+  `algoRun_eq_none_iff`, `algoRun_correct`, `algoRun_correct_of_isMultimodal`,
+  `algoEstimate_tendsto_coverEntropy`, `algoEstimate_tendsto_coverEntropy_logb`,
+  `algoEstimate_ge_coverEntropy`, `refute_literal_halt_eq`.
 - `SIMPLIFIEDALGOarXiv2022.tex:681-712`: `haltCriteriaNat`, `haltCriteriaBit`,
   `haltCriteriaNatScaled`, `haltCriteriaBitScaled`, `haltCriteriaBit_imp_haltCriteriaNat`,
   `haltCriteriaBitScaled_imp_haltCriteriaNatScaled`, `exit_loop_bit_ge_nat_raw`,
   `exit_loop_bit_ge_nat`, `algoRun_exit_bit_ge_nat`,
-  `algoRun_exit_bit_ge_nat_of_isBoundaryAnchored`.
+  `algoRun_exit_bit_ge_nat_of_isMultimodal`, `algoRun_exit_bit_ge_nat_of_isBoundaryAnchored`.
 
 ## Formalization Notes
 
 - `SIMPLIFIEDALGOarXiv2022.tex:587` (Theorem 4): see `AlgorithmBase` (`ce2Map`,
   `refute_unanchored_theorem4`).
-- `SIMPLIFIEDALGOarXiv2022.tex:659` (`(halt)`): The second logarithm reads $(s_\nu + S_\nu)/l$
-  instead of $(s_{\nu-1} + S_{\nu-1})/l$, while lines `L687` and `L700` omit the $1/\nu$ and
-  $1/(\nu-1)$ factors; `algoRun` implements the intended `(A4)` comparison (`L612-614`),
-  `refute_literal_halt_eq` refutes the literal Eq. `(16)` expression on the full tent map, and
-  the exit-loop comparison covers both raw (`L687`/`L700`) and scaled (`(halt)`) forms.
+- `SIMPLIFIEDALGOarXiv2022.tex:659` (`(halt)`, Eq. `(21)`): The second logarithm reads
+  $(s_\nu + S_\nu)/l$ instead of $(s_{\nu-1} + S_{\nu-1})/l$, while lines `L687` and `L700` omit
+  the $1/\nu$ and $1/(\nu-1)$ factors; `algoRun` implements the intended `(A4)` comparison
+  (`L612-614`), `refute_literal_halt_eq` refutes the literal Eq. `(21)` expression on the full
+  tent map, and the exit-loop comparison covers both raw (`L687`/`L700`) and scaled (`(halt)`)
+  forms.
 -/
 
 public section
 
 namespace Papers.arxiv_2204_05722
+
+open Set Filter Topology
 
 /-! ### Section 5 Algorithm `(A1)-(A5)` (`SIMPLIFIEDALGOarXiv2022.tex:624-668`) -/
 
@@ -368,6 +376,38 @@ theorem algoState_correct {f : ℝ → ℝ} {a b : ℝ} {l : ℕ} {c : Fin l →
     exact lapNumber_mul_eq_of_isBoundaryAnchored hf hba ν
   exact ⟨hω, hK, hS, hsHist, ⟨hsum_s, hsum_S⟩, hlap⟩
 
+/-- **Correctness of algorithm state `(A2)-(A4)` for general (possibly unanchored) $l$-modal
+maps**: by `kneadingSeq_extMap_eq`, running `algoState` on `kneadingSeq f a b c` agrees verbatim
+with running it on `F = extMap f a b l posShape`, so for every `ν ≥ 1` it computes the exact
+min-max symbols, bad index sets, bad contributions, transversal counts, and lap number `ℓ_ν(F)`
+of `F`, with strictly positive sum `0 < s_ν(F) + S_ν(F)`. -/
+theorem algoState_correct_of_isMultimodal {f : ℝ → ℝ} {a b : ℝ} {l : ℕ} {c : Fin l → ℝ}
+    {posShape : Bool} (hf : IsMultimodal f a b l c posShape) {ν : ℕ} (hν : 1 ≤ ν) :
+    let F := extMap f a b l posShape
+    let st := algoState posShape (kneadingSeq f a b c) ν
+    (∀ k : Fin l, st.ω k = minMaxSeq F (a - 1) (b + 1) c k ν) ∧
+      (∀ i : Fin l, st.K i = badIndexSet F (a - 1) (b + 1) c i ν) ∧
+      (∀ i : Fin l, st.S i = badContribution F (a - 1) (b + 1) c i ν) ∧
+      (∀ μ ≤ ν, ∀ i : Fin l, st.sHist μ i = transversalCount F (a - 1) (b + 1) c i μ) ∧
+      ((∑ i : Fin l, st.sHist ν i) = sumTransversal F (a - 1) (b + 1) c ν ∧
+        (∑ i : Fin l, st.S i) = sumBadContribution F (a - 1) (b + 1) c ν) ∧
+      Dynamics.lapNumber (F^[ν]) (a - 1) (b + 1) * l =
+        (∑ i : Fin l, st.sHist ν i) + (∑ i : Fin l, st.S i) ∧
+      0 < (∑ i : Fin l, st.sHist ν i) + (∑ i : Fin l, st.S i) := by
+  intro F st
+  have hF := extMap_isMultimodal hf
+  have hFba := extMap_isBoundaryAnchored hf
+  have hknead : kneadingSeq F (a - 1) (b + 1) c = kneadingSeq f a b c :=
+    kneadingSeq_extMap_eq hf
+  have hc := algoState_correct hF hFba hν
+  rw [hknead] at hc
+  have hL_pos : 0 < Dynamics.lapNumber (F^[ν]) (a - 1) (b + 1) :=
+    (hF.isPiecewiseMonotoneOnIcc.iterate hF.hf_cont hF.hf_maps hν).one_le_lapNumber
+  have hpos : 0 < (∑ i : Fin l, st.sHist ν i) + (∑ i : Fin l, st.S i) := by
+    rw [← hc.2.2.2.2.2]
+    exact Nat.mul_pos hL_pos hf.hl_pos
+  exact ⟨hc.1, hc.2.1, hc.2.2.1, hc.2.2.2.1, hc.2.2.2.2.1, hc.2.2.2.2.2, hpos⟩
+
 /-- Single-step topological entropy estimate `h_ν = (1 / ν) * logFn ((s_ν + S_ν) / l)`
 computed from state `st` at step `ν`. -/
 noncomputable def algoEstimate {l : ℕ} (logFn : ℝ → ℝ) (ν : ℕ) (st : AlgoLoopState l) : ℝ :=
@@ -379,8 +419,7 @@ theorem algoEstimate_def {l : ℕ} (logFn : ℝ → ℝ) (ν : ℕ) (st : AlgoLo
     algoEstimate logFn ν st =
       (1 / (ν : ℝ)) *
         logFn ((((∑ i : Fin l, st.sHist ν i) + (∑ i : Fin l, st.S i) : ℕ) : ℝ) /
-          (l : ℝ)) := by
-  unfold algoEstimate; rfl
+          (l : ℝ)) := by rfl
 
 /-- Applied expansion of `algoEstimate`. -/
 @[simp]
@@ -388,8 +427,7 @@ theorem algoEstimate_apply {l : ℕ} (logFn : ℝ → ℝ) (ν : ℕ) (st : Algo
     algoEstimate logFn ν st =
       (1 / (ν : ℝ)) *
         logFn ((((∑ i : Fin l, st.sHist ν i) + (∑ i : Fin l, st.S i) : ℕ) : ℝ) /
-          (l : ℝ)) := by
-  unfold algoEstimate; rfl
+          (l : ℝ)) := by rfl
 
 private noncomputable def algoLoop (posShape : Bool) {l : ℕ}
     (γ : Fin l → ℕ → ItinerarySym l) (logFn : ℝ → ℝ) (ε : ℝ) (nMax : ℕ) :
@@ -578,6 +616,94 @@ theorem algoRun_correct {f : ℝ → ℝ} {a b : ℝ} {l : ℕ} {c : Fin l → �
     · have h := hmin μ hμ2 hμν
       rwa [hest (by omega), hest (by omega)]
     · rwa [hest (by omega)]
+
+/-- **Correctness of `algoRun` for general (possibly unanchored) $l$-modal maps**: for every
+`hf : IsMultimodal f a b l c posShape`, every step estimate of `algoRun` on `kneadingSeq f a b c`
+equals `(1 / ν) * logFn (lapNumber ((extMap f)^[ν]) (a - 1) (b + 1))`, and
+`algoRun ... = some r` holds if and only if `r` is the first such estimate with `2 ≤ ν ≤ nMax`
+meeting tolerance `ε`. -/
+theorem algoRun_correct_of_isMultimodal {f : ℝ → ℝ} {a b : ℝ} {l : ℕ} {c : Fin l → ℝ}
+    {posShape : Bool} (hf : IsMultimodal f a b l c posShape) (logFn : ℝ → ℝ)
+    (ε : ℝ) (nMax : ℕ) :
+    let F := extMap f a b l posShape
+    (∀ {ν : ℕ}, 1 ≤ ν →
+      algoEstimate logFn ν (algoState posShape (kneadingSeq f a b c) ν) =
+        (1 / (ν : ℝ)) * logFn (Dynamics.lapNumber (F^[ν]) (a - 1) (b + 1) : ℝ)) ∧
+      (∀ r : ℝ,
+        algoRun posShape (kneadingSeq f a b c) logFn ε nMax = some r ↔
+          ∃ ν : ℕ, 2 ≤ ν ∧ ν ≤ nMax ∧
+            |(1 / (ν : ℝ)) * logFn (Dynamics.lapNumber (F^[ν]) (a - 1) (b + 1) : ℝ) -
+              (1 / ((ν - 1 : ℕ) : ℝ)) *
+                logFn (Dynamics.lapNumber (F^[ν - 1]) (a - 1) (b + 1) : ℝ)| ≤ ε ∧
+            (∀ μ : ℕ, 2 ≤ μ → μ < ν →
+              ε < |(1 / (μ : ℝ)) * logFn (Dynamics.lapNumber (F^[μ]) (a - 1) (b + 1) : ℝ) -
+                (1 / ((μ - 1 : ℕ) : ℝ)) *
+                  logFn (Dynamics.lapNumber (F^[μ - 1]) (a - 1) (b + 1) : ℝ)|) ∧
+            r = (1 / (ν : ℝ)) *
+              logFn (Dynamics.lapNumber (F^[ν]) (a - 1) (b + 1) : ℝ)) := by
+  intro F
+  have hc := algoRun_correct (extMap_isMultimodal hf) (extMap_isBoundaryAnchored hf) logFn ε nMax
+  rwa [kneadingSeq_extMap_eq hf] at hc
+
+/-- **Convergence of `(A4)-(A5)` estimates for general (possibly unanchored) $l$-modal maps**:
+for every `hf : IsMultimodal f a b l c posShape`, the natural-logarithm step estimates
+`algoEstimate Real.log ν (algoState posShape (kneadingSeq f a b c) ν)` converge to
+`(Dynamics.coverEntropy f (Icc a b)).toReal` as `ν → ∞`. -/
+theorem algoEstimate_tendsto_coverEntropy {f : ℝ → ℝ} {a b : ℝ} {l : ℕ} {c : Fin l → ℝ}
+    {posShape : Bool} (hf : IsMultimodal f a b l c posShape) :
+    Filter.Tendsto
+      (fun ν : ℕ ↦ algoEstimate Real.log ν (algoState posShape (kneadingSeq f a b c) ν))
+      Filter.atTop (𝓝 (Dynamics.coverEntropy f (Icc a b)).toReal) := by
+  have hF := extMap_isMultimodal hf
+  have hFba := extMap_isBoundaryAnchored hf
+  have ht := (theorem4_of_isBoundaryAnchored hF hFba).2
+  rw [coverEntropy_extMap_eq hf] at ht
+  refine ht.congr' ?_
+  filter_upwards [Filter.eventually_ge_atTop 1] with ν hν
+  have hst := (algoState_correct_of_isMultimodal hf hν).2.2.2.2.1
+  rw [algoEstimate_apply, hst.1, hst.2]
+  ring
+
+/-- **Convergence of `(A4)-(A5)` estimates in arbitrary logarithm base**: for any base `base`
+(in particular `base = 2` for bits) and any `hf : IsMultimodal f a b l c posShape`,
+`algoEstimate (Real.logb base) ν (algoState posShape (kneadingSeq f a b c) ν)` converges to
+`(Dynamics.coverEntropy f (Icc a b)).toReal / Real.log base`. -/
+theorem algoEstimate_tendsto_coverEntropy_logb {f : ℝ → ℝ} {a b : ℝ} {l : ℕ} {c : Fin l → ℝ}
+    {posShape : Bool} (hf : IsMultimodal f a b l c posShape) (base : ℝ) :
+    Filter.Tendsto
+      (fun ν : ℕ ↦
+        algoEstimate (Real.logb base) ν (algoState posShape (kneadingSeq f a b c) ν))
+      Filter.atTop (𝓝 ((Dynamics.coverEntropy f (Icc a b)).toReal / Real.log base)) := by
+  have hdiv :
+      (fun ν : ℕ ↦
+        algoEstimate (Real.logb base) ν (algoState posShape (kneadingSeq f a b c) ν)) =
+      fun ν : ℕ ↦
+        algoEstimate Real.log ν (algoState posShape (kneadingSeq f a b c) ν) / Real.log base := by
+    funext ν
+    simp only [algoEstimate_apply, Real.logb]
+    ring
+  rw [hdiv]
+  exact (algoEstimate_tendsto_coverEntropy hf).div_const (Real.log base)
+
+/-- **Remark R2 upper bound on algorithm estimates (general unanchored maps)**: for every
+`hf : IsMultimodal f a b l c posShape` and `ν ≥ 1`, the true topological entropy is bounded above
+by `algoEstimate Real.log ν (algoState posShape (kneadingSeq f a b c) ν)`. -/
+theorem algoEstimate_ge_coverEntropy {f : ℝ → ℝ} {a b : ℝ} {l : ℕ} {c : Fin l → ℝ}
+    {posShape : Bool} (hf : IsMultimodal f a b l c posShape) {ν : ℕ} (hν : 1 ≤ ν) :
+    (Dynamics.coverEntropy f (Icc a b)).toReal ≤
+      algoEstimate Real.log ν (algoState posShape (kneadingSeq f a b c) ν) := by
+  have hF := extMap_isMultimodal hf
+  have hR2 := remark_R2_lapNumber_upper hF hν
+  rw [coverEntropy_extMap_eq hf] at hR2
+  have hest := (algoRun_correct_of_isMultimodal hf Real.log 0 0).1 hν
+  rw [hest]
+  have hmul :
+      (1 / (ν : ℝ)) *
+          Real.log (Dynamics.lapNumber ((extMap f a b l posShape)^[ν]) (a - 1) (b + 1) : ℝ) =
+        Real.log (Dynamics.lapNumber ((extMap f a b l posShape)^[ν]) (a - 1) (b + 1) : ℝ) /
+          (ν : ℝ) := by
+    ring
+  linarith
 
 end AlgorithmDef
 
@@ -780,34 +906,62 @@ theorem algoRun_exit_bit_ge_nat (posShape : Bool) {l : ℕ} (hl : 0 < l)
   · by_contra! hμlt
     exact (not_le_of_gt (hbit_min μ hμ.1 hμlt)) hμ.2.2
 
+/-- Exit-loop comparison on `algoRun` for any (possibly unanchored) $l$-modal map `f` and
+`ε > 0`: by `kneadingSeq_extMap_eq`, positivity of `s_ν(extMap f) + S_ν(extMap f)` holds for
+every `ν ≥ 1`, so termination of `algoRun` in base `2` at minimal step `n_bit` implies
+termination in base `e` at a minimal step `n_nat ≤ n_bit`. -/
+theorem algoRun_exit_bit_ge_nat_of_isMultimodal {f : ℝ → ℝ} {a b : ℝ} {l : ℕ}
+    {c : Fin l → ℝ} {posShape : Bool} (hf : IsMultimodal f a b l c posShape)
+    {ε : ℝ} (hε : 0 < ε) (nMax : ℕ) {r_bit : ℝ}
+    (h_bit : algoRun posShape (kneadingSeq f a b c) (Real.logb 2) ε nMax = some r_bit) :
+    ∃ (r_nat : ℝ) (n_nat n_bit : ℕ),
+      algoRun posShape (kneadingSeq f a b c) Real.log ε nMax = some r_nat ∧
+        n_nat ≤ n_bit ∧
+        IsLeast {ν : ℕ | 2 ≤ ν ∧ ν ≤ nMax ∧
+          |algoEstimate Real.log ν (algoState posShape (kneadingSeq f a b c) ν) -
+            algoEstimate Real.log (ν - 1)
+              (algoState posShape (kneadingSeq f a b c) (ν - 1))| ≤ ε} n_nat ∧
+        IsLeast {ν : ℕ | 2 ≤ ν ∧ ν ≤ nMax ∧
+          |algoEstimate (Real.logb 2) ν (algoState posShape (kneadingSeq f a b c) ν) -
+            algoEstimate (Real.logb 2) (ν - 1)
+              (algoState posShape (kneadingSeq f a b c) (ν - 1))| ≤ ε} n_bit ∧
+        r_nat = algoEstimate Real.log n_nat (algoState posShape (kneadingSeq f a b c) n_nat) ∧
+        r_bit =
+          algoEstimate (Real.logb 2) n_bit (algoState posShape (kneadingSeq f a b c) n_bit) := by
+  have hpos : ∀ ν : ℕ, 1 ≤ ν → ν ≤ nMax →
+      0 < (∑ i : Fin l, (algoState posShape (kneadingSeq f a b c) ν).sHist ν i) +
+        (∑ i : Fin l, (algoState posShape (kneadingSeq f a b c) ν).S i) :=
+    fun ν hν _ ↦ (algoState_correct_of_isMultimodal hf hν).2.2.2.2.2.2
+  exact algoRun_exit_bit_ge_nat posShape hf.hl_pos (kneadingSeq f a b c) hε nMax hpos h_bit
+
 /-- Exit-loop comparison on `algoRun` for any boundary-anchored multimodal map `f` and `ε > 0`,
 where positivity of `s_ν + S_ν` at every step `ν ≥ 1` holds automatically from `(account3)`. -/
 theorem algoRun_exit_bit_ge_nat_of_isBoundaryAnchored {f : ℝ → ℝ} {a b : ℝ} {l : ℕ}
     {c : Fin l → ℝ} {posShape : Bool} (hf : IsMultimodal f a b l c posShape)
-    (hba : IsBoundaryAnchored f a b) {ε : ℝ} (hε : 0 < ε) (nMax : ℕ) {r_bit : ℝ}
+    (_hba : IsBoundaryAnchored f a b) {ε : ℝ} (hε : 0 < ε) (nMax : ℕ) {r_bit : ℝ}
     (h_bit : algoRun posShape (kneadingSeq f a b c) (Real.logb 2) ε nMax = some r_bit) :
     ∃ (r_nat : ℝ) (n_nat n_bit : ℕ),
       algoRun posShape (kneadingSeq f a b c) Real.log ε nMax = some r_nat ∧
-        n_nat ≤ n_bit := by
-  have hpos : ∀ ν : ℕ, 1 ≤ ν → ν ≤ nMax →
-      0 < (∑ i : Fin l, (algoState posShape (kneadingSeq f a b c) ν).sHist ν i) +
-        (∑ i : Fin l, (algoState posShape (kneadingSeq f a b c) ν).S i) := by
-    intro ν hν _
-    have hlap := (algoState_correct hf hba hν).2.2.2.2.2
-    have hL_pos : 0 < Dynamics.lapNumber (f^[ν]) a b :=
-      (hf.isPiecewiseMonotoneOnIcc.iterate hf.hf_cont hf.hf_maps hν).one_le_lapNumber
-    rw [← hlap]
-    exact Nat.mul_pos hL_pos hf.hl_pos
-  obtain ⟨r_nat, n_nat, n_bit, hnat, hle, -⟩ :=
-    algoRun_exit_bit_ge_nat posShape hf.hl_pos (kneadingSeq f a b c) hε nMax hpos h_bit
-  exact ⟨r_nat, n_nat, n_bit, hnat, hle⟩
+        n_nat ≤ n_bit ∧
+        IsLeast {ν : ℕ | 2 ≤ ν ∧ ν ≤ nMax ∧
+          |algoEstimate Real.log ν (algoState posShape (kneadingSeq f a b c) ν) -
+            algoEstimate Real.log (ν - 1)
+              (algoState posShape (kneadingSeq f a b c) (ν - 1))| ≤ ε} n_nat ∧
+        IsLeast {ν : ℕ | 2 ≤ ν ∧ ν ≤ nMax ∧
+          |algoEstimate (Real.logb 2) ν (algoState posShape (kneadingSeq f a b c) ν) -
+            algoEstimate (Real.logb 2) (ν - 1)
+              (algoState posShape (kneadingSeq f a b c) (ν - 1))| ≤ ε} n_bit ∧
+        r_nat = algoEstimate Real.log n_nat (algoState posShape (kneadingSeq f a b c) n_nat) ∧
+        r_bit =
+          algoEstimate (Real.logb 2) n_bit (algoState posShape (kneadingSeq f a b c) n_bit) :=
+  algoRun_exit_bit_ge_nat_of_isMultimodal hf hε nMax h_bit
 
-/-- **Counterexample to literal `(halt)` Eq. `(16)` (`SIMPLIFIEDALGOarXiv2022.tex:659`)**:
-Eq. `(16)` prints $(s_\nu + S_\nu)/l$ in both logarithms instead of $(s_{\nu-1} + S_{\nu-1})/l$
+/-- **Counterexample to literal `(halt)` Eq. `(21)` (`SIMPLIFIEDALGOarXiv2022.tex:659`)**:
+Eq. `(21)` prints $(s_\nu + S_\nu)/l$ in both logarithms instead of $(s_{\nu-1} + S_{\nu-1})/l$
 in the second logarithm. On the full tent map `f x = 1 - |2 * x - 1|` on `[0, 1]` (`l = 1`,
 `c _ = 1/2`, boundary-anchored positive shape), we have `s₁ + S₁ = 2` and `s₂ + S₂ = 4`, so at
 `ν = 2` with `ε = 1/10`, `algoRun` halts at `ν = 2` with consecutive difference `0 ≤ 1/10` and
-estimate `Real.log 2`, whereas the literal Eq. `(16)` expression exceeds `1/10` (equaling
+estimate `Real.log 2`, whereas the literal Eq. `(21)` expression exceeds `1/10` (equaling
 `Real.log 2`). -/
 theorem refute_literal_halt_eq :
     let f : ℝ → ℝ := fun x ↦ 1 - |2 * x - 1|

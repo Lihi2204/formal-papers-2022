@@ -76,7 +76,7 @@ infinite dimensions.
     `l2NatComplex_section4_joint_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12912
 

@@ -363,6 +363,7 @@ theorem noisyDiagramGcd_sublevelDiagram_noisySignal_eq_nat {f γ W : ℝ → ℝ
 /-! ### Proposition 7 (`thm:gaussian_correctness`): Repaired Gaussian Rice bound -/
 
 /-- Stationary Gaussian covariance kernel $\Gamma(t) = \sigma^2 \exp(-t^2 / (2 l^2))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianCovKernel (σ l t : ℝ) : ℝ :=
   σ ^ 2 * Real.exp (-(t ^ 2) / (2 * l ^ 2))
 
@@ -379,6 +380,7 @@ lemma gaussianCovKernel_def (σ l : ℝ) :
 
 /-- Standardized unit-variance Gaussian covariance kernel
 $r(s, t) = \exp(-(s - t)^2 / (2 l^2))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdGaussianKernel (l s t : ℝ) : ℝ :=
   Real.exp (-((s - t) ^ 2) / (2 * l ^ 2))
 
@@ -847,6 +849,7 @@ theorem dvd_clusteringDiagramGcd_of_eq {D : LocallyFiniteDiagram} {τ₀ τ : �
 
 /-- Supremum length of open intervals `(a, b) ⊆ {τ > 0 | clusteringDiagramGcd D τ = n}` (with
 `0` if no such nonempty open interval exists). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxLevelIntervalLength (D : LocallyFiniteDiagram) (n : ℕ) : ℝ :=
   sSup {L : ℝ | L = 0 ∨ ∃ a b : ℝ, a < b ∧ L = b - a ∧
     ∀ τ ∈ Set.Ioo a b, 0 < τ ∧ clusteringDiagramGcd D τ = n}
@@ -860,6 +863,7 @@ lemma maxLevelIntervalLength_def (D : LocallyFiniteDiagram) (n : ℕ) :
 
 /-- Maximum interval length realized over all integer levels `n > 1` for
 `τ ↦ clusteringDiagramGcd D τ` on `(0, ∞)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxClusteringLength (D : LocallyFiniteDiagram) : ℝ :=
   sSup (Set.range fun n : {n : ℕ // 1 < n} ↦ maxLevelIntervalLength D n.1)
 
@@ -872,6 +876,7 @@ lemma maxClusteringLength_def (D : LocallyFiniteDiagram) :
 /-- Data-driven longest-interval clustering estimator $\hat{N}_c^T(D)$, returning the level
 $n > 1$ maximizing `maxLevelIntervalLength D n` when `0 < maxClusteringLength D`, and `1`
 otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def longestClusteringScaleEstimator (D : LocallyFiniteDiagram) : ℕ := by
   classical
   let Lmax := maxClusteringLength D
@@ -1129,6 +1134,7 @@ theorem maxLevelIntervalLength_noisySignal_ge {f γ W : ℝ → ℝ} {N : ℕ} {
 
 /-- Canonical two-point persistence diagram `single (-1 - r, 1 + r) + single (-1, 1)` matching
 `circleSublevelDiagram (familyFr r)` for `0 ≤ r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoPeakDiagram (r : ℝ) (hr : 0 ≤ r) : LocallyFiniteDiagram :=
   LocallyFiniteDiagram.single (-1 - r, 1 + r) (by linarith) +
     LocallyFiniteDiagram.single (-1, 1) (by linarith)

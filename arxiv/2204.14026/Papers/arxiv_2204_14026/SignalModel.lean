@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ignacio Fernandez-Hernandez, Simon Cancela,
    Rafael Terris-Gallego, Gonzalo Seco-Granados, José A. López-Salcedo, C. O'Driscoll, J.
    Winkel, A. dalla Chiara, C. Sarto, Vincent Rijmen, Daniel Blonski, Javier de Blas,
-   "Semi-Assisted Signal Authentication based on Galileo ACAS", arXiv:2204.14026,
+   "Semi-Assisted Signal Authentication Based on Galileo ACAS", arXiv:2204.14026v1,
    https://arxiv.org/abs/2204.14026. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Section "ECS and Snapshot Signal Correlation" (Equations (8)–(21)) and the algebraic
 pseudorange residual derivation in Annex A (`paper.md:357–365`) of *Semi-Assisted Signal
-Authentication based on Galileo ACAS* (`arXiv:2204.14026`).
+Authentication Based on Galileo ACAS* (`arXiv:2204.14026v1`).
 
 ## Main definitions
 
@@ -573,5 +573,13 @@ theorem counterexample_annexA_line360_missing_satClock :
         1e-9 - 1e-9 + 2e-10 - 2e-10 := by
   rw [annexA_line360_residual_diff]
   norm_num
+
+attribute [nolint defsWithUnderscore]
+  acqEnd acqStart allSnapshotEnd allSnapshotStart
+  estimatedPseudorangeE6 freqOffsetDiffRepaired freqOffsetE6
+  galileoE6ChipRate galileoF1MHz galileoF6MHz
+  ionoDelay ionoDiffDelay ionoDispersionFactor
+  pseudorangeE1Corrected rawPseudorangeE1 rawPseudorangeE1Line360 rawPseudorangeE6
+  satClockOffsetE6 satPropTerm snapshotEnd snapshotStart timeBiasE1E6
 
 end Papers.arxiv_2204_14026

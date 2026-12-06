@@ -661,10 +661,61 @@ theorem prop_2_1_ereal_finite_of_ne_top {τ ι : Type*} [Fintype τ] [Fintype ι
     deviationRiskEReal R ε z p ≠ ⊤ :=
   prop_2_1_ereal_finite_of_finite_dom ε z hp ⟨0, fun _ _ ↦ hR_top _⟩
 
+/-- **Sharp repaired Proposition 2.1, Item 1 in `ℝ_+`**: when `R : ℝ → EReal` is nonnegative with
+convex epigraph, `p ∈ probSimplex τ`, and `S` is a convex set on which
+`deviationRiskEReal R ε z p ≠ ⊤`, `z ↦ (deviationRiskEReal R ε z p).toReal` is convex and
+nonnegative on `S` and agrees with `deviationRiskEReal R ε z p` in `EReal`. -/
+theorem prop_2_1_ereal_convexOn_toReal {τ ι : Type*} [Fintype τ] [Fintype ι]
+    {R : ℝ → EReal}
+    (hR_conv : Convex ℝ {q : ℝ × ℝ | R q.1 ≤ (q.2 : EReal)})
+    (hR_nonneg : ∀ x, 0 ≤ R x)
+    (ε : τ → ι → ℝ) {p : τ → ℝ} (hp : p ∈ probSimplex τ)
+    {S : Set (ι → ℝ)} (hS : Convex ℝ S)
+    (hfin : ∀ z ∈ S, deviationRiskEReal R ε z p ≠ ⊤) :
+    ConvexOn ℝ S (fun z ↦ (deviationRiskEReal R ε z p).toReal) ∧
+      ∀ z ∈ S, 0 ≤ (deviationRiskEReal R ε z p).toReal ∧
+        ((deviationRiskEReal R ε z p).toReal : EReal) = deviationRiskEReal R ε z p := by
+  have hepi := prop_2_1_ereal_convex_epigraph_univ hR_conv hR_nonneg ε hp
+  have hnbot : ∀ z : ι → ℝ, deviationRiskEReal R ε z p ≠ ⊥ := fun z ↦
+    ne_bot_of_gt ((EReal.bot_lt_coe 0).trans_le (prop_2_1_ereal_nonneg hR_nonneg ε z hp))
+  refine ⟨⟨hS, fun z₁ hz₁ z₂ hz₂ a b ha hb hab ↦ ?_⟩, fun z hz ↦ ?_⟩
+  · have h1 : (z₁, (deviationRiskEReal R ε z₁ p).toReal) ∈
+        {q : (ι → ℝ) × ℝ | deviationRiskEReal R ε q.1 p ≤ (q.2 : EReal)} := by
+      simp [EReal.coe_toReal (hfin z₁ hz₁) (hnbot z₁)]
+    have h2 : (z₂, (deviationRiskEReal R ε z₂ p).toReal) ∈
+        {q : (ι → ℝ) × ℝ | deviationRiskEReal R ε q.1 p ≤ (q.2 : EReal)} := by
+      simp [EReal.coe_toReal (hfin z₂ hz₂) (hnbot z₂)]
+    have hcomb := hepi h1 h2 ha hb hab
+    change deviationRiskEReal R ε (a • z₁ + b • z₂) p ≤
+      ((a * (deviationRiskEReal R ε z₁ p).toReal +
+        b * (deviationRiskEReal R ε z₂ p).toReal : ℝ) : EReal) at hcomb
+    have hcomb_mem : a • z₁ + b • z₂ ∈ S := hS hz₁ hz₂ ha hb hab
+    rw [← EReal.coe_toReal (hfin _ hcomb_mem) (hnbot _), EReal.coe_le_coe_iff] at hcomb
+    simpa [smul_eq_mul] using hcomb
+  · refine ⟨EReal.toReal_nonneg (prop_2_1_ereal_nonneg hR_nonneg ε z hp), ?_⟩
+    exact EReal.coe_toReal (hfin z hz) (hnbot z)
+
+/-- **Sharp repaired Proposition 2.1, Item 1 on `portfolioSimplex ι` for extended-real `R`**:
+under the sharp domain condition
+`∀ z ∈ portfolioSimplex ι, ∃ c, ∀ j, p j ≠ 0 → R (ε j ⬝ᵥ z - c) ≠ ⊤`,
+`z ↦ (deviationRiskEReal R ε z p).toReal` is convex and nonnegative on `portfolioSimplex ι`. -/
+theorem prop_2_1_ereal_convexOn_portfolioSimplex {τ ι : Type*} [Fintype τ] [Fintype ι]
+    {R : ℝ → EReal}
+    (hR_conv : Convex ℝ {q : ℝ × ℝ | R q.1 ≤ (q.2 : EReal)})
+    (hR_nonneg : ∀ x, 0 ≤ R x)
+    (ε : τ → ι → ℝ) {p : τ → ℝ} (hp : p ∈ probSimplex τ)
+    (hdom : ∀ z ∈ portfolioSimplex ι,
+      ∃ c : ℝ, ∀ j : τ, p j ≠ 0 → R (dotProduct (ε j) z - c) ≠ ⊤) :
+    ConvexOn ℝ (portfolioSimplex ι) (fun z ↦ (deviationRiskEReal R ε z p).toReal) ∧
+      ∀ z ∈ portfolioSimplex ι, 0 ≤ (deviationRiskEReal R ε z p).toReal ∧
+        ((deviationRiskEReal R ε z p).toReal : EReal) = deviationRiskEReal R ε z p :=
+  prop_2_1_ereal_convexOn_toReal hR_conv hR_nonneg ε hp convex_portfolioSimplex
+    fun z hz ↦ prop_2_1_ereal_finite_of_finite_dom ε z hp (hdom z hz)
+
 /-! ### 4. Portfolio error covariance and Corollary B.1 -/
 
 /-- The weighted prediction error covariance matrix `errorCovariance ε p` (Appendix B, eq.
-`\eqref{eq:Sigma}`) is symmetric. -/
+(11)) is symmetric. -/
 theorem errorCovariance_isSymm {τ ι : Type*} [Fintype τ]
     (ε : τ → ι → ℝ) (p : τ → ℝ) :
     (errorCovariance ε p).IsSymm := by

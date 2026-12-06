@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Single-Arc Backup Model (`HLPLF-1BP`)
 
-Formalizes Section 3 (up to the linearized MILP `\eqref{M1}`) of
+Formalizes Section 3 (up to the linearized MILP `(HLPLF-1BP)` / `M1`, `HLPF_Arxiv.tex:350`) of
 `HLPF_Arxiv.tex` (`arXiv:2204.03707v1`): the integer nonlinear
 programming formulation `(HLPLF-1BP)` with Marín valid inequalities, combinatorial-to-INLP
 equivalence, objective rearrangement, and the linearized MILP `(M1)` with finite-domain optimal
@@ -47,14 +47,14 @@ attainment. Arc-orientation reduction (Proposition 3.1) and clustered failure pr
 
 ## Source correspondence
 
-- `HLPF_Arxiv.tex` Section 3 (`\label{sect:unrestricted}`, lines 203–354): `\eqref{HLPLF-1BP}`
-  constraints `\eqref{model1:1}`–`\eqref{int_y}` and Section 3.1 linearization `\eqref{Pkl}`–
-  `\eqref{dv_Pkl}`, `\eqref{M1}`.
+- `HLPF_Arxiv.tex` Section 3 (lines 203–354): `(HLPLF-1BP)` INLP constraints `(1.1)`–`(1.11)`
+  (lines 313–327) and Section 3.1 linearization `(1.12)`–`(1.14)` (lines 337–353).
 
 ## Formalization Notes
 
-None for the formulations up to `\eqref{M1}` (note that display line 314 omits the outer
-`\sum_{r \in R}` symbol that is written explicitly in lines 199, 343, and 351).
+None for the formulations up to `(HLPLF-1BP)` / `(M1)` (`HLPF_Arxiv.tex:350`) (note that
+display line 314 omits the outer `\sum_{r \in R}` symbol that is written explicitly in lines
+199, 343, and 351).
 -/
 
 public section

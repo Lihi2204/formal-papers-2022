@@ -61,7 +61,7 @@ new type of fractional linear multistep method of order two with improved stabil
   `flmmStabilityRegion_grunwaldWeight` and `flmmStabilityRegion_nflmm2Weight`.
 -/
 
-@[expose] public section
+public section
 
 open DiscreteConvolution Filter MeasureTheory Set
 open scoped Topology
@@ -80,7 +80,7 @@ def IsStableRecurrenceAt {d : ℕ} (sol : (Fin d → ℂ) → ℕ → ℂ) (y₀
 
 lemma isStableRecurrenceAt_def {d : ℕ} (sol : (Fin d → ℂ) → ℕ → ℂ) (y₀ : Fin d → ℂ) :
     IsStableRecurrenceAt sol y₀ ↔
-      ∀ δy₀ : Fin d → ℂ, ∃ M : ℝ, ∀ n : ℕ, ‖sol (y₀ + δy₀) n - sol y₀ n‖ ≤ M := Iff.rfl
+      ∀ δy₀ : Fin d → ℂ, ∃ M : ℝ, ∀ n : ℕ, ‖sol (y₀ + δy₀) n - sol y₀ n‖ ≤ M := by rfl
 
 /-- A recurrence solution map `sol : (Fin d → ℂ) → ℕ → ℂ` is asymptotically stable at initial
 vector `y₀` if it is stable at `y₀` and every perturbation response vanishes as `n → ∞`. -/
@@ -94,7 +94,7 @@ lemma isAsymptoticallyStableRecurrenceAt_def {d : ℕ} (sol : (Fin d → ℂ) �
     IsAsymptoticallyStableRecurrenceAt sol y₀ ↔
       IsStableRecurrenceAt sol y₀ ∧
         ∀ δy₀ : Fin d → ℂ, Tendsto (fun n : ℕ ↦ sol (y₀ + δy₀) n - sol y₀ n) atTop (𝓝 0) :=
-  Iff.rfl
+  by rfl
 
 /-- Asymptotic stability of a recurrence at `y₀` implies stability at `y₀`. -/
 theorem IsAsymptoticallyStableRecurrenceAt.isStableRecurrenceAt {d : ℕ}
@@ -149,7 +149,7 @@ def SolvesFLMMTestRecurrence (w : ℕ → ℝ) (z y₀ : ℂ) (y : ℕ → ℂ) 
 lemma solvesFLMMTestRecurrence_def (w : ℕ → ℝ) (z y₀ : ℂ) (y : ℕ → ℂ) :
     SolvesFLMMTestRecurrence w z y₀ y ↔
       y 0 = y₀ ∧ ∀ n ≥ 1, (∑ k ∈ Finset.range (n + 1), (w k : ℂ) * y (n - k)) = z * y n :=
-  Iff.rfl
+  by rfl
 
 /-- Stability region of an FLMM with weights `w : ℕ → ℝ`: the set of nonzero complex parameters
 `z = λ h^β ≠ 0` such that the linear test recurrence has solutions for every initial datum `y₀` and
@@ -162,7 +162,7 @@ def flmmStabilityRegion (w : ℕ → ℝ) : Set ℂ :=
 lemma mem_flmmStabilityRegion_iff (w : ℕ → ℝ) (z : ℂ) :
     z ∈ flmmStabilityRegion w ↔ z ≠ 0 ∧
       (∀ y₀ : ℂ, (∃ y : ℕ → ℂ, SolvesFLMMTestRecurrence w z y₀ y) ∧
-        ∀ y : ℕ → ℂ, SolvesFLMMTestRecurrence w z y₀ y → Tendsto y atTop (𝓝 0)) := Iff.rfl
+        ∀ y : ℕ → ℂ, SolvesFLMMTestRecurrence w z y₀ y → Tendsto y atTop (𝓝 0)) := by rfl
 
 /-- Every parameter `z` in `flmmStabilityRegion w` is distinct from `w 0`. -/
 theorem mem_flmmStabilityRegion_imp_ne_w0 {w : ℕ → ℝ} {z : ℂ} (hz : z ∈ flmmStabilityRegion w) :
@@ -222,7 +222,7 @@ private noncomputable def ell1OfSeq (u : ℕ → ℂ) (hu : Summable (fun n : �
     simpa only [ENNReal.toReal_one, Real.rpow_one, Function.comp_def] using hs⟩
 
 private lemma ofConv_ell1OfSeq (u : ℕ → ℂ) (hu : Summable (fun n : ℕ ↦ ‖u n‖)) (n : ℕ) :
-    (ell1OfSeq u hu).ofConv (Multiplicative.ofAdd n) = u n := rfl
+    (ell1OfSeq u hu).ofConv (Multiplicative.ofAdd n) = u n := by rfl
 
 private lemma ofConv_mul_eq_sum_range (a b : MonoidLpOneAlgebra ℂ (Multiplicative ℕ)) (n : ℕ) :
     (a * b).ofConv (Multiplicative.ofAdd n) =
@@ -308,7 +308,7 @@ private noncomputable def diskEvalCLM (ξ : ℂ) (hξ : ‖ξ‖ ≤ 1) :
 
 private lemma diskEvalCLM_apply (ξ : ℂ) (hξ : ‖ξ‖ ≤ 1)
     (a : MonoidLpOneAlgebra ℂ (Multiplicative ℕ)) :
-    diskEvalCLM ξ hξ a = ∑' k : ℕ, a.ofConv (Multiplicative.ofAdd k) * ξ ^ k := rfl
+    diskEvalCLM ξ hξ a = ∑' k : ℕ, a.ofConv (Multiplicative.ofAdd k) * ξ ^ k := by rfl
 
 private lemma diskEvalCLM_single (ξ : ℂ) (hξ : ‖ξ‖ ≤ 1) (n : ℕ) (c : ℂ) :
     diskEvalCLM ξ hξ (MonoidLpOneAlgebra.single (Multiplicative.ofAdd n) c) = c * ξ ^ n := by

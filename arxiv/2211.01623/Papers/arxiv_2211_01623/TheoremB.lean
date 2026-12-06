@@ -68,19 +68,21 @@ and M. Asadipour, *Convex-Cyclic Weighted Translations On Locally Compact Groups
 
 ## Source correspondence
 
-Corresponds to `main.tex` (Section 2):
+Corresponds to `main.tex` (Section 2, lines 446--556):
 
-- Theorem : `theoremB`, `theoremB_inv_tendsto_zero` (with unguarded totalized-zero
-  diagnostic `theoremB_unguarded_empty_trivial`).
-- Remark following Theorem  ($w = 1$): `not_isConvexCyclic_translation`,
+- Theorem 2.3 (Theorem B, `main.tex:446-461`): `theoremB`, `theoremB_inv_tendsto_zero` (with
+  unguarded totalized-zero diagnostic `theoremB_unguarded_empty_trivial`).
+- Remark 2.4 following Theorem 2.3 ($w = 1$, `main.tex:552-556`): `not_isConvexCyclic_translation`,
   `not_isConvexCyclic_translation_of_exists_measure`,
   `one_mem_dualPointSpectrum_translation_L1`, `not_empty_dualPointSpectrum_translation_L1`.
 
 ## Formalization Notes
 
-None (note that `theoremB` strengthens the informal statement with `0 < ϑ (E n)` and
-`ϑ (K \ E n) → 0`, avoiding Lean's totalized `(0 : ℝ)⁻¹ = 0` pitfall, and proves the full
-infinite-series conclusion via `E n = K` and a recursively selected sparse geometric series).
+- **Non-degeneracy guards and reciprocal formulation (`main.tex:446-461`)**: `theoremB` and
+  `theoremB_inv_tendsto_zero` explicitly include `1 ≤ N₀` (matching `main.tex:465`),
+  `0 < ϑ (E n)`, and `ϑ (K \ E n) → 0` in the existential conclusion, avoiding Lean's totalized
+  `(0 : ℝ)⁻¹ = 0` vacuity when $E_n = \emptyset$ (`theoremB_unguarded_empty_trivial`), and prove
+  both `liminf = ∞` and `toReal⁻¹ → 0` via $E_n = K$ and a sparse geometric series.
 -/
 
 public section

@@ -1,23 +1,28 @@
-# Autohomeomorphisms of the Finite Powers of the Double Arrow (`arXiv:2208.00509`)
+# Autohomeomorphisms of the Finite Powers of the Double Arrow (`arXiv:2208.00509v1`)
 
-Complete Lean 4 (`v4.36.0`, `module` system) formalization of **Sebastián Barría** and **Carlos Martínez-Ranero**, *"Autohomeomorphisms of the finite powers of the double arrow"*, `arXiv:2208.00509` (`main.tex`, 513 compiled lines).
+Complete Lean 4 (`v4.36.0`, `module` system) formalization of **Sebastián Barría** and **Carlos Martínez-Ranero**, *"Autohomeomorphisms of the finite powers of the double arrow"*, `arXiv:2208.00509v1` (`main.tex`, 513 compiled lines).
 
 ## Formalization Notes
 
-All line references below refer to `main.tex` (`arXiv:2208.00509`).
+All line references below refer to `main.tex` (`arXiv:2208.00509v1`).
 
 ### 1. Strict `d < 1` Endpoint Condition in Section 4 (`main.tex` lines 328, 338–340)
 
 - **Original statement**: *"A Sorgenfrey rectangle denote any set of the form $[a,b[\times [c,d[$ where $a,b,c,d\in [0,1[$; $a<b$ and $c<d$."* (`main.tex` line 328), followed by `Proposition 4.1` clauses `(1)` ($\bigcup \mathcal{T} = \Delta_2 \setminus \Delta$) and `(3)` (vertical fiber $\{x\} \times (x, 1)$ covered by $\{T_m : m \ge 1\}$ with $T_k$ lying strictly above $T_{k+1}$).
-- **Issue**: If every $T = [a, b) \times [c, d) \in \mathcal{T}$ had $d < 1$, then at $x = 0$ the top rectangle $T_1 = [a_1, b_1) \times [c_1, d_1)$ meeting $\{0\} \times (0, 1)$ has $d_1 < 1$, so $(0, d_1) \in (\{0\} \times (0, 1)) \setminus T_1$ must lie in some $T_k$ with $k \ge 2$, contradicting the top-to-bottom ordering of `(3)` ($T_k$ lying strictly below $T_1$, hence below $c_1 < d_1$). By contrast, allowing upper endpoints $b, d \le 1$ (so $T_1$ has $d_1 = 1$, matching Bennett–Burke–Lutzer 2012 while keeping $a, c \in [0, 1)$ and $T^S = [c, d) \times [a, b)$ valid on $[0, 1)_{\mathbb{S}}^2$ since $SorgenfreyRect$ allows $b, d \le 1$) makes `Proposition 4.1` true.
+- **Issue**: If every $T = [a, b) \times [c, d) \in \mathcal{T}$ had $d < 1$, then at $x = 0$ the top rectangle $T_1 = [a_1, b_1) \times [c_1, d_1)$ meeting $\{0\} \times (0, 1)$ has $d_1 < 1$, so $(0, d_1) \in (\{0\} \times (0, 1)) \setminus T_1$ must lie in some $T_k$ with $k \ge 2$, contradicting the top-to-bottom ordering of `(3)` ($T_k$ lying strictly below $T_1$, hence below $c_1 < d_1$). By contrast, allowing upper endpoints $b, d \le 1$ (so $T_1$ has $d_1 = 1$, matching Bennett–Burke–Lutzer 2012 while keeping $a, c \in [0, 1)$ and $T^S = [c, d) \times [a, b)$ valid on $[0, 1)_{\mathbb{S}}^2$ since `SorgenfreyRect` allows $b, d \le 1$) makes `Proposition 4.1` true.
 - **Formalization repair**: `SorgenfreyRect` requires `hb1 : b ≤ 1` and `hd1 : d ≤ 1` (still disjoint from $\{1\} \times \mathbb{R}$ and $\mathbb{R} \times \{1\}$ as half-open $[a, b) \times [c, d) \subseteq [0, 1)_{\mathbb{S}}^2$, so `SorgenfreyRect.reflect` $T^S = [c, d) \times [a, b)$ remains a valid `SorgenfreyRect`), `proposition_4_1_rectangle_partition` is proved in full, and `proposition_4_1_strict_lt_one_counterexample` formalizes the impossibility under the literal strict bound `∀ n, (T n).d < 1`.
+
+### 2. Implicit Non-Degeneracy Hypotheses (`1 ≤ m`, `V.Nonempty`)
+
+- **Positive dimension `1 ≤ m`** (`Theorem 1.5` / `Theorem 2.7`, `Proposition 3.1`, `Lemma 3.3`): `main.tex` tacitly assumes $m \ge 1$ when writing $h^0 \times \cdots \times h^{m-1}$, $a \in {}^{m-1}\mathbb{A}$, and $\sigma = \sigma_{m-1}$ (`lines 117–119, 199–201`), $\rho(x) = \{x(0), \dots, x(m-1)\}$ (`lines 241, 246–249`), and $x_0 < x_1 < \dots < x_{m-1}$ (`lines 278–283`). For $m = 0$, ${}^0\mathbb{A}$ is a singleton (so it admits no pairwise disjoint infinite sequence of nonempty boxes), whereas $\mathcal{F}_0(\mathbb{A}) = \emptyset$ (so $\Delta_0(\mathbb{A})/\!\sim \not\simeq_t \mathcal{F}_0(\mathbb{A})$ and $\mathcal{F}_0(\mathbb{A})$ is vacuously homogeneous yet not homeomorphic to ${}^0\mathbb{A}$). Accordingly, `theorem_2_6_autohomeo_decomposition`, `proposition_3_1_ganea_doubleArrow`, and `lemma_3_3_homeomorph_of_homogeneous` explicitly assume `(hm : 1 ≤ m)`.
+- **Nonempty clopen set `V.Nonempty`** (`Proposition 3.2`, `lines 251–254`): `main.tex` states *"Every clopen subset of ${}^m\mathbb{A}$ is homeomorphic to ${}^m\mathbb{A}$."* Since $\emptyset$ is clopen in ${}^m\mathbb{A}$ and cannot be homeomorphic to the nonempty space ${}^m\mathbb{A}$, `proposition_3_2_clopen_homeomorph` explicitly takes the tacit non-emptiness hypothesis `(hne : V.Nonempty)`.
 
 ## Source & Attribution
 
 - **Title**: *Autohomeomorphisms of the finite powers of the double arrow*
 - **Author(s)**: Sebastian Barria, Carlos Martinez-Ranero
 - **Copyright**: Copyright © 2022 Sebastian Barria, Carlos Martinez-Ranero (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2208.00509 (`arXiv:2208.00509`); arXiv math.GN (2022)
+- **Source**: https://arxiv.org/abs/2208.00509 (`arXiv:2208.00509v1`); arXiv math.GN (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) (https://creativecommons.org/licenses/by/4.0/, legalcode: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind, in accordance with Section 5 of the CC BY 4.0 Public License (see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -26,7 +31,6 @@ All line references below refer to `main.tex` (`arXiv:2208.00509`).
 
 All declarations live inside `namespace Papers.arxiv_2208_00509` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms:
 
-- [`Papers/arxiv_2208_00509.lean`](Papers/arxiv_2208_00509/): root export module re-exporting all formalization components.
 - [`Defs.lean`](Papers/arxiv_2208_00509/Defs.lean):
   - `isTopologicallyHomogeneous_of_continuousAdd`, `IsCountableDenseHomogeneous`: topological homogeneity of commutative paratopological groups using `TopologicalSpace.IsTopologicallyHomogeneous` (imported from `PaperLib.Topology.Homeomorph.Homogeneous`) and countable dense homogeneity predicate (`Section 1`, `Section 2`).
   - `DoubleArrow`: Alexandroff's double arrow space $\mathbb{A} = ((0, 1] \times \{0\}) \cup ([0, 1) \times \{1\})$, realized as the closed order-convex interval $[\langle 0, 1\rangle, \langle 1, 0\rangle]$ inside `TopologicalSpace.SplitInterval`, together with its order topology, compactness, Hausdorff, first-countability, separability, basic clopen intervals `DoubleArrow.clopenInterval`, and interval homeomorphisms `DoubleArrow.homeomorphClopenInterval`.
@@ -47,7 +51,7 @@ All declarations live inside `namespace Papers.arxiv_2208_00509` and are verifie
 - [`DoubleArrowGoodBox.lean`](Papers/arxiv_2208_00509/DoubleArrowGoodBox.lean):
   - `claim_2_6_good_on_box`: Baire-category inductive extraction of a nonempty clopen sub-box on which an autohomeomorphism of ${}^m\mathbb{A}$ restricts to a coordinate permutation composed with a product of strictly monotone or strictly antitone homeomorphisms onto clopen intervals (`Claim 2.8` in `Theorem 2.7`).
 - [`DoubleArrowBoxDecomp.lean`](Papers/arxiv_2208_00509/DoubleArrowBoxDecomp.lean):
-  - `theorem_2_6_autohomeo_decomposition`: every autohomeomorphism of ${}^m\mathbb{A}$ ($m \ge 1$) restricts on each member of a pairwise disjoint dense sequence of basic clopen boxes to a product of strictly monotone homeomorphisms onto clopen intervals composed with a coordinate permutation (`Theorem 1.5` / `Theorem 2.7`).
+  - `theorem_2_6_autohomeo_decomposition`: every autohomeomorphism of ${}^m\mathbb{A}$ ($m \ge 1$) restricts on each member of a pairwise disjoint dense sequence of basic clopen boxes to a product of strictly monotone or strictly antitone homeomorphisms ($I_n^j \simeq_t J_n^j$) onto clopen intervals composed with a coordinate permutation (`Theorem 1.5` / `Theorem 2.7`).
 - [`DoubleArrowCDH.lean`](Papers/arxiv_2208_00509/DoubleArrowCDH.lean):
   - `corollary_2_7_not_countableDenseHomogeneous`: ${}^m\mathbb{A}$ is not countable dense homogeneous for any $m \ge 1$ (`Corollary 2.9`).
 - [`SymmetricProductDoubleArrow.lean`](Papers/arxiv_2208_00509/SymmetricProductDoubleArrow.lean):
@@ -86,8 +90,7 @@ All declarations live inside `namespace Papers.arxiv_2208_00509` and are verifie
 
 The source file `main.tex` also contains several tacit conventions and minor typographic/indexing slips whose mathematical intent is clear in context (formalized cleanly without alteration to the results):
 
-- **Implicit `1 ≤ m` in Theorem 1.5 / Theorem 2.7 (`lines 117–119, 199–201`)**: the paper writes $h^0 \times \dots \times h^{m-1}$ and selects coordinates in $m$; for $m = 0$, ${}^0\mathbb{A}$ is a singleton and cannot admit a pairwise disjoint infinite sequence of nonempty boxes, so `theorem_2_6_autohomeo_decomposition` explicitly assumes `(hm : 1 ≤ m)`.
-- **Tacit `V.Nonempty` in Proposition 3.2 (`lines 251–254`)**: following standard convention for subsets homeomorphic to a nonempty ambient space ${}^m\mathbb{A}$, `proposition_3_2_clopen_homeomorph` explicitly takes `(hne : V.Nonempty)`.
+- **Implicit `1 ≤ m` and `V.Nonempty`** (`lines 117–119, 199–201, 241, 246–254, 278–283`): detailed in `## Formalization Notes` §2 above.
 - **Claim 2.6 (`lines 177, 184–185`)**: alternates between $j_0, j_1$ and $i_0, i_1$ (`h_{i_1}`, `x(i_0)`, `I_{N,i}^{j_0}`) for the same pair of distinct coordinates.
 - **Theorem 2.7 (`lines 209–212, 223, 227`)**: writes `I^j_i`/`\sigma(i)` (`line 209`), `I^{k-1}_i`/`j_{x,0}` (`line 212`), `h_i` (`line 223`), and `h^0 \times \dots \times h^m` (`line 227`) for `I^{j-1}_i`, `\sigma_j(i)`, `I^{k-1}_k`, `j_{x,k}`, `h_j`, and `h^0 \times \dots \times h^{m-1}`.
 - **Theorem 3.4 & Claim 3.5 (`lines 291–301`)**: introduces $j_0 \ne j_1$ then writes $\alpha_{i_0}, \alpha_{i_1}$; writes `\alpha_{i_k}(\langle a, 0\rangle) < \pi(\alpha_{i_0}(\langle a, 1\rangle))` for $\pi(\alpha_{i_k}(\langle a, 0\rangle)) < \pi(\alpha_{i_k}(\langle a, 1\rangle))$; and writes `\langle \pi(\alpha_{i_1}(\langle a, 0\rangle)), 1\rangle` in $Q_a^-$ for $\langle \pi(\alpha_{i_1}(\langle a, 1\rangle)), 0\rangle$.

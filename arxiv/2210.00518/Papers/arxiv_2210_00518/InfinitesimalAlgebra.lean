@@ -22,7 +22,7 @@ This module formalizes the infinitesimal algebraic foundations of Marat S. Mukha
 Physics-Informed Neural Networks* (`arXiv:2210.00518v1`, Sections 1–2, lines 51–100):
 
 1. **Finite grossnumbers, multi-axis monomials, and the Levi-Civita field**
-   (`\label{eq:grossnumber}`, Eq. (3), line 75):
+   (`Eq. (2)`, `Eq. (3)`, `Eq. (4)`, line 75):
    Finite-support Infinity Computer expressions with real grosspowers live in
    `AddMonoidAlgebra ℝ ℝ` (`grossMonomial`, `grossRadix`), $k$-axis infinitesimal / hyper-dual
    monomials $c \cdot \varepsilon_1^{q_1} \cdots \varepsilon_k^{q_k}$ with total order
@@ -34,7 +34,7 @@ Physics-Informed Neural Networks* (`arXiv:2210.00518v1`, Sections 1–2, lines 5
    grosspowers to strictly increasing Levi-Civita exponents, and preserving supports and leading
    valuations (`leviCivitaMonomial_eval_strictMono`, `grossToLeviCivita_canonical_grossnumber`).
 2. **Tensor Levi-Civita and simplified truncated power-series algebra**
-   (`\label{eq:tensor_levi-civita}`, lines 77–99):
+   (`Eq. (5)`, lines 77–99):
    Tensor-valued Levi-Civita series in `HahnSeries ℝ (ι → ℝ)` (`tensorLeviCivitaMonomial`,
    `tensorLeviCivita_coord_decomp`) and simplified truncated power series
    `TensorSeries ι n := TruncatedPolynomial (ι → ℝ) n` and
@@ -46,10 +46,12 @@ Physics-Informed Neural Networks* (`arXiv:2210.00518v1`, Sections 1–2, lines 5
    `coeff_tensorDivOfUnit_succ`, `scalarDivOfUnit`), infinitesimal shifts (`mulEpsPow`,
    `divEpsPowTrunc`) with exact truncation-loss criteria, and the cancellation example
    $g(x) = (3x^2 / 2x^4) / x^{-4}$ (`rationalCancelExample`).
-3. **Truncated multiplication ellipsis discrepancy** (`pde_diff.tex` line 94):
-   Formalizes the printed final-component claim `printedMulLastCoeff` against the Cauchy final
-   component `repairedProductFormula`, giving a counterexample for every `n ≥ 1`
-   (`uncorrectedProductFormula_counterexample`) and sharpness at `n = 0`.
+3. **Truncated multiplication vs. untruncated trailing entry** (`pde_diff.tex` lines 94–95):
+   Formalizes the Cauchy convolution formula (`repairedProductFormula`,
+   `repairedProductFormula_last`) for the truncated $n$-th component vs. the untruncated
+   degree-$2n$ final entry $A_n \times B_n$ (`printedMulLastCoeff`) displayed before truncation on
+   line 94, giving a separation witness for every `n ≥ 1`
+   (`uncorrectedProductFormula_counterexample`) and coincidence at `n = 0`.
 
 ## Main declarations
 
@@ -100,32 +102,34 @@ Physics-Informed Neural Networks* (`arXiv:2210.00518v1`, Sections 1–2, lines 5
 
 - `pde_diff.tex` (`arXiv:2210.00518v1`, Sections 1–2,
   lines 51–100):
-  - Eq. (2) `\label{eq:grossnumber}`, Eq. (4) `\label{eq:levi-civita}`, line 75:
+  - Eq. (2) (lines 52–56), Eq. (4) (lines 71–75), line 75:
     `grossMonomial`, `grossRadix`, `leviCivitaMonomial`, `grossToLeviCivita`,
     `strictMono_neg_of_strictAnti`, `leviCivitaMonomial_eval_strictMono`.
   - Eq. (3) (lines 67–70):
     `multiAxisMonomial`, `multiAxisTotalOrder`, `coeff_multiAxisMonomial`,
     `multiAxisMonomial_mul`, `multiAxisTotalOrder_add`, `multiAxisTotalOrder_finOne`.
-  - Eq. (5) `\label{eq:tensor_levi-civita}` (lines 77–82):
+  - Eq. (5) (lines 77–82):
     `TensorSeries`, `tensorSeriesEquiv`, `tensorLeviCivitaMonomial`,
     `tensorLeviCivita_coord_decomp`, `tensorLeviCivita_eval_strictMono`.
-  - Eq. (6) `\label{eq:simplified_levi-civita}` and lines 84–99:
+  - Eq. (6) (lines 84–99):
     `ScalarSeries`, `ofFiniteTensor`, `coeff_add`, `coeff_sub`, `coeff_tensorMul_eq_sum_range`,
     `tensorDivOfUnit`, `coeff_tensorDivOfUnit_succ`, `mulEpsPow`, `divEpsPowTrunc`,
     `rationalCancelExample`.
 
 ## Formalization notes
 
-- **Line 94 discrepancy (printed truncated product vector)**: In
-  `pde_diff.tex` (`arXiv:2210.00518v1`, Section 2, line 94), the
-  displayed vector for $A \times B$ writes $A_n \times B_n$ as the final ($n$-th) component
-  (`printedMulLastCoeff`), whereas the preceding terms and the truncation rule on line 95 specify
-  the Cauchy convolution $\sum_{j=0}^n A_j \times B_{n-j}$ (`repairedProductFormula`). For every
-  `n ≥ 1`, `uncorrectedProductFormula_counterexample` exhibits `A = 1` and `B = ε^n` where the
-  true final component is `1` while `printedMulLastCoeff A B = 0`.
+- **Lines 94–95 (truncated product vs. untruncated display)**: In `pde_diff.tex`
+  (`arXiv:2210.00518v1`, Section 2, lines 94–95), line 94 displays the untruncated
+  $(2n+1)$-entry product vector ending at the $\varepsilon^{2n}$ term $A_n \times B_n$
+  (`printedMulLastCoeff`), and line 95 specifies truncating after the $n$-th element (retaining
+  degrees $0, \dots, n$). In the truncated algebra `TruncatedPolynomial R n`, the $n$-th
+  component is therefore the Cauchy convolution $\sum_{j=0}^n A_j \times B_{n-j}$
+  (`repairedProductFormula`), whereas taking the untruncated trailing entry $A_n \times B_n$ as
+  the truncated $n$-th component fails for every `n ≥ 1` (`uncorrectedProductFormula_counterexample`
+  on `A = 1`, `B = ε^n`, giving `1 ≠ 0`) and agrees only at `n = 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_00518
 
@@ -134,7 +138,7 @@ open PaperLib
 section GrossAndLeviCivita
 
 /-- A grossmonomial $c \cdot \omega^p$ in `AddMonoidAlgebra ℝ ℝ`. -/
-noncomputable def grossMonomial (c p : ℝ) : AddMonoidAlgebra ℝ ℝ :=
+@[expose] noncomputable def grossMonomial (c p : ℝ) : AddMonoidAlgebra ℝ ℝ :=
   AddMonoidAlgebra.single p c
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.grossMonomial`. -/
@@ -161,7 +165,7 @@ theorem grossMonomial_pow (c p : ℝ) (k : ℕ) :
   rw [grossMonomial_def, grossMonomial_def, AddMonoidAlgebra.single_pow]
 
 /-- The Infinity Computer infinite radix $\omega = \omega^1$ in `AddMonoidAlgebra ℝ ℝ`. -/
-noncomputable def grossRadix : AddMonoidAlgebra ℝ ℝ := grossMonomial 1 1
+@[expose] noncomputable def grossRadix : AddMonoidAlgebra ℝ ℝ := grossMonomial 1 1
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.grossRadix`. -/
 theorem grossRadix_def : grossRadix = grossMonomial 1 1 := rfl
@@ -174,7 +178,7 @@ theorem grossRadix_mul_inv : grossRadix * grossMonomial 1 (-1) = 1 := by
 /-- A $k$-axis infinitesimal / hyper-dual monomial
 $c \cdot H_q = c \cdot \varepsilon_1^{q_1} \cdots \varepsilon_k^{q_k}$ in
 `AddMonoidAlgebra ℝ (Fin k → ℝ)`. -/
-noncomputable def multiAxisMonomial {k : ℕ} (c : ℝ) (q : Fin k → ℝ) :
+@[expose] noncomputable def multiAxisMonomial {k : ℕ} (c : ℝ) (q : Fin k → ℝ) :
     AddMonoidAlgebra ℝ (Fin k → ℝ) :=
   AddMonoidAlgebra.single q c
 
@@ -197,7 +201,7 @@ theorem multiAxisMonomial_mul {k : ℕ} (c₁ : ℝ) (q₁ : Fin k → ℝ) (c�
 
 /-- Total infinitesimal order $p = q_1 + \dots + q_k$ of a $k$-axis exponent tuple
 `q : Fin k → ℝ`. -/
-noncomputable def multiAxisTotalOrder {k : ℕ} (q : Fin k → ℝ) : ℝ := ∑ i, q i
+@[expose] noncomputable def multiAxisTotalOrder {k : ℕ} (q : Fin k → ℝ) : ℝ := ∑ i, q i
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.multiAxisTotalOrder`. -/
 theorem multiAxisTotalOrder_def {k : ℕ} (q : Fin k → ℝ) :
@@ -214,7 +218,7 @@ theorem multiAxisTotalOrder_finOne (p : ℝ) :
   simp [multiAxisTotalOrder_def]
 
 /-- A Levi-Civita monomial $c \cdot \varepsilon^p$ in `HahnSeries ℝ ℝ`. -/
-noncomputable def leviCivitaMonomial (c p : ℝ) : HahnSeries ℝ ℝ := HahnSeries.single p c
+@[expose] noncomputable def leviCivitaMonomial (c p : ℝ) : HahnSeries ℝ ℝ := HahnSeries.single p c
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.leviCivitaMonomial`. -/
 theorem leviCivitaMonomial_def (c p : ℝ) : leviCivitaMonomial c p = HahnSeries.single p c := rfl
@@ -263,7 +267,7 @@ theorem orderTop_leviCivitaMonomial {c : ℝ} (hc : c ≠ 0) (p : ℝ) :
   rw [leviCivitaMonomial_def, HahnSeries.orderTop_single hc]
 
 /-- The canonical infinitesimal unit $\varepsilon = \varepsilon^1$ in `HahnSeries ℝ ℝ`. -/
-noncomputable def leviCivitaEps : HahnSeries ℝ ℝ := leviCivitaMonomial 1 1
+@[expose] noncomputable def leviCivitaEps : HahnSeries ℝ ℝ := leviCivitaMonomial 1 1
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.leviCivitaEps`. -/
 theorem leviCivitaEps_def : leviCivitaEps = leviCivitaMonomial 1 1 := rfl
@@ -290,7 +294,7 @@ theorem leviCivitaEps_zpow (z : ℤ) : leviCivitaEps ^ z = leviCivitaMonomial 1 
 /-- The canonical `ℝ`-algebra embedding of finite-support grossnumbers into the Levi-Civita
 field `HahnSeries ℝ ℝ`, fixing $\varepsilon = \omega^{-1}$ ($\omega^p \mapsto \varepsilon^{-p}$).
 -/
-noncomputable def grossToLeviCivita : AddMonoidAlgebra ℝ ℝ →ₐ[ℝ] HahnSeries ℝ ℝ :=
+@[expose] noncomputable def grossToLeviCivita : AddMonoidAlgebra ℝ ℝ →ₐ[ℝ] HahnSeries ℝ ℝ :=
   (TruncatedPolynomial.addMonoidAlgebraToHahnSeries ℝ ℝ).comp
     (TruncatedPolynomial.negExponentAlgEquiv ℝ ℝ).toAlgHom
 
@@ -415,7 +419,7 @@ theorem grossToLeviCivita_canonical_grossnumber {n : ℕ} {p c : Fin (n + 1) →
   refine ⟨himg, hmono, by rw [himg, hsupp], by rw [himg, hord], by rw [himg, hlead]⟩
 
 /-- Cancellation test function $g(x) = (3x^2 / 2x^4) / x^{-4}$ in `HahnSeries ℝ ℝ`. -/
-noncomputable def rationalCancelExample (x : HahnSeries ℝ ℝ) : HahnSeries ℝ ℝ :=
+@[expose] noncomputable def rationalCancelExample (x : HahnSeries ℝ ℝ) : HahnSeries ℝ ℝ :=
   ((3 : HahnSeries ℝ ℝ) * x ^ 2 / ((2 : HahnSeries ℝ ℝ) * x ^ 4)) / x ^ (-4 : ℤ)
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.rationalCancelExample`. -/
@@ -479,7 +483,7 @@ abbrev TensorSeries (ι : Type*) (n : ℕ) := TruncatedPolynomial (ι → ℝ) n
 
 /-- Canonical `ℝ`-algebra isomorphism between tensors of scalar series `ι → ScalarSeries n`
 and truncated power series of tensors `TensorSeries ι n`. -/
-noncomputable def tensorSeriesEquiv (ι : Type*) (n : ℕ) :
+@[expose] noncomputable def tensorSeriesEquiv (ι : Type*) (n : ℕ) :
     (ι → ScalarSeries n) ≃ₐ[ℝ] TensorSeries ι n :=
   TruncatedPolynomial.piAlgEquiv (R := ℝ) (n := n) ι
 
@@ -511,7 +515,7 @@ theorem tensorSeriesEquiv_symm_eps (ι : Type*) (n : ℕ) :
   rw [tensorSeriesEquiv_def, TruncatedPolynomial.piAlgEquiv_symm_eps]
 
 /-- A tensor-valued Levi-Civita monomial $G \cdot \varepsilon^p$ in `HahnSeries ℝ (ι → ℝ)`. -/
-noncomputable def tensorLeviCivitaMonomial {ι : Type*} (G : ι → ℝ) (p : ℝ) :
+@[expose] noncomputable def tensorLeviCivitaMonomial {ι : Type*} (G : ι → ℝ) (p : ℝ) :
     HahnSeries ℝ (ι → ℝ) := HahnSeries.single p G
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.tensorLeviCivitaMonomial`. -/
@@ -520,7 +524,7 @@ theorem tensorLeviCivitaMonomial_def {ι : Type*} (G : ι → ℝ) (p : ℝ) :
 
 /-- Evaluating a tensor Levi-Civita series `HahnSeries ℝ (ι → ℝ)` at coordinate `x : ι` as an
 `ℝ`-algebra homomorphism into `HahnSeries ℝ ℝ`. -/
-noncomputable def tensorLeviCivitaEvalAt {ι : Type*} (x : ι) :
+@[expose] noncomputable def tensorLeviCivitaEvalAt {ι : Type*} (x : ι) :
     HahnSeries ℝ (ι → ℝ) →ₐ[ℝ] HahnSeries ℝ ℝ where
   toFun S := S.map (Pi.evalRingHom (fun _ : ι ↦ ℝ) x)
   map_one' := HahnSeries.map_one (Pi.evalRingHom (fun _ : ι ↦ ℝ) x).toMonoidWithZeroHom
@@ -575,7 +579,7 @@ theorem tensorLeviCivita_eval_strictMono {ι : Type*} {n : ℕ} {p : Fin (n + 1)
   exact Finset.sum_congr rfl fun i _ ↦ tensorLeviCivitaEvalAt_monomial x (G i) (p i)
 
 /-- Coordinate-vector isomorphism `[C₀, C₁, ..., Cₙ]` for `ScalarSeries n`. -/
-noncomputable def scalarCoeffVecEquiv (n : ℕ) : ScalarSeries n ≃ₗ[ℝ] (Fin (n + 1) → ℝ) :=
+@[expose] noncomputable def scalarCoeffVecEquiv (n : ℕ) : ScalarSeries n ≃ₗ[ℝ] (Fin (n + 1) → ℝ) :=
   TruncatedPolynomial.coeffVecEquiv
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.scalarCoeffVecEquiv`. -/
@@ -588,7 +592,7 @@ theorem scalarCoeffVecEquiv_apply (n : ℕ) (C : ScalarSeries n) (i : Fin (n + 1
   rw [scalarCoeffVecEquiv_def, TruncatedPolynomial.coeffVecEquiv_apply]
 
 /-- Coordinate-vector isomorphism `[C₀, C₁, ..., Cₙ]` for `TensorSeries ι n`. -/
-noncomputable def tensorCoeffVecEquiv (ι : Type*) (n : ℕ) :
+@[expose] noncomputable def tensorCoeffVecEquiv (ι : Type*) (n : ℕ) :
     TensorSeries ι n ≃ₗ[ι → ℝ] (Fin (n + 1) → (ι → ℝ)) := TruncatedPolynomial.coeffVecEquiv
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.tensorCoeffVecEquiv`. -/
@@ -601,7 +605,7 @@ theorem tensorCoeffVecEquiv_apply (ι : Type*) (n : ℕ) (C : TensorSeries ι n)
   rw [tensorCoeffVecEquiv_def, TruncatedPolynomial.coeffVecEquiv_apply]
 
 /-- Finite-tensor embedding `[C_finite, 0, ..., 0]` in `TensorSeries ι n`. -/
-noncomputable def ofFiniteTensor {ι : Type*} {n : ℕ} (c : ι → ℝ) : TensorSeries ι n :=
+@[expose] noncomputable def ofFiniteTensor {ι : Type*} {n : ℕ} (c : ι → ℝ) : TensorSeries ι n :=
   algebraMap (ι → ℝ) (TensorSeries ι n) c
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.ofFiniteTensor`. -/
@@ -688,7 +692,7 @@ theorem isUnit_coeff_zero_of_ne_zero {ι : Type*} {n : ℕ} (B : TensorSeries ι
 
 /-- Division `A / B` of tensor series in `TensorSeries ι n` when the leading tensor coefficient
 `coeff 0 B` is everywhere nonzero (`∀ x, coeff 0 B x ≠ 0`). -/
-noncomputable def tensorDivOfUnit {ι : Type*} {n : ℕ} (A B : TensorSeries ι n)
+@[expose] noncomputable def tensorDivOfUnit {ι : Type*} {n : ℕ} (A B : TensorSeries ι n)
     (hB : ∀ x : ι, TruncatedPolynomial.coeff 0 B x ≠ 0) : TensorSeries ι n :=
   TruncatedPolynomial.divOfUnit A B (isUnit_coeff_zero_of_ne_zero B hB)
 
@@ -753,7 +757,7 @@ theorem tensorSeriesEquiv_symm_tensorDivOfUnit {ι : Type*} {n : ℕ} (A B : Ten
     TruncatedPolynomial.mul_invOfUnit_eq_one, mul_one]
 
 /-- Scalar unit division in `ScalarSeries n` when `TruncatedPolynomial.coeff 0 B ≠ 0`. -/
-noncomputable def scalarDivOfUnit {n : ℕ} (A B : ScalarSeries n)
+@[expose] noncomputable def scalarDivOfUnit {n : ℕ} (A B : ScalarSeries n)
     (hB : TruncatedPolynomial.coeff 0 B ≠ 0) : ScalarSeries n :=
   TruncatedPolynomial.divOfUnit A B hB.isUnit
 
@@ -777,7 +781,7 @@ theorem coeff_scalarDivOfUnit_zero {n : ℕ} (A B : ScalarSeries n)
 
 /-- Infinitesimal multiplication by $\varepsilon^k$ (right shift `[0, ..., 0, A₀, ..., A_{n-k}]`)
 on `TruncatedPolynomial R n` (including `ScalarSeries n` and `TensorSeries ι n`). -/
-noncomputable def mulEpsPow {R : Type*} [CommRing R] {n : ℕ} (k : ℕ)
+@[expose] noncomputable def mulEpsPow {R : Type*} [CommRing R] {n : ℕ} (k : ℕ)
     (A : TruncatedPolynomial R n) : TruncatedPolynomial R n := TruncatedPolynomial.rightShift k A
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.mulEpsPow`. -/
@@ -812,7 +816,7 @@ theorem mulEpsPow_zero {R : Type*} [CommRing R] {n : ℕ} (A : TruncatedPolynomi
 
 /-- Truncated infinitesimal division by $\varepsilon^k$ (left shift
 `[A_k, A_{k+1}, ..., A_n, 0, ..., 0]`) on `TruncatedPolynomial R n`. -/
-noncomputable def divEpsPowTrunc {R : Type*} [CommRing R] {n : ℕ} (k : ℕ)
+@[expose] noncomputable def divEpsPowTrunc {R : Type*} [CommRing R] {n : ℕ} (k : ℕ)
     (A : TruncatedPolynomial R n) : TruncatedPolynomial R n := TruncatedPolynomial.leftShift k A
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.divEpsPowTrunc`. -/
@@ -911,9 +915,9 @@ end TensorAndSimplifiedAlgebra
 
 section MultiplicationDiscrepancy
 
-/-- The literal printed final ($n$-th) component `A_n * B_n` from the displayed product vector on
-line 94 of `pde_diff.tex`. -/
-noncomputable def printedMulLastCoeff {R : Type*} [CommRing R] {n : ℕ}
+/-- The trailing entry `A_n * B_n` from the untruncated product vector displayed on line 94 of
+`pde_diff.tex` (before the line-95 truncation after the `n`-th element). -/
+@[expose] noncomputable def printedMulLastCoeff {R : Type*} [CommRing R] {n : ℕ}
     (A B : TruncatedPolynomial R n) : R :=
   TruncatedPolynomial.coeff n A * TruncatedPolynomial.coeff n B
 
@@ -922,7 +926,7 @@ theorem printedMulLastCoeff_def {R : Type*} [CommRing R] {n : ℕ}
     (A B : TruncatedPolynomial R n) :
     printedMulLastCoeff A B = TruncatedPolynomial.coeff n A * TruncatedPolynomial.coeff n B := rfl
 
-/-- Repaired Cauchy-product formula for every degree `k ≤ n` in `TruncatedPolynomial R n`
+/-- Cauchy-product formula for every degree `k ≤ n` in `TruncatedPolynomial R n`
 (including `ScalarSeries n` and `TensorSeries ι n`): the `k`-th coefficient of `A * B` is the
 convolution sum `∑ j ∈ Finset.range (k + 1), coeff j A * coeff (k - j) B`. -/
 theorem repairedProductFormula {R : Type*} [CommRing R] {n k : ℕ} (hk : k ≤ n)
@@ -932,8 +936,8 @@ theorem repairedProductFormula {R : Type*} [CommRing R] {n k : ℕ} (hk : k ≤ 
         TruncatedPolynomial.coeff j A * TruncatedPolynomial.coeff (k - j) B :=
   TruncatedPolynomial.coeff_mul_eq_sum_range hk A B
 
-/-- Repaired final ($n$-th) component formula for truncated multiplication in
-`TruncatedPolynomial R n`. -/
+/-- Truncated `n`-th component formula for multiplication in `TruncatedPolynomial R n`
+(following the truncation rule at `pde_diff.tex` line 95). -/
 theorem repairedProductFormula_last {R : Type*} [CommRing R] (n : ℕ)
     (A B : TruncatedPolynomial R n) :
     TruncatedPolynomial.coeff n (A * B) =
@@ -958,9 +962,10 @@ private theorem counterexample_aux {R : Type*} [CommRing R] [Nontrivial R] {n : 
       ite_eq_right (Nat.ne_of_gt hn), zero_mul]
   exact ⟨htrue, hprinted, by rw [htrue, hprinted]; exact zero_ne_one⟩
 
-/-- Counterexample refuting the printed final-component claim `printedMulLastCoeff` for every
-`n ≥ 1`: taking `A = 1` (`[1, 0, ..., 0]`) and `B = ε^n` (`[0, ..., 0, 1]`) in `ScalarSeries n`,
-the true $n$-th coefficient of `A * B` is `1`, whereas `printedMulLastCoeff A B = 0 ≠ 1`. -/
+/-- Separation witness showing `printedMulLastCoeff` (`A_n * B_n`) differs from the truncated
+`n`-th coefficient of `A * B` for every `n ≥ 1`: taking `A = 1` (`[1, 0, ..., 0]`) and
+`B = ε^n` (`[0, ..., 0, 1]`) in `ScalarSeries n`, the true `n`-th coefficient of `A * B` is `1`,
+whereas `printedMulLastCoeff A B = 0 ≠ 1`. -/
 theorem uncorrectedProductFormula_counterexample {n : ℕ} (hn : 1 ≤ n) :
     TruncatedPolynomial.coeff n ((1 : ScalarSeries n) * TruncatedPolynomial.eps ℝ n ^ n) = 1 ∧
       printedMulLastCoeff (1 : ScalarSeries n) (TruncatedPolynomial.eps ℝ n ^ n) = 0 ∧
@@ -968,8 +973,9 @@ theorem uncorrectedProductFormula_counterexample {n : ℕ} (hn : 1 ≤ n) :
         TruncatedPolynomial.coeff n ((1 : ScalarSeries n) * TruncatedPolynomial.eps ℝ n ^ n) :=
   counterexample_aux hn
 
-/-- Tensor-series counterexample refuting `printedMulLastCoeff` for every nonempty index type `ι`
-and every `n ≥ 1`, using `A = 1` and `B = ε^n` in `TensorSeries ι n`. -/
+/-- Tensor-series separation witness showing `printedMulLastCoeff` differs from the truncated
+`n`-th coefficient for every nonempty index type `ι` and every `n ≥ 1`, using `A = 1` and
+`B = ε^n` in `TensorSeries ι n`. -/
 theorem uncorrectedProductFormula_tensor_counterexample {ι : Type*} [Nonempty ι] {n : ℕ}
     (hn : 1 ≤ n) :
     TruncatedPolynomial.coeff n
@@ -980,8 +986,8 @@ theorem uncorrectedProductFormula_tensor_counterexample {ι : Type*} [Nonempty �
           ((1 : TensorSeries ι n) * TruncatedPolynomial.eps (ι → ℝ) n ^ n) :=
   counterexample_aux hn
 
-/-- Sharpness at `n = 0`: the printed formula `printedMulLastCoeff` agrees with the true
-product coefficient `coeff 0 (A * B)` only in the degenerate `0`-order case `n = 0`. -/
+/-- Coincidence at `n = 0`: `printedMulLastCoeff` agrees with the truncated `0`-th product
+coefficient `coeff 0 (A * B)` in the order-`0` case `n = 0`. -/
 theorem printedMulLastCoeff_eq_of_zero {R : Type*} [CommRing R]
     (A B : TruncatedPolynomial R 0) :
     printedMulLastCoeff A B = TruncatedPolynomial.coeff 0 (A * B) := by

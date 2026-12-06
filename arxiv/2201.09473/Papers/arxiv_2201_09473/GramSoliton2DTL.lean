@@ -431,13 +431,13 @@ noncomputable def gramMatrixCol {N : ℕ} (P : SolitonParams N) (n : ℤ) (x y :
 
 theorem gramMatrixSym_def {N : ℕ} (P : SolitonParams N) (n : ℤ) (x y : ℝ) :
     gramMatrixSym P n x y = Matrix.of fun i j ↦
-      (if i = j then 1 else 0) + solitonPhi P n x y i * solitonPsi P n x y j / (P.p i - P.q j) := by
-  rfl
+      (if i = j then 1 else 0) + solitonPhi P n x y i * solitonPsi P n x y j / (P.p i - P.q j) :=
+  by rfl
 
 theorem gramMatrixCol_def {N : ℕ} (P : SolitonParams N) (n : ℤ) (x y : ℝ) :
     gramMatrixCol P n x y = Matrix.of fun i j ↦
-      (if i = j then 1 else 0) + solitonPhi P n x y j * solitonPsi P n x y j / (P.p i - P.q j) := by
-  rfl
+      (if i = j then 1 else 0) + solitonPhi P n x y j * solitonPsi P n x y j / (P.p i - P.q j) :=
+  by rfl
 
 /-- $N$-soliton `τ`-function `τ_n(x, y) = det (gramMatrixSym P n x y)` (eq. (7)). -/
 noncomputable def gramTau {N : ℕ} (P : SolitonParams N) (n : ℤ) (x y : ℝ) : ℝ :=
@@ -877,7 +877,6 @@ decreasing, and `q_j < p_i` for all `i, j`. -/
 def SolitonParams.OrderedWaveNumbers {N : ℕ} (P : SolitonParams N) : Prop :=
   StrictMono P.p ∧ StrictAnti P.q ∧ ∀ i j, P.q j < P.p i
 
-@[simp]
 theorem SolitonParams.orderedWaveNumbers_iff {N : ℕ} (P : SolitonParams N) :
     P.OrderedWaveNumbers ↔ StrictMono P.p ∧ StrictAnti P.q ∧ ∀ i j, P.q j < P.p i := by rfl
 
@@ -995,14 +994,14 @@ theorem solitonWavePsi_def {N : ℕ} (P : SolitonParams N) (n : ℤ) (t s : ℝ)
 /-- `solitonWavePhi` coincides with the `(t, s)` light-cone pullback of `solitonPhi`. -/
 theorem solitonWavePhi_eq_pullback {N : ℕ} (P : SolitonParams N) (n : ℤ) (t s : ℝ) (i : Fin N) :
     solitonWavePhi P n t s i = solitonPhi P n (lightConeX t s) (lightConeY t s) i := by
-  rw [solitonWavePhi_def, solitonPhi_def, lightConeX_def, lightConeY_def]
+  rw [solitonWavePhi_def P, solitonPhi_def P, lightConeX_def, lightConeY_def]
   congr 2
   ring
 
 /-- `solitonWavePsi` coincides with the `(t, s)` light-cone pullback of `solitonPsi`. -/
 theorem solitonWavePsi_eq_pullback {N : ℕ} (P : SolitonParams N) (n : ℤ) (t s : ℝ) (i : Fin N) :
     solitonWavePsi P n t s i = solitonPsi P n (lightConeX t s) (lightConeY t s) i := by
-  rw [solitonWavePsi_def, solitonPsi_def, lightConeX_def, lightConeY_def]
+  rw [solitonWavePsi_def P, solitonPsi_def P, lightConeX_def, lightConeY_def]
   congr 2
   ring
 

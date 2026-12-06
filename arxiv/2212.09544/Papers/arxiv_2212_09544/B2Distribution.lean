@@ -54,7 +54,7 @@ lemma b2PDFReal_of_pos {b p q s : ℝ} (hb : 0 < b) (hp : 0 < p) (hq : 0 < q) (h
   rw [b2PDFReal_def, ProbabilityTheory.generalizedBetaPrimePDFReal_of_pos hp hq one_pos hb hs]
   simp only [mul_one, Real.rpow_one]
 
-/-- Paper density formula (`\eqref{eq:b2}`) for `B2(b, p, q)`. -/
+/-- Paper density formula (Eq. (2)) for `B2(b, p, q)`. -/
 theorem b2PDFReal_eq_paper {b p q s : ℝ} (hb : 0 < b) (hp : 0 < p) (hq : 0 < q) (hs : 0 < s) :
     b2PDFReal b p q s =
       (b ^ q / ProbabilityTheory.beta p q) * s ^ (-q - 1) * (1 + b / s) ^ (-p - q) := by

@@ -23,8 +23,8 @@ two-step grid-aware aggregator market mechanism, and robust extension in:
 - **Disclaimer of Warranties**: The source work is provided under CC BY 4.0 without warranties of
   any kind (see Section 5 of the CC BY 4.0 legal code at
   <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: These Lean 4 modules in `Papers/arxiv_2207_04528.lean`,
-  `Papers/arxiv_2207_04528/*.lean`, and the accompanying `README.md` (`## Formalization Notes`)
+- **Modifications / Adaptation Notice**: These Lean 4 modules in `Papers/arxiv_2207_04528/*.lean`
+  and the accompanying `README.md` (`## Formalization Notes`)
   are an AI-generated Lean 4 mathematical formalization adapted from the source preprint.
   Mathematical models, optimization formulations, structural properties, and formalization notes
   have been translated and formalized in Lean 4; no endorsement by or affiliation with the
@@ -48,23 +48,31 @@ two-step grid-aware aggregator market mechanism, and robust extension in:
     and $D_R$, positive semidefiniteness and definiteness of $M_p = 2 C^\top R C$ and of the
     branch-current Hessian $\mathbf{H}_{e,ij}$, global first-order convexity lower bound and exact
     second-order Taylor remainder for $l(P, Q, v) = (P^2 + Q^2)/v$, overvoltage branch-current
-    upper bound, CIA bound enclosure `(eq:CIA_bounds)`, 8-corner quadratic maximum $\psi_{ij}$,
-    hyper-rectangle active-power admissibility (`bare_conf.tex:752`), and convexity of both the
-    literal and sound CIA feasible sets (Section III).
-  - Two-step day-ahead aggregator market `(P1)` and `(P2)`, inner-approximation enclosure bridges
-    to `(NLP)` and *DistFlow*, convexity of `(P1)`, `(P2)`, `(ROB-P1)`, and `(ROB-P2)`, two-step
-    zero-slack optimality linkage, nodal price prioritization in optimal `(P2)` allocations,
-    uniform nodal clearing price, auction equilibrium characterization (Definition 2.1), DNO revenue
-    `(eq:revenue)`, exact disturbance-shift equivalence of `(ROB-P1)`/`(ROB-P2)`, ray admissibility
-    under bounded disturbances, and capacity-reserve comparison between `(ROB-P2)` and
-    deterministic `(P2)` (Sections IV–V).
+    upper bound (and sharpness witness `branchCurrentFn_exceeds_soundUpper_of_lt_v0` for $v^0 \le v$),
+    CIA bound enclosure `(eq:CIA_bounds)`, 8-corner quadratic maximum $\psi_{ij}$, Brouwer
+    fixed-point existence of exact nonlinear *DistFlow* solutions (`exists_distFlowSolution`),
+    hyper-rectangle active-power admissibility (`mem_hyperrectangle`, `mem_hyperrectangle_distFlow`,
+    `bare_conf.tex:752`), and convexity of both the literal and sound CIA feasible sets
+    (Section III).
+  - Two-step day-ahead aggregator market `(P1)` and `(P2)`, linear proxy-enclosure and Brouwer
+    fixed-point exact nonlinear existence bridges to `(NLP)` and *DistFlow*, convexity of `(P1)`,
+    `(P2)`, `(ROB-P1)`, and `(ROB-P2)`, two-step zero-slack optimality linkage, nodal price
+    prioritization in optimal `(P2)` allocations, uniform nodal clearing price, auction equilibrium
+    characterization (Definition 2.1), DNO revenue `(eq:revenue)`, exact disturbance-shift
+    equivalence of `(ROB-P1)`/`(ROB-P2)`, ray admissibility under bounded disturbances
+    (`robP2SoundNonneg_ray_exists_distFlow_admissible`), and capacity-reserve comparison between
+    `(ROB-P2)` and deterministic `(P2)` (Sections IV–V).
   - Non-degenerate 4-bus branching radial feeder witness with positive flows, zero slack, positive
-    clearing prices/revenue, and positive demand disturbance, congested multi-aggregator Step 2
-    optimality witness, and compiling counterexamples for all three compiled-TeX discrepancies
-    documented under `## Formalization Notes`.
+    clearing prices/revenue, positive demand disturbance, and Brouwer fixed-point exact nonlinear
+    *DistFlow* solution existence (`fourNode_exact_distFlow_existence_witness`), congested
+    multi-aggregator Step 2 optimality witness, and compiling counterexamples for all three
+    compiled-TeX discrepancies documented under `## Formalization Notes`.
 - **Outside formalization scope**: Empirical IEEE-13, IEEE-37, and IEEE-123 numerical case studies,
-  external feeder datasets, solver figures, and narrative discussion in Sections I, IV-B1/B2,
-  V-A1, and VI.
+  external feeder datasets, solver figures, narrative discussion in Sections I, IV-B1/B2, V-A1, and
+  VI, and the prose-only lower-flexibility counterparts ($s_i^-$, $p_{m,i}^-$, $D_i^-$) mentioned
+  without displayed equations or objective/sign conventions (`bare_conf.tex:630, 814, 948, 963`;
+  note that `IsCIASoundFeasible.mem_hyperrectangle` and `mem_hyperrectangle_distFlow` already cover
+  arbitrary interval ranges $[p_{\mathrm{lo}}, p_{\mathrm{hi}}]$).
 
 ## Section-to-Module Map
 
@@ -72,11 +80,11 @@ two-step grid-aware aggregator market mechanism, and robust extension in:
 | :--- | :--- | :--- |
 | Section II-A (`sec:math_model`), `(eq:dist_flow)`, `(NLP)` | `Papers.arxiv_2207_04528.Defs`, `RadialNetwork` | `RadialNetwork`, `NetworkLimits`, `isTree_toSimpleGraph`, `IsDistFlowSolution`, `IsNLPFeasible`, `zero_slack_isNLPFeasible_iff` |
 | Section II-B (*LinDist* & SOCP), Section III `(eq:final_volt_rel)`–`(eq:P_relation)` | `Papers.arxiv_2207_04528.RadialNetwork`, `Counterexamples` | `incidenceMatrix`, `nonRootProjection_mul_incidenceMatrix_sub_one`, `IsLinDistSolution`, `IsSOCPRelaxationSolution`, `distFlowLinear_iff_vectorForm`, `matrixMp_eq_linDistFlowMatrix`, `linDist_overestimates_lower_injection_limit`, `socp_overestimates_hosting_capacity` |
-| Section III, `(eq:T_exp)`–`(eq:l_lower)` | `Papers.arxiv_2207_04528.CurrentBounds` | `NominalBranchPoint`, `hessian_posSemidef`, `firstOrder_le_branchCurrentFn`, `psi`, `abs_secondOrderApprox_le_sound`, `branchCurrentFn_le_soundUpper_of_v0_le` |
-| Section III, `(eq:CIA_bounds)`–`(eq:l_lower)`, line 752 | `Papers.arxiv_2207_04528.ConvexInnerApprox` | `cia_encloses_distFlow`, `IsCIAFeasible`, `IsCIASoundFeasible`, `convex_isCIAFeasible`, `convex_isCIASoundFeasible`, `IsCIASoundFeasible.mem_hyperrectangle` |
-| Section II Def. 2.1, Section IV `(P1)`, `(P2)`, `(eq:revenue)` | `Papers.arxiv_2207_04528.MarketMechanism` | `AggregatorMarket`, `IsP1Feasible`, `IsP1Feasible.toIsNLPFeasible`, `IsP2NonnegFeasible`, `IsP2SoundNonnegFeasible`, `convex_isP1Feasible`, `convex_isP2NonnegFeasible`, `zero_slack_p1_implies_full_bid_p2Optimal`, `p2_optimal_prioritizes_higher_price`, `nodalClearingPrice`, `p2_optimal_uniform_price_equilibrium`, `totalDNORevenue_le_p2Objective` |
-| Section V `(ROB-P1)`, `(ROB-P2)` | `Papers.arxiv_2207_04528.RobustMarket` | `withDisturbance`, `IsRobP1Feasible`, `IsRobP2NonnegFeasible`, `IsRobP2SoundNonnegFeasible`, `isRobP2SoundNonnegFeasible_iff_withDisturbance`, `robP2Nonneg_ray_admissible`, `robP2Nonneg_feasible_yields_det_P2_with_reserve` |
-| Joint intended-domain witnesses & source discrepancy counterexamples | `Papers.arxiv_2207_04528.Witnesses`, `Counterexamples` | `fourNodeBranchingFeeder`, `fourNode_joint_nonvacuity_witness`, `congested_p2_price_prioritization_witness`, `erratum_l_upper_counterexample`, `erratum_p2_negative_cross_subsidy`, `erratum_p1_unexpanded_voltage_counterexample` |
+| Section III, `(eq:T_exp)`–`(eq:l_lower)` | `Papers.arxiv_2207_04528.CurrentBounds`, `Counterexamples` | `NominalBranchPoint`, `hessian_posSemidef`, `firstOrder_le_branchCurrentFn`, `psi`, `abs_secondOrderApprox_le_sound`, `branchCurrentFn_le_soundUpper_of_v0_le`, `branchCurrentFn_exceeds_soundUpper_of_lt_v0` |
+| Section III, `(eq:CIA_bounds)`–`(eq:l_lower)`, line 752 | `Papers.arxiv_2207_04528.ConvexInnerApprox` | `cia_encloses_distFlow`, `IsCIAFeasible`, `IsCIASoundFeasible`, `convex_isCIAFeasible`, `convex_isCIASoundFeasible`, `IsCIASoundFeasible.exists_distFlowSolution`, `IsCIASoundFeasible.mem_hyperrectangle`, `IsCIASoundFeasible.mem_hyperrectangle_distFlow` |
+| Section II Def. 2.1, Section IV `(P1)`, `(P2)`, `(eq:revenue)` | `Papers.arxiv_2207_04528.MarketMechanism` | `AggregatorMarket`, `IsP1Feasible`, `IsP1Feasible.toIsNLPFeasible`, `IsP1SoundFeasible.exists_isNLPFeasible`, `IsP2NonnegFeasible`, `IsP2SoundNonnegFeasible`, `IsP2SoundFeasible.exists_distFlow_admissible`, `convex_isP1Feasible`, `convex_isP2NonnegFeasible`, `zero_slack_p1_implies_full_bid_p2Optimal`, `p2_optimal_prioritizes_higher_price`, `nodalClearingPrice`, `p2_optimal_uniform_price_equilibrium`, `totalDNORevenue_le_p2Objective` |
+| Section V `(ROB-P1)`, `(ROB-P2)` | `Papers.arxiv_2207_04528.RobustMarket` | `withDisturbance`, `IsRobP1Feasible`, `IsRobP2NonnegFeasible`, `IsRobP2SoundNonnegFeasible`, `IsRobP1SoundFeasible.exists_isNLPFeasible`, `IsRobP2SoundFeasible.exists_distFlow_admissible`, `isRobP2SoundNonnegFeasible_iff_withDisturbance`, `robP2Nonneg_ray_admissible`, `robP2SoundNonneg_ray_exists_distFlow_admissible`, `robP2Nonneg_feasible_yields_det_P2_with_reserve` |
+| Joint intended-domain witnesses & source discrepancy counterexamples | `Papers.arxiv_2207_04528.Witnesses`, `Counterexamples` | `fourNodeBranchingFeeder`, `fourNode_joint_nonvacuity_witness`, `fourNode_exact_distFlow_existence_witness`, `congested_p2_price_prioritization_witness`, `erratum_l_upper_counterexample`, `erratum_p2_negative_cross_subsidy`, `erratum_p1_unexpanded_voltage_counterexample` |
 
 ## Formalization Notes
 
@@ -190,3 +198,22 @@ and repaired formulations:
 - In line 688, $A := [0_N \;\; I_N] B - I_N$ holds directly when $B \in \mathbb{R}^{(N+1)\times N}$ is
   the unsigned node-branch incidence matrix ($B_{u, e} = 1$ if vertex $u$ is incident to branch $e$,
   and $0$ otherwise), formalized and proved in `RadialNetwork.nonRootProjection_mul_incidenceMatrix_sub_one`.
+
+### 5. Exact nonlinear *DistFlow* existence and overvoltage guard (`bare_conf.tex:706–752, 773–813`)
+
+- Because `(P1)`, `(P2)`, `(ROB-P1)`, and `(ROB-P2)` only enforce `l_ub ≤ l̄` without constraining
+  `l̲ ≤ l_lb`, the exact *DistFlow* bridges assume `lim.lMin = 0` (matching physical squared
+  branch-current lower limits `0 ≤ |I_{ij}|²`).
+- Under the overvoltage regime `v⁰_j ≤ V^-_j`, every linear *DistFlow* state with
+  `l_lb ≤ l ≤ l_ub` satisfies `v⁰_j ≤ v_j`, ensuring that the cubic Taylor remainder
+  `((v⁰ - v)/v) · (1/2) δᵀ H_{e,ij} δ` in `branchCurrentFn_sub_secondOrderApprox` is nonpositive.
+  Applying the Tychonoff–Brouwer fixed-point theorem (`PaperLib.Topology.FixedPoint.TychonoffBox`)
+  on the box `[l_lb, l_ub]` then yields unconditional existence of exact nonlinear AC *DistFlow*
+  solutions (`IsCIASoundFeasible.exists_distFlowSolution`, `mem_hyperrectangle_distFlow`,
+  `IsP1SoundFeasible.exists_isNLPFeasible`, `IsP2SoundFeasible.exists_distFlow_admissible`,
+  `IsRobP1SoundFeasible.exists_isNLPFeasible`, `IsRobP2SoundFeasible.exists_distFlow_admissible`,
+  and `robP2SoundNonneg_ray_exists_distFlow_admissible`), witnessed non-vacuously by
+  `fourNode_exact_distFlow_existence_witness`.
+- Conversely, `branchCurrentFn_exceeds_soundUpper_of_lt_v0` in `Counterexamples.lean` proves that
+  the overvoltage guard `v⁰ ≤ v` cannot be dropped from `branchCurrentFn_le_soundUpper_of_v0_le` or
+  `IsCIASoundFeasible.branchCurrent_in_interval` when `v < v⁰`.

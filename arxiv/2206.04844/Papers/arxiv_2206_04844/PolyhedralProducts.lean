@@ -54,15 +54,15 @@ Programs with Generalized Complementarity Constraints*:
 
 ## Source correspondence
 
-Source: `L1EP-submit.tex` (`arXiv:2206.04844`):
-- , : `nonnegSlice`,
+Source: `L1EP-submit.tex` (`arXiv:2206.04844v1`):
+- Section 1 (`L1EP-submit.tex:150`, Eq. (P)): `nonnegSlice`,
   `isConvexPolyhedron_nonnegOrthant`.
-- : `isCompact_nonnegSlice`, `isCompactPolyhedron_nonnegSlice`,
-  `isPolytope_nonnegSlice`.
-- : `exists_extremePoint_isMinOn_affine`.
-- : `extremePoints_productSet`,
+- Assumption 1 (`L1EP-submit.tex:321–323`): `isCompact_nonnegSlice`,
+  `isCompactPolyhedron_nonnegSlice`, `isPolytope_nonnegSlice`.
+- Lemma 1 (`L1EP-submit.tex:338`): `exists_extremePoint_isMinOn_affine`.
+- Lemma 1 (`L1EP-submit.tex:344`), Theorem 2 (`L1EP-submit.tex:354`): `extremePoints_productSet`,
   `extremePoints_productSet_finite`.
-- , :
+- Lemma 2 (`L1EP-submit.tex:377–382`), Theorem 3 (`L1EP-submit.tex:398`):
   `mem_convexHull_extremePoints_isMinOn`,
   `affine_eq_zero_of_mem_convexHull_extremePoints_isMinOn`.
 
@@ -83,7 +83,7 @@ open Optimization (productSet mem_productSet_iff)
 section PolyhedralProducts
 
 /-- The nonnegative orthant slice `Ω ∩ (ProperCone.nonnegOrthant ι : Set (EuclideanSpace ℝ ι))`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def nonnegSlice {ι : Type*} (Ω : Set (EuclideanSpace ℝ ι)) :
     Set (EuclideanSpace ℝ ι) :=
   Ω ∩ (ProperCone.nonnegOrthant ι : Set (EuclideanSpace ℝ ι))

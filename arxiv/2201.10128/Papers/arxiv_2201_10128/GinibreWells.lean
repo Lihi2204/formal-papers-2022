@@ -14,8 +14,8 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Integral.Prod
 
+import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -53,17 +53,16 @@ for even measures on $\mathbb{R}$, and expectation monotonicity on the Ginibre c
 
 ## Source correspondence
 
-- `main.tex`, Section 2 (,
-  eqs. `\eqref{2.1}`–`\eqref{2.10}`):
-  - `\eqref{2.1}`, `\eqref{2.2}`: `HasFiniteMoments`, `IsGinibreSystem`, `ginibre_G1`.
-  - `\eqref{2.3}`: `ginibre_prod_identity`.
-  - Theorem `\ref{T2.1}`: `isGinibreSystem_ginibreCone`.
-  - Theorem `\ref{T2.2}`: `isGinibreSystem_pi`.
-  - Theorem `\ref{T2.3}` (`\eqref{2.4}`): `gibbsMeasure`, `isGinibreSystem_gibbsMeasure`.
-  - Theorem `\ref{T2.4}` (`\eqref{2.5}`): `IsEvenMeasure`, `isGinibreSystem_of_even`.
-  - `\eqref{2.8}`, `\eqref{2.9}`: `WellsDominates`, `WellsDominatesReal`,
+- `main.tex`, Section 2 (eqs. `(2.1)`–`(2.10)`):
+  - `(2.1)`, `(2.2)`: `HasFiniteMoments`, `IsGinibreSystem`, `ginibre_G1`.
+  - `(2.3)`: `ginibre_prod_identity`.
+  - Theorem 2.1: `isGinibreSystem_ginibreCone`.
+  - Theorem 2.2: `isGinibreSystem_pi`.
+  - Theorem 2.3 (`(2.4)`): `gibbsMeasure`, `isGinibreSystem_gibbsMeasure`.
+  - Theorem 2.4 (`(2.5)`): `IsEvenMeasure`, `isGinibreSystem_of_even`.
+  - `(2.8)`, `(2.9)`: `WellsDominates`, `WellsDominatesReal`,
     `wellsDominatesReal_iff_integral_pow_nonneg`, `wellsDominatesReal_even_iff`.
-  - Theorem `\ref{T2.5}` (`\eqref{2.10}`): `wellsDominates_ginibreCone`, `wellsDominates_pi`,
+  - Theorem 2.5 (`(2.10)`): `wellsDominates_ginibreCone`, `wellsDominates_pi`,
     `wellsDominates_gibbsMeasure`, `integral_le_of_wellsDominates`.
 
 ## Formalization Notes
@@ -71,7 +70,7 @@ for even measures on $\mathbb{R}$, and expectation monotonicity on the Ginibre c
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -95,7 +94,8 @@ def HasFiniteMoments (μ : Measure X) (ℱ : Set (X → ℝ)) : Prop :=
 /-- Definitional unfolding of `HasFiniteMoments`. -/
 theorem hasFiniteMoments_def {μ : Measure X} {ℱ : Set (X → ℝ)} :
     HasFiniteMoments μ ℱ ↔
-      ∀ f ∈ ℱ, AEStronglyMeasurable f μ ∧ ∀ m : ℕ, Integrable (fun x ↦ |f x| ^ m) μ := Iff.rfl
+      ∀ f ∈ ℱ, AEStronglyMeasurable f μ ∧ ∀ m : ℕ, Integrable (fun x ↦ |f x| ^ m) μ := by
+  rfl
 
 theorem HasFiniteMoments.aestronglyMeasurable {μ : Measure X} {ℱ : Set (X → ℝ)}
     (h : HasFiniteMoments μ ℱ) {f : X → ℝ} (hf : f ∈ ℱ) : AEStronglyMeasurable f μ := (h f hf).1
@@ -129,6 +129,11 @@ inductive GinibreConeMem {Y : Type*} (ℱ : Set (Y → ℝ)) : (Y → ℝ) → P
 the constant function `1` that is closed under pointwise addition, non-negative scalar
 multiplication, and pointwise multiplication. -/
 def ginibreCone {Y : Type*} (ℱ : Set (Y → ℝ)) : Set (Y → ℝ) := {f | GinibreConeMem ℱ f}
+
+/-- Definitional unfolding of `ginibreCone`. -/
+theorem ginibreCone_def {Y : Type*} (ℱ : Set (Y → ℝ)) :
+    ginibreCone ℱ = {f | GinibreConeMem ℱ f} := by
+  rfl
 
 /-- Every generator in `ℱ` belongs to `ginibreCone ℱ`. -/
 theorem subset_ginibreCone {Y : Type*} (ℱ : Set (Y → ℝ)) : ℱ ⊆ ginibreCone ℱ := fun _ hf ↦ .basic hf
@@ -318,7 +323,8 @@ theorem isGinibreSystem_def {μ : Measure X} {ℱ : Set (X → ℝ)} :
       IsProbabilityMeasure μ ∧ HasFiniteMoments μ ℱ ∧
         ∀ (n : ℕ) (f : Fin n → X → ℝ), (∀ i, f i ∈ ℱ) → ∀ (ε : Fin n → Bool),
           0 ≤ ∫ p : X × X,
-            ∏ i, (f i p.1 + (if ε i then (1 : ℝ) else -1) * f i p.2) ∂(μ.prod μ) := Iff.rfl
+            ∏ i, (f i p.1 + (if ε i then (1 : ℝ) else -1) * f i p.2) ∂(μ.prod μ) := by
+  rfl
 
 theorem IsGinibreSystem.isProbabilityMeasure {μ : Measure X} {ℱ : Set (X → ℝ)}
     (h : IsGinibreSystem μ ℱ) : IsProbabilityMeasure μ := h.1
@@ -358,7 +364,8 @@ theorem wellsDominates_def {μ ν : Measure X} {ℱ : Set (X → ℝ)} :
         HasFiniteMoments μ ℱ ∧ HasFiniteMoments ν ℱ ∧
         ∀ (n : ℕ) (f : Fin n → X → ℝ), (∀ i, f i ∈ ℱ) → ∀ (ε : Fin n → Bool),
           0 ≤ ∫ p : X × X,
-            ∏ i, (f i p.2 + (if ε i then (1 : ℝ) else -1) * f i p.1) ∂(μ.prod ν) := Iff.rfl
+            ∏ i, (f i p.2 + (if ε i then (1 : ℝ) else -1) * f i p.1) ∂(μ.prod ν) := by
+  rfl
 
 theorem WellsDominates.isProbabilityMeasure_left {μ ν : Measure X} {ℱ : Set (X → ℝ)}
     (h : WellsDominates μ ν ℱ) : IsProbabilityMeasure μ := h.1
@@ -791,6 +798,11 @@ def piLiftFamily {ι : Type*} {Y : ι → Type*} (ℱ : ∀ i, Set (Y i → ℝ)
     Set ((∀ i, Y i) → ℝ) :=
   {F | ∃ (i : ι) (f : Y i → ℝ), f ∈ ℱ i ∧ F = fun x ↦ f (x i)}
 
+/-- Definitional unfolding of `piLiftFamily`. -/
+theorem piLiftFamily_def {ι : Type*} {Y : ι → Type*} (ℱ : ∀ i, Set (Y i → ℝ)) :
+    piLiftFamily ℱ = {F | ∃ (i : ι) (f : Y i → ℝ), f ∈ ℱ i ∧ F = fun x ↦ f (x i)} := by
+  rfl
+
 private lemma hasFiniteMoments_piLiftFamily {ι : Type*} [Fintype ι] {Y : ι → Type*}
     [∀ i, MeasurableSpace (Y i)] {μ : ∀ i, Measure (Y i)} [∀ i, IsProbabilityMeasure (μ i)]
     {ℱ : ∀ i, Set (Y i → ℝ)} (h : ∀ i, HasFiniteMoments (μ i) (ℱ i)) :
@@ -931,7 +943,7 @@ def gibbsMeasure (μ : Measure X) (negH : X → ℝ) : Measure X :=
 theorem gibbsMeasure_def (μ : Measure X) (negH : X → ℝ) :
     gibbsMeasure μ negH =
       ENNReal.ofReal (∫ x, Real.exp (negH x) ∂μ)⁻¹ •
-        μ.withDensity (fun x ↦ ENNReal.ofReal (Real.exp (negH x))) :=
+        μ.withDensity (fun x ↦ ENNReal.ofReal (Real.exp (negH x))) := by
   rfl
 
 private lemma integrable_exp_of_ae_le {μ : Measure X} [IsProbabilityMeasure μ]
@@ -1158,7 +1170,8 @@ section EvenMeasures
 def IsEvenMeasure (μ : Measure ℝ) : Prop := Measure.map Neg.neg μ = μ
 
 /-- Definitional unfolding of `IsEvenMeasure`. -/
-theorem isEvenMeasure_def {μ : Measure ℝ} : IsEvenMeasure μ ↔ Measure.map Neg.neg μ = μ := Iff.rfl
+theorem isEvenMeasure_def {μ : Measure ℝ} : IsEvenMeasure μ ↔ Measure.map Neg.neg μ = μ := by
+  rfl
 
 /-- Negating the integration variable leaves integrals against an even measure unchanged. -/
 theorem IsEvenMeasure.integral_neg {μ : Measure ℝ} (hμ : IsEvenMeasure μ) (f : ℝ → ℝ) :
@@ -1172,7 +1185,8 @@ def WellsDominatesReal (μ ν : Measure ℝ) : Prop := WellsDominates μ ν {id}
 
 /-- Definitional unfolding of `WellsDominatesReal`. -/
 theorem wellsDominatesReal_def {μ ν : Measure ℝ} :
-    WellsDominatesReal μ ν ↔ WellsDominates μ ν {id} := Iff.rfl
+    WellsDominatesReal μ ν ↔ WellsDominates μ ν {id} := by
+  rfl
 
 /-- Characterization of `WellsDominatesReal μ ν` via non-negativity of all bivariate moments
 `∫ (y + x)^n (y - x)^m dμ(x) dν(y)`. -/

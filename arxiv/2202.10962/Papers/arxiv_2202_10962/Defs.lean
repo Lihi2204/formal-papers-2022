@@ -12,13 +12,15 @@ module
 
 public import PaperLib.Optimization.IntegerProgramming.CutSelection
 
+import Mathlib.Tactic.Linter.Lint
+
 /-!
 # Parametric MILP Family, Candidate Cuts, Score Identities, and Parameter Region
 
-Definitions and foundational identities for Section 3 (`\label{sec:theorem}`) and Appendix A
-(`\label{sec:appendix_mathematica}`) of Mark Turner, Thorsten Koch, Felipe Serrano, and Michael
-Winkler, *Adaptive Cut Selection in Mixed-Integer Linear Programming*
-(`main.tex`, `arXiv:2202.10962v3`).
+Definitions and foundational identities for Section 3 (`Motivating Adaptive Cut Selection`),
+Appendix A (`Proof of Theorem 3.1`), and Appendix B (`Functions of Appendix A`) of Mark Turner,
+Thorsten Koch, Felipe Serrano, and Michael Winkler, *Adaptive Cut Selection in Mixed-Integer Linear
+Programming* (`main.tex`, `arXiv:2202.10962v3`).
 
 ## Main declarations
 
@@ -39,12 +41,10 @@ Winkler, *Adaptive Cut Selection in Mixed-Integer Linear Programming*
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.10962v3`): Section 3 (`lines 195–330`,
-  `\label{eq:gc}`, `\label{eq:isc}`, `\label{eq:opc}`,
-  `\label{eq:intsup_gc}`–`\label{eq:obj_paral_opc}`) and Appendix A
-  (`\label{sec:appendix_mathematica}`, `lines 928–954`; on `line 940`, the auxiliary polynomial
-  referenced as `\lambdalb{a}{d}_{6}` in the denominator of `\lambdalb{a}{d}` on `line 944` is
-  typeset with macro `\lambdaub{a}{d}_{6}` and is named `lambdaLb6` here).
+- `main.tex` (`arXiv:2202.10962v3`): Appendix A (`lines 682–818`, Equations (19)–(24), (27),
+  and (28)–(36)) and Appendix B (`lines 1001–1030`; on `line 1016`, the auxiliary polynomial
+  referenced as `λ_{lb}(a, d)_6` in the denominator of `λ_{lb}(a, d)` on `line 1020` is typeset
+  with the macro `λ_{ub}(a, d)_6` and is named `lambdaLb6` here).
 -/
 
 public section
@@ -58,6 +58,7 @@ open Optimization
 section ParametricMILP
 
 /-- Objective vector `c = (1, -(10 + d), -a)` of the parametric MILP `P(a, d)`. -/
+@[nolint defsWithUnderscore]
 def mipObj (a d : ℝ) : Fin 3 → ℝ := ![1, -(10 + d), -a]
 lemma mipObj_def (a d : ℝ) : mipObj a d = ![1, -(10 + d), -a] := by rfl
 @[simp, grind =] lemma mipObj_zero (a d : ℝ) : mipObj a d 0 = 1 := by rfl
@@ -65,6 +66,7 @@ lemma mipObj_def (a d : ℝ) : mipObj a d = ![1, -(10 + d), -a] := by rfl
 @[simp, grind =] lemma mipObj_two (a d : ℝ) : mipObj a d 2 = -a := by rfl
 
 /-- Constraint matrix `A : Matrix (Fin 4) (Fin 3) ℝ` of the parametric MILP `P(a, d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mipMatrix : Matrix (Fin 4) (Fin 3) ℝ :=
   Matrix.of fun i ↦ match i with
     | 0 => ![0, -(1 / 2), 3] | 1 => ![0, 0, -1]
@@ -78,6 +80,7 @@ lemma mipMatrix_def : mipMatrix = Matrix.of fun i ↦ match i with
 @[simp, grind =] lemma mipMatrix_row_three : mipMatrix 3 = ![1 / 2, 0, 3 / 2] := by rfl
 
 /-- Right-hand side vector `b = (0, 0, 0, 1 / 2)` of the linear constraints of `P(a, d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mipRhs : Fin 4 → ℝ := ![0, 0, 0, 1 / 2]
 lemma mipRhs_def : mipRhs = ![0, 0, 0, 1 / 2] := by rfl
 @[simp, grind =] lemma mipRhs_zero : mipRhs 0 = 0 := by rfl
@@ -86,6 +89,7 @@ lemma mipRhs_def : mipRhs = ![0, 0, 0, 1 / 2] := by rfl
 @[simp, grind =] lemma mipRhs_three : mipRhs 3 = 1 / 2 := by rfl
 
 /-- Extended-real lower bounds `(⊥, ⊥, 0)` for `x₁, x₂ ∈ ℝ`, `x₃ ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mipLower : Fin 3 → EReal := ![⊥, ⊥, 0]
 lemma mipLower_def : mipLower = ![⊥, ⊥, 0] := by rfl
 @[simp, grind =] lemma mipLower_zero : mipLower 0 = ⊥ := by rfl
@@ -93,6 +97,7 @@ lemma mipLower_def : mipLower = ![⊥, ⊥, 0] := by rfl
 @[simp, grind =] lemma mipLower_two : mipLower 2 = 0 := by rfl
 
 /-- Extended-real upper bounds `(⊤, ⊤, 1)` for `x₁, x₂ ∈ ℝ`, `x₃ ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mipUpper : Fin 3 → EReal := ![⊤, ⊤, 1]
 lemma mipUpper_def : mipUpper = ![⊤, ⊤, 1] := by rfl
 @[simp, grind =] lemma mipUpper_zero : mipUpper 0 = ⊤ := by rfl
@@ -100,12 +105,14 @@ lemma mipUpper_def : mipUpper = ![⊤, ⊤, 1] := by rfl
 @[simp, grind =] lemma mipUpper_two : mipUpper 2 = 1 := by rfl
 
 /-- Integer-constrained coordinate indices `{0, 2}` (`x₁ ∈ ℤ`, `x₃ ∈ {0, 1}`). -/
+@[nolint defsWithUnderscore]
 def mipIntVars : Set (Fin 3) := {0, 2}
 lemma mipIntVars_def : mipIntVars = {0, 2} := by rfl
 @[simp, grind =] lemma mem_mipIntVars_iff (i : Fin 3) :
     i ∈ mipIntVars ↔ i = 0 ∨ i = 2 := by rfl
 
 /-- The parametric mixed-integer linear program `P(a, d)` (`a ≥ 0`, `d ∈ [0, 1]`). -/
+@[nolint defsWithUnderscore]
 noncomputable def mipInstance (a d : ℝ) : MixedIntegerLP (Fin 4) (Fin 3) :=
   ⟨mipObj a d, mipMatrix, mipRhs, mipLower, mipUpper, mipIntVars⟩
 lemma mipInstance_def (a d : ℝ) :
@@ -193,24 +200,28 @@ end ParametricMILP
 section Vertices
 
 /-- Origin integer vertex `(0, 0, 0)`. -/
+@[nolint defsWithUnderscore]
 def v000 : Fin 3 → ℝ := ![0, 0, 0]
 lemma v000_def : v000 = ![0, 0, 0] := by rfl
 @[simp, grind =] lemma v000_zero : v000 0 = 0 := by rfl
 @[simp, grind =] lemma v000_one : v000 1 = 0 := by rfl
 @[simp, grind =] lemma v000_two : v000 2 = 0 := by rfl
 /-- Integer vertex `(1, 0, 0)`. -/
+@[nolint defsWithUnderscore]
 def v100 : Fin 3 → ℝ := ![1, 0, 0]
 lemma v100_def : v100 = ![1, 0, 0] := by rfl
 @[simp, grind =] lemma v100_zero : v100 0 = 1 := by rfl
 @[simp, grind =] lemma v100_one : v100 1 = 0 := by rfl
 @[simp, grind =] lemma v100_two : v100 2 = 0 := by rfl
 /-- Integer vertex `(1, 1, 0)`. -/
+@[nolint defsWithUnderscore]
 def v110 : Fin 3 → ℝ := ![1, 1, 0]
 lemma v110_def : v110 = ![1, 1, 0] := by rfl
 @[simp, grind =] lemma v110_zero : v110 0 = 1 := by rfl
 @[simp, grind =] lemma v110_one : v110 1 = 1 := by rfl
 @[simp, grind =] lemma v110_two : v110 2 = 0 := by rfl
 /-- Fractional LP relaxation vertex `(-1 / 2, 3, 1 / 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vFrac : Fin 3 → ℝ := ![-(1 / 2), 3, 1 / 2]
 lemma vFrac_def : vFrac = ![-(1 / 2), 3, 1 / 2] := by rfl
 @[simp, grind =] lemma vFrac_zero : vFrac 0 = -(1 / 2) := by rfl
@@ -218,6 +229,7 @@ lemma vFrac_def : vFrac = ![-(1 / 2), 3, 1 / 2] := by rfl
 @[simp, grind =] lemma vFrac_two : vFrac 2 = 1 / 2 := by rfl
 
 /-- Finite vertex set `{v000, v100, v110, vFrac}` of the LP relaxation 3-simplex. -/
+@[nolint defsWithUnderscore]
 noncomputable def lpVerticesFinset : Finset (Fin 3 → ℝ) := by
   classical exact {v000, v100, v110, vFrac}
 lemma lpVerticesFinset_def :
@@ -226,12 +238,14 @@ lemma lpVerticesFinset_def :
     x ∈ lpVerticesFinset ↔ x = v000 ∨ x = v100 ∨ x = v110 ∨ x = vFrac := by
   classical simp [lpVerticesFinset]
 /-- Vertex set `X = {(0,0,0), (1,0,0), (1,1,0), (-1/2, 3, 1/2)}` of the LP relaxation. -/
+@[nolint defsWithUnderscore]
 noncomputable def lpVertices : Set (Fin 3 → ℝ) := {v000, v100, v110, vFrac}
 lemma lpVertices_def : lpVertices = {v000, v100, v110, vFrac} := by rfl
 @[simp, grind =] lemma mem_lpVertices_iff (x : Fin 3 → ℝ) :
     x ∈ lpVertices ↔ x = v000 ∨ x = v100 ∨ x = v110 ∨ x = vFrac := by simp [lpVertices]
 lemma coe_lpVerticesFinset : (lpVerticesFinset : Set (Fin 3 → ℝ)) = lpVertices := by ext x; simp
 /-- Extreme integer vertex set `I_X = {(0,0,0), (1,0,0), (1,1,0)}`. -/
+@[nolint defsWithUnderscore]
 def intVertices : Set (Fin 3 → ℝ) := {v000, v100, v110}
 lemma intVertices_def : intVertices = {v000, v100, v110} := by rfl
 @[simp, grind =] lemma mem_intVertices_iff (x : Fin 3 → ℝ) :
@@ -244,6 +258,7 @@ end Vertices
 section CandidateCuts
 
 /-- The good cut `-10 x₁ + 10 x₂ + x₃ ≤ 0`. -/
+@[nolint defsWithUnderscore]
 def goodCut : LinearCut (Fin 3) := ⟨![-10, 10, 1], 0⟩
 lemma goodCut_def : goodCut = ⟨![-10, 10, 1], 0⟩ := by rfl
 @[simp, grind =] lemma goodCut_coeff_zero : goodCut.coeff 0 = -10 := by rfl
@@ -251,6 +266,7 @@ lemma goodCut_def : goodCut = ⟨![-10, 10, 1], 0⟩ := by rfl
 @[simp, grind =] lemma goodCut_coeff_two : goodCut.coeff 2 = 1 := by rfl
 @[simp, grind =] lemma goodCut_rhs : goodCut.rhs = 0 := by rfl
 /-- The integer-support cut `-x₁ + x₃ ≤ 1 - ε`. -/
+@[nolint defsWithUnderscore]
 def intSupCut (ε : ℝ) : LinearCut (Fin 3) := ⟨![-1, 0, 1], 1 - ε⟩
 lemma intSupCut_def (ε : ℝ) : intSupCut ε = ⟨![-1, 0, 1], 1 - ε⟩ := by rfl
 @[simp, grind =] lemma intSupCut_coeff_zero (ε : ℝ) : (intSupCut ε).coeff 0 = -1 := by rfl
@@ -258,6 +274,7 @@ lemma intSupCut_def (ε : ℝ) : intSupCut ε = ⟨![-1, 0, 1], 1 - ε⟩ := by 
 @[simp, grind =] lemma intSupCut_coeff_two (ε : ℝ) : (intSupCut ε).coeff 2 = 1 := by rfl
 @[simp, grind =] lemma intSupCut_rhs (ε : ℝ) : (intSupCut ε).rhs = 1 - ε := by rfl
 /-- The objective-parallelism cut `-x₁ + 10 x₂ ≤ 61 / 2 - ε`. -/
+@[nolint defsWithUnderscore]
 noncomputable def objParalCut (ε : ℝ) : LinearCut (Fin 3) := ⟨![-1, 10, 0], 61 / 2 - ε⟩
 lemma objParalCut_def (ε : ℝ) : objParalCut ε = ⟨![-1, 10, 0], 61 / 2 - ε⟩ := by rfl
 @[simp, grind =] lemma objParalCut_coeff_zero (ε : ℝ) : (objParalCut ε).coeff 0 = -1 := by rfl
@@ -265,6 +282,7 @@ lemma objParalCut_def (ε : ℝ) : objParalCut ε = ⟨![-1, 10, 0], 61 / 2 - ε
 @[simp, grind =] lemma objParalCut_coeff_two (ε : ℝ) : (objParalCut ε).coeff 2 = 0 := by rfl
 @[simp, grind =] lemma objParalCut_rhs (ε : ℝ) : (objParalCut ε).rhs = 61 / 2 - ε := by rfl
 /-- The deeper objective-parallelism cut `-x₁ + 10 x₂ ≤ 61 / 2 - 31 ε`. -/
+@[nolint defsWithUnderscore]
 noncomputable def deepObjParalCut (ε : ℝ) : LinearCut (Fin 3) := objParalCut (31 * ε)
 lemma deepObjParalCut_def (ε : ℝ) : deepObjParalCut ε = objParalCut (31 * ε) := by rfl
 @[simp, grind =] lemma deepObjParalCut_coeff_zero (ε : ℝ) :
@@ -277,6 +295,7 @@ lemma deepObjParalCut_def (ε : ℝ) : deepObjParalCut ε = objParalCut (31 * ε
     (deepObjParalCut ε).rhs = 61 / 2 - 31 * ε := by rfl
 
 /-- Admissibility predicate for shift sequences `ε : ℕ → ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsValidEpsSeq (eps : ℕ → ℝ) : Prop :=
   (∀ n, 0 < eps n) ∧ StrictMono eps ∧ Filter.Tendsto eps Filter.atTop (nhds (1 / 10))
 lemma isValidEpsSeq_def (eps : ℕ → ℝ) : IsValidEpsSeq eps =
@@ -321,18 +340,21 @@ end CandidateCuts
 section TruncatedVertices
 
 /-- Fractional vertex `(61 / 91, 60 / 91, 10 / 91)` introduced by applying `goodCut`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gcFracVertex : Fin 3 → ℝ := ![61 / 91, 60 / 91, 10 / 91]
 lemma gcFracVertex_def : gcFracVertex = ![61 / 91, 60 / 91, 10 / 91] := by rfl
 @[simp, grind =] lemma gcFracVertex_zero : gcFracVertex 0 = 61 / 91 := by rfl
 @[simp, grind =] lemma gcFracVertex_one : gcFracVertex 1 = 60 / 91 := by rfl
 @[simp, grind =] lemma gcFracVertex_two : gcFracVertex 2 = 10 / 91 := by rfl
 /-- Vertex set `GC_X = I_X ∪ {(61 / 91, 60 / 91, 10 / 91)}` after applying `goodCut`. -/
+@[nolint defsWithUnderscore]
 noncomputable def goodCutVertices : Set (Fin 3 → ℝ) := intVertices ∪ {gcFracVertex}
 lemma goodCutVertices_def : goodCutVertices = intVertices ∪ {gcFracVertex} := by rfl
 @[simp, grind =] lemma mem_goodCutVertices_iff (x : Fin 3 → ℝ) :
     x ∈ goodCutVertices ↔ x = v000 ∨ x = v100 ∨ x = v110 ∨ x = gcFracVertex := by
   simp [goodCutVertices]; tauto
 /-- First new vertex of `intSupCut ε`. -/
+@[nolint defsWithUnderscore]
 noncomputable def iscVertex1 (ε : ℝ) : Fin 3 → ℝ :=
   ![-(1 / 2) + 3 * ε / 4, 3 - 3 * ε / 2, 1 / 2 - ε / 4]
 lemma iscVertex1_def (ε : ℝ) :
@@ -341,6 +363,7 @@ lemma iscVertex1_def (ε : ℝ) :
 @[simp, grind =] lemma iscVertex1_one (ε : ℝ) : iscVertex1 ε 1 = 3 - 3 * ε / 2 := by rfl
 @[simp, grind =] lemma iscVertex1_two (ε : ℝ) : iscVertex1 ε 2 = 1 / 2 - ε / 4 := by rfl
 /-- Second new vertex of `intSupCut ε`. -/
+@[nolint defsWithUnderscore]
 noncomputable def iscVertex2 (ε : ℝ) : Fin 3 → ℝ := ![-(1 / 2) + 3 * ε / 4, 3 - ε, 1 / 2 - ε / 4]
 lemma iscVertex2_def (ε : ℝ) :
     iscVertex2 ε = ![-(1 / 2) + 3 * ε / 4, 3 - ε, 1 / 2 - ε / 4] := by rfl
@@ -348,6 +371,7 @@ lemma iscVertex2_def (ε : ℝ) :
 @[simp, grind =] lemma iscVertex2_one (ε : ℝ) : iscVertex2 ε 1 = 3 - ε := by rfl
 @[simp, grind =] lemma iscVertex2_two (ε : ℝ) : iscVertex2 ε 2 = 1 / 2 - ε / 4 := by rfl
 /-- Third new vertex of `intSupCut ε`. -/
+@[nolint defsWithUnderscore]
 noncomputable def iscVertex3 (ε : ℝ) : Fin 3 → ℝ := ![-(1 / 2) + ε / 2, 3 - 3 * ε, 1 / 2 - ε / 2]
 lemma iscVertex3_def (ε : ℝ) :
     iscVertex3 ε = ![-(1 / 2) + ε / 2, 3 - 3 * ε, 1 / 2 - ε / 2] := by rfl
@@ -355,6 +379,7 @@ lemma iscVertex3_def (ε : ℝ) :
 @[simp, grind =] lemma iscVertex3_one (ε : ℝ) : iscVertex3 ε 1 = 3 - 3 * ε := by rfl
 @[simp, grind =] lemma iscVertex3_two (ε : ℝ) : iscVertex3 ε 2 = 1 / 2 - ε / 2 := by rfl
 /-- Vertex set `ISC^ε_X` after applying `intSupCut ε`. -/
+@[nolint defsWithUnderscore]
 noncomputable def intSupCutVertices (ε : ℝ) : Set (Fin 3 → ℝ) :=
   intVertices ∪ {iscVertex1 ε, iscVertex2 ε, iscVertex3 ε}
 lemma intSupCutVertices_def (ε : ℝ) :
@@ -364,6 +389,7 @@ lemma intSupCutVertices_def (ε : ℝ) :
       x = iscVertex1 ε ∨ x = iscVertex2 ε ∨ x = iscVertex3 ε := by
   simp [intSupCutVertices]; tauto
 /-- First new vertex of `objParalCut ε`. -/
+@[nolint defsWithUnderscore]
 noncomputable def opcVertex1 (ε : ℝ) : Fin 3 → ℝ :=
   ![-(1 / 2) + ε / 21, 3 - 2 * ε / 21, 1 / 2 - ε / 63]
 lemma opcVertex1_def (ε : ℝ) :
@@ -372,6 +398,7 @@ lemma opcVertex1_def (ε : ℝ) :
 @[simp, grind =] lemma opcVertex1_one (ε : ℝ) : opcVertex1 ε 1 = 3 - 2 * ε / 21 := by rfl
 @[simp, grind =] lemma opcVertex1_two (ε : ℝ) : opcVertex1 ε 2 = 1 / 2 - ε / 63 := by rfl
 /-- Second new vertex of `objParalCut ε`. -/
+@[nolint defsWithUnderscore]
 noncomputable def opcVertex2 (ε : ℝ) : Fin 3 → ℝ :=
   ![-(1 / 2) + 3 * ε / 43, 3 - 4 * ε / 43, 1 / 2 - ε / 43]
 lemma opcVertex2_def (ε : ℝ) :
@@ -380,6 +407,7 @@ lemma opcVertex2_def (ε : ℝ) :
 @[simp, grind =] lemma opcVertex2_one (ε : ℝ) : opcVertex2 ε 1 = 3 - 4 * ε / 43 := by rfl
 @[simp, grind =] lemma opcVertex2_two (ε : ℝ) : opcVertex2 ε 2 = 1 / 2 - ε / 43 := by rfl
 /-- Third new vertex of `objParalCut ε`. -/
+@[nolint defsWithUnderscore]
 noncomputable def opcVertex3 (ε : ℝ) : Fin 3 → ℝ :=
   ![-(1 / 2) + ε / 61, 3 - 6 * ε / 61, 1 / 2 - ε / 61]
 lemma opcVertex3_def (ε : ℝ) :
@@ -388,6 +416,7 @@ lemma opcVertex3_def (ε : ℝ) :
 @[simp, grind =] lemma opcVertex3_one (ε : ℝ) : opcVertex3 ε 1 = 3 - 6 * ε / 61 := by rfl
 @[simp, grind =] lemma opcVertex3_two (ε : ℝ) : opcVertex3 ε 2 = 1 / 2 - ε / 61 := by rfl
 /-- Vertex set `OPC^ε_X` after applying `objParalCut ε`. -/
+@[nolint defsWithUnderscore]
 noncomputable def objParalCutVertices (ε : ℝ) : Set (Fin 3 → ℝ) :=
   intVertices ∪ {opcVertex1 ε, opcVertex2 ε, opcVertex3 ε}
 lemma objParalCutVertices_def (ε : ℝ) :
@@ -472,6 +501,7 @@ end ScoreIdentities
 section RegionAndBounds
 
 /-- The slice `r_GC(a, d) ⊆ [0, 1]` of weight parameters `λ` selecting `goodCut` at `(a, d)`. -/
+@[nolint defsWithUnderscore]
 def goodCutLambdaSet (a d : ℝ) : Set ℝ :=
   {lam ∈ Set.Icc 0 1 |
     simpleCutScore mipIntVars lam (intSupCut 0) (mipObj a d) ≤
@@ -492,6 +522,7 @@ lemma goodCutLambdaSet_def (a d : ℝ) : goodCutLambdaSet a d =
         simpleCutScore mipIntVars lam goodCut (mipObj a d) := by rfl
 
 /-- The parameter region `R_GC ⊆ ℝ≥0 × [0, 1] × [0, 1]` where `goodCut` scores highest. -/
+@[nolint defsWithUnderscore]
 def goodCutRegion : Set (ℝ × ℝ × ℝ) :=
   {p | 0 ≤ p.1 ∧ p.2.1 ∈ Set.Icc 0 1 ∧ p.2.2 ∈ goodCutLambdaSet p.1 p.2.1}
 lemma goodCutRegion_def : goodCutRegion =
@@ -517,6 +548,7 @@ lemma simpleCutScore_objParalCut_eq (lam a d ε : ℝ) :
   simpleCutScore_rhs_indep mipIntVars lam _ (61 / 2 - ε) (61 / 2 - 0) (mipObj a d)
 
 /-- Closed-form maximum `a_max(d)` of `a` over the slice at `d ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxA (d : ℝ) : ℝ :=
   (-2680 * Real.sqrt 101 * d + 2020 * Real.sqrt 201 * d - 6767 * Real.sqrt 2 -
       27068 * Real.sqrt 101 + 22220 * Real.sqrt 201) / (6767 * Real.sqrt 2 - 202 * Real.sqrt 201)
@@ -524,27 +556,32 @@ lemma maxA_def (d : ℝ) : maxA d = (-2680 * Real.sqrt 101 * d + 2020 * Real.sqr
     6767 * Real.sqrt 2 - 27068 * Real.sqrt 101 + 22220 * Real.sqrt 201) /
     (6767 * Real.sqrt 2 - 202 * Real.sqrt 201) := by rfl
 /-- Radical prefactor `√20301 · √(a² + d(d + 20) + 101)` in the numerator of `lambdaLb a d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaLb1 (a d : ℝ) : ℝ :=
   Real.sqrt 20301 * Real.sqrt (a ^ 2 + d * (d + 20) + 101)
 lemma lambdaLb1_def (a d : ℝ) :
     lambdaLb1 a d = Real.sqrt 20301 * Real.sqrt (a ^ 2 + d * (d + 20) + 101) := by rfl
 /-- `a`-dependent summand of the inner radicand `lambdaLb2 a d + lambdaLb3 d` of `lambdaLb a d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaLb2 (a d : ℝ) : ℝ :=
   101 * a ^ 2 + a * (-20 * (Real.sqrt 20301 - 101) * d - 202 * (Real.sqrt 20301 - 110))
 lemma lambdaLb2_def (a d : ℝ) : lambdaLb2 a d =
     101 * a ^ 2 + a * (-20 * (Real.sqrt 20301 - 101) * d - 202 * (Real.sqrt 20301 - 110)) := by rfl
 /-- `d`-dependent summand of the inner radicand `lambdaLb2 a d + lambdaLb3 d` of `lambdaLb a d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaLb3 (d : ℝ) : ℝ :=
   20 * d * (-10 * (Real.sqrt 20301 - 151) * d - 211 * Real.sqrt 20301 + 31411) -
     22220 * Real.sqrt 20301 + 3272501
 lemma lambdaLb3_def (d : ℝ) : lambdaLb3 d = 20 * d * (-10 * (Real.sqrt 20301 - 151) * d -
     211 * Real.sqrt 20301 + 31411) - 22220 * Real.sqrt 20301 + 3272501 := by rfl
 /-- `a`-dependent polynomial summand in the numerator of `lambdaLb a d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaLb4 (a d : ℝ) : ℝ :=
   -606 * a ^ 2 + 12 * a * (10 * (Real.sqrt 20301 - 101) * d + 101 * (Real.sqrt 20301 - 110))
 lemma lambdaLb4_def (a d : ℝ) : lambdaLb4 a d = -606 * a ^ 2 +
     12 * a * (10 * (Real.sqrt 20301 - 101) * d + 101 * (Real.sqrt 20301 - 110)) := by rfl
 /-- `d`-dependent polynomial summand in the numerator of `lambdaLb a d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaLb5 (d : ℝ) : ℝ :=
   120 * d * (10 * (Real.sqrt 20301 - 151) * d + 211 * Real.sqrt 20301 - 31411) +
     606 * (220 * Real.sqrt 20301 - 32401)
@@ -552,12 +589,14 @@ lemma lambdaLb5_def (d : ℝ) : lambdaLb5 d = 120 * d * (10 * (Real.sqrt 20301 -
     211 * Real.sqrt 20301 - 31411) + 606 * (220 * Real.sqrt 20301 - 32401) := by rfl
 /-- `a`-dependent polynomial summand in the denominator `lambdaLb6 a d + lambdaLb7 d` of
 `lambdaLb a d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaLb6 (a d : ℝ) : ℝ :=
   5555 * a ^ 2 + 24 * a * (10 * (Real.sqrt 20301 - 101) * d + 101 * (Real.sqrt 20301 - 110))
 lemma lambdaLb6_def (a d : ℝ) : lambdaLb6 a d = 5555 * a ^ 2 +
     24 * a * (10 * (Real.sqrt 20301 - 101) * d + 101 * (Real.sqrt 20301 - 110)) := by rfl
 /-- `d`-dependent polynomial summand in the denominator `lambdaLb6 a d + lambdaLb7 d` of
 `lambdaLb a d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaLb7 (d : ℝ) : ℝ :=
   d * ((2400 * Real.sqrt 20301 - 355633) * d + 50640 * Real.sqrt 20301 - 7403300) +
     505 * (528 * Real.sqrt 20301 - 76409)
@@ -565,6 +604,7 @@ lemma lambdaLb7_def (d : ℝ) : lambdaLb7 d = d * ((2400 * Real.sqrt 20301 - 355
     50640 * Real.sqrt 20301 - 7403300) + 505 * (528 * Real.sqrt 20301 - 76409) := by rfl
 /-- Closed-form lower threshold `λ_{lb}(a, d)` above which `goodCut` scores at least as large as
 `objParalCut`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaLb (a d : ℝ) : ℝ :=
   2 * (lambdaLb1 a d * Real.sqrt (lambdaLb2 a d + lambdaLb3 d) + lambdaLb4 a d + lambdaLb5 d) /
     (lambdaLb6 a d + lambdaLb7 d)
@@ -572,9 +612,11 @@ lemma lambdaLb_def (a d : ℝ) : lambdaLb a d =
     2 * (lambdaLb1 a d * Real.sqrt (lambdaLb2 a d + lambdaLb3 d) + lambdaLb4 a d + lambdaLb5 d) /
       (lambdaLb6 a d + lambdaLb7 d) := by rfl
 /-- First quadratic factor `-(a² + d(d + 20) + 101)` of the radicand of `lambdaUb a d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaUb1 (a d : ℝ) : ℝ := -(a ^ 2 + d * (d + 20) + 101)
 lemma lambdaUb1_def (a d : ℝ) : lambdaUb1 a d = -(a ^ 2 + d * (d + 20) + 101) := by rfl
 /-- Second quadratic factor of the radicand `lambdaUb1 a d * lambdaUb2 a d` of `lambdaUb a d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaUb2 (a d : ℝ) : ℝ :=
   (2 * Real.sqrt 402 - 203) * a ^ 2 +
     a * (20 * (Real.sqrt 402 - 2) * d + 222 * Real.sqrt 402 - 842) +
@@ -583,6 +625,7 @@ lemma lambdaUb2_def (a d : ℝ) : lambdaUb2 a d = (2 * Real.sqrt 402 - 203) * a 
     a * (20 * (Real.sqrt 402 - 2) * d + 222 * Real.sqrt 402 - 842) +
     20 * d * (-10 * d + Real.sqrt 402 - 220) + 220 * Real.sqrt 402 - 24401 := by rfl
 /-- Polynomial summand in the numerator of `lambdaUb a d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaUb3 (a d : ℝ) : ℝ :=
   (6 * Real.sqrt 402 - 609) * a ^ 2 +
     6 * a * (10 * (Real.sqrt 402 - 2) * d + 111 * Real.sqrt 402 - 421) +
@@ -591,6 +634,7 @@ lemma lambdaUb3_def (a d : ℝ) : lambdaUb3 a d = (6 * Real.sqrt 402 - 609) * a 
     6 * a * (10 * (Real.sqrt 402 - 2) * d + 111 * Real.sqrt 402 - 421) +
     60 * d * (-10 * d + Real.sqrt 402 - 220) + 660 * Real.sqrt 402 - 73203 := by rfl
 /-- Polynomial denominator of `lambdaUb a d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaUb4 (a d : ℝ) : ℝ :=
   (6 * Real.sqrt 402 - 475) * a ^ 2 +
     6 * a * (10 * (Real.sqrt 402 - 2) * d + 111 * Real.sqrt 402 - 421) +
@@ -600,19 +644,23 @@ lemma lambdaUb4_def (a d : ℝ) : lambdaUb4 a d = (6 * Real.sqrt 402 - 475) * a 
     2 * d * (-233 * d + 30 * Real.sqrt 402 - 5260) + 660 * Real.sqrt 402 - 59669 := by rfl
 /-- Closed-form upper threshold `λ_{ub}(a, d)` below which `goodCut` scores at least as large as
 `intSupCut`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaUb (a d : ℝ) : ℝ :=
   (Real.sqrt 402 * Real.sqrt (lambdaUb1 a d * lambdaUb2 a d) + lambdaUb3 a d) / lambdaUb4 a d
 lemma lambdaUb_def (a d : ℝ) : lambdaUb a d =
     (Real.sqrt 402 * Real.sqrt (lambdaUb1 a d * lambdaUb2 a d) + lambdaUb3 a d) /
       lambdaUb4 a d := by rfl
 /-- Perturbed parameter `a' = a_max(d) - ε̂` producing a non-degenerate `λ`-interval. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedMaxA (d epsHat : ℝ) : ℝ := maxA d - epsHat
 lemma shiftedMaxA_def (d epsHat : ℝ) : shiftedMaxA d epsHat = maxA d - epsHat := by rfl
 /-- Upper-shifted parameter `a_max(d) + ε̃` lying outside the good-cut parameter region. -/
+@[nolint defsWithUnderscore]
 noncomputable def reverseShiftedMaxA (d epsTilde : ℝ) : ℝ := maxA d + epsTilde
 lemma reverseShiftedMaxA_def (d epsTilde : ℝ) :
     reverseShiftedMaxA d epsTilde = maxA d + epsTilde := by rfl
 /-- Closed interval `I(a, d) = [λ_{lb}(a, d), λ_{ub}(a, d)]` of good-cut weights. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaInterval (a d : ℝ) : Set ℝ := Set.Icc (lambdaLb a d) (lambdaUb a d)
 lemma lambdaInterval_def (a d : ℝ) :
     lambdaInterval a d = Set.Icc (lambdaLb a d) (lambdaUb a d) := by rfl

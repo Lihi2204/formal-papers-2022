@@ -21,8 +21,8 @@ import Mathlib.Topology.Algebra.Monoid
 /-!
 # Adapted Contraction Ball, Subsolution Intersection, and Taylor Remainder Bounds
 
-Formalization of Lemma `\ref{map}` (i)–(ii), (iv), Proposition `\ref{le2}`, and
-Lemma `\ref{lemain}` from Section 4 of *Restarted Nonnegativity Preserving Tensor Splitting
+Formalization of Lemma 4.4 (i)–(ii), (iv), Proposition 4.5, and
+Lemma 4.6 from Section 4 of *Restarted Nonnegativity Preserving Tensor Splitting
 Methods via Relaxed Anderson Acceleration for Solving Multilinear Systems* (`arXiv:2211.10857`):
 
 - Adapted $\mathbf{x}^*$-weighted $\ell_\infty$ norm `Matrix.weightedInfNorm xStar` (reused from
@@ -32,32 +32,32 @@ Methods via Relaxed Anderson Acceleration for Solving Multilinear Systems* (`arX
   (`tsmStepJacMat_at_sol_contraction`) and existence of a closed ball $\mathbb{U}_\delta$ on
   which $g_{\mathcal{E}}$ is a self-mapping $c$-contraction ($c \in [0, 1)$) and
   $\nabla f_{\mathcal{E}}$ is $\gamma$-Lipschitz (`exists_adapted_contraction_ball`,
-  Lemma `\ref{map}` (i), (ii), (iv)).
+  Lemma 4.4 (i), (ii), (iv)).
 - Nonemptiness of $(\mathbb{I} \setminus \{\mathbf{x}^*\}) \cap
   (\mathbb{U}_\delta \setminus \{\mathbf{x}^*\})$ where
   $\mathbb{I} = \{\mathbf{x} \in \mathbb{R}_{++}^n \mid \mathbf{0} < \mathcal{A}\mathbf{x}^{l-1}
-  \le \mathbf{b}\}$ (`exists_subsolution_in_ball_ne_sol`, Proposition `\ref{le2}`).
+  \le \mathbf{b}\}$ (`exists_subsolution_in_ball_ne_sol`, Proposition 4.5).
 - Quadratic Taylor remainder bound $\|f_{\mathcal{E}}(\mathbf{x}) -
   Df_{\mathcal{E}}(\mathbf{x}^*)(\mathbf{x} - \mathbf{x}^*)\|_{\mathbf{x}^*,\infty} \le
   \frac{\gamma}{2} \|\mathbf{x} - \mathbf{x}^*\|_{\mathbf{x}^*,\infty}^2$ and bi-Lipschitz
   residual bounds $(1 - c)\|\mathbf{x} - \mathbf{x}^*\|_{\mathbf{x}^*,\infty} \le
   \|f_{\mathcal{E}}(\mathbf{x})\|_{\mathbf{x}^*,\infty} \le
   (1 + c)\|\mathbf{x} - \mathbf{x}^*\|_{\mathbf{x}^*,\infty}$
-  (`tsmResidual_taylor_remainder_le`, `tsmResidual_bilipschitz_bounds`, Lemma `\ref{lemain}`).
+  (`tsmResidual_taylor_remainder_le`, `tsmResidual_bilipschitz_bounds`, Lemma 4.6).
 
 ## Source correspondence
 
-- Lemma `\label{map}` (i), (ii), (iv) (`anderson.tex`, Section 4):
+- Lemma 4.4 (i), (ii), (iv) (`anderson.tex`, Section 4, lines 351–368):
   `Matrix.weightedInfNorm`, `tsmStepJacMat_at_sol_contraction`, `exists_adapted_contraction_ball`.
-- Proposition `\label{le2}` (`anderson.tex`, Section 4):
+- Proposition 4.5 (`anderson.tex`, Section 4, lines 383–385):
   `exists_subsolution_in_ball_ne_sol`.
-- Lemma `\label{lemain}` (`anderson.tex`, Section 4):
+- Lemma 4.6 (`anderson.tex`, Section 4, lines 433–442):
   `tsmResidual_taylor_remainder_le`, `tsmResidual_bilipschitz_bounds`.
-  (Note: Lemma `\ref{map}` (i)–(ii) is formalized in the $\mathbf{x}^*$-weighted $\ell_\infty$ norm
+  (Note: Lemma 4.4 (i)–(ii) is formalized in the $\mathbf{x}^*$-weighted $\ell_\infty$ norm
   `Matrix.weightedInfNorm xStar`; see `README.md#formalization-notes` and `Examples.lean`.)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_10857
 
@@ -78,6 +78,7 @@ private lemma weightedInfNorm_eq_piNorm {n : ℕ} (xStar v : Fin n → ℝ) :
   rw [weightedInfNorm_def, Pi.norm_def]
 
 /-- Coordinate scaling linear equivalence $\Phi_{\mathbf{x}^*}(v)_i = v_i / x_i^*$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightScaleEquiv {n : ℕ} {xStar : Fin n → ℝ}
     (hxStar : xStar ∈ posOrthant (Fin n)) :
     (Fin n → ℝ) ≃ₗ[ℝ] (Fin n → ℝ) where
@@ -251,19 +252,20 @@ theorem tsmStepJacMat_at_sol_contraction {m n : ℕ} [NeZero n]
 
 end WeightedNorm
 
-/-! ### 2. Lemma `\ref{map}` (i), (ii), (iv), Proposition `\ref{le2}`, and Lemma `\ref{lemain}` -/
+/-! ### 2. Lemma 4.4 (i), (ii), (iv), Proposition 4.5, and Lemma 4.6 -/
 
 section LocalContractionAndTaylor
 
 /-- Closed ball
 $\mathbb{U}_\delta = \{\mathbf{x} \mid \|\mathbf{x} - \mathbf{x}^*\|_{\mathbf{x}^*,\infty} \le
 \delta\}$ in the $\mathbf{x}^*$-weighted norm. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightedClosedBall {n : ℕ} (xStar : Fin n → ℝ) (δ : ℝ) : Set (Fin n → ℝ) :=
   { x | weightedInfNorm xStar (x - xStar) ≤ δ }
 
 /-- Definitional unfolding of `weightedClosedBall`. -/
 lemma weightedClosedBall_def {n : ℕ} (xStar : Fin n → ℝ) (δ : ℝ) :
-    weightedClosedBall xStar δ = { x | weightedInfNorm xStar (x - xStar) ≤ δ } :=
+    weightedClosedBall xStar δ = { x | weightedInfNorm xStar (x - xStar) ≤ δ } := by
   rfl
 
 /-- Membership characterization for `weightedClosedBall`. -/
@@ -285,7 +287,7 @@ theorem weightedClosedBall_subset_posOrthant {n : ℕ} {xStar : Fin n → ℝ}
   have hlow : xStar i - δ * xStar i ≤ x i := by linarith [(abs_le.mp habs).1]
   nlinarith [hxStar i]
 
-/-- **Lemma `\ref{map}` (i), (ii), and (iv)**: Around the positive solution $\mathbf{x}^*$,
+/-- **Lemma 4.4 (i), (ii), and (iv)**: Around the positive solution $\mathbf{x}^*$,
 there exist $\delta \in (0, 1)$, $c \in [0, 1)$, and $\gamma > 0$ such that on
 $\mathbb{U}_\delta = \{\mathbf{x} \mid \|\mathbf{x} - \mathbf{x}^*\|_{\mathbf{x}^*,\infty}
 \le \delta\} \subseteq \mathbb{R}_{++}^n$:
@@ -563,7 +565,8 @@ theorem exists_adapted_contraction_ball {m n : ℕ} [NeZero n]
     _ = γ * weightedInfNorm xStar (x - y) * weightedInfNorm xStar v := by ring
 
 /-- Subsolution cone $\mathbb{I} = \{\mathbf{x} \in \mathbb{R}_{++}^n \mid
-\mathbf{0} < \mathcal{A}\mathbf{x}^{m+1} \le \mathbf{b}\}$ defined in Proposition `\ref{le2}`. -/
+\mathbf{0} < \mathcal{A}\mathbf{x}^{m+1} \le \mathbf{b}\}$ defined in Proposition 4.5. -/
+@[expose, nolint defsWithUnderscore]
 def subsolutionCone {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (b : Fin n → ℝ) :
     Set (Fin n → ℝ) :=
   { x | x ∈ posOrthant (Fin n) ∧ ∀ i : Fin n, 0 < contract A x i ∧ contract A x i ≤ b i }
@@ -572,7 +575,7 @@ def subsolutionCone {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (b : Fin n
 lemma subsolutionCone_def {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (b : Fin n → ℝ) :
     subsolutionCone A b =
       { x | x ∈ posOrthant (Fin n) ∧
-        ∀ i : Fin n, 0 < contract A x i ∧ contract A x i ≤ b i } :=
+        ∀ i : Fin n, 0 < contract A x i ∧ contract A x i ≤ b i } := by
   rfl
 
 /-- Membership characterization for `subsolutionCone`. -/
@@ -582,7 +585,7 @@ lemma mem_subsolutionCone {m n : ℕ} {A : Hypermatrix (m + 2) (Fin n) ℝ} {b x
       x ∈ posOrthant (Fin n) ∧ ∀ i : Fin n, 0 < contract A x i ∧ contract A x i ≤ b i :=
   Iff.rfl
 
-/-- **Proposition `\ref{le2}`**: For any strong $\mathcal{M}$-tensor $\mathcal{A}$
+/-- **Proposition 4.5**: For any strong $\mathcal{M}$-tensor $\mathcal{A}$
 (`[NeZero n]`), $\mathbf{b} \in \mathbb{R}_{++}^n$, positive solution $\mathbf{x}^*$, and
 radius $\delta > 0$, the intersection
 $(\mathbb{I} \setminus \{\mathbf{x}^*\}) \cap (\mathbb{U}_\delta \setminus \{\mathbf{x}^*\})$
@@ -627,7 +630,7 @@ theorem exists_subsolution_in_ball_ne_sol {m n : ℕ} [NeZero n]
     rw [hunit, mul_one]
     exact ht_le_δ
 
-/-- **Lemma `\ref{lemain}` (`\eqref{eq}`)**: On any ball $\mathbb{U}_\delta \subseteq
+/-- **Lemma 4.6 ((4.1))**: On any ball $\mathbb{U}_\delta \subseteq
 \mathbb{R}_{++}^n$ where $Df_{\mathcal{E}}$ is $\gamma$-Lipschitz in `Matrix.weightedInfNorm xStar`,
 the quadratic Taylor remainder bound
 $$\|f_{\mathcal{E}}(\mathbf{x}) - Df_{\mathcal{E}}(\mathbf{x}^*)(\mathbf{x} - \mathbf{x}^*)
@@ -811,7 +814,7 @@ theorem tsmResidual_taylor_remainder_le {m n : ℕ}
   rw [hx_eq, one_smul, hG_fderiv (Φ xStar) hxStar_mem_U] at hbound
   simpa only [G, x₀, h, hΦinv_Φ, ContinuousLinearMap.comp_apply, ← map_sub, hΦ_norm] using hbound
 
-/-- **Lemma `\ref{lemain}` (`\eqref{eq2}`)**: For any $\mathbf{x} \in \mathbb{U}_\delta$,
+/-- **Lemma 4.6 ((4.2))**: For any $\mathbf{x} \in \mathbb{U}_\delta$,
 $$(1 - c)\|\mathbf{x} - \mathbf{x}^*\|_{\mathbf{x}^*,\infty} \le
 \|f_{\mathcal{E}}(\mathbf{x})\|_{\mathbf{x}^*,\infty} \le
 (1 + c)\|\mathbf{x} - \mathbf{x}^*\|_{\mathbf{x}^*,\infty}.$$ -/

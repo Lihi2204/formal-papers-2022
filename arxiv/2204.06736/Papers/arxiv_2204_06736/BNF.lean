@@ -80,28 +80,28 @@ def negate : Literal PropVar → Literal PropVar
   | tt => ff
   | ff => tt
 
-/-- Semantic evaluation of a literal under a propositional valuation `v`. -/
+/-- Semantic evaluation of a literal under a propositional valuation `v : Set PropVar`. -/
 @[expose]
-def eval (v : PropVar → Prop) : Literal PropVar → Prop
-  | pos p => v p
-  | neg p => ¬ v p
+def eval (v : Set PropVar) : Literal PropVar → Prop
+  | pos p => p ∈ v
+  | neg p => p ∉ v
   | tt => True
   | ff => False
 
 /-- Evaluation of `pos p`. -/
-@[simp] theorem eval_pos (v : PropVar → Prop) (p : PropVar) : (pos p).eval v ↔ v p := Iff.rfl
+@[simp] theorem eval_pos (v : Set PropVar) (p : PropVar) : (pos p).eval v ↔ p ∈ v := Iff.rfl
 
 /-- Evaluation of `neg p`. -/
-@[simp] theorem eval_neg (v : PropVar → Prop) (p : PropVar) : (neg p).eval v ↔ ¬ v p := Iff.rfl
+@[simp] theorem eval_neg (v : Set PropVar) (p : PropVar) : (neg p).eval v ↔ p ∉ v := Iff.rfl
 
 /-- Evaluation of `tt`. -/
-@[simp] theorem eval_tt (v : PropVar → Prop) : (tt : Literal PropVar).eval v ↔ True := Iff.rfl
+@[simp] theorem eval_tt (v : Set PropVar) : (tt : Literal PropVar).eval v ↔ True := Iff.rfl
 
 /-- Evaluation of `ff`. -/
-@[simp] theorem eval_ff (v : PropVar → Prop) : (ff : Literal PropVar).eval v ↔ False := Iff.rfl
+@[simp] theorem eval_ff (v : Set PropVar) : (ff : Literal PropVar).eval v ↔ False := Iff.rfl
 
 /-- Negating a literal negates its truth value. -/
-theorem eval_negate_iff (v : PropVar → Prop) (l : Literal PropVar) :
+theorem eval_negate_iff (v : Set PropVar) (l : Literal PropVar) :
     l.negate.eval v ↔ ¬ l.eval v := by
   cases l <;> simp [negate]
 
@@ -113,8 +113,8 @@ def map (f : PropVar → PropVar') : Literal PropVar → Literal PropVar'
   | ff => ff
 
 /-- Mapping propositions commutes with evaluation. -/
-theorem eval_map (f : PropVar → PropVar') (v : PropVar' → Prop) (l : Literal PropVar) :
-    (l.map f).eval v ↔ l.eval (v ∘ f) := by
+theorem eval_map (f : PropVar → PropVar') (v : Set PropVar') (l : Literal PropVar) :
+    (l.map f).eval v ↔ l.eval (f ⁻¹' v) := by
   cases l <;> simp [map]
 
 end Literal
@@ -362,7 +362,7 @@ structure IndexedModel (PropVar : Type u) (Idx : Type v) where
   /-- For each index `ind`, the total functional successor map `ind→`. -/
   succ : Idx → State → State
   /-- Valuation `L : S → 2^{Prop}` assigning truth values to atomic propositions. -/
-  val : State → PropVar → Prop
+  val : State → Set PropVar
   /-- The root has no predecessor, ensuring `s = root` corresponds to step `0` (`start`). -/
   noPredRoot : ∀ ind s, succ ind s ≠ root
 
@@ -474,7 +474,7 @@ def Sat (M : IndexedModel.{u, v, w} PropVar Idx) : M.State → Formula PropVar I
   | _, .tt => True
   | _, .ff => False
   | s, .start => s = M.root
-  | s, .atom p => M.val s p
+  | s, .atom p => p ∈ M.val s
   | s, .neg φ => ¬ Sat M s φ
   | s, .and φ ψ => Sat M s φ ∧ Sat M s ψ
   | s, .or φ ψ => Sat M s φ ∨ Sat M s ψ
@@ -495,7 +495,7 @@ def Sat (M : IndexedModel.{u, v, w} PropVar Idx) : M.State → Formula PropVar I
 @[simp] theorem sat_start (s : M.State) : M.Sat s .start ↔ s = M.root := by rfl
 
 /-- Satisfaction equation for `atom p`. -/
-@[simp] theorem sat_atom (s : M.State) (p : PropVar) : M.Sat s (.atom p) ↔ M.val s p := by rfl
+@[simp] theorem sat_atom (s : M.State) (p : PropVar) : M.Sat s (.atom p) ↔ p ∈ M.val s := by rfl
 
 /-- Satisfaction equation for `neg φ`. -/
 @[simp] theorem sat_neg (s : M.State) (φ : Formula PropVar Idx) :
@@ -762,9 +762,9 @@ theorem follow_append_singleton (s : M.State) (w : List Idx) (ind : Idx) :
   | nil => rfl
   | cons a rest ih => exact ih (M.succ a s)
 
-/-- Canonical `List Idx`-tree model built from a valuation `val : List Idx → PropVar → Prop`. -/
+/-- Canonical `List Idx`-tree model built from a valuation `val : List Idx → Set PropVar`. -/
 @[expose]
-def treeModel (val : List Idx → PropVar → Prop) : IndexedModel.{u, v, v} PropVar Idx where
+def treeModel (val : List Idx → Set PropVar) : IndexedModel.{u, v, v} PropVar Idx where
   State := List Idx
   root := []
   succ ind w := w ++ [ind]
@@ -775,7 +775,7 @@ def treeModel (val : List Idx → PropVar → Prop) : IndexedModel.{u, v, v} Pro
 (`main.tex:306-313`). -/
 @[expose]
 def unwind : IndexedModel.{u, v, v} PropVar Idx :=
-  treeModel (fun w p ↦ M.val (M.follow M.root w) p)
+  treeModel (fun w ↦ M.val (M.follow M.root w))
 
 /-- Unwinding preserves satisfaction of all `Formula`s at every node `w : List Idx`. -/
 theorem sat_unwind_iff (φ : Formula PropVar Idx) (w : List Idx) :
@@ -950,11 +950,11 @@ theorem valid_satisfies {PropVar : Type u} {Idx : Type v}
 satisfies `C` (`main.tex:306-313`). -/
 theorem satisfiable_iff_tree_satisfiable {PropVar : Type u} {Idx : Type v}
     (C : List (BNFClause PropVar Idx)) :
-    Satisfiable C ↔ ∃ val : List Idx → PropVar → Prop,
+    Satisfiable C ↔ ∃ val : List Idx → Set PropVar,
       (IndexedModel.treeModel val).SatisfiesBNF C := by
   constructor
   · rintro ⟨M, hM⟩
-    exact ⟨fun w p ↦ M.val (M.follow M.root w) p, (M.satisfiesBNF_unwind_iff C).2 hM⟩
+    exact ⟨fun w ↦ M.val (M.follow M.root w), (M.satisfiesBNF_unwind_iff C).2 hM⟩
   · rintro ⟨val, hval⟩
     exact ⟨IndexedModel.treeModel val, hval⟩
 
@@ -1151,5 +1151,16 @@ theorem satisfiable_iff_activeIdx {PropVar : Type u} {Idx : Type v} [Nonempty Id
           ((M.sat_conjLiterals_iff t lhs).1 hlhs)) with ⟨n, hn⟩
         refine ⟨n, ?_⟩
         exact (M.sat_literal _ target).2 ((M'.sat_literal _ target).1 hn)
+
+attribute [nolint defsWithUnderscore]
+  instDecidableEqLiteral instDecidableEqLiteral.decEq Literal.negate Literal.eval Literal.map
+  instDecidableEqBNFClause instDecidableEqBNFClause.decEq BNFClause.mapProps BNFClause.mapIdx
+  BNFClause.optIdx instDecidableEqFormula instDecidableEqFormula.decEq Literal.toFormula
+  conjLiterals disjLiterals conjFormulas BNFClause.toFormula initConj globalConj bnfFormula
+  bnfInitGlobalFormula IndexedModel.State IndexedModel.root IndexedModel.succ IndexedModel.val
+  IndexedModel.step IndexedModel.IsPathFrom IndexedModel.Reachable IndexedModel.indPath
+  IndexedModel.Sat IndexedModel.SatisfiesBNF IndexedModel.follow IndexedModel.treeModel
+  IndexedModel.unwind Satisfiable Valid activeIndices ActiveIdx liftClauseToActive
+  restrictToActiveIdx
 
 end Papers.arxiv_2204_06736

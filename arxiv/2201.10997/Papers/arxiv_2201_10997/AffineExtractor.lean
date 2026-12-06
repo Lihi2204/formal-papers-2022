@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Svyatoslav Gryaznov, Pavel Pudlák, Navid
-   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997,
+   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997v1,
    https://arxiv.org/abs/2201.10997, DOI: https://doi.org/10.4230/LIPIcs.CCC.2022.4. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -41,7 +41,7 @@ This module formalizes finite-field trace duality, affine extractors and dispers
 Fourier analysis of bent functions over `ZMod 2`-vector spaces, and the explicit
 cubic trace construction of directional affine extractors from Gryaznov, Pudlák, and
 Talebanfard, "Linear Branching Programs and Directional Affine Extractors"
-(`arXiv:2201.10997`).
+(`arXiv:2201.10997v1`).
 
 All definitions and theorems are formulated over a finite `ZMod 2`-vector space `E`,
 with Boolean functions modeled as `E → ZMod 2`, affine subspaces as
@@ -74,12 +74,13 @@ with Boolean functions modeled as `E → ZMod 2`, affine subspaces as
 
 ## Source correspondence
 
-Corresponds to `mixedness.tex` (`arXiv:2201.10997`):
-- Section 2.1 (`prop:trace_linear`, `prop:trace_linear_boolean`): `traceDualEquiv`,
-  `exists_eq_trace_mul`, `exists_eq_trace_mul_comp`.
-- Section 2.2: `bias`, `biasOn`, `IsAffineDisperser`, `IsAffineExtractor`,
-  `isAffineExtractor_iff_eq_dim`, `IsAffineExtractor.isAffineDisperser`.
-- Section 4 (`lm:bent`, `lem:trace_affine_extractor`, `thm:construction`):
+Corresponds to `mixedness.tex` (`arXiv:2201.10997v1`):
+- Section 2.1 (Proposition 4, `mixedness.tex:245-251`; Proposition 5, `mixedness.tex:255-257`):
+  `traceDualEquiv`, `exists_eq_trace_mul`, `exists_eq_trace_mul_comp`.
+- Section 2.2 (`mixedness.tex:261-277`): `bias`, `biasOn`, `IsAffineDisperser`,
+  `IsAffineExtractor`, `isAffineExtractor_iff_eq_dim`, `IsAffineExtractor.isAffineDisperser`.
+- Section 4 (Definition 11, `mixedness.tex:334-338`; Lemma 12, `mixedness.tex:370-373`; Lemma 13,
+  `mixedness.tex:376-383`; Theorem 14, `mixedness.tex:415-422`):
   `directionalDeriv`, `IsDirectionalAffineExtractor`, `IsDirectionalAffineDisperser`,
   `fourierCoeff`, `IsBent`, `IsBent.isAffineExtractor`, `IsBent.isAffineDisperser`,
   `traceQuad_isBent`, `traceQuad_isAffineExtractor`, `traceQuad_isAffineDisperser`,
@@ -1456,5 +1457,10 @@ theorem traceTripleFin_isDirectionalAffineDisperser (k : ℕ) [NeZero k] :
   (traceTripleFin_isDirectionalAffineExtractor k 1).isDirectionalAffineDisperser (by norm_num)
 
 end ConcreteConstruction
+
+attribute [nolint defsWithUnderscore]
+  traceDualEquiv pmOne bias IsAffineDisperser biasOn IsAffineExtractor directionalDeriv
+  IsDirectionalAffineDisperser IsDirectionalAffineExtractor fourierCoeff IsBent traceQuad
+  traceTriple finEquivGaloisField finThreeMulEquiv traceTripleFin
 
 end Papers.arxiv_2201_10997

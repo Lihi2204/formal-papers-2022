@@ -53,7 +53,7 @@ words from Wang, Lu, Lan, Ge, and Zhang (`arXiv:2201.12238v1`) under standard Le
 
 ## Source correspondence
 
-Corresponds to the prefix-extension lemmas (–, lines 319–367)
+Corresponds to the prefix-extension lemmas (Lemmas 2–5, lines 319–367)
 of Section V in
 `Coding-for-locally-balanced-ISIT.tex`.
 
@@ -68,7 +68,7 @@ the fourth fails at `n ∈ {0, 1, 2, 3}` (holding for `n ≥ 4`). The main recur
 `SixOneRecurrence.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12238
 
@@ -80,28 +80,28 @@ def sixOneCount (n : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `sixOneCount`. -/
 lemma sixOneCount_def (n : ℕ) :
-    sixOneCount n = (Coding.locallyBalancedWords n 6 1).card :=
+    sixOneCount n = (Coding.locallyBalancedWords n 6 1).card := by
   rfl
 
 /-- Predicate asserting that binary word `x` of length `n` has `z` of length `p` as a prefix. -/
-def HasWordPrefix {n p : ℕ} (z : Fin p → ZMod 2) (x : Fin n → ZMod 2) : Prop :=
+@[expose] def HasWordPrefix {n p : ℕ} (z : Fin p → ZMod 2) (x : Fin n → ZMod 2) : Prop :=
   ∃ h : p ≤ n, Coding.wordSlice x 0 p (by omega) = z
 
 /-- Definitional unfolding of `HasWordPrefix`. -/
 lemma hasWordPrefix_def {n p : ℕ} (z : Fin p → ZMod 2) (x : Fin n → ZMod 2) :
-    HasWordPrefix z x ↔ ∃ h : p ≤ n, Coding.wordSlice x 0 p (by omega) = z :=
-  Iff.rfl
+    HasWordPrefix z x ↔ ∃ h : p ≤ n, Coding.wordSlice x 0 p (by omega) = z := by
+  rfl
 
 /-- Characterization of `HasWordPrefix`. -/
 @[simp, grind =]
 lemma hasWordPrefix_iff {n p : ℕ} (z : Fin p → ZMod 2) (x : Fin n → ZMod 2) :
-    HasWordPrefix z x ↔ ∃ h : p ≤ n, Coding.wordSlice x 0 p (by omega) = z :=
-  Iff.rfl
+    HasWordPrefix z x ↔ ∃ h : p ≤ n, Coding.wordSlice x 0 p (by omega) = z := by
+  rfl
 
 /-- Prefix comparison when `p ≤ n` is known. -/
 lemma hasWordPrefix_iff_of_le {n p : ℕ} {z : Fin p → ZMod 2} {x : Fin n → ZMod 2} (h : p ≤ n) :
-    HasWordPrefix z x ↔ Coding.wordSlice x 0 p (by omega) = z :=
-  ⟨fun ⟨_, hz⟩ ↦ hz, fun hz ↦ ⟨h, hz⟩⟩
+    HasWordPrefix z x ↔ Coding.wordSlice x 0 p (by omega) = z := by
+  exact ⟨fun ⟨_, hz⟩ ↦ hz, fun hz ↦ ⟨h, hz⟩⟩
 
 /-- Decidability of `HasWordPrefix z` on binary words of length `n`. -/
 instance instDecidablePredHasWordPrefix (n p : ℕ) (z : Fin p → ZMod 2) :
@@ -114,7 +114,7 @@ instance instDecidablePredHasWordPrefix (n p : ℕ) (z : Fin p → ZMod 2) :
       isFalse fun ⟨h', _⟩ ↦ h h'
 
 /-- Set of `(6, 1)`-locally balanced binary words of length `n` having prefix `z`. -/
-def prefixBalancedWords (n p : ℕ) (z : Fin p → ZMod 2) : Finset (Fin n → ZMod 2) :=
+@[expose] def prefixBalancedWords (n p : ℕ) (z : Fin p → ZMod 2) : Finset (Fin n → ZMod 2) :=
   (Coding.locallyBalancedWords n 6 1).filter (HasWordPrefix z)
 
 /-- Membership in `prefixBalancedWords n p z`. -/
@@ -124,12 +124,12 @@ lemma mem_prefixBalancedWords {n p : ℕ} {z : Fin p → ZMod 2} {x : Fin n → 
   simp [prefixBalancedWords]
 
 /-- Number `f_n(z)` of `(6, 1)`-locally balanced binary words of length `n` with prefix `z`. -/
-def prefixBalancedCount (n p : ℕ) (z : Fin p → ZMod 2) : ℕ :=
+@[expose] def prefixBalancedCount (n p : ℕ) (z : Fin p → ZMod 2) : ℕ :=
   (prefixBalancedWords n p z).card
 
 /-- Definitional unfolding of `prefixBalancedCount`. -/
 lemma prefixBalancedCount_def (n p : ℕ) (z : Fin p → ZMod 2) :
-    prefixBalancedCount n p z = (prefixBalancedWords n p z).card :=
+    prefixBalancedCount n p z = (prefixBalancedWords n p z).card := by
   rfl
 
 /-- Predicate asserting that `x` has length at least `s` and prefix weight `wt(x[0; s]) = t`. -/
@@ -139,20 +139,20 @@ def HasPrefixWeight {n : ℕ} (s t : ℕ) (x : Fin n → ZMod 2) : Prop :=
 /-- Definitional unfolding of `HasPrefixWeight`. -/
 lemma hasPrefixWeight_def {n : ℕ} (s t : ℕ) (x : Fin n → ZMod 2) :
     HasPrefixWeight s t x ↔
-      ∃ h : s ≤ n, hammingNorm (Coding.wordSlice x 0 s (by omega)) = t :=
-  Iff.rfl
+      ∃ h : s ≤ n, hammingNorm (Coding.wordSlice x 0 s (by omega)) = t := by
+  rfl
 
 /-- Characterization of `HasPrefixWeight`. -/
 @[simp, grind =]
 lemma hasPrefixWeight_iff {n : ℕ} (s t : ℕ) (x : Fin n → ZMod 2) :
     HasPrefixWeight s t x ↔
-      ∃ h : s ≤ n, hammingNorm (Coding.wordSlice x 0 s (by omega)) = t :=
-  Iff.rfl
+      ∃ h : s ≤ n, hammingNorm (Coding.wordSlice x 0 s (by omega)) = t := by
+  rfl
 
 /-- Prefix-weight comparison when `s ≤ n` is known. -/
 lemma hasPrefixWeight_iff_of_le {n : ℕ} {s t : ℕ} {x : Fin n → ZMod 2} (h : s ≤ n) :
-    HasPrefixWeight s t x ↔ hammingNorm (Coding.wordSlice x 0 s (by omega)) = t :=
-  ⟨fun ⟨_, ht⟩ ↦ ht, fun ht ↦ ⟨h, ht⟩⟩
+    HasPrefixWeight s t x ↔ hammingNorm (Coding.wordSlice x 0 s (by omega)) = t := by
+  exact ⟨fun ⟨_, ht⟩ ↦ ht, fun ht ↦ ⟨h, ht⟩⟩
 
 /-- Decidability of `HasPrefixWeight s t` on binary words of length `n`. -/
 instance instDecidablePredHasPrefixWeight (n s t : ℕ) :
@@ -160,9 +160,9 @@ instance instDecidablePredHasPrefixWeight (n s t : ℕ) :
   fun x ↦
     if h : s ≤ n then
       decidable_of_iff (hammingNorm (Coding.wordSlice x 0 s (by omega)) = t)
-        ⟨fun ht ↦ ⟨h, ht⟩, fun ⟨_, ht⟩ ↦ ht⟩
+        (hasPrefixWeight_iff_of_le h).symm
     else
-      isFalse fun ⟨h', _⟩ ↦ h h'
+      isFalse fun hx ↦ h (hasPrefixWeight_iff s t x |>.mp hx).1
 
 /-- Set `X_n(6, 1; s, t)` of `(6, 1)`-locally balanced binary words of length `n` whose prefix of
 length `s` has Hamming weight `t`. -/
@@ -183,7 +183,7 @@ def prefixWeightBalancedCount (n s t : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `prefixWeightBalancedCount`. -/
 lemma prefixWeightBalancedCount_def (n s t : ℕ) :
-    prefixWeightBalancedCount n s t = (prefixWeightBalancedWords n s t).card :=
+    prefixWeightBalancedCount n s t = (prefixWeightBalancedWords n s t).card := by
   rfl
 
 private lemma complement_involutive {n : ℕ} (x : Fin n → ZMod 2) :
@@ -674,7 +674,8 @@ theorem sixOneCount_eq_prefix_four_at_three :
       prefixBalancedCount 7 4 ![0, 1, 1, 1] := by
   decide
 
-private lemma prefixBalancedCount_add_of_lt {p n : ℕ} (hn : n < 6) (z : Fin p → ZMod 2) :
+/-- Small-length representation of `prefixBalancedCount (p + n) p z` when `n < 6`. -/
+lemma prefixBalancedCount_add_of_lt {p n : ℕ} (hn : n < 6) (z : Fin p → ZMod 2) :
     prefixBalancedCount (p + n) p z =
       ((Coding.locallyBalancedWords n 6 1).filter
         (fun x ↦ Coding.IsLocallyBalanced 6 1 (Fin.append z x))).card :=

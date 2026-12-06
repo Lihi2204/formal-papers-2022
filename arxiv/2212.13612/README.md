@@ -63,7 +63,7 @@ The notes below record mathematical inaccuracies and minor typographical discrep
 - **Location**: Appendix A (Proofs of Theorems, proof of Theorem 4.2, `main.tex` lines 785–790).
 - **Published statement**: The proof defines $Y_1 = 2d^2 Z_1^{-1}$, $Y_2 = \frac{2d^2}{(d-1)^2} Z_2^{-1}$ and sets $\beta_1 = \frac{(2d^3 - (d-1))\lambda_1 + (d-1)^3\lambda_2}{2d^3}$, $\beta_2 = \frac{(d-1)\lambda_1 - (d-1)^3\lambda_2}{2d^3}$ to reduce Theorem 4.2 to Theorem 4.1.
 - **Note**: Note that the statement of Theorem 4.2 (`main.tex` lines 462–483) is mathematically sound. However, under $\boldsymbol\sigma = \mathbf{C}_d \boldsymbol Z$, $\boldsymbol\eta = \mathbf{C}_d \boldsymbol Y$, and $\boldsymbol{\mathcal{H}} = \frac{1}{2}\boldsymbol\Sigma^{-1}$, the exact relation is $Y_1 = \frac{1}{2d^2} Z_1^{-1}$ and $Y_2 = \frac{(d - 1)^2}{2d^2} Z_2^{-1}$, which induces $Y_1 \sim \Gamma(\alpha_1, 2d^2\lambda_1)$ and $Y_2 \sim \Gamma(\alpha_2, \frac{2d^2}{(d-1)^2}\lambda_2)$, i.e., $\beta_1 = 2d\lambda_1 + \frac{2d}{d-1}\lambda_2$ and $\beta_2 = 2d(d-1)\lambda_1 - \frac{2d}{d-1}\lambda_2$.
-- **Counterexample and formalization**: `erratum5_unknown_mean_var_reduction_counterexample` in [`Errata.lean`](Papers/arxiv_2212_13612/Errata.lean) verifies the discrepancy at $d = 2$, $(Z_1, Z_2) = (1, 1)$, $(\lambda_1, \lambda_2) = (1, 1)$. The repaired bijection and proof of Theorem 4.2 are formalized in `prec_cov_unknown_mean_bijection` and `thm_var_prior_unknown_mean_kernel` in [`UnknownMean.lean`](Papers/arxiv_2212_13612/UnknownMean.lean).
+- **Counterexample and formalization**: `erratum5_unknown_mean_var_reduction_counterexample` in [`Errata.lean`](Papers/arxiv_2212_13612/Errata.lean) verifies the discrepancy at $d = 2$, $(Z_1, Z_2) = (1, 1)$, $(\lambda_1, \lambda_2) = (1, 1)$. The repaired bijection and pointwise kernel theorem are formalized in `prec_cov_unknown_mean_bijection` and `thm_var_prior_unknown_mean_kernel` in [`UnknownMean.lean`](Papers/arxiv_2212_13612/UnknownMean.lean), with the corresponding measure-level `withDensity` posterior conjugacy theorem `thm_var_prior_unknown_mean` in [`UnknownMeanPriors.lean`](Papers/arxiv_2212_13612/UnknownMeanPriors.lean).
 
 ---
 
@@ -71,8 +71,8 @@ The notes below record mathematical inaccuracies and minor typographical discrep
 
 - **Location**: Section 4 (Theorem 4.1, `main.tex` lines 450 and 452).
 - **Published statement**: In the posterior hyperparameter updates of Theorem 4.1, the prior mean precision weight $m_\mu$ is printed as $m_\nu$ in two places (`main.tex` lines 450 and 452).
-- **Note**: No parameter $m_\nu$ is defined in the source paper; the intended parameter is the prior mean precision weight $m_\mu$ introduced in the statement of Theorem 4.1. In addition, the formalization makes the implicit sample-size assumption $n \ge 1$ explicit so that the sample mean $\bar{\mathbf{x}}$ is well-defined.
-- **Formalization**: Formalized with $m_\mu$ in `thm_prec_prior_unknown_mean_kernel` in [`UnknownMean.lean`](Papers/arxiv_2212_13612/UnknownMean.lean).
+- **Note**: No parameter $m_\nu$ is defined in the source paper; the intended parameter is the prior mean precision weight $m_\mu$ introduced in the statement of Theorem 4.1. In addition, the formalization makes the implicit sample-size assumption $n \ge 1$ explicit so that the sample mean $\bar{\mathbf{x}} = \frac{1}{n}\sum_{i=1}^n \mathbf{x}_i$ is well-defined.
+- **Formalization**: Formalized with $m_\mu$ in `thm_prec_prior_unknown_mean_kernel` ([`UnknownMean.lean`](Papers/arxiv_2212_13612/UnknownMean.lean)) and at the measure level in `thm_prec_prior_unknown_mean` ([`UnknownMeanPriors.lean`](Papers/arxiv_2212_13612/UnknownMeanPriors.lean)).
 
 ## Source & Attribution
 
@@ -86,16 +86,16 @@ The notes below record mathematical inaccuracies and minor typographical discrep
 
 ## Scope & Mathematical Coverage
 
-This formalization covers all analytical definitions, matrix preliminaries, conjugate prior theorems, exponential-family submodel reductions, marginal/conditional decompositions, unknown-mean hierarchical priors, and random-intercept EM algorithm derivations in `main.tex` (`arXiv:2212.13612v1`), proved unconditionally under standard Lean axioms:
+This formalization covers all analytical definitions, matrix preliminaries, conjugate prior theorems, exponential-family submodel reductions, marginal/conditional decompositions, unknown-mean hierarchical priors, and random-intercept EM algorithm derivations in `main.tex` (`arXiv:2212.13612v1`, the latest and only version in `.source/arxiv_metadata.json`, metadata updated `2023-03-16`), proved unconditionally under standard Lean axioms:
 
 - **Section 1 & Section 2 (Theorems 2.1 and 2.2)**: The $d$-dimensional compound-symmetric positive-definite cone $\mathcal{C}_d$, the linear isomorphism $\mathbf{C}_d : \mathbb{R}_{>0}^2 \to \mathcal{C}_d$, known-mean Gaussian likelihood factorizations, and conjugate prior updates for independent Gamma variables (precision) and independent inverse-Gamma variables (variance-covariance).
 - **Section 3.1 & Section 3.2**: Canonical $k$-rank exponential families, linearly nested rank-$\ell$ submodels, half-vectorization of symmetric $d \times d$ matrices, Wishart prior projection onto $\mathcal{C}_d$, and the closed-form normalizing constant $Z_d(m, \beta_1, \beta_2)$.
 - **Section 3.3 & Appendix C (Lemma C.1 and Theorem C.2)**: Kummer's confluent hypergeometric transformation, Gauss's unit-parameter hypergeometric identity, shifted/scaled Kummer-Beta densities, marginal convolved-Gamma and conditional Kummer-Beta disintegration of the half-precision prior, and distributional equivalence with $\mathbf{C}_d \boldsymbol{Y}$.
-- **Section 4 & Appendix A (Theorems 4.1 and 4.2)**: Unknown-mean Gaussian sufficient-statistic decompositions and conjugate normal-compound-symmetric priors for both precision and variance-covariance parameterizations.
-- **Section 5 & Appendix D**: Random-intercept model parameterization, correlation positivity hypothesis test $H_0 : \sigma_\mu \le 0$ vs. $H_a : \sigma_\mu > 0$, complete-data Gaussian augmentation to equal group size $d_{\max}$, conditional Gaussian distribution $\mathbf{Y}_{\cdot j} \mid \mathbf{X}_{\cdot j}$, E-step conditional sufficient statistics, and M-step maximum likelihood estimators.
+- **Section 4 & Appendix A (Theorems 4.1 and 4.2)**: Unknown-mean Gaussian sufficient-statistic decompositions, pointwise conjugate normal-compound-symmetric prior kernel identities (`UnknownMean.lean`), and measure-level `withDensity` posterior conjugacy (`UnknownMeanPriors.lean`) for both precision and variance-covariance parameterizations.
+- **Section 5 & Appendix D**: Random-intercept model parameterization, correlation positivity hypothesis test $H_0 : \sigma_\mu \le 0$ vs. $H_a : \sigma_\mu > 0$, positive-definiteness of the marginal block-diagonal covariance for all group sizes $1 \le d_j \le d_{\max}$ (including singleton groups $d_j = 1$), complete-data Gaussian augmentation to equal group size $d_{\max}$, conditional Gaussian distribution $\mathbf{Y}_{\cdot j} \mid \mathbf{X}_{\cdot j}$, E-step conditional sufficient statistics, and M-step maximum likelihood estimators.
 - **Appendix B (Lemmas B.1–B.5)**: Equivalence between $\mathcal{C}_d$ and the open rectangle $\mathcal{R}_d$, positive-definite trace inequality (Lemma B.1), Frobenius-optimal compound-symmetric projection (Lemma B.2), trace-product invariance (Lemma B.3), determinant formula (Lemma B.4), and Sherman–Morrison inverse formula (Lemma B.5).
 
-Numerical Monte Carlo simulation outputs and empirical dataset plots in Section 5.1 (`Tables 1–2`, `Figures 2–5`) are illustrative computational examples rather than formal mathematical claims and are outside the theorem scope.
+Regarding arXiv abstract metadata mentioning maximum a posteriori (MAP) estimation and the Rougier–Priebe (2019) flexibility penalty: `.source/main.tex` (`arXiv:2212.13612v1`) contains no Rougier–Priebe (2019) flexibility penalty (the `Rougier-2019` entry in `main.bib` is uncited in `main.tex`), and the Section 5 remark referring to "MAP estimates" (`main.tex` line 559) refers to the Appendix D EM algorithm, which explicitly assumes no prior (`main.tex` line 1102) and derives the Gaussian MLE updates formalized in [`RandomInterceptEM.lean`](Papers/arxiv_2212_13612/RandomInterceptEM.lean). Numerical Monte Carlo simulation outputs and empirical dataset plots in Section 5.1 (`Tables 1–2`, `Figures 2–5`) are illustrative computational examples rather than formal mathematical claims and are outside the theorem scope.
 
 ## Module Map
 
@@ -107,13 +107,13 @@ Numerical Monte Carlo simulation outputs and empirical dataset plots in Section 
 
 ### Paper Formalization Modules (`Papers/arxiv_2212_13612/`)
 
-- `Papers.arxiv_2212_13612` (`Papers/arxiv_2212_13612.lean`): Top-level umbrella importing all modules below.
 - [`Papers/arxiv_2212_13612/Defs.lean`](Papers/arxiv_2212_13612/Defs.lean): Core definitions of $\mathcal{C}_d$, $\mathcal{R}_d$, $\mathbf{C}_d$, compound-symmetric matrices, likelihoods, normalizing constant $Z_d$, and prior measures.
 - [`Papers/arxiv_2212_13612/MatrixPrelims.lean`](Papers/arxiv_2212_13612/MatrixPrelims.lean): Appendix B matrix lemmas (Lemmas B.1–B.5) and cone/rectangle/precision-covariance bijections.
 - [`Papers/arxiv_2212_13612/ConjugatePriors.lean`](Papers/arxiv_2212_13612/ConjugatePriors.lean): Known-mean compound-symmetric Gaussian likelihood factorizations and precision–covariance likelihood equivalence.
 - [`Papers/arxiv_2212_13612/ExponentialFamily.lean`](Papers/arxiv_2212_13612/ExponentialFamily.lean): Canonical exponential families, linearly nested submodels, and Wishart-to-compound-symmetric projection.
 - [`Papers/arxiv_2212_13612/KnownMeanPriors.lean`](Papers/arxiv_2212_13612/KnownMeanPriors.lean): Known-mean conjugate prior density and measure theorems (Theorem 2.1 repaired and Theorem 2.2) in both $(\alpha_1, \alpha_2, \lambda_1, \lambda_2)$ and $(m, \beta_1, \beta_2)$ parameterizations.
 - [`Papers/arxiv_2212_13612/MarginalConditional.lean`](Papers/arxiv_2212_13612/MarginalConditional.lean): Hypergeometric identities, affine Kummer-Beta density (Lemma C.1), marginal-conditional factorization, and Theorem C.2 (repaired).
-- [`Papers/arxiv_2212_13612/UnknownMean.lean`](Papers/arxiv_2212_13612/UnknownMean.lean): Unknown-mean conjugate prior theorems (Theorems 4.1 and 4.2).
-- [`Papers/arxiv_2212_13612/RandomInterceptEM.lean`](Papers/arxiv_2212_13612/RandomInterceptEM.lean): Random-intercept hypothesis test, complete-data augmentation, repaired conditional covariance and E-step moments, and repaired M-step MLEs.
+- [`Papers/arxiv_2212_13612/UnknownMean.lean`](Papers/arxiv_2212_13612/UnknownMean.lean): Unknown-mean conjugate prior pointwise kernel theorems (Theorems 4.1 and 4.2).
+- [`Papers/arxiv_2212_13612/UnknownMeanPriors.lean`](Papers/arxiv_2212_13612/UnknownMeanPriors.lean): Unknown-mean hierarchical prior measures and measure-level `withDensity` posterior conjugacy theorems (Theorems 4.1 and 4.2).
+- [`Papers/arxiv_2212_13612/RandomInterceptEM.lean`](Papers/arxiv_2212_13612/RandomInterceptEM.lean): Random-intercept hypothesis test, marginal covariance positive-definiteness (`1 ≤ d j`), complete-data augmentation, repaired conditional covariance and E-step moments, and repaired M-step MLEs.
 - [`Papers/arxiv_2212_13612/Errata.lean`](Papers/arxiv_2212_13612/Errata.lean): Machine-checked counterexamples on genuine carriers for the source discrepancies cataloged in `## Formalization Notes`.

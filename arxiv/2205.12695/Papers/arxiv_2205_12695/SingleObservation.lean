@@ -29,22 +29,22 @@ regression* (`arXiv:2205.12695v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2205.12695».isMinOn_empiricalAdvRisk_iff_of_lt`,
-  `Papers.«arxiv-2205.12695».empiricalAdvRisk_single_lt_of_not_mulVec_eq`,
-  `Papers.«arxiv-2205.12695».isMinOn_empiricalAdvRisk_single_iff`,
-  `Papers.«arxiv-2205.12695».isMinOn_empiricalAdvRisk_l2_single_iff_eq`,
-  `Papers.«arxiv-2205.12695».minimizer_lp_attacks_single`.
-* `Papers.«arxiv-2205.12695».advComponentL2_single_piecewise_linear`,
-  `Papers.«arxiv-2205.12695».advComponentL2_single_eq_abs_on_segment`,
-  `Papers.«arxiv-2205.12695».empiricalAdvRisk_single_zero_lt_of_lt`,
-  `Papers.«arxiv-2205.12695».advComponentL2_orth_slice_eq`,
-  `Papers.«arxiv-2205.12695».advComponentL2_orth_slice_lt`.
-* `Papers.«arxiv-2205.12695».exists_mul_eq_iff_mul_transpose_mul_eq`,
-  `Papers.«arxiv-2205.12695».empiricalAdvRisk_l2_orth_decomp`,
-  `Papers.«arxiv-2205.12695».empiricalAdvRisk_l2_orth_decomp_lt`,
-  `Papers.«arxiv-2205.12695».orth_proj_eq_self_of_isMinOn_empiricalAdvRisk_l2`,
-  `Papers.«arxiv-2205.12695».isMinOn_empiricalAdvRisk_l2_iff_reduced`,
-  `Papers.«arxiv-2205.12695».minimizer_l2_attacks_single`.
+* `Papers.arxiv_2205_12695.isMinOn_empiricalAdvRisk_iff_of_lt`,
+  `Papers.arxiv_2205_12695.empiricalAdvRisk_single_lt_of_not_mulVec_eq`,
+  `Papers.arxiv_2205_12695.isMinOn_empiricalAdvRisk_single_iff`,
+  `Papers.arxiv_2205_12695.isMinOn_empiricalAdvRisk_l2_single_iff_eq`,
+  `Papers.arxiv_2205_12695.minimizer_lp_attacks_single`.
+* `Papers.arxiv_2205_12695.advComponentL2_single_piecewise_linear`,
+  `Papers.arxiv_2205_12695.advComponentL2_single_eq_abs_on_segment`,
+  `Papers.arxiv_2205_12695.empiricalAdvRisk_single_zero_lt_of_lt`,
+  `Papers.arxiv_2205_12695.advComponentL2_orth_slice_eq`,
+  `Papers.arxiv_2205_12695.advComponentL2_orth_slice_lt`.
+* `Papers.arxiv_2205_12695.exists_mul_eq_iff_mul_transpose_mul_eq`,
+  `Papers.arxiv_2205_12695.empiricalAdvRisk_l2_orth_decomp`,
+  `Papers.arxiv_2205_12695.empiricalAdvRisk_l2_orth_decomp_lt`,
+  `Papers.arxiv_2205_12695.orth_proj_eq_self_of_isMinOn_empiricalAdvRisk_l2`,
+  `Papers.arxiv_2205_12695.isMinOn_empiricalAdvRisk_l2_iff_reduced`,
+  `Papers.arxiv_2205_12695.minimizer_l2_attacks_single`.
 
 ## Source correspondence
 
@@ -66,7 +66,7 @@ In `arXiv:2205.12695v1`, `sec:minimizer-lp-attacks` and `sec:minimizer-l2-attack
 unconditionally in the single-observation regime $n = 1$ (`minimizer_lp_attacks_single`,
 `minimizer_l2_attacks_single`), whereas their $n \ge 2$ extensions fail under entrywise
 $\gamma_{\min}$ and are repaired via right-inverse column-norm thresholds in
-`Papers.«arxiv-2205.12695».Overparameterized` and `Papers.«arxiv-2205.12695».Counterexamples`.
+`Papers.arxiv_2205_12695.Overparameterized` and `Papers.arxiv_2205_12695.Counterexamples`.
 -/
 
 public section

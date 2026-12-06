@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Ivan Oseledets,
-   "Spectral Neural Operators", arXiv:2205.10573 (v1), https://arxiv.org/abs/2205.10573.
+   "Spectral Neural Operators", arXiv:2205.10573 (v2), https://arxiv.org/abs/2205.10573.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 # KdV Solitons for Spectral Neural Operator Benchmarks
 
 Exact single-soliton and two-soliton Korteweg–de Vries (KdV) benchmark solutions in Section 5.1.5
-of Vladimir Fanaskov and Ivan Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v1`):
+of Vladimir Fanaskov and Ivan Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v2`):
 
 1. **KdV flux-form residual and convective equivalence**: `kdvFluxResidual` models
    $\partial_t u + p \partial_x (u^2) + \partial_x^3 u$ and bridges it to
@@ -78,25 +78,26 @@ of Vladimir Fanaskov and Ivan Oseledets, *Spectral Neural Operators* (`arXiv:220
 
 ## Source correspondence
 
-Cites `main.tex` (`arXiv:2205.10573v1`):
-- `\label{section:operators.subsection:kdv_equation}` (line 264): `kdvFluxResidual`,
+Cites `main.tex` (`arXiv:2205.10573v2`):
+- Section 5.1.5 (KdV equation, `main.tex` line 268): `kdvFluxResidual`,
   `kdvFluxResidual_eq_convective`, `isKdVSolution_one_iff_kdvFluxResidual`.
-- `\label{soliton}` (Eq. (8), line 271): `kdvSingleSoliton`, `kdvSingleSoliton_eq_kdvSoliton`,
-  `contDiff_kdvSingleSoliton`, `kdvSingleSoliton_neg_self_zero`, `kdvSingleSoliton_le`,
+- Section 5.1.5, Eq. (9) (`main.tex` line 272): `kdvSingleSoliton`,
+  `kdvSingleSoliton_eq_kdvSoliton`, `contDiff_kdvSingleSoliton`,
+  `kdvSingleSoliton_neg_self_zero`, `kdvSingleSoliton_le`,
   `isKdVSolution_kdvSingleSoliton`, `kdvFluxResidual_half_kdvSingleSoliton`,
   `kdvFluxResidual_one_kdvSingleSoliton_ne_zero`.
-- `\label{two_solitons}` (Eq. (9), line 277): `kdvTwoSolitonPhase`, `kdvTwoSolitonTau`,
+- Section 5.1.5, Eq. (10) (`main.tex` line 278): `kdvTwoSolitonPhase`, `kdvTwoSolitonTau`,
   `kdvTwoSoliton`, `hirotaPotential_residual_eq`, `hirotaBilinear_kdvTwoSolitonTau_eq_zero`,
   `isKdVSolution_kdvTwoSoliton`, `kdvFluxResidual_three_kdvTwoSoliton`.
 
 ## Formalization Notes
 
-In `arXiv:2205.10573v1` Section 5.1.5 (lines 266–285), line 266 states the flux-form KdV PDE
-$\partial_t u + p \partial_x (u^2) + \partial_x^3 u = 0$, whereas lines 269 and 275 quote the
+In `arXiv:2205.10573v2` Section 5.1.5 (lines 268–286), line 268 states the flux-form KdV PDE
+$\partial_t u + p \partial_x (u^2) + \partial_x^3 u = 0$, whereas lines 271 and 277 quote the
 convective values $p = 1$ (Fornberg–Whitham) and $p = 6$ (Yoneyama) corresponding to flux
 parameters $1 / 2$ and $3$; `kdvFluxResidual_one_kdvSingleSoliton_ne_zero` records the non-zero
-`p = 1` residual on the single soliton, while the two-soliton benchmark errata counterexamples and
-the unsquared literal Eq. (9) profile live in `KdvErrata.lean`.
+`p = 1` residual on the single soliton, while the two-soliton benchmark counterexamples and
+the unsquared literal Eq. (10) profile live in `KdvErrata.lean`.
 -/
 
 public section
@@ -115,6 +116,7 @@ end TauCeti
 
 /-- Pointwise PDE residual of the flux-form Korteweg–de Vries equation
 $\partial_t u(x, t) + p \partial_x (u(x, t)^2) + \partial_x^3 u(x, t) = 0$ in `(x, t)` order. -/
+@[nolint defsWithUnderscore]
 def kdvFluxResidual (p : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   deriv (fun s ↦ u x s) t + p * deriv (fun y ↦ (u y t) ^ 2) x + iteratedDeriv 3 (fun y ↦ u y t) x
 
@@ -169,6 +171,7 @@ theorem isKdVSolution_one_iff_kdvFluxResidual {α : ℝ} {u : ℝ → ℝ → �
 
 /-- Exact Fornberg–Whitham single-soliton profile
 $u(x, t) = 3 \bigl(a / \cosh(a(x + x_0)/2 - a^3 t / 2)\bigr)^2$. -/
+@[nolint defsWithUnderscore]
 def kdvSingleSoliton (a x₀ x t : ℝ) : ℝ :=
   3 * (a / Real.cosh (a * (x + x₀) / 2 - a ^ 3 * t / 2)) ^ 2
 
@@ -277,6 +280,7 @@ theorem kdvFluxResidual_one_kdvSingleSoliton_ne_zero :
 /-! ### 3. Yoneyama two-soliton KdV interaction and Hirota bilinear theory -/
 
 /-- Traveling-wave phase $\phi(x, t) = a (x + x_0) - 4 a^3 t$ of each constituent soliton mode. -/
+@[nolint defsWithUnderscore]
 def kdvTwoSolitonPhase (a x₀ x t : ℝ) : ℝ := a * (x + x₀) - 4 * a ^ 3 * t
 
 /-- Definitional formula for `kdvTwoSolitonPhase`. -/
@@ -289,6 +293,7 @@ lemma kdvTwoSolitonPhase_def (a x₀ : ℝ) :
 
 /-- Hirota tau denominator $f(x, t) = a_1 \cosh \phi_1 \cosh \phi_2 - a_2 \sinh \phi_1 \sinh \phi_2$
 of the Yoneyama two-soliton KdV profile. -/
+@[nolint defsWithUnderscore]
 def kdvTwoSolitonTau (a₁ a₂ x₀₁ x₀₂ x t : ℝ) : ℝ :=
   a₁ * Real.cosh (kdvTwoSolitonPhase a₁ x₀₁ x t) * Real.cosh (kdvTwoSolitonPhase a₂ x₀₂ x t) -
     a₂ * Real.sinh (kdvTwoSolitonPhase a₁ x₀₁ x t) * Real.sinh (kdvTwoSolitonPhase a₂ x₀₂ x t)
@@ -342,6 +347,7 @@ theorem kdvTwoSolitonTau_pos_of_mem_Icc {a₁ χ : ℝ} (ha₁ : a₁ ∈ Set.Ic
 /-- Repaired Yoneyama (1984) exact two-soliton profile
 $\frac{2 a_2^2 (a_1^2 - a_2^2) \sinh^2 \phi_1 + 2 a_1^2 (a_1^2 - a_2^2) \cosh^2 \phi_2}
 {(a_1 \cosh \phi_1 \cosh \phi_2 - a_2 \sinh \phi_1 \sinh \phi_2)^2}$. -/
+@[nolint defsWithUnderscore]
 def kdvTwoSoliton (a₁ a₂ x₀₁ x₀₂ x t : ℝ) : ℝ :=
   (2 * a₂ ^ 2 * (a₁ ^ 2 - a₂ ^ 2) * Real.sinh (kdvTwoSolitonPhase a₁ x₀₁ x t) ^ 2 +
       2 * a₁ ^ 2 * (a₁ ^ 2 - a₂ ^ 2) * Real.cosh (kdvTwoSolitonPhase a₂ x₀₂ x t) ^ 2) /

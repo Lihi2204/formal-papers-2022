@@ -29,7 +29,7 @@ sources:
     arxiv_version: "v1"
     submitted_date: "2022-04-30"
     doi: "10.1088/1751-8121/ac7591"
-    venue: "Journal of Physics A: Mathematics and Theoretical, Vlume 55, Number 27, 2022"
+    venue: "Journal of Physics A: Mathematics and Theoretical, Volume 55, Number 27, 2022"
 
 classification:
   arxiv:
@@ -53,9 +53,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

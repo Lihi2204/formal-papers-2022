@@ -36,7 +36,7 @@ Coding* (`arXiv:2207.04040v1`), under standard Lean axioms:
 ## Source correspondence
 
 * `Main_logCCDM_CamRead.tex` (`arXiv:2207.04040v1`):
-  * Section IV-C (line 838) and Figure 4 (`\label{fig:ratelosses}`):
+  * Section IV-C (line 838) and Figure 4:
     `section4c_operating_point_512_1024`.
 -/
 

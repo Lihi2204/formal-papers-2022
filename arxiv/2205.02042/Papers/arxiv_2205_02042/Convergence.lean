@@ -23,20 +23,22 @@ and Das (`arXiv:2205.02042`):
 1. **Limit set at `μ = 0` and global convergence (`homotopyLimitSet`,
    `homotopyCurve_approaches_zero`, `exists_limitPoint_limitSystem`)**: under interior
    initialization `v^{(0)} ∈ 𝓕₁`, regular-value transversality on `𝓕₁ × (0, 2)`, boundedness
-   of the zero locus `H_{v^{(0)}}⁻¹(0) ∩ (𝓕₁ × (0, 1])`, and a uniform positive lower bound on
-   the `z₂`-block (guarding against the `z₂ = 0` boundary phenomenon at `μ ∈ (0, 1)`), the
-   connected homotopy path `Γ_v^{(0)}` parameterized by `ℝ` approaches `μ = 0` and has a
-   nonempty limit set `l ⊆ 𝓕̄₁` every point of which solves the limiting system.
+   of the connected homotopy path `Γ_v^{(0)} = homotopyCurve A q v₀`, and a uniform positive
+   lower bound on the `z₂`-block along `Γ_v^{(0)}` (guarding against the `z₂ = 0` boundary
+   phenomenon at `μ ∈ (0, 1)`), the connected homotopy path `Γ_v^{(0)}` approaches `μ = 0` and
+   has a nonempty limit set `l ⊆ 𝓕̄₁` every point of which solves the limiting system.
 2. **Recovery of `TCP(A, q)` solutions (`isTCPSolution_of_limitSystem`,
-   `exists_limitPoint_isTCPSolution`, Remark 3.1 `\label{mmf}`)**: any `v̄ = (x̄, w̄, z̄₁, z̄₂)` in
+   `exists_limitPoint_isTCPSolution`, Remark 3.1)**: any `v̄ = (x̄, w̄, z̄₁, z̄₂)` in
    `𝓕̄₁` solving the `μ = 0` limit system satisfies `z̄₁ ∘ x̄ = 0`, `z̄₂ ∘ w̄ = 0`,
    `x̄ ∘ w̄ = 0`, and `w̄ = A x̄^{m - 1} + q`, so `x̄` solves `TCP(A, q)`.
-3. **Tangent ODE compatibility and initial direction along smooth homotopy curves
+3. **Global arc-length tangent ODE and asymptotic convergence along `γ`
    (`differentiableAt_homotopyFun_curve_eq_zero`, `initial_tangent_mu_neg`,
-   `exists_smooth_homotopyCurve_tangent_ode`, Remark 3.2 `\label{ss}`)**: differentiating
-   `H(v(s), v^{(0)}, μ(s)) = 0` yields `DH(v(s), v^{(0)}, μ(s)) (dv/ds, dμ/ds) = 0`, and under
-   regularity of `0` there exists a `C^∞` injective homotopy curve satisfying the tangent ODE
-   everywhere with unit-norm initial direction `τ^{(0)}` and `(deriv γ 0).2 < 0`.
+   `exists_smooth_homotopyCurve_tangent_ode`, `exists_arclength_homotopyCurve_limit_isTCPSolution`,
+   Remark 3.2)**: under regularity of `0`, there exists a global `C^∞` injective
+   unit-speed arc-length parameterization `(I, γ)` mapping `I ∩ Set.Ici 0` onto `Γ_v^{(0)}`,
+   satisfying `DH(γ(s))(deriv γ s) = 0` and unit `ℓ²` speed everywhere on `I` with initial
+   predictor tangent `τ^{(0)}` (`(deriv γ 0).2 < 0`), and converging to `μ = 0` (`TCP(A, q)`) at
+   the right endpoint under boundedness and uniform `z₂`-positivity on `Γ_v^{(0)}`.
 4. **Fréchet-bridged predictor direction sign theorem (`augmentedFDerivPredictorMatrix`,
    `augmentedFDerivPredictorMatrix_eq`, `det_augmentedFDerivPredictorMatrix_neg`,
    `sign_det_augmentedFDerivPredictorMatrix_eq_neg_one`)**: identifying the top `4n` rows of
@@ -51,7 +53,7 @@ open scoped ContDiff Manifold Topology
 
 namespace Papers.arxiv_2205_02042
 
-/-! ### Part 1: Global Convergence of the Homotopy Path (Theorem 3.4 `\label{3.7}`) -/
+/-! ### Part 1: Global Convergence of the Homotopy Path (Theorem 3.4) -/
 
 section GlobalConvergence
 
@@ -75,16 +77,16 @@ theorem mem_homotopyLimitSet {m : ℕ} {ι : Type*} [Fintype ι] (A : (Fin m →
   rfl
 
 /-- Approach to `μ = 0` along the homotopy curve: when `v₀ ∈ interiorDomain ι`, `0` is a regular
-value of `H_{v₀}` on `homotopyOpenDomain ι`, `homotopyZeroSet A q v₀` is bounded, and the
-`z₂`-coordinates admit a uniform positive lower bound on `homotopyZeroSet A q v₀` (ruling out
+value of `H_{v₀}` on `homotopyOpenDomain ι`, `homotopyCurve A q v₀` is bounded, and the
+`z₂`-coordinates admit a uniform positive lower bound on `homotopyCurve A q v₀` (ruling out
 `∂𝓕₁ × (0, 1)` limit points with `z̄_{2i} = 0`), the connected homotopy path
 `homotopyCurve A q v₀` contains points with arbitrarily small `μ > 0`. -/
 theorem homotopyCurve_approaches_zero (m : ℕ) {ι : Type*} [Fintype ι] (A : (Fin m → ι) → ℝ)
     (q : ι → ℝ) {v₀ : StateSpace ι} (hv₀ : v₀ ∈ interiorDomain ι)
     (hreg : TauCeti.IsRegularValue 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι)
       (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) 0)
-    (hbdd : Bornology.IsBounded (homotopyZeroSet A q v₀))
-    (hz₂ : ∃ δ > 0, ∀ p ∈ homotopyZeroSet A q v₀, ∀ i, δ ≤ p.1.2.2.2 i) :
+    (hbdd : Bornology.IsBounded (homotopyCurve A q v₀))
+    (hz₂ : ∃ δ > 0, ∀ p ∈ homotopyCurve A q v₀, ∀ i, δ ≤ p.1.2.2.2 i) :
     ∀ ε > 0, ∃ p ∈ homotopyCurve A q v₀, p.2 < ε := by
   classical
   let φ₀ : regularHomotopyComponent m A q hv₀ ≃ₜ ℝ :=
@@ -174,8 +176,8 @@ theorem homotopyCurve_approaches_zero (m : ℕ) {ι : Type*} [Fintype ι] (A : (
     hpt_mem_curve (t₀ + k) (by linarith [Nat.cast_nonneg (α := ℝ) k])
   have hseq_zero : ∀ k : ℕ, seq k ∈ homotopyZeroSet A q v₀ := fun k ↦
     homotopyCurve_subset_homotopyZeroSet A q v₀ (hseq_curve k)
-  have hseq_cl : ∀ k : ℕ, seq k ∈ closure (homotopyZeroSet A q v₀) := fun k ↦
-    subset_closure (hseq_zero k)
+  have hseq_cl : ∀ k : ℕ, seq k ∈ closure (homotopyCurve A q v₀) := fun k ↦
+    subset_closure (hseq_curve k)
   rcases hbdd.isCompact_closure.tendsto_subseq hseq_cl with
     ⟨⟨vBar, muBar⟩, _, ψ, hψ_mono, hψ_lim⟩
   have hmu_ge : ε ≤ muBar :=
@@ -186,14 +188,14 @@ theorem homotopyCurve_approaches_zero (m : ℕ) {ι : Type*} [Fintype ι] (A : (
     le_of_tendsto (continuous_snd.continuousAt.tendsto.comp hψ_lim)
       (Eventually.of_forall fun k ↦ (mem_homotopyZeroSet A q v₀ (seq (ψ k))).mp
         (hseq_zero (ψ k)) |>.2.1.2)
-  rcases limitPoint_pos_x_w_z1_of_isBounded hv₀ hbdd
+  rcases limitPoint_pos_x_w_z1 hv₀
     (fun k ↦ hseq_zero (ψ k)) hψ_lim hmu_pos with ⟨hx_pos, hw_pos, hz₁_pos⟩
   have hz₂_pos : ∀ i : ι, 0 < vBar.2.2.2 i := fun i ↦ by
     have hlim_i : Tendsto (fun k ↦ (seq (ψ k)).1.2.2.2 i) atTop (𝓝 (vBar.2.2.2 i)) :=
       ((continuous_apply i).comp ((continuous_snd.comp (continuous_snd.comp
         (continuous_snd.comp continuous_fst))))).continuousAt.tendsto.comp hψ_lim
     exact lt_of_lt_of_le hδ_pos
-      (ge_of_tendsto hlim_i (Eventually.of_forall fun k ↦ hz₂_ge _ (hseq_zero (ψ k)) i))
+      (ge_of_tendsto hlim_i (Eventually.of_forall fun k ↦ hz₂_ge _ (hseq_curve (ψ k)) i))
   have hvBar_int : vBar ∈ interiorDomain ι :=
     mem_interiorDomain.mpr ⟨hx_pos, hw_pos, hz₁_pos, hz₂_pos⟩
   have hmuBar_open : muBar ∈ Set.Ioo (0 : ℝ) 2 := ⟨hmu_pos, by linarith⟩
@@ -230,8 +232,8 @@ theorem exists_limitPoint_limitSystem (m : ℕ) {ι : Type*} [Fintype ι] (A : (
     (q : ι → ℝ) {v₀ : StateSpace ι} (hv₀ : v₀ ∈ interiorDomain ι)
     (hreg : TauCeti.IsRegularValue 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι)
       (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) 0)
-    (hbdd : Bornology.IsBounded (homotopyZeroSet A q v₀))
-    (hz₂ : ∃ δ > 0, ∀ p ∈ homotopyZeroSet A q v₀, ∀ i, δ ≤ p.1.2.2.2 i) :
+    (hbdd : Bornology.IsBounded (homotopyCurve A q v₀))
+    (hz₂ : ∃ δ > 0, ∀ p ∈ homotopyCurve A q v₀, ∀ i, δ ≤ p.1.2.2.2 i) :
     (homotopyLimitSet A q v₀).Nonempty ∧
       homotopyLimitSet A q v₀ ⊆ closureDomain ι ∧
       ∀ vBar ∈ homotopyLimitSet A q v₀, limitSystem A q vBar := by
@@ -240,8 +242,8 @@ theorem exists_limitPoint_limitSystem (m : ℕ) {ι : Type*} [Fintype ι] (A : (
     happ (1 / ((k : ℝ) + 1)) (by positivity)
   have hseq_zero : ∀ k : ℕ, seq k ∈ homotopyZeroSet A q v₀ := fun k ↦
     homotopyCurve_subset_homotopyZeroSet A q v₀ (hseq_mem k)
-  have hseq_cl : ∀ k : ℕ, seq k ∈ closure (homotopyZeroSet A q v₀) := fun k ↦
-    subset_closure (hseq_zero k)
+  have hseq_cl : ∀ k : ℕ, seq k ∈ closure (homotopyCurve A q v₀) := fun k ↦
+    subset_closure (hseq_mem k)
   have hmu_tendsto : Tendsto (fun k : ℕ ↦ (seq k).2) atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       tendsto_one_div_add_atTop_nhds_zero_nat
@@ -281,7 +283,7 @@ theorem exists_limitPoint_limitSystem (m : ℕ) {ι : Type*} [Fintype ι] (A : (
 
 end GlobalConvergence
 
-/-! ### Part 2: Recovery of `TCP(A, q)` Solutions (Remark 3.1 `\label{mmf}`) -/
+/-! ### Part 2: Recovery of `TCP(A, q)` Solutions (Remark 3.1) -/
 
 section TCPSolutionRecovery
 
@@ -356,37 +358,38 @@ theorem exists_limitPoint_isTCPSolution (m : ℕ) {ι : Type*} [Fintype ι] (A :
     (q : ι → ℝ) {v₀ : StateSpace ι} (hv₀ : v₀ ∈ interiorDomain ι)
     (hreg : TauCeti.IsRegularValue 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι)
       (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) 0)
-    (hbdd : Bornology.IsBounded (homotopyZeroSet A q v₀))
-    (hz₂ : ∃ δ > 0, ∀ p ∈ homotopyZeroSet A q v₀, ∀ i, δ ≤ p.1.2.2.2 i) :
+    (hbdd : Bornology.IsBounded (homotopyCurve A q v₀))
+    (hz₂ : ∃ δ > 0, ∀ p ∈ homotopyCurve A q v₀, ∀ i, δ ≤ p.1.2.2.2 i) :
     ∃ vBar ∈ homotopyLimitSet A q v₀, Complementarity.IsTCPSolution A q vBar.1 := by
   rcases exists_limitPoint_limitSystem m A q hv₀ hreg hbdd hz₂ with
     ⟨⟨vBar, hvBar_mem⟩, hsub_cl, hsol⟩
   refine ⟨vBar, hvBar_mem, ?_⟩
   exact (isTCPSolution_of_limitSystem A q (hsub_cl hvBar_mem) (hsol vBar hvBar_mem)).2.2.2.2
 
-/-- **Repaired global `TCP(A, q)` convergence under `IsR0Tensor`, slack boundedness, and uniform
-`z₂`-positivity**: combining `bounded_homotopyZeroSet_of_isR0Tensor` with
-`exists_limitPoint_isTCPSolution`. -/
+/-- **Repaired global `TCP(A, q)` convergence under `IsR0Tensor`, slack boundedness along
+`homotopyCurve A q v₀`, and uniform `z₂`-positivity on `homotopyCurve A q v₀`**: combining
+`bounded_homotopyCurve_of_isR0Tensor` with `exists_limitPoint_isTCPSolution`. -/
 theorem exists_limitPoint_isTCPSolution_of_isR0Tensor {m : ℕ} (hm : 2 ≤ m) {ι : Type*} [Fintype ι]
     (A : (Fin m → ι) → ℝ) (q : ι → ℝ) {v₀ : StateSpace ι} (hv₀ : v₀ ∈ interiorDomain ι)
     (hR0 : Complementarity.IsR0Tensor A)
     (hreg : TauCeti.IsRegularValue 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι)
       (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) 0)
     (hslacks : ∀ s : ℕ → StateSpace ι × ℝ,
-      (∀ k, s k ∈ homotopyZeroSet A q v₀) →
+      (∀ k, s k ∈ homotopyCurve A q v₀) →
       Bornology.IsBounded (Set.range fun k ↦ (s k).1.1) →
       Bornology.IsBounded (Set.range fun k ↦ (s k).1.2.2.2))
-    (hz₂ : ∃ δ > 0, ∀ p ∈ homotopyZeroSet A q v₀, ∀ i, δ ≤ p.1.2.2.2 i) :
+    (hz₂ : ∃ δ > 0, ∀ p ∈ homotopyCurve A q v₀, ∀ i, δ ≤ p.1.2.2.2 i) :
     ∃ vBar ∈ homotopyLimitSet A q v₀, Complementarity.IsTCPSolution A q vBar.1 :=
   exists_limitPoint_isTCPSolution m A q hv₀ hreg
-    (bounded_homotopyZeroSet_of_isR0Tensor hm hv₀ hR0 hslacks) hz₂
+    (bounded_homotopyCurve_of_isR0Tensor hm hv₀ hR0 hslacks) hz₂
 
 /-- **Joint non-vacuity witness for global convergence**: on `m = 2`, `ι = Fin 2`,
 `A = Complementarity.idTensor 2 (Fin 2)` (an `R₀`-tensor), and `q = -1`, intersecting the dense
 regular-parameter set (`dense_isRegularValue_homotopyFun`) with the open box `idTensorWitnessBox`
 produces a regular interior starting point `v₀ ∈ interiorDomain (Fin 2)` for which
-`homotopyZeroSet A q v₀` is bounded, `z₂ ≥ 1 / 32` uniformly, and the homotopy path produces a
-limit point `v̄ ∈ homotopyLimitSet A q v₀` whose `x̄`-block solves `TCP(A, q)`. -/
+`homotopyCurve A q v₀` is bounded, `z₂ ≥ 1 / 32` uniformly on `homotopyCurve A q v₀`, and the
+homotopy path produces a limit point `v̄ ∈ homotopyLimitSet A q v₀` whose `x̄`-block solves
+`TCP(A, q)`. -/
 theorem exists_regular_bounded_isTCPSolution_witness :
     ∃ v₀ ∈ interiorDomain (Fin 2),
       Complementarity.IsR0Tensor (Complementarity.idTensor 2 (Fin 2)) ∧
@@ -394,9 +397,9 @@ theorem exists_regular_bounded_isTCPSolution_witness :
           (fun p : homotopyOpenDomain (Fin 2) ↦
             homotopyFun 2 (Complementarity.idTensor 2 (Fin 2)) (fun _ ↦ -1) p.1.1 v₀ p.1.2) 0 ∧
         Bornology.IsBounded
-          (homotopyZeroSet (Complementarity.idTensor 2 (Fin 2)) (fun _ ↦ -1) v₀) ∧
+          (homotopyCurve (Complementarity.idTensor 2 (Fin 2)) (fun _ ↦ -1) v₀) ∧
         (∃ δ > 0,
-          ∀ p ∈ homotopyZeroSet (Complementarity.idTensor 2 (Fin 2)) (fun _ ↦ -1) v₀,
+          ∀ p ∈ homotopyCurve (Complementarity.idTensor 2 (Fin 2)) (fun _ ↦ -1) v₀,
             ∀ i, δ ≤ p.1.2.2.2 i) ∧
         ∃ vBar ∈ homotopyLimitSet (Complementarity.idTensor 2 (Fin 2)) (fun _ ↦ -1) v₀,
           Complementarity.IsTCPSolution (Complementarity.idTensor 2 (Fin 2)) (fun _ ↦ -1)
@@ -415,12 +418,15 @@ theorem exists_regular_bounded_isTCPSolution_witness :
   have hR0 : Complementarity.IsR0Tensor (Complementarity.idTensor 2 (Fin 2)) :=
     Complementarity.isR0Tensor_idTensor (by decide : 2 ≤ 2)
   have hbdd : Bornology.IsBounded
-      (homotopyZeroSet (Complementarity.idTensor 2 (Fin 2)) (fun _ ↦ -1) v₀) :=
-    (isBounded_homotopyZeroSet_idTensor_fin2 hv₀_box).1
+      (homotopyCurve (Complementarity.idTensor 2 (Fin 2)) (fun _ ↦ -1) v₀) :=
+    (isBounded_homotopyZeroSet_idTensor_fin2 hv₀_box).1.subset
+      (homotopyCurve_subset_homotopyZeroSet _ _ v₀)
   have hz₂ : ∃ δ > 0,
-      ∀ p ∈ homotopyZeroSet (Complementarity.idTensor 2 (Fin 2)) (fun _ ↦ -1) v₀,
+      ∀ p ∈ homotopyCurve (Complementarity.idTensor 2 (Fin 2)) (fun _ ↦ -1) v₀,
         ∀ i, δ ≤ p.1.2.2.2 i :=
-    ⟨1 / 32, by norm_num, fun p hp i ↦ (idTensorWitnessBox_z2_bounds hv₀_box hp i).1⟩
+    ⟨1 / 32, by norm_num, fun p hp i ↦
+      (idTensorWitnessBox_z2_bounds hv₀_box
+        (homotopyCurve_subset_homotopyZeroSet _ _ v₀ hp) i).1⟩
   have hreg' : TauCeti.IsRegularValue 𝓘(ℝ, StateSpace (Fin 2) × ℝ) 𝓘(ℝ, StateSpace (Fin 2))
       (fun p : homotopyOpenDomain (Fin 2) ↦
         homotopyFun 2 (Complementarity.idTensor 2 (Fin 2)) (fun _ ↦ -1) p.1.1 v₀ p.1.2) 0 :=
@@ -431,7 +437,7 @@ theorem exists_regular_bounded_isTCPSolution_witness :
 
 end TCPSolutionRecovery
 
-/-! ### Part 3: Tangent ODE Compatibility Along Parameterized Paths (Remark 3.2 `\label{ss}`) -/
+/-! ### Part 3: Tangent ODE Compatibility Along Parameterized Paths (Remark 3.2) -/
 
 section TangentODE
 
@@ -534,41 +540,316 @@ theorem initial_tangent_mu_neg (m : ℕ) {ι : Type*} [Fintype ι] [DecidableEq 
     ext <;> simp [c, d₀]
   rw [hdir, map_smul, fderiv_homotopyFun_slice_initialTangent_eq_zero m A q hv₀, smul_zero]
 
-/-- Smooth homotopy curve with unit initial predictor tangent, `dμ/ds(0) < 0`, and global
-tangent-ODE compatibility along the curve. -/
+/-- Global unit-speed `C^∞` arc-length homotopy curve with unit initial predictor tangent
+`τ^{(0)}`, `dμ/ds(0) < 0`, unit Euclidean `ℓ²` speed everywhere on `I`, and global tangent-ODE
+compatibility `DH(γ(s))(deriv γ s) = 0` everywhere on `I`. -/
 theorem exists_smooth_homotopyCurve_tangent_ode (m : ℕ) {ι : Type*} [Fintype ι]
     [DecidableEq ι] (A : (Fin m → ι) → ℝ) (q : ι → ℝ) {v₀ : StateSpace ι}
     (hv₀ : v₀ ∈ interiorDomain ι)
     (hreg : TauCeti.IsRegularValue 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι)
       (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) 0) :
-    ∃ γ : ℝ → StateSpace ι × ℝ,
-      ContDiff ℝ ∞ γ ∧
+    ∃ (I : Set ℝ) (γ : ℝ → StateSpace ι × ℝ),
+      IsOpen I ∧
+      I.OrdConnected ∧
+      (0 : ℝ) ∈ I ∧
+      ContDiffOn ℝ ∞ γ I ∧
       γ 0 = (v₀, 1) ∧
-      Function.Injective γ ∧
-      (∀ t, (γ t).1 ∈ interiorDomain ι ∧ (γ t).2 ∈ Set.Ioo (0 : ℝ) 2 ∧
-        homotopyFun m A q (γ t).1 v₀ (γ t).2 = 0) ∧
-      γ '' Set.Ici 0 ⊆ homotopyCurve A q v₀ ∧
+      Set.InjOn γ I ∧
+      (∀ s ∈ I, (γ s).1 ∈ interiorDomain ι ∧ (γ s).2 ∈ Set.Ioo (0 : ℝ) 2 ∧
+        homotopyFun m A q (γ s).1 v₀ (γ s).2 = 0) ∧
+      γ '' (I ∩ Set.Ici 0) = homotopyCurve A q v₀ ∧
       deriv γ 0 = unpackStateMu (positivePredictorDirection A q v₀) ∧
-      (∑ z : (Fin 4 × ι) ⊕ Unit,
-        (packStateMu (deriv γ 0).1 (deriv γ 0).2 z) ^ 2 = 1) ∧
       (deriv γ 0).2 < 0 ∧
-      ∀ s : ℝ,
+      (∀ s ∈ I, ∑ z : (Fin 4 × ι) ⊕ Unit,
+        (packStateMu (deriv γ s).1 (deriv γ s).2 z) ^ 2 = 1) ∧
+      ∀ s ∈ I,
         fderiv ℝ (fun p : StateSpace ι × ℝ ↦ homotopyFun m A q p.1 v₀ p.2)
           (γ s) (deriv γ s) = 0 := by
   rcases exists_smooth_curve_in_regularHomotopyComponent_with_predictor m A q hv₀ hreg with
-    ⟨γ, hcd, h0, hinj, hmem, hsub, hderiv⟩
+    ⟨I, γ, hIo, hIord, h0I, hcd, h0, hinj, hmem, _, hcurve, hderiv, hspeed⟩
   have hpack :
       packStateMu (deriv γ 0).1 (deriv γ 0).2 = positivePredictorDirection A q v₀ := by
     rw [hderiv, packStateMu_unpackStateMu]
-  refine ⟨γ, hcd, h0, hinj, hmem, hsub, hderiv, ?_, ?_, fun s ↦ ?_⟩
-  · rw [hpack]
-    exact norm_sq_positivePredictorDirection A q v₀
+  refine ⟨I, γ, hIo, hIord, h0I, hcd, h0, hinj, hmem, hcurve, hderiv, ?_, hspeed, fun s hs ↦ ?_⟩
   · have hmu : (deriv γ 0).2 = positivePredictorDirection A q v₀ (Sum.inr ()) := by
       rw [← packStateMu_inr (deriv γ 0).1 (deriv γ 0).2 (), hpack]
     rw [hmu]
     exact positivePredictorDirection_inr_neg A q v₀
   · exact differentiableAt_homotopyFun_curve_eq_zero m A q v₀ γ s
-      ((hcd.differentiable (by simp)) s) (Eventually.of_forall fun t ↦ (hmem t).2.2)
+      ((hcd.differentiableOn (by simp) s hs).differentiableAt (hIo.mem_nhds hs))
+      (eventually_of_mem (hIo.mem_nhds hs) fun t ht ↦ (hmem t ht).2.2)
+
+/-- **Global arc-length parameterization with right-endpoint convergence `μ → 0` and `TCP(A, q)`
+limit recovery**: under the boundedness and uniform `z₂`-positivity hypotheses of Theorem 3.4 on
+`homotopyCurve A q v₀`, the global `C^∞` unit-speed arc-length curve `(I, γ)` satisfies `μ(s) → 0`
+as `s` approaches the right endpoint of `I` and admits a cofinal monotone sequence along which `γ`
+converges to a `TCP(A, q)` solution in `homotopyLimitSet A q v₀`. -/
+theorem exists_arclength_homotopyCurve_limit_isTCPSolution (m : ℕ) {ι : Type*} [Fintype ι]
+    [DecidableEq ι] (A : (Fin m → ι) → ℝ) (q : ι → ℝ) {v₀ : StateSpace ι}
+    (hv₀ : v₀ ∈ interiorDomain ι)
+    (hreg : TauCeti.IsRegularValue 𝓘(ℝ, StateSpace ι × ℝ) 𝓘(ℝ, StateSpace ι)
+      (fun p : homotopyOpenDomain ι ↦ homotopyFun m A q p.1.1 v₀ p.1.2) 0)
+    (hbdd : Bornology.IsBounded (homotopyCurve A q v₀))
+    (hz₂ : ∃ δ > 0, ∀ p ∈ homotopyCurve A q v₀, ∀ i, δ ≤ p.1.2.2.2 i) :
+    ∃ (I : Set ℝ) (γ : ℝ → StateSpace ι × ℝ),
+      IsOpen I ∧
+      I.OrdConnected ∧
+      (0 : ℝ) ∈ I ∧
+      ContDiffOn ℝ ∞ γ I ∧
+      γ 0 = (v₀, 1) ∧
+      Set.InjOn γ I ∧
+      (∀ s ∈ I, (γ s).1 ∈ interiorDomain ι ∧ (γ s).2 ∈ Set.Ioo (0 : ℝ) 2 ∧
+        homotopyFun m A q (γ s).1 v₀ (γ s).2 = 0) ∧
+      γ '' (I ∩ Set.Ici 0) = homotopyCurve A q v₀ ∧
+      deriv γ 0 = unpackStateMu (positivePredictorDirection A q v₀) ∧
+      (deriv γ 0).2 < 0 ∧
+      (∀ s ∈ I, ∑ z : (Fin 4 × ι) ⊕ Unit,
+        (packStateMu (deriv γ s).1 (deriv γ s).2 z) ^ 2 = 1) ∧
+      (∀ s ∈ I,
+        fderiv ℝ (fun p : StateSpace ι × ℝ ↦ homotopyFun m A q p.1 v₀ p.2)
+          (γ s) (deriv γ s) = 0) ∧
+      (∀ ε > 0, ∃ s₀ ∈ I ∩ Set.Ici 0, ∀ s ∈ I, s₀ ≤ s → (γ s).2 < ε) ∧
+      ∃ (s : ℕ → ℝ) (vBar : StateSpace ι),
+        (∀ k, s k ∈ I ∩ Set.Ici 0) ∧
+        Monotone s ∧
+        (∀ b ∈ I, ∃ k, b ≤ s k) ∧
+        Tendsto (fun k ↦ γ (s k)) atTop (𝓝 (vBar, (0 : ℝ))) ∧
+        vBar ∈ homotopyLimitSet A q v₀ ∧
+        Complementarity.IsTCPSolution A q vBar.1 := by
+  classical
+  rcases exists_smooth_curve_in_regularHomotopyComponent_with_predictor m A q hv₀ hreg with
+    ⟨I, γ, hIo, hIord, h0I, hcd, h0, hinj, hmem, hcomp, hcurve, hderiv, hspeed⟩
+  have hpack :
+      packStateMu (deriv γ 0).1 (deriv γ 0).2 = positivePredictorDirection A q v₀ := by
+    rw [hderiv, packStateMu_unpackStateMu]
+  have hmu0 : (deriv γ 0).2 < 0 := by
+    have hmu : (deriv γ 0).2 = positivePredictorDirection A q v₀ (Sum.inr ()) := by
+      rw [← packStateMu_inr (deriv γ 0).1 (deriv γ 0).2 (), hpack]
+    rw [hmu]
+    exact positivePredictorDirection_inr_neg A q v₀
+  have hode : ∀ s ∈ I,
+      fderiv ℝ (fun p : StateSpace ι × ℝ ↦ homotopyFun m A q p.1 v₀ p.2) (γ s) (deriv γ s) = 0 :=
+    fun s hs ↦ differentiableAt_homotopyFun_curve_eq_zero m A q v₀ γ s
+      ((hcd.differentiableOn (by simp) s hs).differentiableAt (hIo.mem_nhds hs))
+      (eventually_of_mem (hIo.mem_nhds hs) fun t ht ↦ (hmem t ht).2.2)
+  have hcof : ∃ u : ℕ → ℝ, (∀ k, u k ∈ I ∩ Set.Ici 0) ∧ Monotone u ∧ ∀ b ∈ I, ∃ k, b ≤ u k := by
+    by_cases hBdd : BddAbove I
+    · let b₀ : ℝ := sSup I
+      obtain ⟨r₀, hr₀_pos, hr₀_sub⟩ := Metric.mem_nhds_iff.mp (hIo.mem_nhds h0I)
+      have hr₀_mem : r₀ / 2 ∈ I := hr₀_sub (by
+        rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (by linarith)]
+        linarith)
+      have hb₀_pos : 0 < b₀ := lt_of_lt_of_le (by linarith) (le_csSup hBdd hr₀_mem)
+      let u : ℕ → ℝ := fun k ↦ b₀ - min (b₀ / 2) (1 / ((k : ℝ) + 1))
+      refine ⟨u, fun k ↦ ?_, fun a b hab ↦ ?_, fun b hb ↦ ?_⟩
+      · have huk_lt : u k < b₀ := by
+          have : 0 < min (b₀ / 2) (1 / ((k : ℝ) + 1)) := lt_min (by linarith) (by positivity)
+          dsimp [u]; linarith
+        obtain ⟨c, hcI, huc⟩ := exists_lt_of_lt_csSup ⟨0, h0I⟩ huk_lt
+        have hu_nn : 0 ≤ u k := by
+          have := min_le_left (b₀ / 2) (1 / ((k : ℝ) + 1))
+          dsimp [u]; linarith
+        exact ⟨hIord.out h0I hcI ⟨hu_nn, huc.le⟩, hu_nn⟩
+      · have hle : (1 : ℝ) / ((b : ℝ) + 1) ≤ 1 / ((a : ℝ) + 1) := by
+          gcongr
+        dsimp [u]
+        linarith [min_le_min_left (b₀ / 2) hle]
+      · obtain ⟨r, hr_pos, hr_sub⟩ := Metric.mem_nhds_iff.mp (hIo.mem_nhds hb)
+        have hbr_mem : b + r / 2 ∈ I := hr_sub (by
+          rw [Metric.mem_ball, Real.dist_eq, add_sub_cancel_left, abs_of_pos (by linarith)]
+          linarith)
+        have hb_lt : b < b₀ := lt_of_lt_of_le (by linarith) (le_csSup hBdd hbr_mem)
+        obtain ⟨k, hk⟩ := exists_nat_one_div_lt (sub_pos.mpr hb_lt)
+        refine ⟨k, ?_⟩
+        have hmin : min (b₀ / 2) (1 / ((k : ℝ) + 1)) ≤ 1 / ((k : ℝ) + 1) := min_le_right _ _
+        dsimp [u]; linarith
+    · refine ⟨fun k ↦ (k : ℝ), fun k ↦ ⟨?_, Nat.cast_nonneg k⟩, Nat.mono_cast, fun b _ ↦ ?_⟩
+      · rw [not_bddAbove_iff] at hBdd
+        obtain ⟨c, hcI, hkc⟩ := hBdd (k : ℝ)
+        exact hIord.out h0I hcI ⟨Nat.cast_nonneg k, hkc.le⟩
+      · exact exists_nat_ge b
+  rcases hcof with ⟨u, hu_mem, hu_mono, hu_cof⟩
+  have hmu_tend : ∀ ε > 0, ∃ s₀ ∈ I ∩ Set.Ici 0, ∀ s ∈ I, s₀ ≤ s → (γ s).2 < ε := by
+    by_contra hno
+    push Not at hno
+    rcases hno with ⟨ε, hε_pos, hno⟩
+    choose s hs_memI hs_ge hs_eps using fun k : ℕ ↦ hno (u k) (hu_mem k)
+    have hs_curve : ∀ k : ℕ, s k ∈ I ∩ Set.Ici 0 := fun k ↦
+      ⟨hs_memI k, (hu_mem k).2.trans (hs_ge k)⟩
+    have hs_zero : ∀ k : ℕ, γ (s k) ∈ homotopyZeroSet A q v₀ := fun k ↦
+      homotopyCurve_subset_homotopyZeroSet A q v₀ (hcurve ▸ ⟨s k, hs_curve k, rfl⟩)
+    have hs_cl : ∀ k : ℕ, γ (s k) ∈ closure (homotopyCurve A q v₀) := fun k ↦
+      subset_closure (hcurve ▸ ⟨s k, hs_curve k, rfl⟩)
+    rcases hbdd.isCompact_closure.tendsto_subseq hs_cl with
+      ⟨⟨vBar, muBar⟩, _, ψ, hψ_mono, hψ_lim⟩
+    have hmu_ge : ε ≤ muBar :=
+      ge_of_tendsto (continuous_snd.continuousAt.tendsto.comp hψ_lim)
+        (Eventually.of_forall fun k ↦ hs_eps (ψ k))
+    have hmu_pos : 0 < muBar := lt_of_lt_of_le hε_pos hmu_ge
+    have hmu_le : muBar ≤ 1 :=
+      le_of_tendsto (continuous_snd.continuousAt.tendsto.comp hψ_lim)
+        (Eventually.of_forall fun k ↦
+          ((mem_homotopyZeroSet A q v₀ (γ (s (ψ k)))).mp (hs_zero (ψ k))).2.1.2)
+    rcases limitPoint_pos_x_w_z1 hv₀ (fun k ↦ hs_zero (ψ k)) hψ_lim hmu_pos with
+      ⟨hx_pos, hw_pos, hz₁_pos⟩
+    rcases hz₂ with ⟨δ, hδ_pos, hz₂_ge⟩
+    have hz₂_pos : ∀ i : ι, 0 < vBar.2.2.2 i := fun i ↦ by
+      have hlim_i : Tendsto (fun k ↦ (γ (s (ψ k))).1.2.2.2 i) atTop (𝓝 (vBar.2.2.2 i)) :=
+        ((continuous_apply i).comp ((continuous_snd.comp (continuous_snd.comp
+          (continuous_snd.comp continuous_fst))))).continuousAt.tendsto.comp hψ_lim
+      exact lt_of_lt_of_le hδ_pos
+        (ge_of_tendsto hlim_i (Eventually.of_forall fun k ↦
+          hz₂_ge _ (hcurve ▸ ⟨s (ψ k), hs_curve (ψ k), rfl⟩) i))
+    have hvBar_int : vBar ∈ interiorDomain ι :=
+      mem_interiorDomain.mpr ⟨hx_pos, hw_pos, hz₁_pos, hz₂_pos⟩
+    have hmuBar_open : muBar ∈ Set.Ioo (0 : ℝ) 2 := ⟨hmu_pos, by linarith⟩
+    have hH_bar : homotopyFun m A q vBar v₀ muBar = 0 := by
+      have hcont_H : Continuous (fun p : StateSpace ι × ℝ ↦ homotopyFun m A q p.1 v₀ p.2) :=
+        ((contDiff_homotopyFun m A q).continuous).comp
+          (continuous_fst.prodMk (continuous_const.prodMk continuous_snd))
+      exact tendsto_nhds_unique (hcont_H.continuousAt.tendsto.comp hψ_lim)
+        (tendsto_const_nhds.congr fun k ↦ (hmem (s (ψ k)) (hs_memI (ψ k))).2.2.symm)
+    let zBar : RegularHomotopyLevel m A q v₀ := ⟨⟨(vBar, muBar), hvBar_int, hmuBar_open⟩, hH_bar⟩
+    have hmem_comp_I : ∀ t (ht : t ∈ I),
+        (⟨⟨γ t, (hmem t ht).1, (hmem t ht).2.1⟩, (hmem t ht).2.2⟩ :
+          RegularHomotopyLevel m A q v₀) ∈ regularHomotopyComponent m A q hv₀ := fun t ht ↦ by
+      have himg : γ t ∈ (fun z : RegularHomotopyLevel m A q v₀ ↦ z.1.1) ''
+          regularHomotopyComponent m A q hv₀ := hcomp ▸ ⟨t, ht, rfl⟩
+      rcases himg with ⟨z, hzC, hz_eq⟩
+      have hzeq : (⟨⟨γ t, (hmem t ht).1, (hmem t ht).2.1⟩, (hmem t ht).2.2⟩ :
+          RegularHomotopyLevel m A q v₀) = z := Subtype.ext (Subtype.ext hz_eq.symm)
+      exact hzeq ▸ hzC
+    have hzBar_comp : zBar ∈ regularHomotopyComponent m A q hv₀ := by
+      have hlim_lvl : Tendsto (fun k ↦
+          (⟨⟨γ (s (ψ k)), (hmem _ (hs_memI (ψ k))).1, (hmem _ (hs_memI (ψ k))).2.1⟩,
+            (hmem _ (hs_memI (ψ k))).2.2⟩ : RegularHomotopyLevel m A q v₀)) atTop (𝓝 zBar) := by
+        rw [tendsto_subtype_rng, tendsto_subtype_rng]
+        exact hψ_lim
+      exact isClosed_connectedComponent.mem_of_tendsto hlim_lvl
+        (Eventually.of_forall fun k ↦ hmem_comp_I (s (ψ k)) (hs_memI (ψ k)))
+    have hzBar_img : (vBar, muBar) ∈ γ '' I := hcomp.symm ▸ ⟨zBar, hzBar_comp, rfl⟩
+    rcases hzBar_img with ⟨s_star, hs_star_mem, hs_star_eq⟩
+    rcases Metric.mem_nhds_iff.mp (hIo.mem_nhds hs_star_mem) with ⟨r, hr_pos, hr_sub⟩
+    let b : ℝ := s_star + r / 2
+    have hb_mem : b ∈ I := hr_sub (by
+      rw [Metric.mem_ball, Real.dist_eq, add_sub_cancel_left, abs_of_pos (by linarith)]
+      linarith)
+    have hsb : s_star < b := by dsimp [b]; linarith
+    rcases nonempty_homeomorph_real_regularHomotopyComponent m A q hv₀ hreg with ⟨φ₀⟩
+    let f : ℝ → ℝ := fun t ↦
+      if ht : t ∈ I then
+        φ₀ ⟨⟨⟨γ t, (hmem t ht).1, (hmem t ht).2.1⟩, (hmem t ht).2.2⟩, hmem_comp_I t ht⟩
+      else 0
+    have hf_contOn : ContinuousOn f I := by
+      rw [continuousOn_iff_continuous_domRestrict]
+      have hg_cont : Continuous (fun t : I ↦
+          (⟨⟨⟨γ t.1, (hmem t.1 t.2).1, (hmem t.1 t.2).2.1⟩, (hmem t.1 t.2).2.2⟩,
+            hmem_comp_I t.1 t.2⟩ : regularHomotopyComponent m A q hv₀)) :=
+        (((continuousOn_iff_continuous_domRestrict.mp hcd.continuousOn).subtype_mk _).subtype_mk
+          _).subtype_mk _
+      refine (φ₀.continuous.comp hg_cont).congr fun t ↦ ?_
+      change φ₀ _ = f t.1
+      simp only [f, t.2, ↓reduceDIte]
+    have hf_injOn : Set.InjOn f I := fun t₁ ht₁ t₂ ht₂ heq ↦ by
+      simp only [f, ht₁, ht₂, ↓reduceDIte] at heq
+      have h1 := congrArg (fun x : regularHomotopyComponent m A q hv₀ ↦ x.1.1.1)
+        (φ₀.injective heq)
+      exact hinj ht₁ ht₂ h1
+    have hf_lim : Tendsto (fun k ↦ f (s (ψ k))) atTop (𝓝 (f s_star)) := by
+      have h1 : Tendsto (fun k ↦ (⟨⟨⟨γ (s (ψ k)), (hmem _ (hs_memI (ψ k))).1,
+          (hmem _ (hs_memI (ψ k))).2.1⟩, (hmem _ (hs_memI (ψ k))).2.2⟩,
+          hmem_comp_I _ (hs_memI (ψ k))⟩ : regularHomotopyComponent m A q hv₀))
+          atTop (𝓝 ⟨zBar, hzBar_comp⟩) := by
+        rw [tendsto_subtype_rng, tendsto_subtype_rng, tendsto_subtype_rng]
+        exact hψ_lim
+      have h2 := φ₀.continuous.continuousAt.tendsto.comp h1
+      have hf_eq : (fun k ↦ f (s (ψ k))) = fun k ↦ φ₀ ⟨⟨⟨γ (s (ψ k)),
+          (hmem _ (hs_memI (ψ k))).1, (hmem _ (hs_memI (ψ k))).2.1⟩,
+          (hmem _ (hs_memI (ψ k))).2.2⟩, hmem_comp_I _ (hs_memI (ψ k))⟩ := funext fun k ↦ by
+        simp only [f, hs_memI (ψ k), ↓reduceDIte]
+      have hfs_eq : f s_star = φ₀ ⟨zBar, hzBar_comp⟩ := by
+        simp only [f, hs_star_mem, ↓reduceDIte]
+        exact congrArg φ₀ (Subtype.ext (Subtype.ext (Subtype.ext hs_star_eq)))
+      rw [hf_eq, hfs_eq]
+      exact h2
+    obtain ⟨K₀, hK₀⟩ := hu_cof b hb_mem
+    have hbound : ∀ k ≥ K₀, |f b - f s_star| ≤ |f (s (ψ k)) - f s_star| := fun k hk ↦ by
+      have hk_le : b ≤ s (ψ k) :=
+        hK₀.trans ((hu_mono (hk.trans (hψ_mono.id_le k))).trans (hs_ge (ψ k)))
+      have hIcc_sub : Set.Icc s_star (s (ψ k)) ⊆ I := hIord.out hs_star_mem (hs_memI (ψ k))
+      have hb_Icc : b ∈ Set.Icc s_star (s (ψ k)) := ⟨hsb.le, hk_le⟩
+      have hs_Icc : s_star ∈ Set.Icc s_star (s (ψ k)) := ⟨le_rfl, hsb.le.trans hk_le⟩
+      have hsk_Icc : s (ψ k) ∈ Set.Icc s_star (s (ψ k)) := ⟨hsb.le.trans hk_le, le_rfl⟩
+      rcases (hf_contOn.mono hIcc_sub).strictMonoOn_of_injOn_Icc' (hsb.le.trans hk_le)
+          (hf_injOn.mono hIcc_sub) with hmono | hanti
+      · have h1 : f s_star < f b := hmono hs_Icc hb_Icc hsb
+        have h2 : f b ≤ f (s (ψ k)) := by
+          rcases eq_or_lt_of_le hk_le with heq | hlt
+          · rw [heq]
+          · exact (hmono hb_Icc hsk_Icc hlt).le
+        rw [abs_of_pos (sub_pos.mpr h1), abs_of_nonneg (by linarith)]
+        linarith
+      · have h1 : f b < f s_star := hanti hs_Icc hb_Icc hsb
+        have h2 : f (s (ψ k)) ≤ f b := by
+          rcases eq_or_lt_of_le hk_le with heq | hlt
+          · rw [heq]
+          · exact (hanti hb_Icc hsk_Icc hlt).le
+        rw [abs_of_neg (sub_neg.mpr h1), abs_of_nonpos (by linarith)]
+        linarith
+    have hnorm_lim : Tendsto (fun k ↦ |f (s (ψ k)) - f s_star|) atTop (𝓝 0) := by
+      simpa [sub_self, abs_zero] using (hf_lim.sub (tendsto_const_nhds (x := f s_star))).abs
+    have hle0 : |f b - f s_star| ≤ 0 :=
+      ge_of_tendsto hnorm_lim (eventually_atTop.mpr ⟨K₀, hbound⟩)
+    have heq_f : f b = f s_star := sub_eq_zero.mp (abs_nonpos_iff.mp hle0)
+    exact hsb.ne' (hf_injOn hb_mem hs_star_mem heq_f)
+  have hu_curve : ∀ k : ℕ, γ (u k) ∈ homotopyCurve A q v₀ := fun k ↦
+    hcurve ▸ ⟨u k, hu_mem k, rfl⟩
+  have hu_cl : ∀ k : ℕ, γ (u k) ∈ closure (homotopyCurve A q v₀) := fun k ↦
+    subset_closure (hu_curve k)
+  rcases hbdd.isCompact_closure.tendsto_subseq hu_cl with
+    ⟨⟨vBar, muBar⟩, _, ψ, hψ_mono, hψ_lim⟩
+  have hmu_tend_u : Tendsto (fun k ↦ (γ (u k)).2) atTop (𝓝 0) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε_pos
+    rcases hmu_tend ε hε_pos with ⟨s₀, ⟨hs₀_I, _⟩, hs₀_lt⟩
+    obtain ⟨K, hK⟩ := hu_cof s₀ hs₀_I
+    refine ⟨K, fun k hk ↦ ?_⟩
+    have hsk_ge : s₀ ≤ u k := hK.trans (hu_mono hk)
+    have hpos : 0 < (γ (u k)).2 := (hmem (u k) (hu_mem k).1).2.1.1
+    have hlt : (γ (u k)).2 < ε := hs₀_lt (u k) (hu_mem k).1 hsk_ge
+    simpa [Real.dist_eq, abs_of_pos hpos] using hlt
+  have hmuBar_eq : muBar = 0 :=
+    tendsto_nhds_unique (continuous_snd.continuousAt.tendsto.comp hψ_lim)
+      (hmu_tend_u.comp hψ_mono.tendsto_atTop)
+  have hlim0 : Tendsto (fun k ↦ γ (u (ψ k))) atTop (𝓝 (vBar, (0 : ℝ))) :=
+    hmuBar_eq ▸ hψ_lim
+  have hvBar_mem : vBar ∈ homotopyLimitSet A q v₀ :=
+    mem_closure_of_tendsto hlim0 (Eventually.of_forall fun k ↦ hu_curve (ψ k))
+  have hvBar_cl : vBar ∈ closureDomain ι := by
+    have hcl_sub : closure (homotopyCurve A q v₀) ⊆ closureDomain ι ×ˢ Set.Icc (0 : ℝ) 1 := by
+      refine closure_minimal (fun p hp ↦ ?_) (isClosed_closureDomain.prod isClosed_Icc)
+      have hp0 := (mem_homotopyZeroSet A q v₀ p).mp (homotopyCurve_subset_homotopyZeroSet A q v₀ hp)
+      exact ⟨interiorDomain_subset_closureDomain hp0.1, le_of_lt hp0.2.1.1, hp0.2.1.2⟩
+    exact (hcl_sub hvBar_mem).1
+  have hvBar_lim : limitSystem A q vBar := by
+    have hcont_H : Continuous (fun p : StateSpace ι × ℝ ↦ homotopyFun m A q p.1 v₀ p.2) :=
+      ((contDiff_homotopyFun m A q).continuous).comp
+        (continuous_fst.prodMk (continuous_const.prodMk continuous_snd))
+    have hcl_H : closure (homotopyCurve A q v₀) ⊆
+        {p : StateSpace ι × ℝ | homotopyFun m A q p.1 v₀ p.2 = 0} := by
+      refine closure_minimal
+        (fun p hp ↦
+          ((mem_homotopyZeroSet A q v₀ p).mp
+            (homotopyCurve_subset_homotopyZeroSet A q v₀ hp)).2.2)
+        (isClosed_singleton.preimage hcont_H)
+    exact (homotopyFun_zero_eq_zero_iff m A q vBar v₀).mp (hcl_H hvBar_mem)
+  have htcp : Complementarity.IsTCPSolution A q vBar.1 :=
+    (isTCPSolution_of_limitSystem A q hvBar_cl hvBar_lim).2.2.2.2
+  refine ⟨I, γ, hIo, hIord, h0I, hcd, h0, hinj, hmem, hcurve, hderiv, hmu0, hspeed, hode,
+    hmu_tend, fun k ↦ u (ψ k), vBar, fun k ↦ hu_mem (ψ k), hu_mono.comp hψ_mono.monotone,
+    fun b hb ↦ ?_, hlim0, hvBar_mem, htcp⟩
+  obtain ⟨k, hk⟩ := hu_cof b hb
+  exact ⟨k, hk.trans (hu_mono (hψ_mono.id_le k))⟩
 
 end TangentODE
 

@@ -55,6 +55,7 @@ open Cslib Cslib.GameTheory Finset Matrix Mathlib.Tactic.Matrix
 section RoundingAndPerturbation
 
 /-- Grid denominator `L = 2000 * (m + n) * s^2` for outer descent iterates. -/
+@[nolint defsWithUnderscore]
 def descentGridL (c : BimatrixCode) (s : ℕ) : ℤ :=
   2000 * ((c.rows + c.cols : ℕ) : ℤ) * (s : ℤ) ^ 2
 
@@ -64,6 +65,7 @@ theorem descentGridL_eq (c : BimatrixCode) (s : ℕ) :
   rw [descentGridL]
 
 /-- Inverse step size `E = 60 * s` (`ε = 1 / E = 1 / (60 * s)`). -/
+@[nolint defsWithUnderscore]
 def descentStepE (s : ℕ) : ℤ :=
   60 * (s : ℤ)
 
@@ -72,6 +74,7 @@ theorem descentStepE_eq (s : ℕ) : descentStepE s = 60 * (s : ℤ) := by
   rw [descentStepE]
 
 /-- Inner Regret Matching rounds `T = 512 * (m + n) * s^2`. -/
+@[nolint defsWithUnderscore]
 def saddleRoundsT (c : BimatrixCode) (s : ℕ) : ℕ :=
   512 * (c.rows + c.cols) * s ^ 2
 
@@ -81,6 +84,7 @@ theorem saddleRoundsT_eq (c : BimatrixCode) (s : ℕ) :
   rw [saddleRoundsT]
 
 /-- Dual rounding grid `K = 2 * (m + n) * T`. -/
+@[nolint defsWithUnderscore]
 def saddleGridK (c : BimatrixCode) (s : ℕ) : ℤ :=
   2 * ((c.rows + c.cols : ℕ) : ℤ) * (saddleRoundsT c s : ℤ)
 
@@ -90,6 +94,7 @@ theorem saddleGridK_eq (c : BimatrixCode) (s : ℕ) :
   rw [saddleGridK]
 
 /-- Outer descent iteration budget `481 * s^2`. -/
+@[nolint defsWithUnderscore]
 def descentIters (s : ℕ) : ℕ :=
   481 * s ^ 2
 
@@ -99,6 +104,7 @@ theorem descentIters_eq (s : ℕ) : descentIters s = 481 * s ^ 2 := by
 
 /-- Round the convex combination `(1 - 1 / E) * (xNum / L) + (1 / E) * (xCount / T)` onto the
 integer grid `1 / L` by floor division, placing the nonnegative remainder on coordinate `0`. -/
+@[nolint defsWithUnderscore]
 def roundStep (len : ℕ) (L E T : ℤ) (xNum xCount : List ℤ) : List ℤ :=
   let q := (List.range len).map fun i =>
     ((E - 1) * T * xNum.getD i 0 + L * xCount.getD i 0) / (E * T)
@@ -382,6 +388,10 @@ structure DescentState where
   qNum : List ℤ
 deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] DescentState.stopped DescentState.xNum DescentState.yNum
+  DescentState.pNum DescentState.qNum instDecidableEqDescentState
+  instDecidableEqDescentState.decEq
+
 /-- Integer-scaled rational mixed strategy `(vec, den)` representing `i ↦ vec[i] / den`. -/
 @[ext]
 structure ScaledStrat where
@@ -391,12 +401,16 @@ structure ScaledStrat where
   den : ℤ
 deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] ScaledStrat.vec ScaledStrat.den
+  instDecidableEqScaledStrat instDecidableEqScaledStrat.decEq
+
 /-- Validity predicate for an integer-scaled mixed strategy of length `m`. -/
-@[expose] def ScaledStrat.Valid (m : ℕ) (u : ScaledStrat) : Prop :=
+@[expose, nolint defsWithUnderscore] def ScaledStrat.Valid (m : ℕ) (u : ScaledStrat) : Prop :=
   u.vec.length = m ∧ (∀ a ∈ u.vec, 0 ≤ a) ∧ 0 < u.den ∧ u.vec.sum = u.den
 
 /-- Extract dual row strategy `w` from a stopped `DescentState` (using a pure best response to
 `y_s` if `pNum.sum = 0`). -/
+@[nolint defsWithUnderscore]
 def extractRowDual (c : BimatrixCode) (st : DescentState) : ScaledStrat :=
   let sP := st.pNum.sum
   if 0 < sP then ⟨st.pNum, sP⟩
@@ -412,6 +426,7 @@ theorem extractRowDual_eq (c : BimatrixCode) (st : DescentState) :
 
 /-- Extract dual column strategy `z` from a stopped `DescentState` (using a pure best response to
 `x_s` if `qNum.sum = 0`). -/
+@[nolint defsWithUnderscore]
 def extractColDual (c : BimatrixCode) (st : DescentState) : ScaledStrat :=
   let sQ := st.qNum.sum
   if 0 < sQ then ⟨st.qNum, sQ⟩
@@ -431,6 +446,7 @@ theorem extractColDual_eq (c : BimatrixCode) (st : DescentState) :
   rw [extractColDual]
 
 /-- Initial state of the outer descent phase: pure profile `(e₀, e₀)` on grid `descentGridL c s`. -/
+@[nolint defsWithUnderscore]
 def descentInit (c : BimatrixCode) (s : ℕ) : DescentState :=
   let L := descentGridL c s
   { stopped := false
@@ -451,6 +467,7 @@ theorem descentInit_eq (c : BimatrixCode) (s : ℕ) :
   rw [descentInit]
 
 /-- One step of the executable rounded `ρ`-active-set descent phase. -/
+@[nolint defsWithUnderscore]
 def descentStep (c : BimatrixCode) (s : ℕ) (st : DescentState) : DescentState :=
   if st.stopped then st
   else
@@ -504,6 +521,7 @@ theorem descentStep_eq (c : BimatrixCode) (s : ℕ) (st : DescentState) :
 
 /-- Execute the rounded descent phase for precision `k` (`s = k + 3`). Returns immediately with
 `0` iterations if `c` is not normalized. -/
+@[nolint defsWithUnderscore]
 def runDescent (k : ℕ) (c : BimatrixCode) : DescentState :=
   let s := k + 3
   (descentStep c s)^[if isNormalizedB c then descentIters s else 0] (descentInit c s)

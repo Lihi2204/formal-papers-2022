@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Ivan Oseledets,
-   "Spectral Neural Operators", arXiv:2205.10573 (v1), https://arxiv.org/abs/2205.10573.
+   "Spectral Neural Operators", arXiv:2205.10573 (v2), https://arxiv.org/abs/2205.10573.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Fourier Duality, Nyquist Aliasing, Smoothness Compression, and Lossless Calculus
 
 Continuous and discrete Fourier foundations of Spectral Neural Operators on `[-1, 1]` from
-V. Fanaskov and I. Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v1`):
+V. Fanaskov and I. Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v2`):
 
 1. **Trigonometric harmonics & continuous `L^2([-1, 1])` orthogonality**: `2`-periodic modes
    `trigHarmonic` (`\phi(x; k) = \exp(i \pi k x)`), derivatives, complex and real `L^2([-1, 1])`
@@ -60,17 +60,17 @@ V. Fanaskov and I. Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v1`)
 
 ## Source correspondence
 
-* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v1`
-  (`https://arxiv.org/abs/2205.10573`, CC0 1.0): Sections 1–3 (`\label{section:Introduction}`,
-  `\label{section:Chebyshev_and_trigonometric_polynomials}` including lossless integration and
-  series multiplication on line 127).
+* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v2`
+  (`https://arxiv.org/abs/2205.10573`, CC0 1.0): Section 1 (Introduction), Section 2
+  (Chebyshev and trigonometric polynomials, including lossless integration and series multiplication
+  on `main.tex` line 129), and Section 3 (Consequences of spectral representation).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_10573
 
@@ -79,14 +79,15 @@ open MeasureTheory intervalIntegral
 /-! ### Section 1: Trigonometric Harmonics and Continuous `L^2([-1, 1])` Orthogonality -/
 
 /-- The `k`-th complex trigonometric harmonic `\phi(x; k) = \exp(i \pi k x)` on `[-1, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trigHarmonic (k : ℤ) (x : ℝ) : ℂ :=
   Complex.exp (Complex.I * Real.pi * (k : ℂ) * (x : ℂ))
 
 theorem trigHarmonic_def (k : ℤ) :
-    trigHarmonic k = fun x : ℝ ↦ Complex.exp (Complex.I * Real.pi * (k : ℂ) * (x : ℂ)) := rfl
+    trigHarmonic k = fun x : ℝ ↦ Complex.exp (Complex.I * Real.pi * (k : ℂ) * (x : ℂ)) := by rfl
 
 @[simp, grind =] theorem trigHarmonic_apply (k : ℤ) (x : ℝ) :
-    trigHarmonic k x = Complex.exp (Complex.I * Real.pi * (k : ℂ) * (x : ℂ)) := rfl
+    trigHarmonic k x = Complex.exp (Complex.I * Real.pi * (k : ℂ) * (x : ℂ)) := by rfl
 
 /-- The zero-frequency harmonic `trigHarmonic 0` is identically `1`. -/
 @[simp] theorem trigHarmonic_zero : trigHarmonic 0 = 1 := by ext x; simp
@@ -227,11 +228,12 @@ theorem integral_cos_pi_mul_sin_pi_mul_eq_zero (m n : ℕ) :
     intervalIntegral.integral_neg] at hneg; linarith
 
 /-- Continuous `k`-th Fourier coefficient of `f : ℝ → ℂ` on `[-1, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def intervalFourierCoeff (f : ℝ → ℂ) (k : ℤ) : ℂ :=
   (1 / 2 : ℂ) * ∫ x in (-1 : ℝ)..1, f x * star (trigHarmonic k x)
 
 theorem intervalFourierCoeff_def (f : ℝ → ℂ) (k : ℤ) : intervalFourierCoeff f k =
-    (1 / 2 : ℂ) * ∫ x in (-1 : ℝ)..1, f x * star (trigHarmonic k x) := rfl
+    (1 / 2 : ℂ) * ∫ x in (-1 : ℝ)..1, f x * star (trigHarmonic k x) := by rfl
 
 @[simp] theorem intervalFourierCoeff_zero (k : ℤ) : intervalFourierCoeff 0 k = 0 := by
   simp [intervalFourierCoeff_def]
@@ -241,11 +243,12 @@ theorem intervalFourierCoeff_def (f : ℝ → ℂ) (k : ℤ) : intervalFourierCo
   rw [intervalFourierCoeff_def, integral_trigHarmonic_mul_conj]; split_ifs <;> norm_num
 
 /-- Finite symmetric trigonometric series of bandwidth `N` on `[-1, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trigSeries (N : ℕ) (c : ℤ → ℂ) (x : ℝ) : ℂ :=
   ∑ k ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), c k * trigHarmonic k x
 
 theorem trigSeries_def (N : ℕ) (c : ℤ → ℂ) (x : ℝ) :
-    trigSeries N c x = ∑ k ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), c k * trigHarmonic k x := rfl
+    trigSeries N c x = ∑ k ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), c k * trigHarmonic k x := by rfl
 
 @[simp] theorem trigSeries_zero_coeff (N : ℕ) (x : ℝ) : trigSeries N 0 x = 0 := by
   simp [trigSeries_def]
@@ -313,13 +316,14 @@ theorem intervalFourierCoeff_trigSeries (N : ℕ) (c : ℤ → ℂ) (k : ℤ) :
 /-! ### Section 2: Uniform Grid Sampling, Nyquist Aliasing, DFT Duality & Redundancy -/
 
 /-- Left-endpoint `M`-point uniform grid `x_j = -1 + 2 j / M` on `[-1, 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformGrid (M : ℕ) (j : Fin M) : ℝ := -1 + 2 * (j : ℝ) / (M : ℝ)
 
 theorem uniformGrid_def (M : ℕ) :
-    uniformGrid M = fun j : Fin M ↦ -1 + 2 * (j : ℝ) / (M : ℝ) := rfl
+    uniformGrid M = fun j : Fin M ↦ -1 + 2 * (j : ℝ) / (M : ℝ) := by rfl
 
 @[simp, grind =] theorem uniformGrid_apply (M : ℕ) (j : Fin M) :
-    uniformGrid M j = -1 + 2 * (j : ℝ) / (M : ℝ) := rfl
+    uniformGrid M j = -1 + 2 * (j : ℝ) / (M : ℝ) := by rfl
 
 /-- Every node of `uniformGrid M` lies in `[-1, 1]`. -/
 theorem uniformGrid_mem_Icc (M : ℕ) (j : Fin M) : uniformGrid M j ∈ Set.Icc (-1 : ℝ) 1 := by
@@ -337,14 +341,15 @@ theorem strictMono_uniformGrid (M : ℕ) : StrictMono (uniformGrid M) := fun i j
   linarith [div_lt_div_of_pos_right (by linarith : 2 * (i : ℝ) < 2 * (j : ℝ)) hM]
 
 /-- Centered `(2 N + 1)`-point uniform grid `x_j = 2 (j - N) / (2 N + 1)` on `[-1, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def centeredUniformGrid (N : ℕ) (j : Fin (2 * N + 1)) : ℝ :=
   2 * ((j : ℝ) - (N : ℝ)) / (2 * (N : ℝ) + 1)
 
 theorem centeredUniformGrid_def (N : ℕ) : centeredUniformGrid N =
-    fun j : Fin (2 * N + 1) ↦ 2 * ((j : ℝ) - (N : ℝ)) / (2 * (N : ℝ) + 1) := rfl
+    fun j : Fin (2 * N + 1) ↦ 2 * ((j : ℝ) - (N : ℝ)) / (2 * (N : ℝ) + 1) := by rfl
 
 @[simp, grind =] theorem centeredUniformGrid_apply (N : ℕ) (j : Fin (2 * N + 1)) :
-    centeredUniformGrid N j = 2 * ((j : ℝ) - (N : ℝ)) / (2 * (N : ℝ) + 1) := rfl
+    centeredUniformGrid N j = 2 * ((j : ℝ) - (N : ℝ)) / (2 * (N : ℝ) + 1) := by rfl
 
 /-- Every node of `centeredUniformGrid N` lies in `[-1, 1]`. -/
 theorem centeredUniformGrid_mem_Icc (N : ℕ) (j : Fin (2 * N + 1)) :
@@ -420,12 +425,13 @@ theorem sum_trigHarmonic_mul_conj_uniformGrid {M : ℕ} {k m : ℤ} (hkm : |k - 
     exact sum_trigHarmonic_uniformGrid_eq_zero (sub_ne_zero.mpr h) hkm
 
 /-- Discrete `k`-th Fourier coefficient extracted from `M`-point uniform-grid samples. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteFourierCoeff (M : ℕ) (u : Fin M → ℂ) (k : ℤ) : ℂ :=
   (1 / (M : ℂ)) * ∑ j : Fin M, u j * star (trigHarmonic k (uniformGrid M j))
 
 theorem discreteFourierCoeff_def (M : ℕ) (u : Fin M → ℂ) (k : ℤ) :
     discreteFourierCoeff M u k =
-      (1 / (M : ℂ)) * ∑ j : Fin M, u j * star (trigHarmonic k (uniformGrid M j)) := rfl
+      (1 / (M : ℂ)) * ∑ j : Fin M, u j * star (trigHarmonic k (uniformGrid M j)) := by rfl
 
 @[simp] theorem discreteFourierCoeff_zero (M : ℕ) (k : ℤ) : discreteFourierCoeff M 0 k = 0 := by
   simp [discreteFourierCoeff_def]
@@ -497,6 +503,7 @@ theorem discreteFourierCoeff_sum_trigHarmonic (N : ℕ)
 
 /-- Bundled `(2 N + 1)`-dimensional `ℂ`-linear isomorphism between bandlimited trigonometric
 coefficients on `[-N, N]` and `(2 N + 1)`-point uniform-grid evaluations. -/
+@[nolint defsWithUnderscore]
 noncomputable def trigSamplingEquiv (N : ℕ) :
     ({k : ℤ // k ∈ Finset.Icc (-(N : ℤ)) (N : ℤ)} → ℂ) ≃ₗ[ℂ] (Fin (2 * N + 1) → ℂ) where
   toFun d j := ∑ k : {k : ℤ // k ∈ Finset.Icc (-(N : ℤ)) (N : ℤ)},
@@ -528,11 +535,11 @@ noncomputable def trigSamplingEquiv (N : ℕ) :
 @[simp, grind =] theorem trigSamplingEquiv_apply (N : ℕ)
     (d : {k : ℤ // k ∈ Finset.Icc (-(N : ℤ)) (N : ℤ)} → ℂ) (j : Fin (2 * N + 1)) :
     trigSamplingEquiv N d j = ∑ k : {k : ℤ // k ∈ Finset.Icc (-(N : ℤ)) (N : ℤ)},
-      d k * trigHarmonic k.1 (uniformGrid (2 * N + 1) j) := rfl
+      d k * trigHarmonic k.1 (uniformGrid (2 * N + 1) j) := by rfl
 
 @[simp, grind =] theorem trigSamplingEquiv_symm_apply (N : ℕ) (u : Fin (2 * N + 1) → ℂ)
     (k : {k : ℤ // k ∈ Finset.Icc (-(N : ℤ)) (N : ℤ)}) :
-    (trigSamplingEquiv N).symm u k = discreteFourierCoeff (2 * N + 1) u k.1 := rfl
+    (trigSamplingEquiv N).symm u k = discreteFourierCoeff (2 * N + 1) u k.1 := by rfl
 
 /-! ### Section 3: Smoothness Spectral Compression `O(|k|^{-m})` & Lossless Fourier Calculus -/
 
@@ -634,13 +641,14 @@ theorem deriv_trigSeries (N : ℕ) (c : ℤ → ℂ) (x : ℝ) :
   rw [hd.deriv, trigSeries_def]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- Exact antiderivative of a finite trigonometric series `trigSeries N c`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trigSeriesAntideriv (N : ℕ) (c : ℤ → ℂ) (x : ℝ) : ℂ :=
   c 0 * (x : ℂ) +
     trigSeries N (fun k ↦ if k = 0 then 0 else c k / (Complex.I * Real.pi * (k : ℂ))) x
 
 theorem trigSeriesAntideriv_def (N : ℕ) (c : ℤ → ℂ) (x : ℝ) :
     trigSeriesAntideriv N c x = c 0 * (x : ℂ) +
-      trigSeries N (fun k ↦ if k = 0 then 0 else c k / (Complex.I * Real.pi * (k : ℂ))) x := rfl
+      trigSeries N (fun k ↦ if k = 0 then 0 else c k / (Complex.I * Real.pi * (k : ℂ))) x := by rfl
 
 /-- Exact pointwise derivative `HasDerivAt` of `trigSeriesAntideriv N c` is `trigSeries N c`. -/
 theorem hasDerivAt_trigSeriesAntideriv (N : ℕ) (c : ℤ → ℂ) (x : ℝ) :
@@ -678,13 +686,14 @@ theorem integral_trigSeries (N : ℕ) (c : ℤ → ℂ) (a b : ℝ) :
     ((contDiff_trigSeries N c 0).continuous.intervalIntegrable a b)
 
 /-- Discrete Cauchy convolution of Fourier coefficient sequences with bandwidths `M₁` and `M₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierConv (M₁ M₂ : ℕ) (c d : ℤ → ℂ) (k : ℤ) : ℂ :=
   ∑ m ∈ Finset.Icc (-(M₁ : ℤ)) (M₁ : ℤ), if |k - m| ≤ (M₂ : ℤ) then c m * d (k - m) else 0
 
 theorem fourierConv_def (M₁ M₂ : ℕ) (c d : ℤ → ℂ) (k : ℤ) :
     fourierConv M₁ M₂ c d k =
       ∑ m ∈ Finset.Icc (-(M₁ : ℤ)) (M₁ : ℤ),
-        if |k - m| ≤ (M₂ : ℤ) then c m * d (k - m) else 0 := rfl
+        if |k - m| ≤ (M₂ : ℤ) then c m * d (k - m) else 0 := by rfl
 
 /-- Lossless Cauchy product of two finite trigonometric series `trigSeries M₁ c` and
 `trigSeries M₂ d`. -/

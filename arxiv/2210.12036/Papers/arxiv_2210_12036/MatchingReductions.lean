@@ -422,7 +422,7 @@ private theorem lift_step_multigraph_to_mm {P : Finset Plane} {n : ℕ}
 
 /-- **Multigraph-to-Monochromatic-Matching Reduction (`main.tex:131-133`)**: `D_G(n) ≤ D_MM(n)`
 for every `n : ℕ`. -/
-theorem D_G_le_D_MM (n : ℕ) : D_G n ≤ D_MM n := by
+theorem D_G_le_D_MM (n : ℕ) : dG n ≤ dMM n := by
   classical
   refine D_G_le_of_forall fun {P m} seq _ hst ↦ ?_
   rcases isMultigraphOn_iff.mp (hst 0) with ⟨hcard0, hval0⟩
@@ -505,11 +505,11 @@ theorem D_G_le_D_MM (n : ℕ) : D_G n ≤ D_MM n := by
   exact le_D_MM seq' hP'_gp fun t ↦ isMonochromaticMatchingOn_pairedMultiset hlift_inj (σseq t)
 
 /-- **Equality (1) of Theorem 2.1 (`main.tex:120`)**: `D_MM(n) = D_G(n)` for every `n : ℕ`. -/
-theorem D_MM_eq_D_G (n : ℕ) : D_MM n = D_G n :=
+theorem D_MM_eq_D_G (n : ℕ) : dMM n = dG n :=
   le_antisymm (D_MM_le_D_G n) (D_G_le_D_MM n)
 
 /-- Immediate corollary `D_TSP(n) ≤ D_MM(n)` (`main.tex:122, 127`). -/
-theorem D_TSP_le_D_MM (n : ℕ) : D_TSP n ≤ D_MM n :=
+theorem D_TSP_le_D_MM (n : ℕ) : dTSP n ≤ dMM n :=
   (D_TSP_le_D_G n).trans (D_G_le_D_MM n)
 
 /-! ### Reduction 2: `2 * D_MM(n) ≤ D_RB(2 * n)` (`main.tex:121, 144-148`) -/
@@ -619,11 +619,11 @@ private theorem isRedBlueMatchingOn_bind_doubleSeg {P : Finset Plane} {n : ℕ}
 
 /-- **Left Inequality of (2) in Theorem 2.1 (`main.tex:121, 144-148`)**:
 `2 * D_MM(n) ≤ D_RB(2 * n)` for every `n : ℕ`. -/
-theorem two_mul_D_MM_le_D_RB (n : ℕ) : 2 * D_MM n ≤ D_RB (2 * n) := by
+theorem two_mul_D_MM_le_D_RB (n : ℕ) : 2 * dMM n ≤ dRB (2 * n) := by
   classical
-  suffices hdiv : D_MM n ≤ D_RB (2 * n) / 2 by omega
+  suffices hdiv : dMM n ≤ dRB (2 * n) / 2 by omega
   refine D_MM_le_of_forall fun {P m} seq _ hst ↦ ?_
-  suffices h2m : 2 * m ≤ D_RB (2 * n) by omega
+  suffices h2m : 2 * m ≤ dRB (2 * n) by omega
   let ι := {p : Plane // p ∈ P} × Bool
   let center : ι → Plane := fun xb ↦ xb.1.1
   obtain ⟨ε, hε, _, hstab⟩ := exists_perturbation_radius_of_finite P

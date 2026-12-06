@@ -80,7 +80,7 @@ reciprocals `z = 1 / m` (`[0; m, 3m, 5m, …]`, formalized in `tanh_one_div_eq_i
 `19 ≤ (Real.tanh 2).partialQuotient 1` (`tanh_two_erratum_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open Filter GenContFract MeasureTheory Set Topology
 open scoped Nat
@@ -211,10 +211,10 @@ def lambertDigits (m : ℕ) : ℕ → ℕ
 theorem lambertDigits_def (m n : ℕ) :
     lambertDigits m n = match n with | 0 => 0 | k + 1 => (2 * k + 1) * m := by cases n <;> rfl
 
-@[simp, grind =] theorem lambertDigits_zero (m : ℕ) : lambertDigits m 0 = 0 := rfl
+@[simp, grind =] theorem lambertDigits_zero (m : ℕ) : lambertDigits m 0 = 0 := by rfl
 
 @[simp, grind =] theorem lambertDigits_succ (m k : ℕ) :
-    lambertDigits m (k + 1) = (2 * k + 1) * m := rfl
+    lambertDigits m (k + 1) = (2 * k + 1) * m := by rfl
 
 /-- **Lambert's continued fraction for `tanh (1 / m)`**: for every `m ≥ 1`,
 `Real.tanh (1 / m) = [0; m, 3m, 5m, …]`. -/
@@ -268,6 +268,7 @@ theorem partialQuotient_tanh_one_div {m : ℕ} (hm : 1 ≤ m) (k : ℕ) :
 /-- `Real.tanh (1 / m)` satisfies `HasLinearPartialQuotientBound` for every `m ≥ 1`. -/
 theorem hasLinearPartialQuotientBound_tanh_one_div {m : ℕ} (hm : 1 ≤ m) :
     HasLinearPartialQuotientBound (Real.tanh (1 / (m : ℝ))) := by
+  rw [hasLinearPartialQuotientBound_iff]
   refine ⟨irrational_tanh_one_div hm, 2 * (m : ℝ) + 1, by positivity, fun n ↦ ?_⟩
   rw [partialQuotient_tanh_one_div hm n]; push_cast
   nlinarith [Nat.cast_nonneg (α := ℝ) n]
@@ -287,6 +288,7 @@ theorem unreachableKhinchinSpeedAt_tanh_one_div {m : ℕ} (hm : 1 ≤ m) :
 bounded partial-quotient arithmetic means (`HasBoundedArithmeticMeans`). -/
 theorem not_hasBoundedArithmeticMeans_tanh_one_div {m : ℕ} (hm : 1 ≤ m) :
     ¬ HasBoundedArithmeticMeans (Real.tanh (1 / (m : ℝ))) := by
+  rw [hasBoundedArithmeticMeans_iff]
   rintro ⟨M, _, hM⟩
   obtain ⟨N, hN⟩ := exists_nat_gt M
   have hlt := hM (N + 1) (by omega)
@@ -591,10 +593,10 @@ theorem eulerDigits_def (n : ℕ) :
       match n with | 0 => 0 | k + 1 => if k % 3 = 1 then 2 * (k / 3 + 1) else 1 := by
   cases n <;> rfl
 
-@[simp, grind =] theorem eulerDigits_zero : eulerDigits 0 = 0 := rfl
+@[simp, grind =] theorem eulerDigits_zero : eulerDigits 0 = 0 := by rfl
 
 @[simp, grind =] theorem eulerDigits_succ (n : ℕ) :
-    eulerDigits (n + 1) = if n % 3 = 1 then 2 * (n / 3 + 1) else 1 := rfl
+    eulerDigits (n + 1) = if n % 3 = 1 then 2 * (n / 3 + 1) else 1 := by rfl
 
 private lemma eulerSeq_rec (m : ℕ) :
     eulerSeq m = (eulerDigits (m + 1) : ℝ) * eulerSeq (m + 1) + eulerSeq (m + 2) := by
@@ -665,6 +667,7 @@ theorem partialQuotient_exp_one (k : ℕ) :
 
 /-- `Real.exp 1` satisfies `HasLinearPartialQuotientBound`. -/
 theorem hasLinearPartialQuotientBound_exp_one : HasLinearPartialQuotientBound (Real.exp 1) := by
+  rw [hasLinearPartialQuotientBound_iff]
   refine ⟨irrational_exp_one, 3, by norm_num, fun n ↦ ?_⟩
   rw [partialQuotient_exp_one n]
   split_ifs
@@ -691,6 +694,7 @@ theorem langClassicalSpeedAt_exp_one : LangClassicalSpeedAt (Real.exp 1) :=
 /-- `Real.exp 1` satisfies `HasLinearPartialQuotientBound` yet does *not* satisfy
 `HasBoundedArithmeticMeans`. -/
 theorem not_hasBoundedArithmeticMeans_exp_one : ¬ HasBoundedArithmeticMeans (Real.exp 1) := by
+  rw [hasBoundedArithmeticMeans_iff]
   rintro ⟨M, _, hM⟩
   obtain ⟨K, hK⟩ := exists_nat_gt (3 * M)
   let N : ℕ := 3 * (K + 1)

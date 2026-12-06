@@ -61,8 +61,8 @@ Tian, *An Adaptive Gradient Method with Energy and Momentum* (`arXiv:2203.12191`
 ## Source correspondence
 
 Anchored to `AEGDM.tex`:
-- Section 4.2 (, lines 532–548): `IsStochasticSmoothObj`.
-- Appendix A (, lines 1225–1282): `stochAegdm_gradient_norm_le_of_bound`,
+- Section 4.2 (Assumption 4.1, lines 532–548): `IsStochasticSmoothObj`.
+- Appendix A (Lemma A.3, lines 1225–1282): `stochAegdm_gradient_norm_le_of_bound`,
   `stochAegdm_integral_sqrt_sq_eq`, `stochAegdm_integral_sqrt_le`,
   `stochAegdm_integral_abs_sqrt_sub_le`,
   `stochAegdm_integral_norm_transformedGrad_sub_sq_le`.
@@ -72,7 +72,7 @@ Anchored to `AEGDM.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped Gradient MeasureTheory ProbabilityTheory RealInnerProductSpace
@@ -87,6 +87,7 @@ variable {n : ℕ}
 /-- **Assumption 4.1**: smoothness of the expected objective `f`, independence
 of the sample sequence `ξ`, unbiasedness of the stochastic objective `fStoch` and its gradient
 `gradient (fStoch (ξ t ω))`, and bounded variance `(σ_f^2, σ_g^2)`. -/
+@[nolint defsWithUnderscore]
 def IsStochasticSmoothObj (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (fStoch : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) (P : Measure Ω) (ξ : ℕ → Ω → Ξ)
     (L σg σf : ℝ) : Prop :=
@@ -123,10 +124,10 @@ theorem isStochasticSmoothObj_def (f : EuclideanSpace ℝ (Fin n) → ℝ)
         (∀ t θ, MemLp (fun ω ↦ fStoch (ξ t ω) θ - f θ) 2 P) ∧
         (∀ t θ, MemLp (fun ω ↦ gradient (fStoch (ξ t ω)) θ - gradient f θ) 2 P) ∧
         (∀ t θ, ∫ ω, ‖gradient (fStoch (ξ t ω)) θ - gradient f θ‖ ^ 2 ∂P ≤ σg ^ 2) ∧
-        (∀ t θ, ∫ ω, |fStoch (ξ t ω) θ - f θ| ^ 2 ∂P ≤ σf ^ 2)) := rfl
+        (∀ t θ, ∫ ω, |fStoch (ξ t ω) θ - f θ| ^ 2 ∂P ≤ σf ^ 2)) := by rfl
 
 /-- Characterization of `IsStochasticSmoothObj`. -/
-@[simp, grind =]
+@[grind =]
 theorem isStochasticSmoothObj_iff (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (fStoch : Ξ → EuclideanSpace ℝ (Fin n) → ℝ) (P : Measure Ω) (ξ : ℕ → Ω → Ξ)
     (L σg σf : ℝ) :

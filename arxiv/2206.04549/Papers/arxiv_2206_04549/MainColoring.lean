@@ -1034,4 +1034,7 @@ theorem spencer_setSystem_witness_spec :
 
 end SetSystemSpencer
 
+attribute [nolint defsWithUnderscore] heavyL2Cols lightCols combineCols mainColoringOps
+attribute [nolint defsWithUnderscore] mainColoringAlg mainColoring setSystemMatrix witnessSetSystem
+
 end Papers.arxiv_2206_04549

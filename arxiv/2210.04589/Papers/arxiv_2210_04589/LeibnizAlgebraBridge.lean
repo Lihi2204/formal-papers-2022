@@ -778,4 +778,12 @@ def cohomology2To3 (ρ : Bimodule R L V) {T : V →ₗ[R] L} (hT : IsRelRotaBaxt
 
 end Bridge
 
+attribute [nolint defsWithUnderscore]
+  InducedLeibniz.equivV InducedLeibniz.instAdd InducedLeibniz.instAddCommGroup
+  InducedLeibniz.instBracket InducedLeibniz.instInhabited InducedLeibniz.instModule
+  InducedLeibniz.instNeg InducedLeibniz.instRightLeibnizAlgebra
+  InducedLeibniz.instRightLeibnizRing InducedLeibniz.instSMul InducedLeibniz.instSub
+  InducedLeibniz.instZero InducedLeibniz.val IsRelRotaBaxterRLA cochain2To3
+  cocycle2To3Hom cohomology2To3 inducedRLBimodule inducedRepToLTS toLTSRep
+
 end Papers.arxiv_2210_04589

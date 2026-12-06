@@ -43,7 +43,7 @@ non-ambiguous matrices (CNMs) of size `n` (`2 ≤ n`) and tree-like tableaux of 
 
 ## Formalization Notes
 
-- In  (`main.tex`, line 633), the hypothesis `2 ≤ n` is omitted: at `n = 1`,
+- In Theorem 4.15 (`main.tex`, line 633), the hypothesis `2 ≤ n` is omitted: at `n = 1`,
   `CNM.one` is an upper-diagonal `CNM 1`, whereas `TreeLikeTableau 0` is empty
   (`upperDiagonalCNM_one_nonempty_and_tlt_zero_empty`). We require `2 ≤ n` explicitly.
 -/
@@ -641,6 +641,7 @@ def tableauToUpperDiagonalCNM {m : ℕ} (T : TreeLikeTableau m) : CNM (m + 1) :=
 theorem vertices_tableauToUpperDiagonalCNM {m : ℕ} (T : TreeLikeTableau m) :
     (tableauToUpperDiagonalCNM T).vertices =
       antiDiagVertices m ∪ tableauEmbeddedVertices T := by
+  let _ := T.shape
   rw [tableauToUpperDiagonalCNM]
 
 /-- The complete non-ambiguous matrix `tableauToUpperDiagonalCNM T` constructed from any
@@ -887,6 +888,7 @@ theorem upperDiagonalCNMEquivTreeLikeTableau_succ {m : ℕ} (hm : 2 ≤ m + 1)
 theorem upperDiagonalCNMEquivTreeLikeTableau_symm_succ {m : ℕ} (hm : 2 ≤ m + 1)
     (T : TreeLikeTableau m) :
     ((upperDiagonalCNMEquivTreeLikeTableau hm).symm T).1 = tableauToUpperDiagonalCNM T := by
+  let _ := T.shape
   rw [upperDiagonalCNMEquivTreeLikeTableau, upperDiagonalCNMSuccEquivTreeLikeTableau]
   rfl
 

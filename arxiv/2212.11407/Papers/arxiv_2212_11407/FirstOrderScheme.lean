@@ -32,15 +32,25 @@ and 3.3.3 of Jacobs, Natarajan, Popov, and Kopriva (`arXiv:2212.11407v1`).
   `slFirstStdLF_vonNeumann_cellNyquist_iff`
 
 ## Source correspondence
-- `main.tex` (lines 378–470): `\label{eq:SL_C1}`, `\label{eq:SL1_C1C2_mod}`.
+- `main.tex` (lines 378–470): Eqs. (28)–(42).
 - `upwind_generalspacing_2order.tex` (1–37), `lf_generalspacing_2order.tex` (1–59), and
-  `lf_generalspacing_Norder.tex` (line 727): `\label{eq:SL1_upwind_interface}`, and $P = 1$
+  `lf_generalspacing_Norder.tex` (line 727): Eq. (43), and $P = 1$
   ($\alpha = 1 / 4$) Von Neumann stability.
 
 ## Formalization Notes
-- In `arXiv:2212.11407v1`, `\label{eq:SL1_C1C2}` prints $8 E_3 - E_3 E_4$ (`slFirstPrintedC1`) for
-  $8 E_3 - E_4^2$ (`slFirstOptC1`); `\label{eq:SL1_C1C2_mod}` prints $\Delta x^2(1/2 + 2\alpha)$
-  (`slFirstPrintedSymmetricE3`) for $\Delta x^2(1 + 4\alpha^2)$ (`slFirstE3_symmetric`).
+- In `arXiv:2212.11407v1`, Eq. (39) (`main.tex` lines 444–445) prints $8 E_3 - E_3 E_4$
+  (`slFirstPrintedC1`) for $8 E_3 - E_4^2$ (`slFirstOptC1`); Eq. (42) (`main.tex` lines 464–469)
+  prints $\Delta x^2(1/2 + 2\alpha)$ (`slFirstPrintedSymmetricE3`) for
+  $\Delta x^2(1 + 4\alpha^2)$ (`slFirstE3_symmetric`).
+- In `lf_generalspacing_Norder.tex` line 727, the $P = 1$ ($\alpha = 1/4$) Von Neumann CFL limits
+  $1 + \sqrt{2}$ (upwind) and $\sqrt{2}$ (standard Lax–Friedrichs) hold sharply on the cell-Nyquist
+  phase band $\phi = k\,\Delta x / 4 \in [-\pi/4, \pi/4]$
+  (`slFirstUpwind_vonNeumann_cellNyquist_iff`, `slFirstStdLF_vonNeumann_cellNyquist_iff`),
+  whereas across all phases $\phi \in \mathbb{R}$ the sharp bounds are $\mathrm{cfl} \in [0, 2]$
+  and $|\mathrm{cfl}| \le 4 / 3$ (`slFirstUpwind_vonNeumann_allModes_iff`,
+  `slFirstStdLF_vonNeumann_allModes_iff`), with sub-cell Nyquist instability at $\phi = \pi / 2$
+  (`norm_slFirstUpwindAmplification_one_add_sqrt_two_pi_div_two`,
+  `norm_slFirstStdLFAmplification_sqrt_two_pi_div_two`).
 -/
 
 public section
@@ -742,6 +752,39 @@ theorem slFirstUpwind_stable_three_halves :
 theorem slFirstStdLF_stable_five_fourths :
     (1 : ℝ) < 5 / 4 ∧ ∀ p : ℝ, ‖slFirstStdLFAmplification (5 / 4) p‖ ≤ 1 :=
   ⟨by norm_num, (slFirstStdLF_vonNeumann_allModes_iff (5 / 4)).mpr (by norm_num)⟩
+/-- Complex Fourier eigenmode action of `slFirstUpwindSampledStep` at $\alpha = 1 / 4$
+(`dx ≠ 0`). -/
+theorem slFirstUpwind_fourierMode_action (a dt : ℝ) {dx : ℝ} (hdx : dx ≠ 0) (k xc : ℝ) :
+    ((slFirstUpwindSampledStep (1 / 4) a dt dx (fun x ↦ Real.cos (k * x)) xc : ℝ) : ℂ) +
+      Complex.I * ((slFirstUpwindSampledStep (1 / 4) a dt dx (fun x ↦ Real.sin (k * x))
+        xc : ℝ) : ℂ) = slFirstUpwindAmplification (4 * courantNumber a dt dx) (k * dx / 4) *
+          Complex.exp (Complex.I * ((k * xc : ℝ) : ℂ)) := by
+  have h1 : ∀ w1 w2 w3 w4 y1 y2 y3 y4 : ℝ,
+      ((Real.cos y1 * w1 + Real.cos y2 * w2 + Real.cos y3 * w3 + Real.cos y4 * w4 : ℝ) : ℂ) +
+        Complex.I * ((Real.sin y1 * w1 + Real.sin y2 * w2 + Real.sin y3 * w3 +
+          Real.sin y4 * w4 : ℝ) : ℂ) =
+      (w1 : ℂ) * Complex.exp ((y1 : ℂ) * Complex.I) +
+        (w2 : ℂ) * Complex.exp ((y2 : ℂ) * Complex.I) +
+        (w3 : ℂ) * Complex.exp ((y3 : ℂ) * Complex.I) +
+        (w4 : ℂ) * Complex.exp ((y4 : ℂ) * Complex.I) := fun _ _ _ _ _ _ _ _ ↦ by
+    simp only [Complex.exp_mul_I]; push_cast; ring
+  rw [slFirstUpwindSampledStep_apply, slFirstUpwindSampledStep_apply, slFirstUpwindStencil_def,
+    slFirstUpwindStencil_def, h1, show xc + (1 / 4) * dx = xc + 1 * (dx / 4) by ring,
+    show xc - (1 / 4) * dx = xc + (-1) * (dx / 4) by ring,
+    show xc - (1 - 1 / 4) * dx = xc + (-3) * (dx / 4) by ring,
+    show xc - (1 + 1 / 4) * dx = xc + (-5) * (dx / 4) by ring]
+  simp only [exp_shift_quarter, slFirstUpwindAmplification, courantNumber_apply]
+  push_cast; field_simp [Complex.ofReal_ne_zero.mpr hdx]; ring
+/-- Full-spectrum Von Neumann instability of $P = 1$ ($\alpha = 1 / 4$) upwind at
+$\mathrm{cfl} = 1 + \sqrt{2}$ (`lf_generalspacing_Norder.tex` line 727). -/
+theorem not_forall_norm_slFirstUpwindAmplification_le_one_one_add_sqrt_two :
+    ¬ ∀ phi : ℝ, ‖slFirstUpwindAmplification (1 + Real.sqrt 2) phi‖ ≤ 1 := fun h ↦
+  not_le.mpr norm_slFirstUpwindAmplification_one_add_sqrt_two_pi_div_two.2 (h (Real.pi / 2))
+/-- Full-spectrum Von Neumann instability of $P = 1$ ($\alpha = 1 / 4$) standard LF ($\omega = 1$)
+at $\mathrm{cfl} = \sqrt{2}$ (`lf_generalspacing_Norder.tex` line 727). -/
+theorem not_forall_norm_slFirstStdLFAmplification_le_one_sqrt_two :
+    ¬ ∀ phi : ℝ, ‖slFirstStdLFAmplification (Real.sqrt 2) phi‖ ≤ 1 := fun h ↦
+  not_le.mpr norm_slFirstStdLFAmplification_sqrt_two_pi_div_two.2 (h (Real.pi / 2))
 end FirstOrderVonNeumannStability
 end Papers.arxiv_2212_11407
 end

@@ -26,8 +26,8 @@ using random positive integers `(e, r)` via `V = e · D + r`. We formalize:
    Euclidean distance with an exact bridge to `EuclideanSpace ℝ (Fin 2)`, rectangular grid cells
    (`RectGrid`), the British Flag identity `D_ll + D_ru = D_lu + D_rl`, the strict enhancement
    inequality `D_maxdist ≤ D_diag`, uniform grid systems (`GridSystem`) with `SR = 1` adjacent
-   cells, the affine blinding equations (Eq. (1)), correctness of `privateCompare`, and an
-   affine-homomorphic encryption interface (`AffineHE`).
+   cells, the affine blinding equations (Eq. (1)), correctness of `privateCompare`, and
+   affine/somewhat-homomorphic encryption interfaces (`AffineHE`, `SHE`).
 2. **Blinding-factor and distance recovery** (`DistanceRecovery.lean`): pairwise difference
    cancellation (Eq. (3)), algebraic difference simplification (Eq. (6)), universal divisibility
    by the offline grid common factor (Eq. (7)), the exact closed form
@@ -40,19 +40,21 @@ using random positive integers `(e, r)` via `V = e · D + r`. We formalize:
    size `≤ 4` for non-square rectangular grids vs. `D₄` orbit of size `≤ 8` for square grids),
    the `≤ 16` (and exact `16`) candidate count across `SR = 1` adjacent grids (and `≤ 4 |S|` for
    general search radii), guaranteed inclusion of the true driver location on the rider-circle
-   (`Metric.sphere`), local uniqueness conditions, end-to-end harvesting (`harvestLocations`), and
-   the Section 3.3 perturbation-mitigation analysis.
+   (`Metric.sphere`), local uniqueness conditions, permutation-invariant end-to-end harvesting
+   (`harvestLocations`), and the Section 3.3 perturbation-mitigation analysis.
 4. **Asymptotic coprimality probability** (`CoprimeDensity.lean`): exact Möbius-inversion count of
    coprime `k`-tuples in `{1, …, N}^k`, convergence to `1 / ζ(k)` for `k ≥ 2` and `6 / π²` for
    `k = 2`, and numerical bounds `0.60 < 6 / π² < 0.61`.
 5. **Cryptographic security refutation** (`SecurityBreak.lean`): instantiation in
-   `Cslib.Crypto.Protocols.PerfectSecrecy` (proving failure of `CiphertextIndist` and
-   `PerfectlySecret`) and as a 3-party `Cslib.Crypto.Protocols.MPC.Protocol` with arbitrary SP
-   blinding `(e, r)` and arbitrary corner permutation `σ`, proving protocol correctness, a
-   universal `≥ 1/2` semi-honest distinguishing advantage lower bound against every unbounded
-   `CoalitionSimulator`, failure of `PerfectSemiHonestPrivateLe 1` and `Negligible` security
-   (formalizing the invalidation of Theorem 4 of Huang et al.), and a joint intended-domain
-   non-vacuity witness.
+   `Cslib.Crypto.Protocols.PerfectSecrecy` with arbitrary SP blinding `(e, r)` and corner
+   permutation `σ` (proving failure of `CiphertextIndist` and `PerfectlySecret` via
+   `sortedBlindedCorners`) and as a 3-party `Cslib.Crypto.Protocols.MPC.Protocol` over an arbitrary
+   sound `SHE` scheme with Rider key generation `(pk, sk)`, SHE-encrypted Rider/Driver/SP
+   messages, arbitrary SP blinding `(e, r)`, and arbitrary corner permutation `σ`, proving protocol
+   correctness, a universal `≥ 1/2` semi-honest distinguishing advantage lower bound against every
+   unbounded `CoalitionSimulator`, failure of `PerfectSemiHonestPrivateLe 1` and `Negligible`
+   security (formalizing the invalidation of Theorem 4 of Huang et al.), and a joint
+   intended-domain non-vacuity witness.
 
 Empirical city-map simulations using SageMath, Python, and the Google Nearest Roads API
 (Section 4, Table 1, `main.tex:675-785`) are outside the scope of deductive formalization.
@@ -61,19 +63,18 @@ Empirical city-map simulations using SageMath, Python, and the Google Nearest Ro
 
 | Module | Contents |
 | :--- | :--- |
-| [Defs.lean](Papers/arxiv_2210_13263/Defs.lean) | `sqDist`, `toEuclidean`, `Corner`, `RectGrid`, `GridSystem`, `blind`, `BlindedComparison`, `privateCompare`, `AffineHE` |
+| [Defs.lean](Papers/arxiv_2210_13263/Defs.lean) | `sqDist`, `toEuclidean`, `Corner`, `RectGrid`, `GridSystem`, `blind`, `BlindedComparison`, `permutedBlindComparison`, `privateCompare`, `AffineHE`, `SHE` |
 | [DistanceRecovery.lean](Papers/arxiv_2210_13263/DistanceRecovery.lean) | Eq. (3)–(7), `commonFactor`, `recoverE`, `recoverR`, `recoverCornerDist`, `sortedBlindedCorners`, `recoverEFromSorted`, counterexamples |
 | [LocationRecovery.lean](Papers/arxiv_2210_13263/LocationRecovery.lean) | `reconstructPoint`, `rectReflections`, `squareSymmetriesReal`, `gridCandidatesFromDists`, `candidatesInCells`, `filterByRiderCircle`, `harvestLocations` |
 | [CoprimeDensity.lean](Papers/arxiv_2210_13263/CoprimeDensity.lean) | `coprimeTupleCount`, Möbius inversion, asymptotic density `1 / ζ(k)` and `6 / π² ∈ (0.60, 0.61)` |
 | [SecurityBreak.lean](Papers/arxiv_2210_13263/SecurityBreak.lean) | `pRideBlindingEncScheme`, `pRideProtocol`, `pRideFunctionality`, `pRideAttackDistinguisher`, `≥ 1/2` advantage bound, `¬ Negligible`, non-vacuity witness |
-| [../arxiv-2210.13263.lean](Papers/arxiv_2210_13263/) | Top-level re-export umbrella for `Papers.arxiv_2210_13263` |
 
 ## Source Correspondence
 
 | Source Reference (`main.tex`) | Lean Declaration(s) (`Papers.arxiv_2210_13263.*`) |
 | :--- | :--- |
 | §2.1, `D_maxdist ≤ D_diag` (`main.tex:188-191, 386-390`) | `RectGrid.maxCornerSqDist_le_diagSq`, `RectGrid.maxCornerSqDist_lt_diagSq`, `RectGrid.enhanced_check_of_basic_check` |
-| §2.1, Eq. (1) `pride:eqn_one` & Step 17 (`main.tex:408-427`) | `blind`, `blindComparison`, `privateCompare_blindComparison_iff`, `AffineHE.dec_blindCT` |
+| §2.1, Eq. (1) `pride:eqn_one` & Step 17 (`main.tex:408-427`) | `blind`, `blindComparison`, `permutedBlindComparison`, `privateCompare_blindComparison_iff`, `AffineHE.dec_blindCT`, `SHE.dec_sqDistCT` |
 | §3.1, Eq. (3) & pairwise GCD (`main.tex:535-551`) | `diffP_blindComparison` .. `diffU_blindComparison`, `gcd_diffP_diffQ_eq`, `gcd_diffP_diffQ_eq_self_iff` |
 | §3.1, Remark on `1 / ζ(n)` and `6 / π²` (`main.tex:552-555`) | `coprimeTupleCount_eq_sum_moebius`, `tendsto_coprime_density`, `tendsto_coprime_pair_density`, `six_div_pi_sq_bounds` |
 | §3.1, Eq. (6)–(7) & common factors (`main.tex:561-579`) | `sqDist_sub_eq`, `commonFactor_dvd_sqDist_sub`, `recoverE_eq_mul_gcd`, `recoverE_eq_iff`, `e_dvd_recoverE` |

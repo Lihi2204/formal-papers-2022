@@ -57,12 +57,13 @@ upgrade-cost optimality regime under standard Lean axioms.
   `minTotalCost_lt_totalCost_of_gt_upperBound`, `minBaseCost_lt_baseCost_of_gt_upperBound`,
   `exists_isOptimalBase`, `exists_isOptimalTotal`, `cycle_pos_of_isOptimalBase`,
   `cycle_pos_of_isOptimalTotal`.
-* Section 3, Corollary 3.6 (`arXiv:2202.12128v2`, lines 240–242): `isOptimalTotal_noUpgrade_of_ge`,
-  `minTotalCost_lt_of_pos_upgrades_of_gt`, and boundary tie example
-  `cor36Counterexample_isOptimalTotal_equidistant_one` (see `README.md` for formalization notes).
+* Section 3, Corollary 3.6 (`arXiv:2202.12128v2`, `UpgradePolicy.tex:319–321`):
+  `isOptimalTotal_noUpgrade_of_ge`, `minTotalCost_lt_of_pos_upgrades_of_gt`,
+  `cor36Counterexample_isOptimalTotal_equidistant_one`, and `cor36Counterexample_not_neverUpgrade`
+  (see `README.md` for formalization notes).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_12128
 
@@ -81,6 +82,8 @@ theorem offOverhaulCount_def [DecidableEq ℝ] {H : ℝ} (sched : OverhaulSchedu
       (Finset.univ.filter fun n : Fin pi.N ↦
         ∀ j : Fin sched.m, pi.upgradeTime n ≠ sched.overhaulMoment j).card := by
   unfold offOverhaulCount
+  show _ = (Finset.univ.filter fun n : Fin pi.N ↦
+    ∀ j : Fin sched.m, pi.upgradeTime n ≠ sched.overhaulMoment j).card
   convert rfl
 
 @[simp]
@@ -94,7 +97,7 @@ theorem offOverhaulCount_noUpgrade {H : ℝ} (sched : OverhaulSchedule H) (hH : 
 theorem offOverhaulCount_le_N {H : ℝ} (sched : OverhaulSchedule H) (pi : UpgradePolicy H) :
     offOverhaulCount sched pi ≤ pi.N := by
   classical
-  rw [offOverhaulCount_def]
+  rw [offOverhaulCount_def sched pi]
   exact le_trans (Finset.card_filter_le _ _) (by simp)
 
 /-- `offOverhaulCount sched pi = pi.N` iff no upgrade moment equals an overhaul moment. -/
@@ -123,7 +126,7 @@ theorem offOverhaulCount_eq_zero_iff {H : ℝ} (sched : OverhaulSchedule H) (pi 
     offOverhaulCount sched pi = 0 ↔
       ∀ n : Fin pi.N, ∃ j : Fin sched.m, pi.upgradeTime n = sched.overhaulMoment j := by
   classical
-  rw [offOverhaulCount_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  rw [offOverhaulCount_def sched pi, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   simp
 
 /-- Deleting a zero-length cycle never increases `offOverhaulCount`. -/
@@ -151,14 +154,14 @@ theorem offOverhaulCount_eraseCycle_le {H : ℝ} (sched : OverhaulSchedule H) (p
   exact hm.2 j
 
 /-- Base-case total cost `𝒞^Π(H) = N c₀ + ∑ᵢ C(Tᵢ)` (when `c_d = 0`). -/
-noncomputable def baseCost {H : ℝ} (C : ℝ → ℝ) (c₀ : ℝ) (pi : UpgradePolicy H) : ℝ :=
+@[expose] noncomputable def baseCost {H : ℝ} (C : ℝ → ℝ) (c₀ : ℝ) (pi : UpgradePolicy H) : ℝ :=
   (pi.N : ℝ) * c₀ + ∑ i : Fin (pi.N + 1), C (pi.T i)
 
 theorem baseCost_def {H : ℝ} (C : ℝ → ℝ) (c₀ : ℝ) (pi : UpgradePolicy H) :
     baseCost C c₀ pi = (pi.N : ℝ) * c₀ + ∑ i : Fin (pi.N + 1), C (pi.T i) := rfl
 
 /-- General total cost `𝒦^Π(H) = S^Π c_d + N c₀ + ∑ᵢ C(Tᵢ)` over lifetime `H`. -/
-noncomputable def totalCost {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ c_d : ℝ)
+@[expose] noncomputable def totalCost {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ c_d : ℝ)
     (pi : UpgradePolicy H) : ℝ :=
   (offOverhaulCount sched pi : ℝ) * c_d + baseCost C c₀ pi
 
@@ -167,21 +170,22 @@ theorem totalCost_def {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (
     totalCost C sched c₀ c_d pi = (offOverhaulCount sched pi : ℝ) * c_d + baseCost C c₀ pi := rfl
 
 /-- Closed-form base cost `𝒞^N(H) = N c₀ + (N + 1) C(H / (N + 1))` of `N` equidistant upgrades. -/
-noncomputable def equidistantBaseCost (C : ℝ → ℝ) (c₀ H : ℝ) (N : ℕ) : ℝ :=
+@[expose] noncomputable def equidistantBaseCost (C : ℝ → ℝ) (c₀ H : ℝ) (N : ℕ) : ℝ :=
   (N : ℝ) * c₀ + ((N : ℝ) + 1) * C (H / ((N : ℝ) + 1))
 
 theorem equidistantBaseCost_def (C : ℝ → ℝ) (c₀ H : ℝ) (N : ℕ) :
     equidistantBaseCost C c₀ H N = (N : ℝ) * c₀ + ((N : ℝ) + 1) * C (H / ((N : ℝ) + 1)) := rfl
 
 /-- Closed-form base cost `𝒞̃^N(H, t) = N c₀ + N C((H - t) / N) + C(t)`. -/
-noncomputable def sShapedTailCost (C : ℝ → ℝ) (c₀ H : ℝ) (N : ℕ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def sShapedTailCost (C : ℝ → ℝ) (c₀ H : ℝ) (N : ℕ) (t : ℝ) : ℝ :=
   (N : ℝ) * c₀ + (N : ℝ) * C ((H - t) / (N : ℝ)) + C t
 
 theorem sShapedTailCost_def (C : ℝ → ℝ) (c₀ H : ℝ) (N : ℕ) (t : ℝ) :
     sShapedTailCost C c₀ H N t = (N : ℝ) * c₀ + (N : ℝ) * C ((H - t) / (N : ℝ)) + C t := rfl
 
 /-- Penalized base cost `Ĉ^Π(T) = N (c₀ + c_d) + ∑ᵢ C(Tᵢ)`. -/
-noncomputable def penalizedBaseCost {T : ℝ} (C : ℝ → ℝ) (c₀ c_d : ℝ) (pi : UpgradePolicy T) : ℝ :=
+@[expose] noncomputable def penalizedBaseCost {T : ℝ} (C : ℝ → ℝ) (c₀ c_d : ℝ)
+    (pi : UpgradePolicy T) : ℝ :=
   baseCost C (c₀ + c_d) pi
 
 theorem penalizedBaseCost_def {T : ℝ} (C : ℝ → ℝ) (c₀ c_d : ℝ) (pi : UpgradePolicy T) :
@@ -210,7 +214,8 @@ theorem totalCost_noUpgrade {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedul
 @[simp]
 theorem totalCost_zero_penalty {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ : ℝ)
     (pi : UpgradePolicy H) :
-    totalCost C sched c₀ 0 pi = baseCost C c₀ pi := by simp [totalCost]
+    totalCost C sched c₀ 0 pi = baseCost C c₀ pi := by
+  rw [totalCost_def C sched c₀ 0 pi, mul_zero, zero_add]
 
 @[simp]
 theorem equidistantBaseCost_zero (C : ℝ → ℝ) (c₀ H : ℝ) :
@@ -290,7 +295,7 @@ theorem baseCost_concat {H₁ H₂ : ℝ} (C : ℝ → ℝ) (c₀ : ℝ) (pi₁ 
 theorem totalCost_eq_penalizedBaseCost_of_eq_N {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H)
     (c₀ c_d : ℝ) {pi : UpgradePolicy H} (h : offOverhaulCount sched pi = pi.N) :
     totalCost C sched c₀ c_d pi = penalizedBaseCost C c₀ c_d pi := by
-  rw [totalCost_def, penalizedBaseCost_def, baseCost_def, baseCost_def, h]; ring
+  rw [totalCost_def C sched c₀ c_d pi, penalizedBaseCost_def, baseCost_def, baseCost_def, h]; ring
 
 /-- Deleting a zero-length cycle reduces `baseCost` by `c₀ + C(0)`. -/
 theorem baseCost_eraseCycle {H : ℝ} (C : ℝ → ℝ) (c₀ : ℝ) (pi : UpgradePolicy H) {N' : ℕ}
@@ -317,21 +322,21 @@ theorem baseCost_eraseCycle {H : ℝ} (C : ℝ → ℝ) (c₀ : ℝ) (pi : Upgra
   ring
 
 /-- Minimal base-case total cost `𝒞*(H) = inf_Π 𝒞^Π(H)`. -/
-noncomputable def minBaseCost (H : ℝ) (C : ℝ → ℝ) (c₀ : ℝ) : ℝ :=
+@[expose] noncomputable def minBaseCost (H : ℝ) (C : ℝ → ℝ) (c₀ : ℝ) : ℝ :=
   sInf (Set.range (baseCost (H := H) C c₀))
 
 theorem minBaseCost_def (H : ℝ) (C : ℝ → ℝ) (c₀ : ℝ) :
     minBaseCost H C c₀ = sInf (Set.range (baseCost (H := H) C c₀)) := rfl
 
 /-- Minimal general total cost `𝒦*(H) = inf_Π 𝒦^Π(H)`. -/
-noncomputable def minTotalCost {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ c_d : ℝ) :
-    ℝ := sInf (Set.range (totalCost C sched c₀ c_d))
+@[expose] noncomputable def minTotalCost {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H)
+    (c₀ c_d : ℝ) : ℝ := sInf (Set.range (totalCost C sched c₀ c_d))
 
 theorem minTotalCost_def {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ c_d : ℝ) :
     minTotalCost C sched c₀ c_d = sInf (Set.range (totalCost C sched c₀ c_d)) := rfl
 
 /-- Policy `pi` is optimal in the base case (`c_d = 0`). -/
-def IsOptimalBase {H : ℝ} (C : ℝ → ℝ) (c₀ : ℝ) (pi : UpgradePolicy H) : Prop :=
+@[expose] def IsOptimalBase {H : ℝ} (C : ℝ → ℝ) (c₀ : ℝ) (pi : UpgradePolicy H) : Prop :=
   ∀ pi' : UpgradePolicy H, baseCost C c₀ pi ≤ baseCost C c₀ pi'
 
 @[simp]
@@ -340,7 +345,7 @@ theorem isOptimalBase_iff {H : ℝ} {C : ℝ → ℝ} {c₀ : ℝ} {pi : Upgrade
   Iff.rfl
 
 /-- Policy `pi` is optimal for the general total cost objective over `sched`. -/
-def IsOptimalTotal {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ c_d : ℝ)
+@[expose] def IsOptimalTotal {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ c_d : ℝ)
     (pi : UpgradePolicy H) : Prop :=
   ∀ pi' : UpgradePolicy H, totalCost C sched c₀ c_d pi ≤ totalCost C sched c₀ c_d pi'
 
@@ -360,7 +365,7 @@ theorem isOptimalTotal_zero_penalty_iff {H : ℝ} {C : ℝ → ℝ} {sched : Ove
 /-! ### Finite Upper Bound on Optimal Upgrades and Boundedness Below -/
 
 /-- Upper bound `N̄ = (C(H) + v(0)) / (c₀ - v(0))` on the number of optimal upgrades. -/
-noncomputable def upperBoundUpgrades (c₀ : ℝ) (v : ℝ → ℝ) (C : ℝ → ℝ) (H : ℝ) : ℝ :=
+@[expose] noncomputable def upperBoundUpgrades (c₀ : ℝ) (v : ℝ → ℝ) (C : ℝ → ℝ) (H : ℝ) : ℝ :=
   (C H + v 0) / (c₀ - v 0)
 
 theorem upperBoundUpgrades_def (c₀ : ℝ) (v : ℝ → ℝ) (C : ℝ → ℝ) (H : ℝ) :
@@ -890,5 +895,20 @@ theorem cor36Counterexample_isOptimalTotal_equidistant_one :
   change 2 ≤ totalCost C sched 2 1 pi' at hle
   change totalCost C sched 2 1 pi₁ ≤ totalCost C sched 2 1 pi'
   linarith [hcost1]
+
+/-- The literal weak-inequality claim of Section 3 Corollary 3.6 (`UpgradePolicy.tex:319–321`)
+that `c₀ - 2 v(0) ≥ C(H)` guarantees it is never optimal to upgrade is false at exact equality. -/
+theorem cor36Counterexample_not_neverUpgrade :
+    ¬ (∀ (H : ℝ) (sched : OverhaulSchedule H) (c₀ c_d : ℝ) (v c_f h k : ℝ → ℝ),
+      CostAssumptions c₀ v c_f h k → 0 ≤ c_d → cycleCost v c_f h k H ≤ c₀ - 2 * v 0 →
+      ∀ pi : UpgradePolicy H, IsOptimalTotal (cycleCost v c_f h k) sched c₀ c_d pi → pi.N = 0) := by
+  intro hclaim
+  have hle : cycleCost (fun _ ↦ 0) cor36CounterexampleGap (fun _ ↦ 0) (fun _ ↦ 0) 2 ≤
+      (2 : ℝ) - 2 * (0 : ℝ) := cor36Counterexample_boundary_eq.symm.le
+  obtain ⟨hN1, hopt⟩ := cor36Counterexample_isOptimalTotal_equidistant_one
+  have h0 := hclaim 2 (OverhaulSchedule.equidistant (by norm_num : (0 : ℝ) < 2) 1) 2 1
+    (fun _ ↦ 0) cor36CounterexampleGap (fun _ ↦ 0) (fun _ ↦ 0)
+    cor36Counterexample_costAssumptions (by norm_num) hle _ hopt
+  omega
 
 end Papers.arxiv_2202_12128

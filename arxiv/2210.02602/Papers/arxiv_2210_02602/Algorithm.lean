@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Chuan-gang Kang, "Convergence rates of the
+   Kaczmarz-Tanabe method for linear systems", arXiv:2210.02602 (v1),
+   https://arxiv.org/abs/2210.02602. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2210_02602.ConvergenceRates
@@ -68,9 +77,9 @@ witnesses for residual monotonicity and rank-deficient perturbation rates.
 
 ## Source correspondence
 
-- `arXiv:2210.02602`
-  `Convergence_rates_of_the_Kaczmarz-Tanabe_method_for_linear_systems.tex` (arXiv:2210.02602v1):
-  - `\label{The.periodic.Kaczmarz.solver}`: `kaczmarzAlgForwardPair`,
+- `arXiv:2210.02602v1`
+  (`Convergence_rates_of_the_Kaczmarz-Tanabe_method_for_linear_systems.tex`):
+  - Algorithm 4.1 (`L558–578`): `kaczmarzAlgForwardPair`,
     `kaczmarzAlgForwardQ`, `kaczmarzAlgForwardColMatrix`,
     `kaczmarzAlgForwardIter`, `kaczmarzAlgForwardQ_eq_transpose`,
     `kaczmarzAlgForwardQ_eq_reverseRows`,
@@ -80,29 +89,29 @@ witnesses for residual monotonicity and rank-deficient perturbation rates.
     `kaczmarzAlgBackwardQ_eq_iterMatrix`,
     `kaczmarzAlgBackwardColMatrix_eq_rowMatrix_transpose`,
     `kaczmarzAlgBackwardIter_eq_kaczmarzTanabeIter`.
-  - `\label{Tanabe.problem.1}`, `\label{perturbation_definition}`,
-    `\label{errror_level_for_model_problem1}`: `tanabeModel1A`, `tanabeModel1b`,
+  - Section 5.1, Model Problem 1, Eqs. (28)–(29), and Table 1 (`L609–653`):
+    `tanabeModel1A`, `tanabeModel1b`,
     `tanabeModel1Sol`, `tanabeModel1MinNormSol`, `tanabeModel1A_rank_eq_three`,
     `tanabeModel1A_l2_opNorm_iterMatrix_eq_one`, `tanabeModel1_pinv_toEuclideanLin`,
     `tanabeModel1_tendsto`, `tanabeModel1Perturbed`, `tanabeModel1b_norm_sq`,
     `tanabeModel1Perturbed_diff_norm_sq`,
     `tanabeModel1Perturbed_diff_norm_sq_gt_five_sum`,
     `tanabeModel1Perturbed_diff_norm_pointOne`.
-  - `\label{partial_differential_equation}`, `\label{true_solution}`:
+  - Section 5.2, Model Problem 2, Eqs. (30)–(31), and analytic RHS (`L698–709`):
     `tanabeModel2Operator`, `tanabeModel2RHS`, `tanabeModel2Operator_eq_rhs`,
     `tanabeModel2ExactSol`, `tanabeModel2ExactSol_zero_left`,
     `tanabeModel2ExactSol_zero_right`, `tanabeModel2ExactSol_zero_bottom`,
     `tanabeModel2ExactSol_zero_top`, `contDiff_tanabeModel2ExactSol_fst`,
     `contDiff_tanabeModel2ExactSol_snd`, `tanabeModel2Operator_exactSol_eq_rhs`.
-  - `\label{thm.monotone.residue.1}`: `exists_kaczmarzResidMatrix_norm_gt_one`,
+  - Theorem 2.9 (`L323–331`): `exists_kaczmarzResidMatrix_norm_gt_one`,
     `exists_nondegenerate_full_rank_resid_contraction_witness`.
-  - `\label{corollary_for_convergence_rate}`: `kaczmarzStrictRateFactor_eq_l2_opNorm_tilde_sq`.
-  - `\label{convergence.rate.perturbation}`:
+  - Corollary 2.11 (`L454–459`): `kaczmarzStrictRateFactor_eq_l2_opNorm_tilde_sq`.
+  - Theorem 3.3 (`L511–521`):
     `exists_rank_lt_perturbed_error_violates_full_rate`,
     `exists_nondegenerate_full_rank_resid_contraction_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_02602
 
@@ -119,11 +128,11 @@ def reverseRows (A : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
 
 /-- Definitional unfolding of `reverseRows`. -/
 theorem reverseRows_def (A : Matrix (Fin m) (Fin n) ℝ) :
-    (reverseRows A) = Matrix.of fun i j ↦ A i.rev j := rfl
+    (reverseRows A) = Matrix.of fun i j ↦ A i.rev j := by rfl
 
 @[simp, grind =]
 theorem reverseRows_apply (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) (j : Fin n) :
-    (reverseRows A) i j = A i.rev j := rfl
+    (reverseRows A) i j = A i.rev j := by rfl
 
 @[simp, grind =]
 theorem reverseRows_reverseRows (A : Matrix (Fin m) (Fin n) ℝ) :
@@ -135,7 +144,7 @@ theorem reverseRows_reverseRows (A : Matrix (Fin m) (Fin n) ℝ) :
 theorem reverseRows_rowVec (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) :
     (rowVec (reverseRows A)) i = (rowVec A) i.rev := by
   ext j
-  rfl
+  simp [reverseRows_apply]
 
 /-- Reverses the coordinate order of `b : EuclideanSpace ℝ (Fin m)`. -/
 def reverseVec (b : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
@@ -143,15 +152,15 @@ def reverseVec (b : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
 
 /-- Definitional unfolding of `reverseVec`. -/
 theorem reverseVec_def (b : EuclideanSpace ℝ (Fin m)) :
-    reverseVec b = WithLp.toLp 2 fun i ↦ b.ofLp i.rev := rfl
+    reverseVec b = WithLp.toLp 2 fun i ↦ b.ofLp i.rev := by rfl
 
 @[simp, grind =]
 theorem ofLp_reverseVec (b : EuclideanSpace ℝ (Fin m)) :
-    (reverseVec b).ofLp = fun i ↦ b.ofLp i.rev := rfl
+    (reverseVec b).ofLp = fun i ↦ b.ofLp i.rev := by rfl
 
 @[simp, grind =]
 theorem reverseVec_apply (b : EuclideanSpace ℝ (Fin m)) (i : Fin m) :
-    reverseVec b i = b i.rev := rfl
+    reverseVec b i = b i.rev := by rfl
 
 @[simp, grind =]
 theorem reverseVec_reverseVec (b : EuclideanSpace ℝ (Fin m)) :
@@ -187,11 +196,11 @@ theorem kaczmarzAlgForwardPair_def (A : Matrix (Fin m) (Fin n) ℝ) (k : ℕ) :
               Matrix.of fun r c ↦
                 if c = ⟨j, hj⟩ then (prev.1.toEuclideanLin ((rowVec A) ⟨j, hj⟩)).ofLp r
                 else prev.2 r c)
-          else prev) k := rfl
+          else prev) k := by rfl
 
 @[simp, grind =]
 theorem kaczmarzAlgForwardPair_zero (A : Matrix (Fin m) (Fin n) ℝ) :
-    (kaczmarzAlgForwardPair A) 0 = (1, 0) := rfl
+    (kaczmarzAlgForwardPair A) 0 = (1, 0) := by rfl
 
 /-- One-step transition identity for the forward incremental Process I pair. -/
 theorem kaczmarzAlgForwardPair_succ (A : Matrix (Fin m) (Fin n) ℝ) (k : ℕ) :
@@ -205,7 +214,7 @@ theorem kaczmarzAlgForwardPair_succ (A : Matrix (Fin m) (Fin n) ℝ) (k : ℕ) :
             if c = ⟨k, hk⟩ then
               (((kaczmarzAlgForwardPair A) k).1.toEuclideanLin ((rowVec A) ⟨k, hk⟩)).ofLp r
             else ((kaczmarzAlgForwardPair A) k).2 r c)
-      else (kaczmarzAlgForwardPair A) k := rfl
+      else (kaczmarzAlgForwardPair A) k := by rfl
 
 /-- The cycle matrix `Q` output by the forward incremental Process I after `m` steps. -/
 noncomputable def kaczmarzAlgForwardQ (A : Matrix (Fin m) (Fin n) ℝ) :
@@ -214,7 +223,7 @@ noncomputable def kaczmarzAlgForwardQ (A : Matrix (Fin m) (Fin n) ℝ) :
 
 /-- Definitional unfolding of `kaczmarzAlgForwardQ`. -/
 theorem kaczmarzAlgForwardQ_def (A : Matrix (Fin m) (Fin n) ℝ) :
-    (kaczmarzAlgForwardQ A) = ((kaczmarzAlgForwardPair A) m).1 := rfl
+    (kaczmarzAlgForwardQ A) = ((kaczmarzAlgForwardPair A) m).1 := by rfl
 
 /-- The `n × m` column matrix output by the forward incremental Process I after `m` steps. -/
 noncomputable def kaczmarzAlgForwardColMatrix (A : Matrix (Fin m) (Fin n) ℝ) :
@@ -223,7 +232,7 @@ noncomputable def kaczmarzAlgForwardColMatrix (A : Matrix (Fin m) (Fin n) ℝ) :
 
 /-- Definitional unfolding of `kaczmarzAlgForwardColMatrix`. -/
 theorem kaczmarzAlgForwardColMatrix_def (A : Matrix (Fin m) (Fin n) ℝ) :
-    (kaczmarzAlgForwardColMatrix A) = ((kaczmarzAlgForwardPair A) m).2 := rfl
+    (kaczmarzAlgForwardColMatrix A) = ((kaczmarzAlgForwardPair A) m).2 := by rfl
 
 /-- Iteration sequence produced by Process II using the outputs of the forward Process I:
 `y₀ ↦ y₀`, `y_{k+1} = Q_fwd y_k + C_fwd M b`. -/
@@ -240,19 +249,20 @@ theorem kaczmarzAlgForwardIter_def (A : Matrix (Fin m) (Fin n) ℝ)
     (kaczmarzAlgForwardIter A) b y₀ k =
       Nat.rec y₀
         (fun _ y ↦ (kaczmarzAlgForwardQ A).toEuclideanLin y +
-          ((kaczmarzAlgForwardColMatrix A) * (kaczmarzScalingMatrix A)).toEuclideanLin b) k := rfl
+          ((kaczmarzAlgForwardColMatrix A) * (kaczmarzScalingMatrix A)).toEuclideanLin b) k := by
+  rfl
 
 @[simp, grind =]
 theorem kaczmarzAlgForwardIter_zero (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (y₀ : EuclideanSpace ℝ (Fin n)) :
-    (kaczmarzAlgForwardIter A) b y₀ 0 = y₀ := rfl
+    (kaczmarzAlgForwardIter A) b y₀ 0 = y₀ := by rfl
 
 @[simp, grind =]
 theorem kaczmarzAlgForwardIter_succ (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (y₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
     (kaczmarzAlgForwardIter A) b y₀ (k + 1) =
       (kaczmarzAlgForwardQ A).toEuclideanLin ((kaczmarzAlgForwardIter A) b y₀ k) +
-        ((kaczmarzAlgForwardColMatrix A) * (kaczmarzScalingMatrix A)).toEuclideanLin b := rfl
+        ((kaczmarzAlgForwardColMatrix A) * (kaczmarzScalingMatrix A)).toEuclideanLin b := by rfl
 
 private lemma mul_kaczmarzRowProj_eq_sub (A : Matrix (Fin m) (Fin n) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (i : Fin m) :
@@ -506,11 +516,11 @@ theorem kaczmarzAlgBackwardPair_def (A : Matrix (Fin m) (Fin n) ℝ) (k : ℕ) :
                 if c = ⟨m - 1 - j, by omega⟩ then
                   (prev.1.toEuclideanLin ((rowVec A) ⟨m - 1 - j, by omega⟩)).ofLp r
                 else prev.2 r c)
-          else prev) k := rfl
+          else prev) k := by rfl
 
 @[simp, grind =]
 theorem kaczmarzAlgBackwardPair_zero (A : Matrix (Fin m) (Fin n) ℝ) :
-    (kaczmarzAlgBackwardPair A) 0 = (1, 0) := rfl
+    (kaczmarzAlgBackwardPair A) 0 = (1, 0) := by rfl
 
 /-- One-step transition identity for the repaired backward incremental Process I pair. -/
 theorem kaczmarzAlgBackwardPair_succ (A : Matrix (Fin m) (Fin n) ℝ) (k : ℕ) :
@@ -525,7 +535,7 @@ theorem kaczmarzAlgBackwardPair_succ (A : Matrix (Fin m) (Fin n) ℝ) (k : ℕ) 
               (((kaczmarzAlgBackwardPair A) k).1.toEuclideanLin
                 ((rowVec A) ⟨m - 1 - k, by omega⟩)).ofLp r
             else ((kaczmarzAlgBackwardPair A) k).2 r c)
-      else (kaczmarzAlgBackwardPair A) k := rfl
+      else (kaczmarzAlgBackwardPair A) k := by rfl
 
 /-- The cycle matrix `Q` output by the repaired backward incremental Process I after `m` steps. -/
 noncomputable def kaczmarzAlgBackwardQ (A : Matrix (Fin m) (Fin n) ℝ) :
@@ -534,7 +544,7 @@ noncomputable def kaczmarzAlgBackwardQ (A : Matrix (Fin m) (Fin n) ℝ) :
 
 /-- Definitional unfolding of `kaczmarzAlgBackwardQ`. -/
 theorem kaczmarzAlgBackwardQ_def (A : Matrix (Fin m) (Fin n) ℝ) :
-    (kaczmarzAlgBackwardQ A) = ((kaczmarzAlgBackwardPair A) m).1 := rfl
+    (kaczmarzAlgBackwardQ A) = ((kaczmarzAlgBackwardPair A) m).1 := by rfl
 
 /-- The `n × m` column matrix output by the repaired backward incremental Process I after `m`
 steps. -/
@@ -544,7 +554,7 @@ noncomputable def kaczmarzAlgBackwardColMatrix (A : Matrix (Fin m) (Fin n) ℝ) 
 
 /-- Definitional unfolding of `kaczmarzAlgBackwardColMatrix`. -/
 theorem kaczmarzAlgBackwardColMatrix_def (A : Matrix (Fin m) (Fin n) ℝ) :
-    (kaczmarzAlgBackwardColMatrix A) = ((kaczmarzAlgBackwardPair A) m).2 := rfl
+    (kaczmarzAlgBackwardColMatrix A) = ((kaczmarzAlgBackwardPair A) m).2 := by rfl
 
 /-- Iteration sequence produced by Process II using the outputs of the repaired backward Process I:
 `y₀ ↦ y₀`, `y_{k+1} = Q_bwd y_k + C_bwd M b`. -/
@@ -561,19 +571,20 @@ theorem kaczmarzAlgBackwardIter_def (A : Matrix (Fin m) (Fin n) ℝ)
     (kaczmarzAlgBackwardIter A) b y₀ k =
       Nat.rec y₀
         (fun _ y ↦ (kaczmarzAlgBackwardQ A).toEuclideanLin y +
-          ((kaczmarzAlgBackwardColMatrix A) * (kaczmarzScalingMatrix A)).toEuclideanLin b) k := rfl
+          ((kaczmarzAlgBackwardColMatrix A) * (kaczmarzScalingMatrix A)).toEuclideanLin b) k := by
+  rfl
 
 @[simp, grind =]
 theorem kaczmarzAlgBackwardIter_zero (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (y₀ : EuclideanSpace ℝ (Fin n)) :
-    (kaczmarzAlgBackwardIter A) b y₀ 0 = y₀ := rfl
+    (kaczmarzAlgBackwardIter A) b y₀ 0 = y₀ := by rfl
 
 @[simp, grind =]
 theorem kaczmarzAlgBackwardIter_succ (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (y₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
     (kaczmarzAlgBackwardIter A) b y₀ (k + 1) =
       (kaczmarzAlgBackwardQ A).toEuclideanLin ((kaczmarzAlgBackwardIter A) b y₀ k) +
-        ((kaczmarzAlgBackwardColMatrix A) * (kaczmarzScalingMatrix A)).toEuclideanLin b := rfl
+        ((kaczmarzAlgBackwardColMatrix A) * (kaczmarzScalingMatrix A)).toEuclideanLin b := by rfl
 
 private lemma kaczmarzAlgBackwardPair_fst_eq_suffixProd (A : Matrix (Fin m) (Fin n) ℝ) :
     ∀ k ≤ m, ((kaczmarzAlgBackwardPair A) k).1 = (kaczmarzSuffixProd A) (m - k)
@@ -655,12 +666,12 @@ def tanabeModel1A : Matrix (Fin 6) (Fin 4) ℝ :=
 theorem tanabeModel1A_def :
     tanabeModel1A =
       Matrix.of ![![1, 3, 2, -1], ![1, 2, -1, -2], ![1, -1, 2, 3],
-        ![2, 1, 1, 1], ![5, 5, 4, 1], ![4, -1, 5, 7]] := rfl
+        ![2, 1, 1, 1], ![5, 5, 4, 1], ![4, -1, 5, 7]] := by rfl
 
 @[simp, grind =]
 theorem tanabeModel1A_apply (i : Fin 6) (j : Fin 4) :
     tanabeModel1A i j = (![![1, 3, 2, -1], ![1, 2, -1, -2], ![1, -1, 2, 3],
-      ![2, 1, 1, 1], ![5, 5, 4, 1], ![4, -1, 5, 7]] : Fin 6 → Fin 4 → ℝ) i j := rfl
+      ![2, 1, 1, 1], ![5, 5, 4, 1], ![4, -1, 5, 7]] : Fin 6 → Fin 4 → ℝ) i j := by rfl
 
 /-- The right-hand-side vector `b = (5, 0, 5, 5, 15, 15)ᵀ` of the `6 × 4` test system. -/
 noncomputable def tanabeModel1b : EuclideanSpace ℝ (Fin 6) :=
@@ -668,11 +679,11 @@ noncomputable def tanabeModel1b : EuclideanSpace ℝ (Fin 6) :=
 
 /-- Definitional unfolding of `tanabeModel1b`. -/
 theorem tanabeModel1b_def :
-    tanabeModel1b = WithLp.toLp 2 ![5, 0, 5, 5, 15, 15] := rfl
+    tanabeModel1b = WithLp.toLp 2 ![5, 0, 5, 5, 15, 15] := by rfl
 
 @[simp, grind =]
 theorem ofLp_tanabeModel1b :
-    tanabeModel1b.ofLp = ![5, 0, 5, 5, 15, 15] := rfl
+    tanabeModel1b.ofLp = ![5, 0, 5, 5, 15, 15] := by rfl
 
 /-- The known exact solution `(1, 1, 1, 1)ᵀ` of the `6 × 4` test system. -/
 noncomputable def tanabeModel1Sol : EuclideanSpace ℝ (Fin 4) :=
@@ -680,11 +691,11 @@ noncomputable def tanabeModel1Sol : EuclideanSpace ℝ (Fin 4) :=
 
 /-- Definitional unfolding of `tanabeModel1Sol`. -/
 theorem tanabeModel1Sol_def :
-    tanabeModel1Sol = WithLp.toLp 2 ![1, 1, 1, 1] := rfl
+    tanabeModel1Sol = WithLp.toLp 2 ![1, 1, 1, 1] := by rfl
 
 @[simp, grind =]
 theorem ofLp_tanabeModel1Sol :
-    tanabeModel1Sol.ofLp = ![1, 1, 1, 1] := rfl
+    tanabeModel1Sol.ofLp = ![1, 1, 1, 1] := by rfl
 
 /-- The minimum-norm solution `(15/13, 10/13, 15/13, 10/13)ᵀ` of the `6 × 4` test system. -/
 noncomputable def tanabeModel1MinNormSol : EuclideanSpace ℝ (Fin 4) :=
@@ -692,11 +703,11 @@ noncomputable def tanabeModel1MinNormSol : EuclideanSpace ℝ (Fin 4) :=
 
 /-- Definitional unfolding of `tanabeModel1MinNormSol`. -/
 theorem tanabeModel1MinNormSol_def :
-    tanabeModel1MinNormSol = WithLp.toLp 2 ![15 / 13, 10 / 13, 15 / 13, 10 / 13] := rfl
+    tanabeModel1MinNormSol = WithLp.toLp 2 ![15 / 13, 10 / 13, 15 / 13, 10 / 13] := by rfl
 
 @[simp, grind =]
 theorem ofLp_tanabeModel1MinNormSol :
-    tanabeModel1MinNormSol.ofLp = ![15 / 13, 10 / 13, 15 / 13, 10 / 13] := rfl
+    tanabeModel1MinNormSol.ofLp = ![15 / 13, 10 / 13, 15 / 13, 10 / 13] := by rfl
 
 /-- Every row of `tanabeModel1A` is nonzero. -/
 theorem tanabeModel1A_hasNonzeroRows : (HasNonzeroRows tanabeModel1A) := by
@@ -808,11 +819,11 @@ noncomputable def tanabeModel1Perturbed (δ : ℝ) : EuclideanSpace ℝ (Fin 6) 
 
 /-- Definitional unfolding of `tanabeModel1Perturbed`. -/
 theorem tanabeModel1Perturbed_def (δ : ℝ) :
-    tanabeModel1Perturbed δ = WithLp.toLp 2 fun i ↦ tanabeModel1b.ofLp i + δ * 15 := rfl
+    tanabeModel1Perturbed δ = WithLp.toLp 2 fun i ↦ tanabeModel1b.ofLp i + δ * 15 := by rfl
 
 @[simp, grind =]
 theorem ofLp_tanabeModel1Perturbed (δ : ℝ) :
-    (tanabeModel1Perturbed δ).ofLp = fun i ↦ tanabeModel1b.ofLp i + δ * 15 := rfl
+    (tanabeModel1Perturbed δ).ofLp = fun i ↦ tanabeModel1b.ofLp i + δ * 15 := by rfl
 
 /-- Squared Euclidean norm `‖tanabeModel1b‖² = 525`. -/
 theorem tanabeModel1b_norm_sq : ‖tanabeModel1b‖ ^ 2 = 525 := by
@@ -866,7 +877,7 @@ theorem tanabeModel2Operator_def (β : ℝ) (u : ℝ → ℝ → ℝ) (x y : ℝ
         deriv (fun t ↦ Real.exp (x * t) * deriv (fun s ↦ u x s) t) y +
         β * (x + y) * deriv (fun s ↦ u x s) y +
         deriv (fun t ↦ β * (x + t) * u x t) y +
-        (1 + x + y)⁻¹ * u x y := rfl
+        (1 + x + y)⁻¹ * u x y := by rfl
 
 /-- Expanded analytic right-hand side
 `e^{-xy} (y u_x - u_{xx}) - e^{xy} (u_{yy} + x u_y) + 2 β (x + y) u_y + (β + (1 + x + y)⁻¹) u`. -/
@@ -886,7 +897,7 @@ theorem tanabeModel2RHS_def (β : ℝ) (u : ℝ → ℝ → ℝ) (x y : ℝ) :
         Real.exp (x * y) *
           (deriv (fun t ↦ deriv (fun s ↦ u x s) t) y + x * deriv (fun s ↦ u x s) y) +
         2 * β * (x + y) * deriv (fun s ↦ u x s) y +
-        (β + (1 + x + y)⁻¹) * u x y := rfl
+        (β + (1 + x + y)⁻¹) * u x y := by rfl
 
 /-- For any function `u` possessing first and second partial derivatives at `(x, y)` in each
 coordinate, `tanabeModel2Operator β u x y = tanabeModel2RHS β u x y`. -/
@@ -928,7 +939,7 @@ noncomputable def tanabeModel2ExactSol (x y : ℝ) : ℝ :=
 /-- Definitional unfolding of `tanabeModel2ExactSol`. -/
 theorem tanabeModel2ExactSol_def (x y : ℝ) :
     tanabeModel2ExactSol x y =
-      x * Real.exp (x * y) * Real.sin (Real.pi * x) * Real.sin (Real.pi * y) := rfl
+      x * Real.exp (x * y) * Real.sin (Real.pi * x) * Real.sin (Real.pi * y) := by rfl
 
 /-- Boundary vanishing on the left edge `x = 0`. -/
 @[simp, grind =]

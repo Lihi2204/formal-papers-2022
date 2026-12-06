@@ -100,7 +100,7 @@ intended-domain joint witness on `ℓ²(ℕ, ℂ)`.
     `Papers.arxiv_2201_12912.cor_two_three`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12912
 

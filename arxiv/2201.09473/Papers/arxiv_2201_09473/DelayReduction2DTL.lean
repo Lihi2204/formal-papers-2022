@@ -55,7 +55,7 @@ Tsunematsu–Nakata–Tanaka–Maruno, *Delay reductions of the two-dimensional 
     `Papers.arxiv_2201_09473.isDelay2DToda2_gramSoliton_of_orderedWaveNumbers`: dispersion
     constraint `log p_i - log q_i = (h / 2) (p_i - p_i⁻¹ - q_i + q_i⁻¹)` and $N$-soliton Gram
     determinant solution.
-* **Delay Reduction III** (eqs. (32)–(38)):
+* **Delay Reduction III** (eqs. (32)–(37)):
   - `Papers.arxiv_2201_09473.IsDelay2DToda3V`, `Papers.arxiv_2201_09473.IsDelay2DToda3R`,
     `Papers.arxiv_2201_09473.IsDelay2DToda3U`,
     `Papers.arxiv_2201_09473.IsDelay2DToda3Bilinear`,
@@ -88,7 +88,7 @@ Tsunematsu–Nakata–Tanaka–Maruno, *Delay reductions of the two-dimensional 
     `solitonWavePhi_mul_solitonWavePsi_of_delayCond2`, `delayGramPhi2`, `delayGramMatrix2`,
     `delayGramTau2`, `delayGramTau2_eval_shift_eq_gramWaveTau`, `isDelay2DToda2_gramSoliton`,
     `isDelay2DToda2_gramSoliton_of_orderedWaveNumbers`
-  - Eqs. (32)–(38), ,  (L332–L378) ->
+  - Eqs. (32)–(37) (L332–L378) ->
     `IsDelay2DToda3V`, `IsDelay2DToda3R`, `IsDelay2DToda3U`, `IsDelay2DToda3Bilinear`,
     `delayPotential3FromTau`, `is2DTodaWaveV_delayShift3_iff`,
     `is2DTodaWaveBilinear_delayShift3_iff`, `DelayReductionCond3`, `delayGramPhi3`,
@@ -532,8 +532,8 @@ noncomputable def delayGramPhi1 {N : ℕ} (P : SolitonParams N) (z y : ℝ) (j :
 
 theorem delayGramPhi1_def {N : ℕ} (P : SolitonParams N) (z y : ℝ) (j : Fin N) :
     delayGramPhi1 P z y j =
-      Real.exp ((P.p j - P.q j) * z - ((P.p j)⁻¹ - (P.q j)⁻¹) * y + P.phi0 j + P.psi0 j) := by
-  rfl
+      Real.exp ((P.p j - P.q j) * z - ((P.p j)⁻¹ - (P.q j)⁻¹) * y + P.phi0 j + P.psi0 j) :=
+  by rfl
 
 theorem delayGramPhi1_pos {N : ℕ} (P : SolitonParams N) (z y : ℝ) (j : Fin N) :
     0 < delayGramPhi1 P z y j := Real.exp_pos _
@@ -555,8 +555,8 @@ noncomputable def delayGramMatrix1 {N : ℕ} (P : SolitonParams N) (z y : ℝ) :
 
 theorem delayGramMatrix1_def {N : ℕ} (P : SolitonParams N) (z y : ℝ) :
     delayGramMatrix1 P z y =
-      Matrix.of fun i j ↦ (if i = j then 1 else 0) + delayGramPhi1 P z y j / (P.p i - P.q j) := by
-  rfl
+      Matrix.of fun i j ↦ (if i = j then 1 else 0) + delayGramPhi1 P z y j / (P.p i - P.q j) :=
+  by rfl
 
 /-- $N$-soliton `f`-function `f(z, y) = det (delayGramMatrix1 P z y)` for Delay Reduction I
 (eq. (16)). -/
@@ -852,8 +852,8 @@ noncomputable def delayGramPhi2 {N : ℕ} (P : SolitonParams N) (z s : ℝ) (j :
 theorem delayGramPhi2_def {N : ℕ} (P : SolitonParams N) (z s : ℝ) (j : Fin N) :
     delayGramPhi2 P z s j =
       Real.exp ((1 / 2) * (P.p j - (P.p j)⁻¹ - P.q j + (P.q j)⁻¹) * z +
-        (1 / 2) * (P.p j + (P.p j)⁻¹ - P.q j - (P.q j)⁻¹) * s + P.phi0 j + P.psi0 j) := by
-  rfl
+        (1 / 2) * (P.p j + (P.p j)⁻¹ - P.q j - (P.q j)⁻¹) * s + P.phi0 j + P.psi0 j) :=
+  by rfl
 
 theorem delayGramPhi2_pos {N : ℕ} (P : SolitonParams N) (z s : ℝ) (j : Fin N) :
     0 < delayGramPhi2 P z s j := Real.exp_pos _
@@ -875,8 +875,8 @@ noncomputable def delayGramMatrix2 {N : ℕ} (P : SolitonParams N) (z s : ℝ) :
 
 theorem delayGramMatrix2_def {N : ℕ} (P : SolitonParams N) (z s : ℝ) :
     delayGramMatrix2 P z s =
-      Matrix.of fun i j ↦ (if i = j then 1 else 0) + delayGramPhi2 P z s j / (P.p i - P.q j) := by
-  rfl
+      Matrix.of fun i j ↦ (if i = j then 1 else 0) + delayGramPhi2 P z s j / (P.p i - P.q j) :=
+  by rfl
 
 /-- $N$-soliton `f`-function `f(z, s) = det (delayGramMatrix2 P z s)` for Delay Reduction II
 (eq. (31)). -/
@@ -979,7 +979,7 @@ theorem isDelay2DToda2_gramSoliton_of_orderedWaveNumbers {h : ℝ} {N : ℕ} {P 
       IsDelay2DToda2V h (delayPotential2FromTau (delayGramTau2 P)) :=
   isDelay2DToda2_gramSoliton P hcond (delayGramTau2_pos_of_orderedWaveNumbers hord)
 
-/-! ### 4. Delay Reduction III: `V_n(t, s) = w(t + h₁ n, s + h₂ n)` (Equations (32)–(38)) -/
+/-! ### 4. Delay Reduction III: `V_n(t, s) = w(t + h₁ n, s + h₂ n)` (Equations (32)–(37)) -/
 
 /-- **Delay 2DTL equation III in `w` form** (eq. (33), ):
 `(∂_{z₁}² - ∂_{z₂}²) log(1 + w(z₁, z₂)) = w(z₁ + h₁, z₂ + h₂) - 2 w(z₁, z₂) + w(z₁ - h₁, z₂ - h₂)`
@@ -1182,8 +1182,8 @@ noncomputable def delayGramPhi3 {N : ℕ} (P : SolitonParams N) (z₁ z₂ : ℝ
 theorem delayGramPhi3_def {N : ℕ} (P : SolitonParams N) (z₁ z₂ : ℝ) (j : Fin N) :
     delayGramPhi3 P z₁ z₂ j =
       Real.exp ((1 / 2) * (P.p j - (P.p j)⁻¹ - P.q j + (P.q j)⁻¹) * z₁ +
-        (1 / 2) * (P.p j + (P.p j)⁻¹ - P.q j - (P.q j)⁻¹) * z₂ + P.phi0 j + P.psi0 j) := by
-  rfl
+        (1 / 2) * (P.p j + (P.p j)⁻¹ - P.q j - (P.q j)⁻¹) * z₂ + P.phi0 j + P.psi0 j) :=
+  by rfl
 
 theorem delayGramPhi3_eq_delayGramPhi2 {N : ℕ} (P : SolitonParams N) (z₁ z₂ : ℝ) (j : Fin N) :
     delayGramPhi3 P z₁ z₂ j = delayGramPhi2 P z₁ z₂ j := by rfl
@@ -1205,8 +1205,8 @@ noncomputable def delayGramMatrix3 {N : ℕ} (P : SolitonParams N) (z₁ z₂ : 
 
 theorem delayGramMatrix3_def {N : ℕ} (P : SolitonParams N) (z₁ z₂ : ℝ) :
     delayGramMatrix3 P z₁ z₂ =
-      Matrix.of fun i j ↦ (if i = j then 1 else 0) + delayGramPhi3 P z₁ z₂ j / (P.p i - P.q j) := by
-  rfl
+      Matrix.of fun i j ↦ (if i = j then 1 else 0) + delayGramPhi3 P z₁ z₂ j / (P.p i - P.q j) :=
+  by rfl
 
 /-- $N$-soliton `f`-function `f(z₁, z₂) = det (delayGramMatrix3 P z₁ z₂)` for Delay Reduction III
 (eq. (37)). -/
@@ -1245,7 +1245,7 @@ theorem delayGramTau3_pos_of_orderedWaveNumbers {N : ℕ} {P : SolitonParams N}
     0 < delayGramTau3 P z₁ z₂ :=
   delayGramTau2_pos_of_orderedWaveNumbers hord z₁ z₂
 
-/-- **Main $N$-soliton solution theorem for Delay Reduction III** (eqs. (36)–(38), (33)):
+/-- **Main $N$-soliton solution theorem for Delay Reduction III** (eqs. (36)–(37), (33)):
 under `DelayReductionCond3 h₁ h₂ P` and global positivity of `f(z₁, z₂) = delayGramTau3 P z₁ z₂`,
 `f` solves the two-shift delay bilinear equation, and
 `w(z₁, z₂) = (∂_{z₁}² - ∂_{z₂}²) log f(z₁, z₂)` satisfies both

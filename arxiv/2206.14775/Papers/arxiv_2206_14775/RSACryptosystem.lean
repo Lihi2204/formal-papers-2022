@@ -11,16 +11,16 @@ Modifications: AI-generated Lean 4 formalization adapted from the source preprin
 no endorsement by the original authors or licensors is implied.
 See README.md. -/
 
-public import PaperLib.RingTheory.Jacobson.Commutativity
 public import PaperLib.RingTheory.TwoSidedIdeal.Commuting
 public import PaperLib.RingTheory.TwoSidedIdeal.Prime
-public import Mathlib.Data.ZMod.Units
-public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.RingTheory.Ideal.Operations
-public import Mathlib.RingTheory.Nilpotent.Lemmas
 public import Papers.arxiv_2206_14775.CommutingIdeals
 public import Papers.arxiv_2206_14775.EulerTotient
 
+import PaperLib.RingTheory.Jacobson.Commutativity
+import Mathlib.Data.ZMod.Units
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.RingTheory.Nilpotent.Lemmas
 import Mathlib.Tactic.Ring
 
 /-!
@@ -47,11 +47,11 @@ Nasrutdinov and Serge Tronin, *RSA cryptosystem for rings with commuting ideals*
 4. **Characterization of RSA-ideals (Theorem 5, lines 253–292)**: in a unital associative
    CI-ring $R$, `IsRSAIdeal A` holds if and only if $R / A$ is finite, $\varphi(A) > 2$, and
    $A = M_1 M_2 \cdots M_k$ (equivalently $A = \bigcap_{i=1}^k M_i$) for pairwise distinct maximal
-   two-sided   ideals $M_1, \dots, M_k$ whose quotients $R / M_i$ are reduced (finite fields), with
+   two-sided ideals $M_1, \dots, M_k$ whose quotients $R / M_i$ are reduced (finite fields), with
    automatic reducedness over commutative rings
-   (`isRSAIdeal_iff_exists_finProd_isMaximal_of_commRing`) and concrete erratum counterexamples
-   (`not_isRSAIdeal_int_span_nine` and `not_isRSAIdeal_matrix_fin_two_span_two`) when maximal ideals
-   repeat or when $R / M_i$ is a noncommutative simple matrix ring.
+   (`isRSAIdeal_iff_exists_finProd_isMaximal_of_commRing`) and concrete source-discrepancy
+   counterexamples (`not_isRSAIdeal_int_span_nine` and `not_isRSAIdeal_matrix_fin_two_span_two`)
+   when maximal ideals repeat or when $R / M_i$ is a noncommutative simple matrix ring.
 5. **Unrestricted coprime encryption exponents (Corollary 2, lines 293–295)**:
    `exists_decrypt_exp_of_coprime` showing that any natural number $e$ coprime to $\varphi(A)$
    admits a valid decryption exponent $d$ with $x^{ed} \equiv x \pmod{A}$ for all $x \in R$.
@@ -70,7 +70,7 @@ Nasrutdinov and Serge Tronin, *RSA cryptosystem for rings with commuting ideals*
   `isRSAIdeal_iff_exists_finProd_isMaximal_of_commRing`, `isRSAIdeal_int_span_fifteen`,
   `isCompleteRemainderSystem_int_span_fifteen`, `isRSAIdeal_noncomm_prod_int_hurwitz`,
   `not_isRSAIdeal_int_span_nine`, `not_isRSAIdeal_matrix_fin_two_span_two`: Theorem 5, positive
-  commutative/noncommutative instantiations, and source-errata counterexamples.
+  commutative/noncommutative instantiations, and source-discrepancy counterexamples.
 * `exists_decrypt_exp_of_coprime`, `pow_mul_sub_mem_of_isRSAIdeal_of_coprime`: Corollary 2.
 
 ## Source correspondence
@@ -130,7 +130,6 @@ theorem isCompleteRemainderSystem_def (A : TwoSidedIdeal R) (W : Set R) :
   rw [IsCompleteRemainderSystem]
 
 /-- Characterization of `IsCompleteRemainderSystem`. -/
-@[simp, grind =]
 theorem isCompleteRemainderSystem_iff (A : TwoSidedIdeal R) (W : Set R) :
     IsCompleteRemainderSystem A W ↔ ∀ r : R, ∃! w ∈ W, r - w ∈ A :=
   isCompleteRemainderSystem_def A W
@@ -167,7 +166,6 @@ def rsaEncrypt (e : ℕ) (m : R) : R :=
   m ^ e
 
 /-- Definitional unfolding of `rsaEncrypt`. -/
-@[simp, grind =]
 theorem rsaEncrypt_def (e : ℕ) (m : R) : rsaEncrypt e m = m ^ e := by
   rw [rsaEncrypt]
 
@@ -176,7 +174,6 @@ def rsaDecrypt (d : ℕ) (c : R) : R :=
   c ^ d
 
 /-- Definitional unfolding of `rsaDecrypt`. -/
-@[simp, grind =]
 theorem rsaDecrypt_def (d : ℕ) (c : R) : rsaDecrypt d c = c ^ d := by
   rw [rsaDecrypt]
 
@@ -234,7 +231,6 @@ theorem isRSAIdeal_def (A : TwoSidedIdeal R) :
   rw [IsRSAIdeal]
 
 /-- Characterization of `IsRSAIdeal`. -/
-@[simp, grind =]
 theorem isRSAIdeal_iff (A : TwoSidedIdeal R) :
     IsRSAIdeal A ↔
       Finite (R ⧸ A) ∧ 2 < eulerTotient A ∧
@@ -901,7 +897,7 @@ theorem exists_decrypt_exp_of_coprime {R : Type*} [Ring R] [IsCommutingIdealRing
     omega
   exact ⟨d, t, hd_pos, hd_lt, hedt, pow_mul_sub_mem_of_isRSAIdeal_of_coprime hA hedt⟩
 
-/-! ### 4. Concrete RSA-ideal instantiation and Theorem 5 errata counterexamples -/
+/-! ### 4. Concrete RSA-ideal instantiation and Theorem 5 discrepancy counterexamples -/
 
 /-- **Positive RSA-ideal witness** (`arXiv:2206.14775v1`): in `R = ℤ`, the ideal `15ℤ = (3ℤ)(5ℤ)`
 has `φ(15ℤ) = 8 > 2` and is a genuine RSA-ideal (`e = 3, d = 3, t = 1`, `x^9 ≡ x (mod 15)`). -/
@@ -924,7 +920,7 @@ theorem isRSAIdeal_int_span_fifteen :
     fin_cases z <;> rfl
   rwa [ZMod.intCast_zmod_eq_zero_iff_dvd] at hmod
 
-/-- **Erratum witness 1 for Theorem 5** (`arXiv:2206.14775v1`, line 254): in `R = ℤ`,
+/-- **Discrepancy witness 1 for Theorem 5** (`arXiv:2206.14775v1`, line 254): in `R = ℤ`,
 `M₁ = M₂ = 3ℤ` are maximal ideals whose product `A = M₁ * M₂ = 9ℤ` has finite quotient and
 `φ(9ℤ) = 6 > 2`, yet `A` is **not** an RSA-ideal because `e = d = 5` satisfies `1 < 5 < 6`,
 `gcd(5, 6) = 1`, and `5 * 5 = 1 + 6 * 4`, while `3 ^ 25 - 3 ∉ 9ℤ`. -/
@@ -964,7 +960,7 @@ theorem not_isRSAIdeal_int_span_nine :
     simp at hsub
   norm_num at hdvd3
 
-/-- **Erratum witness 2 for Theorem 5** (`arXiv:2206.14775v1`, lines 254 and 283): in the
+/-- **Discrepancy witness 2 for Theorem 5** (`arXiv:2206.14775v1`, lines 254 and 283): in the
 noncommutative CI-ring `R = Matrix (Fin 2) (Fin 2) ℤ`, `M = M₂(2ℤ)` is a maximal two-sided ideal
 whose quotient `M₂(𝔽₂)` is finite with `φ(M) = |GL₂(𝔽₂)| = 6 > 2`, yet `M` is **not** an RSA-ideal
 because `M₂(𝔽₂)` is not reduced (`E_{0,1} ^ 2 = 0` with `E_{0,1} ≠ 0`). -/
@@ -1092,6 +1088,7 @@ theorem isRSAIdeal_noncomm_prod_int_hurwitz :
       (∃ a b : ℤ × HurwitzQuaternion, a * b ≠ b * a) ∧
       IsRSAIdeal A ∧ eulerTotient A = 4 := by
   intro f A
+  have _ : IsCommutingIdealRing HurwitzQuaternion := instIsCommutingIdealRingHurwitzQuaternion
   have hnoncomm : ∃ a b : ℤ × HurwitzQuaternion, a * b ≠ b * a := by
     obtain ⟨x, y, hxy⟩ := exists_mul_ne_comm_hurwitzQuaternion
     exact ⟨(0, x), (0, y), fun h ↦ hxy (congrArg Prod.snd h)⟩

@@ -51,7 +51,7 @@ Lebesgue measure `MeasureTheory.volume`:
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,7 +61,7 @@ open MeasureTheory Set
 
 /-- Construct a point in the Euclidean plane `EuclideanSpace ℝ (Fin 2)` from Cartesian coordinates
 `(x, y)`. -/
-def mkPoint (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def mkPoint (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![x, y]
 
 @[simp]
@@ -95,24 +95,24 @@ structure EuclideanTrapezoid where
 namespace EuclideanTrapezoid
 
 /-- Bottom-left vertex `A = (0, yA)`. -/
-def vertexA (T : EuclideanTrapezoid) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def vertexA (T : EuclideanTrapezoid) : EuclideanSpace ℝ (Fin 2) :=
   mkPoint 0 T.yA
 
 /-- Bottom-right vertex `B = (height, yB)`. -/
-def vertexB (T : EuclideanTrapezoid) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def vertexB (T : EuclideanTrapezoid) : EuclideanSpace ℝ (Fin 2) :=
   mkPoint T.height T.yB
 
 /-- Top-right vertex `C = (height, yB + baseRight)`. -/
-def vertexC (T : EuclideanTrapezoid) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def vertexC (T : EuclideanTrapezoid) : EuclideanSpace ℝ (Fin 2) :=
   mkPoint T.height (T.yB + T.baseRight)
 
 /-- Top-left vertex `D = (0, yA + baseLeft)`. -/
-def vertexD (T : EuclideanTrapezoid) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def vertexD (T : EuclideanTrapezoid) : EuclideanSpace ℝ (Fin 2) :=
   mkPoint 0 (T.yA + T.baseLeft)
 
 /-- Representation of the trapezoid `ABCD` as a four-vertex polygon in
 `EuclideanSpace ℝ (Fin 2)`. -/
-def toPolygon (T : EuclideanTrapezoid) : Polygon (EuclideanSpace ℝ (Fin 2)) 4 where
+@[expose] def toPolygon (T : EuclideanTrapezoid) : Polygon (EuclideanSpace ℝ (Fin 2)) 4 where
   vertices := ![T.vertexA, T.vertexB, T.vertexC, T.vertexD]
 
 @[simp]
@@ -146,16 +146,17 @@ theorem toPolygon_hasNondegenerateEdges (T : EuclideanTrapezoid) :
     linarith [T.baseLeft_pos]
 
 /-- Linear ordinate along the bottom edge `AB` at horizontal coordinate `x`. -/
-def lowerEdge (T : EuclideanTrapezoid) (x : ℝ) : ℝ :=
+@[expose] def lowerEdge (T : EuclideanTrapezoid) (x : ℝ) : ℝ :=
   (1 - x / T.height) * T.yA + (x / T.height) * T.yB
 
 /-- Linear ordinate along the top edge `DC` at horizontal coordinate `x`. -/
-def upperEdge (T : EuclideanTrapezoid) (x : ℝ) : ℝ :=
+@[expose] def upperEdge (T : EuclideanTrapezoid) (x : ℝ) : ℝ :=
   (1 - x / T.height) * (T.yA + T.baseLeft) + (x / T.height) * (T.yB + T.baseRight)
 
 @[simp]
 theorem lowerEdge_zero (T : EuclideanTrapezoid) : T.lowerEdge 0 = T.yA := by
-  simp [lowerEdge]
+  change (1 - 0 / T.height) * T.yA + (0 / T.height) * T.yB = T.yA
+  simp
 
 @[simp]
 theorem lowerEdge_height (T : EuclideanTrapezoid) : T.lowerEdge T.height = T.yB := by
@@ -164,7 +165,9 @@ theorem lowerEdge_height (T : EuclideanTrapezoid) : T.lowerEdge T.height = T.yB 
 
 @[simp]
 theorem upperEdge_zero (T : EuclideanTrapezoid) : T.upperEdge 0 = T.yA + T.baseLeft := by
-  simp [upperEdge]
+  change (1 - 0 / T.height) * (T.yA + T.baseLeft) + (0 / T.height) * (T.yB + T.baseRight) =
+    T.yA + T.baseLeft
+  simp
 
 @[simp]
 theorem upperEdge_height (T : EuclideanTrapezoid) :
@@ -174,11 +177,11 @@ theorem upperEdge_height (T : EuclideanTrapezoid) :
 
 /-- Closed planar region bounded by the vertical bases `AD`, `BC` and the oblique edges
 `AB`, `DC`. -/
-def region (T : EuclideanTrapezoid) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def region (T : EuclideanTrapezoid) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | 0 ≤ p 0 ∧ p 0 ≤ T.height ∧ T.lowerEdge (p 0) ≤ p 1 ∧ p 1 ≤ T.upperEdge (p 0)}
 
 /-- Classical trapezoid area `(a + b) * h / 2`. -/
-def area (T : EuclideanTrapezoid) : ℝ :=
+@[expose] def area (T : EuclideanTrapezoid) : ℝ :=
   (T.baseLeft + T.baseRight) * T.height / 2
 
 theorem area_pos (T : EuclideanTrapezoid) : 0 < T.area := by
@@ -188,7 +191,7 @@ theorem area_pos (T : EuclideanTrapezoid) : 0 < T.area := by
   positivity
 
 /-- Length of a vertical transversal segment parallel to the bases at distance `x` from `AD`. -/
-def transversalLength (T : EuclideanTrapezoid) (x : ℝ) : ℝ :=
+@[expose] def transversalLength (T : EuclideanTrapezoid) (x : ℝ) : ℝ :=
   (1 - x / T.height) * T.baseLeft + (x / T.height) * T.baseRight
 
 /-- Explicit affine formula for `T.transversalLength x`. -/
@@ -200,7 +203,8 @@ theorem transversalLength_eq (T : EuclideanTrapezoid) (x : ℝ) :
 @[simp]
 theorem transversalLength_zero (T : EuclideanTrapezoid) :
     T.transversalLength 0 = T.baseLeft := by
-  simp [transversalLength]
+  change (1 - 0 / T.height) * T.baseLeft + (0 / T.height) * T.baseRight = T.baseLeft
+  simp
 
 @[simp]
 theorem transversalLength_height (T : EuclideanTrapezoid) :
@@ -210,7 +214,9 @@ theorem transversalLength_height (T : EuclideanTrapezoid) :
 
 theorem upperEdge_sub_lowerEdge (T : EuclideanTrapezoid) (x : ℝ) :
     T.upperEdge x - T.lowerEdge x = T.transversalLength x := by
-  unfold upperEdge lowerEdge transversalLength
+  change ((1 - x / T.height) * (T.yA + T.baseLeft) + (x / T.height) * (T.yB + T.baseRight)) -
+      ((1 - x / T.height) * T.yA + (x / T.height) * T.yB) =
+    (1 - x / T.height) * T.baseLeft + (x / T.height) * T.baseRight
   ring
 
 theorem transversalLength_pos (T : EuclideanTrapezoid) {x : ℝ} (hx0 : 0 ≤ x) (hxh : x ≤ T.height) :
@@ -229,11 +235,11 @@ theorem transversalLength_pos (T : EuclideanTrapezoid) {x : ℝ} (hx0 : 0 ≤ x)
     linarith
 
 /-- Lower endpoint `E` of the vertical transversal at horizontal coordinate `x`. -/
-def transversalBottom (T : EuclideanTrapezoid) (x : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def transversalBottom (T : EuclideanTrapezoid) (x : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   mkPoint x (T.lowerEdge x)
 
 /-- Upper endpoint `F` of the vertical transversal at horizontal coordinate `x`. -/
-def transversalTop (T : EuclideanTrapezoid) (x : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def transversalTop (T : EuclideanTrapezoid) (x : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   mkPoint x (T.upperEdge x)
 
 /-- The Euclidean distance between the transversal endpoints `E` and `F` equals
@@ -333,8 +339,8 @@ theorem volume_region_eq_area (T : EuclideanTrapezoid) :
   ring
 
 /-- Left sub-trapezoid `AEFD` of height `h₂ = x` and bases `a` and `d = T.transversalLength x`. -/
-def leftSubTrapezoid (T : EuclideanTrapezoid) (x : ℝ) (hx0 : 0 < x) (hxh : x < T.height) :
-    EuclideanTrapezoid where
+@[expose] def leftSubTrapezoid (T : EuclideanTrapezoid) (x : ℝ) (hx0 : 0 < x)
+    (hxh : x < T.height) : EuclideanTrapezoid where
   baseLeft := T.baseLeft
   baseRight := T.transversalLength x
   height := x
@@ -353,8 +359,8 @@ theorem leftSubTrapezoid_area (T : EuclideanTrapezoid) (x : ℝ)
 
 /-- Right sub-trapezoid `EBCF` of height `h₁ = h - x` and bases `d = T.transversalLength x`
 and `b`. -/
-def rightSubTrapezoid (T : EuclideanTrapezoid) (x : ℝ) (hx0 : 0 < x) (hxh : x < T.height) :
-    EuclideanTrapezoid where
+@[expose] def rightSubTrapezoid (T : EuclideanTrapezoid) (x : ℝ) (hx0 : 0 < x)
+    (hxh : x < T.height) : EuclideanTrapezoid where
   baseLeft := T.transversalLength x
   baseRight := T.baseRight
   height := T.height - x
@@ -642,7 +648,7 @@ theorem existsUnique_transversal_bisector (T : EuclideanTrapezoid) :
 
 /-- Upper sub-trapezoid `Λ₁` formed above the segment connecting the midpoints of the two parallel
 bases of an arbitrary trapezoid. -/
-def topMidpointSubTrapezoid (T : EuclideanTrapezoid) : EuclideanTrapezoid :=
+@[expose] def topMidpointSubTrapezoid (T : EuclideanTrapezoid) : EuclideanTrapezoid :=
   { baseLeft := T.baseLeft / 2, baseRight := T.baseRight / 2, height := T.height,
     yA := T.yA + T.baseLeft / 2, yB := T.yB + T.baseRight / 2,
     baseLeft_pos := half_pos T.baseLeft_pos, baseRight_pos := half_pos T.baseRight_pos,
@@ -650,7 +656,7 @@ def topMidpointSubTrapezoid (T : EuclideanTrapezoid) : EuclideanTrapezoid :=
 
 /-- Lower sub-trapezoid `Λ₂` formed below the segment connecting the midpoints of the two parallel
 bases of an arbitrary trapezoid. -/
-def bottomMidpointSubTrapezoid (T : EuclideanTrapezoid) : EuclideanTrapezoid :=
+@[expose] def bottomMidpointSubTrapezoid (T : EuclideanTrapezoid) : EuclideanTrapezoid :=
   { baseLeft := T.baseLeft / 2, baseRight := T.baseRight / 2, height := T.height,
     yA := T.yA, yB := T.yB, baseLeft_pos := half_pos T.baseLeft_pos,
     baseRight_pos := half_pos T.baseRight_pos, height_pos := T.height_pos }
@@ -689,7 +695,7 @@ namespace RightTrapezoid
 
 /-- View a `RightTrapezoid` as a `EuclideanTrapezoid` with top edge `DC` along `y = 0`
 (`yA = -a`, `yB = -b`). -/
-def toEuclideanTrapezoid (T : RightTrapezoid) : EuclideanTrapezoid where
+@[expose] def toEuclideanTrapezoid (T : RightTrapezoid) : EuclideanTrapezoid where
   baseLeft := T.baseLeft
   baseRight := T.baseRight
   height := T.height
@@ -704,45 +710,55 @@ theorem inner_topEdge_leftBase_eq_zero (T : RightTrapezoid) :
     inner ℝ (T.toEuclideanTrapezoid.vertexC - T.toEuclideanTrapezoid.vertexD)
       (T.toEuclideanTrapezoid.vertexA - T.toEuclideanTrapezoid.vertexD) = 0 := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]
-  simp [toEuclideanTrapezoid, EuclideanTrapezoid.vertexA, EuclideanTrapezoid.vertexC,
-    EuclideanTrapezoid.vertexD]
+  simp only [toEuclideanTrapezoid, EuclideanTrapezoid.vertexA, EuclideanTrapezoid.vertexC,
+    EuclideanTrapezoid.vertexD, PiLp.sub_apply, mkPoint_zero, mkPoint_one, RCLike.inner_apply,
+    conj_trivial]
+  change (0 - 0) * (T.height - 0) +
+      (-T.baseLeft - (-T.baseLeft + T.baseLeft)) *
+        (-T.baseRight + T.baseRight - (-T.baseLeft + T.baseLeft)) = 0
+  ring
 
 /-- Right angle at `C`: the top side `DC` is orthogonal to the right base `BC`. -/
 theorem inner_topEdge_rightBase_eq_zero (T : RightTrapezoid) :
     inner ℝ (T.toEuclideanTrapezoid.vertexC - T.toEuclideanTrapezoid.vertexD)
       (T.toEuclideanTrapezoid.vertexB - T.toEuclideanTrapezoid.vertexC) = 0 := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]
-  simp [toEuclideanTrapezoid, EuclideanTrapezoid.vertexB, EuclideanTrapezoid.vertexC,
-    EuclideanTrapezoid.vertexD]
+  simp only [toEuclideanTrapezoid, EuclideanTrapezoid.vertexB, EuclideanTrapezoid.vertexC,
+    EuclideanTrapezoid.vertexD, PiLp.sub_apply, mkPoint_zero, mkPoint_one, RCLike.inner_apply,
+    conj_trivial]
+  change (T.height - T.height) * (T.height - 0) +
+      (-T.baseRight - (-T.baseRight + T.baseRight)) *
+        (-T.baseRight + T.baseRight - (-T.baseLeft + T.baseLeft)) = 0
+  ring
 
 /-- Length `c` of the oblique side `AB`. -/
-def obliqueSide (T : RightTrapezoid) : ℝ :=
+@[expose] def obliqueSide (T : RightTrapezoid) : ℝ :=
   dist T.toEuclideanTrapezoid.vertexA T.toEuclideanTrapezoid.vertexB
 
 /-- Pythagorean formula `c = √(h² + (a - b)²)` for the oblique side of a right trapezoid. -/
 theorem obliqueSide_eq (T : RightTrapezoid) :
     T.obliqueSide = Real.sqrt (T.height ^ 2 + (T.baseLeft - T.baseRight) ^ 2) := by
-  unfold obliqueSide
+  change dist (mkPoint 0 (-T.baseLeft)) (mkPoint T.height (-T.baseRight)) =
+    Real.sqrt (T.height ^ 2 + (T.baseLeft - T.baseRight) ^ 2)
   rw [EuclideanSpace.dist_eq, Fin.sum_univ_two]
-  simp only [toEuclideanTrapezoid, EuclideanTrapezoid.vertexA, EuclideanTrapezoid.vertexB,
-    mkPoint_zero, mkPoint_one, Real.dist_eq, zero_sub, neg_sub_neg, sq_abs]
+  simp only [mkPoint_zero, mkPoint_one, Real.dist_eq, zero_sub, neg_sub_neg, sq_abs]
   congr 1
   ring
 
 /-- Midpoint of the left vertical base `AD`. -/
-def baseLeftMidpoint (T : RightTrapezoid) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def baseLeftMidpoint (T : RightTrapezoid) : EuclideanSpace ℝ (Fin 2) :=
   midpoint ℝ T.toEuclideanTrapezoid.vertexA T.toEuclideanTrapezoid.vertexD
 
 /-- Midpoint of the right vertical base `BC`. -/
-def baseRightMidpoint (T : RightTrapezoid) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def baseRightMidpoint (T : RightTrapezoid) : EuclideanSpace ℝ (Fin 2) :=
   midpoint ℝ T.toEuclideanTrapezoid.vertexB T.toEuclideanTrapezoid.vertexC
 
 /-- Length `d` of the segment joining the midpoints of the two parallel bases. -/
-def midpointBisectorLength (T : RightTrapezoid) : ℝ :=
+@[expose] def midpointBisectorLength (T : RightTrapezoid) : ℝ :=
   dist T.baseLeftMidpoint T.baseRightMidpoint
 
 /-- Upper sub-trapezoid `Λ₁` formed above the segment connecting the base midpoints. -/
-def topMidpointSubTrapezoid (T : RightTrapezoid) : EuclideanTrapezoid where
+@[expose] def topMidpointSubTrapezoid (T : RightTrapezoid) : EuclideanTrapezoid where
   baseLeft := T.baseLeft / 2
   baseRight := T.baseRight / 2
   height := T.height
@@ -753,7 +769,7 @@ def topMidpointSubTrapezoid (T : RightTrapezoid) : EuclideanTrapezoid where
   height_pos := T.height_pos
 
 /-- Lower sub-trapezoid `Λ₂` formed below the segment connecting the base midpoints. -/
-def bottomMidpointSubTrapezoid (T : RightTrapezoid) : EuclideanTrapezoid where
+@[expose] def bottomMidpointSubTrapezoid (T : RightTrapezoid) : EuclideanTrapezoid where
   baseLeft := T.baseLeft / 2
   baseRight := T.baseRight / 2
   height := T.height
@@ -772,8 +788,10 @@ theorem midpointBisector_equal_areas (T : RightTrapezoid) :
       T.bottomMidpointSubTrapezoid.area =
         (T.toEuclideanTrapezoid.height / 4) *
           (T.toEuclideanTrapezoid.baseLeft + T.toEuclideanTrapezoid.baseRight) := by
-  simp only [topMidpointSubTrapezoid, bottomMidpointSubTrapezoid, toEuclideanTrapezoid,
-    EuclideanTrapezoid.area]
+  change (T.baseLeft / 2 + T.baseRight / 2) * T.height / 2 =
+      (T.height / 4) * (T.baseLeft + T.baseRight) ∧
+    (T.baseLeft / 2 + T.baseRight / 2) * T.height / 2 =
+      (T.height / 4) * (T.baseLeft + T.baseRight)
   constructor <;> ring
 
 /-- Length of the midpoint-joining bisector in terms of `(h, a, b)` and `(c, a, b)`:
@@ -802,8 +820,8 @@ theorem midpointBisectorLength_eq (T : RightTrapezoid) :
 
 /-- Left sub-trapezoid of a right trapezoid under a vertical transversal cut at `x ∈ (0, h)`,
 which is again a right trapezoid. -/
-def leftSubRightTrapezoid (T : RightTrapezoid) (x : ℝ) (hx0 : 0 < x) (hxh : x < T.height) :
-    RightTrapezoid :=
+@[expose] def leftSubRightTrapezoid (T : RightTrapezoid) (x : ℝ) (hx0 : 0 < x)
+    (hxh : x < T.height) : RightTrapezoid :=
   { baseLeft := T.baseLeft, baseRight := T.toEuclideanTrapezoid.transversalLength x, height := x,
     baseLeft_pos := T.baseLeft_pos,
     baseRight_pos := T.toEuclideanTrapezoid.transversalLength_pos (le_of_lt hx0) (le_of_lt hxh),
@@ -811,8 +829,8 @@ def leftSubRightTrapezoid (T : RightTrapezoid) (x : ℝ) (hx0 : 0 < x) (hxh : x 
 
 /-- Right sub-trapezoid of a right trapezoid under a vertical transversal cut at `x ∈ (0, h)`,
 which is again a right trapezoid. -/
-def rightSubRightTrapezoid (T : RightTrapezoid) (x : ℝ) (hx0 : 0 < x) (hxh : x < T.height) :
-    RightTrapezoid :=
+@[expose] def rightSubRightTrapezoid (T : RightTrapezoid) (x : ℝ) (hx0 : 0 < x)
+    (hxh : x < T.height) : RightTrapezoid :=
   { baseLeft := T.toEuclideanTrapezoid.transversalLength x, baseRight := T.baseRight,
     height := T.height - x,
     baseLeft_pos := T.toEuclideanTrapezoid.transversalLength_pos (le_of_lt hx0) (le_of_lt hxh),
@@ -824,10 +842,15 @@ theorem leftSubRightTrapezoid_toEuclideanTrapezoid (T : RightTrapezoid) {x : ℝ
     (hx0 : 0 < x) (hxh : x < T.height) :
     (T.leftSubRightTrapezoid x hx0 hxh).toEuclideanTrapezoid =
       T.toEuclideanTrapezoid.leftSubTrapezoid x hx0 hxh := by
-  ext <;> simp only [leftSubRightTrapezoid, toEuclideanTrapezoid,
-    EuclideanTrapezoid.leftSubTrapezoid, EuclideanTrapezoid.lowerEdge,
-    EuclideanTrapezoid.transversalLength]
-  ring
+  ext
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · change -T.toEuclideanTrapezoid.transversalLength x =
+      (1 - x / T.height) * (-T.baseLeft) + (x / T.height) * (-T.baseRight)
+    simp only [toEuclideanTrapezoid, EuclideanTrapezoid.transversalLength]
+    ring
 
 /-- The right sub-right-trapezoid agrees as a planar trapezoid with the right transversal
 sub-trapezoid of `T`. -/
@@ -835,10 +858,15 @@ theorem rightSubRightTrapezoid_toEuclideanTrapezoid (T : RightTrapezoid) {x : �
     (hx0 : 0 < x) (hxh : x < T.height) :
     (T.rightSubRightTrapezoid x hx0 hxh).toEuclideanTrapezoid =
       T.toEuclideanTrapezoid.rightSubTrapezoid x hx0 hxh := by
-  ext <;> simp only [rightSubRightTrapezoid, toEuclideanTrapezoid,
-    EuclideanTrapezoid.rightSubTrapezoid, EuclideanTrapezoid.lowerEdge,
-    EuclideanTrapezoid.transversalLength]
-  ring
+  ext
+  · rfl
+  · rfl
+  · rfl
+  · change -T.toEuclideanTrapezoid.transversalLength x =
+      (1 - x / T.height) * (-T.baseLeft) + (x / T.height) * (-T.baseRight)
+    simp only [toEuclideanTrapezoid, EuclideanTrapezoid.transversalLength]
+    ring
+  · rfl
 
 /-- When `a ≠ b`, the lower midpoint sub-trapezoid `Λ₂` fails to preserve the right-trapezoid
 shape: neither its top edge `DC` nor its bottom edge `AB` is orthogonal to the left base `AD`. -/
@@ -864,7 +892,7 @@ end RightTrapezoid
 
 /-- Concrete non-degenerate oblique trapezoid (`a = 7`, `b = 1`, `h = 4`, `yA = 1`, `yB = 3`),
 where the Babylonian transversal bisector has exact length `5` at `x = 4 / 3`. -/
-def sampleTrapezoid : EuclideanTrapezoid where
+@[expose] def sampleTrapezoid : EuclideanTrapezoid where
   baseLeft := 7
   baseRight := 1
   height := 4
@@ -876,7 +904,7 @@ def sampleTrapezoid : EuclideanTrapezoid where
 
 /-- Concrete non-degenerate right trapezoid (`a = 7`, `b = 1`, `h = 4`) illustrating both
 bisection formulas. -/
-def sampleRightTrapezoid : RightTrapezoid where
+@[expose] def sampleRightTrapezoid : RightTrapezoid where
   baseLeft := 7
   baseRight := 1
   height := 4

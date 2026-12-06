@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ademir Hujdurović, Đorđe Mitrović, "Some
-   conditions implying stability of graphs", arXiv:2210.15249, https://arxiv.org/abs/2210.15249,
+   conditions implying stability of graphs", arXiv:2210.15249v1, https://arxiv.org/abs/2210.15249,
    DOI: https://doi.org/10.1002/jgt.23018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ This module formalizes the index of instability of canonical bipartite double co
 the non-trivial instability and exact indices of instability of the exceptional Johnson graphs on a
 six-element ground set (`johnsonGraph (Fin 6) 2`, `johnsonGraph (Fin 6) 4`, and
 `johnsonGraph (Fin 6) 3`) from Ademir Hujdurović and Đorđe Mitrović, *Some conditions implying
-stability of graphs* (`arXiv:2210.15249`), under standard Lean axioms.
+stability of graphs* (`arXiv:2210.15249v1`), under standard Lean axioms.
 
 Rather than relying on computer-algebra enumeration of automorphism groups, the indices of
 instability are established conceptually:
@@ -78,12 +78,12 @@ instability are established conceptually:
 ## Source correspondence
 
 * `StabilityConditions2.tex`:
-  * `\label{JohnsonStable}` (lines 391–407, parts (3)–(4) and instability indices):
+  * Theorem 3.7 (lines 391–407, parts (3)–(4) and instability indices):
     `instabilityIndex`, `instabilityIndex_johnsonGraph_six_two`,
     `isGraphNontriviallyUnstable_johnsonGraph_six_two`, `johnsonGraphSixTwoIsoSixFour`,
     `instabilityIndex_johnsonGraph_six_four`, `isGraphNontriviallyUnstable_johnsonGraph_six_four`,
     `instabilityIndex_johnsonGraph_six_three`, `isGraphNontriviallyUnstable_johnsonGraph_six_three`.
-  * `\label{SRGStable}` (lines 464–466, non-vacuity witness):
+  * Proposition 4.3 (lines 464–466, non-vacuity witness):
     `isSRGWith_johnsonGraph_fin_six_two`, `isStronglyRegularGraph_johnsonGraph_fin_six_two`,
     `johnsonGraph_fin_six_two_srg_witness`.
 
@@ -92,7 +92,7 @@ instability are established conceptually:
 None.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph
 open scoped BigOperators Matrix
@@ -111,7 +111,7 @@ noncomputable def instabilityIndex {V : Type*} (X : SimpleGraph V) : ℕ :=
 
 /-- Definitional unfolding of `instabilityIndex`. -/
 lemma instabilityIndex_def {V : Type*} (X : SimpleGraph V) :
-    instabilityIndex X = X.canonicalDoubleCoverAut.index := rfl
+    instabilityIndex X = X.canonicalDoubleCoverAut.index := by rfl
 
 /-- Graph isomorphisms preserve the index of instability. -/
 theorem Iso.instabilityIndex_eq {V W : Type*} {X : SimpleGraph V} {Y : SimpleGraph W}
@@ -166,7 +166,7 @@ def pairAutSubgroup {V : Type*} (X : SimpleGraph V) :
 
 /-- Definitional unfolding of the carrier of `pairAutSubgroup`. -/
 lemma pairAutSubgroup_def {V : Type*} (X : SimpleGraph V) :
-    (pairAutSubgroup X).carrier = {p | X.IsDoubleCoverPairAut p.1 p.2} := rfl
+    (pairAutSubgroup X).carrier = {p | X.IsDoubleCoverPairAut p.1 p.2} := by rfl
 
 /-- Membership characterization for `pairAutSubgroup`. -/
 @[simp, grind =]
@@ -897,12 +897,12 @@ def johnsonGraphSixTwoIsoSixFour :
 /-- Underlying finset of `johnsonGraphSixTwoIsoSixFour s` is the complement `s.1ᶜ`. -/
 @[simp, grind =]
 theorem johnsonGraphSixTwoIsoSixFour_apply_val (s : {s : Finset (Fin 6) // s.card = 2}) :
-    (johnsonGraphSixTwoIsoSixFour s).1 = s.1ᶜ := rfl
+    (johnsonGraphSixTwoIsoSixFour s).1 = s.1ᶜ := by rfl
 
 /-- Underlying finset of `johnsonGraphSixTwoIsoSixFour.symm t` is the complement `t.1ᶜ`. -/
 @[simp, grind =]
 theorem johnsonGraphSixTwoIsoSixFour_symm_apply_val (t : {t : Finset (Fin 6) // t.card = 4}) :
-    (johnsonGraphSixTwoIsoSixFour.symm t).1 = t.1ᶜ := rfl
+    (johnsonGraphSixTwoIsoSixFour.symm t).1 = t.1ᶜ := by rfl
 
 /-- The Johnson graph `johnsonGraph (Fin 6) 4` has exact index of instability `28`. -/
 theorem instabilityIndex_johnsonGraph_six_four :

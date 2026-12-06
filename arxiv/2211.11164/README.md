@@ -17,19 +17,19 @@ $k$-symmetric graphs"*, `arXiv:2211.11164`, *Discrete Mathematics* 347 (2024), 1
 
 All definitions, constructions, lemmas, propositions, theorems, corollaries, and diagram-supported
 examples in Sections 1–5 of `arXiv:2211.11164` (`main_arxiv.tex`)
-are formalized inside `namespace Papers.arxiv_2211_11164` (exported via
-`Papers/arxiv_2211_11164.lean`) and proved strictly under **standard Lean axioms** (`propext`,
-`Classical.choice`, `Quot.sound`), with zero external megatheorems and zero unproved conjecture
-hypotheses.
+are formalized inside `namespace Papers.arxiv_2211_11164` across the four concrete modules below
+and proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`),
+with zero external megatheorems and zero unproved conjecture hypotheses.
 
 Five minor boundary omissions and subscript-sign transcription discrepancies in intermediate and
 corollary statements (Theorem 2.1, Corollary 2.2(b), Proposition 3.2 at $n = 2$, Corollary 5.2(a)
-at $n = 1$, and Corollary 5.5 at $k = 1$) are documented in [Formalization Notes](#formalization-notes) alongside
-compiling counterexamples and sharp repaired theorems.
+at $n = 1$, and Corollary 5.5 at $k = 1$), together with the paper's implicit graph-nonemptiness
+conventions made explicit in Propositions 3.4–3.5 and Theorems 4.2 and 4.5, are documented in
+[Formalization Notes](#formalization-notes) alongside compiling counterexamples and sharp repaired
+theorems.
 
 ## Module Map
 
-- **`Papers/arxiv_2211_11164.lean`** — Top-level umbrella re-exporting all four paper modules.
 - **`Papers/arxiv_2211_11164/ToeplitzPrelim.lean`** (Section 2, *Preliminaries*):
   - Row-minus-column Toeplitz matrices (`rowToeplitz`), the repaired Lv–Huang Toeplitz inversion
     theorem (`thm_toe_repaired`, `thm_toe_repaired_field`), and counterexamples to the un-negated
@@ -107,9 +107,10 @@ compiling counterexamples and sharp repaired theorems.
 This document records five minor statement discrepancies and boundary omissions encountered while
 formalizing `main_arxiv.tex` (`arXiv:2211.11164`, Sunyo Moon and
 Hyungkee Yoo, *"On the Laplacian spectrum of $k$-symmetric graphs"*, *Discrete Mathematics* 347
-(2024), 113681). None of these affect the main theorems of the paper (Theorems 1.1, 1.2, 4.2, 4.5,
-4.6, 5.1, and 5.3). Each item is accompanied by a compiling counterexample to the literal printed
-statement together with the sharp repaired theorem proved under standard Lean axioms.
+(2024), 113681), together with the paper's implicit graph-nonemptiness hypotheses made explicit
+in Lean. None of these affect the main theorems of the paper (Theorems 1.1, 1.2, 4.2, 4.5,
+4.6, 5.1, and 5.3). Each of items 1–5 is accompanied by a compiling counterexample to the literal
+printed statement together with the sharp repaired theorem proved under standard Lean axioms.
 
 ---
 
@@ -215,3 +216,25 @@ statement together with the sharp repaired theorem proved under standard Lean ax
   (`Papers.arxiv_2211_11164.isLaplacianIntegral_cGenGraph_mul_div` and
   `Papers.arxiv_2211_11164.isLaplacianIntegral_cGenGraph_mul_div_of_two_le` in
   `Papers/arxiv_2211_11164/LaplacianIntegralGraphs.lean`).
+
+---
+
+### 6. Implicit Graph and Index Nonemptiness Made Explicit (Propositions 3.4 & 3.5, Theorems 4.2 & 4.5)
+
+- **Printed statements**: Following standard graph-theoretic convention (`main_arxiv.tex` line 65,
+  where graphs have $n$ vertices with $0 = \lambda_n(G)$, and lines 470, 552, where equitable
+  partitions split $V(G)$ into $l$ parts $V(G_1), \dots, V(G_l)$), Moon and Yoo treat graphs and
+  index families as nonempty without stating nonemptiness separately.
+- **Formalization detail**:
+  - In `Papers/arxiv_2211_11164/SymmetricGraph.lean`: Proposition 3.4's indexed union
+    (`IsKSymmetric.sigmaGraph`, `main_arxiv.tex` lines 365–367) carries `[Nonempty ι]`, and
+    Proposition 3.5 (`IsKSymmetric.boxProd` / `IsKSymmetric.boxProdRight`, `main_arxiv.tex`
+    lines 382–384) carries `[Nonempty W]` / `[Nonempty V]`, since an empty factor makes
+    $V(G \square H) = \emptyset$ and breaks $k$-symmetry for $k \ge 2$.
+  - In `Papers/arxiv_2211_11164/EigenvalueOne.lean`: Theorem 4.2 (`lapMultiplicity_kSymmJoinFamily_ge`,
+    `main_arxiv.tex` lines 463–468) and Theorem 4.5 (`lapMultiplicity_one_orbitJoinGraph_ge`,
+    `main_arxiv.tex` lines 541–548) carry `[∀ i, Nonempty (V i)]`. For $k \ge 2$, nonemptiness
+    already follows from `IsKSymmetricAut`; for $k = 1$, an empty vertex type $V_i$ would prevent
+    the cell map $\pi$ from being surjective and would allow $m_G < l - 1$ (e.g., $l = 2, k = 1$
+    with one empty component gives a $1$-vertex join with $m_G(1) = 0 < 1$).
+

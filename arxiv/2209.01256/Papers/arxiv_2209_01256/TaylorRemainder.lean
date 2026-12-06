@@ -55,9 +55,9 @@ standard Lean axioms.
 ## Source correspondence
 
 - `BEZ_verification_sep1.tex` (`arXiv:2209.01256v1`):
-  - Eq. `\label{eq:upperderivative}` (L656–658): `HasDerivativeGrowth`.
-  - Eq. `\label{eq:f1}` (L679–685): `phi_step_taylor_decomp`.
-  - Eqs. (L689–693) & Eq. `\label{eq:errorterm}` (L696): `taylorErrorTerm`,
+  - Eq. (4.4) (L656–658): `HasDerivativeGrowth`.
+  - Eq. (4.7) (L679–685): `phi_step_taylor_decomp`.
+  - Remainder bounds (L689–693) & Eq. (4.8) (L696): `taylorErrorTerm`,
     `abs_phi_step_taylor_sub_le`.
   - Cumulative vanishing limit (L713): `sum_taylorErrorTerm_le`,
     `tendsto_sum_taylorErrorTerm_zero`.
@@ -69,7 +69,7 @@ None for the Taylor remainder and cumulative error estimates themselves; see
 the paper.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -89,7 +89,7 @@ private lemma euclidean_eq_sum_basisVec {K : ℕ} (v : EuclideanSpace ℝ (Fin K
 
 /-- Spatial gradient vector $\partial_x \phi(t, x) \in \mathbb{R}^K$ with coordinates
 $D_x \phi(t, x)(e_i)$. -/
-def spatialGrad {K : ℕ} (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ) (t : ℝ)
+@[expose] def spatialGrad {K : ℕ} (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin K)) : EuclideanSpace ℝ (Fin K) :=
   WithLp.toLp 2 (fun i ↦ fderiv ℝ (φ t) x (basisVec K i))
 
@@ -174,7 +174,7 @@ theorem lipschitzWith_one_of_spatialGrad_nonneg_of_shift {K : ℕ}
 
 /-- Spatial Hessian matrix $D^2_{xx} \phi(t, x) \in \mathbb{R}^{K \times K}$ with entries
 $D^2_x \phi(t, x)(e_i, e_j)$. -/
-def hessianMatrix {K : ℕ} (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ) (t : ℝ)
+@[expose] def hessianMatrix {K : ℕ} (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin K)) : Matrix (Fin K) (Fin K) ℝ :=
   Matrix.of fun i j ↦ fderiv ℝ (fderiv ℝ (φ t)) x (basisVec K i) (basisVec K j)
 
@@ -283,7 +283,7 @@ section DerivativeGrowth
 joint continuity up to $t = 1$, joint $C^3$ smoothness on $(-\varepsilon, 1) \times \mathbb{R}^K$,
 and blowup bounds $|\partial^2_{tt} \phi(t, x)| \le C (1 - t)^{-3/2}$ and
 $\lVert D^3_x \phi(t, x) \rVert + \lVert \partial_t D_x \phi(t, x) \rVert \le C (1 - t)^{-1}$. -/
-def HasDerivativeGrowth {K : ℕ} (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ) (C : ℝ) : Prop :=
+@[expose] def HasDerivativeGrowth {K : ℕ} (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ) (C : ℝ) : Prop :=
   0 < C ∧
   ContinuousOn (Function.uncurry φ) (Set.Icc (0 : ℝ) 1 ×ˢ Set.univ) ∧
   (∃ ε > 0, ContDiffOn ℝ 3 (Function.uncurry φ) (Set.Ioo (-ε) 1 ×ˢ Set.univ)) ∧
@@ -320,7 +320,7 @@ end DerivativeGrowth
 section StepTaylorRemainder
 
 /-- Step Taylor error bound $O(T, n)$ at horizon $T$ and step $n$. -/
-def taylorErrorTerm (C : ℝ) (T n : ℕ) : ℝ :=
+@[expose] def taylorErrorTerm (C : ℝ) (T n : ℕ) : ℝ :=
   C * ((∫ s in (0 : ℝ)..(1 / (T : ℝ)),
           (1 / (T : ℝ) - s) / (1 - (n : ℝ) / (T : ℝ) - s) ^ ((3 : ℝ) / 2)) +
         Real.sqrt T * (∫ s in (0 : ℝ)..(1 / (T : ℝ)),

@@ -50,8 +50,7 @@ Wang, Lu, Lan, Ge, and Zhang (`arXiv:2201.12238v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section IV (, ,
-, lines 256–287) of
+Corresponds to Section IV (Algorithm 1 and Construction 3, lines 256–287) of
 `Coding-for-locally-balanced-ISIT.tex`.
 
 ## Formalization Notes
@@ -60,7 +59,7 @@ None in this module (the unbounded search-horizon remark in Construction 3 is fo
 `GraphSearchRateLimit.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12238
 
@@ -91,7 +90,7 @@ def peelStep (ℓ δ m s : ℕ) (V : Finset (Fin m → ZMod 2)) : Finset (Fin m 
 lemma peelStep_def (ℓ δ m s : ℕ) (V : Finset (Fin m → ZMod 2)) :
     peelStep ℓ δ m s V =
       V.filter fun u ↦
-        2 ^ s ≤ (V.filter fun v ↦ (Coding.concatLocallyBalancedDigraph ℓ δ m).Adj u v).card :=
+        2 ^ s ≤ (V.filter fun v ↦ (Coding.concatLocallyBalancedDigraph ℓ δ m).Adj u v).card := by
   rfl
 
 /-- Membership characterization for `peelStep`. -/
@@ -104,8 +103,8 @@ lemma mem_peelStep (ℓ δ m s : ℕ) (V : Finset (Fin m → ZMod 2)) (u : Fin m
 
 /-- `peelStep` returns a subset of its input vertex set. -/
 theorem peelStep_subset (ℓ δ m s : ℕ) (V : Finset (Fin m → ZMod 2)) :
-    peelStep ℓ δ m s V ⊆ V :=
-  Finset.filter_subset _ V
+    peelStep ℓ δ m s V ⊆ V := by
+  exact Finset.filter_subset _ V
 
 /-- `peelStep` is monotone with respect to set inclusion. -/
 theorem peelStep_mono (ℓ δ m s : ℕ) {S V : Finset (Fin m → ZMod 2)} (hSV : S ⊆ V) :
@@ -124,7 +123,7 @@ def outCore (ℓ δ m s : ℕ) : Finset (Fin m → ZMod 2) :=
 
 /-- Definitional unfolding of `outCore`. -/
 lemma outCore_def (ℓ δ m s : ℕ) :
-    outCore ℓ δ m s = (peelStep ℓ δ m s)^[2 ^ m] Finset.univ :=
+    outCore ℓ δ m s = (peelStep ℓ δ m s)^[2 ^ m] Finset.univ := by
   rfl
 
 private lemma iterate_succ_eq_of_subset {α : Type*}
@@ -237,7 +236,7 @@ def algorithm1OutDegExp (ℓ δ m : ℕ) : ℕ :=
 /-- Definitional unfolding of `algorithm1OutDegExp`. -/
 lemma algorithm1OutDegExp_def (ℓ δ m : ℕ) :
     algorithm1OutDegExp ℓ δ m =
-      (Finset.Icc 0 m).sup fun s ↦ if (outCore ℓ δ m s).Nonempty then s else 0 :=
+      (Finset.Icc 0 m).sup fun s ↦ if (outCore ℓ δ m s).Nonempty then s else 0 := by
   rfl
 
 /-- For `Even ℓ` and `0 < δ`, `outCore ℓ δ m (algorithm1OutDegExp ℓ δ m)` is nonempty. -/
@@ -307,8 +306,8 @@ noncomputable def tableOfCardLe {s m : ℕ} (S : Finset (Fin m → ZMod 2))
 /-- Every image of `tableOfCardLe S hle` belongs to `S`. -/
 lemma tableOfCardLe_mem {s m : ℕ} (S : Finset (Fin m → ZMod 2))
     (hle : 2 ^ s ≤ S.card) (b : Fin s → ZMod 2) :
-    tableOfCardLe S hle b ∈ S :=
-  (Fintype.equivFinOfCardEq (Fintype.card_coe S) |>.symm
+    tableOfCardLe S hle b ∈ S := by
+  exact (Fintype.equivFinOfCardEq (Fintype.card_coe S) |>.symm
     (Fin.castLE hle (Fintype.equivFinOfCardEq (by simp) b))).2
 
 /-- Left inverse to `tableOfCardLe S hle`. -/
@@ -522,42 +521,53 @@ theorem graphSearchEncode_injective (ℓ δ m : ℕ) (hℓ : Even ℓ) (hδ : 0 
     Function.Injective (graphSearchEncode ℓ δ m hℓ hδ k) :=
   Function.LeftInverse.injective (graphSearchDecode_graphSearchEncode ℓ δ m hℓ hδ k)
 
-/-- Every codeword produced by `graphSearchEncode` for `ℓ ≤ m + 1` and `1 ≤ k` belongs to
+/-- Every codeword produced by `graphSearchEncode` for `ℓ ≤ m + 1` and arbitrary `k` belongs to
 `Coding.locallyBalancedWords (k * m) ℓ δ`. -/
 theorem graphSearchEncode_mem_locallyBalancedWords (ℓ δ m : ℕ) (hℓ : Even ℓ) (hδ : 0 < δ)
-    (hm : ℓ ≤ m + 1) (k : ℕ) (hk : 1 ≤ k)
+    (hm : ℓ ≤ m + 1) (k : ℕ)
     (x : Fin (k * algorithm1OutDegExp ℓ δ m) → ZMod 2) :
     graphSearchEncode ℓ δ m hℓ hδ k x ∈ Coding.locallyBalancedWords (k * m) ℓ δ := by
   rw [Coding.mem_locallyBalancedWords]
-  dsimp only [graphSearchEncode]
-  set b := splitBlocks k (algorithm1OutDegExp ℓ δ m) x
-  set w : Fin k → (Fin m → ZMod 2) := fun t ↦ (walkEncodeAux ℓ δ m hℓ hδ k b t).1
-  refine Coding.isLocallyBalanced_concatWords_of_adj hm hk w ?_ ?_
-  · intro t ht
-    have hsucc := walkEncodeAux_succ ℓ δ m hℓ hδ k t ht b
-    have hw : w ⟨t + 1, ht⟩ =
-        (stepVertex ℓ δ m (walkEncodeAux ℓ δ m hℓ hδ k b ⟨t, by omega⟩) (b ⟨t + 1, ht⟩)).1 :=
-      congr_arg Subtype.val hsucc
-    rw [hw]
-    dsimp only [stepVertex]
-    have hmem := tableOfCardLe_mem
-      (outNeighborsIn ℓ δ m (outCore ℓ δ m (algorithm1OutDegExp ℓ δ m))
-        (walkEncodeAux ℓ δ m hℓ hδ k b ⟨t, by omega⟩).1)
-      (outCore_minOutDegree_ge ℓ δ m (algorithm1OutDegExp ℓ δ m)
-        (walkEncodeAux ℓ δ m hℓ hδ k b ⟨t, by omega⟩).1
-        (walkEncodeAux ℓ δ m hℓ hδ k b ⟨t, by omega⟩).2)
-      (b ⟨t + 1, ht⟩)
-    exact (Finset.mem_filter.mp hmem).2
-  · have hmemC : w ⟨k - 1, by omega⟩ ∈ outCore ℓ δ m (algorithm1OutDegExp ℓ δ m) :=
-      (walkEncodeAux ℓ δ m hℓ hδ k b ⟨k - 1, by omega⟩).2
-    have hdeg := outCore_minOutDegree_ge ℓ δ m (algorithm1OutDegExp ℓ δ m) _ hmemC
-    have hpos : 0 < ((outCore ℓ δ m (algorithm1OutDegExp ℓ δ m)).filter
-        fun v ↦ (Coding.concatLocallyBalancedDigraph ℓ δ m).Adj
-          (w ⟨k - 1, by omega⟩) v).card := by
-      have h1 : 1 ≤ 2 ^ algorithm1OutDegExp ℓ δ m := Nat.one_le_two_pow
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · by_cases hℓ_pos : 0 < ℓ
+    · exact Coding.isLocallyBalanced_of_lt (by simpa using hℓ_pos) _
+    · have hℓ0 : ℓ = 0 := by omega
+      subst hℓ0
+      rw [Coding.isLocallyBalanced_iff_two_mul_int]
+      intro i hi
+      have hwt :
+          hammingNorm (Coding.wordSlice (graphSearchEncode 0 δ m hℓ hδ 0 x) i 0 hi) = 0 := by
+        simp [hammingNorm]
       omega
-    rcases Finset.card_pos.mp hpos with ⟨v, hv⟩
-    exact ⟨v, (Finset.mem_filter.mp hv).2⟩
+  · dsimp only [graphSearchEncode]
+    set b := splitBlocks k (algorithm1OutDegExp ℓ δ m) x
+    set w : Fin k → (Fin m → ZMod 2) := fun t ↦ (walkEncodeAux ℓ δ m hℓ hδ k b t).1
+    refine Coding.isLocallyBalanced_concatWords_of_adj hm hk w ?_ ?_
+    · intro t ht
+      have hsucc := walkEncodeAux_succ ℓ δ m hℓ hδ k t ht b
+      have hw : w ⟨t + 1, ht⟩ =
+          (stepVertex ℓ δ m (walkEncodeAux ℓ δ m hℓ hδ k b ⟨t, by omega⟩) (b ⟨t + 1, ht⟩)).1 :=
+        congr_arg Subtype.val hsucc
+      rw [hw]
+      dsimp only [stepVertex]
+      have hmem := tableOfCardLe_mem
+        (outNeighborsIn ℓ δ m (outCore ℓ δ m (algorithm1OutDegExp ℓ δ m))
+          (walkEncodeAux ℓ δ m hℓ hδ k b ⟨t, by omega⟩).1)
+        (outCore_minOutDegree_ge ℓ δ m (algorithm1OutDegExp ℓ δ m)
+          (walkEncodeAux ℓ δ m hℓ hδ k b ⟨t, by omega⟩).1
+          (walkEncodeAux ℓ δ m hℓ hδ k b ⟨t, by omega⟩).2)
+        (b ⟨t + 1, ht⟩)
+      exact (Finset.mem_filter.mp hmem).2
+    · have hmemC : w ⟨k - 1, by omega⟩ ∈ outCore ℓ δ m (algorithm1OutDegExp ℓ δ m) :=
+        (walkEncodeAux ℓ δ m hℓ hδ k b ⟨k - 1, by omega⟩).2
+      have hdeg := outCore_minOutDegree_ge ℓ δ m (algorithm1OutDegExp ℓ δ m) _ hmemC
+      have hpos : 0 < ((outCore ℓ δ m (algorithm1OutDegExp ℓ δ m)).filter
+          fun v ↦ (Coding.concatLocallyBalancedDigraph ℓ δ m).Adj
+            (w ⟨k - 1, by omega⟩) v).card := by
+        have h1 : 1 ≤ 2 ^ algorithm1OutDegExp ℓ δ m := Nat.one_le_two_pow
+        omega
+      rcases Finset.card_pos.mp hpos with ⟨v, hv⟩
+      exact ⟨v, (Finset.mem_filter.mp hv).2⟩
 
 end WalkEncoderDecoder
 

@@ -25,8 +25,8 @@ Lazarus, Bayen, and Pavone (`arXiv:2210.15907v1`):
   contradiction engine combining ineligible lane monotonicity with KKT multiplier conservation over
   eligible user groups.
 - `cbcp_edgeFlow_le_of_tolls_budgets` and `cbcp_edgeFlow_le_of_uniform_tolls`: unified
-  comparative comparison theorems covering Lemma 4, Lemma 5
-  (`\label{lem:TollMonotonicity}` and its uniform-toll footnote), and Lemma 6.
+  comparative comparison theorems covering Lemma 4, Lemma 5 (and its uniform-toll footnote),
+  and Lemma 6.
 - `eq_edgeFlow_of_isCBCPEquilibrium`, `eq_edgeFlow_of_isCBCPEquilibrium_of_strictConvexOn`,
   `uniqueEquilibriumEdgeFlow`, and `uniqueEquilibriumEdgeFlow_spec`: uniqueness of aggregate
   equilibrium edge flows across all CBCP `(τ, B)`-equilibria even with time-varying eligible VoTs.
@@ -48,7 +48,7 @@ Lazarus, Bayen, and Pavone (`arXiv:2210.15907v1`):
 
 Corresponds to `Jalota.ea.Arxiv_Oct27_2022.tex` (`\arxivtrue`):
 
-- Lemma 4 (`\label{lem:uniqueness-edge}`, Appendix C.3 `\label{apdx:edge-uniquenessPf}`) and its
+- Lemma 4 (Section 4.1, Appendix C.3) and its
   strict-convexity remark: `eq_edgeFlow_of_isCBCPEquilibrium` and
   `eq_edgeFlow_of_isCBCPEquilibrium_of_strictConvexOn`.
 
@@ -60,7 +60,7 @@ monotonicity (`strictMonoOn_of_strictConvexOn_monotoneOn`) but fails under Secti
 weak monotonicity alone (see `Papers.arxiv_2210_15907.Errata`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_15907
 
@@ -95,6 +95,7 @@ theorem eligibleEdgeFlow_lt_of_edgeFlow_lt {GE GI : Type*} [Fintype GE] [Fintype
     (hyLow : IsCBCPEquilibrium v l τLow BLow yLow) {t : Fin T}
     (hτ_t : τLow t ≤ τHigh t) (hflow : edgeFlow yLow (0, t) < edgeFlow yHigh (0, t)) :
     eligibleEdgeFlow yLow 0 t < eligibleEdgeFlow yHigh 0 t := by
+  rw [isCBCPEquilibrium_def] at hyHigh hyLow
   have hx1 : edgeFlow yHigh (1, t) < edgeFlow yLow (1, t) := by
     linarith [edgeFlow_add_eq hyHigh.1 t, edgeFlow_add_eq hyLow.1 t]
   have hl0 : l 0 (edgeFlow yLow (0, t)) < l 0 (edgeFlow yHigh (0, t)) :=
@@ -234,6 +235,7 @@ theorem cbcp_edgeFlow_le_of_tolls_budgets {GE GI : Type*} [Fintype GE] [Fintype 
     Finset.univ.filter (fun t ↦ edgeFlow yLow (0, t) < edgeFlow yHigh (0, t))
   refine eligible_swap_contradiction (yHigh := yHigh) (yLow := yLow) (w := τLow) hτLow
     (fun t ht ↦ eligibleEdgeFlow_lt_of_edgeFlow_lt hv hl hyHigh hyLow (hτ_le t) ht) ?_ hS
+  rw [isCBCPEquilibrium_def] at hyHigh hyLow
   intro g ⟨t₁, ht₁, hgt₁⟩
   obtain ⟨_, μH, hμH0, _, hμH_pos, hμH_lt⟩ :=
     (isOptimalEligible_iff_threshold hτHigh hBHigh).mp (hyHigh.2.2 g)
@@ -260,6 +262,7 @@ theorem cbcp_edgeFlow_le_of_tolls_budgets {GE GI : Type*} [Fintype GE] [Fintype 
   obtain ⟨hμ_lt, _⟩ := hμ_strict t₁ ht₁ hgt₁
   have hμL_pos : 0 < μL := lt_of_le_of_lt hμH0 hμ_lt
   have hbud_eq : ∑ t : Fin T, τLow t * yLow (.inl g, t, 0) = BLow := by
+    simp only [GameTheory.blockSlice_apply] at hμL_slack
     have hdiff : BLow - ∑ t : Fin T, τLow t * yLow (.inl g, t, 0) = 0 :=
       (mul_eq_zero.mp hμL_slack).resolve_left hμL_pos.ne'
     linarith
@@ -317,6 +320,7 @@ theorem cbcp_edgeFlow_le_of_uniform_tolls {GE GI : Type*} [Fintype GE] [Fintype 
   rcases eq_or_lt_of_le hcLow with rfl | hcL_pos
   · obtain ⟨t₀, ht₀⟩ := hS
     have h_elig := eligibleEdgeFlow_lt_of_edgeFlow_lt hv hl hyHigh hyLow hc_le ht₀
+    rw [isCBCPEquilibrium_def] at hyHigh hyLow
     have hex : ∃ g : GE, yLow (.inl g, t₀, 0) < yHigh (.inl g, t₀, 0) := by
       by_contra! hle
       have : ∑ g : GE, yHigh (.inl g, t₀, 0) ≤ ∑ g : GE, yLow (.inl g, t₀, 0) :=
@@ -342,6 +346,7 @@ theorem cbcp_edgeFlow_le_of_uniform_tolls {GE GI : Type*} [Fintype GE] [Fintype 
     refine eligible_swap_contradiction (yHigh := yHigh) (yLow := yLow) (w := fun _ ↦ 1)
       (fun _ ↦ zero_le_one)
       (fun t ht ↦ eligibleEdgeFlow_lt_of_edgeFlow_lt hv hl hyHigh hyLow hc_le ht) ?_ hS
+    rw [isCBCPEquilibrium_def] at hyHigh hyLow
     intro g ⟨t₁, ht₁, hgt₁⟩
     obtain ⟨_, μH, hμH0, _, hμH_pos, hμH_lt⟩ :=
       (isOptimalEligible_iff_threshold (fun _ ↦ hcHigh) hBHigh).mp (hyHigh.2.2 g)
@@ -361,6 +366,7 @@ theorem cbcp_edgeFlow_le_of_uniform_tolls {GE GI : Type*} [Fintype GE] [Fintype 
       linarith [mul_nonneg hμH0 hcHigh]
     have hbud_L : ∑ t : Fin T, yLow (.inl g, t, 0) = BLow / cLow := by
       have hsum : ∑ t : Fin T, cLow * yLow (.inl g, t, 0) = BLow := by
+        simp only [GameTheory.blockSlice_apply] at hμL_slack
         have hd : BLow - ∑ t : Fin T, cLow * yLow (.inl g, t, 0) = 0 :=
           (mul_eq_zero.mp hμL_slack).resolve_left hμL_pos.ne'
         linarith
@@ -416,6 +422,7 @@ theorem eq_edgeFlow_of_isCBCPEquilibrium {GE GI : Type*} [Fintype GE] [Fintype G
   ext ⟨e, t⟩
   have h0 : edgeFlow y₁ (0, t) = edgeFlow y₂ (0, t) := le_antisymm (hle12 t) (hle21 t)
   have h1 : edgeFlow y₁ (1, t) = edgeFlow y₂ (1, t) := by
+    rw [isCBCPEquilibrium_def] at hy₁ hy₂
     linarith [edgeFlow_add_eq hy₁.1 t, edgeFlow_add_eq hy₂.1 t]
   fin_cases e <;> [exact h0; exact h1]
 
@@ -444,7 +451,7 @@ theorem uniqueEquilibriumEdgeFlow_def (GE GI : Type*) [Fintype GE] [Fintype GI] 
     (v : Fin T → GE ⊕ GI → ℝ) (l : Fin 2 → ℝ → ℝ) (τ : Fin T → ℝ) (B : ℝ) :
     uniqueEquilibriumEdgeFlow GE GI v l τ B =
       let _ := Classical.propDecidable (∃ y : Flow GE GI T, IsCBCPEquilibrium v l τ B y)
-      if h : ∃ y : Flow GE GI T, IsCBCPEquilibrium v l τ B y then edgeFlow h.choose else 0 := rfl
+      if h : ∃ y : Flow GE GI T, IsCBCPEquilibrium v l τ B y then edgeFlow h.choose else 0 := by rfl
 
 /-- Specification of `uniqueEquilibriumEdgeFlow`: for every CBCP `(τ, B)`-equilibrium `y`,
 `edgeFlow y = uniqueEquilibriumEdgeFlow GE GI v l τ B`. -/

@@ -15,6 +15,7 @@ public import Papers.arxiv_2202_05837.SimplicialGluing
 public import PaperLib.NumericalAnalysis.FiniteElement.SimplexLattice
 public import PaperLib.NumericalAnalysis.FiniteElement.SimplicialLagrange
 
+import Papers.arxiv_2202_05837.JetCalculus
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -41,7 +42,7 @@ $S_{n+1}$-equivariant barycentric sub-simplex lifting on `stdSimplex` for
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05837
 
@@ -152,6 +153,7 @@ theorem exists_mem_Ioo_isUnisolvent {E ι : Type*} [NormedAddCommGroup E] [Norme
   rwa [← hD_eval t]
 
 /-- Canonical `t ∈ Set.Ioo (0 : ℝ) 1` selected by polynomial determinant transport. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyDetParam {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {k : ℕ} {P : Submodule ℝ (E → ℝ)} [Module.Finite ℝ P]
     (hP : P ≤ Module.polyFunSubmodule E k) [Fintype ι]
@@ -188,6 +190,7 @@ end DetTransport
 section ReferenceSimplex
 
 /-- Vertices of the standard unit right `n`-simplex in `Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def stdSimplexPts (n : ℕ) : Fin (n + 1) → (Fin n → ℝ) :=
   Fin.lastCases 0 (fun j ↦ Pi.single j 1)
 
@@ -215,10 +218,11 @@ theorem stdSimplexPts_independent (n : ℕ) : AffineIndependent ℝ (stdSimplexP
     simpa [Pi.single_apply] using congrFun hg j
 
 /-- Canonical standard unit right `n`-simplex on `Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def stdSimplex (n : ℕ) : Affine.Simplex ℝ (Fin n → ℝ) n :=
   ⟨stdSimplexPts n, stdSimplexPts_independent n⟩
 
-theorem stdSimplex_points (n : ℕ) : (stdSimplex n).points = stdSimplexPts n := rfl
+theorem stdSimplex_points (n : ℕ) : (stdSimplex n).points = stdSimplexPts n := by rfl
 
 theorem refAffineEquiv_stdSimplex_eq_refl (n : ℕ) :
     (stdSimplex n).refAffineEquiv (Module.finrank_fin_fun ℝ) = AffineEquiv.refl ℝ (Fin n → ℝ) := by
@@ -248,13 +252,14 @@ theorem baryCoord_stdSimplex_last (n : ℕ) (x : Fin n → ℝ) :
   linarith
 
 /-- Barycentric affine combination of vertices of `T` with weights `w`. -/
+@[nolint defsWithUnderscore]
 noncomputable def baryPoint {E : Type*} [AddCommGroup E] [Module ℝ E] {d : ℕ}
     (T : Affine.Simplex ℝ E d) (w : Fin (d + 1) → ℝ) : E :=
   Finset.univ.affineCombination ℝ T.points w
 
 theorem baryPoint_def {E : Type*} [AddCommGroup E] [Module ℝ E] {d : ℕ}
     (T : Affine.Simplex ℝ E d) (w : Fin (d + 1) → ℝ) :
-    baryPoint T w = Finset.univ.affineCombination ℝ T.points w := rfl
+    baryPoint T w = Finset.univ.affineCombination ℝ T.points w := by rfl
 
 theorem baryPoint_eq_sum_smul {E : Type*} [AddCommGroup E] [Module ℝ E] {d : ℕ}
     (T : Affine.Simplex ℝ E d) (w : Fin (d + 1) → ℝ) (hw : ∑ i : Fin (d + 1), w i = 1) :
@@ -290,8 +295,9 @@ theorem baryPoint_mem_interior_iff {E : Type*} [AddCommGroup E] [Module ℝ E] {
 theorem baryCoord_baryPoint {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {d : ℕ} (T : Affine.Simplex ℝ E d) (hdim : Module.finrank ℝ E = d)
     {w : Fin (d + 1) → ℝ} (hw : ∑ i : Fin (d + 1), w i = 1) (i : Fin (d + 1)) :
-    baryCoord T hdim i (baryPoint T w) = w i :=
-  (simplexBaryBasis T hdim).coord_apply_combination_of_mem (Finset.mem_univ i) hw
+    baryCoord T hdim i (baryPoint T w) = w i := by
+  rw [baryPoint_def]
+  exact baryCoord_affineCombination_of_mem T hdim hw i
 
 theorem refAffineEquiv_baryPoint {E : Type*} [AddCommGroup E] [Module ℝ E]
     [FiniteDimensional ℝ E] {d : ℕ} (T : Affine.Simplex ℝ E d) (hdim : Module.finrank ℝ E = d)
@@ -344,6 +350,7 @@ theorem baryPoint_face_eq {E : Type*} [AddCommGroup E] [Module ℝ E] {d m' : �
           Finset.sum_subset (Finset.subset_univ I) fun v _ hv ↦ by simp [w, hv]
 
 /-- Equivariant lifting of sub-simplex weights supported on `F` to `Fin (n + 1) → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def liftFaceWeights {n m' : ℕ} (F : Finset (Fin (n + 1))) (hF : F.card = m' + 1)
     (w_fn : (Fin (m' + 1) → ℕ) → Fin (m' + 1) → ℝ) (b : Fin (n + 1) → ℕ) :
     Fin (n + 1) → ℝ :=
@@ -356,7 +363,7 @@ theorem liftFaceWeights_def {n m' : ℕ} (F : Finset (Fin (n + 1))) (hF : F.card
     (v : Fin (n + 1)) :
     liftFaceWeights F hF w_fn b v = if hv : v ∈ F then
       w_fn (fun j ↦ b (F.orderEmbOfFin hF j)) ((F.orderIsoOfFin hF).symm ⟨v, hv⟩)
-    else 0 := rfl
+    else 0 := by rfl
 
 @[simp]
 theorem liftFaceWeights_of_notMem {n m' : ℕ} (F : Finset (Fin (n + 1))) (hF : F.card = m' + 1)
@@ -465,11 +472,20 @@ theorem sum_liftFaceWeights {n m' : ℕ} {F : Finset (Fin (n + 1))} (hF : F.card
   sum_liftFaceWeights_of_eq_one hF w_fn b (hw _)
 
 /-- Affine automorphism of `Fin d → ℝ` permuting vertices of `stdSimplex d` by `σ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simplexPermEquiv (d : ℕ) (σ : Equiv.Perm (Fin (d + 1))) :
     (Fin d → ℝ) ≃ᵃ[ℝ] (Fin d → ℝ) :=
   let Tperm : Affine.Simplex ℝ (Fin d → ℝ) d :=
     ⟨stdSimplexPts d ∘ σ, (stdSimplexPts_independent d).comp_embedding σ.toEmbedding⟩
   Tperm.refAffineEquiv (Module.finrank_fin_fun ℝ)
+
+theorem simplexPermEquiv_apply (d : ℕ) (σ : Equiv.Perm (Fin (d + 1))) (y : Fin d → ℝ) :
+    simplexPermEquiv d σ y =
+      (1 - ∑ j : Fin d, y j) • stdSimplexPts d (σ (Fin.last d)) +
+        ∑ j : Fin d, y j • stdSimplexPts d (σ (Fin.castSucc j)) :=
+  (⟨stdSimplexPts d ∘ σ, (stdSimplexPts_independent d).comp_embedding
+    σ.toEmbedding⟩ : Affine.Simplex ℝ (Fin d → ℝ) d).refAffineEquiv_apply_eq_barycentric
+    (Module.finrank_fin_fun ℝ) y
 
 theorem simplexPermEquiv_zero (d : ℕ) (σ : Equiv.Perm (Fin (d + 1))) :
     simplexPermEquiv d σ 0 = stdSimplexPts d (σ (Fin.last d)) := by

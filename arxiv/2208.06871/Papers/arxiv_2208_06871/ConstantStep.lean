@@ -12,8 +12,9 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2208_06871.AdaptiveStep
+public import PaperLib.Optimization.MonotoneOperator.MaximalMonotone
 
+import Papers.arxiv_2208_06871.AdaptiveStep
 import PaperLib.Optimization.FirstOrder.SubsequenceRecurrence
 import Mathlib.Analysis.InnerProductSpace.Convex
 import Mathlib.Topology.Algebra.Order.LiminfLimsup
@@ -57,24 +58,25 @@ Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`, `IRST.tex`):
 ## Source correspondence
 
 Anchored to `IRST.tex` (`arXiv:2208.06871v4`):
-- `\label{AL1A**}` (lines 393–399, constant-stepsize anchored FRB splitting iteration):
+- Algorithm 3.6 (`IRST.tex:393-399`, constant-stepsize anchored FRB splitting iteration):
   `constStepAnchoredFRBState`, `constStepAnchoredFRBState_def`, `constStepAnchoredFRBState_zero`,
   `constStepAnchoredFRBState_succ`, `constStepAnchoredFRBSeq`, `constStepAnchoredFRBSeq_def`,
   `constStepAnchoredFRBSeq_zero`, `constStepAnchoredFRBSeq_one`,
   `constStepAnchoredFRBSeq_add_two`, `constStepAnchoredFRBSeq_succ_of_one_le`.
-- Remark 3.7 (lines 403–405, boundedness and strong convergence to
-  $P_{(S + T)^{-1}(0)}\hat{v}$ under `\label{AS1}` and sharpness of anchoring conditions):
+- Remark 3.7 (`IRST.tex:403-405`, boundedness and strong convergence to
+  $P_{(S + T)^{-1}(0)}\hat{v}$ under Assumption 3.1 and sharpness of anchoring conditions):
   `isBounded_range_constStepAnchoredFRBSeq`, `tendsto_constStepAnchoredFRBSeq`,
   `constStepAnchoredFRBSeq_not_tendsto_without_sigma_zero`,
   `constStepAnchoredFRBSeq_not_tendsto_without_sigma_div`.
 
 ## Formalization Notes
 
-In Remark 3.7 (lines 403–405 of `arXiv:2208.06871v4`), the anchoring conditions
-$\lim_{n \to \infty} \sigma_n = 0$ and $\sum_{n=1}^\infty \sigma_n = \infty$ from `\label{lem1}`
-and `\label{THM1}` are omitted from the literal statement (left implicit in the reference to those
-arguments); they are stated explicitly in `isBounded_range_constStepAnchoredFRBSeq` and
-`tendsto_constStepAnchoredFRBSeq`, and their necessity under `\label{AS1}` and `\label{AL1A**}` is
+In Remark 3.7 (`IRST.tex:403-405` of `arXiv:2208.06871v4`), the anchoring conditions
+$\lim_{n \to \infty} \sigma_n = 0$ and $\sum_{n=1}^\infty \sigma_n = \infty$ from Lemma 3.4
+(`IRST.tex:227-228`) and Theorem 3.5 (`IRST.tex:306-307`) are omitted from the literal statement
+(left implicit in the reference to those arguments); they are stated explicitly in
+`isBounded_range_constStepAnchoredFRBSeq` and `tendsto_constStepAnchoredFRBSeq`, and their
+necessity under Assumption 3.1 (`IRST.tex:187-194`) and Algorithm 3.6 (`IRST.tex:393-399`) is
 proved by counterexample in `constStepAnchoredFRBSeq_not_tendsto_without_sigma_zero` and
 `constStepAnchoredFRBSeq_not_tendsto_without_sigma_div` (documented in
 `README.md#formalization-notes`).

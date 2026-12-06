@@ -24,26 +24,26 @@ This module formalizes the core theoretical results of Sections 1.1, 1.2, 3, and
 Gopalan, Nina Narodytska, Omer Reingold, Vatsal Sharan, and Udi Wieder, *"KL Divergence Estimation
 with Multi-group Attribution"* (`arXiv:2202.13576v1`):
 
-1. **Chain rule for relative entropy on a measurable event** (`\label{lem:chain-rule}`):
+1. **Chain rule for relative entropy on a measurable event** (Lemma 1.1):
    `Papers.arxiv_2202_13576.klDiv_eq_binaryKL_add_cond` (on general measurable spaces) and
    `Papers.arxiv_2202_13576.klDivReal_eq_binaryKLReal_add_cond` (real-valued version).
-2. **Estimator equivalence and the Pythagorean property** (`\label{lem:eq-est}`,
-   `\eqref{eq:est1}`, `\eqref{eq:est2}`, `\eqref{eq:est2.1}`):
+2. **Estimator equivalence and the Pythagorean property** (Lemma 1.4,
+   Eqs. `(9)`, `(10)`, `(11)`):
    `Papers.arxiv_2202_13576.klEstimatorOne`, `Papers.arxiv_2202_13576.klEstimatorTwo`, and
    `Papers.arxiv_2202_13576.klEstimator_tfae`.
-3. **Partition reweighting properties** (`\label{lem:partition}`):
+3. **Partition reweighting properties** (Lemma 3.3):
    `Papers.arxiv_2202_13576.partitionReweighting_apply_cell_eq`,
    `Papers.arxiv_2202_13576.cond_partitionReweighting_eq_cond`, and
    `Papers.arxiv_2202_13576.partitionReweighting_real_inter_cell`.
 4. **Multiaccuracy, conditional statistical closeness, and approximate Pythagorean theorem**
-   (`\label{lem:exp-close}`, `\label{lem:stat}`, `\label{lem:pyth}`):
+   (Lemma A.2, Lemma 4.2, Lemma 4.3):
    `Papers.arxiv_2202_13576.isMultiaccurate_partitionReweighting`,
    `Papers.arxiv_2202_13576.sum_abs_cond_partitionReweighting_sub_le`,
    `Papers.arxiv_2202_13576.abs_sum_cond_partitionReweighting_sub_le`, and
    `Papers.arxiv_2202_13576.abs_cond_pythagorean_partitionReweighting_le`.
 5. **Main theorem: multi-group attribution from approximate multicalibration**
-   (`\label{thm:att-mcab}`): `isApproxMultiGroupAttribution_partitionReweighting`.
-6. **Log-weight sandwiching bounds** (`\label{cor:sandwich}`, `\eqref{eq:our-sandwich}`):
+   (Theorem 4.1): `isApproxMultiGroupAttribution_partitionReweighting`.
+6. **Log-weight sandwiching bounds** (Corollary 4.4, Eq. `(13)`):
    `Papers.arxiv_2202_13576.condLogWeightExpectation_le_of_isMultiaccurate`,
    `Papers.arxiv_2202_13576.le_condLogWeightExpectation_of_isApproxMultiGroupAttribution`,
    `Papers.arxiv_2202_13576.condLogWeightExpectation_sandwich`, and
@@ -67,14 +67,11 @@ with Multi-group Attribution"* (`arXiv:2202.13576v1`):
 
 ## Source correspondence
 
-* `new_introduction.tex`: `\label{lem:chain-rule}`,
-  `\eqref{eq:est1}`, `\eqref{eq:est2}`, `\eqref{eq:est2.1}`, `\label{lem:eq-est}`.
-* `overview.tex`: `\eqref{eq:our-sandwich}` (lines 20–26).
-* `newdefs.tex`: `\label{lem:partition}` (lines 44–52).
-* `multicalibration.tex`: `\label{thm:att-mcab}`,
-  `\label{lem:stat}` (`\eqref{eq:sd}`), `\label{lem:pyth}`, `\label{cor:sandwich}`.
-* `arxiv_app.tex`: proofs of `\label{lem:chain-rule}` and
-  `\label{lem:exp-close}`.
+* `new_introduction.tex`: Lemma 1.1, Eqs. `(9)`, `(10)`, `(11)`, Lemma 1.4.
+* `overview.tex`: Eq. `(13)` (lines 20–26).
+* `newdefs.tex`: Lemma 3.3 (lines 44–52).
+* `multicalibration.tex`: Theorem 4.1, Lemma 4.2 (Eq. `(19)`), Lemma 4.3, Corollary 4.4.
+* `arxiv_app.tex`: proofs of Lemma 1.1 and Lemma A.2.
 -/
 
 public section
@@ -84,7 +81,7 @@ open scoped ENNReal NNReal
 
 namespace Papers.arxiv_2202_13576
 
-/-! ### Chain rule on a measurable event (`\label{lem:chain-rule}`) -/
+/-! ### Chain rule on a measurable event (Lemma 1.1) -/
 
 section ChainRuleEvent
 
@@ -197,7 +194,7 @@ private lemma map_split_eq_compProd (μ : Measure α) [IsProbabilityMeasure μ]
   rw [hpre, measure_union hdisj hm2]
   split_ifs <;> simp
 
-/-- **Chain rule for KL divergence on a measurable event** (`\label{lem:chain-rule}`,
+/-- **Chain rule for KL divergence on a measurable event** (Lemma 1.1,
 `new_introduction.tex`, lines 31–37): for probability measures `R, P` on a general measurable space
 and any measurable set `C`,
 `klDiv R P = binaryKL R(C) P(C) + R(C) * klDiv (R[|C]) (P[|C])`
@@ -282,7 +279,7 @@ theorem klDiv_eq_binaryKL_add_cond (R P : Measure α) [IsProbabilityMeasure R]
         · simp [binaryCondKernel, hRCc, hPCc, mul_comm]
       rw [ht_eq, hf_eq, add_assoc]
 
-/-- **Real-valued chain rule for KL divergence on a measurable event** (`\label{lem:chain-rule}`):
+/-- **Real-valued chain rule for KL divergence on a measurable event** (Lemma 1.1):
 when `klDiv R P ≠ ∞`,
 `klDivReal R P = binaryKLReal R(C) P(C) + R(C) * klDivReal (R[|C]) (P[|C])`
 `+ R(Cᶜ) * klDivReal (R[|Cᶜ]) (P[|Cᶜ])`. -/
@@ -317,7 +314,7 @@ theorem klDivReal_eq_binaryKLReal_add_cond_of_finite [Finite α] [MeasurableSing
 
 end ChainRuleEvent
 
-/-! ### Conditional log-weight estimators and Pythagorean equivalence (`\label{lem:eq-est}`) -/
+/-! ### Conditional log-weight estimators and Pythagorean equivalence (Lemma 1.4) -/
 
 section Estimators
 
@@ -331,7 +328,7 @@ noncomputable def condLogWeightExpectation (Q P R : Measure α) (C : Set α) : �
 theorem condLogWeightExpectation_def (Q P R : Measure α) (C : Set α) :
     condLogWeightExpectation Q P R C = ∫ x, Real.log (importanceWeight Q P x) ∂(R[|C]) := by rfl
 
-/-- First conditional KL estimator `KL(Q|_C ‖ P|_C)` (`\eqref{eq:est1}`). -/
+/-- First conditional KL estimator `KL(Q|_C ‖ P|_C)` (Eq. `(9)`). -/
 noncomputable def klEstimatorOne (Q P : Measure α) (C : Set α) : ℝ :=
   klDivReal (Q[|C]) (P[|C])
 
@@ -339,7 +336,7 @@ noncomputable def klEstimatorOne (Q P : Measure α) (C : Set α) : ℝ :=
 theorem klEstimatorOne_def (Q P : Measure α) (C : Set α) :
     klEstimatorOne Q P C = klDivReal (Q[|C]) (P[|C]) := by rfl
 
-/-- Second conditional KL estimator `E_{R|_C}[log w(x)] + log (P(C) / Q(C))` (`\eqref{eq:est2}`). -/
+/-- Second conditional KL estimator `E_{R|_C}[log w(x)] + log (P(C) / Q(C))` (Eq. `(10)`). -/
 noncomputable def klEstimatorTwo (Q P R : Measure α) (C : Set α) : ℝ :=
   condLogWeightExpectation Q P R C + Real.log (P.real C / Q.real C)
 
@@ -444,7 +441,7 @@ private lemma klDiv_cond_ne_top_and_real_eq_sum [Fintype α] [MeasurableSingleto
       (cond_singleton_ne_zero_of_mem hCm hxC (hν x hxC)) (measure_ne_top _ _)]
   · simp [smul_eq_mul, cond_real_singleton_of_notMem hCm hxC]
 
-/-- Expansion of the first estimator `klEstimatorOne Q P C` (`\eqref{eq:est1}`,
+/-- Expansion of the first estimator `klEstimatorOne Q P C` (Eq. `(9)`,
 `new_introduction.tex`, lines 88–91). -/
 theorem klEstimatorOne_eq_condLogWeightExpectation_add_log [Finite α] [MeasurableSingletonClass α]
     (Q P : Measure α) [IsFiniteMeasure Q] [IsFiniteMeasure P] (C : Set α)
@@ -481,7 +478,7 @@ theorem klEstimatorOne_eq_condLogWeightExpectation_add_log [Finite α] [Measurab
   · simp [cond_real_singleton_of_notMem hCm hxC]
 
 /-- Decomposition of the second estimator `klEstimatorTwo Q P R C` as
-`klDivReal (R[|C]) (P[|C]) - klDivReal (R[|C]) (Q[|C])` (`\eqref{eq:est2.1}`,
+`klDivReal (R[|C]) (P[|C]) - klDivReal (R[|C]) (Q[|C])` (Eq. `(11)`,
 `new_introduction.tex`, lines 100–104). -/
 theorem klEstimatorTwo_eq_klDivReal_sub [Finite α] [MeasurableSingletonClass α]
     (Q P R : Measure α) [IsFiniteMeasure Q] [IsFiniteMeasure P] [IsFiniteMeasure R]
@@ -528,7 +525,7 @@ theorem klEstimatorTwo_eq_klDivReal_sub [Finite α] [MeasurableSingletonClass α
       ring
   · simp [cond_real_singleton_of_notMem hCm hxC]
 
-/-- **Equivalence of conditional KL estimators and the Pythagorean property** (`\label{lem:eq-est}`,
+/-- **Equivalence of conditional KL estimators and the Pythagorean property** (Lemma 1.4,
 `new_introduction.tex`, lines 109–117):
 1. `klEstimatorOne Q P C = klEstimatorTwo Q P R C`
 2. `klDivReal (Q[|C]) (P[|C]) = klDivReal (R[|C]) (P[|C]) - klDivReal (R[|C]) (Q[|C])`
@@ -551,13 +548,13 @@ theorem klEstimator_tfae [Finite α] [MeasurableSingletonClass α]
 
 end Estimators
 
-/-! ### Partition reweighting properties (`\label{lem:partition}`) -/
+/-! ### Partition reweighting properties (Lemma 3.3) -/
 
 section PartitionReweightingLemmas
 
 variable {α ι : Type*} [MeasurableSpace α] [Fintype ι]
 
-/-- `(R, S)`-reweighting matches `R` on every partition cell `S i` (`\label{lem:partition}`,
+/-- `(R, S)`-reweighting matches `R` on every partition cell `S i` (Lemma 3.3,
 `newdefs.tex`, line 46). -/
 theorem partitionReweighting_apply_cell_eq [Finite α] [MeasurableSingletonClass α]
     (S : ι → Set α) (hS : IsPartition S) (R P : Measure α) [IsFiniteMeasure P]
@@ -572,7 +569,7 @@ theorem partitionReweighting_apply_cell_eq [Finite α] [MeasurableSingletonClass
     exact fun hPi ↦ hP x (measure_mono_null (Set.singleton_subset_iff.mpr hx) hPi)
 
 /-- Real-valued cell mass equality `(partitionReweighting S R P).real (S i) = R.real (S i)`
-(`\label{lem:partition}`). -/
+(Lemma 3.3). -/
 theorem partitionReweighting_real_cell_eq [Finite α] [MeasurableSingletonClass α]
     (S : ι → Set α) (hS : IsPartition S) (R P : Measure α) [IsFiniteMeasure P]
     (hP : ∀ x : α, P {x} ≠ 0) (i : ι) :
@@ -580,7 +577,7 @@ theorem partitionReweighting_real_cell_eq [Finite α] [MeasurableSingletonClass 
   rw [Measure.real, partitionReweighting_apply_cell_eq S hS R P hP i, Measure.real]
 
 /-- Conditional distribution identity `(partitionReweighting S R P)[|S i] = P[|S i]` for every
-cell `S i` with `R (S i) ≠ 0` (`\label{lem:partition}`, `newdefs.tex`, line 46). -/
+cell `S i` with `R (S i) ≠ 0` (Lemma 3.3, `newdefs.tex`, line 46). -/
 theorem cond_partitionReweighting_eq_cond [Finite α] [MeasurableSingletonClass α]
     (S : ι → Set α) (hS : IsPartition S) (R P : Measure α) [IsFiniteMeasure R] [IsFiniteMeasure P]
     (hP : ∀ x : α, P {x} ≠ 0) {i : ι} (hRi : R (S i) ≠ 0) :
@@ -652,7 +649,7 @@ private lemma measureReal_inter_cell_eq_cond [Finite α] [MeasurableSingletonCla
     rw [Measure.real, ← hcond, ENNReal.toReal_mul]
     rfl
 
-/-- **Multiaccuracy from approximate multicalibration** (`\label{lem:exp-close}`,
+/-- **Multiaccuracy from approximate multicalibration** (Lemma A.2,
 `arxiv_app.tex`, lines 40–53): if `S` is `a`-approximately multicalibrated for `(P, R, Cset)`,
 then `partitionReweighting S R P` is `a`-multiaccurate for `(R, Cset)`. -/
 theorem isMultiaccurate_partitionReweighting [Finite α] [MeasurableSingletonClass α]
@@ -680,7 +677,7 @@ theorem isMultiaccurate_partitionReweighting [Finite α] [MeasurableSingletonCla
         rw [← mul_sub, abs_mul, abs_of_nonneg measureReal_nonneg, abs_sub_comm]
     _ ≤ a := (isApproxMulticalibratedPartition_iff a P R S Cset).mp hmcab C hC
 
-/-- **Conditional statistical closeness (total-variation sum)** (`\label{lem:stat}`, proof in
+/-- **Conditional statistical closeness (total-variation sum)** (Lemma 4.2, proof in
 `multicalibration.tex`, lines 23–41): for every `C ∈ Cset` with `0 < R.real C`,
 `∑ i, |(R[|C]).real (S i) - (Q[|C]).real (S i)| ≤ 2 * a / R.real C`. -/
 theorem sum_abs_cond_partitionReweighting_sub_le [Finite α] [MeasurableSingletonClass α]
@@ -787,7 +784,7 @@ theorem sum_abs_cond_partitionReweighting_sub_le [Finite α] [MeasurableSingleto
       _ = 2 * a / R.real C := by
           field_simp [hQC.ne', hRC.ne']; ring
 
-/-- **Conditional statistical closeness (outer-absolute-value Eq. `(19)`)** (`\label{lem:stat}`,
+/-- **Conditional statistical closeness (outer-absolute-value Eq. `(19)`)** (Lemma 4.2,
 `multicalibration.tex`, line 20):
 `|\sum_{i \in [m]} (R|_C(S_i) - Q|_C(S_i))| \le 2\alpha / R(C)`. -/
 theorem abs_sum_cond_partitionReweighting_sub_le [Finite α] [MeasurableSingletonClass α]
@@ -812,7 +809,7 @@ private lemma cond_partitionReweighting_pos_of_mem_pos [Finite α] [MeasurableSi
     lt_of_lt_of_le (hP x) (measureReal_mono (Set.singleton_subset_iff.mpr hx))
   exact mul_pos (div_pos (hR i ⟨x, hx⟩) hPSi) (hP x)
 
-/-- **Approximate Pythagorean property for partition reweighting** (`\label{lem:pyth}`,
+/-- **Approximate Pythagorean property for partition reweighting** (Lemma 4.3,
 `multicalibration.tex`, lines 45–69): for every `C ∈ Cset` with `0 < R.real C`,
 `|klDivReal (R[|C]) (P[|C]) - klDivReal (R[|C]) (Q[|C]) - klDivReal (Q[|C]) (P[|C])| ≤
   (2 * a / R.real C) * Real.log (symmSupNormReal (importanceWeight Q P))`. -/
@@ -930,7 +927,7 @@ theorem abs_cond_pythagorean_partitionReweighting_le [Fintype α] [MeasurableSin
           (sum_abs_cond_partitionReweighting_sub_le hPne' hS hmcab hC hRC) hlog_nn
 
 /-- **Main theorem: multi-group attribution from approximate multicalibration**
-(`\label{thm:att-mcab}`, `multicalibration.tex`, lines 6–9):
+(Theorem 4.1, `multicalibration.tex`, lines 6–9):
 if `S` is `a`-approximately multicalibrated for `(P, R, Cset)`, then
 `Q = partitionReweighting S R P` satisfies `(a, 2 * a * log ‖w‖_∞)` multi-group attribution
 for `(P, R, Cset)`. -/
@@ -971,7 +968,7 @@ theorem isApproxMultiGroupAttribution_partitionReweighting [Fintype α] [Measura
 
 end PartitionReweightingLemmas
 
-/-! ### Sandwiching bounds from multi-group attribution (`\label{cor:sandwich}`) -/
+/-! ### Sandwiching bounds from multi-group attribution (Corollary 4.4) -/
 
 section SandwichBounds
 
@@ -1094,7 +1091,7 @@ theorem le_condLogWeightExpectation_of_isApproxMultiGroupAttribution [Finite α]
     linarith
   linarith
 
-/-- **Sandwiching bounds from multi-group attribution** (`\label{cor:sandwich}`,
+/-- **Sandwiching bounds from multi-group attribution** (Corollary 4.4,
 `multicalibration.tex`, lines 81–87): if `Q` satisfies `(a, b)` multi-group attribution for
 `(P, R, Cset)` with `0 ≤ a`, then for every `C ∈ Cset` with `a < R.real C`,
 `log (R(C) / P(C)) - b / R(C) - a / (R(C) - a) ≤ E_{R|_C}[log w(x)]` and
@@ -1113,7 +1110,7 @@ theorem condLogWeightExpectation_sandwich [Finite α] [MeasurableSingletonClass 
     condLogWeightExpectation_le_of_isMultiaccurate
       (isMultiaccurate_of_isApproxMultiGroupAttribution hattr) hC (ha.trans_lt hRC) hP hQ⟩
 
-/-- **Exact sandwiching bounds** (`\eqref{eq:our-sandwich}`, `overview.tex`, lines 20–24):
+/-- **Exact sandwiching bounds** (Eq. `(13)`, `overview.tex`, lines 20–24):
 if `Q` satisfies exact multi-group attribution for `(P, R, Cset)`, then for every `C ∈ Cset`
 with `0 < R.real C`,
 `log (R(C) / P(C)) ≤ E_{R|_C}[log w(x)] ≤ E_{R|_C}[log w^*(x)]`. -/

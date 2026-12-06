@@ -11,51 +11,46 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2208_14724.Automata
-public import Papers.arxiv_2208_14724.Operad
+public import Papers.arxiv_2208_14724.GradCombCore
 
-import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 
 /-!
-# The Graded Linear-Combination Monad (`GradComb`) and Examples 7–8
+# Examples 7–8 in `GradComb(ℕ)` and the 7-State Derivative Automaton
 
-This module formalizes Section 6 (`sec new mon`, `main.tex:960-1154`) of Attou, Mignot,
-Miklarz, and Nicart, *"Monadic Expressions and their Derivatives"*:
+This module formalizes Examples 7 and 8 and Figure 2 (`main.tex:1018-1154`) from Section 6
+(`sec new mon`) of Attou, Mignot, Miklarz, and Nicart, *"Monadic Expressions and their
+Derivatives"*, building on `Papers.arxiv_2208_14724.GradCombCore`:
 
 ## Main definitions
 
-* `Papers.arxiv_2208_14724.RawGradComb`, `Papers.arxiv_2208_14724.toOp`,
-  `Papers.arxiv_2208_14724.alpha`, `Papers.arxiv_2208_14724.rawPure`,
-  `Papers.arxiv_2208_14724.rawBind`: the raw composite functor
-  `GradMod (endOperad K) (LinComb K S)` and its conversion operations (`main.tex:960-983`).
-* `Papers.arxiv_2208_14724.GradComb`: the evaluation quotient of `RawGradComb K S`, forming
-  a lawful monad with `Semiring (GradComb K PUnit)` isomorphic to `K → K`.
-* `Papers.arxiv_2208_14724.gradCombSupport`: the `ExpressiveSupport (GradComb K) A`
-  realizing operadic composition on pointwise-lifted operations (`main.tex:984-1017`).
 * `Papers.arxiv_2208_14724.extDistFiniteAutomaton`: the explicit 7-state finite
   `CatAutomaton (KleisliCat (GradComb ℕ)) TwoChar` for Example 7 (`main.tex:1018-1143`).
+* `Papers.arxiv_2208_14724.stateGC7`, `Papers.arxiv_2208_14724.stateSeries8`,
+  `Papers.arxiv_2208_14724.extDistSinkAutomaton`, `Papers.arxiv_2208_14724.omitSink`: formal
+  simulation of the accessible sub-automaton of `derivativeAutomaton` modulo series equivalence
+  and sink omission.
 * `Papers.arxiv_2208_14724.ThreeChar`, `Papers.arxiv_2208_14724.extDistMulStarC`,
   `Papers.arxiv_2208_14724.extDistMulStarCTerm`: setup for Example 8 (`main.tex:1147-1154`).
 
 ## Main results
 
-* `Papers.arxiv_2208_14724.rawGradComb_bind_pure_ne` and
-  `Papers.arxiv_2208_14724.gradComb_paperOne_mul_ne`: formalization-note counterexamples
-  showing that raw `RawGradComb` fails right monad identity before evaluation quotienting and
-  that `(id, (1, ⊤))` fails `1 * 1 = 1` under pointwise operadic multiplication.
-* `Papers.arxiv_2208_14724.GradComb.instLawfulMonad`,
-  `Papers.arxiv_2208_14724.GradComb.unitRingEquiv`: `GradComb K` is a lawful monad and
-  `GradComb K PUnit ≃+* (K → K)`.
 * `Papers.arxiv_2208_14724.extDistGCExpr_derivWord_aaa_null`,
-  `Papers.arxiv_2208_14724.extDistGCExpr_derivWord_aab_null`, and
-  `Papers.arxiv_2208_14724.extDistFiniteAutomaton_weight`: Example 7 (`ex finite deriv`) and
-  exact recognition of `ExtDist(a*b* + b*a*, b*a*b*, a*b*a*)` by a 7-state finite
-  `KleisliCat (GradComb ℕ)`-automaton.
+* `Papers.arxiv_2208_14724.extDistGCExpr_derivWord_aab_null`,
+* `Papers.arxiv_2208_14724.extDistFiniteAutomaton_weight`,
+* `Papers.arxiv_2208_14724.extDistSinkAutomaton_simulates_derivativeAutomaton`,
+* `Papers.arxiv_2208_14724.extDistSinkAutomaton_omitSink_weight`,
+* `Papers.arxiv_2208_14724.extDistFiniteAutomaton_state_weight`, and
+* `Papers.arxiv_2208_14724.extDistFiniteAutomaton_accessible`: Example 7 (`ex finite deriv`) and
+  exact correspondence with the accessible quotient of `derivativeAutomaton`.
 * `Papers.arxiv_2208_14724.extDistMulStarC_derivWord_aPow_weight`,
-  `Papers.arxiv_2208_14724.extDistMulStarCTerm_null`, and
-  `Papers.arxiv_2208_14724.extDistMulStarCTerm_series_infinite`: Example 8 (`F = E · c*`
-  produces infinitely many semantically distinct derivated terms).
+  `Papers.arxiv_2208_14724.extDistMulStarC_derivWord_aPow_eq`,
+  `Papers.arxiv_2208_14724.extDistMulStarCTerm_null`,
+  `Papers.arxiv_2208_14724.extDistMulStarCTerm_series_infinite`,
+  `Papers.arxiv_2208_14724.extDistMulStarC_derivWord_infinite`,
+  `Papers.arxiv_2208_14724.extDistMulStarC_derivTerms_infinite`, and
+  `Papers.arxiv_2208_14724.extDistMulStarC_derivSeriesTerms_infinite`: Example 8 (`F = E · c*`
+  produces infinitely many semantically distinct derivated-term states in `GradComb(ℕ)`).
 -/
 
 namespace Papers.arxiv_2208_14724
@@ -63,669 +58,6 @@ namespace Papers.arxiv_2208_14724
 open CategoryTheory
 
 public section
-
-universe u
-
-/-! ## Raw `GradComb`, `toOp`, and `alpha` (`main.tex:960-983`) -/
-
-/-- The raw composite functor `GradComb(𝕆, 𝕂)(S) = GradMod (endOperad K) (LinComb K S)`
-(`main.tex:961`). -/
-abbrev RawGradComb (K : Type u) [Semiring K] (S : Type u) : Type u :=
-  GradMod (endOperad K) (LinComb K S)
-
-/-- Evaluation of an operadic combination in `GradMod (endOperad K) S` under a valuation
-`φ : S → K`. -/
-def evalGradMod {K : Type u} {S : Type u} (g : GradMod (endOperad K) S) (φ : S → K) : K :=
-  g.op (fun i ↦ φ (g.args i))
-
-theorem evalGradMod_pure {K : Type u} {S : Type u} (s : S) (φ : S → K) :
-    evalGradMod (pure s : GradMod (endOperad K) S) φ = φ s := by
-  rw [GradMod.pure_eq, evalGradMod]
-  rfl
-
-theorem evalGradMod_bind {K : Type u} {α β : Type u} (g : GradMod (endOperad K) α)
-    (f : α → GradMod (endOperad K) β) (φ : β → K) :
-    evalGradMod (g >>= f) φ = g.op (fun i ↦ evalGradMod (f (g.args i)) φ) := by
-  rw [GradMod.bind_eq, evalGradMod]
-  refine congrArg g.op (funext fun i ↦ congrArg (f (g.args i)).op (funext fun j ↦ ?_))
-  dsimp only
-  rw [sliceArgs_eq_comp_flatIdx, flatArgs_flatIdx]
-
-/-- Convert a linear combination `L ∈ LinComb K S` into an operadic combination in
-`GradMod (endOperad K) S` (`toOp`, `main.tex:967-969`). -/
-noncomputable def toOp {K : Type u} [Semiring K] {S : Type u} (L : LinComb K S) :
-    GradMod (endOperad K) S := by
-  classical
-  let xs : List S := L.toFinsupp.support.toList
-  exact
-    ⟨xs.length,
-     fun v ↦ ∑ i : Fin xs.length, L.toFinsupp (xs.get i) * v i,
-     fun i ↦ xs.get i⟩
-
-private theorem list_sum_fin_get {K : Type u} [AddCommMonoid K] {α : Type*} (l : List α)
-    (f : α → K) :
-    (∑ i : Fin l.length, f (l.get i)) = (l.map f).sum := by
-  induction l with
-  | nil => simp
-  | cons x xs ih =>
-    rw [List.map_cons, List.sum_cons]
-    have h : (∑ i : Fin (x :: xs).length, f ((x :: xs).get i)) =
-        ∑ i : Fin (xs.length + 1), f ((x :: xs).get i) := rfl
-    rw [h, Fin.sum_univ_succ]
-    exact congrArg (f x + ·) ih
-
-private theorem finset_sum_toList {K : Type u} [AddCommMonoid K] {α : Type*} (s : Finset α)
-    (f : α → K) :
-    (s.toList.map f).sum = ∑ x ∈ s, f x := by
-  have h : (s.toList.map f).sum = (Multiset.map f (s.toList : Multiset α)).sum := by
-    rw [Multiset.map_coe, Multiset.sum_coe]
-  rw [h, Finset.coe_toList]
-  rfl
-
-theorem evalGradMod_toOp {K : Type u} [Semiring K] {S : Type u} (L : LinComb K S) (φ : S → K) :
-    evalGradMod (toOp L) φ = L.toFinsupp.sum fun s k ↦ k * φ s := by
-  classical
-  unfold evalGradMod toOp
-  dsimp only
-  rw [list_sum_fin_get (f := fun s ↦ L.toFinsupp s * φ s), finset_sum_toList]
-  rfl
-
-/-- Natural transformation `α : RawGradComb K S → GradMod (endOperad K) S` (`main.tex:971-975`),
-defined as monadic bind with `toOp` in `GradMod (endOperad K)`. -/
-noncomputable def alpha {K : Type u} [Semiring K] {S : Type u} (m : RawGradComb K S) :
-    GradMod (endOperad K) S :=
-  @Bind.bind (GradMod (endOperad K)) _ (LinComb K S) S m toOp
-
-/-- Evaluation of a raw `RawGradComb K S` element under `φ : S → K`. -/
-noncomputable def evalRaw {K : Type u} [Semiring K] {S : Type u} (m : RawGradComb K S)
-    (φ : S → K) : K :=
-  m.op (fun i ↦ (m.args i).toFinsupp.sum fun s k ↦ k * φ s)
-
-theorem evalGradMod_alpha {K : Type u} [Semiring K] {S : Type u} (m : RawGradComb K S)
-    (φ : S → K) :
-    evalGradMod (alpha m) φ = evalRaw m φ := by
-  rw [alpha, evalGradMod_bind, evalRaw]
-  exact congrArg m.op (funext fun i ↦ evalGradMod_toOp (m.args i) φ)
-
-/-- Raw `pure(s) = (id, (1, s))` (`main.tex:979`). -/
-noncomputable def rawPure {K : Type u} [Semiring K] {S : Type u} (s : S) : RawGradComb K S :=
-  ⟨1, (endOperad K).id, fun _ ↦ pure s⟩
-
-/-- Raw `m >>= f = alpha(m) >>=_{GradMod} f` (`main.tex:980`). -/
-noncomputable def rawBind {K : Type u} [Semiring K] {S T : Type u} (m : RawGradComb K S)
-    (f : S → RawGradComb K T) : RawGradComb K T :=
-  @Bind.bind (GradMod (endOperad K)) _ S (LinComb K T) (alpha m) f
-
-theorem evalRaw_rawPure {K : Type u} [Semiring K] {S : Type u} (s : S) (φ : S → K) :
-    evalRaw (rawPure (K := K) s) φ = φ s := by
-  unfold evalRaw rawPure
-  change (pure s : LinComb K S).toFinsupp.sum (fun t k ↦ k * φ t) = φ s
-  rw [LinComb.pure_toFinsupp, Finsupp.sum_single_index (zero_mul _), one_mul]
-
-theorem evalRaw_rawBind {K : Type u} [Semiring K] {S T : Type u} (m : RawGradComb K S)
-    (f : S → RawGradComb K T) (φ : T → K) :
-    evalRaw (rawBind m f) φ = evalRaw m (fun s ↦ evalRaw (f s) φ) := by
-  have hraw : ∀ (g : RawGradComb K T),
-      evalRaw g φ = evalGradMod g (fun L ↦ L.toFinsupp.sum fun t k ↦ k * φ t) := fun _ ↦ rfl
-  rw [rawBind, hraw, evalGradMod_bind]
-  change evalGradMod (alpha m) (fun s ↦ evalRaw (f s) φ) = _
-  exact evalGradMod_alpha m (fun s ↦ evalRaw (f s) φ)
-
-/-- Constant `0`-ary element `(const c, ())` in `RawGradComb K S`. -/
-def rawConst {K : Type u} [Semiring K] {S : Type u} (c : K) : RawGradComb K S :=
-  ⟨0, fun _ ↦ c, Fin.elim0⟩
-
-theorem evalRaw_rawConst {K : Type u} [Semiring K] {S : Type u} (c : K) (φ : S → K) :
-    evalRaw (rawConst (S := S) c) φ = c := by rfl
-
-/-- Raw sum `(o + o', L ++ L')` (`main.tex:990-991, 1014`). -/
-def rawAdd {K : Type u} [Semiring K] {S : Type u} (m₁ m₂ : RawGradComb K S) :
-    RawGradComb K S :=
-  ⟨m₁.arity + m₂.arity,
-   fun v ↦ m₁.op (fun i ↦ v (Fin.castAdd m₂.arity i)) +
-     m₂.op (fun j ↦ v (Fin.natAdd m₁.arity j)),
-   Fin.addCases m₁.args m₂.args⟩
-
-theorem evalRaw_rawAdd {K : Type u} [Semiring K] {S : Type u} (m₁ m₂ : RawGradComb K S)
-    (φ : S → K) :
-    evalRaw (rawAdd m₁ m₂) φ = evalRaw m₁ φ + evalRaw m₂ φ := by
-  unfold evalRaw rawAdd
-  dsimp only
-  congr 1
-  · exact congrArg m₁.op (funext fun i ↦ by rw [Fin.addCases_left])
-  · exact congrArg m₂.op (funext fun j ↦ by rw [Fin.addCases_right])
-
-/-- Raw product `(o * o', L ++ L')` (`main.tex:992-993, 1015`). -/
-def rawMul {K : Type u} [Semiring K] {S : Type u} (m₁ m₂ : RawGradComb K S) :
-    RawGradComb K S :=
-  ⟨m₁.arity + m₂.arity,
-   fun v ↦ m₁.op (fun i ↦ v (Fin.castAdd m₂.arity i)) *
-     m₂.op (fun j ↦ v (Fin.natAdd m₁.arity j)),
-   Fin.addCases m₁.args m₂.args⟩
-
-theorem evalRaw_rawMul {K : Type u} [Semiring K] {S : Type u} (m₁ m₂ : RawGradComb K S)
-    (φ : S → K) :
-    evalRaw (rawMul m₁ m₂) φ = evalRaw m₁ φ * evalRaw m₂ φ := by
-  unfold evalRaw rawMul
-  dsimp only
-  congr 1
-  · exact congrArg m₁.op (funext fun i ↦ by rw [Fin.addCases_left])
-  · exact congrArg m₂.op (funext fun j ↦ by rw [Fin.addCases_right])
-
-/-- Left scaling `(c * o, L)` by a scalar `c : K` (`main.tex:1005`). -/
-def rawScaleLeft {K : Type u} [Semiring K] {S : Type u} (c : K) (m : RawGradComb K S) :
-    RawGradComb K S :=
-  ⟨m.arity, fun v ↦ c * m.op v, m.args⟩
-
-theorem evalRaw_rawScaleLeft {K : Type u} [Semiring K] {S : Type u} (c : K) (m : RawGradComb K S)
-    (φ : S → K) :
-    evalRaw (rawScaleLeft c m) φ = c * evalRaw m φ := by rfl
-
-/-- Right scaling `(o * c, L)` by a scalar `c : K` (`main.tex:1007`). -/
-def rawScaleRight {K : Type u} [Semiring K] {S : Type u} (m : RawGradComb K S) (c : K) :
-    RawGradComb K S :=
-  ⟨m.arity, fun v ↦ m.op v * c, m.args⟩
-
-theorem evalRaw_rawScaleRight {K : Type u} [Semiring K] {S : Type u} (m : RawGradComb K S) (c : K)
-    (φ : S → K) :
-    evalRaw (rawScaleRight m c) φ = evalRaw m φ * c := by rfl
-
-/-- Operadic action `f ⊘ (m₁, ..., mₙ) = (f ∘ (o₁, ..., oₙ), concat L)` (`main.tex:1009-1011`). -/
-def rawOpAct {K : Type u} [Semiring K] {S : Type u} {n : ℕ} (f : (Fin n → K) → K)
-    (ms : Fin n → RawGradComb K S) : RawGradComb K S :=
-  ⟨flatSum n (fun i ↦ (ms i).arity),
-   (endOperad K).comp f (fun i ↦ (ms i).op),
-   flatArgs (fun i ↦ (ms i).args)⟩
-
-theorem evalRaw_rawOpAct {K : Type u} [Semiring K] {S : Type u} {n : ℕ} (f : (Fin n → K) → K)
-    (ms : Fin n → RawGradComb K S) (φ : S → K) :
-    evalRaw (rawOpAct f ms) φ = f (fun i ↦ evalRaw (ms i) φ) := by
-  unfold evalRaw rawOpAct
-  change f (fun i ↦ (ms i).op (sliceArgs
-    (fun z ↦ (flatArgs (fun t ↦ (ms t).args) z).toFinsupp.sum fun s k ↦ k * φ s) i)) = _
-  refine congrArg f (funext fun i ↦ congrArg (ms i).op (funext fun j ↦ ?_))
-  rw [sliceArgs_eq_comp_flatIdx, flatArgs_flatIdx]
-
-/-! ## Formalization Note Counterexample 3a: Raw `GradComb` Right Identity (`main.tex:979-981`) -/
-
-/-- **Counterexample (`main.tex:979-981`)**: On unquotiented `RawGradComb ℕ PUnit`, the right
-monad identity `rawBind m rawPure = m` fails for `m = (id, (2, ()))`, because `rawBind` pushes
-the coefficient `2` into the outer operation. -/
-theorem rawGradComb_bind_pure_ne :
-    let m : RawGradComb ℕ PUnit.{1} := ⟨1, (endOperad ℕ).id, fun _ ↦ LinComb.ofScalar 2⟩
-    rawBind m rawPure ≠ m := by
-  intro m h
-  have hop := congrArg (fun g : RawGradComb ℕ PUnit.{1} ↦ g.op (fun _ ↦ 1)) h
-  have hlhs : (rawBind m rawPure).op (fun _ ↦ 1) = 2 := by
-    have hev : (rawBind m rawPure).op (fun _ ↦ 1) = evalGradMod (alpha m) (fun _ ↦ 1) := by
-      change (alpha m).op (fun i ↦ (endOperad ℕ).id (sliceArgs (k := fun _ ↦ 1) (fun _ ↦ 1) i)) =
-        (alpha m).op (fun _ ↦ 1)
-      exact congrArg (alpha m).op
-        (funext fun i ↦ sliceArgs_eq_comp_flatIdx (k := fun _ ↦ 1) (fun _ ↦ 1) i 0)
-    rw [hev, evalGradMod_alpha]
-    change (LinComb.ofScalar 2).toFinsupp.sum (fun _ k ↦ k * 1) = 2
-    rw [LinComb.ofScalar_toFinsupp, Finsupp.sum_single_index (zero_mul _), mul_one]
-  have hrhs : m.op (fun _ ↦ 1) = 1 := rfl
-  rw [hlhs, hrhs] at hop
-  exact absurd hop (by decide)
-
-/-! ## Quotient Monad `GradComb K` and `Semiring (GradComb K PUnit)` (`main.tex:960-1017`) -/
-
-/-- Evaluation equivalence on `RawGradComb K S`: two elements are equivalent iff they have the
-same value under every valuation `φ : S → K`. -/
-def evalCombSetoid (K : Type u) [Semiring K] (S : Type u) : Setoid (RawGradComb K S) where
-  r m₁ m₂ := ∀ φ : S → K, evalRaw m₁ φ = evalRaw m₂ φ
-  iseqv := ⟨fun _ _ ↦ rfl, fun h φ ↦ (h φ).symm, fun h₁ h₂ φ ↦ (h₁ φ).trans (h₂ φ)⟩
-
-/-- The lawful graded linear-combination monad `GradComb K S`, obtained by quotienting
-`RawGradComb K S` modulo evaluation equivalence. -/
-abbrev GradComb (K : Type u) [Semiring K] (S : Type u) : Type u :=
-  Quotient (evalCombSetoid K S)
-
-namespace GradComb
-
-variable {K : Type u} [Semiring K]
-
-/-- Quotient constructor from `RawGradComb K S` into `GradComb K S`. -/
-def mk {S : Type u} (r : RawGradComb K S) : GradComb K S :=
-  Quotient.mk (evalCombSetoid K S) r
-
-/-- Chosen raw representative of a quotient class in `GradComb K S`. -/
-noncomputable def rep {S : Type u} (m : GradComb K S) : RawGradComb K S :=
-  Quotient.out (s := evalCombSetoid K S) m
-
-theorem mk_rep {S : Type u} (m : GradComb K S) : mk m.rep = m :=
-  Quotient.out_eq (s := evalCombSetoid K S) m
-
-/-- Evaluation of `m : GradComb K S` under `φ : S → K`. -/
-noncomputable def eval {S : Type u} (m : GradComb K S) (φ : S → K) : K :=
-  Quotient.liftOn m (fun r ↦ evalRaw r φ) (fun _ _ h ↦ h φ)
-
-@[simp]
-theorem eval_mk {S : Type u} (r : RawGradComb K S) (φ : S → K) :
-    (mk r).eval φ = evalRaw r φ := by rfl
-
-@[simp]
-theorem evalRaw_rep {S : Type u} (m : GradComb K S) (φ : S → K) :
-    evalRaw m.rep φ = m.eval φ := by
-  simpa [eval_mk] using congrArg (fun x : GradComb K S ↦ x.eval φ) (mk_rep m)
-
-@[ext]
-theorem ext {S : Type u} {m₁ m₂ : GradComb K S} (h : ∀ φ : S → K, m₁.eval φ = m₂.eval φ) :
-    m₁ = m₂ := by
-  induction m₁ using Quotient.ind with
-  | _ r₁ =>
-    induction m₂ using Quotient.ind with
-    | _ r₂ => exact Quotient.sound h
-
-/-- Monad instance on `GradComb K` (`main.tex:979-981`, quotiented by evaluation). -/
-noncomputable instance instMonad : Monad (GradComb K) where
-  pure s := mk (rawPure s)
-  bind m f :=
-    Quotient.liftOn m (fun r ↦ mk (rawBind r (fun s ↦ (f s).rep))) fun r₁ r₂ h ↦ by
-      apply Quotient.sound
-      intro φ
-      rw [evalRaw_rawBind, evalRaw_rawBind]
-      change ∀ ψ, evalRaw r₁ ψ = evalRaw r₂ ψ at h
-      exact h _
-
-theorem eval_pure {S : Type u} (s : S) (φ : S → K) :
-    (pure s : GradComb K S).eval φ = φ s :=
-  evalRaw_rawPure s φ
-
-theorem eval_bind {S T : Type u} (m : GradComb K S) (f : S → GradComb K T) (φ : T → K) :
-    (m >>= f).eval φ = m.eval (fun s ↦ (f s).eval φ) := by
-  induction m using Quotient.ind with
-  | _ r =>
-    change (mk (rawBind r (fun s ↦ (f s).rep))).eval φ = evalRaw r (fun s ↦ (f s).eval φ)
-    rw [eval_mk, evalRaw_rawBind]
-    exact congrArg (evalRaw r) (funext fun s ↦ evalRaw_rep (f s) φ)
-
-theorem eval_map {S T : Type u} (f : S → T) (m : GradComb K S) (φ : T → K) :
-    (f <$> m).eval φ = m.eval (fun s ↦ φ (f s)) := by
-  change (m >>= fun s ↦ pure (f s)).eval φ = _
-  rw [eval_bind]
-  exact congrArg m.eval (funext fun s ↦ eval_pure (f s) φ)
-
-/-- `GradComb K` is a genuine `LawfulMonad` (`main.tex:977-982`). -/
-noncomputable instance instLawfulMonad : LawfulMonad (GradComb K) := LawfulMonad.mk'
-  (id_map := fun m ↦ by ext φ; rw [eval_map]; rfl)
-  (pure_bind := fun s f ↦ by ext φ; rw [eval_bind, eval_pure])
-  (bind_assoc := fun m f g ↦ by ext φ; simp only [eval_bind])
-  (bind_pure_comp := fun _ _ ↦ rfl)
-
-/-- Constant element in `GradComb K S`. -/
-def const {S : Type u} (c : K) : GradComb K S :=
-  mk (rawConst c)
-
-@[simp]
-theorem eval_const {S : Type u} (c : K) (φ : S → K) : (const (S := S) c).eval φ = c := by rfl
-
-/-- Pointwise addition lifted from `rawAdd` (`main.tex:990-991, 1014`). -/
-def add {S : Type u} (m₁ m₂ : GradComb K S) : GradComb K S :=
-  Quotient.liftOn₂ m₁ m₂ (fun r₁ r₂ ↦ mk (rawAdd r₁ r₂)) fun _ _ _ _ h₁ h₂ ↦ by
-    apply Quotient.sound; intro φ
-    rw [evalRaw_rawAdd, evalRaw_rawAdd, h₁ φ, h₂ φ]
-
-@[simp]
-theorem eval_add {S : Type u} (m₁ m₂ : GradComb K S) (φ : S → K) :
-    (add m₁ m₂).eval φ = m₁.eval φ + m₂.eval φ := by
-  induction m₁ using Quotient.ind with
-  | _ r₁ =>
-    induction m₂ using Quotient.ind with
-    | _ r₂ => exact evalRaw_rawAdd r₁ r₂ φ
-
-/-- Pointwise multiplication lifted from `rawMul` (`main.tex:992-993, 1015`). -/
-def mul {S : Type u} (m₁ m₂ : GradComb K S) : GradComb K S :=
-  Quotient.liftOn₂ m₁ m₂ (fun r₁ r₂ ↦ mk (rawMul r₁ r₂)) fun _ _ _ _ h₁ h₂ ↦ by
-    apply Quotient.sound; intro φ
-    rw [evalRaw_rawMul, evalRaw_rawMul, h₁ φ, h₂ φ]
-
-@[simp]
-theorem eval_mul {S : Type u} (m₁ m₂ : GradComb K S) (φ : S → K) :
-    (mul m₁ m₂).eval φ = m₁.eval φ * m₂.eval φ := by
-  induction m₁ using Quotient.ind with
-  | _ r₁ =>
-    induction m₂ using Quotient.ind with
-    | _ r₂ => exact evalRaw_rawMul r₁ r₂ φ
-
-/-- Left scalar action by `c : K` (`main.tex:1005`). -/
-def scaleLeft {S : Type u} (c : K) (m : GradComb K S) : GradComb K S :=
-  Quotient.liftOn m (fun r ↦ mk (rawScaleLeft c r)) fun _ _ h ↦ by
-    apply Quotient.sound; intro φ
-    rw [evalRaw_rawScaleLeft, evalRaw_rawScaleLeft, h φ]
-
-@[simp]
-theorem eval_scaleLeft {S : Type u} (c : K) (m : GradComb K S) (φ : S → K) :
-    (scaleLeft c m).eval φ = c * m.eval φ := by
-  induction m using Quotient.ind with
-  | _ r => exact evalRaw_rawScaleLeft c r φ
-
-/-- Right scalar action by `c : K` (`main.tex:1007`). -/
-def scaleRight {S : Type u} (m : GradComb K S) (c : K) : GradComb K S :=
-  Quotient.liftOn m (fun r ↦ mk (rawScaleRight r c)) fun _ _ h ↦ by
-    apply Quotient.sound; intro φ
-    rw [evalRaw_rawScaleRight, evalRaw_rawScaleRight, h φ]
-
-@[simp]
-theorem eval_scaleRight {S : Type u} (m : GradComb K S) (c : K) (φ : S → K) :
-    (scaleRight m c).eval φ = m.eval φ * c := by
-  induction m using Quotient.ind with
-  | _ r => exact evalRaw_rawScaleRight r c φ
-
-/-- Operadic action `f ⊘ (m₁, ..., mₙ)` lifted to `GradComb K S` (`main.tex:1009-1011`). -/
-noncomputable def opAct {S : Type u} {n : ℕ} (f : (Fin n → K) → K)
-    (ms : Fin n → GradComb K S) : GradComb K S :=
-  mk (rawOpAct f (fun i ↦ (ms i).rep))
-
-@[simp]
-theorem eval_opAct {S : Type u} {n : ℕ} (f : (Fin n → K) → K)
-    (ms : Fin n → GradComb K S) (φ : S → K) :
-    (opAct f ms).eval φ = f (fun i ↦ (ms i).eval φ) := by
-  rw [opAct, eval_mk, evalRaw_rawOpAct]
-  exact congrArg f (funext fun i ↦ evalRaw_rep (ms i) φ)
-
-instance instZeroPUnit : Zero (GradComb K PUnit.{u + 1}) where
-  zero := const 0
-
-instance instOnePUnit : One (GradComb K PUnit.{u + 1}) where
-  one := const 1
-
-instance instAddPUnit : Add (GradComb K PUnit.{u + 1}) where
-  add := add
-
-instance instMulPUnit : Mul (GradComb K PUnit.{u + 1}) where
-  mul := mul
-
-@[simp]
-theorem eval_zero_punit (φ : PUnit.{u + 1} → K) :
-    (0 : GradComb K PUnit.{u + 1}).eval φ = 0 := by rfl
-
-@[simp]
-theorem eval_one_punit (φ : PUnit.{u + 1} → K) :
-    (1 : GradComb K PUnit.{u + 1}).eval φ = 1 := by rfl
-
-@[simp]
-theorem eval_add_punit (a b : GradComb K PUnit.{u + 1}) (φ : PUnit.{u + 1} → K) :
-    (a + b).eval φ = a.eval φ + b.eval φ :=
-  eval_add a b φ
-
-@[simp]
-theorem eval_mul_punit (a b : GradComb K PUnit.{u + 1}) (φ : PUnit.{u + 1} → K) :
-    (a * b).eval φ = a.eval φ * b.eval φ :=
-  eval_mul a b φ
-
-/-- Semiring structure on `GradComb K PUnit` with `0 = const 0`, `1 = const 1`, and pointwise
-addition and multiplication. -/
-instance instSemiringPUnit : Semiring (GradComb K PUnit.{u + 1}) where
-  add := (· + ·)
-  add_assoc a b c := by ext φ; simp [add_assoc]
-  zero := 0
-  zero_add a := by ext φ; simp
-  add_zero a := by ext φ; simp
-  add_comm a b := by ext φ; simp [add_comm]
-  nsmul := nsmulRec
-  mul := (· * ·)
-  mul_assoc a b c := by ext φ; simp [mul_assoc]
-  one := 1
-  one_mul a := by ext φ; simp
-  mul_one a := by ext φ; simp
-  left_distrib a b c := by ext φ; simp [mul_add]
-  right_distrib a b c := by ext φ; simp [add_mul]
-  zero_mul a := by ext φ; simp
-  mul_zero a := by ext φ; simp
-
-@[simp]
-theorem const_zero_punit : const (S := PUnit.{u + 1}) (0 : K) = 0 := by rfl
-
-@[simp]
-theorem const_one_punit : const (S := PUnit.{u + 1}) (1 : K) = 1 := by rfl
-
-theorem const_add_punit (a b : K) :
-    const (S := PUnit.{u + 1}) (a + b) = const a + const b := by
-  ext φ; simp
-
-theorem const_mul_punit (a b : K) :
-    const (S := PUnit.{u + 1}) (a * b) = const a * const b := by
-  ext φ; simp
-
-/-- Evaluation at `1` (`evalAtOne m = m.eval (fun _ ↦ 1)`), recovering scalar weights in `K`
-as in `main.tex:1029-1033`. -/
-noncomputable def evalAtOne : GradComb K PUnit.{u + 1} →+* K where
-  toFun m := m.eval (fun _ ↦ 1)
-  map_one' := rfl
-  map_mul' a b := eval_mul_punit a b _
-  map_zero' := rfl
-  map_add' a b := eval_add_punit a b _
-
-@[simp]
-theorem evalAtOne_const (c : K) : evalAtOne (const (S := PUnit.{u + 1}) c) = c := by rfl
-
-theorem evalAtOne_pure : evalAtOne (pure PUnit.unit : GradComb K PUnit.{u + 1}) = 1 :=
-  eval_pure PUnit.unit (fun _ ↦ 1)
-
-theorem evalAtOne_bind {S : Type u} (m : GradComb K S) (f : S → GradComb K PUnit.{u + 1}) :
-    evalAtOne (m >>= f) = m.eval (fun s ↦ evalAtOne (f s)) :=
-  eval_bind m f (fun _ ↦ 1)
-
-/-- Ring isomorphism `GradComb K PUnit ≃+* (K → K)` sending `m` to `x ↦ m.eval (fun _ ↦ x)`. -/
-noncomputable def unitRingEquiv : GradComb K PUnit.{u + 1} ≃+* (K → K) where
-  toFun m x := m.eval (fun _ ↦ x)
-  invFun g := mk ⟨1, fun v ↦ g (v 0), fun _ ↦ pure PUnit.unit⟩
-  left_inv m := by
-    ext φ
-    have hφ : φ = fun _ ↦ φ PUnit.unit := by funext ⟨⟩; rfl
-    change evalRaw ⟨1, fun v ↦ m.eval (fun _ ↦ v 0), fun _ ↦ pure PUnit.unit⟩ φ = m.eval φ
-    unfold evalRaw
-    dsimp only
-    rw [LinComb.pure_toFinsupp, Finsupp.sum_single_index (zero_mul _), one_mul, ← hφ]
-  right_inv g := by
-    funext x
-    change evalRaw ⟨1, fun v ↦ g (v 0), fun _ ↦ pure PUnit.unit⟩ (fun _ ↦ x) = g x
-    unfold evalRaw
-    dsimp only
-    rw [LinComb.pure_toFinsupp, Finsupp.sum_single_index (zero_mul _), one_mul]
-  map_mul' a b := by funext x; exact eval_mul_punit a b _
-  map_add' a b := by funext x; exact eval_add_punit a b _
-
-/-- Pointwise lifting of an `n`-ary operation `g : (Fin n → K) → K` to
-`(Fin n → GradComb K PUnit) → GradComb K PUnit`. -/
-noncomputable def liftOp {n : ℕ} (g : (Fin n → K) → K) :
-    (Fin n → GradComb K PUnit.{u + 1}) → GradComb K PUnit.{u + 1} :=
-  opAct g
-
-@[simp]
-theorem eval_liftOp {n : ℕ} (g : (Fin n → K) → K) (vs : Fin n → GradComb K PUnit.{u + 1})
-    (φ : PUnit.{u + 1} → K) :
-    (liftOp g vs).eval φ = g (fun i ↦ (vs i).eval φ) :=
-  eval_opAct g vs φ
-
-theorem liftOp_const {n : ℕ} (g : (Fin n → K) → K) (x : Fin n → K) :
-    liftOp g (fun i ↦ const (x i)) = const (g x) := by
-  ext φ; simp
-
-theorem liftOp_injective {n : ℕ} : Function.Injective (liftOp (K := K) (n := n)) := by
-  intro g₁ g₂ h
-  funext x
-  have h1 := congrArg (fun F ↦ (F (fun i ↦ const (x i))).eval (fun _ ↦ 0)) h
-  simpa using h1
-
-end GradComb
-
-/-! ## Formalization Note Counterexample 3b: Paper's `1 = (id, (1, ⊤))` (`main.tex:997`) -/
-
-/-- **Counterexample (`main.tex:992-997`)**: Even in the lawful quotient monad `GradComb ℕ PUnit`,
-the paper's element `1_paper = (id, (1, ⊤)) = pure PUnit.unit` fails `1_paper * 1_paper = 1_paper`
-under pointwise operadic multiplication, because it evaluates to `x ↦ x` (so its square evaluates
-to `x ↦ x² ≠ x` at `x = 2`). -/
-theorem gradComb_paperOne_mul_ne :
-    let paperOne : GradComb ℕ PUnit.{1} := pure PUnit.unit
-    paperOne * paperOne ≠ paperOne := by
-  intro paperOne h
-  have h2 := congrArg (fun m : GradComb ℕ PUnit.{1} ↦ m.eval (fun _ ↦ 2)) h
-  rw [GradComb.eval_mul_punit, GradComb.eval_pure] at h2
-  omega
-
-/-! ## Expressive Support for `GradComb K` (`main.tex:984-1017`) -/
-
-section GradCombSupport
-
-variable {K : Type u} [Semiring K] {A : Type u}
-
-/-- Convert a linear combination of `GradComb`-expressions into a single `ProperExpr`
-(`main.tex:987`). -/
-private noncomputable def linCombGCExp (L : LinComb K (ProperExpr (GradComb K) A)) :
-    ProperExpr (GradComb K) A := by
-  classical
-  exact ProperExpr.sumList
-    (L.toFinsupp.support.toList.map fun E ↦ ProperExpr.lsmul (GradComb.const (L.toFinsupp E)) E)
-
-private theorem eval_weight_linCombGCExp (L : LinComb K (ProperExpr (GradComb K) A))
-    (w : List A) (φ : PUnit.{u + 1} → K) :
-    (ProperExpr.weight w (linCombGCExp L)).eval φ =
-      L.toFinsupp.sum fun E k ↦ k * (ProperExpr.weight w E).eval φ := by
-  classical
-  have hlist : ∀ (ls : List (GradComb K PUnit.{u + 1})),
-      ls.sum.eval φ = (ls.map fun x ↦ x.eval φ).sum := by
-    intro ls
-    induction ls with
-    | nil => rfl
-    | cons x xs ih =>
-      rw [List.sum_cons, List.map_cons, List.sum_cons, GradComb.eval_add_punit, ih]
-  unfold linCombGCExp
-  rw [ProperExpr.weight_sumList, hlist, List.map_map, List.map_map]
-  have hfun :
-      (((fun x : GradComb K PUnit.{u + 1} ↦ x.eval φ) ∘ ProperExpr.weight w) ∘
-        fun E ↦ ProperExpr.lsmul (GradComb.const (L.toFinsupp E)) E) =
-      fun E ↦ L.toFinsupp E * (ProperExpr.weight w E).eval φ := by
-    funext E
-    simp [ProperExpr.weight_lsmul]
-  rw [hfun, finset_sum_toList]
-  rfl
-
-private def endOpFn {n : ℕ} (o : (endOperad K).carrier n) : (Fin n → K) → K := o
-
-/-- `toExp` for `GradComb K` (`main.tex:987`): converts `(o, (L₁, ..., Lₙ))` to
-`o(toExp(L₁), ..., toExp(Lₙ))`. -/
-noncomputable def gradCombToExp (m : GradComb K (ProperExpr (GradComb K) A)) :
-    ProperExpr (GradComb K) A :=
-  ProperExpr.func (GradComb.liftOp (endOpFn m.rep.op))
-    (fun i ↦ linCombGCExp (m.rep.args i))
-
-theorem weight_gradCombToExp (w : List A) (m : GradComb K (ProperExpr (GradComb K) A)) :
-    ProperExpr.weight w (gradCombToExp m) = (m >>= ProperExpr.weight w) := by
-  ext φ
-  rw [gradCombToExp, ProperExpr.weight_func, GradComb.eval_liftOp, GradComb.eval_bind,
-    ← GradComb.evalRaw_rep m]
-  unfold evalRaw endOpFn
-  exact congrArg m.rep.op (funext fun i ↦ eval_weight_linCombGCExp (m.rep.args i) w φ)
-
-end GradCombSupport
-
-/-- The expressive support for `GradComb K` (`main.tex:984-1017`): uses operadic `add`,
-`rmul m F = pure (toExp(m) · F)`, scalar scaling on constant weights, and operadic composition
-`GradComb.opAct g ms` on all pointwise-lifted `n`-ary operations `GradComb.liftOp g`. -/
-noncomputable def gradCombSupport (K : Type u) [Semiring K] (A : Type u) :
-    ExpressiveSupport (GradComb K) A where
-  toExp := gradCombToExp
-  zero := GradComb.const 0
-  add := GradComb.add
-  rmul m F := pure (ProperExpr.mul (gradCombToExp m) F)
-  lsmul α m := by
-    classical
-    exact if h : ∃ c : K, α = GradComb.const c then
-      GradComb.scaleLeft (Classical.choose h) m
-    else
-      pure (ProperExpr.lsmul α (gradCombToExp m))
-  rsmul m α := by
-    classical
-    exact if h : ∃ c : K, α = GradComb.const c then
-      GradComb.scaleRight m (Classical.choose h)
-    else
-      pure (ProperExpr.rsmul (gradCombToExp m) α)
-  opAct {n} f ms := by
-    classical
-    exact if h : ∃ g : (Fin n → K) → K, f = GradComb.liftOp g then
-      GradComb.opAct (Classical.choose h) ms
-    else
-      pure (ProperExpr.func f (fun i ↦ gradCombToExp (ms i)))
-  weight_toExp := weight_gradCombToExp
-  series_toExp_zero := by
-    apply FormalSeries.ext; funext w
-    rw [← ProperExpr.weight_eq_series_coeff, weight_gradCombToExp, FormalSeries.zero_coeff]
-    ext φ; rw [GradComb.eval_bind, GradComb.eval_const, GradComb.eval_zero_punit]
-  series_toExp_add m₁ m₂ := by
-    apply FormalSeries.ext; funext w
-    rw [FormalSeries.add_coeff, ← ProperExpr.weight_eq_series_coeff,
-      ← ProperExpr.weight_eq_series_coeff, ← ProperExpr.weight_eq_series_coeff,
-      weight_gradCombToExp, weight_gradCombToExp, weight_gradCombToExp]
-    ext φ; simp [GradComb.eval_bind]
-  series_toExp_rmul m F := by
-    apply FormalSeries.ext; funext w
-    rw [← ProperExpr.weight_eq_series_coeff, weight_gradCombToExp, pure_bind,
-      ProperExpr.weight_eq_series_coeff, ProperExpr.series_mul]
-  series_toExp_lsmul α m := by
-    classical
-    apply FormalSeries.ext; funext w
-    rw [← ProperExpr.weight_eq_series_coeff, weight_gradCombToExp, FormalSeries.lsmul_coeff,
-      ← ProperExpr.weight_eq_series_coeff, weight_gradCombToExp]
-    split_ifs with h
-    · ext φ
-      rw [GradComb.eval_bind, GradComb.eval_scaleLeft, GradComb.eval_mul_punit, GradComb.eval_bind]
-      have hα : α.eval φ = Classical.choose h := by
-        have hspec := Classical.choose_spec h
-        simpa [GradComb.eval_const] using
-          congrArg (fun x : GradComb K PUnit.{u + 1} ↦ x.eval φ) hspec
-      rw [hα]
-    · rw [pure_bind, ProperExpr.weight_lsmul, weight_gradCombToExp]
-  series_toExp_rsmul m α := by
-    classical
-    apply FormalSeries.ext; funext w
-    rw [← ProperExpr.weight_eq_series_coeff, weight_gradCombToExp, FormalSeries.rsmul_coeff,
-      ← ProperExpr.weight_eq_series_coeff, weight_gradCombToExp]
-    split_ifs with h
-    · ext φ
-      rw [GradComb.eval_bind, GradComb.eval_scaleRight, GradComb.eval_mul_punit,
-        GradComb.eval_bind]
-      have hα : α.eval φ = Classical.choose h := by
-        have hspec := Classical.choose_spec h
-        simpa [GradComb.eval_const] using
-          congrArg (fun x : GradComb K PUnit.{u + 1} ↦ x.eval φ) hspec
-      rw [hα]
-    · rw [pure_bind, ProperExpr.weight_rsmul, weight_gradCombToExp]
-  series_toExp_opAct {n} f ms := by
-    classical
-    apply FormalSeries.ext; funext w
-    rw [← ProperExpr.weight_eq_series_coeff, weight_gradCombToExp, FormalSeries.applyOp_coeff]
-    split_ifs with h
-    · ext φ
-      rw [GradComb.eval_bind, GradComb.eval_opAct]
-      have hf : (f fun i ↦ (gradCombToExp (ms i)).series.coeff w).eval φ =
-          Classical.choose h (fun i ↦ ((gradCombToExp (ms i)).series.coeff w).eval φ) := by
-        have hspec := Classical.choose_spec h
-        simpa [GradComb.eval_liftOp] using
-          congrArg (fun F ↦ (F fun i ↦ (gradCombToExp (ms i)).series.coeff w).eval φ) hspec
-      rw [hf]
-      refine congrArg (Classical.choose h) (funext fun i ↦ ?_)
-      rw [← ProperExpr.weight_eq_series_coeff, weight_gradCombToExp, GradComb.eval_bind]
-    · rw [pure_bind, ProperExpr.weight_func]
-      congr 1; funext i
-      exact ProperExpr.weight_eq_series_coeff w (gradCombToExp (ms i))
-
-/-- On any pointwise-lifted operation `GradComb.liftOp g`, `(gradCombSupport K A).opAct`
-coincides with operadic composition `GradComb.opAct g` (`main.tex:1009-1011`). -/
-theorem gradCombSupport_opAct_liftOp {K : Type u} [Semiring K] {A : Type u} {n : ℕ}
-    (g : (Fin n → K) → K) (ms : Fin n → GradComb K (ProperExpr (GradComb K) A)) :
-    (gradCombSupport K A).opAct (GradComb.liftOp g) ms = GradComb.opAct g ms := by
-  classical
-  change (if h : ∃ g' : (Fin n → K) → K, GradComb.liftOp g = GradComb.liftOp g' then
-      GradComb.opAct (Classical.choose h) ms
-    else
-      pure (ProperExpr.func (GradComb.liftOp g) (fun i ↦ gradCombToExp (ms i)))) = _
-  split_ifs with h
-  · congr 1
-    exact (GradComb.liftOp_injective (Classical.choose_spec h)).symm
-  · exact absurd ⟨g, rfl⟩ h
 
 /-! ## Example 7: `ExtDist` in `GradComb(ℕ)` and Finite 7-State Automaton (`main.tex:1018-1143`) -/
 
@@ -1119,6 +451,591 @@ theorem extDistFiniteAutomaton_evalAtOne_weight (w : List TwoChar) :
       LinComb.toScalar (ProperExpr.weight w extDistExpr) := by
   rw [extDistFiniteAutomaton_weight, extDistGCExpr_weight, GradComb.evalAtOne_const]
 
+/-- The 7 non-sink `GradComb(ℕ)` state expressions corresponding to states `0, ..., 6` of
+`extDistFiniteAutomaton` and Figure 2 (`main.tex:1035-1143`). -/
+noncomputable def stateGC7 : Fin 7 → ProperExpr (GradComb ℕ) TwoChar
+  | ⟨0, _⟩ => extDistGCExpr
+  | ⟨1, _⟩ => ProperExpr.mul starAGC starBGC
+  | ⟨2, _⟩ => starAGC
+  | ⟨3, _⟩ => starBGC
+  | ⟨4, _⟩ => ProperExpr.mul starBGC starAGC
+  | ⟨5, _⟩ => ProperExpr.mul starAGC (ProperExpr.mul starBGC starAGC)
+  | ⟨6, _⟩ => ProperExpr.mul starBGC (ProperExpr.mul starAGC starBGC)
+
+/-- Canonical embedding of the 7 non-sink states (`some q`) and the omitted sink state (`none ↦ 0`)
+into `SeriesExpr (GradComb ℕ) TwoChar` (`main.tex:1019, 1041`). -/
+noncomputable def stateSeries8 : Option (Fin 7) → SeriesExpr (GradComb ℕ) TwoChar
+  | some q => SeriesExpr.mk (stateGC7 q)
+  | none => 0
+
+private theorem stateGC7_weight (q : Fin 7) (w : List TwoChar) :
+    ProperExpr.weight w (stateGC7 q) =
+      GradComb.const (LinComb.toScalar (ProperExpr.weight w (stateExpr7 q))) := by
+  fin_cases q
+  · exact extDistGCExpr_weight w
+  · exact gc_mul_weight_eq_const _ _ _ _ starAGC_weight starBGC_weight w
+  · exact starAGC_weight w
+  · exact starBGC_weight w
+  · exact gc_mul_weight_eq_const _ _ _ _ starBGC_weight starAGC_weight w
+  · exact gc_mul_weight_eq_const _ _ _ _ starAGC_weight
+      (gc_mul_weight_eq_const _ _ _ _ starBGC_weight starAGC_weight) w
+  · exact gc_mul_weight_eq_const _ _ _ _ starBGC_weight
+      (gc_mul_weight_eq_const _ _ _ _ starAGC_weight starBGC_weight) w
+
+private theorem evalAtOne_stateSeries8 (o : Option (Fin 7)) (w : List TwoChar) :
+    GradComb.evalAtOne ((stateSeries8 o).series.coeff w) =
+      match o with
+      | none => 0
+      | some q =>
+        GradComb.evalAtOne
+          (kleisliEval (extDistFiniteAutomaton.transWord w ≫ extDistFiniteAutomaton.finalMor)
+            q) := by
+  cases o with
+  | none => simp [stateSeries8]
+  | some q =>
+    dsimp only [stateSeries8]
+    rw [SeriesExpr.series_mk, ← ProperExpr.weight_eq_series_coeff, stateGC7_weight,
+      extDistFiniteAutomaton_run]
+
+private theorem weight_nil_ab :
+    LinComb.toScalar (ProperExpr.weight [] (ProperExpr.mul starA starB)) = 1 := by
+  rw [ProperExpr.weight_mul]; simp [weight_nil_starA, weight_nil_starB]
+
+private theorem weight_nil_ba :
+    LinComb.toScalar (ProperExpr.weight [] (ProperExpr.mul starB starA)) = 1 := by
+  rw [ProperExpr.weight_mul]; simp [weight_nil_starA, weight_nil_starB]
+
+private theorem weight_nil_aba :
+    LinComb.toScalar
+      (ProperExpr.weight [] (ProperExpr.mul starA (ProperExpr.mul starB starA))) = 1 := by
+  rw [ProperExpr.weight_mul, List.length_nil, Finset.sum_range_one, List.take_zero,
+    List.drop_zero, LinComb.toScalar_mul, weight_nil_starA, one_mul, weight_nil_ba]
+
+private theorem weight_nil_bab :
+    LinComb.toScalar
+      (ProperExpr.weight [] (ProperExpr.mul starB (ProperExpr.mul starA starB))) = 1 := by
+  rw [ProperExpr.weight_mul, List.length_nil, Finset.sum_range_one, List.take_zero,
+    List.drop_zero, LinComb.toScalar_mul, weight_nil_starB, one_mul, weight_nil_ab]
+
+private theorem stateExpr7_sig (q : Fin 7) :
+    (LinComb.toScalar (ProperExpr.weight [.a] (stateExpr7 q)),
+     LinComb.toScalar (ProperExpr.weight [.b] (stateExpr7 q)),
+     LinComb.toScalar (ProperExpr.weight [.a, .b] (stateExpr7 q)),
+     LinComb.toScalar (ProperExpr.weight [.a, .a, .a] (stateExpr7 q))) =
+    ![(1, 1, 0, 3), (1, 1, 1, 1), (1, 0, 0, 1), (0, 1, 0, 0),
+      (1, 1, 0, 1), (2, 1, 1, 4), (1, 2, 1, 1)] q := by
+  fin_cases q
+  · have h3 := extDistExpr_weight_aaa
+    have ha : LinComb.toScalar (ProperExpr.weight [.a] (stateExpr7 0)) = 1 := by
+      dsimp only [stateExpr7]
+      simp only [extDistExpr_weight_eq, extDist_apply, ProperExpr.weight_add, LinComb.toScalar_add,
+        weight_cons_ab, weight_cons_ba, weight_cons_bab, weight_cons_aba,
+        weight_nil_ab, weight_nil_starA, weight_nil_aba]
+      decide
+    have hb : LinComb.toScalar (ProperExpr.weight [.b] (stateExpr7 0)) = 1 := by
+      dsimp only [stateExpr7]
+      simp only [extDistExpr_weight_eq, extDist_apply, ProperExpr.weight_add, LinComb.toScalar_add,
+        weight_cons_ab, weight_cons_ba, weight_cons_bab, weight_cons_aba,
+        weight_nil_starB, weight_nil_ba, weight_nil_bab]
+      decide
+    have hab : LinComb.toScalar (ProperExpr.weight [.a, .b] (stateExpr7 0)) = 0 := by
+      dsimp only [stateExpr7]
+      simp only [extDistExpr_weight_eq, extDist_apply, ProperExpr.weight_add, LinComb.toScalar_add,
+        weight_cons_ab, weight_cons_ba, weight_cons_bab, weight_cons_aba,
+        weight_cons_starA, weight_nil_starB, weight_nil_ba]
+      decide
+    exact Prod.ext ha (Prod.ext hb (Prod.ext hab h3))
+  · dsimp only [stateExpr7]
+    simp only [weight_cons_ab, weight_nil_starB, weight_nil_ab]; rfl
+  · dsimp only [stateExpr7]; simp only [weight_cons_starA, weight_nil_starA]; rfl
+  · dsimp only [stateExpr7]; simp only [weight_cons_starB, weight_nil_starB]; rfl
+  · dsimp only [stateExpr7]
+    simp only [weight_cons_ba, weight_cons_starA, weight_nil_starA, weight_nil_ba]; rfl
+  · dsimp only [stateExpr7]
+    simp only [weight_cons_aba, weight_cons_starA, weight_nil_starA, weight_nil_ba, weight_nil_aba]
+    rfl
+  · dsimp only [stateExpr7]
+    simp only [weight_cons_bab, weight_cons_ab, weight_nil_starB, weight_nil_ab, weight_nil_bab]
+    rfl
+
+/-- All 8 states of `stateSeries8` (the 7 states of Figure 2 plus the sink `0 = SeriesExpr.mk ∅`)
+are pairwise distinct modulo series equivalence. -/
+theorem stateSeries8_injective : Function.Injective stateSeries8 := by
+  have hsep : ∀ (o₁ o₂ : Option (Fin 7)), stateSeries8 o₁ = stateSeries8 o₂ →
+      ∀ w : List TwoChar,
+        GradComb.evalAtOne ((stateSeries8 o₁).series.coeff w) =
+          GradComb.evalAtOne ((stateSeries8 o₂).series.coeff w) := by
+    intro o₁ o₂ h w; rw [h]
+  intro o₁ o₂ h
+  rcases o₁ with _ | q₁ <;> rcases o₂ with _ | q₂
+  · rfl
+  · have h0 := hsep none (some q₂) h []
+    simp only [evalAtOne_stateSeries8, CatAutomaton.transWord_nil, Category.id_comp,
+      extDistFiniteAutomaton_final, GradComb.evalAtOne_const] at h0
+    omega
+  · have h0 := hsep (some q₁) none h []
+    simp only [evalAtOne_stateSeries8, CatAutomaton.transWord_nil, Category.id_comp,
+      extDistFiniteAutomaton_final, GradComb.evalAtOne_const] at h0
+    omega
+  · congr 1
+    have hw : ∀ w : List TwoChar,
+        GradComb.evalAtOne (kleisliEval
+          (extDistFiniteAutomaton.transWord w ≫ extDistFiniteAutomaton.finalMor) q₁) =
+        GradComb.evalAtOne (kleisliEval
+          (extDistFiniteAutomaton.transWord w ≫ extDistFiniteAutomaton.finalMor) q₂) := by
+      intro w; simpa only [evalAtOne_stateSeries8] using hsep (some q₁) (some q₂) h w
+    have hsig :
+        (LinComb.toScalar (ProperExpr.weight [.a] (stateExpr7 q₁)),
+         LinComb.toScalar (ProperExpr.weight [.b] (stateExpr7 q₁)),
+         LinComb.toScalar (ProperExpr.weight [.a, .b] (stateExpr7 q₁)),
+         LinComb.toScalar (ProperExpr.weight [.a, .a, .a] (stateExpr7 q₁))) =
+        (LinComb.toScalar (ProperExpr.weight [.a] (stateExpr7 q₂)),
+         LinComb.toScalar (ProperExpr.weight [.b] (stateExpr7 q₂)),
+         LinComb.toScalar (ProperExpr.weight [.a, .b] (stateExpr7 q₂)),
+         LinComb.toScalar (ProperExpr.weight [.a, .a, .a] (stateExpr7 q₂))) := by
+      have h1 := hw [.a]; have h2 := hw [.b]; have h3 := hw [.a, .b]; have h4 := hw [.a, .a, .a]
+      simp only [extDistFiniteAutomaton_run, GradComb.evalAtOne_const] at h1 h2 h3 h4
+      exact Prod.ext h1 (Prod.ext h2 (Prod.ext h3 h4))
+    rw [stateExpr7_sig q₁, stateExpr7_sig q₂] at hsig
+    fin_cases q₁ <;> fin_cases q₂ <;> first | rfl | exact absurd hsig (by decide)
+
+/-- Transition function of the 8-state accessible sub-automaton (7 states + sink `none`) of
+`derivativeAutomaton (gradCombSupport ℕ TwoChar) extDistGCExpr` modulo series equivalence. -/
+private noncomputable def extDistSinkStep : TwoChar → Option (Fin 7) → GradComb ℕ (Option (Fin 7))
+  | _, none => GradComb.const 0
+  | .a, some ⟨0, _⟩ => GradComb.opAct extDist
+      ![GradComb.add (GradComb.add (pure (some 1)) (pure none))
+          (GradComb.add (pure none) (pure (some 2))),
+        GradComb.add (pure none) (GradComb.add (pure (some 1)) (pure none)),
+        GradComb.add (pure (some 5)) (GradComb.add (pure none) (pure (some 2)))]
+  | .a, some ⟨1, _⟩ => GradComb.add (pure (some 1)) (pure none)
+  | .a, some ⟨2, _⟩ => pure (some 2)
+  | .a, some ⟨3, _⟩ => pure none
+  | .a, some ⟨4, _⟩ => GradComb.add (pure none) (pure (some 2))
+  | .a, some ⟨5, _⟩ => GradComb.add (pure (some 5)) (GradComb.add (pure none) (pure (some 2)))
+  | .a, some ⟨6, _⟩ => GradComb.add (pure none) (GradComb.add (pure (some 1)) (pure none))
+  | .b, some ⟨0, _⟩ => GradComb.opAct extDist
+      ![GradComb.add (GradComb.add (pure none) (pure (some 3)))
+          (GradComb.add (pure (some 4)) (pure none)),
+        GradComb.add (pure (some 6)) (GradComb.add (pure none) (pure (some 3))),
+        GradComb.add (pure none) (GradComb.add (pure (some 4)) (pure none))]
+  | .b, some ⟨1, _⟩ => GradComb.add (pure none) (pure (some 3))
+  | .b, some ⟨2, _⟩ => pure none
+  | .b, some ⟨3, _⟩ => pure (some 3)
+  | .b, some ⟨4, _⟩ => GradComb.add (pure (some 4)) (pure none)
+  | .b, some ⟨5, _⟩ => GradComb.add (pure none) (GradComb.add (pure (some 4)) (pure none))
+  | .b, some ⟨6, _⟩ => GradComb.add (pure (some 6)) (GradComb.add (pure none) (pure (some 3)))
+
+private noncomputable def extDistSinkFinal (o : Option (Fin 7)) : GradComb ℕ PUnit.{1} :=
+  Option.elim o (GradComb.const 0) (fun _ ↦ GradComb.const 1)
+
+/-- The 8-state accessible sub-automaton (7 states + sink `none ↦ 0`) of
+`derivativeAutomaton (gradCombSupport ℕ TwoChar) extDistGCExpr` modulo `seriesSetoid`. -/
+noncomputable def extDistSinkAutomaton :
+    CatAutomaton (KleisliCat (GradComb ℕ)) TwoChar
+      (KleisliCat.mk (GradComb ℕ) PUnit.{1}) (KleisliCat.mk (GradComb ℕ) (Option (Fin 7)))
+      (KleisliCat.mk (GradComb ℕ) PUnit.{1}) where
+  initMor _ := pure (some (0 : Fin 7))
+  trans c o := extDistSinkStep c o
+  finalMor := extDistSinkFinal
+
+private theorem extDistSinkAutomaton_trans (c : TwoChar) (o : Option (Fin 7)) :
+    kleisliEval (extDistSinkAutomaton.trans c) o = extDistSinkStep c o :=
+  kleisliEval_apply (extDistSinkStep c) o
+
+private theorem extDistSinkAutomaton_init :
+    kleisliEval extDistSinkAutomaton.initMor PUnit.unit = pure (some (0 : Fin 7)) :=
+  kleisliEval_apply
+    (fun _ : PUnit.{1} ↦ (pure (some (0 : Fin 7)) : GradComb ℕ (Option (Fin 7)))) PUnit.unit
+
+private theorem extDistSinkAutomaton_final (o : Option (Fin 7)) :
+    kleisliEval extDistSinkAutomaton.finalMor o = extDistSinkFinal o :=
+  kleisliEval_apply extDistSinkFinal o
+
+private theorem seriesMk_gradCombToExp_of_map_pure
+    (m : GradComb ℕ (ProperExpr (GradComb ℕ) TwoChar))
+    (s : SeriesExpr (GradComb ℕ) TwoChar) (hm : SeriesExpr.mk <$> m = pure s) :
+    SeriesExpr.mk (gradCombToExp m) = s := by
+  apply SeriesExpr.series_injective; apply FormalSeries.ext; funext w
+  rw [SeriesExpr.series_mk, ← ProperExpr.weight_eq_series_coeff, weight_gradCombToExp]
+  have hmap : (m >>= ProperExpr.weight w) =
+      ((SeriesExpr.mk <$> m) >>= fun S : SeriesExpr (GradComb ℕ) TwoChar ↦ S.series.coeff w) := by
+    rw [map_eq_pure_bind, bind_assoc]
+    congr 1; funext E
+    rw [pure_bind, SeriesExpr.series_mk, ← ProperExpr.weight_eq_series_coeff]
+  rw [hmap, hm, pure_bind]
+
+private theorem derivChar_starAGC_map (c : TwoChar) :
+    SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) c starAGC =
+      stateSeries8 <$> match c with | .a => pure (some 2) | .b => pure none := by
+  rw [starAGC, derivChar_star, derivChar_char]
+  cases c <;> simp only [↓reduceIte, reduceCtorEq, gradCombSupport_zero, gradCombSupport_rmul]
+  · simp only [map_pure, stateSeries8, stateGC7]
+    congr 1; apply SeriesExpr.series_injective; simp only [SeriesExpr.series_mk,
+      ProperExpr.series_mul]
+    rw [← one_mul starAGC.series]; congr 1
+    apply FormalSeries.ext; funext w
+    rw [← ProperExpr.weight_eq_series_coeff, weight_gradCombToExp, pure_bind,
+      ProperExpr.weight_eq_series_coeff, ProperExpr.series_eps]
+  · simp only [map_pure, stateSeries8]
+    congr 1; apply SeriesExpr.series_injective; simp only [SeriesExpr.series_mk,
+      ProperExpr.series_mul, SeriesExpr.series_zero]
+    have hz : (gradCombToExp (GradComb.const (S := ProperExpr (GradComb ℕ) TwoChar) 0)).series =
+        0 := by
+      simpa only [gradCombSupport_toExp, gradCombSupport_zero] using
+        (gradCombSupport ℕ TwoChar).series_toExp_zero
+    rw [hz, zero_mul]
+
+private theorem derivChar_starBGC_map (c : TwoChar) :
+    SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) c starBGC =
+      stateSeries8 <$> match c with | .a => pure none | .b => pure (some 3) := by
+  rw [starBGC, derivChar_star, derivChar_char]
+  cases c <;> simp only [↓reduceIte, reduceCtorEq, gradCombSupport_zero, gradCombSupport_rmul]
+  · simp only [map_pure, stateSeries8]
+    congr 1; apply SeriesExpr.series_injective; simp only [SeriesExpr.series_mk,
+      ProperExpr.series_mul, SeriesExpr.series_zero]
+    have hz : (gradCombToExp (GradComb.const (S := ProperExpr (GradComb ℕ) TwoChar) 0)).series =
+        0 := by
+      simpa only [gradCombSupport_toExp, gradCombSupport_zero] using
+        (gradCombSupport ℕ TwoChar).series_toExp_zero
+    rw [hz, zero_mul]
+  · simp only [map_pure, stateSeries8, stateGC7]
+    congr 1; apply SeriesExpr.series_injective; simp only [SeriesExpr.series_mk,
+      ProperExpr.series_mul]
+    rw [← one_mul starBGC.series]; congr 1
+    apply FormalSeries.ext; funext w
+    rw [← ProperExpr.weight_eq_series_coeff, weight_gradCombToExp, pure_bind,
+      ProperExpr.weight_eq_series_coeff, ProperExpr.series_eps]
+
+private theorem derivChar_starAGC_a :
+    SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .a starAGC =
+      pure (stateSeries8 (some 2)) := by
+  have h := derivChar_starAGC_map .a; rwa [map_pure] at h
+
+private theorem derivChar_starAGC_b :
+    SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .b starAGC =
+      pure (stateSeries8 none) := by
+  have h := derivChar_starAGC_map .b; rwa [map_pure] at h
+
+private theorem derivChar_starBGC_a :
+    SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .a starBGC =
+      pure (stateSeries8 none) := by
+  have h := derivChar_starBGC_map .a; rwa [map_pure] at h
+
+private theorem derivChar_starBGC_b :
+    SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .b starBGC =
+      pure (stateSeries8 (some 3)) := by
+  have h := derivChar_starBGC_map .b; rwa [map_pure] at h
+
+private theorem derivChar_mul_of_map_pure {E₁ E₂ : ProperExpr (GradComb ℕ) TwoChar}
+    {c : TwoChar} {s₁ : SeriesExpr (GradComb ℕ) TwoChar}
+    (h1 : SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) c E₁ = pure s₁)
+    (hnull : E₁.null = GradComb.const 1) :
+    SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) c (ProperExpr.mul E₁ E₂) =
+      GradComb.add (pure (s₁ * SeriesExpr.mk E₂))
+        (SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) c E₂) := by
+  rw [derivChar_mul, gradCombSupport_add, gradCombSupport_rmul, hnull,
+    gradCombSupport_lsmul_const, gradComb_map_add]
+  have h1s : SeriesExpr.mk (gradCombToExp (derivChar (gradCombSupport ℕ TwoChar) c E₁)) = s₁ :=
+    seriesMk_gradCombToExp_of_map_pure _ _ h1
+  have hlhs : SeriesExpr.mk <$>
+      (pure (ProperExpr.mul (gradCombToExp (derivChar (gradCombSupport ℕ TwoChar) c E₁)) E₂) :
+        GradComb ℕ (ProperExpr (GradComb ℕ) TwoChar)) = pure (s₁ * SeriesExpr.mk E₂) := by
+    rw [map_pure]
+    congr 1; apply SeriesExpr.series_injective
+    rw [SeriesExpr.series_mk, ProperExpr.series_mul, SeriesExpr.series_mul, ← h1s,
+      SeriesExpr.series_mk, SeriesExpr.series_mk]
+  have hsc : GradComb.scaleLeft 1 (derivChar (gradCombSupport ℕ TwoChar) c E₂) =
+      derivChar (gradCombSupport ℕ TwoChar) c E₂ := by
+    ext φ; simp [GradComb.eval_scaleLeft]
+  rw [hlhs, hsc]
+
+private theorem starAGC_null : starAGC.null = GradComb.const 1 := by
+  rw [starAGC, ProperExpr.null_star]; rfl
+
+private theorem starBGC_null : starBGC.null = GradComb.const 1 := by
+  rw [starBGC, ProperExpr.null_star]; rfl
+
+private theorem series_mul_starAGC_starBGC :
+    stateSeries8 (some 2) * SeriesExpr.mk starBGC = stateSeries8 (some 1) := by
+  apply SeriesExpr.series_injective
+  simp [stateSeries8, stateGC7, SeriesExpr.series_mul, SeriesExpr.series_mk,
+    ProperExpr.series_mul]
+
+private theorem series_mul_starBGC_starAGC :
+    stateSeries8 (some 3) * SeriesExpr.mk starAGC = stateSeries8 (some 4) := by
+  apply SeriesExpr.series_injective
+  simp [stateSeries8, stateGC7, SeriesExpr.series_mul, SeriesExpr.series_mk,
+    ProperExpr.series_mul]
+
+private theorem series_mul_starAGC_ba :
+    stateSeries8 (some 2) * SeriesExpr.mk (ProperExpr.mul starBGC starAGC) =
+      stateSeries8 (some 5) := by
+  apply SeriesExpr.series_injective
+  simp [stateSeries8, stateGC7, SeriesExpr.series_mul, SeriesExpr.series_mk,
+    ProperExpr.series_mul]
+
+private theorem series_mul_starBGC_ab :
+    stateSeries8 (some 3) * SeriesExpr.mk (ProperExpr.mul starAGC starBGC) =
+      stateSeries8 (some 6) := by
+  apply SeriesExpr.series_injective
+  simp [stateSeries8, stateGC7, SeriesExpr.series_mul, SeriesExpr.series_mk,
+    ProperExpr.series_mul]
+
+/-- **Example 7 simulation**: `extDistSinkAutomaton` is isomorphic (via the injective embedding
+`stateSeries8`) to the accessible sub-automaton of `derivativeAutomaton` on `{stateGC7 q} ∪ {∅}`
+modulo series equivalence (`main.tex:1019, 1035-1143`). -/
+theorem extDistSinkAutomaton_simulates_derivativeAutomaton :
+    (SeriesExpr.mk <$>
+        kleisliEval ((derivativeAutomaton (gradCombSupport ℕ TwoChar) extDistGCExpr).initMor)
+          PUnit.unit =
+      stateSeries8 <$> kleisliEval extDistSinkAutomaton.initMor PUnit.unit) ∧
+    (∀ (c : TwoChar) (q : Fin 7),
+      SeriesExpr.mk <$>
+          kleisliEval ((derivativeAutomaton (gradCombSupport ℕ TwoChar) extDistGCExpr).trans c)
+            (stateGC7 q) =
+        stateSeries8 <$> kleisliEval (extDistSinkAutomaton.trans c) (some q)) ∧
+    (∀ c : TwoChar,
+      SeriesExpr.mk <$>
+          kleisliEval ((derivativeAutomaton (gradCombSupport ℕ TwoChar) extDistGCExpr).trans c)
+            ProperExpr.empty =
+        stateSeries8 <$> kleisliEval (extDistSinkAutomaton.trans c) none) ∧
+    (∀ q : Fin 7,
+      kleisliEval (derivativeAutomaton (gradCombSupport ℕ TwoChar) extDistGCExpr).finalMor
+          (stateGC7 q) =
+        kleisliEval extDistSinkAutomaton.finalMor (some q)) ∧
+    (kleisliEval (derivativeAutomaton (gradCombSupport ℕ TwoChar) extDistGCExpr).finalMor
+        ProperExpr.empty =
+      kleisliEval extDistSinkAutomaton.finalMor none) := by
+  have h2 : ∀ c : TwoChar,
+      SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) c (stateGC7 2) =
+        stateSeries8 <$> extDistSinkStep c (some 2) := fun c ↦ by
+    dsimp only [stateGC7, extDistSinkStep]
+    cases c <;> exact derivChar_starAGC_map _
+  have h3 : ∀ c : TwoChar,
+      SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) c (stateGC7 3) =
+        stateSeries8 <$> extDistSinkStep c (some 3) := fun c ↦ by
+    dsimp only [stateGC7, extDistSinkStep]
+    cases c <;> exact derivChar_starBGC_map _
+  have h1a : SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .a (stateGC7 1) =
+      stateSeries8 <$> extDistSinkStep .a (some 1) := by
+    dsimp only [stateGC7, extDistSinkStep]
+    rw [derivChar_mul_of_map_pure derivChar_starAGC_a starAGC_null,
+      derivChar_starBGC_map .a, gradComb_map_add]
+    simp only [series_mul_starAGC_starBGC, map_pure]
+  have h1b : SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .b (stateGC7 1) =
+      stateSeries8 <$> extDistSinkStep .b (some 1) := by
+    dsimp only [stateGC7, extDistSinkStep]
+    rw [derivChar_mul_of_map_pure derivChar_starAGC_b starAGC_null,
+      derivChar_starBGC_map .b, gradComb_map_add]
+    simp only [map_pure, stateSeries8, zero_mul]
+  have h4a : SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .a (stateGC7 4) =
+      stateSeries8 <$> extDistSinkStep .a (some 4) := by
+    dsimp only [stateGC7, extDistSinkStep]
+    rw [derivChar_mul_of_map_pure derivChar_starBGC_a starBGC_null,
+      derivChar_starAGC_map .a, gradComb_map_add]
+    simp only [map_pure, stateSeries8, zero_mul]
+  have h4b : SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .b (stateGC7 4) =
+      stateSeries8 <$> extDistSinkStep .b (some 4) := by
+    dsimp only [stateGC7, extDistSinkStep]
+    rw [derivChar_mul_of_map_pure derivChar_starBGC_b starBGC_null,
+      derivChar_starAGC_map .b, gradComb_map_add]
+    simp only [series_mul_starBGC_starAGC, map_pure]
+  have h5 : ∀ c : TwoChar,
+      SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) c (stateGC7 5) =
+        stateSeries8 <$> extDistSinkStep c (some 5) := fun c ↦ by
+    dsimp only [stateGC7, extDistSinkStep]
+    cases c
+    · rw [derivChar_mul_of_map_pure derivChar_starAGC_a starAGC_null]
+      have h4' : SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .a
+          (ProperExpr.mul starBGC starAGC) = stateSeries8 <$> extDistSinkStep .a (some 4) := h4a
+      rw [h4', gradComb_map_add]
+      dsimp only [extDistSinkStep]
+      simp only [series_mul_starAGC_ba, map_pure]
+    · rw [derivChar_mul_of_map_pure derivChar_starAGC_b starAGC_null]
+      have h4' : SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .b
+          (ProperExpr.mul starBGC starAGC) = stateSeries8 <$> extDistSinkStep .b (some 4) := h4b
+      rw [h4', gradComb_map_add]
+      dsimp only [extDistSinkStep]
+      simp only [map_pure, stateSeries8, zero_mul]
+  have h6 : ∀ c : TwoChar,
+      SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) c (stateGC7 6) =
+        stateSeries8 <$> extDistSinkStep c (some 6) := fun c ↦ by
+    dsimp only [stateGC7, extDistSinkStep]
+    cases c
+    · rw [derivChar_mul_of_map_pure derivChar_starBGC_a starBGC_null]
+      have h1' : SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .a
+          (ProperExpr.mul starAGC starBGC) = stateSeries8 <$> extDistSinkStep .a (some 1) := h1a
+      rw [h1', gradComb_map_add]
+      dsimp only [extDistSinkStep]
+      simp only [map_pure, stateSeries8, zero_mul]
+    · rw [derivChar_mul_of_map_pure derivChar_starBGC_b starBGC_null]
+      have h1' : SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .b
+          (ProperExpr.mul starAGC starBGC) = stateSeries8 <$> extDistSinkStep .b (some 1) := h1b
+      rw [h1', gradComb_map_add]
+      dsimp only [extDistSinkStep]
+      simp only [series_mul_starBGC_ab, map_pure]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · simp [extDistSinkAutomaton_init, stateSeries8, stateGC7]
+  · intro c q
+    rw [derivativeAutomaton_trans, extDistSinkAutomaton_trans]
+    fin_cases q
+    · cases c
+      · dsimp only [stateGC7, extDistSinkStep]
+        rw [extDistGCExpr, derivChar_func, gradCombSupport_opAct_liftOp,
+          gradComb_map_opAct, gradComb_map_opAct]
+        congr 1; funext i; fin_cases i
+        · change SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .a
+              (ProperExpr.add (stateGC7 1) (stateGC7 4)) =
+            stateSeries8 <$> GradComb.add (GradComb.add (pure (some 1)) (pure none))
+              (GradComb.add (pure none) (pure (some 2)))
+          rw [derivChar_add, gradCombSupport_add, gradComb_map_add, h1a, h4a, ← gradComb_map_add]
+          rfl
+        · exact h6 .a
+        · exact h5 .a
+      · dsimp only [stateGC7, extDistSinkStep]
+        rw [extDistGCExpr, derivChar_func, gradCombSupport_opAct_liftOp,
+          gradComb_map_opAct, gradComb_map_opAct]
+        congr 1; funext i; fin_cases i
+        · change SeriesExpr.mk <$> derivChar (gradCombSupport ℕ TwoChar) .b
+              (ProperExpr.add (stateGC7 1) (stateGC7 4)) =
+            stateSeries8 <$> GradComb.add (GradComb.add (pure none) (pure (some 3)))
+              (GradComb.add (pure (some 4)) (pure none))
+          rw [derivChar_add, gradCombSupport_add, gradComb_map_add, h1b, h4b, ← gradComb_map_add]
+          rfl
+        · exact h6 .b
+        · exact h5 .b
+    · cases c <;> first | exact h1a | exact h1b
+    · exact h2 c
+    · exact h3 c
+    · cases c <;> first | exact h4a | exact h4b
+    · exact h5 c
+    · exact h6 c
+  · intro c
+    rw [derivativeAutomaton_trans, extDistSinkAutomaton_trans, derivChar_empty,
+      gradCombSupport_zero]
+    dsimp only [extDistSinkStep]
+    rw [gradComb_map_const_zero, gradComb_map_const_zero]
+  · intro q
+    rw [derivativeAutomaton_finalMor, extDistSinkAutomaton_final,
+      ProperExpr.null_eq_weight_nil, stateGC7_weight, stateExpr7_nil]
+    rfl
+  · rw [derivativeAutomaton_finalMor, extDistSinkAutomaton_final, ProperExpr.null_empty]
+    rfl
+
+/-- Sink-omission morphism `Option (Fin 7) → GradComb ℕ (Fin 7)` mapping the sink state `none`
+to `GradComb.const 0` and preserving `some q ↦ pure q` (`main.tex:1041`). -/
+noncomputable def omitSink : Option (Fin 7) → GradComb ℕ (Fin 7) :=
+  fun o ↦ Option.elim o (GradComb.const 0) pure
+
+theorem extDistSinkAutomaton_omitSink_trans (c : TwoChar) (q : Fin 7) :
+    (kleisliEval (extDistSinkAutomaton.trans c) (some q) >>= omitSink) =
+      kleisliEval (extDistFiniteAutomaton.trans c) q := by
+  rw [extDistSinkAutomaton_trans, extDistFiniteAutomaton_trans]
+  fin_cases q
+  · cases c <;> ext φ
+    · simp only [extDistSinkStep, extDistStep, omitSink, GradComb.eval_bind, GradComb.eval_opAct]
+      congr 1; funext i; fin_cases i <;> simp [GradComb.eval_add, GradComb.eval_pure]
+    · simp only [extDistSinkStep, extDistStep, omitSink, GradComb.eval_bind, GradComb.eval_opAct]
+      congr 1; funext i; fin_cases i <;> simp [GradComb.eval_add, GradComb.eval_pure]
+  · cases c <;> ext φ <;> simp [extDistSinkStep, extDistStep, omitSink, GradComb.eval_bind,
+      GradComb.eval_add, GradComb.eval_pure, GradComb.eval_const]
+  · cases c <;> ext φ <;> simp [extDistSinkStep, extDistStep, omitSink,
+      GradComb.eval_pure, GradComb.eval_const]
+  · cases c <;> ext φ <;> simp [extDistSinkStep, extDistStep, omitSink,
+      GradComb.eval_pure, GradComb.eval_const]
+  · cases c <;> ext φ <;> simp [extDistSinkStep, extDistStep, omitSink, GradComb.eval_bind,
+      GradComb.eval_add, GradComb.eval_pure, GradComb.eval_const]
+  · cases c <;> ext φ <;> simp [extDistSinkStep, extDistStep, omitSink, GradComb.eval_bind,
+      GradComb.eval_add, GradComb.eval_pure, GradComb.eval_const]
+  · cases c <;> ext φ <;> simp [extDistSinkStep, extDistStep, omitSink, GradComb.eval_bind,
+      GradComb.eval_add, GradComb.eval_pure, GradComb.eval_const]
+
+theorem extDistSinkAutomaton_omitSink_transWord (w : List TwoChar) (q : Fin 7) :
+    (kleisliEval (extDistSinkAutomaton.transWord w) (some q) >>= omitSink) =
+      kleisliEval (extDistFiniteAutomaton.transWord w) q := by
+  induction w generalizing q with
+  | nil =>
+    rw [CatAutomaton.transWord_nil, CatAutomaton.transWord_nil, kleisliEval_id, kleisliEval_id,
+      pure_bind]
+    rfl
+  | cons c v ih =>
+    rw [CatAutomaton.transWord_cons, kleisliEval_comp, CatAutomaton.transWord_cons,
+      kleisliEval_comp, bind_assoc]
+    have hstep : (kleisliEval (extDistSinkAutomaton.trans c) (some q) >>= fun o ↦
+        kleisliEval (extDistSinkAutomaton.transWord v) o >>= omitSink) =
+        ((kleisliEval (extDistSinkAutomaton.trans c) (some q) >>= omitSink) >>=
+          kleisliEval (extDistFiniteAutomaton.transWord v)) := by
+      ext φ
+      rw [GradComb.eval_bind, GradComb.eval_bind, GradComb.eval_bind]
+      congr 1; funext o
+      rw [← GradComb.eval_bind]
+      cases o with
+      | none =>
+        have hnone : ∀ u : List TwoChar,
+            kleisliEval (extDistSinkAutomaton.transWord u) none =
+              (GradComb.const 0 : GradComb ℕ (Option (Fin 7))) ∨
+            kleisliEval (extDistSinkAutomaton.transWord u) none = pure none := by
+          intro u; cases u with
+          | nil => right; rw [CatAutomaton.transWord_nil, kleisliEval_id]
+          | cons d u' =>
+            left
+            rw [CatAutomaton.transWord_cons, kleisliEval_comp, extDistSinkAutomaton_trans]
+            dsimp only [extDistSinkStep]
+            exact gradComb_bind_const_zero _
+        rcases hnone v with hv | hv <;> simp [hv, omitSink, GradComb.eval_bind]
+      | some r =>
+        rw [ih r]
+        dsimp only [omitSink]
+        rw [Option.elim_some, pure_bind]
+    rw [hstep, extDistSinkAutomaton_omitSink_trans]
+
+/-- Exact weight agreement between the 8-state sink-included derivative sub-automaton
+`extDistSinkAutomaton` and the 7-state sink-omitted `extDistFiniteAutomaton` on all words. -/
+theorem extDistSinkAutomaton_omitSink_weight (w : List TwoChar) :
+    kleisliEval (extDistSinkAutomaton.weight w) PUnit.unit =
+      kleisliEval (extDistFiniteAutomaton.weight w) PUnit.unit := by
+  rw [CatAutomaton.weight_eq, CatAutomaton.weight_eq, kleisliEval_comp, kleisliEval_comp,
+    extDistSinkAutomaton_init, extDistFiniteAutomaton_init, pure_bind, pure_bind,
+    kleisliEval_comp, kleisliEval_comp]
+  have hfin : (kleisliEval (extDistSinkAutomaton.transWord w) (some 0) >>=
+      kleisliEval extDistSinkAutomaton.finalMor) =
+      ((kleisliEval (extDistSinkAutomaton.transWord w) (some 0) >>= omitSink) >>=
+        kleisliEval extDistFiniteAutomaton.finalMor) := by
+    rw [bind_assoc]
+    congr 1; funext o; cases o <;> simp [omitSink, extDistSinkAutomaton_final, extDistSinkFinal,
+      extDistFiniteAutomaton_final, gradComb_bind_const_zero]
+  rw [hfin, extDistSinkAutomaton_omitSink_transWord]
+
+/-- Every state `q : Fin 7` of `extDistFiniteAutomaton` computes the exact same word-weight series
+as `derivativeAutomaton (gradCombSupport ℕ TwoChar) (stateGC7 q)`. -/
+theorem extDistFiniteAutomaton_state_weight (q : Fin 7) (w : List TwoChar) :
+    kleisliEval (extDistFiniteAutomaton.transWord w ≫ extDistFiniteAutomaton.finalMor) q =
+      kleisliEval ((derivativeAutomaton (gradCombSupport ℕ TwoChar) (stateGC7 q)).weight w)
+        PUnit.unit := by
+  rw [extDistFiniteAutomaton_run, ← stateGC7_weight, derivativeAutomaton_weight]
+
+/-- Every state `q : Fin 7` in `extDistFiniteAutomaton` is accessible in `0` or `1` steps from
+the initial state `0`. -/
+theorem extDistFiniteAutomaton_accessible (q : Fin 7) :
+    q = 0 ∨ ∃ c : TwoChar,
+      (kleisliEval (extDistFiniteAutomaton.trans c) 0).eval (fun r ↦ if r = q then 1 else 0) ≠
+        (kleisliEval (extDistFiniteAutomaton.trans c) 0).eval (fun _ ↦ 0) := by
+  fin_cases q
+  · exact Or.inl rfl
+  · exact Or.inr ⟨.a, by
+      simp [extDistFiniteAutomaton_trans, extDistStep, extDist_eq, GradComb.eval_pure]⟩
+  · exact Or.inr ⟨.a, by
+      simp [extDistFiniteAutomaton_trans, extDistStep, extDist_eq, GradComb.eval_pure]⟩
+  · exact Or.inr ⟨.b, by
+      simp [extDistFiniteAutomaton_trans, extDistStep, extDist_eq, GradComb.eval_pure]⟩
+  · exact Or.inr ⟨.b, by
+      simp [extDistFiniteAutomaton_trans, extDistStep, extDist_eq, GradComb.eval_pure]⟩
+  · exact Or.inr ⟨.a, by
+      simp [extDistFiniteAutomaton_trans, extDistStep, extDist_eq, GradComb.eval_pure]⟩
+  · exact Or.inr ⟨.b, by
+      simp [extDistFiniteAutomaton_trans, extDistStep, extDist_eq, GradComb.eval_pure]⟩
+
 end Example7
 
 /-! ## Example 8: Infinitely Many Derivated Terms for `F = E · c*` (`main.tex:1147-1154`) -/
@@ -1361,6 +1278,214 @@ theorem extDistMulStarC_derivWord_infinite :
       extDistMulStarCTerm_null (n + 1) (by omega)] at h0
     omega
   · intro n; exact ⟨List.replicate (n + 1) ThreeChar.a, rfl⟩
+
+/-- Zero-series product `toExp(0) · c*` arising from `d_a(c*)` in Example 8. -/
+noncomputable def zeroTerm3 : ProperExpr (GradComb ℕ) ThreeChar :=
+  ProperExpr.mul (gradCombToExp (GradComb.const 0)) starC3
+
+private theorem null_gradCombToExp_zero {A : Type} :
+    (gradCombToExp (GradComb.const (S := ProperExpr (GradComb ℕ) A) 0)).null =
+      GradComb.const 0 := by
+  rw [ProperExpr.null_eq_weight_nil, weight_gradCombToExp, gradComb_bind_const_zero]
+
+private theorem zeroTerm3_null : zeroTerm3.null = GradComb.const 0 := by
+  rw [zeroTerm3, ProperExpr.null_mul, null_gradCombToExp_zero]
+  ext φ; simp
+
+private theorem derivChar_starC3_a :
+    derivChar (gradCombSupport ℕ ThreeChar) ThreeChar.a starC3 = pure zeroTerm3 := by
+  rw [starC3, derivChar_star, derivChar_char]
+  simp only [reduceCtorEq, ↓reduceIte, gradCombSupport_zero, gradCombSupport_rmul]
+  rfl
+
+private theorem derivChar_zeroTerm3_a :
+    derivChar (gradCombSupport ℕ ThreeChar) ThreeChar.a zeroTerm3 = pure zeroTerm3 := by
+  rw [zeroTerm3, derivChar_mul, gradCombSupport_add, gradCombSupport_rmul,
+    derivChar_gradCombToExp, gradComb_bind_const_zero, null_gradCombToExp_zero,
+    gradCombSupport_lsmul_const, derivChar_starC3_a]
+  ext φ; simp [GradComb.eval_add, GradComb.eval_scaleLeft, GradComb.eval_pure]
+
+private theorem derivChar_extDistMulStarCTerm_a (n : ℕ) :
+    ∃ k : ℕ, derivChar (gradCombSupport ℕ ThreeChar) ThreeChar.a (extDistMulStarCTerm n) =
+      GradComb.add (pure (extDistMulStarCTerm (n + 1)))
+        (GradComb.scaleLeft k (pure zeroTerm3)) := by
+  have hnull : ∃ c : ℕ,
+      (gradCombToExp (derivWord (gradCombSupport ℕ ThreeChar)
+        (List.replicate n ThreeChar.a) extDistGC3)).null = GradComb.const c := by
+    cases n with
+    | zero =>
+      refine ⟨1, ?_⟩
+      rw [ProperExpr.null_eq_weight_nil, weight_gradCombToExp,
+        ← weight_append_eq_derivWord_bind_weight (gradCombSupport ℕ ThreeChar),
+        List.append_nil, extDistGC3, ProperExpr.weight_func]
+      have h0 : ProperExpr.weight []
+          (ProperExpr.add (ProperExpr.mul starA3 starB3) (ProperExpr.mul starB3 starA3)) =
+          GradComb.const 2 := by
+        rw [ProperExpr.weight_add, ProperExpr.weight_mul, ProperExpr.weight_mul]
+        ext φ; simp [starA3_weight, starB3_weight]
+      have h1 : ProperExpr.weight [] (ProperExpr.mul starB3 (ProperExpr.mul starA3 starB3)) =
+          GradComb.const 1 := by
+        rw [ProperExpr.weight_mul]
+        simp [starA3_weight, starB3_weight, ProperExpr.weight_mul]
+      have h2 : ProperExpr.weight [] (ProperExpr.mul starA3 (ProperExpr.mul starB3 starA3)) =
+          GradComb.const 1 := by
+        rw [ProperExpr.weight_mul]
+        simp [starA3_weight, starB3_weight, ProperExpr.weight_mul]
+      have hvec : (fun i : Fin 3 ↦ ProperExpr.weight []
+          (![ProperExpr.add (ProperExpr.mul starA3 starB3) (ProperExpr.mul starB3 starA3),
+             ProperExpr.mul starB3 (ProperExpr.mul starA3 starB3),
+             ProperExpr.mul starA3 (ProperExpr.mul starB3 starA3)] i)) =
+          fun i ↦ GradComb.const (![2, 1, 1] i) := by
+        funext i; fin_cases i
+        · exact h0
+        · exact h1
+        · exact h2
+      simp only [List.replicate_zero]
+      rw [hvec, GradComb.liftOp_const, extDist_apply]
+      rfl
+    | succ m =>
+      refine ⟨m + 1, ?_⟩
+      rw [ProperExpr.null_eq_weight_nil, weight_gradCombToExp,
+        ← weight_append_eq_derivWord_bind_weight (gradCombSupport ℕ ThreeChar), List.append_nil,
+        extDistGC3_weight_aPow (m + 1) (by omega)]
+  obtain ⟨k, hk⟩ := hnull
+  refine ⟨k, ?_⟩
+  rw [extDistMulStarCTerm, derivChar_mul, gradCombSupport_add, gradCombSupport_rmul,
+    gradCombSupport_toExp, derivChar_gradCombToExp, hk, gradCombSupport_lsmul_const,
+    derivChar_starC3_a]
+  have hstep : derivWord (gradCombSupport ℕ ThreeChar) [ThreeChar.a] =
+      derivChar (gradCombSupport ℕ ThreeChar) ThreeChar.a := by
+    have hnil : derivWord (gradCombSupport ℕ ThreeChar) [] = pure :=
+      funext (derivWord_nil (gradCombSupport ℕ ThreeChar))
+    funext E
+    rw [show [ThreeChar.a] = ThreeChar.a :: [] from rfl, derivWord_cons, hnil, bind_pure]
+  have hrep : (derivWord (gradCombSupport ℕ ThreeChar) (List.replicate n ThreeChar.a) extDistGC3 >>=
+      derivChar (gradCombSupport ℕ ThreeChar) ThreeChar.a) =
+      derivWord (gradCombSupport ℕ ThreeChar) (List.replicate (n + 1) ThreeChar.a) extDistGC3 := by
+    rw [List.replicate_succ', derivWord_append, ← hstep]
+  rw [hrep]
+  dsimp only [extDistMulStarCTerm]
+  rw [gradCombSupport_toExp]
+
+/-- Explicit `GradComb(ℕ)` structure of `d_{a^{n+1}}(E · c*)` in Example 8 (`main.tex:1151`):
+it decomposes as `pure (extDistMulStarCTerm (n + 1))` plus `k` copies of the zero-series term
+`zeroTerm3`. -/
+theorem extDistMulStarC_derivWord_aPow_eq (n : ℕ) :
+    ∃ k : ℕ,
+      derivWord (gradCombSupport ℕ ThreeChar) (List.replicate (n + 1) ThreeChar.a)
+          extDistMulStarC =
+        GradComb.add (pure (extDistMulStarCTerm (n + 1)))
+          (GradComb.scaleLeft k (pure zeroTerm3)) := by
+  have hstep : derivWord (gradCombSupport ℕ ThreeChar) [ThreeChar.a] =
+      derivChar (gradCombSupport ℕ ThreeChar) ThreeChar.a := by
+    have hnil : derivWord (gradCombSupport ℕ ThreeChar) [] = pure :=
+      funext (derivWord_nil (gradCombSupport ℕ ThreeChar))
+    funext E
+    rw [show [ThreeChar.a] = ThreeChar.a :: [] from rfl, derivWord_cons, hnil, bind_pure]
+  induction n with
+  | zero =>
+    have h0 := derivChar_extDistMulStarCTerm_a 0
+    have hterm0 : extDistMulStarCTerm 0 =
+        ProperExpr.mul (gradCombToExp (pure extDistGC3)) starC3 := by
+      simp only [extDistMulStarCTerm, List.replicate_zero, derivWord_nil, gradCombSupport_toExp]
+    obtain ⟨k, hk⟩ := h0
+    refine ⟨k, ?_⟩
+    rw [List.replicate_one, hstep, extDistMulStarC]
+    have hdc : derivChar (gradCombSupport ℕ ThreeChar) ThreeChar.a
+        (ProperExpr.mul extDistGC3 starC3) =
+        derivChar (gradCombSupport ℕ ThreeChar) ThreeChar.a (extDistMulStarCTerm 0) := by
+      rw [hterm0, derivChar_mul, derivChar_mul, derivChar_gradCombToExp, pure_bind,
+        ProperExpr.null_eq_weight_nil, ProperExpr.null_eq_weight_nil, weight_gradCombToExp,
+        pure_bind]
+    rw [hdc, hk]
+  | succ n ih =>
+    obtain ⟨k₁, hk₁⟩ := ih
+    obtain ⟨k₂, hk₂⟩ := derivChar_extDistMulStarCTerm_a (n + 1)
+    refine ⟨k₂ + k₁, ?_⟩
+    rw [List.replicate_succ', derivWord_append, hk₁, hstep, gradComb_bind_add, pure_bind, hk₂,
+      gradComb_bind_scaleLeft, pure_bind, derivChar_zeroTerm3_a]
+    ext φ
+    simp [GradComb.eval_add, GradComb.eval_scaleLeft, GradComb.eval_pure, Nat.add_assoc, add_mul]
+
+private theorem extDistMulStarCTerm_mem_rep {n : ℕ}
+    (r : RawGradComb ℕ (ProperExpr (GradComb ℕ) ThreeChar))
+    (hr : GradComb.mk r =
+      derivWord (gradCombSupport ℕ ThreeChar) (List.replicate (n + 1) ThreeChar.a)
+        extDistMulStarC) :
+    ∃ i, extDistMulStarCTerm (n + 1) ∈ (r.args i).toFinsupp.support := by
+  classical
+  obtain ⟨k, hk⟩ := extDistMulStarC_derivWord_aPow_eq n
+  have hne : extDistMulStarCTerm (n + 1) ≠ zeroTerm3 := by
+    intro heq
+    have hnull := congrArg (fun E ↦ GradComb.evalAtOne (ProperExpr.null E)) heq
+    rw [extDistMulStarCTerm_null (n + 1) (by omega), zeroTerm3_null,
+      GradComb.evalAtOne_const] at hnull
+    omega
+  let φ : ProperExpr (GradComb ℕ) ThreeChar → ℕ :=
+    fun E ↦ if E = extDistMulStarCTerm (n + 1) then 1 else 0
+  have hev1 : evalRaw r φ = 1 := by
+    have h := congrArg (fun m : GradComb ℕ _ ↦ m.eval φ) hr
+    rw [GradComb.eval_mk] at h
+    rw [h, hk, GradComb.eval_add, GradComb.eval_pure, GradComb.eval_scaleLeft, GradComb.eval_pure]
+    simp [φ, hne.symm]
+  have hev0 : evalRaw r (fun _ ↦ 0) = 0 := by
+    have h := congrArg (fun m : GradComb ℕ _ ↦ m.eval (fun _ ↦ 0)) hr
+    rw [GradComb.eval_mk] at h
+    rw [h, hk, GradComb.eval_add, GradComb.eval_pure, GradComb.eval_scaleLeft, GradComb.eval_pure]
+    simp
+  by_contra hnot
+  push Not at hnot
+  have harg : (fun i ↦ (r.args i).toFinsupp.sum fun s c ↦ c * φ s) =
+      (fun i ↦ (r.args i).toFinsupp.sum fun _ _ ↦ 0) := by
+    funext i
+    refine Finsupp.sum_congr fun s hs ↦ ?_
+    have hsne : s ≠ extDistMulStarCTerm (n + 1) := fun h ↦ hnot i (h ▸ hs)
+    simp [φ, hsne]
+  have heq : evalRaw r φ = evalRaw r (fun _ ↦ 0) := by
+    rw [evalRaw_eq, evalRaw_eq, harg]
+    simp
+  omega
+
+/-- **Example 8** (`main.tex:1147-1154`): the set of underlying derivated terms (states)
+occurring in the `GradComb(ℕ)`-derivatives `d_w(E · c*)` is infinite. -/
+theorem extDistMulStarC_derivTerms_infinite :
+    Set.Infinite { T : ProperExpr (GradComb ℕ) ThreeChar |
+      ∃ w : List ThreeChar, ∃ i,
+        T ∈ ((derivWord (gradCombSupport ℕ ThreeChar) w
+          extDistMulStarC).rep.args i).toFinsupp.support } := by
+  refine Set.infinite_of_injective_forall_mem
+    (f := fun n : ℕ ↦ extDistMulStarCTerm (n + 1)) ?_ ?_
+  · intro m n hmn
+    have hnull := congrArg (fun E ↦ GradComb.evalAtOne (ProperExpr.null E)) hmn
+    rw [extDistMulStarCTerm_null (m + 1) (by omega),
+      extDistMulStarCTerm_null (n + 1) (by omega)] at hnull
+    omega
+  · intro n
+    refine ⟨List.replicate (n + 1) ThreeChar.a, ?_⟩
+    exact extDistMulStarCTerm_mem_rep _ (GradComb.mk_rep _)
+
+/-- **Example 8** (`main.tex:1147-1154`): even modulo series equivalence (`SeriesExpr`) and
+independently of quotient representative choice, `F = E · c*` has infinitely many derivated-term
+states in `GradComb(ℕ)`. -/
+theorem extDistMulStarC_derivSeriesTerms_infinite :
+    Set.Infinite { S : SeriesExpr (GradComb ℕ) ThreeChar |
+      ∃ w : List ThreeChar,
+        ∀ r : RawGradComb ℕ (ProperExpr (GradComb ℕ) ThreeChar),
+          GradComb.mk r = derivWord (gradCombSupport ℕ ThreeChar) w extDistMulStarC →
+            ∃ i, ∃ T ∈ (r.args i).toFinsupp.support, SeriesExpr.mk T = S } := by
+  refine Set.infinite_of_injective_forall_mem
+    (f := fun n : ℕ ↦ SeriesExpr.mk (extDistMulStarCTerm (n + 1))) ?_ ?_
+  · intro m n hmn
+    have h0 := congrArg (fun S : SeriesExpr (GradComb ℕ) ThreeChar ↦
+      GradComb.evalAtOne (S.series.coeff [])) hmn
+    simp only [SeriesExpr.series_mk, ← ProperExpr.weight_eq_series_coeff,
+      ← ProperExpr.null_eq_weight_nil, extDistMulStarCTerm_null (m + 1) (by omega),
+      extDistMulStarCTerm_null (n + 1) (by omega)] at h0
+    omega
+  · intro n
+    refine ⟨List.replicate (n + 1) ThreeChar.a, fun r hr ↦ ?_⟩
+    obtain ⟨i, hi⟩ := extDistMulStarCTerm_mem_rep r hr
+    exact ⟨i, extDistMulStarCTerm (n + 1), hi, rfl⟩
 
 end Example8
 

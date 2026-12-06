@@ -109,6 +109,20 @@ noncomputable def disjointMixtureR {α : Type*} [MeasurableSpace α]
     (μ_even μ_odd : Measure α) (δ : unitInterval) : Measure α :=
   ENNReal.ofReal (1 - (δ : ℝ)) • μ_even + ENNReal.ofReal (δ : ℝ) • μ_odd
 
+/-- Definitional unfolding of `disjointMixtureP`. -/
+theorem disjointMixtureP_def {α : Type*} [MeasurableSpace α]
+    (μ_even μ_odd : Measure α) (δ : unitInterval) :
+    disjointMixtureP μ_even μ_odd δ =
+      ENNReal.ofReal (δ : ℝ) • μ_even + ENNReal.ofReal (1 - (δ : ℝ)) • μ_odd := by
+  rfl
+
+/-- Definitional unfolding of `disjointMixtureR`. -/
+theorem disjointMixtureR_def {α : Type*} [MeasurableSpace α]
+    (μ_even μ_odd : Measure α) (δ : unitInterval) :
+    disjointMixtureR μ_even μ_odd δ =
+      ENNReal.ofReal (1 - (δ : ℝ)) • μ_even + ENNReal.ofReal (δ : ℝ) • μ_odd := by
+  rfl
+
 /-- `disjointMixtureP μ_even μ_odd δ` is a probability measure. -/
 instance isProbabilityMeasure_disjointMixtureP {α : Type*} [MeasurableSpace α]
     (μ_even μ_odd : Measure α) [IsProbabilityMeasure μ_even] [IsProbabilityMeasure μ_odd]

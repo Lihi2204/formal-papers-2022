@@ -60,7 +60,7 @@ fault detection in inverter-based power grids (`arXiv:2209.06760v1`).
   the Gaussian Bhattacharyya distance under linear maps and coordinate marginalizations.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Set TauCeti.Probability
 open scoped ENNReal NNReal Matrix RealInnerProductSpace
@@ -88,7 +88,7 @@ theorem gaussianBhattacharyyaPhi_def
     (mh mf : EuclideanSpace ℝ ι) (Sh Sf : Matrix ι ι ℝ) :
     gaussianBhattacharyyaPhi mh mf Sh Sf =
       (1 / 4 : ℝ) * dotProduct (mh.ofLp - mf.ofLp) ((Sh + Sf)⁻¹ *ᵥ (mh.ofLp - mf.ofLp)) +
-        (1 / 2 : ℝ) * Real.log (((1 / 2 : ℝ) • (Sh + Sf)).det / Real.sqrt (Sh.det * Sf.det)) :=
+        (1 / 2 : ℝ) * Real.log (((1 / 2 : ℝ) • (Sh + Sf)).det / Real.sqrt (Sh.det * Sf.det)) := by
   rfl
 
 private lemma inner_toEuclideanLin_eq_dotProduct
@@ -118,7 +118,7 @@ noncomputable def gaussianBhattacharyyaBound
 theorem gaussianBhattacharyyaBound_def
     (ph pf : ℝ) (mh mf : EuclideanSpace ℝ ι) (Sh Sf : Matrix ι ι ℝ) :
     gaussianBhattacharyyaBound ph pf mh mf Sh Sf =
-      Real.sqrt (ph * pf) * Real.exp (-gaussianBhattacharyyaPhi mh mf Sh Sf) :=
+      Real.sqrt (ph * pf) * Real.exp (-gaussianBhattacharyyaPhi mh mf Sh Sf) := by
   rfl
 
 /-- `gaussianBhattacharyyaBound` is always nonnegative. -/
@@ -767,5 +767,8 @@ theorem exists_fin_two_gaussianBhattacharyyaBound_lt_half :
     linarith
 
 end ConcreteBenchmark
+
+attribute [nolint defsWithUnderscore]
+  gaussianBhattacharyyaPhi gaussianBhattacharyyaBound
 
 end Papers.arxiv_2209_06760

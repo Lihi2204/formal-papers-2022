@@ -19,7 +19,7 @@ public import Papers.arxiv_2206_13382.DemodulationKernel
 /-!
 # ODDM Demodulation and Delay-Doppler Domain Input-Output Relation
 
-Sample-wise delay-Doppler (DD) domain channel input-output relations (eq. (7), )
+Sample-wise delay-Doppler (DD) domain channel input-output relations (eq. (7))
 and vectorized matrix bridge `y = H x + z` (eq. (8)) from Section III-A of Hai Lin and Jinhong
 Yuan, *Multicarrier Modulation on Delay-Doppler Plane: Achieving Orthogonality with Fine
 Resolutions* (`arXiv:2206.13382v1`).
@@ -409,7 +409,7 @@ private lemma single_path_demod_eq_general (P : DDSystemParams) (a : SqrtNyquist
       · rw [hx0 n', mul_zero, zero_mul]
     · intro hm₀; exact False.elim (hm₀ (Finset.mem_univ m₀))
 
-/-- General sample-wise DD domain channel input-output relation (eq. (7), ,
+/-- General sample-wise DD domain channel input-output relation (eq. (7),
 `icc2022_CR.tex:593-599`), including the Doppler wrap-around factor `dopplerWrapFactor` when
 `(n : ℤ) - p.k` falls outside `{0, ..., N - 1}`. -/
 theorem ddDemod_eq_sum_general (P : DDSystemParams) (a : SqrtNyquistPulse P)
@@ -523,7 +523,7 @@ private lemma single_path_demod_eq_no_doppler_wrap (P : DDSystemParams) (a : Sqr
       exact hcross_zero m' hne0 hneM
     · intro hm₀; exact False.elim (hm₀ (Finset.mem_univ m₀))
 
-/-- Sample-wise DD domain channel input-output relation (eq. (7), ,
+/-- Sample-wise DD domain channel input-output relation (eq. (7),
 `icc2022_CR.tex:593-599`) when `(n : ℤ) - p.k ∈ {0, ..., N - 1}` (no Doppler wrap-around) under
 the sharp tail-suffix guard `NoTailSuffixLeak P X m p.l`. -/
 theorem ddDemod_eq_sum_of_no_doppler_wrap (P : DDSystemParams) (a : SqrtNyquistPulse P)
@@ -546,7 +546,7 @@ theorem ddDemod_eq_sum_of_no_doppler_wrap (P : DDSystemParams) (a : SqrtNyquistP
     single_path_demod_eq_no_doppler_wrap P a X m n p hL (hpaths p hp) (htail p hp) (hdop p hp)
 
 /-- Unrestricted interior sample-wise DD domain channel input-output relation (eq. (7),
-, `icc2022_CR.tex:593-599`): when `m ≤ M - 2Q` and `(n : ℤ) - p.k ∈ {0, ...,
+`icc2022_CR.tex:593-599`): when `m ≤ M - 2Q` and `(n : ℤ) - p.k ∈ {0, ...,
 N - 1}`, the identity holds for every transmit symbol matrix `X` with zero guard assumptions. -/
 theorem ddDemod_eq_sum_of_no_doppler_wrap_interior (P : DDSystemParams) (a : SqrtNyquistPulse P)
     (X : Fin P.M → Fin P.N → ℂ) (paths : List DDChannelPath) {z : ℝ → ℂ}

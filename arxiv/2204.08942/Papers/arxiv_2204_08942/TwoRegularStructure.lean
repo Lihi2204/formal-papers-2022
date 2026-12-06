@@ -45,7 +45,7 @@ canonical `2`-regular circulant block `D_{n, n - 2}` (`n ≥ 2`) has a single bl
 ## Source correspondence
 
 - `circulant_block.tex` (`arXiv:2204.08942v2`):
-  - `\label{lemma:2-reg-structure}`: `Papers.arxiv_2204_08942.HasSingleBlock`,
+  - Lemma 2.7 (`circulant_block.tex:404-423`): `Papers.arxiv_2204_08942.HasSingleBlock`,
     `Papers.arxiv_2204_08942.hasSingleBlock_circulantZeros_sub_two`,
     `Papers.arxiv_2204_08942.exists_fin_submatrix_equiv_circulantBlockDiag_two`,
     `Papers.arxiv_2204_08942.exists_submatrix_equiv_circulantBlockDiag_two`.
@@ -69,6 +69,7 @@ section SingleBlock
 /-- A matrix `M : Matrix α β R` has a single block if no row and column equivalences
 `e₁ : Fin n₁ ⊕ Fin n₂ ≃ α`, `e₂ : Fin n₁ ⊕ Fin n₂ ≃ β` with `0 < n₁` and `0 < n₂` decompose `M`
 into two square diagonal blocks `Matrix.fromBlocks B₁ 0 0 B₂` with zeros off the block diagonal. -/
+@[nolint defsWithUnderscore]
 def HasSingleBlock {α β R : Type*} [Zero R] (M : Matrix α β R) : Prop :=
   ¬ ∃ (n₁ n₂ : ℕ) (B₁ : Matrix (Fin n₁) (Fin n₁) R) (B₂ : Matrix (Fin n₂) (Fin n₂) R)
     (e₁ : Fin n₁ ⊕ Fin n₂ ≃ α) (e₂ : Fin n₁ ⊕ Fin n₂ ≃ β),

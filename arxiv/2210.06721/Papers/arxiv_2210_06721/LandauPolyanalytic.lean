@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Daniel Abreu, "Local maxima of white
-   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721,
+   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721v1,
    https://arxiv.org/abs/2210.06721, DOI: https://doi.org/10.1007/s00041-022-09979-7. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,27 +30,27 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 /-!
 # Landau Levels, Iterated Laguerre Kernels, and Polyanalytic Fock Decomposition
 
-This module formalizes Section 5.1 and Section 5.5 of Luis Daniel Abreu, *Local maxima of white
-noise spectrograms and Gaussian Entire Functions* (`arXiv:2210.06721`), under standard Lean axioms.
+This module formalizes Sections 5.1 and 5.5 of Luis Daniel Abreu, *Local maxima of white noise
+spectrograms and Gaussian Entire Functions* (`arXiv:2210.06721v1`), under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.06721».landauOp`: the Bargmann–Fock Landau operator `L_z = -∇'_z ∇''_z`,
+* `Papers.arxiv_2210_06721.landauOp`: the Bargmann–Fock Landau operator `L_z = -∇'_z ∇''_z`,
   raising/lowering commutation identities, and eigenvalue `r` on `(chernRaise^[r]) F` for entire
   functions `F`.
-* `Papers.«arxiv-2210.06721».landauKernel`: the `r`-th Landau-level reproducing kernel
+* `Papers.arxiv_2210_06721.landauKernel`: the `r`-th Landau-level reproducing kernel
   `K_r(z, w) = r! L_r^0(‖z - w‖²) exp(z w̄)`, its iterated Chern raising representation, and its
   expansion over the raised Fock monomials.
-* `Papers.«arxiv-2210.06721».IsPolyanalytic`, `Papers.«arxiv-2210.06721».landauBasisFun`,
-  `Papers.«arxiv-2210.06721».landauBasisLp`, `Papers.«arxiv-2210.06721».orthonormal_landauBasisLp`:
+* `Papers.arxiv_2210_06721.IsPolyanalytic`, `Papers.arxiv_2210_06721.landauBasisFun`,
+  `Papers.arxiv_2210_06721.landauBasisLp`, `Papers.arxiv_2210_06721.orthonormal_landauBasisLp`:
   polyanalytic functions, normalized Landau basis in `L²(ℂ, μ₁)`, and orthonormality via 2D
   Gaussian integration by parts.
-* `Papers.«arxiv-2210.06721».landauSubmodule`,
-  `Papers.«arxiv-2210.06721».polyanalyticFockSubmodule`,
-  `Papers.«arxiv-2210.06721».polyanalyticFockSubmodule_eq_iSup`,
-  `Papers.«arxiv-2210.06721».isInternal_landauSubmodule_polyanalyticFockSubmodule`:
+* `Papers.arxiv_2210_06721.landauSubmodule`,
+  `Papers.arxiv_2210_06721.polyanalyticFockSubmodule`,
+  `Papers.arxiv_2210_06721.polyanalyticFockSubmodule_eq_iSup`,
+  `Papers.arxiv_2210_06721.isInternal_landauSubmodule_polyanalyticFockSubmodule`:
   Vasilevski's orthogonal decomposition of polyanalytic Fock spaces into Landau-level eigenspaces.
-* `Papers.«arxiv-2210.06721».polyanalyticKernel`: polyanalytic reproducing kernel and the
+* `Papers.arxiv_2210_06721.polyanalyticKernel`: polyanalytic reproducing kernel and the
   bi-analytic identity `K(z, w) = L_1^{(1)}(‖z - w‖²) exp(z w̄)`.
 -/
 
@@ -1261,7 +1261,7 @@ private lemma iSup_range_landauSubmodule_eq_fin (n : ℕ) :
     ⟨r, Finset.mem_range.mp hr⟩) (iSup_le fun j ↦ le_iSup₂ (f := fun r _ ↦ landauSubmodule r) j.1
     (Finset.mem_range.mpr j.2))
 
-/-- **Vasilevski's Orthogonal Decomposition** (`\label{orthogonal}`):
+/-- **Vasilevski's Orthogonal Decomposition** (`Eq. (5.5)`):
 `polyanalyticFockSubmodule n = ⨆ r ∈ Finset.range n, landauSubmodule r`. -/
 theorem polyanalyticFockSubmodule_eq_iSup (n : ℕ) :
     polyanalyticFockSubmodule n = ⨆ r ∈ Finset.range n, landauSubmodule r := by
@@ -1302,7 +1302,7 @@ theorem sum_starProjection_eq_of_mem_polyanalyticFockSubmodule {n : ℕ}
   exact hfam.sum_projection_of_mem_iSup u
     (by rwa [polyanalyticFockSubmodule_eq_iSup, iSup_range_landauSubmodule_eq_fin] at hu)
 
-/-- **Vasilevski's Internal Direct-Sum Decomposition** (`\label{orthogonal}`):
+/-- **Vasilevski's Internal Direct-Sum Decomposition** (`Eq. (5.5)`):
 inside `polyanalyticFockSubmodule n`, the Landau subspaces `{landauSubmodule r | r < n}` form an
 internal orthogonal direct sum. -/
 theorem isInternal_landauSubmodule_polyanalyticFockSubmodule (n : ℕ) :

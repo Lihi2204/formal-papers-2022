@@ -45,8 +45,8 @@ points in *Geodesic packing in graphs* (Manuel, Brešar, Klavžar, `arXiv:2210.1
      `(1, 1)` satisfy `(x 0).1 = 0`, `(y 0).1 = d 0 - 1 = 1`, and `dist (0, 0) (1, 1) = 1 =
      d 0 - 1`, yet no maximal geodesic connects them at all because extending `(1, 1)` to `(1, 2)`
      increases distance to `2` (`counterexample_diagonalGrid_explicit_path_not_maximal`).
-   - Without the distance constraint (as in `arXiv:2210.15325v1`), `(0, 0)` and `(1, 4)` already
-     fail on distance since `(diagonalGrid ![2, 5]).dist (0, 0) (1, 4) = 4 ≠ 1`
+   - Without the distance constraint, `(0, 0)` and `(1, 4)` already fail on distance since
+     `(diagonalGrid ![2, 5]).dist (0, 0) (1, 4) = 4 ≠ 1`
      (`counterexample_diagonalGrid_explicit_path_dist`,
      `counterexample_diagonalGrid_explicit_path_verbatim_fails`).
    - **Sharp repairs**: re-exported and instantiated from `DiagonalGrids.lean`
@@ -942,9 +942,9 @@ theorem counterexample_diagonalGrid_explicit_path_not_maximal :
     revert hle
     decide
 
-/-- Refutation of the distance-unconstrained boundary claim of Lemma 4.2 (`lem:explicit-path`,
-as phrased in `arXiv:2210.15325v1`; see `counterexample_diagonalGrid_explicit_path_not_maximal` for
-the `arXiv:2210.15325v3` counterexample with `dist x y = d i - 1`). -/
+/-- Refutation of the boundary claim of Lemma 4.2 (`lem:explicit-path`) without the
+`dist x y = d i - 1` hypothesis; see `counterexample_diagonalGrid_explicit_path_not_maximal` for
+the counterexample with `dist x y = d i - 1` in `arXiv:2210.15325v3`. -/
 theorem counterexample_diagonalGrid_explicit_path_verbatim_fails :
     ∃ (r : ℕ) (d : Fin r → ℕ) (x y : ∀ j, Fin (d j)) (i : Fin r),
       2 ≤ r ∧ (∀ j, 2 ≤ d j) ∧ (x i).val = 0 ∧ (y i).val = d i - 1 ∧

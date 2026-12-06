@@ -14,6 +14,7 @@ public import Papers.arxiv_2203_16333.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.SetTheory.Cardinal.Basic
 
+import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
@@ -32,8 +33,9 @@ Formalization of Section 3 (through Subsection 3.1) of Luca Onnis,
 - `Papers.arxiv_2203_16333.tendsto_nestedFloor_nhdsGT_nat`: right-hand limit
   $\lim_{x \to k^+} f_n(x) = k^n$ for all $k \ge 1$ and $n \ge 1$.
 - `Papers.arxiv_2203_16333.jumpLength_nestedFloor_nat`: jump length
-  $|J(k, f_n)| = \frac{k^n - 1}{k - 1}$ for $k \ge 2$ and $n \ge 1$ (and
-  `jumpLength_nestedFloor_one` giving $|J(1, f_n)| = 1$ at $k = 1$).
+  $|J(k, f_n)| = \frac{k^n - 1}{k - 1}$ for $k \ge 2$ and $n \ge 1$ (with
+  `jumpLength_nestedFloor_one` giving $|J(1, f_n)| = 1$ and
+  `jumpLength_nestedFloor_nat_one_ne` refuting the literal formula at $k = 1$).
 - `Papers.arxiv_2203_16333.discontSet_one_eq`: Section 3 Remark identifying
   $P(f_1) = \mathbb{Z}^+$ with jump $1$ at every point.
 - `Papers.arxiv_2203_16333.discontSet_two_eq`: Theorem `t4`, identifying
@@ -46,13 +48,14 @@ Formalization of Section 3 (through Subsection 3.1) of Luca Onnis,
 
 ## Source correspondence
 
-- `main.tex` lines 193–200: `tendsto_nestedFloor_nhdsGT_nat`, `nat_mem_discontSet`,
-  `jumpLength_nestedFloor_nat`, and `jumpLength_nestedFloor_one`.
+- `main.tex` lines 193–200: `tendsto_nestedFloor_nhdsGT_nat`, `tendsto_nestedFloor_nhdsLT_one`,
+  `nat_mem_discontSet`, `jumpLength_nestedFloor_nat`, `jumpLength_nestedFloor_one`, and
+  `jumpLength_nestedFloor_nat_one_ne`.
 - `main.tex` lines 201–208: `tendsto_nestedFloor_two_ten_thirds`.
 - `main.tex` lines 223–232 (Remark): `discontSet_one_eq` and `jump_nestedFloor_one_nat`.
 - `main.tex` lines 233–346: `nestedFloor_two_eq_on_Ico`,
-  `jumpLength_nestedFloor_two_nat`, `jumpLength_nestedFloor_two_rat`, `discontSet_two_eq`, and
-  `discontSet_two_eq_iUnion_Ico`.
+  `jumpLength_nestedFloor_two_nat`, `jumpLength_nestedFloor_two_nat_one_ne`,
+  `jumpLength_nestedFloor_two_rat`, `discontSet_two_eq`, and `discontSet_two_eq_iUnion_Ico`.
 - `main.tex` lines 251–277 (Examples): `discontSetIco_two_four_five`.
 - `main.tex` lines 347–359 (Subsection 3.1): `countable_discontSet_two`,
   `infinite_discontSet_two`, `mk_discontSet_two_eq_aleph0`, and
@@ -60,11 +63,12 @@ Formalization of Section 3 (through Subsection 3.1) of Luca Onnis,
 
 ## Formalization Notes
 
-In `main.tex` lines 195–199 and Theorem `t4` line 244, the formula
-$|J(k, f_n)| = \frac{k^n - 1}{k - 1}$ (and $|J(k, f_2)| = k + 1$) is stated for all
-$k \in \mathbb{Z}^+$, whereas at $k = 1$ the denominator $k - 1$ vanishes and the actual jump
-is $|J(1, f_n)| = 1 - 0 = 1$. Both the $k \ge 2$ formula and the $k = 1$ boundary value are
-proved here; see `README.md#formalization-notes`.
+In `main.tex` lines 195–199 and Theorem `t4` line 244, the left-hand limit formula and jump
+formulas $|J(k, f_n)| = \frac{k^n - 1}{k - 1}$ and $|J(k, f_2)| = k + 1$ are stated for all
+$k \in \mathbb{Z}^+$, whereas at $k = 1$ the denominator $k - 1$ vanishes,
+$\lim_{x \to 1^-} f_n(x) = 0$, and the actual jump is $|J(1, f_n)| = 1 - 0 = 1$. Both the
+sharp $k \ge 2$ formulas and the $k = 1$ boundary values and counterexamples are proved here;
+see `README.md#formalization-notes`.
 -/
 
 public section
@@ -194,6 +198,14 @@ theorem jumpLength_nestedFloor_one {n : ℕ} (hn : 1 ≤ n) :
   rw [jumpLength_eq_of_tendsto hleft hright]
   norm_num
 
+/-- Counterexample at $k = 1$ to the literal $\forall k \in \mathbb{Z}^+$ jump formula of
+Section 3 (`main.tex` lines 195–199): for every $n \ge 1$, $|J(1, f_n)| = 1$ whereas the
+totalized expression $(1^n - 1) / (1 - 1)$ evaluates to $0$ (zero denominator). -/
+theorem jumpLength_nestedFloor_nat_one_ne {n : ℕ} (hn : 1 ≤ n) :
+    jumpLength (nestedFloorReal n) (1 : ℝ) ≠ ((1 : ℝ) ^ n - 1) / ((1 : ℝ) - 1) := by
+  rw [jumpLength_nestedFloor_one hn]
+  norm_num
+
 /-! ### Example at $x = 10 / 3$ (`main.tex` lines 201–208) -/
 
 /-- Left-hand and right-hand limits of $f_2$ at $x = 10/3$ (`main.tex` lines 205–208):
@@ -248,9 +260,9 @@ theorem discontSet_one_eq :
       (fun y hy => by
         rw [nestedFloor_one]
         exact Int.floor_eq_iff.mpr ⟨by exact_mod_cast hy.1.le, by exact_mod_cast hy.2⟩)
-      ⟨hx1, hnotcont⟩
+      (mem_discontSet_iff.mpr ⟨hx1, hnotcont⟩)
   · rintro ⟨k, hk, rfl⟩
-    exact nat_mem_discontSet hk (by omega)
+    exact mem_discontSet_iff.mp (nat_mem_discontSet hk (by omega))
 
 /-- Section 3 Remark (`main.tex` line 230): $J(k, f_1) = 1$ for every $k \in \mathbb{Z}^+$. -/
 theorem jump_nestedFloor_one_nat {k : ℕ} (hk : 1 ≤ k) :
@@ -370,6 +382,13 @@ theorem jumpLength_nestedFloor_two_nat {k : ℕ} (hk : 2 ≤ k) :
   field_simp [hk1_ne]
   ring
 
+/-- Counterexample at $k = 1$ to the literal $\forall k \in \mathbb{Z}^+$ jump formula of
+Theorem `t4` (`main.tex` line 244): $|J(1, f_2)| = 1 \ne 1 + 1$. -/
+theorem jumpLength_nestedFloor_two_nat_one_ne :
+    jumpLength (nestedFloorReal 2) (1 : ℝ) ≠ (1 : ℝ) + 1 := by
+  rw [jumpLength_nestedFloor_one (n := 2) (by omega)]
+  norm_num
+
 /-- Theorem `t4` (`main.tex` lines 233–250):
 $P(f_2) = \bigcup_{k=1}^{\infty} \bigcup_{r=0}^{k-1} \{k + \frac{r}{k}\}$. -/
 theorem discontSet_two_eq :
@@ -407,17 +426,17 @@ theorem discontSet_two_eq :
       (a := (k : ℝ) + (i : ℝ) / (k : ℝ)) (b := (k : ℝ) + ((i : ℝ) + 1) / (k : ℝ))
       (z := ((k ^ 2 + i : ℕ) : ℤ)) ⟨hgt, hright_lt⟩
       (fun y hy => nestedFloor_two_eq_on_Ico hk1 hi_lt y ⟨hy.1.le, hy.2⟩)
-      ⟨hx1, hnotcont⟩
+      (mem_discontSet_iff.mpr ⟨hx1, hnotcont⟩)
   · rintro ⟨k, r, hk1, hr_lt, rfl⟩
     rcases Nat.eq_zero_or_pos r with rfl | hr1
     · simp only [Nat.cast_zero, zero_div, add_zero]
-      exact nat_mem_discontSet hk1 (by omega)
+      exact mem_discontSet_iff.mp (nat_mem_discontSet hk1 (by omega))
     · have hk2 : 2 ≤ k := by omega
       have hge1 : (1 : ℝ) ≤ (k : ℝ) + (r : ℝ) / (k : ℝ) := by
         have : (1 : ℝ) ≤ (k : ℝ) := Nat.one_le_cast.mpr hk1
         have : (0 : ℝ) ≤ (r : ℝ) / (k : ℝ) := by positivity
         linarith
-      exact mem_discontSet_of_tendsto_ne hge1
+      exact mem_discontSet_iff.mp <| mem_discontSet_of_tendsto_ne hge1
         (tendsto_nestedFloor_two_rat_nhdsLT hk2 hr1 hr_lt)
         (tendsto_nestedFloor_two_rat_nhdsGT hk2 hr_lt)
         (by linarith)
@@ -463,7 +482,7 @@ theorem discontSet_two_eq_iUnion_Ico :
     rw [discontSetIco_two_nat_eq hk]
     exact ⟨r, hr, rfl⟩
   · rintro ⟨k, hk, hx⟩
-    exact hx.1
+    exact (mem_discontSetIco_iff.mp hx).1
 
 /-! ### Examples on `[4, 5)` (`main.tex` lines 251–277) -/
 

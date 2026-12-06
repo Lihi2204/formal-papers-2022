@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simona Boyadzhiyska, Dennis Clemens,
    Pranshu Gupta, Jonathan Rollin, "Ramsey Equivalence for Asymmetric Pairs of Graphs",
-   arXiv:2206.03898, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
+   arXiv:2206.03898v1, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,22 +21,21 @@ import Papers.arxiv_2206_03898.TreeGadgets
 # Odd-Diameter Tree Ramsey Non-Equivalence and Structural Helpers
 
 This module provides shared tree-metric and clique helpers together with the odd-diameter
-distinguishing graph construction (`T.diam = 2 * r + 1`) for Section 4.1
-(`thm:non-equivalent_trees`) of Simona Boyadzhiyska, Dennis Clemens, Pranshu Gupta, and Jonathan
-Rollin, *Ramsey equivalence for asymmetric pairs of graphs* (`arXiv:2206.03898`,
-DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms (using the Nešetřil–Rödl
-results imported via `TreeGadgets.lean`). The even-diameter construction and main theorems
-(`thm_nonEquivalentTrees`, `thm_diameterTrees`, and the literal-statement disproof) live in
-`DiameterTreesEven.lean`.
+distinguishing graph construction (`T.diam = 2 * r + 1`) for Section 4.1 (Theorem 4.1) of Simona
+Boyadzhiyska, Dennis Clemens, Pranshu Gupta, and Jonathan Rollin, *Ramsey equivalence for
+asymmetric pairs of graphs* (`arXiv:2206.03898v1`, DOI `10.1137/23m1558239`, CC BY 4.0), under
+standard Lean axioms (using the Nešetřil–Rödl results imported via `TreeGadgets.lean`). The
+even-diameter construction and main theorems (`thm_nonEquivalentTrees`, `thm_diameterTrees`, and the
+literal-statement disproof) live in `DiameterTreesEven.lean`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03898».even_diam_tree_structure`: structural characterization of the unique
+- `Papers.arxiv_2206_03898.even_diam_tree_structure`: structural characterization of the unique
   center and longest-path neighbors in any finite tree of even diameter `2 * r` (`1 ≤ r`).
-- `Papers.«arxiv-2206.03898».exists_distinguishing_of_odd_diam`: constructs a finite graph `F`
+- `Papers.arxiv_2206_03898.exists_distinguishing_of_odd_diam`: constructs a finite graph `F`
   with `F.IsEdgeRamsey₂ T K_t` and `¬ F.IsEdgeRamsey₂ T (K_t · K_2)` whenever `T.diam = 2 * r + 1`
   and `3 ≤ t`.
-- `Papers.«arxiv-2206.03898».labelGraph_adj_iff_get` (`labelGraph_adj_iff_get`): helper
+- `Papers.arxiv_2206_03898.labelGraph_adj_iff_get` (`labelGraph_adj_iff_get`): helper
   characterizing adjacency in `C.labelGraph k`.
 
 ## Source correspondence

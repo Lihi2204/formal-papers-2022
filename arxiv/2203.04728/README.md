@@ -34,7 +34,7 @@ explicit directly in theorem signatures rather than listed as formalization note
   background mode that is always present in the decomposition of data with non-zero average"*).
 * **Mathematical note**:
   1. Under the frequency definition $\nu_i = \frac{\arg(\lambda_i)}{2\pi \Delta t}$
-     (, lines 158–160, $\Delta t > 0$), a nonzero real eigenvalue has
+     (Eq. `(2)`, lines 158–160, $\Delta t > 0$), a nonzero real eigenvalue has
      $\nu_i = 0$ if and only if $\lambda_i > 0$. A negative real eigenvalue $\lambda_i < 0$ (such
      as period-2 alternation $\lambda = -1$) satisfies $\arg(\lambda_i) = \pi$ and therefore has
      the Nyquist frequency $\nu_i = \frac{1}{2\Delta t} \neq 0$.
@@ -76,7 +76,7 @@ explicit directly in theorem signatures rather than listed as formalization note
 ### 2. Hankel Time-Shift Augmentation Rank on Standing Waves
 
 * **Compiled source location (`arXiv:2203.04728v1`)**: `conference_dmd.tex`, Section II.B,
-  lines 195–205,  (*"Rank deficiency issues usually appear when dealing with
+  lines 195–205, Eq. `(4)` (*"Rank deficiency issues usually appear when dealing with
   standing waves [Tu2014, Kutz2016] that cause a linear dependency between snapshots in columns of
   $\boldsymbol{V}_i^N$ and can be solved by stacking subsequent snapshots ... ensuring
   $\mathrm{rank}(\boldsymbol{V}_i^N) \ge m$ at the cost of effectively larger system"*).
@@ -161,13 +161,15 @@ explicit directly in theorem signatures rather than listed as formalization note
   = \frac{1}{\sqrt{2}}\lVert \nabla \boldsymbol{v} + (\nabla \boldsymbol{v})^\top \rVert_F$, giving
   apparent viscosity
   $$\eta = \eta_0 \dot{\gamma}^{n-1} = \eta_0 \left(\frac{1}{2}\lVert \nabla \boldsymbol{v} + (\nabla \boldsymbol{v})^\top \rVert_F^2\right)^{\frac{n-1}{2}}.$$
-  In , the square on $\lVert \nabla \boldsymbol{v} + (\nabla \boldsymbol{v})^\top \rVert$
+  In Eq. `(20)`, the square on $\lVert \nabla \boldsymbol{v} + (\nabla \boldsymbol{v})^\top \rVert$
   inside the parentheses is omitted while keeping the outer exponent $\frac{n-1}{2}$. At the
   Newtonian index $n = 1$, both formulas evaluate identically to $\eta_0$; however, for $n \neq 1$
   on planar Couette shear $\boldsymbol{v}(x, y) = (\dot{\gamma} y, 0)$ ($\dot{\gamma} > 0$), the
   unsquared expression evaluates at $\dot{\gamma} = 1$ to $\eta_0 (\sqrt{2}/2)^{(n-1)/2} \neq \eta_0$
   and scales with shear rate as $\dot{\gamma}^{(n-1)/2}$ (shear stress $\propto \dot{\gamma}^{(n+1)/2}$)
-  rather than $\dot{\gamma}^{n-1}$ (shear stress $\propto \dot{\gamma}^n$).
+  rather than $\dot{\gamma}^{n-1}$ (shear stress $\propto \dot{\gamma}^n$). Accordingly,
+  `Papers.arxiv_2203_04728.IsNonNewtonianBoussinesqSolutionOn` uses the repaired physically standard
+  squared-Frobenius-norm `powerLawViscosity`.
 * **Lean counterexamples**:
   * `Papers.arxiv_2203_04728.literalPaperViscosity_couetteShear_one_ne`,
     `Papers.arxiv_2203_04728.literalPaperViscosity_ne_powerLawViscosity_couetteShear_one`, and
@@ -200,12 +202,12 @@ explicit directly in theorem signatures rather than listed as formalization note
 * **Disclaimer of Warranties**: The original work is licensed "as-is" and without warranties or
   representations of any kind, as set forth in Section 5 of CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/legalcode).
-* **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2203_04728.lean` and
-  `Papers/arxiv_2203_04728/*.lean`) and companion documentation (`README.md`) are an
-  AI-generated formalization adapted from `arXiv:2203.04728v1`, translating the paper's mathematical
-  definitions, operator and matrix equations, partial differential equation models, and modal
-  decomposition properties into machine-checked Lean 4 statements and proofs. No endorsement by, or
-  affiliation with, the original authors or copyright holders is implied.
+* **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2203_04728/*.lean`) and
+  companion documentation (`README.md`) are an AI-generated formalization adapted from
+  `arXiv:2203.04728v1`, translating the paper's mathematical definitions, operator and matrix
+  equations, partial differential equation models, and modal decomposition properties into
+  machine-checked Lean 4 statements and proofs. No endorsement by, or affiliation with, the
+  original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -233,13 +235,22 @@ explicit directly in theorem signatures rather than listed as formalization note
      natural convection PDE system, orthogonal invariance of the symmetric strain-rate Frobenius
      norm, Newtonian reduction at $n = 1$ (including reduction to classical Navier–Stokes in the
      isothermal limit), strict shear-thinning ($n < 1$) and shear-thickening ($n > 1$) rheology on
-     planar Couette shear, smooth non-degenerate shear-thinning ($n = 3/5$) and Newtonian ($n = 1$)
-     solutions, differentially heated square-cavity boundary conditions, Rayleigh number, and the
-     wall Nusselt number observable ($\mathrm{Nu} = 1$ for pure conduction).
+     planar Couette shear, smooth non-degenerate steady and oscillatory shear-thinning ($n = 3/5$)
+     and Newtonian ($n = 1$) Couette–Boussinesq solutions of
+     `IsNonNewtonianBoussinesqSolutionOn`, differentially heated square-cavity boundary conditions,
+     Rayleigh number, and the wall Nusselt number observable ($\mathrm{Nu} = 1$ for pure
+     conduction).
   4. End-to-end Exact DMD recovery connecting Section II directly to sampled 2D damped/undamped
      membrane modes ($c = 1, \Delta t = 0.01, m = 10$), mode-power removal of low-strength spurious
-     modes shifting frequency indices, and stationary ($m = 0$, rank $1$, $\nu = 0$) vs.
-     oscillatory ($m = 5$, rank $3$) non-Newtonian Boussinesq convection regimes.
+     modes shifting frequency indices, and Exact DMD / Hankel-stacking recovery on stationary
+     ($m = 0$, rank $1$, $\nu = 0$, `stationary_boussinesq_couette_shearThinning_and_newtonian`)
+     vs. oscillatory ($m = 5$, rank $3$) non-Newtonian Boussinesq regimes—both on an abstract
+     background-plus-conjugate-oscillatory signal
+     (`rank_stackedSnapshotMatrix_boussinesq_benchmark_eq_three`) and directly on time-dependent
+     oscillatory Couette–Boussinesq PDE solutions
+     (`oscillatory_boussinesq_couette_shearThinning_and_newtonian`). Because closed-form oscillatory
+     solutions for the differentially heated no-slip cavity are not available analytically, the
+     PDE-coupled witnesses use exact Couette–Boussinesq solutions on $[0, 1]^2$.
 * **Out-of-scope empirical plots**: Floating-point meshless RBF-FD simulations generated with the
   external C++ Medusa library (including the duck-shaped point-cloud discretization and graphical
   heatmaps in Figures 1–7) are empirical numerical illustrations rather than formal mathematical
@@ -249,8 +260,7 @@ explicit directly in theorem signatures rather than listed as formalization note
 
 | Source section (`conference_dmd.tex`) | Lean module | Principal mathematical contents |
 |:--- |:--- |:--- |
-| Umbrella export | `Papers/arxiv_2203_04728.lean` | Re-exports all four paper modules with scope and correspondence summary |
-| Section I & Section II (, , Eqs. `(1)`–`(13)`) | `Papers/arxiv_2203_04728/ExactDMD.lean` | POD permutation invariance vs. DMD ordering sensitivity, Koopman linearity, Exact DMD spectral correspondence, Hankel stacking & Vandermonde rank, mode power $P_i$, and Tu amplitudes $B = Z^\dagger S W^\dagger$ |
-| Section III (, Eqs. `(14)`–`(16)`) | `Papers/arxiv_2203_04728/VibratingMembrane.lean` | 2D damped wave equation on $[0, 1]^2$, Gaussian impact, Dirichlet Laplacian eigenmodes & $L^2$ orthogonality, damped/undamped modal PDE solutions, `< 1%` damping shift at $\gamma = 1$, degeneracy, energy decay, and height-sum observable |
-| Section I (Nusselt) & Section IV (, Eqs. `(17)`–`(20)`) | `Papers/arxiv_2203_04728/NonNewtonianConvection.lean` | Symmetric strain-rate tensor, Ostwald–de Waele power-law viscosity, planar Couette rheology, coupled non-Newtonian Boussinesq PDE system, Navier–Stokes limit, $n = 3/5$ and $n = 1$ exact solutions, cavity BCs, Rayleigh & Nusselt numbers |
+| Section I & Section II (Eqs. `(1)`–`(13)`) | `Papers/arxiv_2203_04728/ExactDMD.lean` | POD permutation invariance vs. DMD ordering sensitivity, Koopman linearity, Exact DMD spectral correspondence, Hankel stacking & Vandermonde rank, mode power $P_i$, and Tu amplitudes $B = Z^\dagger S W^\dagger$ |
+| Section III (Eqs. `(14)`–`(16)`) | `Papers/arxiv_2203_04728/VibratingMembrane.lean` | 2D damped wave equation on $[0, 1]^2$, Gaussian impact, Dirichlet Laplacian eigenmodes & $L^2$ orthogonality, damped/undamped modal PDE solutions, `< 1%` damping shift at $\gamma = 1$, degeneracy, energy decay, and height-sum observable |
+| Section I (Nusselt) & Section IV (Eqs. `(17)`–`(20)`) | `Papers/arxiv_2203_04728/NonNewtonianConvection.lean` | Symmetric strain-rate tensor, Ostwald–de Waele power-law viscosity, planar Couette rheology, coupled non-Newtonian Boussinesq PDE system, Navier–Stokes limit, $n = 3/5$ and $n = 1$ steady and oscillatory solutions, cavity BCs, Rayleigh & Nusselt numbers |
 | Sections II–IV synthesis | `Papers/arxiv_2203_04728/ModalBenchmarks.lean` | End-to-end Exact DMD frequency & Hankel-rank recovery on sampled 2D membrane modes, mode-power spurious-mode filtering, and stationary vs. oscillatory Boussinesq convection DMD regimes |

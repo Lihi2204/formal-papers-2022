@@ -33,8 +33,8 @@ at line 920 of `revision_1.tex`.
 ## Source correspondence
 
 * `revision_1.tex` (`arXiv:2209.02873v1`), Section 4:
-  - `\label{eq:p_B}` -> `gramMatX`, `gramMatX_apply`, `paperBenchmarkPDE_gramMatX_erratum_eq_p_B`
-  - `\label{eq:normYin}`, `\label{eq:normY1}` -> `compactMatY_rowAbsSum`, `compactMatY_colAbsSum`
+  - Eq. (54) -> `gramMatX`, `gramMatX_apply`, `paperBenchmarkPDE_gramMatX_erratum_eq_p_B`
+  - Eqs. (57)–(58) -> `compactMatY_rowAbsSum`, `compactMatY_colAbsSum`
 
 ## Formalization Notes
 
@@ -332,9 +332,9 @@ theorem gramMatX_apply (P : CompactConvDiffPDE) (N : ℕ) (dv : ℝ) (i j : Fin 
     · exact congrArg (fun k ↦ P.pCoeff N dv k ^ 2) (by omega)
     · rfl
   · by_cases h1 : i.1 + 1 = j.1
-    · simp only [h0, ↓reduceIte, h1]; rfl
+    · simp only [h0, ↓reduceIte, h1, CompactConvDiffPDE.qCoeff_def]
     · by_cases h2 : j.1 + 1 = i.1
-      · simp only [h0, ↓reduceIte, h1, h2]; rfl
+      · simp only [h0, ↓reduceIte, h1, h2, CompactConvDiffPDE.qCoeff_def]
       · by_cases h3 : i.1 + 2 = j.1
         · simp only [h0, ↓reduceIte, h1, h2, h3]
         · by_cases h4 : j.1 + 2 = i.1 <;> simp only [h0, ↓reduceIte, h1, h2, h3, h4]

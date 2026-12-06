@@ -35,7 +35,7 @@ simplified algorithm for the topological entropy of multimodal maps"*, `arXiv:22
 - `SIMPLIFIEDALGOarXiv2022.tex:585-592` (Theorem 4, `(efficient)`): `theorem4_sum_formula`,
   `theorem4_of_isBoundaryAnchored`, `theorem4_of_pos_entropy`, `coverEntropy_extMap_eq`,
   `theorem4_via_extMap`.
-- `SIMPLIFIEDALGOarXiv2022.tex:587` (Case 1 erratum): `ce2Map`, `ce2Map_isMultimodal`,
+- `SIMPLIFIEDALGOarXiv2022.tex:587` (verified erratum): `ce2Map`, `ce2Map_isMultimodal`,
   `ce2Map_not_isBoundaryAnchored`, `ce2Map_coverEntropy`, `refute_unanchored_theorem4`.
 - `SIMPLIFIEDALGOarXiv2022.tex:727-733` (Remark R2): `remark_R2_lapNumber_upper`,
   `remark_R2_lapNumber_upper_sum`, `remark_R2_lapNumber_upper_of_isBoundaryAnchored`.

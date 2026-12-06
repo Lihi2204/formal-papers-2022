@@ -50,21 +50,21 @@ under standard Lean axioms:
 
 Corresponds to `snippet.tex` (`arXiv:2202.10267`):
 
-* Section 1 and Section 4:
-  `counterSet1`, `split_counter1`, `split_counter1_cover`, `no_split_theorem` (indexing
-  `m + 1` in `counterSet1 lam m` aligns with `m ≥ 1` on `snippet.tex:745-748`).
-* Section 4 (`snippet.tex:780-889`, Figure , Eqs. `\eqref{split:counter2:ub}`
-  and `\eqref{split:counter2:lb}`): `dyadicRectangle`, `IsDyadicRectangle`, `stairsRect`,
-  `stairsDisjointPart`, `stairsOrigin`, `stairsPt`, `stairsMeasure`,
-  `carlesonConst_stairsRect_le`, `le_carlesonConst_stairsRect`, `dyadic_rectangle_no_split`,
-  `dyadic_rectangle_no_split_cover`.
+* Section 1 and Section 4 (Theorem B at `snippet.tex:299-306`, Theorem 4.3 at
+  `snippet.tex:736-743`): `counterSet1`, `split_counter1`, `split_counter1_cover`,
+  `no_split_theorem` (indexing `m + 1` in `counterSet1 lam m` aligns with `m ≥ 1` on
+  `snippet.tex:745-748`).
+* Section 4 (Theorem 4.4 at `snippet.tex:780-889`, Figure 1, Eqs. `(4.6)` and `(4.7)`):
+  `dyadicRectangle`, `IsDyadicRectangle`, `stairsRect`, `stairsDisjointPart`, `stairsOrigin`,
+  `stairsPt`, `stairsMeasure`, `carlesonConst_stairsRect_le`, `le_carlesonConst_stairsRect`,
+  `dyadic_rectangle_no_split`, `dyadic_rectangle_no_split_cover`.
 
 ## Formalization Notes
 
-* In `snippet.tex:780-784`, the dimension hypothesis `2 ≤ d` is omitted from the theorem statement
-  even though the proof constructs `R_m^j = [0, 2^m) × [j, j + 2^{-m})` in two coordinates; the
-  dyadic rectangle theorems here require `2 ≤ d` (and `d = 1` fails as disproved in
-  `ErrataCounterexamples.lean`).
+* In Theorem 4.4 (`snippet.tex:780-784`), the dimension hypothesis `2 ≤ d` is omitted from the
+  theorem statement even though the proof constructs `R_m^j = [0, 2^m) × [j, j + 2^{-m})` in two
+  coordinates; the dyadic rectangle theorems here require `2 ≤ d` (and `d = 1`, `d = 0` fail as
+  disproved in `ErrataCounterexamples.lean`).
 -/
 
 public noncomputable section
@@ -181,7 +181,7 @@ private lemma exists_card_ge_of_biUnion_eq_univ {M N C : ℕ} (hN : 1 ≤ N) (hM
   rw [Finset.sum_const, Finset.card_fin, smul_eq_mul] at hsum2
   omega
 
-/-- Cover version of Theorem B and Theorem :
+/-- Cover version of Theorem B (`snippet.tex:299-306`) and Theorem 4.3 (`snippet.tex:736-743`):
 any `N`-cover of the constructed collection `counterSet1 lam` contains a subcollection with
 Carleson constant at least `lam / 2`. -/
 theorem split_counter1_cover {lam : ℝ} (hlam : 2 ≤ lam) {N : ℕ} (hN : 1 ≤ N) :
@@ -307,7 +307,7 @@ theorem no_split_theorem {lam : ℝ} (hlam : 2 ≤ lam) {N : ℕ} (hN : 1 ≤ N)
         ∃ i : Fin N, ENNReal.ofReal (lam / 2) ≤ carlesonConst volume (fun k : S i ↦ R k.1) :=
   split_counter1_cover hlam hN
 
-/-- Theorem : partition version of the 1D counterexample. -/
+/-- Theorem 4.3 (`snippet.tex:736-743`): partition version of the 1D counterexample. -/
 theorem split_counter1 {lam : ℝ} (hlam : 2 ≤ lam) {N : ℕ} (hN : 1 ≤ N) :
     ∃ M : ℕ, 1 ≤ M ∧ ∃ R : Fin M → Set ℝ,
       (∀ m, MeasurableSet (R m)) ∧ (∀ m, volume (R m) ≠ ⊤) ∧
@@ -753,7 +753,7 @@ private lemma carlesonConst_stairsRect_inj_le {d : ℕ} (hd : 2 ≤ d) {ι : Typ
         (fun i ↦ stairsMeasure_stairsRect_ne_top hd (f i) j) hη0 hηtop hsp
     _ = 2 + (j : ℝ≥0∞) := inv_inv b
 
-/-- Eq. `\eqref{split:counter2:ub}`: every finite subcollection `F` of row `j` has Carleson
+/-- Eq. `(4.6)` (`snippet.tex:872`): every finite subcollection `F` of row `j` has Carleson
 constant at most `2 + j` with respect to `stairsMeasure d`. -/
 theorem carlesonConst_stairsRect_le {d : ℕ} (hd : 2 ≤ d) (F : Finset ℕ) (j : ℕ) :
     carlesonConst (stairsMeasure d) (fun m : F ↦ stairsRect m.1 j) ≤ 2 + (j : ℝ≥0∞) :=
@@ -853,7 +853,7 @@ private lemma avgHeight_stairsRect_eq {d : ℕ} (hd : 2 ≤ d) (F : Finset ℕ) 
         simp [hj']
     rw [avgHeight_def, hnum, hsh_eq, ENNReal.mul_div_mul_right _ _ hainv0 hainv_top]
 
-/-- Eq. `\eqref{split:counter2:lb}`: every finite subcollection `F` of row `j` has Carleson
+/-- Eq. `(4.7)` (`snippet.tex:873`): every finite subcollection `F` of row `j` has Carleson
 constant at least `F.card * (2 + j) / (1 + j + F.card)` with respect to `stairsMeasure d`. -/
 theorem le_carlesonConst_stairsRect {d : ℕ} (hd : 2 ≤ d) (F : Finset ℕ) (j : ℕ) :
     (F.card : ℝ≥0∞) * (2 + (j : ℝ≥0∞)) / (1 + (j : ℝ≥0∞) + (F.card : ℝ≥0∞)) ≤
@@ -861,9 +861,9 @@ theorem le_carlesonConst_stairsRect {d : ℕ} (hd : 2 ≤ d) (F : Finset ℕ) (j
   rw [← avgHeight_stairsRect_eq hd F j]
   exact avgHeight_le_carlesonConst (stairsMeasure d) _ Finset.univ
 
-/-- Cover version of the dyadic rectangle no-split theorem (`snippet.tex:780-889`, repaired for
-`2 ≤ d`): with respect to `stairsMeasure d`, any `N`-cover of `R` contains a subcollection with
-Carleson constant at least `Λ / 2`. -/
+/-- Cover version of Theorem 4.4 (`snippet.tex:780-889`, repaired for `2 ≤ d`): with respect to
+`stairsMeasure d`, any `N`-cover of `R` contains a subcollection with Carleson constant at least
+`Λ / 2`. -/
 theorem dyadic_rectangle_no_split_cover {d : ℕ} (hd : 2 ≤ d) :
     ∃ μ : Measure (Fin d → ℝ), ∀ N Λ : ℕ, 1 ≤ N → 2 ≤ Λ →
       ∃ M : ℕ, 1 ≤ M ∧ ∃ R : Fin M → Set (Fin d → ℝ),
@@ -961,7 +961,7 @@ theorem dyadic_rectangle_no_split_cover {d : ℕ} (hd : 2 ≤ d) :
       _ ≤ carlesonConst (stairsMeasure d) (fun k : S i ↦ stairsRect k.1.1 j) :=
             avgHeight_le_carlesonConst (stairsMeasure d) _ G
 
-/-- Theorem at `snippet.tex:780-784` (repaired for `2 ≤ d`): there exists a measure `μ` on
+/-- Theorem 4.4 (`snippet.tex:780-784`, repaired for `2 ≤ d`): there exists a measure `μ` on
 `ℝ^d` such that for every `N ≥ 1` and `Λ ≥ 2`, there is a finite collection of dyadic rectangles
 with Carleson constant at most `Λ` such that every `N`-partition has a piece with Carleson
 constant at least `Λ / 2`. -/

@@ -21,20 +21,19 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Global Analytic Continuation of Mirror Pantograph Solutions
 
-Formalization of the local complex seed and doubling analytic continuation underlying the Global
-Analytic Solution Theorem (, l. 480) from Section 5 of Sergiy Koshkin and
-Ivan Rocha, *Caustics of light rays and Euler's angle of inclination* (`arXiv:2206.09510v1`),
-under standard Lean axioms.
+Formalization of the local complex seed and doubling analytic continuation underlying Theorem 2
+(l. 480) from Section 5 of Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's
+angle of inclination* (`arXiv:2206.09510v1`), under standard Lean axioms.
 
 Starting from the local holomorphic seed `localMirrorSeedC m a₀` on `Metric.ball 0 2` built out of
-`Complex.sinc z * z ^ m` and `auxPantographPowerPart ((m : ℤ) - 1) a₀ 0 z`, repeated application
-of the doubling operator `\eqref{RefDoub}` (`mirrorDoublingStep`) yields coherent holomorphic
+`PaperLib.Complex.sinc z * z ^ m` and `auxPantographPowerPart ((m : ℤ) - 1) a₀ 0 z`, repeated
+application of the doubling operator Eq. (26) (`mirrorDoublingStep`) yields coherent holomorphic
 extensions `mirrorIteratedC m a₀ n` on `Metric.ball 0 (2 ^ (n + 1) * (π / 4))`, gluing to an
 entire function `globalMirrorPantographC m a₀` on `ℂ` that agrees with `localMirrorSeedC m a₀` on
 the disk `Metric.ball 0 2`. Its real restriction `globalMirrorPantograph m a₀` is globally
 real-analytic on `ℝ` and solves the mirror pantograph equation globally (see `README.md`,
-`## Formalization Notes`, regarding the `\eqref{RefPantQ}` vs. `\eqref{RefPant}` cross-reference
-in `main.tex` l. 480).
+`## Formalization Notes`, regarding the Eq. (20) vs. Eq. (19) cross-reference in `main.tex`
+l. 480).
 
 ## Main declarations
 
@@ -71,8 +70,8 @@ in `main.tex` l. 480).
 
 ## Source correspondence
 
-- `main.tex` (, ll. 479–497):
-  - Global analytic continuation (`\eqref{RefDoub}`, ll. 480–497): `mirrorRatio`,
+- `main.tex` (Theorem 2, ll. 479–497):
+  - Global analytic continuation (Eq. (26), ll. 480–497): `mirrorRatio`,
     `localMirrorSeedC`, `mirrorDoublingStep`, `mirrorIteratedC`, `globalMirrorPantographC`,
     `globalMirrorPantograph`, `globalMirrorPantograph_ode`, `globalMirrorPantograph_doubling`.
 -/
@@ -144,33 +143,34 @@ theorem mirrorRatio_strictAnti : StrictAnti mirrorRatio := by
 theorem mirrorRatio_inj : Function.Injective mirrorRatio :=
   mirrorRatio_strictAnti.injective
 
-/-- Local holomorphic seed `Complex.sinc z * z ^ m * auxPantographPowerPart ((m : ℤ) - 1) a₀ 0 z`
+/-- Local holomorphic seed
+`PaperLib.Complex.sinc z * z ^ m * auxPantographPowerPart ((m : ℤ) - 1) a₀ 0 z`
 of the mirror pantograph solution on `Metric.ball (0 : ℂ) 2`. -/
 noncomputable def localMirrorSeedC (m : ℕ) (a₀ : ℝ) (z : ℂ) : ℂ :=
-  Complex.sinc z * z ^ m * auxPantographPowerPart ((m : ℤ) - 1) a₀ 0 z
+  PaperLib.Complex.sinc z * z ^ m * auxPantographPowerPart ((m : ℤ) - 1) a₀ 0 z
 
 /-- Definitional unfolding of `localMirrorSeedC`. -/
 theorem localMirrorSeedC_def (m : ℕ) (a₀ : ℝ) (z : ℂ) :
     localMirrorSeedC m a₀ z =
-      Complex.sinc z * z ^ m * auxPantographPowerPart ((m : ℤ) - 1) a₀ 0 z := by
+      PaperLib.Complex.sinc z * z ^ m * auxPantographPowerPart ((m : ℤ) - 1) a₀ 0 z := by
   rw [localMirrorSeedC]
 
 @[simp, grind =]
 theorem localMirrorSeedC_zero_zero (a₀ : ℝ) : localMirrorSeedC 0 a₀ 0 = (a₀ : ℂ) := by
-  rw [localMirrorSeedC_def, Complex.sinc_zero, pow_zero, one_mul, one_mul,
+  rw [localMirrorSeedC_def, PaperLib.Complex.sinc_zero, pow_zero, one_mul, one_mul,
     auxPantographPowerPart_zero]
 
 @[simp, grind =]
 theorem localMirrorSeedC_succ_zero (m : ℕ) (a₀ : ℝ) : localMirrorSeedC (m + 1) a₀ 0 = 0 := by
-  rw [localMirrorSeedC_def, Complex.sinc_zero, one_mul, zero_pow (Nat.succ_ne_zero m),
-    zero_mul]
+  rw [localMirrorSeedC_def, PaperLib.Complex.sinc_zero, one_mul,
+    zero_pow (Nat.succ_ne_zero m), zero_mul]
 
 /-- Away from `0`, `localMirrorSeedC m a₀ z` factors as
 `Complex.sin z * complexAuxPantographSol ((m : ℤ) - 1) a₀ 0 z`. -/
 theorem localMirrorSeedC_eq_sin_mul_aux (m : ℕ) (a₀ : ℝ) {z : ℂ} (hz : z ≠ 0) :
     localMirrorSeedC m a₀ z =
       Complex.sin z * complexAuxPantographSol ((m : ℤ) - 1) a₀ 0 z := by
-  rw [localMirrorSeedC_def, Complex.sinc_of_ne_zero hz, complexAuxPantographSol_def]
+  rw [localMirrorSeedC_def, PaperLib.Complex.sinc_of_ne_zero hz, complexAuxPantographSol_def]
   have hpow : z ^ m = z * z ^ ((m : ℤ) - 1) := by
     conv_lhs => rw [← zpow_natCast z m, show (m : ℤ) = 1 + ((m : ℤ) - 1) by omega,
       zpow_add₀ hz, zpow_one]
@@ -189,10 +189,10 @@ theorem analyticOnNhd_localMirrorSeedC_two (m : ℕ) (a₀ : ℝ) :
     AnalyticOnNhd ℂ (localMirrorSeedC m a₀) (Metric.ball 0 2) := by
   intro z hz
   have hfun : localMirrorSeedC m a₀ = fun w : ℂ ↦
-      Complex.sinc w * w ^ m * auxPantographPowerPart ((m : ℤ) - 1) a₀ 0 w :=
+      PaperLib.Complex.sinc w * w ^ m * auxPantographPowerPart ((m : ℤ) - 1) a₀ 0 w :=
     funext (localMirrorSeedC_def m a₀)
   rw [hfun]
-  exact (((Complex.analyticAt_sinc z).mul (analyticAt_id.pow m)).mul
+  exact (((PaperLib.Complex.analyticAt_sinc z).mul (analyticAt_id.pow m)).mul
     (analyticOnNhd_auxPantographPowerPart_two ((m : ℤ) - 1) a₀ 0 z hz))
 
 /-- `localMirrorSeedC m a₀` is complex-analytic on `Metric.ball (0 : ℂ) (π / 2)`. -/
@@ -631,8 +631,9 @@ theorem globalMirrorPantograph_eq_pow_mul_sinc_of_abs_lt_two (m : ℕ) (a₀ : �
     (hθ : |θ| < 2) :
     globalMirrorPantograph m a₀ θ =
       θ ^ m * (Real.sinc θ * (auxPantographPowerPart ((m : ℤ) - 1) a₀ 0 (θ : ℂ)).re) := by
-  rw [globalMirrorPantograph_of_abs_lt_two m a₀ hθ, localMirrorSeedC_def, Complex.sinc_ofReal,
-    ← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.re_ofReal_mul]
+  rw [globalMirrorPantograph_of_abs_lt_two m a₀ hθ, localMirrorSeedC_def,
+    PaperLib.Complex.sinc_ofReal, ← Complex.ofReal_pow, ← Complex.ofReal_mul,
+    Complex.re_ofReal_mul]
   ring
 
 /-- On `|θ| < π / 2`, `globalMirrorPantograph m a₀ θ` has the explicit factorization

@@ -51,20 +51,20 @@ and endpoint-multiplicity rigidity on $\triangle_D$.
 
 Formalized under standard Lean axioms from `arXiv:2212.02369v1`:
 
-`main.tex`: Section 3.1 (Theorem `\ref{T0 and T1 1-1}`), Section 3.2
+`main.tex`: Section 3.1 (Theorem 3.3), Section 3.2
 (concatenation on $\triangle_D$ including `dim = 2`, non-injectivity witness, Proposition
-`\ref{onetoone}`), and Section 4.2 ($p_{S_i}(n) = p_{T_i(S_i)}(n)$).
+3.4), and Section 4.2 ($p_{S_i}(n) = p_{T_i(S_i)}(n)$).
 
 ## Formalization Notes
 
-Proposition `\ref{onetoone}` (l.326–332) prints $\lambda_1 + \lambda_2 = \mu_1 + \mu_2$ and
+Proposition 3.4 (l.326–332) prints $\lambda_1 + \lambda_2 = \mu_1 + \mu_2$ and
 $\lambda_1 + \lambda_m = \mu_1 + \mu_m$ for $k_1 + k_2$ and $k_1 + k_m$, and omits the `3 ≤ m`
 hypothesis; at `m = 2`, `(4, 2) × [1, 3]` and `(4, 2) × [2, 1]` both map under $T_D$ to
 `(2) × [5]` while `1 + 3 ≠ 2 + 1`. Here we formalize the repaired `3 ≤ m` identity alongside the
 exact `m = 2` invariant `2k₁ + k₂ = 2l₁ + l₂`. Also l.322 prints `[5, 3, 9]` for `[5, 4, 7]`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_02369
 
@@ -121,7 +121,7 @@ theorem swapExtremal_parts_sum {n : ℕ} (q : n.Partition) (hq : 2 ≤ q.numDist
   omega
 
 /-- Explicit inverse $T_0^{-1} : M_0(n) \to \triangle_0(n)$. -/
-def triangleInv0 {n : ℕ} (q : n.Partition) (hq : q ∈ imageM0 n) : n.Partition where
+@[expose] def triangleInv0 {n : ℕ} (q : n.Partition) (hq : q ∈ imageM0 n) : n.Partition where
   parts := q.parts - Multiset.replicate (smallestMult q) q.smallestPart -
     Multiset.replicate (smallestMult q) q.largestPart +
     Multiset.replicate (smallestMult q) (q.largestPart + q.smallestPart)
@@ -147,7 +147,7 @@ theorem parts_triangleInv0 {n : ℕ} (q : n.Partition) (hq : q ∈ imageM0 n) :
   rfl
 
 /-- Explicit inverse $T_1^{-1} : M_1(n) \to \triangle_1(n)$. -/
-def triangleInv1 {n : ℕ} (q : n.Partition) (hq : q ∈ imageM1 n) : n.Partition where
+@[expose] def triangleInv1 {n : ℕ} (q : n.Partition) (hq : q ∈ imageM1 n) : n.Partition where
   parts := q.parts - Multiset.replicate (largestMult q) q.smallestPart -
     Multiset.replicate (largestMult q) q.largestPart +
     Multiset.replicate (largestMult q) (q.largestPart + q.smallestPart)
@@ -503,7 +503,7 @@ theorem triangleMap_inj_of_mem_triangle1 {n : ℕ} {p q : n.Partition}
 /-! ### Bijections and Subset Image Cardinalities -/
 
 /-- Fiberwise bijection $T_0 : \triangle_0(n) \simeq M_0(n)$ on partitions of `n`. -/
-def triangle0EquivImageM0 (n : ℕ) : ↥(triangle0 n) ≃ ↥(imageM0 n) where
+@[expose] def triangle0EquivImageM0 (n : ℕ) : ↥(triangle0 n) ≃ ↥(imageM0 n) where
   toFun p := ⟨triangleMap p.1 (two_le_numDistinctParts_of_mem_triangle0 p.2),
     triangleMap_mem_imageM0 p.2 _⟩
   invFun q := ⟨triangleInv0 q.1 q.2, triangleInv0_mem_triangle0 q.2⟩
@@ -528,7 +528,7 @@ theorem card_triangle0_eq_card_imageM0 (n : ℕ) : (triangle0 n).card = (imageM0
   exact Fintype.card_congr (triangle0EquivImageM0 n)
 
 /-- Fiberwise bijection $T_1 : \triangle_1(n) \simeq M_1(n)$ on partitions of `n`. -/
-def triangle1EquivImageM1 (n : ℕ) : ↥(triangle1 n) ≃ ↥(imageM1 n) where
+@[expose] def triangle1EquivImageM1 (n : ℕ) : ↥(triangle1 n) ≃ ↥(imageM1 n) where
   toFun p := ⟨triangleMap p.1 (two_le_numDistinctParts_of_mem_triangle1 p.2),
     triangleMap_mem_imageM1 p.2 _⟩
   invFun q := ⟨triangleInv1 q.1 q.2, triangleInv1_mem_triangle1 q.2⟩
@@ -554,7 +554,7 @@ theorem card_triangle1_eq_card_imageM1 (n : ℕ) : (triangle1 n).card = (imageM1
 
 /-- The forward image $T_0(S)$ of a finset $S \subseteq \triangle_0(n)$ (intersected with
 $\triangle_0(n)$). -/
-def triangle0Image {n : ℕ} (S : Finset n.Partition) : Finset n.Partition :=
+@[expose] def triangle0Image {n : ℕ} (S : Finset n.Partition) : Finset n.Partition :=
   (S ∩ triangle0 n).attach.image fun p ↦
     triangleMap p.1 (two_le_numDistinctParts_of_mem_triangle0 (Finset.mem_inter.mp p.2).2)
 
@@ -599,7 +599,7 @@ theorem card_triangle0Image {n : ℕ} {S : Finset n.Partition} (hS : S ⊆ trian
 
 /-- The forward image $T_1(S)$ of a finset $S \subseteq \triangle_1(n)$ (intersected with
 $\triangle_1(n)$). -/
-def triangle1Image {n : ℕ} (S : Finset n.Partition) : Finset n.Partition :=
+@[expose] def triangle1Image {n : ℕ} (S : Finset n.Partition) : Finset n.Partition :=
   (S ∩ triangle1 n).attach.image fun p ↦
     triangleMap p.1 (two_le_numDistinctParts_of_mem_triangle1 (Finset.mem_inter.mp p.2).2)
 
@@ -655,7 +655,7 @@ theorem mem_imageM1_of_parts_eq {n m : ℕ} {p : n.Partition} {q : m.Partition}
     using hp
 
 /-- Global bijection $T_0 : \triangle_0 \simeq M_0$ across all partition sizes. -/
-def globalTriangle0EquivImageM0 : ↥triangle0Set ≃ ↥imageM0Set where
+@[expose] def globalTriangle0EquivImageM0 : ↥triangle0Set ≃ ↥imageM0Set where
   toFun x := ⟨globalTriangleMap ⟨x.1, two_le_numDistinctParts_of_mem_triangle0 (mem_triangle0.mpr
       (mem_triangle0Set.mp x.2))⟩, mem_imageM0Set.mpr (mem_imageM0.mp (mem_imageM0_of_parts_eq
       (triangleMap_mem_imageM0 (mem_triangle0.mpr (mem_triangle0Set.mp x.2))
@@ -693,7 +693,7 @@ theorem coe_globalTriangle0EquivImageM0_symm_apply (y : ↥imageM0Set) :
   rfl
 
 /-- Global bijection $T_1 : \triangle_1 \simeq M_1$ across all partition sizes. -/
-def globalTriangle1EquivImageM1 : ↥triangle1Set ≃ ↥imageM1Set where
+@[expose] def globalTriangle1EquivImageM1 : ↥triangle1Set ≃ ↥imageM1Set where
   toFun x := ⟨globalTriangleMap ⟨x.1, two_le_numDistinctParts_of_mem_triangle1 (mem_triangle1.mpr
       (mem_triangle1Set.mp x.2))⟩, mem_imageM1Set.mpr (mem_imageM1.mp (mem_imageM1_of_parts_eq
       (triangleMap_mem_imageM1 (mem_triangle1.mpr (mem_triangle1Set.mp x.2))
@@ -732,7 +732,7 @@ theorem coe_globalTriangle1EquivImageM1_symm_apply (y : ↥imageM1Set) :
 /-! ### Concatenation, Diagonal Non-Injectivity Witness, and Rigidity -/
 
 /-- Concatenation (multiset union of parts) of a partition of `a` and a partition of `b`. -/
-def concat {a b : ℕ} (p : a.Partition) (q : b.Partition) : (a + b).Partition where
+@[expose] def concat {a b : ℕ} (p : a.Partition) (q : b.Partition) : (a + b).Partition where
   parts := p.parts + q.parts
   parts_pos ha := (Multiset.mem_add.mp ha).elim p.parts_pos q.parts_pos
   parts_sum := by rw [Multiset.sum_add, p.parts_sum, q.parts_sum]
@@ -767,7 +767,7 @@ theorem replaceLargest_parts_sum {n : ℕ} (p : n.Partition) (d : ℕ) (hle : d 
   omega
 
 /-- The prefix block `(λ₂, ..., λ_m) × [k₁ + k₂, k₃, ..., k_m]` in the $T_0$-branch. -/
-def triangle0Rest {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
+@[expose] def triangle0Rest {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
     (n - largestMult p * (p.largestPart - secondLargestPart p hp)).Partition where
   parts := p.parts - Multiset.replicate (largestMult p) p.largestPart +
     Multiset.replicate (largestMult p) (secondLargestPart p hp)
@@ -775,7 +775,7 @@ def triangle0Rest {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
   parts_sum := replaceLargest_parts_sum p _ (secondLargestPart_lt_largestPart hp).le
 
 /-- The moved block `(λ₁ - λ₂) × [k₁]` in the $T_0$-branch. -/
-def triangle0Moved {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
+@[expose] def triangle0Moved {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
     (largestMult p * (p.largestPart - secondLargestPart p hp)).Partition where
   parts := Multiset.replicate (largestMult p) (p.largestPart - secondLargestPart p hp)
   parts_pos ha := by
@@ -785,7 +785,7 @@ def triangle0Moved {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
   parts_sum := by simp [Multiset.sum_replicate, smul_eq_mul]
 
 /-- The moved block `(λ₁ - λ_m) × [k₁]` in the $T_1$-branch. -/
-def triangle1Moved {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
+@[expose] def triangle1Moved {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
     (largestMult p * (p.largestPart - p.smallestPart)).Partition where
   parts := Multiset.replicate (largestMult p) (p.largestPart - p.smallestPart)
   parts_pos ha := by
@@ -795,7 +795,7 @@ def triangle1Moved {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
   parts_sum := by simp [Multiset.sum_replicate, smul_eq_mul]
 
 /-- The suffix block `(λ₂, ..., λ_m) × [k₂, ..., k_{m-1}, k_m + k₁]` in the $T_1$-branch. -/
-def triangle1Rest {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
+@[expose] def triangle1Rest {n : ℕ} (p : n.Partition) (hp : 2 ≤ p.numDistinctParts) :
     (n - largestMult p * (p.largestPart - p.smallestPart)).Partition where
   parts := p.parts - Multiset.replicate (largestMult p) p.largestPart +
     Multiset.replicate (largestMult p) p.smallestPart

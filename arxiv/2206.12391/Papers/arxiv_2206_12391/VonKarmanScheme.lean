@@ -13,9 +13,9 @@ module
 public import Papers.arxiv_2206_12391.VonKarmanPlate
 public import Papers.arxiv_2206_12391.SplitAndClassical
 public import PaperLib.NumericalAnalysis.FiniteDifference.DirichletLaplacian
-public import Mathlib.Analysis.Matrix.Order
-public import TauCeti.Analysis.Matrix.Sqrt
-public import TauCeti.LinearAlgebra.Matrix.PosDef.Kronecker
+import Mathlib.Analysis.Matrix.Order
+import TauCeti.Analysis.Matrix.Sqrt
+import TauCeti.LinearAlgebra.Matrix.PosDef.Kronecker
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -23,13 +23,12 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Semi-Discrete Matrices, Time-Stepping Schemes, and CFL Stability for the Föppl–von Kármán Plate
 
-This module completes Section 4.3 (`\label{platesec}`) of Stefan Bilbao, Michele Ducceschi, and
+This module completes Section 4.3 of Stefan Bilbao, Michele Ducceschi, and
 Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Hamiltonian Systems*
 (`arXiv:2206.12391v1`, `bilbao_submission_arxiv.tex`), building on the continuous plate PDE and
 6-term discrete bracket `vkBracketVec` established in `VonKarmanPlate.lean`:
 
-1. **2D Dirichlet Laplacian and biharmonic matrices (`\eqref{Dfirstdef}`, eq. (69), `\eqref{vk2}`,
-   `\eqref{vk3}`)**:
+1. **2D Dirichlet Laplacian and biharmonic matrices (eqs. (68)–(71))**:
    - `vkDxPlusMatrix`, `vkDxMinusMatrix`, `vkDyPlusMatrix`, `vkDyMinusMatrix`, with transpose skew
      relations `D_{x-} = -D_{x+}ᵀ` and `D_{y-} = -D_{y+}ᵀ`;
    - `vkLaplacianMatrix` `D_Δ = -(L_{m,h} ⊕_K L_{m,h})` via `Matrix.kroneckerSum` and
@@ -38,21 +37,20 @@ Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Hamiltonian System
      `(D_Δ *ᵥ u) p = vkDiscreteLaplacian h (vkExtGrid m u) (p.1, p.2)` and
      `(D_{ΔΔ} *ᵥ u) p = vkDiscreteBiharmonic h (vkExtGrid m u) (p.1, p.2)`.
 2. **Semi-discrete Hamiltonian, potential splitting, and exact energy conservation
-   (`\eqref{vk3}`, `\eqref{vk_VMdef}`, `\eqref{vksplit}`)**:
+   (eqs. (71)–(73))**:
    - `vkMassMatrix`, `vkAirySolve`, `vkSemiDiscretePotential`, `vkSplitStiffnessMatrix`,
      `vkSplitNonlinearPotential`, exact potential splitting `V = (1 / 2) qᵀ K q + V'(q)`,
      Fréchet gradient `HasGradientAt (vkSplitNonlinearPotential E ξ m h) (-h² ℓ(q, F)) q`, and
      exact conservation of `hamiltonian (vkMassMatrix ρ ξ m h) (vkSemiDiscretePotential Q E ξ m h)`
-     along smooth solutions of `\eqref{vk3}`.
-3. **Time-stepping schemes and grid-spacing stability bound (`\eqref{vk_stormer}`,
-   `\eqref{vk_oldegy}`, `\eqref{vk_stabcond}`)**:
-   - Störmer–Verlet plate step `IsVkStormerVerletStep` (`\eqref{vk_stormer}`);
+     along smooth solutions of eq. (71).
+3. **Time-stepping schemes and grid-spacing stability bound (eqs. (74)–(76))**:
+   - Störmer–Verlet plate step `IsVkStormerVerletStep` (eq. (74));
    - Linearly implicit energy-conserving plate step `IsVkLinearlyImplicitStep` and discrete energy
-     `vkLinearlyImplicitEnergy` (`\eqref{vk_oldegy}` with consistent Airy stress average
-     `F^{n+1} + F^n`), proving `vkLinearlyImplicit_energy_conserved`;
+     `vkLinearlyImplicitEnergy` (eq. (75), Bilbao 2008), proving
+     `vkLinearlyImplicit_energy_conserved`;
    - Spectral bounds `u ⬝ᵥ ((-D_Δ) *ᵥ u) ≤ (8 / h²) (u ⬝ᵥ u)`,
      `u ⬝ᵥ (D_{ΔΔ} *ᵥ u) ≤ (64 / h⁴) (u ⬝ᵥ u)`, and `λ_max(K) ≤ 64 Q / h²`, culminating in the
-     grid-spacing lower bound `vk_plate_stability_sufficient` (`\eqref{vk_stabcond}` with flexural
+     grid-spacing lower bound `vk_plate_stability_sufficient` (eq. (76) with flexural
      rigidity `Q`): whenever `h ≥ 2 √k (Q / (ρ ξ))^(1/4)`, we have `k² λ_max(K) ≤ 4 ρ ξ h²` and
      `0 ≤ splitDiscreteEnergy (vkMassMatrix ρ ξ m h) (vkSplitStiffnessMatrix Q m h) ...`.
 
@@ -72,15 +70,15 @@ Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Hamiltonian System
 
 All declarations below reside in `namespace Papers.arxiv_2206_12391`:
 
-* `\label{platesec}` (`\eqref{Dfirstdef}`, eq. (69), `\eqref{vk2}`, `\eqref{vk3}`):
+* Section 4.3 (eqs. (68)–(71)):
   `vkDxPlusMatrix`, `vkDxMinusMatrix`, `vkDyPlusMatrix`, `vkDyMinusMatrix`, `vkLaplacianMatrix`,
   `vkBiharmonicMatrix`, `vkLaplacianMatrix_mulVec_eq_vkDiscreteLaplacian`,
   `vkBiharmonicMatrix_mulVec_eq_vkDiscreteBiharmonic`.
-* `\label{platesec}` (`\eqref{vk_VMdef}`, `\eqref{vksplit}`):
+* Section 4.3 (eqs. (72)–(73)):
   `vkMassMatrix`, `vkAirySolve`, `vkSemiDiscretePotential`, `vkSplitStiffnessMatrix`,
   `vkSplitNonlinearPotential`, `vkSemiDiscretePotential_eq_splitPotential`,
   `hasGradientAt_vkSplitNonlinearPotential`, `vkSemiDiscrete_energy_conserved`.
-* `\label{platesec}` (`\eqref{vk_stormer}`, `\eqref{vk_oldegy}`, `\eqref{vk_stabcond}`):
+* Section 4.3 (eqs. (74)–(76)):
   `IsVkStormerVerletStep`, `IsVkLinearlyImplicitStep`, `vkLinearlyImplicitEnergy`,
   `vkLinearlyImplicit_energy_conserved`, `vkSplitStiffnessMatrix_maxEigenvalue_le`,
   `vk_plate_stability_sufficient`.
@@ -92,13 +90,14 @@ open scoped ComplexOrder InnerProductSpace Kronecker Matrix MatrixOrder
 
 namespace Papers.arxiv_2206_12391
 
-/-! ### 1. 2D Difference, Laplacian, and Biharmonic Matrices (`\eqref{Dfirstdef}`, eq. (69)) -/
+/-! ### 1. 2D Difference, Laplacian, and Biharmonic Matrices (eqs. (68)–(69)) -/
 
 section PlateMatrices
 
 /-- Matrix `D_{x+} : Matrix (Fin m × Fin m) (Fin (m + 1) × Fin m) ℝ` mapping `(m + 1) × m`
 x-edge values to `m × m` interior nodes (`-(1 / h) (R_m ⊗ₖ I_m)`). -/
-@[expose] noncomputable def vkDxPlusMatrix (m : ℕ) (h : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def vkDxPlusMatrix (m : ℕ) (h : ℝ) :
     Matrix (Fin m × Fin m) (Fin (m + 1) × Fin m) ℝ :=
   (-(1 / h)) • (Matrix.diffBidiagMatrix m ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℝ))
 
@@ -108,7 +107,8 @@ theorem vkDxPlusMatrix_def (m : ℕ) (h : ℝ) :
 
 /-- Matrix `D_{x-} = -D_{x+}ᵀ : Matrix (Fin (m + 1) × Fin m) (Fin m × Fin m) ℝ` mapping `m × m`
 interior grid values to `(m + 1) × m` backward x-differences under zero boundary conditions. -/
-@[expose] noncomputable def vkDxMinusMatrix (m : ℕ) (h : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def vkDxMinusMatrix (m : ℕ) (h : ℝ) :
     Matrix (Fin (m + 1) × Fin m) (Fin m × Fin m) ℝ :=
   (1 / h) • ((Matrix.diffBidiagMatrix m)ᵀ ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℝ))
 
@@ -118,7 +118,8 @@ theorem vkDxMinusMatrix_def (m : ℕ) (h : ℝ) :
 
 /-- Matrix `D_{y+} : Matrix (Fin m × Fin m) (Fin m × Fin (m + 1)) ℝ` mapping `m × (m + 1)`
 y-edge values to `m × m` interior nodes (`-(1 / h) (I_m ⊗ₖ R_m)`). -/
-@[expose] noncomputable def vkDyPlusMatrix (m : ℕ) (h : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def vkDyPlusMatrix (m : ℕ) (h : ℝ) :
     Matrix (Fin m × Fin m) (Fin m × Fin (m + 1)) ℝ :=
   (-(1 / h)) • ((1 : Matrix (Fin m) (Fin m) ℝ) ⊗ₖ Matrix.diffBidiagMatrix m)
 
@@ -128,7 +129,8 @@ theorem vkDyPlusMatrix_def (m : ℕ) (h : ℝ) :
 
 /-- Matrix `D_{y-} = -D_{y+}ᵀ : Matrix (Fin m × Fin (m + 1)) (Fin m × Fin m) ℝ` mapping `m × m`
 interior grid values to `m × (m + 1)` backward y-differences under zero boundary conditions. -/
-@[expose] noncomputable def vkDyMinusMatrix (m : ℕ) (h : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def vkDyMinusMatrix (m : ℕ) (h : ℝ) :
     Matrix (Fin m × Fin (m + 1)) (Fin m × Fin m) ℝ :=
   (1 / h) • ((1 : Matrix (Fin m) (Fin m) ℝ) ⊗ₖ (Matrix.diffBidiagMatrix m)ᵀ)
 
@@ -150,7 +152,8 @@ theorem vkDyMinusMatrix_eq_neg_transpose (m : ℕ) (h : ℝ) :
 
 /-- Five-point 2D Dirichlet Laplacian matrix `D_Δ = -(L_{m,h} ⊕_K L_{m,h})` on `Fin m × Fin m`
 (eq. (69) and Section 4.3.1, line 707; negative definite for `h ≠ 0` since it approximates `Δ`). -/
-@[expose] noncomputable def vkLaplacianMatrix (m : ℕ) (h : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def vkLaplacianMatrix (m : ℕ) (h : ℝ) :
     Matrix (Fin m × Fin m) (Fin m × Fin m) ℝ :=
   -Matrix.kroneckerSum (Matrix.dirichletLaplacian1D m h) (Matrix.dirichletLaplacian1D m h)
 
@@ -172,7 +175,8 @@ theorem vkLaplacianMatrix_eq_dx_add_dy (m : ℕ) (h : ℝ) :
   rw [hscalar, neg_smul, neg_smul]
 
 /-- Centered 2D biharmonic matrix `D_{ΔΔ} = D_Δ * D_Δ` on `Fin m × Fin m` (eq. (69)). -/
-@[expose] noncomputable def vkBiharmonicMatrix (m : ℕ) (h : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def vkBiharmonicMatrix (m : ℕ) (h : ℝ) :
     Matrix (Fin m × Fin m) (Fin m × Fin m) ℝ :=
   vkLaplacianMatrix m h * vkLaplacianMatrix m h
 
@@ -494,12 +498,13 @@ theorem vkBiharmonicMatrix_mulVec_eq_iterated_vkDiscreteLaplacian (m : ℕ) (h :
 end PlateMatrices
 
 /-! ### 2. Semi-Discrete Hamiltonian, Splitting, and Conservation
-(`\eqref{vk_VMdef}`–`\eqref{vksplit}`) -/
+(eqs. (72)–(73)) -/
 
 section SemiDiscreteHamiltonian
 
-/-- Semi-discrete plate mass matrix `M = (ρ ξ h²) I_{(M - 1)²}` (`\eqref{vk_VMdef}`). -/
-@[expose] noncomputable def vkMassMatrix (ρ ξ : ℝ) (m : ℕ) (h : ℝ) :
+/-- Semi-discrete plate mass matrix `M = (ρ ξ h²) I_{(M - 1)²}` (eq. (72)). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def vkMassMatrix (ρ ξ : ℝ) (m : ℕ) (h : ℝ) :
     Matrix (Fin m × Fin m) (Fin m × Fin m) ℝ :=
   (ρ * ξ * h ^ 2) • 1
 
@@ -512,8 +517,9 @@ theorem posDef_vkMassMatrix {ρ ξ h : ℝ} (m : ℕ) (hρ : 0 < ρ) (hξ : 0 < 
   exact Matrix.PosDef.one.smul (by positivity)
 
 /-- Discrete Airy stress solution `F(q) = -(E ξ / 2) D_{ΔΔ}⁻¹ ℓ(q, q)` solving the algebraic
-constraint `(2 / (E ξ)) D_{ΔΔ} F = -ℓ(q, q)` in `\eqref{vk3}`. -/
-@[expose] noncomputable def vkAirySolve (E ξ : ℝ) (m : ℕ) (h : ℝ) (q : Fin m × Fin m → ℝ) :
+constraint `(2 / (E ξ)) D_{ΔΔ} F = -ℓ(q, q)` in eq. (71). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def vkAirySolve (E ξ : ℝ) (m : ℕ) (h : ℝ) (q : Fin m × Fin m → ℝ) :
     Fin m × Fin m → ℝ :=
   (-(E * ξ / 2)) • ((vkBiharmonicMatrix m h)⁻¹ *ᵥ vkBracketVec m h q q)
 
@@ -522,7 +528,7 @@ theorem vkAirySolve_def (E ξ : ℝ) (m : ℕ) (h : ℝ) (q : Fin m × Fin m →
       (-(E * ξ / 2)) • ((vkBiharmonicMatrix m h)⁻¹ *ᵥ vkBracketVec m h q q) := rfl
 
 /-- When `E ≠ 0`, `ξ ≠ 0`, and `h ≠ 0`, `F = vkAirySolve E ξ m h q` satisfies the discrete Airy
-compatibility equation `(2 / (E ξ)) • (D_{ΔΔ} *ᵥ F) = -ℓ(q, q)` (`\eqref{vk3}`). -/
+compatibility equation `(2 / (E ξ)) • (D_{ΔΔ} *ᵥ F) = -ℓ(q, q)` (eq. (71)). -/
 theorem vkBiharmonicMatrix_mulVec_vkAirySolve {E ξ h : ℝ} (m : ℕ)
     (hE : E ≠ 0) (hξ : ξ ≠ 0) (hh : h ≠ 0) (q : Fin m × Fin m → ℝ) :
     (2 / (E * ξ)) • (vkBiharmonicMatrix m h *ᵥ vkAirySolve E ξ m h q) =
@@ -533,8 +539,9 @@ theorem vkBiharmonicMatrix_mulVec_vkAirySolve {E ξ h : ℝ} (m : ℕ)
   have hsc : (2 / (E * ξ)) * (-(E * ξ / 2)) = -1 := by field_simp [hE, hξ]
   rw [hsc, neg_one_smul]
 
-/-- Split linear plate stiffness matrix `K = (Q h²) D_{ΔΔ}` (`\eqref{vksplit}`). -/
-@[expose] noncomputable def vkSplitStiffnessMatrix (Q : ℝ) (m : ℕ) (h : ℝ) :
+/-- Split linear plate stiffness matrix `K = (Q h²) D_{ΔΔ}` (eq. (73)). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def vkSplitStiffnessMatrix (Q : ℝ) (m : ℕ) (h : ℝ) :
     Matrix (Fin m × Fin m) (Fin m × Fin m) ℝ :=
   (Q * h ^ 2) • vkBiharmonicMatrix m h
 
@@ -549,8 +556,9 @@ theorem posSemidef_vkSplitStiffnessMatrix {Q : ℝ} (hQ : 0 ≤ Q) (m : ℕ) (h 
     (vkSplitStiffnessMatrix Q m h).PosSemidef :=
   (posSemidef_vkBiharmonicMatrix m h).smul (by positivity)
 
-/-- Nonlinear Airy stress potential `V'(q) = (h² / (2 E ξ)) ‖D_Δ F(q)‖²` (`\eqref{vksplit}`). -/
-@[expose] noncomputable def vkSplitNonlinearPotential (E ξ : ℝ) (m : ℕ) (h : ℝ)
+/-- Nonlinear Airy stress potential `V'(q) = (h² / (2 E ξ)) ‖D_Δ F(q)‖²` (eq. (73)). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def vkSplitNonlinearPotential (E ξ : ℝ) (m : ℕ) (h : ℝ)
     (q : EuclideanSpace ℝ (Fin m × Fin m)) : ℝ :=
   let F := vkAirySolve E ξ m h q.ofLp
   (h ^ 2 / (2 * E * ξ)) * dotProduct (vkLaplacianMatrix m h *ᵥ F) (vkLaplacianMatrix m h *ᵥ F)
@@ -570,8 +578,9 @@ theorem vkSplitNonlinearPotential_nonneg {E ξ : ℝ} (hE : 0 ≤ E) (hξ : 0 �
     (dotProduct_self_star_nonneg (vkLaplacianMatrix m h *ᵥ vkAirySolve E ξ m h q.ofLp))
 
 /-- Full semi-discrete plate potential
-`V(q) = (Q h² / 2) ‖D_Δ q‖² + (h² / (2 E ξ)) ‖D_Δ F(q)‖²` (`\eqref{vk_VMdef}`). -/
-@[expose] noncomputable def vkSemiDiscretePotential (Q E ξ : ℝ) (m : ℕ) (h : ℝ)
+`V(q) = (Q h² / 2) ‖D_Δ q‖² + (h² / (2 E ξ)) ‖D_Δ F(q)‖²` (eq. (72)). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def vkSemiDiscretePotential (Q E ξ : ℝ) (m : ℕ) (h : ℝ)
     (q : EuclideanSpace ℝ (Fin m × Fin m)) : ℝ :=
   (Q * h ^ 2 / 2) * dotProduct (vkLaplacianMatrix m h *ᵥ q.ofLp) (vkLaplacianMatrix m h *ᵥ q.ofLp) +
     vkSplitNonlinearPotential E ξ m h q
@@ -591,7 +600,7 @@ theorem vkSemiDiscretePotential_nonneg {Q E ξ : ℝ} (hQ : 0 ≤ Q) (hE : 0 ≤
     (mul_nonneg (by positivity) (dotProduct_self_star_nonneg (vkLaplacianMatrix m h *ᵥ q.ofLp)))
     (vkSplitNonlinearPotential_nonneg hE hξ m h q)
 
-/-- Exact potential splitting `V = splitPotential K V'` (`\eqref{vk_VMdef}` = `\eqref{vksplit}`). -/
+/-- Exact potential splitting `V = splitPotential K V'` (eq. (72) = eq. (73)). -/
 theorem vkSemiDiscretePotential_eq_splitPotential (Q E ξ : ℝ) (m : ℕ) (h : ℝ) :
     vkSemiDiscretePotential Q E ξ m h =
       splitPotential (vkSplitStiffnessMatrix Q m h) (vkSplitNonlinearPotential E ξ m h) := by
@@ -726,7 +735,7 @@ theorem hasDerivAt_vkSplitNonlinearPotential_comp {E ξ h : ℝ} (m : ℕ)
   field_simp [hE, hξ]; norm_num
 
 /-- Exact conservation of the semi-discrete Föppl–von Kármán Hamiltonian
-`H(p, q) = (1 / 2) pᵀ M⁻¹ p + V(q)` (`\eqref{vk_VMdef}`) along smooth solutions of `\eqref{vk3}`:
+`H(p, q) = (1 / 2) pᵀ M⁻¹ p + V(q)` (eq. (72)) along smooth solutions of eq. (71):
 `ρ ξ q'' = -Q D_{ΔΔ} q + ℓ(q, F)` with `(2 / (E ξ)) D_{ΔΔ} F = -ℓ(q, q)` and `p = M q'`. -/
 theorem vkSemiDiscrete_energy_conserved {ρ Q E ξ h : ℝ} (m : ℕ)
     (hρ : 0 < ρ) (hE : E ≠ 0) (hξ : 0 < ξ) (hh : h ≠ 0)
@@ -846,65 +855,101 @@ theorem vkSemiDiscrete_energy_conserved {ρ Q E ξ h : ℝ} (m : ℕ)
 
 end SemiDiscreteHamiltonian
 
-/-! ### 3. Time-Stepping Schemes and Stability Bound (`\eqref{vk_stormer}`–`\eqref{vk_stabcond}`) -/
+/-! ### 3. Time-Stepping Schemes and Stability Bound (eqs. (74)–(76)) -/
 
 section PlateSchemesAndStability
 
-/-- One step of the Störmer–Verlet Föppl–von Kármán scheme `\eqref{vk_stormer}`. -/
+/-- One step of the Störmer–Verlet Föppl–von Kármán scheme (eq. (74)). -/
+@[expose, nolint defsWithUnderscore]
 def IsVkStormerVerletStep (ρ Q E ξ k h : ℝ) (m : ℕ)
     (qPrev qCur qNext FCur : Fin m × Fin m → ℝ) : Prop :=
   qNext = 2 • qCur - (Q * k ^ 2 / (ρ * ξ)) • (vkBiharmonicMatrix m h *ᵥ qCur) - qPrev +
       (k ^ 2 / (ρ * ξ)) • vkBracketVec m h qCur FCur ∧
     (2 / (E * ξ)) • (vkBiharmonicMatrix m h *ᵥ FCur) = -vkBracketVec m h qCur qCur
 
-/-- One step of the linearly implicit energy-conserving Föppl–von Kármán scheme `\eqref{vk_oldegy}`
-with consistent two-level Airy stress average `F^{n+1/2} = (F^{n+1} + F^n) / 2` and
-`F^{n-1/2} = (F^n + F^{n-1}) / 2` (so the coupling force uses `(F^{n+1} + 2 F^n + F^{n-1}) / 4`,
-i.e., in terms of the half-step stresses `FHalfNext = (F^{n+1} + F^n) / 2` and
-`FHalfCur = (F^n + F^{n-1}) / 2`:
+theorem isVkStormerVerletStep_def (ρ Q E ξ k h : ℝ) (m : ℕ)
+    (qPrev qCur qNext FCur : Fin m × Fin m → ℝ) :
+    IsVkStormerVerletStep ρ Q E ξ k h m qPrev qCur qNext FCur =
+      (qNext = 2 • qCur - (Q * k ^ 2 / (ρ * ξ)) • (vkBiharmonicMatrix m h *ᵥ qCur) - qPrev +
+          (k ^ 2 / (ρ * ξ)) • vkBracketVec m h qCur FCur ∧
+        (2 / (E * ξ)) • (vkBiharmonicMatrix m h *ᵥ FCur) =
+          -vkBracketVec m h qCur qCur) := rfl
+
+theorem isVkStormerVerletStep_iff (ρ Q E ξ k h : ℝ) (m : ℕ)
+    (qPrev qCur qNext FCur : Fin m × Fin m → ℝ) :
+    IsVkStormerVerletStep ρ Q E ξ k h m qPrev qCur qNext FCur ↔
+      qNext = 2 • qCur - (Q * k ^ 2 / (ρ * ξ)) • (vkBiharmonicMatrix m h *ᵥ qCur) - qPrev +
+          (k ^ 2 / (ρ * ξ)) • vkBracketVec m h qCur FCur ∧
+        (2 / (E * ξ)) • (vkBiharmonicMatrix m h *ᵥ FCur) = -vkBracketVec m h qCur qCur := Iff.rfl
+
+/-- One step of the linearly implicit energy-conserving Föppl–von Kármán scheme (eq. (75))
+(Bilbao 2008):
 `q^{n+1} = (2 I - (Q k² / (ρ ξ)) D_{ΔΔ}) q^n - q^{n-1} +`
-`(k² / (2 ρ ξ)) ℓ(q^n, FHalfNext + FHalfCur)`
-with `(2 / (E ξ)) D_{ΔΔ} FHalfNext = -ℓ(q^{n+1}, q^n)` and
-`(2 / (E ξ)) D_{ΔΔ} FHalfCur = -ℓ(q^n, q^{n-1})`; see `ErrataWitnesses.lean` and
-`README.md#formalization-notes` for
-the index typo `F^{n+1} + F^{n-1}` vs `F^{n+1} + F^n` in `\eqref{vk_oldegy}`). -/
+`(k² / (2 ρ ξ)) ℓ(q^n, F^{n+1} + F^{n-1})`
+with `(1 / (E ξ)) D_{ΔΔ} (F^{n+1} + F^n) = -ℓ(q^{n+1}, q^n)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsVkLinearlyImplicitStep (ρ Q E ξ k h : ℝ) (m : ℕ)
-    (qPrev qCur qNext FHalfCur FHalfNext : Fin m × Fin m → ℝ) : Prop :=
+    (qPrev qCur qNext FPrev FCur FNext : Fin m × Fin m → ℝ) : Prop :=
   qNext = 2 • qCur - (Q * k ^ 2 / (ρ * ξ)) • (vkBiharmonicMatrix m h *ᵥ qCur) - qPrev +
-      (k ^ 2 / (2 * ρ * ξ)) • vkBracketVec m h qCur (FHalfNext + FHalfCur) ∧
-    (2 / (E * ξ)) • (vkBiharmonicMatrix m h *ᵥ FHalfNext) = -vkBracketVec m h qNext qCur ∧
-    (2 / (E * ξ)) • (vkBiharmonicMatrix m h *ᵥ FHalfCur) = -vkBracketVec m h qCur qPrev
+      (k ^ 2 / (2 * ρ * ξ)) • vkBracketVec m h qCur (FNext + FPrev) ∧
+    (1 / (E * ξ)) • (vkBiharmonicMatrix m h *ᵥ (FNext + FCur)) = -vkBracketVec m h qNext qCur
+
+theorem isVkLinearlyImplicitStep_def (ρ Q E ξ k h : ℝ) (m : ℕ)
+    (qPrev qCur qNext FPrev FCur FNext : Fin m × Fin m → ℝ) :
+    IsVkLinearlyImplicitStep ρ Q E ξ k h m qPrev qCur qNext FPrev FCur FNext =
+      (qNext = 2 • qCur - (Q * k ^ 2 / (ρ * ξ)) • (vkBiharmonicMatrix m h *ᵥ qCur) - qPrev +
+          (k ^ 2 / (2 * ρ * ξ)) • vkBracketVec m h qCur (FNext + FPrev) ∧
+        (1 / (E * ξ)) • (vkBiharmonicMatrix m h *ᵥ (FNext + FCur)) =
+          -vkBracketVec m h qNext qCur) := rfl
+
+theorem isVkLinearlyImplicitStep_iff (ρ Q E ξ k h : ℝ) (m : ℕ)
+    (qPrev qCur qNext FPrev FCur FNext : Fin m × Fin m → ℝ) :
+    IsVkLinearlyImplicitStep ρ Q E ξ k h m qPrev qCur qNext FPrev FCur FNext ↔
+      qNext = 2 • qCur - (Q * k ^ 2 / (ρ * ξ)) • (vkBiharmonicMatrix m h *ᵥ qCur) - qPrev +
+          (k ^ 2 / (2 * ρ * ξ)) • vkBracketVec m h qCur (FNext + FPrev) ∧
+        (1 / (E * ξ)) • (vkBiharmonicMatrix m h *ᵥ (FNext + FCur)) =
+          -vkBracketVec m h qNext qCur := Iff.rfl
 
 /-- Discrete two-step energy conserved by the linearly implicit Föppl–von Kármán scheme
-`\eqref{vk_oldegy}` (Bilbao 2008):
+(eq. (75), Bilbao 2008):
 `H^{n+1/2} = (ρ ξ h² / (2 k²)) ‖q^{n+1} - q^n‖² + (Q h² / 2) (D_Δ q^{n+1})ᵀ (D_Δ q^n) +
-(h² / (2 E ξ)) ‖D_Δ F^{n+1/2}‖²`. -/
-@[expose] noncomputable def vkLinearlyImplicitEnergy (ρ Q E ξ k h : ℝ) (m : ℕ)
-    (qCur qNext FHalf : Fin m × Fin m → ℝ) : ℝ :=
+(h² / (4 E ξ)) (‖D_Δ F^{n+1}‖² + ‖D_Δ F^n‖²)`. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def vkLinearlyImplicitEnergy (ρ Q E ξ k h : ℝ) (m : ℕ)
+    (qCur qNext FCur FNext : Fin m × Fin m → ℝ) : ℝ :=
   (ρ * ξ * h ^ 2 / (2 * k ^ 2)) * dotProduct (qNext - qCur) (qNext - qCur) +
     (Q * h ^ 2 / 2) *
       dotProduct (vkLaplacianMatrix m h *ᵥ qNext) (vkLaplacianMatrix m h *ᵥ qCur) +
-    (h ^ 2 / (2 * E * ξ)) *
-      dotProduct (vkLaplacianMatrix m h *ᵥ FHalf) (vkLaplacianMatrix m h *ᵥ FHalf)
+    (h ^ 2 / (4 * E * ξ)) *
+      (dotProduct (vkLaplacianMatrix m h *ᵥ FNext) (vkLaplacianMatrix m h *ᵥ FNext) +
+        dotProduct (vkLaplacianMatrix m h *ᵥ FCur) (vkLaplacianMatrix m h *ᵥ FCur))
 
 theorem vkLinearlyImplicitEnergy_def (ρ Q E ξ k h : ℝ) (m : ℕ)
-    (qCur qNext FHalf : Fin m × Fin m → ℝ) :
-    vkLinearlyImplicitEnergy ρ Q E ξ k h m qCur qNext FHalf =
+    (qCur qNext FCur FNext : Fin m × Fin m → ℝ) :
+    vkLinearlyImplicitEnergy ρ Q E ξ k h m qCur qNext FCur FNext =
       (ρ * ξ * h ^ 2 / (2 * k ^ 2)) * dotProduct (qNext - qCur) (qNext - qCur) +
         (Q * h ^ 2 / 2) *
           dotProduct (vkLaplacianMatrix m h *ᵥ qNext) (vkLaplacianMatrix m h *ᵥ qCur) +
-        (h ^ 2 / (2 * E * ξ)) *
-          dotProduct (vkLaplacianMatrix m h *ᵥ FHalf) (vkLaplacianMatrix m h *ᵥ FHalf) := rfl
+        (h ^ 2 / (4 * E * ξ)) *
+          (dotProduct (vkLaplacianMatrix m h *ᵥ FNext) (vkLaplacianMatrix m h *ᵥ FNext) +
+            dotProduct (vkLaplacianMatrix m h *ᵥ FCur) (vkLaplacianMatrix m h *ᵥ FCur)) := rfl
 
 /-- Exact discrete energy conservation `H^{n+1/2} = H^{n-1/2}` for the linearly implicit
-Föppl–von Kármán scheme `IsVkLinearlyImplicitStep`. -/
+Föppl–von Kármán scheme (eq. (75)): given `IsVkLinearlyImplicitStep` at step `n` and
+the Airy compatibility equation `(1 / (E ξ)) D_{ΔΔ} (F^n + F^{n-1}) = -ℓ(q^n, q^{n-1})` from
+step `n - 1`, subtracting the two Airy equations cancels `F^n` to yield
+`(1 / (E ξ)) D_{ΔΔ} (F^{n+1} - F^{n-1}) = -ℓ(q^{n+1} - q^{n-1}, q^n)`, preserving
+`vkLinearlyImplicitEnergy`. -/
 theorem vkLinearlyImplicit_energy_conserved {ρ Q E ξ k h : ℝ} (m : ℕ)
     (hρ : ρ ≠ 0) (hE : E ≠ 0) (hξ : ξ ≠ 0) (hk : k ≠ 0)
-    {qPrev qCur qNext FHalfCur FHalfNext : Fin m × Fin m → ℝ}
-    (hStep : IsVkLinearlyImplicitStep ρ Q E ξ k h m qPrev qCur qNext FHalfCur FHalfNext) :
-    vkLinearlyImplicitEnergy ρ Q E ξ k h m qCur qNext FHalfNext =
-      vkLinearlyImplicitEnergy ρ Q E ξ k h m qPrev qCur FHalfCur := by
-  rcases hStep with ⟨hq, hF_next, hF_cur⟩
+    {qPrev qCur qNext FPrev FCur FNext : Fin m × Fin m → ℝ}
+    (hStep : IsVkLinearlyImplicitStep ρ Q E ξ k h m qPrev qCur qNext FPrev FCur FNext)
+    (hAiryPrev :
+      (1 / (E * ξ)) • (vkBiharmonicMatrix m h *ᵥ (FCur + FPrev)) =
+        -vkBracketVec m h qCur qPrev) :
+    vkLinearlyImplicitEnergy ρ Q E ξ k h m qCur qNext FCur FNext =
+      vkLinearlyImplicitEnergy ρ Q E ξ k h m qPrev qCur FPrev FCur := by
+  rcases hStep with ⟨hq, hF_next⟩
   rw [vkLinearlyImplicitEnergy_def, vkLinearlyImplicitEnergy_def]
   have hkin_diff :
       dotProduct (qNext - qCur) (qNext - qCur) - dotProduct (qCur - qPrev) (qCur - qPrev) =
@@ -914,7 +959,7 @@ theorem vkLinearlyImplicit_energy_conserved {ρ Q E ξ k h : ℝ} (m : ℕ)
   have hacc :
       qNext - 2 • qCur + qPrev =
         -(Q * k ^ 2 / (ρ * ξ)) • (vkBiharmonicMatrix m h *ᵥ qCur) +
-          (k ^ 2 / (2 * ρ * ξ)) • vkBracketVec m h qCur (FHalfNext + FHalfCur) := by
+          (k ^ 2 / (2 * ρ * ξ)) • vkBracketVec m h qCur (FNext + FPrev) := by
     rw [hq]; ext p; simp [Pi.add_apply, Pi.sub_apply, Pi.smul_apply]; ring
   have hlin_diff :
       dotProduct (vkLaplacianMatrix m h *ᵥ qNext) (vkLaplacianMatrix m h *ᵥ qCur) -
@@ -927,57 +972,69 @@ theorem vkLinearlyImplicit_energy_conserved {ρ Q E ξ k h : ℝ} (m : ℕ)
         (isSymm_vkBiharmonicMatrix m h).eq, dotProduct_comm]
     rw [hsym, ← sub_dotProduct]
   have hnl_diff :
-      dotProduct (vkLaplacianMatrix m h *ᵥ FHalfNext) (vkLaplacianMatrix m h *ᵥ FHalfNext) -
-        dotProduct (vkLaplacianMatrix m h *ᵥ FHalfCur) (vkLaplacianMatrix m h *ᵥ FHalfCur) =
-        -(E * ξ / 2) * dotProduct (qNext - qPrev)
-          (vkBracketVec m h qCur (FHalfNext + FHalfCur)) := by
+      (dotProduct (vkLaplacianMatrix m h *ᵥ FNext) (vkLaplacianMatrix m h *ᵥ FNext) +
+          dotProduct (vkLaplacianMatrix m h *ᵥ FCur) (vkLaplacianMatrix m h *ᵥ FCur)) -
+        (dotProduct (vkLaplacianMatrix m h *ᵥ FCur) (vkLaplacianMatrix m h *ᵥ FCur) +
+          dotProduct (vkLaplacianMatrix m h *ᵥ FPrev) (vkLaplacianMatrix m h *ᵥ FPrev)) =
+        -(E * ξ) * dotProduct (qNext - qPrev) (vkBracketVec m h qCur (FNext + FPrev)) := by
     have hsq_diff :
-        dotProduct (vkLaplacianMatrix m h *ᵥ FHalfNext) (vkLaplacianMatrix m h *ᵥ FHalfNext) -
-          dotProduct (vkLaplacianMatrix m h *ᵥ FHalfCur) (vkLaplacianMatrix m h *ᵥ FHalfCur) =
-          dotProduct (FHalfNext + FHalfCur)
-            (vkBiharmonicMatrix m h *ᵥ FHalfNext - vkBiharmonicMatrix m h *ᵥ FHalfCur) := by
-      rw [← dotProduct_vkBiharmonicMatrix_mulVec, ← dotProduct_vkBiharmonicMatrix_mulVec,
-        dotProduct_sub, add_dotProduct, add_dotProduct]
-      have hsym : dotProduct FHalfCur (vkBiharmonicMatrix m h *ᵥ FHalfNext) =
-          dotProduct FHalfNext (vkBiharmonicMatrix m h *ᵥ FHalfCur) := by
+        (dotProduct (vkLaplacianMatrix m h *ᵥ FNext) (vkLaplacianMatrix m h *ᵥ FNext) +
+            dotProduct (vkLaplacianMatrix m h *ᵥ FCur) (vkLaplacianMatrix m h *ᵥ FCur)) -
+          (dotProduct (vkLaplacianMatrix m h *ᵥ FCur) (vkLaplacianMatrix m h *ᵥ FCur) +
+            dotProduct (vkLaplacianMatrix m h *ᵥ FPrev) (vkLaplacianMatrix m h *ᵥ FPrev)) =
+          dotProduct (FNext + FPrev)
+            (vkBiharmonicMatrix m h *ᵥ (FNext + FCur) -
+              vkBiharmonicMatrix m h *ᵥ (FCur + FPrev)) := by
+      have h1 :
+          vkBiharmonicMatrix m h *ᵥ (FNext + FCur) - vkBiharmonicMatrix m h *ᵥ (FCur + FPrev) =
+            vkBiharmonicMatrix m h *ᵥ FNext - vkBiharmonicMatrix m h *ᵥ FPrev := by
+        rw [← Matrix.mulVec_sub]
+        have hsub : (FNext + FCur) - (FCur + FPrev) = FNext - FPrev := by ext p; simp; ring
+        rw [hsub, Matrix.mulVec_sub]
+      rw [h1]
+      simp only [← dotProduct_vkBiharmonicMatrix_mulVec, dotProduct_sub, add_dotProduct]
+      have hsym : dotProduct FPrev (vkBiharmonicMatrix m h *ᵥ FNext) =
+          dotProduct FNext (vkBiharmonicMatrix m h *ᵥ FPrev) := by
         rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
           (isSymm_vkBiharmonicMatrix m h).eq, dotProduct_comm]
       rw [hsym]; ring
-    have hB_next : vkBiharmonicMatrix m h *ᵥ FHalfNext =
-        (-(E * ξ / 2)) • vkBracketVec m h qNext qCur := by
-      have h := congr_arg ((E * ξ / 2) • ·) hF_next
+    have hB_next : vkBiharmonicMatrix m h *ᵥ (FNext + FCur) =
+        (-(E * ξ)) • vkBracketVec m h qNext qCur := by
+      have h := congr_arg ((E * ξ) • ·) hF_next
       rw [smul_smul, smul_neg] at h
-      have hsc : (E * ξ / 2) * (2 / (E * ξ)) = 1 := by field_simp [hE, hξ]
+      have hsc : (E * ξ) * (1 / (E * ξ)) = 1 := by field_simp [hE, hξ]
       rw [hsc, one_smul] at h
       simpa [neg_smul] using h
-    have hB_cur : vkBiharmonicMatrix m h *ᵥ FHalfCur =
-        (-(E * ξ / 2)) • vkBracketVec m h qCur qPrev := by
-      have h := congr_arg ((E * ξ / 2) • ·) hF_cur
+    have hB_prev : vkBiharmonicMatrix m h *ᵥ (FCur + FPrev) =
+        (-(E * ξ)) • vkBracketVec m h qCur qPrev := by
+      have h := congr_arg ((E * ξ) • ·) hAiryPrev
       rw [smul_smul, smul_neg] at h
-      have hsc : (E * ξ / 2) * (2 / (E * ξ)) = 1 := by field_simp [hE, hξ]
+      have hsc : (E * ξ) * (1 / (E * ξ)) = 1 := by field_simp [hE, hξ]
       rw [hsc, one_smul] at h
       simpa [neg_smul] using h
-    rw [hsq_diff, hB_next, hB_cur]
+    rw [hsq_diff, hB_next, hB_prev]
     have hbr_diff :
-        (-(E * ξ / 2)) • vkBracketVec m h qNext qCur -
-          (-(E * ξ / 2)) • vkBracketVec m h qCur qPrev =
-          (-(E * ξ / 2)) • vkBracketVec m h (qNext - qPrev) qCur := by
+        (-(E * ξ)) • vkBracketVec m h qNext qCur -
+          (-(E * ξ)) • vkBracketVec m h qCur qPrev =
+          (-(E * ξ)) • vkBracketVec m h (qNext - qPrev) qCur := by
       rw [vkBracketVec_symm m h qCur qPrev]
       have hlin := vkBracketVec_linear_left m h 1 (-1) qNext qPrev qCur
       simp only [one_smul, neg_one_smul, ← sub_eq_add_neg] at hlin
       rw [hlin, smul_sub]
     rw [hbr_diff, dotProduct_smul, smul_eq_mul,
-      dotProduct_vkBracketVec_symm m h (FHalfNext + FHalfCur) (qNext - qPrev) qCur,
-      vkBracketVec_symm m h (FHalfNext + FHalfCur) qCur]
+      dotProduct_vkBracketVec_symm m h (FNext + FPrev) (qNext - qPrev) qCur,
+      vkBracketVec_symm m h (FNext + FPrev) qCur]
   suffices hdiff :
       (ρ * ξ * h ^ 2 / (2 * k ^ 2)) *
         (dotProduct (qNext - qCur) (qNext - qCur) - dotProduct (qCur - qPrev) (qCur - qPrev)) +
       (Q * h ^ 2 / 2) *
         (dotProduct (vkLaplacianMatrix m h *ᵥ qNext) (vkLaplacianMatrix m h *ᵥ qCur) -
           dotProduct (vkLaplacianMatrix m h *ᵥ qCur) (vkLaplacianMatrix m h *ᵥ qPrev)) +
-      (h ^ 2 / (2 * E * ξ)) *
-        (dotProduct (vkLaplacianMatrix m h *ᵥ FHalfNext) (vkLaplacianMatrix m h *ᵥ FHalfNext) -
-          dotProduct (vkLaplacianMatrix m h *ᵥ FHalfCur) (vkLaplacianMatrix m h *ᵥ FHalfCur)) = 0
+      (h ^ 2 / (4 * E * ξ)) *
+        ((dotProduct (vkLaplacianMatrix m h *ᵥ FNext) (vkLaplacianMatrix m h *ᵥ FNext) +
+            dotProduct (vkLaplacianMatrix m h *ᵥ FCur) (vkLaplacianMatrix m h *ᵥ FCur)) -
+          (dotProduct (vkLaplacianMatrix m h *ᵥ FCur) (vkLaplacianMatrix m h *ᵥ FCur) +
+            dotProduct (vkLaplacianMatrix m h *ᵥ FPrev) (vkLaplacianMatrix m h *ᵥ FPrev))) = 0
     by linarith
   rw [hkin_diff, hacc, dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul,
     hlin_diff, hnl_diff]
@@ -1110,9 +1167,9 @@ theorem vkSplitStiffnessMatrix_maxEigenvalue_le {Q : ℝ} (hQ : 0 ≤ Q) (m : �
             mul_le_mul_of_nonneg_left (vkBiharmonicMatrix_rayleigh_le (m + 1) h u) (by positivity)
         _ = (64 * Q / h ^ 2) * dotProduct u u := by field_simp [hh]
 
-/-- **Föppl–von Kármán explicit split-scheme stability bound (`\eqref{vk_stabcond}`)**:
+/-- **Föppl–von Kármán explicit split-scheme stability bound (eq. (76))**:
 for `0 < ρ`, `0 < Q`, `0 < ξ`, `0 < k`, and grid spacing satisfying
-`2 √k (Q / (ρ ξ))^(1 / 4) ≤ h` (denoted `h ≥ h_min` in `\eqref{vk_stabcond}`, with flexural
+`2 √k (Q / (ρ ξ))^(1 / 4) ≤ h` (denoted `h ≥ h_min` in eq. (76), with flexural
 rigidity `Q`), we have `0 < h`, `k² λ_max(K) ≤ 4 ρ ξ h²`, and hence
 `0 ≤ splitDiscreteEnergy (vkMassMatrix ρ ξ m h) (vkSplitStiffnessMatrix Q m h) ...` along every
 explicit split step `qNext = qCur + k M⁻¹ pNext`. -/

@@ -35,9 +35,9 @@ standard Lean axioms.
 
 * `pantographRatio`, `IsSimpPantographSolOn`, `simpPantograph_zpow_iff`,
   `pantographRatio_eq_iff_of_ne`: characteristic ratio `(k + 4) / 2 ^ (k + 3)`, simplified
-  pantograph `\eqref{LinPantQ}`, and `{-3, -2}` collision.
+  pantograph Eq. (21), and `{-3, -2}` collision.
 * `IsAuxPantographSolOn`, `IsComplexAuxPantographSolOn`, `auxPantographDenom`,
-  `auxPantographCoeff`: auxiliary pantograph `\eqref{RefPantQ}`, denominator signs, and
+  `auxPantographCoeff`: auxiliary pantograph Eq. (20), denominator signs, and
   coefficient recursion with `_def`/`_zero`/`_one`/`_succ_succ` APIs.
 * `auxPantographCoeff_odd_eq_zero`, `auxPantographCoeff_same_sign_of_one_le`,
   `auxPantographCoeff_zero_eq_zero`, `auxPantographCoeff_two_opposite_sign`: parity vanishing and

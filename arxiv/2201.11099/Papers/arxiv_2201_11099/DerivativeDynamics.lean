@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Sharp Lemma 4, Inverse-Characteristic Reconstruction, Continuation, and Disproof
+# Sharp Lemma 5, Inverse-Characteristic Reconstruction, Continuation, and Disproof
 
 Formalization of the sharp compact/boundedness continuation lemma, inverse-characteristic
 reconstruction (`reconstruct_polarSol_of_q_pos`, `polarSol_exists_of_uv_solOn`,
@@ -37,17 +37,17 @@ affine global smoothness corollary (`affine_global_smooth_pos_density`).
 * `tendsto_charRadius_atTop_of_bdd`: properness of `r₀ ↦ charRadiusCurve d (fun _ ↦ G₀) ... r₀ t`.
 * `reconstruct_polarSol_of_q_pos`, `polarSol_exists_of_uv_solOn`, `polarSol_extend_of_div_bdd`:
   reconstruction from `q > 0` or bounded `(u, v)`, and sharp continuation past `t_*`.
-* `not_lemmaP4_unbounded_noncompact`: disproof of unguarded noncompact Lemma `\ref{P4}` for `d = 2`.
+* `not_lemmaP4_unbounded_noncompact`: disproof of unguarded noncompact Lemma 5 for `d = 2`.
 * `affine_global_smooth_pos_density`: global `C^∞` affine solution corollary for `2 ≤ d`.
 
 ## Source correspondence
 
-Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 3 Lemma `\ref{P4}` (lines 489–507),
-Lemma (lines 544–558), and Corollary (lines 561–578).
+Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 3 Lemma 5 (lines 489–507),
+Lemma 6 (lines 544–558), and Corollary 1 (lines 561–578).
 
 ## Formalization Notes
 
-Lemma `\ref{P4}` (lines 489–507) omits spatial uniformity: `not_lemmaP4_unbounded_noncompact`
+Lemma 5 (lines 489–507) omits spatial uniformity: `not_lemmaP4_unbounded_noncompact`
 constructs an explicit `d = 2` counterexample with globally bounded positive density on `[0, t_*)`
 whose divergence `D` is unbounded on `[0, t_*) × [0, ∞)`.
 See `README.md` (`## Formalization Notes`).

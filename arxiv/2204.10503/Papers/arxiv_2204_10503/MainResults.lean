@@ -20,14 +20,14 @@ public import Mathlib.Data.ZMod.Defs
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.LinearAlgebra.Matrix.Block
-public import Mathlib.Tactic.TFAE
 public import Papers.arxiv_2204_10503.Example25
 public import Papers.arxiv_2204_10503.Example26Ring
 public import Papers.arxiv_2204_10503.Example26Subsemirings
-public import Papers.arxiv_2204_10503.QuaternionSemiring
 public import Papers.arxiv_2204_10503.SubsetSemiring
 
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.TFAE
+import Papers.arxiv_2204_10503.QuaternionSemiring
 
 /-!
 # Centrally Essential Semirings: Main Results
@@ -118,7 +118,7 @@ and `QuaternionSemiring`.
   `example_2_5_summary`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10503
 
@@ -555,7 +555,7 @@ theorem corollary_4_1_divisionSemiring {S : Type*} [DivisionSemiring S] [IsCentr
 
 /-- Canonical upgrade of a centrally essential division semiring `S` to a commutative
 `Semifield S`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def divisionSemiringToSemifield (S : Type*) [DivisionSemiring S] [IsCentrallyEssential S] :
     Semifield S :=
   IsCentrallyEssential.toSemifield S

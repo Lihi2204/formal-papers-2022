@@ -12,9 +12,10 @@ module
 
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Nat.Digits.Defs
-public import Mathlib.Data.Nat.Digits.Lemmas
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Data.Set.Finite.Basic
+import Mathlib.Data.Nat.Digits.Lemmas
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -60,72 +61,72 @@ generalizations"*, `arXiv:2203.03381v1` (`math.GM`, 2022).
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_03381
 
 /-- Sum of squares of base-10 digits of `k`, defining the classical happy-number map (`A007770`). -/
-def happyStep (k : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def happyStep (k : ℕ) : ℕ :=
   ((Nat.digits 10 k).map (fun d ↦ d ^ 2)).sum
 
 /-- A natural number `k` is a classical happy number (`A007770`) if iterating `happyStep`
 reaches `1`. -/
-def IsHappyNumber (k : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsHappyNumber (k : ℕ) : Prop :=
   ∃ s : ℕ, happyStep^[s] k = 1
 
 /-- Product $P(n)$ of the nonzero base-10 digits of `n` (with empty product `1` at `n = 0`). -/
-def nonzeroDigitProd (n : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def nonzeroDigitProd (n : ℕ) : ℕ :=
   ((Nat.digits 10 n).filter (· ≠ 0)).prod
 
 /-- One iteration step $n \mapsto P(n)^2$ of the variant happy-number sequence (`A351327`). -/
-def variantStep (n : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def variantStep (n : ℕ) : ℕ :=
   (nonzeroDigitProd n) ^ 2
 
 /-- Generalized iteration step $n \mapsto P(n)^e$ raising the product of nonzero base-10 digits
 to the `e`-th power. -/
-def powVariantStep (e n : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def powVariantStep (e n : ℕ) : ℕ :=
   (nonzeroDigitProd n) ^ e
 
 /-- A positive integer `n` is a term of the variant happy-number sequence (`A351327`) if iterating
 `variantStep` reaches `1`. -/
-def IsVariantHappy (n : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsVariantHappy (n : ℕ) : Prop :=
   0 < n ∧ ∃ s : ℕ, variantStep^[s] n = 1
 
 /-- A positive integer `n` belongs to the generalized sequence $S_e$ if iterating
 `powVariantStep e` reaches `1`. -/
-def IsPowVariantHappy (e n : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsPowVariantHappy (e n : ℕ) : Prop :=
   0 < n ∧ ∃ s : ℕ, (powVariantStep e)^[s] n = 1
 
 /-- Minimum number of iterations of `powVariantStep e` needed to reach `1` from `n` (defaulting to
 `0` if `1` is never reached). -/
-noncomputable def stepsToOne (e n : ℕ) : ℕ := by
+@[expose, nolint defsWithUnderscore] noncomputable def stepsToOne (e n : ℕ) : ℕ := by
   classical
   exact if h : ∃ s : ℕ, (powVariantStep e)^[s] n = 1 then Nat.find h else 0
 
 /-- The set $S_e$ of positive integers whose trajectory under `powVariantStep e` reaches `1`. -/
-def variantSeqSet (e : ℕ) : Set ℕ :=
+@[expose, nolint defsWithUnderscore] def variantSeqSet (e : ℕ) : Set ℕ :=
   {m : ℕ | IsPowVariantHappy e m}
 
 /-- The finite set $S_e(n)$ of elements of $S_e$ bounded above by `n`. -/
-noncomputable def variantSeqFinset (e n : ℕ) : Finset ℕ := by
+@[nolint defsWithUnderscore] noncomputable def variantSeqFinset (e n : ℕ) : Finset ℕ := by
   classical
   exact (Finset.Icc 1 n).filter (fun m ↦ IsPowVariantHappy e m)
 
 /-- Predicate stating that every base-10 digit of `n` is either `0` or `1`. -/
-def HasBinaryDigits (n : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasBinaryDigits (n : ℕ) : Prop :=
   ∀ d ∈ Nat.digits 10 n, d = 0 ∨ d = 1
 
 /-- Predicate stating that every prime factor of `n` lies in `{2, 3, 5, 7}`. -/
-def IsSevenSmooth (n : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSevenSmooth (n : ℕ) : Prop :=
   ∀ p : ℕ, p.Prime → p ∣ n → p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7
 
 /-- Number of occurrences of digit `d` in the base-10 expansion of `n`. -/
-def digitCount (n d : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def digitCount (n d : ℕ) : ℕ :=
   (Nat.digits 10 n).count d
 
 /-- Bounded-fuel decidable check testing whether `powVariantStep e` reaches `1` within `fuel`
 steps. -/
-def reachesOneWithin (e : ℕ) : ℕ → ℕ → Bool
+@[expose, nolint defsWithUnderscore] def reachesOneWithin (e : ℕ) : ℕ → ℕ → Bool
   | 0, n => decide (n = 1)
   | fuel + 1, n => decide (n = 1) || reachesOneWithin e fuel (powVariantStep e n)
 

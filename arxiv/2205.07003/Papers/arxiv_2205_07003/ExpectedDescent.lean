@@ -14,48 +14,38 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2205_07003.Consensus
-public import Mathlib.Probability.Process.Filtration
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+public import Papers.arxiv_2205_07003.StochasticOracle
 
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import TauCeti.MeasureTheory.Function.L2Space
-import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 
 /-!
-# Stochastic Oracle Bounds and Expected Bregman Descent
+# Expected Bregman Descent and Complete-Graph Specialization
 
-Filtration-adapted stochastic gradient oracle model, Proposition 1, and the
-complete-graph specialization in Remark 1 for `arXiv:2205.07003`.
+Proposition 1 (expected Bregman descent recursion, Eq. (17)) and Remark 1 (complete-graph
+specialization recovering Kotsalis et al. 2020, Theorem 3.3) for `arXiv:2205.07003v1`.
 
 ## Main declarations
 
-- Stochastic oracle & moment bounds: `StochasticAlgModel`,
-  `StochasticAlgModel.memLp_gradNoise_coord`, `StochasticAlgModel.integral_gradNoise_sq_le`,
-  `StochasticAlgModel.integral_norm_gradNoise_le`,
-  `StochasticAlgModel.aestronglyMeasurable_x`, `StochasticAlgModel.aestronglyMeasurable_vHat`,
-  `StochasticAlgModel.integral_inner_gradNoise_eq_zero`, `integrable_consensusError`.
 - Expected Bregman descent & complete-graph specialization: `proposition1_expected_bregman_bound`,
-  `completeGraph_isValidGraphSequence`, `remark1_complete_graph_bound`.
+  `completeGraph_isValidGraphSequence`, `completeGraph_selfLoop_ge`,
+  `remark1_complete_graph_bound`.
 
 ## Source correspondence
 
-- `Automatica_OE_AggregativeGame_0301.tex` (`arXiv:2205.07003`):
-  - Section 3.1 (`\label{ass-noise}`, `\eqref{def-zeta}`, `\eqref{bd-noise}`):
-    `StochasticAlgModel`, `StochasticAlgModel.integral_gradNoise_sq_le`,
-    `StochasticAlgModel.integral_norm_gradNoise_le`,
-    `StochasticAlgModel.integral_inner_gradNoise_eq_zero`.
-  - Section 3.2 & Section 4.2 (`\label{prp1}`, `\eqref{lemf5}`):
-    `proposition1_expected_bregman_bound`, `completeGraph_isValidGraphSequence`,
+- `Automatica_OE_AggregativeGame_0301.tex` (`arXiv:2205.07003v1`):
+  - Section 3.2 & Section 4.2 (`Automatica_OE_AggregativeGame_0301.tex:486-519`, Proposition 1,
+    Eq. (17), Remark 1): `proposition1_expected_bregman_bound`,
+    `completeGraph_isValidGraphSequence`, `completeGraph_selfLoop_ge`,
     `remark1_complete_graph_bound`.
 
 ## Formalization Notes
 
-None.
+`proposition1_expected_bregman_bound` takes the Nedić–Ozdaglar self-loop lower bound
+`hself : ∀ k i, η ≤ W k i i` explicitly alongside `IsValidGraphSequence W η B`;
+`remark1_complete_graph_bound` discharges it internally via `completeGraph_selfLoop_ge`.
 -/
 
 public section
@@ -64,85 +54,6 @@ open Filter Set MeasureTheory
 open scoped InnerProductSpace Topology ENNReal
 
 namespace Papers.arxiv_2205_07003
-
-/-! ### 1. Stochastic Gradient Oracle and Filtration Moment Bounds -/
-
-section StochasticOracle
-
-/-- Filtration-adapted stochastic realization of Algorithm 1 satisfying Assumption 4 and the
-martingale-difference moment bounds `\eqref{bd-noise}`. -/
-structure StochasticAlgModel {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (ℱ : Filtration ℕ ‹MeasurableSpace Ω›)
-    {N m : ℕ} (X : Fin N → Set (StrategySpace m))
-    (f : Fin N → StrategySpace m → StrategySpace m → ℝ) (h : StrategySpace m → ℝ)
-    (W : ℕ → Matrix (Fin N) (Fin N) ℝ) (α lam : ℕ → ℝ)
-    (qSample : ℕ → Ω → Fin N → StrategySpace m) (x : ℕ → Ω → JointStrategy N m)
-    (v vHat : ℕ → Ω → Fin N → StrategySpace m) (ν : Fin N → ℝ) : Prop where
-  /-- Samplewise Algorithm 1 trajectory condition. -/
-  traj : ∀ ω, AlgTrajectory X h W α lam (fun k i ↦ qSample k ω i) (fun k ↦ x k ω)
-    (fun k i ↦ v k ω i) (fun k i ↦ vHat k ω i)
-  /-- Strategy iterates $\mathbf{x}_k$ ($k \ge 1$) are $\mathcal{F}_k$-measurable. -/
-  x_adapted : ∀ k ≥ 1, StronglyMeasurable[ℱ k] (fun ω ↦ x k ω)
-  /-- Intermediate consensus estimates $\hat{v}_{i,k+1}$ ($k \ge 1$) are $\mathcal{F}_k$-measurable.
-  -/
-  vHat_adapted : ∀ k ≥ 1, ∀ i, StronglyMeasurable[ℱ k] (fun ω ↦ vHat (k + 1) ω i)
-  /-- Gradient sampling noise $\bm{\zeta}_k$ belongs to $L^2(P)$ for every $k \ge 0$. -/
-  noise_memLp : ∀ k, MemLp (fun ω ↦
-    gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i) (fun r i ↦ qSample r ω i) k) 2 P
-  /-- Unbiasedness $\mathbb{E}[\bm{\zeta}_k \mid \mathcal{F}_k] = 0$ for all $k \ge 1$. -/
-  noise_condExp_zero : ∀ k ≥ 1, P[fun ω ↦
-    gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i) (fun r i ↦ qSample r ω i) k | ℱ k] =ᵐ[P] 0
-  /-- Coordinate second-moment bound $\mathbb{E}[\|\zeta_{i,k}\|^2] \le \nu_i^2$. -/
-  noise_var_le : ∀ k, ∀ i, ∫ ω, ‖gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i)
-    (fun r i ↦ qSample r ω i) k i‖ ^ 2 ∂P ≤ (ν i) ^ 2
-
-private lemma StochasticAlgModel.integrable_gradNoise {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
-    {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
-    {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
-    {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
-    {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
-    {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν) (k : ℕ) :
-    Integrable (fun ω ↦
-      gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i) (fun r i ↦ qSample r ω i) k) P :=
-  (hmodel.noise_memLp k).integrable one_le_two
-
-/-- Coordinate gradient-noise $L^2(P)$ integrability. -/
-theorem StochasticAlgModel.memLp_gradNoise_coord {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
-    {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
-    {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
-    {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
-    {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
-    {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν) (k : ℕ) (i : Fin N) :
-    MemLp (fun ω ↦
-      gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i) (fun r i ↦ qSample r ω i) k i) 2 P := by
-  have hL2 := hmodel.noise_memLp k
-  simp only [gradNoise_def] at hL2 ⊢
-  have haes : AEStronglyMeasurable (fun ω ↦
-      (WithLp.toLp 2 (fun j ↦ qSample k ω j -
-        localAggOperator (f j) (x k ω j) ((N : ℝ) • vHat (k + 1) ω j))) i) P :=
-    (PiLp.continuous_apply 2 (fun _ : Fin N ↦ StrategySpace m) i).comp_aestronglyMeasurable
-      hL2.aestronglyMeasurable
-  exact hL2.norm.mono' haes (Filter.Eventually.of_forall fun ω ↦
-    PiLp.norm_apply_le (WithLp.toLp 2 (fun j ↦ qSample k ω j -
-      localAggOperator (f j) (x k ω j) ((N : ℝ) • vHat (k + 1) ω j))) i)
-
-private lemma StochasticAlgModel.integrable_gradNoise_sq {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
-    {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
-    {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
-    {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
-    {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
-    {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν) (k : ℕ) :
-    Integrable (fun ω ↦ ‖gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i)
-      (fun r i ↦ qSample r ω i) k‖ ^ 2) P := by
-  have hL2 := (hmodel.noise_memLp k).norm
-  simp only [gradNoise_def] at hL2 ⊢
-  exact hL2.integrable_sq
 
 private lemma integrable_and_integral_finset_sum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {ι : Type} (s : Finset ι) (g : ι → Ω → ℝ)
@@ -165,119 +76,6 @@ private lemma integral_finset_sum_of_mem {Ω : Type*} [MeasurableSpace Ω] {P : 
     (hg : ∀ i ∈ s, Integrable (g i) P) :
     ∫ ω, ∑ i ∈ s, g i ω ∂P = ∑ i ∈ s, ∫ ω, g i ω ∂P :=
   (integrable_and_integral_finset_sum s g hg).2
-
-/-- Total gradient-noise second-moment bound $\mathbb{E}[\|\bm{\zeta}_k\|^2] \le \sum_{i=1}^N
-\nu_i^2 = \nu^2$ (`\eqref{bd-noise}`). -/
-theorem StochasticAlgModel.integral_gradNoise_sq_le {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
-    {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
-    {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
-    {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
-    {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
-    {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν) (k : ℕ) :
-    ∫ ω, ‖gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i)
-      (fun r i ↦ qSample r ω i) k‖ ^ 2 ∂P ≤ ∑ i : Fin N, (ν i) ^ 2 := by
-  have hcoord_int : ∀ i ∈ (Finset.univ : Finset (Fin N)),
-      Integrable (fun ω ↦ ‖gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i)
-        (fun r i ↦ qSample r ω i) k i‖ ^ 2) P := by
-    intro i _
-    have hc := (hmodel.memLp_gradNoise_coord k i).norm
-    simp only [gradNoise_apply] at hc ⊢
-    exact hc.integrable_sq
-  have hnorm_eq : (fun ω ↦ ‖gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i)
-      (fun r i ↦ qSample r ω i) k‖ ^ 2) =
-      fun ω ↦ ∑ i : Fin N, ‖gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i)
-        (fun r i ↦ qSample r ω i) k i‖ ^ 2 := by
-    ext ω
-    rw [gradNoise_def, PiLp.norm_sq_eq_of_L2]
-  rw [hnorm_eq, integral_finset_sum_of_mem (Finset.univ : Finset (Fin N)) _ hcoord_int]
-  exact Finset.sum_le_sum fun i _ ↦ hmodel.noise_var_le k i
-
-/-- Coordinate $L^1$ noise bound $\mathbb{E}[\|\zeta_{i,k}\|] \le \nu_i$ via Cauchy–Schwarz
-(line 1040). -/
-theorem StochasticAlgModel.integral_norm_gradNoise_le {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
-    {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
-    {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
-    {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
-    {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
-    {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν)
-    (k : ℕ) (i : Fin N) (hν : 0 ≤ ν i) :
-    ∫ ω, ‖gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i)
-      (fun r i ↦ qSample r ω i) k i‖ ∂P ≤ ν i := by
-  have hcs := TauCeti.sq_integral_mul_le_integral_sq_mul_integral_sq
-    (hmodel.memLp_gradNoise_coord k i).norm (memLp_const (1 : ℝ))
-  simp only [mul_one, one_pow, integral_const, probReal_univ, smul_eq_mul] at hcs
-  have hsq : (∫ ω, ‖gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i)
-      (fun r i ↦ qSample r ω i) k i‖ ∂P) ^ 2 ≤ (ν i) ^ 2 :=
-    hcs.trans (hmodel.noise_var_le k i)
-  have hnonneg : 0 ≤ ∫ ω, ‖gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i)
-      (fun r i ↦ qSample r ω i) k i‖ ∂P :=
-    integral_nonneg fun _ ↦ norm_nonneg _
-  nlinarith
-
-private lemma StochasticAlgModel.memLp_x_sub {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
-    {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
-    {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
-    {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
-    {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
-    {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν)
-    (hgame : IsValidPayoffGame X f) (hh_diff : ContDiff ℝ 1 h)
-    {k : ℕ} (hk : 1 ≤ k) (xStar : JointStrategy N m) :
-    MemLp (fun ω ↦ x k ω - xStar) 2 P := by
-  let B : ℝ := Real.sqrt (∑ i : Fin N, (playerBound (X i)) ^ 2) + ‖xStar‖
-  have haes : AEStronglyMeasurable (fun ω ↦ x k ω - xStar) P :=
-    ((hmodel.x_adapted k hk).mono (ℱ.le k)).aestronglyMeasurable.sub aestronglyMeasurable_const
-  refine MemLp.of_bound haes B (Filter.Eventually.of_forall fun ω ↦ ?_)
-  have hx_mem : x k ω ∈ jointStrategySet X :=
-    algTrajectory_mem_jointStrategySet (hmodel.traj ω) hgame hh_diff k
-  have hx_norm : ‖x k ω‖ ≤ Real.sqrt (∑ i : Fin N, (playerBound (X i)) ^ 2) := by
-    rw [← Real.sqrt_sq (norm_nonneg (x k ω))]
-    refine Real.sqrt_le_sqrt ?_
-    rw [PiLp.norm_sq_eq_of_L2]
-    refine Finset.sum_le_sum fun i _ ↦ ?_
-    have hi := norm_le_playerBound (hgame.compact i) (hx_mem i)
-    exact sq_le_sq.mpr (by rw [abs_of_nonneg (norm_nonneg _),
-      abs_of_nonneg (playerBound_nonneg (hgame.nonempty i) (hgame.compact i))]; exact hi)
-  calc ‖x k ω - xStar‖ ≤ ‖x k ω‖ + ‖xStar‖ := norm_sub_le _ _
-    _ ≤ B := add_le_add_left hx_norm _
-
-/-- Martingale-difference orthogonality $\mathbb{E}[\langle \bm{\zeta}_k, \mathbf{x}_k -
-\mathbf{x}^* \rangle] = 0$ for all $k \ge 1$ (line 788). -/
-theorem StochasticAlgModel.integral_inner_gradNoise_eq_zero {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
-    {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
-    {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
-    {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
-    {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
-    {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν)
-    (hgame : IsValidPayoffGame X f) (hh_diff : ContDiff ℝ 1 h)
-    {k : ℕ} (hk : 1 ≤ k) (xStar : JointStrategy N m) :
-    ∫ ω, inner ℝ (gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i)
-      (fun r i ↦ qSample r ω i) k) (x k ω - xStar) ∂P = 0 := by
-  set ζk := fun ω ↦
-    gradNoise f (fun r ↦ x r ω) (fun r i ↦ vHat r ω i) (fun r i ↦ qSample r ω i) k
-  set yk := fun ω ↦ x k ω - xStar
-  have hy_meas : StronglyMeasurable[ℱ k] yk :=
-    (hmodel.x_adapted k hk).sub stronglyMeasurable_const
-  have hint : Integrable (fun ω ↦ inner ℝ (ζk ω) (yk ω)) P :=
-    (hmodel.noise_memLp k).integrable_inner (hmodel.memLp_x_sub hgame hh_diff hk xStar)
-  have hce : P[fun ω ↦ inner ℝ (ζk ω) (yk ω) | ℱ k] =ᵐ[P]
-      fun ω ↦ inner ℝ (P[ζk | ℱ k] ω) (yk ω) := by
-    have h := condExp_bilin_of_stronglyMeasurable_right (B := innerSL ℝ) (μ := P) (m := ℱ k)
-      hy_meas hint (hmodel.integrable_gradNoise k)
-    exact h
-  have h2' : P[ζk | ℱ k] =ᵐ[P] 0 := hmodel.noise_condExp_zero k hk
-  have hae0 : P[fun ω ↦ inner ℝ (ζk ω) (yk ω) | ℱ k] =ᵐ[P] 0 := by
-    filter_upwards [hce, h2'] with ω h1 h2
-    rw [h1, h2, Pi.zero_apply, inner_zero_left, Pi.zero_apply]
-  rw [← integral_condExp (ℱ.le k), integral_congr_ae hae0]
-  exact integral_zero _ _
 
 private lemma continuous_jointBregmanDiv {N m : ℕ} {h : StrategySpace m → ℝ}
     (hh_diff : ContDiff ℝ 1 h) :
@@ -303,53 +101,18 @@ private lemma continuous_jointBregmanDiv {N m : ℕ} {h : StrategySpace m → �
     rw [h1]
     exact (hterm a).add ih
 
-/-- Almost-everywhere strong measurability of strategy iterates $\mathbf{x}_r$ for all
-$r \ge 0$. -/
-theorem StochasticAlgModel.aestronglyMeasurable_x {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
-    {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
-    {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
-    {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
-    {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
-    {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν) (r : ℕ) :
-    AEStronglyMeasurable (fun ω ↦ x r ω) P := by
-  rcases eq_or_ne r 0 with rfl | hr0
-  · have heq : (fun ω ↦ x 0 ω) = fun ω ↦ x 1 ω := funext fun ω ↦ (hmodel.traj ω).init_x
-    rw [heq]
-    exact ((hmodel.x_adapted 1 le_rfl).mono (ℱ.le 1)).aestronglyMeasurable
-  · have hr : 1 ≤ r := Nat.one_le_iff_ne_zero.mpr hr0
-    exact ((hmodel.x_adapted r hr).mono (ℱ.le r)).aestronglyMeasurable
-
-/-- Almost-everywhere strong measurability of consensus estimates $\hat{v}_{i,k+1}$ for all
-$k \ge 0$, derived from $\hat{v}_{i,1} = \hat{v}_{i,2}$ at $k = 0$ and `vHat_adapted` for
-$k \ge 1$. -/
-theorem StochasticAlgModel.aestronglyMeasurable_vHat {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
-    {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
-    {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
-    {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
-    {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
-    {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν)
-    (k : ℕ) (i : Fin N) :
-    AEStronglyMeasurable (fun ω ↦ vHat (k + 1) ω i) P := by
-  rcases eq_or_ne k 0 with rfl | hk0
-  · have heq : (fun ω ↦ vHat 1 ω i) = fun ω ↦ vHat 2 ω i :=
-      funext fun ω ↦ congrFun (hmodel.traj ω).init_vHat i
-    rw [zero_add, heq]
-    exact ((hmodel.vHat_adapted 1 le_rfl i).mono (ℱ.le 1)).aestronglyMeasurable
-  · have hk : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
-    exact ((hmodel.vHat_adapted k hk i).mono (ℱ.le k)).aestronglyMeasurable
-
 private lemma integrable_jointBregmanDiv_const {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
     {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
     {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
+    {d : Fin N → ℕ}
+    {ψ : ∀ i : Fin N, StrategySpace m → StrategySpace m → EuclideanSpace ℝ (Fin (d i)) → ℝ}
+    {law : ∀ i : Fin N, Measure (EuclideanSpace ℝ (Fin (d i)))}
+    {ξ : ℕ → ∀ i : Fin N, Ω → EuclideanSpace ℝ (Fin (d i))}
     {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
     {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν)
+    (hmodel : StochasticAlgModel P ℱ X f h W α lam d ψ law ξ qSample x v vHat ν)
     (hgame : IsValidPayoffGame X f) (hh_diff : ContDiff ℝ 1 h)
     (r : ℕ) (xStar : JointStrategy N m) :
     Integrable (fun ω ↦ jointBregmanDiv h (x r ω) xStar) P := by
@@ -374,9 +137,13 @@ private lemma integrable_jointBregmanDiv_step {Ω : Type*} [MeasurableSpace Ω]
     {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
     {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
+    {d : Fin N → ℕ}
+    {ψ : ∀ i : Fin N, StrategySpace m → StrategySpace m → EuclideanSpace ℝ (Fin (d i)) → ℝ}
+    {law : ∀ i : Fin N, Measure (EuclideanSpace ℝ (Fin (d i)))}
+    {ξ : ℕ → ∀ i : Fin N, Ω → EuclideanSpace ℝ (Fin (d i))}
     {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
     {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν)
+    (hmodel : StochasticAlgModel P ℱ X f h W α lam d ψ law ξ qSample x v vHat ν)
     (hgame : IsValidPayoffGame X f) (hh_diff : ContDiff ℝ 1 h) (k : ℕ) :
     Integrable (fun ω ↦ jointBregmanDiv h (x k ω) (x (k + 1) ω)) P := by
   have hg_cont : Continuous (fun p : JointStrategy N m × JointStrategy N m ↦
@@ -399,92 +166,25 @@ private lemma integrable_jointBregmanDiv_step {Ω : Type*} [MeasurableSpace Ω]
   · have hhigh : jointBregmanDiv h (x k ω) (x (k + 1) ω) ≤ M₁ := hM₁ ⟨_, hk_mem, rfl⟩
     linarith [le_abs_self M₁, le_max_left |M₁| |M₂|]
 
-private lemma aestronglyMeasurable_finset_sum {Ω E : Type*} [MeasurableSpace Ω]
-    [NormedAddCommGroup E] {P : Measure Ω} {ι : Type} (s : Finset ι) (g : ι → Ω → E)
-    (hg : ∀ i ∈ s, AEStronglyMeasurable (g i) P) :
-    AEStronglyMeasurable (fun ω ↦ ∑ i ∈ s, g i ω) P := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using aestronglyMeasurable_const
-  | insert a s ha ih =>
-    have h1 : (fun ω ↦ ∑ i ∈ insert a s, g i ω) = fun ω ↦ g a ω + ∑ i ∈ s, g i ω :=
-      funext fun ω ↦ Finset.sum_insert ha
-    rw [h1]
-    exact (hg a (Finset.mem_insert_self a s)).add
-      (ih fun i hi ↦ hg i (Finset.mem_insert_of_mem hi))
-
-/-- Integrability of the consensus tracking error $\varepsilon_k$ for all $k \ge 1$. -/
-theorem integrable_consensusError {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
-    {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
-    {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
-    {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
-    {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
-    {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
-    {L η R : ℝ} {B : ℕ} {Lf : Fin N → ℝ}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν)
-    (hgraph : IsValidGraphSequence W η B)
-    (hgame : IsValidPayoffGame X f) (hlip : IsLipschitzGame X f L Lf R)
-    (hh_diff : ContDiff ℝ 1 h)
-    {k : ℕ} (hk : 1 ≤ k) :
-    Integrable (fun ω ↦ consensusError X Lf (fun r ↦ x r ω) (fun r i ↦ vHat r ω i) k) P := by
-  have hv_aes : ∀ r ≥ 1, ∀ i, AEStronglyMeasurable (fun ω ↦ vHat r ω i) P := by
-    intro r hr i
-    have heq : (r - 1) + 1 = r := Nat.sub_add_cancel hr
-    simpa only [heq] using hmodel.aestronglyMeasurable_vHat (r - 1) i
-  have hx_agg : ∀ r, AEStronglyMeasurable (fun ω ↦ strategyAggregate (x r ω)) P := by
-    intro r
-    simp only [strategyAggregate_def]
-    exact aestronglyMeasurable_finset_sum (Finset.univ : Finset (Fin N))
-      (fun j ω ↦ x r ω j) fun j _ ↦
-      (PiLp.continuous_apply 2 (fun _ : Fin N ↦ StrategySpace m) j).comp_aestronglyMeasurable
-        (hmodel.aestronglyMeasurable_x r)
-  have haes : AEStronglyMeasurable (fun ω ↦
-      consensusError X Lf (fun r ↦ x r ω) (fun r i ↦ vHat r ω i) k) P := by
-    simp only [consensusError_def]
-    refine aestronglyMeasurable_const.mul
-      (aestronglyMeasurable_finset_sum (Finset.univ : Finset (Fin N))
-        (fun i ω ↦ Lf i * playerBound (X i) *
-          (‖(N : ℝ) • vHat (k + 1) ω i - strategyAggregate (x k ω)‖ +
-            ‖(N : ℝ) • vHat k ω i - strategyAggregate (x (k - 1) ω)‖)) fun i _ ↦ ?_)
-    have h1 : AEStronglyMeasurable (fun ω ↦
-        ‖(N : ℝ) • vHat (k + 1) ω i - strategyAggregate (x k ω)‖) P :=
-      (((hv_aes (k + 1) (by omega) i).const_smul (N : ℝ)).sub (hx_agg k)).norm
-    have h2 : AEStronglyMeasurable (fun ω ↦
-        ‖(N : ℝ) • vHat k ω i - strategyAggregate (x (k - 1) ω)‖) P :=
-      (((hv_aes k hk i).const_smul (N : ℝ)).sub (hx_agg (k - 1))).norm
-    exact aestronglyMeasurable_const.mul (h1.add h2)
-  obtain ⟨Cbd, hCbd_def⟩ : ∃ Cbd, Cbd =
-      4 * (N : ℝ) * consensusConstant N η B (totalStrategyBound X) *
-        ∑ i : Fin N, Lf i * playerBound (X i) := ⟨_, rfl⟩
-  refine Integrable.of_bound haes (max |Cbd| 0) (Filter.Eventually.of_forall fun ω ↦ ?_)
-  have hnn := consensusError_nonneg hgame hlip (fun r ↦ x r ω) (fun r i ↦ vHat r ω i) k
-  have hcons_ω : ∀ r i, ‖(N : ℝ) • vHat (r + 1) ω i - strategyAggregate (x r ω)‖ ≤
-      (N : ℝ) * consensusConstant N η B (totalStrategyBound X) :=
-    fun r i ↦ norm_nsmul_vHat_sub_strategyAggregate_le (hmodel.traj ω) hgraph hgame hh_diff r i
-  have hle : consensusError X Lf (fun r ↦ x r ω) (fun r i ↦ vHat r ω i) k ≤ Cbd := by
-    rw [hCbd_def]
-    exact consensusError_le hgame hlip hk hcons_ω
-  rw [Real.norm_eq_abs, abs_of_nonneg hnn]
-  exact hle.trans ((le_abs_self Cbd).trans (le_max_left _ _))
-
-end StochasticOracle
-
-/-! ### 2. Proposition 1 and Complete-Graph Specialization -/
+/-! ### 1. Proposition 1 and Complete-Graph Specialization -/
 
 section Proposition1
 
-/-- Expected Bregman descent inequality (Proposition 1, `\eqref{lemf5}`). -/
+/-- Expected Bregman descent inequality (Proposition 1, Eq. (17)). -/
 theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ ‹MeasurableSpace Ω›}
     {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
     {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {α lam : ℕ → ℝ}
+    {d : Fin N → ℕ}
+    {ψ : ∀ i : Fin N, StrategySpace m → StrategySpace m → EuclideanSpace ℝ (Fin (d i)) → ℝ}
+    {law : ∀ i : Fin N, Measure (EuclideanSpace ℝ (Fin (d i)))}
+    {ξ : ℕ → ∀ i : Fin N, Ω → EuclideanSpace ℝ (Fin (d i))}
     {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
     {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
     {L μ η : ℝ} {B : ℕ} {Lf : Fin N → ℝ} {xStar : JointStrategy N m}
-    (hmodel : StochasticAlgModel P ℱ X f h W α lam qSample x v vHat ν)
-    (hgraph : IsValidGraphSequence W η B)
+    (hmodel : StochasticAlgModel P ℱ X f h W α lam d ψ law ξ qSample x v vHat ν)
+    (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
     (hgame : IsValidPayoffGame X f)
     (hlip : IsLipschitzGame X f L Lf
       ((N : ℝ) * consensusConstant N η B (totalStrategyBound X) + totalStrategyBound X))
@@ -522,7 +222,7 @@ theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
       (N : ℝ) * Ctilde := by
     intro ω r i
     rw [hCtilde_def, hMH_def]
-    exact norm_nsmul_vHat_sub_strategyAggregate_le (hmodel.traj ω) hgraph hgame hh_diff r i
+    exact norm_nsmul_vHat_sub_strategyAggregate_le (hmodel.traj ω) hgraph hself hgame hh_diff r i
   have hlip' : IsLipschitzGame X f L Lf R := by
     rwa [hR_def, hCtilde_def, hMH_def]
   have hD_const_int : ∀ r, Integrable (fun ω ↦ jointBregmanDiv h (x r ω) xStar) P :=
@@ -532,7 +232,7 @@ theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
   have hε_int : ∀ {r : ℕ}, 1 ≤ r → Integrable (fun ω ↦ ε r ω) P := by
     intro r hr
     rw [hε_def]
-    exact integrable_consensusError hmodel hgraph hgame hlip hh_diff hr
+    exact integrable_consensusError hmodel hgraph hself hgame hlip hh_diff hr
   have hnorm_xStar_int : ∀ r, Integrable (fun ω ↦ ‖x r ω - xStar‖ ^ 2) P := by
     intro r
     rcases eq_or_ne r 0 with rfl | hr0
@@ -542,7 +242,7 @@ theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
       exact (hmodel.memLp_x_sub hgame hh_diff le_rfl xStar).norm.integrable_sq
     · exact (hmodel.memLp_x_sub hgame hh_diff
         (Nat.one_le_iff_ne_zero.mpr hr0) xStar).norm.integrable_sq
-  -- Pointwise operator bound (\eqref{bd-fx}).
+  -- Pointwise operator bound.
   have hF_bd : ∀ ω {r : ℕ}, 1 ≤ r →
       2 * μ * jointBregmanDiv h (x r ω) xStar - ε r ω ≤
         ∑ i : Fin N, inner ℝ (localAggOperator (f i) (x r ω i) ((N : ℝ) • vHat (r + 1) ω i))
@@ -586,13 +286,14 @@ theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
             inner ℝ (localAggOperator (f i) (x r ω i) ((N : ℝ) • vHat (r + 1) ω i) -
               pseudoGradComponent f (x r ω) i) (x r ω i - xStar i) := by
         intro i
-        have hlip_i := hlip'.localAgg_lipschitz i (x r ω i) (hx_mem i)
+        have hlip_i := hlip'.localAgg_lipschitz i (x r ω i) (mem_jointStrategySet.mp hx_mem i)
           ((N : ℝ) • vHat (r + 1) ω i) (strategyAggregate (x r ω)) (hz1 i) hz2
         have hxi_bd : ‖x r ω i - xStar i‖ ≤ 2 * playerBound (X i) := by
           calc ‖x r ω i - xStar i‖ ≤ ‖x r ω i‖ + ‖xStar i‖ := norm_sub_le _ _
             _ ≤ playerBound (X i) + playerBound (X i) :=
-                add_le_add (norm_le_playerBound (hgame.compact i) (hx_mem i))
-                  (norm_le_playerBound (hgame.compact i) (hxStar i))
+                add_le_add
+                  (norm_le_playerBound (hgame.compact i) (mem_jointStrategySet.mp hx_mem i))
+                  (norm_le_playerBound (hgame.compact i) (mem_jointStrategySet.mp hxStar i))
             _ = 2 * playerBound (X i) := by ring
         have hcs : - (‖localAggOperator (f i) (x r ω i) ((N : ℝ) • vHat (r + 1) ω i) -
               pseudoGradComponent f (x r ω) i‖ * ‖x r ω i - xStar i‖) ≤
@@ -628,7 +329,7 @@ theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
         refine Finset.sum_congr rfl fun i _ ↦ by ring
       linarith
     linarith [hmono.monotone_ineq (x r ω) hx_mem]
-  -- Expectation of inner product with qSample (\eqref{re-qik} + \eqref{bd-fx}).
+  -- Expectation of inner product with qSample.
   have hsum_int_of_mem : ∀ {ι : Type} [DecidableEq ι] (s : Finset ι) (g : ι → Ω → ℝ),
       (∀ i ∈ s, Integrable (g i) P) → Integrable (fun ω ↦ ∑ i ∈ s, g i ω) P :=
     fun s g hg ↦ (integrable_and_integral_finset_sum s g hg).1
@@ -639,16 +340,27 @@ theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
     refine hsum_int_of_mem (Finset.univ : Finset (Fin N))
       (fun i ω ↦ inner ℝ (localAggOperator (f i) (x r ω i) ((N : ℝ) • vHat (r + 1) ω i))
         (x r ω i - xStar i)) fun i _ ↦ ?_
-    have hv2 : AEStronglyMeasurable (fun ω ↦ vHat (r + 1) ω i) P :=
-      ((hmodel.vHat_adapted r hr i).mono (ℱ.le r)).aestronglyMeasurable
-    have hx2 : AEStronglyMeasurable (fun ω ↦ x r ω i) P :=
-      (PiLp.continuous_apply 2 (fun _ : Fin N ↦ StrategySpace m) i).comp_aestronglyMeasurable
-        (hmodel.aestronglyMeasurable_x r)
+    have hv_m : Measurable (fun ω ↦ (N : ℝ) • vHat (r + 1) ω i) :=
+      (((hmodel.vHat_adapted r hr i).mono (ℱ.le r)).measurable).const_smul (N : ℝ)
+    have hx_m' : Measurable (fun ω ↦ x r ω i) :=
+      ((PiLp.continuous_apply 2 (fun _ : Fin N ↦ StrategySpace m) i).comp_stronglyMeasurable
+        ((hmodel.x_adapted r hr).mono (ℱ.le r))).measurable
+    let Psub := {p : StrategySpace m × StrategySpace m // p.1 ∈ X i}
+    have hF_sub_cont : Continuous (fun p : Psub ↦ localAggOperator (f i) p.1.1 p.1.2) :=
+      (continuousOn_localAggOperator (hgame.contDiff_cost i)).comp_continuous
+        continuous_subtype_val fun p ↦ ⟨p.2, Set.mem_univ _⟩
+    let toPsub : Ω → Psub := fun ω ↦
+      ⟨(x r ω i, (N : ℝ) • vHat (r + 1) ω i),
+        mem_jointStrategySet.mp
+          (algTrajectory_mem_jointStrategySet (hmodel.traj ω) hgame hh_diff r) i⟩
+    have htoPsub : Measurable toPsub := (hx_m'.prodMk hv_m).subtype_mk
+    have hF_aes : AEStronglyMeasurable (fun ω ↦
+        localAggOperator (f i) (x r ω i) ((N : ℝ) • vHat (r + 1) ω i)) P :=
+      (hF_sub_cont.measurable.comp htoPsub).aestronglyMeasurable
     have haes_F : AEStronglyMeasurable (fun ω ↦ inner ℝ
         (localAggOperator (f i) (x r ω i) ((N : ℝ) • vHat (r + 1) ω i))
         (x r ω i - xStar i)) P :=
-      ((continuous_localAggOperator (hgame.contDiff_cost i)).comp_aestronglyMeasurable
-        (hx2.prodMk (hv2.const_smul (N : ℝ)))).inner (hx2.sub aestronglyMeasurable_const)
+      hF_aes.inner (hx_m'.sub measurable_const).aestronglyMeasurable
     let B_i : ℝ := gradBound X f η B Lf i * (2 * playerBound (X i))
     refine Integrable.of_bound haes_F (max |B_i| 0) (Filter.Eventually.of_forall fun ω ↦ ?_)
     have hx_m := algTrajectory_mem_jointStrategySet (hmodel.traj ω) hgame hh_diff r
@@ -669,8 +381,8 @@ theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
     have hxb : ‖x r ω i - xStar i‖ ≤ 2 * playerBound (X i) := by
       calc ‖x r ω i - xStar i‖ ≤ ‖x r ω i‖ + ‖xStar i‖ := norm_sub_le _ _
         _ ≤ playerBound (X i) + playerBound (X i) :=
-            add_le_add (norm_le_playerBound (hgame.compact i) (hx_m i))
-              (norm_le_playerBound (hgame.compact i) (hxStar i))
+            add_le_add (norm_le_playerBound (hgame.compact i) (mem_jointStrategySet.mp hx_m i))
+              (norm_le_playerBound (hgame.compact i) (mem_jointStrategySet.mp hxStar i))
         _ = 2 * playerBound (X i) := by ring
     calc ‖inner ℝ (localAggOperator (f i) (x r ω i) ((N : ℝ) • vHat (r + 1) ω i))
           (x r ω i - xStar i)‖
@@ -698,7 +410,7 @@ theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
       rw [inner_add_left]
     rw [heq]
     have hζ_mem : MemLp (fun ω ↦ ζ r ω) 2 P := by
-      rw [hζ_def]; exact hmodel.noise_memLp r
+      rw [hζ_def]; exact hmodel.memLp_gradNoise hgame hh_diff r
     exact (hF_int r hr).add (hζ_mem.integrable_inner
       (hmodel.memLp_x_sub hgame hh_diff hr xStar))
   have hq_exp : ∀ k ∈ Finset.Icc 1 t,
@@ -721,7 +433,7 @@ theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
       conv_lhs => rw [hvec]
       rw [inner_add_left]
     have hζ_mem : MemLp (fun ω ↦ ζ (k + 1) ω) 2 P := by
-      rw [hζ_def]; exact hmodel.noise_memLp (k + 1)
+      rw [hζ_def]; exact hmodel.memLp_gradNoise hgame hh_diff (k + 1)
     have hζ_orth : ∫ ω, inner ℝ (ζ (k + 1) ω) (x (k + 1) ω - xStar) ∂P = 0 := by
       rw [hζ_def]; exact hmodel.integral_inner_gradNoise_eq_zero hgame hh_diff hk1 xStar
     rw [heq, integral_add (hF_int (k + 1) hk1)
@@ -734,13 +446,13 @@ theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
     rw [integral_sub ((hD_const_int (k + 1)).const_mul (2 * μ)) (hε_int hk1),
       integral_const_mul] at hmono_int
     exact hmono_int
-  -- Noise difference second moment bound (\eqref{bd-noise}).
+  -- Noise difference second moment bound.
   have hζ_memLp : ∀ r, MemLp (fun ω ↦ ζ r ω) 2 P := fun r ↦ by
-    rw [hζ_def]; exact hmodel.noise_memLp r
+    rw [hζ_def]; exact hmodel.memLp_gradNoise hgame hh_diff r
   have hζ_sq_int : ∀ r, Integrable (fun ω ↦ ‖ζ r ω‖ ^ 2) P := fun r ↦ by
-    rw [hζ_def]; exact hmodel.integrable_gradNoise_sq r
+    rw [hζ_def]; exact hmodel.integrable_gradNoise_sq hgame hh_diff r
   have hζ_sq_le : ∀ r, ∫ ω, ‖ζ r ω‖ ^ 2 ∂P ≤ νSq := fun r ↦ by
-    rw [hζ_def, hνSq_def]; exact hmodel.integral_gradNoise_sq_le r
+    rw [hζ_def, hνSq_def]; exact hmodel.integral_gradNoise_sq_le hgame hh_diff r
   have hζ_diff_int : ∀ k, Integrable (fun ω ↦ ‖ζ k ω - ζ (k - 1) ω‖ ^ 2) P := by
     intro k
     exact ((hζ_memLp k).sub (hζ_memLp (k - 1))).norm.integrable_sq
@@ -759,7 +471,7 @@ theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
     rw [integral_add ((hζ_sq_int k).const_mul 2) ((hζ_sq_int (k - 1)).const_mul 2),
       integral_const_mul, integral_const_mul] at hmono1
     linarith [hζ_sq_le k, hζ_sq_le (k - 1)]
-  -- Terminal cross-term bound (\eqref{re-zeta} and line 855).
+  -- Terminal cross-term bound.
   have hmem_dx : MemLp (fun ω ↦ x (t + 1) ω - x t ω) 2 P := by
     convert (hmodel.memLp_x_sub hgame hh_diff (by omega : 1 ≤ t + 1) 0).sub
       (hmodel.memLp_x_sub hgame hh_diff ht 0) using 1
@@ -962,7 +674,7 @@ theorem proposition1_expected_bregman_bound {Ω : Type*} [MeasurableSpace Ω]
       integral_finset_sum_of_mem (Finset.Icc (1 : ℕ) t) _ (fun k _ ↦ (hζ_diff_int k).const_mul _),
       integral_const_mul]
     simp only [integral_const_mul]
-  -- Combine all algebraic inequalities (\eqref{lemf3}--\eqref{lemf5}).
+  -- Combine all algebraic inequalities.
   have hstep_split :
       ∑ k ∈ Finset.Icc 1 t, (θ k / 4) * ∫ ω, jointBregmanDiv h (x k ω) (x (k + 1) ω) ∂P =
       (∑ k ∈ Finset.Icc 1 (t - 1), (θ k / 4) * ∫ ω, jointBregmanDiv h (x k ω) (x (k + 1) ω) ∂P) +
@@ -1110,16 +822,21 @@ theorem completeGraph_isValidGraphSequence {N : ℕ} (hN : 1 ≤ N) :
     linarith
   one_le_B := le_rfl
   doublyStochastic := fun _ ↦ completeGraph_doublyStochastic hN
-  selfLoop_ge := fun _ _ ↦ by
-    have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hN)
-    exact div_le_div_of_nonneg_left zero_le_one (by positivity) (by linarith)
   pos_weight_ge := fun _ _ _ _ ↦ by
     have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hN)
     exact div_le_div_of_nonneg_left zero_le_one (by positivity) (by linarith)
-  union_stronglyConnected := fun _ i j ↦ by
+  union_stronglyConnected := fun k ↦ (isStronglyConnectedUnion_iff _ 1 k).mpr fun i j ↦ by
     have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hN)
     refine ⟨1, ![i, j], rfl, rfl, fun _ ↦ ?_⟩
     exact ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, le_rfl⟩, by simp only [Matrix.of_apply]; positivity⟩
+
+/-- Diagonal self-loop lower bound $\frac{1}{2N} \le \frac{1}{N}$ for the uniform
+complete-graph matrix. -/
+theorem completeGraph_selfLoop_ge {N : ℕ} (hN : 1 ≤ N) (k : ℕ) (i : Fin N) :
+    1 / (2 * (N : ℝ)) ≤
+      (fun _ : ℕ ↦ Matrix.of (fun _ _ : Fin N ↦ 1 / (N : ℝ))) k i i := by
+  have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hN)
+  exact div_le_div_of_nonneg_left zero_le_one (by positivity) (by linarith)
 
 /-- Complete-graph specialization of Proposition 1 (Remark 1, lines 512–519): when
 $W_k = \frac{1}{N}\mathbf{1}_N\mathbf{1}_N^\top$, the consensus error vanishes ($\varepsilon_k = 0$
@@ -1129,12 +846,16 @@ theorem remark1_complete_graph_bound {Ω : Type*} [MeasurableSpace Ω]
     {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ} {h : StrategySpace m → ℝ}
     {α lam : ℕ → ℝ}
+    {d : Fin N → ℕ}
+    {ψ : ∀ i : Fin N, StrategySpace m → StrategySpace m → EuclideanSpace ℝ (Fin (d i)) → ℝ}
+    {law : ∀ i : Fin N, Measure (EuclideanSpace ℝ (Fin (d i)))}
+    {ξ : ℕ → ∀ i : Fin N, Ω → EuclideanSpace ℝ (Fin (d i))}
     {qSample : ℕ → Ω → Fin N → StrategySpace m} {x : ℕ → Ω → JointStrategy N m}
     {v vHat : ℕ → Ω → Fin N → StrategySpace m} {ν : Fin N → ℝ}
     {L μ : ℝ} {Lf : Fin N → ℝ} {xStar : JointStrategy N m}
     (hmodel : StochasticAlgModel P ℱ X f h
       (fun _ : ℕ ↦ Matrix.of (fun _ _ : Fin N ↦ 1 / (N : ℝ)))
-      α lam qSample x v vHat ν)
+      α lam d ψ law ξ qSample x v vHat ν)
     (hN : 1 ≤ N)
     (hgame : IsValidPayoffGame X f)
     (hlip : IsLipschitzGame X f L Lf
@@ -1160,6 +881,9 @@ theorem remark1_complete_graph_bound {Ω : Type*} [MeasurableSpace Ω]
       IsValidGraphSequence (fun _ : ℕ ↦ Matrix.of (fun _ _ : Fin N ↦ 1 / (N : ℝ)))
         (1 / (2 * (N : ℝ))) 1 :=
     completeGraph_isValidGraphSequence hN
+  have hself : ∀ k i, 1 / (2 * (N : ℝ)) ≤
+      (fun _ : ℕ ↦ Matrix.of (fun _ _ : Fin N ↦ 1 / (N : ℝ))) k i i :=
+    completeGraph_selfLoop_ge hN
   have hvHat_exact : ∀ ω r i, (N : ℝ) • vHat (r + 1) ω i = strategyAggregate (x r ω) := by
     intro ω r i
     rcases eq_or_ne r 0 with rfl | hr0
@@ -1187,8 +911,8 @@ theorem remark1_complete_graph_bound {Ω : Type*} [MeasurableSpace Ω]
       rw [hk_eq] at h2
       simp [h1, h2]
     rw [hsum0, mul_zero]
-  have hprp := proposition1_expected_bregman_bound hmodel hgraph_complete hgame hlip hh_sc hh_diff
-    hxStar hmono ht hθ0 hθ_pos hα_pos hlam_nonneg hrela1 hrela2 hθ_step hα_le
+  have hprp := proposition1_expected_bregman_bound hmodel hgraph_complete hself hgame hlip hh_sc
+    hh_diff hxStar hmono ht hθ0 hθ_pos hα_pos hlam_nonneg hrela1 hrela2 hθ_step hα_le
   have hε1 : ∫ ω, consensusError X Lf (fun r ↦ x r ω) (fun r i ↦ vHat r ω i) 1 ∂P = 0 := by
     simp [herr_zero _ le_rfl]
   have hε_sum : ∑ k ∈ Finset.Icc 1 t, θ k * α k *

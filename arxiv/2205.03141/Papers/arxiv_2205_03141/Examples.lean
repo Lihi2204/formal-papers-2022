@@ -44,7 +44,7 @@ with formal disproofs and sharp repairs of all three Section 3 errata.
 - `exists_counterexample_example_m29_1_without_deriv_bound`,
   `isFreezingEqOn_and_analyticAt_zampieri_Ioo`,
   `exists_nonAffine_analytic_isFreezingEqOn_Ioo`:
-  disproof of the unguarded $|\psi(x)| < 1$ claim in , repaired real-analytic
+  disproof of the unguarded $|\psi(x)| < 1$ claim in Example 3.2, repaired real-analytic
   Zampieri solutions on $(-d, d)$ and $(a, b)$, and an explicit non-affine analytic family.
 - `freezingPatch`, `freezingPatch_eq_of_mem`,
   `freezingPatch_eq_zero_of_notMem_sUnion`, `isFreezingEqOn_freezingPatch`,
@@ -76,26 +76,26 @@ with formal disproofs and sharp repairs of all three Section 3 errata.
 
 ## Source correspondence
 
-- `main.tex` (Section 3, , lines 295–393):
-  - Lines 297–304: `openIntervalInvolutionExt`,
+- `main.tex` (Section 3, lines 295–393):
+  - Example 3.1 (lines 297–304): `openIntervalInvolutionExt`,
     `isFreezingEqOn_openIntervalInvolutionExt_of_strictMonoOn`,
     `isFreezingEqOn_openIntervalInvolutionExt_of_strictAntiOn`,
     `exists_counterexample_example_3_1_without_continuousOn`.
-  -  (lines 308–319): `exists_counterexample_example_m29_1_without_deriv_bound`,
+  - Example 3.2 (lines 308–319): `exists_counterexample_example_m29_1_without_deriv_bound`,
     `isFreezingEqOn_and_analyticAt_zampieri_Ioo`,
     `exists_nonAffine_analytic_isFreezingEqOn_Ioo`.
-  - Lines 322–325: `freezingPatch`, `isFreezingEqOn_freezingPatch`,
+  - Example 3.3 (lines 322–325): `freezingPatch`, `isFreezingEqOn_freezingPatch`,
     `isFreezingEq_freezingPatch`, `exists_patched_analytic_isFreezingEq_unit_intervals`.
-  -  (lines 331–338): `eq_zero_or_slope_eq_neg_two_of_isFreezingEqOn_affine`,
+  - Example 3.4 (lines 331–338): `eq_zero_or_slope_eq_neg_two_of_isFreezingEqOn_affine`,
     `isFreezingEq_affine_iff`, `freezingOfInvolution_neg_eq`,
     `freezingShift_freezingOfInvolution_neg_eq`, `isFreezingEq_neg_two_mul_add`.
-  -  (lines 340–347): `piecewiseConstFreezing`,
+  - Example 3.5 (lines 340–347): `piecewiseConstFreezing`,
     `piecewiseConstFreezing_eq_of_mem_Ioc`, `isFreezingEq_piecewiseConstFreezing`,
     `isFreezingEq_freezingShift_piecewiseConstFreezing`,
     `isFreezingEq_freezingScale_piecewiseConstFreezing`.
-  - Lines 349–373: `hyperbolicFreezing`, `isFreezingEq_hyperbolicFreezing`,
+  - Example 3.6 (lines 349–373): `hyperbolicFreezing`, `isFreezingEq_hyperbolicFreezing`,
     `hyperbolicFreezing_pos_properties`, `hyperbolicFreezing_neg_properties`.
-  -  (lines 376–392): `quadraticFreezing`,
+  - Example 3.7 (lines 376–392): `quadraticFreezing`,
     `isFreezingEq_quadraticFreezing`, `quadraticFreezing_zero_eq_freezingShift`,
     `not_quadraticFreezing_pos_discriminant_eq_add_inv`,
     `not_quadraticFreezing_neg_discriminant_eq_sub_inv`,
@@ -104,7 +104,7 @@ with formal disproofs and sharp repairs of all three Section 3 errata.
 
 ## Formalization Notes
 
-1. **Lines 297–304**: constructs the inverse extension on $(y_1, y_2) = (\varphi(x_1),
+1. **Example 3.1 (lines 297–304)**: constructs the inverse extension on $(y_1, y_2) = (\varphi(x_1),
    \varphi(x_2))$ from strict monotonicity of $\varphi$ on $(x_1, x_2)$ without assuming
    continuity on $[x_1, x_2]$. Witness $x_1 = 0$, $x_2 = 1$, $\varphi(x) = x + 2$ ($x \le 0$) and
    $\varphi(x) = x + 4$ ($x > 0$) refutes $(y_1, y_2) \subseteq \varphi((x_1, x_2))$ and
@@ -113,11 +113,11 @@ with formal disproofs and sharp repairs of all three Section 3 errata.
    `ContinuousOn φ (Set.Icc x₁ x₂)` repairs both monotone and antitone cases
    (`isFreezingEqOn_openIntervalInvolutionExt_of_strictMonoOn`,
    `isFreezingEqOn_openIntervalInvolutionExt_of_strictAntiOn`).
-2. ** (line 311)**: writes $|\psi(x)| < 1$ on $(-d, d)$ instead of $|\psi'(x)| < 1$.
+2. **Example 3.2 (line 311)**: writes $|\psi(x)| < 1$ on $(-d, d)$ instead of $|\psi'(x)| < 1$.
    Witness $d = 1 / 4$, $\psi(x) = \frac{1}{2}(1 - 16 x^2)$ refutes injectivity of $u + \psi(u)$
    (`exists_counterexample_example_m29_1_without_deriv_bound`); restoring $|\psi'(x)| < 1$
    repairs analyticity and solvability (`isFreezingEqOn_and_analyticAt_zampieri_Ioo`).
-3. ** (lines 386–390)**: swaps the hyperbolic base signs for $\Delta > 0$ and
+3. **Example 3.7 (lines 386–390)**: swaps the hyperbolic base signs for $\Delta > 0$ and
    $\Delta < 0$. Witnesses $(1, 0, -1)$ and $(1, 0, 1)$ refute the stated formulas
    (`not_quadraticFreezing_pos_discriminant_eq_add_inv`,
    `not_quadraticFreezing_neg_discriminant_eq_sub_inv`), repaired by pairing $\Delta > 0$ with
@@ -125,7 +125,7 @@ with formal disproofs and sharp repairs of all three Section 3 errata.
    with `hyperbolicFreezing 1` (`quadraticFreezing_eq_of_discriminant_neg`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_03141
 
@@ -135,6 +135,7 @@ section OpenIntervalExtension
 
 /-- Extension of $\varphi \colon \mathbb{R} \to \mathbb{R}$ from $(x_1, x_2)$ by its set-theoretic
 inverse `Function.invFunOn φ (Set.Ioo x₁ x₂)` outside $(x_1, x_2)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def openIntervalInvolutionExt (x₁ x₂ : ℝ) (φ : ℝ → ℝ) (x : ℝ) : ℝ :=
   if x ∈ Set.Ioo x₁ x₂ then φ x else Function.invFunOn φ (Set.Ioo x₁ x₂) x
 
@@ -466,6 +467,7 @@ section PatchingExamples
 
 /-- Function obtained by patching a family of local functions `F_piece B` over a family
 `𝒜 : Set (Set ℝ)` of domains, defaulting to `0` outside `⋃₀ 𝒜`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def freezingPatch (𝒜 : Set (Set ℝ)) (F_piece : Set ℝ → ℝ → ℝ) (x : ℝ) : ℝ := by
   classical
   exact if h : ∃ B ∈ 𝒜, x ∈ B then F_piece h.choose x else 0
@@ -672,6 +674,7 @@ section PiecewiseConstExample
 
 /-- Alternating piecewise-constant function $F(x) = (-1)^{\lceil x \rceil - 1}$ taking the value
 $(-1)^k$ on each half-open unit interval $(k, k + 1]$ ($k \in \mathbb{Z}$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def piecewiseConstFreezing (x : ℝ) : ℝ := (-1 : ℝ) ^ (⌈x⌉ - 1)
 
 /-- Definitional unfolding of `piecewiseConstFreezing`. -/
@@ -721,6 +724,7 @@ end PiecewiseConstExample
 section HyperbolicExample
 
 /-- Hyperbolic family $F_c(x) = -(x + c / x)$ for $x \neq 0$, with $F_c(0) = 0$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hyperbolicFreezing (c x : ℝ) : ℝ := if x = 0 then 0 else -(x + c / x)
 
 /-- Definitional unfolding of `hyperbolicFreezing`. -/
@@ -900,6 +904,7 @@ section QuadraticRationalExample
 
 /-- Quadratic rational family $G(x) = -2(a x^2 + b x + c) / (2 a x + b)$ when $2 a x + b \neq 0$,
 and $G(x) = 0$ when $2 a x + b = 0$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quadraticFreezing (a b c x : ℝ) : ℝ :=
   if 2 * a * x + b = 0 then 0 else -(2 * (a * x ^ 2 + b * x + c)) / (2 * a * x + b)
 

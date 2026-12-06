@@ -10,103 +10,127 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.Intuitionistic.Disjunction
+public import PaperLib.Logic.Intuitionistic.Glivenko
 public import PaperLib.Order.Frame.Nucleus
 public import Mathlib.Order.Nucleus
 
+import PaperLib.Logic.Intuitionistic.Disjunction
 import Mathlib.Data.Fin.Basic
 import Mathlib.Data.Finset.Insert
 
 /-!
 # Algebraic Categoricity and Dummett Algebras
 
-Formalization of Section 3 of Haotian Tong and Dag Westerståhl, *"Carnap's problem for
-intuitionistic propositional logic"* (`arXiv:2207.14705`), under standard Lean axioms:
+Formalization of Section 4 of Haotian Tong and Dag Westerståhl, *"Carnap's problem for
+intuitionistic propositional logic"* (`arXiv:2207.14705v3`), under standard Lean axioms:
 
 1. **Algebraic interpretations**: Signatures `(A, 0, 1, ∧, ∨, →)` whose conjunction induces a
    partial order `a ≤ b ↔ a ∧ b = a` with greatest element `1` (`AlgebraicInterpretation`),
-   recursive formula evaluation (`AlgebraicInterpretation.eval`), and the canonical embeddings
-   `AlgebraicInterpretation.ofHeytingAlgebra` and `AlgebraicInterpretation.ofBooleanAlgebra`.
+   recursive formula evaluation both on `IntFormula` (`AlgebraicInterpretation.eval`) and on the
+   primitive-`⊤` syntax algebra `AlgIntFormula` (`AlgebraicInterpretation.evalAlg`), and the
+   canonical embeddings `AlgebraicInterpretation.ofHeytingAlgebra` and
+   `AlgebraicInterpretation.ofBooleanAlgebra`.
 2. **Consistency with a consequence relation**: Inequality-based algebraic consistency
-   `AlgebraicInterpretation.ConsistentWith` (with finite premise sets) and set-premise
-   consistency `AlgebraicInterpretation.ConsistentWithSet`, equivalence of the two notions for
-   `IntProvable` and `ClassicIntProvable` via syntactic compactness, and empty-premise
+   `AlgebraicInterpretation.ConsistentWith` / `AlgebraicInterpretation.ConsistentWithAlg` (with
+   finite premise sets) and set-premise consistency `AlgebraicInterpretation.ConsistentWithSet`,
+   equivalence of the two notions for `IntProvable` and `ClassicIntProvable` via syntactic
+   compactness, equivalence between primitive-`⊤` and `IntFormula` consistency, and empty-premise
    `1`-evaluation.
 3. **Algebraic Carnap categoricity**: Every algebraic interpretation consistent with `IntProvable`
-   over an infinite variable set (and in particular `ℕ`) is a Heyting algebra
-   (`AlgebraicInterpretation.toHeytingAlgebraOfInfinite`,
-   `AlgebraicInterpretation.toHeytingAlgebra`, `algebraicCategoricity_ipc`), and every algebraic
-   interpretation consistent with `ClassicIntProvable` is a Boolean algebra with complement
-   `a ↦ a → 0` (`AlgebraicInterpretation.toBooleanAlgebraOfInfinite`,
-   `AlgebraicInterpretation.toBooleanAlgebra`, `algebraicCategoricity_cpc`).
+   (or `AlgIntFormula.IntProvable`) over an infinite variable set (and in particular `ℕ`) is a
+   Heyting algebra (`AlgebraicInterpretation.toHeytingAlgebraOfInfinite`,
+   `AlgebraicInterpretation.toHeytingAlgebra`, `algebraicCategoricity_ipc`,
+   `algebraicCategoricity_alg_ipc_iff`), and every algebraic interpretation consistent with
+   `ClassicIntProvable` (or `AlgIntFormula.ClassicIntProvable`) is a Boolean algebra with
+   complement `a ↦ a → 0` (`AlgebraicInterpretation.toBooleanAlgebraOfInfinite`,
+   `AlgebraicInterpretation.toBooleanAlgebra`, `algebraicCategoricity_cpc`,
+   `algebraicCategoricity_alg_cpc_iff`).
 4. **Dummett algebras**: For any Heyting algebra `H` and nucleus `j : Nucleus H`, the Dummett
-   algebra `dummettAlgebra j` with `a →_j b = a ⇨ j b` validates all intuitionistic tautologies
-   (`eval_dummettAlgebra_eq_one_of_intProvable`, Bezhanishvili–Holliday Theorem 3.25) while
-   failing to be a Heyting algebra or consistent with `IntProvable` on `Fin 3` with the closed
-   nucleus `Nucleus.closedNucleus 1` (`not_isHeytingAlgebra_dummettAlgebra_fin3`,
-   `not_consistentWith_dummettAlgebra_fin3`).
+   algebra `dummettAlgebra j` on carrier `H` (with `0_j = j ⊥`, `1_j = ⊤`, `a ∧_j b = a ⊓ b`,
+   `a ∨_j b = j (a ⊔ b)`, and `a →_j b = a ⇨ j b`) validates all intuitionistic tautologies
+   (`eval_dummettAlgebra_eq_one_of_intProvable`, `evalAlg_dummettAlgebra_eq_one_of_intProvable`,
+   Bezhanishvili–Holliday Theorem 3.25) while failing to be a Heyting algebra or consistent with
+   `IntProvable` on `Fin 3` with the closed nucleus `Nucleus.closedNucleus 1`
+   (`not_isHeytingAlgebra_dummettAlgebra_fin3`, `not_consistentWith_dummettAlgebra_fin3`).
 
 ## Main declarations
 
+- `AlgIntFormula`, `AlgIntFormula.toIntFormula`, `AlgIntFormula.ofIntFormula`,
+  `AlgIntFormula.IntProvable`, `AlgIntFormula.ClassicIntProvable`.
 - `AlgebraicInterpretation`, `AlgebraicInterpretation.le`,
   `AlgebraicInterpretation.toPartialOrder`, `AlgebraicInterpretation.toOrderTop`,
-  `AlgebraicInterpretation.eval`, `AlgebraicInterpretation.ofHeytingAlgebra`,
-  `AlgebraicInterpretation.ofBooleanAlgebra`.
+  `AlgebraicInterpretation.eval`, `AlgebraicInterpretation.evalAlg`,
+  `AlgebraicInterpretation.ofHeytingAlgebra`, `AlgebraicInterpretation.ofBooleanAlgebra`.
 - `AlgebraicInterpretation.ConsistentWith`, `AlgebraicInterpretation.ConsistentWithSet`,
+  `AlgebraicInterpretation.ConsistentWithAlg`,
   `AlgebraicInterpretation.consistentWith_iff_consistentWithSet_intProvable`,
   `AlgebraicInterpretation.consistentWith_iff_consistentWithSet_classicIntProvable`,
+  `AlgebraicInterpretation.consistentWithAlg_iff_consistentWith_intProvable`,
+  `AlgebraicInterpretation.consistentWithAlg_iff_consistentWith_classicIntProvable`,
   `AlgebraicInterpretation.eval_eq_one_of_entails_empty`.
 - `AlgebraicInterpretation.toHeytingAlgebraOfInfinite`,
   `AlgebraicInterpretation.toHeytingAlgebra`, `algebraicCategoricity_ipc_of_infinite`,
-  `algebraicCategoricity_ipc`, `heyting_equations_algebraic`, `heyting_equations`.
+  `algebraicCategoricity_ipc`, `algebraicCategoricity_ipc_iff`,
+  `algebraicCategoricity_alg_ipc_iff`, `heyting_equations_algebraic`, `heyting_equations`.
 - `AlgebraicInterpretation.toBooleanAlgebraOfInfinite`,
   `AlgebraicInterpretation.toBooleanAlgebra`, `algebraicCategoricity_cpc_of_infinite`,
-  `algebraicCategoricity_cpc`.
+  `algebraicCategoricity_cpc`, `algebraicCategoricity_cpc_iff`,
+  `algebraicCategoricity_alg_cpc_iff`.
 - `NuclearFixpoint`, `NuclearFixpoint.orderIsoSublocale`, `dummettAlgebra`,
   `map_eval_dummettAlgebra`, `map_eval_dummettAlgebra_sublocale`,
-  `eval_dummettAlgebra_eq_one_of_intProvable`, `intProvable_empty_iff_forall_dummettAlgebra`,
+  `eval_dummettAlgebra_eq_one_of_intProvable`, `evalAlg_dummettAlgebra_eq_one_of_intProvable`,
+  `intProvable_empty_iff_forall_dummettAlgebra`,
   `not_isHeytingAlgebra_dummettAlgebra_fin3`, `not_consistentWith_dummettAlgebra_fin3`,
-  `not_consistentWith_dummettAlgebra_fin3_direct`,
+  `not_consistentWithAlg_dummettAlgebra_fin3`, `not_consistentWith_dummettAlgebra_fin3_direct`,
   `exists_nontrivial_consistent_algebraicInterpretation`,
   `exists_nontrivial_consistent_boolean_algebraicInterpretation`.
 
 ## Source correspondence
 
-- `Carnap_s_problem_for_IL.tex`:
-  section scope.
-- `Carnap_s_problem_for_IL.tex`:
-  `AlgebraicInterpretation`, `AlgebraicInterpretation.le`,
+- `Carnap_s_Problem_for_IL.tex` (Section 4, Definition 4.1):
+  `AlgIntFormula`, `AlgebraicInterpretation`, `AlgebraicInterpretation.le`,
   `AlgebraicInterpretation.toPartialOrder`, `AlgebraicInterpretation.toOrderTop`,
-  `AlgebraicInterpretation.eval`, `AlgebraicInterpretation.ofHeytingAlgebra`,
-  `AlgebraicInterpretation.ofBooleanAlgebra`.
-- `Carnap_s_problem_for_IL.tex` (`\label{def:algcons}`, Footnote 8):
+  `AlgebraicInterpretation.eval`, `AlgebraicInterpretation.evalAlg`,
+  `AlgebraicInterpretation.ofHeytingAlgebra`, `AlgebraicInterpretation.ofBooleanAlgebra`.
+- `Carnap_s_Problem_for_IL.tex` (Definition 4.2):
   `AlgebraicInterpretation.ConsistentWith`, `AlgebraicInterpretation.ConsistentWithSet`,
+  `AlgebraicInterpretation.ConsistentWithAlg`,
   `AlgebraicInterpretation.consistentWith_iff_consistentWithSet_intProvable`,
   `AlgebraicInterpretation.consistentWith_iff_consistentWithSet_classicIntProvable`,
+  `AlgebraicInterpretation.consistentWithAlg_iff_consistentWith_intProvable`,
+  `AlgebraicInterpretation.consistentWithAlg_iff_consistentWith_classicIntProvable`,
   `AlgebraicInterpretation.eval_eq_one_of_entails_empty`.
-- `Carnap_s_problem_for_IL.tex`
-  (`\label{mainthmalg}`, Footnote 9):
+- `Carnap_s_Problem_for_IL.tex` (Theorem 4.3):
   `AlgebraicInterpretation.toHeytingAlgebraOfInfinite`,
   `AlgebraicInterpretation.toHeytingAlgebra`, `algebraicCategoricity_ipc_of_infinite`,
-  `algebraicCategoricity_ipc`, `heyting_equations_algebraic`, `heyting_equations`,
+  `algebraicCategoricity_ipc`, `algebraicCategoricity_ipc_iff`,
+  `algebraicCategoricity_alg_ipc_iff`, `heyting_equations_algebraic`, `heyting_equations`,
   `AlgebraicInterpretation.toBooleanAlgebraOfInfinite`,
   `AlgebraicInterpretation.toBooleanAlgebra`, `algebraicCategoricity_cpc_of_infinite`,
-  `algebraicCategoricity_cpc`.
-- `Carnap_s_problem_for_IL.tex` (Remark 3.4, BH19 Theorem 3.25):
+  `algebraicCategoricity_cpc`, `algebraicCategoricity_cpc_iff`,
+  `algebraicCategoricity_alg_cpc_iff`.
+- `Carnap_s_Problem_for_IL.tex` (Remark 4.4, BH19 Theorem 3.25):
   `NuclearFixpoint`, `NuclearFixpoint.orderIsoSublocale`, `dummettAlgebra`,
   `map_eval_dummettAlgebra`, `map_eval_dummettAlgebra_sublocale`,
-  `eval_dummettAlgebra_eq_one_of_intProvable`, `intProvable_empty_iff_forall_dummettAlgebra`,
+  `eval_dummettAlgebra_eq_one_of_intProvable`, `evalAlg_dummettAlgebra_eq_one_of_intProvable`,
+  `intProvable_empty_iff_forall_dummettAlgebra`,
   `not_isHeytingAlgebra_dummettAlgebra_fin3`, `not_consistentWith_dummettAlgebra_fin3`,
-  `not_consistentWith_dummettAlgebra_fin3_direct`,
+  `not_consistentWithAlg_dummettAlgebra_fin3`, `not_consistentWith_dummettAlgebra_fin3_direct`,
   `exists_nontrivial_consistent_algebraicInterpretation`,
   `exists_nontrivial_consistent_boolean_algebraicInterpretation`.
 
 ## Formalization Notes
 
-None.
+1. **Remark 4.4 (Dummett algebra carrier, BH19 Def. 3.24)**: Remark 4.4 describes `D(H, j)` as
+   having the operations of `H_j` except `a →^j b = a ⇨ j b`; on carrier `H_j`, `j b = b` would
+   collapse `D(H, j)` to `H_j`. Following BH19 Def. 3.24, `dummettAlgebra j` has carrier `H` with
+   `zero := j ⊥`, `one := ⊤`, `and := (· ⊓ ·)`, `or a b := j (a ⊔ b)`, `imp a b := a ⇨ j b`.
+2. **Theorem 4.3(2) (Material implication)**: `algebraicCategoricity_cpc_iff` characterizes
+   `ConsistentWith ClassicIntProvable` via `ofBooleanAlgebra inst` (enforcing `a → b = b ⊔ aᶜ`
+   via `BooleanAlgebra.himp_eq`), matching the soundness appeal in the proof of Theorem 4.3(2).
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -147,7 +171,7 @@ variable {P A : Type*}
 
 /-- The induced partial order relation $a \le^{\mathcal{A}} b \iff a \land^{\mathcal{A}} b = a$
 on an algebraic interpretation `A_alg`. -/
-def le (A_alg : AlgebraicInterpretation A) (a b : A) : Prop :=
+@[expose] def le (A_alg : AlgebraicInterpretation A) (a b : A) : Prop :=
   A_alg.and a b = a
 
 /-- Definitional unfolding of `AlgebraicInterpretation.le`. -/
@@ -157,10 +181,10 @@ lemma le_def (A_alg : AlgebraicInterpretation A) (a b : A) :
 /-- Characterization of `AlgebraicInterpretation.le` via `A_alg.and`. -/
 @[simp, grind =]
 lemma le_iff (A_alg : AlgebraicInterpretation A) (a b : A) :
-    A_alg.le a b ↔ A_alg.and a b = a := Iff.rfl
+    A_alg.le a b ↔ A_alg.and a b = a := by rfl
 
 /-- The `PartialOrder` structure on `A` induced by `a ≤ b ↔ A_alg.and a b = a`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toPartialOrder (A_alg : AlgebraicInterpretation A) : PartialOrder A where
   le := A_alg.le
   le_refl := A_alg.and_self
@@ -168,14 +192,14 @@ def toPartialOrder (A_alg : AlgebraicInterpretation A) : PartialOrder A where
   le_antisymm := A_alg.and_antisymm
 
 /-- The `OrderTop` structure on `A` with greatest element `A_alg.one`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toOrderTop (A_alg : AlgebraicInterpretation A) :
     @OrderTop A ({ le := A_alg.le } : LE A) :=
   @OrderTop.mk A ({ le := A_alg.le } : LE A) ⟨A_alg.one⟩ A_alg.and_one
 
 /-- Recursive compositional evaluation of an intuitionistic formula `φ : IntFormula P` in an
 algebraic interpretation `A_alg` under valuation `v : P → A`. -/
-def eval (A_alg : AlgebraicInterpretation A) (v : P → A) : IntFormula P → A
+@[expose] def eval (A_alg : AlgebraicInterpretation A) (v : P → A) : IntFormula P → A
   | .var p => v p
   | .bot => A_alg.zero
   | .and φ ψ => A_alg.and (A_alg.eval v φ) (A_alg.eval v ψ)
@@ -212,7 +236,7 @@ end Basic
 end AlgebraicInterpretation
 
 /-- Canonical `AlgebraicInterpretation` structure on any Heyting algebra `H`. -/
-def AlgebraicInterpretation.ofHeytingAlgebra (H : Type*) [HeytingAlgebra H] :
+@[expose] def AlgebraicInterpretation.ofHeytingAlgebra (H : Type*) [HeytingAlgebra H] :
     AlgebraicInterpretation H where
   zero := ⊥
   one := ⊤
@@ -225,7 +249,7 @@ def AlgebraicInterpretation.ofHeytingAlgebra (H : Type*) [HeytingAlgebra H] :
   and_one := inf_top_eq
 
 /-- Canonical `AlgebraicInterpretation` structure on any Boolean algebra `B`. -/
-@[reducible]
+@[expose, reducible]
 def AlgebraicInterpretation.ofBooleanAlgebra (B : Type*) [BooleanAlgebra B] :
     AlgebraicInterpretation B :=
   AlgebraicInterpretation.ofHeytingAlgebra B
@@ -252,7 +276,7 @@ variable {P A : Type*}
 /-- Inequality-based consistency of an algebraic interpretation `A_alg` with a consequence
 relation `entails`: whenever `Γ ⊢ φ` holds for a finite premise set `Γ`, every lower bound `c` of
 the evaluations of `Γ` under any valuation `v` is also below the evaluation of `φ`. -/
-def ConsistentWith (A_alg : AlgebraicInterpretation A)
+@[expose] def ConsistentWith (A_alg : AlgebraicInterpretation A)
     (entails : Set (IntFormula P) → IntFormula P → Prop) : Prop :=
   ∀ (Γ : Finset (IntFormula P)) (φ : IntFormula P), entails (↑Γ) φ →
     ∀ (v : P → A) (c : A),
@@ -273,12 +297,12 @@ theorem consistentWith_iff (A_alg : AlgebraicInterpretation A)
     A_alg.ConsistentWith entails ↔
       ∀ (Γ : Finset (IntFormula P)) (φ : IntFormula P), entails (↑Γ) φ →
         ∀ (v : P → A) (c : A),
-          (∀ ψ ∈ Γ, A_alg.le c (A_alg.eval v ψ)) → A_alg.le c (A_alg.eval v φ) := Iff.rfl
+          (∀ ψ ∈ Γ, A_alg.le c (A_alg.eval v ψ)) → A_alg.le c (A_alg.eval v φ) := by rfl
 
 /-- Set-premise consistency of an algebraic interpretation `A_alg` with a consequence relation
 `entails`: whenever `Γ ⊢ φ` holds for an arbitrary premise set `Γ : Set (IntFormula P)`, every
 lower bound `c` of `{eval v ψ | ψ ∈ Γ}` is below `eval v φ`. -/
-def ConsistentWithSet (A_alg : AlgebraicInterpretation A)
+@[expose] def ConsistentWithSet (A_alg : AlgebraicInterpretation A)
     (entails : Set (IntFormula P) → IntFormula P → Prop) : Prop :=
   ∀ (Γ : Set (IntFormula P)) (φ : IntFormula P), entails Γ φ →
     ∀ (v : P → A) (c : A),
@@ -299,7 +323,7 @@ theorem consistentWithSet_iff (A_alg : AlgebraicInterpretation A)
     A_alg.ConsistentWithSet entails ↔
       ∀ (Γ : Set (IntFormula P)) (φ : IntFormula P), entails Γ φ →
         ∀ (v : P → A) (c : A),
-          (∀ ψ ∈ Γ, A_alg.le c (A_alg.eval v ψ)) → A_alg.le c (A_alg.eval v φ) := Iff.rfl
+          (∀ ψ ∈ Γ, A_alg.le c (A_alg.eval v ψ)) → A_alg.le c (A_alg.eval v φ) := by rfl
 
 /-- For intuitionistic provability `IntProvable`, finite-premise consistency coincides with
 arbitrary set-premise consistency by syntactic compactness. -/
@@ -591,7 +615,7 @@ lemma le_himp_iff_of_ipc [Infinite P]
 
 /-- Construct a `HeytingAlgebra A` from any algebraic interpretation `A_alg` consistent with
 `IntProvable` over an infinite variable type `P`, preserving all operations definitionally. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def toHeytingAlgebraOfInfinite [Infinite P]
     (A_alg : AlgebraicInterpretation A)
     (h : A_alg.ConsistentWith (IntProvable (P := P))) : HeytingAlgebra A where
@@ -618,7 +642,7 @@ noncomputable def toHeytingAlgebraOfInfinite [Infinite P]
 
 /-- Construct a `HeytingAlgebra A` from any algebraic interpretation `A_alg` consistent with
 `IntProvable` over `ℕ`, preserving all operations definitionally. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def toHeytingAlgebra (A_alg : AlgebraicInterpretation A)
     (h : A_alg.ConsistentWith (IntProvable (P := ℕ))) : HeytingAlgebra A :=
   A_alg.toHeytingAlgebraOfInfinite h
@@ -699,7 +723,7 @@ lemma himp_eq_of_cpc [Infinite P]
 `ClassicIntProvable` over an infinite variable type `P`, with complement
 `a ↦ A_alg.imp a A_alg.zero` and all lattice and Heyting operations matching `A_alg`
 definitionally. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def toBooleanAlgebraOfInfinite [Infinite P]
     (A_alg : AlgebraicInterpretation A)
     (h : A_alg.ConsistentWith (ClassicIntProvable (P := P))) : BooleanAlgebra A :=
@@ -716,7 +740,7 @@ noncomputable def toBooleanAlgebraOfInfinite [Infinite P]
 /-- Construct a `BooleanAlgebra A` from any algebraic interpretation `A_alg` consistent with
 `ClassicIntProvable` over `ℕ`, with complement `a ↦ A_alg.imp a A_alg.zero` and all lattice
 and Heyting operations matching `A_alg` definitionally. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def toBooleanAlgebra (A_alg : AlgebraicInterpretation A)
     (h : A_alg.ConsistentWith (ClassicIntProvable (P := ℕ))) : BooleanAlgebra A :=
   A_alg.toBooleanAlgebraOfInfinite h
@@ -883,7 +907,7 @@ section Heyting
 variable {H : Type*} [HeytingAlgebra H] (j : Nucleus H)
 
 /-- Canonical restriction map `H → NuclearFixpoint j` sending `x ↦ ⟨j x, j.idempotent x⟩`. -/
-def restrict (x : H) : NuclearFixpoint j :=
+@[expose] def restrict (x : H) : NuclearFixpoint j :=
   ⟨j x, j.idempotent x⟩
 
 /-- Underlying element of `NuclearFixpoint.restrict j x` is `j x`. -/
@@ -938,7 +962,7 @@ lemma val_sup (a b : NuclearFixpoint j) : (a ⊔ b).val = j (a.val ⊔ b.val) :=
 lemma val_himp (a b : NuclearFixpoint j) : (a ⇨ b).val = a.val ⇨ b.val := rfl
 
 /-- Order isomorphism between `NuclearFixpoint j` and `j.toSublocale` when `H` is a frame. -/
-def orderIsoSublocale {L : Type*} [Order.Frame L] (k : Nucleus L) :
+@[expose] def orderIsoSublocale {L : Type*} [Order.Frame L] (k : Nucleus L) :
     NuclearFixpoint k ≃o k.toSublocale where
   toFun x := ⟨x.val, x.val, x.fixed⟩
   invFun y := ⟨y.1, by rcases y with ⟨x, z, rfl⟩; exact k.idempotent z⟩
@@ -950,24 +974,25 @@ end Heyting
 
 end NuclearFixpoint
 
-/-- The Dummett algebra `D(H, j)` associated to a Heyting algebra `H` and nucleus `j : Nucleus H`:
-lattice operations and bounds agree with `H`, while implication is `a →_j b = a ⇨ j b`. -/
-def dummettAlgebra {H : Type*} [HeytingAlgebra H] (j : Nucleus H) :
+/-- The Dummett algebra `D(H, j)` (BH19 Definition 3.24) associated to a Heyting algebra `H` and
+nucleus `j : Nucleus H`: carrier `H` equipped with `0_j = j ⊥`, `1_j = ⊤`, `a ∧_j b = a ⊓ b`,
+`a ∨_j b = j (a ⊔ b)`, and `a →_j b = a ⇨ j b`. -/
+@[expose] def dummettAlgebra {H : Type*} [HeytingAlgebra H] (j : Nucleus H) :
     AlgebraicInterpretation H where
-  zero := ⊥
+  zero := j ⊥
   one := ⊤
   and := (· ⊓ ·)
-  or := (· ⊔ ·)
+  or a b := j (a ⊔ b)
   imp a b := a ⇨ j b
   and_self := inf_idem
   and_trans _ _ _ hab hbc := inf_eq_left.mpr ((inf_eq_left.mp hab).trans (inf_eq_left.mp hbc))
   and_antisymm _ _ hab hba := (inf_eq_left.mp hab).antisymm (inf_eq_left.mp hba)
   and_one := inf_top_eq
 
-/-- Bottom element of `dummettAlgebra j` is `⊥`. -/
+/-- Bottom element of `dummettAlgebra j` is `j ⊥`. -/
 @[simp, grind =]
 lemma dummettAlgebra_zero {H : Type*} [HeytingAlgebra H] (j : Nucleus H) :
-    (dummettAlgebra j).zero = ⊥ := rfl
+    (dummettAlgebra j).zero = j ⊥ := rfl
 
 /-- Top element of `dummettAlgebra j` is `⊤`. -/
 @[simp, grind =]
@@ -979,10 +1004,10 @@ lemma dummettAlgebra_one {H : Type*} [HeytingAlgebra H] (j : Nucleus H) :
 lemma dummettAlgebra_and {H : Type*} [HeytingAlgebra H] (j : Nucleus H) (a b : H) :
     (dummettAlgebra j).and a b = a ⊓ b := rfl
 
-/-- Disjunction in `dummettAlgebra j` is `⊔`. -/
+/-- Disjunction in `dummettAlgebra j` is `j (a ⊔ b)`. -/
 @[simp, grind =]
 lemma dummettAlgebra_or {H : Type*} [HeytingAlgebra H] (j : Nucleus H) (a b : H) :
-    (dummettAlgebra j).or a b = a ⊔ b := rfl
+    (dummettAlgebra j).or a b = j (a ⊔ b) := rfl
 
 /-- Implication in `dummettAlgebra j` is `a ⇨ j b`. -/
 @[simp, grind =]
@@ -1003,12 +1028,14 @@ theorem map_eval_dummettAlgebra {P H : Type*} [HeytingAlgebra H] (j : Nucleus H)
       (φ.eval (fun p ↦ NuclearFixpoint.restrict j (v p))).val := by
   induction φ with
   | var p => rfl
-  | bot => rfl
+  | bot =>
+    simp only [AlgebraicInterpretation.eval_bot, dummettAlgebra_zero, j.idempotent,
+      IntFormula.eval_bot, NuclearFixpoint.val_bot]
   | and φ ψ ihφ ihψ =>
     simp only [AlgebraicInterpretation.eval_and, dummettAlgebra_and, j.map_inf, ihφ, ihψ,
       IntFormula.eval_and, NuclearFixpoint.val_inf]
   | or φ ψ ihφ ihψ =>
-    simp only [AlgebraicInterpretation.eval_or, dummettAlgebra_or, IntFormula.eval_or,
+    simp only [AlgebraicInterpretation.eval_or, dummettAlgebra_or, j.idempotent, IntFormula.eval_or,
       NuclearFixpoint.val_sup, ← ihφ, ← ihψ, nucleus_sup_nucleus_eq]
   | imp φ ψ ihφ ihψ =>
     simp only [AlgebraicInterpretation.eval_imp, dummettAlgebra_imp, IntFormula.eval_imp,
@@ -1025,7 +1052,7 @@ theorem map_eval_dummettAlgebra_sublocale {P H : Type*} [Order.Frame H] (j : Nuc
   | var p =>
     rw [AlgebraicInterpretation.eval_var, IntFormula.eval_var, Nucleus.restrict_toSublocale]
   | bot =>
-    rw [AlgebraicInterpretation.eval_bot, dummettAlgebra_zero, IntFormula.eval_bot,
+    rw [AlgebraicInterpretation.eval_bot, dummettAlgebra_zero, j.idempotent, IntFormula.eval_bot,
       Sublocale.coe_bot_carrier, Nucleus.toNucleus_toSublocale]
   | and φ ψ ihφ ihψ =>
     rw [AlgebraicInterpretation.eval_and, dummettAlgebra_and, j.map_inf, ihφ, ihψ,
@@ -1039,7 +1066,7 @@ theorem map_eval_dummettAlgebra_sublocale {P H : Type*} [Order.Frame H] (j : Nuc
       rw [map_sup, ha, hb]
     have hsup : ((a ⊔ b : j.toSublocale) : H) = j (a.1 ⊔ b.1) := by
       rw [hab, Nucleus.restrict_toSublocale]
-    rw [AlgebraicInterpretation.eval_or, dummettAlgebra_or, IntFormula.eval_or]
+    rw [AlgebraicInterpretation.eval_or, dummettAlgebra_or, j.idempotent, IntFormula.eval_or]
     change j ((dummettAlgebra j).eval v φ ⊔ (dummettAlgebra j).eval v ψ) =
       ((a ⊔ b : j.toSublocale) : H)
     rw [hsup, ← ihφ, ← ihψ, nucleus_sup_nucleus_eq]
@@ -1064,8 +1091,10 @@ theorem eval_dummettAlgebra_eq_one_of_intProvable {P H : Type*} [HeytingAlgebra 
       ih₂ hφ.and_elim_right, inf_top_eq]
   | or φ₁ φ₂ ih₁ ih₂ =>
     rcases IntProvable.empty_or_iff.mp hφ with h₁ | h₂
-    · rw [AlgebraicInterpretation.eval_or, dummettAlgebra_or, ih₁ h₁, top_sup_eq]
-    · rw [AlgebraicInterpretation.eval_or, dummettAlgebra_or, ih₂ h₂, sup_top_eq]
+    · rw [AlgebraicInterpretation.eval_or, dummettAlgebra_or, ih₁ h₁, top_sup_eq,
+        top_le_iff.mp j.le_apply]
+    · rw [AlgebraicInterpretation.eval_or, dummettAlgebra_or, ih₂ h₂, sup_top_eq,
+        top_le_iff.mp j.le_apply]
   | imp φ₁ φ₂ _ _ =>
     let w : P → NuclearFixpoint j := fun p ↦ NuclearFixpoint.restrict j (v p)
     have htop : ((φ₁.imp φ₂).eval w).val = ⊤ := by
@@ -1077,7 +1106,8 @@ private lemma eval_dummettAlgebra_bot {P H : Type*} [HeytingAlgebra H] (v : P �
     (φ : IntFormula P) :
     (dummettAlgebra (⊥ : Nucleus H)).eval v φ = φ.eval v := by
   induction φ with
-  | var _ | bot => rfl
+  | var _ => rfl
+  | bot => simp
   | and a b iha ihb => simp [iha, ihb]
   | or a b iha ihb => simp [iha, ihb]
   | imp a b iha ihb => simp [iha, ihb]
@@ -1196,26 +1226,12 @@ theorem heytingAlgebra_consistentWith {P H : Type*} [HeytingAlgebra H] :
     exact inf_eq_left.mp hψ
   | mp _ _ ih₁ ih₂ =>
     exact (inf_eq_left.mpr ih₂) ▸ le_himp_iff.mp ih₁
-  | axI1 a b =>
-    exact le_top.trans (IntProvable.eval_eq_top (.axI1 a b) (IntFormula.modelsTheory_empty v)).ge
-  | axI2 a b d =>
-    exact le_top.trans
-      (IntProvable.eval_eq_top (.axI2 a b d) (IntFormula.modelsTheory_empty v)).ge
-  | axC1 a b =>
-    exact le_top.trans (IntProvable.eval_eq_top (.axC1 a b) (IntFormula.modelsTheory_empty v)).ge
-  | axC2 a b =>
-    exact le_top.trans (IntProvable.eval_eq_top (.axC2 a b) (IntFormula.modelsTheory_empty v)).ge
-  | axC3 a b =>
-    exact le_top.trans (IntProvable.eval_eq_top (.axC3 a b) (IntFormula.modelsTheory_empty v)).ge
-  | axD1 a b =>
-    exact le_top.trans (IntProvable.eval_eq_top (.axD1 a b) (IntFormula.modelsTheory_empty v)).ge
-  | axD2 a b =>
-    exact le_top.trans (IntProvable.eval_eq_top (.axD2 a b) (IntFormula.modelsTheory_empty v)).ge
-  | axD3 a b d =>
-    exact le_top.trans
-      (IntProvable.eval_eq_top (.axD3 a b d) (IntFormula.modelsTheory_empty v)).ge
-  | axEFQ a =>
-    exact le_top.trans (IntProvable.eval_eq_top (.axEFQ a) (IntFormula.modelsTheory_empty v)).ge
+  | axI1 _ _ | axI2 _ _ _ | axC1 _ _ | axC2 _ _ | axC3 _ _
+  | axD1 _ _ | axD2 _ _ | axD3 _ _ _ | axEFQ _ =>
+    refine le_top.trans (IntProvable.eval_eq_top ?_ (IntFormula.modelsTheory_empty v)).ge
+    first
+      | exact .axI1 _ _ | exact .axI2 _ _ _ | exact .axC1 _ _ | exact .axC2 _ _
+      | exact .axC3 _ _ | exact .axD1 _ _ | exact .axD2 _ _ | exact .axD3 _ _ _ | exact .axEFQ _
 
 /-- Every Boolean algebra yields an algebraic interpretation consistent with
 `ClassicIntProvable`. -/
@@ -1277,5 +1293,205 @@ theorem exists_nontrivial_consistent_boolean_algebraicInterpretation :
       A_alg.ConsistentWith (ClassicIntProvable (P := ℕ)) :=
   ⟨Bool, inferInstance, AlgebraicInterpretation.ofBooleanAlgebra Bool,
     booleanAlgebra_consistentWith⟩
+
+/-! ### Primitive-`⊤` Algebraic Syntax and Evaluation (Section 4, Footnote 7) -/
+
+section PrimitiveTopAlgebraicSyntax
+
+/-- Propositional syntax algebra in the Section 4 signature `{0, 1, ∧, ∨, →}` with a primitive
+syntactic verum constant `top` (`⊤`), interpreted by `A_alg.one`. -/
+inductive AlgIntFormula (P : Type u) : Type u where
+  /-- Atomic propositional variable `p : P`. -/
+  | var (p : P) : AlgIntFormula P
+  /-- Primitive syntactic falsum constant `⊥` (`0`). -/
+  | bot : AlgIntFormula P
+  /-- Primitive syntactic verum constant `⊤` (`1`). -/
+  | top : AlgIntFormula P
+  /-- Binary conjunction `φ ∧ ψ`. -/
+  | and (φ ψ : AlgIntFormula P) : AlgIntFormula P
+  /-- Binary disjunction `φ ∨ ψ`. -/
+  | or (φ ψ : AlgIntFormula P) : AlgIntFormula P
+  /-- Binary implication `φ → ψ`. -/
+  | imp (φ ψ : AlgIntFormula P) : AlgIntFormula P
+  deriving DecidableEq
+
+/-- Definitional translation from `AlgIntFormula P` to `IntFormula P` sending `top` to `⊥ → ⊥`. -/
+@[expose] def AlgIntFormula.toIntFormula {P : Type*} : AlgIntFormula P → IntFormula P
+  | .var p => .var p | .bot => .bot | .top => IntFormula.top
+  | .and φ ψ => φ.toIntFormula.and ψ.toIntFormula
+  | .or φ ψ => φ.toIntFormula.or ψ.toIntFormula
+  | .imp φ ψ => φ.toIntFormula.imp ψ.toIntFormula
+
+/-- Canonical embedding of `IntFormula P` into the primitive-`⊤` syntax `AlgIntFormula P`. -/
+@[expose] def AlgIntFormula.ofIntFormula {P : Type*} : IntFormula P → AlgIntFormula P
+  | .var p => .var p | .bot => .bot
+  | .and φ ψ => .and (ofIntFormula φ) (ofIntFormula ψ)
+  | .or φ ψ => .or (ofIntFormula φ) (ofIntFormula ψ)
+  | .imp φ ψ => .imp (ofIntFormula φ) (ofIntFormula ψ)
+
+/-- `AlgIntFormula.toIntFormula` is a left inverse to `AlgIntFormula.ofIntFormula`. -/
+@[simp]
+lemma AlgIntFormula.toIntFormula_ofIntFormula {P : Type*} (φ : IntFormula P) :
+    (AlgIntFormula.ofIntFormula φ).toIntFormula = φ := by
+  induction φ <;> simp [AlgIntFormula.ofIntFormula, AlgIntFormula.toIntFormula, *]
+
+/-- Intuitionistic provability over `AlgIntFormula P`. -/
+@[expose] def AlgIntFormula.IntProvable {P : Type*}
+    (Γ : Set (AlgIntFormula P)) (φ : AlgIntFormula P) : Prop :=
+  _root_.IntProvable (AlgIntFormula.toIntFormula '' Γ) φ.toIntFormula
+
+/-- Classical provability over `AlgIntFormula P`. -/
+@[expose] def AlgIntFormula.ClassicIntProvable {P : Type*}
+    (Γ : Set (AlgIntFormula P)) (φ : AlgIntFormula P) : Prop :=
+  _root_.ClassicIntProvable (AlgIntFormula.toIntFormula '' Γ) φ.toIntFormula
+
+/-- Syntactic verum `AlgIntFormula.top` is intuitionistically provable from `∅`. -/
+theorem AlgIntFormula.intProvable_top {P : Type*} :
+    AlgIntFormula.IntProvable (P := P) ∅ .top := by
+  simpa [AlgIntFormula.IntProvable, AlgIntFormula.toIntFormula, IntFormula.top_def] using
+    _root_.IntProvable.top
+
+/-- Recursive evaluation of `φ : AlgIntFormula P` in `A_alg`, sending `.top` to `A_alg.one`. -/
+@[expose] def AlgebraicInterpretation.evalAlg {P A : Type*} (A_alg : AlgebraicInterpretation A)
+    (v : P → A) : AlgIntFormula P → A
+  | .var p => v p | .bot => A_alg.zero | .top => A_alg.one
+  | .and φ ψ => A_alg.and (A_alg.evalAlg v φ) (A_alg.evalAlg v ψ)
+  | .or φ ψ => A_alg.or (A_alg.evalAlg v φ) (A_alg.evalAlg v ψ)
+  | .imp φ ψ => A_alg.imp (A_alg.evalAlg v φ) (A_alg.evalAlg v ψ)
+
+/-- Evaluation of `AlgIntFormula.ofIntFormula φ` under `evalAlg` agrees with `eval`. -/
+@[simp]
+lemma AlgebraicInterpretation.evalAlg_ofIntFormula {P A : Type*}
+    (A_alg : AlgebraicInterpretation A) (v : P → A) (φ : IntFormula P) :
+    A_alg.evalAlg v (AlgIntFormula.ofIntFormula φ) = A_alg.eval v φ := by
+  induction φ <;> simp [AlgIntFormula.ofIntFormula, AlgebraicInterpretation.evalAlg, *]
+
+/-- Whenever `A_alg.imp A_alg.zero A_alg.zero = A_alg.one`, `evalAlg` agrees with `eval` along
+`AlgIntFormula.toIntFormula`. -/
+lemma AlgebraicInterpretation.evalAlg_eq_eval_toIntFormula {P A : Type*}
+    {A_alg : AlgebraicInterpretation A} (h_top : A_alg.imp A_alg.zero A_alg.zero = A_alg.one)
+    (v : P → A) (φ : AlgIntFormula P) :
+    A_alg.evalAlg v φ = A_alg.eval v φ.toIntFormula := by
+  induction φ with
+  | var _ | bot => rfl
+  | top => simp [AlgebraicInterpretation.evalAlg, AlgIntFormula.toIntFormula,
+      IntFormula.top_def, h_top]
+  | and _ _ ih₁ ih₂ | or _ _ ih₁ ih₂ | imp _ _ ih₁ ih₂ =>
+    simp [AlgebraicInterpretation.evalAlg, AlgIntFormula.toIntFormula, ih₁, ih₂]
+
+/-- Inequality-based consistency of `A_alg` with a consequence relation on `AlgIntFormula P`. -/
+@[expose] def AlgebraicInterpretation.ConsistentWithAlg {P A : Type*}
+    (A_alg : AlgebraicInterpretation A)
+    (entails : Set (AlgIntFormula P) → AlgIntFormula P → Prop) : Prop :=
+  ∀ (Γ : Finset (AlgIntFormula P)) (φ : AlgIntFormula P), entails (↑Γ) φ →
+    ∀ (v : P → A) (c : A),
+      (∀ ψ ∈ Γ, A_alg.le c (A_alg.evalAlg v ψ)) → A_alg.le c (A_alg.evalAlg v φ)
+
+/-- Consistency with `AlgIntFormula.IntProvable` is equivalent to consistency with `IntProvable`. -/
+theorem AlgebraicInterpretation.consistentWithAlg_iff_consistentWith_intProvable
+    {P A : Type*} (A_alg : AlgebraicInterpretation A) :
+    A_alg.ConsistentWithAlg (AlgIntFormula.IntProvable (P := P)) ↔
+      A_alg.ConsistentWith (IntProvable (P := P)) := by
+  classical
+  refine ⟨fun h Γ φ hΓ v c hc ↦ ?_, fun h Γ φ hΓ v c hc ↦ ?_⟩
+  · have hΓ' : AlgIntFormula.IntProvable (↑(Γ.image AlgIntFormula.ofIntFormula))
+        (AlgIntFormula.ofIntFormula φ) := by
+      simpa [AlgIntFormula.IntProvable, Finset.coe_image, Set.image_image] using hΓ
+    have hle := h (Γ.image AlgIntFormula.ofIntFormula) (AlgIntFormula.ofIntFormula φ) hΓ' v c
+      fun ψ hψ ↦ by
+        rcases Finset.mem_image.mp hψ with ⟨α, hα, rfl⟩
+        simpa using hc α hα
+    simpa using hle
+  · have htop : A_alg.imp A_alg.zero A_alg.zero = A_alg.one := by
+      have h0 := A_alg.eval_eq_one_of_entails_empty h IntProvable.top (fun _ ↦ A_alg.zero)
+      simpa [IntFormula.top_def] using h0
+    rw [A_alg.evalAlg_eq_eval_toIntFormula htop v φ]
+    exact h (Γ.image AlgIntFormula.toIntFormula) φ.toIntFormula
+      (by simpa [AlgIntFormula.IntProvable, Finset.coe_image] using hΓ) v c fun ψ hψ ↦ by
+        rcases Finset.mem_image.mp hψ with ⟨α, hα, rfl⟩
+        rw [← A_alg.evalAlg_eq_eval_toIntFormula htop v α]
+        exact hc α hα
+
+/-- Consistency with `AlgIntFormula.ClassicIntProvable` is equivalent to consistency with
+`ClassicIntProvable`. -/
+theorem AlgebraicInterpretation.consistentWithAlg_iff_consistentWith_classicIntProvable
+    {P A : Type*} (A_alg : AlgebraicInterpretation A) :
+    A_alg.ConsistentWithAlg (AlgIntFormula.ClassicIntProvable (P := P)) ↔
+      A_alg.ConsistentWith (ClassicIntProvable (P := P)) := by
+  classical
+  refine ⟨fun h Γ φ hΓ v c hc ↦ ?_, fun h Γ φ hΓ v c hc ↦ ?_⟩
+  · have hΓ' : AlgIntFormula.ClassicIntProvable (↑(Γ.image AlgIntFormula.ofIntFormula))
+        (AlgIntFormula.ofIntFormula φ) := by
+      simpa [AlgIntFormula.ClassicIntProvable, Finset.coe_image, Set.image_image] using hΓ
+    have hle := h (Γ.image AlgIntFormula.ofIntFormula) (AlgIntFormula.ofIntFormula φ) hΓ' v c
+      fun ψ hψ ↦ by
+        rcases Finset.mem_image.mp hψ with ⟨α, hα, rfl⟩
+        simpa using hc α hα
+    simpa using hle
+  · have htop : A_alg.imp A_alg.zero A_alg.zero = A_alg.one := by
+      have h0 := A_alg.eval_eq_one_of_entails_empty h IntProvable.top.toClassic (fun _ ↦ A_alg.zero)
+      simpa [IntFormula.top_def] using h0
+    rw [A_alg.evalAlg_eq_eval_toIntFormula htop v φ]
+    exact h (Γ.image AlgIntFormula.toIntFormula) φ.toIntFormula
+      (by simpa [AlgIntFormula.ClassicIntProvable, Finset.coe_image] using hΓ) v c fun ψ hψ ↦ by
+        rcases Finset.mem_image.mp hψ with ⟨α, hα, rfl⟩
+        rw [← A_alg.evalAlg_eq_eval_toIntFormula htop v α]
+        exact hc α hα
+
+/-- Biconditional algebraic categoricity for `IntProvable` (Theorem 4.3(1)). -/
+theorem algebraicCategoricity_ipc_iff {P A : Type*} [Infinite P]
+    (A_alg : AlgebraicInterpretation A) :
+    A_alg.ConsistentWith (IntProvable (P := P)) ↔
+      ∃ inst : HeytingAlgebra A, @AlgebraicInterpretation.ofHeytingAlgebra A inst = A_alg :=
+  ⟨algebraicCategoricity_ipc_of_infinite A_alg, fun ⟨_, h⟩ ↦
+    h ▸ heytingAlgebra_consistentWith⟩
+
+/-- Biconditional algebraic categoricity for `ClassicIntProvable` (Theorem 4.3(2)). -/
+theorem algebraicCategoricity_cpc_iff {P A : Type*} [Infinite P]
+    (A_alg : AlgebraicInterpretation A) :
+    A_alg.ConsistentWith (ClassicIntProvable (P := P)) ↔
+      ∃ inst : BooleanAlgebra A, @AlgebraicInterpretation.ofBooleanAlgebra A inst = A_alg :=
+  ⟨algebraicCategoricity_cpc_of_infinite A_alg, fun ⟨_, h⟩ ↦
+    h ▸ booleanAlgebra_consistentWith⟩
+
+/-- Biconditional algebraic categoricity for primitive-`⊤` `AlgIntFormula.IntProvable`. -/
+theorem algebraicCategoricity_alg_ipc_iff {P A : Type*} [Infinite P]
+    (A_alg : AlgebraicInterpretation A) :
+    A_alg.ConsistentWithAlg (AlgIntFormula.IntProvable (P := P)) ↔
+      ∃ inst : HeytingAlgebra A, @AlgebraicInterpretation.ofHeytingAlgebra A inst = A_alg :=
+  A_alg.consistentWithAlg_iff_consistentWith_intProvable.trans
+    (algebraicCategoricity_ipc_iff A_alg)
+
+/-- Biconditional algebraic categoricity for primitive-`⊤` `AlgIntFormula.ClassicIntProvable`. -/
+theorem algebraicCategoricity_alg_cpc_iff {P A : Type*} [Infinite P]
+    (A_alg : AlgebraicInterpretation A) :
+    A_alg.ConsistentWithAlg (AlgIntFormula.ClassicIntProvable (P := P)) ↔
+      ∃ inst : BooleanAlgebra A, @AlgebraicInterpretation.ofBooleanAlgebra A inst = A_alg :=
+  A_alg.consistentWithAlg_iff_consistentWith_classicIntProvable.trans
+    (algebraicCategoricity_cpc_iff A_alg)
+
+/-- Every intuitionistically provable primitive-`⊤` formula evaluates to `⊤` in
+`dummettAlgebra j`. -/
+theorem evalAlg_dummettAlgebra_eq_one_of_intProvable {P H : Type*} [HeytingAlgebra H]
+    (j : Nucleus H) {φ : AlgIntFormula P}
+    (hφ : AlgIntFormula.IntProvable ∅ φ) (v : P → H) :
+    (dummettAlgebra j).evalAlg v φ = ⊤ := by
+  have htop : (dummettAlgebra j).imp (dummettAlgebra j).zero (dummettAlgebra j).zero =
+      (dummettAlgebra j).one := by
+    simp [dummettAlgebra, j.idempotent]
+  rw [(dummettAlgebra j).evalAlg_eq_eval_toIntFormula htop v φ]
+  exact eval_dummettAlgebra_eq_one_of_intProvable j
+    (by simpa [AlgIntFormula.IntProvable] using hφ) v
+
+/-- On `Fin 3` with `Nucleus.closedNucleus 1`, `dummettAlgebra` is not consistent with
+`AlgIntFormula.IntProvable`. -/
+theorem not_consistentWithAlg_dummettAlgebra_fin3 :
+    ¬ (@dummettAlgebra (Fin 3) Order.Frame.toHeytingAlgebra
+      (Nucleus.closedNucleus (1 : Fin 3))).ConsistentWithAlg
+      (AlgIntFormula.IntProvable (P := ℕ)) := by
+  rw [AlgebraicInterpretation.consistentWithAlg_iff_consistentWith_intProvable]
+  exact not_consistentWith_dummettAlgebra_fin3
+
+end PrimitiveTopAlgebraicSyntax
 
 end Papers.arxiv_2207_14705

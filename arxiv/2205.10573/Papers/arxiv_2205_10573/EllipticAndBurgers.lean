@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Ivan Oseledets,
-   "Spectral Neural Operators", arXiv:2205.10573 (v1), https://arxiv.org/abs/2205.10573.
+   "Spectral Neural Operators", arXiv:2205.10573 (v2), https://arxiv.org/abs/2205.10573.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalization of the 1D and 2D smooth Darcy elliptic boundary-value benchmark problems and the
 conservative flux-form viscous Burgers residual bridge from V. Fanaskov and I. Oseledets,
-*Spectral Neural Operators* (`arXiv:2205.10573v1`) under standard Lean axioms:
+*Spectral Neural Operators* (`arXiv:2205.10573v2`) under standard Lean axioms:
 
 1. **1D Darcy elliptic BVP**: smooth uniformly elliptic coefficient `darcyCoeff1D`
    (`1 < k(x) < 21`), exact classical solution `elliptic1DSol` of `-(k(x) u'(x))' = 1` on `[-1, 1]`
@@ -55,16 +55,16 @@ conservative flux-form viscous Burgers residual bridge from V. Fanaskov and I. O
 
 ## Source correspondence
 
-* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v1`
-  (`https://arxiv.org/abs/2205.10573`, CC0 1.0): Section 5 (`\label{section:Equations}`, and the 1D
-  viscous Burgers equation in `\label{subsubsection:Burgers_equation}`).
+* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v2`
+  (`https://arxiv.org/abs/2205.10573`, CC0 1.0): Section 5 (Numerical examples), Section 5.1.3
+  (Elliptic equation, Eqs. (7)–(8)), and Section 5.1.4 (1D viscous Burgers equation).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_10573
 
@@ -87,15 +87,16 @@ private lemma contDiff_tanh : ContDiff ℝ (⊤ : ℕ∞) Real.tanh := by
 /-! ### 1D Smooth Darcy Elliptic Boundary-Value Problem -/
 
 /-- Smooth 1D Darcy diffusion coefficient `k(x) = 10 * (tanh(g(x)) + 1) + 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def darcyCoeff1D (g : ℝ → ℝ) (x : ℝ) : ℝ := 10 * (Real.tanh (g x) + 1) + 1
 
 /-- Definitional expansion of `darcyCoeff1D`. -/
-theorem darcyCoeff1D_def (g : ℝ → ℝ) : darcyCoeff1D g = fun x ↦ 10 * (Real.tanh (g x) + 1) + 1 :=
+theorem darcyCoeff1D_def (g : ℝ → ℝ) : darcyCoeff1D g = fun x ↦ 10 * (Real.tanh (g x) + 1) + 1 := by
   rfl
 
 /-- Pointwise evaluation of `darcyCoeff1D`. -/
 @[simp, grind =] theorem darcyCoeff1D_apply (g : ℝ → ℝ) (x : ℝ) :
-    darcyCoeff1D g x = 10 * (Real.tanh (g x) + 1) + 1 := rfl
+    darcyCoeff1D g x = 10 * (Real.tanh (g x) + 1) + 1 := by rfl
 
 /-- Strict uniform ellipticity and upper bound `1 < darcyCoeff1D g x < 21` for all `x : ℝ`. -/
 theorem darcyCoeff1D_bounds (g : ℝ → ℝ) (x : ℝ) :
@@ -110,18 +111,19 @@ theorem continuous_darcyCoeff1D {g : ℝ → ℝ} (hg : Continuous g) : Continuo
 
 /-- Exact classical solution of the 1D Dirichlet elliptic BVP `-(k(x) u'(x))' = 1`,
 `u(-1) = u(1) = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def elliptic1DSol (k : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ y in (-1 : ℝ)..x,
     ((∫ s in (-1 : ℝ)..1, s / k s) / (∫ s in (-1 : ℝ)..1, 1 / k s) - y) / k y
 
 /-- Definitional expansion of `elliptic1DSol`. -/
 theorem elliptic1DSol_def (k : ℝ → ℝ) : elliptic1DSol k = fun x ↦ ∫ y in (-1 : ℝ)..x,
-    ((∫ s in (-1 : ℝ)..1, s / k s) / (∫ s in (-1 : ℝ)..1, 1 / k s) - y) / k y := rfl
+    ((∫ s in (-1 : ℝ)..1, s / k s) / (∫ s in (-1 : ℝ)..1, 1 / k s) - y) / k y := by rfl
 
 /-- Pointwise evaluation of `elliptic1DSol`. -/
 @[simp, grind =] theorem elliptic1DSol_apply (k : ℝ → ℝ) (x : ℝ) : elliptic1DSol k x =
     ∫ y in (-1 : ℝ)..x,
-      ((∫ s in (-1 : ℝ)..1, s / k s) / (∫ s in (-1 : ℝ)..1, 1 / k s) - y) / k y := rfl
+      ((∫ s in (-1 : ℝ)..1, s / k s) / (∫ s in (-1 : ℝ)..1, 1 / k s) - y) / k y := by rfl
 
 /-- Left homogeneous Dirichlet boundary value `elliptic1DSol k (-1) = 0`. -/
 theorem elliptic1DSol_neg_one (k : ℝ → ℝ) : elliptic1DSol k (-1) = 0 := by
@@ -237,15 +239,16 @@ theorem elliptic1D_unique {k u v : ℝ → ℝ} (hk_pos : ∀ x ∈ Set.Ioo (-1 
 
 /-- 1D factor `k(x) = 3 * (tanh(g(x)) + 1) + 1` of the separable 2D Darcy diffusion
 coefficient. -/
+@[nolint defsWithUnderscore]
 noncomputable def darcyCoeff2DFactor (g : ℝ → ℝ) (x : ℝ) : ℝ := 3 * (Real.tanh (g x) + 1) + 1
 
 /-- Definitional expansion of `darcyCoeff2DFactor`. -/
 theorem darcyCoeff2DFactor_def (g : ℝ → ℝ) :
-    darcyCoeff2DFactor g = fun x ↦ 3 * (Real.tanh (g x) + 1) + 1 := rfl
+    darcyCoeff2DFactor g = fun x ↦ 3 * (Real.tanh (g x) + 1) + 1 := by rfl
 
 /-- Pointwise evaluation of `darcyCoeff2DFactor`. -/
 @[simp, grind =] theorem darcyCoeff2DFactor_apply (g : ℝ → ℝ) (x : ℝ) :
-    darcyCoeff2DFactor g x = 3 * (Real.tanh (g x) + 1) + 1 := rfl
+    darcyCoeff2DFactor g x = 3 * (Real.tanh (g x) + 1) + 1 := by rfl
 
 /-- Strict uniform bounds `1 < darcyCoeff2DFactor g x < 7` for all `x : ℝ`. -/
 theorem darcyCoeff2DFactor_bounds (g : ℝ → ℝ) (x : ℝ) :
@@ -255,16 +258,17 @@ theorem darcyCoeff2DFactor_bounds (g : ℝ → ℝ) (x : ℝ) :
 
 /-- Separable 2D Darcy diffusion coefficient
 `a(x, y) = darcyCoeff2DFactor g₁ x * darcyCoeff2DFactor g₂ y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def darcyCoeff2D (g₁ g₂ : ℝ → ℝ) (x y : ℝ) : ℝ :=
   darcyCoeff2DFactor g₁ x * darcyCoeff2DFactor g₂ y
 
 /-- Definitional expansion of `darcyCoeff2D`. -/
 theorem darcyCoeff2D_def (g₁ g₂ : ℝ → ℝ) :
-    darcyCoeff2D g₁ g₂ = fun x y ↦ darcyCoeff2DFactor g₁ x * darcyCoeff2DFactor g₂ y := rfl
+    darcyCoeff2D g₁ g₂ = fun x y ↦ darcyCoeff2DFactor g₁ x * darcyCoeff2DFactor g₂ y := by rfl
 
 /-- Pointwise evaluation of `darcyCoeff2D`. -/
 @[simp, grind =] theorem darcyCoeff2D_apply (g₁ g₂ : ℝ → ℝ) (x y : ℝ) :
-    darcyCoeff2D g₁ g₂ x y = darcyCoeff2DFactor g₁ x * darcyCoeff2DFactor g₂ y := rfl
+    darcyCoeff2D g₁ g₂ x y = darcyCoeff2DFactor g₁ x * darcyCoeff2DFactor g₂ y := by rfl
 
 /-- Strict uniform ellipticity and upper bound `1 < darcyCoeff2D g₁ g₂ x y < 49` on `ℝ²`. -/
 theorem darcyCoeff2D_bounds (g₁ g₂ : ℝ → ℝ) (x y : ℝ) :
@@ -275,6 +279,7 @@ theorem darcyCoeff2D_bounds (g₁ g₂ : ℝ → ℝ) (x y : ℝ) :
 
 /-- 2D divergence-form elliptic operator
 `L_a u(x, y) = -∂_x(a(x, y) ∂_x u(x, y)) - ∂_y(a(x, y) ∂_y u(x, y))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def elliptic2DOp (a u : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   -deriv (fun s ↦ a s y * deriv (fun τ ↦ u τ y) s) x -
     deriv (fun s ↦ a x s * deriv (fun τ ↦ u x τ) s) y
@@ -282,12 +287,12 @@ noncomputable def elliptic2DOp (a u : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
 /-- Definitional expansion of `elliptic2DOp`. -/
 theorem elliptic2DOp_def (a u : ℝ → ℝ → ℝ) : elliptic2DOp a u = fun x y ↦
     -deriv (fun s ↦ a s y * deriv (fun τ ↦ u τ y) s) x -
-      deriv (fun s ↦ a x s * deriv (fun τ ↦ u x τ) s) y := rfl
+      deriv (fun s ↦ a x s * deriv (fun τ ↦ u x τ) s) y := by rfl
 
 /-- Pointwise evaluation of `elliptic2DOp`. -/
 @[simp, grind =] theorem elliptic2DOp_apply (a u : ℝ → ℝ → ℝ) (x y : ℝ) :
     elliptic2DOp a u x y = -deriv (fun s ↦ a s y * deriv (fun τ ↦ u τ y) s) x -
-      deriv (fun s ↦ a x s * deriv (fun τ ↦ u x τ) s) y := rfl
+      deriv (fun s ↦ a x s * deriv (fun τ ↦ u x τ) s) y := by rfl
 
 private lemma ibp_zero_boundary_1D {J w : ℝ → ℝ} (hJ : ContDiff ℝ 1 J) (hw : ContDiff ℝ 1 w)
     (hw_bc : w (-1) = 0 ∧ w 1 = 0) :
@@ -441,6 +446,7 @@ theorem elliptic2DOp_energy_coercive {g₁ g₂ : ℝ → ℝ}
 
 /-- Conservative flux-form residual `∂_t u(x, t) + (1 / 2) ∂_x(u(x, t)^2) - ν ∂_{xx} u(x, t)` of the
 1D viscous Burgers equation. -/
+@[nolint defsWithUnderscore]
 noncomputable def burgersFluxResidual (ν : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   deriv (fun s ↦ u x s) t + (1 / 2) * deriv (fun y ↦ (u y t) ^ 2) x -
     ν * deriv (deriv (fun y ↦ u y t)) x
@@ -448,13 +454,13 @@ noncomputable def burgersFluxResidual (ν : ℝ) (u : ℝ → ℝ → ℝ) (x t 
 /-- Definitional expansion of `burgersFluxResidual`. -/
 theorem burgersFluxResidual_def (ν : ℝ) (u : ℝ → ℝ → ℝ) : burgersFluxResidual ν u = fun x t ↦
     deriv (fun s ↦ u x s) t + (1 / 2) * deriv (fun y ↦ (u y t) ^ 2) x -
-      ν * deriv (deriv (fun y ↦ u y t)) x := rfl
+      ν * deriv (deriv (fun y ↦ u y t)) x := by rfl
 
 /-- Pointwise evaluation of `burgersFluxResidual`. -/
 @[simp, grind =] theorem burgersFluxResidual_apply (ν : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) :
     burgersFluxResidual ν u x t =
       deriv (fun s ↦ u x s) t + (1 / 2) * deriv (fun y ↦ (u y t) ^ 2) x -
-        ν * deriv (deriv (fun y ↦ u y t)) x := rfl
+        ν * deriv (deriv (fun y ↦ u y t)) x := by rfl
 
 /-- Exact pointwise agreement between the conservative flux-form Burgers residual
 `burgersFluxResidual` and `viscousBurgersResidual` whenever `y ↦ u y t` is differentiable at `x`. -/

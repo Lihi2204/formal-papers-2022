@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nizar El Idrissi and Samir Kabbaj,
    "Functions with a maximal number of finite invariant or internally-1-quasi-invariant sets or
-   supersets", arXiv:2210.11412, https://arxiv.org/abs/2210.11412 (2023). Original paper
+   supersets", arXiv:2210.11412v2, https://arxiv.org/abs/2210.11412 (2023). Original paper
    copyright (c) 2023 Nizar El Idrissi and Samir Kabbaj, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -56,7 +56,7 @@ Corresponds to `article.tex`, Section 5.1 (lines 477–520):
   `exists_apply_w_mem_of_forall_intOneQuasiInvariant_finset`,
   `not_forall_apply_w_notMem_of_forall_intOneQuasiInvariant_finset`,
   `exists_fixedPointFree_intOneQuasiInvariant_finThree`.
-- Proposition `\label{propBetaAllP*I}` (lines 485–520):
+- Proposition 5.1 (`article.tex:485–520`):
   `IsFinsetQuasiInvariantCase1`, `IsFinsetQuasiInvariantCase2`,
   `not_isFinsetQuasiInvariantCase1_and_case2`, `forall_intOneQuasiInvariant_finset_map_cases`,
   `forall_intOneQuasiInvariant_finset_iff`, `forall_isIntOneQuasiInvariant_finset_iff`.
@@ -97,7 +97,7 @@ lemma isFinsetQuasiInvariantCase1_iff {I : Type*} {β : I → I} {w : NonemptyFi
         β a = b ∧ β b = c ∧ (∀ x : I, x ≠ a → x ≠ b → β x = x) ∧
         ∀ s : NonemptyFinset I, w s ∈ s.1 ∧
           (a ∈ s.1 → b ∉ s.1 → w s = a) ∧
-          (b ∈ s.1 → c ∉ s.1 → w s = b) := Iff.rfl
+          (b ∈ s.1 → c ∉ s.1 → w s = b) := by rfl
 
 /-- Three-cycle family for internally-`1`-quasi-invariant finite subsets: `β` acts as a 3-cycle
 on distinct points `a, b, c` (`a ↦ b ↦ c ↦ a`) and fixes every other point, while `w s ∈ s.1`
@@ -144,7 +144,7 @@ lemma isFinsetQuasiInvariantCase2_iff {I : Type*} {β : I → I} {w : NonemptyFi
           (c ∈ s.1 → a ∉ s.1 → b ∉ s.1 → w s = c) ∧
           (a ∈ s.1 → b ∈ s.1 → c ∉ s.1 → w s = b) ∧
           (a ∈ s.1 → c ∈ s.1 → b ∉ s.1 → w s = a) ∧
-          (b ∈ s.1 → c ∈ s.1 → a ∉ s.1 → w s = c) := Iff.rfl
+          (b ∈ s.1 → c ∈ s.1 → a ∉ s.1 → w s = c) := by rfl
 
 /-- Case 1 and Case 2 are mutually exclusive, since Case 1 has at most two non-fixed points
 whereas Case 2 has three distinct non-fixed points. -/
@@ -431,10 +431,12 @@ theorem forall_isIntOneQuasiInvariant_finset_iff_exists_w {I : Type*} {β : I �
         ∀ s : NonemptyFinset I, w s ∈ s.1 ∧ Set.MapsTo β ((s.1 : Set I) \ {w s}) s.1 := by
   constructor
   · intro h
+    simp only [isIntOneQuasiInvariant_iff] at h
     choose w hw_mem hw_img using h
     exact ⟨w, fun s ↦ ⟨Finset.mem_coe.mp (hw_mem s), Set.mapsTo_iff_image_subset.mpr (hw_img s)⟩⟩
   · rintro ⟨w, hw⟩ s
-    exact ⟨w s, Finset.mem_coe.mpr (hw s).1, Set.mapsTo_iff_image_subset.mp (hw s).2⟩
+    exact isIntOneQuasiInvariant_iff.mpr
+      ⟨w s, Finset.mem_coe.mpr (hw s).1, Set.mapsTo_iff_image_subset.mp (hw s).2⟩
 
 /-- Characterization of self-maps `β : I → I` for which every `s : NonemptyFinset I` is
 internally `1`-quasi-invariant when `3 ≤ ENat.card I`. -/

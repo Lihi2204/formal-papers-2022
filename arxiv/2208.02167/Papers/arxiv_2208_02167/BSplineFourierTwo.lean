@@ -54,13 +54,12 @@ relation for $m_{n,2}(u) - m_{n+2,2}(u)$.
 ## Source correspondence
 
 * `main.tex` (Section 3, lines 598–685 and 786–790):
-  - Proposition 3.4 and `\label{eq:mnd=2}` (lines 600–636):
+  - Proposition 3.4 (Eq. (3.2), lines 600–636):
     `bsplineFourierMean_two_eq_zero_of_abs_ge_one`, `integral_chebyshevU_mul_chebyshevU_sqrt`,
     `setIntegral_Ioo_chebyshevU_mul_chebyshevU_sqrt`, `integral_chebyshevU_div_mul_hPoly_two_sqrt`,
     `sub_pred_eq_kronecker_zero_iff`, `tendsto_bsplineFourierMean_two_cos`,
     `tendsto_bsplineFourierMean_two_chebyshevU`, `tendsto_bsplineFourierMean_two_chebyshevU_Icc`.
-  - Theorem 3.5, `\label{thm:mnd=2}`, `\label{eq:mnd=2Even}`, `\label{eq:mnd=2Odd}`, and
-    `\label{eq:m0d=2}` (lines 640–651): `bsplineFourierMean_two_even_cos`,
+  - Theorem 3.5 (Eqs. (3.3), (3.4), and (3.5), lines 640–651): `bsplineFourierMean_two_even_cos`,
     `bsplineFourierMean_two_odd_cos`, `bsplineFourierMean_two_zero`, `integral_torusBSpline_two`.
   - Proof of Theorem 3.5 (`f_0` and `f_1` Fourier sine series, lines 653–684):
     `tendsto_sum_sin_div_nat`, `tendsto_sum_alternating_sin_div_nat`,

@@ -11,14 +11,17 @@ module
 -/
 
 public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Inverse
 
 import Mathlib.Algebra.Polynomial.BigOperators
+import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Factorial.BigOperators
+import Mathlib.Data.Set.Finite.Basic
 import Mathlib.RingTheory.Polynomial.Vieta
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -52,6 +55,10 @@ Shi, McCance, and Zeng, "Enumeration of Random Walk Positions in $L_1$-norm ball
   `Papers.arxiv_2210_00408.coeff_sub_walkPosPoly`: explicit formulas for the leading and
   subleading coefficients of `walkPosPoly d`, along with the index-shift and recursive elementary
   symmetric sum identities.
+* `Papers.arxiv_2210_00408.walkCoeffClosedForm`,
+  `Papers.arxiv_2210_00408.coeff_sub_walkPosPoly_eq_walkCoeffClosedForm`: explicit
+  $\min(j + 1, d)$-term closed-form formula for $c(d, d - j)$ in terms of unsigned Stirling
+  numbers of the first kind `Nat.stirlingFirst`.
 
 ## Source correspondence
 
@@ -62,14 +69,15 @@ Shi, McCance, and Zeng, "Enumeration of Random Walk Positions in $L_1$-norm ball
   `eval_natCast_walkPosPoly`, `coeff_top_walkPosPoly`, `natDegree_walkPosPoly`,
   `coeff_sub_one_walkPosPoly`, `sum_mul_choose`, `sum_sq_mul_choose`, `sum_strictPairs_add`,
   `sum_strictPairs_mul`, `coeff_sub_two_walkPosPoly`, `coeff_sub_walkPosPoly`,
-  `sum_powersetCard_Icc_sub`, `sum_powersetCard_Icc_succ`.
+  `sum_powersetCard_Icc_sub`, `sum_powersetCard_Icc_succ`, `walkPosPoly_eq_sum_ascProd`,
+  `walkCoeffClosedForm`, `coeff_sub_walkPosPoly_eq_walkCoeffClosedForm`.
 
 ## Formalization Notes
 
 None for the results formalized in this file.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_00408
 
@@ -154,7 +162,7 @@ def seqGenFun (a : ℕ → ℕ → ℕ) (d : ℕ) : PowerSeries ℚ :=
 /-- Definitional equation for `seqGenFun`. -/
 theorem seqGenFun_def (a : ℕ → ℕ → ℕ) (d : ℕ) :
     seqGenFun a d = PowerSeries.mk fun n ↦ (a d n : ℚ) :=
-  rfl
+  (rfl)
 
 /-- The $n$th coefficient of `seqGenFun a d` is `a d n`. -/
 @[simp]
@@ -331,7 +339,7 @@ theorem walkPosPoly_def (d : ℕ) :
     walkPosPoly d = ((1 : ℚ) / (d ! : ℚ)) • ∑ k ∈ Finset.range d,
       ((d - 1).choose k : ℚ) •
         ∏ i ∈ Finset.Icc 1 d, (Polynomial.X - Polynomial.C ((k : ℚ) - i)) :=
-  rfl
+  (rfl)
 
 /-- Evaluating `walkPosPoly d` at a natural number $n$ recovers the binomial sum formula. -/
 theorem eval_natCast_walkPosPoly {d : ℕ} (n : ℕ) :
@@ -1064,5 +1072,215 @@ theorem sum_powersetCard_Icc_succ (a b : ℤ) {j : ℕ} (hj : 1 ≤ j) :
       simp [minElt, hne]
     have hs_mem : s ∈ t := hs_eq ▸ Finset.min'_mem t hne
     rw [← Finset.mul_prod_erase t (fun i ↦ (i : ℚ)) hs_mem]
+
+/-! ### Explicit Stirling-Number Closed Form for $c(d, d - j)$ -/
+
+private theorem powerSeries_walkGenFun_eq_sum {d : ℕ} (hd : 1 ≤ d) :
+    (1 + PowerSeries.X : PowerSeries ℚ) ^ (d - 1) *
+        ((1 - PowerSeries.X : PowerSeries ℚ) ^ (d + 1))⁻¹ =
+      ∑ m ∈ Finset.range d,
+        PowerSeries.C ((-1 : ℚ) ^ m * (2 : ℚ) ^ (d - 1 - m) * ((d - 1).choose m : ℚ)) *
+          ((1 - PowerSeries.X : PowerSeries ℚ) ^ (d - m + 1))⁻¹ := by
+  have h1x : (1 + PowerSeries.X : PowerSeries ℚ) =
+      -(1 - PowerSeries.X : PowerSeries ℚ) + PowerSeries.C (2 : ℚ) := by
+    rw [map_ofNat]
+    ring
+  rw [h1x, add_pow, Nat.sub_add_cancel hd, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun m hm ↦ ?_
+  have hmd : m < d := Finset.mem_range.mp hm
+  have hneg : (-(1 - PowerSeries.X : PowerSeries ℚ)) ^ m =
+      PowerSeries.C ((-1 : ℚ) ^ m) * (1 - PowerSeries.X : PowerSeries ℚ) ^ m := by
+    rw [neg_eq_neg_one_mul, mul_pow, ← map_one PowerSeries.C, ← map_neg PowerSeries.C,
+      ← map_pow PowerSeries.C]
+  have hpow2 : (PowerSeries.C (2 : ℚ)) ^ (d - 1 - m) * ((d - 1).choose m : PowerSeries ℚ) =
+      PowerSeries.C ((2 : ℚ) ^ (d - 1 - m) * ((d - 1).choose m : ℚ)) := by
+    rw [← map_pow, ← map_natCast PowerSeries.C, ← map_mul]
+  have hinv : (1 - PowerSeries.X : PowerSeries ℚ) ^ m *
+      ((1 - PowerSeries.X : PowerSeries ℚ) ^ (d + 1))⁻¹ =
+      ((1 - PowerSeries.X : PowerSeries ℚ) ^ (d - m + 1))⁻¹ := by
+    rw [PowerSeries.eq_inv_iff_mul_eq_one (by simp [constantCoeff_one_sub_X_pow])]
+    calc
+      (1 - PowerSeries.X : PowerSeries ℚ) ^ m *
+          ((1 - PowerSeries.X : PowerSeries ℚ) ^ (d + 1))⁻¹ *
+          (1 - PowerSeries.X : PowerSeries ℚ) ^ (d - m + 1)
+        = ((1 - PowerSeries.X : PowerSeries ℚ) ^ m *
+            (1 - PowerSeries.X : PowerSeries ℚ) ^ (d - m + 1)) *
+            ((1 - PowerSeries.X : PowerSeries ℚ) ^ (d + 1))⁻¹ := by ring
+      _ = (1 - PowerSeries.X : PowerSeries ℚ) ^ (d + 1) *
+            ((1 - PowerSeries.X : PowerSeries ℚ) ^ (d + 1))⁻¹ := by
+          rw [← pow_add, show m + (d - m + 1) = d + 1 by omega]
+      _ = 1 := PowerSeries.mul_inv_cancel _ (by simp [constantCoeff_one_sub_X_pow])
+  calc
+    (-(1 - PowerSeries.X : PowerSeries ℚ)) ^ m * (PowerSeries.C (2 : ℚ)) ^ (d - 1 - m) *
+        ((d - 1).choose m : PowerSeries ℚ) *
+        ((1 - PowerSeries.X : PowerSeries ℚ) ^ (d + 1))⁻¹
+      = (PowerSeries.C ((-1 : ℚ) ^ m) *
+          (PowerSeries.C ((2 : ℚ) ^ (d - 1 - m) * ((d - 1).choose m : ℚ)))) *
+          ((1 - PowerSeries.X : PowerSeries ℚ) ^ m *
+            ((1 - PowerSeries.X : PowerSeries ℚ) ^ (d + 1))⁻¹) := by
+        rw [hneg, mul_assoc _ ((PowerSeries.C (2 : ℚ)) ^ (d - 1 - m)), hpow2]
+        ring
+    _ = PowerSeries.C ((-1 : ℚ) ^ m * (2 : ℚ) ^ (d - 1 - m) * ((d - 1).choose m : ℚ)) *
+          ((1 - PowerSeries.X : PowerSeries ℚ) ^ (d - m + 1))⁻¹ := by
+        rw [← map_mul, hinv]
+        ring_nf
+
+private theorem eval_walkPosPoly_eq_alt_sum {d : ℕ} (hd : 1 ≤ d) (n : ℕ) :
+    (walkPosPoly d).eval (n : ℚ) =
+      ∑ m ∈ Finset.range d,
+        (-1 : ℚ) ^ m * (2 : ℚ) ^ (d - 1 - m) * ((d - 1).choose m : ℚ) *
+          ((d - m + n).choose (d - m) : ℚ) := by
+  have hcoeff_lhs :
+      PowerSeries.coeff n ((1 + PowerSeries.X : PowerSeries ℚ) ^ (d - 1) *
+        ((1 - PowerSeries.X : PowerSeries ℚ) ^ (d + 1))⁻¹) =
+      (walkPosPoly d).eval (n : ℚ) := by
+    rw [eval_natCast_walkPosPoly n, PowerSeries.coeff_mul,
+      Nat.sum_antidiagonal_eq_sum_range_succ
+        (fun i j ↦ PowerSeries.coeff i ((1 + PowerSeries.X : PowerSeries ℚ) ^ (d - 1)) *
+          PowerSeries.coeff j (((1 - PowerSeries.X : PowerSeries ℚ) ^ (d + 1))⁻¹))]
+    simp_rw [coeff_one_add_X_pow, coeff_inv_one_sub_X_pow]
+    have hsub1 : Finset.range (n + 1) ⊆ Finset.range (max (n + 1) d) :=
+      Finset.range_mono (le_max_left _ _)
+    have hsub2 : Finset.range d ⊆ Finset.range (max (n + 1) d) :=
+      Finset.range_mono (le_max_right _ _)
+    have h1' : ∑ k ∈ Finset.range (n + 1),
+        ((d - 1).choose k : ℚ) * ((d + (n - k)).choose d : ℚ) =
+        ∑ k ∈ Finset.range (max (n + 1) d),
+          ((d - 1).choose k : ℚ) * ((d + n - k).choose d : ℚ) := by
+      refine Finset.sum_subset_zero_on_sdiff hsub1 ?_ ?_
+      · intro k hk
+        rw [Finset.mem_sdiff, Finset.mem_range, Finset.mem_range] at hk
+        have hkgt : n < k := by omega
+        have hlt : d + n - k < d := by omega
+        simp [Nat.choose_eq_zero_of_lt hlt]
+      · intro k hk
+        have hk' : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+        rw [show d + (n - k) = d + n - k by omega]
+    have h2' : ∑ k ∈ Finset.range d,
+        ((d - 1).choose k : ℚ) * ((d + n - k).choose d : ℚ) =
+        ∑ k ∈ Finset.range (max (n + 1) d),
+          ((d - 1).choose k : ℚ) * ((d + n - k).choose d : ℚ) := by
+      rw [Finset.sum_subset hsub2]
+      intro k _ hkd
+      have hkge : d ≤ k := by
+        rw [Finset.mem_range] at hkd
+        omega
+      have hlt : d - 1 < k := by omega
+      simp [Nat.choose_eq_zero_of_lt hlt]
+    exact h1'.trans h2'.symm
+  rw [← hcoeff_lhs, powerSeries_walkGenFun_eq_sum hd, map_sum]
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  rw [PowerSeries.coeff_C_mul, coeff_inv_one_sub_X_pow]
+
+private theorem choose_add_eq_prod_Icc (N n : ℕ) :
+    ((N + n).choose N : ℚ) =
+      ((1 : ℚ) / (N ! : ℚ)) * ∏ r ∈ Finset.Icc 1 N, ((n : ℚ) + r) := by
+  have hbij : ∏ r ∈ Finset.Icc 1 N, (n + r) = ∏ j ∈ Finset.range N, (N + n - j) := by
+    refine Finset.prod_bij (fun r _ ↦ N - r) ?_ ?_ ?_ ?_
+    · intro r hr
+      rw [Finset.mem_Icc] at hr
+      rw [Finset.mem_range]
+      omega
+    · intro r₁ hr₁ r₂ hr₂ heq
+      rw [Finset.mem_Icc] at hr₁ hr₂
+      omega
+    · intro j hj
+      rw [Finset.mem_range] at hj
+      refine ⟨N - j, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by omega⟩
+    · intro r hr
+      rw [Finset.mem_Icc] at hr
+      omega
+  have hnat : ∏ r ∈ Finset.Icc 1 N, (n + r) = N ! * (N + n).choose N := by
+    rw [hbij, ← Nat.descFactorial_eq_prod_range, Nat.descFactorial_eq_factorial_mul_choose]
+  have hq : ∏ r ∈ Finset.Icc 1 N, ((n : ℚ) + r) = (N ! : ℚ) * ((N + n).choose N : ℚ) := by
+    exact_mod_cast hnat
+  have hfac : (N ! : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero N)
+  rw [hq]
+  field_simp [hfac]
+
+/-- Expansion of `walkPosPoly d` in the rising-factorial polynomial basis $\prod_{r=1}^{d-m}
+(X + r)$, valid for all $d \ge 1$. -/
+theorem walkPosPoly_eq_sum_ascProd {d : ℕ} (hd : 1 ≤ d) :
+    walkPosPoly d = ∑ m ∈ Finset.range d,
+      ((-1 : ℚ) ^ m * (2 : ℚ) ^ (d - 1 - m) * ((d - 1).choose m : ℚ) / ((d - m)! : ℚ)) •
+        ∏ r ∈ Finset.Icc 1 (d - m), (Polynomial.X + Polynomial.C (r : ℚ)) := by
+  refine Polynomial.eq_of_infinite_eval_eq _ _ ?_
+  refine (Set.infinite_range_of_injective Nat.cast_injective).mono ?_
+  rintro x ⟨n, rfl⟩
+  rw [Set.mem_ofPred_eq, eval_walkPosPoly_eq_alt_sum hd n]
+  simp only [Polynomial.eval_finsetSum, Polynomial.eval_smul, Polynomial.eval_prod,
+    Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_C, smul_eq_mul]
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  rw [choose_add_eq_prod_Icc (d - m) n]
+  ring
+
+/-- Coefficient extraction from the rising-factorial polynomial $\prod_{r=1}^{N} (X + r)$ in terms
+of unsigned Stirling numbers of the first kind: $[X^k] \prod_{r=1}^N (X + r) =
+\mathrm{stirlingFirst}(N + 1, k + 1)$. -/
+theorem coeff_prod_Icc_X_add_nat (N k : ℕ) :
+    (∏ r ∈ Finset.Icc 1 N, (Polynomial.X + Polynomial.C (r : ℚ))).coeff k =
+      (Nat.stirlingFirst (N + 1) (k + 1) : ℚ) := by
+  induction N generalizing k with
+  | zero =>
+    simp only [Finset.Icc_eq_empty (by omega : ¬(1 ≤ 0)), Finset.prod_empty, zero_add]
+    cases k with
+    | zero => simp [Nat.stirlingFirst_self]
+    | succ k' =>
+      rw [Polynomial.coeff_one]
+      simp [Nat.stirlingFirst_eq_zero_of_lt (by omega : 1 < k' + 2)]
+  | succ N ih =>
+    have hprod : ∏ r ∈ Finset.Icc 1 (N + 1), (Polynomial.X + Polynomial.C (r : ℚ)) =
+        (∏ r ∈ Finset.Icc 1 N, (Polynomial.X + Polynomial.C (r : ℚ))) *
+          (Polynomial.X + Polynomial.C ((N + 1 : ℕ) : ℚ)) := by
+      rw [Finset.prod_Icc_succ_top (by omega : 1 ≤ N + 1)]
+    rw [hprod, mul_add, Polynomial.coeff_add, Polynomial.coeff_mul_C]
+    cases k with
+    | zero =>
+      rw [Polynomial.coeff_mul_X_zero, zero_add, ih 0]
+      conv_rhs => rw [Nat.stirlingFirst_succ_succ, Nat.stirlingFirst_succ_zero, add_zero]
+      push_cast
+      ring
+    | succ k' =>
+      rw [Polynomial.coeff_mul_X, ih k', ih (k' + 1)]
+      conv_rhs => rw [Nat.stirlingFirst_succ_succ]
+      push_cast
+      ring
+
+/-- Explicit $\min(j + 1, d)$-term closed-form expression for the $n^{d - j}$ coefficient
+$c(d, d - j)$ of $|P_n^d|$, expressed via unsigned Stirling numbers of the first kind
+`Nat.stirlingFirst`:
+$$c(d, d - j) = \sum_{m=0}^{\min(j, d - 1)} (-1)^m 2^{d - 1 - m} \binom{d - 1}{m}
+  \frac{\mathrm{stirlingFirst}(d - m + 1, d - j + 1)}{(d - m)!}.$$ -/
+def walkCoeffClosedForm (d j : ℕ) : ℚ :=
+  ∑ m ∈ Finset.range (min (j + 1) d),
+    (-1 : ℚ) ^ m * (2 : ℚ) ^ (d - 1 - m) * ((d - 1).choose m : ℚ) *
+      ((Nat.stirlingFirst (d - m + 1) (d - j + 1) : ℚ) / ((d - m)! : ℚ))
+
+/-- Definitional unfolding of `walkCoeffClosedForm`. -/
+theorem walkCoeffClosedForm_def (d j : ℕ) :
+    walkCoeffClosedForm d j =
+      ∑ m ∈ Finset.range (min (j + 1) d),
+        (-1 : ℚ) ^ m * (2 : ℚ) ^ (d - 1 - m) * ((d - 1).choose m : ℚ) *
+          ((Nat.stirlingFirst (d - m + 1) (d - j + 1) : ℚ) / ((d - m)! : ℚ)) :=
+  (rfl)
+
+/-- Explicit closed-form formula for the $(d - j)$-th coefficient of `walkPosPoly d` for all
+$d \ge 1$ and $0 \le j \le d$: `(walkPosPoly d).coeff (d - j) = walkCoeffClosedForm d j`. -/
+theorem coeff_sub_walkPosPoly_eq_walkCoeffClosedForm {d j : ℕ} (hd : 1 ≤ d) (hj : j ≤ d) :
+    (walkPosPoly d).coeff (d - j) = walkCoeffClosedForm d j := by
+  rw [walkPosPoly_eq_sum_ascProd hd, Polynomial.finsetSum_coeff]
+  simp_rw [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, coeff_prod_Icc_X_add_nat]
+  rw [walkCoeffClosedForm_def]
+  have hsub : Finset.range (min (j + 1) d) ⊆ Finset.range d :=
+    Finset.range_mono (min_le_right _ _)
+  symm
+  rw [Finset.sum_subset hsub]
+  · refine Finset.sum_congr rfl fun m _ ↦ ?_
+    ring
+  · intro m hm hnot
+    rw [Finset.mem_range] at hm hnot
+    have hlt : d - m + 1 < d - j + 1 := by omega
+    rw [Nat.stirlingFirst_eq_zero_of_lt hlt]
+    simp
 
 end Papers.arxiv_2210_00408

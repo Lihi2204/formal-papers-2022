@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Integral.Bind
 
 Formalization of the average-case framework, polynomial link, empirical and expected spectral
 distributions, expected convergence metrics, and residual-polynomial optimality from
-`arXiv:2206.09901v1` (all declarations inside `Papers.«arxiv-2206.09901»`).
+`arXiv:2206.09901v1` (all declarations inside `Papers.arxiv_2206_09901`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ distributions, expected convergence metrics, and residual-polynomial optimality 
   `ProbabilityTheory.expected_sq_norm_sub_eq`, `ProbabilityTheory.expected_quadObj_eq`,
   `ProbabilityTheory.expected_sq_norm_quadGrad_eq`,
   `ProbabilityTheory.expected_metrics_of_normalized_cov`,
-  `ProbabilityTheory.ex_twoDimRandomQuad`.
+  `ProbabilityTheory.ex_twoDimRandomQuad`, `ProbabilityTheory.thm25_missing_dim_counterexample`.
 * `Polynomial.optimalResidualPoly`, `Polynomial.integral_optimalResidualPoly_le`,
   `Polynomial.existsUnique_optimalResidualPoly`,
   `Polynomial.optimalResidualPoly_threeTermRecurrence`,
@@ -56,14 +56,14 @@ distributions, expected convergence metrics, and residual-polynomial optimality 
 ## Source correspondence
 
 * `main.tex` (Section 2, lines 274–383; Appendix A, lines 700–752):
-  Problem 2.1 (`\label{eq:quad_optim}`), FOM definition (`\label{eq:first_order_methods}`),
-  Proposition 2.2 (`\label{prop:link_algo_polynomial}`), Remark 2.3 (`\label{rmk: momentum based}`),
-  Definition 2.4 (ESD, lines 333–345), Theorem 2.5 (`\label{thm: metrics}`, repaired), and
-  Proposition 2.6 (`\label{prop: optimality}`).
+  Problem 2.1 (`main.tex:282–288`), FOM definition (Eq. (1), `main.tex:294–296`),
+  Proposition 2.2 (`main.tex:306–312`), Remark 2.3 (`main.tex:316–326`),
+  Definition 2.4 (ESD, `main.tex:333–345`), Theorem 2.5 (`main.tex:350–358`, repaired), and
+  Proposition 2.6 (`main.tex:364–371`).
 
 ## Formalization notes
 
-* Theorem 2.5 (`\label{thm: metrics}`, lines 350–358 and 700–726 of `arXiv:2206.09901v1`): under
+* Theorem 2.5 (`main.tex:350–358, 700–726` of `arXiv:2206.09901v1`): under
   $\mathbb{E}[(\mathbf{x}_0 - \mathbf{x}^\star)(\mathbf{x}_0 - \mathbf{x}^\star)^\top] = R^2 I_d$,
   the normalized empirical spectral distribution
   $\mu_H = \frac{1}{d}\sum_{i=1}^d \delta_{\lambda_i}$ gives
@@ -897,8 +897,7 @@ theorem expected_metrics_of_normalized_cov (hd : 0 < d) {H : Ω → Matrix (Fin 
 
 private noncomputable def twoDimProbFst : Measure (Fin 2) := (2⁻¹ : ℝ≥0∞) • Measure.count
 private noncomputable def twoDimProbSnd : Measure (Fin 4) := (4⁻¹ : ℝ≥0∞) • Measure.count
-private noncomputable def twoDimProbMeasure : Measure (Fin 2 × Fin 4) :=
-  twoDimProbFst.prod twoDimProbSnd
+private noncomputable def twoDimProbMeasure := twoDimProbFst.prod twoDimProbSnd
 private lemma isProbabilityMeasure_twoDimProbFst : IsProbabilityMeasure twoDimProbFst :=
   ⟨by simp [twoDimProbFst, ENNReal.inv_mul_cancel]⟩
 private lemma isProbabilityMeasure_twoDimProbSnd : IsProbabilityMeasure twoDimProbSnd :=
@@ -911,8 +910,8 @@ private def twoDimHessianFst (a : Fin 2) : Matrix (Fin 2) (Fin 2) ℝ :=
 private def twoDimErrSnd (b : Fin 4) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![if b.val < 2 then (1 : ℝ) else -1, if b.val % 2 = 0 then 1 else -1]
 private lemma twoDimHessianFst_posDef (a : Fin 2) : (twoDimHessianFst a).PosDef := by
-  dsimp only [twoDimHessianFst]; rw [Matrix.posDef_diagonal_iff]
-  fin_cases a <;> intro i <;> fin_cases i <;> norm_num
+  rw [twoDimHessianFst, Matrix.posDef_diagonal_iff]; fin_cases a <;> intro i <;> fin_cases i <;>
+    norm_num
 private lemma twoDimHessianFst_apply (a i j : Fin 2) : twoDimHessianFst a i j =
     if i = j then (if a = 0 then (if i = 0 then 1 else 2) else (if i = 0 then 2 else 3))
     else 0 := by fin_cases a <;> fin_cases i <;> fin_cases j <;> simp [twoDimHessianFst]
@@ -922,10 +921,9 @@ private lemma twoDimErrSnd_apply (b : Fin 4) (i : Fin 2) : twoDimErrSnd b i =
 private lemma integral_twoDimProbMeasure (f : Fin 2 × Fin 4 → ℝ) :
     ∫ ω, f ω ∂twoDimProbMeasure = (8 : ℝ)⁻¹ * ∑ a : Fin 2, ∑ b : Fin 4, f (a, b) := by
   have := isProbabilityMeasure_twoDimProbFst; have := isProbabilityMeasure_twoDimProbSnd
-  have := isProbabilityMeasure_twoDimProbMeasure
-  have h1 : ∀ a : Fin 2, ∫ b : Fin 4, f (a, b) ∂twoDimProbSnd = (4 : ℝ)⁻¹ * ∑ b : Fin 4, f (a, b) :=
-    fun a ↦ by rw [twoDimProbSnd, integral_smul_measure, integral_count, smul_eq_mul,
-      ENNReal.toReal_inv, ENNReal.toReal_ofNat]
+  have h1 : ∀ a, ∫ b, f (a, b) ∂twoDimProbSnd = (4 : ℝ)⁻¹ * ∑ b, f (a, b) := fun a ↦ by
+    rw [twoDimProbSnd, integral_smul_measure, integral_count, smul_eq_mul, ENNReal.toReal_inv,
+      ENNReal.toReal_ofNat]
   rw [twoDimProbMeasure, integral_prod _ Integrable.of_finite]; simp_rw [h1]
   rw [twoDimProbFst, integral_smul_measure, integral_count, smul_eq_mul,
     ENNReal.toReal_inv, ENNReal.toReal_ofNat, ← Finset.mul_sum]; ring
@@ -945,9 +943,12 @@ theorem ex_twoDimRandomQuad :
       (∀ i j : Fin 2, ∫ ω, (x₀ ω - xStar ω) i * (x₀ ω - xStar ω) j ∂ℙ =
         (1 : ℝ) ^ 2 * (if i = j then 1 else 0)) ∧
       P.natDegree = 1 ∧ P.eval 0 = 1 ∧
+      P = Optimization.obliviousFOMPoly (Optimization.gradDescentFOM (1 / 2)) 1 ∧
+      (∀ m ≤ 2 * P.natDegree + 2, Integrable (fun ω ↦ (H ω ^ m).trace) ℙ) ∧
       let x : ℕ → Ω → EuclideanSpace ℝ (Fin 2) := fun t ω ↦
         Optimization.obliviousFOMIter (Optimization.gradDescentFOM (1 / 2))
           (H ω) (xStar ω) (x₀ ω) t
+      (∀ ω, x 1 ω - xStar ω = Polynomial.aeval (H ω).toEuclideanLin P (x₀ ω - xStar ω)) ∧
       (∫ ω, ‖x 1 ω - xStar ω‖ ^ 2 ∂ℙ = (2 : ℝ) * (1 : ℝ) ^ 2 *
           ∫ lam, P.eval lam ^ 2 ∂(expectedSpectralDist (by decide) H hH) ∧
         ∫ ω, ‖x 1 ω - xStar ω‖ ^ 2 ∂ℙ = 1 / 4) ∧
@@ -958,39 +959,32 @@ theorem ex_twoDimRandomQuad :
           ∫ lam, P.eval lam ^ 2 * lam ^ 2 ∂(expectedSpectralDist (by decide) H hH) ∧
         ∫ ω, ‖Optimization.quadGrad (H ω) (xStar ω) (x 1 ω)‖ ^ 2 ∂ℙ = 5 / 4) := by
   let mΩ : MeasureSpace (Fin 2 × Fin 4) := ⟨twoDimProbMeasure⟩
-  let hProb := isProbabilityMeasure_twoDimProbMeasure
+  have := isProbabilityMeasure_twoDimProbMeasure
   let H : Fin 2 × Fin 4 → Matrix (Fin 2) (Fin 2) ℝ := fun ω ↦ twoDimHessianFst ω.1
   have hH : ∀ ω, (H ω).PosDef := fun ω ↦ twoDimHessianFst_posDef ω.1
   let xStar : Fin 2 × Fin 4 → EuclideanSpace ℝ (Fin 2) := fun _ ↦ 0
   let x₀ : Fin 2 × Fin 4 → EuclideanSpace ℝ (Fin 2) := fun ω ↦ twoDimErrSnd ω.2
   let P : ℝ[X] := 1 - Polynomial.C (1 / 2 : ℝ) * Polynomial.X
   have hNonConst : ¬ (∀ ω₁ ω₂, H ω₁ = H ω₂) := fun hall ↦ by
-    have h01 := congrFun (congrFun (hall (0, 0) (1, 0)) 0) 0
-    simp [H, twoDimHessianFst_apply] at h01
+    simpa [H, twoDimHessianFst_apply] using congrFun (congrFun (hall (0, 0) (1, 0)) 0) 0
   have hH_meas : Measurable H := measurable_of_countable H
   have hIndep : H ⟂ᵢ[twoDimProbMeasure] (fun ω ↦ x₀ ω - xStar ω) := by
     have := isProbabilityMeasure_twoDimProbFst; have := isProbabilityMeasure_twoDimProbSnd
-    rw [show (fun ω ↦ x₀ ω - xStar ω) = fun ω ↦ twoDimErrSnd ω.2 from
-      funext fun ω ↦ by simp [x₀, xStar]]
+    rw [show (fun ω ↦ x₀ ω - xStar ω) = fun ω ↦ twoDimErrSnd ω.2 by ext ω; simp [x₀, xStar]]
     exact _root_.ProbabilityTheory.indepFun_prod (measurable_of_countable _)
       (measurable_of_countable _)
   have hv_meas : AEMeasurable (fun ω ↦ x₀ ω - xStar ω) twoDimProbMeasure :=
     (measurable_of_countable _).aemeasurable
-  have hv_int : ∀ i j : Fin 2,
-      Integrable (fun ω ↦ (x₀ ω - xStar ω) i * (x₀ ω - xStar ω) j) twoDimProbMeasure :=
-    fun _ _ ↦ Integrable.of_finite
-  have hcov : ∀ i j : Fin 2,
-      ∫ ω, (x₀ ω - xStar ω) i * (x₀ ω - xStar ω) j ∂twoDimProbMeasure =
-        (1 : ℝ) ^ 2 * (if i = j then 1 else 0) := fun i j ↦ by
+  have hv_int : ∀ i j : Fin 2, Integrable (fun ω ↦ (x₀ ω - xStar ω) i * (x₀ ω - xStar ω) j)
+      twoDimProbMeasure := fun _ _ ↦ Integrable.of_finite
+  have hcov : ∀ i j : Fin 2, ∫ ω, (x₀ ω - xStar ω) i * (x₀ ω - xStar ω) j ∂twoDimProbMeasure =
+      (1 : ℝ) ^ 2 * (if i = j then 1 else 0) := fun i j ↦ by
     rw [integral_twoDimProbMeasure, Fin.sum_univ_two, Fin.sum_univ_four]
-    fin_cases i <;> fin_cases j <;> simp only [x₀, xStar, sub_zero, twoDimErrSnd_apply] <;>
-      norm_num [Fin.isValue]
+    fin_cases i <;> fin_cases j <;> simp [x₀, xStar, twoDimErrSnd_apply] <;> norm_num [Fin.isValue]
   have hP_deg : P.natDegree = 1 := by
-    have hdeg1 : (Polynomial.C (1 / 2 : ℝ) * Polynomial.X).natDegree = 1 := by
-      rw [Polynomial.natDegree_C_mul (by norm_num), Polynomial.natDegree_X]
     dsimp only [P]
-    rw [Polynomial.natDegree_sub_eq_right_of_natDegree_lt
-      (by rw [Polynomial.natDegree_one, hdeg1]; exact Nat.zero_lt_one), hdeg1]
+    rw [Polynomial.natDegree_sub_eq_right_of_natDegree_lt (by simp),
+      Polynomial.natDegree_C_mul (by norm_num), Polynomial.natDegree_X]
   have hP_zero : P.eval 0 = 1 := by simp [P]
   let x : ℕ → Fin 2 × Fin 4 → EuclideanSpace ℝ (Fin 2) := fun t ω ↦
     Optimization.obliviousFOMIter (Optimization.gradDescentFOM (1 / 2)) (H ω) (xStar ω) (x₀ ω) t
@@ -1000,16 +994,14 @@ theorem ex_twoDimRandomQuad :
   have hx : ∀ ω, x 1 ω - xStar ω =
       Polynomial.aeval (H ω).toEuclideanLin P (x₀ ω - xStar ω) := fun ω ↦ by
     rw [hP_eq]; exact Optimization.obliviousFOMIter_sub_eq_aeval _ _ _ _ 1
-  have hH_int : ∀ m ≤ 2 * P.natDegree + 2,
-      Integrable (fun ω ↦ (H ω ^ m).trace) twoDimProbMeasure := fun _ _ ↦ Integrable.of_finite
-  have hm1 := @expected_sq_norm_sub_eq (Fin 2 × Fin 4) mΩ 2 (by decide) H hH
-    hH_meas.aemeasurable xStar x₀ x 1 P hx hv_meas hv_int hIndep 1 hcov
-    (fun m hm ↦ hH_int m (by omega))
-  have hm2 := @expected_quadObj_eq (Fin 2 × Fin 4) mΩ 2 (by decide) H hH
-    hH_meas.aemeasurable xStar x₀ x 1 P hx hv_meas hv_int hIndep 1 hcov
-    (fun m hm ↦ hH_int m (by omega))
-  have hm3 := @expected_sq_norm_quadGrad_eq (Fin 2 × Fin 4) mΩ 2 (by decide) H hH
-    hH_meas.aemeasurable xStar x₀ x 1 P hx hv_meas hv_int hIndep 1 hcov hH_int
+  have hH_int : ∀ m ≤ 2 * P.natDegree + 2, Integrable (fun ω ↦ (H ω ^ m).trace)
+      twoDimProbMeasure := fun _ _ ↦ Integrable.of_finite
+  have hm1 := @expected_sq_norm_sub_eq _ mΩ 2 (by decide) H hH hH_meas.aemeasurable xStar x₀ x 1 P
+    hx hv_meas hv_int hIndep 1 hcov (fun m hm ↦ hH_int m (by omega))
+  have hm2 := @expected_quadObj_eq _ mΩ 2 (by decide) H hH hH_meas.aemeasurable xStar x₀ x 1 P hx
+    hv_meas hv_int hIndep 1 hcov (fun m hm ↦ hH_int m (by omega))
+  have hm3 := @expected_sq_norm_quadGrad_eq _ mΩ 2 (by decide) H hH hH_meas.aemeasurable xStar x₀
+    x 1 P hx hv_meas hv_int hIndep 1 hcov hH_int
   have hx1_coord : ∀ a b i, (x 1 (a, b) - xStar (a, b)) i =
       (1 - (1 / 2 : ℝ) * H (a, b) i i) * twoDimErrSnd b i := fun a b i ↦ by
     have hstep : x 1 (a, b) - xStar (a, b) =
@@ -1019,13 +1011,10 @@ theorem ex_twoDimRandomQuad :
           1 - (1 / 2 : ℝ) • (H (a, b)).toEuclideanLin := by
         dsimp only [P]
         simp only [map_sub, map_one, map_mul, Polynomial.aeval_C, Polynomial.aeval_X,
-          Module.algebraMap_end_eq_smul_id, smul_mul_assoc]
-        rw [show (LinearMap.id : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2)) =
-          1 from rfl, one_mul]
-      rw [hP_aeval]
-      simp only [x₀, xStar, sub_zero, LinearMap.sub_apply, one_apply_eq_self, LinearMap.smul_apply]
-    rw [hstep]
-    simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, Matrix.toLpLin_apply,
+          Module.algebraMap_end_eq_smul_id, smul_mul_assoc]; rfl
+      rw [hP_aeval]; simp only [x₀, xStar, sub_zero, LinearMap.sub_apply, one_apply_eq_self,
+        LinearMap.smul_apply]
+    rw [hstep]; simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, Matrix.toLpLin_apply,
       Matrix.mulVec, dotProduct, Fin.sum_univ_two, H]
     fin_cases i <;> fin_cases a <;> simp [twoDimHessianFst_apply] <;> ring
   have hval1 : ∫ ω, ‖x 1 ω - xStar ω‖ ^ 2 ∂twoDimProbMeasure = 1 / 4 := by
@@ -1039,8 +1028,7 @@ theorem ex_twoDimRandomQuad :
       rw [Optimization.quadObj_def, ← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin]
       change (1 / 2 : ℝ) * ⟪x 1 (a, b) - xStar (a, b),
           Matrix.toEuclideanCLM (𝕜 := ℝ) (H (a, b)) (x 1 (a, b) - xStar (a, b))⟫_ℝ = _
-      rw [Matrix.inner_toEuclideanCLM]
-      simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two, H]
+      rw [Matrix.inner_toEuclideanCLM]; simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two, H]
       fin_cases a <;> simp [twoDimHessianFst_apply] <;> ring
     rw [integral_twoDimProbMeasure, Fin.sum_univ_two, Fin.sum_univ_four]
     simp only [hq_pt, hx1_coord, H, twoDimHessianFst_apply, twoDimErrSnd_apply]
@@ -1057,8 +1045,37 @@ theorem ex_twoDimRandomQuad :
     rw [integral_twoDimProbMeasure, Fin.sum_univ_two, Fin.sum_univ_four]
     simp only [hg_pt, hx1_coord, H, twoDimHessianFst_apply, twoDimErrSnd_apply]
     norm_num [Fin.isValue]
-  exact ⟨Fin 2 × Fin 4, mΩ, hProb, H, hH, xStar, x₀, P, hNonConst, hH_meas, hIndep, hv_meas,
-    hv_int, hcov, hP_deg, hP_zero, ⟨hm1, hval1⟩, ⟨hm2, hval2⟩, ⟨hm3, hval3⟩⟩
+  exact ⟨Fin 2 × Fin 4, mΩ, isProbabilityMeasure_twoDimProbMeasure, H, hH, xStar, x₀, P,
+    hNonConst, hH_meas, hIndep, hv_meas, hv_int, hcov, hP_deg, hP_zero, hP_eq, hH_int, hx,
+    ⟨hm1, hval1⟩, ⟨hm2, hval2⟩, ⟨hm3, hval3⟩⟩
+
+/-- Refutation of the unscaled Theorem 2.5 formulas (`main.tex:354–356`, missing `d`). -/
+theorem thm25_missing_dim_counterexample :
+    ∃ (Ω : Type) (_ : MeasureSpace Ω) (_ : IsProbabilityMeasure (ℙ : Measure Ω))
+      (H : Ω → Matrix (Fin 2) (Fin 2) ℝ) (hH : ∀ ω, (H ω).PosDef)
+      (xStar x₀ : Ω → EuclideanSpace ℝ (Fin 2)) (P : ℝ[X]),
+      ¬ (∀ ω₁ ω₂, H ω₁ = H ω₂) ∧
+      Measurable H ∧ H ⟂ᵢ[ℙ] (fun ω ↦ x₀ ω - xStar ω) ∧
+      AEMeasurable (fun ω ↦ x₀ ω - xStar ω) ℙ ∧
+      (∀ i j : Fin 2, Integrable (fun ω ↦ (x₀ ω - xStar ω) i * (x₀ ω - xStar ω) j) ℙ) ∧
+      (∀ i j, ∫ ω, (x₀ ω - xStar ω) i *
+        (x₀ ω - xStar ω) j ∂ℙ = (1 : ℝ) ^ 2 * (if i = j then 1 else 0)) ∧
+      P.natDegree = 1 ∧ P.eval 0 = 1 ∧
+      P = Optimization.obliviousFOMPoly (Optimization.gradDescentFOM (1 / 2)) 1 ∧
+      (∀ m ≤ 4, Integrable (fun ω ↦ (H ω ^ m).trace) ℙ) ∧
+      let x := fun t ω ↦ Optimization.obliviousFOMIter
+        (Optimization.gradDescentFOM (1 / 2)) (H ω) (xStar ω) (x₀ ω) t
+      (∀ ω, x 1 ω - xStar ω = Polynomial.aeval (H ω).toEuclideanLin P (x₀ ω - xStar ω)) ∧
+      let μ := expectedSpectralDist (by decide) H hH
+      ∫ ω, ‖x 1 ω - xStar ω‖ ^ 2 ∂ℙ ≠ 1 ^ 2 * ∫ lam, P.eval lam ^ 2 ∂μ ∧
+      ∫ ω, Optimization.quadObj (H ω) (xStar ω) (x 1 ω) ∂ℙ ≠ (1 ^ 2 / 2) *
+        ∫ lam, P.eval lam ^ 2 * lam ∂μ ∧
+      ∫ ω, ‖Optimization.quadGrad (H ω) (xStar ω) (x 1 ω)‖ ^ 2 ∂ℙ ≠ 1 ^ 2 *
+        ∫ lam, P.eval lam ^ 2 * lam ^ 2 ∂μ := by
+  obtain ⟨Ω, m, hP, H, hH, xS, x₀, P, hNC, hHm, hI, hvm, hvi, hC, hdeg, h0, hPeq, hHint, hx,
+      ⟨h1, v1⟩, ⟨h2, v2⟩, ⟨h3, v3⟩⟩ := ex_twoDimRandomQuad
+  exact ⟨Ω, m, hP, H, hH, xS, x₀, P, hNC, hHm, hI, hvm, hvi, hC, hdeg, h0, hPeq,
+    fun m hm ↦ hHint m (by omega), hx, by linarith, by linarith, by linarith⟩
 
 end ExpectedMetrics
 
@@ -1407,11 +1424,9 @@ theorem optimalResidualPoly_threeTermRecurrence :
         optimalResidualPoly_orthogonal_of_natDegree_lt hν hν_nonneg hν_nondeg m
           (by rw [optimalResidualPoly_natDegree_eq hν hν_nonneg hν_nondeg n]; exact hgt)
   · change ∫ x, (optimalResidualPoly ν l n * optimalResidualPoly ν l n).eval x * x ^ (l + 1) ∂ν ≠ 0
-    have hfun : (fun x : ℝ ↦
+    rw [show (fun x : ℝ ↦
         (optimalResidualPoly ν l n * optimalResidualPoly ν l n).eval x * x ^ (l + 1)) =
-        fun x : ℝ ↦ (optimalResidualPoly ν l n).eval x ^ 2 * x ^ (l + 1) := by
-      ext x; simp only [eval_mul, sq]
-    rw [hfun]
+        fun x : ℝ ↦ (optimalResidualPoly ν l n).eval x ^ 2 * x ^ (l + 1) by ext x; simp [sq]]
     exact (integral_sq_mul_pow_pos_of_nonneg hν hν_nonneg hν_nondeg
       (optimalResidualPoly_ne_zero hν hν_nonneg hν_nondeg n)).ne'
 
@@ -1424,12 +1439,9 @@ theorem optimalResidualPoly_residual_threeTermRecurrence :
           C (1 - a t) * optimalResidualPoly ν l (t - 1) := by
   obtain ⟨u, v, w, hu, h0, hrec⟩ := optimalResidualPoly_threeTermRecurrence hν hν_nonneg hν_nondeg
   have hP0 := optimalResidualPoly_eval_zero hν hν_nonneg hν_nondeg
-  have h0_sum : u 0 + v 0 = 0 := by
-    have hev := congrArg (Polynomial.eval 0) h0
-    simp only [eval_mul, eval_X, eval_add, eval_C, hP0, mul_one] at hev; exact hev.symm
+  have h0_sum : u 0 + v 0 = 0 := by simpa [hP0] using (congrArg (Polynomial.eval 0) h0).symm
   have hrec_sum : ∀ n, u (n + 1) + v (n + 1) + w (n + 1) = 0 := fun n ↦ by
-    have hev := congrArg (Polynomial.eval 0) (hrec n)
-    simp only [eval_mul, eval_X, eval_add, eval_C, hP0, mul_one] at hev; exact hev.symm
+    simpa [hP0] using (congrArg (Polynomial.eval 0) (hrec n)).symm
   let a : ℕ → ℝ := fun t ↦ if t = 0 then 1 else -v t / u t; let b : ℕ → ℝ := fun t ↦ (u t)⁻¹
   refine ⟨a, b, rfl, fun t ↦ ?_⟩
   cases t with
@@ -1444,8 +1456,8 @@ theorem optimalResidualPoly_residual_threeTermRecurrence :
     simp only [a, b, ↓reduceIte, sub_self, map_zero, zero_mul, add_zero, map_one, map_neg]; ring
   | succ n =>
     have hr' : C (u (n + 1))⁻¹ * (X * optimalResidualPoly ν l (n + 1)) =
-        optimalResidualPoly ν l (n + 2) + C ((u (n + 1))⁻¹ * v (n + 1)) *
-          optimalResidualPoly ν l (n + 1) +
+        optimalResidualPoly ν l (n + 2) +
+          C ((u (n + 1))⁻¹ * v (n + 1)) * optimalResidualPoly ν l (n + 1) +
           C ((u (n + 1))⁻¹ * w (n + 1)) * optimalResidualPoly ν l n := by
       simpa only [mul_add, ← mul_assoc, ← C_mul, inv_mul_cancel₀ (hu (n + 1)), C_1, one_mul]
         using congrArg (C (u (n + 1))⁻¹ * ·) (hrec n)
@@ -1470,12 +1482,10 @@ theorem optimalResidualPoly_eq_momentumMethodPoly :
   induction t using Nat.strong_induction_on with
   | ind t ih =>
     cases t with
-    | zero =>
-      rw [Optimization.momentumMethodPoly_zero, optimalResidualPoly_def]
-      simp [eq_one_of_monic_natDegree_zero (monicWeightedPoly_monic_and_natDegree ν (l + 1) 0).1
+    | zero => simp [optimalResidualPoly_def, eq_one_of_monic_natDegree_zero
+        (monicWeightedPoly_monic_and_natDegree ν (l + 1) 0).1
         (monicWeightedPoly_monic_and_natDegree ν (l + 1) 0).2]
-    | succ s =>
-      rw [hrec s, Optimization.momentumMethodPoly_succ, ← ih s (Nat.lt_succ_self s),
+    | succ s => rw [hrec s, Optimization.momentumMethodPoly_succ, ← ih s (Nat.lt_succ_self s),
         ← ih (s - 1) (by omega)]; simp only [C_sub, C_1]; ring
 
 end OptimalResidualPolyTheorems

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wolfgang Woess, "Some old and basic facts
-   about random walks on groups", arXiv:2209.00319, https://arxiv.org/abs/2209.00319. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   about random walks on groups", arXiv:2209.00319v2, https://arxiv.org/abs/2209.00319v2. Original
+   paper copyright (c) 2022–2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,8 +16,9 @@ public import Papers.arxiv_2209_00319.SpectralRadius
 /-!
 # Ratio Limit Theorem for Irreducible Aperiodic Random Walks on Groups
 
-This module formalizes Section 3 (`\label{thm:ratio}` and `\label{rmk:nogroups}`) of Wolfgang
-Woess's note on random walks on countable discrete groups (`arXiv:2209.00319`):
+This module formalizes Section 3 (`RWold-2026-02-02.tex:419-579`, Theorem 1 and the Section 3
+Remark) of Wolfgang Woess's note on random walks on countable discrete groups
+(`arXiv:2209.00319v2`):
 * the group-walk bridge identifying `walkReturnTimes μ` with the uniform diagonal
   `strongReturnTimes` of `multiplicativeWalk μ` for every finite measure `μ` on a countable
   discrete group, and hence showing that `IsAperiodicWalk μ` is equivalent to
@@ -43,14 +44,19 @@ Woess's note on random walks on countable discrete groups (`arXiv:2209.00319`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2209.00319`):
-  * Theorem 1: `IsAperiodicWalk.tendsto_div_mconvolutionPower` (via
-    `walkReturnTimes_eq_strongReturnTimes` and `isAperiodicWalk_iff_isStronglyAperiodic`).
-  * Remark: `rmk_nogroups`.
+* `RWold-2026-02-02.tex` (`arXiv:2209.00319v2`):
+  * Theorem 1 (`RWold-2026-02-02.tex:419-425`): `IsAperiodicWalk.tendsto_div_mconvolutionPower`
+    (via `walkReturnTimes_eq_strongReturnTimes` and `isAperiodicWalk_iff_isStronglyAperiodic`).
+  * Section 3 Remark (`RWold-2026-02-02.tex:567-579`): `rmk_nogroups`.
 
 ## Formalization Notes
 
-None.
+* Both Theorem 1 (`IsAperiodicWalk.tendsto_div_mconvolutionPower`) and the Section 3 Remark
+  (`rmk_nogroups`) invoke the general countable-state Markov-chain Kingman–Orey–Gerl ratio limit
+  theorem `ProbabilityTheory.Kernel.IsStronglyAperiodic.tendsto_div_pow_apply_singleton` proved
+  under standard Lean axioms in `PaperLib.Probability.MarkovChain.RatioLimit` (using
+  `isAperiodicWalk_iff_isStronglyAperiodic` to show that group-walk aperiodicity implies strong
+  aperiodicity of `multiplicativeWalk μ`).
 -/
 
 public section
@@ -180,8 +186,10 @@ theorem exists_nontrivial_lazyWalkInt_thm_ratio :
 
 /-- Concrete `[Nontrivial]` sharpness witness: the simple symmetric walk
 `(1 / 2) • δ_{ofAdd 1} + (1 / 2) • δ_{ofAdd (-1)}` on `Multiplicative ℤ` is irreducible with
-`walkPeriod μ = 2` and `0 < walkSpectralRadius μ`, yet is not aperiodic, has vanishing return
-mass ratios at `1` for every `n`, and fails ratio-limit convergence to `walkSpectralRadius μ`. -/
+`walkPeriod μ = 2` and `0 < walkSpectralRadius μ`, yet is not aperiodic, has positive return mass
+at `1` at every even step `2 * k` and zero return mass at every odd step `2 * k + 1` (so the
+genuine even-index return mass ratios vanish), and fails ratio-limit convergence to
+`walkSpectralRadius μ`. -/
 theorem exists_nontrivial_simpleWalkInt_not_tendsto_ratio :
     ∃ (μ : Measure (Multiplicative ℤ)),
       μ = (1 / 2 : ℝ≥0∞) • Measure.dirac (Multiplicative.ofAdd 1) +
@@ -192,8 +200,11 @@ theorem exists_nontrivial_simpleWalkInt_not_tendsto_ratio :
       walkPeriod μ = 2 ∧
       ¬ IsAperiodicWalk μ ∧
       0 < walkSpectralRadius μ ∧
-      (∀ n : ℕ,
-        ((mconvolutionPower μ (n + 1)) {1}).toReal / ((mconvolutionPower μ n) {1}).toReal = 0) ∧
+      (∀ k : ℕ,
+        0 < ((mconvolutionPower μ (2 * k)) {1}).toReal ∧
+        ((mconvolutionPower μ (2 * k + 1)) {1}).toReal = 0 ∧
+        ((mconvolutionPower μ (2 * k + 1)) {1}).toReal /
+          ((mconvolutionPower μ (2 * k)) {1}).toReal = 0) ∧
       ¬ Tendsto (fun n : ℕ ↦
           ((mconvolutionPower μ (n + 1)) {1}).toReal / ((mconvolutionPower μ n) {1}).toReal)
         atTop (𝓝 (walkSpectralRadius μ)) := by
@@ -251,16 +262,16 @@ theorem exists_nontrivial_simpleWalkInt_not_tendsto_ratio :
     have hdiv := simpleWalkInt_pow_parity n 1 h1n
     rw [toAdd_one, zero_sub, dvd_neg] at hdiv
     exact Int.natCast_dvd_natCast.mp hdiv
+  have hret2 : 2 ∈ walkReturnTimes μ := by
+    refine mem_walkReturnTimes.mpr ⟨by omega, (mem_pow_atomSupport_iff 2 1).mp ?_⟩
+    have hmem1 : Multiplicative.ofAdd (1 : ℤ) ∈ atomSupport μ := by simp [hsupp]
+    have hmem_neg1 : Multiplicative.ofAdd (-1 : ℤ) ∈ atomSupport μ := by simp [hsupp]
+    have h1 : Multiplicative.ofAdd (1 : ℤ) * Multiplicative.ofAdd (-1 : ℤ) = 1 := by
+      apply Multiplicative.ext
+      simp
+    rw [pow_two, ← h1]
+    exact Set.mul_mem_mul hmem1 hmem_neg1
   have hper : walkPeriod μ = 2 := by
-    have hret2 : 2 ∈ walkReturnTimes μ := by
-      refine mem_walkReturnTimes.mpr ⟨by omega, (mem_pow_atomSupport_iff 2 1).mp ?_⟩
-      have hmem1 : Multiplicative.ofAdd (1 : ℤ) ∈ atomSupport μ := by simp [hsupp]
-      have hmem_neg1 : Multiplicative.ofAdd (-1 : ℤ) ∈ atomSupport μ := by simp [hsupp]
-      have h1 : Multiplicative.ofAdd (1 : ℤ) * Multiplicative.ofAdd (-1 : ℤ) = 1 := by
-        apply Multiplicative.ext
-        simp
-      rw [pow_two, ← h1]
-      exact Set.mul_mem_mul hmem1 hmem_neg1
     have hdvd2 : walkPeriod μ ∣ 2 := walkPeriod_dvd_of_mem_walkReturnTimes hret2
     have h2dvd : 2 ∣ walkPeriod μ := by
       rw [walkPeriod_def]
@@ -270,22 +281,41 @@ theorem exists_nontrivial_simpleWalkInt_not_tendsto_ratio :
     rw [isAperiodicWalk_def, hper]
     decide
   have hrho_pos : 0 < walkSpectralRadius μ := walkSpectralRadius_pos hirr
-  have hratio_zero : ∀ n : ℕ,
-      ((mconvolutionPower μ (n + 1)) {1}).toReal / ((mconvolutionPower μ n) {1}).toReal = 0 := by
-    intro n
-    have hodd_zero : ∀ k : ℕ, ¬ 2 ∣ k → ((mconvolutionPower μ k) {1}).toReal = 0 := fun k hk ↦ by
-      have h0 : (mconvolutionPower μ k) {1} = 0 := by
-        by_contra hne
-        exact hk (hdvd_ret k (pos_iff_ne_zero.mpr hne))
-      rw [h0, ENNReal.toReal_zero]
-    by_cases hn : 2 ∣ n
-    · have hn1 : ¬ 2 ∣ n + 1 := by omega
-      rw [hodd_zero (n + 1) hn1, zero_div]
-    · rw [hodd_zero n hn, div_zero]
+  have heven_pos : ∀ k : ℕ, 0 < ((mconvolutionPower μ (2 * k)) {1}).toReal := by
+    intro k
+    induction k with
+    | zero =>
+      simp
+    | succ k ih =>
+      have h2pos : 0 < ((mconvolutionPower μ 2) {1}).toReal :=
+        (toReal_mconvolutionPower_pos_iff μ 2 {1}).mpr (mem_walkReturnTimes.mp hret2).2
+      have hmul := toReal_mul_le_toReal_mconvolutionPower_add μ (2 * k) 2 1 1
+      rw [mul_one, show 2 * k + 2 = 2 * (k + 1) by omega] at hmul
+      exact lt_of_lt_of_le (mul_pos ih h2pos) hmul
+  have hodd_zero : ∀ k : ℕ, ((mconvolutionPower μ (2 * k + 1)) {1}).toReal = 0 := by
+    intro k
+    have h0 : (mconvolutionPower μ (2 * k + 1)) {1} = 0 := by
+      by_contra hne
+      have hdvd : 2 ∣ 2 * k + 1 := hdvd_ret (2 * k + 1) (pos_iff_ne_zero.mpr hne)
+      omega
+    rw [h0, ENNReal.toReal_zero]
+  have heven_ratio : ∀ k : ℕ,
+      ((mconvolutionPower μ (2 * k + 1)) {1}).toReal /
+        ((mconvolutionPower μ (2 * k)) {1}).toReal = 0 := fun k ↦ by
+    rw [hodd_zero k, zero_div]
+  have hparity : ∀ k : ℕ,
+      0 < ((mconvolutionPower μ (2 * k)) {1}).toReal ∧
+      ((mconvolutionPower μ (2 * k + 1)) {1}).toReal = 0 ∧
+      ((mconvolutionPower μ (2 * k + 1)) {1}).toReal /
+        ((mconvolutionPower μ (2 * k)) {1}).toReal = 0 :=
+    fun k ↦ ⟨heven_pos k, hodd_zero k, heven_ratio k⟩
   have hnt : Nontrivial (Multiplicative ℤ) := inferInstance
-  refine ⟨μ, rfl, hnt, hprob, hirr, hper, hna, hrho_pos, hratio_zero, fun htend ↦ ?_⟩
-  simp_rw [hratio_zero] at htend
-  exact hrho_pos.ne' (tendsto_const_nhds_iff.mp htend).symm
+  refine ⟨μ, rfl, hnt, hprob, hirr, hper, hna, hrho_pos, hparity, fun htend ↦ ?_⟩
+  have hsub : Tendsto (fun k : ℕ ↦ 2 * k) atTop atTop :=
+    tendsto_atTop_atTop.mpr fun b ↦ ⟨b, fun k hk ↦ by omega⟩
+  have htend_even := htend.comp hsub
+  simp only [Function.comp_def, heven_ratio] at htend_even
+  exact hrho_pos.ne' (tendsto_const_nhds_iff.mp htend_even).symm
 
 end Witnesses
 

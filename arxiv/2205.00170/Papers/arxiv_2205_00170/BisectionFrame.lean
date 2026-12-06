@@ -44,27 +44,27 @@ lines 436–518), together with explicit counterexamples and repaired theorems f
 
 ## Main declarations
 
-* `Papers.«arxiv-2205.00170».permMatrix`, `Papers.«arxiv-2205.00170».permUnitary`,
-  `Papers.«arxiv-2205.00170».bisectionChi`, `Papers.«arxiv-2205.00170».permChi`.
-* `Papers.«arxiv-2205.00170».avgProj`, `Papers.«arxiv-2205.00170».orthAvgProj`,
-  `Papers.«arxiv-2205.00170».blockProj00`, `Papers.«arxiv-2205.00170».blockProj01`,
-  `Papers.«arxiv-2205.00170».blockProj10`, `Papers.«arxiv-2205.00170».blockProj11`,
-  `Papers.«arxiv-2205.00170».balancedSubspace`.
-* `Papers.«arxiv-2205.00170».bisectionFrameOp`,
-  `Papers.«arxiv-2205.00170».bisectionFrameOp_eq`,
-  `Papers.«arxiv-2205.00170».hasBounds_balancedSubspace_permChi`,
-  `Papers.«arxiv-2205.00170».not_isFrame_permChi_full`,
-  `Papers.«arxiv-2205.00170».exists_strict_lower_frame_bound_counterexample`.
+* `Papers.arxiv_2205_00170.permMatrix`, `Papers.arxiv_2205_00170.permUnitary`,
+  `Papers.arxiv_2205_00170.bisectionChi`, `Papers.arxiv_2205_00170.permChi`.
+* `Papers.arxiv_2205_00170.avgProj`, `Papers.arxiv_2205_00170.orthAvgProj`,
+  `Papers.arxiv_2205_00170.blockProj00`, `Papers.arxiv_2205_00170.blockProj01`,
+  `Papers.arxiv_2205_00170.blockProj10`, `Papers.arxiv_2205_00170.blockProj11`,
+  `Papers.arxiv_2205_00170.balancedSubspace`.
+* `Papers.arxiv_2205_00170.bisectionFrameOp`,
+  `Papers.arxiv_2205_00170.bisectionFrameOp_eq`,
+  `Papers.arxiv_2205_00170.hasBounds_balancedSubspace_permChi`,
+  `Papers.arxiv_2205_00170.not_isFrame_permChi_full`,
+  `Papers.arxiv_2205_00170.exists_strict_lower_frame_bound_counterexample`.
 
 ## Source correspondence
 
 * Source: `Tomography_koopman_revision_submitted.tex`,
   Section 4.3 (*Spin Tomography and frames on `𝒢(Ω)`*, lines 436–518).
 * Dual frame, reconstruction, eigenbasis tomograms, and realizability (lines 520–566 and 637–641)
-  are formalized in `Papers.«arxiv-2205.00170».BisectionTomogramRealizability`.
+  are formalized in `Papers.arxiv_2205_00170.BisectionTomogramRealizability`.
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory
 open scoped Matrix ComplexOrder InnerProductSpace
@@ -100,13 +100,13 @@ def permMatrix {Ω : Type*} [DecidableEq Ω] (σ : Equiv.Perm Ω) :
 
 /-- Definitional equation for `permMatrix`. -/
 theorem permMatrix_def {Ω : Type*} [DecidableEq Ω] (σ : Equiv.Perm Ω) :
-    permMatrix σ = Matrix.of fun k j ↦ if k = σ j then 1 else 0 := rfl
+    permMatrix σ = Matrix.of fun k j ↦ if k = σ j then 1 else 0 := by rfl
 
 /-- Entrywise evaluation of `permMatrix`. -/
 @[simp, grind =]
 theorem permMatrix_apply {Ω : Type*} [DecidableEq Ω] (σ : Equiv.Perm Ω)
     (k j : Ω) :
-    permMatrix σ k j = if k = σ j then 1 else 0 := rfl
+    permMatrix σ k j = if k = σ j then 1 else 0 := by rfl
 
 /-- The permutation matrix of the identity permutation is the identity matrix. -/
 @[simp]
@@ -177,13 +177,15 @@ theorem permUnitary_def {Ω : Type*} [Fintype Ω] (σ : Equiv.Perm Ω) :
         right_inv := fun x ↦ by ext k; exact congrArg x (Equiv.apply_symm_apply σ k)
         map_add' := fun _ _ ↦ rfl
         map_smul' := fun _ _ ↦ rfl
-        norm_map' := (permUnitary σ).norm_map' } := rfl
+        norm_map' := fun x ↦ by
+          simp only [EuclideanSpace.norm_eq]
+          exact congrArg Real.sqrt (Equiv.sum_comp σ⁻¹ fun k ↦ ‖x k‖ ^ 2) } := by rfl
 
 /-- Coordinate action of `permUnitary σ` on `EuclideanSpace ℂ Ω`. -/
 @[simp, grind =]
 theorem permUnitary_apply {Ω : Type*} [Fintype Ω] (σ : Equiv.Perm Ω)
     (x : EuclideanSpace ℂ Ω) (k : Ω) :
-    permUnitary σ x k = x (σ⁻¹ k) := rfl
+    permUnitary σ x k = x (σ⁻¹ k) := by rfl
 
 /-- Compatibility of `Matrix.toEuclideanLin (permMatrix σ)` with `permUnitary σ`. -/
 theorem toEuclideanLin_permMatrix {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
@@ -228,7 +230,7 @@ theorem bisectionChi_def {Ω : Type*}
         classical
         exact ofFunL2 fun p : Ω × Ω ↦
           if (⟨Codiscrete.mk p.2, Codiscrete.mk p.1, default⟩ : Quiver.Total (Codiscrete Ω)) ∈ b
-          then 1 else 0) := rfl
+          then 1 else 0) := by rfl
 
 /-- Characteristic vector `χ_σ ∈ L2PairGroupoid Ω` supported on the graph
 `{(σ j, j) | j ∈ Ω}` of `σ : Equiv.Perm Ω`. -/
@@ -238,13 +240,14 @@ def permChi {Ω : Type*} [DecidableEq Ω] (σ : Equiv.Perm Ω) :
 
 /-- Definitional equation for `permChi`. -/
 theorem permChi_def {Ω : Type*} [DecidableEq Ω] (σ : Equiv.Perm Ω) :
-    permChi σ = ofFunL2 fun p : Ω × Ω ↦ if p.1 = σ p.2 then 1 else 0 := rfl
+    permChi σ = ofFunL2 fun p : Ω × Ω ↦ if p.1 = σ p.2 then 1 else 0 := by rfl
 
 /-- Coordinate evaluation of `permChi σ`. -/
 @[simp, grind =]
 theorem permChi_apply {Ω : Type*} [DecidableEq Ω] (σ : Equiv.Perm Ω)
     (p : Ω × Ω) :
-    permChi σ p = if p.1 = σ p.2 then 1 else 0 := rfl
+    permChi σ p = if p.1 = σ p.2 then 1 else 0 := by
+  rw [permChi_def, ofFunL2_apply]
 
 /-- `bisectionChi b` coincides with `permChi (pairGroupoidBisectionEquiv Ω b)`. -/
 theorem bisectionChi_eq_permChi {Ω : Type*} [DecidableEq Ω]
@@ -277,7 +280,8 @@ theorem bisectionChi_symm {Ω : Type*} [DecidableEq Ω] (σ : Equiv.Perm Ω) :
 /-- Matrix realization of `permChi σ` is `permMatrix σ`. -/
 @[simp]
 theorem toMatrix_permChi {Ω : Type*} [DecidableEq Ω] (σ : Equiv.Perm Ω) :
-    toMatrix (permChi σ) = permMatrix σ := rfl
+    toMatrix (permChi σ) = permMatrix σ := by
+  ext j k; simp [permChi_apply]
 
 /-- Inner product with `permChi σ` on the left expressed as a Frobenius matrix trace. -/
 theorem inner_permChi_left {Ω : Type*} [Fintype Ω] [DecidableEq Ω] (σ : Equiv.Perm Ω)
@@ -316,27 +320,31 @@ section BlockProjectorsAndBalancedSubspace
 
 @[simp]
 private lemma toMatrix_add {Ω : Type*} (ψ₁ ψ₂ : L2PairGroupoid Ω) :
-    toMatrix (ψ₁ + ψ₂) = toMatrix ψ₁ + toMatrix ψ₂ := rfl
+    toMatrix (ψ₁ + ψ₂) = toMatrix ψ₁ + toMatrix ψ₂ := by
+  ext j k; simp
 
 @[simp]
 private lemma toMatrix_sub {Ω : Type*} (ψ₁ ψ₂ : L2PairGroupoid Ω) :
-    toMatrix (ψ₁ - ψ₂) = toMatrix ψ₁ - toMatrix ψ₂ := rfl
+    toMatrix (ψ₁ - ψ₂) = toMatrix ψ₁ - toMatrix ψ₂ := by
+  ext j k; simp
 
 @[simp]
 private lemma toMatrix_smul {Ω : Type*} (c : ℂ) (ψ : L2PairGroupoid Ω) :
-    toMatrix (c • ψ) = c • toMatrix ψ := rfl
+    toMatrix (c • ψ) = c • toMatrix ψ := by
+  ext j k; simp
 
 /-- Matrix realization of `0 : L2PairGroupoid Ω` is `0`. -/
 @[simp]
 lemma toMatrix_zero {Ω : Type*} :
-    toMatrix (0 : L2PairGroupoid Ω) = 0 := rfl
+    toMatrix (0 : L2PairGroupoid Ω) = 0 := by
+  ext j k; simp
 
 /-- Injectivity of `toMatrix : L2PairGroupoid Ω → Matrix Ω Ω ℂ`. -/
 lemma toMatrix_injective {Ω : Type*} :
     Function.Injective (toMatrix (Ω := Ω)) := by
   intro ψ₁ ψ₂ h
   ext ⟨j, k⟩
-  exact congrArg (fun M : Matrix Ω Ω ℂ ↦ M j k) h
+  simpa using congrArg (fun M : Matrix Ω Ω ℂ ↦ M j k) h
 
 /-- Left-right matrix multiplication operator `ψ ↦ A * toMatrix ψ * B` on `L2PairGroupoid Ω`.
 -/
@@ -346,26 +354,23 @@ noncomputable def sandwichCLM {Ω : Type*} [Fintype Ω] (A B : Matrix Ω Ω ℂ)
     { toFun := fun ψ ↦ ofFunL2 fun p : Ω × Ω ↦ (A * toMatrix ψ * B) p.1 p.2
       map_add' := fun ψ₁ ψ₂ ↦ by
         ext ⟨j, k⟩
-        change (A * toMatrix (ψ₁ + ψ₂) * B) j k =
-          (A * toMatrix ψ₁ * B) j k + (A * toMatrix ψ₂ * B) j k
-        rw [toMatrix_add, Matrix.mul_add, Matrix.add_mul, Matrix.add_apply]
+        simp [Matrix.mul_add, Matrix.add_mul]
       map_smul' := fun c ψ ↦ by
         ext ⟨j, k⟩
-        change (A * toMatrix (c • ψ) * B) j k = c * (A * toMatrix ψ * B) j k
-        rw [toMatrix_smul, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul] }
+        simp [Matrix.mul_smul, Matrix.smul_mul] }
 
 /-- Matrix realization of `sandwichCLM A B ψ`. -/
 @[simp]
 lemma toMatrix_sandwichCLM {Ω : Type*} [Fintype Ω] (A B : Matrix Ω Ω ℂ)
     (ψ : L2PairGroupoid Ω) :
-    toMatrix (sandwichCLM A B ψ) = A * toMatrix ψ * B := rfl
+    toMatrix (sandwichCLM A B ψ) = A * toMatrix ψ * B := by
+  ext j k; simp [sandwichCLM]
 
 /-- Composition law for `sandwichCLM`. -/
 lemma sandwichCLM_comp {Ω : Type*} [Fintype Ω] (A₁ B₁ A₂ B₂ : Matrix Ω Ω ℂ) :
     sandwichCLM A₁ B₁ ∘L sandwichCLM A₂ B₂ = sandwichCLM (A₁ * A₂) (B₂ * B₁) := by
-  ext ψ ⟨j, k⟩
-  change (A₁ * (A₂ * toMatrix ψ * B₂) * B₁) j k = (A₁ * A₂ * toMatrix ψ * (B₂ * B₁)) j k
-  simp only [Matrix.mul_assoc]
+  ext1 ψ; apply toMatrix_injective
+  simp only [ContinuousLinearMap.comp_apply, toMatrix_sandwichCLM, Matrix.mul_assoc]
 
 /-- Adjoint formula for `sandwichCLM`. -/
 lemma sandwichCLM_adjoint {Ω : Type*} [Fintype Ω] (A B : Matrix Ω Ω ℂ) :
@@ -385,12 +390,10 @@ noncomputable def leftMulCLM {Ω : Type*} [Fintype Ω] (A : Matrix Ω Ω ℂ) :
     { toFun := fun ψ ↦ ofFunL2 fun p : Ω × Ω ↦ (A * toMatrix ψ) p.1 p.2
       map_add' := fun ψ₁ ψ₂ ↦ by
         ext ⟨j, k⟩
-        change (A * toMatrix (ψ₁ + ψ₂)) j k = (A * toMatrix ψ₁) j k + (A * toMatrix ψ₂) j k
-        rw [toMatrix_add, Matrix.mul_add, Matrix.add_apply]
+        simp [Matrix.mul_add]
       map_smul' := fun c ψ ↦ by
         ext ⟨j, k⟩
-        change (A * toMatrix (c • ψ)) j k = c * (A * toMatrix ψ) j k
-        rw [toMatrix_smul, Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul] }
+        simp [Matrix.mul_smul] }
 
 /-- Right matrix multiplication operator `ψ ↦ toMatrix ψ * B` on `L2PairGroupoid Ω`. -/
 noncomputable def rightMulCLM {Ω : Type*} [Fintype Ω] (B : Matrix Ω Ω ℂ) :
@@ -399,12 +402,10 @@ noncomputable def rightMulCLM {Ω : Type*} [Fintype Ω] (B : Matrix Ω Ω ℂ) :
     { toFun := fun ψ ↦ ofFunL2 fun p : Ω × Ω ↦ (toMatrix ψ * B) p.1 p.2
       map_add' := fun ψ₁ ψ₂ ↦ by
         ext ⟨j, k⟩
-        change (toMatrix (ψ₁ + ψ₂) * B) j k = (toMatrix ψ₁ * B) j k + (toMatrix ψ₂ * B) j k
-        rw [toMatrix_add, Matrix.add_mul, Matrix.add_apply]
+        simp [Matrix.add_mul]
       map_smul' := fun c ψ ↦ by
         ext ⟨j, k⟩
-        change (toMatrix (c • ψ) * B) j k = c * (toMatrix ψ * B) j k
-        rw [toMatrix_smul, Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul] }
+        simp [Matrix.smul_mul] }
 
 /-- Uniform rank-one projector `P` on `Ω` with every entry equal to `(Fintype.card Ω)⁻¹`. -/
 noncomputable def avgProj (Ω : Type*) [Fintype Ω] : Matrix Ω Ω ℂ :=
@@ -412,12 +413,12 @@ noncomputable def avgProj (Ω : Type*) [Fintype Ω] : Matrix Ω Ω ℂ :=
 
 /-- Definitional equation for `avgProj`. -/
 theorem avgProj_def (Ω : Type*) [Fintype Ω] :
-    avgProj Ω = Matrix.of fun _ _ ↦ ((Fintype.card Ω : ℂ)⁻¹) := rfl
+    avgProj Ω = Matrix.of fun _ _ ↦ ((Fintype.card Ω : ℂ)⁻¹) := by rfl
 
 /-- Entrywise evaluation of `avgProj`. -/
 @[simp, grind =]
 theorem avgProj_apply (Ω : Type*) [Fintype Ω] (j k : Ω) :
-    avgProj Ω j k = ((Fintype.card Ω : ℂ)⁻¹) := rfl
+    avgProj Ω j k = ((Fintype.card Ω : ℂ)⁻¹) := by rfl
 
 /-- Complementary orthogonal projector `Q = 1 - P` on `Ω`. -/
 noncomputable def orthAvgProj (Ω : Type*) [Fintype Ω] [DecidableEq Ω] : Matrix Ω Ω ℂ :=
@@ -425,7 +426,7 @@ noncomputable def orthAvgProj (Ω : Type*) [Fintype Ω] [DecidableEq Ω] : Matri
 
 /-- Definitional equation for `orthAvgProj`. -/
 theorem orthAvgProj_def (Ω : Type*) [Fintype Ω] [DecidableEq Ω] :
-    orthAvgProj Ω = 1 - avgProj Ω := rfl
+    orthAvgProj Ω = 1 - avgProj Ω := by rfl
 
 /-- Entrywise evaluation of `orthAvgProj`. -/
 @[simp, grind =]
@@ -520,30 +521,25 @@ private lemma blockProj00_eq_sandwich {Ω : Type*} [Fintype Ω] :
 private lemma blockProj01_eq_sandwich {Ω : Type*} [Fintype Ω] [DecidableEq Ω] :
     blockProj01 Ω = sandwichCLM (avgProj Ω) (orthAvgProj Ω) := by
   ext ψ ⟨j, k⟩
-  change (avgProj Ω * toMatrix ψ) j k - (avgProj Ω * toMatrix ψ * avgProj Ω) j k =
-    (avgProj Ω * toMatrix ψ * orthAvgProj Ω) j k
-  simp [orthAvgProj_def, Matrix.mul_sub]
+  simp [blockProj01, blockProj00, leftMulCLM, sandwichCLM, orthAvgProj_def, Matrix.mul_sub]
 
 private lemma blockProj10_eq_sandwich {Ω : Type*} [Fintype Ω] [DecidableEq Ω] :
     blockProj10 Ω = sandwichCLM (orthAvgProj Ω) (avgProj Ω) := by
   ext ψ ⟨j, k⟩
-  change (toMatrix ψ * avgProj Ω) j k - (avgProj Ω * toMatrix ψ * avgProj Ω) j k =
-    (orthAvgProj Ω * toMatrix ψ * avgProj Ω) j k
-  simp [orthAvgProj_def, Matrix.sub_mul]
+  simp [blockProj10, blockProj00, rightMulCLM, sandwichCLM, orthAvgProj_def, Matrix.sub_mul]
 
 private lemma blockProj11_eq_sandwich {Ω : Type*} [Fintype Ω] [DecidableEq Ω] :
     blockProj11 Ω = sandwichCLM (orthAvgProj Ω) (orthAvgProj Ω) := by
   ext ψ ⟨j, k⟩
-  change ψ (j, k) - (avgProj Ω * toMatrix ψ) j k - (toMatrix ψ * avgProj Ω) j k +
-      (avgProj Ω * toMatrix ψ * avgProj Ω) j k =
-    (orthAvgProj Ω * toMatrix ψ * orthAvgProj Ω) j k
-  simp [orthAvgProj_def, Matrix.sub_mul, Matrix.mul_sub]
+  simp [blockProj11, blockProj00, leftMulCLM, rightMulCLM, sandwichCLM, orthAvgProj_def,
+    Matrix.sub_mul, Matrix.mul_sub]
   abel
 
 /-- Matrix representation of `blockProj00 Ω ψ`: `P * toMatrix ψ * P`. -/
 @[simp]
 theorem toMatrix_blockProj00 {Ω : Type*} [Fintype Ω] (ψ : L2PairGroupoid Ω) :
-    toMatrix (blockProj00 Ω ψ) = avgProj Ω * toMatrix ψ * avgProj Ω := rfl
+    toMatrix (blockProj00 Ω ψ) = avgProj Ω * toMatrix ψ * avgProj Ω := by
+  rw [blockProj00_eq_sandwich, toMatrix_sandwichCLM]
 
 /-- Matrix representation of `blockProj01 Ω ψ`: `P * toMatrix ψ * Q`. -/
 @[simp]
@@ -571,8 +567,9 @@ theorem blockProj00_apply {Ω : Type*} [Fintype Ω] (ψ : L2PairGroupoid Ω) (p 
     blockProj00 Ω ψ p =
       ((Fintype.card Ω : ℂ)⁻¹) * ((Fintype.card Ω : ℂ)⁻¹) *
         ∑ a : Ω, ∑ b : Ω, ψ (a, b) := by
-  change (avgProj Ω * toMatrix ψ * avgProj Ω) p.1 p.2 = _
-  simp only [Matrix.mul_apply, avgProj_apply, toMatrix_apply, Finset.mul_sum, Finset.sum_mul]
+  simp only [blockProj00, sandwichCLM, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_mk,
+    AddHom.coe_mk, ofFunL2_apply, Matrix.mul_apply, avgProj_apply, toMatrix_apply,
+    Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
   ring
@@ -586,12 +583,10 @@ theorem blockProj11_apply {Ω : Type*} [Fintype Ω] (ψ : L2PairGroupoid Ω) (p 
           ∑ a : Ω, ∑ b : Ω, ψ (a, b) := by
   have h00 := blockProj00_apply ψ p
   have hl : (leftMulCLM (avgProj Ω) ψ) p = ((Fintype.card Ω : ℂ)⁻¹) * ∑ a : Ω, ψ (a, p.2) := by
-    change (avgProj Ω * toMatrix ψ) p.1 p.2 = _
-    simp [Matrix.mul_apply, Finset.mul_sum]
+    simp [leftMulCLM, Matrix.mul_apply, Finset.mul_sum]
   have hr : (rightMulCLM (avgProj Ω) ψ) p =
       ((Fintype.card Ω : ℂ)⁻¹) * ∑ b : Ω, ψ (p.1, b) := by
-    change (toMatrix ψ * avgProj Ω) p.1 p.2 = _
-    simp [Matrix.mul_apply, Finset.mul_sum, mul_comm]
+    simp [rightMulCLM, Matrix.mul_apply, Finset.mul_sum, mul_comm]
   rw [blockProj11, add_apply, sub_apply, sub_apply, one_apply_eq_self,
     PiLp.add_apply, PiLp.sub_apply, PiLp.sub_apply, hl, hr, h00]
   ring
@@ -837,7 +832,7 @@ theorem balancedSubspace_def (Ω : Type*) [Fintype Ω] :
     balancedSubspace Ω =
       LinearMap.range
         ((blockProj00 Ω + blockProj11 Ω : L2PairGroupoid Ω →L[ℂ] L2PairGroupoid Ω) :
-          L2PairGroupoid Ω →ₗ[ℂ] L2PairGroupoid Ω) := rfl
+          L2PairGroupoid Ω →ₗ[ℂ] L2PairGroupoid Ω) := by rfl
 
 private lemma balancedProj_comp_self (Ω : Type*) [Fintype Ω] :
     (blockProj00 Ω + blockProj11 Ω) ∘L (blockProj00 Ω + blockProj11 Ω) =
@@ -959,7 +954,7 @@ theorem bisectionFrameOp_def {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
       (by
         classical
         exact ((Fintype.card G : ℂ)⁻¹) •
-          ∑ g : G, (innerSL ℂ (permChi g.1)).smulRight (permChi g.1)) := rfl
+          ∑ g : G, (innerSL ℂ (permChi g.1)).smulRight (permChi g.1)) := by rfl
 
 /-- Action of `bisectionFrameOp G` on `ψ : L2PairGroupoid Ω`. -/
 @[simp, grind =]
@@ -1467,5 +1462,9 @@ theorem exists_strict_lower_frame_bound_counterexample :
   simp
 
 end TwoTransitiveFrame
+
+attribute [nolint defsWithUnderscore] avgProj balancedSubspace bisectionChi bisectionFrameOp
+  blockProj00 blockProj01 blockProj10 blockProj11 instFintypeGroupoidBisectionCodiscrete
+  leftMulCLM orthAvgProj permChi permMatrix permUnitary rightMulCLM sandwichCLM
 
 end Papers.arxiv_2205_00170

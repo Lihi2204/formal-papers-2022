@@ -28,7 +28,7 @@ Rota-Baxter operators on Leibniz Triple Systems* (`arXiv:2210.04589v1`), built o
   `isLinearDeformation_iff_coeffs_of_three_nonzero` over any field with `|F| ≥ 4`).
 - Equivalence (`LinearDeformationEquiv`, Definition 5.3 (i)) and triviality
   (`IsTrivialLinearDeformation`, Definition 5.3 (ii)), the Section 5 polynomial identities
-  (`linearDeformationEquiv_coeff_eqs` over any field with `|F| ≥ 3`), Eq. `\label{284.6}`
+  (`linearDeformationEquiv_coeff_eqs` over any field with `|F| ≥ 3`), Eq. (5.2)
   (`sub_eq_innerCocycle_of_linearDeformationEquiv`), and Theorem 5.4 in `ReducedCohomology1`
   (`mkReducedCohomology1_eq_of_linearDeformationEquiv`).
 
@@ -166,15 +166,24 @@ theorem RelRBHom.comp_phiV {𝒯 : LeibnizTriple.Algebra R L} {ρ : 𝒯.Rep V}
 
 @[simp]
 theorem RelRBHom.id_comp {𝒯 : LeibnizTriple.Algebra R L} {ρ : 𝒯.Rep V} {T' T : V →ₗ[R] L}
-    (f : RelRBHom ρ T' T) : (RelRBHom.id ρ T).comp f = f := by ext <;> simp
+    (f : RelRBHom ρ T' T) : (RelRBHom.id ρ T).comp f = f := by
+  refine RelRBHom.ext (fun x ↦ ?_) (fun v ↦ ?_)
+  · exact DFunLike.congr_fun (LeibnizTriple.Hom.id_comp f.phiL) x
+  · exact LinearMap.congr_fun (LinearMap.id_comp f.phiV) v
 
 @[simp]
 theorem RelRBHom.comp_id {𝒯 : LeibnizTriple.Algebra R L} {ρ : 𝒯.Rep V} {T' T : V →ₗ[R] L}
-    (f : RelRBHom ρ T' T) : f.comp (RelRBHom.id ρ T') = f := by ext <;> simp
+    (f : RelRBHom ρ T' T) : f.comp (RelRBHom.id ρ T') = f := by
+  refine RelRBHom.ext (fun x ↦ ?_) (fun v ↦ ?_)
+  · exact DFunLike.congr_fun (LeibnizTriple.Hom.comp_id f.phiL) x
+  · exact LinearMap.congr_fun (LinearMap.comp_id f.phiV) v
 
 theorem RelRBHom.comp_assoc {𝒯 : LeibnizTriple.Algebra R L} {ρ : 𝒯.Rep V}
     {T₀ T₁ T₂ T₃ : V →ₗ[R] L} (h : RelRBHom ρ T₂ T₃) (f : RelRBHom ρ T₁ T₂)
-    (g : RelRBHom ρ T₀ T₁) : (h.comp f).comp g = h.comp (f.comp g) := by ext <;> simp
+    (g : RelRBHom ρ T₀ T₁) : (h.comp f).comp g = h.comp (f.comp g) := by
+  refine RelRBHom.ext (fun _ ↦ ?_) (fun _ ↦ ?_)
+  · simp only [RelRBHom.comp_phiL, LeibnizTriple.Hom.comp_apply]
+  · simp only [RelRBHom.comp_phiV, LinearMap.comp_apply]
 
 /-- Definition 5.2 (isomorphism): a homomorphism `(phiL, phiV)` of relative Rota–Baxter operators
 in which both `phiL` and `phiV` are invertible (`LeibnizTriple.Equiv` and `LinearEquiv`). -/
@@ -341,9 +350,9 @@ theorem isLinearDeformation_zero {𝒯 : LeibnizTriple.Algebra R L} {ρ : 𝒯.R
   intro t
   simpa using hT
 
-/-- The coefficient-wise equations of Section 5 (Eq. `\label{284.11}` plus the `t²` and `t³`
+/-- The coefficient-wise equations of Section 5 (Eq. (5.1) plus the `t²` and `t³`
 identities) characterizing a linear deformation `T + t • T₁` as a polynomial in `t`:
-(1) `T₁` satisfies Eq. `\label{284.11}` (`T₁ ∈ Z¹_T(V, L)`),
+(1) `T₁` satisfies Eq. (5.1) (`T₁ ∈ Z¹_T(V, L)`),
 (2) `(T₁, T)` satisfies the degree-`(2, 1)` compatibility identity, and
 (3) `T₁` is itself a relative Rota–Baxter operator. -/
 def IsLinearDeformationCoeffs {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
@@ -362,7 +371,7 @@ theorem isLinearDeformationCoeffs_iff {𝒯 : LeibnizTriple.Algebra R L} (ρ : �
     IsLinearDeformationCoeffs ρ T T₁ ↔
       IsCompatibilityEq ρ T T₁ ∧ IsCompatibilityEq ρ T₁ T ∧ IsRelRotaBaxter ρ T₁ := by rfl
 
-/-- Eq. `\label{284.11}` is equivalent to `T₁` being a `1`-cocycle for `T` (`∂¹ T₁ = 0`). -/
+/-- Eq. (5.1) is equivalent to `T₁` being a `1`-cocycle for `T` (`∂¹ T₁ = 0`). -/
 theorem isCompatibilityEq_iff_mem_relRBCocycle1 {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
     {T : V →ₗ[R] L} (hT : IsRelRotaBaxter ρ T) (T₁ : V →ₗ[R] L) :
     IsCompatibilityEq ρ T T₁ ↔ T₁ ∈ relRBCocycle1 ρ hT := by
@@ -700,7 +709,7 @@ theorem linearDeformationEquiv_coeff_eqs {F : Type u} [Field F]
     htriple.1, htriple.2, hr.1, hr.2, hm.1, hm.2, hl.1, hl.2⟩
   ext v; exact sub_eq_zero.mp (hcomm_pair v).1
 
-/-- Eq. `\label{284.6}` over any field with `|F| ≥ 3`: if two linear deformations
+/-- Eq. (5.2) over any field with `|F| ≥ 3`: if two linear deformations
 `T + t • T₁` and `T + t • T₂` are equivalent, then `T₂ - T₁ = δ(x, y)` for some `x, y ∈ L`. -/
 theorem sub_eq_innerCocycle_of_linearDeformationEquiv {F : Type u} [Field F]
     {L' : Type v} {V' : Type w} [AddCommGroup L'] [Module F L']
@@ -740,5 +749,11 @@ theorem mkReducedCohomology1_eq_of_linearDeformationEquiv {F : Type u} [Field F]
   exact mkReducedCohomology1_eq_of_sub_eq_innerCocycle ρ hT ⟨T₁, h₁⟩ ⟨T₂, h₂⟩ hxy
 
 end LinearDeformations
+
+attribute [nolint defsWithUnderscore]
+  IsLinearDeformation IsLinearDeformationCoeffs IsTrivialLinearDeformation
+  LinearDeformationEquiv RelRBEquiv.instInhabited RelRBEquiv.phiL RelRBEquiv.phiV
+  RelRBEquiv.refl RelRBEquiv.symm RelRBEquiv.toRelRBHom RelRBEquiv.trans
+  RelRBHom.comp RelRBHom.id RelRBHom.instInhabited RelRBHom.phiL RelRBHom.phiV
 
 end Papers.arxiv_2210_04589

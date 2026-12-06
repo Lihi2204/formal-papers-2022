@@ -96,7 +96,6 @@ structure IsImpulsePartition (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) : Prop w
   t_lt_s : ∀ k, 1 ≤ k → k ≤ p → t k < s k
 
 /-- Logical unfolding of `IsImpulsePartition`. -/
-@[simp]
 theorem isImpulsePartition_iff (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) :
     IsImpulsePartition T₀ p s t ↔
       0 < T₀ ∧ s 0 = 0 ∧ t (p + 1) = T₀ ∧
@@ -106,6 +105,7 @@ theorem isImpulsePartition_iff (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) :
 
 /-- Interleaved sequence of impulse partition grid points `0 = s₀, t₁, s₁, t₂, …, sₚ, tₚ₊₁ = T₀`
 indexed by `0, 1, …, 2 * p + 1`. -/
+@[nolint defsWithUnderscore]
 def impulseGridPoint (s t : ℕ → ℝ) (m : ℕ) : ℝ :=
   if m % 2 = 0 then s (m / 2) else t (m / 2 + 1)
 
@@ -266,6 +266,7 @@ variable {X : Type*} [NormedAddCommGroup X]
 
 /-- Restrict a trajectory `x : ℝ → X` continuous on `[0, T₀]` to the Banach space
 `C(Set.Icc (0 : ℝ) T₀, X)` equipped with the supremum norm. -/
+@[nolint defsWithUnderscore]
 def restrictIcc {T₀ : ℝ} {x : ℝ → X} (hx : ContinuousOn x (Set.Icc 0 T₀)) :
     C(Set.Icc (0 : ℝ) T₀, X) :=
   ⟨fun τ ↦ x τ, continuousOn_iff_continuous_domRestrict.mp hx⟩
@@ -303,12 +304,12 @@ theorem norm_restrictIcc_sub_le {T₀ : ℝ} {x y : ℝ → X}
 /-- Admissible switching controls `(W₁, W₂)`: `W₁` is continuous on every closed `F`-active
 subinterval `[s k, t (k + 1)]` (`k ≤ p`), and `W₂` is continuous on every closed `G`-active
 subinterval `[t k, s k]` (`1 ≤ k ≤ p`). -/
+@[nolint defsWithUnderscore]
 def IsPiecewiseContinuousControl (p : ℕ) (s t : ℕ → ℝ) (W₁ W₂ : ℝ → X) : Prop :=
   (∀ k ≤ p, ContinuousOn W₁ (Set.Icc (s k) (t (k + 1)))) ∧
     (∀ k, 1 ≤ k → k ≤ p → ContinuousOn W₂ (Set.Icc (t k) (s k)))
 
 /-- Logical unfolding of `IsPiecewiseContinuousControl`. -/
-@[simp]
 theorem isPiecewiseContinuousControl_iff (p : ℕ) (s t : ℕ → ℝ) (W₁ W₂ : ℝ → X) :
     IsPiecewiseContinuousControl p s t W₁ W₂ ↔
       (∀ k ≤ p, ContinuousOn W₁ (Set.Icc (s k) (t (k + 1)))) ∧
@@ -326,6 +327,7 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 with initial condition `x(0) = x₀`: `X` is complete, `x` is continuous on `[0, T₀]`, `x(0) = x₀`,
 and `x` satisfies Duhamel's variation-of-constants equation on every `F`-subinterval
 `[s k, t (k + 1)]` and every `G`-subinterval `[t k, s k]`. -/
+@[nolint defsWithUnderscore]
 def IsImpulsiveMildSolution (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) (W₁ W₂ : ℝ → X) (x₀ : X) (x : ℝ → X) : Prop :=
   CompleteSpace X ∧ ContinuousOn x (Set.Icc 0 T₀) ∧ x 0 = x₀ ∧
@@ -337,7 +339,6 @@ def IsImpulsiveMildSolution (S : StronglyContinuousSemigroup X) (F G : ℝ → X
         ∫ ζ in t k..τ, S.realOperator (τ - ζ) (G ζ (x ζ) + W₂ ζ))
 
 /-- Logical unfolding of `IsImpulsiveMildSolution`. -/
-@[simp]
 theorem isImpulsiveMildSolution_iff (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) (W₁ W₂ : ℝ → X) (x₀ : X) (x : ℝ → X) :
     IsImpulsiveMildSolution S F G T₀ p s t W₁ W₂ x₀ x ↔
@@ -351,6 +352,7 @@ theorem isImpulsiveMildSolution_iff (S : StronglyContinuousSemigroup X) (F G : �
 
 /-- Classical solution of the non-instantaneous impulsive semilinear system on `[0, T₀]` with
 initial condition `x(0) = x₀`. -/
+@[nolint defsWithUnderscore]
 def IsImpulsiveClassicalSolution (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) (W₁ W₂ : ℝ → X) (x₀ : X) (x : ℝ → X) : Prop :=
   CompleteSpace X ∧ ContinuousOn x (Set.Icc 0 T₀) ∧ x 0 = x₀ ∧
@@ -364,7 +366,6 @@ def IsImpulsiveClassicalSolution (S : StronglyContinuousSemigroup X) (F G : ℝ 
           x' τ = S.generator ⟨x τ, S.generator_domain.symm ▸ hτ⟩ + G τ (x τ) + W₂ τ)
 
 /-- Logical unfolding of `IsImpulsiveClassicalSolution`. -/
-@[simp]
 theorem isImpulsiveClassicalSolution_iff (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) (W₁ W₂ : ℝ → X) (x₀ : X) (x : ℝ → X) :
     IsImpulsiveClassicalSolution S F G T₀ p s t W₁ W₂ x₀ x ↔
@@ -381,6 +382,7 @@ theorem isImpulsiveClassicalSolution_iff (S : StronglyContinuousSemigroup X) (F 
 /-- Mild solution of the nonlocal non-instantaneous impulsive semilinear system on `[0, T₀]`
 with `x(0) = h(x)`, using the Duhamel restart terms `S.realOperator (τ - t k)` and
 `S.realOperator (τ - s k)`. -/
+@[nolint defsWithUnderscore]
 def IsImpulsiveMildSolutionNonlocal (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (h : C(Set.Icc (0 : ℝ) T₀, X) → X) (p : ℕ) (s t : ℕ → ℝ)
     (W₁ W₂ : ℝ → X) (x : ℝ → X) : Prop :=
@@ -388,7 +390,6 @@ def IsImpulsiveMildSolutionNonlocal (S : StronglyContinuousSemigroup X) (F G : �
     IsImpulsiveMildSolution S F G T₀ p s t W₁ W₂ (h (restrictIcc hx)) x
 
 /-- Logical unfolding of `IsImpulsiveMildSolutionNonlocal`. -/
-@[simp]
 theorem isImpulsiveMildSolutionNonlocal_iff (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (h : C(Set.Icc (0 : ℝ) T₀, X) → X) (p : ℕ) (s t : ℕ → ℝ)
     (W₁ W₂ : ℝ → X) (x : ℝ → X) :
@@ -398,6 +399,7 @@ theorem isImpulsiveMildSolutionNonlocal_iff (S : StronglyContinuousSemigroup X) 
 
 /-- Classical solution of the nonlocal non-instantaneous impulsive semilinear system on `[0, T₀]`
 with `x(0) = h(x)`. -/
+@[nolint defsWithUnderscore]
 def IsImpulsiveClassicalSolutionNonlocal (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (h : C(Set.Icc (0 : ℝ) T₀, X) → X) (p : ℕ) (s t : ℕ → ℝ)
     (W₁ W₂ : ℝ → X) (x : ℝ → X) : Prop :=
@@ -405,7 +407,6 @@ def IsImpulsiveClassicalSolutionNonlocal (S : StronglyContinuousSemigroup X) (F 
     IsImpulsiveClassicalSolution S F G T₀ p s t W₁ W₂ (h (restrictIcc hx)) x
 
 /-- Logical unfolding of `IsImpulsiveClassicalSolutionNonlocal`. -/
-@[simp]
 theorem isImpulsiveClassicalSolutionNonlocal_iff (S : StronglyContinuousSemigroup X)
     (F G : ℝ → X → X) (T₀ : ℝ) (h : C(Set.Icc (0 : ℝ) T₀, X) → X) (p : ℕ) (s t : ℕ → ℝ)
     (W₁ W₂ : ℝ → X) (x : ℝ → X) :
@@ -417,6 +418,7 @@ theorem isImpulsiveClassicalSolutionNonlocal_iff (S : StronglyContinuousSemigrou
 `u` is continuous on `[0, T₀]`, matches endpoints `u(0) = x₀` and `u(T₀) = x₁`, lies in `S.domain`
 with continuous `S.generator (u τ)` and continuous derivative within each active closed
 subinterval `[s k, t (k + 1)]` (`k ≤ p`) and `[t k, s k]` (`1 ≤ k ≤ p`). -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleTrajectory (S : StronglyContinuousSemigroup X) (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ)
     (x₀ x₁ : X) (u : ℝ → X) : Prop :=
   ContinuousOn u (Set.Icc 0 T₀) ∧ u 0 = x₀ ∧ u T₀ = x₁ ∧
@@ -432,7 +434,6 @@ def IsAdmissibleTrajectory (S : StronglyContinuousSemigroup X) (T₀ : ℝ) (p :
             Au τ = S.generator ⟨u τ, S.generator_domain.symm ▸ hτ⟩)
 
 /-- Logical unfolding of `IsAdmissibleTrajectory`. -/
-@[simp]
 theorem isAdmissibleTrajectory_iff (S : StronglyContinuousSemigroup X) (T₀ : ℝ) (p : ℕ)
     (s t : ℕ → ℝ) (x₀ x₁ : X) (u : ℝ → X) :
     IsAdmissibleTrajectory S T₀ p s t x₀ x₁ u ↔
@@ -471,6 +472,7 @@ theorem isAdmissibleTrajectory_of_hasDerivWithinAt_Icc (S : StronglyContinuousSe
 
 /-- Admissible target trajectory for the nonlocal impulsive system: an admissible trajectory
 starting at its own nonlocal value `u(0) = h(u)` and ending at `u(T₀) = x₁`. -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleTrajectoryNonlocal (S : StronglyContinuousSemigroup X)
     (T₀ : ℝ) (h : C(Set.Icc (0 : ℝ) T₀, X) → X) (p : ℕ) (s t : ℕ → ℝ)
     (x₁ : X) (u : ℝ → X) : Prop :=
@@ -478,7 +480,6 @@ def IsAdmissibleTrajectoryNonlocal (S : StronglyContinuousSemigroup X)
     IsAdmissibleTrajectory S T₀ p s t (h (restrictIcc hu)) x₁ u
 
 /-- Logical unfolding of `IsAdmissibleTrajectoryNonlocal`. -/
-@[simp]
 theorem isAdmissibleTrajectoryNonlocal_iff (S : StronglyContinuousSemigroup X)
     (T₀ : ℝ) (h : C(Set.Icc (0 : ℝ) T₀, X) → X) (p : ℕ) (s t : ℕ → ℝ)
     (x₁ : X) (u : ℝ → X) :
@@ -489,6 +490,7 @@ theorem isAdmissibleTrajectoryNonlocal_iff (S : StronglyContinuousSemigroup X)
 /-- The classical impulsive evolution system is completely controllable on `[0, T₀]` for states in
 `D ⊆ X` if for all `x₀, x₁ ∈ D`, there exist admissible switching controls `(W₁, W₂)` whose mild
 solutions exist and steer from `x₀` to `x₁`. -/
+@[nolint defsWithUnderscore]
 def IsCompletelyControllable (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) (D : Set X) : Prop :=
   ∀ x₀ ∈ D, ∀ x₁ ∈ D, ∃ W₁ W₂ : ℝ → X,
@@ -497,6 +499,7 @@ def IsCompletelyControllable (S : StronglyContinuousSemigroup X) (F G : ℝ → 
       (∀ x : ℝ → X, IsImpulsiveMildSolution S F G T₀ p s t W₁ W₂ x₀ x → x T₀ = x₁)
 
 /-- Nonlocal complete controllability to target states `x₁ ∈ D` under `x(0) = h(x)`. -/
+@[nolint defsWithUnderscore]
 def IsCompletelyControllableNonlocal (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (h : C(Set.Icc (0 : ℝ) T₀, X) → X) (p : ℕ) (s t : ℕ → ℝ) (D : Set X) : Prop :=
   ∀ x₁ ∈ D, ∃ W₁ W₂ : ℝ → X,
@@ -507,6 +510,7 @@ def IsCompletelyControllableNonlocal (S : StronglyContinuousSemigroup X) (F G : 
 /-- The classical impulsive evolution system is trajectory controllable on `[0, T₀]` if for every
 `x₀, x₁ ∈ X` and every admissible trajectory `u` from `x₀` to `x₁`, there exist admissible controls
 `(W₁, W₂)` such that `u` is the unique mild solution on `[0, T₀]`. -/
+@[nolint defsWithUnderscore]
 def IsTrajectoryControllable (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) : Prop :=
   ∀ x₀ x₁ : X, ∀ u : ℝ → X, IsAdmissibleTrajectory S T₀ p s t x₀ x₁ u →
@@ -517,6 +521,7 @@ def IsTrajectoryControllable (S : StronglyContinuousSemigroup X) (F G : ℝ → 
 
 /-- Ball-restricted classical trajectory controllability for trajectories `u` lying in
 `Metric.ball 0 r₀`. -/
+@[nolint defsWithUnderscore]
 def IsTrajectoryControllableInBall (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) (r₀ : ℝ) : Prop :=
   ∀ x₀ x₁ : X, ∀ u : ℝ → X, IsAdmissibleTrajectory S T₀ p s t x₀ x₁ u →
@@ -528,6 +533,7 @@ def IsTrajectoryControllableInBall (S : StronglyContinuousSemigroup X) (F G : �
 
 /-- Nonlocal trajectory controllability on `[0, T₀]` for all admissible nonlocal trajectories `u`
 with `u(0) = h(u)`. -/
+@[nolint defsWithUnderscore]
 def IsTrajectoryControllableNonlocal (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (h : C(Set.Icc (0 : ℝ) T₀, X) → X) (p : ℕ) (s t : ℕ → ℝ) : Prop :=
   ∀ x₁ : X, ∀ u : ℝ → X, IsAdmissibleTrajectoryNonlocal S T₀ h p s t x₁ u →
@@ -538,6 +544,7 @@ def IsTrajectoryControllableNonlocal (S : StronglyContinuousSemigroup X) (F G : 
 
 /-- Ball-restricted nonlocal trajectory controllability on `Metric.ball 0 r₀` for both `u` and
 solutions `x` lying in `Metric.ball 0 r₀`. -/
+@[nolint defsWithUnderscore]
 def IsTrajectoryControllableNonlocalInBall (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (h : C(Set.Icc (0 : ℝ) T₀, X) → X) (p : ℕ) (s t : ℕ → ℝ) (r₀ : ℝ) : Prop :=
   ∀ x₁ : X, ∀ u : ℝ → X, IsAdmissibleTrajectoryNonlocal S T₀ h p s t x₁ u →
@@ -549,7 +556,6 @@ def IsTrajectoryControllableNonlocalInBall (S : StronglyContinuousSemigroup X) (
         ∀ τ ∈ Set.Icc 0 T₀, x τ = u τ
 
 /-- Logical unfolding of `IsCompletelyControllable`. -/
-@[simp]
 theorem isCompletelyControllable_iff (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) (D : Set X) :
     IsCompletelyControllable S F G T₀ p s t D ↔
@@ -559,7 +565,6 @@ theorem isCompletelyControllable_iff (S : StronglyContinuousSemigroup X) (F G : 
           (∀ x : ℝ → X, IsImpulsiveMildSolution S F G T₀ p s t W₁ W₂ x₀ x → x T₀ = x₁) := Iff.rfl
 
 /-- Logical unfolding of `IsCompletelyControllableNonlocal`. -/
-@[simp]
 theorem isCompletelyControllableNonlocal_iff (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (h : C(Set.Icc (0 : ℝ) T₀, X) → X) (p : ℕ) (s t : ℕ → ℝ) (D : Set X) :
     IsCompletelyControllableNonlocal S F G T₀ h p s t D ↔
@@ -570,7 +575,6 @@ theorem isCompletelyControllableNonlocal_iff (S : StronglyContinuousSemigroup X)
   Iff.rfl
 
 /-- Logical unfolding of `IsTrajectoryControllable`. -/
-@[simp]
 theorem isTrajectoryControllable_iff (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) :
     IsTrajectoryControllable S F G T₀ p s t ↔
@@ -581,7 +585,6 @@ theorem isTrajectoryControllable_iff (S : StronglyContinuousSemigroup X) (F G : 
             ∀ τ ∈ Set.Icc 0 T₀, x τ = u τ := Iff.rfl
 
 /-- Logical unfolding of `IsTrajectoryControllableInBall`. -/
-@[simp]
 theorem isTrajectoryControllableInBall_iff (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (p : ℕ) (s t : ℕ → ℝ) (r₀ : ℝ) :
     IsTrajectoryControllableInBall S F G T₀ p s t r₀ ↔
@@ -593,7 +596,6 @@ theorem isTrajectoryControllableInBall_iff (S : StronglyContinuousSemigroup X) (
             ∀ τ ∈ Set.Icc 0 T₀, x τ = u τ := Iff.rfl
 
 /-- Logical unfolding of `IsTrajectoryControllableNonlocal`. -/
-@[simp]
 theorem isTrajectoryControllableNonlocal_iff (S : StronglyContinuousSemigroup X) (F G : ℝ → X → X)
     (T₀ : ℝ) (h : C(Set.Icc (0 : ℝ) T₀, X) → X) (p : ℕ) (s t : ℕ → ℝ) :
     IsTrajectoryControllableNonlocal S F G T₀ h p s t ↔
@@ -604,7 +606,6 @@ theorem isTrajectoryControllableNonlocal_iff (S : StronglyContinuousSemigroup X)
             ∀ τ ∈ Set.Icc 0 T₀, x τ = u τ := Iff.rfl
 
 /-- Logical unfolding of `IsTrajectoryControllableNonlocalInBall`. -/
-@[simp]
 theorem isTrajectoryControllableNonlocalInBall_iff (S : StronglyContinuousSemigroup X)
     (F G : ℝ → X → X) (T₀ : ℝ) (h : C(Set.Icc (0 : ℝ) T₀, X) → X) (p : ℕ) (s t : ℕ → ℝ)
     (r₀ : ℝ) :

@@ -17,10 +17,10 @@ counterexamples and amended theorems proved in Lean 4 under standard Lean axioms
 
 ---
 
-### 1. Lemma 6 (, Case A.2) & Appendix A.1: Instability of $\mathcal{S}_H$ When $0 < \gamma_{11} < \gamma_{12} - 1$
+### 1. Lemma 6 (Case A.2) & Appendix A.1: Instability of $\mathcal{S}_H$ When $0 < \gamma_{11} < \gamma_{12} - 1$
 
-- **Source location (`arXiv:2206.07398v1`)**: Section 4.3, Lemma 6 (, Case A.2,
-  `ems_giuntaetal.tex` lines 971–977) and Appendix A.1 (, line 1505).
+- **Source location (`arXiv:2206.07398v1`)**: Section 4.3, Lemma 6 (Case A.2,
+  `ems_giuntaetal.tex` lines 971–977) and Appendix A.1 (line 1505).
 - **Source statement**: For symmetric unit parameters ($\gamma_{22} = \gamma_{11} > 0$,
   $\gamma_{21} = \gamma_{12} > 0$, $p_1 = p_2 = D_1 = D_2 = L = 1$), Lemma 6 Case A.2 states that
   if $0 < \gamma_{11} < 2\gamma_{12} - 1$, then both the homogeneous state $\mathcal{S}_H$ and the
@@ -30,8 +30,8 @@ counterexamples and amended theorems proved in Lean 4 under standard Lean axioms
 - **Note**: Although $\mathcal{M}_H = (1, 1)$ is a local minimum of the restricted
   two-parameter step-height function $\mathcal{E}(u_1^c, u_2^c)$ whenever $\gamma_{11} > -2$, the
   homogeneous profile $\mathcal{S}_H = (1, 1)$ is not a local minimum of the local energy
-  functional $E_{\mathrm{local}}$ (`\eqref{eq:energy-local}` / `\eqref{eq:energylocA}`) when
-  $\gamma_{11} < |\gamma_{12}| - 1$. Specifically, on the nonempty Case A.2 subregion
+  functional $E_{\mathrm{local}}$ (Section 4, `ems_giuntaetal.tex` line 501; Appendix A, line 1406)
+  when $\gamma_{11} < |\gamma_{12}| - 1$. Specifically, on the nonempty Case A.2 subregion
   $0 < \gamma_{11} < \gamma_{12} - 1$ — for instance $(\gamma_{11}, \gamma_{12}) = (1/5, 3/2)$,
   which satisfies $0 < 1/5 < 2(3/2) - 1 = 2$ — smooth $C^2$ positive unit-mass sinusoidal
   perturbations $u_\varepsilon(x) = (1 + \varepsilon \cos(2\pi x), 1 - \varepsilon \cos(2\pi x))$
@@ -51,9 +51,9 @@ counterexamples and amended theorems proved in Lean 4 under standard Lean axioms
 
 ---
 
-### 2. Lemma 6 (, Case B.1) & Appendix A.2: Co-Aggregation Spike $\mathcal{S}_A^\infty$ Requires $\gamma_{11} + \gamma_{12} < 0$
+### 2. Lemma 6 (Case B.1) & Appendix A.2: Co-Aggregation Spike $\mathcal{S}_A^\infty$ Requires $\gamma_{11} + \gamma_{12} < 0$
 
-- **Source location (`arXiv:2206.07398v1`)**: Section 4.3, Lemma 6 (, Case B.1,
+- **Source location (`arXiv:2206.07398v1`)**: Section 4.3, Lemma 6 (Case B.1,
   `ems_giuntaetal.tex` lines 978–982) and Appendix A.2 (line 1509).
 - **Source statement**: For mutual attraction ($\gamma_{12} < 0$) and unit parameters
   ($\gamma_{22} = \gamma_{11}$, $\gamma_{21} = \gamma_{12}$, $p_1 = p_2 = D_1 = D_2 = L = 1$),
@@ -86,9 +86,9 @@ counterexamples and amended theorems proved in Lean 4 under standard Lean axioms
 
 ---
 
-### 3. Lemma 6 (, Cases C.2–C.3) & Appendix A.3: Sharp Lower Threshold $-\frac{1}{2} < \gamma_{11}$ for $\mathcal{S}_S^{2,2}$
+### 3. Lemma 6 (Cases C.2–C.3) & Appendix A.3: Sharp Lower Threshold $-\frac{1}{2} < \gamma_{11}$ for $\mathcal{S}_S^{2,2}$
 
-- **Source location (`arXiv:2206.07398v1`)**: Section 4.3, Lemma 6 (, Cases C.2 and
+- **Source location (`arXiv:2206.07398v1`)**: Section 4.3, Lemma 6 (Cases C.2 and
   C.3, `ems_giuntaetal.tex` lines 986–987) and Appendix A.3 (lines 1546–1552, 1577, 1597).
 - **Source statement**: For self-attraction ($\gamma_{11} < 0$) and mutual avoidance
   ($\gamma_{12} > 0$), Appendix A.3 and Lemma 6 Cases C.2–C.3 assert that $\mathcal{M}_S = (2, 2)$
@@ -124,15 +124,14 @@ counterexamples and amended theorems proved in Lean 4 under standard Lean axioms
 ### 4. Section 5.2 & Appendix B: Decoupled Case $\gamma_{12}\gamma_{21} = 0$ in the Algebraic Root Bound vs Unconditional ODE Constancy
 
 - **Source location (`arXiv:2206.07398v1`)**: Section 5 (`ems_giuntaetal.tex` line 1033),
-  Section 5.2 (, lines 1104, 1112), and Appendix B (,
-  line 1623).
+  Section 5.2 (lines 1104, 1112), and Appendix B (line 1623).
 - **Source statement**: For $N = 2$ and arbitrary parameter values $D_i$ and $\gamma_{ij}$, the
   paper states that the simultaneous polynomial system
   $\{\det(A_1^{(2)}(u)) = 0, \det(A_2^{(2)}(u)) = 0\}$ has at most three solutions (and hence a
   finite solution set), concluding that every differentiable solution of the local steady-state
-  ODE `\eqref{1Dmodel_loc_ss0}` ($A_1^{(2)}(u) u' = 0$) is constant on each interval.
+  ODE $A_1^{(2)}(u) u' = 0$ (Section 5.1, `ems_giuntaetal.tex` line 1062) is constant on each interval.
 - **Note**: When $\gamma_{12} = 0$ or $\gamma_{21} = 0$, the eliminated cubic polynomial in
-  Appendix B (`\eqref{eq:u1}`) can vanish identically. In particular, for positive diffusions
+  Appendix B (`ems_giuntaetal.tex` line 1621) can vanish identically. In particular, for positive diffusions
   $D = (1, 1)$ and the symmetric decoupled self-attraction matrix
   $\gamma = \mathrm{diag}(-1, -1)$ ($\gamma_{11} = \gamma_{22} = -1$, $\gamma_{12} = \gamma_{21} = 0$),
   $\det(A_1^{(2)}(u)) = (1 - u_1)(1 - u_2)$ and $\det(A_2^{(2)}(u)) = (1 - u_1)^2$, so every
@@ -161,15 +160,15 @@ do not affect the surrounding derivations (in particular, the Mathematica Gröbn
 monomials reported on lines 1189 and 1301 correspond to the exact symbolic matrix determinants
 formalized in `LocalLimitThreeSpecies.lean`):
 
-- **Appendix B, `\eqref{eq:u1}` (`ems_giuntaetal.tex` line 1621)**: the quadratic term of the
+- **Appendix B, eliminated cubic in $u_1$ (`ems_giuntaetal.tex` line 1621)**: the quadratic term of the
   univariate cubic equation in $u_1$ is printed with $u_2^2$ in place of $u_1^2$
   (`Papers.arxiv_2206_07398.appendixBCubicPoly`,
   `Papers.arxiv_2206_07398.appendixB_elimination_identity`).
-- **Section 5.3.1, `\eqref{detA23diff2}` (`ems_giuntaetal.tex` line 1167)**: in
+- **Section 5.3.1, $B_3$ display (`ems_giuntaetal.tex` line 1167)**: in
   $B_3 = \partial_{u_3}(\det A_2^{(3)})$, $+8 u_2$ is omitted and $16 u_1^2 u_2$ is printed as
   $16 u_1^2$ (`Papers.arxiv_2206_07398.example1MatrixA3`,
   `Papers.arxiv_2206_07398.example1Poly2_eq`).
-- **Section 5.3.2, `\eqref{detA22N3}` and `\eqref{detA22N3diff2}` (`ems_giuntaetal.tex` lines
+- **Section 5.3.2, $\det A_{22}^{(3)}$ and $B_{22}$ displays (`ems_giuntaetal.tex` lines
   1276, 1287)**: $+16 u_1^2 u_3^2$ in $\det A_{22}^{(3)}$ is printed with a minus sign, and
   $-2 u_1$ in $B_{22} = \partial_{u_2}(\det A_{22}^{(3)})$ is printed as $-2 u_2$
   (`Papers.arxiv_2206_07398.example2Poly22_eq`, `Papers.arxiv_2206_07398.example2MatrixA32`).
@@ -193,16 +192,16 @@ formalized in `LocalLimitThreeSpecies.lean`):
 
 ## Module Architecture
 
-All paper-specific declarations live inside `namespace Papers.arxiv_2206_07398` and are re-exported by `Papers/arxiv_2206_07398.lean`:
+All paper-specific declarations live inside `namespace Papers.arxiv_2206_07398` across the eight modules under `Papers/arxiv_2206_07398/`:
 
 | Module | Source Coverage (`arXiv:2206.07398v1`) | Main Results |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2206_07398/TorusCalculus.lean` | Section 1.1 | Periodic torus `PeriodicTorus L` ($\prod_j \mathbb{R}/L_j\mathbb{Z}$), set measure, vector $L^p$ and $L^\infty$ norms, periodic differential operators, integration by parts, `torusConv`, and admissible kernels (`topHatKernel`, `cosineKernel`). |
 | `Papers/arxiv_2206_07398/ModelAndLinearStability.lean` | Sections 1 & 2 | Nonlocal advection-diffusion operator `advectionDiffusionRHS`, chemical-potential flux identity, mass conservation, homogeneous steady states, Fourier dispersion matrix $\mathcal{L}(\bm{\kappa})$, symmetry and real-eigenvalue theorems, and $N = 2$ Turing instability criteria. |
-| `Papers/arxiv_2206_07398/EnergyFunctional.lean` | Section 3 (, Propositions 1–2 & Remarks) | Free-energy functional `energyFunctional`, Young's convolution inequality and continuity (`continuous_energyFunctional`, `continuous_energyFunctional_lp_top`, `continuous_integral_comp_lp`), dissipation identity $\frac{d}{dt}E[u(t)] = -\mathcal{D}[u(t)]$, monotonicity, steady-state equivalence, and exclusion of non-stationary time-periodic positive orbits. |
-| `Papers/arxiv_2206_07398/EnergyAsymptotics.lean` | Section 3 (, Propositions 3–4 & Conjecture 5) | Uniform mass-conservation lower bound (`energyFunctional_ge_lowerBound`), asymptotic limit $\lim_{t \to \infty} E[u(t)] = l_{u_0}$ (`tendsto_trajectoryAsymptoticEnergy`), finite-time stationarity, `SteadyStateConvergenceConjecture`, and concrete kernel/trajectory witnesses. |
+| `Papers/arxiv_2206_07398/EnergyFunctional.lean` | Section 3 (Propositions 1–2 & Remarks) | Free-energy functional `energyFunctional`, Young's convolution inequality and continuity (`continuous_energyFunctional`, `continuous_energyFunctional_lp_top`, `continuous_integral_comp_lp`), dissipation identity $\frac{d}{dt}E[u(t)] = -\mathcal{D}[u(t)]$, monotonicity, steady-state equivalence, and exclusion of non-stationary time-periodic positive orbits. |
+| `Papers/arxiv_2206_07398/EnergyAsymptotics.lean` | Section 3 (Propositions 3–4 & Conjecture 5) | Uniform mass-conservation lower bound (`energyFunctional_ge_lowerBound`), asymptotic limit $\lim_{t \to \infty} E[u(t)] = l_{u_0}$ (`tendsto_trajectoryAsymptoticEnergy`), finite-time stationarity, `SteadyStateConvergenceConjecture`, and concrete kernel/trajectory witnesses. |
 | `Papers/arxiv_2206_07398/LocalEnergyStepAnsatz.lean` | Sections 4.0, 4.1.1 & 4.2.1 | Local energy functional `localEnergyFunctional`, 1D zero-dissipation constancy, multi-step and single-step profiles, Fréchet support-overlap bounds and interval attainment, and $\gamma_{11} = \gamma_{22} = 0$ local-minimum classifications for mutual avoidance and mutual attraction (including AM–GM comparison with linear stability). |
-| `Papers/arxiv_2206_07398/MultiStabilityClassification.lean` | Section 4.3 (, Lemma 6 ) & Appendix A | Five pattern classes ($\mathcal{S}_H$, $\mathcal{S}_S^{2,2}$, $\mathcal{S}_S^{\infty,\infty}$, $\mathcal{S}_S^{1,\infty}$, $\mathcal{S}_A^\infty$), full-functional $L^\infty$ local minimality vs sinusoidal instability of $\mathcal{S}_H$, sharp thresholds $-\frac{1}{2} < \gamma_{11} < 2\gamma_{12} - 1$ for $\mathcal{S}_S^{2,2}$ and $\gamma_{11} + \gamma_{12} < 0$ for $\mathcal{S}_A^\infty$ with counterexamples, `multiStability_classification_repaired`, and `fourFold_coexistence_witness`. |
+| `Papers/arxiv_2206_07398/MultiStabilityClassification.lean` | Section 4.3 (Lemma 6) & Appendix A | Five pattern classes ($\mathcal{S}_H$, $\mathcal{S}_S^{2,2}$, $\mathcal{S}_S^{\infty,\infty}$, $\mathcal{S}_S^{1,\infty}$, $\mathcal{S}_A^\infty$), full-functional $L^\infty$ local minimality vs sinusoidal instability of $\mathcal{S}_H$, sharp thresholds $-\frac{1}{2} < \gamma_{11} < 2\gamma_{12} - 1$ for $\mathcal{S}_S^{2,2}$ and $\gamma_{11} + \gamma_{12} < 0$ for $\mathcal{S}_A^\infty$ with counterexamples, `multiStability_classification_repaired`, and `fourFold_coexistence_witness`. |
 | `Papers/arxiv_2206_07398/LocalLimitSteadyStates.lean` | Sections 5.1–5.2 & Appendix B | General $N$-species matrix equation $A_1(u) u' = 0$, multivariate polynomial chain-rule elimination, finite-locus constancy theorem `const_of_deriv_support_subset_finite`, Appendix B cubic elimination and sharp $\le 3$ root bound for $\gamma_{12}, \gamma_{21} \neq 0$, decoupled $\gamma_{12} = 0$ counterexample, and unconditional $N = 2$ ODE constancy `const_of_localSteadyStateMatrix_mulVec_deriv_eq_zero_two`. |
 | `Papers/arxiv_2206_07398/LocalLimitThreeSpecies.lean` | Section 5.3 | Three-species Gröbner pure-power leading-monomial certificates and ODE constancy for Example 1 (3 determinant generators) and Example 2 (infinite zero line $(1/2, 1/2, t)$ for 3 generators and finiteness/ODE constancy for 5 determinant generators). |
 

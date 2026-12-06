@@ -11,12 +11,14 @@ module
 -/
 
 public import PaperLib.Computability.Complexity.InducedPathPacking.Reduction
+public import PaperLib.Computability.Complexity.Partition
 public import Papers.arxiv_2210_15325.Defs
 public import Papers.arxiv_2210_15325.SourceRepairs
 
 import PaperLib.Computability.Complexity.CookLevin.Reduction
 import PaperLib.Computability.Complexity.PolynomialTime.ArrayMachine
 import PaperLib.Computability.Complexity.PolynomialTime.Basic
+import PaperLib.Computability.Complexity.PolynomialTime.BinaryNat
 import PaperLib.Computability.Complexity.PolynomialTime.Composition
 
 /-!
@@ -40,7 +42,9 @@ Theorem 2.2, Section 2) of *Geodesic packing in graphs* (Manuel, Brešar, Klavž
 4. **Polynomial-time reduction and $\mathrm{NP}$-completeness**: constructs the Karp reduction
    `p3PackingToGeodesicPacking` from `subcubicBipartiteNoK2P3PackingLanguage`, establishing
    `geodesicPackingLanguage_isNPHard`, `geodesicPackingLanguage_isNPComplete`, and
-   `inP_geodesicPackingLanguage_iff_eq`.
+   `inP_geodesicPackingLanguage_iff_eq`, as well as binary-target `k` counterparts
+   `encodeGeodesicPackingBinary`, `geodesicPackingLanguage_isNPComplete_binary`, and
+   `inP_geodesicPackingLanguage_binary_iff_eq`.
 -/
 
 public section
@@ -64,8 +68,7 @@ noncomputable def encodeGeodesicPacking : GeodesicPackingInstance → List (Bool
 
 /-- Definitional unfolding of `encodeGeodesicPacking`. -/
 theorem encodeGeodesicPacking_def (I : GeodesicPackingInstance) :
-    encodeGeodesicPacking I = encodeInducedP3Packing I := by
-  rfl
+    encodeGeodesicPacking I = encodeInducedP3Packing I := by rfl
 
 /-- Evaluation of `encodeGeodesicPacking` on `(G, k)`. -/
 @[simp]
@@ -92,11 +95,9 @@ def geodesicPackingLanguage : Set GeodesicPackingInstance :=
 /-- Definitional unfolding of `geodesicPackingLanguage`. -/
 theorem geodesicPackingLanguage_def :
     geodesicPackingLanguage =
-      {I : GeodesicPackingInstance | 1 ≤ I.2 ∧ I.2 ≤ I.1.2.geodesicPackingNum} := by
-  rfl
+      {I : GeodesicPackingInstance | 1 ≤ I.2 ∧ I.2 ≤ I.1.2.geodesicPackingNum} := by rfl
 
 /-- Membership characterization for `geodesicPackingLanguage`. -/
-@[simp]
 theorem mem_geodesicPackingLanguage_iff {I : GeodesicPackingInstance} :
     I ∈ geodesicPackingLanguage ↔ 1 ≤ I.2 ∧ I.2 ≤ I.1.2.geodesicPackingNum := Iff.rfl
 
@@ -122,30 +123,24 @@ def yesWitnessGeodesicPacking : GeodesicPackingInstance := (⟨3, SimpleGraph.pa
 
 /-- Definitional unfolding of `yesWitnessGeodesicPacking`. -/
 theorem yesWitnessGeodesicPacking_def :
-    yesWitnessGeodesicPacking = (⟨3, SimpleGraph.pathGraph 3⟩, 1) := by
-  rfl
+    yesWitnessGeodesicPacking = (⟨3, SimpleGraph.pathGraph 3⟩, 1) := by rfl
 
 /-- Concrete negative witness for `geodesicPackingLanguage`: `(⟨4, P_4⟩, 2)`. -/
 def noWitnessGeodesicPacking : GeodesicPackingInstance := (⟨4, SimpleGraph.pathGraph 4⟩, 2)
 
 /-- Definitional unfolding of `noWitnessGeodesicPacking`. -/
 theorem noWitnessGeodesicPacking_def :
-    noWitnessGeodesicPacking = (⟨4, SimpleGraph.pathGraph 4⟩, 2) := by
-  rfl
+    noWitnessGeodesicPacking = (⟨4, SimpleGraph.pathGraph 4⟩, 2) := by rfl
 
 /-- `yesWitnessGeodesicPacking` belongs to `geodesicPackingLanguage`. -/
 theorem yesWitnessGeodesicPacking_mem : yesWitnessGeodesicPacking ∈ geodesicPackingLanguage := by
   rw [yesWitnessGeodesicPacking_def, mem_geodesicPackingLanguage_iff]
-  dsimp only
-  rw [geodesicPackingNum_pathGraph (n := 3) (by omega)]
-  exact ⟨le_rfl, le_rfl⟩
+  dsimp only; rw [geodesicPackingNum_pathGraph (n := 3) (by omega)]; exact ⟨le_rfl, le_rfl⟩
 
 /-- `noWitnessGeodesicPacking` does not belong to `geodesicPackingLanguage`. -/
 theorem noWitnessGeodesicPacking_not_mem : noWitnessGeodesicPacking ∉ geodesicPackingLanguage := by
   rw [noWitnessGeodesicPacking_def, mem_geodesicPackingLanguage_iff]
-  dsimp only
-  rw [geodesicPackingNum_pathGraph (n := 4) (by omega)]
-  omega
+  dsimp only; rw [geodesicPackingNum_pathGraph (n := 4) (by omega)]; omega
 
 /-- Non-vacuity: `geodesicPackingLanguage` contains both yes- and no-instances. -/
 theorem exists_mem_and_not_mem_geodesicPackingLanguage :
@@ -164,53 +159,42 @@ variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ
 
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
-
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
-
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
-
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
-
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
-
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
-
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
-
 private lemma pmod {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x % g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mod_unary
-
 private lemma ple {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
-
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
-
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
-
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
@@ -242,37 +226,29 @@ private lemma encodeFinGraph_getD_entry (I : SimpleGraph.FinGraph) (i j : Fin I.
 private lemma getD_append_left {α : Type*} {L₁ L₂ : List α} {i : ℕ} {d : α}
     (hi : i < L₁.length) : (L₁ ++ L₂).getD i d = L₁.getD i d := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_append_left hi, List.getD_eq_getElem?_getD]
-
 private lemma getD_append_right {α : Type*} {L₁ L₂ : List α} {i : ℕ} {d : α}
     (hi : L₁.length ≤ i) : (L₁ ++ L₂).getD i d = L₂.getD (i - L₁.length) d := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_append_right hi, List.getD_eq_getElem?_getD]
-
 private lemma getD_map_range {α : Type*} {n idx : ℕ} {f : ℕ → α} {d : α} (hidx : idx < n) :
     ((List.range n).map f).getD idx d = f idx := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp [hidx])]
-  simp
-
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp [hidx])]; simp
 private lemma div_mod_stride {B N b i : ℕ} (hb : b < B) (hi : i < N) :
     b * N + i < B * N ∧ (b * N + i) / N = b ∧ (b * N + i) % N = i := by
   have hN : 0 < N := by omega
   exact ⟨by nlinarith,
     by rw [Nat.add_comm, Nat.add_mul_div_right i b hN, Nat.div_eq_of_lt hi, Nat.zero_add],
     by rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hi]⟩
-
 private lemma computableInPolyTime_finGraph_bits :
     ComputableInPolyTime SimpleGraph.encodeFinGraph (id : List Bool → List Bool)
       SimpleGraph.encodeFinGraph :=
   (computableInPolyTime_id (id : List Bool → List Bool)).reencode fun _ ↦ rfl
-
 private lemma computableInPolyTime_numVertices_finGraph :
     ComputableInPolyTime SimpleGraph.encodeFinGraph unaryUnit (fun I ↦ I.1) :=
   ((computableInPolyTime_length SimpleGraph.encodeFinGraph).comp
     computableInPolyTime_isqrt_unary).of_eq fun I ↦ by
     dsimp only [Function.comp_apply]; rw [SimpleGraph.length_encodeFinGraph, Nat.sqrt_eq]
-
 private noncomputable def gfAdj (I : SimpleGraph.FinGraph) (u v : ℕ) : Bool :=
   (SimpleGraph.encodeFinGraph I).getD (u * I.1 + v) false
-
 private lemma gfAdj_eq_true_iff {I : SimpleGraph.FinGraph} {u v : ℕ}
     (hu : u < I.1) (hv : v < I.1) :
     gfAdj I u v = true ↔ I.2.Adj ⟨u, hu⟩ ⟨v, hv⟩ := by
@@ -296,26 +272,17 @@ private noncomputable def bfsInit (I : SimpleGraph.FinGraph) : List Bool :=
   (List.range (I.1 * I.1)).map fun idx ↦ decide (idx / I.1 = idx % I.1)
 
 private noncomputable def bfsStep (p : (SimpleGraph.FinGraph × ℕ) × List Bool) : List Bool :=
-  let I := p.1.1
-  let d := p.1.2
-  let st := p.2
-  let n := I.1
-  let n2 := n * n
+  let I := p.1.1; let d := p.1.2; let st := p.2; let n := I.1; let n2 := n * n
   let nextSlice : List Bool := (List.range n2).map fun idx ↦
-    let a := idx / n
-    let b := idx % n
+    let a := idx / n; let b := idx % n
     st.getD (d * n2 + a * n + b) false ||
       (List.range n).any fun w ↦ st.getD (d * n2 + a * n + w) false && gfAdj I w b
   st ++ nextSlice
 
 private noncomputable def bfsRun (I : SimpleGraph.FinGraph) (k : ℕ) : List Bool :=
   iterUnary bfsStep bfsInit I k
-
-private noncomputable def bfsTable (I : SimpleGraph.FinGraph) : List Bool :=
-  bfsRun I I.1
-
-private lemma length_bfsInit (I : SimpleGraph.FinGraph) :
-    (bfsInit I).length = I.1 * I.1 := by
+private noncomputable def bfsTable (I : SimpleGraph.FinGraph) : List Bool := bfsRun I I.1
+private lemma length_bfsInit (I : SimpleGraph.FinGraph) : (bfsInit I).length = I.1 * I.1 := by
   simp [bfsInit]
 
 private lemma length_bfsRun (I : SimpleGraph.FinGraph) (j : ℕ) :
@@ -1152,14 +1119,12 @@ def derivedGraphFinGraph (G : SimpleGraph.FinGraph) : SimpleGraph.FinGraph :=
 
 /-- Definitional expansion of `derivedGraphFinGraph`. -/
 theorem derivedGraphFinGraph_def (G : SimpleGraph.FinGraph) :
-    derivedGraphFinGraph G = ⟨G.1 + 3, (derivedGraph G.2).comap finSumFinEquiv.symm⟩ := by
-  rfl
+    derivedGraphFinGraph G = ⟨G.1 + 3, (derivedGraph G.2).comap finSumFinEquiv.symm⟩ := by rfl
 
 /-- The vertex count of `derivedGraphFinGraph G` is `G.1 + 3`. -/
 @[simp]
 theorem derivedGraphFinGraph_fst (G : SimpleGraph.FinGraph) :
-    (derivedGraphFinGraph G).1 = G.1 + 3 := by
-  rfl
+    (derivedGraphFinGraph G).1 = G.1 + 3 := by rfl
 
 /-- Canonical graph isomorphism between `(derivedGraphFinGraph G).2` and `derivedGraph G.2`. -/
 def derivedGraphFinGraphIso (G : SimpleGraph.FinGraph) :
@@ -1220,10 +1185,7 @@ theorem computableInPolyTime_derivedGraphFinGraph :
     ComputableInPolyTime SimpleGraph.encodeFinGraph SimpleGraph.encodeFinGraph
       derivedGraphFinGraph := by
   let derivedBit (G : SimpleGraph.FinGraph) (idx : ℕ) : Bool :=
-    let n := G.1
-    let m := n + 3
-    let a := idx / m
-    let b := idx % m
+    let n := G.1; let m := n + 3; let a := idx / m; let b := idx % m
     if decide (a < n) && decide (b < n) then gfAdj G a b
     else (decide (a = n + 1) && !(decide (b = n + 1))) ||
       (decide (b = n + 1) && !(decide (a = n + 1)))
@@ -1247,17 +1209,11 @@ theorem computableInPolyTime_derivedGraphFinGraph :
   refine List.ext_getElem (by simp) fun idx h1 h2 ↦ ?_
   have h1' : idx < (G.1 + 3) * (G.1 + 3) := by
     simpa [SimpleGraph.length_encodeFinGraph, derivedGraphFinGraph_fst] using h1
-  let n := G.1
-  let m := n + 3
-  let a := idx / m
-  let b := idx % m
+  let n := G.1; let m := n + 3; let a := idx / m; let b := idx % m
   have ha : a < m := (Nat.div_lt_iff_lt_mul (by omega)).mpr h1'
   have hb : b < m := Nat.mod_lt idx (by omega)
   have hidx_eq : a * m + b = idx := by
-    have hdiv := Nat.div_add_mod idx m
-    dsimp only [a, b]
-    rw [mul_comm] at hdiv
-    exact hdiv
+    have hdiv := Nat.div_add_mod idx m; dsimp only [a, b]; rw [mul_comm] at hdiv; exact hdiv
   have hL : (SimpleGraph.encodeFinGraph (derivedGraphFinGraph G))[idx]'h1 =
       (SimpleGraph.encodeFinGraph (derivedGraphFinGraph G)).getD
         (a * (derivedGraphFinGraph G).1 + b) false := by
@@ -1273,8 +1229,8 @@ theorem computableInPolyTime_derivedGraphFinGraph :
   rw [show derivedBit G idx = decide (derivedBit G idx = true) from Bool.decide_eq_true.symm,
     decide_eq_decide]
   dsimp only [derivedBit, n, m]
-  rw [show idx / (G.1 + 3) = a from rfl, show idx % (G.1 + 3) = b from rfl]
-  rw [derivedGraphFinGraph_adj_iff G ha' hb']
+  rw [show idx / (G.1 + 3) = a from rfl, show idx % (G.1 + 3) = b from rfl,
+    derivedGraphFinGraph_adj_iff G ha' hb']
   by_cases han : a < G.1 <;> by_cases hbn : b < G.1
   · simp [han, hbn, gfAdj_eq_true_iff]
   · simp [han, hbn]; omega
@@ -1304,8 +1260,7 @@ theorem p3PackingToGeodesicPacking_def (I : InducedP3PackingInstance) :
       let _ := Classical.propDecidable
       if I.1.2.IsBipartite ∧ I.1 ∈ maxDegLeFinGraphLanguage 3 ∧ I.1.2.HasNoAdjacentTrueTwins then
         (derivedGraphFinGraph I.1, I.2 + 1)
-      else noWitnessGeodesicPacking := by
-  rfl
+      else noWitnessGeodesicPacking := by rfl
 
 /-- Semantic faithfulness of `p3PackingToGeodesicPacking`. -/
 theorem p3PackingToGeodesicPacking_mem_iff (I : InducedP3PackingInstance) :
@@ -1354,13 +1309,11 @@ theorem computableInPolyTime_p3PackingToGeodesicPacking :
       ← hdTwinL I.1, mem_hasNoAdjacentTrueTwinsFinGraphLanguage_iff, and_assoc]
   by_cases h1 : (isBipartiteFinGraphDecider I.1 && dDeg I.1 && dTwin I.1) = true
   · have h2 := hiff.mp h1
-    rw [ite_eq_left_iff.mpr fun h ↦ absurd h1 h]
-    symm
+    rw [ite_eq_left_iff.mpr fun h ↦ absurd h1 h]; symm
     exact (@ite_eq_left_iff _ _ (Classical.propDecidable _) _ _).mpr fun h ↦ absurd h2 h
   · have h2 : ¬ (I.1.2.IsBipartite ∧ I.1 ∈ maxDegLeFinGraphLanguage 3 ∧
         I.1.2.HasNoAdjacentTrueTwins) := fun h ↦ h1 (hiff.mpr h)
-    rw [ite_eq_right_iff.mpr fun h ↦ absurd h h1]
-    symm
+    rw [ite_eq_right_iff.mpr fun h ↦ absurd h h1]; symm
     exact (@ite_eq_right_iff _ _ (Classical.propDecidable _) _ _).mpr fun h ↦ absurd h h2
 
 /-- `subcubicBipartiteNoK2P3PackingLanguage` is polynomial-time many-one reducible to
@@ -1396,5 +1349,146 @@ theorem inP_geodesicPackingLanguage_iff_eq :
   geodesicPackingLanguage_isNPComplete.inP_iff_eq
 
 end NPCompleteness
+
+/-! ### 5. Standard Binary-Target Encoding (`encodeGeodesicPackingBinary`) -/
+
+section BinaryEncoding
+
+/-- Binary-target encoding of `(G, k) : GeodesicPackingInstance`, pairing the row-major
+adjacency-matrix bit-string `SimpleGraph.encodeFinGraph G` with `encodeBinaryNat k`. -/
+noncomputable def encodeGeodesicPackingBinary : GeodesicPackingInstance → List (Bool ⊕ Bool) :=
+  encodeProdList SimpleGraph.encodeFinGraph encodeBinaryNat
+
+/-- Definitional unfolding of `encodeGeodesicPackingBinary`. -/
+theorem encodeGeodesicPackingBinary_def (I : GeodesicPackingInstance) :
+    encodeGeodesicPackingBinary I =
+      encodeProdList SimpleGraph.encodeFinGraph encodeBinaryNat I := by rfl
+
+/-- Evaluation of `encodeGeodesicPackingBinary` on `(G, k)`. -/
+@[simp]
+theorem encodeGeodesicPackingBinary_apply (G : SimpleGraph.FinGraph) (k : ℕ) :
+    encodeGeodesicPackingBinary (G, k) =
+      (SimpleGraph.encodeFinGraph G).map Sum.inl ++ (encodeBinaryNat k).map Sum.inr :=
+  encodeProdList_apply SimpleGraph.encodeFinGraph encodeBinaryNat G k
+
+/-- Encoding length of `encodeGeodesicPackingBinary (⟨n, G⟩, k)`. -/
+@[simp]
+theorem length_encodeGeodesicPackingBinary (I : GeodesicPackingInstance) :
+    (encodeGeodesicPackingBinary I).length = I.1.1 * I.1.1 + (encodeBinaryNat I.2).length := by
+  simp [encodeGeodesicPackingBinary_def, length_encodeProdList, SimpleGraph.length_encodeFinGraph]
+
+/-- `encodeGeodesicPackingBinary` is injective on `GeodesicPackingInstance`. -/
+theorem encodeGeodesicPackingBinary_injective : Function.Injective encodeGeodesicPackingBinary := by
+  rintro ⟨G₁, k₁⟩ ⟨G₂, k₂⟩ h
+  have hG : SimpleGraph.encodeFinGraph G₁ = SimpleGraph.encodeFinGraph G₂ := by
+    simpa [encodeGeodesicPackingBinary_apply, List.filterMap_append, List.filterMap_map,
+      Function.comp_def] using congrArg (List.filterMap Sum.getLeft?) h
+  have hk : encodeBinaryNat k₁ = encodeBinaryNat k₂ := by
+    simpa [encodeGeodesicPackingBinary_apply, List.filterMap_append, List.filterMap_map,
+      Function.comp_def] using congrArg (List.filterMap Sum.getRight?) h
+  exact Prod.ext (SimpleGraph.encodeFinGraph_injective hG) (encodeBinaryNat_injective hk)
+
+private lemma computableInPolyTime_evalBits :
+    ComputableInPolyTime (id : List Bool → List Bool) encodeBinaryNat evalBits :=
+  computableInPolyTime_of_raw computableInPolyTime_normBits normBits_eq_encodeBinaryNat
+
+private lemma computableInPolyTime_unary_to_binary :
+    ComputableInPolyTime unaryUnit encodeBinaryNat id := by
+  let step : (ℕ × ℕ) × List Bool → List Bool := fun p ↦ encodeBinaryNat (evalBits p.2 + 1)
+  have hstep : ComputableInPolyTime (encodeProdList (encodeProdList unaryUnit unaryUnit) id)
+      (id : List Bool → List Bool) step :=
+    (((psnd.comp computableInPolyTime_evalBits).prodMk (pconst 1)).comp
+      computableInPolyTime_add_binNat).comp computableInPolyTime_encodeBinaryNat_raw
+  have heq : ∀ k m : ℕ, iterUnary step (fun _ ↦ []) k m = encodeBinaryNat m := fun k m ↦ by
+    induction m with
+    | zero => simp [iterUnary_zero]
+    | succ m ih => simp [iterUnary_succ, step, ih]
+  have hiter : ComputableInPolyTime unaryUnit (id : List Bool → List Bool)
+      (fun k ↦ iterUnary step (fun _ ↦ []) k k) :=
+    (computableInPolyTime_id unaryUnit).iterate_unary (pconst []) hstep Polynomial.X
+      fun k j hj ↦ by
+      rw [heq k j, length_unaryUnit, Polynomial.eval_X]
+      exact (length_encodeBinaryNat_le_of_lt_two_pow j j Nat.lt_two_pow_self).trans hj
+  exact computableInPolyTime_of_raw hiter (fun k ↦ heq k k)
+
+private def clampBinaryInstance (I : GeodesicPackingInstance) : GeodesicPackingInstance :=
+  (I.1, ((List.range (I.1.1 + 1)).filter fun j ↦ decide (j < I.2)).length)
+
+private lemma clampBinaryInstance_snd (I : GeodesicPackingInstance) :
+    (clampBinaryInstance I).2 = min I.2 (I.1.1 + 1) := by
+  dsimp only [clampBinaryInstance]
+  rw [← List.toFinset_card_of_nodup (List.nodup_range.filter _),
+    ← List.length_range (n := min I.2 (I.1.1 + 1)), ← List.toFinset_card_of_nodup List.nodup_range]
+  congr 1; ext j
+  simp only [List.mem_toFinset, List.mem_filter, List.mem_range, decide_eq_true_eq]; omega
+private lemma clampBinaryInstance_mem_iff (I : GeodesicPackingInstance) :
+    clampBinaryInstance I ∈ geodesicPackingLanguage ↔ I ∈ geodesicPackingLanguage := by
+  have hgp : I.1.2.geodesicPackingNum ≤ I.1.1 := by
+    have hle := geodesicPackingNum_le_card_div_minMaximalGeodesicLength I.1.2
+    rw [Fintype.card_fin] at hle; exact hle.trans (Nat.div_le_self _ _)
+  rw [mem_geodesicPackingLanguage_iff, mem_geodesicPackingLanguage_iff, clampBinaryInstance_snd]
+  dsimp only [clampBinaryInstance]; omega
+
+private lemma computableInPolyTime_clampBinaryInstance :
+    ComputableInPolyTime encodeGeodesicPackingBinary encodeGeodesicPacking clampBinaryInstance := by
+  rw [show encodeGeodesicPackingBinary =
+      encodeProdList SimpleGraph.encodeFinGraph encodeBinaryNat from
+        funext encodeGeodesicPackingBinary_def,
+    show encodeGeodesicPacking = encodeProdList SimpleGraph.encodeFinGraph unaryUnit from
+      funext fun I ↦ (encodeGeodesicPacking_def I).trans (encodeInducedP3Packing_def I)]
+  have hN1 : ComputableInPolyTime (encodeProdList SimpleGraph.encodeFinGraph encodeBinaryNat)
+      unaryUnit (fun I ↦ I.1.1 + 1) :=
+    (pfst.comp computableInPolyTime_numVertices_finGraph).comp computableInPolyTime_succ_unary
+  have hP : ComputableInPolyTime
+      (encodeProdList (encodeProdList SimpleGraph.encodeFinGraph encodeBinaryNat) unaryUnit)
+      encodeBool (fun p ↦ decide (p.2 < p.1.2)) :=
+    ((psnd.comp computableInPolyTime_unary_to_binary).prodMk
+      (pfst.comp psnd)).comp computableInPolyTime_lt_binNat
+  exact (pfst.prodMk (hN1.count_lt hP)).of_eq fun _ ↦ rfl
+
+/-- The **Geodesic Packing Problem** belongs to `InNP encodeGeodesicPackingBinary` (with binary
+target parameter `k`). -/
+theorem geodesicPackingLanguage_inNP_binary :
+    InNP encodeGeodesicPackingBinary geodesicPackingLanguage :=
+  InNP.of_manyOneReducible
+    (polyTimeManyOneReducible_iff.mpr
+      ⟨clampBinaryInstance, computableInPolyTime_clampBinaryInstance,
+        fun I ↦ (clampBinaryInstance_mem_iff I).symm⟩)
+    geodesicPackingLanguage_inNP
+
+/-- **Theorem (`thm:NP-complete`)**: `geodesicPackingLanguage` is unconditionally
+$\mathrm{NP}$-hard under the binary-target encoding `encodeGeodesicPackingBinary`. -/
+theorem geodesicPackingLanguage_isNPHard_binary :
+    IsNPHard encodeGeodesicPackingBinary geodesicPackingLanguage := by
+  have hid : ComputableInPolyTime encodeGeodesicPacking encodeGeodesicPackingBinary id := by
+    rw [show encodeGeodesicPacking = encodeProdList SimpleGraph.encodeFinGraph unaryUnit from
+        funext fun I ↦ (encodeGeodesicPacking_def I).trans (encodeInducedP3Packing_def I),
+      show encodeGeodesicPackingBinary =
+        encodeProdList SimpleGraph.encodeFinGraph encodeBinaryNat from
+          funext encodeGeodesicPackingBinary_def]
+    exact (pfst.prodMk (psnd.comp computableInPolyTime_unary_to_binary)).of_eq fun _ ↦ rfl
+  exact IsNPHard.of_threeSAT_reducible <|
+    (polyTimeManyOneReducible_threeSAT_canonicalExactThreeCover.trans
+      polyTimeManyOneReducible_canonicalExactThreeCover_subcubicBipartiteNoK2P3Packing).trans
+      (polyTimeManyOneReducible_subcubicNoK2P3_geodesicPacking.trans
+        (polyTimeManyOneReducible_iff.mpr ⟨id, hid, fun _ ↦ Iff.rfl⟩))
+
+/-- **Theorem (`thm:NP-complete`)**: `geodesicPackingLanguage` is unconditionally
+$\mathrm{NP}$-complete under the binary-target encoding `encodeGeodesicPackingBinary`. -/
+theorem geodesicPackingLanguage_isNPComplete_binary :
+    IsNPComplete encodeGeodesicPackingBinary geodesicPackingLanguage :=
+  isNPComplete_iff.mpr
+    ⟨geodesicPackingLanguage_inNP_binary, geodesicPackingLanguage_isNPHard_binary⟩
+
+/-- **$\mathrm{P} = \mathrm{NP}$ Collapse Criterion (binary target `k`)**:
+`geodesicPackingLanguage` belongs to `InP encodeGeodesicPackingBinary` if and only if
+`InP encodeGeodesicPackingBinary` and `InNP encodeGeodesicPackingBinary` coincide. -/
+theorem inP_geodesicPackingLanguage_binary_iff_eq :
+    InP encodeGeodesicPackingBinary geodesicPackingLanguage ↔
+      {S : Set GeodesicPackingInstance | InP encodeGeodesicPackingBinary S} =
+        {S : Set GeodesicPackingInstance | InNP encodeGeodesicPackingBinary S} :=
+  geodesicPackingLanguage_isNPComplete_binary.inP_iff_eq
+
+end BinaryEncoding
 
 end Papers.arxiv_2210_15325

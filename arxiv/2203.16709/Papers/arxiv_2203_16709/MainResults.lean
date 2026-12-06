@@ -18,8 +18,10 @@ public import TauCeti.AlgebraicGeometry.EllipticCurve.MordellWeil.FinitelyGenera
 
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.GroupTheory.FiniteAbelian.Basic
+import Mathlib.NumberTheory.SumTwoSquares
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
+import Papers.arxiv_2203_16709.PellStructure
 import TauCeti.NumberTheory.NumberField.RingOfIntegers.Transport
 
 /-!
@@ -59,9 +61,10 @@ This module formalizes Section 1 of *Class Numbers and Pell's Equation $x^2 + 10
   $\{\zeta_{p_1}^{n_1} \prod_{p \ne p_1} \zeta_p^{\pm n_p}\}$ onto normalized Pythagorean
   triples of hypotenuse $c > 1$ and the $2^{\omega(c)-1}$ count.
 * `Papers.arxiv_2203_16709.rat_circle_from_prime_sum_sq`,
-  `Papers.arxiv_2203_16709.yekutieli_zeta_footnote_counterexample`: prime-denominator identity
-  for $(x_0 + y_0 i)/(x_0 - y_0 i)$ when $x_0^2 + y_0^2 = p$, versus denominator $25$ at $p = 5$
-  when $x_0^2 + y_0^2 = p^2$.
+  `Papers.arxiv_2203_16709.yekutieli_zeta_footnote_counterexample`,
+  `Papers.arxiv_2203_16709.exists_sum_sq_prime_eq_unit_mul_yekutieliPrimeGen`: prime-denominator
+  identity for $(x_0 + y_0 i)/(x_0 - y_0 i)$ when $x_0^2 + y_0^2 = p$, comparison with
+  `yekutieliPrimeGen`, and denominator $25$ at $p = 5$ when $x_0^2 + y_0^2 = p^2$.
 * `Papers.arxiv_2203_16709.classGroup_sq_eq_one_iff_pic_four_mul_sq_eq_one`,
   `Papers.arxiv_2203_16709.classGroup_sq_eq_one_of_pic_four_mul_sq_eq_one`,
   `Papers.arxiv_2203_16709.classGroup_sq_eq_one_iff_forall_mem_primitiveReducedForms`:
@@ -87,38 +90,40 @@ This module formalizes Section 1 of *Class Numbers and Pell's Equation $x^2 + 10
   $c > 1$.
 * `Papers.arxiv_2203_16709.theorem_4_1_c_eq_one_counterexample`,
   `Papers.arxiv_2203_16709.theorem_4_1_even_prime_counterexample`,
-  `Papers.arxiv_2203_16709.eight_counterexample_mod_four_squarefree`: sharpness witnesses at
-  $c = 1$, $c = 2$ ($p = 2$), and $D = 8$.
+  `Papers.arxiv_2203_16709.eight_counterexample_mod_four_squarefree`,
+  `Papers.arxiv_2203_16709.three_counterexample_mod_four`: sharpness witnesses at
+  $c = 1$, $c = 2$ ($p = 2$), $D = 8$, and $D = 3$.
 
 ## Source correspondence
 
-* Section 1.1, Mordell's theorem (line 373): `mordell_point_fg`, `mordell_structure`,
+* Section 1.1, Theorem 1.1 (Mordell's theorem, line 373): `mordell_point_fg`, `mordell_structure`,
   `mordell_theorem`.
 * Section 1.1, unit-circle multiplication examples (line 434): `pythag_circle_examples`.
-* Section 1.2,  and $G(\mathbb{Q}) = U \times F$
+* Section 1.2, Definition 1.2 and $G(\mathbb{Q}) = U \times F$
   (lines 456–470): `QuadraticAlgebra.IsNormalizedPythagTriple`,
   `QuadraticAlgebra.normalizedPythagTriples`, `QuadraticAlgebra.pythagTripleOfNormOne`,
   `yekutieliPrimeGen`, `groupDecompositionOne`, `group_decomposition_one`,
-  `rat_circle_from_prime_sum_sq`, `yekutieli_zeta_footnote_counterexample`.
-* Section 1.2,  (lines 473–483): `yekutieliGenSet`, `yekutieliEquiv`,
-  `yekutieli_bijection`, `yekutieli_theorem_part1`, `yekutieli_theorem_part2`.
-* Section 1.3,  and $G_D(\mathbb{Q}) = U \times F$
+  `rat_circle_from_prime_sum_sq`, `yekutieli_zeta_footnote_counterexample`,
+  `exists_sum_sq_prime_eq_unit_mul_yekutieliPrimeGen`.
+* Section 1.2, Theorem 1.3 (Theorem 5.3 of `[Ye]`, lines 473–483): `yekutieliGenSet`,
+  `yekutieliEquiv`, `yekutieli_bijection`, `yekutieli_theorem_part1`, `yekutieli_theorem_part2`.
+* Section 1.3, Definition 1.4 and $G_D(\mathbb{Q}) = U \times F$
   (lines 494–505): `QuadraticAlgebra.IsNormalizedPellSolution`,
   `QuadraticAlgebra.normalizedPellSolutions`, `QuadraticAlgebra.pellTripleOfNormOne`,
   `classGroup_sq_eq_one_of_pic_four_mul_sq_eq_one`, `pellPrimeGen`, `groupStructureJmmm`,
   `theorem_group_structure_jmmm`.
-* Section 1.3,  (lines 508–510): `lemma_3_5_jmmm`,
+* Section 1.3, Lemma 1.5 (Lemma 3.5 of `[JMMM]`, lines 508–510): `lemma_3_5_jmmm`,
   `exists_normalizedPellSolution_prime_iff_legendreSym`,
   `lemma_3_5_missing_legendre_counterexample`.
-* Section 1.3,  (lines 514–516): `theorem_3_6_jmmm`,
+* Section 1.3, Theorem 1.6 (Theorem 3.6 of `[JMMM]`, lines 514–516): `theorem_3_6_jmmm`,
   `theorem_3_6_jmmm_coords`.
-* Section 1.3,  (lines 518–520): `theorem_3_9_jmmm`.
-* Section 1.3,  and $T_1, T_2, T_2/\Gamma$ (lines 524–532):
+* Section 1.3, Theorem 1.7 (Theorem 3.9 of `[JMMM]`, lines 518–520): `theorem_3_9_jmmm`.
+* Section 1.3, Theorem 1.8 (Theorem 4.1 of `[JMMM]`) and $T_1, T_2, T_2/\Gamma$ (lines 524–532):
   `pellPosSet`, `pellSignedGenSet`, `pellHalfGenSet`, `pellQuotientEquivPosSet`,
   `theorem_4_1_bijection`, `theorem_4_1_jmmm`, `theorem_4_1_c_eq_one_counterexample`,
   `theorem_4_1_even_prime_counterexample`.
 * Section 2, concluding list of squarefree $D \equiv 1, 2 \pmod 4$ (line 885):
-  `eight_counterexample_mod_four_squarefree`.
+  `eight_counterexample_mod_four_squarefree`, `three_counterexample_mod_four`.
 
 ## Formalization Notes
 
@@ -126,14 +131,15 @@ This module formalizes Section 1 of *Class Numbers and Pell's Equation $x^2 + 10
   $G(\mathbb{Q})$ writes $x_0^2 + y_0^2 = p^2$ inside $\zeta_p = (x_0 + y_0 i)/(x_0 - y_0 i)$;
   at $p = 5$ every positive solution to $x_0^2 + y_0^2 = 5^2$ yields denominator $25 \ne 5$
   (`yekutieli_zeta_footnote_counterexample`), whereas $x_0^2 + y_0^2 = p$ yields reduced
-  denominator $p$ (`rat_circle_from_prime_sum_sq`).
-* In `arXiv:2203.16709v1`, Section 1.3,  (lines 508–510) omits the
-  split hypothesis $\bigl(\frac{-D}{p}\bigr) = 1$ on the odd prime $p$; at $D = 105$, neither
+  denominator $p$ (`rat_circle_from_prime_sum_sq`) and agrees with `yekutieliPrimeGen` up to a
+  Gaussian unit and sign (`exists_sum_sq_prime_eq_unit_mul_yekutieliPrimeGen`).
+* In `arXiv:2203.16709v1`, Section 1.3, Lemma 1.5 (Lemma 3.5 of `[JMMM]`, lines 508–510) omits
+  the split hypothesis $\bigl(\frac{-D}{p}\bigr) = 1$ on the odd prime $p$; at $D = 105$, neither
   $p = 3$ nor the unramified odd prime $p = 17$ admits a normalized solution of denominator $p$
   (`lemma_3_5_missing_legendre_counterexample`), while `lemma_3_5_jmmm` proves the sharp statement
   under $\bigl(\frac{-D}{p}\bigr) = 1$.
-* In `arXiv:2203.16709v1`, Section 1.3,  (lines 524–526) writes
-  $c > 0$ rather than $c > 1$ and leaves oddness of the prime factors implicit in
+* In `arXiv:2203.16709v1`, Section 1.3, Theorem 1.8 (Theorem 4.1 of `[JMMM]`, lines 524–526)
+  writes $c > 0$ rather than $c > 1$ and leaves oddness of the prime factors implicit in
   $\bigl(\frac{-D}{p_i}\bigr) = 1$; at $D = 105$, $c = 1$ has empty prime-factor set and zero
   normalized solutions (`theorem_4_1_c_eq_one_counterexample`), and $c = 2$ has
   `legendreSym 2 (-105) = 1` and `jacobiSym (-105) 2 = 1` with zero normalized solutions
@@ -142,7 +148,9 @@ This module formalizes Section 1 of *Class Numbers and Pell's Equation $x^2 + 10
 * In `arXiv:2203.16709v1`, Section 2 (line 885), $D = 8$ appears in the list described as the
   subset of Euler's convenient numbers that are squarefree and congruent to $1$ or $2 \pmod 4$;
   `eight_counterexample_mod_four_squarefree` records that $8$ has elementary-$2$ form class group
-  at discriminant $-32$ but is neither squarefree nor congruent to $1$ or $2 \pmod 4$.
+  at discriminant $-32$ but is neither squarefree nor congruent to $1$ or $2 \pmod 4$, while
+  `three_counterexample_mod_four` shows why the standing hypothesis $D \equiv 1, 2 \pmod 4$
+  from the abstract (line 314) and Section 2 (line 885) is explicit in Section 1.3.
 -/
 
 public section
@@ -152,8 +160,9 @@ namespace Papers.arxiv_2203_16709
 open NumberField QuadraticAlgebra TauCeti TauCeti.GlobalNumberFields
 open scoped NumberField QuadraticAlgebra
 
-attribute [local instance] instFactNotIsSquareNegNatCastRat instFactNotIsSquareNegOneRat
-  instMulActionKleinUnitary instMulActionKleinNormOnePointsOfDenom instMulActionDihedralUnitary
+attribute [local instance] instFactNotIsSquareNegNatCastRatNormOneSplitting
+  instFactNotIsSquareNegOneRatNormOneSplitting instMulActionKleinUnitary
+  instMulActionKleinNormOnePointsOfDenom instMulActionDihedralUnitary
 
 /-! ### Section 1.1: Mordell's theorem for elliptic curves over `ℚ` -/
 
@@ -269,6 +278,13 @@ private theorem pell105_standing_assumptions :
     1 < 105 ∧ Squarefree 105 ∧ (105 % 4 = 1 ∨ 105 % 4 = 2) ∧
       ∀ c : Pic (QuadraticOrder.numberFieldOrder (-(4 * 105 : ℕ) : ℤ) (by omega)), c ^ 2 = 1 :=
   ⟨by decide, squarefree_105, Or.inl mod_four_105, forall_pic_420_sq_eq_one⟩
+
+private lemma not_isSquare_of_one_lt_squarefree {D : ℕ} (hD : 1 < D) (hsf : Squarefree D) :
+    ¬ IsSquare D := fun ⟨r, hr⟩ ↦ by
+  rcases eq_or_ne r 0 with rfl | hr0
+  · omega
+  · have : 2 ≤ r := by nlinarith
+    exact absurd (Nat.isUnit_iff.mp (hsf r (by rw [hr]))) (by omega)
 
 private noncomputable def halfSignElem {D c : ℕ} [NeZero D] (hsf : Squarefree D)
     (hmod : D % 4 = 1 ∨ D % 4 = 2)
@@ -461,7 +477,7 @@ private def qaOneRingEquiv :
 
 /-- Canonical multiplicative isomorphism between the norm-one groups of
 `QuadraticAlgebra ℚ (-(1 : ℕ) : ℚ) 0` and `QuadraticAlgebra ℚ (-1 : ℚ) 0`. -/
-def unitaryOneEquiv :
+@[nolint defsWithUnderscore] def unitaryOneEquiv :
     unitary (QuadraticAlgebra ℚ (-(1 : ℕ) : ℚ) 0) ≃*
       unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0) where
   toFun z := ⟨qaOneRingEquiv z.1, by
@@ -518,7 +534,8 @@ theorem pythag_circle_examples :
   · rw [pythagTripleOfNormOne_def, hred2.1, hred2.2.1, hred2.2.2]; decide
 
 /-- The canonical prime generator `ζ_p ∈ G_1(ℚ)` attached to a prime `p ≡ 1 (mod 4)`. -/
-noncomputable def yekutieliPrimeGen (p : {p : ℕ // p.Prime ∧ p % 4 = 1}) :
+@[nolint defsWithUnderscore] noncomputable def yekutieliPrimeGen
+    (p : {p : ℕ // p.Prime ∧ p % 4 = 1}) :
     unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0) :=
   unitaryOneEquiv (splitPrimeGen squarefree_one (Or.inl rfl) gaussian_classGroup_sq_eq_one
     ⟨p.1, isSplitOddPrime_one_iff.mpr p.2⟩)
@@ -532,7 +549,7 @@ theorem reducedDenom_yekutieliPrimeGen (p : {p : ℕ // p.Prime ∧ p % 4 = 1}) 
 /-- Explicit multiplicative group isomorphism decomposing the rational unit circle `G_1(ℚ)` as the
 direct product of the Gaussian units `(𝓞 ℚ(i))ˣ` and the free abelian group on primes
 `p ≡ 1 (mod 4)`. -/
-noncomputable def groupDecompositionOne :
+@[nolint defsWithUnderscore] noncomputable def groupDecompositionOne :
     unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0) ≃*
       (𝓞 (QuadraticAlgebra ℚ (-1 : ℚ) 0))ˣ ×
         Multiplicative ({p : ℕ // p.Prime ∧ p % 4 = 1} →₀ ℤ) :=
@@ -555,8 +572,8 @@ theorem group_decomposition_one :
 
 /-- A half-sign prime-generator product `ζ_{p₁}^{n₁} ∏_{p ≠ p₁} ζ_p^{± n_p}` in `G_1(ℚ)` for a
 hypotenuse `c > 1` whose prime factors all satisfy `p ≡ 1 (mod 4)`. -/
-noncomputable def yekutieliProdElem {c : ℕ} (hc : 1 < c)
-    (hall : ∀ p ∈ c.primeFactors, p % 4 = 1)
+@[nolint defsWithUnderscore] noncomputable def yekutieliProdElem
+    {c : ℕ} (hc : 1 < c) (hall : ∀ p ∈ c.primeFactors, p % 4 = 1)
     (ε : {p : ℕ // p ∈ c.primeFactors.erase
       (c.primeFactors.min' (Nat.nonempty_primeFactors.mpr hc))} → Bool) :
     unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0) :=
@@ -583,7 +600,7 @@ theorem yekutieliProdElem_eq {c : ℕ} (hc : 1 < c)
 
 /-- The finite set `{ζ_{p₁}^{n₁} ∏_{p ≠ p₁} ζ_p^{± n_p}} ⊆ G_1(ℚ)` of canonical representatives
 for hypotenuse `c > 1` with all prime factors `≡ 1 (mod 4)`. -/
-noncomputable def yekutieliGenSet {c : ℕ} (hc : 1 < c)
+@[nolint defsWithUnderscore] noncomputable def yekutieliGenSet {c : ℕ} (hc : 1 < c)
     (hall : ∀ p ∈ c.primeFactors, p % 4 = 1) :
     Finset (unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0)) := by
   classical
@@ -629,7 +646,7 @@ private theorem splitValHom_unitaryOneEquiv_symm_dihedral (g : DihedralGroup 4)
 
 /-- Explicit equivalence between `yekutieliGenSet hc hall` and `normalizedPythagTriples c` induced
 by `pythagTripleOfNormOne`. -/
-noncomputable def yekutieliEquiv {c : ℕ} (hc : 1 < c)
+@[nolint defsWithUnderscore] noncomputable def yekutieliEquiv {c : ℕ} (hc : 1 < c)
     (hall : ∀ p ∈ c.primeFactors, p % 4 = 1) :
     {z // z ∈ yekutieliGenSet hc hall} ≃ {ab // ab ∈ normalizedPythagTriples c} := by
   classical
@@ -748,44 +765,34 @@ theorem rat_circle_from_prime_sum_sq {p x₀ y₀ : ℕ} (hp : p.Prime) (hp2 : p
   intro z
   have hpQ : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   have hsumQ : (x₀ : ℚ) ^ 2 + (y₀ : ℚ) ^ 2 = (p : ℚ) := by exact_mod_cast hsum
-  have hden_ne : (⟨(x₀ : ℚ), -(y₀ : ℚ)⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) ≠ 0 := fun h0 ↦ by
-    have hre := congrArg QuadraticAlgebra.re h0
-    exact (Nat.cast_ne_zero.mpr hx.ne') hre
+  have hden_ne : (⟨(x₀ : ℚ), -(y₀ : ℚ)⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) ≠ 0 := fun h0 ↦
+    (Nat.cast_ne_zero.mpr hx.ne') (congrArg QuadraticAlgebra.re h0)
   have hz_eq : z =
       ⟨((x₀ : ℚ) ^ 2 - (y₀ : ℚ) ^ 2) / (p : ℚ), (2 * (x₀ : ℚ) * (y₀ : ℚ)) / (p : ℚ)⟩ := by
     apply mul_right_cancel₀ hden_ne
-    dsimp only [z]
-    rw [div_mul_cancel₀ _ hden_ne]
-    ext <;> simp only [re_mul, im_mul]
-    · field_simp; rw [← hsumQ]; ring
-    · field_simp; rw [← hsumQ]; ring
+    dsimp only [z]; rw [div_mul_cancel₀ _ hden_ne]
+    ext <;> simp only [re_mul, im_mul] <;> (field_simp; rw [← hsumQ]; ring)
   have hz_mem : z ∈ unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0) := by
-    rw [← norm_eq_one_iff_mem_unitary, norm_def, hz_eq]
-    field_simp
-    rw [← hsumQ]
-    ring
+    rw [← norm_eq_one_iff_mem_unitary, norm_def, hz_eq]; field_simp; rw [← hsumQ]; ring
   have hgcd : Nat.gcd (((x₀ : ℤ) ^ 2 - (y₀ : ℤ) ^ 2).natAbs)
       (Nat.gcd ((2 * (x₀ : ℤ) * (y₀ : ℤ)).natAbs) p) = 1 := by
     set g := Nat.gcd (((x₀ : ℤ) ^ 2 - (y₀ : ℤ) ^ 2).natAbs)
       (Nat.gcd ((2 * (x₀ : ℤ) * (y₀ : ℤ)).natAbs) p)
-    have hgp : g ∣ p := dvd_trans (Nat.gcd_dvd_right _ _) (Nat.gcd_dvd_right _ _)
-    rcases (Nat.dvd_prime hp).mp hgp with hg1 | hgp_eq
+    rcases (Nat.dvd_prime hp).mp
+        (dvd_trans (Nat.gcd_dvd_right _ _) (Nat.gcd_dvd_right _ _)) with hg1 | hgp_eq
     · exact hg1
     · exfalso
       have hpB : p ∣ 2 * x₀ * y₀ := by
         have hd : g ∣ (2 * (x₀ : ℤ) * (y₀ : ℤ)).natAbs :=
           dvd_trans (Nat.gcd_dvd_right _ _) (Nat.gcd_dvd_left _ _)
-        rw [hgp_eq] at hd
-        simpa [Int.natAbs_mul] using hd
+        dsimp only [g] at hd; rw [hgp_eq] at hd; simpa [Int.natAbs_mul] using hd
       have hp_not_2 : ¬ p ∣ 2 := fun hd2 ↦
         hp2 (((Nat.dvd_prime Nat.prime_two).mp hd2).resolve_left hp.ne_one)
+      have hp_two : 2 ≤ p := hp.two_le
       rcases hp.dvd_mul.mp hpB with hp2x | hpy
-      · have hpx : p ∣ x₀ := (hp.dvd_mul.mp hp2x).resolve_left hp_not_2
-        have hle : p ≤ x₀ := Nat.le_of_dvd hx hpx
-        have hp_two : 2 ≤ p := hp.two_le
+      · have hle := Nat.le_of_dvd hx ((hp.dvd_mul.mp hp2x).resolve_left hp_not_2)
         nlinarith [Nat.mul_le_mul hle hle]
-      · have hle : p ≤ y₀ := Nat.le_of_dvd hy hpy
-        have hp_two : 2 ≤ p := hp.two_le
+      · have hle := Nat.le_of_dvd hy hpy
         nlinarith [Nat.mul_le_mul hle hle]
   have hred := reduced_unique (x := (x₀ : ℤ) ^ 2 - (y₀ : ℤ) ^ 2)
     (y := 2 * (x₀ : ℤ) * (y₀ : ℤ)) (c := p) hp.pos hgcd (by push_cast; exact hz_eq)
@@ -802,18 +809,16 @@ theorem yekutieli_zeta_footnote_counterexample :
       ∀ x₀ y₀ : ℕ, 0 < x₀ → 0 < y₀ → x₀ ^ 2 + y₀ ^ 2 = 5 ^ 2 →
         reducedDenom (⟨(x₀ : ℚ), (y₀ : ℚ)⟩ / ⟨(x₀ : ℚ), -(y₀ : ℚ)⟩ :
           QuadraticAlgebra ℚ (-1 : ℚ) 0) = 25 := by
-  have h34 : (⟨3, 4⟩ / ⟨3, -4⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) = ⟨-7 / 25, 24 / 25⟩ := by
-    have hne : (⟨3, -4⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) ≠ 0 := fun h ↦ by
-      have := congrArg QuadraticAlgebra.re h; norm_num at this
-    apply mul_right_cancel₀ hne
-    rw [div_mul_cancel₀ _ hne]
-    ext <;> simp <;> norm_num
-  have h43 : (⟨4, 3⟩ / ⟨4, -3⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) = ⟨7 / 25, 24 / 25⟩ := by
-    have hne : (⟨4, -3⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) ≠ 0 := fun h ↦ by
-      have := congrArg QuadraticAlgebra.re h; norm_num at this
-    apply mul_right_cancel₀ hne
-    rw [div_mul_cancel₀ _ hne]
-    ext <;> simp <;> norm_num
+  have hdiv : ∀ (a b : ℚ) (x y : ℚ), a ≠ 0 →
+      (⟨a, -b⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) * ⟨x, y⟩ = ⟨a, b⟩ →
+      (⟨a, b⟩ / ⟨a, -b⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) = ⟨x, y⟩ := fun a b x y ha hmul ↦ by
+    have hne : (⟨a, -b⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) ≠ 0 :=
+      fun h ↦ ha (congrArg QuadraticAlgebra.re h)
+    exact mul_left_cancel₀ hne (by rw [mul_div_cancel₀ _ hne, hmul])
+  have h34 : (⟨3, 4⟩ / ⟨3, -4⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) = ⟨-7 / 25, 24 / 25⟩ :=
+    hdiv 3 4 (-7 / 25) (24 / 25) (by norm_num) (by ext <;> simp <;> norm_num)
+  have h43 : (⟨4, 3⟩ / ⟨4, -3⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) = ⟨7 / 25, 24 / 25⟩ :=
+    hdiv 4 3 (7 / 25) (24 / 25) (by norm_num) (by ext <;> simp <;> norm_num)
   have hred34 : reducedDenom (⟨3, 4⟩ / ⟨3, -4⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) = 25 :=
     (reduced_unique (x := -7) (y := 24) (c := 25) (by decide) (by decide) h34).1
   have hred43 : reducedDenom (⟨4, 3⟩ / ⟨4, -3⟩ : QuadraticAlgebra ℚ (-1 : ℚ) 0) = 25 :=
@@ -827,6 +832,58 @@ theorem yekutieli_zeta_footnote_counterexample :
   · simpa using hred34
   · simpa using hred43
 
+/-- For every prime `p ≡ 1 (mod 4)`, there exist positive integers `x₀, y₀` with
+`x₀ ^ 2 + y₀ ^ 2 = p` such that `(x₀ + y₀ i) / (x₀ - y₀ i) ∈ G_1(ℚ)` has reduced denominator
+`p` and equals `u * (yekutieliPrimeGen ⟨p, hp, hp4⟩) ^ s` for a Gaussian unit
+`u ∈ {±1, ±i}` and sign `s ∈ {1, -1}`. -/
+theorem exists_sum_sq_prime_eq_unit_mul_yekutieliPrimeGen {p : ℕ} (hp : p.Prime)
+    (hp4 : p % 4 = 1) :
+    ∃ x₀ y₀ : ℕ, 0 < x₀ ∧ 0 < y₀ ∧ x₀ ^ 2 + y₀ ^ 2 = p ∧
+      let z : QuadraticAlgebra ℚ (-1 : ℚ) 0 :=
+        ⟨(x₀ : ℚ), (y₀ : ℚ)⟩ / ⟨(x₀ : ℚ), -(y₀ : ℚ)⟩
+      ∃ hz : z ∈ unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0),
+        reducedDenom z = p ∧
+        ∃ (u : unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0)) (s : ℤ),
+          (u = 1 ∨ u = -1 ∨ u = omegaUnitary ∨ u = -omegaUnitary) ∧ (s = 1 ∨ s = -1) ∧
+          (⟨z, hz⟩ : unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0)) =
+            u * (yekutieliPrimeGen ⟨p, hp, hp4⟩) ^ s := by
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨x₀, y₀, hsum⟩ := Nat.Prime.sq_add_sq (p := p) (by omega)
+  have hx0 : 0 < x₀ := Nat.pos_of_ne_zero fun hx ↦ by
+    subst hx; exact hp.not_isSquare ⟨y₀, by simpa [sq] using hsum.symm⟩
+  have hy0 : 0 < y₀ := Nat.pos_of_ne_zero fun hy ↦ by
+    subst hy; exact hp.not_isSquare ⟨x₀, by simpa [sq] using hsum.symm⟩
+  obtain ⟨-, hz, hden⟩ := rat_circle_from_prime_sum_sq hp (by omega) hx0 hy0 hsum
+  refine ⟨x₀, y₀, hx0, hy0, hsum, hz, hden, ?_⟩
+  set w : unitary (QuadraticAlgebra ℚ (-1 : ℚ) 0) := ⟨_, hz⟩
+  set w₀ : unitary (QuadraticAlgebra ℚ (-(1 : ℕ) : ℚ) 0) := unitaryOneEquiv.symm w
+  have hden₀ : reducedDenom (w₀ : QuadraticAlgebra ℚ (-(1 : ℕ) : ℚ) 0) = p := by
+    rw [← hden, reducedDenom_def, reducedDenom_def]; rfl
+  obtain ⟨-, u₀, ε, hu₀, hε, hfac⟩ :=
+    eq_unit_mul_prod_splitPrimeGen_of_one gaussian_classGroup_sq_eq_one w₀
+  have hattach : (reducedDenom (w₀ : QuadraticAlgebra ℚ (-(1 : ℕ) : ℚ) 0)).primeFactors.attach =
+      {⟨p, Nat.mem_primeFactors.mpr ⟨hp, hden₀ ▸ dvd_rfl, hden₀ ▸ hp.ne_zero⟩⟩} := by
+    ext q; simp only [Finset.mem_attach, Finset.mem_singleton, true_iff, Subtype.ext_iff]
+    simpa [hden₀, hp.primeFactors] using q.2
+  rw [hattach, Finset.prod_singleton] at hfac
+  dsimp only at hfac
+  have hexp : ε p * ((reducedDenom (w₀ : QuadraticAlgebra ℚ (-(1 : ℕ) : ℚ) 0)).factorization p :
+      ℤ) = ε p := by
+    rw [hden₀, hp.factorization_self]; simp
+  rw [hexp] at hfac
+  have hw_eq : w = unitaryOneEquiv u₀ * yekutieliPrimeGen ⟨p, hp, hp4⟩ ^ ε p := by
+    have h1 := congrArg unitaryOneEquiv hfac
+    rwa [unitaryOneEquiv.apply_symm_apply, map_mul, map_zpow] at h1
+  refine ⟨unitaryOneEquiv u₀, ε p, ?_, hε p, hw_eq⟩
+  rcases hu₀ with rfl | rfl | hω | hmω
+  · exact Or.inl (map_one _)
+  · exact Or.inr (Or.inl (Subtype.ext (by
+      ext <;> simp [unitaryOneEquiv, qaOneRingEquiv, Unitary.coe_neg])))
+  · exact Or.inr (Or.inr (Or.inl (Subtype.ext (by
+      ext <;> simp [unitaryOneEquiv, qaOneRingEquiv, hω, coe_omegaUnitary]))))
+  · exact Or.inr (Or.inr (Or.inr (Subtype.ext (by
+      ext <;> simp [unitaryOneEquiv, qaOneRingEquiv, hmω, coe_omegaUnitary, Unitary.coe_neg]))))
+
 end Yekutieli
 
 /-! ### Section 1.3: General Pell ellipse `G_D(ℚ)` (`D > 1`) and sharpness witnesses -/
@@ -835,8 +892,8 @@ section JMMM
 
 /-- The canonical prime generator `ζ_p ∈ G_D(ℚ)` at a split odd prime `p` when `D` is squarefree,
 `D ≡ 1, 2 (mod 4)`, and `Pic(O_{-4D})` has exponent dividing `2`. -/
-noncomputable def pellPrimeGen {D : ℕ} [NeZero D] (hsf : Squarefree D)
-    (hmod : D % 4 = 1 ∨ D % 4 = 2)
+@[nolint defsWithUnderscore] noncomputable def pellPrimeGen
+    {D : ℕ} [NeZero D] (hsf : Squarefree D) (hmod : D % 4 = 1 ∨ D % 4 = 2)
     (hPic : ∀ c : Pic (QuadraticOrder.numberFieldOrder (-(4 * D : ℕ) : ℤ)
       (by omega)), c ^ 2 = 1)
     (p : {p : ℕ // IsSplitOddPrime D p}) :
@@ -860,8 +917,8 @@ private theorem zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
 
 /-- Explicit multiplicative isomorphism `G_D(ℚ) ≃* Multiplicative (ZMod 2) × ℤ^{(𝒫_D)}` for
 squarefree `D > 1` with `D ≡ 1, 2 (mod 4)` and elementary-`2` Picard group `Pic(O_{-4D})`. -/
-noncomputable def groupStructureJmmm {D : ℕ} [NeZero D] (hD : 1 < D) (hsf : Squarefree D)
-    (hmod : D % 4 = 1 ∨ D % 4 = 2)
+@[nolint defsWithUnderscore] noncomputable def groupStructureJmmm
+    {D : ℕ} [NeZero D] (hD : 1 < D) (hsf : Squarefree D) (hmod : D % 4 = 1 ∨ D % 4 = 2)
     (hPic : ∀ c : Pic (QuadraticOrder.numberFieldOrder (-(4 * D : ℕ) : ℤ)
       (by omega)), c ^ 2 = 1) :
     unitary (QuadraticAlgebra ℚ (-(D : ℚ)) 0) ≃*
@@ -871,9 +928,7 @@ noncomputable def groupStructureJmmm {D : ℕ} [NeZero D] (hD : 1 < D) (hsf : Sq
     { toFun := fun g ↦ if Multiplicative.toAdd g = 0 then 1 else -1
       map_one' := rfl
       map_mul' := fun g₁ g₂ ↦ by
-        have hadd : Multiplicative.toAdd (g₁ * g₂) =
-            Multiplicative.toAdd g₁ + Multiplicative.toAdd g₂ := rfl
-        rw [hadd]
+        change (if Multiplicative.toAdd g₁ + Multiplicative.toAdd g₂ = 0 then _ else _) = _
         rcases zmod2_eq_zero_or_one (Multiplicative.toAdd g₁) with h₁ | h₁ <;>
           rcases zmod2_eq_zero_or_one (Multiplicative.toAdd g₂) with h₂ | h₂ <;>
           simp [h₁, h₂, show (1 : ZMod 2) + 1 = 0 by decide] }
@@ -883,18 +938,14 @@ noncomputable def groupStructureJmmm {D : ℕ} [NeZero D] (hD : 1 < D) (hsf : Sq
     simp only [Units.val_neg, Units.val_one, map_neg, map_one, re_neg, re_one] at hc
     norm_num at hc
   have hbij : Function.Bijective φ := by
-    refine ⟨fun g₁ g₂ hg ↦ ?_, fun u ↦ ?_⟩
-    · apply Multiplicative.toAdd.injective
-      change (if Multiplicative.toAdd g₁ = 0 then (1 : (𝓞 (QuadraticAlgebra ℚ (-(D : ℚ)) 0))ˣ)
-          else -1) =
-        (if Multiplicative.toAdd g₂ = 0 then 1 else -1) at hg
+    refine ⟨fun g₁ g₂ hg ↦ Multiplicative.toAdd.injective ?_, fun u ↦ ?_⟩
+    · change (if Multiplicative.toAdd g₁ = 0 then (1 : (𝓞 (QuadraticAlgebra ℚ (-(D : ℚ)) 0))ˣ)
+          else -1) = (if Multiplicative.toAdd g₂ = 0 then 1 else -1) at hg
       rcases zmod2_eq_zero_or_one (Multiplicative.toAdd g₁) with h₁ | h₁ <;>
         rcases zmod2_eq_zero_or_one (Multiplicative.toAdd g₂) with h₂ | h₂
       · exact h₁.trans h₂.symm
-      · rw [h₁, h₂] at hg; simp only [↓reduceIte, one_ne_zero] at hg
-        exact absurd hg.symm hne
-      · rw [h₁, h₂] at hg; simp only [one_ne_zero, ↓reduceIte] at hg
-        exact absurd hg hne
+      · rw [h₁, h₂] at hg; simp only [↓reduceIte, one_ne_zero] at hg; exact absurd hg.symm hne
+      · rw [h₁, h₂] at hg; simp only [one_ne_zero, ↓reduceIte] at hg; exact absurd hg hne
       · exact h₁.trans h₂.symm
     · rcases units_eq_one_or_neg_one_of_one_lt D hD hsf hmod u with rfl | rfl
       · exact ⟨1, rfl⟩
@@ -1062,11 +1113,7 @@ theorem theorem_3_9_jmmm {D : ℕ} [NeZero D] (hD : 1 < D) (hsf : Squarefree D)
   refine ⟨hden, fun a b c hpt ↦ ?_, fun ⟨p₀, hp₀, hα₀⟩ ↦ ?_⟩
   · rw [pellTripleOfNormOne_def, Prod.mk.injEq, Prod.mk.injEq] at hpt
     exact hpt.2.2.symm.trans hden
-  · have hns : ¬ IsSquare D := fun ⟨r, hr⟩ ↦ by
-      rcases eq_or_ne r 0 with rfl | hr0
-      · omega
-      · have hr2 : 2 ≤ r := by nlinarith
-        exact absurd (Nat.isUnit_iff.mp (hsf r (by rw [hr]))) (by omega)
+  · have hns := not_isSquare_of_one_lt_squarefree hD hsf
     have hgt1 : 1 < ∏ p ∈ S, p ^ α p := by
       rw [← Finset.mul_prod_erase S _ hp₀]
       have hp_gt : 1 < p₀ ^ α p₀ := one_lt_pow₀ (hS p₀ hp₀).1.one_lt hα₀.ne'
@@ -1081,15 +1128,16 @@ theorem theorem_3_9_jmmm {D : ℕ} [NeZero D] (hD : 1 < D) (hsf : Squarefree D)
 
 /-- The finite set `T_1(c)` of positive-coordinate elements `(a + b √(-D)) / c ∈ G_D(ℚ)` with
 `a, b > 0`, `a² + D b² = c²`, and `gcd(a, b, c) = 1`. -/
-def pellPosSet (D c : ℕ) : Finset (unitary (QuadraticAlgebra ℚ (-(D : ℚ)) 0)) :=
+@[nolint defsWithUnderscore] def pellPosSet (D c : ℕ) :
+    Finset (unitary (QuadraticAlgebra ℚ (-(D : ℚ)) 0)) :=
   (normOnePointsOfDenom D c).filter fun z ↦
     0 < reducedRe (z : QuadraticAlgebra ℚ (-(D : ℚ)) 0) ∧
       0 < reducedIm (z : QuadraticAlgebra ℚ (-(D : ℚ)) 0)
 
 /-- The finite set `T_2(c) = {± ∏_{p ∣ c} ζ_p^{ε_p v_p(c)} : ε_p ∈ {±1}}` of signed prime-generator
 products in `G_D(ℚ)` for `c > 1` with all prime factors split and odd. -/
-noncomputable def pellSignedGenSet {D c : ℕ} [NeZero D] (hsf : Squarefree D)
-    (hmod : D % 4 = 1 ∨ D % 4 = 2)
+@[nolint defsWithUnderscore] noncomputable def pellSignedGenSet
+    {D c : ℕ} [NeZero D] (hsf : Squarefree D) (hmod : D % 4 = 1 ∨ D % 4 = 2)
     (hPic : ∀ x : Pic (QuadraticOrder.numberFieldOrder (-(4 * D : ℕ) : ℤ)
       (by omega)), x ^ 2 = 1)
     (hall : ∀ p ∈ c.primeFactors, IsSplitOddPrime D p) :
@@ -1141,8 +1189,8 @@ theorem pellSignedGenSet_eq_normOnePointsOfDenom {D c : ℕ} [NeZero D] (hD : 1 
 
 /-- The canonical half-sign representative finset
 `{ζ_{p₁}^{n₁} ∏_{p ≠ p₁} ζ_p^{± n_p}} ⊆ G_D(ℚ)` for `T_2(c) / Γ`. -/
-noncomputable def pellHalfGenSet {D c : ℕ} [NeZero D] (hsf : Squarefree D)
-    (hmod : D % 4 = 1 ∨ D % 4 = 2)
+@[nolint defsWithUnderscore] noncomputable def pellHalfGenSet
+    {D c : ℕ} [NeZero D] (hsf : Squarefree D) (hmod : D % 4 = 1 ∨ D % 4 = 2)
     (hPic : ∀ x : Pic (QuadraticOrder.numberFieldOrder (-(4 * D : ℕ) : ℤ)
       (by omega)), x ^ 2 = 1)
     (hc : 1 < c) (hall : ∀ p ∈ c.primeFactors, IsSplitOddPrime D p) :
@@ -1177,8 +1225,8 @@ private theorem splitValHom_klein_smul {D : ℕ} [NeZero D] (hsf : Squarefree D)
 
 /-- Explicit equivalence between `pellHalfGenSet` and `normalizedPellSolutions D c` induced by
 `pellTripleOfNormOne` for `1 < D` and `1 < c`. -/
-noncomputable def pellHalfGenEquivSolutions {D c : ℕ} [NeZero D] (hD : 1 < D)
-    (hsf : Squarefree D) (hmod : D % 4 = 1 ∨ D % 4 = 2)
+@[nolint defsWithUnderscore] noncomputable def pellHalfGenEquivSolutions
+    {D c : ℕ} [NeZero D] (hD : 1 < D) (hsf : Squarefree D) (hmod : D % 4 = 1 ∨ D % 4 = 2)
     (hPic : ∀ x : Pic (QuadraticOrder.numberFieldOrder (-(4 * D : ℕ) : ℤ)
       (by omega)), x ^ 2 = 1)
     (hc : 1 < c) (hall : ∀ p ∈ c.primeFactors, IsSplitOddPrime D p) :
@@ -1186,11 +1234,7 @@ noncomputable def pellHalfGenEquivSolutions {D c : ℕ} [NeZero D] (hD : 1 < D)
       {ab // ab ∈ normalizedPellSolutions D c} := by
   classical
   have hCl := classGroup_sq_eq_one_of_pic_four_mul_sq_eq_one hsf hmod hPic
-  have hns : ¬ IsSquare D := fun ⟨r, hr⟩ ↦ by
-    rcases eq_or_ne r 0 with rfl | hr0
-    · omega
-    · have hr2 : 2 ≤ r := by nlinarith
-      exact absurd (Nat.isUnit_iff.mp (hsf r (by rw [hr]))) (by omega)
+  have hns := not_isSquare_of_one_lt_squarefree hD hsf
   let f : {z // z ∈ pellHalfGenSet hsf hmod hPic hc hall} →
       {ab // ab ∈ normalizedPellSolutions D c} := fun z ↦
     ⟨((pellTripleOfNormOne z.1).1, (pellTripleOfNormOne z.1).2.1), by
@@ -1235,16 +1279,12 @@ noncomputable def pellHalfGenEquivSolutions {D c : ℕ} [NeZero D] (hD : 1 < D)
 /-- Explicit bijection `T_2(c) / Γ ≃ T_1(c)` between Klein 4-group orbits on
 `normOnePointsOfDenom D c` (which equals `pellSignedGenSet` when all prime factors of `c > 1` are
 split odd primes) and the positive-coordinate solution set `pellPosSet D c`. -/
-noncomputable def pellQuotientEquivPosSet {D c : ℕ} [NeZero D] (hD : 1 < D) (hsf : Squarefree D)
-    (hc : 1 < c) :
+@[nolint defsWithUnderscore] noncomputable def pellQuotientEquivPosSet
+    {D c : ℕ} [NeZero D] (hD : 1 < D) (hsf : Squarefree D) (hc : 1 < c) :
     MulAction.orbitRel.Quotient (Multiplicative (ZMod 2 × ZMod 2))
       {z // z ∈ normOnePointsOfDenom D c} ≃
       {z // z ∈ pellPosSet D c} := by
-  have hns : ¬ IsSquare D := fun ⟨r, hr⟩ ↦ by
-    rcases eq_or_ne r 0 with rfl | hr0
-    · omega
-    · have hr2 : 2 ≤ r := by nlinarith
-      exact absurd (Nat.isUnit_iff.mp (hsf r (by rw [hr]))) (by omega)
+  have hns := not_isSquare_of_one_lt_squarefree hD hsf
   let ePosSol : {z // z ∈ pellPosSet D c} ≃ {ab // ab ∈ normalizedPellSolutions D c} :=
     (Equiv.subtypeEquivRight fun z ↦ by
       simp [pellPosSet, Finset.mem_filter, mem_normOnePointsOfDenom]).trans
@@ -1328,11 +1368,7 @@ theorem theorem_4_1_bijection {D c : ℕ} [NeZero D] (hD : 1 < D) (hsf : Squaref
     rw [pellHalfGenSet, Finset.card_image_of_injective _
       (halfSignElem_injective hsf hmod hCl hc hall), Finset.card_univ, Fintype.card_fun,
       Fintype.card_bool, Fintype.card_coe, Finset.card_erase_of_mem (Finset.min'_mem _ _)]
-  have hns : ¬ IsSquare D := fun ⟨r, hr⟩ ↦ by
-    rcases eq_or_ne r 0 with rfl | hr0
-    · omega
-    · have hr2 : 2 ≤ r := by nlinarith
-      exact absurd (Nat.isUnit_iff.mp (hsf r (by rw [hr]))) (by omega)
+  have hns := not_isSquare_of_one_lt_squarefree hD hsf
   have hmem : ∀ z ∈ pellHalfGenSet hsf hmod hPic hc hall,
       IsNormalizedPellSolution D (pellTripleOfNormOne z).1 (pellTripleOfNormOne z).2.1
         (pellTripleOfNormOne z).2.2 ∧ (pellTripleOfNormOne z).2.2 = c := fun z hz ↦ by
@@ -1436,6 +1472,23 @@ theorem eight_counterexample_mod_four_squarefree :
   ⟨fun h ↦ absurd (Nat.isUnit_iff.mp (h 2 (by decide))) (by decide), ⟨by decide, by decide⟩,
     (TauCeti.BinaryQuadraticForm.forall_pic_sq_eq_one_iff_forall_mem_primitiveReducedForms
       (4 * 8) (by omega)).mp (forall_paperConvenientDList_pic_sq_eq_one 8 (by decide))⟩
+
+/-- Sharpness witness for the standing hypothesis `D ≡ 1, 2 (mod 4)` in Section 1.3: `D = 3`
+satisfies `1 < 3`, `Squarefree 3`, and elementary-`2` Picard group `Pic(O_{-12})`, yet
+`3 % 4 = 3`, and at `c = 2` the triple `(1, 1, 2)` witnesses
+`(normalizedPellSolutions 3 2).Nonempty` even though `p = 2` is not an odd split prime
+(`¬ IsSplitOddPrime 3 2`). -/
+theorem three_counterexample_mod_four :
+    1 < (3 : ℕ) ∧ Squarefree (3 : ℕ) ∧ (3 : ℕ) % 4 ≠ 1 ∧ (3 : ℕ) % 4 ≠ 2 ∧
+      (∀ c : Pic (QuadraticOrder.numberFieldOrder (-(4 * 3 : ℕ) : ℤ) (by decide)), c ^ 2 = 1) ∧
+      IsNormalizedPellSolution 3 1 1 2 ∧ (normalizedPellSolutions 3 2).Nonempty ∧
+      ¬ ∀ p ∈ (2 : ℕ).primeFactors, IsSplitOddPrime 3 p := by
+  refine ⟨by decide, Nat.prime_three.squarefree, by decide, by decide, ?_,
+    by decide, ⟨(1, 1), by decide⟩,
+    fun h ↦ (h 2 (Nat.mem_primeFactors.mpr ⟨Nat.prime_two, dvd_rfl, by decide⟩)).2.1 rfl⟩
+  rw [TauCeti.BinaryQuadraticForm.forall_pic_sq_eq_one_iff_forall_mem_primitiveReducedForms
+    (4 * 3) (by decide)]
+  decide +kernel
 
 end JMMM
 

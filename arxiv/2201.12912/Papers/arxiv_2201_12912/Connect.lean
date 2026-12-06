@@ -146,7 +146,7 @@ non-injective surjective counterexample, and an intended-domain joint witness on
     `Papers.arxiv_2201_12912.c01_complex_section3_joint_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12912
 
@@ -432,6 +432,7 @@ theorem remark_operatorAlgebra_lp_two_not_dense_isUnit :
 (IsUnit c ↔ IsUnit d)` of the dense-unit theorem remain valid on `X →L[ℂ] X` for every
 infinite-dimensional complex Banach space `X` and every bijective continuous `ℂ`-linear
 fixed-product preserver? -/
+@[expose]
 def ProblemThreeFour : Prop :=
   ∀ (X : Type u) [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X],
     ¬ FiniteDimensional ℂ X →
@@ -483,6 +484,7 @@ theorem thm_three_three_part1_finiteRank_operator {X : Type*} [NormedAddCommGrou
 
 /-- **Problem 3.5** (`arXiv:2201.12912`): under the dense-unit Banach algebra hypotheses, does
 `d ≠ 0` already imply that `φ` preserves invertibility (`∀ x : A, IsUnit x → IsUnit (φ x)`)? -/
+@[expose]
 def ProblemThreeFive : Prop :=
   ∀ (A : Type u) [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A],
     Dense {u : A | IsUnit u} →

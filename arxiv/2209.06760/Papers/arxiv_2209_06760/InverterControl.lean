@@ -50,7 +50,7 @@ Inverter-Based Grids* (`arXiv:2209.06760v1`), proved under standard Lean axioms 
   `isDecoupledDQCurrentDynamics_of_decouplingControlDQ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_06760
 
@@ -63,10 +63,10 @@ V_{\mathrm{PCC}}(t)$. -/
 def voltageError (vRef vPCC : ℝ → ℝ) (t : ℝ) : ℝ := vRef t - vPCC t
 
 lemma voltageError_def (vRef vPCC : ℝ → ℝ) :
-    voltageError vRef vPCC = fun t ↦ vRef t - vPCC t := rfl
+    voltageError vRef vPCC = fun t ↦ vRef t - vPCC t := by rfl
 
 @[simp, grind =] lemma voltageError_apply (vRef vPCC : ℝ → ℝ) (t : ℝ) :
-    voltageError vRef vPCC t = vRef t - vPCC t := rfl
+    voltageError vRef vPCC t = vRef t - vPCC t := by rfl
 
 /-- Integral-path state $z(t) = z_0 + k_i \int_0^t e(\tau)\,d\tau$ of a PI controller with integral
 gain $k_i$ and initial state $z_0$ at $t = 0$. -/
@@ -74,10 +74,10 @@ noncomputable def piIntegral (ki : ℝ) (e : ℝ → ℝ) (z0 : ℝ) (t : ℝ) :
   z0 + ki * ∫ τ in (0 : ℝ)..t, e τ
 
 lemma piIntegral_def (ki : ℝ) (e : ℝ → ℝ) (z0 : ℝ) :
-    piIntegral ki e z0 = fun t ↦ z0 + ki * ∫ τ in (0 : ℝ)..t, e τ := rfl
+    piIntegral ki e z0 = fun t ↦ z0 + ki * ∫ τ in (0 : ℝ)..t, e τ := by rfl
 
 @[simp, grind =] lemma piIntegral_apply (ki : ℝ) (e : ℝ → ℝ) (z0 : ℝ) (t : ℝ) :
-    piIntegral ki e z0 t = z0 + ki * ∫ τ in (0 : ℝ)..t, e τ := rfl
+    piIntegral ki e z0 t = z0 + ki * ∫ τ in (0 : ℝ)..t, e τ := by rfl
 
 /-- At $t = 0$, the PI integral state `piIntegral ki e z0 0` equals its initial value `z0`. -/
 lemma piIntegral_zero (ki : ℝ) (e : ℝ → ℝ) (z0 : ℝ) :
@@ -89,10 +89,10 @@ noncomputable def piController (kp ki : ℝ) (e : ℝ → ℝ) (z0 : ℝ) (t : �
   kp * e t + (z0 + ki * ∫ τ in (0 : ℝ)..t, e τ)
 
 lemma piController_def (kp ki : ℝ) (e : ℝ → ℝ) (z0 : ℝ) :
-    piController kp ki e z0 = fun t ↦ kp * e t + (z0 + ki * ∫ τ in (0 : ℝ)..t, e τ) := rfl
+    piController kp ki e z0 = fun t ↦ kp * e t + (z0 + ki * ∫ τ in (0 : ℝ)..t, e τ) := by rfl
 
 @[grind =] lemma piController_apply (kp ki : ℝ) (e : ℝ → ℝ) (z0 : ℝ) (t : ℝ) :
-    piController kp ki e z0 t = kp * e t + (z0 + ki * ∫ τ in (0 : ℝ)..t, e τ) := rfl
+    piController kp ki e z0 t = kp * e t + (z0 + ki * ∫ τ in (0 : ℝ)..t, e τ) := by rfl
 
 /-- Zero-initial-state PI controller output
 $u(t) = k_p e(t) + k_i \int_0^t e(\tau)\,d\tau$, matching Eq. (1). -/
@@ -102,7 +102,7 @@ $u(t) = k_p e(t) + k_i \int_0^t e(\tau)\,d\tau$, matching Eq. (1). -/
 
 /-- Decomposition of `piController` into proportional term plus `piIntegral` state. -/
 theorem piController_eq_add_piIntegral (kp ki : ℝ) (e : ℝ → ℝ) (z0 : ℝ) (t : ℝ) :
-    piController kp ki e z0 t = kp * e t + piIntegral ki e z0 t := rfl
+    piController kp ki e z0 t = kp * e t + piIntegral ki e z0 t := by rfl
 
 /-- For a continuous error signal $e$, the integral state $z(t) = z_0 + k_i \int_0^t e(\tau)\,d\tau$
 is differentiable everywhere with derivative $\dot{z}(t) = k_i e(t)$. -/
@@ -123,11 +123,11 @@ noncomputable def inverterACVoltageDQ (p : InverterCircuit) (uI : Fin 2 → ℝ)
   fun j ↦ (1 / 2 : ℝ) * p.vDC * uI j
 
 lemma inverterACVoltageDQ_def (p : InverterCircuit) (uI : Fin 2 → ℝ) :
-    inverterACVoltageDQ p uI = fun j ↦ (1 / 2 : ℝ) * p.vDC * uI j := rfl
+    inverterACVoltageDQ p uI = fun j ↦ (1 / 2 : ℝ) * p.vDC * uI j := by rfl
 
 @[simp, grind =]
 lemma inverterACVoltageDQ_apply (p : InverterCircuit) (uI : Fin 2 → ℝ) (j : Fin 2) :
-    inverterACVoltageDQ p uI j = (1 / 2 : ℝ) * p.vDC * uI j := rfl
+    inverterACVoltageDQ p uI j = (1 / 2 : ℝ) * p.vDC * uI j := by rfl
 
 /-- Balanced three-phase $abc$ converter filter inductor current dynamics
 $V_C^j(t) = V_i^j(t) - R_1 I_i^j(t) - L_1 \frac{d I_i^j}{dt}(t)$ for $j \in \{a, b, c\}$
@@ -138,12 +138,13 @@ def IsThreePhaseCurrentDynamics (p : InverterCircuit) (vC vI iI : ℝ → Fin 3 
 
 lemma isThreePhaseCurrentDynamics_def (p : InverterCircuit) (vC vI iI : ℝ → Fin 3 → ℝ) :
     IsThreePhaseCurrentDynamics p vC vI iI = (∀ t : ℝ, ∀ j : Fin 3, ∃ dI : ℝ,
-      HasDerivAt (fun s ↦ iI s j) dI t ∧ vC t j = vI t j - p.R1 * iI t j - p.L1 * dI) := rfl
+      HasDerivAt (fun s ↦ iI s j) dI t ∧ vC t j = vI t j - p.R1 * iI t j - p.L1 * dI) := by rfl
 
 @[simp, grind =] lemma isThreePhaseCurrentDynamics_iff (p : InverterCircuit)
     (vC vI iI : ℝ → Fin 3 → ℝ) :
     IsThreePhaseCurrentDynamics p vC vI iI ↔ ∀ t : ℝ, ∀ j : Fin 3, ∃ dI : ℝ,
-      HasDerivAt (fun s ↦ iI s j) dI t ∧ vC t j = vI t j - p.R1 * iI t j - p.L1 * dI := Iff.rfl
+      HasDerivAt (fun s ↦ iI s j) dI t ∧ vC t j = vI t j - p.R1 * iI t j - p.L1 * dI := by
+  exact Iff.rfl
 
 /-! ### 2. Synchronous Park Transformation and Time-Derivative Identity -/
 
@@ -167,20 +168,20 @@ lemma parkMatrixDQ_def (θ : ℝ) :
       | 0, 2 => (2 / 3 : ℝ) * Real.cos (θ + 2 * π / 3)
       | 1, 0 => -((2 / 3 : ℝ) * Real.sin θ)
       | 1, 1 => -((2 / 3 : ℝ) * Real.sin (θ - 2 * π / 3))
-      | 1, 2 => -((2 / 3 : ℝ) * Real.sin (θ + 2 * π / 3)) := rfl
+      | 1, 2 => -((2 / 3 : ℝ) * Real.sin (θ + 2 * π / 3)) := by rfl
 
 @[simp, grind =] lemma parkMatrixDQ_zero_zero (θ : ℝ) :
-    parkMatrixDQ θ 0 0 = (2 / 3 : ℝ) * Real.cos θ := rfl
+    parkMatrixDQ θ 0 0 = (2 / 3 : ℝ) * Real.cos θ := by rfl
 @[simp, grind =] lemma parkMatrixDQ_zero_one (θ : ℝ) :
-    parkMatrixDQ θ 0 1 = (2 / 3 : ℝ) * Real.cos (θ - 2 * π / 3) := rfl
+    parkMatrixDQ θ 0 1 = (2 / 3 : ℝ) * Real.cos (θ - 2 * π / 3) := by rfl
 @[simp, grind =] lemma parkMatrixDQ_zero_two (θ : ℝ) :
-    parkMatrixDQ θ 0 2 = (2 / 3 : ℝ) * Real.cos (θ + 2 * π / 3) := rfl
+    parkMatrixDQ θ 0 2 = (2 / 3 : ℝ) * Real.cos (θ + 2 * π / 3) := by rfl
 @[simp, grind =] lemma parkMatrixDQ_one_zero (θ : ℝ) :
-    parkMatrixDQ θ 1 0 = -((2 / 3 : ℝ) * Real.sin θ) := rfl
+    parkMatrixDQ θ 1 0 = -((2 / 3 : ℝ) * Real.sin θ) := by rfl
 @[simp, grind =] lemma parkMatrixDQ_one_one (θ : ℝ) :
-    parkMatrixDQ θ 1 1 = -((2 / 3 : ℝ) * Real.sin (θ - 2 * π / 3)) := rfl
+    parkMatrixDQ θ 1 1 = -((2 / 3 : ℝ) * Real.sin (θ - 2 * π / 3)) := by rfl
 @[simp, grind =] lemma parkMatrixDQ_one_two (θ : ℝ) :
-    parkMatrixDQ θ 1 2 = -((2 / 3 : ℝ) * Real.sin (θ + 2 * π / 3)) := rfl
+    parkMatrixDQ θ 1 2 = -((2 / 3 : ℝ) * Real.sin (θ + 2 * π / 3)) := by rfl
 
 /-- Right-inverse $3 \times 2$ inverse-Park transformation matrix mapping synchronous $dq$
 coordinates to balanced zero-sequence-free three-phase $abc$ coordinates at angle $\theta$:
@@ -202,18 +203,20 @@ lemma parkRightInvABC_def (θ : ℝ) :
       | 1, 0 => Real.cos (θ - 2 * π / 3)
       | 1, 1 => -Real.sin (θ - 2 * π / 3)
       | 2, 0 => Real.cos (θ + 2 * π / 3)
-      | 2, 1 => -Real.sin (θ + 2 * π / 3) := rfl
+      | 2, 1 => -Real.sin (θ + 2 * π / 3) := by rfl
 
-@[simp, grind =] lemma parkRightInvABC_zero_zero (θ : ℝ) : parkRightInvABC θ 0 0 = Real.cos θ := rfl
-@[simp, grind =] lemma parkRightInvABC_zero_one (θ : ℝ) : parkRightInvABC θ 0 1 = -Real.sin θ := rfl
+@[simp, grind =] lemma parkRightInvABC_zero_zero (θ : ℝ) : parkRightInvABC θ 0 0 = Real.cos θ := by
+  rfl
+@[simp, grind =] lemma parkRightInvABC_zero_one (θ : ℝ) : parkRightInvABC θ 0 1 = -Real.sin θ := by
+  rfl
 @[simp, grind =] lemma parkRightInvABC_one_zero (θ : ℝ) :
-    parkRightInvABC θ 1 0 = Real.cos (θ - 2 * π / 3) := rfl
+    parkRightInvABC θ 1 0 = Real.cos (θ - 2 * π / 3) := by rfl
 @[simp, grind =] lemma parkRightInvABC_one_one (θ : ℝ) :
-    parkRightInvABC θ 1 1 = -Real.sin (θ - 2 * π / 3) := rfl
+    parkRightInvABC θ 1 1 = -Real.sin (θ - 2 * π / 3) := by rfl
 @[simp, grind =] lemma parkRightInvABC_two_zero (θ : ℝ) :
-    parkRightInvABC θ 2 0 = Real.cos (θ + 2 * π / 3) := rfl
+    parkRightInvABC θ 2 0 = Real.cos (θ + 2 * π / 3) := by rfl
 @[simp, grind =] lemma parkRightInvABC_two_one (θ : ℝ) :
-    parkRightInvABC θ 2 1 = -Real.sin (θ + 2 * π / 3) := rfl
+    parkRightInvABC θ 2 1 = -Real.sin (θ + 2 * π / 3) := by rfl
 
 private lemma cos_two_pi_div_three : Real.cos (2 * π / 3) = -(1 / 2 : ℝ) := by
   have h : 2 * π / 3 = π - π / 3 := by ring
@@ -340,7 +343,7 @@ lemma isCoupledDQCurrentDynamics_def (p : InverterCircuit) (ω : ℝ)
       vCDQ t 0 = (1 / 2 : ℝ) * p.vDC * uIDQ t 0 - p.R1 * iIDQ t 0 +
         ω * p.L1 * iIDQ t 1 - p.L1 * dId ∧
       vCDQ t 1 = (1 / 2 : ℝ) * p.vDC * uIDQ t 1 - p.R1 * iIDQ t 1 -
-        ω * p.L1 * iIDQ t 0 - p.L1 * dIq) := rfl
+        ω * p.L1 * iIDQ t 0 - p.L1 * dIq) := by rfl
 
 @[simp, grind =] lemma isCoupledDQCurrentDynamics_iff (p : InverterCircuit) (ω : ℝ)
     (vCDQ uIDQ iIDQ : ℝ → Fin 2 → ℝ) :
@@ -349,7 +352,7 @@ lemma isCoupledDQCurrentDynamics_def (p : InverterCircuit) (ω : ℝ)
       vCDQ t 0 = (1 / 2 : ℝ) * p.vDC * uIDQ t 0 - p.R1 * iIDQ t 0 +
         ω * p.L1 * iIDQ t 1 - p.L1 * dId ∧
       vCDQ t 1 = (1 / 2 : ℝ) * p.vDC * uIDQ t 1 - p.R1 * iIDQ t 1 -
-        ω * p.L1 * iIDQ t 0 - p.L1 * dIq := Iff.rfl
+        ω * p.L1 * iIDQ t 0 - p.L1 * dIq := by exact Iff.rfl
 
 /-- Applying the Park transformation `parkMatrixDQ (θ t)` to three-phase inductor dynamics
 (`IsThreePhaseCurrentDynamics`) with synchronous angular velocity $\dot{\theta}(t) = \omega$ and
@@ -384,15 +387,15 @@ noncomputable def decouplingControlDQ (p : InverterCircuit) (ω : ℝ)
 
 lemma decouplingControlDQ_def (p : InverterCircuit) (ω : ℝ) (uHat iI : Fin 2 → ℝ) :
     decouplingControlDQ p ω uHat iI =
-      ![2 * (uHat 0 - p.L1 * ω * iI 1) / p.vDC, 2 * (uHat 1 + p.L1 * ω * iI 0) / p.vDC] := rfl
+      ![2 * (uHat 0 - p.L1 * ω * iI 1) / p.vDC, 2 * (uHat 1 + p.L1 * ω * iI 0) / p.vDC] := by rfl
 
 @[simp, grind =] lemma decouplingControlDQ_zero (p : InverterCircuit) (ω : ℝ)
     (uHat iI : Fin 2 → ℝ) :
-    decouplingControlDQ p ω uHat iI 0 = 2 * (uHat 0 - p.L1 * ω * iI 1) / p.vDC := rfl
+    decouplingControlDQ p ω uHat iI 0 = 2 * (uHat 0 - p.L1 * ω * iI 1) / p.vDC := by rfl
 
 @[simp, grind =] lemma decouplingControlDQ_one (p : InverterCircuit) (ω : ℝ)
     (uHat iI : Fin 2 → ℝ) :
-    decouplingControlDQ p ω uHat iI 1 = 2 * (uHat 1 + p.L1 * ω * iI 0) / p.vDC := rfl
+    decouplingControlDQ p ω uHat iI 1 = 2 * (uHat 1 + p.L1 * ω * iI 0) / p.vDC := by rfl
 
 /-- Decoupled synchronous $dq$-frame filter inductor current dynamics (`eqn:c56168sd4gaga`):
 $V_C^d = \hat{u}_I^d - R_1 I_i^d - L_1 \frac{d I_i^d}{dt}$ and
@@ -409,14 +412,14 @@ lemma isDecoupledDQCurrentDynamics_def (p : InverterCircuit)
     IsDecoupledDQCurrentDynamics p vCDQ uHatDQ iIDQ = (∀ t : ℝ, ∃ dId dIq : ℝ,
       HasDerivAt (fun s ↦ iIDQ s 0) dId t ∧ HasDerivAt (fun s ↦ iIDQ s 1) dIq t ∧
       vCDQ t 0 = uHatDQ t 0 - p.R1 * iIDQ t 0 - p.L1 * dId ∧
-      vCDQ t 1 = uHatDQ t 1 - p.R1 * iIDQ t 1 - p.L1 * dIq) := rfl
+      vCDQ t 1 = uHatDQ t 1 - p.R1 * iIDQ t 1 - p.L1 * dIq) := by rfl
 
 @[simp, grind =] lemma isDecoupledDQCurrentDynamics_iff (p : InverterCircuit)
     (vCDQ uHatDQ iIDQ : ℝ → Fin 2 → ℝ) :
     IsDecoupledDQCurrentDynamics p vCDQ uHatDQ iIDQ ↔ ∀ t : ℝ, ∃ dId dIq : ℝ,
       HasDerivAt (fun s ↦ iIDQ s 0) dId t ∧ HasDerivAt (fun s ↦ iIDQ s 1) dIq t ∧
       vCDQ t 0 = uHatDQ t 0 - p.R1 * iIDQ t 0 - p.L1 * dId ∧
-      vCDQ t 1 = uHatDQ t 1 - p.R1 * iIDQ t 1 - p.L1 * dIq := Iff.rfl
+      vCDQ t 1 = uHatDQ t 1 - p.R1 * iIDQ t 1 - p.L1 * dIq := by exact Iff.rfl
 
 /-- Whenever $V_{\mathrm{DC}} \neq 0$, substituting the decoupling control law
 `decouplingControlDQ p ω (uHatDQ t) (iIDQ t)` into `IsCoupledDQCurrentDynamics` cancels the
@@ -487,5 +490,10 @@ theorem exists_threePhaseCurrentDynamics (p : InverterCircuit) (ω : ℝ)
   · ext t j
     dsimp only [iI]
     rw [Matrix.mulVec_mulVec, parkMatrixDQ_mul_parkRightInvABC, Matrix.one_mulVec]
+
+attribute [nolint defsWithUnderscore]
+  voltageError piIntegral piController inverterACVoltageDQ IsThreePhaseCurrentDynamics
+  parkMatrixDQ parkRightInvABC IsCoupledDQCurrentDynamics decouplingControlDQ
+  IsDecoupledDQCurrentDynamics
 
 end Papers.arxiv_2209_06760

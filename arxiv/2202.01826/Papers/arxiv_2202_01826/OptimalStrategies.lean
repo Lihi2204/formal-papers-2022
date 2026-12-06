@@ -3,13 +3,14 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eloy Garcia, Isaac Weintraub, David W.
    Casbeer, Meir Pachter, "Optimal Strategies for the Game of Protecting a Plane in 3-D",
-   arXiv:2202.01826, https://arxiv.org/abs/2202.01826. Public domain dedication under CC0 1.0
+   arXiv:2202.01826v1, https://arxiv.org/abs/2202.01826. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
    README.md.
 -/
 
+import Papers.arxiv_2202_01826.ConvexityBridge
 public import Papers.arxiv_2202_01826.Defs
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -22,19 +23,20 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 /-!
 # Optimal State-Feedback Strategies, Value Function, and HJI Verification
 
-Formalizes Section III of `arXiv:2202.01826`: dominance half-spaces
-(`\eqref{eq:OP-Ei}`–`\eqref{eq:SpyS}`), algebraic cofactor identities (`\eqref{eq:zoterms}`,
-`\eqref{eq:Denominator}`, `\eqref{eq:xoterms}`, `\eqref{eq:yoterms}`), unique characterization of
+Formalizes Section III of `arXiv:2202.01826v1`: dominance half-spaces
+(`Eq. (11)`–`Eq. (13)`), algebraic cofactor identities (`Eq. (18)`,
+`Eq. (22)`, `Eq. (32)`, `Eq. (36)`), unique characterization of
 the optimal interception point `I^*(x)`, gradient and `C¹` regularity of the Value function
-`V(x)` (`\eqref{eq:PVPxE}`–`\eqref{eq:PVPx1}`), Hamilton–Jacobi–Isaacs (HJI) PDE verification,
-and closed-loop straight-line optimal trajectory synthesis.
+`V(x)` (`Eq. (45)`–`Eq. (47)`), Hamilton–Jacobi–Isaacs (HJI) PDE verification,
+minimax saddle-point derivation on `interior (ℛ_p ∩ ℬ_{xy})`, and closed-loop straight-line
+optimal trajectory synthesis.
 
 ## Main declarations
 
 - `bisectorPlaneFn_eq_half_dist_sq_sub`, `bisectorPlaneFn_eq_zero_iff_dist_eq`,
   `mem_evaderHalfSpace_iff_dist_lt`, `mem_evaderReachableRegion_iff_forall_dist_lt`:
   geometric characterization of the dominance half-spaces `ℰ_i` and reachable region `ℰ`
-  (`\eqref{eq:OP-Ei}`–`\eqref{eq:SpyS}`).
+  (`Eq. (11)`–`Eq. (13)`).
 - `nu_sum_sub_nuE`, `mu_sum_sub_muE`, `eta_sum_sub_etaE`, `detLambda_eq_matrix_det`,
   `muE_mul_nu_sub_nuE_mul_mu_zero`: exact determinant and cofactor identities.
 - `bisectorPlaneFn_interceptionPoint_eq_zero`, `interceptionPoint_unique`,
@@ -42,18 +44,18 @@ and closed-loop straight-line optimal trajectory synthesis.
   existence, uniqueness, equidistance, and unit-speed admissibility of `I^*(x)` and
   `(u_E^*(x), u_i^*(x))`.
 - `valueFnFDeriv`, `hasFDerivAt_valueFn`, `contDiffOn_valueFn`, `valueFn_satisfies_hji`,
-  `valueFn_satisfies_minimax_hji`, `optimal_feedback_trajectory_captures`: Theorem 2.
+  `valueFn_satisfies_minimax_hji_of_pos`, `valueFn_satisfies_minimax_hji`,
+  `optimal_feedback_trajectory_captures`: Theorem 2.
 
 ## Source correspondence
 
-- `GPlane3D.tex`: Section III (,
-  , lines 217–436).
+- `GPlane3D.tex`: Section III (Theorem 2, lines 217–436).
 
 ## Formalization Notes
 
 - In `GPlane3D.tex` lines 374 and 383 (proof of Theorem 2), the factor `(y_1 - y_2) Λ` in the
   `R_3²` cofactor identity was printed as `(y_3 - y_1) Λ`. The corrected identity
-  `μ_E ν_3 - ν_E μ_3 - (y_1 - y_2) Λ = 0` is proved below and used to derive `\eqref{eq:PVPxE}`.
+  `μ_E ν_3 - ν_E μ_3 - (y_1 - y_2) Λ = 0` is proved below and used to derive `Eq. (45)`.
   See `README.md#formalization-notes`.
 -/
 
@@ -61,7 +63,7 @@ public section
 
 namespace Papers.arxiv_2202_01826
 
-/-! ### Dominance Half-Spaces (`\eqref{eq:OP-Ei}`–`\eqref{eq:SpyS}`) -/
+/-! ### Dominance Half-Spaces (`Eq. (11)`–`Eq. (13)`) -/
 
 private lemma point3_norm_sq (p : Point3) :
     ‖p‖ ^ 2 = p 0 ^ 2 + p 1 ^ 2 + p 2 ^ 2 := by
@@ -69,7 +71,7 @@ private lemma point3_norm_sq (p : Point3) :
   simp [sq]
 
 /-- The bisector plane functional `H_i(x, p)` equals `(‖p - x_i‖₂² - ‖p - x_E‖₂²) / 2`
-(`\eqref{eq:OP-Ei}`). -/
+(`Eq. (11)`). -/
 theorem bisectorPlaneFn_eq_half_dist_sq_sub (x : State) (i : Fin 3) (p : Point3) :
     bisectorPlaneFn x i p = (‖p - x.2 i‖ ^ 2 - ‖p - x.1‖ ^ 2) / 2 := by
   simp only [bisectorPlaneFn_def, point3_norm_sq, PiLp.sub_apply]
@@ -86,7 +88,7 @@ theorem bisectorPlaneFn_eq_zero_iff_dist_eq (x : State) (i : Fin 3) (p : Point3)
   · intro h
     rw [h, sub_self, zero_div]
 
-/-- `p ∈ ℰ_i(x)` if and only if `‖p - x_E‖₂ < ‖p - x_i‖₂` (`\eqref{eq:halfplane}`). -/
+/-- `p ∈ ℰ_i(x)` if and only if `‖p - x_E‖₂ < ‖p - x_i‖₂` (`Eq. (12)`). -/
 theorem mem_evaderHalfSpace_iff_dist_lt (x : State) (i : Fin 3) (p : Point3) :
     p ∈ evaderHalfSpace x i ↔ ‖p - x.1‖ < ‖p - x.2 i‖ := by
   rw [mem_evaderHalfSpace_iff, bisectorPlaneFn_eq_half_dist_sq_sub]
@@ -100,7 +102,7 @@ theorem mem_evaderHalfSpace_iff_dist_lt (x : State) (i : Fin 3) (p : Point3) :
     linarith
 
 /-- `p ∈ ℰ(x)` if and only if `E` is strictly closer to `p` than all three pursuers
-(`\eqref{eq:SpyS}`). -/
+(`Eq. (13)`). -/
 theorem mem_evaderReachableRegion_iff_forall_dist_lt (x : State) (p : Point3) :
     p ∈ evaderReachableRegion x ↔ ∀ i : Fin 3, ‖p - x.1‖ < ‖p - x.2 i‖ := by
   rw [mem_evaderReachableRegion_iff]
@@ -109,7 +111,7 @@ theorem mem_evaderReachableRegion_iff_forall_dist_lt (x : State) (p : Point3) :
 
 /-! ### Determinant and Cofactor Algebraic Identities -/
 
-/-- Exact cofactor sum identity `ν_1 + ν_2 + ν_3 - ν_E = 0` (, line 434). -/
+/-- Exact cofactor sum identity `ν_1 + ν_2 + ν_3 - ν_E = 0` (`GPlane3D.tex`, line 434). -/
 theorem nu_sum_sub_nuE (x : State) :
     nu x 0 + nu x 1 + nu x 2 - nuE x = 0 := by
   simp only [nu_zero, nu_one, nu_two, nuE_def]
@@ -128,7 +130,7 @@ theorem eta_sum_sub_etaE (x : State) :
   ring
 
 /-- `Λ(x)` equals the `3 × 3` determinant of the relative position matrix
-`[(x_E - x_1), (x_E - x_2), (x_E - x_3)]ᵀ` (`\eqref{eq:Denominator}`). -/
+`[(x_E - x_1), (x_E - x_2), (x_E - x_3)]ᵀ` (`Eq. (22)`). -/
 theorem detLambda_eq_matrix_det (x : State) :
     detLambda x =
       Matrix.det (Matrix.of fun i j : Fin 3 ↦ x.1 j - x.2 i j) := by
@@ -157,7 +159,7 @@ theorem cofactor_P_orthog (x : State) {i j : Fin 3} (hij : j ≠ i) :
     simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, mu_zero, mu_one, mu_two, eta_zero,
       eta_one, eta_two, nu_zero, nu_one, nu_two] <;> ring
 
-/-- Plücker cofactor identities for `x_E`-derivatives (, lines 381–383, with the
+/-- Plücker cofactor identities for `x_E`-derivatives (`GPlane3D.tex`, lines 381–383, with the
 corrected `(y_1 - y_2) Λ` factor for `i = 2`). -/
 theorem muE_mul_nu_sub_nuE_mul_mu_zero (x : State) :
     muE x * nu x 0 - nuE x * mu x 0 - (x.2 1 1 - x.2 2 1) * detLambda x = 0 ∧
@@ -194,7 +196,7 @@ private lemma cofactor_P_cross_identities (x : State) :
 /-! ### Unique Optimal Interception Point and Equidistance -/
 
 /-- When `Λ(x) ≠ 0`, the optimal interception point `I^*(x) = (x^*(x), y^*(x), V(x))` lies on
-all three bisector planes `H_i(x, I^*(x)) = 0` (, line 345). -/
+all three bisector planes `H_i(x, I^*(x)) = 0` (`GPlane3D.tex`, line 345). -/
 theorem bisectorPlaneFn_interceptionPoint_eq_zero {x : State} (hlam : detLambda x ≠ 0)
     (i : Fin 3) :
     bisectorPlaneFn x i (interceptionPoint x) = 0 := by
@@ -207,7 +209,7 @@ theorem bisectorPlaneFn_interceptionPoint_eq_zero {x : State} (hlam : detLambda 
       mu_one, mu_two, eta_zero, eta_one, eta_two, nu_zero, nu_one, nu_two, detLambda_def] <;> ring
 
 /-- When `Λ(x) ≠ 0`, `I^*(x)` is the unique point in `ℝ³` satisfying `H_i(x, p) = 0` for
-`i = 1, 2, 3` (, line 345). -/
+`i = 1, 2, 3` (`GPlane3D.tex`, line 345). -/
 theorem interceptionPoint_unique {x : State} (hlam : detLambda x ≠ 0) (p : Point3) :
     (∀ i : Fin 3, bisectorPlaneFn x i p = 0) ↔ p = interceptionPoint x := by
   constructor
@@ -280,7 +282,7 @@ theorem interceptionPoint_unique {x : State} (hlam : detLambda x ≠ 0) (p : Poi
     exact bisectorPlaneFn_interceptionPoint_eq_zero hlam
 
 /-- When `Λ(x) ≠ 0`, the optimal interception point `I^*(x)` is equidistant from the evader and
-all three pursuers: `d_i(x) = d_E(x)` (, line 426). -/
+all three pursuers: `d_i(x) = d_E(x)` (`GPlane3D.tex`, line 426). -/
 theorem distP_eq_distE {x : State} (hlam : detLambda x ≠ 0) (i : Fin 3) :
     distP x i = distE x := by
   rw [distP_def, distE_def]
@@ -302,14 +304,14 @@ theorem distE_pos {x : State} (hlam : detLambda x ≠ 0) :
   ring
 
 /-- When `Λ(x) ≠ 0`, the evader optimal strategy `u_E^*(x)` lies on the unit sphere `𝒰`
-(`\eqref{eq:OptimalInputE}`). -/
+(`Eq. (24)`). -/
 theorem optStrategyE_mem_controlSet {x : State} (hlam : detLambda x ≠ 0) :
     optStrategyE x ∈ controlSet := by
   rw [mem_controlSet_iff, optStrategyE_def, norm_smul, Real.norm_eq_abs, abs_inv,
     abs_of_pos (distE_pos hlam), ← distE_def, inv_mul_cancel₀ (ne_of_gt (distE_pos hlam))]
 
 /-- When `Λ(x) ≠ 0`, each pursuer's optimal strategy `u_i^*(x)` lies on the unit sphere `𝒰`
-(`\eqref{eq:OptimalInputsP}`). -/
+(`Eq. (26)`). -/
 theorem optStrategyP_mem_controlSet {x : State} (hlam : detLambda x ≠ 0) (i : Fin 3) :
     optStrategyP x i ∈ controlSet := by
   rw [mem_controlSet_iff, optStrategyP_def, norm_smul, Real.norm_eq_abs, abs_inv, ← distP_def,
@@ -317,7 +319,7 @@ theorem optStrategyP_mem_controlSet {x : State} (hlam : detLambda x ≠ 0) (i : 
 
 /-! ### Value Function Gradient, `C¹` Regularity, and HJI Verification -/
 
-/-- Explicit differential `dV(x)` of the Value function (`\eqref{eq:PVPxE}`–`\eqref{eq:PVPx1}`):
+/-- Explicit differential `dV(x)` of the Value function (`Eq. (45)`–`Eq. (47)`):
 `dV(x)(δx) = (ν_E / Λ) ⟨x_E - I^*(x), δx_E⟩ - ∑_{i=1}^3 (ν_i / Λ) ⟨x_i - I^*(x), δx_i⟩`. -/
 noncomputable def valueFnFDeriv (x : State) : State →L[ℝ] ℝ :=
   ((nuE x / detLambda x) • innerSL ℝ (x.1 - interceptionPoint x)).comp
@@ -378,8 +380,7 @@ private lemma hasDerivAt_den_shift (c₀ c₁ s₁ s₀ : ℝ) :
     simpa using (h1.mul_const c₁).const_add c₀
   simpa using h2.const_mul 2
 
-/-- `V(x)` is continuously differentiable (`C¹`) on `{x | Λ(x) ≠ 0}` (,
-line 409). -/
+/-- `V(x)` is continuously differentiable (`C¹`) on `{x | Λ(x) ≠ 0}` (`GPlane3D.tex`, line 409). -/
 theorem contDiffOn_valueFn :
     ContDiffOn ℝ 1 valueFn {x : State | detLambda x ≠ 0} := by
   have hd : ∀ i j : Fin 3, ContDiff ℝ 1 (fun y : State ↦ y.1 j - y.2 i j) := fun i j ↦
@@ -1073,7 +1074,7 @@ private lemma partial_valueFn_pursuer_coord {x : State} (hlam : detLambda x ≠ 
   · exact partial_valueFn_pursuer_z hlam i
 
 /-- Whenever `Λ(x) ≠ 0`, `V` is Fréchet differentiable at `x` with exact derivative
-`valueFnFDeriv x` (`\eqref{eq:PVPxE}`–`\eqref{eq:PVPx1}`). -/
+`valueFnFDeriv x` (`Eq. (45)`–`Eq. (47)`). -/
 theorem hasFDerivAt_valueFn {x : State} (hlam : detLambda x ≠ 0) :
     HasFDerivAt valueFn (valueFnFDeriv x) x := by
   have hdiff : DifferentiableAt ℝ valueFn x := differentiableAt_valueFn hlam
@@ -1147,7 +1148,7 @@ theorem hasFDerivAt_valueFn {x : State} (hlam : detLambda x ≠ 0) :
     Fin.sum_univ_three]
   ring
 
-/-- **Hamilton–Jacobi–Isaacs (HJI) PDE verification (, lines 418–434)**:
+/-- **Hamilton–Jacobi–Isaacs (HJI) PDE verification (`GPlane3D.tex`, lines 418–434)**:
 along the optimal state-feedback strategies `(u_E^*(x), u_1^*(x), u_2^*(x), u_3^*(x))`,
 `∇_x V(x) · f(x, u_E^*(x), u_i^*(x)) = 0`. -/
 theorem valueFn_satisfies_hji {x : State} (hlam : detLambda x ≠ 0) :
@@ -1176,11 +1177,11 @@ theorem valueFn_satisfies_hji {x : State} (hlam : detLambda x ≠ 0) :
     ring
   rw [halg, hsum, mul_zero]
 
-/-- **Saddle-point minimax HJI property**: when `ν_E / Λ > 0` and
-`ν_i / Λ > 0` (`i = 1, 2, 3`), `u_E^*(x)` minimizes and `(u_1^*(x), u_2^*(x), u_3^*(x))`
+/-- **Saddle-point minimax HJI property (sign-parameterized form)**: when `ν_E / Λ > 0` and
+`ν_i / Λ ≥ 0` (`i = 1, 2, 3`), `u_E^*(x)` minimizes and `(u_1^*(x), u_2^*(x), u_3^*(x))`
 maximizes `∇_x V(x) · f(x, u_E, u_P)` over `𝒰`, with saddle value `0`. -/
-theorem valueFn_satisfies_minimax_hji {x : State} (hlam : detLambda x ≠ 0)
-    (hnuE_pos : 0 < nuE x / detLambda x) (hnuP_pos : ∀ i : Fin 3, 0 < nu x i / detLambda x) :
+theorem valueFn_satisfies_minimax_hji_of_pos {x : State} (hlam : detLambda x ≠ 0)
+    (hnuE_pos : 0 < nuE x / detLambda x) (hnuP_nonneg : ∀ i : Fin 3, 0 ≤ nu x i / detLambda x) :
     (∀ uE ∈ controlSet, 0 ≤ valueFnFDeriv x (uE, optStrategyP x)) ∧
     (∀ uP : Fin 3 → Point3, (∀ i : Fin 3, uP i ∈ controlSet) →
       valueFnFDeriv x (optStrategyE x, uP) ≤ 0) := by
@@ -1211,7 +1212,7 @@ theorem valueFn_satisfies_minimax_hji {x : State} (hlam : detLambda x ≠ 0)
         ∑ i : Fin 3, (nu x i / detLambda x) *
           inner ℝ (x.2 i - interceptionPoint x) (uP i) by
       linarith
-    refine Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left ?_ (le_of_lt (hnuP_pos i))
+    refine Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left ?_ (hnuP_nonneg i)
     have hP_opt : inner ℝ (x.2 i - interceptionPoint x) (optStrategyP x i) = -distE x := by
       rw [optStrategyP_def, inner_smul_right]
       have hneg : x.2 i - interceptionPoint x = -(interceptionPoint x - x.2 i) := (neg_sub _ _).symm
@@ -1223,6 +1224,18 @@ theorem valueFn_satisfies_minimax_hji {x : State} (hlam : detLambda x ≠ 0)
     rw [(mem_controlSet_iff (uP i)).mp (huP i), mul_one, norm_sub_rev, ← distP_def,
       distP_eq_distE hlam i] at hcs
     linarith [(abs_le.mp hcs).1]
+
+/-- **Saddle-point minimax HJI property on `int(ℛ_p ∩ ℬ_{xy})`**: on the interior of
+`ℛ_p ∩ ℬ_{xy}`, the sign conditions `0 < ν_E(x) / Λ(x)` and `0 < ν_i(x) / Λ(x)` are derived
+automatically, so `u_E^*(x)` minimizes and `(u_1^*(x), u_2^*(x), u_3^*(x))` maximizes
+`∇_x V(x) · f(x, u_E, u_P)` over `𝒰` with saddle value `0`. -/
+theorem valueFn_satisfies_minimax_hji {x : State}
+    (hx : x ∈ interior (pursuerWinRegion ∩ barrierCylinderSet)) :
+    (∀ uE ∈ controlSet, 0 ≤ valueFnFDeriv x (uE, optStrategyP x)) ∧
+    (∀ uP : Fin 3 → Point3, (∀ i : Fin 3, uP i ∈ controlSet) →
+      valueFnFDeriv x (optStrategyE x, uP) ≤ 0) := by
+  rcases nu_div_detLambda_pos_of_mem_interior hx with ⟨_, hlam, hnuE_pos, hnuP_pos⟩
+  exact valueFn_satisfies_minimax_hji_of_pos hlam hnuE_pos fun i ↦ le_of_lt (hnuP_pos i)
 
 /-- **Closed-loop trajectory synthesis**: starting from any state `x₀` with
 `Λ(x₀) ≠ 0`, the constant-heading trajectories driven by `(u_E^*(x₀), u_i^*(x₀))` are admissible,

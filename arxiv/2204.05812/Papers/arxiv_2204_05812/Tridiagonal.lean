@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 This module formalizes the theoretical results of Section 4 of Silvia Noschese and Lothar Reichel,
 *On the banded Toeplitz structured distance to symmetric positive semidefiniteness*
-(`arXiv:2204.05812`, *Electron. J. Linear Algebra* 38 (2022), pp. 260–273):
+(`arXiv:2204.05812v1`, *Electron. J. Linear Algebra* 38 (2022), pp. 260–273):
 
 - **Tridiagonal spectrum**: closed-form complex characteristic polynomial roots
   `δ + 2 √(σ₁ τ₁) cos(j π / (n + 1))` and decreasingly sorted real eigenvalues of `T_{1,(1)}^*`.
@@ -31,15 +31,15 @@ This module formalizes the theoretical results of Section 4 of Silvia Noschese a
     Toeplitz for `3 ≤ n` (`σ₁ + τ₁ ≠ 0`), and the `n = 2` witness
     `(2; 1; s, 0, s)_+ = (2; 1; s / 2, |s| / 2, s / 2)`.
   - Proposition 4.1: `δ_F^+(T_{1,(1)}^*) = (√(n - 1) / 2) |σ₁ + τ₁|`.
-  - Corollary 4.2 and sharpness comparison :
+  - Corollary 4.2 (Eq. (9)) and sharpness comparison (Eq. (10)):
     `(√(n - 1) / 2) |σ₁ + τ₁| ≤ Δ_F^+(T_{1,(1)}^*) ≤ √((n - 1) / 2) |σ₁ + τ₁|`, strictly
     sharper than the spectral-radius shift `√n |σ₁ + τ₁| cos(π / (n + 1))` for `3 ≤ n` (equal
     for `n ∈ {1, 2}`), and vanishing of the shift iff `σ₁ = -τ₁` (`T_{1,(1)}^* = 0`,
     `T_{2,(1)}^* = T_{(1)}`).
-  - Theorem 4.3:
+  - Theorem 4.3 (Eq. (11)):
     `((n - 1) / 4)(3 σ₁² + 3 τ₁² - 2 σ₁ τ₁) ≤ Δ_F^+(T_{(1)})² ≤ (n - 1)(σ₁² + τ₁²)`.
 - **Nonzero-diagonal case (`δ ≠ 0`, Subsection 4.2)**:
-  - Shift : `γ_n = |δ - |σ₁ + τ₁| cos(π / (n + 1))|`, yielding PSD
+  - Shift (Eq. (14)): `γ_n = |δ - |σ₁ + τ₁| cos(π / (n + 1))|`, yielding PSD
     `T̃_{(1)}^+ = T_{1,(1)}^* + γ_n I`.
   - Theorem 4.4: `O(1)` upper bounds on `Δ_F^+(T_{(1)})²` for `δ > 0` and
     `δ ≤ 0`.
@@ -55,6 +55,7 @@ For the numerical benchmarks in Examples 3 and 4, see
   `Papers.arxiv_2204_05812.tridiag_zero_diag_eigenvalues₀_mid`,
   `Papers.arxiv_2204_05812.tridiag_zero_diag_eigenvalues₀_ne_zero`,
   `Papers.arxiv_2204_05812.tridiag_zero_diag_spectral_obstruction`,
+  `Papers.arxiv_2204_05812.tridiag_zero_diag_charpoly_obstruction`,
   `Papers.arxiv_2204_05812.tridiag_two_zero_diag_posSemidefPart`,
   `Papers.arxiv_2204_05812.tridiag_two_zero_diag_posSemidefPart_counterexample`,
   `Papers.arxiv_2204_05812.tridiag_zero_diag_unstructuredPsdDist`,
@@ -68,8 +69,8 @@ For the numerical benchmarks in Examples 3 and 4, see
   `Papers.arxiv_2204_05812.tridiagShift_eq_abs_sub_of_not_posSemidef`,
   `Papers.arxiv_2204_05812.approxPsdTridiag`,
   `Papers.arxiv_2204_05812.approxPsdTridiag_eq_of_not_posSemidef`,
-  `Papers.arxiv_2204_05812.approxPsdTridiag_mem_psdSet`,
-  `Papers.arxiv_2204_05812.tridiag_psdDist_sq_upper_of_pos`,
+  `Papers.arxiv_2204_05812.approxPsdTridiag_mem_psdSet`.
+- `Papers.arxiv_2204_05812.tridiag_psdDist_sq_upper_of_pos`,
   `Papers.arxiv_2204_05812.tridiag_psdDist_sq_upper_of_nonpos`.
 
 ## Source correspondence
@@ -82,40 +83,51 @@ Corresponds to `paperfinal.tex`, Section 4:
   `Papers.arxiv_2204_05812.tridiag_zero_diag_eigenvalues₀_mid`,
   `Papers.arxiv_2204_05812.tridiag_zero_diag_eigenvalues₀_ne_zero`,
   `Papers.arxiv_2204_05812.tridiag_zero_diag_spectral_obstruction`,
+  `Papers.arxiv_2204_05812.tridiag_zero_diag_charpoly_obstruction`,
   `Papers.arxiv_2204_05812.tridiag_two_zero_diag_posSemidefPart`,
   `Papers.arxiv_2204_05812.tridiag_two_zero_diag_posSemidefPart_counterexample`.
--  (Proposition 4.1):
+- Proposition 4.1 (lines 493–499):
   `Papers.arxiv_2204_05812.tridiag_zero_diag_unstructuredPsdDist`.
-- ,  (Corollary 4.2), lines 544–545, and  (eq. 12):
+- Corollary 4.2 (Eq. (9), lines 517–523), lines 544–545, and Eq. (10) (lines 551–560):
   `Papers.arxiv_2204_05812.tridiag_zero_diag_symPart_psdDist_bounds`,
   `Papers.arxiv_2204_05812.tridiag_zero_diag_spectral_radius_shift_zero_iff`,
   `Papers.arxiv_2204_05812.tridiag_zero_diag_shift_zero_eq_zero`,
   `Papers.arxiv_2204_05812.tridiag_zero_diag_shift_ineq`.
--  and  (Theorem 4.3):
+- Theorem 4.3 and Eq. (11) (lines 566–574):
   `Papers.arxiv_2204_05812.tridiag_zero_diag_psdDist_sq_bounds`.
--  (eq. 16, lines 663–679):
+- Subsection 4.2 and Eq. (14) (lines 663–679):
   `Papers.arxiv_2204_05812.tridiag_symPart_posSemidef_iff`,
   `Papers.arxiv_2204_05812.tridiagShift`,
   `Papers.arxiv_2204_05812.tridiagShift_eq_abs_sub_of_not_posSemidef`,
   `Papers.arxiv_2204_05812.approxPsdTridiag`,
   `Papers.arxiv_2204_05812.approxPsdTridiag_eq_of_not_posSemidef`,
   `Papers.arxiv_2204_05812.approxPsdTridiag_mem_psdSet`.
--  (Theorem 4.4):
+- Theorem 4.4 (lines 683–697):
   `Papers.arxiv_2204_05812.tridiag_psdDist_sq_upper_of_pos`,
   `Papers.arxiv_2204_05812.tridiag_psdDist_sq_upper_of_nonpos`.
 
 ## Formalization Notes
 
-In Subsection 4.1 (`paperfinal.tex`, lines 487–491), the assertion that Higham's nearest PSD
-matrix to `T_{1,(1)}^*` (`δ = 0`) cannot have the spectrum of a tridiagonal Toeplitz matrix
-fails at order `n = 2` (even for `k = 1 ≤ ⌊n / 2⌋` and `σ₁ + τ₁ ≠ 0`), as witnessed by
-`Papers.arxiv_2204_05812.tridiag_two_zero_diag_posSemidefPart_counterexample`. The obstruction
-holds for all `3 ≤ n` with `σ₁ + τ₁ ≠ 0`
-(`Papers.arxiv_2204_05812.tridiag_zero_diag_spectral_obstruction`); see
-`README.md#formalization-notes`.
+- In Subsection 4.1 (`paperfinal.tex:487-491`), the assertion that Higham's nearest PSD
+  matrix to `T_{1,(1)}^*` (`δ = 0`) cannot have the spectrum of a tridiagonal Toeplitz matrix
+  fails at order `n = 2` (even for `k = 1 ≤ ⌊n / 2⌋` and `σ₁ + τ₁ ≠ 0`), as witnessed by
+  `Papers.arxiv_2204_05812.tridiag_two_zero_diag_posSemidefPart_counterexample`. The obstruction
+  holds for all `3 ≤ n` with `σ₁ + τ₁ ≠ 0` against both symmetric tridiagonal Toeplitz
+  spectra (`Papers.arxiv_2204_05812.tridiag_zero_diag_spectral_obstruction`) and general
+  (possibly nonsymmetric) tridiagonal Toeplitz characteristic polynomials
+  (`Papers.arxiv_2204_05812.tridiag_zero_diag_charpoly_obstruction`); see
+  `README.md#formalization-notes`.
+- In Subsection 4.1 (`paperfinal.tex:484-485`), `tridiag_zero_diag_eigenvalues₀_ne_zero`
+  explicitly includes `σ₁ + τ₁ ≠ 0` (since `σ₁ + τ₁ = 0` yields `T_{1,(1)}^* = 0`).
+- In Subsection 4.1 (`paperfinal.tex:544-545`), `tridiag_zero_diag_spectral_radius_shift_zero_iff`
+  explicitly includes `2 ≤ n` (matching `k = 1 ≤ ⌊n / 2⌋`, since `cos(π / 2) = 0` at `n = 1`).
+- Proposition 4.1, Corollary 4.2, Eq. (10), Theorem 4.3, Subsection 4.2, and Theorem 4.4
+  explicitly include `1 ≤ n` to prevent `0 × 0` vacuity and natural-number subtraction
+  underflow in `n - 1`. The prose `O(1)` flop-count remark in Theorem 4.4
+  (`paperfinal.tex:696`) is noted in `README.md`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -178,6 +190,193 @@ theorem tridiag_zero_diag_spectral_obstruction {n : ℕ} (hn : 3 ≤ n) {σ₁ �
           0).isHermitian_posSemidefPart.eigenvalues₀ :=
   not_exists_tridiagToeplitz_eigenvalues₀_eq_posSemidefPart_zero_diag hn
     (div_ne_zero hne two_ne_zero)
+
+private lemma roots_prod_X_sub_C_univ {ι : Type*} [Fintype ι] (f : ι → ℂ) :
+    (∏ i : ι, (Polynomial.X - Polynomial.C (f i))).roots = (Finset.univ : Finset ι).val.map f := by
+  rw [Polynomial.roots_prod _ _
+    (Finset.prod_ne_zero_iff.mpr fun _ _ ↦ Polynomial.X_sub_C_ne_zero _)]
+  simp only [Polynomial.roots_X_sub_C, Multiset.bind_singleton]
+
+/-- Zero-diagonal characteristic-polynomial obstruction: for `3 ≤ n` and `σ₁ + τ₁ ≠ 0`, no
+(possibly nonsymmetric) real tridiagonal Toeplitz matrix has the same characteristic polynomial
+(spectrum with multiplicity) as `(T_{1,(1)}^*)_+`. -/
+theorem tridiag_zero_diag_charpoly_obstruction {n : ℕ} (hn : 3 ≤ n) {σ₁ τ₁ : ℝ}
+    (hne : σ₁ + τ₁ ≠ 0) :
+    ¬ ∃ σ₁' δ' τ₁' : ℝ,
+      (tridiagToeplitz n σ₁' δ' τ₁').charpoly =
+        (isHermitian_tridiagToeplitz_symm n ((σ₁ + τ₁) / 2) 0).posSemidefPart.charpoly := by
+  rintro ⟨σ₁', δ', τ₁', hEq⟩
+  set hS := isHermitian_tridiagToeplitz_symm n ((σ₁ + τ₁) / 2) 0
+  set P := hS.posSemidefPart
+  set hP := hS.isHermitian_posSemidefPart
+  have hP_charpoly :
+      P.charpoly =
+        ∏ k : Fin (Fintype.card (Fin n)), (Polynomial.X - Polynomial.C (hP.eigenvalues₀ k)) := by
+    have hspec : P = (hP.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℝ) *
+        diagonal hP.eigenvalues * star (hP.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℝ) :=
+      hP.spectral_theorem
+    have hchar : P.charpoly = (diagonal hP.eigenvalues).charpoly := by
+      conv_lhs => rw [hspec]
+      rw [Matrix.charpoly_mul_comm, ← Matrix.mul_assoc,
+        Unitary.coe_star_mul_self hP.eigenvectorUnitary, Matrix.one_mul]
+    rw [hchar, Matrix.charpoly_diagonal]
+    refine (Fintype.prod_equiv (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin n))))
+      (fun k : Fin (Fintype.card (Fin n)) ↦ Polynomial.X - Polynomial.C (hP.eigenvalues₀ k))
+      (fun i : Fin n ↦ Polynomial.X - Polynomial.C (hP.eigenvalues i))
+      fun k ↦ ?_).symm
+    rw [IsHermitian.eigenvalues_apply_equivOfCardEq]
+  have hs' : ∃ s' : ℂ, s' ^ 2 = (σ₁' : ℂ) * (τ₁' : ℂ) := by
+    rcases le_total 0 (σ₁' * τ₁') with hnn | hnp
+    · refine ⟨(Real.sqrt (σ₁' * τ₁') : ℝ), ?_⟩
+      exact_mod_cast Real.sq_sqrt hnn
+    · refine ⟨Complex.I * (Real.sqrt (-(σ₁' * τ₁')) : ℝ), ?_⟩
+      rw [mul_pow, Complex.I_sq]
+      have hsq : ((Real.sqrt (-(σ₁' * τ₁')) : ℝ) : ℂ) ^ 2 = (-(σ₁' * τ₁') : ℂ) := by
+        exact_mod_cast Real.sq_sqrt (neg_nonneg.mpr hnp)
+      rw [hsq]
+      ring
+  obtain ⟨s', hs'⟩ := hs'
+  have hC :
+      (∏ j : Fin n, (Polynomial.X - Polynomial.C ((δ' : ℂ) + 2 * s' *
+        ((Real.cos (((j.1 + 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1)) : ℝ) : ℂ)))) =
+        ∏ k : Fin (Fintype.card (Fin n)),
+          (Polynomial.X - Polynomial.C ((hP.eigenvalues₀ k : ℝ) : ℂ)) := by
+    have hmap := congrArg (Polynomial.map Complex.ofRealHom) hEq
+    have hTmap : (tridiagToeplitz n σ₁' δ' τ₁').map Complex.ofRealHom =
+        tridiagToeplitz n (σ₁' : ℂ) (δ' : ℂ) (τ₁' : ℂ) := by
+      ext i j
+      simp only [Matrix.map_apply, tridiagToeplitz_def, bandedToeplitz_def, Matrix.of_apply]
+      split_ifs <;> simp
+    rw [← Matrix.charpoly_map, hTmap,
+      charpoly_tridiagToeplitz_complex n (σ₁' : ℂ) (δ' : ℂ) (τ₁' : ℂ) s' hs'] at hmap
+    rw [← Matrix.charpoly_map, Matrix.charpoly_map, hP_charpoly, Polynomial.map_prod] at hmap
+    refine hmap.trans (Finset.prod_congr rfl fun k _ ↦ ?_)
+    simp [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C]
+  have hroots := congrArg Polynomial.roots hC
+  rw [roots_prod_X_sub_C_univ, roots_prod_X_sub_C_univ] at hroots
+  let k0 : Fin (Fintype.card (Fin n)) := ⟨0, by simp only [Fintype.card_fin]; omega⟩
+  let k1 : Fin (Fintype.card (Fin n)) := ⟨n - 2, by simp only [Fintype.card_fin]; omega⟩
+  let k2 : Fin (Fintype.card (Fin n)) := ⟨n - 1, by simp only [Fintype.card_fin]; omega⟩
+  have hs_ne : (σ₁ + τ₁) / 2 ≠ 0 := div_ne_zero hne two_ne_zero
+  have hS0 : 0 < hS.eigenvalues₀ k0 := by
+    rw [eigenvalues₀_tridiagToeplitz_symm, tridiagSymmEig_def, zero_add]
+    have hcos : 0 < Real.cos (Real.pi / ((n : ℝ) + 1)) := by
+      refine Real.cos_pos_of_mem_Ioo ⟨?_, ?_⟩
+      · have hpi := Real.pi_pos
+        have hn_pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+        nlinarith [div_pos hpi hn_pos]
+      · rw [div_lt_div_iff₀ (by positivity) two_pos]
+        have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
+        nlinarith [Real.pi_pos]
+    have harg : ((((Fin.cast (Fintype.card_fin n) k0).1 + 1 : ℕ) : ℝ) * Real.pi /
+        ((n : ℝ) + 1)) = Real.pi / ((n : ℝ) + 1) := by simp [k0]
+    rw [harg]
+    exact mul_pos (mul_pos two_pos (abs_pos.mpr hs_ne)) hcos
+  have hS1 : hS.eigenvalues₀ k1 ≤ 0 := by
+    rw [eigenvalues₀_tridiagToeplitz_symm, tridiagSymmEig_def, zero_add]
+    have hle : Real.pi / 2 ≤ ((n - 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1) := by
+      rw [div_le_div_iff₀ two_pos (by positivity)]
+      have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
+      have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by rw [Nat.cast_sub (by omega), Nat.cast_one]
+      rw [hcast]; nlinarith [Real.pi_pos]
+    have hlt_pi : ((n - 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1) ≤ Real.pi + Real.pi / 2 := by
+      rw [div_le_iff₀ (by positivity)]
+      have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
+      have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by rw [Nat.cast_sub (by omega), Nat.cast_one]
+      rw [hcast]; nlinarith [Real.pi_pos]
+    have harg : ((((Fin.cast (Fintype.card_fin n) k1).1 + 1 : ℕ) : ℝ) * Real.pi /
+        ((n : ℝ) + 1)) = ((n - 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1) := by
+      simp only [k1, Fin.val_cast]
+      have : n - 2 + 1 = n - 1 := by omega
+      rw [this]
+    rw [harg]
+    exact mul_nonpos_of_nonneg_of_nonpos (by positivity)
+      (Real.cos_nonpos_of_pi_div_two_le_of_le hle hlt_pi)
+  have hS2 : hS.eigenvalues₀ k2 ≤ 0 :=
+    le_trans (hS.eigenvalues₀_antitone (by simp only [Fin.le_def, k1, k2]; omega)) hS1
+  have hp0 : 0 < hP.eigenvalues₀ k0 := by
+    rw [hS.eigenvalues₀_posSemidefPart]; exact lt_max_of_lt_left hS0
+  have hp1 : hP.eigenvalues₀ k1 = 0 := by
+    rw [hS.eigenvalues₀_posSemidefPart, max_eq_right hS1]
+  have hp2 : hP.eigenvalues₀ k2 = 0 := by
+    rw [hS.eigenvalues₀_posSemidefPart, max_eq_right hS2]
+  by_cases hs0 : s' = 0
+  · subst hs0
+    have hroots0 : (Finset.univ : Finset (Fin n)).val.map (fun _ : Fin n ↦ (δ' : ℂ)) =
+        (Finset.univ : Finset (Fin (Fintype.card (Fin n)))).val.map
+          (fun k ↦ ((hP.eigenvalues₀ k : ℝ) : ℂ)) := by
+      simpa using hroots
+    have hmem0 : ((hP.eigenvalues₀ k0 : ℝ) : ℂ) ∈
+        (Finset.univ : Finset (Fin n)).val.map (fun _ : Fin n ↦ (δ' : ℂ)) := by
+      rw [hroots0]
+      exact Multiset.mem_map_of_mem _ (Finset.mem_univ k0)
+    have hmem2 : ((hP.eigenvalues₀ k2 : ℝ) : ℂ) ∈
+        (Finset.univ : Finset (Fin n)).val.map (fun _ : Fin n ↦ (δ' : ℂ)) := by
+      rw [hroots0]
+      exact Multiset.mem_map_of_mem _ (Finset.mem_univ k2)
+    rw [Multiset.mem_map] at hmem0 hmem2
+    rcases hmem0 with ⟨_, _, h0⟩
+    rcases hmem2 with ⟨_, _, h2⟩
+    have h0' : hP.eigenvalues₀ k0 = hP.eigenvalues₀ k2 :=
+      Complex.ofReal_injective (h0.symm.trans h2)
+    linarith
+  · have hinj : Function.Injective (fun j : Fin n ↦ (δ' : ℂ) + 2 * s' *
+        ((Real.cos (((j.1 + 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1)) : ℝ) : ℂ)) := by
+      intro a b hab
+      have h1 :
+          2 * s' * ((Real.cos (((a.1 + 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1)) : ℝ) : ℂ) =
+            2 * s' * ((Real.cos (((b.1 + 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1)) : ℝ) : ℂ) :=
+        add_left_cancel hab
+      have h2 : ((Real.cos (((a.1 + 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1)) : ℝ) : ℂ) =
+          ((Real.cos (((b.1 + 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1)) : ℝ) : ℂ) :=
+        mul_left_cancel₀ (mul_ne_zero two_ne_zero hs0) h1
+      have hcos : Real.cos (((a.1 + 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1)) =
+          Real.cos (((b.1 + 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1)) :=
+        Complex.ofReal_injective h2
+      have hmem : ∀ j : Fin n, (((j.1 + 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1)) ∈
+          Set.Icc 0 Real.pi := by
+        intro j
+        refine ⟨by positivity, ?_⟩
+        rw [div_le_iff₀ (by positivity)]
+        have hj : ((j.1 + 1 : ℕ) : ℝ) ≤ (n : ℝ) + 1 := by
+          exact_mod_cast Nat.le_succ_of_le j.isLt
+        nlinarith [Real.pi_pos]
+      have harg := Real.strictAntiOn_cos.injOn (hmem a) (hmem b) hcos
+      have hmul : ((a.1 + 1 : ℕ) : ℝ) * (Real.pi / ((n : ℝ) + 1)) =
+          ((b.1 + 1 : ℕ) : ℝ) * (Real.pi / ((n : ℝ) + 1)) := by
+        simpa [mul_div_assoc] using harg
+      have hpos_step : Real.pi / ((n : ℝ) + 1) ≠ 0 := div_ne_zero Real.pi_ne_zero (by positivity)
+      have hnat : a.1 + 1 = b.1 + 1 := Nat.cast_injective (mul_right_cancel₀ hpos_step hmul)
+      exact Fin.ext (by omega)
+    have hnodup :
+        ((Finset.univ : Finset (Fin n)).val.map (fun j : Fin n ↦ (δ' : ℂ) + 2 * s' *
+          ((Real.cos (((j.1 + 1 : ℕ) : ℝ) * Real.pi / ((n : ℝ) + 1)) : ℝ) : ℂ))).Nodup :=
+      Multiset.Nodup.map hinj Finset.univ.nodup
+    rw [hroots] at hnodup
+    have hk12 : k1 ≠ k2 := by
+      intro h
+      have := congrArg Fin.val h
+      simp [k1, k2] at this
+      omega
+    have hsub : ({k1, k2} : Finset (Fin (Fintype.card (Fin n)))).val ≤
+        (Finset.univ : Finset (Fin (Fintype.card (Fin n)))).val :=
+      Finset.val_le_iff.mpr fun x _ ↦ Finset.mem_univ x
+    have hle2 : 2 ≤ Multiset.count (0 : ℂ)
+        ((Finset.univ : Finset (Fin (Fintype.card (Fin n)))).val.map
+          (fun k ↦ ((hP.eigenvalues₀ k : ℝ) : ℂ))) := by
+      have hmap_le := Multiset.map_le_map (f := fun k ↦ ((hP.eigenvalues₀ k : ℝ) : ℂ)) hsub
+      have hcount := Multiset.count_le_of_le (0 : ℂ) hmap_le
+      have hc : Multiset.count (0 : ℂ)
+          (({k1, k2} : Finset (Fin (Fintype.card (Fin n)))).val.map
+            (fun k ↦ ((hP.eigenvalues₀ k : ℝ) : ℂ))) = 2 := by
+        rw [Finset.insert_val_of_notMem (by simp [hk12]), Finset.singleton_val]
+        simp [hp1, hp2]
+      linarith
+    have hle1 : Multiset.count (0 : ℂ)
+        ((Finset.univ : Finset (Fin (Fintype.card (Fin n)))).val.map
+          (fun k ↦ ((hP.eigenvalues₀ k : ℝ) : ℂ))) ≤ 1 :=
+      Multiset.nodup_iff_count_le_one.mp hnodup 0
+    omega
 
 /-- Exact `n = 2` positive semidefinite part for `δ = 0`:
 `(2; 1; (σ₁ + τ₁) / 2, 0, (σ₁ + τ₁) / 2)_+ =`
@@ -459,7 +658,7 @@ theorem tridiag_symPart_posSemidef_iff {n : ℕ} (hn : 1 ≤ n) (σ₁ δ τ₁ 
 
 /-- Tridiagonal spectral-radius diagonal shift:
 `γ_n = max 0 (|σ₁ + τ₁| cos(π / (n + 1)) - δ)`. -/
-def tridiagShift (n : ℕ) (σ₁ δ τ₁ : ℝ) : ℝ :=
+@[expose] def tridiagShift (n : ℕ) (σ₁ δ τ₁ : ℝ) : ℝ :=
   max 0 (|σ₁ + τ₁| * Real.cos (Real.pi / ((n : ℝ) + 1)) - δ)
 
 theorem tridiagShift_def (n : ℕ) (σ₁ δ τ₁ : ℝ) :
@@ -481,7 +680,7 @@ theorem tridiagShift_eq_abs_sub_of_not_posSemidef {n : ℕ} (hn : 1 ≤ n) {σ�
 
 /-- Approximate nearest symmetric PSD tridiagonal Toeplitz matrix
 `T̃_{(1)}^+ = T_{1,(1)}^* + γ_n I_n`. -/
-def approxPsdTridiag (n : ℕ) (σ₁ δ τ₁ : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] def approxPsdTridiag (n : ℕ) (σ₁ δ τ₁ : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   bandedToeplitzSymPart n 1 (fun _ ↦ σ₁) δ (fun _ ↦ τ₁) +
     tridiagShift n σ₁ δ τ₁ • (1 : Matrix (Fin n) (Fin n) ℝ)
 

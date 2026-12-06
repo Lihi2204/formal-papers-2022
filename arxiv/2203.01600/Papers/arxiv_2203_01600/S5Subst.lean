@@ -51,20 +51,101 @@ theorem repM_zero_right {β : Type u} (n : ℕ) : repM n (0 : Multiset β) = 0 :
   | zero => rfl
   | succ n ih => rw [repM_succ, ih, Multiset.add_zero]
 
-private theorem repM_add {β : Type u} (m n : ℕ) (M : Multiset β) :
+/-- Repeating `m + n` times is the sum of repeating `m` and `n` times. -/
+theorem repM_add {β : Type u} (m n : ℕ) (M : Multiset β) :
     repM (m + n) M = repM m M + repM n M := by
   induction n with
   | zero => simp only [Nat.add_zero, repM_zero, Multiset.add_zero]
   | succ n ih =>
     rw [← Nat.add_assoc, repM_succ, repM_succ, ih, Multiset.add_assoc]
 
-private theorem count_repM {β : Type u} [DecidableEq β] (n : ℕ) (M : Multiset β) (x : β) :
+/-- The multiplicity of `x` in `repM n M` is `n * M.count x`. -/
+theorem count_repM {β : Type u} [DecidableEq β] (n : ℕ) (M : Multiset β) (x : β) :
     Multiset.count x (repM n M) = n * Multiset.count x M := by
   induction n with
   | zero => simp only [repM_zero, Multiset.count_zero, zero_mul]
   | succ n ih =>
     rw [repM_succ, Multiset.count_add, ih, Nat.succ_mul]
 
+namespace Proof
+
+/-- The multiset of all cut-formulas appearing in an `S5` proof. -/
+def cutFormulas {Γ Δ : Multiset (Formula α)} : Proof Γ Δ → Multiset (Formula α)
+  | .init _ | .topR | .botL => 0
+  | .cut A d₁ d₂ => A ::ₘ (d₁.cutFormulas + d₂.cutFormulas)
+  | .w _ _ d | .contr d | .negL d | .negR d | .andL d | .orR d
+  | .impR d | .boxL d | .boxR d => d.cutFormulas
+  | .andR d₁ d₂ | .orL d₁ d₂ | .impL d₁ d₂ => d₁.cutFormulas + d₂.cutFormulas
+
+@[simp] theorem cutFormulas_init (p : α) : (Proof.init p).cutFormulas = 0 := by rfl
+@[simp] theorem cutFormulas_topR : (Proof.topR (α := α)).cutFormulas = 0 := by rfl
+@[simp] theorem cutFormulas_botL : (Proof.botL (α := α)).cutFormulas = 0 := by rfl
+@[simp] theorem cutFormulas_cut {Γ Δ : Multiset (Formula α)} (A : Formula α)
+    (d₁ : Proof Γ (A ::ₘ Δ)) (d₂ : Proof (A ::ₘ Γ) Δ) :
+    (Proof.cut A d₁ d₂).cutFormulas = A ::ₘ (d₁.cutFormulas + d₂.cutFormulas) := by rfl
+@[simp] theorem cutFormulas_w {Γ Δ : Multiset (Formula α)} (Φ Ψ : Multiset (Formula α))
+    (d : Proof Γ Δ) : (Proof.w Φ Ψ d).cutFormulas = d.cutFormulas := by rfl
+@[simp] theorem cutFormulas_contr {Γ Φ Δ Ψ : Multiset (Formula α)}
+    (d : Proof (Γ + Φ + Φ) (Δ + Δ + Ψ)) : (Proof.contr d).cutFormulas = d.cutFormulas := by rfl
+@[simp] theorem cutFormulas_negL {Γ Δ : Multiset (Formula α)} {A : Formula α}
+    (d : Proof Γ (A ::ₘ Δ)) : (Proof.negL d).cutFormulas = d.cutFormulas := by rfl
+@[simp] theorem cutFormulas_negR {Γ Δ : Multiset (Formula α)} {A : Formula α}
+    (d : Proof (A ::ₘ Γ) Δ) : (Proof.negR d).cutFormulas = d.cutFormulas := by rfl
+@[simp] theorem cutFormulas_andL {Γ Δ : Multiset (Formula α)} {A B : Formula α}
+    (d : Proof (A ::ₘ B ::ₘ Γ) Δ) : (Proof.andL d).cutFormulas = d.cutFormulas := by rfl
+@[simp] theorem cutFormulas_andR {Γ Δ : Multiset (Formula α)} {A B : Formula α}
+    (d₁ : Proof Γ (A ::ₘ Δ)) (d₂ : Proof Γ (B ::ₘ Δ)) :
+    (Proof.andR d₁ d₂).cutFormulas = d₁.cutFormulas + d₂.cutFormulas := by rfl
+@[simp] theorem cutFormulas_orL {Γ Δ : Multiset (Formula α)} {A B : Formula α}
+    (d₁ : Proof (A ::ₘ Γ) Δ) (d₂ : Proof (B ::ₘ Γ) Δ) :
+    (Proof.orL d₁ d₂).cutFormulas = d₁.cutFormulas + d₂.cutFormulas := by rfl
+@[simp] theorem cutFormulas_orR {Γ Δ : Multiset (Formula α)} {A B : Formula α}
+    (d : Proof Γ (A ::ₘ B ::ₘ Δ)) : (Proof.orR d).cutFormulas = d.cutFormulas := by rfl
+@[simp] theorem cutFormulas_impL {Γ Δ : Multiset (Formula α)} {A B : Formula α}
+    (d₁ : Proof Γ (A ::ₘ Δ)) (d₂ : Proof (B ::ₘ Γ) Δ) :
+    (Proof.impL d₁ d₂).cutFormulas = d₁.cutFormulas + d₂.cutFormulas := by rfl
+@[simp] theorem cutFormulas_impR {Γ Δ : Multiset (Formula α)} {A B : Formula α}
+    (d : Proof (A ::ₘ Γ) (B ::ₘ Δ)) : (Proof.impR d).cutFormulas = d.cutFormulas := by rfl
+@[simp] theorem cutFormulas_boxL {Γ Δ : Multiset (Formula α)} {A : Formula α}
+    (d : Proof (A ::ₘ Γ) Δ) : (Proof.boxL d).cutFormulas = d.cutFormulas := by rfl
+@[simp] theorem cutFormulas_boxR {Γ Θ : Multiset (Formula α)} {A : Formula α}
+    (d : Proof (Γ.map Formula.box) (A ::ₘ Θ.map Formula.box)) :
+    (Proof.boxR d).cutFormulas = d.cutFormulas := by rfl
+
+@[simp]
+theorem cutFormulas_cast {Γ₁ Γ₂ Δ₁ Δ₂ : Multiset (Formula α)} (hΓ : Γ₁ = Γ₂) (hΔ : Δ₁ = Δ₂)
+    (d : Proof Γ₁ Δ₁) : (d.cast hΓ hΔ).cutFormulas = d.cutFormulas := by
+  subst hΓ; subst hΔ; rw [Proof.cast_rfl]
+
+/-- An `S5` proof is cut-free iff its multiset of cut-formulas is empty. -/
+theorem isCutFree_iff_cutFormulas_eq_zero {Γ Δ : Multiset (Formula α)} (d : Proof Γ Δ) :
+    d.IsCutFree ↔ d.cutFormulas = 0 := by
+  induction d with
+  | init _ => simp only [isCutFree_init, cutFormulas_init]
+  | topR => simp only [isCutFree_topR, cutFormulas_topR]
+  | botL => simp only [isCutFree_botL, cutFormulas_botL]
+  | cut _ _ _ _ _ => simp only [isCutFree_cut, cutFormulas_cut, Multiset.cons_ne_zero]
+  | w _ _ _ ih | contr _ ih | negL _ ih | negR _ ih | andL _ ih | orR _ ih
+  | impR _ ih | boxL _ ih | boxR _ ih =>
+    simp only [isCutFree_w, isCutFree_contr, isCutFree_negL, isCutFree_negR, isCutFree_andL,
+      isCutFree_orR, isCutFree_impR, isCutFree_boxL, isCutFree_boxR, cutFormulas_w,
+      cutFormulas_contr, cutFormulas_negL, cutFormulas_negR, cutFormulas_andL, cutFormulas_orR,
+      cutFormulas_impR, cutFormulas_boxL, cutFormulas_boxR]
+    exact ih
+  | andR _ _ ih₁ ih₂ =>
+    rw [isCutFree_andR, cutFormulas_andR, ih₁, ih₂]
+    simp only [← Multiset.card_eq_zero, Multiset.card_add]
+    omega
+  | orL _ _ ih₁ ih₂ =>
+    rw [isCutFree_orL, cutFormulas_orL, ih₁, ih₂]
+    simp only [← Multiset.card_eq_zero, Multiset.card_add]
+    omega
+  | impL _ _ ih₁ ih₂ =>
+    rw [isCutFree_impL, cutFormulas_impL, ih₁, ih₂]
+    simp only [← Multiset.card_eq_zero, Multiset.card_add]
+    omega
+
+end Proof
 
 /-! ### Unified non-boxed substitution lemmas for classical connectives -/
 

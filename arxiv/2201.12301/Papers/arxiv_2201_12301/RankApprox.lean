@@ -220,7 +220,7 @@ private lemma exists_alt_cycle_of_row_col_sum_zero {m n : Type*} [Fintype m] [Fi
     neg_of_mul_neg_left (by linarith [mul_neg_of_pos_of_neg (hpos q) (hneg q)]) hc2.le,
     neg_of_mul_neg_left (by linarith [mul_neg_of_neg_of_pos (hneg q) (hpos (q + 1))]) hc2.le⟩⟩
 
-/-- **Daugavet's rank-1 necessary condition** (,
+/-- **Daugavet's rank-1 necessary condition** (Statement 1,
 `arXiv:2201.12301`, Sec. 2, lines 254–263): if `(u, v)` with all entries nonzero minimizes
 `‖A - Matrix.of (fun i j ↦ u i * v j)‖` and `R := A - Matrix.of (fun i j ↦ u i * v j) ≠ 0`,
 then `R` contains a simple row-column cycle of length `2 * (k + 2) ≥ 4` whose entries all attain
@@ -638,6 +638,7 @@ theorem errata_sec5_universal_row_optimality_false :
   rw [hval 0, hval 1]; norm_num
 
 /-- Best right factor minimizing `‖A - U * Vᵀ‖` for fixed `U` (`arXiv:2201.12301`, Sec. 5.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def alternatingStepRight {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n]
     {r : ℕ} (A : Matrix m n 𝕜) (U : Matrix m (Fin r) 𝕜) : Matrix n (Fin r) 𝕜 :=
   (exists_bestMatrixApprox U Aᵀ).choose
@@ -647,6 +648,7 @@ theorem alternatingStepRight_def {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [F
     alternatingStepRight A U = (exists_bestMatrixApprox U Aᵀ).choose := by rfl
 
 /-- Best left factor minimizing `‖A - U * Vᵀ‖` for fixed `V` (`arXiv:2201.12301`, Sec. 5.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def alternatingStepLeft {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n]
     {r : ℕ} (A : Matrix m n 𝕜) (V : Matrix n (Fin r) 𝕜) : Matrix m (Fin r) 𝕜 :=
   (exists_bestMatrixApprox V A).choose
@@ -670,6 +672,7 @@ theorem norm_sub_alternatingStepLeft_le {𝕜 m n : Type*} [RCLike 𝕜] [Fintyp
 
 /-- Alternating best-approximation sequence `(U_k, V_{k+1})` initialized from `U₀`
 (`arXiv:2201.12301`, Sec. 5.2, lines 987–988). -/
+@[nolint defsWithUnderscore]
 noncomputable def alternatingSeq {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n] {r : ℕ}
     (A : Matrix m n 𝕜) (U₀ : Matrix m (Fin r) 𝕜) :
     ℕ → Matrix m (Fin r) 𝕜 × Matrix n (Fin r) 𝕜
@@ -789,7 +792,7 @@ theorem rankApprox_intended_domain_nonvacuous :
     ((Matrix.rank_le_iff_exists_eq_mul _ 1).mpr ⟨Matrix.of fun i _ ↦ u' i,
       Matrix.of fun _ j ↦ v' j, by ext i j; simp [Matrix.mul_apply]⟩))
 
-/-- Exact-fit boundary lemma for Statement  (`main.tex:254`):
+/-- Exact-fit boundary lemma for Statement 1 (`main.tex:254`):
 when `A = Matrix.of (fun i j ↦ u i * v j)`, the residual vanishes (`R = 0`) and strict `< 0`
 sign alternation cannot hold on any cycle. -/
 theorem errata_simple_necessary_condition_zero_residual {m n : Type*} (u : m → ℝ) (v : n → ℝ) :

@@ -47,20 +47,24 @@ polyhedron, and Proposition 1 (`prop:obca_dual`).
 ## Source correspondence
 
 Corresponds to `sections/system_description.tex` of `arXiv:2209.07793v1`:
-- `\label{eq:obstdef}`: `polyhedralObstacle`, `mem_polyhedralObstacle_iff`.
-- `\label{eq:obst@l}`: `shiftedObstacle`, `mem_shiftedObstacle_iff`,
+- Eq. (3) (`sections/system_description.tex:22-25`): `polyhedralObstacle`,
+  `mem_polyhedralObstacle_iff`.
+- Eq. (4) (`sections/system_description.tex:32-35`): `shiftedObstacle`, `mem_shiftedObstacle_iff`,
   `shiftedObstacle_eq_polyhedralObstacle`.
-- `\label{eq:fdef}`: `collisionLoss`, `collisionLoss_nonpos_iff`, `lipschitzWith_collisionLoss`.
-- `\label{eq:DistanceDefinition}`: `infDist_polyhedralObstacle_eq_sInf_displacement`.
-- `\label{prop:obca_dual}` / `\label{eq:reform}`: `IsObstacleDualFeasible`, `obstacleDualObj`,
-  `exists_obstacleDualFeasible_eq_infDist`, `infDist_polyhedralObstacle_ge_iff`, `prop_obca_dual`.
+- Eq. (5) (`sections/system_description.tex:45-48`): `collisionLoss`, `collisionLoss_nonpos_iff`,
+  `lipschitzWith_collisionLoss`.
+- Eq. (6) (`sections/system_description.tex:54-60`):
+  `infDist_polyhedralObstacle_eq_sInf_displacement`.
+- Proposition 1 / Eq. (7) (`sections/system_description.tex:63-70`): `IsObstacleDualFeasible`,
+  `obstacleDualObj`, `exists_obstacleDualFeasible_eq_infDist`,
+  `infDist_polyhedralObstacle_ge_iff`, `prop_obca_dual`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_07793
 
@@ -75,7 +79,7 @@ variable {m : ℕ}
 
 /-- Convex polyhedral obstacle `{p ∈ EuclideanSpace ℝ (Fin 3) | A *ᵥ WithLp.ofLp p ≤ b}`
 defined by `m` half-space inequalities. -/
-def polyhedralObstacle (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ) :
+@[expose] def polyhedralObstacle (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ) :
     Set (EuclideanSpace ℝ (Fin 3)) :=
   {p | A *ᵥ WithLp.ofLp p ≤ b}
 
@@ -140,7 +144,7 @@ theorem isClosed_polyhedralObstacle (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m 
 
 /-- Uncertain obstacle occupancy set `polyhedralObstacle A b + zⱼ + w` predicted for an obstacle
 agent at nominal position `zⱼ` perturbed by prediction error `w`. -/
-def shiftedObstacle (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ)
+@[expose] def shiftedObstacle (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ)
     (zⱼ w : EuclideanSpace ℝ (Fin 3)) : Set (EuclideanSpace ℝ (Fin 3)) :=
   (fun p ↦ p + zⱼ + w) '' polyhedralObstacle A b
 
@@ -265,7 +269,7 @@ theorem lipschitzWith_infDist_shiftedObstacle (A : Matrix (Fin m) (Fin 3) ℝ) (
 /-- Collision-avoidance constraint loss function
 `F(zᵢ, zⱼ, w) = dMin - Metric.infDist zᵢ (shiftedObstacle A b zⱼ w)`.
 Nonpositivity `collisionLoss dMin A b zᵢ zⱼ w ≤ 0` encodes minimum separation `dMin`. -/
-noncomputable def collisionLoss (dMin : ℝ) (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ)
+@[expose] noncomputable def collisionLoss (dMin : ℝ) (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ)
     (zᵢ zⱼ w : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   dMin - Metric.infDist zᵢ (shiftedObstacle A b zⱼ w)
 
@@ -276,7 +280,6 @@ theorem collisionLoss_def (dMin : ℝ) (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin
   rfl
 
 /-- Pointwise evaluation of `collisionLoss`. -/
-@[simp, grind =]
 theorem collisionLoss_apply (dMin : ℝ) (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ)
     (zᵢ zⱼ w : EuclideanSpace ℝ (Fin 3)) :
     collisionLoss dMin A b zᵢ zⱼ w = dMin - Metric.infDist zᵢ (shiftedObstacle A b zⱼ w) :=
@@ -325,7 +328,6 @@ theorem isObstacleDualFeasible_def (A : Matrix (Fin m) (Fin 3) ℝ) (lam : Fin m
   Iff.rfl
 
 /-- Characterization of `IsObstacleDualFeasible`. -/
-@[simp, grind =]
 theorem isObstacleDualFeasible_iff {A : Matrix (Fin m) (Fin 3) ℝ} {lam : Fin m → ℝ} :
     IsObstacleDualFeasible A lam ↔ 0 ≤ lam ∧ ‖WithLp.toLp 2 (Aᵀ *ᵥ lam)‖ ≤ 1 :=
   Iff.rfl
@@ -333,11 +335,12 @@ theorem isObstacleDualFeasible_iff {A : Matrix (Fin m) (Fin 3) ℝ} {lam : Fin m
 /-- Zero multipliers are always dual feasible. -/
 theorem isObstacleDualFeasible_zero (A : Matrix (Fin m) (Fin 3) ℝ) :
     IsObstacleDualFeasible A 0 := by
-  simp [IsObstacleDualFeasible]
+  rw [isObstacleDualFeasible_iff]
+  exact ⟨fun _ ↦ le_rfl, by simp⟩
 
 /-- Dual objective `(A *ᵥ WithLp.ofLp zᵢ - b) ⬝ᵥ lam` for distance to `{p | A *ᵥ WithLp.ofLp p ≤
 b}`. -/
-def obstacleDualObj (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ)
+@[expose] def obstacleDualObj (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ)
     (zᵢ : EuclideanSpace ℝ (Fin 3)) (lam : Fin m → ℝ) : ℝ :=
   (A *ᵥ WithLp.ofLp zᵢ - b) ⬝ᵥ lam
 
@@ -348,7 +351,6 @@ theorem obstacleDualObj_def (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ)
   rfl
 
 /-- Pointwise evaluation of `obstacleDualObj`. -/
-@[simp, grind =]
 theorem obstacleDualObj_apply (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ)
     (zᵢ : EuclideanSpace ℝ (Fin 3)) (lam : Fin m → ℝ) :
     obstacleDualObj A b zᵢ lam = (A *ᵥ WithLp.ofLp zᵢ - b) ⬝ᵥ lam :=
@@ -407,7 +409,7 @@ theorem exists_obstacleDualFeasible_eq_infDist (A : Matrix (Fin m) (Fin 3) ℝ) 
   set δ : ℝ := Metric.infDist zᵢ (polyhedralObstacle A b)
   have hδ_nonneg : 0 ≤ δ := Metric.infDist_nonneg
   rcases eq_or_lt_of_le hδ_nonneg with hδ0 | hδ_pos
-  · exact ⟨0, isObstacleDualFeasible_zero A, by simp [hδ0]⟩
+  · exact ⟨0, isObstacleDualFeasible_zero A, by simp [obstacleDualObj_apply, hδ0]⟩
   · obtain ⟨rStar, hrStar_mem, hrStar_dist⟩ :=
       (isClosed_polyhedralObstacle A b).exists_infDist_eq_dist hne zᵢ
     have hnorm_rStar : ‖zᵢ - rStar‖ = δ := by
@@ -523,7 +525,8 @@ theorem prop_obca_dual (A : Matrix (Fin m) (Fin 3) ℝ) (b : Fin m → ℝ)
     (zᵢ : EuclideanSpace ℝ (Fin 3)) :
     0 ≤ Metric.infDist zᵢ (polyhedralObstacle A b) ↔
       ∃ lam : Fin m → ℝ, IsObstacleDualFeasible A lam ∧ 0 ≤ obstacleDualObj A b zᵢ lam := by
-  refine ⟨fun _ ↦ ⟨0, isObstacleDualFeasible_zero A, by simp⟩, fun _ ↦ Metric.infDist_nonneg⟩
+  refine ⟨fun _ ↦ ⟨0, isObstacleDualFeasible_zero A, by simp [obstacleDualObj_apply]⟩,
+    fun _ ↦ Metric.infDist_nonneg⟩
 
 end ObstacleDuality
 

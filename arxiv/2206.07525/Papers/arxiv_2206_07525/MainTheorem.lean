@@ -11,26 +11,27 @@ module
 
 public import Papers.arxiv_2206_07525.BorsukApprox
 public import Papers.arxiv_2206_07525.ClosureBound
-public import Papers.arxiv_2206_07525.DegenerateRadius
 public import Papers.arxiv_2206_07525.OddCycleEars
+
+import Papers.arxiv_2206_07525.DegenerateRadius
 
 /-!
 # Main Chromatic Number Bound and Borsuk Approximation Sequences
 
 Under standard Lean axioms, this module formalizes the proof of the main discrete-homotopy
-chromatic number theorem (`\label{mainthm}`) and the non-existence of finite $C_{2r+1}$-free
+chromatic number theorem (Theorem 1.3) and the non-existence of finite $C_{2r+1}$-free
 homomorphic images for converging $\delta$-approximation sequences to the Borsuk graph
-(`\label{thm:approx-seq}`) from Maya Sankar, *Homotopy and the Homomorphism Threshold of Odd
+(Theorem 5.7) from Maya Sankar, *Homotopy and the Homomorphism Threshold of Odd
 Cycles* (`arXiv:2206.07525v1`), §1.2 (lines 217–219), §4 (lines 523–535), and §5 (lines 870–878).
 
 ## Main declarations
 
-* Section 4 $C_4$-closure coloring and main theorem (`\label{mainthm}`):
+* Section 4 $C_4$-closure coloring and main theorem (Theorem 1.3):
   `colorable_edgeInducedSubgraph_c4Closure_of_short_odd_cycle`, `mainthm_colorable`, `mainthm`,
   `mainthm_colorable_of_not_injOn_cycle`, `mainthm_of_not_injOn_cycle`.
 * Odd-cycle freeness of Borsuk graphs and induced subgraphs:
   `borsukGraph_cycleGraph_free`, `induce_borsukGraph_cycleGraph_free`.
-* Section 5 theorem on sequences of $\delta$-approximations (`\label{thm:approx-seq}`):
+* Section 5 theorem on sequences of $\delta$-approximations (Theorem 5.7):
   `not_exists_not_injOn_cycle_of_isBorsukApproxSet`,
   `not_exists_finite_cycleFree_hom_of_borsukApprox_seq`,
   `not_all_nonempty_hom_of_tendsto_borsukApprox`.
@@ -38,12 +39,12 @@ Cycles* (`arXiv:2206.07525v1`), §1.2 (lines 217–219), §4 (lines 523–535), 
 ## Source correspondence
 
 * `main.tex`:
-  * §1.2 (`\label{mainthm}`, lines 217–219) and §4 (proof of `\label{mainthm}`, lines 523–535):
+  * §1.2 (Theorem 1.3, lines 217–219) and §4 (proof of Theorem 1.3, lines 523–535):
     `colorable_edgeInducedSubgraph_c4Closure_of_short_odd_cycle`, `mainthm_colorable`, `mainthm`,
     `mainthm_colorable_of_not_injOn_cycle`, `mainthm_of_not_injOn_cycle`.
   * §1.2 (line 203) and §5 (line 732): `borsukGraph_cycleGraph_free`,
     `induce_borsukGraph_cycleGraph_free`.
-  * §5, Theorem 5.7 (`\label{thm:approx-seq}`, lines 870–878):
+  * §5, Theorem 5.7 (lines 870–878):
     `not_exists_not_injOn_cycle_of_isBorsukApproxSet`,
     `not_exists_finite_cycleFree_hom_of_borsukApprox_seq`,
     `not_all_nonempty_hom_of_tendsto_borsukApprox`.
@@ -60,7 +61,7 @@ namespace Papers.arxiv_2206_07525
 open SimpleGraph
 open scoped Topology
 
-/-! ### 1. Coloring $C_4$-Closures and Proof of Theorem 1.3 (`\label{mainthm}`) -/
+/-! ### 1. Coloring $C_4$-Closures and Proof of Theorem 1.3 -/
 
 section MainTheorem
 
@@ -419,7 +420,7 @@ theorem induce_borsukGraph_cycleGraph_free (n : ℕ) {r : ℕ} (hr : 1 ≤ r) {�
 
 end BorsukCycleFree
 
-/-! ### 3. Sequences of Borsuk Approximations (`\label{thm:approx-seq}`) -/
+/-! ### 3. Sequences of Borsuk Approximations (Theorem 5.7) -/
 
 section BorsukApproxSequence
 

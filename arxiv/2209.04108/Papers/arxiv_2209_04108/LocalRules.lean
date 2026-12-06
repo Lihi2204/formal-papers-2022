@@ -17,8 +17,8 @@ public import Papers.arxiv_2209_04108.BasePrefix
 /-!
 # Symbolic Local-Algorithm Transition Rules (`V / W → V W` and `X U → V W X U`)
 
-This module formalizes the local algorithm from Section 4.1 (`\label{SecLocal}`) and the
-Appendix (`\label{TableXUgives}`) of De Vlieger, Scheuerle, Sigrist, Sloane, and Trump,
+This module formalizes the local algorithm from Section 4.1 and the
+Appendix of De Vlieger, Scheuerle, Sigrist, Sloane, and Trump,
 *The Binary Two-Up Sequence* (`arXiv:2209.04108v1`).
 
 ## Main declarations
@@ -32,19 +32,18 @@ Appendix (`\label{TableXUgives}`) of De Vlieger, Scheuerle, Sigrist, Sloane, and
   `X U` pair of atoms satisfying the ancestor property `HasAncestorPropertyAt (n + 6)`.
 * `BinaryTwoUp.local_six_to_VW`: symbolic transition showing that any `V` or `W` block at
   `n, ..., n + 5` produces the `12`-term word `V W` at `2 * n - 1, ..., 2 * n + 10`, preserves
-  the local boundary invariant, and outputs valid `V` and `W` input blocks (Table 11
-  `\label{MyFig4b}`).
+  the local boundary invariant, and outputs valid `V` and `W` input blocks (Table 11).
 * `BinaryTwoUp.local_XU_to_VWXU`: symbolic transition showing that any `X U` block at
   `n, ..., n + 11` with the ancestor property produces the `24`-term word `V W X U` at
   `2 * n - 1, ..., 2 * n + 22`, preserves the local boundary invariant, propagates the ancestor
   property to `2 * n + 17`, and outputs valid `V`, `W`, and `X U` input blocks (Table 13 and
-  Appendix `\label{TableXUgives}`).
+  Appendix).
 
 ## Source correspondence
 
-* Section 4.1 (`\label{SecLocal}`, `\label{MyFig4b}`, `\label{Table13}`) —
+* Section 4.1 (Table 11, Table 13) —
   `BinaryTwoUp.LocalBoundaryAt`, `BinaryTwoUp.IsVWInputBlockAt`, `BinaryTwoUp.local_six_to_VW`
-* Section 4.2 & Appendix (`\label{SecBase}`, `\label{TableXUgives}`) —
+* Section 4.2 & Appendix —
   `BinaryTwoUp.IsXUInputBlockAt`, `BinaryTwoUp.local_XU_to_VWXU`
 -/
 
@@ -507,7 +506,7 @@ private theorem stepLogEntries_even_pow_pair {m e a b : ℕ} (heven : m % 2 = 0)
   rw [stepLogEntries_def, ite_eq_left heven, hm, hhalf, Nat.popcount_two_pow,
     popcount_twoPowPair hab]
 
-/-! ### Local rule `V / W → V W` (Table 11 `\label{MyFig4b}`) -/
+/-! ### Local rule `V / W → V W` (Table 11) -/
 
 private theorem local_six_step_V {n t u z b c d : ℕ} (hn : 2 ≤ n)
     (hbnd : LocalBoundaryAt (2 * n - 2) t u z)
@@ -676,7 +675,7 @@ private theorem local_six_step_W {n c d e f z : ℕ} (hn : 2 ≤ n)
     localBoundaryAt_iff.mpr ⟨by omega, ⟨n + 5, by omega⟩, by omega, by omega, hf12, he12, hn12⟩
   exact ⟨hatomW, hbnd10, hv7, hv8, hv9, hv10, hv11, hv12⟩
 
-/-- **Local Rule `V / W → V W`** (Table 11 `\label{MyFig4b}`):
+/-- **Local Rule `V / W → V W`** (Table 11):
 given a valid boundary at `2 * n - 2` with free bits `{t, u}` (`t < u < z = nextExp (2 * n - 2)`)
 and a `6`-term `V` or `W` block at `n, ..., n + 5` with `d ≤ z`, the local algorithm produces
 the `12`-term word `V W` at `2 * n - 1, ..., 2 * n + 10`, advances the boundary invariant to
@@ -714,7 +713,7 @@ theorem local_six_to_VW {n t u z b c d e f : ℕ} (hn : 2 ≤ n)
       by simpa [show 2 * n + 5 + 5 = 2 * n + 10 by omega] using hv12⟩
   exact ⟨hmatch, hbnd', hblkV, hblkW⟩
 
-/-! ### Local rule `X U → V W X U` (Table 13 and Appendix `\label{TableXUgives}`) -/
+/-! ### Local rule `X U → V W X U` (Table 13 and Appendix) -/
 
 private theorem two_pow_ne_twoPowPair {e a b : ℕ} (hab : a ≠ b) : 2 ^ e ≠ twoPowPair a b := by
   intro hEq
@@ -940,7 +939,7 @@ private theorem local_XU_step_U {n d z u' v' w' : ℕ} (hn : 7 ≤ n)
     localBoundaryAt_iff.mpr ⟨by omega, ⟨n + 11, by omega⟩, by omega, by omega, hf24, he24, hn24⟩
   exact ⟨hatomU, hbnd22, hanc', hv21, hv22, hv23, hv24⟩
 
-/-- **Local Rule `X U → V W X U`** (Table 13 and Appendix `\label{TableXUgives}`):
+/-- **Local Rule `X U → V W X U`** (Table 13 and the Appendix):
 given a valid boundary at `2 * n - 2` (`7 ≤ n`) with `d ≤ z` and a `12`-term `X U` block at
 `n, ..., n + 11` satisfying `HasAncestorPropertyAt (n + 6)` and
 `2 ^ u' + 2 ^ w' ∉ (Finset.Iic (2 * n - 2)).image binaryTwoUp`, the local algorithm produces the

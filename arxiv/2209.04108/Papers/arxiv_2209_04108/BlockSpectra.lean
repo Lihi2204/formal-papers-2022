@@ -31,7 +31,7 @@ Theorems 6.1–6.4 in `Papers.arxiv_2209_04108.Spectra`.
 
 ## Source correspondence
 
-* Section 6 (`\label{SecSpectra}`) — `XUSpectrumAt`, `HalfBlockSpectra`, `BlockSpectra`,
+* Section 6 — `XUSpectrumAt`, `HalfBlockSpectra`, `BlockSpectra`,
   `blockSpectra`
 -/
 

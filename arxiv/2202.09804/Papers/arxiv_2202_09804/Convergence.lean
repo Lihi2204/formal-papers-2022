@@ -21,20 +21,21 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 /-!
 # Linear Convergence of CTA-UGT and ATC-UGT
 
-This module formalizes Section III (`\label{convergence}`) and the Appendix (`\label{app}`) of
+This module formalizes Section III and the Appendix of
 Li and Su (`arXiv:2202.09804`), establishing R-linear convergence of both Combine-Then-Adapt
 Unified Gradient Tracking (CTA-UGT) and Adapt-Then-Combine Unified Gradient Tracking (ATC-UGT)
 over strongly connected digraphs with doubly stochastic weight matrices:
 
-* Automatic parameter ordering `μ ≤ maxSmoothConst l` on nontrivial spaces
-  (`mu_le_maxSmoothConst_of_neZero`).
+* Automatic parameter ordering `μ ≤ avgSmoothConst l` and `μ ≤ maxSmoothConst l` on
+  nontrivial spaces (`mu_le_avgSmoothConst_of_neZero`, `mu_le_maxSmoothConst_of_neZero`).
 * Stepwise $3 \times 3$ error-system inequalities (`ctaUGT_errorVec_succ_le`,
   `atcUGT_errorVec_succ_le`).
 * Iterated nonnegative matrix comparison and R-linear convergence extraction
-  (`errorVec_le_pow_mulVec`, `norm_sub_consensusVec_le_of_errorVec_le_pow`).
-* **Theorem 1 (`\label{the1}`)**: `ctaUGT_linear_convergence_of_perronRoot_lt_one` and
+  (`errorVec_le_pow_mulVec`, `norm_sub_consensusVec_le_of_errorVec_le_pow`,
+  `norm_sub_consensusVec_le_perronRoot_pow_of_isIrreducible`).
+* **Theorem 1**: `ctaUGT_linear_convergence_of_perronRoot_lt_one` and
   `ctaUGT_linear_convergence`.
-* **Theorem 2 (`\label{the2}`)**: `atcUGT_linear_convergence_of_perronRoot_lt_one` and
+* **Theorem 2**: `atcUGT_linear_convergence_of_perronRoot_lt_one` and
   `atcUGT_linear_convergence`.
 * Concrete non-degenerate quadratic witness (`ugt_concrete_quadratic_witness`) verifying joint
   satisfiability of all hypotheses and R-linear convergence on a 2-agent heterogeneous quadratic
@@ -42,12 +43,14 @@ over strongly connected digraphs with doubly stochastic weight matrices:
 
 ## Main declarations
 
-* `Papers.arxiv_2202_09804.mu_le_maxSmoothConst_of_neZero`.
+* `Papers.arxiv_2202_09804.mu_le_avgSmoothConst_of_neZero`,
+  `Papers.arxiv_2202_09804.mu_le_maxSmoothConst_of_neZero`.
 * `Papers.arxiv_2202_09804.ctaUGT_errorVec_succ_le`,
   `Papers.arxiv_2202_09804.atcUGT_errorVec_succ_le`.
 * `Papers.arxiv_2202_09804.errorVec_nonneg`,
   `Papers.arxiv_2202_09804.errorVec_le_pow_mulVec`,
-  `Papers.arxiv_2202_09804.norm_sub_consensusVec_le_of_errorVec_le_pow`.
+  `Papers.arxiv_2202_09804.norm_sub_consensusVec_le_of_errorVec_le_pow`,
+  `Papers.arxiv_2202_09804.norm_sub_consensusVec_le_perronRoot_pow_of_isIrreducible`.
 * `Papers.arxiv_2202_09804.ctaUGT_linear_convergence_of_perronRoot_lt_one`,
   `Papers.arxiv_2202_09804.ctaUGT_linear_convergence`.
 * `Papers.arxiv_2202_09804.atcUGT_linear_convergence_of_perronRoot_lt_one`,
@@ -57,15 +60,15 @@ over strongly connected digraphs with doubly stochastic weight matrices:
 ## Source correspondence
 
 * `work8.tex` (`arXiv:2202.09804`):
-  - Section III (`\label{convergence}`), Theorem 1 (`\label{the1}`):
+  - Section III, Theorem 1:
     `ctaUGT_linear_convergence_of_perronRoot_lt_one`, `ctaUGT_linear_convergence`.
-  - Section III (`\label{convergence}`), Theorem 2 (`\label{the2}`):
+  - Section III, Theorem 2:
     `atcUGT_linear_convergence_of_perronRoot_lt_one`, `atcUGT_linear_convergence`.
-  - Appendix (`\label{app}`), equations (14)–(20):
+  - Appendix, equations (14)–(20):
     `ctaUGT_errorVec_succ_le`, `atcUGT_errorVec_succ_le`, `errorVec_le_pow_mulVec`,
-    `norm_sub_consensusVec_le_of_errorVec_le_pow`.
-  - Note: Theorems 1 and 2 use `maxSmoothConst l` and `gdContractFactor α μ l`; see
-    `Papers/arxiv_2202_09804/README.md` (`## Formalization Notes`).
+    `norm_sub_consensusVec_le_perronRoot_pow_of_isIrreducible`.
+  - Note: Theorems 1 and 2 use `maxSmoothConst l` and `gdContractFactor α μ (avgSmoothConst l)`;
+    see `README.md` (`## Formalization Notes`).
 -/
 
 namespace Papers.arxiv_2202_09804
@@ -101,17 +104,17 @@ private lemma hasGradientAt_globalObj' {n m : ℕ}
   ext y
   simp [globalObj_def]
 
-/-- On nontrivial agent and ambient spaces (`[NeZero n]`, `[NeZero m]`), strong convexity of
+/-- On a nontrivial ambient space (`[NeZero m]`), strong convexity of
 $F(x) = \frac{1}{n} \sum_{i=1}^n f_i(x)$ with parameter $\mu$ and $l_i$-smoothness of each $f_i$
-automatically imply $\mu \le \max_{i \in \mathcal{V}} l_i$. -/
-theorem mu_le_maxSmoothConst_of_neZero {n m : ℕ} [NeZero n] [NeZero m]
+automatically imply $\mu \le \bar{l} = \frac{1}{n} \sum_{i=1}^n l_i$. -/
+theorem mu_le_avgSmoothConst_of_neZero {n m : ℕ} [NeZero m]
     {f : Fin n → EuclideanSpace ℝ (Fin m) → ℝ}
     {grad : Fin n → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m)}
     {μ : ℝ} {l : Fin n → ℝ≥0}
     (hF : StrongConvexOn Set.univ μ (globalObj f))
     (hf : ∀ i x, HasGradientAt (f i) (grad i x) x)
     (hl : ∀ i, LipschitzWith (l i) (grad i)) :
-    μ ≤ maxSmoothConst l := by
+    μ ≤ avgSmoothConst l := by
   let i₀ : Fin m := ⟨0, NeZero.pos m⟩
   let e : EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 fun j : Fin m ↦ if j = i₀ then 1 else 0
   have he_norm : ‖e‖ = 1 := by
@@ -125,8 +128,8 @@ theorem mu_le_maxSmoothConst_of_neZero {n m : ℕ} [NeZero n] [NeZero m]
   have hmono := (strongConvexOn_iff_inner_sub_le_of_hasGradientAt convex_univ
     (fun z _ ↦ hasGradientAt_globalObj' hf z)).mp hF 0 (Set.mem_univ _) e (Set.mem_univ _)
   rw [sub_zero, he_norm, one_pow, mul_one] at hmono
-  have hlip : ‖globalGrad grad e - globalGrad grad 0‖ ≤ maxSmoothConst l := by
-    have h := (lipschitzWith_globalGrad hl).dist_le_mul e 0
+  have hlip : ‖globalGrad grad e - globalGrad grad 0‖ ≤ avgSmoothConst l := by
+    have h := (lipschitzWith_globalGrad_avg hl).dist_le_mul e 0
     rw [dist_eq_norm, dist_eq_norm, sub_zero, he_norm, mul_one] at h
     exact h
   have hcs : ⟪globalGrad grad e - globalGrad grad 0, e⟫_ℝ ≤
@@ -134,6 +137,19 @@ theorem mu_le_maxSmoothConst_of_neZero {n m : ℕ} [NeZero n] [NeZero m]
     real_inner_le_norm _ _
   rw [he_norm, mul_one] at hcs
   linarith
+
+/-- On nontrivial agent and ambient spaces (`[NeZero n]`, `[NeZero m]`), strong convexity of
+$F(x) = \frac{1}{n} \sum_{i=1}^n f_i(x)$ with parameter $\mu$ and $l_i$-smoothness of each $f_i$
+automatically imply $\mu \le \max_{i \in \mathcal{V}} l_i$. -/
+theorem mu_le_maxSmoothConst_of_neZero {n m : ℕ} [NeZero n] [NeZero m]
+    {f : Fin n → EuclideanSpace ℝ (Fin m) → ℝ}
+    {grad : Fin n → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m)}
+    {μ : ℝ} {l : Fin n → ℝ≥0}
+    (hF : StrongConvexOn Set.univ μ (globalObj f))
+    (hf : ∀ i x, HasGradientAt (f i) (grad i x) x)
+    (hl : ∀ i, LipschitzWith (l i) (grad i)) :
+    μ ≤ maxSmoothConst l :=
+  (mu_le_avgSmoothConst_of_neZero hF hf hl).trans (avgSmoothConst_le_maxSmoothConst l)
 
 end ParameterOrdering
 
@@ -232,7 +248,7 @@ private lemma errorVec_two_succ_le_of_avg_eq {n m : ℕ} [NeZero n]
     {f : Fin n → EuclideanSpace ℝ (Fin m) → ℝ}
     {grad : Fin n → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m)}
     {μ : ℝ} {l : Fin n → ℝ≥0}
-    (hμ : 0 < μ) (hμl : μ ≤ maxSmoothConst l)
+    (hμ : 0 < μ) (hμlBar : μ ≤ avgSmoothConst l)
     (hF : StrongConvexOn Set.univ μ (globalObj f))
     (hf : ∀ i x, HasGradientAt (f i) (grad i x) x)
     (hl : ∀ i, LipschitzWith (l i) (grad i))
@@ -243,20 +259,20 @@ private lemma errorVec_two_succ_le_of_avg_eq {n m : ℕ} [NeZero n]
     (havg2 : agentAvg st.2 = α • avgNetworkGrad grad st.1) :
     errorVec xstar st' 2 ≤
       α * maxSmoothConst l * errorVec xstar st 0 +
-      gdContractFactor α μ (maxSmoothConst l) * errorVec xstar st 2 := by
+      gdContractFactor α μ (avgSmoothConst l) * errorVec xstar st 2 := by
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (NeZero.pos n)
   have hsqrt_ne : Real.sqrt n ≠ 0 := (Real.sqrt_pos.mpr hn_pos).ne'
-  let lNN : ℝ≥0 := ⟨maxSmoothConst l, maxSmoothConst_nonneg l⟩
+  let lBarNN : ℝ≥0 := ⟨avgSmoothConst l, avgSmoothConst_nonneg l⟩
   have hdiff : agentAvg st'.1 - xstar =
       ((agentAvg st.1 - α • globalGrad grad (agentAvg st.1)) - xstar) -
         α • (avgNetworkGrad grad st.1 - globalGrad grad (agentAvg st.1)) := by
     rw [havg1, havg2, smul_sub]
     abel
-  have hgd := norm_grad_step_sub_minimizer_le (L := lNN) hμ hF (hasGradientAt_globalObj' hf)
-    (lipschitzWith_globalGrad hl) hμl hxstar hα (agentAvg st.1)
+  have hgd := norm_grad_step_sub_minimizer_le (L := lBarNN) hμ hF (hasGradientAt_globalObj' hf)
+    (lipschitzWith_globalGrad_avg hl) hμlBar hxstar hα (agentAvg st.1)
   have htrk := norm_avgNetworkGrad_sub_globalGrad_le hl st.1
   have hnorm : ‖agentAvg st'.1 - xstar‖ ≤
-      gdContractFactor α μ (maxSmoothConst l) * ‖agentAvg st.1 - xstar‖ +
+      gdContractFactor α μ (avgSmoothConst l) * ‖agentAvg st.1 - xstar‖ +
       α * ((maxSmoothConst l / Real.sqrt n) * errorVec xstar st 0) := by
     calc
       ‖agentAvg st'.1 - xstar‖
@@ -264,18 +280,18 @@ private lemma errorVec_two_succ_le_of_avg_eq {n m : ℕ} [NeZero n]
             ‖α • (avgNetworkGrad grad st.1 - globalGrad grad (agentAvg st.1))‖ := by
               rw [hdiff]
               exact norm_sub_le _ _
-      _ ≤ gdContractFactor α μ (maxSmoothConst l) * ‖agentAvg st.1 - xstar‖ +
+      _ ≤ gdContractFactor α μ (avgSmoothConst l) * ‖agentAvg st.1 - xstar‖ +
             α * ((maxSmoothConst l / Real.sqrt n) * errorVec xstar st 0) := by
           rw [norm_smul, Real.norm_of_nonneg hα]
           exact add_le_add hgd (mul_le_mul_of_nonneg_left htrk hα)
   rw [errorVec_two_apply]
   calc
     Real.sqrt n * ‖agentAvg st'.1 - xstar‖
-        ≤ Real.sqrt n * (gdContractFactor α μ (maxSmoothConst l) * ‖agentAvg st.1 - xstar‖ +
+        ≤ Real.sqrt n * (gdContractFactor α μ (avgSmoothConst l) * ‖agentAvg st.1 - xstar‖ +
             α * ((maxSmoothConst l / Real.sqrt n) * errorVec xstar st 0)) := by
           gcongr
     _ = α * maxSmoothConst l * errorVec xstar st 0 +
-          gdContractFactor α μ (maxSmoothConst l) * errorVec xstar st 2 := by
+          gdContractFactor α μ (avgSmoothConst l) * errorVec xstar st 2 := by
           rw [errorVec_two_apply]
           field_simp [hsqrt_ne]
           ring
@@ -318,7 +334,7 @@ theorem ctaUGT_errorVec_succ_le {n m : ℕ} [NeZero n]
     {f : Fin n → EuclideanSpace ℝ (Fin m) → ℝ}
     {grad : Fin n → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m)}
     {μ : ℝ} {l : Fin n → ℝ≥0} {α β : ℝ}
-    (hμ : 0 < μ) (hμl : μ ≤ maxSmoothConst l)
+    (hμ : 0 < μ) (hμlBar : μ ≤ avgSmoothConst l)
     (hF : StrongConvexOn Set.univ μ (globalObj f))
     (hf : ∀ i x, HasGradientAt (f i) (grad i x) x)
     (hl : ∀ i, LipschitzWith (l i) (grad i))
@@ -326,7 +342,8 @@ theorem ctaUGT_errorVec_succ_le {n m : ℕ} [NeZero n]
     (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (x₀ : AgentState n m) (k : ℕ) (i : Fin 3) :
     errorVec xstar (ctaUGTSeq W₁ W₂ grad α β x₀ (k + 1)) i ≤
-      Matrix.mulVec (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ α β)
+      Matrix.mulVec (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+        (maxSmoothConst l) (avgSmoothConst l) μ α β)
         (errorVec xstar (ctaUGTSeq W₁ W₂ grad α β x₀ k)) i := by
   have havg1_raw : agentAvg (ctaUGTSeq W₁ W₂ grad α β x₀ (k + 1)).1 =
       agentAvg (ctaUGTSeq W₁ W₂ grad α β x₀ k).1 -
@@ -348,7 +365,8 @@ theorem ctaUGT_errorVec_succ_le {n m : ℕ} [NeZero n]
   have hlMax : 0 ≤ maxSmoothConst l := maxSmoothConst_nonneg l
   generalize hσ₁_eq : ‖W₁ - avgMat n‖ = σ₁ at hσ₁ ⊢
   generalize hσ₂_eq : ‖W₂ - avgMat n‖ = σ₂ at hσ₂ ⊢
-  generalize hlMax_eq : maxSmoothConst l = lMax at hlMax hμl ⊢
+  generalize hlMax_eq : maxSmoothConst l = lMax at hlMax ⊢
+  generalize hlBar_eq : avgSmoothConst l = lBar at hμlBar ⊢
   have hx' : st'.1 = kroneckerAction W₁ st.1 - st.2 := by
     rw [hstep_raw, ctaUGTStep_def]
   have hg' : st'.2 = kroneckerAction W₂ st.2 +
@@ -485,9 +503,9 @@ theorem ctaUGT_errorVec_succ_le {n m : ℕ} [NeZero n]
     linarith
   · have h2 : errorVec xstar st' 2 ≤
         α * lMax * errorVec xstar st 0 +
-        gdContractFactor α μ lMax * errorVec xstar st 2 := by
-      rw [← hlMax_eq]
-      exact errorVec_two_succ_le_of_avg_eq hμ (hlMax_eq ▸ hμl) hF hf hl hxstar hα
+        gdContractFactor α μ lBar * errorVec xstar st 2 := by
+      rw [← hlMax_eq, ← hlBar_eq]
+      exact errorVec_two_succ_le_of_avg_eq hμ (hlBar_eq ▸ hμlBar) hF hf hl hxstar hα
         st st' havg1_raw havg2_k_raw
     change errorVec xstar st' 2 ≤ _
     simp only [matrixG1_def, Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.of_apply]
@@ -504,7 +522,7 @@ theorem atcUGT_errorVec_succ_le {n m : ℕ} [NeZero n]
     {f : Fin n → EuclideanSpace ℝ (Fin m) → ℝ}
     {grad : Fin n → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m)}
     {μ : ℝ} {l : Fin n → ℝ≥0} {α β : ℝ}
-    (hμ : 0 < μ) (hμl : μ ≤ maxSmoothConst l)
+    (hμ : 0 < μ) (hμlBar : μ ≤ avgSmoothConst l)
     (hF : StrongConvexOn Set.univ μ (globalObj f))
     (hf : ∀ i x, HasGradientAt (f i) (grad i x) x)
     (hl : ∀ i, LipschitzWith (l i) (grad i))
@@ -512,7 +530,8 @@ theorem atcUGT_errorVec_succ_le {n m : ℕ} [NeZero n]
     (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (x₀ : AgentState n m) (k : ℕ) (i : Fin 3) :
     errorVec xstar (atcUGTSeq W₁ W₂ grad α β x₀ (k + 1)) i ≤
-      Matrix.mulVec (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ α β)
+      Matrix.mulVec (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+        (maxSmoothConst l) (avgSmoothConst l) μ α β)
         (errorVec xstar (atcUGTSeq W₁ W₂ grad α β x₀ k)) i := by
   have havg1_raw : agentAvg (atcUGTSeq W₁ W₂ grad α β x₀ (k + 1)).1 =
       agentAvg (atcUGTSeq W₁ W₂ grad α β x₀ k).1 -
@@ -534,7 +553,8 @@ theorem atcUGT_errorVec_succ_le {n m : ℕ} [NeZero n]
   have hlMax : 0 ≤ maxSmoothConst l := maxSmoothConst_nonneg l
   generalize hσ₁_eq : ‖W₁ - avgMat n‖ = σ₁ at hσ₁ ⊢
   generalize hσ₂_eq : ‖W₂ - avgMat n‖ = σ₂ at hσ₂ ⊢
-  generalize hlMax_eq : maxSmoothConst l = lMax at hlMax hμl ⊢
+  generalize hlMax_eq : maxSmoothConst l = lMax at hlMax ⊢
+  generalize hlBar_eq : avgSmoothConst l = lBar at hμlBar ⊢
   have hx' : st'.1 = kroneckerAction W₁ (st.1 - st.2) := by
     rw [hstep_raw, atcUGTStep_def]
   have hg' : st'.2 = kroneckerAction W₂ st.2 +
@@ -665,9 +685,9 @@ theorem atcUGT_errorVec_succ_le {n m : ℕ} [NeZero n]
     linarith
   · have h2 : errorVec xstar st' 2 ≤
         α * lMax * errorVec xstar st 0 +
-        gdContractFactor α μ lMax * errorVec xstar st 2 := by
-      rw [← hlMax_eq]
-      exact errorVec_two_succ_le_of_avg_eq hμ (hlMax_eq ▸ hμl) hF hf hl hxstar hα
+        gdContractFactor α μ lBar * errorVec xstar st 2 := by
+      rw [← hlMax_eq, ← hlBar_eq]
+      exact errorVec_two_succ_le_of_avg_eq hμ (hlBar_eq ▸ hμlBar) hF hf hl hxstar hα
         st st' havg1_raw havg2_k_raw
     change errorVec xstar st' 2 ≤ _
     simp only [matrixG2_def, Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.of_apply]
@@ -782,25 +802,95 @@ theorem norm_sub_consensusVec_le_of_errorVec_le_pow {n m : ℕ}
   obtain ⟨C₁, hC₁, hbound₁⟩ := hrate θ₁ hθ₁_gt
   exact ⟨hrate, ⟨θ₁, hθ₁_mem, C₁, hC₁, hbound₁⟩⟩
 
+/-- **Direct Perron-root R-linear convergence for irreducible $3 \times 3$ comparison matrices**:
+if $G$ is entrywise nonnegative and irreducible, and $0 \le \mathbf{e}^k \le G^k \mathbf{e}^0$ for
+all $k$, then $\rho(G) > 0$ and there exists $C \ge 0$ such that
+$\|\mathbf{x}^k - \mathbf{1}_n \otimes x^*\| \le C \rho(G)^k$ for all $k \ge 0$. -/
+theorem norm_sub_consensusVec_le_perronRoot_pow_of_isIrreducible {n m : ℕ}
+    {G : Matrix (Fin 3) (Fin 3) ℝ}
+    (hG_nonneg : ∀ i j, 0 ≤ G i j) (hG_irr : G.IsIrreducible)
+    {xstar : EuclideanSpace ℝ (Fin m)}
+    {seq : ℕ → AgentState n m × AgentState n m}
+    (hbound : ∀ k i, 0 ≤ errorVec xstar (seq k) i ∧
+      errorVec xstar (seq k) i ≤ Matrix.mulVec (G ^ k) (errorVec xstar (seq 0)) i) :
+    0 < G.perronRoot ∧
+    ∃ C ≥ 0, ∀ k : ℕ,
+      ‖(seq k).1 - consensusVec n xstar‖ ≤ C * G.perronRoot ^ k := by
+  obtain ⟨r, hr_pos, hr_eq, v, _, hv_pos, _, hGv, _, _⟩ :=
+    hG_irr.exists_normalized_perron_eigenvectors
+  have hG_pow_v : ∀ k : ℕ, Matrix.mulVec (G ^ k) v = (r ^ k) • v := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, hGv, smul_smul, ← pow_succ]
+  have hG_pow_nonneg : ∀ k : ℕ, ∀ i j : Fin 3, 0 ≤ (G ^ k) i j := by
+    intro k
+    induction k with
+    | zero =>
+      intro i j
+      by_cases hij : i = j <;> simp [hij]
+    | succ k ih =>
+      intro i j
+      rw [pow_succ, Matrix.mul_apply]
+      exact Finset.sum_nonneg fun m _ ↦ mul_nonneg (ih i m) (hG_nonneg m j)
+  let c : ℝ := ∑ j : Fin 3, errorVec xstar (seq 0) j / v j
+  have hc_nonneg : 0 ≤ c :=
+    Finset.sum_nonneg fun j _ ↦ div_nonneg (errorVec_nonneg xstar (seq 0) j) (hv_pos j).le
+  have he0_le : ∀ j : Fin 3, errorVec xstar (seq 0) j ≤ c * v j := fun j ↦ by
+    have hj_le : errorVec xstar (seq 0) j / v j ≤ c :=
+      Finset.single_le_sum (fun m _ ↦ div_nonneg (errorVec_nonneg xstar (seq 0) m) (hv_pos m).le)
+        (Finset.mem_univ j)
+    calc
+      errorVec xstar (seq 0) j
+          = (errorVec xstar (seq 0) j / v j) * v j := by
+            field_simp [(hv_pos j).ne']
+      _ ≤ c * v j := mul_le_mul_of_nonneg_right hj_le (hv_pos j).le
+  have hcoord : ∀ (k : ℕ) (i : Fin 3),
+      errorVec xstar (seq k) i ≤ c * (r ^ k * v i) := fun k i ↦ by
+    calc
+      errorVec xstar (seq k) i
+          ≤ Matrix.mulVec (G ^ k) (errorVec xstar (seq 0)) i := (hbound k i).2
+      _ = ∑ j : Fin 3, (G ^ k) i j * errorVec xstar (seq 0) j := rfl
+      _ ≤ ∑ j : Fin 3, (G ^ k) i j * (c * v j) := by
+          refine Finset.sum_le_sum fun j _ ↦ ?_
+          exact mul_le_mul_of_nonneg_left (he0_le j) (hG_pow_nonneg k i j)
+      _ = c * Matrix.mulVec (G ^ k) v i := by
+          simp only [Matrix.mulVec, dotProduct, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
+          ring
+      _ = c * (r ^ k * v i) := by rw [hG_pow_v k]; rfl
+  refine ⟨hr_eq ▸ hr_pos, c * (v 0 + v 2),
+    mul_nonneg hc_nonneg (add_pos (hv_pos 0) (hv_pos 2)).le, fun k ↦ ?_⟩
+  calc
+    ‖(seq k).1 - consensusVec n xstar‖
+        ≤ errorVec xstar (seq k) 0 + errorVec xstar (seq k) 2 :=
+          norm_sub_consensusVec_le_errorVec_add xstar (seq k)
+    _ ≤ c * (r ^ k * v 0) + c * (r ^ k * v 2) := add_le_add (hcoord k 0) (hcoord k 2)
+    _ = (c * (v 0 + v 2)) * G.perronRoot ^ k := by
+        rw [← hr_eq]
+        ring
+
 end IteratedConvergence
 
 section MainConvergenceTheorems
 
-/-- **Theorem 1 (`\label{the1}`, spectral-radius form)**:
+/-- **Theorem 1 (spectral-radius form)**:
 suppose $W_1, W_2$ are primitive and doubly stochastic with
 $\sigma_1 = \|W_1 - \frac{1}{n}\mathbf{1}\mathbf{1}^\top\| \in (0, 1)$ and
 $\sigma_2 = \|W_2 - \frac{1}{n}\mathbf{1}\mathbf{1}^\top\| \in (0, 1)$, $F$ is $\mu$-strongly
 convex ($\mu > 0$), each $f_i$ has $l_i$-Lipschitz gradient, and $\alpha > 0$, $\beta \ge 0$
-satisfy $\rho(G_1(\alpha, \beta)) < 1$. Then $F$ has a unique global minimizer $x^*$, and for
-every initialization $\mathbf{x}^0$, the CTA-UGT iterates $\mathbf{x}^k$ converge R-linearly to
-$\mathbf{1}_n \otimes x^*$ at rate $O(\rho(G_1(\alpha, \beta))^k)$. -/
+satisfy $\rho(G_1(\alpha, \beta)) < 1$. Then $F$ has a unique global minimizer $x^*$,
+$\rho(G_1(\alpha, \beta)) \in (0, 1)$, and for every initialization $\mathbf{x}^0$, the CTA-UGT
+iterates $\mathbf{x}^k$ converge R-linearly to $\mathbf{1}_n \otimes x^*$ at rate
+$O(\rho(G_1(\alpha, \beta))^k)$. -/
 theorem ctaUGT_linear_convergence_of_perronRoot_lt_one {n m : ℕ} [NeZero n] [NeZero m]
     {W₁ W₂ : Matrix (Fin n) (Fin n) ℝ}
     (hW₁ : W₁ ∈ doublyStochastic ℝ (Fin n))
     (hW₂ : W₂ ∈ doublyStochastic ℝ (Fin n))
     (_hW₁_prim : W₁.IsPrimitive)
     (_hW₂_prim : W₂.IsPrimitive)
-    (_hσ₁ : ‖W₁ - avgMat n‖ ∈ Set.Ioo (0 : ℝ) 1)
+    (hσ₁ : ‖W₁ - avgMat n‖ ∈ Set.Ioo (0 : ℝ) 1)
     (_hσ₂ : ‖W₂ - avgMat n‖ ∈ Set.Ioo (0 : ℝ) 1)
     {f : Fin n → EuclideanSpace ℝ (Fin m) → ℝ}
     {grad : Fin n → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m)}
@@ -810,26 +900,35 @@ theorem ctaUGT_linear_convergence_of_perronRoot_lt_one {n m : ℕ} [NeZero n] [N
     (hf : ∀ i x, HasGradientAt (f i) (grad i x) x)
     (hl : ∀ i, LipschitzWith (l i) (grad i))
     (hα : 0 < α) (hβ : 0 ≤ β)
-    (hρ : (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ α β).perronRoot < 1) :
+    (hρ : (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+      (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot < 1) :
     (∃! xstar, IsMinOn (globalObj f) Set.univ xstar) ∧
+    (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+      (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot ∈ Set.Ioo (0 : ℝ) 1 ∧
     ∀ xstar, IsMinOn (globalObj f) Set.univ xstar →
       ∀ x₀ : AgentState n m,
-        (∀ θ > (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ α β).perronRoot,
-          ∃ C ≥ 0, ∀ k : ℕ,
-            ‖(ctaUGTSeq W₁ W₂ grad α β x₀ k).1 - consensusVec n xstar‖ ≤ C * θ ^ k) ∧
-        (∃ ρ ∈ Set.Ioo (0 : ℝ) 1, ∃ C ≥ 0, ∀ k : ℕ,
-          ‖(ctaUGTSeq W₁ W₂ grad α β x₀ k).1 - consensusVec n xstar‖ ≤ C * ρ ^ k) := by
-  have hμl : μ ≤ maxSmoothConst l := mu_le_maxSmoothConst_of_neZero hF hf hl
-  have hG_nonneg := matrixG1_nonneg (μ := μ) (norm_nonneg (W₁ - avgMat n))
-    (norm_nonneg (W₂ - avgMat n)) (maxSmoothConst_nonneg l) hα.le hβ
-  refine ⟨existsUnique_isMinOn_of_strongConvexOn hμ hF, fun xstar hxstar x₀ ↦ ?_⟩
+        ∃ C ≥ 0, ∀ k : ℕ,
+          ‖(ctaUGTSeq W₁ W₂ grad α β x₀ k).1 - consensusVec n xstar‖ ≤
+            C * (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+              (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot ^ k := by
+  have hμlBar : μ ≤ avgSmoothConst l := mu_le_avgSmoothConst_of_neZero hF hf hl
+  have hμl : μ ≤ maxSmoothConst l := hμlBar.trans (avgSmoothConst_le_maxSmoothConst l)
+  have hlMax_pos : 0 < maxSmoothConst l := lt_of_lt_of_le hμ hμl
+  have hG_nonneg := matrixG1_nonneg (lBar := avgSmoothConst l) (μ := μ)
+    (norm_nonneg (W₁ - avgMat n)) (norm_nonneg (W₂ - avgMat n)) hlMax_pos.le hα.le hβ
+  have hG_irr := matrixG1_isIrreducible (lBar := avgSmoothConst l) (μ := μ)
+    hσ₁.1 (norm_nonneg (W₂ - avgMat n)) hlMax_pos hα hβ
+  have hρ_pos : 0 < (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+      (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot :=
+    Matrix.perronRoot_pos_of_isIrreducible hG_irr
+  refine ⟨existsUnique_isMinOn_of_strongConvexOn hμ hF, ⟨hρ_pos, hρ⟩, fun xstar hxstar x₀ ↦ ?_⟩
   have hpow := errorVec_le_pow_mulVec hG_nonneg
     (fun k i ↦ errorVec_nonneg xstar (ctaUGTSeq W₁ W₂ grad α β x₀ k) i)
-    (fun k i ↦ ctaUGT_errorVec_succ_le hW₁ hW₂ hμ hμl hF hf hl hxstar hα.le hβ x₀ k i)
-  exact norm_sub_consensusVec_le_of_errorVec_le_pow hρ hpow
+    (fun k i ↦ ctaUGT_errorVec_succ_le hW₁ hW₂ hμ hμlBar hF hf hl hxstar hα.le hβ x₀ k i)
+  exact (norm_sub_consensusVec_le_perronRoot_pow_of_isIrreducible hG_nonneg hG_irr hpow).2
 
-/-- **Theorem 1 (`\label{the1}`, explicit step-size form)**:
-under Assumption 1 (`\label{W}`) and Assumption 2 (`\label{str}`), whenever
+/-- **Theorem 1 (explicit step-size form)**:
+under Assumption 1 and Assumption 2, whenever
 $0 \le \beta < \frac{(1-\sigma_1)(1-\sigma_2)}{\sigma_1(1+\sigma_2)}$ and
 $0 < \alpha < \mathrm{ctaAlphaUpperBound}(\sigma_1, \sigma_2, l, \mu, \beta)$, we have
 $\rho(G_1(\alpha, \beta)) < 1$ and the CTA-UGT iterates $\mathbf{x}^k$ converge R-linearly to
@@ -853,36 +952,41 @@ theorem ctaUGT_linear_convergence {n m : ℕ} [NeZero n] [NeZero m]
     (hβ : β < betaUpperBound ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖)
     (hα₀ : 0 < α)
     (hα : α < ctaAlphaUpperBound ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ β) :
-    (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ α β).perronRoot < 1 ∧
+    (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+      (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot < 1 ∧
     (∃! xstar, IsMinOn (globalObj f) Set.univ xstar) ∧
+    (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+      (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot ∈ Set.Ioo (0 : ℝ) 1 ∧
     ∀ xstar, IsMinOn (globalObj f) Set.univ xstar →
       ∀ x₀ : AgentState n m,
-        (∀ θ > (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ α β).perronRoot,
-          ∃ C ≥ 0, ∀ k : ℕ,
-            ‖(ctaUGTSeq W₁ W₂ grad α β x₀ k).1 - consensusVec n xstar‖ ≤ C * θ ^ k) ∧
-        (∃ ρ ∈ Set.Ioo (0 : ℝ) 1, ∃ C ≥ 0, ∀ k : ℕ,
-          ‖(ctaUGTSeq W₁ W₂ grad α β x₀ k).1 - consensusVec n xstar‖ ≤ C * ρ ^ k) := by
-  have hμl : μ ≤ maxSmoothConst l := mu_le_maxSmoothConst_of_neZero hF hf hl
-  have hρ : (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ α β).perronRoot < 1 :=
-    matrixG1_perronRoot_lt_one hσ₁ hσ₂ hμ hμl hβ₀ hβ hα₀ hα
+        ∃ C ≥ 0, ∀ k : ℕ,
+          ‖(ctaUGTSeq W₁ W₂ grad α β x₀ k).1 - consensusVec n xstar‖ ≤
+            C * (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+              (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot ^ k := by
+  have hμlBar : μ ≤ avgSmoothConst l := mu_le_avgSmoothConst_of_neZero hF hf hl
+  have hlBarl : avgSmoothConst l ≤ maxSmoothConst l := avgSmoothConst_le_maxSmoothConst l
+  have hρ : (matrixG1 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+      (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot < 1 :=
+    matrixG1_perronRoot_lt_one hσ₁ hσ₂ hμ hμlBar hlBarl hβ₀ hβ hα₀ hα
   exact ⟨hρ, ctaUGT_linear_convergence_of_perronRoot_lt_one hW₁ hW₂ hW₁_prim hW₂_prim
     hσ₁ hσ₂ hμ hF hf hl hα₀ hβ₀ hρ⟩
 
-/-- **Theorem 2 (`\label{the2}`, spectral-radius form)**:
+/-- **Theorem 2 (spectral-radius form)**:
 suppose $W_1, W_2$ are primitive and doubly stochastic with
 $\sigma_1 = \|W_1 - \frac{1}{n}\mathbf{1}\mathbf{1}^\top\| \in (0, 1)$ and
 $\sigma_2 = \|W_2 - \frac{1}{n}\mathbf{1}\mathbf{1}^\top\| \in (0, 1)$, $F$ is $\mu$-strongly
 convex ($\mu > 0$), each $f_i$ has $l_i$-Lipschitz gradient, and $\alpha > 0$, $\beta \ge 0$
-satisfy $\rho(G_2(\alpha, \beta)) < 1$. Then $F$ has a unique global minimizer $x^*$, and for
-every initialization $\mathbf{x}^0$, the ATC-UGT iterates $\mathbf{x}^k$ converge R-linearly to
-$\mathbf{1}_n \otimes x^*$ at rate $O(\rho(G_2(\alpha, \beta))^k)$. -/
+satisfy $\rho(G_2(\alpha, \beta)) < 1$. Then $F$ has a unique global minimizer $x^*$,
+$\rho(G_2(\alpha, \beta)) \in (0, 1)$, and for every initialization $\mathbf{x}^0$, the ATC-UGT
+iterates $\mathbf{x}^k$ converge R-linearly to $\mathbf{1}_n \otimes x^*$ at rate
+$O(\rho(G_2(\alpha, \beta))^k)$. -/
 theorem atcUGT_linear_convergence_of_perronRoot_lt_one {n m : ℕ} [NeZero n] [NeZero m]
     {W₁ W₂ : Matrix (Fin n) (Fin n) ℝ}
     (hW₁ : W₁ ∈ doublyStochastic ℝ (Fin n))
     (hW₂ : W₂ ∈ doublyStochastic ℝ (Fin n))
     (_hW₁_prim : W₁.IsPrimitive)
     (_hW₂_prim : W₂.IsPrimitive)
-    (_hσ₁ : ‖W₁ - avgMat n‖ ∈ Set.Ioo (0 : ℝ) 1)
+    (hσ₁ : ‖W₁ - avgMat n‖ ∈ Set.Ioo (0 : ℝ) 1)
     (_hσ₂ : ‖W₂ - avgMat n‖ ∈ Set.Ioo (0 : ℝ) 1)
     {f : Fin n → EuclideanSpace ℝ (Fin m) → ℝ}
     {grad : Fin n → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m)}
@@ -892,26 +996,35 @@ theorem atcUGT_linear_convergence_of_perronRoot_lt_one {n m : ℕ} [NeZero n] [N
     (hf : ∀ i x, HasGradientAt (f i) (grad i x) x)
     (hl : ∀ i, LipschitzWith (l i) (grad i))
     (hα : 0 < α) (hβ : 0 ≤ β)
-    (hρ : (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ α β).perronRoot < 1) :
+    (hρ : (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+      (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot < 1) :
     (∃! xstar, IsMinOn (globalObj f) Set.univ xstar) ∧
+    (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+      (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot ∈ Set.Ioo (0 : ℝ) 1 ∧
     ∀ xstar, IsMinOn (globalObj f) Set.univ xstar →
       ∀ x₀ : AgentState n m,
-        (∀ θ > (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ α β).perronRoot,
-          ∃ C ≥ 0, ∀ k : ℕ,
-            ‖(atcUGTSeq W₁ W₂ grad α β x₀ k).1 - consensusVec n xstar‖ ≤ C * θ ^ k) ∧
-        (∃ ρ ∈ Set.Ioo (0 : ℝ) 1, ∃ C ≥ 0, ∀ k : ℕ,
-          ‖(atcUGTSeq W₁ W₂ grad α β x₀ k).1 - consensusVec n xstar‖ ≤ C * ρ ^ k) := by
-  have hμl : μ ≤ maxSmoothConst l := mu_le_maxSmoothConst_of_neZero hF hf hl
-  have hG_nonneg := matrixG2_nonneg (μ := μ) (norm_nonneg (W₁ - avgMat n))
-    (norm_nonneg (W₂ - avgMat n)) (maxSmoothConst_nonneg l) hα.le hβ
-  refine ⟨existsUnique_isMinOn_of_strongConvexOn hμ hF, fun xstar hxstar x₀ ↦ ?_⟩
+        ∃ C ≥ 0, ∀ k : ℕ,
+          ‖(atcUGTSeq W₁ W₂ grad α β x₀ k).1 - consensusVec n xstar‖ ≤
+            C * (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+              (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot ^ k := by
+  have hμlBar : μ ≤ avgSmoothConst l := mu_le_avgSmoothConst_of_neZero hF hf hl
+  have hμl : μ ≤ maxSmoothConst l := hμlBar.trans (avgSmoothConst_le_maxSmoothConst l)
+  have hlMax_pos : 0 < maxSmoothConst l := lt_of_lt_of_le hμ hμl
+  have hG_nonneg := matrixG2_nonneg (lBar := avgSmoothConst l) (μ := μ)
+    (norm_nonneg (W₁ - avgMat n)) (norm_nonneg (W₂ - avgMat n)) hlMax_pos.le hα.le hβ
+  have hG_irr := matrixG2_isIrreducible (lBar := avgSmoothConst l) (μ := μ)
+    hσ₁.1 (norm_nonneg (W₂ - avgMat n)) hlMax_pos hα hβ
+  have hρ_pos : 0 < (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+      (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot :=
+    Matrix.perronRoot_pos_of_isIrreducible hG_irr
+  refine ⟨existsUnique_isMinOn_of_strongConvexOn hμ hF, ⟨hρ_pos, hρ⟩, fun xstar hxstar x₀ ↦ ?_⟩
   have hpow := errorVec_le_pow_mulVec hG_nonneg
     (fun k i ↦ errorVec_nonneg xstar (atcUGTSeq W₁ W₂ grad α β x₀ k) i)
-    (fun k i ↦ atcUGT_errorVec_succ_le hW₁ hW₂ hμ hμl hF hf hl hxstar hα.le hβ x₀ k i)
-  exact norm_sub_consensusVec_le_of_errorVec_le_pow hρ hpow
+    (fun k i ↦ atcUGT_errorVec_succ_le hW₁ hW₂ hμ hμlBar hF hf hl hxstar hα.le hβ x₀ k i)
+  exact (norm_sub_consensusVec_le_perronRoot_pow_of_isIrreducible hG_nonneg hG_irr hpow).2
 
-/-- **Theorem 2 (`\label{the2}`, explicit step-size form)**:
-under Assumption 1 (`\label{W}`) and Assumption 2 (`\label{str}`), whenever
+/-- **Theorem 2 (explicit step-size form)**:
+under Assumption 1 and Assumption 2, whenever
 $0 \le \beta < \frac{(1-\sigma_1)(1-\sigma_2)}{\sigma_1(1+\sigma_2)}$ and
 $0 < \alpha < \mathrm{atcAlphaUpperBound}(\sigma_1, \sigma_2, l, \mu, \beta)$, we have
 $\rho(G_2(\alpha, \beta)) < 1$ and the ATC-UGT iterates $\mathbf{x}^k$ converge R-linearly to
@@ -935,18 +1048,22 @@ theorem atcUGT_linear_convergence {n m : ℕ} [NeZero n] [NeZero m]
     (hβ : β < betaUpperBound ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖)
     (hα₀ : 0 < α)
     (hα : α < atcAlphaUpperBound ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ β) :
-    (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ α β).perronRoot < 1 ∧
+    (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+      (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot < 1 ∧
     (∃! xstar, IsMinOn (globalObj f) Set.univ xstar) ∧
+    (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+      (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot ∈ Set.Ioo (0 : ℝ) 1 ∧
     ∀ xstar, IsMinOn (globalObj f) Set.univ xstar →
       ∀ x₀ : AgentState n m,
-        (∀ θ > (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ α β).perronRoot,
-          ∃ C ≥ 0, ∀ k : ℕ,
-            ‖(atcUGTSeq W₁ W₂ grad α β x₀ k).1 - consensusVec n xstar‖ ≤ C * θ ^ k) ∧
-        (∃ ρ ∈ Set.Ioo (0 : ℝ) 1, ∃ C ≥ 0, ∀ k : ℕ,
-          ‖(atcUGTSeq W₁ W₂ grad α β x₀ k).1 - consensusVec n xstar‖ ≤ C * ρ ^ k) := by
-  have hμl : μ ≤ maxSmoothConst l := mu_le_maxSmoothConst_of_neZero hF hf hl
-  have hρ : (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖ (maxSmoothConst l) μ α β).perronRoot < 1 :=
-    matrixG2_perronRoot_lt_one hσ₁ hσ₂ hμ hμl hβ₀ hβ hα₀ hα
+        ∃ C ≥ 0, ∀ k : ℕ,
+          ‖(atcUGTSeq W₁ W₂ grad α β x₀ k).1 - consensusVec n xstar‖ ≤
+            C * (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+              (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot ^ k := by
+  have hμlBar : μ ≤ avgSmoothConst l := mu_le_avgSmoothConst_of_neZero hF hf hl
+  have hlBarl : avgSmoothConst l ≤ maxSmoothConst l := avgSmoothConst_le_maxSmoothConst l
+  have hρ : (matrixG2 ‖W₁ - avgMat n‖ ‖W₂ - avgMat n‖
+      (maxSmoothConst l) (avgSmoothConst l) μ α β).perronRoot < 1 :=
+    matrixG2_perronRoot_lt_one hσ₁ hσ₂ hμ hμlBar hlBarl hβ₀ hβ hα₀ hα
   exact ⟨hρ, atcUGT_linear_convergence_of_perronRoot_lt_one hW₁ hW₂ hW₁_prim hW₂_prim
     hσ₁ hσ₂ hμ hF hf hl hα₀ hβ₀ hρ⟩
 
@@ -1125,12 +1242,12 @@ theorem ugt_concrete_quadratic_witness :
       (hasGradientAt_globalObj' hgrad) ((2 / 3 : ℝ) • e₀)).mpr ?_
     simp only [globalGrad_def, Fin.sum_univ_two, grad, h10, ↓reduceIte]
     module
-  obtain ⟨_, _, hcta_conv⟩ := ctaUGT_linear_convergence hW_ds hW_ds hW_prim hW_prim
+  obtain ⟨_, _, hcta_mem, hcta_conv⟩ := ctaUGT_linear_convergence hW_ds hW_ds hW_prim hW_prim
     hσ_mem hσ_mem zero_lt_one hF_sc hgrad hlip (by norm_num [β]) hβ_lt_W (by norm_num [α]) hα_cta
-  obtain ⟨_, _, hatc_conv⟩ := atcUGT_linear_convergence hW_ds hW_ds hW_prim hW_prim
+  obtain ⟨_, _, hatc_mem, hatc_conv⟩ := atcUGT_linear_convergence hW_ds hW_ds hW_prim hW_prim
     hσ_mem hσ_mem zero_lt_one hF_sc hgrad hlip (by norm_num [β]) hβ_lt_W (by norm_num [α]) hα_atc
   exact ⟨hW_ds, hW_prim, hσ_eq, hσ_mem, hF_sc, hgrad, hlip, hβ_lt, hα_lt,
-    (hcta_conv _ hxstar_min 0).2, (hatc_conv _ hxstar_min 0).2⟩
+    ⟨_, hcta_mem, hcta_conv _ hxstar_min 0⟩, ⟨_, hatc_mem, hatc_conv _ hxstar_min 0⟩⟩
 
 end ConcreteWitness
 

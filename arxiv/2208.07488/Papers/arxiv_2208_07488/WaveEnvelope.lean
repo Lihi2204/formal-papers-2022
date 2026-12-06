@@ -25,7 +25,7 @@ import Papers.arxiv_2208_07488.CostProperties
 /-!
 # Propagating Waves and the Wave Envelope for `arXiv:2208.07488`
 
-Formalizes Section 4.1 (`sec:CLRDisc`, L961–1097) of *Kinodynamic Control Systems and
+Formalizes Section 5.1 (`sec:CLRDisc`, L961–1097) of *Kinodynamic Control Systems and
 Discontinuities in Clearance* (`arXiv:2208.07488` v1).
 
 ## Main declarations

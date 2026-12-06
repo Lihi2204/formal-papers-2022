@@ -293,7 +293,7 @@ theorem hasMeirMoserPackingWithEmptyBox_def (N : ℕ) (wE hE : ℝ) :
               (Set.Ioo xE (xE + wE) ×ˢ Set.Ioo yE (yE + hE))) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasMeirMoserPackingWithEmptyBox_iff {N : ℕ} {wE hE : ℝ} :
     HasMeirMoserPackingWithEmptyBox N wE hE ↔
       0 < wE ∧ 0 < hE ∧

@@ -34,18 +34,18 @@ standard Lean axioms:
    `threeVarBracket_{zero,two,one}_neg_of_eq`, `threeVarField_{zero,two,one}_neg_of_eq`, and
    `logThreeVarField_{zero,two,one}_neg_of_eq_log` showing strict negativity on each prism
    face—for all `y > 0` (`v₂ ∈ ℝ`) on the `x = a` and `z = c` faces, and for `x ≤ a, z ≤ c` on
-   the `y = b` face (`Gumilev9.tex`, Remark `rst1`, lines 399–406).
+   the `y = b` face (`Gumilev9.tex`, Remark 7.1, lines 399–406).
 3. **Radial prism projection and truncated log-field**: `prismGauge`, `radialPrismProj`, and
    `truncatedLogThreeVarField`, proving prism invariance, boundary attainment, global Lipschitz
    regularity of `v ↦ expVec (radialPrismProj a b c v)` and `truncatedLogThreeVarField p a b c`,
    and uniform boundedness `norm_truncatedLogThreeVarField_le` (`Gumilev9.tex`, lines 408–429).
 4. **Expanding sequence of prisms (Appendix Condition 7.1)**: `IsPrismSequence`, explicit
    recursive construction `prismSeq`, existence `exists_isPrismSequence`, and exhaustion
-   `iUnion_logPrism_eq_univ` (`Gumilev9.tex`, Condition `con1`, lines 440–478).
+   `iUnion_logPrism_eq_univ` (`Gumilev9.tex`, Condition 7.1, lines 440–478).
 5. **Global forward well-posedness on `[0, ∞)` (Appendix Remark 7.2)**: global existence,
    uniqueness, prism invariance, strict positivity, and uniform boundedness on `[0, ∞)` for the
    logarithmic system (9) (`existsUnique_global_logThreeVarField`) and the original three-variable
-   ethnogenesis system (7) (`existsUnique_global_threeVarField`) (`Gumilev9.tex`, Remark `rode`,
+   ethnogenesis system (7) (`existsUnique_global_threeVarField`) (`Gumilev9.tex`, Remark 7.2,
    lines 431–436).
 
 ## Main declarations
@@ -62,7 +62,7 @@ standard Lean axioms:
   `Papers.arxiv_2201_12873.threeVarBracket_one_neg_of_eq`,
   `Papers.arxiv_2201_12873.threeVarField_one_neg_of_eq`,
   `Papers.arxiv_2201_12873.logThreeVarField_one_neg_of_eq_log`: inward-pointing drift on the
-  three faces for (7) and (8)–(9) (`Gumilev9.tex`, Remark `rst1`).
+  three faces for (7) and (8)–(9) (`Gumilev9.tex`, Remark 7.1).
 * `Papers.arxiv_2201_12873.prismGauge`, `Papers.arxiv_2201_12873.radialPrismProj`,
   `Papers.arxiv_2201_12873.truncatedLogThreeVarField`,
   `Papers.arxiv_2201_12873.lipschitzWith_truncatedLogThreeVarField`,
@@ -71,24 +71,24 @@ standard Lean axioms:
 * `Papers.arxiv_2201_12873.IsPrismSequence`, `Papers.arxiv_2201_12873.prismSeq`,
   `Papers.arxiv_2201_12873.exists_isPrismSequence`,
   `Papers.arxiv_2201_12873.iUnion_logPrism_eq_univ`: expanding sequence of prisms (`Gumilev9.tex`,
-  Condition `con1`).
+  Condition 7.1).
 * `Papers.arxiv_2201_12873.existsUnique_global_logThreeVarField`,
   `Papers.arxiv_2201_12873.existsUnique_global_threeVarField`: global forward existence,
-  uniqueness, strict positivity, and boundedness on `[0, ∞)` (`Gumilev9.tex`, Remark `rode`).
+  uniqueness, strict positivity, and boundedness on `[0, ∞)` (`Gumilev9.tex`, Remark 7.2).
 
 ## Source correspondence
 
 * `Gumilev9.tex` (`arXiv:2201.12873v1`):
-  * Prism `Π` and inequalities `(e8pr)` (lines 370–397): `logPrism`, `IsValidPrismBounds`,
+  * Prism `Π` and inequality (13) (lines 370–397): `logPrism`, `IsValidPrismBounds`,
     `exists_validPrismBounds`.
-  * Remark `rst1` (lines 399–406): `threeVarBracket_{zero,two,one}_neg_of_eq`,
+  * Remark 7.1 (lines 399–406): `threeVarBracket_{zero,two,one}_neg_of_eq`,
     `threeVarField_{zero,two,one}_neg_of_eq`, `logThreeVarField_{zero,two,one}_neg_of_eq_log`.
   * Radial truncation outside `Π` (lines 408–429): `prismGauge`, `radialPrismProj`,
     `truncatedLogThreeVarField`, `lipschitzWith_truncatedLogThreeVarField`,
     `norm_truncatedLogThreeVarField_le`.
-  * Remark `rode` (lines 431–436): `existsUnique_global_logThreeVarField`,
+  * Remark 7.2 (lines 431–436): `existsUnique_global_logThreeVarField`,
     `existsUnique_global_threeVarField`.
-  * Condition `con1` and sequence construction (lines 440–478): `IsPrismSequence`, `prismSeq`,
+  * Condition 7.1 and sequence construction (lines 440–478): `IsPrismSequence`, `prismSeq`,
     `exists_isPrismSequence`, `iUnion_logPrism_eq_univ`.
 -/
 
@@ -129,7 +129,7 @@ theorem logPrism_mono {a₁ b₁ c₁ a₂ b₂ c₂ : ℝ} (ha₁ : 0 < a₁) (
     hv.2.2.trans (Real.log_le_log hc₁ hc)⟩
 
 /-- Admissibility condition on prism bounds `(a, b, c)` for parameters `p` and initial state `u₀`
-(`Gumilev9.tex`, lines 371–397, including equation `(e8pr)`). -/
+(`Gumilev9.tex`, lines 371–397, including equation (13)). -/
 @[expose] def IsValidPrismBounds (p : ThreeVarParams) (u₀ : Fin 3 → ℝ) (a b c : ℝ) : Prop :=
   (1 < a ∧ 1 < b ∧ 1 < c) ∧
   (u₀ 0 < a ∧ u₀ 1 < b ∧ u₀ 2 < c) ∧
@@ -229,7 +229,7 @@ end PrismBounds
 
 section BoundaryInequalities
 
-/-- Appendix Remark 7.1 (`rst1`, item 1) for the first square bracket in (7): when `u 0 = a`,
+/-- Appendix Remark 7.1 (item 1) for the first square bracket in (7): when `u 0 = a`,
 `0 < u 1`, and `u 2 ≤ c`, `threeVarBracket p u 0 < 0` for all `u 1 > 0`. -/
 theorem threeVarBracket_zero_neg_of_eq {p : ThreeVarParams} (hp : p.IsStandard) {a c : ℝ}
     (hface1 : ∀ z ≤ c, (1 - a) * (a - p.α₁) - p.β₁₂ * p.y₀ + p.β₁₃ * (z - p.z₀) < 0)
@@ -242,7 +242,7 @@ theorem threeVarBracket_zero_neg_of_eq {p : ThreeVarParams} (hp : p.IsStandard) 
   simp only [threeVarBracket_zero, hu0]
   linarith [hface1 (u 2) hu2]
 
-/-- Appendix Remark 7.1 (`rst1`, item 1) for the first component of (7): when `0 < a`, `u 0 = a`,
+/-- Appendix Remark 7.1 (item 1) for the first component of (7): when `0 < a`, `u 0 = a`,
 `0 < u 1`, and `u 2 ≤ c`, `threeVarField p u 0 < 0` for all `u 1 > 0`. -/
 theorem threeVarField_zero_neg_of_eq {p : ThreeVarParams} (hp : p.IsStandard) {a c : ℝ}
     (ha : 0 < a)
@@ -254,7 +254,7 @@ theorem threeVarField_zero_neg_of_eq {p : ThreeVarParams} (hp : p.IsStandard) {a
   simp only [threeVarField_apply, threeVarRate_zero, hu0]
   exact mul_neg_of_pos_of_neg (mul_pos hγ₁ ha) hbr
 
-/-- Appendix Remark 7.1 (`rst1`, item 1) for (8)–(9): when `v 0 = Real.log a` and
+/-- Appendix Remark 7.1 (item 1) for (8)–(9): when `v 0 = Real.log a` and
 `v 2 ≤ Real.log c`, `logThreeVarField p v 0 < 0` for all `v 1 : ℝ`. -/
 theorem logThreeVarField_zero_neg_of_eq_log {p : ThreeVarParams} (hp : p.IsStandard) {a c : ℝ}
     (ha : 0 < a) (hc : 0 < c)
@@ -268,7 +268,7 @@ theorem logThreeVarField_zero_neg_of_eq_log {p : ThreeVarParams} (hp : p.IsStand
   simp only [logThreeVarField_apply, threeVarRate_zero]
   exact mul_neg_of_pos_of_neg hγ₁ hbr
 
-/-- Appendix Remark 7.1 (`rst1`, item 2) for the third square bracket in (7): when `u 0 ≤ a`,
+/-- Appendix Remark 7.1 (item 2) for the third square bracket in (7): when `u 0 ≤ a`,
 `0 < u 1`, and `u 2 = c`, `threeVarBracket p u 2 < 0` for all `u 1 > 0`. -/
 theorem threeVarBracket_two_neg_of_eq {p : ThreeVarParams} (hp : p.IsStandard) {a c : ℝ}
     (hface3 : ∀ x ≤ a, (p.z₀ - c) * (c - p.α₂) + p.β₃₁ * x - p.β₃₂ * p.y₀ < 0)
@@ -281,7 +281,7 @@ theorem threeVarBracket_two_neg_of_eq {p : ThreeVarParams} (hp : p.IsStandard) {
   simp only [threeVarBracket_two, hu2]
   linarith [hface3 (u 0) hu0]
 
-/-- Appendix Remark 7.1 (`rst1`, item 2) for the third component of (7): when `0 < c`, `u 0 ≤ a`,
+/-- Appendix Remark 7.1 (item 2) for the third component of (7): when `0 < c`, `u 0 ≤ a`,
 `0 < u 1`, and `u 2 = c`, `threeVarField p u 2 < 0` for all `u 1 > 0`. -/
 theorem threeVarField_two_neg_of_eq {p : ThreeVarParams} (hp : p.IsStandard) {a c : ℝ}
     (hc : 0 < c)
@@ -293,7 +293,7 @@ theorem threeVarField_two_neg_of_eq {p : ThreeVarParams} (hp : p.IsStandard) {a 
   simp only [threeVarField_apply, threeVarRate_two, hu2]
   exact mul_neg_of_pos_of_neg (mul_pos hγ₃ hc) hbr
 
-/-- Appendix Remark 7.1 (`rst1`, item 2) for (8)–(9): when `v 0 ≤ Real.log a` and
+/-- Appendix Remark 7.1 (item 2) for (8)–(9): when `v 0 ≤ Real.log a` and
 `v 2 = Real.log c`, `logThreeVarField p v 2 < 0` for all `v 1 : ℝ`. -/
 theorem logThreeVarField_two_neg_of_eq_log {p : ThreeVarParams} (hp : p.IsStandard) {a c : ℝ}
     (ha : 0 < a) (hc : 0 < c)
@@ -307,7 +307,7 @@ theorem logThreeVarField_two_neg_of_eq_log {p : ThreeVarParams} (hp : p.IsStanda
   simp only [logThreeVarField_apply, threeVarRate_two]
   exact mul_neg_of_pos_of_neg hγ₃ hbr
 
-/-- Appendix Remark 7.1 (`rst1`, item 3) for the second square bracket in (7): when `u 0 ≤ a`,
+/-- Appendix Remark 7.1 (item 3) for the second square bracket in (7): when `u 0 ≤ a`,
 `u 1 = b`, and `u 2 ≤ c`, `threeVarBracket p u 1 < 0`. -/
 theorem threeVarBracket_one_neg_of_eq {p : ThreeVarParams} (hp : p.IsStandard) {a b c : ℝ}
     (hface2 : p.y₀ + p.β₂₁ * a + p.β₂₃ * (c - p.z₀) < b)
@@ -320,7 +320,7 @@ theorem threeVarBracket_one_neg_of_eq {p : ThreeVarParams} (hp : p.IsStandard) {
   simp only [threeVarBracket_one, hu1]
   linarith
 
-/-- Appendix Remark 7.1 (`rst1`, item 3) for the second component of (7): when `0 < b`, `u 0 ≤ a`,
+/-- Appendix Remark 7.1 (item 3) for the second component of (7): when `0 < b`, `u 0 ≤ a`,
 `u 1 = b`, and `u 2 ≤ c`, `threeVarField p u 1 < 0`. -/
 theorem threeVarField_one_neg_of_eq {p : ThreeVarParams} (hp : p.IsStandard) {a b c : ℝ}
     (hb : 0 < b) (hface2 : p.y₀ + p.β₂₁ * a + p.β₂₃ * (c - p.z₀) < b)
@@ -331,7 +331,7 @@ theorem threeVarField_one_neg_of_eq {p : ThreeVarParams} (hp : p.IsStandard) {a 
   simp only [threeVarField_apply, threeVarRate_one, hu1]
   exact mul_neg_of_pos_of_neg (mul_pos hγ₂ hb) hbr
 
-/-- Appendix Remark 7.1 (`rst1`, item 3) for (8)–(9): when `v 0 ≤ Real.log a`, `v 1 = Real.log b`,
+/-- Appendix Remark 7.1 (item 3) for (8)–(9): when `v 0 ≤ Real.log a`, `v 1 = Real.log b`,
 and `v 2 ≤ Real.log c`, `logThreeVarField p v 1 < 0`. -/
 theorem logThreeVarField_one_neg_of_eq_log {p : ThreeVarParams} (hp : p.IsStandard) {a b c : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -805,7 +805,7 @@ end RadialTruncation
 
 section PrismSequence
 
-/-- Appendix Condition 7.1 (, `Gumilev9.tex`, lines 440–450): an increasing
+/-- Appendix Condition 7.1 (`Gumilev9.tex`, lines 440–450): an increasing
 sequence of prisms `logPrism (a i) (b i) (c i)` with step `k > 0` such that on each annular
 collar between consecutive prisms, the corresponding bracket component of `threeVarBracket p` is
 strictly negative. -/
@@ -961,7 +961,7 @@ private lemma prismSeq_base_le (p : ThreeVarParams) (u₀ : Fin 3 → ℝ) (k : 
     nlinarith
 
 /-- Existence of an expanding prism sequence satisfying Appendix Condition 7.1 (`Gumilev9.tex`,
-Condition `con1`, lines 440–478) for every `p.IsStandard`, initial data `u₀`, and step `k > 0`. -/
+Condition 7.1, lines 440–478) for every `p.IsStandard`, initial data `u₀`, and step `k > 0`. -/
 theorem exists_isPrismSequence {p : ThreeVarParams} (hp : p.IsStandard) (u₀ : Fin 3 → ℝ)
     {k : ℝ} (hk : 0 < k) :
     ∃ a b c : ℕ → ℝ, IsPrismSequence p u₀ k a b c := by
@@ -1227,7 +1227,7 @@ private lemma strictAntiOn_Icc_of_hasDerivAt_neg {f f' : ℝ → ℝ} {s u : ℝ
 
 /-- Any forward solution `v` of `truncatedLogThreeVarField p a b c` starting strictly inside the
 open interior of `logPrism a b c` remains in `logPrism a b c` for all `t ∈ [0, ∞)` (`Gumilev9.tex`,
-Remark `rode`, lines 432–434). -/
+Remark 7.2, lines 432–434). -/
 theorem truncatedLogThreeVarField_solution_mem_logPrism {p : ThreeVarParams} (hp : p.IsStandard)
     {u₀ : Fin 3 → ℝ} {a b c : ℝ} (hvalid : IsValidPrismBounds p u₀ a b c)
     {v : ℝ → Fin 3 → ℝ} (hv : IsForwardSolution (truncatedLogThreeVarField p a b c) (logVec u₀) v)
@@ -1383,7 +1383,7 @@ theorem logThreeVarField_unique_on_Ici (p : ThreeVarParams) {v₀ : Fin 3 → �
       (hR₂ (mem_image_of_mem v₂ (Ico_subset_Icc_self hs))))
     (hv₁.eval_zero.trans hv₂.eval_zero.symm) ⟨ht, le_rfl⟩
 
-/-- Appendix Remark 7.2 (, `Gumilev9.tex`, lines 431–435): under the standing
+/-- Appendix Remark 7.2 (`Gumilev9.tex`, lines 431–435): under the standing
 parameter regime `p.IsStandard` and strictly positive initial populations `u₀ > 0`, the
 logarithmic ODE system (9) (`logThreeVarField p`) admits a unique forward solution `v` on
 `[0, ∞)` starting at `logVec u₀`, and `v t` remains inside `logPrism a b c` for all `t ≥ 0`. -/
@@ -1408,8 +1408,8 @@ theorem existsUnique_global_logThreeVarField {p : ThreeVarParams} (hp : p.IsStan
   exact ⟨a, b, c, v, hvalid, hv_sol, hv_mem,
     fun w hw ↦ logThreeVarField_unique_on_Ici p hw hv_sol⟩
 
-/-- Appendix Remark 7.2 (, `Gumilev9.tex`, lines 431–436 and 241–242): under the
-standing parameter regime `p.IsStandard` and strictly positive initial populations `u₀ > 0`, the
+/-- Appendix Remark 7.2 (`Gumilev9.tex`, lines 431–436 and 241–242): under the standing
+parameter regime `p.IsStandard` and strictly positive initial populations `u₀ > 0`, the
 three-variable deterministic ethnogenesis system (7) (`threeVarField p`) admits a unique forward
 solution `u` on `[0, ∞)` starting at `u₀`, and `u` is strictly positive and uniformly bounded on
 `[0, ∞)`. -/

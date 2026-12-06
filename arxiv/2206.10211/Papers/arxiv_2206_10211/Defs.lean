@@ -52,10 +52,10 @@ channel (MAC) power-control game and the disjoint-carrier water-filling game of
 ## Source correspondence
 
 Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
-- `\label{sec:model}` (`\label{eq:util_se}`, `\label{eq:pbudget}`): `macUtility`, `powerBudgetSet`.
-- `\label{sec:game-model}` (`\label{eq:wf}`, `\label{eq:Nash}`): `macWaterfillingStep`,
+- Section 2 (`arxiv.tex:179–191`, Eqs. (2), (4)): `macUtility`, `powerBudgetSet`.
+- Section 3 (`arxiv.tex:205–229`, Eqs. (5)–(6)): `macWaterfillingStep`,
   `IsMacWaterfilling`, `IsMulEpsNashEquilibriumOn`.
-- `\label{sec:theory}` (`\label{prop:DCWGequilibria}`): `disjointFeasibleSet`,
+- Section 6 (`arxiv.tex:366–372`, Proposition 1): `disjointFeasibleSet`,
   `IsDisjointCarrierNE`, `IsSubsetWaterfilling`.
 -/
 
@@ -102,7 +102,7 @@ lemma powerBudgetSet_def (Pbar : Fin N → ℝ) (n : Fin N) :
     powerBudgetSet (K := K) Pbar n = {q | (∀ k, 0 ≤ q k) ∧ ∑ k : Fin K, q k = Pbar n} := by
   unfold powerBudgetSet; rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_powerBudgetSet_iff {Pbar : Fin N → ℝ} {n : Fin N} {q : Fin K → ℝ} :
     q ∈ powerBudgetSet Pbar n ↔ (∀ k, 0 ≤ q k) ∧ ∑ k : Fin K, q k = Pbar n := by
   rw [powerBudgetSet_def]; rfl
@@ -131,7 +131,7 @@ lemma subsetBudgetSet_def (P : ℝ) (S : Finset (Fin K)) :
     subsetBudgetSet P S = {q | (∀ k, 0 ≤ q k) ∧ (∀ k, k ∉ S → q k = 0) ∧ ∑ k ∈ S, q k = P} := by
   unfold subsetBudgetSet; rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_subsetBudgetSet_iff {P : ℝ} {S : Finset (Fin K)} {q : Fin K → ℝ} :
     q ∈ subsetBudgetSet P S ↔
       (∀ k, 0 ≤ q k) ∧ (∀ k, k ∉ S → q k = 0) ∧ ∑ k ∈ S, q k = P := by
@@ -255,7 +255,7 @@ lemma disjointFeasibleSet_def (Pbar : Fin N → ℝ) (p : Fin N → Fin K → �
       {q ∈ powerBudgetSet Pbar i | ∀ k : Fin K, (∃ j ≠ i, 0 < p j k) → q k = 0} := by
   unfold disjointFeasibleSet; rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_disjointFeasibleSet_iff {Pbar : Fin N → ℝ} {p : Fin N → Fin K → ℝ} {i : Fin N}
     {q : Fin K → ℝ} :
     q ∈ disjointFeasibleSet Pbar p i ↔

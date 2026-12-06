@@ -1,36 +1,46 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v1),
+André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v5),
 https://arxiv.org/abs/2212.03171. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
 authors is implied. See README.md. -/
 
-public import Papers.arxiv_2212_03171.Operators
+public import Papers.arxiv_2212_03171.OneDimConvergence
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Worked One-Dimensional Exponential Taylor Series Examples (`arXiv:2212.03171v1`)
+# Worked One-Dimensional Exponential Taylor Series Examples (`arXiv:2212.03171v5`)
 
 This module formalizes the worked one-dimensional exponential Taylor series expansions from
-Example 1 and the linear/logarithmic part of Example 2 in `arXiv:2212.03171v1`:
+Example 1, Example 2, and the linear/logarithmic part of Example 3 in `arXiv:2212.03171v5`:
 1. The $1$-periodic exponential Taylor expansion of $\cos(2\pi x)$ for $\lambda = 2\pi i$ centered
-   at $x_0 = 0$ on $|x| < 1 / 6$.
-2. The exponential Taylor expansions of the linear function $a(x) = x$ for $\lambda = 2\pi i$ on
+   at $x_0 = 0$ on $|x| < 1 / 6$ (Example 1).
+2. The exponential Taylor expansion of $\log(1 - e^{ix})$ for $\lambda = i$ centered at
+   $x_0 = \pi$ on $|x - \pi| < 1 / 3$ (Example 2).
+3. The exponential Taylor expansions of the linear function $a(x) = x$ for $\lambda = 2\pi i$ on
    $|x| \le 1 / 6$ (ordered partial sums) and $|x| < 1 / 6$ (unconditional `HasSum`), and for
    $\lambda = \log k$ ($1 < k \in \mathbb{N}$) on $k^x - 1 < 1$, together with the specialization
-   at $x = -1$ yielding $\sum_{j=1}^{\infty} \frac{1}{j}\left(\frac{k-1}{k}\right)^j = \log k$.
+   at $x = -1$ yielding $\sum_{j=1}^{\infty} \frac{1}{j}\left(\frac{k-1}{k}\right)^j = \log k$
+   (Example 3, first half).
 
-The Stirling-number infinite series identities from the second half of Example 2 and the disproof of
-the alternating-sign formula on line 151 live in `Papers.«arxiv-2212.03171».StirlingSeries`.
+The Stirling-number infinite series identities from the second half of Example 3 and the disproof of
+the alternating-sign formula on line 194 live in `Papers.arxiv_2212_03171.StirlingSeries`.
 
 ## Main declarations
 
 - `iterExpDeriv_cos_two_pi`, `hasSum_cos_two_pi_exp_series`, `cos_two_pi_eq_one_add_tsum`,
   `hasSum_expTaylorTerm_cos_two_pi`: iterated $(2\pi i)$-exponential derivatives of
   $t \mapsto \cos(2\pi t)$ and convergence of the $1$-periodic cosine expansion for $|x| < 1 / 6$.
+- `iterExpDeriv_log_one_sub_exp`, `iterExpDeriv_log_one_sub_exp_pi`,
+  `hasSum_log_one_sub_exp_series`, `log_one_sub_exp_eq_log_two_add_tsum`,
+  `hasSum_expTaylorTerm_log_one_sub_exp`: iterated $i$-exponential derivatives of
+  $t \mapsto \log(1 - e^{it})$ on $(0, 2\pi)$ and convergence of the $\log(1 - e^{ix})$ expansion
+  around $x_0 = \pi$ for $|x - \pi| < 1 / 3$.
 - `iterExpDeriv_ofReal_id`, `iterExpDeriv_ofReal_id_two_pi_I`, `iterExpDeriv_ofReal_id_log_nat`:
   iterated $\lambda$-exponential derivatives of $t \mapsto t$ for general $\lambda \in \mathbb{C}$,
   $\lambda = 2\pi i$, and $\lambda = \log k$.
@@ -45,13 +55,16 @@ the alternating-sign formula on line 151 live in `Papers.«arxiv-2212.03171».St
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.03171v1`):
-  - Example 1 (lines 107–117): `iterExpDeriv_cos_two_pi`, `hasSum_cos_two_pi_exp_series`,
+- `main.tex` (`arXiv:2212.03171v5`):
+  - Example 1 (lines 117–136): `iterExpDeriv_cos_two_pi`, `hasSum_cos_two_pi_exp_series`,
     `cos_two_pi_eq_one_add_tsum`, `hasSum_expTaylorTerm_cos_two_pi`.
-  - Example 2, linear function with $\lambda = 2\pi i$ (lines 127–135): `iterExpDeriv_ofReal_id`,
+  - Example 2 (lines 138–150): `iterExpDeriv_log_one_sub_exp`,
+    `iterExpDeriv_log_one_sub_exp_pi`, `hasSum_log_one_sub_exp_series`,
+    `log_one_sub_exp_eq_log_two_add_tsum`, `hasSum_expTaylorTerm_log_one_sub_exp`.
+  - Example 3, linear function with $\lambda = 2\pi i$ (lines 171–179): `iterExpDeriv_ofReal_id`,
     `iterExpDeriv_ofReal_id_two_pi_I`, `tendsto_sum_id_two_pi_I_of_abs_le_div_six`,
     `hasSum_id_two_pi_I_of_abs_lt_div_six`, `hasSum_expTaylorTerm_id_two_pi_I_of_abs_lt_div_six`.
-  - Example 2, linear function with $\lambda = \log k$ (lines 137–146):
+  - Example 3, linear function with $\lambda = \log k$ (lines 180–189):
     `iterExpDeriv_ofReal_id_log_nat`, `hasSum_id_log_nat`, `tsum_id_log_nat`,
     `hasSum_expTaylorTerm_id_log_nat`, `hasSum_div_mul_sub_one_div_pow_eq_log`,
     `tsum_div_mul_sub_one_div_pow_eq_log`.
@@ -679,6 +692,406 @@ theorem tsum_div_mul_sub_one_div_pow_eq_log {k : ℕ} (hk : 1 < k) :
   (hasSum_div_mul_sub_one_div_pow_eq_log hk).tsum_eq
 
 end LinearFunctionSeries
+
+/-! ### 3. Exponential Taylor series for $\log(1 - e^{i x})$ (Example 2) -/
+
+section LogOneMinusExpSeries
+
+private lemma one_sub_exp_I_mul_re_pos {x : ℝ} (hx : x ∈ Set.Ioo 0 (2 * Real.pi)) :
+    0 < (1 - Complex.exp (Complex.I * x)).re := by
+  have hre : (1 - Complex.exp (Complex.I * x)).re = 1 - Real.cos x := by
+    have harg : Complex.I * (x : ℂ) = ((x : ℂ) * Complex.I) := mul_comm _ _
+    rw [Complex.sub_re, Complex.one_re, harg, Complex.exp_ofReal_mul_I_re]
+  rw [hre]
+  rcases le_or_gt x Real.pi with hxp | hpx
+  · have hcos : Real.cos x < Real.cos 0 :=
+      Real.strictAntiOn_cos ⟨le_rfl, Real.pi_pos.le⟩ ⟨hx.1.le, hxp⟩ hx.1
+    rw [Real.cos_zero] at hcos
+    linarith
+  · have hcos : Real.cos (2 * Real.pi - x) < Real.cos 0 :=
+      Real.strictAntiOn_cos ⟨le_rfl, Real.pi_pos.le⟩ ⟨by linarith [hx.2], by linarith⟩
+        (sub_pos.mpr hx.2)
+    rw [Real.cos_two_pi_sub, Real.cos_zero] at hcos
+    linarith
+
+private lemma one_sub_exp_I_mul_mem_slitPlane {x : ℝ} (hx : x ∈ Set.Ioo 0 (2 * Real.pi)) :
+    1 - Complex.exp (Complex.I * x) ∈ Complex.slitPlane :=
+  Or.inl (one_sub_exp_I_mul_re_pos hx)
+
+private lemma one_sub_exp_I_mul_ne_zero {x : ℝ} (hx : x ∈ Set.Ioo 0 (2 * Real.pi)) :
+    1 - Complex.exp (Complex.I * x) ≠ 0 :=
+  Complex.slitPlane_ne_zero (one_sub_exp_I_mul_mem_slitPlane hx)
+
+private lemma hasDerivAt_log_one_sub_exp {x : ℝ} (hx : x ∈ Set.Ioo 0 (2 * Real.pi)) :
+    HasDerivAt (fun t : ℝ ↦ Complex.log (1 - Complex.exp (Complex.I * t)))
+      (-Complex.I * Complex.exp (Complex.I * x) / (1 - Complex.exp (Complex.I * x))) x := by
+  have hexp : HasDerivAt (fun z : ℂ ↦ 1 - Complex.exp (Complex.I * z))
+      (-Complex.I * Complex.exp (Complex.I * (x : ℂ))) (x : ℂ) := by
+    have hmul : HasDerivAt (fun z : ℂ ↦ Complex.I * z) Complex.I (x : ℂ) := by
+      simpa using (hasDerivAt_id (x : ℂ)).const_mul Complex.I
+    have h := hmul.cexp.const_sub (1 : ℂ)
+    convert h using 1
+    ring
+  have hlog := Complex.hasDerivAt_log (one_sub_exp_I_mul_mem_slitPlane hx)
+  have hcomp := (hlog.comp (x : ℂ) hexp).comp_ofReal
+  refine hcomp.congr_deriv ?_
+  ring
+
+private lemma contDiffOn_log_one_sub_exp :
+    ContDiffOn ℝ ∞ (fun t : ℝ ↦ Complex.log (1 - Complex.exp (Complex.I * t)))
+      (Set.Ioo 0 (2 * Real.pi)) := by
+  intro x hx
+  have hexp : ContDiffAt ℝ ∞ (fun t : ℝ ↦ 1 - Complex.exp (Complex.I * t)) x :=
+    ((contDiff_const (c := (1 : ℂ))).sub
+      ((Complex.contDiff_exp : ContDiff ℂ ∞ Complex.exp).restrict_scalars ℝ |>.comp
+        ((contDiff_const (c := Complex.I)).mul Complex.ofRealCLM.contDiff))).contDiffAt
+  have hlog : ContDiffAt ℝ ∞ Complex.log (1 - Complex.exp (Complex.I * x)) :=
+    (Complex.contDiffAt_log (one_sub_exp_I_mul_mem_slitPlane hx)).restrict_scalars ℝ
+  exact (hlog.comp x hexp).contDiffWithinAt
+
+private def logOneSubExpDerivFormula (j : ℕ) (x : ℝ) : ℂ :=
+  if j = 0 then Complex.log (1 - Complex.exp (Complex.I * x))
+  else -(((j - 1).factorial : ℂ) * Complex.exp (Complex.I * (j : ℂ) * x) /
+    (1 - Complex.exp (Complex.I * x)) ^ j)
+
+private lemma hasDerivAt_logOneSubExpDerivFormula (m : ℕ) {x : ℝ}
+    (hx : x ∈ Set.Ioo 0 (2 * Real.pi)) :
+    HasDerivAt (logOneSubExpDerivFormula (m + 1))
+      (-(((m.factorial : ℂ) * Complex.I * (((m + 1 : ℕ) : ℂ)) *
+        Complex.exp (Complex.I * (((m + 1 : ℕ) : ℂ)) * x)) /
+        (1 - Complex.exp (Complex.I * x)) ^ (m + 2))) x := by
+  have hne : 1 - Complex.exp (Complex.I * x) ≠ 0 := one_sub_exp_I_mul_ne_zero hx
+  have hnum : HasDerivAt (fun t : ℝ ↦ Complex.exp (Complex.I * (((m + 1 : ℕ) : ℂ)) * t))
+      (Complex.I * (((m + 1 : ℕ) : ℂ)) * Complex.exp (Complex.I * (((m + 1 : ℕ) : ℂ)) * x)) x := by
+    have hmul : HasDerivAt (fun z : ℂ ↦ Complex.I * (((m + 1 : ℕ) : ℂ)) * z)
+        (Complex.I * (((m + 1 : ℕ) : ℂ))) (x : ℂ) := by
+      simpa using (hasDerivAt_id (x : ℂ)).const_mul (Complex.I * (((m + 1 : ℕ) : ℂ)))
+    have h := (hmul.cexp).comp_ofReal
+    convert h using 1
+    ring
+  have hbase : HasDerivAt (fun t : ℝ ↦ 1 - Complex.exp (Complex.I * t))
+      (-Complex.I * Complex.exp (Complex.I * x)) x := by
+    have hmul : HasDerivAt (fun z : ℂ ↦ Complex.I * z) Complex.I (x : ℂ) := by
+      simpa using (hasDerivAt_id (x : ℂ)).const_mul Complex.I
+    have h := (hmul.cexp.const_sub (1 : ℂ)).comp_ofReal
+    convert h using 1
+    ring
+  have hden : HasDerivAt (fun t : ℝ ↦ (1 - Complex.exp (Complex.I * t)) ^ (m + 1))
+      ((((m + 1 : ℕ) : ℂ) * (1 - Complex.exp (Complex.I * x)) ^ m) *
+        (-Complex.I * Complex.exp (Complex.I * x))) x :=
+    hbase.pow (m + 1)
+  have hdiv : HasDerivAt
+      (fun t : ℝ ↦ Complex.exp (Complex.I * (((m + 1 : ℕ) : ℂ)) * t) /
+        (1 - Complex.exp (Complex.I * t)) ^ (m + 1))
+      ((Complex.I * (((m + 1 : ℕ) : ℂ)) * Complex.exp (Complex.I * (((m + 1 : ℕ) : ℂ)) * x) *
+        (1 - Complex.exp (Complex.I * x)) ^ (m + 1) -
+        Complex.exp (Complex.I * (((m + 1 : ℕ) : ℂ)) * x) *
+          ((((m + 1 : ℕ) : ℂ) * (1 - Complex.exp (Complex.I * x)) ^ m) *
+            (-Complex.I * Complex.exp (Complex.I * x)))) /
+        ((1 - Complex.exp (Complex.I * x)) ^ (m + 1)) ^ 2) x :=
+    hnum.div hden (pow_ne_zero (m + 1) hne)
+  have hscaled := (hdiv.const_mul (m.factorial : ℂ)).neg
+  have hfun : (-fun t : ℝ ↦
+      (m.factorial : ℂ) * (Complex.exp (Complex.I * (((m + 1 : ℕ) : ℂ)) * t) /
+        (1 - Complex.exp (Complex.I * t)) ^ (m + 1))) =
+      logOneSubExpDerivFormula (m + 1) := by
+    ext t
+    simp only [Pi.neg_apply, logOneSubExpDerivFormula, Nat.add_eq_zero_iff, one_ne_zero,
+      and_false, ↓reduceIte, Nat.add_sub_cancel]
+    ring
+  rw [hfun] at hscaled
+  convert hscaled using 1
+  have hpow_ne : (1 - Complex.exp (Complex.I * x)) ^ m ≠ 0 := pow_ne_zero m hne
+  have hpow2_ne : (1 - Complex.exp (Complex.I * x)) ^ (m + 2) ≠ 0 := pow_ne_zero (m + 2) hne
+  have hpow1_ne : (1 - Complex.exp (Complex.I * x)) ^ (m + 1) ≠ 0 := pow_ne_zero (m + 1) hne
+  field_simp [hne, hpow_ne, hpow1_ne, hpow2_ne]
+  ring
+
+/-- Explicit closed form for the iterated $i$-exponential derivatives of
+$t \mapsto \log(1 - e^{i t})$ on $(0, 2\pi)$ (Example 2, Eq. (5)):
+$D^{i,(0)}_x \log(1 - e^{ix}) = \log(1 - e^{ix})$ and
+$D^{i,(j)}_x \log(1 - e^{ix}) = -(j - 1)! \frac{e^{ijx}}{(1 - e^{ix})^j}$ for $j \ge 1$. -/
+theorem iterExpDeriv_log_one_sub_exp (j : ℕ) {x : ℝ} (hx : x ∈ Set.Ioo 0 (2 * Real.pi)) :
+    iterExpDeriv Complex.I j (fun t : ℝ ↦ Complex.log (1 - Complex.exp (Complex.I * t))) x =
+      if j = 0 then Complex.log (1 - Complex.exp (Complex.I * x))
+      else -(((j - 1).factorial : ℂ) * Complex.exp (Complex.I * (j : ℂ) * x) /
+        (1 - Complex.exp (Complex.I * x)) ^ j) := by
+  change iterExpDeriv Complex.I j (fun t : ℝ ↦ Complex.log (1 - Complex.exp (Complex.I * t))) x =
+    logOneSubExpDerivFormula j x
+  induction j generalizing x with
+  | zero => rfl
+  | succ j ih =>
+    rcases j with _ | m
+    · rw [iterExpDeriv_succ_apply, iterExpDeriv_zero, (hasDerivAt_log_one_sub_exp hx).deriv]
+      simp only [logOneSubExpDerivFormula, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
+        Nat.sub_self, Nat.factorial_zero, Nat.cast_one, Nat.cast_zero, zero_mul, sub_zero,
+        one_mul]
+      have hI : Complex.I ≠ 0 := Complex.I_ne_zero
+      have hne : 1 - Complex.exp (Complex.I * x) ≠ 0 := one_sub_exp_I_mul_ne_zero hx
+      have hexp1 :
+          Complex.exp (Complex.I * (((0 + 1 : ℕ) : ℂ)) * x) = Complex.exp (Complex.I * x) := by
+        simp
+      have hpow1 :
+          (1 - Complex.exp (Complex.I * x)) ^ (0 + 1) = 1 - Complex.exp (Complex.I * x) := by
+        simp
+      rw [hexp1, hpow1]
+      field_simp [hI, hne]
+    · have hev : iterExpDeriv Complex.I (m + 1)
+          (fun t : ℝ ↦ Complex.log (1 - Complex.exp (Complex.I * t))) =ᶠ[𝓝 x]
+          logOneSubExpDerivFormula (m + 1) := by
+        filter_upwards [isOpen_Ioo.mem_nhds hx] with t ht
+        exact ih ht
+      rw [iterExpDeriv_succ_apply, hev.deriv_eq,
+        (hasDerivAt_logOneSubExpDerivFormula m hx).deriv, ih hx]
+      simp only [logOneSubExpDerivFormula, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
+        Nat.add_sub_cancel, Nat.factorial_succ]
+      have hI : Complex.I ≠ 0 := Complex.I_ne_zero
+      have hne : 1 - Complex.exp (Complex.I * x) ≠ 0 := one_sub_exp_I_mul_ne_zero hx
+      have hpow1_ne : (1 - Complex.exp (Complex.I * x)) ^ (m + 1) ≠ 0 := pow_ne_zero (m + 1) hne
+      have hpow2_ne : (1 - Complex.exp (Complex.I * x)) ^ (m + 2) ≠ 0 := pow_ne_zero (m + 2) hne
+      have hexp_succ :
+          Complex.exp (Complex.I * (((m + 2 : ℕ) : ℂ)) * x) =
+            Complex.exp (Complex.I * (((m + 1 : ℕ) : ℂ)) * x) * Complex.exp (Complex.I * x) := by
+        rw [← Complex.exp_add]
+        congr 1
+        push_cast
+        ring
+      rw [hexp_succ]
+      push_cast
+      field_simp [hI, hne, hpow1_ne, hpow2_ne]
+      ring
+
+/-- Specialization of `iterExpDeriv_log_one_sub_exp` at the center $x_0 = \pi$. -/
+theorem iterExpDeriv_log_one_sub_exp_pi (j : ℕ) :
+    iterExpDeriv Complex.I j (fun t : ℝ ↦ Complex.log (1 - Complex.exp (Complex.I * t)))
+        Real.pi =
+      if j = 0 then (Real.log 2 : ℂ)
+      else ((j - 1).factorial : ℂ) * (-1 : ℂ) ^ (j + 1) / (2 : ℂ) ^ j := by
+  have hpi_mem : Real.pi ∈ Set.Ioo 0 (2 * Real.pi) := ⟨Real.pi_pos, by linarith [Real.pi_pos]⟩
+  rw [iterExpDeriv_log_one_sub_exp j hpi_mem]
+  have h1e : 1 - Complex.exp (Complex.I * Real.pi) = 2 := by
+    rw [mul_comm, Complex.exp_pi_mul_I]; norm_num
+  have hexp_j : Complex.exp (Complex.I * (j : ℂ) * Real.pi) = (-1 : ℂ) ^ j := by
+    have harg : Complex.I * (j : ℂ) * Real.pi = (j : ℂ) * (Real.pi * Complex.I) := by ring
+    rw [harg, Complex.exp_nat_mul, Complex.exp_pi_mul_I]
+  rcases eq_or_ne j 0 with rfl | hj
+  · simp [h1e, Complex.ofReal_log (by norm_num : (0 : ℝ) ≤ 2)]
+  · simp only [hj, ↓reduceIte, h1e, hexp_j, pow_succ]
+    ring
+
+private lemma norm_exp_I_mul_sub_one_le (z : ℝ) :
+    ‖Complex.exp (Complex.I * z) - 1‖ ≤ |z| := by
+  have hexp :
+      Complex.exp (Complex.I * z) - 1 =
+        ((Real.cos z - 1 : ℝ) : ℂ) + ((Real.sin z : ℝ) : ℂ) * Complex.I := by
+    rw [mul_comm, Complex.exp_ofReal_mul_I]
+    push_cast
+    ring
+  rw [hexp, Complex.norm_add_mul_I]
+  have hpyth := Real.cos_sq_add_sin_sq z
+  have hcos2 : Real.cos z = 1 - 2 * Real.sin (z / 2) ^ 2 := by
+    have h1 : z = 2 * (z / 2) := by ring
+    conv_lhs => rw [h1]
+    rw [Real.cos_two_mul, Real.cos_sq']
+    ring
+  have hsq : (Real.cos z - 1) ^ 2 + Real.sin z ^ 2 = (2 * |Real.sin (z / 2)|) ^ 2 := by
+    rw [mul_pow, sq_abs]
+    linarith
+  rw [hsq, Real.sqrt_sq (by positivity)]
+  have hsin : |Real.sin (z / 2)| ≤ |z / 2| := Real.abs_sin_le_abs
+  have hhalf : 2 * |z / 2| = |z| := by
+    rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    ring
+  linarith
+
+private lemma abs_sub_lt_of_mem_openSegment {a b ξ : ℝ} (hξ : ξ ∈ openSegment ℝ a b) :
+    |ξ - a| ≤ |b - a| ∧ |b - ξ| ≤ |b - a| := by
+  obtain ⟨t, ht, rfl⟩ := mem_openSegment_iff_Ioo.mp hξ
+  have ht0 : 0 ≤ t := ht.1.le
+  have ht1 : 0 ≤ 1 - t := sub_nonneg.mpr ht.2.le
+  have h1 : (1 - t) • a + t • b - a = t * (b - a) := by simp [smul_eq_mul]; ring
+  have h2 : b - ((1 - t) • a + t • b) = (1 - t) * (b - a) := by simp [smul_eq_mul]; ring
+  rw [h1, h2, abs_mul, abs_mul, abs_of_nonneg ht0, abs_of_nonneg ht1]
+  exact ⟨mul_le_of_le_one_left (abs_nonneg _) ht.2.le,
+    mul_le_of_le_one_left (abs_nonneg _) (by linarith)⟩
+
+/-- For $|x - \pi| < 1 / 3$, the $i$-exponential Taylor series of $t \mapsto \log(1 - e^{it})$
+centered at $x_0 = \pi$ converges (`HasSum`) to $\log(1 - e^{ix})$. -/
+theorem hasSum_expTaylorTerm_log_one_sub_exp {x : ℝ} (hx : |x - Real.pi| < 1 / 3) :
+    HasSum
+      (expTaylorTerm Complex.I (fun t : ℝ ↦ Complex.log (1 - Complex.exp (Complex.I * t)))
+        Real.pi x)
+      (Complex.log (1 - Complex.exp (Complex.I * x))) := by
+  let a : ℝ → ℂ := fun t ↦ Complex.log (1 - Complex.exp (Complex.I * t))
+  have hpi2 : (2 : ℝ) < Real.pi := by
+    have hsin : |Real.sin (Real.pi / 6)| ≤ |Real.pi / 6| := Real.abs_sin_le_abs
+    rw [Real.sin_pi_div_six, abs_of_pos (by norm_num), abs_of_pos (by positivity)] at hsin
+    linarith
+  have hx_mem : x ∈ Set.Ioo 0 (2 * Real.pi) := by
+    rcases abs_lt.mp hx with ⟨hlo, hhi⟩
+    exact ⟨by linarith, by linarith⟩
+  have hpi_mem : Real.pi ∈ Set.Ioo 0 (2 * Real.pi) := ⟨Real.pi_pos, by linarith⟩
+  have hI_ne : (Complex.I : ℂ) ≠ 0 := Complex.I_ne_zero
+  have htendsto_poly :
+      Tendsto (fun N ↦ expTaylorPoly Complex.I N a Real.pi x) atTop (𝓝 (a x)) := by
+    refine tendsto_expTaylorPoly_of_tendsto_sSup_openSegment_on isOpen_Ioo ordConnected_Ioo hI_ne
+      hpi_mem hx_mem contDiffOn_log_one_sub_exp ?_
+    have hbound : ∀ N : ℕ, 1 ≤ N →
+        |(1 / ((N - 1).factorial : ℝ)) *
+          sSup ((fun ξ : ℝ ↦
+            ‖iterExpDeriv Complex.I N a ξ *
+              (Complex.exp (Complex.I * (x - ξ)) - 1) ^ (N - 1)‖) ''
+            openSegment ℝ Real.pi x)| ≤ (1 / 3 : ℝ) ^ (N - 1) := by
+      intro N hN1
+      have hne_seg : ((fun ξ : ℝ ↦
+          ‖iterExpDeriv Complex.I N a ξ *
+            (Complex.exp (Complex.I * (x - ξ)) - 1) ^ (N - 1)‖) ''
+          openSegment ℝ Real.pi x).Nonempty :=
+        (openSegment_nonempty Real.pi x).image _
+      have hnonneg : 0 ≤ (1 / ((N - 1).factorial : ℝ)) *
+          sSup ((fun ξ : ℝ ↦
+            ‖iterExpDeriv Complex.I N a ξ *
+              (Complex.exp (Complex.I * (x - ξ)) - 1) ^ (N - 1)‖) ''
+            openSegment ℝ Real.pi x) :=
+        mul_nonneg (by positivity) (Real.sSup_nonneg fun _ ⟨_, _, hy⟩ ↦ hy ▸ norm_nonneg _)
+      rw [abs_of_nonneg hnonneg, one_div, inv_mul_eq_div, div_le_iff₀ (by positivity)]
+      refine le_trans (csSup_le hne_seg ?_) (le_of_eq (mul_comm _ _))
+      rintro _ ⟨ξ, hξ, rfl⟩
+      have hξ_uIcc : ξ ∈ Set.uIcc Real.pi x :=
+        segment_eq_uIcc Real.pi x ▸ openSegment_subset_segment ℝ Real.pi x hξ
+      have hξ_mem : ξ ∈ Set.Ioo 0 (2 * Real.pi) :=
+        ordConnected_Ioo.uIcc_subset hpi_mem hx_mem hξ_uIcc
+      obtain ⟨hξ_pi, hx_ξ⟩ := abs_sub_lt_of_mem_openSegment hξ
+      have hx_ξ_le : |x - ξ| ≤ 1 / 3 := by linarith
+      have hξ_pi_le : |ξ - Real.pi| ≤ 1 / 3 := by linarith
+      have hnum_le : ‖Complex.exp (Complex.I * (x - ξ)) - 1‖ ≤ 1 / 3 := by
+        simpa [Complex.ofReal_sub] using (norm_exp_I_mul_sub_one_le (x - ξ)).trans hx_ξ_le
+      have hden_ge : (1 : ℝ) ≤ ‖1 - Complex.exp (Complex.I * ξ)‖ := by
+        have hsplit : 1 - Complex.exp (Complex.I * ξ) =
+            2 - (1 - Complex.exp (Complex.I * (ξ - Real.pi))) := by
+          have hexp : Complex.exp (Complex.I * ξ) =
+              -Complex.exp (Complex.I * (ξ - Real.pi)) := by
+            have harg : Complex.I * (ξ : ℂ) = Complex.I * (ξ - Real.pi) + Real.pi * Complex.I := by
+              ring
+            rw [harg, Complex.exp_add, Complex.exp_pi_mul_I]
+            ring
+          rw [hexp]; ring
+        have hsmall : ‖1 - Complex.exp (Complex.I * (ξ - Real.pi))‖ ≤ 1 / 3 := by
+          rw [norm_sub_rev]
+          simpa [Complex.ofReal_sub] using (norm_exp_I_mul_sub_one_le (ξ - Real.pi)).trans hξ_pi_le
+        have htri := norm_sub_norm_le (2 : ℂ) (1 - Complex.exp (Complex.I * (ξ - Real.pi)))
+        rw [← hsplit] at htri
+        have htwo : ‖(2 : ℂ)‖ = 2 := by norm_num
+        linarith
+      have hN0 : N ≠ 0 := by omega
+      dsimp only [a]
+      rw [iterExpDeriv_log_one_sub_exp N hξ_mem]
+      simp only [hN0, ↓reduceIte, norm_mul, norm_neg, norm_div, Complex.norm_natCast, norm_pow]
+      have hexp_norm : ‖Complex.exp (Complex.I * (N : ℂ) * ξ)‖ = 1 := by
+        have harg : Complex.I * (N : ℂ) * (ξ : ℂ) = ((N * ξ : ℝ) : ℂ) * Complex.I := by
+          push_cast; ring
+        rw [harg, Complex.norm_exp_ofReal_mul_I]
+      rw [hexp_norm, mul_one]
+      have hden_pow : (1 : ℝ) ≤ ‖1 - Complex.exp (Complex.I * ξ)‖ ^ N :=
+        one_le_pow₀ hden_ge
+      have hdiv_le : ((N - 1).factorial : ℝ) / ‖1 - Complex.exp (Complex.I * ξ)‖ ^ N ≤
+          ((N - 1).factorial : ℝ) :=
+        div_le_self (by positivity) hden_pow
+      have hpow_le : ‖Complex.exp (Complex.I * (x - ξ)) - 1‖ ^ (N - 1) ≤ (1 / 3 : ℝ) ^ (N - 1) :=
+        pow_le_pow_left₀ (norm_nonneg _) hnum_le (N - 1)
+      nlinarith [pow_nonneg (norm_nonneg (Complex.exp (Complex.I * (x - ξ)) - 1)) (N - 1),
+        div_nonneg (Nat.cast_nonneg ((N - 1).factorial) : (0 : ℝ) ≤ ((N - 1).factorial : ℝ))
+          (pow_nonneg (norm_nonneg (1 - Complex.exp (Complex.I * ξ))) N)]
+    have hpow0 : Tendsto (fun N : ℕ ↦ (1 / 3 : ℝ) ^ (N - 1)) atTop (𝓝 0) :=
+      (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).comp
+        (tendsto_sub_atTop_nat 1)
+    refine squeeze_zero_norm' ?_ hpow0
+    filter_upwards [Filter.eventually_atTop.mpr ⟨1, fun N hN ↦ hN⟩] with N hN1
+    exact hbound N hN1
+  have hsummable : Summable (expTaylorTerm Complex.I a Real.pi x) := by
+    have hnorm_le : ∀ j : ℕ, ‖expTaylorTerm Complex.I a Real.pi x j‖ ≤
+        (if j = 0 then ‖(Real.log 2 : ℂ)‖ else (1 / 3 : ℝ) ^ j) := by
+      intro j
+      rcases eq_or_ne j 0 with rfl | hj
+      · dsimp only [a]
+        rw [expTaylorTerm_zero]
+        have h1e : 1 - Complex.exp (Complex.I * Real.pi) = 2 := by
+          rw [mul_comm, Complex.exp_pi_mul_I]; norm_num
+        have hlog2 : Complex.log (2 : ℂ) = (Real.log 2 : ℂ) :=
+          (Complex.ofReal_log (by norm_num : (0 : ℝ) ≤ 2)).symm
+        rw [h1e, hlog2]
+        simp
+      · dsimp only [a]
+        simp only [hj, ↓reduceIte, expTaylorTerm_def, iterExpDeriv_log_one_sub_exp_pi j]
+        rw [norm_mul, norm_mul, norm_div, norm_one, Complex.norm_natCast, norm_div, norm_mul,
+          Complex.norm_natCast, norm_pow, norm_neg, norm_one, one_pow, mul_one, norm_pow,
+          norm_pow, show ‖(2 : ℂ)‖ = (2 : ℝ) by norm_num]
+        have hnum_le : ‖Complex.exp (Complex.I * (x - Real.pi)) - 1‖ ≤ 1 / 3 := by
+          simpa [Complex.ofReal_sub] using (norm_exp_I_mul_sub_one_le (x - Real.pi)).trans hx.le
+        have hpow_le : ‖Complex.exp (Complex.I * (x - Real.pi)) - 1‖ ^ j ≤ (1 / 3 : ℝ) ^ j :=
+          pow_le_pow_left₀ (norm_nonneg _) hnum_le j
+        have hfac_le : ((j - 1).factorial : ℝ) ≤ (j.factorial : ℝ) := by
+          exact_mod_cast Nat.factorial_le (Nat.sub_le j 1)
+        have hcoeff_le : (1 / (j.factorial : ℝ)) * (((j - 1).factorial : ℝ) / (2 : ℝ) ^ j) ≤ 1 := by
+          have h1 : ((j - 1).factorial : ℝ) / (j.factorial : ℝ) ≤ 1 :=
+            (div_le_one (by positivity)).mpr hfac_le
+          have h2 : (1 : ℝ) ≤ (2 : ℝ) ^ j := one_le_pow₀ (by norm_num)
+          calc (1 / (j.factorial : ℝ)) * (((j - 1).factorial : ℝ) / (2 : ℝ) ^ j)
+              = (((j - 1).factorial : ℝ) / (j.factorial : ℝ)) / (2 : ℝ) ^ j := by ring
+            _ ≤ 1 / 1 := div_le_div₀ (by positivity) h1 (by norm_num) h2
+            _ = 1 := by norm_num
+        nlinarith [pow_nonneg (norm_nonneg (Complex.exp (Complex.I * (x - Real.pi)) - 1)) j]
+    have hdom : Summable (fun j : ℕ ↦ if j = 0 then ‖(Real.log 2 : ℂ)‖ else (1 / 3 : ℝ) ^ j) := by
+      rw [← summable_nat_add_iff 1]
+      exact (summable_geometric_of_lt_one (by norm_num) (by norm_num)).comp_injective
+        Nat.succ_injective
+    exact (Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hnorm_le hdom).of_norm
+  have hsum_eq : (∑' j : ℕ, expTaylorTerm Complex.I a Real.pi x j) = a x :=
+    tendsto_nhds_unique (by simpa [expTaylorPoly_def] using hsummable.hasSum.tendsto_sum_nat)
+      htendsto_poly
+  have hres : HasSum (expTaylorTerm Complex.I a Real.pi x) (a x) := hsum_eq ▸ hsummable.hasSum
+  exact hres
+
+/-- For $|x - \pi| < 1 / 3$, the series
+$\sum_{j=1}^{\infty} \frac{(-1)^{j+1}}{j \cdot 2^j} (e^{i(x - \pi)} - 1)^j$ sums (`HasSum`) to
+$\log(1 - e^{ix}) - \log 2$ (Example 2, Eq. (7)). -/
+theorem hasSum_log_one_sub_exp_series {x : ℝ} (hx : |x - Real.pi| < 1 / 3) :
+    HasSum
+      (fun m : ℕ ↦
+        ((-1 : ℂ) ^ ((m + 1) + 1) / (((m + 1 : ℕ) : ℂ) * (2 : ℂ) ^ (m + 1))) *
+          (Complex.exp (Complex.I * (x - Real.pi)) - 1) ^ (m + 1))
+      (Complex.log (1 - Complex.exp (Complex.I * x)) - (Real.log 2 : ℂ)) := by
+  have hfull := (hasSum_nat_add_iff' 1).mpr (hasSum_expTaylorTerm_log_one_sub_exp hx)
+  simp only [Finset.sum_range_one, expTaylorTerm_zero] at hfull
+  have ha_pi : Complex.log (1 - Complex.exp (Complex.I * Real.pi)) = (Real.log 2 : ℂ) := by
+    have h1e : 1 - Complex.exp (Complex.I * Real.pi) = 2 := by
+      rw [mul_comm, Complex.exp_pi_mul_I]; norm_num
+    rw [h1e]
+    simp [Complex.ofReal_log (by norm_num : (0 : ℝ) ≤ 2)]
+  rw [ha_pi] at hfull
+  refine hfull.congr_fun fun m ↦ ?_
+  rw [expTaylorTerm_def, iterExpDeriv_log_one_sub_exp_pi (m + 1)]
+  simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel,
+    Nat.factorial_succ]
+  have hm_fac : ((m.factorial : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
+  have hm1 : (((m + 1 : ℕ) : ℂ)) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero m)
+  have h2 : (2 : ℂ) ^ (m + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
+  push_cast
+  field_simp [hm_fac, hm1, h2]
+
+/-- `tsum` formulation of `hasSum_log_one_sub_exp_series` for $|x - \pi| < 1 / 3$:
+$\log(1 - e^{ix}) = \log 2 +
+\sum_{m=0}^{\infty} \frac{(-1)^{(m+1)+1}}{(m + 1) \cdot 2^{m+1}} (e^{i(x - \pi)} - 1)^{m+1}$. -/
+theorem log_one_sub_exp_eq_log_two_add_tsum {x : ℝ} (hx : |x - Real.pi| < 1 / 3) :
+    Complex.log (1 - Complex.exp (Complex.I * x)) =
+      (Real.log 2 : ℂ) +
+        ∑' m : ℕ,
+          ((-1 : ℂ) ^ ((m + 1) + 1) / (((m + 1 : ℕ) : ℂ) * (2 : ℂ) ^ (m + 1))) *
+            (Complex.exp (Complex.I * (x - Real.pi)) - 1) ^ (m + 1) := by
+  rw [(hasSum_log_one_sub_exp_series hx).tsum_eq]
+  ring
+
+end LogOneMinusExpSeries
 
 end
 

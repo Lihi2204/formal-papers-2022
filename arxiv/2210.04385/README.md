@@ -8,16 +8,16 @@ All references below refer to `RS25.tex` (Tamás Erdélyi, *On the oscillation o
 
 ### 1. Missing $k \ge 1$ hypothesis in Lemma 3.3 (Section 3)
 
-- **Source statement** (`RS25.tex`, Section 3, Lemma 3.3): Lemma 3.3 states
+- **Source statement** (`RS25.tex:165-168`, Section 3, Lemma 3.3): Lemma 3.3 states
   $$\mathcal{N}(I, R_k - n) - \frac{n|I|}{\pi} \le \frac{8}{\pi}(2n\log n)^{1/2}$$
   for every $I = [\alpha, \beta] \subset [0, 2\pi)$, without explicitly imposing $k \ge 1$ (while Section 1 defines $P_k, Q_k$ for $k = 0, 1, 2, \ldots$ and Theorem 2.1 explicitly states $k \ge 2$).
-- **Note**: At $k = 0$ ($n = 2^0 = 1$), $P_0(z) = Q_0(z) = 1$, so $R_0(t) - 1 = 0$ identically for all $t \in \mathbb{R}$. Its zero set on $[0, 2\pi]$ is the entire interval $[0, 2\pi]$ (infinite), and $\{0, 1, 2, 3\} \subset [0, 2\pi]$ already exhibits $4$ distinct zeros exceeding the stated upper bound $1 \cdot (2\pi)/\pi + (8/\pi)(2\cdot 1\cdot \log 1)^{1/2} = 2$. (In the proof of Lemma 3.3, $m := n - 1 = 0$ gives $\pm 2\cos(0) = \pm 2 \neq 0 = R_0 - 1$.)
-- **Counterexamples (`Errata.lean`)**: `Papers.arxiv_2210_04385.infinite_zeroSet_rudinShapiroModSqP_zero_sub`, `Papers.arxiv_2210_04385.infinite_zeroSet_rudinShapiroModSqQ_zero_sub`, `Papers.arxiv_2210_04385.exists_finset_zeroSet_rudinShapiroModSqP_zero_gt_bound`, and `Papers.arxiv_2210_04385.exists_finset_zeroSet_rudinShapiroModSqQ_zero_gt_bound`.
+- **Note**: At $k = 0$ ($n = 2^0 = 1$), $P_0(z) = Q_0(z) = 1$, so $R_0(t) - 1 = 0$ identically for all $t \in \mathbb{R}$. Its zero set on $[0, 4] \subset [0, 2\pi)$ (and on $[0, 2\pi]$) is the entire interval (infinite), and $\{0, 1, 2, 3\} \subset [0, 4] \subset [0, 2\pi)$ already exhibits $4$ distinct zeros exceeding both $1 \cdot 4 / \pi + (8/\pi)(2\cdot 1\cdot \log 1)^{1/2} = 4/\pi < 2$ and $1 \cdot (2\pi)/\pi + (8/\pi)(2\cdot 1\cdot \log 1)^{1/2} = 2$. (In the proof of Lemma 3.3, $m := n - 1 = 0$ gives $\pm 2\cos(0) = \pm 2 \neq 0 = R_0 - 1$.)
+- **Counterexamples (`Errata.lean`)**: `Papers.arxiv_2210_04385.infinite_zeroSet_rudinShapiroModSqP_zero_sub`, `Papers.arxiv_2210_04385.infinite_zeroSet_rudinShapiroModSqQ_zero_sub`, `Papers.arxiv_2210_04385.infinite_zeroSet_rudinShapiroModSqP_zero_sub_lt_two_pi`, `Papers.arxiv_2210_04385.infinite_zeroSet_rudinShapiroModSqQ_zero_sub_lt_two_pi`, `Papers.arxiv_2210_04385.exists_finset_zeroSet_rudinShapiroModSqP_zero_gt_bound`, `Papers.arxiv_2210_04385.exists_finset_zeroSet_rudinShapiroModSqQ_zero_gt_bound`, `Papers.arxiv_2210_04385.exists_finset_zeroSet_rudinShapiroModSqP_zero_gt_bound_lt_two_pi`, and `Papers.arxiv_2210_04385.exists_finset_zeroSet_rudinShapiroModSqQ_zero_gt_bound_lt_two_pi`.
 - **Amended statement (`Lemmas.lean`)**: `Papers.arxiv_2210_04385.rudinShapiroModSqP_sub_trigZeroCount_le`, `Papers.arxiv_2210_04385.rudinShapiroModSqQ_sub_trigZeroCount_le`, `Papers.arxiv_2210_04385.rudinShapiroModSqP_sub_ncard_le`, and `Papers.arxiv_2210_04385.rudinShapiroModSqQ_sub_ncard_le` with hypothesis $1 \le k$.
 
 ### 2. Missing $k \ge 3$ hypothesis in Lemma 3.4 (Section 3; invoked in Section 4)
 
-- **Source statement** (`RS25.tex`, Section 3, Lemma 3.4): Lemma 3.4 states
+- **Source statement** (`RS25.tex:178-182`, Section 3, Lemma 3.4): Lemma 3.4 states
   $$N(I, R_{k-2} - n/4) - \frac{n|I|}{4\pi} \le \frac{4}{\pi}(2n\log n)^{1/2}$$
   for every $I = [\alpha, \beta] \subset [0, 2\pi]$, and Section 4 (Proof of Theorem 2.1) invokes Lemma 3.4 for $k \ge 2$.
 - **Note**: Since Lemma 3.3 requires index at least $1$, substituting $k - 2$ requires $k \ge 3$. At $k = 2$ ($n = 4$, $k - 2 = 0$), $R_{k-2}(t) - n/4 = R_0(t) - 1 = 0$ identically, so the zero set on $[0, 2\pi]$ is the entire interval $[0, 2\pi]$ (infinite), and $\{m / 2 : 0 \le m < 10\} \subset [0, 2\pi]$ exhibits $10$ distinct zeros exceeding $4(2\pi)/(4\pi) + (4/\pi)(8\log 4)^{1/2} = 2 + (4/\pi)\sqrt{8\log 4} < 10$. Theorem 2.1 itself remains valid at $k = 2$ because its lower bound $4|I|/(8\pi) - (2/\pi)(8\log 4)^{1/2} - 1$ is nonpositive for all $I \subseteq [0, 2\pi]$.
@@ -38,7 +38,7 @@ All references below refer to `RS25.tex` (Tamás Erdélyi, *On the oscillation o
 
 This formalization covers all definitions, equations, preliminary results, lemmas, and main theorems in Sections 1–4 of `RS25.tex` (with the explicit index repairs recorded in `## Formalization Notes`):
 
-- **Upstream reusable library**: Built on `Mathlib` and concrete `PaperLib` leaf modules (`PaperLib.Computability.AutomaticSequence.RudinShapiro`, `PaperLib.Analysis.Polynomial.LogCircleIntegral`, `PaperLib.Analysis.Polynomial.ErdosTuran.Discrepancy`, and `PaperLib.Analysis.Polynomial.ErdosTuran.TrigZero`), all verified solely under Lean's standard axioms.
+- **Upstream reusable library**: Built on `Mathlib` and concrete `PaperLib` leaf modules (`PaperLib.Computability.AutomaticSequence.RudinShapiro`, `PaperLib.Analysis.Polynomial.LogCircleIntegral`, `PaperLib.Analysis.Polynomial.ErdosTuran.Discrepancy`, and `PaperLib.Analysis.Polynomial.ErdosTuran.TrigZero`), all verified solely under standard Lean axioms.
 - **Erdős–Turán & Soundararajan infrastructure**: Soundararajan's Fourier-analytic proof of the Erdős–Turán angular discrepancy inequality (with constants $4/\sqrt{\pi} < 8/\pi < 16$) and the trigonometric zero-count bound for extremal cosine polynomials $\pm 2\cos(m\theta) + \sum_{|j| < m} a_j e^{ij\theta}$ are proved in full under standard Lean axioms.
 - **Main oscillation theorem (Theorem 2.1)**: Proved for every integer $k \ge 2$, every closed subinterval $I = [\alpha, \beta] \subseteq [0, 2\pi]$, and both $R_k^P(t) := |P_k(e^{it})|^2$ and $R_k^Q(t) := |Q_k(e^{it})|^2$, in both distinct-zero (`Set.ncard`, together with finiteness) and multiplicity-counted (`Real.trigZeroCount`) formulations.
 

@@ -31,17 +31,17 @@ import Mathlib.Tactic.Ring
 
 Formalizes Section IV of `arXiv:2205.06861v1` under
 standard Lean axioms:
-1. **UWG Model** (Sec. IV-A, eqs. 25-27, Def. 2, Fig. 3): `channelNorm`, `channelCorr`,
+1. **UWG Model** (Sec. IV-A, eqs. 26-28, Def. 2, Fig. 3): `channelNorm`, `channelCorr`,
    `orthogonalityGraph`, `isClique_scheduledSubchannelMatrix_injective`, `vertexWeight`,
    `cliqueWeightSum`, and Figure 3 benchmark (`fig3AdjacencyMatrix`, `fig3Graph`,
    `fig3Graph_cliqueNum_eq`).
-2. **Problem `P_3` and Algorithm 1 (CBS)** (Sec. IV-B, eq. 28):
+2. **Problem `P_3` and Algorithm 1 (CBS)** (Sec. IV-B, eq. 29):
    `IsP3FeasibleClique`, `IsP3OptimalClique`, `exists_isP3OptimalClique`, `cbsAlgo`, invariants,
    `cbsAlgo_isP3Feasible`, `cbsAlgo_eq_singleton_of_lt_min`, and `cbsAlgo_fig3Graph_eq`.
 3. **Algorithm 2 (User Removal)** (Sec. IV-C):
    `scheduledChannelMatrix_sub_injective`, `p2TotalMinPower`, `IsP2FeasibleByPower`, and
    `userRemovalAlgo` guarantees.
-4. **Algorithm 3 (CPBS)** (Sec. IV-D, eqs. 29-31): `cpbsAlgo` subset,
+4. **Algorithm 3 (CPBS)** (Sec. IV-D, eqs. 30-32): `cpbsAlgo` subset,
    nonemptiness, full-pool, and overshoot-removal weight bounds.
 
 ## Source correspondence
@@ -49,7 +49,7 @@ standard Lean axioms:
 Anchored to `paper.tex`:
 - Subsection IV-A, Definition 2, Figure 3:
   `orthogonalityGraph`, `isClique_scheduledSubchannelMatrix_injective`, `fig3Graph_cliqueNum_eq`.
-- `\label{eq:problem-clique-search}`, Algorithm 1:
+- Problem `P_3` (eq. (29)), Algorithm 1:
   `IsP3OptimalClique`, `cbsAlgo`, `cbsAlgo_weight_lt`, `cbsAlgo_isP3Feasible`,
   `cbsAlgo_fig3Graph_eq`.
 - Algorithm 2: `userRemovalAlgo`, `userRemovalAlgo_p2_feasible`.
@@ -74,6 +74,7 @@ section UWGModel
 variable {M : ℕ} {κ : Type*}
 
 /-- Euclidean norm `‖a_k‖₂ = √(‖a_k‖₂²)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def channelNorm (v : Fin M → ℂ) : ℝ := Real.sqrt (channelPower v)
 lemma channelNorm_def (v : Fin M → ℂ) : channelNorm v = Real.sqrt (channelPower v) := by
   unfold channelNorm; rfl
@@ -85,6 +86,7 @@ theorem channelNorm_pos_iff (v : Fin M → ℂ) : 0 < channelNorm v ↔ v ≠ 0 
   rw [channelNorm_def, Real.sqrt_pos, channelPower_pos_iff]
 
 /-- Normalized channel correlation `|uᴴ v| / (‖u‖₂ ‖v‖₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def channelCorr (u v : Fin M → ℂ) : ℝ :=
   ‖star u ⬝ᵥ v‖ / (channelNorm u * channelNorm v)
 lemma channelCorr_def (u v : Fin M → ℂ) :
@@ -113,6 +115,7 @@ theorem channelCorr_le_one (u v : Fin M → ℂ) : channelCorr u v ≤ 1 :=
 
 /-- Undirected `ε`-orthogonality graph: distinct
 nonzero channel vectors `i ≠ j` are adjacent iff `channelCorr (a i) (a j) < ε`. -/
+@[nolint defsWithUnderscore]
 def orthogonalityGraph (a : κ → Fin M → ℂ) (ε : ℝ) : SimpleGraph κ where
   Adj i j := i ≠ j ∧ a i ≠ 0 ∧ a j ≠ 0 ∧ channelCorr (a i) (a j) < ε
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.2.1, h.2.1, channelCorr_symm _ _ ▸ h.2.2.2⟩⟩
@@ -123,7 +126,7 @@ def orthogonalityGraph (a : κ → Fin M → ℂ) (ε : ℝ) : SimpleGraph κ wh
 theorem orthogonalityGraph_adj_iff_of_ne_zero {a : κ → Fin M → ℂ} {i j : κ}
     (hi : a i ≠ 0) (hj : a j ≠ 0) (ε : ℝ) :
     (orthogonalityGraph a ε).Adj i j ↔ i ≠ j ∧ channelCorr (a i) (a j) < ε := by simp [hi, hj]
-/-- Adjacency matrix `[E]_{i,j}` of `orthogonalityGraph` matches eqs. (25)-(26). -/
+/-- Adjacency matrix `[E]_{i,j}` of `orthogonalityGraph` matches eqs. (26)-(27). -/
 theorem orthogonalityGraph_adjMatrix_apply (a : κ → Fin M → ℂ) (ε : ℝ)
     [DecidableRel (orthogonalityGraph a ε).Adj] (ha : ∀ k, a k ≠ 0)
     [DecidableEq κ] [DecidableRel fun i j ↦ channelCorr (a i) (a j) < ε] (i j : κ) :
@@ -249,7 +252,8 @@ theorem isClique_scheduledSubchannelMatrix_injective
     nlinarith
   linarith
 
-/-- Vertex weight `ω(v_k) = \overline{p}_k^{SU}` on the UWG (eq. 27). -/
+/-- Vertex weight `ω(v_k) = \overline{p}_k^{SU}` on the UWG (eq. 28). -/
+@[nolint defsWithUnderscore]
 noncomputable def vertexWeight (σSq : ℝ) (a : κ → Fin M → ℂ) (Rmin : κ → ℝ) (k : κ) : ℝ :=
   singleUserMinPower a σSq Rmin k
 lemma vertexWeight_def (σSq : ℝ) (a : κ → Fin M → ℂ) (Rmin : κ → ℝ) : vertexWeight σSq a Rmin =
@@ -262,6 +266,7 @@ theorem vertexWeight_nonneg {σSq : ℝ} (hσ : 0 ≤ σSq) (a : κ → Fin M �
   singleUserMinPower_nonneg hσ (hR k)
 
 /-- Sum of vertex weights `∑_{k ∈ s} ω(v_k)` over a finite vertex set `s`. -/
+@[nolint defsWithUnderscore]
 def cliqueWeightSum (ω : κ → ℝ) (s : Finset κ) : ℝ := ∑ k ∈ s, ω k
 lemma cliqueWeightSum_def (ω : κ → ℝ) (s : Finset κ) :
     cliqueWeightSum ω s = ∑ k ∈ s, ω k := by unfold cliqueWeightSum; rfl
@@ -283,6 +288,7 @@ end UWGModel
 section Fig3Benchmark
 
 /-- Adjacency matrix `E ∈ {0, 1}^{7 × 7}` of the 7-vertex graph in Figure 3. -/
+@[nolint defsWithUnderscore]
 def fig3AdjacencyMatrix : Matrix (Fin 7) (Fin 7) ℝ :=
   Matrix.of ![![0, 1, 0, 0, 0, 0, 0], ![1, 0, 1, 1, 0, 0, 0], ![0, 1, 0, 1, 1, 0, 0],
     ![0, 1, 1, 0, 0, 1, 0], ![0, 0, 1, 0, 0, 0, 0], ![0, 0, 0, 1, 0, 0, 0],
@@ -293,6 +299,7 @@ lemma fig3AdjacencyMatrix_def : fig3AdjacencyMatrix = Matrix.of
       ![0, 0, 0, 0, 0, 0, 0]] := by unfold fig3AdjacencyMatrix; rfl
 
 /-- Simple graph on `Fin 7` (vertices `v_1 .. v_7` as `0 .. 6`) from Figure 3. -/
+@[nolint defsWithUnderscore]
 def fig3Graph : SimpleGraph (Fin 7) :=
   SimpleGraph.fromRel fun i j ↦ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) ∨ (i = 1 ∧ j = 3) ∨
     (i = 2 ∧ j = 3) ∨ (i = 2 ∧ j = 4) ∨ (i = 3 ∧ j = 5)
@@ -303,6 +310,7 @@ lemma fig3Graph_adj_iff (i j : Fin 7) :
        ((j = 0 ∧ i = 1) ∨ (j = 1 ∧ i = 2) ∨ (j = 1 ∧ i = 3) ∨
         (j = 2 ∧ i = 3) ∨ (j = 2 ∧ i = 4) ∨ (j = 3 ∧ i = 5))) := by
   unfold fig3Graph; exact SimpleGraph.fromRel_adj _ i j
+@[nolint defsWithUnderscore]
 instance instDecidableRelFig3GraphAdj : DecidableRel fig3Graph.Adj :=
   fun i j ↦ decidable_of_iff' _ (fig3Graph_adj_iff i j)
 theorem fig3AdjacencyMatrix_isAdjMatrix : fig3AdjacencyMatrix.IsAdjMatrix where
@@ -349,7 +357,8 @@ end Fig3Benchmark
 section CliqueSearchAndCBS
 variable {κ : Type*}
 
-/-- Feasibility predicate for problem `P_3` (eq. 28). -/
+/-- Feasibility predicate for problem `P_3` (eq. 29). -/
+@[nolint defsWithUnderscore]
 def IsP3FeasibleClique (G : SimpleGraph κ) (ω : κ → ℝ) (Pmax : ℝ) (s : Finset κ) : Prop :=
   G.IsClique (s : Set κ) ∧ cliqueWeightSum ω s ≤ Pmax
 lemma isP3FeasibleClique_def (G : SimpleGraph κ) (ω : κ → ℝ) (Pmax : ℝ) (s : Finset κ) :
@@ -361,7 +370,8 @@ lemma isP3FeasibleClique_def (G : SimpleGraph κ) (ω : κ → ℝ) (Pmax : ℝ)
 theorem isP3FeasibleClique_empty (G : SimpleGraph κ) (ω : κ → ℝ) {Pmax : ℝ} (hP : 0 ≤ Pmax) :
     IsP3FeasibleClique G ω Pmax ∅ := by simp [hP]
 
-/-- Optimality predicate for problem `P_3` (eq. 28). -/
+/-- Optimality predicate for problem `P_3` (eq. 29). -/
+@[nolint defsWithUnderscore]
 def IsP3OptimalClique (G : SimpleGraph κ) (ω : κ → ℝ) (Pmax : ℝ) (s : Finset κ) : Prop :=
   IsP3FeasibleClique G ω Pmax s ∧ ∀ t : Finset κ, IsP3FeasibleClique G ω Pmax t → t.card ≤ s.card
 lemma isP3OptimalClique_def (G : SimpleGraph κ) (ω : κ → ℝ) (Pmax : ℝ) (s : Finset κ) :
@@ -383,6 +393,7 @@ theorem exists_isP3OptimalClique [Finite κ] (G : SimpleGraph κ) (ω : κ → �
     fun t ht ↦ hmax t (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ht⟩)⟩
 
 /-- Selection of a minimizer of `f : κ → ℝ` over a nonempty finite set `s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def argminFinset (s : Finset κ) (hs : s.Nonempty) (f : κ → ℝ) : κ :=
   (Finset.exists_min_image s f hs).choose
 lemma argminFinset_def (s : Finset κ) (hs : s.Nonempty) (f : κ → ℝ) :
@@ -398,6 +409,7 @@ theorem argminFinset_eq_of_lt {s : Finset κ} (hs : s.Nonempty) {f : κ → ℝ}
   exact absurd (argminFinset_le s hs f hx) (not_le.mpr (hlt _ (argminFinset_mem s hs f) hne))
 
 /-- Selection of a maximizer of `f : κ → ℝ` over a nonempty finite set `s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def argmaxFinset (s : Finset κ) (hs : s.Nonempty) (f : κ → ℝ) : κ :=
   (Finset.exists_max_image s f hs).choose
 lemma argmaxFinset_def (s : Finset κ) (hs : s.Nonempty) (f : κ → ℝ) :
@@ -416,6 +428,7 @@ private lemma card_filter_adj_lt (G : SimpleGraph κ) [DecidableRel G.Adj] {nbrs
 /-- Greedy loop of Algorithm 1 (CBS): inserts the minimum-weight
 candidate neighbor `v` and exits before incrementing `n` (returning `clique`) once
 `Pmax ≤ cliqueWeightSum ω clique'` or `nbrs` becomes empty. -/
+@[nolint defsWithUnderscore]
 noncomputable def cbsLoop [DecidableEq κ] (G : SimpleGraph κ) [DecidableRel G.Adj]
     (ω : κ → ℝ) (Pmax : ℝ) (clique nbrs : Finset κ) : Finset κ :=
   if hN : nbrs.Nonempty then
@@ -436,6 +449,7 @@ lemma cbsLoop_def [DecidableEq κ] (G : SimpleGraph κ) [DecidableRel G.Adj] (ω
       else clique := by rw [cbsLoop]
 
 /-- Clique Search-Based Scheduling (CBS, Algorithm 1). -/
+@[nolint defsWithUnderscore]
 noncomputable def cbsAlgo [DecidableEq κ] (G : SimpleGraph κ) [DecidableRel G.Adj] (ω : κ → ℝ)
     (Pmax : ℝ) (V : Finset κ) : Finset κ :=
   if hV : V.Nonempty then
@@ -592,6 +606,7 @@ section UserRemoval
 variable {M : ℕ} {κ : Type*}
 
 /-- Scheduled channel matrix `A_s ∈ ℂ^{M × |s|}` restricted to `s : Finset κ`. -/
+@[nolint defsWithUnderscore]
 def subChannelMatrix (a : κ → Fin M → ℂ) (s : Finset κ) : Matrix (Fin M) s ℂ :=
   scheduledChannelMatrix (fun k : s ↦ a k.1)
 lemma subChannelMatrix_def (a : κ → Fin M → ℂ) (s : Finset κ) :
@@ -642,7 +657,8 @@ theorem gramMatrix_subChannelMatrix_posDef {a : κ → Fin M → ℂ} {s' s : Fi
     (gramMatrix (subChannelMatrix a s')).PosDef :=
   gramMatrix_posDef (scheduledChannelMatrix_sub_injective hsub hA)
 
-/-- Minimum allocated power `\overline{p}_k` for `k ∈ s` under ZF precoding (Remark 1, eq. 14). -/
+/-- Minimum allocated power `\overline{p}_k` for `k ∈ s` under ZF precoding (Remark 1, eq. 18). -/
+@[nolint defsWithUnderscore]
 noncomputable def p2MinRequiredPower [DecidableEq κ] (a : κ → Fin M → ℂ) (Rmin : κ → ℝ)
     (σSq : ℝ) (s : Finset κ) (k : s) : ℝ :=
   σSq * ((2 : ℝ) ^ Rmin k.1 - 1) * ((gramMatrix (subChannelMatrix a s))⁻¹ k k).re
@@ -657,7 +673,8 @@ theorem p2MinRequiredPower_nonneg [DecidableEq κ] {a : κ → Fin M → ℂ} {R
   p2MinRequiredPower_def a Rmin σSq s k ▸ mul_nonneg (mul_nonneg hσ (sub_nonneg.mpr
     (Real.one_le_rpow (by norm_num) (hR k.1 k.2)))) (gramMatrix_inv_diag_pos hA k).1.le
 
-/-- Sum of minimum required powers `∑_{k ∈ s} \overline{p}_k` for `P_2` feasibility (eq. 14). -/
+/-- Sum of minimum required powers `∑_{k ∈ s} \overline{p}_k` for `P_2` feasibility (eq. 18). -/
+@[nolint defsWithUnderscore]
 noncomputable def p2TotalMinPower [DecidableEq κ] (a : κ → Fin M → ℂ) (Rmin : κ → ℝ) (σSq : ℝ)
     (s : Finset κ) : ℝ := ∑ k : s, p2MinRequiredPower a Rmin σSq s k
 lemma p2TotalMinPower_def [DecidableEq κ] (a : κ → Fin M → ℂ) (Rmin : κ → ℝ) (σSq : ℝ)
@@ -672,7 +689,8 @@ theorem p2TotalMinPower_nonneg [DecidableEq κ] {a : κ → Fin M → ℂ} {Rmin
   p2TotalMinPower_def a Rmin σSq s ▸
     Finset.sum_nonneg fun k _ ↦ p2MinRequiredPower_nonneg hσ hR hA k
 
-/-- `P_2` power-budget feasibility criterion (Remark 1, eq. 14). -/
+/-- `P_2` power-budget feasibility criterion (Remark 1, eq. 18). -/
+@[nolint defsWithUnderscore]
 def IsP2FeasibleByPower [DecidableEq κ] (a : κ → Fin M → ℂ) (Rmin : κ → ℝ) (σSq Pmax : ℝ)
     (s : Finset κ) : Prop := p2TotalMinPower a Rmin σSq s ≤ Pmax
 lemma isP2FeasibleByPower_def [DecidableEq κ] (a : κ → Fin M → ℂ) (Rmin : κ → ℝ) (σSq Pmax : ℝ)
@@ -688,6 +706,7 @@ theorem isP2FeasibleByPower_empty [DecidableEq κ] (a : κ → Fin M → ℂ) (R
 
 /-- User Removal procedure (Algorithm 2): repeatedly removes the
 user with minimum channel power `‖a_k‖₂²` while `s` is nonempty and `¬ feasible s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def userRemovalAlgo [DecidableEq κ] (a : κ → Fin M → ℂ)
     (feasible : Finset κ → Prop) [DecidablePred feasible] (s : Finset κ) : Finset κ :=
   if hs : s.Nonempty then
@@ -748,6 +767,7 @@ private lemma card_sdiff_insert_lt [DecidableEq κ] {V sched : Finset κ} {k : �
 
 /-- Greedy loop of Algorithm 3 (CPBS): inserts the unscheduled user `k` with
 largest channel power `P_k = ‖a_k‖₂²` and stops once `Pmax ≤ Ω^{(n+1)}` or `V \ sched = ∅`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cpbsLoop [DecidableEq κ] (V : Finset κ) (a : κ → Fin M → ℂ) (ω : κ → ℝ)
     (Pmax : ℝ) (sched : Finset κ) : Finset κ :=
   if hrem : (V \ sched).Nonempty then
@@ -770,6 +790,7 @@ lemma cpbsLoop_def [DecidableEq κ] (V : Finset κ) (a : κ → Fin M → ℂ) (
 /-- Channel Power-Based Scheduling (CPBS, Algorithm 3), greedily adding
 users in decreasing order of channel power `P_k = ‖a_k‖₂²` and accumulating single-user minimum
 powers `\overline{p}_k^{SU}` (`vertexWeight σSq a Rmin`) until `Ω ≥ Pmax` or `|K| = |V|`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cpbsAlgo [DecidableEq κ] (V : Finset κ) (a : κ → Fin M → ℂ)
     (Rmin : κ → ℝ) (σSq Pmax : ℝ) : Finset κ :=
   cpbsLoop V a (vertexWeight σSq a Rmin) Pmax ∅

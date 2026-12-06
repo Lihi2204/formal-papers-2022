@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Creators: Jean Pierre Allamaa, Panagiotis Patrinos, Herman Van der Auweraer, Tong Duy Son.
    Title: Safety Envelope for Orthogonal Collocation Methods in Embedded Optimal Control.
-   Source: arXiv:2211.14853 (v1) (https://arxiv.org/abs/2211.14853).
+   Source: arXiv:2211.14853 (v2) (https://arxiv.org/abs/2211.14853).
    Copyright: Copyright (c) 2022 Jean Pierre Allamaa, Panagiotis Patrinos,
      Herman Van der Auweraer, Tong Duy Son.
    License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/;
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalization of Section 5.1 of Allamaa, Patrinos, Van der Auweraer, and Son,
 *Safety Envelope for Orthogonal Collocation Methods in Embedded Optimal Control*
-(`arXiv:2211.14853v1`):
+(`arXiv:2211.14853v2`):
 
 1. **Curvilinear error-frame transformation and Frenet–Serret kinematics**: error coordinates
    `curvilinearW`, `curvilinearTheta` and exact derivation of the
@@ -31,12 +31,13 @@ Formalization of Section 5.1 of Allamaa, Patrinos, Van der Auweraer, and Son,
    parameterized reference curve (`hasDerivAt_curvilinearError_of_cartesian`).
 2. **3-DoF dynamic single-track vehicle model and dynamic–kinematic blending**: 10-state dynamics
    `avpDynamicRHS` augmented with input rates `u = [ṫ_r, δ̇]`,
-   blended dynamics `avpFusedRHS`, and track-limit singularity-freeness
+   velocity-dependent blended dynamics `avpFusedRHS`, and track-limit singularity-freeness
    (`avp_curvilinear_singularity_free_of_box`).
-3. **NMPC quadratic and parking-blended stage costs**: `avpQuadraticStageCost`, exponential
-parking-distance blending `avpParkingWeight` and
-   `avpParkingCost`, nonnegativity, strict positivity under `R.PosDef`, and convexity under
-   `Q.PosSemidef` and `R.PosSemidef` (`avpQuadraticStageCost_convex`).
+3. **NMPC quadratic and parking-blended stage costs**: time-varying-reference
+   `avpQuadraticStageCost`, exponential parking-distance blending `avpParkingWeight` and
+   `avpParkingCost`, `avpFullStageCost`, `avpSOCSENLPCost`, nonnegativity, strict positivity under
+   `R.PosDef`, and convexity under `Q.PosSemidef` and `R.PosSemidef`
+   (`avpQuadraticStageCost_convex`).
 4. **AVP SOCSE continuous-time track safety and intended-domain witness**: specialization of
    `isSOCSEFeasible_continuous_safety` to the AVP OCP (`avp_socse_track_safety_and_cost_nonneg`)
    and a concrete non-degenerate 10-state vehicle maneuver witness
@@ -51,23 +52,25 @@ parking-distance blending `avpParkingWeight` and
 - `avpDynamicRHS`, `avpFusedRHS`, `avpFusedRHS_one`, `avpFusedRHS_zero`, `avpFusedRHS_eq_of_eq`,
   `avp_curvilinear_singularity_free_of_box`.
 - `avpQuadraticStageCost`, `avpParkingWeight`, `avpParkingCost`, `avpFullStageCost`,
-  `avpQuadraticStageCost_nonneg`, `avpQuadraticStageCost_pos_of_control_ne_zero`,
-  `avpQuadraticStageCost_convex`, `avpParkingWeight_mem_Icc`, `avpParkingCost_nonneg`,
-  `avpFullStageCost_nonneg`.
+  `avpSOCSENLPCost`, `avpSOCSENLPCost_eq_lglQuadrature`,
+  `avpSOCSENLPCost_eq_socseNLPCost_of_const`, `avpQuadraticStageCost_nonneg`,
+  `avpQuadraticStageCost_pos_of_control_ne_zero`, `avpQuadraticStageCost_convex`,
+  `avpParkingWeight_mem_Icc`, `avpParkingCost_nonneg`, `avpFullStageCost_nonneg`.
 - `avp_socse_track_safety_and_cost_nonneg`, `exists_avp_socse_feasible_witness`.
 
 ## Source correspondence
 
-From `eec23_safetyenvelopecollocation.tex` (`arXiv:2211.14853v1`,
-Section 5.1):
-- `\label{Eq:CartToCurv}`: `curvilinearW`, `curvilinearTheta`,
-  `hasDerivAt_curvilinearError_of_cartesian`, `exists_curvilinearError_curved_track_witness`.
-- `\label{eq:BicycleModelStates}`: `avpVx`–`avpTr`, `avpTrDot`, `avpDeltaDot`, `avpDynamicRHS`,
-  `avp_curvilinear_singularity_free_of_box`.
-- `\label{eq:dynamics}`: `avpFusedRHS`, `avpFusedRHS_one`, `avpFusedRHS_zero`,
-  `avpFusedRHS_eq_of_eq`.
-- `\label{eq:stage_cost_nmpc}` and Section 5.1 parking cost: `avpQuadraticStageCost`,
-  `avpParkingWeight`, `avpParkingCost`, `avpFullStageCost`, `avpQuadraticStageCost_nonneg`,
+From `ecc23_safetyenvelopecollocation.tex` (`arXiv:2211.14853v2`, Section 5.1):
+- Section 5.1 prose (`ecc23_safetyenvelopecollocation.tex:382`): `curvilinearW`,
+  `curvilinearTheta`, `hasDerivAt_curvilinearError_of_cartesian`,
+  `exists_curvilinearError_curved_track_witness`.
+- Eq. (15) (`ecc23_safetyenvelopecollocation.tex:370-380`): `avpVx`–`avpTr`, `avpTrDot`,
+  `avpDeltaDot`, `avpDynamicRHS`, `avp_curvilinear_singularity_free_of_box`.
+- Eq. (16) (`ecc23_safetyenvelopecollocation.tex:400-403`): `avpFusedRHS`, `avpFusedRHS_one`,
+  `avpFusedRHS_zero`, `avpFusedRHS_eq_of_eq`.
+- Eq. (17) (`ecc23_safetyenvelopecollocation.tex:415-418`) and Section 5.1 parking cost:
+  `avpQuadraticStageCost`, `avpParkingWeight`, `avpParkingCost`, `avpFullStageCost`,
+  `avpSOCSENLPCost`, `avpQuadraticStageCost_nonneg`,
   `avpQuadraticStageCost_pos_of_control_ne_zero`, `avpQuadraticStageCost_convex`,
   `avpParkingWeight_mem_Icc`, `avpParkingCost_nonneg`, `avpFullStageCost_nonneg`.
 - Section 5.1 SOCSE AVP OCP: `avp_socse_track_safety_and_cost_nonneg`,
@@ -395,38 +398,43 @@ lemma avpDynamicRHS_def (M I_z L_f L_r : ℝ) (κ_c : ℝ → ℝ)
          avpTrDot u ] := by rfl
 
 /-- Fused dynamic–kinematic single-track model
-`f(x, u) = λ f_dyn(x, u) + (1 - λ) f_kin(x, u)`. -/
-def avpFusedRHS (lam : ℝ)
+`f(x, u) = λ(v_x) f_dyn(x, u) + (1 - λ(v_x)) f_kin(x, u)` with velocity-dependent
+blending weight `lam : ℝ → ℝ` evaluated at `v_x = avpVx x` (switching between `0` and `1` m/s).
+-/
+def avpFusedRHS (lam : ℝ → ℝ)
     (f_dyn f_kin : (Fin 10 → ℝ) → (Fin 2 → ℝ) → (Fin 10 → ℝ))
     (x : Fin 10 → ℝ) (u : Fin 2 → ℝ) : Fin 10 → ℝ :=
-  lam • f_dyn x u + (1 - lam) • f_kin x u
+  lam (avpVx x) • f_dyn x u + (1 - lam (avpVx x)) • f_kin x u
 
-lemma avpFusedRHS_def (lam : ℝ)
+lemma avpFusedRHS_def (lam : ℝ → ℝ)
     (f_dyn f_kin : (Fin 10 → ℝ) → (Fin 2 → ℝ) → (Fin 10 → ℝ)) :
     avpFusedRHS lam f_dyn f_kin =
-      fun x u ↦ lam • f_dyn x u + (1 - lam) • f_kin x u := by rfl
+      fun x u ↦ lam (avpVx x) • f_dyn x u + (1 - lam (avpVx x)) • f_kin x u := by rfl
 
-@[simp, grind =] lemma avpFusedRHS_apply (lam : ℝ)
+@[simp, grind =] lemma avpFusedRHS_apply (lam : ℝ → ℝ)
     (f_dyn f_kin : (Fin 10 → ℝ) → (Fin 2 → ℝ) → (Fin 10 → ℝ))
     (x : Fin 10 → ℝ) (u : Fin 2 → ℝ) :
-    avpFusedRHS lam f_dyn f_kin x u = lam • f_dyn x u + (1 - lam) • f_kin x u := by rfl
+    avpFusedRHS lam f_dyn f_kin x u =
+      lam (avpVx x) • f_dyn x u + (1 - lam (avpVx x)) • f_kin x u := by rfl
 
-/-- At `λ = 1`, `avpFusedRHS` reduces to the pure dynamic model `f_dyn`. -/
-theorem avpFusedRHS_one
+/-- Wherever `λ(v_x) = 1` (high-speed dynamic regime), `avpFusedRHS` reduces to `f_dyn`. -/
+theorem avpFusedRHS_one {lam : ℝ → ℝ}
     (f_dyn f_kin : (Fin 10 → ℝ) → (Fin 2 → ℝ) → (Fin 10 → ℝ))
-    (x : Fin 10 → ℝ) (u : Fin 2 → ℝ) :
-    avpFusedRHS 1 f_dyn f_kin x u = f_dyn x u := by
-  simp [avpFusedRHS_apply]
+    {x : Fin 10 → ℝ} (u : Fin 2 → ℝ) (hlam : lam (avpVx x) = 1) :
+    avpFusedRHS lam f_dyn f_kin x u = f_dyn x u := by
+  rw [avpFusedRHS_apply, hlam]
+  simp
 
-/-- At `λ = 0`, `avpFusedRHS` reduces to the pure kinematic model `f_kin`. -/
-theorem avpFusedRHS_zero
+/-- Wherever `λ(v_x) = 0` (low-speed kinematic regime), `avpFusedRHS` reduces to `f_kin`. -/
+theorem avpFusedRHS_zero {lam : ℝ → ℝ}
     (f_dyn f_kin : (Fin 10 → ℝ) → (Fin 2 → ℝ) → (Fin 10 → ℝ))
-    (x : Fin 10 → ℝ) (u : Fin 2 → ℝ) :
-    avpFusedRHS 0 f_dyn f_kin x u = f_kin x u := by
-  simp [avpFusedRHS_apply]
+    {x : Fin 10 → ℝ} (u : Fin 2 → ℝ) (hlam : lam (avpVx x) = 0) :
+    avpFusedRHS lam f_dyn f_kin x u = f_kin x u := by
+  rw [avpFusedRHS_apply, hlam]
+  simp
 
 /-- Wherever `f_dyn` and `f_kin` agree, `avpFusedRHS lam f_dyn f_kin` is independent of `lam`. -/
-theorem avpFusedRHS_eq_of_eq (lam : ℝ)
+theorem avpFusedRHS_eq_of_eq (lam : ℝ → ℝ)
     {f_dyn f_kin : (Fin 10 → ℝ) → (Fin 2 → ℝ) → (Fin 10 → ℝ)}
     {x : Fin 10 → ℝ} {u : Fin 2 → ℝ} (heq : f_dyn x u = f_kin x u) :
     avpFusedRHS lam f_dyn f_kin x u = f_dyn x u := by
@@ -451,29 +459,31 @@ end SingleTrackDynamics
 
 section StageCost
 
-/-- Quadratic path-following NMPC stage cost
-`l_Q(x, u) = (x - x_ref)ᵀ Q (x - x_ref) + uᵀ R u`. -/
+/-- Quadratic path-following NMPC stage cost at collocation time `τ` along time-varying reference
+trajectory `x_ref : ℝ → Fin 10 → ℝ`:
+`l_Q(τ, x, u) = (x - x_ref τ)ᵀ Q (x - x_ref τ) + uᵀ R u`. -/
 def avpQuadraticStageCost (Q : Matrix (Fin 10) (Fin 10) ℝ) (R : Matrix (Fin 2) (Fin 2) ℝ)
-    (x_ref x : Fin 10 → ℝ) (u : Fin 2 → ℝ) : ℝ :=
-  dotProduct (x - x_ref) (Q *ᵥ (x - x_ref)) + dotProduct u (R *ᵥ u)
+    (x_ref : ℝ → Fin 10 → ℝ) (τ : ℝ) (x : Fin 10 → ℝ) (u : Fin 2 → ℝ) : ℝ :=
+  dotProduct (x - x_ref τ) (Q *ᵥ (x - x_ref τ)) + dotProduct u (R *ᵥ u)
 
 lemma avpQuadraticStageCost_def (Q : Matrix (Fin 10) (Fin 10) ℝ) (R : Matrix (Fin 2) (Fin 2) ℝ)
-    (x_ref x : Fin 10 → ℝ) (u : Fin 2 → ℝ) :
-    avpQuadraticStageCost Q R x_ref x u =
-      dotProduct (x - x_ref) (Q *ᵥ (x - x_ref)) + dotProduct u (R *ᵥ u) := by rfl
+    (x_ref : ℝ → Fin 10 → ℝ) (τ : ℝ) (x : Fin 10 → ℝ) (u : Fin 2 → ℝ) :
+    avpQuadraticStageCost Q R x_ref τ x u =
+      dotProduct (x - x_ref τ) (Q *ᵥ (x - x_ref τ)) + dotProduct u (R *ᵥ u) := by rfl
 
 @[simp, grind =] lemma avpQuadraticStageCost_apply (Q : Matrix (Fin 10) (Fin 10) ℝ)
-    (R : Matrix (Fin 2) (Fin 2) ℝ) (x_ref x : Fin 10 → ℝ) (u : Fin 2 → ℝ) :
-    avpQuadraticStageCost Q R x_ref x u =
-      dotProduct (x - x_ref) (Q *ᵥ (x - x_ref)) + dotProduct u (R *ᵥ u) := by rfl
+    (R : Matrix (Fin 2) (Fin 2) ℝ) (x_ref : ℝ → Fin 10 → ℝ) (τ : ℝ) (x : Fin 10 → ℝ)
+    (u : Fin 2 → ℝ) :
+    avpQuadraticStageCost Q R x_ref τ x u =
+      dotProduct (x - x_ref τ) (Q *ᵥ (x - x_ref τ)) + dotProduct u (R *ᵥ u) := by rfl
 
 /-- Nonnegativity of `avpQuadraticStageCost` when `Q ⪰ 0` and `R ⪰ 0`. -/
 theorem avpQuadraticStageCost_nonneg {Q : Matrix (Fin 10) (Fin 10) ℝ}
     {R : Matrix (Fin 2) (Fin 2) ℝ} (hQ : Q.PosSemidef) (hR : R.PosSemidef)
-    (x_ref x : Fin 10 → ℝ) (u : Fin 2 → ℝ) :
-    0 ≤ avpQuadraticStageCost Q R x_ref x u := by
-  have h1 : 0 ≤ dotProduct (x - x_ref) (Q *ᵥ (x - x_ref)) := by
-    simpa only [star_trivial] using hQ.dotProduct_mulVec_nonneg (x - x_ref)
+    (x_ref : ℝ → Fin 10 → ℝ) (τ : ℝ) (x : Fin 10 → ℝ) (u : Fin 2 → ℝ) :
+    0 ≤ avpQuadraticStageCost Q R x_ref τ x u := by
+  have h1 : 0 ≤ dotProduct (x - x_ref τ) (Q *ᵥ (x - x_ref τ)) := by
+    simpa only [star_trivial] using hQ.dotProduct_mulVec_nonneg (x - x_ref τ)
   have h2 : 0 ≤ dotProduct u (R *ᵥ u) := by
     simpa only [star_trivial] using hR.dotProduct_mulVec_nonneg u
   rw [avpQuadraticStageCost_apply]
@@ -482,10 +492,10 @@ theorem avpQuadraticStageCost_nonneg {Q : Matrix (Fin 10) (Fin 10) ℝ}
 /-- Strict positivity of `avpQuadraticStageCost` under `Q ⪰ 0`, `R ≻ 0`, and `u ≠ 0`. -/
 theorem avpQuadraticStageCost_pos_of_control_ne_zero {Q : Matrix (Fin 10) (Fin 10) ℝ}
     {R : Matrix (Fin 2) (Fin 2) ℝ} (hQ : Q.PosSemidef) (hR : R.PosDef)
-    (x_ref x : Fin 10 → ℝ) {u : Fin 2 → ℝ} (hu : u ≠ 0) :
-    0 < avpQuadraticStageCost Q R x_ref x u := by
-  have h1 : 0 ≤ dotProduct (x - x_ref) (Q *ᵥ (x - x_ref)) := by
-    simpa only [star_trivial] using hQ.dotProduct_mulVec_nonneg (x - x_ref)
+    (x_ref : ℝ → Fin 10 → ℝ) (τ : ℝ) (x : Fin 10 → ℝ) {u : Fin 2 → ℝ} (hu : u ≠ 0) :
+    0 < avpQuadraticStageCost Q R x_ref τ x u := by
+  have h1 : 0 ≤ dotProduct (x - x_ref τ) (Q *ᵥ (x - x_ref τ)) := by
+    simpa only [star_trivial] using hQ.dotProduct_mulVec_nonneg (x - x_ref τ)
   have h2 : 0 < dotProduct u (R *ᵥ u) := by
     simpa only [star_trivial] using hR.dotProduct_mulVec_pos hu
   rw [avpQuadraticStageCost_apply]
@@ -494,14 +504,14 @@ theorem avpQuadraticStageCost_pos_of_control_ne_zero {Q : Matrix (Fin 10) (Fin 1
 /-- **Joint convexity of `avpQuadraticStageCost`** on `ℝ¹⁰ × ℝ²` when `Q ⪰ 0` and `R ⪰ 0`. -/
 theorem avpQuadraticStageCost_convex {Q : Matrix (Fin 10) (Fin 10) ℝ}
     {R : Matrix (Fin 2) (Fin 2) ℝ} (hQ : Q.PosSemidef) (hR : R.PosSemidef)
-    (x_ref : Fin 10 → ℝ) :
+    (x_ref : ℝ → Fin 10 → ℝ) (τ : ℝ) :
     ConvexOn ℝ Set.univ (fun p : (Fin 10 → ℝ) × (Fin 2 → ℝ) ↦
-      avpQuadraticStageCost Q R x_ref p.1 p.2) := by
+      avpQuadraticStageCost Q R x_ref τ p.1 p.2) := by
   refine ⟨convex_univ, fun p₁ _ p₂ _ a b ha hb hab ↦ ?_⟩
-  have hx_diff : a • p₁.1 + b • p₂.1 - x_ref =
-      a • (p₁.1 - x_ref) + b • (p₂.1 - x_ref) := by
+  have hx_diff : a • p₁.1 + b • p₂.1 - x_ref τ =
+      a • (p₁.1 - x_ref τ) + b • (p₂.1 - x_ref τ) := by
     ext i; simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    linear_combination x_ref i * hab
+    linear_combination x_ref τ i * hab
   have hquad_le : ∀ {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.PosSemidef)
       (v₁ v₂ : Fin n → ℝ),
       dotProduct (a • v₁ + b • v₂) (M *ᵥ (a • v₁ + b • v₂)) ≤
@@ -527,7 +537,7 @@ theorem avpQuadraticStageCost_convex {Q : Matrix (Fin 10) (Fin 10) ℝ}
     have hnonneg : 0 ≤ (a * b) * dotProduct (v₁ - v₂) (M *ᵥ (v₁ - v₂)) :=
       mul_nonneg (mul_nonneg ha hb) hdiff_nn
     linarith
-  have hq := hquad_le hQ (p₁.1 - x_ref) (p₂.1 - x_ref)
+  have hq := hquad_le hQ (p₁.1 - x_ref τ) (p₂.1 - x_ref τ)
   have hr := hquad_le hR p₁.2 p₂.2
   simp only [avpQuadraticStageCost_apply, Prod.smul_fst, Prod.smul_snd, Prod.fst_add,
     Prod.snd_add, hx_diff, smul_eq_mul]
@@ -577,32 +587,96 @@ theorem avpParkingCost_nonneg {A Q_wp Q_tp : ℝ} (hA : 0 ≤ A) (hQwp : 0 ≤ Q
   exact mul_nonneg (avpParkingWeight_mem_Icc hA s_p (avpS x)).1
     (add_nonneg (mul_nonneg hQwp (sq_nonneg _)) (mul_nonneg hQtp (sq_nonneg _)))
 
-/-- Combined AVP NMPC stage cost summing `avpQuadraticStageCost` and `avpParkingCost`. -/
+/-- Combined AVP NMPC stage cost at collocation time `τ` along time-varying reference trajectory
+`x_ref : ℝ → Fin 10 → ℝ`, summing `avpQuadraticStageCost` and `avpParkingCost`. -/
 def avpFullStageCost (Q : Matrix (Fin 10) (Fin 10) ℝ) (R : Matrix (Fin 2) (Fin 2) ℝ)
-    (x_ref : Fin 10 → ℝ) (A s_p Q_wp Q_tp : ℝ) (x : Fin 10 → ℝ) (u : Fin 2 → ℝ) : ℝ :=
-  avpQuadraticStageCost Q R x_ref x u + avpParkingCost A s_p Q_wp Q_tp x
+    (x_ref : ℝ → Fin 10 → ℝ) (A s_p Q_wp Q_tp : ℝ) (τ : ℝ) (x : Fin 10 → ℝ)
+    (u : Fin 2 → ℝ) : ℝ :=
+  avpQuadraticStageCost Q R x_ref τ x u + avpParkingCost A s_p Q_wp Q_tp x
 
 lemma avpFullStageCost_def (Q : Matrix (Fin 10) (Fin 10) ℝ) (R : Matrix (Fin 2) (Fin 2) ℝ)
-    (x_ref : Fin 10 → ℝ) (A s_p Q_wp Q_tp : ℝ) (x : Fin 10 → ℝ) (u : Fin 2 → ℝ) :
-    avpFullStageCost Q R x_ref A s_p Q_wp Q_tp x u =
-      avpQuadraticStageCost Q R x_ref x u + avpParkingCost A s_p Q_wp Q_tp x := by rfl
+    (x_ref : ℝ → Fin 10 → ℝ) (A s_p Q_wp Q_tp : ℝ) (τ : ℝ) (x : Fin 10 → ℝ)
+    (u : Fin 2 → ℝ) :
+    avpFullStageCost Q R x_ref A s_p Q_wp Q_tp τ x u =
+      avpQuadraticStageCost Q R x_ref τ x u + avpParkingCost A s_p Q_wp Q_tp x := by rfl
 
 @[simp, grind =] lemma avpFullStageCost_apply (Q : Matrix (Fin 10) (Fin 10) ℝ)
-    (R : Matrix (Fin 2) (Fin 2) ℝ) (x_ref : Fin 10 → ℝ) (A s_p Q_wp Q_tp : ℝ)
+    (R : Matrix (Fin 2) (Fin 2) ℝ) (x_ref : ℝ → Fin 10 → ℝ) (A s_p Q_wp Q_tp : ℝ) (τ : ℝ)
     (x : Fin 10 → ℝ) (u : Fin 2 → ℝ) :
-    avpFullStageCost Q R x_ref A s_p Q_wp Q_tp x u =
-      avpQuadraticStageCost Q R x_ref x u + avpParkingCost A s_p Q_wp Q_tp x := by rfl
+    avpFullStageCost Q R x_ref A s_p Q_wp Q_tp τ x u =
+      avpQuadraticStageCost Q R x_ref τ x u + avpParkingCost A s_p Q_wp Q_tp x := by rfl
 
 /-- Nonnegativity of `avpFullStageCost` under `Q ⪰ 0`, `R ⪰ 0`, `0 ≤ A`, `0 ≤ Q_wp`, `0 ≤ Q_tp`.
 -/
 theorem avpFullStageCost_nonneg {Q : Matrix (Fin 10) (Fin 10) ℝ}
     {R : Matrix (Fin 2) (Fin 2) ℝ} (hQ : Q.PosSemidef) (hR : R.PosSemidef)
     {A Q_wp Q_tp : ℝ} (hA : 0 ≤ A) (hQwp : 0 ≤ Q_wp) (hQtp : 0 ≤ Q_tp)
-    (x_ref : Fin 10 → ℝ) (s_p : ℝ) (x : Fin 10 → ℝ) (u : Fin 2 → ℝ) :
-    0 ≤ avpFullStageCost Q R x_ref A s_p Q_wp Q_tp x u := by
+    (x_ref : ℝ → Fin 10 → ℝ) (s_p τ : ℝ) (x : Fin 10 → ℝ) (u : Fin 2 → ℝ) :
+    0 ≤ avpFullStageCost Q R x_ref A s_p Q_wp Q_tp τ x u := by
   rw [avpFullStageCost_apply]
-  exact add_nonneg (avpQuadraticStageCost_nonneg hQ hR x_ref x u)
+  exact add_nonneg (avpQuadraticStageCost_nonneg hQ hR x_ref τ x u)
     (avpParkingCost_nonneg hA hQwp hQtp s_p x)
+
+/-- AVP SOCSE NLP Bolza objective combining terminal cost `φ(x̃(1))` with `(P + 1)`-point LGL
+quadrature of the time-varying AVP stage cost `avpFullStageCost` over `[t₀, t_f]`. -/
+def avpSOCSENLPCost (M P : ℕ) (φ : (Fin 10 → ℝ) → ℝ)
+    (Q : Matrix (Fin 10) (Fin 10) ℝ) (R : Matrix (Fin 2) (Fin 2) ℝ)
+    (x_ref : ℝ → Fin 10 → ℝ) (A s_p Q_wp Q_tp : ℝ) (t₀ t_f : ℝ)
+    (α_x : Matrix (Fin (M + 1)) (Fin 10) ℝ) (α_u : Matrix (Fin (M + 1)) (Fin 2) ℝ) : ℝ :=
+  φ (legendreSpline M 10 α_x 1) +
+    ((t_f - t₀) / 2) * ∑ i : Fin (P + 1),
+      gllRefWeights P i *
+        avpFullStageCost Q R x_ref A s_p Q_wp Q_tp (gllRefNodes P i)
+          (legendreSpline M 10 α_x (gllRefNodes P i))
+          (legendreSpline M 2 α_u (gllRefNodes P i))
+
+lemma avpSOCSENLPCost_def (M P : ℕ) (φ : (Fin 10 → ℝ) → ℝ)
+    (Q : Matrix (Fin 10) (Fin 10) ℝ) (R : Matrix (Fin 2) (Fin 2) ℝ)
+    (x_ref : ℝ → Fin 10 → ℝ) (A s_p Q_wp Q_tp : ℝ) (t₀ t_f : ℝ)
+    (α_x : Matrix (Fin (M + 1)) (Fin 10) ℝ) (α_u : Matrix (Fin (M + 1)) (Fin 2) ℝ) :
+    avpSOCSENLPCost M P φ Q R x_ref A s_p Q_wp Q_tp t₀ t_f α_x α_u =
+      φ (legendreSpline M 10 α_x 1) +
+        ((t_f - t₀) / 2) * ∑ i : Fin (P + 1),
+          gllRefWeights P i *
+            avpFullStageCost Q R x_ref A s_p Q_wp Q_tp (gllRefNodes P i)
+              (legendreSpline M 10 α_x (gllRefNodes P i))
+              (legendreSpline M 2 α_u (gllRefNodes P i)) := by rfl
+
+@[simp, grind =] lemma avpSOCSENLPCost_apply (M P : ℕ) (φ : (Fin 10 → ℝ) → ℝ)
+    (Q : Matrix (Fin 10) (Fin 10) ℝ) (R : Matrix (Fin 2) (Fin 2) ℝ)
+    (x_ref : ℝ → Fin 10 → ℝ) (A s_p Q_wp Q_tp : ℝ) (t₀ t_f : ℝ)
+    (α_x : Matrix (Fin (M + 1)) (Fin 10) ℝ) (α_u : Matrix (Fin (M + 1)) (Fin 2) ℝ) :
+    avpSOCSENLPCost M P φ Q R x_ref A s_p Q_wp Q_tp t₀ t_f α_x α_u =
+      φ (legendreSpline M 10 α_x 1) +
+        ((t_f - t₀) / 2) * ∑ i : Fin (P + 1),
+          gllRefWeights P i *
+            avpFullStageCost Q R x_ref A s_p Q_wp Q_tp (gllRefNodes P i)
+              (legendreSpline M 10 α_x (gllRefNodes P i))
+              (legendreSpline M 2 α_u (gllRefNodes P i)) := by rfl
+
+/-- Expression of `avpSOCSENLPCost` in terms of `lglQuadrature`. -/
+theorem avpSOCSENLPCost_eq_lglQuadrature (M P : ℕ) (φ : (Fin 10 → ℝ) → ℝ)
+    (Q : Matrix (Fin 10) (Fin 10) ℝ) (R : Matrix (Fin 2) (Fin 2) ℝ)
+    (x_ref : ℝ → Fin 10 → ℝ) (A s_p Q_wp Q_tp : ℝ) (t₀ t_f : ℝ)
+    (α_x : Matrix (Fin (M + 1)) (Fin 10) ℝ) (α_u : Matrix (Fin (M + 1)) (Fin 2) ℝ) :
+    avpSOCSENLPCost M P φ Q R x_ref A s_p Q_wp Q_tp t₀ t_f α_x α_u =
+      φ (legendreSpline M 10 α_x 1) +
+        ((t_f - t₀) / 2) * lglQuadrature P (fun τ ↦
+          avpFullStageCost Q R x_ref A s_p Q_wp Q_tp τ
+            (legendreSpline M 10 α_x τ) (legendreSpline M 2 α_u τ)) := by
+  simp only [avpSOCSENLPCost_apply, lglQuadrature_apply]
+
+/-- When the reference trajectory is constant `fun _ ↦ x_r`, `avpSOCSENLPCost` reduces to
+`socseNLPCost`. -/
+theorem avpSOCSENLPCost_eq_socseNLPCost_of_const (M P : ℕ) (φ : (Fin 10 → ℝ) → ℝ)
+    (Q : Matrix (Fin 10) (Fin 10) ℝ) (R : Matrix (Fin 2) (Fin 2) ℝ)
+    (x_r : Fin 10 → ℝ) (A s_p Q_wp Q_tp : ℝ) (t₀ t_f : ℝ)
+    (α_x : Matrix (Fin (M + 1)) (Fin 10) ℝ) (α_u : Matrix (Fin (M + 1)) (Fin 2) ℝ) :
+    avpSOCSENLPCost M P φ Q R (fun _ ↦ x_r) A s_p Q_wp Q_tp t₀ t_f α_x α_u =
+      socseNLPCost M P 10 2 φ
+        (avpFullStageCost Q R (fun _ ↦ x_r) A s_p Q_wp Q_tp 0) t₀ t_f α_x α_u := by
+  simp only [avpSOCSENLPCost_apply, socseNLPCost_apply, avpFullStageCost_apply,
+    avpQuadraticStageCost_apply]
 
 end StageCost
 
@@ -611,23 +685,24 @@ end StageCost
 section AVPSOCSE
 
 /-- **Continuous-time track-limit safety and cost nonnegativity for AVP SOCSE**:
-every SOCSE-feasible AVP spline `(α_x, α_u)` for the fused dynamics `avpFusedRHS` on `[t₀, t_f]`
-(`t₀ < t_f`, `1 ≤ P`) produces `C^∞` trajectories `(x_phys, u_phys)` satisfying:
+every SOCSE-feasible AVP spline `(α_x, α_u)` for the velocity-dependent fused dynamics
+`avpFusedRHS lam f_dyn f_kin` on `[t₀, t_f]` (`t₀ < t_f`, `1 ≤ P`) produces `C^∞` trajectories
+`(x_phys, u_phys)` satisfying:
 1. the initial condition `x_phys t₀ = x_bar` and terminal constraints `g_f (x_phys t_f) ≤ 0`,
-2. exact collocation of `avpFusedRHS` at all `P + 1` physical LGL nodes,
+2. exact collocation of `avpFusedRHS lam f_dyn f_kin` at all `P + 1` physical LGL nodes,
 3. continuous track-limit safety `w_l ≤ avpW (x_phys t) ≤ w_r` (`x_lo 4 = w_l`, `x_hi 4 = w_r`)
    and full state/control-rate box safety at every `t ∈ [t₀, t_f]`,
 4. non-singular curvilinear progress `0 < 1 - κ_c (avpS (x_phys t)) * avpW (x_phys t)` when
    `|κ_c (avpS (x_phys t))| * max |w_l| |w_r| < 1`, and
-5. nonnegative SOCSE NLP objective `socseNLPCost` under `Q ⪰ 0`, `R ⪰ 0`, `A, Q_wp, Q_tp ≥ 0`,
-   and nonnegative terminal cost `φ`. -/
+5. nonnegative AVP SOCSE NLP objective `avpSOCSENLPCost` along the time-varying reference `x_ref`
+   under `Q ⪰ 0`, `R ⪰ 0`, `A, Q_wp, Q_tp ≥ 0`, and nonnegative terminal cost `φ`. -/
 theorem avp_socse_track_safety_and_cost_nonneg {M P N_f : ℕ} (hP : 1 ≤ P)
-    (lam : ℝ) (f_dyn f_kin : (Fin 10 → ℝ) → (Fin 2 → ℝ) → (Fin 10 → ℝ))
+    (lam : ℝ → ℝ) (f_dyn f_kin : (Fin 10 → ℝ) → (Fin 2 → ℝ) → (Fin 10 → ℝ))
     (g_f : (Fin 10 → ℝ) → (Fin N_f → ℝ))
     (φ : (Fin 10 → ℝ) → ℝ) (hφ : ∀ x, 0 ≤ φ x)
     (Q : Matrix (Fin 10) (Fin 10) ℝ) (R : Matrix (Fin 2) (Fin 2) ℝ)
     (hQ : Q.PosSemidef) (hR : R.PosSemidef)
-    (x_ref : Fin 10 → ℝ) {A Q_wp Q_tp : ℝ} (hA : 0 ≤ A) (hQwp : 0 ≤ Q_wp) (hQtp : 0 ≤ Q_tp)
+    (x_ref : ℝ → Fin 10 → ℝ) {A Q_wp Q_tp : ℝ} (hA : 0 ≤ A) (hQwp : 0 ≤ Q_wp) (hQtp : 0 ≤ Q_tp)
     (s_p : ℝ) (κ_c : ℝ → ℝ)
     {t₀ t_f : ℝ} (ht₀f : t₀ < t_f)
     (x_bar x_lo x_hi : Fin 10 → ℝ) (u_lo u_hi : Fin 2 → ℝ)
@@ -652,8 +727,7 @@ theorem avp_socse_track_safety_and_cost_nonneg {M P N_f : ℕ} (hP : 1 ≤ P)
         (∀ r : Fin 2, u_lo r ≤ u_phys t r ∧ u_phys t r ≤ u_hi r) ∧
         (|κ_c (avpS (x_phys t))| * max |x_lo 4| |x_hi 4| < 1 →
           0 < 1 - κ_c (avpS (x_phys t)) * avpW (x_phys t))) ∧
-      0 ≤ socseNLPCost M P 10 2 φ (avpFullStageCost Q R x_ref A s_p Q_wp Q_tp) t₀ t_f
-        α_x α_u := by
+      0 ≤ avpSOCSENLPCost M P φ Q R x_ref A s_p Q_wp Q_tp t₀ t_f α_x α_u := by
   obtain ⟨hx_cd, hu_cd, hx0, hterm, hcoll, hbox⟩ :=
     isSOCSEFeasible_continuous_safety ht₀f hfeas
   refine ⟨hx_cd, hu_cd, hx0, hterm, hcoll, fun t ht ↦ ?_, ?_⟩
@@ -664,18 +738,19 @@ theorem avp_socse_track_safety_and_cost_nonneg {M P N_f : ℕ} (hP : 1 ≤ P)
       rw [avpW_apply]
       exact htx 4
     exact ⟨hw, htx, htu, fun hbd ↦ avp_curvilinear_singularity_free_of_box hw hbd⟩
-  · rw [socseNLPCost_apply]
+  · rw [avpSOCSENLPCost_apply]
     refine add_nonneg (hφ _) (mul_nonneg (div_nonneg (sub_nonneg.mpr ht₀f.le) (by norm_num))
       (Finset.sum_nonneg fun i _ ↦ mul_nonneg (gllRefWeights_pos hP i).le ?_))
-    exact avpFullStageCost_nonneg hQ hR hA hQwp hQtp x_ref s_p _ _
+    exact avpFullStageCost_nonneg hQ hR hA hQwp hQtp x_ref s_p _ _ _
 
 /-- **Non-degenerate intended-domain AVP SOCSE feasibility witness**: on `[0, 2]` with `P = 1`
 LGL nodes, degree-`1` Legendre splines (`M = 1`), physical vehicle constants (`M_veh = 1500`,
 `I_z = 2500`, `L_f = 1.2`, `L_r = 1.6`), straight centerline (`κ_c = 0`), positive-definite diagonal
 `Q = I`, `R = I`, initial forward speed `v_x = 5` and lateral offset `w = 1` inside track limits
 `[-3, 3]`, there exists a SOCSE-feasible pair `(α_x, α_u)` solving the fused dynamic–kinematic
-single-track collocation equations identically for every `λ ∈ ℝ` with strictly positive
-`socseNLPCost`. -/
+single-track collocation equations identically for every velocity-dependent blending function
+`lam : ℝ → ℝ` with strictly positive `avpSOCSENLPCost` along the time-varying velocity reference
+`x_ref τ = ![3 + τ, 0, ..., 0]`. -/
 theorem exists_avp_socse_feasible_witness :
     let M_veh : ℝ := 1500
     let I_z : ℝ := 2500
@@ -685,6 +760,8 @@ theorem exists_avp_socse_feasible_witness :
     let zeroForce : (Fin 10 → ℝ) → ℝ := fun _ ↦ 0
     let f_dyn := avpDynamicRHS M_veh I_z L_f L_r κ_c
       zeroForce zeroForce zeroForce zeroForce zeroForce
+    let f_kin : (Fin 10 → ℝ) → (Fin 2 → ℝ) → (Fin 10 → ℝ) := fun _ _ ↦ 0
+    let lam_switch : ℝ → ℝ := fun v ↦ min 1 (max 0 v)
     let x_bar : Fin 10 → ℝ := ![5, 0, 0, 0, 1, 0, 1, 0, 0, 0]
     let x_lo : Fin 10 → ℝ := ![0, -1, -1, 0, -3, -1, -5, -1, -1, -1]
     let x_hi : Fin 10 → ℝ := ![10, 1, 1, 10, 3, 1, 5, 1, 1, 1]
@@ -692,16 +769,25 @@ theorem exists_avp_socse_feasible_witness :
     let u_hi : Fin 2 → ℝ := ![1, 1]
     let Q : Matrix (Fin 10) (Fin 10) ℝ := 1
     let R : Matrix (Fin 2) (Fin 2) ℝ := 1
-    Q.PosSemidef ∧ R.PosDef ∧
+    let x_ref : ℝ → Fin 10 → ℝ := fun τ ↦ ![3 + τ, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    Q.PosSemidef ∧ R.PosDef ∧ f_dyn ≠ f_kin ∧
       ∃ (α_x : Matrix (Fin 2) (Fin 10) ℝ) (α_u : Matrix (Fin 2) (Fin 2) ℝ),
-        (∀ lam : ℝ, IsSOCSEFeasible 1 1 10 2 0
+        (∀ lam : ℝ → ℝ, IsSOCSEFeasible 1 1 10 2 0
           (avpFusedRHS lam f_dyn f_dyn) (fun _ ↦ Fin.elim0)
           0 2 x_bar x_lo x_hi u_lo u_hi α_x α_u) ∧
-        0 < socseNLPCost 1 1 10 2 (fun _ ↦ 0)
-          (avpFullStageCost Q R 0 1 10 1 1) 0 2 α_x α_u := by
-  intro M_veh I_z L_f L_r κ_c zeroForce f_dyn x_bar x_lo x_hi u_lo u_hi Q R
+        IsSOCSEFeasible 1 1 10 2 0
+          (avpFusedRHS lam_switch f_dyn f_kin) (fun _ ↦ Fin.elim0)
+          0 2 x_bar x_lo x_hi u_lo u_hi α_x α_u ∧
+        0 < avpSOCSENLPCost 1 1 (fun _ ↦ 0) Q R x_ref 1 10 1 1 0 2 α_x α_u := by
+  intro M_veh I_z L_f L_r κ_c zeroForce f_dyn f_kin lam_switch x_bar x_lo x_hi u_lo u_hi Q R
+    x_ref
   have hQ : Q.PosSemidef := Matrix.PosSemidef.one
   have hR : R.PosDef := Matrix.PosDef.one
+  have hne_dyn_kin : f_dyn ≠ f_kin := by
+    intro heq
+    have h3 := congr_fun (congr_fun (congr_fun heq x_bar) 0) 3
+    simp [f_dyn, f_kin, avpDynamicRHS_apply, avpVx_apply, avpVy_apply, avpTheta_apply,
+      avpW_apply, x_bar, κ_c] at h3
   let x₀ : Fin 10 → ℝ := ![5, 0, 0, 5, 1, 0, 1, 0, 0, 0]
   let x₁ : Fin 10 → ℝ := ![0, 0, 0, 5, 0, 0, 0, 0, 0, 0]
   let α_x : Matrix (Fin 2) (Fin 10) ℝ := Matrix.of fun j r ↦ if (j : ℕ) = 0 then x₀ r else x₁ r
@@ -725,8 +811,10 @@ theorem exists_avp_socse_feasible_witness :
     fin_cases r <;> simp [α_x, x₀, x₁]
   have hu_eval : ∀ τ : ℝ, legendreSpline 1 2 α_u τ = 0 := fun τ ↦ by
     ext r; simp [legendreSpline_apply, α_u]
-  refine ⟨hQ, hR, α_x, α_u, fun lam ↦ ?_, ?_⟩
-  · rw [isSOCSEFeasible_iff, satisfiesEnvelopeBox_iff, satisfiesEnvelopeBox_iff]
+  have hfeas_all : ∀ lam : ℝ → ℝ, IsSOCSEFeasible 1 1 10 2 0
+      (avpFusedRHS lam f_dyn f_dyn) (fun _ ↦ Fin.elim0)
+      0 2 x_bar x_lo x_hi u_lo u_hi α_x α_u := fun lam ↦ by
+    rw [isSOCSEFeasible_iff, satisfiesEnvelopeBox_iff, satisfiesEnvelopeBox_iff]
     refine ⟨?_, ?_, ?_, ?_, fun q ↦ Fin.elim0 q⟩
     · rw [hx_eval]; ext r; fin_cases r <;> simp [x_bar]
     · intro i
@@ -762,19 +850,37 @@ theorem exists_avp_socse_feasible_witness :
       have hcol : (fun k ↦ α_u k r) = 0 := by ext k; simp [α_u]
       rw [safetyEnvelopeCoeffs_apply, hcol, Matrix.mulVec_zero, Pi.zero_apply]
       fin_cases r <;> simp [u_lo, u_hi]
-  · rw [socseNLPCost_apply]
+  refine ⟨hQ, hR, hne_dyn_kin, α_x, α_u, hfeas_all, ?_, ?_⟩
+  · have h_sw := hfeas_all lam_switch
+    rw [isSOCSEFeasible_iff] at h_sw ⊢
+    refine ⟨h_sw.1, fun i ↦ ?_, h_sw.2.2⟩
+    have hlam1 : lam_switch (avpVx (legendreSpline 1 10 α_x (gllRefNodes 1 i))) = 1 := by
+      rw [hx_eval, avpVx_apply]
+      norm_num [lam_switch]
+    rw [avpFusedRHS_one f_dyn f_kin _ hlam1]
+    simpa [avpFusedRHS_eq_of_eq lam_switch rfl] using h_sw.2.1 i
+  · rw [avpSOCSENLPCost_apply]
     simp only [sub_zero, div_self (by norm_num : (2 : ℝ) ≠ 0), one_mul, zero_add]
     refine Finset.sum_pos (fun i _ ↦ mul_pos (gllRefWeights_pos le_rfl i) ?_) Finset.univ_nonempty
     have hnonneg : 0 ≤ avpParkingCost 1 10 1 1
         (legendreSpline 1 10 α_x (gllRefNodes 1 i)) :=
       avpParkingCost_nonneg zero_le_one zero_le_one zero_le_one 10 _
-    have hq_pos : 0 < avpQuadraticStageCost Q R 0
+    have hq_pos : 0 < avpQuadraticStageCost Q R x_ref (gllRefNodes 1 i)
         (legendreSpline 1 10 α_x (gllRefNodes 1 i))
         (legendreSpline 1 2 α_u (gllRefNodes 1 i)) := by
-      rw [hx_eval, hu_eval, avpQuadraticStageCost_apply, sub_zero]
-      have hdot : dotProduct ![5, 0, 0, 5 + 5 * gllRefNodes 1 i, 1, 0, 1, 0, 0, 0]
-          (Q *ᵥ ![5, 0, 0, 5 + 5 * gllRefNodes 1 i, 1, 0, 1, 0, 0, 0]) =
-          25 + (5 + 5 * gllRefNodes 1 i) ^ 2 + 1 + 1 := by
+      rw [hx_eval, hu_eval, avpQuadraticStageCost_apply]
+      have hdiff : ![5, 0, 0, 5 + 5 * gllRefNodes 1 i, 1, 0, 1, 0, 0, 0] -
+          x_ref (gllRefNodes 1 i) =
+          ![2 - gllRefNodes 1 i, 0, 0, 5 + 5 * gllRefNodes 1 i, 1, 0, 1, 0, 0, 0] := by
+        ext r
+        fin_cases r <;> simp [x_ref]
+        ring
+      have hdot : dotProduct
+          (![5, 0, 0, 5 + 5 * gllRefNodes 1 i, 1, 0, 1, 0, 0, 0] - x_ref (gllRefNodes 1 i))
+          (Q *ᵥ (![5, 0, 0, 5 + 5 * gllRefNodes 1 i, 1, 0, 1, 0, 0, 0] -
+            x_ref (gllRefNodes 1 i))) =
+          (2 - gllRefNodes 1 i) ^ 2 + (5 + 5 * gllRefNodes 1 i) ^ 2 + 1 + 1 := by
+        rw [hdiff]
         simp [Q, dotProduct, Matrix.one_mulVec, Fin.sum_univ_succ]; ring
       rw [hdot, Matrix.mulVec_zero, dotProduct_zero, add_zero]
       positivity

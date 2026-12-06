@@ -11,8 +11,6 @@ module
 -/
 
 public import PaperLib.Topology.Sets.RegularClosed
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Topology.ContinuousMap.Compact
 
 /-!
 # Excursion Sets, Signed Set Combinations, and Boundary Partitions
@@ -66,15 +64,15 @@ Analysis"* (`arXiv:2201.02743v1`), covering:
 
 ## Source correspondence
 
-* Section 1 (, lines 118–129 of `JASA-template.tex`):
+* Section 1 (lines 118–129 of `JASA-template.tex`):
   `excursionSet`, `conjExcursionSet`, `conjExcursionSet_eq_setOf_inf_ge`,
   `excursionSet_translate_threshold`.
-* Section 2.1 (, lines 146–155 of `JASA-template.tex`):
+* Section 2.1 (lines 146–155 of `JASA-template.tex`):
   `nonemptyPowerset`, `excursionLevelSet`, `conjLevelSet`, `signedSet`,
   `signedSet_neg_one_inter_eq_iUnion`, `boundarySegment`, `activeIndices`,
   `mem_boundarySegment_iff`, `pairwiseDisjoint_boundarySegment`,
   `biUnion_boundarySegment_eq_conjLevelSet`.
-* Section 2.2 Remark (, lines 174–177 of `JASA-template.tex`):
+* Section 2.2 Remark (lines 174–177 of `JASA-template.tex`):
   `stdField`, `stdErrorField`, `excursionSet_eq_stdField_ge_zero`,
   `conjExcursionSet_eq_stdField_ge_zero`, `conjLevelSet_eq_stdField_eq_zero`,
   `boundarySegment_eq_stdField`.
@@ -84,7 +82,7 @@ Analysis"* (`arXiv:2201.02743v1`), covering:
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set Topology
 
@@ -103,7 +101,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Definitional unfolding of `nonemptyPowerset`. -/
 theorem nonemptyPowerset_def :
-    nonemptyPowerset ι = Finset.univ.filter Finset.Nonempty := rfl
+    nonemptyPowerset ι = Finset.univ.filter Finset.Nonempty := by rfl
 
 @[simp, grind =]
 theorem mem_nonemptyPowerset_iff {α : Finset ι} :
@@ -131,11 +129,11 @@ def excursionSet (μ : ι → S → ℝ) (c : ℝ) (i : ι) : Set S :=
 
 /-- Definitional unfolding of `excursionSet`. -/
 theorem excursionSet_def (μ : ι → S → ℝ) (c : ℝ) (i : ι) :
-    excursionSet μ c i = {s : S | c ≤ μ i s} := rfl
+    excursionSet μ c i = {s : S | c ≤ μ i s} := by rfl
 
 @[simp, grind =]
 theorem mem_excursionSet_iff {μ : ι → S → ℝ} {c : ℝ} {i : ι} {s : S} :
-    s ∈ excursionSet μ c i ↔ c ≤ μ i s := Iff.rfl
+    s ∈ excursionSet μ c i ↔ c ≤ μ i s := by rfl
 
 /-- The conjunction excursion set $\mathcal{F}_c = \bigcap_{i \in \mathcal{M}} \mathcal{A}_c^i$
 where all target functions simultaneously reach or exceed the threshold $c$. -/
@@ -144,7 +142,7 @@ def conjExcursionSet (μ : ι → S → ℝ) (c : ℝ) : Set S :=
 
 /-- Definitional unfolding of `conjExcursionSet`. -/
 theorem conjExcursionSet_def (μ : ι → S → ℝ) (c : ℝ) :
-    conjExcursionSet μ c = ⋂ i : ι, excursionSet μ c i := rfl
+    conjExcursionSet μ c = ⋂ i : ι, excursionSet μ c i := by rfl
 
 @[simp, grind =]
 theorem mem_conjExcursionSet_iff {μ : ι → S → ℝ} {c : ℝ} {s : S} :
@@ -183,17 +181,17 @@ def excursionLevelSet (μ : ι → S → ℝ) (c : ℝ) (i : ι) : Set S :=
 
 /-- Definitional unfolding of `excursionLevelSet`. -/
 theorem excursionLevelSet_def (μ : ι → S → ℝ) (c : ℝ) (i : ι) :
-    excursionLevelSet μ c i = {s : S | μ i s = c} := rfl
+    excursionLevelSet μ c i = {s : S | μ i s = c} := by rfl
 
 @[simp, grind =]
 theorem mem_excursionLevelSet_iff {μ : ι → S → ℝ} {c : ℝ} {i : ι} {s : S} :
-    s ∈ excursionLevelSet μ c i ↔ μ i s = c := Iff.rfl
+    s ∈ excursionLevelSet μ c i ↔ μ i s = c := by rfl
 
 /-- Every level set $\partial \mathcal{A}_c^i$ is contained in its excursion set
 $\mathcal{A}_c^i$. -/
 theorem excursionLevelSet_subset_excursionSet (μ : ι → S → ℝ) (c : ℝ) (i : ι) :
-    excursionLevelSet μ c i ⊆ excursionSet μ c i :=
-  fun _ hs ↦ hs.symm.le
+    excursionLevelSet μ c i ⊆ excursionSet μ c i := by
+  exact fun _ hs ↦ hs.symm.le
 
 /-- The conjunction level set
 $\partial \mathcal{F}_c = \{s \in S : \min_{i \in \mathcal{M}} \mu^i(s) = c\}$, characterized for
@@ -204,17 +202,17 @@ def conjLevelSet (μ : ι → S → ℝ) (c : ℝ) : Set S :=
 
 /-- Definitional unfolding of `conjLevelSet`. -/
 theorem conjLevelSet_def (μ : ι → S → ℝ) (c : ℝ) :
-    conjLevelSet μ c = {s : S | (∀ i : ι, c ≤ μ i s) ∧ ∃ i : ι, μ i s = c} := rfl
+    conjLevelSet μ c = {s : S | (∀ i : ι, c ≤ μ i s) ∧ ∃ i : ι, μ i s = c} := by rfl
 
 @[simp, grind =]
 theorem mem_conjLevelSet_iff {μ : ι → S → ℝ} {c : ℝ} {s : S} :
-    s ∈ conjLevelSet μ c ↔ (∀ i : ι, c ≤ μ i s) ∧ ∃ i : ι, μ i s = c := Iff.rfl
+    s ∈ conjLevelSet μ c ↔ (∀ i : ι, c ≤ μ i s) ∧ ∃ i : ι, μ i s = c := by rfl
 
 /-- The conjunction level set $\partial \mathcal{F}_c$ is contained in the conjunction excursion
 set $\mathcal{F}_c$. -/
 theorem conjLevelSet_subset_conjExcursionSet (μ : ι → S → ℝ) (c : ℝ) :
-    conjLevelSet μ c ⊆ conjExcursionSet μ c :=
-  fun _ hs ↦ mem_conjExcursionSet_iff.2 hs.1
+    conjLevelSet μ c ⊆ conjExcursionSet μ c := by
+  exact fun _ hs ↦ mem_conjExcursionSet_iff.2 hs.1
 
 /-- For a finite non-empty index set $\mathcal{M}$, the conjunction level set
 $\partial \mathcal{F}_c$ coincides with
@@ -248,7 +246,7 @@ def signedSet (B : Set S) (δ : ℤ) : Set S :=
 
 /-- Definitional unfolding of `signedSet`. -/
 theorem signedSet_def (B : Set S) (δ : ℤ) :
-    signedSet B δ = if 0 ≤ δ then B else closure (Bᶜ) := rfl
+    signedSet B δ = if 0 ≤ δ then B else closure (Bᶜ) := by rfl
 
 @[simp, grind =]
 theorem signedSet_one (B : Set S) : signedSet B 1 = B := by
@@ -349,13 +347,13 @@ def boundarySegment (μ : ι → S → ℝ) (c : ℝ) (α : Finset ι) : Set S :
 theorem boundarySegment_def (μ : ι → S → ℝ) (c : ℝ) (α : Finset ι) :
     boundarySegment μ c α =
       conjLevelSet μ c ∩ (⋂ i ∈ α, excursionLevelSet μ c i) ∩
-        (⋂ j ∉ α, (excursionLevelSet μ c j)ᶜ) := rfl
+        (⋂ j ∉ α, (excursionLevelSet μ c j)ᶜ) := by rfl
 
 /-- Every boundary segment $\partial^\alpha \mathcal{F}_c$ is contained in the conjunction level
 set $\partial \mathcal{F}_c$. -/
 theorem boundarySegment_subset_conjLevelSet (μ : ι → S → ℝ) (c : ℝ) (α : Finset ι) :
-    boundarySegment μ c α ⊆ conjLevelSet μ c :=
-  fun _ hs ↦ hs.1.1
+    boundarySegment μ c α ⊆ conjLevelSet μ c := by
+  exact fun _ hs ↦ hs.1.1
 
 /-- For $\alpha \in \mathcal{P}^+(\mathcal{M})$, a point $s \in S$ belongs to
 $\partial^\alpha \mathcal{F}_c$ if and only if $\mu^i(s) = c$ for all $i \in \alpha$ and
@@ -469,7 +467,7 @@ noncomputable def stdField (μ : ι → S → ℝ) (σ : ι → S → ℝ) (c : 
 
 /-- Definitional unfolding of `stdField`. -/
 theorem stdField_def (μ : ι → S → ℝ) (σ : ι → S → ℝ) (c : ℝ) (i : ι) (s : S) :
-    stdField μ σ c i s = (μ i s - c) / σ i s := rfl
+    stdField μ σ c i s = (μ i s - c) / σ i s := by rfl
 
 /-- The standardized CLT error field
 $G_n^i(s) = (\hat{\mu}_n^i(s) - \mu^i(s)) / (\tau_n \sigma^i(s))$ of Assumption 2.2.1. -/
@@ -480,7 +478,7 @@ noncomputable def stdErrorField (μHat : ι → S → ℝ) (μ : ι → S → �
 /-- Definitional unfolding of `stdErrorField`. -/
 theorem stdErrorField_def (μHat : ι → S → ℝ) (μ : ι → S → ℝ) (σ : ι → S → ℝ)
     (τ : ℝ) (i : ι) (s : S) :
-    stdErrorField μHat μ σ τ i s = (μHat i s - μ i s) / (τ * σ i s) := rfl
+    stdErrorField μHat μ σ τ i s = (μHat i s - μ i s) / (τ * σ i s) := by rfl
 
 /-- The rescaled standardized estimator $\tau^{-1} \hat{g}_n^i(s)$ decomposes as
 $\tau^{-1} g^i(s) + G_n^i(s)$. -/

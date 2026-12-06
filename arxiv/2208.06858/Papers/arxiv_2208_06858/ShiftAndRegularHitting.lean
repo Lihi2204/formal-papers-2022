@@ -30,15 +30,15 @@ import Mathlib.Tactic.Ring
 # Shift Graphs and Hitting Sets in Regular Graphs (Section 4)
 
 Formalization of the Bollobás–Erdős–Tuza hitting-set conjecture, the shift graph family `G_k`
-(`Theorem \ref{t12}`), and the `O((1 / ε) √(n log n))` regular-graph hitting-set upper bound
-(`Proposition \ref{p14}`) from Section 4 of Alon–Friedgut–Kalai–Kindler (`arXiv:2208.06858`).
+(Theorem 4.2), and the `O((1 / ε) √(n log n))` regular-graph hitting-set upper bound
+(Proposition 4.4) from Section 4 of Alon–Friedgut–Kalai–Kindler (`arXiv:2208.06858`).
 All proofs rely strictly on standard Lean axioms.
 
 ## Main declarations
 
 - **Bollobás–Erdős–Tuza conjecture**: `Papers.arxiv_2208_06858.BollobasErdosTuzaConjecture`,
   `Papers.arxiv_2208_06858.bollobasErdosTuzaConjecture_iff`.
-- **Shift graphs and Theorem 4.1 (`\ref{t12}`)**:
+- **Shift graphs and Theorem 4.2**:
   `Papers.arxiv_2208_06858.ShiftVertex`, `Papers.arxiv_2208_06858.shiftGraph`,
   `Papers.arxiv_2208_06858.shiftGraph_adj`, `Papers.arxiv_2208_06858.card_shiftVertex`,
   `Papers.arxiv_2208_06858.indepNum_shiftGraph`,
@@ -46,7 +46,7 @@ All proofs rely strictly on standard Lean axioms.
   `Papers.arxiv_2208_06858.regular_shiftGraph`,
   `Papers.arxiv_2208_06858.maxIndepHittingNum_shiftGraph`,
   `Papers.arxiv_2208_06858.theorem_t12`, `Papers.arxiv_2208_06858.theorem_t12_exists`.
-- **Regular-graph hitting-set bound (`\ref{p14}`)**:
+- **Regular-graph hitting-set bound (Proposition 4.4)**:
   `Papers.arxiv_2208_06858.proposition_p14`.
 -/
 
@@ -60,8 +60,8 @@ open SimpleGraph
 
 section BollobasErdosTuza
 
-/-- The Bollobás–Erdős–Tuza conjecture (`Conjecture \ref{cbet}`): for every `α > 0`, every
-`n`-vertex graph `G` with `α(G) ≥ α n` satisfies `h(G) = o(n)`. -/
+/-- The Bollobás–Erdős–Tuza conjecture (Conjecture 4.1, `main.tex:708–714`): for every `α > 0`,
+every `n`-vertex graph `G` with `α(G) ≥ α n` satisfies `h(G) = o(n)`. -/
 abbrev BollobasErdosTuzaConjecture : Prop := SimpleGraph.BollobasErdosTuzaHittingConjecture
 
 /-- Equivalence between `SimpleGraph.BollobasErdosTuzaHittingConjecture` and the strict `o(n)`
@@ -86,7 +86,7 @@ theorem bollobasErdosTuzaConjecture_iff :
 
 end BollobasErdosTuza
 
-/-! ### 2. The Shift Graph `G_k` and Theorem `\ref{t12}` -/
+/-! ### 2. The Shift Graph `G_k` and Theorem 4.2 -/
 
 section ShiftGraph
 
@@ -438,7 +438,7 @@ theorem maxIndepHittingNum_shiftGraph (k : ℕ) (hk : 1 ≤ k) :
     rw [Finset.mem_sdiff] at hv_sdiff
     exact hv_sdiff.2 hv_tails
 
-/-- **Theorem 4.1 (`\ref{t12}`)**: For every `k ≥ 1`, the shift graph `G_k = shiftGraph k`
+/-- **Theorem 4.2** (`main.tex:717–722`): For every `k ≥ 1`, the shift graph `G_k = shiftGraph k`
 has `2 * k * (2 * k - 1)` vertices, independence number `k ^ 2 > n / 4`, hitting number
 `k + 1 > √n / 2`, and is `(4 * k - 3)`-regular. -/
 theorem theorem_t12 (k : ℕ) (hk : 1 ≤ k) :
@@ -471,7 +471,7 @@ theorem theorem_t12 (k : ℕ) (hk : 1 ≤ k) :
     linarith
   exact ⟨hcard, hind, hquarter, hhit, hsqrt, hreg⟩
 
-/-- Existential formulation of Theorem 4.1 (`\ref{t12}`) on `Fin (2 * k * (2 * k - 1))`. -/
+/-- Existential formulation of Theorem 4.2 on `Fin (2 * k * (2 * k - 1))`. -/
 theorem theorem_t12_exists (k : ℕ) (hk : 1 ≤ k) :
     ∃ G : SimpleGraph (Fin (2 * k * (2 * k - 1))), ∃ _ : G.LocallyFinite,
       G.indepNum = k ^ 2 ∧
@@ -504,7 +504,7 @@ theorem theorem_t12_exists (k : ℕ) (hk : 1 ≤ k) :
 
 end ShiftGraph
 
-/-! ### 3. Hitting Sets in Regular Graphs (Proposition `\ref{p14}`) -/
+/-! ### 3. Hitting Sets in Regular Graphs (Proposition 4.4) -/
 
 section RegularHitting
 
@@ -800,8 +800,8 @@ private lemma exists_hitting_of_containers {V : Type*} [Fintype V] (G : SimpleGr
     (SimpleGraph.maxIndepHittingNum_le_of_isMaxIndepTransversal hH_hit).trans hH_card
   exact (by exact_mod_cast hhit_le : (G.maxIndepHittingNum : ℝ) ≤ (m : ℝ)).trans hm_le
 
-/-- **Proposition 4.3 (`\ref{p14}`)**: For every `ε > 0`, there exists `n₀ : ℕ` such that every
-`d`-regular graph `G` on `n ≥ n₀` vertices with `α(G) ≥ (1 / 4 + ε) n` satisfies both
+/-- **Proposition 4.4 (`main.tex:741–747`)**: For every `ε > 0`, there exists `n₀ : ℕ` such that
+every `d`-regular graph `G` on `n ≥ n₀` vertices with `α(G) ≥ (1 / 4 + ε) n` satisfies both
 `h(G) < (1 / ε) √(n log n) + 1` and `h(G) < (1 / ε) √(n log₂ n) + 1`. -/
 theorem proposition_p14.{u} {ε : ℝ} (hε : 0 < ε) :
     ∃ n₀ : ℕ, ∀ {V : Type u} [Fintype V] (G : SimpleGraph V) [G.LocallyFinite] {d : ℕ},

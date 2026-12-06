@@ -38,15 +38,13 @@ on Rate-Distortion Theory* (`arXiv:2201.10929v1`):
 ## Source correspondence
 
 In `main.tex` (`arXiv:2201.10929v1`):
-- Section III-A (Eqs. (1)–(9), lines 244–289): `SemanticCodec`, `rayleighChannelOutput`.
-- Section III-B (Eqs. (10)–(17), , ,
-  , , , ,
-  lines 294–363): `pixelDistortion`, `expectedPixelDistortionRV`, `expectedDistortionKernel`,
-  `pointwiseTaskDistortion`, `expectedTaskDistortionKernel`, `pointwiseSemanticDistortion`,
-  `expectedSemanticDistortion`.
-- Section IV-A & IV-B1 (Eqs. (25)–(35), , ,
-  lines 449–515): `gmmBinProb`, `gmmRateLossBase2`, `relaxedToscSrLoss`.
-- Appendix B (Eqs. (51)–(55), , lines 1020–1061): `downstreamJointLaw`,
+- Section III-A (Eqs. (1)–(9), `main.tex:244–289`): `SemanticCodec`, `rayleighChannelOutput`.
+- Section III-B (Eqs. (10)–(17), `main.tex:294–363`): `pixelDistortion`,
+  `expectedPixelDistortionRV`, `expectedDistortionKernel`, `pointwiseTaskDistortion`,
+  `expectedTaskDistortionKernel`, `pointwiseSemanticDistortion`, `expectedSemanticDistortion`.
+- Section IV-A & IV-B1 (Eqs. (25)–(35), `main.tex:449–515`): `gmmBinProb`, `gmmRateLossBase2`,
+  `relaxedToscSrLoss`.
+- Appendix B (Eqs. (51)–(55), `main.tex:1020–1061`): `downstreamJointLaw`,
   `downstreamCondLaw`, `downstreamMutualInfoSum`, `extendedRateDistortionLagrangian`.
 
 ## Formalization notes
@@ -173,7 +171,7 @@ end SystemPipeline
 section DistortionsAndObjectives
 
 /-- Pointwise pixel-level squared Euclidean distortion $\|\bm{x} - \hat{\bm{x}}\|^2$ on
-`EuclideanSpace ℝ (Fin d)` (Section III-B, Eq. (10), ). -/
+`EuclideanSpace ℝ (Fin d)` (Section III-B, Eq. (10), `main.tex:294–296`). -/
 def pixelDistortion (d : ℕ) (x xHat : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ‖x - xHat‖ ^ 2
 
@@ -202,8 +200,8 @@ theorem pixelDistortion_eq_sum_sq (d : ℕ) (x xHat : EuclideanSpace ℝ (Fin d)
   simp [Real.norm_eq_abs, sq_abs]
 
 /-- Expected pixel-level MSE reconstruction distortion
-$D_R(\bm{X}, \hat{\bm{X}}) = \mathbb{E}_P[\|\bm{X} - \hat{\bm{X}}\|^2]$ (Section III-B, Eq. (10),
-). -/
+$D_R(\bm{X}, \hat{\bm{X}}) = \mathbb{E}_P[\|\bm{X} - \hat{\bm{X}}\|^2]$
+(Section III-B, Eq. (10), `main.tex:294–296`). -/
 def expectedPixelDistortionRV {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     (X XHat : Ω → EuclideanSpace ℝ (Fin d)) (P : Measure Ω) : ℝ :=
   ∫ ω, pixelDistortion d (X ω) (XHat ω) ∂P
@@ -246,7 +244,7 @@ theorem expectedDistortionKernel_add_smul {ιX ιXHat : Type*} [Fintype ιX] [Fi
 
 /-- Pointwise task-relevant distortion
 $d_T(\bm{x}, \hat{\bm{x}}) = D_{\mathrm{KL}}[p(\bm{y}|\bm{x}) \,\Vert\, p(\bm{y}|\hat{\bm{x}})]$
-(Section III-B, Eq. (13), ). -/
+(Section III-B, Eq. (13), `main.tex:318–320`). -/
 def pointwiseTaskDistortion {ιY : Type*} [Fintype ιY]
     (pYGivenX pYGivenXHat : ιY → ℝ) : ℝ :=
   discreteKLDiv pYGivenX pYGivenXHat
@@ -312,8 +310,8 @@ lemma downstreamMutualInfoSum_def {ιX ιXHat ιY : Type*}
   unfold downstreamMutualInfoSum; rfl
 
 /-- Expected task-relevant distortion $D_T(\bm{X}, \hat{\bm{X}})$ for a discrete encoder kernel
-$q(\hat{x} \mid x)$ under $Y \leftrightarrow X \leftrightarrow \hat{X}$ (Section III-B, Eq. (14),
-). -/
+$q(\hat{x} \mid x)$ under $Y \leftrightarrow X \leftrightarrow \hat{X}$
+(Section III-B, Eq. (14), `main.tex:323–328`). -/
 def expectedTaskDistortionKernel {ιX ιXHat ιY : Type*}
     [Fintype ιX] [Fintype ιXHat] [Fintype ιY]
     (pX : ιX → ℝ) (pYGivenX : ιX → ιY → ℝ) (q : ιX → ιXHat → ℝ) : ℝ :=
@@ -341,8 +339,8 @@ lemma pointwiseSemanticDistortion_def (dR dT β : ℝ) :
   unfold pointwiseSemanticDistortion; rfl
 
 /-- Expected combined semantic distortion
-$D_S(X, \hat{X}) = D_R(X, \hat{X}) + \beta D_T(X, \hat{X})$ (Section III-B, Eq. (16),
-). -/
+$D_S(X, \hat{X}) = D_R(X, \hat{X}) + \beta D_T(X, \hat{X})$
+(Section III-B, Eq. (16), `main.tex:349–351`). -/
 def expectedSemanticDistortion (DR DT β : ℝ) : ℝ :=
   DR + β * DT
 
@@ -353,7 +351,7 @@ lemma expectedSemanticDistortion_def (DR DT β : ℝ) :
 
 /-- Extended rate–distortion Lagrangian
 $\mathcal{L}_{\lambda, \beta}(q) = \lambda I(X; \hat{X}) + D_R(X, \hat{X}) - \beta I(\hat{X}; Y)$
-of Section III-B (Eq. (17), ) and Appendix B (Eq. (52), ).
+of Section III-B (Eq. (17), `main.tex:355–363`) and Appendix B (Eq. (52), `main.tex:1034–1040`).
 -/
 def extendedRateDistortionLagrangian {ιX ιXHat ιY : Type*}
     [Fintype ιX] [Fintype ιXHat] [Fintype ιY]
@@ -376,7 +374,7 @@ lemma extendedRateDistortionLagrangian_def {ιX ιXHat ιY : Type*}
 $\mathcal{L}_{\mathrm{relax}} = H(Z) + \lambda D_R(\mathrm{embed}_X \circ X,
 \mathrm{embed}_{\hat{X}} \circ \hat{X}) -
 \beta \mathbb{E}_{P(\hat{X}, Y)}[\log q(\bm{y} \mid \hat{\bm{x}})]$ of Section IV-B1
-(Eqs. (34)–(35), ). -/
+(Eqs. (34)–(35), `main.tex:508–515`). -/
 def relaxedToscSrLoss {Ω ιX ιZ ιXHat ιY : Type*} [MeasurableSpace Ω]
     [Fintype ιZ] [Fintype ιXHat] [Fintype ιY]
     [MeasurableSpace ιZ] {d : ℕ}
@@ -416,6 +414,12 @@ def sampleSemanticCodec :
   decoder z := !₂[z, 0]
   classifier xHat := decide (0 ≤ xHat 0)
 
+/-- Definitional unfolding of `sampleSemanticCodec`. -/
+lemma sampleSemanticCodec_def :
+    sampleSemanticCodec =
+      ⟨fun x ↦ x 0, fun z ↦ !₂[z, 0], fun xHat ↦ decide (0 ≤ xHat 0)⟩ := by
+  unfold sampleSemanticCodec; rfl
+
 /-- Concrete 2-component `StdSimplex ℝ≥0 (Fin 2)` weight vector `(1/3, 2/3)` for
 `TauCeti.Probability.gaussianMixturePDFReal`. -/
 def sampleGmmSimplex : StdSimplex ℝ≥0 (Fin 2) where
@@ -426,6 +430,11 @@ def sampleGmmSimplex : StdSimplex ℝ≥0 (Fin 2) where
     simp only [Finsupp.equivFunOnFinite_symm_apply_apply, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_fin_one]
     ext; push_cast; norm_num
+
+/-- Definitional unfolding of `sampleGmmSimplex` weights. -/
+lemma sampleGmmSimplex_def :
+    sampleGmmSimplex.weights = Finsupp.equivFunOnFinite.symm ![1 / 3, 2 / 3] := by
+  unfold sampleGmmSimplex; rfl
 
 /-- First mixture weight of `sampleGmmSimplex` equals `1 / 3`. -/
 @[simp]

@@ -21,7 +21,7 @@ import TauCeti.Probability.Process.Progressive
 /-!
 # Strong Well-Posedness of the Three-Variable Stochastic Ethnogenesis System
 
-Formalization of Section 4 (equations `(10)`–`(11)` and Lemma `l1`) and the Appendix strong
+Formalization of Section 4 (equations `(10)`–`(11)` and Lemma 4.1) and the Appendix strong
 existence and uniqueness proof (`Gumilev9.tex`, lines 245–313 and 488–670) of Piunovskiy and
 Vasiev, *"Modelling Ethnogenesis"* (`arXiv:2201.12873v1`), under standard Lean axioms:
 
@@ -47,7 +47,7 @@ Vasiev, *"Modelling Ethnogenesis"* (`arXiv:2201.12873v1`), under standard Lean a
 4. **Lemma 4.1 and multiplicative-noise SDE `(11)`**:
    * `existsUnique_logThreeVarSDE`: global strong existence, pathwise uniqueness, and
      `(ℱ_t)`-adaptedness on `[0, ∞)` for the logarithmic additive-noise SDE `(10)` (`Gumilev9.tex`,
-     Lemma `l1`, lines 292–294).
+     Lemma 4.1, lines 292–294).
    * `expLogThreeVarSDESolution`, `expLogThreeVarSDE_pos_and_adapted`,
      `expLogThreeVarSDE_isMultiLocalItoProcess`, `expLogThreeVarSDE_solvesVecItoSDE`,
      `expLogThreeVarSDE_unique_solvesVecItoSDE`, `exists_indist_unique_threeVarItoSDE`, and
@@ -86,7 +86,7 @@ Vasiev, *"Modelling Ethnogenesis"* (`arXiv:2201.12873v1`), under standard Lean a
 ## Source correspondence
 
 * `Gumilev9.tex` (`arXiv:2201.12873v1`):
-  * Equations `(10)`–`(11)` and Lemma `l1` (lines 264–294): `threeVarSigma`, `diagNoisePath`,
+  * Equations `(10)`–`(11)` and Lemma 4.1 (lines 264–294): `threeVarSigma`, `diagNoisePath`,
     `existsUnique_logThreeVarSDE`, `expLogThreeVarSDESolution`,
     `expLogThreeVarSDE_pos_and_adapted`, `expLogThreeVarSDE_isMultiLocalItoProcess`,
     `expLogThreeVarSDE_solvesVecItoSDE`, `expLogThreeVarSDE_unique_solvesVecItoSDE`,
@@ -101,14 +101,13 @@ Vasiev, *"Modelling Ethnogenesis"* (`arXiv:2201.12873v1`), under standard Lean a
 
 ## Formalization notes
 
-See `Papers/arxiv_2201_12873/README.md` (`## Formalization Notes`) for the placement of the Itô
-correction `\sigma_i^2 / 2` in equation `(11)` (, lines 280–282 of `Gumilev9.tex`),
-where applying Itô's formula to `X_i = e^{V_i}` in `(10)` (, lines 267–269) yields
-drift `X_i (\gamma_i B_i(X) + \sigma_i^2 / 2)` rather than `\gamma_i X_i (B_i(X) + \sigma_i^2 /
-2)` (agreeing when `\gamma_i = 1`). `expLogThreeVarSDE_isMultiLocalItoProcess`,
-`expLogThreeVarSDE_solvesVecItoSDE`, `expLogThreeVarSDE_unique_solvesVecItoSDE`,
-`exists_indist_unique_threeVarItoSDE`, and `expLogThreeVarSDE_unique_isMultiLocalItoProcess`
-formalize this exact Itô drift.
+See `README.md` (`## Formalization Notes`) for the placement of the Itô correction `\sigma_i^2 / 2`
+in equation `(11)` (lines 280–282 of `Gumilev9.tex`), where applying Itô's formula to
+`X_i = e^{V_i}` in `(10)` (lines 267–269) yields drift `X_i (\gamma_i B_i(X) + \sigma_i^2 / 2)`
+rather than `\gamma_i X_i (B_i(X) + \sigma_i^2 / 2)` (agreeing when `\gamma_i = 1`).
+`expLogThreeVarSDE_isMultiLocalItoProcess`, `expLogThreeVarSDE_solvesVecItoSDE`,
+`expLogThreeVarSDE_unique_solvesVecItoSDE`, `exists_indist_unique_threeVarItoSDE`, and
+`expLogThreeVarSDE_unique_isMultiLocalItoProcess` formalize this exact Itô drift.
 -/
 
 public section
@@ -222,7 +221,7 @@ theorem isUniformVectorDrift_truncatedLogThreeVarField (p : ThreeVarParams)
 
 /-- Canonical pathwise solution `V^{a,b,c}` to the radially truncated logarithmic SDE `(15)`
 starting from `logVec u₀` with diagonal noise driver `diagNoisePath σ w` (`Gumilev9.tex`,
-equation `(e11)`, line 490). -/
+equation `(15)`, line 490). -/
 @[expose] def truncatedLogThreeVarSDESolution (p : ThreeVarParams) (a b c : ℝ) (u₀ : Fin 3 → ℝ)
     (σ : Fin 3 → ℝ) (w : ℝ≥0 → Fin 3 → ℝ) : ℝ≥0 → Fin 3 → ℝ :=
   vecPathwiseAdditiveSDESolution (fun _ v ↦ truncatedLogThreeVarField p a b c v)
@@ -290,7 +289,7 @@ theorem adapted_truncatedLogThreeVarSDESolution {Ω : Type*} {mΩ : MeasurableSp
   exact measurable_intervalIntegral_of_adapted_continuous hmeas_j hx_cont s hx_adap
 
 /-- Existence and uniqueness at level `i : ℕ` of an `IsPrismSequence p u₀ k a b c` with `0 ≤ k`
-(`Gumilev9.tex`, equation `(e11)`, line 490). -/
+(`Gumilev9.tex`, equation `(15)`, line 490). -/
 theorem existsUnique_truncatedLogThreeVarSDE_at_level {p : ThreeVarParams} {u₀ : Fin 3 → ℝ}
     {k : ℝ} {a b c : ℕ → ℝ} (hseq : IsPrismSequence p u₀ k a b c) (hk : 0 ≤ k) (i : ℕ)
     (σ : Fin 3 → ℝ) {w : ℝ≥0 → Fin 3 → ℝ} (hw : Continuous w) :
@@ -811,7 +810,7 @@ theorem SolvesPathwiseVecAdditiveSDE.unique_logThreeVarField {p : ThreeVarParams
 /-- **Unconditional pathwise existence and uniqueness on `[0, ∞)`**: for every `p.IsStandard`,
 positive `u₀`, noise amplitudes `σ`, and every continuous driving trajectory `w : ℝ≥0 → Fin 3 → ℝ`
 with `w 0 = 0`, the logarithmic three-variable additive-noise SDE `(10)` admits a unique continuous
-solution on `[0, ∞)` (`Gumilev9.tex`, Lemma `l1` and lines 664–670). -/
+solution on `[0, ∞)` (`Gumilev9.tex`, Lemma 4.1 and lines 664–670). -/
 theorem existsUnique_pathwise_logThreeVarSDE {p : ThreeVarParams} (hp : p.IsStandard)
     {u₀ : Fin 3 → ℝ} (hu₀ : ∀ i, 0 < u₀ i) (σ : Fin 3 → ℝ)
     {w : ℝ≥0 → Fin 3 → ℝ} (hw_cont : Continuous w) (hw0 : w 0 = 0) :
@@ -907,7 +906,7 @@ theorem existsUnique_pathwise_logThreeVarSDE {p : ThreeVarParams} (hp : p.IsStan
   exact ⟨V, hV_sol, fun V' hV' ↦ hV'.unique_logThreeVarField hV_sol⟩
 
 /-- Canonical pathwise solution operator `V` on `[0, ∞)` for the logarithmic three-variable
-additive-noise SDE `(10)` (`Gumilev9.tex`, equation `(e9)`, line 264). -/
+additive-noise SDE `(10)` (`Gumilev9.tex`, equation `(10)`, line 264). -/
 @[expose] def logThreeVarSDESolution (p : ThreeVarParams) (u₀ : Fin 3 → ℝ) (σ : Fin 3 → ℝ)
     (w : ℝ≥0 → Fin 3 → ℝ) : ℝ≥0 → Fin 3 → ℝ :=
   Classical.epsilon fun V ↦
@@ -1078,7 +1077,7 @@ end PrismBarrierAndPathwise
 
 section LemmaFourOne
 
-/-- **Lemma 4.1 (, `Gumilev9.tex`, lines 292–294) for the logarithmic SDE `(10)`**:
+/-- **Lemma 4.1 (`Gumilev9.tex`, lines 292–294) for the logarithmic SDE `(10)`**:
 under the standing parameter regime `p.IsStandard`, strictly positive initial data `u₀ > 0`,
 noise amplitudes `σ : Fin 3 → ℝ`, and any continuous `(ℱ_t)`-adapted driver `W` with `W 0 = 0`,
 the logarithmic system `(10)` has a unique continuous `(ℱ_t)`-adapted strong solution `V` on
@@ -1164,7 +1163,7 @@ theorem expLogThreeVarSDE_pos_and_adapted {Ω : Type*} {mΩ : MeasurableSpace Ω
     simp only [logVec_apply] at hcoord
     rw [expLogThreeVarSDESolution_apply, ← hcoord, Real.exp_log (hY_pos t ω i)]
 
-/-- **Lemma 4.1 (, `Gumilev9.tex`, lines 276–294) Itô SDE `(11)` on
+/-- **Lemma 4.1 (`Gumilev9.tex`, lines 276–294) Itô SDE `(11)` on
 `MultiWienerSpace (Fin 3)`**: driven by three independent standard Brownian motions
 `W_i = multiWienerCoord i`, the exponential solution `X := expLogThreeVarSDESolution p u₀ σ W` is
 an `IsMultiLocalItoProcess` in each coordinate `i : Fin 3` starting at `u₀ i`, with Itô drift
@@ -1398,7 +1397,7 @@ theorem expLogThreeVarSDE_unique_solvesVecItoSDE {Ω : Type*} {mΩ : MeasurableS
     hY
 
 /-- **Full strong existence and indistinguishability-uniqueness for the multiplicative Itô SDE
-`(11)` (, `Gumilev9.tex`, Lemma `l1`, lines 280–294)**: on any filtered probability
+`(11)` (`Gumilev9.tex`, Lemma 4.1, lines 280–294)**: on any filtered probability
 space carrying independent continuous filtered Brownian motions `hW`, there exists a strictly
 positive, continuous, `(ℱ_t)`-adapted `SolvesVecItoSDE` solution `X`, and every `SolvesVecItoSDE`
 solution `Y` (with no positivity assumption) is `P`-indistinguishable from `X`. -/

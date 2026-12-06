@@ -24,8 +24,8 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 /-!
 # Restricted Size Ramsey Number for a Pair of Cycles
 
-This module completes the formalization of Section 2 and **Theorem 1.1** (,
-`main.tex` lines 223–227 & Section 2 lines 241–274) of Tomasz Łuczak, Joanna Polcyn, and
+This module completes the formalization of Section 2 and **Theorem 1.1** (`main.tex` lines
+223–227 & Section 2 lines 241–274) of Tomasz Łuczak, Joanna Polcyn, and
 Zahra Rahimi, *On the restricted size Ramsey number for a pair of cycles* (`arXiv:2208.08350v1`):
 
 1. **Ramsey property of `n`-fit graphs (`isNFit_isEdgeRamsey₂_cycleGraph_odd`)**: combining
@@ -58,17 +58,17 @@ Zahra Rahimi, *On the restricted size Ramsey number for a pair of cycles* (`arXi
 ## Source correspondence
 
 - `main.tex` (`arXiv:2208.08350v1`):
-  - Section 1, lines 220–221 & Theorem  (lines 223–227):
+  - Section 1, lines 220–221 & Theorem 1.1 (lines 223–227):
     `edgeRamseyNumber₂_cycleGraph_odd`, `restrictedSizeRamseyNumber₂_cycleGraph_odd`,
     `restrictedSizeRamseyNumber₂_cycleGraph_odd_nat`.
-  - Section 2 (`Proof of Theorem~\ref{thm:main}`, lines 266–274):
+  - Section 2 (`Proof of Theorem 1.1`, lines 266–274):
     `isNFit_isEdgeRamsey₂_cycleGraph_odd`,
     `not_isEdgeRamsey₂_fin_two_mul_sub_two_cycleGraph`,
     `card_edgeFinset_ge_of_isEdgeRamsey₂_cycleGraph_odd`.
 
 ## Formalization Notes
 
-None in this module (Theorem  and Section 2 match their formalized statements).
+None in this module (Theorem 1.1 and Section 2 match their formalized statements).
 -/
 
 public section
@@ -406,7 +406,7 @@ theorem card_edgeFinset_ge_of_isEdgeRamsey₂_cycleGraph_odd {n k : ℕ} {V : Ty
     · intro hdec
       exact hiff (by simpa using congrArg (· = true) hdec)
 
-/-- **Theorem 1.1** (, `main.tex` lines 223–227): there exists `n₀ : ℕ` such that
+/-- **Theorem 1.1** (`main.tex` lines 223–227): there exists `n₀ : ℕ` such that
 for every `n ≥ n₀` and every odd `k` with `3 ≤ k ≤ n`,
 `restrictedSizeRamseyNumber₂ (cycleGraph n) (cycleGraph k) = ⌈((n + 1) * (2n - 1)) / 2⌉₊`. -/
 theorem restrictedSizeRamseyNumber₂_cycleGraph_odd :

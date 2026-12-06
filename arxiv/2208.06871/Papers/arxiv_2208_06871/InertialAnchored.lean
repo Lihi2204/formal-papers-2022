@@ -51,15 +51,14 @@ Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`, `IRST.tex`):
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`,
-lines 425–611):
-- `\label{lem2}` (lines 425–489, boundedness of iterates for `\label{AL2}`):
+Anchored to `IRST.tex` (`arXiv:2208.06871v4`, lines 425–611):
+- Lemma 4.2 (`IRST.tex:425-489`, boundedness of iterates for Algorithm 4.1):
   `isBounded_range_inertialAnchoredFRBSeq`.
-- `\label{THM2}` (lines 493–561, strong convergence to $P_{(S + T)^{-1}(0)}\hat{v}$ for
-  `\label{AL2}`):
+- Theorem 4.3 (`IRST.tex:493-561`, strong convergence to $P_{(S + T)^{-1}(0)}\hat{v}$ for
+  Algorithm 4.1):
   `tendsto_inertialAnchoredFRBSeq`.
-- `\label{THM3}` (lines 586–611, boundedness and strong convergence to
-  $P_{(S + T)^{-1}(0)}\hat{v}$ for `\label{AL3}`):
+- Theorem 4.6 (`IRST.tex:586-611`, boundedness and strong convergence to
+  $P_{(S + T)^{-1}(0)}\hat{v}$ for Algorithm 4.5):
   `isBounded_range_varInertialAnchoredFRBSeq`, `tendsto_varInertialAnchoredFRBSeq`.
 
 ## Formalization Notes

@@ -43,17 +43,17 @@ proved in Lean with standard axioms.
 ## Source correspondence
 
 * `Athero.tex`:
-  - Section 3.2 (`\label{sec:bifurcation}`), first Lyapunov coefficient `α = Re(c₁(0))` at Hopf
+  - Section 3.2 (Bifurcation analysis), first Lyapunov coefficient `α = Re(c₁(0))` at Hopf
     bifurcation: `atheroHopfCubicFormula`, `canonicalHopfCubicCoeff_reducedField_eq`.
-  - Section 4 (`\label{s3}`), Section 4.2 (`d₁, d₂` parameter regimes `(10⁻⁴, 10⁻⁵)`,
-    `(10⁻², 10⁻⁴)`, `(10⁻¹, 10⁻³)` on `[-L, L]`), and Section 5 (`\label{s4}`):
+  - Section 4 (Spatiotemporal dynamics), Section 4.2 (`d₁, d₂` parameter regimes `(10⁻⁴, 10⁻⁵)`,
+    `(10⁻², 10⁻⁴)`, `(10⁻¹, 10⁻³)` on `[-L, L]`), and Section 5 (Physical interpretation):
     `atheroDispersionTrace`, `atheroDispersionDet`, `IsAtheroDispersionRoot`,
     `isAtheroDispersionRoot_iff_tauCeti`, `atheroDispersion_hurwitz_of_D2_le_D1`,
     `atheroDispersion_hurwitz_symmNeumann`, `atheroDispersionTrace_strictAnti_diffusivity`,
     `atheroDispersion_section4_regimes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14982
 
@@ -106,7 +106,7 @@ structure RationalJet7 where
 
 /-- Exact degree-3 bivariate Taylor coefficients of `(n₀₀ + n₁₀ u + n₀₁ w + n₂₀ u² + n₁₁ u w) /
 (D₀ (1 + l₁ u + l₂ w + q₁ u² + q₂ u w))` at `(0, 0)`. -/
-noncomputable def rationalJetCoeffs (D₀ l₁ l₂ q₁ q₂ n₀₀ n₁₀ n₀₁ n₂₀ n₁₁ : ℝ) :
+@[expose] noncomputable def rationalJetCoeffs (D₀ l₁ l₂ q₁ q₂ n₀₀ n₁₀ n₀₁ n₂₀ n₁₁ : ℝ) :
     RationalJet10 :=
   let p₀₀ := n₀₀ / D₀
   let p₁₀ := n₁₀ / D₀ - l₁ * p₀₀
@@ -121,7 +121,7 @@ noncomputable def rationalJetCoeffs (D₀ l₁ l₂ q₁ q₂ n₀₀ n₁₀ n�
   ⟨p₀₀, p₁₀, p₀₁, p₂₀, p₁₁, p₀₂, p₃₀, p₂₁, p₁₂, p₀₃⟩
 
 /-- The 2nd- and 3rd-order partial derivatives extracted from `rationalJetCoeffs`. -/
-noncomputable def rationalJetDerivs (D₀ l₁ l₂ q₁ q₂ n₀₀ n₁₀ n₀₁ n₂₀ n₁₁ : ℝ) :
+@[expose] noncomputable def rationalJetDerivs (D₀ l₁ l₂ q₁ q₂ n₀₀ n₁₀ n₀₁ n₂₀ n₁₁ : ℝ) :
     RationalJet7 :=
   let c := rationalJetCoeffs D₀ l₁ l₂ q₁ q₂ n₀₀ n₁₀ n₀₁ n₂₀ n₁₁
   ⟨2 * c.p20, c.p11, 2 * c.p02, 6 * c.p30, 2 * c.p21, 2 * c.p12, 6 * c.p03⟩
@@ -129,7 +129,7 @@ noncomputable def rationalJetDerivs (D₀ l₁ l₂ q₁ q₂ n₀₀ n₁₀ n�
 /-- Exact closed-form rational Guckenheimer–Holmes cubic Hopf coefficient
 `canonicalHopfCubicCoeff (hopfTransformedField (reducedField p) (m₀, M₀) a₁₁ a₁₂ om) om`
 for `reducedField p` at `(m₀, M₀)` with parameters `(a₁₁, a₁₂, om)`. -/
-noncomputable def atheroHopfCubicFormula (p : AtheroParams) (m₀ M₀ a₁₁ a₁₂ om : ℝ) : ℝ :=
+@[expose] noncomputable def atheroHopfCubicFormula (p : AtheroParams) (m₀ M₀ a₁₁ a₁₂ om : ℝ) : ℝ :=
   let α := -a₁₁ / a₁₂
   let β := -om / a₁₂
   let D₀ := reducedDenom p m₀ M₀
@@ -375,7 +375,7 @@ theorem canonicalHopfCubicCoeff_reducedField_eq (p : AtheroParams) {m₀ M₀ a�
 
 /-- Trace coefficient `J.trace - κ * (D₁ + D₂)` of the linearized reaction-diffusion dispersion
 relation at squared wavenumber `κ` and diffusion coefficients `D₁, D₂`. -/
-def atheroDispersionTrace (J : Matrix (Fin 2) (Fin 2) ℝ) (D₁ D₂ κ : ℝ) : ℝ :=
+@[expose] def atheroDispersionTrace (J : Matrix (Fin 2) (Fin 2) ℝ) (D₁ D₂ κ : ℝ) : ℝ :=
   J.trace - κ * (D₁ + D₂)
 
 /-- Defining equation for `atheroDispersionTrace`. -/
@@ -389,7 +389,7 @@ theorem atheroDispersionTrace_def (J : Matrix (Fin 2) (Fin 2) ℝ) (D₁ D₂ κ
 
 /-- Determinant coefficient `D₁ * D₂ * κ ^ 2 - (D₁ * J 1 1 + D₂ * J 0 0) * κ + J.det` of the
 linearized reaction-diffusion dispersion relation. -/
-def atheroDispersionDet (J : Matrix (Fin 2) (Fin 2) ℝ) (D₁ D₂ κ : ℝ) : ℝ :=
+@[expose] def atheroDispersionDet (J : Matrix (Fin 2) (Fin 2) ℝ) (D₁ D₂ κ : ℝ) : ℝ :=
   D₁ * D₂ * κ ^ 2 - (D₁ * J 1 1 + D₂ * J 0 0) * κ + J.det
 
 /-- Defining equation for `atheroDispersionDet`. -/
@@ -404,7 +404,7 @@ theorem atheroDispersionDet_def (J : Matrix (Fin 2) (Fin 2) ℝ) (D₁ D₂ κ :
 
 /-- Complex dispersion root predicate
 `μ ^ 2 - atheroDispersionTrace J D₁ D₂ κ * μ + atheroDispersionDet J D₁ D₂ κ = 0`. -/
-def IsAtheroDispersionRoot (J : Matrix (Fin 2) (Fin 2) ℝ) (D₁ D₂ κ : ℝ) (μ : ℂ) : Prop :=
+@[expose] def IsAtheroDispersionRoot (J : Matrix (Fin 2) (Fin 2) ℝ) (D₁ D₂ κ : ℝ) (μ : ℂ) : Prop :=
   μ ^ 2 - ((atheroDispersionTrace J D₁ D₂ κ : ℝ) : ℂ) * μ +
     ((atheroDispersionDet J D₁ D₂ κ : ℝ) : ℂ) = 0
 

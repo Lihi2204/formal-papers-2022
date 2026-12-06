@@ -19,8 +19,8 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # Restarted Tensor Splitting Method with Relaxed Anderson Acceleration (RTSMRAA)
 
-Formalization of Algorithm 1 (`\label{TSMAA}`), Remark `\ref{re}`, Proposition `\ref{lemma2}`,
-Remark `\ref{re2}`, and the Section 5 depth-zero remark from
+Formalization of Algorithm 1 (`anderson.tex:234`), Remark 3.1, Proposition 4.2,
+Remark 4.3, and the Section 5 depth-zero remark from
 *Restarted Nonnegativity Preserving Tensor Splitting Methods via Relaxed Anderson Acceleration
 for Solving Multilinear Systems* (`arXiv:2211.10857`).
 
@@ -32,32 +32,32 @@ for Solving Multilinear Systems* (`arXiv:2211.10857`).
   any norm induced by a linear equivalence (including $\ell_\infty$, $\ell_2$, and
   `weightedInfNorm`).
 - `isAffineWeight_minimizer_iff_diffMinimizer`, `rtsmraa_unconstrained_step_eq`: equivalence
-  between the affine-constrained problem `\eqref{sq2}` and the unconstrained square difference
-  problem `\eqref{sq}`, together with the update formula `\eqref{upaa}` via
+  between the affine-constrained problem (3.2) and the unconstrained square difference
+  problem (3.3), together with the update formula (3.4) via
   `andersonWeightToDiff`, `andersonDiffToWeight`, and `andersonDiffStep` from
-  `PaperLib.Analysis.FixedPoint.DifferenceCoordinates` (Remark `\ref{re}`).
+  `PaperLib.Analysis.FixedPoint.DifferenceCoordinates` (Remark 3.1).
 - `IsRtsmraaTrajectory.mem_posOrthant`, `IsRtsmraaTrajectory.next_mem_posOrthant_of_nonneg`:
   strict positivity preservation $\mathbf{z}_k \in \mathbb{R}_{++}^n$ for all $k \ge 1$ when
-  $\theta_k \in [0, 1)$ (Proposition `\ref{lemma2}`) and one-step positivity recovery when
-  $\theta_k = 1$ (Remark `\ref{re2}`).
+  $\theta_k \in [0, 1)$ (Proposition 4.2) and one-step positivity recovery when
+  $\theta_k = 1$ (Remark 4.3).
 - `rtsmraa_depth_zero_eq_tsm`: reduction of RTSMRAA with $m = 0$ to the unaccelerated tensor
-  splitting method (`\eqref{sp0}`, Section 5 Remark).
+  splitting method ((1.3), Section 5 Remark 5.1).
 
 ## Source correspondence
 
-- Algorithm 1 (`\label{TSMAA}`, `anderson.tex`, Section 3):
+- Algorithm 1 (`anderson.tex`, Section 3, lines 234–277):
   `IsRtsmraaTrajectory`, `exists_isRtsmraaTrajectory_linearEquiv`, `exists_isRtsmraaTrajectory`.
-- Remark `\label{re}` (`anderson.tex`, Section 3):
+- Remark 3.1 (`anderson.tex`, Section 3, lines 278–291):
   `isAffineWeight_minimizer_iff_diffMinimizer`, `rtsmraa_unconstrained_step_eq`.
-- Proposition `\label{lemma2}` (`anderson.tex`, Section 4):
+- Proposition 4.2 (`anderson.tex`, Section 4, lines 331–333):
   `IsRtsmraaTrajectory.mem_posOrthant`.
-- Remark `\label{re2}` (`anderson.tex`, Section 4):
+- Remark 4.3 (`anderson.tex`, Section 4, lines 338–343):
   `IsRtsmraaTrajectory.next_mem_posOrthant_of_nonneg`.
-- Section 5 Remark (`anderson.tex`, Section 5):
+- Section 5 Remark 5.1 (`anderson.tex`, Section 5, lines 608–610):
   `rtsmraa_depth_zero_eq_tsm`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_10857
 
@@ -71,6 +71,7 @@ section AlgorithmDef
 /-- Sliding residual window $(f_{k - m_k}, \dots, f_k)$ of length $m_k + 1$ with
 $m_k = \min(m, k)$ ordered from oldest iterate $k - m_k$ to current iterate $k$, matching
 $Q_k = (f_{k - m_k}, \dots, f_k)$ in Step 6 of Algorithm 1. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rtsmraaResWindow {ord n : ℕ} (E F : Hypermatrix (ord + 2) (Fin n) ℝ)
     (b : Fin n → ℝ) (z : ℕ → Fin n → ℝ) (m k : ℕ) :
     Fin (min m k + 1) → Fin n → ℝ :=
@@ -80,18 +81,19 @@ noncomputable def rtsmraaResWindow {ord n : ℕ} (E F : Hypermatrix (ord + 2) (F
 lemma rtsmraaResWindow_def {ord n : ℕ} (E F : Hypermatrix (ord + 2) (Fin n) ℝ)
     (b : Fin n → ℝ) (z : ℕ → Fin n → ℝ) (m k : ℕ) :
     rtsmraaResWindow E F b z m k =
-      fun i ↦ tsmResidual E F b (z (k - min m k + i.1)) :=
+      fun i ↦ tsmResidual E F b (z (k - min m k + i.1)) := by
   rfl
 
 /-- Coordinate evaluation of `rtsmraaResWindow`. -/
 @[simp, grind =]
 lemma rtsmraaResWindow_apply {ord n : ℕ} (E F : Hypermatrix (ord + 2) (Fin n) ℝ)
     (b : Fin n → ℝ) (z : ℕ → Fin n → ℝ) (m k : ℕ) (i : Fin (min m k + 1)) :
-    rtsmraaResWindow E F b z m k i = tsmResidual E F b (z (k - min m k + i.1)) :=
+    rtsmraaResWindow E F b z m k i = tsmResidual E F b (z (k - min m k + i.1)) := by
   rfl
 
 /-- Sliding fixed-point image window $(g_{\mathcal{E}}(\mathbf{z}_{k - m_k}), \dots,
 g_{\mathcal{E}}(\mathbf{z}_k))$ of length $m_k + 1$ matching Step 8 of Algorithm 1. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rtsmraaStepWindow {ord n : ℕ} (E F : Hypermatrix (ord + 2) (Fin n) ℝ)
     (b : Fin n → ℝ) (z : ℕ → Fin n → ℝ) (m k : ℕ) :
     Fin (min m k + 1) → Fin n → ℝ :=
@@ -101,26 +103,26 @@ noncomputable def rtsmraaStepWindow {ord n : ℕ} (E F : Hypermatrix (ord + 2) (
 lemma rtsmraaStepWindow_def {ord n : ℕ} (E F : Hypermatrix (ord + 2) (Fin n) ℝ)
     (b : Fin n → ℝ) (z : ℕ → Fin n → ℝ) (m k : ℕ) :
     rtsmraaStepWindow E F b z m k =
-      fun i ↦ tsmStep E F b (z (k - min m k + i.1)) :=
+      fun i ↦ tsmStep E F b (z (k - min m k + i.1)) := by
   rfl
 
 /-- Coordinate evaluation of `rtsmraaStepWindow`. -/
 @[simp, grind =]
 lemma rtsmraaStepWindow_apply {ord n : ℕ} (E F : Hypermatrix (ord + 2) (Fin n) ℝ)
     (b : Fin n → ℝ) (z : ℕ → Fin n → ℝ) (m k : ℕ) (i : Fin (min m k + 1)) :
-    rtsmraaStepWindow E F b z m k i = tsmStep E F b (z (k - min m k + i.1)) :=
+    rtsmraaStepWindow E F b z m k i = tsmStep E F b (z (k - min m k + i.1)) := by
   rfl
 
-/-- Trajectory predicate for **Algorithm 1 (RTSMRAA)** (`\label{TSMAA}`):
+/-- Trajectory predicate for **Algorithm 1 (RTSMRAA)** (`anderson.tex:234`):
 given splitting $\mathcal{A} = \mathcal{E} - \mathcal{F}$, positive right-hand side $\mathbf{b}$,
-ambient norm `normFn` used in the least-squares subproblem `\eqref{sq2}`, memory depth $m$,
+ambient norm `normFn` used in the least-squares subproblem (3.2), memory depth $m$,
 safeguarding threshold $\kappa_\alpha$, and relaxation parameters $\theta_k \in [0, 1]$, sequences
 $(\mathbf{z}_k, \boldsymbol{\mu}_k, \mathbf{y}_k, \boldsymbol{\alpha}^{(k)})$ form an RTSMRAA
 trajectory if:
 - Initialization (Step 2): $\mathbf{z}_1 = \boldsymbol{\mu}_1 = \mathbf{y}_1 =
   g_{\mathcal{E}}(\mathbf{z}_0)$;
 - Step 5: $\boldsymbol{\mu}_{k+1} = g_{\mathcal{E}}(\mathbf{z}_k)$;
-- Step 7 (`\eqref{sq2}`): $\boldsymbol{\alpha}^{(k)}$ minimizes `normFn (Q_k α)` subject to
+- Step 7 ((3.2)): $\boldsymbol{\alpha}^{(k)}$ minimizes `normFn (Q_k α)` subject to
   $\sum_{i=0}^{m_k} \alpha_i = 1$ where $m_k = \min(m, k)$;
 - Step 8: $\mathbf{y}_{k+1} = \sum_{i=0}^{m_k} \alpha_i^{(k)}
   g_{\mathcal{E}}(\mathbf{z}_{k - m_k + i})$;
@@ -128,6 +130,7 @@ trajectory if:
   $\sum_{i=0}^{m_k} |\alpha_i^{(k)}| \le \kappa_\alpha$, then
   $\mathbf{z}_{k+1} = \theta_k \mathbf{y}_{k+1} + (1 - \theta_k)\boldsymbol{\mu}_{k+1}$;
   otherwise $\mathbf{z}_{k+1} = \boldsymbol{\mu}_{k+1}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsRtsmraaTrajectory {ord n : ℕ} (E F : Hypermatrix (ord + 2) (Fin n) ℝ)
     (b : Fin n → ℝ) (normFn : (Fin n → ℝ) → ℝ) (m : ℕ) (κ_α : ℝ)
     (θ : ℕ → ℝ) (z μ y : ℕ → Fin n → ℝ)
@@ -390,15 +393,15 @@ theorem exists_isRtsmraaTrajectory {ord n : ℕ} (E F : Hypermatrix (ord + 2) (F
 
 end AlgorithmDef
 
-/-! ### 2. Remark `\ref{re}`: Unconstrained difference-form least squares -/
+/-! ### 2. Remark 3.1: Unconstrained difference-form least squares -/
 
 section UnconstrainedEquivalence
 
-/-- **Remark `\ref{re}` (Unconstrained equivalence `\eqref{sq2}` $\leftrightarrow$ `\eqref{sq}`)**:
+/-- **Remark 3.1 (Unconstrained equivalence (3.2) $\leftrightarrow$ (3.3))**:
 for an arbitrary objective `normFn : E → ℝ` and window $w : \mathrm{Fin}(d + 1) \to E$, a vector
-$\boldsymbol{\zeta} \in \mathbb{R}^d$ solves the unconstrained square problem `\eqref{sq}` if and
+$\boldsymbol{\zeta} \in \mathbb{R}^d$ solves the unconstrained square problem (3.3) if and
 only if $\boldsymbol{\alpha} = \mathrm{andersonDiffToWeight}\,\boldsymbol{\zeta}$ solves the
-unit-sum constrained problem `\eqref{sq2}`. -/
+unit-sum constrained problem (3.2). -/
 theorem isAffineWeight_minimizer_iff_diffMinimizer {E : Type*} [AddCommGroup E] [Module ℝ E]
     (normFn : E → ℝ) {d : ℕ} (w : Fin (d + 1) → E) (ζ : Fin d → ℝ) :
     (∀ ζ' : Fin d → ℝ,
@@ -416,13 +419,13 @@ theorem isAffineWeight_minimizer_iff_diffMinimizer {E : Type*} [AddCommGroup E] 
     rw [← affineComb_andersonDiffToWeight w ζ, ← affineComb_andersonDiffToWeight w ζ']
     exact hmin (andersonDiffToWeight ζ') (isAffineWeight_andersonDiffToWeight ζ')
 
-/-- **Remark `\ref{re}` (`\eqref{sq}` and `\eqref{upaa}`)**: along any RTSMRAA trajectory, at
+/-- **Remark 3.1 ((3.3) and (3.4))**: along any RTSMRAA trajectory, at
 every iteration $k \ge 1$, the prefix-sum difference vector
 $\boldsymbol{\zeta}^{(k)} = \mathrm{andersonWeightToDiff}(\boldsymbol{\alpha}^{(k)}) \in
 \mathbb{R}^{m_k}$ satisfies $\boldsymbol{\alpha}^{(k)} =
 \mathrm{andersonDiffToWeight}\,\boldsymbol{\zeta}^{(k)}$, solves the unconstrained least-squares
-problem `\eqref{sq}` ($f_k - F_k \boldsymbol{\zeta}^{(k)}$), and expresses the Step 8 candidate
-via `\eqref{upaa}`:
+problem (3.3) ($f_k - F_k \boldsymbol{\zeta}^{(k)}$), and expresses the Step 8 candidate
+via (3.4):
 $$\mathbf{y}_{k+1} = \boldsymbol{\mu}_{k+1} - G_k \boldsymbol{\zeta}^{(k)} =
 \mathrm{andersonDiffStep}(g_{\mathcal{E}}, (\mathbf{z}_{k-m_k}, \dots, \mathbf{z}_k),
 \boldsymbol{\zeta}^{(k)}).$$ -/
@@ -474,11 +477,11 @@ theorem rtsmraa_unconstrained_step_eq {ord n : ℕ}
 
 end UnconstrainedEquivalence
 
-/-! ### 3. Proposition `\ref{lemma2}` and Remark `\ref{re2}`: Nonnegativity preservation -/
+/-! ### 3. Proposition 4.2 and Remark 4.3: Nonnegativity preservation -/
 
 section NonnegativityPreservation
 
-/-- **Remark `\ref{re2}`**: If $\mathbf{z}_k \in \mathbb{R}_+^n$ (for instance when
+/-- **Remark 4.3**: If $\mathbf{z}_k \in \mathbb{R}_+^n$ (for instance when
 $\theta_k = 1$ at step $k$ so $\mathbf{z}_k = \mathbf{y}_k \ge 0$), then the next Picard step
 $\boldsymbol{\mu}_{k+1} = g_{\mathcal{E}}(\mathbf{z}_k)$ lies in $\mathbb{R}_{++}^n$, and if
 $\theta_{k+1} \in [0, 1)$, then $\mathbf{z}_{k+1} \in \mathbb{R}_{++}^n$. -/
@@ -505,7 +508,7 @@ theorem IsRtsmraaTrajectory.next_mem_posOrthant_of_nonneg {ord n : ℕ}
   · rw [hstep.2.2.2.2.2 hcond]
     exact hμ_pos
 
-/-- **Proposition `\ref{lemma2}`**: Under the assumptions of Lemma `\ref{lemma0}`, for any
+/-- **Proposition 4.2**: Under the assumptions of Lemma 4.1, for any
 initial vector $\mathbf{z}_0 \in \mathbb{R}_{++}^n$ (in particular with
 $\mathbf{0} < \mathcal{A}\mathbf{z}_0^{l-1} \le \mathbf{b}$), if $\theta_k \in [0, 1)$ for all
 $k \ge 1$ in Step 10 of RTSMRAA, then $\mathbf{z}_k \in \mathbb{R}_{++}^n$ and

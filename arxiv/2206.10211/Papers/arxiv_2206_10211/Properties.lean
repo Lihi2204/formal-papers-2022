@@ -53,11 +53,11 @@ arithmetic complexity bound of `FEAT` from `arXiv:2206.10211v1`.
 ## Source correspondence
 
 Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
-- Proposition 2 (`\label{prop:algo_properties}`): `thetaMax`, `thetaMin`, `featOmega`,
+- Proposition 2 (`arxiv.tex:386–399`): `thetaMax`, `thetaMin`, `featOmega`,
   `featOmega_gt_one`, `prop_algo_properties_a`, `prop_algo_properties_b`,
   `prop_algo_properties_c` (incorporating the $\ln 2$ base-conversion factor in part (c); see
-  `README.md#formalization-notes` and `Papers/arxiv-2206.10211/Errata.lean`).
-- Proposition 3 (`\label{prop:complexity}`): `featTotalOps`, `featTotalOps_le`,
+  `README.md#formalization-notes` and `Papers/arxiv_2206_10211/Errata.lean`).
+- Proposition 3 (`arxiv.tex:490–493`): `featTotalOps`, `featTotalOps_le`,
   `prop_complexity_isBigO`.
 -/
 
@@ -72,21 +72,21 @@ section WorstCaseBounds
 variable {N K : ℕ}
 
 /-- Worst-case peak user SNR $\Theta_{\max} = \max_{i} \max_{k} \overline{P}_i g_i^k$
-(`Proposition 2`, `\label{prop:algo_properties}` of `arXiv:2206.10211v1`). -/
+(`Proposition 2`, `arxiv.tex:386–399` of `arXiv:2206.10211v1`). -/
 noncomputable def thetaMax [NeZero N] [NeZero K] (g : Fin N → Fin K → ℝ)
     (Pbar : Fin N → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun i ↦
     Pbar i * Finset.univ.sup' Finset.univ_nonempty (g i)
 
 /-- Worst-case minimum-peak user SNR $\Theta_{\min} = \min_{i} \max_{k} \overline{P}_i g_i^k$
-(`Proposition 2`, `\label{prop:algo_properties}` of `arXiv:2206.10211v1`). -/
+(`Proposition 2`, `arxiv.tex:386–399` of `arXiv:2206.10211v1`). -/
 noncomputable def thetaMin [NeZero N] [NeZero K] (g : Fin N → Fin K → ℝ)
     (Pbar : Fin N → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun i ↦
     Pbar i * Finset.univ.sup' Finset.univ_nonempty (g i)
 
 /-- Worst-case approximation factor $\Omega$ of `FEAT` (`Proposition 2`,
-`\label{prop:algo_properties}` of `arXiv:2206.10211v1`):
+`arxiv.tex:386–399` of `arXiv:2206.10211v1`):
 $$\Omega(\alpha) = \frac{\Theta_{\max}}{\sigma^2 \alpha \ln(1 + \Theta_{\max} / \sigma^2)} +
 \frac{1 - \alpha}{\alpha^2 \ln(1 + \Theta_{\min} / \sigma^2)}.$$ -/
 noncomputable def featOmega [NeZero N] [NeZero K] (g : Fin N → Fin K → ℝ)
@@ -105,6 +105,13 @@ lemma thetaMin_def [NeZero N] [NeZero K] (g : Fin N → Fin K → ℝ) (Pbar : F
       Finset.univ.inf' Finset.univ_nonempty fun i ↦
         Pbar i * Finset.univ.sup' Finset.univ_nonempty (g i) := by
   unfold thetaMin; rfl
+
+lemma featOmega_def [NeZero N] [NeZero K] (g : Fin N → Fin K → ℝ)
+    (Pbar : Fin N → ℝ) (sigmaSq alpha : ℝ) :
+    featOmega g Pbar sigmaSq alpha =
+      thetaMax g Pbar / (sigmaSq * alpha * Real.log (1 + thetaMax g Pbar / sigmaSq)) +
+        (1 - alpha) / (alpha ^ 2 * Real.log (1 + thetaMin g Pbar / sigmaSq)) := by
+  unfold featOmega; rfl
 
 private lemma thetaMax_pos [NeZero N] [NeZero K] {g : Fin N → Fin K → ℝ} {Pbar : Fin N → ℝ}
     (hg : ∀ n k, 0 < g n k) (hP : ∀ n, 0 < Pbar n) :
@@ -473,7 +480,7 @@ private lemma macUtility_deviation_le_omega_mul [NeZero N] [NeZero K] {g : Fin N
     (singleUser_free_utility_le_omega_mul hg hP hsigma hN hNK hdelta hp hα0 hα_le i hq)
 
 /-- $(\Omega - 1)$-Nash equilibrium guarantee for `FEAT` (`Proposition 2(a)`,
-`\label{prop:algo_properties}` of `arXiv:2206.10211v1`): when $1 \le N \le K$ and
+`arxiv.tex:394` of `arXiv:2206.10211v1`): when $1 \le N \le K$ and
 $0 < \alpha \le \underline{\alpha}_1$, the water-filling profile $\mathbf{p}$ on the carrier
 subsets produced by `FEAT` is an $(\Omega(\alpha) - 1)$-Nash equilibrium of the parallel
 Gaussian MAC power-control game. -/
@@ -494,7 +501,7 @@ theorem prop_algo_properties_a [NeZero N] [NeZero K] {g : Fin N → Fin K → �
   exact macUtility_deviation_le_omega_mul hg hP hsigma hN hNK hdelta hp hα0 hα_le i hq
 
 /-- Social welfare and MAC sum-rate capacity approximation guarantee for `FEAT`
-(`Proposition 2(b)`, `\label{prop:algo_properties}` of `arXiv:2206.10211v1`): for every
+(`Proposition 2(b)`, `arxiv.tex:395` of `arXiv:2206.10211v1`): for every
 feasible strategy profile $\mathbf{q} \in \prod_n \mathcal{P}_n$, both the interference-as-noise
 social welfare and the MAC sum-rate capacity are at most $\Omega(\alpha)$ times the social
 welfare achieved by `FEAT`. -/
@@ -553,7 +560,7 @@ theorem prop_algo_properties_b [NeZero N] [NeZero K] {g : Fin N → Fin K → �
     exact Real.logb_le_logb_of_le one_lt_two hpos (by linarith)
   exact ⟨hsw_le.trans hsum_single, hcap_le.trans hsum_single⟩
 
-/-- Worst-case user utility fairness ratio bound (`Proposition 2(c)`, `\label{prop:algo_properties}`
+/-- Worst-case user utility fairness ratio bound (`Proposition 2(c)`, `arxiv.tex:396`
 of `arXiv:2206.10211v1`, repaired with the $\ln 2$ base-conversion factor):
 $$\frac{\max_{i} u_i(\mathbf{p})}{\min_{i} u_i(\mathbf{p})} \le
 \frac{\Theta_{\max}}{\sigma^2 \ln 2 \cdot
@@ -645,7 +652,7 @@ theorem prop_algo_properties_c [NeZero N] [NeZero K] {g : Fin N → Fin K → �
         rw [div_div]
 
 /-- Direct `featAlphaLow`-instantiated $(\Omega - 1)$-Nash equilibrium guarantee for `FEAT`
-(`Proposition 2(a)`, `\label{prop:algo_properties}` of `arXiv:2206.10211v1`). -/
+(`Proposition 2(a)`, `arxiv.tex:394` of `arXiv:2206.10211v1`). -/
 theorem prop_algo_properties_a_featAlphaLow [NeZero N] [NeZero K] {g : Fin N → Fin K → ℝ}
     {Pbar : Fin N → ℝ} {sigmaSq delta beta : ℝ} {p : Fin N → Fin K → ℝ}
     (hg : ∀ n k, 0 < g n k) (hP : ∀ n, 0 < Pbar n) (hsigma : 0 < sigmaSq)
@@ -658,8 +665,7 @@ theorem prop_algo_properties_a_featAlphaLow [NeZero N] [NeZero K] {g : Fin N →
   prop_algo_properties_a hg hP hsigma hN hNK hdelta hp hα0 le_rfl
 
 /-- Direct `featAlphaLow`-instantiated social welfare and MAC sum-rate capacity approximation
-guarantee for `FEAT` (`Proposition 2(b)`, `\label{prop:algo_properties}` of
-`arXiv:2206.10211v1`). -/
+guarantee for `FEAT` (`Proposition 2(b)`, `arxiv.tex:395` of `arXiv:2206.10211v1`). -/
 theorem prop_algo_properties_b_featAlphaLow [NeZero N] [NeZero K] {g : Fin N → Fin K → ℝ}
     {Pbar : Fin N → ℝ} {sigmaSq delta beta : ℝ} {p : Fin N → Fin K → ℝ}
     (hg : ∀ n k, 0 < g n k) (hP : ∀ n, 0 < Pbar n) (hsigma : 0 < sigmaSq)
@@ -677,8 +683,8 @@ theorem prop_algo_properties_b_featAlphaLow [NeZero N] [NeZero K] {g : Fin N →
   prop_algo_properties_b hg hP hsigma hN hNK hdelta hp hα0 le_rfl hq
 
 /-- Direct `featAlphaLow`-instantiated worst-case user utility fairness ratio bound
-(`Proposition 2(c)`, `\label{prop:algo_properties}` of `arXiv:2206.10211v1`, repaired with the
-$\ln 2$ base-conversion factor). -/
+(`Proposition 2(c)`, `arxiv.tex:396` of `arXiv:2206.10211v1`, repaired with the $\ln 2$
+base-conversion factor). -/
 theorem prop_algo_properties_c_featAlphaLow [NeZero N] [NeZero K] {g : Fin N → Fin K → ℝ}
     {Pbar : Fin N → ℝ} {sigmaSq delta beta : ℝ} {p : Fin N → Fin K → ℝ}
     (hg : ∀ n k, 0 < g n k) (hP : ∀ n, 0 < Pbar n) (hsigma : 0 < sigmaSq)
@@ -781,70 +787,19 @@ end WorstCaseBounds
 
 section Complexity
 
-/-- Arithmetic operation count for a single Phase A invocation of `FEAT` (sorting $K$ gains
-for each of $N$ users plus `featBisectionSteps delta` bisection checks of cost $N K$). -/
-noncomputable def featPhaseAOps (delta : ℝ) (N K : ℕ) : ℕ :=
-  N * (K * Nat.clog 2 (K + 2)) + featBisectionSteps delta * (N * K)
-
-/-- Arithmetic operation count for a single Phase B invocation of `FEAT`. -/
-def featPhaseBOps (N K : ℕ) : ℕ :=
-  N * K
-
-/-- Arithmetic operation count for a single Phase C invocation of `FEAT`. -/
-def featPhaseCOps (N K : ℕ) : ℕ :=
-  N * K + N * Nat.clog 2 (N + 2)
-
-/-- Total arithmetic operation count of `FEAT` across all executed outer iterations. -/
+/-- Total executed operation count of `FEAT` across all executed outer iterations and inner phases
+(`featPhaseAExecOps`, `featPhaseBExecOps`, `featPhaseCExecOps` summed along `featLoopExecOps`). -/
 noncomputable def featTotalOps {N K : ℕ} (g : Fin N → Fin K → ℝ) (Pbar : Fin N → ℝ)
     (sigmaSq delta beta : ℝ) : ℕ :=
-  featOuterSteps g Pbar sigmaSq delta beta *
-    (featPhaseAOps delta N K + featPhaseBOps N K + featPhaseCOps N K)
+  featExecOps g Pbar sigmaSq delta beta
 
-/-- Explicit non-asymptotic $O(N K^2 \log K)$ upper bound on the total operation count of `FEAT`
-when $1 \le N \le K$. -/
+/-- Explicit non-asymptotic $O(N K^2 \log K)$ upper bound on the total executed operation count
+`featTotalOps` of `FEAT` when $1 \le N \le K$. -/
 theorem featTotalOps_le {N K : ℕ} (g : Fin N → Fin K → ℝ) (Pbar : Fin N → ℝ)
     (sigmaSq delta beta : ℝ) (hN : 1 ≤ N) (hNK : N ≤ K) :
     featTotalOps g Pbar sigmaSq delta beta ≤
-      2 * (featBisectionSteps delta + 4) * N * K ^ 2 * (Nat.clog 2 (K + 2) + 1) := by
-  unfold featTotalOps featPhaseAOps featPhaseBOps featPhaseCOps
-  have houter : featOuterSteps g Pbar sigmaSq delta beta ≤ 2 * K := by
-    have h := feat_outerSteps_le g Pbar sigmaSq delta beta
-    omega
-  have hclog_le : Nat.clog 2 (N + 2) ≤ Nat.clog 2 (K + 2) :=
-    Nat.clog_mono_right 2 (by omega)
-  have hterm1 : N * (K * Nat.clog 2 (K + 2)) ≤ N * K * (Nat.clog 2 (K + 2) + 1) := by
-    calc N * (K * Nat.clog 2 (K + 2)) = N * K * Nat.clog 2 (K + 2) := by ring
-      _ ≤ N * K * (Nat.clog 2 (K + 2) + 1) := Nat.mul_le_mul_left _ (Nat.le_succ _)
-  have hterm2 : featBisectionSteps delta * (N * K) ≤
-      featBisectionSteps delta * (N * K * (Nat.clog 2 (K + 2) + 1)) :=
-    Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
-  have hterm3 : N * K ≤ N * K * (Nat.clog 2 (K + 2) + 1) :=
-    Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-  have hterm4 : N * Nat.clog 2 (N + 2) ≤ N * K * (Nat.clog 2 (K + 2) + 1) := by
-    have hmul4 : Nat.clog 2 (N + 2) ≤ K * (Nat.clog 2 (K + 2) + 1) := by
-      have h := Nat.mul_le_mul (by omega : 1 ≤ K) (hclog_le.trans (Nat.le_succ _))
-      simpa using h
-    calc N * Nat.clog 2 (N + 2) ≤ N * (K * (Nat.clog 2 (K + 2) + 1)) :=
-          Nat.mul_le_mul_left _ hmul4
-      _ = N * K * (Nat.clog 2 (K + 2) + 1) := by ring
-  have hround : N * (K * Nat.clog 2 (K + 2)) + featBisectionSteps delta * (N * K) +
-      N * K + (N * K + N * Nat.clog 2 (N + 2)) ≤
-      (featBisectionSteps delta + 4) * (N * K * (Nat.clog 2 (K + 2) + 1)) := by
-    have h1234 := Nat.add_le_add (Nat.add_le_add (Nat.add_le_add hterm1 hterm2) hterm3)
-      (Nat.add_le_add hterm3 hterm4)
-    calc N * (K * Nat.clog 2 (K + 2)) + featBisectionSteps delta * (N * K) +
-          N * K + (N * K + N * Nat.clog 2 (N + 2))
-        ≤ N * K * (Nat.clog 2 (K + 2) + 1) +
-            featBisectionSteps delta * (N * K * (Nat.clog 2 (K + 2) + 1)) +
-            N * K * (Nat.clog 2 (K + 2) + 1) +
-            (N * K * (Nat.clog 2 (K + 2) + 1) + N * K * (Nat.clog 2 (K + 2) + 1)) := h1234
-      _ = (featBisectionSteps delta + 4) * (N * K * (Nat.clog 2 (K + 2) + 1)) := by ring
-  calc featOuterSteps g Pbar sigmaSq delta beta *
-        (N * (K * Nat.clog 2 (K + 2)) + featBisectionSteps delta * (N * K) +
-          N * K + (N * K + N * Nat.clog 2 (N + 2)))
-      ≤ (2 * K) * ((featBisectionSteps delta + 4) * (N * K * (Nat.clog 2 (K + 2) + 1))) :=
-        Nat.mul_le_mul houter hround
-    _ = 2 * (featBisectionSteps delta + 4) * N * K ^ 2 * (Nat.clog 2 (K + 2) + 1) := by ring
+      2 * (5 * featBisectionSteps delta + 13) * N * K ^ 2 * (Nat.clog 2 (K + 2) + 1) :=
+  featExecOps_le g Pbar sigmaSq delta beta hN hNK
 
 private lemma two_pow_clog_sub_one_lt (n : ℕ) (hn : 1 < n) : 2 ^ (Nat.clog 2 n - 1) < n := by
   by_cases hc : Nat.clog 2 n = 0
@@ -896,9 +851,9 @@ private lemma clog_two_add_two_le_log {K : ℕ} (hK : 4 ≤ K) :
       linarith
   linarith
 
-/-- Asymptotic complexity of `FEAT` (`Proposition 3`, `\label{prop:complexity}` of
+/-- Asymptotic complexity of `FEAT` (`Proposition 3`, `arxiv.tex:490–493` of
 `arXiv:2206.10211v1`): for fixed tolerance $\delta > 0$ and any family of instances with
-$1 \le N(K) \le K$, the total operation count of `FEAT` is $O(N K^2 \log(K))$. -/
+$1 \le N(K) \le K$, the total executed operation count of `FEAT` is $O(N K^2 \log(K))$. -/
 theorem prop_complexity_isBigO {delta : ℝ} (N : ℕ → ℕ)
     (g : ∀ K : ℕ, Fin (N K) → Fin K → ℝ)
     (Pbar : ∀ K : ℕ, Fin (N K) → ℝ)
@@ -908,7 +863,7 @@ theorem prop_complexity_isBigO {delta : ℝ} (N : ℕ → ℕ)
       =O[Filter.atTop]
     (fun K ↦ (N K : ℝ) * (K : ℝ) ^ 2 * Real.log (K : ℝ)) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨12 * (featBisectionSteps delta + 4 : ℝ), ?_⟩
+  refine ⟨12 * (5 * featBisectionSteps delta + 13 : ℝ), ?_⟩
   filter_upwards [hNK, Filter.eventually_ge_atTop 4] with K ⟨hN1, hNK_K⟩ hK4
   have hK_pos : (0 : ℝ) < K := by exact_mod_cast (by omega : 0 < K)
   have hN_nonneg : (0 : ℝ) ≤ N K := Nat.cast_nonneg _
@@ -916,18 +871,19 @@ theorem prop_complexity_isBigO {delta : ℝ} (N : ℕ → ℕ)
   have hrhs_nonneg : 0 ≤ (N K : ℝ) * (K : ℝ) ^ 2 * Real.log (K : ℝ) := by positivity
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg hrhs_nonneg]
   have hops_le : (featTotalOps (g K) (Pbar K) (sigmaSq K) delta (beta K) : ℝ) ≤
-      2 * (featBisectionSteps delta + 4 : ℝ) * (N K : ℝ) * (K : ℝ) ^ 2 *
+      2 * (5 * featBisectionSteps delta + 13 : ℝ) * (N K : ℝ) * (K : ℝ) ^ 2 *
         (Nat.clog 2 (K + 2) + 1 : ℝ) := by
     exact_mod_cast featTotalOps_le (g K) (Pbar K) (sigmaSq K) delta (beta K) hN1 hNK_K
   have hclog := clog_two_add_two_le_log hK4
-  have hfac_nonneg : 0 ≤ 2 * (featBisectionSteps delta + 4 : ℝ) * (N K : ℝ) * (K : ℝ) ^ 2 := by
+  have hfac_nonneg :
+      0 ≤ 2 * (5 * featBisectionSteps delta + 13 : ℝ) * (N K : ℝ) * (K : ℝ) ^ 2 := by
     positivity
   calc (featTotalOps (g K) (Pbar K) (sigmaSq K) delta (beta K) : ℝ)
-      ≤ 2 * (featBisectionSteps delta + 4 : ℝ) * (N K : ℝ) * (K : ℝ) ^ 2 *
+      ≤ 2 * (5 * featBisectionSteps delta + 13 : ℝ) * (N K : ℝ) * (K : ℝ) ^ 2 *
           (Nat.clog 2 (K + 2) + 1 : ℝ) := hops_le
-    _ ≤ 2 * (featBisectionSteps delta + 4 : ℝ) * (N K : ℝ) * (K : ℝ) ^ 2 *
+    _ ≤ 2 * (5 * featBisectionSteps delta + 13 : ℝ) * (N K : ℝ) * (K : ℝ) ^ 2 *
           (6 * Real.log (K : ℝ)) := mul_le_mul_of_nonneg_left hclog hfac_nonneg
-    _ = 12 * (featBisectionSteps delta + 4 : ℝ) *
+    _ = 12 * (5 * featBisectionSteps delta + 13 : ℝ) *
           ((N K : ℝ) * (K : ℝ) ^ 2 * Real.log (K : ℝ)) := by ring
 
 end Complexity

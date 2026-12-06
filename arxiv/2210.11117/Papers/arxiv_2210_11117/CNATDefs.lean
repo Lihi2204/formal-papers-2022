@@ -47,7 +47,7 @@ None.
 
 namespace Papers.arxiv_2210_11117
 
-@[expose] public section
+public section
 
 /-- A non-ambiguous tree (NAT) on the `0`-indexed grid `ℕ × ℕ`, where the first coordinate is
 the row index (increasing downward) and the second coordinate is the column index (increasing
@@ -91,84 +91,84 @@ instance : DecidableEq NonAmbiguousTree :=
 
 /-- A non-ambiguous tree is complete (a CNAT) if every vertex has a vertex strictly to its right
 in the same row if and only if it has a vertex strictly below it in the same column. -/
-def IsComplete (T : NonAmbiguousTree) : Prop :=
+@[expose] def IsComplete (T : NonAmbiguousTree) : Prop :=
   ∀ p ∈ T, (∃ q ∈ T, q.1 = p.1 ∧ p.2 < q.2) ↔ (∃ q ∈ T, q.2 = p.2 ∧ p.1 < q.1)
 
 theorem isComplete_def (T : NonAmbiguousTree) :
     T.IsComplete ↔
       ∀ p ∈ T.vertices,
         (∃ q ∈ T.vertices, q.1 = p.1 ∧ p.2 < q.2) ↔
-        (∃ q ∈ T.vertices, q.2 = p.2 ∧ p.1 < q.1) :=
-  Iff.rfl
+        (∃ q ∈ T.vertices, q.2 = p.2 ∧ p.1 < q.1) := by
+  let _ := T.vertices; simp only [IsComplete, mem_iff]
 
 /-- `q` is the right child of `p` in `T` if `q` is the nearest vertex strictly to the right of
 `p` in the same row. -/
-def isRightChild (T : NonAmbiguousTree) (p q : ℕ × ℕ) : Prop :=
+@[expose] def isRightChild (T : NonAmbiguousTree) (p q : ℕ × ℕ) : Prop :=
   p ∈ T.vertices ∧ q ∈ T.vertices ∧ q.1 = p.1 ∧ p.2 < q.2 ∧
     ∀ r ∈ T.vertices, r.1 = p.1 → p.2 < r.2 → q.2 ≤ r.2
-
-/-- Decidable right-child relation in a `NonAmbiguousTree`. -/
-instance instDecidableIsRightChild (T : NonAmbiguousTree) (p q : ℕ × ℕ) :
-    Decidable (T.isRightChild p q) := by
-  unfold isRightChild
-  infer_instance
 
 theorem isRightChild_def (T : NonAmbiguousTree) (p q : ℕ × ℕ) :
     T.isRightChild p q ↔
       p ∈ T.vertices ∧ q ∈ T.vertices ∧ q.1 = p.1 ∧ p.2 < q.2 ∧
-        ∀ r ∈ T.vertices, r.1 = p.1 → p.2 < r.2 → q.2 ≤ r.2 :=
-  Iff.rfl
+        ∀ r ∈ T.vertices, r.1 = p.1 → p.2 < r.2 → q.2 ≤ r.2 := by
+  let _ := T.vertices; rw [isRightChild]
+
+/-- Decidable right-child relation in a `NonAmbiguousTree`. -/
+instance instDecidableIsRightChild (T : NonAmbiguousTree) (p q : ℕ × ℕ) :
+    Decidable (T.isRightChild p q) := by
+  rw [isRightChild_def]
+  infer_instance
 
 /-- `q` is the down child of `p` in `T` if `q` is the nearest vertex strictly below `p` in the
 same column. -/
-def isDownChild (T : NonAmbiguousTree) (p q : ℕ × ℕ) : Prop :=
+@[expose] def isDownChild (T : NonAmbiguousTree) (p q : ℕ × ℕ) : Prop :=
   p ∈ T.vertices ∧ q ∈ T.vertices ∧ q.2 = p.2 ∧ p.1 < q.1 ∧
     ∀ r ∈ T.vertices, r.2 = p.2 → p.1 < r.1 → q.1 ≤ r.1
-
-/-- Decidable down-child relation in a `NonAmbiguousTree`. -/
-instance instDecidableIsDownChild (T : NonAmbiguousTree) (p q : ℕ × ℕ) :
-    Decidable (T.isDownChild p q) := by
-  unfold isDownChild
-  infer_instance
 
 theorem isDownChild_def (T : NonAmbiguousTree) (p q : ℕ × ℕ) :
     T.isDownChild p q ↔
       p ∈ T.vertices ∧ q ∈ T.vertices ∧ q.2 = p.2 ∧ p.1 < q.1 ∧
-        ∀ r ∈ T.vertices, r.2 = p.2 → p.1 < r.1 → q.1 ≤ r.1 :=
-  Iff.rfl
+        ∀ r ∈ T.vertices, r.2 = p.2 → p.1 < r.1 → q.1 ≤ r.1 := by
+  let _ := T.vertices; rw [isDownChild]
+
+/-- Decidable down-child relation in a `NonAmbiguousTree`. -/
+instance instDecidableIsDownChild (T : NonAmbiguousTree) (p q : ℕ × ℕ) :
+    Decidable (T.isDownChild p q) := by
+  rw [isDownChild_def]
+  infer_instance
 
 /-- `q` is a child of `p` in `T` if `q` is either the right child or the down child of `p`. -/
-def isChild (T : NonAmbiguousTree) (p q : ℕ × ℕ) : Prop :=
+@[expose] def isChild (T : NonAmbiguousTree) (p q : ℕ × ℕ) : Prop :=
   T.isRightChild p q ∨ T.isDownChild p q
+
+theorem isChild_def (T : NonAmbiguousTree) (p q : ℕ × ℕ) :
+    T.isChild p q ↔ T.isRightChild p q ∨ T.isDownChild p q := by
+  let _ := T.vertices; rw [isChild]
 
 /-- Decidable child relation in a `NonAmbiguousTree`. -/
 instance instDecidableIsChild (T : NonAmbiguousTree) (p q : ℕ × ℕ) :
     Decidable (T.isChild p q) := by
-  unfold isChild
+  rw [isChild_def]
   infer_instance
-
-theorem isChild_def (T : NonAmbiguousTree) (p q : ℕ × ℕ) :
-    T.isChild p q ↔ T.isRightChild p q ∨ T.isDownChild p q :=
-  Iff.rfl
 
 /-- A vertex of a non-ambiguous tree is a leaf if it has no vertices strictly to its right in the
 same row and no vertices strictly below it in the same column. -/
-def isLeaf (T : NonAmbiguousTree) (p : ℕ × ℕ) : Prop :=
+@[expose] def isLeaf (T : NonAmbiguousTree) (p : ℕ × ℕ) : Prop :=
   p ∈ T.vertices ∧
     (∀ q ∈ T.vertices, q.1 = p.1 → q.2 ≤ p.2) ∧
     (∀ q ∈ T.vertices, q.2 = p.2 → q.1 ≤ p.1)
-
-/-- Decidable leaf predicate on a `NonAmbiguousTree`. -/
-instance instDecidableIsLeaf (T : NonAmbiguousTree) (p : ℕ × ℕ) : Decidable (T.isLeaf p) := by
-  unfold isLeaf
-  infer_instance
 
 theorem isLeaf_def (T : NonAmbiguousTree) (p : ℕ × ℕ) :
     T.isLeaf p ↔
       p ∈ T.vertices ∧
         (∀ q ∈ T.vertices, q.1 = p.1 → q.2 ≤ p.2) ∧
-        (∀ q ∈ T.vertices, q.2 = p.2 → q.1 ≤ p.1) :=
-  Iff.rfl
+        (∀ q ∈ T.vertices, q.2 = p.2 → q.1 ≤ p.1) := by
+  let _ := T.vertices; rw [isLeaf]
+
+/-- Decidable leaf predicate on a `NonAmbiguousTree`. -/
+instance instDecidableIsLeaf (T : NonAmbiguousTree) (p : ℕ × ℕ) : Decidable (T.isLeaf p) := by
+  rw [isLeaf_def]
+  infer_instance
 
 /-- A complete non-ambiguous matrix (CNM) of size `n`, represented by its finite set of
 occupied entries in `Fin n × Fin n`. -/
@@ -225,7 +225,7 @@ instance : IsEmpty (CNM 0) :=
   ⟨fun M ↦ Nat.lt_irrefl 0 M.pos⟩
 
 /-- Decidable predicate characterizing the vertex sets of `n × n` CNMs for `0 < n`. -/
-def isCNMSet {n : ℕ} (h : 0 < n) (S : Finset (Fin n × Fin n)) : Prop :=
+@[expose] def isCNMSet {n : ℕ} (h : 0 < n) (S : Finset (Fin n × Fin n)) : Prop :=
   ((⟨0, h⟩ : Fin n), (⟨0, h⟩ : Fin n)) ∈ S ∧
   (∀ p ∈ S, p ≠ ((⟨0, h⟩ : Fin n), (⟨0, h⟩ : Fin n)) →
     Xor (∃ r ∈ S, r.1 = p.1 ∧ r.2 < p.2)
@@ -256,29 +256,29 @@ instance instFintype (n : ℕ) : Fintype (CNM n) :=
     @Fintype.ofIsEmpty (CNM n) ⟨fun M ↦ h M.pos⟩
 
 /-- Constructor for concrete `CNM` values from a finite vertex set passing `isCNMSet`. -/
-def ofFinset {n : ℕ} (hpos : 0 < n) (S : Finset (Fin n × Fin n)) (h : isCNMSet hpos S) :
+@[expose] def ofFinset {n : ℕ} (hpos : 0 < n) (S : Finset (Fin n × Fin n)) (h : isCNMSet hpos S) :
     CNM n :=
   ⟨hpos, S, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
 
 @[simp]
 theorem ofFinset_vertices {n : ℕ} (hpos : 0 < n) (S : Finset (Fin n × Fin n))
-    (h : isCNMSet hpos S) : (ofFinset hpos S h).vertices = S :=
-  rfl
+    (h : isCNMSet hpos S) : (ofFinset hpos S h).vertices = S := by
+  rw [ofFinset]
 
 /-- The root `(0, 0)` of a CNM `M`. -/
-def root (M : CNM n) : Fin n × Fin n :=
+@[expose] def root (M : CNM n) : Fin n × Fin n :=
   (⟨0, M.pos⟩, ⟨0, M.pos⟩)
 
-theorem root_def (M : CNM n) : M.root = (⟨0, M.pos⟩, ⟨0, M.pos⟩) :=
-  rfl
+theorem root_def (M : CNM n) : M.root = (⟨0, M.pos⟩, ⟨0, M.pos⟩) := by
+  let _ := M.pos; rw [root]
 
 @[simp]
-theorem root_fst_val (M : CNM n) : M.root.1.val = 0 :=
-  rfl
+theorem root_fst_val (M : CNM n) : M.root.1.val = 0 := by
+  rw [M.root_def]
 
 @[simp]
-theorem root_snd_val (M : CNM n) : M.root.2.val = 0 :=
-  rfl
+theorem root_snd_val (M : CNM n) : M.root.2.val = 0 := by
+  rw [M.root_def]
 
 @[simp]
 theorem root_mem_vertices (M : CNM n) : M.root ∈ M.vertices :=
@@ -286,22 +286,22 @@ theorem root_mem_vertices (M : CNM n) : M.root ∈ M.vertices :=
 
 /-- A vertex `p` of a CNM `M` is a leaf if it is the rightmost vertex in its row and the
 bottommost vertex in its column. -/
-def isLeaf (M : CNM n) (p : Fin n × Fin n) : Prop :=
+@[expose] def isLeaf (M : CNM n) (p : Fin n × Fin n) : Prop :=
   p ∈ M.vertices ∧
     (∀ q ∈ M.vertices, q.1 = p.1 → q.2 ≤ p.2) ∧
     (∀ q ∈ M.vertices, q.2 = p.2 → q.1 ≤ p.1)
-
-/-- Decidable leaf predicate on a `CNM n`. -/
-instance instDecidableIsLeaf (M : CNM n) (p : Fin n × Fin n) : Decidable (M.isLeaf p) := by
-  unfold isLeaf
-  infer_instance
 
 theorem isLeaf_def (M : CNM n) (p : Fin n × Fin n) :
     M.isLeaf p ↔
       p ∈ M.vertices ∧
         (∀ q ∈ M.vertices, q.1 = p.1 → q.2 ≤ p.2) ∧
-        (∀ q ∈ M.vertices, q.2 = p.2 → q.1 ≤ p.1) :=
-  Iff.rfl
+        (∀ q ∈ M.vertices, q.2 = p.2 → q.1 ≤ p.1) := by
+  let _ := M.vertices; rw [isLeaf]
+
+/-- Decidable leaf predicate on a `CNM n`. -/
+instance instDecidableIsLeaf (M : CNM n) (p : Fin n × Fin n) : Decidable (M.isLeaf p) := by
+  rw [isLeaf_def]
+  infer_instance
 
 theorem isLeaf_mem {M : CNM n} {p : Fin n × Fin n} (h : M.isLeaf p) : p ∈ M.vertices :=
   h.1
@@ -373,13 +373,13 @@ theorem existsUnique_leaf_in_col (M : CNM n) (j : Fin n) : ∃! i : Fin n, M.isL
       (hi.2.2 (p.1, j) hmem rfl)
 
 /-- The column index of the unique leaf in row `i` of a CNM `M`. -/
-def leafCol (M : CNM n) (i : Fin n) : Fin n :=
+@[expose] def leafCol (M : CNM n) (i : Fin n) : Fin n :=
   ((M.vertices.filter (fun p ↦ p.1 = i)).image Prod.snd).max' <| by
     obtain ⟨j, hj⟩ := M.row_nonempty i
     exact ⟨j, Finset.mem_image.mpr ⟨(i, j), Finset.mem_filter.mpr ⟨hj, rfl⟩, rfl⟩⟩
 
 /-- The row index of the unique leaf in column `j` of a CNM `M`. -/
-def leafRow (M : CNM n) (j : Fin n) : Fin n :=
+@[expose] def leafRow (M : CNM n) (j : Fin n) : Fin n :=
   ((M.vertices.filter (fun p ↦ p.2 = j)).image Prod.fst).max' <| by
     obtain ⟨i, hi⟩ := M.col_nonempty j
     exact ⟨i, Finset.mem_image.mpr ⟨(i, j), Finset.mem_filter.mpr ⟨hi, rfl⟩, rfl⟩⟩
@@ -412,7 +412,7 @@ theorem isLeaf_leafRow (M : CNM n) (j : Fin n) : M.isLeaf (M.leafRow j, j) := by
 
 /-- The associated permutation `π(M) ∈ Equiv.Perm (Fin n)` of a CNM `M`, mapping each row `i`
 to the unique column `j` such that `(i, j)` is a leaf of `M`. -/
-def perm (M : CNM n) : Equiv.Perm (Fin n) where
+@[expose] def perm (M : CNM n) : Equiv.Perm (Fin n) where
   toFun := M.leafCol
   invFun := M.leafRow
   left_inv i :=
@@ -429,7 +429,7 @@ theorem isLeaf_iff_perm_eq {M : CNM n} {i j : Fin n} : M.isLeaf (i, j) ↔ M.per
 
 @[simp]
 theorem isLeaf_perm (M : CNM n) (i : Fin n) : M.isLeaf (i, M.perm i) :=
-  isLeaf_iff_perm_eq.mpr rfl
+  M.isLeaf_iff_perm_eq.mpr rfl
 
 @[simp]
 theorem isLeaf_symm_perm (M : CNM n) (j : Fin n) : M.isLeaf (M.perm.symm j, j) :=
@@ -447,16 +447,16 @@ theorem le_perm_symm_of_mem {M : CNM n} {i j : Fin n} (h : (i, j) ∈ M.vertices
 
 /-- A CNM `M` of size `n` is upper-diagonal if its associated permutation is the anti-diagonal
 permutation `i ↦ i.rev` (equivalently, its leaf matrix is anti-diagonal). -/
-def IsUpperDiagonal (M : CNM n) : Prop :=
+@[expose] def IsUpperDiagonal (M : CNM n) : Prop :=
   ∀ i : Fin n, M.perm i = i.rev
+
+theorem isUpperDiagonal_def (M : CNM n) : M.IsUpperDiagonal ↔ ∀ i : Fin n, M.perm i = i.rev := by
+  let _ := M.vertices; rw [IsUpperDiagonal]
 
 /-- Decidable predicate for upper-diagonal CNMs. -/
 instance instDecidableIsUpperDiagonal (M : CNM n) : Decidable M.IsUpperDiagonal := by
-  unfold IsUpperDiagonal
+  rw [isUpperDiagonal_def]
   infer_instance
-
-theorem isUpperDiagonal_def (M : CNM n) : M.IsUpperDiagonal ↔ ∀ i : Fin n, M.perm i = i.rev :=
-  Iff.rfl
 
 end Exposed
 
@@ -464,35 +464,35 @@ end CNM
 
 /-- The `k`-th position along the second diagonal of an `n × n` matrix, indexed from bottom-left
 `(n - 2, 0)` (`k = 0`) up-right to `(0, n - 2)` (`k = n - 2`). -/
-def secondDiagPos (n : ℕ) (k : Fin (n - 1)) : Fin n × Fin n :=
+@[expose] def secondDiagPos (n : ℕ) (k : Fin (n - 1)) : Fin n × Fin n :=
   (⟨n - 2 - k.val, by have := k.isLt; omega⟩, ⟨k.val, by have := k.isLt; omega⟩)
 
 @[simp]
 theorem secondDiagPos_fst_val (n : ℕ) (k : Fin (n - 1)) :
-    (secondDiagPos n k).1.val = n - 2 - k.val :=
-  rfl
+    (secondDiagPos n k).1.val = n - 2 - k.val := by
+  rw [secondDiagPos]
 
 @[simp]
 theorem secondDiagPos_snd_val (n : ℕ) (k : Fin (n - 1)) :
-    (secondDiagPos n k).2.val = k.val :=
-  rfl
+    (secondDiagPos n k).2.val = k.val := by
+  rw [secondDiagPos]
 
 namespace CNM
 
 /-- The `k`-th entry along the second diagonal of a CNM `M`, returning `true` if
 `secondDiagPos n k` is occupied in `M` and `false` otherwise. -/
-def secondDiagEntry {n : ℕ} (M : CNM n) (k : Fin (n - 1)) : Bool :=
+@[expose] def secondDiagEntry {n : ℕ} (M : CNM n) (k : Fin (n - 1)) : Bool :=
   decide (secondDiagPos n k ∈ M.vertices)
 
 @[simp]
 theorem secondDiagEntry_eq_true {n : ℕ} (M : CNM n) (k : Fin (n - 1)) :
     M.secondDiagEntry k = true ↔ secondDiagPos n k ∈ M.vertices :=
-  decide_eq_true_iff
+  decide_eq_true_iff (p := secondDiagPos n k ∈ M.vertices)
 
 @[simp]
 theorem secondDiagEntry_eq_false {n : ℕ} (M : CNM n) (k : Fin (n - 1)) :
     M.secondDiagEntry k = false ↔ secondDiagPos n k ∉ M.vertices :=
-  decide_eq_false_iff_not
+  decide_eq_false_iff_not (p := secondDiagPos n k ∈ M.vertices)
 
 end CNM
 
@@ -548,7 +548,7 @@ def toMatrix (M : CNM n) (R : Type*) [Zero R] [One R] : Matrix (Fin n) (Fin n) R
 @[simp]
 theorem toMatrix_apply (M : CNM n) (R : Type*) [Zero R] [One R] (i j : Fin n) :
     M.toMatrix R i j = if (i, j) ∈ M.vertices then 1 else 0 := by
-  rw [toMatrix, Matrix.of_apply]
+  let _ := M.vertices; rw [toMatrix, Matrix.of_apply]
 
 theorem toMatrix_apply_of_mem {M : CNM n} (R : Type*) [Zero R] [One R] {i j : Fin n}
     (h : (i, j) ∈ M.vertices) : M.toMatrix R i j = 1 := by
@@ -568,7 +568,7 @@ theorem mem_leaves {M : CNM n} {p : Fin n × Fin n} : p ∈ M.leaves ↔ M.isLea
   exact isLeaf_mem
 
 theorem leaves_subset_vertices (M : CNM n) : M.leaves ⊆ M.vertices :=
-  Finset.filter_subset _ _
+  Finset.filter_subset _ M.vertices
 
 /-- The finite set of internal (non-leaf) vertices of a CNM `M`. -/
 def internals (M : CNM n) : Finset (Fin n × Fin n) :=
@@ -580,7 +580,7 @@ theorem mem_internals {M : CNM n} {p : Fin n × Fin n} :
   Finset.mem_filter
 
 theorem internals_subset_vertices (M : CNM n) : M.internals ⊆ M.vertices :=
-  Finset.filter_subset _ _
+  Finset.filter_subset _ M.vertices
 
 /-- The leaf matrix `p(M)` of a CNM `M`, obtained by setting all non-leaf entries to `0`. -/
 def leafMatrix (M : CNM n) (R : Type*) [Zero R] [One R] : Matrix (Fin n) (Fin n) R :=
@@ -589,12 +589,13 @@ def leafMatrix (M : CNM n) (R : Type*) [Zero R] [One R] : Matrix (Fin n) (Fin n)
 @[simp]
 theorem leafMatrix_apply (M : CNM n) (R : Type*) [Zero R] [One R] (i j : Fin n) :
     M.leafMatrix R i j = if M.isLeaf (i, j) then 1 else 0 := by
-  rw [leafMatrix, Matrix.of_apply]
+  let _ := M.vertices; rw [leafMatrix, Matrix.of_apply]
 
 /-- The leaf matrix of a CNM `M` equals the permutation matrix of its associated permutation
 `M.perm`. -/
 theorem leafMatrix_eq_permMatrix (M : CNM n) (R : Type*) [Zero R] [One R] :
     M.leafMatrix R = M.perm.permMatrix R := by
+  let _ := M.vertices
   ext i j
   simp [leafMatrix_apply, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
     isLeaf_iff_perm_eq, eq_comm]
@@ -609,7 +610,7 @@ theorem isLeftParent_def (M : CNM n) (p q : Fin n × Fin n) :
     M.isLeftParent p q ↔
       p ∈ M.vertices ∧ q ∈ M.vertices ∧ q.1 = p.1 ∧ p.2 < q.2 ∧
         ∀ r ∈ M.vertices, r.1 = p.1 → p.2 < r.2 → q.2 ≤ r.2 := by
-  rw [isLeftParent]
+  let _ := M.vertices; rw [isLeftParent]
 
 /-- Decidable left-parent relation on `CNM n`. -/
 instance instDecidableIsLeftParent (M : CNM n) (p q : Fin n × Fin n) :
@@ -627,7 +628,7 @@ theorem isUpParent_def (M : CNM n) (p q : Fin n × Fin n) :
     M.isUpParent p q ↔
       p ∈ M.vertices ∧ q ∈ M.vertices ∧ q.2 = p.2 ∧ p.1 < q.1 ∧
         ∀ r ∈ M.vertices, r.2 = p.2 → p.1 < r.1 → q.1 ≤ r.1 := by
-  rw [isUpParent]
+  let _ := M.vertices; rw [isUpParent]
 
 /-- Decidable upward-parent relation on `CNM n`. -/
 instance instDecidableIsUpParent (M : CNM n) (p q : Fin n × Fin n) :
@@ -642,7 +643,7 @@ def isParent (M : CNM n) (p q : Fin n × Fin n) : Prop :=
 
 theorem isParent_def (M : CNM n) (p q : Fin n × Fin n) :
     M.isParent p q ↔ M.isLeftParent p q ∨ M.isUpParent p q := by
-  rw [isParent]
+  let _ := M.vertices; rw [isParent]
 
 /-- Decidable parent relation on `CNM n`. -/
 instance instDecidableIsParent (M : CNM n) (p q : Fin n × Fin n) :

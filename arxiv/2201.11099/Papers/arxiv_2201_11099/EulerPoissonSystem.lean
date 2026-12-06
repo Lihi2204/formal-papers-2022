@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -50,14 +50,15 @@ Euler-Poisson equations* (`arXiv:2201.11099v2`).
 
 ## Source correspondence
 
-Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 1 (`\eqref{EP}`,
-`\eqref{base1.1}`–`\eqref{base1.5}`, `\eqref{n}`, `\eqref{4}`, `\eqref{CD1}`, Definitions 1–2,
-lines 112–231), Section 2 polar Cauchy problem (`\eqref{sys_pol1}`, `\eqref{CD2}`, lines 287–300),
+Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 1 (Eqs. (1)–(7),
+Definitions 1–2, lines 112–231), Section 2 polar Cauchy problem (Eqs. (8)–(9), lines 287–300),
 and Section 5 simple-wave determinant (line 760).
 
 ## Formalization Notes
 
-None.
+`IsEulerPoissonSolOn` includes joint `(t, x)`-continuity of `euclideanDiv (n t • V t) x` on
+`I × univ` (the classical space-time continuity of `∂_t n = -div(n V)` in Eq. (1)), which is
+automatic for radial solutions with `F ∈ C¹`, `G ∈ C²`. See `README.md` (`## Formalization Notes`).
 -/
 
 namespace Papers.arxiv_2201_11099
@@ -75,12 +76,16 @@ private lemma norm_radialRayPt {d : ℕ} (hd : 1 ≤ d) {r : ℝ} (hr : 0 ≤ r)
 /-! ### Classical PDE Solution Predicates, Polar Reductions, Affine Solutions, and Simple Waves -/
 section PDESystemsAndReductions
 
-/-- Classical solution predicate for the multidimensional Euler–Poisson system (`\eqref{EP}`). -/
+/-- Classical solution predicate for the multidimensional Euler–Poisson system
+(Eq. (1), `Radial_EP_5.tex:116-120`), including joint space-time continuity of
+`div(n V) = -∂_t n` on `I × ℝ^d`. -/
 def IsEulerPoissonSolOn (d : ℕ) (k n₀ : ℝ) (I : Set ℝ)
     (n Φ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
     (V : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) : Prop :=
   (∀ t ∈ I, Continuous (n t)) ∧ (∀ t ∈ I, ContDiff ℝ 1 (V t)) ∧
   (∀ t ∈ I, ContDiff ℝ 1 (fun x ↦ n t x • V t x)) ∧ (∀ t ∈ I, ContDiff ℝ 2 (Φ t)) ∧
+  ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
+    euclideanDiv (fun y ↦ n p.1 y • V p.1 y) p.2) (I ×ˢ univ) ∧
   (∀ t ∈ I, ∀ x,
     HasDerivWithinAt (fun s ↦ n s x) (-euclideanDiv (fun y ↦ n t y • V t y) x) I t) ∧
   (∀ t ∈ I, ∀ x, HasDerivWithinAt (fun s ↦ V s x)
@@ -93,14 +98,15 @@ def IsEulerPoissonSolOn (d : ℕ) (k n₀ : ℝ) (I : Set ℝ)
     IsEulerPoissonSolOn d k n₀ I n Φ V ↔
       (∀ t ∈ I, Continuous (n t)) ∧ (∀ t ∈ I, ContDiff ℝ 1 (V t)) ∧
       (∀ t ∈ I, ContDiff ℝ 1 (fun x ↦ n t x • V t x)) ∧ (∀ t ∈ I, ContDiff ℝ 2 (Φ t)) ∧
+      ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
+        euclideanDiv (fun y ↦ n p.1 y • V p.1 y) p.2) (I ×ˢ univ) ∧
       (∀ t ∈ I, ∀ x, HasDerivWithinAt (fun s ↦ n s x)
         (-euclideanDiv (fun y ↦ n t y • V t y) x) I t) ∧
       (∀ t ∈ I, ∀ x, HasDerivWithinAt (fun s ↦ V s x)
         (k • euclideanGrad (Φ t) x - convectiveDeriv (V t) x) I t) ∧
       (∀ t ∈ I, ∀ x, euclideanLaplacian (Φ t) x = n t x - n₀) := by rfl
 
-/-- Classical solution predicate for 3D electromagnetic cold plasma
-(`\eqref{base1.1}`–`\eqref{base1.5}`). -/
+/-- Classical solution predicate for 3D electromagnetic cold plasma (Eqs. (2)–(3)). -/
 def IsColdPlasmaEMSolOn (I : Set ℝ) (n : ℝ → EuclideanSpace ℝ (Fin 3) → ℝ)
     (V E B : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) : Prop :=
   (∀ t ∈ I, Continuous (n t)) ∧ (∀ t ∈ I, ContDiff ℝ 1 (V t)) ∧
@@ -130,7 +136,7 @@ def IsColdPlasmaEMSolOn (I : Set ℝ) (n : ℝ → EuclideanSpace ℝ (Fin 3) �
       (∀ t ∈ I, ∀ x, HasDerivWithinAt (fun s ↦ B s x) (-euclideanCurl3 (E t) x) I t) ∧
       (∀ t ∈ I, ∀ x, euclideanDiv (B t) x = 0) := by rfl
 
-/-- Classical solution predicate for the reduced cold-plasma system (`\eqref{4}`). -/
+/-- Classical solution predicate for the reduced cold-plasma system (Eq. (6)). -/
 def IsColdPlasmaSolOn (d : ℕ) (I : Set ℝ)
     (V E : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) : Prop :=
   (∀ t ∈ I, ContDiff ℝ 1 (V t)) ∧ (∀ t ∈ I, ContDiff ℝ 1 (E t)) ∧
@@ -164,7 +170,7 @@ theorem isColdPlasmaSolOn_of_emSolOn_radialMag {I : Set ℝ}
   · intro t ht x; have h := hEeq t ht x; dsimp only at h
     rwa [hB0 t ht, euclideanCurl3_zero, add_zero, hn t ht x, sub_smul, one_smul] at h
 
-/-- Polar radial cold-plasma PDE system (`\eqref{sys_pol1}`) on $I \times [0, \infty)$. -/
+/-- Polar radial cold-plasma PDE system (Eq. (8)) on $I \times [0, \infty)$. -/
 def IsPolarColdPlasmaSolOn (d : ℕ) (I : Set ℝ) (F G : ℝ → ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 1 (Function.uncurry F) (I ×ˢ Ici 0) ∧
   ContDiffOn ℝ 1 (Function.uncurry G) (I ×ˢ Ici 0) ∧
@@ -181,7 +187,7 @@ def IsPolarColdPlasmaSolOn (d : ℕ) (I : Set ℝ) (F G : ℝ → ℝ → ℝ) :
       (∀ t ∈ I, ∀ r ≥ 0, derivWithin (fun s ↦ F s r) I t +
         F t r * r * derivWithin (F t) (Ici 0) r = -F t r ^ 2 - G t r) := by rfl
 
-/-- Admissible radial Cauchy data (`\eqref{CD1}` and `\eqref{CD2}`): $C^2([0, \infty))$ with
+/-- Admissible radial Cauchy data (Eqs. (7) and (9)): $C^2([0, \infty))$ with
 $n_0(r) > 0$. -/
 def IsInitialData (d : ℕ) (F₀ G₀ : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 F₀ (Ici 0) ∧ ContDiffOn ℝ 2 G₀ (Ici 0) ∧
@@ -276,8 +282,8 @@ private lemma eq_of_hasDerivWithinAt_radialRay {d : ℕ} {I : Set ℝ} (hd : 1 �
     smul_eq_mul, mul_one] at h0
   exact mul_right_cancel₀ hρ.ne' h0
 
-/-- Equivalence between the spatial cold-plasma PDE `\eqref{4}` for radial fields and the polar
-PDE system `\eqref{sys_pol1}` for $d \ge 1$. -/
+/-- Equivalence between the spatial cold-plasma PDE Eq. (6) for radial fields and the polar
+PDE system Eq. (8) for $d \ge 1$. -/
 theorem isColdPlasmaSolOn_radialField_iff {d : ℕ} {I : Set ℝ} {F G : ℝ → ℝ → ℝ}
     (hd : 1 ≤ d) (hI : UniqueDiffOn ℝ I)
     (hF : ContDiffOn ℝ 1 (Function.uncurry F) (I ×ˢ Ici 0))
@@ -458,8 +464,8 @@ private lemma radialDensity_continuity_eq {d : ℕ} {I : Set ℝ}
     convert hn_deriv' using 1
     rw [zero_sub, hGt_eq_flux r hr, derivWithin_congr hGt_eq_flux (hGt_eq_flux r hr)]
 
-/-- Repulsive Euler–Poisson bridge (`k = 1, n₀ = 1`, lines 196–198): every polar solution $(F, G)$
-with $G \in C^2$ induces a solution of `IsEulerPoissonSolOn d 1 1 I`. -/
+/-- Repulsive Euler–Poisson bridge (`k = 1, n₀ = 1`, `Radial_EP_5.tex:196-198`): every polar
+solution $(F, G)$ with $G \in C^2$ induces a solution of `IsEulerPoissonSolOn d 1 1 I`. -/
 theorem isEulerPoissonSolOn_radialField {d : ℕ} {I : Set ℝ} {F G : ℝ → ℝ → ℝ}
     (hI : UniqueDiffOn ℝ I) (hconv : Convex ℝ I)
     (hpol : IsPolarColdPlasmaSolOn d I F G)
@@ -469,10 +475,57 @@ theorem isEulerPoissonSolOn_radialField {d : ℕ} {I : Set ℝ} {F G : ℝ → �
       (fun t ↦ radialPotential (G t)) (fun t ↦ radialField (F t)) := by
   obtain ⟨hn_cont, hflux_c1, hn_eq⟩ := radialDensity_continuity_eq hI hconv hpol hG2
   rcases hpol with ⟨hF1, hG1, _, hFpol⟩
+  have hdiv_flux_cont : ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
+      euclideanDiv (fun y ↦ (1 - euclideanDiv (radialField (G p.1)) y) •
+        radialField (F p.1) y) p.2) (I ×ˢ univ) := by
+    have hS_ud : UniqueDiffOn ℝ (I ×ˢ Ici (0 : ℝ)) := hI.prod (uniqueDiffOn_Ici 0)
+    have hGr_c1 : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ derivWithin (G p.1) (Ici 0) p.2)
+        (I ×ˢ Ici 0) := by
+      have hfd : ContDiffOn ℝ 1 (fderivWithin ℝ (Function.uncurry G) (I ×ˢ Ici 0))
+          (I ×ˢ Ici 0) := hG2.fderivWithin hS_ud (m := 1) le_rfl
+      exact ((ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))).contDiff.comp_contDiffOn hfd).congr
+        fun p hp ↦ derivWithin_rad_eq_fderivWithin hG1 hp.1 hp.2
+    let h : ℝ → ℝ → ℝ := fun t r ↦ radialDensityProfile d (G t) r * F t r
+    have hh_c1 : ContDiffOn ℝ 1 (Function.uncurry h) (I ×ˢ Ici 0) := by
+      have heq : Function.uncurry h = fun p : ℝ × ℝ ↦
+          (1 - ((d : ℝ) * G p.1 p.2 + p.2 * derivWithin (G p.1) (Ici 0) p.2)) * F p.1 p.2 :=
+        funext fun p ↦ by
+          dsimp [h, Function.uncurry]; rw [radialDensityProfile_def, radialDivProfile_def]
+      rw [heq]
+      exact (contDiffOn_const.sub ((contDiffOn_const.mul hG1).add
+        (contDiffOn_snd.mul hGr_c1))).mul hF1
+    have hdiv_eq : ∀ t ∈ I, ∀ y : EuclideanSpace ℝ (Fin d),
+        euclideanDiv (fun z ↦ (1 - euclideanDiv (radialField (G t)) z) •
+          radialField (F t) z) y =
+          (d : ℝ) * h t ‖y‖ +
+            ‖y‖ * fderivWithin ℝ (Function.uncurry h) (I ×ˢ Ici 0) (t, ‖y‖) (0, 1) := by
+      intro t ht y
+      have hW_eq : (fun z : EuclideanSpace ℝ (Fin d) ↦
+          (1 - euclideanDiv (radialField (G t)) z) • radialField (F t) z) =
+          radialField (h t) := funext fun z ↦ by
+        dsimp [h]
+        rw [radialField_def, radialField_def,
+          euclideanDiv_radialField (contDiffOn_slice_right hG1 ht),
+          radialDensityProfile_def, smul_smul]
+      rw [hW_eq, euclideanDiv_radialField (contDiffOn_slice_right hh_c1 ht), radialDivProfile_def,
+        derivWithin_rad_eq_fderivWithin hh_c1 ht (norm_nonneg y)]
+    have hmap : MapsTo (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦ (p.1, ‖p.2‖)) (I ×ˢ univ)
+        (I ×ˢ Ici 0) := fun p hp ↦ ⟨hp.1, norm_nonneg p.2⟩
+    have hc_map : Continuous (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦ (p.1, ‖p.2‖)) :=
+      continuous_fst.prodMk (continuous_norm.comp continuous_snd)
+    have hcont_rhs : ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
+        (d : ℝ) * h p.1 ‖p.2‖ +
+          ‖p.2‖ * fderivWithin ℝ (Function.uncurry h) (I ×ˢ Ici 0) (p.1, ‖p.2‖) (0, 1))
+        (I ×ˢ univ) :=
+      (continuousOn_const.mul (hh_c1.continuousOn.comp hc_map.continuousOn hmap)).add
+        ((continuous_norm.comp continuous_snd).continuousOn.mul
+          (((ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))).continuous.comp_continuousOn
+            (hh_c1.continuousOn_fderivWithin hS_ud le_rfl)).comp hc_map.continuousOn hmap))
+    exact hcont_rhs.congr fun p hp ↦ hdiv_eq p.1 hp.1 p.2
   refine ⟨hn_cont,
     fun t ht ↦ contDiff_radialField_of_contDiffOn (contDiffOn_slice_right hF1 ht),
     hflux_c1, fun t ht ↦ contDiff_two_radialPotential (contDiffOn_slice_right hG1 ht),
-    hn_eq, ?_, ?_⟩
+    hdiv_flux_cont, hn_eq, ?_, ?_⟩
   · intro t ht x; dsimp only
     convert hasDerivWithinAt_radialField_time hI hF1 ht x using 1
     rw [one_smul, euclideanGrad_radialPotential (contDiffOn_slice_right hG1 ht).continuousOn,
@@ -614,7 +667,7 @@ def IsSimpleWaveProfileOn (I : Set ℝ) (F G : ℝ → ℝ → ℝ) : Prop :=
 @[simp, grind =] theorem isSimpleWaveProfileOn_def (I : Set ℝ) (F G : ℝ → ℝ → ℝ) :
     IsSimpleWaveProfileOn I F G ↔ ∀ t ∈ I, ∀ r ≥ 0, simpleWaveDet I F G t r = 0 := by rfl
 
-/-- Simple-wave solution of `\eqref{4}` on $I$ (Definition 2, lines 226–230). -/
+/-- Simple-wave solution of Eq. (6) on $I$ (Definition 2, lines 226–230). -/
 def IsSimpleWaveSolOn (d : ℕ) (I : Set ℝ)
     (V E : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) : Prop :=
   IsColdPlasmaSolOn d I V E ∧ ∃ F G : ℝ → ℝ → ℝ,

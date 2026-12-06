@@ -42,10 +42,11 @@ Two-node *LinDist*/SOCP overestimation proofs and compiled-TeX discrepancy count
 ## Main declarations
 
 - `Papers.arxiv_2207_04528.fourNodeBranchingFeeder`, `fourNodeLimits`, `fourNodeMarket`,
-  `fourNode_positive_distFlow_witness`, `fourNode_joint_nonvacuity_witness`: Non-degenerate 4-bus
-  branching feeder and 2-aggregator market jointly inhabiting all core predicates with positive
-  flows, zero slack `s = 0`, positive allocations, positive clearing prices/revenue, and positive
-  disturbance `dPlus > 0`.
+  `fourNode_positive_distFlow_witness`, `fourNode_joint_nonvacuity_witness`,
+  `fourNode_exact_distFlow_existence_witness`: Non-degenerate 4-bus branching feeder and
+  2-aggregator market jointly inhabiting all core predicates with positive flows, zero slack
+  `s = 0`, positive allocations, positive clearing prices/revenue, positive disturbance
+  `dPlus > 0`, and Brouwer fixed-point exact nonlinear *DistFlow* solution existence.
 - `Papers.arxiv_2207_04528.congested_p2_price_prioritization_witness`: Congested 2-aggregator
   global optimum jointly witnessing `p2_optimal_prioritizes_higher_price` and
   `p2Sound_optimal_prioritizes_higher_price` with `0 < alloc 1 0 < pBid 1 0`.
@@ -54,11 +55,11 @@ Two-node *LinDist*/SOCP overestimation proofs and compiled-TeX discrepancy count
 
 - `bare_conf.tex` Sections II–V (Joint intended-domain witnesses):
   `fourNodeBranchingFeeder`, `fourNode_joint_nonvacuity_witness`,
-  `congested_p2_price_prioritization_witness`.
+  `fourNode_exact_distFlow_existence_witness`, `congested_p2_price_prioritization_witness`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2207_04528/README.md` (`## Formalization Notes`, `arXiv:2207.04528v1`).
+See `README.md` (`## Formalization Notes`, `arXiv:2207.04528v1`).
 -/
 
 namespace Papers.arxiv_2207_04528
@@ -601,6 +602,56 @@ theorem congested_p2_price_prioritization_witness :
       norm_num
     rw [hq, twoNodeFeeder_ciaUpperV_zero, hlb0, hp1_val] at hVhi_le
     norm_num at hVhi_le
+
+/-- **Non-vacuity witness for Brouwer fixed-point exact nonlinear *DistFlow* existence**:
+on `fourNodeBranchingFeeder` with `fourNodeLimits`, `fourNodeMarket`, and `dPlus = 1/100 > 0`,
+the CIA lower voltage envelope strictly exceeds `v⁰ = 1`, yielding unconditional existence of
+exact nonlinear AC *DistFlow* solutions for `(NLP)` at `s = 0`, deterministic `(P2)`, and
+robust `(ROB-P2)` under `dPlus`. -/
+theorem fourNode_exact_distFlow_existence_witness :
+    let dPlus : Fin 3 → ℝ := fun _ ↦ (1 : ℝ) / 100
+    (∃ v P Q l, fourNodeBranchingFeeder.IsNLPFeasible fourNodeLimits
+      fourNodeMarket.totalBidAtNode fourNodeMarket.pLoad fourNodeMarket.q 0 v P Q l) ∧
+    (∃ v P Q l, fourNodeBranchingFeeder.IsDistFlowSolution
+        (fourNodeMarket.p2NetInjection fourNodeMarket.pBid) fourNodeMarket.q v P Q l ∧
+      (∀ i, fourNodeLimits.vMin i ≤ v i ∧ v i ≤ fourNodeLimits.vMax i) ∧
+      (∀ j, fourNodeLimits.lMin j ≤ l j ∧ l j ≤ fourNodeLimits.lMax j)) ∧
+    (∃ v P Q l, fourNodeBranchingFeeder.IsDistFlowSolution
+        (AggregatorMarket.nodalAllocation fourNodeMarket.pBid -
+          fourNodeMarket.pLoad + dPlus) fourNodeMarket.q v P Q l ∧
+      (∀ i, fourNodeLimits.vMin i ≤ v i ∧ v i ≤ fourNodeLimits.vMax i) ∧
+      (∀ j, fourNodeLimits.lMin j ≤ l j ∧ l j ≤ fourNodeLimits.lMax j)) := by
+  intro dPlus
+  obtain ⟨_, _, hp1, hp2, _, _, _, _, hrob_p2⟩ := fourNode_joint_nonvacuity_witness
+  have hVlo_const : ∀ (c : ℝ) (lUb' : Fin 3 → ℝ), (3 : ℝ) / 20 ≤ c →
+      lUb' 0 = 9 / 10 → lUb' 1 = 1 / 10 → lUb' 2 = 1 / 10 → ∀ j : Fin 3,
+      (1 : ℝ) ≤ fourNodeBranchingFeeder.ciaLowerV (fun _ ↦ c) 0 0 lUb' j := by
+    intro c lUb' hc h0 h1 h2 j
+    rw [RadialNetwork.ciaLowerV_def, Matrix.mulVec_zero, Matrix.mulVec_zero, sub_zero]
+    simp only [add_zero, Pi.sub_apply, Pi.add_apply, Matrix.mulVec, dotProduct,
+      posPartMatrix_apply, fourNode_matrixMp_apply, fourNode_matrixH_apply,
+      fourNodeBranchingFeeder_v0, Fin.sum_univ_three, h0, h1, h2]
+    fin_cases j <;> norm_num <;> linarith
+  have hlMin : ∀ j : Fin 3, fourNodeLimits.lMin j = 0 := fun _ ↦ rfl
+  have hp1_inj : fourNodeMarket.p1NetInjection 0 = fun _ ↦ (3 : ℝ) / 20 := by
+    ext i; simp [AggregatorMarket.p1NetInjection_def, AggregatorMarket.totalBidAtNode_def,
+      Fin.sum_univ_two, fourNodeMarket]; norm_num
+  have hp2_inj : fourNodeMarket.p2NetInjection fourNodeMarket.pBid = fun _ ↦ (3 : ℝ) / 20 := by
+    ext i; simp [AggregatorMarket.p2NetInjection_def, AggregatorMarket.nodalAllocation_def,
+      Fin.sum_univ_two, fourNodeMarket]; norm_num
+  have hrob_inj : AggregatorMarket.nodalAllocation fourNodeMarket.pBid -
+      fourNodeMarket.pLoad + dPlus = fun _ ↦ (4 : ℝ) / 25 := by
+    ext i; simp [AggregatorMarket.nodalAllocation_def, Fin.sum_univ_two, fourNodeMarket, dPlus]
+    norm_num
+  have hq0 : fourNodeMarket.q = 0 := rfl
+  rw [AggregatorMarket.isP2SoundNonnegFeasible_iff] at hp2
+  rw [AggregatorMarket.isRobP2SoundNonnegFeasible_iff] at hrob_p2
+  refine ⟨hp1.exists_isNLPFeasible fourNodeMarket hlMin ?_,
+    hp2.1.exists_distFlow_admissible fourNodeMarket hlMin ?_,
+    hrob_p2.1.exists_distFlow_admissible fourNodeMarket hlMin ?_⟩
+  · simpa only [hp1_inj, hq0] using hVlo_const ((3 : ℝ) / 20) _ le_rfl rfl rfl rfl
+  · simpa only [hp2_inj, hq0] using hVlo_const ((3 : ℝ) / 20) _ le_rfl rfl rfl rfl
+  · simpa only [dPlus, hrob_inj, hq0] using hVlo_const ((4 : ℝ) / 25) _ (by norm_num) rfl rfl rfl
 
 end
 

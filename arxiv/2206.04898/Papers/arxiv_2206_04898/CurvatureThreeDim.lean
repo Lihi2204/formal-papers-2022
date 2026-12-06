@@ -28,8 +28,8 @@ import TauCeti.Geometry.Manifold.VectorField.LieBracket
 # Curvature of 3-Dimensional Contact Metric Manifolds with $Q\varphi = \varphi Q$
 
 Curvature, Ricci-tensor, and Ricci-operator decompositions on `3`-dimensional contact metric
-manifolds satisfying `Q φ = φ Q` (Equations (2.5), (2.6), (2.7)), together with the Blair–
-Koufogiorgos–Sharma constancy and flatness results (Lemma 3.2):
+manifolds satisfying `Q φ = φ Q` (Equations (8), (9), (10), `484.tex:100-108`), together with the
+Blair–Koufogiorgos–Sharma constancy and flatness results (Lemma 3.2, `484.tex:184-186`):
 
 - `Q ξ = (tr l) ξ`, explicit formulas for `Ric(X, Y)`, `Q X`, and `R(X, Y) Z` in terms of the
   scalar curvature `r` and `tr l`.
@@ -38,9 +38,10 @@ Koufogiorgos–Sharma constancy and flatness results (Lemma 3.2):
 
 ## Main declarations
 - `Papers.arxiv_2206_04898.ricciOperator_ξ_eq_trace_lOp_smul`: `Q ξ = (tr l) ξ`.
-- `Papers.arxiv_2206_04898.ricciTensor_eq_of_ricciCommutesPhi`: Equation (2.7).
-- `Papers.arxiv_2206_04898.ricciOperator_eq_of_ricciCommutesPhi`: Equation (2.6).
-- `Papers.arxiv_2206_04898.curvatureTensor_eq_of_ricciCommutesPhi`: Equation (2.5).
+- `Papers.arxiv_2206_04898.ricciTensor_eq_of_ricciCommutesPhi`: Equation (10) (`484.tex:107`).
+- `Papers.arxiv_2206_04898.ricciOperator_eq_of_ricciCommutesPhi`: Equation (9) (`484.tex:103`).
+- `Papers.arxiv_2206_04898.curvatureTensor_eq_of_ricciCommutesPhi`:
+  Equation (8) (`484.tex:101-102`).
 - `Papers.arxiv_2206_04898.lOp_eq_of_ricciCommutesPhi`,
   `Papers.arxiv_2206_04898.hOp_comp_hOp_eq_of_ricciCommutesPhi`.
 - `Papers.arxiv_2206_04898.mvfderiv_trace_lOp_eq_zero_of_ricciCommutesPhi`,
@@ -50,11 +51,11 @@ Koufogiorgos–Sharma constancy and flatness results (Lemma 3.2):
   `Papers.arxiv_2206_04898.curvatureTensor_eq_zero_of_trace_lOp_eq_zero_at`: Lemma 3.2.
 
 ## Source correspondence
-- `484.tex` (`arXiv:2206.04898`):
-  - Section 2:
+- `484.tex` (`arXiv:2206.04898v1`):
+  - Section 2 (`484.tex:100-108`):
     `curvatureTensor_eq_of_ricciCommutesPhi`, `ricciOperator_eq_of_ricciCommutesPhi`,
     `ricciTensor_eq_of_ricciCommutesPhi`.
-  - Section 3: `mvfderiv_trace_lOp_eq_zero_of_ricciCommutesPhi`,
+  - Section 3 (`484.tex:184-186`): `mvfderiv_trace_lOp_eq_zero_of_ricciCommutesPhi`,
     `trace_lOp_const_of_ricciCommutesPhi`, `mvfderiv_scalarCurvature_ξ_eq_zero`,
     `curvatureTensor_eq_zero_of_trace_lOp_eq_zero`,
     `curvatureTensor_eq_zero_of_trace_lOp_eq_zero_at`.
@@ -63,7 +64,7 @@ Koufogiorgos–Sharma constancy and flatness results (Lemma 3.2):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,7 +89,7 @@ theorem ricciOperator_ξ_eq_trace_lOp_smul {S : AlmostContactMetricStructure I M
     ricciOperator I x (S.ξ x) =
       LinearMap.trace ℝ (TangentSpace I x) (lOp S x) • S.ξ x := by
   have hφQξ : S.φ x (ricciOperator I x (S.ξ x)) = 0 := by
-    rw [← hq x (S.ξ x), S.φ_ξ, map_zero]
+    rw [← (ricciCommutesPhi_def S).mp hq x (S.ξ x), S.φ_ξ, map_zero]
   have hQξ : ricciOperator I x (S.ξ x) = S.η x (ricciOperator I x (S.ξ x)) • S.ξ x := by
     have h1 := S.φ_apply_φ x (ricciOperator I x (S.ξ x))
     rw [hφQξ, map_zero] at h1
@@ -98,7 +99,7 @@ theorem ricciOperator_ξ_eq_trace_lOp_smul {S : AlmostContactMetricStructure I M
   rw [hQξ, ← S.inner_ξ_left, inner_ricciOperator_left, trace_lOp_eq_ricciTensor_ξ_ξ]
 
 /-- Ricci tensor formula on a `3`-dimensional contact metric manifold with `Q φ = φ Q`
-(Equation (2.7)):
+(Equation (10), `484.tex:107`):
 `Ric(u, v) = (1 / 2)(r - tr l) ⟪u, v⟫ + (1 / 2)(3 tr l - r) η(u) η(v)`. -/
 theorem ricciTensor_eq_of_ricciCommutesPhi {S : AlmostContactMetricStructure I M}
     (hdim : Module.finrank ℝ E = 3) (hq : RicciCommutesPhi S) (x : M)
@@ -127,13 +128,13 @@ theorem ricciTensor_eq_of_ricciCommutesPhi {S : AlmostContactMetricStructure I M
       inner_smul_right, S.inner_ξ_right, hη1, mul_zero]
   have h01 : cov.ricciTensor x (b 0) (b 1) = 0 := by
     have h1 : cov.ricciTensor x (b 0) (b 1) = -cov.ricciTensor x (b 1) (b 0) := by
-      rw [← inner_ricciOperator, ← hφ0, S.inner_φ_right, ← hq x (b 0), hφ0, inner_ricciOperator,
-        neg_inj]
+      rw [← inner_ricciOperator, ← hφ0, S.inner_φ_right,
+        ← (ricciCommutesPhi_def S).mp hq x (b 0), hφ0, inner_ricciOperator, neg_inj]
     rw [hcomm 1 0] at h1
     linarith
   have h11 : cov.ricciTensor x (b 1) (b 1) = cov.ricciTensor x (b 0) (b 0) := by
-    rw [← inner_ricciOperator, ← hφ0, hq x (b 0), S.inner_φ_φ', hη0, mul_zero, sub_zero,
-      inner_ricciOperator]
+    rw [← inner_ricciOperator, ← hφ0, (ricciCommutesPhi_def S).mp hq x (b 0), S.inner_φ_φ', hη0,
+      mul_zero, sub_zero, inner_ricciOperator]
   have hscal : cov.scalarCurvature x =
       cov.ricciTensor x (b 0) (b 0) + cov.ricciTensor x (b 1) (b 1) +
         cov.ricciTensor x (b 2) (b 2) := by
@@ -184,7 +185,7 @@ theorem ricciTensor_eq_of_ricciCommutesPhi {S : AlmostContactMetricStructure I M
   ring
 
 /-- Ricci operator formula on a `3`-dimensional contact metric manifold with `Q φ = φ Q`
-(Equation (2.6)):
+(Equation (9), `484.tex:103`):
 `Q u = (1 / 2)(r - tr l) u + (1 / 2)(3 tr l - r) η(u) ξ`. -/
 theorem ricciOperator_eq_of_ricciCommutesPhi {S : AlmostContactMetricStructure I M}
     (hdim : Module.finrank ℝ E = 3) (hq : RicciCommutesPhi S) (x : M) (u : TangentSpace I x) :
@@ -198,7 +199,7 @@ theorem ricciOperator_eq_of_ricciCommutesPhi {S : AlmostContactMetricStructure I
     inner_smul_left, inner_smul_left, RCLike.conj_to_real, RCLike.conj_to_real, S.inner_ξ_left]
 
 /-- Riemann curvature tensor formula on a `3`-dimensional contact metric manifold with `Q φ = φ Q`
-(Equation (2.5)):
+(Equation (8), `484.tex:101-102`):
 `R(u, v) w = (r / 2 - tr l)(⟪v, w⟫ u - ⟪u, w⟫ v) + (1 / 2)(3 tr l - r)(⟪v, w⟫ η(u) ξ -
   ⟪u, w⟫ η(v) ξ + η(v) η(w) u - η(u) η(w) v)`. -/
 theorem curvatureTensor_eq_of_ricciCommutesPhi {S : AlmostContactMetricStructure I M}

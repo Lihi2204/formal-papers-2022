@@ -23,7 +23,7 @@ Formalizes the 5-hidden-layer width-64 PINN architecture (`[2, 64, 64, 64, 64, 6
 smooth `tanh` neural-network initial-condition surrogate for data-driven unknown `g(x)`, and the
 derivative-augmented and Taylor `PointSetBC` PINN loss functionals from Marat S. Mukhametzhanov,
 *High Precision Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by
-Physics-Informed Neural Networks* (`arXiv:2210.00518`, Section 1, lines 45–47; Section 3,
+Physics-Informed Neural Networks* (`arXiv:2210.00518v1`, Section 1, lines 45–47; Section 3,
 line 189; and Section 5, lines 362–374).
 
 ## Main declarations (`Papers.arxiv_2210_00518.*`)
@@ -46,7 +46,7 @@ line 189; and Section 5, lines 362–374).
 
 ## Source correspondence
 
-`pde_diff.tex` (`arXiv:2210.00518`):
+`pde_diff.tex` (`arXiv:2210.00518v1`):
 - Section 1 (lines 45–47): derivative-augmented PINN loss $L_d(t, x)$
   (`Papers.arxiv_2210_00518.derivLoss`, `Papers.arxiv_2210_00518.derivAugmentedPINNLoss`).
 - Section 3 (line 189): differentiable neural-network surrogate for an unknown initial condition
@@ -68,7 +68,7 @@ line 189; and Section 5, lines 362–374).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_00518
 
@@ -87,7 +87,7 @@ def IsPaperPINNArch (dOut : ℕ) (Φ : NeuralNetwork.ANN) : Prop :=
     IsPaperPINNArch dOut Φ ↔ Φ.dims = [2, 64, 64, 64, 64, 64, dOut] := Iff.rfl
 
 /-- Construct a `[2, 64, 64, 64, 64, 64, dOut]` network from 6 affine layers. -/
-def mkPaperPINN (dOut : ℕ) (l₁ : NeuralNetwork.AffineLayer 2 64)
+@[expose] def mkPaperPINN (dOut : ℕ) (l₁ : NeuralNetwork.AffineLayer 2 64)
     (l₂ l₃ l₄ l₅ : NeuralNetwork.AffineLayer 64 64)
     (l₆ : NeuralNetwork.AffineLayer 64 dOut) : NeuralNetwork.ANN :=
   ⟨2, dOut, .cons l₁ (.cons l₂ (.cons l₃ (.cons l₄ (.cons l₅ (.single l₆)))))⟩
@@ -111,7 +111,7 @@ theorem isPaperPINNArch_mkPaperPINN (dOut : ℕ) (l₁ : NeuralNetwork.AffineLay
   dims_mkPaperPINN dOut l₁ l₂ l₃ l₄ l₅ l₆
 
 /-- Canonical zero-initialized `[2, 64, 64, 64, 64, 64, dOut]` network. -/
-def zeroPaperPINN (dOut : ℕ) : NeuralNetwork.ANN :=
+@[expose] def zeroPaperPINN (dOut : ℕ) : NeuralNetwork.ANN :=
   mkPaperPINN dOut ⟨0, 0⟩ ⟨0, 0⟩ ⟨0, 0⟩ ⟨0, 0⟩ ⟨0, 0⟩ ⟨0, 0⟩
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.zeroPaperPINN`. -/
@@ -175,7 +175,7 @@ theorem exists_not_isPaperPINNArch (dOut : ℕ) : ∃ Φ : NeuralNetwork.ANN, ¬
     norm_num at hlen⟩
 
 /-- Vector realization of a `tanh`-activated PINN on space-time points `p = (t, x)`. -/
-noncomputable def evalVecPINN (dOut : ℕ) (Φ : NeuralNetwork.ANN)
+@[expose] noncomputable def evalVecPINN (dOut : ℕ) (Φ : NeuralNetwork.ANN)
     (hin : Φ.inDim = 2) (hout : Φ.outDim = dOut) (p : ℝ × ℝ) : Fin dOut → ℝ :=
   Φ.realizeAt Real.tanh hin hout (fun i ↦ if i = 0 then p.1 else p.2)
 
@@ -185,7 +185,7 @@ theorem evalVecPINN_def (dOut : ℕ) (Φ : NeuralNetwork.ANN)
       Φ.realizeAt Real.tanh hin hout (fun i ↦ if i = 0 then p.1 else p.2) := rfl
 
 /-- Scalar realization of a `tanh`-activated PINN on space-time points `p = (t, x)`. -/
-noncomputable def evalScalarPINN (Φ : NeuralNetwork.ANN)
+@[expose] noncomputable def evalScalarPINN (Φ : NeuralNetwork.ANN)
     (hin : Φ.inDim = 2) (hout : Φ.outDim = 1) (p : ℝ × ℝ) : ℝ := evalVecPINN 1 Φ hin hout p 0
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.evalScalarPINN`. -/
@@ -241,7 +241,7 @@ theorem contDiff_evalScalarPINN (Φ : NeuralNetwork.ANN)
 
 /-- Differentiable `tanh`-activated neural-network surrogate for an unknown initial condition
 `g(x)` in data-driven PDE solution (`pde_diff.tex`, Section 3, line 189). -/
-noncomputable def evalSurrogateIC (M : ℕ) (Φ : NeuralNetwork.ANN) (hin : Φ.inDim = 1)
+@[expose] noncomputable def evalSurrogateIC (M : ℕ) (Φ : NeuralNetwork.ANN) (hin : Φ.inDim = 1)
     (hout : Φ.outDim = M) (x : ℝ) : Fin M → ℝ :=
   Φ.realizeAt Real.tanh hin hout (fun _ ↦ x)
 
@@ -284,7 +284,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {ι : Type*} [Fintype ι] (n : ℕ) (t₀ : ℝ) (pts_x : ι → ℝ)
 
 /-- Sum of MSEs of time derivatives `∂_t^i V(t₀, x_j) - ∂_t^i U(t₀, x_j)` for `1 ≤ i ≤ n`. -/
-noncomputable def derivLoss (U V : ℝ × ℝ → E) : ℝ :=
+@[expose] noncomputable def derivLoss (U V : ℝ × ℝ → E) : ℝ :=
   ∑ i ∈ Finset.Icc 1 n, NeuralNetwork.dataLoss (fun j ↦ (t₀, pts_x j))
     (fun j ↦ TaylorJet.partialTimeDeriv i U (t₀, pts_x j)) (TaylorJet.partialTimeDeriv i V)
 
@@ -347,7 +347,7 @@ variable {Y W B : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
   (pts_p : ι_p → ℝ × ℝ) (pts_b : ι_b → ℝ × ℝ) (n : ℕ) (t₀ : ℝ) (pts_x : ι_x → ℝ)
 
 /-- Derivative-augmented PINN loss (`pde_diff.tex`, lines 45–47). -/
-noncomputable def derivAugmentedPINNLoss (U V : ℝ × ℝ → Y) : ℝ :=
+@[expose] noncomputable def derivAugmentedPINNLoss (U V : ℝ × ℝ → Y) : ℝ :=
   NeuralNetwork.pinnLoss w_p w_b D f B_op bcTarget pts_p pts_b V + w_d * derivLoss n t₀ pts_x U V
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.derivAugmentedPINNLoss`. -/
@@ -401,7 +401,7 @@ theorem isMinOn_derivAugmentedPINNLoss_of_exact (hwp : 0 ≤ w_p) (hwb : 0 ≤ w
 end DerivAugmented
 
 /-- The five Taylor collocation times `0.01, 0.02, 0.03, 0.04, 0.05` (`pde_diff.tex`, line 368). -/
-def taylorPointSetTimes : Fin 5 → ℝ := ![0.01, 0.02, 0.03, 0.04, 0.05]
+@[expose] def taylorPointSetTimes : Fin 5 → ℝ := ![0.01, 0.02, 0.03, 0.04, 0.05]
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.taylorPointSetTimes`. -/
 theorem taylorPointSetTimes_def : taylorPointSetTimes = ![0.01, 0.02, 0.03, 0.04, 0.05] := rfl
@@ -411,7 +411,7 @@ theorem abs_taylorPointSetTimes_le (k : Fin 5) : |taylorPointSetTimes k| ≤ (0.
   fin_cases k <;> norm_num [taylorPointSetTimes_def]
 
 /-- Space-time `PointSetBC` collocation grid `(taylorPointSetTimes k, pts_x i)`. -/
-def taylorPointSetGrid {ι_x : Type*} (pts_x : ι_x → ℝ) : ι_x × Fin 5 → ℝ × ℝ :=
+@[expose] def taylorPointSetGrid {ι_x : Type*} (pts_x : ι_x → ℝ) : ι_x × Fin 5 → ℝ × ℝ :=
   fun p ↦ (taylorPointSetTimes p.2, pts_x p.1)
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.taylorPointSetGrid`. -/
@@ -423,7 +423,7 @@ theorem card_taylorPointSetGrid {ι_x : Type*} [Fintype ι_x] (h : Fintype.card 
     Fintype.card (ι_x × Fin 5) = 500 := by rw [Fintype.card_prod, h, Fintype.card_fin]
 
 /-- Taylor `PointSetBC` observation targets evaluated by `paperAlgTaylorEval`. -/
-noncomputable def taylorPointSetObs {M : ℕ}
+@[expose] noncomputable def taylorPointSetObs {M : ℕ}
     (F : (Fin M → ℝ) → (Fin M → ℝ) → (Fin M → ℝ) → ℝ → ℝ → Fin M → ℝ)
     (g : ℝ → Fin M → ℝ) (K : ℕ) {ι_x : Type*} (pts_x : ι_x → ℝ) :
     ι_x × Fin 5 → Fin M → ℝ :=
@@ -446,7 +446,7 @@ variable {M : ℕ} {W B : Type*} [SeminormedAddCommGroup W] [SeminormedAddCommGr
   (g : ℝ → Fin M → ℝ) (K : ℕ) (pts_p : ι_p → ℝ × ℝ) (pts_b : ι_b → ℝ × ℝ) (pts_x : ι_x → ℝ)
 
 /-- PINN loss augmented with `PointSetBC` Taylor expansion data via `NeuralNetwork.pinnDataLoss`. -/
-noncomputable def taylorPointSetPINNLoss (V : ℝ × ℝ → Fin M → ℝ) : ℝ :=
+@[expose] noncomputable def taylorPointSetPINNLoss (V : ℝ × ℝ → Fin M → ℝ) : ℝ :=
   NeuralNetwork.pinnDataLoss w_p w_b w_d
     (fun u p ↦ D (fun q ↦ (u q).ofLp) p) f (fun u p ↦ B_op (fun q ↦ (u q).ofLp) p) bcTarget
     pts_p pts_b (taylorPointSetGrid pts_x)

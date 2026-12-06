@@ -272,7 +272,8 @@ private lemma case2a_exists_leftDivisor {R : Type*} [CommRing R] [IsDomain R]
   have hM₁_irr : Irreducible M₁.det := hass.irreducible hr_irr
   have hM₁_nu : ¬ IsUnit M₁ := mt (Matrix.isUnit_iff_isUnit_det M₁).mp hM₁_irr.not_isUnit
   have hcop : IsLeftCoprime A M₁ := by
-    refine (fact1_part2 hA hM₁ hAdet hM₁_irr.ne_zero).mpr ?_
+    refine (fact1_part2 (isElementaryDivisorRing_of_isPrincipalIdealRing R)
+      hA hM₁ hAdet hM₁_irr.ne_zero).mpr ?_
     have hPM_PA : P_M * P_A⁻¹ = S_swap := by simp [P_M, mul_assoc]
     have h10 : ((P_M * P_A⁻¹ : GL (Fin 2) R) : Matrix (Fin 2) (Fin 2) R) 1 0 = 1 := by
       rw [hPM_PA]; rfl
@@ -364,7 +365,8 @@ private lemma case2b_exists_leftDivisor {R : Type*} [CommRing R] [IsDomain R]
     · exact hr_nX11 h1
     · exact hr_nτ h2
   have hcop : IsLeftCoprime A K := by
-    refine (fact1_part2 hA hK hAdet hK_det).mpr ?_
+    refine (fact1_part2 (isElementaryDivisorRing_of_isPrincipalIdealRing R)
+      hA hK hAdet hK_det).mpr ?_
     have hgcd_q : GCDMonoid.gcd q (GCDMonoid.lcm α₁ 1 * τ' 1 0) = 1 := by
       refine gcd_eq_one_of_isRelPrime fun d hdq hdm => ?_
       by_contra hd_nu
@@ -431,7 +433,7 @@ theorem isLeftAdequateDecomp_of_invariant_conditions {R : Type*} [CommRing R] [I
   let ω₂ : R := GCDMonoid.gcd α₂ (GCDMonoid.gcd β₂ (GCDMonoid.lcm α₁ β₁ * τ 1 0))
   obtain ⟨D₀, _, _, hD₀_gcd, -⟩ := exists_isLeftGCD_bezout_of_isBezout A B
   have hD₀_snf : snfPair D₀ = (GCDMonoid.gcd α₁ β₁, ω₂) :=
-    fact1_part1 hA hB hAdet hBdet D₀ hD₀_gcd
+    fact1_part1_snfPair hA hB hAdet hBdet D₀ hD₀_gcd
   have hD₀_spec : matrixSpectrum D₀ = elemSpectrum ω₂ := by rw [matrixSpectrum_def, hD₀_snf]
   by_cases hspec : matrixSpectrum (S * T₁) ⊆ elemSpectrum ω₂
   · have hT₁_det_nu : ¬ IsUnit T₁.det := mt (Matrix.isUnit_iff_isUnit_det T₁).mpr hT₁_nu
@@ -834,7 +836,7 @@ theorem isLeftAdequateSet_nonsingular_matrix (R : Type*) [CommRing R] [IsDomain 
     [IsPrincipalIdealRing R] :
     IsLeftAdequateSet {A : Matrix (Fin 2) (Fin 2) R | A.det ≠ 0} := by
   rw [isLeftAdequateSet_def]
-  exact fun _ hB _ hA => isLeftAdequateTo_of_det_ne_zero hB hA
+  exact fun _ hB _ _ hA => isLeftAdequateTo_of_det_ne_zero hB hA
 
 /-- Over a commutative principal ideal domain, the set of nonsingular $2 \times 2$ matrices is a
 right adequate set. -/

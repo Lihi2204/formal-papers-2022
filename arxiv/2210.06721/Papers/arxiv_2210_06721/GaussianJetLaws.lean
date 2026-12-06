@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Daniel Abreu, "Local maxima of white
-   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721,
+   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721v1,
    https://arxiv.org/abs/2210.06721, DOI: https://doi.org/10.1007/s00041-022-09979-7. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,36 +23,36 @@ This module formalizes the holomorphic critical-point 2-jet covariance law (Rema
 `diag(1, 2, 1)` weighted Chern 3-jet law, the `diag(2, 3, 1)` weighted bi-entire 3-jet law, and
 nonvanishing independent coordinate splittings for conditional Kac–Rice density calculations in
 Luis Daniel Abreu, *Local maxima of white noise spectrograms and Gaussian Entire Functions*
-(`arXiv:2210.06721`), under standard Lean axioms.
+(`arXiv:2210.06721v1`), under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.06721».holCritCov`, `Papers.«arxiv-2210.06721».seriesCov_holDerivCoef`,
-  `Papers.«arxiv-2210.06721».det_holCritCov`,
-  `Papers.«arxiv-2210.06721».holCritCov_det_div_var_sq`,
-  `Papers.«arxiv-2210.06721».posDef_holCritCov`, `Papers.«arxiv-2210.06721».holDerivJet`,
-  `Papers.«arxiv-2210.06721».hasLaw_holDerivJet`: exact holomorphic 2-jet proper complex Gaussian
+* `Papers.arxiv_2210_06721.holCritCov`, `Papers.arxiv_2210_06721.seriesCov_holDerivCoef`,
+  `Papers.arxiv_2210_06721.det_holCritCov`,
+  `Papers.arxiv_2210_06721.holCritCov_det_div_var_sq`,
+  `Papers.arxiv_2210_06721.posDef_holCritCov`, `Papers.arxiv_2210_06721.holDerivJet`,
+  `Papers.arxiv_2210_06721.hasLaw_holDerivJet`: exact holomorphic 2-jet proper complex Gaussian
   law and Remark 1 ratio identity.
-* `Papers.«arxiv-2210.06721».weightedChernJet`, `Papers.«arxiv-2210.06721».posDef_diagonal_121`,
-  `Papers.«arxiv-2210.06721».hasLaw_weightedChernJet`,
-  `Papers.«arxiv-2210.06721».weightedBiEntireJet`,
-  `Papers.«arxiv-2210.06721».posDef_diagonal_231`,
-  `Papers.«arxiv-2210.06721».hasLaw_weightedBiEntireJet`: exact proper complex Gaussian 3-jet laws
+* `Papers.arxiv_2210_06721.weightedChernJet`, `Papers.arxiv_2210_06721.posDef_diagonal_121`,
+  `Papers.arxiv_2210_06721.hasLaw_weightedChernJet`,
+  `Papers.arxiv_2210_06721.weightedBiEntireJet`,
+  `Papers.arxiv_2210_06721.posDef_diagonal_231`,
+  `Papers.arxiv_2210_06721.hasLaw_weightedBiEntireJet`: exact proper complex Gaussian 3-jet laws
   with diagonal covariances `diag(1, 2, 1)` and `diag(2, 3, 1)`.
-* `Papers.«arxiv-2210.06721».dropCoord`, `Papers.«arxiv-2210.06721».insertCoord`,
-  `Papers.«arxiv-2210.06721».indepFun_eval_dropCoord`,
-  `Papers.«arxiv-2210.06721».map_dropCoord_whiteNoiseMeasure`,
-  `Papers.«arxiv-2210.06721».chernSplitH1`, `Papers.«arxiv-2210.06721».chernSplitH0`,
-  `Papers.«arxiv-2210.06721».gefSplitH0`, `Papers.«arxiv-2210.06721».holDerivSplitH1`:
+* `Papers.arxiv_2210_06721.dropCoord`, `Papers.arxiv_2210_06721.insertCoord`,
+  `Papers.arxiv_2210_06721.indepFun_eval_dropCoord`,
+  `Papers.arxiv_2210_06721.map_dropCoord_whiteNoiseMeasure`,
+  `Papers.arxiv_2210_06721.chernSplitH1`, `Papers.arxiv_2210_06721.chernSplitH0`,
+  `Papers.arxiv_2210_06721.gefSplitH0`, `Papers.arxiv_2210_06721.holDerivSplitH1`:
   independent coordinate-splitting decompositions for nondegenerate zero-locus conditioning.
 
 ## Source correspondence
 
 * Section 2.2, Section 3, Remark 1 (`21136FIN.tex:512-525`): `holCritCov`, `hasLaw_holDerivJet`,
   `holCritCov_det_div_var_sq`.
-* Section 4 (`21136FIN.tex:640-760`): `weightedChernJet`, `hasLaw_weightedChernJet`,
+* Section 4 (`21136FIN.tex:690-1075`): `weightedChernJet`, `hasLaw_weightedChernJet`,
   `chernSplitH1`, `chernSplitH0`, `gefSplitH0`, `holDerivSplitH1`.
-* Section 5.4 (`21136FIN.tex:1410-1470`): `weightedBiEntireJet`, `hasLaw_weightedBiEntireJet`.
+* Section 5.5 (`21136FIN.tex:1492-1534`): `weightedBiEntireJet`, `hasLaw_weightedBiEntireJet`.
 -/
 
 public section

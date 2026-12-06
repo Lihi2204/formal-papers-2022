@@ -13,6 +13,7 @@ module
 public import CslibFrontier.Probability.PMF.Uniform
 public import CslibFrontier.Probability.Product
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Fin.Basic
 public import Mathlib.Data.Fintype.Fin
 
@@ -46,10 +47,11 @@ Dobrokhotova-Maikova, Kozachinskiy, and Podolskii, *Constant-Depth Sorting Netwo
 
 ## Main results
 
-* `prob_lemma`: Lemma `prob_lemma` (`cubes_main.tex:805-807`), proved via the finite-PMF Hoeffding
-  inequality (`Cslib.Probability.PMF.pi_sum_ge_mean_add`).
-* `exists_good_substacks`: existence of a substack selection where every label appears in fewer
-  than `m / 10` substacks.
+* `prob_lemma`: Lemma `prob_lemma` (`cubes_main.tex:805-807`), stated directly in the Second
+  Cubes Problem setting (`t = n^{2/3} / 100`, `l = ⌊n^{1/3}⌋`) for sufficiently large `n`.
+* `prob_lemma_explicit`: explicit finite-`n` Hoeffding/union-bound form used in `Depth4.lean`.
+* `exists_good_substacks` and `exists_good_substacks_explicit`: existence of a substack selection
+  where every label appears in fewer than `m / 10` substacks.
 * `twoLayerCubes_greedy_walk`: existence of a cube-removal walk maintaining at least `2` accessible
   colors for `((m + 1) / 2) * (l - 1) - t + 1` consecutive steps.
 -/
@@ -71,39 +73,42 @@ structure TwoLayerCubesConfig (m a : ℕ) (Color : Type*) where
   /-- The `a` right stacks of colored cubes. -/
   right : Fin a → List Color
 
+attribute [nolint defsWithUnderscore] TwoLayerCubesConfig.left TwoLayerCubesConfig.right
+
 /-- Matching invariant: for every label `i : Fin a`, the height of the `i`-th right stack equals
 the total number of `i`-labeled cubes across all left stacks (`cubes_main.tex:791`). -/
+@[nolint defsWithUnderscore]
 def TwoLayerCubesConfig.IsMatched {m a : ℕ} {Color : Type*}
     (cfg : TwoLayerCubesConfig m a Color) : Prop :=
   ∀ i : Fin a, (cfg.right i).length = ∑ j : Fin m, (cfg.left j).count i
 
 theorem TwoLayerCubesConfig.isMatched_iff {m a : ℕ} {Color : Type*}
     (cfg : TwoLayerCubesConfig m a Color) :
-    cfg.IsMatched ↔ ∀ i : Fin a, (cfg.right i).length = ∑ j : Fin m, (cfg.left j).count i := by
-  rfl
+    cfg.IsMatched ↔ ∀ i : Fin a, (cfg.right i).length = ∑ j : Fin m, (cfg.left j).count i := by rfl
 
 /-- Total number of right cubes having color `c`. -/
+@[nolint defsWithUnderscore]
 def TwoLayerCubesConfig.colorCount {m a : ℕ} {Color : Type*} [DecidableEq Color]
     (cfg : TwoLayerCubesConfig m a Color) (c : Color) : ℕ :=
   ∑ i : Fin a, (cfg.right i).count c
 
 theorem TwoLayerCubesConfig.colorCount_eq_sum {m a : ℕ} {Color : Type*} [DecidableEq Color]
     (cfg : TwoLayerCubesConfig m a Color) (c : Color) :
-    cfg.colorCount c = ∑ i : Fin a, (cfg.right i).count c := by
-  rfl
+    cfg.colorCount c = ∑ i : Fin a, (cfg.right i).count c := by rfl
 
 /-- Left stack `j` gives access to color `c` via right stack `i` when `i` is the top label of left
 stack `j` and `c` is the top color of right stack `i` (`cubes_main.tex:795`). -/
+@[nolint defsWithUnderscore]
 def TwoLayerCubesConfig.GivesAccess {m a : ℕ} {Color : Type*}
     (cfg : TwoLayerCubesConfig m a Color) (j : Fin m) (i : Fin a) (c : Color) : Prop :=
   (cfg.left j).head? = some i ∧ (cfg.right i).head? = some c
 
 theorem TwoLayerCubesConfig.givesAccess_iff {m a : ℕ} {Color : Type*}
     (cfg : TwoLayerCubesConfig m a Color) (j : Fin m) (i : Fin a) (c : Color) :
-    cfg.GivesAccess j i c ↔ (cfg.left j).head? = some i ∧ (cfg.right i).head? = some c := by
-  rfl
+    cfg.GivesAccess j i c ↔ (cfg.left j).head? = some i ∧ (cfg.right i).head? = some c := by rfl
 
 /-- The finite set of colors currently accessible from the top cubes of the left stacks. -/
+@[nolint defsWithUnderscore]
 def TwoLayerCubesConfig.accessibleColors {m a : ℕ} {Color : Type*} [DecidableEq Color]
     (cfg : TwoLayerCubesConfig m a Color) : Finset Color :=
   Finset.univ.biUnion fun j : Fin m ↦
@@ -135,6 +140,7 @@ theorem TwoLayerCubesConfig.mem_accessibleColors_iff {m a : ℕ} {Color : Type*}
 
 /-- Remove the top cube of left stack `j`; if its label is `i`, simultaneously remove the top cube
 of right stack `i` (`cubes_main.tex:793`). -/
+@[nolint defsWithUnderscore]
 def TwoLayerCubesConfig.pop {m a : ℕ} {Color : Type*}
     (cfg : TwoLayerCubesConfig m a Color) (j : Fin m) : TwoLayerCubesConfig m a Color :=
   match cfg.left j with
@@ -160,7 +166,7 @@ theorem TwoLayerCubesConfig.pop_right_of_cons {m a : ℕ} {Color : Type*}
     (h : cfg.left j = i :: rest) :
     (cfg.pop j).right = Function.update cfg.right i (cfg.right i).tail := by
   unfold pop
-  rw [h]
+  rw [show cfg.left j = i :: rest from h]
 
 theorem TwoLayerCubesConfig.right_ne_nil_of_head {m a : ℕ} {Color : Type*}
     {cfg : TwoLayerCubesConfig m a Color} (hM : cfg.IsMatched) {j : Fin m} {i : Fin a}
@@ -285,6 +291,7 @@ theorem TwoLayerCubesConfig.colorCount_pop_eq_sub_one {m a : ℕ} {Color : Type*
       omega
 
 /-- A valid sequence of `L` single-cube removals in the Second Cubes Problem. -/
+@[nolint defsWithUnderscore]
 def IsTwoLayerWalk {m a L : ℕ} {Color : Type*}
     (w : Fin (L + 1) → TwoLayerCubesConfig m a Color) : Prop :=
   ∀ t : ℕ, ∀ ht : t < L,
@@ -423,6 +430,7 @@ theorem drop_prefix_twoLayerWalk {m a : ℕ} {Color : Type*}
 /-! ### Lemma `prob_lemma` (`cubes_main.tex:805-818`) -/
 
 /-- The consecutive length-`l` substack of left stack `j` starting at offset `u j`. -/
+@[nolint defsWithUnderscore]
 def substack {m a : ℕ} (left : Fin m → List (Fin a)) (l : ℕ)
     (u : ∀ j : Fin m, Fin ((left j).length - l + 1)) (j : Fin m) : List (Fin a) :=
   ((left j).drop (u j).val).take l
@@ -434,6 +442,7 @@ theorem substack_eq {m a : ℕ} (left : Fin m → List (Fin a)) (l : ℕ)
 
 /-- The independent uniform probability distribution choosing a consecutive length-`l` substack
 in each of the `m` left stacks (`cubes_main.tex:803`). -/
+@[nolint defsWithUnderscore]
 noncomputable def substackDist {m a : ℕ} (left : Fin m → List (Fin a)) (l : ℕ) :
     PMF (∀ j : Fin m, Fin ((left j).length - l + 1)) :=
   Cslib.Probability.PMF.pi fun j : Fin m ↦
@@ -588,11 +597,10 @@ private theorem outerMeasure_biUnion_toReal_le {α β : Type*}
       (Cslib.Probability.PMF.toOuterMeasure_ne_top μ _)
     linarith
 
-/-- **Lemma (`prob_lemma`, `cubes_main.tex:805-807`)**: Choose a random consecutive substack of
-length `l` uniformly and independently in each of the `m` left stacks. Under the quantitative
-regime of Section 4 (`2 * l ≤ t`, `30 * l < m`, and `n * exp(-2 l² / m) < 1`), with strictly
+/-- Explicit finite-`n` form of Lemma `prob_lemma` (`cubes_main.tex:805-807`): under explicit
+quantitative bounds `2 * l ≤ t`, `30 * l < m`, and `n * exp(-2 l² / m) < 1`, with strictly
 positive probability every label `i : Fin a` appears in fewer than `m / 10` chosen substacks. -/
-theorem prob_lemma {m a t l : ℕ} (left : Fin m → List (Fin a))
+theorem prob_lemma_explicit {m a t l : ℕ} (left : Fin m → List (Fin a))
     (ht_pos : 0 < t) (hl_pos : 0 < l) (h2l_le_t : 2 * l ≤ t)
     (hlen_ge : ∀ j : Fin m, t ≤ (left j).length)
     (hcount_le : ∀ i : Fin a, ∑ j : Fin m, (left j).count i ≤ t)
@@ -791,9 +799,10 @@ theorem prob_lemma {m a t l : ℕ} (left : Fin m → List (Fin a))
   have hadd := Cslib.Probability.PMF.toOuterMeasure_toReal_add_compl μ good
   linarith
 
-/-- Corollary of `prob_lemma`: there exists a choice of consecutive length-`l` substacks in which
-every label `i : Fin a` appears in strictly fewer than `m / 10` substacks. -/
-theorem exists_good_substacks {m a t l : ℕ} (left : Fin m → List (Fin a))
+/-- Explicit finite-`n` corollary of `prob_lemma_explicit`: there exists a choice of consecutive
+length-`l` substacks in which every label `i : Fin a` appears in strictly fewer than `m / 10`
+substacks. -/
+theorem exists_good_substacks_explicit {m a t l : ℕ} (left : Fin m → List (Fin a))
     (ht_pos : 0 < t) (hl_pos : 0 < l) (h2l_le_t : 2 * l ≤ t)
     (hlen_ge : ∀ j : Fin m, t ≤ (left j).length)
     (hcount_le : ∀ i : Fin a, ∑ j : Fin m, (left j).count i ≤ t)
@@ -803,12 +812,208 @@ theorem exists_good_substacks {m a t l : ℕ} (left : Fin m → List (Fin a))
     ∃ u : ∀ j : Fin m, Fin ((left j).length - l + 1),
       ∀ i : Fin a,
         10 * (Finset.univ.filter fun j : Fin m ↦ i ∈ substack left l u j).card < m := by
-  have hpos := prob_lemma left ht_pos hl_pos h2l_le_t hlen_ge hcount_le h30l_lt_m hexp_lt
+  have hpos :=
+    prob_lemma_explicit left ht_pos hl_pos h2l_le_t hlen_ge hcount_le h30l_lt_m hexp_lt
   obtain ⟨u, hu, _⟩ := (Cslib.Probability.PMF.toOuterMeasure_toReal_pos_iff _ _).mp hpos
   refine ⟨u, fun i ↦ ?_⟩
   have hi : ((Finset.univ.filter fun j : Fin m ↦ i ∈ substack left l u j).card : ℝ) <
       (m : ℝ) / 10 := hu i
   have hR : ((10 * (Finset.univ.filter fun j : Fin m ↦ i ∈ substack left l u j).card : ℕ) : ℝ) <
+      (m : ℝ) := by
+    push_cast
+    linarith
+  exact_mod_cast hR
+
+/-- **Lemma (`prob_lemma`, `cubes_main.tex:805-807`)**: In the Second Cubes Problem on `n`
+left cubes (`t = n^{2/3} / 100`, each left stack of size in `[t, 3t]`, each label appearing at
+most `t` times, and `l = ⌊n^{1/3}⌋`), for all sufficiently large `n`, choosing a random
+consecutive length-`l` substack uniformly and independently in each left stack yields with
+strictly positive probability that every label `i : Fin a` appears in fewer than `m / 10`
+chosen substacks. -/
+theorem prob_lemma :
+    ∃ N₀ : ℕ, ∀ (n m a : ℕ), N₀ ≤ n → ∀ (left : Fin m → List (Fin a)),
+      ∑ j : Fin m, (left j).length = n →
+      (∀ j : Fin m,
+        (n : ℝ) ^ ((2 : ℝ) / 3) / 100 ≤ ((left j).length : ℝ) ∧
+        ((left j).length : ℝ) ≤ 3 * ((n : ℝ) ^ ((2 : ℝ) / 3) / 100)) →
+      (∀ i : Fin a,
+        ((∑ j : Fin m, (left j).count i : ℕ) : ℝ) ≤ (n : ℝ) ^ ((2 : ℝ) / 3) / 100) →
+      0 < ((substackDist left (Nat.floor ((n : ℝ) ^ ((1 : ℝ) / 3)))).toOuterMeasure
+        {u | ∀ i : Fin a,
+          ((Finset.univ.filter fun j : Fin m ↦
+            i ∈ substack left (Nat.floor ((n : ℝ) ^ ((1 : ℝ) / 3))) u j).card : ℝ) <
+            (m : ℝ) / 10}).toReal := by
+  refine ⟨(10 ^ 12) ^ 3, fun n m a hn left hsum_n hlen hcnt ↦ ?_⟩
+  let x : ℝ := (n : ℝ) ^ ((1 : ℝ) / 3)
+  let l : ℕ := Nat.floor x
+  let t_real : ℝ := (n : ℝ) ^ ((2 : ℝ) / 3) / 100
+  let t : ℕ := Nat.ceil t_real
+  have hx_nonneg : 0 ≤ x := Real.rpow_nonneg (Nat.cast_nonneg n) _
+  have hx_cube : x ^ 3 = (n : ℝ) := by
+    dsimp only [x]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg n)]
+    norm_num
+  have hx_sq : x ^ 2 = (n : ℝ) ^ ((2 : ℝ) / 3) := by
+    dsimp only [x]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg n)]
+    norm_num
+  have hl_ge : 10 ^ 12 ≤ l := by
+    rw [Nat.le_floor_iff hx_nonneg]
+    have hpow : ((10 ^ 12 : ℕ) : ℝ) ^ 3 ≤ x ^ 3 := by
+      rw [hx_cube]
+      exact_mod_cast hn
+    by_contra hlt
+    have hlt' : x < ((10 ^ 12 : ℕ) : ℝ) := not_le.mp hlt
+    have hlt3 : x ^ 3 < ((10 ^ 12 : ℕ) : ℝ) ^ 3 :=
+      pow_lt_pow_left₀ hlt' hx_nonneg (by decide)
+    linarith
+  have hl_pos : 0 < l := by omega
+  have hl_le_x : (l : ℝ) ≤ x := Nat.floor_le hx_nonneg
+  have hx_lt_succ : x < (l : ℝ) + 1 := Nat.lt_floor_add_one x
+  have hl_cube_le : (l : ℝ) ^ 3 ≤ (n : ℝ) := by
+    rw [← hx_cube]
+    exact pow_le_pow_left₀ (Nat.cast_nonneg l) hl_le_x 3
+  have hn_lt_succ_cube : (n : ℝ) < ((l : ℝ) + 1) ^ 3 := by
+    rw [← hx_cube]
+    exact pow_lt_pow_left₀ hx_lt_succ hx_nonneg (by decide)
+  have hl_real_ge : (10 : ℝ) ^ 12 ≤ (l : ℝ) := by exact_mod_cast hl_ge
+  have hn_le_2cube : (n : ℝ) ≤ 2 * (l : ℝ) ^ 3 := by
+    have h1 : ((l : ℝ) + 1) ^ 3 = (l : ℝ) ^ 3 + 3 * (l : ℝ) ^ 2 + 3 * (l : ℝ) + 1 := by ring
+    have h2 : 3 * (l : ℝ) ^ 2 + 3 * (l : ℝ) + 1 ≤ (l : ℝ) ^ 3 := by nlinarith
+    linarith
+  have ht_real_ge : (l : ℝ) ^ 2 / 100 ≤ t_real := by
+    dsimp only [t_real]
+    rw [← hx_sq]
+    have hsq : (l : ℝ) ^ 2 ≤ x ^ 2 := pow_le_pow_left₀ (Nat.cast_nonneg l) hl_le_x 2
+    linarith
+  have ht_real_le : t_real ≤ ((l : ℝ) + 1) ^ 2 / 100 := by
+    dsimp only [t_real]
+    rw [← hx_sq]
+    have hsq : x ^ 2 ≤ ((l : ℝ) + 1) ^ 2 := pow_le_pow_left₀ hx_nonneg hx_lt_succ.le 2
+    linarith
+  have ht_pos_real : (0 : ℝ) < (t : ℝ) := by
+    have h0 : (0 : ℝ) < (l : ℝ) ^ 2 / 100 := by positivity
+    exact h0.trans_le (ht_real_ge.trans (Nat.le_ceil t_real))
+  have ht_pos : 0 < t := Nat.cast_pos.mp ht_pos_real
+  have h2l_le_t : 2 * l ≤ t := by
+    have hR : ((2 * l : ℕ) : ℝ) ≤ (t : ℝ) := by
+      push_cast
+      have h1 : 2 * (l : ℝ) ≤ (l : ℝ) ^ 2 / 100 := by nlinarith
+      exact h1.trans (ht_real_ge.trans (Nat.le_ceil t_real))
+    exact_mod_cast hR
+  have hlen_ge : ∀ j : Fin m, t ≤ (left j).length := fun j ↦
+    Nat.ceil_le.mpr (hlen j).1
+  have hcount_le : ∀ i : Fin a, ∑ j : Fin m, (left j).count i ≤ t := fun i ↦ by
+    have hR : ((∑ j : Fin m, (left j).count i : ℕ) : ℝ) ≤ (t : ℝ) :=
+      (hcnt i).trans (Nat.le_ceil t_real)
+    exact_mod_cast hR
+  have hn_le_m3t : (n : ℝ) ≤ (m : ℝ) * (3 * t_real) := by
+    have hsumR : (n : ℝ) = ∑ j : Fin m, ((left j).length : ℝ) := by exact_mod_cast hsum_n.symm
+    calc (n : ℝ)
+        = ∑ j : Fin m, ((left j).length : ℝ) := hsumR
+      _ ≤ ∑ _j : Fin m, (3 * t_real) := Finset.sum_le_sum fun j _ ↦ (hlen j).2
+      _ = (m : ℝ) * (3 * t_real) := by simp [Finset.sum_const, nsmul_eq_mul]
+  have h30l_lt_m : 30 * l < m := by
+    have h1 : 100 * (l : ℝ) ^ 3 ≤ 3 * ((l : ℝ) + 1) ^ 2 * (m : ℝ) := by
+      have h3t : 3 * t_real ≤ 3 * (((l : ℝ) + 1) ^ 2 / 100) := by linarith
+      have hm_nn : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+      have hn_le' : (n : ℝ) ≤ (m : ℝ) * (3 * (((l : ℝ) + 1) ^ 2 / 100)) :=
+        hn_le_m3t.trans (mul_le_mul_of_nonneg_left h3t hm_nn)
+      linarith
+    have h2 : 10 * ((l : ℝ) + 1) ^ 2 ≤ 11 * (l : ℝ) ^ 2 := by nlinarith
+    have h3 : 3 * ((l : ℝ) + 1) ^ 2 * (m : ℝ) ≤ (33 / 10 : ℝ) * (l : ℝ) ^ 2 * (m : ℝ) := by
+      have hm_nn : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+      nlinarith
+    have h4 : 1000 * (l : ℝ) ^ 3 ≤ 33 * (l : ℝ) ^ 2 * (m : ℝ) := by linarith
+    have hl2_pos : (0 : ℝ) < (l : ℝ) ^ 2 := by positivity
+    have h5 : 1000 * (l : ℝ) ≤ 33 * (m : ℝ) := by
+      by_contra hlt
+      have hlt' : 33 * (m : ℝ) < 1000 * (l : ℝ) := not_le.mp hlt
+      have : 33 * (m : ℝ) * (l : ℝ) ^ 2 < 1000 * (l : ℝ) * (l : ℝ) ^ 2 :=
+        mul_lt_mul_of_pos_right hlt' hl2_pos
+      linarith
+    have hR : ((30 * l : ℕ) : ℝ) < (m : ℝ) := by
+      push_cast
+      linarith
+    exact_mod_cast hR
+  have hm_pos : 0 < m := by omega
+  have hm_posR : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm_pos
+  have hexp_lt : ((∑ j : Fin m, (left j).length : ℕ) : ℝ) *
+      Real.exp (-2 * (l : ℝ) ^ 2 / (m : ℝ)) < 1 := by
+    rw [hsum_n]
+    have hmt_le_n : (m : ℝ) * t_real ≤ (n : ℝ) := by
+      have hsumR : ∑ j : Fin m, ((left j).length : ℝ) = (n : ℝ) := by exact_mod_cast hsum_n
+      calc (m : ℝ) * t_real
+          = ∑ _j : Fin m, t_real := by simp [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ ∑ j : Fin m, ((left j).length : ℝ) := Finset.sum_le_sum fun j _ ↦ (hlen j).1
+        _ = (n : ℝ) := hsumR
+    have hm_le_200l : (m : ℝ) ≤ 200 * (l : ℝ) := by
+      have h1 : (m : ℝ) * ((l : ℝ) ^ 2 / 100) ≤ (m : ℝ) * t_real :=
+        mul_le_mul_of_nonneg_left ht_real_ge (Nat.cast_nonneg m)
+      have h2 : (m : ℝ) * (l : ℝ) ^ 2 ≤ 200 * (l : ℝ) ^ 3 := by linarith
+      have hl2_pos : (0 : ℝ) < (l : ℝ) ^ 2 := by positivity
+      by_contra hlt
+      have hlt' : 200 * (l : ℝ) < (m : ℝ) := not_le.mp hlt
+      have : 200 * (l : ℝ) * (l : ℝ) ^ 2 < (m : ℝ) * (l : ℝ) ^ 2 :=
+        mul_lt_mul_of_pos_right hlt' hl2_pos
+      linarith
+    have hE_ge : (l : ℝ) / 100 ≤ 2 * (l : ℝ) ^ 2 / (m : ℝ) := by
+      rw [div_le_div_iff₀ (by norm_num) hm_posR]
+      have hl_nn : (0 : ℝ) ≤ (l : ℝ) := Nat.cast_nonneg l
+      nlinarith
+    have hE_nonneg : 0 ≤ 2 * (l : ℝ) ^ 2 / (m : ℝ) := by positivity
+    have hexp_ge : ((l : ℝ) / 400) ^ 4 ≤ Real.exp (2 * (l : ℝ) ^ 2 / (m : ℝ)) := by
+      have h1 : (l : ℝ) / 400 ≤ 1 + (2 * (l : ℝ) ^ 2 / (m : ℝ)) / 4 := by linarith
+      have h2 : 1 + (2 * (l : ℝ) ^ 2 / (m : ℝ)) / 4 ≤
+          Real.exp ((2 * (l : ℝ) ^ 2 / (m : ℝ)) / 4) := by
+        linarith [Real.add_one_le_exp ((2 * (l : ℝ) ^ 2 / (m : ℝ)) / 4)]
+      have h3 := pow_le_pow_left₀ (by positivity) (h1.trans h2) 4
+      have h4 : (Real.exp ((2 * (l : ℝ) ^ 2 / (m : ℝ)) / 4)) ^ 4 =
+          Real.exp (2 * (l : ℝ) ^ 2 / (m : ℝ)) := by
+        rw [← Real.exp_nat_mul]; congr 1; ring
+      linarith
+    have hn_lt_exp : (n : ℝ) < Real.exp (2 * (l : ℝ) ^ 2 / (m : ℝ)) := by
+      have hstrict : 2 * (l : ℝ) ^ 3 < ((l : ℝ) / 400) ^ 4 := by
+        have hcoeff : (2 : ℝ) * 400 ^ 4 < (l : ℝ) := by norm_num at *; linarith
+        have hpow3_pos : (0 : ℝ) < (l : ℝ) ^ 3 := by positivity
+        have hmul : 2 * 400 ^ 4 * (l : ℝ) ^ 3 < (l : ℝ) * (l : ℝ) ^ 3 :=
+          mul_lt_mul_of_pos_right hcoeff hpow3_pos
+        have hrhs : ((l : ℝ) / 400) ^ 4 = (l : ℝ) * (l : ℝ) ^ 3 / 400 ^ 4 := by ring
+        rw [hrhs]
+        linarith
+      linarith
+    have hneg : Real.exp (-2 * (l : ℝ) ^ 2 / (m : ℝ)) =
+        (Real.exp (2 * (l : ℝ) ^ 2 / (m : ℝ)))⁻¹ := by
+      rw [← Real.exp_neg]; congr 1; ring
+    rw [hneg, ← div_eq_mul_inv, div_lt_one (Real.exp_pos _)]
+    exact hn_lt_exp
+  exact prob_lemma_explicit left ht_pos hl_pos h2l_le_t hlen_ge hcount_le h30l_lt_m hexp_lt
+
+/-- Corollary of `prob_lemma`: for all sufficiently large `n`, any Second Cubes Problem
+configuration admits a choice of consecutive length-`⌊n^{1/3}⌋` substacks in which every label
+`i : Fin a` appears in strictly fewer than `m / 10` substacks (`cubes_main.tex:805-819`). -/
+theorem exists_good_substacks :
+    ∃ N₀ : ℕ, ∀ (n m a : ℕ), N₀ ≤ n → ∀ (left : Fin m → List (Fin a)),
+      ∑ j : Fin m, (left j).length = n →
+      (∀ j : Fin m,
+        (n : ℝ) ^ ((2 : ℝ) / 3) / 100 ≤ ((left j).length : ℝ) ∧
+        ((left j).length : ℝ) ≤ 3 * ((n : ℝ) ^ ((2 : ℝ) / 3) / 100)) →
+      (∀ i : Fin a,
+        ((∑ j : Fin m, (left j).count i : ℕ) : ℝ) ≤ (n : ℝ) ^ ((2 : ℝ) / 3) / 100) →
+      ∃ u : ∀ j : Fin m, Fin ((left j).length - Nat.floor ((n : ℝ) ^ ((1 : ℝ) / 3)) + 1),
+        ∀ i : Fin a,
+          10 * (Finset.univ.filter fun j : Fin m ↦
+            i ∈ substack left (Nat.floor ((n : ℝ) ^ ((1 : ℝ) / 3))) u j).card < m := by
+  obtain ⟨N₀, hprob⟩ := prob_lemma
+  refine ⟨N₀, fun n m a hn left hsum_n hlen hcnt ↦ ?_⟩
+  have hpos := hprob n m a hn left hsum_n hlen hcnt
+  obtain ⟨u, hu, _⟩ := (Cslib.Probability.PMF.toOuterMeasure_toReal_pos_iff _ _).mp hpos
+  refine ⟨u, fun i ↦ ?_⟩
+  have hi : ((Finset.univ.filter fun j : Fin m ↦
+      i ∈ substack left (Nat.floor ((n : ℝ) ^ ((1 : ℝ) / 3))) u j).card : ℝ) < (m : ℝ) / 10 :=
+    hu i
+  have hR : ((10 * (Finset.univ.filter fun j : Fin m ↦
+      i ∈ substack left (Nat.floor ((n : ℝ) ^ ((1 : ℝ) / 3))) u j).card : ℕ) : ℝ) <
       (m : ℝ) := by
     push_cast
     linarith

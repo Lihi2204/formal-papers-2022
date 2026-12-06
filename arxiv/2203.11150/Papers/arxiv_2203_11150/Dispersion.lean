@@ -21,31 +21,31 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Dispersion Determinant and High-Wavenumber Asymptotics (Proposition 1)
 
-Homogeneous interfacial linear system `\ref{F3A}`, dispersion determinant `\ref{F-3}`, quadratic
-dispersion equation `\ref{R1}`–`\ref{R2}`, and high-wavenumber asymptotic growth-rate limits
-`\ref{R4}`–`\ref{R5}` (Proposition 1) for Gelu I. Pașa, *On the growth rates for a three-layer flow
+Homogeneous interfacial linear system Eq. (14), dispersion determinant Eq. (15), quadratic
+dispersion equation Eqs. (16)–(17), and high-wavenumber asymptotic growth-rate limits
+Eqs. (19)–(20) (Proposition 1) for Gelu I. Pașa, *On the growth rates for a three-layer flow
 in porous media* (`arXiv:2203.11150`).
 
 ## Main declarations
 
-- Homogeneous boundary system and dispersion determinant (`\ref{F3A}`, `\ref{F-3}`):
+- Homogeneous boundary system and dispersion determinant (Eqs. (14), (15)):
   `coeffC`, `coeffD`, `coeffG`, `coeffH`, `LinearSystemF3A`, `charDet`,
   `exists_nontrivial_linearSystemF3A_iff_charDet`, `linearSystemF3A_ratioF_left`,
   `linearSystemF3A_ratioF_right`, `linearSystemF3A_implies_ratioCompatibility`.
-- Dispersion quadratic and discriminant (`\ref{R1}`, `\ref{R2}`):
+- Dispersion quadratic and discriminant (Eqs. (16), (17)):
   `quadParamQ`, `quadParamI`, `quadParamJ`, `quadParamM`, `quadParamN`, `dispQuadA`, `dispQuadB`,
   `dispQuadC`, `dispDiscr`, `charDet_eq_zero_iff_dispQuad`, `dispDiscr_eq`.
-- High-wavenumber asymptotics and Proposition 1 (`\ref{R3}`, `\ref{R4}`, `\ref{R5}`):
+- High-wavenumber asymptotics and Proposition 1 (Eqs. (18), (19), (20)):
   `tendsto_Ea_div_k4`, `tendsto_Eb_div_k4`, `tendsto_Eb_div_Ea`, `tendsto_quadParamQ_mul_pow`,
   `proposition1_asymptotic_min`, `proposition1_asymptotic_dichotomy`,
   `proposition1_exists_both_branches`.
 
 ## Source correspondence
 
-- `main.tex` Section 3 (, , lines 333–369): `coeffC`, `coeffD`,
+- `main.tex` Section 3 (Eqs. (14), (15), lines 333–369): `coeffC`, `coeffD`,
   `coeffG`, `coeffH`, `LinearSystemF3A`, `charDet`,
   `exists_nontrivial_linearSystemF3A_iff_charDet`.
-- `main.tex` Section 3 Proposition 1 (–, lines 372–462): `quadParamQ`,
+- `main.tex` Section 3 Proposition 1 (Eqs. (16)–(20), lines 372–462): `quadParamQ`,
   `quadParamI`, `quadParamJ`, `quadParamM`, `quadParamN`, `dispQuadA`, `dispQuadB`, `dispQuadC`,
   `dispDiscr`, `proposition1_asymptotic_min`, `proposition1_asymptotic_dichotomy`,
   `proposition1_exists_both_branches`.
@@ -53,52 +53,57 @@ in porous media* (`arXiv:2203.11150`).
 ## Formalization Notes
 
 In `main.tex` lines 376–381, the statement of Proposition 1 prints `E_b(k)/\sigma(k)` in both
-limits and connects the two branches by conjunction, whereas `(\ref{R4})` and `(\ref{R5})` in lines
+limits and connects the two branches by conjunction, whereas Eqs. (19) and (20) in lines
 443–459 give the two branches `E_b(k)/\sigma(k) \to \mu_R + \mu` and
 `E_a(k)/\sigma(k) \to \mu_L + \mu`. Both the branch dichotomy for a single continuous branch
-(`proposition1_asymptotic_dichotomy`) and the existence of the two distinct root branches
-realizing `\ref{R4}` and `\ref{R5}` (`proposition1_exists_both_branches`) are proved here.
+(`proposition1_asymptotic_dichotomy`) and the unconditional existence of the two distinct root
+branches realizing Eqs. (19) and (20) (`proposition1_exists_both_branches`) are proved here.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_11150
 
 open Filter Topology
 
-/-- Coefficient `c = μ_L - μ - E_a / σ` in `\ref{F3A}`. -/
+/-- Coefficient `c = μ_L - μ - E_a / σ` in Eq. (14). -/
+@[nolint defsWithUnderscore]
 noncomputable def coeffC (μL μ Ta U k σ : ℝ) : ℝ :=
   μL - μ - Ea μL μ Ta U k / σ
 
 theorem coeffC_def (μL μ Ta U k σ : ℝ) :
-    coeffC μL μ Ta U k σ = μL - μ - Ea μL μ Ta U k / σ :=
+    coeffC μL μ Ta U k σ = μL - μ - Ea μL μ Ta U k / σ := by
   rfl
 
-/-- Coefficient `d = μ_L + μ - E_a / σ` in `\ref{F3A}`. -/
+/-- Coefficient `d = μ_L + μ - E_a / σ` in Eq. (14). -/
+@[nolint defsWithUnderscore]
 noncomputable def coeffD (μL μ Ta U k σ : ℝ) : ℝ :=
   μL + μ - Ea μL μ Ta U k / σ
 
 theorem coeffD_def (μL μ Ta U k σ : ℝ) :
-    coeffD μL μ Ta U k σ = μL + μ - Ea μL μ Ta U k / σ :=
+    coeffD μL μ Ta U k σ = μL + μ - Ea μL μ Ta U k / σ := by
   rfl
 
-/-- Coefficient `g = μ_R + μ - E_b / σ` in `\ref{F3A}`. -/
+/-- Coefficient `g = μ_R + μ - E_b / σ` in Eq. (14). -/
+@[nolint defsWithUnderscore]
 noncomputable def coeffG (μ μR Tb U k σ : ℝ) : ℝ :=
   μR + μ - Eb μ μR Tb U k / σ
 
 theorem coeffG_def (μ μR Tb U k σ : ℝ) :
-    coeffG μ μR Tb U k σ = μR + μ - Eb μ μR Tb U k / σ :=
+    coeffG μ μR Tb U k σ = μR + μ - Eb μ μR Tb U k / σ := by
   rfl
 
-/-- Coefficient `h = μ_R - μ - E_b / σ` in `\ref{F3A}`. -/
+/-- Coefficient `h = μ_R - μ - E_b / σ` in Eq. (14). -/
+@[nolint defsWithUnderscore]
 noncomputable def coeffH (μ μR Tb U k σ : ℝ) : ℝ :=
   μR - μ - Eb μ μR Tb U k / σ
 
 theorem coeffH_def (μ μR Tb U k σ : ℝ) :
-    coeffH μ μR Tb U k σ = μR - μ - Eb μ μR Tb U k / σ :=
+    coeffH μ μR Tb U k σ = μR - μ - Eb μ μR Tb U k / σ := by
   rfl
 
-/-- Homogeneous `2 × 2` linear system `\ref{F3A}` for the amplitude coefficients `(A, B)`. -/
+/-- Homogeneous `2 × 2` linear system Eq. (14) for the amplitude coefficients `(A, B)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def LinearSystemF3A (μL μ μR Ta Tb U a b k σ A B : ℝ) : Prop :=
   A * Real.exp (k * a) * coeffC μL μ Ta U k σ +
       B * Real.exp (-k * a) * coeffD μL μ Ta U k σ = 0 ∧
@@ -113,7 +118,8 @@ theorem linearSystemF3A_iff (μL μ μR Ta Tb U a b k σ A B : ℝ) :
           B * Real.exp (-k * b) * coeffH μ μR Tb U k σ = 0 :=
   Iff.rfl
 
-/-- Dispersion determinant `e^{2 k (a - b)} c h - g d` in `\ref{F-3}`. -/
+/-- Dispersion determinant `e^{2 k (a - b)} c h - g d` in Eq. (15). -/
+@[nolint defsWithUnderscore]
 noncomputable def charDet (μL μ μR Ta Tb U a b k σ : ℝ) : ℝ :=
   Real.exp (2 * k * (a - b)) * coeffC μL μ Ta U k σ * coeffH μ μR Tb U k σ -
     coeffG μ μR Tb U k σ * coeffD μL μ Ta U k σ
@@ -121,11 +127,11 @@ noncomputable def charDet (μL μ μR Ta Tb U a b k σ : ℝ) : ℝ :=
 theorem charDet_def (μL μ μR Ta Tb U a b k σ : ℝ) :
     charDet μL μ μR Ta Tb U a b k σ =
       Real.exp (2 * k * (a - b)) * coeffC μL μ Ta U k σ * coeffH μ μR Tb U k σ -
-        coeffG μ μR Tb U k σ * coeffD μL μ Ta U k σ :=
+        coeffG μ μR Tb U k σ * coeffD μL μ Ta U k σ := by
   rfl
 
-/-- A nontrivial pair `(A, B) ≠ (0, 0)` solves the homogeneous linear system `\ref{F3A}` iff the
-dispersion determinant `\ref{F-3}` vanishes. -/
+/-- A nontrivial pair `(A, B) ≠ (0, 0)` solves the homogeneous linear system Eq. (14) iff the
+dispersion determinant Eq. (15) vanishes. -/
 theorem exists_nontrivial_linearSystemF3A_iff_charDet
     (μL μ μR Ta Tb U a b k σ : ℝ) :
     (∃ A B : ℝ, (A ≠ 0 ∨ B ≠ 0) ∧ LinearSystemF3A μL μ μR Ta Tb U a b k σ A B) ↔
@@ -199,8 +205,8 @@ theorem exists_nontrivial_linearSystemF3A_iff_charDet
             _ = 0 := by rw [hdet, hB_eq]; ring
         · ring
 
-/-- Any nontrivial solution `(A, B) ≠ (0, 0)` of the first equation of `\ref{F3A}` satisfies
-`μ_L - μ F(k, a) = E_a(k) / σ` (`\ref{R9}`). -/
+/-- Any nontrivial solution `(A, B) ≠ (0, 0)` of the first equation of Eq. (14) satisfies
+`μ_L - μ F(k, a) = E_a(k) / σ` (Eq. (21)). -/
 theorem linearSystemF3A_ratioF_left
     {μL μ Ta U a k σ A B : ℝ} (hμ : μ ≠ 0) (hAB : A ≠ 0 ∨ B ≠ 0)
     (heq : A * Real.exp (k * a) * coeffC μL μ Ta U k σ +
@@ -233,8 +239,8 @@ theorem linearSystemF3A_ratioF_left
     exact hcomb
   linear_combination -hdiv
 
-/-- Any nontrivial solution `(A, B) ≠ (0, 0)` of the second equation of `\ref{F3A}` satisfies
-`μ F(k, b) + μ_R = E_b(k) / σ` (`\ref{R9}`). -/
+/-- Any nontrivial solution `(A, B) ≠ (0, 0)` of the second equation of Eq. (14) satisfies
+`μ F(k, b) + μ_R = E_b(k) / σ` (Eq. (21)). -/
 theorem linearSystemF3A_ratioF_right
     {μ μR Tb U b k σ A B : ℝ} (hμ : μ ≠ 0) (hAB : A ≠ 0 ∨ B ≠ 0)
     (heq : A * Real.exp (k * b) * coeffG μ μR Tb U k σ +
@@ -267,8 +273,8 @@ theorem linearSystemF3A_ratioF_right
     exact hcomb
   linear_combination hdiv
 
-/-- Any nontrivial solution of `\ref{F3A}` with `σ ≠ 0` and `μ ≠ 0` automatically satisfies
-`\ref{R9}` and `RatioCompatibility` (`\ref{F-4}`). -/
+/-- Any nontrivial solution of Eq. (14) with `σ ≠ 0` and `μ ≠ 0` automatically satisfies
+Eq. (21) and `RatioCompatibility` (Eq. (12)). -/
 theorem linearSystemF3A_implies_ratioCompatibility
     {μL μ μR Ta Tb U a b k σ A B : ℝ}
     (hμ : μ ≠ 0) (hσ : σ ≠ 0)
@@ -279,37 +285,80 @@ theorem linearSystemF3A_implies_ratioCompatibility
   rw [ratioCompatibility_iff, hright, hleft]
   exact (div_div_div_cancel_right₀ hσ (Eb μ μR Tb U k) (Ea μL μ Ta U k)).symm
 
-/-- Exponential damping factor `Q(k) = e^{2 k (a - b)}` in `\ref{R1}`. -/
+/-- Exponential damping factor `Q(k) = e^{2 k (a - b)}` in Eq. (16). -/
+@[nolint defsWithUnderscore]
 noncomputable def quadParamQ (a b k : ℝ) : ℝ :=
   Real.exp (2 * k * (a - b))
 
-/-- Viscosity difference `i = μ_L - μ` in `\ref{R1}`. -/
+theorem quadParamQ_def (a b k : ℝ) :
+    quadParamQ a b k = Real.exp (2 * k * (a - b)) := by
+  rfl
+
+/-- Viscosity difference `i = μ_L - μ` in Eq. (16). -/
+@[nolint defsWithUnderscore]
 def quadParamI (μL μ : ℝ) : ℝ := μL - μ
 
-/-- Viscosity difference `j = μ_R - μ` in `\ref{R1}`. -/
+theorem quadParamI_def (μL μ : ℝ) : quadParamI μL μ = μL - μ := by
+  rfl
+
+/-- Viscosity difference `j = μ_R - μ` in Eq. (16). -/
+@[nolint defsWithUnderscore]
 def quadParamJ (μ μR : ℝ) : ℝ := μR - μ
 
-/-- Viscosity sum `m = μ_L + μ` in `\ref{R1}`. -/
+theorem quadParamJ_def (μ μR : ℝ) : quadParamJ μ μR = μR - μ := by
+  rfl
+
+/-- Viscosity sum `m = μ_L + μ` in Eq. (16). -/
+@[nolint defsWithUnderscore]
 def quadParamM (μL μ : ℝ) : ℝ := μL + μ
 
-/-- Viscosity sum `n = μ_R + μ` in `\ref{R1}`. -/
+theorem quadParamM_def (μL μ : ℝ) : quadParamM μL μ = μL + μ := by
+  rfl
+
+/-- Viscosity sum `n = μ_R + μ` in Eq. (16). -/
+@[nolint defsWithUnderscore]
 def quadParamN (μ μR : ℝ) : ℝ := μR + μ
 
-/-- Leading quadratic coefficient `Q i j - m n` in `\ref{R1}`. -/
+theorem quadParamN_def (μ μR : ℝ) : quadParamN μ μR = μR + μ := by
+  rfl
+
+/-- Leading quadratic coefficient `Q i j - m n` in Eq. (16). -/
+@[nolint defsWithUnderscore]
 noncomputable def dispQuadA (μL μ μR a b k : ℝ) : ℝ :=
   quadParamQ a b k * quadParamI μL μ * quadParamJ μ μR -
     quadParamM μL μ * quadParamN μ μR
 
-/-- Linear quadratic coefficient `(m E_b + n E_a) - Q (i E_b + j E_a)` in `\ref{R1}`. -/
+theorem dispQuadA_def (μL μ μR a b k : ℝ) :
+    dispQuadA μL μ μR a b k =
+      quadParamQ a b k * quadParamI μL μ * quadParamJ μ μR -
+        quadParamM μL μ * quadParamN μ μR := by
+  rfl
+
+/-- Linear quadratic coefficient `(m E_b + n E_a) - Q (i E_b + j E_a)` in Eq. (16). -/
+@[nolint defsWithUnderscore]
 noncomputable def dispQuadB (μL μ μR Ta Tb U a b k : ℝ) : ℝ :=
   (quadParamM μL μ * Eb μ μR Tb U k + quadParamN μ μR * Ea μL μ Ta U k) -
     quadParamQ a b k * (quadParamI μL μ * Eb μ μR Tb U k + quadParamJ μ μR * Ea μL μ Ta U k)
 
-/-- Constant quadratic coefficient `(Q - 1) E_a E_b` in `\ref{R1}`. -/
+theorem dispQuadB_def (μL μ μR Ta Tb U a b k : ℝ) :
+    dispQuadB μL μ μR Ta Tb U a b k =
+      (quadParamM μL μ * Eb μ μR Tb U k + quadParamN μ μR * Ea μL μ Ta U k) -
+        quadParamQ a b k *
+          (quadParamI μL μ * Eb μ μR Tb U k + quadParamJ μ μR * Ea μL μ Ta U k) := by
+  rfl
+
+/-- Constant quadratic coefficient `(Q - 1) E_a E_b` in Eq. (16). -/
+@[nolint defsWithUnderscore]
 noncomputable def dispQuadC (μL μ μR Ta Tb U a b k : ℝ) : ℝ :=
   (quadParamQ a b k - 1) * Ea μL μ Ta U k * Eb μ μR Tb U k
 
-/-- Discriminant `\Delta` of the dispersion quadratic in `\ref{R2}`. -/
+theorem dispQuadC_def (μL μ μR Ta Tb U a b k : ℝ) :
+    dispQuadC μL μ μR Ta Tb U a b k =
+      (quadParamQ a b k - 1) * Ea μL μ Ta U k * Eb μ μR Tb U k := by
+  rfl
+
+/-- Discriminant `Δ` of the dispersion quadratic in Eq. (17). -/
+@[nolint defsWithUnderscore]
 noncomputable def dispDiscr (μL μ μR Ta Tb U a b k : ℝ) : ℝ :=
   (quadParamM μL μ * Eb μ μR Tb U k + quadParamN μ μR * Ea μL μ Ta U k) ^ 2 -
     2 * quadParamQ a b k * (quadParamM μL μ * Eb μ μR Tb U k + quadParamN μ μR * Ea μL μ Ta U k) *
@@ -318,8 +367,19 @@ noncomputable def dispDiscr (μL μ μR Ta Tb U a b k : ℝ) : ℝ :=
       (quadParamI μL μ * Eb μ μR Tb U k + quadParamJ μ μR * Ea μL μ Ta U k) ^ 2 -
     4 * dispQuadA μL μ μR a b k * dispQuadC μL μ μR Ta Tb U a b k
 
-/-- For `σ ≠ 0`, vanishing of the dispersion determinant `\ref{F-3}` is equivalent to the
-quadratic equation `\ref{R1}`. -/
+theorem dispDiscr_def (μL μ μR Ta Tb U a b k : ℝ) :
+    dispDiscr μL μ μR Ta Tb U a b k =
+      (quadParamM μL μ * Eb μ μR Tb U k + quadParamN μ μR * Ea μL μ Ta U k) ^ 2 -
+        2 * quadParamQ a b k *
+            (quadParamM μL μ * Eb μ μR Tb U k + quadParamN μ μR * Ea μL μ Ta U k) *
+          (quadParamI μL μ * Eb μ μR Tb U k + quadParamJ μ μR * Ea μL μ Ta U k) +
+        quadParamQ a b k ^ 2 *
+          (quadParamI μL μ * Eb μ μR Tb U k + quadParamJ μ μR * Ea μL μ Ta U k) ^ 2 -
+        4 * dispQuadA μL μ μR a b k * dispQuadC μL μ μR Ta Tb U a b k := by
+  rfl
+
+/-- For `σ ≠ 0`, vanishing of the dispersion determinant Eq. (15) is equivalent to the
+quadratic equation Eq. (16). -/
 theorem charDet_eq_zero_iff_dispQuad (μL μ μR Ta Tb U a b k : ℝ) {σ : ℝ} (hσ : σ ≠ 0) :
     charDet μL μ μR Ta Tb U a b k σ = 0 ↔
       dispQuadA μL μ μR a b k * σ ^ 2 + dispQuadB μL μ μR Ta Tb U a b k * σ +
@@ -335,8 +395,8 @@ theorem charDet_eq_zero_iff_dispQuad (μL μ μR Ta Tb U a b k : ℝ) {σ : ℝ}
     ring
   rw [← hid, mul_eq_zero, or_iff_right (pow_ne_zero 2 hσ)]
 
-/-- Algebraic identity equating the quadratic discriminant `B^2 - 4 A C` with `\Delta` in
-`\ref{R2}`. -/
+/-- Algebraic identity equating the quadratic discriminant `B^2 - 4 A C` with `Δ` in
+Eq. (17). -/
 theorem dispDiscr_eq (μL μ μR Ta Tb U a b k : ℝ) :
     dispQuadB μL μ μR Ta Tb U a b k ^ 2 -
       4 * dispQuadA μL μ μR a b k * dispQuadC μL μ μR Ta Tb U a b k =
@@ -656,8 +716,8 @@ private theorem eventually_inv_root_bounded
     linarith
   linarith
 
-/-- **Proposition 1 (pointwise high-wavenumber clustering, `\ref{R4}`–`\ref{R5}`)**:
-for any dispersion-root sequence `σ(k)` solving `\ref{F-3}` for all sufficiently large `k`, the
+/-- **Proposition 1 (pointwise high-wavenumber clustering, Eqs. (19)–(20))**:
+for any dispersion-root sequence `σ(k)` solving Eq. (15) for all sufficiently large `k`, the
 minimum distance from `(E_b(k)/σ(k), E_a(k)/σ(k))` to the two asymptotic targets `μ_R + μ` and
 `μ_L + μ` tends to `0` as `k → +∞`. -/
 theorem proposition1_asymptotic_min
@@ -788,10 +848,10 @@ theorem proposition1_asymptotic_min
     have htri := abs_sub ((Eb μ μR Tb U k / k ^ 4 - (-Tb / μ)) * u k) (n + Tb / μ * u k)
     linarith
 
-/-- **Proposition 1 (branch dichotomy, `\ref{R4}` and `\ref{R5}`)**:
-for any continuous growth-rate branch `σ : ℝ → ℝ` solving the dispersion determinant `\ref{F-3}`
-for all sufficiently large `k`, either `\ref{R4}` holds (`E_b/σ → μ_R + μ`, `g → 0`, `h → -2 μ`)
-or `\ref{R5}` holds (`E_a/σ → μ_L + μ`, `d → 0`, `c → -2 μ`). -/
+/-- **Proposition 1 (branch dichotomy, Eqs. (19) and (20))**:
+for any continuous growth-rate branch `σ : ℝ → ℝ` solving the dispersion determinant Eq. (15)
+for all sufficiently large `k`, either Eq. (19) holds (`E_b/σ → μ_R + μ`, `g → 0`, `h → -2 μ`)
+or Eq. (20) holds (`E_a/σ → μ_L + μ`, `d → 0`, `c → -2 μ`). -/
 theorem proposition1_asymptotic_dichotomy
     {μL μ μR Ta Tb U a b : ℝ} (h : AdmissibleLayerParams μL μ μR Ta Tb a b)
     {σ : ℝ → ℝ} (hcont : Continuous σ)
@@ -1069,16 +1129,26 @@ theorem proposition1_asymptotic_dichotomy
       have hg_zero' : Tendsto g atTop (nhds 0) := (tendsto_zero_iff_abs_tendsto_zero g).mpr hg_zero
       simpa [g] using hg_zero'.add_const (μR + μ)
 
-/-- **Proposition 1 (existence of both quadratic root branches, `\ref{R3}`–`\ref{R5}`)**:
-when `(μ_L + μ) T(b) ≠ (μ_R + μ) T(a)`, there exist two distinct growth-rate branches `σ₁, σ₂`
-solving the dispersion determinant `\ref{F-3}` for all sufficiently large `k` such that `σ₁`
-realizes `\ref{R4}` (`E_b/σ₁ → μ_R + μ`) and `σ₂` realizes `\ref{R5}` (`E_a/σ₂ → μ_L + μ`). -/
+private theorem dispDiscr_eq_sq_add (μL μ μR Ta Tb U a b k : ℝ) :
+    dispDiscr μL μ μR Ta Tb U a b k =
+      ((quadParamM μL μ * Eb μ μR Tb U k - quadParamN μ μR * Ea μL μ Ta U k) -
+        quadParamQ a b k *
+          (quadParamI μL μ * Eb μ μR Tb U k - quadParamJ μ μR * Ea μL μ Ta U k)) ^ 2 +
+        16 * μ ^ 2 * quadParamQ a b k * Ea μL μ Ta U k * Eb μ μR Tb U k := by
+  rw [← dispDiscr_eq]
+  dsimp [dispQuadA, dispQuadB, dispQuadC, quadParamI, quadParamJ, quadParamM, quadParamN]
+  ring
+
+/-- **Proposition 1 (existence of both quadratic root branches, Eqs. (18)–(20))**:
+there unconditionally exist two distinct growth-rate branches `σ₁, σ₂` solving the dispersion
+determinant Eq. (15) for all sufficiently large `k` such that `σ₁` realizes Eq. (19)
+(`E_b/σ₁ → μ_R + μ`) and `σ₂` realizes Eq. (20) (`E_a/σ₂ → μ_L + μ`). -/
 theorem proposition1_exists_both_branches
-    {μL μ μR Ta Tb U a b : ℝ} (h : AdmissibleLayerParams μL μ μR Ta Tb a b)
-    (htune : (μL + μ) * Tb ≠ (μR + μ) * Ta) :
+    {μL μ μR Ta Tb U a b : ℝ} (h : AdmissibleLayerParams μL μ μR Ta Tb a b) :
     ∃ σ₁ σ₂ : ℝ → ℝ,
       (∀ᶠ k in atTop, σ₁ k ≠ 0 ∧ charDet μL μ μR Ta Tb U a b k (σ₁ k) = 0) ∧
       (∀ᶠ k in atTop, σ₂ k ≠ 0 ∧ charDet μL μ μR Ta Tb U a b k (σ₂ k) = 0) ∧
+      (∀ᶠ k in atTop, σ₁ k ≠ σ₂ k) ∧
       Tendsto (fun k ↦ Eb μ μR Tb U k / σ₁ k) atTop (nhds (μR + μ)) ∧
       Tendsto (fun k ↦ Ea μL μ Ta U k / σ₂ k) atTop (nhds (μL + μ)) := by
   have hμ := h.mu_ne_zero
@@ -1122,13 +1192,14 @@ theorem proposition1_exists_both_branches
   let sgn : ℝ := if 0 < m * Tb - n * Ta then 1 else -1
   have hsgn_sq : sgn ^ 2 = 1 := by
     dsimp [sgn]; split_ifs <;> norm_num
+  have hsgn_ne : sgn ≠ 0 := by
+    dsimp [sgn]; split_ifs <;> norm_num
   have hsgn_mul : sgn * |m * Tb - n * Ta| = m * Tb - n * Ta := by
     dsimp [sgn]
     split_ifs with hp
     · rw [one_mul, abs_of_pos hp]
     · push Not at hp
-      have hlt : m * Tb - n * Ta < 0 := lt_of_le_of_ne hp (sub_ne_zero.mpr htune)
-      rw [abs_of_neg hlt]; ring
+      rw [abs_of_nonpos hp]; ring
   let σ₁ : ℝ → ℝ := fun k ↦
     (-dispQuadB μL μ μR Ta Tb U a b k + sgn * Real.sqrt (dispDiscr μL μ μR Ta Tb U a b k)) /
       (2 * dispQuadA μL μ μR a b k)
@@ -1137,9 +1208,29 @@ theorem proposition1_exists_both_branches
       (2 * dispQuadA μL μ μR a b k)
   have hA_neg : ∀ᶠ k in atTop, dispQuadA μL μ μR a b k < 0 :=
     hA_lim.eventually (gt_mem_nhds (neg_lt_zero.mpr (mul_pos hm_pos hn_pos)))
-  have hΔ_pos : ∀ᶠ k in atTop, 0 < dispDiscr μL μ μR Ta Tb U a b k / k ^ 8 :=
-    hΔ_lim.eventually (lt_mem_nhds (div_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr htune))
-      (sq_pos_of_ne_zero hμ)))
+  have hEa_neg : ∀ᶠ k in atTop, Ea μL μ Ta U k < 0 := by
+    have hneg : ∀ᶠ k in atTop, Ea μL μ Ta U k / k ^ 4 < 0 :=
+      hEa_lim.eventually (gt_mem_nhds (div_neg_of_neg_of_pos (neg_lt_zero.mpr hTa) h.mu_pos))
+    filter_upwards [eventually_gt_atTop (0 : ℝ), hneg] with k hkp hk4
+    simpa using (div_lt_iff₀ (pow_pos hkp 4)).mp hk4
+  have hEb_neg : ∀ᶠ k in atTop, Eb μ μR Tb U k < 0 := by
+    have hneg : ∀ᶠ k in atTop, Eb μ μR Tb U k / k ^ 4 < 0 :=
+      hEb_lim.eventually (gt_mem_nhds (div_neg_of_neg_of_pos (neg_lt_zero.mpr hTb) h.mu_pos))
+    filter_upwards [eventually_gt_atTop (0 : ℝ), hneg] with k hkp hk4
+    simpa using (div_lt_iff₀ (pow_pos hkp 4)).mp hk4
+  have hΔ_pos : ∀ᶠ k in atTop, 0 < dispDiscr μL μ μR Ta Tb U a b k := by
+    filter_upwards [hEa_neg, hEb_neg] with k hEak hEbk
+    rw [dispDiscr_eq_sq_add]
+    have hsq_nonneg : 0 ≤ ((quadParamM μL μ * Eb μ μR Tb U k - quadParamN μ μR * Ea μL μ Ta U k) -
+        quadParamQ a b k *
+          (quadParamI μL μ * Eb μ μR Tb U k - quadParamJ μ μR * Ea μL μ Ta U k)) ^ 2 :=
+      sq_nonneg _
+    have hQ_pos : 0 < quadParamQ a b k := Real.exp_pos _
+    have hprod_pos : 0 < 16 * μ ^ 2 * quadParamQ a b k * Ea μL μ Ta U k * Eb μ μR Tb U k := by
+      have h16 : 0 < 16 * μ ^ 2 * quadParamQ a b k := by positivity
+      have hEE : 0 < Ea μL μ Ta U k * Eb μ μR Tb U k := mul_pos_of_neg_of_neg hEak hEbk
+      nlinarith
+    linarith
   have hσ₁_k4 : Tendsto (fun k ↦ σ₁ k / k ^ 4) atTop (nhds ((-Tb / μ) / n)) := by
     have hev : (fun k ↦ σ₁ k / k ^ 4) =ᶠ[atTop]
         fun k ↦ (-(dispQuadB μL μ μR Ta Tb U a b k / k ^ 4) +
@@ -1194,18 +1285,16 @@ theorem proposition1_exists_both_branches
       (mul_ne_zero hμ (mul_ne_zero two_ne_zero
         (neg_ne_zero.mpr (mul_ne_zero (ne_of_gt hm_pos) (ne_of_gt hn_pos)))))]
     ring
-  refine ⟨σ₁, σ₂, ?_, ?_, ?_, ?_⟩
+  refine ⟨σ₁, σ₂, ?_, ?_, ?_, ?_, ?_⟩
   · have hσ₁_neg : ∀ᶠ k in atTop, σ₁ k / k ^ 4 < 0 :=
       hσ₁_k4.eventually (gt_mem_nhds (div_neg_of_neg_of_pos
         (div_neg_of_neg_of_pos (neg_lt_zero.mpr hTb) h.mu_pos) hn_pos))
     filter_upwards [eventually_gt_atTop (0 : ℝ), hA_neg, hΔ_pos, hσ₁_neg] with
       k hkp hAk hΔk hσ1k
     have hk4 : 0 < k ^ 4 := pow_pos hkp 4
-    have hk8 : 0 < k ^ 8 := pow_pos hkp 8
     have hσ1_ne : σ₁ k ≠ 0 := by
       have := (div_lt_iff₀ hk4).mp hσ1k; linarith
-    have hΔ_nonneg : 0 ≤ dispDiscr μL μ μR Ta Tb U a b k :=
-      le_of_lt ((div_pos_iff_of_pos_right hk8).mp hΔk)
+    have hΔ_nonneg : 0 ≤ dispDiscr μL μ μR Ta Tb U a b k := le_of_lt hΔk
     refine ⟨hσ1_ne, (charDet_eq_zero_iff_dispQuad μL μ μR Ta Tb U a b k hσ1_ne).mpr ?_⟩
     dsimp [σ₁]
     have hsq : (sgn * Real.sqrt (dispDiscr μL μ μR Ta Tb U a b k)) ^ 2 =
@@ -1220,11 +1309,9 @@ theorem proposition1_exists_both_branches
     filter_upwards [eventually_gt_atTop (0 : ℝ), hA_neg, hΔ_pos, hσ₂_neg] with
       k hkp hAk hΔk hσ2k
     have hk4 : 0 < k ^ 4 := pow_pos hkp 4
-    have hk8 : 0 < k ^ 8 := pow_pos hkp 8
     have hσ2_ne : σ₂ k ≠ 0 := by
       have := (div_lt_iff₀ hk4).mp hσ2k; linarith
-    have hΔ_nonneg : 0 ≤ dispDiscr μL μ μR Ta Tb U a b k :=
-      le_of_lt ((div_pos_iff_of_pos_right hk8).mp hΔk)
+    have hΔ_nonneg : 0 ≤ dispDiscr μL μ μR Ta Tb U a b k := le_of_lt hΔk
     refine ⟨hσ2_ne, (charDet_eq_zero_iff_dispQuad μL μ μR Ta Tb U a b k hσ2_ne).mpr ?_⟩
     dsimp [σ₂]
     have hsq : (sgn * Real.sqrt (dispDiscr μL μ μR Ta Tb U a b k)) ^ 2 =
@@ -1233,6 +1320,20 @@ theorem proposition1_exists_both_branches
       rw [mul_pow, hsgn_sq, one_mul, Real.sq_sqrt hΔ_nonneg, dispDiscr_eq]
     field_simp [ne_of_lt hAk]
     linear_combination hsq
+  · filter_upwards [hA_neg, hΔ_pos] with k hAk hΔk
+    have hsqrt_pos : 0 < Real.sqrt (dispDiscr μL μ μR Ta Tb U a b k) := Real.sqrt_pos.mpr hΔk
+    intro heq
+    have hdiff : σ₁ k - σ₂ k = 0 := sub_eq_zero.mpr heq
+    dsimp [σ₁, σ₂] at hdiff
+    have hnum_zero : 2 * sgn * Real.sqrt (dispDiscr μL μ μR Ta Tb U a b k) = 0 := by
+      have hA_ne : 2 * dispQuadA μL μ μR a b k ≠ 0 := by linarith
+      have : (2 * sgn * Real.sqrt (dispDiscr μL μ μR Ta Tb U a b k)) /
+          (2 * dispQuadA μL μ μR a b k) = 0 := by
+        linear_combination hdiff
+      exact (div_eq_zero_iff.mp this).resolve_right hA_ne
+    have hprod_ne : 2 * sgn * Real.sqrt (dispDiscr μL μ μR Ta Tb U a b k) ≠ 0 :=
+      mul_ne_zero (mul_ne_zero two_ne_zero hsgn_ne) (ne_of_gt hsqrt_pos)
+    exact hprod_ne hnum_zero
   · have hden_ne : (-Tb / μ) / n ≠ 0 :=
       div_ne_zero (div_ne_zero (neg_ne_zero.mpr (ne_of_gt hTb)) hμ) (ne_of_gt hn_pos)
     have hev : (fun k ↦ Eb μ μR Tb U k / σ₁ k) =ᶠ[atTop]

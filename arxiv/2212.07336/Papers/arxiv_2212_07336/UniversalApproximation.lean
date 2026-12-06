@@ -16,24 +16,34 @@ public import Papers.arxiv_2212_07336.BelNetFormulation
 public import Papers.arxiv_2212_07336.FourierConnection
 public import Papers.arxiv_2212_07336.LagrangeQuadrature
 
+import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+
 /-!
 # Operator Universal Approximation, DeepONet, and FNO Architecture
 
 Formalization under standard Lean axioms of the universal approximation theorems (`UAP-O` and
-DeepONet), Fourier neural operator (FNO) layers and linearity, and viscous Burgers operator domain
-witness from Sections 1, 2, 3.1, and 4.1 of Zecheng Zhang, Wing Tat Leung, and Hayden Schaeffer,
-*BelNet: Basis enhanced learning, a mesh-free neural operator* (`arXiv:2212.07336v1`; *Proceedings
-of the Royal Society A* **479**, 20230043, 2023, DOI `10.1098/rspa.2023.0043`).
+DeepONet), Fourier neural operator (FNO) layers and linearity (both general multi-channel
+$d$-dimensional periodic lattices and Section 3.1's 1D scalar specialization), and viscous Burgers
+operator domain witness from Sections 1, 2, 3.1, and 4.1 of Zecheng Zhang, Wing Tat Leung, and
+Hayden Schaeffer, *BelNet: Basis enhanced learning, a mesh-free neural operator*
+(`arXiv:2212.07336v1`; *Proceedings of the Royal Society A* **479**, 20230043, 2023, DOI
+`10.1098/rspa.2023.0043`).
 
 ## Main declarations and source correspondence
 
 * **Chen–Chen UAP (`main.tex` lines 123–130, Theorem 2.1 `UAP-O`)**: `chenChenOperatorEval`,
-  `uap_operator`, `chenChenOperatorEval_fin_one_zero_bias_eq_nonlinearBasisEval`.
+  `uap_operator`, `uap_operator_general`, `not_exists_pos_sensors_of_empty`,
+  `chenChenOperatorEval_fin_one_zero_bias_eq_nonlinearBasisEval`.
 * **DeepONet (`main.tex` lines 132–150, `deepo.tex`)**: `unstackedDeepONetEval`,
   `stackedDeepONetEval`, `stackedDeepONetEval_eq_unstackedDeepONetEval`,
   `unstackedDeepONetEval_eq_stackedDeepONetEval`, `continuous_toLp_branch_iff`, `deeponet_uap`,
-  `stacked_deeponet_uap`.
-* **FNO architecture (`main.tex` lines 152–162, 316–341)**: `fnoLayer`,
+  `deeponet_uap_general`, `stacked_deeponet_uap`, `stacked_deeponet_uap_general`.
+* **Multi-channel $d$-torus FNO architecture (`main.tex` lines 152–162, Eq. `intro_fno`)**:
+  `multiFnoLayer`, `multiFnoLayerLinearMap`, `multiFnoLayer_id_zero_bias_linear`,
+  `MultiFnoLayerParams.eval`, `MultiFnoLayerParams.ofScalar`, `multiFnoEval`,
+  `multiFnoEval_id_zero_bias_linear`, `multiFnoLayer_zmod_one_eq_fnoLayer`,
+  `multiFnoEval_zmod_one_eq_fnoEval`, `multiFnoEval_torus2x2_twoChannel_witness`.
+* **1D scalar FNO specialization (`main.tex` lines 152–162, 316–341)**: `fnoLayer`,
   `fnoLayer_dft_multiplier_eq`, `fnoLayer_pure_spectral_eq_discreteConv`,
   `fnoLayer_pure_spectral_eq_linearBelNetEval`, `fnoLayerLinearMap`, `fnoLayer_id_zero_bias_linear`,
   `FnoLayerParams.eval`, `FnoLayerParams.pureSpectral`, `fnoEval`, `fnoEval_id_zero_bias_linear`,
@@ -105,6 +115,31 @@ theorem uap_operator {g : ℝ → ℝ} (hg : Real.IsTauberWiener g)
     hg.exists_pos_operator_approx hK₁ hK₂ hV hG hε
   exact ⟨M, N, K, hM, hN, hK, c, ζ, θ, εCoeff, ω, y, fun u x ↦ by
     simpa only [chenChenOperatorEval_apply] using hpt u x⟩
+
+/-- General-domain Chen–Chen `UAP-O` without requiring `K₁.Nonempty`, allowing `N = 0` sensors
+when `K₁ = ∅` while retaining positive `0 < M` and `0 < K`. -/
+theorem uap_operator_general {g : ℝ → ℝ} (hg : Real.IsTauberWiener g)
+    {X : Type*} [TopologicalSpace X] {K₁ : Set X} {d : ℕ}
+    {K₂ : Set (EuclideanSpace ℝ (Fin d))} (hK₂ : IsCompact K₂) {V : Set C(K₁, ℝ)}
+    (hV : IsCompact V) {G : V → C(K₂, ℝ)} (hG : Continuous G) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (M N K : ℕ) (_ : 0 < M) (_ : 0 < K)
+      (c : Fin K → Fin M → ℝ) (ζ : Fin K → ℝ) (θ : Fin K → Fin M → ℝ)
+      (εCoeff : Fin K → Fin M → Fin N → ℝ) (ω : Fin K → EuclideanSpace ℝ (Fin d))
+      (y : Fin N → K₁),
+      ∀ (u : V) (x : K₂),
+        |G u x - chenChenOperatorEval g c ζ θ εCoeff ω y
+          (u : C(K₁, ℝ)) (x : EuclideanSpace ℝ (Fin d))| < ε := by
+  obtain ⟨M, N, K, hM, hK, c, ζ, θ, εCoeff, ω, y, hpt, -, -⟩ :=
+    hg.exists_operator_approx hK₂ hV hG hε
+  exact ⟨M, N, K, hM, hK, c, ζ, θ, εCoeff, ω, y, fun u x ↦ by
+    simpa only [chenChenOperatorEval_apply] using hpt u x⟩
+
+/-- Necessity of `K₁.Nonempty` when `0 < N` sensors `y : Fin N → K₁` are required in
+`uap_operator` and `deeponet_uap`: no positive-length sensor family exists into `∅`. -/
+theorem not_exists_pos_sensors_of_empty {X : Type*} :
+    ¬ ∃ (N : ℕ) (_ : 0 < N), Nonempty (Fin N → (∅ : Set X)) := by
+  rintro ⟨N, hN, ⟨y⟩⟩
+  exact (y ⟨0, hN⟩).2
 
 /-- A width-$1$ zero-bias Chen–Chen operator (`M = 1`, `θ = 0`) is an exact instance of
 `nonlinearBasisEval`. -/
@@ -231,6 +266,34 @@ theorem stacked_deeponet_uap {X : Type*} [TopologicalSpace X] {K₁ : Set X} (hK
         |G u x - stackedDeepONetEval b f y (u : C(K₁, ℝ)) (x : EuclideanSpace ℝ (Fin d))| < ε := by
   obtain ⟨N, K, hN, hK, f, g, y, hf, hg, h⟩ := deeponet_uap hK₁ hK₂ hV hG hε
   refine ⟨N, K, hN, hK, f, fun k z ↦ g z k, y, hf,
+    (continuous_toLp_branch_iff (fun k z ↦ g z k)).mp hg, fun u x ↦ ?_⟩
+  rw [← unstackedDeepONetEval_eq_stackedDeepONetEval, unstackedDeepONetEval_apply]; exact h u x
+
+/-- General-domain DeepONet UAP without requiring `K₁.Nonempty`, allowing `N = 0` sensors when
+`K₁ = ∅` while retaining positive latent width `0 < K`. -/
+theorem deeponet_uap_general {X : Type*} [TopologicalSpace X] {K₁ : Set X} {d : ℕ}
+    {K₂ : Set (EuclideanSpace ℝ (Fin d))} (hK₂ : IsCompact K₂) {V : Set C(K₁, ℝ)}
+    (hV : IsCompact V) {G : V → C(K₂, ℝ)} (hG : Continuous G) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (N K : ℕ) (_ : 0 < K) (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin K))
+      (g : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin K)) (y : Fin N → K₁),
+      Continuous f ∧ Continuous g ∧ ∀ (u : V) (x : K₂),
+        |G u x - ⟪g (WithLp.toLp 2 fun j ↦ (u : C(K₁, ℝ)) (y j)),
+          f (x : EuclideanSpace ℝ (Fin d))⟫_ℝ| < ε := by
+  obtain ⟨N, K, hK, y, g, f, hg, hf, h⟩ :=
+    ContinuousMap.exists_branch_trunk_approx hK₂ hV hG hε
+  exact ⟨N, K, hK, f, g, y, hf, hg, h⟩
+
+/-- General-domain stacked DeepONet UAP corollary without requiring `K₁.Nonempty`, allowing
+`N = 0` sensors when `K₁ = ∅`. -/
+theorem stacked_deeponet_uap_general {X : Type*} [TopologicalSpace X] {K₁ : Set X} {d : ℕ}
+    {K₂ : Set (EuclideanSpace ℝ (Fin d))} (hK₂ : IsCompact K₂) {V : Set C(K₁, ℝ)}
+    (hV : IsCompact V) {G : V → C(K₂, ℝ)} (hG : Continuous G) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (N K : ℕ) (_ : 0 < K) (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin K))
+      (b : Fin K → EuclideanSpace ℝ (Fin N) → ℝ) (y : Fin N → K₁),
+      Continuous f ∧ (∀ k : Fin K, Continuous (b k)) ∧ ∀ (u : V) (x : K₂),
+        |G u x - stackedDeepONetEval b f y (u : C(K₁, ℝ)) (x : EuclideanSpace ℝ (Fin d))| < ε := by
+  obtain ⟨N, K, hK, f, g, y, hf, hg, h⟩ := deeponet_uap_general hK₂ hV hG hε
+  refine ⟨N, K, hK, f, fun k z ↦ g z k, y, hf,
     (continuous_toLp_branch_iff (fun k z ↦ g z k)).mp hg, fun u x ↦ ?_⟩
   rw [← unstackedDeepONetEval_eq_stackedDeepONetEval, unstackedDeepONetEval_apply]; exact h u x
 
@@ -486,6 +549,360 @@ theorem fnoEval_twoLayer_zmodFour_witness :
   · rw [hv₂_eq, show (1 - 2 : ZMod 4) = 3 by decide, hv₁_1, hv₁_3]; norm_num
   · rw [hv₂_eq, sub_self, hv₁_2, hv₁_0]; norm_num
   · rw [hv₂_eq, show (3 - 2 : ZMod 4) = 1 by decide, hv₁_3, hv₁_1]; norm_num
+
+/-! ### 3b. Multi-channel $d$-dimensional torus FNO architecture (Equation `intro_fno`) -/
+
+/-- Single multi-channel Fourier neural operator (FNO) layer
+$\mathcal{L}(u)(x) = \sigma(W u(x) + b(x) + \mathcal{F}^{-1}(P(k)\,\mathcal{F}(u)(k))(x))$
+on a finite periodic abelian group `G` (such as `TorusGrid dims`) with `C` channels. -/
+noncomputable def multiFnoLayer {G : Type*} [AddCommGroup G] [Fintype G] {C : ℕ}
+    (σ : (Fin C → ℂ) → (Fin C → ℂ)) (W : Matrix (Fin C) (Fin C) ℂ)
+    (b : G → Fin C → ℂ) (P : AddChar G ℂ → Matrix (Fin C) (Fin C) ℂ)
+    (u : G → Fin C → ℂ) (x : G) : Fin C → ℂ :=
+  σ (W.mulVec (u x) + b x + AddChar.dftInv (fun k ↦ (P k).mulVec (AddChar.dft u k)) x)
+
+/-- Definitional unfolding of `multiFnoLayer`. -/
+theorem multiFnoLayer_def {G : Type*} [AddCommGroup G] [Fintype G] {C : ℕ}
+    (σ : (Fin C → ℂ) → (Fin C → ℂ)) (W : Matrix (Fin C) (Fin C) ℂ)
+    (b : G → Fin C → ℂ) (P : AddChar G ℂ → Matrix (Fin C) (Fin C) ℂ)
+    (u : G → Fin C → ℂ) :
+    multiFnoLayer σ W b P u =
+      fun x ↦ σ (W.mulVec (u x) + b x +
+        AddChar.dftInv (fun k ↦ (P k).mulVec (AddChar.dft u k)) x) := by rfl
+
+@[simp, grind =]
+theorem multiFnoLayer_apply {G : Type*} [AddCommGroup G] [Fintype G] {C : ℕ}
+    (σ : (Fin C → ℂ) → (Fin C → ℂ)) (W : Matrix (Fin C) (Fin C) ℂ)
+    (b : G → Fin C → ℂ) (P : AddChar G ℂ → Matrix (Fin C) (Fin C) ℂ)
+    (u : G → Fin C → ℂ) (x : G) :
+    multiFnoLayer σ W b P u x =
+      σ (W.mulVec (u x) + b x +
+        AddChar.dftInv (fun k ↦ (P k).mulVec (AddChar.dft u k)) x) := by rfl
+
+/-- Linear multi-channel FNO layer `multiFnoLayer id W 0 P` bundled as a $\mathbb{C}$-linear map
+`(G → Fin C → ℂ) →ₗ[ℂ] (G → Fin C → ℂ)`. -/
+noncomputable def multiFnoLayerLinearMap {G : Type*} [AddCommGroup G] [Fintype G] {C : ℕ}
+    (W : Matrix (Fin C) (Fin C) ℂ) (P : AddChar G ℂ → Matrix (Fin C) (Fin C) ℂ) :
+    (G → Fin C → ℂ) →ₗ[ℂ] (G → Fin C → ℂ) where
+  toFun := multiFnoLayer id W 0 P
+  map_add' u₁ u₂ := by
+    ext x c
+    have hdft : AddChar.dft (u₁ + u₂) = AddChar.dft u₁ + AddChar.dft u₂ :=
+      AddChar.dft_add u₁ u₂
+    have hmul : (fun k ↦ (P k).mulVec (AddChar.dft (u₁ + u₂) k)) =
+        (fun k ↦ (P k).mulVec (AddChar.dft u₁ k)) +
+          (fun k ↦ (P k).mulVec (AddChar.dft u₂ k)) := by
+      ext k
+      rw [hdft, Pi.add_apply, Matrix.mulVec_add]; rfl
+    have hidft : AddChar.dftInv (fun k ↦ (P k).mulVec (AddChar.dft (u₁ + u₂) k)) =
+        AddChar.dftInv (fun k ↦ (P k).mulVec (AddChar.dft u₁ k)) +
+          AddChar.dftInv (fun k ↦ (P k).mulVec (AddChar.dft u₂ k)) := by
+      rw [hmul, AddChar.dftInv_add]
+    simp only [multiFnoLayer_apply, id_eq, Pi.zero_apply, add_zero, Pi.add_apply,
+      Matrix.mulVec_add, hidft]
+    ring
+  map_smul' r u := by
+    ext x c
+    have hdft : AddChar.dft (r • u) = r • AddChar.dft u := AddChar.dft_smul r u
+    have hmul : (fun k ↦ (P k).mulVec (AddChar.dft (r • u) k)) =
+        r • (fun k ↦ (P k).mulVec (AddChar.dft u k)) := by
+      ext k
+      rw [hdft, Pi.smul_apply, Matrix.mulVec_smul]; rfl
+    have hidft : AddChar.dftInv (fun k ↦ (P k).mulVec (AddChar.dft (r • u) k)) =
+        r • AddChar.dftInv (fun k ↦ (P k).mulVec (AddChar.dft u k)) := by
+      rw [hmul, AddChar.dftInv_smul]
+    simp only [multiFnoLayer_apply, id_eq, Pi.zero_apply, add_zero, RingHom.id_apply,
+      Pi.add_apply, Pi.smul_apply, Matrix.mulVec_smul, hidft, smul_eq_mul]
+    ring
+
+@[simp, grind =]
+theorem multiFnoLayerLinearMap_apply {G : Type*} [AddCommGroup G] [Fintype G] {C : ℕ}
+    (W : Matrix (Fin C) (Fin C) ℂ) (P : AddChar G ℂ → Matrix (Fin C) (Fin C) ℂ)
+    (u : G → Fin C → ℂ) (x : G) :
+    multiFnoLayerLinearMap W P u x = multiFnoLayer id W 0 P u x := by rfl
+
+/-- Any multi-channel FNO layer with identity activation and zero bias
+`multiFnoLayer id W 0 P` is $\mathbb{C}$-linear in `u`. -/
+theorem multiFnoLayer_id_zero_bias_linear {G : Type*} [AddCommGroup G] [Fintype G] {C : ℕ}
+    (W : Matrix (Fin C) (Fin C) ℂ) (P : AddChar G ℂ → Matrix (Fin C) (Fin C) ℂ) :
+    IsLinearMap ℂ (multiFnoLayer id W 0 P) :=
+  ⟨(multiFnoLayerLinearMap W P).map_add, (multiFnoLayerLinearMap W P).map_smul⟩
+
+namespace MultiFnoLayerParams
+
+/-- Evaluates a single parameterized multi-channel FNO layer with activation `σ`. -/
+noncomputable def eval {G : Type*} [AddCommGroup G] [Fintype G] {C : ℕ}
+    (θ : MultiFnoLayerParams G C) (σ : (Fin C → ℂ) → (Fin C → ℂ))
+    (u : G → Fin C → ℂ) : G → Fin C → ℂ :=
+  multiFnoLayer σ θ.weight θ.bias θ.multiplier u
+
+/-- Definitional unfolding of `MultiFnoLayerParams.eval`. -/
+theorem eval_def {G : Type*} [AddCommGroup G] [Fintype G] {C : ℕ}
+    (θ : MultiFnoLayerParams G C) (σ : (Fin C → ℂ) → (Fin C → ℂ)) :
+    θ.eval σ = multiFnoLayer σ θ.weight θ.bias θ.multiplier := by rfl
+
+@[simp, grind =]
+theorem eval_apply {G : Type*} [AddCommGroup G] [Fintype G] {C : ℕ}
+    (θ : MultiFnoLayerParams G C) (σ : (Fin C → ℂ) → (Fin C → ℂ))
+    (u : G → Fin C → ℂ) (x : G) :
+    θ.eval σ u x = multiFnoLayer σ θ.weight θ.bias θ.multiplier u x := by rfl
+
+end MultiFnoLayerParams
+
+/-- Full multi-channel iterated Fourier neural operator
+$\mathcal{FNO}(u) = Q \circ \mathcal{L}_L \circ \dots \circ \mathcal{L}_1 \circ R(u)$ on a
+finite periodic group `G` (e.g. `TorusGrid dims`), lifting from `C_in` to `C` channels and
+projecting to `C_out` channels (Equation `intro_fno`, `main.tex` lines 153–162). -/
+noncomputable def multiFnoEval {G : Type*} [AddCommGroup G] [Fintype G] {C_in C C_out : ℕ}
+    (σ : (Fin C → ℂ) → (Fin C → ℂ))
+    (liftOp : (G → Fin C_in → ℂ) → (G → Fin C → ℂ))
+    (projOp : (G → Fin C → ℂ) → (G → Fin C_out → ℂ))
+    (layers : List (MultiFnoLayerParams G C)) (u : G → Fin C_in → ℂ) : G → Fin C_out → ℂ :=
+  projOp (layers.foldl (fun v θ ↦ θ.eval σ v) (liftOp u))
+
+/-- Definitional unfolding of `multiFnoEval`. -/
+theorem multiFnoEval_def {G : Type*} [AddCommGroup G] [Fintype G] {C_in C C_out : ℕ}
+    (σ : (Fin C → ℂ) → (Fin C → ℂ))
+    (liftOp : (G → Fin C_in → ℂ) → (G → Fin C → ℂ))
+    (projOp : (G → Fin C → ℂ) → (G → Fin C_out → ℂ))
+    (layers : List (MultiFnoLayerParams G C)) (u : G → Fin C_in → ℂ) :
+    multiFnoEval σ liftOp projOp layers u =
+      projOp (layers.foldl (fun v θ ↦ θ.eval σ v) (liftOp u)) := by rfl
+
+@[simp, grind =]
+theorem multiFnoEval_nil {G : Type*} [AddCommGroup G] [Fintype G] {C_in C C_out : ℕ}
+    (σ : (Fin C → ℂ) → (Fin C → ℂ))
+    (liftOp : (G → Fin C_in → ℂ) → (G → Fin C → ℂ))
+    (projOp : (G → Fin C → ℂ) → (G → Fin C_out → ℂ))
+    (u : G → Fin C_in → ℂ) :
+    multiFnoEval σ liftOp projOp [] u = projOp (liftOp u) := by rfl
+
+@[simp, grind =]
+theorem multiFnoEval_cons {G : Type*} [AddCommGroup G] [Fintype G] {C_in C C_out : ℕ}
+    (σ : (Fin C → ℂ) → (Fin C → ℂ))
+    (liftOp : (G → Fin C_in → ℂ) → (G → Fin C → ℂ))
+    (projOp : (G → Fin C → ℂ) → (G → Fin C_out → ℂ))
+    (θ : MultiFnoLayerParams G C) (layers : List (MultiFnoLayerParams G C))
+    (u : G → Fin C_in → ℂ) :
+    multiFnoEval σ liftOp projOp (θ :: layers) u =
+      multiFnoEval σ (fun w ↦ θ.eval σ (liftOp w)) projOp layers u := by rfl
+
+/-- Iterated multi-channel linear FNO network `multiFnoEval id R Q layers` with identity
+activation, $\mathbb{C}$-linear lifting and projection operators `R, Q`, and zero spatial bias in
+every hidden layer is $\mathbb{C}$-linear in `u`. -/
+theorem multiFnoEval_id_zero_bias_linear {G : Type*} [AddCommGroup G] [Fintype G]
+    {C_in C C_out : ℕ}
+    (R : (G → Fin C_in → ℂ) →ₗ[ℂ] (G → Fin C → ℂ))
+    (Q : (G → Fin C → ℂ) →ₗ[ℂ] (G → Fin C_out → ℂ))
+    (layers : List (MultiFnoLayerParams G C))
+    (hlayers : ∀ θ ∈ layers, θ.bias = 0) :
+    IsLinearMap ℂ (multiFnoEval id R Q layers) := by
+  induction layers generalizing R with
+  | nil =>
+    have heq : multiFnoEval id R Q [] = ⇑(Q.comp R) := by ext u x c; simp [multiFnoEval_nil]
+    rw [heq]
+    exact ⟨(Q.comp R).map_add, (Q.comp R).map_smul⟩
+  | cons θ rest ih =>
+    have hb : θ.bias = 0 := hlayers θ List.mem_cons_self
+    have hfn : (fun w ↦ θ.eval id (R w)) =
+        ⇑((multiFnoLayerLinearMap θ.weight θ.multiplier).comp R) := by
+      ext w x c; simp [MultiFnoLayerParams.eval_apply, hb]
+    have hcons : multiFnoEval id (⇑R) (⇑Q) (θ :: rest) =
+        multiFnoEval id ⇑((multiFnoLayerLinearMap θ.weight θ.multiplier).comp R) (⇑Q) rest := by
+      ext u x c; rw [multiFnoEval_cons, hfn]
+    rw [hcons]
+    exact ih ((multiFnoLayerLinearMap θ.weight θ.multiplier).comp R)
+      (fun θ' hθ' ↦ hlayers θ' (List.mem_cons_of_mem θ hθ'))
+
+private lemma zmodMulShift_bijective (M : ℕ) [NeZero M] :
+    Function.Bijective (ZMod.stdAddChar.mulShift : ZMod M → AddChar (ZMod M) ℂ) := by
+  have hinj : Function.Injective (ZMod.stdAddChar.mulShift : ZMod M → AddChar (ZMod M) ℂ) := by
+    intro k₁ k₂ hk
+    by_contra hne
+    have hprim := ZMod.isPrimitive_stdAddChar M (sub_ne_zero.mpr hne)
+    have hsum0 : (∑ x : ZMod M, ZMod.stdAddChar.mulShift (k₁ - k₂) x) = 0 :=
+      AddChar.sum_eq_zero_of_ne_one hprim
+    have h1 : ∀ x : ZMod M, ZMod.stdAddChar.mulShift (k₁ - k₂) x = 1 := fun x ↦ by
+      have hkx := DFunLike.congr_fun hk x
+      rw [AddChar.mulShift_apply, AddChar.mulShift_apply] at hkx
+      rw [AddChar.mulShift_apply, show (k₁ - k₂) * x = k₁ * x + -(k₂ * x) by ring,
+        AddChar.map_add_eq_mul, hkx, ← AddChar.map_add_eq_mul, add_neg_cancel,
+        AddChar.map_zero_eq_one]
+    have hM : (M : ℂ) = 0 := by
+      simpa [h1, ZMod.card] using hsum0
+    exact (Nat.cast_ne_zero.mpr (NeZero.ne M)) hM
+  exact (Fintype.bijective_iff_injective_and_card _).mpr
+    ⟨hinj, (AddChar.card_eq (α := ZMod M)).symm⟩
+
+/-- Canonical equivalence between `ZMod M` and its Pontryagin dual `AddChar (ZMod M) ℂ` via
+`ZMod.stdAddChar.mulShift`. -/
+noncomputable def zmodDualEquiv (M : ℕ) [NeZero M] : ZMod M ≃ AddChar (ZMod M) ℂ :=
+  Equiv.ofBijective ZMod.stdAddChar.mulShift (zmodMulShift_bijective M)
+
+/-- Lift a 1D scalar `FnoLayerParams M` into a 1-channel `MultiFnoLayerParams (ZMod M) 1`. -/
+noncomputable def MultiFnoLayerParams.ofScalar {M : ℕ} [NeZero M]
+    (θ : FnoLayerParams M) : MultiFnoLayerParams (ZMod M) 1 where
+  weight := Matrix.of fun _ _ ↦ θ.weight
+  bias := fun x _ ↦ θ.bias x
+  multiplier := fun χ ↦ Matrix.of fun _ _ ↦ θ.multiplier ((zmodDualEquiv M).symm χ)
+
+/-- Exact specialization: evaluating `multiFnoLayer` on `ZMod M` with `C = 1` channel recovers
+the 1D scalar `fnoLayer`. -/
+theorem multiFnoLayer_zmod_one_eq_fnoLayer {M : ℕ} [NeZero M]
+    (σ : ℂ → ℂ) (w : ℂ) (b P : ZMod M → ℂ) (u : ZMod M → ℂ) (x : ZMod M) :
+    multiFnoLayer (fun (v : Fin 1 → ℂ) _ ↦ σ (v 0)) (Matrix.of fun _ _ ↦ w) (fun z _ ↦ b z)
+      (fun χ ↦ Matrix.of fun _ _ ↦ P ((zmodDualEquiv M).symm χ)) (fun y _ ↦ u y) x 0 =
+      fnoLayer σ w b P u x := by
+  simp only [multiFnoLayer_apply, fnoLayer_apply, Pi.add_apply]
+  congr 1
+  have hmulVec : (Matrix.of fun (_ _ : Fin 1) ↦ w).mulVec (fun _ ↦ u x) 0 = w * u x := by
+    simp [Matrix.mulVec, dotProduct]
+  have hidft :
+      AddChar.dftInv
+        (fun χ : AddChar (ZMod M) ℂ ↦
+          (Matrix.of fun (_ _ : Fin 1) ↦ P ((zmodDualEquiv M).symm χ)).mulVec
+            (AddChar.dft (fun y _ ↦ u y) χ)) x 0 =
+      idft (fun k ↦ P k * dft u k) x := by
+    rw [AddChar.dftInv_apply, Pi.smul_apply, Finset.sum_apply, smul_eq_mul, idft_apply]
+    have hsum :
+        (∑ χ : AddChar (ZMod M) ℂ,
+          (χ x • (Matrix.of fun (_ _ : Fin 1) ↦ P ((zmodDualEquiv M).symm χ)).mulVec
+            (AddChar.dft (fun y _ ↦ u y) χ)) 0) =
+        ∑ k : ZMod M, (P k * dft u k) * (M : ℂ) * idftBasis M k x := by
+      rw [← (zmodDualEquiv M).sum_comp]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      have hχ : zmodDualEquiv M k = ZMod.stdAddChar.mulShift k := rfl
+      have hsymm : (zmodDualEquiv M).symm (zmodDualEquiv M k) = k :=
+        (zmodDualEquiv M).symm_apply_apply k
+      have hdft0 :
+          AddChar.dft (fun y (_ : Fin 1) ↦ u y) (ZMod.stdAddChar.mulShift k) 0 = dft u k := by
+        rw [dft_eq_addChar_dft, AddChar.dft_apply, AddChar.dft_apply]
+        simp [Finset.sum_apply]
+      simp only [Pi.smul_apply, smul_eq_mul, Matrix.mulVec, dotProduct, Matrix.of_apply,
+        Fin.sum_univ_one]
+      rw [hsymm, hχ, hdft0, idftBasis_eq_inv_mul_stdAddChar, AddChar.mulShift_apply, mul_comm k x]
+      have hM : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne M)
+      field_simp [hM]
+    rw [hsum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    have hM : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne M)
+    rw [ZMod.card]; field_simp [hM]
+  rw [hmulVec, hidft]
+
+/-- Exact specialization: iterating `multiFnoEval` on `ZMod M` with `C_in = C = C_out = 1`
+recovers the 1D scalar `fnoEval`. -/
+theorem multiFnoEval_zmod_one_eq_fnoEval {M : ℕ} [NeZero M] (σ : ℂ → ℂ)
+    (liftOp projOp : (ZMod M → ℂ) → (ZMod M → ℂ))
+    (layers : List (FnoLayerParams M)) (u : ZMod M → ℂ) (x : ZMod M) :
+    multiFnoEval (fun (v : Fin 1 → ℂ) _ ↦ σ (v 0))
+      (fun (v : ZMod M → Fin 1 → ℂ) z (_ : Fin 1) ↦ liftOp (fun y ↦ v y 0) z)
+      (fun (v : ZMod M → Fin 1 → ℂ) z (_ : Fin 1) ↦ projOp (fun y ↦ v y 0) z)
+      (layers.map MultiFnoLayerParams.ofScalar) (fun y (_ : Fin 1) ↦ u y) x 0 =
+      fnoEval σ liftOp projOp layers u x := by
+  induction layers generalizing liftOp with
+  | nil => simp [multiFnoEval_nil, fnoEval_nil]
+  | cons θ rest ih =>
+    simp only [List.map_cons, multiFnoEval_cons, fnoEval_cons]
+    have hstep : (fun (w : ZMod M → Fin 1 → ℂ) (z : ZMod M) (_ : Fin 1) ↦
+        (θ.eval σ (liftOp fun y ↦ w y 0)) z) =
+        fun (w : ZMod M → Fin 1 → ℂ) ↦
+          (MultiFnoLayerParams.ofScalar θ).eval (fun (v : Fin 1 → ℂ) _ ↦ σ (v 0))
+            (fun z (_ : Fin 1) ↦ liftOp (fun y ↦ w y 0) z) := by
+      ext w z i
+      fin_cases i
+      exact (multiFnoLayer_zmod_one_eq_fnoLayer σ θ.weight θ.bias θ.multiplier
+        (liftOp fun y ↦ w y 0) z).symm
+    rw [← hstep]
+    exact ih (fun v ↦ θ.eval σ (liftOp v))
+
+/-- Concrete 2D multi-channel witness on `TorusGrid (fun _ : Fin 2 ↦ 2)` ($\mathbb{Z}/2\mathbb{Z}
+\times \mathbb{Z}/2\mathbb{Z}$) with lifting $C_{\mathrm{in}} = 1 \to C = 2$, channel-mixing
+local weight matrix $W$, spatially varying bias $b$, spectral matrix multiplier $P$, and
+projection $C = 2 \to C_{\mathrm{out}} = 2$. -/
+theorem multiFnoEval_torus2x2_twoChannel_witness :
+    let G := TorusGrid (fun _ : Fin 2 ↦ 2)
+    let R : (G → Fin 1 → ℂ) →ₗ[ℂ] (G → Fin 2 → ℂ) :=
+      { toFun := fun v x ↦ ![v x 0, 2 * v x 0]
+        map_add' := fun v₁ v₂ ↦ by ext x i; fin_cases i <;> simp [mul_add]
+        map_smul' := fun r v ↦ by ext x i; fin_cases i <;> simp; ring }
+    let Q : (G → Fin 2 → ℂ) →ₗ[ℂ] (G → Fin 2 → ℂ) := LinearMap.id
+    let θ : MultiFnoLayerParams G 2 :=
+      { weight := !![1, 2; 0, 1]
+        bias := fun x ↦ if x = 0 then ![1, 0] else ![0, 1]
+        multiplier := fun χ ↦ if χ = 1 then !![1, 0; 0, 2] else 0 }
+    let σ : (Fin 2 → ℂ) → (Fin 2 → ℂ) := fun v c ↦ v c ^ 2
+    let u : G → Fin 1 → ℂ := fun x _ ↦ if x = 0 then 4 else 0
+    θ.weight ≠ 0 ∧ θ.bias ≠ 0 ∧ θ.multiplier ≠ 0 ∧
+      multiFnoEval σ R Q [θ] u 0 0 = 484 ∧
+      multiFnoEval σ R Q [θ] u 0 1 = 144 ∧
+      IsLinearMap ℂ (multiFnoEval id R Q [⟨θ.weight, 0, θ.multiplier⟩]) := by
+  dsimp only
+  let G := TorusGrid (fun _ : Fin 2 ↦ 2)
+  let R : (G → Fin 1 → ℂ) →ₗ[ℂ] (G → Fin 2 → ℂ) :=
+    { toFun := fun v x ↦ ![v x 0, 2 * v x 0]
+      map_add' := fun v₁ v₂ ↦ by ext x i; fin_cases i <;> simp [mul_add]
+      map_smul' := fun r v ↦ by ext x i; fin_cases i <;> simp; ring }
+  let Q : (G → Fin 2 → ℂ) →ₗ[ℂ] (G → Fin 2 → ℂ) := LinearMap.id
+  let θ : MultiFnoLayerParams G 2 :=
+    { weight := !![1, 2; 0, 1]
+      bias := fun x ↦ if x = 0 then ![1, 0] else ![0, 1]
+      multiplier := fun χ ↦ if χ = 1 then !![1, 0; 0, 2] else 0 }
+  let σ : (Fin 2 → ℂ) → (Fin 2 → ℂ) := fun v c ↦ v c ^ 2
+  let u : G → Fin 1 → ℂ := fun x _ ↦ if x = 0 then 4 else 0
+  have hw_ne : θ.weight ≠ 0 := fun h0 ↦ by
+    have h00 := congrFun (congrFun h0 0) 0; simp [θ] at h00
+  have hb_ne : θ.bias ≠ 0 := fun h0 ↦ by
+    have h00 := congrFun (congrFun h0 0) 0; simp [θ] at h00
+  have hm_ne : θ.multiplier ≠ 0 := fun h0 ↦ by
+    have h00 := congrFun (congrFun (congrFun h0 1) 0) 0; simp [θ] at h00
+  have hcard : Fintype.card G = 4 := by
+    dsimp only [G]
+    rw [Fintype.card_pi]
+    simp [ZMod.card]
+  have hdft1 : AddChar.dft (R u) (1 : AddChar G ℂ) = ![4, 8] := by
+    ext c
+    rw [AddChar.dft_apply]
+    simp only [one_apply, one_smul, Finset.sum_apply]
+    rw [Finset.sum_eq_single (0 : G)]
+    · fin_cases c
+      · simp [R, u]
+      · simp [R, u]; norm_num
+    · intro x _ hx; fin_cases c <;> simp [R, u, hx]
+    · intro h0; exact absurd (Finset.mem_univ 0) h0
+  have hidft : AddChar.dftInv (fun k ↦ (θ.multiplier k).mulVec (AddChar.dft (R u) k)) 0 =
+      ![1, 4] := by
+    rw [AddChar.dftInv_apply]
+    have hsum : (∑ χ : AddChar G ℂ, χ 0 • (θ.multiplier χ).mulVec (AddChar.dft (R u) χ)) =
+        (!![1, 0; 0, 2] : Matrix (Fin 2) (Fin 2) ℂ).mulVec ![4, 8] := by
+      rw [Finset.sum_eq_single (1 : AddChar G ℂ)]
+      · rw [hdft1]; simp [θ]
+      · intro χ _ hχ; simp [θ, hχ]
+      · intro h1; exact absurd (Finset.mem_univ 1) h1
+    rw [hsum, hcard]
+    ext c
+    fin_cases c
+    · simp
+    · simp; norm_num
+  have hev0 : multiFnoEval σ R Q [θ] u 0 0 = 484 := by
+    simp only [multiFnoEval_cons, multiFnoEval_nil, MultiFnoLayerParams.eval_apply,
+      multiFnoLayer_apply, Q, LinearMap.id_apply, σ]
+    rw [hidft]
+    simp only [Pi.add_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+      θ, R, u, ↓reduceIte, LinearMap.coe_mk, AddHom.coe_mk]
+    norm_num
+  have hev1 : multiFnoEval σ R Q [θ] u 0 1 = 144 := by
+    simp only [multiFnoEval_cons, multiFnoEval_nil, MultiFnoLayerParams.eval_apply,
+      multiFnoLayer_apply, Q, LinearMap.id_apply, σ]
+    rw [hidft]
+    simp only [Pi.add_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+      θ, R, u, ↓reduceIte, LinearMap.coe_mk, AddHom.coe_mk]
+    norm_num
+  have hlin : IsLinearMap ℂ (multiFnoEval id R Q [⟨θ.weight, 0, θ.multiplier⟩]) :=
+    multiFnoEval_id_zero_bias_linear R Q _ (fun θ' hθ' ↦ by
+      simp only [List.mem_singleton] at hθ'; subst hθ'; rfl)
+  exact ⟨hw_ne, hb_ne, hm_ne, hev0, hev1, hlin⟩
 
 end FNOArchitecture
 

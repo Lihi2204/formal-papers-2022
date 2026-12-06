@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Aydin, Nazim I. Mahmudov, "The
-   $\mu$-neutral fractional multi-delayed differential equations", arXiv:2206.10002,
+   $\mu$-neutral fractional multi-delayed differential equations", arXiv:2206.10002v1,
    https://arxiv.org/abs/2206.10002. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ Aydin and Nazim I. Mahmudov, *The $\mu$-neutral fractional multi-delayed differe
   **arbitrary noncommutative** operators $A_m, B$.
 - `isLinearNeutralSol_hom_history_of_const`, `isLinearNeutralSol_hom_history_of_le_delay`,
   `isLinearNeutralSol_hom_history_of_lt_delay`, & `isLinearNeutralSol_hom_history_of_zero_neutral`:
-  repaired **Theorem 8** (`\label{thmessential2}`, `main.tex:410-416`) for `homHistoryKernelSol` on
+  repaired **Theorem 8** (`main.tex:410-416`) for `homHistoryKernelSol` on
   affine scales $\mu$, valid for constant history $\varphi \equiv v$ on arbitrary $T \ge 0$ and
   noncommutative $A_m, B, F_m$, for $C^1([-r, 0], E)$ history $\varphi$ when $T \le r_m$
   (including $T = r_m$) and noncommutative $A_m, B, F_m$, and for $C^1([-r, 0], E)$ history
@@ -43,7 +43,7 @@ Aydin and Nazim I. Mahmudov, *The $\mu$-neutral fractional multi-delayed differe
   `isSemilinearNeutralSol_iff_variationOfConstants_of_const`,
   `isSemilinearNeutralSol_iff_variationOfConstants_of_le_delay`, &
   `isSemilinearNeutralSol_iff_variationOfConstants_of_zero_neutral`: repaired **Corollary 9**
-  (`\label{soncor}`, `main.tex:456-463`) for linear and semilinear systems on affine scales $\mu$.
+  (`main.tex:456-463`) for linear and semilinear systems on affine scales $\mu$.
 -/
 
 namespace Papers.arxiv_2206_10002
@@ -69,7 +69,7 @@ theorem continuousOn_constHistoryKernelSol {α T : ℝ} {μ : ℝ → ℝ} {d : 
     ContinuousOn (constHistoryKernelSol A B F r μ α φ) (Icc (-delayRadius r) T) :=
   continuousOn_constHistoryKernelSol_aux A B F hα0 hT hμ hr hφ
 
-/-- **Theorem 8** (`\label{thmessential2}`, `main.tex:410-416`, constant initial history on
+/-- **Theorem 8** (`main.tex:410-416`, constant initial history on
 arbitrary $[0, T]$): for any constant initial history $\varphi(t) \equiv v$, any $T \ge 0$, any
 strictly increasing affine scale $\mu$, and **arbitrary noncommutative** operators $A_m, B, F_m$,
 `homHistoryKernelSol A B F r μ α (fun _ ↦ v)` is an exact solution of the homogeneous linear
@@ -100,7 +100,7 @@ theorem isLinearNeutralSol_const_history {α T : ℝ} {μ : ℝ → ℝ} {d : �
     ext t; rw [homHistoryKernelSol_def]; split_ifs with ht <;> simp [psiCaputoDeriv_const]
   rwa [heq] at hsol
 
-/-- **Theorem 8** (`\label{thmessential2}`, `main.tex:410-416`, repaired on `[0, T]` with
+/-- **Theorem 8** (`main.tex:410-416`, repaired on `[0, T]` with
 $T \le r_m$): for any $C^1([-r, 0], E)$ initial history $\varphi$ (including $\varphi(0) \ne 0$),
 any strictly increasing affine scale $\mu$, and **arbitrary noncommutative** operators
 $A_m, B, F_m$, `homHistoryKernelSol` is an exact solution of the homogeneous linear $\mu$-neutral
@@ -113,7 +113,7 @@ theorem isLinearNeutralSol_hom_history_of_le_delay {α T : ℝ} {μ : ℝ → �
     IsLinearNeutralSol α T μ r A B F φ 0 (homHistoryKernelSol A B F r μ α φ) :=
   isLinearNeutralSol_hom_history_of_le_delay_aux A B F hα0 hα1 hT hμ hr hTr hφ
 
-/-- **Theorem 8** (`\label{thmessential2}`, `main.tex:410-416`, repaired on `[0, T]` with
+/-- **Theorem 8** (`main.tex:410-416`, repaired on `[0, T]` with
 $T < r_m$): for any $C^1([-r, 0], E)$ initial history $\varphi$ (including $\varphi(0) \ne 0$),
 any strictly increasing affine scale $\mu$, and **arbitrary noncommutative** operators
 $A_m, B, F_m$, `homHistoryKernelSol` is an exact solution of the homogeneous linear $\mu$-neutral
@@ -126,7 +126,7 @@ theorem isLinearNeutralSol_hom_history_of_lt_delay {α T : ℝ} {μ : ℝ → �
     IsLinearNeutralSol α T μ r A B F φ 0 (homHistoryKernelSol A B F r μ α φ) :=
   isLinearNeutralSol_hom_history_of_le_delay A B F hα0 hα1 hT hμ hr (fun m ↦ (hTr m).le) hφ
 
-/-- **Theorem 8** (`\label{thmessential2}`, `main.tex:410-416`, repaired for non-neutral systems
+/-- **Theorem 8** (`main.tex:410-416`, repaired for non-neutral systems
 $A = 0$ on arbitrary $[0, T]$): for any $C^1([-r, 0], E)$ initial history $\varphi$ (including
 $\varphi(0) \ne 0$), any $T \ge 0$, any strictly increasing affine scale $\mu$, and **arbitrary
 noncommutative** operators $B, F_m$, `homHistoryKernelSol 0 B F r μ α φ` is an exact solution of
@@ -144,7 +144,7 @@ theorem isLinearNeutralSol_hom_history_of_zero_neutral {α T : ℝ} {μ : ℝ �
       simp [neutralDiff_def, constHistoryKernelSol_of_nonneg 0 B F r μ hα0 hr _ ht.1])
     (fun _ _ _ ↦ rfl)
 
-/-- **Corollary 9** (`\label{soncor}`, `main.tex:456-463`, constant initial history on arbitrary
+/-- **Corollary 9** (`main.tex:456-463`, constant initial history on arbitrary
 $[0, T]$): the three-term variation-of-constants formula `variationOfConstantsSol` is an exact
 solution of the nonhomogeneous linear $\mu$-neutral fractional multi-delayed system with constant
 initial history $\varphi(t) \equiv v$ and continuous forcing $g$ on any strictly increasing affine
@@ -160,7 +160,7 @@ theorem isLinearNeutralSol_variationOfConstants_of_const {α T : ℝ} {μ : ℝ 
     (isLinearNeutralSol_inhom_of_isAffineScale A B F hα0 hα1 hT hμ hr hg)
   rwa [add_zero, zero_add] at hsum
 
-/-- **Corollary 9** (`\label{soncor}`, `main.tex:456-463`, repaired on `[0, T]` with $T \le r_m$):
+/-- **Corollary 9** (`main.tex:456-463`, repaired on `[0, T]` with $T \le r_m$):
 the three-term variation-of-constants formula `variationOfConstantsSol` is an exact solution of
 the nonhomogeneous linear $\mu$-neutral fractional multi-delayed system with history $\varphi$
 and continuous forcing $g$ on any strictly increasing affine scale $\mu$, for **arbitrary
@@ -176,7 +176,7 @@ theorem isLinearNeutralSol_variationOfConstants_of_le_delay {α T : ℝ} {μ : �
     (isLinearNeutralSol_inhom_of_isAffineScale A B F hα0 hα1 hT hμ hr hg)
   rwa [add_zero, zero_add] at hsum
 
-/-- **Corollary 9** (`\label{soncor}`, `main.tex:456-463`, repaired on `[0, T]` with $T < r_m$):
+/-- **Corollary 9** (`main.tex:456-463`, repaired on `[0, T]` with $T < r_m$):
 the three-term variation-of-constants formula `variationOfConstantsSol` is an exact solution of
 the nonhomogeneous linear $\mu$-neutral fractional multi-delayed system with history $\varphi$
 and continuous forcing $g$ on any strictly increasing affine scale $\mu$, for **arbitrary
@@ -190,7 +190,7 @@ theorem isLinearNeutralSol_variationOfConstants_of_lt_delay {α T : ℝ} {μ : �
   isLinearNeutralSol_variationOfConstants_of_le_delay A B F hα0 hα1 hT hμ hr
     (fun m ↦ (hTr m).le) hφ hg
 
-/-- **Corollary 9** (`\label{soncor}`, `main.tex:456-463`, repaired for non-neutral systems
+/-- **Corollary 9** (`main.tex:456-463`, repaired for non-neutral systems
 $A = 0$ on arbitrary $[0, T]$): `variationOfConstantsSol 0 B F r μ α φ g` is an exact solution
 of the nonhomogeneous linear $\mu$-fractional multi-delayed system with history $\varphi$ and
 continuous forcing $g$ on any strictly increasing affine scale $\mu$, for **arbitrary
@@ -246,7 +246,7 @@ private lemma isSemilinearNeutralSol_iff_variationOfConstants_of_linearSol {α T
     exact Finset.sum_congr rfl fun m _ ↦ by
       rw [heq ⟨by linarith [hs.1, le_delayRadius r m], by linarith [hs.2.le.trans ht.2, hr m]⟩]
 
-/-- **Corollary 9** (`\label{soncor}`, `main.tex:456-463`, semilinear fixed-point equivalence on
+/-- **Corollary 9** (`main.tex:456-463`, semilinear fixed-point equivalence on
 $C([-r, T], E)$ for constant initial history $\varphi(t) \equiv v$ on arbitrary $[0, T]$): a
 continuous trajectory $w \in C([-r, T], E)$ solves the semilinear system on $[-r, T]$ with
 constant history $v$ if and only if $w$ agrees on $[-r, T]$ with the three-term
@@ -266,7 +266,7 @@ theorem isSemilinearNeutralSol_iff_variationOfConstants_of_const {α T : ℝ} {�
     (hμ.isFractionalScale 0 T) hr hg hw_cont fun hg_w ↦
       isLinearNeutralSol_variationOfConstants_of_const A B F v hα0 hα1 hT hμ hr hg_w
 
-/-- **Corollary 9** (`\label{soncor}`, `main.tex:456-463`, semilinear fixed-point equivalence on
+/-- **Corollary 9** (`main.tex:456-463`, semilinear fixed-point equivalence on
 $C([-r, T], E)$ for $T \le r_m$): a continuous trajectory $w \in C([-r, T], E)$ solves the
 semilinear system on $[-r, T]$ if and only if $w$ agrees on $[-r, T]$ with the three-term
 variation-of-constants integral operator
@@ -286,7 +286,7 @@ theorem isSemilinearNeutralSol_iff_variationOfConstants_of_le_delay {α T : ℝ}
     (hμ.isFractionalScale 0 T) hr hg hw_cont fun hg_w ↦
       isLinearNeutralSol_variationOfConstants_of_le_delay A B F hα0 hα1 hT hμ hr hTr hφ hg_w
 
-/-- **Corollary 9** (`\label{soncor}`, `main.tex:456-463`, semilinear fixed-point equivalence on
+/-- **Corollary 9** (`main.tex:456-463`, semilinear fixed-point equivalence on
 $C([-r, T], E)$ for $A = 0$ on arbitrary $[0, T]$): a continuous trajectory $w \in C([-r, T], E)$
 solves the semilinear system on $[-r, T]$ if and only if $w$ agrees on $[-r, T]$ with the
 three-term variation-of-constants integral operator

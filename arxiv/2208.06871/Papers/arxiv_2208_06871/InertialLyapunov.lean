@@ -61,9 +61,9 @@ one-step dissipation estimates under standard Lean axioms in Izuchukwu, Reich, S
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`,
-lines 409–612):
-- `\label{AL2}` (lines 412–419, inertial anchored FRB splitting with constant $\bar{\vartheta}$):
+Anchored to `IRST.tex` (`arXiv:2208.06871v4`, lines 409–612):
+- Algorithm 4.1 (`IRST.tex:412-419`, inertial anchored FRB splitting with constant
+  $\bar{\vartheta}$):
   `inertialAnchoredFRBState`, `inertialAnchoredFRBState_def`, `inertialAnchoredFRBState_zero`,
   `inertialAnchoredFRBState_succ`, `inertialAnchoredFRBSeq`, `inertialAnchoredFRBSeq_def`,
   `inertialAnchoredFRBSeq_zero`, `inertialAnchoredFRBSeq_one`, `inertialAnchoredFRBSeq_add_two`,
@@ -71,8 +71,8 @@ lines 409–612):
   `inertialAnchoredFRBStep_def`, `inertialAnchoredFRBStep_zero`, `inertialAnchoredFRBStep_one`,
   `inertialAnchoredFRBStep_add_two`, `inertialAnchoredFRBStep_succ_of_one_le`,
   `inertialAnchoredFRBStep_pos`, `exists_tendsto_inertialAnchoredFRBStep`.
-- Remark 4.4 and `\label{AL3}` (lines 565–582, variable-inertial anchored FRB splitting and
-  reduction of `\label{AL2}` to $\vartheta_n \equiv \bar{\vartheta}$):
+- Remark 4.4 and Algorithm 4.5 (`IRST.tex:565-582`, variable-inertial anchored FRB splitting and
+  reduction of Algorithm 4.1 to $\vartheta_n \equiv \bar{\vartheta}$):
   `varInertialAnchoredFRBState`, `varInertialAnchoredFRBState_def`,
   `varInertialAnchoredFRBState_zero`, `varInertialAnchoredFRBState_succ`,
   `varInertialAnchoredFRBSeq`, `varInertialAnchoredFRBSeq_def`, `varInertialAnchoredFRBSeq_zero`,
@@ -83,8 +83,8 @@ lines 409–612):
   `varInertialAnchoredFRBStep_succ_of_one_le`, `inertialAnchoredFRBState_eq_varInertial`,
   `inertialAnchoredFRBSeq_eq_varInertial`, `inertialAnchoredFRBStep_eq_varInertial`,
   `varInertialAnchoredFRBStep_pos`, `exists_tendsto_varInertialAnchoredFRBStep`.
-- Lyapunov energy $\hat{t}_n$ and one-step dissipation in `\label{lem2}`, and
-  `\label{THM3}` (`\eqref{M3}`–`\eqref{b8}`, lines 432–486, 586–611):
+- Lyapunov energy $\hat{t}_n$ and one-step dissipation in Lemma 4.2 and Theorem 4.6
+  (`IRST.tex:429-488, 586-611`, Eqs. (4.1), (4.4), (4.7), and (4.15)):
   `varInertialLyapunov`, `varInertialLyapunov_def`, `varInertialLyapunov_apply`,
   `varInertialLyapunov_lower_bound`, `varInertialLyapunov_succ_le`,
   `eventually_varInertial_dissipation`.
@@ -228,17 +228,21 @@ theorem inertialAnchoredFRBSeq_succ_of_one_le (S : H → Set H) (T : H → H)
 @[simp, grind =] theorem inertialAnchoredFRBStep_add_two (S : H → Set H) (T : H → H)
     (ϑBar rBar δ₀ δ₁ : ℝ) (σ c : ℕ → ℝ) (vHat w₀ w₁ : H) (m : ℕ) :
     inertialAnchoredFRBStep S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁ (m + 2) =
-      let w := inertialAnchoredFRBSeq S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁
-      let δ := inertialAnchoredFRBStep S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁
-      adaptiveFRBStepUpdate T rBar (w (m + 1)) (w (m + 2)) (δ (m + 1)) (c (m + 1)) := by rfl
+      adaptiveFRBStepUpdate T rBar
+        (inertialAnchoredFRBSeq S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁ (m + 1))
+        (inertialAnchoredFRBSeq S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁ (m + 2))
+        (inertialAnchoredFRBStep S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁ (m + 1))
+        (c (m + 1)) := by
+  rfl
 
 /-- One-step recurrence for `inertialAnchoredFRBStep` for every $n \ge 1$. -/
 theorem inertialAnchoredFRBStep_succ_of_one_le (S : H → Set H) (T : H → H)
     (ϑBar rBar δ₀ δ₁ : ℝ) (σ c : ℕ → ℝ) (vHat w₀ w₁ : H) {n : ℕ} (hn : 1 ≤ n) :
     inertialAnchoredFRBStep S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁ (n + 1) =
-      let w := inertialAnchoredFRBSeq S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁
-      let δ := inertialAnchoredFRBStep S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁
-      adaptiveFRBStepUpdate T rBar (w n) (w (n + 1)) (δ n) (c n) := by
+      adaptiveFRBStepUpdate T rBar
+        (inertialAnchoredFRBSeq S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁ n)
+        (inertialAnchoredFRBSeq S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁ (n + 1))
+        (inertialAnchoredFRBStep S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁ n) (c n) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   exact inertialAnchoredFRBStep_add_two S T ϑBar rBar δ₀ δ₁ σ c vHat w₀ w₁ m
 
@@ -364,17 +368,21 @@ theorem varInertialAnchoredFRBSeq_succ_of_one_le (S : H → Set H) (T : H → H)
 @[simp, grind =] theorem varInertialAnchoredFRBStep_add_two (S : H → Set H) (T : H → H)
     (ϑ : ℕ → ℝ) (rBar δ₀ δ₁ : ℝ) (σ c : ℕ → ℝ) (vHat w₀ w₁ : H) (m : ℕ) :
     varInertialAnchoredFRBStep S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁ (m + 2) =
-      let w := varInertialAnchoredFRBSeq S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁
-      let δ := varInertialAnchoredFRBStep S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁
-      adaptiveFRBStepUpdate T rBar (w (m + 1)) (w (m + 2)) (δ (m + 1)) (c (m + 1)) := by rfl
+      adaptiveFRBStepUpdate T rBar
+        (varInertialAnchoredFRBSeq S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁ (m + 1))
+        (varInertialAnchoredFRBSeq S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁ (m + 2))
+        (varInertialAnchoredFRBStep S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁ (m + 1))
+        (c (m + 1)) := by
+  rfl
 
 /-- One-step recurrence for `varInertialAnchoredFRBStep` for every $n \ge 1$. -/
 theorem varInertialAnchoredFRBStep_succ_of_one_le (S : H → Set H) (T : H → H)
     (ϑ : ℕ → ℝ) (rBar δ₀ δ₁ : ℝ) (σ c : ℕ → ℝ) (vHat w₀ w₁ : H) {n : ℕ} (hn : 1 ≤ n) :
     varInertialAnchoredFRBStep S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁ (n + 1) =
-      let w := varInertialAnchoredFRBSeq S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁
-      let δ := varInertialAnchoredFRBStep S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁
-      adaptiveFRBStepUpdate T rBar (w n) (w (n + 1)) (δ n) (c n) := by
+      adaptiveFRBStepUpdate T rBar
+        (varInertialAnchoredFRBSeq S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁ n)
+        (varInertialAnchoredFRBSeq S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁ (n + 1))
+        (varInertialAnchoredFRBStep S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁ n) (c n) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   exact varInertialAnchoredFRBStep_add_two S T ϑ rBar δ₀ δ₁ σ c vHat w₀ w₁ m
 

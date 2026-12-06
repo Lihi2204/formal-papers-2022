@@ -50,9 +50,9 @@ statements under standard Lean axioms, instantiated on the canonical paper carri
 
 ## Source correspondence
 
-- **Section 3.2 (`main.tex:672–679`)**: unguarded Blocker Construction Lemma (Lemma 3.3) omitting
+- **Section 3.2 (`main.tex:666–673`)**: unguarded Blocker Construction Lemma (Lemma 3.3) omitting
   `n ≥ n₀(d)` (repaired in `Papers.arxiv_2208_06858.exists_dictBlockers`).
-- **Section 4 (`main.tex:835–839`)**: proof of Theorem 4.2 requiring `S` to avoid heads
+- **Section 4 (`main.tex:812–816`)**: proof of Theorem 4.2 requiring `S` to avoid heads
   rather than tails (repaired in `Papers.arxiv_2208_06858.maxIndepHittingNum_shiftGraph`).
 -/
 

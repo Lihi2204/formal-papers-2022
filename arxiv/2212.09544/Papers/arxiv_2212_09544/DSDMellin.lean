@@ -23,14 +23,13 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 # Mellin Transform Factorization of the DSD Prior
 
 Formalizes the Mellin transforms of `Gamma(α̃, β̃)` and `dsdPDFReal` and their multiplicative
-convolution factorization (`\eqref{eq:mellin_rel}`, `3_Balanced_priors.tex` line 156) from
+convolution factorization (Eq. (22), `3_Balanced_priors.tex` line 156) from
 Gardini, Greco, and Trivisano (`arXiv:2212.09544v1`) under standard Lean axioms.
 
 ## Main results
 
 * `hasMellin_gammaPDFReal`, `hasMellin_dsdPDFReal`,
-  `mellin_mellinMulConv_gammaPDFReal_dsdPDFReal`: Mellin transform identities for Theorem 3.1
-  (`thm:balpri`).
+  `mellin_mellinMulConv_gammaPDFReal_dsdPDFReal`: Mellin transform identities for Theorem 3.1.
 -/
 
 public section
@@ -42,8 +41,7 @@ namespace Papers.arxiv_2212_09544
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Real Topology
 
-/-- Mellin transform of the Gamma density `Gamma(α̃, β̃)` on `1 - α̃ < Re(z)`
-(`\eqref{eq:mellin_gamma}`). -/
+/-- Mellin transform of the Gamma density `Gamma(α̃, β̃)` on `1 - α̃ < Re(z)` (Eq. (8)). -/
 theorem hasMellin_gammaPDFReal
     {αTilde βTilde : ℝ} (hβT : 0 < βTilde)
     {z : ℂ} (hz : 1 - αTilde < z.re) :
@@ -315,7 +313,7 @@ theorem hasMellin_dsdPDFReal
   exact hF_ana.eqOn_of_preconnected_of_frequently_eq hG_ana hS_conv.isPreconnected
     h1_mem hfreq ⟨hz_bot, hz_top⟩
 
-/-- **Mellin-transform factorization of Theorem 3.1 (`\eqref{eq:mellin_rel}`)**: on the strip
+/-- **Mellin-transform factorization of Theorem 3.1 (Eq. (22))**: on the strip
 `max (1 - p) (1 - α) < Re(z) < 1 + q`, the Mellin transform of the multiplicative convolution of
 `Gamma(α̃, β̃)` and `f_{σ²}^{DSD}` equals the product of their Mellin transforms and matches the
 Mellin transform of `₂ℱ₀(α, β / b, p, q)`. -/

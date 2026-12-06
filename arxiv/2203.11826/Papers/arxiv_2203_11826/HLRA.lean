@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiaki Takata, Ryoma Senda, Hiroyuki
    Seki, "Reduction of Register Pushdown Systems with Freshness Property to Pushdown Systems in
-   LTL Model Checking", arXiv:2203.11826, https://arxiv.org/abs/2203.11826, DOI:
+   LTL Model Checking", arXiv:2203.11826v1, https://arxiv.org/abs/2203.11826, DOI:
    https://doi.org/10.1587/transinf.2022EDL8030. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 # Concrete `k`-RA Instances and High-Level 7-Register Automaton Compiler
 
 Infrastructure for the unconditional proof of register automaton universality undecidability
-(Neven, Schwentick, and Vianu 2004, Theorem 5.1, cited in `arXiv:2203.11826`, `main.tex:834-839`)
+(Neven, Schwentick, and Vianu 2004, Theorem 5.1, cited in `arXiv:2203.11826v1`, `main.tex:834-839`)
 and Theorem 1 (`th:undecidable`, `main.tex:829-877`).
 
 ## Main definitions
@@ -560,7 +560,7 @@ structure HLRA : Type where
 /-- Acceptance of the empty word in an `HLRA`. -/
 theorem HLRA.accepts_nil_iff (H : HLRA) (q r₁ r₂ : ℕ) :
     H.Accepts q r₁ r₂ [] ↔ q < H.numStates ∧ q ∈ H.acceptStates :=
-  Iff.rfl
+  by rfl
 
 /-- Acceptance of a non-empty word `d :: w` in an `HLRA`. -/
 theorem HLRA.accepts_cons_iff (H : HLRA) (q r₁ r₂ d : ℕ) (w : List ℕ) :
@@ -569,7 +569,7 @@ theorem HLRA.accepts_cons_iff (H : HLRA) (q r₁ r₂ d : ℕ) (w : List ℕ) :
       ∃ (g : SymGuard) (act : RegAction) (q' : ℕ),
         (q, g, act, q') ∈ H.edges ∧ g.holds r₁ r₂ d ∧
         H.Accepts q' (act.apply r₁ r₂ d).1 (act.apply r₁ r₂ d).2 w :=
-  Iff.rfl
+  by rfl
 
 /-- Compile an `HLRA` into a concrete `FinRAInstance` with `k = 7` and `θ₀ = [0,1,2,3,4,0,0]`. -/
 def HLRA.compile (H : HLRA) : FinRAInstance where

@@ -60,9 +60,11 @@ public section
 /-! ### 1. Widening Valley Landscape -/
 
 /-- The widening valley parameter space `ℝ^d × ℝ` with the Euclidean `ℓ²`-product inner product. -/
+@[nolint defsWithUnderscore]
 abbrev WVSpace (d : ℕ) := WithLp 2 (Euc d × ℝ)
 
 /-- The widening valley loss `L(u, v) = (1 / 2) * v ^ 2 * ‖u‖ ^ 2` (`eq:def_wv`). -/
+@[nolint defsWithUnderscore]
 noncomputable def wideningValleyLoss {d : ℕ} (w : WVSpace d) : ℝ :=
   (1 / 2 : ℝ) * w.ofLp.2 ^ 2 * ‖w.ofLp.1‖ ^ 2
 
@@ -207,6 +209,7 @@ theorem wideningValley_gd_fixed_of_v_eq_zero {d : ℕ} (η : ℝ) (u₀ : Euc d)
 /-! ### 2. Coupled PGD and Anti-PGD Widening Valley Dynamics -/
 
 /-- Projection of `(d + 1)`-dimensional noise to the `u ∈ ℝ^d` coordinates. -/
+@[nolint defsWithUnderscore]
 noncomputable def noiseU {d : ℕ} (ξ : Euc (d + 1)) : Euc d :=
   (EuclideanSpace.equiv (Fin d) ℝ).symm (fun i ↦ ξ i.castSucc)
 
@@ -214,6 +217,7 @@ noncomputable def noiseU {d : ℕ} (ξ : Euc (d + 1)) : Euc d :=
     noiseU ξ i = ξ i.castSucc := by rfl
 
 /-- Projection of `(d + 1)`-dimensional noise to the scalar `v ∈ ℝ` coordinate. -/
+@[nolint defsWithUnderscore]
 def noiseV {d : ℕ} (ξ : Euc (d + 1)) : ℝ := ξ (Fin.last d)
 
 @[simp] theorem noiseV_apply {d : ℕ} (ξ : Euc (d + 1)) : noiseV ξ = ξ (Fin.last d) := by rfl
@@ -304,6 +308,7 @@ theorem indepFun_past_and_noiseU_noiseV {Ω : Type*} [MeasurableSpace Ω] {d : �
   exact hind.comp hfPast hfFut
 
 /-- Exact zero-indexed PGD iterates on the widening valley (`eq:eq_tube_w`, `eq:eq_tube_v`). -/
+@[nolint defsWithUnderscore]
 noncomputable def wvPgdIterates {d : ℕ} (η : ℝ) (u₀ : Euc d) (ξ : ℕ → Euc (d + 1)) :
     ℕ → Euc d × ℝ
   | 0 => (u₀, 0)
@@ -336,6 +341,7 @@ theorem wvPgdIterates_eq_pgdIterates₀ {d : ℕ} (η : ℝ) (u₀ : Euc d) (ξ 
         Prod.snd_add, Prod.snd_sub, Prod.smul_snd, smul_eq_mul]; ring
 
 /-- Exact zero-indexed Anti-PGD iterates on the widening valley. -/
+@[nolint defsWithUnderscore]
 noncomputable def wvAntiPgdIterates {d : ℕ} (η : ℝ) (u₀ : Euc d) (ξ : ℕ → Euc (d + 1)) :
     ℕ → Euc d × ℝ
   | 0 => (u₀, 0)
@@ -395,6 +401,7 @@ theorem wvAntiPgdIterates_eq_antiPgdIterates₀ {d : ℕ} (η : ℝ) (u₀ : Euc
 
 /-- PGD iterates with the `v`-contraction factor clamped to the operating domain `D_α` range
 `[1 / 2, 1 - α ^ 2 / 2]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wvPgdClampedIterates {d : ℕ} (α η : ℝ) (u₀ : Euc d) (ξ : ℕ → Euc (d + 1)) :
     ℕ → Euc d × ℝ
   | 0 => (u₀, 0)

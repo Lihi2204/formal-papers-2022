@@ -14,8 +14,8 @@ public import PaperLib.InformationTheory.Coding.LocallyBalanced
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.NumberTheory.Real.GoldenRatio
-public import Papers.arxiv_2201_12238.Preliminaries
 
+import Papers.arxiv_2201_12238.Preliminaries
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -82,7 +82,7 @@ Formalizes the bounded-Dyck schemes, Fibonacci path counts, and minimal block-le
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12238
 
@@ -99,7 +99,7 @@ def trivialSLBEncode {k : ℕ} (x : Fin k → ZMod 2) : Fin (2 * k) → ZMod 2 :
 lemma trivialSLBEncode_apply {k : ℕ} (x : Fin k → ZMod 2) (i : Fin (2 * k)) :
     trivialSLBEncode x i =
       if i.1 % 2 = 0 then x ⟨i.1 / 2, Nat.div_lt_of_lt_mul i.2⟩
-      else 1 - x ⟨i.1 / 2, Nat.div_lt_of_lt_mul i.2⟩ :=
+      else 1 - x ⟨i.1 / 2, Nat.div_lt_of_lt_mul i.2⟩ := by
   rfl
 
 /-- At even coordinates `2 * j`, `trivialSLBEncode x` outputs `x j`. -/
@@ -125,7 +125,7 @@ def trivialSLBDecode {k : ℕ} (y : Fin (2 * k) → ZMod 2) : Fin k → ZMod 2 :
 /-- Definitional coordinate evaluation of `trivialSLBDecode`. -/
 @[simp, grind =]
 lemma trivialSLBDecode_apply {k : ℕ} (y : Fin (2 * k) → ZMod 2) (j : Fin k) :
-    trivialSLBDecode y j = y ⟨2 * j.1, by omega⟩ :=
+    trivialSLBDecode y j = y ⟨2 * j.1, by omega⟩ := by
   rfl
 
 /-- `trivialSLBDecode` is a left inverse to `trivialSLBEncode`. -/
@@ -195,15 +195,15 @@ def IsBoundedDyckWord (h : ℤ) {m : ℕ} (w : Fin m → ZMod 2) : Prop :=
 /-- Definitional unfolding of `IsBoundedDyckWord`. -/
 lemma isBoundedDyckWord_def (h : ℤ) {m : ℕ} (w : Fin m → ZMod 2) :
     IsBoundedDyckWord h w ↔
-      ∀ i : Fin (m + 1), -1 ≤ h + Coding.rdsSeq w i ∧ h + Coding.rdsSeq w i ≤ 2 :=
-  Iff.rfl
+      ∀ i : Fin (m + 1), -1 ≤ h + Coding.rdsSeq w i ∧ h + Coding.rdsSeq w i ≤ 2 := by
+  rfl
 
 /-- Characterization of `IsBoundedDyckWord`. -/
 @[simp, grind =]
 lemma isBoundedDyckWord_iff (h : ℤ) {m : ℕ} (w : Fin m → ZMod 2) :
     IsBoundedDyckWord h w ↔
-      ∀ i : Fin (m + 1), -1 ≤ h + Coding.rdsSeq w i ∧ h + Coding.rdsSeq w i ≤ 2 :=
-  Iff.rfl
+      ∀ i : Fin (m + 1), -1 ≤ h + Coding.rdsSeq w i ∧ h + Coding.rdsSeq w i ≤ 2 := by
+  rfl
 
 /-- Decidability of `IsBoundedDyckWord h` on binary words of length `m`. -/
 instance instDecidablePredIsBoundedDyckWord (h : ℤ) (m : ℕ) :
@@ -225,7 +225,7 @@ def dyckCountP (m : ℕ) : ℕ :=
   (boundedDyckWords 2 m).card
 
 /-- Definitional unfolding of `dyckCountP`. -/
-lemma dyckCountP_def (m : ℕ) : dyckCountP m = (boundedDyckWords 2 m).card :=
+lemma dyckCountP_def (m : ℕ) : dyckCountP m = (boundedDyckWords 2 m).card := by
   rfl
 
 /-- Count `q(m)` of length-`m` bounded Dyck words starting at layer `1`. -/
@@ -233,7 +233,7 @@ def dyckCountQ (m : ℕ) : ℕ :=
   (boundedDyckWords 1 m).card
 
 /-- Definitional unfolding of `dyckCountQ`. -/
-lemma dyckCountQ_def (m : ℕ) : dyckCountQ m = (boundedDyckWords 1 m).card :=
+lemma dyckCountQ_def (m : ℕ) : dyckCountQ m = (boundedDyckWords 1 m).card := by
   rfl
 
 /-- Bitwise complement `w ↦ fun i ↦ 1 - w i` on binary words of length `m`. -/
@@ -243,7 +243,7 @@ def complementWord {m : ℕ} (w : Fin m → ZMod 2) : Fin m → ZMod 2 :=
 /-- Coordinate evaluation of `complementWord`. -/
 @[simp, grind =]
 lemma complementWord_apply {m : ℕ} (w : Fin m → ZMod 2) (i : Fin m) :
-    complementWord w i = 1 - w i :=
+    complementWord w i = 1 - w i := by
   rfl
 
 /-- `complementWord` is an involution. -/
@@ -447,7 +447,7 @@ def prefixBits {s k : ℕ} (x : Fin (s * (k + 1)) → ZMod 2) : Fin (s * k) → 
 /-- Coordinate evaluation of `prefixBits`. -/
 @[simp, grind =]
 lemma prefixBits_apply {s k : ℕ} (x : Fin (s * (k + 1)) → ZMod 2) (i : Fin (s * k)) :
-    prefixBits x i = x (Fin.castAdd s i) :=
+    prefixBits x i = x (Fin.castAdd s i) := by
   rfl
 
 /-- Trailing `s`-bit block of a word of length `s * (k + 1)`. -/
@@ -457,7 +457,7 @@ def lastBits {s k : ℕ} (x : Fin (s * (k + 1)) → ZMod 2) : Fin s → ZMod 2 :
 /-- Coordinate evaluation of `lastBits`. -/
 @[simp, grind =]
 lemma lastBits_apply {s k : ℕ} (x : Fin (s * (k + 1)) → ZMod 2) (j : Fin s) :
-    lastBits x j = x (Fin.natAdd (s * k) j) :=
+    lastBits x j = x (Fin.natAdd (s * k) j) := by
   rfl
 
 @[simp]
@@ -503,7 +503,7 @@ lemma dyckLayerTable_def {s m : ℕ}
       if h = 2 then tableP
       else if h = 1 then tableQ
       else if h = 0 then fun u ↦ complementWord (tableQ u)
-      else fun u ↦ complementWord (tableP u) :=
+      else fun u ↦ complementWord (tableP u) := by
   rfl
 
 private lemma isBoundedDyckWord_dyckLayerTable {s m : ℕ}
@@ -728,7 +728,7 @@ def dyckThreeFiveTableP (u : Fin 3 → ZMod 2) : Fin 5 → ZMod 2 :=
 
 /-- Definitional unfolding of `dyckThreeFiveTableP`. -/
 lemma dyckThreeFiveTableP_def (u : Fin 3 → ZMod 2) :
-    dyckThreeFiveTableP u = dyckThreeFiveWordsP (bitsToFin3 u) :=
+    dyckThreeFiveTableP u = dyckThreeFiveWordsP (bitsToFin3 u) := by
   rfl
 
 /-- Layer-`1` encoding table for the `3k → 5k` scheme. -/
@@ -737,7 +737,7 @@ def dyckThreeFiveTableQ (u : Fin 3 → ZMod 2) : Fin 5 → ZMod 2 :=
 
 /-- Definitional unfolding of `dyckThreeFiveTableQ`. -/
 lemma dyckThreeFiveTableQ_def (u : Fin 3 → ZMod 2) :
-    dyckThreeFiveTableQ u = dyckThreeFiveWordsQ (bitsToFin3 u) :=
+    dyckThreeFiveTableQ u = dyckThreeFiveWordsQ (bitsToFin3 u) := by
   rfl
 
 private lemma isBoundedDyckWord_dyckThreeFiveTableP (u : Fin 3 → ZMod 2) :
@@ -783,7 +783,7 @@ def dyckThreeFiveEncode {k : ℕ} (x : Fin (3 * k) → ZMod 2) : Fin (5 * k) →
 
 /-- Definitional unfolding of `dyckThreeFiveEncode`. -/
 lemma dyckThreeFiveEncode_def {k : ℕ} (x : Fin (3 * k) → ZMod 2) :
-    dyckThreeFiveEncode x = seqDyckEncode dyckThreeFiveTableP dyckThreeFiveTableQ k x :=
+    dyckThreeFiveEncode x = seqDyckEncode dyckThreeFiveTableP dyckThreeFiveTableQ k x := by
   rfl
 
 /-- Explicit rate-`0.6` (`5k → 3k`) sequential bounded-Dyck decoder. -/
@@ -792,7 +792,7 @@ def dyckThreeFiveDecode {k : ℕ} (y : Fin (5 * k) → ZMod 2) : Fin (3 * k) →
 
 /-- Definitional unfolding of `dyckThreeFiveDecode`. -/
 lemma dyckThreeFiveDecode_def {k : ℕ} (y : Fin (5 * k) → ZMod 2) :
-    dyckThreeFiveDecode y = seqDyckDecode invBlock35 k y :=
+    dyckThreeFiveDecode y = seqDyckDecode invBlock35 k y := by
   rfl
 
 /-- `dyckThreeFiveDecode` is a left inverse to `dyckThreeFiveEncode`. -/
@@ -848,7 +848,7 @@ def dyckMinBlockLen (s : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `dyckMinBlockLen`. -/
 lemma dyckMinBlockLen_def (s : ℕ) :
-    dyckMinBlockLen s = Nat.find (exists_dyckCount_ge s) :=
+    dyckMinBlockLen s = Nat.find (exists_dyckCount_ge s) := by
   rfl
 
 /-- For every `s : ℕ`, there exists a positive integer `m` with `2^s ≤ F_{m+1}`. -/
@@ -873,18 +873,18 @@ theorem dyckMinBlockLen_eq_find_fib (s : ℕ) :
     exact Nat.find_min (exists_fib_succ_ge s) hn ⟨hn_pos, hnP⟩
 
 /-- `dyckMinBlockLen s` is strictly positive. -/
-theorem dyckMinBlockLen_pos (s : ℕ) : 0 < dyckMinBlockLen s :=
-  (Nat.find_spec (exists_dyckCount_ge s)).1
+theorem dyckMinBlockLen_pos (s : ℕ) : 0 < dyckMinBlockLen s := by
+  exact (Nat.find_spec (exists_dyckCount_ge s)).1
 
 /-- At block length `dyckMinBlockLen s`, `2^s ≤ p(dyckMinBlockLen s)`. -/
 theorem two_pow_le_dyckCountP_dyckMinBlockLen (s : ℕ) :
-    2 ^ s ≤ dyckCountP (dyckMinBlockLen s) :=
-  (Nat.find_spec (exists_dyckCount_ge s)).2.1
+    2 ^ s ≤ dyckCountP (dyckMinBlockLen s) := by
+  exact (Nat.find_spec (exists_dyckCount_ge s)).2.1
 
 /-- At block length `dyckMinBlockLen s`, `2^s ≤ q(dyckMinBlockLen s)`. -/
 theorem two_pow_le_dyckCountQ_dyckMinBlockLen (s : ℕ) :
-    2 ^ s ≤ dyckCountQ (dyckMinBlockLen s) :=
-  (Nat.find_spec (exists_dyckCount_ge s)).2.2
+    2 ^ s ≤ dyckCountQ (dyckMinBlockLen s) := by
+  exact (Nat.find_spec (exists_dyckCount_ge s)).2.2
 
 /-- Layer-`2` encoding table of block length `dyckMinBlockLen s` for input block length `s`. -/
 noncomputable def dyckPathTableP (s : ℕ) :
@@ -920,7 +920,7 @@ noncomputable def dyckPathEncode (s k : ℕ) (x : Fin (s * k) → ZMod 2) :
 
 /-- Definitional unfolding of `dyckPathEncode`. -/
 lemma dyckPathEncode_def (s k : ℕ) (x : Fin (s * k) → ZMod 2) :
-    dyckPathEncode s k x = seqDyckEncode (dyckPathTableP s) (dyckPathTableQ s) k x :=
+    dyckPathEncode s k x = seqDyckEncode (dyckPathTableP s) (dyckPathTableQ s) k x := by
   rfl
 
 /-- General sequential bounded-Dyck decoder inverting `dyckPathEncode s k`. -/
@@ -933,7 +933,7 @@ noncomputable def dyckPathDecode (s k : ℕ) (y : Fin (dyckMinBlockLen s * k) �
 lemma dyckPathDecode_def (s k : ℕ) (y : Fin (dyckMinBlockLen s * k) → ZMod 2) :
     dyckPathDecode s k y =
       seqDyckDecode
-        (fun h ↦ Function.invFun (dyckLayerTable (dyckPathTableP s) (dyckPathTableQ s) h)) k y :=
+        (fun h ↦ Function.invFun (dyckLayerTable (dyckPathTableP s) (dyckPathTableQ s) h)) k y := by
   rfl
 
 /-- `dyckPathDecode s k` is a left inverse to `dyckPathEncode s k`. -/

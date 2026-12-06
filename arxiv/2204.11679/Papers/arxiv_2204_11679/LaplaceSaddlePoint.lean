@@ -988,7 +988,7 @@ theorem tendsto_continuumNonCactusCross {s : ℝ → ℝ} {e_min e_max e_β β :
 
 end NonCactusSuppression
 
-/-! ### 3. Relative Time Coordinates (`tDiff`, Eq. (13) & SM Sec. 3) -/
+/-! ### 3. Relative Time Coordinates (`tDiff`, Eq. (14) & SM Sec. 3) -/
 
 section ContinuumLoopCumulant
 

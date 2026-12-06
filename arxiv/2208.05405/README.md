@@ -1,7 +1,9 @@
 # Formalization of *Computing the theta function* (`arXiv:2208.05405`)
 
 Complete Lean 4 formalization of Alexander Barvinok, *Computing the theta function*
-(`arXiv:2208.05405`, June 4, 2023 manuscript), covering Sections 1–8.
+(`arXiv:2208.05405`, June 4, 2023 manuscript), covering Sections 1–8. All results are proved
+unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
+custom axioms.
 
 ## Formalization Notes
 
@@ -88,14 +90,15 @@ satisfies all literal input conditions of `main.tex:652-656`, yet:
 - `PaperLib/Geometry/IsotropicConvex/GaussianSandwiched.lean`: Positive log-concave
   densities uniformly sandwiched around the standard Gaussian (`IsGaussianSandwichedLogConcave`),
   Lebesgue integrability, strict integral positivity, and closure under linear isometries.
-- `PaperLib/Geometry/IsotropicConvex/LogConcaveIntegration.lean`: The peer-reviewed
-  Lovász–Vempala randomized log-concave integration pillar
-  `MeasureTheory.lovasz_vempala_logConcave_integration`, coordinate-free transfer, and
-  median-of-$(2r + 1)$ confidence amplification (`exists_amplified_logConcave_integration`).
+- `PaperLib/Geometry/IsotropicConvex/LogConcaveIntegration.lean`: Proved Lovász–Vempala
+  randomized log-concave integration theorem
+  `MeasureTheory.lovasz_vempala_logConcave_integration`, coordinate-free transfer
+  (`exists_logConcave_integration`), and median-of-$(2r + 1)$ confidence amplification
+  (`exists_amplified_logConcave_integration`), all proved unconditionally under standard Lean axioms
+  (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### Paper Modules (`Papers/arxiv_2208_05405/`)
 
-- `Papers/arxiv_2208_05405.lean`: Root umbrella module re-exporting all paper submodules.
 - `Papers/arxiv_2208_05405/Defs.lean`: Standard integer lattice `stdZLattice`, quadratic forms
   `quadForm`, Loewner ordering `loewnerLE`, spectral ranges `InDirectThetaRange` `(2.1.1)`,
   `InSimpleDirectThetaRange` `(2.1.2)`, `InReciprocalThetaRange` `(2.1.3)`,
@@ -158,5 +161,5 @@ satisfies all literal input conditions of `main.tex:652-656`, yet:
 | Theorem 5.1, Example 5.2, Lemma 5.3, Lemma 5.4, Section 5.5 | `abs_posDefTheta_sub_shiftedTheta_kerLattice_le`, `tendsto_abs_posDefTheta_sub_shiftedTheta_kerLattice_example52`, `opNorm_inv_le_infDist_kerSubspace`, `posDefTheta_smul_one_le`, `tsum_exp_neg_mul_norm_zVec_sq_ge_le`, `tendsto_shiftedTheta_kerLattice_one_of_no_short_vec`, `exp_le_shiftedTheta_kerLattice_of_coordSubspace` | `SubspacePoints.lean` |
 | Theorem 6.1, Example 6.2, Lemma 6.3 | `theorem_6_1`, `lemma_6_3`, `example_6_2_negligible_covolume`, `example_6_2_inSimpleReciprocalThetaRange`, `example_6_2_nonsmooth_necessity` | `DistanceToLattice.lean` |
 | `(7.1.2)`, `(7.1.3)`, Lemma 7.2(1)–(4) | `mem_lattice_iff_exists_int_coords`, `shiftedTheta_one_le_zero_and_zero_le_mul_exp_infDist_sq`, `lemma_7_2_part1`, `lemma_7_2_part2`, `lemma_7_2_part3`, `lemma_7_2_part4` | `DiscreteGaussianSlices.lean` |
-| Section 7.3 Step 0, Erratum counterexample, Theorem 7.4 | `samplerCutoff`, `step_0_tail_bound`, `sec73_input_missing_square_counterexample`, `discreteGaussianSamplerWithCost`, `theorem_7_4` | `DiscreteGaussianSlices.lean`, `DiscreteGaussianStepZero.lean`, `DiscreteGaussianSampling.lean` |
+| Section 7.3 Step 0, missing-square counterexample, Theorem 7.4 | `samplerCutoff`, `step_0_tail_bound`, `sec73_input_missing_square_counterexample`, `discreteGaussianSamplerWithCost`, `theorem_7_4` | `DiscreteGaussianSlices.lean`, `DiscreteGaussianStepZero.lean`, `DiscreteGaussianSampling.lean` |
 | Theorem 8.1(1)–(3) & Section 8.2 Deterministic FPTAS | `theorem_8_1_part1`, `theorem_8_1_part2`, `theorem_8_1_part3`, `smooth_fptas_direct`, `smooth_fptas_reciprocal` | `SmoothRange.lean` |

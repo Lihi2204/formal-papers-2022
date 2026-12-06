@@ -101,7 +101,7 @@ private lemma constrained_keyFun_impossible_set_det {n : ℕ} {B : ℝ} (hn : 1 
       -(1 / 200 : ℝ) * (Real.sqrt B / (n : ℝ)) ≤ constrainedReducedObj n x w θ := by
     intro θ hfeas ht0
     let H := MercerSpace (constrainedMercerSystem n)
-    let hM := mercerRKHS_mercerSpace (constrainedMercerSystem n)
+    let hM := mercerRKHSMercerSpace (constrainedMercerSystem n)
     let f : H := constrainedMkTheta n θ
     let f_star : H := constrainedHardFn hn
     have hf_sub_norm : ‖f - f_star‖ ≤ 2 := by
@@ -320,12 +320,12 @@ private lemma finiteDimensional_mercerSpace_constrained (n : ℕ) :
           smul_eq_mul, RingHom.id_apply, constrainedMkTheta_apply, Finset.mul_sum]
         exact Finset.sum_congr rfl fun j _ ↦ by dsimp; ring }
   exact Module.Finite.of_surjective L fun f ↦
-    ⟨fun j ↦ mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f j.1,
+    ⟨fun j ↦ mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f j.1,
       constrainedMkTheta_mercerCoord f⟩
 
 private lemma continuous_mercerCoord_constrained (n j : ℕ) :
     Continuous (fun f : MercerSpace (constrainedMercerSystem n) ↦
-      mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f j) := by
+      mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f j) := by
   simp_rw [mercerCoord_apply]
   split_ifs
   · exact continuous_const.mul (continuous_const.inner continuous_id)
@@ -553,7 +553,7 @@ theorem exists_measurable_isConstrainedERM (n : ℕ) :
 private lemma l2ErrorSq_lowerBoundTarget_constrained_le_four {n : ℕ}
     {f₁ f₂ : MercerSpace (constrainedMercerSystem n)} (h₁ : ‖f₁‖ ≤ 1) (h₂ : ‖f₂‖ ≤ 1) :
     l2ErrorSq lowerBoundTarget f₁ f₂ ≤ 4 := by
-  let hM := mercerRKHS_mercerSpace (constrainedMercerSystem n)
+  let hM := mercerRKHSMercerSpace (constrainedMercerSystem n)
   rw [l2ErrorSq_lowerBoundTarget_constrained]
   have hsum_le (f : MercerSpace (constrainedMercerSystem n)) (hf : ‖f‖ ≤ 1) :
       ∑ j ∈ Finset.range n, (mercerCoord hM f j) ^ 2 ≤ 1 := by
@@ -585,7 +585,7 @@ private lemma measurable_l2ErrorSq_constrained_erm {n : ℕ}
     Measurable (fun xw : (Fin n → ℕ → ℝ) × (Fin n → ℝ) ↦
       l2ErrorSq lowerBoundTarget
         (f_hat (xw.1, obsResponse f_star xw.1 xw.2)) f_star) := by
-  let hM := mercerRKHS_mercerSpace (constrainedMercerSystem n)
+  let hM := mercerRKHSMercerSpace (constrainedMercerSystem n)
   have hobs : Measurable (fun xw : (Fin n → ℕ → ℝ) × (Fin n → ℝ) ↦
       obsResponse f_star xw.1 xw.2) := by
     refine Measurable.of_eval fun i ↦ ?_
@@ -637,7 +637,7 @@ theorem constrainedERM_witness_lower_bound {n : ℕ} (hn : 1 ≤ n) {B : ℝ} (h
         ∂(sampleMeasure (constrainedSource B) (Kernel.const (ℕ → ℝ) (gaussianReal 0 1)) n) := by
   let μ_sample :=
     sampleMeasure (constrainedSource B) (Kernel.const (ℕ → ℝ) (gaussianReal 0 1)) n
-  let hM := mercerRKHS_mercerSpace (constrainedMercerSystem n)
+  let hM := mercerRKHSMercerSpace (constrainedMercerSystem n)
   have _ : IsProbabilityMeasure (constrainedSource B) := isProbabilityMeasure_constrainedSource hB
   have _ : IsProbabilityMeasure μ_sample := instIsProbabilityMeasureSampleMeasure _ _ _
   obtain ⟨_, _, _, _, _, hB3_n2, _, _⟩ := constrainedERM_param_bounds hB hB_lo hB_hi
@@ -750,7 +750,7 @@ theorem constrainedERM_lower_bound {n : ℕ} (hn : 1 ≤ n) {B : ℝ} (hB : 1 �
     inferInstance, lowerBoundLR B, constrainedEigenval n, lowerBoundEigenfun,
     MercerSpace (constrainedMercerSystem n), inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance,
-    mercerRKHS_mercerSpace (constrainedMercerSystem n), κ_w, inferInstance,
+    mercerRKHSMercerSpace (constrainedMercerSystem n), κ_w, inferInstance,
     isBoundedLR_constrained hB, isRegularEigenvalues_constrainedEigenval n,
     constrainedEigenval_le n, hsubg, exists_measurable_isConstrainedERM n,
     fun f_hat hf_meas herm ↦ ?_⟩

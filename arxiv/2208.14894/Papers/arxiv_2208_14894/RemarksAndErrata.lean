@@ -32,8 +32,8 @@ under standard Lean axioms:
      has clique number `7` and chromatic number strictly greater than `7`, so it is not
      quasiperfect.
    - `Papers.arxiv_2208_14894.isPerfect_iff_forall_isQuasiperfect_cliqueReplication`: on any
-     finite simple graph `G`, all clique replications `G.cliqueReplication w` are quasiperfect if
-     and only if `G` is Berge-perfect.
+     finite simple graph `G`, all strictly positive-weight clique replications
+     `G.cliqueReplication w` (`∀ v, 0 < w v`) are quasiperfect if and only if `G` is Berge-perfect.
 2. **Subsection 3.2 proof-step counterexamples (`main.tex`, lines 66 and 72)**:
    - `Papers.arxiv_2208_14894.not_isPrimeClique_triangle_oddCycle_five_singleton`: in
      `oddCycleWithTriangles 5 {0}`, the attached triangle `{.inr k₀, .inl 0, .inl 1}` is not a
@@ -89,7 +89,7 @@ under standard Lean axioms:
   another attached triangle (`oddCycleWithTriangles 5 {0, 1, 3}`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_14894
 
@@ -101,6 +101,7 @@ section CliqueExpansionCounterexample
 
 /-- Vertex weight function on `Fin n ⊕ ↥K` assigning weight `m` to each cycle vertex `.inl i`
 and weight `1` to each attached apex vertex `.inr k`. -/
+@[expose, nolint defsWithUnderscore]
 def cycleBlowupWeight (n : ℕ) (K : Finset (Fin n)) (m : ℕ) : Fin n ⊕ ↥K → ℕ
   | .inl _ => m
   | .inr _ => 1
@@ -126,6 +127,7 @@ theorem cycleBlowupWeight_apply_inr (n : ℕ) (K : Finset (Fin n)) (m : ℕ) (k 
 
 /-- Clique expansion of `oddCycleWithTriangles n K` obtained by replacing each cycle vertex
 `.inl i` with a clique of size `m` and each attached apex vertex `.inr k` with a single vertex. -/
+@[expose, nolint defsWithUnderscore]
 def cliqueExpandedOddCycle (n : ℕ) (K : Finset (Fin n)) (m : ℕ) :
     SimpleGraph ((x : Fin n ⊕ ↥K) × Fin (cycleBlowupWeight n K m x)) :=
   (oddCycleWithTriangles n K).cliqueReplication (cycleBlowupWeight n K m)
@@ -145,6 +147,7 @@ theorem cliqueExpandedOddCycle_adj {n : ℕ} {K : Finset (Fin n)} {m : ℕ}
   Iff.rfl
 
 /-- Decidable adjacency instance for `cliqueExpandedOddCycle`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelCliqueExpandedOddCycle (n : ℕ) (K : Finset (Fin n)) (m : ℕ) :
     DecidableRel (cliqueExpandedOddCycle n K m).Adj :=
   SimpleGraph.instDecidableRelCliqueReplication
@@ -289,39 +292,354 @@ theorem not_isQuasiperfect_cliqueExpandedOddCycle_five :
   fun h ↦ not_cliqueNumber_eq_chromaticNumber_cliqueExpandedOddCycle_five
     (chromaticNumber_eq_cliqueNum_of_isQuasiperfect h)
 
-private noncomputable def induceIsoCliqueReplicationIndicator {V : Type*} (G : SimpleGraph V)
-    (S : Set V) [DecidablePred (· ∈ S)] :
-    G.induce S ≃g G.cliqueReplication (fun v ↦ if v ∈ S then 1 else 0) where
-  toFun v := ⟨v.1, ⟨0, by simp [v.2]⟩⟩
-  invFun p := ⟨p.1, by
-    have hlt := p.2.isLt
-    by_cases hv : p.1 ∈ S
-    · exact hv
-    · simp [hv] at hlt⟩
-  left_inv _ := rfl
-  right_inv
-    | ⟨v, i⟩ => by
-      have hlt := i.isLt
-      by_cases hv : v ∈ S
-      · simp only [hv, ↓reduceIte] at hlt
-        exact congrArg (Sigma.mk v) (Fin.ext (Nat.lt_one_iff.mp hlt)).symm
-      · simp [hv] at hlt
-  map_rel_iff' {u v} := by
-    simp [cliqueReplication_adj]
+private lemma exists_minimal_imperfect_finset {V : Type*} [Finite V]
+    {G : SimpleGraph V} (hnot : ¬ G.IsPerfect) :
+    ∃ F : Finset V, ¬ (G.induce (F : Set V)).IsPerfect ∧
+      ∀ F' : Finset V, F' ⊂ F → (G.induce (F' : Set V)).IsPerfect := by
+  classical
+  let _ : Fintype V := Fintype.ofFinite V
+  let ℱ : Finset (Finset V) :=
+    Finset.univ.filter fun F ↦ ¬ (G.induce (F : Set V)).IsPerfect
+  have huniv : Finset.univ ∈ ℱ := by
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun h ↦ hnot ?_⟩
+    let e : G ≃g G.induce ((Finset.univ : Finset V) : Set V) :=
+      { toFun := fun v ↦ ⟨v, Finset.mem_coe.mpr (Finset.mem_univ v)⟩
+        invFun := fun v ↦ v.1
+        left_inv := fun _ ↦ rfl
+        right_inv := fun _ ↦ rfl
+        map_rel_iff' := Iff.rfl }
+    exact (Iso.isPerfect_iff e).mpr h
+  obtain ⟨F, hF_mem, hF_min⟩ := ℱ.exists_min_image Finset.card ⟨Finset.univ, huniv⟩
+  refine ⟨F, (Finset.mem_filter.mp hF_mem).2, fun F' hF' ↦ ?_⟩
+  by_contra hnot'
+  have hcard := hF_min F' (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hnot'⟩)
+  exact (Finset.card_lt_card hF').not_ge hcard
 
-/-- Clique replication preserves quasiperfection for all nonnegative vertex weight functions on
-a finite simple graph `G` if and only if `G` is Berge-perfect. -/
+private def induceSubsetIso {V : Type*} (G : SimpleGraph V) (F : Finset V) (T : Set F)
+    (F' : Finset V) (hF' : ∀ v, v ∈ F' ↔ ∃ hv : v ∈ F, (⟨v, hv⟩ : F) ∈ T) :
+    (G.induce (F : Set V)).induce T ≃g G.induce (F' : Set V) where
+  toFun u := ⟨u.1.1, Finset.mem_coe.mpr ((hF' u.1.1).mpr ⟨u.1.2, u.2⟩)⟩
+  invFun v :=
+    have hv := (hF' v.1).mp (Finset.mem_coe.mp v.2)
+    ⟨⟨v.1, hv.choose⟩, hv.choose_spec⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_rel_iff' := Iff.rfl
+
+/-- Clique replication preserves quasiperfection for all strictly positive vertex weight
+functions `w : V → ℕ` (`∀ v, 0 < w v`) on a finite simple graph `G` if and only if `G` is
+Berge-perfect. -/
 theorem isPerfect_iff_forall_isQuasiperfect_cliqueReplication
     {V : Type*} [Finite V] (G : SimpleGraph V) :
-    G.IsPerfect ↔ ∀ w : V → ℕ, IsQuasiperfect (G.cliqueReplication w) := by
-  refine ⟨fun hG w ↦ isQuasiperfect_of_isPerfect (hG.cliqueReplication w), fun hw ↦ ?_⟩
+    G.IsPerfect ↔
+      ∀ w : V → ℕ, (∀ v : V, 0 < w v) → IsQuasiperfect (G.cliqueReplication w) := by
+  refine ⟨fun hG w _ ↦ isQuasiperfect_of_isPerfect (hG.cliqueReplication w), fun hw ↦ ?_⟩
   classical
-  rw [isPerfect_iff_forall_set]
-  intro S
-  let w : V → ℕ := fun v ↦ if v ∈ S then 1 else 0
-  let e := induceIsoCliqueReplicationIndicator G S
-  rw [chromaticNumber_congr e, cliqueNum_congr e]
-  exact chromaticNumber_eq_cliqueNum_of_isQuasiperfect (hw w)
+  let _ : Fintype V := Fintype.ofFinite V
+  by_contra hnot
+  obtain ⟨F, hH_not, hH_min⟩ := exists_minimal_imperfect_finset hnot
+  let H := G.induce (F : Set V)
+  have hH_proper : ∀ T : Set F, T ≠ Set.univ → (H.induce T).IsPerfect := by
+    intro T hT
+    have hT_ne : ∃ x : F, x ∉ T := by
+      by_contra! hall
+      exact hT (Set.eq_univ_iff_forall.mpr hall)
+    obtain ⟨x, hx⟩ := hT_ne
+    let F' : Finset V := F.filter fun v ↦ ∃ hv : v ∈ F, (⟨v, hv⟩ : F) ∈ T
+    have hF'_ssub : F' ⊂ F := by
+      rw [Finset.ssubset_iff_subset_ne]
+      refine ⟨Finset.filter_subset _ F, fun heq ↦ hx ?_⟩
+      have hxF' : x.1 ∈ F' := by rw [heq]; exact x.2
+      obtain ⟨_, _, hmem⟩ := Finset.mem_filter.mp hxF'
+      exact hmem
+    have hF'_mem : ∀ v, v ∈ F' ↔ ∃ hv : v ∈ F, (⟨v, hv⟩ : F) ∈ T := fun v ↦ by
+      simp only [F', Finset.mem_filter]
+      exact ⟨fun ⟨_, h⟩ ↦ h, fun ⟨hv, hT'⟩ ↦ ⟨hv, hv, hT'⟩⟩
+    exact (Iso.isPerfect_iff (induceSubsetIso G F T F' hF'_mem)).mpr (hH_min F' hF'_ssub)
+  have hF_ne : Nonempty F := by
+    by_contra hempty
+    rw [not_nonempty_iff] at hempty
+    apply hH_not
+    intro S _
+    have : IsEmpty S := Subtype.isEmpty_of_false fun x ↦ (hempty.false x).elim
+    rw [chromaticNumber_eq_zero_of_isEmpty, cliqueNum_of_isEmpty, Nat.cast_zero]
+  have hHc_ne : Hᶜ.chromaticNumber ≠ Hᶜ.cliqueNum := by
+    have hHc_not : ¬ Hᶜ.IsPerfect := fun h ↦ hH_not (isPerfect_compl_iff_of_weakPerfect.mp h)
+    rw [isPerfect_iff_forall_set] at hHc_not
+    push Not at hHc_not
+    obtain ⟨T, hT⟩ := hHc_not
+    by_cases hTu : T = Set.univ
+    · subst hTu
+      rwa [← chromaticNumber_congr (induceUnivIso (G := Hᶜ)),
+        ← cliqueNum_congr (induceUnivIso (G := Hᶜ))]
+    · exfalso
+      apply hT
+      have hTperf : (H.induce T).IsPerfect := hH_proper T hTu
+      have hind : Hᶜ.induce T = (H.induce T)ᶜ := by
+        ext x y
+        simp [Subtype.coe_ne_coe]
+      rw [hind, ← chromaticNumber_congr (induceUnivIso (G := (H.induce T)ᶜ)),
+        ← cliqueNum_congr (induceUnivIso (G := (H.induce T)ᶜ))]
+      exact hTperf.compl_of_weakPerfect (Set.toFinite Set.univ)
+  have hno_hit : ∀ K : Finset F, H.IsClique (K : Set F) →
+      ∃ I : Finset F, H.IsMaximumIndepSet I ∧ K ∩ I = ∅ := by
+    intro K hKcl
+    by_contra! hhit'
+    obtain ⟨I₀, hI₀⟩ := H.maximumIndepSet_exists
+    obtain ⟨v₀, hv₀⟩ := hhit' I₀ hI₀
+    have hv₀K : v₀ ∈ K := (Finset.mem_inter.mp hv₀).1
+    have hK_ne : (K : Set F)ᶜ ≠ Set.univ := by
+      intro heq
+      have : v₀ ∈ (K : Set F)ᶜ := heq ▸ Set.mem_univ v₀
+      exact this hv₀K
+    let H' := H.induce (K : Set F)ᶜ
+    have hH'perf : H'.IsPerfect := hH_proper (K : Set F)ᶜ hK_ne
+    obtain ⟨c'⟩ := hH'perf.colorable_compl_indepNum
+    have hα_lt : H'.indepNum < H.indepNum := by
+      obtain ⟨I', hI'⟩ := H'.maximumIndepSet_exists
+      let I : Finset F := I'.map ⟨Subtype.val, Subtype.val_injective⟩
+      have hI_ind : H.IsIndepSet (I : Set F) := by
+        rw [Finset.coe_map]
+        rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ hxy
+        exact hI'.isIndepSet hx hy (fun h ↦ hxy (congrArg Subtype.val h))
+      have hI_card : I.card = H'.indepNum := by
+        rw [Finset.card_map, H'.maximumIndepSet_card_eq_indepNum I' hI']
+      have hle : H'.indepNum ≤ H.indepNum := hI_card ▸ hI_ind.card_le_indepNum
+      have hne : H'.indepNum ≠ H.indepNum := by
+        intro heq
+        have hI_max : H.IsMaximumIndepSet I :=
+          ⟨hI_ind, fun J hJ ↦ hJ.card_le_indepNum.trans_eq (hI_card.trans heq).symm⟩
+        obtain ⟨x, hx⟩ := hhit' I hI_max
+        rw [Finset.mem_inter, Finset.mem_map] at hx
+        obtain ⟨hxK, y, _, rfl⟩ := hx
+        exact y.2 hxK
+      omega
+    have hα_pos : 0 < H.indepNum := by
+      rw [← cliqueNum_compl]
+      exact Nat.pos_of_ne_zero Hᶜ.cliqueNum_ne_zero_of_finite
+    have hm : H'.indepNum ≤ H.indepNum - 1 := by omega
+    let c'' : (H')ᶜ.Coloring (Fin (H.indepNum - 1)) :=
+      Coloring.mk (fun x ↦ Fin.castLE hm (c' x)) (fun hadj heq ↦
+        c'.valid hadj (Fin.ext (by simpa using congrArg Fin.val heq)))
+    let c : Hᶜ.Coloring (Fin (H.indepNum - 1 + 1)) := Coloring.mk
+      (fun u ↦ if hu : u ∈ K then Fin.last (H.indepNum - 1) else (c'' ⟨u, hu⟩).castSucc)
+      (fun {x y} hxy ↦ by
+        rw [compl_adj] at hxy
+        rcases hxy with ⟨hne, hnadj⟩
+        by_cases hx : x ∈ K <;> by_cases hy : y ∈ K
+        · exact (hnadj (hKcl hx hy hne)).elim
+        · simp only [hx, hy, ↓reduceDIte]
+          exact (Fin.castSucc_ne_last _).symm
+        · simp only [hx, hy, ↓reduceDIte]
+          exact Fin.castSucc_ne_last _
+        · simp only [hx, hy, ↓reduceDIte]
+          have hadj' : (H')ᶜ.Adj ⟨x, hx⟩ ⟨y, hy⟩ := by
+            rw [compl_adj]
+            exact ⟨fun h ↦ hne (congrArg Subtype.val h), hnadj⟩
+          exact (Fin.castSucc_injective _).ne (c''.valid hadj'))
+    have hcol : Hᶜ.Colorable H.indepNum := by
+      rw [show H.indepNum = H.indepNum - 1 + 1 by omega]
+      exact ⟨c⟩
+    have hle_eq : Hᶜ.chromaticNumber = Hᶜ.cliqueNum :=
+      le_antisymm (hcol.chromaticNumber_le.trans (by rw [H.cliqueNum_compl]))
+        Hᶜ.cliqueNum_le_chromaticNumber
+    exact hHc_ne hle_eq
+  let 𝒦 : Finset (Finset F) := Finset.univ.filter fun K : Finset F ↦ H.IsClique (K : Set F)
+  have hmem_𝒦 : ∀ K : Finset F, K ∈ 𝒦 ↔ H.IsClique (K : Set F) := fun K ↦ by simp [𝒦]
+  have h𝒦_pos : 1 ≤ 𝒦.card := Finset.card_pos.mpr ⟨∅, (hmem_𝒦 ∅).mpr (by simp)⟩
+  let I_of : Finset F → Finset F := fun K ↦
+    if hK : H.IsClique (K : Set F) then Classical.choose (hno_hit K hK) else ∅
+  have hI_max : ∀ K : Finset F, H.IsClique (K : Set F) → H.IsMaximumIndepSet (I_of K) := by
+    intro K hK
+    simpa [I_of, hK] using (Classical.choose_spec (hno_hit K hK)).1
+  have hI_disj : ∀ K : Finset F, H.IsClique (K : Set F) → K ∩ I_of K = ∅ := by
+    intro K hK
+    simpa [I_of, hK] using (Classical.choose_spec (hno_hit K hK)).2
+  let w₀ : F → ℕ := fun u ↦ (𝒦.filter fun K ↦ u ∈ I_of K).card
+  have hw₀_sum : (∑ u : F, w₀ u) = 𝒦.card * H.indepNum := by
+    calc (∑ u : F, w₀ u)
+        = ∑ u ∈ Finset.univ, ∑ K ∈ 𝒦, (if u ∈ I_of K then 1 else 0) := by
+            refine Finset.sum_congr rfl fun u _ ↦ ?_
+            dsimp only [w₀]
+            rw [Finset.card_filter]
+      _ = ∑ K ∈ 𝒦, ∑ u ∈ Finset.univ, (if u ∈ I_of K then 1 else 0) := Finset.sum_comm
+      _ = ∑ K ∈ 𝒦, (I_of K).card := by
+            refine Finset.sum_congr rfl fun K _ ↦ ?_
+            rw [← Finset.card_filter, Finset.filter_mem_eq_inter, Finset.univ_inter]
+      _ = ∑ _K ∈ 𝒦, H.indepNum := by
+            refine Finset.sum_congr rfl fun K hK ↦ ?_
+            exact H.maximumIndepSet_card_eq_indepNum (I_of K) (hI_max K ((hmem_𝒦 K).mp hK))
+      _ = 𝒦.card * H.indepNum := by simp
+  have hw₀_clique : ∀ C : Finset F, H.IsClique (C : Set F) →
+      (∑ u ∈ C, w₀ u) ≤ 𝒦.card - 1 := by
+    intro C hCcl
+    have hCmem : C ∈ 𝒦 := (hmem_𝒦 C).mpr hCcl
+    have hsum_w : (∑ u ∈ C, w₀ u) = ∑ K ∈ 𝒦, (C ∩ I_of K).card := by
+      calc (∑ u ∈ C, w₀ u)
+          = ∑ u ∈ C, ∑ K ∈ 𝒦, (if u ∈ I_of K then 1 else 0) := by
+              refine Finset.sum_congr rfl fun u _ ↦ ?_
+              dsimp only [w₀]
+              rw [Finset.card_filter]
+        _ = ∑ K ∈ 𝒦, ∑ u ∈ C, (if u ∈ I_of K then 1 else 0) := Finset.sum_comm
+        _ = ∑ K ∈ 𝒦, (C ∩ I_of K).card := by
+              refine Finset.sum_congr rfl fun K _ ↦ ?_
+              rw [← Finset.card_filter, Finset.filter_mem_eq_inter]
+    have hinter_le : ∀ K ∈ 𝒦, (C ∩ I_of K).card ≤ 1 := by
+      intro K hK
+      refine Finset.card_le_one.mpr fun x hx y hy ↦ ?_
+      by_contra hxy
+      rw [Finset.mem_inter] at hx hy
+      exact (hI_max K ((hmem_𝒦 K).mp hK)).isIndepSet hx.2 hy.2 hxy (hCcl hx.1 hy.1 hxy)
+    have hC_inter_zero : (C ∩ I_of C).card = 0 := by
+      rw [hI_disj C hCcl, Finset.card_empty]
+    calc (∑ u ∈ C, w₀ u)
+        = ∑ K ∈ 𝒦, (C ∩ I_of K).card := hsum_w
+      _ = (C ∩ I_of C).card + ∑ K ∈ 𝒦.erase C, (C ∩ I_of K).card :=
+          (Finset.add_sum_erase 𝒦 (fun K ↦ (C ∩ I_of K).card) hCmem).symm
+      _ ≤ 0 + ∑ _K ∈ 𝒦.erase C, 1 := by
+          rw [hC_inter_zero]
+          exact Nat.add_le_add_left
+            (Finset.sum_le_sum fun K hK ↦ hinter_le K (Finset.erase_subset C 𝒦 hK)) 0
+      _ = 𝒦.card - 1 := by simp [Finset.card_erase_of_mem hCmem]
+  let M : ℕ := H.indepNum * Fintype.card V + 1
+  let w₀_V : V → ℕ := fun v ↦ if hv : v ∈ F then w₀ ⟨v, hv⟩ else 0
+  let w : V → ℕ := fun v ↦ M * w₀_V v + 1
+  have hw_pos : ∀ v : V, 0 < w v := fun v ↦ Nat.succ_pos _
+  let G' := G.cliqueReplication w
+  have hG'_qp : IsQuasiperfect G' := hw w hw_pos
+  have hG'_eq : G'.chromaticNumber = G'.cliqueNum :=
+    chromaticNumber_eq_cliqueNum_of_isQuasiperfect hG'_qp
+  have hclique_le : G'.cliqueNum ≤ M * (𝒦.card - 1) + Fintype.card V := by
+    obtain ⟨K', hK'⟩ := G'.exists_isNClique_cliqueNum
+    let C_V : Finset V := K'.image Sigma.fst
+    have hC_V_cl : G.IsClique (C_V : Set V) := by
+      rw [Finset.coe_image]
+      rintro _ ⟨⟨u, i⟩, hp, rfl⟩ _ ⟨⟨v, j⟩, hq, rfl⟩ huv
+      have hpq : (⟨u, i⟩ : (x : V) × Fin (w x)) ≠ ⟨v, j⟩ :=
+        fun h ↦ huv (congrArg Sigma.fst h)
+      rcases hK'.isClique hp hq hpq with ⟨rfl, _⟩ | hadj
+      · exact (huv rfl).elim
+      · exact hadj
+    let C : Finset F := Finset.univ.filter fun u : F ↦ u.1 ∈ C_V
+    have hC_cl : H.IsClique (C : Set F) := by
+      intro x hx y hy hxy
+      rw [Finset.mem_coe, Finset.mem_filter] at hx hy
+      exact hC_V_cl hx.2 hy.2 (fun h ↦ hxy (Subtype.ext h))
+    have hK'_sub : K' ⊆ C_V.sigma fun v ↦ (Finset.univ : Finset (Fin (w v))) := by
+      intro ⟨v, i⟩ hv
+      exact Finset.mem_sigma.mpr ⟨Finset.mem_image_of_mem Sigma.fst hv, Finset.mem_univ i⟩
+    have hsum_CV : (∑ v ∈ C_V, w v) = M * (∑ u ∈ C, w₀ u) + C_V.card := by
+      have hsplit : (∑ v ∈ C_V, w v) =
+          M * (∑ v ∈ C_V, w₀_V v) + C_V.card := by
+        calc (∑ v ∈ C_V, w v)
+            = (∑ v ∈ C_V, M * w₀_V v) + ∑ _v ∈ C_V, 1 := Finset.sum_add_distrib
+          _ = M * (∑ v ∈ C_V, w₀_V v) + C_V.card := by
+              rw [← Finset.mul_sum, Finset.sum_const, smul_eq_mul, mul_one]
+      have hmap : (∑ v ∈ C_V, w₀_V v) = ∑ u ∈ C, w₀ u := by
+        have hzero : ∀ v ∈ C_V, v ∉ F → w₀_V v = 0 := fun v _ hv ↦ by simp [w₀_V, hv]
+        rw [← Finset.sum_filter_of_ne (p := fun v ↦ v ∈ F) (fun v hv hne ↦ by
+          by_contra hvF
+          exact hne (hzero v hv hvF))]
+        symm
+        refine Finset.sum_bij (fun u _ ↦ u.1) (fun u hu ↦ ?_)
+          (fun _ _ _ _ h ↦ Subtype.ext h) (fun v hv ↦ ?_) (fun u _ ↦ ?_)
+        · exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hu).2, u.2⟩
+        · obtain ⟨hvC, hvF⟩ := Finset.mem_filter.mp hv
+          exact ⟨⟨v, hvF⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hvC⟩, rfl⟩
+        · simp [w₀_V, u.2]
+      rw [hsplit, hmap]
+    have hCV_le : C_V.card ≤ Fintype.card V := Finset.card_le_univ C_V
+    calc G'.cliqueNum
+        = K'.card := hK'.card_eq.symm
+      _ ≤ (C_V.sigma fun v ↦ (Finset.univ : Finset (Fin (w v)))).card :=
+          Finset.card_le_card hK'_sub
+      _ = ∑ v ∈ C_V, w v := by simp [Finset.card_sigma]
+      _ = M * (∑ u ∈ C, w₀ u) + C_V.card := hsum_CV
+      _ ≤ M * (𝒦.card - 1) + Fintype.card V :=
+          Nat.add_le_add (Nat.mul_le_mul_left M (hw₀_clique C hC_cl)) hCV_le
+  have hcol : G'.Colorable G'.cliqueNum := by
+    rw [← SimpleGraph.chromaticNumber_le_iff_colorable, hG'_eq]
+  obtain ⟨c⟩ := hcol
+  let T : Finset ((v : V) × Fin (w v)) :=
+    F.sigma fun v ↦ (Finset.univ : Finset (Fin (w v)))
+  let J : Fin G'.cliqueNum → Finset ((v : V) × Fin (w v)) :=
+    fun i ↦ T.filter fun p ↦ c p = i
+  have hT_sub : T ⊆ (Finset.univ : Finset (Fin G'.cliqueNum)).biUnion J := by
+    intro p hp
+    exact Finset.mem_biUnion.mpr ⟨c p, Finset.mem_univ (c p), Finset.mem_filter.mpr ⟨hp, rfl⟩⟩
+  have hJ_card : ∀ i : Fin G'.cliqueNum, (J i).card ≤ H.indepNum := by
+    intro i
+    have hinj : Set.InjOn Sigma.fst ((J i : Finset ((v : V) × Fin (w v))) :
+        Set ((v : V) × Fin (w v))) := by
+      rintro ⟨v₁, j₁⟩ hp ⟨v₂, j₂⟩ hq (rfl : v₁ = v₂)
+      by_contra hne
+      have hjne : j₁.val ≠ j₂.val := fun h ↦ hne (congrArg (Sigma.mk v₁) (Fin.ext h))
+      have hadj : G'.Adj ⟨v₁, j₁⟩ ⟨v₁, j₂⟩ := cliqueReplication_adj.mpr (.inl ⟨rfl, hjne⟩)
+      exact c.valid hadj ((Finset.mem_filter.mp hp).2.trans (Finset.mem_filter.mp hq).2.symm)
+    let I_V : Finset V := (J i).image Sigma.fst
+    have hI_V_sub : I_V ⊆ F := by
+      intro v hv
+      obtain ⟨⟨u, j⟩, hp, rfl⟩ := Finset.mem_image.mp hv
+      exact (Finset.mem_sigma.mp (Finset.mem_filter.mp hp).1).1
+    let I_F : Finset F := Finset.univ.filter fun u : F ↦ u.1 ∈ I_V
+    have hI_F_card : I_F.card = I_V.card := by
+      symm
+      refine Finset.card_bij' (fun v hv ↦ ⟨v, hI_V_sub hv⟩) (fun u _ ↦ u.1)
+        (fun v hv ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hv⟩)
+        (fun u hu ↦ (Finset.mem_filter.mp hu).2) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+    have hI_F_ind : H.IsIndepSet (I_F : Set F) := by
+      intro x hx y hy hxy hadj
+      rw [Finset.mem_coe, Finset.mem_filter] at hx hy
+      obtain ⟨⟨vx, jx⟩, hpx, hvx⟩ := Finset.mem_image.mp hx.2
+      obtain ⟨⟨vy, jy⟩, hqy, hvy⟩ := Finset.mem_image.mp hy.2
+      have hadj' : G'.Adj ⟨vx, jx⟩ ⟨vy, jy⟩ := by
+        rw [cliqueReplication_adj]
+        refine .inr ?_
+        dsimp only at hvx hvy ⊢
+        rw [hvx, hvy]
+        exact hadj
+      exact c.valid hadj' ((Finset.mem_filter.mp hpx).2.trans (Finset.mem_filter.mp hqy).2.symm)
+    calc (J i).card
+        = I_V.card := (Finset.card_image_of_injOn hinj).symm
+      _ = I_F.card := hI_F_card.symm
+      _ ≤ H.indepNum := hI_F_ind.card_le_indepNum
+  have hT_card : M * (𝒦.card * H.indepNum) ≤ T.card := by
+    have hsum_F : (∑ v ∈ F, w v) = M * (∑ u : F, w₀ u) + F.card := by
+      calc (∑ v ∈ F, w v)
+          = ∑ u : F, w u.1 := (Finset.sum_coe_sort F w).symm
+        _ = ∑ u : F, (M * w₀ u + 1) := by
+            refine Finset.sum_congr rfl fun u _ ↦ ?_
+            simp [w, w₀_V, u.2]
+        _ = (∑ u : F, M * w₀ u) + ∑ _u : F, 1 := Finset.sum_add_distrib
+        _ = M * (∑ u : F, w₀ u) + F.card := by
+            rw [← Finset.mul_sum, Finset.sum_const, smul_eq_mul, mul_one,
+              Finset.card_univ, Fintype.card_coe]
+    calc M * (𝒦.card * H.indepNum)
+        = M * (∑ u : F, w₀ u) := by rw [hw₀_sum]
+      _ ≤ ∑ v ∈ F, w v := by rw [hsum_F]; exact Nat.le_add_right _ _
+      _ = T.card := by simp [T, Finset.card_sigma]
+  have hmul_le : M * (𝒦.card * H.indepNum) ≤ G'.cliqueNum * H.indepNum := by
+    calc M * (𝒦.card * H.indepNum)
+        ≤ T.card := hT_card
+      _ ≤ ((Finset.univ : Finset (Fin G'.cliqueNum)).biUnion J).card :=
+          Finset.card_le_card hT_sub
+      _ ≤ ∑ i : Fin G'.cliqueNum, (J i).card := Finset.card_biUnion_le
+      _ ≤ ∑ _i : Fin G'.cliqueNum, H.indepNum := Finset.sum_le_sum fun i _ ↦ hJ_card i
+      _ = G'.cliqueNum * H.indepNum := by simp
+  have hα_pos : 0 < H.indepNum := by
+    rw [← cliqueNum_compl]
+    exact Nat.pos_of_ne_zero Hᶜ.cliqueNum_ne_zero_of_finite
+  have hM_le : M * 𝒦.card ≤ M * (𝒦.card - 1) + Fintype.card V :=
+    (Nat.le_of_mul_le_mul_right ((Nat.mul_assoc M 𝒦.card H.indepNum).trans_le hmul_le)
+      hα_pos).trans hclique_le
+  have hM_eq : M * 𝒦.card = M * (𝒦.card - 1) + M := by
+    conv_lhs => rw [show 𝒦.card = (𝒦.card - 1) + 1 by omega]
+    rw [Nat.mul_add, Nat.mul_one]
+  have hM_le_V : M ≤ Fintype.card V := by omega
+  have hV_lt_M : Fintype.card V < M := by
+    dsimp only [M]
+    exact Nat.lt_succ_of_le (Nat.le_mul_of_pos_left _ hα_pos)
+  omega
 
 end CliqueExpansionCounterexample
 

@@ -78,6 +78,54 @@ Two standard sign and inner-product conventions are conflated in lines 109–121
   `Papers.arxiv_2201_05413.posSemidef_invSqrt_conj_neg_meshLaplacian`, and
   `Papers.arxiv_2201_05413.eigenvalue_nonneg_of_lumpedInvStiffness_neg_meshLaplacian`.
 
+### 2. Section 5 (`HPC-PDE-PAPER.tex`, lines 503–506) — Dimensional Normalization in the Preconditioned Multi-RHS Operation-Count Shift
+
+#### Compiled Source Statement (`arXiv:2201.05413v1`)
+
+In Section 5 (`HPC-PDE-PAPER.tex`, lines 503–506), modeling $t$ right-hand side systems of dimension
+$n$ with $m$ nonzeros, the paper sets the direct-solver operation count to
+$\mathcal{C}_{ds} := \mathcal{O}(m + tn)$, the iterative-solver operation count to
+$\mathcal{C}_{is} := \mathcal{O}(k_{\max} t n)$, and the unpreconditioned break-even threshold to
+$t_0 := m / (n (k_{\max} - 1))$. On line 505, it states that preconditioning of cost $\varphi(n)$
+*"will affect the value $t_0$ of a factor $\varphi(n)/(k_{\max}-1)$, where $\varphi(n)$ is the cost
+of the preconditioning step (e.g., $\varphi(n)=\mathcal{O}(n)$, for most of the preconditioners)"*.
+
+#### Note
+
+Equating the direct cost $\mathcal{C}_{\mathrm{ds}}(t) = m + t n$ with the preconditioned
+iterative cost $\mathcal{C}_{\mathrm{is,pc}}(t) = \varphi(n) + k_{\max} t n$ (where the setup
+cost $\varphi(n)$ is amortized across the $t$ right-hand sides, matching Section 4.3, lines
+407–417) gives
+
+$$
+t_{0,\mathrm{pc}} = \frac{m - \varphi(n)}{n (k_{\max} - 1)}
+= t_0 - \frac{\varphi(n)}{n (k_{\max} - 1)}.
+$$
+
+The displayed term $\varphi(n) / (k_{\max} - 1)$ on line 505 omits the factor $n$ in the
+denominator: it carries units of operations rather than right-hand side count for general
+$\varphi(n)$ when $n \neq 1$, and reduces to $-c / (k_{\max} - 1)$ only when $\varphi(n) = c \cdot n$
+is normalized per component $n$.
+
+#### Compiling Counterexamples and Amended Statements (`Papers/arxiv_2201_05413/MetricsMultipleRhs.lean`)
+
+- **Discrepancy witnesses for the unnormalized shift**:
+  `Papers.arxiv_2201_05413.precondOpCostBreakEven_ne_literal_shift` proves that
+  `precondOpCostBreakEven m phi n kMax ≠ opCostBreakEven m n kMax - phi / (kMax - 1)` whenever
+  $\varphi \neq 0$, $n \notin \{0, 1\}$, and $k_{\max} \neq 1$;
+  `Papers.arxiv_2201_05413.precondOpCostBreakEven_literal_shift_counterexample` gives the concrete
+  counterexample $(m, n, \varphi, k_{\max}) = (64, 10, 4, 3)$ (a valid $10 \times 10$ matrix with
+  $m = 64 \le 10^2$ nonzeros), where the unnormalized shift yields $t_{\mathrm{lit}} = 6/5$ (with
+  iterative cost $40 < 76$ still strictly cheaper than direct solving), whereas exact break-even
+  occurs at $t_{0,\mathrm{pc}} = 3$ ($94 = 94$).
+- **Normalized threshold and linear-cost specialization**:
+  `Papers.arxiv_2201_05413.precondOpCostBreakEven`,
+  `Papers.arxiv_2201_05413.precondOpCostBreakEven_eq_sub`,
+  `Papers.arxiv_2201_05413.precondOpCostBreakEven_linear_phi` (showing the shift $-c / (k_{\max} - 1)$
+  when $\varphi = c \cdot n$), `Papers.arxiv_2201_05413.directOpCost_lt_precondIterOpCost_iff`,
+  `Papers.arxiv_2201_05413.directOpCost_eq_precondIterOpCost_iff`, and
+  `Papers.arxiv_2201_05413.precondOpCostBreakEven_eq_multiRhsBreakEvenTime`.
+
 ## Source & Attribution
 
 - **Title**: *Evaluating Accuracy and Efficiency of HPC Solvers for Sparse Linear Systems with
@@ -93,10 +141,10 @@ Two standard sign and inner-product conventions are conflated in lines 109–121
 - **Disclaimer of Warranties**: The original paper is provided under `CC BY 4.0` without warranties
   of any kind (see Section 5 of `CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation & Non-Endorsement Notice**: The Lean 4 modules in
-  `Papers/arxiv_2201_05413.lean` and `Papers/arxiv_2201_05413/`, together with this `README.md` and
-  `## Formalization Notes`, are an AI-generated formalization adapted from `arXiv:2201.05413v1` by translating
-  and formalizing its mathematical definitions, analytical models, and proofs in Lean 4. No
-  endorsement by, or affiliation with, the original authors or licensors is implied.
+  `Papers/arxiv_2201_05413/`, together with this `README.md` and `## Formalization Notes`, are an
+  AI-generated formalization adapted from `arXiv:2201.05413v1` by translating and formalizing its
+  mathematical definitions, analytical models, and proofs in Lean 4. No endorsement by, or
+  affiliation with, the original authors or licensors is implied.
 
 ## Mathematical Scope & Verification Summary
 
@@ -108,23 +156,31 @@ Two standard sign and inner-product conventions are conflated in lines 109–121
   on the CINECA Marconi Broadwell cluster using `SuperLU_DIST 5.2.0`, `MUMPS`, and `PETSc`
   (wall-clock execution times, GFLOPS measurements, MPI message histograms, and per-process RAM
   usage in Tables 2–8 and Figures 1–10). Every mathematical definition, operator, algorithmic
-  identity, conditioning inequality, and break-even crossover formula in Sections 2–5 (including
-  the exact row and nonzero counts of `Cube 1`–`Cube 3` in Table 1 and simplicial Lagrange
-  degree-of-freedom counts in Table 7) is formalized; cluster-specific runtime, MPI communication,
-  and RAM telemetry are empirical benchmark measurements outside formal mathematical scope.
+  identity, conditioning inequality, and break-even crossover formula in Sections 2–5—including the
+  exact row and nonzero counts of `Cube 1`–`Cube 3` in Table 1 (`HPC-PDE-PAPER.tex:143-145`), the
+  global 2D triangular $P_1$–$P_4$ Lagrange matrix dimensions `(86425, 344697, 774817, 1376785)`
+  and `P1` nonzero count `602969` in Table 7 (`HPC-PDE-PAPER.tex:374-377`, on a planar mesh with
+  $V = 86425$ vertices, $E = 258272$ edges, and $F = 171848$ triangles), and the local 2D
+  triangular `(3, 6, 10, 15)` and 3D tetrahedral `(4, 10, 20, 35)` simplicial Lagrange DOF
+  counts—is formalized; cluster-specific runtime, MPI communication, and RAM telemetry are
+  empirical benchmark measurements outside formal mathematical scope.
 
 ## Section-to-Module Mapping
 
 | Paper Section (`arXiv:2201.05413v1`) | Mathematical Content | Lean 4 Module |
 |:--- |:--- |:--- |
 | Section 2.1, Section 3.1 (Table 2), Section 3.2 | LU factorization, forward/backward substitution, 5-step column-permuted SuperLU solve, symbolic fill-in pattern and star-graph reordering ($\Theta(m^2)$ vs. zero fill-in), Block-Jacobi right preconditioning, sparsity preservation, BiCGSTAB polynomial residual action, and $\kappa_2(A M^{-1}) < \kappa_2(A)$ | `Papers/arxiv_2201_05413/DirectPreconditioning.lean` |
-| Section 2.2 (Table 1), Section 4.2 (Table 7) | Weighted discrete Laplace–Beltrami matrices, cotangent tetrahedral edge weights, lumped-mass tetrahedral Star-Laplacian $\mathbf{B}^{-1}\mathbf{L}$ ($\mathbf{B}$-weighted self-adjointness and spectral similarity), 3D regular cube Dirichlet stencils (`Cube 1`–`Cube 3` exact dimensions and `nnz`), non-zero density, and simplicial Lagrange $P_1 \subset \dots \subset P_4$ FEM hierarchy | `Papers/arxiv_2201_05413/DiscreteLaplacian.lean` |
-| Section 2.3 (Eqs. 1–2), Sections 3.1–3.2 (Tables 3–4), Section 4.2, Section 4.3 (Eq. 3, Table 8), Section 5 | Parallel speedup and FLOPS efficiency, iteration-inflation efficiency coupling, SuperLU sequential Amdahl bottleneck, Euclidean relative error vs. relative residual $\kappa_2(A)$ conditioning sandwich and right-preconditioning invariance, single-factorization block LU multiple-RHS solver, affine execution-time break-even $t_0$, and asymptotic operation-count crossover with preconditioning shift | `Papers/arxiv_2201_05413/MetricsMultipleRhs.lean` |
-| Umbrella export | Re-exports all three paper modules (all declarations in `namespace Papers.arxiv_2201_05413`) | `Papers/arxiv_2201_05413.lean` |
+| Section 2.2 (Table 1), Section 4.2 (Table 7) | Weighted discrete Laplace–Beltrami matrices, cotangent tetrahedral edge weights, lumped-mass tetrahedral Star-Laplacian $\mathbf{B}^{-1}\mathbf{L}$ ($\mathbf{B}$-weighted self-adjointness and spectral similarity), 3D regular cube Dirichlet stencils (`Cube 1`–`Cube 3` exact dimensions and `nnz`), non-zero density, global 2D triangular $P_1$–$P_4$ DOF counts matching Table 7, local 2D/3D simplicial Lagrange DOF counts, and simplicial Lagrange $P_1 \subset \dots \subset P_4$ FEM hierarchy | `Papers/arxiv_2201_05413/DiscreteLaplacian.lean` |
+| Section 2.3 (Eqs. 1–2), Sections 3.1–3.2 (Tables 3–4), Section 4.2, Section 4.3 (Eq. 3, Table 8), Section 5 | Parallel speedup and FLOPS efficiency, iteration-inflation efficiency coupling, SuperLU sequential Amdahl bottleneck, Euclidean relative error vs. relative residual $\kappa_2(A)$ conditioning sandwich and right-preconditioning invariance, single-factorization block LU multiple-RHS solver, affine execution-time break-even $t_0$, and asymptotic operation-count crossover with normalized preconditioning shift | `Papers/arxiv_2201_05413/MetricsMultipleRhs.lean` |
 
 ## Statement Notes
 
-See `## Formalization Notes` for a detailed note on the sign convention and $\mathbf{B}$-weighted inner-product
-formulation of the discrete Laplace–Beltrami and lumped-mass tetrahedral operators in Section 2.2
-(lines 109–121), accompanied by compiling counterexamples and amended theorems in
-`DiscreteLaplacian.lean`.
+See `## Formalization Notes` for detailed notes on (1) the sign convention and $\mathbf{B}$-weighted
+inner-product formulation of the discrete Laplace–Beltrami and lumped-mass tetrahedral operators in
+Section 2.2 (`HPC-PDE-PAPER.tex:109-121`), with compiling counterexamples and amended theorems in
+`DiscreteLaplacian.lean`, and (2) the dimensional normalization of the preconditioned multi-RHS
+operation-count break-even shift in Section 5 (`HPC-PDE-PAPER.tex:503-506`), with compiling
+counterexamples and normalized theorems in `MetricsMultipleRhs.lean`. Also note that in Table 7
+(`HPC-PDE-PAPER.tex:373-378`), the column labeled `Elem.` reports the global matrix dimension / DOF
+count on a 2D triangular mesh (`table7_2d_lagrange_dof_exact`) rather than local simplex DOF counts
+(`triangularLagrange_dof_p1_to_p4` in 2D and `tetrahedralLagrange_dof_p1_to_p4` in 3D).

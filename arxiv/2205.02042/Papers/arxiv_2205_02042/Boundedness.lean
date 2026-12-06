@@ -41,13 +41,13 @@ the repaired global boundedness theorem under `Complementarity.IsR0Tensor`):
    `homotopyCurve A q v₀` starting at `(v₀, 1)` escapes to infinity (`z₂ 0 ≥ μ / (2 * μ - 1) - 1`
    as `μ → (1 / 2)⁺`). Because the constant sequence `fun _ ↦ (counterexampleV₀, 1)` inside
    `homotopyCurve` trivially has bounded `x` and `z₂`, this also refutes the literal existential
-   reading of `\label{bdd}` and confirms that global boundedness fails without coercivity
+   reading of Theorem 3.2 and confirms that global boundedness fails without coercivity
    (`IsR0Tensor`) and slack-boundedness hypotheses.
 
 ## Source correspondence
 
-Anchored to `output.tex`, Section 3, Theorem `\label{bdd}` (lines
-271–298) and Theorem `\label{001}` (lines 301–358).
+Anchored to `output.tex`, Section 3, Theorem 3.2 (lines
+271–298) and Theorem 3.3 (lines 301–358).
 -/
 
 public section
@@ -143,7 +143,7 @@ theorem exists_subseq_tendsto_atTop_of_pos_not_isBounded {f : ℕ → ℝ} (hf_p
   refine tendsto_atTop_mono (fun n ↦ hstep_ge n) ?_
   exact tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
 
-/-! ### Part 1: Conditional Boundedness (Theorem `\label{bdd}`) -/
+/-! ### Part 1: Conditional Boundedness (Theorem 3.2) -/
 
 section ConditionalBoundedness
 
@@ -411,7 +411,7 @@ theorem bounded_of_bounded_x_z2 {m : ℕ} {ι : Type*} [Fintype ι]
 
 end ConditionalBoundedness
 
-/-! ### Part 2: Counterexample to Unguarded Global Boundedness (Theorem `\label{001}`) -/
+/-! ### Part 2: Counterexample to Unguarded Global Boundedness (Theorem 3.3) -/
 
 section Counterexample
 

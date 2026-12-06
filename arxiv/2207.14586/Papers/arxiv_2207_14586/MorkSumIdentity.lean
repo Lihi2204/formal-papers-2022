@@ -44,8 +44,7 @@ bijection and Durfee square / Frobenius hook decomposition under standard Lean a
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (`Introduction`, Theorem 1.5, `\label{theorem:mork_sum_identity}`,
-  `\label{theorem:mork_sum_identity_1}`, `\label{theorem:mork_sum_identity_2}`) & Section 3
+- `arXiv:2207.14586v1`, Section 1 (`Introduction`, Theorem 1.5, eqs. (7) and (10)) & Section 3
   (`Mork's bijection`, Proof of Theorem 1.5): Durfee-parity transport across Mork's bijection,
   triangular-number Durfee hook contribution, and bounded-row generating function factorization.
 
@@ -54,7 +53,7 @@ bijection and Durfee square / Frobenius hook decomposition under standard Lean a
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14586
 
@@ -102,12 +101,12 @@ def morkEvenDurfeeEquiv :
 
 @[simp] theorem morkEvenDurfeeEquiv_apply_coe
     (μ : { μ : _root_.YoungDiagram // Even μ.durfeeLen }) :
-    (morkEvenDurfeeEquiv μ).1 = morkMap μ.1 := rfl
+    (morkEvenDurfeeEquiv μ).1 = morkMap μ.1 := by rfl
 
 @[simp] theorem morkEvenDurfeeEquiv_symm_apply_coe
     (lam : { lam : _root_.YoungDiagram //
       lam.IsStrictPartition ∧ (lam.colLen 0 % 4 = 0 ∨ lam.colLen 0 % 4 = 3) }) :
-    (morkEvenDurfeeEquiv.symm lam).1 = morkInv lam.1 := rfl
+    (morkEvenDurfeeEquiv.symm lam).1 = morkInv lam.1 := by rfl
 
 /-- Restriction of Mork's bijection to Young diagrams of odd Durfee length, corresponding to strict
 partitions whose length is congruent to `1` or `2` modulo `4`. -/
@@ -124,12 +123,12 @@ def morkOddDurfeeEquiv :
 
 @[simp] theorem morkOddDurfeeEquiv_apply_coe
     (μ : { μ : _root_.YoungDiagram // Odd μ.durfeeLen }) :
-    (morkOddDurfeeEquiv μ).1 = morkMap μ.1 := rfl
+    (morkOddDurfeeEquiv μ).1 = morkMap μ.1 := by rfl
 
 @[simp] theorem morkOddDurfeeEquiv_symm_apply_coe
     (lam : { lam : _root_.YoungDiagram //
       lam.IsStrictPartition ∧ (lam.colLen 0 % 4 = 1 ∨ lam.colLen 0 % 4 = 2) }) :
-    (morkOddDurfeeEquiv.symm lam).1 = morkInv lam.1 := rfl
+    (morkOddDurfeeEquiv.symm lam).1 = morkInv lam.1 := by rfl
 
 end MorkTransport
 

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ehud Aharoni, Moran Baruch, Pradip Bose,
    Alper Buyuktosunoglu, Nir Drucker, Subhankar Pal, Tomer Pelleg, Kanthi Sarpatwar, Hayim
    Shaul, Omri Soceanu, Roman Vaculin, "Efficient Pruning for Machine Learning Under Homomorphic
-   Encryption", arXiv:2207.03384, https://arxiv.org/abs/2207.03384, DOI:
+   Encryption", arXiv:2207.03384 (v1), https://arxiv.org/abs/2207.03384, DOI:
    https://doi.org/10.1007/978-3-031-51482-1_11. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -14,13 +14,13 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Matrix.Basic
 public import Papers.arxiv_2207_03384.Defs
 public import Papers.arxiv_2207_03384.Permutation
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Prod
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Positivity
 
 Formalizes Section 4.1 (`main.tex:418-488`), Section 6.1 (`main.tex:659-677`), and Section 6.2
 (`main.tex:691-693`) of *Efficient Pruning for Machine Learning Under Homomorphic Encryption*
-(`arXiv:2207.03384`, Aharoni et al., 2022).
+(`arXiv:2207.03384v1`, Aharoni et al., 2022).
 
 ## Main definitions
 
@@ -357,6 +357,11 @@ theorem p4e_zeroMaskTileCount_ge_p3e {M N t₁ t₂ threshold : ℕ}
 noncomputable def tileAvgAbs {t₁ t₂ : ℕ} (T : Matrix (Fin t₁) (Fin t₂) ℝ) : ℝ :=
   (∑ p : Fin t₁ × Fin t₂, |T p.1 p.2|) / ((t₁ * t₂ : ℕ) : ℝ)
 
+/-- Defining formula for `tileAvgAbs`. -/
+theorem tileAvgAbs_eq {t₁ t₂ : ℕ} (T : Matrix (Fin t₁) (Fin t₂) ℝ) :
+    tileAvgAbs T = (∑ p : Fin t₁ × Fin t₂, |T p.1 p.2|) / ((t₁ * t₂ : ℕ) : ℝ) := by
+  rfl
+
 /-- P2T tile maximum magnitude metric (`T-Max`, `main.tex:433, 466`). -/
 noncomputable def tileMaxAbs {t₁ t₂ : ℕ} (ht₁ : 0 < t₁) (ht₂ : 0 < t₂)
     (T : Matrix (Fin t₁) (Fin t₂) ℝ) : ℝ :=
@@ -364,12 +369,30 @@ noncomputable def tileMaxAbs {t₁ t₂ : ℕ} (ht₁ : 0 < t₁) (ht₂ : 0 < t
     ⟨(⟨0, ht₁⟩, ⟨0, ht₂⟩), Finset.mem_univ _⟩
     (fun p : Fin t₁ × Fin t₂ => |T p.1 p.2|)
 
+/-- Defining formula for `tileMaxAbs`. -/
+theorem tileMaxAbs_eq {t₁ t₂ : ℕ} (ht₁ : 0 < t₁) (ht₂ : 0 < t₂)
+    (T : Matrix (Fin t₁) (Fin t₂) ℝ) :
+    tileMaxAbs ht₁ ht₂ T =
+      Finset.univ.sup'
+        ⟨(⟨0, ht₁⟩, ⟨0, ht₂⟩), Finset.mem_univ _⟩
+        (fun p : Fin t₁ × Fin t₂ => |T p.1 p.2|) := by
+  rfl
+
 /-- P2T tile minimum magnitude metric (`T-Min`, `main.tex:433, 466`). -/
 noncomputable def tileMinAbs {t₁ t₂ : ℕ} (ht₁ : 0 < t₁) (ht₂ : 0 < t₂)
     (T : Matrix (Fin t₁) (Fin t₂) ℝ) : ℝ :=
   Finset.univ.inf'
     ⟨(⟨0, ht₁⟩, ⟨0, ht₂⟩), Finset.mem_univ _⟩
     (fun p : Fin t₁ × Fin t₂ => |T p.1 p.2|)
+
+/-- Defining formula for `tileMinAbs`. -/
+theorem tileMinAbs_eq {t₁ t₂ : ℕ} (ht₁ : 0 < t₁) (ht₂ : 0 < t₂)
+    (T : Matrix (Fin t₁) (Fin t₂) ℝ) :
+    tileMinAbs ht₁ ht₂ T =
+      Finset.univ.inf'
+        ⟨(⟨0, ht₁⟩, ⟨0, ht₂⟩), Finset.mem_univ _⟩
+        (fun p : Fin t₁ × Fin t₂ => |T p.1 p.2|) := by
+  rfl
 
 /-- P2T metric inequality: `T-Min ≤ T-Avg` on every non-empty tile (`main.tex:433, 466`). -/
 theorem tileMinAbs_le_tileAvgAbs {t₁ t₂ : ℕ} (ht₁ : 0 < t₁) (ht₂ : 0 < t₂)
@@ -410,13 +433,43 @@ theorem tileAvgAbs_le_tileMaxAbs {t₁ t₂ : ℕ} (ht₁ : 0 < t₁) (ht₂ : 0
 
 /-- A pruning mask is *tile-aligned* (as produced by P2T `prune^pack`, `main.tex:464-470`) if it is
 constant within every `t₁ × t₂` tile. -/
-def IsTileAlignedMask {M N : ℕ} (mask : Matrix (Fin M) (Fin N) Bool) (t₁ t₂ : ℕ) : Prop :=
+@[expose] def IsTileAlignedMask {M N : ℕ} (mask : Matrix (Fin M) (Fin N) Bool)
+    (t₁ t₂ : ℕ) : Prop :=
   ∀ (bi : Fin (ceilDiv M t₁)) (bj : Fin (ceilDiv N t₂))
     (r₁ r₂ : Fin t₁) (c₁ c₂ : Fin t₂)
     (hr₁ : bi.val * t₁ + r₁.val < M) (hc₁ : bj.val * t₂ + c₁.val < N)
     (hr₂ : bi.val * t₁ + r₂.val < M) (hc₂ : bj.val * t₂ + c₂.val < N),
     mask ⟨bi.val * t₁ + r₁.val, hr₁⟩ ⟨bj.val * t₂ + c₁.val, hc₁⟩ =
       mask ⟨bi.val * t₁ + r₂.val, hr₂⟩ ⟨bj.val * t₂ + c₂.val, hc₂⟩
+
+/-- Decidability of `IsTileAlignedMask`. -/
+instance instDecidableIsTileAlignedMask {M N : ℕ} (mask : Matrix (Fin M) (Fin N) Bool)
+    (t₁ t₂ : ℕ) : Decidable (IsTileAlignedMask mask t₁ t₂) :=
+  inferInstanceAs (Decidable (∀ (bi : Fin (ceilDiv M t₁)) (bj : Fin (ceilDiv N t₂))
+    (r₁ r₂ : Fin t₁) (c₁ c₂ : Fin t₂)
+    (hr₁ : bi.val * t₁ + r₁.val < M) (hc₁ : bj.val * t₂ + c₁.val < N)
+    (hr₂ : bi.val * t₁ + r₂.val < M) (hc₂ : bj.val * t₂ + c₂.val < N),
+    mask ⟨bi.val * t₁ + r₁.val, hr₁⟩ ⟨bj.val * t₂ + c₁.val, hc₁⟩ =
+      mask ⟨bi.val * t₁ + r₂.val, hr₂⟩ ⟨bj.val * t₂ + c₂.val, hc₂⟩))
+
+/-- Characterization of `IsTileAlignedMask` as tilewise constancy. -/
+theorem isTileAlignedMask_iff {M N : ℕ} (mask : Matrix (Fin M) (Fin N) Bool) (t₁ t₂ : ℕ) :
+    IsTileAlignedMask mask t₁ t₂ ↔
+      ∀ (bi : Fin (ceilDiv M t₁)) (bj : Fin (ceilDiv N t₂))
+        (r₁ r₂ : Fin t₁) (c₁ c₂ : Fin t₂)
+        (hr₁ : bi.val * t₁ + r₁.val < M) (hc₁ : bj.val * t₂ + c₁.val < N)
+        (hr₂ : bi.val * t₁ + r₂.val < M) (hc₂ : bj.val * t₂ + c₂.val < N),
+        mask ⟨bi.val * t₁ + r₁.val, hr₁⟩ ⟨bj.val * t₂ + c₁.val, hc₁⟩ =
+          mask ⟨bi.val * t₁ + r₂.val, hr₂⟩ ⟨bj.val * t₂ + c₂.val, hc₂⟩ := by
+  rfl
+
+/-- Every expanded mask `expandMask mask t₁ t₂ ht₁ ht₂` is tile-aligned (`main.tex:477-479`). -/
+theorem isTileAlignedMask_expandMask {M N t₁ t₂ : ℕ}
+    (mask : Matrix (Fin M) (Fin N) Bool) (ht₁ : 0 < t₁) (ht₂ : 0 < t₂) :
+    IsTileAlignedMask (expandMask mask t₁ t₂ ht₁ ht₂) t₁ t₂ := by
+  intro bi bj r₁ r₂ c₁ c₂ hr₁ hc₁ hr₂ hc₂
+  rw [expandMask_apply_tile mask ht₁ ht₂ bi bj r₁ c₁ hr₁ hc₁,
+    expandMask_apply_tile mask ht₁ ht₂ bi bj r₂ c₂ hr₂ hc₂]
 
 /-- P2T expansion invariance (`main.tex:470`): because P2T prunes complete tiles, every tile-aligned
 mask is already a fixed point of `expandMask`. -/

@@ -18,16 +18,21 @@ public import Papers.arxiv_2202_06303.ExactnessTheorem
 Lean 4 formalization of the Section 4 numerical verification case study on a steep-gradient urban
 rail route from Shaofeng Lu, Minling Feng, and Kunpeng Wu, *On the Exactness of an
 Energy-efficient Train Control model based on Convex Optimization* (`arXiv:2202.06303v1`),
-covering Table 1, the 4000 m steep-downhill route profile
-(, line 599), a priori trajectory bounds across the full-horizon relaxed
-feasible set, and unconditional parameter-level relaxation exactness (,
+covering Table 1, the general Table 1 parametric family `Papers.arxiv_2202_06303.table1TrainParams`,
+the 4000 m steep-downhill route profile (Section 4, line 599), a priori trajectory bounds across the
+full-horizon relaxed feasible set, and unconditional parameter-level relaxation exactness (Figure 2,
 lines 604–608).
 
 ## Main declarations
 
 * **Table 1 traction system parameters and SI unit conversions**:
   `Papers.arxiv_2202_06303.urbanRail_davisB_si`, `Papers.arxiv_2202_06303.urbanRail_davisC_si`,
+  `Papers.arxiv_2202_06303.table1TrainParams`, `Papers.arxiv_2202_06303.table1TrainParams_def`,
+  `Papers.arxiv_2202_06303.table1TrainParams_isPhysical`,
+  `Papers.arxiv_2202_06303.table1TrainParams_lossy_regen`,
+  `Papers.arxiv_2202_06303.table1TrainParams_exactness`,
   `Papers.arxiv_2202_06303.urbanRailParams`, `Papers.arxiv_2202_06303.urbanRailParams_def`,
+  `Papers.arxiv_2202_06303.urbanRailParams_eq_table1TrainParams`,
   `Papers.arxiv_2202_06303.urbanRailParams_totalDistance`,
   `Papers.arxiv_2202_06303.urbanRailParams_isPhysical`,
   `Papers.arxiv_2202_06303.urbanRailParams_flatStart`,
@@ -43,26 +48,41 @@ lines 604–608).
 
 ## Source correspondence
 
-* `arXiv:2202.06303v1`, Section 4, Table 1 (, lines 569–590):
+* `arXiv:2202.06303v1`, Section 4, Table 1 (lines 569–590):
   `Papers.arxiv_2202_06303.urbanRail_davisB_si`, `Papers.arxiv_2202_06303.urbanRail_davisC_si`,
+  `Papers.arxiv_2202_06303.table1TrainParams`,
+  `Papers.arxiv_2202_06303.table1TrainParams_isPhysical`,
+  `Papers.arxiv_2202_06303.table1TrainParams_lossy_regen`,
+  `Papers.arxiv_2202_06303.table1TrainParams_exactness`,
   `Papers.arxiv_2202_06303.urbanRailParams`,
   `Papers.arxiv_2202_06303.urbanRailParams_isPhysical`,
   `Papers.arxiv_2202_06303.urbanRailParams_lossy_regen`.
-* `arXiv:2202.06303v1`, Section 4, Figure 1 (, lines 592–599):
+* `arXiv:2202.06303v1`, Section 4, Figure 1 (lines 592–599):
   `Papers.arxiv_2202_06303.urbanRailParams_totalDistance`,
   `Papers.arxiv_2202_06303.urbanRailParams_flatStart`,
   `Papers.arxiv_2202_06303.urbanRailCruiseTraj`,
   `Papers.arxiv_2202_06303.urbanRailCruiseTraj_isNonconvexFeasible`,
   `Papers.arxiv_2202_06303.urbanRail_feasible_regime`.
-* `arXiv:2202.06303v1`, Section 4, Figure 2 (, lines 601–608):
+* `arXiv:2202.06303v1`, Section 4, Figure 2 (lines 601–608):
   `Papers.arxiv_2202_06303.urbanRail_exactness`.
 
 ## Formalization Notes
 
-None.
+Table 1 (`arXiv:2202.06303v1`, lines 569–590) specifies all 11 traction system parameters (`T`,
+`M`, `F_{t,\max}`, `F_{b,\max}`, `P_{t,\max}`, `P_{b,\max}`, `\eta_t`, `\eta_b`, `A`, `B`, `C`),
+whereas the discretization `N`, segment length `\Delta d`, gravitational constant `g`, gradient
+magnitude `\Delta H_i`, and varying speed-limit profile `V_{i,\lim}` are omitted from the LaTeX
+text and appear only in the external figure `Images/Figure1_speed_effort.pdf` (not included in the
+arXiv TeX source archive). Accordingly, `Papers.arxiv_2202_06303.table1TrainParams` formalizes the
+exact 11-parameter Table 1 family over arbitrary route data `(N, segLen, gravity, altDiff,
+speedLimit)` with general exactness (`Papers.arxiv_2202_06303.table1TrainParams_exactness`), while
+`Papers.arxiv_2202_06303.urbanRailParams` specializes it to a concrete 4-segment `4000` m route
+(`N = 4`, `segLen = 1000` m, `g = 9.8` m/s², uniform `16` m/s speed limit, and `-3%` steep
+downhill grade on `3000–4000` m) consistent with the prose description (`main_v1.tex:599`). See
+`README.md#formalization-notes` (Item 4).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_06303
 
@@ -87,6 +107,108 @@ $C = 6.9692 \times 10^{-4}\text{ kN/(km/h)}^2$ to consistent SI-compatible $\tex
 units via $(3.6\text{ km/h})^2 = (36 / 10)^2$. -/
 theorem urbanRail_davisC_si : (69692 / 100000000 : ℝ) * (36 / 10) ^ 2 = 90320832 / 10000000000 := by
   norm_num
+
+/-- General `TrainParams N` family matching all 11 traction system parameters of Section 4, Table 1
+(`T = 260` s, `M = 144` t, `F_{max} = 230.81` kN, `P_{t,max} = P_{b,max} = 2520` kW, `\eta_t = 0.9`,
+`\eta_b = 0.6`, `A = 3.0016` kN, `B = 0.072576` kN/(m/s), `C = 0.0090320832` kN/(m/s)^2) over
+arbitrary route discretization and profile `(N, segLen, gravity, altDiff, speedLimit)`. -/
+noncomputable def table1TrainParams (N : ℕ) (segLen gravity : ℝ)
+    (altDiff speedLimit : Fin N → ℝ) : TrainParams N where
+  segLen := segLen
+  totalTime := 260
+  mass := 144
+  gravity := gravity
+  altDiff := altDiff
+  davisA := 30016 / 10000
+  davisB := 72576 / 1000000
+  davisC := 90320832 / 10000000000
+  maxForce := 23081 / 100
+  maxBrakePower := 2520
+  maxTractPower := 2520
+  tractEff := 9 / 10
+  brakeEff := 6 / 10
+  speedLimit := speedLimit
+
+/-- Definitional equation for `Papers.arxiv_2202_06303.table1TrainParams`. -/
+theorem table1TrainParams_def (N : ℕ) (segLen gravity : ℝ)
+    (altDiff speedLimit : Fin N → ℝ) :
+    table1TrainParams N segLen gravity altDiff speedLimit =
+      { segLen := segLen
+        totalTime := 260
+        mass := 144
+        gravity := gravity
+        altDiff := altDiff
+        davisA := 30016 / 10000
+        davisB := 72576 / 1000000
+        davisC := 90320832 / 10000000000
+        maxForce := 23081 / 100
+        maxBrakePower := 2520
+        maxTractPower := 2520
+        tractEff := 9 / 10
+        brakeEff := 6 / 10
+        speedLimit := speedLimit } := by rfl
+
+/-- Any `table1TrainParams` route with `0 < segLen`, `0 ≤ gravity`, and positive speed limits
+satisfies `TrainParams.IsPhysical`. -/
+theorem table1TrainParams_isPhysical {N : ℕ} {segLen gravity : ℝ}
+    {altDiff speedLimit : Fin N → ℝ} (hSeg : 0 < segLen) (hGrav : 0 ≤ gravity)
+    (hLim : ∀ i : Fin N, 0 < speedLimit i) :
+    (table1TrainParams N segLen gravity altDiff speedLimit).IsPhysical := by
+  rw [table1TrainParams_def, TrainParams.isPhysical_iff]
+  refine ⟨hSeg, by norm_num, by norm_num, hGrav, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, hLim⟩
+
+/-- Any `table1TrainParams` route with segment length `segLen < 6790` m lies strictly in the
+lossy-regeneration regime (`¬ (0.5 M / η_t < η_b (0.5 M + C Δd))`). -/
+theorem table1TrainParams_lossy_regen {N : ℕ} {segLen gravity : ℝ}
+    {altDiff speedLimit : Fin N → ℝ} (hSeg : segLen < 6790) :
+    ¬ (0.5 * (table1TrainParams N segLen gravity altDiff speedLimit).mass /
+          (table1TrainParams N segLen gravity altDiff speedLimit).tractEff <
+        (table1TrainParams N segLen gravity altDiff speedLimit).brakeEff *
+          (0.5 * (table1TrainParams N segLen gravity altDiff speedLimit).mass +
+            (table1TrainParams N segLen gravity altDiff speedLimit).davisC *
+              (table1TrainParams N segLen gravity altDiff speedLimit).segLen)) := by
+  rw [table1TrainParams_def]; dsimp only; linarith
+
+/-- General exactness theorem for any physical route profile instantiating Table 1
+(`table1TrainParams`) under flat start and the trajectory-level slack and transition conditions
+of `exactness_of_isFullRelaxedOptimal`. -/
+theorem table1TrainParams_exactness {N : ℕ} {segLen gravity : ℝ}
+    {altDiff speedLimit : Fin N → ℝ} (hSeg : 0 < segLen) (hGrav : 0 ≤ gravity)
+    (hLim : ∀ i : Fin N, 0 < speedLimit i)
+    (hH0 : ∀ hN : 0 < N,
+      (table1TrainParams N segLen gravity altDiff speedLimit).mass *
+        (table1TrainParams N segLen gravity altDiff speedLimit).gravity *
+        (table1TrainParams N segLen gravity altDiff speedLimit).altDiff ⟨0, hN⟩ = 0)
+    {S₂ : RelaxedTraj N}
+    (hopt : IsFullRelaxedOptimal (table1TrainParams N segLen gravity altDiff speedLimit) S₂)
+    (hbrake : ∀ i : Fin N, 0 < i.val →
+      -(table1TrainParams N segLen gravity altDiff speedLimit).maxBrakePower * S₂.α i < S₂.F i)
+    (hint : ∀ (i : Fin N) (hi : i.val + 1 < N),
+      (-(table1TrainParams N segLen gravity altDiff speedLimit).maxForce < S₂.F i ∧
+        -(table1TrainParams N segLen gravity altDiff speedLimit).maxBrakePower * S₂.α i <
+          S₂.F i) ∧
+      (S₂.F ⟨i.val + 1, hi⟩ <
+        (table1TrainParams N segLen gravity altDiff speedLimit).maxForce ∧
+        S₂.F ⟨i.val + 1, hi⟩ <
+          (table1TrainParams N segLen gravity altDiff speedLimit).maxTractPower *
+            S₂.α ⟨i.val + 1, hi⟩) ∧
+      (0 < S₂.F i ∨ S₂.F ⟨i.val + 1, hi⟩ < 0 ∨
+        0.5 * (table1TrainParams N segLen gravity altDiff speedLimit).mass /
+            (table1TrainParams N segLen gravity altDiff speedLimit).tractEff <
+          (table1TrainParams N segLen gravity altDiff speedLimit).brakeEff *
+            (0.5 * (table1TrainParams N segLen gravity altDiff speedLimit).mass +
+              (table1TrainParams N segLen gravity altDiff speedLimit).davisC *
+                (table1TrainParams N segLen gravity altDiff speedLimit).segLen))) :
+    (∀ i : Fin N, S₂.α i = 1 / S₂.v i.succ) ∧
+      (∀ i : Fin N, S₂.β i.succ = S₂.v i.succ ^ 2) ∧
+      IsNonconvexOptimal (table1TrainParams N segLen gravity altDiff speedLimit)
+        S₂.toNonconvexTraj ∧
+      (∀ S₁ : NonconvexTraj N,
+        IsNonconvexOptimal (table1TrainParams N segLen gravity altDiff speedLimit) S₁ →
+        S₂.objective = S₁.objective) :=
+  exactness_of_isFullRelaxedOptimal (table1TrainParams_isPhysical hSeg hGrav hLim) hopt hH0
+    hbrake hint
 
 /-- Four-segment (`segLen = 1000` m, total distance `4000` m) urban rail traction system instance
 from Section 4, Table 1 in consistent `m / s / t / kN / kW / kJ` units:
@@ -126,7 +248,12 @@ theorem urbanRailParams_def :
         maxTractPower := 2520
         tractEff := 9 / 10
         brakeEff := 6 / 10
-        speedLimit := ![16, 16, 16, 16] } := rfl
+        speedLimit := ![16, 16, 16, 16] } := by rfl
+
+/-- `urbanRailParams` is the `N = 4`, `1000` m segment specialization of `table1TrainParams`. -/
+theorem urbanRailParams_eq_table1TrainParams :
+    urbanRailParams =
+      table1TrainParams 4 1000 (98 / 10) ![0, 0, 0, -30] ![16, 16, 16, 16] := by rfl
 
 /-- The total route length of `urbanRailParams` is `4000` m. -/
 theorem urbanRailParams_totalDistance : urbanRailParams.totalDistance = 4000 := by
@@ -164,7 +291,7 @@ noncomputable def urbanRailCruiseTraj : NonconvexTraj 4 :=
 /-- Definitional equation for `Papers.arxiv_2202_06303.urbanRailCruiseTraj`. -/
 theorem urbanRailCruiseTraj_def :
     urbanRailCruiseTraj =
-      NonconvexTraj.ofSpeeds urbanRailParams ![200 / 13, 200 / 13, 200 / 13, 200 / 13] := rfl
+      NonconvexTraj.ofSpeeds urbanRailParams ![200 / 13, 200 / 13, 200 / 13, 200 / 13] := by rfl
 
 /-- `urbanRailCruiseTraj` is feasible for the nonconvex EETC problem on `urbanRailParams`. -/
 theorem urbanRailCruiseTraj_isNonconvexFeasible :

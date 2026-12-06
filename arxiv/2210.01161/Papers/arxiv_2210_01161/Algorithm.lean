@@ -11,6 +11,7 @@ module
 -/
 
 public import PaperLib.Optimization.FirstOrder.Smoothness
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
@@ -18,7 +19,6 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 public import Mathlib.Probability.Independence.Basic
-public import Papers.arxiv_2210_01161.Preliminaries
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -28,6 +28,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2210_01161.Preliminaries
 
 /-!
 # Problem Setup, FedBuff Algorithm, Assumptions, and Mini-Batch Variance
@@ -71,7 +72,7 @@ and the mini-batch stochastic gradient variance bound.
 - Equations `(1)`–`(2)`: `localObjective`, `globalObjective`, `batchObjective`.
 - Algorithms `1`–`2` and Equation `(11)`:
   `localIterate`, `clientUpdate`, `serverIterate`.
-- Assumptions `1`–`4` (`\label{assump:staleness}`, Equations `(3)`–`(8)`)
+- Assumptions `1`–`4` (Equations `(3)`–`(8)`)
   and Remark `2` (Equation `(9)`): `BoundedStaleness`, `SmoothObjectives`, `BoundedVariance`,
   `BoundedPopulationDiversity`, `UniformBoundedHeterogeneity`.
 - Equation `(7)`: `batch_gradient_variance_le`.
@@ -81,7 +82,7 @@ and the mini-batch stochastic gradient variance bound.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Topology ENNReal
@@ -102,7 +103,7 @@ noncomputable def localObjective {n d : ℕ} {S : Fin n → Type*} [∀ i, Measu
 theorem localObjective_apply {n d : ℕ} {S : Fin n → Type*} [∀ i, MeasurableSpace (S i)]
     (p : ∀ i, Measure (S i)) (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ)
     (i : Fin n) (w : EuclideanSpace ℝ (Fin d)) :
-    localObjective p ℓ i w = ∫ ξ, ℓ i w ξ ∂(p i) := rfl
+    localObjective p ℓ i w = ∫ ξ, ℓ i w ξ ∂(p i) := by rfl
 
 /-- Global average objective `f(w) = (1 / n) * ∑ i, f_i(w)`. -/
 noncomputable def globalObjective (n : ℕ) {d : ℕ} {S : Fin n → Type*}
@@ -115,7 +116,7 @@ noncomputable def globalObjective (n : ℕ) {d : ℕ} {S : Fin n → Type*}
 theorem globalObjective_apply (n : ℕ) {d : ℕ} {S : Fin n → Type*} [∀ i, MeasurableSpace (S i)]
     (p : ∀ i, Measure (S i)) (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ)
     (w : EuclideanSpace ℝ (Fin d)) :
-    globalObjective n p ℓ w = (n : ℝ)⁻¹ * ∑ i : Fin n, localObjective p ℓ i w := rfl
+    globalObjective n p ℓ w = (n : ℝ)⁻¹ * ∑ i : Fin n, localObjective p ℓ i w := by rfl
 
 /-- Empirical mini-batch objective `f̃_i(w, D_i) = |D_i|⁻¹ * ∑ ξ ∈ D_i, ℓ_i(w, ξ)`. -/
 noncomputable def batchObjective {d : ℕ} {S : Type*}
@@ -127,7 +128,7 @@ noncomputable def batchObjective {d : ℕ} {S : Type*}
 theorem batchObjective_apply {d : ℕ} {S : Type*}
     (ℓ : EuclideanSpace ℝ (Fin d) → S → ℝ) (m : ℕ)
     (w : EuclideanSpace ℝ (Fin d)) (ξ : Fin m → S) :
-    batchObjective ℓ m w ξ = (m : ℝ)⁻¹ * ∑ r : Fin m, ℓ w (ξ r) := rfl
+    batchObjective ℓ m w ξ = (m : ℝ)⁻¹ * ∑ r : Fin m, ℓ w (ξ r) := by rfl
 
 /-- Measurability of the per-sample gradient `ξ ↦ ∇_w ℓ(w, ξ)` on `EuclideanSpace ℝ (Fin d)` when
 `ℓ(·, ξ)` is differentiable everywhere and `ℓ(w, ·)` is measurable for every `w`. -/
@@ -271,7 +272,7 @@ noncomputable def localIterate {d Q : ℕ} {S : Type*}
 theorem localIterate_zero {d Q : ℕ} {S : Type*}
     (ℓ : EuclideanSpace ℝ (Fin d) → S → ℝ) (η : ℝ) (m : ℕ)
     (w : EuclideanSpace ℝ (Fin d)) (batches : Fin Q → Fin m → S) :
-    localIterate ℓ η m w batches 0 = w := rfl
+    localIterate ℓ η m w batches 0 = w := by rfl
 
 /-- Step recurrence for `localIterate` at any step `q : ℕ`. -/
 theorem localIterate_succ {d Q : ℕ} {S : Type*}
@@ -282,7 +283,7 @@ theorem localIterate_succ {d Q : ℕ} {S : Type*}
         localIterate ℓ η m w batches q -
           η • gradient (fun x ↦ batchObjective ℓ m x (batches ⟨q, hq⟩))
             (localIterate ℓ η m w batches q)
-      else localIterate ℓ η m w batches q := rfl
+      else localIterate ℓ η m w batches q := by rfl
 
 /-- Step recurrence for `localIterate` at index `q : Fin Q`. -/
 theorem localIterate_succ_fin {d Q : ℕ} {S : Type*}
@@ -305,7 +306,7 @@ noncomputable def clientUpdate {d Q : ℕ} {S : Type*}
 theorem clientUpdate_apply {d Q : ℕ} {S : Type*}
     (ℓ : EuclideanSpace ℝ (Fin d) → S → ℝ) (η : ℝ) (m : ℕ)
     (w : EuclideanSpace ℝ (Fin d)) (batches : Fin Q → Fin m → S) :
-    clientUpdate ℓ η m w batches = w - localIterate ℓ η m w batches Q := rfl
+    clientUpdate ℓ η m w batches = w - localIterate ℓ η m w batches Q := by rfl
 
 /-- Telescoping representation of `clientUpdate` as `η • ∑ q : Fin Q, ∇ f̃(w_q, D_q)`. -/
 theorem clientUpdate_eq_sum {d Q : ℕ} {S : Type*}
@@ -353,7 +354,7 @@ noncomputable def serverIterate {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Type
         let s := min (delay t i ω) t
         clientUpdate (ℓ i) η (b i)
           (serverIterate ℓ b η β w₀ clientSel delay batches ω s)
-          (fun q r ↦ batches s i q r ω)
+          (fun q r ↦ batches t i q r ω)
 
 /-- Initial server parameter `w^0`. -/
 @[simp]
@@ -380,7 +381,7 @@ theorem serverIterate_succ {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*}
           let s := min (delay t i ω) t
           clientUpdate (ℓ i) η (b i)
             (serverIterate ℓ b η β w₀ clientSel delay batches ω s)
-            (fun q r ↦ batches s i q r ω) := by
+            (fun q r ↦ batches t i q r ω) := by
   rw [serverIterate.eq_2]
 
 /-- Server update recurrence under causal download timestamps `delay t i ω ≤ t`. -/
@@ -397,32 +398,31 @@ theorem serverIterate_succ_of_delay_le {n d Q K : ℕ} {S : Fin n → Type*} {Ω
           let s := delay t i ω
           clientUpdate (ℓ i) η (b i)
             (serverIterate ℓ b η β w₀ clientSel delay batches ω s)
-            (fun q r ↦ batches s i q r ω) := by
+            (fun q r ↦ batches t i q r ω) := by
   rw [serverIterate_succ]
   congr 2
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   dsimp only
   rw [min_eq_left (hdelay (clientSel t k ω))]
 
-/-- Counterfactual server iterate trajectory skipping updates originating from client `i₀` at
-download round `s₀`, used to establish independence from `batches s₀ i₀` on `{delay t i₀ = s₀}`.
--/
+/-- Counterfactual server iterate trajectory skipping updates from client `i₀` at server round
+`t₀`. -/
 noncomputable def serverIterateWithout {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*}
     (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ) (b : Fin n → ℕ)
     (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
     (clientSel : ℕ → Fin K → Ω → Fin n) (delay : ℕ → Fin n → Ω → ℕ)
     (batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i)
-    (i₀ : Fin n) (s₀ : ℕ) (ω : Ω) : ℕ → EuclideanSpace ℝ (Fin d)
+    (i₀ : Fin n) (t₀ : ℕ) (ω : Ω) : ℕ → EuclideanSpace ℝ (Fin d)
   | 0 => w₀
   | t + 1 =>
-      let w := serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω t
+      let w := serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω t
       w - β • ∑ k : Fin K,
         let i := clientSel t k ω
         let s := min (delay t i ω) t
-        if i = i₀ ∧ s = s₀ then 0
+        if i = i₀ ∧ t = t₀ then 0
         else clientUpdate (ℓ i) η (b i)
-          (serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω s)
-          (fun q r ↦ batches s i q r ω)
+          (serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω s)
+          (fun q r ↦ batches t i q r ω)
 
 /-- Initial counterfactual server parameter. -/
 @[simp]
@@ -431,8 +431,8 @@ theorem serverIterateWithout_zero {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Ty
     (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
     (clientSel : ℕ → Fin K → Ω → Fin n) (delay : ℕ → Fin n → Ω → ℕ)
     (batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i)
-    (i₀ : Fin n) (s₀ : ℕ) (ω : Ω) :
-    serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω 0 = w₀ := by
+    (i₀ : Fin n) (t₀ : ℕ) (ω : Ω) :
+    serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω 0 = w₀ := by
   simp [serverIterateWithout]
 
 /-- Step recurrence for `serverIterateWithout`. -/
@@ -441,29 +441,29 @@ theorem serverIterateWithout_succ {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Ty
     (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
     (clientSel : ℕ → Fin K → Ω → Fin n) (delay : ℕ → Fin n → Ω → ℕ)
     (batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i)
-    (i₀ : Fin n) (s₀ : ℕ) (ω : Ω) (t : ℕ) :
-    serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω (t + 1) =
-      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω t -
+    (i₀ : Fin n) (t₀ : ℕ) (ω : Ω) (t : ℕ) :
+    serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω (t + 1) =
+      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω t -
         β • ∑ k : Fin K,
           let i := clientSel t k ω
           let s := min (delay t i ω) t
-          if i = i₀ ∧ s = s₀ then 0
+          if i = i₀ ∧ t = t₀ then 0
           else clientUpdate (ℓ i) η (b i)
-            (serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω s)
-            (fun q r ↦ batches s i q r ω) := by
+            (serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω s)
+            (fun q r ↦ batches t i q r ω) := by
   rw [serverIterateWithout.eq_2]
 
 /-- Pathwise coincidence of `serverIterate` and `serverIterateWithout` up to round `t` whenever
-`(i₀, s₀)` was never consumed before round `t`. -/
+`(i₀, t₀)` was never consumed before round `t`. -/
 theorem serverIterate_eq_serverIterateWithout {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*}
     (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ) (b : Fin n → ℕ)
     (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
     (clientSel : ℕ → Fin K → Ω → Fin n) (delay : ℕ → Fin n → Ω → ℕ)
     (batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i)
-    (i₀ : Fin n) (s₀ : ℕ) (ω : Ω) (t : ℕ)
-    (h_unused : ∀ r < t, ∀ k : Fin K, clientSel r k ω = i₀ → min (delay r i₀ ω) r ≠ s₀) :
+    (i₀ : Fin n) (t₀ : ℕ) (ω : Ω) (t : ℕ)
+    (h_unused : ∀ r < t, ∀ k : Fin K, clientSel r k ω = i₀ → r ≠ t₀) :
     ∀ r ≤ t, serverIterate ℓ b η β w₀ clientSel delay batches ω r =
-      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ s₀ ω r := by
+      serverIterateWithout ℓ b η β w₀ clientSel delay batches i₀ t₀ ω r := by
   intro r hr
   induction r using Nat.strongRecOn with
   | ind r ih =>
@@ -476,10 +476,9 @@ theorem serverIterate_eq_serverIterateWithout {n d Q K : ℕ} {S : Fin n → Typ
       congr 2
       refine Finset.sum_congr rfl fun k _ ↦ ?_
       dsimp only
-      have hne : ¬ (clientSel m k ω = i₀ ∧ min (delay m (clientSel m k ω) ω) m = s₀) := by
-        rintro ⟨hi, hs⟩
-        rw [hi] at hs
-        exact h_unused m hm_lt k hi hs
+      have hne : ¬ (clientSel m k ω = i₀ ∧ m = t₀) := by
+        rintro ⟨hi, ht⟩
+        exact h_unused m hm_lt k hi ht
       rw [ite_eq_right_iff.mpr (fun h ↦ False.elim (hne h))]
       rw [ih (min (delay m (clientSel m k ω) ω) m)
         (Nat.lt_succ_of_le (min_le_right _ _)) ((min_le_right _ _).trans hm_le)]
@@ -490,15 +489,14 @@ end AlgorithmDefs
 
 section Assumptions
 
-/-- **Bounded Staleness**: for all clients `i` and server rounds `t`, the download timestamp
-satisfies `delay t i ω ≤ t` and `t - delay t i ω ≤ τ`, the server receives updates uniformly from
-`Fin n`, and previously consumed `(i, s)` updates are never reused at later rounds. -/
+/-- **Bounded Staleness** (Assumption 1): for all clients `i` and server rounds `t`, the download
+timestamp satisfies `delay t i ω ≤ t` and `t - delay t i ω ≤ τ`, and the server receives updates
+uniformly from `Fin n`. -/
 def BoundedStaleness {n K : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (τ : ℕ) (clientSel : ℕ → Fin K → Ω → Fin n) (delay : ℕ → Fin n → Ω → ℕ) : Prop :=
   (∀ t i ω, delay t i ω ≤ t) ∧
   (∀ t i ω, t - delay t i ω ≤ τ) ∧
-  (∀ t k (i : Fin n), μ {ω | clientSel t k ω = i} = (n : ℝ≥0∞)⁻¹) ∧
-  (∀ r t k i ω, r < t → clientSel r k ω = i → delay r i ω < delay t i ω)
+  (∀ t k (i : Fin n), μ {ω | clientSel t k ω = i} = (n : ℝ≥0∞)⁻¹)
 
 /-- Unfolding characterization of `BoundedStaleness`. -/
 theorem boundedStaleness_iff {n K : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
@@ -506,9 +504,8 @@ theorem boundedStaleness_iff {n K : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ :
     BoundedStaleness μ τ clientSel delay ↔
       (∀ t i ω, delay t i ω ≤ t) ∧
       (∀ t i ω, t - delay t i ω ≤ τ) ∧
-      (∀ t k (i : Fin n), μ {ω | clientSel t k ω = i} = (n : ℝ≥0∞)⁻¹) ∧
-      (∀ r t k i ω, r < t → clientSel r k ω = i → delay r i ω < delay t i ω) :=
-  Iff.rfl
+      (∀ t k (i : Fin n), μ {ω | clientSel t k ω = i} = (n : ℝ≥0∞)⁻¹) :=
+  by exact Iff.rfl
 
 /-- **Smoothness**: `0 < L`, each local objective `f_i` is `L`-smooth in the sense of
 `TauCeti.HasLipschitzGrad`, and the global objective `f` is bounded below by `f_star`. -/
@@ -529,7 +526,7 @@ theorem smoothObjectives_iff {n d : ℕ} {S : Fin n → Type*} [∀ i, Measurabl
       (∀ i, TauCeti.HasLipschitzGrad L (localObjective p ℓ i)
         (fun w ↦ gradient (localObjective p ℓ i) w)) ∧
       (∀ w, f_star ≤ globalObjective n p ℓ w) :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Derives `SmoothObjectives` from per-client lower bounds `f_i_star i ≤ f_i(w)`. -/
 theorem smoothObjectives_of_local_lower_bounds {n d : ℕ} {S : Fin n → Type*}
@@ -611,7 +608,7 @@ theorem boundedVariance_iff {n d : ℕ} {S : Fin n → Type*} [∀ i, Measurable
         (fun ξ ↦ ‖gradient (fun u ↦ ℓ i u ξ) w - gradient (localObjective p ℓ i) w‖ ^ 2) (p i)) ∧
       (∀ i w, (∫ ξ, ‖gradient (fun u ↦ ℓ i u ξ) w - gradient (localObjective p ℓ i) w‖ ^ 2 ∂(p i)) ≤
         σ ^ 2) :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- **Bounded Population Diversity**: `0 ≤ γ` and for all `w`,
 `(1 / n) * ∑ i, ‖∇ f_i(w) - ∇ f(w)‖^2 ≤ γ^2`. -/
@@ -630,7 +627,7 @@ theorem boundedPopulationDiversity_iff {n d : ℕ} {S : Fin n → Type*} [∀ i,
       0 ≤ γ ∧
       ∀ w, (n : ℝ)⁻¹ * ∑ i : Fin n,
         ‖gradient (localObjective p ℓ i) w - gradient (globalObjective n p ℓ) w‖ ^ 2 ≤ γ ^ 2 :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- **Uniform Bounded Heterogeneity**: `0 ≤ γ` and for all `i, w`,
 `‖∇ f_i(w) - ∇ f(w)‖^2 ≤ γ^2`. -/
@@ -649,7 +646,7 @@ theorem uniformBoundedHeterogeneity_iff {n d : ℕ} {S : Fin n → Type*}
       0 ≤ γ ∧
       ∀ i w,
         ‖gradient (localObjective p ℓ i) w - gradient (globalObjective n p ℓ) w‖ ^ 2 ≤ γ ^ 2 :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Uniform bounded heterogeneity implies bounded population diversity with the same `γ` when
 `0 < n`. -/
@@ -690,7 +687,7 @@ theorem differentiableStochasticLoss_iff {n d : ℕ} {S : Fin n → Type*}
       (∀ i w, Integrable (fun ξ ↦ ℓ i w ξ) (p i)) ∧
       (∀ (i) (w₀ : EuclideanSpace ℝ (Fin d)), ∃ r > 0, ∃ B : S i → ℝ, Integrable B (p i) ∧
         ∀ ξ, ∀ w ∈ Metric.ball w₀ r, ‖gradient (fun u ↦ ℓ i u ξ) w‖ ≤ B ξ) :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Under `DifferentiableStochasticLoss`, `∇ f_i(w) = 𝔼_{ξ ∼ p_i}[∇_w ℓ_i(w, ξ)]`. -/
 theorem gradient_localObjective_eq {n d : ℕ} {S : Fin n → Type*} [∀ i, MeasurableSpace (S i)]
@@ -748,7 +745,7 @@ theorem independentFedBuffSampling_iff {n Q K : ℕ} {S : Fin n → Type*}
         (fun ω ↦ (fun r : Fin t ↦ fun k' ↦ clientSel r k' ω,
           fun r : Fin (t + 1) ↦ fun i ↦ delay r i ω,
           fun s : Fin (t + 1) ↦ fun i q r ↦ batches s i q r ω)) μ) :=
-  Iff.rfl
+  by exact Iff.rfl
 
 end Assumptions
 

@@ -20,14 +20,13 @@ import TauCeti.AlgebraicTopology.Sphere.SimplyConnected
 # Discrete Simple Connectedness of Borsuk Graph Approximations
 
 Formalization under standard Lean axioms of Maya Sankar, *Homotopy and the Homomorphism
-Threshold of Odd Cycles* (`arXiv:2206.07525v1`), §5 (`\label{prop:approx-simp-conn}`, lines
+Threshold of Odd Cycles* (`arXiv:2206.07525v1`), §5 (Proposition 5.6, lines
 805–866): for `n ≥ 2` and `0 < δ < ε / 3`, every `δ`-approximation to `BG(n, ε)` is discretely
 simply connected (`isBorsukApprox_isSimplyConnected`).
 
 ## Source correspondence
 
-* `main.tex`, Section 5, Proposition 5.6
-  (`\label{prop:approx-simp-conn}`, lines 817–866): `isBorsukApprox_isSimplyConnected`.
+* `main.tex`, Section 5, Proposition 5.6 (lines 817–866): `isBorsukApprox_isSimplyConnected`.
 -/
 
 public section

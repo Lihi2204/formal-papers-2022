@@ -47,8 +47,8 @@ Core geometric carriers for parametric surfaces on `[0, 1]²` built on
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.11141v2`, ,
-  , eq. (2.5), lines 264–288).
+* `main.tex` (`arXiv:2207.11141v2`, Section 2.1,
+  eq. (2.5), lines 264–288).
 
 ## Formalization notes
 
@@ -439,8 +439,7 @@ theorem toCompactDiffeomorph_inv (φ : SurfaceDiffPlus) :
     φ⁻¹.toCompactDiffeomorph = φ.toCompactDiffeomorph⁻¹ := by rfl
 
 @[simp, grind =]
-theorem one_eval (x : unitSquareSet) : (1 : SurfaceDiffPlus).eval x = x := by
-  simp [eval_def]
+theorem one_eval (x : unitSquareSet) : (1 : SurfaceDiffPlus).eval x = x := by rfl
 
 @[simp, grind =]
 theorem mul_eval (φ ψ : SurfaceDiffPlus) (x : unitSquareSet) :

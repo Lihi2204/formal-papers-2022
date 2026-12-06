@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cian O'Brien, "Weighted Projections of
-   Alternating Sign Matrices: Latin-Like Squares and the ASM Polytope", arXiv:2212.11676,
+   Alternating Sign Matrices: Latin-Like Squares and the ASM Polytope", arXiv:2212.11676v2,
    https://arxiv.org/abs/2212.11676, DOI: https://doi.org/10.37236/11741. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes the main results and proofs of Section 2 of Cian O'Brien,
 *Weighted projections of alternating sign matrices: Latin-like squares and the ASM polytope*
-(`arXiv:2212.11676`), resolving Brualdi and Dahl's conjecture characterizing the weighted
+(`arXiv:2212.11676v2`), resolving Brualdi and Dahl's conjecture characterizing the weighted
 projections of `n × n` alternating sign matrices:
 
 * **Row-increasing realization from majorization**: if `v` is majorized by the staircase vector
@@ -65,22 +65,22 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 2, Conjecture (`\label{proj_conj}`, lines 282–284):
+* Section 2, Conjecture 2.4 (lines 282–284):
   `exists_asm_weightedProjection_of_majorizedBy`.
-* Section 2, Lemma (`\label{row-increasing}`, lines 319–324):
+* Section 2, Lemma 2.5 (lines 319–324):
   `exists_rowIncreasingTriangle_of_majorizedBy`, `exists_rowIncreasingTriangle_of_natMajorizedBy`.
-* Section 2, Lemma (`\label{monotone}`, lines 328–465):
+* Section 2, Lemma 2.6 (lines 328–465):
   `exists_monotoneTriangle_same_entryCount`, `InvertedTrapezoid.switch`,
   `inversionPairCount_switch_lt`.
-* Section 2, Theorem (`\label{weighted projection}`, lines 469–476):
+* Section 2, Theorem 2.7 (lines 469–476):
   `exists_asm_weightedProjection_iff`, `exists_asm_weightedProjection_nat_iff`.
 * Section 2, worked example (lines 235–274): `exampleASM4`, `exampleASM4_weightedProjection`.
-* Section 2, Corollary (lines 559–561):
+* Section 2, Corollary 2.8 (lines 559–561):
   `exists_monotoneTriangle_entryCount_iff`, `exists_monotoneTriangle_entryCount_nat_iff`.
 
 ## Formalization Notes
 
-* In the proof of Lemma `\label{monotone}` (Section 2, lines 344 and 460–462), `f(T)`
+* In the proof of Lemma 2.6 (Section 2, lines 344 and 460–462), `f(T)`
   (`beforeLessCount`) is defined as the number of entries in `T` occurring before some entry of
   strictly smaller value, and lines 460–462 state that swapping an inversion or switching an
   inverted trapezoid always yields `f(T') < f(T)`. Theorem
@@ -89,7 +89,7 @@ All results are proved under standard Lean axioms.
   path-inversion pairs `inversionPairCount` (`|{(p, q) | OccursBefore p q ∧ T q < T p}|`) shares
   the same zero locus (`inversionPairCount = 0 ↔ beforeLessCount = 0`) and strictly decreases
   under every inversion swap and every inverted-trapezoid switch (`inversionPairCount_switch_lt`),
-  completing the author's trapezoid-switching proof of Lemma `\label{monotone}` without change to
+  completing the author's trapezoid-switching proof of Lemma 2.6 without change to
   its statement.
 -/
 
@@ -179,10 +179,8 @@ theorem exists_rowIncreasingTriangle_of_natMajorizedBy {n : ℕ} {v : Fin n → 
   let M' : Matrix (Fin n) (Fin n) ℕ := M.submatrix Fin.revPerm id
   have hM'01 : M'.IsZeroOneValued := by
     rw [Matrix.isZeroOneValued_nat_iff_le_one]
-    intro i j
-    exact (Matrix.isZeroOneValued_nat_iff_le_one B).mp hB01 j (Fin.revPerm i)
-  have hM'row : ∀ i : Fin n, M'.rowSum i = i.1 + 1 := by
-    intro i
+    exact fun i j ↦ (Matrix.isZeroOneValued_nat_iff_le_one B).mp hB01 j (Fin.revPerm i)
+  have hM'row : ∀ i : Fin n, M'.rowSum i = i.1 + 1 := fun i ↦ by
     have hr : M'.rowSum i = M.rowSum (Fin.revPerm i) :=
       Matrix.rowSum_submatrix_equiv M Fin.revPerm (Equiv.refl (Fin n)) i
     rw [hr, Matrix.rowSum_transpose, hBcol, Fin.revPerm_apply, staircaseNat_rev]
@@ -191,8 +189,7 @@ theorem exists_rowIncreasingTriangle_of_natMajorizedBy {n : ℕ} {v : Fin n → 
     have hc : M'.colSum j = M.colSum j := Matrix.colSum_submatrix_equiv M Fin.revPerm id j
     rw [hc, Matrix.colSum_transpose, hBrow]
   refine ⟨rowIncreasingOfZeroOne M' hM'01 hM'row, ?_⟩
-  ext j
-  rw [entryCount_rowIncreasingOfZeroOne, hM'col]
+  ext j; rw [entryCount_rowIncreasingOfZeroOne, hM'col]
 
 /-- For any vector of positive integers `v : Fin n → ℤ` majorized by `(n, n - 1, ..., 2, 1)`,
 there exists a row-increasing triangle `T` of order `n` in which `1, ..., n` occur
@@ -275,6 +272,12 @@ def DirectSEStep {n : ℕ} (p q : TriPos n) : Prop :=
 def DirectStep {n : ℕ} (p q : TriPos n) : Prop :=
   DirectNEStep p q ∨ DirectSEStep p q
 
+@[simp]
+theorem directStep_iff {n : ℕ} (p q : TriPos n) :
+    DirectStep p q ↔
+      (p.1.1 = q.1.1 + 1 ∧ p.2.1 = q.2.1) ∨ (q.1.1 = p.1.1 + 1 ∧ q.2.1 = p.2.1 + 1) :=
+  Iff.rfl
+
 instance instDecidableRelDirectNEStep {n : ℕ} : DecidableRel (@DirectNEStep n) :=
   fun p q ↦ inferInstanceAs (Decidable (p.1.1 = q.1.1 + 1 ∧ p.2.1 = q.2.1))
 
@@ -307,13 +310,11 @@ lemma horizCoord_lt_of_occursBefore {n : ℕ} {p q : TriPos n} (h : OccursBefore
 theorem occursBefore_irrefl {n : ℕ} (p : TriPos n) : ¬ OccursBefore p p :=
   fun h ↦ lt_irrefl _ (horizCoord_lt_of_occursBefore h)
 
-theorem occursBefore_asymm {n : ℕ} {p q : TriPos n} (h : OccursBefore p q) :
-    ¬ OccursBefore q p :=
+theorem occursBefore_asymm {n : ℕ} {p q : TriPos n} (h : OccursBefore p q) : ¬ OccursBefore q p :=
   fun h' ↦ lt_asymm (horizCoord_lt_of_occursBefore h) (horizCoord_lt_of_occursBefore h')
 
-theorem occursBefore_trans {n : ℕ} {p q r : TriPos n}
-    (hpq : OccursBefore p q) (hqr : OccursBefore q r) : OccursBefore p r :=
-  Relation.TransGen.trans hpq hqr
+theorem occursBefore_trans {n : ℕ} {p q r : TriPos n} (hpq : OccursBefore p q)
+    (hqr : OccursBefore q r) : OccursBefore p r := Relation.TransGen.trans hpq hqr
 
 private lemma triPos_eq_of_coords {n : ℕ} {p q : TriPos n}
     (hr : p.1.1 = q.1.1) (hc : p.2.1 = q.2.1) : p = q := by
@@ -389,6 +390,10 @@ def IsDownwardInversion {n : ℕ} (val : ∀ i : Fin n, Fin (i.1 + 1) → ℤ) (
 and `val q < val p`. -/
 def IsInversion {n : ℕ} (val : ∀ i : Fin n, Fin (i.1 + 1) → ℤ) (p q : TriPos n) : Prop :=
   DirectStep p q ∧ triEval val q < triEval val p
+
+@[simp]
+theorem isInversion_iff {n : ℕ} (val : ∀ i : Fin n, Fin (i.1 + 1) → ℤ) (p q : TriPos n) :
+    IsInversion val p q ↔ DirectStep p q ∧ triEval val q < triEval val p := Iff.rfl
 
 lemma isInversion_iff_upward_or_downward {n : ℕ} (val : ∀ i : Fin n, Fin (i.1 + 1) → ℤ)
     (p q : TriPos n) :
@@ -468,18 +473,20 @@ def RowIncreasingTriangle.toMonotoneTriangleOfNoInversion {n : ℕ}
     by_contra hlt; push Not at hlt
     exact hno ⟨⟨i, j⟩, ⟨⟨i.1 + 1, hi⟩, j.succ⟩, Or.inr ⟨rfl, rfl⟩, hlt⟩
 
+@[simp]
+theorem RowIncreasingTriangle.val_toMonotoneTriangleOfNoInversion {n : ℕ}
+    (T : RowIncreasingTriangle n) (hno : ¬ ∃ p q : TriPos n, IsInversion T.val p q) :
+    (T.toMonotoneTriangleOfNoInversion hno).val = T.val := by rfl
+
 theorem RowIncreasingTriangle.bottomRow_toMonotoneTriangleOfNoInversion {n : ℕ}
     (T : RowIncreasingTriangle n) (hno : ¬ ∃ p q : TriPos n, IsInversion T.val p q) (j : Fin n) :
     (T.toMonotoneTriangleOfNoInversion hno).bottomRow j = (j : ℤ) + 1 := by
-  rw [MonotoneTriangle.bottomRow_def]
-  exact T.bottomRow_eq_std j
+  rw [MonotoneTriangle.bottomRow_def]; exact T.bottomRow_eq_std j
 
 theorem RowIncreasingTriangle.entryCount_toMonotoneTriangleOfNoInversion {n : ℕ}
     (T : RowIncreasingTriangle n) (hno : ¬ ∃ p q : TriPos n, IsInversion T.val p q) :
     monotoneEntryCount (T.toMonotoneTriangleOfNoInversion hno) = T.entryCount := by
-  ext c
-  rw [monotoneEntryCount_def, RowIncreasingTriangle.entryCount_def]
-  rfl
+  ext c; rw [monotoneEntryCount_def, T.entryCount_def]; rfl
 
 /-! ### 3. Strict Decrease of `inversionPairCount` under Inversion Swaps -/
 
@@ -669,16 +676,36 @@ def IsUpwardSubtriangle {n : ℕ} (T : RowIncreasingTriangle n) (i : ℕ) (hi : 
     (j : ℕ) (hj : j ≤ i) : Prop :=
   triEval T.val (subtriTopPos i hi j hj) < triEval T.val (subtriBotLeftPos i hi j hj)
 
+@[simp]
+lemma isUpwardSubtriangle_iff {n : ℕ} (T : RowIncreasingTriangle n) (i : ℕ) (hi : i + 1 < n)
+    (j : ℕ) (hj : j ≤ i) :
+    IsUpwardSubtriangle T i hi j hj ↔
+      T ⟨i, Nat.lt_of_succ_lt hi⟩ ⟨j, Nat.lt_succ_of_le hj⟩ <
+        T ⟨i + 1, hi⟩ ⟨j, Nat.lt_succ_of_le (Nat.le_succ_of_le hj)⟩ := by rfl
+
 /-- Order-`2` subtriangle `(i, j)` of `T` has a **downward** inversion
 (`T(i + 1, j + 1) < T(i, j)`). -/
 def IsDownwardSubtriangle {n : ℕ} (T : RowIncreasingTriangle n) (i : ℕ) (hi : i + 1 < n)
     (j : ℕ) (hj : j ≤ i) : Prop :=
   triEval T.val (subtriBotRightPos i hi j hj) < triEval T.val (subtriTopPos i hi j hj)
 
+@[simp]
+lemma isDownwardSubtriangle_iff {n : ℕ} (T : RowIncreasingTriangle n) (i : ℕ) (hi : i + 1 < n)
+    (j : ℕ) (hj : j ≤ i) :
+    IsDownwardSubtriangle T i hi j hj ↔
+      T ⟨i + 1, hi⟩ ⟨j + 1, Nat.succ_lt_succ (Nat.lt_succ_of_le hj)⟩ <
+        T ⟨i, Nat.lt_of_succ_lt hi⟩ ⟨j, Nat.lt_succ_of_le hj⟩ := by rfl
+
 /-- Order-`2` subtriangle `(i, j)` of `T` is an **inverted triangle**. -/
 def IsInvertedSubtriangle {n : ℕ} (T : RowIncreasingTriangle n) (i : ℕ) (hi : i + 1 < n)
     (j : ℕ) (hj : j ≤ i) : Prop :=
   IsUpwardSubtriangle T i hi j hj ∨ IsDownwardSubtriangle T i hi j hj
+
+@[simp]
+theorem isInvertedSubtriangle_iff {n : ℕ} (T : RowIncreasingTriangle n) (i : ℕ) (hi : i + 1 < n)
+    (j : ℕ) (hj : j ≤ i) :
+    IsInvertedSubtriangle T i hi j hj ↔
+      IsUpwardSubtriangle T i hi j hj ∨ IsDownwardSubtriangle T i hi j hj := by rfl
 
 instance instDecidableIsUpwardSubtriangle {n : ℕ} (T : RowIncreasingTriangle n)
     (i : ℕ) (hi : i + 1 < n) (j : ℕ) (hj : j ≤ i) : Decidable (IsUpwardSubtriangle T i hi j hj) :=
@@ -715,6 +742,7 @@ theorem bounds_of_not_isInvertedSubtriangle {n : ℕ} (T : RowIncreasingTriangle
     (hnot : ¬ IsInvertedSubtriangle T i hi j hj) :
     triEval T.val (subtriBotLeftPos i hi j hj) ≤ triEval T.val (subtriTopPos i hi j hj) ∧
       triEval T.val (subtriTopPos i hi j hj) ≤ triEval T.val (subtriBotRightPos i hi j hj) := by
+  cases T
   rw [IsInvertedSubtriangle, IsUpwardSubtriangle, IsDownwardSubtriangle] at hnot
   push Not at hnot; exact hnot
 
@@ -1212,6 +1240,44 @@ theorem inversionPairCount_switch_lt {n : ℕ} {T : RowIncreasingTriangle n}
   exact pairCountOnPos_comp_applySwaps_lt (triEval T.val) Z.inversionList
     Z.inversionList_ne_nil Z.pairwise_inversionList (fun _ h ↦ Z.inv_of_mem_inversionList h)
 
+/-- When all inversions in `Z` are downward, `Z.switch i j` evaluates explicitly on all rows. -/
+theorem switch_apply_of_all_downward {n : ℕ} {T : RowIncreasingTriangle n}
+    (Z : InvertedTrapezoid T) (hdown : ∀ j : ℕ, Z.left ≤ j → j ≤ Z.right →
+      ∀ hj : j ≤ Z.row, ¬ IsUpwardSubtriangle T Z.row Z.hrow j hj)
+    (i : Fin n) (j : Fin (i.1 + 1)) :
+    Z.switch i j =
+      if hi0 : i.1 = Z.row ∧ Z.left ≤ j.1 ∧ j.1 ≤ Z.right then
+        T ⟨Z.row + 1, Z.hrow⟩
+          ⟨j.1 + 1, Nat.succ_lt_succ (Nat.lt_succ_of_le (hi0.2.2.trans Z.hright))⟩
+      else if hi1 : i.1 = Z.row + 1 ∧ 1 ≤ j.1 ∧ Z.left ≤ j.1 - 1 ∧ j.1 - 1 ≤ Z.right then
+        T ⟨Z.row, Nat.lt_of_succ_lt Z.hrow⟩
+          ⟨j.1 - 1, Nat.lt_succ_of_le (hi1.2.2.2.trans Z.hright)⟩
+      else T i j := by
+  split_ifs with hi0 hi1
+  · have hi : i = ⟨Z.row, Nat.lt_of_succ_lt Z.hrow⟩ := Fin.ext hi0.1; subst hi
+    change Z.switchVal ⟨Z.row, Nat.lt_of_succ_lt Z.hrow⟩ j = _
+    rw [Z.switchVal_upper_inside j hi0.2]; split_ifs with hU
+    · exact absurd hU (hdown j.1 hi0.2.1 hi0.2.2 _)
+    · rfl
+  · have hi : i = ⟨Z.row + 1, Z.hrow⟩ := Fin.ext hi1.1; subst hi
+    change Z.switchVal ⟨Z.row + 1, Z.hrow⟩ j = _
+    rw [Z.switchVal_lower]; split_ifs with hU hD
+    · exact absurd hU.2 (hdown j.1 hU.1.1 hU.1.2 _)
+    · rfl
+    · exact absurd ⟨hi1.2.1, hi1.2.2, (Z.inverted _ hi1.2.2).resolve_left
+        (hdown _ hi1.2.2.1 hi1.2.2.2 _)⟩ hD
+  · by_cases hr0 : i.1 = Z.row
+    · have hi : i = ⟨Z.row, Nat.lt_of_succ_lt Z.hrow⟩ := Fin.ext hr0; subst hi
+      exact Z.switchVal_upper_outside j (fun h ↦ hi0 ⟨rfl, h⟩)
+    · by_cases hr1 : i.1 = Z.row + 1
+      · have hi : i = ⟨Z.row + 1, Z.hrow⟩ := Fin.ext hr1; subst hi
+        change Z.switchVal ⟨Z.row + 1, Z.hrow⟩ j = _
+        rw [Z.switchVal_lower]; split_ifs with hU hD
+        · exact absurd hU.2 (hdown j.1 hU.1.1 hU.1.2 _)
+        · exact absurd ⟨hD.1, hD.2.1⟩ (fun h ↦ hi1 ⟨rfl, h⟩)
+        · rfl
+      · exact congrArg (triEval T.val) (Z.switchPerm_other_row ⟨i, j⟩ hr0 hr1)
+
 end InvertedTrapezoid
 
 /-- Every row-increasing triangle `T` of order `n` transforms (by repeated inverted-trapezoid
@@ -1347,58 +1413,38 @@ theorem exists_monotoneTriangle_entryCount_iff {n : ℕ} (v : Fin n → ℤ) :
 /-- Explicit `4 × 4` alternating sign matrix with weighted projection `(3, 3, 3, 1)`. -/
 def exampleASM4 : AlternatingSignMatrix 4 where
   toMatrix := !![0, 1, 0, 0; 1, -1, 1, 0; 0, 1, 0, 0; 0, 0, 0, 1]
-  isAlternatingSign' := by
-    rw [Matrix.isAlternatingSign_iff]
-    refine ⟨fun i j ↦ by fin_cases i <;> fin_cases j <;> simp,
-      fun i j ↦ by simp only [Finset.sum_filter, Fin.sum_univ_four]
-                   fin_cases i <;> fin_cases j <;> simp,
-      fun i j ↦ by simp only [Finset.sum_filter, Fin.sum_univ_four]
-                   fin_cases i <;> fin_cases j <;> simp,
-      fun i ↦ by rw [Fin.sum_univ_four]; fin_cases i <;> simp,
-      fun j ↦ by rw [Fin.sum_univ_four]; fin_cases j <;> simp⟩
+  isAlternatingSign' := by decide
 
 /-- Verification of the weighted projection `v(A) = (3, 3, 3, 1)`, partial sum matrix `p(A)`, and
 monotone-triangle entry counts on `exampleASM4`. -/
 theorem exampleASM4_weightedProjection :
     asmWeightedProjection exampleASM4 = ![3, 3, 3, 1] ∧
-      partialSumMatrix exampleASM4.toMatrix =
-        !![0, 1, 0, 0; 1, 0, 1, 0; 1, 1, 1, 0; 1, 1, 1, 1] ∧
+      partialSumMatrix exampleASM4.toMatrix = !![0, 1, 0, 0; 1, 0, 1, 0; 1, 1, 1, 0; 1, 1, 1, 1] ∧
       monotoneEntryCount exampleASM4.toMonotoneTriangle = ![3, 3, 3, 1] := by
   have hw : asmWeightedProjection exampleASM4 = ![3, 3, 3, 1] := by
     ext j; rw [asmWeightedProjection_apply, Fin.sum_univ_four]; fin_cases j <;> simp [exampleASM4]
-  refine ⟨hw, ?_, ?_⟩
-  · ext i j; rw [partialSumMatrix_apply, Finset.sum_filter, Fin.sum_univ_four]
-    fin_cases i <;> fin_cases j <;> simp [exampleASM4]
-  · ext j; have hm := asmWeightedProjection_eq_monotoneEntryCount exampleASM4 j
-    rw [hw] at hm; fin_cases j <;> simp at hm ⊢ <;> omega
+  refine ⟨hw, by
+    ext i j; rw [partialSumMatrix_apply, Finset.sum_filter, Fin.sum_univ_four]
+    fin_cases i <;> fin_cases j <;> simp [exampleASM4], by
+    ext j; have hm := asmWeightedProjection_eq_monotoneEntryCount exampleASM4 j
+    rw [hw] at hm; fin_cases j <;> simp at hm ⊢ <;> omega⟩
 
 private def counterexampleVal5 (i : Fin 5) (j : Fin (i.1 + 1)) : ℤ :=
-  if i.1 = 0 then 1
-  else if i.1 = 1 then (if j.1 = 0 then 4 else 5)
-  else if j.1 = i.1 then 5
-  else (j.1 : ℤ) + 1
+  if i.1 = 0 then 1 else if i.1 = 1 then (if j.1 = 0 then 4 else 5)
+  else if j.1 = i.1 then 5 else (j.1 : ℤ) + 1
 
 private def counterexampleTriangle5 : RowIncreasingTriangle 5 where
   val := counterexampleVal5
   entry_bounds' i j := by fin_cases i <;> fin_cases j <;> simp [counterexampleVal5]
   row_strict' i j := by fin_cases i <;> fin_cases j <;> simp [counterexampleVal5]
 
-private def counterexampleTrapezoid5 : InvertedTrapezoid counterexampleTriangle5 where
-  row := 1
-  hrow := by omega
-  left := 0
-  right := 0
-  hle := by omega
-  hright := by omega
-  inverted j _ := by
-    obtain rfl : j = 0 := by omega
-    right; simp [IsDownwardSubtriangle, counterexampleTriangle5, counterexampleVal5,
-      subtriBotRightPos, subtriTopPos]
-  max_left h := absurd h (by omega)
-  max_right _ := by
-    simp [IsInvertedSubtriangle, IsUpwardSubtriangle, IsDownwardSubtriangle,
-      counterexampleTriangle5, counterexampleVal5, subtriTopPos, subtriBotLeftPos,
-      subtriBotRightPos]
+private def counterexampleTrapezoid5 : InvertedTrapezoid counterexampleTriangle5 :=
+  ⟨1, by omega, 0, 0, by omega, by omega,
+   fun j _ ↦ by
+     obtain rfl : j = 0 := by omega
+     right; simp [counterexampleTriangle5, counterexampleVal5],
+   fun h ↦ absurd h (by omega),
+   fun _ ↦ by simp [IsInvertedSubtriangle, counterexampleTriangle5, counterexampleVal5]⟩
 
 /-- Counterexample to the intermediate proof step claiming that switching an inverted trapezoid
 always strictly decreases `f(T) = beforeLessCount T`: on an explicit order-`5` row-increasing
@@ -1409,65 +1455,43 @@ theorem exists_invertedTrapezoid_switch_not_lt_f :
       beforeLessCount T.val = 1 ∧ 2 ≤ beforeLessCount Z.switch.val ∧
       ¬ beforeLessCount Z.switch.val < beforeLessCount T.val ∧
       inversionPairCount Z.switch.val < inversionPairCount T.val := by
+  let p₀ : TriPos 5 := mkTriPos 1 0 (by omega) (by omega)
   have hT1 : beforeLessCount counterexampleTriangle5.val = 1 := by
-    let p₀ : TriPos 5 := mkTriPos 1 0 (by omega) (by omega)
-    have hset : (Finset.univ.filter fun p : TriPos 5 ↦
-        ∃ q : TriPos 5, OccursBefore p q ∧
-          triEval counterexampleTriangle5.val q < triEval counterexampleTriangle5.val p) =
-        {p₀} := by
+    have hset : (Finset.univ.filter fun p : TriPos 5 ↦ ∃ q : TriPos 5, OccursBefore p q ∧
+        triEval counterexampleTriangle5.val q < triEval counterexampleTriangle5.val p) = {p₀} := by
       ext p; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      refine ⟨fun ⟨q, hob, hlt⟩ ↦ ?_, fun hp ↦ ?_⟩
-      · obtain ⟨hne, hc, hdiff⟩ := (occursBefore_iff_coords p q).mp hob
-        have hp1 := p.1.2; have hp2 := p.2.2; have hq1 := q.1.2; have hq2 := q.2.2
-        have hqp_ne : ¬ (p.1.1 = q.1.1 ∧ p.2.1 = q.2.1) :=
-          fun ⟨h1, h2⟩ ↦ hne (triPos_eq_of_coords h1 h2)
-        dsimp only [counterexampleTriangle5, triEval, counterexampleVal5] at hlt
-        have hp_coords : p.1.1 = 1 ∧ p.2.1 = 0 := by split_ifs at hlt <;> omega
-        exact triPos_eq_of_coords hp_coords.1 hp_coords.2
-      · subst hp; refine ⟨mkTriPos 0 0 (by omega) (by omega),
-          Relation.TransGen.single (Or.inl ⟨rfl, rfl⟩), ?_⟩
-        simp [counterexampleTriangle5, counterexampleVal5, p₀, mkTriPos]
+      refine ⟨fun ⟨q, hob, hlt⟩ ↦ ?_, fun hp ↦ hp ▸ ⟨mkTriPos 0 0 (by omega) (by omega),
+        Relation.TransGen.single (Or.inl ⟨rfl, rfl⟩),
+        by simp [counterexampleTriangle5, counterexampleVal5, p₀, mkTriPos]⟩⟩
+      obtain ⟨hne, hc, hdiff⟩ := (occursBefore_iff_coords p q).mp hob
+      have hp1 := p.1.2; have hp2 := p.2.2; have hq1 := q.1.2; have hq2 := q.2.2
+      dsimp only [counterexampleTriangle5, triEval, counterexampleVal5] at hlt
+      have hp_coords : p.1.1 = 1 ∧ p.2.1 = 0 := by split_ifs at hlt <;> omega
+      exact triPos_eq_of_coords hp_coords.1 hp_coords.2
     rw [beforeLessCount, hset, Finset.card_singleton]
-  have hZ2 : 2 ≤ beforeLessCount counterexampleTrapezoid5.switch.val := by
-    let p₁ : TriPos 5 := mkTriPos 1 0 (by omega) (by omega)
-    let p₂ : TriPos 5 := mkTriPos 2 1 (by omega) (by omega)
-    let q₁ : TriPos 5 := mkTriPos 0 0 (by omega) (by omega)
-    let q₂ : TriPos 5 := mkTriPos 3 2 (by omega) (by omega)
-    have hp₁_val : triEval counterexampleTrapezoid5.switch.val p₁ = 2 := by
-      simpa [InvertedTrapezoid.switch, IsUpwardSubtriangle, counterexampleTriangle5,
-        counterexampleTrapezoid5, counterexampleVal5, subtriTopPos, subtriBotLeftPos,
-        p₁, mkTriPos] using
-        counterexampleTrapezoid5.switchVal_upper_inside ⟨0, by omega⟩ ⟨le_rfl, le_rfl⟩
-    have hp₂_val : triEval counterexampleTrapezoid5.switch.val p₂ = 4 := by
-      simpa [InvertedTrapezoid.switch, InvertedTrapezoid.IsUpAt, InvertedTrapezoid.IsDownAt,
-        IsUpwardSubtriangle, IsDownwardSubtriangle, counterexampleTriangle5,
-        counterexampleTrapezoid5, counterexampleVal5, subtriTopPos, subtriBotLeftPos,
-        subtriBotRightPos, p₂, mkTriPos] using
-        counterexampleTrapezoid5.switchVal_lower ⟨1, by omega⟩
-    have hq₁_val : triEval counterexampleTrapezoid5.switch.val q₁ = 1 := by
-      dsimp only [triEval, InvertedTrapezoid.switch, InvertedTrapezoid.switchVal]
-      rw [counterexampleTrapezoid5.switchPerm_other_row q₁
-        (by simp [q₁, mkTriPos, counterexampleTrapezoid5])
-        (by simp [q₁, mkTriPos, counterexampleTrapezoid5])]
-      simp [q₁, mkTriPos, counterexampleTriangle5, counterexampleVal5]
-    have hq₂_val : triEval counterexampleTrapezoid5.switch.val q₂ = 3 := by
-      dsimp only [triEval, InvertedTrapezoid.switch, InvertedTrapezoid.switchVal]
-      rw [counterexampleTrapezoid5.switchPerm_other_row q₂
-        (by simp [q₂, mkTriPos, counterexampleTrapezoid5])
-        (by simp [q₂, mkTriPos, counterexampleTrapezoid5])]
-      simp [q₂, mkTriPos, counterexampleTriangle5, counterexampleVal5]
-    have hsub : ({p₁, p₂} : Finset (TriPos 5)) ⊆ Finset.univ.filter (fun p : TriPos 5 ↦
-        ∃ q : TriPos 5, OccursBefore p q ∧
-          triEval counterexampleTrapezoid5.switch.val q <
-            triEval counterexampleTrapezoid5.switch.val p) := by
-      intro x hx; rw [Finset.mem_insert, Finset.mem_singleton] at hx
-      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-      rcases hx with rfl | rfl
-      · exact ⟨q₁, Relation.TransGen.single (Or.inl ⟨rfl, rfl⟩), by rw [hp₁_val, hq₁_val]; omega⟩
-      · exact ⟨q₂, Relation.TransGen.single (Or.inr ⟨rfl, rfl⟩), by rw [hp₂_val, hq₂_val]; omega⟩
-    calc 2 = ({p₁, p₂} : Finset (TriPos 5)).card :=
-          (Finset.card_pair (ne_of_row_ne (by simp [p₁, p₂, mkTriPos]))).symm
-      _ ≤ beforeLessCount counterexampleTrapezoid5.switch.val := Finset.card_le_card hsub
+  let p₁ : TriPos 5 := mkTriPos 1 0 (by omega) (by omega)
+  let p₂ : TriPos 5 := mkTriPos 2 1 (by omega) (by omega)
+  have hdown : ∀ j : ℕ, counterexampleTrapezoid5.left ≤ j → j ≤ counterexampleTrapezoid5.right →
+      ∀ hj : j ≤ counterexampleTrapezoid5.row, ¬ IsUpwardSubtriangle counterexampleTriangle5
+        counterexampleTrapezoid5.row counterexampleTrapezoid5.hrow j hj := fun j _ hj1 _ ↦ by
+    have hr : counterexampleTrapezoid5.right = 0 := rfl; obtain rfl : j = 0 := by omega
+    simp [counterexampleTriangle5, counterexampleVal5, counterexampleTrapezoid5]
+  have hsw := counterexampleTrapezoid5.switch_apply_of_all_downward hdown
+  have hsub : ({p₁, p₂} : Finset (TriPos 5)) ⊆ Finset.univ.filter (fun p : TriPos 5 ↦
+      ∃ q : TriPos 5, OccursBefore p q ∧ triEval counterexampleTrapezoid5.switch.val q <
+        triEval counterexampleTrapezoid5.switch.val p) := by
+    intro x hx; rw [Finset.mem_insert, Finset.mem_singleton] at hx
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+    rcases hx with rfl | rfl
+    · refine ⟨mkTriPos 0 0 (by omega) (by omega), Relation.TransGen.single (Or.inl ⟨rfl, rfl⟩), ?_⟩
+      dsimp only [triEval]; rw [hsw, hsw]
+      simp [p₁, mkTriPos, counterexampleTrapezoid5, counterexampleTriangle5, counterexampleVal5]
+    · refine ⟨mkTriPos 3 2 (by omega) (by omega), Relation.TransGen.single (Or.inr ⟨rfl, rfl⟩), ?_⟩
+      dsimp only [triEval]; rw [hsw, hsw]
+      simp [p₂, mkTriPos, counterexampleTrapezoid5, counterexampleTriangle5, counterexampleVal5]
+  have hZ2 : 2 ≤ beforeLessCount counterexampleTrapezoid5.switch.val :=
+    (Finset.card_pair (ne_of_row_ne (by simp [p₁, p₂, mkTriPos]))).symm.trans_le
+      (Finset.card_le_card hsub)
   exact ⟨counterexampleTriangle5, counterexampleTrapezoid5, hT1, hZ2, by omega,
     counterexampleTrapezoid5.inversionPairCount_switch_lt⟩
 

@@ -95,7 +95,7 @@ We formalize:
   (`tendsto_deriv_atTop_neg_one_of_tendsto_deriv_atTop`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_03141
 

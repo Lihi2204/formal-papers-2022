@@ -13,11 +13,11 @@ Lean 4 formalization of the mathematical results in Atharva Navsalkar and Ashish
 - **Source**: https://arxiv.org/abs/2209.07793 (`arXiv:2209.07793v1`); arXiv cs.RO (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers the mathematical definitions, Proposition 1 (`prop:obca_dual`), conic
+This formalization covers the mathematical definitions, Proposition 1 (`sections/system_description.tex:63-70`), conic
 duality reformulations, and finite-dimensional distributionally robust Conditional Value-at-Risk
 ($\mathrm{CVaR}$) collision-avoidance soundness theorems in Sections II-A and II-B of
 `arXiv:2209.07793v1`, all verified under standard Lean axioms:
@@ -53,7 +53,6 @@ than mathematical theorems and is outside the mathematical theorem inventory.
 
 ## Module Structure
 
-- [`Papers/arxiv_2209_07793.lean`](Papers/arxiv_2209_07793/): Root export module.
 - [`Papers/arxiv_2209_07793/PolyhedralObstacle.lean`](Papers/arxiv_2209_07793/PolyhedralObstacle.lean): Polyhedral obstacle
   occupancy sets, shifted dynamic obstacles, Euclidean distance duality, collision-avoidance loss,
   and Proposition 1.

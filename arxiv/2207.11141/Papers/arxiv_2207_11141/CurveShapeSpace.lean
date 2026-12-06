@@ -55,8 +55,7 @@ orientation-preserving reparametrizations `CurveDiffPlus`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.11141v2`, ,
-  , , ,
+* `main.tex` (`arXiv:2207.11141v2`, Sections 2.1–2.2,
   eqs. (2.3)–(2.4) and (2.6), lines 234–262 and 316–323).
 
 ## Formalization notes

@@ -44,40 +44,37 @@ Storage Flexibility Using Virtual Links* (`arXiv:2204.07281v1`).
 - `Papers.arxiv_2204_07281.BaseAllocation`,
   `Papers.arxiv_2204_07281.IsFeasibleBaseMarket`,
   `Papers.arxiv_2204_07281.baseMarketObj`, `Papers.arxiv_2204_07281.IsOptimalBaseMarket`:
-  base electricity market clearing problem `(3.4)`--`(3.5)` and participant profit functions
-  `(3.6)`.
+  base electricity market clearing problem `(3.6)`--`(3.7)` and participant profit functions
+  `(3.8)`.
 
 ## Source correspondence
 
-- , , ,
-  , , ,
-  : `ESRParams`, `IsFeasibleESRWithSOC`.
-- Equation `(2.2)` and , ,
-  , :
+- Equations `(2.1a)`--`(2.1e)` (`main_v4.tex:102-111`): `ESRParams`, `IsFeasibleESRWithSOC`.
+- Equation `(2.2)` and `(2.3a)`--`(2.3c)` (`main_v4.tex:116-128`):
   `socTrajectory_eq_s0_add_netSOCChange`, `IsFeasibleESR`,
   `exists_soc_isFeasibleESRWithSOC_iff`.
-- , , ,
-  : `DirectedEdge`, `SpaceTimeMarket`, `BaseAllocation`,
+- Equations `(3.4)`--`(3.8)` (`main_v4.tex:146-198`):
+  `DirectedEdge`, `SpaceTimeMarket`, `BaseAllocation`,
   `IsFeasibleBaseMarket`, `IsOptimalBaseMarket`, `supplierProfit`, `consumerProfit`, `lineProfit`.
 
 ## Formalization Notes
 
-- In `(3.1)`--`(3.2)` (`main_v4.tex:146-156`) vs `(3.4)`--`(3.5)` (`main_v4.tex:173-185`):
+- In `(3.4)`--`(3.5)` (`main_v4.tex:146-156`) vs `(3.6)`--`(3.7)` (`main_v4.tex:173-185`):
   the prose introduces individual directed-edge flow bounds
   $f_{k,t} \in [-\bar{f}_{k,t}, \bar{f}_{k,t}]$ and defines
   $\Delta\bar{\theta}_{l,t} := \min\{\bar{f}_{l,t}/B_l, \Delta\bar{\theta}'_{l,t}\}$,
-  whereas the displayed optimization program `(3.4)`--`(3.5)` places capacity bounds
+  whereas the displayed optimization program `(3.6)`--`(3.7)` places capacity bounds
   $(d, p, \theta) \in \mathcal{C}$ only on $d, p, \theta$ and leaves individual directed-edge
   components $f_{l^+,t}, f_{l^-,t}$ unconstrained subject to
   $f_{l^+,t} - f_{l^-,t} = B_l(\theta_{\mathrm{snd}(l),t} - \theta_{\mathrm{rec}(l),t})$
-  (unless $\alpha^f_{l^+,t} + \alpha^f_{l^-,t} \ge 0$ or $f_{k,t} \ge 0$). Additionally, `(3.6c)`
+  (unless $\alpha^f_{l^+,t} + \alpha^f_{l^-,t} \ge 0$ or $f_{k,t} \ge 0$). Additionally, `(3.8c)`
   writes $\phi^f_{k,t} := (\pi_{\mathrm{rec}(l),t} - \pi_{\mathrm{snd}(l),t} - \alpha^f_k) f_k$
   indexing nodes by $l$ rather than the directed edge $k$ and omitting $t$ on
   $\alpha^f_{k,t}, f_{k,t}$. We formalize `SpaceTimeMarket` faithfully matching the displayed
-  constraints `(3.4)`--`(3.5)` and write `lineProfit` cleanly indexed by $(k, t)$.
+  constraints `(3.6)`--`(3.7)` and write `lineProfit` cleanly indexed by $(k, t)$.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -126,7 +123,7 @@ structure ESRParams.WellPosed (P : ESRParams) : Prop where
 namespace ESRParams
 
 /-- Aggregated (round-trip) efficiency $\eta_b := \eta^c_b \cdot \eta^d_b$ (`main_v4.tex:344`). -/
-def roundTripEff (P : ESRParams) : ℝ :=
+@[expose] def roundTripEff (P : ESRParams) : ℝ :=
   P.etaC * P.etaD
 
 theorem roundTripEff_def (P : ESRParams) : P.roundTripEff = P.etaC * P.etaD :=
@@ -137,15 +134,15 @@ theorem roundTripEff_apply (P : ESRParams) : P.roundTripEff = P.etaC * P.etaD :=
   rfl
 
 /-- Net-charge efficiency ratio $\frac{\eta^c_b}{\eta^d_b}$ used in the robust SOC bound
-`(3.12)`. -/
-noncomputable def netChargeEff (P : ESRParams) : ℝ :=
+`(3.14)`. -/
+@[expose] noncomputable def netChargeEff (P : ESRParams) : ℝ :=
   P.etaC / P.etaD
 
 theorem netChargeEff_def (P : ESRParams) : P.netChargeEff = P.etaC / P.etaD :=
   rfl
 
 /-- Upper net-SOC capacity $\Delta\bar{s}_b := \bar{s}_b - s_{b,0}$ (`main_v4.tex:128`). -/
-def deltaSUb (P : ESRParams) : ℝ :=
+@[expose] def deltaSUb (P : ESRParams) : ℝ :=
   P.sMax - P.s0
 
 theorem deltaSUb_def (P : ESRParams) : P.deltaSUb = P.sMax - P.s0 :=
@@ -154,7 +151,7 @@ theorem deltaSUb_def (P : ESRParams) : P.deltaSUb = P.sMax - P.s0 :=
 /-- Lower net-SOC bound $\Delta\underline{s}_{b,t}$ over horizon $\{0, \dots, T-1\}$ (representing
 $\mathcal{T} = \{1, \dots, T\}$): equal to $\underline{s}_b - s_{b,0}$ for $t + 1 < T$ and $0$ at
 the terminal step $t + 1 = T$ (`main_v4.tex:128`). -/
-def deltaSLb (P : ESRParams) {T : ℕ} (t : Fin T) : ℝ :=
+@[expose] def deltaSLb (P : ESRParams) {T : ℕ} (t : Fin T) : ℝ :=
   if t.1 + 1 = T then 0 else P.sMin - P.s0
 
 theorem deltaSLb_def (P : ESRParams) {T : ℕ} (t : Fin T) :
@@ -164,12 +161,12 @@ theorem deltaSLb_def (P : ESRParams) {T : ℕ} (t : Fin T) :
 @[simp]
 theorem deltaSLb_last (P : ESRParams) {T : ℕ} (t : Fin T) (ht : t.1 + 1 = T) :
     P.deltaSLb t = 0 := by
-  simp [deltaSLb_def, ht]
+  simp [deltaSLb_def P t, ht]
 
 @[simp]
 theorem deltaSLb_of_lt (P : ESRParams) {T : ℕ} (t : Fin T) (ht : t.1 + 1 < T) :
     P.deltaSLb t = P.sMin - P.s0 := by
-  simp [deltaSLb_def, Nat.ne_of_lt ht]
+  simp [deltaSLb_def P t, Nat.ne_of_lt ht]
 
 theorem WellPosed.etaD_nonneg {P : ESRParams} (hP : P.WellPosed) : 0 ≤ P.etaD :=
   hP.etaD_pos.le
@@ -206,7 +203,7 @@ end ESRParams
 
 /-- Cumulative prefix set $\{t' \in \mathrm{Fin}\,T \mid t' \le t\}$ representing
 $\{1, \dots, t\}$. -/
-def prefixTimes {T : ℕ} (t : Fin T) : Finset (Fin T) :=
+@[expose] def prefixTimes {T : ℕ} (t : Fin T) : Finset (Fin T) :=
   Finset.univ.filter (· ≤ t)
 
 @[simp]
@@ -223,7 +220,8 @@ theorem prefixTimes_last {T : ℕ} (t : Fin T) (ht : t.1 + 1 = T) :
 
 /-- Aggregated net state-of-charge change up to time $t$ (`main_v4.tex:117`):
 $\eta^c_b \sum_{t' \le t} p^c_{b,t'} - \frac{1}{\eta^d_b} \sum_{t' \le t} p^d_{b,t'}$. -/
-noncomputable def netSOCChange (P : ESRParams) {T : ℕ} (pC pD : Fin T → ℝ) (t : Fin T) : ℝ :=
+@[expose] noncomputable def netSOCChange (P : ESRParams) {T : ℕ}
+    (pC pD : Fin T → ℝ) (t : Fin T) : ℝ :=
   P.etaC * (∑ t' ∈ prefixTimes t, pC t') - (1 / P.etaD) * (∑ t' ∈ prefixTimes t, pD t')
 
 theorem netSOCChange_def (P : ESRParams) {T : ℕ} (pC pD : Fin T → ℝ) (t : Fin T) :
@@ -233,7 +231,7 @@ theorem netSOCChange_def (P : ESRParams) {T : ℕ} (pC pD : Fin T → ℝ) (t : 
 
 /-- State-of-charge trajectory $s_k$ for $k \in \{0, \dots, T\}$ generated by `(2.1a)` starting at
 $s_0 = P.s0$: $s_{k+1} = s_k + \eta^c_b p^c_k - \frac{1}{\eta^d_b} p^d_k$. -/
-noncomputable def socTrajectory (P : ESRParams) {T : ℕ} (pC pD : Fin T → ℝ) :
+@[expose] noncomputable def socTrajectory (P : ESRParams) {T : ℕ} (pC pD : Fin T → ℝ) :
     Fin (T + 1) → ℝ :=
   Fin.induction P.s0 (fun t sPrev ↦ sPrev + P.etaC * pC t - (1 / P.etaD) * pD t)
 
@@ -446,13 +444,13 @@ variable {N L S D : Type*} {T : ℕ}
 
 /-- Sending node $\mathrm{snd}(k)$ of a directed edge $k \in \mathcal{K}$ (`main_v4.tex:146`):
 $\mathrm{snd}(l^+) = \mathrm{snd}(l)$ and $\mathrm{snd}(l^-) = \mathrm{rec}(l)$. -/
-def edgeSnd (M : SpaceTimeMarket N L S D T) : DirectedEdge L → N
+@[expose] def edgeSnd (M : SpaceTimeMarket N L S D T) : DirectedEdge L → N
   | .pos l => M.lineSnd l
   | .neg l => M.lineRec l
 
 /-- Receiving node $\mathrm{rec}(k)$ of a directed edge $k \in \mathcal{K}$ (`main_v4.tex:146`):
 $\mathrm{rec}(l^+) = \mathrm{rec}(l)$ and $\mathrm{rec}(l^-) = \mathrm{snd}(l)$. -/
-def edgeRec (M : SpaceTimeMarket N L S D T) : DirectedEdge L → N
+@[expose] def edgeRec (M : SpaceTimeMarket N L S D T) : DirectedEdge L → N
   | .pos l => M.lineRec l
   | .neg l => M.lineSnd l
 
@@ -472,82 +470,82 @@ theorem edgeRec_pos (M : SpaceTimeMarket N L S D T) (l : L) :
 theorem edgeRec_neg (M : SpaceTimeMarket N L S D T) (l : L) :
     M.edgeRec (.neg l) = M.lineSnd l := rfl
 
-/-- Capacity set $\mathcal{C}_d$ (`(3.5a)`, `main_v4.tex:182`). -/
-def InConsumerCap (M : SpaceTimeMarket N L S D T) (d : D → Fin T → ℝ) : Prop :=
+/-- Capacity set $\mathcal{C}_d$ (`(3.7a)`, `main_v4.tex:182`). -/
+@[expose] def InConsumerCap (M : SpaceTimeMarket N L S D T) (d : D → Fin T → ℝ) : Prop :=
   ∀ j t, 0 ≤ d j t ∧ d j t ≤ M.dBar j t
 
-/-- Capacity set $\mathcal{C}_p$ (`(3.5b)`, `main_v4.tex:183`). -/
-def InSupplierCap (M : SpaceTimeMarket N L S D T) (p : S → Fin T → ℝ) : Prop :=
+/-- Capacity set $\mathcal{C}_p$ (`(3.7b)`, `main_v4.tex:183`). -/
+@[expose] def InSupplierCap (M : SpaceTimeMarket N L S D T) (p : S → Fin T → ℝ) : Prop :=
   ∀ i t, 0 ≤ p i t ∧ p i t ≤ M.pBar i t
 
-/-- Capacity set $\mathcal{C}_\theta$ (`(3.5c)`, `main_v4.tex:184`). -/
-def InAngleCap (M : SpaceTimeMarket N L S D T) (theta : N → Fin T → ℝ) : Prop :=
+/-- Capacity set $\mathcal{C}_\theta$ (`(3.7c)`, `main_v4.tex:184`). -/
+@[expose] def InAngleCap (M : SpaceTimeMarket N L S D T) (theta : N → Fin T → ℝ) : Prop :=
   ∀ k t, -M.deltaThetaBar k t ≤ theta (M.edgeRec k) t - theta (M.edgeSnd k) t ∧
     theta (M.edgeRec k) t - theta (M.edgeSnd k) t ≤ M.deltaThetaBar k t
 
-/-- Combined grid capacity constraint $(d, p, \theta) \in \mathcal{C}$ (`(3.4d)` / `(3.5)`). -/
-def InGridCap (M : SpaceTimeMarket N L S D T)
+/-- Combined grid capacity constraint $(d, p, \theta) \in \mathcal{C}$ (`(3.6d)` / `(3.7)`). -/
+@[expose] def InGridCap (M : SpaceTimeMarket N L S D T)
     (d : D → Fin T → ℝ) (p : S → Fin T → ℝ) (theta : N → Fin T → ℝ) : Prop :=
   M.InConsumerCap d ∧ M.InSupplierCap p ∧ M.InAngleCap theta
 
 @[simp]
 theorem inGridCap_iff (M : SpaceTimeMarket N L S D T)
     (d : D → Fin T → ℝ) (p : S → Fin T → ℝ) (theta : N → Fin T → ℝ) :
-    M.InGridCap d p theta ↔ M.InConsumerCap d ∧ M.InSupplierCap p ∧ M.InAngleCap theta :=
-  Iff.rfl
+    M.InGridCap d p theta ↔
+      M.InConsumerCap d ∧ M.InSupplierCap p ∧ M.InAngleCap theta := by rfl
 
-/-- DC power flow constraint `(3.1)` / `(3.4c)`:
+/-- DC power flow constraint `(3.4)` / `(3.6c)`:
 $f_{l^+,t} - f_{l^-,t} = B_l (\theta_{\mathrm{snd}(l),t} - \theta_{\mathrm{rec}(l),t})$. -/
-def SatisfiesDCFlow (M : SpaceTimeMarket N L S D T)
+@[expose] def SatisfiesDCFlow (M : SpaceTimeMarket N L S D T)
     (f : DirectedEdge L → Fin T → ℝ) (theta : N → Fin T → ℝ) : Prop :=
   ∀ l t, f (.pos l) t - f (.neg l) t =
     M.susceptance l * (theta (M.lineSnd l) t - theta (M.lineRec l) t)
 
 /-- Set of suppliers $\mathcal{S}_n$ connected to node $n$ (`main_v4.tex:140`). -/
-def suppliersAt [Fintype S] [DecidableEq N] (M : SpaceTimeMarket N L S D T) (n : N) :
+@[expose] def suppliersAt [Fintype S] [DecidableEq N] (M : SpaceTimeMarket N L S D T) (n : N) :
     Finset S :=
   Finset.univ.filter (fun i ↦ M.supNode i = n)
 
 /-- Set of consumers $\mathcal{D}_n$ connected to node $n$ (`main_v4.tex:143`). -/
-def consumersAt [Fintype D] [DecidableEq N] (M : SpaceTimeMarket N L S D T) (n : N) :
+@[expose] def consumersAt [Fintype D] [DecidableEq N] (M : SpaceTimeMarket N L S D T) (n : N) :
     Finset D :=
   Finset.univ.filter (fun j ↦ M.conNode j = n)
 
 /-- Set of receiving directed edges $\mathcal{K}^{\mathrm{rec}}_n$ at node $n$
 (`main_v4.tex:146`). -/
-def edgesRecAt [Fintype L] [DecidableEq N] (M : SpaceTimeMarket N L S D T) (n : N) :
+@[expose] def edgesRecAt [Fintype L] [DecidableEq N] (M : SpaceTimeMarket N L S D T) (n : N) :
     Finset (DirectedEdge L) :=
   Finset.univ.filter (fun k ↦ M.edgeRec k = n)
 
 /-- Set of sending directed edges $\mathcal{K}^{\mathrm{snd}}_n$ at node $n$
 (`main_v4.tex:146`). -/
-def edgesSndAt [Fintype L] [DecidableEq N] (M : SpaceTimeMarket N L S D T) (n : N) :
+@[expose] def edgesSndAt [Fintype L] [DecidableEq N] (M : SpaceTimeMarket N L S D T) (n : N) :
     Finset (DirectedEdge L) :=
   Finset.univ.filter (fun k ↦ M.edgeSnd k = n)
 
 @[simp]
 theorem mem_suppliersAt_iff [Fintype S] [DecidableEq N] (M : SpaceTimeMarket N L S D T)
     (n : N) (i : S) : i ∈ M.suppliersAt n ↔ M.supNode i = n := by
-  simp [suppliersAt]
+  change i ∈ Finset.univ.filter (fun i ↦ M.supNode i = n) ↔ _; simp
 
 @[simp]
 theorem mem_consumersAt_iff [Fintype D] [DecidableEq N] (M : SpaceTimeMarket N L S D T)
     (n : N) (j : D) : j ∈ M.consumersAt n ↔ M.conNode j = n := by
-  simp [consumersAt]
+  change j ∈ Finset.univ.filter (fun j ↦ M.conNode j = n) ↔ _; simp
 
 @[simp]
 theorem mem_edgesRecAt_iff [Fintype L] [DecidableEq N] (M : SpaceTimeMarket N L S D T)
     (n : N) (k : DirectedEdge L) : k ∈ M.edgesRecAt n ↔ M.edgeRec k = n := by
-  simp [edgesRecAt]
+  change k ∈ Finset.univ.filter (fun k ↦ M.edgeRec k = n) ↔ _; simp
 
 @[simp]
 theorem mem_edgesSndAt_iff [Fintype L] [DecidableEq N] (M : SpaceTimeMarket N L S D T)
     (n : N) (k : DirectedEdge L) : k ∈ M.edgesSndAt n ↔ M.edgeSnd k = n := by
-  simp [edgesSndAt]
+  change k ∈ Finset.univ.filter (fun k ↦ M.edgeSnd k = n) ↔ _; simp
 
 end SpaceTimeMarket
 
-/-- Primal allocation $(d, p, f, \theta)$ of the base space-time electricity market `(3.4)`. -/
+/-- Primal allocation $(d, p, f, \theta)$ of the base space-time electricity market `(3.6)`. -/
 @[ext]
 structure BaseAllocation (N L S D : Type*) (T : ℕ) where
   /-- Cleared consumer loads $d_{j,t}$. -/
@@ -559,8 +557,8 @@ structure BaseAllocation (N L S D : Type*) (T : ℕ) where
   /-- Cleared nodal phase angles $\theta_{n,t}$. -/
   theta : N → Fin T → ℝ
 
-/-- Negative social surplus (objective function `(3.4a)`, `main_v4.tex:173`) of the base market. -/
-def baseMarketObj {N L S D : Type*} [Fintype L] [Fintype S] [Fintype D] {T : ℕ}
+/-- Negative social surplus (objective function `(3.6a)`, `main_v4.tex:173`) of the base market. -/
+@[expose] def baseMarketObj {N L S D : Type*} [Fintype L] [Fintype S] [Fintype D] {T : ℕ}
     (M : SpaceTimeMarket N L S D T) (x : BaseAllocation N L S D T) : ℝ :=
   ∑ t : Fin T, ((∑ i : S, M.alphaP i t * x.p i t) +
     (∑ k : DirectedEdge L, M.alphaF k t * x.f k t) -
@@ -573,41 +571,41 @@ theorem baseMarketObj_def {N L S D : Type*} [Fintype L] [Fintype S] [Fintype D] 
       (∑ j : D, M.alphaD j t * x.d j t)) :=
   rfl
 
-/-- Feasibility of a base market allocation `(3.4b)`--`(3.4d)` (`main_v4.tex:174-177`). -/
+/-- Feasibility of a base market allocation `(3.6b)`--`(3.6d)` (`main_v4.tex:174-177`). -/
 structure IsFeasibleBaseMarket {N L S D : Type*} [Fintype L] [Fintype S] [Fintype D]
     [DecidableEq N] {T : ℕ} (M : SpaceTimeMarket N L S D T)
     (x : BaseAllocation N L S D T) : Prop where
-  /-- Nodal power balance `(3.4b)` at each $(n, t) \in \mathcal{N} \times \mathcal{T}$. -/
+  /-- Nodal power balance `(3.6b)` at each $(n, t) \in \mathcal{N} \times \mathcal{T}$. -/
   nodal_balance : ∀ n t,
     (∑ k ∈ M.edgesRecAt n, x.f k t) + (∑ i ∈ M.suppliersAt n, x.p i t) =
       (∑ k ∈ M.edgesSndAt n, x.f k t) + (∑ j ∈ M.consumersAt n, x.d j t)
-  /-- DC power flow equation `(3.4c)`. -/
+  /-- DC power flow equation `(3.6c)`. -/
   dc_flow : M.SatisfiesDCFlow x.f x.theta
-  /-- Grid capacity constraints `(3.4d)`. -/
+  /-- Grid capacity constraints `(3.6d)`. -/
   grid_cap : M.InGridCap x.d x.p x.theta
 
-/-- Primal optimality for the base electricity market `(3.4)`. -/
-def IsOptimalBaseMarket {N L S D : Type*} [Fintype L] [Fintype S] [Fintype D]
+/-- Primal optimality for the base electricity market `(3.6)`. -/
+@[expose] def IsOptimalBaseMarket {N L S D : Type*} [Fintype L] [Fintype S] [Fintype D]
     [DecidableEq N] {T : ℕ} (M : SpaceTimeMarket N L S D T)
     (x : BaseAllocation N L S D T) : Prop :=
   IsFeasibleBaseMarket M x ∧
     ∀ x', IsFeasibleBaseMarket M x' → baseMarketObj M x ≤ baseMarketObj M x'
 
-/-- Supplier profit $\phi^p_{i,t} := (\pi_{n(i),t} - \alpha^p_{i,t}) p_{i,t}$ (`(3.6a)`). -/
-def supplierProfit {N L S D : Type*} {T : ℕ} (M : SpaceTimeMarket N L S D T)
+/-- Supplier profit $\phi^p_{i,t} := (\pi_{n(i),t} - \alpha^p_{i,t}) p_{i,t}$ (`(3.8a)`). -/
+@[expose] def supplierProfit {N L S D : Type*} {T : ℕ} (M : SpaceTimeMarket N L S D T)
     (pi : N → Fin T → ℝ) (p : S → Fin T → ℝ) (i : S) (t : Fin T) : ℝ :=
   (pi (M.supNode i) t - M.alphaP i t) * p i t
 
 /-- Consumer profit (surplus) $\phi^d_{j,t} := (\alpha^d_{j,t} - \pi_{n(j),t}) d_{j,t}$
-(`(3.6b)`). -/
-def consumerProfit {N L S D : Type*} {T : ℕ} (M : SpaceTimeMarket N L S D T)
+(`(3.8b)`). -/
+@[expose] def consumerProfit {N L S D : Type*} {T : ℕ} (M : SpaceTimeMarket N L S D T)
     (pi : N → Fin T → ℝ) (d : D → Fin T → ℝ) (j : D) (t : Fin T) : ℝ :=
   (M.alphaD j t - pi (M.conNode j) t) * d j t
 
 /-- Directed transmission line profit
 $\phi^f_{k,t} := (\pi_{\mathrm{rec}(k),t} - \pi_{\mathrm{snd}(k),t} - \alpha^f_{k,t}) f_{k,t}$
-(`(3.6c)`, `main_v4.tex:196`, resolving the index typo $l \mapsto k$ and restoring $t$). -/
-def lineProfit {N L S D : Type*} {T : ℕ} (M : SpaceTimeMarket N L S D T)
+(`(3.8c)`, `main_v4.tex:196`, resolving the index typo $l \mapsto k$ and restoring $t$). -/
+@[expose] def lineProfit {N L S D : Type*} {T : ℕ} (M : SpaceTimeMarket N L S D T)
     (pi : N → Fin T → ℝ) (f : DirectedEdge L → Fin T → ℝ) (k : DirectedEdge L) (t : Fin T) :
     ℝ :=
   (pi (M.edgeRec k) t - pi (M.edgeSnd k) t - M.alphaF k t) * f k t
@@ -625,7 +623,7 @@ theorem sum_fiber_eq {α N : Type*} [Fintype α] [Fintype N] [DecidableEq N]
   rw [(Finset.mem_filter.mp ha).2]
 
 /-- For any feasible base market allocation and nodal prices $\pi$, total social welfare
-(`-baseMarketObj`) equals the sum of supplier, consumer, and transmission-line profits `(3.6)`. -/
+(`-baseMarketObj`) equals the sum of supplier, consumer, and transmission-line profits `(3.8)`. -/
 theorem neg_baseMarketObj_eq_sum_profits {N L S D : Type*}
     [Finite N] [Fintype L] [Fintype S] [Fintype D] [DecidableEq N] {T : ℕ}
     (M : SpaceTimeMarket N L S D T) (x : BaseAllocation N L S D T)
@@ -686,17 +684,17 @@ structure ESRMarket (N L S D B : Type*) (T : ℕ) extends SpaceTimeMarket N L S 
   alphaSD : B → Fin T → ℝ
 
 /-- Set of ESRs $\mathcal{B}_n := \{b \in \mathcal{B} \mid n(b) = n\}$ connected to node $n$. -/
-def ESRMarket.esrsAt {N L S D B : Type*} [Fintype B] [DecidableEq N] {T : ℕ}
+@[expose] def ESRMarket.esrsAt {N L S D B : Type*} [Fintype B] [DecidableEq N] {T : ℕ}
     (M : ESRMarket N L S D B T) (n : N) : Finset B :=
   Finset.univ.filter (fun b ↦ M.esrNode b = n)
 
 @[simp]
 theorem ESRMarket.mem_esrsAt_iff {N L S D B : Type*} [Fintype B] [DecidableEq N] {T : ℕ}
     (M : ESRMarket N L S D B T) (n : N) (b : B) : b ∈ M.esrsAt n ↔ M.esrNode b = n := by
-  simp [esrsAt]
+  change b ∈ Finset.univ.filter (fun b ↦ M.esrNode b = n) ↔ _; simp
 
-/-- Primal allocation $(d, p, f, \theta, p^c, p^d)$ for the ESR market formulations `(3.7)` and
-`(3.13)` (`main_v4.tex:208, 283`). -/
+/-- Primal allocation $(d, p, f, \theta, p^c, p^d)$ for the ESR market formulations `(3.9)` and
+`(3.15)` (`main_v4.tex:208, 283`). -/
 @[ext]
 structure ESRAllocation (N L S D B : Type*) (T : ℕ) extends BaseAllocation N L S D T where
   /-- Cleared charging power $p^c_{b,t}$ of ESR $b$ at time $t$. -/
@@ -704,10 +702,10 @@ structure ESRAllocation (N L S D B : Type*) (T : ℕ) extends BaseAllocation N L
   /-- Cleared discharging power $p^d_{b,t}$ of ESR $b$ at time $t$. -/
   pD : B → Fin T → ℝ
 
-/-- Objective function `(3.7a)` / `(3.13a)` (negative social surplus with ESR charging and
+/-- Objective function `(3.9a)` / `(3.15a)` (negative social surplus with ESR charging and
 discharging service costs). -/
-def esrMarketObj {N L S D B : Type*} [Fintype L] [Fintype S] [Fintype D] [Fintype B] {T : ℕ}
-    (M : ESRMarket N L S D B T) (x : ESRAllocation N L S D B T) : ℝ :=
+@[expose] def esrMarketObj {N L S D B : Type*} [Fintype L] [Fintype S] [Fintype D] [Fintype B]
+    {T : ℕ} (M : ESRMarket N L S D B T) (x : ESRAllocation N L S D B T) : ℝ :=
   baseMarketObj M.toSpaceTimeMarket x.toBaseAllocation +
     ∑ t : Fin T, ((∑ b : B, M.alphaSC b t * x.pC b t) + (∑ b : B, M.alphaSD b t * x.pD b t))
 
@@ -719,10 +717,10 @@ theorem esrMarketObj_def {N L S D B : Type*} [Fintype L] [Fintype S] [Fintype D]
   rfl
 
 /-- Feasibility of an allocation in the alternative market formulation with robust SOC upper bound
-`(3.13b)`--`(3.13h)` (`main_v4.tex:284-291`). -/
+`(3.15b)`--`(3.15h)` (`main_v4.tex:284-291`). -/
 structure IsFeasibleRobustESR {N L S D B : Type*} [Fintype L] [Fintype S] [Fintype D] [Fintype B]
     [DecidableEq N] {T : ℕ} (M : ESRMarket N L S D B T) (x : ESRAllocation N L S D B T) : Prop where
-  /-- Nodal power balance `(3.13b)`. -/
+  /-- Nodal power balance `(3.15b)`. -/
   nodal_balance : ∀ n t,
     (∑ k ∈ M.toSpaceTimeMarket.edgesRecAt n, x.f k t) +
         (∑ i ∈ M.toSpaceTimeMarket.suppliersAt n, x.p i t) +
@@ -730,27 +728,28 @@ structure IsFeasibleRobustESR {N L S D B : Type*} [Fintype L] [Fintype S] [Finty
       (∑ k ∈ M.toSpaceTimeMarket.edgesSndAt n, x.f k t) +
         (∑ j ∈ M.toSpaceTimeMarket.consumersAt n, x.d j t) +
         (∑ b ∈ M.esrsAt n, x.pC b t)
-  /-- DC power flow equation `(3.13c)`. -/
+  /-- DC power flow equation `(3.15c)`. -/
   dc_flow : M.toSpaceTimeMarket.SatisfiesDCFlow x.f x.theta
-  /-- Lower cumulative SOC bound `(3.13d)`. -/
+  /-- Lower cumulative SOC bound `(3.15d)`. -/
   energy_lower : ∀ b t,
     (M.esrParams b).deltaSLb t ≤ netSOCChange (M.esrParams b) (x.pC b) (x.pD b) t
-  /-- Conservative robust SOC upper bound `(3.13e)`. -/
+  /-- Conservative robust SOC upper bound `(3.15e)`. -/
   energy_upper_robust : ∀ b t,
     (M.esrParams b).netChargeEff * (∑ t' ∈ prefixTimes t, (x.pC b t' - x.pD b t')) ≤
       (M.esrParams b).deltaSUb
-  /-- Power capacity `(3.13f)`. -/
+  /-- Power capacity `(3.15f)`. -/
   power_cap : ∀ b t, x.pC b t + x.pD b t ≤ (M.esrParams b).pMax
-  /-- Charging power non-negativity `(3.13g)`. -/
+  /-- Charging power non-negativity `(3.15g)`. -/
   pC_nonneg : ∀ b t, 0 ≤ x.pC b t
-  /-- Discharging power non-negativity `(3.13g)`. -/
+  /-- Discharging power non-negativity `(3.15g)`. -/
   pD_nonneg : ∀ b t, 0 ≤ x.pD b t
-  /-- Grid capacity constraints `(3.13h)`. -/
+  /-- Grid capacity constraints `(3.15h)`. -/
   grid_cap : M.toSpaceTimeMarket.InGridCap x.d x.p x.theta
 
-/-- Primal optimality for the robust-bound ESR market `(3.13)`. -/
-def IsOptimalRobustESR {N L S D B : Type*} [Fintype L] [Fintype S] [Fintype D] [Fintype B]
-    [DecidableEq N] {T : ℕ} (M : ESRMarket N L S D B T) (x : ESRAllocation N L S D B T) : Prop :=
+/-- Primal optimality for the robust-bound ESR market `(3.15)`. -/
+@[expose] def IsOptimalRobustESR {N L S D B : Type*} [Fintype L] [Fintype S] [Fintype D]
+    [Fintype B] [DecidableEq N] {T : ℕ} (M : ESRMarket N L S D B T)
+    (x : ESRAllocation N L S D B T) : Prop :=
   IsFeasibleRobustESR M x ∧
     ∀ x', IsFeasibleRobustESR M x' → esrMarketObj M x ≤ esrMarketObj M x'
 

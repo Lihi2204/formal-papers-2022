@@ -28,29 +28,29 @@ nonnegative-prior hyperparameter display from Pedersen, Jørgensen, and Andersen
 ## Main declarations
 
 - **Full conditionals, MAP equivalence & comparative statics**:
-  `ProbabilityTheory.BayesianCT.lambdaCondShape`, `ProbabilityTheory.BayesianCT.lambdaCondRate`,
-  `ProbabilityTheory.BayesianCT.lambdaCondMeasure`,
-  `ProbabilityTheory.BayesianCT.normalizedDensityMeasure_posteriorKernel_lambda`,
-  `ProbabilityTheory.BayesianCT.integral_id_lambdaCondMeasure`,
-  `ProbabilityTheory.BayesianCT.integral_id_lambdaCondMeasure_lt_of_norm_sq_lt`,
-  `ProbabilityTheory.BayesianCT.deltaCondShape`, `ProbabilityTheory.BayesianCT.deltaCondRate`,
-  `ProbabilityTheory.BayesianCT.deltaCondMeasure`,
-  `ProbabilityTheory.BayesianCT.normalizedDensityMeasure_posteriorKernel_delta`,
-  `ProbabilityTheory.BayesianCT.xCondPrecision`, `ProbabilityTheory.BayesianCT.xCondCov`,
-  `ProbabilityTheory.BayesianCT.xCondMean`, `ProbabilityTheory.BayesianCT.xCondMeasure`,
-  `ProbabilityTheory.BayesianCT.x_conditional_completion_of_square`,
-  `ProbabilityTheory.BayesianCT.normalizedDensityMeasure_posteriorKernel_x`,
-  `ProbabilityTheory.BayesianCT.supportCard`, `ProbabilityTheory.BayesianCT.deltaNonnegCondShape`,
-  `ProbabilityTheory.BayesianCT.deltaNonnegCondMeasure`,
-  `ProbabilityTheory.BayesianCT.integral_deltaNonnegKernel_zero_eq_ten_thousand`,
-  `ProbabilityTheory.BayesianCT.deltaNonnegUnsquaredRate_ne_deltaCondRate`,
-  `ProbabilityTheory.BayesianCT.gammaMeasure_deltaNonnegUnsquaredRate_ne_deltaNonnegCondMeasure`,
-  `ProbabilityTheory.BayesianCT.corCondUnnormDensity`,
-  `ProbabilityTheory.BayesianCT.corCondPartitionZ`, `ProbabilityTheory.BayesianCT.corCondPDF`,
-  `ProbabilityTheory.BayesianCT.corCondMeasure`,
-  `ProbabilityTheory.BayesianCT.normalizedDensityMeasure_posteriorKernel_cor`,
-  `ProbabilityTheory.BayesianCT.isMaxOn_xCondPDF_iff_isMinOn_tikhonov`,
-  `ProbabilityTheory.BayesianCT.isMaxOn_posteriorKernel_x_iff_isMinOn_tikhonov`.
+  `Papers.arxiv_2203_01045.lambdaCondShape`, `Papers.arxiv_2203_01045.lambdaCondRate`,
+  `Papers.arxiv_2203_01045.lambdaCondMeasure`,
+  `Papers.arxiv_2203_01045.normalizedDensityMeasure_posteriorKernel_lambda`,
+  `Papers.arxiv_2203_01045.integral_id_lambdaCondMeasure`,
+  `Papers.arxiv_2203_01045.integral_id_lambdaCondMeasure_lt_of_norm_sq_lt`,
+  `Papers.arxiv_2203_01045.deltaCondShape`, `Papers.arxiv_2203_01045.deltaCondRate`,
+  `Papers.arxiv_2203_01045.deltaCondMeasure`,
+  `Papers.arxiv_2203_01045.normalizedDensityMeasure_posteriorKernel_delta`,
+  `Papers.arxiv_2203_01045.xCondPrecision`, `Papers.arxiv_2203_01045.xCondCov`,
+  `Papers.arxiv_2203_01045.xCondMean`, `Papers.arxiv_2203_01045.xCondMeasure`,
+  `Papers.arxiv_2203_01045.x_conditional_completion_of_square`,
+  `Papers.arxiv_2203_01045.normalizedDensityMeasure_posteriorKernel_x`,
+  `Papers.arxiv_2203_01045.supportCard`, `Papers.arxiv_2203_01045.deltaNonnegCondShape`,
+  `Papers.arxiv_2203_01045.deltaNonnegCondMeasure`,
+  `Papers.arxiv_2203_01045.integral_deltaNonnegKernel_zero_eq_ten_thousand`,
+  `Papers.arxiv_2203_01045.deltaNonnegUnsquaredRate_ne_deltaCondRate`,
+  `Papers.arxiv_2203_01045.gammaMeasure_deltaNonnegUnsquaredRate_ne_deltaNonnegCondMeasure`,
+  `Papers.arxiv_2203_01045.corCondUnnormDensity`,
+  `Papers.arxiv_2203_01045.corCondPartitionZ`, `Papers.arxiv_2203_01045.corCondPDF`,
+  `Papers.arxiv_2203_01045.corCondMeasure`,
+  `Papers.arxiv_2203_01045.normalizedDensityMeasure_posteriorKernel_cor`,
+  `Papers.arxiv_2203_01045.isMaxOn_xCondPDF_iff_isMinOn_tikhonov`,
+  `Papers.arxiv_2203_01045.isMaxOn_posteriorKernel_x_iff_isMinOn_tikhonov`.
 
 ## Source correspondence
 
@@ -83,14 +83,14 @@ nonnegative-prior hyperparameter display from Pedersen, Jørgensen, and Andersen
   `β_δ` (Section 5.1 uses `α_δ = 1`, `β_δ = 10⁻⁴`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped ENNReal NNReal RealInnerProductSpace Matrix
 
-namespace ProbabilityTheory.BayesianCT
+namespace Papers.arxiv_2203_01045
 
 private lemma toEuclideanLin_one_apply' {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
     (1 : Matrix (Fin n) (Fin n) ℝ).toEuclideanLin x = x := by
@@ -103,14 +103,14 @@ section ConditionalDistributions
 /-- Shape parameter `m / 2 + α_λ` of the Gamma conditional posterior for `λ`. -/
 def lambdaCondShape (m : ℕ) (α_lam : ℝ) : ℝ := (m : ℝ) / 2 + α_lam
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.lambdaCondShape`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.lambdaCondShape`. -/
 theorem lambdaCondShape_def (m : ℕ) :
-    lambdaCondShape m = fun α_lam ↦ (m : ℝ) / 2 + α_lam := rfl
+    lambdaCondShape m = fun α_lam ↦ (m : ℝ) / 2 + α_lam := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.lambdaCondShape`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.lambdaCondShape`. -/
 @[simp, grind =]
 theorem lambdaCondShape_apply (m : ℕ) (α_lam : ℝ) :
-    lambdaCondShape m α_lam = (m : ℝ) / 2 + α_lam := rfl
+    lambdaCondShape m α_lam = (m : ℝ) / 2 + α_lam := by rfl
 
 /-- Positivity of `lambdaCondShape m α_λ` for `0 < α_λ`. -/
 theorem lambdaCondShape_pos (m : ℕ) {α_lam : ℝ} (hα : 0 < α_lam) :
@@ -121,16 +121,17 @@ def lambdaCondRate {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) (c β_lam : ℝ) : ℝ :=
   (1 / 2) * ‖(A c).toEuclideanLin x - b‖ ^ 2 + β_lam
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.lambdaCondRate`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.lambdaCondRate`. -/
 theorem lambdaCondRate_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) (c : ℝ) :
-    lambdaCondRate A b x c = fun β_lam ↦ (1 / 2) * ‖(A c).toEuclideanLin x - b‖ ^ 2 + β_lam := rfl
+    lambdaCondRate A b x c = fun β_lam ↦
+      (1 / 2) * ‖(A c).toEuclideanLin x - b‖ ^ 2 + β_lam := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.lambdaCondRate`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.lambdaCondRate`. -/
 @[simp, grind =]
 theorem lambdaCondRate_apply {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) (c β_lam : ℝ) :
-    lambdaCondRate A b x c β_lam = (1 / 2) * ‖(A c).toEuclideanLin x - b‖ ^ 2 + β_lam := rfl
+    lambdaCondRate A b x c β_lam = (1 / 2) * ‖(A c).toEuclideanLin x - b‖ ^ 2 + β_lam := by rfl
 
 /-- Positivity of `lambdaCondRate` for `0 < β_λ`. -/
 theorem lambdaCondRate_pos {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
@@ -144,11 +145,11 @@ def lambdaCondMeasure {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (c α_lam β_lam : ℝ) : Measure ℝ :=
   gammaMeasure (lambdaCondShape m α_lam) (lambdaCondRate A b x c β_lam)
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.lambdaCondMeasure`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.lambdaCondMeasure`. -/
 theorem lambdaCondMeasure_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) (c α_lam β_lam : ℝ) :
     lambdaCondMeasure A b x c α_lam β_lam =
-      gammaMeasure (lambdaCondShape m α_lam) (lambdaCondRate A b x c β_lam) := rfl
+      gammaMeasure (lambdaCondShape m α_lam) (lambdaCondRate A b x c β_lam) := by rfl
 
 /-- `lambdaCondMeasure` is a probability measure whenever `0 < α_λ` and `0 < β_λ`. -/
 theorem isProbabilityMeasure_lambdaCondMeasure {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
@@ -262,12 +263,12 @@ theorem integral_id_lambdaCondMeasure_lt_of_norm_sq_lt {m n : ℕ}
 /-- Shape parameter `n / 2 + α_δ` of the Gamma conditional posterior for `δ`. -/
 def deltaCondShape (n : ℕ) (α_δ : ℝ) : ℝ := (n : ℝ) / 2 + α_δ
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.deltaCondShape`. -/
-theorem deltaCondShape_def (n : ℕ) : deltaCondShape n = fun α_δ ↦ (n : ℝ) / 2 + α_δ := rfl
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.deltaCondShape`. -/
+theorem deltaCondShape_def (n : ℕ) : deltaCondShape n = fun α_δ ↦ (n : ℝ) / 2 + α_δ := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.deltaCondShape`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.deltaCondShape`. -/
 @[simp, grind =]
-theorem deltaCondShape_apply (n : ℕ) (α_δ : ℝ) : deltaCondShape n α_δ = (n : ℝ) / 2 + α_δ := rfl
+theorem deltaCondShape_apply (n : ℕ) (α_δ : ℝ) : deltaCondShape n α_δ = (n : ℝ) / 2 + α_δ := by rfl
 
 /-- Positivity of `deltaCondShape n α_δ` for `0 < α_δ`. -/
 theorem deltaCondShape_pos (n : ℕ) {α_δ : ℝ} (hα : 0 < α_δ) : 0 < deltaCondShape n α_δ := by
@@ -278,16 +279,16 @@ def deltaCondRate {n : ℕ} (S_x : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (β_δ : ℝ) : ℝ :=
   (1 / 2) * weightedNormSq S_x x + β_δ
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.deltaCondRate`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.deltaCondRate`. -/
 theorem deltaCondRate_def {n : ℕ} (S_x : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
-    deltaCondRate S_x x = fun β_δ ↦ (1 / 2) * weightedNormSq S_x x + β_δ := rfl
+    deltaCondRate S_x x = fun β_δ ↦ (1 / 2) * weightedNormSq S_x x + β_δ := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.deltaCondRate`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.deltaCondRate`. -/
 @[simp, grind =]
 theorem deltaCondRate_apply {n : ℕ} (S_x : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (β_δ : ℝ) :
-    deltaCondRate S_x x β_δ = (1 / 2) * weightedNormSq S_x x + β_δ := rfl
+    deltaCondRate S_x x β_δ = (1 / 2) * weightedNormSq S_x x + β_δ := by rfl
 
 /-- Positivity of `deltaCondRate` for positive-definite `S_x` and `0 < β_δ`. -/
 theorem deltaCondRate_pos {n : ℕ} {S_x : Matrix (Fin n) (Fin n) ℝ} (hS : S_x.PosDef)
@@ -300,11 +301,11 @@ def deltaCondMeasure {n : ℕ} (S_x : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (α_δ β_δ : ℝ) : Measure ℝ :=
   gammaMeasure (deltaCondShape n α_δ) (deltaCondRate S_x x β_δ)
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.deltaCondMeasure`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.deltaCondMeasure`. -/
 theorem deltaCondMeasure_def {n : ℕ} (S_x : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (α_δ β_δ : ℝ) :
     deltaCondMeasure S_x x α_δ β_δ =
-      gammaMeasure (deltaCondShape n α_δ) (deltaCondRate S_x x β_δ) := rfl
+      gammaMeasure (deltaCondShape n α_δ) (deltaCondRate S_x x β_δ) := by rfl
 
 /-- `deltaCondMeasure` is a probability measure for `S_x.PosDef`, `0 < α_δ`, and `0 < β_δ`. -/
 theorem isProbabilityMeasure_deltaCondMeasure {n : ℕ} {S_x : Matrix (Fin n) (Fin n) ℝ}
@@ -405,16 +406,16 @@ def xCondPrecision {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (c lam δ : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   lam • ((A c)ᵀ * A c) + δ • S_x⁻¹
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.xCondPrecision`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.xCondPrecision`. -/
 theorem xCondPrecision_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (c lam : ℝ) :
-    xCondPrecision A S_x c lam = fun δ ↦ lam • ((A c)ᵀ * A c) + δ • S_x⁻¹ := rfl
+    xCondPrecision A S_x c lam = fun δ ↦ lam • ((A c)ᵀ * A c) + δ • S_x⁻¹ := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.xCondPrecision`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.xCondPrecision`. -/
 @[simp, grind =]
 theorem xCondPrecision_apply {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (c lam δ : ℝ) :
-    xCondPrecision A S_x c lam δ = lam • ((A c)ᵀ * A c) + δ • S_x⁻¹ := rfl
+    xCondPrecision A S_x c lam δ = lam • ((A c)ᵀ * A c) + δ • S_x⁻¹ := by rfl
 
 /-- Unconditional positive definiteness of `xCondPrecision` for `0 < λ`, `0 < δ`, `S_x.PosDef`. -/
 theorem posDef_xCondPrecision {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
@@ -438,10 +439,10 @@ def xCondCov {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (c lam δ : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   (xCondPrecision A S_x c lam δ)⁻¹
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.xCondCov`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.xCondCov`. -/
 theorem xCondCov_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (c lam δ : ℝ) :
-    xCondCov A S_x c lam δ = (xCondPrecision A S_x c lam δ)⁻¹ := rfl
+    xCondCov A S_x c lam δ = (xCondPrecision A S_x c lam δ)⁻¹ := by rfl
 
 /-- Positive definiteness of `xCondCov` for `0 < λ`, `0 < δ`, and positive-definite `S_x`. -/
 theorem posDef_xCondCov {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
@@ -465,18 +466,18 @@ def xCondMean {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (c lam δ : ℝ) : EuclideanSpace ℝ (Fin n) :=
   (xCondCov A S_x c lam δ).toEuclideanLin (lam • (A c)ᵀ.toEuclideanLin b)
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.xCondMean`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.xCondMean`. -/
 theorem xCondMean_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (c lam δ : ℝ) :
     xCondMean A S_x b c lam δ =
-      (xCondCov A S_x c lam δ).toEuclideanLin (lam • (A c)ᵀ.toEuclideanLin b) := rfl
+      (xCondCov A S_x c lam δ).toEuclideanLin (lam • (A c)ᵀ.toEuclideanLin b) := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.xCondMean`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.xCondMean`. -/
 @[simp, grind =]
 theorem xCondMean_apply {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (c lam δ : ℝ) :
     xCondMean A S_x b c lam δ =
-      (xCondCov A S_x c lam δ).toEuclideanLin (lam • (A c)ᵀ.toEuclideanLin b) := rfl
+      (xCondCov A S_x c lam δ).toEuclideanLin (lam • (A c)ᵀ.toEuclideanLin b) := by rfl
 
 /-- Multivariate Gaussian conditional posterior distribution of `x | λ, δ, b, c`. -/
 def xCondMeasure {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
@@ -484,11 +485,11 @@ def xCondMeasure {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (c lam δ : ℝ) : Measure (EuclideanSpace ℝ (Fin n)) :=
   multivariateGaussian (xCondMean A S_x b c lam δ) (xCondCov A S_x c lam δ)
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.xCondMeasure`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.xCondMeasure`. -/
 theorem xCondMeasure_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (c lam δ : ℝ) :
     xCondMeasure A S_x b c lam δ =
-      multivariateGaussian (xCondMean A S_x b c lam δ) (xCondCov A S_x c lam δ) := rfl
+      multivariateGaussian (xCondMean A S_x b c lam δ) (xCondCov A S_x c lam δ) := by rfl
 
 /-- `xCondMeasure` is unconditionally a probability measure. -/
 theorem isProbabilityMeasure_xCondMeasure {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
@@ -648,9 +649,9 @@ theorem normalizedDensityMeasure_posteriorKernel_x {m n : ℕ}
 def supportCard {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : ℕ :=
   (Finset.univ.filter fun i ↦ x i ≠ 0).card
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.supportCard`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.supportCard`. -/
 theorem supportCard_def {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
-    supportCard x = (Finset.univ.filter fun i ↦ x i ≠ 0).card := rfl
+    supportCard x = (Finset.univ.filter fun i ↦ x i ≠ 0).card := by rfl
 
 @[simp, grind =]
 theorem supportCard_zero (n : ℕ) : supportCard (0 : EuclideanSpace ℝ (Fin n)) = 0 := by
@@ -666,14 +667,14 @@ nonnegativity prior. -/
 def deltaNonnegCondShape {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (α_δ : ℝ) : ℝ :=
   (supportCard x : ℝ) / 2 + α_δ
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.deltaNonnegCondShape`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.deltaNonnegCondShape`. -/
 theorem deltaNonnegCondShape_def {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (α_δ : ℝ) :
-    deltaNonnegCondShape x α_δ = (supportCard x : ℝ) / 2 + α_δ := rfl
+    deltaNonnegCondShape x α_δ = (supportCard x : ℝ) / 2 + α_δ := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.deltaNonnegCondShape`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.deltaNonnegCondShape`. -/
 @[simp, grind =]
 theorem deltaNonnegCondShape_apply {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (α_δ : ℝ) :
-    deltaNonnegCondShape x α_δ = (supportCard x : ℝ) / 2 + α_δ := rfl
+    deltaNonnegCondShape x α_δ = (supportCard x : ℝ) / 2 + α_δ := by rfl
 
 /-- Positivity of `deltaNonnegCondShape x α_δ` for `0 < α_δ`. -/
 theorem deltaNonnegCondShape_pos {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) {α_δ : ℝ} (hα : 0 < α_δ) :
@@ -685,11 +686,11 @@ def deltaNonnegCondMeasure {n : ℕ} (S_x : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (α_δ β_δ : ℝ) : Measure ℝ :=
   gammaMeasure (deltaNonnegCondShape x α_δ) (deltaCondRate S_x x β_δ)
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.deltaNonnegCondMeasure`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.deltaNonnegCondMeasure`. -/
 theorem deltaNonnegCondMeasure_def {n : ℕ} (S_x : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (α_δ β_δ : ℝ) :
     deltaNonnegCondMeasure S_x x α_δ β_δ =
-      gammaMeasure (deltaNonnegCondShape x α_δ) (deltaCondRate S_x x β_δ) := rfl
+      gammaMeasure (deltaNonnegCondShape x α_δ) (deltaCondRate S_x x β_δ) := by rfl
 
 /-- `deltaNonnegCondMeasure` is a probability measure for `S_x.PosDef`, `0 < α_δ`, `0 < β_δ`. -/
 theorem isProbabilityMeasure_deltaNonnegCondMeasure {n : ℕ} {S_x : Matrix (Fin n) (Fin n) ℝ}
@@ -778,20 +779,20 @@ def corCondUnnormDensity {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (lam c : ℝ) : ℝ :=
   Real.exp (-(lam / 2) * ‖(A c).toEuclideanLin x - b‖ ^ 2 - (c - μ_c) ^ 2 / (2 * σ_c ^ 2))
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.corCondUnnormDensity`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.corCondUnnormDensity`. -/
 theorem corCondUnnormDensity_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lam : ℝ) :
     corCondUnnormDensity A b μ_c σ_c x lam = fun c ↦
       Real.exp (-(lam / 2) * ‖(A c).toEuclideanLin x - b‖ ^ 2 -
-        (c - μ_c) ^ 2 / (2 * σ_c ^ 2)) := rfl
+        (c - μ_c) ^ 2 / (2 * σ_c ^ 2)) := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.corCondUnnormDensity`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.corCondUnnormDensity`. -/
 @[simp, grind =]
 theorem corCondUnnormDensity_apply {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lam c : ℝ) :
     corCondUnnormDensity A b μ_c σ_c x lam c =
       Real.exp (-(lam / 2) * ‖(A c).toEuclideanLin x - b‖ ^ 2 -
-        (c - μ_c) ^ 2 / (2 * σ_c ^ 2)) := rfl
+        (c - μ_c) ^ 2 / (2 * σ_c ^ 2)) := by rfl
 
 /-- Everywhere positivity of `corCondUnnormDensity`. -/
 theorem corCondUnnormDensity_pos {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
@@ -862,17 +863,17 @@ def corCondPartitionZ {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lam : ℝ) : ℝ :=
   ∫ c, corCondUnnormDensity A b μ_c σ_c x lam c
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.corCondPartitionZ`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.corCondPartitionZ`. -/
 theorem corCondPartitionZ_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     corCondPartitionZ A b μ_c σ_c x = fun lam ↦
-      ∫ c, corCondUnnormDensity A b μ_c σ_c x lam c := rfl
+      ∫ c, corCondUnnormDensity A b μ_c σ_c x lam c := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.corCondPartitionZ`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.corCondPartitionZ`. -/
 @[simp, grind =]
 theorem corCondPartitionZ_apply {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lam : ℝ) :
-    corCondPartitionZ A b μ_c σ_c x lam = ∫ c, corCondUnnormDensity A b μ_c σ_c x lam c := rfl
+    corCondPartitionZ A b μ_c σ_c x lam = ∫ c, corCondUnnormDensity A b μ_c σ_c x lam c := by rfl
 
 /-- Strict positivity of the lower Lebesgue integral of `corCondUnnormDensity`. -/
 theorem lintegral_corCondUnnormDensity_pos {m n : ℕ} {A : ℝ → Matrix (Fin m) (Fin n) ℝ}
@@ -922,18 +923,18 @@ def corCondPDF {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (lam c : ℝ) : ℝ :=
   corCondUnnormDensity A b μ_c σ_c x lam c / corCondPartitionZ A b μ_c σ_c x lam
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.corCondPDF`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.corCondPDF`. -/
 theorem corCondPDF_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lam : ℝ) :
     corCondPDF A b μ_c σ_c x lam = fun c ↦
-      corCondUnnormDensity A b μ_c σ_c x lam c / corCondPartitionZ A b μ_c σ_c x lam := rfl
+      corCondUnnormDensity A b μ_c σ_c x lam c / corCondPartitionZ A b μ_c σ_c x lam := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.corCondPDF`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.corCondPDF`. -/
 @[simp, grind =]
 theorem corCondPDF_apply {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lam c : ℝ) :
     corCondPDF A b μ_c σ_c x lam c =
-      corCondUnnormDensity A b μ_c σ_c x lam c / corCondPartitionZ A b μ_c σ_c x lam := rfl
+      corCondUnnormDensity A b μ_c σ_c x lam c / corCondPartitionZ A b μ_c σ_c x lam := by rfl
 
 /-- Strict positivity of `corCondPDF` for any measurable `A`, `0 ≤ λ`, `0 < σ_c`. -/
 theorem corCondPDF_pos {m n : ℕ} {A : ℝ → Matrix (Fin m) (Fin n) ℝ} (hA : Measurable A)
@@ -960,11 +961,11 @@ def corCondMeasure {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
   normalizedDensityMeasure volume
     (fun c ↦ ENNReal.ofReal (corCondUnnormDensity A b μ_c σ_c x lam c))
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.corCondMeasure`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.corCondMeasure`. -/
 theorem corCondMeasure_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lam : ℝ) :
     corCondMeasure A b μ_c σ_c x lam = normalizedDensityMeasure volume
-      (fun c ↦ ENNReal.ofReal (corCondUnnormDensity A b μ_c σ_c x lam c)) := rfl
+      (fun c ↦ ENNReal.ofReal (corCondUnnormDensity A b μ_c σ_c x lam c)) := by rfl
 
 /-- Density presentation `corCondMeasure = volume.withDensity (ENNReal.ofReal ∘ corCondPDF)`. -/
 theorem corCondMeasure_eq_withDensity {m n : ℕ} {A : ℝ → Matrix (Fin m) (Fin n) ℝ}
@@ -1087,5 +1088,5 @@ theorem isMaxOn_posteriorKernel_x_iff_isMinOn_tikhonov {m n : ℕ}
 
 end ConditionalDistributions
 
-end ProbabilityTheory.BayesianCT
+end Papers.arxiv_2203_01045
 

@@ -65,18 +65,33 @@ algebraic $r \in (0, 1)$, proved strictly under standard Lean axioms (`propext`,
   `Papers.arxiv_2204_12136.lerchPhi`, `Papers.arxiv_2204_12136.lerchPhi_def`,
   `Papers.arxiv_2204_12136.lerchPhi_eq_tsum`, `Papers.arxiv_2204_12136.summable_lerchPhi`,
   `Papers.arxiv_2204_12136.continuousOn_lerchPhi`.
-- Section 4, Figure 1 (`Expected_value_recurrence_simulation_attempts.tex`):
+- Section 4, Figure 1 (`Publication_transcendental_positive_sol_Recurrence_order_2.tex:465–470`
+  and `Expected_value_recurrence_simulation_attempts.tex`):
   `Papers.arxiv_2204_12136.lerchPhi_five_sub_inv_bounds`.
-- Section 4, Lemma 4.1:
+- Section 4, Lemma 4.1 (`Publication_transcendental_positive_sol_Recurrence_order_2.tex:433–440`):
   `Papers.arxiv_2204_12136.lemma_structure_algebraic_numbers`.
-- Section 4, Theorem 4.2:
+- Section 4, Theorem 4.2 (`Publication_transcendental_positive_sol_Recurrence_order_2.tex:442–444`):
   `Papers.arxiv_2204_12136.logarithm_algebraic_transcendent`,
-  `Papers.arxiv_2204_12136.real_logarithm_algebraic_transcendent`.
-- Section 4, proof of Theorem 2.1:
+  `Papers.arxiv_2204_12136.real_logarithm_algebraic_transcendent`,
+  `Papers.arxiv_2204_12136.isAlgebraic_complex_log_zero`,
+  `Papers.arxiv_2204_12136.isAlgebraic_real_log_neg_one`.
+- Section 4, proof of Theorem 2.1
+  (`Publication_transcendental_positive_sol_Recurrence_order_2.tex:446–463`):
   `Papers.arxiv_2204_12136.lerchPhi_sub_inv_eq`,
   `Papers.arxiv_2204_12136.mul_lerchPhi_one_eq_neg_log`,
   `Papers.arxiv_2204_12136.mul_lerchPhi_sub_inv_shift`,
   `Papers.arxiv_2204_12136.transcendental_rat_lerchPhi_sub_inv`.
+
+## Formalization Notes
+
+- Definition 1.1 (`Publication_transcendental_positive_sol_Recurrence_order_2.tex:155–157`)
+  writes "non-zero root of some rational polynomial", whereas the intended standard definition
+  (matching Lemma 4.1(a) at `p = 0`) is a root of a non-zero rational polynomial, formalized via
+  Mathlib's `IsAlgebraic ℚ` and `Transcendental ℚ`.
+- Theorem 4.2 (`Publication_transcendental_positive_sol_Recurrence_order_2.tex:442–444`) omits the
+  implicit domain guard `z ≠ 0` (and `0 < x` in the real case); in Lean, Mathlib totalizes
+  `Complex.log 0 = 0` and `Real.log (-1) = 0` (witnessed algebraic by
+  `isAlgebraic_complex_log_zero` and `isAlgebraic_real_log_neg_one`).
 -/
 
 public section
@@ -88,7 +103,8 @@ open scoped Topology
 /-- The Lerch-type power series $\Phi_n(z) = \Phi(z, 1, n)$, defined as the specialization of
 `Real.lerchPhi` at `s = 1` and `a = n`, equal to $\sum_{k=0}^{\infty} \frac{z^k}{n + k}$ for
 `0 < n` and `|z| < 1`. -/
-@[expose] noncomputable def lerchPhi (n : ℕ) (z : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lerchPhi (n : ℕ) (z : ℝ) : ℝ :=
   Real.lerchPhi z 1 (n : ℝ)
 
 /-- Unfolding identity for `Papers.arxiv_2204_12136.lerchPhi`. -/
@@ -300,6 +316,17 @@ positive algebraic real number `x ≠ 1`, `Real.log x` is transcendental over `�
 theorem real_logarithm_algebraic_transcendent {x : ℝ} (hx0 : 0 < x) (hx1 : x ≠ 1)
     (hx : IsAlgebraic ℚ x) : Transcendental ℚ (Real.log x) :=
   Real.transcendental_rat_log_of_isAlgebraic hx0 hx1 hx
+
+/-- Totalization sharpness witness for `Papers.arxiv_2204_12136.logarithm_algebraic_transcendent`:
+at `z = 0`, Mathlib's `Complex.log 0 = 0` is algebraic over `ℚ`. -/
+theorem isAlgebraic_complex_log_zero : IsAlgebraic ℚ (Complex.log 0) := by
+  simpa using isAlgebraic_zero
+
+/-- Totalization sharpness witness for
+`Papers.arxiv_2204_12136.real_logarithm_algebraic_transcendent`: at `x = -1`, Mathlib's
+`Real.log (-1) = 0` is algebraic over `ℚ`. -/
+theorem isAlgebraic_real_log_neg_one : IsAlgebraic ℚ (Real.log (-1)) := by
+  simpa using isAlgebraic_zero
 
 /-- For every positive integer `n` and algebraic real number `r ∈ (0, 1)`, the shifted Lerch
 value `Papers.arxiv_2204_12136.lerchPhi n r - n⁻¹` is transcendental over `ℚ`. -/

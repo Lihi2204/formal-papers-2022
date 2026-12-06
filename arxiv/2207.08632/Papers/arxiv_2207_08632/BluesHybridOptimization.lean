@@ -62,7 +62,7 @@ abbrev vimIshOpt3 : ℝ → ℝ → ℝ :=
 scheme at $T = 1, a = 2$. -/
 @[expose] def bluesHybridOptLam3 : ℝ := 1096124 / 1000000
 
-/-- Reported parameter $\lambda = 1.18323$ (`\eqref{eq:ramos_BLUES_PicKras}`, line 323) for the
+/-- Reported parameter $\lambda = 1.18323$ (Eq. (25) prose, `BLUES_convergence.tex:323`) for the
 $n = 3$ Hybrid BLUES scheme at $T = 1, a = 2$. -/
 @[expose] def bluesHybridReportedLam3 : ℝ := 118323 / 100000
 
@@ -321,7 +321,7 @@ theorem exists_bluesHybrid_n3_global_stationary_opt (x : ℝ) :
 
 /-- Existence of the reported local stationary point
 $\lambda_{\mathrm{loc}} \in [1.183225, 1.183226]$ near $\lambda = 1.18323$
-(`\eqref{eq:ramos_BLUES_PicKras}`) for the $n = 3$ Hybrid BLUES residual square error. -/
+(Eq. (25) prose, `BLUES_convergence.tex:323`) for the $n = 3$ Hybrid BLUES residual square error. -/
 theorem exists_bluesHybrid_n3_reported_stationary_opt (x : ℝ) :
     ∃ lamLoc ∈ Set.Icc (1183225 / 1000000 : ℝ) (1183226 / 1000000),
       HasDerivAt (fun r ↦ residualSquareError 2 (bluesHybridSeq 2 r 3) x 1) 0 lamLoc ∧
@@ -469,18 +469,24 @@ private lemma strictMonoOn_bluesHybrid3Deriv_reported :
       rw [interior_Icc] at hr; rw [(hasDerivAt_bluesHybrid3Deriv r).deriv]
       exact bluesHybrid3Deriv2_pos_on_Icc_reported ⟨hr.1.le, hr.2.le⟩
 
-/-- Local minimizer of the $n = 3$ Hybrid BLUES residual square error on $[1.18, 1.19]$ near
-the reported $\lambda = 1.18323$. -/
+/-- Existence of a local minimizer $\lambda_{\mathrm{loc}} \in [1.183225, 1.183226]$ of the
+$n = 3$ Hybrid BLUES residual square error over $[1.18, 1.19]$ near the reported
+$\lambda = 1.18323$. -/
 theorem exists_bluesHybrid_n3_reported_local_min (x : ℝ) :
-    ∃ lamLoc ∈ Set.Icc (118 / 100 : ℝ) (119 / 100),
-      ∀ lam ∈ Set.Icc (118 / 100 : ℝ) (119 / 100),
-        residualSquareError 2 (bluesHybridSeq 2 lamLoc 3) x 1 ≤
-          residualSquareError 2 (bluesHybridSeq 2 lam 3) x 1 := by
+    ∃ lamLoc ∈ Set.Icc (1183225 / 1000000 : ℝ) (1183226 / 1000000),
+      HasDerivAt (fun r ↦ residualSquareError 2 (bluesHybridSeq 2 r 3) x 1) 0 lamLoc ∧
+        ∀ lam ∈ Set.Icc (118 / 100 : ℝ) (119 / 100),
+          residualSquareError 2 (bluesHybridSeq 2 lamLoc 3) x 1 ≤
+            residualSquareError 2 (bluesHybridSeq 2 lam 3) x 1 := by
   obtain ⟨lamLoc, hmem, hderiv⟩ :=
     hyb_stat_root (by norm_num) hyb_stat_checks.2.2.1 hyb_stat_checks.2.2.2.1
+  have hmem' : lamLoc ∈ Set.Icc (1183225 / 1000000 : ℝ) (1183226 / 1000000) := by
+    norm_num at hmem ⊢; exact ⟨by linarith [hmem.1], hmem.2⟩
   have hmemIcc : lamLoc ∈ Set.Icc (118 / 100 : ℝ) (119 / 100) := by
-    norm_num at hmem ⊢; exact ⟨by linarith [hmem.1], by linarith [hmem.2]⟩
-  refine ⟨lamLoc, hmemIcc, fun lam hlam ↦ ?_⟩
+    norm_num at hmem' ⊢; exact ⟨by linarith [hmem'.1], by linarith [hmem'.2]⟩
+  have hd := hasDerivAt_residualSquareError_bluesHybrid_n3 lamLoc x
+  rw [hderiv, mul_zero] at hd
+  refine ⟨lamLoc, hmem', hd, fun lam hlam ↦ ?_⟩
   rw [residualSquareError_bluesHybrid_n3_eq, residualSquareError_bluesHybrid_n3_eq]
   exact mul_le_mul_of_nonneg_left
     (min_of_deriv_zero_convex (convex_Icc _ _) hasDerivAt_bluesHybrid3Obj
@@ -645,7 +651,7 @@ private lemma rse_hyb_lt_of_obj {u v x : ℝ} (h : bluesHybrid3Obj u < bluesHybr
   exact mul_lt_mul_of_pos_left h (Real.exp_pos _)
 
 /-- Strict improvement of the global optimal parameter `bluesHybridOptLam3` over the reported
-parameter `bluesHybridReportedLam3 = 1.18323` (`\eqref{eq:ramos_BLUES_PicKras}`). -/
+parameter `bluesHybridReportedLam3 = 1.18323` (Eq. (25) prose, `BLUES_convergence.tex:323`). -/
 theorem bluesHybrid_n3_strict_lt_reported (x : ℝ) :
     residualSquareError 2 (bluesHybridSeq 2 bluesHybridOptLam3 3) x 1 <
       residualSquareError 2 (bluesHybridSeq 2 bluesHybridReportedLam3 3) x 1 := by

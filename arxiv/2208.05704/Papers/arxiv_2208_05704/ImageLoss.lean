@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Probability.StrongLaw
+import Mathlib.Probability.StrongLaw
 public import Papers.arxiv_2208_05704.Defs
 public import Papers.arxiv_2208_05704.GaussianCrossEntropy
 
@@ -33,7 +33,7 @@ cross-entropy identities in `Papers.arxiv_2208_05704.GaussianCrossEntropy`:
   `expected_sampleImageLoss_eq_population`, and almost-sure convergence
   `empiricalImageLoss_tendsto_ae` via the strong law of large numbers
   (`ProbabilityTheory.strong_law_ae_real`).
-- Case-1 disproof and sharp repair for Corollary 1 (`conference_101719.tex:254`):
+- Disproof and sharp repair for Corollary 1 (`conference_101719.tex:254`):
   `expected_sample_mse_eq` and `mse_lln_limit_ne_mean_mse` show that the strong-law limit of the
   empirical MSE term exceeds the posterior-mean MSE by `m * sigma_1^2`, while
   `image_vilb_empirical_limit_bound` proves the sharp empirical-limit variational lower bound in
@@ -51,14 +51,13 @@ cross-entropy identities in `Papers.arxiv_2208_05704.GaussianCrossEntropy`:
   `expected_sampleImageLoss_eq_population` / `empiricalImageLoss_tendsto_ae`: unbiasedness,
   exact population expectation, and strong-law almost-sure convergence.
 - `Papers.arxiv_2208_05704.expected_sample_mse_eq` / `mse_lln_limit_ne_mean_mse` /
-  `image_vilb_empirical_limit_bound`: Case-1 disproof and sharp repair of the LLN limit in
+  `image_vilb_empirical_limit_bound`: disproof and sharp repair of the LLN limit in
   Corollary 1 (`conference_101719.tex:254`).
 
 ## Source correspondence
 
-- `conference_101719.tex` Section II (`\label{empirical obj}`,
-  Eq. (4)) and Section III-B (`\label{co1}`, Corollary 1; `\label{true posterior}`, Eq. (11);
-  `\label{variational}`, Eq. (12); `\label{mse}`, Eq. (15)).
+- `conference_101719.tex` Section II (Eq. (4)) and Section III-B (Corollary 1, Eq. (10),
+  Eq. (11), and Eq. (15)).
 
 ## Formalization Notes
 
@@ -69,7 +68,7 @@ cross-entropy identities in `Papers.arxiv_2208_05704.GaussianCrossEntropy`:
   `image_vilb_empirical_limit_bound`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory InformationTheory Topology
 open scoped ENNReal NNReal Function
@@ -276,7 +275,8 @@ lemma populationImageLoss_def {𝒵hat : Type*} [MeasurableSpace 𝒵hat]
     populationImageLoss P_Zhat p_post p_dec μ f_psi lam a =
       ∫ zhat,
         (refCrossEntropy Measure.count (p_post zhat).toMeasure (p_dec zhat).toMeasure +
-          lam * a * ∑ i : Fin m, (μ zhat i - f_psi zhat i) ^ 2) ∂P_Zhat := rfl
+          lam * a * ∑ i : Fin m, (μ zhat i - f_psi zhat i) ^ 2) ∂P_Zhat := by
+  rw [populationImageLoss]
 
 /-- Decomposition of `populationImageLoss` into expected categorical cross-entropy plus
 `lam * a` times expected squared Euclidean mean error. -/
@@ -294,7 +294,7 @@ theorem populationImageLoss_eq_add {𝒵hat : Type*} [MeasurableSpace 𝒵hat]
         lam * a * ∫ zhat, (∑ i : Fin m, (μ zhat i - f_psi zhat i) ^ 2) ∂P_Zhat := by
   rw [populationImageLoss_def, integral_add hint_ce (hint_mse.const_mul _), integral_const_mul]
 
-/-- **Corollary 1 (`\label{co1}`, population variational inference lower bound for images)**:
+/-- **Corollary 1** (population variational inference lower bound for images):
 Combining the variational inference lower bound (`vilb_single_bound`, Lemma 1 / Theorem 1)
 with categorical semantic cross-entropy and the isotropic Gaussian MSE cross-entropy identity
 Eq. (15), `miObj >= -populationImageLoss + lam * b + K`. -/
@@ -463,7 +463,8 @@ lemma sampleImageLoss_def {M m : ℕ}
     (p_s p_de_s : Fin M → ℝ) (x f_psi_z : Fin m → ℝ) (lam : ℝ) :
     sampleImageLoss p_s p_de_s x f_psi_z lam =
       (∑ s : Fin M, -p_s s * Real.log (p_de_s s)) +
-        lam * ∑ i : Fin m, (x i - f_psi_z i) ^ 2 := rfl
+        lam * ∑ i : Fin m, (x i - f_psi_z i) ^ 2 := by
+  rw [sampleImageLoss]
 
 /-- Empirical batch objective `L(theta, phi, psi; X^N, S^N)` from Eq. (4):
 `(1 / N) * sum_{j=1}^N [ sum_{m=1}^M -p(s_j=m|zhat_j) log p_{de,s}(shat_j=m|zhat_j, phi) +
@@ -478,7 +479,8 @@ lemma empiricalImageLoss_def {N M m : ℕ}
     empiricalImageLoss p_s p_de_s x f_psi_z lam =
       (1 / (N : ℝ)) * ∑ j : Fin N,
         ((∑ s : Fin M, -p_s j s * Real.log (p_de_s j s)) +
-          lam * ∑ i : Fin m, (x j i - f_psi_z j i) ^ 2) := rfl
+          lam * ∑ i : Fin m, (x j i - f_psi_z j i) ^ 2) := by
+  simp only [empiricalImageLoss, sampleImageLoss_def]
 
 /-- Rewrite `empiricalImageLoss` on `Fin N` as a `Finset.range N` average divided by `N`. -/
 theorem empiricalImageLoss_eq_sum_range {N M m : ℕ}
@@ -596,7 +598,7 @@ theorem expected_sample_mse_eq {𝒵hat : Type*} [MeasurableSpace 𝒵hat]
     exact h2
   rw [integral_add hint_z (integrable_const _), integral_const, probReal_univ, smul_eq_mul, one_mul]
 
-/-- Case-1 disproof for the LLN identification in Corollary 1 (`conference_101719.tex:254`):
+/-- Disproof of the LLN identification in Corollary 1 (`conference_101719.tex:254`):
 for every `m > 0` and posterior standard deviation `sigma_1 > 0`, the strong-law limit
 `E[||X - f_psi(Z_hat)||_2^2]` of the empirical MSE term does not equal the posterior-mean MSE
 `E[||mu(Z_hat) - f_psi(Z_hat)||_2^2]` (it is strictly larger by `m * sigma_1^2 > 0`). -/

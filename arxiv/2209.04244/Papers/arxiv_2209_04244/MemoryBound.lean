@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S Hitarth, M. Praveen, "WEX: Formal
-   Specifications for Windows in Stream Processing", arXiv:2209.04244,
-   https://arxiv.org/abs/2209.04244. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: M. Praveen, S. Hitarth, "Window Expressions
+   for Stream Data Processing", arXiv:2209.04244v1, https://arxiv.org/abs/2209.04244v1. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2209_04244.StreamProcessor
@@ -25,20 +25,20 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Memory Requirements of Stream Processing (Section 5)
+# Memory Requirements of Stream Processing (Section 6)
 
-This module formalizes Section 5 (`main.tex:1067-1355`) of arXiv:2209.04244 (*WEX: Formal
-Specifications for Windows in Stream Processing*): Definition 8 (`BoundedMemory`), a
-self-contained proof of the finite multicolor Ramsey theorem, and the sharp repaired Section 5
-characterization `unbounded_wsi_iff_atomicPumpable`. Concrete counterexamples to the literal
-Section 5 Lemma are proved in `Papers.arxiv_2209_04244.MemoryCounterexamples`.
+This module formalizes Section 6 (`main.tex:1067-1355`) of arXiv:2209.04244v1 (*Window Expressions
+for Stream Data Processing*): Definition 8 (`BoundedMemory`), a self-contained proof of the finite
+multicolor Ramsey theorem, and the sharp repaired Section 6 characterization
+`unbounded_wsi_iff_atomicPumpable`. Concrete counterexamples to the literal Section 6 Lemma are
+proved in `Papers.arxiv_2209_04244.MemoryCounterexamples`.
 
 ## Main definitions
 
 * `Papers.arxiv_2209_04244.BoundedMemory`: Definition 8 (`main.tex:1106-1115`).
 * `Papers.arxiv_2209_04244.UnboundedWSI`, `Papers.arxiv_2209_04244.UnboundedPanes`:
   Unboundedness of `WindowStartIndices` and of the pane set `P`.
-* `Papers.arxiv_2209_04244.LiteralPumpable`: Literal conditions 1–5 of the Section 5 Lemma
+* `Papers.arxiv_2209_04244.LiteralPumpable`: Literal conditions 1–5 of the Section 6 Lemma
   (`main.tex:1158-1177`).
 * `Papers.arxiv_2209_04244.AtomicPumpable`: Repaired conditions 1–5 plus complete atomic-type
   matching on the `k`-suffixes `w₁[:k]` and `(w₁w₂)[:k]`.
@@ -47,7 +47,7 @@ Section 5 Lemma are proved in `Papers.arxiv_2209_04244.MemoryCounterexamples`.
 
 * `Papers.arxiv_2209_04244.finite_multicolor_ramsey`: Finite multicolor Ramsey theorem on
   `Finset ℕ`.
-* `Papers.arxiv_2209_04244.unbounded_wsi_iff_atomicPumpable`: Sharp repaired Section 5
+* `Papers.arxiv_2209_04244.unbounded_wsi_iff_atomicPumpable`: Sharp repaired Section 6
   characterization — over a finite relational theory with the completion property, `UnboundedWSI`
   (equivalently `UnboundedWSI ∧ UnboundedPanes`) holds iff `AtomicPumpable` holds.
 -/
@@ -80,7 +80,7 @@ theorem boundedMemory_iff [Fintype Q_W] (S : KSLA k 𝒜 Q_S)
       ∃ N₁ N₂ : ℕ, ∀ w : ℕ → α, S.ConformsTo w → ∀ t : ℕ,
         (runProcessor PA hPA_tot WA hWA_tot w t).wsiCard ≤ N₁ ∧
           (runProcessor PA hPA_tot WA hWA_tot w t).panes.length ≤ N₂ :=
-  Iff.rfl
+  show BoundedMemory S PA hPA_tot WA hWA_tot ↔ _ from Iff.rfl
 
 /-- Unboundedness of `WindowStartIndices` over streams conforming to `S`. -/
 def UnboundedWSI [Fintype Q_W] (S : KSLA k 𝒜 Q_S)
@@ -96,7 +96,7 @@ theorem unboundedWSI_iff [Fintype Q_W] (S : KSLA k 𝒜 Q_S)
     UnboundedWSI S PA hPA_tot WA hWA_tot ↔
       ∀ N : ℕ, ∃ w : ℕ → α, S.ConformsTo w ∧ ∃ t : ℕ,
         N ≤ (runProcessor PA hPA_tot WA hWA_tot w t).wsiCard :=
-  Iff.rfl
+  show UnboundedWSI S PA hPA_tot WA hWA_tot ↔ _ from Iff.rfl
 
 /-- Unboundedness of the pane set `P` over streams conforming to `S`. -/
 def UnboundedPanes [Fintype Q_W] (S : KSLA k 𝒜 Q_S)
@@ -112,7 +112,7 @@ theorem unboundedPanes_iff [Fintype Q_W] (S : KSLA k 𝒜 Q_S)
     UnboundedPanes S PA hPA_tot WA hWA_tot ↔
       ∀ N : ℕ, ∃ w : ℕ → α, S.ConformsTo w ∧ ∃ t : ℕ,
         N ≤ (runProcessor PA hPA_tot WA hWA_tot w t).panes.length :=
-  Iff.rfl
+  show UnboundedPanes S PA hPA_tot WA hWA_tot ↔ _ from Iff.rfl
 
 /-- Unbounded `WindowStartIndices` always implies unbounded panes `P` (via `|WSI| ≤ |P|`). -/
 theorem unboundedPanes_of_unboundedWSI [Fintype Q_W] (S : KSLA k 𝒜 Q_S)
@@ -155,16 +155,14 @@ noncomputable def runStates {Q : Type*} (M : KSLA k 𝒜 Q) (htot : M.IsTotal)
 
 /-- Base case of `runStates`. -/
 theorem runStates_nil {Q : Type*} (M : KSLA k 𝒜 Q) (htot : M.IsTotal) (q : Q) :
-    runStates M htot q [] = [q] := by
-  rfl
+    runStates M htot q [] = [q] := by rfl
 
 /-- Cons step of `runStates`. -/
 theorem runStates_cons {Q : Type*} (M : KSLA k 𝒜 Q) (htot : M.IsTotal) (q : Q)
     (b : Fin (k + 1) → α) (bs : List (Fin (k + 1) → α)) :
-    runStates M htot q (b :: bs) = q :: runStates M htot (M.step htot q b) bs := by
-  rfl
+    runStates M htot q (b :: bs) = q :: runStates M htot (M.step htot q b) bs := by rfl
 
-/-- Literal conditions 1–5 of the Section 5 Lemma (`main.tex:1158-1177`). -/
+/-- Literal conditions 1–5 of the Section 6 Lemma (`main.tex:1158-1177`). -/
 def LiteralPumpable (S : KSLA k 𝒜 Q_S) (hS_tot : S.IsTotal)
     (PA : KSLA k 𝒜 Q_P) (hPA_tot : PA.IsTotal)
     (WA : KSLA k 𝒜 Q_W) (hWA_tot : WA.IsTotal) : Prop :=
@@ -218,7 +216,7 @@ theorem literalPumpable_iff (S : KSLA k 𝒜 Q_S) (hS_tot : S.IsTotal)
           runStates WA hWA_tot q ((blockList k (u₂ ++ w₃)).take k) :=
   Iff.rfl
 
-/-- Repaired characterization condition for Section 5 over a relational alphabet theory `𝒯`:
+/-- Repaired characterization condition for Section 6 over a relational alphabet theory `𝒯`:
 Conditions 1–5 of `LiteralPumpable` together with complete atomic-type agreement between the
 `k`-suffixes `w₁[:k]` and `(w₁w₂)[:k]`. -/
 def AtomicPumpable {sig : RelSig} (𝒯 : RelAlphabetTheory sig α)
@@ -491,7 +489,7 @@ private lemma exists_spaced_subset (B : Finset ℕ) {R d : ℕ} (hd : 1 ≤ d)
 
 end Ramsey
 
-/-! ### Repaired Section 5 Characterization (`main.tex:1150-1338`) -/
+/-! ### Repaired Section 6 Characterization (`main.tex:1150-1338`) -/
 
 section Characterization
 
@@ -623,7 +621,7 @@ private lemma runStates_eq_of_prefixes {Q : Type*}
             simpa [KSLA.runBlocks_cons] using hpr r.succ
   exact haux k q₀ q₀ bs₁ bs₂ hl₁ hl₂ rfl hpre
 
-/-- Forward direction of the repaired Section 5 Lemma (`main.tex:1180-1243`):
+/-- Forward direction of the repaired Section 6 Lemma (`main.tex:1180-1243`):
 unbounded `WindowStartIndices` over a finite relational theory implies `AtomicPumpable`. -/
 theorem atomicPumpable_of_unboundedWSI
     (𝒯 : RelAlphabetTheory sig α) [Finite sig.Rel]
@@ -979,7 +977,7 @@ private noncomputable def stepPeriodicPrefix (𝒯 : RelAlphabetTheory sig α)
         rw [heq]
         exact hx }
 
-/-- Inductive prefix builder for the backward direction of Section 5: given a base word `w₁`,
+/-- Inductive prefix builder for the backward direction of Section 6: given a base word `w₁`,
 a reference block cycle `refBlocks : Fin L → (Fin (k + 1) → α)` (`L ≥ 1`) whose consecutive
 blocks overlap and wrap around in complete atomic type, construct an infinite sequence of
 strictly extending prefixes matching the reference block types periodically. -/
@@ -1071,7 +1069,7 @@ private lemma runBlocks_period_eq {Q : Type*}
   rw [hget i.val i.isLt]
   exact hperiod r ⟨i.val, hi⟩
 
-/-- Backward direction of the repaired Section 5 Lemma (`main.tex:1244-1338`):
+/-- Backward direction of the repaired Section 6 Lemma (`main.tex:1244-1338`):
 over any relational alphabet theory with the Demri–D'Souza completion property on `Fin (k + 1)`,
 `AtomicPumpable` implies `UnboundedWSI` (in fact, witnessed by a single infinite conforming
 stream `w`). -/
@@ -1322,7 +1320,7 @@ theorem unboundedWSI_of_atomicPumpable [Fintype Q_W]
           (f := fun q' ↦ ((runProcessor PA hPA_tot WA hWA_tot w t).wsi q').card)
           (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ q)
 
-/-- Repaired Section 5 Characterization (`main.tex:1150-1338`): over a finite relational alphabet
+/-- Repaired Section 6 Characterization (`main.tex:1150-1338`): over a finite relational alphabet
 theory with the Demri–D'Souza completion property on `Fin (k + 1)`, unbounded `WindowStartIndices`
 (equivalently, simultaneous unboundedness of `WindowStartIndices` and `P`) holds if and only if
 `AtomicPumpable` holds. -/

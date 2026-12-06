@@ -56,7 +56,7 @@ under the Mahler difference operator `Δ = σ - id` (`prop:summable-dispersion`,
   `prop:summable-dispersion`, `cor:summable-dispersion`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_09805
 
@@ -433,6 +433,7 @@ lemma mem_treeSubspace_iff (τ : MahlerTree K p hp) (g : RatFunc K) :
   Iff.rfl
 
 /-- Underlying function of the `τ`-component projection `f ↦ f_τ`. -/
+@[expose]
 noncomputable def treeProjFun (τ : MahlerTree K p hp) (f : RatFunc K) : RatFunc K :=
   ∑ α ∈ singSupp hp f τ, ∑ k ∈ Finset.Icc 1 (poleOrder f α),
     RatFunc.C (pfCoeff f α k) * (RatFunc.X - RatFunc.C (α : K))⁻¹ ^ k
@@ -452,6 +453,7 @@ private lemma pfCoeff_treeProjFun (τ : MahlerTree K p hp) (f : RatFunc K) (α :
 
 /-- The `K`-linear `τ`-component projection `f ↦ f_τ : RatFunc K →ₗ[K] RatFunc K` onto
 `treeSubspace hp τ` (`defn:tree-projection`). -/
+@[expose]
 noncomputable def treeProj (τ : MahlerTree K p hp) : RatFunc K →ₗ[K] RatFunc K where
   toFun := treeProjFun hp τ
   map_add' f g := by
@@ -639,13 +641,11 @@ end TreeProjection
 section MahlerDispersion
 
 /-- The Mahler dispersion `disp(f, τ) ∈ ℕ ∪ {∞}` at a Mahler tree `τ ∈ 𝒯_M` (`2 ≤ p`):
-`⊤` if `sing(f, τ) ∩ 𝒞(τ)` is nonempty, and otherwise the supremum in `WithTop ℕ` of all
-`d : ℕ` such that `α, α^{p^d} ∈ sing(f, τ)` for some `α` (`defn:dispersion`). -/
+the supremum in `WithTop ℕ` of all `d : ℕ` such that `α, α^{p^d} ∈ sing(f, τ)` for some
+`α` (`defn:dispersion`). -/
 noncomputable def treeDisp {K : Type*} [Field K] {p : ℕ} (hp : 2 ≤ p)
-    (f : RatFunc K) (τ : MahlerTree K p (by omega)) : WithTop ℕ := by
-  classical
-  exact if ((singSupp (by omega) f τ : Set Kˣ) ∩ mahlerCycle τ).Nonempty then ⊤
-  else ⨆ (α ∈ singSupp (by omega) f τ) (d : ℕ) (_ : α ^ (p ^ d) ∈ singSupp (by omega) f τ),
+    (f : RatFunc K) (τ : MahlerTree K p (by omega)) : WithTop ℕ :=
+  ⨆ (α ∈ singSupp (by omega) f τ) (d : ℕ) (_ : α ^ (p ^ d) ∈ singSupp (by omega) f τ),
     (d : WithTop ℕ)
 
 /-- If `sing(f, τ)` is disjoint from `mahlerCycle τ` and nonempty (`2 ≤ p`), then the set of
@@ -716,7 +716,6 @@ lemma exists_max_treeDisp_of_disjoint_mahlerCycle {K : Type*} [Field K]
     Finset.le_max' F d ((Set.Finite.mem_toFinset hS_fin).mpr ⟨α, hα, hαd⟩)
   refine ⟨d_max, hd_max_mem, hd_max_le, ?_⟩
   dsimp only [treeDisp]
-  split_ifs
   apply le_antisymm
   · exact iSup₂_le fun α hα ↦ iSup₂_le fun d hαd ↦ WithTop.coe_le_coe.mpr (hd_max_le α hα d hαd)
   · obtain ⟨α, hα, hαd⟩ := hd_max_mem
@@ -739,12 +738,40 @@ theorem treeDisp_eq_top_iff {K : Type*} [Field K] {p : ℕ} (hp : 2 ≤ p)
       exact WithTop.coe_ne_top htop
     · rw [Finset.not_nonempty_iff_eq_empty] at hne
       dsimp only [treeDisp] at htop
-      split_ifs at htop
       simp [hne] at htop
-  · intro hne
-    dsimp only [treeDisp]
-    split_ifs
-    rfl
+  · rintro ⟨γ, hγ_sing, hγ_cyc⟩
+    have hp1 : 1 ≤ p := by omega
+    let e := cycleLength τ
+    have he_pos : 1 ≤ e :=
+      one_le_cycleLength_of_isTorsionTree hp
+        ((isTorsionTree_iff_exists τ).mpr
+          ⟨γ, (mem_mahlerCycle_iff_orderOf.mp hγ_cyc).1,
+            (mem_mahlerCycle_iff_orderOf.mp hγ_cyc).2.1⟩)
+    have hγ_e : γ ^ (p ^ e) = γ := pow_prime_pow_cycleLength_eq_self hγ_cyc
+    have hpow_en : ∀ n : ℕ, γ ^ (p ^ (e * n)) = γ := by
+      intro n
+      induction n with
+      | zero => simp
+      | succ n ih =>
+        rw [Nat.mul_succ, pow_add, pow_mul, ih, hγ_e]
+    have hle : ∀ n : ℕ, (n : WithTop ℕ) ≤ treeDisp hp f τ := by
+      intro n
+      have hmem : γ ^ (p ^ (e * n)) ∈ singSupp hp1 f τ := by
+        rw [hpow_en n]
+        exact hγ_sing
+      have hn_le : n ≤ e * n := Nat.le_mul_of_pos_left n (by omega)
+      refine le_trans (WithTop.coe_le_coe.mpr hn_le) ?_
+      dsimp only [treeDisp]
+      refine le_trans ?_ (le_iSup₂ (f := fun (β : Kˣ) (_ : β ∈ singSupp hp1 f τ) ↦
+        ⨆ (d : ℕ) (_ : β ^ (p ^ d) ∈ singSupp hp1 f τ), (d : WithTop ℕ)) γ hγ_sing)
+      exact le_iSup₂ (f := fun (d : ℕ) (_ : γ ^ (p ^ d) ∈ singSupp hp1 f τ) ↦ (d : WithTop ℕ))
+        (e * n) hmem
+    by_contra hne
+    obtain ⟨m, hm_eq⟩ := WithTop.ne_top_iff_exists.mp hne
+    have hm := hle (m + 1)
+    rw [← hm_eq] at hm
+    have hm' : m + 1 ≤ m := Nat.cast_le.mp hm
+    omega
 
 lemma treeDisp_treeProj {K : Type*} [Field K] [IsAlgClosed K] {p : ℕ} (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) :
@@ -838,6 +865,7 @@ lemma exists_coeff_ne_zero_of_ne_C {K : Type*} [Field K] (p : ℕ) (hp : 2 ≤ p
 
 /-- The Mahler dispersion `disp(f, pt) ∈ ℕ ∪ {∞}` of `f ∈ K(x)` at `pt ∈ 𝒯_M ∪ {∞}` (`2 ≤ p`)
 (`defn:dispersion`). -/
+@[expose]
 noncomputable def mahlerDisp {K : Type*} [Field K] {p : ℕ} (hp : 2 ≤ p)
     (f : RatFunc K) : MahlerPoint K p (by omega) → WithTop ℕ
   | none => (laurentPointDisp p hp (laurentPart f) : WithTop ℕ)
@@ -1363,5 +1391,9 @@ theorem mahlerDisp_ne_zero_of_isMahlerSummable {K : Type*} [Field K] [CharZero K
   | coe d => simp
 
 end SummableDispersion
+
+attribute [nolint defsWithUnderscore]
+  instDecidableEqMahlerTree instDecidableEqUnits MahlerPoint singSupp mahlerSupp treeSubspace
+  treeProjFun treeProj treeDisp laurentPointDisp mahlerDisp
 
 end Papers.arxiv_2202_09805

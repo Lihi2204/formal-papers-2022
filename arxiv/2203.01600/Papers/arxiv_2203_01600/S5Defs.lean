@@ -597,6 +597,9 @@ def cast {Γ₁ Γ₂ Δ₁ Δ₂ : Multiset (Formula α)} (hΓ : Γ₁ = Γ₂)
     (d : Proof Γ₁ Δ₁) : Proof Γ₂ Δ₂ :=
   hΓ ▸ hΔ ▸ d
 
+@[simp] theorem cast_rfl {Γ Δ : Multiset (Formula α)} (d : Proof Γ Δ) :
+    d.cast rfl rfl = d := by rfl
+
 /-- Cut-freeness predicate for `S5` proofs. -/
 def IsCutFree {Γ Δ : Multiset (Formula α)} : Proof Γ Δ → Prop
   | .init _ | .topR | .botL => True
@@ -638,6 +641,9 @@ def AllNonAnalyticLt (n : ℕ) {Γ Δ : Multiset (Formula α)} : Proof Γ Δ →
   subst hΓ; subst hΔ; exact Iff.rfl
 
 @[simp] theorem isCutFree_init (p : α) : (Proof.init p).IsCutFree := trivial
+@[simp] theorem isCutFree_cut {Γ Δ : Multiset (Formula α)} (A : Formula α)
+    (d₁ : Proof Γ (A ::ₘ Δ)) (d₂ : Proof (A ::ₘ Γ) Δ) :
+    (Proof.cut A d₁ d₂).IsCutFree ↔ False := Iff.rfl
 @[simp] theorem isCutFree_w {Γ Δ : Multiset (Formula α)} (Φ Ψ : Multiset (Formula α))
     (d : Proof Γ Δ) : (Proof.w Φ Ψ d).IsCutFree ↔ d.IsCutFree := Iff.rfl
 @[simp] theorem isCutFree_contr {Γ Φ Δ Ψ : Multiset (Formula α)}

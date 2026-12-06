@@ -9,8 +9,6 @@ All theorems in this formalization are proved unconditionally under standard Lea
 
 ## Module Map
 
-- [`Papers/arxiv_2204_07281.lean`](Papers/arxiv_2204_07281/): Top-level umbrella module exporting
-  all formalization submodules inside `namespace Papers.arxiv_2204_07281`.
 - [`Defs.lean`](Papers/arxiv_2204_07281/Defs.lean): Section 2 and Sections 3.1–3.2:
   - Physical ESR parameters (`ESRParams`, `ESRParams.WellPosed`), round-trip efficiency
     `ESRParams.roundTripEff` ($\eta_b = \eta^c_b \eta^d_b$), net-charging efficiency
@@ -76,14 +74,19 @@ All theorems in this formalization are proved unconditionally under standard Lea
 - [`CaseStudy.lean`](Papers/arxiv_2204_07281/CaseStudy.lean): Section 4.1 (`3-time, single-node system`) and boundary
   counterexamples:
   - Single-node 3-period test market `singleNodeMarket` with generator ramping `(4.24)`
-    (`SatisfiesGeneratorRamping`) and complete virtual link family `SingleNodeVL`.
-  - Scenario 3 verification: `scenario3_baseESR_noncompl_witness` (base market `(3.9)` reaches
-    $s_1 = 100$ with simultaneous charge/discharge $p^c_0 p^d_0 > 0$ and social welfare
-    $478775/129$) and `scenario3_robustESR_optimal_witness` / `scenario3_vl_lift_exists`
-    (robust and virtual-link formulations enforce $p^c_t p^d_t = 0$, cap $s_1 = 99$, and achieve
-    social welfare $32725/9$).
-  - Scenario 4 verification: `scenario4_compl_below_threshold` (complementarity holds despite
-    $\pi_0 = -24.9$ lying below the `(3.13)` threshold).
+    (`SatisfiesGeneratorRamping`), ramp-constrained optimality/saddle predicates, and complete
+    virtual link family `SingleNodeVL`.
+  - Scenario 3 verification (at nominal ESR bids $\alpha^{sc} = \alpha^{sd} = 0.1$):
+    `scenario3_baseESR_noncompl_witness` (base market `(3.9)` with ramping `(4.24)` is optimal
+    at `scenario3BaseAlloc` and dual prices $\pi^* = [-35, 60, 10]$, reaches $s_1 = 100$ with
+    simultaneous charge/discharge $p^c_0 p^d_0 > 0$, and achieves social welfare
+    $956819/258 \approx 3708.60$) and `scenario3_robustESR_optimal_witness` /
+    `scenario3_vl_lift_exists` (robust and virtual-link formulations are optimal at
+    `scenario3RobustAlloc` and $\pi^* = [-35, 60, 10]$, enforce $p^c_t p^d_t = 0$, cap
+    $s_1 = 99$, and achieve social welfare $65407/18 \approx 3633.72$).
+  - Scenario 4 verification: `scenario4_compl_below_threshold` (certifies primal optimality and
+    dual-price saddle optimality with $\pi_0 = -24.9$ under `(4.24)`, showing complementarity
+    holds despite $\pi_0 = -24.9$ lying strictly below the `(3.13)` threshold).
   - Exact boundary counterexample `counterexample_theorem1_nonstrict_threshold` showing that
     strict inequality in `(3.13)` is required when $\eta_b < 1$.
 
@@ -157,7 +160,7 @@ counter does not reset across sections).
      $\alpha^{sc}_{b,t} + \alpha^{sd}_{b,t} \ge 0$ an optimal complementary solution always exists
      (`RobustESRMarket.exists_isOptimalRobustESR_compl`).
 
-5. **Objective, SOC upper-bound coefficients, and nonnegativity constraints in virtual link formulation `(3.19)` (`main_v4.tex:338, 363, 368, 370`)**:
+5. **Objective, SOC upper-bound coefficients, and nonnegativity constraints in virtual link formulations `(3.19)` and `(3.21)` (`main_v4.tex:338, 363, 368, 370, 409`)**:
    - In `(3.19a)` (`main_v4.tex:363`), the printed objective omits the net-charging and
      net-discharging bid cost terms
      $\sum_{t \in \mathcal{T}} \sum_{b \in \mathcal{B}} (\alpha^{sc}_{b,t} p^{nc}_{b,t} + \alpha^{sd}_{b,t} p^{nd}_{b,t})$,
@@ -167,11 +170,14 @@ counter does not reset across sections).
      `(3.17)` (`VirtualLinkMarket.esrMarketObj_induced_eq_vlMarketObjFull`).
    - Substituting the operations mapping `(3.17)` into the robust SOC upper bound `(3.15e)` gives
      $$\frac{\eta^c_b}{\eta^d_b} \sum_{t'=1}^t \left[ \sum_{v \in \mathcal{V}^{\mathrm{out}}_{b,t'}} \delta_v - \sum_{v \in \mathcal{V}^{\mathrm{in}}_{b,t'}} \eta_b \delta_v \right] \le \Delta\bar{s}_b - \frac{\eta^c_b}{\eta^d_b} \sum_{t'=1}^t (p^{nc}_{b,t'} - p^{nd}_{b,t'}),$$
-     whereas `(3.19e)` (`main_v4.tex:368`) prints $\Delta\bar{s}_b - \eta^c_b \sum_{t'=1}^t p^{nc}_{b,t'}$
-     (missing the $1/\eta^d_b$ factor on $p^{nc}_{b,t'}$ and omitting $+\frac{\eta^c_b}{\eta^d_b}\sum_{t'=1}^t p^{nd}_{b,t'}$).
+     whereas both `(3.19e)` (`main_v4.tex:368`) and `(3.21c)` (`main_v4.tex:409`) print
+     $\Delta\bar{s}_b - \eta^c_b \sum_{t'=1}^t p^{nc}_{b,t'}$ (missing the $1/\eta^d_b$ factor on
+     $p^{nc}_{b,t'}$ and omitting $+\frac{\eta^c_b}{\eta^d_b}\sum_{t'=1}^t p^{nd}_{b,t'}$).
      `VirtualLinkMarket.counterexample_vl_soc_ub_coeff` shows that the literal `(3.19e)` bound
      differs from `(3.15e)` under `(3.17)` whenever $\eta^c_b > 0$, $\eta^d_b \ne 1$, and
-     $p^{nc}_{b,t} > 0$.
+     $p^{nc}_{b,t} > 0$. `VirtualLinkMarket.IsFeasibleVLMarketRobust` and
+     `VirtualLinkMarket.IsFeasibleVLESRProfitMax` both use the corrected coefficient
+     $\frac{\eta^c_b}{\eta^d_b}$ on $\sum_{t'=1}^t p^{nc}_{b,t'}$.
    - Additionally, `main_v4.tex:338` prints $p^{nc}_{b,t} \in \mathbb{R}_+, p^{nc}_{b,t} \in \mathbb{R}_+$
      (repeating $p^{nc}_{b,t}$ instead of $p^{nd}_{b,t}$), and `(3.19g)` (`main_v4.tex:370`) writes
      $\delta \ge 0$ without explicitly listing $p^{nc}, p^{nd} \ge 0$.

@@ -21,49 +21,54 @@ import TauCeti.Probability.Distributions.Gamma.Basic
 # Two-Stage DKLR Algorithm and End-to-End Relative Error Guarantee
 
 Formalizes finite sample-size existence for `find_k`, grid partition properties of `[a, 1]`,
-measurability of the adaptive Stage-2 sample size `K(a)`, and Theorem 2.2 (`two_stage_dklr`) in
-Section 2 of Mark Huber, *Tight relative estimation in the mean of Bernoulli random variables*
-(`arXiv:2210.12861v1`).
+measurability and uniform upper bounds of the adaptive Stage-2 sample size `K(a)`, and Theorem 2.2
+in Section 2 of Mark Huber, *Tight relative estimation in the mean of Bernoulli random variables*
+(`arXiv:2210.12861v1`). See `Papers.arxiv_2210_12861.TwoStageStream` for the full Bernoulli-stream
+filtration, stopping-time, `ℱ_τ`-measurability, and expected sample complexity theorems.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.12861».exists_findK_eventually`,
-  `Papers.«arxiv-2210.12861».exists_findK`,
-  `Papers.«arxiv-2210.12861».findK_spec`: Chebyshev tail bounds proving finite termination and
+* `Papers.arxiv_2210_12861.exists_findK_eventually`,
+  `Papers.arxiv_2210_12861.exists_findK`,
+  `Papers.arxiv_2210_12861.findK_spec`: Chebyshev tail bounds proving finite termination and
   specification of `findK ε δ a b` whenever `b < (1 + ε) * a`.
-* `Papers.«arxiv-2210.12861».one_le_twoStagePartitionSteps`,
-  `Papers.«arxiv-2210.12861».twoStageGrid_zero`,
-  `Papers.«arxiv-2210.12861».twoStageGrid_last`,
-  `Papers.«arxiv-2210.12861».twoStageGrid_step_le`,
-  `Papers.«arxiv-2210.12861».twoStageGrid_mono`,
-  `Papers.«arxiv-2210.12861».twoStageGrid_lt_one_add_mul`: partition properties of the Stage-2
+* `Papers.arxiv_2210_12861.one_le_twoStagePartitionSteps`,
+  `Papers.arxiv_2210_12861.twoStageGrid_zero`,
+  `Papers.arxiv_2210_12861.twoStageGrid_last`,
+  `Papers.arxiv_2210_12861.twoStageGrid_step_le`,
+  `Papers.arxiv_2210_12861.twoStageGrid_mono`,
+  `Papers.arxiv_2210_12861.twoStageGrid_lt_one_add_mul`: partition properties of the Stage-2
   subinterval grid `a = a₀ ≤ a₁ ≤ ⋯ ≤ aₘ = 1`.
-* `Papers.«arxiv-2210.12861».exists_twoStageSampleSize`,
-  `Papers.«arxiv-2210.12861».twoStageSampleSize_spec`,
-  `Papers.«arxiv-2210.12861».measurable_twoStageSampleSize`: existence, specification, and Borel
-  measurability of the Stage-2 sample size `twoStageSampleSize ε δ a`.
-* `Papers.«arxiv-2210.12861».twoStageDklr_isRas`,
-  `Papers.«arxiv-2210.12861».twoStageDklr_gbas_isRas`,
-  `Papers.«arxiv-2210.12861».exists_twoStageDklr_witness`: Theorem 2.2 — full `(ε, δ)`-ras
-  guarantee for `twoStageDklrEstimator` from a `(√ε, δ / 2)`-ras Stage-1 estimator `pHat₁`
-  (in particular `GBAS`) and an independent stream `R` of iid `Geo(p)` trials, together with a
-  product-space non-vacuity witness.
+* `Papers.arxiv_2210_12861.exists_twoStageSampleSize`,
+  `Papers.arxiv_2210_12861.twoStageSampleSize_spec`,
+  `Papers.arxiv_2210_12861.twoStageSampleSizeBound`,
+  `Papers.arxiv_2210_12861.twoStageSampleSize_le_bound`,
+  `Papers.arxiv_2210_12861.measurable_twoStageSampleSize`: existence, specification, uniform upper
+  bound, and Borel measurability of the Stage-2 sample size `twoStageSampleSize ε δ a`.
+* `Papers.arxiv_2210_12861.twoStageDklr_negBin_isRas`,
+  `Papers.arxiv_2210_12861.twoStageDklr_isRas`,
+  `Papers.arxiv_2210_12861.twoStageDklr_gbas_isRas`,
+  `Papers.arxiv_2210_12861.exists_twoStageDklr_witness`: Theorem 2.2 — full `(ε, δ)`-ras
+  guarantee for adaptive Stage-2 `NegBin(k, p)` counts and `twoStageDklrEstimator` from a
+  `(√ε, δ / 2)`-ras Stage-1 estimator `pHat₁` (in particular `GBAS`), together with a product-space
+  non-vacuity witness.
 
 ## Source correspondence
 
 * Section 2 (`arXiv:2210.12861v1`, `find_k` subroutine): `exists_findK_eventually`,
   `exists_findK`, `findK_spec`.
-* Section 2 (`arXiv:2210.12861v1`, `two_stage_dklr` & Theorem 2.2 / `thm:unnamed-chunk-2`):
+* Section 2 (`arXiv:2210.12861v1`, `two_stage_dklr` & Theorem 2.2 / `thm:unnamed-chunk-2` & §2.2):
   `one_le_twoStagePartitionSteps`, `twoStageGrid_zero`, `twoStageGrid_last`,
   `twoStageGrid_step_le`, `twoStageGrid_mono`, `twoStageGrid_lt_one_add_mul`,
-  `exists_twoStageSampleSize`, `twoStageSampleSize_spec`, `measurable_twoStageSampleSize`,
-  `twoStageDklr_isRas`, `twoStageDklr_gbas_isRas`, `exists_twoStageDklr_witness`.
+  `exists_twoStageSampleSize`, `twoStageSampleSize_spec`, `twoStageSampleSize_le_bound`,
+  `measurable_twoStageSampleSize`, `twoStageDklr_negBin_isRas`, `twoStageDklr_isRas`,
+  `twoStageDklr_gbas_isRas`, `exists_twoStageDklr_witness`.
 
 ## Formalization notes
 
-See `Papers/arxiv-2210.12861/README.md` (`## Formalization Notes`) for the Stage-1 lower bound
-`a = p̂₁ / (1 + √ε)` (`twoStageLowerBound`) replacing `p̂₁ / (1 + ε)` in Step 1 of
-`two_stage_dklr`.
+See `README.md` (`## Formalization Notes`) for the Stage-1 lower bound `a = p̂₁ / (1 + √ε)`
+(`twoStageLowerBound`) replacing `p̂₁ / (1 + ε)` in Step 1 of `two_stage_dklr`, and the adaptive
+Stage-2 step-width and joint-minimization repairs.
 -/
 
 public section
@@ -349,6 +354,138 @@ theorem twoStageSampleSize_spec {ε δ a : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
       findKError ε (twoStageGrid ε a i) (twoStageGrid ε a (i + 1)) k ≤ δ / 2}.Nonempty from
       exists_twoStageSampleSize hε0 hε1 ha0 ha1 hδ0)
 
+/-- Explicit `a`-independent upper bound `max 2 (max ⌈4 / ε⌉₊ ⌈256 / (ε ^ 2 * δ)⌉₊)` on the
+Stage-2 sample size `twoStageSampleSize ε δ a`. -/
+def twoStageSampleSizeBound (ε δ : ℝ) : ℕ :=
+  max 2 (max ⌈4 / ε⌉₊ ⌈256 / (ε ^ 2 * δ)⌉₊)
+
+theorem twoStageSampleSizeBound_def (ε δ : ℝ) :
+    twoStageSampleSizeBound ε δ = max 2 (max ⌈4 / ε⌉₊ ⌈256 / (ε ^ 2 * δ)⌉₊) := by
+  rfl
+
+private lemma findKError_le_half_of_step {ε δ aᵢ bᵢ : ℝ} {k : ℕ} (hε0 : 0 < ε) (hε1 : ε < 1)
+    (hδ0 : 0 < δ) (haᵢ : 0 < aᵢ) (hab : aᵢ ≤ bᵢ) (hb1 : bᵢ ≤ 1)
+    (hstep : bᵢ - aᵢ ≤ ε * aᵢ / 2)
+    (hk : max 2 (max ⌈4 / ε⌉₊ ⌈256 / (ε ^ 2 * δ)⌉₊) ≤ k) :
+    findKError ε aᵢ bᵢ k ≤ δ / 2 := by
+  have hbᵢ : 0 < bᵢ := lt_of_lt_of_le haᵢ hab
+  have ha1 : aᵢ ≤ 1 := hab.trans hb1
+  have h1m : 0 < 1 - ε := sub_pos.mpr hε1
+  have h1p : 0 < 1 + ε := by linarith
+  have hk2 : 2 ≤ k := (le_max_left _ _).trans hk
+  have hk1 : 1 ≤ k := by omega
+  have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk1
+  have hk_b1 : 4 / ε ≤ (k : ℝ) :=
+    (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_left _ _).trans
+      ((le_max_right _ _).trans hk)))
+  have hk_b2 : 256 / (ε ^ 2 * δ) ≤ (k : ℝ) :=
+    (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right _ _).trans
+      ((le_max_right _ _).trans hk)))
+  have hprod_le : (1 - ε) * bᵢ ≤ (1 - ε / 2) * aᵢ := by nlinarith
+  have hlow_gap : (1 - ε) * bᵢ < aᵢ := by nlinarith
+  have hup_gap : bᵢ < (1 + ε) * aᵢ := by nlinarith [mul_pos hε0 haᵢ]
+  set c₁ : ℝ := (1 / ((1 - ε) * bᵢ) - 1 / aᵢ) / 2
+  set c₂ : ℝ := (1 / bᵢ - 1 / ((1 + ε) * aᵢ)) / 2
+  have hc₁ : 0 < c₁ := by
+    have := one_div_lt_one_div_of_lt (mul_pos h1m hbᵢ) hlow_gap
+    dsimp only [c₁]
+    linarith
+  have hc₂ : 0 < c₂ := by
+    have := one_div_lt_one_div_of_lt hbᵢ hup_gap
+    dsimp only [c₂]
+    linarith
+  have hdiff1 : ε / 2 * aᵢ ≤ aᵢ - (1 - ε) * bᵢ := by linarith
+  have hc₁_b : ε / 4 ≤ c₁ * ((1 - ε) * bᵢ) := by
+    have heq : c₁ * ((1 - ε) * bᵢ) = (aᵢ - (1 - ε) * bᵢ) / (2 * aᵢ) := by
+      simp only [c₁]
+      field_simp [h1m.ne', hbᵢ.ne', haᵢ.ne']
+    rw [heq, le_div_iff₀ (by positivity)]
+    linarith
+  have hc₁_a : ε / 4 ≤ aᵢ * c₁ := by
+    have heq : aᵢ * c₁ = (aᵢ - (1 - ε) * bᵢ) / (2 * (1 - ε) * bᵢ) := by
+      simp only [c₁]
+      field_simp [h1m.ne', hbᵢ.ne', haᵢ.ne']
+    rw [heq, le_div_iff₀ (by positivity)]
+    have h2 : 2 * (1 - ε) * bᵢ ≤ 2 * aᵢ := by linarith
+    nlinarith
+  have hc₂_b : ε / 8 ≤ bᵢ * c₂ := by
+    have heq : bᵢ * c₂ = ((1 + ε) * aᵢ - bᵢ) / (2 * (1 + ε) * aᵢ) := by
+      simp only [c₂]
+      field_simp [h1p.ne', hbᵢ.ne', haᵢ.ne']
+    rw [heq, le_div_iff₀ (by positivity)]
+    have hdiff2 : ε / 2 * aᵢ ≤ (1 + ε) * aᵢ - bᵢ := by linarith
+    have h1p_lt2 : 1 + ε < 2 := by linarith
+    nlinarith [mul_pos hε0 haᵢ]
+  have hshift1 : c₁ * (k : ℝ) ≤ ((k : ℝ) - 1) / ((1 - ε) * bᵢ) - (k : ℝ) / aᵢ := by
+    have hk_e : 1 ≤ (k : ℝ) * (ε / 4) := by
+      rw [div_le_iff₀ hε0] at hk_b1
+      linarith
+    have h1 : 1 ≤ (k : ℝ) * (c₁ * ((1 - ε) * bᵢ)) :=
+      hk_e.trans (mul_le_mul_of_nonneg_left hc₁_b hk_pos.le)
+    have h2 : 1 / ((1 - ε) * bᵢ) ≤ c₁ * (k : ℝ) := by
+      rw [div_le_iff₀ (mul_pos h1m hbᵢ)]
+      linarith
+    have hid : ((k : ℝ) - 1) / ((1 - ε) * bᵢ) - (k : ℝ) / aᵢ =
+        2 * c₁ * (k : ℝ) - 1 / ((1 - ε) * bᵢ) := by
+      simp only [c₁]
+      ring
+    linarith
+  have hshift2 : c₂ * (k : ℝ) ≤ (k : ℝ) / bᵢ - ((k : ℝ) - 1) / ((1 + ε) * aᵢ) := by
+    have hid : (k : ℝ) / bᵢ - ((k : ℝ) - 1) / ((1 + ε) * aᵢ) =
+        2 * c₂ * (k : ℝ) + 1 / ((1 + ε) * aᵢ) := by
+      simp only [c₂]
+      ring
+    have hpos1 : 0 < 1 / ((1 + ε) * aᵢ) := one_div_pos.mpr (mul_pos h1p haᵢ)
+    have hpos2 : 0 < c₂ * (k : ℝ) := mul_pos hc₂ hk_pos
+    linarith
+  have hk_upper : (1 - aᵢ) / (aᵢ ^ 2 * c₁ ^ 2 * ((δ / 2) / 2)) ≤ (k : ℝ) := by
+    have hdenom : ε ^ 2 * δ / 64 ≤ aᵢ ^ 2 * c₁ ^ 2 * ((δ / 2) / 2) := by
+      have hsq : (ε / 4) ^ 2 ≤ (aᵢ * c₁) ^ 2 := by nlinarith
+      nlinarith
+    have h1 : 1 - aᵢ ≤ 1 := by linarith
+    calc (1 - aᵢ) / (aᵢ ^ 2 * c₁ ^ 2 * ((δ / 2) / 2))
+        ≤ 1 / (ε ^ 2 * δ / 64) :=
+          div_le_div₀ (by positivity) h1 (by positivity) hdenom
+      _ = 64 / (ε ^ 2 * δ) := by ring
+      _ ≤ 256 / (ε ^ 2 * δ) :=
+          div_le_div_of_nonneg_right (by norm_num) (by positivity)
+      _ ≤ (k : ℝ) := hk_b2
+  have hk_lower : (1 - bᵢ) / (bᵢ ^ 2 * c₂ ^ 2 * ((δ / 2) / 2)) ≤ (k : ℝ) := by
+    have hdenom : ε ^ 2 * δ / 256 ≤ bᵢ ^ 2 * c₂ ^ 2 * ((δ / 2) / 2) := by
+      have hsq : (ε / 8) ^ 2 ≤ (bᵢ * c₂) ^ 2 := by nlinarith
+      nlinarith
+    have h1 : 1 - bᵢ ≤ 1 := by linarith
+    calc (1 - bᵢ) / (bᵢ ^ 2 * c₂ ^ 2 * ((δ / 2) / 2))
+        ≤ 1 / (ε ^ 2 * δ / 256) :=
+          div_le_div₀ (by positivity) h1 (by positivity) hdenom
+      _ = 256 / (ε ^ 2 * δ) := by ring
+      _ ≤ (k : ℝ) := hk_b2
+  rw [findKError_def]
+  exact (add_le_add
+    (shiftedNegBin_upper_tail_chebyshev haᵢ ha1 (half_pos hδ0) hc₁ hk1 hshift1 hk_upper)
+    (shiftedNegBin_lower_tail_chebyshev hbᵢ hb1 (half_pos hδ0) hc₂ hk1 hshift2 hk_lower)).trans_eq
+    (add_halves (δ / 2))
+
+/-- Uniform upper bound `twoStageSampleSize ε δ a ≤ twoStageSampleSizeBound ε δ` for all
+`0 < ε < 1`, `0 < a < 1`, and `0 < δ`. -/
+theorem twoStageSampleSize_le_bound {ε δ a : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
+    (ha0 : 0 < a) (ha1 : a < 1) (hδ0 : 0 < δ) :
+    twoStageSampleSize ε δ a ≤ twoStageSampleSizeBound ε δ := by
+  rw [twoStageSampleSize_def, twoStageSampleSizeBound_def]
+  refine Nat.sInf_le ⟨le_max_left _ _, fun i hi ↦ ?_⟩
+  have hstep : twoStageGrid ε a (i + 1) - twoStageGrid ε a i ≤ ε * a / 2 :=
+    (twoStageGrid_step_le_min hε0 ha0 ha1 i).trans (min_le_right _ _)
+  have ha_le : a ≤ twoStageGrid ε a i := by
+    rw [twoStageGrid_def]
+    have hnonneg : 0 ≤ (i : ℝ) * ((1 - a) / (twoStagePartitionSteps ε a : ℝ)) :=
+      mul_nonneg (Nat.cast_nonneg _) (div_nonneg (sub_nonneg.mpr ha1.le) (Nat.cast_nonneg _))
+    linarith
+  have hstep_i : twoStageGrid ε a (i + 1) - twoStageGrid ε a i ≤ ε * twoStageGrid ε a i / 2 := by
+    have := mul_le_mul_of_nonneg_left ha_le hε0.le
+    linarith
+  exact findKError_le_half_of_step hε0 hε1 hδ0 (twoStageGrid_pos ha0 ha1.le i)
+    (twoStageGrid_mono ha1.le i) (twoStageGrid_le_one hε0 ha0 ha1 (by omega)) hstep_i le_rfl
+
 /-! ### Measurability of `twoStageSampleSize` -/
 
 private lemma measurable_shiftedNegBinMeasure_real_singleton (k t : ℕ) :
@@ -554,31 +691,33 @@ theorem measurable_twoStageSampleSize (ε δ : ℝ) :
 
 /-! ### Theorem 2.2: End-to-End `(ε, δ)`-RAS Guarantee for `two_stage_dklr` -/
 
-/-- **Theorem 2.2 (`thm:unnamed-chunk-2`, `arXiv:2210.12861v1`)**: Given a positive
-`(√ε, δ / 2)`-ras Stage-1 estimator `pHat₁` for `p ∈ (0, 1]` and an independent sequence `R` of
-iid `Geo(p)` trials, the two-stage estimator `twoStageDklrEstimator ε δ pHat₁ R` is an
-`(ε, δ)`-randomized approximation scheme for `p`. -/
-theorem twoStageDklr_isRas {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+/-- Two-stage `(ε, δ)`-ras guarantee parameterized by an arbitrary adaptive family
+`S₂ k ~ NegBin(k, p)` independent of the positive `(√ε, δ / 2)`-ras Stage-1 estimator `pHat₁`. -/
+theorem twoStageDklr_negBin_isRas {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {p ε δ : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1)
     (hε0 : 0 < ε) (hε1 : ε < 1) (hδ0 : 0 < δ)
     {pHat₁ : Ω → ℝ} (hpHat₁_meas : Measurable pHat₁)
     (hpHat₁_pos : ∀ᵐ ω ∂P, 0 < pHat₁ ω)
     (hStage1 : IsRas p (Real.sqrt ε) (δ / 2) P pHat₁)
-    {R : ℕ → Ω → ℕ}
-    (hR_indep : iIndepFun R P)
-    (hR_law : ∀ i, HasLaw (R i) (shiftedGeoMeasure p) P)
-    (hStage12_indep : IndepFun pHat₁ (fun ω i ↦ R i ω) P) :
-    IsRas p ε δ P (twoStageDklrEstimator ε δ pHat₁ R) := by
+    {S₂ : ℕ → Ω → ℕ}
+    (hS₂_law : ∀ k, 1 ≤ k → HasLaw (S₂ k) (shiftedNegBinMeasure k p) P)
+    (hStage12_indep : IndepFun pHat₁ (fun ω k ↦ S₂ k ω) P) :
+    IsRas p ε δ P (fun ω ↦
+      if 1 ≤ twoStageLowerBound ε (pHat₁ ω) then 1
+      else
+        let k := twoStageSampleSize ε δ (twoStageLowerBound ε (pHat₁ ω))
+        dklrEstimator k (S₂ k ω : ℝ)) := by
   have h1sq_pos : 0 < 1 + Real.sqrt ε := by positivity
   let a : Ω → ℝ := fun ω ↦ twoStageLowerBound ε (pHat₁ ω)
   let K : Ω → ℕ := fun ω ↦ twoStageSampleSize ε δ (a ω)
+  let est : Ω → ℝ := fun ω ↦
+    if 1 ≤ a ω then 1 else dklrEstimator (K ω) (S₂ (K ω) ω : ℝ)
   have ha_meas : Measurable a := by
     simp only [a, twoStageLowerBound_def]
     exact hpHat₁_meas.div_const _
   have hK_meas : Measurable K := (measurable_twoStageSampleSize ε δ).comp ha_meas
   let E : ℕ → Set Ω := fun k ↦ {ω | K ω = k ∧ 0 < a ω ∧ a ω ≤ p ∧ a ω < 1}
-  let F : ℕ → Set Ω := fun k ↦
-    {ω | |dklrEstimator k ((∑ i ∈ Finset.range k, R i ω : ℕ) : ℝ) / p - 1| > ε}
+  let F : ℕ → Set Ω := fun k ↦ {ω | |dklrEstimator k (S₂ k ω : ℝ) / p - 1| > ε}
   have hstage1_fail : P.real {ω | p < a ω} ≤ δ / 2 := by
     have hsub : {ω | p < a ω} ⊆ {ω | |pHat₁ ω / p - 1| > Real.sqrt ε} := by
       intro ω hω
@@ -587,10 +726,9 @@ theorem twoStageDklr_isRas {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       have h2 : 1 + Real.sqrt ε < pHat₁ ω / p := (lt_div_iff₀ hp0).mpr (by linarith)
       exact lt_of_lt_of_le (by linarith) (le_abs_self _)
     exact (measureReal_mono hsub).trans ((isRas_iff _ _ _ _ _).mp hStage1)
-  have hdecomp_ae : {ω | |twoStageDklrEstimator ε δ pHat₁ R ω / p - 1| > ε} ≤ᵐ[P]
-      ({ω | p < a ω} ∪ ⋃ k : ℕ, (E k ∩ F k)) := by
+  have hdecomp_ae : {ω | |est ω / p - 1| > ε} ≤ᵐ[P] ({ω | p < a ω} ∪ ⋃ k : ℕ, (E k ∩ F k)) := by
     filter_upwards [hpHat₁_pos] with ω hpos hω
-    simp only [mem_ofPred_eq, gt_iff_lt, mem_union, mem_iUnion, mem_inter_iff, E, F] at hω ⊢
+    simp only [mem_ofPred_eq, gt_iff_lt, mem_union, mem_iUnion, mem_inter_iff, est, E, F] at hω ⊢
     have ha_pos : 0 < a ω := by
       simp only [a, twoStageLowerBound_def]
       exact div_pos hpos h1sq_pos
@@ -602,20 +740,19 @@ theorem twoStageDklr_isRas {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
         · subst hp_eq1
           by_contra h1
           push Not at h1
-          have h1' : 1 ≤ twoStageLowerBound ε (pHat₁ ω) := h1
-          simp only [twoStageDklrEstimator_def, ite_eq_left h1'] at hω
+          have h1' : 1 ≤ a ω := h1
+          simp only [ite_eq_left h1'] at hω
           have hzero : |(1 : ℝ) / 1 - 1| = 0 := by norm_num
           rw [hzero] at hω
           linarith
         · exact lt_of_le_of_lt hge (lt_of_le_of_ne hp1 hp_eq1)
-      have hnot1 : ¬ 1 ≤ twoStageLowerBound ε (pHat₁ ω) := not_le_of_gt ha_lt1
-      simp only [twoStageDklrEstimator_def, ite_eq_right hnot1] at hω
+      have hnot1 : ¬ 1 ≤ a ω := not_le_of_gt ha_lt1
+      simp only [ite_eq_right hnot1] at hω
       exact ⟨K ω, ⟨rfl, ha_pos, hge, ha_lt1⟩, hω⟩
   have hterm_le (k : ℕ) : P.real (E k ∩ F k) ≤ P.real {ω | K ω = k} * (δ / 2) := by
     let S_k : Set ℝ := {x : ℝ | twoStageSampleSize ε δ (twoStageLowerBound ε x) = k ∧
       0 < twoStageLowerBound ε x ∧ twoStageLowerBound ε x ≤ p ∧ twoStageLowerBound ε x < 1}
-    let T_k : Set (ℕ → ℕ) :=
-      {r : ℕ → ℕ | |dklrEstimator k ((∑ i ∈ Finset.range k, r i : ℕ) : ℝ) / p - 1| > ε}
+    let T_k : Set (ℕ → ℕ) := {r : ℕ → ℕ | |dklrEstimator k (r k : ℝ) / p - 1| > ε}
     have hlb_meas : Measurable (twoStageLowerBound ε) := by
       have hfun : twoStageLowerBound ε = fun x : ℝ ↦ x / (1 + Real.sqrt ε) :=
         funext (twoStageLowerBound_def ε)
@@ -629,16 +766,14 @@ theorem twoStageDklr_isRas {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
           ((measurableSet_le hlb_meas measurable_const).inter
             (measurableSet_lt hlb_meas measurable_const)))
     have hT_meas : MeasurableSet T_k := by
-      have hsum_meas : Measurable fun r : ℕ → ℕ ↦
-          ((∑ i ∈ Finset.range k, r i : ℕ) : ℝ) :=
-        measurable_from_nat.comp (Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i)
+      have hm : Measurable fun r : ℕ → ℕ ↦ (r k : ℝ) :=
+        measurable_from_nat.comp (measurable_pi_apply k)
       simp only [T_k, dklrEstimator_def]
       exact measurableSet_lt measurable_const (by fun_prop)
-    have hEF_eq : E k ∩ F k = (pHat₁ ⁻¹' S_k) ∩ ((fun ω i ↦ R i ω) ⁻¹' T_k) := rfl
+    have hEF_eq : E k ∩ F k = (pHat₁ ⁻¹' S_k) ∩ ((fun ω j ↦ S₂ j ω) ⁻¹' T_k) := rfl
     have hind_mul : P.real (E k ∩ F k) = P.real (E k) * P.real (F k) := by
       rw [hEF_eq, Measure.real, Measure.real, Measure.real,
-        hStage12_indep.measure_inter_preimage_eq_mul S_k T_k hS_meas hT_meas,
-        ENNReal.toReal_mul]
+        hStage12_indep.measure_inter_preimage_eq_mul S_k T_k hS_meas hT_meas, ENNReal.toReal_mul]
       rfl
     rcases (E k).eq_empty_or_nonempty with hemp | ⟨ω₀, hω₀⟩
     · simp only [hemp, empty_inter, measureReal_empty]
@@ -649,15 +784,12 @@ theorem twoStageDklr_isRas {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
         findKError ε (twoStageGrid ε (a ω₀) i) (twoStageGrid ε (a ω₀) (i + 1)) (K ω₀) ≤ δ / 2
         at hspec
       rw [hK₀] at hspec
-      have hsum_law : HasLaw (fun ω ↦ ∑ i ∈ Finset.range k, R i ω) (shiftedNegBinMeasure k p) P :=
-        hasLaw_sum_iid_shiftedGeoMeasure hp0 hp1 hR_indep hR_law k
-      have hras_F : IsRas p ε (δ / 2) P
-          (fun ω ↦ dklrEstimator k ((∑ i ∈ Finset.range k, R i ω : ℕ) : ℝ)) :=
+      have hras_F : IsRas p ε (δ / 2) P (fun ω ↦ dklrEstimator k (S₂ k ω : ℝ)) :=
         dklr_partition_isRas hspec.1 (one_le_twoStagePartitionSteps hε0 ha₀_pos ha₀_lt1)
           hε0 hε1 ha₀_pos (twoStageGrid ε (a ω₀)) (twoStageGrid_zero ε (a ω₀))
           (twoStageGrid_last hε0 ha₀_pos ha₀_lt1)
           (fun i _ ↦ twoStageGrid_mono ha₀_lt1.le i)
-          hspec.2 ha₀_p hp1 hsum_law
+          hspec.2 ha₀_p hp1 (hS₂_law k (by omega))
       rw [isRas_iff] at hras_F
       rw [hind_mul]
       exact mul_le_mul (measureReal_mono fun _ h ↦ h.1) hras_F
@@ -698,13 +830,45 @@ theorem twoStageDklr_isRas {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       _ = (∑' k : ℕ, P.real {ω | K ω = k}) * (δ / 2) := hsumm_K.tsum_mul_right (δ / 2)
       _ = δ / 2 := by rw [hsum_real, one_mul]
   rw [isRas_iff]
-  calc P.real {ω | |twoStageDklrEstimator ε δ pHat₁ R ω / p - 1| > ε}
+  calc P.real {ω | |est ω / p - 1| > ε}
       ≤ P.real ({ω | p < a ω} ∪ ⋃ k : ℕ, (E k ∩ F k)) := by
         rw [Measure.real, Measure.real]
         exact ENNReal.toReal_mono (measure_ne_top P _) (measure_mono_ae hdecomp_ae)
     _ ≤ P.real {ω | p < a ω} + P.real (⋃ k : ℕ, (E k ∩ F k)) := measureReal_union_le _ _
     _ ≤ δ / 2 + δ / 2 := add_le_add hstage1_fail hsum_stage2
     _ = δ := add_halves δ
+
+/-- **Theorem 2.2 (`thm:unnamed-chunk-2`, `arXiv:2210.12861v1`)**: Given a positive
+`(√ε, δ / 2)`-ras Stage-1 estimator `pHat₁` for `p ∈ (0, 1]` and an independent sequence `R` of
+iid `Geo(p)` trials, the two-stage estimator `twoStageDklrEstimator ε δ pHat₁ R` is an
+`(ε, δ)`-randomized approximation scheme for `p`. -/
+theorem twoStageDklr_isRas {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {p ε δ : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1)
+    (hε0 : 0 < ε) (hε1 : ε < 1) (hδ0 : 0 < δ)
+    {pHat₁ : Ω → ℝ} (hpHat₁_meas : Measurable pHat₁)
+    (hpHat₁_pos : ∀ᵐ ω ∂P, 0 < pHat₁ ω)
+    (hStage1 : IsRas p (Real.sqrt ε) (δ / 2) P pHat₁)
+    {R : ℕ → Ω → ℕ}
+    (hR_indep : iIndepFun R P)
+    (hR_law : ∀ i, HasLaw (R i) (shiftedGeoMeasure p) P)
+    (hStage12_indep : IndepFun pHat₁ (fun ω i ↦ R i ω) P) :
+    IsRas p ε δ P (twoStageDklrEstimator ε δ pHat₁ R) := by
+  let S₂ : ℕ → Ω → ℕ := fun k ω ↦ ∑ i ∈ Finset.range k, R i ω
+  have hS₂_law : ∀ k, 1 ≤ k → HasLaw (S₂ k) (shiftedNegBinMeasure k p) P := fun k _ ↦
+    hasLaw_sum_iid_shiftedGeoMeasure hp0 hp1 hR_indep hR_law k
+  have hS₂_indep : IndepFun pHat₁ (fun ω k ↦ S₂ k ω) P :=
+    hStage12_indep.comp measurable_id
+      (measurable_pi_iff.mpr fun k ↦ Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i)
+  have heq : twoStageDklrEstimator ε δ pHat₁ R = fun ω ↦
+      if 1 ≤ twoStageLowerBound ε (pHat₁ ω) then 1
+      else
+        let k := twoStageSampleSize ε δ (twoStageLowerBound ε (pHat₁ ω))
+        dklrEstimator k (S₂ k ω : ℝ) := by
+    ext ω
+    simp only [twoStageDklrEstimator_def, S₂]
+  rw [heq]
+  exact twoStageDklr_negBin_isRas hp0 hp1 hε0 hε1 hδ0 hpHat₁_meas hpHat₁_pos hStage1 hS₂_law
+    hS₂_indep
 
 /-- End-to-end `(ε, δ)`-ras guarantee when Stage 1 runs `GBAS` with sample count
 `gbasSampleSize (√ε) (δ / 2)` on `M₁ ~ Gamma(k₁, p)` independent of `R`. -/

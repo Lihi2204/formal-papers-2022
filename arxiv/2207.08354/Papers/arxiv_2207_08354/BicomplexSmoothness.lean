@@ -30,9 +30,11 @@ Hyperbolic Curve* (`arXiv:2207.08354v1`), under standard Lean axioms.
 
 * `Papers.arxiv_2207_08354.HasDDerivWithinAt`, `Papers.arxiv_2207_08354.HasDDerivAt`,
   `Papers.arxiv_2207_08354.dDerivWithin`, `Papers.arxiv_2207_08354.dDeriv`,
+  `Papers.arxiv_2207_08354.HasBCDerivAt`,
   `Papers.arxiv_2207_08354.IsLiteralDSmoothOn`, `Papers.arxiv_2207_08354.IsDSmoothOn`,
   `Papers.arxiv_2207_08354.IsPiecewiseDSmoothOn`, `Papers.arxiv_2207_08354.hypIntervalIntegral`:
-  hyperbolic differentiation, $\mathbb{D}$-smoothness, and $\mathbb{D}$-interval integration.
+  hyperbolic and bicomplex differentiation, $\mathbb{D}$-smoothness, and $\mathbb{D}$-interval
+  integration.
 * `Papers.arxiv_2207_08354.not_isDBoundedVariation_of_isLiteralDSmoothOn`,
   `Papers.arxiv_2207_08354.isDBoundedVariation_of_isPiecewiseDSmoothOn`,
   `Papers.arxiv_2207_08354.dTotalVariation_eq_hypIntervalIntegral_dModulus_dDeriv`: bounded
@@ -41,11 +43,13 @@ Hyperbolic Curve* (`arXiv:2207.08354v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3, Definition 15 (`arXiv:2207.08354v1`, pp. 8–9): `HasDDerivWithinAt`, `HasDDerivAt`,
+* Section 3, Definition 14 (`arXiv:2207.08354v1`, pp. 8–9): `HasDDerivWithinAt`, `HasDDerivAt`,
   `dDerivWithin`, `dDeriv`, `IsLiteralDSmoothOn`, `IsDSmoothOn`, `IsPiecewiseDSmoothOn`.
 * Section 3, Proposition 3 (`arXiv:2207.08354v1`, p. 10):
   `isDBoundedVariation_of_isPiecewiseDSmoothOn`,
   `dTotalVariation_eq_hypIntervalIntegral_dModulus_dDeriv`.
+* Section 3, Definition 17 (`arXiv:2207.08354v1`, p. 20): `HasBCDerivAt`,
+  `hasBCDerivAt_mkProductBCFun_iff`.
 
 ## Formalization Notes
 
@@ -59,7 +63,7 @@ Hyperbolic Curve* (`arXiv:2207.08354v1`), under standard Lean axioms.
   Ch. IV, §1) restores Proposition 3 and Theorem 2.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -548,7 +552,7 @@ def IsPiecewiseDSmoothOn (Γ : Hyperbolic → Bicomplex) (α β : Hyperbolic) : 
 
 /-- Hyperbolic interval integral `\int_{[\alpha, \beta]_{\mathbb{D}}} g(\tau)\, d\tau` defined
 via the idempotent coordinates of `g`. -/
-def hypIntervalIntegral (g : Hyperbolic → Bicomplex) (α β : Hyperbolic) : Bicomplex :=
+@[expose] def hypIntervalIntegral (g : Hyperbolic → Bicomplex) (α β : Hyperbolic) : Bicomplex :=
   (∫ t in hypCoord₁ α..hypCoord₁ β, bcCoord₁ (g (t • dE₁ + hypCoord₂ α • dE₂))) • bcE₁ +
     (∫ s in hypCoord₂ α..hypCoord₂ β, bcCoord₂ (g (hypCoord₁ α • dE₁ + s • dE₂))) • bcE₂
 
@@ -761,11 +765,11 @@ theorem isPiecewiseDSmoothOn_mkProductHypFun_iff {γ₁ γ₂ : ℝ → ℂ} {α
         (Finset.mem_insert_of_mem (Finset.mem_coe.mp hxp))
       have hx_supp : x ∈ P₁'.support :=
         hP₁'sub ((RealPartition.support_ofFinset S₁ hlt.1 _ _ hS₁_sub).symm ▸ hxS₁)
-      obtain ⟨i, hi⟩ := Finset.mem_image.mp hx_supp
+      obtain ⟨i, hi⟩ := P₁'.mem_support_iff.mp hx_supp
       rcases le_or_gt i k.castSucc with hik | hik
-      · exact not_lt_of_ge (hi.2 ▸ P₁'.strictMono.monotone hik) hxoo.1
+      · exact not_lt_of_ge (hi ▸ P₁'.strictMono.monotone hik) hxoo.1
       · exact not_lt_of_ge
-          (hi.2 ▸ P₁'.strictMono.monotone (Fin.le_iff_val_le_val.mpr (Nat.succ_le_of_lt hik)))
+          (hi ▸ P₁'.strictMono.monotone (Fin.le_iff_val_le_val.mpr (Nat.succ_le_of_lt hik)))
           hxoo.2
     · rw [Set.uIcc_of_le hlt.2.le]
       exact Set.Icc_subset_Icc (P₂'.pts_mem_Icc _).1 (P₂'.pts_mem_Icc _).2
@@ -775,12 +779,12 @@ theorem isPiecewiseDSmoothOn_mkProductHypFun_iff {γ₁ γ₂ : ℝ → ℂ} {α
         (Finset.mem_insert_of_mem (Finset.mem_coe.mp hxp))
       have hx_supp : x ∈ P₂'.support :=
         hP₂'sub ((RealPartition.support_ofFinset S₂ hlt.2 _ _ hS₂_sub).symm ▸ hxS₂)
-      obtain ⟨i, hi⟩ := Finset.mem_image.mp hx_supp
+      obtain ⟨i, hi⟩ := P₂'.mem_support_iff.mp hx_supp
       let k' := k.cast (hP₁'n.trans hP₂'n.symm)
       rcases le_or_gt i k'.castSucc with hik | hik
-      · exact not_lt_of_ge (hi.2 ▸ P₂'.strictMono.monotone hik) hxoo.1
+      · exact not_lt_of_ge (hi ▸ P₂'.strictMono.monotone hik) hxoo.1
       · exact not_lt_of_ge
-          (hi.2 ▸ P₂'.strictMono.monotone (Fin.le_iff_val_le_val.mpr (Nat.succ_le_of_lt hik)))
+          (hi ▸ P₂'.strictMono.monotone (Fin.le_iff_val_le_val.mpr (Nat.succ_le_of_lt hik)))
           hxoo.2
 
 private def volterraCoord (t : ℝ) : ℂ :=
@@ -1223,6 +1227,250 @@ theorem dTotalVariation_eq_hypIntervalIntegral_dModulus_dDeriv {γ₁ γ₂ : �
       simp
     simp only [bcCoord₂_hypToBicomplex] at hae₂
     exact intervalIntegral.integral_congr_ae hae₂
+
+/-! ### Bicomplex differentiation on `\mathbb{BC}` (Definition 17) -/
+
+private lemma inv_bc_coords {h : Bicomplex} (hh : h ∉ bcZeroDivisorsZero) :
+    bcCoord₁ h⁻¹ = (bcCoord₁ h)⁻¹ ∧ bcCoord₂ h⁻¹ = (bcCoord₂ h)⁻¹ := by
+  rw [mem_bcZeroDivisorsZero_iff_coords, not_or] at hh
+  have hnorm_eq : QuadraticAlgebra.norm h = bcCoord₁ h * bcCoord₂ h := by
+    rw [QuadraticAlgebra.norm_def, bcCoord₁_def, bcCoord₂_def]; ring_nf; simp [Complex.I_sq]
+  have hs1 : bcCoord₁ (star h) = bcCoord₂ h := by
+    simp [bcCoord₁_def, bcCoord₂_def, sub_eq_add_neg]
+  have hs2 : bcCoord₂ (star h) = bcCoord₁ h := by
+    simp [bcCoord₁_def, bcCoord₂_def, sub_eq_add_neg]
+  rw [QuadraticAlgebra.inv_def]
+  exact ⟨by simp only [bcCoord₁_smul, hnorm_eq, hs1]; field_simp [hh.1, hh.2],
+    by simp only [bcCoord₂_smul, hnorm_eq, hs2]; field_simp [hh.1, hh.2]⟩
+
+private lemma dModulus_lt_of_norm_lt {h : Bicomplex} {δ : Hyperbolic}
+    (h1 : ‖bcCoord₁ h‖ < hypCoord₁ δ) (h2 : ‖bcCoord₂ h‖ < hypCoord₂ δ) :
+    dModulus h < δ := by
+  rw [lt_iff_le_and_ne]
+  refine ⟨(le_iff_hypCoord _ _).mpr ⟨by simpa using h1.le, by simpa using h2.le⟩, fun heq ↦ ?_⟩
+  have hc := congrArg hypCoord₁ heq; simp only [hypCoord₁_dModulus] at hc; linarith
+
+/-- Bicomplex differentiability at `x \in \mathbb{BC}`:
+`lim_{h \to 0, h \notin \mathfrak{O}_0} (F(x + h) - F(x)) / h = L` in `\mathbb{BC}`
+with hyperbolic-modulus neighborhoods `\varepsilon, \delta \in \mathbb{D}^+ \setminus \mathbb{O}_0`.
+-/
+def HasBCDerivAt (F : Bicomplex → Bicomplex) (L x : Bicomplex) : Prop :=
+  ∀ ε ∈ dStrongPos, ∃ δ ∈ dStrongPos, ∀ h : Bicomplex,
+    h ∉ bcZeroDivisorsZero → dModulus h < δ →
+      dModulus ((F (x + h) - F x) * h⁻¹ - L) < ε
+
+/-- Uniqueness of the bicomplex derivative `HasBCDerivAt`. -/
+theorem HasBCDerivAt.unique {F : Bicomplex → Bicomplex} {L₁ L₂ x : Bicomplex}
+    (h₁ : HasBCDerivAt F L₁ x) (h₂ : HasBCDerivAt F L₂ x) : L₁ = L₂ := by
+  have hcoord : ∀ ε₁ > 0, ∀ ε₂ > 0,
+      ‖bcCoord₁ L₁ - bcCoord₁ L₂‖ ≤ 2 * ε₁ ∧ ‖bcCoord₂ L₁ - bcCoord₂ L₂‖ ≤ 2 * ε₂ := by
+    intro ε₁ hε₁ ε₂ hε₂
+    obtain ⟨δ₁, hδ₁, H₁⟩ := h₁ (ε₁ • dE₁ + ε₂ • dE₂) (by simp [mem_dStrongPos_iff, hε₁, hε₂])
+    obtain ⟨δ₂, hδ₂, H₂⟩ := h₂ (ε₁ • dE₁ + ε₂ • dE₂) (by simp [mem_dStrongPos_iff, hε₁, hε₂])
+    rw [mem_dStrongPos_iff] at hδ₁ hδ₂
+    let m₁ := min (hypCoord₁ δ₁) (hypCoord₁ δ₂) / 2
+    let m₂ := min (hypCoord₂ δ₁) (hypCoord₂ δ₂) / 2
+    have hm₁ : 0 < m₁ := half_pos (lt_min hδ₁.1 hδ₂.1)
+    have hm₂ : 0 < m₂ := half_pos (lt_min hδ₁.2 hδ₂.2)
+    let h_bc : Bicomplex := (m₁ : ℂ) • bcE₁ + (m₂ : ℂ) • bcE₂
+    have hh0 : h_bc ∉ bcZeroDivisorsZero := by
+      rw [mem_bcZeroDivisorsZero_iff_coords]
+      simp [h_bc, hm₁.ne', hm₂.ne']
+    have hc₁ : ‖bcCoord₁ h_bc‖ = m₁ := by
+      simp [h_bc, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hm₁]
+    have hc₂ : ‖bcCoord₂ h_bc‖ = m₂ := by
+      simp [h_bc, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hm₂]
+    have hh_δ₁ : dModulus h_bc < δ₁ := dModulus_lt_of_norm_lt
+      (by rw [hc₁]; dsimp only [m₁]
+          linarith [min_le_left (hypCoord₁ δ₁) (hypCoord₁ δ₂), lt_min hδ₁.1 hδ₂.1])
+      (by rw [hc₂]; dsimp only [m₂]
+          linarith [min_le_left (hypCoord₂ δ₁) (hypCoord₂ δ₂), lt_min hδ₁.2 hδ₂.2])
+    have hh_δ₂ : dModulus h_bc < δ₂ := dModulus_lt_of_norm_lt
+      (by rw [hc₁]; dsimp only [m₁]
+          linarith [min_le_right (hypCoord₁ δ₁) (hypCoord₁ δ₂), lt_min hδ₁.1 hδ₂.1])
+      (by rw [hc₂]; dsimp only [m₂]
+          linarith [min_le_right (hypCoord₂ δ₁) (hypCoord₂ δ₂), lt_min hδ₁.2 hδ₂.2])
+    have b₁ := (le_iff_hypCoord _ _).mp (H₁ h_bc hh0 hh_δ₁).le
+    have b₂ := (le_iff_hypCoord _ _).mp (H₂ h_bc hh0 hh_δ₂).le
+    simp only [hypCoord₁_dModulus, hypCoord₂_dModulus, hypCoord₁_smul_dE₁_add_smul_dE₂,
+      hypCoord₂_smul_dE₁_add_smul_dE₂, bcCoord₁_sub, bcCoord₂_sub] at b₁ b₂
+    refine ⟨?_, ?_⟩
+    · have ht := norm_sub_le (bcCoord₁ ((F (x + h_bc) - F x) * h_bc⁻¹) - bcCoord₁ L₂)
+        (bcCoord₁ ((F (x + h_bc) - F x) * h_bc⁻¹) - bcCoord₁ L₁)
+      have heq : (bcCoord₁ ((F (x + h_bc) - F x) * h_bc⁻¹) - bcCoord₁ L₂) -
+          (bcCoord₁ ((F (x + h_bc) - F x) * h_bc⁻¹) - bcCoord₁ L₁) =
+          bcCoord₁ L₁ - bcCoord₁ L₂ := by ring
+      rw [heq] at ht; linarith [b₁.1, b₂.1, ht]
+    · have ht := norm_sub_le (bcCoord₂ ((F (x + h_bc) - F x) * h_bc⁻¹) - bcCoord₂ L₂)
+        (bcCoord₂ ((F (x + h_bc) - F x) * h_bc⁻¹) - bcCoord₂ L₁)
+      have heq : (bcCoord₂ ((F (x + h_bc) - F x) * h_bc⁻¹) - bcCoord₂ L₂) -
+          (bcCoord₂ ((F (x + h_bc) - F x) * h_bc⁻¹) - bcCoord₂ L₁) =
+          bcCoord₂ L₁ - bcCoord₂ L₂ := by ring
+      rw [heq] at ht; linarith [b₁.2, b₂.2, ht]
+  apply ext_bcCoord
+  · by_contra hne
+    have hp : 0 < ‖bcCoord₁ L₁ - bcCoord₁ L₂‖ / 4 :=
+      div_pos (norm_pos_iff.mpr (sub_ne_zero.mpr hne)) (by norm_num)
+    linarith [(hcoord _ hp _ one_pos).1]
+  · by_contra hne
+    have hp : 0 < ‖bcCoord₂ L₁ - bcCoord₂ L₂‖ / 4 :=
+      div_pos (norm_pos_iff.mpr (sub_ne_zero.mpr hne)) (by norm_num)
+    linarith [(hcoord _ one_pos _ hp).2]
+
+/-- Locality of `HasBCDerivAt` on a `𝔻`-open set `G`. -/
+theorem hasBCDerivAt_congr_of_isDOpen {F F' : Bicomplex → Bicomplex} {G : Set Bicomplex}
+    {L x : Bicomplex} (hG : IsDOpen G) (hx : x ∈ G) (hEq : Set.EqOn F F' G) :
+    HasBCDerivAt F L x ↔ HasBCDerivAt F' L x := by
+  suffices h : ∀ (A B : Bicomplex → Bicomplex), Set.EqOn A B G →
+      HasBCDerivAt A L x → HasBCDerivAt B L x from ⟨h F F' hEq, h F' F hEq.symm⟩
+  intro A B hAB hA ε hε
+  obtain ⟨r, hr, hball⟩ := hG x hx
+  obtain ⟨δ, hδ, H⟩ := hA ε hε
+  rw [mem_dStrongPos_iff] at hr hδ
+  refine ⟨(min (hypCoord₁ r) (hypCoord₁ δ) / 2) • dE₁ +
+      (min (hypCoord₂ r) (hypCoord₂ δ) / 2) • dE₂,
+    by simp [mem_dStrongPos_iff, half_pos (lt_min hr.1 hδ.1), half_pos (lt_min hr.2 hδ.2)],
+    fun h hh0 hhd ↦ ?_⟩
+  have hhd_le := (le_iff_hypCoord _ _).mp hhd.le
+  simp only [hypCoord₁_dModulus, hypCoord₂_dModulus, hypCoord₁_smul_dE₁_add_smul_dE₂,
+    hypCoord₂_smul_dE₁_add_smul_dE₂] at hhd_le
+  have hr₁ : ‖bcCoord₁ h‖ < hypCoord₁ r := by
+    linarith [hhd_le.1, min_le_left (hypCoord₁ r) (hypCoord₁ δ), half_pos (lt_min hr.1 hδ.1)]
+  have hr₂ : ‖bcCoord₂ h‖ < hypCoord₂ r := by
+    linarith [hhd_le.2, min_le_left (hypCoord₂ r) (hypCoord₂ δ), half_pos (lt_min hr.2 hδ.2)]
+  have hd₁ : ‖bcCoord₁ h‖ < hypCoord₁ δ := by
+    linarith [hhd_le.1, min_le_right (hypCoord₁ r) (hypCoord₁ δ), half_pos (lt_min hr.1 hδ.1)]
+  have hd₂ : ‖bcCoord₂ h‖ < hypCoord₂ δ := by
+    linarith [hhd_le.2, min_le_right (hypCoord₂ r) (hypCoord₂ δ), half_pos (lt_min hr.2 hδ.2)]
+  have hdd : dDist (x + h) x = dModulus h := by apply ext_hypCoord <;> simp [dist_eq_norm]
+  have hxh_mem : x + h ∈ G := hball (x + h) (hdd ▸ dModulus_lt_of_norm_lt hr₁ hr₂)
+  rw [← hAB hxh_mem, ← hAB hx]
+  exact H h hh0 (dModulus_lt_of_norm_lt hd₁ hd₂)
+
+/-- Componentwise characterization of bicomplex differentiability for product-type functions
+`mkProductBCFun F₁ F₂`. -/
+theorem hasBCDerivAt_mkProductBCFun_iff {F₁ F₂ : ℂ → ℂ} {L x : Bicomplex} :
+    HasBCDerivAt (mkProductBCFun F₁ F₂) L x ↔
+      HasDerivAt F₁ (bcCoord₁ L) (bcCoord₁ x) ∧
+        HasDerivAt F₂ (bcCoord₂ L) (bcCoord₂ x) := by
+  rw [hasDerivAt_iff_tendsto, hasDerivAt_iff_tendsto,
+    Metric.tendsto_nhds_nhds, Metric.tendsto_nhds_nhds]
+  constructor
+  · intro h
+    refine ⟨fun r hr ↦ ?_, fun r hr ↦ ?_⟩
+    · obtain ⟨δ, hδ, H⟩ := h ((r / 2) • dE₁ + (r / 2) • dE₂) (by simp [half_pos hr])
+      rw [mem_dStrongPos_iff] at hδ
+      refine ⟨min (hypCoord₁ δ) (hypCoord₂ δ), lt_min hδ.1 hδ.2, fun z hzd ↦ ?_⟩
+      by_cases hz0 : z = bcCoord₁ x
+      · subst hz0; simp [hr]
+      let h₂ : ℂ := ((min (hypCoord₁ δ) (hypCoord₂ δ) / 2 : ℝ) : ℂ)
+      have hh₂_ne : h₂ ≠ 0 := Complex.ofReal_ne_zero.mpr (half_pos (lt_min hδ.1 hδ.2)).ne'
+      let h_bc : Bicomplex := (z - bcCoord₁ x) • bcE₁ + h₂ • bcE₂
+      have hh0 : h_bc ∉ bcZeroDivisorsZero := by
+        rw [mem_bcZeroDivisorsZero_iff_coords]
+        simp [h_bc, sub_ne_zero.mpr hz0, hh₂_ne]
+      have hhd : dModulus h_bc < δ := dModulus_lt_of_norm_lt
+        (by rw [Complex.dist_eq] at hzd; simp only [h_bc, bcCoord₁_add, bcCoord₁_smul,
+              bcCoord₁_bcE₁, bcCoord₁_bcE₂, mul_one, mul_zero, add_zero]
+            exact lt_of_lt_of_le hzd (min_le_left _ _))
+        (by simp only [h_bc, bcCoord₂_add, bcCoord₂_smul, bcCoord₂_bcE₁, bcCoord₂_bcE₂, mul_zero,
+              mul_one, zero_add, h₂, Complex.norm_real, Real.norm_eq_abs,
+              abs_of_pos (half_pos (lt_min hδ.1 hδ.2))]
+            linarith [min_le_right (hypCoord₁ δ) (hypCoord₂ δ), half_pos (lt_min hδ.1 hδ.2)])
+      have hle := ((le_iff_hypCoord _ _).mp (H h_bc hh0 hhd).le).1
+      rcases inv_bc_coords hh0 with ⟨hinv1, _⟩
+      have hbc1 : bcCoord₁ h_bc = z - bcCoord₁ x := by simp [h_bc]
+      simp only [hypCoord₁_dModulus, hypCoord₁_smul_dE₁_add_smul_dE₂, bcCoord₁_sub, bcCoord₁_mul,
+        bcCoord₁_mkProductBCFun, bcCoord₁_add, hinv1, hbc1, add_sub_cancel] at hle
+      have hdist_eq : dist (‖z - bcCoord₁ x‖⁻¹ *
+          ‖F₁ z - F₁ (bcCoord₁ x) - (z - bcCoord₁ x) • bcCoord₁ L‖) 0 =
+          ‖(F₁ z - F₁ (bcCoord₁ x)) * (z - bcCoord₁ x)⁻¹ - bcCoord₁ L‖ := by
+        rw [Real.dist_eq, sub_zero, abs_of_nonneg (mul_nonneg (inv_nonneg.mpr (norm_nonneg _))
+          (norm_nonneg _))]
+        conv_lhs =>
+          rw [← norm_inv, ← norm_mul, mul_sub, smul_eq_mul,
+            inv_mul_cancel_left₀ (sub_ne_zero.mpr hz0), mul_comm (z - bcCoord₁ x)⁻¹]
+      rw [hdist_eq]; linarith [hle, half_pos hr]
+    · obtain ⟨δ, hδ, H⟩ := h ((r / 2) • dE₁ + (r / 2) • dE₂) (by simp [half_pos hr])
+      rw [mem_dStrongPos_iff] at hδ
+      refine ⟨min (hypCoord₁ δ) (hypCoord₂ δ), lt_min hδ.1 hδ.2, fun z hzd ↦ ?_⟩
+      by_cases hz0 : z = bcCoord₂ x
+      · subst hz0; simp [hr]
+      let h₁ : ℂ := ((min (hypCoord₁ δ) (hypCoord₂ δ) / 2 : ℝ) : ℂ)
+      have hh₁_ne : h₁ ≠ 0 := Complex.ofReal_ne_zero.mpr (half_pos (lt_min hδ.1 hδ.2)).ne'
+      let h_bc : Bicomplex := h₁ • bcE₁ + (z - bcCoord₂ x) • bcE₂
+      have hh0 : h_bc ∉ bcZeroDivisorsZero := by
+        rw [mem_bcZeroDivisorsZero_iff_coords]
+        simp [h_bc, hh₁_ne, sub_ne_zero.mpr hz0]
+      have hhd : dModulus h_bc < δ := dModulus_lt_of_norm_lt
+        (by simp only [h_bc, bcCoord₁_add, bcCoord₁_smul, bcCoord₁_bcE₁, bcCoord₁_bcE₂, mul_one,
+              mul_zero, add_zero, h₁, Complex.norm_real, Real.norm_eq_abs,
+              abs_of_pos (half_pos (lt_min hδ.1 hδ.2))]
+            linarith [min_le_left (hypCoord₁ δ) (hypCoord₂ δ), half_pos (lt_min hδ.1 hδ.2)])
+        (by rw [Complex.dist_eq] at hzd; simp only [h_bc, bcCoord₂_add, bcCoord₂_smul,
+              bcCoord₂_bcE₁, bcCoord₂_bcE₂, mul_zero, mul_one, zero_add]
+            exact lt_of_lt_of_le hzd (min_le_right _ _))
+      have hle := ((le_iff_hypCoord _ _).mp (H h_bc hh0 hhd).le).2
+      rcases inv_bc_coords hh0 with ⟨_, hinv2⟩
+      have hbc2 : bcCoord₂ h_bc = z - bcCoord₂ x := by simp [h_bc]
+      simp only [hypCoord₂_dModulus, hypCoord₂_smul_dE₁_add_smul_dE₂, bcCoord₂_sub, bcCoord₂_mul,
+        bcCoord₂_mkProductBCFun, bcCoord₂_add, hinv2, hbc2, add_sub_cancel] at hle
+      have hdist_eq : dist (‖z - bcCoord₂ x‖⁻¹ *
+          ‖F₂ z - F₂ (bcCoord₂ x) - (z - bcCoord₂ x) • bcCoord₂ L‖) 0 =
+          ‖(F₂ z - F₂ (bcCoord₂ x)) * (z - bcCoord₂ x)⁻¹ - bcCoord₂ L‖ := by
+        rw [Real.dist_eq, sub_zero, abs_of_nonneg (mul_nonneg (inv_nonneg.mpr (norm_nonneg _))
+          (norm_nonneg _))]
+        conv_lhs =>
+          rw [← norm_inv, ← norm_mul, mul_sub, smul_eq_mul,
+            inv_mul_cancel_left₀ (sub_ne_zero.mpr hz0), mul_comm (z - bcCoord₂ x)⁻¹]
+      rw [hdist_eq]; linarith [hle, half_pos hr]
+  · intro ⟨h₁, h₂⟩ ε hε
+    rw [mem_dStrongPos_iff] at hε
+    obtain ⟨δ₁, hδ₁, H₁⟩ := h₁ (hypCoord₁ ε / 2) (half_pos hε.1)
+    obtain ⟨δ₂, hδ₂, H₂⟩ := h₂ (hypCoord₂ ε / 2) (half_pos hε.2)
+    refine ⟨(δ₁ / 2) • dE₁ + (δ₂ / 2) • dE₂,
+      by simp [mem_dStrongPos_iff, half_pos hδ₁, half_pos hδ₂], fun h hh0 hhd ↦ ?_⟩
+    have hh0' := hh0
+    rw [mem_bcZeroDivisorsZero_iff_coords, not_or] at hh0'
+    have hhd_le := (le_iff_hypCoord _ _).mp hhd.le
+    simp only [hypCoord₁_dModulus, hypCoord₂_dModulus, hypCoord₁_smul_dE₁_add_smul_dE₂,
+      hypCoord₂_smul_dE₁_add_smul_dE₂] at hhd_le
+    have hd1 : dist (bcCoord₁ x + bcCoord₁ h) (bcCoord₁ x) < δ₁ := by
+      rw [Complex.dist_eq, add_sub_cancel_left]; linarith [hhd_le.1]
+    have hd2 : dist (bcCoord₂ x + bcCoord₂ h) (bcCoord₂ x) < δ₂ := by
+      rw [Complex.dist_eq, add_sub_cancel_left]; linarith [hhd_le.2]
+    have b₁ := H₁ hd1
+    have b₂ := H₂ hd2
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (mul_nonneg (inv_nonneg.mpr (norm_nonneg _))
+      (norm_nonneg _)), add_sub_cancel_left] at b₁ b₂
+    have hdist1 : ‖(F₁ (bcCoord₁ x + bcCoord₁ h) - F₁ (bcCoord₁ x)) * (bcCoord₁ h)⁻¹ -
+        bcCoord₁ L‖ = ‖bcCoord₁ h‖⁻¹ *
+        ‖F₁ (bcCoord₁ x + bcCoord₁ h) - F₁ (bcCoord₁ x) - bcCoord₁ h • bcCoord₁ L‖ := by
+      conv_rhs =>
+        rw [← norm_inv, ← norm_mul, mul_sub, smul_eq_mul, inv_mul_cancel_left₀ hh0'.1,
+          mul_comm (bcCoord₁ h)⁻¹]
+    have hdist2 : ‖(F₂ (bcCoord₂ x + bcCoord₂ h) - F₂ (bcCoord₂ x)) * (bcCoord₂ h)⁻¹ -
+        bcCoord₂ L‖ = ‖bcCoord₂ h‖⁻¹ *
+        ‖F₂ (bcCoord₂ x + bcCoord₂ h) - F₂ (bcCoord₂ x) - bcCoord₂ h • bcCoord₂ L‖ := by
+      conv_rhs =>
+        rw [← norm_inv, ← norm_mul, mul_sub, smul_eq_mul, inv_mul_cancel_left₀ hh0'.2,
+          mul_comm (bcCoord₂ h)⁻¹]
+    rcases inv_bc_coords hh0 with ⟨hinv1, hinv2⟩
+    rw [lt_iff_le_and_ne]
+    refine ⟨(le_iff_hypCoord _ _).mpr ⟨?_, ?_⟩, fun heq ↦ ?_⟩
+    · simp only [hypCoord₁_dModulus, bcCoord₁_sub, bcCoord₁_mul, bcCoord₁_mkProductBCFun,
+        bcCoord₁_add, hinv1]
+      linarith [hdist1.symm ▸ b₁, hε.1]
+    · simp only [hypCoord₂_dModulus, bcCoord₂_sub, bcCoord₂_mul, bcCoord₂_mkProductBCFun,
+        bcCoord₂_add, hinv2]
+      linarith [hdist2.symm ▸ b₂, hε.2]
+    · have hc := congrArg hypCoord₁ heq
+      simp only [hypCoord₁_dModulus, bcCoord₁_sub, bcCoord₁_mul, bcCoord₁_mkProductBCFun,
+        bcCoord₁_add, hinv1] at hc
+      linarith [hdist1.symm ▸ b₁, hε.1]
+
+attribute [nolint defsWithUnderscore] HasDDerivWithinAt HasDDerivAt dDerivWithin dDeriv
+  IsLiteralDSmoothOn IsDSmoothOn IsPiecewiseDSmoothOn hypIntervalIntegral HasBCDerivAt
 
 end Papers.arxiv_2207_08354
 

@@ -73,7 +73,7 @@ def boxKripke : KripkeStructure BoxState Unit where
   init := {.s1, .s2}
   init_subset := Set.subset_univ _
   init_nonempty := ⟨.s1, Or.inl rfl⟩
-  rel := boxRel
+  edges := { p | boxRel p.1 p.2 }
   rel_left := fun _ _ _ ↦ trivial
   rel_right := fun _ _ _ ↦ trivial
   label := fun _ ↦ Set.univ
@@ -104,7 +104,9 @@ def boxSwap : StateMapping boxKripke where
   mem_states_iff _ := Iff.rfl
   fix_outside _ h := False.elim (h trivial)
   mem_init_iff s := by cases s <;> simp [boxKripke, boxSwapPerm]
-  rel_iff s t := by cases s <;> cases t <;> simp [boxKripke, boxRel, boxSwapPerm]
+  rel_iff s t := by
+    change boxRel (boxSwapPerm s) (boxSwapPerm t) ↔ boxRel s t
+    cases s <;> cases t <;> simp [boxRel, boxSwapPerm]
 
 private theorem boxSwap_sq : boxSwap * boxSwap = 1 := by
   apply StateMapping.ext
@@ -170,7 +172,7 @@ theorem box_quotient_states_ncard :
 
 /-- Construct the 9 nonempty `G`-closed substructures of Box indexed by `Fin 3 × Fin 3`
 (choosing nonempty subsets of the two `s → t` edge orbits and two `t → s` edge orbits). -/
-private def boxRelChoice (a b : Fin 3) : BoxState → BoxState → Prop
+private def boxRelPick (a b : Fin 3) : BoxState → BoxState → Prop
   | .s1, .t1 | .s2, .t2 => a = 0 ∨ a = 2
   | .s1, .t2 | .s2, .t1 => a = 1 ∨ a = 2
   | .t1, .s1 | .t2, .s2 => b = 0 ∨ b = 2
@@ -181,7 +183,7 @@ private def boxNonemptyGClosed (a b : Fin 3) : GClosedSubstructure boxKripke box
   GClosedSubstructure.mkOfIsGClosed
     { states := Set.univ
       states_subset := Set.Subset.rfl
-      rel := boxRelChoice a b
+      edges := { p | boxRelPick a b p.1 p.2 }
       rel_subset := fun s t h ↦ by
         cases s <;> cases t <;> first | exact trivial | exact False.elim h
       rel_left := fun _ _ _ ↦ trivial
@@ -221,8 +223,9 @@ private theorem boxNonemptyGClosed_states (a b : Fin 3) :
   rw [boxNonemptyGClosed, GClosedSubstructure.mkOfIsGClosed_val]
 
 private theorem boxNonemptyGClosed_rel (a b : Fin 3) (u v : BoxState) :
-    (boxNonemptyGClosed a b).1.rel u v ↔ boxRelChoice a b u v := by
+    (boxNonemptyGClosed a b).1.rel u v ↔ boxRelPick a b u v := by
   rw [boxNonemptyGClosed, GClosedSubstructure.mkOfIsGClosed_val]
+  rfl
 
 private theorem box_gClosed_cases (N : GClosedSubstructure boxKripke boxGroup) :
     N = ⊥ ∨ ∃ p : Fin 3 × Fin 3, N = boxNonemptyGClosed p.1 p.2 := by
@@ -269,9 +272,8 @@ private theorem box_gClosed_cases (N : GClosedSubstructure boxKripke boxGroup) :
     apply Subtype.ext
     apply Substructure.ext
     · rw [hAll, boxNonemptyGClosed_states]
-    · funext u v
-      apply propext
-      rw [boxNonemptyGClosed_rel]
+    · ext ⟨u, v⟩
+      simp only [Substructure.mem_edges_iff, boxNonemptyGClosed_rel]
       have hswap_iff : ∀ x y, N.1.rel (boxSwap x) (boxSwap y) ↔ N.1.rel x y := fun x y ↦
         ⟨fun h ↦ by
           have h' := N.isGClosed.rel_closed boxSwap (Or.inr rfl) h
@@ -283,7 +285,7 @@ private theorem box_gClosed_cases (N : GClosedSubstructure boxKripke boxGroup) :
       have h_s2t1 : N.1.rel .s2 .t1 ↔ N.1.rel .s1 .t2 := hswap_iff .s1 .t2
       have h_t2s2 : N.1.rel .t2 .s2 ↔ N.1.rel .t1 .s1 := hswap_iff .t1 .s1
       have h_t2s1 : N.1.rel .t2 .s1 ↔ N.1.rel .t1 .s2 := hswap_iff .t1 .s2
-      cases u <;> cases v <;> simp only [h_s2t2, h_s2t1, h_t2s2, h_t2s1, boxRelChoice]
+      cases u <;> cases v <;> simp only [h_s2t2, h_s2t1, h_t2s2, h_t2s1, boxRelPick]
       all_goals
         first
         | exact ⟨fun h ↦ False.elim (N.1.rel_subset h), False.elim⟩
@@ -294,9 +296,8 @@ private theorem box_gClosed_cases (N : GClosedSubstructure boxKripke boxGroup) :
     apply Substructure.ext
     · rw [Set.not_nonempty_iff_eq_empty.mp hne, GClosedSubstructure.coe_bot,
         Substructure.bot_states]
-    · funext u v
-      apply propext
-      rw [GClosedSubstructure.coe_bot]
+    · ext ⟨u, v⟩
+      simp only [Substructure.mem_edges_iff, GClosedSubstructure.coe_bot]
       exact ⟨fun h ↦ False.elim (hne ⟨u, N.1.rel_left h⟩),
         fun h ↦ False.elim (Substructure.bot_rel u v h)⟩
 
@@ -337,14 +338,14 @@ theorem box_gClosed_card : Nat.card (GClosedSubstructure boxKripke boxGroup) = 1
             | some q =>
                 congr 1
                 have hxy' : boxNonemptyGClosed p.1 p.2 = boxNonemptyGClosed q.1 q.2 := hxy
-                have hrel : ∀ u v, boxRelChoice p.1 p.2 u v ↔ boxRelChoice q.1 q.2 u v :=
+                have hrel : ∀ u v, boxRelPick p.1 p.2 u v ↔ boxRelPick q.1 q.2 u v :=
                   fun u v ↦ by
                     rw [← boxNonemptyGClosed_rel, ← boxNonemptyGClosed_rel, hxy']
                 have h1 := hrel .s1 .t1
                 have h2 := hrel .s1 .t2
                 have h3 := hrel .t1 .s1
                 have h4 := hrel .t1 .s2
-                simp only [boxRelChoice] at h1 h2 h3 h4
+                simp only [boxRelPick] at h1 h2 h3 h4
                 rcases p with ⟨a₁, b₁⟩
                 rcases q with ⟨a₂, b₂⟩
                 ext <;> fin_cases a₁ <;> fin_cases a₂ <;> fin_cases b₁ <;> fin_cases b₂ <;>
@@ -373,16 +374,16 @@ theorem box_quotientMap_not_inf_hom :
     rw [Substructure.le_iff]
     refine ⟨fun s hs ↦ ?_, fun s t hr ↦ ?_⟩
     · obtain ⟨t, _, hr⟩ := (N₁ ⊓ N₂).1.total hs
-      have h1 : boxRelChoice 0 0 s t :=
+      have h1 : boxRelPick 0 0 s t :=
         (boxNonemptyGClosed_rel 0 0 s t).1 ((inf_le_left : N₁ ⊓ N₂ ≤ N₁).2 hr)
-      have h2 : boxRelChoice 1 1 s t :=
+      have h2 : boxRelPick 1 1 s t :=
         (boxNonemptyGClosed_rel 1 1 s t).1 ((inf_le_right : N₁ ⊓ N₂ ≤ N₂).2 hr)
-      cases s <;> cases t <;> simp_all [boxRelChoice]
-    · have h1 : boxRelChoice 0 0 s t :=
+      cases s <;> cases t <;> simp_all [boxRelPick]
+    · have h1 : boxRelPick 0 0 s t :=
         (boxNonemptyGClosed_rel 0 0 s t).1 ((inf_le_left : N₁ ⊓ N₂ ≤ N₁).2 hr)
-      have h2 : boxRelChoice 1 1 s t :=
+      have h2 : boxRelPick 1 1 s t :=
         (boxNonemptyGClosed_rel 1 1 s t).1 ((inf_le_right : N₁ ⊓ N₂ ≤ N₂).2 hr)
-      cases s <;> cases t <;> simp_all [boxRelChoice]
+      cases s <;> cases t <;> simp_all [boxRelPick]
   have hq1 : quotientMap boxGroup boxRepMap N₁ = ⊤ := by
     apply le_antisymm le_top
     rw [Substructure.le_iff]
@@ -472,7 +473,7 @@ def asymKripke : KripkeStructure AsymState AsymAP where
   init := {.s0}
   init_subset := Set.subset_univ _
   init_nonempty := ⟨.s0, rfl⟩
-  rel := asymRel
+  edges := { p | asymRel p.1 p.2 }
   rel_left := fun _ _ _ ↦ trivial
   rel_right := fun _ _ _ ↦ trivial
   label := asymLabel
@@ -508,7 +509,9 @@ def asymSwap : StateMapping asymKripke where
   mem_states_iff _ := Iff.rfl
   fix_outside _ h := False.elim (h trivial)
   mem_init_iff s := by cases s <;> simp [asymKripke, asymSwapPerm]
-  rel_iff s t := by cases s <;> cases t <;> simp [asymKripke, asymRel, asymSwapPerm]
+  rel_iff s t := by
+    change asymRel (asymSwapPerm s) (asymSwapPerm t) ↔ asymRel s t
+    cases s <;> cases t <;> simp [asymRel, asymSwapPerm]
 
 private theorem asymSwap_sq : asymSwap * asymSwap = 1 := by
   apply StateMapping.ext; apply Equiv.ext; intro x; cases x <;> rfl
@@ -571,9 +574,9 @@ theorem asymSpec_isGInvariant : IsGInvariant asymKripke asymGroup asymSpec := by
 def asymRepairSub : Substructure asymKripke where
   states := {.s0, .a1, .a2, .b2}
   states_subset := Set.subset_univ _
-  rel s t := match s, t with
+  edges := { p | match p.1, p.2 with
     | .s0, .a1 | .s0, .a2 | .a1, .a1 | .a2, .b2 | .b2, .b2 => True
-    | _, _ => False
+    | _, _ => False }
   rel_subset := fun s t h ↦ by
     cases s <;> cases t <;> first | exact trivial | exact False.elim h
   rel_left := fun s t h ↦ by
@@ -617,8 +620,9 @@ theorem exists_repair_without_gClosed_repair :
         | succ m ih =>
             have hstep := hπ.step m
             rw [Substructure.toKripkeStructure_rel, ih] at hstep
-            cases hnext : π (m + 1) <;> simp [asymRepairSub, hnext] at hstep
-            rfl
+            cases hnext : π (m + 1) with
+            | a1 => rfl
+            | _ => rw [hnext] at hstep; exact False.elim hstep
       have ha1 : AsymState.a1 ∈ asymRepairSub.states := by simp [asymRepairSub]
       rw [hall k, KripkeStructure.satisfies_atom_iff,
         asymRepairSub.toKripkeStructure_label_of_mem hne ha1]
@@ -661,7 +665,8 @@ theorem exists_repair_without_gClosed_repair :
       rcases hq with ⟨u, v, huv, hu, rfl⟩
       rw [RepMap.coe_apply] at hu
       rw [RepMap.coe_apply]
-      cases u <;> cases v <;> simp_all [asymKripke, asymRel, asymRepMap]
+      change asymRel u v at huv
+      cases u <;> cases v <;> simp_all [asymRel, asymRepMap]
     have ht₁_eq : t₁ = .a1 := hsucc_eq t₁ ht₁rel
     have ht₂_eq : t₂ = .a1 := hsucc_eq t₂ ht₂rel
     subst ht₁_eq

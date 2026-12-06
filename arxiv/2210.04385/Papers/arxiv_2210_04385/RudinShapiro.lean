@@ -104,7 +104,7 @@ polynomials around the middle of their ranges* (`arXiv:2210.04385v3`), including
     `exists_trigPoly_rudinShapiroModSqP_sub`, `exists_trigPoly_rudinShapiroModSqQ_sub`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_04385
 
@@ -122,11 +122,11 @@ noncomputable def rudinShapiroQ (k : ℕ) : ℂ[X] :=
 
 /-- Unfolding formula for `rudinShapiroP`. -/
 theorem rudinShapiroP_def (k : ℕ) :
-    rudinShapiroP k = TauCeti.rudinShapiroPolyP k Polynomial.X := rfl
+    rudinShapiroP k = TauCeti.rudinShapiroPolyP k Polynomial.X := by rfl
 
 /-- Unfolding formula for `rudinShapiroQ`. -/
 theorem rudinShapiroQ_def (k : ℕ) :
-    rudinShapiroQ k = TauCeti.rudinShapiroPolyQ k Polynomial.X := rfl
+    rudinShapiroQ k = TauCeti.rudinShapiroPolyQ k Polynomial.X := by rfl
 
 /-- Evaluation of `rudinShapiroP k` at `z : ℂ` agrees with `TauCeti.rudinShapiroPolyP k z`. -/
 @[simp, grind =]
@@ -269,11 +269,11 @@ noncomputable def rudinShapiroModSqQ (k : ℕ) (t : ℝ) : ℝ :=
 
 /-- Unfolding formula for `rudinShapiroModSqP`. -/
 theorem rudinShapiroModSqP_def (k : ℕ) (t : ℝ) :
-    rudinShapiroModSqP k t = ‖(rudinShapiroP k).eval (Complex.exp (t * Complex.I))‖ ^ 2 := rfl
+    rudinShapiroModSqP k t = ‖(rudinShapiroP k).eval (Complex.exp (t * Complex.I))‖ ^ 2 := by rfl
 
 /-- Unfolding formula for `rudinShapiroModSqQ`. -/
 theorem rudinShapiroModSqQ_def (k : ℕ) (t : ℝ) :
-    rudinShapiroModSqQ k t = ‖(rudinShapiroQ k).eval (Complex.exp (t * Complex.I))‖ ^ 2 := rfl
+    rudinShapiroModSqQ k t = ‖(rudinShapiroQ k).eval (Complex.exp (t * Complex.I))‖ ^ 2 := by rfl
 
 /-- Continuity of `rudinShapiroModSqP k` on `ℝ`. -/
 theorem continuous_rudinShapiroModSqP (k : ℕ) : Continuous (rudinShapiroModSqP k) := by

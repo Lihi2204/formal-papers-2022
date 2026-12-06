@@ -499,8 +499,7 @@ def Holds {M : Type w} [L.Structure M] (a : RelAtom L arity α)
 
 theorem holds_def {M : Type w} [L.Structure M] (a : RelAtom L arity α)
     (R : RelInterp arity M) (v : α → M) :
-    a.Holds R v ↔ (fun j => (a.args j).realize v) ∈ R a.rel :=
-  Iff.rfl
+    a.Holds R v ↔ (fun j => (a.args j).realize v) ∈ R a.rel := by rfl
 
 /-- Relabel the free variables occurring in an atom. -/
 @[expose]
@@ -546,8 +545,7 @@ def Holds {M : Type w} [L.Structure M] (a : RevisedAtom L arity α)
 theorem holds_def {M : Type w} [L.Structure M] (a : RevisedAtom L arity α)
     (R : RelInterp arity M) (v : α → M) :
     a.Holds R v ↔ ∀ u : Fin a.bound → M,
-      (fun j => (a.args j).realize (Sum.elim v u)) ∈ R a.rel :=
-  Iff.rfl
+      (fun j => (a.args j).realize (Sum.elim v u)) ∈ R a.rel := by rfl
 
 /-- An ordinary atom `R(t̄)` viewed as a revised atom with `bound = 0`. -/
 @[expose]
@@ -672,8 +670,7 @@ def Realize {M : Type w} [L.Structure M] (l : Literal L α) (v : α → M) : Pro
   if l.pos then l.atom.Realize v else ¬ l.atom.Realize v
 
 theorem realize_def {M : Type w} [L.Structure M] (l : Literal L α) (v : α → M) :
-    l.Realize v ↔ if l.pos then l.atom.Realize v else ¬ l.atom.Realize v :=
-  Iff.rfl
+    l.Realize v ↔ if l.pos then l.atom.Realize v else ¬ l.atom.Realize v := by rfl
 
 theorem realize_mk {M : Type w} [L.Structure M] (pos : Bool) (a : AtomFormula L α)
     (v : α → M) :
@@ -774,8 +771,7 @@ theorem holds_def {M : Type w} [L.Structure M] (C : HornClause L arity free)
       (∀ α ∈ C.body, α.Holds R (Sum.elim a x)) →
       (∀ l ∈ C.lits, l.Realize (Sum.elim a x)) →
       (∀ φ ∈ C.foGuards, φ.Realize (Sum.elim a x)) →
-      C.head.elim False (fun h => h.Holds R (Sum.elim a x)) :=
-  Iff.rfl
+      C.head.elim False (fun h => h.Holds R (Sum.elim a x)) := by rfl
 
 /-- All body atoms are ordinary atomic formulas (condition 1 of Definition 1). -/
 @[expose]

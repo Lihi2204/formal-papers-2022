@@ -36,13 +36,18 @@ Battery Usage and Degradation*, `arXiv:2205.15440`), proved under standard Lean 
 
 ## Main declarations
 
-- **Consumer battery objectives**: `avgBatteryObjective`, `riskAverseBatteryObjective`,
-  `continuous_avgBatteryObjective`, `continuous_riskAverseBatteryObjective`,
-  `exists_isMinOn_avgBatteryObjective`, `exists_isMinOn_riskAverseBatteryObjective`,
+- **Consumer battery objectives**: `avgBatteryObjective`, `selectedSampleBatteryObjective`,
+  `riskAverseBatteryObjective`, `continuous_avgBatteryObjective`,
+  `continuous_selectedSampleBatteryObjective`, `continuous_riskAverseBatteryObjective`,
+  `exists_isMinOn_avgBatteryObjective`, `exists_isMinOn_selectedSampleBatteryObjective`,
+  `exists_isMinOn_selectedSampleBatteryObjective_twentyFour_ten`,
+  `isEfficient_of_isMinOn_selectedSampleBatteryObjective`,
+  `exists_isMinOn_riskAverseBatteryObjective`,
   `exists_isMinOn_riskAverseBatteryObjective_twentyFour_ten`,
   `isMinOn_avgBatteryObjective_zero_weight_iff`,
   `isMinOn_riskAverseBatteryObjective_zero_weight_iff`,
-  `riskAverseBatteryObjective_eq_worstCase`, `convexOn_riskAverseBatteryObjective_one`.
+  `riskAverseBatteryObjective_eq_worstCase`, `selectedSampleBatteryObjective_minimax_le`,
+  `convexOn_riskAverseBatteryObjective_one`.
 - **Penalized multi-objective Courant & Pareto convergence**: `penalizedMultiObjective`,
   `penalizedMultiObjective_coercive_bound`, `bddBelow_penalizedMultiObjective`,
   `exists_isMinOn_penalizedMultiObjective_univ`,
@@ -56,18 +61,25 @@ Battery Usage and Degradation*, `arXiv:2205.15440`), proved under standard Lean 
 
 - `Write_Up.tex`, Subsections "Consumer Modelling",
   "Optimization Methods", "Varied Prices", and "Predicted Prices": `avgBatteryObjective`,
-  `riskAverseBatteryObjective`, `exists_isMinOn_riskAverseBatteryObjective_twentyFour_ten`,
-  `penalizedMultiObjective`, `courant_penalizedMultiObjective_pareto_efficient`, and
-  `sonyUS18650V3_full_pipeline_witness`.
+  `selectedSampleBatteryObjective`, `exists_isMinOn_selectedSampleBatteryObjective_twentyFour_ten`,
+  `isEfficient_of_isMinOn_selectedSampleBatteryObjective`, `riskAverseBatteryObjective`,
+  `exists_isMinOn_riskAverseBatteryObjective_twentyFour_ten`, `penalizedMultiObjective`,
+  `courant_penalizedMultiObjective_pareto_efficient`, and `sonyUS18650V3_full_pipeline_witness`.
 
 ## Formalization Notes
 
-None.
+- `Write_Up.tex` (line 255) describes the risk-averse consumer as taking `n_s` samples and
+  optimizing over the worst case; lines 259, 344, 349, and 400 clarify that the paper's
+  experiments pre-select a single worst-case sample trajectory before optimizing (formalized by
+  `selectedSampleBatteryObjective`, whose interior-weight minimizers are strictly Pareto
+  efficient on that trajectory as in Figure 14), whereas `riskAverseBatteryObjective` formalizes
+  the joint minimax objective `max_s f(P; samples s)` over all `n_s` samples (`max_s min_P ≤
+  min_P max_s` via `selectedSampleBatteryObjective_minimax_le`).
 -/
 
 namespace Papers.arxiv_2205_15440
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators
@@ -90,8 +102,7 @@ lemma avgBatteryObjective_def (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η
     (hTrain : Fin m → ℝ) (hTest : Fin T → ℝ) (eObs : Fin m → ℝ) (P : Fin T → ℝ) :
     avgBatteryObjective bp δ1C soc0 η wC priorMean kp hTrain hTest eObs P =
       avgConsumerObjective (multiObjective bp δ1C soc0 η wC)
-        (gpPricePosteriorMean priorMean (locallyPeriodicKernel kp) hTrain hTest eObs) P :=
-  rfl
+        (gpPricePosteriorMean priorMean (locallyPeriodicKernel kp) hTrain hTest eObs) P := by rfl
 
 /-- Expresses `avgBatteryObjective` directly as `multiObjective` at the GP price mean. -/
 lemma avgBatteryObjective_eq_multiObjective (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η wC : ℝ)
@@ -100,7 +111,7 @@ lemma avgBatteryObjective_eq_multiObjective (bp : BatteryParams) (δ1C : ℝ →
     avgBatteryObjective bp δ1C soc0 η wC priorMean kp hTrain hTest eObs P =
       multiObjective bp δ1C soc0 η wC
         (gpPricePosteriorMean priorMean (locallyPeriodicKernel kp) hTrain hTest eObs) P := by
-  rw [avgBatteryObjective_def, avgConsumerObjective_def]
+  rw [avgBatteryObjective_def bp δ1C soc0 η wC priorMean kp, avgConsumerObjective_def]
 
 /-- At `wC = 0`, `avgBatteryObjective` collapses identically to `totalDegradation`. -/
 @[simp, grind =]
@@ -109,7 +120,8 @@ theorem avgBatteryObjective_zero_weight (bp : BatteryParams) (δ1C : ℝ → ℝ
     (hTrain : Fin m → ℝ) (hTest : Fin T → ℝ) (eObs : Fin m → ℝ) (P : Fin T → ℝ) :
     avgBatteryObjective bp δ1C soc0 η 0 priorMean kp hTrain hTest eObs P =
       totalDegradation bp δ1C soc0 P := by
-  rw [avgBatteryObjective_eq_multiObjective, multiObjective_zero_weight]
+  rw [avgBatteryObjective_eq_multiObjective bp δ1C soc0 η 0 priorMean kp,
+    multiObjective_zero_weight]
 
 /-- At `wC = 1`, `avgBatteryObjective` collapses identically to `marketCost` at the GP price
 mean. -/
@@ -120,7 +132,8 @@ theorem avgBatteryObjective_one_weight (bp : BatteryParams) (δ1C : ℝ → ℝ)
     avgBatteryObjective bp δ1C soc0 η 1 priorMean kp hTrain hTest eObs P =
       marketCost η
         (gpPricePosteriorMean priorMean (locallyPeriodicKernel kp) hTrain hTest eObs) P := by
-  rw [avgBatteryObjective_eq_multiObjective, multiObjective_one_weight]
+  rw [avgBatteryObjective_eq_multiObjective bp δ1C soc0 η 1 priorMean kp,
+    multiObjective_one_weight]
 
 /-- At the idle schedule `0`, `avgBatteryObjective` vanishes for all parameters and forecasts. -/
 @[simp, grind =]
@@ -128,9 +141,84 @@ theorem avgBatteryObjective_zero_schedule (bp : BatteryParams) (δ1C : ℝ → �
     (priorMean : ℝ → ℝ) (kp : LocallyPeriodicParams) {m T : ℕ}
     (hTrain : Fin m → ℝ) (hTest : Fin T → ℝ) (eObs : Fin m → ℝ) :
     avgBatteryObjective bp δ1C soc0 η wC priorMean kp hTrain hTest eObs 0 = 0 := by
-  rw [avgBatteryObjective_eq_multiObjective, multiObjective_zero_schedule]
+  rw [avgBatteryObjective_eq_multiObjective bp δ1C soc0 η wC priorMean kp,
+    multiObjective_zero_schedule]
 
-/-- Risk-averse consumer multi-objective maximizing `multiObjective` over `ns + 1` price samples. -/
+/-- Pre-selected worst-case sample battery multi-objective evaluating `multiObjective` at a chosen
+sample trajectory `samples sStar` (matching `Write_Up.tex` lines 259, 344, 349, 400). -/
+noncomputable def selectedSampleBatteryObjective (bp : BatteryParams) (δ1C : ℝ → ℝ)
+    (soc0 η wC : ℝ) {T ns : ℕ} (samples : Fin (ns + 1) → Fin T → ℝ)
+    (sStar : Fin (ns + 1)) (P : Fin T → ℝ) : ℝ :=
+  selectedSampleObjective (multiObjective bp δ1C soc0 η wC) samples sStar P
+
+/-- Definitional expansion of `selectedSampleBatteryObjective`. -/
+lemma selectedSampleBatteryObjective_def (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η wC : ℝ)
+    {T ns : ℕ} (samples : Fin (ns + 1) → Fin T → ℝ) (sStar : Fin (ns + 1)) (P : Fin T → ℝ) :
+    selectedSampleBatteryObjective bp δ1C soc0 η wC samples sStar P =
+      selectedSampleObjective (multiObjective bp δ1C soc0 η wC) samples sStar P := by rfl
+
+/-- Expresses `selectedSampleBatteryObjective` directly as `multiObjective` on `samples sStar`. -/
+lemma selectedSampleBatteryObjective_eq_multiObjective (bp : BatteryParams) (δ1C : ℝ → ℝ)
+    (soc0 η wC : ℝ) {T ns : ℕ} (samples : Fin (ns + 1) → Fin T → ℝ)
+    (sStar : Fin (ns + 1)) (P : Fin T → ℝ) :
+    selectedSampleBatteryObjective bp δ1C soc0 η wC samples sStar P =
+      multiObjective bp δ1C soc0 η wC (samples sStar) P := by
+  rw [selectedSampleBatteryObjective_def bp, selectedSampleObjective_def]
+
+/-- Continuity of `P ↦ selectedSampleBatteryObjective ... P` whenever `δ1C` is continuous. -/
+theorem continuous_selectedSampleBatteryObjective (bp : BatteryParams) {δ1C : ℝ → ℝ}
+    (hδ : Continuous δ1C) (soc0 η wC : ℝ) {T ns : ℕ} (samples : Fin (ns + 1) → Fin T → ℝ)
+    (sStar : Fin (ns + 1)) :
+    Continuous (selectedSampleBatteryObjective bp δ1C soc0 η wC samples sStar) := by
+  have heq : selectedSampleBatteryObjective bp δ1C soc0 η wC samples sStar =
+      multiObjective bp δ1C soc0 η wC (samples sStar) :=
+    funext (selectedSampleBatteryObjective_eq_multiObjective bp δ1C soc0 η wC samples sStar)
+  rw [heq]
+  exact continuous_multiObjective bp hδ soc0 η wC (samples sStar)
+
+/-- Existence of a global feasible minimizer for a pre-selected worst-case sample
+`samples sStar`. -/
+theorem exists_isMinOn_selectedSampleBatteryObjective {bp : BatteryParams} (hp : 0 ≤ bp.pMax)
+    {δ1C : ℝ → ℝ} (hδ : Continuous δ1C) {soc0 : ℝ} (hsoc0 : 0 ≤ soc0 ∧ soc0 ≤ 100)
+    (η wC : ℝ) {T ns : ℕ} (samples : Fin (ns + 1) → Fin T → ℝ) (sStar : Fin (ns + 1)) :
+    ∃ P ∈ feasibleScheduleSet bp soc0 T,
+      IsMinOn (selectedSampleBatteryObjective bp δ1C soc0 η wC samples sStar)
+        (feasibleScheduleSet bp soc0 T) P := by
+  have heq : selectedSampleBatteryObjective bp δ1C soc0 η wC samples sStar =
+      multiObjective bp δ1C soc0 η wC (samples sStar) :=
+    funext (selectedSampleBatteryObjective_eq_multiObjective bp δ1C soc0 η wC samples sStar)
+  rw [heq]
+  exact exists_isMinOn_multiObjective_feasibleScheduleSet hp hδ hsoc0 η wC (samples sStar)
+
+/-- Existence of a global feasible minimizer over a `24`-hour horizon for a pre-selected sample
+among `10` GP price forecast samples (`ns = 9`). -/
+theorem exists_isMinOn_selectedSampleBatteryObjective_twentyFour_ten {bp : BatteryParams}
+    (hp : 0 ≤ bp.pMax) {δ1C : ℝ → ℝ} (hδ : Continuous δ1C) {soc0 : ℝ}
+    (hsoc0 : 0 ≤ soc0 ∧ soc0 ≤ 100) (η wC : ℝ) (samples : Fin 10 → Fin 24 → ℝ)
+    (sStar : Fin 10) :
+    ∃ P ∈ feasibleScheduleSet bp soc0 24,
+      IsMinOn (selectedSampleBatteryObjective bp δ1C soc0 η wC samples sStar)
+        (feasibleScheduleSet bp soc0 24) P :=
+  exists_isMinOn_selectedSampleBatteryObjective hp hδ hsoc0 η wC samples sStar
+
+/-- Any feasible minimizer of `selectedSampleBatteryObjective` with interior weight `wC ∈ (0, 1)`
+is strictly Pareto efficient for `batteryObjVec` under the selected price sample `samples sStar`. -/
+theorem isEfficient_of_isMinOn_selectedSampleBatteryObjective (bp : BatteryParams) (δ1C : ℝ → ℝ)
+    (soc0 η : ℝ) {wC : ℝ} (hw : wC ∈ Set.Ioo 0 1) {T ns : ℕ}
+    (samples : Fin (ns + 1) → Fin T → ℝ) (sStar : Fin (ns + 1)) {P : Fin T → ℝ}
+    (hP : P ∈ feasibleScheduleSet bp soc0 T)
+    (hmin : IsMinOn (selectedSampleBatteryObjective bp δ1C soc0 η wC samples sStar)
+      (feasibleScheduleSet bp soc0 T) P) :
+    Multiobjective.IsEfficient (feasibleScheduleSet bp soc0 T)
+      (batteryObjVec bp δ1C soc0 η (samples sStar)) P := by
+  have heq : selectedSampleBatteryObjective bp δ1C soc0 η wC samples sStar =
+      multiObjective bp δ1C soc0 η wC (samples sStar) :=
+    funext (selectedSampleBatteryObjective_eq_multiObjective bp δ1C soc0 η wC samples sStar)
+  rw [heq] at hmin
+  exact isEfficient_batteryObjVec_of_isMinOn_multiObjective bp δ1C soc0 η hw (samples sStar) hP hmin
+
+/-- Risk-averse minimax consumer multi-objective maximizing `multiObjective` over `ns + 1` price
+samples. -/
 noncomputable def riskAverseBatteryObjective (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η wC : ℝ)
     {T ns : ℕ} (samples : Fin (ns + 1) → Fin T → ℝ) (P : Fin T → ℝ) : ℝ :=
   riskAverseObjective (multiObjective bp δ1C soc0 η wC) samples P
@@ -139,8 +227,7 @@ noncomputable def riskAverseBatteryObjective (bp : BatteryParams) (δ1C : ℝ �
 lemma riskAverseBatteryObjective_def (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η wC : ℝ)
     {T ns : ℕ} (samples : Fin (ns + 1) → Fin T → ℝ) (P : Fin T → ℝ) :
     riskAverseBatteryObjective bp δ1C soc0 η wC samples P =
-      riskAverseObjective (multiObjective bp δ1C soc0 η wC) samples P :=
-  rfl
+      riskAverseObjective (multiObjective bp δ1C soc0 η wC) samples P := by rfl
 
 /-- Every sampled scenario objective is bounded above by `riskAverseBatteryObjective`. -/
 theorem le_riskAverseBatteryObjective (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 η wC : ℝ)
@@ -150,6 +237,33 @@ theorem le_riskAverseBatteryObjective (bp : BatteryParams) (δ1C : ℝ → ℝ) 
   rw [riskAverseBatteryObjective_def]
   exact le_riskAverseObjective (multiObjective bp δ1C soc0 η wC) samples P s
 
+/-- Pre-selected single-sample battery objective is bounded above by minimax
+`riskAverseBatteryObjective`. -/
+theorem selectedSampleBatteryObjective_le_riskAverseBatteryObjective (bp : BatteryParams)
+    (δ1C : ℝ → ℝ) (soc0 η wC : ℝ) {T ns : ℕ} (samples : Fin (ns + 1) → Fin T → ℝ)
+    (sStar : Fin (ns + 1)) (P : Fin T → ℝ) :
+    selectedSampleBatteryObjective bp δ1C soc0 η wC samples sStar P ≤
+      riskAverseBatteryObjective bp δ1C soc0 η wC samples P := by
+  rw [selectedSampleBatteryObjective_eq_multiObjective]
+  exact le_riskAverseBatteryObjective bp δ1C soc0 η wC samples P sStar
+
+/-- Weak minimax inequality relating pre-selected single-sample optimization (`max_s min_P`) to
+joint minimax optimization (`min_P max_s`) over any feasible set `S`. -/
+theorem selectedSampleBatteryObjective_minimax_le (bp : BatteryParams) (δ1C : ℝ → ℝ)
+    (soc0 η wC : ℝ) {T ns : ℕ} (samples : Fin (ns + 1) → Fin T → ℝ) {S : Set (Fin T → ℝ)}
+    {P_s : Fin (ns + 1) → Fin T → ℝ} {P_mm : Fin T → ℝ} (hP_mm : P_mm ∈ S)
+    (hmin_s : ∀ s : Fin (ns + 1),
+      IsMinOn (selectedSampleBatteryObjective bp δ1C soc0 η wC samples s) S (P_s s)) :
+    Finset.univ.sup' Finset.univ_nonempty
+        (fun s => selectedSampleBatteryObjective bp δ1C soc0 η wC samples s (P_s s)) ≤
+      riskAverseBatteryObjective bp δ1C soc0 η wC samples P_mm := by
+  refine Finset.sup'_le Finset.univ_nonempty _ fun s _ => ?_
+  calc selectedSampleBatteryObjective bp δ1C soc0 η wC samples s (P_s s)
+      ≤ selectedSampleBatteryObjective bp δ1C soc0 η wC samples s P_mm := hmin_s s hP_mm
+    _ ≤ riskAverseBatteryObjective bp δ1C soc0 η wC samples P_mm :=
+        selectedSampleBatteryObjective_le_riskAverseBatteryObjective
+          bp δ1C soc0 η wC samples s P_mm
+
 /-- Worst-case scenario bridge: `riskAverseBatteryObjective` equals `multiObjective` evaluated at
 the sample selected by `worstCaseSampleIdx`. -/
 theorem riskAverseBatteryObjective_eq_worstCase (bp : BatteryParams) (δ1C : ℝ → ℝ)
@@ -157,7 +271,7 @@ theorem riskAverseBatteryObjective_eq_worstCase (bp : BatteryParams) (δ1C : ℝ
     riskAverseBatteryObjective bp δ1C soc0 η wC samples P =
       multiObjective bp δ1C soc0 η wC
         (samples (worstCaseSampleIdx (multiObjective bp δ1C soc0 η wC) samples P)) P := by
-  rw [riskAverseBatteryObjective_def, worstCaseSampleIdx_spec]
+  rw [riskAverseBatteryObjective_def bp, worstCaseSampleIdx_spec]
 
 /-- At `wC = 0`, `riskAverseBatteryObjective` collapses identically to `totalDegradation` for every
 price forecast ensemble `samples`. -/
@@ -166,7 +280,7 @@ theorem riskAverseBatteryObjective_zero_weight (bp : BatteryParams) (δ1C : ℝ 
     (soc0 η : ℝ) {T ns : ℕ} (samples : Fin (ns + 1) → Fin T → ℝ) (P : Fin T → ℝ) :
     riskAverseBatteryObjective bp δ1C soc0 η 0 samples P =
       totalDegradation bp δ1C soc0 P := by
-  rw [riskAverseBatteryObjective_eq_worstCase, multiObjective_zero_weight]
+  rw [riskAverseBatteryObjective_eq_worstCase bp, multiObjective_zero_weight]
 
 /-- At the idle schedule `0`, `riskAverseBatteryObjective` vanishes for all parameters and
 samples. -/
@@ -174,7 +288,7 @@ samples. -/
 theorem riskAverseBatteryObjective_zero_schedule (bp : BatteryParams) (δ1C : ℝ → ℝ)
     (soc0 η wC : ℝ) {T ns : ℕ} (samples : Fin (ns + 1) → Fin T → ℝ) :
     riskAverseBatteryObjective bp δ1C soc0 η wC samples 0 = 0 := by
-  rw [riskAverseBatteryObjective_eq_worstCase, multiObjective_zero_schedule]
+  rw [riskAverseBatteryObjective_eq_worstCase bp, multiObjective_zero_schedule]
 
 /-- When the GP predicted price mean appears among `samples`, `avgBatteryObjective` is bounded above
 by `riskAverseBatteryObjective`. -/
@@ -187,7 +301,7 @@ theorem avgBatteryObjective_le_riskAverseBatteryObjective (bp : BatteryParams) (
     (P : Fin T → ℝ) :
     avgBatteryObjective bp δ1C soc0 η wC priorMean kp hTrain hTest eObs P ≤
       riskAverseBatteryObjective bp δ1C soc0 η wC samples P := by
-  rw [avgBatteryObjective_def, riskAverseBatteryObjective_def]
+  rw [avgBatteryObjective_def bp δ1C soc0 η wC priorMean kp, riskAverseBatteryObjective_def]
   exact avgConsumerObjective_le_riskAverseObjective (multiObjective bp δ1C soc0 η wC) _
     samples hmem P
 
@@ -279,7 +393,7 @@ theorem isEfficient_of_isMinOn_avgBatteryObjective (bp : BatteryParams) (δ1C : 
         (gpPricePosteriorMean priorMean (locallyPeriodicKernel kp) hTrain hTest eObs)) P := by
   apply isEfficient_batteryObjVec_of_isMinOn_multiObjective bp δ1C soc0 η hw _ hP
   intro Q hQ
-  simpa [avgBatteryObjective_eq_multiObjective] using hmin hQ
+  simpa [avgBatteryObjective_eq_multiObjective bp δ1C soc0 η wC priorMean kp] using hmin hQ
 
 /-- At `wC = 0`, the idle schedule `0` globally minimizes `avgBatteryObjective` on
 `feasibleScheduleSet` regardless of the GP price forecast. -/
@@ -338,9 +452,12 @@ theorem isMinOn_riskAverseBatteryObjective_zero_weight_iff {bp : BatteryParams}
       P = 0 := by
   constructor
   · intro hmin
-    have hle := (isMinOn_iff.mp hmin) 0 (isScheduleFeasible_zero hbp.pMax_pos.le hsoc0 T)
+    have hle := (isMinOn_iff.mp hmin) 0
+      ((mem_feasibleScheduleSet_iff bp soc0 T 0).mpr
+        (isScheduleFeasible_zero hbp.pMax_pos.le hsoc0 T))
     rw [riskAverseBatteryObjective_zero_schedule, riskAverseBatteryObjective_zero_weight] at hle
-    exact (totalDegradation_eq_zero_iff_of_feasible hbp hδ hsoc0 hP).mp
+    exact (totalDegradation_eq_zero_iff_of_feasible hbp hδ hsoc0
+      ((mem_feasibleScheduleSet_iff bp soc0 T P).mp hP)).mp
       (le_antisymm hle (totalDegradation_nonneg bp δ1C soc0 P))
   · rintro rfl
     exact isMinOn_riskAverseBatteryObjective_zero_weight bp δ1C soc0 η samples
@@ -383,15 +500,14 @@ noncomputable def penalizedMultiObjective (bp : BatteryParams) (δ1C : ℝ → �
 lemma penalizedMultiObjective_def (bp : BatteryParams) (δ1C : ℝ → ℝ)
     (soc0 η wC ρ : ℝ) {T : ℕ} (prices P : Fin T → ℝ) :
     penalizedMultiObjective bp δ1C soc0 η wC ρ prices P =
-      penalizedObjective (multiObjective bp δ1C soc0 η wC prices) bp soc0 ρ P :=
-  rfl
+      penalizedObjective (multiObjective bp δ1C soc0 η wC prices) bp soc0 ρ P := by rfl
 
 /-- Explicit additive expansion `multiObjective + ρ * quadPenalty`. -/
 lemma penalizedMultiObjective_eq (bp : BatteryParams) (δ1C : ℝ → ℝ)
     (soc0 η wC ρ : ℝ) {T : ℕ} (prices P : Fin T → ℝ) :
     penalizedMultiObjective bp δ1C soc0 η wC ρ prices P =
       multiObjective bp δ1C soc0 η wC prices P + ρ * quadPenalty bp soc0 P := by
-  rw [penalizedMultiObjective_def, penalizedObjective_def]
+  rw [penalizedMultiObjective_def bp, penalizedObjective_def]
 
 /-- On `feasibleScheduleSet`, `penalizedMultiObjective` equals `multiObjective`. -/
 @[simp]
@@ -685,7 +801,9 @@ theorem courant_penalizedMultiObjective_pareto_efficient {bp : BatteryParams}
   · obtain ⟨hfeas, hmin, hq_tend, hpen_tend⟩ :=
       courant_penalizedMultiObjective_clusterPt_isMinOn hp hδ hsoc0 η wC prices
         hρ_top hP_min hclust
-    refine ⟨hfeas, (quadPenalty_eq_zero_iff bp soc0 Pstar).mpr hfeas, hmin, ?_, hq_tend, hpen_tend⟩
+    have hfeas' := (mem_feasibleScheduleSet_iff bp soc0 T Pstar).mp hfeas
+    refine ⟨hfeas', (quadPenalty_eq_zero_iff bp soc0 Pstar).mpr hfeas', hmin, ?_, hq_tend,
+      hpen_tend⟩
     exact isEfficient_batteryObjVec_of_isMinOn_multiObjective bp δ1C soc0 η hw prices hfeas hmin
 
 /-- Unconditional existence of an unconstrained penalized minimizer sequence `P_seq` and a
@@ -776,12 +894,16 @@ theorem sonyUS18650V3_full_pipeline_witness :
     posSemidef_gpPosteriorCov_locallyPeriodic kp hTrainPos hTest
   have hμ0_e : gpPosteriorMean priorMean (locallyPeriodicKernel kp) hTrain hTest eObs 0 =
       40000 := by
-    have hint := gpPosteriorMean_eq_obs_of_mem_train priorMean hTrainPos hTest eObs
+    have hTrainCov : (covMat (locallyPeriodicKernel kp) hTrain hTrain).PosDef :=
+      (covMat_locallyPeriodicKernel_eq kp hTrain).symm ▸ hTrainPos
+    have hint := gpPosteriorMean_eq_obs_of_mem_train priorMean hTrainCov hTest eObs
       (i := 0) (j := 0) rfl
     simpa [eObs] using hint
   have hμ1_e : gpPosteriorMean priorMean (locallyPeriodicKernel kp) hTrain hTest eObs 1 =
       80000 := by
-    have hint := gpPosteriorMean_eq_obs_of_mem_train priorMean hTrainPos hTest eObs
+    have hTrainCov : (covMat (locallyPeriodicKernel kp) hTrain hTrain).PosDef :=
+      (covMat_locallyPeriodicKernel_eq kp hTrain).symm ▸ hTrainPos
+    have hint := gpPosteriorMean_eq_obs_of_mem_train priorMean hTrainCov hTest eObs
       (i := 1) (j := 1) rfl
     simpa [eObs] using hint
   have hμ0 : μPrice 0 = 1 / 2 := by
@@ -798,7 +920,8 @@ theorem sonyUS18650V3_full_pipeline_witness :
     isScheduleFeasible_chargeAtThenDischarge hbp le_rfl hlt (by norm_num) (by norm_num [bp]) (by
       simp only [bp, sonyUS18650V3Params_deltaT, sonyUS18650V3Params_nominalPower]
       norm_num)
-  have hq_arb : quadPenalty bp 0 P_arb = 0 := (quadPenalty_eq_zero_iff bp 0 P_arb).mpr hfeas
+  have hq_arb : quadPenalty bp 0 P_arb = 0 :=
+    (quadPenalty_eq_zero_iff bp 0 P_arb).mpr ((mem_feasibleScheduleSet_iff bp 0 2 P_arb).mp hfeas)
   have hdeg : totalDegradation bp benchmarkCumDeg1C 0 P_arb < 1 / 50 := by
     rw [totalDegradation_chargeAtThenDischarge bp benchmarkCumDeg1C 0 hlt 5]
     have hx : (0 + 5 * bp.deltaT / bp.nominalPower) / 100 = 10 / 1591 := by
@@ -821,7 +944,8 @@ theorem sonyUS18650V3_full_pipeline_witness :
         hbp.nominalPower_pos.le]))
     have hpsi : psiScaling (currentRate bp 5) ≤ 1 := by
       have hlt1 : currentRate bp 5 < 1 := by
-        simpa [currentRate_def, bp] using sonyUS18650V3Params_maxCurrentRate_lt_one
+        simpa [currentRate_def, bp, BatteryParams.nominalPower_def] using
+          sonyUS18650V3Params_maxCurrentRate_lt_one
       exact (psiScaling_eq_of_mem_Icc (currentRate_nonneg hbp 5) hlt1.le).symm ▸ hlt1.le
     rw [abs_of_nonneg hnn]
     calc 2 * ((benchmarkCumDeg1C (0 + 5 * bp.deltaT / bp.nominalPower) - benchmarkCumDeg1C 0) *

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simona Boyadzhiyska, Dennis Clemens,
    Pranshu Gupta, Jonathan Rollin, "Ramsey Equivalence for Asymmetric Pairs of Graphs",
-   arXiv:2206.03898, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
+   arXiv:2206.03898v1, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,26 +23,24 @@ import Papers.arxiv_2206_03898.WovenProp
 # Suitable Caterpillars and Main Ramsey Equivalence Theorems
 
 This module formalizes the `2(s + 1)^2`-wovenness of `s`-suitable caterpillars
-(`paper.tex:623-675`) and Theorem 1.6 (`\label{thm:StarCaterpillar}`,
-`\label{thm:equivalentpairs}`, `paper.tex:216-222`) of Simona Boyadzhiyska, Dennis Clemens,
-Pranshu Gupta, and Jonathan Rollin, *Ramsey equivalence for asymmetric pairs of graphs*
-(`arXiv:2206.03898`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms.
+(`paper.tex:623-675`) and Theorem 1.6 (`paper.tex:216-222`) of Simona Boyadzhiyska, Dennis
+Clemens, Pranshu Gupta, and Jonathan Rollin, *Ramsey equivalence for asymmetric pairs of graphs*
+(`arXiv:2206.03898v1`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03898».suitableCaterpillar_isKWoven`: every `s`-suitable caterpillar is
+- `Papers.arxiv_2206_03898.suitableCaterpillar_isKWoven`: every `s`-suitable caterpillar is
   `2(s + 1)^2`-woven.
-- `Papers.«arxiv-2206.03898».thm_starCaterpillar`: Theorem 1.6(b) (`\label{thm:StarCaterpillar}`):
+- `Papers.arxiv_2206_03898.thm_starCaterpillar`: Theorem 1.6(b):
   for every star with at least two edges or suitable caterpillar `T`, `a ≥ 1`, `b ≥ 2`, and
   sufficiently large `t`, `(T, K_t) ~ (T, K_t · a K_b)`.
-- `Papers.«arxiv-2206.03898».thm_equivalentPairs`: Theorem 1.6 (`\label{thm:equivalentpairs}`),
-  bundling parts (a) and (b).
+- `Papers.arxiv_2206_03898.thm_equivalentPairs`: Theorem 1.6, bundling parts (a) and (b).
 
 ## Source correspondence
 
 - `paper.tex:623-675`: `suitableCaterpillar_isKWoven`.
-- `paper.tex:219-220` (`\label{thm:StarCaterpillar}`): `thm_starCaterpillar`.
-- `paper.tex:216-222` (`\label{thm:equivalentpairs}`): `thm_equivalentPairs`.
+- `paper.tex:219-220` (Theorem 1.6(b)): `thm_starCaterpillar`.
+- `paper.tex:216-222` (Theorem 1.6): `thm_equivalentPairs`.
 
 -/
 
@@ -657,11 +655,11 @@ theorem suitableCaterpillar_isKWoven {W : Type*} [Finite W] {T : SimpleGraph W} 
 
 end CaterpillarWoven
 
-/-! ### 2. Main Equivalence Theorems (`thm:StarCaterpillar` and `thm:equivalentpairs`) -/
+/-! ### 2. Main Equivalence Theorems (Theorem 1.6(a) and Theorem 1.6(b)) -/
 
 section MainTheorems
 
-/-- **Theorem 1.6(b)** (`\label{thm:StarCaterpillar}`, `paper.tex:219-220`): If `a ≥ 1`, `b ≥ 2`,
+/-- **Theorem 1.6(b)** (`paper.tex:219-220`): If `a ≥ 1`, `b ≥ 2`,
 and `T` is either a star with at least two edges or a suitable caterpillar, then for every
 sufficiently large `t`, `(T, K_t)` and `(T, K_t · a K_b)` are Ramsey equivalent. -/
 theorem thm_starCaterpillar {W : Type*} [Finite W] {T : SimpleGraph W} {a b : ℕ}
@@ -680,7 +678,7 @@ theorem thm_starCaterpillar {W : Type*} [Finite W] {T : SimpleGraph W} {a b : �
     refine ⟨4 * (2 * (s + 1) ^ 2) + 2 * (edgeRamseyNumber₂ T (⊤ : SimpleGraph (Fin (b - 1))) +
       (a - 1) * (b - 1)) + (a - 1), fun t ht ↦ prop_woven hkw ha hb ht⟩
 
-/-- **Theorem 1.6** (`\label{thm:equivalentpairs}`, `paper.tex:216-222`):
+/-- **Theorem 1.6** (`paper.tex:216-222`):
 (a) For all `s ≥ 2` and `t ≥ 3`, `(K_{1, s}, K_t) ~ (K_{1, s}, K_t · K_2)`.
 (b) For all `a ≥ 1`, `b ≥ 2`, and every star with at least two edges or suitable caterpillar `T`,
 `(T, K_t) ~ (T, K_t · a K_b)` for all sufficiently large `t`. -/

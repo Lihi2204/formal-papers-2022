@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Ivan Oseledets,
-   "Spectral Neural Operators", arXiv:2205.10573 (v1), https://arxiv.org/abs/2205.10573.
+   "Spectral Neural Operators", arXiv:2205.10573 (v2), https://arxiv.org/abs/2205.10573.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.NumericalAnalysis.NeuralNetwork.Operations
 public import Papers.arxiv_2205_10573.AliasingParseval
 
 import PaperLib.Analysis.Fourier.CosineSeries
@@ -23,7 +24,7 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 Exact Chebyshev-`T` expansion of `NeuralNetwork.relu` on `[-1, 1]`, uniform pointwise convergence of
 its cosine and Chebyshev series, and exact Chebyshev and Fourier mode extraction for rectified
 modes `relu(T_N(x))` and `relu(cos(π N x))` from V. Fanaskov and I. Oseledets, *Spectral Neural
-Operators* (`arXiv:2205.10573v1`):
+Operators* (`arXiv:2205.10573v2`):
 
 1. **Chebyshev coefficients & series of `relu`**: `reluChebyshevCoeff` (`p_0 = 1 / π`,
    `p_1 = 1 / 2`, `p_i = (2 / π) cos(π i / 2) / (1 - i^2)` for `i ≥ 2`), vanishing of odd modes
@@ -47,16 +48,16 @@ Operators* (`arXiv:2205.10573v1`):
 
 ## Source correspondence
 
-* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v1`
+* V. Fanaskov and I. Oseledets, *Spectral Neural Operators*, `arXiv:2205.10573v2`
   (`https://arxiv.org/abs/2205.10573`, CC0 1.0): Section 3.1 and
-  Appendix A (`\label{appendix:aliasing_and_relu}`, Eqs. (14)–(17)).
+  Appendix A (Aliasing and ReLU, Eqs. (12)–(13)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_10573
 
@@ -69,6 +70,7 @@ section ReluChebyshevSeries
 
 /-- Explicit Chebyshev-`T` coefficients `p_i` of `NeuralNetwork.relu` on `[-1, 1]`:
 `p_0 = 1 / π`, `p_1 = 1 / 2`, and `p_i = (2 / π) cos(π i / 2) / (1 - i^2)` for `i ≥ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reluChebyshevCoeff (i : ℕ) : ℝ :=
   if i = 0 then 1 / Real.pi
   else if i = 1 then 1 / 2
@@ -79,15 +81,15 @@ theorem reluChebyshevCoeff_def (i : ℕ) :
     reluChebyshevCoeff i =
       if i = 0 then 1 / Real.pi
       else if i = 1 then 1 / 2
-      else (2 / Real.pi) * Real.cos (Real.pi * (i : ℝ) / 2) / (1 - (i : ℝ) ^ 2) := rfl
+      else (2 / Real.pi) * Real.cos (Real.pi * (i : ℝ) / 2) / (1 - (i : ℝ) ^ 2) := by rfl
 
 /-- Zeroth Chebyshev coefficient `p_0 = 1 / π` of `relu`. -/
 @[simp, grind =]
-theorem reluChebyshevCoeff_zero : reluChebyshevCoeff 0 = 1 / Real.pi := rfl
+theorem reluChebyshevCoeff_zero : reluChebyshevCoeff 0 = 1 / Real.pi := by rfl
 
 /-- First Chebyshev coefficient `p_1 = 1 / 2` of `relu`. -/
 @[simp, grind =]
-theorem reluChebyshevCoeff_one : reluChebyshevCoeff 1 = 1 / 2 := rfl
+theorem reluChebyshevCoeff_one : reluChebyshevCoeff 1 = 1 / 2 := by rfl
 
 /-- Closed-form expression for `reluChebyshevCoeff i` when `2 ≤ i`. -/
 theorem reluChebyshevCoeff_of_two_le {i : ℕ} (hi : 2 ≤ i) :

@@ -33,7 +33,7 @@ around `w₀ = -1 / 4` and `0`.
 
 * `Papers.arxiv_2208_03001.cubeTrapField_partialDerivs`: exact partial derivatives of
   `cubeTrapField b I B₀` at every point in `(-|b|, |b|)³`.
-* `Papers.arxiv_2208_03001.cubeTrap_gHolo`, `cubeTrap_gpHolo`: normalized holomorphic
+* `Papers.arxiv_2208_03001.cubeTrapGHolo`, `cubeTrapGpHolo`: normalized holomorphic
   four-wire function `-4 w³ / (w⁴ + 4)` and its complex derivative.
 * `Papers.arxiv_2208_03001.cubeTrap_g_coord_jets`,
   `Papers.arxiv_2208_03001.cubeTrap_gp_coord_jets`: 3D second-order real and imaginary
@@ -58,27 +58,27 @@ open scoped Topology
 section ComplexHoloJets
 
 /-- Normalized holomorphic Biot-Savart function `w ↦ -4 w³ / (w⁴ + 4)` for `b = 1, I = 1`. -/
-noncomputable def cubeTrap_gHolo (w : ℂ) : ℂ := -4 * w ^ 3 / (w ^ 4 + 4)
+noncomputable def cubeTrapGHolo (w : ℂ) : ℂ := -4 * w ^ 3 / (w ^ 4 + 4)
 
 theorem cubeTrap_gHolo_def (w : ℂ) :
-    cubeTrap_gHolo w = -4 * w ^ 3 / (w ^ 4 + 4) := by rfl
+    cubeTrapGHolo w = -4 * w ^ 3 / (w ^ 4 + 4) := by rfl
 
-/-- Complex derivative `w ↦ -4 w² (12 - w⁴) / (w⁴ + 4)²` of `cubeTrap_gHolo`. -/
-noncomputable def cubeTrap_gpHolo (w : ℂ) : ℂ := -4 * w ^ 2 * (12 - w ^ 4) / (w ^ 4 + 4) ^ 2
+/-- Complex derivative `w ↦ -4 w² (12 - w⁴) / (w⁴ + 4)²` of `cubeTrapGHolo`. -/
+noncomputable def cubeTrapGpHolo (w : ℂ) : ℂ := -4 * w ^ 2 * (12 - w ^ 4) / (w ^ 4 + 4) ^ 2
 
 theorem cubeTrap_gpHolo_def (w : ℂ) :
-    cubeTrap_gpHolo w = -4 * w ^ 2 * (12 - w ^ 4) / (w ^ 4 + 4) ^ 2 := by rfl
+    cubeTrapGpHolo w = -4 * w ^ 2 * (12 - w ^ 4) / (w ^ 4 + 4) ^ 2 := by rfl
 
 theorem fourWireHolo_eq_I_mul_gHolo (w : ℂ) :
-    fourWireHolo 1 1 w = Complex.I * cubeTrap_gHolo w := by
+    fourWireHolo 1 1 w = Complex.I * cubeTrapGHolo w := by
   rw [fourWireHolo_def, cubeTrap_gHolo_def]; push_cast; ring
 
 theorem fourWireHoloDeriv_eq_I_mul_gpHolo (w : ℂ) :
-    fourWireHoloDeriv 1 1 w = Complex.I * cubeTrap_gpHolo w := by
+    fourWireHoloDeriv 1 1 w = Complex.I * cubeTrapGpHolo w := by
   rw [fourWireHoloDeriv_def, cubeTrap_gpHolo_def]; push_cast; ring
 
 theorem fourWireHolo_I_mul_eq (w : ℂ) :
-    fourWireHolo 1 1 (Complex.I * w) = cubeTrap_gHolo w := by
+    fourWireHolo 1 1 (Complex.I * w) = cubeTrapGHolo w := by
   rw [fourWireHolo_eq_I_mul_gHolo, cubeTrap_gHolo_def]
   have hi2 : Complex.I ^ 2 = -1 := Complex.I_sq
   have hi3 : Complex.I ^ 3 = -Complex.I := by
@@ -93,7 +93,7 @@ theorem fourWireHolo_I_mul_eq (w : ℂ) :
     _ = -4 * w ^ 3 / (w ^ 4 + 4) := by rw [hi2]; ring
 
 theorem fourWireHoloDeriv_I_mul_eq (w : ℂ) :
-    fourWireHoloDeriv 1 1 (Complex.I * w) = -Complex.I * cubeTrap_gpHolo w := by
+    fourWireHoloDeriv 1 1 (Complex.I * w) = -Complex.I * cubeTrapGpHolo w := by
   rw [fourWireHoloDeriv_eq_I_mul_gpHolo, cubeTrap_gpHolo_def, cubeTrap_gpHolo_def]
   have hi2 : Complex.I ^ 2 = -1 := Complex.I_sq
   have hi4 : Complex.I ^ 4 = 1 := by
@@ -127,7 +127,7 @@ private noncomputable def ta2 : ℝ := 802160896 / 1076890625
 private noncomputable def ta3 : ℝ := -(1066258136064 / 1103812890625)
 
 private lemma gHolo_jet_w0 :
-    (fun z : ℂ ↦ cubeTrap_gHolo (-(1 / 4 : ℂ) + z) -
+    (fun z : ℂ ↦ cubeTrapGHolo (-(1 / 4 : ℂ) + z) -
       ((ta0 : ℂ) + (ta1 : ℂ) * z + (ta2 : ℂ) * z ^ 2)) =o[𝓝 (0 : ℂ)] fun z ↦ ‖z‖ ^ 2 := by
   let Q : ℂ → ℂ := fun z ↦ (-(1 / 4 : ℂ) + z) ^ 4 + 4
   have hQ0 : Q 0 = 1025 / 256 := by dsimp only [Q]; norm_num
@@ -164,7 +164,7 @@ private lemma gHolo_jet_w0 :
     rw [Real.norm_of_nonneg zero_le_one, mul_one, norm_inv, ← one_div, div_le_iff₀ (by linarith)]
     linarith
   have heq : ∀ᶠ z in 𝓝 (0 : ℂ),
-      cubeTrap_gHolo (-(1 / 4 : ℂ) + z) - ((ta0 : ℂ) + (ta1 : ℂ) * z + (ta2 : ℂ) * z ^ 2) =
+      cubeTrapGHolo (-(1 / 4 : ℂ) + z) - ((ta0 : ℂ) + (ta1 : ℂ) * z + (ta2 : ℂ) * z ^ 2) =
         -(Q z)⁻¹ * (z ^ 3 * R z) := by
     filter_upwards [hQ_near] with z hz
     have hne : Q z ≠ 0 := by intro h0; rw [h0, norm_zero] at hz; norm_num at hz
@@ -180,7 +180,7 @@ private lemma gHolo_jet_w0 :
   exact hprod.congr' (heq.mono fun z hz ↦ hz.symm) EventuallyEq.rfl
 
 private lemma gpHolo_jet_w0 :
-    (fun z : ℂ ↦ cubeTrap_gpHolo (-(1 / 4 : ℂ) + z) -
+    (fun z : ℂ ↦ cubeTrapGpHolo (-(1 / 4 : ℂ) + z) -
       ((ta1 : ℂ) + 2 * (ta2 : ℂ) * z + 3 * (ta3 : ℂ) * z ^ 2)) =o[𝓝 (0 : ℂ)]
       fun z ↦ ‖z‖ ^ 2 := by
   let Q : ℂ → ℂ := fun z ↦ (-(1 / 4 : ℂ) + z) ^ 4 + 4
@@ -226,7 +226,7 @@ private lemma gpHolo_jet_w0 :
       div_le_iff₀ (by positivity)]
     nlinarith
   have heq : ∀ᶠ z in 𝓝 (0 : ℂ),
-      cubeTrap_gpHolo (-(1 / 4 : ℂ) + z) -
+      cubeTrapGpHolo (-(1 / 4 : ℂ) + z) -
         ((ta1 : ℂ) + 2 * (ta2 : ℂ) * z + 3 * (ta3 : ℂ) * z ^ 2) =
         -(Q z ^ 2)⁻¹ * (z ^ 3 * R z) := by
     filter_upwards [hQ_near] with z hz
@@ -243,7 +243,7 @@ private lemma gpHolo_jet_w0 :
   simp only [one_mul, mul_one] at hprod
   exact hprod.congr' (heq.mono fun z hz ↦ hz.symm) EventuallyEq.rfl
 
-private lemma gHolo_jet_zero : cubeTrap_gHolo =o[𝓝 (0 : ℂ)] fun z ↦ ‖z‖ ^ 2 := by
+private lemma gHolo_jet_zero : cubeTrapGHolo =o[𝓝 (0 : ℂ)] fun z ↦ ‖z‖ ^ 2 := by
   have hQ_near : ∀ᶠ z in 𝓝 (0 : ℂ), (2 : ℝ) ≤ ‖z ^ 4 + 4‖ := by
     filter_upwards [Metric.ball_mem_nhds (0 : ℂ) one_pos] with z hz
     rw [Metric.mem_ball, dist_zero_right] at hz
@@ -258,13 +258,13 @@ private lemma gHolo_jet_zero : cubeTrap_gHolo =o[𝓝 (0 : ℂ)] fun z ↦ ‖z�
     rw [Real.norm_of_nonneg zero_le_one, mul_one, norm_div, norm_neg, Complex.norm_ofNat,
       div_le_iff₀ (by linarith)]
     linarith
-  have heq : cubeTrap_gHolo = fun z ↦ ((-4 : ℂ) / (z ^ 4 + 4)) * z ^ 3 := by
+  have heq : cubeTrapGHolo = fun z ↦ ((-4 : ℂ) / (z ^ 4 + 4)) * z ^ 3 := by
     ext z; rw [cubeTrap_gHolo_def]; ring
   rw [heq]
   simpa using hdiv.mul_isLittleO complex_pow_three_isLittleO
 
 private lemma gpHolo_jet_zero :
-    (fun z : ℂ ↦ cubeTrap_gpHolo z - (-3 * z ^ 2)) =o[𝓝 (0 : ℂ)] fun z ↦ ‖z‖ ^ 2 := by
+    (fun z : ℂ ↦ cubeTrapGpHolo z - (-3 * z ^ 2)) =o[𝓝 (0 : ℂ)] fun z ↦ ‖z‖ ^ 2 := by
   have hQ_near : ∀ᶠ z in 𝓝 (0 : ℂ), (2 : ℝ) ≤ ‖z ^ 4 + 4‖ := by
     filter_upwards [Metric.ball_mem_nhds (0 : ℂ) one_pos] with z hz
     rw [Metric.mem_ball, dist_zero_right] at hz
@@ -274,7 +274,7 @@ private lemma gpHolo_jet_zero :
     have h4 : ‖(4 : ℂ)‖ = 4 := by norm_num
     linarith
   have heq : ∀ᶠ z in 𝓝 (0 : ℂ),
-      cubeTrap_gpHolo z - (-3 * z ^ 2) =
+      cubeTrapGpHolo z - (-3 * z ^ 2) =
         z ^ 3 * (z ^ 3 * ((3 * z ^ 4 + 28) / (z ^ 4 + 4) ^ 2)) := by
     filter_upwards [hQ_near] with z hz
     have hne : z ^ 4 + 4 ≠ 0 := by intro h0; rw [h0, norm_zero] at hz; norm_num at hz
@@ -413,28 +413,28 @@ private lemma sq_d1_d2 (d : EuclideanSpace ℝ (Fin 3)) :
     _ = ((d 1 ^ 2 - d 2 ^ 2 : ℝ) : ℂ) + Complex.I * ((2 * d 1 * d 2 : ℝ) : ℂ) := by
         rw [hi2]; push_cast; ring
 
-/-- Second-order 3D coordinate jets of `cubeTrap_gHolo` around `(-1 / 4, 0, 0)`. -/
+/-- Second-order 3D coordinate jets of `cubeTrapGHolo` around `(-1 / 4, 0, 0)`. -/
 theorem cubeTrap_g_coord_jets :
     (fun d : EuclideanSpace ℝ (Fin 3) ↦
-      (cubeTrap_gHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)))).re -
+      (cubeTrapGHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)))).re -
         (16 / 1025 - (196544 / 1050625) * d 0 + (802160896 / 1076890625) * d 0 ^ 2 -
           (802160896 / 1076890625) * d 1 ^ 2)) =o[𝓝 0] (fun d ↦ ‖d‖ ^ 2) ∧
     (fun d : EuclideanSpace ℝ (Fin 3) ↦
-      (cubeTrap_gHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)))).im -
+      (cubeTrapGHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)))).im -
         (-(196544 / 1050625) * d 1 + 2 * (802160896 / 1076890625) * (d 0 * d 1))) =o[𝓝 0]
       (fun d ↦ ‖d‖ ^ 2) ∧
     (fun d : EuclideanSpace ℝ (Fin 3) ↦
-      (cubeTrap_gHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ)))).re -
+      (cubeTrapGHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ)))).re -
         (16 / 1025 - (196544 / 1050625) * d 0 + (802160896 / 1076890625) * d 0 ^ 2 -
           (802160896 / 1076890625) * d 2 ^ 2)) =o[𝓝 0] (fun d ↦ ‖d‖ ^ 2) ∧
     (fun d : EuclideanSpace ℝ (Fin 3) ↦
-      (cubeTrap_gHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ)))).im -
+      (cubeTrapGHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ)))).im -
         ((196544 / 1050625) * d 2 - 2 * (802160896 / 1076890625) * (d 0 * d 2))) =o[𝓝 0]
       (fun d ↦ ‖d‖ ^ 2) ∧
     (fun d : EuclideanSpace ℝ (Fin 3) ↦
-      (cubeTrap_gHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ))).re) =o[𝓝 0] (fun d ↦ ‖d‖ ^ 2) ∧
+      (cubeTrapGHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ))).re) =o[𝓝 0] (fun d ↦ ‖d‖ ^ 2) ∧
     (fun d : EuclideanSpace ℝ (Fin 3) ↦
-      (cubeTrap_gHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ))).im) =o[𝓝 0] (fun d ↦ ‖d‖ ^ 2) := by
+      (cubeTrapGHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ))).im) =o[𝓝 0] (fun d ↦ ‖d‖ ^ 2) := by
   have hz_jet := comp_isLittleO_proj norm_d0_d1_le (by simp) cont_d0_d1 gHolo_jet_w0
   have hy_jet := comp_isLittleO_proj norm_d0_neg_d2_le (by simp) cont_d0_neg_d2 gHolo_jet_w0
   have hx_jet := comp_isLittleO_proj norm_d1_d2_le (by simp) cont_d1_d2
@@ -459,35 +459,35 @@ theorem cubeTrap_g_coord_jets :
   · simpa using complex_re_isLittleO hx_jet
   · simpa using complex_im_isLittleO hx_jet
 
-/-- Second-order 3D coordinate jets of `cubeTrap_gpHolo` around `(-1 / 4, 0, 0)`. -/
+/-- Second-order 3D coordinate jets of `cubeTrapGpHolo` around `(-1 / 4, 0, 0)`. -/
 theorem cubeTrap_gp_coord_jets :
     (fun d : EuclideanSpace ℝ (Fin 3) ↦
-      (cubeTrap_gpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)))).re -
+      (cubeTrapGpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)))).re -
         (-(196544 / 1050625) + 2 * (802160896 / 1076890625) * d 0 +
           3 * (-(1066258136064 / 1103812890625)) * d 0 ^ 2 -
           3 * (-(1066258136064 / 1103812890625)) * d 1 ^ 2)) =o[𝓝 0]
       (fun d ↦ ‖d‖ ^ 2) ∧
     (fun d : EuclideanSpace ℝ (Fin 3) ↦
-      (cubeTrap_gpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)))).im -
+      (cubeTrapGpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) + Complex.I * (d 1 : ℂ)))).im -
         (2 * (802160896 / 1076890625) * d 1 +
           6 * (-(1066258136064 / 1103812890625)) * (d 0 * d 1))) =o[𝓝 0]
       (fun d ↦ ‖d‖ ^ 2) ∧
     (fun d : EuclideanSpace ℝ (Fin 3) ↦
-      (cubeTrap_gpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ)))).re -
+      (cubeTrapGpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ)))).re -
         (-(196544 / 1050625) + 2 * (802160896 / 1076890625) * d 0 +
           3 * (-(1066258136064 / 1103812890625)) * d 0 ^ 2 -
           3 * (-(1066258136064 / 1103812890625)) * d 2 ^ 2)) =o[𝓝 0]
       (fun d ↦ ‖d‖ ^ 2) ∧
     (fun d : EuclideanSpace ℝ (Fin 3) ↦
-      (cubeTrap_gpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ)))).im -
+      (cubeTrapGpHolo (-(1 / 4 : ℂ) + ((d 0 : ℂ) - Complex.I * (d 2 : ℂ)))).im -
         (-2 * (802160896 / 1076890625) * d 2 -
           6 * (-(1066258136064 / 1103812890625)) * (d 0 * d 2))) =o[𝓝 0]
       (fun d ↦ ‖d‖ ^ 2) ∧
     (fun d : EuclideanSpace ℝ (Fin 3) ↦
-      (cubeTrap_gpHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ))).re -
+      (cubeTrapGpHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ))).re -
         (-3 * d 1 ^ 2 + 3 * d 2 ^ 2)) =o[𝓝 0] (fun d ↦ ‖d‖ ^ 2) ∧
     (fun d : EuclideanSpace ℝ (Fin 3) ↦
-      (cubeTrap_gpHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ))).im -
+      (cubeTrapGpHolo ((d 1 : ℂ) + Complex.I * (d 2 : ℂ))).im -
         (-6 * (d 1 * d 2))) =o[𝓝 0] (fun d ↦ ‖d‖ ^ 2) := by
   have hz_jet := comp_isLittleO_proj norm_d0_d1_le (by simp) cont_d0_d1 gpHolo_jet_w0
   have hy_jet := comp_isLittleO_proj norm_d0_neg_d2_le (by simp) cont_d0_neg_d2 gpHolo_jet_w0
@@ -570,13 +570,13 @@ differentiable and its spatial partial derivatives are given explicitly by the t
 Cauchy-Riemann rotated four-wire holomorphic derivatives. -/
 theorem cubeTrapField_partialDerivs (b I : ℝ) (B₀ : EuclideanSpace ℝ (Fin 3))
     {x : EuclideanSpace ℝ (Fin 3)} (hx : ∀ k : Fin 3, |x k| < |b|) :
-    let hx' := fourWireHoloDeriv b I (e2ToComplex !₂[x 1, x 2])
+    (let hx' := fourWireHoloDeriv b I (e2ToComplex !₂[x 1, x 2])
     let hy' := fourWireHoloDeriv b I (e2ToComplex !₂[x 2, x 0])
     let hz' := fourWireHoloDeriv b I (e2ToComplex !₂[x 0, x 1])
     DifferentiableAt ℝ (cubeTrapField b I B₀) x ∧
     partialDeriv 0 (cubeTrapField b I B₀) x = !₂[hz'.re - hy'.re, -hz'.im, -hy'.im] ∧
     partialDeriv 1 (cubeTrapField b I B₀) x = !₂[-hz'.im, -hz'.re + hx'.re, -hx'.im] ∧
-    partialDeriv 2 (cubeTrapField b I B₀) x = !₂[-hy'.im, -hx'.im, -hx'.re + hy'.re] := by
+    partialDeriv 2 (cubeTrapField b I B₀) x = !₂[-hy'.im, -hx'.im, -hx'.re + hy'.re]) := by
   intro hx' hy' hz'
   have hx_ne (u v : ℝ) (hu : |u| < |b|) (hv : |v| < |b|) :
       (e2ToComplex !₂[u, v]) ^ 4 + 4 * (b : ℂ) ^ 4 ≠ 0 := by

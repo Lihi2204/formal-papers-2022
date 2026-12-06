@@ -25,7 +25,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 This module establishes the first half of the extremal analysis for two-edge-colored `n`-fit
 graphs admitting a monochromatic cross-bipartite pair `(V₁, V₂)` of size `≈ 0.99 * n` in
 Tomasz Łuczak, Joanna Polcyn, and Zahra Rahimi, *On the restricted size Ramsey number for a pair
-of cycles* (`arXiv:2208.08350`, Section 5):
+of cycles* (`arXiv:2208.08350v1`, Section 5):
 
 - Degree concentration into `V₁` and `V₂` outside at most one special vertex (`claim_degree`).
 - Pseudorandomness-to-uniformity and cross-pair strong uniformity for `n`-fit color subgraphs
@@ -49,11 +49,11 @@ of cycles* (`arXiv:2208.08350`, Section 5):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.08350`), Section 5:
-  -  (lines 639–666): `claim_degree`.
-  -  (lines 676–687): `isStronglyUniform_of_isNFit_cross`,
+- `main.tex` (`arXiv:2208.08350v1`), Section 5:
+  - Claim 5.1 (lines 639–666): `claim_degree`.
+  - Claim 5.2 (lines 676–687): `isStronglyUniform_of_isNFit_cross`,
     `claim_bluecycle`.
-  - Equation `\eqref{eq:wi}` and lines 689–716: `redDenseSet`,
+  - Eq. (5.1) and lines 689–716: `redDenseSet`,
     `redDenseSet_structure_of_no_blue_hub`, `exists_short_red_cycle_of_isNFit`,
     `exists_external_base_red_cycle_of_isNFit`.
 

@@ -40,15 +40,17 @@ the deterministic operator extrapolation telescoping inequality for `arXiv:2205.
 
 ## Source correspondence
 
-- `Automatica_OE_AggregativeGame_0301.tex` (`arXiv:2205.07003`):
-  - Section 3.1 (`\eqref{def-zeta}`): `gradNoise`.
-  - Section 3.2 (`\eqref{def-vek}`): `consensusError`.
-  - Section 4.1 (`\label{lemr}`, `\eqref{property-D}`, `\eqref{property-Dhat}`,
-    `\eqref{low-bdd}`): `bregmanDiv_ge_half_norm_sq`, `jointBregmanDiv_ge_half_norm_sq`,
+- `Automatica_OE_AggregativeGame_0301.tex` (`arXiv:2205.07003v1`):
+  - Section 3.1 (`Automatica_OE_AggregativeGame_0301.tex:458`, Eq. (11)): `gradNoise`.
+  - Section 3.2 (`Automatica_OE_AggregativeGame_0301.tex:504`, Eq. (18)): `consensusError`.
+  - Section 4.1 (`Automatica_OE_AggregativeGame_0301.tex:589-635`, Lemma 2, Eqs. (24)--(26),
+    (30)): `bregmanDiv_ge_half_norm_sq`, `jointBregmanDiv_ge_half_norm_sq`,
     `bregman_optimality_step_le`, `deterministic_oe_telescope`.
-  - Section 4.3 (`\eqref{bf-F}`, line 956): `algTrajectory_mem_jointStrategySet`,
-    `norm_localAggOperator_le_gradBound`, `norm_x_sub_x_succ_le`.
-  - Section 4.4 (`\eqref{bd-varek2}`): `consensusError_nonneg`, `consensusError_le`.
+  - Section 4.3 (`Automatica_OE_AggregativeGame_0301.tex:929,956`):
+    `algTrajectory_mem_jointStrategySet`, `norm_localAggOperator_le_gradBound`,
+    `norm_x_sub_x_succ_le`.
+  - Section 4.4 (`Automatica_OE_AggregativeGame_0301.tex:968`): `consensusError_nonneg`,
+    `consensusError_le`.
 
 ## Formalization Notes
 
@@ -67,7 +69,7 @@ namespace Papers.arxiv_2205_07003
 section BregmanBounds
 
 /-- Quadratic lower bound $D(x_i, y_i) \ge \frac{1}{2} \|x_i - y_i\|^2$ for a $1$-strongly
-convex differentiable regularizer $h$ (`\eqref{property-D}`). -/
+convex differentiable regularizer $h$ (`Automatica_OE_AggregativeGame_0301.tex:592`, Eq. (24)). -/
 theorem bregmanDiv_ge_half_norm_sq {m : ℕ} {h : StrategySpace m → ℝ}
     (hh_sc : StrongConvexOn Set.univ 1 h) (hh_diff : ContDiff ℝ 1 h)
     (xi yi : StrategySpace m) :
@@ -79,7 +81,8 @@ theorem bregmanDiv_ge_half_norm_sq {m : ℕ} {h : StrategySpace m → ℝ}
   exact h1
 
 /-- Joint quadratic lower bound $\widehat{D}(\mathbf{x}, \mathbf{y}) \ge
-\frac{1}{2} \|\mathbf{x} - \mathbf{y}\|^2$ (`\eqref{property-Dhat}`). -/
+\frac{1}{2} \|\mathbf{x} - \mathbf{y}\|^2$
+(`Automatica_OE_AggregativeGame_0301.tex:604`, Eq. (26)). -/
 theorem jointBregmanDiv_ge_half_norm_sq {N m : ℕ} {h : StrategySpace m → ℝ}
     (hh_sc : StrongConvexOn Set.univ 1 h) (hh_diff : ContDiff ℝ 1 h)
     (x y : JointStrategy N m) :
@@ -88,8 +91,8 @@ theorem jointBregmanDiv_ge_half_norm_sq {N m : ℕ} {h : StrategySpace m → ℝ
   refine Finset.sum_le_sum fun i _ ↦ ?_
   exact bregmanDiv_ge_half_norm_sq hh_sc hh_diff (x i) (y i)
 
-/-- Three-point optimality inequality `\eqref{low-bdd}` for the mirror-descent strategy update
-`\eqref{alg-strategy0}`: for every $x_i \in X_i$,
+/-- Three-point optimality inequality (`Automatica_OE_AggregativeGame_0301.tex:594`, Eq. (25))
+for the mirror-descent strategy update (Eq. (9)): for every $x_i \in X_i$,
 $\alpha \langle (1 + \lambda) q_i - \lambda q_{i,\mathrm{prev}}, x_{i,\mathrm{next}} - x_i \rangle
 + D(x_{i,\mathrm{curr}}, x_{i,\mathrm{next}}) \le
 D(x_{i,\mathrm{curr}}, x_i) - D(x_{i,\mathrm{next}}, x_i)$. -/
@@ -153,7 +156,7 @@ theorem algTrajectory_mem_jointStrategySet {N m : ℕ} {X : Fin N → Set (Strat
     cases k with
     | zero => exact halg.init_mem
     | succ k =>
-      rw [halg.strategy_step (k + 1) (Nat.succ_pos k)]
+      rw [halg.strategy_step (k + 1) (Nat.succ_pos k), mem_jointStrategySet]
       intro i
       rw [algStrategyUpdate_apply]
       exact Optimization.bregmanProx_mem _ _ _ (hgame.compact i) (hgame.nonempty i)
@@ -166,7 +169,8 @@ private lemma bddAbove_norm_pseudoGradComponent {N m : ℕ}
     (hgame : IsValidPayoffGame X f) (hlip : IsLipschitzGame X f L Lf R) (i : Fin N) :
     BddAbove ((fun x ↦ ‖pseudoGradComponent f x i‖) '' jointStrategySet X) := by
   let x₀ : JointStrategy N m := WithLp.toLp 2 (fun j ↦ (hgame.nonempty j).some)
-  have hx₀ : x₀ ∈ jointStrategySet X := fun j ↦ (hgame.nonempty j).some_mem
+  have hx₀ : x₀ ∈ jointStrategySet X :=
+    mem_jointStrategySet.mpr fun j ↦ (hgame.nonempty j).some_mem
   let B₀ : ℝ := ‖pseudoGrad f x₀‖ +
     L * Real.sqrt (∑ j : Fin N, (2 * playerBound (X j)) ^ 2)
   refine ⟨B₀, ?_⟩
@@ -185,8 +189,10 @@ private lemma bddAbove_norm_pseudoGradComponent {N m : ℕ}
     refine Real.sqrt_le_sqrt ?_
     rw [PiLp.norm_sq_eq_of_L2]
     refine Finset.sum_le_sum fun j _ ↦ ?_
-    have hj1 : ‖y j‖ ≤ playerBound (X j) := norm_le_playerBound (hgame.compact j) (hy j)
-    have hj2 : ‖x₀ j‖ ≤ playerBound (X j) := norm_le_playerBound (hgame.compact j) (hx₀ j)
+    have hj1 : ‖y j‖ ≤ playerBound (X j) :=
+      norm_le_playerBound (hgame.compact j) (mem_jointStrategySet.mp hy j)
+    have hj2 : ‖x₀ j‖ ≤ playerBound (X j) :=
+      norm_le_playerBound (hgame.compact j) (mem_jointStrategySet.mp hx₀ j)
     have hj : ‖(y - x₀) j‖ ≤ 2 * playerBound (X j) := by
       calc ‖(y - x₀) j‖ = ‖y j - x₀ j‖ := rfl
         _ ≤ ‖y j‖ + ‖x₀ j‖ := norm_sub_le _ _
@@ -211,7 +217,8 @@ private lemma norm_smul_vHat_sub_strategyAggregate_le {N m : ℕ}
   rw [hvec, norm_smul, Real.norm_of_nonneg hN_pos.le, norm_sub_rev]
   exact mul_le_mul_of_nonneg_left hcons hN_pos.le
 
-/-- Local operator norm bound $\|F_i(x_i, N \hat{v}_i)\| \le C_i$ (`\eqref{bf-F}`). -/
+/-- Local operator norm bound $\|F_i(x_i, N \hat{v}_i)\| \le C_i$
+(`Automatica_OE_AggregativeGame_0301.tex:929`). -/
 theorem norm_localAggOperator_le_gradBound {N m : ℕ}
     {X : Fin N → Set (StrategySpace m)}
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ}
@@ -248,7 +255,8 @@ theorem norm_localAggOperator_le_gradBound {N m : ℕ}
     calc ‖localAggOperator (f i) (x i) ((N : ℝ) • vHat i) -
           localAggOperator (f i) (x i) (strategyAggregate x)‖
         ≤ Lf i * ‖(N : ℝ) • vHat i - strategyAggregate x‖ :=
-          hlip.localAgg_lipschitz i (x i) (hx i) ((N : ℝ) • vHat i) (strategyAggregate x) hz1 hz2
+          hlip.localAgg_lipschitz i (x i) (mem_jointStrategySet.mp hx i)
+            ((N : ℝ) • vHat i) (strategyAggregate x) hz1 hz2
       _ ≤ Lf i * ((N : ℝ) * Ctilde) :=
           mul_le_mul_of_nonneg_left hdiff_z (hlip.Lf_nonneg i)
       _ = (N : ℝ) * Ctilde * Lf i := by ring
@@ -265,8 +273,8 @@ theorem norm_localAggOperator_le_gradBound {N m : ℕ}
         add_le_add hlip_F hsup_F
     _ = gradBound X f η B Lf i := (gradBound_def X f η B Lf i).symm
 
-/-- Gradient sampling noise $\bm{\zeta}_k$ (`\eqref{def-zeta}`) with coordinates
-$\zeta_{i,k} = q_{i,k} - F_i(x_{i,k}, N \hat{v}_{i,k+1})$. -/
+/-- Gradient sampling noise $\bm{\zeta}_k$ (Eq. (11), `Automatica_OE_AggregativeGame_0301.tex:458`)
+with coordinates $\zeta_{i,k} = q_{i,k} - F_i(x_{i,k}, N \hat{v}_{i,k+1})$. -/
 noncomputable def gradNoise {N m : ℕ}
     (f : Fin N → StrategySpace m → StrategySpace m → ℝ)
     (x : ℕ → JointStrategy N m) (vHat : ℕ → Fin N → StrategySpace m)
@@ -319,9 +327,10 @@ theorem norm_x_sub_x_succ_le {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     ⟨hgame.convex_set i, fun x _ y _ a b ha hb hab ↦
       hh_sc.2 (Set.mem_univ x) (Set.mem_univ y) ha hb hab⟩
   have hcont : ContinuousOn h (X i) := hh_diff.continuous.continuousOn
-  have hx_curr : x k i ∈ X i := algTrajectory_mem_jointStrategySet halg hgame hh_diff k i
+  have hx_curr : x k i ∈ X i :=
+    mem_jointStrategySet.mp (algTrajectory_mem_jointStrategySet halg hgame hh_diff k) i
   have hx_next : x (k + 1) i ∈ X i :=
-    algTrajectory_mem_jointStrategySet halg hgame hh_diff (k + 1) i
+    mem_jointStrategySet.mp (algTrajectory_mem_jointStrategySet halg hgame hh_diff (k + 1)) i
   have hmin : IsMinOn (Optimization.bregmanProxObj h dualVec (α k)⁻¹ (x k i)) (X i)
       (x (k + 1) i) := by
     rw [halg.strategy_step k hk, algStrategyUpdate_apply]
@@ -389,7 +398,8 @@ section Lemma3Telescope
 
 /-- Consensus tracking error term
 $\varepsilon_k = 2 \sum_{i=1}^N L_{f_i} M_i (\|N \hat{v}_{i,k+1} - \sigma(\mathbf{x}_k)\| +
-\|N \hat{v}_{i,k} - \sigma(\mathbf{x}_{k-1})\|)$ (`\eqref{def-vek}`). -/
+\|N \hat{v}_{i,k} - \sigma(\mathbf{x}_{k-1})\|)$ (Eq. (18),
+`Automatica_OE_AggregativeGame_0301.tex:504`). -/
 noncomputable def consensusError {N m : ℕ} (X : Fin N → Set (StrategySpace m))
     (Lf : Fin N → ℝ) (x : ℕ → JointStrategy N m) (vHat : ℕ → Fin N → StrategySpace m)
     (k : ℕ) : ℝ :=
@@ -420,7 +430,7 @@ theorem consensusError_nonneg {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
   exact mul_nonneg h1 (add_nonneg (norm_nonneg _) (norm_nonneg _))
 
 /-- Uniform upper bound $\varepsilon_k \le 4 N \tilde{C} \sum_{i=1}^N L_{f_i} M_i$ for $k \ge 1$
-(`\eqref{bd-varek2}`). -/
+(`Automatica_OE_AggregativeGame_0301.tex:968`). -/
 theorem consensusError_le {N m : ℕ} {X : Fin N → Set (StrategySpace m)}
     {f : Fin N → StrategySpace m → StrategySpace m → ℝ}
     {L η : ℝ} {B : ℕ} {Lf : Fin N → ℝ} {R : ℝ}
@@ -547,15 +557,17 @@ private lemma sum_localAgg_diff_inner_ge {N m : ℕ}
     have huw : ‖u i - w i‖ ≤ 2 * playerBound (X i) := by
       calc ‖u i - w i‖ ≤ ‖u i‖ + ‖w i‖ := norm_sub_le _ _
         _ ≤ playerBound (X i) + playerBound (X i) :=
-            add_le_add (norm_le_playerBound (hgame.compact i) (hu i))
-              (norm_le_playerBound (hgame.compact i) (hw i))
+            add_le_add (norm_le_playerBound (hgame.compact i) (mem_jointStrategySet.mp hu i))
+              (norm_le_playerBound (hgame.compact i) (mem_jointStrategySet.mp hw i))
         _ = 2 * playerBound (X i) := by ring
     have hb1 : ‖F1 - φ1‖ * ‖u i - w i‖ ≤
         2 * Lf i * playerBound (X i) *
           ‖(N : ℝ) • vHat (s + 1) i - strategyAggregate (x s)‖ := by
-      have hlip1 : ‖F1 - φ1‖ ≤ Lf i * ‖(N : ℝ) • vHat (s + 1) i - strategyAggregate (x s)‖ :=
-        hlip.localAgg_lipschitz i (x s i) (hx s i) ((N : ℝ) • vHat (s + 1) i)
-          (strategyAggregate (x s)) (hz_ball s i) (hagg_ball s)
+      have hlip1 : ‖F1 - φ1‖ ≤ Lf i * ‖(N : ℝ) • vHat (s + 1) i - strategyAggregate (x s)‖ := by
+        dsimp only [F1, φ1]
+        rw [pseudoGradComponent_def]
+        exact hlip.localAgg_lipschitz i (x s i) (mem_jointStrategySet.mp (hx s) i)
+          ((N : ℝ) • vHat (s + 1) i) (strategyAggregate (x s)) (hz_ball s i) (hagg_ball s)
       calc ‖F1 - φ1‖ * ‖u i - w i‖
           ≤ (Lf i * ‖(N : ℝ) • vHat (s + 1) i - strategyAggregate (x s)‖) *
               (2 * playerBound (X i)) :=
@@ -571,7 +583,7 @@ private lemma sum_localAgg_diff_inner_ge {N m : ℕ}
         rw [norm_sub_rev]
         dsimp only [F2, φ2]
         rw [pseudoGradComponent_def]
-        have h := hlip.localAgg_lipschitz i (x (s - 1) i) (hx (s - 1) i)
+        have h := hlip.localAgg_lipschitz i (x (s - 1) i) (mem_jointStrategySet.mp (hx (s - 1)) i)
           ((N : ℝ) • vHat ((s - 1) + 1) i) (strategyAggregate (x (s - 1)))
           (hz_ball (s - 1) i) (hagg_ball (s - 1))
         simpa only [hs_eq] using h
@@ -676,7 +688,7 @@ theorem deterministic_oe_telescope {N m : ℕ} {X : Fin N → Set (StrategySpace
   have hx_mem : ∀ r, x r ∈ jointStrategySet X :=
     algTrajectory_mem_jointStrategySet halg hgame hh_diff
   let Δq : ℕ → Fin N → StrategySpace m := fun k i ↦ qSample k i - qSample (k - 1) i
-  -- Step 1: Per-step weighted Bregman descent inequality (\eqref{low-bdd2}--\eqref{low-bdd3}).
+  -- Step 1: Per-step weighted Bregman descent inequality (Eq. (31)).
   have hstep : ∀ k ∈ Finset.Icc 1 t,
       θ k * α k * ∑ i : Fin N, inner ℝ (qSample (k + 1) i) (x (k + 1) i - xStar i) +
       θ k * jointBregmanDiv h (x (k + 1)) xStar +
@@ -697,7 +709,7 @@ theorem deterministic_oe_telescope {N m : ℕ} {X : Fin N → Set (StrategySpace
         bregmanDiv h (x k i) (xStar i) := by
       intro i
       have hopt := bregman_optimality_step_le hgame hh_sc hh_diff (lam := lam k) (hα_pos k hk1)
-        (qSample k) (qSample (k - 1)) (x k) i (hxStar i)
+        (qSample k) (qSample (k - 1)) (x k) i (mem_jointStrategySet.mp hxStar i)
       rw [← halg.strategy_step k hk1] at hopt
       have hlin : inner ℝ ((1 + lam k) • qSample k i - lam k • qSample (k - 1) i)
           (x (k + 1) i - xStar i) =
@@ -728,7 +740,7 @@ theorem deterministic_oe_telescope {N m : ℕ} {X : Fin N → Set (StrategySpace
     linarith
   have hsum_step := Finset.sum_le_sum hstep
   simp only [Finset.sum_add_distrib] at hsum_step
-  -- Step 2: Telescope the extrapolated inner-product boundary terms (\eqref{low-bdd4}).
+  -- Step 2: Telescope the extrapolated inner-product boundary terms (Eq. (33)).
   let Bnd : ℕ → ℝ := fun k ↦
     θ k * α k * ∑ i : Fin N, inner ℝ (Δq (k + 1) i) (x (k + 1) i - xStar i)
   have hBnd0 : Bnd 0 = 0 := by simp [Bnd, hθ0]
@@ -790,7 +802,7 @@ theorem deterministic_oe_telescope {N m : ℕ} {X : Fin N → Set (StrategySpace
         ∑ k ∈ Finset.Icc 1 t, gNorm k := rfl
     rw [hg_eq]
     linarith
-  -- Step 4: Lower bound Q_t (\eqref{bd3}).
+  -- Step 4: Lower bound Q_t (Eq. (38)).
   set ζ := gradNoise f x vHat qSample
   have hQ_bound : (1 / 4 : ℝ) * (∑ k ∈ Finset.Icc 1 t, θ k * jointBregmanDiv h (x k) (x (k + 1))) -
       2 * (∑ k ∈ Finset.Icc 1 t, θ k * α k ^ 2 * lam k ^ 2 * ‖ζ k - ζ (k - 1)‖ ^ 2) +

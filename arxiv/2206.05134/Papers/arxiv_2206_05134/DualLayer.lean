@@ -26,41 +26,45 @@ Formalization of Section 2.2.2 and Appendix C of Costa and Iyengar, *Distributio
 End-to-End Portfolio Construction* under standard Lean axioms:
 
 1. **Minimax exchange for the DR layer**:
-   - `Papers.«arxiv-2206.05134».convexOn_weightedDeviationObj_pair` and
-     `Papers.«arxiv-2206.05134».convexOn_weightedDeviationObj_left`: convexity of
+   - `Papers.arxiv_2206_05134.convexOn_weightedDeviationObj_pair` and
+     `Papers.arxiv_2206_05134.convexOn_weightedDeviationObj_left`: convexity of
      `weightedDeviationObj` in `(c, z)` and in `c` for fixed `p ∈ probSimplex τ`.
-   - `Papers.«arxiv-2206.05134».concaveOn_weightedDeviationObj_right` and
-     `Papers.«arxiv-2206.05134».continuous_weightedDeviationObj_right`: concavity and continuity
+   - `Papers.arxiv_2206_05134.concaveOn_weightedDeviationObj_right` and
+     `Papers.arxiv_2206_05134.continuous_weightedDeviationObj_right`: concavity and continuity
      of `weightedDeviationObj` in `p`.
-   - `Papers.«arxiv-2206.05134».drWorstCaseRisk_eq_iInf_iSup`: exchange of `sup_{p ∈ P(δ)}` and
+   - `Papers.arxiv_2206_05134.drWorstCaseRisk_eq_iInf_iSup`: exchange of `sup_{p ∈ P(δ)}` and
      `inf_{c ∈ ℝ}` via Sion's minimax theorem
      (`Optimization.iSup_iInf_eq_iInf_iSup_of_convexOn_concaveOn`).
 
 2. **Lagrangian dualization of the inner maximization**:
-   - `Papers.«arxiv-2206.05134».drDualRisk_eq_perspective_sum`: closed-form perspective conjugate
+   - `Papers.arxiv_2206_05134.drDualRisk_eq_perspective_sum`: closed-form perspective conjugate
      formula `ξ + δ * λ + (λ / T) * ∑ j, φ*((R(ε_j ⬝ᵥ z - c) - ξ) / λ)` for `0 < λ`.
-   - `Papers.«arxiv-2206.05134».drDualRisk_strong_duality_of_pos`: strong duality for `0 < δ`.
-   - `Papers.«arxiv-2206.05134».drDualRisk_strong_duality_of_zero`: zero-radius strong duality
+   - `Papers.arxiv_2206_05134.drDualRisk_zero_eq_of_domain`: exact recession perspective
+     evaluation of `drDualRisk` at `λ = 0`.
+   - `Papers.arxiv_2206_05134.exists_isMinOn_drDualRisk_of_pos` and
+     `Papers.arxiv_2206_05134.drDualRisk_strong_duality_of_pos`: primal-dual attainment and
+     strong duality for `0 < δ`.
+   - `Papers.arxiv_2206_05134.drDualRisk_strong_duality_of_zero`: zero-radius strong duality
      for `δ = 0`.
 
 3. **Joint epigraph convexity of the dualized DR objective**:
-   - `Papers.«arxiv-2206.05134».convex_epigraph_drDualRisk` and
-     `Papers.«arxiv-2206.05134».convex_epigraph_drDualRisk_on_simplex`: joint convexity of
+   - `Papers.arxiv_2206_05134.convex_epigraph_drDualRisk` and
+     `Papers.arxiv_2206_05134.convex_epigraph_drDualRisk_on_simplex`: joint convexity of
      `(z, c, λ, ξ) ↦ drDualRisk φ R ε δ z c λ ξ` in `((ι → ℝ) × ℝ × ℝ × ℝ) × ℝ`.
-   - `Papers.«arxiv-2206.05134».convex_epigraph_drDualObj` and
-     `Papers.«arxiv-2206.05134».convex_epigraph_drDualObj_on_simplex`: joint convexity of
+   - `Papers.arxiv_2206_05134.convex_epigraph_drDualObj` and
+     `Papers.arxiv_2206_05134.convex_epigraph_drDualObj_on_simplex`: joint convexity of
      `(z, c, λ, ξ) ↦ drDualObj φ R ε δ γ yhat z c λ ξ`.
 
 4. **Equivalence of the DR minimax problem and the dualized minimization problem**:
-   - `Papers.«arxiv-2206.05134».drWorstCaseRisk_eq_iInf_drDualRisk_of_pos`,
-     `Papers.«arxiv-2206.05134».drMinimaxObj_eq_iInf_drDualObj_of_pos`, and
-     `Papers.«arxiv-2206.05134».drMinimax_eq_drDual_of_pos` (`0 < δ`).
-   - `Papers.«arxiv-2206.05134».drWorstCaseRisk_eq_iInf_drDualRisk_of_zero`,
-     `Papers.«arxiv-2206.05134».drMinimaxObj_eq_iInf_drDualObj_of_zero`, and
-     `Papers.«arxiv-2206.05134».drMinimax_eq_drDual_of_zero` (`δ = 0`).
-   - `Papers.«arxiv-2206.05134».drDualLayer_nonvacuity_witness`: explicit two-asset,
-     two-scenario witness verifying all hypotheses of `drMinimax_eq_drDual_of_pos` and exact
-     minimax/dual values.
+   - `Papers.arxiv_2206_05134.drWorstCaseRisk_eq_iInf_drDualRisk_of_pos`,
+     `Papers.arxiv_2206_05134.drMinimaxObj_eq_iInf_drDualObj_of_pos`, and
+     `Papers.arxiv_2206_05134.drMinimax_eq_drDual_of_pos` (`0 < δ`).
+   - `Papers.arxiv_2206_05134.drWorstCaseRisk_eq_iInf_drDualRisk_of_zero`,
+     `Papers.arxiv_2206_05134.drMinimaxObj_eq_iInf_drDualObj_of_zero`, and
+     `Papers.arxiv_2206_05134.drMinimax_eq_drDual_of_zero` (`δ = 0`).
+   - `Papers.arxiv_2206_05134.drDualLayer_nonvacuity_witness` and
+     `Papers.arxiv_2206_05134.drDualRisk_zero_radius_nonattainment_witness`: explicit
+     positive-radius attainment witness and zero-radius dual non-attainment witness.
 -/
 
 public section
@@ -313,7 +317,7 @@ end MinimaxExchange
 section InnerDualization
 
 /-- Closed-form perspective conjugate expression for `drDualRisk` when `0 < lam`
-(Appendix C, eq. `\eqref{eq:dual}`):
+(Appendix C, eq. (12)):
 `drDualRisk φ R ε δ z c lam xi = ξ + δ * lam + (lam / T) * ∑ j, φ*((R(ε_j ⬝ᵥ z - c) - ξ) / lam)`. -/
 theorem drDualRisk_eq_perspective_sum {τ ι : Type*} [Fintype τ] [Fintype ι]
     {φ : ℝ → EReal} (hφ_nn : ∀ w, 0 ≤ w → 0 ≤ φ w)
@@ -333,8 +337,61 @@ theorem drDualRisk_eq_perspective_sum {τ ι : Type*} [Fintype τ] [Fintype ι]
   rw [Optimization.posPerspConjugate_eq_mul_of_pos hφ_nn hlam, uniformDist_apply,
     ← mul_assoc, ← EReal.coe_mul, inv_mul_eq_div]
 
+/-- Recession perspective evaluation of `drDualRisk` at `lam = 0` when `φ 0 ≠ ⊤` and the effective
+domain of `φ` is unbounded above (Appendix C, eq. (12)):
+`drDualRisk φ R ε δ z c 0 xi` equals `(xi : EReal)` if `R (ε j ⬝ᵥ z - c) ≤ xi` for all `j`,
+and `⊤` otherwise. -/
+theorem drDualRisk_zero_eq_of_domain {τ ι : Type*} [Fintype τ] [Nonempty τ] [Fintype ι]
+    {φ : ℝ → EReal} (hφ0 : φ 0 ≠ ⊤) (hinf : ∀ M : ℝ, ∃ s, M ≤ s ∧ φ s ≠ ⊤)
+    (R : ℝ → ℝ) (ε : τ → ι → ℝ) (δ : ℝ) (z : ι → ℝ) (c xi : ℝ) :
+    drDualRisk φ R ε δ z c 0 xi =
+      if ∀ j : τ, R (dotProduct (ε j) z - c) ≤ xi then (xi : EReal) else ⊤ := by
+  rw [drDualRisk_apply]
+  simp only [mul_zero, add_zero]
+  split_ifs with h
+  · have hsum : (∑ j : τ, ((uniformDist τ j : ℝ) : EReal) *
+        Optimization.posPerspConjugate φ 0 (R (dotProduct (ε j) z - c) - xi)) = 0 := by
+      refine Finset.sum_eq_zero fun j _ ↦ ?_
+      rw [Optimization.posPerspConjugate_zero_of_nonpos_of_ne_top hφ0 (sub_nonpos.mpr (h j)),
+        mul_zero]
+    rw [hsum, add_zero]
+  · push Not at h
+    obtain ⟨j₀, hj₀⟩ := h
+    have hnbot : ∀ j ∈ Finset.univ,
+        ((uniformDist τ j : ℝ) : EReal) *
+          Optimization.posPerspConjugate φ 0 (R (dotProduct (ε j) z - c) - xi) ≠ ⊥ :=
+      fun j _ ↦ (EReal.mul_ne_bot _ _).2
+        ⟨.inl (EReal.coe_ne_bot _),
+          .inr (Optimization.posPerspConjugate_ne_bot ⟨0, le_rfl, hφ0⟩ _ _),
+          .inl (EReal.coe_ne_top _),
+          .inl (EReal.coe_nonneg.mpr (uniformDist_pos j).le)⟩
+    have htop0 :
+        ((uniformDist τ j₀ : ℝ) : EReal) *
+          Optimization.posPerspConjugate φ 0 (R (dotProduct (ε j₀) z - c) - xi) = ⊤ := by
+      rw [Optimization.posPerspConjugate_zero_of_pos hinf (sub_pos.mpr hj₀),
+        EReal.coe_mul_top_of_pos (uniformDist_pos j₀)]
+    have hsum_top := finset_sum_eq_top_of_mem Finset.univ hnbot (Finset.mem_univ j₀) htop0
+    rw [hsum_top, EReal.coe_add_top]
+
+/-- Primal–dual attainment for the inner maximization over `ambiguitySet φ δ` when `0 < δ`
+(Appendix C, eq. (12) via Slater's condition). -/
+theorem exists_isMinOn_drDualRisk_of_pos {τ ι : Type*} [Fintype τ] [Nonempty τ] [Fintype ι]
+    {φ : ℝ → EReal} (hφ1 : φ 1 = 0) (hφ_nn : ∀ w, 0 ≤ w → 0 ≤ φ w)
+    (hφ_conv : Convex ℝ {p : ℝ × ℝ | 0 ≤ p.1 ∧ φ p.1 ≤ (p.2 : EReal)})
+    (hφ_lsc : LowerSemicontinuous (Optimization.posExtend φ))
+    (hw₁ : ∃ w₁, 0 ≤ w₁ ∧ w₁ < 1 ∧ φ w₁ ≠ ⊤)
+    (hw₂ : ∃ w₂, 1 < w₂ ∧ φ w₂ ≠ ⊤)
+    (R : ℝ → ℝ) (ε : τ → ι → ℝ) {δ : ℝ} (hδ : 0 < δ) (z : ι → ℝ) (c : ℝ) :
+    ∃ pStar ∈ ambiguitySet φ δ, ∃ lamStar : ℝ, 0 ≤ lamStar ∧ ∃ xiStar : ℝ,
+      drDualRisk φ R ε δ z c lamStar xiStar =
+        ((weightedDeviationObj R ε c z pStar : ℝ) : EReal) := by
+  simp only [weightedDeviationObj_apply, drDualRisk_def]
+  exact Optimization.exists_isMinOn_phiDivDualObj_of_pos
+    hφ1 hφ_nn hφ_conv hφ_lsc hw₁ hw₂ isProbDist_uniformDist uniformDist_pos hδ
+    (fun j ↦ R (dotProduct (ε j) z - c))
+
 /-- Strong Lagrangian duality for the inner maximization over `ambiguitySet φ δ` when `0 < δ`
-(Appendix C, eq. `\eqref{eq:dual}` via Slater's condition). -/
+(Appendix C, eq. (12) via Slater's condition). -/
 theorem drDualRisk_strong_duality_of_pos {τ ι : Type*} [Fintype τ] [Nonempty τ] [Fintype ι]
     {φ : ℝ → EReal} (hφ1 : φ 1 = 0) (hφ_nn : ∀ w, 0 ≤ w → 0 ≤ φ w)
     (hφ_conv : Convex ℝ {p : ℝ × ℝ | 0 ≤ p.1 ∧ φ p.1 ≤ (p.2 : EReal)})
@@ -655,8 +712,8 @@ theorem drMinimaxObj_eq_iInf_drDualObj_of_pos {τ ι : Type*} [Fintype τ] [None
     drWorstCaseRisk_eq_iInf_drDualRisk_of_pos hφ1 hφ_nn hφ_conv hφ_lsc hw₁ hw₂ hR hR_nn ε hδ z]
   simp only [drDualObj_def, iInf_sub_coe]
 
-/-- **Equivalence of `\eqref{eq:dr_minimax}` and `\eqref{eq:dr_opt}` (`0 < δ`, Section 2.2.2 &
-Appendix C)**: minimizing `drMinimaxObj` over `z ∈ portfolioSimplex ι` equals jointly minimizing
+/-- **Equivalence of eq. (3) and eq. (4) (`0 < δ`, Section 2.2.2 & Appendix C)**:
+minimizing `drMinimaxObj` over `z ∈ portfolioSimplex ι` equals jointly minimizing
 `drDualObj` over `z ∈ portfolioSimplex ι`, `c : ℝ`, `lam ≥ 0`, and `xi : ℝ`. -/
 theorem drMinimax_eq_drDual_of_pos {τ ι : Type*} [Fintype τ] [Nonempty τ] [Fintype ι]
     {φ : ℝ → EReal} (hφ1 : φ 1 = 0) (hφ_nn : ∀ w, 0 ≤ w → 0 ≤ φ w)
@@ -706,7 +763,7 @@ theorem drMinimaxObj_eq_iInf_drDualObj_of_zero {τ ι : Type*} [Fintype τ] [Non
     drWorstCaseRisk_eq_iInf_drDualRisk_of_zero hφ1 hφ_strict hφ_conv hφ_lsc hR hR_nn ε z]
   simp only [drDualObj_def, iInf_sub_coe]
 
-/-- **Equivalence of `\eqref{eq:dr_minimax}` and `\eqref{eq:dr_opt}` at zero radius (`δ = 0`)**:
+/-- **Equivalence of eq. (3) and eq. (4) at zero radius (`δ = 0`)**:
 note that at `δ = 0`, the dual value is an infimum rather than necessarily attained, with
 `drDualRisk` using the recession perspective conjugate at `lam = 0`. -/
 theorem drMinimax_eq_drDual_of_zero {τ ι : Type*} [Fintype τ] [Nonempty τ] [Fintype ι]
@@ -890,6 +947,57 @@ theorem drDualLayer_nonvacuity_witness :
       hw₁ hw₂ hR_conv hR_nn ε hδ_pos γ yhat
     exact heq.symm.trans hminimax_inf
   exact ⟨hz_mem, hminimax_z, hdual_z, hminimax_inf, hdual_inf⟩
+
+/-- **Zero-radius (`δ = 0`) dual non-attainment witness (`MyBib.tex:707-713, 1884-1892`)**:
+for `φ = Optimization.hellingerPhi`, `R = fun x ↦ x ^ 2` (satisfying all Proposition 2.1
+hypotheses), `ε = ![![0], ![1]]`, `z = ![1] ∈ portfolioSimplex (Fin 1)`, `c = 0`, and `δ = 0`,
+both the inner worst-case objective and the dual infimum equal `1 / 2`, yet `drDualRisk` is
+strictly greater than `1 / 2` for every `lam ≥ 0` and `xi : ℝ` (so the dual `min` is not
+attained). -/
+theorem drDualRisk_zero_radius_nonattainment_witness :
+    let φ : ℝ → EReal := Optimization.hellingerPhi
+    let R : ℝ → ℝ := fun x ↦ x ^ 2
+    let ε : Fin 2 → Fin 1 → ℝ := ![![0], ![1]]
+    let z : Fin 1 → ℝ := ![1]
+    z ∈ portfolioSimplex (Fin 1) ∧
+      (⨆ p ∈ ambiguitySet φ 0, ((weightedDeviationObj R ε 0 z p : ℝ) : EReal)) =
+        ((1 / 2 : ℝ) : EReal) ∧
+      (⨅ lam ≥ (0 : ℝ), ⨅ xi : ℝ, drDualRisk φ R ε 0 z 0 lam xi) =
+        ((1 / 2 : ℝ) : EReal) ∧
+      ∀ lam : ℝ, 0 ≤ lam → ∀ xi : ℝ,
+        ((1 / 2 : ℝ) : EReal) < drDualRisk φ R ε 0 z 0 lam xi := by
+  intro φ R ε z
+  have hz_mem : z ∈ portfolioSimplex (Fin 1) := by
+    refine ⟨fun i ↦ ?_, by simp [z]⟩
+    fin_cases i
+    norm_num [z]
+  have hq : uniformDist (Fin 2) = ![1 / 2, 1 / 2] := by
+    ext j
+    fin_cases j <;> norm_num [uniformDist_apply]
+  have hu : (fun j : Fin 2 ↦ R (dotProduct (ε j) z - 0)) = ![0, 1] := by
+    ext j
+    fin_cases j <;> simp [R, ε, z, dotProduct]
+  have hsum_eq : ∀ p : Fin 2 → ℝ,
+      weightedDeviationObj R ε 0 z p = ∑ j : Fin 2, p j * (![0, 1] : Fin 2 → ℝ) j := fun p ↦ by
+    rw [weightedDeviationObj_apply]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [← hu]
+  have hball_eq : ambiguitySet φ 0 =
+      Optimization.phiDivAmbiguityBall Optimization.hellingerPhi ![1 / 2, 1 / 2] 0 := by
+    rw [← hq]
+  have hdual_eq : ∀ lam xi : ℝ,
+      drDualRisk φ R ε 0 z 0 lam xi =
+        Optimization.phiDivDualObj Optimization.hellingerPhi ![1 / 2, 1 / 2] 0 ![0, 1] lam xi :=
+    fun lam xi ↦ by rw [drDualRisk_def, hq, hu]
+  obtain ⟨h1, h2, h3⟩ := Optimization.hellinger_zero_radius_nonattainment_witness
+  refine ⟨hz_mem, ?_, ?_, ?_⟩
+  · simp_rw [hsum_eq, hball_eq]
+    exact h1
+  · simp_rw [hdual_eq]
+    exact h2
+  · intro lam hlam xi
+    rw [hdual_eq]
+    exact h3 lam hlam xi
 
 end MinimaxDualEquivalence
 

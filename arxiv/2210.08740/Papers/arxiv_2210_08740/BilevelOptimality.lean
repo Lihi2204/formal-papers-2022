@@ -61,23 +61,25 @@ Formalizes the first half of Section 3 of Li Xia and Peter W. Glynn,
 
 ## Source correspondence
 
-- `\label{lemma1}`, `\label{eq_CVaRdef2}`: `lemma1_rockafellar_uryasev`,
-  `convexOn_pseudoCVaR`, `longRunCVaR_le_pseudoCVaR`, `isLeast_range_pseudoCVaR`.
-- `\label{eq_2level}`: `bilevel_real_reduction`, `bilevel_real_reduction_explicit`,
+- Lemma 1 (`CVaR_MDP_v16.tex:389-397`), Eq. (8) (`CVaR_MDP_v16.tex:400-403`):
+  `lemma1_rockafellar_uryasev`, `convexOn_pseudoCVaR`, `longRunCVaR_le_pseudoCVaR`,
+  `isLeast_range_pseudoCVaR`.
+- Eq. (9) (`CVaR_MDP_v16.tex:406-410`): `bilevel_real_reduction`, `bilevel_real_reduction_explicit`,
   `bilevel_real_swap`.
-- `\label{lemma2bi}`, `\label{eq_bilevel2}`: `costRange`, `card_costRange_le`,
+- Lemma 2, Eq. (13) (`CVaR_MDP_v16.tex:470-479`): `costRange`, `card_costRange_le`,
   `longRunVaR_mem_costRange`, `isLeast_image_pseudoCVaR_costRange`, `bilevel_finite_reduction`,
   `bilevel_finite_reduction_explicit`, `exists_isLeast_bilevel_finite`.
-- `\label{theorem3}`: `exists_deterministic_optimal_longRunCVaR`.
-- `\label{eq_2levelLP}`: `occupancyPseudoCVaR`, `occupancyPseudoCVaR_policyStateActionOccupancy`,
-  `bilevel_lp_equivalence`, `bilevel_lp_opt_eq`, `exists_isLeast_bilevel_lp`.
+- Theorem 1 (`CVaR_MDP_v16.tex:500-503`): `exists_deterministic_optimal_longRunCVaR`.
+- Eq. (10) (`CVaR_MDP_v16.tex:426-438`): `occupancyPseudoCVaR`,
+  `occupancyPseudoCVaR_policyStateActionOccupancy`, `bilevel_lp_equivalence`, `bilevel_lp_opt_eq`,
+  `exists_isLeast_bilevel_lp`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set Topology
 open scoped BigOperators ENNReal Matrix Topology
@@ -97,7 +99,7 @@ noncomputable def costRange (c : S → A → ℝ) : Finset ℝ :=
 /-- Definitional equality for `Papers.arxiv_2210_08740.costRange`. -/
 lemma costRange_def (c : S → A → ℝ) :
     costRange c = Finset.univ.image (fun sa : S × A ↦ c sa.1 sa.2) :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `Papers.arxiv_2210_08740.costRange`. -/
 @[simp, grind =]
@@ -232,7 +234,7 @@ lemma randomizedLongRunCVaRSet_def {P : S → A → S → ℝ} (hU : IsUnichainM
     randomizedLongRunCVaRSet hU c α =
       {g : ℝ | ∃ (π : Matrix S A ℝ) (hπ : IsStochasticMatrix π),
         g = longRunCVaR c α (hU.isUnichain_stochastic hπ)} :=
-  rfl
+  by rfl
 
 /-- Set of achievable long-run $\mathrm{VaR}$ values over all randomized stationary policies
 $\pi \in \mathcal{D}$. -/
@@ -246,7 +248,7 @@ lemma varRange_def {P : S → A → S → ℝ} (hU : IsUnichainMDP P) (c : S →
     varRange hU c α =
       {y : ℝ | ∃ (π : Matrix S A ℝ) (hπ : IsStochasticMatrix π),
         y = longRunVaR c α (hU.isUnichain_stochastic hπ)} :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `Papers.arxiv_2210_08740.varRange`. -/
 @[simp, grind =]
@@ -475,7 +477,8 @@ section BilinearOccupancyLP
 variable {S A : Type*} [Fintype S] [Fintype A]
 
 /-- Bilinear occupancy-measure objective
-$y + \frac{1}{1 - \alpha} \sum_{i, a} x(i, a)\max(c(i, a) - y, 0)$ of `\label{eq_2levelLP}`. -/
+$y + \frac{1}{1 - \alpha} \sum_{i, a} x(i, a)\max(c(i, a) - y, 0)$ of Eq. (10)
+(`CVaR_MDP_v16.tex:426-438`). -/
 noncomputable def occupancyPseudoCVaR (c : S → A → ℝ) (α : ℝ) (x : S × A → ℝ) (y : ℝ) : ℝ :=
   y + (1 - α)⁻¹ * ∑ sa : S × A, x sa * max (c sa.1 sa.2 - y) 0
 
@@ -483,14 +486,14 @@ noncomputable def occupancyPseudoCVaR (c : S → A → ℝ) (α : ℝ) (x : S ×
 lemma occupancyPseudoCVaR_def (c : S → A → ℝ) (α : ℝ) (x : S × A → ℝ) (y : ℝ) :
     occupancyPseudoCVaR c α x y =
       y + (1 - α)⁻¹ * ∑ sa : S × A, x sa * max (c sa.1 sa.2 - y) 0 :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2210_08740.occupancyPseudoCVaR`. -/
 @[simp, grind =]
 lemma occupancyPseudoCVaR_apply (c : S → A → ℝ) (α : ℝ) (x : S × A → ℝ) (y : ℝ) :
     occupancyPseudoCVaR c α x y =
       y + (1 - α)⁻¹ * ∑ sa : S × A, x sa * max (c sa.1 sa.2 - y) 0 :=
-  rfl
+  by rfl
 
 /-- Evaluating `occupancyPseudoCVaR` at `policyStateActionOccupancy hPπ` recovers
 `pseudoCVaR c α hPπ y`. -/

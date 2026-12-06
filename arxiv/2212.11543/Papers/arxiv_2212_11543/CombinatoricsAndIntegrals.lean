@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 Product-of-sums index expansions, Gamma-moment and incomplete-Gamma Laplace integrals on `(1, ∞)`,
 single- and multi-pole partial fractions with scaling and high-SNR limits, pole-grouping partitions,
-and Erlang tail bounds for `arXiv:2212.11543v1`. In , the printed
+and Erlang tail bounds for `arXiv:2212.11543v1`. In Eq. (41) (`main.tex:555`), the printed
 exponent of `(1 + a)` is `M_E + \widehat{m}_E^{(n)} - j - 1` instead of `\phi^{(k,n)} - j - 1`;
 `integral_Ioi_one_pow_div_add_pow` establishes the exact formula with `\phi - j - 1`.
 -/

@@ -20,10 +20,9 @@ public import Papers.arxiv_2212_11543.SOPKA
 
 General backhaul mixture identity, closed-form CDFs, SOPs, high-SNR limits, and KA/KU asymptotic
 SOP comparisons for SS and OS in the backhaul KU scenario (`arXiv:2212.11543v1`, Section IV,
-Eqs. 26–31, lines 410–472). Source discrepancies: None in Eqs. 26–31 (inheriting Section III
-coefficient
-repairs in `upsilonSSKA` and `osKACDFInner`; prose on line 461 cites `1 - \zeta` for KA OS rather
-than `(1 - \zeta)^K`).
+Eqs. (23)–(28), `main.tex:410–472`). Source discrepancies: None in Eqs. (23)–(28) (inheriting
+Section III coefficient repairs in `upsilonSSKA` and `osKACDFInner`; prose at `main.tex:461`
+cites `1 - \zeta` for KA OS rather than `(1 - \zeta)^K`).
 - Main: `atomMixture_zero_eq_self`, `cdf_ku_mixture`, `kStarSSKU`, `ssKUBaseSNR`,
   `ssKUSecrecySNR`, `ssKUExactCDF`, `cdf_ssKUBaseSNR_eq`, `cdf_ssKUSecrecySNR_eq`,
   `sop_ssKUSecrecySNR_eq_mix`, `sop_ssKU_eq`, `tendsto_sop_ssKU_atTop`, `kStarOSKU`, `osKUBaseSNR`,
@@ -38,7 +37,7 @@ open MeasureTheory ProbabilityTheory Set Filter TauCeti.Probability
 open Real (exp)
 open scoped ENNReal unitInterval Topology
 
-/-! ### General KU Mixture Formula (`Eqs 26–27`) -/
+/-! ### General KU Mixture Formula (`Eq. (23)`) -/
 
 /-- Mixing a measure with an atom of weight `unitInterval.symm 1 = 0` gives itself. -/
 theorem atomMixture_zero_eq_self (μ : Measure ℝ) :
@@ -194,7 +193,7 @@ private lemma tendsto_sop_ku_of_mix {K : ℕ} (hK : 1 ≤ K) (zeta : unitInterva
   rw [show ((1 : unitInterval) : ℝ) = 1 from rfl, sub_self, zero_pow (Nat.ne_of_gt hK),
     mul_zero, add_zero] at ht; exact ht.congr' (hmix.mono fun _ h ↦ h.symm)
 
-/-! ### SS Scheme in the Backhaul KU Scenario (`Eqs 28–29`) -/
+/-! ### SS Scheme in the Backhaul KU Scenario (`Eqs. (24)–(25)`) -/
 
 /-- Selected transmitter index `k*` under suboptimal selection (SS) in the KU scenario. -/
 @[expose] def kStarSSKU (hK : 1 ≤ K) (lamD : ℝ) (ω : CanonicalCSCGSpace K N MD ME) : Fin K :=
@@ -315,7 +314,7 @@ theorem tendsto_sop_ssKU_atTop (hK : 1 ≤ K) (hN : 1 ≤ N) (hMD : 1 ≤ MD) (h
   ((eventually_ge_atTop (0 : ℝ)).mono fun _ h ↦ sop_ssKUSecrecySNR_eq_mix hK hN zeta h hlamE.le
     hRth)
 
-/-! ### OS Scheme in the Backhaul KU Scenario (`Eqs 30–31`) -/
+/-! ### OS Scheme in the Backhaul KU Scenario (`Eqs. (27)–(28)`) -/
 
 /-- Selected transmitter index `k*` under optimal selection (OS) in the KU scenario. -/
 @[expose] def kStarOSKU (hK : 1 ≤ K) (hN : 1 ≤ N) (lamD lamE : ℝ) (ω : CanonicalCSCGSpace K N MD ME)

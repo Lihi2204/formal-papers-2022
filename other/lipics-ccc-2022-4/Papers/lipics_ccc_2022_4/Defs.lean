@@ -50,10 +50,10 @@ open PaperLib.ProofComplexity
 /-! ### Conversion between `ZMod 2` and `Bool`, and linear forms over `𝔽₂` -/
 
 /-- Convert an element of `ZMod 2` to `Bool` (`0 ↦ false`, `1 ↦ true`). -/
-@[expose] def zmodToBool (a : ZMod 2) : Bool := decide (a = 1)
+@[expose, nolint defsWithUnderscore] def zmodToBool (a : ZMod 2) : Bool := decide (a = 1)
 
 /-- Convert `Bool` to `ZMod 2` (`false ↦ 0`, `true ↦ 1`). -/
-@[expose] def boolToZMod (b : Bool) : ZMod 2 := if b then 1 else 0
+@[expose, nolint defsWithUnderscore] def boolToZMod (b : Bool) : ZMod 2 := if b then 1 else 0
 
 @[simp] theorem zmodToBool_zero : zmodToBool 0 = false := by decide
 
@@ -72,11 +72,12 @@ open PaperLib.ProofComplexity
   cases b <;> decide
 
 /-- A linear form over `𝔽₂` in `n` variables (element of `(𝔽₂ⁿ)*`). -/
-abbrev LinearForm (n : ℕ) := Module.Dual (ZMod 2) (Fin n → ZMod 2)
+@[nolint defsWithUnderscore] abbrev LinearForm (n : ℕ) := Module.Dual (ZMod 2) (Fin n → ZMod 2)
 
 /-- The linear form corresponding to a subset `S : Finset (Fin n)` of variables:
 `x ↦ ∑ i ∈ S, x i`. -/
-@[expose] def finsetToForm {n : ℕ} (S : Finset (Fin n)) : LinearForm n where
+@[expose, nolint defsWithUnderscore] def finsetToForm {n : ℕ} (S : Finset (Fin n)) :
+    LinearForm n where
   toFun x := ∑ i ∈ S, x i
   map_add' x y := by simp [Finset.sum_add_distrib]
   map_smul' c x := by simp [Finset.mul_sum]
@@ -85,7 +86,8 @@ abbrev LinearForm (n : ℕ) := Module.Dual (ZMod 2) (Fin n → ZMod 2)
     finsetToForm S x = ∑ i ∈ S, x i := rfl
 
 /-- The support `Finset (Fin n)` of a linear form `q : LinearForm n` in the standard basis. -/
-@[expose] noncomputable def formToFinset {n : ℕ} (q : LinearForm n) : Finset (Fin n) :=
+@[expose, nolint defsWithUnderscore] noncomputable def formToFinset {n : ℕ} (q : LinearForm n) :
+    Finset (Fin n) :=
   Finset.univ.filter (fun i => q (Pi.single i 1) = 1)
 
 /-! ### Linear Branching Programs (Section 1.2, Definition 1, Definition 3) -/
@@ -115,15 +117,18 @@ structure LinearBP (n : ℕ) (Out : Type) where
   /-- The `1`-edge strictly decreases rank. -/
   rank_lt_one : ∀ v q c0 c1, step v = .query q c0 c1 → rank c1 < rank v
 
+attribute [nolint defsWithUnderscore] LinearBP.size LinearBP.source LinearBP.step LinearBP.rank
+
 /-- A Boolean linear branching program (outputting `0` or `1` in `𝔽₂`). -/
-abbrev BoolLinearBP (n : ℕ) := LinearBP n (ZMod 2)
+@[nolint defsWithUnderscore] abbrev BoolLinearBP (n : ℕ) := LinearBP n (ZMod 2)
 
 namespace LinearBP
 
 variable {n : ℕ} {Out : Type}
 
 /-- Evaluate a linear branching program `P` starting from node `v` on input `x`. -/
-@[expose] def evalAt (P : LinearBP n Out) (v : Fin P.size) (x : Fin n → ZMod 2) : Out :=
+@[expose, nolint defsWithUnderscore] def evalAt (P : LinearBP n Out) (v : Fin P.size)
+    (x : Fin n → ZMod 2) : Out :=
   match h : P.step v with
   | .sink val => val
   | .query q c0 c1 =>
@@ -136,7 +141,7 @@ variable {n : ℕ} {Out : Type}
 termination_by P.rank v
 
 /-- The output of `P` on input `x`, starting at `P.source`. -/
-@[expose] def eval (P : LinearBP n Out) (x : Fin n → ZMod 2) : Out :=
+@[expose, nolint defsWithUnderscore] def eval (P : LinearBP n Out) (x : Fin n → ZMod 2) : Out :=
   P.evalAt P.source x
 
 theorem evalAt_sink (P : LinearBP n Out) {v : Fin P.size} {val : Out}
@@ -145,8 +150,8 @@ theorem evalAt_sink (P : LinearBP n Out) {v : Fin P.size} {val : Out}
   rw [evalAt]
   split
   · rename_i val' h'
-    rw [h] at h'
-    exact BPStep.sink.inj h'.symm
+    obtain rfl := BPStep.sink.inj (h.symm.trans h')
+    rfl
   · rename_i q c0 c1 h'
     rw [h] at h'
     cases h'
@@ -181,7 +186,8 @@ theorem eval_eq_evalAt (P : LinearBP n Out) (x : Fin n → ZMod 2) :
     P.eval x = P.evalAt P.source x := rfl
 
 /-- `P` computes `f : (Fin n → ZMod 2) → Out`. -/
-@[expose] def Computes (P : LinearBP n Out) (f : (Fin n → ZMod 2) → Out) : Prop :=
+@[expose, nolint defsWithUnderscore] def Computes (P : LinearBP n Out)
+    (f : (Fin n → ZMod 2) → Out) : Prop :=
   ∀ x, P.eval x = f x
 
 /-- Directed paths in `P` from node `u` to node `v`, recording each traversed edge label `b ∈ 𝔽₂`
@@ -194,7 +200,7 @@ inductive PathFrom (P : LinearBP n Out) : Fin P.size → Fin P.size → Type whe
       (rest : PathFrom P w v) : PathFrom P u v
 
 /-- Length (number of edges) of a directed path. -/
-@[expose] def PathFrom.length {P : LinearBP n Out} {u v : Fin P.size} :
+@[expose, nolint defsWithUnderscore] def PathFrom.length {P : LinearBP n Out} {u v : Fin P.size} :
     P.PathFrom u v → ℕ
   | .nil _ => 0
   | .step _ _ _ _ _ _ rest => rest.length + 1
@@ -209,7 +215,7 @@ inductive PathFrom (P : LinearBP n Out) : Fin P.size → Fin P.size → Type whe
     (PathFrom.step q c0 c1 b hs hw rest).length = rest.length + 1 := rfl
 
 /-- List of linear forms queried along a path (excluding the endpoint `v`). -/
-@[expose] def PathFrom.queries {P : LinearBP n Out} {u v : Fin P.size} :
+@[expose, nolint defsWithUnderscore] def PathFrom.queries {P : LinearBP n Out} {u v : Fin P.size} :
     P.PathFrom u v → List (LinearForm n)
   | .nil _ => []
   | .step q _ _ _ _ _ rest => q :: rest.queries
@@ -224,7 +230,7 @@ inductive PathFrom (P : LinearBP n Out) : Fin P.size → Fin P.size → Type whe
     (PathFrom.step q c0 c1 b hs hw rest).queries = q :: rest.queries := rfl
 
 /-- List of `(query, answer)` pairs along a path. -/
-@[expose] def PathFrom.answers {P : LinearBP n Out} {u v : Fin P.size} :
+@[expose, nolint defsWithUnderscore] def PathFrom.answers {P : LinearBP n Out} {u v : Fin P.size} :
     P.PathFrom u v → List (LinearForm n × ZMod 2)
   | .nil _ => []
   | .step q _ _ b _ _ rest => (q, b) :: rest.answers
@@ -239,7 +245,7 @@ inductive PathFrom (P : LinearBP n Out) : Fin P.size → Fin P.size → Type whe
     (PathFrom.step q c0 c1 b hs hw rest).answers = (q, b) :: rest.answers := rfl
 
 /-- Concatenate two compatible paths. -/
-@[expose] def PathFrom.append {P : LinearBP n Out} {u v w : Fin P.size} :
+@[expose, nolint defsWithUnderscore] def PathFrom.append {P : LinearBP n Out} {u v w : Fin P.size} :
     P.PathFrom u v → P.PathFrom v w → P.PathFrom u w
   | .nil _, p2 => p2
   | .step q c0 c1 b hs hw rest, p2 => .step q c0 c1 b hs hw (rest.append p2)
@@ -272,15 +278,15 @@ inductive PathFrom (P : LinearBP n Out) : Fin P.size → Fin P.size → Type whe
   | step q c0 c1 b hs hw rest ih => simp [PathFrom.append, ih]; omega
 
 /-- The query space of a path `p`: the linear span of all queries appearing along `p`. -/
-@[expose] def PathFrom.querySpace {P : LinearBP n Out} {u v : Fin P.size}
-    (p : P.PathFrom u v) : Submodule (ZMod 2) (LinearForm n) :=
+@[expose, nolint defsWithUnderscore] def PathFrom.querySpace {P : LinearBP n Out}
+    {u v : Fin P.size} (p : P.PathFrom u v) : Submodule (ZMod 2) (LinearForm n) :=
   Submodule.span (ZMod 2) { q | q ∈ p.queries }
 
 theorem PathFrom.querySpace_eq_span {P : LinearBP n Out} {u v : Fin P.size}
     (p : P.PathFrom u v) : p.querySpace = Submodule.span (ZMod 2) { q | q ∈ p.queries } := rfl
 
 /-- Supporting vector space `V_p = {x : ∀ q ∈ p, q(x) = 0}` of a path `p`. -/
-@[expose] def PathFrom.direction {P : LinearBP n Out} {u v : Fin P.size}
+@[expose, nolint defsWithUnderscore] def PathFrom.direction {P : LinearBP n Out} {u v : Fin P.size}
     (p : P.PathFrom u v) : Submodule (ZMod 2) (Fin n → ZMod 2) where
   carrier := { x | ∀ q ∈ p.queries, q x = 0 }
   add_mem' {x y} hx hy q hq := by simp [hx q hq, hy q hq]
@@ -293,7 +299,7 @@ theorem PathFrom.querySpace_eq_span {P : LinearBP n Out} {u v : Fin P.size}
 
 /-- Canonical affine subspace (as a set) `S_p = {x : ∀ (q, a) ∈ p, q(x) = a}` of a path `p`
 (Definition 3). -/
-@[expose] def PathFrom.affineSet {P : LinearBP n Out} {u v : Fin P.size}
+@[expose, nolint defsWithUnderscore] def PathFrom.affineSet {P : LinearBP n Out} {u v : Fin P.size}
     (p : P.PathFrom u v) : Set (Fin n → ZMod 2) :=
   { x | ∀ qa ∈ p.answers, qa.1 x = qa.2 }
 
@@ -302,11 +308,11 @@ theorem PathFrom.querySpace_eq_span {P : LinearBP n Out} {u v : Fin P.size}
     x ∈ p.affineSet ↔ ∀ qa ∈ p.answers, qa.1 x = qa.2 := Iff.rfl
 
 /-- Reachability relation in the DAG of `P`. -/
-@[expose] def Reachable (P : LinearBP n Out) (u v : Fin P.size) : Prop :=
+@[expose, nolint defsWithUnderscore] def Reachable (P : LinearBP n Out) (u v : Fin P.size) : Prop :=
   Nonempty (P.PathFrom u v)
 
 /-- Whether node `v` is reachable from `P.source`. -/
-@[expose] def IsReachable (P : LinearBP n Out) (v : Fin P.size) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsReachable (P : LinearBP n Out) (v : Fin P.size) : Prop :=
   P.Reachable P.source v
 
 theorem Reachable.refl (P : LinearBP n Out) (v : Fin P.size) : P.Reachable v v :=
@@ -320,69 +326,71 @@ theorem Reachable.trans {P : LinearBP n Out} {u v w : Fin P.size}
 
 /-- `Pre(v)`: the span of all queries appearing on any path from the source of `P` to `v`,
 excluding the query at `v`. -/
-@[expose] def Pre (P : LinearBP n Out) (v : Fin P.size) :
+@[expose, nolint defsWithUnderscore] def Pre (P : LinearBP n Out) (v : Fin P.size) :
     Submodule (ZMod 2) (LinearForm n) :=
   Submodule.span (ZMod 2) { q | ∃ p : P.PathFrom P.source v, q ∈ p.queries }
 
 /-- `Post(v)`: the span of all queries in the subprogram starting at `v`. -/
-@[expose] def Post (P : LinearBP n Out) (v : Fin P.size) :
+@[expose, nolint defsWithUnderscore] def Post (P : LinearBP n Out) (v : Fin P.size) :
     Submodule (ZMod 2) (LinearForm n) :=
   Submodule.span (ZMod 2)
     { q | ∃ (w c0 c1 : Fin P.size), P.Reachable v w ∧ P.step w = .query q c0 c1 }
 
 /-- `PostEff(v)`: the span of all *effective* (non-multipath, i.e., `c0 ≠ c1`) queries in the
 subprogram starting at `v`. Coincides with `Post(v)` whenever `P` has no dummy multipath nodes. -/
-@[expose] def PostEff (P : LinearBP n Out) (v : Fin P.size) :
+@[expose, nolint defsWithUnderscore] def PostEff (P : LinearBP n Out) (v : Fin P.size) :
     Submodule (ZMod 2) (LinearForm n) :=
   Submodule.span (ZMod 2)
     { q | ∃ (w c0 c1 : Fin P.size), P.Reachable v w ∧ P.step w = .query q c0 c1 ∧ c0 ≠ c1 }
 
 /-- **Definition 1 (Weakly read-once)**: every inner node `v` querying `q` satisfies
 `q ∉ Pre(v)`. -/
-@[expose] def IsWeaklyReadOnce (P : LinearBP n Out) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsWeaklyReadOnce (P : LinearBP n Out) : Prop :=
   ∀ v q c0 c1, P.step v = .query q c0 c1 → q ∉ P.Pre v
 
 /-- **Definition 1 (Strongly read-once)**: every node `v` satisfies
 `Pre(v) ∩ Post(v) = {0}`. -/
-@[expose] def IsStronglyReadOnce (P : LinearBP n Out) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsStronglyReadOnce (P : LinearBP n Out) : Prop :=
   ∀ v, P.Pre v ⊓ P.Post v = ⊥
 
 /-- **Effectively strongly read-once**: every node `v` satisfies `Pre(v) ∩ PostEff(v) = {0}`.
 Implied by `IsStronglyReadOnce` and preserved under multipath padding (Lemma 16). -/
-@[expose] def IsEffectivelyStronglyReadOnce (P : LinearBP n Out) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsEffectivelyStronglyReadOnce (P : LinearBP n Out) :
+    Prop :=
   ∀ v, P.Pre v ⊓ P.PostEff v = ⊥
 
 /-- **Definition 3 (Canonical representation)**: `V_p + b = S_p` where `b ∈ S_p` and every
 `q ∈ Post(v)` vanishes on `b`. -/
-@[expose] def IsCanonicalRep (P : LinearBP n Out) (v : Fin P.size)
+@[expose, nolint defsWithUnderscore] def IsCanonicalRep (P : LinearBP n Out) (v : Fin P.size)
     (p : P.PathFrom P.source v) (b : Fin n → ZMod 2) : Prop :=
   b ∈ p.affineSet ∧ ∀ q ∈ P.Post v, q b = 0
 
 /-- Effective canonical representation: `b ∈ S_p` and every `q ∈ PostEff(v)` vanishes on `b`. -/
-@[expose] def IsEffCanonicalRep (P : LinearBP n Out) (v : Fin P.size)
+@[expose, nolint defsWithUnderscore] def IsEffCanonicalRep (P : LinearBP n Out) (v : Fin P.size)
     (p : P.PathFrom P.source v) (b : Fin n → ZMod 2) : Prop :=
   b ∈ p.affineSet ∧ ∀ q ∈ P.PostEff v, q b = 0
 
 /-- A linear branching program is *full* (Section 5) if for every node `v`, all paths leading to
 `v` have the same query space (equivalently, equal to `Pre(v)`). -/
-@[expose] def IsFull (P : LinearBP n Out) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsFull (P : LinearBP n Out) : Prop :=
   ∀ v (p : P.PathFrom P.source v), p.querySpace = P.Pre v
 
 /-- A subset `A` of nodes is an *antichain* (Section 5) if none of its nodes is a descendant of
 another. -/
-@[expose] def IsAntichain (P : LinearBP n Out) (A : Finset (Fin P.size)) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsAntichain (P : LinearBP n Out)
+    (A : Finset (Fin P.size)) : Prop :=
   ∀ u ∈ A, ∀ v ∈ A, u ≠ v → ¬ P.Reachable u v
 
 /-- A standard (coordinate-query) branching program queries only single coordinates `x_i`. -/
-@[expose] def IsStandardCoord (P : LinearBP n Out) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsStandardCoord (P : LinearBP n Out) : Prop :=
   ∀ v q c0 c1, P.step v = .query q c0 c1 → ∃ i : Fin n, q = LinearMap.proj i
 
 /-- Standard path read-once property: no query is repeated on any path from the source. -/
-@[expose] def IsPathReadOnce (P : LinearBP n Out) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsPathReadOnce (P : LinearBP n Out) : Prop :=
   ∀ v (p : P.PathFrom P.source v), p.queries.Nodup
 
 /-- A standard read-once branching program (Section 1.2, Theorem 8). -/
-@[expose] def IsStandardReadOnceBP (P : LinearBP n Out) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsStandardReadOnceBP (P : LinearBP n Out) : Prop :=
   P.IsStandardCoord ∧ P.IsPathReadOnce
 
 theorem IsStronglyReadOnce.isEffectivelyStronglyReadOnce {P : LinearBP n Out}
@@ -410,23 +418,23 @@ namespace ParityDecisionTree
 variable {n : ℕ}
 
 /-- Evaluate a parity decision tree on input `x`. -/
-@[expose] def eval : ParityDecisionTree n → (Fin n → ZMod 2) → ZMod 2
+@[expose, nolint defsWithUnderscore] def eval : ParityDecisionTree n → (Fin n → ZMod 2) → ZMod 2
   | .leaf val, _ => val
   | .node q l r, x => if q x = 0 then l.eval x else r.eval x
 
 /-- Total number of nodes (internal nodes + leaves) of a parity decision tree. -/
-@[expose] def size : ParityDecisionTree n → ℕ
+@[expose, nolint defsWithUnderscore] def size : ParityDecisionTree n → ℕ
   | .leaf _ => 1
   | .node _ l r => 1 + l.size + r.size
 
 /-- Height (maximum root-to-leaf path length) of a parity decision tree. -/
-@[expose] def height : ParityDecisionTree n → ℕ
+@[expose, nolint defsWithUnderscore] def height : ParityDecisionTree n → ℕ
   | .leaf _ => 0
   | .node _ l r => 1 + max l.height r.height
 
 /-- Auxiliary conversion of a parity decision tree to a `BoolLinearBP` bundling size and height
 bounds so topological rank checks stay linear-time. -/
-@[expose] def toLinearBPAux :
+@[expose, nolint defsWithUnderscore] def toLinearBPAux :
     (T : ParityDecisionTree n) →
       { P : BoolLinearBP n // P.size = T.size ∧ ∀ v, P.rank v ≤ T.height }
   | .leaf val =>
@@ -544,7 +552,7 @@ bounds so topological rank checks stay linear-time. -/
 
 /-- Convert a parity decision tree to a `BoolLinearBP` of the same size computing the same
 function. -/
-@[expose] def toLinearBP (T : ParityDecisionTree n) : BoolLinearBP n :=
+@[expose, nolint defsWithUnderscore] def toLinearBP (T : ParityDecisionTree n) : BoolLinearBP n :=
   T.toLinearBPAux.1
 
 theorem toLinearBP_size (T : ParityDecisionTree n) : T.toLinearBP.size = T.size :=
@@ -639,7 +647,7 @@ end ParityDecisionTree
 /-! ### Affine Extractors, Dispersers, Mixedness, and Bent Functions (Sections 2.2, 3, 4, 5) -/
 
 /-- Sign representation `(-1)^b` of `b ∈ 𝔽₂` in `ℝ`: `0 ↦ 1`, `1 ↦ -1`. -/
-@[expose] def boolSign (b : ZMod 2) : ℝ := if b = 0 then 1 else -1
+@[expose, nolint defsWithUnderscore] def boolSign (b : ZMod 2) : ℝ := if b = 0 then 1 else -1
 
 @[simp] theorem boolSign_zero : boolSign 0 = 1 := by simp [boolSign]
 
@@ -660,7 +668,7 @@ theorem boolSign_sq (a : ZMod 2) : boolSign a * boolSign a = 1 := by
   · change boolSign 1 * boolSign 1 = 1; simp
 
 /-- Dimension of an affine subspace `S ⊆ 𝔽₂ⁿ` (dimension of its supporting vector space). -/
-@[expose] noncomputable def affineDim {n : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def affineDim {n : ℕ}
     (S : AffineSubspace (ZMod 2) (Fin n → ZMod 2)) : ℕ :=
   Module.finrank (ZMod 2) S.direction
 
@@ -670,35 +678,38 @@ theorem affineDim_eq_finrank {n : ℕ}
 
 /-- The bias of a Boolean function `f : 𝔽₂ⁿ → 𝔽₂` on the whole cube:
 `|𝔼_{x ∈ U_n}[(-1)^{f(x)}]|`. -/
-@[expose] noncomputable def bias {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def bias {n : ℕ}
+    (f : (Fin n → ZMod 2) → ZMod 2) : ℝ :=
   |(∑ x : Fin n → ZMod 2, boolSign (f x)) / (2 : ℝ) ^ n|
 
 /-- The bias of `f` restricted to an affine subspace `S ⊆ 𝔽₂ⁿ`:
 `|𝔼_{x ∈ U(S)}[(-1)^{f(x)}]|`. -/
-@[expose] noncomputable def biasOn {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2)
-    (S : AffineSubspace (ZMod 2) (Fin n → ZMod 2)) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def biasOn {n : ℕ}
+    (f : (Fin n → ZMod 2) → ZMod 2) (S : AffineSubspace (ZMod 2) (Fin n → ZMod 2)) : ℝ :=
   let := Classical.decPred (· ∈ S)
   |(∑ x ∈ Finset.univ.filter (· ∈ S), boolSign (f x)) /
     ((Finset.univ.filter (· ∈ S)).card : ℝ)|
 
 /-- `f : 𝔽₂ⁿ → 𝔽₂` is an *affine disperser* for dimension `d` if `f` is non-constant on every
 nonempty affine subspace of dimension at least `d` (Section 2.2). -/
-@[expose] def IsAffineDisperser {n : ℕ} (d : ℕ) (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsAffineDisperser {n : ℕ} (d : ℕ)
+    (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
   ∀ S : AffineSubspace (ZMod 2) (Fin n → ZMod 2),
     (S : Set (Fin n → ZMod 2)).Nonempty → d ≤ affineDim S → ∃ x ∈ S, ∃ y ∈ S, f x ≠ f y
 
 /-- `f : 𝔽₂ⁿ → 𝔽₂` is an *affine extractor* for dimension `d` with bias `ε` if for every nonempty
 affine subspace `S` of dimension at least `d`, `biasOn f S ≤ ε` (Section 2.2). -/
-@[expose] def IsAffineExtractor {n : ℕ} (d : ℕ) (ε : ℝ)
+@[expose, nolint defsWithUnderscore] def IsAffineExtractor {n : ℕ} (d : ℕ) (ε : ℝ)
     (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
   ∀ S : AffineSubspace (ZMod 2) (Fin n → ZMod 2),
     (S : Set (Fin n → ZMod 2)).Nonempty → d ≤ affineDim S → biasOn f S ≤ ε
 
 /-- A partial assignment to the variables `x₁, ..., xₙ`. -/
-abbrev PartialAssignment (n : ℕ) := Fin n → Option (ZMod 2)
+@[nolint defsWithUnderscore] abbrev PartialAssignment (n : ℕ) := Fin n → Option (ZMod 2)
 
 /-- Domain `dom(σ) = {i : σ(x_i) is defined}` of a partial assignment. -/
-@[expose] def PartialAssignment.dom {n : ℕ} (σ : PartialAssignment n) : Finset (Fin n) :=
+@[expose, nolint defsWithUnderscore] def PartialAssignment.dom {n : ℕ}
+    (σ : PartialAssignment n) : Finset (Fin n) :=
   Finset.univ.filter (fun i => (σ i).isSome)
 
 @[simp] theorem PartialAssignment.mem_dom {n : ℕ} (σ : PartialAssignment n) (i : Fin n) :
@@ -706,15 +717,15 @@ abbrev PartialAssignment (n : ℕ) := Fin n → Option (ZMod 2)
   simp [PartialAssignment.dom]
 
 /-- `a ∈ 𝔽₂ⁿ` is consistent with `σ` if `σ(x_i) = some (a_i)` for all `i ∈ dom(σ)`. -/
-@[expose] def PartialAssignment.Consistent {n : ℕ} (σ : PartialAssignment n)
-    (a : Fin n → ZMod 2) : Prop :=
+@[expose, nolint defsWithUnderscore] def PartialAssignment.Consistent {n : ℕ}
+    (σ : PartialAssignment n) (a : Fin n → ZMod 2) : Prop :=
   ∀ i b, σ i = some b → a i = b
 
 theorem PartialAssignment.consistent_iff {n : ℕ} (σ : PartialAssignment n)
     (a : Fin n → ZMod 2) : σ.Consistent a ↔ ∀ i b, σ i = some b → a i = b := Iff.rfl
 
 /-- Support `supp(c) = {i : c_i ≠ 0}` of a vector `c ∈ 𝔽₂ⁿ`. -/
-@[expose] def vecSupp {n : ℕ} (c : Fin n → ZMod 2) : Finset (Fin n) :=
+@[expose, nolint defsWithUnderscore] def vecSupp {n : ℕ} (c : Fin n → ZMod 2) : Finset (Fin n) :=
   Finset.univ.filter (fun i => c i ≠ 0)
 
 @[simp] theorem mem_vecSupp {n : ℕ} (c : Fin n → ZMod 2) (i : Fin n) :
@@ -723,7 +734,7 @@ theorem PartialAssignment.consistent_iff {n : ℕ} (σ : PartialAssignment n)
 
 /-- Restriction `f|_σ` of `f` by a partial assignment `σ`, evaluated on `z : Fin n → ZMod 2` by
 overriding coordinates in `dom(σ)` with `σ`. -/
-@[expose] def restrictBy {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2)
+@[expose, nolint defsWithUnderscore] def restrictBy {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2)
     (σ : PartialAssignment n) (z : Fin n → ZMod 2) : ZMod 2 :=
   f (fun i => (σ i).getD (z i))
 
@@ -733,20 +744,22 @@ theorem restrictBy_apply {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2)
 
 /-- **Definition 7 (`d`-mixed)**: for every `I ⊆ [n]` of size at most `n - d` and every two
 distinct partial assignments `σ, τ` with `dom(σ) = dom(τ) = I`, `f|_σ ≠ f|_τ`. -/
-@[expose] def IsMixed {n : ℕ} (d : ℕ) (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsMixed {n : ℕ} (d : ℕ)
+    (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
   ∀ (I : Finset (Fin n)), I.card ≤ n - d →
     ∀ (σ τ : PartialAssignment n), σ.dom = I → τ.dom = I → σ ≠ τ →
       restrictBy f σ ≠ restrictBy f τ
 
 /-- **Definition 10 (`d`-affine mixed)**: for every nonempty affine subspace `S` of dimension at
 least `d` and every vector `c ∉ S.direction`, there exists `x ∈ S` with `f(x) ≠ f(x + c)`. -/
-@[expose] def IsAffineMixed {n : ℕ} (d : ℕ) (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsAffineMixed {n : ℕ} (d : ℕ)
+    (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
   ∀ (S : AffineSubspace (ZMod 2) (Fin n → ZMod 2)),
     (S : Set (Fin n → ZMod 2)).Nonempty → d ≤ affineDim S →
     ∀ c : Fin n → ZMod 2, c ∉ S.direction → ∃ x ∈ S, f x ≠ f (x + c)
 
 /-- Directional derivative `D_a f(x) = f(x + a) + f(x)` (Section 4). -/
-@[expose] def dirDeriv {n : ℕ} (a : Fin n → ZMod 2)
+@[expose, nolint defsWithUnderscore] def dirDeriv {n : ℕ} (a : Fin n → ZMod 2)
     (f : (Fin n → ZMod 2) → ZMod 2) : (Fin n → ZMod 2) → ZMod 2 :=
   fun x => f (x + a) + f x
 
@@ -756,41 +769,42 @@ theorem dirDeriv_apply {n : ℕ} (a : Fin n → ZMod 2)
 
 /-- **Definition 12 (Directional affine extractor)**: for every non-zero `a ∈ 𝔽₂ⁿ`, `D_a f` is an
 affine extractor for dimension `d` with bias `ε`. -/
-@[expose] def IsDirectionalAffineExtractor {n : ℕ} (d : ℕ) (ε : ℝ)
+@[expose, nolint defsWithUnderscore] def IsDirectionalAffineExtractor {n : ℕ} (d : ℕ) (ε : ℝ)
     (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
   ∀ a : Fin n → ZMod 2, a ≠ 0 → IsAffineExtractor d ε (dirDeriv a f)
 
 /-- **Definition 12 (Directional affine disperser)**: for every non-zero `a ∈ 𝔽₂ⁿ`, `D_a f` is an
 affine disperser for dimension `d`. -/
-@[expose] def IsDirectionalAffineDisperser {n : ℕ} (d : ℕ)
+@[expose, nolint defsWithUnderscore] def IsDirectionalAffineDisperser {n : ℕ} (d : ℕ)
     (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
   ∀ a : Fin n → ZMod 2, a ≠ 0 → IsAffineDisperser d (dirDeriv a f)
 
 /-- Normalized Fourier coefficient `f̂_±(α) = 2^{-n} ∑_x (-1)^{f(x) + α · x}` of the `±1`
 representation of `f : 𝔽₂ⁿ → 𝔽₂`. -/
-@[expose] noncomputable def fourierCoeff {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2)
-    (α : Fin n → ZMod 2) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def fourierCoeff {n : ℕ}
+    (f : (Fin n → ZMod 2) → ZMod 2) (α : Fin n → ZMod 2) : ℝ :=
   (∑ x : Fin n → ZMod 2, boolSign (f x + ∑ i : Fin n, α i * x i)) / (2 : ℝ) ^ n
 
 /-- A Boolean function `f : 𝔽₂ⁿ → 𝔽₂` is *bent* (Section 4) if all Fourier coefficients of its
 `±1` representation have the same absolute value. -/
-@[expose] def IsBent {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsBent {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
   ∀ α β : Fin n → ZMod 2, |fourierCoeff f α| = |fourierCoeff f β|
 
 /-- Relative Hamming distance `dist(f, g) = Pr_{x ∈ U_n}[f(x) ≠ g(x)]` between Boolean functions
 `f, g : 𝔽₂ⁿ → 𝔽₂` (Section 5). -/
-@[expose] noncomputable def relDist {n : ℕ} (f g : (Fin n → ZMod 2) → ZMod 2) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def relDist {n : ℕ}
+    (f g : (Fin n → ZMod 2) → ZMod 2) : ℝ :=
   ((Finset.univ.filter (fun x : Fin n → ZMod 2 => f x ≠ g x)).card : ℝ) / (2 : ℝ) ^ n
 
 /-! ### Regular `Res[⊕]` Refutations and CNF Search Problem (Sections 1.3 & 6, Definition 2) -/
 
 /-- A CNF formula in `n` variables, matching `PaperLib.ProofComplexity`. -/
-abbrev CNFFormula (n : ℕ) := List (List (Fin n × Bool))
+@[nolint defsWithUnderscore] abbrev CNFFormula (n : ℕ) := List (List (Fin n × Bool))
 
 /-- A linear branching program `P : LinearBP n (Fin F.length)` solves the search problem for an
 unsatisfiable CNF `F` if on every assignment `x ∈ 𝔽₂ⁿ`, `P` outputs the index of a clause of `F`
 falsified by `x`. -/
-@[expose] def SolvesSearchProblem {n : ℕ} (F : CNFFormula n)
+@[expose, nolint defsWithUnderscore] def SolvesSearchProblem {n : ℕ} (F : CNFFormula n)
     (P : LinearBP n (Fin F.length)) : Prop :=
   ∀ x : Fin n → ZMod 2,
     evalCNFClause (F.get (P.eval x)) (fun i => zmodToBool (x i)) = false
@@ -830,24 +844,29 @@ structure ResXorDAG (n : ℕ) (F : CNFFormula n) where
     (∀ e ∈ clause p1, e = ⟨q, true⟩ ∨ e ∈ clause v) ∧
     rank p0 < rank v ∧ rank p1 < rank v
 
+attribute [nolint defsWithUnderscore] ResXorDAG.size ResXorDAG.root ResXorDAG.clause
+attribute [nolint defsWithUnderscore] ResXorDAG.step ResXorDAG.rank
+
 namespace ResXorDAG
 
 variable {n : ℕ} {F : CNFFormula n}
 
 /-- One reverse-derivation edge from a derived clause `u` to one of its premises `v`. -/
-@[expose] def PremiseEdge (R : ResXorDAG n F) (u v : Fin R.size) : Prop :=
+@[expose, nolint defsWithUnderscore] def PremiseEdge (R : ResXorDAG n F) (u v : Fin R.size) :
+    Prop :=
   R.step u = .weaken v ∨ ∃ q p0 p1, R.step u = .resolve q p0 p1 ∧ (v = p0 ∨ v = p1)
 
 /-- `DerivedFrom R u v` holds if `u` is derived from `v` (zero or more steps, i.e., `v` is an
 ancestor of `u` in the proof DAG). -/
-@[expose] def DerivedFrom (R : ResXorDAG n F) : Fin R.size → Fin R.size → Prop :=
+@[expose, nolint defsWithUnderscore] def DerivedFrom (R : ResXorDAG n F) :
+    Fin R.size → Fin R.size → Prop :=
   Relation.ReflTransGen R.PremiseEdge
 
 /-- **Definition 2 (Regular `Res[⊕]`)**: for every clause node `v` obtained by the resolution rule
 on a linear literal `q`, the span of all linear literals `q'` appearing in any application of the
 resolution rule to `v` or a clause derived from `v` (i.e. any resolution node `w` strictly derived
 from `v`) does not contain `q`. -/
-@[expose] def IsRegular (R : ResXorDAG n F) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsRegular (R : ResXorDAG n F) : Prop :=
   ∀ v q p0 p1, R.step v = .resolve q p0 p1 →
     finsetToForm q ∉ Submodule.span (ZMod 2)
       { f : LinearForm n | ∃ (w : Fin R.size) (q' : Finset (Fin n)) (u0 u1 : Fin R.size),

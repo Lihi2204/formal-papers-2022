@@ -97,7 +97,7 @@ Anchored to
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_10202
 
@@ -110,7 +110,7 @@ variable {H : Type*} [NormedAddCommGroup H]
 
 /-- A mapping `f : H → H` is a contraction on `Q` with coefficient `ρ ∈ [0, 1)` if
 `‖f x - f y‖ ≤ ρ * ‖x - y‖` for all `x, y ∈ Q`. -/
-def IsContractionOn (Q : Set H) (ρ : ℝ) (f : H → H) : Prop :=
+@[expose] def IsContractionOn (Q : Set H) (ρ : ℝ) (f : H → H) : Prop :=
   0 ≤ ρ ∧ ρ < 1 ∧ ∀ ⦃x⦄, x ∈ Q → ∀ ⦃y⦄, y ∈ Q → ‖f x - f y‖ ≤ ρ * ‖x - y‖
 
 /-- Definitional unfolding of `IsContractionOn`. -/
@@ -138,7 +138,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Solution set `S_{VI(A, Q)} = {q ∈ Q | ∀ x ∈ Q, 0 ≤ ⟪A q, x - q⟫_ℝ}` of the Stampacchia
 variational inequality. -/
-def viSolSet (Q : Set H) (A : H → H) : Set H :=
+@[expose] def viSolSet (Q : Set H) (A : H → H) : Set H :=
   {q | GameTheory.IsVariationalInequalitySol Q A q}
 
 /-- Definitional unfolding of `viSolSet`. -/
@@ -151,7 +151,7 @@ theorem mem_viSolSet_iff {Q : Set H} {A : H → H} {q : H} :
     q ∈ viSolSet Q A ↔ q ∈ Q ∧ ∀ x ∈ Q, 0 ≤ ⟪A q, x - q⟫_ℝ := Iff.rfl
 
 /-- Common solution set `Ω = Fix_Q(S) ∩ S_{VI(A, Q)}`. -/
-def commonSolSet (Q : Set H) (S A : H → H) : Set H :=
+@[expose] def commonSolSet (Q : Set H) (S A : H → H) : Set H :=
   fixedPointsOn Q S ∩ viSolSet Q A
 
 /-- Definitional unfolding of `commonSolSet`. -/
@@ -211,7 +211,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 
 /-- Metric projection `P_K : H → K` onto a nonempty closed convex subset `K` of a real Hilbert
 space `H`. -/
-noncomputable def projSet (K : Set H) (hKne : K.Nonempty) (hKcl : IsClosed K)
+@[expose] noncomputable def projSet (K : Set H) (hKne : K.Nonempty) (hKcl : IsClosed K)
     (hKconv : Convex ℝ K) (x : H) : H :=
   GameTheory.hilbertProjection K hKne hKcl.isComplete hKconv x
 
@@ -306,7 +306,7 @@ theorem norm_projSet_sub_le (K : Set H) (hKne : K.Nonempty) (hKcl : IsClosed K)
   simpa [projSet_def, dist_eq_norm] using h
 
 /-- Forward-backward projection step `Θ_lam(x) = P_Q(x - lam • A x)`. -/
-noncomputable def projGradientStep (Q : Set H) (hQ_ne : Q.Nonempty) (hQ_cl : IsClosed Q)
+@[expose] noncomputable def projGradientStep (Q : Set H) (hQ_ne : Q.Nonempty) (hQ_cl : IsClosed Q)
     (hQ_conv : Convex ℝ Q) (A : H → H) (lam : ℝ) (x : H) : H :=
   projSet Q hQ_ne hQ_cl hQ_conv (x - lam • A x)
 

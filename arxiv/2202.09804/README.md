@@ -16,7 +16,7 @@ The notes below record three statement discrepancies identified while formalizin
 - **Compiled location**: `work8.tex`, Section III, line 923 (`\eta = \min\{|1 - \alpha \mu|, |1 - \alpha \bar{l}|\}`), and Appendix Lemma 4, line 1057.
 - **Note**: For a $\mu$-strongly convex and $\bar{l}$-smooth function $F$ with minimizer $x^*$, the worst-case contraction factor of $x \mapsto x - \alpha \nabla F(x)$ is $\eta = \max\{|1 - \alpha \mu|, |1 - \alpha \bar{l}|\}$ (matching the authors' own evaluation $\eta = 1 - \alpha \mu$ for $\alpha < \frac{1}{\bar{l}}$ on line 1147, where $1 - \alpha\mu \ge 1 - \alpha\bar{l} > 0$), whereas $\min\{|1 - \alpha\mu|, |1 - \alpha\bar{l}|\}$ underestimates the contraction factor and vanishes when $\alpha = 1/\bar{l}$ even if $\mu < \bar{l}$.
 - **Counterexample**: Formalized in `Papers.arxiv_2202_09804.errata_min_contract_counterexample` (`ErrataCounterexamples.lean`). For $F(x) = \frac{1}{2}\|x\|^2$ on $\mathbb{R}^1$ ($\mu = 1$, $\bar{l} = 10$, $x^* = 0$) and $\alpha = 1/10$, $\min\{|1 - \alpha\mu|, |1 - \alpha\bar{l}|\} = 0$, whereas $\|x - \alpha\nabla F(x) - x^*\| = \frac{9}{10}\|x - x^*\| > 0$ for $x = e_0$.
-- **Formalization**: Define `gdContractFactor α μ lBar := max |1 - α * μ| |1 - α * lBar|` in `Defs.lean` and prove the bound for all $\alpha \ge 0$ in `norm_grad_step_sub_minimizer_le` (`ConsensusAndSmoothness.lean`).
+- **Formalization**: Define `gdContractFactor α μ lBar := max |1 - α * μ| |1 - α * lBar|` in `Defs.lean`, use `gdContractFactor α μ (avgSmoothConst l)` in `matrixG1` and `matrixG2` (`Defs.lean`, `Convergence.lean`), and prove the bound for all $\alpha \ge 0$ in `norm_grad_step_sub_minimizer_le` (`ConsensusAndSmoothness.lean`).
 
 ### 3. Spectral-Norm Gap $\sigma_r = \|W_r - \frac{1}{n}\mathbf{1}\mathbf{1}^\top\| \in (0, 1)$
 
@@ -26,10 +26,6 @@ The notes below record three statement discrepancies identified while formalizin
   $$W = \begin{bmatrix} 1/2 & 1/2 & 0 & 0 \\ 0 & 0 & 1/2 & 1/2 \\ 1/2 & 1/2 & 0 & 0 \\ 0 & 0 & 1/2 & 1/2 \end{bmatrix}$$
   is primitive ($W^2 = \frac{1}{4}\mathbf{1}\mathbf{1}^\top > 0$), yet $(W - \frac{1}{4}\mathbf{1}\mathbf{1}^\top)(1, 1, -1, -1)^\top = (1, -1, 1, -1)^\top$, so $\|W - \frac{1}{4}\mathbf{1}\mathbf{1}^\top\|_2 = 1 \notin (0, 1)$.
 - **Formalization**: Include the explicit hypothesis `‖W_r - avgMat n‖ ∈ Set.Ioo (0 : ℝ) 1` (stated in Theorem 1 and Theorem 2 at line 923) alongside `W_r ∈ doublyStochastic ℝ (Fin n)` and `W_r.IsPrimitive` in `Convergence.lean`.
-
-### 4. $R$-Linear Rate Convention in Theorems 1–2
-
-- **Formalization**: In `Convergence.lean`, Theorems 1 and 2 (`ctaUGT_linear_convergence_of_perronRoot_lt_one`, `ctaUGT_linear_convergence`, `atcUGT_linear_convergence_of_perronRoot_lt_one`, and `atcUGT_linear_convergence`) formalize the $R$-linear convergence rate $O(\rho(G_r(\alpha, \beta))^k)$ via the standard $R$-factor characterization $\forall \theta > \rho(G_r(\alpha, \beta)),\ \exists C \ge 0,\ \forall k,\ \|\mathbf{x}^k - \mathbf{1}_n \otimes x^*\| \le C \theta^k$ (together with an explicit $\rho \in (0, 1)$ geometric bound), rather than asserting a bound at $\theta = \rho(G_r(\alpha, \beta))$ itself.
 
 ## Source & Attribution
 
@@ -55,10 +51,9 @@ The paper develops Unified Gradient Tracking (UGT) in two variants—Combine-The
 
 ## Module Map
 
-- [`Papers/arxiv_2202_09804.lean`](Papers/arxiv_2202_09804/): Top-level module re-exporting the formalization.
 - [`Defs.lean`](Papers/arxiv_2202_09804/Defs.lean): Joint Euclidean state space `AgentState n m`, Kronecker weight-matrix action `kroneckerAction`, averaging operator `agentAvg`, `ctaUGTStep` / `ctaUGTSeq`, `atcUGTStep` / `atcUGTSeq`, comparison matrices `matrixG1` and `matrixG2`, error vector `errorVec`, and step-size bounds.
 - [`Unification.lean`](Papers/arxiv_2202_09804/Unification.lean): Equivalence between centralized minimization (`globalObj`) and consensus-constrained network minimization (`Optimization.networkCost`), communication-round rewrite (Remark 1), explicit tracking sequence equivalences for EXTRA and Exact diffusion, and Table 1 parameter instantiations.
 - [`ConsensusAndSmoothness.lean`](Papers/arxiv_2202_09804/ConsensusAndSmoothness.lean): Average trajectory invariants (Lemma 1 for both CTA-UGT and ATC-UGT), consensus contraction (Lemma 2), orthogonal projection bound (Lemma 3), centralized gradient descent contraction (Lemma 4), and network smoothness discrepancy bounds.
 - [`SpectralRadius3x3.lean`](Papers/arxiv_2202_09804/SpectralRadius3x3.lean): Spectral-radius determinant criterion for nonnegative irreducible $3 \times 3$ matrices (Lemma 5), irreducibility and nonnegativity of $G_1(\alpha, \beta)$ and $G_2(\alpha, \beta)$, characteristic determinant expansions, and sufficient $(\alpha, \beta)$ conditions for $\rho(G_1) < 1$ and $\rho(G_2) < 1$.
-- [`Convergence.lean`](Papers/arxiv_2202_09804/Convergence.lean): Stepwise comparison inequalities, iterated Perron–Frobenius error decay, Theorem 1 (CTA-UGT), Theorem 2 (ATC-UGT), and a concrete non-degenerate quadratic witness (`ugt_concrete_quadratic_witness`) verifying joint satisfiability of all hypotheses.
+- [`Convergence.lean`](Papers/arxiv_2202_09804/Convergence.lean): Stepwise comparison inequalities, iterated Perron–Frobenius error decay directly at $\rho(G_r(\alpha, \beta))^k$, Theorem 1 (CTA-UGT), Theorem 2 (ATC-UGT), and a concrete non-degenerate quadratic witness (`ugt_concrete_quadratic_witness`) verifying joint satisfiability of all hypotheses.
 - [`ErrataCounterexamples.lean`](Papers/arxiv_2202_09804/ErrataCounterexamples.lean): Formal counterexamples on genuine carriers for the three statement discrepancies documented in `## Formalization Notes`.

@@ -63,20 +63,20 @@ error-propagation bounds for Luisa Fermo, Domenico Mezzanotte, and Donatella Occ
 
 ## Source correspondence
 - `FMO2022_2.tex` (`arXiv:2207.08881v1`):
-  `\label{T}` and `\label{inte_osc}` (`complexOscillatoryIntegral_eq_cos_add_sin`),
-  `\label{vm}` (`bernsteinProductRule_eq_sum_moments`),
-  `\label{theo0}` and `\label{stab_rule}` (`abs_bernsteinProductRule_le`,
+  Eq. (1.1) and Eq. (3.1) (`FMO2022_2.tex:140, 208`, `complexOscillatoryIntegral_eq_cos_add_sin`),
+  Eq. (3.3) (`FMO2022_2.tex:215–216`, `bernsteinProductRule_eq_sum_moments`),
+  Theorem 3.1 and Eq. (3.4) (`FMO2022_2.tex:222–225`, `abs_bernsteinProductRule_le`,
   `intervalSupNorm_bernsteinProductRule_le`, `linfty_opNorm_iteratedBernsteinMatrix_le`),
-  Section 5 proof of `\label{theo0}` (`abs_bernsteinProductRemainder_le`,
+  Section 5 proof of Theorem 3.1 (`FMO2022_2.tex:343–345`, `abs_bernsteinProductRemainder_le`,
   `intervalSupNorm_bernsteinProductRemainder_le`),
-  `\label{coeff_final}` (`modifiedMoment_eq_sum_subintervals`,
+  Eq. (3.6) (`FMO2022_2.tex:245–246`, `modifiedMoment_eq_sum_subintervals`,
   `modifiedMoment_eq_approx_add_error`),
-  `\label{formula_prodotto}` and Section 3.1 combined error assembly
-  (`oscillatoryIntegral_sub_discreteProductRule_eq`,
+  Eq. (3.7) and Section 3.1 combined error assembly (`FMO2022_2.tex:256–263`,
+  `oscillatoryIntegral_sub_discreteProductRule_eq`,
   `abs_oscillatoryIntegral_sub_discreteProductRule_le`,
   `abs_oscillatoryIntegral_sub_discreteProductRule_le_linftyOpNorm`,
   `abs_oscillatoryIntegral_sub_discreteProductRule_le_uniform`),
-  Section 4 empirical error (`empiricalQuadError_le`).
+  Section 4 empirical error (`FMO2022_2.tex:271`, `empiricalQuadError_le`).
 
 ## Formalization Notes
 None in this module (uses the consistent kernel argument in `discreteProductRule`; see

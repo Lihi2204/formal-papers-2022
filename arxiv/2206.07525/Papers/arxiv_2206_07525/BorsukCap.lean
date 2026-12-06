@@ -29,7 +29,7 @@ Threshold of Odd Cycles* (`arXiv:2206.07525v1`), §5 (lines 771–804): monotoni
 spherical cap measure (`sphericalAngleBall`, `capMeasure`), rotational invariance and positivity
 of cap measure (`measureReal_sphericalAngleBall_eq_capMeasure`, `capMeasure_pos`,
 `tendsto_capMeasure_zero`, `exists_capMeasure_lt`), and quantitative noninjectivity on some odd
-cycle `C_{2r+3}` (`exists_delta_isBorsukApprox_not_injOn_cycle`, `\label{prop:approx-noninj}`).
+cycle `C_{2r+3}` (Proposition 5.5, `exists_delta_isBorsukApprox_not_injOn_cycle`).
 
 ## Source correspondence
 
@@ -37,7 +37,7 @@ cycle `C_{2r+3}` (`exists_delta_isBorsukApprox_not_injOn_cycle`, `\label{prop:ap
   * Spherical geodesic balls and cap measure $\mu(n, \varepsilon)$: `sphericalAngleBall`,
     `capMeasure`, `measureReal_sphericalAngleBall_eq_capMeasure`, `capMeasure_pos`,
     `tendsto_capMeasure_zero`, `exists_capMeasure_lt`.
-  * Proposition 5.5 (`\label{prop:approx-noninj}`, lines 771–813):
+  * Proposition 5.5 (lines 771–813):
     `exists_delta_isBorsukApprox_not_injOn_cycle`,
     `exists_delta_isBorsukApprox_not_injOn_cycle_of_fintype`.
 -/

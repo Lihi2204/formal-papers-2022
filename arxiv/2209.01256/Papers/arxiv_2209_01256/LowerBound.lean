@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_01256.GaussianHeatExtrema
 public import Papers.arxiv_2209_01256.WassersteinPDE
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -18,6 +17,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2209_01256.GaussianHeatExtrema
 
 /-!
 # Regret Lower Bounds via Smooth PDE Subsolutions and Balanced Strategies
@@ -40,8 +40,7 @@ and Zhang, *A PDE approach for regret bounds under partial monitoring* (`arXiv:2
 ## Source correspondence
 
 - `BEZ_verification_sep1.tex` (`arXiv:2209.01256v1`):
-  Sec. 5, Lemma 5.1 `\label{lem:simplesub}` (L773–784); Remark 5.1 & Prop. 5.1
-  `\label{prop:simplelowerbound}` (L787–811).
+  Sec. 5, Lemma 5.1 (L773–784); Remark 5.1 & Prop. 5.1 (L787–811).
 -/
 
 public section
@@ -642,7 +641,8 @@ private lemma backward_inductive_lowerBound {K : ℕ} {φ : ℝ → E K → ℝ}
       have hμtilde_cube := integrable_norm_cube_scaleMeasure_sub hm ((Real.sqrt T)⁻¹)
       have hμtilde_norm := integrable_norm_of_cube_sub hμtilde_cube
       have hμtilde_sq := integrable_norm_sq_of_cube_sub hμtilde_cube
-      rw [regret_succ m α_cur β, show (α_cur 0).1 (initHistory m) = a_n by
+      rw [regret_succ m (integrable_maxCoord_of_cube_sub hm) α_cur β,
+        show (α_cur 0).1 (initHistory m) = a_n by
         dsimp only [α_cur, offsetSubsolutionAdvStrategy, a_n, tn]; simp, Finset.mul_sum]
       set C' : ℝ := (1 + Real.sqrt K + (K : ℝ) * Real.sqrt K) * C
       have hterm_ge : ∀ y : Signal K, b₀.1 y.1 * hatAdv a_n y *
@@ -1021,7 +1021,8 @@ theorem lowerBound_of_simpleSubsolution {K : ℕ} (hK : 0 < K)
   rintro _ ⟨β, rfl⟩
   exact ((le_inv_mul_iff₀ hsq_pos).mp
     (subsolutionAdvStrategy_regret_ge hsub hgrowth hT hm₀ β)).trans
-    (le_csSup (bddAbove_regret T m₀ β) ⟨subsolutionAdvStrategy a_strat T, rfl⟩)
+    (le_csSup (bddAbove_regret T m₀ (integrable_maxCoord_of_cube_sub hm₀) β)
+      ⟨subsolutionAdvStrategy a_strat T, rfl⟩)
 
 /-- Asymptotic minimax value lower bound corollary (Proposition 5.1): for any smooth balanced
 subsolution $\phi$ satisfying

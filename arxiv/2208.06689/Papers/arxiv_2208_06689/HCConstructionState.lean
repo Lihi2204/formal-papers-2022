@@ -19,7 +19,7 @@ public import Papers.arxiv_2208_06689.Defs
 This module provides a `Primcodable` finite `Δ`-regular forest representation `FinGraph` together
 with primitive-recursive atomic operations (`initFinGraph`, `addLeaf`, `joinVertex`,
 `findVirtualWalk`, `uninterestingGraph`) and their regularity, acyclicity, component, and
-extension specifications for Proposition `prop:hcconstruction` (repaired to forests).
+extension specifications for Proposition 10 and Claim 11 (`main.tex:173-262`).
 -/
 
 public section
@@ -152,7 +152,7 @@ def FinGraph.Adj (g : FinGraph) (x y : ℕ) : Prop :=
 
 @[simp] lemma FinGraph.adj_iff (g : FinGraph) {x y : ℕ} :
     g.Adj x y ↔ x ≠ y ∧ ∃ (e : ℕ) (he : e < g.nextE),
-      g.eEnds[e] = (x, some y) ∨ g.eEnds[e] = (y, some x) := Iff.rfl
+      g.eEnds[e] = (x, some y) ∨ g.eEnds[e] = (y, some x) := by rfl
 
 /-- Underlying `SimpleGraph ℕ` of a `FinGraph`. -/
 def FinGraph.toSimpleGraph (g : FinGraph) : SimpleGraph ℕ where
@@ -161,7 +161,7 @@ def FinGraph.toSimpleGraph (g : FinGraph) : SimpleGraph ℕ where
   loopless := ⟨fun _ ⟨hne, _⟩ ↦ hne rfl⟩
 
 @[simp] lemma FinGraph.toSimpleGraph_adj (g : FinGraph) {x y : ℕ} :
-    g.toSimpleGraph.Adj x y ↔ g.Adj x y := Iff.rfl
+    g.toSimpleGraph.Adj x y ↔ g.Adj x y := by rfl
 
 /-- Structural invariants of a finite `Δ`-regular forest `g`. -/
 structure FinGraphValid (Δ : ℕ) (g : FinGraph) : Prop where

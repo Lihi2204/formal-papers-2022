@@ -1384,4 +1384,99 @@ theorem deformedTransseries_two_saddle_poincare {δ : ℝ} (hδ : |δ| < 1) (σ�
   filter_upwards [eventually_mem_nhdsWithin] with g (hg : 0 < g)
   dsimp only [Function.comp_apply]; rw [deformedPartitionIntegral_eq_pertThimble hg hδ]
 
+/-- Complex-coefficient two-saddle transseries combination
+$\sigma_0 Z_{\mathrm{thimble}}(A) + \sigma_1 Z_{\mathrm{np}}(A)$
+($\sigma_0, \sigma_1 \in \mathbb{C}$) admits the all-orders Poincaré expansion
+$\sum_{k=0}^\infty \sigma_0 a_0(k) A^{-k}$ as $A \to +\infty$. -/
+theorem transseries_two_saddle_poincareℂ (σ₀ σ₁ : ℂ) :
+    Asymptotics.HasAllOrdersPoincareExpansion Filter.atTop (fun k (A : ℝ) ↦ A ^ (-(k : ℝ)))
+      (fun A ↦ σ₀ * (usualPerturbativeThimbleIntegral A : ℂ) + σ₁ * (npThimbleIntegral A : ℂ))
+      (fun k ↦ σ₀ * (transseriesCoeff k : ℂ)) := by
+  have h0 : Asymptotics.HasAllOrdersPoincareExpansion Filter.atTop
+      (fun k (A : ℝ) ↦ A ^ (-(k : ℝ)))
+      (fun A ↦ σ₀ * (usualPerturbativeThimbleIntegral A : ℂ))
+      (fun k ↦ σ₀ * (transseriesCoeff k : ℂ)) := by
+    intro N; rw [Asymptotics.hasPoincareExpansion_iff]
+    have h := usualPerturbativeThimbleIntegral_hasAllOrdersPoincareExpansion N
+    rw [Asymptotics.hasPoincareExpansion_iff] at h
+    obtain ⟨C, hC⟩ := h.bound
+    refine Asymptotics.IsBigO.of_bound (‖σ₀‖ * C) ?_
+    filter_upwards [hC] with A hA
+    have hsum : (∑ k ∈ Finset.range N, (A ^ (-(k : ℝ))) • (σ₀ * (transseriesCoeff k : ℂ))) =
+        σ₀ * ((∑ k ∈ Finset.range N, (A ^ (-(k : ℝ))) • transseriesCoeff k : ℝ) : ℂ) := by
+      simp only [Complex.real_smul, smul_eq_mul]; push_cast
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun k _ ↦ by ring
+    rw [hsum, ← mul_sub, norm_mul, ← Complex.ofReal_sub, Complex.norm_real]
+    calc ‖σ₀‖ * ‖usualPerturbativeThimbleIntegral A -
+            ∑ k ∈ Finset.range N, (A ^ (-(k : ℝ))) • transseriesCoeff k‖
+        ≤ ‖σ₀‖ * (C * ‖A ^ (-(N : ℝ))‖) :=
+          mul_le_mul_of_nonneg_left hA (norm_nonneg σ₀)
+      _ = (‖σ₀‖ * C) * ‖A ^ (-(N : ℝ))‖ := by ring
+  have hnp0 := npThimbleIntegral_hasAllOrdersPoincareExpansion 0
+  rw [Asymptotics.hasPoincareExpansion_zero] at hnp0
+  have h1 : Asymptotics.HasAllOrdersPoincareExpansion Filter.atTop
+      (fun k (A : ℝ) ↦ A ^ (-(k : ℝ))) (fun A ↦ σ₁ * (npThimbleIntegral A : ℂ)) 0 := by
+    intro N; rw [Asymptotics.hasPoincareExpansion_iff]
+    have hexp : (fun A : ℝ ↦ Real.exp (-A)) =O[atTop] (fun A : ℝ ↦ A ^ (-(N : ℝ))) := by
+      simpa only [neg_one_mul] using (isLittleO_exp_neg_mul_rpow_atTop one_pos (-(N : ℝ))).isBigO
+    have hprod : (fun A : ℝ ↦ Real.exp (-A) * (Real.exp A * npThimbleIntegral A)) =O[atTop]
+        (fun A : ℝ ↦ A ^ (-(N : ℝ))) := by
+      simpa [Pi.smul_apply, smul_eq_mul] using
+        (hexp.mul hnp0).congr' EventuallyEq.rfl (Eventually.of_forall fun A ↦ by
+          simp [neg_zero, Real.rpow_zero])
+    obtain ⟨C, hC⟩ := hprod.bound
+    refine Asymptotics.IsBigO.of_bound (‖σ₁‖ * C) ?_
+    filter_upwards [hC] with A hA
+    have hrew : Real.exp (-A) * (Real.exp A * npThimbleIntegral A) = npThimbleIntegral A := by
+      rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+    rw [hrew] at hA
+    simp only [Pi.zero_apply, smul_zero, Finset.sum_const_zero, sub_zero, norm_mul,
+      Complex.norm_real]
+    calc ‖σ₁‖ * ‖npThimbleIntegral A‖ ≤ ‖σ₁‖ * (C * ‖A ^ (-(N : ℝ))‖) :=
+          mul_le_mul_of_nonneg_left hA (norm_nonneg σ₁)
+      _ = (‖σ₁‖ * C) * ‖A ^ (-(N : ℝ))‖ := by ring
+  simpa using h0.add h1
+
+/-- Complex-Stokes-constant undeformed transseries combination
+$\sigma_0 Z_U(g) + \sigma_1 Z_{\mathrm{np}}(g^{-2})$ ($\sigma_0, \sigma_1 \in \mathbb{C}$, e.g.
+$\sigma_0 = 1$, $\sigma_1 = \mp i$ in Eq. (8)) admits the all-orders Poincaré expansion
+$\sum_{k=0}^\infty \sigma_0 a_0(k) g^{2k}$ as $g \to 0^+$. -/
+theorem usualTransseries_two_saddle_poincareℂ (σ₀ σ₁ : ℂ) :
+    Asymptotics.HasAllOrdersPoincareExpansion (𝓝[>] (0 : ℝ)) (fun k (g : ℝ) ↦ g ^ (2 * k))
+      (fun g ↦
+        σ₀ * (usualPartitionIntegral g : ℂ) + σ₁ * (npThimbleIntegral ((g ^ 2)⁻¹) : ℂ))
+      (fun k ↦ σ₀ * (transseriesCoeff k : ℂ)) := by
+  intro N; rw [Asymptotics.hasPoincareExpansion_iff]
+  have hts := transseries_two_saddle_poincareℂ σ₀ σ₁ N
+  rw [Asymptotics.hasPoincareExpansion_iff] at hts
+  have hr : ∀ g : ℝ, ∀ k : ℕ, ((g ^ 2)⁻¹) ^ (-(k : ℝ)) = g ^ (2 * k) := fun g k ↦ by
+    rw [Real.inv_rpow (sq_nonneg g), Real.rpow_neg (sq_nonneg g), inv_inv, Real.rpow_natCast,
+      ← pow_mul]
+  refine (hts.comp_tendsto tendsto_sq_inv_nhdsGT_zero).congr' ?_ ?_
+  · filter_upwards [eventually_mem_nhdsWithin] with g (hg : 0 < g)
+    dsimp only [Function.comp_apply]; rw [usualPartitionIntegral_eq_pertThimble hg]; congr 1
+    exact Finset.sum_congr rfl fun k _ ↦ by rw [hr g k]
+  · filter_upwards [eventually_mem_nhdsWithin] with g _
+    dsimp only [Function.comp_apply]; exact hr g N
+
+/-- Complex-Stokes-constant deformed transseries combination
+$\sigma_0 Z(\delta, g) + \sigma_1 Z_{\mathrm{np}}(A(\delta, g^2))$
+($\sigma_0, \sigma_1 \in \mathbb{C}$, e.g. $\sigma_0 = 1$, $\sigma_1 = \mp i$ in Eq. (26)) for
+$|\delta| < 1$ admits the all-orders Poincaré expansion
+$\sum_{k=0}^\infty \sigma_0 a_0(k) A(\delta, g^2)^{-k}$ as $g \to 0^+$. -/
+theorem deformedTransseries_two_saddle_poincareℂ {δ : ℝ} (hδ : |δ| < 1) (σ₀ σ₁ : ℂ) :
+    Asymptotics.HasAllOrdersPoincareExpansion (𝓝[>] (0 : ℝ))
+      (fun k (g : ℝ) ↦ (effectiveCouplingInv δ g) ^ (-(k : ℝ)))
+      (fun g ↦
+        σ₀ * (deformedPartitionIntegral δ g : ℂ) +
+          σ₁ * (npThimbleIntegral (effectiveCouplingInv δ g) : ℂ))
+      (fun k ↦ σ₀ * (transseriesCoeff k : ℂ)) := by
+  intro N; rw [Asymptotics.hasPoincareExpansion_iff]
+  have hts := transseries_two_saddle_poincareℂ σ₀ σ₁ N
+  rw [Asymptotics.hasPoincareExpansion_iff] at hts
+  refine (hts.comp_tendsto (tendsto_effectiveCouplingInv hδ)).congr' ?_ EventuallyEq.rfl
+  filter_upwards [eventually_mem_nhdsWithin] with g (hg : 0 < g)
+  dsimp only [Function.comp_apply]; rw [deformedPartitionIntegral_eq_pertThimble hg hδ]
+
 end Papers.arxiv_2207_14407

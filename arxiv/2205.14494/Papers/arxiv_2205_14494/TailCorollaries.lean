@@ -14,6 +14,7 @@ public import Papers.arxiv_2205_14494.UpperBound
 import PaperLib.Probability.Concentration.ChernoffKL
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Probability.Distributions.Bernoulli.Basic
+import TauCeti.Probability.Distributions.Binomial.Basic
 import TauCeti.Probability.Moments.Basic
 
 /-!
@@ -69,26 +70,26 @@ into finite bins according to a categorical distribution `p`:
 
 ## Source correspondence
 
-Formalizes Section 1.1 (lines 91–147, 175–208) and Section 5 (`\label{sec:cor-proofs}`,
+Formalizes Section 1.1 (lines 91–147, 175–208) and Section 5 (Proofs of Corollaries,
 lines 450–518) of `arXiv:2205.14494`
 (`max-loaded-bin_fin.tex`):
 
-* `\label{thm:main}` (lines 91–97): `Papers.«arxiv-2205.14494».thm_main`,
+* Theorem 1 (lines 91–97): `Papers.«arxiv-2205.14494».thm_main`,
   `Papers.«arxiv-2205.14494».thm_main_canonicalBallsMeasure`.
-* `\label{cor:rho-tail}` and `\label{eqn:chernoff-rhs}` (lines 105–113, 454–481):
+* Corollary 1 and Equation (8) (lines 105–113, 454–481):
   `Papers.«arxiv-2205.14494».cor_rho_tail_upper`,
   `Papers.«arxiv-2205.14494».binomial_lt_chernoff_rho`,
   `Papers.«arxiv-2205.14494».cor_rho_tail_lower_nat`,
   `Papers.«arxiv-2205.14494».cor_rho_tail_lower_ceil`,
   `Papers.«arxiv-2205.14494».erratum_rho_tail_lower_noninteger_counterexample`.
-* `\label{cor:rho-phase2}` (lines 115–123, 483–491):
+* Corollary 2 (lines 115–123, 483–491):
   `Papers.«arxiv-2205.14494».cor_rho_phase_upper`,
   `Papers.«arxiv-2205.14494».cor_rho_phase_lower_nat`,
   `Papers.«arxiv-2205.14494».erratum_rho_phase_lower_noninteger_counterexample`.
-* `\label{cor:tail-bounds}` (lines 126–136, 493–514):
+* Corollary 3 (lines 126–136, 493–514):
   `Papers.«arxiv-2205.14494».cor_tail_bounds_upper`,
   `Papers.«arxiv-2205.14494».cor_tail_bounds_lower`.
-* `\label{cor:tail-bounds-waiting}` (lines 138–147, 516–518):
+* Corollary 4 (lines 138–147, 516–518):
   `Papers.«arxiv-2205.14494».cor_tail_bounds_waiting_upper`,
   `Papers.«arxiv-2205.14494».cor_tail_bounds_waiting_lower`.
 * Low-$\rho$ tightness and uniform-distribution examples (lines 179–188, 195–208):
@@ -100,7 +101,7 @@ lines 450–518) of `arXiv:2205.14494`
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -263,10 +264,9 @@ theorem binomial_lt_chernoff_rho {ι : Type*} [Fintype ι]
     exact (hle_compl.trans_eq hcompl0).trans (Real.exp_pos _).le
   · let μ : Measure (Fin m → ℕ) := Measure.pi fun _ : Fin m ↦ Ber((1 : ℕ), 0, α)
     let Y : Fin m → (Fin m → ℕ) → ℝ := fun i ω ↦ (ω i : ℝ)
-    have hindY : iIndepFun Y μ := by
-      simpa [Y, μ, Function.comp_def] using
-        (iIndepFun_eval_pi_bernoulliMeasure (Fin m) α).comp
-          (fun _ ↦ (Nat.cast : ℕ → ℝ)) (fun _ ↦ Measurable.of_discrete)
+    have hindY : iIndepFun Y μ :=
+      iIndepFun_pi (X := fun (_ : Fin m) (x : ℕ) ↦ (x : ℝ))
+        (fun _ ↦ Measurable.of_discrete.aemeasurable)
     have hmeasY : ∀ i ∈ (Finset.univ : Finset (Fin m)), AEMeasurable (Y i) μ := fun i _ ↦
       (TauCeti.Probability.hasLaw_cast_eval_bernoulliMeasure (fun _ : Fin m ↦ α) i).aemeasurable
     have hbddY : ∀ i ∈ (Finset.univ : Finset (Fin m)), ∀ᵐ ω ∂μ, Y i ω ∈ Set.Icc (0 : ℝ) 1 :=
@@ -287,7 +287,12 @@ theorem binomial_lt_chernoff_rho {ι : Type*} [Fintype ι]
     have hq_pos : 0 < q_b := div_pos hk_pos hm_pos
     have hqp : q_b ≤ p_b := (div_le_iff₀ hm_pos).mpr (by linarith)
     have hsum_law : HasLaw (fun ω : Fin m → ℕ ↦ ∑ i : Fin m, ω i) Bin(m, α) μ := by
-      simpa [Fintype.card_fin] using hasLaw_sum_pi_bernoulliMeasure (Fin m) α
+      have hindN : iIndepFun (fun i (ω : Fin m → ℕ) ↦ ω i) μ :=
+        iIndepFun_pi (X := fun _ ↦ id) (fun _ ↦ aemeasurable_id)
+      have hcoordN : ∀ i : Fin m, HasLaw (fun ω : Fin m → ℕ ↦ ω i) Ber((1 : ℕ), 0, α) μ :=
+        fun i ↦ (measurePreserving_eval (fun _ : Fin m ↦ Ber((1 : ℕ), 0, α)) i).hasLaw
+      simpa [Fintype.card_fin] using
+        TauCeti.Probability.iIndepFun.hasLaw_sum_bernoulli hindN hcoordN
     have hlt_le : Bin(m, α).real {j : ℕ | (j : ℝ) < k} ≤
         Bin(m, α).real {j : ℕ | (j : ℝ) ≤ k} :=
       measureReal_mono fun _ (hj : (_ : ℝ) < k) ↦ hj.le
@@ -297,10 +302,11 @@ theorem binomial_lt_chernoff_rho {ι : Type*} [Fintype ι]
       congr 1
       ext ω
       simp only [Set.mem_ofPred_eq, Y, Nat.cast_sum, q_b, div_mul_cancel₀ k hm_pos.ne']
-    have hkl_tail := hindY.measureReal_sum_le_le_exp_neg_card_mul_binaryKLDiv
-      (s := Finset.univ) hmeasY hbddY hp_pos hp_lt1 hmeanY hq_pos.le hqp
+    have hkl_tail :=
+      PaperLib.ProbabilityTheory.iIndepFun.measureReal_sum_le_le_exp_neg_card_mul_binaryKLDiv
+        hindY (s := Finset.univ) hmeasY hbddY hp_pos hp_lt1 hmeanY hq_pos.le hqp
     simp only [Finset.card_univ, Fintype.card_fin] at hkl_tail
-    have hkl_lb := InformationTheory.binaryKLDiv_ge_mul_log_div_add_sub
+    have hkl_lb := PaperLib.InformationTheory.binaryKLDiv_ge_mul_log_div_add_sub
       hq_pos.le (hqp.trans hp_lt1.le) hp_pos hp_lt1
     have hrho_pos : 0 < ballsBinsRho m p k := zero_lt_one.trans hrho
     have hqp_div : q_b / p_b = (ballsBinsRho m p k)⁻¹ := by

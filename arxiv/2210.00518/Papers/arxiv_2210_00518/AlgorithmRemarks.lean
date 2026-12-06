@@ -53,7 +53,7 @@ derivative, `paperAlgDeriv`, and the stateful repaired algorithm `repairedAlg1De
 `(0.4 * π^2)^2 ≠ 0` whenever `2 ≤ K`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_00518
 
@@ -263,7 +263,7 @@ private lemma paperAlgJet_coeff_eq_of_le (K : ℕ) {m i l : ℕ} (hmi : m ≤ i)
 omit F g in
 /-- Incremental spatial differentiation: differentiates only the `ε^i` coefficient of `u` with
 respect to `x` and adds `(deriv ...) · ε^i` to `uxPrev`. -/
-noncomputable def incrementalSpatialDeriv (K i : ℕ)
+@[expose] noncomputable def incrementalSpatialDeriv (K i : ℕ)
     (u uxPrev : ℝ → Fin M → TruncatedPolynomial ℝ K) (x : ℝ) (j : Fin M) :
     TruncatedPolynomial ℝ K :=
   uxPrev x j + deriv (fun ξ ↦ TruncatedPolynomial.coeff i (u ξ j)) x •
@@ -354,7 +354,7 @@ theorem incrementalSpatialDeriv_eq_ckSpatialDeriv (K i : ℕ) (x : ℝ) (j : Fin
           simp_rw [paperAlgJet_coeff_eq_zero_of_lt F g K hr _ j', deriv_const]) x j
 
 /-- Taylor polynomial evaluation: evaluates `paperAlgJet F g K K x j` at `s : ℝ`. -/
-noncomputable def paperAlgTaylorEval (K : ℕ) (x : ℝ) (j : Fin M) (s : ℝ) : ℝ :=
+@[expose] noncomputable def paperAlgTaylorEval (K : ℕ) (x : ℝ) (j : Fin M) (s : ℝ) : ℝ :=
   (paperAlgJet F g K K x j).eval s
 
 /-- Definitional characterization of `Papers.arxiv_2210_00518.paperAlgTaylorEval`. -/

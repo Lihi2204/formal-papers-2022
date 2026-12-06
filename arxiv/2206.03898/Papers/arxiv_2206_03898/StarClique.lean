@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simona Boyadzhiyska, Dennis Clemens,
    Pranshu Gupta, Jonathan Rollin, "Ramsey Equivalence for Asymmetric Pairs of Graphs",
-   arXiv:2206.03898, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
+   arXiv:2206.03898v1, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,21 +19,21 @@ import PaperLib.Combinatorics.Ramsey.StarClique
 /-!
 # Ramsey Equivalence of Star–Clique and Star–Attached-Clique Pairs
 
-This module proves Theorem 1.6(a) (`thm:StarClique`) of Simona Boyadzhiyska, Dennis Clemens,
+This module proves Theorem 1.6(a) of Simona Boyadzhiyska, Dennis Clemens,
 Pranshu Gupta, and Jonathan Rollin, *Ramsey equivalence for asymmetric pairs of graphs*
-(`arXiv:2206.03898`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms:
+(`arXiv:2206.03898v1`, DOI `10.1137/23m1558239`, CC BY 4.0), under standard Lean axioms:
 for all integers `s ≥ 2` and `t ≥ 3`, the pairs `(K_{1, s}, K_t)` and `(K_{1, s}, K_t · K_2)`
 are Ramsey equivalent.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03898».thm_starClique`: Ramsey equivalence
+- `Papers.arxiv_2206_03898.thm_starClique`: Ramsey equivalence
   `AreRamseyEquiv (starGraph (0 : Fin (s + 1))) (⊤ : SimpleGraph (Fin t))`
   `(starGraph (0 : Fin (s + 1))) (cliqueAttachedCliques t 1 2)` for `2 ≤ s` and `3 ≤ t`.
 
 ## Source correspondence
 
-- `paper.tex:218`, `paper.tex:462-510` (`\label{thm:StarClique}`): `thm_starClique`.
+- `paper.tex:218`, `paper.tex:462-510` (Theorem 1.6(a)): `thm_starClique`.
   The proof uses a maximum-length alternating chain of disjoint blue `t`-cliques; whenever an
   endpoint sends a red edge to a non-tip vertex of a visited clique, an even alternating cycle is
   extracted directly, resolving the stopping-edge edge case in the paper's alternating walk.

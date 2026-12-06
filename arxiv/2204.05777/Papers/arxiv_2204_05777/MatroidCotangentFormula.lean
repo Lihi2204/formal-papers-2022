@@ -33,20 +33,20 @@ Formalizes Section 4 of William Bitsch and Alexandru Constantinescu,
   `isMatroidComplex_iff_unique_minimal_nDel_singleton`: Lemma 4.3 (i) ⇔ (ii) ⇔ (iii),
   characterizing nonempty matroid complexes by uniqueness of inclusion-minimal elements below any
   face in `N_b(Δ)` (or `N_{v}(Δ)`).
-- `isMatroidComplex_tfae_connectedComponent`: Proposition 4.4 (i)–(v) (with explicit nonemptiness
+- `isMatroidComplex_tfae_connectedComponent`: Proposition 4.5 (i)–(v) (with explicit nonemptiness
   `∅ ∈ Δ`), characterizing matroid complexes via connected components of `subsetGraph (N_b(Δ))`
   and bijectivity of `C ↦ [C \ b]` on `C_Δ(b)`.
 - `isMatroidComplex_iff_forall_finrank_gradedFirstCotangent` and
-  `isMatroidComplex_iff_forall_finrank_neg_single`: Theorem 4.6 and Corollary 4.7, giving the
+  `isMatroidComplex_iff_forall_finrank_neg_single`: Theorem 4.7 and Corollary 4.8, giving the
   exact circuit-count formula for `dim_K T^1_{a - b}(Δ)` and its `-e_i` specialization.
-- `IsMatroidComplex.minNonfacesContainingLinkEquiv`: Proposition 4.8, identifying `C_Λ(b)` with
-  `C_{link_Λ b} \ C_{Λ \ b}` for `Λ = link_M A`.
-- `remark_4_9_counterexample` and `finrank_gradedFirstCotangent_uniformComplex`: Remark 4.9
-  non-matroid counterexample on `Fin 5` and Example 4.10 explicit dimension formula for uniform
+- `IsMatroidComplex.minNonfacesContainingLinkEquiv`: Proposition 4.9 (with `B.Nonempty`),
+  identifying `C_Λ(b)` with `C_{link_Λ b} \ C_{Λ \ b}` for `Λ = link_M A`.
+- `remark_4_9_counterexample` and `finrank_gradedFirstCotangent_uniformComplex`: Remark 4.10
+  non-matroid counterexample on `Fin 5` and Example 4.11 explicit dimension formula for uniform
   matroids `U_n^k`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_05777
 
@@ -475,7 +475,7 @@ private lemma walk_unique_minimal_eq {ι : Type*} [DecidableEq ι]
         exact (h X₁ hX₁).trans (h X_C ⟨hXC_minimal, hXC_sub.trans hCA.subset⟩).symm
     exact hX₁_eq.trans (walk_unique_minimal_eq huniq q ⟨hXC_minimal, hXC_sub⟩ hX₂)
 
-/-- **Proposition 4.4**: For a nonempty simplicial complex `Δ` (`∅ ∈ Δ`) on a finite ground set,
+/-- **Proposition 4.5**: For a nonempty simplicial complex `Δ` (`∅ ∈ Δ`) on a finite ground set,
 the following five conditions are equivalent:
 1. `Δ` is a matroid complex;
 2. for every `B` with `Ñ_B(Δ) = ∅`, inclusion-minimal elements of `N_B(Δ)` are unique in their
@@ -575,7 +575,7 @@ section Theorem46AndCorollary47
 
 universe u
 
-/-- **Corollary 4.7**: A nonempty simplicial complex `Δ` (`∅ ∈ Δ`) is a matroid complex iff
+/-- **Corollary 4.8**: A nonempty simplicial complex `Δ` (`∅ ∈ Δ`) is a matroid complex iff
 `dim_K T^1_{-e_i}(Δ) = #C_Δ(i) - 1` for every `i : ι`. -/
 theorem isMatroidComplex_iff_forall_finrank_neg_single {ι : Type u} [Finite ι] [DecidableEq ι]
     (K : Type u) [Field K] {Δ : LowerSet (Finset ι)} (h0 : (∅ : Finset ι) ∈ Δ) :
@@ -656,10 +656,129 @@ theorem isMatroidComplex_iff_forall_finrank_neg_single {ι : Type u} [Finite ι]
     exact hsub₁.symm.trans ((congrArg (fun C : minNonfacesContaining Δ ({v} : Finset ι) ↦
       (⟨C.1 \ ({v} : Finset ι), ((e C).2).prop⟩ : nDel ({v} : Finset ι) Δ)) hC_eq).trans hsub₂)
 
-/-- **Theorem 4.6**: A nonempty simplicial complex `Δ` (`∅ ∈ Δ`) is a matroid complex iff for all
+/-- For a matroid complex `M`, a face `A ∈ M`, and `B` disjoint from `A`,
+`Ñ_B(link_M A) = ∅` if and only if `Ñ_B(M) = ∅`. -/
+theorem IsMatroidComplex.nDelRed_complexLink_eq_empty_iff {ι : Type*} [DecidableEq ι]
+    {M : LowerSet (Finset ι)} (hM : IsMatroidComplex M) {A B : Finset ι}
+    (hA : A ∈ M) (hdisj : Disjoint A B) :
+    nDelRed B (complexLink M A) = ∅ ↔ nDelRed B M = ∅ := by
+  rw [nDelRed_eq_empty_iff, nDelRed_eq_empty_iff]
+  refine ⟨fun hL ↦ ?_, fun hMred C' hC'min ↦ ?_⟩
+  · have hind : ∀ n : ℕ, ∀ C ∈ complexMinNonfaces M, (C \ A).card = n →
+        B ⊆ C ∨ Disjoint B C := by
+      intro n
+      induction n using Nat.strong_induction_on with
+      | _ n ih =>
+        intro C hCmin hcard
+        by_contra hnot
+        have hnot_sub : ¬ (B ⊆ C) := fun h ↦ hnot (Or.inl h)
+        have hnot_disj : ¬ Disjoint B C := fun h ↦ hnot (Or.inr h)
+        rw [Finset.not_disjoint_iff] at hnot_disj
+        obtain ⟨y, hyB, hyC⟩ := hnot_disj
+        have hCA_not : C \ A ∉ complexLink M A := by
+          intro hmem
+          have hCsub : C ⊆ (C \ A) ∪ A := by
+            intro z hz; simp only [Finset.mem_union, Finset.mem_sdiff]; tauto
+          exact (mem_complexMinNonfaces_iff.mp hCmin).1
+            (M.lower hCsub (mem_complexLink_iff.mp hmem).2)
+        obtain ⟨C', hC'sub, hC'min⟩ := exists_subset_mem_complexMinNonfaces hCA_not
+        have hBC' : B ⊆ C' ∨ Disjoint B C' := hL C' hC'min
+        have hdisjBC' : Disjoint B C' := hBC'.elim
+          (fun hsub ↦ absurd (hsub.trans (hC'sub.trans Finset.sdiff_subset)) hnot_sub) id
+        have hC'A_disj : Disjoint C' A := Finset.disjoint_left.mpr fun z hz hza ↦
+          (Finset.mem_sdiff.mp (hC'sub hz)).2 hza
+        have hC'A_not : C' ∪ A ∉ M := fun hmem ↦
+          (mem_complexMinNonfaces_iff.mp hC'min).1 (mem_complexLink_iff.mpr ⟨hC'A_disj, hmem⟩)
+        obtain ⟨C₁, hC₁sub, hC₁min⟩ := exists_subset_mem_complexMinNonfaces hC'A_not
+        have hdisjBC₁ : Disjoint B C₁ := Finset.disjoint_left.mpr fun z hzB hzC₁ ↦ by
+          rcases Finset.mem_union.mp (hC₁sub hzC₁) with hzC' | hzA
+          · exact Finset.disjoint_left.mp hdisjBC' hzB hzC'
+          · exact Finset.disjoint_left.mp hdisj hzA hzB
+        have hy_not_C₁ : y ∉ C₁ := Finset.disjoint_left.mp hdisjBC₁ hyB
+        have hC_ne : C ≠ C₁ := fun heq ↦ hy_not_C₁ (heq ▸ hyC)
+        have hC₁C'_ndisj : ¬ Disjoint C₁ C' := by
+          intro hdisj1
+          have hC₁A : C₁ ⊆ A := fun z hz ↦ (Finset.mem_union.mp (hC₁sub hz)).resolve_left fun hz' ↦
+            Finset.disjoint_left.mp hdisj1 hz hz'
+          exact (mem_complexMinNonfaces_iff.mp hC₁min).1 (M.lower hC₁A hA)
+        rw [Finset.not_disjoint_iff] at hC₁C'_ndisj
+        obtain ⟨x, hxC₁, hxC'⟩ := hC₁C'_ndisj
+        have hxCA : x ∈ C \ A := hC'sub hxC'
+        have hxC : x ∈ C := (Finset.mem_sdiff.mp hxCA).1
+        have h0 : (∅ : Finset ι) ∈ M := ((isMatroidComplex_def _).mp hM).1
+        obtain ⟨C₂, hC₂min, hyC₂, hC₂sub⟩ :=
+          (isMatroidComplex_iff_strong_circuit_elim h0).mp hM hCmin hC₁min hC_ne
+            (Finset.mem_inter.mpr ⟨hxC, hxC₁⟩) (Finset.mem_sdiff.mpr ⟨hyC, hy_not_C₁⟩)
+        have hC₂CA : C₂ ⊆ C ∪ A := hC₂sub.trans (Finset.sdiff_subset.trans
+          (Finset.union_subset Finset.subset_union_left
+            (hC₁sub.trans (Finset.union_subset
+              (hC'sub.trans (Finset.sdiff_subset.trans Finset.subset_union_left))
+              Finset.subset_union_right))))
+        have hnot_sub₂ : ¬ (B ⊆ C₂) := by
+          intro hBC₂
+          apply hnot_sub
+          intro z hzB
+          exact (Finset.mem_union.mp (hC₂CA (hBC₂ hzB))).resolve_right fun hzA ↦
+            Finset.disjoint_left.mp hdisj hzA hzB
+        have hnot_disj₂ : ¬ Disjoint B C₂ := fun hd ↦
+          Finset.disjoint_left.mp hd hyB hyC₂
+        have hC₂_sdiff_sub : C₂ \ A ⊆ (C \ A).erase x := by
+          intro z hz
+          rw [Finset.mem_sdiff] at hz
+          have hz_erase := hC₂sub hz.1
+          rw [Finset.mem_sdiff, Finset.mem_singleton] at hz_erase
+          refine Finset.mem_erase.mpr ⟨hz_erase.2, Finset.mem_sdiff.mpr ⟨?_, hz.2⟩⟩
+          rcases Finset.mem_union.mp hz_erase.1 with hzC | hzC₁
+          · exact hzC
+          · rcases Finset.mem_union.mp (hC₁sub hzC₁) with hzC' | hzA
+            · exact (Finset.mem_sdiff.mp (hC'sub hzC')).1
+            · exact False.elim (hz.2 hzA)
+        have hlt : (C₂ \ A).card < n := by
+          calc (C₂ \ A).card ≤ ((C \ A).erase x).card := Finset.card_le_card hC₂_sdiff_sub
+            _ < (C \ A).card := Finset.card_erase_lt_of_mem hxCA
+            _ = n := hcard
+        rcases ih (C₂ \ A).card hlt C₂ hC₂min rfl with h1 | h2
+        · exact hnot_sub₂ h1
+        · exact hnot_disj₂ h2
+    exact fun C hCmin ↦ hind (C \ A).card C hCmin rfl
+  · by_cases hdisjBC' : Disjoint B C'
+    · exact Or.inr hdisjBC'
+    · rw [Finset.not_disjoint_iff] at hdisjBC'
+      obtain ⟨v, hvB, hvC'⟩ := hdisjBC'
+      by_cases hC'A : Disjoint C' A
+      · have hC'A_not : C' ∪ A ∉ M := fun hmem ↦
+          (mem_complexMinNonfaces_iff.mp hC'min).1 (mem_complexLink_iff.mpr ⟨hC'A, hmem⟩)
+        obtain ⟨C, hCsub, hCmin⟩ := exists_subset_mem_complexMinNonfaces hC'A_not
+        have hBC : ¬ Disjoint B C := by
+          intro hdisjBC
+          have hC'sdiff : C' \ B ⊂ C' := ssubset_of_subset_of_ne Finset.sdiff_subset fun heq ↦
+            (Finset.mem_sdiff.mp (heq ▸ hvC')).2 hvB
+          have hC'sdiff_mem := (mem_complexMinNonfaces_iff.mp hC'min).2 hC'sdiff
+          have hCsub' : C ⊆ (C' \ B) ∪ A := fun z hz ↦ by
+            rcases Finset.mem_union.mp (hCsub hz) with hzC' | hzA
+            · exact Finset.mem_union_left _ (Finset.mem_sdiff.mpr
+                ⟨hzC', fun hzB ↦ Finset.disjoint_left.mp hdisjBC hzB hz⟩)
+            · exact Finset.mem_union_right _ hzA
+          exact (mem_complexMinNonfaces_iff.mp hCmin).1
+            (M.lower hCsub' (mem_complexLink_iff.mp hC'sdiff_mem).2)
+        have hBsubC : B ⊆ C := (hMred C hCmin).resolve_right hBC
+        exact Or.inl fun z hzB ↦ (Finset.mem_union.mp (hCsub (hBsubC hzB))).resolve_right
+          fun hzA ↦ Finset.disjoint_left.mp hdisj hzA hzB
+      · rw [Finset.not_disjoint_iff] at hC'A
+        obtain ⟨a, haC', haA⟩ := hC'A
+        have ha_not : ({a} : Finset ι) ∉ complexLink M A := fun hmem ↦
+          Finset.disjoint_left.mp (mem_complexLink_iff.mp hmem).1 (Finset.mem_singleton_self a) haA
+        have hC'eq : C' = {a} := by
+          by_contra hne
+          exact ha_not ((mem_complexMinNonfaces_iff.mp hC'min).2
+            (ssubset_of_subset_of_ne (Finset.singleton_subset_iff.mpr haC') (Ne.symm hne)))
+        have hva : v = a := Finset.mem_singleton.mp (hC'eq ▸ hvC')
+        exact False.elim (Finset.disjoint_left.mp hdisj (hva ▸ haA) hvB)
+
+/-- **Theorem 4.7**: A nonempty simplicial complex `Δ` (`∅ ∈ Δ`) is a matroid complex iff for all
 disjointly supported `a, b : ι →₀ ℕ` with `b ∈ {0, 1}^ι`,
 `dim_K T^1_{a - b}(Δ)` equals `0` when `supp(a) ∉ Δ`, `b = 0`, or
-`Ñ_{supp(b)}(link_Δ supp(a)) ≠ ∅`, and otherwise equals `#C_{link_Δ supp(a)}(supp(b)) - 1`
+`Ñ_{supp(b)}(Δ) ≠ ∅`, and otherwise equals `#C_{link_Δ supp(a)}(supp(b)) - 1`
 (if `#supp(b) = 1`) or `#C_{link_Δ supp(a)}(supp(b))` (if `#supp(b) > 1`). -/
 theorem isMatroidComplex_iff_forall_finrank_gradedFirstCotangent {ι : Type u} [Finite ι]
     [DecidableEq ι] (K : Type u) [Field K] {Δ : LowerSet (Finset ι)}
@@ -670,7 +789,7 @@ theorem isMatroidComplex_iff_forall_finrank_gradedFirstCotangent {ι : Type u} [
           (by
             classical
             exact
-              if a.support ∉ Δ ∨ b = 0 ∨ nDelRed b.support (complexLink Δ a.support) ≠ ∅ then
+              if a.support ∉ Δ ∨ b = 0 ∨ nDelRed b.support Δ ≠ ∅ then
                 0
               else if b.support.card = 1 then
                 (Nat.card (minNonfacesContaining (complexLink Δ a.support) b.support) - 1)
@@ -694,10 +813,11 @@ theorem isMatroidComplex_iff_forall_finrank_gradedFirstCotangent {ι : Type u} [
         have hΛ : IsMatroidComplex (complexLink Δ a.support) := hΔ.link hA
         have hΛ0 : (∅ : Finset ι) ∈ complexLink Δ a.support := ((isMatroidComplex_def _).mp hΛ).1
         have hdim := finrank_gradedFirstCotangent_eq_card_components K Δ hdisj hb0 hb01
-        by_cases hred : nDelRed b.support (complexLink Δ a.support) = ∅
-        · have hnot : ¬ (a.support ∉ Δ ∨ b = 0 ∨
-              nDelRed b.support (complexLink Δ a.support) ≠ ∅) := by
-            push Not; exact ⟨hA, hb0, hred⟩
+        have hred_iff := hΔ.nDelRed_complexLink_eq_empty_iff hA hdisj
+        by_cases hredΔ : nDelRed b.support Δ = ∅
+        · have hred : nDelRed b.support (complexLink Δ a.support) = ∅ := hred_iff.mpr hredΔ
+          have hnot : ¬ (a.support ∉ Δ ∨ b = 0 ∨ nDelRed b.support Δ ≠ ∅) := by
+            push Not; exact ⟨hA, hb0, hredΔ⟩
           rw [ite_eq_right_iff.mpr fun h ↦ absurd h hnot, hdim]
           have hbij_all := ((isMatroidComplex_tfae_connectedComponent hΛ0).out 1 5).mp hΛ
           have hbij := hbij_all hB_ne hred
@@ -717,7 +837,9 @@ theorem isMatroidComplex_iff_forall_finrank_gradedFirstCotangent {ι : Type u} [
                 (subsetGraph (nDel b.support (complexLink Δ a.support))).ConnectedComponent :=
               Equiv.subtypeUnivEquiv fun _ _ _ ↦ Set.notMem_empty _
             rw [Nat.card_congr huniv, hcard_comp]
-        · rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inr (Or.inr hred)) h, hdim]
+        · have hred : nDelRed b.support (complexLink Δ a.support) ≠ ∅ := by
+            intro heq; exact hredΔ (hred_iff.mp heq)
+          rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inr (Or.inr hredΔ)) h, hdim]
           have hBgt : 1 < b.support.card := by
             have hpos : 0 < b.support.card := Finset.card_pos.mpr hB_ne
             by_contra hle1
@@ -769,11 +891,13 @@ end Theorem46AndCorollary47
 
 section Proposition48AndExamples
 
-/-- **Proposition 4.8 (repaired with `B.Nonempty`)**: For a matroid complex `M`, a face `A ∈ M`,
+/-- **Proposition 4.9 (repaired with `B.Nonempty`)**: For a matroid complex `M`, a face `A ∈ M`,
 `Λ := link_M A`, and a nonempty face `B ∈ Λ` that is contained in or disjoint from every minimal
 nonface of `Λ`, the map `C ↦ C \ B` gives a bijection
 `C_Λ(B) ≃ C_{link_Λ B} \ C_{Λ \ B}`. -/
-noncomputable def IsMatroidComplex.minNonfacesContainingLinkEquiv {ι : Type*} [DecidableEq ι]
+@[expose, nolint defsWithUnderscore]
+noncomputable def IsMatroidComplex.minNonfacesContainingLinkEquiv
+    {ι : Type*} [DecidableEq ι]
     {M : LowerSet (Finset ι)} (_hM : IsMatroidComplex M) {A B : Finset ι}
     (_hA : A ∈ M) (_hB : B ∈ complexLink M A) (hBne : B.Nonempty)
     (hcond : ∀ C ∈ complexMinNonfaces (complexLink M A), B ⊆ C ∨ Disjoint B C) :
@@ -793,19 +917,19 @@ noncomputable def IsMatroidComplex.minNonfacesContainingLinkEquiv {ι : Type*} [
     ((hM.minNonfacesContainingLinkEquiv hA hB hBne hcond C : Finset ι)) = C.1 \ B := rfl
 
 /-- Membership predicate defining `remark49Complex` on `Fin 5`. -/
-def remark49Pred (F : Finset (Fin 5)) : Prop :=
+@[expose, nolint defsWithUnderscore] def remark49Pred (F : Finset (Fin 5)) : Prop :=
   ¬ (({0, 1} : Finset (Fin 5)) ⊆ F) ∧
   ¬ (({0, 2} : Finset (Fin 5)) ⊆ F) ∧
   ¬ (({1, 2, 3} : Finset (Fin 5)) ⊆ F) ∧
   ¬ (({1, 2, 4} : Finset (Fin 5)) ⊆ F) ∧
   ¬ (({0, 3, 4} : Finset (Fin 5)) ⊆ F)
 
-instance : DecidablePred remark49Pred :=
+private instance : DecidablePred remark49Pred :=
   fun _ ↦ inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _ ∧ _))
 
 /-- The simplicial complex on `Fin 5` with minimal nonfaces `{01, 02, 123, 124, 034}`
-(Remark 4.9 of `arXiv:2204.05777v1`, shifted from `{1..5}` to `Fin 5`). -/
-def remark49Complex : LowerSet (Finset (Fin 5)) where
+(Remark 4.10 of `arXiv:2204.05777v1`, shifted from `{1..5}` to `Fin 5`). -/
+@[expose, nolint defsWithUnderscore] def remark49Complex : LowerSet (Finset (Fin 5)) where
   carrier := {F : Finset (Fin 5) | remark49Pred F}
   lower' _ _ hGF hF := ⟨fun h ↦ hF.1 (h.trans hGF), fun h ↦ hF.2.1 (h.trans hGF),
     fun h ↦ hF.2.2.1 (h.trans hGF), fun h ↦ hF.2.2.2.1 (h.trans hGF),
@@ -814,7 +938,7 @@ def remark49Complex : LowerSet (Finset (Fin 5)) where
 @[simp] private lemma mem_remark49Complex_iff {F : Finset (Fin 5)} :
     F ∈ remark49Complex ↔ remark49Pred F := Iff.rfl
 
-/-- **Remark 4.9**: Unlike matroid complexes, a non-matroidal simplicial complex can have
+/-- **Remark 4.10**: Unlike matroid complexes, a non-matroidal simplicial complex can have
 `dim_K T^1_{-B}(Δ) ≠ 0` even when some minimal nonface `C ∈ C_Δ` satisfies
 `¬ (B ⊆ C ∨ Disjoint B C)`: on `Fin 5`, for `Δ` with minimal nonfaces `{01, 02, 123, 124, 034}`
 and `B = {3, 4}`, `C = {1, 2, 3}` neither contains nor is disjoint from `B`, yet
@@ -1078,7 +1202,7 @@ private lemma card_minNonfacesContaining_uniformComplex_card_one {n k : ℕ} {A 
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_powersetCard,
     hU_card]
 
-/-- **Example 4.10**: Dimension of the multigraded component `T^1_{a - b}(U_n^k)` for the uniform
+/-- **Example 4.11**: Dimension of the multigraded component `T^1_{a - b}(U_n^k)` for the uniform
 matroid complex `U_n^k` (`k ≤ n`) on `Fin n`, where `a, b : Fin n →₀ ℕ` have disjoint supports
 and `b ∈ {0, 1}^n`. -/
 theorem finrank_gradedFirstCotangent_uniformComplex (K : Type) [Field K] {n k : ℕ} (hk : k ≤ n)
@@ -1099,6 +1223,7 @@ theorem finrank_gradedFirstCotangent_uniformComplex (K : Type) [Field K] {n k : 
     by_cases hb0 : b = 0
     · simp [hb0]
     · have hB_ne : b.support.Nonempty := Finsupp.support_nonempty_iff.mpr hb0
+      have hred_iff := hmat.nDelRed_complexLink_eq_empty_iff hA_mem hdisj
       have hAB_le : a.support.card + b.support.card ≤ n := by
         rw [← Finset.card_union_of_disjoint hdisj]
         exact (Finset.card_le_univ _).trans_eq (Fintype.card_fin n)
@@ -1106,10 +1231,10 @@ theorem finrank_gradedFirstCotangent_uniformComplex (K : Type) [Field K] {n k : 
         rw [Finset.card_sdiff, Finset.card_univ, Fintype.card_fin,
           Finset.inter_eq_left.mpr (Finset.subset_univ a.support)]
       by_cases hB1 : b.support.card = 1
-      · have hred : nDelRed b.support (complexLink (uniformComplex (Fin n) k) a.support) = ∅ :=
-          (uniformComplex_nDelRed_eq_empty_iff hk hA hB_ne hdisj).mpr (Or.inl hB1)
+      · have hred : nDelRed b.support (uniformComplex (Fin n) k) = ∅ :=
+          hred_iff.mp ((uniformComplex_nDelRed_eq_empty_iff hk hA hB_ne hdisj).mpr (Or.inl hB1))
         have hnot : ¬ (a.support ∉ uniformComplex (Fin n) k ∨ b = 0 ∨
-            nDelRed b.support (complexLink (uniformComplex (Fin n) k) a.support) ≠ ∅) := by
+            nDelRed b.support (uniformComplex (Fin n) k) ≠ ∅) := by
           push Not; exact ⟨hA_mem, hb0, hred⟩
         rw [ite_eq_right_iff.mpr fun h ↦ absurd h hnot, ite_eq_left_iff.mpr (by omega),
           card_minNonfacesContaining_uniformComplex_card_one hA hB1 hdisj]
@@ -1126,10 +1251,11 @@ theorem finrank_gradedFirstCotangent_uniformComplex (K : Type) [Field K] {n k : 
       · have hBgt : 1 < b.support.card := by
           have hpos := Finset.card_pos.mpr hB_ne; omega
         by_cases hkn1 : k = n - 1
-        · have hred : nDelRed b.support (complexLink (uniformComplex (Fin n) k) a.support) = ∅ :=
-            (uniformComplex_nDelRed_eq_empty_iff hk hA hB_ne hdisj).mpr (Or.inr (Or.inl hkn1))
+        · have hred : nDelRed b.support (uniformComplex (Fin n) k) = ∅ :=
+            hred_iff.mp
+              ((uniformComplex_nDelRed_eq_empty_iff hk hA hB_ne hdisj).mpr (Or.inr (Or.inl hkn1)))
           have hnot : ¬ (a.support ∉ uniformComplex (Fin n) k ∨ b = 0 ∨
-              nDelRed b.support (complexLink (uniformComplex (Fin n) k) a.support) ≠ ∅) := by
+              nDelRed b.support (uniformComplex (Fin n) k) ≠ ∅) := by
             push Not; exact ⟨hA_mem, hb0, hred⟩
           rw [ite_eq_right_iff.mpr fun h ↦ absurd h hnot, ite_eq_right_iff.mpr (by omega)]
           split_ifs with h1
@@ -1158,10 +1284,11 @@ theorem finrank_gradedFirstCotangent_uniformComplex (K : Type) [Field K] {n k : 
           · exact False.elim (h1 ⟨hBgt, hkn1, hA⟩)
           · exact False.elim (h1 ⟨hBgt, hkn1, hA⟩)
         · by_cases hkn : k = n
-          · have hred : nDelRed b.support (complexLink (uniformComplex (Fin n) k) a.support) = ∅ :=
-              (uniformComplex_nDelRed_eq_empty_iff hk hA hB_ne hdisj).mpr (Or.inr (Or.inr hkn))
+          · have hred : nDelRed b.support (uniformComplex (Fin n) k) = ∅ :=
+              hred_iff.mp
+                ((uniformComplex_nDelRed_eq_empty_iff hk hA hB_ne hdisj).mpr (Or.inr (Or.inr hkn)))
             have hnot : ¬ (a.support ∉ uniformComplex (Fin n) k ∨ b = 0 ∨
-                nDelRed b.support (complexLink (uniformComplex (Fin n) k) a.support) ≠ ∅) := by
+                nDelRed b.support (uniformComplex (Fin n) k) ≠ ∅) := by
               push Not; exact ⟨hA_mem, hb0, hred⟩
             rw [ite_eq_right_iff.mpr fun h ↦ absurd h hnot, ite_eq_right_iff.mpr (by omega)]
             have hemp : IsEmpty
@@ -1180,10 +1307,10 @@ theorem finrank_gradedFirstCotangent_uniformComplex (K : Type) [Field K] {n k : 
             rw [Nat.card_of_isEmpty]
             split_ifs <;> omega
           · have hred_ne :
-                nDelRed b.support (complexLink (uniformComplex (Fin n) k) a.support) ≠ ∅ := by
+                nDelRed b.support (uniformComplex (Fin n) k) ≠ ∅ := by
               intro hred
-              rcases (uniformComplex_nDelRed_eq_empty_iff hk hA hB_ne hdisj).mp hred with
-                h1 | h2 | h3 <;> omega
+              rcases (uniformComplex_nDelRed_eq_empty_iff hk hA hB_ne hdisj).mp
+                (hred_iff.mpr hred) with h1 | h2 | h3 <;> omega
             rw [ite_eq_left_iff.mpr fun h ↦ absurd (Or.inr (Or.inr hred_ne)) h]
             simp [hkn1, show b.support.card ≠ 1 by omega]
   · have hA_not : a.support ∉ uniformComplex (Fin n) k := fun hm ↦

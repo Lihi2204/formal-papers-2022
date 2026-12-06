@@ -25,34 +25,32 @@ unconditional canonical `L`-model Truth Lemma for modular extensions `L` of `BM.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03109».theoremsL`, `Papers.«arxiv-2206.03109».IsTheoryL`,
-  `Papers.«arxiv-2206.03109».IsPrimeTheoryL`, `Papers.«arxiv-2206.03109».IsProperTheory`,
-  `Papers.«arxiv-2206.03109».IsMaxConsistentL`: theorem sets and `L`-theory classes.
-- `Papers.«arxiv-2206.03109».IndependentL`, `Papers.«arxiv-2206.03109».independentL_iff_finset`:
+- `Papers.arxiv_2206_03109.theoremsL`, `Papers.arxiv_2206_03109.IsTheoryL`,
+  `Papers.arxiv_2206_03109.IsPrimeTheoryL`, `Papers.arxiv_2206_03109.IsProperTheory`,
+  `Papers.arxiv_2206_03109.IsMaxConsistentL`: theorem sets and `L`-theory classes.
+- `Papers.arxiv_2206_03109.IndependentL`, `Papers.arxiv_2206_03109.independentL_iff_finset`:
   `L`-independence of pairs of formula sets and its finite-subset characterization.
-- `Papers.«arxiv-2206.03109».extension_L`,
-  `Papers.«arxiv-2206.03109».extension_L_inter_eq_empty`: relevant prime extension theorem.
-- `Papers.«arxiv-2206.03109».CanonicalLState`, `Papers.«arxiv-2206.03109».canonicalFrame`,
-  `Papers.«arxiv-2206.03109».canonicalLFrame`, `Papers.«arxiv-2206.03109».canonicalLModel`:
+- `Papers.arxiv_2206_03109.extension_L`,
+  `Papers.arxiv_2206_03109.extension_L_inter_eq_empty`: relevant prime extension theorem.
+- `Papers.arxiv_2206_03109.CanonicalLState`, `Papers.arxiv_2206_03109.canonicalFrame`,
+  `Papers.arxiv_2206_03109.canonicalLFrame`, `Papers.arxiv_2206_03109.canonicalLModel`:
   canonical states, Routley–Meyer frame, `L`-frame, and `L`-model.
-- `Papers.«arxiv-2206.03109».canonicalLModel_satisfies_iff`,
-  `Papers.«arxiv-2206.03109».hilbertL_iff_canonicalLModel_valid`: unconditional Truth Lemma and
+- `Papers.arxiv_2206_03109.canonicalLModel_satisfies_iff`,
+  `Papers.arxiv_2206_03109.hilbertL_iff_canonicalLModel_valid`: unconditional Truth Lemma and
   equivalence between `HilbertL C` derivability and validity in `canonicalLModel C`.
 
 ## Source correspondence
 
-Corresponds to Section 2 (`\label{thm:completeness-L-models}`) and Section 5
-(`\label{lem:extension}`, `\label{lem:truth}`) of `arXiv:2206.03109v1`:
+Corresponds to Section 2 (`main.tex:245–250`) and Section 5 (`main.tex:458–565`) of
+`arXiv:2206.03109v1`:
 - Section 5 (`main.tex:458–460`, `475`): `theoremsL`, `IsTheoryL`, `IsPrimeTheoryL`,
   `IsProperTheory`, `IsMaxConsistentL`, `IndependentL`, `independentL_iff_finset`.
-- Lemma 5.6(1) (`\label{lem:extension}`, `main.tex:462–471`): `extension_L`,
-  `extension_L_inter_eq_empty`.
+- Lemma 5.6(1) (`main.tex:462–471`): `extension_L`, `extension_L_inter_eq_empty`.
 - Definition 5.7 & Canonical `L`-model remark (`main.tex:477–494`, `501`): `CanonicalLState`,
   `canonicalR`, `canonicalStar`, `canonicalQ`, `canonicalQL`, `canonicalFrame`,
   `canonicalLFrame`, `canonicalLModel`.
-- Lemma 5.9 (`\label{lem:truth}`, `main.tex:560–565`) & Section 2
-  (`\label{thm:completeness-L-models}`): `canonicalLModel_satisfies_iff`,
-  `hilbertL_iff_canonicalLModel_valid`.
+- Lemma 5.9 (`main.tex:560–565`) & Theorem 2.8 (`main.tex:245–250`):
+  `canonicalLModel_satisfies_iff`, `hilbertL_iff_canonicalLModel_valid`.
 -/
 
 public section
@@ -581,14 +579,16 @@ lemma canonicalQL_iff {C : Set Condition} (s t : CanonicalLState Pr C) :
 /-- `canonicalQ ⊥ s` holds for every canonical state `s`. -/
 lemma canonicalQ_bot_left {C : Set Condition} (s : CanonicalLState Pr C) :
     canonicalQ (⊥ : CanonicalLState Pr C) s := by
-  intro _ h
-  simp at h
+  intro φ hφ
+  show φ ∈ s.carrier
+  exact False.elim (by simp at hφ)
 
 /-- `canonicalQL ⊥ s` holds for every canonical state `s`. -/
 lemma canonicalQL_bot_left {C : Set Condition} (s : CanonicalLState Pr C) :
     canonicalQL (⊥ : CanonicalLState Pr C) s := by
-  intro _ h
-  simp at h
+  intro φ hφ
+  show φ ∈ s.carrier
+  exact False.elim (by simp at hφ)
 
 /-- Only `⊤` is `canonicalQ`-accessible from `⊤`. -/
 lemma canonicalQ_top_eq {C : Set Condition} {s : CanonicalLState Pr C}
@@ -621,10 +621,10 @@ lemma canonicalR_top_eq {C : Set Condition} {s t : CanonicalLState Pr C}
 
 /-- Canonical Routley–Meyer frame over `CanonicalLState Pr C`. -/
 def canonicalFrame (C : Set Condition) : Frame (CanonicalLState Pr C) where
-  R := canonicalR
+  RSet := { p | canonicalR p.1 p.2.1 p.2.2 }
   star := canonicalStar
-  Q := canonicalQ
-  QL := canonicalQL
+  QSet := { p | canonicalQ p.1 p.2 }
+  QLSet := { p | canonicalQL p.1 p.2 }
   R_anti_left hs hr _ _ himp ht := hr (hs himp) ht
   R_anti_mid ht hr _ _ himp ht' := hr himp (ht ht')
   R_mono_right hu hr _ _ himp ht := hu (hr himp ht)
@@ -901,7 +901,7 @@ theorem canonicalFrame_model_satisfies_iff (C : Set Condition)
     refine Model.ext ?_ (funext fun p => ?_)
     · rw [hF, LModel.toModel_frame, canonicalLModel_frame, canonicalLFrame_toFrame]
     · rw [hV p, LModel.toModel_val, canonicalLModel_val]
-  rw [hM, canonicalLModel_satisfies_iff]
+  rw [hM, canonicalLModel_satisfies_iff C s φ]
 
 /-- For every `C : Set Condition` and formula `φ`, `HilbertL C φ` holds iff `φ` is valid in the
 canonical `L`-model `canonicalLModel C`. -/

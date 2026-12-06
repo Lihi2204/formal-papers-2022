@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,12 +26,11 @@ import TauCeti.Analysis.ODE.InitialCondition
 
 Foundational characteristic system `G' = F - d F G`, `F' = -F ^ 2 - G` along radial
 characteristics of the multidimensional repulsive Euler–Poisson system (`arXiv:2201.11099v2`,
-Section 2), exact first integrals (`\eqref{fiRad2}`, `\eqref{fiRad3}`), characteristic radius
-invariant `\eqref{rG}`, Newtonian oscillator conjugation `s = (1 - d G) ^ (-1 / d)`, and
-Lemma 1 (`\label{P1}`).
+Section 2), exact first integrals (Eqs. (12)–(13)), characteristic radius invariant (Eq. (14)),
+Newtonian oscillator conjugation `s = (1 - d G) ^ (-1 / d)`, and Lemma 1.
 
-The global smooth trajectory flow `charTraj`, Lemma 2 (`\label{P2}`), and Lemma 3 (`\label{P3}`)
-are developed in `Papers.«arxiv-2201.11099».Characteristics`.
+The global smooth trajectory flow `charTraj`, Lemma 2, and Lemma 3 are developed in
+`Papers.arxiv_2201_11099.Characteristics`.
 
 ## Main declarations
 
@@ -49,9 +48,8 @@ are developed in `Papers.«arxiv-2201.11099».Characteristics`.
 ## Source correspondence
 
 Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 2 characteristic ODE system
-(`\eqref{GF}`, lines 307–311), first integrals (`\eqref{fiRad2}`, `\eqref{fiRad3}`, lines
-318–329), characteristic radius invariant (`\eqref{rG}`, lines 338–341), and Lemma 1
-(`\label{P1}`, lines 332–354).
+(Eq. (11), lines 307–311), first integrals (Eqs. (12)–(13), lines 318–329), characteristic radius
+invariant (Eq. (14), lines 338–341), and Lemma 1 (lines 332–354).
 
 ## Formalization Notes
 
@@ -939,7 +937,7 @@ theorem lt_inv_dim_of_pos_density_profile {d : ℕ} (hd : 1 ≤ d) {G : ℝ → 
       exact hφr_neg.not_ge (mul_nonneg (pow_pos hr_pos d).le hge)
     exact (one_sub_mul_pos_iff hd).mp (by linarith)
 
-/-- Space-time version of Lemma 1 (`\label{P1}`): for `1 ≤ d` and `G : ℝ × ℝ → ℝ` that is `C¹` on
+/-- Space-time version of Lemma 1: for `1 ≤ d` and `G : ℝ × ℝ → ℝ` that is `C¹` on
 `I ×ˢ [0, ∞)`, strict positivity of the density `1 - (d * G(t, r) + r * ∂_r G(t, r)) > 0` implies
 `G(t, r) < 1 / d` everywhere on `I ×ˢ [0, ∞)`. -/
 theorem lt_inv_dim_of_pos_density {d : ℕ} (hd : 1 ≤ d) {I : Set ℝ} {G : ℝ × ℝ → ℝ}

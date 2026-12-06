@@ -37,25 +37,25 @@ Thomas B. Schön, *Surprises in adversarially-trained linear regression* (`arXiv
 
 ## Main declarations
 
-* `Papers.«arxiv-2205.12695».IsMinNormInterpolator`,
-  `Papers.«arxiv-2205.12695».IsMinL1Interpolator`,
-  `Papers.«arxiv-2205.12695».IsMinL2Interpolator`.
-* `Papers.«arxiv-2205.12695».exists_isMinNormInterpolator_of_mem_range`,
-  `Papers.«arxiv-2205.12695».exists_isMinNormInterpolator_of_rank_eq`,
-  `Papers.«arxiv-2205.12695».exists_isMinL1Interpolator_of_rank_eq`,
-  `Papers.«arxiv-2205.12695».unique_isMinNormInterpolator_l2`,
-  `Papers.«arxiv-2205.12695».existsUnique_isMinL2Interpolator_of_rank_eq`,
-  `Papers.«arxiv-2205.12695».isUnit_det_mul_transpose_of_rank_eq`,
-  `Papers.«arxiv-2205.12695».isMinL2Interpolator_iff_eq_closedForm`,
-  `Papers.«arxiv-2205.12695».isUnit_det_mul_transpose_add_smul_one`,
-  `Papers.«arxiv-2205.12695».ridgeMinimizer`,
-  `Papers.«arxiv-2205.12695».isMinOn_ridgeRisk_iff_eq_closedForm`,
-  `Papers.«arxiv-2205.12695».tendsto_ridgeMinimizer_nhds_zero`,
-  `Papers.«arxiv-2205.12695».tendsto_ridgeMinimizer_nhdsWithin_zero`,
-  `Papers.«arxiv-2205.12695».empiricalAdvRisk_eq_sq_of_mulVec_eq`.
-* `Papers.«arxiv-2205.12695».gammaMin`, `Papers.«arxiv-2205.12695».advComponentLp`,
-  `Papers.«arxiv-2205.12695».advComponentL2`, `Papers.«arxiv-2205.12695».dotPairing`,
-  `Papers.«arxiv-2205.12695».zero_mem_subdifferential_iff_isMinOn`.
+* `Papers.arxiv_2205_12695.IsMinNormInterpolator`,
+  `Papers.arxiv_2205_12695.IsMinL1Interpolator`,
+  `Papers.arxiv_2205_12695.IsMinL2Interpolator`.
+* `Papers.arxiv_2205_12695.exists_isMinNormInterpolator_of_mem_range`,
+  `Papers.arxiv_2205_12695.exists_isMinNormInterpolator_of_rank_eq`,
+  `Papers.arxiv_2205_12695.exists_isMinL1Interpolator_of_rank_eq`,
+  `Papers.arxiv_2205_12695.unique_isMinNormInterpolator_l2`,
+  `Papers.arxiv_2205_12695.existsUnique_isMinL2Interpolator_of_rank_eq`,
+  `Papers.arxiv_2205_12695.isUnit_det_mul_transpose_of_rank_eq`,
+  `Papers.arxiv_2205_12695.isMinL2Interpolator_iff_eq_closedForm`,
+  `Papers.arxiv_2205_12695.isUnit_det_mul_transpose_add_smul_one`,
+  `Papers.arxiv_2205_12695.ridgeMinimizer`,
+  `Papers.arxiv_2205_12695.isMinOn_ridgeRisk_iff_eq_closedForm`,
+  `Papers.arxiv_2205_12695.tendsto_ridgeMinimizer_nhds_zero`,
+  `Papers.arxiv_2205_12695.tendsto_ridgeMinimizer_nhdsWithin_zero`,
+  `Papers.arxiv_2205_12695.empiricalAdvRisk_eq_sq_of_mulVec_eq`.
+* `Papers.arxiv_2205_12695.gammaMin`, `Papers.arxiv_2205_12695.advComponentLp`,
+  `Papers.arxiv_2205_12695.advComponentL2`, `Papers.arxiv_2205_12695.dotPairing`,
+  `Papers.arxiv_2205_12695.zero_mem_subdifferential_iff_isMinOn`.
 
 ## Source correspondence
 
@@ -91,18 +91,19 @@ section MinNormInterpolators
 /-- Predicate stating that $\beta \in \mathbb{R}^m$ is a minimum-$\ell_q$-norm linear interpolator
 of $(X, y)$, i.e., $X\beta = y$ and $\|\beta\|_q \le \|\beta'\|_q$ for all $\beta' \in \mathbb{R}^m$
 satisfying $X\beta' = y$. -/
+@[nolint defsWithUnderscore]
 def IsMinNormInterpolator (q : ℝ≥0∞) {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
     (β : Fin m → ℝ) : Prop :=
   X *ᵥ β = y ∧ ∀ β' : Fin m → ℝ, X *ᵥ β' = y → ‖WithLp.toLp q β‖ ≤ ‖WithLp.toLp q β'‖
 
-/-- Definitional unfolding of `Papers.«arxiv-2205.12695».IsMinNormInterpolator`. -/
+/-- Definitional unfolding of `Papers.arxiv_2205_12695.IsMinNormInterpolator`. -/
 lemma isMinNormInterpolator_def (q : ℝ≥0∞) {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
     (y : Fin n → ℝ) (β : Fin m → ℝ) :
     IsMinNormInterpolator q X y β ↔
       X *ᵥ β = y ∧ ∀ β' : Fin m → ℝ, X *ᵥ β' = y → ‖WithLp.toLp q β‖ ≤ ‖WithLp.toLp q β'‖ := by
   rfl
 
-/-- Characterization of `Papers.«arxiv-2205.12695».IsMinNormInterpolator`. -/
+/-- Characterization of `Papers.arxiv_2205_12695.IsMinNormInterpolator`. -/
 @[simp, grind =]
 theorem isMinNormInterpolator_iff (q : ℝ≥0∞) {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
     (y : Fin n → ℝ) (β : Fin m → ℝ) :
@@ -125,11 +126,12 @@ lemma IsMinNormInterpolator.norm_le {q : ℝ≥0∞} {n m : ℕ} {X : Matrix (Fi
 
 /-- Predicate stating that $\beta \in \mathbb{R}^m$ is a minimum-$\ell_1$-norm linear interpolator
 $\hat{\beta}^{\mathrm{min}\text{-}\ell_1}$ of $(X, y)$. -/
+@[nolint defsWithUnderscore]
 def IsMinL1Interpolator {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
     (β : Fin m → ℝ) : Prop :=
   IsMinNormInterpolator 1 X y β
 
-/-- Characterization of `Papers.«arxiv-2205.12695».IsMinL1Interpolator`. -/
+/-- Characterization of `Papers.arxiv_2205_12695.IsMinL1Interpolator`. -/
 @[simp, grind =]
 theorem isMinL1Interpolator_iff {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
     (β : Fin m → ℝ) :
@@ -138,11 +140,12 @@ theorem isMinL1Interpolator_iff {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y 
 
 /-- Predicate stating that $\beta \in \mathbb{R}^m$ is a minimum-$\ell_2$-norm linear interpolator
 $\hat{\beta}^{\mathrm{min}\text{-}\ell_2}$ of $(X, y)$. -/
+@[nolint defsWithUnderscore]
 def IsMinL2Interpolator {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
     (β : Fin m → ℝ) : Prop :=
   IsMinNormInterpolator 2 X y β
 
-/-- Characterization of `Papers.«arxiv-2205.12695».IsMinL2Interpolator`. -/
+/-- Characterization of `Papers.arxiv_2205_12695.IsMinL2Interpolator`. -/
 @[simp, grind =]
 theorem isMinL2Interpolator_iff {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
     (β : Fin m → ℝ) :
@@ -377,11 +380,12 @@ theorem isUnit_det_mul_transpose_add_smul_one {n m : ℕ} [NeZero n]
 
 /-- Closed-form Ridge regression predictor
 $\hat{\beta}^{\mathrm{ridge}}(\delta) = X^\top (X X^\top + n \delta I_n)^{-1} y$. -/
+@[nolint defsWithUnderscore]
 def ridgeMinimizer {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (δ : ℝ) :
     Fin m → ℝ :=
   Xᵀ *ᵥ ((X * Xᵀ + ((n : ℝ) * δ) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹ *ᵥ y)
 
-/-- Definitional unfolding of `Papers.«arxiv-2205.12695».ridgeMinimizer`. -/
+/-- Definitional unfolding of `Papers.arxiv_2205_12695.ridgeMinimizer`. -/
 lemma ridgeMinimizer_def {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (δ : ℝ) :
     ridgeMinimizer X y δ =
       Xᵀ *ᵥ ((X * Xᵀ + ((n : ℝ) * δ) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹ *ᵥ y) := by
@@ -583,13 +587,14 @@ section ComponentsAndSubdifferential
 
 /-- Smallest nonzero entry in magnitude of $X \in \mathbb{R}^{n \times m}$, defined as
 $\min \{|X_{i,j}| : X_{i,j} \ne 0\}$ when $X \ne 0$ and $0$ otherwise. -/
+@[nolint defsWithUnderscore]
 def gammaMin {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) : ℝ :=
   if h : (Finset.univ.filter fun p : Fin n × Fin m ↦ X p.1 p.2 ≠ 0).Nonempty then
     (Finset.univ.filter fun p : Fin n × Fin m ↦ X p.1 p.2 ≠ 0).inf' h
       fun p : Fin n × Fin m ↦ |X p.1 p.2|
   else 0
 
-/-- Definitional unfolding of `Papers.«arxiv-2205.12695».gammaMin`. -/
+/-- Definitional unfolding of `Papers.arxiv_2205_12695.gammaMin`. -/
 lemma gammaMin_def {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) :
     gammaMin X =
       if h : (Finset.univ.filter fun p : Fin n × Fin m ↦ X p.1 p.2 ≠ 0).Nonempty then
@@ -598,7 +603,7 @@ lemma gammaMin_def {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) :
       else 0 := by
   rfl
 
-/-- Nonnegativity of `Papers.«arxiv-2205.12695».gammaMin`. -/
+/-- Nonnegativity of `Papers.arxiv_2205_12695.gammaMin`. -/
 theorem gammaMin_nonneg {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) :
     0 ≤ gammaMin X := by
   rw [gammaMin_def]
@@ -606,7 +611,7 @@ theorem gammaMin_nonneg {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) :
   · exact Finset.le_inf' hs _ fun p _ ↦ abs_nonneg _
   · exact le_rfl
 
-/-- Strict positivity of `Papers.«arxiv-2205.12695».gammaMin` for any nonzero matrix. -/
+/-- Strict positivity of `Papers.arxiv_2205_12695.gammaMin` for any nonzero matrix. -/
 theorem gammaMin_pos_of_ne_zero {n m : ℕ} {X : Matrix (Fin n) (Fin m) ℝ} (hX : X ≠ 0) :
     0 < gammaMin X := by
   have hex : ∃ p : Fin n × Fin m, X p.1 p.2 ≠ 0 := by
@@ -622,7 +627,7 @@ theorem gammaMin_pos_of_ne_zero {n m : ℕ} {X : Matrix (Fin n) (Fin m) ℝ} (hX
   intro p hp
   exact abs_pos.mpr (Finset.mem_filter.mp hp).2
 
-/-- Upper bound on `Papers.«arxiv-2205.12695».gammaMin` by the magnitude of any nonzero entry. -/
+/-- Upper bound on `Papers.arxiv_2205_12695.gammaMin` by the magnitude of any nonzero entry. -/
 theorem gammaMin_le_abs_of_ne_zero {n m : ℕ} {X : Matrix (Fin n) (Fin m) ℝ}
     {i : Fin n} {j : Fin m} (hij : X i j ≠ 0) :
     gammaMin X ≤ |X i j| := by
@@ -633,11 +638,12 @@ theorem gammaMin_le_abs_of_ne_zero {n m : ℕ} {X : Matrix (Fin n) (Fin m) ℝ}
   exact Finset.inf'_le (fun p : Fin n × Fin m ↦ |X p.1 p.2|) hp
 
 /-- Sample dual component function $g_i(\beta) = |y_i - x_i^\top \beta| + \delta \|\beta\|_q$. -/
+@[nolint defsWithUnderscore]
 def advComponentLp (q : ℝ≥0∞) {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
     (δ : ℝ) (i : Fin n) (β : Fin m → ℝ) : ℝ :=
   |y i - (X *ᵥ β) i| + δ * ‖WithLp.toLp q β‖
 
-/-- Definitional unfolding of `Papers.«arxiv-2205.12695».advComponentLp`. -/
+/-- Definitional unfolding of `Papers.arxiv_2205_12695.advComponentLp`. -/
 lemma advComponentLp_def (q : ℝ≥0∞) {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
     (δ : ℝ) (i : Fin n) (β : Fin m → ℝ) :
     advComponentLp q X y δ i β = |y i - (X *ᵥ β) i| + δ * ‖WithLp.toLp q β‖ := by
@@ -645,11 +651,12 @@ lemma advComponentLp_def (q : ℝ≥0∞) {n m : ℕ} (X : Matrix (Fin n) (Fin m
 
 /-- Sample $\ell_2$ dual component function
 $f_i(\beta) = |y_i - x_i^\top \beta| + \delta \|\beta\|_2$. -/
+@[nolint defsWithUnderscore]
 def advComponentL2 {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (δ : ℝ)
     (i : Fin n) (β : Fin m → ℝ) : ℝ :=
   advComponentLp 2 X y δ i β
 
-/-- Definitional unfolding of `Papers.«arxiv-2205.12695».advComponentL2`. -/
+/-- Definitional unfolding of `Papers.arxiv_2205_12695.advComponentL2`. -/
 lemma advComponentL2_def {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ) (δ : ℝ)
     (i : Fin n) (β : Fin m → ℝ) :
     advComponentL2 X y δ i β = |y i - (X *ᵥ β) i| + δ * ‖WithLp.toLp 2 β‖ := by
@@ -668,6 +675,7 @@ theorem empiricalAdvRisk_eq_sum_advComponentLp_sq {p q : ℝ≥0∞} [Fact (1 �
 
 /-- Standard Euclidean dot-product bilinear pairing on $\mathbb{R}^m$ for subdifferential
 calculations via `TauCeti.subdifferential`. -/
+@[nolint defsWithUnderscore]
 def dotPairing (m : ℕ) : (Fin m → ℝ) →ₗ[ℝ] (Fin m → ℝ) →ₗ[ℝ] ℝ where
   toFun u :=
     { toFun := fun v ↦ dotProduct u v

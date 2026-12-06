@@ -61,27 +61,27 @@ $m$-convex functions via fractional calculus* (`arXiv:2202.03145v1`), under stan
 * `main.tex` (`arXiv:2202.03145v1`, Section 4):
   - Classical integral Jensen inequality on $(a, b)$ (lines 461–464):
     `jensen_integral_Ioo_ae`, `jensen_integral_Ioo`.
-  - Theorem  (lines 518–526):
+  - Theorem 8 (Eq. (13), lines 518–526):
     `MConvexOn.map_mul_integral_le_ae`, `MConvexOn.map_mul_integral_le`,
     `continuousOn_mConvexOn_map_mul_integral_le_ae`,
     `continuousOn_mConvexOn_map_mul_integral_le`,
     `mConvexOn_map_mul_integral_le_Icc_ae`, `mConvexOn_map_mul_integral_le_Icc`.
-  - Theorem  and  (lines 738–881), including the $m = 1$ clause
+  - Theorem 14 and Eq. (17) (lines 738–881), including the $m = 1$ clause
     without $0 \in [a, b]$ (line 746):
     `mConvexOn_jensen_mercer_integral_Icc_ae`, `mConvexOn_jensen_mercer_integral_Icc`,
     `mConvexOn_one_jensen_mercer_integral_Icc_ae`, `mConvexOn_one_jensen_mercer_integral_Icc`.
-  - Theorem  (lines 888–989):
+  - Theorem 15 (lines 888–989):
     `convexOn_jensen_mercer_integral_Icc_ae`, `convexOn_jensen_mercer_integral_Icc`.
-  - Proposition  (lines 1010–1020):
+  - Proposition 17 (lines 1010–1020):
     `convexOn_jensen_and_mercer_integral_Icc_ae`, `convexOn_jensen_and_mercer_integral_Icc`.
-  - Proposition  (lines 1041–1056):
+  - Proposition 18 (lines 1041–1056):
     `convexOn_jensen_mercer_genKernel_ae`, `convexOn_jensen_mercer_genKernel`,
     `convexOn_jensen_mercer_genFractionalIntegralLeft`,
     `convexOn_jensen_mercer_isGenFractionalKernelOrder`,
     `convexOn_jensen_mercer_isGenFractionalKernelOrder_of_integrableOn_G`,
     `convexOn_jensen_mercer_isGenFractionalKernel`,
     `convexOn_jensen_mercer_rlIntegralLeft`, `convexOn_jensen_mercer_hadamardIntegralLeft`.
-  - Proposition  (lines 1059–1075):
+  - Proposition 19 (lines 1059–1075):
     `mConvexOn_jensen_mercer_genKernel_ae`, `mConvexOn_jensen_mercer_genKernel`,
     `mConvexOn_jensen_mercer_genFractionalIntegralLeft`,
     `mConvexOn_jensen_mercer_isGenFractionalKernelOrder`,
@@ -91,7 +91,14 @@ $m$-convex functions via fractional calculus* (`arXiv:2202.03145v1`), under stan
 
 ## Formalization Notes
 
-None.
+- On open/general intervals where $\varphi \circ f$ is not automatically bounded, Bochner
+  integrability `Integrable (φ ∘ f) μ` is stated explicitly (`jensen_integral_Ioo_ae`,
+  `jensen_integral_Ioo`, `MConvexOn.map_mul_integral_le_ae`, `MConvexOn.map_mul_integral_le`,
+  `continuousOn_mConvexOn_map_mul_integral_le_ae`, `continuousOn_mConvexOn_map_mul_integral_le`),
+  and is automatically discharged on compact $[a, b]$ in `mConvexOn_map_mul_integral_le_Icc_ae`,
+  `mConvexOn_map_mul_integral_le_Icc`, and all subsequent theorems.
+- Real-valued Hadamard specializations (`convexOn_jensen_mercer_hadamardIntegralLeft`,
+  `mConvexOn_jensen_mercer_hadamardIntegralLeft`) assume $0 < c$ for the interval lower bound.
 -/
 
 public section

@@ -83,14 +83,15 @@ modulo-$d$ adder from Section 2 and Appendix A of Nishio, Lo Piparo, Hanks, Munr
   all $d - 1$ overflow residues $\{d, \dots, 2(d - 1)\}$ require dedicated check-if qubits.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03712
 
 section ModuloAdderDefinitions
 
 /-- Number of auxiliary check-if qubits: $d - 2$ if $2(d - 1) \le 2^k$, else $d - 1$. -/
-def checkIfQubitCount (d k : ℕ) : ℕ := if 2 * (d - 1) ≤ 2 ^ k then d - 2 else d - 1
+@[expose] def checkIfQubitCount (d k : ℕ) : ℕ :=
+  if 2 * (d - 1) ≤ 2 ^ k then d - 2 else d - 1
 
 /-- Definitional expansion of `checkIfQubitCount`. -/
 theorem checkIfQubitCount_def (d k : ℕ) :
@@ -106,7 +107,7 @@ theorem checkIfQubitCount_def (d k : ℕ) :
   rw [checkIfQubitCount_def]; exact ite_eq_right_iff.mpr fun hle ↦ absurd hle (by omega)
 
 /-- Total number of qubits in the $k$-qubit modulo-$d$ adder circuit. -/
-def nQubits (d k : ℕ) : ℕ := 3 * k + checkIfQubitCount d k
+@[expose] def nQubits (d k : ℕ) : ℕ := 3 * k + checkIfQubitCount d k
 
 /-- Definitional expansion of `nQubits`. -/
 theorem nQubits_def (d k : ℕ) : nQubits d k = 3 * k + checkIfQubitCount d k := (rfl)
@@ -120,20 +121,22 @@ theorem nQubits_def (d k : ℕ) : nQubits d k = 3 * k + checkIfQubitCount d k :=
     nQubits d k = 3 * k + (d - 1) := by rw [nQubits_def, checkIfQubitCount_of_gt h]
 
 /-- Qubit index $A_j = j$ for input register $A$. -/
-def modA (d k : ℕ) (j : Fin k) : Fin (nQubits d k) := ⟨j.1, by rw [nQubits_def]; omega⟩
+@[expose] def modA (d k : ℕ) (j : Fin k) : Fin (nQubits d k) :=
+  ⟨j.1, by rw [nQubits_def]; omega⟩
 
 /-- Definitional expansion of `modA`. -/
 theorem modA_def (d k : ℕ) (j : Fin k) : modA d k j = ⟨j.1, by rw [nQubits_def]; omega⟩ := (rfl)
 
 /-- Qubit index $B_j = k + j$ for input/output register $B$. -/
-def modB (d k : ℕ) (j : Fin k) : Fin (nQubits d k) := ⟨k + j.1, by rw [nQubits_def]; omega⟩
+@[expose] def modB (d k : ℕ) (j : Fin k) : Fin (nQubits d k) :=
+  ⟨k + j.1, by rw [nQubits_def]; omega⟩
 
 /-- Definitional expansion of `modB`. -/
 theorem modB_def (d k : ℕ) (j : Fin k) :
     modB d k j = ⟨k + j.1, by rw [nQubits_def]; omega⟩ := (rfl)
 
 /-- Qubit index $\mathrm{Carry}_{j+1} = 2k + j$ for carry register. -/
-def modCarry (d k : ℕ) (j : Fin k) : Fin (nQubits d k) :=
+@[expose] def modCarry (d k : ℕ) (j : Fin k) : Fin (nQubits d k) :=
   ⟨2 * k + j.1, by rw [nQubits_def]; omega⟩
 
 /-- Definitional expansion of `modCarry`. -/
@@ -141,7 +144,7 @@ theorem modCarry_def (d k : ℕ) (j : Fin k) :
     modCarry d k j = ⟨2 * k + j.1, by rw [nQubits_def]; omega⟩ := (rfl)
 
 /-- Qubit index $\mathrm{Check\ if}_{d+m} = 3k + m$ for check-if register. -/
-def modCheckIf (d k : ℕ) (m : Fin (checkIfQubitCount d k)) : Fin (nQubits d k) :=
+@[expose] def modCheckIf (d k : ℕ) (m : Fin (checkIfQubitCount d k)) : Fin (nQubits d k) :=
   ⟨3 * k + m.1, by rw [nQubits_def]; omega⟩
 
 /-- Definitional expansion of `modCheckIf`. -/
@@ -192,7 +195,7 @@ theorem modCarry_ne_modCheckIf (d k : ℕ) (j : Fin k) (m : Fin (checkIfQubitCou
   have hv := congrArg Fin.val h; simp only [modCarry_def, modCheckIf_def] at hv; omega
 
 /-- Embed an $n$-qubit quantum gate operation into an $m$-qubit register ($n \le m$). -/
-def embedGate {n m : ℕ} (hnm : n ≤ m) :
+@[expose] def embedGate {n m : ℕ} (hnm : n ≤ m) :
     QuantumInformation.QuantumGateOp n → QuantumInformation.QuantumGateOp m
   | .cx c t h =>
       .cx (Fin.castLEEmb hnm c) (Fin.castLEEmb hnm t) ((Fin.castLEEmb hnm).injective.ne h)
@@ -252,7 +255,7 @@ theorem checkIfHigh_lt (d k : ℕ) (hgt : 2 ^ k < 2 * (d - 1))
   omega
 
 /-- Single $\mathrm{C}_k X$ check-if gate comparing register $B$ against sum $i = d + m$. -/
-def checkIfLowGate (d k i : ℕ) (hlt : i - d < checkIfQubitCount d k) :
+@[expose] def checkIfLowGate (d k i : ℕ) (hlt : i - d < checkIfQubitCount d k) :
     QuantumInformation.QuantumGateOp (nQubits d k) :=
   .mcx ((Finset.univ.filter fun j : Fin k ↦ i.testBit j.1 = true).image (modB d k))
     ((Finset.univ.filter fun j : Fin k ↦ i.testBit j.1 = false).image (modB d k))
@@ -279,7 +282,8 @@ theorem checkIfLowGate_def (d k i : ℕ) (hlt : i - d < checkIfQubitCount d k) :
 
 /-- Single $\mathrm{C}_{k+1} X$ check-if gate comparing register $B$ and top carry against
 $i \ge 2^k$. -/
-def checkIfHighGate (d k : ℕ) (hk : 1 ≤ k) (i : ℕ) (hlt : i - d < checkIfQubitCount d k) :
+@[expose] def checkIfHighGate (d k : ℕ) (hk : 1 ≤ k) (i : ℕ)
+    (hlt : i - d < checkIfQubitCount d k) :
     QuantumInformation.QuantumGateOp (nQubits d k) :=
   .mcx (insert (modCarry d k ⟨k - 1, Nat.sub_lt hk (by decide)⟩)
       ((Finset.univ.filter fun j : Fin k ↦ (i % 2 ^ k).testBit j.1 = true).image (modB d k)))
@@ -307,7 +311,7 @@ theorem checkIfHighGate_def (d k : ℕ) (hk : 1 ≤ k) (i : ℕ) (hlt : i - d < 
           intro j _; exact modB_ne_modCheckIf d k j _) := (rfl)
 
 /-- Low-range $\mathrm{C}_k X$ check-if gates for sums $i \in [d, \min(2^k - 1, 2d - 2)]$. -/
-def modCheckIfLowList (d k : ℕ) (hk : 1 ≤ k) (hd1 : 2 ^ (k - 1) < d) :
+@[expose] def modCheckIfLowList (d k : ℕ) (hk : 1 ≤ k) (hd1 : 2 ^ (k - 1) < d) :
     List (QuantumInformation.QuantumGateOp (nQubits d k)) :=
   (List.finRange (min (2 ^ k) (2 * d - 1) - d)).map fun t : Fin _ ↦
     checkIfLowGate d k (d + t.1)
@@ -321,7 +325,7 @@ theorem modCheckIfLowList_def (d k : ℕ) (hk : 1 ≤ k) (hd1 : 2 ^ (k - 1) < d)
           (by simpa only [Nat.add_sub_cancel_left] using checkIfLow_lt d k hk hd1 t) := (rfl)
 
 /-- High-range $\mathrm{C}_{k+1} X$ check-if gates for sums $i \in [2^k, 2(d - 1)]$. -/
-def modCheckIfHighList (d k : ℕ) (hk : 1 ≤ k) :
+@[expose] def modCheckIfHighList (d k : ℕ) (hk : 1 ≤ k) :
     List (QuantumInformation.QuantumGateOp (nQubits d k)) :=
   if hgt : 2 ^ k < 2 * (d - 1) then
     (List.finRange (2 * (d - 1) + 1 - 2 ^ k)).map fun t : Fin _ ↦
@@ -337,7 +341,8 @@ theorem modCheckIfHighList_def (d k : ℕ) (hk : 1 ≤ k) :
       else [] := (rfl)
 
 /-- Stage 2 of the modulo-$d$ adder: multi-controlled-$X$ check-if comparison gates. -/
-def modCheckIfCircuit (d k : ℕ) : List (QuantumInformation.QuantumGateOp (nQubits d k)) :=
+@[expose] def modCheckIfCircuit (d k : ℕ) :
+    List (QuantumInformation.QuantumGateOp (nQubits d k)) :=
   if h : 1 ≤ k ∧ 2 ^ (k - 1) < d then
     modCheckIfLowList d k h.1 h.2 ++ modCheckIfHighList d k h.1
   else []

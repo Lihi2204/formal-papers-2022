@@ -8,9 +8,9 @@ All line references below refer to the compiled LaTeX source `main.tex` (`arXiv:
 
 - **Source statement**: For $R = \mathbb{Z}[\sqrt{k}]$ and $m = a + b\sqrt{k} \in R$, Example 3 writes
   $$\varphi(m) = |\nu(m)| \prod_{p \mid m} \left(1 - \frac{1}{N(m)}\right),$$
-  with $N(m)$ rather than $|N(p)|$ inside the product over prime divisors $p \mid m$ (and without absolute value bars when $N(p) < 0$).
+  with $N(m)$ rather than $|N(p)|$ inside the product over prime divisors $p \mid m$ (without absolute value bars when $N(p) < 0$), and without noting that prime-element / prime-ideal factorization requires $\mathbb{Z}[\sqrt{k}]$ to be a PID / Dedekind domain.
 - **Counterexample**: In $R = \mathbb{Z}[\sqrt{-1}] = \mathbb{Z}[i]$ and $m = 2 = -i(1 + i)^2$, the unique Gaussian prime divisor up to associates is $p = 1 + i$ with $N(p) = 2$, while $\nu(2) = |R / (2)| = 4$ and $N(2) = 4$. The actual cardinality of the unit group is $\varphi((2)) = |(\mathbb{Z}[i] / (2))^\times| = 2$, whereas $|\nu(m)| \prod_{p \mid m} (1 - 1 / N(m)) = 4 (1 - 1/4) = 3 \ne 2$. Formalized in `Papers.arxiv_2206_14775.gaussianInt_eulerTotient_two_ne_literal_example3`.
-- **Formalization resolution**: `Papers.arxiv_2206_14775.zsqrtd_eulerTotient_span_eq_prod_primes` uses $|N(p)|$ (and `zsqrtd_eulerTotient_span_eq_prod_heightOneSpectrum` gives the general Dedekind prime-ideal formula using $N(\mathfrak{p})$).
+- **Formalization resolution**: `Papers.arxiv_2206_14775.zsqrtd_eulerTotient_span_eq_prod_primes` uses $|N(p)|$ under `[IsDomain (ℤ√d)] [IsPrincipalIdealRing (ℤ√d)]` (and `zsqrtd_eulerTotient_span_eq_prod_heightOneSpectrum` gives the general `[IsDedekindDomain (ℤ√d)]` prime-ideal formula using $N(\mathfrak{p})$).
 
 ### 2. Final Factor Subscript in Multiplicativity of Euler's Function (Section 3, Theorem 3, lines 207 and 214)
 
@@ -20,7 +20,7 @@ All line references below refer to the compiled LaTeX source `main.tex` (`arXiv:
 
 ### 3. Omitted Power-Reproduction Hypothesis in Theorem 4 (Section 4, lines 245–249)
 
-- **Source statement**: Line 245 introduces Theorem 4 as a direct consequence of Jacobson's commutativity theorem for rings satisfying $x^{n(x)} = x$, while the formal statement of Theorem 4 (line 248) reads *"Let $A$ be an ideal of a CI-ring $R$ then $R/A$ is a commutative ring"* without repeating the hypothesis from Definition 3 that $x^{n(x)} \equiv x \pmod{A}$ (or that $A$ is an RSA-ideal).
+- **Source statement**: Line 245 introduces Theorem 4 as a direct consequence of Jacobson's commutativity theorem for rings satisfying $x^{n(x)} = x$, while the formal statement of Theorem 4 (line 248) reads *"Let $A$ be an ideal of a CI-ring $R$ then $R/A$ is a commutative ring"* without repeating the hypothesis from Definition 3 that $x^{n(x)} \equiv x \pmod{A}$ (or that $A$ is an RSA-ideal). (In Definition 3, line 240 also prints $ed \equiv 1 + \varphi(A)t$ instead of the intended equality $ed = 1 + \varphi(A)t$ from line 221.)
 - **Counterexample**: The matrix ring $R = M_2(\mathbb{Z})$ is a unital CI-ring (`Ring.isCommutingIdealRing_matrix_fin_two_int`), yet for the zero two-sided ideal $A = \{0\}$ the quotient $R / A \cong M_2(\mathbb{Z})$ is noncommutative. Formalized in `Papers.arxiv_2206_14775.exists_not_comm_quotient_of_isCommutingIdealRing`.
 - **Formalization resolution**: `Papers.arxiv_2206_14775.quotient_mul_comm_of_forall_exists_pow_sub_mem` and `Papers.arxiv_2206_14775.quotient_mul_comm_of_isRSAIdeal` include the power-reproduction and RSA-ideal hypotheses respectively.
 
@@ -47,13 +47,13 @@ All line references below refer to the compiled LaTeX source `main.tex` (`arXiv:
 This Lean 4 formalization covers the mathematical definitions, propositions, theorems, corollaries, and algebraic examples of Marat Nasrutdinov and Serge Tronin, *RSA cryptosystem for rings with commuting ideals* (`main.tex`, `arXiv:2206.14775v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. All paper-specific declarations reside inside `namespace Papers.arxiv_2206_14775`.
 
 Scope notes:
-- **Section 2, Example 3 (Leavitt path algebras)**: line 145 cites Rangaswamy (*The Multiplicative Ideal Theory of Leavitt Path Algebras of Directed Graphs - A Survey*, Theorem 4.2) for directed graphs; this formalization proves the CI-ring property for all row-finite directed graphs (including infinite graphs and directed graphs with cycles) on both `Quiver.RowFiniteLeavittPathAlgebra` and `Quiver.LeavittPathAlgebra` over a field, together with concrete acyclic and cyclic graph witnesses.
+- **Section 2, Example 3 (Leavitt path algebras)**: line 145 cites Rangaswamy (*The Multiplicative Ideal Theory of Leavitt Path Algebras of Directed Graphs - A Survey*, Theorem 4.2) for directed graphs; this formalization proves the CI-ring property for arbitrary directed graphs (including infinite vertex sets, infinite emitters, and directed cycles) on `Quiver.RowFiniteLeavittPathAlgebra` and for arbitrary finite-vertex directed graphs (including infinite emitters and directed cycles) on unital `Quiver.LeavittPathAlgebra` over any field, together with concrete acyclic, cyclic, and infinite-emitter (`Quiver.InfiniteEmitterTwoQuiver`) graph witnesses.
 - **Section 5 (Conclusions and open problems)**: lines 297–325 consist of informal cryptographic commentary and open problems without formal theorem statements.
 
 ## Module Structure
 
-- [`Papers/arxiv_2206_14775.lean`](Papers/arxiv_2206_14775/): public export module re-exporting all sections.
-- [`Papers/arxiv_2206_14775/CommutingIdeals.lean`](Papers/arxiv_2206_14775/CommutingIdeals.lean): Section 2 — rings with commuting ideals (CI-rings, Definition 1), permanence under homomorphic images, finite direct products, matrix rings, and idempotent corners (Theorem 1), noncommutative principal ideal domains (Example 2), Hurwitz quaternions (Example 2.1), skew polynomial rings $K[x; \alpha, \delta]$ over division rings (Example 2.2), Leavitt path algebras of directed graphs (Example 3), the noncommutative Chinese Remainder Theorem (Theorem 2), and the comaximal product-equals-intersection identity (Corollary 1).
+- [`Papers/arxiv_2206_14775/LeavittPathApproximation.lean`](Papers/arxiv_2206_14775/LeavittPathApproximation.lean): finite-support reduction of ideal commutativity for `RowFiniteLeavittPathAlgebra` over arbitrary directed graphs to finite row-finite truncations and idempotent corners.
+- [`Papers/arxiv_2206_14775/CommutingIdeals.lean`](Papers/arxiv_2206_14775/CommutingIdeals.lean): Section 2 — rings with commuting ideals (CI-rings, Definition 1), permanence under homomorphic images, finite direct products, matrix rings, and idempotent corners (Theorem 1), noncommutative principal ideal domains (Example 2), Hurwitz quaternions (Example 2.1), skew polynomial rings $K[x; \alpha, \delta]$ over division rings (Example 2.2), Leavitt path algebras of arbitrary directed graphs (Example 3), the noncommutative Chinese Remainder Theorem (Theorem 2), and the comaximal product-equals-intersection identity (Corollary 1).
 - [`Papers/arxiv_2206_14775/EulerTotient.lean`](Papers/arxiv_2206_14775/EulerTotient.lean): Section 3 — Euler's function $\varphi(A) = |U(R / A)|$ for two-sided ideals (Definition 2), multiplicativity on pairwise comaximal ideals in CI-rings (Theorem 3), and closed-form formulas and witnesses on $\mathbb{Z}$, $\mathbb{Z}[i]$, $\mathbb{Z}[\sqrt{k}]$, and $\mathbb{F}_q[X]$ (Examples 1–4).
 - [`Papers/arxiv_2206_14775/RSACryptosystem.lean`](Papers/arxiv_2206_14775/RSACryptosystem.lean): Section 4 — RSA encryption/decryption and complete systems of remainders modulo $A$, RSA-ideals (Definition 3), commutativity of $R / A$ via Jacobson's Commutativity Theorem (Theorem 4), characterization of RSA-ideals as products and intersections of pairwise distinct maximal ideals with reduced quotients (Theorem 5), unrestricted coprime encryption exponents (Corollary 2), and commutative and noncommutative RSA-ideal witnesses.
 - `## Formalization Notes`: formalization notes and machine-checked counterexamples documenting minor statement discrepancies in `arXiv:2206.14775v1`.
@@ -67,6 +67,6 @@ Scope notes:
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe axioms --module Papers.arxiv_2206_14775
+lake exe runLinter --no-build Papers.arxiv_2206_14775.LeavittPathApproximation Papers.arxiv_2206_14775.CommutingIdeals Papers.arxiv_2206_14775.EulerTotient Papers.arxiv_2206_14775.RSACryptosystem
+lake exe axioms --module Papers.arxiv_2206_14775.RSACryptosystem
 ```

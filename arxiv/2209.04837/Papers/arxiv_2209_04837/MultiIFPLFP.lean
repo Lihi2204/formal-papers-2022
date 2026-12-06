@@ -1137,7 +1137,7 @@ private theorem rawLFP_to_multiIFP {L : Language.{u, v}} :
         @MultiIFP.Realize _ _ S M (addRelListStruct M ρ) v ↔
           φ.Realize LFP.interpretation ρ v
   | Γ, α, .ofFO ψ, _ => by
-      refine ⟨multiIFP_ofFO ((addRelListInl L Γ).onFormula ψ), fun M _ _ ρ v => ?_⟩
+      refine ⟨multiIFPOfFO ((addRelListInl L Γ).onFormula ψ), fun M _ _ ρ v => ?_⟩
       simp only [Operator.Formula.Realize]
       let _ : (addRelList L Γ).Structure M := addRelListStruct (L := L) M ρ
       have _ := addRelListInl_isExpansionOn (L := L) (Γ := Γ) M ρ
@@ -1145,7 +1145,7 @@ private theorem rawLFP_to_multiIFP {L : Language.{u, v}} :
         (LHom.realize_onFormula (addRelListInl L Γ) ψ)
   | Γ, α, .rel (k := k) r args, _ => by
       let rSym : (addRelList L Γ).Relations k := .inr ⟨r⟩
-      refine ⟨multiIFP_ofFO (Relations.formula (L := addRelList L Γ) rSym
+      refine ⟨multiIFPOfFO (Relations.formula (L := addRelList L Γ) rSym
           (fun j => (addRelListInl L Γ).onTerm (args j))), fun M _ _ ρ v => ?_⟩
       simp only [Operator.Formula.Realize]
       let _ : (addRelList L Γ).Structure M := addRelListStruct (L := L) M ρ
@@ -1160,7 +1160,7 @@ private theorem rawLFP_to_multiIFP {L : Language.{u, v}} :
       rw [hargs]; rfl
   | Γ, α, .neg ψ, hwf => by
       obtain ⟨S, hS⟩ := rawLFP_to_multiIFP ψ hwf
-      refine ⟨multiIFP_neg S, fun M _ _ ρ v => ?_⟩
+      refine ⟨multiIFPNeg S, fun M _ _ ρ v => ?_⟩
       simp only [Operator.Formula.Realize]
       exact (@realize_multiIFP_neg (addRelList L Γ) α S M (addRelListStruct M ρ) v).trans
         (not_congr (hS M ρ v))
@@ -1168,13 +1168,13 @@ private theorem rawLFP_to_multiIFP {L : Language.{u, v}} :
       simp only [Operator.Formula.wellFormed, Bool.and_eq_true] at hwf
       obtain ⟨S₁, hS₁⟩ := rawLFP_to_multiIFP ψ₁ hwf.1
       obtain ⟨S₂, hS₂⟩ := rawLFP_to_multiIFP ψ₂ hwf.2
-      refine ⟨multiIFP_conj S₁ S₂, fun M _ _ ρ v => ?_⟩
+      refine ⟨multiIFPConj S₁ S₂, fun M _ _ ρ v => ?_⟩
       simp only [Operator.Formula.Realize]
       exact (@realize_multiIFP_conj (addRelList L Γ) α S₁ S₂ M (addRelListStruct M ρ) v).trans
         (and_congr (hS₁ M ρ v) (hS₂ M ρ v))
   | Γ, α, .ex ψ, hwf => by
       obtain ⟨S, hS⟩ := rawLFP_to_multiIFP ψ hwf
-      refine ⟨multiIFP_ex S, fun M _ _ ρ v => ?_⟩
+      refine ⟨multiIFPEx S, fun M _ _ ρ v => ?_⟩
       simp only [Operator.Formula.Realize]
       exact (@realize_multiIFP_ex (addRelList L Γ) α S M (addRelListStruct M ρ) v).trans
         (exists_congr fun y => hS M ρ (Option.elim · y v))

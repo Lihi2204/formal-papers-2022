@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v1),
+André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v5),
 https://arxiv.org/abs/2212.03171. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,12 +12,12 @@ public import Papers.arxiv_2212_03171.Operators
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# One-Dimensional Exponential Taylor Formula and Periodic Modulus Bounds (`arXiv:2212.03171v1`)
+# One-Dimensional Exponential Taylor Formula and Periodic Modulus Bounds (`arXiv:2212.03171v5`)
 
 This module establishes the one-dimensional $\lambda$-exponential Taylor expansion with explicit
 integral remainder, supremum bounds over open line segments and exponential modulus balls, and
 periodicity and trigonometric modulus estimates for $\lambda = 2\pi i / T$ from
-`arXiv:2212.03171v1` (Theorem 1 and periodic/modulus remarks; Corollary 1 and boundary sharpness
+`arXiv:2212.03171v5` (Theorem 1 and periodic/modulus remarks; Corollary 1 and boundary sharpness
 at $T / 6$ live in `OneDimConvergence.lean`).
 
 ## Main declarations
@@ -44,8 +44,8 @@ at $T / 6$ live in `OneDimConvergence.lean`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.03171v1`):
-  - Theorem 1 (`\label{teo1}`, lines 47–72): `openSegment_nonempty`,
+- `main.tex` (`arXiv:2212.03171v5`):
+  - Theorem 1 (lines 51–82): `openSegment_nonempty`,
     `bddAbove_norm_iterExpDeriv_openSegment`, `bddAbove_norm_iterExpDeriv_mul_openSegment`,
     `sSup_pow_norm_exp_sub_one_eq_expModulusSup_pow`,
     `eq_expTaylorPoly_add_expTaylorRemainder_of_uIcc_subset`,
@@ -53,7 +53,7 @@ at $T / 6$ live in `OneDimConvergence.lean`).
     `norm_expTaylorRemainder_le_expModulusSup_of_uIcc_subset`,
     `eq_expTaylorPoly_add_expTaylorRemainder`, `norm_expTaylorRemainder_le_sSup_openSegment`,
     `norm_expTaylorRemainder_le_expModulusSup`, `expTaylor_oneDim`.
-  - Periodic and modulus remarks (line 74): `periodic_expTaylorPoly_two_pi_I_div`,
+  - Periodic and modulus remarks (line 84): `periodic_expTaylorPoly_two_pi_I_div`,
     `expTaylorRemainder_add_period`, `periodic_expTaylorRemainder_two_pi_I_div`,
     `norm_exp_two_pi_I_div_mul_sub_one_eq`, `norm_exp_two_pi_I_div_mul_sub_one_le_two`,
     `norm_exp_two_pi_I_div_mul_sub_one_lt_one`, `expModulusSup_two_pi_I_div_lt_one`.

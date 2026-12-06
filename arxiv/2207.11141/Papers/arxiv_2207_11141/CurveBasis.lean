@@ -62,12 +62,9 @@ basis functions on `[0, 1]`, finite residual vector fields, and unit norm-sum re
 ## Source correspondence
 
 * `main.tex` (`arXiv:2207.11141v2`):
-  * Section 5.1 (, ,
-    , ,
-    , eqs. (5.3)–(5.6), lines 991–1016) and Section 5.2
-    (, eq. (5.10), lines 1054–1058).
-  * Appendix B (, ,
-    eq. (B.4), lines 1407–1417): `unitNormSumScale`.
+  * Section 5.1 (eqs. (5.3)–(5.6), lines 991–1016) and Section 5.2
+    (eq. (5.10), lines 1054–1058).
+  * Appendix B (eq. (B.4), lines 1407–1417): `unitNormSumScale`.
 
 ## Formalization notes
 

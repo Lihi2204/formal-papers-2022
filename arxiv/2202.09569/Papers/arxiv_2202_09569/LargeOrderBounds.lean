@@ -25,7 +25,8 @@ degree-accounting, edge-addition, and edge-rotation helpers shared across the la
 
 ## Main declarations
 
-- `Papers.arxiv_2202_09569.exists_merrisMax_degree_eq` (**Lemma 3.5**, `lem::3.5`)
+- `Papers.arxiv_2202_09569.merrisMax_degree_eq` (**Lemma 3.5**, `lem::3.5`)
+- `Papers.arxiv_2202_09569.exists_merrisMax_degree_eq` (existence form of **Lemma 3.5**)
 - `Papers.arxiv_2202_09569.lt_merrisVertexBound_of_extremal`
 - `Papers.arxiv_2202_09569.merrisVertexBound_lt_contradiction`
 - `Papers.arxiv_2202_09569.merrisVertexBound_lt_contradiction_one`
@@ -37,7 +38,7 @@ degree-accounting, edge-addition, and edge-rotation helpers shared across the la
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2202.09569`):
-- `lem::3.5` (`main.tex:349-372`): `exists_merrisMax_degree_eq`,
+- `lem::3.5` (`main.tex:349-372`): `merrisMax_degree_eq`, `exists_merrisMax_degree_eq`,
   `lt_merrisVertexBound_of_extremal`, `merrisVertexBound_lt_contradiction`.
 - Shared edge-rotation and double-star techniques used in `lem-3.5'`–`thm::1.5`
   (`main.tex:374-759`).
@@ -59,23 +60,19 @@ open SimpleGraph
 
 section Lemma35
 
-/-- **Lemma 3.5** (`lem::3.5`, `main.tex:360-372`): in a connected `n`-vertex (`n ≥ t + 1`,
-`t ≥ 3`) `K_{1,t}`-minor-free Q-index maximizer `G`, a vertex `z` maximizing `G.merrisVertexBound`
-has `G.degree z = t - 1`. -/
-theorem exists_merrisMax_degree_eq {V : Type*} [Fintype V] {t n : ℕ}
+/-- **Lemma 3.5** (`lem::3.5`, `main.tex:349-372`): in a connected `n`-vertex (`n ≥ t + 1`,
+`t ≥ 3`) `K_{1,t}`-minor-free Q-index maximizer `G`, every vertex `z` maximizing
+`G.merrisVertexBound` has `G.degree z = t - 1`. -/
+theorem merrisMax_degree_eq {V : Type*} [Fintype V] {t n : ℕ}
     {G : SimpleGraph V} [DecidableRel G.Adj] (ht : 3 ≤ t) (hn : t + 1 ≤ n)
     (hcard : Fintype.card V = n) (hconn : G.Connected) (hfree : IsStarMinorFree t G)
     (hmax : ∀ (H : SimpleGraph V) [DecidableRel H.Adj], H.Connected → IsStarMinorFree t H →
-      H.signlessLapSpectralRadius ≤ G.signlessLapSpectralRadius) :
-    ∃ z : V, (∀ u : V, G.merrisVertexBound u ≤ G.merrisVertexBound z) ∧
-      G.degree z = t - 1 := by
+      H.signlessLapSpectralRadius ≤ G.signlessLapSpectralRadius)
+    {z : V} (hz : ∀ u : V, G.merrisVertexBound u ≤ G.merrisVertexBound z) :
+    G.degree z = t - 1 := by
   classical
   have : Nonempty V := hconn.nonempty
   have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨z, _, hz_max⟩ := Finset.exists_max_image Finset.univ G.merrisVertexBound
-    Finset.univ_nonempty
-  have hz_all : ∀ u : V, G.merrisVertexBound u ≤ G.merrisVertexBound z := fun u ↦
-    hz_max u (Finset.mem_univ u)
   have hz_deg_pos : 0 < G.degree z := by
     obtain ⟨y, hy⟩ := exists_ne z
     obtain ⟨p⟩ := hconn z y
@@ -86,7 +83,7 @@ theorem exists_merrisMax_degree_eq {V : Type*} [Fintype V] {t n : ℕ}
       exact Finset.card_pos.mpr ⟨w, (G.mem_neighborFinset z w).mpr hzw⟩
   have hq_le : G.signlessLapSpectralRadius ≤ G.merrisVertexBound z :=
     hconn.signlessLapSpectralRadius_le_sup'_merris.trans
-      (Finset.sup'_le _ _ fun u _ ↦ hz_all u)
+      (Finset.sup'_le _ _ fun u _ ↦ hz u)
   have hq_gt := two_mul_sub_three_lt_signlessLapSpectralRadius ht hn hcard hmax
   have hsum_le :
       ∑ v ∈ G.neighborFinset z, (G.degree v : ℝ) ≤ (G.degree z : ℝ) * ((t : ℝ) - 1) := by
@@ -110,7 +107,24 @@ theorem exists_merrisMax_degree_eq {V : Type*} [Fintype V] {t n : ℕ}
     linarith
   have hlt_nat : t - 2 < G.degree z := Nat.cast_lt.mp hlt_cast
   have hle_nat : G.degree z ≤ t - 1 := degree_le_sub_one_of_isStarMinorFree hfree z
-  exact ⟨z, hz_all, by omega⟩
+  omega
+
+/-- Existence form of **Lemma 3.5** (`lem::3.5`, `main.tex:360-372`): in a connected `n`-vertex
+(`n ≥ t + 1`, `t ≥ 3`) `K_{1,t}`-minor-free Q-index maximizer `G`, there exists a vertex `z`
+maximizing `G.merrisVertexBound` with `G.degree z = t - 1`. -/
+theorem exists_merrisMax_degree_eq {V : Type*} [Fintype V] {t n : ℕ}
+    {G : SimpleGraph V} [DecidableRel G.Adj] (ht : 3 ≤ t) (hn : t + 1 ≤ n)
+    (hcard : Fintype.card V = n) (hconn : G.Connected) (hfree : IsStarMinorFree t G)
+    (hmax : ∀ (H : SimpleGraph V) [DecidableRel H.Adj], H.Connected → IsStarMinorFree t H →
+      H.signlessLapSpectralRadius ≤ G.signlessLapSpectralRadius) :
+    ∃ z : V, (∀ u : V, G.merrisVertexBound u ≤ G.merrisVertexBound z) ∧
+      G.degree z = t - 1 := by
+  have : Nonempty V := hconn.nonempty
+  obtain ⟨z, _, hz_max⟩ := Finset.exists_max_image Finset.univ G.merrisVertexBound
+    Finset.univ_nonempty
+  have hz_all : ∀ u : V, G.merrisVertexBound u ≤ G.merrisVertexBound z := fun u ↦
+    hz_max u (Finset.mem_univ u)
+  exact ⟨z, hz_all, merrisMax_degree_eq ht hn hcard hconn hfree hmax hz_all⟩
 
 /-- For `n ≥ t + 2` (`t ≥ 3`), any vertex `z` maximizing `G.merrisVertexBound` satisfies
 `2 * t - 2 - 2 / (t - 1) < G.merrisVertexBound z`. -/

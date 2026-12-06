@@ -28,19 +28,19 @@ DOI: `10.4204/EPTCS.367.12`).
 
 ## Main results
 
-* `lem_AR_pfa_property`: **Lemma 23** (`lem:AR-pfa-property`, `main.tex:817-820`) — for every
+* `lem_AR_pfa_property`: **Lemma 24** (`lem:AR-pfa-property`, `main.tex:817-820`) — for every
   finite PFA `A`, the reversal automaton `revPFA A hA` is also a PFA.
-* `lem_number_AR_empty_disproof` and `lem_number_AR`: **Lemma 22** (`lem:number-AR`,
+* `lem_number_AR_empty_disproof` and `lem_number_AR`: **Lemma 23** (`lem:number-AR`,
   `main.tex:794-798`) — disproof for minimal PFAs with empty accepting set, together with the
   repaired uniform-count theorem under `A.accept.Nonempty`.
-* `lem_reversal_number_one_nonminimal_disproof` and `lem_reversal_number_one`: **Lemma 24**
+* `lem_reversal_number_one_nonminimal_disproof` and `lem_reversal_number_one`: **Lemma 25**
   (`lem:reversal-number-one`, `main.tex:833-837`) — disproof for non-minimal PFAs, together with
   the repaired theorem showing no minimal PFA `A` with `acceptCount A ≥ 2` has reversal accepting
   state complexity `1`.
-* `thm_reversal`: **Theorem 25** (`thm:reversal`, `main.tex:847-858`) — exact determination of
+* `thm_reversal`: **Theorem 26** (`thm:reversal`, `main.tex:847-858`) — exact determination of
   `gRevPFA m` for `m ∈ {0, 1, 2}`, non-equality `gRevPFA m ≠ posNat` for `m ≥ 3`, and separation
   `gRevPFA m ≠ gRev m` for all `m ≥ 1`.
-* `reversalMagicConjecture`: **Conjecture 26** (`con:reversal`, `main.tex:868-877`).
+* `reversalMagicConjecture`: **Conjecture 27** (`con:reversal`, `main.tex:868-877`).
 -/
 
 public section
@@ -51,9 +51,9 @@ open scoped Computability
 
 universe u v
 
-/-! ### Lemma 23: `revPFA` is a permutation automaton (`main.tex:817-827`) -/
+/-! ### Lemma 24: `revPFA` is a permutation automaton (`main.tex:817-827`) -/
 
-/-- **Lemma 23** (`lem:AR-pfa-property`, `main.tex:817-820`):
+/-- **Lemma 24** (`lem:AR-pfa-property`, `main.tex:817-820`):
 For every finite permutation automaton `A`, the reversal automaton `revPFA A hA` is also a
 permutation automaton. -/
 theorem lem_AR_pfa_property {α : Type u} {σ : Type v} [Finite σ]
@@ -95,9 +95,9 @@ private theorem IsPermutationDFA.evalFrom_injective {α : Type u} {σ : Type v}
     rw [DFA.evalFrom_cons, DFA.evalFrom_cons] at h
     exact (isPermutationDFA_iff.mp hM a).1 (ih h)
 
-/-! ### Lemma 22: Uniform count of reachable states in `A_R` (`main.tex:794-810`) -/
+/-! ### Lemma 23: Uniform count of reachable states in `A_R` (`main.tex:794-810`) -/
 
-/-- Disproof of the literal statement of **Lemma 22** (`lem:number-AR`, `main.tex:794-798`)
+/-- Disproof of the literal statement of **Lemma 23** (`lem:number-AR`, `main.tex:794-798`)
 without a nonemptiness hypothesis on the accepting states: the 1-state minimal PFA
 `cyclicPFA 1 Nat.zero_lt_one ∅` has `0` reachable states of `revPFA` containing its state `0`,
 refuting `∃ x ≥ 1, ...`. -/
@@ -131,7 +131,7 @@ theorem lem_number_AR_empty_disproof :
     rw [Nat.card_of_isEmpty] at hcard0
     omega
 
-/-- **Lemma 22** (`lem:number-AR`, `main.tex:794-798`, repaired with `A.accept.Nonempty`):
+/-- **Lemma 23** (`lem:number-AR`, `main.tex:794-798`, repaired with `A.accept.Nonempty`):
 For every finite minimal permutation automaton `A` with at least one accepting state, there is an
 integer `x ≥ 1` such that for every state `q` of `A`, exactly `x` initially reachable states of
 `revPFA A hA` contain `q`. -/
@@ -170,7 +170,7 @@ theorem lem_number_AR {α : Type u} {σ : Type v} [Finite σ]
     ⟨⟨(revPFA A hA).start, ⟨[], rfl⟩, (mem_revPFA_start A hA q₀).mpr hq₀⟩⟩
   exact Nat.card_pos
 
-/-! ### Lemma 24: `1` is magic for reversal when `m ≥ 2` (`main.tex:833-837`) -/
+/-! ### Lemma 25: `1` is magic for reversal when `m ≥ 2` (`main.tex:833-837`) -/
 
 /-- If `L` is p-regular with `acceptingStateComplexity L = 1`, then
 `acceptingStateComplexity L.reverse = 1`. -/
@@ -217,7 +217,7 @@ theorem acceptingStateComplexity_reverse_eq_one_of_eq_one {α : Type u} {L : Lan
             exact (Nat.card_le_card_of_injective _ hinj).trans (by simp)
   omega
 
-/-- Disproof of the literal statement of **Lemma 24** (`lem:reversal-number-one`,
+/-- Disproof of the literal statement of **Lemma 25** (`lem:reversal-number-one`,
 `main.tex:833-837`) without a minimality hypothesis on `A`: for every `m ≥ 2`, the non-minimal
 `m`-state PFA `cyclicPFA m _ Finset.univ` satisfies `acceptCount A = m`, yet both
 `acceptCount (revPFA A hA) = 1` and `acceptingStateComplexity (revPFA A hA).accepts = 1`. -/
@@ -261,7 +261,7 @@ theorem lem_reversal_number_one_nonminimal_disproof {m : ℕ} (hm : 2 ≤ m) :
     omega
   · rw [hrev_top, acceptingStateComplexity_top]
 
-/-- **Lemma 24** (`lem:reversal-number-one`, `main.tex:833-837`, repaired for minimal PFAs):
+/-- **Lemma 25** (`lem:reversal-number-one`, `main.tex:833-837`, repaired for minimal PFAs):
 For every finite minimal permutation automaton `A` with `acceptCount A ≥ 2`, neither
 `acceptingStateComplexity (revPFA A hA).accepts` nor `acceptCount (revPFA A hA)` equals `1`. -/
 theorem lem_reversal_number_one {α : Type u} {σ : Type v} [Finite σ]
@@ -939,9 +939,9 @@ private theorem revWitnessLang_reverse_asc (m : ℕ) (hm : 1 ≤ m) :
     rw [Language.mem_reverse]
     exact ⟨⟨0, by omega⟩, rfl⟩
 
-/-! ### Theorem 25 and Conjecture 26 (`main.tex:847-878`) -/
+/-! ### Theorem 26 and Conjecture 27 (`main.tex:847-878`) -/
 
-/-- **Theorem 25** (`thm:reversal`, `main.tex:847-858`):
+/-- **Theorem 26** (`thm:reversal`, `main.tex:847-858`):
 Exact characterization of `gRevPFA m` for `m ∈ {0, 1, 2}`, non-equality `gRevPFA m ≠ posNat`
 for `m ≥ 3`, and separation `gRevPFA m ≠ gRev m` for all `m ≥ 1`. -/
 theorem thm_reversal :
@@ -1042,7 +1042,7 @@ theorem thm_reversal :
       rw [← heq] at h1in
       exact hnot1 m hm2 h1in
 
-/-- **Conjecture 26** (`con:reversal`, `main.tex:868-877`):
+/-- **Conjecture 27** (`con:reversal`, `main.tex:868-877`):
 For every `m : ℕ`, `gRevPFA m` equals `{0}` if `m = 0`, `{1}` if `m = 1`, and `posNatGe 2` if
 `m ≥ 2`. -/
 public def reversalMagicConjecture : Prop :=

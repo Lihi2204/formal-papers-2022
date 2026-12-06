@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2202_05837.SimplexJetPeeling
 
+import Papers.arxiv_2202_05837.JetCalculus
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Finrank
 
@@ -39,7 +40,7 @@ bubble-peeling invariance of `LinearMap.ker (simplexJetLM ...)`, and symmetric 1
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05837
 
@@ -52,11 +53,12 @@ section EdgeOneD
 
 /-- Symmetric strictly interior barycentric weights on a 1-simplex for `N + 1` interior nodes
 from `a : Fin 2 → ℕ` with `a 0 + a 1 = N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeWeights1D (N : ℕ) (a : Fin 2 → ℕ) : Fin 2 → ℝ :=
   fun j ↦ ((a j : ℝ) + 1) / ((N : ℝ) + 2)
 
 theorem edgeWeights1D_def (N : ℕ) (a : Fin 2 → ℕ) (j : Fin 2) :
-    edgeWeights1D N a j = ((a j : ℝ) + 1) / ((N : ℝ) + 2) := rfl
+    edgeWeights1D N a j = ((a j : ℝ) + 1) / ((N : ℝ) + 2) := by rfl
 
 theorem edgeWeights1D_pos (N : ℕ) (a : Fin 2 → ℕ) (j : Fin 2) : 0 < edgeWeights1D N a j := by
   unfold edgeWeights1D; positivity
@@ -141,11 +143,19 @@ end EdgeOneD
 section EdgeNormal
 
 /-- Unordered edges of an `n`-simplex (`2`-element subsets of `Fin (n + 1)`). -/
+@[nolint defsWithUnderscore]
 abbrev SimplexEdge (n : ℕ) : Type := {e : Finset (Fin (n + 1)) // e.card = 2}
 
 /-- Ordered pair of vertices of an edge `e : SimplexEdge n`. -/
+@[nolint defsWithUnderscore]
 def SimplexEdge.endpoints {n : ℕ} (e : SimplexEdge n) : Fin (n + 1) × Fin (n + 1) :=
   (e.1.orderEmbOfFin e.2 0, e.1.orderEmbOfFin e.2 1)
+
+theorem SimplexEdge.endpoints_fst {n : ℕ} (e : SimplexEdge n) :
+    e.endpoints.1 = e.1.orderEmbOfFin e.2 0 := by rfl
+
+theorem SimplexEdge.endpoints_snd {n : ℕ} (e : SimplexEdge n) :
+    e.endpoints.2 = e.1.orderEmbOfFin e.2 1 := by rfl
 
 theorem SimplexEdge.fst_mem {n : ℕ} (e : SimplexEdge n) : e.endpoints.1 ∈ e.1 :=
   Finset.orderEmbOfFin_mem e.1 e.2 0
@@ -164,6 +174,7 @@ theorem SimplexEdge.eq_pair {n : ℕ} (e : SimplexEdge n) :
   rw [Finset.card_pair e.fst_ne_snd, e.2]
 
 /-- Linear 1-form `(baryCoord v).linear - (baryCoord u).linear` along edge `e = {u, v}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeCoordLM (n : ℕ) (e : SimplexEdge n) : (Fin n → ℝ) →ₗ[ℝ] ℝ :=
   (baryCoord (stdSimplex n) (Module.finrank_fin_fun ℝ) e.endpoints.2).linear -
     (baryCoord (stdSimplex n) (Module.finrank_fin_fun ℝ) e.endpoints.1).linear
@@ -171,7 +182,7 @@ noncomputable def edgeCoordLM (n : ℕ) (e : SimplexEdge n) : (Fin n → ℝ) �
 theorem edgeCoordLM_apply (n : ℕ) (e : SimplexEdge n) (w : Fin n → ℝ) :
     edgeCoordLM n e w =
       (baryCoord (stdSimplex n) (Module.finrank_fin_fun ℝ) e.endpoints.2).linear w -
-        (baryCoord (stdSimplex n) (Module.finrank_fin_fun ℝ) e.endpoints.1).linear w := rfl
+        (baryCoord (stdSimplex n) (Module.finrank_fin_fun ℝ) e.endpoints.1).linear w := by rfl
 
 private lemma baryCoord_linear_vsub_stdSimplex (n : ℕ) (i a b : Fin (n + 1)) :
     (baryCoord (stdSimplex n) (Module.finrank_fin_fun ℝ) i).linear
@@ -181,10 +192,8 @@ private lemma baryCoord_linear_vsub_stdSimplex (n : ℕ) (i a b : Fin (n + 1)) :
   have h := (baryCoord (stdSimplex n) (Module.finrank_fin_fun ℝ) i).linear_apply_vsub
     (stdSimplexPts n a) (stdSimplexPts n b)
   rw [vsub_eq_sub] at h
-  rw [h]
-  change baryCoord (stdSimplex n) (Module.finrank_fin_fun ℝ) i ((stdSimplex n).points a) -
-      baryCoord (stdSimplex n) (Module.finrank_fin_fun ℝ) i ((stdSimplex n).points b) = _
-  simp only [baryCoord_apply_vertex]
+  rw [h, ← stdSimplex_points n]
+  simp only [vsub_eq_sub, baryCoord_apply_vertex]
 
 theorem edgeCoordLM_surjective (n : ℕ) (e : SimplexEdge n) :
     Function.Surjective (edgeCoordLM n e) := fun y ↦ by
@@ -196,6 +205,7 @@ theorem edgeCoordLM_surjective (n : ℕ) (e : SimplexEdge n) :
   ring
 
 /-- Subspace of directions in `Fin n → ℝ` normal to the edge `e` (dimension `n - 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeNormalSubspace (n : ℕ) (e : SimplexEdge n) : Submodule ℝ (Fin n → ℝ) :=
   LinearMap.ker (edgeCoordLM n e)
 
@@ -216,12 +226,14 @@ theorem finrank_edgeNormalSubspace {n : ℕ} (hn : 2 ≤ n) (e : SimplexEdge n) 
   omega
 
 /-- Canonical basis of `(n - 2) + 1` vectors for `edgeNormalSubspace n e`. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeNormalBasis (n : ℕ) (hn : 2 ≤ n) (e : SimplexEdge n) :
     Module.Basis (Fin ((n - 2) + 1)) ℝ (edgeNormalSubspace n e) :=
   (Module.finBasis ℝ (edgeNormalSubspace n e)).reindex
     (finCongr (finrank_edgeNormalSubspace hn e))
 
 /-- Interior edge node on `e : SimplexEdge n` for `M` total points and index `r : Fin M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeNodePoint (n : ℕ) (e : SimplexEdge n) (M : ℕ) (r : Fin M) : Fin n → ℝ :=
   (1 - ((r : ℝ) + 1) / ((M : ℝ) + 1)) • stdSimplexPts n e.endpoints.1 +
     (((r : ℝ) + 1) / ((M : ℝ) + 1)) • stdSimplexPts n e.endpoints.2
@@ -229,7 +241,7 @@ noncomputable def edgeNodePoint (n : ℕ) (e : SimplexEdge n) (M : ℕ) (r : Fin
 theorem edgeNodePoint_def (n : ℕ) (e : SimplexEdge n) (M : ℕ) (r : Fin M) :
     edgeNodePoint n e M r =
       (1 - ((r : ℝ) + 1) / ((M : ℝ) + 1)) • stdSimplexPts n e.endpoints.1 +
-        (((r : ℝ) + 1) / ((M : ℝ) + 1)) • stdSimplexPts n e.endpoints.2 := rfl
+        (((r : ℝ) + 1) / ((M : ℝ) + 1)) • stdSimplexPts n e.endpoints.2 := by rfl
 
 /-- Under a vertex permutation `σ` mapping `e₁` to `e₂`, the set of `edgeNodePoint`s of `e₁`
 bijects to that of `e₂`. -/
@@ -277,9 +289,11 @@ end EdgeNormal
 section SimplexJetKernel
 
 /-- Vertex multi-index set of total order `< c` in dimension `n`. -/
+@[nolint defsWithUnderscore]
 abbrev VertexJetMulti (n c : ℕ) : Type := {α : Fin n → ℕ // ∑ j : Fin n, α j < c}
 
 /-- Finite set of multi-indices in `Fin n → ℕ` with total sum strictly less than `c`. -/
+@[nolint defsWithUnderscore]
 def vertexJetMultiFinset (n c : ℕ) : Finset (Fin n → ℕ) :=
   {α ∈ Fintype.piFinset (fun _ : Fin n ↦ Finset.range c) | ∑ j : Fin n, α j < c}
 
@@ -291,6 +305,7 @@ theorem mem_vertexJetMultiFinset_iff {n c : ℕ} {α : Fin n → ℕ} :
   have hle := Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j) (f := α)
   omega
 
+@[nolint defsWithUnderscore]
 instance instFintypeVertexJetMulti (n c : ℕ) : Fintype (VertexJetMulti n c) :=
   Fintype.ofFinset (p := {α : Fin n → ℕ | ∑ j : Fin n, α j < c})
     (vertexJetMultiFinset n c) fun _ ↦ mem_vertexJetMultiFinset_iff
@@ -309,6 +324,7 @@ theorem card_vertexJetMulti (n c : ℕ) :
         right_inv := fun _ ↦ rfl }
 
 /-- Index type for vertex jets (`< c`) and edge normal jets (`< w`) on `stdSimplex n`. -/
+@[nolint defsWithUnderscore]
 abbrev SimplexJetIdx (n d c w : ℕ) : Type :=
   (Fin (n + 1) × VertexJetMulti n c) ⊕
     Σ (_e : SimplexEdge n) (j' : Fin w),
@@ -350,6 +366,7 @@ theorem card_simplexJetIdx (n d c w : ℕ) :
 
 /-- Linear constraint map extracting vertex jets (`< c`) and edge normal jets (`< w`) on
 `Module.polyFunSubmodule (Fin n → ℝ) d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simplexJetLM (n : ℕ) (hn : 2 ≤ n) (d c w : ℕ) :
     Module.polyFunSubmodule (Fin n → ℝ) d →ₗ[ℝ] (SimplexJetIdx n d c w → ℝ) :=
   LinearMap.pi fun idx ↦ match idx with
@@ -396,7 +413,7 @@ theorem mem_ker_simplexJetLM_iff {n : ℕ} (hn : 2 ≤ n) {d c w : ℕ}
       simpa [polyDirJetLM_apply, bK, n_basis] using h (Sum.inr ⟨e, j', ⟨γ, hsum_γ⟩, r⟩)
   · rintro ⟨hv, he⟩ idx
     rcases idx with ⟨v, α⟩ | ⟨e, j', β, r⟩
-    · have hv0 := hv v (axisDirList (Pi.basisFun ℝ (Fin n)) α.1)
+    · have hv0 := (vanishesAtVertices_iff.mp hv) v (axisDirList (Pi.basisFun ℝ (Fin n)) α.1)
         ((length_axisDirList (Pi.basisFun ℝ (Fin n)) α.1).trans_lt α.2)
       rw [stdSimplex_points] at hv0
       simpa [polyDirJetLM_apply] using hv0
@@ -430,8 +447,12 @@ theorem polyFunSubmodule_edge_vanish_of_mem_ker {n : ℕ} (hn : 2 ≤ n) {d c w 
   have hM : M = d + 1 - 2 * c := by dsimp [M]; omega
   refine polyFunSubmodule_segment_eq_zero_of_interior f.2 (stdSimplexPts n e.endpoints.1)
     (stdSimplexPts n e.endpoints.2) c c M (by omega)
-    (fun j hj ↦ hker.1 e.endpoints.1 (List.replicate j _) (by simp [hj]))
-    (fun j hj ↦ hker.1 e.endpoints.2 (List.replicate j _) (by simp [hj]))
+    (fun j hj ↦ by
+      simpa [stdSimplex_points] using
+        (vanishesAtVertices_iff.mp hker.1) e.endpoints.1 (List.replicate j _) (by simp [hj]))
+    (fun j hj ↦ by
+      simpa [stdSimplex_points] using
+        (vanishesAtVertices_iff.mp hker.1) e.endpoints.2 (List.replicate j _) (by simp [hj]))
     (fun r ↦ ?_)
   have h0 := hker.2 e ⟨0, hw⟩ r [] rfl (fun _ h ↦ by simp at h)
   simpa only [TauCeti.iteratedFDerivAlong_nil, edgeNodePoint_def] using h0
@@ -469,7 +490,9 @@ private lemma baryCoord_simplexParamMap_stdSimplex {n m' : ℕ} {F : Finset (Fin
       _ = _ := by
           have hfun : (⇑A ∘ (stdSimplex m').points) =
               fun i ↦ stdSimplexPts n (F.orderEmbOfFin hF i) :=
-            funext fun i ↦ simplexParamMap_face_stdSimplex_pts hF i
+            funext fun i ↦ by
+              dsimp [A]; rw [stdSimplex_points]
+              exact simplexParamMap_face_stdSimplex_pts hF i
           rw [hfun]
   let w : Fin (n + 1) → ℝ :=
     fun v ↦ if hv : v ∈ F then b ((F.orderIsoOfFin hF).symm ⟨v, hv⟩) y else 0
@@ -506,12 +529,13 @@ private lemma baryCoord_simplexParamMap_stdSimplex {n m' : ℕ} {F : Finset (Fin
             (fun v hv ↦ ⟨(F.orderIsoOfFin hF).symm ⟨v, hv⟩, Finset.mem_univ _,
               congrArg Subtype.val ((F.orderIsoOfFin hF).apply_symm_apply ⟨v, hv⟩)⟩)
             (fun _ _ ↦ rfl)
-      _ = ∑ v : Fin (n + 1), w v • (stdSimplex n).points v :=
-          Finset.sum_subset (Finset.subset_univ F) fun v _ hv ↦ by simp [w, hv]
+      _ = ∑ v : Fin (n + 1), w v • (stdSimplex n).points v := by
+          rw [stdSimplex_points]
+          exact Finset.sum_subset (Finset.subset_univ F) fun v _ hv ↦ by simp [w, hv]
   have hcoord : baryCoord (stdSimplex n) (Module.finrank_fin_fun ℝ) (F.orderEmbOfFin hF j)
       (Finset.univ.affineCombination ℝ (stdSimplex n).points w) = w (F.orderEmbOfFin hF j) :=
-    (simplexBaryBasis (stdSimplex n) (Module.finrank_fin_fun ℝ)).coord_apply_combination_of_mem
-      (Finset.mem_univ (F.orderEmbOfFin hF j)) hw_sum
+    baryCoord_affineCombination_of_mem (stdSimplex n) (Module.finrank_fin_fun ℝ)
+      hw_sum (F.orderEmbOfFin hF j)
   rw [← hcomb_n] at hcoord
   have hj_mem : F.orderEmbOfFin hF j ∈ F := Finset.orderEmbOfFin_mem F hF j
   rw [hcoord]
@@ -543,12 +567,13 @@ theorem comp_simplexParamMap_mem_ker_simplexJetLM {n m' : ℕ} (hn : 2 ≤ n) (h
   let A := simplexParamMap ((stdSimplex n).face hF)
   have hA_pts : ∀ i : Fin (m' + 1), A (stdSimplexPts m' i) =
       stdSimplexPts n (F.orderEmbOfFin hF i) := simplexParamMap_face_stdSimplex_pts hF
-  rw [mem_ker_simplexJetLM_iff hm']
+  rw [mem_ker_simplexJetLM_iff hm', vanishesAtVertices_iff]
   refine ⟨fun i vs hlen ↦ ?_, fun e j' r ws hwslen hws ↦ ?_⟩
-  · change TauCeti.iteratedFDerivAlong ℝ vs (fun y ↦ f.1 (A y)) (stdSimplexPts m' i) = 0
-    rw [TauCeti.iteratedFDerivAlong_comp_of_hasFDerivAt (fun _ ↦ A.hasFDerivAt) hf_cd vs
-      (WithTop.coe_le_coe.mpr le_top), hA_pts i]
-    exact hker.1 (F.orderEmbOfFin hF i) (vs.map A.contLinear) (by simpa using hlen)
+  · change TauCeti.iteratedFDerivAlong ℝ vs (fun y ↦ f.1 (A y)) ((stdSimplex m').points i) = 0
+    rw [stdSimplex_points, TauCeti.iteratedFDerivAlong_comp_of_hasFDerivAt (fun _ ↦ A.hasFDerivAt)
+      hf_cd vs (WithTop.coe_le_coe.mpr le_top), hA_pts i, ← stdSimplex_points]
+    exact (vanishesAtVertices_iff.mp hker.1) (F.orderEmbOfFin hF i) (vs.map A.contLinear)
+      (by simpa using hlen)
   · let e_n : SimplexEdge n := ⟨e.1.map (F.orderEmbOfFin hF).toEmbedding, by simp [e.2]⟩
     have h0 : e_n.endpoints.1 = F.orderEmbOfFin hF e.endpoints.1 :=
       orderEmbOfFin_map_orderEmbOfFin hF e.2 e_n.2 0
@@ -642,11 +667,13 @@ theorem polyFunSubmodule_edge_fullJet_vanish_of_mem_ker {n : ℕ} (hn : 2 ≤ n)
     refine polyFunSubmodule_segment_eq_zero_of_interior hq_mem
       (stdSimplexPts n e.endpoints.1) (stdSimplexPts n e.endpoints.2)
       (c - us.length) (c - us.length) M hcard (fun j hj ↦ ?_) (fun j hj ↦ ?_) (fun r ↦ ?_)
-    · rw [← TauCeti.iteratedFDerivAlong_append]
-      exact hker.1 e.endpoints.1 _ (by rw [List.length_append, List.length_replicate]; omega)
-    · rw [← TauCeti.iteratedFDerivAlong_append]
-      exact hker.1 e.endpoints.2 _ (by rw [List.length_append, List.length_replicate]; omega)
-    · simpa [q, edgeNodePoint, M, j'] using hker.2 e j' r us rfl hu
+    · rw [← TauCeti.iteratedFDerivAlong_append, ← stdSimplex_points]
+      exact (vanishesAtVertices_iff.mp hker.1) e.endpoints.1 _
+        (by rw [List.length_append, List.length_replicate]; omega)
+    · rw [← TauCeti.iteratedFDerivAlong_append, ← stdSimplex_points]
+      exact (vanishesAtVertices_iff.mp hker.1) e.endpoints.2 _
+        (by rw [List.length_append, List.length_replicate]; omega)
+    · simpa [q, edgeNodePoint_def, M, j'] using hker.2 e j' r us rfl hu
   have hS_line : ∀ k < w, ∀ vs : List (Fin n → ℝ), vs.length = k → (∀ v ∈ vs, v ∈ S) →
       ∀ t : ℝ, TauCeti.iteratedFDerivAlong ℝ vs f.1
         ((1 - t) • stdSimplexPts n e.endpoints.1 + t • stdSimplexPts n e.endpoints.2) = 0 := by

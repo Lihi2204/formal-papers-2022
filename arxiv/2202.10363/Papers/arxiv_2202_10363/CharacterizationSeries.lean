@@ -221,17 +221,19 @@ theorem xiSeries_term_summable_shifted {α b h βSq g ω : ℝ} (hα1 : α < 1)
         rw [mul_pow, div_eq_mul_inv, mul_inv, div_eq_mul_inv, div_eq_mul_inv]
         ring
 
-/-- Algebraic identification connecting the Taylor series `xiSeries b⁻¹ b h βSq Gc ω` to the
-incomplete-gamma exponent in `pgUCASectored b⁻¹ b h βSq Gc ω`
-(`CF.tex:109` vs `Characterization.tex:5, 9`). -/
-theorem xiSeries_eq_pgUCASectored_exponent {K : ℕ} (hK : 0 < K) {lam b h βSq : ℝ}
-    (hb : 1 < b) (hh : h ≠ 0) (hβ : 0 < βSq) {Gc : Fin K → ℝ} (hG_ne : ∀ k, Gc k ≠ 0)
-    {ω : ℝ} (hω : ω ≠ 0) :
-    ((Real.pi * b⁻¹ * lam : ℝ) : ℂ) * xiSeries b⁻¹ b h βSq Gc ω =
-      -((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
-          (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
-          pgUCASectored b⁻¹ b h βSq Gc ω +
-        ((Real.pi * lam * h ^ 2 : ℝ) : ℂ) := by
+private lemma sector_pg_eq_xi_tsum {K : ℕ} (hK : 0 < K) {lam b h βSq g ω : ℝ}
+    (hb : 1 < b) (hh : h ≠ 0) (hβ : 0 < βSq) (hg : g ≠ 0) (hω : ω ≠ 0) :
+    -((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+        (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+        ((βSq ^ b⁻¹ / K : ℝ) : ℂ) * ((|g| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+        regularizedLowerGamma (-(b⁻¹ : ℂ))
+          (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((g ^ 2 : ℝ) : ℂ) /
+            (((h ^ 2) ^ b : ℝ) : ℂ)) =
+      -((Real.pi * lam * h ^ 2 / K : ℝ) : ℂ) +
+        ((Real.pi * b⁻¹ * lam / K : ℝ) : ℂ) * ∑' i : ℕ,
+          (((((h ^ 2) ^ b)⁻¹ : ℝ) : ℂ) ^ ((i + 1 : ℂ) - b⁻¹) /
+            (((i + 1 : ℂ) - b⁻¹) * (((i + 1).factorial : ℝ) : ℂ))) *
+            (Complex.I * (ω : ℂ) * (βSq : ℂ) * ((g ^ 2 : ℝ) : ℂ)) ^ (i + 1) := by
   have hb0 : 0 < b := zero_lt_one.trans hb
   set α : ℝ := b⁻¹
   have hα0 : 0 < α := inv_pos.mpr hb0
@@ -252,150 +254,171 @@ theorem xiSeries_eq_pgUCASectored_exponent {K : ℕ} (hK : 0 < K) {lam b h βSq 
     rw [show r = ((h ^ 2) ^ b)⁻¹ from rfl,
       Real.inv_rpow (Real.rpow_nonneg (sq_nonneg h) b),
       ← Real.rpow_mul (sq_nonneg h), mul_inv_cancel₀ hb0.ne', Real.rpow_one]
-  have h_sector : ∀ k : Fin K,
+  let μk : ℝ := ω * (βSq * g ^ 2 * r)
+  have hpos_fac : 0 < βSq * g ^ 2 * r := mul_pos (mul_pos hβ (sq_pos_of_ne_zero hg)) hr
+  have hμk : μk ≠ 0 := mul_ne_zero hω hpos_fac.ne'
+  have harg : -Complex.I * (ω : ℂ) * (βSq : ℂ) * ((g ^ 2 : ℝ) : ℂ) /
+      (((h ^ 2) ^ b : ℝ) : ℂ) = -Complex.I * (μk : ℂ) := by
+    dsimp only [μk, r]
+    push_cast
+    ring
+  have hsign_μk : Real.sign μk = Real.sign ω := by
+    dsimp only [μk]
+    rcases lt_or_gt_of_ne hω with hlt | hgt
+    · rw [Real.sign_of_neg hlt, Real.sign_of_neg (mul_neg_of_neg_of_pos hlt hpos_fac)]
+    · rw [Real.sign_of_pos hgt, Real.sign_of_pos (mul_pos hgt hpos_fac)]
+  have habs_μk : |μk| ^ α * h ^ 2 = |ω| ^ α * βSq ^ α * |g| ^ (2 * α) := by
+    have habs_eq : |μk| = |ω| * βSq * |g| ^ 2 * r := by
+      dsimp only [μk]
+      rw [abs_mul, abs_mul, abs_mul, abs_of_pos hβ, abs_pow, abs_of_pos hr]
+      ring
+    rw [habs_eq, Real.mul_rpow (by positivity) hr.le,
+      Real.mul_rpow (by positivity) (pow_nonneg (abs_nonneg _) 2),
+      Real.mul_rpow (abs_nonneg ω) hβ.le, ← Real.rpow_natCast |g| 2,
+      ← Real.rpow_mul (abs_nonneg _), hr_pow_α]
+    have hh0 : h ^ 2 ≠ 0 := pow_ne_zero 2 hh
+    rw [show ((2 : ℕ) : ℝ) * α = 2 * α by rfl]
+    field_simp [hh0]
+  have h_gam := neg_I_mul_cpow_mul_gamma_neg hα0 hα1 hμk
+  have hiz0 : -Complex.I * (μk : ℂ) ≠ 0 :=
+    mul_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero) (Complex.ofReal_ne_zero.mpr hμk)
+  have hcpow_id : (-Complex.I * (μk : ℂ)) ^ (α : ℂ) * (-Complex.I * (μk : ℂ)) ^ (-(α : ℂ)) = 1 := by
+    rw [← Complex.cpow_add _ _ hiz0, add_neg_cancel, Complex.cpow_zero]
+  have h_pref_k :
       -((Real.pi * lam / cAlpha α * |ω| ^ α : ℝ) : ℂ) *
           (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
-          ((βSq ^ α / K : ℝ) : ℂ) * ((|Gc k| ^ (2 * α) : ℝ) : ℂ) *
-          regularizedLowerGamma (-(α : ℂ))
+          ((βSq ^ α / K : ℝ) : ℂ) * ((|g| ^ (2 * α) : ℝ) : ℂ) *
+          ((-Complex.I * (μk : ℂ)) ^ (-(α : ℂ)) / Complex.Gamma (-(α : ℂ))) =
+        ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) := by
+    have hreal_pref :
+        -(Real.pi * lam / cAlpha α * |ω| ^ α) * (βSq ^ α / K) * |g| ^ (2 * α) =
+          (Real.pi * α * lam * h ^ 2 / K) * -(|μk| ^ α / (α * cAlpha α)) := by
+      have hK_neR : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hK.ne'
+      have hc0 : cAlpha α ≠ 0 := cAlpha_ne_zero hα0 hα1
+      calc
+        -(Real.pi * lam / cAlpha α * |ω| ^ α) * (βSq ^ α / K) * |g| ^ (2 * α)
+            = -(Real.pi * lam / (cAlpha α * K)) * (|ω| ^ α * βSq ^ α * |g| ^ (2 * α)) := by
+              ring
+        _ = -(Real.pi * lam / (cAlpha α * K)) * (|μk| ^ α * h ^ 2) := by rw [← habs_μk]
+        _ = (Real.pi * α * lam * h ^ 2 / K) * -(|μk| ^ α / (α * cAlpha α)) := by
+            field_simp [hc0, hα0.ne', hK_neR]
+    have h_lhs_rw :
+        -((Real.pi * lam / cAlpha α * |ω| ^ α : ℝ) : ℂ) *
+            (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
+            ((βSq ^ α / K : ℝ) : ℂ) * ((|g| ^ (2 * α) : ℝ) : ℂ) =
+          ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) *
+            -((((|μk| ^ α / (α * cAlpha α) : ℝ) : ℂ)) *
+              (1 - Complex.I * (Real.sign μk : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ))) := by
+      rw [hsign_μk]
+      have hC := congrArg Complex.ofReal hreal_pref
+      calc
+        -((Real.pi * lam / cAlpha α * |ω| ^ α : ℝ) : ℂ) *
+              (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
+              ((βSq ^ α / K : ℝ) : ℂ) * ((|g| ^ (2 * α) : ℝ) : ℂ)
+            = (((-(Real.pi * lam / cAlpha α * |ω| ^ α) * (βSq ^ α / K) *
+                |g| ^ (2 * α) : ℝ) : ℂ)) *
+                (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) := by
+              simp only [Complex.ofReal_mul, Complex.ofReal_neg]
+              ring
+        _ = (((Real.pi * α * lam * h ^ 2 / K * -(|μk| ^ α / (α * cAlpha α)) : ℝ) : ℂ)) *
+                (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) := by
+              rw [hC]
+        _ = ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) *
+              -((((|μk| ^ α / (α * cAlpha α) : ℝ) : ℂ)) *
+                (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ))) := by
+              simp only [Complex.ofReal_mul, Complex.ofReal_neg]
+              ring
+    rw [h_lhs_rw, ← h_gam, neg_neg, mul_assoc]
+    calc
+      ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) *
+          (((-Complex.I * (μk : ℂ)) ^ (α : ℂ) * Complex.Gamma (-(α : ℂ))) *
+            ((-Complex.I * (μk : ℂ)) ^ (-(α : ℂ)) / Complex.Gamma (-(α : ℂ))))
+          = ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) *
+              ((((-Complex.I * (μk : ℂ)) ^ (α : ℂ) *
+                  (-Complex.I * (μk : ℂ)) ^ (-(α : ℂ))) *
+                (Complex.Gamma (-(α : ℂ)) / Complex.Gamma (-(α : ℂ))))) := by ring
+      _ = ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) := by
+          rw [hcpow_id, div_self hΓ_ne, mul_one, mul_one]
+  have h_b_α : regularizedLowerGamma (-(b⁻¹ : ℂ)) (-Complex.I * (μk : ℂ)) =
+      regularizedLowerGamma (-(α : ℂ)) (-Complex.I * (μk : ℂ)) := by
+    simp only [α, Complex.ofReal_inv]
+  rw [harg, h_b_α, regularizedLowerGamma_eq_tsum hα0 hα1, ← mul_assoc]
+  have h_pref_b :
+      -((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+          (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+          ((βSq ^ b⁻¹ / K : ℝ) : ℂ) * ((|g| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+          ((-Complex.I * (μk : ℂ)) ^ (-(α : ℂ)) / Complex.Gamma (-(α : ℂ))) =
+        ((Real.pi * b⁻¹ * lam * h ^ 2 / K : ℝ) : ℂ) := by
+    simpa only [α] using h_pref_k
+  rw [h_pref_b]
+  have hsum_m : Summable fun m : ℕ ↦
+      (Complex.I * (μk : ℂ)) ^ m / ((m ! : ℂ) * (-(α : ℂ) + m)) := by
+    simpa [neg_neg] using summable_regularizedGamma_series_pos hα0 hα1 (-Complex.I * (μk : ℂ))
+  have hsplit := tsum_nat_split hsum_m
+  have htsum_eq :
+      (∑' m : ℕ, (-(-Complex.I * (μk : ℂ))) ^ m / ((m ! : ℂ) * (-(α : ℂ) + m))) =
+        -(α : ℂ)⁻¹ + ∑' i : ℕ,
+          (Complex.I * (μk : ℂ)) ^ (i + 1) /
+            (((i + 1).factorial : ℂ) * (-(α : ℂ) + (i + 1))) := by
+    have hneg : -(-Complex.I * (μk : ℂ)) = Complex.I * (μk : ℂ) := by ring
+    simp_rw [hneg]
+    refine hsplit.trans (congrArg₂ (· + ·) (by simp) (tsum_congr fun i ↦ ?_))
+    push_cast
+    ring_nf
+  rw [htsum_eq, mul_add]
+  have h_const : ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) * -(α : ℂ)⁻¹ =
+      -((Real.pi * lam * h ^ 2 / K : ℝ) : ℂ) := by
+    have hαC : (α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hα0.ne'
+    push_cast
+    field_simp [hαC]
+  rw [h_const]
+  congr 1
+  rw [← tsum_mul_left, ← tsum_mul_left]
+  refine tsum_congr fun i ↦ ?_
+  have hr_term : ((h ^ 2 : ℝ) : ℂ) * (r : ℂ) ^ (i + 1) = (r : ℂ) ^ ((i + 1 : ℂ) - α) := by
+    have hr0 : ((h ^ 2 : ℝ) : ℂ) = (r : ℂ) ^ (-(α : ℂ)) := by
+      simpa [α, r] using (inv_rpow_neg_inv hb0 hh).symm
+    rw [hr0, ← Complex.cpow_natCast (r : ℂ) (i + 1), ← Complex.cpow_add _ _ hrC_ne]
+    congr 1
+    push_cast
+    ring
+  have h_mu_pow : (Complex.I * (μk : ℂ)) ^ (i + 1) =
+      (Complex.I * (ω : ℂ) * (βSq : ℂ) * ((g ^ 2 : ℝ) : ℂ)) ^ (i + 1) *
+        (r : ℂ) ^ (i + 1) := by
+    have hmu_eq : Complex.I * (μk : ℂ) =
+        (Complex.I * (ω : ℂ) * (βSq : ℂ) * ((g ^ 2 : ℝ) : ℂ)) * (r : ℂ) := by
+      dsimp only [μk]
+      push_cast
+      ring
+    rw [hmu_eq, mul_pow]
+  rw [h_mu_pow, ← hr_term]
+  push_cast [α, r]
+  ring
+
+/-- Algebraic identification connecting the Taylor series `xiSeries b⁻¹ b h βSq Gc ω` to the
+incomplete-gamma exponent in `pgUCASectored b⁻¹ b h βSq Gc ω`
+(`CF.tex:109` vs `Characterization.tex:5, 9`). -/
+theorem xiSeries_eq_pgUCASectored_exponent {K : ℕ} (hK : 0 < K) {lam b h βSq : ℝ}
+    (hb : 1 < b) (hh : h ≠ 0) (hβ : 0 < βSq) {Gc : Fin K → ℝ} (hG_ne : ∀ k, Gc k ≠ 0)
+    {ω : ℝ} (hω : ω ≠ 0) :
+    ((Real.pi * b⁻¹ * lam : ℝ) : ℂ) * xiSeries b⁻¹ b h βSq Gc ω =
+      -((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+          (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+          pgUCASectored b⁻¹ b h βSq Gc ω +
+        ((Real.pi * lam * h ^ 2 : ℝ) : ℂ) := by
+  have h_sector : ∀ k : Fin K,
+      -((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+          (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+          ((βSq ^ b⁻¹ / K : ℝ) : ℂ) * ((|Gc k| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+          regularizedLowerGamma (-(b⁻¹ : ℂ))
             (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
               (((h ^ 2) ^ b : ℝ) : ℂ)) =
         -((Real.pi * lam * h ^ 2 / K : ℝ) : ℂ) +
-          ((Real.pi * α * lam / K : ℝ) : ℂ) * ∑' i : ℕ,
-            ((r : ℂ) ^ ((i + 1 : ℂ) - α) /
-              (((i + 1 : ℂ) - α) * (((i + 1).factorial : ℝ) : ℂ))) *
-              (Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ)) ^ (i + 1) := by
-    intro k
-    let μk : ℝ := ω * (βSq * Gc k ^ 2 * r)
-    have hpos_fac : 0 < βSq * Gc k ^ 2 * r :=
-      mul_pos (mul_pos hβ (sq_pos_of_ne_zero (hG_ne k))) hr
-    have hμk : μk ≠ 0 := mul_ne_zero hω hpos_fac.ne'
-    have harg : -Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
-        (((h ^ 2) ^ b : ℝ) : ℂ) = -Complex.I * (μk : ℂ) := by
-      dsimp only [μk, r]
-      push_cast
-      ring
-    have hsign_μk : Real.sign μk = Real.sign ω := by
-      dsimp only [μk]
-      rcases lt_or_gt_of_ne hω with hlt | hgt
-      · rw [Real.sign_of_neg hlt, Real.sign_of_neg (mul_neg_of_neg_of_pos hlt hpos_fac)]
-      · rw [Real.sign_of_pos hgt, Real.sign_of_pos (mul_pos hgt hpos_fac)]
-    have habs_μk : |μk| ^ α * h ^ 2 = |ω| ^ α * βSq ^ α * |Gc k| ^ (2 * α) := by
-      have habs_eq : |μk| = |ω| * βSq * |Gc k| ^ 2 * r := by
-        dsimp only [μk]
-        rw [abs_mul, abs_mul, abs_mul, abs_of_pos hβ, abs_pow, abs_of_pos hr]
-        ring
-      rw [habs_eq, Real.mul_rpow (by positivity) hr.le,
-        Real.mul_rpow (by positivity) (pow_nonneg (abs_nonneg _) 2),
-        Real.mul_rpow (abs_nonneg ω) hβ.le, ← Real.rpow_natCast |Gc k| 2,
-        ← Real.rpow_mul (abs_nonneg _), hr_pow_α]
-      have hh0 : h ^ 2 ≠ 0 := pow_ne_zero 2 hh
-      rw [show ((2 : ℕ) : ℝ) * α = 2 * α by rfl]
-      field_simp [hh0]
-    have h_gam := neg_I_mul_cpow_mul_gamma_neg hα0 hα1 hμk
-    have hiz0 : -Complex.I * (μk : ℂ) ≠ 0 :=
-      mul_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero) (Complex.ofReal_ne_zero.mpr hμk)
-    have hcpow_id : (-Complex.I * (μk : ℂ)) ^ (α : ℂ) * (-Complex.I * (μk : ℂ)) ^ (-(α : ℂ)) =
-        1 := by
-      rw [← Complex.cpow_add _ _ hiz0, add_neg_cancel, Complex.cpow_zero]
-    have h_pref_k :
-        -((Real.pi * lam / cAlpha α * |ω| ^ α : ℝ) : ℂ) *
-            (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
-            ((βSq ^ α / K : ℝ) : ℂ) * ((|Gc k| ^ (2 * α) : ℝ) : ℂ) *
-            ((-Complex.I * (μk : ℂ)) ^ (-(α : ℂ)) / Complex.Gamma (-(α : ℂ))) =
-          ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) := by
-      have hreal_pref :
-          -(Real.pi * lam / cAlpha α * |ω| ^ α) * (βSq ^ α / K) * |Gc k| ^ (2 * α) =
-            (Real.pi * α * lam * h ^ 2 / K) * -(|μk| ^ α / (α * cAlpha α)) := by
-        have hK_neR : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hK.ne'
-        have hc0 : cAlpha α ≠ 0 := cAlpha_ne_zero hα0 hα1
-        calc
-          -(Real.pi * lam / cAlpha α * |ω| ^ α) * (βSq ^ α / K) * |Gc k| ^ (2 * α)
-              = -(Real.pi * lam / (cAlpha α * K)) * (|ω| ^ α * βSq ^ α * |Gc k| ^ (2 * α)) := by
-                ring
-          _ = -(Real.pi * lam / (cAlpha α * K)) * (|μk| ^ α * h ^ 2) := by rw [← habs_μk]
-          _ = (Real.pi * α * lam * h ^ 2 / K) * -(|μk| ^ α / (α * cAlpha α)) := by
-              field_simp [hc0, hα0.ne', hK_neR]
-      have h_lhs_rw :
-          -((Real.pi * lam / cAlpha α * |ω| ^ α : ℝ) : ℂ) *
-              (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
-              ((βSq ^ α / K : ℝ) : ℂ) * ((|Gc k| ^ (2 * α) : ℝ) : ℂ) =
-            ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) *
-              -((((|μk| ^ α / (α * cAlpha α) : ℝ) : ℂ)) *
-                (1 - Complex.I * (Real.sign μk : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ))) := by
-        rw [hsign_μk]
-        have hC := congrArg Complex.ofReal hreal_pref
-        calc
-          -((Real.pi * lam / cAlpha α * |ω| ^ α : ℝ) : ℂ) *
-                (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
-                ((βSq ^ α / K : ℝ) : ℂ) * ((|Gc k| ^ (2 * α) : ℝ) : ℂ)
-              = (((-(Real.pi * lam / cAlpha α * |ω| ^ α) * (βSq ^ α / K) *
-                  |Gc k| ^ (2 * α) : ℝ) : ℂ)) *
-                  (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) := by
-                simp only [Complex.ofReal_mul, Complex.ofReal_neg]
-                ring
-          _ = (((Real.pi * α * lam * h ^ 2 / K * -(|μk| ^ α / (α * cAlpha α)) : ℝ) : ℂ)) *
-                  (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) := by
-                rw [hC]
-          _ = ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) *
-                -((((|μk| ^ α / (α * cAlpha α) : ℝ) : ℂ)) *
-                  (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ))) := by
-                simp only [Complex.ofReal_mul, Complex.ofReal_neg]
-                ring
-      rw [h_lhs_rw, ← h_gam, neg_neg, mul_assoc]
-      calc
-        ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) *
-            (((-Complex.I * (μk : ℂ)) ^ (α : ℂ) * Complex.Gamma (-(α : ℂ))) *
-              ((-Complex.I * (μk : ℂ)) ^ (-(α : ℂ)) / Complex.Gamma (-(α : ℂ))))
-            = ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) *
-                ((((-Complex.I * (μk : ℂ)) ^ (α : ℂ) *
-                    (-Complex.I * (μk : ℂ)) ^ (-(α : ℂ))) *
-                  (Complex.Gamma (-(α : ℂ)) / Complex.Gamma (-(α : ℂ))))) := by ring
-        _ = ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) := by
-            rw [hcpow_id, div_self hΓ_ne, mul_one, mul_one]
-    rw [harg, regularizedLowerGamma_eq_tsum hα0 hα1, ← mul_assoc, h_pref_k]
-    have hsum_m : Summable fun m : ℕ ↦
-        (Complex.I * (μk : ℂ)) ^ m / ((m ! : ℂ) * (-(α : ℂ) + m)) := by
-      simpa [neg_neg] using summable_regularizedGamma_series_pos hα0 hα1 (-Complex.I * (μk : ℂ))
-    have hsplit := tsum_nat_split hsum_m
-    have htsum_eq :
-        (∑' m : ℕ, (-(-Complex.I * (μk : ℂ))) ^ m / ((m ! : ℂ) * (-(α : ℂ) + m))) =
-          -(α : ℂ)⁻¹ + ∑' i : ℕ,
-            (Complex.I * (μk : ℂ)) ^ (i + 1) /
-              (((i + 1).factorial : ℂ) * (-(α : ℂ) + (i + 1))) := by
-      have hneg : -(-Complex.I * (μk : ℂ)) = Complex.I * (μk : ℂ) := by ring
-      simp_rw [hneg]
-      refine hsplit.trans (congrArg₂ (· + ·) (by simp) (tsum_congr fun i ↦ ?_))
-      push_cast
-      ring_nf
-    rw [htsum_eq, mul_add]
-    have h_const : ((Real.pi * α * lam * h ^ 2 / K : ℝ) : ℂ) * -(α : ℂ)⁻¹ =
-        -((Real.pi * lam * h ^ 2 / K : ℝ) : ℂ) := by
-      have hαC : (α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hα0.ne'
-      push_cast
-      field_simp [hαC]
-    rw [h_const]
-    congr 1
-    rw [← tsum_mul_left, ← tsum_mul_left]
-    refine tsum_congr fun i ↦ ?_
-    have hr_term : ((h ^ 2 : ℝ) : ℂ) * (r : ℂ) ^ (i + 1) = (r : ℂ) ^ ((i + 1 : ℂ) - α) := by
-      have hr0 : ((h ^ 2 : ℝ) : ℂ) = (r : ℂ) ^ (-(α : ℂ)) := by
-        simpa [α, r] using (inv_rpow_neg_inv hb0 hh).symm
-      rw [hr0, ← Complex.cpow_natCast (r : ℂ) (i + 1), ← Complex.cpow_add _ _ hrC_ne]
-      congr 1
-      push_cast
-      ring
-    have h_mu_pow : (Complex.I * (μk : ℂ)) ^ (i + 1) =
-        (Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ)) ^ (i + 1) *
-          (r : ℂ) ^ (i + 1) := by
-      have hmu_eq : Complex.I * (μk : ℂ) =
-          (Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ)) * (r : ℂ) := by
-        dsimp only [μk]
-        push_cast
-        ring
-      rw [hmu_eq, mul_pow]
-    rw [h_mu_pow, ← hr_term]
-    push_cast
-    ring
+          ((Real.pi * b⁻¹ * lam / K : ℝ) : ℂ) * ∑' i : ℕ,
+            (((((h ^ 2) ^ b)⁻¹ : ℝ) : ℂ) ^ ((i + 1 : ℂ) - b⁻¹) /
+              (((i + 1 : ℂ) - b⁻¹) * (((i + 1).factorial : ℝ) : ℂ))) *
+              (Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ)) ^ (i + 1) :=
+    fun k ↦ sector_pg_eq_xi_tsum hK hb hh hβ (hG_ne k) hω
   rw [pgUCASectored_def, xiSeries_def]
   have hK_ne : (K : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hK.ne'
   calc
@@ -403,18 +426,18 @@ theorem xiSeries_eq_pgUCASectored_exponent {K : ℕ} (hK : 0 < K) {lam b h βSq 
         (((((h ^ 2) ^ b)⁻¹ : ℝ) : ℂ) ^ ((i + 1 : ℂ) - (b⁻¹ : ℝ)) /
           (((i + 1 : ℂ) - (b⁻¹ : ℝ)) * (((i + 1).factorial : ℝ) : ℂ))) *
           (Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ)) ^ (i + 1))
-        = ∑ k : Fin K, ((Real.pi * α * lam / K : ℝ) : ℂ) * ∑' i : ℕ,
-            ((r : ℂ) ^ ((i + 1 : ℂ) - α) /
-              (((i + 1 : ℂ) - α) * (((i + 1).factorial : ℝ) : ℂ))) *
+        = ∑ k : Fin K, ((Real.pi * b⁻¹ * lam / K : ℝ) : ℂ) * ∑' i : ℕ,
+            (((((h ^ 2) ^ b)⁻¹ : ℝ) : ℂ) ^ ((i + 1 : ℂ) - b⁻¹) /
+              (((i + 1 : ℂ) - b⁻¹) * (((i + 1).factorial : ℝ) : ℂ))) *
               (Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ)) ^ (i + 1) := by
           rw [← mul_assoc, Finset.mul_sum]
           refine Finset.sum_congr rfl fun k _ ↦ ?_
-          push_cast [α, r]
+          push_cast
           ring
     _ = (∑ k : Fin K, (-((Real.pi * lam * h ^ 2 / K : ℝ) : ℂ) +
-            ((Real.pi * α * lam / K : ℝ) : ℂ) * ∑' i : ℕ,
-              ((r : ℂ) ^ ((i + 1 : ℂ) - α) /
-                (((i + 1 : ℂ) - α) * (((i + 1).factorial : ℝ) : ℂ))) *
+            ((Real.pi * b⁻¹ * lam / K : ℝ) : ℂ) * ∑' i : ℕ,
+              (((((h ^ 2) ^ b)⁻¹ : ℝ) : ℂ) ^ ((i + 1 : ℂ) - b⁻¹) /
+                (((i + 1 : ℂ) - b⁻¹) * (((i + 1).factorial : ℝ) : ℂ))) *
                 (Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ)) ^ (i + 1))) +
           ((Real.pi * lam * h ^ 2 : ℝ) : ℂ) := by
           rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
@@ -426,10 +449,10 @@ theorem xiSeries_eq_pgUCASectored_exponent {K : ℕ} (hK : 0 < K) {lam b h βSq 
             ring
           rw [add_right_comm, hsum_cancel, zero_add]
     _ = (∑ k : Fin K,
-            -((Real.pi * lam / cAlpha α * |ω| ^ α : ℝ) : ℂ) *
-                (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
-                ((βSq ^ α / K : ℝ) : ℂ) * ((|Gc k| ^ (2 * α) : ℝ) : ℂ) *
-                regularizedLowerGamma (-(α : ℂ))
+            -((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+                (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+                ((βSq ^ b⁻¹ / K : ℝ) : ℂ) * ((|Gc k| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+                regularizedLowerGamma (-(b⁻¹ : ℂ))
                   (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
                     (((h ^ 2) ^ b : ℝ) : ℂ))) +
           ((Real.pi * lam * h ^ 2 : ℝ) : ℂ) := by
@@ -445,7 +468,7 @@ theorem xiSeries_eq_pgUCASectored_exponent {K : ℕ} (hK : 0 < K) {lam b h βSq 
           congr 1
           rw [Finset.mul_sum, Finset.mul_sum]
           refine Finset.sum_congr rfl fun k _ ↦ ?_
-          push_cast [α]
+          push_cast
           ring
 
 /-- Exact equality `psiUCASectored lam b⁻¹ b h βSq Gc ω = exp(π b⁻¹ λ Ξ(b⁻¹, ω))` (`eq:Expansion2`,
@@ -460,17 +483,107 @@ theorem psiUCASectored_eq_exp_xiSeries {K : ℕ} (hK : 0 < K) {lam b h βSq : �
       xiSeries_eq_pgUCASectored_exponent hK hb hh hβ hG_ne hω]
 
 /-- Entire Taylor series representation (`Characterization.tex:5, 9`, `eq:Expansion2`,
-`eq:CF_Series`) of the sectored UCA interference characteristic function for all `ω : ℝ`. -/
+`eq:CF_Series`) of the sectored UCA interference characteristic function for all `ω : ℝ`, valid
+for any nonnegative constant fading `0 ≤ βSq` and arbitrary sector gains `Gc`. -/
 theorem charFun_losInterference_ucaSectored_eq_exp_xiSeries {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {M_ppp : Ω → Measure (ℂ × ℝ)} {K : ℕ} (hK : 0 < K)
-    {lam b h βSq : ℝ} (hlam : 0 ≤ lam) (hb : 1 < b) (hh : h ≠ 0) (hβ : 0 < βSq)
-    {Gc : Fin K → ℝ} (hG_ne : ∀ k, Gc k ≠ 0)
+    {lam b h βSq : ℝ} (hlam : 0 ≤ lam) (hb : 1 < b) (hh : h ≠ 0) (hβ : 0 ≤ βSq)
+    {Gc : Fin K → ℝ}
     (hP : IsPoissonRandomMeasure P M_ppp (planarMarkedIntensity lam (Measure.dirac βSq)))
     (ω : ℝ) :
     MeasureTheory.charFun (P.map (losInterference M_ppp b h (sectorArrayGain Gc) ⊤)) ω =
       Complex.exp (((Real.pi * b⁻¹ * lam : ℝ) : ℂ) * xiSeries b⁻¹ b h βSq Gc ω) := by
-  rw [charFun_losInterference_ucaSectored_eq_psiUCASectored hK hlam hb hh hβ hG_ne hP ω,
-    psiUCASectored_eq_exp_xiSeries hK hb hh hβ hG_ne ω]
+  rw [charFun_losInterference_ucaSectored_eq_psiUCASectored_of_nonneg hK hlam hb hh hβ Gc hP ω]
+  rcases eq_or_ne ω 0 with rfl | hω
+  · simp
+  · rcases eq_or_lt_of_le hβ with rfl | hβpos
+    · simp [xiSeries_def]
+    · have hne : ¬ (ω = 0 ∨ βSq = 0) := by
+        rintro (rfl | rfl)
+        · exact hω rfl
+        · exact hβpos.ne' rfl
+      rw [ite_eq_right hne]
+      congr 1
+      have hb0 : 0 < b := zero_lt_one.trans hb
+      have hK_ne : (K : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hK.ne'
+      have h_each : ∀ k : Fin K,
+          (if Gc k = 0 then (0 : ℂ) else
+            -((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+                (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+                ((βSq ^ b⁻¹ / K : ℝ) : ℂ) * ((|Gc k| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+                regularizedLowerGamma (-(b⁻¹ : ℂ))
+                  (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
+                    (((h ^ 2) ^ b : ℝ) : ℂ)) +
+              ((Real.pi * lam * h ^ 2 / K : ℝ) : ℂ)) =
+            ((Real.pi * b⁻¹ * lam / K : ℝ) : ℂ) * ∑' i : ℕ,
+              (((((h ^ 2) ^ b)⁻¹ : ℝ) : ℂ) ^ ((i + 1 : ℂ) - b⁻¹) /
+                (((i + 1 : ℂ) - b⁻¹) * (((i + 1).factorial : ℝ) : ℂ))) *
+                (Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ)) ^ (i + 1) := by
+        intro k
+        by_cases hg : Gc k = 0
+        · simp [hg]
+        · rw [ite_eq_right hg, sector_pg_eq_xi_tsum hK hb hh hβpos hg hω]
+          ring
+      have h_bdry_sum :
+          ∑ k ∈ Finset.univ.filter (fun k : Fin K ↦ Gc k ≠ 0),
+              ((Real.pi * lam * h ^ 2 / K : ℝ) : ℂ) =
+            ((Real.pi * lam * h ^ 2 *
+              (((Finset.univ.filter fun k : Fin K ↦ Gc k ≠ 0).card : ℝ) / K) : ℝ) : ℂ) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+        push_cast
+        ring
+      have h_lhs_split :
+          -((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+              (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+              (((βSq ^ b⁻¹ / K : ℝ) : ℂ) *
+                ∑ k ∈ Finset.univ.filter (fun k : Fin K ↦ Gc k ≠ 0),
+                  ((|Gc k| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+                    regularizedLowerGamma (-(b⁻¹ : ℂ))
+                      (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
+                        (((h ^ 2) ^ b : ℝ) : ℂ))) +
+            ((Real.pi * lam * h ^ 2 *
+              (((Finset.univ.filter fun k : Fin K ↦ Gc k ≠ 0).card : ℝ) / K) : ℝ) : ℂ) =
+            ∑ k : Fin K,
+              (if Gc k = 0 then (0 : ℂ) else
+                -((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+                    (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+                    ((βSq ^ b⁻¹ / K : ℝ) : ℂ) * ((|Gc k| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+                    regularizedLowerGamma (-(b⁻¹ : ℂ))
+                      (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
+                        (((h ^ 2) ^ b : ℝ) : ℂ)) +
+                  ((Real.pi * lam * h ^ 2 / K : ℝ) : ℂ)) := by
+        have h_ite_filter :
+            (∑ k : Fin K,
+              (if Gc k = 0 then (0 : ℂ) else
+                -((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+                    (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+                    ((βSq ^ b⁻¹ / K : ℝ) : ℂ) * ((|Gc k| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+                    regularizedLowerGamma (-(b⁻¹ : ℂ))
+                      (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
+                        (((h ^ 2) ^ b : ℝ) : ℂ)) +
+                  ((Real.pi * lam * h ^ 2 / K : ℝ) : ℂ))) =
+              ∑ k ∈ Finset.univ.filter (fun k : Fin K ↦ Gc k ≠ 0),
+                (-((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+                    (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+                    ((βSq ^ b⁻¹ / K : ℝ) : ℂ) * ((|Gc k| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+                    regularizedLowerGamma (-(b⁻¹ : ℂ))
+                      (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
+                        (((h ^ 2) ^ b : ℝ) : ℂ)) +
+                  ((Real.pi * lam * h ^ 2 / K : ℝ) : ℂ)) := by
+          rw [Finset.sum_filter]
+          refine Finset.sum_congr rfl fun k _ ↦ ?_
+          by_cases hg : Gc k = 0 <;> simp [hg]
+        rw [h_ite_filter, Finset.sum_add_distrib, h_bdry_sum, Finset.mul_sum, Finset.mul_sum]
+        congr 1
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
+        push_cast
+        ring
+      rw [h_lhs_split]
+      simp_rw [h_each]
+      rw [xiSeries_def, ← mul_assoc, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      push_cast
+      ring
 
 /-! ### Ground-plane `h → 0⁺` limit of `Ξ(α, ω)` (`Characterization.tex:13`) -/
 

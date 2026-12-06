@@ -63,7 +63,7 @@ All discrete probability distributions are represented directly on `PMF`, using
 
 - Section I-A (`Notation`, `Main2.tex` lines 271–275): `PMF`, `mkPMF`, `pmfExpect`,
   `exists_max_pmfExpect_le`, `pure_mem_argmax`.
-- Section II (, `Main2.tex` lines 277–296, eqs. (1)–(2)):
+- Section II (`Main2.tex` lines 277–296, eqs. (1)–(2)):
   `MeanFieldState`, `LeaderBelief`, `LeaderKernel`, `FollowerKernel`, `GeneralFollowerKernel`,
   `empiricalDist`, `iidProdDist`, `expect_empiricalDist_eq`, `variance_empiricalDist_eq`,
   `tendsto_variance_empiricalDist_zero`, `finitePopTransitionWeight`,
@@ -73,11 +73,21 @@ All discrete probability distributions are represented directly on `PMF`, using
 
 ## Formalization notes
 
-None in this module; see `Papers/arxiv_2201_05959/README.md` (`## Formalization Notes`) for the
-multi-stage commitment vs. stagewise Stackelberg distinction in Section IV.
+1. **Follower transition kernel conditioning**: Section II eq. (1) (`Main2.tex` line 283) writes
+   $x_{t-1}^l$ in the follower transition kernel (`GeneralFollowerKernel`, formalized in
+   `finitePopTransitionWeight` and `finitePopTransitionDist`), whereas the mean-field law $\Lambda$
+   (line 338), common-agent update $\phi$ (line 378), Section V (line 523), Claim 1 (lines
+   1071–1085), and Lemma 4 (lines 1357–1368) omit $x_{t-1}^l$. `StackelbergMFG` uses
+   `FollowerKernel` (without $x_{t-1}^l$); see
+   `not_condIndep_of_leaderStateDependent_followerKernel` in `Counterexample.lean`.
+2. **Discount factor bounds**: `Main2.tex` line 295 writes $\delta \le 1$; under the standard
+   dynamic-programming convention for a discount factor, `StackelbergMFG` requires
+   `0 ≤ discount` and `discount ≤ 1`, which is needed for Bellman monotonicity when $T \ge 2$.
+
+See `README.md` (`## Formalization Notes`) for full details.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_05959
 
@@ -135,6 +145,7 @@ section PMFHelpers
 variable {S S' A : Type*} [Fintype S] [Fintype S'] [Fintype A]
 
 /-- Constructs a `PMF S` on a finite type `S` from nonnegative real weights summing to `1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mkPMF (w : S → ℝ) (hw_nonneg : ∀ s, 0 ≤ w s) (hw_sum : ∑ s, w s = 1) : PMF S :=
   (isProbDist_iff.mpr ⟨hw_nonneg, hw_sum⟩).toPMF
 
@@ -160,6 +171,7 @@ theorem toReal_bind_apply {Y : Type*} (p : PMF S) (K : S → PMF Y) (y : Y) :
 
 /-- Expected value $\mathbb{E}_{s \sim p}[f(s)] = \sum_{s \in S} p(s) f(s)$ of a real-valued
 function `f : S → ℝ` under `p : PMF S`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pmfExpect (p : PMF S) (f : S → ℝ) : ℝ :=
   ∑ s : S, (p s).toReal * f s
 
@@ -251,6 +263,7 @@ variable {Xf : Type*} [Fintype Xf]
 /-- Empirical population distribution
 $\hat{z}_N(s) = \frac{1}{N} \sum_{i=1}^N \mathbbm{1}\{x_i = s\}$ of $N > 0$ follower states
 `x : Fin N → Xf` as a `PMF Xf`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalDist [DecidableEq Xf] {N : ℕ} (hN : 0 < N)
     (x : Fin N → Xf) : PMF Xf :=
   mkPMF (fun s ↦ (∑ i : Fin N, if x i = s then (1 : ℝ) else 0) / (N : ℝ))
@@ -289,6 +302,7 @@ theorem sum_iidProdWeight_eq_one (N : ℕ) (z : PMF Xf) :
 
 /-- The $N$-fold product probability mass function on `Fin N → Xf` with independent identical
 marginals `z : PMF Xf`. -/
+@[nolint defsWithUnderscore]
 noncomputable def iidProdDist (N : ℕ) (z : PMF Xf) : PMF (Fin N → Xf) :=
   mkPMF (fun x ↦ ∏ i : Fin N, (z (x i)).toReal)
     (iidProdWeight_nonneg N z) (sum_iidProdWeight_eq_one N z)
@@ -471,25 +485,30 @@ end EmpiricalMeanField
 
 /-- Space of mean-field population states $\mathcal{Z} = \mathcal{P}(\mathcal{X}^f)$, represented on
 canonical `PMF Xf`. -/
+@[nolint defsWithUnderscore]
 abbrev MeanFieldState (Xf : Type*) := PMF Xf
 
 /-- Space of common beliefs $\mathcal{P}(\mathcal{X}^l)$ on the leader's private state, represented
 on canonical `PMF Xl`. -/
+@[nolint defsWithUnderscore]
 abbrev LeaderBelief (Xl : Type*) := PMF Xl
 
 /-- Controlled Markov transition kernel $Q^l(\cdot \mid z_t, x_t^l, a_t^l)$ for the leader's
 private state. -/
+@[nolint defsWithUnderscore]
 abbrev LeaderKernel (Xl Xf Al : Type*) :=
   MeanFieldState Xf → Xl → Al → PMF Xl
 
 /-- Controlled Markov transition kernel $Q^f(\cdot \mid z_t, x_t^f, a_t^l, a_t^f)$ for a follower's
 private state. -/
+@[nolint defsWithUnderscore]
 abbrev FollowerKernel (Xf Al Af : Type*) :=
   MeanFieldState Xf → Xf → Al → Af → PMF Xf
 
 /-- General leader-state-dependent follower transition kernel
 $Q(\cdot \mid z_{t-1}, x_{t-1}^l, x_{t-1}^{f,i}, a_{t-1}^l, a_{t-1}^{f,i})$ for $N$-follower
 conditional product transitions. -/
+@[nolint defsWithUnderscore]
 abbrev GeneralFollowerKernel (Xl Xf Al Af : Type*) :=
   MeanFieldState Xf → Xl → Xf → Al → Af → PMF Xf
 
@@ -500,6 +519,7 @@ variable {Xl Xf Al Af : Type*} {N : ℕ}
 /-- Conditional joint transition probability weight
 $Q(x_t^l \mid z_{t-1}, a_{t-1}^l, x_{t-1}^l) \prod_{i=1}^N Q(x_t^{f,i} \mid z_{t-1}, a_{t-1},
 x_{t-1}^l, x_{t-1}^{f,i})$ for the leader and $N$ followers. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def finitePopTransitionWeight
     (Ql : LeaderKernel Xl Xf Al) (Qf : GeneralFollowerKernel Xl Xf Al Af)
     (z : MeanFieldState Xf) (al : Al) (af : Fin N → Af)
@@ -563,6 +583,7 @@ theorem sum_finitePopTransitionWeight_eq_one
 
 /-- Conditional joint transition distribution on `Xl × (Fin N → Xf)` for the leader and $N$
 conditionally independent followers. -/
+@[nolint defsWithUnderscore]
 noncomputable def finitePopTransitionDist
     (Ql : LeaderKernel Xl Xf Al) (Qf : GeneralFollowerKernel Xl Xf Al Af)
     (z : MeanFieldState Xf) (al : Al) (af : Fin N → Af)
@@ -632,12 +653,18 @@ structure StackelbergMFG (T : ℕ) (Xl Xf Al Af : Type*) where
   /-- Upper bound on the discount factor: $\delta \le 1$. -/
   discount_le_one : discount ≤ 1
 
+attribute [nolint defsWithUnderscore]
+  StackelbergMFG.initLeaderBelief StackelbergMFG.initMeanField
+  StackelbergMFG.leaderKernel StackelbergMFG.followerKernel
+  StackelbergMFG.leaderReward StackelbergMFG.followerReward StackelbergMFG.discount
+
 namespace StackelbergMFG
 
 variable {T : ℕ} {Xl Xf Al Af : Type*}
 
 /-- Constructs a time-homogeneous finite-horizon Stackelberg mean-field game whose transition
 kernels and instantaneous rewards do not depend on the stage index `t : Fin T`. -/
+@[nolint defsWithUnderscore]
 def stationary
     (initLeaderBelief : LeaderBelief Xl) (initMeanField : MeanFieldState Xf)
     (Ql : LeaderKernel Xl Xf Al) (Qf : FollowerKernel Xf Al Af)

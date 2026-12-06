@@ -47,7 +47,7 @@ Pappalardi, Foini, and Kurchan (*Eigenstate Thermalization Hypothesis and Free P
 `arXiv:2204.11679v2`) for concave $C^2$ entropy densities $s : \mathbb{R} \to \mathbb{R}$
 (`s'' ≤ 0`, `s'(e_β) = β`, `s''(e_β) < 0`):
 
-1. **Continuum $q$-Point Loop Cumulant Convergence (SM Sec. 3, Eq. (13), Eq. (17))**:
+1. **Continuum $q$-Point Loop Cumulant Convergence (SM Sec. 3, Eq. (14), Eq. (17))**:
    Change of variables `energyToAvgFreq q`, entropy Taylor cancellation, dominated convergence on
    the frequency fiber, and outer saddle-point concentration showing that
    `continuumEthLoopCumulant` converges to `onShellThermalCumulant q (F_q e_β) β (tDiff q t)`

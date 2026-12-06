@@ -2,12 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Changpeng Yang, Jintao You, Xiaoming Yuan,
-   Pengxiang Zhao, "Network Bandwidth Allocation Problem For Cloud Computing", arXiv:2203.06725,
-   https://arxiv.org/abs/2203.06725. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Pengxiang Zhao, "Network Bandwidth Allocation Problem For Cloud Computing", arXiv:2203.06725
+   (v1), https://arxiv.org/abs/2203.06725. Original paper copyright (c) 2022 the author(s),
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2203_06725.BandwidthModel
@@ -45,24 +45,35 @@ Non-degenerate intended-domain witnesses for all three scenarios are given in
 
 ## Source correspondence
 
-- `main.tex`:
-  - Section 4.1 (`CDN-BA`, lines 348–466): `IsCdnBinaryPlan`, `cdnEdgeEgress`,
+- `main.tex` (`arXiv:2203.06725v1`):
+  - Section 4.1 (`CDN-BA`, `main.tex:348–466`): `IsCdnBinaryPlan`, `cdnEdgeEgress`,
     `cdnRecursiveEgress`, `cdnRecursiveEgress_of_children_isSink`, `cdnServerEgress`,
     `cdnTotalCost_eq_edge_add_internal`, `IsCdnFeasible`, `IsCdnOptimal`,
-    `exists_isCdnOptimal_of_feasible`, and Remarks 1–2.
-  - Section 4.2 (`LVDN-BA`, lines 468–561): `lvdnNodes`, `lvdnAvail`, `IsLvdnBinaryPlan`,
+    `exists_isCdnOptimal_of_feasible`, and Remarks 1–2 (`main.tex:445–451`).
+  - Section 4.2 (`LVDN-BA`, `main.tex:468–561`): `lvdnNodes`, `lvdnAvail`, `IsLvdnBinaryPlan`,
     `lvdnServerEgress`, `lvdnServerIngress`, `lvdnTotalCost`, `IsLvdnFeasible`, `IsLvdnOptimal`,
-    `exists_isLvdnOptimal_of_feasible`, `nbaServerBilling_eq_lvdnTotalCost`, and Remark 3.
-  - Section 4.3 (`RTCN-BA`, lines 563–645): `rtcnNodes`, `rtcnAvail`, `IsRtcnBinaryPlan`,
+    `exists_isLvdnOptimal_of_feasible`, `nbaServerBilling_eq_lvdnTotalCost`, and Remark 3
+    (`main.tex:559–561`).
+  - Section 4.3 (`RTCN-BA`, `main.tex:563–645`): `rtcnNodes`, `rtcnAvail`, `IsRtcnBinaryPlan`,
     `rtcnTotalCost`, `IsRtcnFeasible`, `IsRtcnOptimal`, `rtcnPeerDests`,
     `isRtcnFeasible_iff_isLvdnFeasible`, and `nbaServerBilling_eq_rtcnTotalCost`.
 
 ## Formalization Notes
 
-None.
+- In Section 4.1 (`main.tex:409–426`), the informal recursive operator `R` is concretely
+  specified as `cdnRecursiveEgress` (bottom-up dynamic programming over `G`), recovering the
+  explicit two-layer formula (`cdnRecursiveEgress_of_children_isSink`) when internal servers'
+  children are edge servers. CDN Remark 1 (`main.tex:445–448`) explicitly assumes `[Nontrivial V]`
+  and `(customers t).Nonempty` so the root is not an edge server and the delivery subdigraph is
+  nonempty.
+- In Section 4.2–4.3 (`main.tex:503–504, 559–561, 591`), index-range disjointness is stated via
+  `Disjoint servers (producers t)`, `Disjoint servers (viewers t s)`, and `A ⊆ participants t`;
+  LVDN Remark 3 decomposition (`exists_twoStageDecomposition_of_isLvdnFeasible`) explicitly assumes
+  the 3-tier arc-architecture hypothesis `harch` restricting active arcs to producer-to-server,
+  server-to-server, and server-to-viewer links.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -79,6 +90,7 @@ variable {V C : Type*} {p : ℕ}
 /-- Binary edge-server-to-customer assignment plan for `CDN-BA`: every indicator `f t i j` lies
 in `{0, 1}` and can be nonzero only when `i` is an edge server (`G.IsSink i`) and customer `j` is
 active in slot `t`. -/
+@[expose]
 def IsCdnBinaryPlan (G : Digraph V) (customers : Fin p → Set C) (f : Fin p → V → C → ℕ) : Prop :=
   (∀ t i j, f t i j ≤ 1) ∧ (∀ t i j, f t i j ≠ 0 → G.IsSink i ∧ j ∈ customers t)
 /-- Definitional unfolding of `IsCdnBinaryPlan`. -/
@@ -125,7 +137,7 @@ variable {V C : Type*} [Fintype C] {p : ℕ}
 
 /-- Egress bandwidth load of server `i` to customers in slot `t` under demands `w` and assignment
 plan `f`. -/
-def cdnEdgeEgress (w : Fin p → C → ℝ) (f : Fin p → V → C → ℕ) (i : V) (t : Fin p) : ℝ :=
+@[expose] def cdnEdgeEgress (w : Fin p → C → ℝ) (f : Fin p → V → C → ℕ) (i : V) (t : Fin p) : ℝ :=
   ∑ j : C, w t j * (f t i j : ℝ)
 /-- Definitional unfolding of `cdnEdgeEgress`. -/
 lemma cdnEdgeEgress_def (w : Fin p → C → ℝ) (f : Fin p → V → C → ℕ) :
@@ -247,6 +259,7 @@ private lemma cdnEgressAux_mono [Fintype V] (G : Digraph V)
 /-- Concrete recursive CDN egress bandwidth operator at server `k : V`, evaluating `edgeLoad k` at
 edge servers (`G.IsSink k`) and summing `missProb i * cdnRecursiveEgress G edgeLoad missProb i`
 over child servers `i` (`G.Adj k i`) at source and central servers. -/
+@[expose]
 noncomputable def cdnRecursiveEgress [Finite V] (G : Digraph V) (edgeLoad missProb : V → ℝ)
     (k : V) : ℝ :=
   let _ : Fintype V := Fintype.ofFinite V
@@ -338,7 +351,7 @@ variable {V C : Type*} [Finite V] [Fintype C] {p : ℕ}
 
 /-- Unified server egress bandwidth profile for `CDN-BA`, returning `cdnEdgeEgress w f v t` at
 edge servers `v` (`G.IsSink v`) and `cdnRecursiveEgress` at source and central servers. -/
-noncomputable def cdnServerEgress (G : Digraph V) (w : Fin p → C → ℝ)
+@[expose] noncomputable def cdnServerEgress (G : Digraph V) (w : Fin p → C → ℝ)
     (missProb : Fin p → V → ℝ) (f : Fin p → V → C → ℕ) (v : V) (t : Fin p) : ℝ :=
   cdnRecursiveEgress G (fun i ↦ cdnEdgeEgress w f i t) (missProb t) v
 /-- Definitional unfolding of `cdnServerEgress`. -/
@@ -382,7 +395,7 @@ theorem cdnServerEgress_of_children_isSink {G : Digraph V} (hAcyc : G.IsAcyclic)
   cdnRecursiveEgress_of_children_isSink hAcyc (fun v ↦ cdnEdgeEgress w f v t) (missProb t) hk hch
 
 /-- Total 95th-percentile billing cost across all CDN servers (edge, central, and source). -/
-noncomputable def cdnTotalCost [NeZero p] (u : V → ℝ) (G : Digraph V) (w : Fin p → C → ℝ)
+@[expose] noncomputable def cdnTotalCost [NeZero p] (u : V → ℝ) (G : Digraph V) (w : Fin p → C → ℝ)
     (missProb : Fin p → V → ℝ) (f : Fin p → V → C → ℕ) : ℝ :=
   ∑ v : V, u v * percentile95 (cdnServerEgress G w missProb f v)
 /-- Definitional unfolding of `cdnTotalCost`. -/
@@ -415,7 +428,7 @@ theorem cdnTotalCost_eq_edge_add_internal [NeZero p] (u : V → ℝ) (G : Digrap
 /-- Feasibility predicate for `CDN-BA`: `f` is a binary edge-server-to-customer plan assigning
 every active customer `j ∈ customers t` to exactly one edge server and respecting egress capacities
 `c v` at all servers `v : V`. -/
-def IsCdnFeasible (G : Digraph V) (customers : Fin p → Set C) (w : Fin p → C → ℝ)
+@[expose] def IsCdnFeasible (G : Digraph V) (customers : Fin p → Set C) (w : Fin p → C → ℝ)
     (missProb : Fin p → V → ℝ) (c : V → ℝ) (f : Fin p → V → C → ℕ) : Prop :=
   IsCdnBinaryPlan G customers f ∧ (∀ t, ∀ j ∈ customers t, ∑ i : V, f t i j = 1) ∧
     (∀ t v, cdnServerEgress G w missProb f v t ≤ c v)
@@ -463,7 +476,7 @@ theorem cdnFeasible_iff_edge_and_internal {G : Digraph V} {customers : Fin p →
     · exact hi t v hsink
 
 /-- Optimality predicate for `CDN-BA`. -/
-def IsCdnOptimal [NeZero p] (u : V → ℝ) (G : Digraph V) (customers : Fin p → Set C)
+@[expose] def IsCdnOptimal [NeZero p] (u : V → ℝ) (G : Digraph V) (customers : Fin p → Set C)
     (w : Fin p → C → ℝ) (missProb : Fin p → V → ℝ) (c : V → ℝ) (f : Fin p → V → C → ℕ) : Prop :=
   IsCdnFeasible G customers w missProb c f ∧ ∀ f', IsCdnFeasible G customers w missProb c f' →
     cdnTotalCost u G w missProb f ≤ cdnTotalCost u G w missProb f'
@@ -545,7 +558,7 @@ variable {V C : Type*} {p : ℕ}
 
 /-- Spanning delivery digraph formed by the union of all root-to-assigned-edge-server paths for
 active customers in time slot `t`. -/
-def cdnDeliverySubdigraph (G : Digraph V) (customers : Fin p → Set C)
+@[expose] def cdnDeliverySubdigraph (G : Digraph V) (customers : Fin p → Set C)
     (f : Fin p → V → C → ℕ) (t : Fin p) : Digraph V where
   Adj u v := G.Adj u v ∧ ∃ i : V, (∃ j ∈ customers t, f t i j = 1) ∧
     Relation.ReflTransGen G.Adj v i
@@ -683,7 +696,7 @@ variable {U : Type*} {p : ℕ}
 
 /-- Active node universe `V^{(t)} = V ∪ S^{(t)} ∪ ⋃_{s ∈ S^{(t)}} D_s^{(t)}` for `LVDN-BA` in
 time slot `t`. -/
-def lvdnNodes (servers : Set U) (producers : Fin p → Set U) (viewers : Fin p → U → Set U)
+@[expose] def lvdnNodes (servers : Set U) (producers : Fin p → Set U) (viewers : Fin p → U → Set U)
     (t : Fin p) : Set U := servers ∪ producers t ∪ ⋃ s ∈ producers t, viewers t s
 /-- Definitional unfolding of `lvdnNodes`. -/
 lemma lvdnNodes_def (servers : Set U) (producers : Fin p → Set U) (viewers : Fin p → U → Set U)
@@ -698,7 +711,7 @@ lemma lvdnNodes_def (servers : Set U) (producers : Fin p → Set U) (viewers : F
   simp [lvdnNodes_def, or_assoc]
 
 /-- Available loopless link digraph on `lvdnNodes servers producers viewers t` in slot `t`. -/
-def lvdnAvail (servers : Set U) (producers : Fin p → Set U) (viewers : Fin p → U → Set U)
+@[expose] def lvdnAvail (servers : Set U) (producers : Fin p → Set U) (viewers : Fin p → U → Set U)
     (t : Fin p) : Digraph U where
   Adj i j := i ∈ lvdnNodes servers producers viewers t ∧
     j ∈ lvdnNodes servers producers viewers t ∧ i ≠ j
@@ -720,7 +733,7 @@ theorem isLoopless_lvdnAvail (servers : Set U) (producers : Fin p → Set U)
     (lvdnAvail servers producers viewers t).IsLoopless := fun _ h ↦ h.2.2 rfl
 
 /-- Binary routing plan predicate for `LVDN-BA`, reusing `IsBinaryPlan` on `lvdnAvail`. -/
-def IsLvdnBinaryPlan (servers : Set U) (producers : Fin p → Set U)
+@[expose] def IsLvdnBinaryPlan (servers : Set U) (producers : Fin p → Set U)
     (viewers : Fin p → U → Set U) (f : Fin p → U → U → U → ℕ) : Prop :=
   IsBinaryPlan (lvdnAvail servers producers viewers) producers f
 /-- Definitional unfolding of `IsLvdnBinaryPlan`. -/
@@ -742,7 +755,7 @@ theorem isLvdnBinaryPlan_iff_isBinaryPlan {servers : Set U} {producers : Fin p �
           (lvdnAvail servers producers viewers t).Adj i j) := isBinaryPlan_iff
 
 /-- Internal server-to-server routing subplan extracted from a full LVDN plan `f`. -/
-noncomputable def lvdnInternalServerPlan (servers : Set U) (f : Fin p → U → U → U → ℕ) :
+@[expose] noncomputable def lvdnInternalServerPlan (servers : Set U) (f : Fin p → U → U → U → ℕ) :
     Fin p → U → U → U → ℕ :=
   fun t s i j ↦ by classical exact if i ∈ servers ∧ j ∈ servers then f t s i j else 0
 /-- Definitional unfolding of `lvdnInternalServerPlan`. -/
@@ -752,7 +765,7 @@ lemma lvdnInternalServerPlan_def (servers : Set U) (f : Fin p → U → U → U 
 
 /-- Two-stage divide-and-conquer synthesis (Remark 3): combine Step 1 access assignments
 (`upload`, `delivery`) and Step 2 internal server routing (`g`) into an LVDN routing plan. -/
-noncomputable def lvdnTwoStagePlan (servers : Set U) (producers : Fin p → Set U)
+@[expose] noncomputable def lvdnTwoStagePlan (servers : Set U) (producers : Fin p → Set U)
     (viewers : Fin p → U → Set U) (upload : Fin p → U → U) (delivery : Fin p → U → U → U)
     (g : Fin p → U → U → U → ℕ) : Fin p → U → U → U → ℕ :=
   fun t s i j ↦ by
@@ -769,6 +782,7 @@ section LvdnFormulation
 variable {U : Type*} [Fintype U] {p : ℕ}
 
 /-- Server egress bandwidth in `LVDN-BA`, coinciding with `nbaEgress`. -/
+@[expose]
 def lvdnServerEgress (w : Fin p → U → ℝ) (f : Fin p → U → U → U → ℕ) (i : U) (t : Fin p) : ℝ :=
   nbaEgress w f i t
 /-- Definitional unfolding of `lvdnServerEgress`. -/
@@ -780,6 +794,7 @@ lemma lvdnServerEgress_def (w : Fin p → U → ℝ) (f : Fin p → U → U → 
     lvdnServerEgress w f i t = ∑ s : U, w t s * (∑ j : U, (f t s i j : ℝ)) :=
   nbaEgress_apply w f i t
 /-- Server ingress bandwidth in `LVDN-BA`, coinciding with `nbaIngress`. -/
+@[expose]
 def lvdnServerIngress (w : Fin p → U → ℝ) (f : Fin p → U → U → U → ℕ) (i : U) (t : Fin p) : ℝ :=
   nbaIngress w f i t
 /-- Definitional unfolding of `lvdnServerIngress`. -/
@@ -791,6 +806,7 @@ lemma lvdnServerIngress_def (w : Fin p → U → ℝ) (f : Fin p → U → U →
     lvdnServerIngress w f i t = ∑ s : U, w t s * (∑ h : U, (f t s h i : ℝ)) :=
   nbaIngress_apply w f i t
 /-- Total 95th-percentile server egress billing cost for `LVDN-BA`. -/
+@[expose]
 noncomputable def lvdnTotalCost [NeZero p] (u : U → ℝ) (servers : Set U) (w : Fin p → U → ℝ)
     (f : Fin p → U → U → U → ℕ) : ℝ :=
   ∑ i : U, servers.indicator (fun i ↦ u i * percentile95 (lvdnServerEgress w f i)) i
@@ -806,6 +822,7 @@ lemma lvdnTotalCost_def [NeZero p] (u : U → ℝ) (servers : Set U) (w : Fin p 
 /-- Feasibility predicate for `LVDN-BA`: binary routing on `lvdnAvail`, single-server upload per
 producer, single-server delivery per viewer, server egress capacities, and server replication flow
 inequality `inDegree ≤ outDegree`. -/
+@[expose]
 def IsLvdnFeasible (servers : Set U) (producers : Fin p → Set U) (viewers : Fin p → U → Set U)
     (w : Fin p → U → ℝ) (c : U → ℝ) (f : Fin p → U → U → U → ℕ) : Prop :=
   IsLvdnBinaryPlan servers producers viewers f ∧
@@ -845,7 +862,7 @@ theorem IsLvdnFeasible.server_flow_le {servers : Set U} {producers : Fin p → S
     (hf : IsLvdnFeasible servers producers viewers w c f) (t : Fin p) {s : U} (hs : s ∈ producers t)
     {j : U} (hj : j ∈ servers) : ∑ i : U, f t s i j ≤ ∑ k : U, f t s j k := hf.2.2.2.2 t s hs j hj
 /-- Optimality predicate for `LVDN-BA`. -/
-def IsLvdnOptimal [NeZero p] (u : U → ℝ) (servers : Set U) (producers : Fin p → Set U)
+@[expose] def IsLvdnOptimal [NeZero p] (u : U → ℝ) (servers : Set U) (producers : Fin p → Set U)
     (viewers : Fin p → U → Set U) (w : Fin p → U → ℝ) (c : U → ℝ)
     (f : Fin p → U → U → U → ℕ) : Prop :=
   IsLvdnFeasible servers producers viewers w c f ∧
@@ -1191,7 +1208,7 @@ section RtcnGraphAndPlan
 variable {U : Type*} {p : ℕ}
 
 /-- Active node universe `V^{(t)} = V ∪ S^{(t)}` for `RTCN-BA` in time slot `t`. -/
-def rtcnNodes (servers : Set U) (participants : Fin p → Set U) (t : Fin p) : Set U :=
+@[expose] def rtcnNodes (servers : Set U) (participants : Fin p → Set U) (t : Fin p) : Set U :=
   servers ∪ participants t
 /-- Definitional unfolding of `rtcnNodes`. -/
 lemma rtcnNodes_def (servers : Set U) (participants : Fin p → Set U) (t : Fin p) :
@@ -1202,6 +1219,7 @@ lemma rtcnNodes_def (servers : Set U) (participants : Fin p → Set U) (t : Fin 
     x ∈ rtcnNodes servers participants t ↔ x ∈ servers ∨ x ∈ participants t := .rfl
 
 /-- Available loopless link digraph on `rtcnNodes servers participants t` in slot `t`. -/
+@[expose]
 def rtcnAvail (servers : Set U) (participants : Fin p → Set U) (t : Fin p) : Digraph U where
   Adj i j := i ∈ rtcnNodes servers participants t ∧ j ∈ rtcnNodes servers participants t ∧ i ≠ j
 /-- Definitional unfolding of `rtcnAvail`. -/
@@ -1220,7 +1238,7 @@ theorem isLoopless_rtcnAvail (servers : Set U) (participants : Fin p → Set U) 
     (rtcnAvail servers participants t).IsLoopless := fun _ h ↦ h.2.2 rfl
 
 /-- Binary routing plan predicate for `RTCN-BA`, reusing `IsBinaryPlan` on `rtcnAvail`. -/
-def IsRtcnBinaryPlan (servers : Set U) (participants : Fin p → Set U)
+@[expose] def IsRtcnBinaryPlan (servers : Set U) (participants : Fin p → Set U)
     (f : Fin p → U → U → U → ℕ) : Prop :=
   IsBinaryPlan (rtcnAvail servers participants) participants f
 /-- Definitional unfolding of `IsRtcnBinaryPlan`. -/
@@ -1243,7 +1261,7 @@ theorem isRtcnBinaryPlan_iff_isBinaryPlan {servers : Set U} {participants : Fin 
 
 /-- Peer destination set induced by conference groups: `j ∈ rtcnPeerDests groups t s` iff `s`
 and `j` share a conference group `A ∈ groups t` with `j ≠ s`. -/
-def rtcnPeerDests (groups : Fin p → Set (Set U)) (t : Fin p) (s : U) : Set U :=
+@[expose] def rtcnPeerDests (groups : Fin p → Set (Set U)) (t : Fin p) (s : U) : Set U :=
   {j : U | ∃ A ∈ groups t, s ∈ A ∧ j ∈ A ∧ j ≠ s}
 /-- Definitional unfolding of `rtcnPeerDests`. -/
 lemma rtcnPeerDests_def (groups : Fin p → Set (Set U)) (t : Fin p) (s : U) :
@@ -1292,6 +1310,7 @@ section RtcnFormulation
 variable {U : Type*} [Fintype U] {p : ℕ}
 
 /-- Server egress bandwidth in `RTCN-BA`, coinciding with `nbaEgress`. -/
+@[expose]
 def rtcnServerEgress (w : Fin p → U → ℝ) (f : Fin p → U → U → U → ℕ) (i : U) (t : Fin p) : ℝ :=
   nbaEgress w f i t
 /-- Definitional unfolding of `rtcnServerEgress`. -/
@@ -1303,6 +1322,7 @@ lemma rtcnServerEgress_def (w : Fin p → U → ℝ) (f : Fin p → U → U → 
     rtcnServerEgress w f i t = ∑ s : U, w t s * (∑ j : U, (f t s i j : ℝ)) :=
   nbaEgress_apply w f i t
 /-- Server ingress bandwidth in `RTCN-BA`, coinciding with `nbaIngress`. -/
+@[expose]
 def rtcnServerIngress (w : Fin p → U → ℝ) (f : Fin p → U → U → U → ℕ) (i : U) (t : Fin p) : ℝ :=
   nbaIngress w f i t
 /-- Definitional unfolding of `rtcnServerIngress`. -/
@@ -1314,6 +1334,7 @@ lemma rtcnServerIngress_def (w : Fin p → U → ℝ) (f : Fin p → U → U →
     rtcnServerIngress w f i t = ∑ s : U, w t s * (∑ h : U, (f t s h i : ℝ)) :=
   nbaIngress_apply w f i t
 /-- Total 95th-percentile server egress billing cost for `RTCN-BA`. -/
+@[expose]
 noncomputable def rtcnTotalCost [NeZero p] (u : U → ℝ) (servers : Set U) (w : Fin p → U → ℝ)
     (f : Fin p → U → U → U → ℕ) : ℝ :=
   ∑ i : U, servers.indicator (fun i ↦ u i * percentile95 (rtcnServerEgress w f i)) i
@@ -1329,6 +1350,7 @@ lemma rtcnTotalCost_def [NeZero p] (u : U → ℝ) (servers : Set U) (w : Fin p 
 /-- Feasibility predicate for `RTCN-BA`: binary routing on `rtcnAvail`, single-server upload per
 participant, single-server delivery to every distinct peer in each conference group, server egress
 capacities, and server flow replication `inDegree ≤ outDegree`. -/
+@[expose]
 def IsRtcnFeasible (servers : Set U) (participants : Fin p → Set U) (groups : Fin p → Set (Set U))
     (w : Fin p → U → ℝ) (c : U → ℝ) (f : Fin p → U → U → U → ℕ) : Prop :=
   IsRtcnBinaryPlan servers participants f ∧
@@ -1369,7 +1391,7 @@ theorem IsRtcnFeasible.server_flow_le {servers : Set U} {participants : Fin p �
     (hs : s ∈ participants t) {j : U} (hj : j ∈ servers) :
     ∑ i : U, f t s i j ≤ ∑ k : U, f t s j k := hf.2.2.2.2 t s hs j hj
 /-- Optimality predicate for `RTCN-BA`. -/
-def IsRtcnOptimal [NeZero p] (u : U → ℝ) (servers : Set U) (participants : Fin p → Set U)
+@[expose] def IsRtcnOptimal [NeZero p] (u : U → ℝ) (servers : Set U) (participants : Fin p → Set U)
     (groups : Fin p → Set (Set U)) (w : Fin p → U → ℝ) (c : U → ℝ)
     (f : Fin p → U → U → U → ℕ) : Prop :=
   IsRtcnFeasible servers participants groups w c f ∧

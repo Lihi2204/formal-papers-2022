@@ -226,6 +226,7 @@ inductive MLSTVar (V : Type*) [Fintype V] where
   deriving DecidableEq
 
 /-- Equivalence unpacking `MLSTVar V` into a finite sum of product and sigma types. -/
+@[expose]
 def mlstVarEquiv (V : Type*) [Fintype V] :
     MLSTVar V ≃ (V × Fin (Fintype.card V)) ⊕ ((V × Fin (Fintype.card V - 1)) ⊕
       (Σ d : Fin (mlstDepth (Fintype.card V)),
@@ -240,6 +241,20 @@ def mlstVarEquiv (V : Type*) [Fintype V] :
     | Sum.inr (Sum.inr ⟨d, (i, j)⟩) => .slack d i j
   left_inv x := by cases x <;> rfl
   right_inv x := by rcases x with ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _, _⟩ <;> rfl
+
+@[simp]
+lemma mlstVarEquiv_pos {V : Type*} [Fintype V] (v : V) (i : Fin (Fintype.card V)) :
+    mlstVarEquiv V (.pos v i) = Sum.inl (v, i) := rfl
+
+@[simp]
+lemma mlstVarEquiv_par {V : Type*} [Fintype V] (v : V) (j : Fin (Fintype.card V - 1)) :
+    mlstVarEquiv V (.par v j) = Sum.inr (Sum.inl (v, j)) := rfl
+
+@[simp]
+lemma mlstVarEquiv_slack {V : Type*} [Fintype V]
+    (d : Fin (mlstDepth (Fintype.card V))) (i : Fin (Fintype.card V - 1))
+    (j : Fin (mlstBitWidth (Fintype.card V) (d.1 + 1) + 1)) :
+    mlstVarEquiv V (.slack d i j) = Sum.inr (Sum.inr ⟨d, (i, j)⟩) := rfl
 
 instance instFintypeMLSTVar (V : Type*) [Fintype V] : Fintype (MLSTVar V) :=
   Fintype.ofEquiv _ (mlstVarEquiv V).symm
@@ -601,8 +616,13 @@ private lemma quboObj_sum_zero {ι κ : Type*} [Fintype ι] (s : Finset κ)
   simp only [Finset.sum_const_zero]
 
 /-- Elementary single-entry QUBO matrix placing weight `c` at `(p₀, q₀)`. -/
+@[expose]
 def pairQuboMat {ι : Type*} [DecidableEq ι] (p₀ q₀ : ι) (c : ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun p q ↦ if p = p₀ ∧ q = q₀ then c else 0
+
+lemma pairQuboMat_def {ι : Type*} [DecidableEq ι] (p₀ q₀ : ι) (c : ℝ) :
+    pairQuboMat p₀ q₀ c = Matrix.of fun p q ↦ if p = p₀ ∧ q = q₀ then c else 0 :=
+  rfl
 
 private lemma quboObj_pairQuboMat {ι : Type*} [Fintype ι] [DecidableEq ι] (p₀ q₀ : ι)
     (c : ℝ) (x : ι → ℝ) :
@@ -616,12 +636,22 @@ private lemma quboObj_pairQuboMat {ι : Type*} [Fintype ι] [DecidableEq ι] (p�
   · intro p _ hp; simp [hp]
 
 /-- Off-diagonal QUBO quadratic matrix for `(C + \sum_p \alpha_p x_p)^2`. -/
+@[expose]
 def sqLinearQuboMat {ι : Type*} [DecidableEq ι] (α : ι → ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun p q ↦ if p ≠ q then α p * α q else 0
 
+lemma sqLinearQuboMat_def {ι : Type*} [DecidableEq ι] (α : ι → ℝ) :
+    sqLinearQuboMat α = Matrix.of fun p q ↦ if p ≠ q then α p * α q else 0 :=
+  rfl
+
 /-- Linear QUBO vector for `(C + \sum_p \alpha_p x_p)^2` on binary variables. -/
+@[expose]
 def sqLinearQuboLin {ι : Type*} (C : ℝ) (α : ι → ℝ) : ι → ℝ :=
   fun p ↦ 2 * C * α p + α p ^ 2
+
+lemma sqLinearQuboLin_def {ι : Type*} (C : ℝ) (α : ι → ℝ) :
+    sqLinearQuboLin C α = fun p ↦ 2 * C * α p + α p ^ 2 :=
+  rfl
 
 private lemma quboObj_sqLinear {ι : Type*} [Fintype ι] [DecidableEq ι] (C : ℝ) (α : ι → ℝ)
     {x : ι → ℝ} (hx : UnitCommitment.IsBinaryVec x) :
@@ -1079,6 +1109,7 @@ theorem quboObj_paperMlstQuboMatrix_eq {V : Type*} [Fintype V] [DecidableEq V]
   quboObj_mlstQuboMatrixWith_eq 1 (paperMlstWeight (Fintype.card V)) G lamA lamB hu
 
 /-- Structural interaction support predicate for pairs `(p, q)` of MLST variables. -/
+@[expose]
 def mlstInteracts {V : Type*} [Fintype V] (p q : MLSTVar V) : Prop :=
   p ≠ q ∧
     match p, q with
@@ -1091,6 +1122,20 @@ def mlstInteracts {V : Type*} [Fintype V] (p q : MLSTVar V) : Prop :=
     | .slack _ i₁ _, .slack _ i₂ _ => i₁ = i₂
     | .pos _ _, .slack _ _ _ => False
     | .slack _ _ _, .pos _ _ => False
+
+lemma mlstInteracts_def {V : Type*} [Fintype V] (p q : MLSTVar V) :
+    mlstInteracts p q = (p ≠ q ∧
+      match p, q with
+      | .pos v₁ i₁, .pos v₂ i₂ => v₁ = v₂ ∨ i₁ = i₂
+      | .pos u i, .par v j => u = v ∨ i.1 = j.1
+      | .par v j, .pos u i => u = v ∨ i.1 = j.1
+      | .par v₁ j₁, .par v₂ j₂ => v₁ = v₂ ∨ j₁ = j₂
+      | .par _ j, .slack d i _ => d.1 = 0 ∧ i = j
+      | .slack d i _, .par _ j => d.1 = 0 ∧ i = j
+      | .slack _ i₁ _, .slack _ i₂ _ => i₁ = i₂
+      | .pos _ _, .slack _ _ _ => False
+      | .slack _ _ _, .pos _ _ => False) :=
+  rfl
 
 private instance instDecidableRelMlstInteracts {V : Type*} [Fintype V] [DecidableEq V] :
     DecidableRel (mlstInteracts (V := V)) := fun p q ↦ by

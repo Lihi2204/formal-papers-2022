@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wolfgang Woess, "Some old and basic facts
-   about random walks on groups", arXiv:2209.00319, https://arxiv.org/abs/2209.00319. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   about random walks on groups", arXiv:2209.00319v2, https://arxiv.org/abs/2209.00319v2. Original
+   paper copyright (c) 2022–2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import TauCeti.MeasureTheory.Group.TypeTags
 /-!
 # The Normal Subgroup and Cyclic Classes of an Irreducible Random Walk
 
-This module formalizes Section 2 (`\label{sec:period}`, Proposition `\label{pro:normal}` and the
+This module formalizes Section 2 (`RWold-2026-02-02.tex:267-354`, the Section 2 Proposition and the
 cyclic periodicity classes) of Woess's note on random walks on countable discrete groups:
 * the kernel set `walkKernelSet μ = ⋃ k ≥ 1, (atomSupport μ)⁻¹ ^ k * (atomSupport μ) ^ k`, which
   forms a normal subgroup `walkKernelSubgroup μ hirr` when `μ` is irreducible;
@@ -74,17 +74,18 @@ cyclic periodicity classes) of Woess's note on random walks on countable discret
 
 ## Source correspondence
 
-* `main.tex`:
-  * Section 2: cyclic classes `C_0, \dots, C_{d-1}` (`walkCyclicClass`)
-    and their cyclic transition behavior (`mem_walkCyclicClass_succ_of_pos`,
+* `RWold-2026-02-02.tex` (`arXiv:2209.00319v2`):
+  * Section 2 (`RWold-2026-02-02.tex:267-286`): cyclic classes `C_0, \dots, C_{d-1}`
+    (`walkCyclicClass`) and their cyclic transition behavior (`mem_walkCyclicClass_succ_of_pos`,
     `modEq_of_mem_walkCyclicClass_of_pos_mconvolutionPower`,
     `eventually_pos_mconvolutionPower_of_mem_walkCyclicClass`).
-  * Proposition: the normal subgroup `\Gamma_0` (`walkKernelSubgroup`) of
-    index `d` (`index_walkKernelSubgroup`), cyclic quotient `\Gamma/\Gamma_0` of order `d`
-    (`isCyclic_quotient_walkKernelSubgroup`, `natCard_quotient_walkKernelSubgroup`), coset
-    description of `C_j` (`walkCyclicClass_zero_eq`, `walkCyclicClass_eq_leftCoset`), and the
-    irreducible aperiodic restriction of `\mu^{(d)}` to `\Gamma_0` (`walkKernelMeasure`,
-    `isIrreducibleWalk_walkKernelMeasure`, `isAperiodicWalk_walkKernelMeasure`).
+  * Section 2 Proposition (`RWold-2026-02-02.tex:288-296`): the normal subgroup `\Gamma_0`
+    (`walkKernelSubgroup`) of index `d` (`index_walkKernelSubgroup`), cyclic quotient
+    `\Gamma/\Gamma_0` of order `d` (`isCyclic_quotient_walkKernelSubgroup`,
+    `natCard_quotient_walkKernelSubgroup`), coset description of `C_j` (`walkCyclicClass_zero_eq`,
+    `walkCyclicClass_eq_leftCoset`), and the irreducible aperiodic restriction of `\mu^{(d)}` to
+    `\Gamma_0` (`walkKernelMeasure`, `isIrreducibleWalk_walkKernelMeasure`,
+    `isAperiodicWalk_walkKernelMeasure`).
 
 ## Formalization Notes
 

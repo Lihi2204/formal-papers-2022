@@ -15,7 +15,7 @@ public import Papers.arxiv_2207_12874.IntervalOfSizes
 /-!
 # Main Theorem: Bipartite Analogue of the Erdős–McKay Conjecture
 
-This module completes the proof of Theorem `\ref{main-theorem}` from Sections 1 and 3.4 of
+This module completes the proof of Theorem 1.2 from Sections 1 and 3.4 of
 Eoin Long and Laurențiu Ploscaru (`main.tex`, `arXiv:2207.12874v2`),
 under standard Lean axioms.
 
@@ -38,12 +38,12 @@ non-vacuity checks on `bipartiteRamseyWitness` (`Fin 4 ⊕ Fin 4`).
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2207.12874v2`):
-- Theorem `\ref{main-theorem}` (lines 189–191) and Proof of Theorem `\ref{main-theorem}`
+- Theorem 1.2 (lines 189–191) and Proof of Theorem 1.2
   (lines 677–689): `main_theorem_large`, `main_theorem_balanced`, `main_theorem`.
 
 ## Formalization notes
 
-In `Theorem \ref{main-theorem}` (lines 189–191), the unbalanced small-part regime with one vertex
+In Theorem 1.2 (lines 189–191), the unbalanced small-part regime with one vertex
 part of bounded size (such as `Fin N ⊕ Fin 3` with empty graph `⊥` and `C = 2`) has
 `2 * log₂ 3 > 3`, so `⊥` is `2`-bipartite-Ramsey for every `N` while `inducedEdgeSizes ⊥ = {0}`
 (`erratum_main_theorem_counterexample` in `Papers.arxiv_2207_12874.Errata`). The balanced
@@ -58,7 +58,7 @@ namespace Papers.arxiv_2207_12874
 
 open Finset SimpleGraph
 
-/-! ### 1. Dyadic Covering and Thresholded Main Theorem (`\ref{main-theorem}`) -/
+/-! ### 1. Dyadic Covering and Thresholded Main Theorem (Theorem 1.2) -/
 
 section MainTheorem
 
@@ -546,7 +546,7 @@ theorem main_theorem_balanced {C : ℝ} (hC : 0 < C) :
     subst hm0
     exact zero_mem_inducedEdgeSizes G
 
-/-- **Main Theorem (`\ref{main-theorem}`, repaired with lower-part size threshold)**: for every
+/-- **Main Theorem (Theorem 1.2, repaired with lower-part size threshold)**: for every
 `C > 0`, there exist `α > 0` and `n₀ : ℕ` such that every `C`-bipartite-Ramsey graph `G` on
 `V₁ ⊕ V₂` with `n₀ ≤ Fintype.card V₁` and `n₀ ≤ Fintype.card V₂` realizes every natural number
 `m ≤ α * |V₁| * |V₂|` as the number of edges of an induced subgraph of `G`. -/

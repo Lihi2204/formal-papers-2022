@@ -73,7 +73,7 @@ Peano kernel integral representation of `Lagrange.simplexAverage`, `Lagrange.her
 ## Source correspondence
 
 * Section 2 (Divided differences and B-splines) of Buhmann--Jäger--Xu (`arXiv:2208.02167v1`):
-  - Eq. `(2.3)` (`\label{eq:divder}`, line 327):
+  - Eq. (2.3) (`main.tex` line 327):
     `hermiteGenocchi_const_nodes_eq_inv_factorial_smul`.
   - Definition of $M_m(u \mid x_0, \dots, x_m)$ and its support, positivity, and normalization:
     `truncatedPower`, `peanoBSpline`,
@@ -100,7 +100,7 @@ Peano kernel integral representation of `Lagrange.simplexAverage`, `Lagrange.her
   `powell_recurrence_missing_factor_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter MeasureTheory Set
 open scoped Topology
@@ -111,6 +111,7 @@ section TruncatedPower
 
 /-- The normalized truncated power function $(t - u)_+^r / r!$, equal to $(t - u)^r / r!$ for
 $u < t$ and $0$ for $t \le u$. -/
+@[expose]
 noncomputable def truncatedPower (r : ℕ) (u t : ℝ) : ℝ :=
   if u < t then (t - u) ^ r / (r.factorial : ℝ) else 0
 
@@ -200,6 +201,7 @@ section PeanoBSplineDef
 
 /-- The Peano B-spline of order `m` on an already sorted knot tuple `y : Fin (m + 1) → ℝ`, defined
 recursively via the de Boor--Cox recurrence with the Peano normalization factor `1 / (m - 1)`. -/
+@[expose]
 noncomputable def sortedPeanoBSpline : (m : ℕ) → ℝ → (Fin (m + 1) → ℝ) → ℝ
   | 0 => fun _ _ ↦ 0
   | 1 => fun u y ↦ if y 0 ≤ u ∧ u < y 1 then (y 1 - y 0)⁻¹ else 0
@@ -231,6 +233,7 @@ theorem sortedPeanoBSpline_succ_succ (m : ℕ) (u : ℝ) (y : Fin (m + 3) → �
 /-- The permutation-invariant Peano B-spline $M_m(u \mid x_0, \dots, x_m)$ of order `m` with knots
 `x : Fin (m + 1) → ℝ`, defined by sorting the knots via `Tuple.sort` and evaluating
 `sortedPeanoBSpline`. -/
+@[expose]
 noncomputable def peanoBSpline (m : ℕ) (u : ℝ) (x : Fin (m + 1) → ℝ) : ℝ :=
   sortedPeanoBSpline m u (x ∘ Tuple.sort x)
 

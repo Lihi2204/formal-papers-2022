@@ -52,6 +52,10 @@ Algorithm 2 (`bertEBFinite`), and the literal `t ∩ entry(2)` counterexample (`
   `setCarsColors` (`red → redYellow`), matching Section 3.2 (`main.tex:172`).
 - `trafficConcrete_literalInter_fails`: the literal `t ∩ entry(2)` variant (`main.tex:280`)
   returns `[]` at every iteration `k` on `trafficAbstractTrace`.
+- `trafficConcrete_eqStutter_fails`: under `stutter := Eq` (forced by literal same-domain
+  `s' ⊑ cS` on line 20, `main.tex:279`), Algorithm 2 returns `[]` at every iteration `k`.
+- `trafficExpectedConcreteTrace_to_sMTr`: hiding `activateSystem` (`skip`) and stuttering
+  `setCarsColors` steps via `hideEventBLTS` yields a `Cslib.LTS.SMTr` run (`main.tex:427`).
 - `bLight_interleave_bertB_witness`: unconditional non-degenerate witness for `Machine.interleave`
   and `bertB` (`mem_bertB_iff`, `bertB_interleave_projects_to_abstract`).
 -/
@@ -482,6 +486,61 @@ theorem trafficConcrete_literalInter_fails (k : ℕ) :
       simp only [trafficAbstractTrace, List.length_cons, List.length_nil]
       omega) k
 
+/-- Concrete counterexample on the Traffic Light example (`alg:algEB`, `main.tex:172, 279`):
+under `stutter := Eq` (forced by full-domain `valLe s' cS` per `valLe_antisymm_of_same_domain`),
+Algorithm 2 returns `[]` at every iteration `k` because both `activateSystem` and stuttering
+`setCarsColors` modify concrete state variables. -/
+theorem trafficConcrete_eqStutter_fails (k : ℕ) :
+    bertEBResultAt trafficConcSucc trafficAltList trafficSkipList trafficSub Eq
+      trafficConcRoot k trafficAbstractTrace = [] := by
+  have hsucc : ∀ cS op' s', s' ∈ trafficConcSucc cS op' ↔ trafficConcreteLTS.Tr cS op' s' :=
+    fun _ _ _ ↦ Iff.rfl
+  have halt : ∀ op op', op' ∈ trafficAltList op ↔ op' ∈ trafficAlt op := fun _ _ ↦ Iff.rfl
+  have hskip : ∀ op', op' ∈ trafficSkipList ↔ op' ∈ trafficSkip := fun _ ↦ Iff.rfl
+  refine eqStutter_incomplete_when_concrete_evolves hsucc halt hskip
+    (stutter := trafficStutter) ?_ (fun _ _ h ↦ h ▸ rfl) ?_ k
+  · intro cS op' s' _ htr heq
+    subst heq
+    cases op' <;> simp only [trafficConcreteLTS, trafficConcSucc] at htr
+    · split_ifs at htr with h1
+      · have hinit := congrArg TrafficConcState.initialized (List.mem_singleton.mp htr)
+        simp only [Bool.not_eq_true'] at h1
+        change s'.initialized = true at hinit
+        rw [h1] at hinit
+        exact Bool.noConfusion hinit
+      · exact List.not_mem_nil htr
+    · split_ifs at htr with h1
+      · have hact := congrArg TrafficConcState.active (List.mem_singleton.mp htr)
+        simp only [Bool.and_eq_true, Bool.not_eq_true'] at h1
+        change s'.active = true at hact
+        rw [h1.2] at hact
+        exact Bool.noConfusion hact
+      · exact List.not_mem_nil htr
+    · split_ifs at htr
+      · exact List.not_mem_nil htr
+      · have hcol := congrArg TrafficConcState.carsColor (List.mem_singleton.mp htr)
+        cases hcc : s'.carsColor <;> simp [hcc, nextCarColor] at hcol
+      · exact List.not_mem_nil htr
+    · split_ifs at htr
+      · exact List.not_mem_nil htr
+      · have hcol := congrArg TrafficConcState.pedsColor (List.mem_singleton.mp htr)
+        cases hpc : s'.pedsColor <;> simp [hpc] at hcol
+      · exact List.not_mem_nil htr
+  · intro T' href
+    have hge := trafficConcrete_refinement_length_ge_five T' href
+    simp only [trafficAbstractTrace, List.length_cons, List.length_nil]
+    omega
+
+/-- CSP-style transition hiding on the Traffic Light case study (Section 7, `main.tex:427`):
+hiding `activateSystem` (`skip`) and the stuttering `setCarsColors` transitions (`red → redYellow`)
+as `HasTau.τ` maps `trafficExpectedConcreteTrace` to a weak multistep transition
+`Cslib.LTS.SMTr` executing the exact abstract trace operations. -/
+theorem trafficExpectedConcreteTrace_to_sMTr :
+    (hideEventBLTS trafficConcreteLTS trafficStutter trafficAlt trafficSkip).SMTr
+      trafficConcRoot (trafficAbstractTrace.map (fun t ↦ HiddenOp.visible t.op))
+      (lastState trafficConcRoot trafficExpectedConcreteTrace) :=
+  trafficExpectedConcreteTrace_refines.to_sMTr
+
 /-! ### Classical B Interleaved Machine and `bertB` Non-Degenerate Witness (`main.tex:188–239`) -/
 
 /-- Variable identifiers for a non-degenerate classical B data-refinement witness: abstract
@@ -492,29 +551,33 @@ inductive BLightVar where
   | concCode
 deriving DecidableEq, Repr
 
-/-- Abstract classical B machine `M_A` with one Boolean variable `absFlag` and a `toggle`
-operation flipping `0 ↔ 1`. -/
-def bLightAbstract : Machine Unit Unit BLightVar ℕ where
+/-- Operation names for the classical B data-refinement witness (`turnOn` and `turnOff`). -/
+inductive BLightOp where
+  | turnOn
+  | turnOff
+deriving DecidableEq, Repr
+
+/-- Abstract classical B machine `M_A` with one Boolean variable `absFlag` and two operations
+`turnOn` (`0 ↦ 1`) and `turnOff` (`1 ↦ 0`). -/
+def bLightAbstract : Machine BLightOp BLightOp BLightVar ℕ where
   refs := ∅
   vars := {.absFlag}
-  inv s := s .absFlag = some 0 ∨ s .absFlag = some 1
+  inv := { s | s .absFlag = some 0 ∨ s .absFlag = some 1 }
   ops :=
-    { ⟨(), ∅, ∅, fun _ pre _ post ↦
-        (pre .absFlag = some 0 ∧ post .absFlag = some 1) ∨
-        (pre .absFlag = some 1 ∧ post .absFlag = some 0)⟩ }
+    { ⟨.turnOn, ∅, ∅, { t | t.2.1 .absFlag = some 0 ∧ t.2.2.2 .absFlag = some 1 }⟩,
+      ⟨.turnOff, ∅, ∅, { t | t.2.1 .absFlag = some 1 ∧ t.2.2.2 .absFlag = some 0 }⟩ }
 
 /-- Concrete classical B machine `M_C` with concrete variable `concCode` (with data-refinement
-gluing invariant `concCode = absFlag` when interleaved with `M_A`) and matching `toggle`
-operation. -/
-def bLightConcrete : Machine Unit Unit BLightVar ℕ where
+gluing invariant `concCode = absFlag` when interleaved with `M_A`) and matching `turnOn`/`turnOff`
+operations. -/
+def bLightConcrete : Machine BLightOp BLightOp BLightVar ℕ where
   refs := ∅
   vars := {.concCode}
-  inv s := (s .concCode = some 0 ∨ s .concCode = some 1) ∧
-    (s .absFlag = none ∨ s .concCode = s .absFlag)
+  inv := { s | (s .concCode = some 0 ∨ s .concCode = some 1) ∧
+    (s .absFlag = none ∨ s .concCode = s .absFlag) }
   ops :=
-    { ⟨(), ∅, ∅, fun _ pre _ post ↦
-        (pre .concCode = some 0 ∧ post .concCode = some 1) ∨
-        (pre .concCode = some 1 ∧ post .concCode = some 0)⟩ }
+    { ⟨.turnOn, ∅, ∅, { t | t.2.1 .concCode = some 0 ∧ t.2.2.2 .concCode = some 1 }⟩,
+      ⟨.turnOff, ∅, ∅, { t | t.2.1 .concCode = some 1 ∧ t.2.2.2 .concCode = some 0 }⟩ }
 
 /-- Helper valuation assigning `absFlag := a` and `concCode := none` (an abstract state of
 `bLightAbstract`). -/
@@ -530,10 +593,10 @@ def bLightInterVal (a c : ℕ) : Valuation BLightVar ℕ
   | .absFlag => some a
   | .concCode => some c
 
-/-- Parameterless `toggle` operation call. -/
+/-- Parameterless operation call for `op : BLightOp`. -/
 @[expose]
-def bLightToggleCall : OpCall Unit BLightVar ℕ :=
-  ⟨(), fun _ ↦ none, fun _ ↦ none⟩
+def bLightOpCall (op : BLightOp) : OpCall BLightOp BLightVar ℕ :=
+  ⟨op, fun _ ↦ none, fun _ ↦ none⟩
 
 /-- Decidable `valLe` on the 2-variable `BLightVar` domain, allowing computable execution of
 `bertB` on `bLightAbstract ∥ bLightConcrete`. -/
@@ -565,25 +628,28 @@ instance instDecidableValLeBLight (a c : Valuation BLightVar ℕ) : Decidable (v
 /-- Sound and complete successor enumerator for `(bLightAbstract.interleave bLightConcrete).toLTS`.
 -/
 @[expose]
-def bLightInterSucc (s : Valuation BLightVar ℕ) (call : OpCall Unit BLightVar ℕ) :
+def bLightInterSucc (s : Valuation BLightVar ℕ) (call : OpCall BLightOp BLightVar ℕ) :
     List (Valuation BLightVar ℕ) :=
   if call.inputs .absFlag = none ∧ call.inputs .concCode = none ∧
      call.outputs .absFlag = none ∧ call.outputs .concCode = none then
-    if s .absFlag = some 0 ∧ s .concCode = some 0 then [bLightInterVal 1 1]
-    else if s .absFlag = some 1 ∧ s .concCode = some 1 then [bLightInterVal 0 0]
-    else []
+    match call.name with
+    | .turnOn =>
+      if s .absFlag = some 0 ∧ s .concCode = some 0 then [bLightInterVal 1 1] else []
+    | .turnOff =>
+      if s .absFlag = some 1 ∧ s .concCode = some 1 then [bLightInterVal 0 0] else []
   else []
 
 /-- Unconditional non-degenerate intended-domain witness jointly inhabiting `Machine.interleave`
 (`M_A ∥ M_C`), `DependsOnlyOn`, `Machine.interleave_isSimulationMap_left`, `IsBTraceRefinement`,
-and Algorithm 1 (`bertB`) on a 2-step toggle trace `0 → 1 → 0`. -/
+and Algorithm 1 (`bertB`) on a 2-step trace `0 → 1 → 0` using distinct operations `turnOn` and
+`turnOff`. -/
 theorem bLight_interleave_bertB_witness :
     let M_I := bLightAbstract.interleave bLightConcrete
     let rootI := bLightInterVal 0 0
-    let T_A : Trace (OpCall Unit BLightVar ℕ) (Valuation BLightVar ℕ) :=
-      [⟨bLightToggleCall, bLightAbsVal 1⟩, ⟨bLightToggleCall, bLightAbsVal 0⟩]
-    let T_I : Trace (OpCall Unit BLightVar ℕ) (Valuation BLightVar ℕ) :=
-      [⟨bLightToggleCall, bLightInterVal 1 1⟩, ⟨bLightToggleCall, bLightInterVal 0 0⟩]
+    let T_A : Trace (OpCall BLightOp BLightVar ℕ) (Valuation BLightVar ℕ) :=
+      [⟨bLightOpCall .turnOn, bLightAbsVal 1⟩, ⟨bLightOpCall .turnOff, bLightAbsVal 0⟩]
+    let T_I : Trace (OpCall BLightOp BLightVar ℕ) (Valuation BLightVar ℕ) :=
+      [⟨bLightOpCall .turnOn, bLightInterVal 1 1⟩, ⟨bLightOpCall .turnOff, bLightInterVal 0 0⟩]
     DependsOnlyOn bLightAbstract.vars bLightAbstract.inv ∧
     LTS.IsSimulationMap M_I.toLTS bLightAbstract.toLTS (restrict bLightAbstract.vars) ∧
     (∀ s call s', s' ∈ bLightInterSucc s call ↔ M_I.toLTS.Tr s call s') ∧
@@ -596,106 +662,120 @@ theorem bLight_interleave_bertB_witness :
     rw [dependsOnlyOn_iff]
     intro s
     simp [bLightAbstract]
-  have hdom_empty : HasDomain (∅ : Finset BLightVar) (fun _ : BLightVar ↦ (none : Option ℕ)) := by
-    rw [hasDomain_iff]
-    intro x; simp
   have hdom0 : HasDomain M_I.vars (bLightInterVal 0 0) := by
     rw [hasDomain_iff]
     intro x; cases x <;> simp [M_I, bLightAbstract, bLightConcrete, bLightInterVal]
   have hdom1 : HasDomain M_I.vars (bLightInterVal 1 1) := by
     rw [hasDomain_iff]
     intro x; cases x <;> simp [M_I, bLightAbstract, bLightConcrete, bLightInterVal]
-  have hop_mem :
-      ⟨(), ∅, ∅, parBody bLightAbstract.vars bLightConcrete.vars
-        (fun _ pre _ post ↦
-          (pre .absFlag = some 0 ∧ post .absFlag = some 1) ∨
-          (pre .absFlag = some 1 ∧ post .absFlag = some 0))
-        (fun _ pre _ post ↦
-          (pre .concCode = some 0 ∧ post .concCode = some 1) ∨
-          (pre .concCode = some 1 ∧ post .concCode = some 0))⟩ ∈ M_I.ops := by
+  have hopOn_mem :
+      ⟨.turnOn, ∅, ∅, parBody bLightAbstract.vars bLightConcrete.vars
+        { t | t.2.1 .absFlag = some 0 ∧ t.2.2.2 .absFlag = some 1 }
+        { t | t.2.1 .concCode = some 0 ∧ t.2.2.2 .concCode = some 1 }⟩ ∈ M_I.ops := by
     rw [Machine.mem_interleave_ops_iff]
-    exact ⟨_, Set.mem_singleton _, _, Set.mem_singleton _, rfl, rfl, rfl, rfl⟩
+    exact ⟨_, Or.inl rfl, _, Or.inl rfl, rfl, rfl, rfl, rfl⟩
+  have hopOff_mem :
+      ⟨.turnOff, ∅, ∅, parBody bLightAbstract.vars bLightConcrete.vars
+        { t | t.2.1 .absFlag = some 1 ∧ t.2.2.2 .absFlag = some 0 }
+        { t | t.2.1 .concCode = some 1 ∧ t.2.2.2 .concCode = some 0 }⟩ ∈ M_I.ops := by
+    rw [Machine.mem_interleave_ops_iff]
+    exact ⟨_, Or.inr rfl, _, Or.inr rfl, rfl, rfl, rfl, rfl⟩
   have hsucc : ∀ s call s', s' ∈ bLightInterSucc s call ↔ M_I.toLTS.Tr s call s' := by
     intro s call s'
     rw [Machine.toLTS_tr_iff]
     constructor
     · intro hmem
-      simp only [bLightInterSucc] at hmem
-      split_ifs at hmem with hcall h0 h1
-      · simp only [List.mem_singleton] at hmem
-        subst hmem
-        have hs_eq : s = bLightInterVal 0 0 := by
-          funext x; cases x
-          · exact h0.1
-          · exact h0.2
-        subst hs_eq
-        refine ⟨hdom0, hdom1, ?_, ?_, _, hop_mem, rfl, ?_, ?_, ?_⟩
-        · rw [Machine.interleave_inv_iff]; simp [bLightAbstract, bLightConcrete, bLightInterVal]
-        · rw [Machine.interleave_inv_iff]; simp [bLightAbstract, bLightConcrete, bLightInterVal]
-        · rw [hasDomain_iff]; intro x; cases x <;> simp [hcall.1, hcall.2.1]
-        · rw [hasDomain_iff]; intro x; cases x <;> simp [hcall.2.2.1, hcall.2.2.2]
-        · dsimp only
-          rw [parBody_iff]
-          exact ⟨Or.inl ⟨rfl, rfl⟩, Or.inl ⟨rfl, rfl⟩⟩
-      · simp only [List.mem_singleton] at hmem
-        subst hmem
-        have hs_eq : s = bLightInterVal 1 1 := by
-          funext x; cases x
-          · exact h1.1
-          · exact h1.2
-        subst hs_eq
-        refine ⟨hdom1, hdom0, ?_, ?_, _, hop_mem, rfl, ?_, ?_, ?_⟩
-        · rw [Machine.interleave_inv_iff]; simp [bLightAbstract, bLightConcrete, bLightInterVal]
-        · rw [Machine.interleave_inv_iff]; simp [bLightAbstract, bLightConcrete, bLightInterVal]
-        · rw [hasDomain_iff]; intro x; cases x <;> simp [hcall.1, hcall.2.1]
-        · rw [hasDomain_iff]; intro x; cases x <;> simp [hcall.2.2.1, hcall.2.2.2]
-        · dsimp only
-          rw [parBody_iff]
-          exact ⟨Or.inr ⟨rfl, rfl⟩, Or.inr ⟨rfl, rfl⟩⟩
-      · exact absurd hmem (List.not_mem_nil)
-      · exact absurd hmem (List.not_mem_nil)
-    · rintro ⟨_, _, hinv, hinv', op, hop, _, hin, hout, hbody⟩
+      cases hname : call.name <;> simp only [bLightInterSucc, hname] at hmem
+      · split_ifs at hmem with hcall h0
+        · simp only [List.mem_singleton] at hmem
+          subst hmem
+          have hs_eq : s = bLightInterVal 0 0 := by
+            funext x; cases x
+            · exact h0.1
+            · exact h0.2
+          subst hs_eq
+          refine ⟨hdom0, hdom1, ?_, ?_, _, hopOn_mem, rfl, ?_, ?_, ?_⟩
+          · rw [Machine.interleave_inv_iff]; simp [bLightAbstract, bLightConcrete, bLightInterVal]
+          · rw [Machine.interleave_inv_iff]; simp [bLightAbstract, bLightConcrete, bLightInterVal]
+          · rw [hasDomain_iff]; intro x; cases x <;> simp [hcall.1, hcall.2.1]
+          · rw [hasDomain_iff]; intro x; cases x <;> simp [hcall.2.2.1, hcall.2.2.2]
+          · dsimp only
+            rw [parBody_iff]
+            exact ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
+        · exact absurd hmem List.not_mem_nil
+        · exact absurd hmem List.not_mem_nil
+      · split_ifs at hmem with hcall h1
+        · simp only [List.mem_singleton] at hmem
+          subst hmem
+          have hs_eq : s = bLightInterVal 1 1 := by
+            funext x; cases x
+            · exact h1.1
+            · exact h1.2
+          subst hs_eq
+          refine ⟨hdom1, hdom0, ?_, ?_, _, hopOff_mem, rfl, ?_, ?_, ?_⟩
+          · rw [Machine.interleave_inv_iff]; simp [bLightAbstract, bLightConcrete, bLightInterVal]
+          · rw [Machine.interleave_inv_iff]; simp [bLightAbstract, bLightConcrete, bLightInterVal]
+          · rw [hasDomain_iff]; intro x; cases x <;> simp [hcall.1, hcall.2.1]
+          · rw [hasDomain_iff]; intro x; cases x <;> simp [hcall.2.2.1, hcall.2.2.2]
+          · dsimp only
+            rw [parBody_iff]
+            exact ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
+        · exact absurd hmem List.not_mem_nil
+        · exact absurd hmem List.not_mem_nil
+    · rintro ⟨_, _, _, _, op, hop, hname_tr, hin, hout, hbody⟩
       rw [Machine.mem_interleave_ops_iff] at hop
-      rcases hop with ⟨opA, hopA, opC, hopC, _, _, _, rfl⟩
-      simp only [bLightAbstract, bLightConcrete, Set.mem_singleton_iff] at hopA hopC
-      subst hopA; subst hopC
-      dsimp only at hbody
-      rw [parBody_iff] at hbody
-      have hcall : call.inputs .absFlag = none ∧ call.inputs .concCode = none ∧
-          call.outputs .absFlag = none ∧ call.outputs .concCode = none := by
-        rw [hasDomain_iff] at hin hout
-        refine ⟨?_, ?_, ?_, ?_⟩
-        · exact Option.not_isSome_iff_eq_none.mp (by simpa using (hin .absFlag).not.mpr (by simp))
-        · exact Option.not_isSome_iff_eq_none.mp (by simpa using (hin .concCode).not.mpr (by simp))
-        · exact Option.not_isSome_iff_eq_none.mp (by simpa using (hout .absFlag).not.mpr (by simp))
-        · exact Option.not_isSome_iff_eq_none.mp
-            (by simpa using (hout .concCode).not.mpr (by simp))
-      rw [Machine.interleave_inv_iff] at hinv hinv'
-      simp only [bLightInterSucc, hcall, and_self, ite_true]
+      rcases hop with ⟨opA, hopA, opC, hopC, hname_eq, _, _, rfl⟩
+      simp only [bLightAbstract, bLightConcrete, Set.mem_insert_iff,
+        Set.mem_singleton_iff] at hopA hopC
       have hmemA : BLightVar.absFlag ∈ bLightAbstract.vars := Finset.mem_singleton_self _
       have hmemC : BLightVar.concCode ∈ bLightConcrete.vars := Finset.mem_singleton_self _
-      rcases hbody with ⟨⟨ha0, ha1⟩ | ⟨ha1, ha0⟩, ⟨hc0, hc1⟩ | ⟨hc1, hc0⟩⟩
-      · simp only [restrict_apply_mem hmemA, restrict_apply_mem hmemC] at ha0 ha1 hc0 hc1
-        simp only [ha0, hc0, and_self, ite_true, List.mem_singleton]
+      rcases hopA with rfl | rfl <;> rcases hopC with rfl | rfl
+      · have hcall : call.inputs .absFlag = none ∧ call.inputs .concCode = none ∧
+            call.outputs .absFlag = none ∧ call.outputs .concCode = none := by
+          rw [hasDomain_iff] at hin hout
+          refine ⟨?_, ?_, ?_, ?_⟩
+          · exact Option.not_isSome_iff_eq_none.mp (by simpa using (hin .absFlag).not.mpr (by simp))
+          · exact Option.not_isSome_iff_eq_none.mp
+              (by simpa using (hin .concCode).not.mpr (by simp))
+          · exact Option.not_isSome_iff_eq_none.mp
+              (by simpa using (hout .absFlag).not.mpr (by simp))
+          · exact Option.not_isSome_iff_eq_none.mp
+              (by simpa using (hout .concCode).not.mpr (by simp))
+        dsimp only at hname_tr hbody
+        rw [parBody_iff] at hbody
+        rcases hbody with ⟨⟨ha0, ha1⟩, ⟨hc0, hc1⟩⟩
+        simp only [restrict_apply_mem hmemA, restrict_apply_mem hmemC] at ha0 ha1 hc0 hc1
+        simp only [bLightInterSucc, hcall, and_self, ite_true, ← hname_tr, ha0, hc0,
+          List.mem_singleton]
         funext x; cases x
         · exact ha1
         · exact hc1
-      · simp only [restrict_apply_mem hmemA, restrict_apply_mem hmemC] at ha0 ha1 hc0 hc1
-        have hglue := hinv.2.2
-        simp [ha0, hc1] at hglue
-      · simp only [restrict_apply_mem hmemA, restrict_apply_mem hmemC] at ha0 ha1 hc0 hc1
-        have hglue := hinv.2.2
-        simp [ha1, hc0] at hglue
-      · simp only [restrict_apply_mem hmemA, restrict_apply_mem hmemC] at ha0 ha1 hc0 hc1
-        simp only [ha1, hc1, Option.some.injEq, Nat.one_ne_zero, and_self, ite_false, ite_true,
+      · simp at hname_eq
+      · simp at hname_eq
+      · have hcall : call.inputs .absFlag = none ∧ call.inputs .concCode = none ∧
+            call.outputs .absFlag = none ∧ call.outputs .concCode = none := by
+          rw [hasDomain_iff] at hin hout
+          refine ⟨?_, ?_, ?_, ?_⟩
+          · exact Option.not_isSome_iff_eq_none.mp (by simpa using (hin .absFlag).not.mpr (by simp))
+          · exact Option.not_isSome_iff_eq_none.mp
+              (by simpa using (hin .concCode).not.mpr (by simp))
+          · exact Option.not_isSome_iff_eq_none.mp
+              (by simpa using (hout .absFlag).not.mpr (by simp))
+          · exact Option.not_isSome_iff_eq_none.mp
+              (by simpa using (hout .concCode).not.mpr (by simp))
+        dsimp only at hname_tr hbody
+        rw [parBody_iff] at hbody
+        rcases hbody with ⟨⟨ha1, ha0⟩, ⟨hc1, hc0⟩⟩
+        simp only [restrict_apply_mem hmemA, restrict_apply_mem hmemC] at ha0 ha1 hc0 hc1
+        simp only [bLightInterSucc, hcall, and_self, ite_true, ← hname_tr, ha1, hc1,
           List.mem_singleton]
         funext x; cases x
         · exact ha0
         · exact hc0
-  have htr01 : M_I.toLTS.Tr (bLightInterVal 0 0) bLightToggleCall (bLightInterVal 1 1) :=
-    (hsucc _ _ _).mp (by simp [bLightInterSucc, bLightToggleCall, bLightInterVal])
-  have htr10 : M_I.toLTS.Tr (bLightInterVal 1 1) bLightToggleCall (bLightInterVal 0 0) :=
-    (hsucc _ _ _).mp (by simp [bLightInterSucc, bLightToggleCall, bLightInterVal])
+  have htr01 : M_I.toLTS.Tr (bLightInterVal 0 0) (bLightOpCall .turnOn) (bLightInterVal 1 1) :=
+    (hsucc _ _ _).mp (by simp [bLightInterSucc, bLightOpCall, bLightInterVal])
+  have htr10 : M_I.toLTS.Tr (bLightInterVal 1 1) (bLightOpCall .turnOff) (bLightInterVal 0 0) :=
+    (hsucc _ _ _).mp (by simp [bLightInterSucc, bLightOpCall, bLightInterVal])
   have hvalI : ValidTrace M_I.toLTS rootI T_I :=
     validTrace_cons_iff.mpr ⟨htr01, validTrace_cons_iff.mpr ⟨htr10, validTrace_nil M_I.toLTS _⟩⟩
   have hproj := Machine.interleave_trace_refines_projection hdep hvalI

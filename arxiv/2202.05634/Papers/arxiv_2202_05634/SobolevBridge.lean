@@ -54,9 +54,9 @@ for `arXiv:2202.05634v1`.
 
 ## Source correspondence
 
-* `main.tex`:
-  connects `H²(ℝ)` / `C⁰([0, T), H²) ∩ C¹([0, T), H¹)` solutions with `BesselPotentialSpace`
-  curves and `C¹_b([0, t] × ℝ)` regularity.
+* `main.tex` (Lemma 2.1, lines 157–174): connects `H²(ℝ)` /
+  `C⁰([0, T), H²) ∩ C¹([0, T), H¹)` solutions with `BesselPotentialSpace` curves and
+  `C¹_b([0, t] × ℝ)` regularity.
 
 ## Formalization Notes
 
@@ -97,7 +97,7 @@ private lemma restrict_top_coordOne :
 /-! ### Pointwise Sobolev membership predicates -/
 
 /-- Pointwise membership in `H²(ℝ)` via the canonical continuous representative. -/
-@[expose] def MemH2 (f : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def MemH2 (f : ℝ → ℝ) : Prop :=
   ∃ w : TauCeti.Wkp (MeasureTheory.volume : MeasureTheory.Measure ℝ) ⊤ 2 2,
     ∀ x : ℝ, TauCeti.Wkp.toZeroAtInfty (by simp : Module.finrank ℝ ℝ < 2 * 2) w x = f x
 
@@ -108,7 +108,7 @@ private lemma restrict_top_coordOne :
   Iff.rfl
 
 /-- Pointwise membership in `H¹(ℝ)` via the canonical continuous representative. -/
-@[expose] def MemH1 (f : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def MemH1 (f : ℝ → ℝ) : Prop :=
   ∃ w : TauCeti.W1p (MeasureTheory.volume : MeasureTheory.Measure ℝ) ⊤ 2,
     ∀ x : ℝ, TauCeti.Wkp.toZeroAtInfty (by simp : Module.finrank ℝ ℝ < 2 * 1) w x = f x
 
@@ -119,7 +119,7 @@ private lemma restrict_top_coordOne :
   Iff.rfl
 
 /-- Pointwise membership in `C⁰([0, T), H²(ℝ))`. -/
-@[expose] def MemC0H2 (T : WithTop ℝ) (f : ℝ → ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def MemC0H2 (T : WithTop ℝ) (f : ℝ → ℝ → ℝ) : Prop :=
   ∃ w : ℝ → TauCeti.Wkp (MeasureTheory.volume : MeasureTheory.Measure ℝ) ⊤ 2 2,
     ContinuousOn w (TauCeti.quasilinearTimeDom T) ∧ ∀ t ∈ TauCeti.quasilinearTimeDom T, ∀ x : ℝ,
       TauCeti.Wkp.toZeroAtInfty (by simp : Module.finrank ℝ ℝ < 2 * 2) (w t) x = f t x
@@ -132,7 +132,7 @@ private lemma restrict_top_coordOne :
   Iff.rfl
 
 /-- Pointwise membership in `C¹([0, T), H¹(ℝ))`. -/
-@[expose] def MemC1H1 (T : WithTop ℝ) (f : ℝ → ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def MemC1H1 (T : WithTop ℝ) (f : ℝ → ℝ → ℝ) : Prop :=
   ∃ (w dt : ℝ → TauCeti.W1p (MeasureTheory.volume : MeasureTheory.Measure ℝ) ⊤ 2),
     ContinuousOn w (TauCeti.quasilinearTimeDom T) ∧ ContinuousOn dt (TauCeti.quasilinearTimeDom T) ∧
       (∀ t ∈ TauCeti.quasilinearTimeDom T,
@@ -287,7 +287,7 @@ theorem memH2_iff_memH2_sub_const_of_hasCompactSupport {ρ₀ : ℝ → ℝ} (c 
 /-! ### Isometric coordinate identification and `Wkp` ↔ `BesselPotentialSpace` CLMs -/
 
 /-- Canonical real linear isometry equivalence `ℝ ≃ₗᵢ[ℝ] CoordinateSpace 1`. -/
-@[expose] def coordOneEquiv : ℝ ≃ₗᵢ[ℝ] TauCeti.CoordinateSpace 1 where
+@[expose, nolint defsWithUnderscore] def coordOneEquiv : ℝ ≃ₗᵢ[ℝ] TauCeti.CoordinateSpace 1 where
   toFun := EuclideanSpace.single 0
   invFun v := v 0
   left_inv x := by simp
@@ -499,7 +499,7 @@ private def clmOfInjectiveContinuous {E F G : Type*}
 
 /-- Canonical bounded `ℝ`-linear map
 `H¹(ℝ) →L[ℝ] BesselPotentialSpace (CoordinateSpace 1) ℂ 1 2`. -/
-def wkp1ToBesselL :
+@[nolint defsWithUnderscore] def wkp1ToBesselL :
     TauCeti.W1p (MeasureTheory.volume : MeasureTheory.Measure ℝ) ⊤ 2 →L[ℝ]
       BesselPotentialSpace (TauCeti.CoordinateSpace 1) ℂ 1 2 :=
   clmOfInjectiveContinuous (fun w₁ ↦ (memSobolev_wkp1ToCoord w₁).toBesselPotentialSpace)
@@ -510,7 +510,7 @@ def wkp1ToBesselL :
 
 /-- Canonical bounded `ℝ`-linear map
 `H²(ℝ) →L[ℝ] BesselPotentialSpace (CoordinateSpace 1) ℂ 2 2`. -/
-def wkp2ToBesselL :
+@[nolint defsWithUnderscore] def wkp2ToBesselL :
     TauCeti.Wkp (MeasureTheory.volume : MeasureTheory.Measure ℝ) ⊤ 2 2 →L[ℝ]
       BesselPotentialSpace (TauCeti.CoordinateSpace 1) ℂ 2 2 :=
   clmOfInjectiveContinuous (fun w ↦ (memSobolev_wkp2ToCoord w).toBesselPotentialSpace)
@@ -549,7 +549,7 @@ private lemma h1ValueL_compCoord_of_bessel1 (z₁ : H^{1}(Coord1, ℂ)) :
 
 /-- Canonical bounded `ℝ`-linear map
 `BesselPotentialSpace (CoordinateSpace 1) ℂ 1 2 →L[ℝ] H¹(ℝ)`. -/
-def bessel1ToWkpL :
+@[nolint defsWithUnderscore] def bessel1ToWkpL :
     BesselPotentialSpace (TauCeti.CoordinateSpace 1) ℂ 1 2 →L[ℝ]
       TauCeti.W1p (MeasureTheory.volume : MeasureTheory.Measure ℝ) ⊤ 2 :=
   clmOfInjectiveContinuous (fun z₁ ↦ compCoordL (exists_wkp1_of_bessel1 z₁).choose)
@@ -615,7 +615,7 @@ private lemma bessel2_deriv_compat (z : H^{2}(Coord1, ℂ)) :
 
 /-- Canonical bounded `ℝ`-linear map
 `BesselPotentialSpace (CoordinateSpace 1) ℂ 2 2 →L[ℝ] H²(ℝ)`. -/
-def bessel2ToWkpL :
+@[nolint defsWithUnderscore] def bessel2ToWkpL :
     BesselPotentialSpace (TauCeti.CoordinateSpace 1) ℂ 2 2 →L[ℝ]
       TauCeti.Wkp (MeasureTheory.volume : MeasureTheory.Measure ℝ) ⊤ 2 2 :=
   clmOfInjectiveContinuous

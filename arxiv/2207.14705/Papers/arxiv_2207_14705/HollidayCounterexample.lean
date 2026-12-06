@@ -58,26 +58,27 @@ non-regular open set.
 
 ## Source correspondence
 
-- `Carnap_s_problem_for_IL.tex` (`\label{ex:holliday}`,
-  `\ref{topotrutha}'`, `\ref{Wes1}`–`\ref{Wes6}`): all definitions, identities, validity and
-  non-consistency results, and concrete topological counterexamples.
+- `Carnap_s_problem_for_IL.tex` (Example 2.8, topological truth definition, and equations
+  Wes1–Wes6): all definitions, identities, validity and non-consistency results, and concrete
+  topological counterexamples.
 
 ## Formalization Notes
 
-- In `\ref{Wes3}`(c) (line 495), `I^{\Omega(X)}(\to)(U, V)` is written with `I^{\Omega(X)}(\neg)`
+- In Wes3(c) (line 495), `I^{\Omega(X)}(\to)(U, V)` is written with `I^{\Omega(X)}(\neg)`
   applied to `U` instead of `V`; `hollidayTopoInterpretation` uses the intended `V`, while
   `erratum_wes3c_counterexample` refutes theorem-validity for the literal formula.
-- In `\ref{Wes4}`(c) (line 506), `g(\neg\varphi)` is written as `\neg\neg\neg g(\psi)` instead of
+- In Wes4(c) (line 506), `g(\neg\varphi)` is written as `\neg\neg\neg g(\psi)` instead of
   `\neg\neg\neg g(\varphi)`.
-- In Example `\ref{ex:holliday}`(b) (line 473), `I^{\Omega(X)} \neq I^{\Omega(X)}_{\mathrm{st}}`
-  is stated for every topological space `X`, which fails on extremally disconnected or Boolean
-  spaces such as discrete or indiscrete `Fin 2` (`erratum_ex28b_discrete_counterexample`,
-  `erratum_ex28b_indiscrete_counterexample`);
+- In Example 2.8(b) (line 473), `I^{\Omega(X)} \neq I^{\Omega(X)}_{\mathrm{st}}`
+  is stated for every topological space `X`, which fails on spaces in which every open set is
+  closed (clopen), equivalently spaces whose open-set Heyting algebra `\Omega(X)` is Boolean
+  (locally indiscrete / partition topologies, such as discrete or indiscrete `Fin 2`:
+  `erratum_ex28b_discrete_counterexample`, `erratum_ex28b_indiscrete_counterexample`);
   `hollidayTopoInterpretation_ne_standard_of_exists_nonregular` formalizes the sharp condition
   that `X` has a non-regular open set.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -106,7 +107,7 @@ section Syntax
 variable {P : Type u}
 
 /-- Embedding of `NegIntFormula P` into `IntFormula P`, translating `¬ φ` to `IntFormula.neg`. -/
-def toIntFormula : NegIntFormula P → IntFormula P
+@[expose] def toIntFormula : NegIntFormula P → IntFormula P
   | var p => .var p
   | neg φ => φ.toIntFormula.neg
   | and φ ψ => φ.toIntFormula.and ψ.toIntFormula
@@ -135,7 +136,7 @@ def toIntFormula : NegIntFormula P → IntFormula P
 
 /-- Classical semantic validity of `φ : NegIntFormula P`: `φ.toIntFormula` evaluates to `⊤` under
 every valuation into every Boolean algebra `B : Type`. -/
-def ClassicValid (φ : NegIntFormula P) : Prop :=
+@[expose] def ClassicValid (φ : NegIntFormula P) : Prop :=
   ∀ (B : Type) [BooleanAlgebra B] (v : P → B), φ.toIntFormula.eval v = ⊤
 
 /-- Definitional unfolding of `NegIntFormula.ClassicValid`. -/
@@ -200,7 +201,7 @@ namespace NegTopoInterpretation
 
 /-- Compositional evaluation of `φ : NegIntFormula P` under a topological valuation
 `v : P → TopologicalSpace.Opens X` relative to `I : NegTopoInterpretation X`. -/
-def eval {X : Type*} [TopologicalSpace X] {P : Type u} (I : NegTopoInterpretation X)
+@[expose] def eval {X : Type*} [TopologicalSpace X] {P : Type u} (I : NegTopoInterpretation X)
     (v : P → TopologicalSpace.Opens X) : NegIntFormula P → TopologicalSpace.Opens X
   | .var p => v p
   | .neg φ => I.neg (I.eval v φ)
@@ -239,7 +240,7 @@ def eval {X : Type*} [TopologicalSpace X] {P : Type u} (I : NegTopoInterpretatio
 /-- Consistency of `I : NegTopoInterpretation X` with a consequence relation `entails`: whenever
 `Γ` entails `φ` (after embedding into `IntFormula P`), every topological valuation `v` satisfies
 `⋂ ψ ∈ Γ, (I.eval v ψ : Set X) ⊆ (I.eval v φ : Set X)`. -/
-def ConsistentWith {X : Type*} [TopologicalSpace X] {P : Type u}
+@[expose] def ConsistentWith {X : Type*} [TopologicalSpace X] {P : Type u}
     (I : NegTopoInterpretation X) (entails : Set (IntFormula P) → IntFormula P → Prop) : Prop :=
   ∀ (Γ : Set (NegIntFormula P)) (φ : NegIntFormula P),
     entails (NegIntFormula.toIntFormula '' Γ) φ.toIntFormula →
@@ -260,7 +261,7 @@ end NegTopoInterpretation
 
 /-- The standard topological interpretation on `TopologicalSpace.Opens X`, interpreting `¬`, `∧`,
 `∨`, `→` by Heyting pseudocomplement `Uᶜ`, meet `⊓`, join `⊔`, and Heyting implication `⇨`. -/
-def standardNegTopoInterpretation (X : Type*) [TopologicalSpace X] :
+@[expose] def standardNegTopoInterpretation (X : Type*) [TopologicalSpace X] :
     NegTopoInterpretation X where
   neg U := Uᶜ
   and U V := U ⊓ V
@@ -326,7 +327,7 @@ theorem coe_eval_standardNegTopo_neg_neg_neg {X : Type*} [TopologicalSpace X] {P
 
 /-- Double-negation regularization `Uᶜᶜ` on `TopologicalSpace.Opens X`, whose underlying set is
 `interior (closure (U : Set X))`. -/
-def regOpen {X : Type*} [TopologicalSpace X] (U : TopologicalSpace.Opens X) :
+@[expose] def regOpen {X : Type*} [TopologicalSpace X] (U : TopologicalSpace.Opens X) :
     TopologicalSpace.Opens X :=
   Uᶜᶜ
 
@@ -342,7 +343,8 @@ def regOpen {X : Type*} [TopologicalSpace X] (U : TopologicalSpace.Opens X) :
 
 /-- Holliday's topological interpretation on `TopologicalSpace.Opens X`, regularizing conjunctions
 and negations via `regOpen` and interpreting `→` and `∨` classically from `∧` and `¬`. -/
-def hollidayTopoInterpretation (X : Type*) [TopologicalSpace X] : NegTopoInterpretation X where
+@[expose] def hollidayTopoInterpretation (X : Type*) [TopologicalSpace X] :
+    NegTopoInterpretation X where
   neg U := (regOpen U)ᶜ
   and U V := regOpen U ⊓ regOpen V
   imp U V := (regOpen (regOpen U ⊓ regOpen (regOpen V)ᶜ))ᶜ
@@ -429,7 +431,7 @@ private lemma regOpen_neg {X : Type*} [TopologicalSpace X]
 
 /-- Holliday's negative translation `g : NegIntFormula P → NegIntFormula P`, fixing atomic variables
 and inserting double/triple negations corresponding to `hollidayTopoInterpretation`. -/
-def NegIntFormula.hollidayTrans {P : Type u} : NegIntFormula P → NegIntFormula P
+@[expose] def NegIntFormula.hollidayTrans {P : Type u} : NegIntFormula P → NegIntFormula P
   | .var p => .var p
   | .and φ ψ => φ.hollidayTrans.neg.neg.and ψ.hollidayTrans.neg.neg
   | .neg φ => φ.hollidayTrans.neg.neg.neg
@@ -639,7 +641,7 @@ theorem hollidayTopoInterpretation_real_ne_standard :
 
 /-- The Alexandroff (Sierpiński) upper-set topology on `Fin 2`, whose open sets are the upward
 closed subsets `{s : Set (Fin 2) | IsUpperSet s}`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def alexandroffFin2 : TopologicalSpace (Fin 2) where
   IsOpen s := IsUpperSet s
   isOpen_univ := isUpperSet_univ
@@ -744,7 +746,7 @@ theorem not_consistentWith_hollidayTopo_real {P : Type u} [Nonempty P] :
 /-- Literal implication clause from the source
 (`I^{\Omega(X)}(\neg)(I^{\Omega(X)}(\land)(I^{\Omega(X)}(\neg)(U), V))`),
 which applies `I^{\Omega(X)}(\neg)` to `U` rather than `V`. -/
-def literalWes3cImp (X : Type*) [TopologicalSpace X]
+@[expose] def literalWes3cImp (X : Type*) [TopologicalSpace X]
     (U V : TopologicalSpace.Opens X) : TopologicalSpace.Opens X :=
   (hollidayTopoInterpretation X).neg
     ((hollidayTopoInterpretation X).and ((hollidayTopoInterpretation X).neg U) V)
@@ -759,7 +761,8 @@ def literalWes3cImp (X : Type*) [TopologicalSpace X]
 
 /-- Topological interpretation obtained by using the literal implication clause `literalWes3cImp X`
 in place of `(hollidayTopoInterpretation X).imp`. -/
-def literalWes3cInterpretation (X : Type*) [TopologicalSpace X] : NegTopoInterpretation X where
+@[expose] def literalWes3cInterpretation (X : Type*) [TopologicalSpace X] :
+    NegTopoInterpretation X where
   neg := (hollidayTopoInterpretation X).neg
   and := (hollidayTopoInterpretation X).and
   or := (hollidayTopoInterpretation X).or

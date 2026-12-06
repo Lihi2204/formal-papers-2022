@@ -54,17 +54,17 @@ Section III and Section III-A of `arXiv:2209.06760v1`.
 
 ## Source correspondence
 
-- `\label{eqn:cna082}`: `modeStateTrajectory`, `modeOutputTrajectory`, `modeMeanState`,
+- Eq. (11): `modeStateTrajectory`, `modeOutputTrajectory`, `modeMeanState`,
   `modeMeanState_eq_pow_add_sum`, `vecMean_modeStateTrajectory`, `vecMean_modeOutputTrajectory`,
   `stateCrossCov`, `stateCrossCov_of_ge`, `transpose_stateCrossCov`,
   `cov_modeStateTrajectory_eq_stateCrossCov`, `vecCov_modeStateTrajectory`.
-- `\label{eqn:outpput}`–`\label{eqn:22}`: `stackedOutputMean`, `outputCrossCov`,
+- Eqs. (18)–(21): `stackedOutputMean`, `outputCrossCov`,
   `outputCrossCov_of_eq`, `outputCrossCov_of_ne`, `cov_modeOutputTrajectory_eq_outputCrossCov`,
   `vecCov_modeOutputTrajectory`, `stackedOutputCov`, `posDef_stackedOutputCov`,
   `stackedModeOutputTrajectory`, `hasLaw_stackedModeOutputTrajectory`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix MeasureTheory ProbabilityTheory TauCeti TauCeti.Probability WithLp
 open scoped RealInnerProductSpace
@@ -86,12 +86,12 @@ def modeStateTrajectory {nx nu nz Ω : Type*} [Fintype nx] [DecidableEq nx] [Fin
 lemma modeStateTrajectory_def {nx nu nz Ω : Type*} [Fintype nx] [DecidableEq nx] [Fintype nu]
     (M : DiscreteStateSpace nx nu nz) (u : ℕ → nu → ℝ) (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nx → ℝ) :
     modeStateTrajectory M u x₀ w =
-      stateTrajectory (fun _ ↦ M.A) (fun _ ↦ M.B) u (fun _ ↦ 1) x₀ w := rfl
+      stateTrajectory (fun _ ↦ M.A) (fun _ ↦ M.B) u (fun _ ↦ 1) x₀ w := by rfl
 
 @[simp, grind =]
 lemma modeStateTrajectory_zero {nx nu nz Ω : Type*} [Fintype nx] [DecidableEq nx] [Fintype nu]
     (M : DiscreteStateSpace nx nu nz) (u : ℕ → nu → ℝ) (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nx → ℝ) :
-    modeStateTrajectory M u x₀ w 0 = x₀ := rfl
+    modeStateTrajectory M u x₀ w 0 = x₀ := by rfl
 
 @[simp, grind =]
 lemma modeStateTrajectory_succ {nx nu nz Ω : Type*} [Fintype nx] [DecidableEq nx] [Fintype nu]
@@ -99,7 +99,7 @@ lemma modeStateTrajectory_succ {nx nu nz Ω : Type*} [Fintype nx] [DecidableEq n
     (k : ℕ) (ω : Ω) :
     modeStateTrajectory M u x₀ w (k + 1) ω =
       M.A *ᵥ modeStateTrajectory M u x₀ w k ω + M.B *ᵥ u k + w k ω := by
-  rw [modeStateTrajectory_def, stateTrajectory_succ, one_mulVec]
+  rw [modeStateTrajectory_def M, stateTrajectory_succ, one_mulVec]
 
 /-- Sample output trajectory $y_{k|i}(\omega) = C_i x_{k|i}(\omega) + v_k(\omega)$. -/
 def modeOutputTrajectory {nx nu nz Ω : Type*} [Fintype nx] [DecidableEq nx] [Fintype nu]
@@ -112,14 +112,14 @@ lemma modeOutputTrajectory_def {nx nu nz Ω : Type*} [Fintype nx] [DecidableEq n
     (M : DiscreteStateSpace nx nu nz) (u : ℕ → nu → ℝ) (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nx → ℝ)
     (v : ℕ → Ω → nz → ℝ) :
     modeOutputTrajectory M u x₀ w v =
-      fun k ω ↦ M.C *ᵥ modeStateTrajectory M u x₀ w k ω + v k ω := rfl
+      fun k ω ↦ M.C *ᵥ modeStateTrajectory M u x₀ w k ω + v k ω := by rfl
 
 @[simp, grind =]
 lemma modeOutputTrajectory_apply {nx nu nz Ω : Type*} [Fintype nx] [DecidableEq nx] [Fintype nu]
     (M : DiscreteStateSpace nx nu nz) (u : ℕ → nu → ℝ) (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nx → ℝ)
     (v : ℕ → Ω → nz → ℝ) (k : ℕ) (ω : Ω) (j : nz) :
     modeOutputTrajectory M u x₀ w v k ω j =
-      (M.C *ᵥ modeStateTrajectory M u x₀ w k ω) j + v k ω j := rfl
+      (M.C *ᵥ modeStateTrajectory M u x₀ w k ω) j + v k ω j := by rfl
 
 /-- Deterministic mean state trajectory $\bar{x}_{k|i}$ evolving via
 $\bar{x}_{0|i} = \mathrm{mean0}$ and $\bar{x}_{k+1|i} = A_i \bar{x}_{k|i} + B_i u_k$. -/
@@ -132,17 +132,18 @@ def modeMeanState {nx nu nz : Type*} [Fintype nx] [Fintype nu]
 lemma modeMeanState_def {nx nu nz : Type*} [Fintype nx] [Fintype nu]
     (M : DiscreteStateSpace nx nu nz) (u : ℕ → nu → ℝ) :
     modeMeanState M u = Nat.rec M.mean0 (fun k xk ↦ M.A *ᵥ xk + M.B *ᵥ u k) := by
+  have _ := M
   funext k; induction k with | zero => rfl | succ k ih => simp [modeMeanState, ih]
 
 @[simp, grind =]
 lemma modeMeanState_zero {nx nu nz : Type*} [Fintype nx] [Fintype nu]
     (M : DiscreteStateSpace nx nu nz) (u : ℕ → nu → ℝ) :
-    modeMeanState M u 0 = M.mean0 := rfl
+    modeMeanState M u 0 = M.mean0 := by rfl
 
 @[simp, grind =]
 lemma modeMeanState_succ {nx nu nz : Type*} [Fintype nx] [Fintype nu]
     (M : DiscreteStateSpace nx nu nz) (u : ℕ → nu → ℝ) (k : ℕ) :
-    modeMeanState M u (k + 1) = M.A *ᵥ modeMeanState M u k + M.B *ᵥ u k := rfl
+    modeMeanState M u (k + 1) = M.A *ᵥ modeMeanState M u k + M.B *ᵥ u k := by rfl
 
 /-- Closed-form convolution sum for the mean state $\bar{x}_{k|i}$:
 $\bar{x}_{k|i} = A_i^k \bar{x}_{0|i} + \sum_{j=0}^{k-1} A_i^{k - 1 - j} B_i u_j$. -/
@@ -230,7 +231,7 @@ def stateCrossCov {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
 lemma stateCrossCov_def {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
     (M : DiscreteStateSpace nx nu nz) (k l : ℕ) :
     stateCrossCov M k l = (M.A ^ k) * M.cov0 * (M.A ^ l)ᵀ +
-      ∑ m ∈ Finset.range (min k l), (M.A ^ (k - 1 - m)) * M.covW * (M.A ^ (l - 1 - m))ᵀ := rfl
+      ∑ m ∈ Finset.range (min k l), (M.A ^ (k - 1 - m)) * M.covW * (M.A ^ (l - 1 - m))ᵀ := by rfl
 
 /-- When $l \le k$, $\min(k, l)$ in `stateCrossCov` reduces to $l$, so the sum ranges over
 $0 \le m < l$. -/
@@ -407,7 +408,7 @@ lemma outputCrossCov_def {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
     (M : DiscreteStateSpace nx nu nz) (k l : ℕ) :
     outputCrossCov M k l =
       if k = l then M.C * stateCrossCov M k l * M.Cᵀ + M.covV
-      else M.C * stateCrossCov M k l * M.Cᵀ := rfl
+      else M.C * stateCrossCov M k l * M.Cᵀ := by rfl
 
 @[simp, grind =]
 lemma outputCrossCov_of_eq {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
@@ -498,12 +499,12 @@ def stackedOutputMean {nx nu nz : Type*} [Fintype nx] [Fintype nu]
 /-- Definitional unfolding of `stackedOutputMean`. -/
 lemma stackedOutputMean_def {nx nu nz : Type*} [Fintype nx] [Fintype nu]
     (M : DiscreteStateSpace nx nu nz) (N : ℕ) (u : ℕ → nu → ℝ) :
-    stackedOutputMean M N u = fun p ↦ (M.C *ᵥ modeMeanState M u p.1.val) p.2 := rfl
+    stackedOutputMean M N u = fun p ↦ (M.C *ᵥ modeMeanState M u p.1.val) p.2 := by rfl
 
 @[simp, grind =]
 lemma stackedOutputMean_apply {nx nu nz : Type*} [Fintype nx] [Fintype nu]
     (M : DiscreteStateSpace nx nu nz) (N : ℕ) (u : ℕ → nu → ℝ) (p : Fin (N + 1) × nz) :
-    stackedOutputMean M N u p = (M.C *ᵥ modeMeanState M u p.1.val) p.2 := rfl
+    stackedOutputMean M N u p = (M.C *ᵥ modeMeanState M u p.1.val) p.2 := by rfl
 
 /-- Stacked horizon output covariance matrix $\Sigma_{y|i}$ of dimension
 `((N + 1) × nz) × ((N + 1) × nz)` assembling all blocks $\Sigma_{y,(k,l)|i}$ for
@@ -516,12 +517,12 @@ def stackedOutputCov {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
 /-- Definitional unfolding of `stackedOutputCov`. -/
 lemma stackedOutputCov_def {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
     (M : DiscreteStateSpace nx nu nz) (N : ℕ) :
-    stackedOutputCov M N = Matrix.of fun p q ↦ outputCrossCov M p.1.val q.1.val p.2 q.2 := rfl
+    stackedOutputCov M N = Matrix.of fun p q ↦ outputCrossCov M p.1.val q.1.val p.2 q.2 := by rfl
 
 @[simp, grind =]
 lemma stackedOutputCov_apply {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
     (M : DiscreteStateSpace nx nu nz) (N : ℕ) (p q : Fin (N + 1) × nz) :
-    stackedOutputCov M N p q = outputCrossCov M p.1.val q.1.val p.2 q.2 := rfl
+    stackedOutputCov M N p q = outputCrossCov M p.1.val q.1.val p.2 q.2 := by rfl
 
 private lemma stackedOutputCov_eq_decomp {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
     (M : DiscreteStateSpace nx nu nz) (N : ℕ) :
@@ -643,7 +644,7 @@ lemma stackedModeOutputTrajectory_def {nx nu nz Ω : Type*} [Fintype nx] [Decida
     [Fintype nu] (M : DiscreteStateSpace nx nu nz) (N : ℕ) (u : ℕ → nu → ℝ)
     (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nx → ℝ) (v : ℕ → Ω → nz → ℝ) :
     stackedModeOutputTrajectory M N u x₀ w v =
-      fun ω p ↦ modeOutputTrajectory M u x₀ w v p.1.val ω p.2 := rfl
+      fun ω p ↦ modeOutputTrajectory M u x₀ w v p.1.val ω p.2 := by rfl
 
 @[simp, grind =]
 lemma stackedModeOutputTrajectory_apply {nx nu nz Ω : Type*} [Fintype nx] [DecidableEq nx]
@@ -651,7 +652,7 @@ lemma stackedModeOutputTrajectory_apply {nx nu nz Ω : Type*} [Fintype nx] [Deci
     (x₀ : Ω → nx → ℝ) (w : ℕ → Ω → nx → ℝ) (v : ℕ → Ω → nz → ℝ)
     (ω : Ω) (p : Fin (N + 1) × nz) :
     stackedModeOutputTrajectory M N u x₀ w v ω p =
-      modeOutputTrajectory M u x₀ w v p.1.val ω p.2 := rfl
+      modeOutputTrajectory M u x₀ w v p.1.val ω p.2 := by rfl
 
 private noncomputable def modeStateStepCLM {nx : Type*} [Fintype nx] [DecidableEq nx]
     (A : Matrix nx nx ℝ) (M : ℕ) (t : ℕ) :
@@ -912,5 +913,9 @@ theorem hasLaw_stackedModeOutputTrajectory.{u} {nx nu nz : Type u} {Ω : Type*} 
       WithLp.ofLp_toLp, star_trivial, dotProduct_comm]
 
 end TrajectoriesAndMoments
+
+attribute [nolint defsWithUnderscore]
+  modeStateTrajectory modeOutputTrajectory modeMeanState stateCrossCov outputCrossCov
+  stackedOutputMean stackedOutputCov stackedModeOutputTrajectory
 
 end Papers.arxiv_2209_06760

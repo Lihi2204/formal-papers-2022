@@ -21,7 +21,7 @@ import Papers.arxiv_2209_02873.BenchmarkNormY
 import Papers.arxiv_2209_02873.InverseNormBounds
 
 /-!
-# Benchmark Gram-Matrix Gershgorin Lower Bound (`\label{eq:normx}`, Table 2)
+# Benchmark Gram-Matrix Gershgorin Lower Bound (Eq. (56), Table 2)
 
 Exact minimum `rowDomMargin` of `gramMatX paperBenchmarkPDE N dv` for all `N ≥ 6` and `dv > 0`
 (attained at `l = N - 4`, `u = 2N - 3`), yielding the all-`N` Gershgorin inverse-norm upper
@@ -35,7 +35,7 @@ bound `‖X⁻¹‖ ≤ (Real.sqrt (benchmarkGramMarginLB N dv))⁻¹` used in T
 ## Source correspondence
 
 * `revision_1.tex` (`arXiv:2209.02873v1`), Section 5:
-  - `\label{eq:normx}` and Table 2 -> `benchmarkGramMarginLB`,
+  - Eq. (56) and Table 2 -> `benchmarkGramMarginLB`,
     `rowDomMargin_gramMatX_paperBenchmarkPDE_ge`, `l2_opNorm_inv_paperBenchmarkPDE_le`.
 
 ## Formalization Notes
@@ -49,7 +49,7 @@ namespace Papers.arxiv_2209_02873
 
 open scoped BigOperators Matrix Matrix.Norms.L2Operator
 
-/-! ### 3. Sharp Gram-Matrix Gershgorin Lower Bound (`\label{eq:normx}`, Table 2) -/
+/-! ### 3. Sharp Gram-Matrix Gershgorin Lower Bound (Eq. (56), Table 2) -/
 
 section BenchmarkGramMargin
 

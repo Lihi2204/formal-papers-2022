@@ -23,58 +23,71 @@ See README.md.
 
 public import Papers.arxiv_2203_08747.VariationalExistence
 
+import Mathlib.Analysis.Real.Pi.Bounds
+
 /-!
 # Boundary Lower Bound and Interior Comparison Estimates for the Constrained Energy
 
-This module formalizes Lemmas 4.6 (, `\eqref{4d}`) and 4.7 of Hu
-(`arXiv:2203.08747v1`):
-1. **Boundary lower bound on $\partial\mathscr{A}$ (, `\eqref{4d}`)**: for any
+This module formalizes Lemmas 4.6 (Eq. (4.50)) and 4.7 of Hu (`arXiv:2203.08747v1`):
+1. **Boundary lower bound on $\partial\mathscr{A}$ (Lemma 4.6, Eq. (4.50))**: for any
    $\mathbf{w} \in \mathscr{A} \setminus \mathscr{A}^\circ$,
    $$J(\mathbf{w}) \ge \frac{|V|\lambda}{2} \min_{1 \le i \le n}\left\{\frac{R_i}{P_i}\right\}
    - C\bigl(1 + |\ln \lambda| + \sqrt{\lambda}\bigr),$$
    with a constant $C \ge 0$ independent of $\lambda > 0$.
-2. **Interior comparison estimate**: for sufficiently large $\lambda$, the zero-mean
+2. **Interior comparison estimate (Lemma 4.7)**: for sufficiently large $\lambda$, the zero-mean
    reference configuration $\mathbf{w}^* = -\mathbf{u}^0$ belongs to $\mathscr{A}^\circ$ and
-   satisfies $J(\mathbf{w}^*) < J(\mathbf{w}') - 1$ for every
-   $\mathbf{w}' \in \mathscr{A} \setminus \mathscr{A}^\circ$ (as well as along the asymptotic
-   Abelian family $w_{i,r} = v_{i,r} - c_{i,r} \to -u_i^0$ from Proposition 2.8).
+   satisfies $J(\mathbf{w}^*) + 1 < J(\mathbf{w}')$ for every
+   $\mathbf{w}' \in \mathscr{A} \setminus \mathscr{A}^\circ$.
 
 ## Main declarations
 
 - `minRatioRDivP`, `minRatioRDivP_def`, `minRatioRDivP_pos`, `minRatioRDivP_le`.
 - `boundary_momentA1_mul_rootT_le`, `boundary_lower_bound_energyAlongRoot`,
-  `boundary_lower_bound_constrainedEnergyJ`, `sInf_boundary_constrainedEnergyJ_ge`.
+  `boundary_lower_bound_constrainedEnergyJ`, `sInf_boundary_constrainedEnergyJ_ge`,
+  `boundary_log_counterexample`, `empty_boundary_single_vertex_sInf_counterexample`.
 - `interiorRefW`, `interiorRefW_mem_zeroMean`, `momentA1_interiorRefW`, `momentA2_interiorRefW`,
   `interiorRefW_mem_admissibleInteriorA`, `interiorRefW_rootT_ge`,
   `interiorRefW_constrainedEnergyJ_le`.
-- `exists_interior_strict_below_boundary`, `exists_abelianApprox_strict_below_boundary`.
+- `exists_interior_strict_below_boundary`.
 
 ## Source correspondence
 
 Formalizes the boundary and interior barrier estimates of Section 4 of `arXiv:2203.08747v1`:
-- Lemma 4.6 (, `\eqref{4d}`, lines 649–683);
-- Lemma 4.7 (, lines 685–765).
+- Lemma 4.6 (Eq. (4.50), `main.tex:649-683`);
+- Lemma 4.7 (`main.tex:685-765`).
 
 ## Formalization Notes
 
-None.
+- **Absolute value $|\ln \lambda|$ in Lemma 4.6 (`main.tex:649-655`)**: Lemma 4.6 writes
+  $-C(1 + \ln \lambda + \sqrt{\lambda})$ without restricting to $\lambda \ge 1$. For small
+  $0 < \lambda < 1$, $1 + \ln \lambda + \sqrt{\lambda} < 0$, so
+  $-C(1 + \ln \lambda + \sqrt{\lambda}) > 0$ fails on boundary configurations of negative energy
+  (witnessed by `boundary_log_counterexample`). Replacing $\ln \lambda$ by $|\ln \lambda|$ agrees
+  with the paper for $\lambda \ge 1$ and holds for all $\lambda > 0$.
+- **Nonempty-boundary guard in `sInf_boundary_constrainedEnergyJ_ge`**: In Lean's `Real.sInf`,
+  taking `sInf` of an empty set evaluates to `0`. On a single-vertex graph ($|V| = 1$) with
+  $\lambda > \lambda_0$, $H^0(V) = \{0\}$ lies strictly inside $\mathscr{A}^\circ$, so
+  $\partial\mathscr{A} = \mathscr{A} \setminus \mathscr{A}^\circ = \emptyset$ and the unguarded
+  `sInf` lower bound fails for large $\lambda$ (witnessed by
+  `empty_boundary_single_vertex_sInf_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08747
 
 open Matrix Filter Topology Set
 open scoped Matrix
 
-/-! ### Boundary Lower Bound on `\partial\mathscr{A}` (, `\eqref{4d}`) -/
+/-! ### Boundary Lower Bound on $\partial\mathscr{A}$ (Lemma 4.6, Eq. (4.50)) -/
 
 section BoundaryLowerBound
 
 variable {V : Type*} [Fintype V] {n : ℕ}
 
 /-- Minimum ratio $\min_{1 \le i \le n} (R_i / P_i)$ for `0 < n`. -/
-noncomputable def minRatioRDivP (hn : 0 < n) (K : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def minRatioRDivP (hn : 0 < n) (K : Matrix (Fin n) (Fin n) ℝ)
+    (P : Fin n → ℝ) : ℝ :=
   Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) fun i : Fin n ↦
     rowSumInvKT K i / P i
 
@@ -93,8 +106,8 @@ theorem minRatioRDivP_le (hn : 0 < n) (K : Matrix (Fin n) (Fin n) ℝ) (P : Fin 
     minRatioRDivP hn K P ≤ rowSumInvKT K i / P i :=
   Finset.inf'_le _ (Finset.mem_univ i)
 
-/-- **Boundary moment bound `\eqref{115}`**: if $\mathbf{w} \in \mathscr{A}$ saturates
-`\eqref{69}` at index $i_0$, then any positive fixed point $\mathbf{t} = \mathbf{f}(1, \mathbf{t})$
+/-- **Boundary moment bound Eq. (4.53)**: if $\mathbf{w} \in \mathscr{A}$ saturates
+Eq. (4.12) at index $i_0$, then any positive fixed point $\mathbf{t} = \mathbf{f}(1, \mathbf{t})$
 satisfies
 $$a_{i_0}(w_{i_0}) t_{i_0} \le
 (Q^{-1})_{i_0 i_0} \frac{4 P_{i_0} R_{i_0} b_{i_0} \alpha_{i_0 i_0}}{\lambda}
@@ -324,7 +337,7 @@ theorem boundary_momentA1_mul_rootT_le {G : SimpleGraph V} (hG : G.Connected)
                 ring
             _ = _ := by rw [hsqrt]
 
-/-- **Boundary lower bound along any constraint root (, `\eqref{4d}`)**: there exists
+/-- **Boundary lower bound along any constraint root (Lemma 4.6, Eq. (4.50))**: there exists
 a constant $C \ge 0$ independent of $\lambda > 0$ such that for every $\lambda > 0$, every
 $\mathbf{w} \in \mathscr{A} \setminus \mathscr{A}^\circ$, and every positive fixed point
 $\mathbf{t} = \mathbf{f}(1, \mathbf{t})$,
@@ -490,7 +503,7 @@ theorem boundary_lower_bound_energyAlongRoot {G : SimpleGraph V} (hG : G.Connect
   rw [hexpandC]
   linarith
 
-/-- **Boundary lower bound for `constrainedEnergyJ` (, `\eqref{4d}`)**: there exists
+/-- **Boundary lower bound for `constrainedEnergyJ` (Lemma 4.6, Eq. (4.50))**: there exists
 $C \ge 0$ independent of $\lambda > 0$ such that for all $\lambda > 0$ and all
 $\mathbf{w} \in \mathscr{A} \setminus \mathscr{A}^\circ$,
 $$J(\mathbf{w}) \ge \frac{|V| \lambda}{2} \min_{1 \le i \le n}\left\{\frac{R_i}{P_i}\right\}
@@ -511,7 +524,7 @@ theorem boundary_lower_bound_constrainedEnergyJ {G : SimpleGraph V} (hG : G.Conn
   obtain ⟨hpos, hfix⟩ := constraintRootT_spec hG hμ hK hlam hw_
   exact hbnd hlam hw_ hbd hpos hfix
 
-/-- Infimum form of `\eqref{4d}` on the nonempty boundary
+/-- Infimum form of Eq. (4.50) on the nonempty boundary
 $\partial\mathscr{A} = \mathscr{A} \setminus \mathscr{A}^\circ$. -/
 theorem sInf_boundary_constrainedEnergyJ_ge {G : SimpleGraph V} (hG : G.Connected)
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w)
@@ -530,6 +543,153 @@ theorem sInf_boundary_constrainedEnergyJ_ge {G : SimpleGraph V} (hG : G.Connecte
   rintro _ ⟨w_, ⟨hw_, hbd⟩, rfl⟩
   exact hbnd hlam hw_ hbd
 
+/-- **Counterexample to Lemma 4.6 (`main.tex:652`) without `|Real.log lam|` for `0 < lam < 1`**:
+on the connected 2-vertex graph `K₂` with `μ ≡ 1000`, `N = (2)`, and `lam = 16π / 1000 < 1`,
+`0 ∈ admissibleSetA \ admissibleInteriorA`, yet for every `C ≥ 0`, the unguarded boundary
+lower bound `(graphVolume μ * lam / 2) * minRatioRDivP - C * (1 + Real.log lam + Real.sqrt lam) ≤
+J(0)` fails. -/
+theorem boundary_log_counterexample :
+    let G : SimpleGraph (Fin 2) := ⊤
+    let μ : Fin 2 → ℝ := fun _ ↦ 1000
+    let w : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ 1
+    let P : Fin 1 → ℝ := fun _ ↦ 1
+    let N : Fin 1 → ℕ := fun _ ↦ 2
+    let p : ∀ i : Fin 1, Fin (N i) → Fin 2 := fun _ j ↦ ⟨j.1, j.2⟩
+    let lam : ℝ := 16 * Real.pi / 1000
+    let w_ : Fin 1 → Fin 2 → ℝ := 0
+    G.Connected ∧ IsPosVertexMeasure μ ∧ G.IsPosEdgeWeight w ∧ 0 < lam ∧ lam < 1 ∧
+      w_ ∈ admissibleSetA G μ w cartanA1 P N p lam ∧
+      w_ ∉ admissibleInteriorA G μ w cartanA1 P N p lam ∧
+      ∀ C : ℝ, 0 ≤ C →
+        constrainedEnergyJ G μ w cartanA1 cartanA1 P N p lam w_ <
+          (graphVolume μ * lam / 2) * minRatioRDivP (by norm_num : 0 < 1) cartanA1 P -
+            C * (1 + Real.log lam + Real.sqrt lam) := by
+  dsimp only
+  obtain ⟨hG, hμ, hw, hlam, hvol, hw_mem, hw_not_int, _, hJ_neg, hlog_lam, hsqrt_lam⟩ :=
+    large_volume_boundary_zero_profile_eval
+  have hlam_lt1 : 16 * Real.pi / 1000 < 1 := by linarith [Real.pi_lt_four]
+  refine ⟨hG, hμ, hw, hlam, hlam_lt1, hw_mem, hw_not_int, fun C hC ↦ ?_⟩
+  have hmin_pos : 0 < minRatioRDivP (by norm_num : 0 < 1) cartanA1 (fun _ : Fin 1 ↦ (1 : ℝ)) :=
+    minRatioRDivP_pos (by norm_num) isCartanDecomposition_cartanA1
+  have hterm1 : 0 ≤ (graphVolume (fun _ : Fin 2 ↦ (1000 : ℝ)) * (16 * Real.pi / 1000) / 2) *
+      minRatioRDivP (by norm_num : 0 < 1) cartanA1 (fun _ : Fin 1 ↦ (1 : ℝ)) := by
+    rw [hvol]
+    exact mul_nonneg (by positivity) hmin_pos.le
+  have hterm2 : C * (1 + Real.log (16 * Real.pi / 1000) +
+      Real.sqrt (16 * Real.pi / 1000)) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos hC (by linarith)
+  linarith
+
+/-- **Counterexample showing the nonempty-boundary guard is required in
+`sInf_boundary_constrainedEnergyJ_ge`**: on the connected single-vertex graph `Fin 1` with
+`μ ≡ 1`, `N = (1)`, and `K = (2)`, for every `C : ℝ` there exists `lam > 0` with empty boundary
+`∂A = ∅` (so `sInf (J '' ∂A) = 0`), while the lower-bound expression exceeds `0`. -/
+theorem empty_boundary_single_vertex_sInf_counterexample :
+    let G : SimpleGraph (Fin 1) := ⊥
+    let μ : Fin 1 → ℝ := fun _ ↦ 1
+    let w : Fin 1 → Fin 1 → ℝ := fun _ _ ↦ 1
+    let P : Fin 1 → ℝ := fun _ ↦ 1
+    let N : Fin 1 → ℕ := fun _ ↦ 1
+    let p : ∀ i : Fin 1, Fin (N i) → Fin 1 := fun _ _ ↦ 0
+    G.Connected ∧ IsPosVertexMeasure μ ∧ G.IsPosEdgeWeight w ∧
+      ∀ C : ℝ, ∃ lam : ℝ, 0 < lam ∧
+        admissibleSetA G μ w cartanA1 P N p lam \
+          admissibleInteriorA G μ w cartanA1 P N p lam = ∅ ∧
+        sInf (constrainedEnergyJ G μ w cartanA1 cartanA1 P N p lam ''
+          (admissibleSetA G μ w cartanA1 P N p lam \
+            admissibleInteriorA G μ w cartanA1 P N p lam)) <
+          (graphVolume μ * lam / 2) * minRatioRDivP (by norm_num : 0 < 1) cartanA1 P -
+            C * (1 + |Real.log lam| + Real.sqrt lam) := by
+  dsimp only
+  have hG : (⊥ : SimpleGraph (Fin 1)).Connected :=
+    ⟨fun x y ↦ by rw [Subsingleton.elim x y]⟩
+  have hμ : IsPosVertexMeasure (fun _ : Fin 1 ↦ (1 : ℝ)) := fun _ ↦ one_pos
+  have hw : (⊥ : SimpleGraph (Fin 1)).IsPosEdgeWeight (fun _ _ : Fin 1 ↦ (1 : ℝ)) :=
+    ⟨fun _ _ _ ↦ one_pos, fun _ _ ↦ rfl⟩
+  refine ⟨hG, hμ, hw, fun C ↦ ?_⟩
+  let M_c : ℝ := max C 0
+  let lam : ℝ := max (32 * Real.pi) ((12 * M_c + 1) ^ 2)
+  have hlam_ge1 : 1 ≤ lam :=
+    le_trans (by nlinarith [show 0 ≤ M_c from le_max_right C 0]) (le_max_right _ _)
+  have hlam_pos : 0 < lam := lt_of_lt_of_le one_pos hlam_ge1
+  have hlam_gt : 16 * Real.pi < lam :=
+    lt_of_lt_of_le (by linarith [Real.pi_pos]) (le_max_left _ _)
+  have hvol : graphVolume (fun _ : Fin 1 ↦ (1 : ℝ)) = 1 := by simp [graphVolume_def]
+  have hinv : cartanA1⁻¹ = Matrix.of fun _ _ ↦ (2⁻¹ : ℝ) := by
+    apply inv_eq_right_inv
+    ext i j; fin_cases i; fin_cases j; norm_num [cartanA1_def, Matrix.mul_apply]
+  have hR0 : rowSumInvKT cartanA1 0 = 1 / 2 := by
+    have hT : cartanA1ᵀ = cartanA1 := by ext i j; simp [cartanA1_def]
+    simp [rowSumInvKT_def, hT, hinv]
+  have hmin : minRatioRDivP (by norm_num : 0 < 1) cartanA1 (fun _ : Fin 1 ↦ (1 : ℝ)) = 1 / 2 := by
+    rw [minRatioRDivP_def]
+    simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.inf'_singleton, hR0, div_one]
+  have hempty : admissibleSetA (⊥ : SimpleGraph (Fin 1)) (fun _ ↦ 1) (fun _ _ ↦ 1)
+      cartanA1 (fun _ ↦ 1) (fun _ ↦ 1) (fun _ _ ↦ 0) lam \
+      admissibleInteriorA (⊥ : SimpleGraph (Fin 1)) (fun _ ↦ 1) (fun _ _ ↦ 1)
+        cartanA1 (fun _ ↦ 1) (fun _ ↦ 1) (fun _ _ ↦ 0) lam = ∅ := by
+    ext w_
+    simp only [Set.mem_sdiff, Set.mem_empty_iff_false, iff_false, not_and, not_not]
+    intro hw_mem
+    refine ⟨hw_mem.1, fun i ↦ ?_⟩
+    rcases Subsingleton.elim i 0 with rfl
+    have hw0 : w_ 0 = 0 := by
+      ext x
+      rcases Subsingleton.elim x 0 with rfl
+      have hz := hw_mem.1 0
+      simpa [mem_zeroMeanSubspace_iff, muIntegral_def] using hz
+    have hbg0 : bgU0 (⊥ : SimpleGraph (Fin 1)) (fun _ ↦ 1) (fun _ _ ↦ 1)
+        (fun _ : Fin 1 ↦ 1) (fun (_ : Fin 1) _ ↦ (0 : Fin 1)) 0 = 0 := by
+      have hu0 : (0 : Fin 1 → ℝ) = bgU0 (⊥ : SimpleGraph (Fin 1)) (fun _ ↦ 1) (fun _ _ ↦ 1)
+          (fun _ : Fin 1 ↦ 1) (fun (_ : Fin 1) _ ↦ (0 : Fin 1)) 0 := by
+        refine poissonZeroMean_unique (⊥ : SimpleGraph (Fin 1)) hG hw hμ (fun x ↦ ?_)
+          (muIntegral_zero _)
+        rcases Subsingleton.elim x 0 with rfl
+        rw [muLaplacian_zero, hvol]
+        simp [abelianSource_def, muDirac_self]
+      exact hu0.symm
+    have ha1 : momentA1 (⊥ : SimpleGraph (Fin 1)) (fun _ ↦ 1) (fun _ _ ↦ 1)
+        (fun _ : Fin 1 ↦ 1) (fun (_ : Fin 1) _ ↦ (0 : Fin 1)) 0 (w_ 0) = 1 := by
+      simp [momentA1_def, hw0, hbg0, muIntegral_def]
+    have ha2 : momentA2 (⊥ : SimpleGraph (Fin 1)) (fun _ ↦ 1) (fun _ _ ↦ 1)
+        (fun _ : Fin 1 ↦ 1) (fun (_ : Fin 1) _ ↦ (0 : Fin 1)) 0 0 (w_ 0) (w_ 0) = 1 := by
+      simp [momentA2_def, hw0, hbg0, muIntegral_def]
+    have hb0 : sourceVecB (fun _ : Fin 1 ↦ (1 : ℝ)) cartanA1 (fun _ ↦ 1) 0 = 2 * Real.pi := by
+      simp [sourceVecB_apply, matrixA_apply, hinv]; ring
+    rw [ha1, ha2, hb0]
+    simp only [sAlpha_diag, cartanA1_def, of_apply, one_pow, div_one, mul_one]
+    rw [div_lt_one hlam_pos]
+    linarith
+  refine ⟨lam, hlam_pos, hempty, ?_⟩
+  rw [hempty, Set.image_empty, Real.sInf_empty, hvol, hmin]
+  have hsqrt_ge : 12 * M_c + 1 ≤ Real.sqrt lam :=
+    Real.le_sqrt_of_sq_le (le_max_right _ _)
+  have hsqrt_pos : 0 < Real.sqrt lam := Real.sqrt_pos.mpr hlam_pos
+  have hlog_le : |Real.log lam| ≤ 2 * Real.sqrt lam - 2 := by
+    rw [abs_of_nonneg (Real.log_nonneg hlam_ge1)]
+    have hsq : Real.sqrt lam ^ 2 = lam := Real.sq_sqrt hlam_pos.le
+    have h1 := Real.log_le_sub_one_of_pos hsqrt_pos
+    have h2 : Real.log lam = 2 * Real.log (Real.sqrt lam) := by
+      calc Real.log lam = Real.log (Real.sqrt lam ^ 2) := by rw [hsq]
+        _ = 2 * Real.log (Real.sqrt lam) := by rw [Real.log_pow]; norm_num
+    linarith
+  have hbound : 1 + |Real.log lam| + Real.sqrt lam ≤ 3 * Real.sqrt lam := by linarith
+  have hC_le : C * (1 + |Real.log lam| + Real.sqrt lam) ≤ M_c * (3 * Real.sqrt lam) := by
+    have hnn : 0 ≤ 1 + |Real.log lam| + Real.sqrt lam := by positivity
+    calc C * (1 + |Real.log lam| + Real.sqrt lam)
+        ≤ M_c * (1 + |Real.log lam| + Real.sqrt lam) :=
+          mul_le_mul_of_nonneg_right (le_max_left C 0) hnn
+      _ ≤ M_c * (3 * Real.sqrt lam) :=
+          mul_le_mul_of_nonneg_left hbound (le_max_right C 0)
+  have hlam_eq : 1 * lam / 2 * (1 / 2) = Real.sqrt lam * (Real.sqrt lam / 4) := by
+    calc 1 * lam / 2 * (1 / 2) = lam / 4 := by ring
+      _ = Real.sqrt lam ^ 2 / 4 := by rw [Real.sq_sqrt hlam_pos.le]
+      _ = Real.sqrt lam * (Real.sqrt lam / 4) := by ring
+  rw [hlam_eq]
+  have hpos : 0 < Real.sqrt lam * (Real.sqrt lam / 4 - 3 * M_c) :=
+    mul_pos hsqrt_pos (by linarith)
+  linarith
+
 end BoundaryLowerBound
 
 /-! ### Interior Comparison Estimate -/
@@ -539,7 +699,7 @@ section InteriorComparison
 variable {V : Type*} [Fintype V] {n : ℕ}
 
 /-- Zero-mean interior reference profile $w^*_i = -u_i^0 \in H^0(V)$. -/
-noncomputable def interiorRefW (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] noncomputable def interiorRefW (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V) (i : Fin n) (x : V) : ℝ :=
   -(bgU0 G μ w N p i x)
 

@@ -54,23 +54,23 @@ effective-wavenumber dispersion/diffusion relations.
 ## Source correspondence
 
 - `lf_generalspacing_Norder.tex` (`arXiv:2212.11407v1`, Sec. 3.3):
-  - `\label{eq:SLN_initial}`, `\label{eq:qstar_vec}`
+  - Eqs. (55), (82)
     (lines 1–89): Vandermonde operators and Lagrange projection bridge.
-  - `\label{eq:Ckn+1}`, and line 718 (lines 90–322, 688–720): three-element matrix
-    recurrence, periodic/zero-neighbor amplification matrices, and Erratum #5 counterexamples.
+  - Eq. (98), and line 718 (lines 90–322, 688–720): three-element matrix
+    recurrence, periodic/zero-neighbor amplification matrices, and discrepancy counterexamples.
   - Equidistant nodes, $P = 0$ bridge, order-$P$ consistency, and
     $P = 2, 4$ Modified Equations (lines 324–428): `slEquidistantCenteredNode`,
     `slGeneralCenterStep`, `abs_slGeneralCenterStep_truncationError_le`,
     `slGeneralCenterStep_P2_cubic_travelingWave`, `abs_slGeneralCenterStep_P2_sub_modifiedEq_le`,
     `slGeneralCenterStep_P4_quintic_travelingWave`.
-  - Section 3.3.2 `\label{eq:phi_Fourier}`, advection dispersion relation, and effective
+  - Section 3.3.2 Eq. (133), advection dispersion relation, and effective
     wavenumber $\kappa^\star$ (lines 429–469): `slFourierAnsatz`, `slEffectiveWavenumber`,
     `slFourierAnsatz_modifiedEq_residual`, `slEffectiveWavenumber_even_im_and_odd_re`.
 
 ## Formalization Notes
 
 - In `arXiv:2212.11407v1`, Sec. 3.3 (`lf_generalspacing_Norder.tex`, lines 129–316, 688–716),
-  `\label{eq:MxV}` and `\label{eq:MxVperiodic}` carry an extraneous minus sign, an average weight
+  Eqs. (120) and (124) carry an extraneous minus sign, an average weight
   $a / 2$ instead of $1 / 2$ (omitting $a$ in the jump term), and reversed face signs. On constant
   data $\mathbf{1}$, `slPrintedPeriodicAmpMatrix` maps $\mathbf{1}$ to $-\mathbf{1}$ at
   $a = 1, \Delta t = 0$ (`slPrintedPeriodicAmpMatrix_erratum_unit_speed`, explaining the printed

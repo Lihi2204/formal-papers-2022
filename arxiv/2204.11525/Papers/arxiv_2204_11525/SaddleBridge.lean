@@ -62,6 +62,7 @@ private lemma getD_append_right_of_eq {α : Type*} (l₁ l₂ : List α) (d : α
 
 /-- Build `SaddleParam` for a normalized code `c`, precision `s`, grid `L`, dual grid `K`, and
 current grid iterate `(xNum, yNum)`. -/
+@[nolint defsWithUnderscore]
 def mkSaddleParam (c : BimatrixCode) (s : ℕ) (L K : ℤ) (xNum yNum : List ℤ) :
     SaddleParam :=
   let m := c.rows
@@ -149,6 +150,7 @@ theorem mkSaddleParam_K (c : BimatrixCode) (s : ℕ) (L K : ℤ) (xNum yNum : Li
   rw [mkSaddleParam]
 
 /-- Integer maximum regret numerator `g_int` at grid iterate `(xNum, yNum)` over `D * L^2`. -/
+@[nolint defsWithUnderscore]
 def gridMaxRegretInt (c : BimatrixCode) (L : ℤ) (xNum yNum : List ℤ) : ℤ :=
   let Ay := matVecInt c.rows c.cols (clearMatA c) yNum
   let xB := matVecInt c.cols c.rows (transposeInt c.rows c.cols (clearMatB c)) xNum

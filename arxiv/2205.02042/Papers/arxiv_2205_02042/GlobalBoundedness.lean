@@ -29,7 +29,7 @@ Section 3):
 
 ## Source correspondence
 
-Anchored to `output.tex`, Section 3, Theorem `\label{001}` (lines
+Anchored to `output.tex`, Section 3, Theorem 3.3 (lines
 301–358).
 -/
 
@@ -192,28 +192,25 @@ private lemma core_inner_product_bound {m : ℕ} (hm : 2 ≤ m) {ι : Type*} [Fi
   rw [← hAx_x, ← hxx_eq]
   linarith [hlin, hsum_z2_nonneg, hxw_nonneg, hxz1_le, h2_le, hxx0_bound]
 
-/-- **Repaired global boundedness under `IsR0Tensor` and slack boundedness**: for `2 ≤ m`,
-`v₀ ∈ interiorDomain ι`, an `R₀`-tensor `A`, and slack boundedness (`x^k` bounded implies `z₂^k`
-bounded along sequences in `homotopyZeroSet A q v₀`), the zero locus `homotopyZeroSet A q v₀` is
-bounded. -/
-theorem bounded_homotopyZeroSet_of_isR0Tensor {m : ℕ} (hm : 2 ≤ m) {ι : Type*} [Fintype ι]
-    {A : (Fin m → ι) → ℝ} {q : ι → ℝ} {v₀ : StateSpace ι}
-    (hv₀ : v₀ ∈ interiorDomain ι)
-    (hR0 : Complementarity.IsR0Tensor A)
+private lemma bounded_subset_homotopyZeroSet_of_isR0Tensor {m : ℕ} (hm : 2 ≤ m)
+    {ι : Type*} [Fintype ι] {A : (Fin m → ι) → ℝ} {q : ι → ℝ} {v₀ : StateSpace ι}
+    (hv₀ : v₀ ∈ interiorDomain ι) (hR0 : Complementarity.IsR0Tensor A)
+    {S : Set (StateSpace ι × ℝ)} (hS : S ⊆ homotopyZeroSet A q v₀)
     (hslacks : ∀ s : ℕ → StateSpace ι × ℝ,
-      (∀ k, s k ∈ homotopyZeroSet A q v₀) →
+      (∀ k, s k ∈ S) →
       Bornology.IsBounded (Set.range fun k ↦ (s k).1.1) →
       Bornology.IsBounded (Set.range fun k ↦ (s k).1.2.2.2)) :
-    Bornology.IsBounded (homotopyZeroSet A q v₀) := by
+    Bornology.IsBounded S := by
   by_contra hunb
-  have hex_seq : ∀ k : ℕ, ∃ p ∈ homotopyZeroSet A q v₀, (k : ℝ) < ‖p‖ := by
+  have hex_seq : ∀ k : ℕ, ∃ p ∈ S, (k : ℝ) < ‖p‖ := by
     intro k
     by_contra h
     push Not at h
     apply hunb
     rw [isBounded_iff_forall_norm_le]
     exact ⟨k, h⟩
-  choose s hs hs_norm using hex_seq
+  choose s hs_S hs_norm using hex_seq
+  have hs : ∀ k, s k ∈ homotopyZeroSet A q v₀ := fun k ↦ hS (hs_S k)
   have hs_unb : ¬ Bornology.IsBounded (Set.range s) := by
     intro hb
     obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hb
@@ -221,7 +218,7 @@ theorem bounded_homotopyZeroSet_of_isR0Tensor {m : ℕ} (hm : 2 ≤ m) {ι : Typ
     linarith [hC _ ⟨N, rfl⟩, hs_norm N]
   have hx_unb : ¬ Bornology.IsBounded (Set.range fun k ↦ (s k).1.1) := by
     intro hx
-    exact hs_unb (bounded_of_bounded_x_z2 hv₀ hs hx (hslacks s hs hx))
+    exact hs_unb (bounded_of_bounded_x_z2 hv₀ hs hx (hslacks s hs_S hx))
   have hι_nonempty : Nonempty ι := by
     by_contra hemp
     have hempty : IsEmpty ι := not_nonempty_iff.mp hemp
@@ -922,10 +919,11 @@ theorem bounded_homotopyZeroSet_of_isR0Tensor {m : ℕ} (hm : 2 ≤ m) {ι : Typ
           Complementarity.isTCPSolution_iff.mpr ⟨hξ_nonneg, hAx_nonneg, hcomp⟩
         exact hξ_ne_zero (hR0 ξ hsol)
 
-/-- **Repaired global boundedness of the homotopy curve**: under the hypotheses of
-`bounded_homotopyZeroSet_of_isR0Tensor`, the connected homotopy curve `homotopyCurve A q v₀` is
+/-- **Repaired global boundedness under `IsR0Tensor` and slack boundedness**: for `2 ≤ m`,
+`v₀ ∈ interiorDomain ι`, an `R₀`-tensor `A`, and slack boundedness (`x^k` bounded implies `z₂^k`
+bounded along sequences in `homotopyZeroSet A q v₀`), the zero locus `homotopyZeroSet A q v₀` is
 bounded. -/
-theorem bounded_homotopyCurve_of_isR0Tensor {m : ℕ} (hm : 2 ≤ m) {ι : Type*} [Fintype ι]
+theorem bounded_homotopyZeroSet_of_isR0Tensor {m : ℕ} (hm : 2 ≤ m) {ι : Type*} [Fintype ι]
     {A : (Fin m → ι) → ℝ} {q : ι → ℝ} {v₀ : StateSpace ι}
     (hv₀ : v₀ ∈ interiorDomain ι)
     (hR0 : Complementarity.IsR0Tensor A)
@@ -933,9 +931,23 @@ theorem bounded_homotopyCurve_of_isR0Tensor {m : ℕ} (hm : 2 ≤ m) {ι : Type*
       (∀ k, s k ∈ homotopyZeroSet A q v₀) →
       Bornology.IsBounded (Set.range fun k ↦ (s k).1.1) →
       Bornology.IsBounded (Set.range fun k ↦ (s k).1.2.2.2)) :
+    Bornology.IsBounded (homotopyZeroSet A q v₀) :=
+  bounded_subset_homotopyZeroSet_of_isR0Tensor hm hv₀ hR0 Subset.rfl hslacks
+
+/-- **Repaired global boundedness of the homotopy curve**: for `2 ≤ m`, `v₀ ∈ interiorDomain ι`,
+an `R₀`-tensor `A`, and slack boundedness along sequences in `homotopyCurve A q v₀`, the
+connected homotopy curve `homotopyCurve A q v₀` is bounded. -/
+theorem bounded_homotopyCurve_of_isR0Tensor {m : ℕ} (hm : 2 ≤ m) {ι : Type*} [Fintype ι]
+    {A : (Fin m → ι) → ℝ} {q : ι → ℝ} {v₀ : StateSpace ι}
+    (hv₀ : v₀ ∈ interiorDomain ι)
+    (hR0 : Complementarity.IsR0Tensor A)
+    (hslacks : ∀ s : ℕ → StateSpace ι × ℝ,
+      (∀ k, s k ∈ homotopyCurve A q v₀) →
+      Bornology.IsBounded (Set.range fun k ↦ (s k).1.1) →
+      Bornology.IsBounded (Set.range fun k ↦ (s k).1.2.2.2)) :
     Bornology.IsBounded (homotopyCurve A q v₀) :=
-  (bounded_homotopyZeroSet_of_isR0Tensor hm hv₀ hR0 hslacks).subset
-    (homotopyCurve_subset_homotopyZeroSet A q v₀)
+  bounded_subset_homotopyZeroSet_of_isR0Tensor hm hv₀ hR0
+    (homotopyCurve_subset_homotopyZeroSet A q v₀) hslacks
 
 section NonVacuityWitness
 
@@ -1227,7 +1239,8 @@ theorem isBounded_homotopyZeroSet_idTensor_fin2 {v₀ : StateSpace (Fin 2)}
     rw [Real.norm_of_nonneg (le_of_lt hzk_pos)]
     linarith
   exact ⟨bounded_homotopyZeroSet_of_isR0Tensor (by decide : 2 ≤ 2) hv₀_int hR0 hslacks,
-    bounded_homotopyCurve_of_isR0Tensor (by decide : 2 ≤ 2) hv₀_int hR0 hslacks⟩
+    bounded_homotopyCurve_of_isR0Tensor (by decide : 2 ≤ 2) hv₀_int hR0
+      (fun s hs hx ↦ hslacks s (fun k ↦ homotopyCurve_subset_homotopyZeroSet _ _ _ (hs k)) hx)⟩
 
 end NonVacuityWitness
 

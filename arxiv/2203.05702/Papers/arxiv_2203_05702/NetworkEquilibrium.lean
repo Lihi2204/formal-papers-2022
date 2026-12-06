@@ -92,7 +92,7 @@ Formalizes Section III (`nesterov/nesterov.tex`, `nesterov/network.tex`) and App
    and indices.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -124,7 +124,7 @@ def HybridNetwork.linkEndpoints (net : HybridNetwork n_n n_v n_g n_a) :
 
 lemma HybridNetwork.linkEndpoints_def (net : HybridNetwork n_n n_v n_g n_a) :
     net.linkEndpoints = Fin.addCases net.groundLink (fun k ↦
-      (net.vertiportNode (net.airLink k).1, net.vertiportNode (net.airLink k).2)) := rfl
+      (net.vertiportNode (net.airLink k).1, net.vertiportNode (net.airLink k).2)) := by rfl
 
 @[simp, grind =] lemma HybridNetwork.linkEndpoints_castAdd (net : HybridNetwork n_n n_v n_g n_a)
     (k : Fin n_g) : net.linkEndpoints (Fin.castAdd n_a k) = net.groundLink k := by
@@ -147,9 +147,9 @@ lemma isWellFormedNetwork_def (net : HybridNetwork n_n n_v n_g n_a) :
     IsWellFormedNetwork net =
       (Function.Injective net.vertiportNode ∧
         (∀ k, (net.groundLink k).1 ≠ (net.groundLink k).2) ∧
-        (∀ k, (net.airLink k).1 ≠ (net.airLink k).2)) := rfl
+        (∀ k, (net.airLink k).1 ≠ (net.airLink k).2)) := by rfl
 
-@[simp, grind =] lemma isWellFormedNetwork_iff {net : HybridNetwork n_n n_v n_g n_a} :
+@[grind =] lemma isWellFormedNetwork_iff {net : HybridNetwork n_n n_v n_g n_a} :
     IsWellFormedNetwork net ↔
       Function.Injective net.vertiportNode ∧
         (∀ k, (net.groundLink k).1 ≠ (net.groundLink k).2) ∧
@@ -172,13 +172,13 @@ def HybridNetwork.incidenceMatrix (net : HybridNetwork n_n n_v n_g n_a) :
 lemma HybridNetwork.incidenceMatrix_def (net : HybridNetwork n_n n_v n_g n_a) :
     net.incidenceMatrix = Matrix.of fun i k ↦
       if i = (net.linkEndpoints k).1 then 1 else if i = (net.linkEndpoints k).2 then -1 else 0 :=
-  rfl
+  by rfl
 
-@[simp, grind =] lemma HybridNetwork.incidenceMatrix_apply (net : HybridNetwork n_n n_v n_g n_a)
+@[grind =] lemma HybridNetwork.incidenceMatrix_apply (net : HybridNetwork n_n n_v n_g n_a)
     (i : Fin n_n) (k : Fin (n_g + n_a)) :
     net.incidenceMatrix i k =
       if i = (net.linkEndpoints k).1 then 1 else if i = (net.linkEndpoints k).2 then -1 else 0 :=
-  rfl
+  by rfl
 
 /-- Each column of `net.incidenceMatrix` sums to zero on any well-formed hybrid network. -/
 theorem sum_col_incidenceMatrix_eq_zero {net : HybridNetwork n_n n_v n_g n_a}
@@ -220,17 +220,19 @@ noncomputable def HybridNetwork.vertiportIncidenceMatrix (net : HybridNetwork n_
 
 lemma HybridNetwork.vertiportIncidenceMatrix_def (net : HybridNetwork n_n n_v n_g n_a) :
     net.vertiportIncidenceMatrix = Matrix.of fun i k ↦
-      if n_g ≤ k.val ∧ net.incidenceMatrix (net.vertiportNode i) k ≠ 0 then 1 else 0 := rfl
+      if n_g ≤ k.val ∧ net.incidenceMatrix (net.vertiportNode i) k ≠ 0 then 1 else 0 := by rfl
 
-@[simp, grind =] lemma HybridNetwork.vertiportIncidenceMatrix_apply
+@[grind =] lemma HybridNetwork.vertiportIncidenceMatrix_apply
     (net : HybridNetwork n_n n_v n_g n_a) (i : Fin n_v) (k : Fin (n_g + n_a)) :
     net.vertiportIncidenceMatrix i k =
-      if n_g ≤ k.val ∧ net.incidenceMatrix (net.vertiportNode i) k ≠ 0 then 1 else 0 := rfl
+      if n_g ≤ k.val ∧ net.incidenceMatrix (net.vertiportNode i) k ≠ 0 then 1 else 0 := by rfl
 
 /-- Every entry of `net.vertiportIncidenceMatrix` on a ground link (`k < n_g`) vanishes. -/
 theorem vertiportIncidenceMatrix_ground_eq_zero (net : HybridNetwork n_n n_v n_g n_a)
     (i : Fin n_v) (k : Fin n_g) :
-    net.vertiportIncidenceMatrix i (Fin.castAdd n_a k) = 0 := by simp
+    net.vertiportIncidenceMatrix i (Fin.castAdd n_a k) = 0 := by
+  rw [HybridNetwork.vertiportIncidenceMatrix_apply net i (Fin.castAdd n_a k)]
+  simp
 
 /-- On a well-formed hybrid network, the entry of `net.vertiportIncidenceMatrix` at vertiport `i`
 and air link `ka` equals `1` iff `i` is either the tail or the head vertiport of `ka` (and `0`
@@ -271,9 +273,9 @@ lemma isDemandMatrix_def {n_n n_d : ℕ} (dest : Fin n_d → Fin n_n)
     (S : Matrix (Fin n_n) (Fin n_d) ℝ) :
     IsDemandMatrix dest S =
       ((∀ i j, i ≠ dest j → 0 ≤ S i j) ∧
-        ∀ j, S (dest j) j = -∑ i ∈ Finset.univ.erase (dest j), S i j) := rfl
+        ∀ j, S (dest j) j = -∑ i ∈ Finset.univ.erase (dest j), S i j) := by rfl
 
-@[simp, grind =] lemma isDemandMatrix_iff {n_n n_d : ℕ} {dest : Fin n_d → Fin n_n}
+@[grind =] lemma isDemandMatrix_iff {n_n n_d : ℕ} {dest : Fin n_d → Fin n_n}
     {S : Matrix (Fin n_n) (Fin n_d) ℝ} :
     IsDemandMatrix dest S ↔
       (∀ i j, i ≠ dest j → 0 ≤ S i j) ∧
@@ -292,9 +294,9 @@ def IsFlowConserving {n_n n_l n_d : ℕ} (E : Matrix (Fin n_n) (Fin n_l) ℝ)
 
 lemma isFlowConserving_def {n_n n_l n_d : ℕ} (E : Matrix (Fin n_n) (Fin n_l) ℝ)
     (S : Matrix (Fin n_n) (Fin n_d) ℝ) (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
-    IsFlowConserving E S X = (E * X = S ∧ ∀ k j, 0 ≤ X k j) := rfl
+    IsFlowConserving E S X = (E * X = S ∧ ∀ k j, 0 ≤ X k j) := by rfl
 
-@[simp, grind =] lemma isFlowConserving_iff {n_n n_l n_d : ℕ} {E : Matrix (Fin n_n) (Fin n_l) ℝ}
+@[grind =] lemma isFlowConserving_iff {n_n n_l n_d : ℕ} {E : Matrix (Fin n_n) (Fin n_l) ℝ}
     {S : Matrix (Fin n_n) (Fin n_d) ℝ} {X : Matrix (Fin n_l) (Fin n_d) ℝ} :
     IsFlowConserving E S X ↔ E * X = S ∧ ∀ k j, 0 ≤ X k j := .rfl
 
@@ -388,7 +390,7 @@ theorem isFlowConserving_example1 :
 def linkTotalFlow {n_l n_d : ℕ} (X : Matrix (Fin n_l) (Fin n_d) ℝ) : Fin n_l → ℝ := X *ᵥ 1
 
 lemma linkTotalFlow_def {n_l n_d : ℕ} (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
-    linkTotalFlow X = X *ᵥ 1 := rfl
+    linkTotalFlow X = X *ᵥ 1 := by rfl
 
 @[simp, grind =] lemma linkTotalFlow_apply {n_l n_d : ℕ} (X : Matrix (Fin n_l) (Fin n_d) ℝ)
     (k : Fin n_l) : linkTotalFlow X k = ∑ j : Fin n_d, X k j := by
@@ -400,9 +402,9 @@ def IsLinkCapacityFeasible {n_l n_d : ℕ} (f : Fin n_l → ℝ)
 
 lemma isLinkCapacityFeasible_def {n_l n_d : ℕ} (f : Fin n_l → ℝ)
     (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
-    IsLinkCapacityFeasible f X = (∀ k, linkTotalFlow X k ≤ f k) := rfl
+    IsLinkCapacityFeasible f X = (∀ k, linkTotalFlow X k ≤ f k) := by rfl
 
-@[simp, grind =] lemma isLinkCapacityFeasible_iff {n_l n_d : ℕ} {f : Fin n_l → ℝ}
+@[grind =] lemma isLinkCapacityFeasible_iff {n_l n_d : ℕ} {f : Fin n_l → ℝ}
     {X : Matrix (Fin n_l) (Fin n_d) ℝ} :
     IsLinkCapacityFeasible f X ↔ ∀ k, linkTotalFlow X k ≤ f k := .rfl
 
@@ -417,9 +419,9 @@ lemma isLinkCongestionLaw_def {n_l n_d : ℕ} (c f c_tilde : Fin n_l → ℝ)
     (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
     IsLinkCongestionLaw c f c_tilde X =
       ((∀ k, linkTotalFlow X k < f k → c_tilde k = c k) ∧
-        (∀ k, linkTotalFlow X k = f k → c k ≤ c_tilde k)) := rfl
+        (∀ k, linkTotalFlow X k = f k → c k ≤ c_tilde k)) := by rfl
 
-@[simp, grind =] lemma isLinkCongestionLaw_iff {n_l n_d : ℕ} {c f c_tilde : Fin n_l → ℝ}
+@[grind =] lemma isLinkCongestionLaw_iff {n_l n_d : ℕ} {c f c_tilde : Fin n_l → ℝ}
     {X : Matrix (Fin n_l) (Fin n_d) ℝ} :
     IsLinkCongestionLaw c f c_tilde X ↔
       (∀ k, linkTotalFlow X k < f k → c_tilde k = c k) ∧
@@ -433,9 +435,9 @@ def IsVertiportCapacityFeasible {n_v n_l n_d : ℕ} (D : Matrix (Fin n_v) (Fin n
 
 lemma isVertiportCapacityFeasible_def {n_v n_l n_d : ℕ} (D : Matrix (Fin n_v) (Fin n_l) ℝ)
     (g : Fin n_v → ℝ) (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
-    IsVertiportCapacityFeasible D g X = (∀ i, (D *ᵥ linkTotalFlow X) i ≤ g i) := rfl
+    IsVertiportCapacityFeasible D g X = (∀ i, (D *ᵥ linkTotalFlow X) i ≤ g i) := by rfl
 
-@[simp, grind =] lemma isVertiportCapacityFeasible_iff {n_v n_l n_d : ℕ}
+@[grind =] lemma isVertiportCapacityFeasible_iff {n_v n_l n_d : ℕ}
     {D : Matrix (Fin n_v) (Fin n_l) ℝ} {g : Fin n_v → ℝ} {X : Matrix (Fin n_l) (Fin n_d) ℝ} :
     IsVertiportCapacityFeasible D g X ↔ ∀ i, (D *ᵥ linkTotalFlow X) i ≤ g i := .rfl
 
@@ -463,9 +465,9 @@ lemma isVertiportDelayLaw_def {n_v n_l n_d : ℕ} (D : Matrix (Fin n_v) (Fin n_l
     (g e_tilde : Fin n_v → ℝ) (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
     IsVertiportDelayLaw D g e_tilde X =
       ((∀ i, (D *ᵥ linkTotalFlow X) i < g i → e_tilde i = 0) ∧
-        (∀ i, (D *ᵥ linkTotalFlow X) i = g i → 0 ≤ e_tilde i)) := rfl
+        (∀ i, (D *ᵥ linkTotalFlow X) i = g i → 0 ≤ e_tilde i)) := by rfl
 
-@[simp, grind =] lemma isVertiportDelayLaw_iff {n_v n_l n_d : ℕ} {D : Matrix (Fin n_v) (Fin n_l) ℝ}
+@[grind =] lemma isVertiportDelayLaw_iff {n_v n_l n_d : ℕ} {D : Matrix (Fin n_v) (Fin n_l) ℝ}
     {g e_tilde : Fin n_v → ℝ} {X : Matrix (Fin n_l) (Fin n_d) ℝ} :
     IsVertiportDelayLaw D g e_tilde X ↔
       (∀ i, (D *ᵥ linkTotalFlow X) i < g i → e_tilde i = 0) ∧
@@ -481,7 +483,7 @@ def flowPrimalObj {n_l n_d : ℕ} (c : Fin n_l → ℝ) (X : Matrix (Fin n_l) (F
   c ⬝ᵥ linkTotalFlow X
 
 lemma flowPrimalObj_def {n_l n_d : ℕ} (c : Fin n_l → ℝ) (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
-    flowPrimalObj c X = c ⬝ᵥ linkTotalFlow X := rfl
+    flowPrimalObj c X = c ⬝ᵥ linkTotalFlow X := by rfl
 
 @[simp, grind =]
 lemma flowPrimalObj_eq_sum {n_l n_d : ℕ} (c : Fin n_l → ℝ) (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
@@ -497,12 +499,12 @@ def equilibriumLinkTime {n_v n_l : ℕ} (D : Matrix (Fin n_v) (Fin n_l) ℝ)
 
 lemma equilibriumLinkTime_def {n_v n_l : ℕ} (D : Matrix (Fin n_v) (Fin n_l) ℝ)
     (c p : Fin n_l → ℝ) (q : Fin n_v → ℝ) :
-    equilibriumLinkTime D c p q = c + p + Dᵀ *ᵥ q := rfl
+    equilibriumLinkTime D c p q = c + p + Dᵀ *ᵥ q := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma equilibriumLinkTime_apply {n_v n_l : ℕ} (D : Matrix (Fin n_v) (Fin n_l) ℝ)
     (c p : Fin n_l → ℝ) (q : Fin n_v → ℝ) (k : Fin n_l) :
-    equilibriumLinkTime D c p q k = c k + p k + (Dᵀ *ᵥ q) k := rfl
+    equilibriumLinkTime D c p q k = c k + p k + (Dᵀ *ᵥ q) k := by rfl
 
 /-- Dual objective `(Vᵀ * S).trace - f ⬝ᵥ p - g ⬝ᵥ q` of the static traffic equilibrium LP. -/
 def flowDualObj {n_n n_v n_l n_d : ℕ}
@@ -513,13 +515,13 @@ def flowDualObj {n_n n_v n_l n_d : ℕ}
 lemma flowDualObj_def {n_n n_v n_l n_d : ℕ}
     (S : Matrix (Fin n_n) (Fin n_d) ℝ) (f : Fin n_l → ℝ) (g : Fin n_v → ℝ)
     (V : Matrix (Fin n_n) (Fin n_d) ℝ) (p : Fin n_l → ℝ) (q : Fin n_v → ℝ) :
-    flowDualObj S f g V p q = (Vᵀ * S).trace - f ⬝ᵥ p - g ⬝ᵥ q := rfl
+    flowDualObj S f g V p q = (Vᵀ * S).trace - f ⬝ᵥ p - g ⬝ᵥ q := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma flowDualObj_eq {n_n n_v n_l n_d : ℕ}
     (S : Matrix (Fin n_n) (Fin n_d) ℝ) (f : Fin n_l → ℝ) (g : Fin n_v → ℝ)
     (V : Matrix (Fin n_n) (Fin n_d) ℝ) (p : Fin n_l → ℝ) (q : Fin n_v → ℝ) :
-    flowDualObj S f g V p q = (Vᵀ * S).trace - f ⬝ᵥ p - g ⬝ᵥ q := rfl
+    flowDualObj S f g V p q = (Vᵀ * S).trace - f ⬝ᵥ p - g ⬝ᵥ q := by rfl
 
 variable {n_n n_v n_l n_d : ℕ}
 
@@ -535,7 +537,7 @@ lemma isFlowLPFeasible_def (S : Matrix (Fin n_n) (Fin n_d) ℝ) (E : Matrix (Fin
     (D : Matrix (Fin n_v) (Fin n_l) ℝ) (f : Fin n_l → ℝ) (g : Fin n_v → ℝ)
     (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
     IsFlowLPFeasible S E D f g X =
-      (E * X = S ∧ (∀ k j, 0 ≤ X k j) ∧ linkTotalFlow X ≤ f ∧ D *ᵥ linkTotalFlow X ≤ g) := rfl
+      (E * X = S ∧ (∀ k j, 0 ≤ X k j) ∧ linkTotalFlow X ≤ f ∧ D *ᵥ linkTotalFlow X ≤ g) := by rfl
 
 /-- Static equilibrium flow matrix `X` associated with `{S, E, D, c, f, g}`: `X` is feasible for the
 traffic LP and minimizes `flowPrimalObj c` over all feasible flow matrices. -/
@@ -550,7 +552,7 @@ lemma isStaticEquilibrium_def (S : Matrix (Fin n_n) (Fin n_d) ℝ) (E : Matrix (
     (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
     IsStaticEquilibrium S E D c f g X =
       (IsFlowLPFeasible S E D f g X ∧
-        ∀ X', IsFlowLPFeasible S E D f g X' → flowPrimalObj c X ≤ flowPrimalObj c X') := rfl
+        ∀ X', IsFlowLPFeasible S E D f g X' → flowPrimalObj c X ≤ flowPrimalObj c X') := by rfl
 
 /-- Lagrangian `L(X, U, V, p, q)` of the static traffic equilibrium linear program. -/
 def flowLagrangian (S : Matrix (Fin n_n) (Fin n_d) ℝ) (E : Matrix (Fin n_n) (Fin n_l) ℝ)
@@ -566,7 +568,7 @@ lemma flowLagrangian_def (S : Matrix (Fin n_n) (Fin n_d) ℝ) (E : Matrix (Fin n
     (p : Fin n_l → ℝ) (q : Fin n_v → ℝ) :
     flowLagrangian S E D c f g X U V p q =
       c ⬝ᵥ linkTotalFlow X - (Vᵀ * E * X).trace + (Vᵀ * S).trace - (Uᵀ * X).trace +
-        p ⬝ᵥ (linkTotalFlow X - f) + q ⬝ᵥ (D *ᵥ linkTotalFlow X - g) := rfl
+        p ⬝ᵥ (linkTotalFlow X - f) + q ⬝ᵥ (D *ᵥ linkTotalFlow X - g) := by rfl
 
 /-- Feasibility of `(U, V, p, q)` for the dual static traffic equilibrium linear program:
 `(c + p + Dᵀ q) 1_d^\top = Eᵀ V + U` with `U ≥ 0`, `p ≥ 0`, and `q ≥ 0`. -/
@@ -581,7 +583,7 @@ lemma isFlowDualFeasible_def (E : Matrix (Fin n_n) (Fin n_l) ℝ) (D : Matrix (F
     (p : Fin n_l → ℝ) (q : Fin n_v → ℝ) :
     IsFlowDualFeasible E D c U V p q =
       (Matrix.vecMulVec (equilibriumLinkTime D c p q) (1 : Fin n_d → ℝ) = Eᵀ * V + U ∧
-        (∀ k j, 0 ≤ U k j) ∧ 0 ≤ p ∧ 0 ≤ q) := rfl
+        (∀ k j, 0 ≤ U k j) ∧ 0 ≤ p ∧ 0 ≤ q) := by rfl
 
 /-- Optimality of `(U, V, p, q)` for the dual static traffic equilibrium linear program. -/
 def IsFlowDualOptimal (S : Matrix (Fin n_n) (Fin n_d) ℝ) (E : Matrix (Fin n_n) (Fin n_l) ℝ)
@@ -599,7 +601,7 @@ lemma isFlowDualOptimal_def (S : Matrix (Fin n_n) (Fin n_d) ℝ) (E : Matrix (Fi
     IsFlowDualOptimal S E D c f g U V p q =
       (IsFlowDualFeasible E D c U V p q ∧
         ∀ U' V' p' q', IsFlowDualFeasible E D c U' V' p' q' →
-          flowDualObj S f g V' p' q' ≤ flowDualObj S f g V p q) := rfl
+          flowDualObj S f g V' p' q' ≤ flowDualObj S f g V p q) := by rfl
 
 /-- Joint primal-dual feasibility of `(X, U, V, p, q)` for the static traffic equilibrium LP. -/
 def IsPrimalDualFeasible (S : Matrix (Fin n_n) (Fin n_d) ℝ) (E : Matrix (Fin n_n) (Fin n_l) ℝ)
@@ -613,7 +615,7 @@ lemma isPrimalDualFeasible_def (S : Matrix (Fin n_n) (Fin n_d) ℝ) (E : Matrix 
     (X U : Matrix (Fin n_l) (Fin n_d) ℝ) (V : Matrix (Fin n_n) (Fin n_d) ℝ)
     (p : Fin n_l → ℝ) (q : Fin n_v → ℝ) :
     IsPrimalDualFeasible S E D c f g X U V p q =
-      (IsFlowLPFeasible S E D f g X ∧ IsFlowDualFeasible E D c U V p q) := rfl
+      (IsFlowLPFeasible S E D f g X ∧ IsFlowDualFeasible E D c U V p q) := by rfl
 
 /-- Complementary slackness conditions `(Xᵀ * U).trace = 0`, `p ⬝ᵥ linkTotalFlow X = f ⬝ᵥ p`, and
 `q ⬝ᵥ (D *ᵥ linkTotalFlow X) = g ⬝ᵥ q` for the static traffic equilibrium LP. -/
@@ -625,7 +627,7 @@ lemma isComplementarySlack_def (D : Matrix (Fin n_v) (Fin n_l) ℝ) (f : Fin n_l
     (g : Fin n_v → ℝ) (X U : Matrix (Fin n_l) (Fin n_d) ℝ) (p : Fin n_l → ℝ) (q : Fin n_v → ℝ) :
     IsComplementarySlack D f g X U p q =
       ((Xᵀ * U).trace = 0 ∧ p ⬝ᵥ linkTotalFlow X = f ⬝ᵥ p ∧
-        q ⬝ᵥ (D *ᵥ linkTotalFlow X) = g ⬝ᵥ q) := rfl
+        q ⬝ᵥ (D *ᵥ linkTotalFlow X) = g ⬝ᵥ q) := by rfl
 
 /-- Zero-duality-gap condition `flowPrimalObj c X + f ⬝ᵥ p + g ⬝ᵥ q = (Vᵀ * S).trace` (equivalently
 `flowPrimalObj c X = flowDualObj S f g V p q`). -/
@@ -638,43 +640,43 @@ lemma isZeroDualityGap_def (S : Matrix (Fin n_n) (Fin n_d) ℝ) (c f : Fin n_l �
     (g : Fin n_v → ℝ) (X : Matrix (Fin n_l) (Fin n_d) ℝ) (V : Matrix (Fin n_n) (Fin n_d) ℝ)
     (p : Fin n_l → ℝ) (q : Fin n_v → ℝ) :
     IsZeroDualityGap S c f g X V p q =
-      (flowPrimalObj c X + f ⬝ᵥ p + g ⬝ᵥ q = (Vᵀ * S).trace) := rfl
+      (flowPrimalObj c X + f ⬝ᵥ p + g ⬝ᵥ q = (Vᵀ * S).trace) := by rfl
 
 variable {S : Matrix (Fin n_n) (Fin n_d) ℝ} {E : Matrix (Fin n_n) (Fin n_l) ℝ}
   {D : Matrix (Fin n_v) (Fin n_l) ℝ} {c f : Fin n_l → ℝ} {g : Fin n_v → ℝ}
   {X U : Matrix (Fin n_l) (Fin n_d) ℝ} {V : Matrix (Fin n_n) (Fin n_d) ℝ}
   {p : Fin n_l → ℝ} {q : Fin n_v → ℝ}
 
-@[simp, grind =] lemma isFlowLPFeasible_iff :
+@[grind =] lemma isFlowLPFeasible_iff :
     IsFlowLPFeasible S E D f g X ↔
       E * X = S ∧ (∀ k j, 0 ≤ X k j) ∧ linkTotalFlow X ≤ f ∧ D *ᵥ linkTotalFlow X ≤ g := .rfl
 
-@[simp, grind =] lemma isStaticEquilibrium_iff :
+@[grind =] lemma isStaticEquilibrium_iff :
     IsStaticEquilibrium S E D c f g X ↔
       IsFlowLPFeasible S E D f g X ∧
         ∀ X', IsFlowLPFeasible S E D f g X' → flowPrimalObj c X ≤ flowPrimalObj c X' := .rfl
 
-@[simp, grind =] lemma isFlowDualFeasible_iff :
+@[grind =] lemma isFlowDualFeasible_iff :
     IsFlowDualFeasible E D c U V p q ↔
       Matrix.vecMulVec (equilibriumLinkTime D c p q) (1 : Fin n_d → ℝ) = Eᵀ * V + U ∧
         (∀ k j, 0 ≤ U k j) ∧ 0 ≤ p ∧ 0 ≤ q := .rfl
 
-@[simp, grind =] lemma isFlowDualOptimal_iff :
+@[grind =] lemma isFlowDualOptimal_iff :
     IsFlowDualOptimal S E D c f g U V p q ↔
       IsFlowDualFeasible E D c U V p q ∧
         ∀ U' V' p' q', IsFlowDualFeasible E D c U' V' p' q' →
           flowDualObj S f g V' p' q' ≤ flowDualObj S f g V p q := .rfl
 
-@[simp, grind =] lemma isPrimalDualFeasible_iff :
+@[grind =] lemma isPrimalDualFeasible_iff :
     IsPrimalDualFeasible S E D c f g X U V p q ↔
       IsFlowLPFeasible S E D f g X ∧ IsFlowDualFeasible E D c U V p q := .rfl
 
-@[simp, grind =] lemma isComplementarySlack_iff :
+@[grind =] lemma isComplementarySlack_iff :
     IsComplementarySlack D f g X U p q ↔
       (Xᵀ * U).trace = 0 ∧ p ⬝ᵥ linkTotalFlow X = f ⬝ᵥ p ∧
         q ⬝ᵥ (D *ᵥ linkTotalFlow X) = g ⬝ᵥ q := .rfl
 
-@[simp, grind =] lemma isZeroDualityGap_iff :
+@[grind =] lemma isZeroDualityGap_iff :
     IsZeroDualityGap S c f g X V p q ↔
       flowPrimalObj c X + f ⬝ᵥ p + g ⬝ᵥ q = (Vᵀ * S).trace := .rfl
 
@@ -1169,9 +1171,9 @@ lemma routeVectors_def {n_n n_l : ℕ} (E : Matrix (Fin n_n) (Fin n_l) ℝ)
     routeVectors E orig destNode =
       {u | (∀ k, u k = 0 ∨ u k = 1) ∧
         (E *ᵥ u) orig = 1 ∧ (E *ᵥ u) destNode = -1 ∧
-        ∀ v, v ≠ orig → v ≠ destNode → (E *ᵥ u) v = 0} := rfl
+        ∀ v, v ≠ orig → v ≠ destNode → (E *ᵥ u) v = 0} := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_routeVectors_iff {n_n n_l : ℕ} {E : Matrix (Fin n_n) (Fin n_l) ℝ}
     {orig destNode : Fin n_n} {u : Fin n_l → ℝ} :
     u ∈ routeVectors E orig destNode ↔

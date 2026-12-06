@@ -70,9 +70,9 @@ This module establishes the analytic ingredients required for Section 4 of Buhma
 ## Source correspondence
 
 * `main.tex` (Section 4, lines 862–892):
-  - Repaired profile series `\label{eq:Fd=}`: `l1ProfileFun`, `l1ProfileFun_cos`,
+  - Repaired profile series Eq. (4.2) (line 868): `l1ProfileFun`, `l1ProfileFun_cos`,
     `contDiffOn_l1ProfileFun`, `l1ProfileExt`, `contDiff_l1ProfileExt`.
-  - Repaired divided-difference expansion `\label{eq:f=divideFd}`:
+  - Repaired divided-difference expansion Eq. (4.1) (line 864):
     `torusHermiteGenocchi_l1ProfileExt_eq_tsum_l1ShellSum`,
     `dividedDiff_l1ProfileFun_eq_tsum_l1ShellSum`,
     `l1FourierCoeff_torusHermiteGenocchi_l1ProfileExt`,
@@ -81,7 +81,7 @@ This module establishes the analytic ingredients required for Section 4 of Buhma
 
 ## Formalization notes
 
-* In `\label{eq:Fd=}` (line 869 of `arXiv:2208.02167v1`), the printed sign factor
+* In Eq. (4.2) (line 869 of `arXiv:2208.02167v1`), the printed sign factor
   $(-1)^{\lfloor(d+1)/2\rfloor}$ is opposite to the sign $(-1)^{\lfloor(d-1)/2\rfloor}$ of
   `HPoly_eval_cos`, and the $n = 0$ term in the printed sum evaluates to $0$ for even $d$ (and
   $2 G_{0,d}$ for odd $d$). The canonical profile `l1ProfileFun` separates the $n = 0$ mode as

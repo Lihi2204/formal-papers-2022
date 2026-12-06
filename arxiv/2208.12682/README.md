@@ -10,7 +10,7 @@ Lean 4 formalization of **Saturation of multidimensional 0-1 matrices** by Shen-
 - **Copyright**: Copyright © 2022 Shen-Fu Tsai (retained under the source license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [License Deed](https://creativecommons.org/licenses/by/4.0/) | [Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: In accordance with Section 5 of the CC BY 4.0 legal code, the source work and this adapted formalization are provided as-is without warranties of any kind.
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2208_12682.lean` and `Papers/arxiv_2208_12682/*.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted from the source preprint.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2208_12682/*.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted from the source preprint.
 - **Non-Endorsement**: Neither the original author nor the licensors endorse this adapted work or its maintainers.
 
 ## Scope
@@ -43,7 +43,7 @@ literature). All paper declarations live inside `namespace Papers.arxiv_2208_126
    weights.
 4. **General saturation asymptotics and bounded semisaturation**
    (`Papers/arxiv_2208_12682/{SaturationAsymptotics,CrossSectionLowerBound,Semisaturation}.lean`):
-   the boundary-frame construction proving `sat(n; P, d) = O(n ^ (d - 1))` for nonzero `P`, the
+   the boundary-frame construction proving `sat(n; P, d) = O(n ^ (d - 1))` for every `P`, the
    `i`-row transition argument proving `sat(n; diagConcat A B, d) = Θ(n ^ (d - 1))` for nonzero
    `A` and `B`, the cross-section double-counting lower bound `ssat(n; P, d) = Ω(n ^ (d - d'))`, and the necessary and sufficient condition for `ssat(n; P, d) = O(1)`.
 
@@ -54,16 +54,15 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 `sorry`s. The following boundary-case clarifications and proof-step notes apply to
 `arxiv-202208.tex` (`arXiv:2208.12682v1`):
 
-1. **All-zero pattern boundary in `ssat ≤ sat ≤ ex` (`arxiv-202208.tex:39`) and
-   `sat(n; P, d) = O(n^{d-1})` (`arxiv-202208.tex:102–106`)**:
+1. **All-zero pattern boundary in `ssat ≤ sat ≤ ex` (`arxiv-202208.tex:39`)**:
    Under the paper's containment definition (`arxiv-202208.tex:37`), when the pattern $P$ of
    dimensions $l_1 \times \dots \times l_d$ has no $1$-entries ($P = 0$) and $l_i \le n_i$ for
    every $i \in [d]$, every $n_1 \times \dots \times n_d$ 0-1 matrix already contains $P$ (by
    changing all $1$-entries of any $l_1 \times \dots \times l_d$ submatrix to $0$). Consequently,
-   no $n_1 \times \dots \times n_d$ 0-1 matrix avoids or saturates for $P = 0$ (whereas
-   `arxiv-202208.tex:106` writes $\mathrm{sat}(n; P, d) = 0$ in that case), while only the all-$1$
-   matrix is semisaturating for $P = 0$ (`ssat n (zeroMatrix l) = ∏ i, n i`), so
-   $\mathrm{ssat} \le \mathrm{sat}$ fails in the totalized Lean `Nat.sInf` convention when
+   no $n_1 \times \dots \times n_d$ 0-1 matrix avoids or saturates for $P = 0$ (matching
+   $\mathrm{sat}(n; P, d) = 0$ noted at `arxiv-202208.tex:106` via Lean's `Nat.sInf` empty
+   convention), while only the all-$1$ matrix is semisaturating for $P = 0$
+   (`ssat n (zeroMatrix l) = ∏ i, n i`), so $\mathrm{ssat} \le \mathrm{sat}$ fails when
    $0 < \prod_i n_i$ and $l_i \le n_i$.
    - *Formal counterexamples* (`Papers/arxiv_2208_12682/{Basics,Extremal}.lean`):
      `Papers.arxiv_2208_12682.ZeroOneMatrix.contains_zeroMatrix_of_le`,
@@ -72,20 +71,21 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
      `Papers.arxiv_2208_12682.ZeroOneMatrix.ssat_zeroMatrix_eq_prod`,
      `Papers.arxiv_2208_12682.ZeroOneMatrix.sat_zeroMatrix_eq_zero`, and
      `Papers.arxiv_2208_12682.ZeroOneMatrix.not_ssat_le_sat_zeroMatrix`.
-   - *Repaired statements*:
-     `Papers.arxiv_2208_12682.ZeroOneMatrix.ssat_le_sat` and
-     `Papers.arxiv_2208_12682.ZeroOneMatrix.sat_le_ex` assume an avoiding matrix exists
-     (`∃ M, Avoids M P`), specialized to every nonzero pattern via `ssat_le_sat_of_isNonzero` and
-     `sat_le_ex_of_isNonzero`; `Papers.arxiv_2208_12682.ZeroOneMatrix.satUnif_isBigO_pow`
-     (`SaturationAsymptotics.lean`) assumes `IsNonzero P`.
+   - *Formalized statements*:
+     `Papers.arxiv_2208_12682.ZeroOneMatrix.ssat_le_sat` assumes an avoiding matrix exists
+     (`∃ M, Avoids M P`), specialized to every nonzero pattern via `ssat_le_sat_of_isNonzero`;
+     `Papers.arxiv_2208_12682.ZeroOneMatrix.sat_le_ex` (`Extremal.lean`) and Lemma 3's
+     `Papers.arxiv_2208_12682.ZeroOneMatrix.satUnif_isBigO_pow` (`SaturationAsymptotics.lean`,
+     `arxiv-202208.tex:102–108`) hold unconditionally for every pattern `P`.
 
 2. **Boundary case `k = 0` in the `Θ(n^{d-1})` clause of Theorem 1 (`arxiv-202208.tex:91–96`)**:
    At $k = 0$ ($P = I_1$, the $1 \times \dots \times 1$ identity matrix), the exact algebraic
    formulas $\mathrm{sat} = \mathrm{ex} = \prod_i n_i - \prod_i (n_i - k)$ and
    $n^d - (n - k)^d$ (as well as the $k$-staircase decomposition) hold, but $n^d - (n - 0)^d = 0$
    is not $\Theta(n^{d-1})$ for $d \ge 1$.
-   - *Formal counterexample* (`IdentitySaturation.lean`):
-     `Papers.arxiv_2208_12682.ZeroOneMatrix.not_satUnif_identityMatrix_one_isTheta_pow`.
+   - *Formal counterexamples* (`IdentitySaturation.lean`):
+     `Papers.arxiv_2208_12682.ZeroOneMatrix.not_satUnif_identityMatrix_one_isTheta_pow` and
+     `Papers.arxiv_2208_12682.ZeroOneMatrix.not_exUnif_identityMatrix_one_isTheta_pow`.
    - *Repaired statements* (`IdentitySaturation.lean`):
      `Papers.arxiv_2208_12682.ZeroOneMatrix.satUnif_identityMatrix_isTheta_pow` and
      `Papers.arxiv_2208_12682.ZeroOneMatrix.exUnif_identityMatrix_isTheta_pow` assume `0 < k`,
@@ -93,11 +93,11 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
      `satUnif_identityMatrix_eq`, `exUnif_identityMatrix_eq`) and
      `exists_staircase_decomp_of_isSaturating_identityMatrix` hold for all `k : ℕ`.
 
-3. **Restricted staircase remark in the proof of Lemma 2 `\label{lemma:add}` (`arxiv-202208.tex:87`)**:
-   In the second paragraph of the proof of `\label{lemma:add}`, removing the boundary shell of $N$
+3. **Restricted staircase remark in the proof of Lemma 2 (`arxiv-202208.tex:87`)**:
+   In the second paragraph of the proof of Lemma 2, removing the boundary shell of $N$
    after erasing the bottommost all-$1$ complete staircase $T$ leaves an empty preimage $T' = \emptyset$
    in $N'$ when $T$ coincides with the boundary shell of $N$, rather than a complete staircase of $N'$.
-   The statement of `\label{lemma:add}` is unaffected and proved directly via complete-staircase
+   The statement of Lemma 2 is unaffected and proved directly via complete-staircase
    trichotomy in $N$.
    - *Formal counterexample* (`IdentitySaturation.lean`):
      `Papers.arxiv_2208_12682.ZeroOneMatrix.not_isCompleteStaircase_preimage_strictChainShell`.
@@ -106,11 +106,11 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
      `Papers.arxiv_2208_12682.ZeroOneMatrix.sat_diagConcat_one_twice`, and
      `Papers.arxiv_2208_12682.ZeroOneMatrix.ex_diagConcat_one_twice`.
 
-4. **Minor proof-prose notes in `\label{theorem:bounded-ssat}` (`arxiv-202208.tex:134, 148`)**:
+4. **Minor proof-prose notes in Theorem 2 (`arxiv-202208.tex:134, 148`)**:
    Line 134 writes "saturating for $P$" where semisaturating is meant (and double-counting all
    $1$-entries of $M$ avoids restricting neighbors of $f'$ to $M - f'$); line 148 writes
    $\{z_i, n - l_i + 2, n - l_i + 1, \dots, n\}$ where $\{z_i, n - l_i + 2, n - l_i + 3, \dots, n\}$
-   is intended. The statement of `\label{theorem:bounded-ssat}` holds as written for all $d > 0$
+   is intended. The statement of Theorem 2 holds as written for all $d > 0$
    (`Papers.arxiv_2208_12682.ZeroOneMatrix.ssatUnif_isBigO_one_iff`).
 
 ## Module and Source Map
@@ -120,12 +120,12 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 | Abstract, Section 1 (lines 19–40), Section 3 (lines 55–59), Section 4 (`diagConcat`, line 73) | `Papers/arxiv_2208_12682/Defs.lean` | `ZeroOneMatrix`, `GridEmb`, `zeroMatrix`, `onesMatrix`, `identityMatrix`, `weight`, `IsNonzero`, `flipEntry`, `submatrix`, `IsCopy`, `Contains`, `Avoids`, `IntroducesNewCopy`, `PotentiallyMatches`, `IsSaturating`, `IsSemisaturating`, `diagConcat`, `CrossSection`, `ex`, `sat`, `ssat`, `exUnif`, `satUnif`, `ssatUnif` |
 | Section 1, 3, 4 basic API (`GridEmb`, containment, `diagConcat`) | `Papers/arxiv_2208_12682/Basics.lean` | `GridEmb.applyPoint_injective`, `GridEmb.val_le_applyPoint`, `GridEmb.applyPoint_add_sub_le`, `potentiallyMatches_iff`, `IsSaturating.isSemisaturating`, `exists_isSaturating_le_weight_of_avoids`, `diagConcat_eq_true_iff`, `diagConcat_identityMatrix_one` |
 | Section 1 (`ssat ≤ sat ≤ ex`, line 39) & Section 3 (`CrossSection` API) | `Papers/arxiv_2208_12682/Extremal.lean` | `CrossSection.card_toFinset`, `CrossSection.dim_eq_sub_one_iff_exists_hyperplane`, `CrossSection.exists_crossSection_dim_eq_and_mem_iff`, `ex_eq_sSup_isSaturating`, `ssat_le_sat`, `sat_le_ex`, `not_exists_isSaturating_zeroMatrix`, `ssat_zeroMatrix_eq_prod`, `not_ssat_le_sat_zeroMatrix` |
-| Section 3 (`\label{section:notations}`, line 61; Tsai 2020) | `PaperLib/Order/Chain/StrictProduct.lean` | `Order.StrictChainLT`, `Order.SameDiagonal`, `Order.IsStaircase`, `Order.IsCompleteStaircase`, `Order.IsCompleteStaircase.existsUnique_sameDiagonal`, `Order.IsCompleteStaircase.card_eq`, `Order.IsCompleteStaircase.trichotomy`, `Order.strictChainShell`, `Order.eq_strictChainShell_iff_isCompleteStaircase_and_mem` |
-| Section 4 (`\label{lemma:diagonal}`, lines 65–71; `\label{lemma:add}` extension) | `Papers/arxiv_2208_12682/DiagonalLemma.lean` | `ZeroOneMatrix.supportFinset`, `ZeroOneMatrix.staircaseWeight`, `ZeroOneMatrix.exists_completeStaircase_of_isSaturating`, `ZeroOneMatrix.shellExtend`, `ZeroOneMatrix.weight_shellExtend`, `ZeroOneMatrix.isSaturating_shellExtend_of_isSaturating` |
-| Section 4 (`\label{lemma:add}` & identity-matrix theorem, lines 76–98) | `Papers/arxiv_2208_12682/IdentitySaturation.lean` | `ZeroOneMatrix.eraseStaircaseRestrict`, `ZeroOneMatrix.isSaturating_eraseStaircaseRestrict_of_isSaturating`, `ZeroOneMatrix.sat_diagConcat_one_twice`, `ZeroOneMatrix.ex_diagConcat_one_twice`, `ZeroOneMatrix.sat_identityMatrix_eq`, `ZeroOneMatrix.ex_identityMatrix_eq`, `ZeroOneMatrix.satUnif_identityMatrix_eq`, `ZeroOneMatrix.exUnif_identityMatrix_eq`, `ZeroOneMatrix.satUnif_identityMatrix_isTheta_pow`, `ZeroOneMatrix.exUnif_identityMatrix_isTheta_pow`, `ZeroOneMatrix.exists_staircase_decomp_of_isSaturating_identityMatrix` |
-| Section 4 (Unlabelled saturation lemmas, lines 102–115) | `Papers/arxiv_2208_12682/SaturationAsymptotics.lean` | `ZeroOneMatrix.frameMatrix`, `ZeroOneMatrix.isSaturating_frameMatrix`, `ZeroOneMatrix.satUnif_isBigO_pow`, `ZeroOneMatrix.exists_true_mem_iRow_of_isSaturating_diagConcat`, `ZeroOneMatrix.satUnif_diagConcat_isTheta_pow` |
-| Section 4 (`\label{lemma:only}`, lines 117–126) | `Papers/arxiv_2208_12682/CrossSectionLowerBound.lean` | `ZeroOneMatrix.IsUniqueOneInCrossSectionsOfDim`, `ZeroOneMatrix.le_mul_ssatUnif_of_not_exists_uniqueOne`, `ZeroOneMatrix.pow_isBigO_ssatUnif` |
-| Section 4 (`\label{theorem:bounded-ssat}`, lines 128–149) | `Papers/arxiv_2208_12682/Semisaturation.lean` | `ZeroOneMatrix.HasFaceOrthogonalIsolatedOne`, `ZeroOneMatrix.HasHyperplaneIsolatedOne`, `ZeroOneMatrix.cornerBoxMatrix`, `ZeroOneMatrix.isSemisaturating_cornerBoxMatrix`, `ZeroOneMatrix.ssatUnif_isBigO_one_iff`, `ZeroOneMatrix.exists_forall_ssatUnif_le_iff` |
+| Section 3 (lines 54–61; Tsai 2020) | `PaperLib/Order/Chain/StrictProduct.lean` | `Order.StrictChainLT`, `Order.SameDiagonal`, `Order.IsStaircase`, `Order.IsCompleteStaircase`, `Order.IsCompleteStaircase.existsUnique_sameDiagonal`, `Order.IsCompleteStaircase.card_eq`, `Order.IsCompleteStaircase.trichotomy`, `Order.strictChainShell`, `Order.eq_strictChainShell_iff_isCompleteStaircase_and_mem` |
+| Section 4 (Lemma 1, lines 65–71; Lemma 2 extension) | `Papers/arxiv_2208_12682/DiagonalLemma.lean` | `ZeroOneMatrix.supportFinset`, `ZeroOneMatrix.staircaseWeight`, `ZeroOneMatrix.exists_completeStaircase_of_isSaturating`, `ZeroOneMatrix.shellExtend`, `ZeroOneMatrix.weight_shellExtend`, `ZeroOneMatrix.isSaturating_shellExtend_of_isSaturating` |
+| Section 4 (Lemma 2 & Theorem 1, lines 76–98) | `Papers/arxiv_2208_12682/IdentitySaturation.lean` | `ZeroOneMatrix.eraseStaircaseRestrict`, `ZeroOneMatrix.isSaturating_eraseStaircaseRestrict_of_isSaturating`, `ZeroOneMatrix.sat_diagConcat_one_twice`, `ZeroOneMatrix.ex_diagConcat_one_twice`, `ZeroOneMatrix.sat_identityMatrix_eq`, `ZeroOneMatrix.ex_identityMatrix_eq`, `ZeroOneMatrix.satUnif_identityMatrix_eq`, `ZeroOneMatrix.exUnif_identityMatrix_eq`, `ZeroOneMatrix.satUnif_identityMatrix_isTheta_pow`, `ZeroOneMatrix.exUnif_identityMatrix_isTheta_pow`, `ZeroOneMatrix.exists_staircase_decomp_of_isSaturating_identityMatrix` |
+| Section 4 (Lemma 3 & Lemma 4, lines 102–115) | `Papers/arxiv_2208_12682/SaturationAsymptotics.lean` | `ZeroOneMatrix.frameMatrix`, `ZeroOneMatrix.isSaturating_frameMatrix`, `ZeroOneMatrix.satUnif_le`, `ZeroOneMatrix.satUnif_isBigO_pow`, `ZeroOneMatrix.exists_true_mem_iRow_of_isSaturating_diagConcat`, `ZeroOneMatrix.satUnif_diagConcat_isTheta_pow` |
+| Section 4 (Lemma 5, lines 117–126) | `Papers/arxiv_2208_12682/CrossSectionLowerBound.lean` | `ZeroOneMatrix.IsUniqueOneInCrossSectionsOfDim`, `ZeroOneMatrix.le_mul_ssatUnif_of_not_exists_uniqueOne`, `ZeroOneMatrix.pow_isBigO_ssatUnif` |
+| Section 4 (Theorem 2, lines 128–149) | `Papers/arxiv_2208_12682/Semisaturation.lean` | `ZeroOneMatrix.HasFaceOrthogonalIsolatedOne`, `ZeroOneMatrix.HasHyperplaneIsolatedOne`, `ZeroOneMatrix.cornerBoxMatrix`, `ZeroOneMatrix.isSemisaturating_cornerBoxMatrix`, `ZeroOneMatrix.ssatUnif_isBigO_one_iff`, `ZeroOneMatrix.exists_forall_ssatUnif_le_iff` |
 
 ## Verification
 

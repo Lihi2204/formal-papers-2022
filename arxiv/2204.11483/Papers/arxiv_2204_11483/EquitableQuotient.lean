@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lanhao Zhao, "Estimation of Strong
-   Structural Controllable Subspace of Network: Equitable Partition Method", arXiv:2204.11483,
+   Structural Controllable Subspace of Network: Equitable Partition Method", arXiv:2204.11483v1,
    https://arxiv.org/abs/2204.11483. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ coarsening / dimension bounds under standard Lean axioms:
 2. **Lemma 2 (`laplacianMatrix_mul_charMatrix_eq`, `map_laplacian_range_charMatrix_le`)**: for any
    equitable partition $\pi$ of $G$, $L P_\pi = P_\pi L_\pi$ and $\mathrm{im}(P_\pi)$ is
    $L$-invariant.
-3. **Source erratum verification (`laplacianMatrix_mul_charMatrix_eq_literal_iff`,
+3. **Quotient Laplacian diagonal verification (`laplacianMatrix_mul_charMatrix_eq_literal_iff`,
    `exists_literal_quotientLaplacian_counterexample`)**: the literal diagonal formula
    $(L_\pi)_{ii} = \sum_{v_j \in V(G/\pi)} d(V_i, V_j)$ from line 154 of `conference_101719.tex`
    satisfies $L P_\pi = P_\pi L_\pi^{\mathrm{lit}}$ iff every self-cell sum $d(V_c, V_c)$
@@ -43,9 +43,9 @@ coarsening / dimension bounds under standard Lean axioms:
 ## Source correspondence
 
 Formalizes Section II (sub-cell definitions, line 64) and Section IV.B (Definition 2, Lemma 2,
-Figure 1 , and the coarsest-partition dimension analysis, lines 145--202) of Lanhao
+Figure 1, and the coarsest-partition dimension analysis, lines 145--202) of Lanhao
 Zhao, *Estimation of Strong Structural Controllable Subspace of Network: Equitable Partition
-Method*, `arXiv:2204.11483` (`conference_101719.tex`).
+Method*, `arXiv:2204.11483v1` (`conference_101719.tex`).
 
 ## Formalization Notes
 
@@ -107,7 +107,7 @@ theorem quotientLaplacian_apply_ne [DecidableEq R]
     (G : MatrixWeightedGraph V d R) (π : GraphPartition V k)
     {c₁ c₂ : Fin k} (hc : c₁ ≠ c₂) (a b : Fin d) :
     quotientLaplacian G π (c₁, a) (c₂, b) = -cellWeight G π c₁ c₂ a b := by
-  simp [quotientLaplacian_def, hc]
+  simp [quotientLaplacian_def G π, hc]
 
 private theorem laplacianMatrix_mul_charMatrix_apply [DecidableEq V] [DecidableEq R]
     (G : MatrixWeightedGraph V d R) (π : GraphPartition V k)
@@ -276,10 +276,10 @@ end ErratumVerification
 section FourNodeDiamond
 
 /-- The four-node diamond matrix-weighted graph from Figure 1 (`conference_101719.tex`,
-) on vertices `Fin 4`, with symmetric undirected edges `(0, 1)`, `(0, 2)`,
+lines 169--176) on vertices `Fin 4`, with symmetric undirected edges `(0, 1)`, `(0, 2)`,
 `(1, 3)`, and `(2, 3)` carrying matrix weights $A_{01}, A_{02}, A_{13}, A_{23} \in R^{d \times d}$
 and zero weight elsewhere. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def fourNodeDiamondGraph {d : ℕ} {R : Type*} [Zero R]
     (A₀₁ A₀₂ A₁₃ A₂₃ : Matrix (Fin d) (Fin d) R) :
     MatrixWeightedGraph (Fin 4) d R where
@@ -305,8 +305,8 @@ theorem fourNodeDiamondGraph_def {d : ℕ} {R : Type*} [Zero R]
   rfl
 
 /-- The nontrivial three-cell partition $\pi = \{\{0\}, \{1, 2\}, \{3\}\}$ of the four-node
-diamond graph in Figure 1 (`conference_101719.tex`, ). -/
-@[expose]
+diamond graph in Figure 1 (`conference_101719.tex`, lines 169--176). -/
+@[expose, nolint defsWithUnderscore]
 def fourNodeDiamondPartition : GraphPartition (Fin 4) 3 where
   cell i := if i = 0 then 0 else if i = 3 then 2 else 1
   surjective c := by
@@ -368,7 +368,7 @@ variable {V : Type*} {k₁ k₂ : ℕ}
 each cell of $\pi_{\mathrm{fine}}$ is a sub-cell of a cell of $\pi_{\mathrm{coarse}}$,
 `conference_101719.tex`, line 64) if vertices in the same cell of $\pi_{\mathrm{fine}}$ also
 lie in the same cell of $\pi_{\mathrm{coarse}}$. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsCoarsening (π_coarse : GraphPartition V k₁) (π_fine : GraphPartition V k₂) : Prop :=
   ∀ u v : V, π_fine.cell u = π_fine.cell v → π_coarse.cell u = π_coarse.cell v
 

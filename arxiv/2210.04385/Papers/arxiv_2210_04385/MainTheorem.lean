@@ -51,7 +51,7 @@ Value Theorem). Directly handling `k = 2` avoids invoking the quarter-shifted up
     `Papers.«arxiv-2210.04385».rudinShapiroModSqQ_sub_trigZeroCount_bounds`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

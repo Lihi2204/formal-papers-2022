@@ -19,30 +19,30 @@ eigenvalue/regime transitions, and Section 4 analytical sine-wave comparisons in
 `arXiv:2212.11407v1`, strictly inside namespace
 `Papers.arxiv_2212_11407` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 with zero `sorry`s and no custom axioms. Computational PDE benchmark plots in Section 4 (such as
-numerical convergence tables and `L²` simulation error trajectories in Figures 4, 6–12) are
-outside the formal theorem scope; the analytical Section 4 sine benchmark, dispersion-to-diffusion
-ratios, critical-$\omega$ instability, and Figure 5 eigenvalue branches are formally verified.
-Mathematical errata discovered in the preprint are documented with compiling counterexamples and
-sharp repairs in [Formalization Notes](#formalization-notes).
+numerical convergence tables and `L²` simulation error trajectories in Figures 6–11)
+are outside the formal theorem scope; the analytical Section 4 sine benchmark, dispersion-to-diffusion
+ratios, critical-$\omega$ instability, and Figure 5 continuous eigenvalue sweeps are formally verified.
+Mathematical discrepancies identified in the preprint are documented with compiling counterexamples
+and sharp repairs in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
 | Module | Source Coverage | Key Results |
 | :--- | :--- | :--- |
-| [Papers/arxiv_2212_11407.lean](Papers/arxiv_2212_11407/) | Package root | Re-exports all seven formalization modules |
-| [Defs.lean](Papers/arxiv_2212_11407/Defs.lean) | Sec. 1–2 (`main.tex`) | Conservation laws, characteristic transport, element maps, Chebyshev–Gauss nodes (and Eq. (5) erratum), Lagrange projection, `(P + 3)`-point least-squares normal system (`posDef_slNormalMatrix`, `existsUnique_slBoundaryFitError_min`) |
-| [ZerothOrder.lean](Papers/arxiv_2212_11407/ZerothOrder.lean) | Sec. 3.1 (`main.tex`) | `P = 0` scheme, conservation (`sum_slZeroPeriodicStep`), 4th-order Modified Equation (`abs_slZeroTruncationError_sub_modifiedEq_le`), Sec. 3.1.1 errata, sharp `1 / √3` Von Neumann and periodic `ℓ²` stability (`slZero_vonNeumann_stable_iff`, `isPeriodicL2NonExpansive_slZeroPeriodicStep`) |
-| [FirstOrderScheme.lean](Papers/arxiv_2212_11407/FirstOrderScheme.lean) | Sec. 3.2, 3.3.3 (`main.tex`, `upwind_generalspacing_2order.tex`, `lf_generalspacing_2order.tex`) | `P = 1` least-squares normal system (`slFirstFitError_le_forall_iff`), `slFirstPrintedC1`/`slFirstPrintedSymmetricE3` errata, upwind & weighted Lax–Friedrichs stencils, sharp `α = 1 / 4` Von Neumann thresholds (`1 + √2`, `√2`, `2`, `4 / 3`) |
-| [GeneralOrder.lean](Papers/arxiv_2212_11407/GeneralOrder.lean) | Sec. 3.3 (`lf_generalspacing_Norder.tex`) | Square & advected Vandermonde operators, 3-element and periodic/zero-neighbor amplification matrices (`slPeriodicAmpMatrix_mulVec_const`) + Erratum #5 counterexamples, equidistant convergence (`abs_slGeneralCenterStep_truncationError_le`), exact `P = 2` and `P = 4` Modified Equations, Sec. 3.3.2 effective wavenumber (`slEffectiveWavenumber_even_im_and_odd_re`) |
-| [FirstOrderModifiedEq.lean](Papers/arxiv_2212_11407/FirstOrderModifiedEq.lean) | Sec. 3.2.1–3.2.2, Sec. 4 (`upwind_generalspacing_2order.tex`, `lf_generalspacing_2order.tex`, `numericaltests.tex`) | `P = 1` upwind & LF 4th/5th-order Modified Equations, CFL consistency & dispersion/zero-diffusion errata, critical `slFirstCriticalOmega` (`slFirstLFDiffCoeff_cfl_eq_zero_iff`), Sec. 4 asymptotic ratios and critical-`ω` 4th-derivative instability (`slFirstLFFourthCoeff_critical_chebyshev_neg`, `exists_one_lt_norm_slFirstAmplification_critical_quarter`) |
+| [Defs.lean](Papers/arxiv_2212_11407/Defs.lean) | Sec. 1–2 (`main.tex`) | Conservation laws, characteristic transport, element maps, Chebyshev–Gauss nodes (and Eq. (5) discrepancy), Lagrange projection, `(P + 3)`-point least-squares normal system (`posDef_slNormalMatrix`, `existsUnique_slBoundaryFitError_min`) |
+| [ZerothOrder.lean](Papers/arxiv_2212_11407/ZerothOrder.lean) | Sec. 3.1 (`main.tex`) | `P = 0` scheme, conservation (`sum_slZeroPeriodicStep`), 4th-order Modified Equation (`abs_slZeroTruncationError_sub_modifiedEq_le`), Sec. 3.1.1 discrepancies, sharp `1 / √3` Von Neumann and periodic `ℓ²` stability (`slZero_vonNeumann_stable_iff`, `isPeriodicL2NonExpansive_slZeroPeriodicStep`) |
+| [FirstOrderScheme.lean](Papers/arxiv_2212_11407/FirstOrderScheme.lean) | Sec. 3.2, 3.3.3 (`main.tex`, `upwind_generalspacing_2order.tex`, `lf_generalspacing_2order.tex`, `lf_generalspacing_Norder.tex`) | `P = 1` least-squares normal system (`slFirstFitError_le_forall_iff`), `slFirstPrintedC1`/`slFirstPrintedSymmetricE3` discrepancies, upwind & weighted Lax–Friedrichs stencils, Fourier eigenmode action (`slFirstUpwind_fourierMode_action`), sharp `α = 1 / 4` cell-Nyquist (`1 + √2`, `√2`) vs. full-spectrum (`2`, `4 / 3`) Von Neumann bounds |
+| [GeneralOrder.lean](Papers/arxiv_2212_11407/GeneralOrder.lean) | Sec. 3.3 (`lf_generalspacing_Norder.tex`) | Square & advected Vandermonde operators, 3-element and periodic/zero-neighbor amplification matrices (`slPeriodicAmpMatrix_mulVec_const`) + Eq. (121)/(124) discrepancies, equidistant convergence (`abs_slGeneralCenterStep_truncationError_le`), exact `P = 2` and `P = 4` Modified Equations, Sec. 3.3.2 effective wavenumber (`slEffectiveWavenumber_even_im_and_odd_re`) |
+| [FirstOrderModifiedEq.lean](Papers/arxiv_2212_11407/FirstOrderModifiedEq.lean) | Sec. 3.2.1–3.2.2, Sec. 4 (`upwind_generalspacing_2order.tex`, `lf_generalspacing_2order.tex`, `numericaltests.tex`) | `P = 1` upwind & LF 4th/5th-order Modified Equations, CFL consistency & dispersion/zero-diffusion discrepancies, critical `slFirstCriticalOmega` (`slFirstLFDiffCoeff_cfl_eq_zero_iff`), Sec. 4 asymptotic ratios, critical-`ω` 4th-derivative dissipation (`slFirstLFFourthCoeff_critical_chebyshev_neg`), and higher-order Von Neumann instability (`exists_one_lt_norm_slFirstAmplification_critical_quarter`) |
 | [SpectralStability.lean](Papers/arxiv_2212_11407/SpectralStability.lean) | Sec. 3.2, 3.3.3, 4 (`lf_generalspacing_Norder.tex`, `numericaltests.tex`) | `P = 1` general-order bridge (`slGeneralCenterStep_one_upwind_eq_slFirstUpwindSampledStep`), normal-matrix scaling/PosDef/conditioning and diagonal-dominance counterexample (`slNormalMatrix_not_diagDominant_witness`), Vandermonde shift conditioning, joint sine-benchmark witness (`slBenchmark_sineWave_joint_consistency_and_stability`) |
-| [EigenvalueStability.lean](Papers/arxiv_2212_11407/EigenvalueStability.lean) | Sec. 3.3.3 & Fig. 5 (`lf_generalspacing_Norder.tex`, `Lambda1.pdf`–`Lambda4.pdf`) | Exact `P = 2` periodic & zero-neighbor charpolys (`charpoly_slPeriodicAmpMatrix_two`, `charpoly_slZeroNeighborAmpMatrix_two_dt_zero`), complex-conjugate unit-disk stability & `ω = 3` instability, Sec. 3.3.3 printed-formula & amplification-matrix (`lf_generalspacing_Norder.tex`, lines 256–258) errata, uniform & Chebyshev Figure 5 regime transitions |
+| [EigenvalueStability.lean](Papers/arxiv_2212_11407/EigenvalueStability.lean) | Sec. 3.3.3 & Fig. 5 (`lf_generalspacing_Norder.tex`, `Lambda1.pdf`–`Lambda4.pdf`) | Exact `P = 2` periodic & zero-neighbor charpolys (`charpoly_slPeriodicAmpMatrix_two`, `charpoly_slZeroNeighborAmpMatrix_two_uniform`, `charpoly_slPrintedZeroNeighborAmpMatrix_two_uniform`), complex-conjugate unit-disk stability & `ω = 3` instability, Sec. 3.3.3 printed-formula & Eq. (121) discrepancies, discrete rational Figure 5 regime witnesses |
+| [EigenvalueSweeps.lean](Papers/arxiv_2212_11407/EigenvalueSweeps.lean) | Sec. 3.3.3 & Fig. 5 (`lf_generalspacing_Norder.tex`, `Lambda1.pdf`–`Lambda4.pdf`) | Continuous-parameter `P = 2` eigenvalue sweeps over continuous `|Δt / Δx|` intervals: printed Figure 5 real-spectrum intervals, IVT branch-merging thresholds (`slPrintedZeroNeighborAmpMatrix_two_uniform_merge_exists`), and `r → 0⁺` limits across `ω ∈ [0, 3]`, plus `ω = 1` sweeps for printed complex-conjugate intervals and all repaired zero-neighbor matrices |
 
 ## Formalization Notes
 
-This document records mathematical errata identified in the compiled LaTeX source of Gustaaf B.
-Jacobs, Hareshram Natarajan, Pavel Popov, and David A. Kopriva, *Analysis of an Explicit,
-High-Order Semi-Lagrangian Nodal Method* (`arXiv:2212.11407v1`), together with compiling
+This document records mathematical discrepancies identified in the compiled LaTeX source of
+Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov, and David A. Kopriva, *Analysis of an
+Explicit, High-Order Semi-Lagrangian Nodal Method* (`arXiv:2212.11407v1`), together with compiling
 counterexamples and sharp repairs formalized in `Papers.arxiv_2212_11407`.
 
 1. **Section 2, Eq. (5) (`main.tex`, line 199)**:
@@ -76,7 +76,7 @@ counterexamples and sharp repairs formalized in `Papers.arxiv_2212_11407`.
    (`slZeroDiffCoeff_cfl_nonneg_iff`, `slZero_vonNeumann_stable_iff`).
 
 3. **Section 3.2 (`main.tex`, lines 444–447, 464–469)**:
-   The printed $P = 1$ least-squares slope formula writes $8 E_3 - E_3 E_4$ (`slFirstPrintedC1`)
+   The printed $P = 1$ least-squares intercept formula writes $8 E_3 - E_3 E_4$ (`slFirstPrintedC1`)
    instead of $8 E_3 - E_4^2$ (`slFirstOptC1`), and the symmetric specialization prints
    $E_3 = \Delta x^2(1/2 + 2\alpha)$ (`slFirstPrintedSymmetricE3`) instead of
    $\Delta x^2(1 + 4\alpha^2)$ (`slFirstE3_symmetric`). Counterexamples:
@@ -173,3 +173,55 @@ counterexamples and sharp repairs formalized in `Papers.arxiv_2212_11407`.
    `slEffectiveWavenumber_re_im_of_dispersion`. In addition, Figure 4
    (`DiffusionDispersionRelation_First9terms.jpg`, line 467) swaps the `-Real(\kappa^\star)` and
    `Imag(\kappa^\star)` y-axis labels between panels (a) and (b) relative to lines 451–452.
+
+10. **Section 3.3.3 (`lf_generalspacing_Norder.tex`, line 727)**:
+    For the $P = 1$ ($\alpha = 1/4$) upwind and standard ($\omega = 1$) Lax–Friedrichs schemes,
+    line 727 reports Von Neumann CFL stability limits $1 + \sqrt{2}$ and $\sqrt{2}$, respectively.
+    Both limits hold sharply on the cell-Nyquist phase band $\phi = k\,\Delta x / 4 \in
+    [-\pi/4, \pi/4]$ (`slFirstUpwind_vonNeumann_cellNyquist_iff` and
+    `slFirstStdLF_vonNeumann_cellNyquist_iff` in `Papers/arxiv_2212_11407/FirstOrderScheme.lean`),
+    whereas across all Fourier phases $\phi \in \mathbb{R}$ (verified via
+    `slFirstUpwind_fourierMode_action`) the sharp stability intervals are $\mathrm{cfl} \in [0, 2]$
+    and $|\mathrm{cfl}| \le 4/3$ (`slFirstUpwind_vonNeumann_allModes_iff`,
+    `slFirstStdLF_vonNeumann_allModes_iff`). At the sub-cell Nyquist phase $\phi = \pi / 2$, the
+    amplification norms equal $\sqrt{2} > 1$ and $3\sqrt{2}/4 > 1$
+    (`norm_slFirstUpwindAmplification_one_add_sqrt_two_pi_div_two`,
+    `norm_slFirstStdLFAmplification_sqrt_two_pi_div_two`), refuting full-spectrum stability at
+    those thresholds (`not_forall_norm_slFirstUpwindAmplification_le_one_one_add_sqrt_two`,
+    `not_forall_norm_slFirstStdLFAmplification_le_one_sqrt_two`).
+
+11. **Section 3.3.3 & Figure 5 (`lf_generalspacing_Norder.tex`, lines 718–736; `Lambda1.pdf`–`Lambda4.pdf`)**:
+    In addition to the discrete rational regime witnesses in `Papers/arxiv_2212_11407/EigenvalueStability.lean`,
+    `Papers/arxiv_2212_11407/EigenvalueSweeps.lean` formalizes continuous-parameter curve sweeps
+    across continuous $|\Delta t / \Delta x|$ intervals for both the Figure 5 matrix
+    `slPrintedZeroNeighborAmpMatrix` and the repaired matrix `slZeroNeighborAmpMatrix`: for
+    `slPrintedZeroNeighborAmpMatrix`, the real-spectrum intervals, IVT branch-merging thresholds,
+    and $\Delta t / \Delta x \to 0^+$ lower-branch limits (`-1`) are proved over $\omega \in [0, 3]$
+    (`slPrintedZeroNeighborAmpMatrix_two_uniform_real_interval`,
+    `slPrintedZeroNeighborAmpMatrix_two_uniform_merge_exists`,
+    `slPrintedZeroNeighborAmpMatrix_two_uniform_lowerBranch_tendsto_neg_one`, and Chebyshev
+    counterparts `slPrintedZeroNeighborAmpMatrix_two_chebyshev_{real_interval,merge_exists,lowerBranch_tendsto_neg_one}`),
+    whereas the post-merge complex-conjugate intervals
+    (`slPrintedZeroNeighborAmpMatrix_two_uniform_complex_interval`,
+    `slPrintedZeroNeighborAmpMatrix_two_chebyshev_complex_interval`) and all eight repaired-matrix
+    sweeps (`slZeroNeighborAmpMatrix_two_uniform_*` and `slZeroNeighborAmpMatrix_two_chebyshev_*`,
+    with $\Delta t / \Delta x \to 0^+$ unit-branch limit `1`) are proved at fixed $\omega = 1$.
+
+12. **Section 4.4 (`numericaltests.tex`, line 89)**:
+    At $\omega = \omega_{\mathrm{critical}}$ (`slFirstCriticalOmega`), `numericaltests.tex` line 89
+    observes that the fourth-derivative Modified Equation coefficient $a_3$ (`slFirstLFFourthCoeff`)
+    is negative and concludes: *"Thus the solution is mildly anti-diffusive and hence becomes weakly
+    unstable."* In fact, for $q_t + a\,q_x = c_4\,q_{xxxx}$, substituting the Fourier mode
+    $e^{(r - i s)t + i\kappa x}$ yields $(r - i s) + i a\kappa = c_4(i\kappa)^4 = +c_4\kappa^4$, so
+    $r = c_4\kappa^4$; equivalently, in `slEffectiveWavenumber_even_im_and_odd_re`
+    (`Papers/arxiv_2212_11407/GeneralOrder.lean`), $m = 4$ carries $(-1)^{4/2} = +1$. Thus $c_4 < 0$
+    (`slFirstLFFourthCoeff_critical_quarter_neg`, `slFirstLFFourthCoeff_critical_chebyshev_neg`)
+    gives $r < 0$, which is fourth-order **dissipative** (damping low wavenumbers), matching the
+    strictly positive leading term $+\frac{310199}{40000}\sin^4\phi$ in
+    `one_sub_norm_sq_slFirstAmplification_critical_quarter`
+    (`Papers/arxiv_2212_11407/FirstOrderModifiedEq.lean`). The observed instability at
+    $\omega = -198$ instead comes from the alternating higher-order negative terms
+    ($-\frac{250539}{8000}\sin^6\phi$ and $-\frac{930699}{10000}\sin^{10}\phi$), witnessed at
+    $\phi = \pi/2$ in `norm_slFirstAmplification_critical_quarter_pi_div_two` (`101/20 > 1`) and
+    `exists_one_lt_norm_slFirstAmplification_critical_quarter`.
+

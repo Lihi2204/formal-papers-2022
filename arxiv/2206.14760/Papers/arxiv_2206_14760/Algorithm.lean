@@ -24,33 +24,36 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 Formalization of Sections 3.1, 3.2, and 3.4 of Kaucic, Piccotto, Sbaiz, and Valentinuz
 (`arXiv:2206.14760v1`):
 
-1. **Adaptive LLSO dynamics (Section 3.1, Eq. `\eqref{update:v}`–`\eqref{cla}`)**:
+1. **Adaptive LLSO dynamics (Section 3.1, Eqs. (3.1)–(3.8), `ArXiv_KPS.tex:345-397`)**:
    - Level partitioning `levelSize` ($LP_g = \lfloor NP / NL_g \rfloor$) and last-level size
      `lastLevelSize` ($LP_g + NP \% NL_g$) summing to $NP$ (`sum_levelSizes`).
    - Two-exemplar velocity and position rules `allsoVelUpdate`, `allsoPosUpdate`, coordinatewise
-     velocity clamping `clampVel` (`\eqref{cla}`), and canonical bridge `toSwarmState` /
+     velocity clamping `clampVel` (Eq. (3.8)), and canonical bridge `toSwarmState` /
      `allsoVelUpdate_eq_particleSwarm_nextVel` to `ParticleSwarm.SwarmState` and
      `ParticleSwarm.nextVel`.
-   - Adaptive swarm aggregation indicator `aggregationIndicator` ($s(g)$,
-     `\eqref{EQN:aggregation_indicator}`), relative improvement `relativeImprovement` ($t(g)$,
-     `\eqref{eqn:relative_improvement}`), level-count adaptation `updateNumLevels` and
-     `boundNumLevels` (`\eqref{update:NL1}`–`\eqref{update:NL2}`), and learning influence
-     `allsoPhi` ($\phi_g \in (0.35, 0.45]$, `\eqref{update:phi_g}`).
-2. **Generalized swap and refinement mutation operators (Section 3.2, Algorithm 1)**:
+   - Adaptive swarm aggregation indicator `aggregationIndicator` ($s(g)$, Eq. (3.3)), relative
+     improvement `relativeImprovement` ($t(g)$, Eq. (3.4)), level-count adaptation `updateNumLevels`
+     and `boundNumLevels` (Eqs. (3.5)–(3.6)), and learning influence `allsoPhi`
+     ($\phi_g \in (0.35, 0.45]$, Eq. (3.7)).
+2. **Generalized swap and refinement mutation operators (Section 3.2, Algorithm 1,
+   `ArXiv_KPS.tex:399-464`)**:
    - Maximum swaps `maxSwaps` ($k_{max}^{swap} = \lfloor 0.05 k \rfloor$), coordinate swap mapping
-     `swapWeight` (`\eqref{PSO:swap_operator}`), single-pair swap `applySwapPair`, and multi-swap
-     iteration `applyMultiSwap` preserving semi-continuous box membership and active-support
-     cardinality (`applySwapPair_card_eq`, `applyMultiSwap_mem_box_and_card_le`, Remark 3.3).
+     `swapWeight` (Eq. (3.9)), single-pair swap `applySwapPair`, and multi-swap iteration
+     `applyMultiSwap` preserving semi-continuous box membership and active-support cardinality
+     (`applySwapPair_card_eq`, `applyMultiSwap_mem_box_and_card_le`, Remark 3.3).
    - Refinement radius `refineDelta` ($\Delta_i(g)$), nonempty interval bounds `refineBounds_le`,
      and vector refinement invariance `refineMutation_mem_box_and_card_le`.
-   - Swap probability schedule `pSwap` (`\eqref{EQN:pSwap}`), strict monotonicity witness
-     `erratum_pSwap_strictMono` demonstrating that Eq. `\eqref{EQN:pSwap}` increases rather than
-     decreases with `g`, and repaired decreasing schedule `pSwapDecreasing`.
+   - Swap probability schedule `pSwap` (Eq. (3.11)), strict monotonicity witness
+     `erratum_pSwap_strictMono` demonstrating that Eq. (3.11) increases rather than decreases with
+     `g`, and repaired decreasing schedule `pSwapDecreasing`.
 3. **Neighborhood rebalancing initialization and ALLSO-MUT-H step invariants (Section 3.4,
-   Algorithm 2)**:
+   Algorithm 2, `ArXiv_KPS.tex:576-642`)**:
    - Direct rebalancing constructor `rebalanceInit` around `x₀` satisfying budget, cardinality,
      box, and turnover constraints (`rebalanceInit_budget`, `rebalanceInit_turnover`,
-     `rebalanceInit_mem_mixedFeasibleSet`).
+     `rebalanceInit_mem_mixedFeasibleSet`) when the number of added positions `Jplus.card` does not
+     exceed the number of positions in `Jminus` zeroed out, together with counterexample
+     `erratum_rebalanceInit_card_exceeds_k` showing `Jplus.card ≤ Jminus.card` (`k'' ≤ k'`) alone
+     is insufficient when reduced weights stay positive.
    - Non-rebalancing specialization `noRebalance_turnover_satisfied` (`x₀ = 0, TR = 1`).
    - Projected ALLSO-MUT-H position update `allsoProjectedPos` and penalty-guided elitist step
      preserving `cardBoxSimplexSet` (`allsoProjectedPos_mem`, `allsoPenaltySelect_mem`).
@@ -75,35 +78,37 @@ Formalization of Sections 3.1, 3.2, and 3.4 of Kaucic, Piccotto, Sbaiz, and Vale
   `Papers.arxiv_2206_14760.pSwapDecreasing_strictAnti`
 - `Papers.arxiv_2206_14760.rebalanceInit`,
   `Papers.arxiv_2206_14760.rebalanceInit_mem_mixedFeasibleSet`,
+  `Papers.arxiv_2206_14760.erratum_rebalanceInit_card_exceeds_k`,
   `Papers.arxiv_2206_14760.noRebalance_turnover_satisfied`,
   `Papers.arxiv_2206_14760.allsoProjectedPos`, `Papers.arxiv_2206_14760.allsoPenaltySelect`
 
 ## Source correspondence
 
 - `ArXiv_KPS.tex` (`arXiv:2206.14760v1`), Sections 3.1, 3.2, 3.4:
-  - Sec. 3.1, ll. 345–397 (`\eqref{update:v}`–`\eqref{cla}`):
+  - Sec. 3.1, ll. 345–397 (Eqs. (3.1)–(3.8)):
     `Papers.arxiv_2206_14760.levelSize`, `Papers.arxiv_2206_14760.lastLevelSize`,
     `Papers.arxiv_2206_14760.allsoVelUpdate`, `Papers.arxiv_2206_14760.allsoPosUpdate`,
     `Papers.arxiv_2206_14760.clampVel`, `Papers.arxiv_2206_14760.aggregationIndicator`,
     `Papers.arxiv_2206_14760.relativeImprovement`, `Papers.arxiv_2206_14760.updateNumLevels`,
     `Papers.arxiv_2206_14760.boundNumLevels`, `Papers.arxiv_2206_14760.allsoPhi`
-  - Sec. 3.2, ll. 399–464 (`\eqref{PSO:swap_operator}`, Remark 3.3, `\eqref{EQN:pSwap}`,
-    Algorithm `\ref{PSEUDOCODE:local_search}`):
+  - Sec. 3.2, ll. 399–464 (Eq. (3.9), Remark 3.3, Eq. (3.11), Algorithm 1):
     `Papers.arxiv_2206_14760.maxSwaps`, `Papers.arxiv_2206_14760.swapWeight`,
     `Papers.arxiv_2206_14760.applySwapPair`, `Papers.arxiv_2206_14760.applyMultiSwap`,
     `Papers.arxiv_2206_14760.refineDelta`, `Papers.arxiv_2206_14760.pSwap`,
     `Papers.arxiv_2206_14760.erratum_pSwap_strictMono`,
     `Papers.arxiv_2206_14760.pSwapDecreasing`
-  - Sec. 3.4, ll. 576–642 (Initialization & Algorithm `\ref{PSEUDOCODE:ALLSO-MUT-H}`):
+  - Sec. 3.4, ll. 576–642 (Initialization & Algorithm 2):
     `Papers.arxiv_2206_14760.rebalanceInit`,
     `Papers.arxiv_2206_14760.rebalanceInit_mem_mixedFeasibleSet`,
+    `Papers.arxiv_2206_14760.erratum_rebalanceInit_card_exceeds_k`,
     `Papers.arxiv_2206_14760.noRebalance_turnover_satisfied`,
     `Papers.arxiv_2206_14760.allsoProjectedPos`, `Papers.arxiv_2206_14760.allsoPenaltySelect`
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` (Item 5) for the exponent-sign discrepancy between Eq.
-`\eqref{EQN:pSwap}` and the decreasing-probability description in Section 3.2 (l. 426).
+See `README.md#formalization-notes` (Items 5 and 6) for the exponent-sign discrepancy between
+Eq. (3.11) and the decreasing-probability description in Section 3.2 (l. 426), and for the
+zeroing condition on `Jminus` needed in Section 3.4 initialization (ll. 584–592).
 -/
 
 public section
@@ -118,11 +123,13 @@ section AdaptiveLLSO
 variable {n : ℕ}
 
 /-- Standard level population size $LP_g = \lfloor NP / NL_g \rfloor$. -/
+@[nolint defsWithUnderscore]
 def levelSize (np nl : ℕ) : ℕ := np / nl
 
 lemma levelSize_def (np nl : ℕ) : levelSize np nl = np / nl := by rfl
 
 /-- Last-level population size $\lfloor NP / NL_g \rfloor + NP \% NL_g$ absorbing the remainder. -/
+@[nolint defsWithUnderscore]
 def lastLevelSize (np nl : ℕ) : ℕ := np / nl + np % nl
 
 lemma lastLevelSize_def (np nl : ℕ) : lastLevelSize np nl = np / nl + np % nl := by rfl
@@ -140,6 +147,7 @@ theorem sum_levelSizes {np nl : ℕ} (hnl : 0 < nl) :
 
 /-- Two-exemplar level-based velocity update $v' = r_1 v + r_2 (x_1 - x) + \phi r_3 (x_2 - x)$ on
 `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 def allsoVelUpdate (r₁ r₂ r₃ phi : ℝ) (v x x₁ x₂ : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦
@@ -169,6 +177,7 @@ theorem allsoVelUpdate_eq_particleSwarm_nextVel {ι : Type*} (r₁ : ℕ → ℝ
 
 /-- Canonical initialization of `ParticleSwarm.SwarmState` over `Fin m` from positions `pos`,
 velocities `vel`, and fitness function `f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def toSwarmState {m : ℕ} [NeZero m] (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (pos vel : Fin m → EuclideanSpace ℝ (Fin n)) :
     ParticleSwarm.SwarmState (Fin m) (EuclideanSpace ℝ (Fin n)) :=
@@ -182,6 +191,7 @@ lemma toSwarmState_gbest_le {m : ℕ} [NeZero m] (f : EuclideanSpace ℝ (Fin n)
     ParticleSwarm.f_bestParticleIdx_le f pos i
 
 /-- Additive swarm position update $x' = x + v$. -/
+@[nolint defsWithUnderscore]
 def allsoPosUpdate (x v : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) := x + v
 
 lemma allsoPosUpdate_def (x v : EuclideanSpace ℝ (Fin n)) : allsoPosUpdate x v = x + v := by rfl
@@ -191,6 +201,7 @@ lemma allsoPosUpdate_apply (x v : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     allsoPosUpdate x v i = x i + v i := by rfl
 
 /-- Coordinatewise velocity clamping $v_i \mapsto \min\{\max\{v_i, v_i^{min}\}, v_i^{max}\}$. -/
+@[nolint defsWithUnderscore]
 def clampVel (vMin vMax : Fin n → ℝ) (v : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦ min (max (v i) (vMin i)) (vMax i)
@@ -213,6 +224,7 @@ lemma clampVel_abs_le_u {u : Fin n → ℝ} (hu : ∀ i, 0 ≤ u i) (v : Euclide
   abs_le.mpr (clampVel_mem (fun j ↦ neg_le_self (hu j)) v i)
 
 /-- Swarm aggregation indicator $s = (\overline{f} - f_{best}) / (f_{best} + \xi)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def aggregationIndicator (fBar fBest xi : ℝ) : ℝ :=
   (fBar - fBest) / (fBest + xi)
 
@@ -228,6 +240,7 @@ lemma aggregationIndicator_nonneg_of_le {fBar fBest xi : ℝ} (hle : fBest ≤ f
 
 /-- Relative global-best fitness improvement
 $t = (f_{best}^{prev} - f_{best}^{curr}) / (f_{best}^{curr} + \xi)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def relativeImprovement (fBestPrev fBestCurr xi : ℝ) : ℝ :=
   (fBestPrev - fBestCurr) / (fBestCurr + xi)
 
@@ -237,6 +250,7 @@ lemma relativeImprovement_def (fBestPrev fBestCurr xi : ℝ) :
 
 /-- Adaptive level-count scaling rule doubling `nlPrev` when `s < deltaBar` and halving `nlPrev`
 otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def updateNumLevels (nlPrev : ℕ) (s deltaBar : ℝ) : ℕ :=
   if s < deltaBar then 2 * nlPrev else nlPrev / 2
 
@@ -244,6 +258,7 @@ lemma updateNumLevels_def (nlPrev : ℕ) (s deltaBar : ℝ) :
     updateNumLevels nlPrev s deltaBar = if s < deltaBar then 2 * nlPrev else nlPrev / 2 := by rfl
 
 /-- Boundary reset rule clamping or randomly resetting `nlCandidate` into `[nlMin, nlMax]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundNumLevels (nlCandidate nlMin nlMax nlRand : ℕ) (r px : ℝ) : ℕ :=
   if nlMin ≤ nlCandidate ∧ nlCandidate ≤ nlMax then nlCandidate
   else if r < px then nlRand
@@ -270,6 +285,7 @@ theorem boundNumLevels_mem_Icc {nlCandidate nlMin nlMax nlRand : ℕ} (hminmax :
   · exact ⟨le_rfl, hminmax⟩
 
 /-- Adaptive exemplar influence coefficient $\phi(s) = 0.35 + 0.1 / (1 + 10 s)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def allsoPhi (s : ℝ) : ℝ :=
   (7 / 20 : ℝ) + (1 / 10 : ℝ) * (1 / (1 + 10 * s))
 
@@ -294,6 +310,7 @@ variable {n : ℕ}
 
 /-- Maximum number of swapped coordinates per mutation $k_{max}^{swap} = \lfloor 0.05 k \rfloor$.
 -/
+@[nolint defsWithUnderscore]
 def maxSwaps (k : ℕ) : ℕ := k / 20
 
 lemma maxSwaps_def (k : ℕ) : maxSwaps k = k / 20 := by rfl
@@ -302,6 +319,7 @@ lemma maxSwaps_le (k : ℕ) : maxSwaps k ≤ k := Nat.div_le_self k 20
 
 /-- Affine rescaling $l_a + \frac{x_b - l_b}{u_b - l_b} (u_a - l_a)$ mapping weight `xb ∈ [lb, ub]`
 onto `[la, ua]`, guarded to `la` when `ub = lb`. -/
+@[nolint defsWithUnderscore]
 noncomputable def swapWeight (la ua lb ub xb : ℝ) : ℝ :=
   if ub = lb then la else la + ((xb - lb) / (ub - lb)) * (ua - la)
 
@@ -325,6 +343,7 @@ lemma swapWeight_mem_Icc {la ua lb ub xb : ℝ} (ha : la ≤ ua) (hb : lb ≤ xb
 
 /-- Single-pair swap mutation assigning `swapWeight (l a) (u a) (l b) (u b) (x b)` at coordinate `a`
 and `0` at coordinate `b` (`a ≠ b`). -/
+@[nolint defsWithUnderscore]
 noncomputable def applySwapPair (l u : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) (a b : Fin n) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦
@@ -424,6 +443,7 @@ theorem applySwapPair_card_eq {l u : Fin n → ℝ} (hl_pos : ∀ i, 0 < l i) (h
 /-- Generalized multi-swap operator executing a finite list of `(a_j, b_j)` swap pairs read from
 the parent vector `x` (setting each `a_j` to `swapWeight (l a_j) (u a_j) (l b_j) (u b_j) (x b_j)`
 and each `b_j` to `0` sequentially). -/
+@[nolint defsWithUnderscore]
 noncomputable def applyMultiSwap (l u : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n))
     (swaps : List (Fin n × Fin n)) : EuclideanSpace ℝ (Fin n) :=
   swaps.foldl
@@ -536,6 +556,7 @@ theorem applyMultiSwap_mem_box_and_card_le {l u : Fin n → ℝ}
 
 /-- Refinement radius $\Delta_i(g) = (1 - g / (g_{max} + 1)) (u_i - l_i)$ narrowing linearly with
 generation `g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def refineDelta (g gMax : ℕ) (li ui : ℝ) : ℝ :=
   (1 - (g : ℝ) / ((gMax : ℝ) + 1)) * (ui - li)
 
@@ -589,6 +610,7 @@ theorem refineMutation_mem_box_and_card_le {l u : Fin n → ℝ}
     · exact (hi hmem).elim
 
 /-- Logistic swap-probability formula $p_{swap}(g) = 1 / (1 + \exp(-0.005 g))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pSwap (g : ℝ) : ℝ :=
   1 / (1 + Real.exp (-(1 / 200 : ℝ) * g))
 
@@ -607,6 +629,7 @@ theorem erratum_pSwap_strictMono : StrictMono pSwap := by
   exact one_div_lt_one_div_of_lt h1 (by linarith)
 
 /-- Decreasing logistic swap-probability schedule $p_{swap}^{dec}(g) = 1 / (1 + \exp(0.005 g))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pSwapDecreasing (g : ℝ) : ℝ :=
   1 / (1 + Real.exp ((1 / 200 : ℝ) * g))
 
@@ -640,6 +663,7 @@ variable {n : ℕ}
 
 /-- Neighborhood rebalancing candidate around `x₀`: subtracts `d j` on `j ∈ Jminus`, adds `d j` on
 `j ∈ Jplus`, and leaves all remaining coordinates equal to `x₀ j`. -/
+@[nolint defsWithUnderscore]
 def rebalanceInit (x₀ : EuclideanSpace ℝ (Fin n)) (Jminus Jplus : Finset (Fin n))
     (d : Fin n → ℝ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun j ↦
@@ -738,7 +762,8 @@ theorem rebalanceInit_turnover {x₀ : EuclideanSpace ℝ (Fin n)} {Jminus Jplus
 /-- Full feasibility of `rebalanceInit x₀ Jminus Jplus d` in `mixedFeasibleSet l u k x₀ tr` when
 `x₀ ∈ cardSemiContSimplexSet k l u`, `Jminus ⊆ activeSupport x₀`, `Jplus` is disjoint from
 `activeSupport x₀`, the reallocated weights satisfy semi-continuous box bounds and balance to
-`dp ≤ tr / 2`, and the resulting active support has size at most `k`. -/
+`dp ≤ tr / 2`, and the number `Jplus.card` of newly activated assets does not exceed the number
+of assets in `Jminus` reduced to zero (`(Jminus.filter fun j ↦ x₀ j - d j = 0).card`). -/
 theorem rebalanceInit_mem_mixedFeasibleSet {l u : Fin n → ℝ} {k : ℕ}
     {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ cardSemiContSimplexSet k l u)
     {Jminus Jplus : Finset (Fin n)} (hJminus : Jminus ⊆ activeSupport x₀)
@@ -751,7 +776,7 @@ theorem rebalanceInit_mem_mixedFeasibleSet {l u : Fin n → ℝ} {k : ℕ}
     (hsumM : ∑ j ∈ Jminus, d j = dp)
     (hsumP : ∑ j ∈ Jplus, d j = dp)
     (hdp : 2 * dp ≤ tr)
-    (hcard : (activeSupport (rebalanceInit x₀ Jminus Jplus d)).card ≤ k) :
+    (hzero : Jplus.card ≤ (Jminus.filter fun j ↦ x₀ j - d j = 0).card) :
     ∃ delta : Fin n → Bool,
       (delta, rebalanceInit x₀ Jminus Jplus d) ∈ mixedFeasibleSet l u k x₀ tr := by
   classical
@@ -779,6 +804,37 @@ theorem rebalanceInit_mem_mixedFeasibleSet {l u : Fin n → ℝ} {k : ℕ}
         exact Or.inr (hdP i hiP)
       · simp only [hiM, hiP, ↓reduceIte]
         exact hx₀.2.1 i
+  have hcard : (activeSupport y).card ≤ k := by
+    let Jzero := Jminus.filter fun j ↦ x₀ j - d j = 0
+    have hJzero_sub : Jzero ⊆ activeSupport x₀ :=
+      (Finset.filter_subset _ Jminus).trans hJminus
+    have hsupp_sub : activeSupport y ⊆ (activeSupport x₀ \ Jzero) ∪ Jplus := by
+      intro i hi
+      rw [mem_activeSupport_iff] at hi
+      simp only [y, rebalanceInit_apply] at hi
+      by_cases hiM : i ∈ Jminus
+      · simp only [hiM, ↓reduceIte] at hi
+        refine Finset.mem_union_left Jplus (Finset.mem_sdiff.mpr ⟨hJminus hiM, ?_⟩)
+        intro hmem
+        exact hi (Finset.mem_filter.mp hmem).2
+      · by_cases hiP : i ∈ Jplus
+        · exact Finset.mem_union_right _ hiP
+        · simp only [hiM, hiP, ↓reduceIte] at hi
+          refine Finset.mem_union_left Jplus
+            (Finset.mem_sdiff.mpr ⟨mem_activeSupport_iff.mpr hi, ?_⟩)
+          intro hmem
+          exact hiM (Finset.mem_filter.mp hmem).1
+    have hx₀_card : (activeSupport x₀).card ≤ k := by
+      have heq : activeSupport x₀ = Finset.univ.filter fun i ↦ x₀ i ≠ 0 := by
+        ext i; simp [mem_activeSupport_iff]
+      rw [heq]
+      exact hx₀.1
+    calc (activeSupport y).card
+        ≤ ((activeSupport x₀ \ Jzero) ∪ Jplus).card := Finset.card_le_card hsupp_sub
+      _ ≤ (activeSupport x₀ \ Jzero).card + Jplus.card := Finset.card_union_le _ _
+      _ ≤ (activeSupport x₀ \ Jzero).card + Jzero.card := Nat.add_le_add_left hzero _
+      _ = (activeSupport x₀).card := Finset.card_sdiff_add_card_eq_card hJzero_sub
+      _ ≤ k := hx₀_card
   refine ⟨delta, mem_mixedFeasibleSet_iff.mpr ⟨hbudg, ?_, ?_, hturn⟩⟩
   · rw [satisfiesCardinality_iff]
     have heq_supp : (Finset.univ.filter fun i ↦ delta i = true) = activeSupport y := by
@@ -799,6 +855,67 @@ theorem rebalanceInit_mem_mixedFeasibleSet {l u : Fin n → ℝ} {k : ℕ}
       · have hd1 : delta i = true := decide_eq_true hyi
         rw [hd1]
         simpa only [↓reduceIte] using hlu'
+
+/-- Counterexample on `EuclideanSpace ℝ (Fin 3)` (`k = 2`, `0 < l_i < u_i ≤ 1`, `tr = 1`) showing
+that the literal Section 3.4 condition `Jplus.card ≤ Jminus.card` (`k'' ≤ k'`) is insufficient to
+preserve cardinality `≤ k` when reduced weights in `Jminus` remain positive. -/
+theorem erratum_rebalanceInit_card_exceeds_k :
+    ∃ (l u : Fin 3 → ℝ) (x₀ : EuclideanSpace ℝ (Fin 3))
+      (Jminus Jplus : Finset (Fin 3)) (d : Fin 3 → ℝ) (dp tr : ℝ),
+      (∀ i, 0 < l i ∧ l i < u i ∧ u i ≤ 1) ∧
+      0 ≤ tr ∧ tr ≤ 1 ∧
+      x₀ ∈ cardSemiContSimplexSet 2 l u ∧
+      Jminus ⊆ activeSupport x₀ ∧
+      (∀ j ∈ Jplus, x₀ j = 0) ∧
+      Jplus.card ≤ Jminus.card ∧
+      (∀ j ∈ Jminus, 0 ≤ d j ∧
+        (x₀ j - d j = 0 ∨ (l j ≤ x₀ j - d j ∧ x₀ j - d j ≤ u j))) ∧
+      (∀ j ∈ Jplus, l j ≤ d j ∧ d j ≤ u j) ∧
+      ∑ j ∈ Jminus, d j = dp ∧
+      ∑ j ∈ Jplus, d j = dp ∧
+      2 * dp ≤ tr ∧
+      2 < (activeSupport (rebalanceInit x₀ Jminus Jplus d)).card := by
+  let l : Fin 3 → ℝ := ![0.1, 0.1, 0.1]
+  let u : Fin 3 → ℝ := ![1, 1, 1]
+  let x₀ : EuclideanSpace ℝ (Fin 3) := !₂[0.5, 0.5, 0]
+  let Jminus : Finset (Fin 3) := {0}
+  let Jplus : Finset (Fin 3) := {2}
+  let d : Fin 3 → ℝ := ![0.2, 0, 0.2]
+  refine ⟨l, u, x₀, Jminus, Jplus, d, 0.2, 1, ?_, by norm_num, by norm_num, ?_, ?_, ?_,
+    by decide, ?_, ?_, ?_, ?_, by norm_num, ?_⟩
+  · intro i; fin_cases i <;> norm_num [l, u]
+  · rw [mem_cardSemiContSimplexSet_iff]
+    refine ⟨?_, ?_, ?_⟩
+    · have hsupp : (Finset.univ.filter fun i : Fin 3 ↦ x₀ i ≠ 0) = {0, 1} := by
+        ext i; fin_cases i <;> simp [x₀] <;> norm_num
+      rw [hsupp]; decide
+    · intro i; fin_cases i <;> simp [x₀, l, u] <;> norm_num
+    · simp [x₀, Fin.sum_univ_three]; norm_num
+  · intro j hj
+    rw [Finset.mem_singleton] at hj
+    subst hj
+    rw [mem_activeSupport_iff]
+    simp [x₀]; norm_num
+  · intro j hj
+    rw [Finset.mem_singleton] at hj
+    subst hj
+    simp [x₀]
+  · intro j hj
+    rw [Finset.mem_singleton] at hj
+    subst hj
+    simp [d, x₀, l, u]; norm_num
+  · intro j hj
+    rw [Finset.mem_singleton] at hj
+    subst hj
+    simp [d, l, u]; norm_num
+  · simp [Jminus, d]
+  · simp [Jplus, d]
+  · have hsupp : activeSupport (rebalanceInit x₀ Jminus Jplus d) = Finset.univ := by
+      ext i
+      rw [mem_activeSupport_iff]
+      fin_cases i <;> simp [rebalanceInit_apply, Jminus, Jplus, x₀, d] <;> norm_num
+    rw [hsupp, Finset.card_fin]
+    omega
 
 /-- Non-rebalancing specialization: when `x₀ = 0` and `tr = 1`, every portfolio
 `x ∈ cardBoxSimplexSet Kstar l u` with `0 ≤ l_i` automatically satisfies `SatisfiesTurnover 0 1 x`.
@@ -823,6 +940,7 @@ theorem noRebalance_turnover_satisfied {Kstar : Finset (Fin n)} {l u : Fin n →
 
 /-- Projected ALLSO-MUT-H position update mapping `allsoPosUpdate x v` onto
 `cardBoxSimplexSet Kstar l u` via `projCardBoxSimplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def allsoProjectedPos (Kstar : Finset (Fin n)) (l u : Fin n → ℝ)
     (x v : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   projCardBoxSimplex Kstar l u (allsoPosUpdate x v)
@@ -836,6 +954,7 @@ theorem allsoProjectedPos_mem {Kstar : Finset (Fin n)} {l u : Fin n → ℝ}
 
 /-- Elitist selection between a candidate portfolio `cand` and current particle `curr` using
 `selfAdaptivePenalty` via `ParticleSwarm.nextPBest`. -/
+@[nolint defsWithUnderscore]
 noncomputable def allsoPenaltySelect (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x₀ : EuclideanSpace ℝ (Fin n)) (tr fMin fMax psiMax rfRatio fRef : ℝ)
     (cand curr : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=

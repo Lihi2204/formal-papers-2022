@@ -470,8 +470,7 @@ noncomputable def PlanarCurveEdge.alignEndpoints (C : PlanarCurveEdge) (t₀ t�
 theorem PlanarCurveEdge.alignEndpoints_curve (C : PlanarCurveEdge) (t₀ t₁ : PlanarPoint)
     (hC : C.startPoint ≠ C.endPoint) (ht : t₀ ≠ t₁) (t : ℝ) :
     (C.alignEndpoints t₀ t₁ hC ht).curve t =
-      planarSimilarity C.startPoint C.endPoint t₀ t₁ (C.curve t) := by
-  rfl
+      planarSimilarity C.startPoint C.endPoint t₀ t₁ (C.curve t) := by rfl
 
 /-- `C.alignEndpoints t₀ t₁ hC ht` starts at `t₀`. -/
 theorem PlanarCurveEdge.alignEndpoints_startPoint (C : PlanarCurveEdge) (t₀ t₁ : PlanarPoint)
@@ -648,8 +647,7 @@ theorem dendrogramMultiscaleWeightedShapeGraph_adj {V S : Type*} [DecidableEq V]
     (meanWeight : Fin (cutClusters t h).length → Fin (cutClusters t h).length → NNReal)
     (p : Fin (cutClusters t h).length × Fin (cutClusters t h).length) :
     (dendrogramMultiscaleWeightedShapeGraph G t h q₀ meanShape meanWeight).adj p =
-      dendrogramMultiscaleAdj G.adj t h q₀ meanShape meanWeight p := by
-  rfl
+      dendrogramMultiscaleAdj G.adj t h q₀ meanShape meanWeight p := by rfl
 
 @[simp]
 theorem dendrogramMultiscaleWeightedShapeGraph_nodeFeat {V S : Type*} [DecidableEq V]
@@ -658,8 +656,7 @@ theorem dendrogramMultiscaleWeightedShapeGraph_nodeFeat {V S : Type*} [Decidable
     (meanWeight : Fin (cutClusters t h).length → Fin (cutClusters t h).length → NNReal)
     (i : Fin (cutClusters t h).length) :
     (dendrogramMultiscaleWeightedShapeGraph G t h q₀ meanShape meanWeight).nodeFeat i =
-      dendrogramMultiscaleNodeFeat t h G.nodeFeat i := by
-  rfl
+      dendrogramMultiscaleNodeFeat t h G.nodeFeat i := by rfl
 
 end DendrogramMultiscale
 
@@ -723,15 +720,14 @@ theorem shapeGraphFrechetObjective_def {ι V X Y : Type*}
     [Fintype ι] [Fintype V] [DecidableEq V] [PseudoMetricSpace X]
     (lam : ℝ) (D : Y → Y → ℝ)
     (sample : ι → NodeAttributedGraph V X Y) (G : NodeAttributedGraph V X Y) :
-    shapeGraphFrechetObjective lam D sample G = ∑ i : ι, dGraph lam D G (sample i) ^ 2 := by
-  rfl
+    shapeGraphFrechetObjective lam D sample G = ∑ i : ι, dGraph lam D G (sample i) ^ 2 := by rfl
 
 theorem shapeGraphFrechetObjective_nonneg {ι V X Y : Type*}
     [Fintype ι] [Fintype V] [DecidableEq V] [PseudoMetricSpace X]
     (lam : ℝ) (D : Y → Y → ℝ)
     (sample : ι → NodeAttributedGraph V X Y) (G : NodeAttributedGraph V X Y) :
     0 ≤ shapeGraphFrechetObjective lam D sample G :=
-  Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  Finset.sum_nonneg fun i _ ↦ sq_nonneg (dGraph lam D G (sample i))
 
 /-- Predicate asserting that $G_\mu$ minimizes `shapeGraphFrechetObjective`. -/
 def IsShapeGraphFrechetMean {ι V X Y : Type*}
@@ -775,14 +771,12 @@ def alignNodeAttributedGraph {V X Y : Type*} (σ : Equiv.Perm V)
 @[simp]
 theorem alignNodeAttributedGraph_adj {V X Y : Type*} (σ : Equiv.Perm V)
     (G : NodeAttributedGraph V X Y) (p : V × V) :
-    (alignNodeAttributedGraph σ G).adj p = G.adj (σ p.1, σ p.2) := by
-  rfl
+    (alignNodeAttributedGraph σ G).adj p = G.adj (σ p.1, σ p.2) := by rfl
 
 @[simp]
 theorem alignNodeAttributedGraph_nodeFeat {V X Y : Type*} (σ : Equiv.Perm V)
     (G : NodeAttributedGraph V X Y) (v : V) :
-    (alignNodeAttributedGraph σ G).nodeFeat v = G.nodeFeat (σ v) := by
-  rfl
+    (alignNodeAttributedGraph σ G).nodeFeat v = G.nodeFeat (σ v) := by rfl
 
 /-- Matching `G₀` against `G₁` under `σ` equals comparing `G₀` directly against
 `alignNodeAttributedGraph σ G₁`. -/

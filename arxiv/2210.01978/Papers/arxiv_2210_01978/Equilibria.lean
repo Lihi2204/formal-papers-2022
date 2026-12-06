@@ -15,7 +15,8 @@ public import Mathlib.Analysis.InnerProductSpace.Orthogonal
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Papers.arxiv_2210_01978.DcpControl
 public import Papers.arxiv_2210_01978.Defs
-public import Papers.arxiv_2210_01978.LocallyLipschitz
+
+import Papers.arxiv_2210_01978.LocallyLipschitz
 
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -42,7 +43,7 @@ equilibria, full boundary equilibrium characterization, topological closure equi
   `Papers.arxiv_2210_01978.exists_perturbation_of_rank_ge_two_nullBasis`:
   existence of a nonzero perturbation direction orthogonal to `ker (G x)` and annihilated by
   `ODE.lieDerivMap G h x` whenever `2 ≤ Module.finrank ℝ (LinearMap.range (G x).toLinearMap)`,
-  together with the explicit null-space basis formulation matching Eq. `\eqref{eq:assumption3}`.
+  together with the explicit null-space basis formulation matching Eq. (19).
 * `Papers.arxiv_2210_01978.lieDerivG_modifiedWh`,
   `Papers.arxiv_2210_01978.dcpClosedFormUh_modifiedWh`,
   `Papers.arxiv_2210_01978.dcpModifiedClosedLoop_eq`,
@@ -78,16 +79,16 @@ equilibria, full boundary equilibrium characterization, topological closure equi
 ## Source correspondence
 
 * `tex/DCP_control.tex` (`arXiv:2210.01978v3`):
-  - `\label{wp-cond}`, `\label{eq:assumption3}`, and Assumption 3:
+  - Eqs. (18)–(19) and Assumption 3:
     `exists_perturbation_of_rank_ge_two`, `exists_perturbation_of_rank_ge_two_nullBasis`.
-  - `\label{sel: bfw}`, `\label{sys: cl}`: `lieDerivG_modifiedWh`,
+  - Eqs. (17), (20): `lieDerivG_modifiedWh`,
     `dcpClosedFormUh_modifiedWh`, `dcpModifiedClosedLoop_eq`, `dcpUnforcedField_zero`,
     `dcpModifiedClosedLoop_zero`.
-  - `\label{le: no_int}` (Proposition 4): `inner_gradient_V_unforced_of_uh_zero`,
+  - Proposition 4: `inner_gradient_V_unforced_of_uh_zero`,
     `inner_gradient_h_unforced_of_uh_pos`, `dcpModifiedClosedLoop_eq_zero_props`,
     `dcpModifiedClosedLoop_eq_zero_iff`, `prop_no_interior_equilibria`,
     `prop_interior_equilibria_iff`.
-  - `\label{criteria: k}`, `\label{criteria: relax_k}`, `\label{local_equilibria}` (Proposition 5):
+  - Eqs. (24)–(25), Proposition 5:
     `mem_dcpActiveBoundarySet_of_closedLoop_eq_zero`, `mem_dcpLimitBoundarySet_iff_mem_closure`,
     `no_nonzero_equilibria_of_activeBoundarySet_empty`, `no_nonzero_equilibria_of_gain_gt`,
     `prop_local_equilibria`, `dcpActiveBoundarySet_reg_of_compact_frontier`,
@@ -96,7 +97,7 @@ equilibria, full boundary equilibrium characterization, topological closure equi
 ## Formalization notes
 
 See `Papers/arxiv-2210.01978/README.md` (`## Formalization Notes`) for the unbounded-boundary
-and empty-active-set hypothesis clarifications in `\label{local_equilibria}` witnessed by
+and empty-active-set hypothesis clarifications in Proposition 5 witnessed by
 `counterexample_prop5_unbounded_boundary` and
 `counterexample_empty_activeBoundarySet_nonpos_gain`.
 -/
@@ -161,12 +162,11 @@ theorem exists_perturbation_of_rank_ge_two {n m : ℕ}
   · rw [hG_wp]
     exact hv_ne
 
-/-- Explicit null-space basis formulation of perturbation existence matching Eq.
-`\eqref{eq:assumption3}`: under `2 ≤ rank (G x)`, there exists an orthonormal basis `N` of
-`ker (G x)` whose columns span `ker (G x)`; for any spanning family `N : Fin r → ℝᵐ` of
-`ker (G x)`, there exists a nonzero `w_p` satisfying `ODE.lieDerivMap G h x w_p = 0` and
-`∀ i, ⟪N i, w_p⟫ = 0`; and any nonzero `w_p` satisfying `∀ i, ⟪N i, w_p⟫ = 0` satisfies
-`G x w_p ≠ 0` (yielding `\eqref{wp-cond}`). -/
+/-- Explicit null-space basis formulation of perturbation existence matching Eq. (19): under
+`2 ≤ rank (G x)`, there exists an orthonormal basis `N` of `ker (G x)` whose columns span
+`ker (G x)`; for any spanning family `N : Fin r → ℝᵐ` of `ker (G x)`, there exists a nonzero `w_p`
+satisfying `ODE.lieDerivMap G h x w_p = 0` and `∀ i, ⟪N i, w_p⟫ = 0`; and any nonzero `w_p`
+satisfying `∀ i, ⟪N i, w_p⟫ = 0` satisfies `G x w_p ≠ 0` (yielding Eq. (18)). -/
 theorem exists_perturbation_of_rank_ge_two_nullBasis {n m : ℕ}
     {G : EuclideanSpace ℝ (Fin n) →
       (EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n))}
@@ -462,9 +462,9 @@ theorem prop_no_interior_equilibria (hCLF : IsCLF f G D V α_l)
   have ⟨hx_fr, _, _⟩ := dcpModifiedClosedLoop_eq_zero_props hCLF hReg hwp_orth hxD heq
   exact hx_fr.2 hx.1
 
-/-- Exact equivalence for Proposition 4 (`\label{le: no_int}`): a point `x ∈ interior
-(Dynamics.safeSet h)` is an equilibrium of the modified CLF-CBF-DCP closed-loop system if and only
-if `x = 0`. Note `0 ∈ interior (Dynamics.safeSet h)` via `0 ∈ D` and `0 < h 0`. -/
+/-- Exact equivalence for Proposition 4: a point `x ∈ interior (Dynamics.safeSet h)` is an
+equilibrium of the modified CLF-CBF-DCP closed-loop system if and only if `x = 0`. Note
+`0 ∈ interior (Dynamics.safeSet h)` via `0 ∈ D` and `0 < h 0`. -/
 theorem prop_interior_equilibria_iff (hCLF : IsCLF f G D V α_l)
     (hReg : IsRegularCBFOn f G D h α_h) (hf0 : f 0 = 0)
     (hwp_orth : ∀ y ∈ D, ODE.lieDerivMap G h y (w_p y) = 0) :

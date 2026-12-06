@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S Hitarth, M. Praveen, "WEX: Formal
-   Specifications for Windows in Stream Processing", arXiv:2209.04244,
-   https://arxiv.org/abs/2209.04244. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: M. Praveen, S. Hitarth, "Window Expressions
+   for Stream Data Processing", arXiv:2209.04244v1, https://arxiv.org/abs/2209.04244v1. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2209_04244.ComputableEncodings
@@ -24,9 +24,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Undecidability of `k`-SLA Non-Emptiness, S-MSO Satisfiability, and Bounded Memory
 
-This module formalizes Theorem 1 (`main.tex:515-532`) and the Section 5 bounded-memory
-undecidability claim (`main.tex:1117`) of arXiv:2209.04244 (*WEX: Formal Specifications for
-Windows in Stream Processing*) by many-one reduction from binary Post's Correspondence Problem
+This module formalizes Theorem 1 (`main.tex:515-532`) and the Section 6 bounded-memory
+undecidability claim (`main.tex:1117`) of arXiv:2209.04244v1 (*Window Expressions for Stream Data
+Processing*) by many-one reduction from binary Post's Correspondence Problem
 (`Cslib.PostCorrespondence.not_computablePred_solvable_bool` in `CslibFrontier`).
 
 ## Main definitions
@@ -42,10 +42,12 @@ Windows in Stream Processing*) by many-one reduction from binary Post's Correspo
 * `Papers.arxiv_2209_04244.solvable_iff_pcpFinKSLA_langNonempty`: Exact reduction equivalence
   between binary PCP solvability and non-emptiness of `pcpFinKSLA P` for every `k ≥ 1`.
 * `Papers.arxiv_2209_04244.not_computablePred_ksla_nonempty`: Theorem 1 (part 1,
-  `main.tex:515-518`) — language non-emptiness of finite `k`-SLAs is undecidable for all `k ≥ 1`.
+  `main.tex:515-518`) — language non-emptiness of finite `k`-SLAs is undecidable for `k ≥ 1`.
+* `Papers.arxiv_2209_04244.computablePred_ksla_zero_langNonempty`: Sharpness of `1 ≤ k` —
+  language non-emptiness of finite `0`-SLAs is computable whenever `𝒜.Satisfiable` is computable.
 * `Papers.arxiv_2209_04244.not_computablePred_smso_satisfiable`: Theorem 1 (part 2,
   `main.tex:515-518`) — satisfiability of S-MSO sentences is undecidable for all `k ≥ 1`.
-* `Papers.arxiv_2209_04244.not_computablePred_boundedMemory`: Section 5 (`main.tex:1117`) —
+* `Papers.arxiv_2209_04244.not_computablePred_boundedMemory`: Section 6 (`main.tex:1117`) —
   checking `BoundedMemory` for deterministic total `(S, PA, WA)` systems is undecidable for all
   `k ≥ 1`.
 -/
@@ -989,7 +991,7 @@ theorem solvable_iff_pcpFinKSLA_langNonempty {k : ℕ} (hk : 1 ≤ k) (P : List 
 
 end PCPReduction
 
-/-! ### Undecidability Theorems (Theorem 1 & Section 5 Bounded Memory) -/
+/-! ### Undecidability Theorems (Theorem 1 & Section 6 Bounded Memory) -/
 
 section MainTheorems
 
@@ -1005,6 +1007,70 @@ theorem not_computablePred_ksla_nonempty {k : ℕ} (hk : 1 ≤ k) :
     ⟨pcpFinKSLA, primrec_pcpFinKSLA.to_comp, solvable_iff_pcpFinKSLA_langNonempty hk⟩
   exact not_computablePred_solvable_bool
     (ComputablePred.computable_of_manyOneReducible hred hcomp)
+
+private lemma computable_list_map {γ σ : Type*} [Primcodable γ] [Primcodable σ]
+    {g : γ → σ} (hg : Computable g) : Computable (List.map g) := by
+  let step : List γ → ℕ × List σ → List σ := fun l p ↦
+    match l[p.1]? with
+    | none => p.2
+    | some x => p.2 ++ [g x]
+  have hstep : Computable₂ step := by
+    have ho : Computable fun x : List γ × ℕ × List σ ↦ x.1[x.2.1]? :=
+      Computable.list_getElem?.comp Computable.fst (Computable.fst.comp Computable.snd)
+    have hnone : Computable fun x : List γ × ℕ × List σ ↦ x.2.2 :=
+      Computable.snd.comp Computable.snd
+    have hsome : Computable₂ fun (x : List γ × ℕ × List σ) (a : γ) ↦ x.2.2 ++ [g a] :=
+      (Computable.list_concat.comp
+        (Computable.snd.comp (Computable.snd.comp Computable.fst))
+        (hg.comp Computable.snd)).to₂
+    exact (Computable.option_casesOn ho hnone hsome).of_eq fun x ↦ by
+      cases hx : x.1[x.2.1]? <;> simp [step, hx]
+  have hrec : Computable fun l : List γ ↦
+      Nat.rec (motive := fun _ ↦ List σ) [] (fun i acc ↦ step l (i, acc)) l.length :=
+    Computable.nat_rec Computable.list_length (Computable.const []) hstep
+  have htake : ∀ (l : List γ) (n : ℕ), n ≤ l.length →
+      Nat.rec (motive := fun _ ↦ List σ) [] (fun i acc ↦ step l (i, acc)) n =
+        (l.take n).map g := by
+    intro l n hn
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have hlt : n < l.length := by omega
+      simp only [ih (by omega), step, List.getElem?_eq_getElem hlt, List.take_add_one,
+        Option.toList_some, List.map_append, List.map_singleton]
+  exact hrec.of_eq fun l ↦ by simpa using htake l l.length le_rfl
+
+/-- **Sharpness of `1 ≤ k` in Theorem 1**: Checking language non-emptiness of finite `0`-SLAs is
+computable (decidable) over any alphabet theory whose guard satisfiability predicate
+`𝒜.Satisfiable` is computable. -/
+theorem computablePred_ksla_zero_langNonempty {α Ψ : Type*} [Primcodable Ψ]
+    (𝒜 : AlphabetTheory α (Fin (0 + 1)) Ψ) (h_sat : ComputablePred 𝒜.Satisfiable) :
+    ComputablePred (FinKSLA.LangNonempty (k := 0) 𝒜) := by
+  obtain ⟨sat, hsat_comp, hsat_eq⟩ := ComputablePred.computable_iff.mp h_sat
+  have hsat_iff : ∀ ψ, sat ψ = true ↔ 𝒜.Satisfiable ψ := by
+    intro ψ
+    have := congrFun hsat_eq ψ
+    simpa using this.symm
+  have hfin : Computable (finKSLAEquiv Ψ) := (Primrec.of_equiv (e := finKSLAEquiv Ψ)).to_comp
+  have hns : Computable fun M : FinKSLA Ψ ↦ M.numStates :=
+    (Computable.fst.comp hfin).of_eq fun M ↦ by simp [finKSLAEquiv_apply]
+  have hinit : Computable fun M : FinKSLA Ψ ↦ M.init :=
+    (Computable.fst.comp (Computable.snd.comp hfin)).of_eq fun M ↦ by simp [finKSLAEquiv_apply]
+  have hfinl : Computable fun M : FinKSLA Ψ ↦ M.final :=
+    (Computable.fst.comp (Computable.snd.comp (Computable.snd.comp hfin))).of_eq fun M ↦ by
+      simp [finKSLAEquiv_apply]
+  have hdelta : Computable fun M : FinKSLA Ψ ↦ M.delta :=
+    (Computable.snd.comp (Computable.snd.comp (Computable.snd.comp hfin))).of_eq fun M ↦ by
+      simp [finKSLAEquiv_apply]
+  have hmap : Computable fun M : FinKSLA Ψ ↦ M.delta.map (List.map sat) :=
+    (computable_list_map (computable_list_map hsat_comp)).comp hdelta
+  have hprep : Computable fun M : FinKSLA Ψ ↦
+      (M.numStates, M.init, M.final, sat 𝒜.bot, M.delta.map (List.map sat)) :=
+    Computable.pair hns (Computable.pair hinit
+      (Computable.pair hfinl (Computable.pair (Computable.const (sat 𝒜.bot)) hmap)))
+  refine ComputablePred.computable_iff.mpr ⟨_, primrec_zeroReachBool.to_comp.comp hprep, ?_⟩
+  ext M
+  exact (zeroReachBool_iff 𝒜 sat hsat_iff M).symm
 
 /-- Computable translation of a binary PCP instance into an equivalent S-MSO sentence. -/
 def pcpSMSO (P : List (Domino Bool)) : SMSOSentence ArithGuard :=
@@ -1121,7 +1187,7 @@ private lemma univFinKSLA_isInputSpecifier {k : ℕ} (hk : 1 ≤ k) :
   intro q _ hq
   exact False.elim (hq (univFinKSLA_mem_final hk q))
 
-/-- **Section 5 Bounded-Memory Undecidability (`main.tex:1117`)**: Checking whether a finite
+/-- **Section 6 Bounded-Memory Undecidability (`main.tex:1117`)**: Checking whether a finite
 deterministic total window system `(S, PA, WA)` operates within `BoundedMemory` is undecidable
 for every lookback `k ≥ 1`. -/
 theorem not_computablePred_boundedMemory {k : ℕ} (hk : 1 ≤ k) :

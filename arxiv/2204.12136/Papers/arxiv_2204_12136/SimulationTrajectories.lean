@@ -2,10 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Walter Fischer,
-   "Explicit minimal positive solution to linear coefficient non-homogeneous second order
-   recurrence relation with constant non-homogenity." (SOURCE_LICENSE.txt title: "Transcendental
-   solution to linear coefficient non-homogeneous second order recurrence relation with constant
-   non-homogenity"), arXiv:2204.12136 (2022-04-26), https://arxiv.org/abs/2204.12136.
+   "Transcendental solution to linear coefficient non-homogeneous second order recurrence
+   relation with constant non-homogenity", arXiv:2204.12136v3 (submitted 2022-04-26, updated
+   2022-08-17), https://arxiv.org/abs/2204.12136v3.
    Original paper copyright (c) 2022 Jens Walter Fischer, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,13 +16,13 @@ public import Papers.arxiv_2204_12136.LerchTranscendence
 public import Papers.arxiv_2204_12136.Recurrence
 
 /-!
-# Algebraicity Propagation and Simulation Trajectories (`arXiv:2204.12136`)
+# Algebraicity Propagation and Simulation Trajectories (`arXiv:2204.12136v3`)
 
 Algebraicity and transcendence propagation along solutions of the affine-rate second-order
 recurrence relation, together with certified rational enclosures and divergence trajectories for
 the numerical simulation benchmark (`n = 5`, `γ = 3 / 20`, `λ = 1 / 20`, `μ = 3 / 100`, `ξ = 1`)
-of Jens Walter Fischer, *Explicit minimal positive solution to linear coefficient non-homogeneous
-second order recurrence relation with constant non-homogenity* (`arXiv:2204.12136`).
+of Jens Walter Fischer, *Transcendental solution to linear coefficient non-homogeneous second order
+recurrence relation with constant non-homogenity* (`arXiv:2204.12136v3`).
 
 ## Main declarations
 
@@ -54,12 +53,12 @@ second order recurrence relation with constant non-homogenity* (`arXiv:2204.1213
 
 ## Source correspondence
 
-- `Publication.tex` (Abstract line 126 and Section 4 lines
-  417–468): `Papers.arxiv_2204_12136.isAlgebraic_mainRecSeq`,
+- `Publication_transcendental_positive_sol_Recurrence_order_2.tex` (Abstract `125–128` and
+  Section 4 `430–473`): `Papers.arxiv_2204_12136.isAlgebraic_mainRecSeq`,
   `Papers.arxiv_2204_12136.transcendental_rat_mainRecSeq_of_transcendental_init`.
-- `Publication.tex` (lines 418–425) and
-  `Expected_value_recurrence_simulation_attempts.tex`
-  (lines 1–192): `Papers.arxiv_2204_12136.fig1Shift`, `Papers.arxiv_2204_12136.fig1Gamma`,
+- `Publication_transcendental_positive_sol_Recurrence_order_2.tex` (`465–470`) and
+  `Expected_value_recurrence_simulation_attempts.tex` (`1–192`):
+  `Papers.arxiv_2204_12136.fig1Shift`, `Papers.arxiv_2204_12136.fig1Gamma`,
   `Papers.arxiv_2204_12136.fig1Lam`,
   `Papers.arxiv_2204_12136.fig1Mu`, `Papers.arxiv_2204_12136.fig1Xi`,
   `Papers.arxiv_2204_12136.fig1LowerCharRoot_bounds`,
@@ -158,35 +157,35 @@ theorem transcendental_rat_mainRecSeq_of_transcendental_init {n : ℕ} {γ lam �
 /-! ### Benchmark simulation parameters and threshold enclosures -/
 
 /-- Benchmark shift parameter `5` for the simulated affine-rate recurrence trajectories. -/
-@[expose] def fig1Shift : ℕ := 5
+@[expose, nolint defsWithUnderscore] def fig1Shift : ℕ := 5
 
 /-- Definitional value of `Papers.arxiv_2204_12136.fig1Shift`. -/
 theorem fig1Shift_def : fig1Shift = 5 := rfl
 
 /-- Benchmark excess-drift parameter `3 / 20` (`0.15`) for the simulated affine-rate recurrence
 trajectories. -/
-@[expose] noncomputable def fig1Gamma : ℝ := 3 / 20
+@[expose, nolint defsWithUnderscore] noncomputable def fig1Gamma : ℝ := 3 / 20
 
 /-- Definitional value of `Papers.arxiv_2204_12136.fig1Gamma`. -/
 theorem fig1Gamma_def : fig1Gamma = 3 / 20 := rfl
 
 /-- Benchmark forward-rate parameter `1 / 20` (`0.05`) for the simulated affine-rate recurrence
 trajectories. -/
-@[expose] noncomputable def fig1Lam : ℝ := 1 / 20
+@[expose, nolint defsWithUnderscore] noncomputable def fig1Lam : ℝ := 1 / 20
 
 /-- Definitional value of `Papers.arxiv_2204_12136.fig1Lam`. -/
 theorem fig1Lam_def : fig1Lam = 1 / 20 := rfl
 
 /-- Benchmark backward-rate parameter `3 / 100` (`0.03`) for the simulated affine-rate recurrence
 trajectories. -/
-@[expose] noncomputable def fig1Mu : ℝ := 3 / 100
+@[expose, nolint defsWithUnderscore] noncomputable def fig1Mu : ℝ := 3 / 100
 
 /-- Definitional value of `Papers.arxiv_2204_12136.fig1Mu`. -/
 theorem fig1Mu_def : fig1Mu = 3 / 100 := rfl
 
 /-- Benchmark constant non-homogeneity parameter `1` for the simulated affine-rate recurrence
 trajectories. -/
-@[expose] def fig1Xi : ℝ := 1
+@[expose, nolint defsWithUnderscore] def fig1Xi : ℝ := 1
 
 /-- Definitional value of `Papers.arxiv_2204_12136.fig1Xi`. -/
 theorem fig1Xi_def : fig1Xi = 1 := rfl

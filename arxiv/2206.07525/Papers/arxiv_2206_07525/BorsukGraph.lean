@@ -31,11 +31,11 @@ Threshold of Odd Cycles* (`arXiv:2206.07525v1`), §1.2 (lines 199–204) and §5
   `sphereAngle_borsukAlt_lt_of_pos`, `borsukGraph_not_exists_odd_walk_le`,
   `borsukGraph_cycleFree_of_le`, `borsukGraph_induce_cycleFree_of_le`,
   `borsukGraph_eq_top_of_pi_lt`.
-* $\delta$-approximations (`\label{dfn:BG-approx}`): `IsBorsukApproxSet`, `nearestApproxVertex`.
-* Chromatic bounds (`\label{prop:approx-chi}`): `borsukGraph_not_colorable`,
+* $\delta$-approximations (Definition 5.1): `IsBorsukApproxSet`, `nearestApproxVertex`.
+* Chromatic bounds (Proposition 5.2): `borsukGraph_not_colorable`,
   `borsukGraph_chromaticNumber_ge`, `isBorsukApprox_not_colorable`,
   `isBorsukApprox_chromaticNumber_ge`, `prop_approx_chi_counterexample_of_two_pi`.
-* Borsuk walks (`\label{dfn:borsuk-walk}`): `borsukWalk`, `borsukWalkOfAngle`, `borsukApproxWalk`,
+* Borsuk walks (Definition 5.3): `borsukWalk`, `borsukWalkOfAngle`, `borsukApproxWalk`,
   `borsukApproxWalkOfAngle`, `unflipWalk`, `exists_unflipWalk`.
 
 ## Formalization notes

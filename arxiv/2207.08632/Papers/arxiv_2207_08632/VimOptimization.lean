@@ -25,8 +25,8 @@ import Mathlib.Topology.Algebra.Polynomial
 # VIM Mann and Ishikawa Parameter Optimization ($T = 1, a = 2$)
 
 This module formalizes the variational iteration method (VIM) Mann and Ishikawa parameter
-optimization at $T = 1, a = 2$ from Section 4.1 (`\label{subsec:other_procedures_ramos}`,
-`\eqref{eq:ramos_VIM_mann}`--`\eqref{eq:ramos_VIM_ishikawa}`) of Jonas Berx,
+optimization at $T = 1, a = 2$ from Section 4.1 (`BLUES_convergence.tex:216--249`,
+Eqs. (12)--(17)) of Jonas Berx,
 *Convergence acceleration for the BLUES function method* (`arXiv:2207.08632`).
 
 ## Main declarations
@@ -264,7 +264,7 @@ $T = 1, a = 2$. -/
   | _ => 1
 
 /-- Five-decimal-place verification of the reported Mann VIM parameters
-`\eqref{eq:ramos_VIM_mann_alphas}`. -/
+(Eq. (14), `BLUES_convergence.tex:228--233`). -/
 theorem vimMannOptAlpha_approx :
     |vimMannOptAlpha1 - 0.64286| < 1e-5 ∧ |vimMannOptAlpha2 - 0.84990| < 1e-5 ∧
       |vimMannOptAlpha3 - 0.74308| < 1e-5 := by
@@ -460,7 +460,7 @@ $T = 1, a = 2$. -/
   | _ => 0
 
 /-- Five-decimal-place verification of the reported Ishikawa VIM parameters
-`\eqref{eq:ramos_VIM_ishikawa_alphass}`--`\eqref{eq:ramos_VIM_ishikawa_betas}`. -/
+(Eqs. (16)--(17), `BLUES_convergence.tex:246--249`). -/
 theorem vimIshikawaOpt_approx :
     |vimIshikawaOptAlpha1 - 0.94272| < 1e-5 ∧ |vimIshikawaOptBeta1 - 0.65972| < 1e-5 ∧
       |vimIshikawaOptAlpha2 - 0.97810| < 1e-5 ∧ |vimIshikawaOptBeta2 - 0.84372| < 1e-5 ∧
@@ -828,9 +828,9 @@ private lemma vimIshikawaLiteral_step1_res_eq (x a b : ℝ) :
       funext fun y ↦ funext fun s ↦ vimIshikawaLiteral_step1_eq_poly a b y s,
     residualSquareError_vimPoly_one]
 
-/-- Counterexample for the literal printed Ishikawa VIM sign (`\eqref{eq:ramos_VIM_ishikawa}`):
-first-step residual minimization yields negative outer parameter $\alpha_1 = -1336 / 611 < 0$ and
-$\beta_1 = 95 / 334$. -/
+/-- Counterexample for the literal printed Ishikawa VIM sign
+(Eq. (15), `BLUES_convergence.tex:241`): first-step residual minimization yields negative outer
+parameter $\alpha_1 = -1336 / 611 < 0$ and $\beta_1 = 95 / 334$. -/
 theorem vimIshikawaLiteral_step1_neg_alpha (x α β : ℝ) :
     residualSquareError 2
         (vimIshikawaLiteralSeq 2 (fun _ ↦ -1336 / 611) (fun _ ↦ 95 / 334) 1) x 1 ≤

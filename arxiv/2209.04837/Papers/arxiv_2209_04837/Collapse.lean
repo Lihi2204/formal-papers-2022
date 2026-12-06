@@ -293,8 +293,7 @@ theorem holds_def {M : Type w} [L.Structure M] (C : GenHornClause L arity free)
       (∀ α ∈ C.body, α.Holds R (Sum.elim a x)) →
       (∀ l ∈ C.lits, l.Realize (Sum.elim a x)) →
       (∀ β ∈ C.soGuards, β.Realize Operator.RelEnv.empty (Sum.elim a x)) →
-      C.head.elim False (fun h => h.Holds R (Sum.elim a x)) :=
-  Iff.rfl
+      C.head.elim False (fun h => h.Holds R (Sum.elim a x)) := by rfl
 
 /-- All body atoms are ordinary atomic formulas (`bound = 0`). -/
 @[expose]

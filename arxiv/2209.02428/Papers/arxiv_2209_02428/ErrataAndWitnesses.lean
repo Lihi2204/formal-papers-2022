@@ -10,11 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Papers.arxiv_2209_02428.ConvergenceTheorem
 public import Papers.arxiv_2209_02428.PredictiveGanMoo
 public import Papers.arxiv_2209_02428.SystemModel
 
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
@@ -49,7 +49,7 @@ dominance of hybrid splitting over non-splitting FL:
   `EuclideanSpace ℝ (Fin 2)` and a 4-layer neural network.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_02428
 

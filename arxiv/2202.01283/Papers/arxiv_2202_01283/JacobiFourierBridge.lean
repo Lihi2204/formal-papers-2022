@@ -21,8 +21,9 @@ import Mathlib.MeasureTheory.Integral.Pi
 # Fourier–Jacobi Expansion of Trigonometric Modes on `[0, 1]^d`
 
 Formalizes the univariate and tensor-product Jacobi polynomial expansion of periodic characters
-`e^{2π i k · x}` on `[0, 1]^d` and its exponential tail bound (`\eqref{Eq4.0}`–`\eqref{Eq4.6}`)
-for BenSaber, Dabo-Niang, and Karoui (`arXiv:2202.01283v1`, Section 3).
+`e^{2π i k · x}` on `[0, 1]^d` and its exponential tail bounds (Eqs. (65)–(71),
+`Multivariate_Regression_Final_02-02-2022.tex:624-657`) for BenSaber, Dabo-Niang, and Karoui
+(`arXiv:2202.01283v1`, Section 3).
 
 ## Main declarations
 
@@ -32,11 +33,16 @@ for BenSaber, Dabo-Niang, and Karoui (`arXiv:2202.01283v1`, Section 3).
   for truncated Fourier–Jacobi mode approximation.
 * `abs_boxChar_mul_sub_jacobiProj_le`: pointwise error of `jacobiProj d α N` on a single periodic
   Fourier mode `Re(c * e^{2π i k · x})` in the low-frequency range `|k_j| ≤ N / (2 e π)`.
+* `midFreqTailConst`, `midFreqTailConst_def`, `midFreqTailConst_nonneg`,
+  `abs_boxChar_mul_sub_jacobiProj_mid_le`: exponential tail constant and pointwise error in the
+  extended range `|k_j| ≤ 3 N / (5 π)`.
 
 ## Source correspondence
 (`Multivariate_Regression_Final_02-02-2022.tex`)
 
-* `\eqref{Eq4.0}`–`\eqref{Eq4.6}`: `boxChar_eq_prod_1d`, `abs_boxChar_mul_sub_jacobiProj_le`.
+* Eqs. (65)–(71) (`Multivariate_Regression_Final_02-02-2022.tex:624-657`):
+  `boxChar_eq_prod_1d`, `abs_boxChar_mul_sub_jacobiProj_le`,
+  `abs_boxChar_mul_sub_jacobiProj_mid_le`.
 
 ## Formalization Notes
 
@@ -204,25 +210,28 @@ private lemma continuousOn_eq_zero_of_orth_jacobi {α : ℝ} (hα : -1 < α) {h 
   have heq := hIcc hmem
   dsimp [g] at heq; rwa [show (2 * t - 1 + 1) / 2 = t by ring] at heq
 
-private lemma summable_rpow_mul_two_neg (r : ℝ) :
-    Summable (fun m : ℕ ↦ ((m : ℝ) + 1) ^ r * (2 : ℝ) ^ (-(m : ℝ))) := by
+private lemma summable_rpow_mul_base {b : ℝ} (hb0 : 0 < b) (hb1 : b < 1) (r : ℝ) :
+    Summable (fun m : ℕ ↦ ((m : ℝ) + 1) ^ r * b ^ m) := by
   set p : ℕ := Nat.ceil (max r 0)
-  have hnorm : ‖(1 / 2 : ℝ)‖ < 1 := by norm_num
-  have hgeom : Summable (fun m : ℕ ↦ ((m + 1 : ℕ) : ℝ) ^ p * (1 / 2 : ℝ) ^ (m + 1)) :=
-    (summable_nat_add_iff (f := fun m : ℕ ↦ (m : ℝ) ^ p * (1 / 2 : ℝ) ^ m) 1).mpr
+  have hnorm : ‖b‖ < 1 := by rwa [Real.norm_of_nonneg hb0.le]
+  have hgeom : Summable (fun m : ℕ ↦ ((m + 1 : ℕ) : ℝ) ^ p * b ^ (m + 1)) :=
+    (summable_nat_add_iff (f := fun m : ℕ ↦ (m : ℝ) ^ p * b ^ m) 1).mpr
       (summable_pow_mul_geometric_of_norm_lt_one p hnorm)
-  refine Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun m ↦ ?_) (hgeom.mul_left 2)
+  refine Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun m ↦ ?_) (hgeom.mul_left b⁻¹)
   have hm1 : (1 : ℝ) ≤ (m : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) m]
   have hrpow : ((m : ℝ) + 1) ^ r ≤ ((m + 1 : ℕ) : ℝ) ^ p := by
     rw [← Real.rpow_natCast, Nat.cast_add, Nat.cast_one]
     exact Real.rpow_le_rpow_of_exponent_le hm1 ((le_max_left r 0).trans (Nat.le_ceil _))
-  have h2eq : (2 : ℝ) ^ (-(m : ℝ)) = 2 * (1 / 2 : ℝ) ^ (m + 1) := by
-    rw [Real.rpow_neg zero_le_two, Real.rpow_natCast, pow_succ, one_div, inv_pow]; ring
-  rw [h2eq]
-  calc ((m : ℝ) + 1) ^ r * (2 * (1 / 2 : ℝ) ^ (m + 1))
-      ≤ ((m + 1 : ℕ) : ℝ) ^ p * (2 * (1 / 2 : ℝ) ^ (m + 1)) :=
-        mul_le_mul_of_nonneg_right hrpow (by positivity)
-    _ = 2 * (((m + 1 : ℕ) : ℝ) ^ p * (1 / 2 : ℝ) ^ (m + 1)) := by ring
+  calc ((m : ℝ) + 1) ^ r * b ^ m
+      ≤ ((m + 1 : ℕ) : ℝ) ^ p * b ^ m := mul_le_mul_of_nonneg_right hrpow (by positivity)
+    _ = b⁻¹ * (((m + 1 : ℕ) : ℝ) ^ p * b ^ (m + 1)) := by
+        rw [pow_succ]; field_simp [hb0.ne']
+
+private lemma summable_rpow_mul_two_neg (r : ℝ) :
+    Summable (fun m : ℕ ↦ ((m : ℝ) + 1) ^ r * (2 : ℝ) ^ (-(m : ℝ))) := by
+  have h := summable_rpow_mul_base (b := 1 / 2) (by norm_num) (by norm_num) r
+  refine h.congr fun m ↦ ?_
+  rw [Real.rpow_neg zero_le_two, Real.rpow_natCast, ← inv_pow, ← one_div]
 
 private lemma hasSum_fourierJacobi1D {α : ℝ} (hα : -1 / 2 ≤ α) (k : ℤ) {y : ℝ}
     (hy : y ∈ Set.Icc (0 : ℝ) 1) :
@@ -371,7 +380,7 @@ private lemma hasSum_fourierJacobi1D {α : ℝ} (hα : -1 / 2 ≤ α) (k : ℤ) 
   change HasSum _ (f y)
   rw [← hgf]; exact (hsummable y hy).hasSum
 
-/-! ### 2. Tensor-Product Mode Tail Bounds (`\eqref{Eq4.0}`–`\eqref{Eq4.6}`) -/
+/-! ### 2. Tensor-Product Mode Tail Bounds (Eqs. (65)–(71)) -/
 
 /-- Product factorization of the unit-cube Fourier character `PeriodicBox.boxChar`. -/
 lemma boxChar_eq_prod_1d {d : ℕ} (k : Fin d → ℤ) (x : Fin d → ℝ) :
@@ -695,5 +704,159 @@ lemma abs_boxChar_mul_sub_jacobiProj_le {d : ℕ} {α : ℝ} (hα : -1 / 2 ≤ �
     linarith [hz j, hzw j]
   exact (norm_prod_sub_prod_le z w (by linarith [lowFreqTailConst_nonneg α])
     (by positivity [lowFreqTailConst_nonneg α]) hz hw hzw).trans_eq (by ring)
+
+/-- Exponential tail constant controlling `1D` Fourier–Jacobi mode projection error on the
+extended range `|k| ≤ 3 N / (5 π)`. -/
+def midFreqTailConst (α : ℝ) : ℝ :=
+  (2 : ℝ) ^ (α + 1 / 2) * Real.exp (37 / 24) *
+    Real.sqrt (8 * (α + 1) / ProbabilityTheory.beta (α + 1) (α + 1)) *
+    (∑' n : ℕ, ((n : ℝ) + 1) ^ (α + 1 / 2) * (8 / 9 : ℝ) ^ n) ^ 2
+
+theorem midFreqTailConst_def (α : ℝ) :
+    midFreqTailConst α =
+      (2 : ℝ) ^ (α + 1 / 2) * Real.exp (37 / 24) *
+        Real.sqrt (8 * (α + 1) / ProbabilityTheory.beta (α + 1) (α + 1)) *
+        (∑' n : ℕ, ((n : ℝ) + 1) ^ (α + 1 / 2) * (8 / 9 : ℝ) ^ n) ^ 2 := by
+  rfl
+
+/-- Nonnegativity of `midFreqTailConst α`. -/
+lemma midFreqTailConst_nonneg (α : ℝ) : 0 ≤ midFreqTailConst α := by
+  rw [midFreqTailConst_def]; positivity
+
+private lemma norm_fourierJacobi1D_mid_tail_le {α : ℝ} (hα : -1 / 2 ≤ α) {N : ℕ} (hN : 1 ≤ N)
+    {k : ℤ} (hk : |(k : ℝ)| ≤ 3 * (N : ℝ) / (5 * Real.pi)) {y : ℝ}
+    (hy : y ∈ Set.Icc (0 : ℝ) 1) :
+    ‖Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (y : ℂ)) -
+        ∑ m ∈ Finset.range (N + 1),
+          fourierJacobiCoeff1D α k m * ((normShiftedJacobi α m y : ℝ) : ℂ)‖ ≤
+      midFreqTailConst α * (15 / 16 : ℝ) ^ N := by
+  set Cα : ℝ := Real.sqrt (8 * (α + 1) / ProbabilityTheory.beta (α + 1) (α + 1))
+  set Sα : ℝ := ∑' n : ℕ, ((n : ℝ) + 1) ^ (α + 1 / 2) * (8 / 9 : ℝ) ^ n
+  have hhas := hasSum_fourierJacobi1D hα k hy
+  have hsub : Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (y : ℂ)) -
+      ∑ m ∈ Finset.range (N + 1),
+        fourierJacobiCoeff1D α k m * ((normShiftedJacobi α m y : ℝ) : ℂ) =
+      ∑' n : ℕ, fourierJacobiCoeff1D α k (n + (N + 1)) *
+        ((normShiftedJacobi α (n + (N + 1)) y : ℝ) : ℂ) := by
+    have hsplit := hhas.summable.sum_add_tsum_nat_add (N + 1)
+    rw [hhas.tsum_eq] at hsplit; rw [← hsplit]; ring
+  rw [hsub]
+  have hsumm_base : Summable (fun n : ℕ ↦ ((n : ℝ) + 1) ^ (α + 1 / 2) * (8 / 9 : ℝ) ^ n) :=
+    summable_rpow_mul_base (by norm_num) (by norm_num) (α + 1 / 2)
+  have hN_bound : ((N : ℝ) + 1) ^ (α + 1 / 2) * (8 / 9 : ℝ) ^ N ≤ Sα :=
+    hsumm_base.le_tsum N fun _ _ ↦ by positivity
+  let c : ℝ := 3 * Real.exp 1 / 5
+  have hc0 : 0 < c := by dsimp [c]; positivity
+  have hc_half_le : c / 2 ≤ 5 / 6 := by
+    dsimp [c]
+    linarith [Real.exp_one_lt_d9]
+  have hterm : ∀ n : ℕ, ‖fourierJacobiCoeff1D α k (n + (N + 1)) *
+      ((normShiftedJacobi α (n + (N + 1)) y : ℝ) : ℂ)‖ ≤
+      ((2 : ℝ) ^ (α + 1 / 2) * Real.exp (37 / 24) * Cα * Sα * (15 / 16 : ℝ) ^ N) *
+        (((n : ℝ) + 1) ^ (α + 1 / 2) * (8 / 9 : ℝ) ^ n) := fun n ↦ by
+    have hk_m : |(k : ℝ)| ≤ ((n + (N + 1) : ℕ) : ℝ) / (c⁻¹ * Real.exp 1 * Real.pi) := by
+      have hcinv : c⁻¹ * Real.exp 1 * Real.pi = 5 * Real.pi / 3 := by
+        dsimp [c]; field_simp [(Real.exp_pos 1).ne']
+      rw [hcinv]
+      calc |(k : ℝ)| ≤ 3 * (N : ℝ) / (5 * Real.pi) := hk
+        _ = (N : ℝ) / (5 * Real.pi / 3) := by ring
+        _ ≤ ((n + (N + 1) : ℕ) : ℝ) / (5 * Real.pi / 3) :=
+            div_le_div_of_nonneg_right (Nat.cast_le.mpr (by omega)) (by positivity)
+    have hpow_le : (((n + (N + 1) : ℕ) : ℝ) + 1) ^ (α + 1 / 2) ≤
+        (2 : ℝ) ^ (α + 1 / 2) * ((N : ℝ) + 1) ^ (α + 1 / 2) * ((n : ℝ) + 1) ^ (α + 1 / 2) := by
+      have h1 : (((n + (N + 1) : ℕ) : ℝ) + 1) ≤ (2 : ℝ) * ((N : ℝ) + 1) * ((n : ℝ) + 1) := by
+        push_cast; nlinarith [Nat.cast_nonneg (α := ℝ) n, (Nat.one_le_cast (α := ℝ)).mpr hN]
+      calc _ ≤ ((2 : ℝ) * ((N : ℝ) + 1) * ((n : ℝ) + 1)) ^ (α + 1 / 2) :=
+            Real.rpow_le_rpow (by positivity) h1 (by linarith)
+        _ = _ := by
+            rw [Real.mul_rpow (by positivity) (by positivity),
+              Real.mul_rpow (by positivity) (by positivity)]
+    have hbase_le : (c / 2) ^ (n + (N + 1)) ≤
+        (8 / 9 : ℝ) ^ N * (15 / 16 : ℝ) ^ N * (8 / 9 : ℝ) ^ n := by
+      have h1 : (c / 2) ^ (n + (N + 1)) ≤ (5 / 6 : ℝ) ^ (n + (N + 1)) :=
+        pow_le_pow_left₀ (by positivity) hc_half_le _
+      have h56 : (5 / 6 : ℝ) ^ (n + (N + 1)) =
+          (5 / 6 : ℝ) * ((5 / 6 : ℝ) ^ N * (5 / 6 : ℝ) ^ n) := by
+        rw [pow_add, pow_succ]; ring
+      have h56N : (5 / 6 : ℝ) ^ N = (8 / 9 : ℝ) ^ N * (15 / 16 : ℝ) ^ N := by
+        rw [← mul_pow]; congr 1; norm_num
+      have h56n : (5 / 6 : ℝ) ^ n ≤ (8 / 9 : ℝ) ^ n :=
+        pow_le_pow_left₀ (by norm_num) (by norm_num) n
+      calc (c / 2) ^ (n + (N + 1))
+          ≤ (5 / 6 : ℝ) * ((5 / 6 : ℝ) ^ N * (5 / 6 : ℝ) ^ n) := h1.trans_eq h56
+        _ ≤ 1 * ((8 / 9 : ℝ) ^ N * (15 / 16 : ℝ) ^ N * (8 / 9 : ℝ) ^ n) := by
+            rw [h56N]
+            exact mul_le_mul (by norm_num) (mul_le_mul_of_nonneg_left h56n (by positivity))
+              (by positivity) zero_le_one
+        _ = _ := one_mul _
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    have h1 := norm_fourierJacobiCoeff1D_le_exp_base hα (by omega) hc0 hk_m
+    have h2 := norm_normShiftedJacobi_le hα (n + (N + 1)) hy
+    calc ‖fourierJacobiCoeff1D α k (n + (N + 1))‖ * |normShiftedJacobi α (n + (N + 1)) y|
+        ≤ (Real.exp (37 / 24) * (c / 2) ^ (n + (N + 1))) *
+            (Cα * (((n + (N + 1) : ℕ) : ℝ) + 1) ^ (α + 1 / 2)) :=
+          mul_le_mul h1 h2 (abs_nonneg _) (by positivity)
+      _ ≤ (Real.exp (37 / 24) * ((8 / 9 : ℝ) ^ N * (15 / 16 : ℝ) ^ N * (8 / 9 : ℝ) ^ n)) *
+            (Cα * ((2 : ℝ) ^ (α + 1 / 2) * ((N : ℝ) + 1) ^ (α + 1 / 2) *
+              ((n : ℝ) + 1) ^ (α + 1 / 2))) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hbase_le (Real.exp_pos _).le)
+            (mul_le_mul_of_nonneg_left hpow_le (Real.sqrt_nonneg _)) (by positivity) (by positivity)
+      _ = ((2 : ℝ) ^ (α + 1 / 2) * Real.exp (37 / 24) * Cα *
+            (((N : ℝ) + 1) ^ (α + 1 / 2) * (8 / 9 : ℝ) ^ N) * (15 / 16 : ℝ) ^ N) *
+            (((n : ℝ) + 1) ^ (α + 1 / 2) * (8 / 9 : ℝ) ^ n) := by ring
+      _ ≤ ((2 : ℝ) ^ (α + 1 / 2) * Real.exp (37 / 24) * Cα * Sα * (15 / 16 : ℝ) ^ N) *
+            (((n : ℝ) + 1) ^ (α + 1 / 2) * (8 / 9 : ℝ) ^ n) := by
+          refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hN_bound (by positivity))
+            (by positivity)
+  have hsum_rhs := hsumm_base.mul_left
+    ((2 : ℝ) ^ (α + 1 / 2) * Real.exp (37 / 24) * Cα * Sα * (15 / 16 : ℝ) ^ N)
+  have hle : ‖∑' n : ℕ, fourierJacobiCoeff1D α k (n + (N + 1)) *
+      ((normShiftedJacobi α (n + (N + 1)) y : ℝ) : ℂ)‖ ≤
+      ((2 : ℝ) ^ (α + 1 / 2) * Real.exp (37 / 24) * Cα * Sα * (15 / 16 : ℝ) ^ N) * Sα := by
+    calc _ ≤ ∑' n : ℕ, ‖fourierJacobiCoeff1D α k (n + (N + 1)) *
+            ((normShiftedJacobi α (n + (N + 1)) y : ℝ) : ℂ)‖ :=
+          norm_tsum_le_tsum_norm (hsum_rhs.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hterm)
+      _ ≤ ∑' n : ℕ, ((2 : ℝ) ^ (α + 1 / 2) * Real.exp (37 / 24) * Cα * Sα *
+            (15 / 16 : ℝ) ^ N) * (((n : ℝ) + 1) ^ (α + 1 / 2) * (8 / 9 : ℝ) ^ n) :=
+          (hsum_rhs.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hterm).tsum_le_tsum hterm hsum_rhs
+      _ = _ := by rw [tsum_mul_left]
+  refine hle.trans_eq ?_; rw [midFreqTailConst_def]; dsimp [Cα, Sα]; ring
+
+/-- Exponential bound on the degree-`N` Jacobi projection error of a periodic Fourier mode
+`Re(c * e^{2π i k · x})` on `[0, 1]^d` in the extended range `|k_j| ≤ 3 N / (5 π)`. -/
+lemma abs_boxChar_mul_sub_jacobiProj_mid_le {d : ℕ} {α : ℝ} (hα : -1 / 2 ≤ α) {N : ℕ}
+    (hN : 1 ≤ N) (c : ℂ) {k : Fin d → ℤ}
+    (hk : ∀ j : Fin d, |(k j : ℝ)| ≤ 3 * (N : ℝ) / (5 * Real.pi))
+    {x : Fin d → ℝ} (hx : x ∈ unitCube d) :
+    |(c * PeriodicBox.boxChar (zeroVec d) (unitLen d) k x).re -
+        jacobiProj d α N
+          (fun y ↦ (c * PeriodicBox.boxChar (zeroVec d) (unitLen d) k y).re) x| ≤
+      ‖c‖ * ((d : ℝ) * (1 + midFreqTailConst α) ^ d * midFreqTailConst α *
+        (15 / 16 : ℝ) ^ N) := by
+  have hα_gt : -1 < α := by linarith
+  rw [jacobiProj_real_boxChar_mul_eq hα_gt N c k x, ← Complex.sub_re, ← mul_sub]
+  refine (Complex.abs_re_le_norm _).trans ?_
+  rw [norm_mul, boxChar_eq_prod_1d]
+  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg c)
+  let z : Fin d → ℂ := fun j ↦ Complex.exp (2 * Real.pi * Complex.I * (k j : ℂ) * (x j : ℂ))
+  let w : Fin d → ℂ := fun j ↦ ∑ m ∈ Finset.range (N + 1),
+    fourierJacobiCoeff1D α (k j) m * ((normShiftedJacobi α m (x j) : ℝ) : ℂ)
+  have hz : ∀ j, ‖z j‖ ≤ 1 := fun j ↦ by
+    dsimp [z]
+    rw [show 2 * Real.pi * Complex.I * (k j : ℂ) * (x j : ℂ) =
+      ((2 * Real.pi * (k j : ℝ) * x j : ℝ) : ℂ) * Complex.I by push_cast; ring,
+      Complex.norm_exp_ofReal_mul_I]
+  have hzw : ∀ j, ‖z j - w j‖ ≤ midFreqTailConst α * (15 / 16 : ℝ) ^ N := fun j ↦
+    norm_fourierJacobi1D_mid_tail_le hα hN (hk j) (mem_unitCube_iff.mp hx j)
+  have hpow_le : (15 / 16 : ℝ) ^ N ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+  have hw : ∀ j, ‖w j‖ ≤ 1 + midFreqTailConst α := fun j ↦ by
+    have htri : ‖w j‖ ≤ ‖z j‖ + ‖z j - w j‖ := by
+      simpa [sub_eq_add_neg, norm_neg] using norm_sub_le (z j) (z j - w j)
+    have h1 := mul_le_mul_of_nonneg_left hpow_le (midFreqTailConst_nonneg α)
+    rw [mul_one] at h1
+    linarith [hz j, hzw j]
+  exact (norm_prod_sub_prod_le z w (by linarith [midFreqTailConst_nonneg α])
+    (by positivity [midFreqTailConst_nonneg α]) hz hw hzw).trans_eq (by ring)
 
 end Papers.arxiv_2202_01283

@@ -911,4 +911,9 @@ theorem galerkin_variational_iff_mulVec_eq_unitSqP1 (m₀ c₀ a₀ : ℝ)
 
 end ConcreteP1P2Mesh
 
+attribute [nolint defsWithUnderscore]
+  refTri2D p1RefTriNode p1RefTriBasis p1RefTriPoly p2RefTriNode p2RefTriBasis p2RefTriPoly
+  triQuadNode2 triQuadWeight2 unitSqNode unitSqElem unitSqDof unitSqAnchor unitSqJac
+  unitSqP1Basis
+
 end Papers.arxiv_2204_03893

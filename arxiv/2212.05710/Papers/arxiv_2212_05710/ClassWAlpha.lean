@@ -45,7 +45,7 @@ for $0 \le \alpha < 1$.
   `refinedBohrRogosinskiSum_le_of_isClassWAlpha`: **Theorem 2.3**.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05710
 
@@ -60,7 +60,7 @@ section ClassWAlphaDef
 /-- Chichra's analytic class $\mathcal{W}(\alpha)$ ($\alpha \ge 0$) of normalized analytic
 functions $h$ on $\mathbb{D}$ satisfying $\mathrm{Re}(h'(z) + \alpha z h''(z)) > 0$
 for all $z \in \mathbb{D}$. -/
-def IsClassWAnalytic (α : ℝ) (h : ℂ → ℂ) : Prop :=
+@[expose] def IsClassWAnalytic (α : ℝ) (h : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ h (ball (0 : ℂ) 1) ∧
     h 0 = 0 ∧
     deriv h 0 = 1 ∧
@@ -70,7 +70,7 @@ def IsClassWAnalytic (α : ℝ) (h : ℂ → ℂ) : Prop :=
 harmonic mappings $f = h + \overline{g} \in \mathcal{H}_0$ satisfying
 $\mathrm{Re}(h'(z) + \alpha z h''(z)) > |g'(z) + \alpha z g''(z)|$
 for all $z \in \mathbb{D}$. -/
-def IsClassWAlpha (α : ℝ) (h g : ℂ → ℂ) : Prop :=
+@[expose] def IsClassWAlpha (α : ℝ) (h g : ℂ → ℂ) : Prop :=
   IsNormalizedHarmonicZero h g ∧
     ∀ z ∈ ball (0 : ℂ) 1,
       ‖deriv g z + (α : ℂ) * z * deriv (deriv g) z‖ <
@@ -204,7 +204,7 @@ theorem IsClassWAlpha.isNormalizedCaratheodory_transform {α : ℝ} {h g : ℂ �
 
 end ClassWAlphaDef
 
-/-! ### Sharp Coefficient Bounds (Lemma 2.6 / `\label{lem-2.6}`) -/
+/-! ### Sharp Coefficient Bounds (Lemma 2.6) -/
 
 section CoefficientBoundsWAlpha
 
@@ -357,7 +357,7 @@ theorem IsClassWAlpha.norm_taylorCoeffZero_fst_le {α : ℝ} (hα : 0 ≤ α) {h
 
 end CoefficientBoundsWAlpha
 
-/-! ### Sharp Growth Estimates & Boundary Distance (Lemma 2.7 / `\label{lem-2.7}`) -/
+/-! ### Sharp Growth Estimates & Boundary Distance (Lemma 2.7) -/
 
 section GrowthBoundsWAlpha
 

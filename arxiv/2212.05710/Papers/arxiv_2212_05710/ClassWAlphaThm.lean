@@ -25,7 +25,7 @@ Molla Basir Ahamed,
 (`arXiv:2212.05710`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05710
 
@@ -37,7 +37,7 @@ section Theorem23
 /-- Upper-bound radial majorant
 $U_\alpha(r) = r + \sum_{k=0}^\infty \frac{2 r^{k+2}}{\alpha(k+2)^2 + (1-\alpha)(k+2)}$
 for $\mathcal{W}^0_{\mathcal{H}}(\alpha)$. -/
-noncomputable def upperBoundWAlpha (α r : ℝ) : ℝ :=
+@[expose] noncomputable def upperBoundWAlpha (α r : ℝ) : ℝ :=
   r + ∑' k : ℕ, 2 / (α * ((k : ℝ) + 2) ^ 2 + (1 - α) * ((k : ℝ) + 2)) * r ^ (k + 2)
 
 /-- Definitional expansion of `upperBoundWAlpha`. -/
@@ -52,7 +52,7 @@ $$d_\alpha = 1 + \sum_{j=0}^\infty \left(\frac{2(-1)^{2j+1}}{\alpha(2j+2)^2 + (1
 for $\mathcal{W}^0_{\mathcal{H}}(\alpha)$ ($0 \le \alpha < 1$). Pairing consecutive terms makes the
 series unconditionally summable for all $\alpha \ge 0$, including $\alpha = 0$ where
 $d_0 = 2 - 2 \log 2$. -/
-noncomputable def lowerDistWAlpha (α : ℝ) : ℝ :=
+@[expose] noncomputable def lowerDistWAlpha (α : ℝ) : ℝ :=
   1 + ∑' j : ℕ,
     (2 * (-1 : ℝ) ^ (2 * j + 1) /
         (α * ((2 * j : ℝ) + 2) ^ 2 + (1 - α) * ((2 * j : ℝ) + 2)) +
@@ -61,7 +61,7 @@ noncomputable def lowerDistWAlpha (α : ℝ) : ℝ :=
 
 /-- Determining function $\Phi^{N, m, \alpha}_{3, \mu, \lambda, t}(r)$ in Theorem 2.3,
 separating the $n = 1$ summand $(|a_1| + |b_1|)^2 = 1$ from $n \ge 2$. -/
-noncomputable def phiWAlpha (N m : ℕ) (α μ lam : ℝ) (t : ℕ) (r : ℝ) : ℝ :=
+@[expose] noncomputable def phiWAlpha (N m : ℕ) (α μ lam : ℝ) (t : ℕ) (r : ℝ) : ℝ :=
   (upperBoundWAlpha α r) ^ m
     + (∑' k : ℕ, 2 / (α * ((k : ℝ) + (N : ℝ)) ^ 2 + (1 - α) * ((k : ℝ) + (N : ℝ))) * r ^ (k + N))
     + (if t = 0 then 0

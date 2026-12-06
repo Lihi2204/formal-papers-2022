@@ -79,11 +79,12 @@ theorem theorem_1_part2_qaoa1_lt_one (n : ℕ) (hn : 2 ≤ n) :
     positivity
   linarith
 
-/-- **Theorem 1, Part 2 (second clause)** (`main.tex:191-193`): For every `n ≥ 4`, the
-approximation ratio of QAOA₁ for MAX-CUT on `K_{2n}` is strictly less than `1 - 1 / (8n^2)`. -/
-theorem theorem_1_part2_qaoa1_bound (n : ℕ) (hn : 4 ≤ n) :
+/-- **Theorem 1, Part 2 (second clause)** (`main.tex:191-193`): For every `n ≥ 2` (and hence in
+particular for `n ≥ 4`), the approximation ratio of QAOA₁ for MAX-CUT on `K_{2n}` is strictly
+less than `1 - 1 / (8n^2)`. -/
+theorem theorem_1_part2_qaoa1_bound (n : ℕ) (hn : 2 ≤ n) :
     qaoa1ApproxRatio (⊤ : SimpleGraph (Fin (2 * n))) < 1 - 1 / (8 * (n : ℝ) ^ 2) := by
-  have h := qaoa1ApproxRatio_complete_even_lt_sharp n (by omega)
+  have h := qaoa1ApproxRatio_complete_even_lt_sharp n hn
   linarith
 
 /-! ### Unified Theorem 1 -/
@@ -93,8 +94,8 @@ Let `K_{2n}` be the complete graph on `2n` vertices for `n ≥ 2`, with MAX-CUT 
 `H_C = (1/2) ∑_{(i,j) ∈ E} (I - Z_i Z_j)`. Then:
 1. For every stopping threshold `nc : ℕ`, a valid RQAOA₁ execution exists and every valid RQAOA₁
    execution achieves the exact approximation ratio `1`.
-2. The approximation ratio of QAOA₁ is strictly less than `1`, and in particular for `n ≥ 4` it is
-   strictly less than `1 - 1 / (8n^2)`. -/
+2. The approximation ratio of QAOA₁ is strictly less than `1`, and in particular it is strictly
+   less than `1 - 1 / (8n^2)` for all `n ≥ 2` (hence for `n ≥ 4`). -/
 theorem theorem_1_rqaoa1_outperforms_qaoa1 (n : ℕ) (hn : 2 ≤ n) :
     (∀ nc : ℕ,
       (∃ b : Fin (2 * n) → Bool,
@@ -104,11 +105,11 @@ theorem theorem_1_rqaoa1_outperforms_qaoa1 (n : ℕ) (hn : 2 ≤ n) :
         maxCutCost (⊤ : SimpleGraph (Fin (2 * n))) b /
           maxCutOpt (⊤ : SimpleGraph (Fin (2 * n))) = 1)) ∧
     qaoa1ApproxRatio (⊤ : SimpleGraph (Fin (2 * n))) < 1 ∧
-    (4 ≤ n → qaoa1ApproxRatio (⊤ : SimpleGraph (Fin (2 * n))) < 1 - 1 / (8 * (n : ℝ) ^ 2)) := by
+    qaoa1ApproxRatio (⊤ : SimpleGraph (Fin (2 * n))) < 1 - 1 / (8 * (n : ℝ) ^ 2) := by
   refine ⟨fun nc ↦ ⟨exists_isRQAOA1Output_complete_even n hn nc,
     fun b hb ↦ rqaoa1_approxRatio_eq_one n hn nc hb⟩,
     theorem_1_part2_qaoa1_lt_one n hn,
-    fun hn4 ↦ theorem_1_part2_qaoa1_bound n hn4⟩
+    theorem_1_part2_qaoa1_bound n hn⟩
 
 /-! ### Non-Vacuity Witnesses and Proof-Text Clarifications -/
 

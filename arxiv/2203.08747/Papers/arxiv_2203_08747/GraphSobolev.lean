@@ -46,19 +46,19 @@ exponential, Jensen, and Cauchy–Schwarz moment estimates on finite weighted gr
 
 Formalizes the functional-analytic preliminaries of `arXiv:2203.08747v1`:
 - Section 2 definitions (`\|u\|_{L^p(V)}` and `\|u\|_{W^{1,2}(V)}`) and preliminary lemmas;
-- Section 4 Cauchy–Schwarz and Jensen moment bounds ( and line 487) and the
+- Section 4 Cauchy–Schwarz and Jensen moment bounds (Eq. (4.23) and `main.tex:487`) and the
   exponential gradient consequence.
 
 ## Formalization Notes
 
-- In  (line 179), the right-hand side prints $L^s(U)$ and $L^t(U)$ in place of $L^s(V)$
-  and $L^t(V)$ (while the proof on lines 186–187 integrates over $V$).
-- In  (line 610), the intermediate exponent prints
+- In Lemma 2.4 (`main.tex:179`), the right-hand side prints $L^s(U)$ and $L^t(U)$ in place of
+  $L^s(V)$ and $L^t(V)$ (while the proof at `main.tex:186-187` integrates over $V$).
+- In Eq. (4.45) (`main.tex:610`), the intermediate exponent prints
   $\frac{w}{4\varepsilon \|\nabla w\|_2^2}$ in place of
-  $\frac{w^2}{4\varepsilon \|\nabla w\|_2^2}$ before applying .
+  $\frac{w^2}{4\varepsilon \|\nabla w\|_2^2}$ before applying Lemma 2.3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08747
 
@@ -72,7 +72,7 @@ variable {V : Type*} [Fintype V]
 
 /-- Discrete weighted $L^p$ quantity $\|u\|_{L^p(V)} = (\int_V |u|^p \, d\mu)^{1/p}$ for
 `p : ℝ`. -/
-noncomputable def muLpNorm (μ : V → ℝ) (p : ℝ) (u : V → ℝ) : ℝ :=
+@[expose] noncomputable def muLpNorm (μ : V → ℝ) (p : ℝ) (u : V → ℝ) : ℝ :=
   (muIntegral μ (fun x ↦ |u x| ^ p)) ^ (1 / p)
 
 lemma muLpNorm_def (μ : V → ℝ) (p : ℝ) (u : V → ℝ) :
@@ -92,7 +92,7 @@ theorem muLpNorm_rpow {μ : V → ℝ} (hμ : IsPosVertexMeasure μ) {p : ℝ} (
 
 /-- Discrete Sobolev $W^{1,2}(V)$ norm
 $\|u\|_{W^{1,2}(V)} = (\int_V (|\nabla u|^2 + u^2) \, d\mu)^{1/2}$. -/
-noncomputable def graphW12Norm (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] noncomputable def graphW12Norm (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (u : V → ℝ) : ℝ :=
   Real.sqrt (muIntegral μ (fun x ↦ gradLength G μ w u x ^ 2 + u x ^ 2))
 

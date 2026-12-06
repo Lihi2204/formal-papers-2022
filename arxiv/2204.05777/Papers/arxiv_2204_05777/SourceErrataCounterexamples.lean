@@ -16,23 +16,24 @@ public import Papers.arxiv_2204_05777.MatroidReconstruction
 /-!
 # Compiling Counterexamples for Source Statement Discrepancies
 
-Formal counterexamples witnessing the five minor omitted boundary hypotheses in
+Formal counterexamples witnessing the minor omitted boundary hypotheses in
 `BC_T1forMatroids.tex` (`arXiv:2204.05777v1`), documented in
 `README.md#formalization-notes`.
 
 ## Main results
 
 - `erratum_remark_2_4_counterexample`: Remark 2.4 omits `F ∩ b = ∅`.
-- `erratum_empty_b_counterexample`: Proposition 3.2 (iii), Lemma 3.5, and Proposition 4.7 omit
+- `erratum_empty_b_counterexample`: Proposition 3.2 (iii), Lemma 3.5, and Proposition 4.9 omit
   `b ≠ ∅`.
-- `erratum_empty_complex_counterexample`: Proposition 4.4, Theorem 4.6, and Corollary 4.7 omit
+- `erratum_prop_3_8_empty_counterexample`: Proposition 3.8 join form fails for `Δ = ⊥`.
+- `erratum_empty_complex_counterexample`: Proposition 4.5, Theorem 4.7, and Corollary 4.8 omit
   nonemptiness `∅ ∈ Δ`.
 - `erratum_prop_5_3_i_counterexample`: Proposition 5.3 (i) omits nonemptiness of
   `{#A : T^1(link_Δ A) ≠ 0}`.
 - `erratum_lemma_5_4_counterexample`: Lemma 5.4 omits non-rigidity `T^1(M) ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_05777
 
@@ -42,7 +43,7 @@ section ErrataCounterexamples
 
 universe u
 
-/-- **Erratum 1 counterexample (Remark 2.4, )**: On `Δ = ⟨{0, 1}, {1, 2}⟩` over
+/-- **Erratum 1 counterexample (Remark 2.4)**: On `Δ = ⟨{0, 1}, {1, 2}⟩` over
 `Fin 3`, for `b = {0, 1} ∈ Δ` and `F = {1, 2}`, we have `F ∈ Δ \ star_Δ b` yet `F ∉ N_b(Δ)`
 because `F ∩ b = {1} ≠ ∅`. -/
 theorem erratum_remark_2_4_counterexample :
@@ -65,7 +66,7 @@ theorem erratum_remark_2_4_counterexample :
       (by decide : (1 : Fin 3) ∈ ({1, 2} : Finset (Fin 3)))
       (by decide : (1 : Fin 3) ∈ ({0, 1} : Finset (Fin 3)))
 
-/-- **Erratum 2 counterexample (Proposition 3.2 (iii), Lemma 3.5, Proposition 4.7)**: For
+/-- **Erratum 2 counterexample (Proposition 3.2 (iii), Lemma 3.5, Proposition 4.9)**: For
 `M = U_1^0 = {∅}` on `Fin 1` and `b = ∅ ∈ M`, `min_⊆ N_∅(M) = ∅` while
 `C_M(∅) = {{0}}` is nonempty, so `C ↦ C \ ∅` is not a bijection `C_M(∅) → min_⊆ N_∅(M)`. -/
 theorem erratum_empty_b_counterexample :
@@ -79,7 +80,7 @@ theorem erratum_empty_b_counterexample :
   rw [mem_minNonfacesContaining_iff, complexMinNonfaces_uniformComplex]
   exact ⟨by decide, Finset.empty_subset _⟩
 
-/-- **Erratum 3 counterexample (Proposition 4.4, Theorem 4.6, Corollary 4.7)**: The empty
+/-- **Erratum 3 counterexample (Proposition 4.5, Theorem 4.7, Corollary 4.8)**: The empty
 simplicial complex `Δ = ⊥` on `Fin 1` is not a matroid (`∅ ∉ ⊥`), yet `dim_K T^1_{-e_0}(⊥) = 0`
 equals `max{#C_⊥({0}) - 1, 0} = max{0 - 1, 0} = 0`. -/
 theorem erratum_empty_complex_counterexample (K : Type) [Field K] :
@@ -104,7 +105,7 @@ theorem erratum_empty_complex_counterexample (K : Type) [Field K] :
   refine ⟨fun h ↦ ((isMatroidComplex_def _).mp h).1, ?_⟩
   rw [Module.finrank_zero_of_subsingleton, hcard]
 
-/-- **Erratum 4 counterexample (Proposition 5.3 (i), )**: For the rank-0
+/-- **Erratum 4 counterexample (Proposition 5.3 (i))**: For the rank-0
 discrete matroid `M = U_1^0 = {∅}` on `Fin 1`, the set `{#A : T^1(link_M A) ≠ 0}` is empty, so
 `1 + sSup ∅ = 1 > 0 = complexRank M`. -/
 theorem erratum_prop_5_3_i_counterexample (K : Type) [Field K] :
@@ -139,7 +140,7 @@ theorem erratum_prop_5_3_i_counterexample (K : Type) [Field K] :
   rw [hemp, csSup_empty, hrk0]
   omega
 
-/-- **Erratum 5 counterexample (Lemma 5.4, )**: Two
+/-- **Erratum 5 counterexample (Lemma 5.4)**: Two
 distinct rank-1 discrete matroids `M₁ = {∅, {0}}` and `M₂ = {∅, {1}}` on `Fin 2` both satisfy
 `T^1(M₁) = 0 = T^1(M₂)`, so `dim_K T^1_c(M₁) = dim_K T^1_c(M₂)` for all `c`, yet `M₁ ≠ M₂`. -/
 theorem erratum_lemma_5_4_counterexample (K : Type) [Field K] :
@@ -220,6 +221,24 @@ theorem erratum_lemma_5_4_counterexample (K : Type) [Field K] :
     dsimp only [M₁, M₂] at hmem heq
     rw [heq] at hmem
     exact absurd (hmem (Finset.mem_singleton_self 0)) (by decide)
+
+/-- **Erratum 6 counterexample (Proposition 3.8, empty complex)**: For the empty simplicial
+complex `Δ = ⊥` on `Fin 2` and `B = {0, 1}`, we have `B ∉ Δ`, `1 < B.card`, and
+`Δ = (Δ \ B) * ∂B` trivially, yet `dim_K T^1_{-B}(⊥) = 0 ≠ 1`. -/
+theorem erratum_prop_3_8_empty_counterexample (K : Type) [Field K] :
+    let Δ : LowerSet (Finset (Fin 2)) := ⊥
+    let B : Finset (Fin 2) := {0, 1}
+    B ∉ Δ ∧ Δ = complexJoin (complexDelete Δ B) (simplexBoundary B) ∧ 1 < B.card ∧
+      Module.finrank K (gradedFirstCotangent K Δ (degVec 0 (indicatorFinsupp B))) = 0 := by
+  dsimp only
+  refine ⟨by simp, ?_, by decide, ?_⟩
+  · ext F
+    simp only [SetLike.mem_coe, LowerSet.notMem_bot, mem_complexJoin_iff,
+      mem_complexDelete_iff, false_and, exists_false]
+  · have hsub : Subsingleton (gradedFirstCotangent K (⊥ : LowerSet (Finset (Fin 2)))
+        (degVec 0 (indicatorFinsupp ({0, 1} : Finset (Fin 2))))) :=
+      (isAlgebraicallyRigid_iff_forall_graded K ⊥).mp (isAlgebraicallyRigid_bot K) _
+    exact Module.finrank_zero_of_subsingleton
 
 end ErrataCounterexamples
 

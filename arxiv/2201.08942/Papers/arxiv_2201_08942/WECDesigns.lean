@@ -39,7 +39,8 @@ non-vacuity instantiations on both the spherical buoy benchmark parameters and a
 - **Fixed-shape spherical buoy (`FSB`) heave model**:
   `IsFSBHeaveEOM`, `fsbHeaveEOM_iff_zeroMode_heave`.
 - **Physical intended-domain non-vacuity instantiations**:
-  `benchmark_physical_vswec_nonvacuity`, `twoMode_rotated_vswec_nonvacuity`.
+  `benchmark_physical_vswec_nonvacuity`, `twoMode_rotated_vswec_nonvacuity`,
+  `vswecEquatorialConstraint_nonvacuity`.
 
 ## Source correspondence
 
@@ -52,10 +53,10 @@ From `bare_jrnl_new_sample4.tex` (`arXiv:2201.08942v2`):
   `vswecEquatorialConstraint_twoMode_iff_eq_zero`, `IsFSBHeaveEOM`,
   `fsbHeaveEOM_iff_zeroMode_heave`.
 - Sections 5–6 (Tables I–II): `benchmark_physical_vswec_nonvacuity`,
-  `twoMode_rotated_vswec_nonvacuity`.
+  `twoMode_rotated_vswec_nonvacuity`, `vswecEquatorialConstraint_nonvacuity`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08942
 
@@ -77,7 +78,7 @@ theorem vswecUnconstrainedAccel_def {N : ℕ} (m : ℝ) (J_s : Matrix (Fin 3) (F
     (M_ee : Matrix (Fin N) (Fin N) ℝ) (θ : Fin 3 → ℝ)
     (Q a_bar : GeneralizedCoordIdx N → ℝ) :
     vswecUnconstrainedAccel m J_s M_ee θ Q a_bar =
-      unconstrainedAccel (genMassMatrix m J_s M_ee θ) (Q - a_bar) := rfl
+      unconstrainedAccel (genMassMatrix m J_s M_ee θ) (Q - a_bar)  := by rfl
 
 /-- Away from gimbal lock ($\cos\theta_2 \neq 0$) with $m > 0, \mathcal{J}_s > 0, M_{ee} > 0$,
 `vswecUnconstrainedAccel` solves the unconstrained forced generalized equation of motion
@@ -97,11 +98,10 @@ theorem vswecUnconstrainedAccel_solves_forcedEOM {N : ℕ} {m : ℝ} (g : ℝ)
         Ψ_phi Ψ_r φ_c θ η q_dot q_ddot 0 Q_pto Q_b Q_g Q_e := by
   intro a_bar Q q_ddot
   have hMbar : (genMassMatrix m J_s M_ee θ).PosDef := posDef_genMassMatrix hm hJ hM hθ
-  have hdet : IsUnit (genMassMatrix m J_s M_ee θ).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp hMbar.isUnit
   have hmul : genMassMatrix m J_s M_ee θ *ᵥ q_ddot = Q - a_bar := by
-    rw [show q_ddot = (genMassMatrix m J_s M_ee θ)⁻¹ *ᵥ (Q - a_bar) from rfl,
-      Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
+    rw [show q_ddot = unconstrainedAccel (genMassMatrix m J_s M_ee θ) (Q - a_bar) from
+      vswecUnconstrainedAccel_def m J_s M_ee θ Q a_bar]
+    exact mulVec_unconstrainedAccel hMbar (Q - a_bar)
   have heq : genMassMatrix m J_s M_ee θ *ᵥ q_ddot + a_bar = Q := by
     rw [hmul]; ext idx; simp only [Pi.add_apply, Pi.sub_apply]; ring
   refine ⟨heq, ?_⟩
@@ -113,11 +113,12 @@ def IsVSWECApexConstrained {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (η :
   IsHolonomicSurfaceConstrained Ψ_phi Ψ_r 0 η
 
 theorem isVSWECApexConstrained_def {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (η : Fin N → ℝ) :
-    IsVSWECApexConstrained Ψ_phi Ψ_r η = IsHolonomicSurfaceConstrained Ψ_phi Ψ_r 0 η := rfl
+    IsVSWECApexConstrained Ψ_phi Ψ_r η = IsHolonomicSurfaceConstrained Ψ_phi Ψ_r 0 η  := by rfl
 
 @[simp, grind =]
 theorem isVSWECApexConstrained_iff {N : ℕ} {Ψ_phi Ψ_r : Fin N → ℝ → ℝ} {η : Fin N → ℝ} :
-    IsVSWECApexConstrained Ψ_phi Ψ_r η ↔ IsHolonomicSurfaceConstrained Ψ_phi Ψ_r 0 η := Iff.rfl
+    IsVSWECApexConstrained Ψ_phi Ψ_r η ↔ IsHolonomicSurfaceConstrained Ψ_phi Ψ_r 0 η  :=
+  by exact Iff.rfl
 
 /-- Constrained generalized acceleration of the apex-constrained `VSWEC^0`
 ($\phi_c = 0$, $b = 0$). -/
@@ -130,7 +131,7 @@ theorem vswecApexAccel_def {N : ℕ} (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3) ℝ
     (M_ee : Matrix (Fin N) (Fin N) ℝ) (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (θ : Fin 3 → ℝ)
     (Q a_bar : GeneralizedCoordIdx N → ℝ) :
     vswecApexAccel m J_s M_ee Ψ_phi Ψ_r θ Q a_bar =
-      buoyConstrainedAccel m J_s M_ee Ψ_phi Ψ_r 0 θ Q a_bar 0 := rfl
+      buoyConstrainedAccel m J_s M_ee Ψ_phi Ψ_r 0 θ Q a_bar 0  := by rfl
 
 /-- For Legendre meridional trial functions
 $\Psi_{\phi,k}(\phi) = A_k \frac{d}{d\phi} P_{n_k}(\cos\phi)$, both the meridional row ($a = 0$)
@@ -142,9 +143,10 @@ theorem vswecApexConstraint_rows_zero_one {N : ℕ} (A : Fin N → ℝ) (n : Fin
     surfaceConstraintModalMatrix Ψ_phi Ψ_r 0 0 k = 0 ∧
       surfaceConstraintModalMatrix Ψ_phi Ψ_r 0 1 k = 0 := by
   intro Ψ_phi
-  refine ⟨?_, rfl⟩
-  rw [surfaceConstraintModalMatrix_def, modalShapeMatrix_zero]
-  exact (legendreMeridionalMode_poles_eq_zero (A k) (n k)).1
+  refine ⟨?_, ?_⟩
+  · rw [surfaceConstraintModalMatrix_def, modalShapeMatrix_zero]
+    exact (legendreMeridionalMode_poles_eq_zero (A k) (n k)).1
+  · rw [surfaceConstraintModalMatrix_def, modalShapeMatrix_one]
 
 /-- For Legendre meridional modes, the 3-vector `VSWEC^0` apex constraint $\Phi_c(0)\eta = 0$ is
 identically equivalent to the single scalar radial apex condition
@@ -186,12 +188,12 @@ def IsVSWECEquatorialConstrained {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ)
 
 theorem isVSWECEquatorialConstrained_def {N : ℕ} (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (η : Fin N → ℝ) :
     IsVSWECEquatorialConstrained Ψ_phi Ψ_r η =
-      IsHolonomicSurfaceConstrained Ψ_phi Ψ_r (Real.pi / 2) η := rfl
+      IsHolonomicSurfaceConstrained Ψ_phi Ψ_r (Real.pi / 2) η  := by rfl
 
 @[simp, grind =]
 theorem isVSWECEquatorialConstrained_iff {N : ℕ} {Ψ_phi Ψ_r : Fin N → ℝ → ℝ} {η : Fin N → ℝ} :
     IsVSWECEquatorialConstrained Ψ_phi Ψ_r η ↔
-      IsHolonomicSurfaceConstrained Ψ_phi Ψ_r (Real.pi / 2) η := Iff.rfl
+      IsHolonomicSurfaceConstrained Ψ_phi Ψ_r (Real.pi / 2) η  := by exact Iff.rfl
 
 /-- Constrained generalized acceleration of the equatorially constrained `VSWEC^{\pi/2}`
 ($\phi_c = \pi / 2$, $b = 0$). -/
@@ -204,7 +206,7 @@ theorem vswecEquatorialAccel_def {N : ℕ} (m : ℝ) (J_s : Matrix (Fin 3) (Fin 
     (M_ee : Matrix (Fin N) (Fin N) ℝ) (Ψ_phi Ψ_r : Fin N → ℝ → ℝ) (θ : Fin 3 → ℝ)
     (Q a_bar : GeneralizedCoordIdx N → ℝ) :
     vswecEquatorialAccel m J_s M_ee Ψ_phi Ψ_r θ Q a_bar =
-      buoyConstrainedAccel m J_s M_ee Ψ_phi Ψ_r (Real.pi / 2) θ Q a_bar 0 := rfl
+      buoyConstrainedAccel m J_s M_ee Ψ_phi Ψ_r (Real.pi / 2) θ Q a_bar 0  := by rfl
 
 /-- At the horizontal midsection ($\phi = \pi / 2$), the deformed inertial surface position of
 `VSWEC^{\pi/2}` coincides identically with the undeformed fixed-shape spherical buoy (`FSB`). -/
@@ -274,12 +276,12 @@ def IsFSBHeaveEOM (m g d_z c z_dot z_ddot F_hydro_z : ℝ) : Prop :=
 
 theorem isFSBHeaveEOM_def (m g d_z c z_dot z_ddot F_hydro_z : ℝ) :
     IsFSBHeaveEOM m g d_z c z_dot z_ddot F_hydro_z =
-      (m * z_ddot + (d_z + c) * z_dot + m * g = F_hydro_z) := rfl
+      (m * z_ddot + (d_z + c) * z_dot + m * g = F_hydro_z)  := by rfl
 
 @[simp, grind =]
 theorem isFSBHeaveEOM_iff {m g d_z c z_dot z_ddot F_hydro_z : ℝ} :
     IsFSBHeaveEOM m g d_z c z_dot z_ddot F_hydro_z ↔
-      m * z_ddot + (d_z + c) * z_dot + m * g = F_hydro_z := Iff.rfl
+      m * z_ddot + (d_z + c) * z_dot + m * g = F_hydro_z  := by exact Iff.rfl
 
 /-- Equivalence between the scalar `FSB` heave ODE `IsFSBHeaveEOM` and the vertical ($i = 2$)
 translational component of the zero-mode ($N = 0$), non-rotating ($\dot{\theta} = 0$) generalized
@@ -314,7 +316,7 @@ section NonVacuity
 
 /-- **Physical Benchmark Non-Vacuity**: on the spherical buoy parameters
 ($r = 2\,\text{m}$, $h = 0.01\,\text{m}$, $E = 10^7$, $\nu = 0.3$, $m = 17170\,\text{kg}$,
-$g = 9.81\,\text{m/s}^2$, $c = 6000\,\text{N}\cdot\text{s/m}$, initial heave velocity
+$g = 9.81\,\text{m/s}^2$, $c = 8000\,\text{N}\cdot\text{s/m}$, initial heave velocity
 $v_{sa}(0) = [0, 0, -0.8]^T$, $\rho_s = 2700\,\text{kg/m}^3$) with $N = 1$ breathing mode, all
 positivity, eigenvalue, PTO power, Gram singularity, and Udwadia–Kalaba constrained dynamics
 theorems hold simultaneously. -/
@@ -325,7 +327,7 @@ theorem benchmark_physical_vswec_nonvacuity :
     let ν : ℝ := 3 / 10
     let m : ℝ := 17170
     let g : ℝ := 981 / 100
-    let c : ℝ := 6000
+    let c : ℝ := 8000
     let ρ_s : ℝ := 2700
     let v0 : Fin 3 → ℝ := ![0, 0, -4 / 5]
     let J_s : Matrix (Fin 3) (Fin 3) ℝ :=
@@ -344,7 +346,7 @@ theorem benchmark_physical_vswec_nonvacuity :
       J_s.PosDef ∧
       M_bar.PosDef ∧
       K_ee 0 0 / M_ee 0 0 = soedelNaturalFreqSq E ρ_s r ν h 0 ∧
-      ptoPower c v0 = 3840 ∧
+      ptoPower c v0 = 5120 ∧
       ¬IsUnit (A * M_bar⁻¹ * Aᵀ) ∧
       M_bar *ᵥ q_ddot + a_bar = buoyConstraintForce m J_s M_ee Ψ_phi Ψ_r 0 0 Q a_bar 0 + Q ∧
       IsLeast (gaussCompulsion M_bar (Q - a_bar) '' {x | A *ᵥ x = 0})
@@ -364,7 +366,7 @@ theorem benchmark_physical_vswec_nonvacuity :
   have hfreq : K_ee 0 0 / M_ee 0 0 = soedelNaturalFreqSq E ρ_s r ν h 0 :=
     rayleighRitz_breathing_freqSq_eq_soedel one_ne_zero (by norm_num [ρ_s]) (by norm_num [h])
       (by norm_num [r]) hν
-  have hpow : ptoPower c v0 = 3840 := by
+  have hpow : ptoPower c v0 = 5120 := by
     rw [ptoPower_eq]; norm_num [c, v0]
   have hgram : ¬IsUnit (A * M_bar⁻¹ * Aᵀ) :=
     (not_isUnit_holonomicConstraintGram Ψ_phi Ψ_r 0 0 M_bar⁻¹).2
@@ -388,7 +390,7 @@ theorem twoMode_rotated_vswec_nonvacuity :
     let ν : ℝ := 3 / 10
     let m : ℝ := 17170
     let g : ℝ := 981 / 100
-    let c : ℝ := 6000
+    let c : ℝ := 8000
     let ρ_s : ℝ := 2700
     let Ω₁_sq : ℝ := 2
     let θ : Fin 3 → ℝ := ![1 / 4, 1 / 3, 1 / 2]
@@ -482,6 +484,74 @@ theorem twoMode_rotated_vswec_nonvacuity :
   · simpa only [q_ddot, vswecApexAccel_def, hQ_eq] using huk.2.2.1
   · simpa only [q_ddot, vswecApexAccel_def, hQ_eq] using huk.2.2.2.2
 
+/-- **Equatorial Constraint Non-Vacuity**: on the two-mode ($n = 0, 2$) Legendre basis with
+$\nu = 0.3, r = 2, h = 0.01$, there exists an explicit nonzero modal deformation vector
+$\eta \neq 0$ satisfying `IsVSWECEquatorialConstrained` ($\phi_c = \pi / 2$) while exhibiting
+strictly nonzero radial deformation at the apex ($\phi = 0$). -/
+theorem vswecEquatorialConstraint_nonvacuity :
+    let ν : ℝ := 3 / 10
+    let r : ℝ := 2
+    let h : ℝ := 1 / 100
+    let Ω₂_sq : ℝ := 2
+    let Ψ_phi : Fin 2 → ℝ → ℝ := ![legendreMeridionalMode 1 0, legendreMeridionalMode 1 2]
+    let Ψ_r : Fin 2 → ℝ → ℝ :=
+      ![legendreRadialMode 1 ν (soedelOmegaSq ν h r 0) 0, legendreRadialMode 1 ν Ω₂_sq 2]
+    let η : Fin 2 → ℝ := ![Ψ_r 1 (Real.pi / 2), -Ψ_r 0 (Real.pi / 2)]
+    η ≠ 0 ∧
+      IsVSWECEquatorialConstrained Ψ_phi Ψ_r η ∧
+      modalRadialDisp Ψ_r η 0 ≠ 0 := by
+  intro ν r h Ω₂_sq Ψ_phi Ψ_r η
+  have hν : |ν| < 1 := by norm_num [ν]
+  have hphi0 : Ψ_phi 0 (Real.pi / 2) = 0 := by
+    simp only [Ψ_phi, Matrix.cons_val_zero, legendreMeridionalMode_apply]
+    rw [funext legendreCos_zero, deriv_const, mul_zero]
+  have hphi2 : Ψ_phi 1 (Real.pi / 2) = 0 := by
+    simp only [Ψ_phi, Matrix.cons_val_one, Matrix.cons_val_zero, legendreMeridionalMode_apply]
+    rw [(hasDerivAt_legendreCos 2 (Real.pi / 2)).deriv, legendrePoly_two]
+    simp [Real.cos_pi_div_two]
+  have hr0_eq : Ψ_r 0 (Real.pi / 2) = -46 / 13 := by
+    simp only [Ψ_r, Matrix.cons_val_zero, legendreRadialMode_apply]
+    rw [legendreCos_zero, mul_one, soedelOmegaSq_zero_eq_two_div_one_sub hν]
+    norm_num [ν]
+  have hr0_ap : Ψ_r 0 0 = -46 / 13 := by
+    simp only [Ψ_r, Matrix.cons_val_zero, legendreRadialMode_apply]
+    rw [legendreCos_zero, mul_one, soedelOmegaSq_zero_eq_two_div_one_sub hν]
+    norm_num [ν]
+  have hr2_eq : Ψ_r 1 (Real.pi / 2) = 23 / 10 := by
+    simp only [Ψ_r, Matrix.cons_val_one, Matrix.cons_val_zero, legendreRadialMode_apply,
+      legendreCos_apply, legendrePoly_two]
+    simp [Real.cos_pi_div_two]
+    norm_num [ν, Ω₂_sq]
+  have hr2_ap : Ψ_r 1 0 = -23 / 5 := by
+    simp only [Ψ_r, Matrix.cons_val_one, Matrix.cons_val_zero, legendreRadialMode_apply,
+      legendreCos_apply, legendrePoly_two]
+    simp [Real.cos_zero]
+    norm_num [ν, Ω₂_sq]
+  have hη_ne : η ≠ 0 := by
+    intro h0
+    have hval := congrFun h0 0
+    simp only [η, Matrix.cons_val_zero, hr2_eq, Pi.zero_apply] at hval
+    norm_num at hval
+  have hcon : IsVSWECEquatorialConstrained Ψ_phi Ψ_r η := by
+    rw [isVSWECEquatorialConstrained_iff, isHolonomicSurfaceConstrained_iff,
+      surfaceConstraintModalMatrix_def, modalShapeMatrix_mulVec]
+    ext a
+    fin_cases a
+    · simp [Fin.isValue, modalMeridionalDisp_apply, Fin.sum_univ_two, hphi0, hphi2]
+    · simp [Fin.isValue]
+    · simp only [Fin.isValue, Pi.zero_apply, modalRadialDisp_apply, Fin.sum_univ_two, η,
+        Matrix.cons_val_zero, Matrix.cons_val_one, hr0_eq, hr2_eq]
+      norm_num
+  have hapex : modalRadialDisp Ψ_r η 0 ≠ 0 := by
+    simp only [modalRadialDisp_apply, Fin.sum_univ_two, η, Matrix.cons_val_zero,
+      Matrix.cons_val_one, hr0_eq, hr0_ap, hr2_eq, hr2_ap]
+    norm_num
+  exact ⟨hη_ne, hcon, hapex⟩
+
 end NonVacuity
+
+attribute [nolint defsWithUnderscore]
+  vswecUnconstrainedAccel IsVSWECApexConstrained vswecApexAccel
+  IsVSWECEquatorialConstrained vswecEquatorialAccel IsFSBHeaveEOM
 
 end Papers.arxiv_2201_08942

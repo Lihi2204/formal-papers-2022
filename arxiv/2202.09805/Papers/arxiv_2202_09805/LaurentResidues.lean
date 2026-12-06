@@ -45,7 +45,7 @@ for an integer `p ≥ 2` under standard Lean axioms.
   of `arXiv:2202.09805v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_09805
 
@@ -588,6 +588,7 @@ lemma laurentOrbitMaxExp_eq_zero_of_lt (p : ℕ) (hp : 2 ≤ p) {i : ℤ} (hi : 
 
 /-- Partial certificate `g_θ^{(n)}` in the constructive reduction of `f_θ` along a nonzero
 trajectory `θ = {i * p ^ k | k : ℕ}` (Section 4.1, `arXiv:2202.09805v1`). -/
+@[expose]
 noncomputable def laurentOrbitCertStep (p : ℕ) (fL : LaurentPolynomial K) (i : ℤ) :
     ℕ → LaurentPolynomial K
   | 0 => 0
@@ -723,6 +724,7 @@ theorem laurentOrbitRemStep_eq (p : ℕ) (hp : 2 ≤ p) {i : ℤ} (hi : ¬ (p : 
     ring
 
 /-- The trajectory-wise Mahler certificate `g_θ` from Remark `rem:laurent-remainder` (`2 ≤ p`). -/
+@[expose]
 noncomputable def laurentThetaCert (p : ℕ) (hp : 2 ≤ p)
     (θ : Trajectory p) (fL : LaurentPolynomial K) : LaurentPolynomial K := by
   classical
@@ -922,6 +924,7 @@ noncomputable def laurentCert (p : ℕ) (hp : 2 ≤ p)
 /-- The canonical Laurent Mahler reduction `\bar{f}_L = f_L + Δ_L(g_L)` from Remark
 `rem:laurent-remainder` (`2 ≤ p`), obtained by summing `laurentThetaRem p hp θ fL` over
 `laurentTrajSupport p hp fL`. -/
+@[expose]
 noncomputable def laurentRem (p : ℕ) (hp : 2 ≤ p)
     (fL : LaurentPolynomial K) : LaurentPolynomial K :=
   ∑ θ ∈ laurentTrajSupport p hp fL, laurentThetaRem p hp θ fL
@@ -1217,5 +1220,9 @@ theorem isMahlerSummable_laurentToRatFunc_iff (p : ℕ) (hp : 2 ≤ p)
     exact ⟨laurentToRatFunc gL, (laurentToRatFunc_laurentMahlerDelta p (by omega) gL).symm⟩
 
 end LaurentSummability
+
+attribute [nolint defsWithUnderscore]
+  laurentResidue laurentDispSet laurentDisp laurentOrbitMaxExp laurentOrbitCertStep
+  laurentThetaCert laurentThetaRem laurentTrajSupport laurentCert laurentRem
 
 end Papers.arxiv_2202_09805

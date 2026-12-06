@@ -45,14 +45,12 @@ and their multilinear expansions (`eq:likelihood_expansion`, `eq:dependence_expa
 
 * `aap-template.tex` (`arXiv:2204.10618v1`):
   * Section 1 (`sec:intro`): `ChannelTree`, `ChannelTree.IsDaryDepth`, `Pattern`.
-  * Section 3 (`sec:partial_likelihoods`, ): `NodeAssignment`,
+  * Section 3 (`aap-template.tex:154-191`): `NodeAssignment`,
     `condPatternProb`, `likelihood`, `condPatternProb_eq_likelihood`, `likelihood_node`,
     `patternProb_eq_dotProduct`.
-  * Section 4.3 (`subsec:memory_vector`): `normLikelihood`, `posteriorDist`, `memoryVec`,
+  * Section 4.3 (`aap-template.tex:260-294`): `normLikelihood`, `posteriorDist`, `memoryVec`,
     `IsNormalizedLikelihood`.
-  * Section 5 (`sec:rewriting_likelihood`, ,
-    , ,
-    ): `indepProb`, `dependenceFactor`,
+  * Section 5 (`aap-template.tex:359-394`): `indepProb`, `dependenceFactor`,
     `patternProb_node_eq_dependenceFactor_mul_indepProb`,
     `mulVec_prod_div_indepProb_eq_expansion`, `dependenceFactor_eq_expansion`.
 
@@ -62,7 +60,7 @@ None in this module; observable-pattern (`0 < ρ ⬝ᵥ π`) and `0 < μ ⬝ᵥ 
 zero-division in `normLikelihood` and `posteriorDist`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10618
 
@@ -98,23 +96,23 @@ section TreePredicates
 variable {S : Type*}
 
 /-- Every edge channel matrix in `T` satisfies property `Q`. -/
-def ChannelTree.AllChannels (Q : Matrix S S ℝ → Prop) : ChannelTree S → Prop
+@[expose] def ChannelTree.AllChannels (Q : Matrix S S ℝ → Prop) : ChannelTree S → Prop
   | .leaf => True
   | .node _ ch child => (∀ c, Q (ch c)) ∧ ∀ c, ChannelTree.AllChannels Q (child c)
 
 @[simp, grind =]
 lemma ChannelTree.allChannels_leaf (Q : Matrix S S ℝ → Prop) :
-    ChannelTree.AllChannels Q .leaf ↔ True := Iff.rfl
+    ChannelTree.AllChannels Q .leaf ↔ True := by exact Iff.rfl
 
 @[simp, grind =]
 lemma ChannelTree.allChannels_node (Q : Matrix S S ℝ → Prop) (deg : ℕ)
     (ch : Fin deg → Matrix S S ℝ) (child : Fin deg → ChannelTree S) :
     ChannelTree.AllChannels Q (.node deg ch child) ↔
-      (∀ c, Q (ch c)) ∧ ∀ c, ChannelTree.AllChannels Q (child c) := Iff.rfl
+      (∀ c, Q (ch c)) ∧ ∀ c, ChannelTree.AllChannels Q (child c) := by exact Iff.rfl
 
 /-- `T` is a `d`-ary tree of uniform leaf depth `g`: every internal node has `1 ≤ deg ≤ d`
 children and every root-to-leaf path has length `g`. -/
-def ChannelTree.IsDaryDepth (d : ℕ) : ℕ → ChannelTree S → Prop
+@[expose] def ChannelTree.IsDaryDepth (d : ℕ) : ℕ → ChannelTree S → Prop
   | 0, .leaf => True
   | 0, .node _ _ _ => False
   | _ + 1, .leaf => False
@@ -122,74 +120,76 @@ def ChannelTree.IsDaryDepth (d : ℕ) : ℕ → ChannelTree S → Prop
 
 @[simp, grind =]
 lemma ChannelTree.isDaryDepth_zero_leaf (d : ℕ) :
-    ChannelTree.IsDaryDepth (S := S) d 0 .leaf ↔ True := Iff.rfl
+    ChannelTree.IsDaryDepth (S := S) d 0 .leaf ↔ True := by exact Iff.rfl
 
 @[simp, grind =]
 lemma ChannelTree.isDaryDepth_zero_node (d deg : ℕ) (ch : Fin deg → Matrix S S ℝ)
     (child : Fin deg → ChannelTree S) :
-    ChannelTree.IsDaryDepth d 0 (.node deg ch child) ↔ False := Iff.rfl
+    ChannelTree.IsDaryDepth d 0 (.node deg ch child) ↔ False := by exact Iff.rfl
 
 @[simp, grind =]
 lemma ChannelTree.isDaryDepth_succ_leaf (d g : ℕ) :
-    ChannelTree.IsDaryDepth (S := S) d (g + 1) .leaf ↔ False := Iff.rfl
+    ChannelTree.IsDaryDepth (S := S) d (g + 1) .leaf ↔ False := by exact Iff.rfl
 
 @[simp, grind =]
 lemma ChannelTree.isDaryDepth_succ_node (d g deg : ℕ) (ch : Fin deg → Matrix S S ℝ)
     (child : Fin deg → ChannelTree S) :
     ChannelTree.IsDaryDepth d (g + 1) (.node deg ch child) ↔
-      1 ≤ deg ∧ deg ≤ d ∧ ∀ c, ChannelTree.IsDaryDepth d g (child c) := Iff.rfl
+      1 ≤ deg ∧ deg ≤ d ∧ ∀ c, ChannelTree.IsDaryDepth d g (child c) := by exact Iff.rfl
 
 /-- Every channel matrix in `T` is row-stochastic. -/
-def ChannelTree.AllStochastic [Fintype S] (T : ChannelTree S) : Prop :=
+@[expose] def ChannelTree.AllStochastic [Fintype S] (T : ChannelTree S) : Prop :=
   T.AllChannels ProbabilityTheory.IsStochasticMatrix
 
 lemma ChannelTree.allStochastic_def [Fintype S] (T : ChannelTree S) :
-    T.AllStochastic = T.AllChannels ProbabilityTheory.IsStochasticMatrix := rfl
+    T.AllStochastic = T.AllChannels ProbabilityTheory.IsStochasticMatrix := by rfl
 
 @[simp, grind =]
 lemma ChannelTree.allStochastic_leaf [Fintype S] :
-    (ChannelTree.leaf : ChannelTree S).AllStochastic ↔ True := Iff.rfl
+    (ChannelTree.leaf : ChannelTree S).AllStochastic ↔ True := by exact Iff.rfl
 
 @[simp, grind =]
 lemma ChannelTree.allStochastic_node [Fintype S] (deg : ℕ) (ch : Fin deg → Matrix S S ℝ)
     (child : Fin deg → ChannelTree S) :
     (ChannelTree.node deg ch child).AllStochastic ↔
-      (∀ c, ProbabilityTheory.IsStochasticMatrix (ch c)) ∧ ∀ c, (child c).AllStochastic := Iff.rfl
+      (∀ c, ProbabilityTheory.IsStochasticMatrix (ch c)) ∧
+        ∀ c, (child c).AllStochastic := by
+  exact Iff.rfl
 
 /-- Every channel matrix in `T` admits `π` as a stationary distribution. -/
-def ChannelTree.AllStationary [Fintype S] (π : S → ℝ) (T : ChannelTree S) : Prop :=
+@[expose] def ChannelTree.AllStationary [Fintype S] (π : S → ℝ) (T : ChannelTree S) : Prop :=
   T.AllChannels (fun P ↦ ProbabilityTheory.IsStationaryMeasure P π)
 
 lemma ChannelTree.allStationary_def [Fintype S] (π : S → ℝ) (T : ChannelTree S) :
-    T.AllStationary π = T.AllChannels (fun P ↦ ProbabilityTheory.IsStationaryMeasure P π) := rfl
+    T.AllStationary π = T.AllChannels (fun P ↦ ProbabilityTheory.IsStationaryMeasure P π) := by rfl
 
 @[simp, grind =]
 lemma ChannelTree.allStationary_leaf [Fintype S] (π : S → ℝ) :
-    (ChannelTree.leaf : ChannelTree S).AllStationary π ↔ True := Iff.rfl
+    (ChannelTree.leaf : ChannelTree S).AllStationary π ↔ True := by exact Iff.rfl
 
 @[simp, grind =]
 lemma ChannelTree.allStationary_node [Fintype S] (π : S → ℝ) (deg : ℕ)
     (ch : Fin deg → Matrix S S ℝ) (child : Fin deg → ChannelTree S) :
     (ChannelTree.node deg ch child).AllStationary π ↔
       (∀ c, ProbabilityTheory.IsStationaryMeasure (ch c) π) ∧
-        ∀ c, (child c).AllStationary π := Iff.rfl
+        ∀ c, (child c).AllStationary π := by exact Iff.rfl
 
 /-- Every channel matrix in `T` equals the single matrix `P`. -/
-def ChannelTree.AllEqual (P : Matrix S S ℝ) : ChannelTree S → Prop :=
+@[expose] def ChannelTree.AllEqual (P : Matrix S S ℝ) : ChannelTree S → Prop :=
   ChannelTree.AllChannels (fun Q ↦ Q = P)
 
 lemma ChannelTree.allEqual_def (P : Matrix S S ℝ) (T : ChannelTree S) :
-    T.AllEqual P = T.AllChannels (fun Q ↦ Q = P) := rfl
+    T.AllEqual P = T.AllChannels (fun Q ↦ Q = P) := by rfl
 
 @[simp, grind =]
 lemma ChannelTree.allEqual_leaf (P : Matrix S S ℝ) :
-    (ChannelTree.leaf : ChannelTree S).AllEqual P ↔ True := Iff.rfl
+    (ChannelTree.leaf : ChannelTree S).AllEqual P ↔ True := by exact Iff.rfl
 
 @[simp, grind =]
 lemma ChannelTree.allEqual_node (P : Matrix S S ℝ) (deg : ℕ)
     (ch : Fin deg → Matrix S S ℝ) (child : Fin deg → ChannelTree S) :
     (ChannelTree.node deg ch child).AllEqual P ↔
-      (∀ c, ch c = P) ∧ ∀ c, (child c).AllEqual P := Iff.rfl
+      (∀ c, ch c = P) ∧ ∀ c, (child c).AllEqual P := by exact Iff.rfl
 
 lemma ChannelTree.AllEqual.allChannels {P : Matrix S S ℝ} {Q : Matrix S S ℝ → Prop}
     {T : ChannelTree S} (hEq : T.AllEqual P) (hQ : Q P) : T.AllChannels Q := by
@@ -205,12 +205,12 @@ def ChannelTree.leafCount : ChannelTree S → ℕ
   | .node deg _ child => ∑ c : Fin deg, (child c).leafCount
 
 @[simp, grind =]
-lemma ChannelTree.leafCount_leaf : (ChannelTree.leaf : ChannelTree S).leafCount = 1 := rfl
+lemma ChannelTree.leafCount_leaf : (ChannelTree.leaf : ChannelTree S).leafCount = 1 := by rfl
 
 @[simp, grind =]
 lemma ChannelTree.leafCount_node (deg : ℕ) (ch : Fin deg → Matrix S S ℝ)
     (child : Fin deg → ChannelTree S) :
-    (ChannelTree.node deg ch child).leafCount = ∑ c : Fin deg, (child c).leafCount := rfl
+    (ChannelTree.node deg ch child).leafCount = ∑ c : Fin deg, (child c).leafCount := by rfl
 
 /-- Any `d`-ary tree of uniform depth `g` has at most `d ^ g` leaves. -/
 theorem ChannelTree.leafCount_le_pow {d g : ℕ} {T : ChannelTree S}
@@ -240,12 +240,12 @@ def completeDaryTree (d : ℕ) (P : Matrix S S ℝ) : ℕ → ChannelTree S
 /-- A depth-`0` complete `d`-ary channel tree is a single leaf. -/
 @[simp, grind =]
 lemma completeDaryTree_zero (d : ℕ) (P : Matrix S S ℝ) :
-    completeDaryTree d P 0 = .leaf := rfl
+    completeDaryTree d P 0 = .leaf := by rfl
 
 /-- Unfolding of a depth-`g + 1` complete `d`-ary channel tree at its root. -/
 @[simp, grind =]
 lemma completeDaryTree_succ (d : ℕ) (P : Matrix S S ℝ) (g : ℕ) :
-    completeDaryTree d P (g + 1) = .node d (fun _ ↦ P) (fun _ ↦ completeDaryTree d P g) := rfl
+    completeDaryTree d P (g + 1) = .node d (fun _ ↦ P) (fun _ ↦ completeDaryTree d P g) := by rfl
 
 /-- For `1 ≤ d`, `completeDaryTree d P g` is a `d`-ary tree of uniform depth `g`. -/
 theorem isDaryDepth_completeDaryTree {d : ℕ} (hd : 1 ≤ d) (P : Matrix S S ℝ) (g : ℕ) :
@@ -294,14 +294,14 @@ noncomputable def patternLeafEquiv (S : Type*) : Pattern S .leaf ≃ S where
   toFun p := match p with | .leaf s => s
   invFun s := .leaf s
   left_inv p := by cases p; rfl
-  right_inv _ := rfl
+  right_inv _ := by rfl
 
 @[simp, grind =]
-lemma patternLeafEquiv_apply {S : Type*} (s : S) : patternLeafEquiv S (.leaf s) = s := rfl
+lemma patternLeafEquiv_apply {S : Type*} (s : S) : patternLeafEquiv S (.leaf s) = s := by rfl
 
 @[simp, grind =]
 lemma patternLeafEquiv_symm_apply {S : Type*} (s : S) :
-    (patternLeafEquiv S).symm s = .leaf s := rfl
+    (patternLeafEquiv S).symm s = .leaf s := by rfl
 
 /-- Equivalence between patterns on `ChannelTree.node` and tuples of child subpatterns. -/
 noncomputable def patternNodeEquiv {S : Type*} (deg : ℕ)
@@ -310,17 +310,17 @@ noncomputable def patternNodeEquiv {S : Type*} (deg : ℕ)
   toFun p := match p with | .node sub => sub
   invFun sub := .node sub
   left_inv p := by cases p; rfl
-  right_inv _ := rfl
+  right_inv _ := by rfl
 
 @[simp, grind =]
 lemma patternNodeEquiv_apply {S : Type*} (deg : ℕ) (ch : Fin deg → Matrix S S ℝ)
     (child : Fin deg → ChannelTree S) (sub : ∀ c : Fin deg, Pattern S (child c)) :
-    patternNodeEquiv deg ch child (.node sub) = sub := rfl
+    patternNodeEquiv deg ch child (.node sub) = sub := by rfl
 
 @[simp, grind =]
 lemma patternNodeEquiv_symm_apply {S : Type*} (deg : ℕ) (ch : Fin deg → Matrix S S ℝ)
     (child : Fin deg → ChannelTree S) (sub : ∀ c : Fin deg, Pattern S (child c)) :
-    (patternNodeEquiv deg ch child).symm sub = .node sub := rfl
+    (patternNodeEquiv deg ch child).symm sub = .node sub := by rfl
 
 /-- Finite leaf-pattern type over a finite state alphabet `S`. -/
 noncomputable instance instFintypePattern {S : Type*} [Fintype S] (T : ChannelTree S) :
@@ -359,7 +359,7 @@ noncomputable def assignmentLeafEquiv (S : Type*) : NodeAssignment S .leaf ≃ S
   toFun a := match a with | .leaf s => s
   invFun s := .leaf s
   left_inv a := by cases a; rfl
-  right_inv _ := rfl
+  right_inv _ := by rfl
 
 /-- Equivalence between node assignments on `ChannelTree.node` and root-state plus child tuples. -/
 noncomputable def assignmentNodeEquiv {S : Type*} (deg : ℕ)
@@ -369,7 +369,7 @@ noncomputable def assignmentNodeEquiv {S : Type*} (deg : ℕ)
   toFun a := match a with | .node r sub => ⟨r, sub⟩
   invFun p := .node p.1 p.2
   left_inv a := by cases a; rfl
-  right_inv _ := rfl
+  right_inv _ := by rfl
 
 /-- Finite node-assignment type over a finite state alphabet `S`. -/
 noncomputable instance instFintypeNodeAssignment {S : Type*} [Fintype S] (T : ChannelTree S) :
@@ -428,12 +428,12 @@ def NodeAssignment.rootState : {T : ChannelTree S} → NodeAssignment S T → S
 
 @[simp, grind =]
 lemma NodeAssignment.rootState_leaf (s : S) :
-    (NodeAssignment.leaf s).rootState = s := rfl
+    (NodeAssignment.leaf s).rootState = s := by rfl
 
 @[simp, grind =]
 lemma NodeAssignment.rootState_node {deg : ℕ} {ch : Fin deg → Matrix S S ℝ}
     {child : Fin deg → ChannelTree S} (r : S) (sub : ∀ c : Fin deg, NodeAssignment S (child c)) :
-    (NodeAssignment.node r sub : NodeAssignment S (.node deg ch child)).rootState = r := rfl
+    (NodeAssignment.node r sub : NodeAssignment S (.node deg ch child)).rootState = r := by rfl
 
 /-- Leaf pattern extracted from a full `NodeAssignment`. -/
 def NodeAssignment.leafPattern : {T : ChannelTree S} → NodeAssignment S T → Pattern S T
@@ -442,13 +442,13 @@ def NodeAssignment.leafPattern : {T : ChannelTree S} → NodeAssignment S T → 
 
 @[simp, grind =]
 lemma NodeAssignment.leafPattern_leaf (s : S) :
-    (NodeAssignment.leaf s).leafPattern = .leaf s := rfl
+    (NodeAssignment.leaf s).leafPattern = .leaf s := by rfl
 
 @[simp, grind =]
 lemma NodeAssignment.leafPattern_node {deg : ℕ} {ch : Fin deg → Matrix S S ℝ}
     {child : Fin deg → ChannelTree S} (r : S) (sub : ∀ c : Fin deg, NodeAssignment S (child c)) :
     (NodeAssignment.node r sub : NodeAssignment S (.node deg ch child)).leafPattern =
-      .node fun c ↦ (sub c).leafPattern := rfl
+      .node fun c ↦ (sub c).leafPattern := by rfl
 
 /-- Product of all edge transition probabilities along a `NodeAssignment`. -/
 def edgeWeight : (T : ChannelTree S) → NodeAssignment S T → ℝ
@@ -457,20 +457,20 @@ def edgeWeight : (T : ChannelTree S) → NodeAssignment S T → ℝ
     ∏ c : Fin _, ch c r (sub c).rootState * edgeWeight (child c) (sub c)
 
 @[simp, grind =]
-lemma edgeWeight_leaf (s : S) : edgeWeight (.leaf : ChannelTree S) (.leaf s) = 1 := rfl
+lemma edgeWeight_leaf (s : S) : edgeWeight (.leaf : ChannelTree S) (.leaf s) = 1 := by rfl
 
 @[simp, grind =]
 lemma edgeWeight_node (deg : ℕ) (ch : Fin deg → Matrix S S ℝ)
     (child : Fin deg → ChannelTree S) (r : S) (sub : ∀ c : Fin deg, NodeAssignment S (child c)) :
     edgeWeight (.node deg ch child) (.node r sub) =
-      ∏ c : Fin deg, ch c r (sub c).rootState * edgeWeight (child c) (sub c) := rfl
+      ∏ c : Fin deg, ch c r (sub c).rootState * edgeWeight (child c) (sub c) := by rfl
 
 /-- Joint probability of a full node assignment `a` under root prior `μ`. -/
 def assignmentProb (μ : S → ℝ) (T : ChannelTree S) (a : NodeAssignment S T) : ℝ :=
   μ a.rootState * edgeWeight T a
 
 lemma assignmentProb_def (μ : S → ℝ) (T : ChannelTree S) (a : NodeAssignment S T) :
-    assignmentProb μ T a = μ a.rootState * edgeWeight T a := rfl
+    assignmentProb μ T a = μ a.rootState * edgeWeight T a := by rfl
 
 @[simp, grind =]
 lemma assignmentProb_leaf (μ : S → ℝ) (s : S) :
@@ -520,13 +520,13 @@ lemma likelihood_def [DecidableEq S] (T : ChannelTree S) (pat : Pattern S T) :
 
 @[simp, grind =]
 lemma likelihood_leaf [DecidableEq S] (s i : S) :
-    likelihood (.leaf : ChannelTree S) (.leaf s) i = if i = s then 1 else 0 := rfl
+    likelihood (.leaf : ChannelTree S) (.leaf s) i = if i = s then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma likelihood_node [DecidableEq S] (deg : ℕ) (ch : Fin deg → Matrix S S ℝ)
     (child : Fin deg → ChannelTree S) (sub : ∀ c : Fin deg, Pattern S (child c)) (i : S) :
     likelihood (.node deg ch child) (.node sub) i =
-      ∏ c : Fin deg, (ch c *ᵥ likelihood (child c) (sub c)) i := rfl
+      ∏ c : Fin deg, (ch c *ᵥ likelihood (child c) (sub c)) i := by rfl
 
 /-- Felsenstein pruning equivalence: the recursive `likelihood` vector equals the probabilistic
 conditional distribution `Pr(∂ | R = i)` summed over full tree assignments. -/
@@ -703,25 +703,25 @@ variable {S : Type*} [Fintype S]
 
 /-- Predicate characterizing normalized likelihood vectors `v : S → ℝ` with respect to positive
 distribution `π`: coordinatewise nonnegative and `v ⬝ᵥ π = 1`. -/
-def IsNormalizedLikelihood (π v : S → ℝ) : Prop :=
+@[expose] def IsNormalizedLikelihood (π v : S → ℝ) : Prop :=
   (∀ i, 0 ≤ v i) ∧ v ⬝ᵥ π = 1
 
 lemma isNormalizedLikelihood_def (π v : S → ℝ) :
-    IsNormalizedLikelihood π v = ((∀ i, 0 ≤ v i) ∧ v ⬝ᵥ π = 1) := rfl
+    IsNormalizedLikelihood π v = ((∀ i, 0 ≤ v i) ∧ v ⬝ᵥ π = 1) := by rfl
 
 @[simp, grind =]
 lemma isNormalizedLikelihood_iff (π v : S → ℝ) :
-    IsNormalizedLikelihood π v ↔ (∀ i, 0 ≤ v i) ∧ v ⬝ᵥ π = 1 := Iff.rfl
+    IsNormalizedLikelihood π v ↔ (∀ i, 0 ≤ v i) ∧ v ⬝ᵥ π = 1 := by exact Iff.rfl
 
 /-- Normalized likelihood vector `\tilde{\rho} = \rho / (\rho \cdot \pi)`. -/
 noncomputable def normLikelihood (π ρ : S → ℝ) : S → ℝ :=
   (ρ ⬝ᵥ π)⁻¹ • ρ
 
-lemma normLikelihood_def (π ρ : S → ℝ) : normLikelihood π ρ = (ρ ⬝ᵥ π)⁻¹ • ρ := rfl
+lemma normLikelihood_def (π ρ : S → ℝ) : normLikelihood π ρ = (ρ ⬝ᵥ π)⁻¹ • ρ := by rfl
 
 @[simp, grind =]
 lemma normLikelihood_apply (π ρ : S → ℝ) (i : S) :
-    normLikelihood π ρ i = (ρ ⬝ᵥ π)⁻¹ * ρ i := rfl
+    normLikelihood π ρ i = (ρ ⬝ᵥ π)⁻¹ * ρ i := by rfl
 
 /-- Normalized likelihood is indeed normalized whenever `0 ≤ ρ` and `0 < ρ ⬝ᵥ π`. -/
 lemma isNormalizedLikelihood_normLikelihood {π ρ : S → ℝ} (hρ_nonneg : ∀ i, 0 ≤ ρ i)
@@ -760,11 +760,11 @@ noncomputable def posteriorDist (μ ρ : S → ℝ) : S → ℝ :=
   (ρ ⬝ᵥ μ)⁻¹ • (fun i ↦ ρ i * μ i)
 
 lemma posteriorDist_def (μ ρ : S → ℝ) :
-    posteriorDist μ ρ = (ρ ⬝ᵥ μ)⁻¹ • (fun i ↦ ρ i * μ i) := rfl
+    posteriorDist μ ρ = (ρ ⬝ᵥ μ)⁻¹ • (fun i ↦ ρ i * μ i) := by rfl
 
 @[simp, grind =]
 lemma posteriorDist_apply (μ ρ : S → ℝ) (i : S) :
-    posteriorDist μ ρ i = (ρ ⬝ᵥ μ)⁻¹ * (ρ i * μ i) := rfl
+    posteriorDist μ ρ i = (ρ ⬝ᵥ μ)⁻¹ * (ρ i * μ i) := by rfl
 
 /-- When `μ ≥ 0`, `ρ ≥ 0`, and `0 < ρ ⬝ᵥ μ`, `posteriorDist μ ρ` is a probability distribution. -/
 theorem isProbDist_posteriorDist {μ ρ : S → ℝ} (hμ : ∀ i, 0 ≤ μ i) (hρ : ∀ i, 0 ≤ ρ i)
@@ -782,11 +782,11 @@ lemma posteriorDist_eq_normLikelihood_mul (π ρ : S → ℝ) (i : S) :
 noncomputable def memoryVec (π ρ : S → ℝ) : S → ℝ :=
   normLikelihood π ρ - 1
 
-lemma memoryVec_def (π ρ : S → ℝ) : memoryVec π ρ = normLikelihood π ρ - 1 := rfl
+lemma memoryVec_def (π ρ : S → ℝ) : memoryVec π ρ = normLikelihood π ρ - 1 := by rfl
 
 @[simp, grind =]
 lemma memoryVec_apply (π ρ : S → ℝ) (i : S) :
-    memoryVec π ρ i = normLikelihood π ρ i - 1 := rfl
+    memoryVec π ρ i = normLikelihood π ρ i - 1 := by rfl
 
 lemma normLikelihood_eq_one_add_memoryVec (π ρ : S → ℝ) :
     normLikelihood π ρ = 1 + memoryVec π ρ := by
@@ -823,11 +823,11 @@ noncomputable def indepProb {d : ℕ} (π : S → ℝ) (α : Fin d → S → ℝ
   ∏ c : Fin d, α c ⬝ᵥ π
 
 lemma indepProb_def {d : ℕ} (π : S → ℝ) (α : Fin d → S → ℝ) :
-    indepProb π α = ∏ c : Fin d, α c ⬝ᵥ π := rfl
+    indepProb π α = ∏ c : Fin d, α c ⬝ᵥ π := by rfl
 
 @[simp, grind =]
 lemma indepProb_apply {d : ℕ} (π : S → ℝ) (α : Fin d → S → ℝ) :
-    indepProb π α = ∏ c : Fin d, α c ⬝ᵥ π := rfl
+    indepProb π α = ∏ c : Fin d, α c ⬝ᵥ π := by rfl
 
 lemma indepProb_pos {d : ℕ} {π : S → ℝ} {α : Fin d → S → ℝ}
     (hα : ∀ c, 0 < α c ⬝ᵥ π) : 0 < indepProb π α :=
@@ -841,13 +841,13 @@ noncomputable def dependenceFactor {d : ℕ} (π : S → ℝ) (P : Fin d → Mat
 
 lemma dependenceFactor_def {d : ℕ} (π : S → ℝ) (P : Fin d → Matrix S S ℝ)
     (α : Fin d → S → ℝ) :
-    dependenceFactor π P α = ∑ i : S, π i * ∏ c : Fin d, (P c *ᵥ normLikelihood π (α c)) i :=
+    dependenceFactor π P α = ∑ i : S, π i * ∏ c : Fin d, (P c *ᵥ normLikelihood π (α c)) i := by
   rfl
 
 @[simp, grind =]
 lemma dependenceFactor_apply {d : ℕ} (π : S → ℝ) (P : Fin d → Matrix S S ℝ)
     (α : Fin d → S → ℝ) :
-    dependenceFactor π P α = ∑ i : S, π i * ∏ c : Fin d, (P c *ᵥ normLikelihood π (α c)) i :=
+    dependenceFactor π P α = ∑ i : S, π i * ∏ c : Fin d, (P c *ᵥ normLikelihood π (α c)) i := by
   rfl
 
 lemma dependenceFactor_nonneg {d : ℕ} {π : S → ℝ} (hπ : ∀ i, 0 ≤ π i)

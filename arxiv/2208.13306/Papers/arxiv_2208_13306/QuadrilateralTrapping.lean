@@ -26,20 +26,50 @@ adjacent non-circular region, proved under standard Lean axioms.
 * **Quadrilateral trapping**: `lrTrapQuad`, `lrTrapQuadOpen`, `lrTrapQuad_geometry`,
   `exists_isPeriodicSwitchedLinearLoop_lrTrapQuadOpen`, `udTrapQuad`, `udTrapQuadOpen`,
   `udTrapQuad_geometry`, `exists_isPeriodicSwitchedLinearLoop_udTrapQuadOpen`.
-* **Adjacent non-circular regions**: `blueAdjacentRegion`, `bottomAdjacentRegion`,
+* **Adjacent `W^u`-non-circular regions**: `blueAdjacentRegion`, `bottomAdjacentRegion`,
   `rightAdjacentRegion`, `leftAdjacentRegion`, `IsPiecewiseLinearSaddleSol`,
+  `IsPeriodicallySwitchedLinearSaddleSol`,
   `not_exists_isPeriodicSwitchedLinearLoop_{blue,bottom,right,left}AdjacentRegion`,
-  `exists_notMem_{blue,bottom,right,left}AdjacentRegion_of_isPiecewiseLinearSaddleSol`.
+  `exists_notMem_{blue,bottom,right,left}AdjacentRegion_of_isPiecewiseLinearSaddleSol`,
+  `exists_notMem_{blue,bottom,right,left}AdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol`,
+  `blueAdjacentRegion_drop_hE_counterexample`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2208.13306` / `arXiv:2208.13306v2`):
-  Section 5 (`main.tex:627-645`, Fig. 5 `\label{trapping2d}`) and Section 6 (`main.tex:716-737`,
-  Fig. 6 `\label{left-right}`).
+  Section 5 (`main.tex:627-645`, Fig. 5) and Section 6 (`main.tex:716-737`, Fig. 6).
 
 ## Formalization Notes
 
-None in this module.
+* Section 5 (`main.tex:642-644`, Fig. 5) — four adjacent regions of a single quadrilateral:
+  `{blue, bottom, right, left}AdjacentRegion` in this module formalize the four `W^u`-adjacent
+  regions across the `LR` and `UD` configurations—for a fixed left-right quadrilateral
+  `lrTrapQuad E₁ m₁ E₂ m₂` (`E₁.1 < E₂.1`), the two `W^u`-adjacent regions are
+  `blueAdjacentRegion E₁ m₁ E₂ m₂` and `bottomAdjacentRegion E₂ m₂ E₁ m₁`, while
+  `rightAdjacentRegion` and `leftAdjacentRegion` are the `UD` coordinate-swap duals. The four
+  complementary `W^s`-adjacent regions (`wsLeftAdjacentRegion`, `wsRightAdjacentRegion` for `LR`
+  and `wsBottomAdjacentRegion`, `wsTopAdjacentRegion` for `UD`), together with their
+  `flipTimeRev` zero-loop duality, divergence (`‖γ t‖ → +∞`), bounded-subset escape, and
+  unbounded linear flow witness, are formalized in `Papers/arxiv_2208_13306/WsAdjacentRegions.lean`.
+* Section 5 (`main.tex:644`) — load-bearing equilibrium-ordering restriction: all adjacent-region
+  non-trapping and escape theorems require monotone-drift ordering (`E₂.2 ≤ E₁.2` for
+  `blueAdjacentRegion E₁ m₁ E₂ m₂` and `bottomAdjacentRegion E₂ m₂ E₁ m₁`; `E₁.2 ≤ E₂.2` for
+  `wsLeftAdjacentRegion E₁ m₁ E₂ m₂` and `wsRightAdjacentRegion E₁ m₁ E₂ m₂`; and the `x`-coordinate
+  duals for up-down regions). This restriction is absent from `main.tex:644`, which states without
+  coordinate ordering that a trapping region exists iff the boundary arrows form a closed circular
+  path. When this ordering fails, the opposing nullcline can cut into the adjacent region even
+  though all three boundary arrows remain non-circular (`blueAdjacentRegion_drop_hE_counterexample`
+  exhibits `IsLeftRightConfig (0, 0) 10 (2, 1) 1` with all three boundary arrows pointing strictly
+  rightward yet admitting a genuine `IsPeriodicSwitchedLinearLoop` inside `blueAdjacentRegion`).
+* Section 5 (`main.tex:642-644`) — `IsPiecewiseLinearSaddleSol` half-region guard:
+  `IsPiecewiseLinearSaddleSol` enforces local finiteness (`∀ T > 0, (S ∩ Ioo 0 T).Finite`), which
+  forbids finite-time Zeno accumulation; the genuine obstruction on the opposite half-region (e.g.,
+  `x ≤ E₁.1` in `blueAdjacentRegion`) is a locally finite switching schedule with fixed phase-1
+  dwell time (such as `τ₁ = log 2`) and exponentially decaying phase-2 dwell times (`τ₂ → 0` as
+  `t → ∞`, total time diverging to `+∞`), keeping `γ t ∈ blueAdjacentRegion` for all `t ≥ 0` while
+  `γ t → E₁`. Under periodic `(τ₁, τ₂)` switching (`IsPeriodicallySwitchedLinearSaddleSol`),
+  finite-time escape holds across the entire `W^u`-adjacent regions
+  (`exists_notMem_*AdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol`).
 -/
 
 public section
@@ -504,6 +534,89 @@ theorem isPiecewiseLinearSaddleSol_def (E₁ : ℝ × ℝ) (α₁ β₁ : ℝ) (
           HasDerivAt γ (linearSaddleVec E₁ α₁ β₁ (γ t)) t ∨
           HasDerivAt γ (linearSaddleVec E₂ α₂ β₂ (γ t)) t := by rfl
 
+/-- Continuous trajectory on `[0, ∞)` following the periodically switched linear saddle system
+`(E₁, α₁, β₁)` on `((k : ℝ) * (τ₁ + τ₂), (k : ℝ) * (τ₁ + τ₂) + τ₁)` and `(E₂, α₂, β₂)` on
+`((k : ℝ) * (τ₁ + τ₂) + τ₁, ((k : ℝ) + 1) * (τ₁ + τ₂))` for every `k : ℕ`. -/
+def IsPeriodicallySwitchedLinearSaddleSol (E₁ : ℝ × ℝ) (α₁ β₁ : ℝ) (E₂ : ℝ × ℝ) (α₂ β₂ : ℝ)
+    (τ₁ τ₂ : ℝ) (γ : ℝ → ℝ × ℝ) : Prop :=
+  0 < τ₁ ∧ 0 < τ₂ ∧ ContinuousOn γ (Ici 0) ∧
+    ∀ k : ℕ,
+      (∀ t ∈ Ioo ((k : ℝ) * (τ₁ + τ₂)) ((k : ℝ) * (τ₁ + τ₂) + τ₁),
+        HasDerivAt γ (linearSaddleVec E₁ α₁ β₁ (γ t)) t) ∧
+      (∀ t ∈ Ioo ((k : ℝ) * (τ₁ + τ₂) + τ₁) (((k : ℝ) + 1) * (τ₁ + τ₂)),
+        HasDerivAt γ (linearSaddleVec E₂ α₂ β₂ (γ t)) t)
+
+theorem isPeriodicallySwitchedLinearSaddleSol_def (E₁ : ℝ × ℝ) (α₁ β₁ : ℝ)
+    (E₂ : ℝ × ℝ) (α₂ β₂ : ℝ) (τ₁ τ₂ : ℝ) (γ : ℝ → ℝ × ℝ) :
+    IsPeriodicallySwitchedLinearSaddleSol E₁ α₁ β₁ E₂ α₂ β₂ τ₁ τ₂ γ =
+      (0 < τ₁ ∧ 0 < τ₂ ∧ ContinuousOn γ (Ici 0) ∧
+        ∀ k : ℕ,
+          (∀ t ∈ Ioo ((k : ℝ) * (τ₁ + τ₂)) ((k : ℝ) * (τ₁ + τ₂) + τ₁),
+            HasDerivAt γ (linearSaddleVec E₁ α₁ β₁ (γ t)) t) ∧
+          (∀ t ∈ Ioo ((k : ℝ) * (τ₁ + τ₂) + τ₁) (((k : ℝ) + 1) * (τ₁ + τ₂)),
+            HasDerivAt γ (linearSaddleVec E₂ α₂ β₂ (γ t)) t)) := by rfl
+
+@[grind =] theorem isPeriodicallySwitchedLinearSaddleSol_iff {E₁ : ℝ × ℝ} {α₁ β₁ : ℝ}
+    {E₂ : ℝ × ℝ} {α₂ β₂ : ℝ} {τ₁ τ₂ : ℝ} {γ : ℝ → ℝ × ℝ} :
+    IsPeriodicallySwitchedLinearSaddleSol E₁ α₁ β₁ E₂ α₂ β₂ τ₁ τ₂ γ ↔
+      0 < τ₁ ∧ 0 < τ₂ ∧ ContinuousOn γ (Ici 0) ∧
+        ∀ k : ℕ,
+          (∀ t ∈ Ioo ((k : ℝ) * (τ₁ + τ₂)) ((k : ℝ) * (τ₁ + τ₂) + τ₁),
+            HasDerivAt γ (linearSaddleVec E₁ α₁ β₁ (γ t)) t) ∧
+          (∀ t ∈ Ioo ((k : ℝ) * (τ₁ + τ₂) + τ₁) (((k : ℝ) + 1) * (τ₁ + τ₂)),
+            HasDerivAt γ (linearSaddleVec E₂ α₂ β₂ (γ t)) t) := by rfl
+
+private lemma hasDerivAt_shift_left {γ : ℝ → ℝ × ℝ} {v : ℝ × ℝ} (t₀ s : ℝ)
+    (hd : HasDerivAt γ v (t₀ + s)) : HasDerivAt (fun u ↦ γ (t₀ + u)) v s := by
+  rw [hasDerivAt_iff_tendsto] at hd ⊢
+  have ht : Filter.Tendsto (fun u : ℝ ↦ t₀ + u) (𝓝 s) (𝓝 (t₀ + s)) :=
+    (continuous_const.add continuous_id).tendsto s
+  exact (hd.comp ht).congr fun u ↦ by
+    have hsub : t₀ + u - (t₀ + s) = u - s := by ring
+    simp [hsub]
+
+private lemma hasDerivAt_shift_right {γ : ℝ → ℝ × ℝ} {v : ℝ × ℝ} (s τ₂ : ℝ)
+    (hd : HasDerivAt γ v (s + τ₂)) : HasDerivAt (fun u ↦ γ (u + τ₂)) v s := by
+  rw [hasDerivAt_iff_tendsto] at hd ⊢
+  have ht : Filter.Tendsto (fun u : ℝ ↦ u + τ₂) (𝓝 s) (𝓝 (s + τ₂)) :=
+    (continuous_id.add continuous_const).tendsto s
+  exact (hd.comp ht).congr fun u ↦ by
+    have hsub : u + τ₂ - (s + τ₂) = u - s := by ring
+    simp [hsub]
+
+private lemma isPeriodicallySwitched_shift_isPiecewise {E₁ : ℝ × ℝ} {α₁ β₁ : ℝ}
+    {E₂ : ℝ × ℝ} {α₂ β₂ : ℝ} {τ₁ τ₂ t₀ : ℝ} {γ : ℝ → ℝ × ℝ} (ht₀ : 0 ≤ t₀)
+    (hsol : IsPeriodicallySwitchedLinearSaddleSol E₁ α₁ β₁ E₂ α₂ β₂ τ₁ τ₂ γ) :
+    ∃ S, IsPiecewiseLinearSaddleSol E₁ α₁ β₁ E₂ α₂ β₂ S (fun s ↦ γ (t₀ + s)) := by
+  obtain ⟨hτ₁, hτ₂, hcont, hode⟩ := isPeriodicallySwitchedLinearSaddleSol_iff.mp hsol
+  let T := τ₁ + τ₂
+  have hT : 0 < T := add_pos hτ₁ hτ₂
+  let S : Set ℝ := {s | ∃ k : ℕ, s = (k : ℝ) * T - t₀ ∨ s = (k : ℝ) * T + τ₁ - t₀}
+  refine ⟨S, hcont.comp (continuous_const.add continuous_id).continuousOn fun s hs ↦
+    by simp only [mem_Ici] at hs ⊢; linarith, fun U hU ↦ ?_, fun s hs hsS ↦ ?_⟩
+  · let N := Nat.floor ((t₀ + U) / T) + 1
+    refine (Finite.biUnion (Finset.finite_toSet (Finset.range N))
+      (t := fun k : ℕ ↦ {(k : ℝ) * T - t₀, (k : ℝ) * T + τ₁ - t₀}) fun k _ ↦
+        (Set.finite_singleton _).insert _).subset fun s ⟨hsS, _, hsU⟩ ↦ ?_
+    rcases hsS with ⟨k, rfl | rfl⟩
+    · refine Set.mem_iUnion₂.mpr ⟨k, Finset.mem_range.mpr ?_, Or.inl rfl⟩
+      exact Nat.lt_of_le_of_lt
+        (Nat.le_floor ((le_div_iff₀ hT).mpr (by linarith))) (Nat.lt_succ_self _)
+    · refine Set.mem_iUnion₂.mpr ⟨k, Finset.mem_range.mpr ?_, Or.inr rfl⟩
+      exact Nat.lt_of_le_of_lt
+        (Nat.le_floor ((le_div_iff₀ hT).mpr (by linarith))) (Nat.lt_succ_self _)
+  · have ht_pos : 0 < t₀ + s := by linarith
+    let k := Nat.floor ((t₀ + s) / T)
+    have hk_lo : (k : ℝ) * T ≤ t₀ + s := (le_div_iff₀ hT).mp (Nat.floor_le (div_pos ht_pos hT).le)
+    have hk_hi : t₀ + s < ((k : ℝ) + 1) * T :=
+      (div_lt_iff₀ hT).mp (Nat.lt_floor_add_one ((t₀ + s) / T))
+    have hne1 : t₀ + s ≠ (k : ℝ) * T := fun heq ↦ hsS ⟨k, Or.inl (by linarith)⟩
+    have hne2 : t₀ + s ≠ (k : ℝ) * T + τ₁ := fun heq ↦ hsS ⟨k, Or.inr (by linarith)⟩
+    rcases lt_or_gt_of_ne hne2 with hlt | hgt
+    · exact Or.inl (hasDerivAt_shift_left t₀ s
+        ((hode k).1 (t₀ + s) ⟨lt_of_le_of_ne hk_lo hne1.symm, hlt⟩))
+    · exact Or.inr (hasDerivAt_shift_left t₀ s ((hode k).2 (t₀ + s) ⟨hgt, hk_hi⟩))
+
 /-- **Zero Periodic Switched Loops in `blueAdjacentRegion`**: when `E₂.2 ≤ E₁.2` and `0 < α₁`,
 `0 < α₂`, no periodic switched linear saddle loop can remain in `blueAdjacentRegion`. -/
 theorem not_exists_isPeriodicSwitchedLinearLoop_blueAdjacentRegion
@@ -618,6 +731,146 @@ theorem exists_notMem_blueAdjacentRegion_of_isPiecewiseLinearSaddleSol
             (linearSaddleVec_fst _ _ _ _)⟩
   have hT_mul : c * (T - 0) = E₂.1 - (γ 0).1 + c := by dsimp [T]; field_simp [hc_pos.ne']; ring
   linarith [hx_lt_E₂ T hT_pos.le]
+
+private lemma blueAdjacentRegion_sub_fst_pos {E₁ E₂ : ℝ × ℝ} {m₁ m₂ : ℝ}
+    (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (hne : E₁ ≠ E₂) (hE : E₂.2 ≤ E₁.2) :
+    ∃ δ > 0, ∀ z ∈ blueAdjacentRegion E₁ m₁ E₂ m₂, z.1 ≤ E₁.1 → δ ≤ E₂.1 - z.1 := by
+  rcases lt_trichotomy E₁.1 E₂.1 with hlt | heq | hgt
+  · exact ⟨E₂.1 - E₁.1, sub_pos.mpr hlt, fun z _ hz ↦ by linarith⟩
+  · have hy_lt : E₂.2 < E₁.2 := lt_of_le_of_ne hE fun hy ↦ hne (Prod.ext heq hy.symm)
+    refine ⟨(E₁.2 - E₂.2) / m₂, div_pos (sub_pos.mpr hy_lt) hm₂, fun z hz _ ↦ ?_⟩
+    obtain ⟨hu₁, hs₁, hu₂⟩ := mem_blueAdjacentRegion_iff.mp hz
+    simp only [saddleU_apply, saddleS_apply] at hu₁ hs₁ hu₂
+    rw [heq] at hu₁ hs₁
+    have hm_neg : m₁ * (z.1 - E₂.1) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hm₁.le (by linarith [heq])
+    exact (div_le_iff₀ hm₂).mpr (by linarith)
+  · by_cases hm : m₁ < m₂
+    · refine ⟨m₁ * (E₁.1 - E₂.1) / (m₂ - m₁),
+        div_pos (mul_pos hm₁ (sub_pos.mpr hgt)) (sub_pos.mpr hm), fun z hz _ ↦ ?_⟩
+      obtain ⟨hu₁, _, hu₂⟩ := mem_blueAdjacentRegion_iff.mp hz
+      simp only [saddleU_apply] at hu₁ hu₂
+      have hmul : m₁ * (E₁.1 - E₂.1) < (E₂.1 - z.1) * (m₂ - m₁) := by nlinarith
+      exact (div_le_iff₀ (sub_pos.mpr hm)).mpr hmul.le
+    · refine ⟨1, zero_lt_one, fun z hz _ ↦ ?_⟩
+      obtain ⟨hu₁, hs₁, hu₂⟩ := mem_blueAdjacentRegion_iff.mp hz
+      simp only [saddleU_apply, saddleS_apply] at hu₁ hs₁ hu₂
+      have hy_gt : E₁.2 < z.2 := by linarith
+      have hx_lt : z.1 < E₂.1 := by nlinarith
+      have hm_le : m₂ ≤ m₁ := not_lt.mp hm
+      exfalso; nlinarith
+
+/-- **Full-Region Finite-Time Escape from `blueAdjacentRegion`**: for every initial state
+`γ 0 ∈ blueAdjacentRegion E₁ m₁ E₂ m₂` with `E₁ ≠ E₂` and `E₂.2 ≤ E₁.2`, any periodically switched
+linear saddle trajectory exits `blueAdjacentRegion` at some finite time `t > 0`. -/
+theorem exists_notMem_blueAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol
+    {E₁ : ℝ × ℝ} {α₁ β₁ m₁ : ℝ} {E₂ : ℝ × ℝ} {α₂ β₂ m₂ τ₁ τ₂ : ℝ} {γ : ℝ → ℝ × ℝ}
+    (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hα₂ : 0 < α₂) (hβ₂ : 0 < β₂) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
+    (hne : E₁ ≠ E₂) (hE : E₂.2 ≤ E₁.2)
+    (hsol : IsPeriodicallySwitchedLinearSaddleSol E₁ α₁ β₁ E₂ α₂ β₂ τ₁ τ₂ γ)
+    (h0 : γ 0 ∈ blueAdjacentRegion E₁ m₁ E₂ m₂) :
+    ∃ t > 0, γ t ∉ blueAdjacentRegion E₁ m₁ E₂ m₂ := by
+  by_contra hall; push Not at hall
+  have hall' : ∀ s ≥ 0, γ s ∈ blueAdjacentRegion E₁ m₁ E₂ m₂ := fun s hs ↦
+    (eq_or_lt_of_le hs).elim (fun h ↦ h ▸ h0) (hall s)
+  by_cases hx_gt : ∃ t₀ ≥ 0, E₁.1 < (γ t₀).1
+  · obtain ⟨t₀, ht₀, hgt⟩ := hx_gt
+    obtain ⟨S, hS⟩ := isPeriodicallySwitched_shift_isPiecewise ht₀ hsol
+    obtain ⟨s, hs_pos, hs_not⟩ :=
+      exists_notMem_blueAdjacentRegion_of_isPiecewiseLinearSaddleSol hα₁ hα₂ hm₁ hm₂ hE hS
+        (by simpa using hall' t₀ ht₀) (by simpa using hgt)
+    exact hs_not (by simpa using hall (t₀ + s) (by linarith))
+  · push Not at hx_gt
+    obtain ⟨δ, hδ_pos, hδ⟩ := blueAdjacentRegion_sub_fst_pos hm₁ hm₂ hne hE
+    obtain ⟨hτ₁, hτ₂, hcont, hode⟩ := isPeriodicallySwitchedLinearSaddleSol_iff.mp hsol
+    let T := τ₁ + τ₂
+    have hT_pos : 0 < T := add_pos hτ₁ hτ₂
+    have hy_cont : ContinuousOn (fun s ↦ (γ s).2) (Ici 0) :=
+      continuous_snd.comp_continuousOn hcont
+    have hstep : ∀ k : ℕ, (γ (((k : ℝ) + 1) * T)).2 ≤
+        (γ ((k : ℝ) * T)).2 - β₂ * δ * τ₂ := fun k ↦ by
+      have hk0 : 0 ≤ (k : ℝ) * T := mul_nonneg (Nat.cast_nonneg k) hT_pos.le
+      have hk1 : (k : ℝ) * T ≤ (k : ℝ) * T + τ₁ := by linarith
+      have hk2 : (k : ℝ) * T + τ₁ ≤ ((k : ℝ) + 1) * T := by dsimp [T]; linarith
+      have hant₁ : AntitoneOn (fun s ↦ (γ s).2) (Icc ((k : ℝ) * T) ((k : ℝ) * T + τ₁)) :=
+        antitoneOn_of_deriv_nonpos (convex_Icc _ _)
+          (hy_cont.mono (Icc_subset_Ici_self.trans (Ici_subset_Ici.mpr hk0)))
+          (fun t ht ↦ by
+            rw [interior_Icc] at ht
+            have hd : HasDerivAt (fun s ↦ (γ s).2) (β₁ * ((γ t).1 - E₁.1)) t :=
+              ((ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t
+                ((hode k).1 t ht)).congr_deriv (linearSaddleVec_snd _ _ _ _)
+            exact hd.differentiableAt.differentiableWithinAt)
+          (fun t ht ↦ by
+            rw [interior_Icc] at ht
+            have hd : HasDerivAt (fun s ↦ (γ s).2) (β₁ * ((γ t).1 - E₁.1)) t :=
+              ((ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t
+                ((hode k).1 t ht)).congr_deriv (linearSaddleVec_snd _ _ _ _)
+            rw [hd.deriv]
+            exact mul_nonpos_of_nonneg_of_nonpos hβ₁.le
+              (sub_nonpos.mpr (hx_gt t (hk0.trans ht.1.le))))
+      have hle₁ : (γ ((k : ℝ) * T + τ₁)).2 ≤ (γ ((k : ℝ) * T)).2 :=
+        hant₁ ⟨le_rfl, hk1⟩ ⟨hk1, le_rfl⟩ hk1
+      have hlb₂ := sub_ge_mul_of_piecewise_hasDerivAt (f := fun s ↦ -(γ s).2)
+        (c := β₂ * δ) ∅ hk2
+        ((hy_cont.neg).mono (Icc_subset_Ici_self.trans (Ici_subset_Ici.mpr (hk0.trans hk1))))
+        fun t ht _ ↦ by
+          have ht0 : 0 ≤ t := hk0.trans (hk1.trans ht.1.le)
+          have hd : HasDerivAt (fun s ↦ -(γ s).2) (-(β₂ * ((γ t).1 - E₂.1))) t :=
+            (((ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t
+              ((hode k).2 t (by simpa [T] using ht))).neg).congr_deriv
+              (by simp [linearSaddleVec_snd])
+          have hxδ := hδ (γ t) (hall' t ht0) (hx_gt t ht0)
+          exact ⟨-(β₂ * ((γ t).1 - E₂.1)), by nlinarith, hd⟩
+      have hsub : ((k : ℝ) + 1) * T - ((k : ℝ) * T + τ₁) = τ₂ := by dsimp [T]; ring
+      rw [hsub] at hlb₂; linarith
+    have hind : ∀ k : ℕ, (γ ((k : ℝ) * T)).2 ≤ (γ 0).2 - (k : ℝ) * (β₂ * δ * τ₂) := by
+      intro k; induction k with
+      | zero => simp
+      | succ k ih =>
+        have hstepk := hstep k
+        push_cast
+        linarith
+    have hrate : 0 < β₂ * δ * τ₂ := mul_pos (mul_pos hβ₂ hδ_pos) hτ₂
+    obtain ⟨k, hk⟩ := exists_nat_gt (((γ 0).2 - E₁.2) / (β₂ * δ * τ₂))
+    have hk_lt : (γ ((k : ℝ) * T)).2 < E₁.2 := by
+      have h1 := (div_lt_iff₀ hrate).mp hk
+      linarith [hind k]
+    obtain ⟨hu, hs, _⟩ := mem_blueAdjacentRegion_iff.mp
+      (hall' ((k : ℝ) * T) (mul_nonneg (Nat.cast_nonneg k) hT_pos.le))
+    simp only [saddleU_apply, saddleS_apply] at hu hs
+    linarith
+
+/-- **Full-Region Finite-Time Escape from `blueAdjacentRegion` (Phase-Two-First)**: when
+periodic switching begins with `(E₂, α₂, β₂)` for duration `τ₂` before `(E₁, α₁, β₁)` for
+duration `τ₁`, any trajectory starting in `blueAdjacentRegion` exits in finite time. -/
+theorem exists_notMem_blueAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol_phaseTwoFirst
+    {E₁ : ℝ × ℝ} {α₁ β₁ m₁ : ℝ} {E₂ : ℝ × ℝ} {α₂ β₂ m₂ τ₁ τ₂ : ℝ} {γ : ℝ → ℝ × ℝ}
+    (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hα₂ : 0 < α₂) (hβ₂ : 0 < β₂) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
+    (hne : E₁ ≠ E₂) (hE : E₂.2 ≤ E₁.2)
+    (hsol : IsPeriodicallySwitchedLinearSaddleSol E₂ α₂ β₂ E₁ α₁ β₁ τ₂ τ₁ γ)
+    (_h0 : γ 0 ∈ blueAdjacentRegion E₁ m₁ E₂ m₂) :
+    ∃ t > 0, γ t ∉ blueAdjacentRegion E₁ m₁ E₂ m₂ := by
+  obtain ⟨hτ₂, hτ₁, hcont, hode⟩ := isPeriodicallySwitchedLinearSaddleSol_iff.mp hsol
+  by_cases hτ₂_mem : γ τ₂ ∈ blueAdjacentRegion E₁ m₁ E₂ m₂
+  · have hshift : IsPeriodicallySwitchedLinearSaddleSol E₁ α₁ β₁ E₂ α₂ β₂ τ₁ τ₂
+        (fun s ↦ γ (s + τ₂)) := by
+      refine isPeriodicallySwitchedLinearSaddleSol_iff.mpr ⟨hτ₁, hτ₂,
+        hcont.comp (continuous_id.add continuous_const).continuousOn
+          (fun s hs ↦ by simp only [mem_Ici] at hs ⊢; linarith), fun k ↦ ⟨?_, ?_⟩⟩
+      · intro s hs
+        have ht : s + τ₂ ∈ Ioo ((k : ℝ) * (τ₂ + τ₁) + τ₂) (((k : ℝ) + 1) * (τ₂ + τ₁)) :=
+          ⟨by linarith [hs.1], by linarith [hs.2]⟩
+        exact hasDerivAt_shift_right s τ₂ ((hode k).2 (s + τ₂) ht)
+      · intro s hs
+        have ht : s + τ₂ ∈ Ioo (((k + 1 : ℕ) : ℝ) * (τ₂ + τ₁))
+            (((k + 1 : ℕ) : ℝ) * (τ₂ + τ₁) + τ₂) := by
+          push_cast; exact ⟨by linarith [hs.1], by linarith [hs.2]⟩
+        exact hasDerivAt_shift_right s τ₂ ((hode (k + 1)).1 (s + τ₂) ht)
+    obtain ⟨s, hs, hnot⟩ :=
+      exists_notMem_blueAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol hα₁ hβ₁ hα₂ hβ₂
+        hm₁ hm₂ hne hE hshift (by simpa using hτ₂_mem)
+    exact ⟨s + τ₂, by linarith, by simpa using hnot⟩
+  · exact ⟨τ₂, hτ₂, hτ₂_mem⟩
 
 /-- Bottom adjacent non-circular region `{z | saddleU E₁ m₁ z < 0 ∧ saddleS E₁ m₁ z < 0 ∧
 0 < saddleU E₂ m₂ z}` (negative-reflection dual of `blueAdjacentRegion`). -/
@@ -739,6 +992,36 @@ private lemma isPiecewiseSol_swap {E₁ : ℝ × ℝ} {α₁ β₁ : ℝ} {E₂ 
       hd).prodMk ((ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t hd)).congr_deriv
       (Prod.ext (by simp) (by simp)))
 
+private lemma isPeriodicallySwitched_neg {E₁ : ℝ × ℝ} {α₁ β₁ : ℝ} {E₂ : ℝ × ℝ} {α₂ β₂ : ℝ}
+    {τ₁ τ₂ : ℝ} {γ : ℝ → ℝ × ℝ}
+    (h : IsPeriodicallySwitchedLinearSaddleSol E₁ α₁ β₁ E₂ α₂ β₂ τ₁ τ₂ γ) :
+    IsPeriodicallySwitchedLinearSaddleSol (-E₁) α₁ β₁ (-E₂) α₂ β₂ τ₁ τ₂ (fun t ↦ -γ t) := by
+  obtain ⟨hτ₁, hτ₂, hc, hode⟩ := isPeriodicallySwitchedLinearSaddleSol_iff.mp h
+  refine isPeriodicallySwitchedLinearSaddleSol_iff.mpr ⟨hτ₁, hτ₂, hc.neg, fun k ↦ ⟨?_, ?_⟩⟩
+  · intro t ht
+    exact ((hode k).1 t ht).neg.congr_deriv (Prod.ext (by simp; ring) (by simp; ring))
+  · intro t ht
+    exact ((hode k).2 t ht).neg.congr_deriv (Prod.ext (by simp; ring) (by simp; ring))
+
+private lemma isPeriodicallySwitched_swap {E₁ : ℝ × ℝ} {α₁ β₁ : ℝ} {E₂ : ℝ × ℝ} {α₂ β₂ : ℝ}
+    {τ₁ τ₂ : ℝ} {γ : ℝ → ℝ × ℝ}
+    (h : IsPeriodicallySwitchedLinearSaddleSol E₁ α₁ β₁ E₂ α₂ β₂ τ₁ τ₂ γ) :
+    IsPeriodicallySwitchedLinearSaddleSol E₁.swap β₁ α₁ E₂.swap β₂ α₂ τ₁ τ₂
+      (fun t ↦ (γ t).swap) := by
+  obtain ⟨hτ₁, hτ₂, hc, hode⟩ := isPeriodicallySwitchedLinearSaddleSol_iff.mp h
+  refine isPeriodicallySwitchedLinearSaddleSol_iff.mpr
+    ⟨hτ₁, hτ₂, hc.snd.prodMk hc.fst, fun k ↦ ⟨?_, ?_⟩⟩
+  · intro t ht
+    have hd := (hode k).1 t ht
+    exact (((ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t hd).prodMk
+      ((ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t hd)).congr_deriv
+      (Prod.ext (by simp) (by simp))
+  · intro t ht
+    have hd := (hode k).2 t ht
+    exact (((ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t hd).prodMk
+      ((ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t hd)).congr_deriv
+      (Prod.ext (by simp) (by simp))
+
 /-- Zero periodic switched loops in `bottomAdjacentRegion` when `E₁.2 ≤ E₂.2` and `0 < α₁, α₂`. -/
 theorem not_exists_isPeriodicSwitchedLinearLoop_bottomAdjacentRegion
     {E₁ : ℝ × ℝ} {α₁ β₁ m₁ : ℝ} {E₂ : ℝ × ℝ} {α₂ β₂ m₂ : ℝ}
@@ -759,6 +1042,34 @@ theorem exists_notMem_bottomAdjacentRegion_of_isPiecewiseLinearSaddleSol
   obtain ⟨t, ht, hnot⟩ := exists_notMem_blueAdjacentRegion_of_isPiecewiseLinearSaddleSol
     hα₁ hα₂ hm₁ hm₂ (neg_le_neg hE) (isPiecewiseSol_neg hsol)
     (neg_mem_blue_iff_bottom.mpr h0) (neg_lt_neg hx0)
+  exact ⟨t, ht, fun hm ↦ hnot (neg_mem_blue_iff_bottom.mpr hm)⟩
+
+/-- Full-region finite-time escape from `bottomAdjacentRegion` for periodically switched
+trajectories when `E₁ ≠ E₂` and `E₁.2 ≤ E₂.2`. -/
+theorem exists_notMem_bottomAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol
+    {E₁ : ℝ × ℝ} {α₁ β₁ m₁ : ℝ} {E₂ : ℝ × ℝ} {α₂ β₂ m₂ τ₁ τ₂ : ℝ} {γ : ℝ → ℝ × ℝ}
+    (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hα₂ : 0 < α₂) (hβ₂ : 0 < β₂) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
+    (hne : E₁ ≠ E₂) (hE : E₁.2 ≤ E₂.2)
+    (hsol : IsPeriodicallySwitchedLinearSaddleSol E₁ α₁ β₁ E₂ α₂ β₂ τ₁ τ₂ γ)
+    (h0 : γ 0 ∈ bottomAdjacentRegion E₁ m₁ E₂ m₂) :
+    ∃ t > 0, γ t ∉ bottomAdjacentRegion E₁ m₁ E₂ m₂ := by
+  obtain ⟨t, ht, hnot⟩ := exists_notMem_blueAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol
+    hα₁ hβ₁ hα₂ hβ₂ hm₁ hm₂ (neg_inj.ne.mpr hne) (neg_le_neg hE)
+    (isPeriodicallySwitched_neg hsol) (neg_mem_blue_iff_bottom.mpr h0)
+  exact ⟨t, ht, fun hm ↦ hnot (neg_mem_blue_iff_bottom.mpr hm)⟩
+
+/-- Full-region finite-time escape from `bottomAdjacentRegion` (phase-two-first). -/
+theorem exists_notMem_bottomAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol_phaseTwoFirst
+    {E₁ : ℝ × ℝ} {α₁ β₁ m₁ : ℝ} {E₂ : ℝ × ℝ} {α₂ β₂ m₂ τ₁ τ₂ : ℝ} {γ : ℝ → ℝ × ℝ}
+    (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hα₂ : 0 < α₂) (hβ₂ : 0 < β₂) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
+    (hne : E₁ ≠ E₂) (hE : E₁.2 ≤ E₂.2)
+    (hsol : IsPeriodicallySwitchedLinearSaddleSol E₂ α₂ β₂ E₁ α₁ β₁ τ₂ τ₁ γ)
+    (h0 : γ 0 ∈ bottomAdjacentRegion E₁ m₁ E₂ m₂) :
+    ∃ t > 0, γ t ∉ bottomAdjacentRegion E₁ m₁ E₂ m₂ := by
+  obtain ⟨t, ht, hnot⟩ :=
+    exists_notMem_blueAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol_phaseTwoFirst
+      hα₁ hβ₁ hα₂ hβ₂ hm₁ hm₂ (neg_inj.ne.mpr hne) (neg_le_neg hE)
+      (isPeriodicallySwitched_neg hsol) (neg_mem_blue_iff_bottom.mpr h0)
   exact ⟨t, ht, fun hm ↦ hnot (neg_mem_blue_iff_bottom.mpr hm)⟩
 
 /-- Zero periodic switched loops in `rightAdjacentRegion` when `E₂.1 ≤ E₁.1` and `0 < β₁, β₂`. -/
@@ -784,6 +1095,36 @@ theorem exists_notMem_rightAdjacentRegion_of_isPiecewiseLinearSaddleSol
     ((swap_mem_blue_iff_right hm₁ hm₂).mpr h0) (by simpa using hy0)
   exact ⟨t, ht, fun hm ↦ hnot ((swap_mem_blue_iff_right hm₁ hm₂).mpr hm)⟩
 
+/-- Full-region finite-time escape from `rightAdjacentRegion` for periodically switched
+trajectories when `E₁ ≠ E₂` and `E₂.1 ≤ E₁.1`. -/
+theorem exists_notMem_rightAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol
+    {E₁ : ℝ × ℝ} {α₁ β₁ m₁ : ℝ} {E₂ : ℝ × ℝ} {α₂ β₂ m₂ τ₁ τ₂ : ℝ} {γ : ℝ → ℝ × ℝ}
+    (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hα₂ : 0 < α₂) (hβ₂ : 0 < β₂) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
+    (hne : E₁ ≠ E₂) (hE : E₂.1 ≤ E₁.1)
+    (hsol : IsPeriodicallySwitchedLinearSaddleSol E₁ α₁ β₁ E₂ α₂ β₂ τ₁ τ₂ γ)
+    (h0 : γ 0 ∈ rightAdjacentRegion E₁ m₁ E₂ m₂) :
+    ∃ t > 0, γ t ∉ rightAdjacentRegion E₁ m₁ E₂ m₂ := by
+  obtain ⟨t, ht, hnot⟩ := exists_notMem_blueAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol
+    hβ₁ hα₁ hβ₂ hα₂ (inv_pos.mpr hm₁) (inv_pos.mpr hm₂) (Prod.swap_inj.ne.mpr hne)
+    (by simpa using hE) (isPeriodicallySwitched_swap hsol)
+    ((swap_mem_blue_iff_right hm₁ hm₂).mpr h0)
+  exact ⟨t, ht, fun hm ↦ hnot ((swap_mem_blue_iff_right hm₁ hm₂).mpr hm)⟩
+
+/-- Full-region finite-time escape from `rightAdjacentRegion` (phase-two-first). -/
+theorem exists_notMem_rightAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol_phaseTwoFirst
+    {E₁ : ℝ × ℝ} {α₁ β₁ m₁ : ℝ} {E₂ : ℝ × ℝ} {α₂ β₂ m₂ τ₁ τ₂ : ℝ} {γ : ℝ → ℝ × ℝ}
+    (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hα₂ : 0 < α₂) (hβ₂ : 0 < β₂) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
+    (hne : E₁ ≠ E₂) (hE : E₂.1 ≤ E₁.1)
+    (hsol : IsPeriodicallySwitchedLinearSaddleSol E₂ α₂ β₂ E₁ α₁ β₁ τ₂ τ₁ γ)
+    (h0 : γ 0 ∈ rightAdjacentRegion E₁ m₁ E₂ m₂) :
+    ∃ t > 0, γ t ∉ rightAdjacentRegion E₁ m₁ E₂ m₂ := by
+  obtain ⟨t, ht, hnot⟩ :=
+    exists_notMem_blueAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol_phaseTwoFirst
+      hβ₁ hα₁ hβ₂ hα₂ (inv_pos.mpr hm₁) (inv_pos.mpr hm₂) (Prod.swap_inj.ne.mpr hne)
+      (by simpa using hE) (isPeriodicallySwitched_swap hsol)
+      ((swap_mem_blue_iff_right hm₁ hm₂).mpr h0)
+  exact ⟨t, ht, fun hm ↦ hnot ((swap_mem_blue_iff_right hm₁ hm₂).mpr hm)⟩
+
 /-- Zero periodic switched loops in `leftAdjacentRegion` when `E₁.1 ≤ E₂.1` and `0 < β₁, β₂`. -/
 theorem not_exists_isPeriodicSwitchedLinearLoop_leftAdjacentRegion
     {E₁ : ℝ × ℝ} {α₁ β₁ m₁ : ℝ} {E₂ : ℝ × ℝ} {α₂ β₂ m₂ : ℝ}
@@ -806,4 +1147,74 @@ theorem exists_notMem_leftAdjacentRegion_of_isPiecewiseLinearSaddleSol
     (neg_swap_mem_right_iff_left.mpr h0) (neg_lt_neg hy0)
   exact ⟨t, ht, fun hm ↦ hnot (neg_swap_mem_right_iff_left.mpr hm)⟩
 
+/-- Full-region finite-time escape from `leftAdjacentRegion` for periodically switched
+trajectories when `E₁ ≠ E₂` and `E₁.1 ≤ E₂.1`. -/
+theorem exists_notMem_leftAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol
+    {E₁ : ℝ × ℝ} {α₁ β₁ m₁ : ℝ} {E₂ : ℝ × ℝ} {α₂ β₂ m₂ τ₁ τ₂ : ℝ} {γ : ℝ → ℝ × ℝ}
+    (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hα₂ : 0 < α₂) (hβ₂ : 0 < β₂) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
+    (hne : E₁ ≠ E₂) (hE : E₁.1 ≤ E₂.1)
+    (hsol : IsPeriodicallySwitchedLinearSaddleSol E₁ α₁ β₁ E₂ α₂ β₂ τ₁ τ₂ γ)
+    (h0 : γ 0 ∈ leftAdjacentRegion E₁ m₁ E₂ m₂) :
+    ∃ t > 0, γ t ∉ leftAdjacentRegion E₁ m₁ E₂ m₂ := by
+  obtain ⟨t, ht, hnot⟩ := exists_notMem_rightAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol
+    hα₁ hβ₁ hα₂ hβ₂ hm₁ hm₂ (neg_inj.ne.mpr hne) (neg_le_neg hE)
+    (isPeriodicallySwitched_neg hsol) (neg_swap_mem_right_iff_left.mpr h0)
+  exact ⟨t, ht, fun hm ↦ hnot (neg_swap_mem_right_iff_left.mpr hm)⟩
+
+/-- Full-region finite-time escape from `leftAdjacentRegion` (phase-two-first). -/
+theorem exists_notMem_leftAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol_phaseTwoFirst
+    {E₁ : ℝ × ℝ} {α₁ β₁ m₁ : ℝ} {E₂ : ℝ × ℝ} {α₂ β₂ m₂ τ₁ τ₂ : ℝ} {γ : ℝ → ℝ × ℝ}
+    (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hα₂ : 0 < α₂) (hβ₂ : 0 < β₂) (hm₁ : 0 < m₁) (hm₂ : 0 < m₂)
+    (hne : E₁ ≠ E₂) (hE : E₁.1 ≤ E₂.1)
+    (hsol : IsPeriodicallySwitchedLinearSaddleSol E₂ α₂ β₂ E₁ α₁ β₁ τ₂ τ₁ γ)
+    (h0 : γ 0 ∈ leftAdjacentRegion E₁ m₁ E₂ m₂) :
+    ∃ t > 0, γ t ∉ leftAdjacentRegion E₁ m₁ E₂ m₂ := by
+  obtain ⟨t, ht, hnot⟩ :=
+    exists_notMem_rightAdjacentRegion_of_isPeriodicallySwitchedLinearSaddleSol_phaseTwoFirst
+      hα₁ hβ₁ hα₂ hβ₂ hm₁ hm₂ (neg_inj.ne.mpr hne) (neg_le_neg hE)
+      (isPeriodicallySwitched_neg hsol) (neg_swap_mem_right_iff_left.mpr h0)
+  exact ⟨t, ht, fun hm ↦ hnot (neg_swap_mem_right_iff_left.mpr hm)⟩
+
+/-- **Sharpness of the Equilibrium-Ordering Hypothesis (`hE : E₂.2 ≤ E₁.2`)**: when `E₂.2 > E₁.2`,
+`main.tex:644`'s boundary-arrow criterion fails. For `E₁ = (0, 0)`, `α₁ = 1`, `β₁ = 100`
+(`eigSlope = 10`) and `E₂ = (2, 1)`, `α₂ = 1`, `β₂ = 1` (`eigSlope = 1`), `IsLeftRightConfig`
+holds and all three boundary arrows of `blueAdjacentRegion` point strictly rightward (non-circular),
+yet `blueAdjacentRegion (0, 0) 10 (2, 1) 1` contains a genuine `IsPeriodicSwitchedLinearLoop`. -/
+theorem blueAdjacentRegion_drop_hE_counterexample :
+    IsLeftRightConfig (0, 0) (eigSlope 1 100) (2, 1) (eigSlope 1 1) ∧
+      (∀ z, saddleU (0, 0) 10 z = 0 → 0 < saddleS (0, 0) 10 z → saddleU (2, 1) 1 z < 0 →
+        0 < (linearSaddleVec (0, 0) 1 100 z).1) ∧
+      (∀ z, 0 < saddleU (0, 0) 10 z → saddleS (0, 0) 10 z = 0 → saddleU (2, 1) 1 z < 0 →
+        0 < (linearSaddleVec (0, 0) 1 100 z).1) ∧
+      (∀ z, 0 < saddleU (0, 0) 10 z → 0 < saddleS (0, 0) 10 z → saddleU (2, 1) 1 z = 0 →
+        0 < (linearSaddleVec (2, 1) 1 1 z).1) ∧
+      (∃ τ₁ τ₂ γ, IsPeriodicSwitchedLinearLoop (0, 0) 1 100 (2, 1) 1 1
+        (blueAdjacentRegion (0, 0) 10 (2, 1) 1) τ₁ τ₂ γ) := by
+  have hm1 : eigSlope 1 100 = 10 := by
+    rw [eigSlope_apply, div_one, show (100 : ℝ) = 10 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hm2 : eigSlope 1 1 = 1 := by simp [eigSlope_apply]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [isLeftRightConfig_iff, hm1, hm2]; norm_num
+  · intro z hu hs _; simp only [saddleU_apply, saddleS_apply, sub_zero] at hu hs
+    simp only [linearSaddleVec_fst, sub_zero, one_mul]; linarith
+  · intro z hu hs _; simp only [saddleU_apply, saddleS_apply, sub_zero] at hu hs
+    simp only [linearSaddleVec_fst, sub_zero, one_mul]; linarith
+  · intro z hu hs hu2
+    simp only [saddleU_apply, saddleS_apply, sub_zero, one_mul] at hu hs hu2
+    simp only [linearSaddleVec_fst, one_mul]; linarith
+  · have hopen : IsOpen (blueAdjacentRegion (0, 0) 10 (2, 1) 1) :=
+      (isOpen_lt continuous_const (continuous_saddleU _ _)).inter
+        ((isOpen_lt continuous_const (continuous_saddleS _ _)).inter
+          (isOpen_lt (continuous_saddleU _ _) continuous_const))
+    have hz : ((2 / 101 : ℝ), (1 / 2 : ℝ)) ∈ blueAdjacentRegion (0, 0) 10 (2, 1) 1 := by
+      simp only [mem_blueAdjacentRegion_iff, saddleU_apply, saddleS_apply]; norm_num
+    have hne : ((2 / 101 : ℝ), (1 / 2 : ℝ)) ≠ (0, 0) := by norm_num
+    have hanti : (1 : ℝ) • linearSaddleVec (0, 0) 1 100 (2 / 101, 1 / 2) +
+        (1 : ℝ) • linearSaddleVec (2, 1) 1 1 (2 / 101, 1 / 2) = 0 := by
+      ext <;> simp [linearSaddleVec_apply] <;> norm_num
+    exact exists_isPeriodicSwitchedLinearLoop_of_antiAligned zero_lt_one (by norm_num) zero_lt_one
+      zero_lt_one hopen hz hne zero_lt_one zero_lt_one hanti
+
 end Papers.arxiv_2208_13306
+
+

@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Gholam Reza Rokni Lamouki, Mahmoud Soufbaf,
-   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630,
+   Adapted (AI-generated Lean 4 formalization) from: Mahmoud Soufbaf, Gholam Reza Rokni Lamouki,
+   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630v2,
    https://arxiv.org/abs/2212.07630. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,11 +26,11 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Concrete Parameter, Equilibrium, Bifurcation, and Errata Realizations
+# Concrete Parameter, Equilibrium, Bifurcation, and Discrepancy Realizations
 
 This module constructs explicit rational parameter vectors, equilibria, perturbation curves,
-normal-form witnesses, and compiling errata counterexamples across all modules of
-`Papers/arxiv-2212.07630`, proving non-vacuity of Regions I and II, the Hopf locus $\Omega_0$,
+normal-form witnesses, and compiling counterexamples across all modules of
+`Papers/arxiv_2212_07630`, proving non-vacuity of Regions I and II, the Hopf locus $\Omega_0$,
 the boundary zero-Hopf locus $\Omega^0$, the quadratic center manifold invariance defect equation,
 all four Hopf bifurcation sign cases, and all six zero-Hopf catalog types under standard Lean
 axioms.
@@ -63,19 +63,24 @@ axioms.
 * `Papers.arxiv_2212_07630.witnessCenterManifold_invarianceDefect_zero`,
   `Papers.arxiv_2212_07630.hopfBifurcationCase_witnesses`,
   `Papers.arxiv_2212_07630.zeroHopfCatalogType_witnesses`,
-  `Papers.arxiv_2212_07630.witnessZeroHopfFirstIntegral_const`: explicit quadratic center
+  `Papers.arxiv_2212_07630.witnessZeroHopfFirstIntegral_const`,
+  `Papers.arxiv_2212_07630.witnessZeroHopfRescale_neg_branch`: explicit quadratic center
   manifold solution, witnesses for all four Hopf bifurcation sign cases, witnesses for all six
-  zero-Hopf catalog types, and conservation of `zeroHopfFirstIntegral` along an explicit ray
-  solution.
+  zero-Hopf catalog types, conservation of `zeroHopfFirstIntegral`, and `b = -1` rescaling
+  conjugacy.
 * `Papers.arxiv_2212_07630.erratum_lem1_positive_a0_not_root`,
   `Papers.arxiv_2212_07630.erratum_th1_constant_perturbation_zero_deriv`,
   `Papers.arxiv_2212_07630.erratum_th2_factorization_fails_when_a_nonzero`,
-  `Papers.arxiv_2212_07630.erratum_th2_constant_perturbation_zero_deriv`: compiling
-  counterexamples verifying the errata documented in `README.md#formalization-notes`.
+  `Papers.arxiv_2212_07630.erratum_th2_constant_perturbation_zero_deriv`,
+  `Papers.arxiv_2212_07630.erratum_zeroHopfRescale_neg_product_collapses`,
+  `Papers.arxiv_2212_07630.witnessTripleRoot_isStrictPositiveEquilibrium_and_singular`,
+  `Papers.arxiv_2212_07630.witnessRegionI_negative_rationalZ`,
+  `Papers.arxiv_2212_07630.witnessRegionII_negative_rationalY`: compiling
+  discrepancy witnesses and counterexamples documented in `README.md#formalization-notes`.
 
 ## Source correspondence
 
-- `RO_LV-RM.tex` (`arXiv:2212.07630`, Sections 1–3) and
+- `RO_LV-RM.tex` (`arXiv:2212.07630v2`, Sections 1–2) and
   `README.md#formalization-notes`.
 -/
 
@@ -379,8 +384,8 @@ private lemma witnessHopfCurve_base_and_coeffs (ε : ℝ) :
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
     ring
 
-/-- Repaired Theorem `th1` applied to `witnessHopfCurve`: produces smooth eigenvalue branches
-with nonzero crossing speed `μ'(0) ≠ 0`. -/
+/-- Repaired Theorem `th1` applied to `witnessHopfCurve`: produces local eigenvalue factorization
+branches with nonzero crossing speed `μ'(0) ≠ 0`. -/
 theorem witnessHopfCurve_transverse_splitting :
     ∃ (U : Set ℝ) (μ om lam3 : ℝ → ℝ) (μ' : ℝ),
       U ∈ 𝓝 (0 : ℝ) ∧
@@ -666,8 +671,8 @@ private lemma witnessZeroHopfCurve_base_and_coeffs {ε : ℝ} (h6 : 6 + ε ≠ 0
     field_simp [h6]
     ring
 
-/-- Repaired Theorem `th2` applied to `witnessZeroHopfCurve`: produces smooth eigenvalue branches
-with nonzero crossing speed `μ'(0) ≠ 0`. -/
+/-- Repaired Theorem `th2` applied to `witnessZeroHopfCurve`: produces local eigenvalue
+factorization branches with nonzero crossing speed `μ'(0) ≠ 0`. -/
 theorem witnessZeroHopfCurve_transverse_splitting :
     ∃ (U : Set ℝ) (μ om lam3 : ℝ → ℝ) (μ' : ℝ),
       U ∈ 𝓝 (0 : ℝ) ∧
@@ -800,54 +805,46 @@ theorem witnessZeroHopfFirstIntegral_const {t₁ t₂ : ℝ} (ht₁ : t₁ < 1) 
   exact ⟨hcurve, zeroHopfFirstIntegral_const_on (by norm_num) (convex_Iio 1) hcurve
     (fun t ht ↦ inv_pos.mpr (sub_pos.mpr ht)) ht₁ ht₂⟩
 
-/-! ### 5. Compiling Errata Counterexamples (`README.md#formalization-notes`) -/
+/-! ### 5. Compiling Discrepancy Witnesses & Counterexamples (`README.md#formalization-notes`) -/
 
-/-- Counterexample linearization `δ_0 ∈ hopfLocus` with `a(δ_0) = 1`, `b(δ_0) = 1`,
-`c(δ_0) = 1`. -/
-@[expose] def erratumHopfLin : LinearizationEntries where
-  b1 := 0
-  b5 := -1
-  b6 := 0
-  c1 := 0
-  c2 := 1
-  c10 := 0
-  d1 := -1
-  d2 := 0
-  d6 := 0
-
-/-- **Erratum 1 Counterexample (`README.md#formalization-notes`, Item 1)**:
-`erratumHopfLin ∈ hopfLocus` has `a_0 = charpolyCoeffA erratumHopfLin = 1`, yet `+a_0` is NOT an
-eigenvalue (`P(1) = 4 ≠ 0`), whereas `-a_0 = -1` IS a root (`P(-1) = 0`). -/
+/-- **Discrepancy 1 Counterexample (`README.md#formalization-notes`, Item 1)**:
+On the genuine strictly positive LV-RM interior Hopf equilibrium
+`(witnessHopfCoeff, witnessHopfEquil)` with linearization `witnessHopfLin ∈ hopfLocus`
+(`a_0 = -1 / 4`, `b_0 = 1 / 48`, `c_0 = -1 / 192`), `+a_0` is NOT an eigenvalue
+(`P(-1 / 4) = -1 / 24 ≠ 0`), whereas `-a_0 = 1 / 4` IS a root (`P(1 / 4) = 0`). -/
 theorem erratum_lem1_positive_a0_not_root :
-    erratumHopfLin ∈ hopfLocus ∧
-      charpolyCoeffA erratumHopfLin = 1 ∧
-      (jacobianMatrix erratumHopfLin).charpoly.eval (charpolyCoeffA erratumHopfLin) = 4 ∧
-      (jacobianMatrix erratumHopfLin).charpoly.eval (charpolyCoeffA erratumHopfLin) ≠ 0 ∧
-      (jacobianMatrix erratumHopfLin).charpoly.eval (-charpolyCoeffA erratumHopfLin) = 0 := by
-  have ha : charpolyCoeffA erratumHopfLin = 1 := by norm_num [erratumHopfLin]
-  have hb : charpolyCoeffB erratumHopfLin = 1 := by norm_num [erratumHopfLin]
-  have hc : charpolyCoeffC erratumHopfLin = 1 := by norm_num [erratumHopfLin]
-  have hmem : erratumHopfLin ∈ hopfLocus := by
-    rw [mem_hopfLocus_iff, ha, hb, hc]
-    norm_num
+    witnessHopfCoeff.IsPositive ∧
+      IsStrictPositiveEquilibrium witnessHopfCoeff witnessHopfEquil ∧
+      witnessHopfLin ∈ hopfLocus ∧
+      charpolyCoeffA witnessHopfLin = -1 / 4 ∧
+      (jacobianMatrix witnessHopfLin).charpoly.eval (charpolyCoeffA witnessHopfLin) = -1 / 24 ∧
+      (jacobianMatrix witnessHopfLin).charpoly.eval (charpolyCoeffA witnessHopfLin) ≠ 0 ∧
+      (jacobianMatrix witnessHopfLin).charpoly.eval (-charpolyCoeffA witnessHopfLin) = 0 := by
+  rcases witnessHopf_isPositive_and_equilibrium with ⟨hpos, heq⟩
+  rcases witnessHopfLin_mem_hopfLocus with ⟨hmem, ha, hb, hc, _⟩
   have hp_pos :
-      (jacobianMatrix erratumHopfLin).charpoly.eval (charpolyCoeffA erratumHopfLin) = 4 := by
+      (jacobianMatrix witnessHopfLin).charpoly.eval (charpolyCoeffA witnessHopfLin) = -1 / 24 := by
     rw [eval_charpoly_jacobianMatrix, ha, hb, hc]
     norm_num
   have hp_neg :
-      (jacobianMatrix erratumHopfLin).charpoly.eval (-charpolyCoeffA erratumHopfLin) = 0 := by
+      (jacobianMatrix witnessHopfLin).charpoly.eval (-charpolyCoeffA witnessHopfLin) = 0 := by
     rw [eval_charpoly_jacobianMatrix, ha, hb, hc]
     norm_num
-  exact ⟨hmem, ha, hp_pos, by rw [hp_pos]; norm_num, hp_neg⟩
+  exact ⟨hpos, heq, hmem, ha, hp_pos, by rw [hp_pos]; norm_num, hp_neg⟩
 
-/-- **Erratum 2 Counterexample (`README.md#formalization-notes`, Item 2)**:
-For the constant perturbation `δ(ε) ≡ erratumHopfLin`, `δ(0) ∈ hopfLocus` and `δ` is continuous
-(and smooth) at `0`, yet every differentiable root branch `μ` factoring
+/-- **Discrepancy 2 Counterexample (`README.md#formalization-notes`, Item 2)**:
+For the constant LV-RM parameter perturbation `φ(ε) ≡ witnessHopfCoeff` at the strictly positive
+interior equilibrium `witnessHopfEquil` (`δ(ε) = lvrmLinearizationAt (φ ε) witnessHopfEquil`),
+`δ(0) ∈ hopfLocus` and `δ` is continuous (and smooth) at `0`, yet every differentiable root
+branch `μ` factoring
 `(jacobianMatrix (δ ε)).charpoly = (X - C (lam3 ε)) * ((X - C (μ ε))^2 + C (om ε ^ 2))` near
 `0` has `μ'(0) = 0` (disproving the unconditional `μ'(0) ≠ 0` claim in Theorem `th1`). -/
 theorem erratum_th1_constant_perturbation_zero_deriv :
-    let δ : ℝ → LinearizationEntries := fun _ ↦ erratumHopfLin
-    δ 0 ∈ hopfLocus ∧
+    let δ : ℝ → LinearizationEntries :=
+      fun _ ↦ lvrmLinearizationAt witnessHopfCoeff witnessHopfEquil
+    witnessHopfCoeff.IsPositive ∧
+      IsStrictPositiveEquilibrium witnessHopfCoeff witnessHopfEquil ∧
+      δ 0 ∈ hopfLocus ∧
       LinearizationEntries.ContinuousAt δ 0 ∧
       ∀ {U : Set ℝ} {μ om lam3 : ℝ → ℝ} {μ' : ℝ},
         U ∈ 𝓝 (0 : ℝ) →
@@ -858,7 +855,9 @@ theorem erratum_th1_constant_perturbation_zero_deriv :
         HasDerivAt μ μ' 0 →
         μ' = 0 := by
   intro δ
-  refine ⟨erratum_lem1_positive_a0_not_root.1, ?_, ?_⟩
+  rcases witnessHopf_isPositive_and_equilibrium with ⟨hpos, heq⟩
+  rcases witnessHopfLin_mem_hopfLocus with ⟨hmem, ha0, hb0, hc0, _⟩
+  refine ⟨hpos, heq, hmem, ?_, ?_⟩
   · rw [LinearizationEntries.continuousAt_iff]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> exact continuousAt_const
   · intro U μ om lam3 μ' hU hfac hμ'
@@ -866,12 +865,12 @@ theorem erratum_th1_constant_perturbation_zero_deriv :
       filter_upwards [hU] with ε hε
       have hch := hfac ε hε
       rw [charpoly_jacobianMatrix_eq] at hch
-      have ha : charpolyCoeffA (δ ε) = 1 := by norm_num [δ, erratumHopfLin]
-      have hb : charpolyCoeffB (δ ε) = 1 := by norm_num [δ, erratumHopfLin]
-      have hc : charpolyCoeffC (δ ε) = 1 := by norm_num [δ, erratumHopfLin]
+      have ha : charpolyCoeffA (δ ε) = -1 / 4 := ha0
+      have hb : charpolyCoeffB (δ ε) = 1 / 48 := hb0
+      have hc : charpolyCoeffC (δ ε) = -1 / 192 := hc0
       rw [ha, hb, hc] at hch
-      have hch' : Polynomial.X ^ 3 + Polynomial.C (1 : ℝ) * Polynomial.X ^ 2 +
-          Polynomial.C (1 : ℝ) * Polynomial.X + Polynomial.C (1 : ℝ) =
+      have hch' : Polynomial.X ^ 3 + Polynomial.C (-1 / 4 : ℝ) * Polynomial.X ^ 2 +
+          Polynomial.C (1 / 48 : ℝ) * Polynomial.X + Polynomial.C (-1 / 192 : ℝ) =
           Polynomial.X ^ 3 + Polynomial.C (-2 * μ ε - lam3 ε) * Polynomial.X ^ 2 +
           Polynomial.C (μ ε ^ 2 + om ε ^ 2 + 2 * μ ε * lam3 ε) * Polynomial.X +
           Polynomial.C (-lam3 ε * (μ ε ^ 2 + om ε ^ 2)) := by
@@ -880,71 +879,69 @@ theorem erratum_th1_constant_perturbation_zero_deriv :
         ring
       have hc2 := congrArg (fun p : Polynomial ℝ ↦ p.coeff 2) hch'
       have hc1 := congrArg (fun p : Polynomial ℝ ↦ p.coeff 1) hch'
-      have hc0 := congrArg (fun p : Polynomial ℝ ↦ p.coeff 0) hch'
+      have hc0' := congrArg (fun p : Polynomial ℝ ↦ p.coeff 0) hch'
       simp only [Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.coeff_C_mul,
-        Polynomial.coeff_X, Polynomial.coeff_C] at hc2 hc1 hc0
-      norm_num at hc2 hc1 hc0
-      have hlam : lam3 ε = -1 - 2 * μ ε := by linarith
-      have hom : μ ε ^ 2 + om ε ^ 2 = 1 + 2 * μ ε + 4 * μ ε ^ 2 := by nlinarith
-      have hcub : 4 * μ ε * (1 + 2 * μ ε + 2 * μ ε ^ 2) = 0 := by nlinarith
-      rcases mul_eq_zero.mp hcub with h4μ | hquad
+        Polynomial.coeff_X, Polynomial.coeff_C] at hc2 hc1 hc0'
+      norm_num at hc2 hc1 hc0'
+      have hlam : lam3 ε = 1 / 4 - 2 * μ ε := by linarith
+      have hom : μ ε ^ 2 + om ε ^ 2 = 1 / 48 - (1 / 2 : ℝ) * μ ε + 4 * μ ε ^ 2 := by
+        rw [hlam] at hc1
+        linarith
+      have hcub : 2 * μ ε * ((2 * μ ε - 1 / 4) ^ 2 + 1 / 48) = 0 := by
+        rw [hlam, hom] at hc0'
+        linarith
+      rcases mul_eq_zero.mp hcub with h2μ | hquad
       · linarith
       · exfalso
-        nlinarith [sq_nonneg (1 + 2 * μ ε)]
+        nlinarith [sq_nonneg (2 * μ ε - 1 / 4)]
     have hconst : HasDerivAt (fun _ : ℝ ↦ (0 : ℝ)) 0 0 := hasDerivAt_const 0 (0 : ℝ)
     exact hμ'.unique (hconst.congr_of_eventuallyEq hev_zero)
 
-/-- Base zero-Hopf linearization `δ^0 ∈ zeroHopfLocus` (`a = 0, b = 1, c = 0`) and linear
-perturbation `ε ↦ erratumZeroHopfPerturb ε` with `a(δ(ε)) = ε`. -/
-@[expose] def erratumZeroHopfLin : LinearizationEntries where
-  b1 := 0
-  b5 := -1
-  b6 := 0
-  c1 := 0
-  c2 := 1
-  c10 := 0
-  d1 := 0
-  d2 := 0
-  d6 := 0
-
-/-- Perturbation curve `ε ↦ δ(ε)` around `erratumZeroHopfLin` with `charpolyCoeffA (δ ε) = ε`. -/
-@[expose] def erratumZeroHopfPerturb (ε : ℝ) : LinearizationEntries where
-  b1 := -ε
-  b5 := -1
-  b6 := 0
-  c1 := 0
-  c2 := 1
-  c10 := 0
-  d1 := 0
-  d2 := 0
-  d6 := 0
-
-/-- **Erratum 3 Counterexample, Part A (`README.md#formalization-notes`, Item 3)**:
-Along `erratumZeroHopfPerturb ε` (`erratumZeroHopfPerturb 0 = erratumZeroHopfLin ∈ zeroHopfLocus`),
-whenever `ε ≠ 0`, the characteristic polynomial does NOT equal
-`(X + C (2 * μ)) * (X^2 - C (2 * μ) * X + C (μ^2 + ω^2))` for ANY `μ, ω : ℝ`, because the
-`X^2`-coefficient of `(jacobianMatrix (erratumZeroHopfPerturb ε)).charpoly` is `ε ≠ 0` while that
-of the source factorization is `0`. -/
+/-- **Discrepancy 3 Counterexample, Part A (`README.md#formalization-notes`, Item 3)**:
+Along the genuine LV-RM equilibrium linearization family `witnessZeroHopfCurve ε`
+(`witnessZeroHopfCurve 0 = witnessZeroHopfLin ∈ zeroHopfLocus` at the isolated boundary
+zero-Hopf equilibrium `witnessZeroHopfEquil`, with `(witnessZeroHopfCoeffCurve ε).IsPositive` and
+`IsEquilibrium (witnessZeroHopfCoeffCurve ε) (witnessZeroHopfEquilCurve ε)` for all
+`ε ∈ (-1 / 2, 1 / 2)`), whenever `ε ≠ 0` and `6 + ε ≠ 0`, the characteristic polynomial does NOT
+equal `(X + C (2 * μ)) * (X^2 - C (2 * μ) * X + C (μ^2 + ω^2))` for ANY `μ, ω : ℝ`, because
+the `X^2`-coefficient of `(jacobianMatrix (witnessZeroHopfCurve ε)).charpoly` is
+`-ε / (3 * (6 + ε)) ≠ 0` while that of the source factorization is `0`. -/
 theorem erratum_th2_factorization_fails_when_a_nonzero :
-    erratumZeroHopfPerturb 0 = erratumZeroHopfLin ∧
-      erratumZeroHopfLin ∈ zeroHopfLocus ∧
-      ∀ {ε : ℝ}, ε ≠ 0 → ∀ (μ ω : ℝ),
-        (jacobianMatrix (erratumZeroHopfPerturb ε)).charpoly ≠
+    witnessZeroHopfCoeff.IsPositive ∧
+      IsZeroHopfEquilibrium witnessZeroHopfCoeff witnessZeroHopfEquil ∧
+      witnessZeroHopfCurve 0 = witnessZeroHopfLin ∧
+      witnessZeroHopfLin ∈ zeroHopfLocus ∧
+      (∀ ε ∈ Set.Ioo (-1 / 2 : ℝ) (1 / 2),
+        (witnessZeroHopfCoeffCurve ε).IsPositive ∧
+          witnessZeroHopfEquilCurve ε ∈ boundaryFaceY ∧
+          IsEquilibrium (witnessZeroHopfCoeffCurve ε) (witnessZeroHopfEquilCurve ε)) ∧
+      ∀ {ε : ℝ}, ε ≠ 0 → 6 + ε ≠ 0 → ∀ (μ ω : ℝ),
+        (jacobianMatrix (witnessZeroHopfCurve ε)).charpoly ≠
           (Polynomial.X + Polynomial.C (2 * μ)) *
             (Polynomial.X ^ 2 - Polynomial.C (2 * μ) * Polynomial.X +
               Polynomial.C (μ ^ 2 + ω ^ 2)) := by
-  refine ⟨?_, ?_, ?_⟩
-  · ext <;> norm_num [erratumZeroHopfPerturb, erratumZeroHopfLin]
-  · rw [mem_zeroHopfLocus_iff]
-    norm_num [erratumZeroHopfLin]
-  · intro ε hε μ ω hfac
+  refine ⟨witnessZeroHopf_isPositive_and_equilibrium.1,
+    witnessZeroHopfEquil_isZeroHopfEquilibrium,
+    (witnessZeroHopfCurve_base_and_coeffs (ε := 0) (by norm_num)).1,
+    witnessZeroHopfLin_mem_zeroHopfLocus.1, ?_, ?_⟩
+  · rintro ε ⟨hlo, hhi⟩
+    have h6 : 6 + ε ≠ 0 := by linarith
+    refine ⟨?_, ?_, (witnessZeroHopfCurve_base_and_coeffs h6).2.1⟩
+    · rw [LVRMCoefficients.isPositive_iff]
+      dsimp only [witnessZeroHopfCoeffCurve]
+      refine ⟨by norm_num, by linarith, by norm_num, by norm_num, by linarith,
+        div_pos (by norm_num) (by linarith), by norm_num, by norm_num⟩
+    · rw [mem_boundaryFaceY_iff]
+      dsimp only [witnessZeroHopfEquilCurve]
+      refine ⟨by norm_num, rfl, by simp; linarith⟩
+  · intro ε hε h6 μ ω hfac
     rw [charpoly_jacobianMatrix_eq] at hfac
-    have ha : charpolyCoeffA (erratumZeroHopfPerturb ε) = ε := by
-      simp [erratumZeroHopfPerturb]
+    have ha : charpolyCoeffA (witnessZeroHopfCurve ε) = -ε / (3 * (6 + ε)) :=
+      (witnessZeroHopfCurve_base_and_coeffs h6).2.2.1
     rw [ha] at hfac
-    have hfac' : Polynomial.X ^ 3 + Polynomial.C ε * Polynomial.X ^ 2 +
-        Polynomial.C (charpolyCoeffB (erratumZeroHopfPerturb ε)) * Polynomial.X +
-        Polynomial.C (charpolyCoeffC (erratumZeroHopfPerturb ε)) =
+    have hfac' : Polynomial.X ^ 3 + Polynomial.C (-ε / (3 * (6 + ε))) * Polynomial.X ^ 2 +
+        Polynomial.C (charpolyCoeffB (witnessZeroHopfCurve ε)) * Polynomial.X +
+        Polynomial.C (charpolyCoeffC (witnessZeroHopfCurve ε)) =
         Polynomial.X ^ 3 + Polynomial.C (0 : ℝ) * Polynomial.X ^ 2 +
         Polynomial.C (ω ^ 2 - 3 * μ ^ 2) * Polynomial.X +
         Polynomial.C (2 * μ * (μ ^ 2 + ω ^ 2)) := by
@@ -955,16 +952,20 @@ theorem erratum_th2_factorization_fails_when_a_nonzero :
     simp only [Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.coeff_C_mul,
       Polynomial.coeff_X, Polynomial.coeff_C] at hc2
     norm_num at hc2
-    exact hε hc2
+    exact hε (hc2.resolve_right h6)
 
-/-- **Erratum 3 Counterexample, Part B (`README.md#formalization-notes`, Item 3)**:
-For the constant perturbation `δ(ε) ≡ erratumZeroHopfLin`, `δ(0) ∈ zeroHopfLocus` and `δ` is
+/-- **Discrepancy 3 Counterexample, Part B (`README.md#formalization-notes`, Item 3)**:
+For the constant LV-RM perturbation `δ(ε) ≡ witnessZeroHopfLin` at the isolated boundary zero-Hopf
+equilibrium `(witnessZeroHopfCoeff, witnessZeroHopfEquil)`, `δ(0) ∈ zeroHopfLocus` and `δ` is
 continuous at `0`, yet every differentiable root branch `μ` factoring
 `(jacobianMatrix (δ ε)).charpoly = (X - C (lam3 ε)) * ((X - C (μ ε))^2 + C (om ε ^ 2))` near
 `0` has `μ'(0) = 0` (disproving the unconditional `μ'(0) ≠ 0` claim in Theorem `th2`). -/
 theorem erratum_th2_constant_perturbation_zero_deriv :
-    let δ : ℝ → LinearizationEntries := fun _ ↦ erratumZeroHopfLin
-    δ 0 ∈ zeroHopfLocus ∧
+    let δ : ℝ → LinearizationEntries :=
+      fun _ ↦ lvrmLinearizationAt witnessZeroHopfCoeff witnessZeroHopfEquil
+    witnessZeroHopfCoeff.IsPositive ∧
+      IsZeroHopfEquilibrium witnessZeroHopfCoeff witnessZeroHopfEquil ∧
+      δ 0 ∈ zeroHopfLocus ∧
       LinearizationEntries.ContinuousAt δ 0 ∧
       ∀ {U : Set ℝ} {μ om lam3 : ℝ → ℝ} {μ' : ℝ},
         U ∈ 𝓝 (0 : ℝ) →
@@ -975,9 +976,9 @@ theorem erratum_th2_constant_perturbation_zero_deriv :
         HasDerivAt μ μ' 0 →
         μ' = 0 := by
   intro δ
-  refine ⟨?_, ?_, ?_⟩
-  · rw [mem_zeroHopfLocus_iff]
-    norm_num [δ, erratumZeroHopfLin]
+  rcases witnessZeroHopfLin_mem_zeroHopfLocus with ⟨hmem, ha0, hb0, hc0⟩
+  refine ⟨witnessZeroHopf_isPositive_and_equilibrium.1,
+    witnessZeroHopfEquil_isZeroHopfEquilibrium, hmem, ?_, ?_⟩
   · rw [LinearizationEntries.continuousAt_iff]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> exact continuousAt_const
   · intro U μ om lam3 μ' hU hfac hμ'
@@ -985,12 +986,12 @@ theorem erratum_th2_constant_perturbation_zero_deriv :
       filter_upwards [hU] with ε hε
       have hch := hfac ε hε
       rw [charpoly_jacobianMatrix_eq] at hch
-      have ha : charpolyCoeffA (δ ε) = 0 := by norm_num [δ, erratumZeroHopfLin]
-      have hb : charpolyCoeffB (δ ε) = 1 := by norm_num [δ, erratumZeroHopfLin]
-      have hc : charpolyCoeffC (δ ε) = 0 := by norm_num [δ, erratumZeroHopfLin]
+      have ha : charpolyCoeffA (δ ε) = 0 := ha0
+      have hb : charpolyCoeffB (δ ε) = 1 / 9 := hb0
+      have hc : charpolyCoeffC (δ ε) = 0 := hc0
       rw [ha, hb, hc] at hch
       have hch' : Polynomial.X ^ 3 + Polynomial.C (0 : ℝ) * Polynomial.X ^ 2 +
-          Polynomial.C (1 : ℝ) * Polynomial.X + Polynomial.C (0 : ℝ) =
+          Polynomial.C (1 / 9 : ℝ) * Polynomial.X + Polynomial.C (0 : ℝ) =
           Polynomial.X ^ 3 + Polynomial.C (-2 * μ ε - lam3 ε) * Polynomial.X ^ 2 +
           Polynomial.C (μ ε ^ 2 + om ε ^ 2 + 2 * μ ε * lam3 ε) * Polynomial.X +
           Polynomial.C (-lam3 ε * (μ ε ^ 2 + om ε ^ 2)) := by
@@ -999,19 +1000,277 @@ theorem erratum_th2_constant_perturbation_zero_deriv :
         ring
       have hc2 := congrArg (fun p : Polynomial ℝ ↦ p.coeff 2) hch'
       have hc1 := congrArg (fun p : Polynomial ℝ ↦ p.coeff 1) hch'
-      have hc0 := congrArg (fun p : Polynomial ℝ ↦ p.coeff 0) hch'
+      have hc0' := congrArg (fun p : Polynomial ℝ ↦ p.coeff 0) hch'
       simp only [Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.coeff_C_mul,
-        Polynomial.coeff_X, Polynomial.coeff_C] at hc2 hc1 hc0
-      norm_num at hc2 hc1 hc0
+        Polynomial.coeff_X, Polynomial.coeff_C] at hc2 hc1 hc0'
+      norm_num at hc2 hc1 hc0'
       have hlam : lam3 ε = -2 * μ ε := by linarith
-      have hom : μ ε ^ 2 + om ε ^ 2 = 1 + 4 * μ ε ^ 2 := by
+      have hom : μ ε ^ 2 + om ε ^ 2 = 1 / 9 + 4 * μ ε ^ 2 := by
         rw [hlam] at hc1
         linarith
-      rcases hc0 with hlam0 | hom0
+      rcases hc0' with hlam0 | hom0
       · linarith
       · exfalso
         nlinarith [sq_nonneg (μ ε)]
     have hconst : HasDerivAt (fun _ : ℝ ↦ (0 : ℝ)) 0 0 := hasDerivAt_const 0 (0 : ℝ)
     exact hμ'.unique (hconst.congr_of_eventuallyEq hev_zero)
+
+/-- **Witness for `b = -1` Zero-Hopf Rescaling Conjugacy (Eq. (45))**:
+For `a₁ = 3`, `c₁ = 1`, `c₃ = -1` (`c₁ * c₃ = -1 < 0`, so `a = 3` and `b = -1`, Type III),
+the explicit ray `t ↦ ((2 / 3) * (1 + t)⁻¹, -(1 / 3) * (1 + t)⁻¹)` on `Set.Ioi (-1)` solves
+`zeroHopfUnrescaledField 3 1 (-1)`, and its `zeroHopfRescale 1 (-1)` image solves
+`zeroHopfNormalFormField 3 (-1)` via `zeroHopfNormalFormField_rescaled`. -/
+theorem witnessZeroHopfRescale_neg_branch :
+    let rz : ℝ → ℝ × ℝ := fun t ↦ ((2 / 3 : ℝ) * (1 + t)⁻¹, -(1 / 3 : ℝ) * (1 + t)⁻¹)
+    IsIntegralCurveOn rz (fun _ ↦ zeroHopfUnrescaledField 3 1 (-1)) (Set.Ioi (-1)) ∧
+      IsIntegralCurveOn (fun t ↦ zeroHopfRescale 1 (-1) (rz t))
+        (fun _ ↦ zeroHopfNormalFormField 3 (-1)) (Set.Ioi (-1)) ∧
+      ZeroHopfCatalogType.typeIII.Matches (-3 / (-1 : ℝ))
+        ((-1 / |(-1 : ℝ)|) * (1 / |(1 : ℝ)|)) := by
+  intro rz
+  have hcurve : IsIntegralCurveOn rz (fun _ ↦ zeroHopfUnrescaledField 3 1 (-1)) (Set.Ioi (-1)) := by
+    intro t ht
+    have h1t : 1 + t ≠ 0 := by linarith [Set.mem_Ioi.mp ht]
+    have hd1 : HasDerivAt (fun τ ↦ 1 + τ) 1 t := by
+      simpa using (hasDerivAt_id t).const_add (1 : ℝ)
+    have hd_inv : HasDerivAt (fun τ ↦ (1 + τ)⁻¹) (-((1 + t)⁻¹ ^ 2)) t := by
+      convert (hasDerivAt_inv h1t).comp t hd1 using 1
+      · funext τ; rfl
+      · field_simp [h1t]
+    have hd_pair : HasDerivAt rz
+        ((2 / 3 : ℝ) * -((1 + t)⁻¹ ^ 2), -(1 / 3 : ℝ) * -((1 + t)⁻¹ ^ 2)) t :=
+      (hd_inv.const_mul (2 / 3 : ℝ)).prodMk (hd_inv.const_mul (-(1 / 3 : ℝ)))
+    have hval : ((2 / 3 : ℝ) * -((1 + t)⁻¹ ^ 2), -(1 / 3 : ℝ) * -((1 + t)⁻¹ ^ 2)) =
+        zeroHopfUnrescaledField 3 1 (-1) (rz t) := by
+      ext <;> simp [rz, zeroHopfUnrescaledField_apply] <;> field_simp [h1t]; ring
+    rw [hval] at hd_pair
+    exact hd_pair.hasDerivWithinAt
+  have hrescaled := (zeroHopfNormalFormField_rescaled (a₁ := 3) (c₁ := 1) (c₃ := -1)
+    (by norm_num) (by norm_num) rz (Set.Ioi (-1))).mp hcurve
+  have hnorm : ((-3 / (-1 : ℝ) : ℝ), ((-1 : ℝ) / |(-1 : ℝ)|) * ((1 : ℝ) / |(1 : ℝ)|)) =
+      (3, -1) := by norm_num
+  have hrescaled' : IsIntegralCurveOn (fun t ↦ zeroHopfRescale 1 (-1) (rz t))
+      (fun _ ↦ zeroHopfNormalFormField 3 (-1)) (Set.Ioi (-1)) := by
+    simpa [hnorm] using hrescaled
+  refine ⟨hcurve, hrescaled', ?_⟩
+  norm_num
+
+/-- **Discrepancy 5 Counterexample (`README.md#formalization-notes`, Item 5)**:
+Without absolute values inside the square root, the literal rescaling
+`T(r, z) = (-√(c₁ c₃) r, -c₃ z)` written in `RO_LV-RM.tex` L786 degenerates whenever
+`c₁ * c₃ < 0` (e.g. `c₁ = 1, c₃ = -1`): `T(r, z) = (0, z)` collapses the `r`-coordinate to `0`,
+fails invertibility (`T(1, 0) = T(2, 0) = (0, 0)`), and fails the `b = -1` conjugacy of
+Eq. (45) (`zeroHopfNormalFormField 1 (-1) (T(1, 0)) = (0, 0) ≠ (0, 1) = T(0, 1)`). -/
+theorem erratum_zeroHopfRescale_neg_product_collapses :
+    let T : ℝ → ℝ → ℝ × ℝ → ℝ × ℝ := fun c₁ c₃ rz ↦ (-Real.sqrt (c₁ * c₃) * rz.1, -c₃ * rz.2)
+    (∀ (c₁ c₃ : ℝ), c₁ * c₃ < 0 → ∀ rz : ℝ × ℝ, (T c₁ c₃ rz).1 = 0) ∧
+      T 1 (-1) (1, 0) = T 1 (-1) (2, 0) ∧
+      zeroHopfNormalFormField 1 (-1) (T 1 (-1) (1, 0)) ≠
+        T 1 (-1) (zeroHopfUnrescaledField 1 1 (-1) (1, 0)) := by
+  intro T
+  have hsq : Real.sqrt ((1 : ℝ) * -1) = 0 := Real.sqrt_eq_zero_of_nonpos (by norm_num)
+  refine ⟨fun c₁ c₃ hneg rz ↦ ?_, ?_, ?_⟩
+  · simp [T, Real.sqrt_eq_zero_of_nonpos hneg.le]
+  · simp [T, show Real.sqrt (-1 : ℝ) = 0 from by simpa using hsq]
+  · simp [T, zeroHopfNormalFormField_apply, zeroHopfUnrescaledField_apply,
+      show Real.sqrt (-1 : ℝ) = 0 from by simpa using hsq]
+
+/-- Strictly positive parameter vector realizing a singular triple-root interior equilibrium where
+`cardanoP = 0` and `cardanoQ = 0` (so the radical denominator `w` in Eq. (8) vanishes). -/
+@[expose] def witnessTripleRootCoeff : LVRMCoefficients where
+  a := 9
+  b := 9
+  c := 500 / 27
+  d := 500 / 27
+  mu := 50 / 243
+  nu := 50 / 243
+  alpha := 1
+  beta := 1
+
+/-- Definitional formula for `witnessTripleRootCoeff`. -/
+lemma witnessTripleRootCoeff_def :
+    witnessTripleRootCoeff =
+      { a := 9, b := 9, c := 500 / 27, d := 500 / 27,
+        mu := 50 / 243, nu := 50 / 243, alpha := 1, beta := 1 } :=
+  rfl
+
+/-- Strictly positive coexistence equilibrium `(7 / 27, 100 / 81, 100 / 81)` for
+`witnessTripleRootCoeff`. -/
+@[expose] def witnessTripleRootEquil : Fin 3 → ℝ :=
+  ![7 / 27, 100 / 81, 100 / 81]
+
+/-- Definitional formula for `witnessTripleRootEquil`. -/
+lemma witnessTripleRootEquil_def : witnessTripleRootEquil = ![7 / 27, 100 / 81, 100 / 81] :=
+  rfl
+
+/-- **Singular Cardano Triple-Root Witness**:
+`witnessTripleRootEquil` is a strictly positive coexistence equilibrium of `witnessTripleRootCoeff`
+at which `cardanoP = 0` and `cardanoQ = 0`, so the Eq. (8) denominator
+`w = ³√(√(4 P^3 + Q^2) + Q)` vanishes while `cardanoRootX` (and
+`cardanoX_tripleRoot_of_P_Q_eq_zero`) recovers `7 / 27` without `0 / 0` division. -/
+theorem witnessTripleRoot_isStrictPositiveEquilibrium_and_singular :
+    witnessTripleRootCoeff.IsPositive ∧
+      IsStrictPositiveEquilibrium witnessTripleRootCoeff witnessTripleRootEquil ∧
+      cardanoP witnessTripleRootCoeff = 0 ∧
+      cardanoQ witnessTripleRootCoeff = 0 ∧
+      Real.signedCbrt (Real.sqrt (4 * cardanoP witnessTripleRootCoeff ^ 3 +
+        cardanoQ witnessTripleRootCoeff ^ 2) + cardanoQ witnessTripleRootCoeff) = 0 ∧
+      cardanoRootX witnessTripleRootCoeff = witnessTripleRootEquil 0 := by
+  have hP : cardanoP witnessTripleRootCoeff = 0 := by
+    rw [cardanoP_eq]
+    norm_num [witnessTripleRootCoeff_def]
+  have hQ : cardanoQ witnessTripleRootCoeff = 0 := by
+    rw [cardanoQ_eq (by norm_num [witnessTripleRootCoeff_def])]
+    norm_num [witnessTripleRootCoeff_def]
+  have hw0 : Real.signedCbrt (Real.sqrt (4 * cardanoP witnessTripleRootCoeff ^ 3 +
+      cardanoQ witnessTripleRootCoeff ^ 2) + cardanoQ witnessTripleRootCoeff) = 0 := by
+    simp [hP, hQ]
+  have hroot : cardanoRootX witnessTripleRootCoeff = witnessTripleRootEquil 0 := by
+    have htri := (cardanoX_tripleRoot_of_P_Q_eq_zero
+      (φ := witnessTripleRootCoeff) (by norm_num [witnessTripleRootCoeff_def])
+      (by norm_num [witnessTripleRootCoeff_def]) (by norm_num [witnessTripleRootCoeff_def])
+      (by norm_num [witnessTripleRootCoeff_def]) hP hQ).1
+    rw [htri]
+    norm_num [witnessTripleRootCoeff_def, witnessTripleRootEquil_def]
+  refine ⟨?_, ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, hP, hQ, hw0, hroot⟩
+  · rw [LVRMCoefficients.isPositive_iff]
+    norm_num [witnessTripleRootCoeff_def]
+  · norm_num [witnessTripleRootCoeff_def, witnessTripleRootEquil_def]
+  · norm_num [witnessTripleRootCoeff_def, witnessTripleRootEquil_def]
+  · ext i
+    fin_cases i <;> norm_num [witnessTripleRootCoeff_def, witnessTripleRootEquil_def]
+  · intro i
+    fin_cases i <;> norm_num [witnessTripleRootEquil_def]
+
+/-- Strictly positive parameter vector realizing a Region I cubic root with `rationalZ < 0`. -/
+@[expose] def witnessRegionINegativeZCoeff : LVRMCoefficients where
+  a := 2
+  b := 3
+  c := 1
+  d := 10
+  mu := 7 / 8
+  nu := 1 / 2
+  alpha := 1
+  beta := 1
+
+/-- **Region I Single-Coordinate Witness (`RO_LV-RM.tex`, L210–223)**:
+For `φ = witnessRegionINegativeZCoeff` (`φ.IsPositive`) and `X = 1 / 2`, `(φ, 1 / 2)` satisfies
+`InRegionI φ (1 / 2)` and solves the equilibrium cubic (`rationalY φ (1 / 2) = 3 / 2 ≥ 0`), yet
+`rationalZ φ (1 / 2) = -5 / 8 < 0`—demonstrating that Region I guarantees only `0 ≤ rationalY`
+rather than full positive coexistence `(X^*, Y^*, Z^*) ≥ 0`. -/
+theorem witnessRegionI_negative_rationalZ :
+    witnessRegionINegativeZCoeff.IsPositive ∧
+      InRegionI witnessRegionINegativeZCoeff (1 / 2) ∧
+      equilCubicC3 witnessRegionINegativeZCoeff * (1 / 2 : ℝ) ^ 3 +
+        equilCubicC2 witnessRegionINegativeZCoeff * (1 / 2 : ℝ) ^ 2 +
+        equilCubicC1 witnessRegionINegativeZCoeff * (1 / 2 : ℝ) +
+        equilCubicC0 witnessRegionINegativeZCoeff = 0 ∧
+      0 ≤ rationalY witnessRegionINegativeZCoeff (1 / 2) ∧
+      rationalZ witnessRegionINegativeZCoeff (1 / 2) < 0 := by
+  have hpos : witnessRegionINegativeZCoeff.IsPositive := by
+    rw [LVRMCoefficients.isPositive_iff]
+    norm_num [witnessRegionINegativeZCoeff]
+  have hreg : InRegionI witnessRegionINegativeZCoeff (1 / 2) := by
+    rw [inRegionI_iff]
+    refine ⟨by norm_num [witnessRegionINegativeZCoeff],
+      by norm_num [witnessRegionINegativeZCoeff],
+      by norm_num [witnessRegionINegativeZCoeff],
+      by norm_num [witnessRegionINegativeZCoeff],
+      by norm_num, ?_⟩
+    have hrad :
+        (witnessRegionINegativeZCoeff.alpha * witnessRegionINegativeZCoeff.a ^ 2 *
+          witnessRegionINegativeZCoeff.d +
+          4 * witnessRegionINegativeZCoeff.a ^ 2 * witnessRegionINegativeZCoeff.mu *
+            witnessRegionINegativeZCoeff.nu -
+          4 * witnessRegionINegativeZCoeff.a * witnessRegionINegativeZCoeff.b *
+            witnessRegionINegativeZCoeff.mu * witnessRegionINegativeZCoeff.nu -
+          4 * witnessRegionINegativeZCoeff.a * witnessRegionINegativeZCoeff.c *
+            witnessRegionINegativeZCoeff.nu +
+          2 * witnessRegionINegativeZCoeff.alpha * witnessRegionINegativeZCoeff.a *
+            witnessRegionINegativeZCoeff.d +
+          4 * witnessRegionINegativeZCoeff.a * witnessRegionINegativeZCoeff.d *
+            witnessRegionINegativeZCoeff.mu +
+          witnessRegionINegativeZCoeff.alpha * witnessRegionINegativeZCoeff.d) /
+          (witnessRegionINegativeZCoeff.a ^ 2 * witnessRegionINegativeZCoeff.alpha *
+            witnessRegionINegativeZCoeff.d) = 61 / 16 := by
+      norm_num [witnessRegionINegativeZCoeff]
+    have hsqrt : (1 / 2 : ℝ) ≤ Real.sqrt (61 / 16) := by
+      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+      exact Real.sqrt_le_sqrt (by norm_num)
+    rw [hrad]
+    have ha1 : (witnessRegionINegativeZCoeff.a - 1) / (2 * witnessRegionINegativeZCoeff.a) =
+        (1 / 4 : ℝ) := by
+      norm_num [witnessRegionINegativeZCoeff]
+    rw [ha1]
+    linarith
+  refine ⟨hpos, hreg, ?_, ?_, ?_⟩
+  · norm_num [witnessRegionINegativeZCoeff]
+  · norm_num [witnessRegionINegativeZCoeff]
+  · norm_num [witnessRegionINegativeZCoeff]
+
+/-- Strictly positive parameter vector realizing a Region II cubic root with `rationalY < 0`. -/
+@[expose] def witnessRegionIINegativeYCoeff : LVRMCoefficients where
+  a := 3
+  b := 2
+  c := 10
+  d := 1
+  mu := 1 / 2
+  nu := 7 / 8
+  alpha := 1
+  beta := 1
+
+/-- **Region II Single-Coordinate Witness (`RO_LV-RM.tex`, L210–223)**:
+Symmetrically, for `φ = witnessRegionIINegativeYCoeff` (`φ.IsPositive`) and `X = 1 / 2`,
+`(φ, 1 / 2)` satisfies `InRegionII φ (1 / 2)` and solves the equilibrium cubic
+(`rationalZ φ (1 / 2) = 3 / 2 ≥ 0`), yet `rationalY φ (1 / 2) = -5 / 8 < 0`. -/
+theorem witnessRegionII_negative_rationalY :
+    witnessRegionIINegativeYCoeff.IsPositive ∧
+      InRegionII witnessRegionIINegativeYCoeff (1 / 2) ∧
+      equilCubicC3 witnessRegionIINegativeYCoeff * (1 / 2 : ℝ) ^ 3 +
+        equilCubicC2 witnessRegionIINegativeYCoeff * (1 / 2 : ℝ) ^ 2 +
+        equilCubicC1 witnessRegionIINegativeYCoeff * (1 / 2 : ℝ) +
+        equilCubicC0 witnessRegionIINegativeYCoeff = 0 ∧
+      0 ≤ rationalZ witnessRegionIINegativeYCoeff (1 / 2) ∧
+      rationalY witnessRegionIINegativeYCoeff (1 / 2) < 0 := by
+  have hpos : witnessRegionIINegativeYCoeff.IsPositive := by
+    rw [LVRMCoefficients.isPositive_iff]
+    norm_num [witnessRegionIINegativeYCoeff]
+  have hreg : InRegionII witnessRegionIINegativeYCoeff (1 / 2) := by
+    rw [inRegionII_iff]
+    refine ⟨by norm_num [witnessRegionIINegativeYCoeff],
+      by norm_num [witnessRegionIINegativeYCoeff],
+      by norm_num [witnessRegionIINegativeYCoeff],
+      by norm_num [witnessRegionIINegativeYCoeff],
+      by norm_num, ?_⟩
+    have hrad :
+        (-4 * witnessRegionIINegativeYCoeff.a * witnessRegionIINegativeYCoeff.b *
+          witnessRegionIINegativeYCoeff.mu * witnessRegionIINegativeYCoeff.nu +
+          witnessRegionIINegativeYCoeff.beta * witnessRegionIINegativeYCoeff.b ^ 2 *
+            witnessRegionIINegativeYCoeff.c +
+          4 * witnessRegionIINegativeYCoeff.b ^ 2 * witnessRegionIINegativeYCoeff.mu *
+            witnessRegionIINegativeYCoeff.nu +
+          2 * witnessRegionIINegativeYCoeff.beta * witnessRegionIINegativeYCoeff.b *
+            witnessRegionIINegativeYCoeff.c +
+          4 * witnessRegionIINegativeYCoeff.b * witnessRegionIINegativeYCoeff.c *
+            witnessRegionIINegativeYCoeff.nu -
+          4 * witnessRegionIINegativeYCoeff.b * witnessRegionIINegativeYCoeff.d *
+            witnessRegionIINegativeYCoeff.mu +
+          witnessRegionIINegativeYCoeff.beta * witnessRegionIINegativeYCoeff.c) /
+          (witnessRegionIINegativeYCoeff.b ^ 2 * witnessRegionIINegativeYCoeff.beta *
+            witnessRegionIINegativeYCoeff.c) = 61 / 16 := by
+      norm_num [witnessRegionIINegativeYCoeff]
+    have hsqrt : (1 / 2 : ℝ) ≤ Real.sqrt (61 / 16) := by
+      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+      exact Real.sqrt_le_sqrt (by norm_num)
+    rw [hrad]
+    have hb1 : (witnessRegionIINegativeYCoeff.b - 1) / (2 * witnessRegionIINegativeYCoeff.b) =
+        (1 / 4 : ℝ) := by
+      norm_num [witnessRegionIINegativeYCoeff]
+    rw [hb1]
+    linarith
+  refine ⟨hpos, hreg, ?_, ?_, ?_⟩
+  · norm_num [witnessRegionIINegativeYCoeff]
+  · norm_num [witnessRegionIINegativeYCoeff]
+  · norm_num [witnessRegionIINegativeYCoeff]
 
 end Papers.arxiv_2212_07630

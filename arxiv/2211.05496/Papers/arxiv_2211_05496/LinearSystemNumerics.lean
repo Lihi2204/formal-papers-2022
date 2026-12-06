@@ -39,7 +39,7 @@ Gaussian and uniform perturbations (Section 5.1):
    uniform mesh, operator-norm propagator Lipschitz bounds, order-$1$ local truncation defect
    Lipschitz bound `Papers.arxiv_2211_05496.hasCoarseDefectBound_linearForwardEuler` with
    explicit constant `Papers.arxiv_2211_05496.linearEulerDefectConst`, explicit matrix witnesses
-   for both $B < 1$ and $B \ge 1$ regimes at $\Delta T = 1 / 10$, and typographical errata
+   for both $B < 1$ and $B \ge 1$ regimes at $\Delta T = 1 / 10$, and typographical discrepancy
    witnesses for Section 5.1.
 3. **Scaled Gaussian and uniform state-independent perturbations**:
    `Papers.arxiv_2211_05496.scaledGaussianNoise` and
@@ -72,8 +72,8 @@ Gaussian and uniform perturbations (Section 5.1):
   `Papers.arxiv_2211_05496.exists_linearForwardEuler_one_le_spararealConstB`: linear propagator
   stability, order-$1$ coarse defect bound, and $B < 1$ / $B \ge 1$ regime witnesses.
 - `Papers.arxiv_2211_05496.meshStep_two_twenty`,
-  `Papers.arxiv_2211_05496.exists_matrix_exp_mulVec_ne_vecMul`: Section 5.1 typographical errata
-  witnesses.
+  `Papers.arxiv_2211_05496.exists_matrix_exp_mulVec_ne_vecMul`: Section 5.1 typographical
+  discrepancy witnesses.
 - `Papers.arxiv_2211_05496.scaledGaussianNoise`, `Papers.arxiv_2211_05496.scaledUniformNoise`,
   `Papers.arxiv_2211_05496.hasBoundedMoments_scaledUniformNoise`,
   `Papers.arxiv_2211_05496.hasBoundedMoments_scaledGaussianNoise_two`,
@@ -92,14 +92,14 @@ Gaussian and uniform perturbations (Section 5.1):
 
 ## Source correspondence
 
--  (`2_Parareal.tex:7–15`):
+- Eq. (2.1) (`2_Parareal.tex:7–15`):
   `Papers.arxiv_2211_05496.autonomousODESolution`,
   `Papers.arxiv_2211_05496.hasDerivAt_autonomousODESolution`,
   `Papers.arxiv_2211_05496.isIntegralCurveOn_autonomousODESolution`,
   `Papers.arxiv_2211_05496.eq_autonomousODESolution_of_isIntegralCurveOn`,
   `Papers.arxiv_2211_05496.isExactFlowOn_autonomousODESolution`,
   `Papers.arxiv_2211_05496.hasPropagatorLipschitz_flowOfLipschitz`.
-- ,  (`5_Numerics.tex:80–98`):
+- Section 5.1, Eq. (5.1) (`5_Numerics.tex:80–98`):
   `Papers.arxiv_2211_05496.linearODESolution`, `Papers.arxiv_2211_05496.linearExactFlow`,
   `Papers.arxiv_2211_05496.linearForwardEuler`, `Papers.arxiv_2211_05496.linearODESolution_add`,
   `Papers.arxiv_2211_05496.linearForwardEuler_eq_forwardEulerStep`,
@@ -112,7 +112,7 @@ Gaussian and uniform perturbations (Section 5.1):
   `Papers.arxiv_2211_05496.hasCoarseDefectBound_linearForwardEuler`,
   `Papers.arxiv_2211_05496.exists_linearForwardEuler_spararealConstB_lt_one`,
   `Papers.arxiv_2211_05496.exists_linearForwardEuler_one_le_spararealConstB`.
--  (`5_Numerics.tex:88–90, 96, 107–109`):
+- Eq. (5.2) (`5_Numerics.tex:88–90, 96, 107–109`):
   `Papers.arxiv_2211_05496.scaledGaussianNoise`, `Papers.arxiv_2211_05496.scaledUniformNoise`,
   `Papers.arxiv_2211_05496.hasBoundedMoments_scaledUniformNoise`,
   `Papers.arxiv_2211_05496.hasBoundedMoments_scaledGaussianNoise_two`,
@@ -226,7 +226,7 @@ theorem hasPropagatorLipschitz_flowOfLipschitz (f : E → E) {K : ℝ≥0} (hf :
 
 end AutonomousLipschitzODE
 
-/-! ### 2. Linear Systems of ODEs, Forward Euler, Stability Regimes, and Section 5.1 Errata -/
+/-! ### 2. Linear Systems of ODEs, Forward Euler, Stability Regimes, and Section 5.1 Typos -/
 
 section LinearODESystem
 

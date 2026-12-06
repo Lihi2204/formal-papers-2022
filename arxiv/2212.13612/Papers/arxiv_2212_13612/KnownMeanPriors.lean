@@ -52,7 +52,7 @@ standard Lean axioms:
 
 ## Formalization Notes
 
-In `arXiv:2212.13612v1`, Theorem 1 (`\label{thm:cs_prec_prior}`, Section 2.1) transposes the shape
+In `arXiv:2212.13612v1`, Theorem 2.1 (Section 2.1) transposes the shape
 updates for $\alpha_1$ and $\alpha_2$ as $\alpha_1 \mapsto \alpha_1 + n(d-1)/2$ and
 $\alpha_2 \mapsto \alpha_2 + n/2$. Because $Y_1 \sim \Gamma(\alpha_1, \lambda_1)$ governs
 $\eta_1 + (d - 1)\eta_2$ (multiplicity $1$) while $Y_2 \sim \Gamma(\alpha_2, \lambda_2)$ governs
@@ -527,7 +527,7 @@ private lemma bayes_posterior_of_withDensity_eq
   rw [heq_int, hwd, smul_smul, ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr hC).ne'
     ENNReal.ofReal_ne_top, one_smul]
 
-/-- **Theorem 1 (`\label{thm:cs_prec_prior}`, Section 2.1)**: conjugate Bayesian update for
+/-- **Theorem 2.1 (Section 2.1)**: conjugate Bayesian update for
 `csGammaLinearPriorMeasure d α₁ α₂ lam₁ lam₂` under `csPrecLikelihood n d S`. -/
 theorem thm_cs_prec_prior {n d : ℕ} (hd : 2 ≤ d) (S : Matrix (Fin d) (Fin d) ℝ)
     {α₁ α₂ lam₁ lam₂ : ℝ} (hα₁ : 0 < α₁) (hα₂ : 0 < α₂) (hlam₁ : 0 < lam₁) (hlam₂ : 0 < lam₂)
@@ -885,7 +885,7 @@ private lemma inverseGammaPDFReal_mul_cov {d : ℕ} (hd : 2 ≤ d)
           (Real.rpow_pos_of_pos hd1_pos α₂).ne']
 
 /-- **Change-of-variables density theorem for $\mathbf{C}_d \mathbf{Z}$** (Appendix A,
-`\label{thm:cs_var_prior}` proof). -/
+Theorem 2.2 proof). -/
 theorem csInvGammaLinearPriorMeasure_eq_withDensity {d : ℕ} (hd : 2 ≤ d)
     {α₁ α₂ lam₁ lam₂ : ℝ} (hα₁ : 0 < α₁) (hα₂ : 0 < α₂) (hlam₁ : 0 < lam₁) (hlam₂ : 0 < lam₂) :
     csInvGammaLinearPriorMeasure d α₁ α₂ lam₁ lam₂ =
@@ -1048,7 +1048,7 @@ theorem csCovLikelihood_mul_csInvGammaLinearPriorPDFReal {n d : ℕ} (hd : 2 ≤
         ring
   · simp [csInvGammaLinearPriorPDFReal_of_not_mem_cone hσ]
 
-/-- **Theorem 2 (`\label{thm:cs_var_prior}`, Section 2.2)**: conjugate Bayesian update for
+/-- **Theorem 2.2 (Section 2.2)**: conjugate Bayesian update for
 `csInvGammaLinearPriorMeasure d α₁ α₂ lam₁ lam₂` under `csCovLikelihood n d S`. -/
 theorem thm_cs_var_prior {n d : ℕ} (hd : 2 ≤ d) (S : Matrix (Fin d) (Fin d) ℝ)
     {α₁ α₂ lam₁ lam₂ : ℝ} (hα₁ : 0 < α₁) (hα₂ : 0 < α₂) (hlam₁ : 0 < lam₁) (hlam₂ : 0 < lam₂)

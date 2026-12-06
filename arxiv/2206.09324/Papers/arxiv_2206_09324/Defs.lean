@@ -45,6 +45,7 @@ variable {n m : Type*}
 
 /-- Block-matrix tensor product $X \otimes Y \in M_n(M_m(\mathbb{C}))$ with $(i, j)$-block
 $X_{ij} Y$. -/
+@[nolint defsWithUnderscore]
 def tensorProd (X : CStarMatrix n n ℂ) (Y : CStarMatrix m m ℂ) :
     CStarMatrix n n (CStarMatrix m m ℂ) :=
   ofMatrix fun i j ↦ X i j • Y
@@ -58,6 +59,7 @@ theorem tensorProd_def (X : CStarMatrix n n ℂ) (Y : CStarMatrix m m ℂ) :
 
 /-- Rank-one ket-bra operator $|\xi\rangle\langle\eta| \in M_n(\mathbb{C})$ with $(i, j)$-entry
 $\xi_i \overline{\eta_j}$. -/
+@[nolint defsWithUnderscore]
 def ketBra (ξ η : n → ℂ) : CStarMatrix n n ℂ := ofMatrix (Matrix.vecMulVec ξ (star η))
 
 /-- Explicit outer-product formula for `ketBra`. -/
@@ -68,6 +70,7 @@ theorem ketBra_def (ξ η : n → ℂ) : ketBra ξ η = ofMatrix (Matrix.vecMulV
 
 /-- Block positivity of $C \in M_n(M_m(\mathbb{C}))$: all separable quadratic forms
 $\langle \xi \otimes \eta, C (\xi \otimes \eta) \rangle$ are nonnegative. -/
+@[nolint defsWithUnderscore]
 def IsBlockPositive [Fintype n] [Fintype m]
     (C : CStarMatrix n n (CStarMatrix m m ℂ)) : Prop :=
   ∀ (ξ : n → ℂ) (η : m → ℂ),
@@ -90,6 +93,7 @@ theorem isBlockPositive_def [Fintype n] [Fintype m]
 
 /-- Predicate asserting that $\varphi : M_n(\mathbb{C}) \to M_m(\mathbb{C})$ is completely positive,
 i.e., lifts to `CStarMatrix n n ℂ →CP CStarMatrix m m ℂ`. -/
+@[nolint defsWithUnderscore]
 def IsCompletelyPositive [Fintype n] [Fintype m]
     (φ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix m m ℂ) : Prop :=
   ∃ ψ : CStarMatrix n n ℂ →CP CStarMatrix m m ℂ, ψ.toLinearMap = φ
@@ -107,6 +111,7 @@ theorem isCompletelyPositive_def [Fintype n] [Fintype m]
 
 /-- Right-conjugation linear map $\mathrm{Ad}_s : M_n(\mathbb{C}) \to M_n(\mathbb{C})$ sending
 $x \mapsto s^* x s$. -/
+@[nolint defsWithUnderscore]
 def adMap [Fintype n] (s : CStarMatrix n n ℂ) :
     CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix n n ℂ :=
   krausLinearMap (fun _ : Unit ↦ s)
@@ -120,6 +125,7 @@ theorem adMap_def [Fintype n] (s : CStarMatrix n n ℂ) :
 
 /-- Generalized Choi matrix $C^S_\varphi = (\mathrm{id}_n \otimes \varphi)(S) \in
 M_n(M_m(\mathbb{C}))$ associated to $S \in M_n(M_n(\mathbb{C}))$. -/
+@[nolint defsWithUnderscore]
 def genChoi (S : CStarMatrix n n (CStarMatrix n n ℂ))
     (φ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix m m ℂ) : CStarMatrix n n (CStarMatrix m m ℂ) :=
   S.map φ
@@ -134,6 +140,7 @@ theorem genChoi_def (S : CStarMatrix n n (CStarMatrix n n ℂ))
 
 /-- Seed matrix $\Sigma_{\mathcal{B}} = \sum_{p \in n \times n} B_p \otimes B_p \in
 M_n(M_n(\mathbb{C}))$ associated to an $(n \times n)$-indexed family $\mathcal{B}$. -/
+@[nolint defsWithUnderscore]
 def basisSigma [Fintype n] (B : (n × n) → CStarMatrix n n ℂ) :
     CStarMatrix n n (CStarMatrix n n ℂ) :=
   ∑ p : n × n, tensorProd (B p) (B p)
@@ -144,6 +151,7 @@ theorem basisSigma_def [Fintype n] (B : (n × n) → CStarMatrix n n ℂ) :
 
 /-- Paulsen–Shultz generalized Choi matrix $C^{\mathcal{B}}_\varphi = \sum_{p \in n \times n}
 B_p \otimes \varphi(B_p) \in M_n(M_m(\mathbb{C}))$. -/
+@[nolint defsWithUnderscore]
 def basisChoi [Fintype n] (B : (n × n) → CStarMatrix n n ℂ)
     (φ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix m m ℂ) : CStarMatrix n n (CStarMatrix m m ℂ) :=
   ∑ p : n × n, tensorProd (B p) (φ (B p))
@@ -156,6 +164,7 @@ theorem basisChoi_def [Fintype n] (B : (n × n) → CStarMatrix n n ℂ)
 /-- Predicate asserting that $S \in M_n(M_n(\mathbb{C}))$ satisfies the Choi correspondence: for
 every $m \ge 1$ and $\varphi : M_n(\mathbb{C}) \to M_m(\mathbb{C})$, $\varphi \in \mathbb{CP} \iff
 0 \le C^S_\varphi$. -/
+@[nolint defsWithUnderscore]
 def SatisfiesChoiCorrespondence [Fintype n]
     (S : CStarMatrix n n (CStarMatrix n n ℂ)) : Prop :=
   ∀ (m : ℕ) [NeZero m] (φ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix (Fin m) (Fin m) ℂ),
@@ -176,6 +185,7 @@ theorem satisfiesChoiCorrespondence_def [Fintype n]
 
 /-- Predicate asserting that $\sigma : M_n(\mathbb{C}) \to M_n(\mathbb{C})$ is a complete order
 isomorphism: a linear bijection with both $\sigma$ and $\sigma^{-1}$ completely positive. -/
+@[nolint defsWithUnderscore]
 def IsCompleteOrderIso [Fintype n]
     (σ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix n n ℂ) : Prop :=
   ∃ e : CStarMatrix n n ℂ ≃ₗ[ℂ] CStarMatrix n n ℂ,
@@ -203,6 +213,7 @@ variable {k n m : Type*} [Fintype k] [Fintype n]
 
 /-- Symmetric $\mathbb{C}$-bilinear matrix pairing $\langle X, Y \rangle =
 \mathrm{Tr}(X Y^{\mathsf{T}})$ on $M_k(\mathbb{C})$. -/
+@[nolint defsWithUnderscore]
 def matrixPairing (X Y : CStarMatrix k k ℂ) : ℂ :=
   (ofMatrix.symm X * (ofMatrix.symm Y).transpose).trace
 
@@ -217,6 +228,7 @@ theorem matrixPairing_eq_sum (X Y : CStarMatrix k k ℂ) :
 
 /-- Bilinear pairing $\langle \varphi, \psi \rangle = \langle C_\varphi, C_\psi \rangle$ on linear
 maps $M_n(\mathbb{C}) \to M_m(\mathbb{C})$. -/
+@[nolint defsWithUnderscore]
 def mapPairing [DecidableEq n] [Fintype m]
     (φ ψ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix m m ℂ) : ℂ :=
   matrixPairing (blockNonUnitalStarAlgEquiv (choiMatrix φ))
@@ -231,6 +243,7 @@ theorem mapPairing_def [DecidableEq n] [Fintype m]
 
 /-- Transpose-dual linear map $\varphi^* : M_m(\mathbb{C}) \to M_n(\mathbb{C})$ characterized by
 $\langle \varphi^*(x), y \rangle = \langle x, \varphi(y) \rangle$. -/
+@[nolint defsWithUnderscore]
 def transposeDual [DecidableEq n] [Fintype m]
     (φ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix m m ℂ) :
     CStarMatrix m m ℂ →ₗ[ℂ] CStarMatrix n n ℂ where
@@ -256,6 +269,7 @@ theorem transposeDual_def [DecidableEq n] [Fintype m]
 
 /-- Dual cone $K^\circ = \{ \varphi \mid \forall \psi \in K,\, 0 \le \langle \varphi, \psi \rangle
 \}$ with respect to `mapPairing`. -/
+@[nolint defsWithUnderscore]
 def dualCone [DecidableEq n] [Fintype m]
     (K : Set (CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix m m ℂ)) :
     Set (CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix m m ℂ) :=
@@ -276,6 +290,7 @@ section PaulsenShultzDefs
 
 /-- Canonical basis of $M_n(\mathbb{C})$ indexed by $n \times n$ consisting of the standard matrix
 units $p \mapsto E_{p_1, p_2}$. -/
+@[nolint defsWithUnderscore]
 def stdUnitsBasis (n : Type*) [Fintype n] :
     Module.Basis (n × n) ℂ (CStarMatrix n n ℂ) :=
   Module.Basis.ofEquivFun
@@ -310,6 +325,7 @@ variable {n : Type*} [Fintype n]
 
 /-- Paulsen–Shultz basis-change map $C_{\mathcal{B}} : M_n(\mathbb{C}) \to M_n(\mathbb{C})$ sending
 each matrix unit $E_{ij}$ to $B_{(i, j)}$. -/
+@[nolint defsWithUnderscore]
 def paulsenShultzC (B : (n × n) → CStarMatrix n n ℂ) :
     CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix n n ℂ :=
   (stdUnitsBasis n).constr ℂ B
@@ -326,6 +342,7 @@ theorem paulsenShultzC_def (B : (n × n) → CStarMatrix n n ℂ) :
 
 /-- Representing $(n \times n) \times (n \times n)$ matrix $[C_{\mathcal{B}}]$ of `paulsenShultzC B`
 with respect to `stdUnitsBasis n`. -/
+@[nolint defsWithUnderscore]
 def paulsenShultzMatrix [DecidableEq n] (B : (n × n) → CStarMatrix n n ℂ) :
     Matrix (n × n) (n × n) ℂ :=
   LinearMap.toMatrix (stdUnitsBasis n) (stdUnitsBasis n) (paulsenShultzC B)
@@ -342,6 +359,7 @@ theorem paulsenShultzMatrix_def [DecidableEq n] (B : (n × n) → CStarMatrix n 
 
 /-- Paulsen–Shultz transposed linear map $C_{\mathcal{B}}^T : M_n(\mathbb{C}) \to M_n(\mathbb{C})$
 whose matrix in `stdUnitsBasis n` is $[C_{\mathcal{B}}]^{\mathsf{T}}$. -/
+@[nolint defsWithUnderscore]
 def paulsenShultzCT [DecidableEq n] (B : (n × n) → CStarMatrix n n ℂ) :
     CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix n n ℂ :=
   Matrix.toLin (stdUnitsBasis n) (stdUnitsBasis n) (paulsenShultzMatrix B).transpose
@@ -367,6 +385,7 @@ theorem paulsenShultzCT_def [DecidableEq n] (B : (n × n) → CStarMatrix n n �
 /-- Paulsen–Shultz operator $M_{\mathcal{B}} = C_{\mathcal{B}} \circ C_{\mathcal{B}}^T :
 M_n(\mathbb{C}) \to M_n(\mathbb{C})$ represented in `stdUnitsBasis n` by
 $[C_{\mathcal{B}}] [C_{\mathcal{B}}]^{\mathsf{T}}$. -/
+@[nolint defsWithUnderscore]
 def paulsenShultzM [DecidableEq n] (B : (n × n) → CStarMatrix n n ℂ) :
     CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix n n ℂ :=
   (paulsenShultzC B).comp (paulsenShultzCT B)

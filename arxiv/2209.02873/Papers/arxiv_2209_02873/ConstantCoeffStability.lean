@@ -27,7 +27,7 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 
 Unconditional Backward Euler and Crank–Nicolson Schur stability for the constant-coefficient
 compact scheme, PDE
-rescaling (`\label{eq:oned_main_equation1}` to `\label{eq:oned_main_equation_2}`), scheme stencil
+rescaling (Eqs. (36)–(37)), scheme stencil
 bridges, boundary-regime witnesses (`dz = 12`, `dz = 2`), and Section 3 errata counterexamples.
 
 ## Main declarations (in `Papers.arxiv_2209_02873`)
@@ -49,16 +49,15 @@ bridges, boundary-regime witnesses (`dz = 12`, `dz = 2`), and Section 3 errata c
 ## Source correspondence
 
 * `revision_1.tex` (`arXiv:2209.02873v1`), Section 3:
-  - `\label{eq:oned_main_equation1}`, `\label{eq:oned_main_equation_2}` ->
-    `constCoeff_pde_rescaling`
-  - `\label{eq:w_B}`, `\label{lemma:stability_B}` -> `isSchurStable_backwardEuler_const`,
+  - Eqs. (36)–(37) -> `constCoeff_pde_rescaling`
+  - Eq. (46), Theorem 11 -> `isSchurStable_backwardEuler_const`,
     `isCompactSchemeStep_backwardEuler_const_iff`
-  - `\label{eq:w}`, `\label{lemma:stability}` -> `isUnit_and_isSchurStable_crankNicolson_const`,
+  - Eq. (53), Theorem 12 -> `isUnit_and_isSchurStable_crankNicolson_const`,
     `isCompactSchemeStep_crankNicolson_const_iff`
 
 ## Formalization Notes
 
-1. `\label{eq:lemma_1}` (line 586) flips to `cos φ - i sin φ` when `B < 0`
+1. Eq. (44) (line 586) flips to `cos φ - i sin φ` when `B < 0`
    (`eq_lemma_1_neg_B_counterexample`).
 2. `X₁` fails row diagonal dominance for `dz ≥ 10` (`constMatX1_not_rowDiagDominant_dz_twelve`).
 3. At the real root of `dz³ - 12 dz² + 72 dz - 144 = 0`, `λ = y₂ / c₂` yields `A = B = 0` as

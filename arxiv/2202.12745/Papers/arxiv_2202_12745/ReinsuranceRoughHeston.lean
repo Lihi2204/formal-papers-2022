@@ -28,37 +28,40 @@ the numerical parameter specification.
 
 ## Main declarations
 
-- `Papers.«arxiv-2202.12745».reinsuranceDiscountShift` and
-  `Papers.«arxiv-2202.12745».reinsuranceDiscountShiftClosed`: Discounted net reinsurance loading
+- `Papers.arxiv_2202_12745.reinsuranceDiscountShift` and
+  `Papers.arxiv_2202_12745.reinsuranceDiscountShiftClosed`: Discounted net reinsurance loading
   shift $D(t)$, its closed form, terminal condition $D(T) = 0$, differential equation
   $D'(t) = r D(t) - c(\eta - \vartheta)$, and `wealthConversion_drift_identity`.
-- `Papers.«arxiv-2202.12745».hestonReinsuranceGenerator`,
-  `Papers.«arxiv-2202.12745».hestonOptimalPi`, `Papers.«arxiv-2202.12745».reinsuranceOptimalQ`, and
-  `Papers.«arxiv-2202.12745».reinsuranceOptimalQNonneg`: Heston reinsurance-investment generator,
+- `Papers.arxiv_2202_12745.hestonReinsuranceGenerator`,
+  `Papers.arxiv_2202_12745.hestonOptimalPi`, `Papers.arxiv_2202_12745.reinsuranceOptimalQ`, and
+  `Papers.arxiv_2202_12745.reinsuranceOptimalQNonneg`: Heston reinsurance-investment generator,
   closed-form optimal controls, quadratic decomposition, and global optimality proofs over
   $\mathbb{R} \times \mathbb{R}$ and $[0, \infty) \times \mathbb{R}$.
-- `Papers.«arxiv-2202.12745».fractionalKernel`, `Papers.«arxiv-2202.12745».laplaceSpectralDensity`,
-  and `Papers.«arxiv-2202.12745».fractionalKernel_eq_laplace_integral`: Fractional kernel
+- `Papers.arxiv_2202_12745.fractionalKernel`, `Papers.arxiv_2202_12745.laplaceSpectralDensity`,
+  and `Papers.arxiv_2202_12745.fractionalKernel_eq_laplace_integral`: Fractional kernel
   $K(t) = t^{\alpha - 1} / \Gamma(\alpha)$ and proof of its Laplace transform representation for
   $0 < \alpha < 1$ and $t > 0$.
-- `Papers.«arxiv-2202.12745».smoothedKernel`, `Papers.«arxiv-2202.12745».roughVarianceLift`,
-  `Papers.«arxiv-2202.12745».roughHestonReinsuranceGenerator`,
-  `Papers.«arxiv-2202.12745».roughHestonOptimalPi`, and
-  `Papers.«arxiv-2202.12745».roughHestonOptimalQ`: Multi-factor Markovian lift of the rough
+- `Papers.arxiv_2202_12745.smoothedKernel`, `Papers.arxiv_2202_12745.roughVarianceLift`,
+  `Papers.arxiv_2202_12745.roughHestonReinsuranceGenerator`,
+  `Papers.arxiv_2202_12745.roughHestonOptimalPi`, and
+  `Papers.arxiv_2202_12745.roughHestonOptimalQ`: Multi-factor Markovian lift of the rough
   Heston model, its infinitesimal generator, and global optimality of the closed-form feedback
   controls.
-- `Papers.«arxiv-2202.12745».roughHestonBackwardCoeffs` and
-  `Papers.«arxiv-2202.12745».example32Params`: Multi-dimensional delta-family backward recursion
-  and calibrated numerical parameters with no-arbitrage verification ($\eta < \vartheta$).
+- `Papers.arxiv_2202_12745.roughHestonBackwardCoeffs`,
+  `Papers.arxiv_2202_12745.example32_no_arbitrage`, and
+  `Papers.arxiv_2202_12745.example32_initial_converted_wealth`: Multi-dimensional delta-family
+  backward recursion and calibrated numerical parameters with no-arbitrage verification
+  ($\eta < \vartheta$).
 
 ## Source correspondence
 
 - `Cui-Ma-HJB-ver8.1.tex`, Section 3.2, Equations (3.13)–(3.20):
   surplus and wealth processes (Equation (3.13)), wealth conversion transformation and
   converted wealth SDE (Equations (3.15)–(3.16)), Heston reinsurance-investment
-  generator and optimal strategies, fractional kernel Laplace representation, multi-factor rough
-  Heston approximation (Equations (3.17)–(3.18)), multi-factor generator and closed-form optimal
-  controls, Algorithm 4 (Equations (3.19)–(3.20)), and Example 3.2.
+  generator (with `r * x * fx` restored from Equation (3.15)) and optimal strategies, fractional
+  kernel Laplace representation, multi-factor rough Heston approximation (Equations (3.17)–(3.18)),
+  multi-factor generator and closed-form optimal controls, Algorithm 4 (Equations (3.19)–(3.20)),
+  and Example 3.2.
 -/
 
 public section
@@ -181,15 +184,31 @@ end WealthConversion
 
 section HestonReinsurance
 
-/-- Infinitesimal generator of the converted Heston reinsurance-investment process acting on
-partial derivatives `(fx, fv, fxx, fvv, fxv)` at state `(x, v)` and controls `(q, pi)`. -/
+/-- Infinitesimal generator of the converted Heston reinsurance-investment process (Equation (3.15))
+acting on partial derivatives `(fx, fv, fxx, fvv, fxv)` at state `(x, v)` and controls `(q, pi)`,
+including the risk-free wealth drift term `r * x * fx` from Equation (3.15). -/
 @[expose] def hestonReinsuranceGenerator
-    (lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv : ℝ) : ℝ :=
-  (lam * pi * v + c * vartheta * q) * x * fx
+    (r lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv : ℝ) : ℝ :=
+  (r + lam * pi * v + c * vartheta * q) * x * fx
     + kappa * (theta - v) * fv
     + (sigma ^ 2 * v / 2) * fvv
     + ((pi ^ 2 * v + b ^ 2 * q ^ 2) * x ^ 2 / 2) * fxx
     + rho * pi * sigma * x * v * fxv
+
+/-- Literal display of the Section 3.2 Heston reinsurance generator omitting `r * x * fx`, which
+differs from `hestonReinsuranceGenerator` by `r * x * fx` (recorded in
+`README.md#formalization-notes`). -/
+theorem hestonReinsuranceGenerator_sub_uncorrected
+    (r lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv : ℝ) :
+    hestonReinsuranceGenerator r lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv -
+      ((lam * pi * v + c * vartheta * q) * x * fx
+        + kappa * (theta - v) * fv
+        + (sigma ^ 2 * v / 2) * fvv
+        + ((pi ^ 2 * v + b ^ 2 * q ^ 2) * x ^ 2 / 2) * fxx
+        + rho * pi * sigma * x * v * fxv) =
+      r * x * fx := by
+  unfold hestonReinsuranceGenerator
+  ring
 
 /-- Closed-form optimal risky-asset investment fraction `pi*` under the Heston model. -/
 @[expose] def hestonOptimalPi (lam sigma rho x fx fxx fxv : ℝ) : ℝ :=
@@ -208,10 +227,10 @@ retention constraint `q ≥ 0`. -/
 /-- Exact quadratic completion-of-squares decomposition of `hestonReinsuranceGenerator` around the
 unconstrained stationary controls `(reinsuranceOptimalQ, hestonOptimalPi)`. -/
 theorem hestonReinsuranceGenerator_sub_opt
-    (lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv : ℝ)
+    (r lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv : ℝ)
     (hb : b ≠ 0) (hx : x ≠ 0) (hfxx : fxx ≠ 0) :
-    hestonReinsuranceGenerator lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv -
-      hestonReinsuranceGenerator lam kappa theta sigma rho c b vartheta
+    hestonReinsuranceGenerator r lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv -
+      hestonReinsuranceGenerator r lam kappa theta sigma rho c b vartheta
         (reinsuranceOptimalQ c b vartheta x fx fxx)
         (hestonOptimalPi lam sigma rho x fx fxx fxv) x v fx fv fxx fvv fxv =
       (v * x ^ 2 * fxx / 2) * (pi - hestonOptimalPi lam sigma rho x fx fxx fxv) ^ 2 +
@@ -229,13 +248,13 @@ private lemma neg_half_quad {a u fxx : ℝ} (ha : 0 < a) (hu : u ≠ 0) (hfxx : 
 /-- Global unconstrained optimality of `(reinsuranceOptimalQ, hestonOptimalPi)` over
 `(q, pi) ∈ ℝ × ℝ` whenever `0 < v`, `b ≠ 0`, `x ≠ 0`, and `fxx < 0`. -/
 theorem hestonReinsuranceGenerator_le_optimal
-    {lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv : ℝ}
+    {r lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv : ℝ}
     (hv : 0 < v) (hb : b ≠ 0) (hx : x ≠ 0) (hfxx : fxx < 0) :
-    hestonReinsuranceGenerator lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv ≤
-      hestonReinsuranceGenerator lam kappa theta sigma rho c b vartheta
+    hestonReinsuranceGenerator r lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv ≤
+      hestonReinsuranceGenerator r lam kappa theta sigma rho c b vartheta
         (reinsuranceOptimalQ c b vartheta x fx fxx)
         (hestonOptimalPi lam sigma rho x fx fxx fxv) x v fx fv fxx fvv fxv := by
-  have hdiff := hestonReinsuranceGenerator_sub_opt lam kappa theta sigma rho c b vartheta
+  have hdiff := hestonReinsuranceGenerator_sub_opt r lam kappa theta sigma rho c b vartheta
     q pi x v fx fv fxx fvv fxv hb hx hfxx.ne
   have ht1 : (v * x ^ 2 * fxx / 2) * (pi - hestonOptimalPi lam sigma rho x fx fxx fxv) ^ 2 ≤ 0 :=
     mul_nonpos_of_nonpos_of_nonneg (neg_half_quad hv hx hfxx) (sq_nonneg _)
@@ -246,17 +265,17 @@ theorem hestonReinsuranceGenerator_le_optimal
 /-- Global constrained optimality of `(reinsuranceOptimalQNonneg, hestonOptimalPi)` over
 `q ≥ 0` and `pi ∈ ℝ` whenever `0 < v`, `b ≠ 0`, `x ≠ 0`, and `fxx < 0`. -/
 theorem hestonReinsuranceGenerator_le_optimal_nonneg
-    {lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv : ℝ}
+    {r lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv : ℝ}
     (hq : 0 ≤ q) (hv : 0 < v) (hb : b ≠ 0) (hx : x ≠ 0) (hfxx : fxx < 0) :
-    hestonReinsuranceGenerator lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv ≤
-      hestonReinsuranceGenerator lam kappa theta sigma rho c b vartheta
+    hestonReinsuranceGenerator r lam kappa theta sigma rho c b vartheta q pi x v fx fv fxx fvv fxv ≤
+      hestonReinsuranceGenerator r lam kappa theta sigma rho c b vartheta
         (reinsuranceOptimalQNonneg c b vartheta x fx fxx)
         (hestonOptimalPi lam sigma rho x fx fxx fxv) x v fx fv fxx fvv fxv := by
   set qStar := reinsuranceOptimalQ c b vartheta x fx fxx
   set piStar := hestonOptimalPi lam sigma rho x fx fxx fxv
-  have hdiff_q := hestonReinsuranceGenerator_sub_opt lam kappa theta sigma rho c b vartheta
+  have hdiff_q := hestonReinsuranceGenerator_sub_opt r lam kappa theta sigma rho c b vartheta
     q pi x v fx fv fxx fvv fxv hb hx hfxx.ne
-  have hdiff_opt := hestonReinsuranceGenerator_sub_opt lam kappa theta sigma rho c b vartheta
+  have hdiff_opt := hestonReinsuranceGenerator_sub_opt r lam kappa theta sigma rho c b vartheta
     (max 0 qStar) piStar x v fx fv fxx fvv fxv hb hx hfxx.ne
   have ht1 : (v * x ^ 2 * fxx / 2) * (pi - piStar) ^ 2 ≤ 0 :=
     mul_nonpos_of_nonpos_of_nonneg (neg_half_quad hv hx hfxx) (sq_nonneg _)
@@ -538,86 +557,86 @@ theorem roughHestonBackwardCoeffs_succ {l : ℕ}
           roughHestonBackwardCoeffs M h g U xmin xmax genMatrix s k * genMatrix s m k := rfl
 
 /-- Calibrated insurance claim arrival rate `c = 0.13`. -/
-@[expose] def example32_c : ℝ := 0.13
+@[expose] def example32C : ℝ := 0.13
 /-- Calibrated insurance claim volatility `b = 0.6`. -/
-@[expose] def example32_b : ℝ := 0.6
+@[expose] def example32B : ℝ := 0.6
 /-- Calibrated insurer safety loading `eta = 0.3`. -/
-@[expose] def example32_eta : ℝ := 0.3
+@[expose] def example32Eta : ℝ := 0.3
 /-- Calibrated reinsurer safety loading `vartheta = 0.5`. -/
-@[expose] def example32_vartheta : ℝ := 0.5
+@[expose] def example32Vartheta : ℝ := 0.5
 /-- Calibrated minimum guaranteed terminal wealth threshold `L = 0`. -/
-@[expose] def example32_L : ℝ := 0
+@[expose] def example32L : ℝ := 0
 /-- Calibrated initial variance `V_0 = 0.02`. -/
-@[expose] def example32_V0 : ℝ := 0.02
+@[expose] def example32V0 : ℝ := 0.02
 /-- Calibrated number of Markovian variance approximation factors `l = 3`. -/
-@[expose] def example32_l : ℕ := 3
+@[expose] def example32l : ℕ := 3
 /-- Calibrated equity market price of risk `lambda = 0.5`. -/
-@[expose] def example32_lam : ℝ := 0.5
+@[expose] def example32Lam : ℝ := 0.5
 /-- Calibrated leverage correlation `rho = -0.7`. -/
-@[expose] def example32_rho : ℝ := -0.7
+@[expose] def example32Rho : ℝ := -0.7
 /-- Calibrated variance mean-reversion speed `kappa = 0.3`. -/
-@[expose] def example32_kappa : ℝ := 0.3
+@[expose] def example32Kappa : ℝ := 0.3
 /-- Calibrated long-run variance level `theta = 0.02`. -/
-@[expose] def example32_theta : ℝ := 0.02
+@[expose] def example32Theta : ℝ := 0.02
 /-- Calibrated volatility of variance `sigma = 0.3`. -/
-@[expose] def example32_sigma : ℝ := 0.3
+@[expose] def example32Sigma : ℝ := 0.3
 /-- Calibrated risk-free interest rate `r = 0.05`. -/
-@[expose] def example32_r : ℝ := 0.05
+@[expose] def example32R : ℝ := 0.05
 /-- Calibrated initial unshifted wealth `xhat_0 = 5`. -/
-@[expose] def example32_xhat0 : ℝ := 5
+@[expose] def example32Xhat0 : ℝ := 5
 /-- Calibrated investment horizon `T = 1`. -/
-@[expose] def example32_T : ℝ := 1
+@[expose] def example32T : ℝ := 1
 /-- Calibrated basis truncation order `M = 20` per dimension. -/
-@[expose] def example32_M : ℕ := 20
+@[expose] def example32M : ℕ := 20
 /-- Calibrated backward time-stepping grid size `N = 2000`. -/
-@[expose] def example32_N : ℕ := 2000
+@[expose] def example32N : ℕ := 2000
 /-- Calibrated lower wealth truncation bound `x_min = 1`. -/
-@[expose] def example32_xmin : ℝ := 1
+@[expose] def example32Xmin : ℝ := 1
 /-- Calibrated upper wealth truncation bound `x_max = 20`. -/
-@[expose] def example32_xmax : ℝ := 20
+@[expose] def example32Xmax : ℝ := 20
 /-- Calibrated lower Heston variance truncation bound `v_min = 0`. -/
-@[expose] def example32_vminHeston : ℝ := 0
+@[expose] def example32VminHeston : ℝ := 0
 /-- Calibrated upper Heston variance truncation bound `v_max = 1`. -/
-@[expose] def example32_vmaxHeston : ℝ := 1
+@[expose] def example32VmaxHeston : ℝ := 1
 /-- Calibrated lower multi-factor variance truncation bound `v^l_min = -0.2`. -/
-@[expose] def example32_vminFactor : ℝ := -0.2
+@[expose] def example32VminFactor : ℝ := -0.2
 /-- Calibrated upper multi-factor variance truncation bound `v^l_max = 0.2`. -/
-@[expose] def example32_vmaxFactor : ℝ := 0.2
+@[expose] def example32VmaxFactor : ℝ := 0.2
 
 /-- Verification of the no-arbitrage reinsurance safety-loading condition `eta < vartheta`
 together with positivity of `c`, `b`, and `eta` for the calibrated reinsurance parameters. -/
 theorem example32_no_arbitrage :
-    example32_eta < example32_vartheta ∧
-      0 < example32_c ∧ 0 < example32_b ∧ 0 < example32_eta := by
-  dsimp only [example32_eta, example32_vartheta, example32_c, example32_b]
+    example32Eta < example32Vartheta ∧
+      0 < example32C ∧ 0 < example32B ∧ 0 < example32Eta := by
+  dsimp only [example32Eta, example32Vartheta, example32C, example32B]
   norm_num
 
 /-- Verification of the rough Heston parameter well-posedness conditions (`l = 3`, `r > 0`,
 `V_0 > 0`, `-1 ≤ rho ≤ 1`, `kappa > 0`, `theta > 0`, `sigma > 0`). -/
 theorem example32_roughHeston_valid :
-    example32_l = 3 ∧ 0 < example32_r ∧ 0 < example32_V0 ∧
-      (-1 ≤ example32_rho ∧ example32_rho ≤ 1) ∧
-      0 < example32_kappa ∧ 0 < example32_theta ∧ 0 < example32_sigma := by
-  dsimp only [example32_l, example32_r, example32_V0, example32_rho, example32_kappa,
-    example32_theta, example32_sigma]
+    example32l = 3 ∧ 0 < example32R ∧ 0 < example32V0 ∧
+      (-1 ≤ example32Rho ∧ example32Rho ≤ 1) ∧
+      0 < example32Kappa ∧ 0 < example32Theta ∧ 0 < example32Sigma := by
+  dsimp only [example32l, example32R, example32V0, example32Rho, example32Kappa,
+    example32Theta, example32Sigma]
   norm_num
 
 /-- Exact closed-form initial converted wealth `x_0 = xhat_0 + D(0)` and rigorous enclosure
 `4.974 ≤ x_0 ≤ 4.975` (matching the reported three-decimal value `4.975`). -/
 theorem example32_initial_converted_wealth :
-    example32_xhat0 +
-        reinsuranceDiscountShift example32_r example32_c example32_eta example32_vartheta
-          example32_T 0 =
+    example32Xhat0 +
+        reinsuranceDiscountShift example32R example32C example32Eta example32Vartheta
+          example32T 0 =
       5 - (13 / 25 : ℝ) * (1 - Real.exp (-1 / 20)) ∧
     (4.974 : ℝ) ≤
-      example32_xhat0 +
-        reinsuranceDiscountShift example32_r example32_c example32_eta example32_vartheta
-          example32_T 0 ∧
-    example32_xhat0 +
-        reinsuranceDiscountShift example32_r example32_c example32_eta example32_vartheta
-          example32_T 0 ≤ 4.975 := by
-  dsimp only [example32_xhat0, example32_r, example32_c, example32_eta, example32_vartheta,
-    example32_T]
+      example32Xhat0 +
+        reinsuranceDiscountShift example32R example32C example32Eta example32Vartheta
+          example32T 0 ∧
+    example32Xhat0 +
+        reinsuranceDiscountShift example32R example32C example32Eta example32Vartheta
+          example32T 0 ≤ 4.975 := by
+  dsimp only [example32Xhat0, example32R, example32C, example32Eta, example32Vartheta,
+    example32T]
   have hr : (0.05 : ℝ) ≠ 0 := by norm_num
   rw [reinsuranceDiscountShift_eq_closed hr]
   unfold reinsuranceDiscountShiftClosed

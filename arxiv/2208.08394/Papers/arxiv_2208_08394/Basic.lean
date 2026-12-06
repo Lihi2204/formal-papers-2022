@@ -47,10 +47,12 @@ namespace Papers.arxiv_2208_08394
 
 /-- A layer of comparators on `n` wires is a partition of `Fin n` into nonempty subsets
 (comparators). -/
+@[nolint defsWithUnderscore]
 abbrev ComparatorLayer (n : ℕ) : Type :=
   Finpartition (Finset.univ : Finset (Fin n))
 
 /-- The arity of a comparator layer is the maximum cardinality of its comparators. -/
+@[nolint defsWithUnderscore]
 def layerArity {n : ℕ} (P : ComparatorLayer n) : ℕ :=
   P.parts.sup Finset.card
 
@@ -60,12 +62,16 @@ structure ComparatorNetwork (n d : ℕ) : Type where
   /-- The `d` comparator layers, indexed `0, ..., d - 1`. -/
   layers : Fin d → ComparatorLayer n
 
+attribute [nolint defsWithUnderscore] ComparatorNetwork.layers
+
 /-- The arity of a comparator network is the maximum comparator size across all layers. -/
+@[nolint defsWithUnderscore]
 def ComparatorNetwork.arity {n d : ℕ} (N : ComparatorNetwork n d) : ℕ :=
   Finset.univ.sup fun a : Fin d ↦ layerArity (N.layers a)
 
 /-- Build a comparator layer from an arbitrary labeling `f : Fin n → ι` by grouping wires with
 equal labels. -/
+@[nolint defsWithUnderscore]
 def layerOfFun {n : ℕ} {ι : Type*} [DecidableEq ι] (f : Fin n → ι) : ComparatorLayer n :=
   Finpartition.ofSetoid (Setoid.ker f)
 
@@ -125,6 +131,7 @@ theorem ComparatorNetwork.arity_pos_of_pos {n d : ℕ} (N : ComparatorNetwork n 
 
 /-- Applying a comparator layer `P` to an array `v : Fin n → α` sorts the entries within each
 comparator `I ∈ P.parts` into non-decreasing order and writes them back to the cells of `I`. -/
+@[nolint defsWithUnderscore]
 noncomputable def applyLayer {n : ℕ} {α : Type*} [LinearOrder α]
     (P : ComparatorLayer n) (v : Fin n → α) (i : Fin n) : α :=
   let I := P.part i
@@ -504,11 +511,13 @@ theorem applyLayer_bool_update_true {n : ℕ} (P : ComparatorLayer n) (v : Fin n
 
 /-- Inductively evaluate the `d + 1` arrays of a depth-`d` comparator network on an input array
 `v : Fin n → α`. Array `0` is `v`, and array `a + 1` applies layer `a` to array `a`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ComparatorNetwork.evalArray {n d : ℕ} {α : Type*} [LinearOrder α]
     (N : ComparatorNetwork n d) (v : Fin n → α) : Fin (d + 1) → Fin n → α :=
   Fin.induction v (fun a prev ↦ applyLayer (N.layers a) prev)
 
 /-- Output array (array `d`) of a comparator network on input `v`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ComparatorNetwork.eval {n d : ℕ} {α : Type*} [LinearOrder α]
     (N : ComparatorNetwork n d) (v : Fin n → α) : Fin n → α :=
   N.evalArray v (Fin.last d)
@@ -567,6 +576,7 @@ theorem ComparatorNetwork.evalArray_bool_card_false {n d : ℕ}
 
 /-- A network is *sorting* if it sorts every integer sequence `Fin n → ℤ` in non-decreasing
 order (`cubes_main.tex:185`). -/
+@[nolint defsWithUnderscore]
 def ComparatorNetwork.IsSorting {n d : ℕ} (N : ComparatorNetwork n d) : Prop :=
   ∀ v : Fin n → ℤ, Monotone (N.eval v)
 
@@ -649,6 +659,7 @@ theorem ComparatorNetwork.isSorting_iff_zero_one {n d : ℕ} (N : ComparatorNetw
 
 /-- The trivial depth-`d` sorting network on `n` wires whose every layer is the single full
 comparator `⊤` (arity `n`). -/
+@[nolint defsWithUnderscore]
 def trivialSortingNetwork (n d : ℕ) : ComparatorNetwork n d where
   layers := fun _ ↦ ⊤
 
@@ -685,6 +696,7 @@ theorem exists_sorting_network {n d : ℕ} (hd : 0 < d) :
 
 /-- The minimal arity `k` for which a depth-`d` sorting network on `n` inputs exists (defined for
 positive depth `d ≥ 1`, and returning `0` when `d = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def minArity (d n : ℕ) : ℕ := by
   classical
   exact if hd : 0 < d then Nat.find (exists_sorting_network (n := n) hd) else 0
@@ -717,6 +729,7 @@ theorem minArity_eq_iff {d n k : ℕ} (hd : 0 < d) :
 /-! ### Restricting wires and coarsening the first layer -/
 
 /-- Restrict a comparator layer on `n + 1` wires to `n` wires by removing wire `Fin.last n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def restrictLayerLast {n : ℕ} (P : ComparatorLayer (n + 1)) : ComparatorLayer n := by
   classical
   exact layerOfFun fun i : Fin n ↦ P.part i.castSucc
@@ -751,6 +764,7 @@ theorem layerArity_restrictLayerLast_le {n : ℕ} (P : ComparatorLayer (n + 1)) 
 
 /-- Restrict a depth-`d` network on `n + 1` wires to `n` wires by fixing the last wire to `1`
 and dropping it from its comparators (`cubes_main.tex:379`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ComparatorNetwork.restrictLast {n d : ℕ}
     (N : ComparatorNetwork (n + 1) d) : ComparatorNetwork n d where
   layers := fun a ↦ restrictLayerLast (N.layers a)
@@ -881,6 +895,7 @@ theorem ComparatorNetwork.exists_restrict_of_le {n m d : ℕ} (hnm : n ≤ m)
       exact ⟨M, hM, hMar.trans N.arity_restrictLast_le⟩
 
 /-- Replace the first layer of a sorting network by a coarser comparator layer `P`. -/
+@[nolint defsWithUnderscore]
 def ComparatorNetwork.replaceFirstLayer {n d : ℕ} (N : ComparatorNetwork n (d + 1))
     (P : ComparatorLayer n) : ComparatorNetwork n (d + 1) where
   layers := Fin.cons P (fun a : Fin d ↦ N.layers a.succ)

@@ -85,7 +85,7 @@ scheme from Section 3.2 (*The effect of the error of the inner solver*) of Baker
   established in `innerError_unrolled_bound` and `innerError_unrolled_bound_of_abs_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_08621
 
@@ -94,13 +94,14 @@ namespace Papers.arxiv_2204_08621
 /-- Interval contraction factor
 `C(f', s, a, b) = inf_{ξ ∈ Set.uIcc a b} |1 - s * f'(ξ)|` governing single-step inner-solver
 error amplification for backward Euler with step size `s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def innerErrorContractFactor (f' : ℝ → ℝ) (s a b : ℝ) : ℝ :=
   sInf ((fun ξ ↦ |1 - s * f' ξ|) '' Set.uIcc a b)
 
 /-- Definitional unfolding of `innerErrorContractFactor`. -/
 theorem innerErrorContractFactor_def (f' : ℝ → ℝ) (s a b : ℝ) :
     innerErrorContractFactor f' s a b =
-      sInf ((fun ξ ↦ |1 - s * f' ξ|) '' Set.uIcc a b) :=
+      sInf ((fun ξ ↦ |1 - s * f' ξ|) '' Set.uIcc a b) := by
   rfl
 
 /-- Nonnegativity of `innerErrorContractFactor`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Creators: Jean Pierre Allamaa, Panagiotis Patrinos, Herman Van der Auweraer, Tong Duy Son.
    Title: Safety Envelope for Orthogonal Collocation Methods in Embedded Optimal Control.
-   Source: arXiv:2211.14853 (v1) (https://arxiv.org/abs/2211.14853).
+   Source: arXiv:2211.14853 (v2) (https://arxiv.org/abs/2211.14853).
    Copyright: Copyright (c) 2022 Jean Pierre Allamaa, Panagiotis Patrinos,
      Herman Van der Auweraer, Tong Duy Son.
    License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/;
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 Formalization of Sections 2 and 3.1 (including the Section 3.1 LGL weight discrepancy) of Allamaa,
 Patrinos, Van der Auweraer, and Son, *Safety Envelope for Orthogonal Collocation Methods in
-Embedded Optimal Control* (`arXiv:2211.14853v1`): continuous Bolza and discrete-time OCPs, single
+Embedded Optimal Control* (`arXiv:2211.14853v2`): continuous Bolza and discrete-time OCPs, single
 vs. multiple shooting equivalence, Lagrange nodal basis expansions, affine time rescaling, and
 Legendre–Gauss–Lobatto (LGL) quadrature.
 
@@ -439,8 +439,8 @@ end AffineTimeAndLGLQuadrature
 
 section FormalizationNoteCounterexamples
 
-/-- Literal interior LGL weight formula printed in `\label{eq:gauss_quadrature_coefficients}`
-without squaring $\mathcal{L}_{N - 1}(\tau_i)$:
+/-- Literal interior LGL weight formula printed in Section 3.1, Eq. (4)
+(`ecc23_safetyenvelopecollocation.tex:172-176`) without squaring $\mathcal{L}_{N - 1}(\tau_i)$:
 $w_i^{\mathrm{prt}} = 2 / (N (N - 1) \mathcal{L}_{N - 1}(\tau_i))$. -/
 noncomputable def printedLGLWeight (N : ℕ) (τ : ℝ) : ℝ :=
   2 / (((N : ℝ) * ((N : ℝ) - 1)) * (Polynomial.legendre (N - 1)).eval τ)

@@ -97,21 +97,23 @@ private noncomputable def stableList {m : ℕ} {α : Type*} (hm : 1 ≤ m)
     | none => base
     | some I => base ++ (diffBoxList I base).map (shrinkSub I)
 
-/-- `Theorem 1.5` / `Theorem 2.6` (`main.tex` lines 117–119, 199–228): every autohomeomorphism
+/-- `Theorem 1.5` / `Theorem 2.7` (`main.tex` lines 117–119, 199–228): every autohomeomorphism
 $h : {}^m\mathbb{A} \simeqₜ {}^m\mathbb{A}$ ($m \ge 1$, tacit positive power since `main.tex`
 writes $h^0 \times \cdots \times h^{m-1}$, $a \in {}^{m-1}\mathbb{A}$, and $\sigma = \sigma_{m-1}$)
 admits a pairwise disjoint sequence of basic clopen boxes $U_n = \prod_{j \in m} I_n^j$
 ($n \in \mathbb{N}$) such that $\bigcup_{n \in \mathbb{N}} U_n$ is dense in ${}^m\mathbb{A}$ and
 on each $U_n$, $h$ acts as a coordinate permutation composed with a product of strictly monotone or
-strictly antitone continuous bijections (hence homeomorphisms, as `I_n^j` is compact and
-$\mathbb{A}$ is Hausdorff) onto clopen intervals. -/
+strictly antitone homeomorphisms $g_n^j : I_n^j \simeqₜ J_n^j$ onto clopen intervals. -/
 theorem theorem_2_6_autohomeo_decomposition {m : ℕ} (hm : 1 ≤ m)
     (h : (Fin m → DoubleArrow) ≃ₜ (Fin m → DoubleArrow)) :
     ∃ (a b : ℕ → Fin m → ℝ)
       (ha : ∀ n j, 0 ≤ a n j) (hab : ∀ n j, a n j < b n j) (hb : ∀ n j, b n j ≤ 1)
       (u v : ℕ → Fin m → ℝ)
       (hu : ∀ n j, 0 ≤ u n j) (huv : ∀ n j, u n j < v n j) (hv : ∀ n j, v n j ≤ 1)
-      (σ : ℕ → Equiv.Perm (Fin m)) (f : ℕ → Fin m → DoubleArrow → DoubleArrow),
+      (σ : ℕ → Equiv.Perm (Fin m))
+      (g : ∀ n j,
+        DoubleArrow.clopenInterval (a n j) (b n j) (ha n j) (hab n j) (hb n j) ≃ₜ
+        DoubleArrow.clopenInterval (u n j) (v n j) (hu n j) (huv n j) (hv n j)),
       Pairwise (fun i k ↦ Disjoint
         (Set.pi Set.univ fun j ↦
           DoubleArrow.clopenInterval (a i j) (b i j) (ha i j) (hab i j) (hb i j))
@@ -119,18 +121,10 @@ theorem theorem_2_6_autohomeo_decomposition {m : ℕ} (hm : 1 ≤ m)
           DoubleArrow.clopenInterval (a k j) (b k j) (ha k j) (hab k j) (hb k j))) ∧
       Dense (⋃ n, Set.pi Set.univ fun j ↦
         DoubleArrow.clopenInterval (a n j) (b n j) (ha n j) (hab n j) (hb n j)) ∧
-      (∀ n j, ContinuousOn (f n j)
-        (DoubleArrow.clopenInterval (a n j) (b n j) (ha n j) (hab n j) (hb n j))) ∧
-      (∀ n j, Set.BijOn (f n j)
-        (DoubleArrow.clopenInterval (a n j) (b n j) (ha n j) (hab n j) (hb n j))
-        (DoubleArrow.clopenInterval (u n j) (v n j) (hu n j) (huv n j) (hv n j))) ∧
-      (∀ n j, StrictMonoOn (f n j)
-        (DoubleArrow.clopenInterval (a n j) (b n j) (ha n j) (hab n j) (hb n j)) ∨
-        StrictAntiOn (f n j)
-          (DoubleArrow.clopenInterval (a n j) (b n j) (ha n j) (hab n j) (hb n j))) ∧
-      (∀ n, ∀ x ∈ Set.pi Set.univ (fun j ↦
-          DoubleArrow.clopenInterval (a n j) (b n j) (ha n j) (hab n j) (hb n j)),
-        ∀ j, h x (σ n j) = f n j (x j)) := by
+      (∀ n j, StrictMono (g n j) ∨ StrictAnti (g n j)) ∧
+      (∀ n, ∀ x (hx : x ∈ Set.pi Set.univ (fun j ↦
+          DoubleArrow.clopenInterval (a n j) (b n j) (ha n j) (hab n j) (hb n j))),
+        ∀ j, h x (σ n j) = (g n j ⟨x j, hx j trivial⟩ : DoubleArrow)) := by
   classical
   let IsDecompBox : ClopenBox m → Prop := fun B ↦
     ∃ (σ : Equiv.Perm (Fin m)) (f : Fin m → DoubleArrow → DoubleArrow),
@@ -525,9 +519,30 @@ theorem theorem_2_6_autohomeo_decomposition {m : ℕ} (hm : 1 ≤ m)
   have hbox_good : ∀ n : ℕ, IsGoodBox (box n) := fun n ↦
     (hstable_props (n + 1)).2.2.1 (box n) (List.getElem_mem _)
   choose u v hu huv hv σ f hf_cont hf_bij hf_mono hf_decomp using hbox_good
+  let g : ∀ n j,
+      DoubleArrow.clopenInterval (box n j).a (box n j).b (box n j).ha (box n j).hab
+        (box n j).hb ≃ₜ
+      DoubleArrow.clopenInterval (u n j) (v n j) (hu n j) (huv n j) (hv n j) :=
+    fun n j ↦
+      have : CompactSpace (DoubleArrow.clopenInterval (box n j).a (box n j).b
+          (box n j).ha (box n j).hab (box n j).hb) :=
+        isCompact_iff_compactSpace.mp
+          (DoubleArrow.isClopen_clopenInterval _ _ _).1.isCompact
+      Continuous.homeoOfEquivCompactToT2
+        (f := (hf_bij n j).equiv (f n j))
+        ((continuousOn_iff_continuous_domRestrict.mp (hf_cont n j)).codRestrict _)
+  have hg_mono : ∀ n j, StrictMono (g n j) ∨ StrictAnti (g n j) := fun n j ↦ by
+    rcases hf_mono n j with hsm | hsa
+    · exact Or.inl fun x y hxy ↦ Subtype.coe_lt_coe.mp (hsm x.2 y.2 hxy)
+    · exact Or.inr fun x y hxy ↦ Subtype.coe_lt_coe.mp (hsa x.2 y.2 hxy)
+  have hg_decomp : ∀ n, ∀ x (hx : x ∈ Set.pi Set.univ (fun j ↦
+      DoubleArrow.clopenInterval (box n j).a (box n j).b (box n j).ha (box n j).hab
+        (box n j).hb)),
+      ∀ j, h x (σ n j) = (g n j ⟨x j, hx j trivial⟩ : DoubleArrow) := fun n x hx j ↦
+    hf_decomp n x hx j
   refine ⟨fun n j ↦ (box n j).a, fun n j ↦ (box n j).b,
     fun n j ↦ (box n j).ha, fun n j ↦ (box n j).hab, fun n j ↦ (box n j).hb,
-    u, v, hu, huv, hv, σ, f, ?_, ?_, hf_cont, hf_bij, hf_mono, hf_decomp⟩
+    u, v, hu, huv, hv, σ, g, ?_, ?_, hg_mono, hg_decomp⟩
   · intro i j hij
     wlog hlt : i < j generalizing i j
     · exact (this hij.symm (lt_of_le_of_ne (not_lt.mp hlt) hij.symm)).symm

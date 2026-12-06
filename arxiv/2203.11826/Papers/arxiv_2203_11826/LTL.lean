@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiaki Takata, Ryoma Senda, Hiroyuki
    Seki, "Reduction of Register Pushdown Systems with Freshness Property to Pushdown Systems in
-   LTL Model Checking", arXiv:2203.11826, https://arxiv.org/abs/2203.11826, DOI:
+   LTL Model Checking", arXiv:2203.11826v1, https://arxiv.org/abs/2203.11826, DOI:
    https://doi.org/10.1587/transinf.2022EDL8030. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ public import Mathlib.Data.Set.Basic
 
 Formalization of Section 2.1 (*Linear Temporal Logic (LTL)*) of Takata, Senda, and Seki,
 *Reduction of Register Pushdown Systems with Freshness Property to Pushdown Systems in LTL Model
-Checking* (`arXiv:2203.11826`, `main.tex:394-427`).
+Checking* (`arXiv:2203.11826v1`, `main.tex:394-427`).
 
 ## Main definitions
 

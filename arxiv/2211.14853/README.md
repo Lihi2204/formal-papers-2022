@@ -20,10 +20,10 @@ control formulation from `arXiv:2211.14853v2`, proved under standard Lean axioms
   [legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of warranties**: The original source work is provided as-is without warranties of any
   kind (see [CC BY 4.0 Section 5](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation notice**: This Lean 4 formalization (`Papers/arxiv_2211_14853.lean`,
-  `Papers/arxiv_2211_14853/*.lean`, `PaperLib/Analysis/Polynomial/BernsteinEnvelope.lean`, and
-  this `README.md`) is an AI-generated adaptation and formal verification derived from the preprint
-  above.
+- **Modifications / Adaptation notice**: This Lean 4 formalization (`Papers/arxiv_2211_14853/*.lean`
+  and this `README.md`) is an AI-generated adaptation and formal verification derived from the
+  preprint above, building on `PaperLib.Analysis.Polynomial.BernsteinEnvelope` and
+  `PaperLib.Optimization.Control.MaximumPrinciple.Basic`.
 - **Non-endorsement**: No endorsement by the original authors, their institutions, or arXiv is
   implied.
 
@@ -47,9 +47,9 @@ control formulation from `arXiv:2211.14853v2`, proved under standard Lean axioms
     (`AcademicExample.lean`).
   - Section 5.1 (Eqs. (15)–(17)): curvilinear Frenet–Serret error-frame transformation and ODE
     derivation with a curved-track witness, 10-state 3-DoF single-track model and
-    dynamic–kinematic blending, track-limit singularity avoidance, NMPC quadratic/parking stage
-    costs, and AVP SOCSE continuous track safety with a concrete 10-state vehicle maneuver witness
-    (`AutonomousValetParking.lean`).
+    velocity-dependent dynamic–kinematic blending, track-limit singularity avoidance, NMPC
+    time-varying-reference quadratic/parking stage costs, and AVP SOCSE continuous track safety
+    with a concrete 10-state vehicle maneuver witness (`AutonomousValetParking.lean`).
 - **Outside formal scope**: empirical numerical solver timings, simulation plots, and hardware
   Vehicle-in-the-Loop (ViL) experiments in Tables 1–2 and Section 5.2.
 
@@ -62,8 +62,7 @@ control formulation from `arXiv:2211.14853v2`, proved under standard Lean axioms
 | Sec. 3.2 (Eqs. (5)–(7) & DOF bound) | `Papers/arxiv_2211_14853/Collocation.lean` | `legendre_rodrigues`, `legendre_eval_one`, `legendre_orthogonal`, `legendreSpline`, `legendreSpline_eq_transpose_mulVec`, `legendreSplineDeriv`, `SatisfiesCollocationDynamics`, `NotOverconstrained`, `exists_ne_zero_ker_of_lt_dofCount`, `existsUnique_legendreSpline_collocation_ivp`, `existsUnique_legendreSpline_lgl_ivp`, `exists_nonunique_collocation_of_eq_dofCount` |
 | Sec. 4.1 (Eqs. (8)–(13)) & Sec. 4.2 witness | `Papers/arxiv_2211_14853/SafetyEnvelope.lean` | `safetyEnvelopeCoeffs`, `SatisfiesEnvelopeBox`, `continuous_box_safety_of_envelope`, `continuous_box_safety_physical_horizon`, `convex_setOf_satisfiesEnvelopeBox`, `safety_envelope_min_exact_iff`, `safety_envelope_max_exact_iff`, `socseNLPCost`, `socseNLPCost_eq_lglQuadrature`, `socseNLPCost_eq_bolzaObjective_of_poly`, `IsSOCSEFeasible`, `isSOCSEFeasible_continuous_safety`, `exists_nodal_safe_continuously_unsafe`, `exists_academic_socse_feasible_witness` |
 | Sec. 4.2 (Eq. (14)) | `Papers/arxiv_2211_14853/AcademicExample.lean` | `academicDyn`, `academicLag`, `academicCost`, `IsAcademicAdmissible`, `exists_academic_optimal_process`, `academic_optimal_unique_of_continuous` |
-| Sec. 5.1 (Eqs. (15)–(17) & curvilinear error coordinates) | `Papers/arxiv_2211_14853/AutonomousValetParking.lean` | `curvilinearW`, `curvilinearTheta`, `hasDerivAt_curvilinearError_of_cartesian`, `exists_curvilinearError_curved_track_witness`, `avpDynamicRHS`, `avpFusedRHS`, `avp_curvilinear_singularity_free_of_box`, `avpQuadraticStageCost`, `avpQuadraticStageCost_convex`, `avpParkingWeight`, `avpParkingCost`, `avpFullStageCost`, `avp_socse_track_safety_and_cost_nonneg`, `exists_avp_socse_feasible_witness` |
-| Umbrella export | `Papers/arxiv_2211_14853.lean` | Publicly exports `OptimalControl`, `Collocation`, `SafetyEnvelope`, `AcademicExample`, `AutonomousValetParking` |
+| Sec. 5.1 (Eqs. (15)–(17) & curvilinear error coordinates) | `Papers/arxiv_2211_14853/AutonomousValetParking.lean` | `curvilinearW`, `curvilinearTheta`, `hasDerivAt_curvilinearError_of_cartesian`, `exists_curvilinearError_curved_track_witness`, `avpDynamicRHS`, `avpFusedRHS`, `avp_curvilinear_singularity_free_of_box`, `avpQuadraticStageCost`, `avpQuadraticStageCost_convex`, `avpParkingWeight`, `avpParkingCost`, `avpFullStageCost`, `avpSOCSENLPCost`, `avp_socse_track_safety_and_cost_nonneg`, `exists_avp_socse_feasible_witness` |
 
 ## Formalization Notes
 

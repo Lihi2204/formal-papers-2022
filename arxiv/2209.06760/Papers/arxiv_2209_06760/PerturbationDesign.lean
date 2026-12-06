@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Pirani, Mehdi Hosseinzadeh, Joshua
    A. Taylor, Bruno Sinopoli, "Optimal Active Fault Detection in Inverter-Based Grids",
-   arXiv:2209.06760, https://arxiv.org/abs/2209.06760. Original paper copyright (c) 2022 the
+   arXiv:2209.06760 (v1), https://arxiv.org/abs/2209.06760. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -49,6 +49,7 @@ Bruno Sinopoli, *Optimal Active Fault Detection in Inverter-Based Grids* (`arXiv
     `Papers.arxiv_2209_06760.detectionObjective_map_horizonOutputGaussian_le`,
     `Papers.arxiv_2209_06760.detectionObjective_map_horizonOutputGaussian_le_mul`,
     `Papers.arxiv_2209_06760.integral_loss_stackedModeOutputTrajectory_le`,
+    `Papers.arxiv_2209_06760.integral_loss_stackedModeOutputTrajectory_le_mul`,
     `Papers.arxiv_2209_06760.modeBhattacharyyaPhi_mono_horizon`,
     `Papers.arxiv_2209_06760.modeBhattacharyyaBound_antitone_horizon`.
 
@@ -75,7 +76,7 @@ Bruno Sinopoli, *Optimal Active Fault Detection in Inverter-Based Grids* (`arXiv
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix MeasureTheory ProbabilityTheory Real Set TauCeti.Probability
 open scoped ENNReal NNReal Matrix RealInnerProductSpace
@@ -105,22 +106,22 @@ lemma faultFreeDiscreteMode_def (p : InverterCircuit) (Ts : ℝ)
     (covV : Matrix (Fin 2) (Fin 2) ℝ) :
     faultFreeDiscreteMode p Ts mean0 cov0 covW covV =
       { A := eulerDiscA Ts (faultFreeMatA p), B := eulerDiscB Ts (faultFreeMatB p),
-        C := faultFreeMatC, mean0 := mean0, cov0 := cov0, covW := covW, covV := covV } := rfl
+        C := faultFreeMatC, mean0 := mean0, cov0 := cov0, covW := covW, covV := covV } := by rfl
 
 @[simp, grind =] lemma faultFreeDiscreteMode_A (p : InverterCircuit) (Ts : ℝ)
     (mean0 : Fin 6 → ℝ) (cov0 covW : Matrix (Fin 6) (Fin 6) ℝ)
     (covV : Matrix (Fin 2) (Fin 2) ℝ) :
-    (faultFreeDiscreteMode p Ts mean0 cov0 covW covV).A = eulerDiscA Ts (faultFreeMatA p) := rfl
+    (faultFreeDiscreteMode p Ts mean0 cov0 covW covV).A = eulerDiscA Ts (faultFreeMatA p) := by rfl
 
 @[simp, grind =] lemma faultFreeDiscreteMode_B (p : InverterCircuit) (Ts : ℝ)
     (mean0 : Fin 6 → ℝ) (cov0 covW : Matrix (Fin 6) (Fin 6) ℝ)
     (covV : Matrix (Fin 2) (Fin 2) ℝ) :
-    (faultFreeDiscreteMode p Ts mean0 cov0 covW covV).B = eulerDiscB Ts (faultFreeMatB p) := rfl
+    (faultFreeDiscreteMode p Ts mean0 cov0 covW covV).B = eulerDiscB Ts (faultFreeMatB p) := by rfl
 
 @[simp, grind =] lemma faultFreeDiscreteMode_C (p : InverterCircuit) (Ts : ℝ)
     (mean0 : Fin 6 → ℝ) (cov0 covW : Matrix (Fin 6) (Fin 6) ℝ)
     (covV : Matrix (Fin 2) (Fin 2) ℝ) :
-    (faultFreeDiscreteMode p Ts mean0 cov0 covW covV).C = faultFreeMatC := rfl
+    (faultFreeDiscreteMode p Ts mean0 cov0 covW covV).C = faultFreeMatC := by rfl
 
 /-- Forward-Euler discretized faulty FCL-saturated discrete-time LTI state-space mode (`Fin 4`
 states, `Fin 4` inputs, `Fin 2` outputs) obtained from `InverterCircuit` `p` with step `Ts`. -/
@@ -141,22 +142,22 @@ lemma faultyDiscreteMode_def (p : InverterCircuit) (Ts : ℝ)
     (covV : Matrix (Fin 2) (Fin 2) ℝ) :
     faultyDiscreteMode p Ts mean0 cov0 covW covV =
       { A := eulerDiscA Ts (faultyMatA p), B := eulerDiscB Ts (faultyMatB p),
-        C := faultyMatC, mean0 := mean0, cov0 := cov0, covW := covW, covV := covV } := rfl
+        C := faultyMatC, mean0 := mean0, cov0 := cov0, covW := covW, covV := covV } := by rfl
 
 @[simp, grind =] lemma faultyDiscreteMode_A (p : InverterCircuit) (Ts : ℝ)
     (mean0 : Fin 4 → ℝ) (cov0 covW : Matrix (Fin 4) (Fin 4) ℝ)
     (covV : Matrix (Fin 2) (Fin 2) ℝ) :
-    (faultyDiscreteMode p Ts mean0 cov0 covW covV).A = eulerDiscA Ts (faultyMatA p) := rfl
+    (faultyDiscreteMode p Ts mean0 cov0 covW covV).A = eulerDiscA Ts (faultyMatA p) := by rfl
 
 @[simp, grind =] lemma faultyDiscreteMode_B (p : InverterCircuit) (Ts : ℝ)
     (mean0 : Fin 4 → ℝ) (cov0 covW : Matrix (Fin 4) (Fin 4) ℝ)
     (covV : Matrix (Fin 2) (Fin 2) ℝ) :
-    (faultyDiscreteMode p Ts mean0 cov0 covW covV).B = eulerDiscB Ts (faultyMatB p) := rfl
+    (faultyDiscreteMode p Ts mean0 cov0 covW covV).B = eulerDiscB Ts (faultyMatB p) := by rfl
 
 @[simp, grind =] lemma faultyDiscreteMode_C (p : InverterCircuit) (Ts : ℝ)
     (mean0 : Fin 4 → ℝ) (cov0 covW : Matrix (Fin 4) (Fin 4) ℝ)
     (covV : Matrix (Fin 2) (Fin 2) ℝ) :
-    (faultyDiscreteMode p Ts mean0 cov0 covW covV).C = faultyMatC := rfl
+    (faultyDiscreteMode p Ts mean0 cov0 covW covV).C = faultyMatC := by rfl
 
 /-- Injection matrix $E_{dq} \in \mathbb{R}^{4 \times 2}$ embedding a two-axis perturbation
 $\Delta u = [\Delta u^d, \Delta u^q]^\top$ into the interleaved four-dimensional input vector
@@ -166,10 +167,10 @@ def inverterPerturbationMatrix : Matrix (Fin 4) (Fin 2) ℝ :=
 
 lemma inverterPerturbationMatrix_def :
     inverterPerturbationMatrix =
-      Matrix.of fun r c ↦ if (r = 1 ∧ c = 0) ∨ (r = 3 ∧ c = 1) then 1 else 0 := rfl
+      Matrix.of fun r c ↦ if (r = 1 ∧ c = 0) ∨ (r = 3 ∧ c = 1) then 1 else 0 := by rfl
 
 @[simp, grind =] lemma inverterPerturbationMatrix_apply (r : Fin 4) (c : Fin 2) :
-    inverterPerturbationMatrix r c = if (r = 1 ∧ c = 0) ∨ (r = 3 ∧ c = 1) then 1 else 0 := rfl
+    inverterPerturbationMatrix r c = if (r = 1 ∧ c = 0) ∨ (r = 3 ∧ c = 1) then 1 else 0 := by rfl
 
 /-- Additive decomposition of the interleaved two-axis input vector:
 `twoAxisInput nom du = twoAxisInput nom 0 + inverterPerturbationMatrix *ᵥ du`. -/
@@ -191,11 +192,11 @@ def perturbedInput {nu np : Type*} [Fintype np] (uNom : ℕ → nu → ℝ)
 
 lemma perturbedInput_def {nu np : Type*} [Fintype np] (uNom : ℕ → nu → ℝ)
     (E : Matrix nu np ℝ) (du : ℕ → np → ℝ) :
-    perturbedInput uNom E du = fun k ↦ uNom k + E *ᵥ du k := rfl
+    perturbedInput uNom E du = fun k ↦ uNom k + E *ᵥ du k := by rfl
 
 @[simp, grind =] lemma perturbedInput_apply {nu np : Type*} [Fintype np] (uNom : ℕ → nu → ℝ)
     (E : Matrix nu np ℝ) (du : ℕ → np → ℝ) (k : ℕ) :
-    perturbedInput uNom E du k = uNom k + E *ᵥ du k := rfl
+    perturbedInput uNom E du k = uNom k + E *ᵥ du k := by rfl
 
 /-- Zero-padded extension of a finite-horizon perturbation sequence `du : Fin N → np → ℝ` to all
 time steps `k : ℕ`. -/
@@ -203,7 +204,7 @@ def extendPerturbation {np : Type*} (N : ℕ) (du : Fin N → np → ℝ) (k : �
   if hk : k < N then du ⟨k, hk⟩ else 0
 
 lemma extendPerturbation_def {np : Type*} (N : ℕ) (du : Fin N → np → ℝ) :
-    extendPerturbation N du = fun k ↦ if hk : k < N then du ⟨k, hk⟩ else 0 := rfl
+    extendPerturbation N du = fun k ↦ if hk : k < N then du ⟨k, hk⟩ else 0 := by rfl
 
 @[simp, grind =] lemma extendPerturbation_of_lt {np : Type*} {N : ℕ} (du : Fin N → np → ℝ)
     {k : ℕ} (hk : k < N) :
@@ -222,7 +223,7 @@ theorem modeMeanState_perturbedInput {nx nu nz np : Type*} [Fintype nx] [Decidab
     modeMeanState M (perturbedInput uNom E du) k =
       modeMeanState M uNom k +
         ∑ j ∈ Finset.range k, ((M.A ^ (k - 1 - j)) * M.B * E) *ᵥ du j := by
-  rw [modeMeanState_eq_pow_add_sum, modeMeanState_eq_pow_add_sum, add_assoc]
+  rw [modeMeanState_eq_pow_add_sum M, modeMeanState_eq_pow_add_sum M, add_assoc]
   congr 1
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -238,7 +239,7 @@ theorem modeMeanState_extendPerturbation_eq {nx nu nz np : Type*} [Fintype nx] [
     modeMeanState M (perturbedInput uNom E (extendPerturbation N₂ du₂)) t =
       modeMeanState M (perturbedInput uNom E (extendPerturbation N₁ du₁)) t := by
   induction t with
-  | zero => rfl
+  | zero => simp
   | succ t ih =>
     have ht1 : t < N₁ := ht
     have ht2 : t < N₂ := lt_of_lt_of_le ht1 hN
@@ -262,8 +263,8 @@ lemma stackedMarkovMatrix_def {nx nu nz np : Type*} [Fintype nx] [DecidableEq nx
     stackedMarkovMatrix M E N = Matrix.of fun p q ↦
       if q.1.val < p.1.val then
         (M.C * (M.A ^ (p.1.val - 1 - q.1.val)) * M.B * E) p.2 q.2
-      else 0 :=
-  rfl
+      else 0 := by
+  have _ := M; rfl
 
 @[simp, grind =] lemma stackedMarkovMatrix_apply {nx nu nz np : Type*} [Fintype nx] [DecidableEq nx]
     [Fintype nu] (M : DiscreteStateSpace nx nu nz) (E : Matrix nu np ℝ) (N : ℕ)
@@ -271,7 +272,7 @@ lemma stackedMarkovMatrix_def {nx nu nz np : Type*} [Fintype nx] [DecidableEq nx
     stackedMarkovMatrix M E N p q =
       if q.1.val < p.1.val then
         (M.C * (M.A ^ (p.1.val - 1 - q.1.val)) * M.B * E) p.2 q.2
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Exact affine representation of the stacked horizon mean output vector
@@ -331,7 +332,7 @@ lemma outputMeanDiff_def {nxh nxf nu nz np : Type*} [Fintype nxh] [Fintype nxf] 
     (uNomH uNomF : ℕ → nu → ℝ) (Eh Ef : Matrix nu np ℝ) (N : ℕ) (du : Fin N → np → ℝ) :
     outputMeanDiff Mh Mf uNomH uNomF Eh Ef N du =
       stackedOutputMean Mh N (perturbedInput uNomH Eh (extendPerturbation N du)) -
-        stackedOutputMean Mf N (perturbedInput uNomF Ef (extendPerturbation N du)) := rfl
+        stackedOutputMean Mf N (perturbedInput uNomF Ef (extendPerturbation N du)) := by rfl
 
 /-- Exact affine dependence of the expected output separation on $\Delta u_{0:N-1}$:
 $\bar{y}_{0:N|h}(\Delta u) - \bar{y}_{0:N|f}(\Delta u) = d_0 + (G_h - G_f) \Delta u_{0:N-1}$. -/
@@ -343,7 +344,7 @@ theorem outputMeanDiff_eq_affine {nxh nxf nu nz np : Type*} [Fintype nxh] [Decid
       (stackedOutputMean Mh N uNomH - stackedOutputMean Mf N uNomF) +
         (stackedMarkovMatrix Mh Eh N - stackedMarkovMatrix Mf Ef N) *ᵥ
           (fun q : Fin N × np ↦ du q.1 q.2) := by
-  rw [outputMeanDiff_def, stackedOutputMean_perturbedInput, stackedOutputMean_perturbedInput,
+  rw [outputMeanDiff_def, stackedOutputMean_perturbedInput Mh, stackedOutputMean_perturbedInput Mf,
     Matrix.sub_mulVec]
   abel
 
@@ -371,7 +372,7 @@ lemma horizonOutputGaussian_def {nx nu nz np : Type*} [Fintype nx] [DecidableEq 
     horizonOutputGaussian M uNom E N du =
       multivariateGaussian
         (WithLp.toLp 2 (stackedOutputMean M N (perturbedInput uNom E (extendPerturbation N du))))
-        (stackedOutputCov M N) := rfl
+        (stackedOutputCov M N) := by rfl
 
 /-- Exact multivariate Gaussian trajectory law under `IsGaussianRealization`: for any well-posed
 mode `M` and Gaussian state-space realization `(x₀, w, v)` on `P`, the stacked horizon output
@@ -410,7 +411,7 @@ lemma modeBhattacharyyaPhi_def {nxh nxf nu nz np : Type*} [Fintype nxh] [Decidab
       gaussianBhattacharyyaPhi
         (WithLp.toLp 2 (stackedOutputMean Mh N (perturbedInput uNomH Eh (extendPerturbation N du))))
         (WithLp.toLp 2 (stackedOutputMean Mf N (perturbedInput uNomF Ef (extendPerturbation N du))))
-        (stackedOutputCov Mh N) (stackedOutputCov Mf N) := rfl
+        (stackedOutputCov Mh N) (stackedOutputCov Mf N) := by rfl
 
 /-- Closed-form Bhattacharyya detection risk upper bound
 $\hat{J}_d(\Delta u_{0:N-1}) = \sqrt{p_{0|h} p_{0|f}}\, e^{-\phi(\Delta u_{0:N-1})}$. -/
@@ -428,7 +429,8 @@ lemma modeBhattacharyyaBound_def {nxh nxf nu nz np : Type*} [Fintype nxh] [Decid
     (ph pf : ℝ) (Mh : DiscreteStateSpace nxh nu nz) (Mf : DiscreteStateSpace nxf nu nz)
     (uNomH uNomF : ℕ → nu → ℝ) (Eh Ef : Matrix nu np ℝ) (N : ℕ) (du : Fin N → np → ℝ) :
     modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N du =
-      Real.sqrt (ph * pf) * Real.exp (-modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N du) := rfl
+      Real.sqrt (ph * pf) * Real.exp (-modeBhattacharyyaPhi Mh Mf uNomH uNomF Eh Ef N du) := by
+  rw [modeBhattacharyyaBound, gaussianBhattacharyyaBound_def, modeBhattacharyyaPhi_def]
 
 /-- Nonnegativity $\phi(\Delta u_{0:N-1}) \ge 0$ whenever both modes are
 well-posed ($\Sigma_0 \succeq 0$, $\Sigma_w \succeq 0$, $\Sigma_v \succ 0$). -/
@@ -581,6 +583,69 @@ theorem integral_loss_stackedModeOutputTrajectory_le.{u} {nxh nxf nu nz : Type u
   exact detectionObjective_map_horizonOutputGaussian_le hph hpf hsum hMh hMf uNomH uNomF Eh Ef N du
     hLoss
 
+/-- **General scaled trajectory-level Theorem 1 Bhattacharyya risk bound**: for any
+well-posed modes `Mh, Mf`, prior weights `ph, pf ≥ 0`, nonnegative diagonal-zero mode
+classification loss `loss` (`∀ b, loss b b = 0`), and any Gaussian state-space realizations
+`(x₀h, wh, vh)` on `Ph` of `Mh` and `(x₀f, wf, vf)` on `Pf` of `Mf`, the prior-weighted expected
+classification loss along the sample stacked output trajectories under the Gaussian MAP detector
+`κHat` is at most `max (loss true false) (loss false true)` times
+`modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N du`. -/
+theorem integral_loss_stackedModeOutputTrajectory_le_mul.{u} {nxh nxf nu nz : Type u}
+    {Ωh Ωf np : Type*} [Fintype nxh] [DecidableEq nxh] [Fintype nxf] [DecidableEq nxf]
+    [Fintype nu] [Fintype nz] [DecidableEq nz] [Fintype np]
+    [MeasurableSpace Ωh] {Ph : Measure Ωh} [MeasurableSpace Ωf] {Pf : Measure Ωf}
+    {ph pf : ℝ} (hph : 0 ≤ ph) (hpf : 0 ≤ pf)
+    {Mh : DiscreteStateSpace nxh nu nz} {Mf : DiscreteStateSpace nxf nu nz}
+    (hMh : Mh.IsWellPosed) (hMf : Mf.IsWellPosed)
+    (uNomH uNomF : ℕ → nu → ℝ) (Eh Ef : Matrix nu np ℝ) (N : ℕ) (du : Fin N → np → ℝ)
+    {loss : Bool → Bool → ℝ} (hDiag : ∀ b, loss b b = 0)
+    (hNonneg : ∀ b₁ b₂, 0 ≤ loss b₁ b₂)
+    {x₀h : Ωh → nxh → ℝ} {wh : ℕ → Ωh → nxh → ℝ} {vh : ℕ → Ωh → nz → ℝ}
+    (hGh : IsGaussianRealization Mh.mean0 Mh.cov0 (fun _ ↦ Mh.covW) (fun _ ↦ Mh.covV)
+      Ph x₀h wh vh)
+    {x₀f : Ωf → nxf → ℝ} {wf : ℕ → Ωf → nxf → ℝ} {vf : ℕ → Ωf → nz → ℝ}
+    (hGf : IsGaussianRealization Mf.mean0 Mf.cov0 (fun _ ↦ Mf.covW) (fun _ ↦ Mf.covV)
+      Pf x₀f wf vf) :
+    let uH := perturbedInput uNomH Eh (extendPerturbation N du)
+    let uF := perturbedInput uNomF Ef (extendPerturbation N du)
+    let mh := WithLp.toLp 2 (stackedOutputMean Mh N uH)
+    let mf := WithLp.toLp 2 (stackedOutputMean Mf N uF)
+    let fh := multivariateGaussianPDFReal mh (stackedOutputCov Mh N)
+    let ff := multivariateGaussianPDFReal mf (stackedOutputCov Mf N)
+    let κHat := mapModeDetector ph pf fh ff
+    ph * ∫ ω, loss true (κHat (WithLp.toLp 2
+        (stackedModeOutputTrajectory Mh N uH x₀h wh vh ω))) ∂Ph +
+      pf * ∫ ω, loss false (κHat (WithLp.toLp 2
+        (stackedModeOutputTrajectory Mf N uF x₀f wf vf ω))) ∂Pf ≤
+      max (loss true false) (loss false true) *
+        modeBhattacharyyaBound ph pf Mh Mf uNomH uNomF Eh Ef N du := by
+  intro uH uF mh mf fh ff κHat
+  have hLawH := hasLaw_horizonOutputGaussian Mh hMh uNomH Eh N du hGh
+  have hLawF := hasLaw_horizonOutputGaussian Mf hMf uNomF Ef N du hGf
+  have hκ : Measurable κHat := measurable_mapModeDetector ph pf
+    (measurable_multivariateGaussianPDFReal mh (stackedOutputCov Mh N))
+    (measurable_multivariateGaussianPDFReal mf (stackedOutputCov Mf N))
+  have hmeas_t : Measurable fun y : EuclideanSpace ℝ (Fin (N + 1) × nz) ↦ loss true (κHat y) :=
+    (measurable_of_finite (loss true)).comp hκ
+  have hmeas_f : Measurable fun y : EuclideanSpace ℝ (Fin (N + 1) × nz) ↦ loss false (κHat y) :=
+    (measurable_of_finite (loss false)).comp hκ
+  have hint_h : ∫ ω, loss true (κHat (WithLp.toLp 2
+      (stackedModeOutputTrajectory Mh N uH x₀h wh vh ω))) ∂Ph =
+      ∫ y, loss true (κHat y) ∂horizonOutputGaussian Mh uNomH Eh N du := by
+    rw [← hLawH.map_eq, integral_map hLawH.aemeasurable hmeas_t.aestronglyMeasurable]
+  have hint_f : ∫ ω, loss false (κHat (WithLp.toLp 2
+      (stackedModeOutputTrajectory Mf N uF x₀f wf vf ω))) ∂Pf =
+      ∫ y, loss false (κHat y) ∂horizonOutputGaussian Mf uNomF Ef N du := by
+    rw [← hLawF.map_eq, integral_map hLawF.aemeasurable hmeas_f.aestronglyMeasurable]
+  have hfin_h : IsFiniteMeasure (horizonOutputGaussian Mh uNomH Eh N du) := by
+    rw [horizonOutputGaussian_def]; infer_instance
+  have hfin_f : IsFiniteMeasure (horizonOutputGaussian Mf uNomF Ef N du) := by
+    rw [horizonOutputGaussian_def]; infer_instance
+  rw [hint_h, hint_f, ← detectionObjective_eq_add_integral hph hpf
+    (horizonOutputGaussian Mh uNomH Eh N du) (horizonOutputGaussian Mf uNomF Ef N du) loss hκ]
+  exact detectionObjective_map_horizonOutputGaussian_le_mul hph hpf hMh hMf uNomH uNomF Eh Ef N du
+    hDiag hNonneg
+
 /-- **Horizon monotonicity of Bhattacharyya distance (`Body.tex:413`)**: extending the detection
 horizon from `N₁` to `N₂ ≥ N₁` along any compatible perturbation `du₂` satisfying
 `du₂ (Fin.castLE hN k) = du₁ k` can only increase `modeBhattacharyyaPhi`. -/
@@ -620,9 +685,9 @@ theorem modeBhattacharyyaPhi_mono_horizon {nxh nxf nu nz np : Type*}
     simp only [f, stackedOutputMean_apply, Fin.val_castLE]
     rw [modeMeanState_extendPerturbation_eq Mf uNomF Ef hN hdu (Nat.lt_succ_iff.mp t.isLt)]
   have hSh : (stackedOutputCov Mh N₂).submatrix f f = stackedOutputCov Mh N₁ := by
-    ext p q; rfl
+    ext p q; simp [f]
   have hSf : (stackedOutputCov Mf N₂).submatrix f f = stackedOutputCov Mf N₁ := by
-    ext p q; rfl
+    ext p q; simp [f]
   rw [hmh, hmf, hSh, hSf] at hsub
   exact hsub
 
@@ -646,5 +711,10 @@ theorem modeBhattacharyyaBound_antitone_horizon {nxh nxf nu nz np : Type*}
     (Real.sqrt_nonneg _)
 
 end HorizonGaussianDetection
+
+attribute [nolint defsWithUnderscore]
+  faultFreeDiscreteMode faultyDiscreteMode inverterPerturbationMatrix perturbedInput
+  extendPerturbation stackedMarkovMatrix outputMeanDiff horizonOutputGaussian
+  modeBhattacharyyaPhi modeBhattacharyyaBound
 
 end Papers.arxiv_2209_06760

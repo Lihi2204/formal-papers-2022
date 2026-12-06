@@ -10,8 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Order.Interval.Finset.Defs
+public import Mathlib.Order.Interval.Finset.Nat
 public import Papers.arxiv_2203_03381.Basic
+import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -81,7 +85,10 @@ exponents*) of Luca Onnis, *"On a variant of the happy numbers and their general
 
 ## Formalization Notes
 
-None in this module.
+Exact equality for `S₃(1000)` (`variantSeqFinset_three_1000`) is conditional on
+`ExponentThreeTenStepConjecture` (matching the 10-step cutoff in `main.tex`), while all listed
+memberships (`e = 3, 4, 5`) and 2-step bounded-horizon equalities (`e = 4, 5`) are proved
+unconditionally. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -93,6 +100,7 @@ namespace Papers.arxiv_2203_03381
 /-- Conjecture (Section 5): if a variant happy number `n₀` reaches `1` in `3` steps via
 `n₀ → n₁ → 10 ^ (2 * h) → 1`, then `n₁ = variantStep n₀` contains no digits `4` or `8`, and
 contains `h` twos and `h` fives. -/
+@[nolint defsWithUnderscore]
 def NoFourOrEightInThreeStepSecondIterate : Prop :=
   ∀ n₀ h : ℕ, IsVariantHappy n₀ → stepsToOne 2 n₀ = 3 →
     variantStep (variantStep n₀) = 10 ^ (2 * h) →
@@ -102,6 +110,7 @@ def NoFourOrEightInThreeStepSecondIterate : Prop :=
 /-- Conjecture (Section 5): every positive `7`-smooth integer `r` whose square has base-10 digits
 in `{0, 1, 2, 5}` with equally many `5`s and `2`s has the form `10 ^ m`, `5 * 10 ^ m`, or
 `105 * 10 ^ m` for some `m : ℕ`. -/
+@[nolint defsWithUnderscore]
 def SevenSmoothBalancedSquareConjecture : Prop :=
   ∀ r : ℕ, 0 < r → IsSevenSmooth r →
     (∀ d ∈ Nat.digits 10 (r ^ 2), d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 5) →
@@ -110,21 +119,25 @@ def SevenSmoothBalancedSquareConjecture : Prop :=
 
 /-- Conjecture (Section 5): no term of the variant happy-number sequence contains the digit `9`
 in its base-10 representation. -/
+@[nolint defsWithUnderscore]
 def NoDigitNineInVariantHappyConjecture : Prop :=
   ∀ k : ℕ, IsVariantHappy k → 9 ∉ Nat.digits 10 k
 
 /-- Conjecture (Section 5.1): for every `n : ℕ`, the counting function `|S₂(n)|` is bounded
 above by `|S₃(n)|`. -/
+@[nolint defsWithUnderscore]
 def CardS2LeCardS3Conjecture : Prop :=
   ∀ n : ℕ, (variantSeqFinset 2 n).card ≤ (variantSeqFinset 3 n).card
 
 /-- Conjecture (Section 5.1): every element of the exponent-`3` sequence `S₃` reaches `1` in
 at most `10` steps. -/
+@[nolint defsWithUnderscore]
 def ExponentThreeTenStepConjecture : Prop :=
   ∀ k : ℕ, IsPowVariantHappy 3 k → stepsToOne 3 k ≤ 10
 
 /-- Conjecture (Section 5.1): there exists `k₀ : ℕ` such that for all `e > k₀`, every element
 of `S_e` reaches `1` in at most `2` steps. -/
+@[nolint defsWithUnderscore]
 def LargeExponentTwoStepConjecture : Prop :=
   ∃ k₀ : ℕ, ∀ e > k₀, ∀ m : ℕ, IsPowVariantHappy e m → stepsToOne e m ≤ 2
 
@@ -420,13 +433,13 @@ private lemma toFinset_card_of_isStrictInc {L : List ℕ} (h : isStrictInc L = t
 /-! ### Finite Classifications up to `1000` for Exponents `2, 3, 4, 5` -/
 
 /-- The `44` variant happy numbers (`S₂(1000)`) in `[1, 1000]`. -/
-@[expose] def seq2List1000 : List ℕ :=
+@[expose, nolint defsWithUnderscore] def seq2List1000 : List ℕ :=
   [1, 5, 10, 11, 15, 25, 50, 51, 52, 100, 101, 105, 110, 111, 115, 125, 150, 151, 152,
    205, 215, 250, 251, 255, 357, 375, 455, 500, 501, 502, 510, 511, 512, 520, 521, 525,
    537, 545, 552, 554, 573, 735, 753, 1000]
 
 /-- The `186` numbers in `[1, 1000]` belonging to `S₃(1000)`. -/
-@[expose] def seq3List1000 : List ℕ :=
+@[expose, nolint defsWithUnderscore] def seq3List1000 : List ℕ :=
   [1, 2, 3, 5, 8, 10, 11, 12, 13, 15, 18, 20, 21, 24, 25, 27, 30, 31, 42, 45, 50, 51, 52,
    54, 55, 56, 57, 65, 72, 75, 80, 81, 100, 101, 102, 103, 105, 108, 110, 111, 112, 113, 115,
    118, 120, 121, 124, 125, 127, 130, 131, 142, 145, 150, 151, 152, 154, 155, 156, 157, 165,
@@ -439,7 +452,7 @@ private lemma toFinset_card_of_isStrictInc {L : List ℕ} (h : isStrictInc L = t
    754, 769, 773, 784, 796, 800, 801, 810, 811, 825, 847, 852, 855, 874, 967, 976, 1000]
 
 /-- The `23` numbers in `[1, 1000]` belonging to `S₄(1000)` and `S₅(1000)`. -/
-@[expose] def seq4List1000 : List ℕ :=
+@[expose, nolint defsWithUnderscore] def seq4List1000 : List ℕ :=
   [1, 10, 11, 25, 52, 100, 101, 110, 111, 125, 152, 205, 215, 250, 251,
    455, 502, 512, 520, 521, 545, 554, 1000]
 

@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+import Mathlib.Data.Fin.VecNotation
 public import Papers.arxiv_2206_13355.Algorithm
 
 /-!
@@ -21,14 +22,14 @@ public import Papers.arxiv_2206_13355.Algorithm
 Formalization of the main theoretical guarantees in Section 3.3.1 and Section 3.3.2 of
 `arXiv:2206.13355v1`:
 
-1. **Theorem 1 (`\label{uniquess_A^{re}}`)**: Existence and uniqueness of the LLI-normalized
+1. **Theorem 1 (`main.tex:212–218`)**: Existence and uniqueness of the LLI-normalized
    tensor `A'` for any tensor `A` with strictly positive observed entries, together with
    gauge-kernel characterization and invariance under Hadamard multiplication `Z_k ⊙ T_k`.
-2. **Theorem 2**: Uniqueness of `TCA(A, k)` for `0 < k` (`k`-dimensional subtensors with `k ≥ 1`
-   free modes) whenever `A` is fully supported, proved via
+2. **Theorem 2 (`main.tex:240–243`)**: Uniqueness of `TCA(A, k)` for `0 < k` (`k`-dimensional
+   subtensors with `k ≥ 1` free modes) whenever `A` is fully supported, proved via
    an exact parity-balanced involution on the `2^D` hypercube corners around each unobserved
    entry.
-3. **Theorem 3**: Unit consistency `Z *_k TCA(A, k) = TCA(Z *_k A, k)`
+3. **Theorem 3 (`main.tex:293–296`)**: Unit consistency `Z *_k TCA(A, k) = TCA(Z *_k A, k)`
    and LLI scaling invariance `LLI(Z *_k A, k) = LLI(A, k)` for any strictly positive subtensor
    scaling vector `Z`.
 
@@ -43,19 +44,23 @@ Formalization of the main theoretical guarantees in Section 3.3.1 and Section 3.
   uniqueness of `TCA(A, k)` for fully supported tensors (`0 < k`).
 - `tcaOfScaling_unit_consistent`, `lliTensor_latentScale`, `tca_unit_consistent`:
   unit consistency equivariance and LLI scaling invariance.
-- `uniqueness_and_unit_consistency_nonvacuous`, `tcaOfScaling_not_unique_without_fullSupport`:
-  non-vacuity witness for Theorems 1–3 and sharpness counterexample without full support.
+- `uniqueness_and_unit_consistency_nonvacuous`, `tcaOfScaling_not_unique_without_fullSupport`,
+  `tcaOfScaling_not_unique_at_k_zero`, `tca_unit_consistent_unguarded_false`,
+  `tca_unit_consistent_at_k_zero_false`:
+  non-vacuity witness for Theorems 1–3 and sharpness counterexamples without full support or at
+  `k = 0`.
 
 ## Source correspondence
 
 - `lliSolution_unique_tensor`, `exists_lliSolution`, `existsUnique_lliSolution_tensor`,
   `lliSolution_hadamard_kernel`, `isKernelScaling_div_of_isLLISolution`:
-  `main.tex` Section 3.3.1, Theorem 1 (`\label{uniquess_A^{re}}`).
+  `main.tex` Section 3.3.1, Theorem 1 (`main.tex:212–218`).
 - `tcaOfScaling_unique_of_isFullySupported`, `tca_eq_tcaOfScaling_of_isFullySupported`,
-  `tcaOfScaling_not_unique_without_fullSupport`:
-  `main.tex` Section 3.3.1, Theorem 2 and remark on line 231.
-- `tcaOfScaling_unit_consistent`, `lliTensor_latentScale`, `tca_unit_consistent`:
-  `main.tex` Section 3.3.2, Theorem 3.
+  `tcaOfScaling_not_unique_without_fullSupport`, `tcaOfScaling_not_unique_at_k_zero`:
+  `main.tex` Section 3.3.1, Theorem 2 (`main.tex:240–243`) and remark at `main.tex:231`.
+- `tcaOfScaling_unit_consistent`, `lliTensor_latentScale`, `tca_unit_consistent`,
+  `tca_unit_consistent_unguarded_false`, `tca_unit_consistent_at_k_zero_false`:
+  `main.tex` Section 3.3.2, Theorem 3 (`main.tex:293–296`).
 
 ## Source notes
 
@@ -96,7 +101,7 @@ private theorem log_entry_eq_logLatentShift {D : ℕ} {I : Fin D → ℕ}
     Real.log_mul (Finset.prod_pos hposZ).ne' hposA.ne',
     Real.log_prod (fun p hp ↦ (hposZ p hp).ne'), add_comm]
 
-/-- **Theorem 1 (`\label{uniquess_A^{re}}`, Uniqueness of `A'`)**: Any two LLI solutions
+/-- **Theorem 1 (`main.tex:212–218`, Uniqueness of `A'`)**: Any two LLI solutions
 `(A₁', Z₁)` and `(A₂', Z₂)` for `(A, k)` produce the exact same normalized tensor `A₁' = A₂'`. -/
 theorem lliSolution_unique_tensor {D : ℕ} {I : Fin D → ℕ}
     {A : RTensor I} (hA : IsPosOnObs A) {k : ℕ}
@@ -180,7 +185,7 @@ theorem lliSolution_unique_tensor {D : ℕ} {I : Fin D → ℕ}
     rw [h₁.eq_latentScale, h₂.eq_latentScale, latentScale_apply, latentScale_apply, hAi]
     simp
 
-/-- **Theorem 1 (`\label{uniquess_A^{re}}`, Existence)**: Every tensor `A` with strictly
+/-- **Theorem 1 (`main.tex:212–218`, Existence)**: Every tensor `A` with strictly
 positive observed entries admits an LLI solution `(A', Z_k)`. -/
 theorem exists_lliSolution {D : ℕ} {I : Fin D → ℕ}
     {A : RTensor I} (hA : IsPosOnObs A) (k : ℕ) :
@@ -274,7 +279,7 @@ theorem exists_lliSolution {D : ℕ} {I : Fin D → ℕ}
           simp only [logLatentShift_apply]
     _ = 1 := by simp [hsum0]
 
-/-- **Theorem 1 (`\label{uniquess_A^{re}}`, Gauge Kernel Invariance)**: If `(A', Z_k)` is an
+/-- **Theorem 1 (`main.tex:212–218`, Gauge Kernel Invariance)**: If `(A', Z_k)` is an
 LLI solution and `T_k` satisfies `IsKernelScaling A k T_k`, then `(A', Z_k ⊙ T_k)` is also an
 LLI solution. -/
 theorem lliSolution_hadamard_kernel {D : ℕ} {I : Fin D → ℕ}
@@ -295,7 +300,7 @@ theorem lliSolution_hadamard_kernel {D : ℕ} {I : Fin D → ℕ}
   · have hAi : A i = 0 := by simpa using hi
     simp [hAi]
 
-/-- **Theorem 1 (`\label{uniquess_A^{re}}`, Existence and Uniqueness)**: For any tensor `A` with
+/-- **Theorem 1 (`main.tex:212–218`, Existence and Uniqueness)**: For any tensor `A` with
 strictly positive observed entries and any `k`, there exists a unique LLI-normalized tensor `A'`
 realized by a positive latent vector `Z` and preserving `obsIndices A' = obsIndices A`. -/
 theorem existsUnique_lliSolution_tensor {D : ℕ} {I : Fin D → ℕ}
@@ -308,7 +313,7 @@ theorem existsUnique_lliSolution_tensor {D : ℕ} {I : Fin D → ℕ}
   rintro A'' ⟨⟨Z'', hsol''⟩, -⟩
   exact lliSolution_unique_tensor hA hsol'' hsol
 
-/-- **Theorem 1 (`\label{uniquess_A^{re}}`, Gauge Kernel Ratio)**: The coordinatewise ratio
+/-- **Theorem 1 (`main.tex:212–218`, Gauge Kernel Ratio)**: The coordinatewise ratio
 `Z₂ / Z₁` of any two LLI scaling vectors for `(A, k)` belongs to the gauge kernel
 `IsKernelScaling A k`. -/
 theorem isKernelScaling_div_of_isLLISolution {D : ℕ} {I : Fin D → ℕ}
@@ -342,6 +347,11 @@ noncomputable def lliTensor {D : ℕ} {I : Fin D → ℕ}
 noncomputable def lliScaling {D : ℕ} {I : Fin D → ℕ}
     {A : RTensor I} (hA : IsPosOnObs A) (k : ℕ) : SubtensorIdx I k → ℝ :=
   (exists_lliSolution hA k).choose_spec.choose
+
+theorem lliScaling_def {D : ℕ} {I : Fin D → ℕ}
+    {A : RTensor I} (hA : IsPosOnObs A) (k : ℕ) :
+    lliScaling hA k = (exists_lliSolution hA k).choose_spec.choose := by
+  rfl
 
 theorem lliTensor_isLLISolution {D : ℕ} {I : Fin D → ℕ}
     {A : RTensor I} (hA : IsPosOnObs A) (k : ℕ) :
@@ -584,7 +594,7 @@ theorem tca_eq_tcaOfScaling_of_isFullySupported {D : ℕ} {I : Fin D → ℕ}
     tca hA k = tcaOfScaling A k Z :=
   tcaOfScaling_unique_of_isFullySupported hA hk hsupp (lliTensor_isLLISolution hA k) hsol
 
-/-- **Theorem 3 (`\label{unit-consistecy}`, Scaling-Level Unit Consistency)**: Rescaling `A` by
+/-- **Theorem 3 (`main.tex:293–296`, Scaling-Level Unit Consistency)**: Rescaling `A` by
 a strictly positive vector `Z` shifts any LLI scaling `Z_k` to `Z_k ⊙ Z⁻¹` and satisfies
 `Z *_k TCA_{Z_k}(A, k) = TCA_{Z_k ⊙ Z⁻¹}(Z *_k A, k)`. -/
 theorem tcaOfScaling_unit_consistent {D : ℕ} {I : Fin D → ℕ}
@@ -619,7 +629,7 @@ theorem tcaOfScaling_unit_consistent {D : ℕ} {I : Fin D → ℕ}
       refine Finset.prod_congr rfl fun p _ ↦ ?_
       rw [mul_inv, inv_inv, mul_comm]
 
-/-- LLI invariance under positive latent scaling (`main.tex`, proof of Theorem 3):
+/-- LLI invariance under positive latent scaling (`main.tex:298`, proof of Theorem 3):
 `LLI(Z *_k A, k) = LLI(A, k)` for any strictly positive scaling vector `Z`. -/
 theorem lliTensor_latentScale {D : ℕ} {I : Fin D → ℕ}
     {A : RTensor I} (hA : IsPosOnObs A) (k : ℕ)
@@ -628,7 +638,7 @@ theorem lliTensor_latentScale {D : ℕ} {I : Fin D → ℕ}
   lliTensor_eq_of_isLLISolution (isPosOnObs_latentScale hA hZ)
     (tcaOfScaling_unit_consistent A k hZ (lliTensor_isLLISolution hA k)).1
 
-/-- **Theorem 3 (`\label{unit-consistecy}`, Canonical Unit Consistency)**: For a fully
+/-- **Theorem 3 (`main.tex:293–296`, Canonical Unit Consistency)**: For a fully
 supported tensor `A` with positive observed entries and `0 < k` (`k`-dimensional subtensors
 with `k ≥ 1` free modes), `Z *_k TCA(A, k) = TCA(Z *_k A, k)` for every strictly positive
 scaling vector `Z`. -/
@@ -793,6 +803,237 @@ theorem tcaOfScaling_not_unique_without_fullSupport :
       tcaOfScaling_apply_of_mem_unobsIndices Z₂ hi0,
       prod_containingSubtensors_fin2, prod_containingSubtensors_fin2] at h01
     norm_num [Z₁, Z₂, subIdx2] at h01
+
+private def singletonSubtensor {D : ℕ} {I : Fin D → ℕ} (i : (d : Fin D) → Fin (I d)) :
+    SubtensorIdx I 0 where
+  coords := fun d ↦ some (i d)
+  card_eq := by simp
+
+private theorem memSubtensor_singleton_iff {D : ℕ} {I : Fin D → ℕ}
+    (i j : (d : Fin D) → Fin (I d)) :
+    memSubtensor i (singletonSubtensor j) ↔ i = j := by
+  rw [memSubtensor_iff]
+  constructor
+  · intro h
+    funext d
+    exact h d (j d) rfl
+  · rintro rfl d v hv
+    simp only [singletonSubtensor, Option.some.injEq] at hv
+    exact hv
+
+private theorem containingSubtensors_zero {D : ℕ} {I : Fin D → ℕ}
+    (i : (d : Fin D) → Fin (I d)) :
+    containingSubtensors 0 i = {singletonSubtensor i} := by
+  classical
+  ext p
+  rw [mem_containingSubtensors, memSubtensor_iff, Finset.mem_singleton]
+  constructor
+  · intro hp
+    ext d
+    have hnone : (Finset.univ.filter fun d' ↦ (p.coords d').isNone) = ∅ :=
+      Finset.card_eq_zero.mp p.card_eq
+    have hnot : ¬ (p.coords d).isNone := by
+      intro hd
+      have : d ∈ Finset.univ.filter fun d' ↦ (p.coords d').isNone :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ d, hd⟩
+      rw [hnone] at this
+      exact Finset.notMem_empty d this
+    cases hc : p.coords d with
+    | none => simp [hc] at hnot
+    | some v =>
+      have hid : i d = v := hp d v hc
+      simp [singletonSubtensor, hid]
+  · rintro rfl
+    exact (memSubtensor_iff.mp ((memSubtensor_singleton_iff i i).mpr rfl))
+
+/-- Sharpness counterexample for `0 < k` in Theorem 2: at `k = 0` (singleton subtensors), even
+on a fully supported `2 × 2` tensor `A` with positive observed entries and a nonempty unobserved
+set, `(A, Z₁)` and `(A, Z₂)` are both LLI solutions yet
+`tcaOfScaling A 0 Z₁ ≠ tcaOfScaling A 0 Z₂`. -/
+theorem tcaOfScaling_not_unique_at_k_zero :
+    ∃ (A : RTensor (fun _ : Fin 2 ↦ 2))
+      (Z₁ Z₂ : SubtensorIdx (fun _ : Fin 2 ↦ 2) 0 → ℝ),
+      IsPosOnObs A ∧
+      IsFullySupported A ∧
+      (unobsIndices A).Nonempty ∧
+      IsLLISolution A 0 A Z₁ ∧
+      IsLLISolution A 0 A Z₂ ∧
+      tcaOfScaling A 0 Z₁ ≠ tcaOfScaling A 0 Z₂ := by
+  let A : RTensor (fun _ : Fin 2 ↦ 2) := fun i ↦ if i = ![0, 0] then 0 else 1
+  let Z₁ : SubtensorIdx (fun _ : Fin 2 ↦ 2) 0 → ℝ := fun _ ↦ 1
+  let Z₂ : SubtensorIdx (fun _ : Fin 2 ↦ 2) 0 → ℝ :=
+    fun p ↦ if p = singletonSubtensor ![0, 0] then 2 else 1
+  have hprod : ∀ (Z : SubtensorIdx (fun _ : Fin 2 ↦ 2) 0 → ℝ),
+      (∀ i, i ≠ ![0, 0] → Z (singletonSubtensor i) = 1) →
+      (∀ p, 0 < Z p) →
+      IsLLISolution A 0 A Z := by
+    intro Z hZ1 hZpos
+    rw [isLLISolution_iff]
+    refine ⟨?_, hZpos, fun p ↦ ?_⟩
+    · ext i
+      rw [latentScale_apply, containingSubtensors_zero, Finset.prod_singleton]
+      by_cases hi : i = ![0, 0]
+      · simp [A, hi]
+      · simp [A, hi, hZ1 i hi]
+    · refine Finset.prod_eq_one fun i hi ↦ ?_
+      have hiobs : A i ≠ 0 := mem_obsIndices.mp (mem_subtensorObsIndices.mp hi).1
+      dsimp [A] at hiobs ⊢
+      split_ifs at hiobs ⊢ <;> simp_all
+  refine ⟨A, Z₁, Z₂, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [isPosOnObs_iff]
+    intro i hi
+    dsimp [A] at hi ⊢
+    split_ifs at hi ⊢ <;> simp_all
+  · rw [isFullySupported_iff]
+    intro i hi
+    rw [mem_unobsIndices] at hi
+    have hi0 : i = ![0, 0] := by
+      dsimp [A] at hi
+      by_contra hne
+      simp [hne] at hi
+    subst hi0
+    refine ⟨![1, 1], fun d ↦ by fin_cases d <;> decide, fun Δ hΔ ↦ ?_⟩
+    rw [mem_obsIndices]
+    cases b0 : Δ 0 <;> cases b1 : Δ 1
+    · exact absurd (by ext d; fin_cases d <;> simp [b0, b1]) hΔ
+    all_goals
+      intro h0
+      dsimp [A] at h0
+      split_ifs at h0 with hc
+      · have h0d := congrFun hc 0
+        have h1d := congrFun hc 1
+        simp [cornerIdx_apply, b0, b1] at h0d h1d
+      · exact one_ne_zero h0
+  · exact ⟨![0, 0], mem_unobsIndices.mpr (by simp [A])⟩
+  · exact hprod Z₁ (fun _ _ ↦ rfl) (fun _ ↦ zero_lt_one)
+  · refine hprod Z₂ (fun i hi ↦ ?_) (fun p ↦ by dsimp [Z₂]; split_ifs <;> norm_num)
+    dsimp [Z₂]
+    split_ifs with h
+    · exfalso
+      apply hi
+      have hp := (memSubtensor_singleton_iff i ![0, 0]).mp
+        (by rw [← h]; exact (memSubtensor_singleton_iff i i).mpr rfl)
+      exact hp
+    · rfl
+  · intro heq
+    have hun : (![0, 0] : (d : Fin 2) → Fin 2) ∈ unobsIndices A :=
+      mem_unobsIndices.mpr (by simp [A])
+    have h00 := congrFun heq ![0, 0]
+    rw [tcaOfScaling_apply_of_mem_unobsIndices Z₁ hun,
+      tcaOfScaling_apply_of_mem_unobsIndices Z₂ hun,
+      containingSubtensors_zero, Finset.prod_singleton, Finset.prod_singleton] at h00
+    norm_num [Z₁, Z₂] at h00
+
+private theorem tca_ne_zero_of_unobs {D : ℕ} {I : Fin D → ℕ}
+    {A : RTensor I} (hA : IsPosOnObs A) (k : ℕ)
+    {i : (d : Fin D) → Fin (I d)} (hi : i ∈ unobsIndices A) :
+    tca hA k i ≠ 0 := by
+  rw [tca_def, tcaOfScaling_apply_of_mem_unobsIndices _ hi]
+  exact Finset.prod_ne_zero_iff.mpr fun p _ ↦
+    inv_ne_zero ((lliTensor_isLLISolution hA k).scale_pos p).ne'
+
+/-- Sharpness of `IsFullySupported A` in Theorem 3: without full support, canonical operator
+unit consistency `Z *_k tca hA k = tca hZA k` fails (and in fact cannot hold for any completion
+that is nonzero on unobserved entries). -/
+theorem tca_unit_consistent_unguarded_false :
+    ¬ (∀ {A : RTensor (fun _ : Fin 2 ↦ 2)} (hA : IsPosOnObs A)
+      {Z : SubtensorIdx (fun _ : Fin 2 ↦ 2) 1 → ℝ} (hZ : ∀ p, 0 < Z p),
+      latentScale Z (tca hA 1) = tca (isPosOnObs_latentScale hA hZ) 1) := by
+  intro h
+  let A : RTensor (fun _ : Fin 2 ↦ 2) := fun i ↦ if i 0 = i 1 then 1 else 0
+  have hA : IsPosOnObs A := by
+    rw [isPosOnObs_iff]
+    intro i hi
+    dsimp [A] at hi ⊢
+    split_ifs at hi ⊢ <;> simp_all
+  let T : SubtensorIdx (fun _ : Fin 2 ↦ 2) 1 → ℝ := fun p ↦
+    if p.coords 0 = some 0 then 2
+    else if p.coords 1 = some 0 then 1 / 2
+    else 1
+  have hTpos : ∀ p, 0 < T p := fun p ↦ by dsimp [T]; split_ifs <;> norm_num
+  have hTA : latentScale T A = A := by
+    ext i
+    rw [latentScale_apply, prod_containingSubtensors_fin2]
+    rcases fin2_eq_zero_or_one (i 0) with h0 | h0 <;>
+      rcases fin2_eq_zero_or_one (i 1) with h1 | h1 <;>
+      norm_num [A, T, subIdx2, h0, h1]
+  have heq := congrFun (h hA hTpos) ![0, 1]
+  have h01 : (![0, 1] : (d : Fin 2) → Fin 2) ∈ unobsIndices A := by
+    rw [mem_unobsIndices]
+    norm_num [A]
+  have hne : tca hA 1 ![0, 1] ≠ 0 := tca_ne_zero_of_unobs hA 1 h01
+  have hrhs : tca (isPosOnObs_latentScale hA hTpos) 1 ![0, 1] = tca hA 1 ![0, 1] := by
+    have hsub : ∀ {B : RTensor (fun _ : Fin 2 ↦ 2)} (hB : IsPosOnObs B),
+        B = A → tca hB 1 ![0, 1] = tca hA 1 ![0, 1] := by
+      rintro B hB rfl
+      rfl
+    exact hsub (isPosOnObs_latentScale hA hTpos) hTA
+  rw [hrhs, latentScale_apply, prod_containingSubtensors_fin2] at heq
+  norm_num [T, subIdx2] at heq
+  exact hne (by linarith)
+
+/-- Sharpness of `0 < k` in Theorem 3: at `k = 0`, even on a fully supported tensor `A`,
+canonical operator unit consistency `Z *_0 tca hA 0 = tca hZA 0` fails. -/
+theorem tca_unit_consistent_at_k_zero_false :
+    ¬ (∀ {A : RTensor (fun _ : Fin 2 ↦ 2)} (hA : IsPosOnObs A)
+      (_hsupp : IsFullySupported A)
+      {Z : SubtensorIdx (fun _ : Fin 2 ↦ 2) 0 → ℝ} (hZ : ∀ p, 0 < Z p),
+      latentScale Z (tca hA 0) = tca (isPosOnObs_latentScale hA hZ) 0) := by
+  intro h
+  let A₀ : RTensor (fun _ : Fin 2 ↦ 2) := fun i ↦ if i = ![0, 0] then 0 else 1
+  have hA₀ : IsPosOnObs A₀ := by
+    rw [isPosOnObs_iff]
+    intro i hi
+    dsimp [A₀] at hi ⊢
+    split_ifs at hi ⊢ <;> simp_all
+  have hsupp₀ : IsFullySupported A₀ := by
+    rw [isFullySupported_iff]
+    intro i hi
+    rw [mem_unobsIndices] at hi
+    have hi0 : i = ![0, 0] := by
+      dsimp [A₀] at hi
+      by_contra hne
+      simp [hne] at hi
+    subst hi0
+    refine ⟨![1, 1], fun d ↦ by fin_cases d <;> decide, fun Δ hΔ ↦ ?_⟩
+    rw [mem_obsIndices]
+    cases b0 : Δ 0 <;> cases b1 : Δ 1
+    · exact absurd (by ext d; fin_cases d <;> simp [b0, b1]) hΔ
+    all_goals
+      intro h0
+      dsimp [A₀] at h0
+      split_ifs at h0 with hc
+      · have h0d := congrFun hc 0
+        have h1d := congrFun hc 1
+        simp [cornerIdx_apply, b0, b1] at h0d h1d
+      · exact one_ne_zero h0
+  let T : SubtensorIdx (fun _ : Fin 2 ↦ 2) 0 → ℝ :=
+    fun p ↦ if p = singletonSubtensor ![0, 0] then 2 else 1
+  have hTpos : ∀ p, 0 < T p := fun p ↦ by dsimp [T]; split_ifs <;> norm_num
+  have hTA : latentScale T A₀ = A₀ := by
+    ext i
+    rw [latentScale_apply, containingSubtensors_zero, Finset.prod_singleton]
+    by_cases hi : i = ![0, 0]
+    · simp [A₀, hi]
+    · have hne : singletonSubtensor i ≠ singletonSubtensor ![0, 0] := by
+        intro heq
+        apply hi
+        exact (memSubtensor_singleton_iff i ![0, 0]).mp
+          (by rw [← heq]; exact (memSubtensor_singleton_iff i i).mpr rfl)
+      simp [A₀, T, hi, hne]
+  have heq := congrFun (h hA₀ hsupp₀ hTpos) ![0, 0]
+  have h00 : (![0, 0] : (d : Fin 2) → Fin 2) ∈ unobsIndices A₀ :=
+    mem_unobsIndices.mpr (by simp [A₀])
+  have hne : tca hA₀ 0 ![0, 0] ≠ 0 := tca_ne_zero_of_unobs hA₀ 0 h00
+  have hrhs : tca (isPosOnObs_latentScale hA₀ hTpos) 0 ![0, 0] = tca hA₀ 0 ![0, 0] := by
+    have hsub : ∀ {B : RTensor (fun _ : Fin 2 ↦ 2)} (hB : IsPosOnObs B),
+        B = A₀ → tca hB 0 ![0, 0] = tca hA₀ 0 ![0, 0] := by
+      rintro B hB rfl
+      rfl
+    exact hsub (isPosOnObs_latentScale hA₀ hTpos) hTA
+  rw [hrhs, latentScale_apply, containingSubtensors_zero, Finset.prod_singleton] at heq
+  norm_num [T] at heq
+  exact hne (by linarith)
 
 end
 

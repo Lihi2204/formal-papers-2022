@@ -54,37 +54,35 @@ for the state-dependent stochastic parareal (SParareal) algorithm
 
 ## Source correspondence
 
-- , `\eqref{eq:E_alp}`, `\eqref{eq:sig_z}`, `\eqref{eq:5-term1}`,
-  `\eqref{eq:three_term}` (`4_Convergence.tex:207–250`): `sr24RawLambda*`, `sr24ConstLambda*`,
-  `integral_norm_sampledPerturbation_sq_le_of_rule24`,
+- Corollary 4.13, Eqs. (4.17)–(4.20) (`4_Convergence.tex:207–250`): `sr24RawLambda*`,
+  `sr24ConstLambda*`, `integral_norm_sampledPerturbation_sq_le_of_rule24`,
   `mse_spararealSamplingIter_succ_succ_le_of_rule24`, `linear_bound_rule24`,
   `linear_bound_rule24_dim_one`, `linear_bound_rule24_paper_of_affine_defect_dim_one`.
-- , `\eqref{eq:SR1_full}`, `\eqref{eq:5-term2}`, `\eqref{eq:three_term2}`
-  (`4_Convergence.tex:252–302`): `sr13RawLambda*`, `sr13ConstLambda*`,
-  `integral_norm_sampledPerturbation_sq_le_of_rule13`,
+- Corollary 4.14, Eqs. (4.21)–(4.23) (`4_Convergence.tex:252–302`): `sr13RawLambda*`,
+  `sr13ConstLambda*`, `integral_norm_sampledPerturbation_sq_le_of_rule13`,
   `mse_spararealSamplingIter_succ_succ_le_of_rule13`, `linear_bound_rule13`,
   `linear_bound_rule13_dim_one`.
--  (`4_Convergence.tex:304–307`, `5_Numerics.tex:110–113, 177`):
+- Remark 4.15 (`4_Convergence.tex:304–307`, `5_Numerics.tex:110–113, 177`):
   `fiveTermNumBound`, `five_term_rec_le_fiveTermNumBound`,
   `mse_spararealSamplingIter_le_fiveTermNumBound_of_rule24`,
   `mse_spararealSamplingIter_le_fiveTermNumBound_of_rule13`, `fiveTermNumBound_le_pow_charRoot`.
 
 ## Formalization notes
 
-- **Multi-dimensional $L^\infty$ moment factor (, ,
+- **Multi-dimensional $L^\infty$ moment factor (Corollaries 4.13 and 4.14,
   `4_Convergence.tex:223–227, 249, 275, 301`)**: on `Fin d → ℝ`, $\kappa_{\mathrm{rule}, d} =
   \mathbb{E}[\|\zeta_{\mathrm{rule}}\|_\infty^2]$ (`samplingMomentFactor rule d`) equals $1$ at
   $d = 1$ (`samplingMomentFactor_one`) and exceeds $1$ for all $d \ge 2$.
 - **Peter–Paul $(2 + \Delta T^{-1})$ factor (`4_Convergence.tex:111, 126` vs `232–236, 284–288`)**:
-  substituting the raw $W_3$ bounds into `\eqref{eq:ET1ET2ET3}` multiplies $\mathbb{E}[\|W_3\|^2]$
+  substituting the raw $W_3$ bounds into Eq. (4.9) multiplies $\mathbb{E}[\|W_3\|^2]$
   by $2 + \Delta T^{-1}$ (`sr24ConstLambda*`, `sr13ConstLambda*`). When $d = 1$ and $F - G$ is
   affine (`linear_bound_rule24_paper_of_affine_defect_dim_one`), conditional centering eliminates
   the cross term and recovers the published formula.
-- **Two-step recurrence (, `7_Appendix.tex:103–139`)**: $\hat{e}^1 \le
+- **Two-step recurrence (Lemma B.2, `7_Appendix.tex:103–139`)**: $\hat{e}^1 \le
   \hat{e}^0 \lambda_1$ holds automatically via `maxMse_spararealSamplingIter_one_le`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -101,55 +99,55 @@ def sr24RawLambda1 (rule : SamplingRule) (d : ℕ) (C₁ L_G ΔT : ℝ) (p : ℕ
   C₁ ^ 2 * ΔT ^ (2 * p + 2) * samplingMomentFactor rule d * L_G ^ 2 * (1 + ΔT⁻¹)
 lemma sr24RawLambda1_def (rule : SamplingRule) (d : ℕ) (C₁ L_G ΔT : ℝ) (p : ℕ) :
     sr24RawLambda1 rule d C₁ L_G ΔT p =
-      C₁ ^ 2 * ΔT ^ (2 * p + 2) * samplingMomentFactor rule d * L_G ^ 2 * (1 + ΔT⁻¹) := rfl
+      C₁ ^ 2 * ΔT ^ (2 * p + 2) * samplingMomentFactor rule d * L_G ^ 2 * (1 + ΔT⁻¹) := by rfl
 
 /-- Raw $W_3$ coefficient $\Lambda_{2, \mathrm{raw}}$ for sampling rules `2` and `4`. -/
 def sr24RawLambda2 (rule : SamplingRule) (d : ℕ) (C₁ L_G ΔT : ℝ) (p : ℕ) : ℝ :=
   C₁ ^ 2 * ΔT ^ (2 * p + 2) * samplingMomentFactor rule d * L_G ^ 2 * (1 + ΔT)
 lemma sr24RawLambda2_def (rule : SamplingRule) (d : ℕ) (C₁ L_G ΔT : ℝ) (p : ℕ) :
     sr24RawLambda2 rule d C₁ L_G ΔT p =
-      C₁ ^ 2 * ΔT ^ (2 * p + 2) * samplingMomentFactor rule d * L_G ^ 2 * (1 + ΔT) := rfl
+      C₁ ^ 2 * ΔT ^ (2 * p + 2) * samplingMomentFactor rule d * L_G ^ 2 * (1 + ΔT) := by rfl
 
 /-- Raw $W_3$ coefficient $\Lambda_{1, \mathrm{raw}}$ for sampling rules `1` and `3`. -/
 def sr13RawLambda1 (rule : SamplingRule) (d : ℕ) (C₁ L_G ΔT : ℝ) (p : ℕ) : ℝ :=
   2 * C₁ ^ 2 * ΔT ^ (2 * p + 2) * samplingMomentFactor rule d * L_G ^ 2 * (1 + ΔT⁻¹)
 lemma sr13RawLambda1_def (rule : SamplingRule) (d : ℕ) (C₁ L_G ΔT : ℝ) (p : ℕ) :
     sr13RawLambda1 rule d C₁ L_G ΔT p =
-      2 * C₁ ^ 2 * ΔT ^ (2 * p + 2) * samplingMomentFactor rule d * L_G ^ 2 * (1 + ΔT⁻¹) := rfl
+      2 * C₁ ^ 2 * ΔT ^ (2 * p + 2) * samplingMomentFactor rule d * L_G ^ 2 * (1 + ΔT⁻¹) := by rfl
 
 /-- Raw $W_3$ coefficient $\Lambda_{2, \mathrm{raw}}$ for sampling rules `1` and `3`. -/
 def sr13RawLambda2 (rule : SamplingRule) (d : ℕ) (C₁ L_G L_F ΔT : ℝ) (p : ℕ) : ℝ :=
   2 * C₁ ^ 2 * ΔT ^ (2 * p + 2) * (samplingMomentFactor rule d * L_G ^ 2 * (1 + ΔT) + 2 * L_F ^ 2)
 lemma sr13RawLambda2_def (rule : SamplingRule) (d : ℕ) (C₁ L_G L_F ΔT : ℝ) (p : ℕ) :
     sr13RawLambda2 rule d C₁ L_G L_F ΔT p = 2 * C₁ ^ 2 * ΔT ^ (2 * p + 2) *
-      (samplingMomentFactor rule d * L_G ^ 2 * (1 + ΔT) + 2 * L_F ^ 2) := rfl
+      (samplingMomentFactor rule d * L_G ^ 2 * (1 + ΔT) + 2 * L_F ^ 2) := by rfl
 
 /-- Raw $W_3$ coefficient $\Lambda_{3, \mathrm{raw}} = 4 C_1^2 \Delta T^{2p + 2}$ for rules `1`,
 `3`. -/
 def sr13RawLambda3 (C₁ ΔT : ℝ) (p : ℕ) : ℝ := 4 * C₁ ^ 2 * ΔT ^ (2 * p + 2)
 lemma sr13RawLambda3_def (C₁ ΔT : ℝ) (p : ℕ) :
-    sr13RawLambda3 C₁ ΔT p = 4 * C₁ ^ 2 * ΔT ^ (2 * p + 2) := rfl
+    sr13RawLambda3 C₁ ΔT p = 4 * C₁ ^ 2 * ΔT ^ (2 * p + 2) := by rfl
 
 /-- Repaired Peter–Paul constant $\Lambda_1 = (2 + \Delta T^{-1}) \Lambda_{1, \mathrm{raw}}$ for
 rules `2`, `4`. -/
 def sr24ConstLambda1 (rule : SamplingRule) (d : ℕ) (C₁ L_G ΔT : ℝ) (p : ℕ) : ℝ :=
   (2 + ΔT⁻¹) * sr24RawLambda1 rule d C₁ L_G ΔT p
 lemma sr24ConstLambda1_def (rule : SamplingRule) (d : ℕ) (C₁ L_G ΔT : ℝ) (p : ℕ) :
-    sr24ConstLambda1 rule d C₁ L_G ΔT p = (2 + ΔT⁻¹) * sr24RawLambda1 rule d C₁ L_G ΔT p := rfl
+    sr24ConstLambda1 rule d C₁ L_G ΔT p = (2 + ΔT⁻¹) * sr24RawLambda1 rule d C₁ L_G ΔT p := by rfl
 
 /-- Repaired Peter–Paul constant $\Lambda_2 = (2 + \Delta T^{-1}) \Lambda_{2, \mathrm{raw}}$ for
 rules `2`, `4`. -/
 def sr24ConstLambda2 (rule : SamplingRule) (d : ℕ) (C₁ L_G ΔT : ℝ) (p : ℕ) : ℝ :=
   (2 + ΔT⁻¹) * sr24RawLambda2 rule d C₁ L_G ΔT p
 lemma sr24ConstLambda2_def (rule : SamplingRule) (d : ℕ) (C₁ L_G ΔT : ℝ) (p : ℕ) :
-    sr24ConstLambda2 rule d C₁ L_G ΔT p = (2 + ΔT⁻¹) * sr24RawLambda2 rule d C₁ L_G ΔT p := rfl
+    sr24ConstLambda2 rule d C₁ L_G ΔT p = (2 + ΔT⁻¹) * sr24RawLambda2 rule d C₁ L_G ΔT p := by rfl
 
 /-- Repaired Peter–Paul constant $\Lambda_1 = (2 + \Delta T^{-1}) \Lambda_{1, \mathrm{raw}}$ for
 rules `1`, `3`. -/
 def sr13ConstLambda1 (rule : SamplingRule) (d : ℕ) (C₁ L_G ΔT : ℝ) (p : ℕ) : ℝ :=
   (2 + ΔT⁻¹) * sr13RawLambda1 rule d C₁ L_G ΔT p
 lemma sr13ConstLambda1_def (rule : SamplingRule) (d : ℕ) (C₁ L_G ΔT : ℝ) (p : ℕ) :
-    sr13ConstLambda1 rule d C₁ L_G ΔT p = (2 + ΔT⁻¹) * sr13RawLambda1 rule d C₁ L_G ΔT p := rfl
+    sr13ConstLambda1 rule d C₁ L_G ΔT p = (2 + ΔT⁻¹) * sr13RawLambda1 rule d C₁ L_G ΔT p := by rfl
 
 /-- Repaired Peter–Paul constant $\Lambda_2 = (2 + \Delta T^{-1}) \Lambda_{2, \mathrm{raw}}$ for
 rules `1`, `3`. -/
@@ -157,13 +155,13 @@ def sr13ConstLambda2 (rule : SamplingRule) (d : ℕ) (C₁ L_G L_F ΔT : ℝ) (p
   (2 + ΔT⁻¹) * sr13RawLambda2 rule d C₁ L_G L_F ΔT p
 lemma sr13ConstLambda2_def (rule : SamplingRule) (d : ℕ) (C₁ L_G L_F ΔT : ℝ) (p : ℕ) :
     sr13ConstLambda2 rule d C₁ L_G L_F ΔT p =
-      (2 + ΔT⁻¹) * sr13RawLambda2 rule d C₁ L_G L_F ΔT p := rfl
+      (2 + ΔT⁻¹) * sr13RawLambda2 rule d C₁ L_G L_F ΔT p := by rfl
 
 /-- Repaired Peter–Paul constant $\Lambda_3 = (2 + \Delta T^{-1}) \Lambda_{3, \mathrm{raw}}$ for
 rules `1`, `3`. -/
 def sr13ConstLambda3 (C₁ ΔT : ℝ) (p : ℕ) : ℝ := (2 + ΔT⁻¹) * sr13RawLambda3 C₁ ΔT p
 lemma sr13ConstLambda3_def (C₁ ΔT : ℝ) (p : ℕ) :
-    sr13ConstLambda3 C₁ ΔT p = (2 + ΔT⁻¹) * sr13RawLambda3 C₁ ΔT p := rfl
+    sr13ConstLambda3 C₁ ΔT p = (2 + ΔT⁻¹) * sr13RawLambda3 C₁ ΔT p := by rfl
 
 lemma sr24RawLambda1_nonneg (rule : SamplingRule) (d : ℕ) (C₁ L_G : ℝ) {ΔT : ℝ} (hΔT : 0 < ΔT)
     (p : ℕ) : 0 ≤ sr24RawLambda1 rule d C₁ L_G ΔT p := by

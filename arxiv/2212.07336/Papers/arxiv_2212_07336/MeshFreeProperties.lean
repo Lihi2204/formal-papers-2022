@@ -22,10 +22,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 Formalization under standard Lean axioms of the discretization-invariance, multi-scale aliasing
 resolution, prediction-freeness, and domain-independence properties in Sections 1–2 (`main.tex`
-lines 166–256, , , ,
-Table `\ref{intro_table}`, `disc_free.tex`) of Zecheng Zhang, Wing Tat Leung, and Hayden
-Schaeffer, *BelNet: Basis enhanced learning, a mesh-free neural operator* (`arXiv:2212.07336v1`;
-*Proceedings of the Royal Society A* **479**, 20230043, 2023, DOI `10.1098/rspa.2023.0043`).
+lines 166–256, Table 1, Figs. 2–5, `disc_free.tex`, `pred_free.tex`, `domain_free.tex`) of Zecheng
+Zhang, Wing Tat Leung, and Hayden Schaeffer, *BelNet: Basis enhanced learning, a mesh-free neural
+operator* (`arXiv:2212.07336v1`; *Proceedings of the Royal Society A* **479**, 20230043, 2023,
+DOI `10.1098/rspa.2023.0043`).
 
 ## Main declarations
 
@@ -285,7 +285,7 @@ theorem BelNetSpatialParams.uniform_lagrange_approx {d K N : ℕ} {a b : ℝ} (h
   exact happrox (toVec y) ⟨y, hy, rfl⟩ u hu x hx
 
 /-- Comprehensive mesh-free structural theorem for `BelNetSpatialParams` (`main.tex`
-Section 2.2–2.4, , Table `\ref{intro_table}`):
+Section 2.2–2.4, Table 1):
 1. **Domain-independence & continuum prediction-freeness**: for any input dimension $d_1$,
    independent output dimension $d$ (e.g., space-to-spacetime $d = d_1 + 1$), sensor grid $y$,
    and input $u$, `θ.eval` agrees identically with `θ.matrixEval` across $\mathbb{R}^d$ and is

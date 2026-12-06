@@ -36,10 +36,10 @@ simultaneously.
   symbol matrix `X`, and exact channel-matrix equivalence `ddMatchedFilter = H *ᵥ vec(X) ≠ 0`.
 - `lemma1_boundary_counterexample`: concrete counterexample (`M = 8, N = 4, Q = 1, T = 1`,
   `m = 7, n = 1`) showing `ddAmbiguityReal P (pulseTrain P a) (pulseTrain P a) m n ≠ 0` in the
-  boundary region `M - 2Q < |m| ≤ M - 1`, `0 < |n| ≤ N - 1` of Lemma 1 (, eq. (5),
+  boundary region `M - 2Q < |m| ≤ M - 1`, `0 < |n| ≤ N - 1` of Lemma 1 (eq. (5),
   `icc2022_CR.tex:566-569`).
 - `eq12_phase_prefactor_counterexample`: concrete counterexample (`M = 8, N = 4, Q = 1, T = 1`,
-  `m = 7, n = 1`) showing the literal eq. (12) (, `icc2022_CR.tex:724-726, 739`)
+  `m = 7, n = 1`) showing the literal eq. (12) (`icc2022_CR.tex:724-726, 739`)
   leading exponential with `ṁ = m - M` differs from `ddAmbiguityReal` by `e^{-j 2π n / N} ≠ 1`.
 - `eq7_tail_boundary_counterexample`: concrete counterexample (`M = 8, N = 4, Q = 1, T = 1`,
   `m = 7, n = 0`, single identity path `{h = 1, l = 0, k = 0}`) showing eq. (7) fails in the
@@ -47,7 +47,7 @@ simultaneously.
 - `eq7_doppler_wrap_counterexample`: concrete counterexample (`M = 8, N = 4, Q = 1, T = 1`,
   `m = 0, n = 0`, `k_p = 1`) satisfying `4 * Q ≤ M`, `m ≤ M - 2Q`, `2 * |k_p| < N`,
   `NoCrossDelayOverlap`, and `NoTailSuffixLeak`, showing `ddMatchedFilter` disagrees with
-  unwrapped eq. (7) (, `icc2022_CR.tex:593-599`) by
+  unwrapped eq. (7) (`icc2022_CR.tex:593-599`) by
   `dopplerWrapFactor P (SqrtNyquistPulse.rect P) 1 = (8 / π) * sin(π / 8) ≠ 1`.
 -/
 
@@ -825,7 +825,7 @@ private lemma boundary_int_7_1_ne_zero :
   rw [hint_eq]
   exact boundary_cross_integral_add_ne_zero
 
-/-- Counterexample to Lemma 1 (, eq. (5), `icc2022_CR.tex:566-569`) on the boundary
+/-- Counterexample to Lemma 1 (eq. (5), `icc2022_CR.tex:566-569`) on the boundary
 regime `M - 2Q < |m| ≤ M - 1`, `0 < |n| ≤ N - 1`: for `M = 8, N = 4, Q = 1, T = 1` (which
 satisfies `4 * Q ≤ M`), `m = 7`, and `n = 1`, `ddAmbiguityReal` is strictly nonzero. -/
 theorem lemma1_boundary_counterexample :
@@ -841,7 +841,7 @@ theorem lemma1_boundary_counterexample :
   exact ⟨mul_ne_zero (Complex.exp_ne_zero _) boundary_Ico_sum_ne_zero, boundary_int_7_1_ne_zero⟩
 
 /-- Counterexample witnessing the spurious `+T` / `ṁ = m - M` leading phase factor in Appendix A
-eq. (12) (, `icc2022_CR.tex:724-726, 739`): for `M = 8, N = 4, Q = 1, T = 1`, `m = 7`,
+eq. (12) (`icc2022_CR.tex:724-726, 739`): for `M = 8, N = 4, Q = 1, T = 1`, `m = 7`,
 and `n = 1`, the literal eq. (12) right-hand side with `ṁ = -1` in the leading exponential
 differs from `ddAmbiguityReal` by the factor `e^{-j 2π / 4} = -i ≠ 1`. -/
 theorem eq12_phase_prefactor_counterexample :
@@ -887,7 +887,7 @@ theorem eq12_phase_prefactor_counterexample :
   rw [Complex.exp_ofReal_mul_I_re, Real.cos_pi_div_two, Complex.one_re] at hre
   norm_num at hre
 
-/-- Counterexample showing eq. (7) (, `icc2022_CR.tex:593-599`) fails in the
+/-- Counterexample showing eq. (7) (`icc2022_CR.tex:593-599`) fails in the
 tail-boundary regime `m > M - 2Q` even when `0 ≤ (n : ℤ) - p.k < N` (no Doppler wrap-around) if
 `NoTailSuffixLeak` is omitted: for `M = 8, N = 4, Q = 1, T = 1`, `L = 1`, a single identity path
 `{h = 1, l = 0, k = 0}`, and a unit transmit symbol at `(m', n') = (0, 1)`, the matched-filter
@@ -1203,8 +1203,8 @@ theorem eq7_tail_boundary_counterexample :
 
 /-! ### 4. Doppler Wrap-Around Counterexample to Unqualified Eq. (7) -/
 
-/-- Counterexample to the unwrapped statement of eq. (7) (,
-`icc2022_CR.tex:593-599`) when `(n : ℤ) - k_p` wraps modulo `N`: even under `4 * Q ≤ M`,
+/-- Counterexample to the unwrapped statement of eq. (7) (`icc2022_CR.tex:593-599`) when
+`(n : ℤ) - k_p` wraps modulo `N`: even under `4 * Q ≤ M`,
 `m ≤ M - 2Q`, `2 * |k_p| < N`, `NoCrossDelayOverlap`, and `NoTailSuffixLeak`, for
 `M = 8, N = 4, Q = 1, T = 1`, `L = 1` (`L + 2Q ≤ M + 1`), a single unit path with delay
 `l_p = 0` and Doppler `k_p = 1`, and a unit symbol at `(m', n') = (0, 3)`, the matched-filter

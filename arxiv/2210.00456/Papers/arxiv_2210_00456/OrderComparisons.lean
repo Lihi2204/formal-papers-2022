@@ -72,36 +72,39 @@ standard axioms.
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3 (`Prop \ref{minussamitsch}`, `lines 391-400`): `minusLE_imp_mitschLE`,
+  - Section 3 (`Proposition 3.1`, `lines 391-400`): `minusLE_imp_mitschLE`,
     `IsZelmanowitzRegular.minusLE_of_mitschLE`, `IsRegularModule.mitschLE_imp_minusLE`,
     `IsRegularModule.minusLE_iff_mitschLE`.
-  - Section 3 (`Example \ref{mitschminuscounterex}`, `lines 405-412`): `instSMulIntOpZMod`,
+  - Section 3 (`Example 3.2`, `lines 405-412`): `instSMulIntOpZMod`,
     `instModuleIntOpZMod`, `op_smul_zmod_eq`, `linearMap_zmod_int_eq_zero`,
     `not_isRegularModule_zmod`, `not_isRegularModule_zmod12`, `mitschLE_zmod12_six_two`,
     `not_minusLE_zmod12_six_two`, `exists_mitschLE_not_minusLE`.
-  - Section 3 (`Prop \ref{jonessamitsch}`, `lines 421-427`): `jonesLE_imp_mitschLE`.
-  - Section 3 (`Example \ref{MitJon}`, `lines 432-447`): `mitJonRing_mitschLE`,
+  - Section 3 (`Proposition 3.3`, `lines 421-427`): `jonesLE_imp_mitschLE`.
+  - Section 3 (`Example 3.4`, `lines 432-447`): `mitJonRing_mitschLE`,
     `mitJonRing_not_jonesLE`, `exists_mitschLE_not_jonesLE`.
-  - Section 3 (`Thm \ref{mitschsejones}`, `lines 452-460`):
+  - Section 3 (`Theorem 3.5`, `lines 452-460`):
     `mitschLE_imp_jonesLE_of_annihilators`, `IsZelmanowitzRegular.mitschLE_imp_jonesLE`.
-  - Section 3 (`Prop \ref{mitschseoplus}`, `lines 466-472`): `mitschLE_imp_directSumLE`,
+  - Section 3 (`Proposition 3.6`, `lines 466-472`): `mitschLE_imp_directSumLE`,
     `directSumLE_imp_mitschLE_of_regular`, `IsRegularModule.directSumLE_imp_mitschLE`,
     `IsRegularModule.mitschLE_iff_directSumLE`.
-  - Section 3 (`Example`, `lines 476-480`): `subringU3`, `u3ExM₁`, `u3ExM₂`,
+  - Section 3 (`Example 3.7`, `lines 476-480`): `subringU3`, `u3ExM₁`, `u3ExM₂`,
     `u3Ex_directSumLE`, `u3Ex_not_mitschLE`, `exists_directSumLE_not_mitschLE`.
-  - Section 3 (`Prop \ref{mitschsespace}`, `lines 489-495`): `mitschLE_imp_spaceLE`.
-  - Section 3 (`Example`, `lines 501-523`): `evenOffDiagSubring`, `evenOffDiagExM₁`,
+  - Section 3 (`Proposition 3.8`, `lines 489-495`): `mitschLE_imp_spaceLE`.
+  - Section 3 (`Example 3.9`, `lines 501-523`): `evenOffDiagSubring`, `evenOffDiagExM₁`,
     `evenOffDiagExM₂`, `evenOffDiagExA`, `evenOffDiagExF`, `evenOffDiagEx_spaceLE`,
     `evenOffDiagEx_not_mitschLE`, `exists_spaceLE_not_mitschLE`.
-  - Section 3 (`Prop \ref{minussajones}`, `lines 532-540`): `minusLE_imp_jonesLE`.
-  - Section 3 (`Example`, `lines 543-546`): `jonesLE_zmod_self`, `not_minusLE_zmod_self`,
+  - Section 3 (`Proposition 3.10`, `lines 532-540`): `minusLE_imp_jonesLE`.
+  - Section 3 (`Example 3.11`, `lines 543-546`): `jonesLE_zmod_self`, `not_minusLE_zmod_self`,
     `exists_jonesLE_not_minusLE`.
   - Section 1 & Section 3 diagram implications: `jonesLE_imp_directSumLE`,
     `jonesLE_imp_spaceLE`, `minusLE_imp_directSumLE`, `minusLE_imp_spaceLE`.
 
 ## Formalization notes
 
-None.
+In Example 3.4 (`main.tex:432-447`), `MitJonRing` uses the unital semigroup ring
+$\mathbb{Z}_2[C^1]$ (`WithOne MitJonSemigroup`) to conform to the paper's standing unital-ring
+convention (`main.tex:73`) and the statement (`main.tex:446`) that the trivial idempotents of $R$
+are $\{0, 1\}$.
 -/
 
 public section

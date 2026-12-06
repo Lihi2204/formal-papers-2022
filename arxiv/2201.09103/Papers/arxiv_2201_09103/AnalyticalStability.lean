@@ -41,7 +41,13 @@ with improved stability*, `arXiv:2201.09103v1`, under standard Lean axioms.
   `Papers.arxiv_2201_09103.IsAStable`,
   `Papers.arxiv_2201_09103.IsUnconditionallyStable`,
   `Papers.arxiv_2201_09103.stabilityWedge_pi_div_two`,
+  `Papers.arxiv_2201_09103.isAAlphaStable_pi_div_two_iff`,
+  `Papers.arxiv_2201_09103.analyticalStableRegion_eq_stabilityWedge`,
+  `Papers.arxiv_2201_09103.isAStable_iff_isAAlphaStable`,
   `Papers.arxiv_2201_09103.isAStable_iff_isAAlphaStable_pi_div_two`,
+  `Papers.arxiv_2201_09103.IsAStable.isAAlphaStable_pi_div_two`,
+  `Papers.arxiv_2201_09103.IsAAlphaStable.isUnconditionallyStable`,
+  `Papers.arxiv_2201_09103.IsAStable.isUnconditionallyStable`,
   `Papers.arxiv_2201_09103.IsUnconditionallyStable.isAStable`,
   `Papers.arxiv_2201_09103.errata_def2_wedge_ne`:
   wedge stability criteria, basic implications, and counterexample to the supplementary-angle
@@ -53,7 +59,7 @@ with improved stability*, `arXiv:2201.09103v1`, under standard Lean axioms.
   Section 5 (Definition 2, lines 644–688).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Real Topology
@@ -70,7 +76,7 @@ noncomputable def analyticalTestSol (β : ℝ) (lam y₀ : ℂ) (t : ℝ) : ℂ 
 
 lemma analyticalTestSol_def (β : ℝ) (lam y₀ : ℂ) (t : ℝ) :
     analyticalTestSol β lam y₀ t =
-      y₀ * Complex.mittagLeffler β 1 (lam * (t : ℂ) ^ (β : ℂ)) := rfl
+      y₀ * Complex.mittagLeffler β 1 (lam * (t : ℂ) ^ (β : ℂ)) := by rfl
 
 /-- Real-valued analytical test solution `y(t) = y₀ * E_β(λ t^β)` on `ℝ`. -/
 noncomputable def analyticalTestSolReal (β lam y₀ t : ℝ) : ℝ :=
@@ -78,7 +84,7 @@ noncomputable def analyticalTestSolReal (β lam y₀ t : ℝ) : ℝ :=
 
 lemma analyticalTestSolReal_def (β lam y₀ t : ℝ) :
     analyticalTestSolReal β lam y₀ t =
-      y₀ * (Complex.mittagLeffler β 1 (lam * (t : ℂ) ^ (β : ℂ))).re := rfl
+      y₀ * (Complex.mittagLeffler β 1 (lam * (t : ℂ) ^ (β : ℂ))).re := by rfl
 
 /-- At $t = 0$ with $\beta > 0$, the analytical test solution recovers the initial value $y_0$. -/
 @[simp, grind =]
@@ -270,51 +276,78 @@ def analyticalStableRegion (β : ℝ) : Set ℂ :=
   {lam : ℂ | lam ≠ 0 ∧ β * Real.pi / 2 < |lam.arg|}
 
 lemma mem_analyticalStableRegion_iff (β : ℝ) (lam : ℂ) :
-    lam ∈ analyticalStableRegion β ↔ lam ≠ 0 ∧ β * Real.pi / 2 < |lam.arg| := Iff.rfl
+    lam ∈ analyticalStableRegion β ↔ lam ≠ 0 ∧ β * Real.pi / 2 < |lam.arg| := by rfl
 
 /-- Sectorial asymptotic stability of the analytical Mittag-Leffler test solution: for $0 < \beta
-< 1$ and $\lambda \in \Sigma_\beta$, $y(t) = y_0 E_\beta(\lambda t^\beta) \to 0$ as $t \to
+\le 1$ and $\lambda \in \Sigma_\beta$, $y(t) = y_0 E_\beta(\lambda t^\beta) \to 0$ as $t \to
 \infty$. -/
 theorem tendsto_analyticalTestSol_zero_of_mem_analyticalStableRegion {β : ℝ}
-    (hβ₀ : 0 < β) (hβ₁ : β < 1) {lam : ℂ} (hlam : lam ∈ analyticalStableRegion β) (y₀ : ℂ) :
+    (hβ₀ : 0 < β) (hβ₁ : β ≤ 1) {lam : ℂ} (hlam : lam ∈ analyticalStableRegion β) (y₀ : ℂ) :
     Tendsto (analyticalTestSol β lam y₀) atTop (𝓝 0) := by
-  have hpiβ : Real.pi * β < Real.pi := by nlinarith [Real.pi_pos]
-  have hr₁ : Real.pi * β / 2 < |lam.arg| := by linarith [hlam.2]
-  let r : ℝ := (Real.pi * β / 2 + min (Real.pi * β) |lam.arg|) / 2
-  have hlt_min : Real.pi * β / 2 < min (Real.pi * β) |lam.arg| :=
-    lt_min (by nlinarith [Real.pi_pos]) hr₁
-  have hr_lo : Real.pi * β / 2 < r := by dsimp [r]; linarith
-  have hr_hi : r < min Real.pi (Real.pi * β) := by
-    have hr_lt_min : r < min (Real.pi * β) |lam.arg| := by dsimp [r]; linarith
-    have hr_lt_piβ : r < Real.pi * β := hr_lt_min.trans_le (min_le_left _ _)
-    exact lt_min (hr_lt_piβ.trans hpiβ) hr_lt_piβ
-  have hr_le_arg : r ≤ |lam.arg| := (by dsimp [r]; linarith [min_le_right (Real.pi * β) |lam.arg|])
-  obtain ⟨C, hC_pos, hbd⟩ := Complex.exists_norm_mittagLeffler_le_div_one_add_norm hβ₀ 1 hr_lo hr_hi
-  have harg_mul : ∀ t : ℝ, 0 < t → (lam * (t : ℂ) ^ (β : ℂ)).arg = lam.arg := by
-    intro t ht
-    have hpow : (t : ℂ) ^ (β : ℂ) = ((t ^ β : ℝ) : ℂ) := (Complex.ofReal_cpow ht.le β).symm
-    rw [hpow, Complex.arg_mul_real (Real.rpow_pos_of_pos ht β)]
-  have hbound_t : ∀ t : ℝ, 0 < t →
-      ‖analyticalTestSol β lam y₀ t‖ ≤ ‖y₀‖ * C / (1 + ‖lam‖ * t ^ β) := by
-    intro t ht
-    rw [analyticalTestSol_def, norm_mul]
-    have hml := hbd (lam * (t : ℂ) ^ (β : ℂ)) (by rw [harg_mul t ht]; exact hr_le_arg)
-    have hnorm_z : ‖lam * (t : ℂ) ^ (β : ℂ)‖ = ‖lam‖ * t ^ β := by
+  rcases lt_or_eq_of_le hβ₁ with hβ_lt | rfl
+  · have hpiβ : Real.pi * β < Real.pi := by nlinarith [Real.pi_pos]
+    have hr₁ : Real.pi * β / 2 < |lam.arg| := by linarith [hlam.2]
+    let r : ℝ := (Real.pi * β / 2 + min (Real.pi * β) |lam.arg|) / 2
+    have hlt_min : Real.pi * β / 2 < min (Real.pi * β) |lam.arg| :=
+      lt_min (by nlinarith [Real.pi_pos]) hr₁
+    have hr_lo : Real.pi * β / 2 < r := by dsimp [r]; linarith
+    have hr_hi : r < min Real.pi (Real.pi * β) := by
+      have hr_lt_min : r < min (Real.pi * β) |lam.arg| := by dsimp [r]; linarith
+      have hr_lt_piβ : r < Real.pi * β := hr_lt_min.trans_le (min_le_left _ _)
+      exact lt_min (hr_lt_piβ.trans hpiβ) hr_lt_piβ
+    have hr_le_arg : r ≤ |lam.arg| := by
+      dsimp [r]; linarith [min_le_right (Real.pi * β) |lam.arg|]
+    obtain ⟨C, hC_pos, hbd⟩ :=
+      Complex.exists_norm_mittagLeffler_le_div_one_add_norm hβ₀ 1 hr_lo hr_hi
+    have harg_mul : ∀ t : ℝ, 0 < t → (lam * (t : ℂ) ^ (β : ℂ)).arg = lam.arg := by
+      intro t ht
       have hpow : (t : ℂ) ^ (β : ℂ) = ((t ^ β : ℝ) : ℂ) := (Complex.ofReal_cpow ht.le β).symm
-      rw [hpow, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.rpow_nonneg ht.le β)]
-    rw [hnorm_z] at hml
-    calc ‖y₀‖ * ‖Complex.mittagLeffler (β : ℂ) 1 (lam * (t : ℂ) ^ (β : ℂ))‖
-        ≤ ‖y₀‖ * (C / (1 + ‖lam‖ * t ^ β)) := mul_le_mul_of_nonneg_left hml (norm_nonneg _)
-      _ = ‖y₀‖ * C / (1 + ‖lam‖ * t ^ β) := by ring
-  have hlim_rhs : Tendsto (fun t : ℝ ↦ ‖y₀‖ * C / (1 + ‖lam‖ * t ^ β)) atTop (𝓝 0) := by
-    have hpow : Tendsto (fun t : ℝ ↦ t ^ β) atTop atTop := tendsto_rpow_atTop hβ₀
-    have hden : Tendsto (fun t : ℝ ↦ 1 + ‖lam‖ * t ^ β) atTop atTop :=
-      tendsto_const_nhds.add_atTop (hpow.const_mul_atTop (norm_pos_iff.mpr hlam.1))
-    exact tendsto_const_nhds.div_atTop hden
-  rw [tendsto_zero_iff_norm_tendsto_zero]
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim_rhs ?_ ?_
-  · exact Eventually.of_forall fun _ ↦ norm_nonneg _
-  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht using hbound_t t ht
+      rw [hpow, Complex.arg_mul_real (Real.rpow_pos_of_pos ht β)]
+    have hbound_t : ∀ t : ℝ, 0 < t →
+        ‖analyticalTestSol β lam y₀ t‖ ≤ ‖y₀‖ * C / (1 + ‖lam‖ * t ^ β) := by
+      intro t ht
+      rw [analyticalTestSol_def, norm_mul]
+      have hml := hbd (lam * (t : ℂ) ^ (β : ℂ)) (by rw [harg_mul t ht]; exact hr_le_arg)
+      have hnorm_z : ‖lam * (t : ℂ) ^ (β : ℂ)‖ = ‖lam‖ * t ^ β := by
+        have hpow : (t : ℂ) ^ (β : ℂ) = ((t ^ β : ℝ) : ℂ) := (Complex.ofReal_cpow ht.le β).symm
+        rw [hpow, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.rpow_nonneg ht.le β)]
+      rw [hnorm_z] at hml
+      calc ‖y₀‖ * ‖Complex.mittagLeffler (β : ℂ) 1 (lam * (t : ℂ) ^ (β : ℂ))‖
+          ≤ ‖y₀‖ * (C / (1 + ‖lam‖ * t ^ β)) := mul_le_mul_of_nonneg_left hml (norm_nonneg _)
+        _ = ‖y₀‖ * C / (1 + ‖lam‖ * t ^ β) := by ring
+    have hlim_rhs : Tendsto (fun t : ℝ ↦ ‖y₀‖ * C / (1 + ‖lam‖ * t ^ β)) atTop (𝓝 0) := by
+      have hpow : Tendsto (fun t : ℝ ↦ t ^ β) atTop atTop := tendsto_rpow_atTop hβ₀
+      have hden : Tendsto (fun t : ℝ ↦ 1 + ‖lam‖ * t ^ β) atTop atTop :=
+        tendsto_const_nhds.add_atTop (hpow.const_mul_atTop (norm_pos_iff.mpr hlam.1))
+      exact tendsto_const_nhds.div_atTop hden
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim_rhs ?_ ?_
+    · exact Eventually.of_forall fun _ ↦ norm_nonneg _
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht using hbound_t t ht
+  · have hre_neg : lam.re < 0 := by
+      by_contra hre
+      push Not at hre
+      have harg_le : |lam.arg| ≤ Real.pi / 2 := Complex.abs_arg_le_pi_div_two_iff.mpr hre
+      have harg_lt : Real.pi / 2 < |lam.arg| := by simpa using hlam.2
+      exact harg_lt.not_ge harg_le
+    have hmul_tendsto : Tendsto (fun t : ℝ ↦ lam.re * t) atTop atBot := by
+      have hneg : 0 < -lam.re := neg_pos.mpr hre_neg
+      have htop : Tendsto (fun t : ℝ ↦ (-lam.re) * t) atTop atTop :=
+        tendsto_id.const_mul_atTop hneg
+      have hcomp := tendsto_neg_atTop_atBot.comp htop
+      refine hcomp.congr fun t ↦ ?_
+      simp [Function.comp_apply]
+    have hexp_tendsto : Tendsto (fun t : ℝ ↦ ‖y₀‖ * Real.exp (lam.re * t)) atTop (𝓝 0) := by
+      have h0 : Tendsto (fun t : ℝ ↦ Real.exp (lam.re * t)) atTop (𝓝 0) :=
+        Real.tendsto_exp_atBot.comp hmul_tendsto
+      simpa using (tendsto_const_nhds (x := ‖y₀‖)).mul h0
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    refine hexp_tendsto.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+    rw [analyticalTestSol_def, norm_mul]
+    have hpow1 : (t : ℂ) ^ ((1 : ℝ) : ℂ) = (t : ℂ) := by simp
+    rw [hpow1, Complex.ofReal_one, Complex.mittagLeffler_one_one, Complex.norm_exp]
+    simp [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
 
 /-- For $0 < \beta \le 1$, $\lambda > 0$, and $y_0 \neq 0$, the real analytical test solution
 grows unboundedly in magnitude as $t \to \infty$ (specifically, $|y(t)| \to \infty$). -/
@@ -390,29 +423,37 @@ def stabilityWedge (α : ℝ) : Set ℂ :=
   {z : ℂ | z ≠ 0 ∧ Real.pi - α < |z.arg|}
 
 lemma mem_stabilityWedge_iff (α : ℝ) (z : ℂ) :
-    z ∈ stabilityWedge α ↔ z ≠ 0 ∧ Real.pi - α < |z.arg| := Iff.rfl
+    z ∈ stabilityWedge α ↔ z ≠ 0 ∧ Real.pi - α < |z.arg| := by rfl
 
 /-- An FLMM with weights `w` is $A(\alpha)$-stable if `stabilityWedge α ⊆ flmmStabilityRegion w`. -/
 def IsAAlphaStable (w : ℕ → ℝ) (α : ℝ) : Prop :=
   stabilityWedge α ⊆ flmmStabilityRegion w
 
 lemma isAAlphaStable_def (w : ℕ → ℝ) (α : ℝ) :
-    IsAAlphaStable w α ↔ stabilityWedge α ⊆ flmmStabilityRegion w := Iff.rfl
+    IsAAlphaStable w α ↔ stabilityWedge α ⊆ flmmStabilityRegion w := by rfl
 
-/-- An FLMM with weights `w` is $A$-stable if `{z : ℂ | z.re < 0} ⊆ flmmStabilityRegion w`. -/
-def IsAStable (w : ℕ → ℝ) : Prop :=
-  {z : ℂ | z.re < 0} ⊆ flmmStabilityRegion w
-
-lemma isAStable_def (w : ℕ → ℝ) :
-    IsAStable w ↔ {z : ℂ | z.re < 0} ⊆ flmmStabilityRegion w := Iff.rfl
-
-/-- An FLMM with weights `w` of fractional order $\beta$ is unconditionally stable if it contains
-the entire analytical stability region `analyticalStableRegion β` in `flmmStabilityRegion w`. -/
-def IsUnconditionallyStable (w : ℕ → ℝ) (β : ℝ) : Prop :=
+/-- An FLMM with weights `w` of fractional order $\beta$ is $A$-stable (Definition 2(2)) if its
+stability region contains the analytical stability region $\Sigma_\beta$:
+`analyticalStableRegion β ⊆ flmmStabilityRegion w`. -/
+def IsAStable (w : ℕ → ℝ) (β : ℝ) : Prop :=
   analyticalStableRegion β ⊆ flmmStabilityRegion w
 
-lemma isUnconditionallyStable_def (w : ℕ → ℝ) (β : ℝ) :
-    IsUnconditionallyStable w β ↔ analyticalStableRegion β ⊆ flmmStabilityRegion w := Iff.rfl
+lemma isAStable_def (w : ℕ → ℝ) (β : ℝ) :
+    IsAStable w β ↔ analyticalStableRegion β ⊆ flmmStabilityRegion w := by rfl
+
+/-- An FLMM with weights `w` is unconditionally stable (Definition 2(3)) if its stability region
+contains the entire negative real line $(-\infty, 0) \subseteq S$. -/
+def IsUnconditionallyStable (w : ℕ → ℝ) : Prop :=
+  (fun r : ℝ ↦ (r : ℂ)) '' Set.Iio (0 : ℝ) ⊆ flmmStabilityRegion w
+
+lemma isUnconditionallyStable_def (w : ℕ → ℝ) :
+    IsUnconditionallyStable w ↔
+      (fun r : ℝ ↦ (r : ℂ)) '' Set.Iio (0 : ℝ) ⊆ flmmStabilityRegion w := by rfl
+
+lemma isUnconditionallyStable_iff (w : ℕ → ℝ) :
+    IsUnconditionallyStable w ↔ ∀ r : ℝ, r < 0 → (r : ℂ) ∈ flmmStabilityRegion w := by
+  rw [isUnconditionallyStable_def, Set.image_subset_iff]
+  exact Iff.rfl
 
 /-- For $\alpha = \pi / 2$, the wedge `stabilityWedge (π / 2)` coincides with the open left
 half-plane `{z : ℂ | z.re < 0}`. -/
@@ -433,14 +474,35 @@ theorem stabilityWedge_pi_div_two : stabilityWedge (Real.pi / 2) = {z : ℂ | z.
     push Not at hle
     exact hre.not_ge (Complex.abs_arg_le_pi_div_two_iff.mp hle)
 
-/-- `IsAStable w` is equivalent to `IsAAlphaStable w (Real.pi / 2)`. -/
-theorem isAStable_iff_isAAlphaStable_pi_div_two (w : ℕ → ℝ) :
-    IsAStable w ↔ IsAAlphaStable w (Real.pi / 2) := by
-  rw [isAStable_def, isAAlphaStable_def, stabilityWedge_pi_div_two]
+/-- `IsAAlphaStable w (Real.pi / 2)` is equivalent to `{z : ℂ | z.re < 0} ⊆ flmmStabilityRegion w`.
+-/
+theorem isAAlphaStable_pi_div_two_iff (w : ℕ → ℝ) :
+    IsAAlphaStable w (Real.pi / 2) ↔ {z : ℂ | z.re < 0} ⊆ flmmStabilityRegion w := by
+  rw [isAAlphaStable_def, stabilityWedge_pi_div_two]
 
-/-- For $\beta \le 1$, unconditional stability of an FLMM of order $\beta$ implies $A$-stability. -/
-theorem IsUnconditionallyStable.isAStable {w : ℕ → ℝ} {β : ℝ} (hβ : β ≤ 1)
-    (h : IsUnconditionallyStable w β) : IsAStable w := by
+/-- The analytical stability region $\Sigma_\beta$ equals `stabilityWedge (π - β π / 2)`. -/
+theorem analyticalStableRegion_eq_stabilityWedge (β : ℝ) :
+    analyticalStableRegion β = stabilityWedge (Real.pi - β * Real.pi / 2) := by
+  ext z
+  simp [mem_analyticalStableRegion_iff, mem_stabilityWedge_iff]
+
+/-- Fractional $A$-stability of order $\beta$ is equivalent to $A(\pi - \beta \pi / 2)$-stability
+with the standard opening angle around $(-\infty, 0)$. -/
+theorem isAStable_iff_isAAlphaStable (w : ℕ → ℝ) (β : ℝ) :
+    IsAStable w β ↔ IsAAlphaStable w (Real.pi - β * Real.pi / 2) := by
+  rw [isAStable_def, isAAlphaStable_def, analyticalStableRegion_eq_stabilityWedge]
+
+/-- Classical order-1 $A$-stability (`IsAStable w 1`) is equivalent to $A(\pi / 2)$-stability. -/
+theorem isAStable_iff_isAAlphaStable_pi_div_two (w : ℕ → ℝ) :
+    IsAStable w 1 ↔ IsAAlphaStable w (Real.pi / 2) := by
+  rw [isAStable_iff_isAAlphaStable]
+  have hpi : Real.pi - 1 * Real.pi / 2 = Real.pi / 2 := by ring
+  rw [hpi]
+
+/-- For $\beta \le 1$, $A$-stability of an FLMM of order $\beta$ implies $A(\pi / 2)$-stability. -/
+theorem IsAStable.isAAlphaStable_pi_div_two {w : ℕ → ℝ} {β : ℝ} (hβ : β ≤ 1)
+    (h : IsAStable w β) : IsAAlphaStable w (Real.pi / 2) := by
+  rw [isAAlphaStable_pi_div_two_iff]
   intro z hz
   apply h
   rw [mem_analyticalStableRegion_iff]
@@ -453,6 +515,50 @@ theorem IsUnconditionallyStable.isAStable {w : ℕ → ℝ} {β : ℝ} (hβ : β
     intro h0; rw [h0] at hz; simp [Complex.zero_re] at hz
   have hle : β * Real.pi / 2 ≤ Real.pi / 2 := by nlinarith [Real.pi_pos]
   exact ⟨hnz, hle.trans_lt hlt⟩
+
+/-- For any positive angle $\alpha > 0$, $A(\alpha)$-stability implies unconditional stability. -/
+theorem IsAAlphaStable.isUnconditionallyStable {w : ℕ → ℝ} {α : ℝ} (hα : 0 < α)
+    (h : IsAAlphaStable w α) : IsUnconditionallyStable w := by
+  rw [isUnconditionallyStable_iff]
+  intro r hr
+  apply h
+  rw [mem_stabilityWedge_iff]
+  have hr_ne : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne
+  have harg : (r : ℂ).arg = Real.pi := Complex.arg_ofReal_of_neg hr
+  refine ⟨hr_ne, ?_⟩
+  rw [harg, abs_of_pos Real.pi_pos]
+  linarith
+
+/-- For $\beta \le 1$, $A$-stability of an FLMM of order $\beta$ implies unconditional stability. -/
+theorem IsAStable.isUnconditionallyStable {w : ℕ → ℝ} {β : ℝ} (hβ : β ≤ 1)
+    (h : IsAStable w β) : IsUnconditionallyStable w :=
+  (h.isAAlphaStable_pi_div_two hβ).isUnconditionallyStable (by positivity)
+
+/-- For $\beta \ge 0$, unconditional stability (`(-∞, 0) ⊆ S`) together with stability on the
+non-real part of $\Sigma_\beta$ implies fractional $A$-stability of order $\beta$. -/
+theorem IsUnconditionallyStable.isAStable {w : ℕ → ℝ} {β : ℝ} (hβ : 0 ≤ β)
+    (h : IsUnconditionallyStable w)
+    (hoff : ∀ z ∈ analyticalStableRegion β, z.im ≠ 0 → z ∈ flmmStabilityRegion w) :
+    IsAStable w β := by
+  intro z hz
+  by_cases him : z.im = 0
+  · rw [isUnconditionallyStable_iff] at h
+    have hz_eq : z = (z.re : ℂ) := Complex.ext rfl (by simp [him])
+    have hre_neg : z.re < 0 := by
+      have hre_ne : z.re ≠ 0 := by
+        intro h0
+        apply hz.1
+        rw [hz_eq, h0, Complex.ofReal_zero]
+      rcases lt_or_gt_of_ne hre_ne with hlt | hgt
+      · exact hlt
+      · exfalso
+        have harg_gt : 0 < |z.arg| :=
+          (div_nonneg (mul_nonneg hβ Real.pi_pos.le) zero_le_two).trans_lt hz.2
+        rw [hz_eq, Complex.arg_ofReal_of_nonneg hgt.le] at harg_gt
+        simp at harg_gt
+    rw [hz_eq]
+    exact h z.re hre_neg
+  · exact hoff z hz him
 
 /-- **Errata Item 2 witness**: in Section 5 (`Definition 2`, lines 671–674 of `arXiv:2201.09103v1`),
 the displayed equivalence equates $\{z \neq 0 : |\arg(z) - \pi| \le \alpha\}$ with

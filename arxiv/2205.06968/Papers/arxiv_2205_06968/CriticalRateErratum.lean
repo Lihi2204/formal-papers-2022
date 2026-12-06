@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 # Formal Disproof of the Critical `β = 1/6` Mean-Squared Rate in Theorem 3
 
 Public `0-sorry`, standard-Lean-axioms disproof of the un-corrected `O(k ^ (-1/3))` convergence
-rate at critical strong monotonicity `β = 1/6` (`\label{the2}`, `0514_auto_bandit.tex:1019, 1724`)
+rate at critical strong monotonicity `β = 1/6` (Theorem 3, `0514_auto_bandit.tex:1019, 1724`)
 on a genuine 1-player, 1D `(1/6)`-strongly monotone concave Lipschitz game and
 `isLossyBanditNoise_canonical` probability space (`A_0 = [-2, 2]`, `c_0 = 0`, `r_0 = 2`,
 `u_0(x) = 1/3 - ‖x‖^2 / 12`, `γ_k = 1/k`, `δ_k = (1/2) k^(-1/3)`), proving
@@ -847,7 +847,7 @@ private lemma errCrit_diverge :
     ((hy_tend.const_mul_atTop (by norm_num)).atTop_add tendsto_const_nhds)
 
 /-- **Refutation of the un-corrected `O(k ^ (-1/3))` rate at critical strong monotonicity
-`β = 1/6` in Theorem 3 (`\label{the2}`, `0514_auto_bandit.tex:1019, 1724`)**: on the 1-player, 1D
+`β = 1/6` in Theorem 3 (`0514_auto_bandit.tex:1019, 1724`)**: on the 1-player, 1D
 `(1/6)`-strongly monotone concave Lipschitz game (`A_0 = [-2, 2]`, `c_0 = 0`, `r_0 = 2`,
 `u_0(x) = 1/3 - ‖x‖^2 / 12`, `L_0 = 1/6`) starting at `a_1 = 0` with `p_0 = 1`, `γ_k = 1/k`,
 `δ_k = (1/2) k^(-1/3)`, every standing and local hypothesis holds (`0` is the unique Nash

@@ -51,7 +51,10 @@ Pochhammer expansion.
   `l1DirichletKernel_eq_hermiteGenocchi_GPoly`,
   `l1DirichletKernel_eq_dividedDiff_GPoly`,
   `l1SphereCard_eq_eval_hPoly_one_div_factorial`,
-  `l1SphereCard_eq_sum_pochhammer`: Lemma 2.3, $D_{n,d}$ representation, and $N_d(n)$.
+  `l1SphereCard_eq_sum_pochhammer`,
+  `torusBSpline_zero_eq_zero`,
+  `coalescing_knots_peano_integral_counterexample`: Lemma 2.3, $D_{n,d}$ representation, $N_d(n)$,
+  and coalescing-knot witness.
 
 ## Source correspondence
 
@@ -60,7 +63,7 @@ Pochhammer expansion.
   - Dirichlet kernel divided difference (line 308):
     `l1DirichletKernel_eq_hermiteGenocchi_GPoly`,
     `l1DirichletKernel_eq_dividedDiff_GPoly`.
-  - Lemma 2.3 (`\label{eq:En-hnd}`, lines 375–392):
+  - Lemma 2.3 (Eq. (2.4), lines 375–392):
     `l1ShellSum_eq_integral_hPoly_mul_torusBSpline`,
     `l1ShellSum_eq_hermiteGenocchi_HPoly`,
     `l1ShellSum_zero_eq_hermiteGenocchi_GPoly`,
@@ -68,7 +71,7 @@ Pochhammer expansion.
   - $N_d(n) = E_n(0) = h_{n,d}(1) / (d - 1)!$ (line 426):
     `l1SphereCard_eq_eval_hPoly_one_div_factorial`,
     `l1SphereCard_eq_sum_pochhammer`.
-  - Proposition 2.5 (`\label{eq: Md-Poisson}`, `\label{eq: diff-Poisson}`, lines 468–497):
+  - Proposition 2.5 (Eqs. (2.9) and (2.10), lines 468–497):
     `poissonKernel1D`, `dividedDiff_poissonKernel1D`,
     `hermiteGenocchi_poissonKernel1D`,
     `integral_poissonKernel_mul_torusBSpline`,
@@ -76,17 +79,23 @@ Pochhammer expansion.
 
 ## Formalization notes
 
-* For `n = 0`, the explicit formula `\label{eq:Hnd=}` gives `HPoly d 0 = 0` for even `d ≥ 2` and
+* For `n = 0`, Eq. (2.5) (`main.tex` lines 382–385) gives `HPoly d 0 = 0` for even `d ≥ 2` and
   `HPoly d 0 = 2 * GPoly d 0` for odd `d ≥ 3`, so `hermiteGenocchi (d - 1) (HPoly d 0).eval`
   evaluates to `0` (even `d`) or `2` (odd `d`) rather than `E_0 = 1`
   (`l1ShellSum_zero_ne_hermiteGenocchi_HPoly_even`,
   `l1ShellSum_zero_ne_hermiteGenocchi_HPoly_odd`). The identity
   `E_n = [cos θ] H_{n,d}` holds for all `n ≥ 1`, while `E_0 = [cos θ] G_{0,d} = 1`, and the Peano
   integral `E_n(θ) = ∫_{-1}^1 h_{n,d}(u) M_{d-1}(u | cos θ) du` holds for all `n ≥ 0` whenever at
-  least two knots are distinct.
+  least two cosine knots are distinct.
+* When all cosine knots coalesce (for example at `θ = 0 : Torus d`), `torusBSpline d u θ = 0`
+  identically as a real-valued function (`torusBSpline_zero_eq_zero`), so the pointwise Peano
+  integrals in Lemma 2.3 and Proposition 2.5 evaluate to `0` while `E_n(0) = N_d(n) ≠ 0` and
+  `∏ (1 - 2r cos 0 + r^2)⁻¹ ≠ 0` (`coalescing_knots_peano_integral_counterexample`); accordingly,
+  pointwise Peano B-spline integrals carry `∃ i j, cosCircle (θ i) ≠ cosCircle (θ j)`, whereas
+  the Hermite--Genocchi divided-difference identities hold unconditionally for all `θ : Torus d`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -99,6 +108,7 @@ namespace Papers.arxiv_2208_02167
 
 /-- The Peano B-spline of order $d - 1$ evaluated at the cosine knots
 $(\cos\theta_1, \ldots, \cos\theta_d)$ for $\theta \in \mathbb{T}^d$ (0 when $d = 0$). -/
+@[expose]
 def torusBSpline : (d : ℕ) → ℝ → Torus d → ℝ
   | 0, _, _ => 0
   | m + 1, u, θ => peanoBSpline m u (fun i ↦ cosCircle (θ i))
@@ -187,6 +197,7 @@ theorem intervalIntegral_torusBSpline_eq_inv_factorial {d : ℕ} (hd : 2 ≤ d) 
 /-! ### 2. Proposition 2.5: Divided difference and Peano integral of the Poisson kernel -/
 
 /-- The one-dimensional Poisson kernel $P_r(t) = (1 - 2rt + r^2)^{-1}$. -/
+@[expose]
 def poissonKernel1D (r t : ℝ) : ℝ := (1 - 2 * r * t + r ^ 2)⁻¹
 
 /-- Definitional unfolding of `poissonKernel1D`. -/
@@ -982,6 +993,43 @@ theorem l1SphereCard_eq_sum_pochhammer {d : ℕ} (hd : 2 ≤ d) (n : ℕ) :
     ring
   · simp only [hle, ↓reduceIte]
     rw [gegenbauerZ_of_neg _ (show (n : ℤ) - 2 * (j : ℤ) < 0 by omega), eval_zero, mul_zero]
+
+/-- At `θ = 0 : Torus d` (all cosine knots coalesced to `1`), `torusBSpline d u 0` vanishes
+identically for every `u : ℝ`. -/
+theorem torusBSpline_zero_eq_zero (d : ℕ) (u : ℝ) :
+    torusBSpline d u (0 : Torus d) = 0 := by
+  cases d with
+  | zero => rfl
+  | succ m =>
+    rw [torusBSpline_succ]
+    have hx : (fun i : Fin (m + 1) ↦ cosCircle ((0 : Torus (m + 1)) i)) = fun _ ↦ (1 : ℝ) := by
+      funext i; simp
+    rw [hx, peanoBSpline_eq_sortedPeanoBSpline_of_monotone monotone_const]
+    rcases m with _ | _ | m
+    · exact sortedPeanoBSpline_zero u _
+    · rw [sortedPeanoBSpline_one]
+      have hnot : ¬ ((1 : ℝ) ≤ u ∧ u < 1) := fun h ↦ by linarith [h.1, h.2]
+      simp [hnot]
+    · rw [sortedPeanoBSpline_succ_succ]; simp
+
+/-- **Coalescing-knot witness for the pointwise Peano B-spline integrals in Lemma 2.3 and
+Proposition 2.5:** at `θ = 0 : Torus d` (`2 ≤ d`), all cosine knots equal `1`, so the pointwise
+Peano B-spline integrals evaluate to `0` whereas `E_n(0) = N_d(n) ≠ 0` and
+`1 / ∏ i, (1 - 2 r cos 0 + r^2) ≠ 0`. -/
+theorem coalescing_knots_peano_integral_counterexample {d : ℕ} (hd : 2 ≤ d) (n : ℕ) {r : ℝ}
+    (hr : |r| < 1) :
+    (∫ u in (-1 : ℝ)..1, (hPoly d n).eval u * torusBSpline d u 0) = 0 ∧
+      l1ShellSum d n 0 ≠ 0 ∧
+      (((d - 1)! : ℕ) : ℝ) *
+        ∫ u in (-1 : ℝ)..1, (1 / (1 - 2 * r * u + r ^ 2) ^ d) * torusBSpline d u 0 = 0 ∧
+      1 / ∏ i : Fin d, (1 - 2 * r * cosCircle ((0 : Torus d) i) + r ^ 2) ≠ 0 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp_rw [torusBSpline_zero_eq_zero, mul_zero, intervalIntegral.integral_zero]
+  · rw [l1ShellSum_zero_apply]
+    exact Nat.cast_ne_zero.mpr (l1SphereCard_pos (by omega) n).ne'
+  · simp_rw [torusBSpline_zero_eq_zero, mul_zero, intervalIntegral.integral_zero, mul_zero]
+  · refine div_ne_zero one_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ ↦ ?_)
+    exact (one_sub_two_mul_add_sq_pos hr (cosCircle_mem_Icc ((0 : Torus d) i))).ne'
 
 end Papers.arxiv_2208_02167
 

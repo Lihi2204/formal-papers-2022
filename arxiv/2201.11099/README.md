@@ -37,7 +37,7 @@ real-analyticity and non-constancy of the characteristic period `ampPeriod d`.
   Refuted by `Papers.arxiv_2201_11099.not_proposition1_asymptotic_affine`; see
   `## Formalization Notes`.
   Downstream claims omitted (depend on refuted Proposition 1): asymptotic affinity of globally
-  smooth small perturbations of `(0, 0)` (`Radial_EP_5.tex:816-818`, `823-824`).
+  smooth small perturbations of `(0, 0)` (`Radial_EP_5.tex:816-818`).
 - **Proposition 2 (`Radial_EP_5.tex:1010`, `arXiv:2201.11099v2` — Proposition 2)**:
   Refuted by `Papers.arxiv_2201_11099.not_prop2_compact_small` and
   `Papers.arxiv_2201_11099.prop2_s_nondecay_periodic`; see `## Formalization Notes`. (Sharp
@@ -50,13 +50,13 @@ real-analyticity and non-constancy of the characteristic period `ampPeriod d`.
 
 ## Formalization Notes
 
-### 1. Asymptotic Affinity in Theorem 1 Part 2 and Proposition 1 Part 2 (`Radial_EP_5.tex:235-238`, `816-818`, `823-824`, `948-951`, `1046-1048`, `arXiv:2201.11099v2`)
+### 1. Asymptotic Affinity in Theorem 1 Part 2 and Proposition 1 Part 2 (`Radial_EP_5.tex:235-238`, `816-818`, `948-951`, `1046-1048`, `arXiv:2201.11099v2`)
 
 - **Compiled statement**: Theorem 1 (`Radial_EP_5.tex:235-238`) asserts that if a
   solution of the reduced cold-plasma Cauchy problem for `d ≥ 2`, `d ≠ 4` is globally smooth
   in time, then it is either affine or tends in the $C^1$-norm on each compact subset of
   $[0, \infty)$ to an affine solution as $t \to \infty$. Proposition 1
-  (`Radial_EP_5.tex:816-818`, `823-824`) asserts the same for arbitrarily small perturbations of the
+  (`Radial_EP_5.tex:816-818`) asserts the same for arbitrarily small perturbations of the
   zero stationary state, and Section 6 (`Radial_EP_5.tex:948-951`, `1046-1048`) restates this
   asymptotic convergence for globally smooth simple waves.
 - **Mathematical note**: For every $d \ge 2$ and every $\varepsilon > 0$, there exist $C^2([0,\infty))$
@@ -186,6 +186,35 @@ real-analyticity and non-constancy of the characteristic period `ampPeriod d`.
   - Counterexample: `Papers.arxiv_2201_11099.not_example1_literal_simpleWave` (`SimpleWaves.lean`)
   - Sharp repair: `Papers.arxiv_2201_11099.example1_sharp_properties` (`SimpleWaves.lean`)
 
+### 7. Classical Continuity of Continuity-Equation Flux in `IsEulerPoissonSolOn` (`Radial_EP_5.tex:181-185`, `249-250`, `arXiv:2201.11099v2`)
+
+- **Compiled statement**: Section 1 (`Radial_EP_5.tex:181-185`) assumes classical
+  "sufficiently smooth" solutions of the Euler–Poisson system (Eq. (1)) and reduces the
+  radial continuity equation $\partial_t n + \operatorname{div}(n\mathbf{V}) = 0$ to the polar
+  equation for $G_t + F r G_r = F - d F G$ via differentiation under the divergence integral.
+- **Mathematical note**: `IsEulerPoissonSolOn` encodes this classical space-time regularity by
+  requiring joint $(t, \mathbf{x})$-continuity of $\operatorname{div}(n \mathbf{V})$ on
+  $I \times \mathbb{R}^d$ (justifying Leibniz differentiation under the radial volume integral
+  in the reverse Euler–Poisson bridge `EulerPoissonBridge.lean`), without adding any extra
+  hypothesis outside `IsEulerPoissonSolOn` in the Euler–Poisson blow-up statements
+  (`mainTheorem_eulerPoisson_blowup_finite_time`, `mainTheorem_eulerPoisson_blowup_nonSimpleWave`,
+  and `proposition1_small_deviation_blowup` in `MainTheorem.lean`). This joint continuity is
+  proved automatic for radial solutions with $F \in C^1$, $G \in C^2$ in
+  `isEulerPoissonSolOn_radialField` (`EulerPoissonSystem.lean`) and
+  `continuousOn_div_flux_of_contDiffOn_two` (`EulerPoissonBridge.lean`).
+
+### 8. Matrix Dimension Indices in Theorem 2 (`Radial_EP_5.tex:598-610`, `arXiv:2201.11099v2`)
+
+- **Compiled statement**: In the Radon lemma (Theorem 2, Eqs. (22)–(23)), the parenthetical
+  dimension annotations describe $W$ and $M_{21}$ as $(n \times m)$, $M_{12}$ as $(m \times n)$,
+  and $Y = (\mathfrak{Q}; \mathfrak{P})$ as $(n \times (n+m))$ with $\mathfrak{P}$ $(n \times m)$,
+  while keeping $M_{11}$ as $(n \times n)$ and $M_{22}$ as $(m \times m)$.
+- **Mathematical note**: Conformable block multiplication in
+  $\dot{W} = M_{21} + M_{22} W - W M_{11} - W M_{12} W$ and $\dot{Y} = M Y$ requires the
+  transposed index pairing ($W, M_{21}, \mathfrak{P}$ of size $m \times n$, $M_{12}$ of size
+  $n \times m$, and $Y$ of size $(n+m) \times n$). The formalization uses these conformable
+  dimensions via `PaperLib.Analysis.ODE.MatrixRiccati` (`RadonLinearization.lean`).
+
 ## Module Map
 
 - [RadialCalculus.lean](Papers/arxiv_2201_11099/RadialCalculus.lean): Euclidean differential operators (`euclideanGrad`,
@@ -222,7 +251,7 @@ real-analyticity and non-constancy of the characteristic period `ampPeriod d`.
 - [EulerPoissonBridge.lean](Papers/arxiv_2201_11099/EulerPoissonBridge.lean): Reverse bridge from radial Euler–Poisson
   solutions to `IsPolarColdPlasmaSolOn`.
 - [DeterminantAndDensity.lean](Papers/arxiv_2201_11099/DeterminantAndDensity.lean): Sign repair and counterexample
-  for the Section 5.4 determinant ODE `\dot\Delta = -((d + 3)F + r F_r)\Delta`, plus Section 7
+  for the Section 5.4 determinant ODE $\dot{\Delta} = -((d + 3)F + r F_r)\Delta$, plus Section 7
   characteristic density blow-up (`v → -∞`, `λ → -∞`, `n → +∞`).
 - [SimpleWaves.lean](Papers/arxiv_2201_11099/SimpleWaves.lean): Scalar simple-wave PDE, Example 1
   (`1 / √2` repair and literal counterexample), Bernoulli ODE, disproof
@@ -234,5 +263,3 @@ real-analyticity and non-constancy of the characteristic period `ampPeriod d`.
 - [AsymptoticDisproof.lean](Papers/arxiv_2201_11099/AsymptoticDisproof.lean): Section 6 compact-support/decay obstruction,
   `C²` phase-shift regularity, and disproofs `not_proposition1_asymptotic_affine` and
   `not_mainTheorem_asymptotic_affine`.
-- [../arxiv-2201.11099.lean](Papers/arxiv_2201_11099/): Umbrella module exporting the entire
-  formalization.

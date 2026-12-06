@@ -13,7 +13,7 @@ All items below refer strictly to the compiled TeX source of `arXiv:2201.12325v1
 - **Note**: When $Q_{ti} = 1$ and $p_i = 1$, the denominator $1 - Q_{ti} p_i$ equals $0$, making $H[t] = 0$ and the ratio $0 / 0$ undefined (and equal to $0$ under totalized division in `ℝ`), whereas $G[t, i] = \prod_{j \ne i} (1 - Q_{tj} p_j)$ can equal $1$.
 - **Lean counterexample**: `Papers.arxiv_2201_12325.exists_appD_division_singularity` in [`GradientAndAlgorithm.lean`](Papers/arxiv_2201_12325/GradientAndAlgorithm.lean) on $T = 1, N = 2$ with $p = (0, 1)$ and $Q = \begin{pmatrix} 1 & 1 \end{pmatrix}$ proves $1 - Q_{0, 1} p_1 = 0$, $H[0] = 0$, and $G[0, 1] = 1 \neq 0 = H[0] / (1 - Q_{0, 1} p_1)$.
 - **Amended statements**:
-  - Guarded division identity `intermG_eq_div_intermH` under the hypothesis `1 - Q t i * p i ≠ 0` ([`GradientAndAlgorithm.lean`](Papers/arxiv_2201_12325/GradientAndAlgorithm.lean)).
+  - Guarded division identity `intermG_eq_div_intermH` under `1 - Q t i * p i ≠ 0` and unconditional multiplicative identity `intermG_mul_eq_intermH` ([`GradientAndAlgorithm.lean`](Papers/arxiv_2201_12325/GradientAndAlgorithm.lean)).
   - Unconditional division-free $O(TN)$ prefix–suffix formula `intermGPrefixSuffix_eq_intermG` ([`GradientAndAlgorithm.lean`](Papers/arxiv_2201_12325/GradientAndAlgorithm.lean)).
 
 ### 2. Unguarded division by `1 - Q_{lm} p_m` in the factorized gradient (Appendix F)
@@ -36,7 +36,7 @@ All items below refer strictly to the compiled TeX source of `arXiv:2201.12325v1
   2. $1 - Q_{0, 0} G[0, 0] = 0$ and $H[0] = 0$, whereas $F[0, 0] = 5/8 \neq 0$;
   3. substituting $F_{\mathrm{div}}[l, i] = H[i] / (1 - Q_{li} G[l, i])$ into the factorized gradient formula at $(l, m) = (0, 1)$ evaluates to $-7/36$, whereas the exact partial derivative `gradEntry p Q 0 1` equals $1/72$.
 - **Amended statements**:
-  - Guarded division identity `intermFMat_eq_div_intermHCol` under the hypothesis `1 - Q l i * intermG p Q l i ≠ 0` ([`GradientAndAlgorithm.lean`](Papers/arxiv_2201_12325/GradientAndAlgorithm.lean)).
+  - Guarded division identity `intermFMat_eq_div_intermHCol` under `1 - Q l i * intermG p Q l i ≠ 0` and unconditional multiplicative identity `intermFMat_mul_eq_intermHCol` ([`GradientAndAlgorithm.lean`](Papers/arxiv_2201_12325/GradientAndAlgorithm.lean)).
   - Unconditional division-free $O(TN)$ prefix–suffix computation `intermFMatPrefixSuffix_eq_intermFMat` and `gradEntryFast_eq_gradEntry` ([`GradientAndAlgorithm.lean`](Papers/arxiv_2201_12325/GradientAndAlgorithm.lean)).
 
 ## Source & Attribution
@@ -47,7 +47,7 @@ All items below refer strictly to the compiled TeX source of `arXiv:2201.12325v1
 - **Source**: https://arxiv.org/abs/2201.12325 (`arXiv:2201.12325v1`); arXiv cs.IT (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -60,12 +60,11 @@ All items below refer strictly to the compiled TeX source of `arXiv:2201.12325v1
 
 | Source section / label | Lean module | Key declarations |
 |:--- |:--- |:--- |
-| Sec. 2.1 (, Eqs. `\eqref{eq:testing}`–`\eqref{eq:optimization_comb}`) | [`DNDModel.lean`](Papers/arxiv_2201_12325/DNDModel.lean) | `testResult`, `dndEstimate`, `dndEstimate_eq_one_of_infected`, `gammaTerm`, `errorCount`, `expectedErrors`, `expectedErrors_eq_sum_cond_prob`, `expectedErrors_eq_sum_expectation_gamma`, `exists_isMinOn_expectedErrors` |
-| Sec. 2.2 & App. A | [`CombinatorialRelaxation.lean`](Papers/arxiv_2201_12325/CombinatorialRelaxation.lean) | `bernoulliRelObj`, `bernoulliRelObjReal`, `boolVecToUnitInterval`, `boolMatToRealMat`, `le_bernoulliRelObj_of_isMinOn`, `isMinOn_boolVecToUnitInterval`, `isLeast_bernoulliRelObj_iff_isLeast_hypercube`, `combRelaxation_prob_isMinOn_eq_one`, `ae_isMinOn_of_isMinOn_bernoulliRelObj`, `isMinOn_round_of_isMinOn_bernoulliRelObj` |
-| Sec. 3.1 & App. B (, Eq. `\eqref{eq:FKG}`) | [`LowerBound.lean`](Papers/arxiv_2201_12325/LowerBound.lean) | `isLogSupermodularMeasure_bernoulliProdMeasure`, `fkg_integral_mul_le`, `fkg_integral_prod_ge_prod_integral`, `gammaTerm_monotone`, `integral_gammaTerm_eq`, `errorsLB`, `errorsLB_le_expectedErrors` |
-| Sec. 3.2–3.3 (, Eq. `\eqref{eq:obj_function}`) | [`LowerBound.lean`](Papers/arxiv_2201_12325/LowerBound.lean) | `errorsLBRelObj`, `closedFormObj`, `errorsLBRelObj_eq_closedFormObj`, `isLeast_closedFormObj_iff_isLeast_errorsLB`, `isMinOn_round_of_isMinOn_closedFormObj`, `ae_isMinOn_errorsLB_of_isMinOn_closedFormObj` |
-| Sec. 4, App. D, App. E (, Eq. `\eqref{eq:gradient}`), App. F | [`GradientAndAlgorithm.lean`](Papers/arxiv_2201_12325/GradientAndAlgorithm.lean) | `intermH`, `intermG`, `intermF`, `intermG_eq_div_intermH`, `gradEntry`, `gradMatrix`, `gradLinearMap`, `hasFDerivAt_closedFormObj`, `contDiff_closedFormObj`, `hasDerivAt_closedFormObj_coord`, `intermFMat`, `intermHCol`, `intermJ`, `intermFMat_eq_div_intermHCol`, `gradEntry_eq_factorized`, `meanPrior`, `ccwColWeight`, `clampUnitVal`, `clampUnitBox`, `pgdStep`, `pgdIterate`, `stochasticReinitExpectation_eq_closedFormObj`, `prefixProd`, `suffixProd`, `leftExcludedSum`, `rightExcludedSum`, `gradEntryFast`, `gradEntryFast_eq_gradEntry` |
-| Umbrella module | [`../arxiv-2201.12325.lean`](Papers/arxiv_2201_12325/) | Re-exports all four submodules under `Papers.arxiv_2201_12325` |
+| Sec. 2.1 (Eqs. (1)–(5), `main.tex:181–224`) | [`DNDModel.lean`](Papers/arxiv_2201_12325/DNDModel.lean) | `testResult`, `dndEstimate`, `dndEstimate_eq_one_of_infected`, `gammaTerm`, `errorCount`, `expectedErrors`, `expectedErrors_eq_sum_cond_prob`, `expectedErrors_eq_sum_expectation_gamma`, `exists_isMinOn_expectedErrors` |
+| Sec. 2.2 (Lemma 1, Eqs. (6)–(7), `main.tex:230–254`) & App. A (Eqs. (13)–(14), `main.tex:501–520`) | [`CombinatorialRelaxation.lean`](Papers/arxiv_2201_12325/CombinatorialRelaxation.lean) | `bernoulliRelObj`, `bernoulliRelObjReal`, `boolVecToUnitInterval`, `boolMatToRealMat`, `le_bernoulliRelObj_of_isMinOn`, `isMinOn_boolVecToUnitInterval`, `isLeast_bernoulliRelObj_iff_isLeast_hypercube`, `combRelaxation_prob_isMinOn_eq_one`, `ae_isMinOn_of_isMinOn_bernoulliRelObj`, `isMinOn_round_of_isMinOn_bernoulliRelObj` |
+| Sec. 3.1 (Theorem 1, `main.tex:260–283`) & App. B (Lemma 2, Eq. (15), `main.tex:522–540`) | [`LowerBound.lean`](Papers/arxiv_2201_12325/LowerBound.lean) | `isLogSupermodularMeasure_bernoulliProdMeasure`, `fkg_integral_mul_le`, `fkg_integral_prod_ge_prod_integral`, `gammaTerm_monotone`, `integral_gammaTerm_eq`, `errorsLB`, `errorsLB_le_expectedErrors` |
+| Sec. 3.2–3.3 (Corollary 1, Eqs. (8)–(12), `main.tex:297–358`) | [`LowerBound.lean`](Papers/arxiv_2201_12325/LowerBound.lean) | `errorsLBRelObj`, `closedFormObj`, `errorsLBRelObj_eq_closedFormObj`, `isLeast_closedFormObj_iff_isLeast_errorsLB`, `isMinOn_round_of_isMinOn_closedFormObj`, `ae_isMinOn_errorsLB_of_isMinOn_closedFormObj` |
+| Sec. 4 (`main.tex:400–446`), App. D (`main.tex:557–565`), App. E (Eq. (16), `main.tex:567–580`), App. F (`main.tex:581–598`) | [`GradientAndAlgorithm.lean`](Papers/arxiv_2201_12325/GradientAndAlgorithm.lean) | `intermH`, `intermG`, `intermF`, `intermG_eq_div_intermH`, `gradEntry`, `gradMatrix`, `gradLinearMap`, `hasFDerivAt_closedFormObj`, `contDiff_closedFormObj`, `hasDerivAt_closedFormObj_coord`, `intermFMat`, `intermHCol`, `intermJ`, `intermFMat_eq_div_intermHCol`, `gradEntry_eq_factorized`, `meanPrior`, `ccwColWeight`, `clampUnitVal`, `clampUnitBox`, `pgdStep`, `pgdIterate`, `stochasticReinitExpectation_eq_closedFormObj`, `prefixProd`, `suffixProd`, `leftExcludedSum`, `rightExcludedSum`, `gradEntryFast`, `gradEntryFast_eq_gradEntry` |
 
 ## Non-Vacuity Witnesses and Counterexamples
 

@@ -28,9 +28,9 @@ import Mathlib.Topology.MetricSpace.Basic
 # General Solution of the Generalized Reciprocal Equation for `arXiv:2206.03561`
 
 This module formalizes the Section 2 general solution of the generalized reciprocal functional
-equation `(\ref{eq0})` and explicit counterexamples to the unamended hypotheses and proof steps
+Eq. (1.10) and explicit counterexamples to the unamended hypotheses and proof steps
 of Section 2 from Idir Sadani's *"Stability of a new generalized reciprocal type functional
-equation"* (`arXiv:2206.03561`). The concluding Section 5 functional equation `(\ref{eqnp})` is
+equation"* (`arXiv:2206.03561`). The concluding Section 5 functional Eq. (5.1) is
 formalized in `Papers.arxiv_2206_03561.ConclusionEquation`.
 
 ## Main declarations
@@ -41,10 +41,10 @@ formalized in `Papers.arxiv_2206_03561.ConclusionEquation`.
 - `Papers.arxiv_2206_03561.counterexample_sec2_theo1_discontinuous`:
   illustrates why the proof in `main.tex` lines 134–142 cannot deduce `f(x) = c / x^l` from
   diagonal scaling `f(3x) = 3^(-l) f(x)` alone without off-diagonal evaluations and continuity
-  (not a counterexample to Theorem `\ref{theo1}`'s statement, which assumes both continuity and
-  `(\ref{eq0})`): `f(x) = (if ∃ k : ℤ, x = 3^k then 2 else 1) / |x|^l` satisfies `0 < f x` and
+  (not a counterexample to Theorem 1's statement, which assumes both continuity and
+  Eq. (1.10)): `f(x) = (if ∃ k : ℤ, x = 3^k then 2 else 1) / |x|^l` satisfies `0 < f x` and
   `f(3x) = 3^(-l) f(x)` everywhere, yet is neither of the form `c / x^l` nor a solution of
-  `(\ref{eq0})`.
+  Eq. (1.10).
 - `Papers.arxiv_2206_03561.general_solution_eq0`,
   `Papers.arxiv_2206_03561.general_solution_eq0_iff`,
   `Papers.arxiv_2206_03561.general_solution_eq0_witness`:
@@ -53,12 +53,12 @@ formalized in `Papers.arxiv_2206_03561.ConclusionEquation`.
   `f(x) = c / x^l` for a unique `c ≠ 0`, together with the non-vacuity witness `f(x) = 1 / x^l`.
 - `Papers.arxiv_2206_03561.counterexample_sec2_theo1_vacuous_hypotheses`:
   shows that requiring `4 * (f y)^(2/l) - (f x)^(2/l) ≠ 0` for all `x, y ∈ ℝˣ` makes the
-  hypotheses of Theorem `\ref{theo1}` vacuous for every `l ≥ 1`.
+  hypotheses of Theorem 1 vacuous for every `l ≥ 1`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2206.03561`):
-  - Section 2, Theorem `\ref{theo1}` (lines 129–142):
+  - Section 2, Theorem 1 (lines 129–142):
     `counterexample_sec2_theo1_unrestricted_domain`,
     `counterexample_sec2_theo1_discontinuous`,
     `general_solution_eq0`, `counterexample_sec2_theo1_vacuous_hypotheses`,
@@ -66,7 +66,7 @@ formalized in `Papers.arxiv_2206_03561.ConclusionEquation`.
 
 ## Formalization notes
 
-- Section 2, Theorem `\ref{theo1}` (`main.tex` lines 129–142):
+- Section 2, Theorem 1 (`main.tex` lines 129–142):
   1. Requiring `4 f(y)^(2/l) - f(x)^(2/l) ≠ 0` for all `x, y ∈ ℝˣ` makes the hypotheses
      vacuous on `f(x) = c / x^l` at `(x, y) = (1, 2)`
      (`counterexample_sec2_theo1_vacuous_hypotheses`).
@@ -370,7 +370,7 @@ theorem counterexample_sec2_theo1_discontinuous {l : ℕ} (hl : 0 < l) :
     have hpos3 : (0 : ℝ) < 1 / (3 : ℝ) ^ l := by positivity
     linarith
 
-/-! ### Part 2: Repaired Section 2 General Solution of `(\ref{eq0})` -/
+/-! ### Part 2: Repaired Section 2 General Solution of Eq. (1.10) -/
 
 private theorem realRatPow_mul_of_pos {c : ℝ} (hc : 0 < c) (u : ℝ) (p q : ℕ) :
     realRatPow (c * u) p q = c ^ ((p : ℝ) / (q : ℝ)) * realRatPow u p q := by
@@ -1416,10 +1416,26 @@ theorem counterexample_sec2_theo1_vacuous_hypotheses {l : ℕ} (hl : 0 < l) :
     ¬ ∃ f : ℝˣ → ℝ,
       Continuous f ∧
       (∀ x : ℝˣ, f x ≠ 0) ∧
-      (¬ 4 ∣ l ∨ ∀ x : ℝˣ, 0 < f x) ∧
       IsReciprocalEqReal l f ∧
       (∀ x y : ℝˣ, 4 * realRatPow (f y) 2 l - realRatPow (f x) 2 l ≠ 0) := by
-  rintro ⟨f, hcont, hne, hdom, hrec, hden⟩
+  rintro ⟨f, hcont, hne, hrec, hden⟩
+  have hdom : ¬ 4 ∣ l ∨ ∀ x : ℝˣ, 0 < f x := by
+    by_cases h4 : 4 ∣ l
+    · refine Or.inr fun x ↦ lt_of_not_ge fun hx_le ↦ ?_
+      have hx_neg : f x < 0 := lt_of_le_of_ne hx_le (hne x)
+      have hgcd : Nat.gcd 2 l = 2 := Nat.gcd_eq_left (dvd_trans (by decide : 2 ∣ 4) h4)
+      have hq_even : ¬ Odd (l / Nat.gcd 2 l) := by
+        rw [hgcd, Nat.not_odd_iff_even]
+        obtain ⟨k, hk⟩ := h4
+        refine ⟨k, ?_⟩
+        omega
+      have hpow0 : realRatPow (f x) 2 l = 0 := by
+        rw [realRatPow_def]
+        simp [hx_neg.not_ge, hq_even]
+      have hdiag := hden x x
+      rw [hpow0] at hdiag
+      norm_num at hdiag
+    · exact Or.inl h4
   obtain ⟨c, hc, hf⟩ := general_solution_eq0 hl f hcont hne hdom hrec
   have hdom' : 0 < c ∨ ¬ 4 ∣ l := hdom.elim Or.inr fun hpos ↦ Or.inl (by
     have h1 := hpos 1

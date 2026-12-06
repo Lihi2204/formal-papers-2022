@@ -26,18 +26,18 @@ compiled-source discrepancies in Sergiy Koshkin and Ivan Rocha, *Caustics of lig
 angle of inclination* (`arXiv:2206.09510v1`, `main.tex`), paired with
 references to their sharp repaired counterparts:
 
-1. **Line 240 (`\eqref{SkewSimi}` parameter shift)**: relabeling `α = β - π / 2` omits `+ φ`.
-2. **Lines 442–448 (`\eqref{TanEst}` tangent power-series indexing)**: the formula
+1. **Line 240 (Eq. (13) parameter shift)**: relabeling `α = β - π / 2` omits `+ φ`.
+2. **Lines 442–448 (Eq. (23) tangent power-series indexing)**: the formula
    `2 * (2 ^ (2 * n) - 1) / π ^ (2 * n) * ζ (2 * n)` is shifted by one index relative to
    `θ ^ (2 * n + 1)` (giving `0` at `n = 0` and `1` instead of `1 / 3` at `n = 1`).
-3. **Lines 450–478 (Lemma `\ref{SolQ}` and `\eqref{anRec}`)**: the same-sign claim fails at
+3. **Lines 450–478 (Lemma 1 and Eq. (25))**: the same-sign claim fails at
    `k ∈ {-3, -2, -1}` (where `a_{k+2}` has opposite sign to `a_k`, e.g., `a₁ = -1 / 21 < 0` at
    `k = -1`) and at `k = 0` (`a_{2j} = 0` for `j ≥ 1`); the opposite-parity vanishing claim admits
    nonzero `a_{-2}` at `k = -3`; the literal recursion upper limit `⌊(n - 1) / 2⌋` omits active
    terms for `k < 0`; and the denominator `2 ^ (n + 3) * a - n - 4` is strictly negative for
    `k ≤ -4` (`n > k`), with linear growth `-m` at `k = -4, a = 0`.
-4. **Line 480 (Theorem in Section 5)**: the statement references the auxiliary equation
-   `\eqref{RefPantQ}` instead of the mirror pantograph equation `\eqref{RefPant}`.
+4. **Line 480 (Theorem 2 in Section 5)**: the statement references the auxiliary equation
+   Eq. (20) instead of the mirror pantograph equation Eq. (19).
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ open scoped Real
 
 namespace Papers.arxiv_2206_09510
 
-/-! ### 1. Parameter relabeling shift in `\eqref{SkewSimi}` (l. 240) -/
+/-! ### 1. Parameter relabeling shift in Eq. (13) (l. 240) -/
 
 /-- Disproof of the constant-tilt similarity relabeling `α = β - π / 2` (omitting `+ φ₀`):
 for the exponential curve `R(θ) = exp θ` with constant tilting angle `φ₀ = π / 4`, `β = 0`, and
@@ -151,7 +151,7 @@ theorem erratum_tanCoeff_index_shift :
   · rw [hp0, Real.tanSeriesCoeff_zero]; norm_num
   · rw [hp1, Real.tanSeriesCoeff_one]; norm_num
 
-/-! ### 3. Discrepancies in Lemma `\ref{SolQ}` and `\eqref{anRec}` (ll. 450–478) -/
+/-! ### 3. Discrepancies in Lemma 1 and Eq. (25) (ll. 450–478) -/
 
 /-- Counterexample at `k = -1`, `a = 3 / 4`, `a_{-1} = 1 > 0`:
 the unique Laurent solution to `tan θ * Q'(θ) = 8 * a * Q(2 * θ) - 4 * Q(θ)` has `θ ^ 1`

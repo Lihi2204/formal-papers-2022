@@ -17,39 +17,38 @@ public import Papers.arxiv_2209_04108.LocalRules
 /-!
 # Main Structure Theorem, Atom Stream, and Hamming-Weight Corollaries
 
-This module formalizes Section 4 (`\label{SecMainTh}`, Theorem 4.1 `\label{MainTh}`, Table 14
-`\label{Table18}`, and Corollary 4.2 `\label{Cor1}`) and Section 5 (`\label{Sec5}`) of
+This module formalizes Section 4 (Theorem 4.1, Table 14, and Corollary 4.2) and Section 5 of
 De Vlieger, Scheuerle, Sigrist, Sloane, and Trump, *The Binary Two-Up Sequence*
 (`arXiv:2209.04108v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.04108».BinaryTwoUp.IsValidRBlock`: inductive block invariant capturing the
+* `Papers.arxiv_2209_04108.BinaryTwoUp.IsValidRBlock`: inductive block invariant capturing the
   atom decomposition, boundary state, input blocks, and ancestor property across `R(k)`.
-* `Papers.«arxiv-2209.04108».BinaryTwoUp.isValidRBlock`: proof that `IsValidRBlock k` holds for all
+* `Papers.arxiv_2209_04108.BinaryTwoUp.isValidRBlock`: proof that `IsValidRBlock k` holds for all
   `k ≥ 2` by induction using `local_six_to_VW` and `local_XU_to_VWXU`.
-* `Papers.«arxiv-2209.04108».BinaryTwoUp.matchesAtomWord_wordPrefix`: every prefix
+* `Papers.arxiv_2209_04108.BinaryTwoUp.matchesAtomWord_wordPrefix`: every prefix
   `S R(1) ... R(k)` (`k ≥ 1`) decomposes into the exact atom word `wordPrefix k` starting at `1`.
-* `Papers.«arxiv-2209.04108».BinaryTwoUp.atomType`,
-  `Papers.«arxiv-2209.04108».BinaryTwoUp.atomStart`: the infinite limiting atom decomposition of
+* `Papers.arxiv_2209_04108.BinaryTwoUp.atomType`,
+  `Papers.arxiv_2209_04108.BinaryTwoUp.atomStart`: the infinite limiting atom decomposition of
   `binaryTwoUp` (`A = lim_{k → ∞} S R(1) ... R(k)`).
-* `Papers.«arxiv-2209.04108».BinaryTwoUp.ancestorProperty_in_R`: **Theorem 4.1 (`\label{MainTh}`)**
+* `Papers.arxiv_2209_04108.BinaryTwoUp.ancestorProperty_in_R`: **Theorem 4.1**
   ancestor property at both `X U` pairs in every block `R(k)` (`k ≥ 2`).
-* `Papers.«arxiv-2209.04108».BinaryTwoUp.cor1_weight_one_or_two`,
-  `Papers.«arxiv-2209.04108».BinaryTwoUp.cor1_no_consecutive_weight_two`,
-  `Papers.«arxiv-2209.04108».BinaryTwoUp.cor1_weight_two_odd`,
-  `Papers.«arxiv-2209.04108».BinaryTwoUp.cor1_at_most_three_consecutive_weight_one`:
-  **Corollary 4.2 (`\label{Cor1}`)** on the Hamming weights of `binaryTwoUp`.
-* `Papers.«arxiv-2209.04108».BinaryTwoUp.blockR_bounds`: Section 5 (`\label{Sec5}`) index bounds
+* `Papers.arxiv_2209_04108.BinaryTwoUp.cor1_weight_one_or_two`,
+  `Papers.arxiv_2209_04108.BinaryTwoUp.cor1_no_consecutive_weight_two`,
+  `Papers.arxiv_2209_04108.BinaryTwoUp.cor1_weight_two_odd`,
+  `Papers.arxiv_2209_04108.BinaryTwoUp.cor1_at_most_three_consecutive_weight_one`:
+  **Corollary 4.2** on the Hamming weights of `binaryTwoUp`.
+* `Papers.arxiv_2209_04108.BinaryTwoUp.blockR_bounds`: Section 5 index bounds
   `12 * muSeq (2 * k) + 1 .. 12 * muSeq (2 * k + 2)` for `R(k)`.
 
 ## Source correspondence
 
-* Section 4 (`\label{SecMainTh}`, `\label{MainTh}`, `\label{Table18}`) — `IsValidRBlock`,
+* Section 4 (Theorem 4.1, Table 14) — `IsValidRBlock`,
   `isValidRBlock`, `matchesAtomWord_wordPrefix`, `atomType`, `atomStart`, `ancestorProperty_in_R`
-* Section 4 (`\label{Cor1}`) — `cor1_weight_one_or_two`, `cor1_no_consecutive_weight_two`,
+* Section 4 (Corollary 4.2) — `cor1_weight_one_or_two`, `cor1_no_consecutive_weight_two`,
   `cor1_weight_two_odd`, `cor1_at_most_three_consecutive_weight_one`
-* Section 5 (`\label{Sec5}`) — `blockR_bounds`
+* Section 5 — `blockR_bounds`
 -/
 
 public section
@@ -86,7 +85,7 @@ theorem blockRStart_two : blockRStart 2 = 49 := by
 theorem blockREnd_two : blockREnd 2 = 96 := by
   simp [blockREnd_def, muSeq_initial_values]
 
-/-- **Section 5 (`\label{Sec5}`) Block Boundaries**: for `k ≥ 1`, `R(k)` begins at
+/-- **Section 5 Block Boundaries**: for `k ≥ 1`, `R(k)` begins at
 `12 * muSeq (2 * k) + 1`, ends at `12 * muSeq (2 * k + 2)`, has length `12 * muSeq (2 * k)`, and
 immediately precedes `R(k + 1)`. -/
 theorem blockR_bounds {k : ℕ} (hk : 1 ≤ k) :
@@ -578,7 +577,7 @@ theorem isValidRBlock : ∀ {k : ℕ}, 2 ≤ k → IsValidRBlock k
       exact hvw₂' j hj
     · rwa [show k + 2 + 1 - 1 = k + 2 by omega, ← hm_step]
 
-/-! ### Main Theorem (`Theorem 4.1 \label{MainTh}`) and infinite atom stream -/
+/-! ### Main Theorem (Theorem 4.1) and infinite atom stream -/
 
 /-- For every `k ≥ 2`, block `R(k)` matches `wordR k` starting at `blockRStart k`. -/
 theorem matchesAtomWordAt_wordR {k : ℕ} (hk : 2 ≤ k) :
@@ -594,7 +593,7 @@ theorem matchesAtomWordAt_wordR {k : ℕ} (hk : 2 ≤ k) :
   rw [hlen]
   exact h2.2.2.1
 
-/-- **Theorem 4.1 (`\label{MainTh}`, finite-prefix decomposition)**: for every `k ≥ 1`, the prefix
+/-- **Theorem 4.1 (finite-prefix decomposition)**: for every `k ≥ 1`, the prefix
 `S R(1) ... R(k)` decomposes `binaryTwoUp` into atoms starting at `1`. -/
 theorem matchesAtomWord_wordPrefix : ∀ {k : ℕ}, 1 ≤ k → MatchesAtomWord (wordPrefix k)
   | 0, hk => by omega
@@ -611,7 +610,7 @@ theorem matchesAtomWord_wordPrefix : ∀ {k : ℕ}, 1 ≤ k → MatchesAtomWord 
     rw [hs]
     exact matchesAtomWordAt_wordR (by omega)
 
-/-- **Theorem 4.1 (`\label{MainTh}`, ancestor property)**: for every `k ≥ 2`, both `X U` atom
+/-- **Theorem 4.1 (ancestor property)**: for every `k ≥ 2`, both `X U` atom
 pairs in `R(k)` satisfy `HasAncestorPropertyAt`. -/
 theorem ancestorProperty_in_R {k : ℕ} (hk : 2 ≤ k) :
     HasAncestorPropertyAt (blockRStart k + 12 * (2 ^ (k - 1) - 1) + 6) ∧
@@ -686,7 +685,7 @@ private theorem matchesAtomWordAt_getElem {s : ℕ} :
       matchesAtomWordAt_getElem h.2 (by omega : i < W.length)
 
 /-- Every atom in the infinite stream `atomType` / `atomStart` holds at its starting index in
-`binaryTwoUp` (`Theorem 4.1 \label{MainTh}`). -/
+`binaryTwoUp` (Theorem 4.1). -/
 theorem isAtomAt_atomStart : ∀ i : ℕ, IsAtomAt (atomType i) (atomStart i) := by
   suffices h : ∀ k i, (hi : i < (wordPrefix k).length) →
       1 ≤ k → IsAtomAt ((wordPrefix k)[i]'hi) (atomStart i) by
@@ -749,7 +748,7 @@ theorem existsUnique_atom_covering {n : ℕ} (hn : 1 ≤ n) :
   · have hle := strictMono_atomStart.monotone (Nat.add_one_le_iff.mpr hgt)
     omega
 
-/-! ### Corollary 4.2 (`\label{Cor1}`): Hamming weights of `binaryTwoUp` -/
+/-! ### Corollary 4.2: Hamming weights of `binaryTwoUp` -/
 
 private theorem getElem?_listIcc :
     ∀ (k s m : ℕ) (_hk : k ≤ m), (listIcc s (s + m))[k]? = some (s + k)
@@ -772,7 +771,7 @@ private theorem popcount_add_eq_of_isAtomAt {α : AtomType} {s k : ℕ} (h : IsA
     List.getElem?_eq_getElem (by simp [AtomType.length_weights]; omega)] at hget
   simpa using Option.some_injective _ hget
 
-/-- **Corollary 4.2 (`\label{Cor1}`, Part 1)**: every term `binaryTwoUp n` (`n ≥ 1`) has Hamming
+/-- **Corollary 4.2 (Part 1)**: every term `binaryTwoUp n` (`n ≥ 1`) has Hamming
 weight `1` or `2`. -/
 theorem cor1_weight_one_or_two {n : ℕ} (hn : 1 ≤ n) :
     (binaryTwoUp n).popcount = 1 ∨ (binaryTwoUp n).popcount = 2 := by
@@ -786,7 +785,7 @@ theorem cor1_weight_one_or_two {n : ℕ} (hn : 1 ≤ n) :
   have hmem_w : (binaryTwoUp n).popcount ∈ (atomType i).weights := hw ▸ List.getElem_mem hmem
   cases hty : atomType i <;> simp [hty] at hmem_w <;> omega
 
-/-- **Corollary 4.2 (`\label{Cor1}`, Part 2)**: weight-`2` terms occur only at odd indices. -/
+/-- **Corollary 4.2 (Part 2)**: weight-`2` terms occur only at odd indices. -/
 theorem cor1_weight_two_odd {n : ℕ} (h : (binaryTwoUp n).popcount = 2) : Odd n := by
   have hn : 1 ≤ n := by
     by_contra! h0
@@ -812,7 +811,7 @@ theorem cor1_weight_two_odd {n : ℕ} (h : (binaryTwoUp n).popcount = 2) : Odd n
   obtain ⟨b, hb⟩ := hk_even
   exact ⟨a + b, by omega⟩
 
-/-- **Corollary 4.2 (`\label{Cor1}`, Part 3)**: there are never two weight-`2` terms in
+/-- **Corollary 4.2 (Part 3)**: there are never two weight-`2` terms in
 succession. -/
 theorem cor1_no_consecutive_weight_two {n : ℕ} (h : (binaryTwoUp n).popcount = 2) :
     (binaryTwoUp (n + 1)).popcount = 1 := by
@@ -878,7 +877,7 @@ private theorem cor1_six_wt2_at_0_4 {s r : ℕ} (hr : r < 6)
   · left; exact hw4
   · right; left; simpa [show s + 5 + 1 = s + 6 by omega] using hw6
 
-/-- **Corollary 4.2 (`\label{Cor1}`, Part 4)**: for `n ≥ 5`, there are never more than three
+/-- **Corollary 4.2 (Part 4)**: for `n ≥ 5`, there are never more than three
 weight-`1` terms in succession (`∃ m ∈ {n, n + 1, n + 2, n + 3}` with popcount `2`). -/
 theorem cor1_at_most_three_consecutive_weight_one {n : ℕ} (hn : 5 ≤ n) :
     (binaryTwoUp n).popcount = 2 ∨ (binaryTwoUp (n + 1)).popcount = 2 ∨

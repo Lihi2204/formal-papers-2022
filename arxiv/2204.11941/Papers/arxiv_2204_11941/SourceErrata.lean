@@ -27,8 +27,8 @@ identities for the seven intermediate formula discrepancies in
 1. `Papers.arxiv_2204_11941.erratum_dynamics_offspring_ne_progenyPGFB`: the $B$-cell offspring
    probabilities $(q^2, 2pq, p^2)$ in `(dynamics)` (`arxiv.tex:66-68`) yield univariate PGF
    $(q + p y)^2 \ne h_B(x, y) = (p + q y)^2$ (`arxiv.tex:88`).
-2. `Papers.arxiv_2204_11941.erratum_whittakerM_hypergeometric_exponent`: equation
-   `(\ref{Whittaker_Hypergeometric})` (`arxiv.tex:114`) writes $z^{a + 1/2}$ instead of
+2. `Papers.arxiv_2204_11941.erratum_whittakerM_hypergeometric_exponent`: the Section 3
+   Whittaker-hypergeometric relation (`arxiv.tex:114`) writes $z^{a + 1/2}$ instead of
    $z^{b + 1/2}$ in $M(a, b, z)$.
 3. `Papers.arxiv_2204_11941.erratum_meanCellB_forcing_coeff`: Section 4.1 (`arxiv.tex:144-153`)
    writes the $E_B$ forcing coefficient as $2\lambda_A(1 - \alpha)$ instead of $2\lambda_A\alpha$.
@@ -44,7 +44,7 @@ identities for the seven intermediate formula discrepancies in
 7. `Papers.arxiv_2204_11941.erratum_theorem2c_prefactor_and_rate`: the Supplement proof of
    Theorem 2(c) (`arxiv.tex:583, 595-596`) writes $p^2$ instead of $(p^2)^{-\theta_1}$ for
    $-1 < \theta_1 < 0$, repeats the exponent $-\lambda_B(p - q)\theta_1 t$ instead of
-   $-\lambda_B(p - q)t$ for $\theta_1 < -1$, and omits the $-\mu\alpha(1 - \alpha)(q^2 - p^2)/q^4$
+   $\lambda_B(p - q)t$ for $\theta_1 < -1$, and omits the $-\mu\alpha(1 - \alpha)(q^2 - p^2)/q^4$
    prefactor term.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -358,7 +358,7 @@ theorem erratum_theorem2c_kappa0_theta2_sq :
 (`lamA := 9, lamB := 16, alpha := 1/2, p := 7/32`, with `-1 < noncriticalBTheta1Real P₁`) and
 interior `P₂` (`lamA := 4, lamB := 1, alpha := 1/4, p := 1/4`, with `noncriticalBTheta1Real P₂ < -1`
 and `P₂.alpha ≠ 1/2`), (a) line 583 writes `p^2` instead of `(p^2)^(-θ₁)`, (b) line 596 writes
-decay rate `-λ_B(p - q)θ₁` instead of `-λ_B(p - q)`, and (c) the Supplement omits the nonzero
+decay exponent `-λ_B(p - q)θ₁` instead of `λ_B(p - q)`, and (c) the Supplement omits the nonzero
 prefactor term `μ α (1 - α) (q^2 - p^2) / q^4`, so its prefactor differs from the
 `theorem2c_supercriticalB_rate_lt_neg_one` limit. -/
 theorem erratum_theorem2c_prefactor_and_rate :
@@ -372,7 +372,7 @@ theorem erratum_theorem2c_prefactor_and_rate :
       ((P₁.p ^ 2 : ℝ) : ℂ) ≠ ((P₁.p ^ 2 : ℝ) : ℂ) ^ (-(noncriticalBTheta1Real P₁ : ℂ))) ∧
     (noncriticalBTheta1Real P₂ < -1 ∧ P₂.alpha ≠ 1 / 2 ∧
       Real.exp (-P₂.lamB * (P₂.p - P₂.q) * noncriticalBTheta1Real P₂ * 1) ≠
-        Real.exp (-P₂.lamB * (P₂.p - P₂.q) * 1) ∧
+        Real.exp (P₂.lamB * (P₂.p - P₂.q) * 1) ∧
       (noncriticalBMu P₂ : ℂ) * (P₂.alpha : ℂ) * (1 - (P₂.alpha : ℂ)) *
           ((P₂.q : ℂ) ^ 2 - (P₂.p : ℂ) ^ 2) / (P₂.q : ℂ) ^ 4 ≠ 0 ∧
       -((P₂.p ^ 2 : ℝ) : ℂ) / ((noncriticalBMu P₂ : ℂ) * (1 - (P₂.alpha : ℂ)) ^ 2) *
@@ -418,12 +418,13 @@ theorem erratum_theorem2c_prefactor_and_rate :
   have hθ₁_2_lt : noncriticalBTheta1Real P₂ < -1 := by linarith
   have hb :
       Real.exp (-P₂.lamB * (P₂.p - P₂.q) * noncriticalBTheta1Real P₂ * 1) ≠
-        Real.exp (-P₂.lamB * (P₂.p - P₂.q) * 1) := by
+        Real.exp (P₂.lamB * (P₂.p - P₂.q) * 1) := by
     refine Real.exp_injective.ne ?_
-    have hcoeff : -P₂.lamB * (P₂.p - P₂.q) = 1 / 2 := by
+    have hcoeff : P₂.lamB * (P₂.p - P₂.q) = -(1 / 2) := by
       rw [StemCellParams.q_def]
       norm_num [P₂]
-    rw [hcoeff]
+    have hcoeff_neg : -P₂.lamB * (P₂.p - P₂.q) = 1 / 2 := by linarith
+    rw [hcoeff, hcoeff_neg]
     linarith
   have hterm :
       (noncriticalBMu P₂ : ℂ) * (P₂.alpha : ℂ) * (1 - (P₂.alpha : ℂ)) *

@@ -70,13 +70,25 @@ compiling formal counterexample on canonical carriers in `Papers/arxiv_2205_0697
   when all hypotheses of `StepsizeCondition` hold.
 - **Counterexample & formalization**: `consensusCoupledG_violates_unweighted_norm_part1`
   (`Papers/arxiv_2205_06979/Witnesses.lean`) constructs `consensusCoupledG 100` on `antiLazyMatrixW`,
-  verifies all standing assumptions and `StepsizeCondition`, and shows that the unweighted 2-norm
-  inequality fails at $k = 1$. Main Theorem parts (2) and (3) (`tendsto_errorVec_zero` and
-  `tendsto_algIterates_optimalNE` in `Papers/arxiv_2205_06979/Convergence.lean`) hold unconditionally
-  via the diagonally rescaled $\ell^\infty$ Lyapunov norm `weightedErrorNorm`
-  (`norm_errorVec_succ_le_weighted_tail`).
+  verifies all standing assumptions and `StepsizeCondition`, and shows that the unweighted
+  Euclidean 2-norm inequality (`WithLp.toLp 2 (errorVec ...)`) fails at $k = 1$. Main Theorem
+  parts (2) and (3) (`tendsto_errorVec_zero` and `tendsto_algIterates_optimalNE` in
+  `Papers/arxiv_2205_06979/Convergence.lean`) hold unconditionally via the diagonally rescaled
+  $\ell^\infty$ Lyapunov norm `weightedErrorNorm` (`norm_errorVec_succ_le_weighted_tail`).
 
-### 5. Minor Notational Typos in Section IV Numerical Setup (lines 842, 859, 865)
+### 5. Joint $C^1$ Regularity Clarification (Assumptions 1(b) and 3(a), lines 341, 402)
+
+- **Source statement**: Assumption 1(b) states separate continuous differentiability of
+  $f_i(\cdot, \beta)$ and $f_i(x_i, \cdot)$, and Assumption 3(a) states that $g(\mathbf{x})$ is
+  differentiable while invoking partial gradients $\nabla_1 g_i$ and $\nabla_2 g_i$.
+- **Clarification**: Separate continuous differentiability in each variable does not in general
+  imply joint differentiability or the multivariable chain rule for composite maps
+  $u \mapsto f_i(u, \bar{x}(u, x_{-i}))$ and $\mathbf{x} \mapsto \sum_i g_i(x_i, \bar{x})$.
+  Accordingly, `GameRegularity` and `SocialCostAssumptions` (`Papers/arxiv_2205_06979/Assumptions.lean`)
+  require joint $C^1$ regularity `ContDiff ℝ 1 (Function.uncurry (f i))` and
+  `ContDiff ℝ 1 (Function.uncurry (g i))`.
+
+### 6. Minor Notational Typos in Section IV Numerical Setup (lines 842, 859, 865)
 
 - Line 842 writes $d = [d_1, \dots, d_m]^T$ for the $N$-player demand vector $d = [d_1, \dots, d_N]^T$.
 - Line 859 writes $\mathbf{U} = I_N \otimes U + \frac{2}{N} \mathbf{1}_N \mathbf{1}_N^T \otimes I_m C_2$,
@@ -119,7 +131,6 @@ All analytical definitions, standing assumptions, variational inequality reformu
 
 ## File Map
 
-- [`Papers/arxiv_2205_06979.lean`](Papers/arxiv_2205_06979/): top-level umbrella module exporting all paper modules.
 - [`Papers/arxiv_2205_06979/Assumptions.lean`](Papers/arxiv_2205_06979/Assumptions.lean): carriers, standing assumptions, variational inequality reformulation (Proposition 1), regularized monotonicity (Lemma 2), and Tikhonov trajectory properties (Lemma 3).
 - [`Papers/arxiv_2205_06979/Algorithm.lean`](Papers/arxiv_2205_06979/Algorithm.lean): Algorithm 1, dynamic average tracking (Lemma 1), and one-step error matrix recursions (Proposition 2).
 - [`Papers/arxiv_2205_06979/Convergence.lean`](Papers/arxiv_2205_06979/Convergence.lean): `StepsizeCondition`, weighted Lyapunov contraction, and Main Theorem convergence to `optimalNE`.

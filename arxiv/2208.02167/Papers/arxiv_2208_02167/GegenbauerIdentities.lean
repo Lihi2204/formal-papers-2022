@@ -48,15 +48,15 @@ $h_{n,d}$ and $f_{n,d}$ with their generating function and uniform bounds.
     `gegenbauerZ`, `normalizedGegenbauer`,
     `gegenbauerNormConst`, `integral_gegenbauerWeight_eq_inv_normConst`,
     `gegenbauer_orthogonality_Z`, `gegenbauer_shift_sub`.
-  - `\label{eq:hnd=}` and $f_{n,d}$: `hPoly`, `fPoly`,
+  - Lemma 2.3 ($h_{n,d}$ and $f_{n,d}$, `main.tex` lines 388–405): `hPoly`, `fPoly`,
     `hPoly_eq_fPoly_sub`, `hPoly_eq_sum_normalizedGegenbauer`.
-  - `\label{eq:generat-hnd}`: `hasSum_hPoly_mul_pow`,
+  - Lemma 2.4 (Eq. (2.8), `main.tex` line 446): `hasSum_hPoly_mul_pow`,
     `tsum_hPoly_mul_pow`.
-  - `\label{eq:GegenOrtho2}`: `gegenbauer_orthogonality_Z`.
+  - Orthogonality (Eq. (3.7), `main.tex` line 708): `gegenbauer_orthogonality_Z`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,6 +69,7 @@ section GegenbauerConventions
 
 /-- Integer-indexed classical Gegenbauer polynomial: equals `Polynomial.gegenbauerPoly ℝ lam n`
 for `0 ≤ n` and `0` for `n < 0`. -/
+@[expose]
 def gegenbauerZ (lam : ℝ) (n : ℤ) : ℝ[X] :=
   if 0 ≤ n then Polynomial.gegenbauerPoly ℝ lam n.toNat else 0
 
@@ -99,6 +100,7 @@ theorem gegenbauerZ_zero (lam : ℝ) : gegenbauerZ lam 0 = 1 := by
 
 /-- Normalized Gegenbauer polynomial $Z_n^\lambda(t) = \frac{n + \lambda}{\lambda} C_n^\lambda(t)$
 for integer `n` (vanishing for `n < 0`). -/
+@[expose]
 def normalizedGegenbauer (lam : ℝ) (n : ℤ) : ℝ[X] :=
   Polynomial.C (((n : ℝ) + lam) / lam) * gegenbauerZ lam n
 
@@ -134,6 +136,7 @@ theorem eval_normalizedGegenbauer_ofNat (lam : ℝ) (n : ℕ) (t : ℝ) :
 /-- Gegenbauer weight normalization constant
 $c_\lambda = \Gamma(\lambda + 1) / (\Gamma(1/2)\,\Gamma(\lambda + 1/2))$ satisfying
 $c_\lambda \int_{-1}^1 (1 - t^2)^{\lambda - 1/2}\,dt = 1$ for $\lambda > 0$. -/
+@[expose]
 def gegenbauerNormConst (lam : ℝ) : ℝ :=
   Real.Gamma (lam + 1) / (Real.Gamma (1 / 2) * Real.Gamma (lam + 1 / 2))
 
@@ -362,6 +365,7 @@ section PolynomialsAndGenerating
 
 /-- The degree-`n` polynomial $h_{n,d}(u) = (d-1)! \sum_{j=0}^d (-1)^j \binom{d}{j} C_{n-2j}^d(u)$
 appearing in the B-spline integral representation of $E_n$. -/
+@[expose]
 def hPoly (d n : ℕ) : ℝ[X] :=
   Polynomial.C (((d - 1)! : ℕ) : ℝ) *
     ∑ j ∈ Finset.range (d + 1),
@@ -378,6 +382,7 @@ theorem hPoly_def (d n : ℕ) :
 
 /-- The auxiliary polynomial
 $f_{n,d}(u) = (d-1)! \sum_{j=0}^{d-1} (-1)^j \binom{d-1}{j} C_{n-2j}^d(u)$. -/
+@[expose]
 def fPoly (d n : ℕ) : ℝ[X] :=
   Polynomial.C (((d - 1)! : ℕ) : ℝ) *
     ∑ j ∈ Finset.range d,

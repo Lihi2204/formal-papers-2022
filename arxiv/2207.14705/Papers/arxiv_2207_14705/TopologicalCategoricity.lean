@@ -55,7 +55,7 @@ propositional logic"* (`arXiv:2207.14705`), under standard Lean axioms.
 - `Carnap_s_problem_for_IL.tex`:
   - Section 2.3 (Corollary 2.10, topological part): `carnapCategorical_topological`,
     `carnapCategorical_topological_infinite`, `carnapCategorical_topological_of_three_vars`.
-  - Section 2.3 (Example `\label{ex:holliday}`, Alexandroff topology & negative signature):
+  - Section 2.3 (Example 2.8, Alexandroff topology and negative signature):
     `TopoInterpretation.toNegTopo`, `standardTopoInterpretation_toNegTopo`,
     `TopoInterpretation.eval_toNegTopo`, `TopoInterpretation.consistentWith_toNegTopo`,
     `alexandroffTopology`, `alexandroffTopology_fin2_eq`, `AlexandroffSpace`,
@@ -64,11 +64,11 @@ propositional logic"* (`arXiv:2207.14705`), under standard Lean axioms.
 ## Formalization Notes
 
 - `erratum_wes4c_counterexample` supplements `HollidayCounterexample.lean` with a formal
-  counterexample for the typo `$g(\neg\varphi) = \neg\neg\neg g(\psi)$` in `\ref{Wes4}`(c)
+  counterexample for the typo `$g(\neg\varphi) = \neg\neg\neg g(\psi)$` in Wes4(c)
   (line 506 of `Carnap_s_problem_for_IL.tex`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14705
 
@@ -166,7 +166,7 @@ section NegativeSignatureBridge
 
 /-- Restrict a `{⊥, ∧, ∨, →}` topological interpretation `I : TopoInterpretation X` to a
 `{¬, ∧, ∨, →}` interpretation `NegTopoInterpretation X` by defining `neg U := I.imp U I.bot`. -/
-def TopoInterpretation.toNegTopo {X : Type*} [TopologicalSpace X]
+@[expose] def TopoInterpretation.toNegTopo {X : Type*} [TopologicalSpace X]
     (I : TopoInterpretation X) : NegTopoInterpretation X where
   neg U := I.imp U I.bot
   and := I.and
@@ -259,7 +259,8 @@ theorem not_exists_topoInterpretation_consistentWith_eq_holliday_real :
 /-- Literal negative translation clause using a fixed formula `ψ` in place of `φ` for negation
 (`g_lit (¬ φ) = ¬¬¬ g ψ`), illustrating why the unbound metavariable in the negation clause breaks
 classical adequacy and semantic equivalence. -/
-def literalWes4cTrans {P : Type*} (ψ : NegIntFormula P) : NegIntFormula P → NegIntFormula P
+@[expose] def literalWes4cTrans {P : Type*} (ψ : NegIntFormula P) :
+    NegIntFormula P → NegIntFormula P
   | .var p => .var p
   | .and φ₁ φ₂ => (literalWes4cTrans ψ φ₁).neg.neg.and (literalWes4cTrans ψ φ₂).neg.neg
   | .neg _ => ψ.hollidayTrans.neg.neg.neg
@@ -292,7 +293,7 @@ section AlexandroffBridge
 
 /-- The Alexandroff upper-set topology on a poset `(X, ≤)`, whose open sets are the upward
 closed subsets `{s : Set X | IsUpperSet s}`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def alexandroffTopology (X : Type*) [PartialOrder X] : TopologicalSpace X where
   IsOpen s := IsUpperSet s
   isOpen_univ := isUpperSet_univ
@@ -335,7 +336,7 @@ instance AlexandroffSpace.instTopologicalSpace (X : Type*) [PartialOrder X] :
 
 /-- Order isomorphism between `OrderDual (UpperSet (AlexandroffSpace X))` and
 `TopologicalSpace.Opens (AlexandroffSpace X)`. -/
-def upperSetOrderIsoAlexandroffOpens (X : Type*) [PartialOrder X] :
+@[expose] def upperSetOrderIsoAlexandroffOpens (X : Type*) [PartialOrder X] :
     OrderDual (UpperSet (AlexandroffSpace X)) ≃o
       TopologicalSpace.Opens (AlexandroffSpace X) where
   toFun U := ⟨(OrderDual.ofDual U : UpperSet (AlexandroffSpace X)), (OrderDual.ofDual U).upper'⟩
@@ -355,7 +356,7 @@ lemma coe_upperSetOrderIsoAlexandroffOpens {X : Type*} [PartialOrder X]
 
 /-- Map a `kripkeNucleus (AlexandroffSpace X)`-sublocale element to an open set in
 `TopologicalSpace.Opens (AlexandroffSpace X)`. -/
-def sublocaleKripkeToAlexandroff {X : Type*} [PartialOrder X]
+@[expose] def sublocaleKripkeToAlexandroff {X : Type*} [PartialOrder X]
     (A : (kripkeNucleus (AlexandroffSpace X)).toSublocale) :
     TopologicalSpace.Opens (AlexandroffSpace X) :=
   upperSetOrderIsoAlexandroffOpens X A.val
@@ -371,7 +372,7 @@ lemma coe_sublocaleKripkeToAlexandroff {X : Type*} [PartialOrder X]
 
 /-- Map an open set in `TopologicalSpace.Opens (AlexandroffSpace X)` to an element of
 `(kripkeNucleus (AlexandroffSpace X)).toSublocale`. -/
-def alexandroffToSublocaleKripke {X : Type*} [PartialOrder X]
+@[expose] def alexandroffToSublocaleKripke {X : Type*} [PartialOrder X]
     (O : TopologicalSpace.Opens (AlexandroffSpace X)) :
     (kripkeNucleus (AlexandroffSpace X)).toSublocale :=
   fixedUpperSet (kripkeNucleus (AlexandroffSpace X))
@@ -408,7 +409,7 @@ lemma alexandroffToSublocaleKripke_symm {X : Type*} [PartialOrder X]
 
 /-- Convert a `KripkeInterpretation (AlexandroffSpace X)` to a topological interpretation on
 `AlexandroffSpace X`. -/
-def kripkeToAlexandroffTopo {X : Type*} [PartialOrder X]
+@[expose] def kripkeToAlexandroffTopo {X : Type*} [PartialOrder X]
     (I : KripkeInterpretation (AlexandroffSpace X)) :
     TopoInterpretation (AlexandroffSpace X) where
   bot := sublocaleKripkeToAlexandroff I.bot
@@ -421,7 +422,7 @@ def kripkeToAlexandroffTopo {X : Type*} [PartialOrder X]
 
 /-- Convert a topological interpretation on `AlexandroffSpace X` back to a
 `KripkeInterpretation (AlexandroffSpace X)`. -/
-def alexandroffTopoToKripke {X : Type*} [PartialOrder X]
+@[expose] def alexandroffTopoToKripke {X : Type*} [PartialOrder X]
     (I : TopoInterpretation (AlexandroffSpace X)) :
     KripkeInterpretation (AlexandroffSpace X) where
   bot := alexandroffToSublocaleKripke I.bot

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Svyatoslav Gryaznov, Pavel Pudlák, Navid
-   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997,
+   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997v1,
    https://arxiv.org/abs/2201.10997, DOI: https://doi.org/10.4230/LIPIcs.CCC.2022.4. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -57,10 +57,9 @@ programs.
 
 ## Source correspondence
 
-Corresponds to Section 1.2, Section 2 (introductory definitions and canonical affine subspaces),
-and Section 3 (, , and the strongly
-read-once lower bound theorem) of `mixedness.tex`
-(`arXiv:2201.10997`).
+Corresponds to Section 1.2 (Definitions 1–2, `mixedness.tex:161-187`), Section 2 (Definition 3,
+`mixedness.tex:191-213`), and Section 3 (Definitions 6 and 9, Theorem 7, Lemma 8, and Theorem 10,
+`mixedness.tex:278-323`) of `mixedness.tex` (`arXiv:2201.10997v1`).
 -/
 
 public section
@@ -143,13 +142,15 @@ noncomputable def evalFrom [Finite V] (P : LinearBP E α V) (v : V) (x : E) : α
 /-- Evaluating `LinearBP.evalFrom` at a sink node returns its output label. -/
 @[simp] theorem evalFrom_sink [Finite V] (P : LinearBP E α V) {v : V} {a : α}
     (hv : P.label v = .sink a) (x : E) : P.evalFrom v x = a := by
-  rw [evalFrom, WellFounded.fix_eq]; split <;> rename_i h <;> rw [hv] at h <;> cases h; rfl
+  rw [evalFrom, WellFounded.fix_eq]
+  split <;> rename_i h <;> rw [show P.label v = .sink a from hv] at h <;> cases h; rfl
 
 /-- Evaluating `LinearBP.evalFrom` at a query node branches on `q x = 0`. -/
 theorem evalFrom_query [Finite V] (P : LinearBP E α V) {v z o : V}
     {q : Module.Dual (ZMod 2) E} (hv : P.label v = .query q z o) (x : E) :
     P.evalFrom v x = if q x = 0 then P.evalFrom z x else P.evalFrom o x := by
-  rw [evalFrom, WellFounded.fix_eq]; split <;> rename_i h <;> rw [hv] at h <;> cases h; rfl
+  conv_lhs => rw [evalFrom, WellFounded.fix_eq]
+  split <;> rename_i h <;> rw [show P.label v = .query q z o from hv] at h <;> cases h; rfl
 
 /-- Evaluate a finite linear branching program `P` on input `x` starting from its source. -/
 noncomputable def eval [Finite V] (P : LinearBP E α V) (x : E) : α := P.evalFrom P.source x
@@ -164,7 +165,7 @@ theorem eval_def [Finite V] (P : LinearBP E α V) (x : E) :
 
 /-- Characterization of `LinearBP.Computes`. -/
 theorem computes_iff [Finite V] (P : LinearBP E α V) (f : E → α) :
-    P.Computes f ↔ ∀ x, P.eval x = f x := Iff.rfl
+    P.Computes f ↔ ∀ x, P.eval x = f x := by rfl
 
 /-- Map vertex references inside a `NodeKind` along a vertex equivalence. -/
 def reindexNodeKind (e : V ≃ V') : NodeKind E V α → NodeKind E V' α
@@ -1463,5 +1464,14 @@ theorem IsMixed.le_size_standardBP
     (fun _ _ _ hp₁ hp₂ ↦ LinearBP.eq_of_same_end_of_mixed hf hstd hw hcomp hp₁ hp₂)
 
 end Mixedness
+
+attribute [nolint defsWithUnderscore]
+  HasEdge LinearBP.source LinearBP.label LinearBP.evalFrom LinearBP.eval LinearBP.Computes
+  LinearBP.reindexNodeKind LinearBP.reindex LinearBP.Path.length LinearBP.Path.queries
+  LinearBP.Path.queryAnswers LinearBP.Path.querySpace LinearBP.Path.Follows
+  LinearBP.Path.affineSet LinearBP.Path.supportSpace LinearBP.Path.append
+  LinearBP.Path.affineSubspace LinearBP.pre LinearBP.post LinearBP.IsWeaklyReadOnce
+  LinearBP.IsStronglyReadOnce LinearBP.Path.IsCanonicalShift supportVec partialDom
+  ConsistentWith override IsMixed IsAffineMixed LinearBP.IsStandardBP
 
 end Papers.arxiv_2201_10997

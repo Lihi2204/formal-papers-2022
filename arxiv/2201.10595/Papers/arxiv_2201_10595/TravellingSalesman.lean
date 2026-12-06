@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2201_10595.Defs
+public import PaperLib.Combinatorics.SimpleGraph.PhaseColoring
 
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Pigeonhole
@@ -18,6 +18,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2201_10595.Defs
 
 /-!
 # Travelling Salesman Problem in Ising vs. Complex Matter Field Formulations
@@ -205,6 +206,170 @@ theorem isingTSPHamiltonian_tourIsingSpins [Fintype V] [DecidableEq V] {N : ℕ}
   · intro h
     exact absurd (Finset.mem_univ _) h
 
+/-- Nonnegativity of `isingTSPHamiltonian` whenever `A ≥ 0` and off-diagonal weights are
+nonnegative. -/
+theorem isingTSPHamiltonian_nonneg [Fintype V] [DecidableEq V] {N : ℕ} [NeZero N]
+    {A : ℝ} (hA : 0 ≤ A) {W : V → V → ℝ} (hW_nonneg : ∀ u v, u ≠ v → 0 ≤ W u v)
+    (s : V × Fin N → ℤˣ) :
+    0 ≤ isingTSPHamiltonian A W s := by
+  unfold isingTSPHamiltonian
+  have hp1 : 0 ≤ ∑ v : V, (1 - ∑ i : Fin N, SimpleGraph.spinIndicator (s (v, i))) ^ 2 :=
+    Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hp2 : 0 ≤ ∑ i : Fin N, (1 - ∑ v : V, SimpleGraph.spinIndicator (s (v, i))) ^ 2 :=
+    Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hw :
+      0 ≤ ∑ u : V, ∑ v ∈ Finset.univ.erase u, W u v * ∑ i : Fin N,
+        SimpleGraph.spinIndicator (s (u, i)) * SimpleGraph.spinIndicator (s (v, cyclicNext i)) := by
+    refine Finset.sum_nonneg fun u _ ↦ Finset.sum_nonneg fun v hv ↦ ?_
+    have huv : u ≠ v := (Finset.ne_of_mem_erase hv).symm
+    refine mul_nonneg (hW_nonneg u v huv) (Finset.sum_nonneg fun i _ ↦ ?_)
+    exact mul_nonneg (SimpleGraph.spinIndicator_nonneg _) (SimpleGraph.spinIndicator_nonneg _)
+  nlinarith
+
+/-- **Ising TSP Penalty Dominance (`Eq. (6)`, `main.tex:119–123`)**: for `N ≥ 2`, nonnegative
+off-diagonal weights bounded by `wBar` (`0 ≤ W u v ≤ wBar`), and penalty weight `A > N * wBar`,
+every Ising spin configuration `s : V × Fin N → ℤˣ` that is not a valid one-hot tour
+`tourIsingSpins σ'` has strictly greater `isingTSPHamiltonian` energy than *every* valid tour
+`tourIsingSpins σ`. -/
+theorem isingTSPHamiltonian_gt_tour_of_not_tour [Fintype V] [DecidableEq V] {N : ℕ}
+    [NeZero N] (hN : 2 ≤ N) {A wBar : ℝ} {W : V → V → ℝ}
+    (hW_nonneg : ∀ u v, u ≠ v → 0 ≤ W u v) (hW_le : ∀ u v, u ≠ v → W u v ≤ wBar)
+    (hA : (N : ℝ) * wBar < A) {s : V × Fin N → ℤˣ}
+    (hs : ∀ σ' : V ≃ Fin N, s ≠ tourIsingSpins σ') (σ : V ≃ Fin N) :
+    isingTSPHamiltonian A W (tourIsingSpins σ) < isingTSPHamiltonian A W s := by
+  have htour_eq := isingTSPHamiltonian_tourIsingSpins hN A W σ
+  have hwBar_nonneg : 0 ≤ wBar := by
+    have hne : σ.symm 0 ≠ σ.symm (cyclicNext 0) :=
+      fun h ↦ cyclicNext_ne_self hN 0 (σ.symm.injective h.symm)
+    exact (hW_nonneg _ _ hne).trans (hW_le _ _ hne)
+  have hA_pos : 0 < A := by
+    have hNw : (0 : ℝ) ≤ (N : ℝ) * wBar := mul_nonneg (Nat.cast_nonneg N) hwBar_nonneg
+    linarith
+  have htour_le : tspTourCost W σ ≤ (N : ℝ) * wBar := by
+    unfold tspTourCost
+    have hterm (i : Fin N) : W (σ.symm i) (σ.symm (cyclicNext i)) ≤ wBar :=
+      hW_le _ _ fun h ↦ cyclicNext_ne_self hN i (σ.symm.injective h.symm)
+    calc
+      ∑ i : Fin N, W (σ.symm i) (σ.symm (cyclicNext i))
+          ≤ ∑ _i : Fin N, wBar := Finset.sum_le_sum fun i _ ↦ hterm i
+      _ = (N : ℝ) * wBar := by simp
+  let x : V → Fin N → ℕ := fun v i ↦ if s (v, i) = 1 then 1 else 0
+  have hx_cast (v : V) (i : Fin N) :
+      SimpleGraph.spinIndicator (s (v, i)) = ((x v i : ℤ) : ℝ) := by
+    rcases Int.units_eq_one_or (s (v, i)) with h | h <;> simp [x, h]
+  have hx_le (v : V) (i : Fin N) : x v i ≤ 1 := by
+    dsimp [x]; split_ifs <;> omega
+  let P : ℤ :=
+    (∑ v : V, (1 - ∑ i : Fin N, (x v i : ℤ)) ^ 2) +
+      ∑ i : Fin N, (1 - ∑ v : V, (x v i : ℤ)) ^ 2
+  have hP_nonneg : 0 ≤ P :=
+    add_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+      (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+  have hP_ne_zero : P ≠ 0 := by
+    intro hP0
+    have hP1 : (∑ v : V, (1 - ∑ i : Fin N, (x v i : ℤ)) ^ 2) = 0 := by
+      have h1 : 0 ≤ ∑ v : V, (1 - ∑ i : Fin N, (x v i : ℤ)) ^ 2 :=
+        Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+      have h2 : 0 ≤ ∑ i : Fin N, (1 - ∑ v : V, (x v i : ℤ)) ^ 2 :=
+        Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+      omega
+    have hP2 : (∑ i : Fin N, (1 - ∑ v : V, (x v i : ℤ)) ^ 2) = 0 := by omega
+    rw [Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)] at hP1 hP2
+    have hrow (v : V) : ∑ i : Fin N, x v i = 1 := by
+      have hv : (1 - ∑ i : Fin N, (x v i : ℤ)) = 0 := sq_eq_zero_iff.mp (hP1 v (Finset.mem_univ v))
+      have hv' : ((∑ i : Fin N, x v i : ℕ) : ℤ) = 1 := by
+        push_cast
+        linarith
+      exact_mod_cast hv'
+    have hcol (i : Fin N) : ∑ v : V, x v i = 1 := by
+      have hi : (1 - ∑ v : V, (x v i : ℤ)) = 0 := sq_eq_zero_iff.mp (hP2 i (Finset.mem_univ i))
+      have hi' : ((∑ v : V, x v i : ℕ) : ℤ) = 1 := by
+        push_cast
+        linarith
+      exact_mod_cast hi'
+    have hex_row (v : V) : ∃ i : Fin N, x v i = 1 ∧ ∀ j : Fin N, j ≠ i → x v j = 0 := by
+      have h1 : ∃ i ∈ (Finset.univ : Finset (Fin N)), x v i ≠ 0 := by
+        by_contra hall
+        push Not at hall
+        have hz : ∑ i : Fin N, x v i = 0 :=
+          Finset.sum_eq_zero fun i _ ↦ hall i (Finset.mem_univ i)
+        have hrv := hrow v
+        omega
+      rcases h1 with ⟨i, _, hi0⟩
+      have hi1 : x v i = 1 := by have := hx_le v i; omega
+      refine ⟨i, hi1, fun j hji ↦ ?_⟩
+      have hle : x v i + x v j ≤ ∑ k : Fin N, x v k := by
+        have hsub : ({i, j} : Finset (Fin N)) ⊆ Finset.univ := Finset.subset_univ _
+        have hsum := Finset.sum_le_sum_of_subset_of_nonneg (f := x v) hsub
+          (fun _ _ _ ↦ Nat.zero_le _)
+        rw [Finset.sum_pair hji.symm] at hsum
+        exact hsum
+      have hrv := hrow v
+      omega
+    choose f hf_one hf_zero using hex_row
+    have hf_surj : Function.Surjective f := by
+      intro i
+      have h1 : ∃ v ∈ (Finset.univ : Finset V), x v i ≠ 0 := by
+        by_contra hall
+        push Not at hall
+        have hz : ∑ v : V, x v i = 0 :=
+          Finset.sum_eq_zero fun v _ ↦ hall v (Finset.mem_univ v)
+        have hci := hcol i
+        omega
+      rcases h1 with ⟨v, _, hv0⟩
+      refine ⟨v, ?_⟩
+      by_contra hne
+      exact hv0 (hf_zero v i (Ne.symm hne))
+    have hcard : Fintype.card V = Fintype.card (Fin N) := Fintype.card_congr σ
+    have hf_bij : Function.Bijective f :=
+      (Fintype.bijective_iff_surjective_and_card f).mpr ⟨hf_surj, hcard⟩
+    let σ' : V ≃ Fin N := Equiv.ofBijective f hf_bij
+    apply hs σ'
+    ext ⟨v, i⟩
+    by_cases hvi : i = f v
+    · subst hvi
+      have h1 : x v (f v) = 1 := hf_one v
+      have hs1 : s (v, f v) = 1 := by
+        dsimp [x] at h1
+        split_ifs at h1 with hs_eq
+        exact hs_eq
+      simp [tourIsingSpins, σ', hs1]
+    · have h0 : x v i = 0 := hf_zero v i hvi
+      have hs_ne1 : s (v, i) ≠ 1 := by
+        dsimp [x] at h0
+        intro hs_eq
+        simp [hs_eq] at h0
+      have hs_m1 : s (v, i) = -1 := by
+        rcases Int.units_eq_one_or (s (v, i)) with h | h
+        · exact absurd h hs_ne1
+        · exact h
+      simp [tourIsingSpins, σ', hvi, hs_m1]
+  have hP_ge_one : (1 : ℝ) ≤ (P : ℝ) := by
+    have : (1 : ℤ) ≤ P := by omega
+    exact_mod_cast this
+  have hpen_eq :
+      (∑ v : V, (1 - ∑ i : Fin N, SimpleGraph.spinIndicator (s (v, i))) ^ 2) +
+        ∑ i : Fin N, (1 - ∑ v : V, SimpleGraph.spinIndicator (s (v, i))) ^ 2 = (P : ℝ) := by
+    simp only [hx_cast, P]
+    push_cast
+    rfl
+  have hw_nonneg :
+      0 ≤ ∑ u : V, ∑ v ∈ Finset.univ.erase u, W u v * ∑ i : Fin N,
+        SimpleGraph.spinIndicator (s (u, i)) * SimpleGraph.spinIndicator (s (v, cyclicNext i)) := by
+    refine Finset.sum_nonneg fun u _ ↦ Finset.sum_nonneg fun v hv ↦ ?_
+    have huv : u ≠ v := (Finset.ne_of_mem_erase hv).symm
+    refine mul_nonneg (hW_nonneg u v huv) (Finset.sum_nonneg fun i _ ↦ ?_)
+    exact mul_nonneg (SimpleGraph.spinIndicator_nonneg _) (SimpleGraph.spinIndicator_nonneg _)
+  have hs_ge_A : A ≤ isingTSPHamiltonian A W s := by
+    unfold isingTSPHamiltonian
+    have hsplit :
+        A * (∑ v : V, (1 - ∑ i : Fin N, SimpleGraph.spinIndicator (s (v, i))) ^ 2) +
+          A * (∑ i : Fin N, (1 - ∑ v : V, SimpleGraph.spinIndicator (s (v, i))) ^ 2) =
+          A * (P : ℝ) := by
+      rw [← mul_add, hpen_eq]
+    nlinarith
+  linarith
+
 /-! ### 3. CFH TSP Hamiltonian (`Eq. (7)`, , `main.tex:127`) & Sharp Repair -/
 
 /-- Literal Complex Field Hamiltonian
@@ -292,7 +457,7 @@ theorem cfhTSPHamiltonian_bijective_tour_eq [Fintype V] [DecidableEq V] {N : ℕ
   · intro h
     exact absurd (Finset.mem_univ _) h
 
-/-- **Case-1 Source-Discrepancy Counterexample (`main.tex:127`)**: for `N ≥ 2`, the unconstrained
+/-- **Unconstrained Constant-Phase Counterexample (`main.tex:127`)**: for `N ≥ 2`, the unconstrained
 constant discrete-phase state `ψ ≡ 1` (`= discretePhase 0`) gives
 `cfhTSPHamiltonian N W (fun _ ↦ 1) = 0`, strictly below
 `cfhTSPHamiltonian N W (fun v ↦ discretePhase (σ v))` for every bijective tour `σ` whenever

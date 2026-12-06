@@ -13,6 +13,7 @@ module
 public import PaperLib.Analysis.PDE.IncompressibleFluid
 
 import Mathlib.Analysis.InnerProductSpace.Trace
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 
@@ -64,19 +65,20 @@ power-law rheology in a differentially heated square cavity.
 ## Source correspondence
 
 * Source file: `conference_dmd.tex`.
-* Boundary Nusselt number observable (Introduction, lines 90–94, and ,
+* Boundary Nusselt number observable (Introduction, lines 90–94, and Section IV,
   lines 516–519): `Papers.arxiv_2203_04728.wallNusseltNumber`,
   `Papers.arxiv_2203_04728.conductionTemp`,
   `Papers.arxiv_2203_04728.wallNusseltNumber_conductionTemp`.
-* Coupled non-Newtonian Boussinesq PDE system (, ,
-  , , lines 458–476):
+* Coupled non-Newtonian Boussinesq PDE system (Section IV, Eqs. `(17)`–`(20)`,
+  lines 458–476):
   `Papers.arxiv_2203_04728.divWeightedGrad`, `Papers.arxiv_2203_04728.divWeightedVelGrad`,
   `Papers.arxiv_2203_04728.BoussinesqParams`,
   `Papers.arxiv_2203_04728.IsNonNewtonianBoussinesqSolutionOn`,
   `Papers.arxiv_2203_04728.IsNonNewtonianBoussinesqSolutionOn.isClassicalNavierStokesOn`,
-  `Papers.arxiv_2203_04728.isNonNewtonianBoussinesqSolutionOn_couetteShear`.
+  `Papers.arxiv_2203_04728.isNonNewtonianBoussinesqSolutionOn_couetteShear`,
+  `Papers.arxiv_2203_04728.isNonNewtonianBoussinesqSolutionOn_oscillatoryCouetteShear`.
 * Ostwald–de Waele power-law rheology, Newtonian limit $n = 1$, and shear-thinning regime
-  (, lines 468–485 and 551–554, ):
+  (Section IV, Eq. `(20)`, lines 468–485 and 551–554):
   `Papers.arxiv_2203_04728.velocityGradMatrix`, `Papers.arxiv_2203_04728.symmGradMatrix`,
   `Papers.arxiv_2203_04728.frobeniusNorm2D`, `Papers.arxiv_2203_04728.shearRate`,
   `Papers.arxiv_2203_04728.powerLawViscosity`, `Papers.arxiv_2203_04728.literalPaperViscosity`,
@@ -86,7 +88,7 @@ power-law rheology in a differentially heated square cavity.
   `Papers.arxiv_2203_04728.powerLawViscosity_lt_of_powerIndex_lt`,
   `Papers.arxiv_2203_04728.couetteShear`.
 * Differentially heated square cavity boundary conditions and Rayleigh number
-  (, , lines 486–514):
+  (Section IV, lines 486–514):
   `Papers.arxiv_2203_04728.IsDifferentiallyHeatedCavityBC`,
   `Papers.arxiv_2203_04728.rayleighNumber`,
   `Papers.arxiv_2203_04728.rayleighNumber_powerIndex_one`,
@@ -94,7 +96,7 @@ power-law rheology in a differentially heated square cavity.
 
 ## Formalization Notes
 
-* Statement discrepancy in  (lines 468–470): the printed viscosity formula
+* Statement discrepancy in Eq. `(20)` (lines 468–470): the printed viscosity formula
   $\eta = \eta_0 (\frac{1}{2} \|\nabla \mathbf{v} + (\nabla \mathbf{v})^\top\|)^{(n-1)/2}$ omits
   the square on the Frobenius norm inside the second strain-rate invariant
   $\dot{\gamma}^2 = \frac{1}{2} \|\nabla \mathbf{v} + (\nabla \mathbf{v})^\top\|_F^2$ (cf.
@@ -109,7 +111,7 @@ power-law rheology in a differentially heated square cavity.
   with $\eta_0$ in the Newtonian limit $n = 1$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -123,6 +125,7 @@ open scoped ContDiff Gradient InnerProductSpace Matrix
 /-- Planar velocity gradient matrix $(\nabla \mathbf{v}(x))_{ij} = D\mathbf{v}(x)(e_j)_i$ of a
 vector field $\mathbf{v} : \mathbb{R}^2 \to \mathbb{R}^2$ at $x \in \mathbb{R}^2$ with respect to
 the standard orthonormal basis of $\mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 def velocityGradMatrix (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℝ :=
   fun i j ↦ fderiv ℝ v x (EuclideanSpace.single j 1) i
@@ -158,6 +161,7 @@ theorem trace_velocityGradMatrix (v : EuclideanSpace ℝ (Fin 2) → EuclideanSp
 /-- Symmetric strain-rate tensor
 $S(\mathbf{v})(x) = \nabla \mathbf{v}(x) + (\nabla \mathbf{v}(x))^\top$ of a planar velocity field
 $\mathbf{v} : \mathbb{R}^2 \to \mathbb{R}^2$ at $x \in \mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 def symmGradMatrix (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℝ :=
   velocityGradMatrix v x + (velocityGradMatrix v x)ᵀ
@@ -195,6 +199,7 @@ theorem trace_symmGradMatrix (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace 
     two_mul]
 
 /-- Frobenius norm $\|M\|_F = \sqrt{\sum_{i,j} M_{ij}^2}$ of a $2 \times 2$ real matrix. -/
+@[expose, nolint defsWithUnderscore]
 def frobeniusNorm2D (M : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   Real.sqrt (∑ i : Fin 2, ∑ j : Fin 2, (M i j) ^ 2)
 
@@ -248,6 +253,7 @@ theorem frobeniusNorm2D_conj_orthogonal {Q : Matrix (Fin 2) (Fin 2) ℝ} (hQ : Q
 /-- Scalar shear-rate magnitude $\dot{\gamma}(\mathbf{v})(x) =
 \sqrt{\frac{1}{2} \sum_{i,j} S(\mathbf{v})(x)_{ij}^2}$ of a planar velocity field $\mathbf{v}$ at
 $x \in \mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 def shearRate (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.sqrt ((1 / 2 : ℝ) * ∑ i : Fin 2, ∑ j : Fin 2, (symmGradMatrix v x i j) ^ 2)
@@ -287,6 +293,7 @@ theorem shearRate_eq_frobeniusNorm2D (v : EuclideanSpace ℝ (Fin 2) → Euclide
 /-- Standard Ostwald–de Waele power-law dynamic viscosity
 $\eta(\mathbf{v})(x) = \eta_0 \left(\frac{1}{2} \|S(\mathbf{v})(x)\|_F^2\right)^{(n - 1) / 2}$
 with consistency constant $\eta_0$ and power-law index $n$. -/
+@[expose, nolint defsWithUnderscore]
 def powerLawViscosity (η₀ n : ℝ)
     (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
@@ -312,6 +319,7 @@ theorem powerLawViscosity_eq_shearRate_rpow (η₀ n : ℝ)
 
 /-- Literal viscosity expression $\eta_0 \left(\frac{1}{2} \|S(\mathbf{v})(x)\|_F\right)^{(n-1)/2}$
 obtained when the Frobenius norm of the symmetric strain-rate tensor is left unsquared. -/
+@[expose, nolint defsWithUnderscore]
 def literalPaperViscosity (η₀ n : ℝ)
     (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
@@ -391,6 +399,7 @@ theorem powerLawViscosity_lt_of_powerIndex_lt {η₀ n₁ n₂ : ℝ} (hη₀ : 
 
 /-- Planar Couette simple-shear velocity field $\mathbf{v}_{\dot{\gamma}}(x_0, x_1) =
 (\dot{\gamma} x_1, 0)$ on $\mathbb{R}^2$ with shear rate parameter $\dot{\gamma} \in \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def couetteShear (γDot : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![γDot * x 1, 0]
 
@@ -582,6 +591,7 @@ theorem literalPaperViscosity_couetteShear_scale (η₀ n : ℝ) {c γDot : ℝ}
 
 /-- Variable-conductivity scalar gradient-divergence operator
 $\mathrm{div}(\kappa \nabla T)(x)$ on $\mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 def divWeightedGrad (κ : EuclideanSpace ℝ (Fin 2) → ℝ)
     (T : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   TauCeti.PDE.pointwiseDiv (fun y ↦ κ y • gradient T y) x
@@ -621,6 +631,7 @@ theorem divWeightedGrad_const (κ₀ : ℝ) {T : EuclideanSpace ℝ (Fin 2) → 
 /-- Variable-viscosity vector gradient-divergence operator
 $(\mathrm{div}(\eta \nabla \mathbf{v})(x))_i = \mathrm{div}(\eta \nabla v_i)(x)$ on
 $\mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 def divWeightedVelGrad (η : EuclideanSpace ℝ (Fin 2) → ℝ)
     (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
@@ -672,11 +683,16 @@ structure BoussinesqParams where
   /-- Gravitational acceleration vector $\mathbf{g} \in \mathbb{R}^2$. -/
   gravity : EuclideanSpace ℝ (Fin 2)
 
+attribute [nolint defsWithUnderscore] BoussinesqParams.rho BoussinesqParams.cp
+  BoussinesqParams.thermalCond BoussinesqParams.beta BoussinesqParams.etaZero
+  BoussinesqParams.powerIndex BoussinesqParams.refTemp BoussinesqParams.gravity
+
 /-- Classical solution predicate for the coupled incompressible non-Newtonian Boussinesq PDE system
 on a space-time domain $I \times \Omega \subseteq \mathbb{R} \times \mathbb{R}^2$, enforcing
 pointwise ambient spatial, temporal, and viscous and thermal flux Fréchet differentiability at
 every $(t, x) \in I \times \Omega$ together with pointwise incompressibility, momentum balance with
 Ostwald–de Waele viscosity and linear Boussinesq buoyancy, and thermal advection-diffusion. -/
+@[expose, nolint defsWithUnderscore]
 def IsNonNewtonianBoussinesqSolutionOn (P : BoussinesqParams) (I : Set ℝ)
     (Ω : Set (EuclideanSpace ℝ (Fin 2)))
     (v : ℝ → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
@@ -724,7 +740,7 @@ theorem isNonNewtonianBoussinesqSolutionOn_def (P : BoussinesqParams) (I : Set �
             divWeightedVelGrad (powerLawViscosity P.etaZero P.powerIndex (v t)) (v t) x -
             (P.rho * P.beta * (T t x - P.refTemp)) • P.gravity ∧
         P.rho * P.cp * (deriv (fun s ↦ T s x) t + inner ℝ (v t x) (gradient (T t) x)) =
-          divWeightedGrad (fun _ ↦ P.thermalCond) (T t) x := Iff.rfl
+          divWeightedGrad (fun _ ↦ P.thermalCond) (T t) x := by rfl
 
 @[simp, grind =]
 theorem isNonNewtonianBoussinesqSolutionOn_iff {P : BoussinesqParams} {I : Set ℝ}
@@ -815,6 +831,7 @@ theorem IsNonNewtonianBoussinesqSolutionOn.isClassicalNavierStokesOn
 
 /-- Vertically stratified affine temperature profile $T(x_0, x_1) = T_0 + \alpha x_1$ on
 $\mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 def stratifiedTemp (T₀ α : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   T₀ + α * x 1
 
@@ -829,6 +846,7 @@ theorem stratifiedTemp_apply (T₀ α : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
 /-- Hydrostatic Boussinesq buoyancy pressure profile
 $p(x_0, x_1) = \rho g_0 \beta \left((T_0 - T_{\mathrm{ref}}) x_1 + \frac{\alpha}{2} x_1^2\right)$
 balancing vertical thermal stratification under gravity $\mathbf{g} = (0, -g_0)$. -/
+@[expose, nolint defsWithUnderscore]
 def stratifiedPressure (P : BoussinesqParams) (g₀ T₀ α : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   P.rho * g₀ * P.beta * ((T₀ - P.refTemp) * x 1 + (α / 2) * x 1 ^ 2)
@@ -947,6 +965,207 @@ theorem isNonNewtonianBoussinesqSolutionOn_couetteShear (P : BoussinesqParams)
       rw [deriv_const, gradient_stratifiedTemp, horth, add_zero, mul_zero, divWeightedGrad_apply,
         hgradT_const, TauCeti.PDE.pointwiseDiv_const]
 
+/-- Time-dependent oscillatory planar Couette velocity field
+$\mathbf{v}(t, x_0, x_1) = (a_0 + a_1 \cos(\omega t) + \dot{\gamma} x_1, 0)$ combining a steady
+shear profile with a spatially uniform harmonic oscillation at angular frequency $\omega$. -/
+@[expose, nolint defsWithUnderscore]
+def oscillatoryCouetteShear (a₀ a₁ omega γDot t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) :=
+  WithLp.toLp 2 ![a₀ + a₁ * Real.cos (omega * t) + γDot * x 1, 0]
+
+/-- Defining equation for `oscillatoryCouetteShear`. -/
+theorem oscillatoryCouetteShear_def (a₀ a₁ omega γDot t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
+    oscillatoryCouetteShear a₀ a₁ omega γDot t x =
+      WithLp.toLp 2 ![a₀ + a₁ * Real.cos (omega * t) + γDot * x 1, 0] := rfl
+
+@[simp, grind =]
+theorem oscillatoryCouetteShear_apply_zero (a₀ a₁ omega γDot t : ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    oscillatoryCouetteShear a₀ a₁ omega γDot t x 0 =
+      a₀ + a₁ * Real.cos (omega * t) + γDot * x 1 := rfl
+
+@[simp, grind =]
+theorem oscillatoryCouetteShear_apply_one (a₀ a₁ omega γDot t : ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    oscillatoryCouetteShear a₀ a₁ omega γDot t x 1 = 0 := rfl
+
+/-- Time-dependent hydrostatic plus oscillatory longitudinal pressure gradient field balancing
+`oscillatoryCouetteShear` under vertical gravity $\mathbf{g} = (0, -g_0)$. -/
+@[expose, nolint defsWithUnderscore]
+def oscillatoryStratifiedPressure (P : BoussinesqParams) (g₀ T₀ α a₁ omega t : ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+  stratifiedPressure P g₀ T₀ α x + P.rho * a₁ * omega * Real.sin (omega * t) * x 0
+
+/-- Defining equation for `oscillatoryStratifiedPressure`. -/
+theorem oscillatoryStratifiedPressure_def (P : BoussinesqParams) (g₀ T₀ α a₁ omega t : ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    oscillatoryStratifiedPressure P g₀ T₀ α a₁ omega t x =
+      stratifiedPressure P g₀ T₀ α x + P.rho * a₁ * omega * Real.sin (omega * t) * x 0 := rfl
+
+@[simp, grind =]
+theorem oscillatoryStratifiedPressure_apply (P : BoussinesqParams) (g₀ T₀ α a₁ omega t : ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    oscillatoryStratifiedPressure P g₀ T₀ α a₁ omega t x =
+      stratifiedPressure P g₀ T₀ α x + P.rho * a₁ * omega * Real.sin (omega * t) * x 0 := rfl
+
+private lemma oscillatoryCouetteShear_eq_add_const (a₀ a₁ omega γDot t : ℝ) :
+    oscillatoryCouetteShear a₀ a₁ omega γDot t =
+      fun x ↦ couetteShear γDot x +
+        (a₀ + a₁ * Real.cos (omega * t)) • EuclideanSpace.single (0 : Fin 2) 1 := by
+  ext x i
+  fin_cases i <;> simp [add_comm, add_assoc]
+
+private lemma fderiv_oscillatoryCouetteShear (a₀ a₁ omega γDot t : ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    fderiv ℝ (oscillatoryCouetteShear a₀ a₁ omega γDot t) x = couetteShearCLM γDot := by
+  rw [oscillatoryCouetteShear_eq_add_const, fderiv_add_const, fderiv_couetteShear]
+
+private lemma contDiff_oscillatoryCouetteShear {n : WithTop ℕ∞} (a₀ a₁ omega γDot t : ℝ) :
+    ContDiff ℝ n (oscillatoryCouetteShear a₀ a₁ omega γDot t) := by
+  rw [oscillatoryCouetteShear_eq_add_const]
+  exact (contDiff_couetteShear γDot).add contDiff_const
+
+private lemma velocityGradMatrix_oscillatoryCouetteShear (a₀ a₁ omega γDot t : ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    velocityGradMatrix (oscillatoryCouetteShear a₀ a₁ omega γDot t) x =
+      velocityGradMatrix (couetteShear γDot) x := by
+  ext i j
+  simp [velocityGradMatrix_apply, fderiv_oscillatoryCouetteShear, fderiv_couetteShear]
+
+/-- The scalar shear rate of `oscillatoryCouetteShear` equals `|γDot|` identically in space
+and time. -/
+@[simp, grind =]
+theorem shearRate_oscillatoryCouetteShear (a₀ a₁ omega γDot t : ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    shearRate (oscillatoryCouetteShear a₀ a₁ omega γDot t) x = |γDot| := by
+  have hsymm : symmGradMatrix (oscillatoryCouetteShear a₀ a₁ omega γDot t) x =
+      symmGradMatrix (couetteShear γDot) x := by
+    simp [symmGradMatrix_def, velocityGradMatrix_oscillatoryCouetteShear]
+  rw [shearRate_def, hsymm, ← shearRate_def, shearRate_couetteShear]
+
+/-- The Ostwald–de Waele power-law viscosity of `oscillatoryCouetteShear` equals that of
+`couetteShear γDot` identically in space and time. -/
+@[simp, grind =]
+theorem powerLawViscosity_oscillatoryCouetteShear (η₀ n a₀ a₁ omega γDot t : ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    powerLawViscosity η₀ n (oscillatoryCouetteShear a₀ a₁ omega γDot t) x =
+      powerLawViscosity η₀ n (couetteShear γDot) x := by
+  rw [powerLawViscosity_eq_shearRate_rpow, powerLawViscosity_eq_shearRate_rpow,
+    shearRate_oscillatoryCouetteShear, shearRate_couetteShear]
+
+private lemma hasDerivAt_oscillatoryCouetteShear_time (a₀ a₁ omega γDot t : ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    HasDerivAt (fun s ↦ oscillatoryCouetteShear a₀ a₁ omega γDot s x)
+      ((-a₁ * omega * Real.sin (omega * t)) • EuclideanSpace.single (0 : Fin 2) 1) t := by
+  have hfun : (fun s ↦ oscillatoryCouetteShear a₀ a₁ omega γDot s x) =
+      fun s ↦ (a₀ + a₁ * Real.cos (omega * s)) • EuclideanSpace.single (0 : Fin 2) 1 +
+        couetteShear γDot x := by
+    ext s i
+    fin_cases i <;> simp [add_comm, add_assoc]
+  rw [hfun]
+  have hcos : HasDerivAt (fun s ↦ a₀ + a₁ * Real.cos (omega * s))
+      (-a₁ * omega * Real.sin (omega * t)) t := by
+    have hmul : HasDerivAt (fun s ↦ omega * s) omega t := by
+      simpa using (hasDerivAt_id t).const_mul omega
+    have h1 := ((Real.hasDerivAt_cos (omega * t)).comp t hmul).const_mul a₁
+    exact (h1.const_add a₀).congr_deriv (by ring)
+  exact (hcos.smul_const (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))).add_const
+    (couetteShear γDot x)
+
+private lemma hasGradientAt_oscillatoryStratifiedPressure (P : BoussinesqParams)
+    (g₀ T₀ α a₁ omega t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
+    HasGradientAt (oscillatoryStratifiedPressure P g₀ T₀ α a₁ omega t)
+      ((P.rho * g₀ * P.beta * (stratifiedTemp T₀ α x - P.refTemp)) •
+          EuclideanSpace.single 1 1 +
+        (P.rho * a₁ * omega * Real.sin (omega * t)) • EuclideanSpace.single 0 1) x := by
+  have h1d : HasDerivAt (fun s : ℝ ↦ P.rho * a₁ * omega * Real.sin (omega * t) * s)
+      (P.rho * a₁ * omega * Real.sin (omega * t)) (x 0) := by
+    simpa only [mul_one] using
+      (hasDerivAt_id' (x 0)).const_mul (P.rho * a₁ * omega * Real.sin (omega * t))
+  have hlin := HasDerivAt.comp_hasGradientAt (g := fun y : EuclideanSpace ℝ (Fin 2) ↦ y 0)
+    h1d (hasGradientAt_coord 0 x)
+  rw [hasGradientAt_iff_hasFDerivAt] at hlin ⊢
+  rw [map_add]
+  exact (hasGradientAt_stratifiedPressure P g₀ T₀ α x).hasFDerivAt.add hlin
+
+/-- **Exact smooth oscillatory Couette–Boussinesq solution.** Under vertical gravity
+$\mathbf{g} = (0, -g_0)$, the time-periodic velocity
+$\mathbf{v}(t, x) = (a_0 + a_1 \cos(\omega t) + \dot{\gamma} x_1, 0)$ coupled with
+`oscillatoryStratifiedPressure` and vertically stratified temperature $T(t, x) = T_0 + \alpha x_1$
+solves `IsNonNewtonianBoussinesqSolutionOn` on $I \times \Omega$ for every power-law index
+$n \in \mathbb{R}$ and all material parameters. -/
+theorem isNonNewtonianBoussinesqSolutionOn_oscillatoryCouetteShear (P : BoussinesqParams)
+    {g₀ : ℝ} (hgrav : P.gravity = WithLp.toLp 2 ![0, -g₀]) (T₀ α a₀ a₁ omega γDot : ℝ)
+    (I : Set ℝ) (Ω : Set (EuclideanSpace ℝ (Fin 2))) :
+    IsNonNewtonianBoussinesqSolutionOn P I Ω
+      (oscillatoryCouetteShear a₀ a₁ omega γDot)
+      (oscillatoryStratifiedPressure P g₀ T₀ α a₁ omega)
+      (fun _ ↦ stratifiedTemp T₀ α) := by
+  have hT_diff : Differentiable ℝ (stratifiedTemp T₀ α) := fun x ↦
+    (hasGradientAt_stratifiedTemp T₀ α x).hasFDerivAt.differentiableAt
+  let ηc : ℝ := P.etaZero * ((1 / 2 : ℝ) * (Real.sqrt 2 * |γDot|) ^ 2) ^ ((P.powerIndex - 1) / 2)
+  have hη_const : ∀ t,
+      powerLawViscosity P.etaZero P.powerIndex (oscillatoryCouetteShear a₀ a₁ omega γDot t) =
+        fun _ ↦ ηc := fun t ↦ by
+    ext y
+    rw [powerLawViscosity_oscillatoryCouetteShear]
+    simp [powerLawViscosity_def, ηc]
+  have hgradT_const : gradient (stratifiedTemp T₀ α) = fun _ ↦ α • EuclideanSpace.single 1 1 :=
+    funext (gradient_stratifiedTemp T₀ α)
+  rw [isNonNewtonianBoussinesqSolutionOn_iff]
+  refine ⟨fun t _ x _ ↦
+    ⟨(contDiff_oscillatoryCouetteShear (n := 1) a₀ a₁ omega γDot t).differentiable
+      one_ne_zero x,
+    (hasGradientAt_oscillatoryStratifiedPressure P g₀ T₀ α a₁ omega t x).hasFDerivAt
+      |>.differentiableAt,
+    hT_diff x⟩,
+    fun t _ x _ ↦ ⟨(hasDerivAt_oscillatoryCouetteShear_time a₀ a₁ omega γDot t x).differentiableAt,
+      differentiableAt_const _⟩,
+    fun t _ x _ ↦ ⟨fun i ↦ ?_, ?_⟩, fun t _ x _ ↦ ?_⟩
+  · let πi : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ := EuclideanSpace.proj i
+    have hvi : ContDiffAt ℝ 2 (πi ∘ oscillatoryCouetteShear a₀ a₁ omega γDot t) x :=
+      πi.contDiff.contDiffAt.comp x
+        (contDiff_oscillatoryCouetteShear (n := 2) a₀ a₁ omega γDot t).contDiffAt
+    have hgi : DifferentiableAt ℝ
+        (gradient (fun z ↦ oscillatoryCouetteShear a₀ a₁ omega γDot t z i)) x :=
+      (hvi.gradient_right (m := 1) le_rfl).differentiableAt one_ne_zero
+    rw [hη_const t]
+    exact (hgi.hasFDerivAt.const_smul ηc).differentiableAt
+  · rw [hgradT_const]
+    exact differentiableAt_const _
+  · refine ⟨?_, ?_, ?_⟩
+    · rw [← trace_velocityGradMatrix, velocityGradMatrix_oscillatoryCouetteShear,
+        velocityGradMatrix_couetteShear]
+      simp [Matrix.trace, Fin.sum_univ_two]
+    · -- Momentum balance
+      have hconv : TauCeti.PDE.directionalConvection
+          (oscillatoryCouetteShear a₀ a₁ omega γDot t)
+          (oscillatoryCouetteShear a₀ a₁ omega γDot t) x = 0 := by
+        rw [TauCeti.PDE.directionalConvection_apply, fderiv_oscillatoryCouetteShear]
+        ext i
+        fin_cases i <;> simp [couetteShearCLM]
+      have hlap_v : Δ (oscillatoryCouetteShear a₀ a₁ omega γDot t) x = 0 := by
+        rw [TauCeti.laplacian_eq_traceL]
+        have hf1 : fderiv ℝ (oscillatoryCouetteShear a₀ a₁ omega γDot t) =
+            fun _ ↦ couetteShearCLM γDot :=
+          funext (fderiv_oscillatoryCouetteShear a₀ a₁ omega γDot t)
+        rw [hf1, fderiv_fun_const, Pi.zero_apply, map_zero]
+      rw [(hasDerivAt_oscillatoryCouetteShear_time a₀ a₁ omega γDot t x).deriv, hconv, add_zero,
+        hη_const t,
+        divWeightedVelGrad_const ηc
+          (contDiff_oscillatoryCouetteShear (n := 2) a₀ a₁ omega γDot t).contDiffAt,
+        hlap_v, smul_zero, add_zero,
+        (hasGradientAt_oscillatoryStratifiedPressure P g₀ T₀ α a₁ omega t x).gradient, hgrav]
+      ext i
+      fin_cases i <;> simp <;> ring
+    · -- Thermal advection-diffusion
+      have horth : ⟪oscillatoryCouetteShear a₀ a₁ omega γDot t x,
+          α • (EuclideanSpace.single 1 1 : EuclideanSpace ℝ (Fin 2))⟫_ℝ = 0 := by
+        rw [real_inner_smul_right, EuclideanSpace.inner_single_right]
+        simp
+      rw [deriv_const, gradient_stratifiedTemp, horth, add_zero, mul_zero, divWeightedGrad_apply,
+        hgradT_const, TauCeti.PDE.pointwiseDiv_const]
+
 /-- **Parameterized positive-parameter Couette–Boussinesq witness.** For all strictly positive
 physical material constants ($\rho, c_p, \lambda, \beta, \eta_0, g_0, \dot{\gamma} > 0$), nonzero
 vertical temperature gradient $\alpha \neq 0$, and arbitrary power-law index $n \in \mathbb{R}$,
@@ -1045,6 +1264,7 @@ theorem exists_newtonian_boussinesq_solution (Ω : Set (EuclideanSpace ℝ (Fin 
 heated cavity: no-slip zero velocity on all four walls, isothermal left wall $T(0, y) =
 T_{\mathrm{cold}}$ and right wall $T(1, y) = T_{\mathrm{hot}}$, and adiabatic horizontal walls
 $\partial_y T(x, 0) = \partial_y T(x, 1) = 0$. -/
+@[nolint defsWithUnderscore]
 def IsDifferentiallyHeatedCavityBC (tCold tHot : ℝ)
     (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (T : EuclideanSpace ℝ (Fin 2) → ℝ) : Prop :=
@@ -1104,6 +1324,7 @@ theorem isDifferentiallyHeatedCavityBC_iff {tCold tHot : ℝ}
 $\mathrm{Ra} = \frac{\rho \|\mathbf{g}\| \beta \Delta T L^{2n + 1}}{\eta_0
 (\lambda / (\rho c_p))^n}$ for natural convection with characteristic temperature differential
 $\Delta T$ and length $L$. -/
+@[expose, nolint defsWithUnderscore]
 def rayleighNumber (P : BoussinesqParams) (tempDiff charLength : ℝ) : ℝ :=
   P.rho * ‖P.gravity‖ * P.beta * tempDiff * charLength ^ (2 * P.powerIndex + 1) /
     (P.etaZero * (P.thermalCond / (P.rho * P.cp)) ^ P.powerIndex)
@@ -1117,7 +1338,7 @@ theorem rayleighNumber_def (P : BoussinesqParams) (tempDiff charLength : ℝ) :
 @[simp, grind =]
 theorem rayleighNumber_zero_tempDiff (P : BoussinesqParams) (charLength : ℝ) :
     rayleighNumber P 0 charLength = 0 := by
-  simp [rayleighNumber_def]
+  rw [rayleighNumber_def P 0 charLength]; simp
 
 /-- **Newtonian reduction of the Rayleigh number ($n = 1$).** For $n = 1$ with $\rho \neq 0$,
 $c_p \neq 0$, $\eta_0 \neq 0$, and $\lambda \neq 0$, `rayleighNumber` reduces to the classical
@@ -1170,6 +1391,7 @@ theorem rayleighNumber_strictMono_tempDiff {P : BoussinesqParams}
 $\mathrm{Nu}(x_{\mathrm{wall}}) = (T_{\mathrm{hot}} - T_{\mathrm{cold}})^{-1}
 \int_0^1 \partial_x T(x_{\mathrm{wall}}, y)\,dy$ measuring the ratio of total boundary heat flux to
 pure conductive heat flux across the vertical line $x = x_{\mathrm{wall}}$ of $[0, 1]^2$. -/
+@[expose, nolint defsWithUnderscore]
 def wallNusseltNumber (tCold tHot xWall : ℝ)
     (T : EuclideanSpace ℝ (Fin 2) → ℝ) : ℝ :=
   (tHot - tCold)⁻¹ *
@@ -1194,6 +1416,7 @@ theorem wallNusseltNumber_apply (tCold tHot xWall : ℝ)
 /-- Pure horizontal linear conduction temperature profile
 $T_{\mathrm{cond}}(x_0, x_1) = T_{\mathrm{cold}} + (T_{\mathrm{hot}} - T_{\mathrm{cold}}) x_0$
 across the differentially heated unit square cavity. -/
+@[expose, nolint defsWithUnderscore]
 def conductionTemp (tCold tHot : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   tCold + (tHot - tCold) * x 0
 

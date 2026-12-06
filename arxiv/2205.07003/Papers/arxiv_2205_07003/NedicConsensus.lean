@@ -46,10 +46,11 @@ $w_{ii,k} \ge \eta$ in `arXiv:2205.07003`.
 
 ## Source correspondence
 
-- `Automatica_OE_AggregativeGame_0301.tex` (`arXiv:2205.07003`):
-  - Section 2.2 (`\label{ass-graph}`, line 331): `transitionMatrix`,
-    `abs_transitionMatrix_sub_inv_le`, `abs_transitionMatrix_sub_inv_le_of_one_le`,
-    `periodicSwapMatrix`, `periodicSwapMatrix_counterexample`.
+- `Automatica_OE_AggregativeGame_0301.tex` (`arXiv:2205.07003v1`):
+  - Section 2.2 (`Automatica_OE_AggregativeGame_0301.tex:319-336`, Assumption 1, Lemma 1,
+    Eq. (2)): `transitionMatrix`, `abs_transitionMatrix_sub_inv_le`,
+    `abs_transitionMatrix_sub_inv_le_of_one_le`, `periodicSwapMatrix`,
+    `periodicSwapMatrix_counterexample`.
 -/
 
 public section
@@ -168,8 +169,9 @@ theorem one_sub_eta_div_lt_one {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ
 /-- Positivity of $\theta = (1 - \eta / (4 N^2))^{-2}$. -/
 theorem nedicTheta_pos {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {η : ℝ} {B : ℕ}
     (hgraph : IsValidGraphSequence W η B) :
-    0 < nedicTheta N η :=
-  zpow_pos (one_sub_eta_div_pos hgraph) (-2)
+    0 < nedicTheta N η := by
+  rw [nedicTheta_def]
+  exact zpow_pos (one_sub_eta_div_pos hgraph) (-2)
 
 /-- Strict lower bound $1 < \theta = (1 - \eta / (4 N^2))^{-2}$. -/
 theorem one_lt_nedicTheta {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {η : ℝ} {B : ℕ}
@@ -185,8 +187,9 @@ theorem one_lt_nedicTheta {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {η
 /-- Positivity of $\beta = (1 - \eta / (4 N^2))^{1/B}$. -/
 theorem nedicBeta_pos {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {η : ℝ} {B : ℕ}
     (hgraph : IsValidGraphSequence W η B) :
-    0 < nedicBeta N η B :=
-  Real.rpow_pos_of_pos (one_sub_eta_div_pos hgraph) _
+    0 < nedicBeta N η B := by
+  rw [nedicBeta_def]
+  exact Real.rpow_pos_of_pos (one_sub_eta_div_pos hgraph) _
 
 /-- Strict upper bound $\beta = (1 - \eta / (4 N^2))^{1/B} < 1$. -/
 theorem nedicBeta_lt_one {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {η : ℝ} {B : ℕ}
@@ -194,6 +197,7 @@ theorem nedicBeta_lt_one {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {η 
     nedicBeta N η B < 1 := by
   have hB : (0 : ℝ) < (B : ℝ) := by
     exact_mod_cast Nat.lt_of_lt_of_le Nat.zero_lt_one hgraph.one_le_B
+  rw [nedicBeta_def]
   exact Real.rpow_lt_one (one_sub_eta_div_pos hgraph).le (one_sub_eta_div_lt_one hgraph)
     (div_pos zero_lt_one hB)
 
@@ -593,22 +597,22 @@ private lemma row_abs_gap_ge_of_opp_sign {N : ℕ} {M : Matrix (Fin N) (Fin N) �
     linarith
 
 private lemma levelEnergy_sub_mulVec_ge_of_edge {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ}
-    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) (t : ℕ) (c : ℝ)
-    (v : Fin N → ℝ) (i j : Fin N) (hw : 0 < W t i j)
+    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
+    (t : ℕ) (c : ℝ) (v : Fin N → ℝ) (i j : Fin N) (hw : 0 < W t i j)
     {δ : ℝ} (hδ : 0 ≤ δ) (hopp : (c + δ ≤ v i ∧ v j ≤ c - δ) ∨ (v i ≤ c - δ ∧ c + δ ≤ v j)) :
     2 * η * δ ≤ levelEnergy c v - levelEnergy c (W t *ᵥ v) := by
   rw [levelEnergy_sub_mulVec_eq (hgraph.doublyStochastic t) c v]
   have hsingle : 2 * η * δ ≤
       ∑ k : Fin N, W t i k * |v k - c| - |∑ k : Fin N, W t i k * (v k - c)| := by
-    have hself : η ≤ W t i i := hgraph.selfLoop_ge t i
+    have hself_ti : η ≤ W t i i := hself t i
     have hedge : η ≤ W t i j := hgraph.pos_weight_ge t i j hw
     rcases hopp with ⟨hi, hj⟩ | ⟨hi, hj⟩
     · have h1 := row_abs_gap_ge_of_opp_sign (hgraph.doublyStochastic t) hgraph.eta_pos.le
-        (fun k ↦ v k - c) i i j hself hedge (by linarith) (by linarith)
+        (fun k ↦ v k - c) i i j hself_ti hedge (by linarith) (by linarith)
       have hmin : δ ≤ min (v i - c) (-(v j - c)) := le_min (by linarith) (by linarith)
       exact (mul_le_mul_of_nonneg_left hmin (by linarith [hgraph.eta_pos])).trans h1
     · have h1 := row_abs_gap_ge_of_opp_sign (hgraph.doublyStochastic t) hgraph.eta_pos.le
-        (fun k ↦ v k - c) i j i hedge hself (by linarith) (by linarith)
+        (fun k ↦ v k - c) i j i hedge hself_ti (by linarith) (by linarith)
       have hmin : δ ≤ min (v j - c) (-(v i - c)) := le_min (by linarith) (by linarith)
       exact (mul_le_mul_of_nonneg_left hmin (by linarith [hgraph.eta_pos])).trans h1
   exact hsingle.trans (Finset.single_le_sum
@@ -663,8 +667,8 @@ private lemma pairEnergy_blockIter_antitone {N : ℕ} {W : ℕ → Matrix (Fin N
   exact pairEnergy_mulVec_le (hds (t₀ + r)) (blockIter W t₀ v₀ r)
 
 private lemma levelEnergy_block_drop {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ}
-    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) (t₀ : ℕ) (ht₀ : 1 ≤ t₀)
-    (v₀ : Fin N → ℝ) (c δ : ℝ) (hδ : 0 < δ)
+    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
+    (t₀ : ℕ) (ht₀ : 1 ≤ t₀) (v₀ : Fin N → ℝ) (c δ : ℝ) (hδ : 0 < δ)
     (hgap : ∀ i : Fin N, δ ≤ |v₀ i - c|)
     (hlow_ex : ∃ i₀ : Fin N, v₀ i₀ ≤ c - δ)
     (hhigh_ex : ∃ j₀ : Fin N, c + δ ≤ v₀ j₀) :
@@ -675,7 +679,7 @@ private lemma levelEnergy_block_drop {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin 
         ((c + δ ≤ blockIter W t₀ v₀ r i ∧ blockIter W t₀ v₀ r j ≤ c - δ) ∨
          (blockIter W t₀ v₀ r i ≤ c - δ ∧ c + δ ≤ blockIter W t₀ v₀ r j))
     · obtain ⟨r, hrB, i, j, hw, hopp⟩ := hcross
-      have hstep := levelEnergy_sub_mulVec_ge_of_edge hgraph (t₀ + r) c
+      have hstep := levelEnergy_sub_mulVec_ge_of_edge hgraph hself (t₀ + r) c
         (blockIter W t₀ v₀ r) i j hw hδ.le hopp
       have h0r : levelEnergy c (blockIter W t₀ v₀ r) ≤ levelEnergy c v₀ := hant (Nat.zero_le r)
       have hrB' : levelEnergy c (blockIter W t₀ v₀ B) ≤
@@ -752,7 +756,9 @@ private lemma levelEnergy_block_drop {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin 
           · linarith
       obtain ⟨i₀, hi₀⟩ := hlow_ex
       obtain ⟨j₀, hj₀⟩ := hhigh_ex
-      obtain ⟨p, u, hu0, hup, hpath⟩ := hgraph.union_stronglyConnected (t₀ - 1) i₀ j₀
+      have hconn := (isStronglyConnectedUnion_iff W B (t₀ - 1)).mp
+        (hgraph.union_stronglyConnected (t₀ - 1))
+      obtain ⟨p, u, hu0, hup, hpath⟩ := hconn i₀ j₀
       have hreach : ∀ q : Fin (p + 1), v₀ (u q) ≤ c - δ := by
         intro q
         obtain ⟨qv, hqv⟩ := q
@@ -845,10 +851,10 @@ private lemma levelEnergy_block_drop {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin 
     have hstep : 2 * η * δ ≤
         levelEnergy c (blockIter W t₀ v₀ s) - levelEnergy c (blockIter W t₀ v₀ (s + 1)) := by
       rcases le_abs.mp (hs_all i) with hige | hile
-      · exact levelEnergy_sub_mulVec_ge_of_edge hgraph (t₀ + s) c (blockIter W t₀ v₀ s) i j₂ hw2
-          hδ.le (Or.inl ⟨by linarith, hj2⟩)
-      · exact levelEnergy_sub_mulVec_ge_of_edge hgraph (t₀ + s) c (blockIter W t₀ v₀ s) i j₁ hw1
-          hδ.le (Or.inr ⟨by linarith, hj1⟩)
+      · exact levelEnergy_sub_mulVec_ge_of_edge hgraph hself (t₀ + s) c (blockIter W t₀ v₀ s)
+          i j₂ hw2 hδ.le (Or.inl ⟨by linarith, hj2⟩)
+      · exact levelEnergy_sub_mulVec_ge_of_edge hgraph hself (t₀ + s) c (blockIter W t₀ v₀ s)
+          i j₁ hw1 hδ.le (Or.inr ⟨by linarith, hj1⟩)
     have h0s : levelEnergy c (blockIter W t₀ v₀ s) ≤ levelEnergy c v₀ := hant (Nat.zero_le s)
     have hsB : levelEnergy c (blockIter W t₀ v₀ B) ≤
         levelEnergy c (blockIter W t₀ v₀ (s + 1)) := hant hr₀_lt.le
@@ -1062,8 +1068,8 @@ private lemma prefix_sum_le_of_levelEnergy {N : ℕ} (s' : Fin N → ℝ) (k : �
   linarith
 
 private lemma pairEnergy_block_drop {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ}
-    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) (hN2 : 2 ≤ N)
-    (t₀ : ℕ) (ht₀ : 1 ≤ t₀) (v₀ : Fin N → ℝ) :
+    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
+    (hN2 : 2 ≤ N) (t₀ : ℕ) (ht₀ : 1 ≤ t₀) (v₀ : Fin N → ℝ) :
     pairEnergy (blockIter W t₀ v₀ B) ≤
       (1 - η / (4 * (N : ℝ) ^ 2)) * pairEnergy v₀ := by
   have hN1 : 1 ≤ N := le_trans (by norm_num) hN2
@@ -1105,7 +1111,7 @@ private lemma pairEnergy_block_drop {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N
           exact (by linarith : δ ≤ c - s a).trans (neg_sub (s a) c ▸ neg_le_abs _)
       have hlow_ex : ∃ i₀ : Fin N, v₀ i₀ ≤ c - δ := ⟨σ ik1, by change s ik1 ≤ c - δ; linarith⟩
       have hhigh_ex : ∃ j₀ : Fin N, c + δ ≤ v₀ j₀ := ⟨σ ik, by change c + δ ≤ s ik; linarith⟩
-      have hdrop := levelEnergy_block_drop hgraph t₀ ht₀ v₀ c δ hδ hgap hlow_ex hhigh_ex
+      have hdrop := levelEnergy_block_drop hgraph hself t₀ ht₀ v₀ c δ hδ hgap hlow_ex hhigh_ex
       have h2ηδ : 2 * η * δ = η * (s ik - s ik1) := by dsimp only [δ]; ring
       have he_s : levelEnergy c s = levelEnergy c v₀ := levelEnergy_comp_perm c v₀ σ
       have he_s' : levelEnergy c s' = levelEnergy c vB := levelEnergy_comp_perm c vB τ
@@ -1183,8 +1189,8 @@ private lemma pairEnergy_block_drop {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N
   linarith
 
 private lemma pairEnergy_blockIter_mul_B_le {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ}
-    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) (hN2 : 2 ≤ N)
-    (s : ℕ) (hs : 1 ≤ s) (v₀ : Fin N → ℝ) (q : ℕ) :
+    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
+    (hN2 : 2 ≤ N) (s : ℕ) (hs : 1 ≤ s) (v₀ : Fin N → ℝ) (q : ℕ) :
     pairEnergy (blockIter W s v₀ (q * B)) ≤
       (1 - η / (4 * (N : ℝ) ^ 2)) ^ q * pairEnergy v₀ := by
   induction q with
@@ -1194,13 +1200,13 @@ private lemma pairEnergy_blockIter_mul_B_le {N : ℕ} {W : ℕ → Matrix (Fin N
     rw [hmul, blockIter_add, pow_succ', mul_assoc]
     calc pairEnergy (blockIter W (s + q * B) (blockIter W s v₀ (q * B)) B)
         ≤ (1 - η / (4 * (N : ℝ) ^ 2)) * pairEnergy (blockIter W s v₀ (q * B)) :=
-          pairEnergy_block_drop hgraph hN2 (s + q * B) (by omega) _
+          pairEnergy_block_drop hgraph hself hN2 (s + q * B) (by omega) _
       _ ≤ (1 - η / (4 * (N : ℝ) ^ 2)) * ((1 - η / (4 * (N : ℝ) ^ 2)) ^ q * pairEnergy v₀) :=
           mul_le_mul_of_nonneg_left ih (one_sub_eta_div_pos hgraph).le
 
 private lemma pairEnergy_transitionMatrix_mulVec_le_of_one_le {N : ℕ}
     {W : ℕ → Matrix (Fin N) (Fin N) ℝ} {η : ℝ} {B : ℕ}
-    (hgraph : IsValidGraphSequence W η B) (hN2 : 2 ≤ N)
+    (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i) (hN2 : 2 ≤ N)
     {k s : ℕ} (hs : 1 ≤ s) (hsk : s ≤ k) (v₀ : Fin N → ℝ) :
     pairEnergy (transitionMatrix W k s *ᵥ v₀) ≤
       nedicTheta N η * nedicBeta N η B ^ (k - s + 1) * pairEnergy v₀ := by
@@ -1217,7 +1223,7 @@ private lemma pairEnergy_transitionMatrix_mulVec_le_of_one_le {N : ℕ}
   have hqB : q * B ≤ m := Nat.div_mul_le_self m B
   have hanti : pairEnergy (blockIter W s v₀ m) ≤ pairEnergy (blockIter W s v₀ (q * B)) :=
     pairEnergy_blockIter_antitone hgraph.doublyStochastic s v₀ hqB
-  have hblock := pairEnergy_blockIter_mul_B_le hgraph hN2 s hs v₀ q
+  have hblock := pairEnergy_blockIter_mul_B_le hgraph hself hN2 s hs v₀ q
   have hB_pos : (0 : ℝ) < (B : ℝ) := by
     exact_mod_cast Nat.lt_of_lt_of_le Nat.zero_lt_one hgraph.one_le_B
   have hpow_le : γ ^ q ≤ nedicTheta N η * nedicBeta N η B ^ m := by
@@ -1244,8 +1250,8 @@ private lemma pairEnergy_transitionMatrix_mulVec_le_of_one_le {N : ℕ}
   exact hanti.trans (hblock.trans (mul_le_mul_of_nonneg_right hpow_le (pairEnergy_nonneg v₀)))
 
 private lemma pairEnergy_transitionMatrix_mulVec_le {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ}
-    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) (hN2 : 2 ≤ N)
-    {k s : ℕ} (hsk : s ≤ k) (v₀ : Fin N → ℝ) :
+    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
+    (hN2 : 2 ≤ N) {k s : ℕ} (hsk : s ≤ k) (v₀ : Fin N → ℝ) :
     pairEnergy (transitionMatrix W k s *ᵥ v₀) ≤
       nedicTheta N η * nedicBeta N η B ^ (k - s) * pairEnergy v₀ := by
   rcases Nat.eq_zero_or_pos s with rfl | hs
@@ -1259,14 +1265,15 @@ private lemma pairEnergy_transitionMatrix_mulVec_le {N : ℕ} {W : ℕ → Matri
     · have hsplit := transitionMatrix_eq_mul_of_le W le_rfl (Nat.zero_le k)
       rw [transitionMatrix_self] at hsplit
       rw [hsplit, ← Matrix.mulVec_mulVec, Nat.sub_zero]
-      have h1 := pairEnergy_transitionMatrix_mulVec_le_of_one_le hgraph hN2 le_rfl hk (W 0 *ᵥ v₀)
+      have h1 := pairEnergy_transitionMatrix_mulVec_le_of_one_le hgraph hself hN2 le_rfl hk
+        (W 0 *ᵥ v₀)
       have hk_eq : k - 1 + 1 = k := Nat.sub_add_cancel hk
       rw [hk_eq] at h1
       have h2 := pairEnergy_mulVec_le (hgraph.doublyStochastic 0) v₀
       have hθβ : 0 ≤ nedicTheta N η * nedicBeta N η B ^ k :=
         mul_nonneg (nedicTheta_pos hgraph).le (pow_nonneg (nedicBeta_pos hgraph).le k)
       exact h1.trans (mul_le_mul_of_nonneg_left h2 hθβ)
-  · have h1 := pairEnergy_transitionMatrix_mulVec_le_of_one_le hgraph hN2 hs hsk v₀
+  · have h1 := pairEnergy_transitionMatrix_mulVec_le_of_one_le hgraph hself hN2 hs hsk v₀
     have hβ_pow : nedicBeta N η B ^ (k - s + 1) ≤ nedicBeta N η B ^ (k - s) := by
       rw [pow_succ]
       exact mul_le_of_le_one_right (pow_nonneg (nedicBeta_pos hgraph).le _)
@@ -1327,27 +1334,28 @@ private lemma abs_transitionMatrix_sub_inv_le_of_bound {N : ℕ}
 since the product $\Phi(k, s) = W_k \cdots W_s$ contains $k - s + 1$ matrices drawn from
 $\bigcup_{l=1}^B \mathcal{E}_{t+l}$, $\left|[\Phi(k, s)]_{ij} - \frac{1}{N}\right| \le
 \theta \beta^{k - s + 1}$. In particular, at $s = 1$,
-$\left|[\Phi(k, 1)]_{ij} - \frac{1}{N}\right| \le \theta \beta^k$ (`\eqref{bd-consensus1}`). -/
+$\left|[\Phi(k, 1)]_{ij} - \frac{1}{N}\right| \le \theta \beta^k$
+(`Automatica_OE_AggregativeGame_0301.tex:912`). -/
 theorem abs_transitionMatrix_sub_inv_le_of_one_le {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ}
-    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B)
+    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
     {k s : ℕ} (hs : 1 ≤ s) (hsk : s ≤ k) (i j : Fin N) :
     |transitionMatrix W k s i j - 1 / (N : ℝ)| ≤
       nedicTheta N η * nedicBeta N η B ^ (k - s + 1) :=
   abs_transitionMatrix_sub_inv_le_of_bound hgraph i j
     (mul_nonneg (nedicTheta_pos hgraph).le (pow_nonneg (nedicBeta_pos hgraph).le _))
-    fun hN2 ↦ pairEnergy_transitionMatrix_mulVec_le_of_one_le hgraph hN2 hs hsk _
+    fun hN2 ↦ pairEnergy_transitionMatrix_mulVec_le_of_one_le hgraph hself hN2 hs hsk _
 
-/-- Nedić–Ozdaglar (2009) Proposition 1 (`\label{geometric}`, line 331): under Assumption 1
-with the self-loop lower bound $w_{ii,k} \ge \eta$, for all $k \ge s \ge 0$ and all players
-$i, j$,
+/-- Nedić–Ozdaglar (2009) Proposition 1 (Lemma 1, Eq. (2),
+`Automatica_OE_AggregativeGame_0301.tex:331-336`): under Assumption 1 together with the self-loop
+lower bound $w_{ii,k} \ge \eta$, for all $k \ge s \ge 0$ and all players $i, j$,
 $$\left|[\Phi(k, s)]_{ij} - \frac{1}{N}\right| \le \theta \beta^{k - s}.$$ -/
 theorem abs_transitionMatrix_sub_inv_le {N : ℕ} {W : ℕ → Matrix (Fin N) (Fin N) ℝ}
-    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B)
+    {η : ℝ} {B : ℕ} (hgraph : IsValidGraphSequence W η B) (hself : ∀ k i, η ≤ W k i i)
     {k s : ℕ} (hsk : s ≤ k) (i j : Fin N) :
     |transitionMatrix W k s i j - 1 / (N : ℝ)| ≤ nedicTheta N η * nedicBeta N η B ^ (k - s) :=
   abs_transitionMatrix_sub_inv_le_of_bound hgraph i j
     (mul_nonneg (nedicTheta_pos hgraph).le (pow_nonneg (nedicBeta_pos hgraph).le _))
-    fun hN2 ↦ pairEnergy_transitionMatrix_mulVec_le hgraph hN2 hsk _
+    fun hN2 ↦ pairEnergy_transitionMatrix_mulVec_le hgraph hself hN2 hsk _
 
 end NedicProposition1
 
@@ -1388,42 +1396,45 @@ private lemma transitionMatrix_periodicSwapMatrix (k : ℕ) :
     · have hev : Even (k + 1) := by simpa [Nat.even_add_one] using hk
       simp [hk, hev]
 
-/-- Counterexample showing Lemma 1 (`\cite[Proposition 1]{nedic2009distributed}`, line 331) fails
-without the self-loop lower bound $w_{ii,k} \ge \eta$: for $N = 2$ and constant weight sequence
-$W_k = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, every $W_k$ is doubly stochastic, every
-positive entry is $\ge 1/2$, every $1$-step union graph is strongly connected, yet
-$|[\Phi(k, 0)]_{0,0} - 1/2| = 1/2$ for all $k \ge 0$, violating the geometric bound
-$\theta \beta^k$ for all sufficiently large $k$. -/
+/-- Counterexample showing Lemma 1 (`Automatica_OE_AggregativeGame_0301.tex:331-336`, citing
+Nedić and Ozdaglar (2009, Proposition 1)) fails without the self-loop lower bound
+$w_{ii,k} \ge \eta$: for $N = 2$ and constant weight sequence
+$W_k = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, `IsValidGraphSequence W (1 / 2) 1` holds
+literally, yet $|[\Phi(k, 0)]_{0,0} - 1/2| = 1/2$ for all $k \ge 0$, violating the geometric
+bound $\theta \beta^k$ for all sufficiently large $k$. -/
 theorem periodicSwapMatrix_counterexample :
     let W : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ periodicSwapMatrix
-    (∀ k, W k ∈ doublyStochastic ℝ (Fin 2)) ∧
-      (∀ k i j, 0 < W k i j → (1 / 2 : ℝ) ≤ W k i j) ∧
-      (∀ k, IsStronglyConnectedUnion W 1 k) ∧
+    IsValidGraphSequence W (1 / 2) 1 ∧
       (∀ k : ℕ, |transitionMatrix W k 0 0 0 - 1 / 2| = 1 / 2) ∧
       (∃ k : ℕ, nedicTheta 2 (1 / 2) * nedicBeta 2 (1 / 2) 1 ^ k <
         |transitionMatrix W k 0 0 0 - 1 / 2|) := by
   intro W
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro _
-    rw [mem_doublyStochastic_iff_sum]
-    refine ⟨fun i j ↦ ?_, fun i ↦ ?_, fun j ↦ ?_⟩
-    · fin_cases i <;> fin_cases j <;> simp [W]
-    · fin_cases i <;> simp [W, Fin.sum_univ_two]
-    · fin_cases j <;> simp [W, Fin.sum_univ_two]
-  · intro _ i j hij
-    fin_cases i <;> fin_cases j <;> simp [W] at hij ⊢ <;> norm_num
-  · intro k i j
-    fin_cases i <;> fin_cases j
-    · refine ⟨2, ![0, 1, 0], rfl, rfl, fun r ↦ ?_⟩
-      fin_cases r <;> exact ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, le_rfl⟩, by simp [W]⟩
-    · refine ⟨1, ![0, 1], rfl, rfl, fun r ↦ ?_⟩
-      fin_cases r
-      exact ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, le_rfl⟩, by simp [W]⟩
-    · refine ⟨1, ![1, 0], rfl, rfl, fun r ↦ ?_⟩
-      fin_cases r
-      exact ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, le_rfl⟩, by simp [W]⟩
-    · refine ⟨2, ![1, 0, 1], rfl, rfl, fun r ↦ ?_⟩
-      fin_cases r <;> exact ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, le_rfl⟩, by simp [W]⟩
+  refine ⟨?_, ?_, ?_⟩
+  · refine
+      { one_le_N := by decide
+        eta_pos := by norm_num
+        eta_lt_one := by norm_num
+        one_le_B := le_rfl
+        doublyStochastic := fun _ ↦ ?_
+        pos_weight_ge := fun _ i j hij ↦ ?_
+        union_stronglyConnected := fun k ↦ (isStronglyConnectedUnion_iff W 1 k).mpr fun i j ↦ ?_ }
+    · rw [mem_doublyStochastic_iff_sum]
+      refine ⟨fun i j ↦ ?_, fun i ↦ ?_, fun j ↦ ?_⟩
+      · fin_cases i <;> fin_cases j <;> simp [W]
+      · fin_cases i <;> simp [W, Fin.sum_univ_two]
+      · fin_cases j <;> simp [W, Fin.sum_univ_two]
+    · fin_cases i <;> fin_cases j <;> simp [W] at hij ⊢ <;> norm_num
+    · fin_cases i <;> fin_cases j
+      · refine ⟨2, ![0, 1, 0], rfl, rfl, fun r ↦ ?_⟩
+        fin_cases r <;> exact ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, le_rfl⟩, by simp [W]⟩
+      · refine ⟨1, ![0, 1], rfl, rfl, fun r ↦ ?_⟩
+        fin_cases r
+        exact ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, le_rfl⟩, by simp [W]⟩
+      · refine ⟨1, ![1, 0], rfl, rfl, fun r ↦ ?_⟩
+        fin_cases r
+        exact ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, le_rfl⟩, by simp [W]⟩
+      · refine ⟨2, ![1, 0, 1], rfl, rfl, fun r ↦ ?_⟩
+        fin_cases r <;> exact ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, le_rfl⟩, by simp [W]⟩
   · intro k
     have htm := transitionMatrix_periodicSwapMatrix k
     by_cases hk : Even k

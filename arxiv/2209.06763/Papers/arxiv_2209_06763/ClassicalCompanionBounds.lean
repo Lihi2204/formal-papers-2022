@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 Formalization of the exponential coherence bound (Theorem 3.6(iv)) and the unified companion
 bounds theorem (Theorem 3.6(i)–(iv)) of K. Mahesh Krishna, *"p-adic Welch Bounds and p-adic Zauner
-Conjecture"* (`arXiv:2209.06763`), over `ℝ` or `ℂ`:
+Conjecture"* (`arXiv:2209.06763v1`), over `ℝ` or `ℂ`:
 
 - Exponential bound `1 - 2 * n^(-1 / (d - 1))` for `1 < d` and `1 < n` (`exponential_bound`).
 - Combined companion bounds (`classical_companion_bounds`), uniting Bukh–Cox, Orthoplex / Rankin,
@@ -34,20 +34,20 @@ Conjecture"* (`arXiv:2209.06763`), over `ℝ` or `ℂ`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.06763».exponential_bound`: exponential bound for `1 < d` and `1 < n`.
-- `Papers.«arxiv-2209.06763».classical_companion_bounds`: combined classical companion bounds.
+- `Papers.arxiv_2209_06763.exponential_bound`: exponential bound for `1 < d` and `1 < n`.
+- `Papers.arxiv_2209_06763.classical_companion_bounds`: combined classical companion bounds.
 
 ## Source correspondence
 
 - `P-ADIC_WELCH.tex`:
-  - Theorem 3.6(i)–(iv) (`\label{LEVENSTEINBOUND}`):
-    `Papers.«arxiv-2209.06763».classical_companion_bounds`,
-    `Papers.«arxiv-2209.06763».bukh_cox_bound`, `Papers.«arxiv-2209.06763».orthoplex_bound`,
-    `Papers.«arxiv-2209.06763».levenstein_bound`, and
-    `Papers.«arxiv-2209.06763».exponential_bound`.
+  - Theorem 3.6(i)–(iv) (`P-ADIC_WELCH.tex:305-325`):
+    `Papers.arxiv_2209_06763.classical_companion_bounds`,
+    `Papers.arxiv_2209_06763.bukh_cox_bound`, `Papers.arxiv_2209_06763.orthoplex_bound`,
+    `Papers.arxiv_2209_06763.levenstein_bound`, and
+    `Papers.arxiv_2209_06763.exponential_bound`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_06763
 

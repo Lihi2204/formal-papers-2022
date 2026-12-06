@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.HermitianInverse
+import PaperLib.Analysis.Matrix.HermitianInverse
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
 public import Papers.arxiv_2202_01283.Defs
@@ -32,13 +32,13 @@ Theorem 3 in BenSaber, Dabo-Niang, and Karoui (`arXiv:2202.01283v1`, Section 3).
 ## Main declarations
 
 * `not_theorem3_literal_missing_gamma`: counterexample at `d = 1, N = 1, α = -1 / 2, n = 100000`,
-  `M_f = 1, σ = 1 / 10` (`ε_i ∈ {±1 / 10}`) refuting literal `\eqref{L2risk}` (which omits
+  `M_f = 1, σ = 1 / 10` (`ε_i ∈ {±1 / 10}`) refuting literal Eq. (55) (which omits
   `γ_{α, d}` before `σ²` and inserts `η_α²` and `B_α ≤ 1`) for every `B ∈ (0, 1]`.
 
 ## Source correspondence
 (`Multivariate_Regression_Final_02-02-2022.tex`)
 
-* Theorem 3 (, `\eqref{Eq0.3}`): `not_theorem3_literal_missing_gamma`.
+* Theorem 3 (Eq. (55), cf. Eq. (16)): `not_theorem3_literal_missing_gamma`.
 
 ## Formalization notes
 
@@ -213,12 +213,12 @@ private lemma integral_rankOneGram_neg_half_one :
       fun h ↦ hm (funext fun j ↦ Fin.ext (congrFun h j))
     simp [hm, hval, Matrix.one_apply_ne]
 
-/-- **Source Erratum Disproof (Theorem 3, `\eqref{L2risk}` missing `γ_{α, d}` before `σ²`)**:
+/-- **Source Erratum Disproof (Theorem 3, Eq. (55) missing `γ_{α, d}` before `σ²`)**:
 at `d = 1, N = 1, α = -1/2` (`γ_{-1/2, 1} = π`), `f = 0, M_f = 1`, scaled Rademacher noise
 `ε_i ∈ {±1/10}` (`σ = 1/10`), `δ = 1/10`, `n = 100000`, the expected `L²`-risk strictly
-exceeds the literal RHS of `\eqref{L2risk}` for every `B ∈ (0, 1]`. -/
+exceeds the literal RHS of Eq. (55) for every `B ∈ (0, 1]`. -/
 theorem not_theorem3_literal_missing_gamma :
-    let α : ℝ := -1 / 2; let N : ℕ := 1; let n : ℕ := 100000
+    (let α : ℝ := -1 / 2; let N : ℕ := 1; let n : ℕ := 100000
     let δ : ℝ := 1 / 10; let M_f : ℝ := 1; let σ : ℝ := 1 / 10
     let f : (Fin 1 → ℝ) → ℝ := fun _ ↦ 0
     let νX : Measure (Fin n → Fin 1 → ℝ) := Measure.pi fun _ : Fin n ↦ betaProdMeasure 1 α
@@ -243,7 +243,7 @@ theorem not_theorem3_literal_missing_gamma :
         4 * M_f ^ 2 * (((N + 1) ^ 1 : ℕ) : ℝ) * gammaConst 1 α *
           Real.exp (- (n : ℝ) * δ ^ 2 / (2 * (B * ((N : ℝ) + 1) ^ (2 * α + 2)) ^ 1)) <
       ∫ ω, jacobiWeightedNormSq 1 α
-        (fun x ↦ f x - truncJacobiEstimator α N M_f (X · ω) (Y · ω) x) ∂μ := by
+        (fun x ↦ f x - truncJacobiEstimator α N M_f (X · ω) (Y · ω) x) ∂μ) := by
   intro α N n δ M_f σ f νX rad νε μ X ε Y
   have hα : -1 < α := by norm_num [α]
   have hα_ge : -1 / 2 ≤ α := by norm_num [α]

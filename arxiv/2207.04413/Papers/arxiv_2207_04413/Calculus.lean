@@ -84,7 +84,7 @@ From `AlgorithmNmasZeroFinal.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_04413
 
@@ -121,15 +121,15 @@ noncomputable def rot90 : PlanarVec →ₗᵢ[ℝ] PlanarVec where
     ring
 
 /-- Vector evaluation formula for `rot90`. -/
-lemma rot90_apply (v : PlanarVec) : rot90 v = WithLp.toLp 2 ![-v 1, v 0] := rfl
+lemma rot90_apply (v : PlanarVec) : rot90 v = WithLp.toLp 2 ![-v 1, v 0] := by rfl
 
 /-- First coordinate of `rot90 v` equals `-v 1`. -/
 @[simp, grind =]
-lemma rot90_apply_zero (v : PlanarVec) : rot90 v 0 = -v 1 := rfl
+lemma rot90_apply_zero (v : PlanarVec) : rot90 v 0 = -v 1 := by rfl
 
 /-- Second coordinate of `rot90 v` equals `v 0`. -/
 @[simp, grind =]
-lemma rot90_apply_one (v : PlanarVec) : rot90 v 1 = v 0 := rfl
+lemma rot90_apply_one (v : PlanarVec) : rot90 v 1 = v 0 := by rfl
 
 /-- Applying `rot90` twice negates the vector. -/
 @[simp, grind =]
@@ -170,12 +170,12 @@ noncomputable def rotConfig {n : ℕ} (q : PlanarConfig n) : PlanarConfig n :=
 
 /-- Definitional equality for `rotConfig`. -/
 lemma rotConfig_def {n : ℕ} (q : PlanarConfig n) :
-    rotConfig q = fun i ↦ rot90 (q i) := rfl
+    rotConfig q = fun i ↦ rot90 (q i) := by rfl
 
 /-- Componentwise evaluation of `rotConfig`. -/
 @[simp, grind =]
 lemma rotConfig_apply {n : ℕ} (q : PlanarConfig n) (i : Fin n) :
-    rotConfig q i = rot90 (q i) := rfl
+    rotConfig q i = rot90 (q i) := by rfl
 
 /-- Applying `rotConfig` twice negates a planar configuration. -/
 @[simp, grind =]
@@ -237,7 +237,7 @@ noncomputable def diagMat2 (σx σy : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal ![σx, σy]
 
 /-- Definitional equality for `diagMat2`. -/
-lemma diagMat2_def (σx σy : ℝ) : diagMat2 σx σy = Matrix.diagonal ![σx, σy] := rfl
+lemma diagMat2_def (σx σy : ℝ) : diagMat2 σx σy = Matrix.diagonal ![σx, σy] := by rfl
 
 /-- Every `diagMat2 σx σy` is symmetric. -/
 @[simp]
@@ -343,7 +343,7 @@ noncomputable def invCubeKernelFDeriv (x : E) : E →L[ℝ] E :=
 lemma invCubeKernelFDeriv_def (x : E) :
     invCubeKernelFDeriv x =
       (‖x‖ ^ 3)⁻¹ • ContinuousLinearMap.id ℝ E -
-        (3 * (‖x‖ ^ 5)⁻¹) • (innerSL ℝ x).smulRight x := rfl
+        (3 * (‖x‖ ^ 5)⁻¹) • (innerSL ℝ x).smulRight x := by rfl
 
 /-- Evaluation formula for `invCubeKernelFDeriv`. -/
 @[simp, grind =]
@@ -431,7 +431,7 @@ lemma massInnerCLM_def {n : ℕ} (m : Fin n → ℝ) :
       m i • (((ContinuousLinearMap.compL ℝ (Fin n → E) E ℝ).flip
           (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ E) i)).comp
         ((innerSL ℝ : E →L[ℝ] E →L[ℝ] ℝ).comp
-          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ E) i))) := rfl
+          (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ E) i))) := by rfl
 
 /-- Evaluation of `massInnerCLM` equals `Dynamics.massInner`. -/
 @[simp, grind =]
@@ -536,7 +536,7 @@ lemma newtonianGradFDeriv_def (m : Fin n → ℝ) (q : Fin n → E) :
       ∑ j ∈ Finset.univ.erase i,
         m j • (invCubeKernelFDeriv (q j - q i)).comp
           (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ E) j -
-            ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ E) i) := rfl
+            ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ E) i) := by rfl
 
 /-- Componentwise evaluation of `newtonianGradFDeriv`. -/
 @[simp, grind =]
@@ -581,7 +581,7 @@ noncomputable def newtonianHessianCLM (m : Fin n → ℝ) (q : Fin n → E) :
 
 /-- Definitional equality for `newtonianHessianCLM`. -/
 lemma newtonianHessianCLM_def (m : Fin n → ℝ) (q : Fin n → E) :
-    newtonianHessianCLM m q = (massInnerCLM E m).comp (newtonianGradFDeriv m q) := rfl
+    newtonianHessianCLM m q = (massInnerCLM E m).comp (newtonianGradFDeriv m q) := by rfl
 
 /-- Evaluation of `newtonianHessianCLM` in terms of `Dynamics.massInner` and
 `newtonianGradFDeriv`. -/
@@ -875,7 +875,7 @@ noncomputable def matInertiaOrigin (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n �
 /-- Definitional equality for `matInertiaOrigin`. -/
 lemma matInertiaOrigin_def (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) :
-    matInertiaOrigin S m q = ∑ i, m i * ⟪q i, S.toEuclideanLin (q i)⟫_ℝ := rfl
+    matInertiaOrigin S m q = ∑ i, m i * ⟪q i, S.toEuclideanLin (q i)⟫_ℝ := by rfl
 
 /-- Diagonal matrix action `q ↦ (fun i ↦ S q_i)` on planar configurations as a continuous
 linear map. -/
@@ -889,7 +889,7 @@ noncomputable def matMulConfig (S : Matrix (Fin 2) (Fin 2) ℝ) :
 lemma matMulConfig_def (S : Matrix (Fin 2) (Fin 2) ℝ) :
     matMulConfig (n := n) S = ContinuousLinearMap.pi fun i ↦
       (LinearMap.toContinuousLinearMap S.toEuclideanLin).comp
-        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ PlanarVec) i) := rfl
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ PlanarVec) i) := by rfl
 
 /-- Componentwise evaluation of `matMulConfig`. -/
 @[simp, grind =]
@@ -994,7 +994,7 @@ lemma restrictedPotential_def (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → �
     (q : PlanarConfig n) (qNext : PlanarVec) :
     restrictedPotential S m q qNext =
       (∑ j, m j / ‖q j - qNext‖) +
-        (1 / 2) * Dynamics.newtonianPotential m q * ⟪qNext, S.toEuclideanLin qNext⟫_ℝ := rfl
+        (1 / 2) * Dynamics.newtonianPotential m q * ⟪qNext, S.toEuclideanLin qNext⟫_ℝ := by rfl
 
 /-- Gradient $\nabla_{q_{n+1}} V_{\mathbf{S}n}(m, q, q_{n+1})$ of the restricted $(n+1)$-body
 potential with respect to the infinitesimal-mass position `qNext`. -/
@@ -1008,7 +1008,7 @@ lemma restrictedGrad_def (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → ℝ)
     (q : PlanarConfig n) (qNext : PlanarVec) :
     restrictedGrad S m q qNext =
       (∑ j, (m j / ‖q j - qNext‖ ^ 3) • (q j - qNext)) +
-        Dynamics.newtonianPotential m q • S.toEuclideanLin qNext := rfl
+        Dynamics.newtonianPotential m q • S.toEuclideanLin qNext := by rfl
 
 /-- Linear operator $D^2_{q_{n+1}} V_{\mathbf{S}n}(m, q, q_{n+1})$ representing the Hessian of
 the restricted $(n+1)$-body potential with respect to `qNext`. -/
@@ -1022,7 +1022,7 @@ lemma restrictedHessianLin_def (S : Matrix (Fin 2) (Fin 2) ℝ) (m : Fin n → �
     (q : PlanarConfig n) (qNext : PlanarVec) :
     restrictedHessianLin S m q qNext =
       -(∑ j, m j • invCubeKernelFDeriv (q j - qNext)) +
-        Dynamics.newtonianPotential m q • LinearMap.toContinuousLinearMap S.toEuclideanLin := rfl
+        Dynamics.newtonianPotential m q • LinearMap.toContinuousLinearMap S.toEuclideanLin := by rfl
 
 /-- Evaluation formula for `restrictedHessianLin`. -/
 @[simp, grind =]

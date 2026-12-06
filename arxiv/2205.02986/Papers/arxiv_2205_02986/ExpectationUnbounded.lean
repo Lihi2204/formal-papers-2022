@@ -512,7 +512,7 @@ theorem not_reweightedKRR_unbounded_exp_without_sigma_sq (C c : ℝ) (hC : 0 < C
   have hμ : RKHS.IsMercerEigenvalueSeq μ := hreg.isMercer
   let S := lowerBoundMercerSystem hμ
   let H := MercerSpace S
-  let hM : MercerRKHS H lowerBoundTarget μ lowerBoundEigenfun := mercerRKHS_mercerSpace S
+  let hM : MercerRKHS H lowerBoundTarget μ lowerBoundEigenfun := mercerRKHSMercerSpace S
   have hφ : IsEigenfunBounded lowerBoundEigenfun := isEigenfunBounded_lowerBoundEigenfun
   have hκ : IsKappaBoundedKernel H 1 := by
     refine ⟨zero_lt_one, fun x ↦ ?_⟩

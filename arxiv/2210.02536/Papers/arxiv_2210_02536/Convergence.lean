@@ -10,14 +10,24 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.Concentration.HilbertHoeffding
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.MeasureTheory.OuterMeasure.AE
+public import Mathlib.Probability.Independence.Basic
 public import Papers.arxiv_2210_02536.PreliminaryDecay
 
+import PaperLib.Probability.Concentration.HilbertHoeffding
+import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Covering.LiminfLimsup
-import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Probability.Independence.InfinitePi
+import Mathlib.Topology.Metrizable.Basic
 
 /-!
 # Exponential Tail Inequalities and Almost Complete Convergence for Hybrid Heat-Equation Iteration
@@ -26,28 +36,29 @@ This module formalizes Section 3 (`Exponential inequalities and convergence resu
 end-to-end hybrid Crank–Nicolson / Robbins–Monro convergence theorem of Fouad Maouche, *An hybrid
 deterministic-stochastic iterative procedure to solve the heat equation* (`arXiv:2210.02536v1`):
 
-1. **Definition of almost complete convergence (`a.co`, lines 492–503)**:
+1. **Definition of almost complete convergence (`a.co`, Definition 1, `articlef.tex:492-503`)**:
    `TendstoAlmostCompletely P X X_ex`, asserting
    $\sum_{k=1}^\infty P(\|X_{(k+1)} - X_{(ex)}\| > \varepsilon) < \infty$ in
    $\mathbb{R}_{\ge 0\infty}$ for all $\varepsilon > 0$ (equivalent to
-   `Summable fun k ↦ P.real {ω | ε < ‖X (k + 1) ω - X_ex ω‖}` whenever $P$ is a finite or
-   infinite measures), together with `TendstoAlmostCompletely.tendsto_ae` deducing almost sure
-   convergence via the Borel–Cantelli lemma.
-2. **Theorem 1 (`\ref{n}`, lines 505–519)**: Hoeffding–Pinelis exponential tail inequality
+   `Summable fun k ↦ P.real {ω | ε < ‖X (k + 1) ω - X_ex ω‖}` whenever $P$ is a finite measure),
+   together with `TendstoAlmostCompletely.tendsto_ae` deducing almost sure convergence via the
+   Borel–Cantelli lemma.
+2. **Theorem 1 (compiled counter Theorem 2, Eq. (15), `articlef.tex:505-519`)**: Hoeffding–Pinelis
+   exponential tail inequality
    $$\mathbb{P}\bigl(\|X_{(k+1)} - X_{(ex)}\| > \varepsilon\bigr)
      \le 2 \exp\left(-\frac{(k + 1)^{2p} \varepsilon^2}{\alpha}\right)$$
    for all $\varepsilon > 0$ and $k \ge 1$ under positive spectral abscissa
-   $\delta \le \mathrm{Re}(z)$.
-3. **Corollary 1 Part 1 (`\ref{con}`, lines 620–626)**: almost complete (`a.co`) and almost sure
-   (`a.s.`) convergence of the Robbins–Monro iterates to $X_{(ex)}$.
-4. **Corollary 1 Part 2 (`\ref{vcon}`, lines 628–632, sharp rate)**: for every $0 < r < p$, the
-   scaled tail probabilities $\sum_{k=1}^\infty \mathbb{P}(\|X_{(k+1)} - X_{(ex)}\| > A k^{-r})$
+   $\delta \le \mathrm{Re}(z)$, with no separability assumption on the real Hilbert space $H$.
+3. **Corollary 1 Part 1 (Eq. (22), `articlef.tex:620-626`)**: almost complete (`a.co`) and almost
+   sure (`a.s.`) convergence of the Robbins–Monro iterates to $X_{(ex)}$.
+4. **Corollary 1 Part 2 (Eq. (23), `articlef.tex:628-632`, sharp rate)**: for every $0 < r < p$,
+   the scaled tail probabilities $\sum_{k=1}^\infty \mathbb{P}(\|X_{(k+1)} - X_{(ex)}\| > A k^{-r})$
    converge for every $A > 0$, and almost surely $\|X_{(k+1)} - X_{(ex)}\| = O(k^{-r})$ (see
    `README.md#formalization-notes` and `Papers/arxiv_2210_02536/ErrataCounterexamples.lean`
    for why the literal exponent $-2p$ with $p > 1/2$ fails).
 5. **End-to-end hybrid Crank–Nicolson / Robbins–Monro theorem**: joint instantiation on the
-   Crank–Nicolson system $A_{m+1} u_{m+1} + r_{m+1} = B_m u_m + w_m$ (`\ref{ck1}`, `\ref{ck2}`)
-   on `EuclideanSpace ℝ (Fin M)`.
+   Crank–Nicolson system $A_{m+1} u_{m+1} + r_{m+1} = B_m u_m + w_m$ (Eqs. (2)–(3),
+   `articlef.tex:220, 286`) on `EuclideanSpace ℝ (Fin M)`.
 
 ## Main declarations
 
@@ -55,10 +66,10 @@ deterministic-stochastic iterative procedure to solve the heat equation* (`arXiv
   `Papers.arxiv_2210_02536.tendstoAlmostCompletely_iff_summable_measureReal`, and
   `Papers.arxiv_2210_02536.TendstoAlmostCompletely.tendsto_ae`: almost complete convergence
   (`a.co`) and implication to almost sure convergence.
-- `Papers.arxiv_2210_02536.robbinsMonro_tail_bound`: Theorem 1 (`\ref{n}`).
+- `Papers.arxiv_2210_02536.robbinsMonro_tail_bound`: Theorem 1 (Eq. (15)).
 - `Papers.arxiv_2210_02536.robbinsMonro_tendstoAlmostCompletely` and
-  `Papers.arxiv_2210_02536.robbinsMonro_tendsto_ae`: Corollary 1 Part 1 (`\ref{con}`).
-- `Papers.arxiv_2210_02536.robbinsMonro_polynomial_rate`: Corollary 1 Part 2 (`\ref{vcon}` sharp
+  `Papers.arxiv_2210_02536.robbinsMonro_tendsto_ae`: Corollary 1 Part 1 (Eq. (22)).
+- `Papers.arxiv_2210_02536.robbinsMonro_polynomial_rate`: Corollary 1 Part 2 (Eq. (23), sharp
   rate $O(k^{-r})$ for $0 < r < p$).
 - `Papers.arxiv_2210_02536.hybrid_crankNicolson_robbinsMonro_convergence`: complete end-to-end
   theorem combining Sections 1–3 on the Crank–Nicolson heat-equation discretization.
@@ -69,12 +80,13 @@ deterministic-stochastic iterative procedure to solve the heat equation* (`arXiv
 ## Source correspondence
 
 Corresponds to `articlef.tex` (`arXiv:2210.02536v1`), Section 3:
-- Definition (lines 492–503): `TendstoAlmostCompletely`,
+- Definition 1 (`articlef.tex:492-503`): `TendstoAlmostCompletely`,
   `tendstoAlmostCompletely_iff_summable_measureReal`, `TendstoAlmostCompletely.tendsto_ae`.
-- Theorem 1 (`\label{n}`, lines 505–611): `robbinsMonro_tail_bound`.
-- Corollary 1 (`\label{con}`, lines 620–626): `robbinsMonro_tendstoAlmostCompletely`,
+- Theorem 1 (compiled counter Theorem 2, Eq. (15), `articlef.tex:505-611`):
+  `robbinsMonro_tail_bound`.
+- Corollary 1 (Eq. (22), `articlef.tex:620-626`): `robbinsMonro_tendstoAlmostCompletely`,
   `robbinsMonro_tendsto_ae`.
-- Corollary 1 (`\label{vcon}`, lines 628–632): `robbinsMonro_polynomial_rate`.
+- Corollary 1 (Eq. (23), `articlef.tex:628-632`): `robbinsMonro_polynomial_rate`.
 -/
 
 public section
@@ -168,9 +180,112 @@ theorem TendstoAlmostCompletely.tendsto_ae
 
 end AlmostCompleteConvergence
 
-/-! ### 2. Theorem 1 (`\ref{n}`) and Corollary 1 (`\ref{con}`, `\ref{vcon}`) -/
+/-! ### 2. Theorem 1 (Eq. (15)) and Corollary 1 (Eqs. (22)–(23)) -/
 
 section ConvergenceTheorems
+
+private lemma exists_separable_submodule_ae_mem
+    {Ω H : Type*} [MeasurableSpace Ω] [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] [CompleteSpace H]
+    {P : Measure Ω} {ι : Type*} (s : Finset ι) (Y : ι → Ω → H)
+    (hY : ∀ i ∈ s, AEStronglyMeasurable (Y i) P) :
+    ∃ K : Submodule ℝ H, CompleteSpace K ∧ TopologicalSpace.SeparableSpace K ∧
+      ∀ i ∈ s, ∀ᵐ ω ∂P, Y i ω ∈ K := by
+  have hg : ∀ i : s, ∃ f : Ω → H, StronglyMeasurable f ∧ Y i.1 =ᵐ[P] f := fun i ↦
+    hY i.1 i.2
+  choose g hg_sm hg_ae using hg
+  let C₀ : Set H := ⋃ (i : s) (n : ℕ), (((hg_sm i).approx n).range : Set H)
+  have : Finite s := Finset.finite_toSet s
+  have : Countable s := Finite.to_countable
+  have hC₀_count : C₀.Countable :=
+    Set.countable_iUnion fun _ ↦ Set.countable_iUnion fun _ ↦ Finset.countable_toSet _
+  let K : Submodule ℝ H := (Submodule.span ℝ C₀).topologicalClosure
+  have hK_closed : IsClosed (K : Set H) := Submodule.isClosed_topologicalClosure _
+  have hK_comp : CompleteSpace K := hK_closed.completeSpace_coe
+  have : Countable C₀ := hC₀_count.to_subtype
+  let eval : List (C₀ × ℚ) → H := fun l ↦ (l.map fun p ↦ (p.2 : ℝ) • (p.1 : H)).sum
+  let D : Set H := Set.range eval
+  have hD_count : D.Countable := Set.countable_range eval
+  have hmem_cl : ∀ v ∈ C₀, v ∈ closure D := fun v hv ↦
+    subset_closure ⟨[⟨⟨v, hv⟩, 1⟩], by simp [eval]⟩
+  have hzero_cl : (0 : H) ∈ closure D := subset_closure ⟨[], by simp [eval]⟩
+  have hadd_cl : ∀ x y : H, x ∈ closure D → y ∈ closure D → x + y ∈ closure D := by
+    intro x y hx hy
+    rw [Metric.mem_closure_iff] at hx hy ⊢
+    intro ε hε
+    obtain ⟨dx, ⟨lx, rfl⟩, hdx⟩ := hx (ε / 2) (half_pos hε)
+    obtain ⟨dy, ⟨ly, rfl⟩, hdy⟩ := hy (ε / 2) (half_pos hε)
+    refine ⟨eval (lx ++ ly), ⟨lx ++ ly, rfl⟩, ?_⟩
+    have hev : eval (lx ++ ly) = eval lx + eval ly := by
+      simp [eval, List.map_append, List.sum_append]
+    rw [hev, dist_eq_norm]
+    rw [dist_eq_norm] at hdx hdy
+    calc ‖x + y - (eval lx + eval ly)‖
+        = ‖(x - eval lx) + (y - eval ly)‖ := by abel_nf
+      _ ≤ ‖x - eval lx‖ + ‖y - eval ly‖ := norm_add_le _ _
+      _ < ε / 2 + ε / 2 := add_lt_add hdx hdy
+      _ = ε := add_halves ε
+  have hq_cl : ∀ (q : ℚ) (x : H), x ∈ closure D → (q : ℝ) • x ∈ closure D := by
+    intro q x hx
+    have hmap : Set.MapsTo (fun z : H ↦ (q : ℝ) • z) D D := by
+      rintro _ ⟨l, rfl⟩
+      refine ⟨l.map (fun p ↦ (p.1, q * p.2)), ?_⟩
+      simp only [eval]
+      clear hx
+      induction l with
+      | nil => simp
+      | cons a t ih =>
+        simp only [List.map_cons, List.sum_cons, Rat.cast_mul, mul_smul, smul_add]
+        rw [ih]
+    have hcont : Continuous (fun z : H ↦ (q : ℝ) • z) := continuous_const_smul (q : ℝ)
+    exact (closure_minimal (hmap.subset_preimage.trans (preimage_mono subset_closure))
+      (isClosed_closure.preimage hcont)) hx
+  have hsmul_cl : ∀ (r : ℝ) (x : H), x ∈ closure D → r • x ∈ closure D := by
+    intro r x hx
+    rw [Metric.mem_closure_iff]
+    intro ε hε
+    let δ : ℝ := ε / (2 * (‖x‖ + 1))
+    have hδ : 0 < δ := by positivity
+    obtain ⟨q, hq_lo, hq_hi⟩ := exists_rat_btwn (show r - δ < r + δ by linarith)
+    have hq_dist : |r - (q : ℝ)| < δ := abs_sub_lt_iff.mpr ⟨by linarith, by linarith⟩
+    have hqx_cl : (q : ℝ) • x ∈ closure D := hq_cl q x hx
+    obtain ⟨d, hd_mem, hd_dist⟩ := Metric.mem_closure_iff.mp hqx_cl (ε / 2) (half_pos hε)
+    refine ⟨d, hd_mem, ?_⟩
+    have hrx_dist : dist (r • x) ((q : ℝ) • x) < ε / 2 := by
+      rw [dist_eq_norm, ← sub_smul, norm_smul, Real.norm_eq_abs]
+      have h1 : |r - (q : ℝ)| * ‖x‖ < δ * (‖x‖ + 1) := by
+        calc |r - (q : ℝ)| * ‖x‖
+            ≤ |r - (q : ℝ)| * (‖x‖ + 1) :=
+              mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
+          _ < δ * (‖x‖ + 1) := mul_lt_mul_of_pos_right hq_dist (by positivity)
+      have h2 : δ * (‖x‖ + 1) = ε / 2 := by
+        dsimp [δ]
+        field_simp [(by positivity : ‖x‖ + 1 ≠ 0)]
+      linarith
+    exact (dist_triangle (r • x) ((q : ℝ) • x) d).trans_lt (by linarith)
+  have hspan_sub : (Submodule.span ℝ C₀ : Set H) ⊆ closure D := by
+    intro x hx
+    induction hx using Submodule.span_induction with
+    | mem v hv => exact hmem_cl v hv
+    | zero => exact hzero_cl
+    | add _ _ _ _ hx hy => exact hadd_cl _ _ hx hy
+    | smul r _ _ hx => exact hsmul_cl r _ hx
+  have hK_sub : (K : Set H) ⊆ closure D := by
+    rw [Submodule.topologicalClosure_coe]
+    exact closure_minimal hspan_sub isClosed_closure
+  have hK_isSep : TopologicalSpace.IsSeparable (K : Set H) := ⟨D, hD_count, hK_sub⟩
+  have hK_sep : TopologicalSpace.SeparableSpace K := hK_isSep.separableSpace
+  refine ⟨K, hK_comp, hK_sep, fun i hi ↦ ?_⟩
+  have hg_mem : ∀ ω : Ω, g ⟨i, hi⟩ ω ∈ K := by
+    intro ω
+    refine hK_closed.mem_of_tendsto ((hg_sm ⟨i, hi⟩).tendsto_approx ω) ?_
+    refine Eventually.of_forall fun n ↦ ?_
+    refine Submodule.le_topologicalClosure _ (Submodule.subset_span ?_)
+    exact Set.mem_iUnion.mpr ⟨⟨i, hi⟩,
+      Set.mem_iUnion.mpr ⟨n, Finset.mem_coe.mpr (SimpleFunc.mem_range_self _ ω)⟩⟩
+  filter_upwards [hg_ae ⟨i, hi⟩] with ω hω
+  rw [hω]
+  exact hg_mem ω
 
 private lemma summable_exp_neg_mul_rpow {c q : ℝ} (hc : 0 < c) (hq : 0 < q) :
     Summable fun k : ℕ ↦ Real.exp (-c * ((k : ℝ) + 1) ^ q) := by
@@ -222,9 +337,9 @@ private lemma summable_exp_neg_mul_rpow {c q : ℝ} (hc : 0 < c) (hq : 0 < q) :
   exact Summable.of_norm_bounded_eventually_nat h_base
     (h_ev.mono fun k hk ↦ by simpa [Real.norm_of_nonneg (Real.exp_nonneg _)] using hk)
 
-/-- **Theorem 1 (`\ref{n}`):** Let $A \in \mathcal{B}(H)$ on a separable real Hilbert space $H$
-satisfy $\delta \le \mathrm{Re}(z)$ for all $z \in \sigma_{\mathbb{C}}(A_{\mathbb{C}})$
-($\delta > 0$),
+/-- **Theorem 1 (compiled counter Theorem 2, Eq. (15), `articlef.tex:505-519`):**
+Let $A \in \mathcal{B}(H)$ on a real Hilbert space $H$ satisfy $\delta \le \mathrm{Re}(z)$ for all
+$z \in \sigma_{\mathbb{C}}(A_{\mathbb{C}})$ ($\delta > 0$),
 let $A x_{\mathrm{ex}} = \mathrm{rhs}$, and let $(\xi_{(k)})_{k \ge 1}$ be mutually independent
 zero-mean $H$-valued random variables with $\|\xi_{(k)}\| \le b$ a.s. ($b > 0$) and initial error
 $\|X_{(1)} - x_{\mathrm{ex}}\| \le R$ a.s. ($R \ge 0$). Then there exist $p \in (0, 1/2)$ and
@@ -234,7 +349,7 @@ $$\mathbb{P}\bigl(\|X_{(k+1)} - x_{\mathrm{ex}}\| > \varepsilon\bigr)
 theorem robbinsMonro_tail_bound
     {Ω H : Type*} [MeasurableSpace Ω] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] [MeasurableSpace H]
-    [BorelSpace H] [SecondCountableTopology H]
+    [BorelSpace H]
     {P : Measure Ω} {A : H →L[ℝ] H} {δ : ℝ} (hδ : 0 < δ)
     (hspec : ∀ z ∈ spectrum ℂ A.complexify, δ ≤ z.re)
     {rhs xEx : H} (hex : A xEx = rhs)
@@ -416,8 +531,46 @@ theorem robbinsMonro_tail_bound
             ≤ b ^ 2 * (C * (γ ^ 2 / ((k : ℝ) + 1) ^ (2 * p))) :=
                 mul_le_mul_of_nonneg_left (h_sum_sq k hk) (sq_nonneg b)
           _ = (C * (γ * b) ^ 2) / ((k : ℝ) + 1) ^ (2 * p) := by ring
-      have h_pinelis := hY_indep.measureReal_norm_sum_gt_le_of_norm_le
-        hY_meas hY_mean hd_nonneg hY_bound hV_pos (half_pos hε).le
+      obtain ⟨K, hK_comp, hK_sep, hY_mem⟩ := exists_separable_submodule_ae_mem s Y hY_meas
+      have : CompleteSpace K := hK_comp
+      have : TopologicalSpace.SeparableSpace K := hK_sep
+      have : SecondCountableTopology K := UniformSpace.secondCountable_of_separable K
+      let : MeasurableSpace K := borel K
+      have : BorelSpace K := ⟨rfl⟩
+      let Y' : ℕ → Ω → K := fun i ω ↦ K.orthogonalProjectionOnto (Y i ω)
+      have hY'_indep : iIndepFun Y' P :=
+        hY_indep.comp (fun _ x ↦ K.orthogonalProjectionOnto x)
+          (fun _ ↦ K.orthogonalProjectionOnto.continuous.measurable)
+      have hY'_meas : ∀ i ∈ s, AEStronglyMeasurable (Y' i) P := fun i hi ↦
+        K.orthogonalProjectionOnto.continuous.comp_aestronglyMeasurable (hY_meas i hi)
+      have hY'_mean : ∀ i ∈ s, ∫ ω, Y' i ω ∂P = 0 := by
+        intro i hi
+        have h_int : Integrable (Y i) P :=
+          Integrable.of_bound (hY_meas i hi) (d i) (hY_bound i hi)
+        rw [K.orthogonalProjectionOnto.integral_comp_comm h_int, hY_mean i hi, map_zero]
+      have hY'_bound : ∀ i ∈ s, ∀ᵐ ω ∂P, ‖Y' i ω‖ ≤ d i := by
+        intro i hi
+        filter_upwards [hY_bound i hi] with ω hω
+        exact (K.norm_orthogonalProjectionOnto_apply_le (Y i ω)).trans hω
+      have h_all_mem : ∀ᵐ ω ∂P, ∀ i ∈ s, Y i ω ∈ K :=
+        (s.eventually_all (l := ae P)).mpr hY_mem
+      have h_set_ae :
+          {ω | ε / 2 < ‖∑ i ∈ s, Y i ω‖} =ᵐ[P]
+            {ω | ε / 2 < ‖∑ i ∈ s, Y' i ω‖} := by
+        filter_upwards [h_all_mem] with ω hω
+        have hsum_coe : ((∑ i ∈ s, Y' i ω : K) : H) = ∑ i ∈ s, Y i ω := by
+          change K.subtype (∑ i ∈ s, Y' i ω) = ∑ i ∈ s, Y i ω
+          rw [map_sum]
+          refine Finset.sum_congr rfl fun i hi ↦ ?_
+          change ((K.orthogonalProjectionOnto (Y i ω) : K) : H) = Y i ω
+          rw [K.coe_orthogonalProjectionOnto_apply, K.starProjection_eq_self_iff.mpr (hω i hi)]
+        have hnorm_eq : ‖∑ i ∈ s, Y' i ω‖ = ‖∑ i ∈ s, Y i ω‖ := by
+          change ‖((∑ i ∈ s, Y' i ω : K) : H)‖ = ‖∑ i ∈ s, Y i ω‖
+          rw [hsum_coe]
+        simp [hnorm_eq]
+      have h_pinelis := hY'_indep.measureReal_norm_sum_gt_le_of_norm_le
+        hY'_meas hY'_mean hd_nonneg hY'_bound hV_pos (half_pos hε).le
+      rw [measureReal_congr h_set_ae] at h_meas_le
       refine (h_meas_le.trans h_pinelis).trans ?_
       refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num)
       have h_denom : 2 * V ≤ 2 * (C * (γ * b) ^ 2 / ((k : ℝ) + 1) ^ (2 * p)) := by
@@ -440,13 +593,13 @@ theorem robbinsMonro_tail_bound
       rw [neg_div, neg_div]
       exact neg_le_neg (h_step3.trans (h_step2.symm ▸ h_step1))
 
-/-- **Corollary 1 Part 1 (`\ref{con}`):** Under the hypotheses of Theorem 1, the Robbins–Monro
-procedure (`\ref{cA}`) converges almost completely (`a.co`) to the exact solution
-$x_{\mathrm{ex}}$. -/
+/-- **Corollary 1 Part 1 (Eq. (22), `articlef.tex:620-626`):** Under the hypotheses of Theorem 1,
+the Robbins–Monro procedure (Eq. (4), `articlef.tex:294-308`) converges almost completely (`a.co`)
+to the exact solution $x_{\mathrm{ex}}$. -/
 theorem robbinsMonro_tendstoAlmostCompletely
     {Ω H : Type*} [MeasurableSpace Ω] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] [MeasurableSpace H]
-    [BorelSpace H] [SecondCountableTopology H]
+    [BorelSpace H]
     {P : Measure Ω} {A : H →L[ℝ] H} {δ : ℝ} (hδ : 0 < δ)
     (hspec : ∀ z ∈ spectrum ℂ A.complexify, δ ≤ z.re)
     {rhs xEx : H} (hex : A xEx = rhs)
@@ -473,12 +626,12 @@ theorem robbinsMonro_tendstoAlmostCompletely
   congr 2
   ring
 
-/-- **Almost sure convergence corollary of `\ref{con}`:** under the hypotheses of Theorem 1,
-$X_{(k+1)} \to x_{\mathrm{ex}}$ almost surely as $k \to \infty$. -/
+/-- **Almost sure convergence corollary of Corollary 1 Part 1 (Eq. (22)):** under the hypotheses
+of Theorem 1, $X_{(k+1)} \to x_{\mathrm{ex}}$ almost surely as $k \to \infty$. -/
 theorem robbinsMonro_tendsto_ae
     {Ω H : Type*} [MeasurableSpace Ω] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] [MeasurableSpace H]
-    [BorelSpace H] [SecondCountableTopology H]
+    [BorelSpace H]
     {P : Measure Ω} {A : H →L[ℝ] H} {δ : ℝ} (hδ : 0 < δ)
     (hspec : ∀ z ∈ spectrum ℂ A.complexify, δ ≤ z.re)
     {rhs xEx : H} (hex : A xEx = rhs)
@@ -493,15 +646,16 @@ theorem robbinsMonro_tendsto_ae
   (robbinsMonro_tendstoAlmostCompletely hδ hspec hex hR hx₁_bound
     h_indep h_meas h_mean hb h_bound).tendsto_ae
 
-/-- **Corollary 1 Part 2 (`\ref{vcon}`, sharp polynomial convergence rate):** under the hypotheses
-of Theorem 1, there exists $p \in (0, 1/2)$ such that for every $0 < r < p$ and every $A_0 > 0$,
+/-- **Corollary 1 Part 2 (Eq. (23), `articlef.tex:628-632`, sharp polynomial convergence rate):**
+under the hypotheses of Theorem 1, there exists $p \in (0, 1/2)$ such that for every $0 < r < p$
+and every $A_0 > 0$,
 $$\sum_{k=1}^{+\infty}
   \mathbb{P}\bigl(\|X_{(k+1)} - x_{\mathrm{ex}}\| > A_0 k^{-r}\bigr) < +\infty$$
 and almost surely $\|X_{(k+1)} - x_{\mathrm{ex}}\| = O(k^{-r})$ as $k \to \infty$. -/
 theorem robbinsMonro_polynomial_rate
     {Ω H : Type*} [MeasurableSpace Ω] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] [MeasurableSpace H]
-    [BorelSpace H] [SecondCountableTopology H]
+    [BorelSpace H]
     {P : Measure Ω} {A : H →L[ℝ] H} {δ : ℝ} (hδ : 0 < δ)
     (hspec : ∀ z ∈ spectrum ℂ A.complexify, δ ≤ z.re)
     {rhs xEx : H} (hex : A xEx = rhs)
@@ -589,16 +743,16 @@ end ConvergenceTheorems
 
 section EndToEndHybrid
 
-/-- **Main Hybrid Theorem (`\ref{a}`, `\ref{ck1}`, `\ref{ck2}`, `\ref{cA}`, `\ref{n}`, `\ref{con}`,
-`\ref{vcon}`):** For the 1-D heat equation discretized by Crank–Nicolson with positive diffusivity
+/-- **Main Hybrid Theorem (Eqs. (1)–(4), (15), (22)–(23)):**
+For the 1-D heat equation discretized by Crank–Nicolson with positive diffusivity
 $D > 0$, time step $\Delta t > 0$, spatial step $\Delta x > 0$, and $M = N - 1$ interior grid
 nodes satisfying `crankNicolsonStencilResidual D dt dx u n m = 0` for all $1 \le n \le M$, the
 left-hand side matrix $A_{m+1}$ satisfies $\mathrm{Re}(z) \ge 2 > 0$ on
 $\sigma_{\mathbb{C}}((A_{m+1})_{\mathbb{C}})$, the interior slice $u_{m+1} \in \mathbb{R}^M$ solves
-$A_{m+1} u_{m+1} = B_m u_m + w_m - r_{m+1}$ (`\ref{ck1}`, `\ref{ck2}`), and for any independent
-zero-mean bounded noise sequence $(\xi_{(k)})_{k \ge 1}$ in $\mathbb{R}^M$, the Robbins–Monro
-iterates (`robbinsMonroSeq`) converge almost completely (`a.co`, `\ref{con}`) and almost surely to
-$u_{m+1}$ with polynomial rate $O(k^{-r})$ almost surely for every $0 < r < p$. -/
+$A_{m+1} u_{m+1} = B_m u_m + w_m - r_{m+1}$ (Eqs. (2)–(3), `articlef.tex:220, 286`), and for any
+independent zero-mean bounded noise sequence $(\xi_{(k)})_{k \ge 1}$ in $\mathbb{R}^M$, the
+Robbins–Monro iterates (`robbinsMonroSeq`) converge almost completely (`a.co`, Eq. (22)) and almost
+surely to $u_{m+1}$ with polynomial rate $O(k^{-r})$ almost surely for every $0 < r < p$. -/
 theorem hybrid_crankNicolson_robbinsMonro_convergence
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (M : ℕ) {D dt dx : ℝ} (hD : 0 < D) (hdt : 0 < dt) (hdx : 0 < dx)

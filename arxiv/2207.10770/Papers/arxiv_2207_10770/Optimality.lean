@@ -54,7 +54,7 @@ prior knowledge"* (`arXiv:2207.10770`).
   `Papers.arxiv_2207_10770.literalLagrangian_stationary_iff_neg_optimalityConditions`: exact
   partial-derivative characterizations of the repaired and literal Lagrangians.
 * `Papers.arxiv_2207_10770.literalLagrangian_stationarity_refutes_opt1_sign` and
-  `Papers.arxiv_2207_10770.stationary_point_refutes_literal_opt1_index`: compiling Case-1
+  `Papers.arxiv_2207_10770.stationary_point_refutes_literal_opt1_index`: explicit
   counterexamples witnessing the sign discrepancy between Eq. (16) and Eqs. (19)/(21), and the
   index typo `θ_i^{(j)*}` vs `θ_i^{(k)*}` in Eq. (19) (`main.tex:242`).
 * `Papers.arxiv_2207_10770.opt_theta_sinc_eq`, `Papers.arxiv_2207_10770.strictAntiOn_sinc`,
@@ -772,9 +772,9 @@ theorem literalLagrangian_stationary_iff_neg_optimalityConditions {N K : ℕ} (p
       simp only [Pi.neg_apply] at h
       linarith
 
-/-! ### Case-1 Discrepancy Counterexamples for Section III -/
+/-! ### Discrepancy Counterexamples for Section III -/
 
-/-- **Case-1 Discrepancy 1 (sign mismatch between Eq. (16) and Eq. (19))**:
+/-- **Sign discrepancy between Eq. (16) and Eq. (19)**:
 for every `K ≥ 1` and every probability distribution `p` (`∑_i p_i = 1`), any stationary point of
 the literal Lagrangian `L_lit = E - ∑ λ^{(j)} Γ^{(j)}` (`main.tex:224`) satisfies
 `8 λ^{(1)*} m^{(1)*} = -1`, contradicting Eq. (19) (`main.tex:242`, which asserts `= 1` at the
@@ -922,10 +922,11 @@ theorem uniformTwoStepFactor_bounds :
     linarith
   exact ⟨hlo, hhi⟩
 
-/-- **Concrete witness for Case-1 Discrepancy 1**: for `N = 2, K = 1` with uniform `p = (1/2, 1/2)`
-and `mLast = groverFinalIters 2`, there exists a genuine feasible stationary point of the literal
-Lagrangian `L_lit` (`main.tex:224`) with positive `m`, `θ ∈ (0, π/2)` where all partial
-derivatives of `L_lit` vanish, yet `8 λ^{(1)*} m^{(1)*} = -1 ≠ 1` refutes Eq. (19). -/
+/-- **Concrete witness for the sign discrepancy between Eq. (16) and Eq. (19)**: for `N = 2, K = 1`
+with uniform `p = (1/2, 1/2)` and `mLast = groverFinalIters 2`, there exists a genuine feasible
+stationary point of the literal Lagrangian `L_lit` (`main.tex:224`) with positive `m`,
+`θ ∈ (0, π/2)` where all partial derivatives of `L_lit` vanish, yet
+`8 λ^{(1)*} m^{(1)*} = -1 ≠ 1` refutes Eq. (19). -/
 theorem literalLagrangian_sign_counterexample_concrete :
     let p : Fin 2 → ℝ := fun _ ↦ 1 / 2
     let m : Fin 1 → ℝ := fun _ ↦ uniformOptAngle / Real.sqrt 2
@@ -999,7 +1000,7 @@ theorem literalLagrangian_sign_counterexample_concrete :
     fun _ _ ↦ ⟨hβ_pos, hβ_pi2⟩,
     hstat.1, hstat.2.1, hstat.2.2, href.2.1, href.2.2⟩
 
-/-- **Case-1 Discrepancy 2 (index typo `θ_i^{(j)*}` vs `θ_i^{(k)*}` in Eq. (19), `main.tex:242`)**:
+/-- **Index discrepancy in Eq. (19) (`θ_i^{(j)*}` vs `θ_i^{(k)*}`, `main.tex:242`)**:
 for `N = 2, K = 2` (`n = 3`) with uniform `p = (1/2, 1/2)` and `mLast = groverFinalIters 2`, there
 exists an explicit non-degenerate stationary point of `repairedLagrangian` with positive `m, θ, λ`
 satisfying all three repaired optimality conditions (`SatisfiesOptimalityConditions`), yet strictly

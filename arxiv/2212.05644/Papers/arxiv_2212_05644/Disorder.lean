@@ -44,31 +44,36 @@ Lattices* (`arXiv:2212.05644v1`).
   `Papers.arxiv_2212_05644.neg_fderiv_symDisorderPotential_single`,
   `Papers.arxiv_2212_05644.IsSymDisorderHamSol`,
   `Papers.arxiv_2212_05644.isSymDisorderHamSol_iff_second_order`,
+  `Papers.arxiv_2212_05644.isSymDisorderHamSol_iff_second_order_of_tolerance`,
   `Papers.arxiv_2212_05644.symDisorderHamiltonian_const_of_isSymDisorderHamSol`,
+  `Papers.arxiv_2212_05644.symDisorderHamiltonian_const_of_tolerance`,
   `Papers.arxiv_2212_05644.isSymDisorderHamSol_zero`: symmetric disordered Hamiltonian model,
   Fréchet gradient identity, second-order ODE equivalence, and exact energy conservation.
 
 ## Source correspondence
 
-* `fput_csf_arXiv.tex`, Section 3 (`\label{sec3}`, lines 190–201):
-  * `\eqref{dis1}`, `\eqref{Hamilt2mod}` (`lines 192–200`): `IsToleranceProfile`,
+* `fput_csf_arXiv.tex`, Section 3 (`lines 190–201`):
+  * Eqs. (9)–(10) (`lines 192–200`): `IsToleranceProfile`,
     `symDisorderStretch`, `symDisorderForce`, `symDisorderPotential`, `symDisorderHamiltonian`,
     `hasFDerivAt_symDisorderPotential`, `IsSymDisorderHamSol`,
-    `isSymDisorderHamSol_iff_second_order`, `symDisorderHamiltonian_const_of_isSymDisorderHamSol`.
+    `isSymDisorderHamSol_iff_second_order`, `isSymDisorderHamSol_iff_second_order_of_tolerance`,
+    `symDisorderHamiltonian_const_of_isSymDisorderHamSol`,
+    `symDisorderHamiltonian_const_of_tolerance`.
 
 ## Formalization Notes
 
-* Line 197 (`\eqref{Hamilt2mod}`): the kinetic sum is indexed from `j = 0` to `N` while fixed
+* Line 197 (Eq. (10)): the kinetic sum is indexed from `j = 0` to `N` while fixed
   boundary data `p_0 = 0` (from line 101) leaves only interior momenta `p_1, …, p_N` active and
-  particle tolerances `v_1, …, v_N` must be nonzero; Lean sums kinetic energy over `j : Fin N`
-  and guards Hamiltonian equivalence and energy conservation by `∀ j, v j ≠ 0`.
-* Line 200 (`Section 3`): the prose states that Gaussian variabilities with standard deviation
-  `σ = (1 / 3) * 0.01 τ` lie in `[1 - 0.01 τ, 1 + 0.01 τ]`, implicitly assuming `3σ`-truncation
-  (and `τ < 100` for positivity, verified sharp by `exists_isToleranceProfile_nonpos_of_ge_100`);
-  `IsToleranceProfile` formalizes the bounded interval condition directly.
+  particle tolerances `v_1, …, v_N` must be nonzero (`p_j^2 / v_j`); Lean sums kinetic energy over
+  `j : Fin N`, guards general profiles by `∀ j, v j ≠ 0`, and derives `∀ j, v j ≠ 0`
+  automatically for any tolerance profile with `τ < 100` (`IsToleranceProfile.ne_zero`).
+* Line 200 (Section 3): the prose states that Gaussian variabilities with standard deviation
+  `σ = (1 / 3) * 0.01 τ` lie in `[1 - 0.01 τ, 1 + 0.01 τ]` (standard `3σ`-truncation convention);
+  `IsToleranceProfile` formalizes this deterministic interval support directly, with `τ < 100`
+  verified sharp for positivity and non-vanishing by `exists_isToleranceProfile_nonpos_of_ge_100`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05644
 
@@ -85,7 +90,7 @@ def IsToleranceProfile {N : ℕ} (τ : ℝ) (v : Fin N → ℝ) : Prop :=
 theorem isToleranceProfile_def {N : ℕ} (τ : ℝ) (v : Fin N → ℝ) :
     IsToleranceProfile τ v =
       (∀ j : Fin N, v j ∈ Set.Icc (1 - (1 / 100 : ℝ) * τ) (1 + (1 / 100 : ℝ) * τ)) :=
-  rfl
+  by rfl
 
 /-- Characterization of `IsToleranceProfile`. -/
 @[simp, grind =]
@@ -146,13 +151,13 @@ def symDisorderStretch {N : ℕ} (v x : Fin N → ℝ) (j : Fin (N + 1)) : ℝ :
 /-- Definitional unfolding of `symDisorderStretch`. -/
 theorem symDisorderStretch_def {N : ℕ} (v x : Fin N → ℝ) :
     symDisorderStretch v x = fun j ↦ bondStretch (fun i ↦ v i * x i) j :=
-  rfl
+  by rfl
 
 /-- Component formula for `symDisorderStretch`. -/
 @[simp, grind =]
 theorem symDisorderStretch_apply {N : ℕ} (v x : Fin N → ℝ) (j : Fin (N + 1)) :
     symDisorderStretch v x j = bondStretch (fun i ↦ v i * x i) j :=
-  rfl
+  by rfl
 
 /-- Homogeneous specialization (`v = 1`) of `symDisorderStretch`. -/
 theorem symDisorderStretch_one {N : ℕ} (x : Fin N → ℝ) (j : Fin (N + 1)) :
@@ -191,13 +196,13 @@ def symDisorderForce {N : ℕ} (α : ℝ) (v x : Fin N → ℝ) (j : Fin N) : �
 /-- Definitional unfolding of `symDisorderForce`. -/
 theorem symDisorderForce_def {N : ℕ} (α : ℝ) (v x : Fin N → ℝ) :
     symDisorderForce α v x = fun j ↦ fputForce α (fun i ↦ v i * x i) j :=
-  rfl
+  by rfl
 
 /-- Component formula for `symDisorderForce`. -/
 @[simp, grind =]
 theorem symDisorderForce_apply {N : ℕ} (α : ℝ) (v x : Fin N → ℝ) (j : Fin N) :
     symDisorderForce α v x j = fputForce α (fun i ↦ v i * x i) j :=
-  rfl
+  by rfl
 
 /-- Homogeneous specialization (`v = 1`) of `symDisorderForce`. -/
 theorem symDisorderForce_one {N : ℕ} (α : ℝ) (x : Fin N → ℝ) (j : Fin N) :
@@ -218,13 +223,13 @@ noncomputable def symDisorderPotential {N : ℕ} (α : ℝ) (v x : Fin N → ℝ
 /-- Definitional unfolding of `symDisorderPotential`. -/
 theorem symDisorderPotential_def {N : ℕ} (α : ℝ) (v : Fin N → ℝ) :
     symDisorderPotential α v = fun x ↦ fputPotential α (fun i ↦ v i * x i) :=
-  rfl
+  by rfl
 
 /-- Evaluation formula for `symDisorderPotential`. -/
 @[simp, grind =]
 theorem symDisorderPotential_apply {N : ℕ} (α : ℝ) (v x : Fin N → ℝ) :
     symDisorderPotential α v x = fputPotential α (fun i ↦ v i * x i) :=
-  rfl
+  by rfl
 
 /-- Homogeneous specialization (`v = 1`) of `symDisorderPotential`. -/
 theorem symDisorderPotential_one {N : ℕ} (α : ℝ) (x : Fin N → ℝ) :
@@ -248,14 +253,14 @@ noncomputable def symDisorderHamiltonian {N : ℕ} (α : ℝ) (v x p : Fin N →
 theorem symDisorderHamiltonian_def {N : ℕ} (α : ℝ) (v : Fin N → ℝ) :
     symDisorderHamiltonian α v =
       fun x p ↦ (1 / 2 : ℝ) * (∑ j : Fin N, (p j) ^ 2 / v j) + symDisorderPotential α v x :=
-  rfl
+  by rfl
 
 /-- Evaluation formula for `symDisorderHamiltonian`. -/
 @[simp, grind =]
 theorem symDisorderHamiltonian_apply {N : ℕ} (α : ℝ) (v x p : Fin N → ℝ) :
     symDisorderHamiltonian α v x p =
       (1 / 2 : ℝ) * (∑ j : Fin N, (p j) ^ 2 / v j) + symDisorderPotential α v x :=
-  rfl
+  by rfl
 
 /-- Homogeneous specialization (`v = 1`) of `symDisorderHamiltonian`. -/
 theorem symDisorderHamiltonian_one {N : ℕ} (α : ℝ) (x p : Fin N → ℝ) :
@@ -316,7 +321,7 @@ theorem isSymDisorderHamSol_def (N : ℕ) (α : ℝ) (v : Fin N → ℝ) (x p : 
     IsSymDisorderHamSol N α v x p =
       (∀ t j, HasDerivAt (fun s ↦ x s j) (p t j / v j) t ∧
         HasDerivAt (fun s ↦ p s j) (v j * symDisorderForce α v (x t) j) t) :=
-  rfl
+  by rfl
 
 /-- Characterization of `IsSymDisorderHamSol`. -/
 @[simp, grind =]
@@ -402,6 +407,24 @@ theorem symDisorderHamiltonian_const_of_isSymDisorderHamSol {N : ℕ} {α : ℝ}
     symDisorderHamiltonian α v (x t) (p t) = symDisorderHamiltonian α v (x 0) (p 0) := by
   have hd := hasDerivAt_symDisorderHamiltonian_of_isSymDisorderHamSol hv hsol
   exact is_const_of_deriv_eq_zero (fun s ↦ (hd s).differentiableAt) (fun s ↦ (hd s).deriv) t 0
+
+/-- Second-order ODE equivalence for any `IsToleranceProfile τ v` with `τ < 100` (where
+`IsToleranceProfile.ne_zero` automatically discharges `∀ j, v j ≠ 0`). -/
+theorem isSymDisorderHamSol_iff_second_order_of_tolerance {N : ℕ} {α τ : ℝ} {v : Fin N → ℝ}
+    (hv : IsToleranceProfile τ v) (hτ : τ < 100) {x p : ℝ → Fin N → ℝ} :
+    IsSymDisorderHamSol N α v x p ↔
+      ∀ t j, p t j = v j * deriv (fun u ↦ x u j) t ∧
+        DifferentiableAt ℝ (fun u ↦ x u j) t ∧
+        HasDerivAt (fun s ↦ deriv (fun u ↦ x u j) s) (symDisorderForce α v (x t) j) t :=
+  isSymDisorderHamSol_iff_second_order (hv.ne_zero hτ)
+
+/-- Conservation of Hamiltonian energy along any solution `IsSymDisorderHamSol` for a tolerance
+profile `IsToleranceProfile τ v` with `τ < 100`. -/
+theorem symDisorderHamiltonian_const_of_tolerance {N : ℕ} {α τ : ℝ} {v : Fin N → ℝ}
+    (hv : IsToleranceProfile τ v) (hτ : τ < 100) {x p : ℝ → Fin N → ℝ}
+    (hsol : IsSymDisorderHamSol N α v x p) (t : ℝ) :
+    symDisorderHamiltonian α v (x t) (p t) = symDisorderHamiltonian α v (x 0) (p 0) :=
+  symDisorderHamiltonian_const_of_isSymDisorderHamSol (hv.ne_zero hτ) hsol t
 
 /-- Zero equilibrium solution witness for `IsSymDisorderHamSol`. -/
 theorem isSymDisorderHamSol_zero (N : ℕ) (α : ℝ) (v : Fin N → ℝ) :

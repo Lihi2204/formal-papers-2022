@@ -43,7 +43,7 @@ model with defects* (`arXiv:2204.03601v1`).
   `commute_diracZeroMode_dualityDefectHamiltonian`, `diracZeroMode_anticomm_parityOp`,
   `Papers.arxiv_2204_03601.dualityDefectEvenParitySubspace`,
   `Papers.arxiv_2204_03601.dualityDefectOddParitySubspace`,
-  `Papers.arxiv_2204_03601.dualityDefect_parity_eigenspace_equiv`, and
+  `Papers.arxiv_2204_03601.dualityDefectParityEigenspaceEquiv`, and
   `exists_dualityDefect_zeroMode_witness`.
 
 ## Source correspondence
@@ -53,14 +53,14 @@ model with defects* (`arXiv:2204.03601v1`).
   `diracZeroMode_mul_conjTranspose`, `diracZeroMode_car`,
   `commute_diracZeroMode_dualityDefectHamiltonian`, `diracZeroMode_anticomm_parityOp`,
   `dualityDefectEvenParitySubspace`, `dualityDefectOddParitySubspace`,
-  `dualityDefect_parity_eigenspace_equiv`, and `exists_dualityDefect_zeroMode_witness`.
+  `dualityDefectParityEigenspaceEquiv`, and `exists_dualityDefect_zeroMode_witness`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,7 +88,7 @@ def delocalizedZeroModeNormSq (L : ℕ) (j : Fin (L - 1)) (b : ℝ) : ℝ :=
 
 /-- Definitional expansion of `delocalizedZeroModeNormSq`. -/
 lemma delocalizedZeroModeNormSq_def (L : ℕ) (j : Fin (L - 1)) (b : ℝ) :
-    delocalizedZeroModeNormSq L j b = (j.1 + 1 : ℝ) * b ^ 2 + (L - (j.1 + 1) : ℝ) := rfl
+    delocalizedZeroModeNormSq L j b = (j.1 + 1 : ℝ) * b ^ 2 + (L - (j.1 + 1) : ℝ) := by rfl
 
 /-- Strict positivity of `delocalizedZeroModeNormSq L j b` for every $L$, $j$, and
 $b \in \mathbb{R}$. -/
@@ -115,7 +115,7 @@ lemma diracZeroMode_def (L : ℕ) (j : Fin (L - 1)) (b : ℝ) :
     diracZeroMode L j b =
       (1 / 2 : ℂ) • (localizedZeroMode L j +
         (Complex.I / (Real.sqrt (delocalizedZeroModeNormSq L j b) : ℂ)) •
-          delocalizedZeroMode L j b) := rfl
+          delocalizedZeroMode L j b) := by rfl
 
 private lemma delocalizedZeroMode_mul_self_real (L : ℕ) (j : Fin (L - 1)) (b : ℝ) :
     delocalizedZeroMode L j b * delocalizedZeroMode L j b =
@@ -245,7 +245,7 @@ def dualityDefectEvenParitySubspace (L : ℕ) (j : Fin (L - 1)) (b E : ℂ) :
 /-- Definitional characterization of `dualityDefectEvenParitySubspace`. -/
 lemma dualityDefectEvenParitySubspace_def (L : ℕ) (j : Fin (L - 1)) (b E : ℂ) :
     (dualityDefectEvenParitySubspace L j b E : Set ((Fin L → Fin 2) → ℂ)) =
-      {v | dualityDefectHamiltonian L j b *ᵥ v = E • v ∧ parityOp L *ᵥ v = v} := rfl
+      {v | dualityDefectHamiltonian L j b *ᵥ v = E • v ∧ parityOp L *ᵥ v = v} := by rfl
 
 /-- Odd-parity ($P v = -v$) $E$-eigenspace of `dualityDefectHamiltonian L j b`. -/
 def dualityDefectOddParitySubspace (L : ℕ) (j : Fin (L - 1)) (b E : ℂ) :
@@ -260,7 +260,7 @@ def dualityDefectOddParitySubspace (L : ℕ) (j : Fin (L - 1)) (b E : ℂ) :
 /-- Definitional characterization of `dualityDefectOddParitySubspace`. -/
 lemma dualityDefectOddParitySubspace_def (L : ℕ) (j : Fin (L - 1)) (b E : ℂ) :
     (dualityDefectOddParitySubspace L j b E : Set ((Fin L → Fin 2) → ℂ)) =
-      {v | dualityDefectHamiltonian L j b *ᵥ v = E • v ∧ parityOp L *ᵥ v = -v} := rfl
+      {v | dualityDefectHamiltonian L j b *ᵥ v = E • v ∧ parityOp L *ᵥ v = -v} := by rfl
 
 private lemma localizedZeroMode_mul_parityOp (L : ℕ) (j : Fin (L - 1)) :
     parityOp L * localizedZeroMode L j = -(localizedZeroMode L j * parityOp L) := by
@@ -270,7 +270,7 @@ private lemma localizedZeroMode_mul_parityOp (L : ℕ) (j : Fin (L - 1)) :
 /-- Explicit $\mathbb{C}$-linear isomorphism between the $+1$ and $-1$ parity eigenspaces of
 `dualityDefectHamiltonian L j b` at any energy $E \in \mathbb{C}$ and defect strength
 $b \in \mathbb{C}$, implemented by left multiplication by `localizedZeroMode L j`. -/
-def dualityDefect_parity_eigenspace_equiv (L : ℕ) (j : Fin (L - 1)) (b E : ℂ) :
+def dualityDefectParityEigenspaceEquiv (L : ℕ) (j : Fin (L - 1)) (b E : ℂ) :
     ↥(dualityDefectEvenParitySubspace L j b E) ≃ₗ[ℂ]
       ↥(dualityDefectOddParitySubspace L j b E) where
   toFun v := ⟨localizedZeroMode L j *ᵥ v.1, by
@@ -294,16 +294,16 @@ def dualityDefect_parity_eigenspace_equiv (L : ℕ) (j : Fin (L - 1)) (b E : ℂ
     change localizedZeroMode L j *ᵥ (localizedZeroMode L j *ᵥ w.1) = w.1
     rw [Matrix.mulVec_mulVec, localizedZeroMode_mul_self, Matrix.one_mulVec])
 
-/-- Forward action of `dualityDefect_parity_eigenspace_equiv`. -/
-@[simp] lemma dualityDefect_parity_eigenspace_equiv_apply
+/-- Forward action of `dualityDefectParityEigenspaceEquiv`. -/
+@[simp] lemma dualityDefectParityEigenspaceEquiv_apply
     (L : ℕ) (j : Fin (L - 1)) (b E : ℂ) (v : ↥(dualityDefectEvenParitySubspace L j b E)) :
-    (dualityDefect_parity_eigenspace_equiv L j b E v).1 = localizedZeroMode L j *ᵥ v.1 := rfl
+    (dualityDefectParityEigenspaceEquiv L j b E v).1 = localizedZeroMode L j *ᵥ v.1 := by rfl
 
-/-- Inverse action of `dualityDefect_parity_eigenspace_equiv`. -/
-@[simp] lemma dualityDefect_parity_eigenspace_equiv_symm_apply
+/-- Inverse action of `dualityDefectParityEigenspaceEquiv`. -/
+@[simp] lemma dualityDefectParityEigenspaceEquiv_symm_apply
     (L : ℕ) (j : Fin (L - 1)) (b E : ℂ) (w : ↥(dualityDefectOddParitySubspace L j b E)) :
-    ((dualityDefect_parity_eigenspace_equiv L j b E).symm w).1 =
-      localizedZeroMode L j *ᵥ w.1 := rfl
+    ((dualityDefectParityEigenspaceEquiv L j b E).symm w).1 =
+      localizedZeroMode L j *ᵥ w.1 := by rfl
 
 private lemma diracZeroMode_conjTranspose_mul_self_zero (L : ℕ) (j : Fin (L - 1)) (b : ℝ) :
     (diracZeroMode L j b)ᴴ * (diracZeroMode L j b)ᴴ = 0 := by

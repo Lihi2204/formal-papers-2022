@@ -10,6 +10,8 @@ module
 -/
 
 public import Papers.arxiv_2212_05887.AffineConics
+public import Papers.arxiv_2212_05887.Completeness
+public import Papers.arxiv_2212_05887.SidonCodes
 
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
@@ -69,16 +71,16 @@ Proposition `pr:completeness`, and Theorem 2 (`thm:conics`) from `arXiv:2212.058
   `exists_affineEquiv_ellipseSet`, `ncard_conicZeroSet_of_isHyperbolaPoly`,
   `ncard_conicZeroSet_of_isParabolaPoly`, `ncard_conicZeroSet_of_isEllipsePoly`,
   `not_addEquiv_across_conic_types`, `not_affineEquiv_across_conic_types`.
-* `\label{lm:groups}` (`apn_sidon_dist5.tex`, lines 355–372):
+* Lemma `lm:groups` (`apn_sidon_dist5.tex`, lines 355–372):
   `exists_cyclic_stabilizer_of_centralConic`, `exists_conicLevelSet_zero_ne_singleton_nucleus`.
-* `\label{pr:conicsidon}` (`apn_sidon_dist5.tex`, lines 375–392): `isSidonSet_conicZeroSet`,
+* Proposition `pr:conicsidon` (`apn_sidon_dist5.tex`, lines 375–392): `isSidonSet_conicZeroSet`,
   `isSidonSet_insert_conicNucleus_iff`.
-* `\label{rem:ellipse}` (a)–(b) (`apn_sidon_dist5.tex`, lines 399–403): `ellipseQuadEquiv`,
+* Remark `rem:ellipse` (a)–(b) (`apn_sidon_dist5.tex`, lines 399–403): `ellipseQuadEquiv`,
   `ellipseQuadEquiv_apply`, `goppaConicPoly`, `conicZeroSet_goppaConicPoly`,
   `isEllipsePoly_goppaConicPoly`, `exists_affineEquiv_ellipseSet_goppa`.
-* `\label{pr:completeness}` (`apn_sidon_dist5.tex`, lines 474–476):
+* Proposition `pr:completeness` (`apn_sidon_dist5.tex`, lines 474–476):
   `conicZeroSet_not_isSidonSet_insert`.
-* `\label{thm:conics}` (`apn_sidon_dist5.tex`, lines 148–154, 537–539):
+* Theorem `thm:conics` (`apn_sidon_dist5.tex`, lines 148–154, 537–539):
   `isCompleteSidonSet_conicZeroSet`, `isCompleteSidonSet_insert_conicNucleus`.
 
 ## Formalization Notes
@@ -167,9 +169,10 @@ theorem exists_affineEquiv_hyperbolaSet {F : Type*} [Field F] [Finite F] [CharP 
       conicZeroSet Q = φ '' hyperbolaSet F ∧
       ∀ p : F × F, aeval ![p.1, p.2] Q = (u : F) * ((φ.symm p).1 * (φ.symm p).2 + 1) := by
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have hdeg2 : Q.totalDegree = 2 := hH.1.1
+  have hH' := isHyperbolaPoly_iff.mp hH
+  have hdeg2 : Q.totalDegree = 2 := (isAffineConicPoly_iff.mp hH'.1).1
   have hdisc : conicDiscriminant Q ≠ 0 :=
-    (isAffineConicPoly_iff_conicDiscriminant_ne_zero.mp hH.1).2
+    (isAffineConicPoly_iff_conicDiscriminant_ne_zero.mp hH'.1).2
   have hb0 : Q.coeff (Finsupp.single 0 1 + Finsupp.single 1 1) ≠ 0 :=
     coeff_xy_ne_zero_of_hyperbola_or_ellipse (Or.inl hH)
   set a := Q.coeff (Finsupp.single 0 2)
@@ -182,7 +185,7 @@ theorem exists_affineEquiv_hyperbolaSet {F : Type*} [Field F] [Finite F] [CharP 
       aeval ![p.1, p.2] Q =
         a * (p.1 - N.1) ^ 2 + b * (p.1 - N.1) * (p.2 - N.2) + c * (p.2 - N.2) ^ 2 + qN :=
     fun p ↦ aeval_shift_conicNucleus hdeg2.le hb0 p
-  obtain ⟨_, p₁, p₂, hdet_p, hp1, _⟩ := hH
+  obtain ⟨_, p₁, p₂, hdet_p, hp1, _⟩ := hH'
   have hp1_ne : p₁ ≠ (0, 0) := fun h ↦ hdet_p (by simp [h])
   rw [homogeneousComponent_two Q] at hp1
   simp only [map_add, map_mul, map_pow, aeval_C, aeval_X, Matrix.cons_val_zero,
@@ -264,9 +267,10 @@ theorem exists_affineEquiv_parabolaSet {F : Type*} [Field F] [Finite F] [CharP F
       conicZeroSet Q = φ '' parabolaSet F ∧
       ∀ p : F × F, aeval ![p.1, p.2] Q = (u : F) * ((φ.symm p).2 + (φ.symm p).1 ^ 2) := by
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have hdeg2 : Q.totalDegree = 2 := hP.1.1
+  have hP' := isParabolaPoly_iff.mp hP
+  have hdeg2 : Q.totalDegree = 2 := (isAffineConicPoly_iff.mp hP'.1).1
   have hdisc : conicDiscriminant Q ≠ 0 :=
-    (isAffineConicPoly_iff_conicDiscriminant_ne_zero.mp hP.1).2
+    (isAffineConicPoly_iff_conicDiscriminant_ne_zero.mp hP'.1).2
   set a := Q.coeff (Finsupp.single 0 2)
   set b := Q.coeff (Finsupp.single 0 1 + Finsupp.single 1 1)
   set c := Q.coeff (Finsupp.single 1 2)
@@ -275,7 +279,7 @@ theorem exists_affineEquiv_parabolaSet {F : Type*} [Field F] [Finite F] [CharP F
   set f := Q.coeff 0
   have hb0 : b = 0 := by
     by_contra hb_ne
-    obtain ⟨_, p₀, hp0_ne, hp0_iff⟩ := hP
+    obtain ⟨_, p₀, hp0_ne, hp0_iff⟩ := hP'
     rw [homogeneousComponent_two Q] at hp0_iff
     have heval_uv : ∀ u v : F, aeval ![u, v] (C a * X 0 ^ 2 + C b * X 0 * X 1 + C c * X 1 ^ 2) =
         a * u ^ 2 + b * u * v + c * v ^ 2 := fun u v ↦ by
@@ -428,9 +432,10 @@ theorem exists_affineEquiv_ellipseSet {F : Type*} [Field F] [Finite F] [CharP F 
       conicZeroSet Q = φ '' ellipseSet γ ∧
       ∀ p : F × F, aeval ![p.1, p.2] Q =
         (u : F) * ((φ.symm p).1 ^ 2 + γ * (φ.symm p).1 * (φ.symm p).2 + (φ.symm p).2 ^ 2 + 1) := by
-  have hdeg2 : Q.totalDegree = 2 := hE.1.1
+  have hE' := isEllipsePoly_iff.mp hE
+  have hdeg2 : Q.totalDegree = 2 := (isAffineConicPoly_iff.mp hE'.1).1
   have hdisc : conicDiscriminant Q ≠ 0 :=
-    (isAffineConicPoly_iff_conicDiscriminant_ne_zero.mp hE.1).2
+    (isAffineConicPoly_iff_conicDiscriminant_ne_zero.mp hE'.1).2
   have hb0 : Q.coeff (Finsupp.single 0 1 + Finsupp.single 1 1) ≠ 0 :=
     coeff_xy_ne_zero_of_hyperbola_or_ellipse (Or.inr hE)
   set a := Q.coeff (Finsupp.single 0 2)
@@ -451,7 +456,7 @@ theorem exists_affineEquiv_ellipseSet {F : Type*} [Field F] [Finite F] [CharP F 
         Matrix.cons_val_one]
       change a * 1 ^ 2 + b * 1 * 0 + c * 0 ^ 2 = 0
       rw [h0]; ring
-    obtain ⟨h10, _⟩ := hE.2 1 0 h0'
+    obtain ⟨h10, _⟩ := hE'.2 1 0 h0'
     exact one_ne_zero h10
   have hc0 : c ≠ 0 := by
     intro h0
@@ -461,7 +466,7 @@ theorem exists_affineEquiv_ellipseSet {F : Type*} [Field F] [Finite F] [CharP F 
         Matrix.cons_val_one]
       change a * 0 ^ 2 + b * 0 * 1 + c * 1 ^ 2 = 0
       rw [h0]; ring
-    obtain ⟨_, h01⟩ := hE.2 0 1 h0'
+    obtain ⟨_, h01⟩ := hE'.2 0 1 h0'
     exact one_ne_zero h01
   have hsurj : Surjective (frobenius F 2) :=
     Finite.surjective_of_injective (RingHom.injective (frobenius F 2))
@@ -495,7 +500,7 @@ theorem exists_affineEquiv_ellipseSet {F : Type*} [Field F] [Finite F] [CharP F 
               (qN * β ^ 2) * (1 / β) ^ 2
             = qN * (t ^ 2 + γ * t + 1) := by field_simp [hα0, hβ0]
           _ = 0 := by rw [ht, mul_zero]
-      obtain ⟨_, h1β⟩ := hE.2 (t / α) (1 / β) hev
+      obtain ⟨_, h1β⟩ := hE'.2 (t / α) (1 / β) hev
       exact one_div_ne_zero hβ0 h1β
     refine irreducible_iff.mpr ⟨fun hu ↦ ?_, fun r s hrs ↦ ?_⟩
     · have hu0 := Polynomial.natDegree_eq_zero_of_isUnit hu
@@ -693,6 +698,7 @@ theorem ellipseQuadEquiv_apply {F : Type*} [Field F] {γ : F}
   rw [Module.Basis.equivFun_symm_apply, Fin.sum_univ_two]
   simp only [Fin.isValue, Module.Basis.reindex_apply, PowerBasis.coe_basis,
     AdjoinRoot.powerBasis'_gen, Algebra.smul_def]
+  rw [ellipseSetToQuadExt_def]
   change algebraMap F _ p.1 * AdjoinRoot.root _ ^ 0 +
       algebraMap F _ p.2 * AdjoinRoot.root _ ^ 1 =
     algebraMap F _ p.1 + algebraMap F _ p.2 * AdjoinRoot.root _
@@ -712,7 +718,9 @@ private lemma ellipseQuadEquiv_mul {F : Type*} [Field F] [CharP F 2] {γ : F}
     let _ : Fact (Irreducible qf) := ⟨hγ⟩
     let _ : CharP K 2 := charP_of_injective_algebraMap (algebraMap F K).injective 2
     exact CharTwo.add_eq_zero.mp h0
-  rw [ellipseQuadEquiv_apply hγ, ellipseQuadEquiv_apply hγ, ellipseQuadEquiv_apply hγ]
+  rw [ellipseQuadEquiv_apply hγ, ellipseQuadEquiv_apply hγ, ellipseQuadEquiv_apply hγ,
+    ellipseSetToQuadExt_def, ellipseSetToQuadExt_def, ellipseSetToQuadExt_def,
+    ellipseAction_apply]
   change (algebraMap F K g.1 + algebraMap F K g.2 * δ) *
       (algebraMap F K p.1 + algebraMap F K p.2 * δ) =
     algebraMap F K (g.1 * p.1 + g.2 * p.2) +
@@ -815,7 +823,8 @@ theorem exists_cyclic_stabilizer_of_centralConic {F : Type*} [Field F] [Finite F
       have h3 : 3 ≤ Fintype.card F := by
         rcases h3or with h3 | hE'
         · rwa [← Nat.card_eq_fintype_card]
-        · exact ((isAffineConicPoly_iff_trichotomy.mp hH.1).2.2.1 ⟨hH, hE'⟩).elim
+        · exact ((isAffineConicPoly_iff_trichotomy.mp (isHyperbolaPoly_iff.mp hH).1).2.2.1
+            ⟨hH, hE'⟩).elim
       have hfix' : ∀ a : Fˣ, hyperbolaAction a (φ.symm p) = φ.symm p := fun a ↦ by
         apply φ.injective
         rw [← hhom_apply, hfix (hom a) ⟨a, rfl⟩, φ.apply_symm_apply]
@@ -837,7 +846,8 @@ theorem exists_cyclic_stabilizer_of_centralConic {F : Type*} [Field F] [Finite F
         refine ⟨hom a, ⟨a, rfl⟩, ?_⟩
         rw [hhom_apply, ha, φ.apply_symm_apply]
     · intro hE'
-      exact ((isAffineConicPoly_iff_trichotomy.mp hH.1).2.2.1 ⟨hH, hE'⟩).elim
+      exact ((isAffineConicPoly_iff_trichotomy.mp (isHyperbolaPoly_iff.mp hH).1).2.2.1
+        ⟨hH, hE'⟩).elim
     · intro _
       let A₁ : Set (F × F) := φ '' {p : F × F | p.1 ≠ 0 ∧ p.2 = 0}
       let A₂ : Set (F × F) := φ '' {p : F × F | p.1 = 0 ∧ p.2 ≠ 0}
@@ -1062,7 +1072,8 @@ theorem exists_cyclic_stabilizer_of_centralConic {F : Type*} [Field F] [Finite F
       · rintro rfl
         rw [← hN, φ.symm_apply_apply]; simp
     · intro hH'
-      exact ((isAffineConicPoly_iff_trichotomy.mp hE.1).2.2.1 ⟨hH', hE⟩).elim
+      exact ((isAffineConicPoly_iff_trichotomy.mp (isEllipsePoly_iff.mp hE).1).2.2.1
+        ⟨hH', hE⟩).elim
 
 /-- Source clarification witness for Lemma `lm:groups` (`apn_sidon_dist5.tex`, lines 356–364): under
 `C : Q(X, Y) = 0`, the level set `conicLevelSet Q 0` equals `C` (`q + 1` points for an ellipse,
@@ -1125,7 +1136,7 @@ theorem exists_conicLevelSet_zero_ne_singleton_nucleus :
   have hconic : IsAffineConicPoly Q :=
     isAffineConicPoly_iff_conicDiscriminant_ne_zero.mpr ⟨hdeg2, hdisc⟩
   have hE : IsEllipsePoly Q := by
-    refine ⟨hconic, fun u v huv ↦ ?_⟩
+    refine isEllipsePoly_iff.mpr ⟨hconic, fun u v huv ↦ ?_⟩
     rw [homogeneousComponent_two Q, hcoeffs.1, hcoeffs.2.1, hcoeffs.2.2.1] at huv
     simp only [map_add, map_mul, map_pow, aeval_C, aeval_X, Matrix.cons_val_zero,
       Matrix.cons_val_one] at huv
@@ -1262,7 +1273,7 @@ theorem conicZeroSet_goppaConicPoly {F : Type*} [Field F] [CharP F 2]
         have h1 : x * g.eval (y / x) + 1 = 0 := (mul_eq_zero.mp hmul).resolve_left hx
         rw [eq_div_iff hgt]
         exact CharTwo.add_eq_zero.mp h1
-      change (1 / g.eval (y / x), (y / x) / g.eval (y / x)) = (x, y)
+      rw [goppaPoint_def]
       refine Prod.ext hx_eq.symm ?_
       calc (y / x) / g.eval (y / x) = (y / x) * (1 / g.eval (y / x)) := by ring
         _ = (y / x) * x := by rw [← hx_eq]
@@ -1270,6 +1281,7 @@ theorem conicZeroSet_goppaConicPoly {F : Type*} [Field F] [CharP F 2]
   · rintro (⟨rfl, rfl⟩ | ⟨t, ht⟩)
     · ring
     · have hgt : g.eval t ≠ 0 := hroot t
+      rw [goppaPoint_def] at ht
       have hx_eq : x = 1 / g.eval t := (congrArg Prod.fst ht).symm
       have hy_eq : y = t / g.eval t := (congrArg Prod.snd ht).symm
       rw [hx_eq, hy_eq]
@@ -1334,7 +1346,7 @@ theorem isEllipsePoly_goppaConicPoly {F : Type*} [Field F] [CharP F 2]
     simpa using hc2
   have hconic : IsAffineConicPoly (goppaConicPoly g) :=
     isAffineConicPoly_iff_conicDiscriminant_ne_zero.mpr ⟨hdeg2, hdisc⟩
-  refine ⟨hconic, fun u v huv ↦ ?_⟩
+  refine isEllipsePoly_iff.mpr ⟨hconic, fun u v huv ↦ ?_⟩
   rw [homogeneousComponent_two (goppaConicPoly g), hcoeffs.1, hcoeffs.2.1, hcoeffs.2.2.1] at huv
   simp only [map_add, map_mul, map_pow, aeval_C, aeval_X, Matrix.cons_val_zero,
     Matrix.cons_val_one] at huv

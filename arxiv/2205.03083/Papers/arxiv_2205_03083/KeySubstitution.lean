@@ -30,9 +30,10 @@ import CslibFrontier.Tactic.PPT
 # Key Substitution Attack Soundness (Attack 2 and Proposition 2)
 
 This module formalizes Section 7.1 Attack 2 (Key Substitution Attack, `main.tex:559-561`) and
-Section 7.2 Proposition 2 (Key Substitution Attack Soundness, ,
-`main.tex:588-607`) of *Heal the Privacy: Functional Encryption and Privacy-Preserving
-Analytics* (`arXiv:2205.03083`, `main.tex`).
+Section 7.2 Proposition 2 (Key Substitution Attack Soundness, `main.tex:588-607`) of *Heal the
+Privacy: Functional Encryption and Privacy-Preserving Analytics* (`arXiv:2205.03083`, `main.tex`).
+The full `PSFECryptoSuite` specialization with `pk_A` public-key encryption around `sk_f'` in `m₉`
+(`ksaPKEGame`, `proposition_KSA`) lives in `Papers.arxiv_2205_03083.KeySubstitutionPKE`.
 
 Both adversarial avenues in the paper's proof are modeled simultaneously in a two-channel
 oracle game:
@@ -56,8 +57,8 @@ oracle game:
 * `Papers.arxiv_2205_03083.isOraclePPT_ksaToMAForger`, `isOraclePPT_ksaToCSPForger`:
   strict oracle-PPT preservation of both channel reductions.
 * `Papers.arxiv_2205_03083.succProbability_ksaGame_le_add`: exact two-channel union bound.
-* `Papers.arxiv_2205_03083.proposition_KSA_wordSig`, `proposition_KSA`: Proposition 2
-  (, `main.tex:588-607`).
+* `Papers.arxiv_2205_03083.proposition_KSA_wordSig`: Proposition 2 (`main.tex:588-607`) for any
+  EUF-CMA word signature scheme `WS`.
 -/
 
 public section
@@ -141,6 +142,17 @@ def ksaCSPAccepts (WS : WordSignatureScheme) (pkCSP : List Bool)
   cspLog.any Prod.fst &&
     cspLog.all (fun p ↦ if p.1 then decide (outCSP.1.2 ≠ p.2.2) else decide (outCSP.1.1 ≠ p.2.1)) &&
     WS.verify pkCSP (encKeyReqMsg outCSP.1) outCSP.2
+
+/-- Semantic characterization of `ksaCSPAccepts = true`. -/
+theorem ksaCSPAccepts_eq_true_iff (WS : WordSignatureScheme) (pkCSP : List Bool)
+    (cspLog : List (Bool × (ℕ × (List Bool × List Bool))))
+    (outCSP : (ℕ × (List Bool × List Bool)) × List Bool) :
+    ksaCSPAccepts WS pkCSP cspLog outCSP = true ↔
+      cspLog.any Prod.fst = true ∧
+        cspLog.all (fun p ↦
+          if p.1 then decide (outCSP.1.2 ≠ p.2.2) else decide (outCSP.1.1 ≠ p.2.1)) = true ∧
+        WS.verify pkCSP (encKeyReqMsg outCSP.1) outCSP.2 = true := by
+  simp only [ksaCSPAccepts, Bool.and_eq_true, and_assoc]
 
 /-- Combined Key Substitution Attack winning condition: succeeds if either Approach 1 (`m₉`) or
 Approach 2 (`m₈`) succeeds. -/
@@ -931,7 +943,7 @@ theorem succProbability_ksaGame_le_add (WS : WordSignatureScheme)
     (ENNReal.add_ne_top.mpr ⟨PMF.apply_ne_top _ _, PMF.apply_ne_top _ _⟩) hkey).trans_eq ?_
   rw [ENNReal.toNNReal_add (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _)]
 
-/-- **Proposition 2 (Key Substitution Attack Soundness, ,
+/-- **Proposition 2 (Key Substitution Attack Soundness,
 `main.tex:588-607`)** for any EUF-CMA word signature scheme `WS`: no uniform strict oracle-PPT
 adversary observing the `A`/`CSP`/`MA` channels can succeed in a Key Substitution Attack with
 non-negligible probability. -/
@@ -945,13 +957,9 @@ theorem proposition_KSA_wordSig {WS : WordSignatureScheme} (hWS : WS.EUFCMA)
     (isOraclePPT_ksaToCSPForger WS hboundPoly hadv)
   exact negligible_of_le (hma.add_fun hcsp) (succProbability_ksaGame_le_add WS hbound adv)
 
-/-- **Proposition 2 (Key Substitution Attack Soundness, ,
-`main.tex:588-607`)** instantiated on the paper's hash-and-sign construction (`PSFECryptoSuite`):
-for any EUF-CMA signature scheme `S` and collision-resistant hash family `H`, no PPT adversary
-can succeed in a Key Substitution Attack with non-negligible probability. -/
-theorem proposition_KSA (suite : PSFECryptoSuite)
-    (adv : KSAAdversary) (hadv : IsKSAAdversaryPPT adv) :
-    Negligible (fun n ↦ Game.succProbability (ProbComp.eval (ksaGame suite.wordSig adv n))) :=
-  proposition_KSA_wordSig suite.wordSig_eufCMA adv hadv
+attribute [nolint defsWithUnderscore]
+  KSAOutput encKSAOutput KSAAdversary IsKSAAdversaryPPT KSALogs
+  ksaOracle ksaMAAccepts ksaCSPAccepts ksaAccepts ksaGame
+  ksaMAForwardHandler ksaCSPForwardHandler ksaToMAForger ksaToCSPForger
 
 end Papers.arxiv_2205_03083

@@ -29,7 +29,7 @@ Section 5 of `arXiv:2204.05777v1` (`BC_T1forMatroids.tex`).
   algebraic rigidity of `⊥`, `⊤`, `U_ι^0`, and `U_ι^{#ι}`.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial
 
@@ -45,6 +45,7 @@ variable {ι : Type u} (K : Type u) [Field K] (Δ : LowerSet (Finset ι))
 
 /-- The `c`-graded component `D_c` of a `K`-derivation `D : Der_K(S, S)`, obtained by restricting
 `D (X v)` to monomials of multidegree `e_v + c`. -/
+@[nolint defsWithUnderscore]
 noncomputable def derivationGradedProj (c : ι → ℤ)
     (D : Derivation K (MvPolynomial ι K) (MvPolynomial ι K)) :
     Derivation K (MvPolynomial ι K) (MvPolynomial ι K) := by
@@ -134,6 +135,7 @@ lemma coeff_derivationGradedProj_monomial_of_deg (c : ι → ℤ)
 
 /-- Monomial action extracting the `c`-homogeneous component of `φ : I_Δ →_S K[Δ]`
 at `X^m ∈ I_Δ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def idealHomMonomialProj [Finite ι] (c : ι → ℤ)
     (φ : (stanleyReisnerIdeal K Δ.toSetLowerSet) →ₗ[MvPolynomial ι K]
       StanleyReisnerRing K Δ.toSetLowerSet)
@@ -278,6 +280,7 @@ private lemma sum_idealHomMonomialProj_subset [Finite ι] (c : ι → ℤ)
 
 /-- The `c`-graded component `φ_c ∈ Hom_S(I_Δ, K[Δ])_c` of any `S`-linear map
 `φ : I_Δ →_S K[Δ]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def idealHomGradedProj [Finite ι] (c : ι → ℤ)
     (φ : (stanleyReisnerIdeal K Δ.toSetLowerSet) →ₗ[MvPolynomial ι K]
       StanleyReisnerRing K Δ.toSetLowerSet) :

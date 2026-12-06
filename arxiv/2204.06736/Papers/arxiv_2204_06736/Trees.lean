@@ -61,13 +61,13 @@ structure RootedTree (N : Type u) where
   /-- The distinguished root node `x₀ ∈ N`. -/
   root : N
   /-- The directed edge relation `E ⊆ N × N`. -/
-  edge : N → N → Prop
+  edge : Set (N × N)
   /-- The root has no incoming edges. -/
-  no_parent_root : ∀ x, ¬ edge x root
+  no_parent_root : ∀ x, (x, root) ∉ edge
   /-- Every non-root node has a unique immediate predecessor (parent). -/
-  unique_parent : ∀ y, y ≠ root → ∃! x, edge x y
+  unique_parent : ∀ y, y ≠ root → ∃! x, (x, y) ∈ edge
   /-- Every node is reachable from the root in finitely many steps. -/
-  reachable : ∀ y, Relation.ReflTransGen edge root y
+  reachable : ∀ y, Relation.ReflTransGen (fun u v ↦ (u, v) ∈ edge) root y
 
 namespace RootedTree
 
@@ -76,7 +76,7 @@ variable {N : Type u} (T : RootedTree N)
 /-- An infinite path in `T`: a sequence `π` with `(π i, π (i + 1)) ∈ E` for all `i`
 (`def:tree`, `main.tex:207-208`). -/
 def IsPath (π : ωSequence N) : Prop :=
-  ∀ i : ℕ, T.edge (π i) (π (i + 1))
+  ∀ i : ℕ, (π i, π (i + 1)) ∈ T.edge
 
 /-- A fullpath in `T`: an infinite path originating at `T.root`
 (`def:tree`, `main.tex:209-210`). -/
@@ -119,8 +119,8 @@ theorem fusion_closure {γ π : ωSequence N} (hγ : T.IsPath γ) (hπ : T.IsPat
     (j : ℕ) (hmatch : π 0 = γ j) :
     T.IsPath (ωSequence.mk fun i ↦ if i < j then γ i else π (i - j)) := by
   intro i
-  change T.edge (if i < j then γ i else π (i - j))
-    (if i + 1 < j then γ (i + 1) else π (i + 1 - j))
+  change (if i < j then γ i else π (i - j),
+    if i + 1 < j then γ (i + 1) else π (i + 1 - j)) ∈ T.edge
   by_cases h1 : i + 1 < j
   · have h0 : i < j := by omega
     simp only [h0, h1, ↓reduceIte]
@@ -232,7 +232,7 @@ theorem limit_closure (πs : ℕ → ωSequence N) (steps : ℕ → ℕ)
 
 /-- The set of immediate successors (children) of node `x` in `T`. -/
 def children (x : N) : Set N :=
-  { y | T.edge x y }
+  { y | (x, y) ∈ T.edge }
 
 /-- A node `x` has branching degree `d` when its set of immediate successors has cardinality `d`
 (`def:branching-degree-of-state`, `main.tex:266-271`). -/
@@ -247,7 +247,7 @@ def HasBranchingFactor (d : ℕ) : Prop :=
 /-- A finite path of length `n` from `T.root` to `y`. -/
 private inductive HasDepth : N → ℕ → Prop
   | root : HasDepth T.root 0
-  | step {x y n} : HasDepth x n → T.edge x y → HasDepth y (n + 1)
+  | step {x y n} : HasDepth x n → (x, y) ∈ T.edge → HasDepth y (n + 1)
 
 private lemma exists_hasDepth (y : N) : ∃ n, T.HasDepth y n := by
   induction T.reachable y with
@@ -294,12 +294,12 @@ theorem depth_root : T.depth T.root = 0 :=
   T.hasDepth_unique (T.hasDepth_depth T.root) .root
 
 /-- Every directed edge increments depth by `1`. -/
-theorem edge_depth_eq {x y : N} (h : T.edge x y) : T.depth y = T.depth x + 1 :=
+theorem edge_depth_eq {x y : N} (h : (x, y) ∈ T.edge) : T.depth y = T.depth x + 1 :=
   T.hasDepth_unique (T.hasDepth_depth y) (.step (T.hasDepth_depth x) h)
 
 /-- Every directed edge respects the natural depth ordering `depth x ≤ depth y`
 (`omega-tree-def`, condition 3, `main.tex:299-302`). -/
-theorem edge_depth_le {x y : N} (h : T.edge x y) : T.depth x ≤ T.depth y := by
+theorem edge_depth_le {x y : N} (h : (x, y) ∈ T.edge) : T.depth x ≤ T.depth y := by
   rw [T.edge_depth_eq h]
   exact Nat.le_succ _
 
@@ -321,7 +321,7 @@ structure OmegaTree (N : Type u) extends RootedTree N where
   /-- Every node has at most countably many immediate successors. -/
   countable_branching : ∀ x, (toRootedTree.children x).Countable
   /-- The edge relation is serial: every node has at least one immediate successor. -/
-  serial : ∀ x, ∃ y, edge x y
+  serial : ∀ x, ∃ y, (x, y) ∈ edge
 
 namespace OmegaTree
 
@@ -331,10 +331,10 @@ variable {N : Type u} (T : OmegaTree N)
 theorem exists_path_from (x : N) : ∃ π : ωSequence N, π 0 = x ∧ T.toRootedTree.IsPath π := by
   classical
   let next : N → N := fun y ↦ Classical.choose (T.serial y)
-  have hnext : ∀ y, T.edge y (next y) := fun y ↦ Classical.choose_spec (T.serial y)
+  have hnext : ∀ y, (y, next y) ∈ T.edge := fun y ↦ Classical.choose_spec (T.serial y)
   let π : ωSequence N := ωSequence.iterate next x
   refine ⟨π, rfl, fun i ↦ ?_⟩
-  change T.edge (next^[i] x) (next^[i + 1] x)
+  change (next^[i] x, next^[i + 1] x) ∈ T.edge
   rw [Function.iterate_succ_apply']
   exact hnext _
 
@@ -343,9 +343,9 @@ theorem exists_path_from (x : N) : ∃ π : ωSequence N, π 0 = x ∧ T.toRoote
 theorem connected : T.toRootedTree.IsConnected := by
   intro x
   have hreach := T.reachable x
-  have hseg : ∀ y, Relation.ReflTransGen T.edge T.root y →
+  have hseg : ∀ y, Relation.ReflTransGen (fun u v ↦ (u, v) ∈ T.edge) T.root y →
       ∃ (l : List N) (hne : l ≠ []), l.head hne = T.root ∧ l.getLast hne = y ∧
-        ∀ i (hi : i + 1 < l.length), T.edge l[i] l[i + 1] := by
+        ∀ i (hi : i + 1 < l.length), (l[i], l[i + 1]) ∈ T.edge := by
     intro y hr
     induction hr with
     | refl =>
@@ -387,8 +387,8 @@ theorem connected : T.toRootedTree.IsConnected := by
     | nil => contradiction
     | cons a tl => simpa using hhd
   · intro i
-    change T.edge (if hi : i < l.length then l[i] else tailπ (i - m))
-      (if hi : i + 1 < l.length then l[i + 1] else tailπ (i + 1 - m))
+    change (if hi : i < l.length then l[i] else tailπ (i - m),
+      if hi : i + 1 < l.length then l[i + 1] else tailπ (i + 1 - m)) ∈ T.edge
     by_cases h1 : i + 1 < l.length
     · have h0 : i < l.length := by omega
       simp only [h0, h1, ↓reduceDIte]
@@ -489,7 +489,7 @@ def IsFullpath (π : ωSequence T.Node) : Prop :=
 /-- The underlying rooted tree induced by `T`. -/
 def toRootedTree : RootedTree T.Node where
   root := T.root
-  edge x y := ∃ k : Fin (T.deg x), y = T.child x k
+  edge := { p | ∃ k : Fin (T.deg p.1), p.2 = T.child p.1 k }
   no_parent_root x h := by
     rcases h with ⟨k, hk⟩
     have hval := congrArg Subtype.val hk
@@ -521,8 +521,8 @@ def toOmegaTree : OmegaTree T.Node where
   toRootedTree := T.toRootedTree
   countable_branching x := by
     have hsub : T.toRootedTree.children x ⊆ Set.range (T.child x) := by
-      rintro y ⟨k, rfl⟩
-      exact ⟨k, rfl⟩
+      rintro y ⟨k, hk⟩
+      exact ⟨k, hk.symm⟩
     exact (Set.countable_range (T.child x)).mono hsub
   serial x := ⟨T.child x ⟨0, T.deg_pos x⟩, ⟨⟨0, T.deg_pos x⟩, rfl⟩⟩
 
@@ -669,7 +669,7 @@ theorem regularTree_hasBranchingDegree (d : ℕ) (hd : 0 < d) (x : (regularTree 
     apply Fin.ext
     have hspec := Classical.choose_spec
       (⟨⟨k.1, by rw [regularTree_deg]; exact k.2⟩, rfl⟩ :
-        T.toRootedTree.edge x (T.child x ⟨k.1, by rw [regularTree_deg]; exact k.2⟩))
+        (x, T.child x ⟨k.1, by rw [regularTree_deg]; exact k.2⟩) ∈ T.toRootedTree.edge)
     have hval := congrArg Subtype.val hspec
     simp only [child_val] at hval
     exact List.singleton_injective (List.append_cancel_left hval).symm
@@ -684,5 +684,14 @@ theorem binaryTree_witness :
     T.root, regularTree_hasBranchingDegree 2 (by omega) T.root⟩, T.toOmegaTree.connected⟩
 
 end BranchingTree
+
+attribute [nolint defsWithUnderscore]
+  RootedTree.root RootedTree.edge RootedTree.IsPath RootedTree.IsFullpath RootedTree.paths
+  RootedTree.fullpaths RootedTree.IsConnected RootedTree.pathPrefix RootedTree.pathSuffix
+  RootedTree.segStart RootedTree.children RootedTree.HasBranchingDegree
+  RootedTree.HasBranchingFactor RootedTree.depth LabelledTree.tree LabelledTree.label
+  BranchingTree.tree BranchingTree.Node BranchingTree.root BranchingTree.deg BranchingTree.child
+  BranchingTree.IsFullpath BranchingTree.toRootedTree BranchingTree.toOmegaTree
+  BranchingTree.ancestor BranchingTree.ofPred BranchingTree.regularTree
 
 end Papers.arxiv_2204_06736

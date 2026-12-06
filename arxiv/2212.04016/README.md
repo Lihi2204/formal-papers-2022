@@ -41,8 +41,6 @@ of formal proof.
 
 ## Modules
 
-- [`Papers/arxiv_2212_04016.lean`](Papers/arxiv_2212_04016/): top-level umbrella re-exporting all
-  submodules under `namespace Papers.arxiv_2212_04016`.
 - [`Papers/arxiv_2212_04016/Defs.lean`](Papers/arxiv_2212_04016/Defs.lean): spin-to-truth bridge (`truthOfSpin`,
   `spinOfTruth`), proper `k`-CNF predicates (`IsSimpleClause`, `IsProperKClause`,
   `IsProperKCNF`), clause complement indicator `clauseIndicator`, oracle function `oracleFn`,
@@ -57,14 +55,14 @@ of formal proof.
 - [`Papers/arxiv_2212_04016/ProjectionApprox.lean`](Papers/arxiv_2212_04016/ProjectionApprox.lean): Section 3 Plancherel
   Gram matrix, equivalence of `A (Aᵀ A)⁻¹ Aᵀ ω` with `Submodule.starProjection`, least-squares
   `ℓ₂` optimality, maximal inner-product overlap, `Aᵀ ω_pmf = [1, 0, …, 0]ᵀ`, weighted expansion
-  and `1 + M 2^k` Fourier sparsity bound, unit-RHS and Plancherel scale proportionality, monotone
-  error reduction under column refinement, exact full-order convergence, and a 3-SAT non-vacuity
-  witness.
+  and `1 + M 2^k` Fourier sparsity bound, unit-RHS and Plancherel scale proportionality,
+  rank-independent basis equivalence, monotone error reduction under column refinement, exact
+  full-order convergence, and a 3-SAT non-vacuity witness.
 - [`Papers/arxiv_2212_04016/Solver.lean`](Papers/arxiv_2212_04016/Solver.lean): Section 4 formalization of Algorithms 1–3
   (`AmplificationSAT`, `MeasureBias`, `ClauseNeighbors`), positive-scale invariance and exact
   oracle recovery of `MeasureBias`, the Algorithm 2 line 219 vs line 234 witness, monotone error
-  reduction across refinement steps, solver soundness, `oraclePMF` vs `oracleFn` trajectory
-  equivalence, and an end-to-end 3-SAT witness.
+  reduction across refinement steps, solver soundness, `SolverResult.timeout` guarantees,
+  `oraclePMF` vs `oracleFn` trajectory equivalence, and an end-to-end 3-SAT witness.
 
 ## Source Correspondence (`main.tex`, `arXiv:2212.04016`)
 
@@ -78,11 +76,11 @@ of formal proof.
 | §2.2 Eq. (7) `eq:ell2bias` & Parseval (`main.tex:121-125`) | `bias2Norm`, `bias2Eucl`, `bias2Norm_eq_sum_fourierCoeff_sq`, `bias2Norm_eq_four_sum_fourierCoeff`, `bias2Eucl_eq_pow_mul_bias2Norm` |
 | §3 Eq. (8) `eq:approximation` (`main.tex:134-138, 164`) | `matrixApprox`, `colProj`, `matrixApprox_eq_colProj`, `colProj_best_l2_approx`, `matrixApprox_best_l2_approx`, `colProj_max_overlap` |
 | §3 Eqs. (9)–(10) Orthogonality & `Aᵀ ω` (`main.tex:144-152`) | `sum_clauseIndicator_mul_oracleFn`, `sum_clauseProd_mul_oracleFn`, `firstOrderMatrix_transpose_mulVec_oracleFn`, `firstOrderMatrix_transpose_mulVec_oraclePMF`, `pairOrderMatrix_transpose_mulVec_oraclePMF` |
-| §3 Plancherel Gram & Eq. (11) `eq:best_approx` (`main.tex:154-159`) | `plancherelGram`, `gram_eq_pow_mul_plancherelGram`, `plancherelGram_eq_sum_inter`, `firstOrder_matrixApprox_eq_sum`, `fourierCoeff_firstOrder_matrixApprox`, `bias1_firstOrder_matrixApprox`, `card_fourierSupport_firstOrder_matrixApprox_le`, `firstOrder_unitRHSApprox_eq_smul`, `plancherelUnitRHSApprox_eq_pow_smul` |
+| §3 Plancherel Gram & Eq. (11) `eq:best_approx` (`main.tex:154-159`) | `plancherelGram`, `gram_eq_pow_mul_plancherelGram`, `plancherelGram_eq_sum_inter`, `firstOrder_matrixApprox_eq_sum`, `fourierCoeff_firstOrder_matrixApprox`, `bias1_firstOrder_matrixApprox`, `card_fourierSupport_firstOrder_matrixApprox_le`, `firstOrder_unitRHSApprox_eq_smul`, `pairOrder_unitRHSApprox_eq_smul`, `unitRHSApprox_eq_colProj_of_basis`, `plancherelUnitRHSApprox_eq_pow_smul` |
 | §3 Higher-order Hadamard products & convergence (`main.tex:162-164`) | `fourierCoeff_hadamardProd`, `card_fourierSupport_clauseProd_le`, `hadamard_fourierCoeff_ne_pointwise_mul`, `colSubspace_pairOrderCols_mono`, `colProj_error_antitone`, `oracleFn_eq_alternating_sum_clauseProd`, `fullOrder_colProj_eq_oracleFn` |
 | §4 Algorithm 2 `MeasureBias` (`main.tex:210-235`) | `argmaxAbs`, `measureBias`, `fourierCoeff_condBit`, `card_fourierSupport_condBit_le`, `measureBias_scale_invariant`, `measureBias_bias2Eucl_eq_bias2Norm`, `measureBias_oracle_satisfies`, `measureBias_pseudocode_max_without_abs_discrepancy` |
 | §4 Algorithm 3 `ClauseNeighbors` (`main.tex:237-257`) | `unsatClauses`, `clauseNeighbors`, `unsatClauses_subset_clauseNeighbors`, `mem_clauseNeighbors_iff`, `clauseNeighbors_eq_empty_iff` |
-| §4 Algorithm 1 `AmplificationSAT` (`main.tex:166-195, 282`) | `SolverResult`, `refinePairs`, `amplificationSAT`, `amplificationSAT_step_error_antitone`, `amplificationSAT_sound`, `amplificationSAT_oraclePMF_eq_oracleFn` |
+| §4 Algorithm 1 `AmplificationSAT` (`main.tex:166-195, 282`) | `SolverResult`, `refinePairs`, `amplificationSAT`, `amplificationSAT_step_error_antitone`, `amplificationSAT_sound`, `amplificationSAT_unsat_timeout`, `amplificationSAT_timeout_one_round_eq_localSearch`, `amplificationSAT_oraclePMF_eq_oracleFn` |
 
 ## Implementation Notes
 
@@ -97,11 +95,15 @@ of formal proof.
 - **Rank-independent projection during second-order refinement (`main.tex:137, 182-187`)**: The
   explicit normal-equation formula `A (Aᵀ A)⁻¹ Aᵀ ω` (`matrixApprox`) requires linearly
   independent columns (`LinearIndependent ℝ cols`), where it coincides with `colProj`
-  (`matrixApprox_eq_colProj`). Because forming all pairs `(i, j) ∈ U × U` introduces diagonal
-  duplicates `k_i ⊙ k_i = k_i` (`clauseIndicator_hadamard_self`), symmetric pairs, and zero
-  columns for conflicting clauses (`clauseIndicator_hadamard_eq_zero_of_conflict`),
-  `amplificationSAT` uses the rank-independent orthogonal projection `colProj` onto the column
-  span (`Submodule.starProjection`), preserving monotone `ℓ₂`-error reduction unconditionally.
+  (`matrixApprox_eq_colProj`), and with `unitRHSApprox` on satisfiable proper `k`-CNF formulas
+  (`firstOrder_unitRHSApprox_eq_smul`, `pairOrder_unitRHSApprox_eq_smul`). Because forming all
+  pairs `(i, j) ∈ U × U` introduces diagonal duplicates `k_i ⊙ k_i = k_i`
+  (`clauseIndicator_hadamard_self`), symmetric pairs, and zero columns for conflicting clauses
+  (`clauseIndicator_hadamard_eq_zero_of_conflict`), `amplificationSAT` uses the rank-independent
+  orthogonal projection `colProj` onto the column span (`Submodule.starProjection`), which agrees
+  with `unitRHSApprox` on any linearly independent basis of the column space
+  (`unitRHSApprox_eq_colProj_of_basis`) while preserving monotone `ℓ₂`-error reduction
+  unconditionally.
 
 ## Formalization Notes
 
@@ -126,3 +128,22 @@ of formal proof.
    `Papers.arxiv_2212_04016.measureBias_pseudocode_max_without_abs_discrepancy` verifies on
    `f(s) = -χ_{0}(s) - (1/4) χ_{1}(s)` that maximizing raw `f̂({i})` selects the weaker coordinate
    `1` (`-1/4 > -1`) while maximizing `|f̂({i})|` selects coordinate `0` (`1 > 1/4`).
+
+3. **Deterministic and rank-independent modeling of Algorithm 1 `AmplificationSAT`
+   (`main.tex:166-195, 282`, `arXiv:2212.04016`)**:
+   - *Rank-independent projection & UNSAT target*: `amplificationSAT` uses the orthogonal
+     projection `colProj (pairOrderCols k φ pairs) target` rather than the literal matrix inverse
+     `A (Aᵀ A)⁻¹ e₀`, because `U ×ˢ U` immediately creates linearly dependent columns; on
+     satisfiable proper `k`-CNF formulas with `target = oraclePMF` (or `oracleFn`), `colProj`
+     agrees with `unitRHSApprox` on any linearly independent basis of the column span
+     (`pairOrder_unitRHSApprox_eq_smul`, `unitRHSApprox_eq_colProj_of_basis`,
+     `amplificationSAT_oraclePMF_eq_oracleFn`). When `φ` is unsatisfiable and
+     `target = oraclePMF k φ` (`= 0`), `colProj` projects `0` rather than solving the heuristic
+     unit-RHS system, and `amplificationSAT_unsat_timeout` guarantees termination with
+     `SolverResult.timeout`.
+   - *Deterministic schedule & timeout return*: Wall-clock timeout `T_timeout` and uniform random
+     clause sampling `p = rand{0, ..., M-1}` (`main.tex:178, 181`) are modeled deterministically
+     via a round budget `maxRounds : ℕ` and fallback schedule `fallback : ℕ → Option (Fin φ.length)`.
+     After at least one refinement round, round-budget expiration returns
+     `SolverResult.timeout candFinal` (`s_final` from `LocalSearch`, matching `main.tex:191-193`
+     and verified by `amplificationSAT_timeout_one_round_eq_localSearch`).

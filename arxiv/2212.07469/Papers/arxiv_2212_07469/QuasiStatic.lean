@@ -220,14 +220,15 @@ private lemma quasi_static_upper_step {ℓ : ℝ → ℝ} [IsSingleNeuronLoss �
   by_cases hs0 : s = 0
   · have hx0 : x = 0 := (mul_eq_zero.mp hs0).resolve_right hy_pos.ne'
     have hx'0 : x' = 0 := by
-      change gdStepX ℓ η x y = 0; rw [gdStepX_def, hx0, zero_mul, deriv_zero_eq_zero]; ring
+      dsimp [x']; rw [gdX_succ, gdStepX_def]
+      change x - η * deriv ℓ (x * y) * y = 0; rw [hx0, zero_mul, deriv_zero_eq_zero]; ring
     rw [show s' = 0 by dsimp [s']; rw [hx'0, zero_mul], abs_zero, Real.zero_rpow hb0.ne']
     exact mul_nonneg hC_pos.le hd'_pos.le
   · have hs_pos : 0 < |s| := abs_pos.mpr hs0; have hx0 : x ≠ 0 := left_ne_zero_of_mul hs0
     obtain ⟨hr_lb, hr_ub⟩ := hsec s hs0 hs_M; set r := deriv ℓ s / s
     have hηy2 : η * y ^ 2 = 2 + δ := by dsimp [δ, y]; rw [gdDelta_def]; ring
     have hx'_eq : x' = (1 - η * y ^ 2 * r) * x := by
-      change gdStepX ℓ η x y = _; rw [gdStepX_def]
+      dsimp [x']; rw [gdX_succ, gdStepX_def]; change x - η * deriv ℓ (x * y) * y = _
       have : η * y ^ 2 * r * x = η * deriv ℓ s * y := by dsimp [r, s]; field_simp [hx0, hy_pos.ne']
       linarith
     have hs'_le : |s'| ≤ |1 - η * y ^ 2 * r| * |s| := by

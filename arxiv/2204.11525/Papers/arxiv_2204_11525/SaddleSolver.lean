@@ -92,6 +92,11 @@ structure SaddleParam where
   a0 : ℕ
 deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] SaddleParam.m SaddleParam.n SaddleParam.A SaddleParam.B
+  SaddleParam.At SaddleParam.L SaddleParam.K SaddleParam.Ay SaddleParam.By SaddleParam.xA
+  SaddleParam.xB SaddleParam.xAy SaddleParam.xBy SaddleParam.active SaddleParam.a0
+  instDecidableEqSaddleParam instDecidableEqSaddleParam.decEq
+
 /-- Mutable state of the masked integer-grid Rounded Regret Matching loop. -/
 @[ext]
 structure SaddleState where
@@ -107,8 +112,12 @@ structure SaddleState where
   valSum : ℤ
 deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] SaddleState.R SaddleState.xCount SaddleState.yCount
+  SaddleState.uSum SaddleState.valSum instDecidableEqSaddleState instDecidableEqSaddleState.decEq
+
 /-- Scaled integer payoff `φ_a(k, l) = (D * L^2) * Φ_a(e_k, e_l)` for constraint `a < m + n`
 against pure strategy pair `(k, l)`. -/
+@[nolint defsWithUnderscore]
 def saddlePhi (P : SaddleParam) (k l a : ℕ) : ℤ :=
   if a < P.m then
     P.L * P.L * rowEntry P.A a l - P.L * P.xA.getD l 0 - P.L * P.Ay.getD k 0 + P.xAy
@@ -117,6 +126,7 @@ def saddlePhi (P : SaddleParam) (k l a : ℕ) : ℤ :=
 
 /-- Rounded Regret Matching dual distribution `u_t` on grid `1 / K`, masked to `P.active` and
 putting any rounding remainder (or full weight when `Psum = 0`) on the active index `P.a0`. -/
+@[nolint defsWithUnderscore]
 def saddleDualDist (P : SaddleParam) (R : List ℤ) : List ℤ :=
   let N := P.m + P.n
   let Rpos := (List.range N).map fun a =>
@@ -130,6 +140,7 @@ def saddleDualDist (P : SaddleParam) (R : List ℤ) : List ℤ :=
     (List.range N).map fun a => if a = P.a0 then q.getD a 0 + rem else q.getD a 0
 
 /-- Separable row-player scores for choosing `k < P.m` against dual weights `u`. -/
+@[nolint defsWithUnderscore]
 def saddleRowScores (P : SaddleParam) (u : List ℤ) : List ℤ :=
   let uI := u.take P.m
   let uJ := u.drop P.m
@@ -140,6 +151,7 @@ def saddleRowScores (P : SaddleParam) (u : List ℤ) : List ℤ :=
       P.L * sI * P.Ay.getD k 0 - P.L * sJ * P.By.getD k 0
 
 /-- Separable column-player scores for choosing `l < P.n` against dual weights `u`. -/
+@[nolint defsWithUnderscore]
 def saddleColScores (P : SaddleParam) (u : List ℤ) : List ℤ :=
   let uI := u.take P.m
   let uJ := u.drop P.m
@@ -151,6 +163,7 @@ def saddleColScores (P : SaddleParam) (u : List ℤ) : List ℤ :=
 
 /-- One round of masked integer-grid Rounded Regret Matching vs. exact separable pure best
 response. -/
+@[nolint defsWithUnderscore]
 def saddleStep (P : SaddleParam) (st : SaddleState) : SaddleState :=
   let N := P.m + P.n
   let u := saddleDualDist P st.R
@@ -169,6 +182,7 @@ def saddleStep (P : SaddleParam) (st : SaddleState) : SaddleState :=
   { R := R', xCount := xCount', yCount := yCount', uSum := uSum', valSum := st.valSum + vt }
 
 /-- Initial state of the inner saddle-point solver (all zeros). -/
+@[nolint defsWithUnderscore]
 def saddleInit (P : SaddleParam) : SaddleState :=
   { R := List.replicate (P.m + P.n) 0
     xCount := List.replicate P.m 0
@@ -177,11 +191,13 @@ def saddleInit (P : SaddleParam) : SaddleState :=
     valSum := 0 }
 
 /-- Run `T` rounds of masked integer-grid Rounded Regret Matching. -/
+@[nolint defsWithUnderscore]
 def solveSaddleInt (P : SaddleParam) (T : ℕ) : SaddleState :=
   (saddleStep P)^[T] (saddleInit P)
 
 /-- Total cumulative scaled payoff of constraint `a` evaluated on play counts `(xCount, yCount)`
 over `t` rounds. -/
+@[nolint defsWithUnderscore]
 def saddlePhiCount (P : SaddleParam) (t : ℕ) (xCount yCount : List ℤ) (a : ℕ) : ℤ :=
   if a < P.m then
     P.L * P.L * ListMatrix.dotProduct P.n (P.A.getD a []) yCount -
@@ -217,6 +233,7 @@ structure SaddleValidParam (P : SaddleParam) (S : ℤ) : Prop where
   ha0_act : P.active.getD P.a0 false = true
 
 /-- Quadratic positive-regret potential `Ψ(R) = ∑_{a < N} (max R[a] 0)^2`. -/
+@[nolint defsWithUnderscore]
 def saddlePotential (N : ℕ) (R : List ℤ) : ℤ :=
   ((List.range N).map fun a => (max (R.getD a 0) 0) ^ 2).sum
 
@@ -269,7 +286,7 @@ theorem saddlePhi_eq (P : SaddleParam) (k l a : ℕ) :
       else
         P.L * P.L * rowEntry P.B k (a - P.m) - P.L * P.By.getD k 0 -
           P.L * P.xB.getD l 0 + P.xBy := by
-  rw [saddlePhi]
+  cases P; rw [saddlePhi]
 
 /-- Equation lemma for `saddlePhiCount`. -/
 theorem saddlePhiCount_eq (P : SaddleParam) (t : ℕ) (xCount yCount : List ℤ) (a : ℕ) :
@@ -317,7 +334,7 @@ theorem saddleRowScores_eq (P : SaddleParam) (u : List ℤ) :
         P.L * P.L * ListMatrix.dotProduct P.n (P.B.getD k []) (u.drop P.m) -
           P.L * (u.take P.m).sum * P.Ay.getD k 0 -
           P.L * (u.drop P.m).sum * P.By.getD k 0 := by
-  rw [saddleRowScores]
+  cases P; rw [saddleRowScores]
 
 /-- Equation lemma for `saddleColScores`. -/
 theorem saddleColScores_eq (P : SaddleParam) (u : List ℤ) :
@@ -326,7 +343,7 @@ theorem saddleColScores_eq (P : SaddleParam) (u : List ℤ) :
         P.L * P.L * ListMatrix.dotProduct P.m (P.At.getD l []) (u.take P.m) -
           P.L * (u.take P.m).sum * P.xA.getD l 0 -
           P.L * (u.drop P.m).sum * P.xB.getD l 0 := by
-  rw [saddleColScores]
+  cases P; rw [saddleColScores]
 
 /-- Equation lemma for `saddleStep`. -/
 theorem saddleStep_eq (P : SaddleParam) (st : SaddleState) :

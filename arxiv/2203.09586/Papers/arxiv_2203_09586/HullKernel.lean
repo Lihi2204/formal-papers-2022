@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Themba Dube, Amartya Goswami, "Ideal
-   spaces: An extension of structure spaces of rings", arXiv:2203.09586,
+   spaces: An extension of structure spaces of rings", arXiv:2203.09586v2,
    https://arxiv.org/abs/2203.09586, DOI: https://doi.org/10.1142/s0219498823502456. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Mathlib.Topology.Order.HullKernel
 /-!
 # Hull-Kernel Maps, Named Spectra, and Ideal Spaces
 
-Foundational module (inside `namespace Papers.«arxiv-2203.09586»`, proved under standard Lean
+Foundational module (inside `namespace Papers.arxiv_2203_09586`, proved under standard Lean
 axioms) for *Ideal spaces: An extension of structure spaces of rings* by Themba Dube and Amartya
 Goswami (`arXiv:2203.09586v2`, `hull-kernel.tex`), covering the fifteen named
 spectra of the Introduction, the carrier `IdealSpace X`, the hull-kernel maps and `X`-radical of
@@ -28,7 +28,7 @@ homeomorphisms with `PrimeSpectrum R` and `MaximalSpectrum R`.
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2203.09586»` under `IdealSpace`:
+All declarations reside in `namespace Papers.arxiv_2203_09586` under `IdealSpace`:
 
 - **Named spectra**: `IdealSpace.primeIdeals`, `IdealSpace.maximalIdeals`,
   `IdealSpace.properIdeals`, `IdealSpace.radicalIdeals`, `IdealSpace.minimalIdeals`,
@@ -110,7 +110,7 @@ $\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb
 (`not_hull_subset_hull_iff_le_vonNeumannRegular_zmod2Prod`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_09586
 
@@ -134,56 +134,56 @@ section NamedSpectra
 variable (R : Type*) [CommRing R]
 
 /-- The spectrum $\mathtt{Spc}(R)$ of all prime ideals of `R`. -/
-def primeIdeals : Set (Ideal R) := {I : Ideal R | I.IsPrime}
+@[expose] def primeIdeals : Set (Ideal R) := {I : Ideal R | I.IsPrime}
 /-- The spectrum $\mathtt{Max}(R)$ of all maximal ideals of `R`. -/
-def maximalIdeals : Set (Ideal R) := {I : Ideal R | I.IsMaximal}
+@[expose] def maximalIdeals : Set (Ideal R) := {I : Ideal R | I.IsMaximal}
 /-- The spectrum $\mathtt{Prp}(R)$ of all proper ideals of `R`. -/
-def properIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤}
+@[expose] def properIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤}
 /-- The spectrum $\mathtt{Rad}(R)$ of all proper radical ideals of `R`. -/
-def radicalIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤ ∧ I.IsRadical}
+@[expose] def radicalIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤ ∧ I.IsRadical}
 /-- The spectrum $\mathtt{Min}(R)$ of all proper minimal (nonzero) ideals of `R`. -/
-def minimalIdeals : Set (Ideal R) := {I : Ideal R | IsAtom I ∧ I ≠ ⊤}
+@[expose] def minimalIdeals : Set (Ideal R) := {I : Ideal R | IsAtom I ∧ I ≠ ⊤}
 /-- The spectrum $\mathtt{Spn}(R)$ of all minimal prime ideals of `R`. -/
-def minimalPrimeIdeals : Set (Ideal R) := minimalPrimes R
+@[expose] def minimalPrimeIdeals : Set (Ideal R) := minimalPrimes R
 /-- The spectrum $\mathtt{Prm}(R)$ of all primary ideals of `R`. -/
-def primaryIdeals : Set (Ideal R) := {I : Ideal R | I.IsPrimary}
+@[expose] def primaryIdeals : Set (Ideal R) := {I : Ideal R | I.IsPrimary}
 /-- The spectrum $\mathtt{Nil}(R)$ of all proper nil ideals of `R`. -/
-def nilIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤ ∧ ∀ x ∈ I, IsNilpotent x}
+@[expose] def nilIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤ ∧ ∀ x ∈ I, IsNilpotent x}
 /-- The spectrum $\mathtt{Nip}(R)$ of all proper nilpotent ideals of `R`. -/
-def nilpotentIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤ ∧ IsNilpotent I}
+@[expose] def nilpotentIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤ ∧ IsNilpotent I}
 /-- The spectrum $\mathtt{Irr}(R)$ of all irreducible (inf-irreducible) ideals of `R`. -/
-def irreducibleIdeals : Set (Ideal R) := {I : Ideal R | InfIrred I}
+@[expose] def irreducibleIdeals : Set (Ideal R) := {I : Ideal R | InfIrred I}
 /-- The spectrum $\mathtt{Irc}(R)$ of all completely irreducible ideals of `R`. -/
-def completelyIrreducibleIdeals : Set (Ideal R) :=
+@[expose] def completelyIrreducibleIdeals : Set (Ideal R) :=
   {I : Ideal R | I ≠ ⊤ ∧ ∀ S : Set (Ideal R), sInf S = I → I ∈ S}
 /-- The spectrum $\mathtt{Prn}(R)$ of all proper principal ideals of `R`. -/
-def principalIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤ ∧ I.IsPrincipal}
+@[expose] def principalIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤ ∧ I.IsPrincipal}
 /-- The spectrum $\mathtt{Reg}(R)$ of all proper regular ideals of `R`. -/
-def regularIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤ ∧ ∃ x ∈ I, IsRegular x}
+@[expose] def regularIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤ ∧ ∃ x ∈ I, IsRegular x}
 /-- The spectrum $\mathtt{Fgn}(R)$ of all proper finitely generated ideals of `R`. -/
-def fgIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤ ∧ I.FG}
+@[expose] def fgIdeals : Set (Ideal R) := {I : Ideal R | I ≠ ⊤ ∧ I.FG}
 /-- The spectrum $\mathtt{Irs}(R)$ of all strongly irreducible (inf-prime) ideals of `R`. -/
-def stronglyIrreducibleIdeals : Set (Ideal R) := {I : Ideal R | InfPrime I}
+@[expose] def stronglyIrreducibleIdeals : Set (Ideal R) := {I : Ideal R | InfPrime I}
 
-lemma primeIdeals_def : primeIdeals R = {I : Ideal R | I.IsPrime} := rfl
-lemma maximalIdeals_def : maximalIdeals R = {I : Ideal R | I.IsMaximal} := rfl
-lemma properIdeals_def : properIdeals R = {I : Ideal R | I ≠ ⊤} := rfl
-lemma radicalIdeals_def : radicalIdeals R = {I : Ideal R | I ≠ ⊤ ∧ I.IsRadical} := rfl
-lemma minimalIdeals_def : minimalIdeals R = {I : Ideal R | IsAtom I ∧ I ≠ ⊤} := rfl
-lemma minimalPrimeIdeals_def : minimalPrimeIdeals R = minimalPrimes R := rfl
-lemma primaryIdeals_def : primaryIdeals R = {I : Ideal R | I.IsPrimary} := rfl
-lemma nilIdeals_def : nilIdeals R = {I : Ideal R | I ≠ ⊤ ∧ ∀ x ∈ I, IsNilpotent x} := rfl
-lemma nilpotentIdeals_def : nilpotentIdeals R = {I : Ideal R | I ≠ ⊤ ∧ IsNilpotent I} := rfl
-lemma irreducibleIdeals_def : irreducibleIdeals R = {I : Ideal R | InfIrred I} := rfl
+lemma primeIdeals_def : primeIdeals R = {I : Ideal R | I.IsPrime} := by rfl
+lemma maximalIdeals_def : maximalIdeals R = {I : Ideal R | I.IsMaximal} := by rfl
+lemma properIdeals_def : properIdeals R = {I : Ideal R | I ≠ ⊤} := by rfl
+lemma radicalIdeals_def : radicalIdeals R = {I : Ideal R | I ≠ ⊤ ∧ I.IsRadical} := by rfl
+lemma minimalIdeals_def : minimalIdeals R = {I : Ideal R | IsAtom I ∧ I ≠ ⊤} := by rfl
+lemma minimalPrimeIdeals_def : minimalPrimeIdeals R = minimalPrimes R := by rfl
+lemma primaryIdeals_def : primaryIdeals R = {I : Ideal R | I.IsPrimary} := by rfl
+lemma nilIdeals_def : nilIdeals R = {I : Ideal R | I ≠ ⊤ ∧ ∀ x ∈ I, IsNilpotent x} := by rfl
+lemma nilpotentIdeals_def : nilpotentIdeals R = {I : Ideal R | I ≠ ⊤ ∧ IsNilpotent I} := by rfl
+lemma irreducibleIdeals_def : irreducibleIdeals R = {I : Ideal R | InfIrred I} := by rfl
 lemma completelyIrreducibleIdeals_def :
     completelyIrreducibleIdeals R =
-      {I : Ideal R | I ≠ ⊤ ∧ ∀ S : Set (Ideal R), sInf S = I → I ∈ S} := rfl
-lemma principalIdeals_def : principalIdeals R = {I : Ideal R | I ≠ ⊤ ∧ I.IsPrincipal} := rfl
+      {I : Ideal R | I ≠ ⊤ ∧ ∀ S : Set (Ideal R), sInf S = I → I ∈ S} := by rfl
+lemma principalIdeals_def : principalIdeals R = {I : Ideal R | I ≠ ⊤ ∧ I.IsPrincipal} := by rfl
 lemma regularIdeals_def :
-    regularIdeals R = {I : Ideal R | I ≠ ⊤ ∧ ∃ x ∈ I, IsRegular x} := rfl
-lemma fgIdeals_def : fgIdeals R = {I : Ideal R | I ≠ ⊤ ∧ I.FG} := rfl
+    regularIdeals R = {I : Ideal R | I ≠ ⊤ ∧ ∃ x ∈ I, IsRegular x} := by rfl
+lemma fgIdeals_def : fgIdeals R = {I : Ideal R | I ≠ ⊤ ∧ I.FG} := by rfl
 lemma stronglyIrreducibleIdeals_def :
-    stronglyIrreducibleIdeals R = {I : Ideal R | InfPrime I} := rfl
+    stronglyIrreducibleIdeals R = {I : Ideal R | InfPrime I} := by rfl
 
 variable {R}
 
@@ -191,28 +191,28 @@ variable {R}
 @[simp, grind =] theorem mem_maximalIdeals {I : Ideal R} :
     I ∈ maximalIdeals R ↔ I.IsMaximal := Iff.rfl
 @[simp, grind =] theorem mem_properIdeals {I : Ideal R} : I ∈ properIdeals R ↔ I ≠ ⊤ := Iff.rfl
-@[simp, grind =] theorem mem_radicalIdeals {I : Ideal R} :
+@[grind =] theorem mem_radicalIdeals {I : Ideal R} :
     I ∈ radicalIdeals R ↔ I ≠ ⊤ ∧ I.IsRadical := Iff.rfl
-@[simp, grind =] theorem mem_minimalIdeals {I : Ideal R} :
+@[grind =] theorem mem_minimalIdeals {I : Ideal R} :
     I ∈ minimalIdeals R ↔ IsAtom I ∧ I ≠ ⊤ := Iff.rfl
 @[simp, grind =] theorem mem_minimalPrimeIdeals {I : Ideal R} :
     I ∈ minimalPrimeIdeals R ↔ IsMinimalPrime I := Iff.rfl
 @[simp, grind =] theorem mem_primaryIdeals {I : Ideal R} :
     I ∈ primaryIdeals R ↔ I.IsPrimary := Iff.rfl
-@[simp, grind =] theorem mem_nilIdeals {I : Ideal R} :
+@[grind =] theorem mem_nilIdeals {I : Ideal R} :
     I ∈ nilIdeals R ↔ I ≠ ⊤ ∧ ∀ x ∈ I, IsNilpotent x := Iff.rfl
-@[simp, grind =] theorem mem_nilpotentIdeals {I : Ideal R} :
+@[grind =] theorem mem_nilpotentIdeals {I : Ideal R} :
     I ∈ nilpotentIdeals R ↔ I ≠ ⊤ ∧ IsNilpotent I := Iff.rfl
 @[simp, grind =] theorem mem_irreducibleIdeals {I : Ideal R} :
     I ∈ irreducibleIdeals R ↔ InfIrred I := Iff.rfl
-@[simp, grind =] theorem mem_completelyIrreducibleIdeals {I : Ideal R} :
+@[grind =] theorem mem_completelyIrreducibleIdeals {I : Ideal R} :
     I ∈ completelyIrreducibleIdeals R ↔
       I ≠ ⊤ ∧ ∀ S : Set (Ideal R), sInf S = I → I ∈ S := Iff.rfl
-@[simp, grind =] theorem mem_principalIdeals {I : Ideal R} :
+@[grind =] theorem mem_principalIdeals {I : Ideal R} :
     I ∈ principalIdeals R ↔ I ≠ ⊤ ∧ I.IsPrincipal := Iff.rfl
-@[simp, grind =] theorem mem_regularIdeals {I : Ideal R} :
+@[grind =] theorem mem_regularIdeals {I : Ideal R} :
     I ∈ regularIdeals R ↔ I ≠ ⊤ ∧ ∃ x ∈ I, IsRegular x := Iff.rfl
-@[simp, grind =] theorem mem_fgIdeals {I : Ideal R} : I ∈ fgIdeals R ↔ I ≠ ⊤ ∧ I.FG := Iff.rfl
+@[grind =] theorem mem_fgIdeals {I : Ideal R} : I ∈ fgIdeals R ↔ I ≠ ⊤ ∧ I.FG := Iff.rfl
 @[simp, grind =] theorem mem_stronglyIrreducibleIdeals {I : Ideal R} :
     I ∈ stronglyIrreducibleIdeals R ↔ InfPrime I := Iff.rfl
 
@@ -349,23 +349,23 @@ def equivSubtype : IdealSpace X ≃ X where
   right_inv _ := rfl
 
 @[simp, grind =] theorem equivSubtype_apply (s : IdealSpace X) :
-    (equivSubtype s : Ideal R) = s.asIdeal := rfl
+    (equivSubtype s : Ideal R) = s.asIdeal := by rfl
 @[simp, grind =] theorem equivSubtype_symm_apply (s : X) :
-    (equivSubtype.symm s).asIdeal = s.1 := rfl
+    (equivSubtype.symm s).asIdeal = s.1 := by rfl
 
 variable (X) in
 /-- The hull map $\mathtt{h}(\mathfrak{a}) = \{\mathfrak{s} \in \mathtt{X}(R) \mid
 \mathfrak{a} \subseteq \mathfrak{s}\}$. -/
-def hull (a : Ideal R) : Set (IdealSpace X) := {s | a ≤ s.asIdeal}
+@[expose] def hull (a : Ideal R) : Set (IdealSpace X) := {s | a ≤ s.asIdeal}
 variable (X) in
-lemma hull_def (a : Ideal R) : hull X a = {s | a ≤ s.asIdeal} := rfl
+lemma hull_def (a : Ideal R) : hull X a = {s | a ≤ s.asIdeal} := by rfl
 @[simp, grind =] theorem mem_hull {a : Ideal R} {s : IdealSpace X} :
     s ∈ hull X a ↔ a ≤ s.asIdeal := Iff.rfl
 
 /-- The kernel map $\mathtt{k}(S) = \bigcap_{\mathfrak{s} \in S} \mathfrak{s}$ for a subset
 `S` of `IdealSpace X`. -/
-def kernel (S : Set (IdealSpace X)) : Ideal R := sInf (asIdeal '' S)
-lemma kernel_def (S : Set (IdealSpace X)) : kernel S = sInf (asIdeal '' S) := rfl
+@[expose] def kernel (S : Set (IdealSpace X)) : Ideal R := sInf (asIdeal '' S)
+lemma kernel_def (S : Set (IdealSpace X)) : kernel S = sInf (asIdeal '' S) := by rfl
 @[simp, grind =] theorem mem_kernel {S : Set (IdealSpace X)} {r : R} :
     r ∈ kernel S ↔ ∀ s ∈ S, r ∈ s.asIdeal := by rw [kernel_def, Ideal.mem_sInf]; simp
 @[simp, grind =] theorem le_kernel_iff {S : Set (IdealSpace X)} {a : Ideal R} :
@@ -379,32 +379,32 @@ theorem kernel_le_asIdeal {S : Set (IdealSpace X)} {s : IdealSpace X} (hs : s �
 variable (X)
 
 /-- The composite hull-kernel operator $\mathtt{hk}(S) = \mathtt{h}(\mathtt{k}(S))$. -/
-def hullKernel (S : Set (IdealSpace X)) : Set (IdealSpace X) := hull X (kernel S)
-lemma hullKernel_def (S : Set (IdealSpace X)) : hullKernel X S = hull X (kernel S) := rfl
+@[expose] def hullKernel (S : Set (IdealSpace X)) : Set (IdealSpace X) := hull X (kernel S)
+lemma hullKernel_def (S : Set (IdealSpace X)) : hullKernel X S = hull X (kernel S) := by rfl
 @[simp, grind =] theorem mem_hullKernel {S : Set (IdealSpace X)} {s : IdealSpace X} :
     s ∈ hullKernel X S ↔ kernel S ≤ s.asIdeal := Iff.rfl
 
 /-- The `X`-radical $\sqrt[X]{\mathfrak{a}} = \mathtt{k}(\mathtt{h}(\mathfrak{a}))$ of an ideal
 `a` relative to a spectrum `X`. -/
 def xRadical (a : Ideal R) : Ideal R := kernel (hull X a)
-lemma xRadical_def (a : Ideal R) : xRadical X a = kernel (hull X a) := rfl
+lemma xRadical_def (a : Ideal R) : xRadical X a = kernel (hull X a) := by rfl
 @[simp, grind =] theorem mem_xRadical {a : Ideal R} {r : R} :
     r ∈ xRadical X a ↔ ∀ s : IdealSpace X, a ≤ s.asIdeal → r ∈ s.asIdeal := by simp [xRadical_def]
 
 /-- The collection $\mathcal{C}_{\mathtt{h}} = \mathcal{S}_{\mathtt{h}} =
 \{\mathtt{h}(\mathfrak{a}) \mid \mathfrak{a} \in \mathtt{Idl}(R)\}$ of subbasic closed hulls. -/
-def subbasicCloseds : Set (Set (IdealSpace X)) := Set.range (hull X)
-lemma subbasicCloseds_def : subbasicCloseds X = Set.range (hull X) := rfl
-@[simp, grind =] theorem mem_subbasicCloseds_iff {A : Set (IdealSpace X)} :
+@[expose] def subbasicCloseds : Set (Set (IdealSpace X)) := Set.range (hull X)
+lemma subbasicCloseds_def : subbasicCloseds X = Set.range (hull X) := by rfl
+@[grind =] theorem mem_subbasicCloseds_iff {A : Set (IdealSpace X)} :
     A ∈ subbasicCloseds X ↔ ∃ a : Ideal R, hull X a = A := Iff.rfl
 /-- Every hull `hull X a` belongs to `subbasicCloseds X`. -/
 theorem hull_mem_subbasicCloseds (a : Ideal R) : hull X a ∈ subbasicCloseds X := ⟨a, rfl⟩
 
 /-- The collection $\mathcal{C}_{\mathtt{hk}} = \{\mathtt{hk}(S) \mid S \subseteq
 \mathtt{X}(R)\}$ of all hull-kernel closures in `IdealSpace X`. -/
-def hullKernelCloseds : Set (Set (IdealSpace X)) := Set.range (hullKernel X)
-lemma hullKernelCloseds_def : hullKernelCloseds X = Set.range (hullKernel X) := rfl
-@[simp, grind =] theorem mem_hullKernelCloseds_iff {A : Set (IdealSpace X)} :
+@[expose] def hullKernelCloseds : Set (Set (IdealSpace X)) := Set.range (hullKernel X)
+lemma hullKernelCloseds_def : hullKernelCloseds X = Set.range (hullKernel X) := by rfl
+@[grind =] theorem mem_hullKernelCloseds_iff {A : Set (IdealSpace X)} :
     A ∈ hullKernelCloseds X ↔ ∃ S : Set (IdealSpace X), hullKernel X S = A := Iff.rfl
 /-- Every hull-kernel closure `hullKernel X S` belongs to `hullKernelCloseds X`. -/
 theorem hullKernel_mem_hullKernelCloseds (S : Set (IdealSpace X)) :
@@ -412,11 +412,11 @@ theorem hullKernel_mem_hullKernelCloseds (S : Set (IdealSpace X)) :
 
 /-- The collection $\mathcal{B}_{\mathtt{h}}$ of finite unions of subbasic closed hulls in
 `IdealSpace X`. -/
-def basicCloseds : Set (Set (IdealSpace X)) :=
+@[expose] def basicCloseds : Set (Set (IdealSpace X)) :=
   {A | ∃ s : Finset (Ideal R), A = ⋃ a ∈ s, hull X a}
 lemma basicCloseds_def :
-    basicCloseds X = {A | ∃ s : Finset (Ideal R), A = ⋃ a ∈ s, hull X a} := rfl
-@[simp, grind =] theorem mem_basicCloseds_iff {A : Set (IdealSpace X)} :
+    basicCloseds X = {A | ∃ s : Finset (Ideal R), A = ⋃ a ∈ s, hull X a} := by rfl
+@[grind =] theorem mem_basicCloseds_iff {A : Set (IdealSpace X)} :
     A ∈ basicCloseds X ↔ ∃ s : Finset (Ideal R), A = ⋃ a ∈ s, hull X a := Iff.rfl
 /-- Every subbasic closed hull belongs to `basicCloseds X`. -/
 theorem subbasicCloseds_subset_basicCloseds : subbasicCloseds X ⊆ basicCloseds X := by
@@ -469,7 +469,7 @@ complements `compl '' ℬ` is a topological basis for `Y`. -/
 def IsClosedBasis (ℬ : Set (Set Y)) : Prop :=
   TopologicalSpace.IsTopologicalBasis (compl '' ℬ)
 lemma isClosedBasis_def (ℬ : Set (Set Y)) :
-    IsClosedBasis ℬ = TopologicalSpace.IsTopologicalBasis (compl '' ℬ) := rfl
+    IsClosedBasis ℬ = TopologicalSpace.IsTopologicalBasis (compl '' ℬ) := by rfl
 
 @[grind =] theorem isClosedBasis_iff {ℬ : Set (Set Y)} :
     IsClosedBasis ℬ ↔ TopologicalSpace.IsTopologicalBasis (compl '' ℬ) := Iff.rfl
@@ -538,7 +538,7 @@ instance instTopologicalSpace {X : Set (Ideal R)} : TopologicalSpace (IdealSpace
 
 lemma instTopologicalSpace_def (X : Set (Ideal R)) :
     (instTopologicalSpace : TopologicalSpace (IdealSpace X)) =
-      TopologicalSpace.generateFrom {U | ∃ a : Ideal R, U = (hull X a)ᶜ} := rfl
+      TopologicalSpace.generateFrom {U | ∃ a : Ideal R, U = (hull X a)ᶜ} := by rfl
 
 /-- The complement of every hull `hull X a` is open in `IdealSpace X`. -/
 theorem isOpen_compl_hull (X : Set (Ideal R)) (a : Ideal R) : IsOpen (hull X a)ᶜ :=
@@ -604,7 +604,7 @@ theorem isClosed_iff_eq_sInter_basicCloseds {X : Set (Ideal R)} {C : Set (IdealS
 variable (R) in
 /-- Canonical homeomorphism between `IdealSpace (primeIdeals R)` and Mathlib's
 `PrimeSpectrum R`. -/
-def homeomorphPrimeSpectrum : IdealSpace (primeIdeals R) ≃ₜ PrimeSpectrum R where
+@[expose] def homeomorphPrimeSpectrum : IdealSpace (primeIdeals R) ≃ₜ PrimeSpectrum R where
   toFun s := ⟨s.asIdeal, s.mem⟩
   invFun p := ⟨p.asIdeal, p.isPrime⟩
   left_inv _ := rfl
@@ -628,9 +628,9 @@ def homeomorphPrimeSpectrum : IdealSpace (primeIdeals R) ≃ₜ PrimeSpectrum R 
     rw [hpre]; exact PrimeSpectrum.isClosed_zeroLocus (a : Set R)
 
 @[simp, grind =] theorem homeomorphPrimeSpectrum_apply_asIdeal (s : IdealSpace (primeIdeals R)) :
-    (homeomorphPrimeSpectrum R s).asIdeal = s.asIdeal := rfl
+    (homeomorphPrimeSpectrum R s).asIdeal = s.asIdeal := by rfl
 @[simp, grind =] theorem homeomorphPrimeSpectrum_symm_apply_asIdeal (p : PrimeSpectrum R) :
-    ((homeomorphPrimeSpectrum R).symm p).asIdeal = p.asIdeal := rfl
+    ((homeomorphPrimeSpectrum R).symm p).asIdeal = p.asIdeal := by rfl
 
 variable (R) in
 /-- Canonical homeomorphism between `IdealSpace (maximalIdeals R)` and Mathlib's
@@ -662,9 +662,9 @@ def homeomorphMaximalSpectrum : IdealSpace (maximalIdeals R) ≃ₜ MaximalSpect
 
 @[simp, grind =] theorem homeomorphMaximalSpectrum_apply_asIdeal
     (s : IdealSpace (maximalIdeals R)) :
-    (homeomorphMaximalSpectrum R s).asIdeal = s.asIdeal := rfl
+    (homeomorphMaximalSpectrum R s).asIdeal = s.asIdeal := by rfl
 @[simp, grind =] theorem homeomorphMaximalSpectrum_symm_apply_asIdeal (m : MaximalSpectrum R) :
-    ((homeomorphMaximalSpectrum R).symm m).asIdeal = m.asIdeal := rfl
+    ((homeomorphMaximalSpectrum R).symm m).asIdeal = m.asIdeal := by rfl
 
 end Topology
 
@@ -690,7 +690,7 @@ theorem subset_hull_iff_le_kernel {X : Set (Ideal R)} {S : Set (IdealSpace X)} {
 def hullKernelClosureOp (X : Set (Ideal R)) : ClosureOperator (Set (IdealSpace X)) :=
   (gc X).closureOperator
 @[simp, grind =] theorem hullKernelClosureOp_apply (X : Set (Ideal R)) (S : Set (IdealSpace X)) :
-    hullKernelClosureOp X S = hullKernel X S := rfl
+    hullKernelClosureOp X S = hullKernel X S := by rfl
 /-- Every subset `S` is contained in its hull-kernel closure `hullKernel X S`. -/
 theorem subset_hullKernel (X : Set (Ideal R)) (S : Set (IdealSpace X)) : S ⊆ hullKernel X S :=
   (hullKernelClosureOp X).le_closure S

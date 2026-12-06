@@ -23,7 +23,7 @@ This module formalizes the linear empirical-process supremum `termOne`, its high
 concentration bound `termOne_le` via Bennett's inequality on the truncated
 covariate likelihood-ratio squares combined with conditional Hilbert-space Hsu–Kakade–Zhang
 concentration for sub-Gaussian noise, and the resulting key localization lemmas
-`reweighted_key_lemma_all_noise` (`\label{eq:M-original-bound}`, Appendix D) and
+`reweighted_key_lemma_all_noise` (eq. (39), `CovariateShift.tex:2041`, and Appendix D) and
 `reweighted_key_lemma` under standard Lean axioms.
 
 ## Source correspondence
@@ -494,8 +494,9 @@ theorem termOne_sup_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ
 
 /-! ### 2. Key Localization Lemmas (`eq:M-original-bound`, `lemma:key`) -/
 
-/-- All-noise key localization lemma (`\label{eq:M-original-bound}`, Appendix D
-`\label{ThmReweightedKRRNew}`): for any `n ≥ 1`, without any lower bound relating `σ` to `κ * R`,
+/-- All-noise key localization lemma (eq. (39), `CovariateShift.tex:2041`, and Theorem 5,
+Appendix D, `CovariateShift.tex:3385-3396`): for any `n ≥ 1`, without any lower bound relating
+`σ` to `κ * R`,
 with joint probability at least `1 - 3 / n ^ 10`, every `g ∈ localizedGoodSet Q f_star R r`
 satisfies
 $\|g - f^*\|_{L^2(Q)}^2 + \frac{1}{n} \sum_{i=1}^n \rho_\tau(x_i)

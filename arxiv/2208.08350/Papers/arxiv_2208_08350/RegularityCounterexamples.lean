@@ -16,7 +16,7 @@ import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.FieldTheory.Finite.GaloisField
 
 /-!
-# Quantified Counterexample for Unrepaired Fact 4.1(i) ( )
+# Quantified Counterexample for Unrepaired Fact 4.1(i)
 
 This module constructs an explicit deterministic finite-field incidence block family proving that
 Fact 4.1(i) (`main.tex` lines 422–428) fails for every size
@@ -33,8 +33,8 @@ threshold `n'` when the conclusion requires `G.IsStronglyUniform ε W₁ W₂` r
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.08350v1`), Section 4,
-  Fact `\ref{f5:i}` (lines 422–428); see `README.md#formalization-notes`.
+- `main.tex` (`arXiv:2208.08350v1`), Section 4, Fact 4.1(i) (lines 422–428); see
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -1194,8 +1194,8 @@ private lemma counterexample_for_k (k : ℕ) (hk : 43 ≤ k) :
     rw [hK_card, ← pow_mul, mul_comm]
   exact @counterexample_for_field K _ instF k (2 ^ k) hk rfl hK_card hK_sq
 
-/-- Full quantified refutation of unrepaired **Fact 4.1(i)** ( ,
-`main.tex` lines 422–428): at `ε = 1 / 256` and
+/-- Full quantified refutation of unrepaired **Fact 4.1(i)** (`main.tex` lines 422–428):
+at `ε = 1 / 256` and
 `d = 6291459 / 8388736` (`0 < ε < d / 100`), for every `n' : ℕ` there exists a finite simple
 graph `G` with disjoint `V₁, V₂` satisfying `#V₁, #V₂ ≥ n'`, `G.IsUniform ε V₁ V₂`, and
 `(G.edgeDensity V₁ V₂ : ℝ) = d` such that **no** pair `(W₁, W₂)` with `W₁ ⊆ V₁`, `W₂ ⊆ V₂`,

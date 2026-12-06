@@ -51,10 +51,10 @@ and 4.1) on canonical Mathlib, `TauCeti`, and `PaperLib` types (`ButcherTableau`
 
 ## Source correspondence
 
-`main.tex`: Section 2 (`\eqref{eq:semidiscrete scheme}`),
-Section 3 (`\eqref{eq:DIRK3}`; note line 154 prints the subscript $b_3$ for the second weight
-$b_2$ used in `\eqref{eq:DIRK3}` and lines 210–226), and Section 4.1 (`\eqref{eq:L-DIRK3}`,
-`\eqref{eq:uniform theta}`, `\eqref{eq:IE}`).
+`main.tex`: Section 2 (Eq. (2.2)),
+Section 3 (Eq. (3.2); note line 154 prints the subscript $b_3$ for the second weight
+$b_2$ used in Eq. (3.2) and lines 210–226), and Section 4.1 (Eq. (4.1),
+Eq. (4.2), Eq. (4.3)).
 -/
 
 public section
@@ -107,7 +107,7 @@ theorem sum_periodicConservativeRhs {N : ℕ} [NeZero N] (dx : ℝ)
   simp only [periodicConservativeRhs_apply, Finset.sum_neg_distrib, ← Finset.sum_div,
     Finset.sum_sub_distrib, sum_periodicPrev, sub_self, zero_div, neg_zero]
 
-/-- Periodic conservative semi-discrete ODE system `\eqref{eq:semidiscrete scheme}` on `T`. -/
+/-- Periodic conservative semi-discrete ODE system (Eq. (2.2)) on `T`. -/
 def IsPeriodicSemiDiscreteCL {N : ℕ} [NeZero N] (dx : ℝ)
     (fHat : (Fin N → ℝ) → Fin N → ℝ) (u : ℝ → Fin N → ℝ) (T : Set ℝ) : Prop :=
   ∀ t ∈ T, ∀ j : Fin N, HasDerivAt (fun τ ↦ u τ j) (periodicConservativeRhs dx fHat (u t) j) t
@@ -118,7 +118,7 @@ lemma isPeriodicSemiDiscreteCL_def {N : ℕ} [NeZero N] (dx : ℝ)
       (∀ t ∈ T, ∀ j : Fin N,
         HasDerivAt (fun τ ↦ u τ j) (periodicConservativeRhs dx fHat (u t) j) t) := by rfl
 /-- Equivalence characterization of `IsPeriodicSemiDiscreteCL`. -/
-@[simp, grind =] lemma isPeriodicSemiDiscreteCL_iff {N : ℕ} [NeZero N] {dx : ℝ}
+@[grind =] lemma isPeriodicSemiDiscreteCL_iff {N : ℕ} [NeZero N] {dx : ℝ}
     {fHat : (Fin N → ℝ) → Fin N → ℝ} {u : ℝ → Fin N → ℝ} {T : Set ℝ} :
     IsPeriodicSemiDiscreteCL dx fHat u T ↔
       ∀ t ∈ T, ∀ j : Fin N,
@@ -188,7 +188,7 @@ lemma isIntSemiDiscreteCL_def (dx : ℝ) (fHat : (ℤ → ℝ) → ℤ → ℝ) 
       (∀ t ∈ T, ∀ j : ℤ,
         HasDerivAt (fun τ ↦ u τ j) (intConservativeRhs dx fHat (u t) j) t) := by rfl
 /-- Equivalence characterization of `IsIntSemiDiscreteCL`. -/
-@[simp, grind =] lemma isIntSemiDiscreteCL_iff {dx : ℝ}
+@[grind =] lemma isIntSemiDiscreteCL_iff {dx : ℝ}
     {fHat : (ℤ → ℝ) → ℤ → ℝ} {u : ℝ → ℤ → ℝ} {T : Set ℝ} :
     IsIntSemiDiscreteCL dx fHat u T ↔
       ∀ t ∈ T, ∀ j : ℤ,
@@ -753,7 +753,7 @@ end Dirk3Analysis
 
 section UniformThetaAndIE3
 
-/-- One-parameter uniform-$\theta$ family `\eqref{eq:uniform theta}` interpolating
+/-- One-parameter uniform-$\theta$ family (Eq. (4.2)) interpolating
 `ieThreeTableau` (`θ = 0`) and `dirk3Tableau` (`θ = 1`). -/
 noncomputable def uniformThetaTableau (θ : ℝ) : ButcherTableau 3 where
   matrix := Matrix.of fun i j ↦ match i.1, j.1 with
@@ -774,7 +774,7 @@ lemma uniformThetaTableau_def (θ : ℝ) :
       ⟨(uniformThetaTableau θ).matrix, (uniformThetaTableau θ).weights,
         (uniformThetaTableau θ).nodes⟩ := by rfl
 /-- Three-stage unconditionally SSP successive backward-Euler Butcher tableau `IE-IE-IE`
-(`\eqref{eq:IE}`). -/
+(Eq. (4.3)). -/
 noncomputable def ieThreeTableau : ButcherTableau 3 where
   matrix := Matrix.of fun i j ↦ match i.1, j.1 with
     | 0, 0 => dirk3Nu | 1, 0 => dirk3Nu | 1, 1 => (1 - dirk3Nu) / 2
@@ -1077,7 +1077,7 @@ lemma intFaceLimiter_mem_Icc {θ : ℤ → ℝ} (hθ : ∀ k, θ k ∈ Set.Icc 0
   ⟨by rw [intFaceLimiter_apply]; linarith [(hθ j).1, (hθ (j + 1)).1],
    by rw [intFaceLimiter_apply]; linarith [(hθ j).2, (hθ (j + 1)).2]⟩
 
-/-- Full 3-stage 1D periodic `L-DIRK3` step `\eqref{eq:L-DIRK3}`. -/
+/-- Full 3-stage 1D periodic `L-DIRK3` step (Eq. (4.1)). -/
 def IsPeriodicLDirk3Step {N : ℕ} [NeZero N] (dx dt : ℝ)
     (fHat : (Fin N → ℝ) → Fin N → ℝ) (θ1 θ2 u0 u1 u2 u3 : Fin N → ℝ) : Prop :=
   let τ := dt / dx; let t1 := periodicFaceLimiter θ1; let t2 := periodicFaceLimiter θ2
@@ -1111,7 +1111,7 @@ lemma isPeriodicLDirk3Step_def {N : ℕ} [NeZero N] (dx dt : ℝ)
           ldirk3A33 (t2 (periodicPrev j)) * fHat u3 (periodicPrev j))))) := by rfl
 
 /-- Equivalence characterization of `IsPeriodicLDirk3Step`. -/
-@[simp, grind =] lemma isPeriodicLDirk3Step_iff {N : ℕ} [NeZero N] {dx dt : ℝ}
+@[grind =] lemma isPeriodicLDirk3Step_iff {N : ℕ} [NeZero N] {dx dt : ℝ}
     {fHat : (Fin N → ℝ) → Fin N → ℝ} {θ1 θ2 u0 u1 u2 u3 : Fin N → ℝ} :
     IsPeriodicLDirk3Step dx dt fHat θ1 θ2 u0 u1 u2 u3 ↔
       let τ := dt / dx; let t1 := periodicFaceLimiter θ1; let t2 := periodicFaceLimiter θ2
@@ -1129,7 +1129,7 @@ lemma isPeriodicLDirk3Step_def {N : ℕ} [NeZero N] (dx dt : ℝ)
         (ldirk3A33 (t2 j) * fHat u3 j -
           ldirk3A33 (t2 (periodicPrev j)) * fHat u3 (periodicPrev j)))) := by rfl
 
-/-- Full 3-stage 1D integer-grid `L-DIRK3` step `\eqref{eq:L-DIRK3}` on `ℤ → ℝ`. -/
+/-- Full 3-stage 1D integer-grid `L-DIRK3` step (Eq. (4.1)) on `ℤ → ℝ`. -/
 def IsIntLDirk3Step (dx dt : ℝ) (fHat : (ℤ → ℝ) → ℤ → ℝ)
     (θ1 θ2 u0 u1 u2 u3 : ℤ → ℝ) : Prop :=
   let τ := dt / dx; let t1 := intFaceLimiter θ1; let t2 := intFaceLimiter θ2
@@ -1157,7 +1157,7 @@ lemma isIntLDirk3Step_def (dx dt : ℝ) (fHat : (ℤ → ℝ) → ℤ → ℝ)
         (ldirk3A33 (t2 j) * fHat u3 j - ldirk3A33 (t2 (j - 1)) * fHat u3 (j - 1))))) := by rfl
 
 /-- Equivalence characterization of `IsIntLDirk3Step`. -/
-@[simp, grind =] lemma isIntLDirk3Step_iff {dx dt : ℝ} {fHat : (ℤ → ℝ) → ℤ → ℝ}
+@[grind =] lemma isIntLDirk3Step_iff {dx dt : ℝ} {fHat : (ℤ → ℝ) → ℤ → ℝ}
     {θ1 θ2 u0 u1 u2 u3 : ℤ → ℝ} :
     IsIntLDirk3Step dx dt fHat θ1 θ2 u0 u1 u2 u3 ↔
       let τ := dt / dx; let t1 := intFaceLimiter θ1; let t2 := intFaceLimiter θ2

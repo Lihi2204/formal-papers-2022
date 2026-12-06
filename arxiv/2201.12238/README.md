@@ -57,7 +57,8 @@ axioms in `namespace Papers.arxiv_2201_12238`.
      `graphSearchRate_fourteen_two_fourteen_lt_fifteen` in `GraphSearchTable.lean`).
 - **Amended statements**: Over any finite cutoff $\ell - 1 \le m \le M$, a rate-maximizing block
   length $m'$ exists (`exists_max_rate_le_cutoff` in `GraphSearchRateLimit.lean`), and the walk
-  coding scheme (`graphSearchEncode`, `graphSearchDecode`) is valid for every $m \ge \ell - 1$.
+  coding scheme (`graphSearchEncode`, `graphSearchDecode`) is valid for every $m \ge \ell - 1$ and
+  every $k \in \mathbb{N}$ (`graphSearchEncode_mem_locallyBalancedWords`).
   `GraphSearchTable.lean` proves exact out-core values and bounded-horizon optimality on
   $\ell - 1 \le m \le 15$ (and on $\ell - 1 \le m \le 14$ plus the $m = 15$ value for $(12, 2)$ and
   $(14, 2)$).
@@ -98,9 +99,15 @@ axioms in `namespace Papers.arxiv_2201_12238`.
   `sixOneCount_eq_prefix_four`, `prefixBalancedCount_one_one_zero`,
   `prefixBalancedCount_zero_zero_one`, `prefixBalancedCount_zero_four`,
   `prefixBalancedCount_one_four`), Lemma 5 holds for all $n \ge 4$ (`sixOneCount_recurrence_diff`),
-  and Theorem 2 holds for all $n \ge 6$ (`sixOneCount_recurrence`, `sixOneCount_recurrence_nat`)
-  and, across all $n : \mathbb{N}$, holds if and only if $n \ge 6 \lor n = 3 \lor n = 4$
-  (`sixOneCount_recurrence_iff`).
+  and Theorem 2 holds for all $n \ge 6$ (`sixOneCount_recurrence`, `sixOneCount_recurrence_nat`).
+  Across all $n \in \mathbb{N}$, exact necessary-and-sufficient characterizations are proved for
+  each identity: Lemma 2 holds iff $n \ge 6 \lor n = 3 \lor n = 4$
+  (`sixOneCount_eq_prefix_three_iff`, `sixOneCount_eq_prefix_four_iff`), Lemma 3 holds iff
+  $n \ne 5$ (`prefixBalancedCount_one_one_zero_iff`, `prefixBalancedCount_zero_zero_one_iff`),
+  Lemma 4 holds iff $n \ge 6 \lor n = 2 \lor n = 3 \lor n = 4$
+  (`prefixBalancedCount_zero_four_iff`, `prefixBalancedCount_one_four_iff`), Lemma 5 holds iff
+  $n \ge 4$ (`sixOneCount_recurrence_diff_iff`), and Theorem 2 holds iff
+  $n \ge 6 \lor n = 3 \lor n = 4$ (`sixOneCount_recurrence_iff`).
 
 ## Source & Attribution
 
@@ -134,8 +141,6 @@ counterexamples are documented in `## Formalization Notes`.
 
 ## Module Map
 
-- [`Papers/arxiv_2201_12238.lean`](Papers/arxiv_2201_12238/): top-level umbrella module exporting
-  all paper modules.
 - [`Preliminaries.lean`](Papers/arxiv_2201_12238/Preliminaries.lean) — **Section II (Preliminaries)**:
   binary de Bruijn subgraph $G_{\ell, \delta}$ vertex and shift-edge characterizations
   (`locallyBalancedDeBruijnDigraph_vertex_iff`, `locallyBalancedDeBruijnDigraph_adj_iff_coord`),
@@ -195,5 +200,8 @@ counterexamples are documented in `## Formalization Notes`.
   `prefixBalancedCount_zero_zero_one`, `prefixBalancedCount_zero_four`,
   `prefixBalancedCount_one_four`, `sixOneCount_recurrence_diff`), the order-$12$ linear recurrence
   for $n \ge 6$ (`sixOneCount_recurrence`, `sixOneCount_recurrence_nat`), $5$-bit sliding-window DP
-  (`sixOneCount_add_five`), and the exact characterization $n \ge 6 \lor n = 3 \lor n = 4$
-  (`sixOneCount_recurrence_iff`).
+  (`sixOneCount_add_five`), and the exact length-domain characterizations for Theorem 2 and
+  Lemmas 2–5 (`sixOneCount_recurrence_iff`, `sixOneCount_eq_prefix_three_iff`,
+  `sixOneCount_eq_prefix_four_iff`, `prefixBalancedCount_one_one_zero_iff`,
+  `prefixBalancedCount_zero_zero_one_iff`, `prefixBalancedCount_zero_four_iff`,
+  `prefixBalancedCount_one_four_iff`, `sixOneCount_recurrence_diff_iff`).

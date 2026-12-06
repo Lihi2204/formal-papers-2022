@@ -85,6 +85,7 @@ namespace Papers.arxiv_2204_11941
 /-! ### 1. Definitions for Theorem 1(c) (non-critical $B$-cells) -/
 
 /-- Rate ratio $\mu = \lambda_A / (\lambda_B (p - q))$ for non-critical $B$-cells. -/
+@[nolint defsWithUnderscore]
 def noncriticalBMu (P : StemCellParams) : ℝ :=
   P.lamA / (P.lamB * (P.p - P.q))
 
@@ -94,6 +95,7 @@ theorem noncriticalBMu_def (P : StemCellParams) :
 
 /-- Initial-condition scale constant $P = (p^2 - y q^2) / (1 - y)$ in the non-critical
 $B$-cell transformation. -/
+@[nolint defsWithUnderscore]
 def noncriticalBP (P : StemCellParams) (y : ℂ) : ℂ :=
   ((P.p : ℂ) ^ 2 - y * (P.q : ℂ) ^ 2) / (1 - y)
 
@@ -102,6 +104,7 @@ theorem noncriticalBP_def (P : StemCellParams) (y : ℂ) :
     noncriticalBP P y = ((P.p : ℂ) ^ 2 - y * (P.q : ℂ) ^ 2) / (1 - y) := by rfl
 
 /-- Transformed time coordinate $z(t) = \frac{p^2 - y q^2}{1 - y} e^{\lambda_B (p - q) t}$. -/
+@[nolint defsWithUnderscore]
 def noncriticalBZ (P : StemCellParams) (y : ℂ) (t : ℝ) : ℂ :=
   noncriticalBP P y * Complex.exp ((P.lamB : ℂ) * ((P.p : ℂ) - (P.q : ℂ)) * (t : ℂ))
 
@@ -112,6 +115,7 @@ theorem noncriticalBZ_def (P : StemCellParams) (y : ℂ) (t : ℝ) :
 
 /-- Closed-form $B$-cell generating function $F_B(x, y, t) = (z(t) - p^2) / (z(t) - q^2)$ for
 non-critical $B$-cells. -/
+@[nolint defsWithUnderscore]
 def noncriticalBFB (P : StemCellParams) (_x y : ℂ) (t : ℝ) : ℂ :=
   (noncriticalBZ P y t - (P.p : ℂ) ^ 2) / (noncriticalBZ P y t - (P.q : ℂ) ^ 2)
 
@@ -122,6 +126,7 @@ theorem noncriticalBFB_def (P : StemCellParams) (x y : ℂ) (t : ℝ) :
 
 /-- Parameter $\theta_1 = \mu \sqrt{q^2 - 4\alpha(1 - \alpha)p^2} / q$ in Theorem 1(c), using the
 principal complex square root `w ^ ((1 : ℂ) / 2)`. -/
+@[nolint defsWithUnderscore]
 def noncriticalBTheta1 (P : StemCellParams) : ℂ :=
   (noncriticalBMu P : ℂ) *
     (((P.q : ℂ) ^ 2 - 4 * (P.alpha : ℂ) * (1 - (P.alpha : ℂ)) * (P.p : ℂ) ^ 2) ^
@@ -136,6 +141,7 @@ theorem noncriticalBTheta1_def (P : StemCellParams) :
 
 /-- Parameter $\theta_2 = \sqrt{q^2 - 4\alpha(1 - \alpha)\mu(p - q)} / q$ in Theorem 1(c), using
 the principal complex square root `w ^ ((1 : ℂ) / 2)`. -/
+@[nolint defsWithUnderscore]
 def noncriticalBTheta2 (P : StemCellParams) : ℂ :=
   (((P.q : ℂ) ^ 2 -
       4 * (P.alpha : ℂ) * (1 - (P.alpha : ℂ)) * (noncriticalBMu P : ℂ) *
@@ -149,6 +155,7 @@ theorem noncriticalBTheta2_def (P : StemCellParams) :
             ((P.p : ℂ) - (P.q : ℂ))) ^ ((1 : ℂ) / 2)) / (P.q : ℂ) := by rfl
 
 /-- Parameter $\theta_3 = \mu |1 - 2\alpha|$ in Theorem 1(c). -/
+@[nolint defsWithUnderscore]
 def noncriticalBTheta3 (P : StemCellParams) : ℂ :=
   (noncriticalBMu P : ℂ) * (|1 - 2 * P.alpha| : ℝ)
 
@@ -157,6 +164,7 @@ theorem noncriticalBTheta3_def (P : StemCellParams) :
     noncriticalBTheta3 P = (noncriticalBMu P : ℂ) * (|1 - 2 * P.alpha| : ℝ) := by rfl
 
 /-- Hypergeometric function $F_0^+(z)$ from `(F01_theorem4)`. -/
+@[nolint defsWithUnderscore]
 def noncriticalBF0Plus (P : StemCellParams) (z : ℂ) : ℂ :=
   ordinaryHypergeometric
     ((1 + noncriticalBTheta1 P + noncriticalBTheta2 P + noncriticalBTheta3 P) / 2)
@@ -172,6 +180,7 @@ theorem noncriticalBF0Plus_def (P : StemCellParams) (z : ℂ) :
         (1 + noncriticalBTheta1 P) (z / (P.q : ℂ) ^ 2) := by rfl
 
 /-- Hypergeometric function $F_0^-(z)$ from `(F01_theorem4)`. -/
+@[nolint defsWithUnderscore]
 def noncriticalBF0Minus (P : StemCellParams) (z : ℂ) : ℂ :=
   ordinaryHypergeometric
     ((1 - noncriticalBTheta1 P + noncriticalBTheta2 P + noncriticalBTheta3 P) / 2)
@@ -187,6 +196,7 @@ theorem noncriticalBF0Minus_def (P : StemCellParams) (z : ℂ) :
         (1 - noncriticalBTheta1 P) (z / (P.q : ℂ) ^ 2) := by rfl
 
 /-- Shifted hypergeometric function $F_1^+(z)$ from `(F01_theorem4)`. -/
+@[nolint defsWithUnderscore]
 def noncriticalBF1Plus (P : StemCellParams) (z : ℂ) : ℂ :=
   ordinaryHypergeometric
     (1 + (1 + noncriticalBTheta1 P + noncriticalBTheta2 P + noncriticalBTheta3 P) / 2)
@@ -202,6 +212,7 @@ theorem noncriticalBF1Plus_def (P : StemCellParams) (z : ℂ) :
         (2 + noncriticalBTheta1 P) (z / (P.q : ℂ) ^ 2) := by rfl
 
 /-- Shifted hypergeometric function $F_1^-(z)$ from `(F01_theorem4)`. -/
+@[nolint defsWithUnderscore]
 def noncriticalBF1Minus (P : StemCellParams) (z : ℂ) : ℂ :=
   ordinaryHypergeometric
     (1 + (1 - noncriticalBTheta1 P + noncriticalBTheta2 P + noncriticalBTheta3 P) / 2)
@@ -217,6 +228,7 @@ theorem noncriticalBF1Minus_def (P : StemCellParams) (z : ℂ) :
         (2 - noncriticalBTheta1 P) (z / (P.q : ℂ) ^ 2) := by rfl
 
 /-- General solution $F_A(z)$ with integration constant $C$ from `(FA_theorem4)`. -/
+@[nolint defsWithUnderscore]
 def noncriticalBFAOfConst (P : StemCellParams) (C z : ℂ) : ℂ :=
   let μ : ℂ := (noncriticalBMu P : ℂ)
   let α : ℂ := (P.alpha : ℂ)
@@ -266,6 +278,7 @@ theorem noncriticalBFAOfConst_def (P : StemCellParams) (C z : ℂ) :
 
 /-- Initial-condition logarithmic derivative ratio $\kappa$ at $\bar{z} = (p^2 - y q^2)/(1 - y)$
 satisfying $F_A(\bar{z}) = x$. -/
+@[nolint defsWithUnderscore]
 def noncriticalBKappa (P : StemCellParams) (x y : ℂ) : ℂ :=
   let zBar : ℂ := noncriticalBP P y
   let μ : ℂ := (noncriticalBMu P : ℂ)
@@ -286,6 +299,7 @@ theorem noncriticalBKappa_def (P : StemCellParams) (x y : ℂ) :
 
 /-- Integration constant $C$ determined by the initial condition $F_A(\bar{z}) = x$ (Supplement,
 Proof of Theorem 1(c)). -/
+@[nolint defsWithUnderscore]
 def noncriticalBConstC (P : StemCellParams) (x y : ℂ) : ℂ :=
   let zBar : ℂ := noncriticalBP P y
   let q : ℂ := (P.q : ℂ)
@@ -328,6 +342,7 @@ theorem noncriticalBConstC_def (P : StemCellParams) (x y : ℂ) :
 
 /-- Closed-form $A$-cell generating function $F_A(x, y, t)$ for non-critical $B$-cells
 (Theorem 1(c)). -/
+@[nolint defsWithUnderscore]
 def noncriticalBFA (P : StemCellParams) (x y : ℂ) (t : ℝ) : ℂ :=
   noncriticalBFAOfConst P (noncriticalBConstC P x y) (noncriticalBZ P y t)
 

@@ -15,9 +15,9 @@ public import PaperLib.Dynamics.LinearDynamics.Defs
 public import PaperLib.MeasureTheory.Group.WeightedTranslation
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Papers.arxiv_2211_01623.Defs
-public import Papers.arxiv_2211_01623.TheoremA
 
 import PaperLib.Dynamics.LinearDynamics.Chaos.Hypercyclicity
+import Papers.arxiv_2211_01623.TheoremA
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.MeasureTheory.Function.LpSpace.Complete
@@ -71,7 +71,7 @@ Corresponds to `main.tex` (Section 2, lines 559--576, first
 
 - Piecewise weight $w$ on $\mathbb{R}$ for $1 < s < t$: `example1WeightFun`, `example1Weight`.
 - Aperiodicity of $g < 0$: `example1_aperiodic`.
-- Convex-cyclicity (and convex-transitivity) on $L^p(\mathbb{R})$ via Theorem :
+- Convex-cyclicity (and convex-transitivity) on $L^p(\mathbb{R})$ via Theorem 2.1 (Theorem A):
   `example1_isConvexTransitive_and_isConvexCyclic`, `example1_isConvexTransitive`,
   `example1_isConvexCyclic`.
 - Failure of hypercyclicity (and topological transitivity): `example1_norm_pow_ge`,
@@ -96,7 +96,8 @@ section WeightConstruction
 /-- Piecewise weight function $w$ on `Multiplicative ℝ` for parameters $s, t \in \mathbb{R}$,
 given in additive coordinates $r = \mathrm{toAdd}(x)$ by $t$ for $1 \le r$, $-r / 2 + 1$ for
 $-1 < r < 1$, and $s$ for $r \le -1$. -/
-@[expose] noncomputable def example1WeightFun (s t : ℝ) (x : Multiplicative ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def example1WeightFun (s t : ℝ) (x : Multiplicative ℝ) : ℝ :=
   let r := Multiplicative.toAdd x
   if 1 ≤ r then t else if -1 < r then -r / 2 + 1 else s
 
@@ -157,8 +158,14 @@ lemma example1WeightFun_measurable (s t : ℝ) :
   exact Measurable.ite hset1 measurable_const (Measurable.ite hset2 hmid measurable_const)
 
 /-- Lebesgue measure on $\mathbb{R}$ viewed as a Haar measure on `Multiplicative ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def multiplicativeRealVolume : Measure (Multiplicative ℝ) :=
   (volume : Measure ℝ)
+
+/-- Definitional equality for `multiplicativeRealVolume`. -/
+lemma multiplicativeRealVolume_def :
+    multiplicativeRealVolume = (volume : Measure ℝ) :=
+  rfl
 
 instance instIsMulLeftInvariantMultiplicativeRealVolume :
     multiplicativeRealVolume.IsMulLeftInvariant :=
@@ -220,7 +227,8 @@ lemma example1WeightFun_le {s t : ℝ} (hst : s < t) (x : Multiplicative ℝ) :
       exact hst.le.trans (le_max_left t (3 / 2))
 
 /-- Bundled weight $w \in \Psi(\mathbb{R})$ for Example 1 with parameters $1 < s < t$. -/
-@[expose] noncomputable def example1Weight {s t : ℝ} (hs : 1 < s) (hst : s < t) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def example1Weight {s t : ℝ} (hs : 1 < s) (hst : s < t) :
     PsiWeight (Multiplicative ℝ) multiplicativeRealVolume where
   toFun := example1WeightFun s t
   aestronglyMeasurable' := example1WeightFun_aestronglyMeasurable s t

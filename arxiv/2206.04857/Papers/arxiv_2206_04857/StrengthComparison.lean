@@ -24,8 +24,7 @@ import Mathlib.Tactic.Ring
 Formalization of Section 4 (`main.tex:533-625`, Appendix `main.tex:1139-1234`) of Alston, Validi,
 and Hicks (`arXiv:2206.04857v2`), proving the true polyhedral strength hierarchy among
 $\mathrm{CUT2}$, $\mathrm{MCF2}$, $\mathrm{MCF1}$, $\mathrm{CUT1}$, and $\mathrm{FlowOCT}$,
-together with standard-Lean-axiom refutations of Lemma `\ref{cut1lemma}` and Theorem
-`\ref{strengththeorem}`.
+together with standard-Lean-axiom refutations of Lemma 2 and Theorem 1.
 
 ## Main declarations
 
@@ -37,17 +36,16 @@ together with standard-Lean-axiom refutations of Lemma `\ref{cut1lemma}` and The
   `Papers.arxiv_2206_04857.mcfTwo_eq_mcfOne_projCut`,
   `Papers.arxiv_2206_04857.cutTwo_eq_projCut_mcfOne`: exact equality
   $\mathscr{P}_{\mathrm{CUT2}} = \mathrm{proj}_X(\mathscr{P}_{\mathrm{MCF2}})
-  = \mathrm{proj}_X(\mathscr{P}_{\mathrm{MCF1}})$ (Lemma `\ref{mcf2lemma}` and repair of
-  `\ref{cut1lemma}`).
+  = \mathrm{proj}_X(\mathscr{P}_{\mathrm{MCF1}})$ (Lemma 3 and repair of Lemma 2).
 - `Papers.arxiv_2206_04857.cutTwo_subset_cutOne`,
   `Papers.arxiv_2206_04857.badPointOne_mem_cutOne`,
   `Papers.arxiv_2206_04857.badPointOne_notMem_cutTwo`,
   `Papers.arxiv_2206_04857.exists_cutOne_not_mem_cutTwo`,
-  `Papers.arxiv_2206_04857.cutOnePolytope_eq_cutTwoPolytope_of_le_one`: Lemma `\ref{cut2lemma}`
+  `Papers.arxiv_2206_04857.cutOnePolytope_eq_cutTwoPolytope_of_le_one`: Lemma 1
   ($\mathscr{P}_{\mathrm{CUT2}} \subsetneq \mathscr{P}_{\mathrm{CUT1}}$ for $h \ge 2$, equal for
   $h \le 1$).
 - `Papers.arxiv_2206_04857.mcfOne_projBase_subset_flowOCT`,
-  `Papers.arxiv_2206_04857.mcfOne_projCut_subset_liftCut_flowOCT`: Lemma `\ref{mcf1lemma}`.
+  `Papers.arxiv_2206_04857.mcfOne_projCut_subset_liftCut_flowOCT`: Lemma 4.
 - `Papers.arxiv_2206_04857.cut1lemma_disproof`,
   `Papers.arxiv_2206_04857.cut1lemma_literal_disproof`,
   `Papers.arxiv_2206_04857.cutOne_projBase_not_subset_flowOCT`,
@@ -56,21 +54,19 @@ together with standard-Lean-axiom refutations of Lemma `\ref{cut1lemma}` and The
 
 ## Source correspondence
 
-- `main.tex:536-546`: Theorem `\ref{strengththeorem}` (refuted; `strengththeorem_corrected`).
-- `main.tex:550-597`: Lemma `\ref{cut2lemma}` and Figure `\ref{fig:badPointOne}`.
-- `main.tex:599-601, 1140-1183`: Lemma `\ref{cut1lemma}` (refuted; true $\supseteq$ half proved
-  directly).
-- `main.tex:602-604, 1186-1234`: Lemma `\ref{mcf2lemma}` (proved directly without
-  `\ref{cut1lemma}`).
-- `main.tex:605-625`: Lemma `\ref{mcf1lemma}`.
+- `main.tex:536-546`: Theorem 1 (refuted; `strengththeorem_corrected`).
+- `main.tex:550-597`: Lemma 1 and Figure 5.
+- `main.tex:599-601, 1140-1183`: Lemma 2 (refuted; true $\supseteq$ half proved directly).
+- `main.tex:602-604, 1186-1234`: Lemma 3 (proved directly without Lemma 2).
+- `main.tex:605-625`: Lemma 4.
 
 ## Formalization notes
 
-- Lemma `\ref{cut1lemma}` (`main.tex:599-601`, `arXiv:2206.04857v2`) is false for all $h \ge 2$
+- Lemma 2 (`main.tex:599-601`, `arXiv:2206.04857v2`) is false for all $h \ge 2$
   ($\mathrm{proj}_X(\mathscr{P}_{\mathrm{MCF2}}) = \mathscr{P}_{\mathrm{CUT2}} \subsetneq
-  \mathscr{P}_{\mathrm{CUT1}}$; `\eqref{maxFlow23}` at `main.tex:1162` misapplies max-flow/min-cut).
-- Theorem `\ref{strengththeorem}` (`main.tex:536-542`, `arXiv:2206.04857v2`) is doubly false for
-  $h \ge 2$: $\mathscr{P}_{\mathrm{CUT1}} \neq \mathrm{proj}_X(\mathscr{P}_{\mathrm{MCF2}})$ and
+  \mathscr{P}_{\mathrm{CUT1}}$; Eq. `(17d)` at `main.tex:1162` misapplies max-flow/min-cut).
+- Theorem 1 (`main.tex:536-542`, `arXiv:2206.04857v2`) is doubly false for $h \ge 2$:
+  $\mathscr{P}_{\mathrm{CUT1}} \neq \mathrm{proj}_X(\mathscr{P}_{\mathrm{MCF2}})$ and
   $\mathrm{proj}_{(p,b,w,s)}(\mathscr{P}_{\mathrm{CUT1}}) \not\subseteq
   \mathrm{proj}_{(p,b,w,s)}(\mathscr{P}_{\mathrm{FlowOCT}})$.
 -/
@@ -208,7 +204,7 @@ private lemma mem_pathToRoot_of_rightChild {v u : ℕ} (hu : 1 ≤ u)
   exact pathToRoot_trans huR hR
 
 /-- Every point of `cutTwoPolytope` lifts to `mcfTwoPolytope` by routing flow `s^i_d` along the
-unique `1, d`-path (`main.tex:533-625`, independent of refuted Lemma `\ref{cut1lemma}`). -/
+unique `1, d`-path (`main.tex:533-625`, independent of refuted Lemma 2). -/
 theorem cutTwo_subset_projCut_mcfTwo {I F K : Type*} [Fintype F] [Fintype K] {h : ℕ}
     {x : I → F → Bool} {y : I → K} :
     cutTwoPolytope h x y ⊆ projCut (mcfTwoPolytope h x y) := by
@@ -316,7 +312,7 @@ theorem cutTwo_subset_projCut_mcfTwo {I F K : Type*} [Fintype F] [Fintype K] {h 
     have hv1 : 1 < v := by rw [mem_nonRootSet] at hv; omega
     rw [hzAt i v hv v, ite_eq_left_iff.mpr fun hNeg ↦ (hNeg (self_mem_nonRootPath hv1)).elim]
 
-/-- Forward direction of Lemma `\ref{mcf2lemma}` (`main.tex:602-604, 1186-1221`): aggregating
+/-- Forward direction of Lemma 3 (`main.tex:602-604, 1186-1221`): aggregating
 `MCF2` commodities yields a feasible point of `MCF1`. -/
 theorem projCut_mcfTwo_subset_projCut_mcfOne {I F K : Type*} [Fintype F] [Fintype K] {h : ℕ}
     {x : I → F → Bool} {y : I → K} :
@@ -353,7 +349,7 @@ theorem projCut_mcfTwo_subset_projCut_mcfOne {I F K : Type*} [Fintype F] [Fintyp
     rw [← insert_one_nonRootSet h, Finset.sum_insert (one_notMem_nonRootSet h), hSumRoot]; ring
 
 /-- Every `MCF1` projection belongs to `cutTwoPolytope` via subtree flow telescoping and
-monotonicity of `pt.s` sums (`main.tex:533-625`, independent of `\ref{cut1lemma}`). -/
+monotonicity of `pt.s` sums (`main.tex:533-625`, independent of Lemma 2). -/
 theorem projCut_mcfOne_subset_cutTwo {I F K : Type*} [Fintype F] [Fintype K] {h : ℕ}
     {x : I → F → Bool} {y : I → K} :
     projCut (mcfOnePolytope h x y) ⊆ cutTwoPolytope h x y := by
@@ -381,7 +377,7 @@ theorem projCut_mcfOne_subset_cutTwo {I F K : Type*} [Fintype F] [Fintype K] {h 
       rw [hV0, Finset.sum_singleton]; exact (hBase'.2.2.2.2.2.2.2.1 i 1 (one_mem_vertexSet 0)).2
     · rw [mcfOne_sum_s_eq_qt hh hz i]; exact (hqt i).2
 
-/-- Lemma `\ref{mcf2lemma}` (`main.tex:602-604`): `MCF2` and `MCF1` have identical `CutPoint`
+/-- Lemma 3 (`main.tex:602-604`): `MCF2` and `MCF1` have identical `CutPoint`
 projections. -/
 theorem mcfTwo_eq_mcfOne_projCut {I F K : Type*} [Fintype F] [Fintype K] {h : ℕ}
     {x : I → F → Bool} {y : I → K} :
@@ -389,7 +385,7 @@ theorem mcfTwo_eq_mcfOne_projCut {I F K : Type*} [Fintype F] [Fintype K] {h : �
   Set.Subset.antisymm projCut_mcfTwo_subset_projCut_mcfOne
     (projCut_mcfOne_subset_cutTwo.trans cutTwo_subset_projCut_mcfTwo)
 
-/-- Sharp repair of Lemma `\ref{cut1lemma}`: `cutTwoPolytope` equals the `CutPoint` projection
+/-- Sharp repair of Lemma 2: `cutTwoPolytope` equals the `CutPoint` projection
 of `mcfTwoPolytope`. -/
 theorem cutTwo_eq_projCut_mcfTwo {I F K : Type*} [Fintype F] [Fintype K] {h : ℕ}
     {x : I → F → Bool} {y : I → K} :
@@ -407,7 +403,7 @@ end EquivalenceCycle
 
 section CutComparisonAndStrictness
 
-/-- Lemma `\ref{cut2lemma}` (inclusion part, `main.tex:550-560`): every point of
+/-- Lemma 1 (inclusion part, `main.tex:550-560`): every point of
 `cutTwoPolytope` belongs to `cutOnePolytope`. -/
 theorem cutTwo_subset_cutOne {I F K : Type*} [Fintype F] [Fintype K] {h : ℕ}
     {x : I → F → Bool} {y : I → K} :
@@ -426,7 +422,7 @@ theorem cutTwo_subset_cutOne {I F K : Type*} [Fintype F] [Fintype K] {h : ℕ}
     Finset.sum_nonneg fun u hu ↦ hsNonneg i u (mem_descendants.mp hu).1
   linarith [hCut2 i v hv c hc]
 
-/-- True `⊇` half of Lemma `\ref{cut1lemma}`:
+/-- True `⊇` half of Lemma 2:
 `projCut (mcfTwoPolytope h x y) ⊆ cutOnePolytope h x y`. -/
 theorem projCut_mcfTwo_subset_cutOne {I F K : Type*} [Fintype F] [Fintype K] {h : ℕ}
     {x : I → F → Bool} {y : I → K} :
@@ -434,10 +430,10 @@ theorem projCut_mcfTwo_subset_cutOne {I F K : Type*} [Fintype F] [Fintype K] {h 
   rw [← cutTwo_eq_projCut_mcfTwo]
   exact cutTwo_subset_cutOne
 
-/-- Feature vector `x^1 = (0, 0, 0)` for the counterexample of Figure `\ref{fig:badPointOne}`. -/
+/-- Feature vector `x^1 = (0, 0, 0)` for the counterexample of Figure 5. -/
 def badX : Fin 1 → Fin 3 → Bool := fun _ _ ↦ false
 
-/-- Class label `y^1 = 0` (`1`-indexed `1`) for Figure `\ref{fig:badPointOne}`. -/
+/-- Class label `y^1 = 0` (`1`-indexed `1`) for Figure 5. -/
 def badY : Fin 1 → Fin 1 := fun _ ↦ 0
 
 private def badB (v : ℕ) (f : Fin 3) : ℝ :=
@@ -464,7 +460,7 @@ private def badQ (v : ℕ) : ℝ :=
   else if v = 4 ∨ v = 8 then 0.1
   else 0
 
-/-- Concrete fractional point from Figure `\ref{fig:badPointOne}` (`main.tex:569-597`) at
+/-- Concrete fractional point from Figure 5 (`main.tex:569-597`) at
 height `h = 3`. -/
 def badPointOne : CutPoint (Fin 1) (Fin 3) (Fin 1) where
   b := badB
@@ -936,7 +932,7 @@ private lemma strictPt_notMem_cutTwo {I F K : Type*} [Fintype F] [Fintype K]
   have hqB_val : (strictPt i₀ f₀ (y i₀) dir).q i₀ (sB dir) = 1 / 2 := by simp [strictPt]
   linarith
 
-/-- Strict inclusion part of Lemma `\ref{cut2lemma}` for every height `h ≥ 2` and every
+/-- Strict inclusion part of Lemma 1 for every height `h ≥ 2` and every
 nonempty dataset `(x, y)` (`main.tex:550-597`). -/
 theorem exists_cutOne_not_mem_cutTwo {I F K : Type*} [Fintype F] [Fintype K]
     [Nonempty I] [Nonempty F] {h : ℕ} (hh : 2 ≤ h)
@@ -971,7 +967,7 @@ end CutComparisonAndStrictness
 
 section MCF1AndFlowOCT
 
-/-- Lemma `\ref{mcf1lemma}` (`main.tex:605-625`, base-space projection): the `(p, b, w, s)`
+/-- Lemma 4 (`main.tex:605-625`, base-space projection): the `(p, b, w, s)`
 projection of `mcfOnePolytope` is contained in the `(p, b, w, s)` projection of `flowOCTPolytope`.
 -/
 theorem mcfOne_projBase_subset_flowOCT {I F K : Type*} [Fintype F] [Fintype K] {h : ℕ}
@@ -991,7 +987,7 @@ theorem mcfOne_projBase_subset_flowOCT {I F K : Type*} [Fintype F] [Fintype K] {
     rw [parent_leftChild] at hCapL; rw [parent_rightChild] at hCapR
     exact ⟨hCapL.trans (hQB i v hv).1, hCapR.trans (hQB i v hv).2⟩
 
-/-- Lemma `\ref{mcf1lemma}` (`main.tex:605-625`, lifted `CutPoint` form):
+/-- Lemma 4 (`main.tex:605-625`, lifted `CutPoint` form):
 `projCut (mcfOnePolytope h x y)` is contained in
 `liftCut h (projFlowBase (flowOCTPolytope h x y))`. -/
 theorem mcfOne_projCut_subset_liftCut_flowOCT {I F K : Type*} [Fintype F] [Fintype K] {h : ℕ}
@@ -1008,7 +1004,7 @@ end MCF1AndFlowOCT
 
 section DisproofsAndStrengthHierarchy
 
-/-- Refutation of Lemma `\ref{cut1lemma}` (`main.tex:599-601`, `arXiv:2206.04857v2`) for every
+/-- Refutation of Lemma 2 (`main.tex:599-601`, `arXiv:2206.04857v2`) for every
 nonempty dataset `(x, y)` and every tree height `h ≥ 2`. -/
 theorem cut1lemma_disproof {I F K : Type*} [Fintype F] [Fintype K]
     [Nonempty I] [Nonempty F] {h : ℕ} (hh : 2 ≤ h)
@@ -1019,7 +1015,7 @@ theorem cut1lemma_disproof {I F K : Type*} [Fintype F] [Fintype K]
   rw [cutTwo_eq_projCut_mcfTwo, ← hEq] at hNotIn
   exact hNotIn hIn
 
-/-- Literal standard-Lean-axiom refutation of the universally quantified Lemma `\ref{cut1lemma}`
+/-- Literal standard-Lean-axiom refutation of the universally quantified Lemma 2
 (`main.tex:599-601`, `arXiv:2206.04857v2`) under all standing hypotheses. -/
 theorem cut1lemma_literal_disproof :
     ¬ ∀ (I F K : Type) [Fintype I] [Fintype F] [Fintype K] [Nonempty I] [Nonempty F] [Nonempty K]
@@ -1161,7 +1157,7 @@ theorem cutOne_projBase_not_subset_flowOCT :
   have hBval : badFlowPoint.toBase.b 1 0 = 0.5 := by norm_num [badFlowPoint, badFlowB]
   linarith
 
-/-- Literal standard-Lean-axiom refutation of Theorem `\ref{strengththeorem}` (`main.tex:536-542`,
+/-- Literal standard-Lean-axiom refutation of Theorem 1 (`main.tex:536-542`,
 `arXiv:2206.04857v2`). -/
 theorem strengththeorem_disproof :
     ¬ ∀ (I F K : Type) [Fintype I] [Fintype F] [Fintype K] [Nonempty I] [Nonempty F] [Nonempty K]
@@ -1174,7 +1170,7 @@ theorem strengththeorem_disproof :
   exact cut1lemma_literal_disproof fun I F K _ _ _ _ _ _ h hh x y ↦
     (hAll I F K h hh x y).2.1
 
-/-- Corrected polyhedral strength hierarchy replacing Theorem `\ref{strengththeorem}`
+/-- Corrected polyhedral strength hierarchy replacing Theorem 1
 (`main.tex:536-542`): `cutTwoPolytope = projCut mcfTwoPolytope = projCut mcfOnePolytope` is
 strictly contained in `cutOnePolytope` for `h ≥ 2`, and `projCut mcfOnePolytope` projects into
 `projFlowBase flowOCTPolytope`. -/

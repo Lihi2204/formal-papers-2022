@@ -48,7 +48,7 @@ of Nazir and Almassalkhi (`arXiv:2207.04528v1`, `bare_conf.tex`, `(eq:T_exp)`–
 
 ## Formalization notes
 
-See `Papers/arxiv_2207_04528/README.md` (`## Formalization Notes`, Item 1) for the symmetric
+See `README.md` (`## Formalization Notes`, Item 1) for the symmetric
 absolute-value bound in `abs_secondOrderApprox_le_sound`.
 -/
 

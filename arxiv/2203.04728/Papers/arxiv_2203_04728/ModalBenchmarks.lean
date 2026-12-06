@@ -14,6 +14,7 @@ public import Papers.arxiv_2203_04728.ExactDMD
 public import Papers.arxiv_2203_04728.NonNewtonianConvection
 public import Papers.arxiv_2203_04728.VibratingMembrane
 
+import Mathlib.LinearAlgebra.Vandermonde
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
@@ -51,10 +52,10 @@ decomposition as an analysis tool for time-dependent partial differential equati
    complete Exact DMD background-mode recovery (`\widetilde{A} = 1`, `\nu = 0`, positive Tu mode
    power `= ‖u₀‖₂`, and exact snapshot reconstruction `\Phi B = V₀`) for steady solutions of
    `Papers.arxiv_2203_04728.IsNonNewtonianBoussinesqSolutionOn` (instantiated on both
-   shear-thinning
-   `n = 3 / 5` and Newtonian `n = 1` stratified Couette–Boussinesq flows), together with exact
-   Hankel rank `= 3` at stacking depth `m = 5` and `495` columns for an oscillatory conjugate pair
-   superposed onto a nonzero stationary background mode.
+   shear-thinning `n = 3 / 5` and Newtonian `n = 1` stratified Couette–Boussinesq flows),
+   together with exact Hankel rank `= 3` at stacking depth `m = 5` and `495` columns both on
+   abstract single-profile background-plus-oscillatory sequences and directly on time-dependent
+   oscillatory Couette–Boussinesq PDE solutions (`n = 3 / 5` and `n = 1`).
 
 ## Main declarations
 
@@ -89,30 +90,30 @@ decomposition as an analysis tool for time-dependent partial differential equati
   `Papers.arxiv_2203_04728.stationary_boussinesq_exactDMD`,
   `Papers.arxiv_2203_04728.stationary_boussinesq_couette_shearThinning_and_newtonian`,
   `Papers.arxiv_2203_04728.rank_stackedSnapshotMatrix_background_plus_oscillatory_eq_three`,
-  `Papers.arxiv_2203_04728.rank_stackedSnapshotMatrix_boussinesq_benchmark_eq_three`.
+  `Papers.arxiv_2203_04728.rank_stackedSnapshotMatrix_boussinesq_benchmark_eq_three`,
+  `Papers.arxiv_2203_04728.oscillatory_boussinesq_hankel_rank_three`,
+  `Papers.arxiv_2203_04728.oscillatory_boussinesq_couette_shearThinning_and_newtonian`.
 
 ## Source correspondence
 
-- `conference_dmd.tex` ( and ,
-  , , ,
-  , ,
-  ):
+- `conference_dmd.tex` (Section II, Eqs. `(2)`–`(9)` and Section III, Eqs. `(14)`–`(16)`):
   `membraneDiscreteEigenval`, `norm_membraneDiscreteEigenval`,
   `dmdFrequency_membraneDiscreteEigenval`, `sampledMembraneModalTrajectory`,
   `sampledMembraneModalTrajectory_eq_two_exp`,
   `rank_stackedSnapshotMatrix_sampledMembraneModalTrajectory_eq_two`,
   `isLinearTrajectory_and_eigenpair_membraneDelayTransitionMatrix`,
   `membrane_benchmark_undamped_and_damped_one_one`.
-- Mode-power ordering, spurious-mode removal, and DMD spectrum:
+- Mode-power ordering, spurious-mode removal, and DMD spectrum (Section II.C, Eq. `(12)`):
   `dmdSpectrumPoint`, `highPowerModes`, `spurious_mode_power_separation_and_filter`,
   `exists_three_mode_spurious_shift_and_power_filter`.
-- Non-Newtonian Boussinesq stationary and oscillatory DMD regimes (,
-  –, , ,
-  ):
+- Non-Newtonian Boussinesq stationary and oscillatory DMD regimes (Section IV,
+  Eqs. `(17)`–`(20)` and Section II.B, Eq. `(4)`):
   `stationary_trajectory_exactDMD`, `stationary_boussinesq_exactDMD`,
   `stationary_boussinesq_couette_shearThinning_and_newtonian`,
   `rank_stackedSnapshotMatrix_background_plus_oscillatory_eq_three`,
-  `rank_stackedSnapshotMatrix_boussinesq_benchmark_eq_three`.
+  `rank_stackedSnapshotMatrix_boussinesq_benchmark_eq_three`,
+  `oscillatory_boussinesq_hankel_rank_three`,
+  `oscillatory_boussinesq_couette_shearThinning_and_newtonian`.
 
 ## Formalization Notes
 
@@ -121,7 +122,7 @@ None beyond the foundational Exact DMD rank and consistency notes in
 `Papers.arxiv_2203_04728.NonNewtonianConvection`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace
 
@@ -135,7 +136,7 @@ section MembraneSpectralRecovery
 $\lambda_{m, n}^{(\gamma)}(\Delta t) =
 \exp\bigl((-\gamma / 2 + 2\pi i\,\nu_{m, n}^{(\gamma)})\Delta t\bigr)$
 of the $(m, n)$ damped square-membrane mode sampled at uniform time step `dt`. -/
-noncomputable def membraneDiscreteEigenval (c γ : ℝ) (m n : ℕ) (dt : ℝ) : ℂ :=
+@[expose] noncomputable def membraneDiscreteEigenval (c γ : ℝ) (m n : ℕ) (dt : ℝ) : ℂ :=
   Complex.exp (((-(γ / 2) : ℝ) + Complex.I * (2 * Real.pi * dampedEigenfreq c γ m n)) * (dt : ℂ))
 
 theorem membraneDiscreteEigenval_def (c γ : ℝ) (m n : ℕ) (dt : ℝ) :
@@ -255,7 +256,7 @@ theorem dmdFrequency_membraneDiscreteEigenval_zero_damp {c : ℝ} (hc : 0 ≤ c)
 /-- Uniform space-time snapshot trajectory obtained by sampling the real damped membrane modal wave
 `dampedModalWave c γ m n a b` at times `t_k = k * dt` across a spatial node family
 `nodes : M → EuclideanSpace ℝ (Fin 2)` and lifting values to `ℂ`. -/
-noncomputable def sampledMembraneModalTrajectory {M : Type*} (c γ : ℝ) (m n : ℕ)
+@[expose] noncomputable def sampledMembraneModalTrajectory {M : Type*} (c γ : ℝ) (m n : ℕ)
     (a b dt : ℝ) (nodes : M → EuclideanSpace ℝ (Fin 2)) (k : ℕ) (p : M) : ℂ :=
   ((dampedModalWave c γ m n a b ((k : ℝ) * dt) (nodes p) : ℝ) : ℂ)
 
@@ -396,7 +397,7 @@ governing one discrete time step `dt` of the `(m, n)` damped membrane mode via t
 characteristic recurrence
 $v_{k + 2} = 2 e^{-(\gamma/2)\Delta t}\cos(2\pi \nu_{m, n}^{(\gamma)}\Delta t)\,v_{k + 1}
 - e^{-\gamma \Delta t}\,v_k$. -/
-noncomputable def membraneDelayTransitionMatrix {M : Type*} [DecidableEq M]
+@[expose] noncomputable def membraneDelayTransitionMatrix {M : Type*} [DecidableEq M]
     (c γ : ℝ) (m n : ℕ) (dt : ℝ) (mStack : ℕ) :
     Matrix (Fin (mStack + 1) × M) (Fin (mStack + 1) × M) ℝ :=
   Matrix.of fun p q ↦
@@ -667,7 +668,7 @@ section DMDSpectrumAndFiltering
 /-- Frequency-power pair `(\nu_i, P_i)` plotting the cyclic oscillation frequency
 `dmdFrequency (lam i) dt` and average mode power `dmdModePower B i` of mode `i` in the DMD
 spectrum. -/
-noncomputable def dmdSpectrumPoint {R : Type*} {N : ℕ} (lam : R → ℂ) (dt : ℝ)
+@[expose] noncomputable def dmdSpectrumPoint {R : Type*} {N : ℕ} (lam : R → ℂ) (dt : ℝ)
     (B : Matrix R (Fin N) ℂ) (i : R) : ℝ × ℝ :=
   (dmdFrequency (lam i) dt, dmdModePower B i)
 
@@ -687,7 +688,8 @@ theorem dmdSpectrumPoint_snd {R : Type*} {N : ℕ} (lam : R → ℂ) (dt : ℝ)
 
 /-- Subset of mode indices `{i | threshold ≤ dmdModePower B i}` retained after filtering out
 low-power spurious or noise modes below `threshold`. -/
-def highPowerModes {R : Type*} {N : ℕ} (B : Matrix R (Fin N) ℂ) (threshold : ℝ) : Set R :=
+@[expose] def highPowerModes {R : Type*} {N : ℕ} (B : Matrix R (Fin N) ℂ)
+    (threshold : ℝ) : Set R :=
   {i | threshold ≤ dmdModePower B i}
 
 theorem highPowerModes_def {R : Type*} {N : ℕ} (B : Matrix R (Fin N) ℂ) (threshold : ℝ) :
@@ -856,7 +858,7 @@ section BoussinesqConvectionDMD
 
 /-- Rank-`1` left singular matrix `U(x, 0) = ‖u₀‖₂⁻¹ * u₀(x)` of a nonzero constant snapshot window
 `snapshotWindow (fun _ ↦ u₀) 0 N`. -/
-noncomputable def stationaryLeftSingular {M : Type*} [Fintype M] (u₀ : M → ℂ) :
+@[expose] noncomputable def stationaryLeftSingular {M : Type*} [Fintype M] (u₀ : M → ℂ) :
     Matrix M (Fin 1) ℂ :=
   Matrix.of fun x _ ↦ ((‖WithLp.toLp 2 u₀‖ : ℝ) : ℂ)⁻¹ * u₀ x
 
@@ -870,7 +872,7 @@ theorem stationaryLeftSingular_apply {M : Type*} [Fintype M] (u₀ : M → ℂ) 
 
 /-- Single positive singular value `σ(0) = √N * ‖u₀‖₂` of an `N`-column constant snapshot window
 `snapshotWindow (fun _ ↦ u₀) 0 N`. -/
-noncomputable def stationarySingularVal {M : Type*} [Fintype M] (u₀ : M → ℂ) (N : ℕ) :
+@[expose] noncomputable def stationarySingularVal {M : Type*} [Fintype M] (u₀ : M → ℂ) (N : ℕ) :
     Fin 1 → ℝ :=
   fun _ ↦ Real.sqrt (N : ℝ) * ‖WithLp.toLp 2 u₀‖
 
@@ -883,7 +885,7 @@ theorem stationarySingularVal_apply {M : Type*} [Fintype M] (u₀ : M → ℂ) (
 
 /-- Uniform rank-`1` right singular matrix `W(j, 0) = (√N)⁻¹` of an `N`-column constant snapshot
 window. -/
-noncomputable def stationaryRightSingular (N : ℕ) : Matrix (Fin N) (Fin 1) ℂ :=
+@[expose] noncomputable def stationaryRightSingular (N : ℕ) : Matrix (Fin N) (Fin 1) ℂ :=
   Matrix.of fun _ _ ↦ ((Real.sqrt (N : ℝ) : ℝ) : ℂ)⁻¹
 
 theorem stationaryRightSingular_def (N : ℕ) :
@@ -1222,6 +1224,81 @@ theorem stationary_boussinesq_couette_shearThinning_and_newtonian :
     hdmdTemp.2.2.2.2.2.2.1, hdmdTemp.2.2.2.2.2.2.2.2.2.2.1, hdmdTemp.2.2.2.2.2.2.2.2.2.1,
     hdmdTemp.2.2.2.2.2.2.2.2.2.2.2⟩
 
+private lemma dmdFrequency_background_osc_triple {dt ν : ℝ}
+    (hdt : 0 < dt) (hν : 0 < ν) (hnyq : 2 * ν * dt < 1) :
+    let lamPos : ℂ := Complex.exp (Complex.I * (2 * Real.pi * ν * dt))
+    let lamNeg : ℂ := Complex.exp (-Complex.I * (2 * Real.pi * ν * dt))
+    dmdFrequency (1 : ℂ) dt = 0 ∧ dmdFrequency lamPos dt = ν ∧ dmdFrequency lamNeg dt = -ν ∧
+      Function.Injective (![1, lamPos, lamNeg] : Fin 3 → ℂ) := by
+  dsimp only
+  set lamPos : ℂ := Complex.exp (Complex.I * (2 * Real.pi * ν * dt))
+  set lamNeg : ℂ := Complex.exp (-Complex.I * (2 * Real.pi * ν * dt))
+  have hf0 : dmdFrequency (1 : ℂ) dt = 0 := dmdFrequency_one_left dt
+  have hfPos : dmdFrequency lamPos dt = ν := by
+    have hexp : lamPos = Complex.exp (((0 : ℝ) + Complex.I * (2 * Real.pi * ν)) * (dt : ℂ)) := by
+      dsimp only [lamPos]; congr 1; push_cast; ring
+    rw [hexp]; exact dmdFrequency_exp_of_nyquist hdt (by nlinarith) hnyq.le
+  have hfNeg : dmdFrequency lamNeg dt = -ν := by
+    have hexp : lamNeg =
+        Complex.exp (((0 : ℝ) + Complex.I * (2 * Real.pi * ((-ν : ℝ) : ℂ))) * (dt : ℂ)) := by
+      dsimp only [lamNeg]; congr 1; push_cast; ring
+    rw [hexp]; exact dmdFrequency_exp_of_nyquist hdt (by linarith) (by nlinarith)
+  refine ⟨hf0, hfPos, hfNeg, fun i j hij ↦ ?_⟩
+  have hf_eval : ∀ q : Fin 3,
+      dmdFrequency ((![1, lamPos, lamNeg] : Fin 3 → ℂ) q) dt = ![0, ν, -ν] q := fun q ↦ by
+    fin_cases q <;> simp [hf0, hfPos, hfNeg]
+  have hfreq := congrArg (fun z ↦ dmdFrequency z dt) hij
+  rw [hf_eval i, hf_eval j] at hfreq
+  fin_cases i <;> fin_cases j <;> norm_num at hfreq <;> first | rfl | linarith
+
+private lemma rank_stackedSnapshotMatrix_three_modes_eq {M : Type*}
+    {lam : Fin 3 → ℂ} {u : Fin 3 → M → ℂ} (hlam : Function.Injective lam)
+    (hq₀ : ∃ q₀ : M, ∀ j : Fin 3, u j q₀ ≠ 0)
+    {mStack numCols : ℕ} (hm : 2 ≤ mStack) (hn : 3 ≤ numCols) :
+    (stackedSnapshotMatrix (fun k p ↦ ∑ j : Fin 3, (lam j) ^ k * u j p) 0 mStack numCols).rank =
+      3 := by
+  set S := stackedSnapshotMatrix (fun k p ↦ ∑ j : Fin 3, (lam j) ^ k * u j p) 0 mStack numCols
+  have hle : S.rank ≤ 3 := by
+    let L : Matrix (Fin (mStack + 1) × M) (Fin 3) ℂ :=
+      Matrix.of fun r j ↦ (lam j) ^ r.1.val * u j r.2
+    let R : Matrix (Fin 3) (Fin numCols) ℂ := Matrix.of fun j c ↦ (lam j) ^ c.val
+    have hfac : S = L * R := by
+      ext r c; simp only [S, stackedSnapshotMatrix_apply, zero_add, Matrix.mul_apply, L, R,
+        Matrix.of_apply]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_; rw [pow_add]; ring
+    rw [hfac]; exact (Matrix.rank_mul_le_left L R).trans (L.rank_le_card_width.trans (by simp))
+  obtain ⟨q₀, hq₀_ne⟩ := hq₀
+  let c : Fin 3 → ℂ := fun j ↦ u j q₀
+  have hm3 : 3 ≤ mStack + 1 := by omega
+  let P_col : Matrix (Fin numCols) (Fin 3) ℂ :=
+    Matrix.of fun j b ↦ if j = Fin.castLE hn b then 1 else 0
+  set M₀ : Matrix (Fin 3) (Fin 3) ℂ :=
+    (Matrix.vandermonde lam)ᵀ * Matrix.diagonal c * Matrix.vandermonde lam
+  have hM₀_inj : Function.Injective M₀.mulVec := by
+    refine Matrix.mulVec_injective_iff_isUnit.mpr ((Matrix.isUnit_iff_isUnit_det _).mpr ?_)
+    refine IsUnit.mk0 _ ?_
+    rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, Matrix.det_diagonal]
+    exact mul_ne_zero (mul_ne_zero (Matrix.det_vandermonde_ne_zero_iff.mpr hlam)
+      (Finset.prod_ne_zero_iff.mpr fun j _ ↦ hq₀_ne j))
+      (Matrix.det_vandermonde_ne_zero_iff.mpr hlam)
+  have hinj : Function.Injective (S * P_col).mulVec := by
+    intro y z hyz; apply hM₀_inj; ext a
+    have ha := congrArg (fun f ↦ f (Fin.castLE hm3 a, q₀)) hyz
+    have heval : ∀ w : Fin 3 → ℂ,
+        ((S * P_col) *ᵥ w) (Fin.castLE hm3 a, q₀) = (M₀ *ᵥ w) a := fun w ↦ by
+      have hcol : ∀ b : Fin 3, (S * P_col) (Fin.castLE hm3 a, q₀) b =
+          S (Fin.castLE hm3 a, q₀) (Fin.castLE hn b) := fun b ↦ by simp [P_col, Matrix.mul_apply]
+      have hM : ∀ b : Fin 3, M₀ a b = ∑ q : Fin 3, (lam q ^ (a : ℕ) * c q) * lam q ^ (b : ℕ) :=
+        fun b ↦ by dsimp only [M₀]; rw [Matrix.mul_apply]; simp [Matrix.mul_diagonal]
+      simp only [Matrix.mulVec, dotProduct, hcol, hM, S, stackedSnapshotMatrix_apply,
+        zero_add, Fin.val_castLE, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_
+      rw [pow_add]; simp only [c]; ring
+    simpa only [heval] using ha
+  have hrank_sub : (S * P_col).rank = 3 := by
+    simpa using (Matrix.rank_eq_card_iff_mulVec_injective (S * P_col)).mpr hinj
+  exact le_antisymm hle (hrank_sub ▸ Matrix.rank_mul_le_left S P_col)
+
 /-- **Hankel rank-`3` resolution of an oscillatory conjugate pair on top of a stationary background
 mode**: for `v k p = c₀ * u₀ p + cPos * exp(i * 2π * ν * dt)^k * u₀ p +
 cNeg * exp(-i * 2π * ν * dt)^k * u₀ p` with `u₀ ≠ 0`, `c₀ ≠ 0`, `cPos ≠ 0`, `cNeg ≠ 0`, `0 < dt`,
@@ -1245,16 +1322,7 @@ theorem rank_stackedSnapshotMatrix_background_plus_oscillatory_eq_three {M : Typ
   set lamPos : ℂ := Complex.exp (Complex.I * (2 * Real.pi * ν * dt))
   set lamNeg : ℂ := Complex.exp (-Complex.I * (2 * Real.pi * ν * dt))
   set v : ℕ → M → ℂ := fun k p ↦ c₀ * u₀ p + cPos * lamPos ^ k * u₀ p + cNeg * lamNeg ^ k * u₀ p
-  have hf0 : dmdFrequency (1 : ℂ) dt = 0 := dmdFrequency_one_left dt
-  have hfPos : dmdFrequency lamPos dt = ν := by
-    have hexp : lamPos = Complex.exp (((0 : ℝ) + Complex.I * (2 * Real.pi * ν)) * (dt : ℂ)) := by
-      dsimp only [lamPos]; congr 1; push_cast; ring
-    rw [hexp]; exact dmdFrequency_exp_of_nyquist hdt (by nlinarith) hnyq.le
-  have hfNeg : dmdFrequency lamNeg dt = -ν := by
-    have hexp : lamNeg =
-        Complex.exp (((0 : ℝ) + Complex.I * (2 * Real.pi * ((-ν : ℝ) : ℂ))) * (dt : ℂ)) := by
-      dsimp only [lamNeg]; congr 1; push_cast; ring
-    rw [hexp]; exact dmdFrequency_exp_of_nyquist hdt (by linarith) (by nlinarith)
+  obtain ⟨hf0, hfPos, hfNeg, hlam⟩ := dmdFrequency_background_osc_triple hdt hν hnyq
   have hle1 : (snapshotWindow v 0 numCols).rank ≤ 1 := by
     let L₀ : Matrix M (Fin 1) ℂ := Matrix.of fun p _ ↦ u₀ p
     let R₀ : Matrix (Fin 1) (Fin numCols) ℂ :=
@@ -1264,29 +1332,11 @@ theorem rank_stackedSnapshotMatrix_background_plus_oscillatory_eq_three {M : Typ
       simp only [v, L₀, R₀, Matrix.of_apply]; ring
     rw [hfac]
     exact (Matrix.rank_mul_le_left L₀ R₀).trans (L₀.rank_le_card_width.trans (by simp))
-  let coeff : Fin 3 → ℂ := fun q ↦ if q.val = 0 then c₀ else if q.val = 1 then cPos else cNeg
-  let lam : Fin 3 → ℂ := fun q ↦ if q.val = 0 then 1 else if q.val = 1 then lamPos else lamNeg
+  let coeff : Fin 3 → ℂ := ![c₀, cPos, cNeg]
   have hcoeff : ∀ q : Fin 3, coeff q ≠ 0 := fun q ↦ by
-    fin_cases q
-    · exact hc₀
-    · exact hcPos
-    · exact hcNeg
-  have hlam : Function.Injective lam := by
-    have hf_eval : ∀ q : Fin 3,
-        dmdFrequency (lam q) dt = if q.val = 0 then 0 else if q.val = 1 then ν else -ν := fun q ↦ by
-      fin_cases q
-      · exact hf0
-      · exact hfPos
-      · exact hfNeg
-    intro i j hij
-    have hfreq := congrArg (fun z ↦ dmdFrequency z dt) hij
-    rw [hf_eval i, hf_eval j] at hfreq
-    fin_cases i <;> fin_cases j <;> dsimp only at hfreq <;> norm_num at hfreq
-    all_goals first | rfl | linarith
-  have htraj : v = fun k p ↦ ∑ q : Fin 3, coeff q * (lam q) ^ k * u₀ p := by
-    ext k p; rw [Fin.sum_univ_three]
-    simp only [v, coeff, lam, Fin.val_zero, Fin.val_one, Fin.val_two, ↓reduceIte,
-      Nat.one_ne_zero, OfNat.ofNat_ne_zero, OfNat.ofNat_ne_one, one_pow, mul_one]
+    fin_cases q <;> simp [coeff, hc₀, hcPos, hcNeg]
+  have htraj : v = fun k p ↦ ∑ q : Fin 3, coeff q * (![1, lamPos, lamNeg] q) ^ k * u₀ p := by
+    ext k p; simp [v, coeff, Fin.sum_univ_three]
   refine ⟨hf0, hfPos, hfNeg, hle1, ?_⟩
   rw [htraj]
   exact rank_stackedSnapshotMatrix_sum_pow_eq hu₀ hcoeff hlam (by omega) hn
@@ -1306,6 +1356,142 @@ theorem rank_stackedSnapshotMatrix_boussinesq_benchmark_eq_three {M : Type*}
   (rank_stackedSnapshotMatrix_background_plus_oscillatory_eq_three hu₀ hc₀ hcPos hcNeg hdt hν hnyq
     (mStack := 5) (numCols := 495) (by omega) (by omega)).2.2.2.2
 
-end BoussinesqConvectionDMD
+/-- **Oscillatory non-Newtonian Boussinesq PDE Hankel rank-`3` theorem**: for any Boussinesq
+parameters `P` with vertical gravity `P.gravity = ![0, -g₀]`, `0 < P.etaZero`, nonzero shear
+`γDot ≠ 0`, nonzero oscillation `a₁ ≠ 0`, Nyquist-resolved frequency `0 < ν` (`2 * ν * dt < 1`,
+`0 < dt`), and node family `nodes : Fin M → EuclideanSpace ℝ (Fin 2)` with at least one node
+having nonzero background velocity `a₀ + γDot * nodes q₀ 1 ≠ 0`, the time-dependent fields
+`(oscillatoryCouetteShear a₀ a₁ (2π ν) γDot, oscillatoryStratifiedPressure P g₀ T₀ α a₁ (2π ν),
+stratifiedTemp T₀ α)` solve `IsNonNewtonianBoussinesqSolutionOn P Set.univ Ω` with strictly
+positive shear rate and viscosity, while the Hankel-stacked horizontal velocity snapshot matrix at
+depth `2 ≤ mStack` and `3 ≤ numCols` has exact rank `3`, resolving `1` (`ν = 0`) and
+`exp(±i * 2π * ν * dt)` (`±ν`). -/
+theorem oscillatory_boussinesq_hankel_rank_three {P : BoussinesqParams} {g₀ : ℝ}
+    (hgrav : P.gravity = WithLp.toLp 2 ![0, -g₀]) (heta : 0 < P.etaZero)
+    (T₀ α a₀ : ℝ) {a₁ γDot dt ν : ℝ} (ha₁ : a₁ ≠ 0) (hγ : γDot ≠ 0)
+    (hdt : 0 < dt) (hν : 0 < ν) (hnyq : 2 * ν * dt < 1)
+    {M : ℕ} (nodes : Fin M → EuclideanSpace ℝ (Fin 2))
+    (hq₀ : ∃ q₀ : Fin M, a₀ + γDot * nodes q₀ 1 ≠ 0)
+    (Ω : Set (EuclideanSpace ℝ (Fin 2))) {mStack numCols : ℕ}
+    (hm : 2 ≤ mStack) (hn : 3 ≤ numCols) :
+    let omega : ℝ := 2 * Real.pi * ν
+    let v := oscillatoryCouetteShear a₀ a₁ omega γDot
+    let p := oscillatoryStratifiedPressure P g₀ T₀ α a₁ omega
+    let T : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ stratifiedTemp T₀ α
+    let lamPos : ℂ := Complex.exp (Complex.I * (2 * Real.pi * ν * dt))
+    let lamNeg : ℂ := Complex.exp (-Complex.I * (2 * Real.pi * ν * dt))
+    let snap : ℕ → Fin M → ℂ := fun k q ↦ (v ((k : ℝ) * dt) (nodes q) 0 : ℂ)
+    IsNonNewtonianBoussinesqSolutionOn P Set.univ Ω v p T ∧
+      (∀ t x, shearRate (v t) x = |γDot| ∧ 0 < shearRate (v t) x ∧
+        0 < powerLawViscosity P.etaZero P.powerIndex (v t) x) ∧
+      dmdFrequency (1 : ℂ) dt = 0 ∧ dmdFrequency lamPos dt = ν ∧ dmdFrequency lamNeg dt = -ν ∧
+      (stackedSnapshotMatrix snap 0 mStack numCols).rank = 3 := by
+  dsimp only
+  set omega : ℝ := 2 * Real.pi * ν
+  set v := oscillatoryCouetteShear a₀ a₁ omega γDot
+  set lamPos : ℂ := Complex.exp (Complex.I * (2 * Real.pi * ν * dt))
+  set lamNeg : ℂ := Complex.exp (-Complex.I * (2 * Real.pi * ν * dt))
+  set snap : ℕ → Fin M → ℂ := fun k q ↦ (v ((k : ℝ) * dt) (nodes q) 0 : ℂ)
+  have hsol := isNonNewtonianBoussinesqSolutionOn_oscillatoryCouetteShear P hgrav T₀ α a₀ a₁
+    omega γDot Set.univ Ω
+  have hrheo : ∀ t x, shearRate (v t) x = |γDot| ∧ 0 < shearRate (v t) x ∧
+      0 < powerLawViscosity P.etaZero P.powerIndex (v t) x := fun t x ↦ by
+    have hsr : shearRate (v t) x = |γDot| := shearRate_oscillatoryCouetteShear a₀ a₁ omega γDot t x
+    have hsr_pos : 0 < shearRate (v t) x := hsr.symm ▸ abs_pos.mpr hγ
+    exact ⟨hsr, hsr_pos, powerLawViscosity_pos heta P.powerIndex hsr_pos⟩
+  obtain ⟨hf0, hfPos, hfNeg, hlam⟩ := dmdFrequency_background_osc_triple hdt hν hnyq
+  let u : Fin 3 → Fin M → ℂ :=
+    ![fun q ↦ ((a₀ + γDot * nodes q 1 : ℝ) : ℂ),
+      fun _ ↦ ((a₁ / 2 : ℝ) : ℂ), fun _ ↦ ((a₁ / 2 : ℝ) : ℂ)]
+  have hsnap_eq : snap = fun k q ↦ ∑ j : Fin 3, ((![1, lamPos, lamNeg] : Fin 3 → ℂ) j) ^ k *
+      u j q := by
+    ext k q
+    have hcos : ((Real.cos (omega * ((k : ℝ) * dt)) : ℝ) : ℂ) = (lamPos ^ k + lamNeg ^ k) / 2 := by
+      rw [Complex.ofReal_cos, Complex.cos]; simp only [lamPos, lamNeg, ← Complex.exp_nat_mul]
+      congr 1; congr 1 <;> congr 1 <;> (simp only [omega]; push_cast; ring)
+    dsimp only [snap, v]
+    rw [oscillatoryCouetteShear_apply_zero, Fin.sum_univ_three]
+    change ((a₀ + a₁ * Real.cos (omega * ((k : ℝ) * dt)) + γDot * nodes q 1 : ℝ) : ℂ) =
+      1 ^ k * ((a₀ + γDot * nodes q 1 : ℝ) : ℂ) +
+        lamPos ^ k * ((a₁ / 2 : ℝ) : ℂ) + lamNeg ^ k * ((a₁ / 2 : ℝ) : ℂ)
+    simp only [Complex.ofReal_add, Complex.ofReal_mul, hcos]; push_cast; ring
+  obtain ⟨q₀, hq₀_ne⟩ := hq₀
+  refine ⟨hsol, hrheo, hf0, hfPos, hfNeg, ?_⟩
+  rw [hsnap_eq]
+  refine rank_stackedSnapshotMatrix_three_modes_eq hlam ⟨q₀, fun j ↦ ?_⟩ hm hn
+  fin_cases j <;>
+    exact Complex.ofReal_ne_zero.mpr (by first | exact hq₀_ne | exact div_ne_zero ha₁ two_ne_zero)
 
+/-- **Oscillatory non-Newtonian Boussinesq benchmark synthesis (`mStack = 5`, `numCols = 495`,
+`500` snapshots)**: on `unitSquareMembrane` at `dt = 1 / 500` and `ν = 1`, the oscillatory
+Couette–Boussinesq fields solve `IsNonNewtonianBoussinesqSolutionOn` for both shear-thinning
+(`n = 3 / 5`) and Newtonian (`n = 1`) parameters with `η_thin < η_newt = η₀`, while the
+unstacked midpoint snapshot window collapses to rank `≤ 1` and `stackedSnapshotMatrix` at
+`mStack = 5`, `495` columns recovers exact rank `3` along with frequencies `0` and `±1`. -/
+theorem oscillatory_boussinesq_couette_shearThinning_and_newtonian :
+    let P_thin : BoussinesqParams := ⟨1, 1, 1, 1, 1, 3 / 5, 0, WithLp.toLp 2 ![0, -1]⟩
+    let P_newt : BoussinesqParams := ⟨1, 1, 1, 1, 1, 1, 0, WithLp.toLp 2 ![0, -1]⟩
+    let omega : ℝ := 2 * Real.pi
+    let v := oscillatoryCouetteShear 1 1 omega 2
+    let p_thin := oscillatoryStratifiedPressure P_thin 1 0 1 1 omega
+    let p_newt := oscillatoryStratifiedPressure P_newt 1 0 1 1 omega
+    let T : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ stratifiedTemp 0 1
+    let nodes : Fin 1 → EuclideanSpace ℝ (Fin 2) := fun _ ↦ WithLp.toLp 2 ![1 / 2, 1 / 2]
+    let dt : ℝ := 1 / 500
+    let snap : ℕ → Fin 1 → ℂ := fun k q ↦ (v ((k : ℝ) * dt) (nodes q) 0 : ℂ)
+    let lamPos : ℂ := Complex.exp (Complex.I * (2 * Real.pi * 1 * dt))
+    let lamNeg : ℂ := Complex.exp (-Complex.I * (2 * Real.pi * 1 * dt))
+    P_thin.powerIndex = 3 / 5 ∧ P_newt.powerIndex = 1 ∧
+      IsNonNewtonianBoussinesqSolutionOn P_thin Set.univ unitSquareMembrane v p_thin T ∧
+      IsNonNewtonianBoussinesqSolutionOn P_newt Set.univ unitSquareMembrane v p_newt T ∧
+      (∀ t x,
+        powerLawViscosity P_thin.etaZero P_thin.powerIndex (v t) x <
+          powerLawViscosity P_newt.etaZero P_newt.powerIndex (v t) x ∧
+        powerLawViscosity P_newt.etaZero P_newt.powerIndex (v t) x = P_newt.etaZero) ∧
+      dmdFrequency (1 : ℂ) dt = 0 ∧ dmdFrequency lamPos dt = 1 ∧ dmdFrequency lamNeg dt = -1 ∧
+      (snapshotWindow snap 0 495).rank ≤ 1 ∧ (stackedSnapshotMatrix snap 0 5 495).rank = 3 := by
+  dsimp only
+  have homega : (2 * Real.pi : ℝ) = 2 * Real.pi * 1 := (mul_one _).symm
+  have hthin := oscillatory_boussinesq_hankel_rank_three
+    (P := (⟨1, 1, 1, 1, 1, 3 / 5, 0, WithLp.toLp 2 ![0, -1]⟩ : BoussinesqParams))
+    (g₀ := 1) rfl (by norm_num) 0 1 (a₀ := 1) (a₁ := 1) (γDot := 2) (dt := 1 / 500) (ν := 1)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (fun _ : Fin 1 ↦ WithLp.toLp 2 ![1 / 2, 1 / 2]) ⟨0, by norm_num⟩ unitSquareMembrane
+    (mStack := 5) (numCols := 495) (by omega) (by omega)
+  have hnewt : IsNonNewtonianBoussinesqSolutionOn
+      (⟨1, 1, 1, 1, 1, 1, 0, WithLp.toLp 2 ![0, -1]⟩ : BoussinesqParams)
+      Set.univ unitSquareMembrane (oscillatoryCouetteShear 1 1 (2 * Real.pi) 2)
+      (oscillatoryStratifiedPressure ⟨1, 1, 1, 1, 1, 1, 0, WithLp.toLp 2 ![0, -1]⟩
+        1 0 1 1 (2 * Real.pi)) (fun _ ↦ stratifiedTemp 0 1) := by
+    rw [homega]
+    exact isNonNewtonianBoussinesqSolutionOn_oscillatoryCouetteShear _ rfl 0 1 1 1
+      (2 * Real.pi * 1) 2 Set.univ unitSquareMembrane
+  have hvisc : ∀ t x,
+      powerLawViscosity 1 (3 / 5) (oscillatoryCouetteShear 1 1 (2 * Real.pi) 2 t) x <
+        powerLawViscosity 1 1 (oscillatoryCouetteShear 1 1 (2 * Real.pi) 2 t) x ∧
+      powerLawViscosity 1 1 (oscillatoryCouetteShear 1 1 (2 * Real.pi) 2 t) x = 1 := by
+    intro t x
+    rw [powerLawViscosity_oscillatoryCouetteShear, powerLawViscosity_oscillatoryCouetteShear]
+    refine ⟨powerLawViscosity_lt_of_powerIndex_lt (by norm_num) (by norm_num)
+      (by rw [shearRate_couetteShear_of_pos (by norm_num)]; norm_num),
+      powerLawViscosity_one 1 (couetteShear 2) x⟩
+  have hle1 : (snapshotWindow (fun k (q : Fin 1) ↦
+      ((oscillatoryCouetteShear 1 1 (2 * Real.pi) 2 ((k : ℝ) * (1 / 500))
+        (WithLp.toLp 2 ![1 / 2, 1 / 2]) 0 : ℝ) : ℂ)) 0 495).rank ≤ 1 := by
+    let L₀ : Matrix (Fin 1) (Fin 1) ℂ := 1
+    let R₀ : Matrix (Fin 1) (Fin 495) ℂ := Matrix.of fun _ j ↦
+      ((oscillatoryCouetteShear 1 1 (2 * Real.pi) 2 ((j.val : ℝ) * (1 / 500))
+        (WithLp.toLp 2 ![1 / 2, 1 / 2]) 0 : ℝ) : ℂ)
+    have hfac : snapshotWindow (fun k (q : Fin 1) ↦
+        ((oscillatoryCouetteShear 1 1 (2 * Real.pi) 2 ((k : ℝ) * (1 / 500))
+          (WithLp.toLp 2 ![1 / 2, 1 / 2]) 0 : ℝ) : ℂ)) 0 495 = L₀ * R₀ := by
+      ext q j; have hq : q = 0 := Subsingleton.elim q 0; subst hq; simp [L₀, R₀]
+    rw [hfac]; exact (Matrix.rank_mul_le_left L₀ R₀).trans (L₀.rank_le_card_width.trans (by simp))
+  rcases hthin with ⟨hsol_thin, _, hf0, hfPos, hfNeg, hrank⟩
+  refine ⟨rfl, rfl, by simpa only [← homega] using hsol_thin, hnewt, hvisc,
+    hf0, hfPos, hfNeg, hle1, by simpa only [← homega] using hrank⟩
+end BoussinesqConvectionDMD
+attribute [nolint defsWithUnderscore] membraneDiscreteEigenval sampledMembraneModalTrajectory
+  membraneDelayTransitionMatrix dmdSpectrumPoint highPowerModes stationaryLeftSingular
+  stationarySingularVal stationaryRightSingular
 end Papers.arxiv_2203_04728

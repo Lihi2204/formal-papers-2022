@@ -42,7 +42,7 @@ Mahler difference operator `Δ = σ - id`, Mahler summability, and the canonical
 * Definition `defn:basic`: `mahlerOp`, `mahlerDelta`, `IsMahlerSummable`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_09805
 
@@ -270,5 +270,10 @@ lemma laurentToRatFunc_laurentMahlerDelta (p : ℕ) (hp : 1 ≤ p) (f : LaurentP
   Polynomial.laurentToRatFunc_laurentMahlerDelta p hp f
 
 end LaurentEmbedding
+
+attribute [nolint defsWithUnderscore]
+  CompatibleRootsOfUnity CompatibleRootsOfUnity.rootUnit canonicalCompatibleRoots canonicalRoot
+  mahlerOp mahlerDelta IsMahlerSummable ratFuncXUnit laurentToRatFunc laurentMahlerOp
+  laurentMahlerDelta
 
 end Papers.arxiv_2202_09805

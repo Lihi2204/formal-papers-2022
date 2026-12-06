@@ -31,7 +31,7 @@ under standard Lean axioms.
 
 ## Main results
 
-* **Main integral equation & Mellin transform proof of Theorem 3.1 (`\eqref{eq:inteqth}`)**:
+* **Main integral equation & Mellin transform proof of Theorem 3.1 (Eq. (14))**:
   `integral_gammaPDFReal_mul_dsdPDFReal`, `dsdMeasure_bind_gammaMeasure` (via `DSDIntegralEq`),
   `hasMellin_gammaPDFReal`, `hasMellin_dsdPDFReal`,
   `mellin_mellinMulConv_gammaPDFReal_dsdPDFReal` (via `DSDMellin`).

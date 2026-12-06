@@ -54,7 +54,7 @@ From `bare_jrnl_new_sample4.tex` (`arXiv:2201.08942v2`):
   `totalBuoyPotentialEnergy_eq_double_integral`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08942
 
@@ -141,7 +141,7 @@ theorem printedEq35Quadratic_def (C_sa C_se H : Matrix (Fin 3) (Fin 3) ℝ)
     printedEq35Quadratic C_sa C_se H v_sa ω_sa v_dmc =
       v_sa ⬝ᵥ (v_sa - (C_saᵀ * H) *ᵥ ω_sa + (C_saᵀ * C_se) *ᵥ v_dmc) +
         ω_sa ⬝ᵥ (-(C_saᵀ * H) *ᵥ v_sa + (H * Hᵀ) *ᵥ ω_sa - (Hᵀ * C_se) *ᵥ v_dmc) +
-        v_dmc ⬝ᵥ ((C_saᵀ * C_se) *ᵥ v_sa - (Hᵀ * C_se) *ᵥ ω_sa + v_dmc) := rfl
+        v_dmc ⬝ᵥ ((C_saᵀ * C_se) *ᵥ v_sa - (Hᵀ * C_se) *ᵥ ω_sa + v_dmc)  := by rfl
 
 /-- Evaluation of `printedEq35Quadratic`. -/
 @[simp, grind =]
@@ -150,7 +150,7 @@ theorem printedEq35Quadratic_apply (C_sa C_se H : Matrix (Fin 3) (Fin 3) ℝ)
     printedEq35Quadratic C_sa C_se H v_sa ω_sa v_dmc =
       v_sa ⬝ᵥ (v_sa - (C_saᵀ * H) *ᵥ ω_sa + (C_saᵀ * C_se) *ᵥ v_dmc) +
         ω_sa ⬝ᵥ (-(C_saᵀ * H) *ᵥ v_sa + (H * Hᵀ) *ᵥ ω_sa - (Hᵀ * C_se) *ᵥ v_dmc) +
-        v_dmc ⬝ᵥ ((C_saᵀ * C_se) *ᵥ v_sa - (Hᵀ * C_se) *ᵥ ω_sa + v_dmc) := rfl
+        v_dmc ⬝ᵥ ((C_saᵀ * C_se) *ᵥ v_sa - (Hᵀ * C_se) *ᵥ ω_sa + v_dmc)  := by rfl
 
 /-- **Equatorial axisymmetric counterexample to the asymmetric off-diagonal quadratic form**:
 at the non-pole colatitude $\phi = \pi/2, \theta = 0$ with
@@ -180,7 +180,7 @@ theorem printed_eq35_ne_kinetic_norm_sq :
     euler321DCM_mem_specialOrthogonalGroup _ _ _
   have hC_se : C_se ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ :=
     surfaceToBodyDCM_mem_specialOrthogonalGroup _ _
-  have hv_axisym : v_dmc 1 = 0 := rfl
+  have hv_axisym : v_dmc 1 = 0 := by simp [v_dmc]
   have hC_sa_mul : C_sa *ᵥ v_sa = ![-1, 0, 0] := by
     ext i
     fin_cases i <;>
@@ -228,13 +228,13 @@ noncomputable def transKineticEnergy (m : ℝ) (v_sa : Fin 3 → ℝ) : ℝ :=
 /-- Definitional expansion of `transKineticEnergy`. -/
 theorem transKineticEnergy_def (m : ℝ) (v_sa : Fin 3 → ℝ) :
     transKineticEnergy m v_sa =
-      (1 / 2 : ℝ) * dotProduct v_sa ((m • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ v_sa) := rfl
+      (1 / 2 : ℝ) * dotProduct v_sa ((m • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ v_sa)  := by rfl
 
 /-- Evaluation of `transKineticEnergy`. -/
 @[simp, grind =]
 theorem transKineticEnergy_apply (m : ℝ) (v_sa : Fin 3 → ℝ) :
     transKineticEnergy m v_sa =
-      (1 / 2 : ℝ) * dotProduct v_sa ((m • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ v_sa) := rfl
+      (1 / 2 : ℝ) * dotProduct v_sa ((m • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ v_sa)  := by rfl
 
 /-- Simplified scalar form $\mathcal{T}_x = \frac{1}{2} m (v_{sa} \cdot v_{sa})$. -/
 theorem transKineticEnergy_eq (m : ℝ) (v_sa : Fin 3 → ℝ) :
@@ -249,12 +249,12 @@ noncomputable def rotKineticEnergy (J_s : Matrix (Fin 3) (Fin 3) ℝ) (ω_sa : F
 
 /-- Definitional expansion of `rotKineticEnergy`. -/
 theorem rotKineticEnergy_def (J_s : Matrix (Fin 3) (Fin 3) ℝ) (ω_sa : Fin 3 → ℝ) :
-    rotKineticEnergy J_s ω_sa = (1 / 2 : ℝ) * dotProduct ω_sa (J_s *ᵥ ω_sa) := rfl
+    rotKineticEnergy J_s ω_sa = (1 / 2 : ℝ) * dotProduct ω_sa (J_s *ᵥ ω_sa)  := by rfl
 
 /-- Evaluation of `rotKineticEnergy`. -/
 @[simp, grind =]
 theorem rotKineticEnergy_apply (J_s : Matrix (Fin 3) (Fin 3) ℝ) (ω_sa : Fin 3 → ℝ) :
-    rotKineticEnergy J_s ω_sa = (1 / 2 : ℝ) * dotProduct ω_sa (J_s *ᵥ ω_sa) := rfl
+    rotKineticEnergy J_s ω_sa = (1 / 2 : ℝ) * dotProduct ω_sa (J_s *ᵥ ω_sa)  := by rfl
 
 /-- Axisymmetric spherical-shell deformation kinetic energy:
 $\mathcal{T}_s = \frac{1}{2}(2\pi\rho h) \int_0^\pi (\dot{u}(\phi)^2 + \dot{v}(\phi)^2)
@@ -267,14 +267,14 @@ noncomputable def shellDeformKineticEnergy (ρ h r : ℝ) (u_dot v_dot : ℝ →
 theorem shellDeformKineticEnergy_def (ρ h r : ℝ) (u_dot v_dot : ℝ → ℝ) :
     shellDeformKineticEnergy ρ h r u_dot v_dot =
       (1 / 2 : ℝ) * (2 * Real.pi * ρ * h) *
-        ∫ φ in (0 : ℝ)..Real.pi, (u_dot φ ^ 2 + v_dot φ ^ 2) * r ^ 2 * Real.sin φ := rfl
+        ∫ φ in (0 : ℝ)..Real.pi, (u_dot φ ^ 2 + v_dot φ ^ 2) * r ^ 2 * Real.sin φ  := by rfl
 
 /-- Evaluation of `shellDeformKineticEnergy`. -/
 @[simp, grind =]
 theorem shellDeformKineticEnergy_apply (ρ h r : ℝ) (u_dot v_dot : ℝ → ℝ) :
     shellDeformKineticEnergy ρ h r u_dot v_dot =
       (1 / 2 : ℝ) * (2 * Real.pi * ρ * h) *
-        ∫ φ in (0 : ℝ)..Real.pi, (u_dot φ ^ 2 + v_dot φ ^ 2) * r ^ 2 * Real.sin φ := rfl
+        ∫ φ in (0 : ℝ)..Real.pi, (u_dot φ ^ 2 + v_dot φ ^ 2) * r ^ 2 * Real.sin φ  := by rfl
 
 /-- Total decoupled kinetic energy $\mathcal{T} = \mathcal{T}_x + \mathcal{T}_\omega +
 \mathcal{T}_s$ of the spherical variable-shape buoy. -/
@@ -287,7 +287,7 @@ theorem decoupledBuoyKineticEnergy_def (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3) �
     (ρ h r : ℝ) (v_sa ω_sa : Fin 3 → ℝ) (u_dot v_dot : ℝ → ℝ) :
     decoupledBuoyKineticEnergy m J_s ρ h r v_sa ω_sa u_dot v_dot =
       transKineticEnergy m v_sa + rotKineticEnergy J_s ω_sa +
-        shellDeformKineticEnergy ρ h r u_dot v_dot := rfl
+        shellDeformKineticEnergy ρ h r u_dot v_dot  := by rfl
 
 /-- Evaluation of `decoupledBuoyKineticEnergy`. -/
 @[simp, grind =]
@@ -295,7 +295,7 @@ theorem decoupledBuoyKineticEnergy_apply (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3)
     (ρ h r : ℝ) (v_sa ω_sa : Fin 3 → ℝ) (u_dot v_dot : ℝ → ℝ) :
     decoupledBuoyKineticEnergy m J_s ρ h r v_sa ω_sa u_dot v_dot =
       transKineticEnergy m v_sa + rotKineticEnergy J_s ω_sa +
-        shellDeformKineticEnergy ρ h r u_dot v_dot := rfl
+        shellDeformKineticEnergy ρ h r u_dot v_dot  := by rfl
 
 /-- Azimuthal reduction for the spherical-shell deformation kinetic energy: integrating
 $[\dot{u}(\phi), 0, \dot{v}(\phi)] \cdot [\dot{u}(\phi), 0, \dot{v}(\phi)]\,r^2\sin\phi$ over
@@ -435,7 +435,7 @@ theorem printed_eq35_surface_integral_ne {ρ h r : ℝ} (hρ : 0 < ρ) (hh : 0 <
     euler321DCM_mem_specialOrthogonalGroup _ _ _
   have hu0 : u_dot 0 = 0 := by simp [u_dot]
   have hupi : u_dot Real.pi = 0 := by simp [u_dot]
-  have hv1 : ∀ φ, v_dmc φ 1 = 0 := fun _ ↦ rfl
+  have hv1 : ∀ φ, v_dmc φ 1 = 0 := fun φ ↦ by simp [v_dmc]
   have hC_sa_vsa : C_sa *ᵥ v_sa = ![0, 0, -1] := by
     ext i
     fin_cases i <;>
@@ -759,9 +759,9 @@ section PotentialEnergy
 $\mathcal{G} = m g\, \hat{a}_3^T \vec{r}_{sa} = m g\, r_{sa,2}$. -/
 def gravPotentialEnergy (m g : ℝ) (r_sa : Fin 3 → ℝ) : ℝ := m * g * r_sa 2
 theorem gravPotentialEnergy_def (m g : ℝ) (r_sa : Fin 3 → ℝ) :
-    gravPotentialEnergy m g r_sa = m * g * r_sa 2 := rfl
+    gravPotentialEnergy m g r_sa = m * g * r_sa 2  := by rfl
 @[simp, grind =] theorem gravPotentialEnergy_apply (m g : ℝ) (r_sa : Fin 3 → ℝ) :
-    gravPotentialEnergy m g r_sa = m * g * r_sa 2 := rfl
+    gravPotentialEnergy m g r_sa = m * g * r_sa 2  := by rfl
 
 /-- Surface-integral derivation of `gravPotentialEnergy` for a uniform thin spherical
 shell of total mass $m = 4\pi \rho h r^2$ in downward gravity $\vec{g} = -g \hat{a}_3$. -/
@@ -783,18 +783,18 @@ theorem gravPotentialEnergy_eq_double_integral {ρ h r m : ℝ}
 noncomputable def meridionalStrain (r : ℝ) (u v : ℝ → ℝ) (φ : ℝ) : ℝ :=
   (deriv u φ + v φ) / r
 theorem meridionalStrain_def (r : ℝ) (u v : ℝ → ℝ) :
-    meridionalStrain r u v = fun φ ↦ (deriv u φ + v φ) / r := rfl
+    meridionalStrain r u v = fun φ ↦ (deriv u φ + v φ) / r  := by rfl
 @[simp, grind =] theorem meridionalStrain_apply (r : ℝ) (u v : ℝ → ℝ) (φ : ℝ) :
-    meridionalStrain r u v φ = (deriv u φ + v φ) / r := rfl
+    meridionalStrain r u v φ = (deriv u φ + v φ) / r  := by rfl
 
 /-- Circumferential (hoop) membrane strain $\varepsilon_{\theta\theta}(\phi) =
 \frac{1}{r}(u(\phi)\cot\phi + v(\phi))$. -/
 noncomputable def circumferentialStrain (r : ℝ) (u v : ℝ → ℝ) (φ : ℝ) : ℝ :=
   (u φ * Real.cot φ + v φ) / r
 theorem circumferentialStrain_def (r : ℝ) (u v : ℝ → ℝ) :
-    circumferentialStrain r u v = fun φ ↦ (u φ * Real.cot φ + v φ) / r := rfl
+    circumferentialStrain r u v = fun φ ↦ (u φ * Real.cot φ + v φ) / r  := by rfl
 @[simp, grind =] theorem circumferentialStrain_apply (r : ℝ) (u v : ℝ → ℝ) (φ : ℝ) :
-    circumferentialStrain r u v φ = (u φ * Real.cot φ + v φ) / r := rfl
+    circumferentialStrain r u v φ = (u φ * Real.cot φ + v φ) / r  := by rfl
 
 /-- Elastic membrane strain energy of an axisymmetric spherical shell:
 $\mathcal{U}_s = \frac{1}{2}\frac{2\pi E h}{1 - \nu^2} \int_0^\pi (\varepsilon_{\phi\phi}^2 +
@@ -812,14 +812,14 @@ theorem shellStrainEnergy_def (E h ν r : ℝ) (u v : ℝ → ℝ) :
         ∫ φ in (0 : ℝ)..Real.pi,
           (meridionalStrain r u v φ ^ 2 + circumferentialStrain r u v φ ^ 2 +
             2 * ν * meridionalStrain r u v φ * circumferentialStrain r u v φ) *
-            r ^ 2 * Real.sin φ := rfl
+            r ^ 2 * Real.sin φ  := by rfl
 @[simp, grind =] theorem shellStrainEnergy_apply (E h ν r : ℝ) (u v : ℝ → ℝ) :
     shellStrainEnergy E h ν r u v =
       (1 / 2 : ℝ) * (2 * Real.pi * E * h / (1 - ν ^ 2)) *
         ∫ φ in (0 : ℝ)..Real.pi,
           (meridionalStrain r u v φ ^ 2 + circumferentialStrain r u v φ ^ 2 +
             2 * ν * meridionalStrain r u v φ * circumferentialStrain r u v φ) *
-            r ^ 2 * Real.sin φ := rfl
+            r ^ 2 * Real.sin φ  := by rfl
 
 /-- Azimuthal double-integral equivalence for `shellStrainEnergy` over
 $\phi \in [0, \pi]$ and $\theta \in [0, 2\pi]$. -/
@@ -896,11 +896,11 @@ noncomputable def totalBuoyPotentialEnergy (E h ν r m g : ℝ) (r_sa : Fin 3 �
   shellStrainEnergy E h ν r u v + gravPotentialEnergy m g r_sa
 theorem totalBuoyPotentialEnergy_def (E h ν r m g : ℝ) (r_sa : Fin 3 → ℝ) (u v : ℝ → ℝ) :
     totalBuoyPotentialEnergy E h ν r m g r_sa u v =
-      shellStrainEnergy E h ν r u v + gravPotentialEnergy m g r_sa := rfl
+      shellStrainEnergy E h ν r u v + gravPotentialEnergy m g r_sa  := by rfl
 @[simp, grind =] theorem totalBuoyPotentialEnergy_apply (E h ν r m g : ℝ) (r_sa : Fin 3 → ℝ)
     (u v : ℝ → ℝ) :
     totalBuoyPotentialEnergy E h ν r m g r_sa u v =
-      shellStrainEnergy E h ν r u v + gravPotentialEnergy m g r_sa := rfl
+      shellStrainEnergy E h ν r u v + gravPotentialEnergy m g r_sa  := by rfl
 
 /-- Surface double-integral representation of `totalBuoyPotentialEnergy`. -/
 theorem totalBuoyPotentialEnergy_eq_double_integral (E h ν r m g : ℝ) (r_sa : Fin 3 → ℝ)
@@ -917,5 +917,10 @@ theorem totalBuoyPotentialEnergy_eq_double_integral (E h ν r m g : ℝ) (r_sa :
     gravPotentialEnergy_apply]
 
 end PotentialEnergy
+
+attribute [nolint defsWithUnderscore]
+  printedEq35Quadratic transKineticEnergy rotKineticEnergy shellDeformKineticEnergy
+  decoupledBuoyKineticEnergy gravPotentialEnergy meridionalStrain circumferentialStrain
+  shellStrainEnergy totalBuoyPotentialEnergy
 
 end Papers.arxiv_2201_08942

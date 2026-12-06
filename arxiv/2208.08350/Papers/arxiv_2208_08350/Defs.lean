@@ -24,9 +24,9 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 This module defines the shared pseudorandom and Szemerédi-regularity objects used throughout the
 formalization of Tomasz Łuczak, Joanna Polcyn, and Zahra Rahimi, *On the restricted size Ramsey
-number for a pair of cycles* (`arXiv:2208.08350`):
+number for a pair of cycles* (`arXiv:2208.08350v1`):
 
-- `IsNFit`: `n`-fit pseudorandom graphs (– in Section 3) together with
+- `IsNFit`: `n`-fit pseudorandom graphs (Definition 3.1 (A)–(D) in Section 3) together with
   basic degree, edge-count, and cross-density properties.
 - `IsAlmostComplete`: almost-complete graphs `K_s^ε` missing at most `ε * s ^ 2` edges.
 - `HasNonBipartiteMatching`: property `M_t` (a matching saturating at least `⌈t⌉₊` vertices inside
@@ -47,9 +47,8 @@ number for a pair of cycles* (`arXiv:2208.08350`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.08350`):
-  - Section 3, Definition (, , , ,
-    lines 286–299): `IsNFit`.
+- `main.tex` (`arXiv:2208.08350v1`):
+  - Section 3, Definition 3.1 (A)–(D) (lines 286–299): `IsNFit`.
   - Section 4 (lines 456–463, 501): `reducedGraph`, `reducedColoring`, `IsAlmostComplete`,
     `HasNonBipartiteMatching`, `isAlmostComplete_reducedGraph`,
     `edgeDensity_ge_one_fifth_of_reducedColoring`.
@@ -71,8 +70,8 @@ section NFit
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- A finite simple graph `G` on `V` is **`n`-fit** (`main.tex`, Section 3, –
-) if `1 ≤ n` and:
+/-- A finite simple graph `G` on `V` is **`n`-fit** (`main.tex`, Section 3, Definition 3.1
+(A)–(D), lines 286–299) if `1 ≤ n` and:
 - `(A)` `Fintype.card V = 2 * n - 1` and `#G.edgeFinset = ⌈((n + 1 : ℝ) * (2 * n - 1 : ℝ)) / 2⌉₊`;
 - `(B)` every vertex `v` has degree at least `n + 1`;
 - `(C)` every distinct pair `v ≠ w` satisfies

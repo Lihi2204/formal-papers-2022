@@ -21,7 +21,7 @@ import TauCeti.Data.ZMod.Pow
 /-!
 # Affine Bisection Subgroup, Discrete Radon DFT Formulas, and Non-MUB Bases
 
-Formalization of Section 4.3 (part 2, lines 568–624 and Eq. (32)) of Ciaglia, Di Cosmo, Ibort,
+Formalization of Section 4.3 (part 2, lines 568–624 and Eq. (53)) of Ciaglia, Di Cosmo, Ibort,
 and Marmo, *Quantum Tomography and Schwinger's Picture of Quantum Mechanics* (`arXiv:2205.00170v1`),
 together with explicit counterexamples and repaired theorems for Errata 4 and 5a:
 
@@ -50,30 +50,30 @@ together with explicit counterexamples and repaired theorems for Errata 4 and 5a
 
 ## Main declarations
 
-* `Papers.«arxiv-2205.00170».affPerm`, `Papers.«arxiv-2205.00170».affSubgroup`,
-  `Papers.«arxiv-2205.00170».affElemEquiv`, `Papers.«arxiv-2205.00170».card_affSubgroup`,
-  `Papers.«arxiv-2205.00170».instIsMultiplyPretransitiveAffSubgroup`,
-  `Papers.«arxiv-2205.00170».aff_radon_reconstruction_eq`,
-  `Papers.«arxiv-2205.00170».aff_radon_reconstruction_eq_of_mem_balanced`.
-* `Papers.«arxiv-2205.00170».trace_permMatrix_affPerm`,
-  `Papers.«arxiv-2205.00170».affPerm_fixedPoint_iff`,
-  `Papers.«arxiv-2205.00170».sum_normSq_trace_permMatrix_affSubgroup`,
-  `Papers.«arxiv-2205.00170».exists_aff_translation_trace_ne_zero`.
-* `Papers.«arxiv-2205.00170».invFourierVec`, `Papers.«arxiv-2205.00170».invFourierBasis`,
-  `Papers.«arxiv-2205.00170».aff_radon_translation_dft`,
-  `Papers.«arxiv-2205.00170».affFixedPoint`, `Papers.«arxiv-2205.00170».dlogAdd`,
-  `Papers.«arxiv-2205.00170».multFourierVec`, `Papers.«arxiv-2205.00170».multFourierBasis`,
-  `Papers.«arxiv-2205.00170».aff_radon_dilation_dlog_dft`.
-* `Papers.«arxiv-2205.00170».affEigenbases`,
-  `Papers.«arxiv-2205.00170».not_isMutuallyUnbiased_aff`.
+* `Papers.arxiv_2205_00170.affPerm`, `Papers.arxiv_2205_00170.affSubgroup`,
+  `Papers.arxiv_2205_00170.affElemEquiv`, `Papers.arxiv_2205_00170.card_affSubgroup`,
+  `Papers.arxiv_2205_00170.instIsMultiplyPretransitiveAffSubgroup`,
+  `Papers.arxiv_2205_00170.aff_radon_reconstruction_eq`,
+  `Papers.arxiv_2205_00170.aff_radon_reconstruction_eq_of_mem_balanced`.
+* `Papers.arxiv_2205_00170.trace_permMatrix_affPerm`,
+  `Papers.arxiv_2205_00170.affPerm_fixedPoint_iff`,
+  `Papers.arxiv_2205_00170.sum_normSq_trace_permMatrix_affSubgroup`,
+  `Papers.arxiv_2205_00170.exists_aff_translation_trace_ne_zero`.
+* `Papers.arxiv_2205_00170.invFourierVec`, `Papers.arxiv_2205_00170.invFourierBasis`,
+  `Papers.arxiv_2205_00170.aff_radon_translation_dft`,
+  `Papers.arxiv_2205_00170.affFixedPoint`, `Papers.arxiv_2205_00170.dlogAdd`,
+  `Papers.arxiv_2205_00170.multFourierVec`, `Papers.arxiv_2205_00170.multFourierBasis`,
+  `Papers.arxiv_2205_00170.aff_radon_dilation_dlog_dft`.
+* `Papers.arxiv_2205_00170.affEigenbases`,
+  `Papers.arxiv_2205_00170.not_isMutuallyUnbiased_aff`.
 
 ## Source correspondence
 
 * `Tomography_koopman_revision_submitted.tex`, Section 4.3
-  (lines 568–624 and Eq. (32)).
+  (lines 568–624 and Eq. (53)).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped InnerProductSpace ComplexOrder Matrix
@@ -101,18 +101,24 @@ lemma affPerm_def (p : ℕ) (μ : (ZMod p)ˣ) (l : ZMod p) :
     affPerm p μ l =
       { toFun := fun j ↦ (μ : ZMod p) * j + l
         invFun := fun k ↦ ((μ⁻¹ : (ZMod p)ˣ) : ZMod p) * (k - l)
-        left_inv := (affPerm p μ l).left_inv
-        right_inv := (affPerm p μ l).right_inv } := rfl
+        left_inv := fun j ↦ by
+          dsimp only
+          rw [add_sub_cancel_right, ← mul_assoc, ← Units.val_mul, inv_mul_cancel,
+            Units.val_one, one_mul]
+        right_inv := fun k ↦ by
+          dsimp only
+          rw [← mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mul,
+            sub_add_cancel] } := by rfl
 
 /-- Evaluation of `affPerm p μ l` on `j : ZMod p`. -/
 @[simp, grind =]
 lemma affPerm_apply (p : ℕ) (μ : (ZMod p)ˣ) (l j : ZMod p) :
-    affPerm p μ l j = (μ : ZMod p) * j + l := rfl
+    affPerm p μ l j = (μ : ZMod p) * j + l := by rfl
 
 /-- Inverse evaluation of `affPerm p μ l`. -/
 @[simp, grind =]
 lemma affPerm_symm_apply (p : ℕ) (μ : (ZMod p)ˣ) (l k : ZMod p) :
-    (affPerm p μ l).symm k = ((μ⁻¹ : (ZMod p)ˣ) : ZMod p) * (k - l) := rfl
+    (affPerm p μ l).symm k = ((μ⁻¹ : (ZMod p)ˣ) : ZMod p) * (k - l) := by rfl
 
 /-- Injectivity of `(μ, l) ↦ affPerm p μ l` when `1 < p`. -/
 lemma affPerm_injective {p : ℕ} (hp : 1 < p) :
@@ -160,7 +166,7 @@ def affSubgroup (p : ℕ) : Subgroup (Equiv.Perm (ZMod p)) where
     exact ⟨μ⁻¹, -(((μ⁻¹ : (ZMod p)ˣ) : ZMod p) * l), affPerm_inv p μ l⟩
 
 /-- Membership characterization for `affSubgroup p`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_affSubgroup_iff {p : ℕ} {σ : Equiv.Perm (ZMod p)} :
     σ ∈ affSubgroup p ↔ ∃ (μ : (ZMod p)ˣ) (l : ZMod p), σ = affPerm p μ l := Iff.rfl
 
@@ -170,7 +176,7 @@ def affElem (p : ℕ) (μ : (ZMod p)ˣ) (l : ZMod p) : affSubgroup p :=
 
 @[simp]
 lemma coe_affElem (p : ℕ) (μ : (ZMod p)ˣ) (l : ZMod p) :
-    ((affElem p μ l : affSubgroup p) : Equiv.Perm (ZMod p)) = affPerm p μ l := rfl
+    ((affElem p μ l : affSubgroup p) : Equiv.Perm (ZMod p)) = affPerm p μ l := by rfl
 
 /-- Explicit equivalence `(ZMod p)ˣ × ZMod p ≃ affSubgroup p` for any prime $p$. -/
 def affElemEquiv (p : ℕ) [Fact (Nat.Prime p)] : (ZMod p)ˣ × ZMod p ≃ affSubgroup p :=
@@ -180,7 +186,7 @@ def affElemEquiv (p : ℕ) [Fact (Nat.Prime p)] : (ZMod p)ˣ × ZMod p ≃ affSu
 
 @[simp]
 lemma affElemEquiv_apply (p : ℕ) [Fact (Nat.Prime p)] (μ : (ZMod p)ˣ) (l : ZMod p) :
-    affElemEquiv p (μ, l) = affElem p μ l := rfl
+    affElemEquiv p (μ, l) = affElem p μ l := by rfl
 
 /-- Canonical `Fintype` instance on `affSubgroup p` transported from `(ZMod p)ˣ × ZMod p`. -/
 instance instFintypeAffSubgroup (p : ℕ) [Fact (Nat.Prime p)] :
@@ -260,7 +266,7 @@ def affFixedPoint (p : ℕ) [Fact (Nat.Prime p)] (μ : (ZMod p)ˣ) (l : ZMod p) 
   -l / ((μ : ZMod p) - 1)
 
 lemma affFixedPoint_def (p : ℕ) [Fact (Nat.Prime p)] (μ : (ZMod p)ˣ) (l : ZMod p) :
-    affFixedPoint p μ l = -l / ((μ : ZMod p) - 1) := rfl
+    affFixedPoint p μ l = -l / ((μ : ZMod p) - 1) := by rfl
 
 /-- Unique fixed-point characterization for `affPerm p μ l` when $\mu \ne 1$. -/
 theorem affPerm_fixedPoint_iff (p : ℕ) [Fact (Nat.Prime p)] {μ : (ZMod p)ˣ} (hμ : μ ≠ 1)
@@ -365,7 +371,7 @@ def invFourierVec (p : ℕ) (m : ZMod p) : EuclideanSpace ℂ (ZMod p) :=
 
 @[simp]
 lemma invFourierVec_apply (p : ℕ) (m k : ZMod p) :
-    invFourierVec p m k = (Real.sqrt p : ℂ)⁻¹ * omegaP p ^ ((m * k).val) := rfl
+    invFourierVec p m k = (Real.sqrt p : ℂ)⁻¹ * omegaP p ^ ((m * k).val) := by rfl
 
 lemma invFourierVec_eq_fourierVec_neg (p : ℕ) (m : ZMod p) :
     invFourierVec p m = fourierVec p (-m) := by
@@ -471,7 +477,7 @@ theorem permUnitary_affPerm_one_eigenvector (p : ℕ) [Fact (Nat.Prime p)] (l m 
   have hexp : m * (k + -l) = -m * l + m * k := by ring
   rw [hexp]
 
-/-- **Additive Discrete Fourier Transform Formula** (Eq. (37), lines 595–600):
+/-- **Additive Discrete Fourier Transform Formula** (unnumbered display, lines 592–600):
 for any Hermitian kernel `φ` (so `Φ = toMatrix φ` satisfies `Φ k j = star (φ (k, j))`) and
 translation bisection $g = (1, l)$,
 $$p \, F_\varphi(1, l) = \sum_{m \in \mathrm{ZMod}\,p} \omega_p^{(-m \cdot l).\mathrm{val}}
@@ -605,8 +611,9 @@ private lemma omegaP_sub_one_star (p : ℕ) :
     Complex.conj_natCast]
   ring
 
-private lemma omegaP_sub_one_ne_zero (p : ℕ) : omegaP (p - 1) ≠ 0 :=
-  Complex.exp_ne_zero _
+private lemma omegaP_sub_one_ne_zero (p : ℕ) : omegaP (p - 1) ≠ 0 := by
+  rw [omegaP_def]
+  exact Complex.exp_ne_zero _
 
 /-- Orthonormality of `multFourierVec p x₀` for any prime $p$. -/
 lemma orthonormal_multFourierVec (p : ℕ) [Fact (Nat.Prime p)] (x₀ : ZMod p) :
@@ -848,7 +855,8 @@ theorem permUnitary_affPerm_dilation_eigenvector (p : ℕ) [Fact (Nat.Prime p)]
         ← pow_mul, ← pow_mul, mul_comm _ m.val, mul_comm _ m.val]
       ring
 
-/-- **Multiplicative Discrete-Logarithm Fourier Transform Formula** (Eq. (38), lines 608–618):
+/-- **Multiplicative Discrete-Logarithm Fourier Transform Formula** (unnumbered display,
+lines 606–618):
 for any Hermitian kernel `φ` and dilation bisection $g = (\mu, l)$ with $\mu \ne 1$,
 $$p \, F_\varphi(\mu, l) = \langle \psi_0, \Phi \psi_0 \rangle +
   \sum_{m \ne 0} \omega_{p-1}^{m.\mathrm{val} \cdot \mathrm{dlog}(\mu^{-1}).\mathrm{val}}
@@ -878,7 +886,7 @@ end AffineDFT
 
 section AffineNonMUB
 
-/-- The $p + 1$ affine orthonormal bases of `EuclideanSpace ℂ (ZMod p)` (Eq. (39), line 621),
+/-- The $p + 1$ affine orthonormal bases of `EuclideanSpace ℂ (ZMod p)` (Eq. (57), line 620),
 indexed by `Option (ZMod p)`:
 - `none`: the translation eigenbasis `invFourierBasis p`;
 - `some x₀`: the dilation eigenbasis `multFourierBasis p x₀` associated to fixed point $x_0$. -/
@@ -889,11 +897,11 @@ noncomputable def affEigenbases (p : ℕ) [Fact (Nat.Prime p)] :
 
 @[simp]
 lemma affEigenbases_none (p : ℕ) [Fact (Nat.Prime p)] :
-    affEigenbases p none = invFourierBasis p := rfl
+    affEigenbases p none = invFourierBasis p := by rfl
 
 @[simp]
 lemma affEigenbases_some (p : ℕ) [Fact (Nat.Prime p)] (x₀ : ZMod p) :
-    affEigenbases p (some x₀) = multFourierBasis p x₀ := rfl
+    affEigenbases p (some x₀) = multFourierBasis p x₀ := by rfl
 
 /-- **Erratum 5a**: For every prime $p$, the $p + 1$ affine eigenbases `affEigenbases p` fail
 mutual unbiasedness because for $x_0 = 0 \ne 1 = x_1$, the $m = 0$ eigenvectors $\delta_0$ and
@@ -933,5 +941,9 @@ theorem not_isMutuallyUnbiased_aff (p : ℕ) [Fact (Nat.Prime p)] :
   exact ne_of_lt (one_div_pos.mpr (Nat.cast_pos.mpr hp_prime.pos))
 
 end AffineNonMUB
+
+attribute [nolint defsWithUnderscore] affEigenbases affElem affElemEquiv affFixedPoint affPerm
+  affSubgroup dlogAdd instFintypeAffSubgroup invFourierBasis invFourierVec multFourierBasis
+  multFourierVec primitiveRootUnits
 
 end Papers.arxiv_2205_00170

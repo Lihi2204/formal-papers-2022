@@ -98,29 +98,29 @@ namespace DDSystemParams
 def delayRes (P : DDSystemParams) : ℝ :=
   P.T / (P.M : ℝ)
 
-theorem delayRes_def (P : DDSystemParams) : P.delayRes = P.T / (P.M : ℝ) := by
-  unfold delayRes; rfl
+theorem delayRes_def (P : DDSystemParams) : P.delayRes = P.T / (P.M : ℝ) :=
+  by rfl
 
 /-- Doppler resolution `Δν = 1 / (N * T)` (Section II-A). -/
 def dopplerRes (P : DDSystemParams) : ℝ :=
   1 / ((P.N : ℝ) * P.T)
 
-theorem dopplerRes_def (P : DDSystemParams) : P.dopplerRes = 1 / ((P.N : ℝ) * P.T) := by
-  unfold dopplerRes; rfl
+theorem dopplerRes_def (P : DDSystemParams) : P.dopplerRes = 1 / ((P.N : ℝ) * P.T) :=
+  by rfl
 
 /-- Total signal bandwidth `B₀ = M / T` (Section II-A). -/
 def bandwidth (P : DDSystemParams) : ℝ :=
   (P.M : ℝ) / P.T
 
-theorem bandwidth_def (P : DDSystemParams) : P.bandwidth = (P.M : ℝ) / P.T := by
-  unfold bandwidth; rfl
+theorem bandwidth_def (P : DDSystemParams) : P.bandwidth = (P.M : ℝ) / P.T :=
+  by rfl
 
 /-- Total frame duration `T₀ = N * T` (Section II-A). -/
 def frameDuration (P : DDSystemParams) : ℝ :=
   (P.N : ℝ) * P.T
 
-theorem frameDuration_def (P : DDSystemParams) : P.frameDuration = (P.N : ℝ) * P.T := by
-  unfold frameDuration; rfl
+theorem frameDuration_def (P : DDSystemParams) : P.frameDuration = (P.N : ℝ) * P.T :=
+  by rfl
 
 lemma M_pos_real (P : DDSystemParams) : (0 : ℝ) < P.M :=
   Nat.cast_pos.mpr P.hM
@@ -165,8 +165,8 @@ def tfGrid (P : DDSystemParams) : Set (ℝ × ℝ) :=
 theorem tfGrid_def (P : DDSystemParams) :
     P.tfGrid =
       {p | ∃ (n' : Fin P.N) (m' : Fin P.M),
-        p = ((n' : ℝ) * P.T, (m' : ℝ) * (1 / P.T))} := by
-  unfold tfGrid; rfl
+        p = ((n' : ℝ) * P.T, (m' : ℝ) * (1 / P.T))} :=
+  by rfl
 
 /-- Delay-Doppler (DD) plane grid `Γ = { (m * (T / M), n * (1 / (N * T))) }` (Section II-A). -/
 def ddGrid (P : DDSystemParams) : Set (ℝ × ℝ) :=
@@ -174,8 +174,8 @@ def ddGrid (P : DDSystemParams) : Set (ℝ × ℝ) :=
 
 theorem ddGrid_def (P : DDSystemParams) :
     P.ddGrid =
-      {p | ∃ (m : Fin P.M) (n : Fin P.N), p = ((m : ℝ) * P.delayRes, (n : ℝ) * P.dopplerRes)} := by
-  unfold ddGrid; rfl
+      {p | ∃ (m : Fin P.M) (n : Fin P.N), p = ((m : ℝ) * P.delayRes, (n : ℝ) * P.dopplerRes)} :=
+  by rfl
 
 /-- Each coarse TF grid cell has unit area `T * (1 / T) = 1` (Section II-B). -/
 theorem tfGrid_cell_area (P : DDSystemParams) : P.T * (1 / P.T) = 1 :=
@@ -207,7 +207,7 @@ lemma frameDuration_mul_dopplerRes (P : DDSystemParams) :
 /-- Relation `delayRes * dopplerRes = 1 / (M * N)` written with `inv`. -/
 lemma delayRes_mul_dopplerRes_eq_inv (P : DDSystemParams) :
     P.delayRes * P.dopplerRes = ((P.M : ℝ) * (P.N : ℝ))⁻¹ := by
-  rw [ddGrid_cell_area, one_div]
+  rw [ddGrid_cell_area P, one_div]
 
 end DDSystemParams
 
@@ -393,14 +393,14 @@ def rect (P : DDSystemParams) : SqrtNyquistPulse P where
 theorem rect_def (P : DDSystemParams) :
     (rect P : ℝ → ℝ) =
       Set.indicator (Set.Icc (-(P.delayRes / 2)) (P.delayRes / 2))
-        (fun _ ↦ 1 / Real.sqrt ((P.N : ℝ) * P.delayRes)) := by
-  unfold rect; rfl
+        (fun _ ↦ 1 / Real.sqrt ((P.N : ℝ) * P.delayRes)) :=
+  by rfl
 
 theorem rect_apply (P : DDSystemParams) (t : ℝ) :
     rect P t =
       Set.indicator (Set.Icc (-(P.delayRes / 2)) (P.delayRes / 2))
-        (fun _ ↦ 1 / Real.sqrt ((P.N : ℝ) * P.delayRes)) t := by
-  unfold rect; rfl
+        (fun _ ↦ 1 / Real.sqrt ((P.N : ℝ) * P.delayRes)) t :=
+  by rfl
 
 end SqrtNyquistPulse
 

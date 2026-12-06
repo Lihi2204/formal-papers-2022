@@ -47,7 +47,7 @@ Section 4 of Heydari and Muroi (Susa Mathematical Text No. 26, Problem 4), built
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_11139
 
@@ -57,19 +57,20 @@ namespace EuclideanTrapezoid
 
 /-- Horizontal distance `x_k = k * h / n` of the `k`-th dividing transversal line from the left
 vertical base `AD`. -/
-noncomputable def stripCutPosition (T : EuclideanTrapezoid) (n k : ℕ) : ℝ :=
+@[expose] noncomputable def stripCutPosition (T : EuclideanTrapezoid) (n k : ℕ) : ℝ :=
   (k : ℝ) * T.height / (n : ℝ)
 
 /-- Length `d_k` of the `k`-th dividing vertical transversal at horizontal coordinate
 `k * h / n`. -/
-noncomputable def stripTransversal (T : EuclideanTrapezoid) (n k : ℕ) : ℝ :=
+@[expose] noncomputable def stripTransversal (T : EuclideanTrapezoid) (n k : ℕ) : ℝ :=
   T.transversalLength (T.stripCutPosition n k)
 
 /-- At `k = 0`, the dividing transversal coincides with the left base `d_0 = a`. -/
 @[simp]
 theorem stripTransversal_zero (T : EuclideanTrapezoid) (n : ℕ) :
     T.stripTransversal n 0 = T.baseLeft := by
-  simp [stripTransversal, stripCutPosition]
+  change T.transversalLength ((0 : ℕ) * T.height / (n : ℝ)) = T.baseLeft
+  simp
 
 /-- At `k = n` (`n ≠ 0`), the dividing transversal coincides with the right base `d_n = b`. -/
 @[simp]
@@ -237,7 +238,7 @@ namespace EuclideanTrapezoid
 
 /-- The `j`-th transversal strip `Λ_j` (`1 ≤ j ≤ n`) of width `h / n` bounded on the left by
 `d_{j-1}` and on the right by `d_j`. -/
-noncomputable def transversalStrip (T : EuclideanTrapezoid) (n j : ℕ) (hj1 : 1 ≤ j)
+@[expose] noncomputable def transversalStrip (T : EuclideanTrapezoid) (n j : ℕ) (hj1 : 1 ≤ j)
     (hjn : j ≤ n) : EuclideanTrapezoid where
   baseLeft := T.stripTransversal n (j - 1)
   baseRight := T.stripTransversal n j
@@ -250,7 +251,7 @@ noncomputable def transversalStrip (T : EuclideanTrapezoid) (n j : ℕ) (hj1 : 1
     div_pos T.height_pos (Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one (hj1.trans hjn)))
 
 /-- Area `((d_{j-1} + d_j) * (h / n)) / 2` of the `j`-th transversal strip `Λ_j`. -/
-noncomputable def stripArea (T : EuclideanTrapezoid) (n j : ℕ) : ℝ :=
+@[expose] noncomputable def stripArea (T : EuclideanTrapezoid) (n j : ℕ) : ℝ :=
   ((T.stripTransversal n (j - 1) + T.stripTransversal n j) * (T.height / (n : ℝ))) / 2
 
 /-- The `EuclideanTrapezoid.area` of the `j`-th transversal strip `Λ_j` equals `T.stripArea n j`. -/
@@ -267,18 +268,19 @@ theorem transversalStrip_volume_eq_stripArea (T : EuclideanTrapezoid) (n j : ℕ
 
 /-- Partial sum `S_k = ∑_{j=1}^k Area(Λ_j)` of the areas of the first `k` transversal strips from
 the left. -/
-noncomputable def leftStripSumArea (T : EuclideanTrapezoid) (n k : ℕ) : ℝ :=
+@[expose] noncomputable def leftStripSumArea (T : EuclideanTrapezoid) (n k : ℕ) : ℝ :=
   ∑ j ∈ Finset.Icc 1 k, T.stripArea n j
 
 /-- Complementary sum `S'_k = ∑_{j=k+1}^n Area(Λ_j)` of the areas of the remaining `n - k`
 transversal strips on the right. -/
-noncomputable def rightStripSumArea (T : EuclideanTrapezoid) (n k : ℕ) : ℝ :=
+@[expose] noncomputable def rightStripSumArea (T : EuclideanTrapezoid) (n k : ℕ) : ℝ :=
   ∑ j ∈ Finset.Icc (k + 1) n, T.stripArea n j
 
 @[simp]
 theorem leftStripSumArea_zero (T : EuclideanTrapezoid) (n : ℕ) :
     T.leftStripSumArea n 0 = 0 := by
-  simp [leftStripSumArea]
+  change ∑ j ∈ Finset.Icc 1 0, T.stripArea n j = 0
+  simp
 
 /-- Closed-form formula for the left partial strip area sum:
 `S_k = ((k * h) / (2 * n)) * ((2 - k / n) * a + (k / n) * b)` for `0 < n` and `k ≤ n`. -/
@@ -328,7 +330,7 @@ end EuclideanTrapezoid
 
 /-- Quadratic polynomial in the party-wall index `k₀`:
 `2 * (a - b) * k₀² - (4 * n * a - 2 * b + 2 * a) * k₀ + n² * (a + b) + 2 * n * a + a - b`. -/
-def partyWallQuadPoly (a b n k₀ : ℝ) : ℝ :=
+@[expose] def partyWallQuadPoly (a b n k₀ : ℝ) : ℝ :=
   2 * (a - b) * k₀ ^ 2 - (4 * n * a - 2 * b + 2 * a) * k₀ + n ^ 2 * (a + b) + 2 * n * a + a - b
 
 namespace EuclideanTrapezoid
@@ -389,7 +391,7 @@ end EuclideanTrapezoid
 
 /-- Discriminant `Δ = 4 * (2 * n² - 1) * a² + 4 * (2 * n² - 1) * b² + 8 * a * b` of the party-wall
 quadratic polynomial. -/
-def partyWallDiscriminant (a b n : ℝ) : ℝ :=
+@[expose] def partyWallDiscriminant (a b n : ℝ) : ℝ :=
   4 * (2 * n ^ 2 - 1) * a ^ 2 + 4 * (2 * n ^ 2 - 1) * b ^ 2 + 8 * a * b
 
 /-- Algebraic identity equating the quadratic discriminant `B² - 4AC` of `partyWallQuadPoly` to
@@ -413,7 +415,7 @@ theorem partyWallDiscriminant_pos {a b n : ℝ} (hn : 1 < n) (ha : 0 < a) (hb : 
   linarith
 
 /-- Normalized discriminant factor `(2 * n² - 1) * (r² + 1) + 2 * r` when `a = r * b`. -/
-def ratioDiscriminantCore (r n : ℝ) : ℝ :=
+@[expose] def ratioDiscriminantCore (r n : ℝ) : ℝ :=
   (2 * n ^ 2 - 1) * (r ^ 2 + 1) + 2 * r
 
 /-- Discriminant factorization `Δ = 4 * b² * ((2 * n² - 1) * (r² + 1) + 2 * r)` when `a = b * r`. -/
@@ -504,7 +506,7 @@ theorem partyWallRoot_sub_of_lt_n {b r n k₀ : ℝ} (hb : 0 < b) (hr : 1 < r) (
   · exact hminus
 
 /-- Integer quadratic polynomial governing the party-wall index `k₀` when `a = r * b`. -/
-def intPartyWallQuad (r n k₀ : ℤ) : ℤ :=
+@[expose] def intPartyWallQuad (r n k₀ : ℤ) : ℤ :=
   2 * (r - 1) * k₀ ^ 2 - ((4 * n + 2) * r - 2) * k₀ + n ^ 2 * (r + 1) + (2 * n + 1) * r - 1
 
 /-- Completing-the-square identity for `intPartyWallQuad`:

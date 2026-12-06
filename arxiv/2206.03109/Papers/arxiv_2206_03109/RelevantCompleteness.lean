@@ -22,28 +22,28 @@ an algebraic sharpness counterexample for `(Rd)` in the absence of double negati
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03109».hilbertL_er_of_condC`: syntactic admissibility of the rule `(ER)` in
+- `Papers.arxiv_2206_03109.hilbertL_er_of_condC`: syntactic admissibility of the rule `(ER)` in
   `HilbertL C` whenever permutation `Condition.condC ∈ C`.
-- `Papers.«arxiv-2206.03109».canonicalLFrame_satisfiesCond_of_ne_condRd`: unconditional canonicity
+- `Papers.arxiv_2206_03109.canonicalLFrame_satisfiesCond_of_ne_condRd`: unconditional canonicity
   of all sixteen modular frame conditions `c ≠ Condition.condRd` on `canonicalLFrame C`.
-- `Papers.«arxiv-2206.03109».canonicalLFrame_satisfiesCond_condRd`,
-  `Papers.«arxiv-2206.03109».canonicalLFrame_satisfiesConds`: canonicity of `Condition.condRd`
+- `Papers.arxiv_2206_03109.canonicalLFrame_satisfiesCond_condRd`,
+  `Papers.arxiv_2206_03109.canonicalLFrame_satisfiesConds`: canonicity of `Condition.condRd`
   under `Condition.condDN`, and full canonicity of `C` under `.condRd ∈ C → .condDN ∈ C`.
-- `Papers.«arxiv-2206.03109».hilbertL_of_validL`,
-  `Papers.«arxiv-2206.03109».hilbertL_iff_validL`: completeness and soundness-completeness
+- `Papers.arxiv_2206_03109.hilbertL_of_validL`,
+  `Papers.arxiv_2206_03109.hilbertL_iff_validL`: completeness and soundness-completeness
   equivalence for `HilbertL C` over `L`-models when `.condRd ∈ C → .condDN ∈ C`, specialized to
   `BM.C`, `DW.C`, `TW.C`, `T.C` (with `DN`), `E.C`, `R.C`, `RM.C`, and modal extensions.
-- `Papers.«arxiv-2206.03109».validL_or_neg_of_condRd`,
-  `Papers.«arxiv-2206.03109».not_hilbertL_or_neg_condRd`,
-  `Papers.«arxiv-2206.03109».not_canonicalLFrame_satisfiesCond_condRd`,
-  `Papers.«arxiv-2206.03109».completeness_L_counterexample_condRd_without_condDN`: three-element
+- `Papers.arxiv_2206_03109.validL_or_neg_of_condRd`,
+  `Papers.arxiv_2206_03109.not_hilbertL_or_neg_condRd`,
+  `Papers.arxiv_2206_03109.not_canonicalLFrame_satisfiesCond_condRd`,
+  `Papers.arxiv_2206_03109.completeness_L_counterexample_condRd_without_condDN`: three-element
   Heyting algebra refutation demonstrating failure of canonicity and completeness for
   `{Condition.condRd}` without `Condition.condDN`.
 
 ## Source correspondence
 
-Corresponds to Section 2 (`\label{sec:relevant_modal}`) and Section 5
-(`\label{sec: axiomatisation}`) of `arXiv:2206.03109v1`:
+Corresponds to Section 2 (`main.tex:116–250`) and Section 5 (`main.tex:395–572`) of
+`arXiv:2206.03109v1`:
 - Figure 1 (`main.tex:208–236`) & Section 5 (`main.tex:525–536`): `hilbertL_er_of_condC`,
   `canonicalLFrame_satisfiesCond_of_ne_condRd`, `canonicalLFrame_satisfiesCond_condRd`,
   `canonicalLFrame_satisfiesConds`.
@@ -51,8 +51,7 @@ Corresponds to Section 2 (`\label{sec:relevant_modal}`) and Section 5
   `hilbertL_iff_validL_dwC`, `hilbertL_iff_validL_twC`, `hilbertL_iff_validL_tCDN`,
   `hilbertL_iff_validL_eC`, `hilbertL_iff_validL_rC`, `hilbertL_iff_validL_rmC`, and
   `condRd_imp_condDN_extR` / `extK` / `extT` / `extD` / `ext4` / `ext5`.
-- Theorem 2.8 (`\label{thm:completeness-L-models}`, `main.tex:245–250`): `hilbertL_of_validL`,
-  `hilbertL_iff_validL`.
+- Theorem 2.8 (`main.tex:245–250`): `hilbertL_of_validL`, `hilbertL_iff_validL`.
 -/
 
 public section

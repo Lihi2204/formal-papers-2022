@@ -58,13 +58,13 @@ Formalizes the stochastic process, loads, waiting times, and distributional laws
   `Papers.«arxiv-2205.14494».waitTime`,
   `Papers.«arxiv-2205.14494».measureReal_waitTime_le_eq_maxLoad`.
 * Section 3 (lines 320–323): `Papers.«arxiv-2205.14494».maxLoadFrom`.
-* Section 6 (`\label{sec:inf}`, lines 574–601): `Papers.«arxiv-2205.14494».maxLoadIn`,
+* Section 6 (lines 574–601): `Papers.«arxiv-2205.14494».maxLoadIn`,
   `Papers.«arxiv-2205.14494».maxLoadSet`, `Papers.«arxiv-2205.14494».waitTimeSet`,
   `Papers.«arxiv-2205.14494».canonicalPMFMeasure`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -26,10 +26,10 @@ This module formalizes Section 4.2, Appendix B, and Algorithm 1 of Lee, Yu, and 
    privacy-limited SNR upper bounds, critical privacy thresholds $\epsilon_v^{(0)}$
    (`epsThresholdZero`) and $\epsilon_v^{(1)}$ (`epsThresholdOne`), positivity, and
    $\epsilon_v^{(1)} \le \epsilon_v^{(0)}$.
-3. **Appendix B Characterization (, `(14a)-(14c)`)**: Equivalence of
+3. **Appendix B Characterization (`(14a)-(14c)`)**: Equivalence of
    `phiSet` with SNR-maximizing feasible `(C, β)` pairs when $\epsilon_v^* \le \epsilon_v^{(0)}$,
    and continuity and optimality of the piecewise aligned amplitude `optimalAlignedAmp`.
-4. **Water-Filling Alike Algorithm (`Algorithm 1`, )**: Well-founded recursive
+4. **Water-Filling Alike Algorithm (`Algorithm 1`, `main.tex:406-429`)**: Well-founded recursive
    implementation `waterFillingBeta` and proof of box constraints `(16a)` and sum-noise equality
    `(16b)` on $\epsilon_v^{(1)} \le \epsilon_v^* \le \epsilon_v^{(0)}$.
 5. **Closed-Form Optimal Signaling (`(17)-(19)`)**: Closed-form optimal power allocations
@@ -65,17 +65,16 @@ This module formalizes Section 4.2, Appendix B, and Algorithm 1 of Lee, Yu, and 
 
 From `main.tex` (`arXiv:2208.06963v1`):
 
--  (`(11)`),  (`(12)`),
-   (`(13)`): `aircompFeasible_iff_reformulated`.
+- `Section 4.1.2` (`(11)`), `Section 4.2` (`(12)`, `(13)`): `aircompFeasible_iff_reformulated`.
 - `Section 4.2` (`main.tex:346-356`, `391`): `aircompSNR_le_powerBound`,
   `aircompSNR_le_privacyBound`, `epsThresholdZero`, `epsThresholdOne`.
--  (`(14a)-(14c)`), ,  (`(15)`):
+- `Section 4.2`, `Appendix B` (`(14a)-(14c)`, `(15)`):
   `phiSet`, `mem_phiSet_iff_of_le_epsThresholdZero`, `optimalAlignedAmp`.
--  (`(16a)-(16b)`),  (Algorithm 1):
+- `Section 4.2` (`(16a)-(16b)`, `Algorithm 1`):
   `betaUpperBound`, `waterFillingBeta`, `waterFillingBeta_spec`.
--  (`(17)`),  (`(18)`),
-   (`(19)`): `optimalAlpha`, `optimalBeta`, `optimalAircompSNR`,
-  `aircompFeasible_optimal`, `aircompSNR_optimal_eq`, `aircompSNR_le_optimal`.
+- `Section 4.2` (`(17)`, `(18)`), `Section 4.3` (`(19)`): `optimalAlpha`, `optimalBeta`,
+  `optimalAircompSNR`, `aircompFeasible_optimal`, `aircompSNR_optimal_eq`,
+  `aircompSNR_le_optimal`.
 
 ## Formalization Notes
 
@@ -92,35 +91,35 @@ namespace Papers.arxiv_2208_06963
 
 section OptimalSignaling
 
-variable {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+variable {V : Type*} [Fintype V] {G : Digraph V} [DecidableRel G.Adj]
 
 /-! ### Private Helpers for Power and Privacy Algebra -/
 
 private lemma neighbor_receivedPower_pos (net : WirelessNetwork G) {v u : V}
-    (hu : u ∈ G.neighborFinset v) : 0 < receivedPower net u v := by
-  rw [SimpleGraph.mem_neighborFinset] at hu
-  exact receivedPower_pos net hu.symm
+    (hu : u ∈ inNeighborFinset G v) : 0 < receivedPower net u v := by
+  rw [mem_inNeighborFinset] at hu
+  exact receivedPower_pos net hu
 
 omit [Fintype V] [DecidableRel G.Adj] in
 private lemma eight_log_pos (net : WirelessNetwork G) :
     0 < 8 * Real.log (1.25 / net.δ) := by
-  have h1 : 1 < 1.25 / net.δ := (one_lt_div net.hδ_pos).mpr (by linarith [net.hδ_lt])
+  have h1 : 1 < 1.25 / net.δ := (one_lt_div net.hδ_pos).mpr (by linarith [net.hδ_le])
   exact mul_pos (by norm_num) (Real.log_pos h1)
 
 omit [Fintype V] [DecidableRel G.Adj] in
 private lemma four_privacyLogFactor_sq (net : WirelessNetwork G) :
     4 * privacyLogFactor net.δ ^ 2 = 8 * Real.log (1.25 / net.δ) := by
-  rw [privacyLogFactor_sq net.hδ_pos net.hδ_lt]
+  rw [privacyLogFactor_sq net.hδ_pos net.hδ_le]
   ring
 
 private lemma aircompPrivacyBudget_nonneg (net : WirelessNetwork G) {C : ℝ} (hC : 0 ≤ C)
     (β : V → ℝ) (v : V) : 0 ≤ aircompPrivacyBudget net C β v := by
   rw [aircompPrivacyBudget_def]
   exact mul_nonneg (div_nonneg (mul_nonneg zero_le_two hC) (Real.sqrt_nonneg _))
-    (privacyLogFactor_pos net.hδ_pos net.hδ_lt).le
+    (privacyLogFactor_pos net.hδ_pos net.hδ_le).le
 
 private lemma aircompPrivacyBudget_sq (net : WirelessNetwork G) (C : ℝ) {β : V → ℝ} {v : V}
-    (hβ : ∀ u ∈ G.neighborFinset v, 0 ≤ β u) :
+    (hβ : ∀ u ∈ inNeighborFinset G v, 0 ≤ β u) :
     aircompPrivacyBudget net C β v ^ 2 =
       8 * Real.log (1.25 / net.δ) * aircompSNR net C β v := by
   have hvar : 0 ≤ aircompNoiseVariance net β v := (aircompNoiseVariance_pos net hβ).le
@@ -132,7 +131,7 @@ private lemma aircompPrivacyBudget_sq (net : WirelessNetwork G) (C : ℝ) {β : 
         rw [four_privacyLogFactor_sq]
 
 private lemma aircompPrivacyBudget_eq_iff_snr_eq (net : WirelessNetwork G) {C : ℝ} (hC : 0 ≤ C)
-    {β : V → ℝ} {v : V} (hβ : ∀ u ∈ G.neighborFinset v, 0 ≤ β u) :
+    {β : V → ℝ} {v : V} (hβ : ∀ u ∈ inNeighborFinset G v, 0 ≤ β u) :
     aircompPrivacyBudget net C β v = net.εStar v ↔
       aircompSNR net C β v = net.εStar v ^ 2 / (8 * Real.log (1.25 / net.δ)) := by
   have hL : 0 < 8 * Real.log (1.25 / net.δ) := eight_log_pos net
@@ -153,7 +152,7 @@ private lemma aircompPrivacyBudget_eq_iff_snr_eq (net : WirelessNetwork G) {C : 
 /-- Explicit feasibility witness for `(11)` from a feasible `(C, β)` pair of `(13)` via
 $\alpha_{uv} = C_v^2 / (|g_{uv}|^2 P_u)$. -/
 theorem aircompFeasible_of_reformulated (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {C : ℝ} {β : V → ℝ}
+    (hv : (inNeighborFinset G v).Nonempty) {C : ℝ} {β : V → ℝ}
     (hfeas : AircompReformulatedFeasible net v hv C β) :
     AircompFeasible net v C (fun u ↦ C ^ 2 / receivedPower net u v) β := by
   rcases hfeas with ⟨hC, hCmax, hβ, hpriv⟩
@@ -163,9 +162,7 @@ theorem aircompFeasible_of_reformulated (net : WirelessNetwork G) (v : V)
   refine ⟨hC, ?_, ?_, hpriv⟩
   · intro u hu
     have hP := neighbor_receivedPower_pos net hu
-    have hadj : G.Adj u v := by
-      rw [SimpleGraph.mem_neighborFinset] at hu
-      exact hu.symm
+    have hadj : G.Adj u v := (mem_inNeighborFinset G v u).mp hu
     have hg_ne : ‖net.g u v‖ ≠ 0 := norm_ne_zero_iff.mpr (net.hg u v hadj)
     have hPu_ne : net.P u ≠ 0 := (net.hP u).ne'
     have hterm : C ^ 2 / receivedPower net u v * net.P u = (C / ‖net.g u v‖) ^ 2 := by
@@ -183,11 +180,11 @@ theorem aircompFeasible_of_reformulated (net : WirelessNetwork G) (v : V)
 /-- Equivalence between the original AirComp signal-design constraints (`(11)`) and the
 reformulated `(C, β)` constraints (`(12)-(13)`). -/
 theorem aircompFeasible_iff_reformulated (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (C : ℝ) (β : V → ℝ) :
+    (hv : (inNeighborFinset G v).Nonempty) (C : ℝ) (β : V → ℝ) :
     (∃ α, AircompFeasible net v C α β) ↔ AircompReformulatedFeasible net v hv C β := by
   constructor
   · rintro ⟨α, hC, halign, hbounds, hpriv⟩
-    have hα_eq : ∀ u ∈ G.neighborFinset v, α u = C ^ 2 / receivedPower net u v := by
+    have hα_eq : ∀ u ∈ inNeighborFinset G v, α u = C ^ 2 / receivedPower net u v := by
       intro u hu
       have hP := neighbor_receivedPower_pos net hu
       have hα0 : 0 ≤ α u := (hbounds u hu).1.le
@@ -224,7 +221,7 @@ theorem aircompFeasible_iff_reformulated (net : WirelessNetwork G) (v : V)
 
 /-- Power-limited SNR upper bound $\rho_v \le \min_{u \in N(v)} |g_{uv}|^2 P_u / \sigma_v^2$. -/
 theorem aircompSNR_le_powerBound (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (C : ℝ) (β : V → ℝ)
+    (hv : (inNeighborFinset G v).Nonempty) (C : ℝ) (β : V → ℝ)
     (hfeas : AircompReformulatedFeasible net v hv C β) :
     aircompSNR net C β v ≤ minNeighborPower net v hv / net.σSq v := by
   rcases hfeas with ⟨hC, hCmax, hβ, _⟩
@@ -233,7 +230,7 @@ theorem aircompSNR_le_powerBound (net : WirelessNetwork G) (v : V)
     rwa [Real.sq_sqrt (minNeighborPower_pos net v hv).le] at h1
   have hvar : net.σSq v ≤ aircompNoiseVariance net β v := by
     rw [aircompNoiseVariance_def]
-    have hsum : 0 ≤ ∑ u ∈ G.neighborFinset v, receivedPower net u v * β u :=
+    have hsum : 0 ≤ ∑ u ∈ inNeighborFinset G v, receivedPower net u v * β u :=
       Finset.sum_nonneg fun u hu ↦ mul_nonneg (receivedPower_nonneg net u v) (hβ u hu).1
     linarith
   rw [aircompSNR_def]
@@ -241,7 +238,7 @@ theorem aircompSNR_le_powerBound (net : WirelessNetwork G) (v : V)
 
 /-- Privacy-limited SNR upper bound $\rho_v \le {\varepsilon_v^*}^2 / (8 \ln(1.25 / \delta))$. -/
 theorem aircompSNR_le_privacyBound (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (C : ℝ) (β : V → ℝ)
+    (hv : (inNeighborFinset G v).Nonempty) (C : ℝ) (β : V → ℝ)
     (hfeas : AircompReformulatedFeasible net v hv C β) :
     aircompSNR net C β v ≤ net.εStar v ^ 2 / (8 * Real.log (1.25 / net.δ)) := by
   rcases hfeas with ⟨hC, _, hβ, hpriv⟩
@@ -255,65 +252,63 @@ theorem aircompSNR_le_privacyBound (net : WirelessNetwork G) (v : V)
 /-- Critical privacy threshold $\epsilon_v^{(0)} = \sqrt{8 \ln(1.25/\delta)
 \min_{u \in N(v)} |g_{uv}|^2 P_u / \sigma_v^2}$ (`main.tex:356`). -/
 def epsThresholdZero (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) : ℝ :=
+    (hv : (inNeighborFinset G v).Nonempty) : ℝ :=
   Real.sqrt (8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv / net.σSq v)
 
 lemma epsThresholdZero_def (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     epsThresholdZero net v hv =
-      Real.sqrt (8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv / net.σSq v) := by
-  rfl
+      Real.sqrt (8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv / net.σSq v) := by rfl
 
 /-- Critical privacy threshold $\epsilon_v^{(1)} = \sqrt{\frac{8 \ln(1.25/\delta)
 \min_{u \in N(v)} |g_{uv}|^2 P_u}{\sum_{u \in N(v)} |g_{uv}|^2 P_u + \sigma_v^2 -
 |N(v)| \min_{u \in N(v)} |g_{uv}|^2 P_u}}$ (`main.tex:391`). -/
 def epsThresholdOne (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) : ℝ :=
+    (hv : (inNeighborFinset G v).Nonempty) : ℝ :=
   Real.sqrt (8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv /
     (sumNeighborPower net v + net.σSq v -
-      (G.neighborFinset v).card * minNeighborPower net v hv))
+      (inNeighborFinset G v).card * minNeighborPower net v hv))
 
 lemma epsThresholdOne_def (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     epsThresholdOne net v hv =
       Real.sqrt (8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv /
         (sumNeighborPower net v + net.σSq v -
-          (G.neighborFinset v).card * minNeighborPower net v hv)) := by
-  rfl
+          (inNeighborFinset G v).card * minNeighborPower net v hv)) := by rfl
 
 private lemma card_mul_minNeighborPower_le_sum (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
-    ((G.neighborFinset v).card : ℝ) * minNeighborPower net v hv ≤ sumNeighborPower net v := by
+    (hv : (inNeighborFinset G v).Nonempty) :
+    ((inNeighborFinset G v).card : ℝ) * minNeighborPower net v hv ≤ sumNeighborPower net v := by
   rw [sumNeighborPower_def]
   calc
-    ((G.neighborFinset v).card : ℝ) * minNeighborPower net v hv
-        = ∑ _u ∈ G.neighborFinset v, minNeighborPower net v hv := by
+    ((inNeighborFinset G v).card : ℝ) * minNeighborPower net v hv
+        = ∑ _u ∈ inNeighborFinset G v, minNeighborPower net v hv := by
           rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ ∑ u ∈ G.neighborFinset v, receivedPower net u v :=
+    _ ≤ ∑ u ∈ inNeighborFinset G v, receivedPower net u v :=
         Finset.sum_le_sum fun u hu ↦ minNeighborPower_le net hv hu
 
 private lemma thresholdOne_denom_ge_sigmaSq (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     net.σSq v ≤ sumNeighborPower net v + net.σSq v -
-      (G.neighborFinset v).card * minNeighborPower net v hv := by
+      (inNeighborFinset G v).card * minNeighborPower net v hv := by
   linarith [card_mul_minNeighborPower_le_sum net v hv]
 
 private lemma thresholdOne_denom_pos (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     0 < sumNeighborPower net v + net.σSq v -
-      (G.neighborFinset v).card * minNeighborPower net v hv :=
+      (inNeighborFinset G v).card * minNeighborPower net v hv :=
   lt_of_lt_of_le (net.hσ v) (thresholdOne_denom_ge_sigmaSq net v hv)
 
 /-- Positivity of $\epsilon_v^{(0)}$. -/
 theorem epsThresholdZero_pos (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     0 < epsThresholdZero net v hv := by
   rw [epsThresholdZero, Real.sqrt_pos]
   exact div_pos (mul_pos (eight_log_pos net) (minNeighborPower_pos net v hv)) (net.hσ v)
 
 /-- Positivity of $\epsilon_v^{(1)}$. -/
 theorem epsThresholdOne_pos (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     0 < epsThresholdOne net v hv := by
   rw [epsThresholdOne, Real.sqrt_pos]
   exact div_pos (mul_pos (eight_log_pos net) (minNeighborPower_pos net v hv))
@@ -321,7 +316,7 @@ theorem epsThresholdOne_pos (net : WirelessNetwork G) (v : V)
 
 /-- Ordering $\epsilon_v^{(1)} \le \epsilon_v^{(0)}$ between the two privacy thresholds. -/
 theorem epsThresholdOne_le_epsThresholdZero (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     epsThresholdOne net v hv ≤ epsThresholdZero net v hv := by
   rw [epsThresholdOne, epsThresholdZero]
   apply Real.sqrt_le_sqrt
@@ -330,7 +325,7 @@ theorem epsThresholdOne_le_epsThresholdZero (net : WirelessNetwork G) (v : V)
   exact div_le_div_of_nonneg_left hnum (net.hσ v) (thresholdOne_denom_ge_sigmaSq net v hv)
 
 private lemma epsThresholdZero_sq (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     epsThresholdZero net v hv ^ 2 =
       8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv / net.σSq v := by
   rw [epsThresholdZero, Real.sq_sqrt]
@@ -338,11 +333,11 @@ private lemma epsThresholdZero_sq (net : WirelessNetwork G) (v : V)
     (net.hσ v).le
 
 private lemma epsThresholdOne_sq (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     epsThresholdOne net v hv ^ 2 =
       8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv /
         (sumNeighborPower net v + net.σSq v -
-          (G.neighborFinset v).card * minNeighborPower net v hv) := by
+          (inNeighborFinset G v).card * minNeighborPower net v hv) := by
   rw [epsThresholdOne, Real.sq_sqrt]
   exact div_nonneg (mul_nonneg (eight_log_pos net).le (minNeighborPower_pos net v hv).le)
     (thresholdOne_denom_pos net v hv).le
@@ -353,12 +348,12 @@ private lemma epsThresholdOne_sq (net : WirelessNetwork G) (v : V)
 `(15)`. -/
 private def candidateAlignedAmp (net : WirelessNetwork G) (v : V) (ε : ℝ) : ℝ :=
   ε * Real.sqrt ((net.σSq v + sumNeighborPower net v) /
-    (8 * Real.log (1.25 / net.δ) + (G.neighborFinset v).card * ε ^ 2))
+    (8 * Real.log (1.25 / net.δ) + (inNeighborFinset G v).card * ε ^ 2))
 
 private lemma candidate_denom_pos (net : WirelessNetwork G) (v : V) (ε : ℝ) :
-    0 < 8 * Real.log (1.25 / net.δ) + (G.neighborFinset v).card * ε ^ 2 := by
+    0 < 8 * Real.log (1.25 / net.δ) + (inNeighborFinset G v).card * ε ^ 2 := by
   have h1 := eight_log_pos net
-  have h2 : 0 ≤ ((G.neighborFinset v).card : ℝ) * ε ^ 2 :=
+  have h2 : 0 ≤ ((inNeighborFinset G v).card : ℝ) * ε ^ 2 :=
     mul_nonneg (Nat.cast_nonneg _) (sq_nonneg ε)
   linarith
 
@@ -377,13 +372,13 @@ private lemma candidateAlignedAmp_pos (net : WirelessNetwork G) (v : V) {ε : �
 private lemma candidateAlignedAmp_sq (net : WirelessNetwork G) (v : V) (ε : ℝ) :
     candidateAlignedAmp net v ε ^ 2 =
       ε ^ 2 * (net.σSq v + sumNeighborPower net v) /
-        (8 * Real.log (1.25 / net.δ) + (G.neighborFinset v).card * ε ^ 2) := by
+        (8 * Real.log (1.25 / net.δ) + (inNeighborFinset G v).card * ε ^ 2) := by
   rw [candidateAlignedAmp, mul_pow, Real.sq_sqrt]
   · ring
   · exact div_nonneg (candidate_num_pos net v).le (candidate_denom_pos net v ε).le
 
 private lemma candidateAlignedAmp_le_sqrt_min_iff (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {ε : ℝ} (hε : 0 < ε) :
+    (hv : (inNeighborFinset G v).Nonempty) {ε : ℝ} (hε : 0 < ε) :
     candidateAlignedAmp net v ε ≤ Real.sqrt (minNeighborPower net v hv) ↔
       ε ≤ epsThresholdOne net v hv := by
   have hcand_pos := candidateAlignedAmp_pos net v hε
@@ -408,7 +403,7 @@ private lemma candidateAlignedAmp_le_sqrt_min_iff (net : WirelessNetwork G) (v :
     exact Real.sqrt_le_sqrt h2
 
 private lemma candidateAlignedAmp_eq_sqrt_min_at_thresholdOne (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     candidateAlignedAmp net v (epsThresholdOne net v hv) =
       Real.sqrt (minNeighborPower net v hv) := by
   have h1 := epsThresholdOne_pos net v hv
@@ -417,13 +412,13 @@ private lemma candidateAlignedAmp_eq_sqrt_min_at_thresholdOne (net : WirelessNet
   have hdenom_one := thresholdOne_denom_pos net v hv
   have heps1 : epsThresholdOne net v hv ^ 2 *
       (sumNeighborPower net v + net.σSq v -
-        (G.neighborFinset v).card * minNeighborPower net v hv) =
+        (inNeighborFinset G v).card * minNeighborPower net v hv) =
       8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv :=
     (eq_div_iff hdenom_one.ne').mp (epsThresholdOne_sq net v hv)
   have hcross : epsThresholdOne net v hv ^ 2 * (net.σSq v + sumNeighborPower net v) =
       minNeighborPower net v hv *
         (8 * Real.log (1.25 / net.δ) +
-          (G.neighborFinset v).card * epsThresholdOne net v hv ^ 2) := by
+          (inNeighborFinset G v).card * epsThresholdOne net v hv ^ 2) := by
     linarith
   have hsq : candidateAlignedAmp net v (epsThresholdOne net v hv) ^ 2 =
       minNeighborPower net v hv := by
@@ -433,19 +428,19 @@ private lemma candidateAlignedAmp_eq_sqrt_min_at_thresholdOne (net : WirelessNet
 /-- The SNR-maximizing feasible solution set $\Phi_v$ in `(14a)-(14c)` when
 $\epsilon_v^* \le \epsilon_v^{(0)}$ (`main.tex:368-372`). -/
 def phiSet (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) : Set (ℝ × (V → ℝ)) :=
+    (hv : (inNeighborFinset G v).Nonempty) : Set (ℝ × (V → ℝ)) :=
   {p | 0 < p.1 ∧
     p.1 ≤ min (Real.sqrt (minNeighborPower net v hv))
       (net.εStar v * Real.sqrt ((net.σSq v + sumNeighborPower net v) /
-        (8 * Real.log (1.25 / net.δ) + (G.neighborFinset v).card * net.εStar v ^ 2))) ∧
-    (∀ u ∈ G.neighborFinset v, 0 ≤ p.2 u ∧ p.2 u ≤ 1 - p.1 ^ 2 / receivedPower net u v) ∧
+        (8 * Real.log (1.25 / net.δ) + (inNeighborFinset G v).card * net.εStar v ^ 2))) ∧
+    (∀ u ∈ inNeighborFinset G v, 0 ≤ p.2 u ∧ p.2 u ≤ 1 - p.1 ^ 2 / receivedPower net u v) ∧
     aircompPrivacyBudget net p.1 p.2 v = net.εStar v}
 
 /-- Appendix B: when $\epsilon_v^* \le \epsilon_v^{(0)}$, a pair
 `(C, β)` is reformulated-feasible with optimal SNR ${\epsilon_v^*}^2 / (8 \ln(1.25 / \delta))$
 if and only if `(C, β) ∈ phiSet net v hv`. -/
 theorem mem_phiSet_iff_of_le_epsThresholdZero (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty)
+    (hv : (inNeighborFinset G v).Nonempty)
     (_hε : net.εStar v ≤ epsThresholdZero net v hv) (C : ℝ) (β : V → ℝ) :
     (AircompReformulatedFeasible net v hv C β ∧
       aircompSNR net C β v = net.εStar v ^ 2 / (8 * Real.log (1.25 / net.δ))) ↔
@@ -458,10 +453,10 @@ theorem mem_phiSet_iff_of_le_epsThresholdZero (net : WirelessNetwork G) (v : V)
       (aircompPrivacyBudget_eq_iff_snr_eq net hC.le (fun u hu ↦ (hβ u hu).1)).mpr hsnr
     have hvar_pos := aircompNoiseVariance_pos net (fun u hu ↦ (hβ u hu).1)
     have hvar_ub : aircompNoiseVariance net β v ≤
-        net.σSq v + sumNeighborPower net v - ((G.neighborFinset v).card : ℝ) * C ^ 2 := by
+        net.σSq v + sumNeighborPower net v - ((inNeighborFinset G v).card : ℝ) * C ^ 2 := by
       rw [aircompNoiseVariance_def, sumNeighborPower_def]
-      have hsum : ∑ u ∈ G.neighborFinset v, receivedPower net u v * β u ≤
-          ∑ u ∈ G.neighborFinset v, (receivedPower net u v - C ^ 2) := by
+      have hsum : ∑ u ∈ inNeighborFinset G v, receivedPower net u v * β u ≤
+          ∑ u ∈ inNeighborFinset G v, (receivedPower net u v - C ^ 2) := by
         apply Finset.sum_le_sum
         intro u hu
         have hP := neighbor_receivedPower_pos net hu
@@ -493,10 +488,10 @@ theorem mem_phiSet_iff_of_le_epsThresholdZero (net : WirelessNetwork G) (v : V)
 /-- Optimal aligned amplitude $C_v$ from `(15)`, extended by
 $\min_{u \in N(v)} \sqrt{|g_{uv}|^2 P_u}$ for $\epsilon_v^* > \epsilon_v^{(0)}$. -/
 def optimalAlignedAmp (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) : ℝ :=
+    (hv : (inNeighborFinset G v).Nonempty) : ℝ :=
   if net.εStar v ≤ epsThresholdOne net v hv then
     net.εStar v * Real.sqrt ((net.σSq v + sumNeighborPower net v) /
-      (8 * Real.log (1.25 / net.δ) + (G.neighborFinset v).card * net.εStar v ^ 2))
+      (8 * Real.log (1.25 / net.δ) + (inNeighborFinset G v).card * net.εStar v ^ 2))
   else if net.εStar v ≤ epsThresholdZero net v hv then
     Real.sqrt (minNeighborPower net v hv)
   else
@@ -505,10 +500,10 @@ def optimalAlignedAmp (net : WirelessNetwork G) (v : V)
 /-- Aligned amplitude $C_v(\varepsilon)$ viewed as a function of the target privacy budget
 $\varepsilon \in \mathbb{R}$. -/
 def optimalAlignedAmpFn (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (ε : ℝ) : ℝ :=
+    (hv : (inNeighborFinset G v).Nonempty) (ε : ℝ) : ℝ :=
   if ε ≤ epsThresholdOne net v hv then
     ε * Real.sqrt ((net.σSq v + sumNeighborPower net v) /
-      (8 * Real.log (1.25 / net.δ) + (G.neighborFinset v).card * ε ^ 2))
+      (8 * Real.log (1.25 / net.δ) + (inNeighborFinset G v).card * ε ^ 2))
   else if ε ≤ epsThresholdZero net v hv then
     Real.sqrt (minNeighborPower net v hv)
   else
@@ -516,13 +511,13 @@ def optimalAlignedAmpFn (net : WirelessNetwork G) (v : V)
 
 /-- `optimalAlignedAmp` evaluates `optimalAlignedAmpFn` at `net.εStar v`. -/
 theorem optimalAlignedAmp_eq_fn (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     optimalAlignedAmp net v hv = optimalAlignedAmpFn net v hv (net.εStar v) := by
   rw [optimalAlignedAmp, optimalAlignedAmpFn]
 
 /-- Boundary agreement of the piecewise aligned amplitude at $\varepsilon = \epsilon_v^{(1)}$. -/
 theorem optimalAlignedAmpFn_eq_at_epsThresholdOne (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     optimalAlignedAmpFn net v hv (epsThresholdOne net v hv) =
       Real.sqrt (minNeighborPower net v hv) := by
   rw [optimalAlignedAmpFn]
@@ -531,7 +526,7 @@ theorem optimalAlignedAmpFn_eq_at_epsThresholdOne (net : WirelessNetwork G) (v :
 
 /-- Boundary agreement of the piecewise aligned amplitude at $\varepsilon = \epsilon_v^{(0)}$. -/
 theorem optimalAlignedAmpFn_eq_at_epsThresholdZero (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     optimalAlignedAmpFn net v hv (epsThresholdZero net v hv) =
       Real.sqrt (minNeighborPower net v hv) := by
   rw [optimalAlignedAmpFn]
@@ -546,7 +541,7 @@ theorem optimalAlignedAmpFn_eq_at_epsThresholdZero (net : WirelessNetwork G) (v 
 /-- Continuity of `optimalAlignedAmpFn` across all $\varepsilon \in \mathbb{R}$, in particular at
 $\epsilon_v^{(1)}$ and $\epsilon_v^{(0)}$. -/
 theorem continuous_optimalAlignedAmpFn (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     Continuous (optimalAlignedAmpFn net v hv) := by
   have heq : optimalAlignedAmpFn net v hv =
       fun ε ↦ if ε ≤ epsThresholdOne net v hv then candidateAlignedAmp net v ε
@@ -568,18 +563,18 @@ theorem continuous_optimalAlignedAmpFn (net : WirelessNetwork G) (v : V)
 
 /-- Continuity of `optimalAlignedAmpFn` at $\epsilon_v^{(1)}$. -/
 theorem continuousAt_optimalAlignedAmpFn_thresholdOne (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     ContinuousAt (optimalAlignedAmpFn net v hv) (epsThresholdOne net v hv) :=
   (continuous_optimalAlignedAmpFn net v hv).continuousAt
 
 /-- Continuity of `optimalAlignedAmpFn` at $\epsilon_v^{(0)}$. -/
 theorem continuousAt_optimalAlignedAmpFn_thresholdZero (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     ContinuousAt (optimalAlignedAmpFn net v hv) (epsThresholdZero net v hv) :=
   (continuous_optimalAlignedAmpFn net v hv).continuousAt
 
 private lemma optimalAlignedAmp_eq_min_of_le_epsThresholdZero (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     optimalAlignedAmp net v hv =
       min (Real.sqrt (minNeighborPower net v hv))
         (candidateAlignedAmp net v (net.εStar v)) := by
@@ -597,14 +592,14 @@ private lemma optimalAlignedAmp_eq_min_of_le_epsThresholdZero (net : WirelessNet
 
 /-- Any `(C, β) ∈ phiSet net v hv` satisfies $C \le C_v$. -/
 theorem le_optimalAlignedAmp_of_mem_phiSet (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {C : ℝ} {β : V → ℝ}
+    (hv : (inNeighborFinset G v).Nonempty) {C : ℝ} {β : V → ℝ}
     (hmem : (C, β) ∈ phiSet net v hv) :
     C ≤ optimalAlignedAmp net v hv := by
   rw [optimalAlignedAmp_eq_min_of_le_epsThresholdZero]
   exact hmem.2.1
 
 private lemma optimalAlignedAmp_pos (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     0 < optimalAlignedAmp net v hv := by
   rw [optimalAlignedAmp]
   split_ifs
@@ -613,22 +608,22 @@ private lemma optimalAlignedAmp_pos (net : WirelessNetwork G) (v : V)
   · exact Real.sqrt_pos.mpr (minNeighborPower_pos net v hv)
 
 private lemma optimalAlignedAmp_le_sqrt_min (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     optimalAlignedAmp net v hv ≤ Real.sqrt (minNeighborPower net v hv) := by
   rw [optimalAlignedAmp_eq_min_of_le_epsThresholdZero]
   exact min_le_left _ _
 
 private lemma optimalAlignedAmp_sq_of_le_thresholdOne (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (h1 : net.εStar v ≤ epsThresholdOne net v hv) :
+    (hv : (inNeighborFinset G v).Nonempty) (h1 : net.εStar v ≤ epsThresholdOne net v hv) :
     optimalAlignedAmp net v hv ^ 2 =
       net.εStar v ^ 2 * (net.σSq v + sumNeighborPower net v) /
-        (8 * Real.log (1.25 / net.δ) + (G.neighborFinset v).card * net.εStar v ^ 2) := by
+        (8 * Real.log (1.25 / net.δ) + (inNeighborFinset G v).card * net.εStar v ^ 2) := by
   rw [optimalAlignedAmp]
   simp only [h1, ↓reduceIte]
   exact candidateAlignedAmp_sq net v (net.εStar v)
 
 private lemma optimalAlignedAmp_sq_of_not_le_thresholdOne (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (h1 : ¬ net.εStar v ≤ epsThresholdOne net v hv) :
+    (hv : (inNeighborFinset G v).Nonempty) (h1 : ¬ net.εStar v ≤ epsThresholdOne net v hv) :
     optimalAlignedAmp net v hv ^ 2 = minNeighborPower net v hv := by
   rw [optimalAlignedAmp]
   simp only [h1, ↓reduceIte]
@@ -639,21 +634,21 @@ private lemma optimalAlignedAmp_sq_of_not_le_thresholdOne (net : WirelessNetwork
 /-- Artificial noise power upper bound $\beta_{uv}^U = 1 - \frac{\min_{w \in N(v)} |g_{wv}|^2 P_w}
 {|g_{uv}|^2 P_u}$ (`(16a)`). -/
 def betaUpperBound (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (u : V) : ℝ :=
+    (hv : (inNeighborFinset G v).Nonempty) (u : V) : ℝ :=
   1 - minNeighborPower net v hv / receivedPower net u v
 
 private lemma betaUpperBound_nonneg (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) {u : V} (hu : u ∈ G.neighborFinset v) :
+    (hv : (inNeighborFinset G v).Nonempty) {u : V} (hu : u ∈ inNeighborFinset G v) :
     0 ≤ betaUpperBound net v hv u := by
   rw [betaUpperBound, sub_nonneg, div_le_one (neighbor_receivedPower_pos net hu)]
   exact minNeighborPower_le net hv hu
 
 private lemma sum_receivedPower_mul_betaUpperBound (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
-    ∑ u ∈ G.neighborFinset v, receivedPower net u v * betaUpperBound net v hv u =
-      sumNeighborPower net v - ((G.neighborFinset v).card : ℝ) * minNeighborPower net v hv := by
+    (hv : (inNeighborFinset G v).Nonempty) :
+    ∑ u ∈ inNeighborFinset G v, receivedPower net u v * betaUpperBound net v hv u =
+      sumNeighborPower net v - ((inNeighborFinset G v).card : ℝ) * minNeighborPower net v hv := by
   rw [sumNeighborPower_def]
-  have hterm : ∀ u ∈ G.neighborFinset v,
+  have hterm : ∀ u ∈ inNeighborFinset G v,
       receivedPower net u v * betaUpperBound net v hv u =
         receivedPower net u v - minNeighborPower net v hv := by
     intro u hu
@@ -664,7 +659,7 @@ private lemma sum_receivedPower_mul_betaUpperBound (net : WirelessNetwork G) (v 
 /-- Recursive kernel of Algorithm 1, allocating total artificial noise power
 `D` across active neighbors `I` by well-founded recursion on `I.card`. -/
 def waterFillingAux (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (I : Finset V) (D : ℝ) : V → ℝ :=
+    (hv : (inNeighborFinset G v).Nonempty) (I : Finset V) (D : ℝ) : V → ℝ :=
   let _ : DecidableEq V := Classical.decEq V
   let _ : Decidable (D ≤ 0) := Classical.propDecidable _
   if _hD : D ≤ 0 then
@@ -700,8 +695,8 @@ def waterFillingAux (net : WirelessNetwork G) (v : V)
 termination_by I.card
 
 private lemma waterFillingAux_spec (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
-    ∀ (n : ℕ) (I : Finset V) (D : ℝ), I.card = n → I ⊆ G.neighborFinset v →
+    (hv : (inNeighborFinset G v).Nonempty) :
+    ∀ (n : ℕ) (I : Finset V) (D : ℝ), I.card = n → I ⊆ inNeighborFinset G v →
       0 ≤ D → D ≤ ∑ u ∈ I, receivedPower net u v * betaUpperBound net v hv u →
       (∀ u ∉ I, waterFillingAux net v hv I D u = 0) ∧
       (∀ u ∈ I, 0 ≤ waterFillingAux net v hv I D u ∧
@@ -820,8 +815,8 @@ private lemma waterFillingAux_spec (net : WirelessNetwork G) (v : V)
 noise power allocation $\{\beta_{uv}\}_{u \in N(v)}$ when
 $\epsilon_v^{(1)} \le \epsilon_v^* \le \epsilon_v^{(0)}$. -/
 def waterFillingBeta (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) : V → ℝ :=
-  waterFillingAux net v hv (G.neighborFinset v)
+    (hv : (inNeighborFinset G v).Nonempty) : V → ℝ :=
+  waterFillingAux net v hv (inNeighborFinset G v)
     (8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv / net.εStar v ^ 2 - net.σSq v)
 
 /-- Correctness of Algorithm 1 (`(16a)-(16b)`): on
@@ -830,11 +825,11 @@ constraints $0 \le \beta_{uv} \le \beta_{uv}^U$ and achieves total artificial no
 $\sum_{u \in N(v)} |g_{uv}|^2 \beta_{uv} P_u = \frac{8 \ln(1.25/\delta)
 \min_{u \in N(v)} |g_{uv}|^2 P_u}{{\varepsilon_v^*}^2} - \sigma_v^2$. -/
 theorem waterFillingBeta_spec (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty)
+    (hv : (inNeighborFinset G v).Nonempty)
     (hε : epsThresholdOne net v hv ≤ net.εStar v ∧ net.εStar v ≤ epsThresholdZero net v hv) :
-    (∀ u ∈ G.neighborFinset v,
+    (∀ u ∈ inNeighborFinset G v,
       0 ≤ waterFillingBeta net v hv u ∧ waterFillingBeta net v hv u ≤ betaUpperBound net v hv u) ∧
-    ∑ u ∈ G.neighborFinset v, receivedPower net u v * waterFillingBeta net v hv u =
+    ∑ u ∈ inNeighborFinset G v, receivedPower net u v * waterFillingBeta net v hv u =
       8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv / net.εStar v ^ 2 - net.σSq v := by
   have hε_pos := net.hε v
   have hεsq_pos : 0 < net.εStar v ^ 2 := sq_pos_of_pos hε_pos
@@ -849,17 +844,17 @@ theorem waterFillingBeta_spec (net : WirelessNetwork G) (v : V)
     linarith
   have hDsum : 8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv / net.εStar v ^ 2 -
       net.σSq v ≤
-      ∑ u ∈ G.neighborFinset v, receivedPower net u v * betaUpperBound net v hv u := by
+      ∑ u ∈ inNeighborFinset G v, receivedPower net u v * betaUpperBound net v hv u := by
     rw [sum_receivedPower_mul_betaUpperBound]
     have hsq : epsThresholdOne net v hv ^ 2 ≤ net.εStar v ^ 2 :=
       pow_le_pow_left₀ (epsThresholdOne_pos net v hv).le hε.1 2
     rw [epsThresholdOne_sq, div_le_iff₀ hdenom1] at hsq
     have hdiv : 8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv / net.εStar v ^ 2 ≤
         sumNeighborPower net v + net.σSq v -
-          ((G.neighborFinset v).card : ℝ) * minNeighborPower net v hv :=
+          ((inNeighborFinset G v).card : ℝ) * minNeighborPower net v hv :=
       (div_le_iff₀ hεsq_pos).mpr (by linarith)
     linarith
-  rcases waterFillingAux_spec net v hv (G.neighborFinset v).card (G.neighborFinset v)
+  rcases waterFillingAux_spec net v hv (inNeighborFinset G v).card (inNeighborFinset G v)
     (8 * Real.log (1.25 / net.δ) * minNeighborPower net v hv / net.εStar v ^ 2 - net.σSq v)
     rfl (Finset.Subset.refl _) hD0 hDsum with ⟨_, hbox, hsum⟩
   exact ⟨hbox, hsum⟩
@@ -868,17 +863,17 @@ theorem waterFillingBeta_spec (net : WirelessNetwork G) (v : V)
 
 /-- Closed-form optimal signal-power allocation $\alpha_{uv}$ from `(17)`. -/
 def optimalAlpha (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (u : V) : ℝ :=
+    (hv : (inNeighborFinset G v).Nonempty) (u : V) : ℝ :=
   if net.εStar v ≤ epsThresholdOne net v hv then
     net.εStar v ^ 2 * (net.σSq v + sumNeighborPower net v) /
       (receivedPower net u v *
-        (8 * Real.log (1.25 / net.δ) + (G.neighborFinset v).card * net.εStar v ^ 2))
+        (8 * Real.log (1.25 / net.δ) + (inNeighborFinset G v).card * net.εStar v ^ 2))
   else
     minNeighborPower net v hv / receivedPower net u v
 
 /-- Closed-form optimal artificial-noise power allocation $\beta_{uv}$ from `(18)`. -/
 def optimalBeta (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) : V → ℝ :=
+    (hv : (inNeighborFinset G v).Nonempty) : V → ℝ :=
   if net.εStar v ≤ epsThresholdOne net v hv then
     fun u ↦ 1 - optimalAlpha net v hv u
   else if net.εStar v ≤ epsThresholdZero net v hv then
@@ -888,19 +883,18 @@ def optimalBeta (net : WirelessNetwork G) (v : V)
 
 /-- Maximum achievable AirComp SNR $\rho_v^{\max}$ from `(19)`. -/
 def optimalAircompSNR (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) : ℝ :=
+    (hv : (inNeighborFinset G v).Nonempty) : ℝ :=
   min (minNeighborPower net v hv / net.σSq v)
     (net.εStar v ^ 2 / (8 * Real.log (1.25 / net.δ)))
 
 lemma optimalAircompSNR_def (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     optimalAircompSNR net v hv =
       min (minNeighborPower net v hv / net.σSq v)
-        (net.εStar v ^ 2 / (8 * Real.log (1.25 / net.δ))) := by
-  rfl
+        (net.εStar v ^ 2 / (8 * Real.log (1.25 / net.δ))) := by rfl
 
 private lemma optimalAlpha_eq_alignedAmp_sq_div (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (u : V) :
+    (hv : (inNeighborFinset G v).Nonempty) (u : V) :
     optimalAlpha net v hv u = optimalAlignedAmp net v hv ^ 2 / receivedPower net u v := by
   rw [optimalAlpha]
   by_cases h1 : net.εStar v ≤ epsThresholdOne net v hv
@@ -911,7 +905,7 @@ private lemma optimalAlpha_eq_alignedAmp_sq_div (net : WirelessNetwork G) (v : V
     rw [optimalAlignedAmp_sq_of_not_le_thresholdOne net v hv h1]
 
 private lemma optimal_mem_phiSet_of_le_epsThresholdZero (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (h0 : net.εStar v ≤ epsThresholdZero net v hv) :
+    (hv : (inNeighborFinset G v).Nonempty) (h0 : net.εStar v ≤ epsThresholdZero net v hv) :
     (optimalAlignedAmp net v hv, optimalBeta net v hv) ∈ phiSet net v hv := by
   have hCpos := optimalAlignedAmp_pos net v hv
   have hCmin : optimalAlignedAmp net v hv ≤
@@ -925,7 +919,7 @@ private lemma optimal_mem_phiSet_of_le_epsThresholdZero (net : WirelessNetwork G
       rw [optimalBeta]
       simp only [h1, ↓reduceIte]
       rw [optimalAlpha_eq_alignedAmp_sq_div]
-    have hβ_box : ∀ u ∈ G.neighborFinset v,
+    have hβ_box : ∀ u ∈ inNeighborFinset G v,
         0 ≤ optimalBeta net v hv u ∧
         optimalBeta net v hv u ≤ 1 - optimalAlignedAmp net v hv ^ 2 / receivedPower net u v := by
       intro u hu
@@ -938,9 +932,9 @@ private lemma optimal_mem_phiSet_of_le_epsThresholdZero (net : WirelessNetwork G
       refine ⟨sub_nonneg.mpr ((div_le_one hP).mpr hCsq), le_rfl⟩
     have hvar : aircompNoiseVariance net (optimalBeta net v hv) v =
         (net.σSq v + sumNeighborPower net v) * (8 * Real.log (1.25 / net.δ)) /
-          (8 * Real.log (1.25 / net.δ) + (G.neighborFinset v).card * net.εStar v ^ 2) := by
+          (8 * Real.log (1.25 / net.δ) + (inNeighborFinset G v).card * net.εStar v ^ 2) := by
       rw [aircompNoiseVariance_def, hβ_eq]
-      have hterm : ∀ u ∈ G.neighborFinset v,
+      have hterm : ∀ u ∈ inNeighborFinset G v,
           receivedPower net u v * (1 - optimalAlignedAmp net v hv ^ 2 / receivedPower net u v) =
             receivedPower net u v - optimalAlignedAmp net v hv ^ 2 := by
         intro u hu
@@ -966,7 +960,7 @@ private lemma optimal_mem_phiSet_of_le_epsThresholdZero (net : WirelessNetwork G
       simp only [h1, h0, ↓reduceIte]
     have hCsq : optimalAlignedAmp net v hv ^ 2 = minNeighborPower net v hv :=
       optimalAlignedAmp_sq_of_not_le_thresholdOne net v hv h1
-    have hβ_box : ∀ u ∈ G.neighborFinset v,
+    have hβ_box : ∀ u ∈ inNeighborFinset G v,
         0 ≤ optimalBeta net v hv u ∧
         optimalBeta net v hv u ≤ 1 - optimalAlignedAmp net v hv ^ 2 / receivedPower net u v := by
       intro u hu
@@ -990,13 +984,13 @@ private lemma optimal_mem_phiSet_of_le_epsThresholdZero (net : WirelessNetwork G
 /-- When $\epsilon_v^* \le \epsilon_v^{(0)}$, `optimalAlignedAmp` attains the maximum aligned
 amplitude over `phiSet net v hv` (`main.tex:375-389`). -/
 theorem isGreatest_optimalAlignedAmp (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (h0 : net.εStar v ≤ epsThresholdZero net v hv) :
+    (hv : (inNeighborFinset G v).Nonempty) (h0 : net.εStar v ≤ epsThresholdZero net v hv) :
     IsGreatest {C | ∃ β, (C, β) ∈ phiSet net v hv} (optimalAlignedAmp net v hv) :=
   ⟨⟨optimalBeta net v hv, optimal_mem_phiSet_of_le_epsThresholdZero net v hv h0⟩,
     fun _ ⟨_, hmem⟩ ↦ le_optimalAlignedAmp_of_mem_phiSet net v hv hmem⟩
 
 private lemma aircompReformulatedFeasible_optimal (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     AircompReformulatedFeasible net v hv (optimalAlignedAmp net v hv) (optimalBeta net v hv) := by
   by_cases h0 : net.εStar v ≤ epsThresholdZero net v hv
   · exact ((mem_phiSet_iff_of_le_epsThresholdZero net v hv h0 _ _).mpr
@@ -1010,7 +1004,7 @@ private lemma aircompReformulatedFeasible_optimal (net : WirelessNetwork G) (v :
     have hβ_eq : optimalBeta net v hv = fun _ ↦ 0 := by
       rw [optimalBeta]
       simp only [h1, h0, ↓reduceIte]
-    have hβ_box : ∀ u ∈ G.neighborFinset v,
+    have hβ_box : ∀ u ∈ inNeighborFinset G v,
         0 ≤ optimalBeta net v hv u ∧
         optimalBeta net v hv u ≤ 1 - optimalAlignedAmp net v hv ^ 2 / receivedPower net u v := by
       intro u hu
@@ -1045,7 +1039,7 @@ private lemma aircompReformulatedFeasible_optimal (net : WirelessNetwork G) (v :
 /-- Feasibility of the closed-form optimal AirComp signaling parameters `(17)-(18)` for
 Problem `(11)`. -/
 theorem aircompFeasible_optimal (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     AircompFeasible net v (optimalAlignedAmp net v hv) (optimalAlpha net v hv)
       (optimalBeta net v hv) := by
   have hα : optimalAlpha net v hv =
@@ -1058,7 +1052,7 @@ theorem aircompFeasible_optimal (net : WirelessNetwork G) (v : V)
 /-- Achieved AirComp SNR of the closed-form optimal solution equals `optimalAircompSNR`
 (`(19)`). -/
 theorem aircompSNR_optimal_eq (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) :
+    (hv : (inNeighborFinset G v).Nonempty) :
     aircompSNR net (optimalAlignedAmp net v hv) (optimalBeta net v hv) v =
       optimalAircompSNR net v hv := by
   rw [optimalAircompSNR]
@@ -1094,7 +1088,7 @@ theorem aircompSNR_optimal_eq (net : WirelessNetwork G) (v : V)
 /-- Global optimality of `(17)-(19)`: every feasible AirComp signaling scheme `(C, α, β)` has
 SNR bounded above by `optimalAircompSNR net v hv`. -/
 theorem aircompSNR_le_optimal (net : WirelessNetwork G) (v : V)
-    (hv : (G.neighborFinset v).Nonempty) (C : ℝ) (α β : V → ℝ)
+    (hv : (inNeighborFinset G v).Nonempty) (C : ℝ) (α β : V → ℝ)
     (hfeas : AircompFeasible net v C α β) :
     aircompSNR net C β v ≤ optimalAircompSNR net v hv := by
   have href := (aircompFeasible_iff_reformulated net v hv C β).mp ⟨α, hfeas⟩

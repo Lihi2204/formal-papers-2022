@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fiona Sloothaak, Alp Akçay, Matthieu van
    der Heijden, Geert-Jan van Houtum, "After-sales services during an asset's lifetime:
-   collaborative planning of system upgrades", arXiv:2202.12128 (v1),
+   collaborative planning of system upgrades", arXiv:2202.12128 (v2),
    https://arxiv.org/abs/2202.12128. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -1177,23 +1177,22 @@ theorem dpOverhaulOnlyStageCost_le_split {H : ℝ} (C : ℝ → ℝ) (sched : Ov
   unfold dpOverhaulOnlyStageCost; exact backwardDPCostStage_le_split sched C c₀ hlj hjm
 
 /-- Optimal overhaul-only total cost returned by backward dynamic programming over `sched`. -/
-noncomputable def dpOverhaulOnlyCost {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ : ℝ) :
-    ℝ := dpOverhaulOnlyStageCost C sched c₀ 0
+@[expose] noncomputable def dpOverhaulOnlyCost {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H)
+    (c₀ : ℝ) : ℝ := dpOverhaulOnlyStageCost C sched c₀ 0
 
 /-- Unfolding equation for `dpOverhaulOnlyCost`. -/
 theorem dpOverhaulOnlyCost_def {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ : ℝ) :
-    dpOverhaulOnlyCost C sched c₀ = dpOverhaulOnlyStageCost C sched c₀ 0 := by
-  unfold dpOverhaulOnlyCost; rfl
+    dpOverhaulOnlyCost C sched c₀ = dpOverhaulOnlyStageCost C sched c₀ 0 := rfl
 
 /-- Optimal overhaul-only upgrade policy returned by backward dynamic programming over `sched`. -/
-noncomputable def dpOverhaulOnlyPolicy {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ : ℝ) :
-    UpgradePolicy H := (dpOverhaulOnlyStagePolicy C sched c₀ 0).castHorizon sched.subHorizon_zero_m
+@[expose] noncomputable def dpOverhaulOnlyPolicy {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H)
+    (c₀ : ℝ) : UpgradePolicy H :=
+  (dpOverhaulOnlyStagePolicy C sched c₀ 0).castHorizon sched.subHorizon_zero_m
 
 /-- Unfolding equation for `dpOverhaulOnlyPolicy`. -/
 theorem dpOverhaulOnlyPolicy_def {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ : ℝ) :
     dpOverhaulOnlyPolicy C sched c₀ =
-      (dpOverhaulOnlyStagePolicy C sched c₀ 0).castHorizon sched.subHorizon_zero_m := by
-  unfold dpOverhaulOnlyPolicy; rfl
+      (dpOverhaulOnlyStagePolicy C sched c₀ 0).castHorizon sched.subHorizon_zero_m := rfl
 
 /-- Suffix stage `j + 1` of `dpOverhaulOnlyStageCost` equals `dpOverhaulOnlyCost` on `tail j`. -/
 theorem dpOverhaulOnlyStageCost_tail {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ : ℝ)
@@ -1343,23 +1342,22 @@ theorem dpGeneralStageCost_le_split {H : ℝ} (C : ℝ → ℝ) (sched : Overhau
   unfold dpGeneralStageCost; exact backwardDPCostStage_le_split sched _ c₀ hlj hjm
 
 /-- Optimal general total cost returned by backward dynamic programming over `sched`. -/
-noncomputable def dpGeneralCost {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ c_d : ℝ) :
-    ℝ := dpGeneralStageCost C sched c₀ c_d 0
+@[expose] noncomputable def dpGeneralCost {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H)
+    (c₀ c_d : ℝ) : ℝ := dpGeneralStageCost C sched c₀ c_d 0
 
 /-- Unfolding equation for `dpGeneralCost`. -/
 theorem dpGeneralCost_def {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ c_d : ℝ) :
-    dpGeneralCost C sched c₀ c_d = dpGeneralStageCost C sched c₀ c_d 0 := by
-  unfold dpGeneralCost; rfl
+    dpGeneralCost C sched c₀ c_d = dpGeneralStageCost C sched c₀ c_d 0 := rfl
 
 /-- Optimal general upgrade policy returned by backward dynamic programming over `sched`. -/
-noncomputable def dpGeneralPolicy {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ c_d : ℝ) :
-    UpgradePolicy H := (dpGeneralStagePolicy C sched c₀ c_d 0).castHorizon sched.subHorizon_zero_m
+@[expose] noncomputable def dpGeneralPolicy {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H)
+    (c₀ c_d : ℝ) : UpgradePolicy H :=
+  (dpGeneralStagePolicy C sched c₀ c_d 0).castHorizon sched.subHorizon_zero_m
 
 /-- Unfolding equation for `dpGeneralPolicy`. -/
 theorem dpGeneralPolicy_def {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ c_d : ℝ) :
     dpGeneralPolicy C sched c₀ c_d =
-      (dpGeneralStagePolicy C sched c₀ c_d 0).castHorizon sched.subHorizon_zero_m := by
-  unfold dpGeneralPolicy; rfl
+      (dpGeneralStagePolicy C sched c₀ c_d 0).castHorizon sched.subHorizon_zero_m := rfl
 
 /-- Suffix stage `j + 1` of `dpGeneralStageCost` equals `dpGeneralCost` on `sched.tail j`. -/
 theorem dpGeneralStageCost_tail {H : ℝ} (C : ℝ → ℝ) (sched : OverhaulSchedule H) (c₀ c_d : ℝ)

@@ -29,7 +29,7 @@ Foundational definitions and `@[simp]` API for Shen-Fu Tsai,
 
 namespace Papers.arxiv_2208_12682
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -46,7 +46,7 @@ abbrev GridEmb {d : ℕ} (l n : Fin d → ℕ) : Type :=
 namespace GridEmb
 
 /-- Evaluates a coordinate grid embedding `φ : GridEmb l n` pointwise on `y`. -/
-def applyPoint {d : ℕ} {l n : Fin d → ℕ} (φ : GridEmb l n) (y : ∀ i : Fin d, Fin (l i)) :
+@[expose] def applyPoint {d : ℕ} {l n : Fin d → ℕ} (φ : GridEmb l n) (y : ∀ i : Fin d, Fin (l i)) :
     ∀ i : Fin d, Fin (n i) :=
   fun i ↦ φ i (y i)
 
@@ -70,7 +70,7 @@ section Basic
 variable {d : ℕ} {n : Fin d → ℕ}
 
 /-- The all-`0` (`false`) `d`-dimensional 0-1 matrix of shape `n`. -/
-def zeroMatrix (n : Fin d → ℕ) : ZeroOneMatrix n :=
+@[expose] def zeroMatrix (n : Fin d → ℕ) : ZeroOneMatrix n :=
   fun _ ↦ false
 
 theorem zeroMatrix_def (n : Fin d → ℕ) : zeroMatrix n = fun _ ↦ false :=
@@ -81,7 +81,7 @@ theorem zeroMatrix_apply (x : ∀ i : Fin d, Fin (n i)) : zeroMatrix n x = false
   rfl
 
 /-- The all-`1` (`true`) `d`-dimensional 0-1 matrix of shape `n`. -/
-def onesMatrix (n : Fin d → ℕ) : ZeroOneMatrix n :=
+@[expose] def onesMatrix (n : Fin d → ℕ) : ZeroOneMatrix n :=
   fun _ ↦ true
 
 theorem onesMatrix_def (n : Fin d → ℕ) : onesMatrix n = fun _ ↦ true :=
@@ -93,7 +93,7 @@ theorem onesMatrix_apply (x : ∀ i : Fin d, Fin (n i)) : onesMatrix n x = true 
 
 /-- The `d`-dimensional `m × ⋯ × m` identity 0-1 matrix, whose entry at `x` is `true` if and only
 if all coordinates of `x` are equal. -/
-def identityMatrix (d m : ℕ) : ZeroOneMatrix (fun _ : Fin d ↦ m) :=
+@[expose] def identityMatrix (d m : ℕ) : ZeroOneMatrix (fun _ : Fin d ↦ m) :=
   fun x ↦ decide (∀ i j : Fin d, x i = x j)
 
 theorem identityMatrix_def (d m : ℕ) :
@@ -106,7 +106,7 @@ theorem identityMatrix_apply_eq_true {d m : ℕ} (x : Fin d → Fin m) :
   simp [identityMatrix]
 
 /-- The weight of a 0-1 matrix `M`, defined as the number of `1`-entries (`M x = true`). -/
-def weight (M : ZeroOneMatrix n) : ℕ :=
+@[expose] def weight (M : ZeroOneMatrix n) : ℕ :=
   #(Finset.univ.filter fun x ↦ M x = true)
 
 theorem weight_def (M : ZeroOneMatrix n) :
@@ -114,7 +114,7 @@ theorem weight_def (M : ZeroOneMatrix n) :
   rfl
 
 /-- A 0-1 matrix `M` is nonzero if it has at least one `1`-entry (`M x = true`). -/
-def IsNonzero (M : ZeroOneMatrix n) : Prop :=
+@[expose] def IsNonzero (M : ZeroOneMatrix n) : Prop :=
   ∃ x, M x = true
 
 theorem isNonzero_def (M : ZeroOneMatrix n) : IsNonzero M ↔ ∃ x, M x = true :=
@@ -125,7 +125,7 @@ theorem isNonzero_iff {M : ZeroOneMatrix n} : IsNonzero M ↔ ∃ x, M x = true 
   Iff.rfl
 
 /-- Sets entry `z` of `M` to `true` (`1`), leaving all other entries unchanged. -/
-def flipEntry (M : ZeroOneMatrix n) (z : ∀ i : Fin d, Fin (n i)) : ZeroOneMatrix n :=
+@[expose] def flipEntry (M : ZeroOneMatrix n) (z : ∀ i : Fin d, Fin (n i)) : ZeroOneMatrix n :=
   Function.update M z true
 
 theorem flipEntry_def (M : ZeroOneMatrix n) (z : ∀ i : Fin d, Fin (n i)) :
@@ -144,7 +144,7 @@ section Containment
 variable {d : ℕ} {l n : Fin d → ℕ}
 
 /-- The `l₁ × ⋯ × l_d` submatrix of `M` induced by a coordinate grid embedding `φ : GridEmb l n`. -/
-def submatrix (M : ZeroOneMatrix n) (φ : GridEmb l n) : ZeroOneMatrix l :=
+@[expose] def submatrix (M : ZeroOneMatrix n) (φ : GridEmb l n) : ZeroOneMatrix l :=
   fun y ↦ M (φ.applyPoint y)
 
 theorem submatrix_def (M : ZeroOneMatrix n) (φ : GridEmb l n) :
@@ -158,7 +158,7 @@ theorem submatrix_apply (M : ZeroOneMatrix n) (φ : GridEmb l n) (y : ∀ i : Fi
 
 /-- A grid embedding `φ : GridEmb l n` realizes a copy of pattern `P` in `M` if every `1`-entry of
 `P` maps to a `1`-entry of `M`. -/
-def IsCopy (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) (φ : GridEmb l n) : Prop :=
+@[expose] def IsCopy (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) (φ : GridEmb l n) : Prop :=
   ∀ y, P y = true → M (φ.applyPoint y) = true
 
 theorem isCopy_def (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) (φ : GridEmb l n) :
@@ -175,7 +175,7 @@ instance instDecidableIsCopy (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) (φ : G
   inferInstanceAs (Decidable (∀ y, P y = true → M (φ.applyPoint y) = true))
 
 /-- A 0-1 matrix `M` contains a pattern `P` if some grid embedding realizes a copy of `P` in `M`. -/
-def Contains (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) : Prop :=
+@[expose] def Contains (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) : Prop :=
   ∃ φ : GridEmb l n, IsCopy M P φ
 
 theorem contains_def (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) :
@@ -196,7 +196,7 @@ instance instDecidableContains (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) :
       fun ⟨φ, hcopy⟩ ↦ ⟨fun i ↦ φ i, fun i ↦ (φ i).strictMono, hcopy⟩⟩
 
 /-- A 0-1 matrix `M` avoids a pattern `P` if `M` does not contain `P`. -/
-def Avoids (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) : Prop :=
+@[expose] def Avoids (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) : Prop :=
   ¬ Contains M P
 
 theorem avoids_def (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) :
@@ -214,8 +214,8 @@ instance instDecidableAvoids (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) :
 
 /-- Flipping coordinate `z` in `M` introduces a new copy of `P` at `φ` if `φ` is a copy of `P`
 in `flipEntry M z` that was not already a copy of `P` in `M`. -/
-def IntroducesNewCopy (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) (z : ∀ i : Fin d, Fin (n i))
-    (φ : GridEmb l n) : Prop :=
+@[expose] def IntroducesNewCopy (M : ZeroOneMatrix n) (P : ZeroOneMatrix l)
+    (z : ∀ i : Fin d, Fin (n i)) (φ : GridEmb l n) : Prop :=
   IsCopy (flipEntry M z) P φ ∧ ¬ IsCopy M P φ
 
 theorem introducesNewCopy_def (M : ZeroOneMatrix n) (P : ZeroOneMatrix l)
@@ -225,8 +225,8 @@ theorem introducesNewCopy_def (M : ZeroOneMatrix n) (P : ZeroOneMatrix l)
 
 /-- A `0`-entry `z` of `M` potentially matches a `1`-entry `o` of `P` if flipping `z` to `1`
 introduces a new copy of `P` in which `o` maps to `z`. -/
-def PotentiallyMatches (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) (z : ∀ i : Fin d, Fin (n i))
-    (o : ∀ i : Fin d, Fin (l i)) : Prop :=
+@[expose] def PotentiallyMatches (M : ZeroOneMatrix n) (P : ZeroOneMatrix l)
+    (z : ∀ i : Fin d, Fin (n i)) (o : ∀ i : Fin d, Fin (l i)) : Prop :=
   M z = false ∧ P o = true ∧ ∃ φ : GridEmb l n, φ.applyPoint o = z ∧ IntroducesNewCopy M P z φ
 
 theorem potentiallyMatches_def (M : ZeroOneMatrix n) (P : ZeroOneMatrix l)
@@ -238,7 +238,7 @@ theorem potentiallyMatches_def (M : ZeroOneMatrix n) (P : ZeroOneMatrix l)
 
 /-- A 0-1 matrix `M` is saturating for `P` if `M` avoids `P` and flipping any `0`-entry of `M` to
 `1` produces a matrix containing `P`. -/
-def IsSaturating (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) : Prop :=
+@[expose] def IsSaturating (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) : Prop :=
   Avoids M P ∧ ∀ z, M z = false → Contains (flipEntry M z) P
 
 theorem isSaturating_def (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) :
@@ -251,7 +251,7 @@ instance instDecidableIsSaturating (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) :
 
 /-- A 0-1 matrix `M` is semisaturating for `P` if flipping any `0`-entry of `M` to `1` introduces
 a new copy of `P` (regardless of whether `M` already contains `P`). -/
-def IsSemisaturating (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) : Prop :=
+@[expose] def IsSemisaturating (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) : Prop :=
   ∀ z, M z = false → ∃ φ : GridEmb l n, IntroducesNewCopy M P z φ
 
 theorem isSemisaturating_def (M : ZeroOneMatrix n) (P : ZeroOneMatrix l) :
@@ -281,7 +281,7 @@ variable {d : ℕ} {l k : Fin d → ℕ}
 
 /-- The diagonal concatenation of an `l₁ × ⋯ × l_d` 0-1 matrix `A` and a `k₁ × ⋯ × k_d` 0-1
 matrix `B`, placing `A` in `(x i : ℕ) < l i`, `B` in `l i ≤ (x i : ℕ)`, and `false` elsewhere. -/
-def diagConcat (A : ZeroOneMatrix l) (B : ZeroOneMatrix k) :
+@[expose] def diagConcat (A : ZeroOneMatrix l) (B : ZeroOneMatrix k) :
     ZeroOneMatrix (fun i ↦ l i + k i) :=
   fun x ↦
     if h₁ : ∀ i, (x i : ℕ) < l i then
@@ -328,7 +328,7 @@ variable {d : ℕ} {n : Fin d → ℕ}
 
 /-- The dimension of a cross section `L`, equal to the number `d - #L.fixedDims` of free
 coordinate axes. -/
-def dim (L : CrossSection n) : ℕ :=
+@[expose] def dim (L : CrossSection n) : ℕ :=
   d - #L.fixedDims
 
 theorem dim_def (L : CrossSection n) : L.dim = d - #L.fixedDims :=
@@ -348,7 +348,7 @@ instance instDecidableMem (x : ∀ i : Fin d, Fin (n i)) (L : CrossSection n) :
   inferInstanceAs (Decidable (∀ i : L.fixedDims, x i.1 = L.fixedVal i))
 
 /-- The finite set of all grid coordinates belonging to a cross section `L`. -/
-def toFinset (L : CrossSection n) : Finset (∀ i : Fin d, Fin (n i)) :=
+@[expose] def toFinset (L : CrossSection n) : Finset (∀ i : Fin d, Fin (n i)) :=
   Finset.univ.filter (· ∈ L)
 
 theorem toFinset_def (L : CrossSection n) :
@@ -363,12 +363,12 @@ theorem mem_toFinset {L : CrossSection n} {x : ∀ i : Fin d, Fin (n i)} :
 /-- A cross section `L` is a face if every fixed axis `i ∈ L.fixedDims` is pinned to either its
 first coordinate (`0`) or its last coordinate (`n i - 1`, written
 `(L.fixedVal i : ℕ) + 1 = n i`). -/
-def IsFace (L : CrossSection n) : Prop :=
+@[expose] def IsFace (L : CrossSection n) : Prop :=
   ∀ i : L.fixedDims, (L.fixedVal i : ℕ) = 0 ∨ (L.fixedVal i : ℕ) + 1 = n i.1
 
 theorem isFace_def (L : CrossSection n) :
-    L.IsFace ↔ ∀ i : L.fixedDims, (L.fixedVal i : ℕ) = 0 ∨ (L.fixedVal i : ℕ) + 1 = n i.1 :=
-  Iff.rfl
+    L.IsFace ↔ ∀ i : L.fixedDims, (L.fixedVal i : ℕ) = 0 ∨ (L.fixedVal i : ℕ) + 1 = n i.1 := by
+  exact (Iff.rfl : L.IsFace ↔ _)
 
 @[simp, grind =]
 theorem isFace_iff {L : CrossSection n} :
@@ -377,7 +377,7 @@ theorem isFace_iff {L : CrossSection n} :
 
 /-- Two cross sections `H` and `L` are orthogonal when their sets of fixed coordinate axes are
 disjoint. -/
-def IsOrthogonal (H L : CrossSection n) : Prop :=
+@[expose] def IsOrthogonal (H L : CrossSection n) : Prop :=
   Disjoint H.fixedDims L.fixedDims
 
 theorem isOrthogonal_def (H L : CrossSection n) :
@@ -390,7 +390,7 @@ theorem isOrthogonal_iff {H L : CrossSection n} :
   Iff.rfl
 
 /-- The `(d - 1)`-dimensional coordinate hyperplane fixing axis `j` to `c : Fin (n j)`. -/
-def hyperplane (j : Fin d) (c : Fin (n j)) : CrossSection n where
+@[expose] def hyperplane (j : Fin d) (c : Fin (n j)) : CrossSection n where
   fixedDims := {j}
   fixedVal i := Fin.cast (congrArg n (Finset.mem_singleton.mp i.2).symm) c
 
@@ -412,7 +412,7 @@ theorem mem_hyperplane {j : Fin d} {c : Fin (n j)} {x : ∀ i : Fin d, Fin (n i)
 
 /-- The `1`-dimensional `i`-row passing through `x₀`, fixing every coordinate axis `j ≠ i` to
 `x₀ j`. -/
-def iRow (i : Fin d) (x₀ : ∀ j : Fin d, Fin (n j)) : CrossSection n where
+@[expose] def iRow (i : Fin d) (x₀ : ∀ j : Fin d, Fin (n j)) : CrossSection n where
   fixedDims := {i}ᶜ
   fixedVal j := x₀ j.1
 
@@ -440,7 +440,8 @@ section ExtremalDefs
 
 /-- The extremal function `ex(n₁, …, n_d; P)`, defined as the maximum weight of an
 `n₁ × ⋯ × n_d` 0-1 matrix avoiding `P`. -/
-noncomputable def ex {d : ℕ} (n : Fin d → ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) : ℕ :=
+@[expose] noncomputable def ex {d : ℕ} (n : Fin d → ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) :
+    ℕ :=
   sSup (weight '' {M : ZeroOneMatrix n | Avoids M P})
 
 theorem ex_def {d : ℕ} (n : Fin d → ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) :
@@ -449,7 +450,8 @@ theorem ex_def {d : ℕ} (n : Fin d → ℕ) {l : Fin d → ℕ} (P : ZeroOneMat
 
 /-- The saturation function `sat(n₁, …, n_d; P)`, defined as the minimum weight of an
 `n₁ × ⋯ × n_d` 0-1 matrix saturating for `P`. -/
-noncomputable def sat {d : ℕ} (n : Fin d → ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) : ℕ :=
+@[expose] noncomputable def sat {d : ℕ} (n : Fin d → ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) :
+    ℕ :=
   sInf (weight '' {M : ZeroOneMatrix n | IsSaturating M P})
 
 theorem sat_def {d : ℕ} (n : Fin d → ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) :
@@ -458,7 +460,8 @@ theorem sat_def {d : ℕ} (n : Fin d → ℕ) {l : Fin d → ℕ} (P : ZeroOneMa
 
 /-- The semisaturation function `ssat(n₁, …, n_d; P)`, defined as the minimum weight of an
 `n₁ × ⋯ × n_d` 0-1 matrix semisaturating for `P`. -/
-noncomputable def ssat {d : ℕ} (n : Fin d → ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) : ℕ :=
+@[expose] noncomputable def ssat {d : ℕ} (n : Fin d → ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) :
+    ℕ :=
   sInf (weight '' {M : ZeroOneMatrix n | IsSemisaturating M P})
 
 theorem ssat_def {d : ℕ} (n : Fin d → ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) :
@@ -466,7 +469,7 @@ theorem ssat_def {d : ℕ} (n : Fin d → ℕ) {l : Fin d → ℕ} (P : ZeroOneM
   rfl
 
 /-- Uniform-grid extremal function `ex(m; P, d) := ex(m, …, m; P)`. -/
-noncomputable def exUnif {d : ℕ} (m : ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) : ℕ :=
+@[expose] noncomputable def exUnif {d : ℕ} (m : ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) : ℕ :=
   ex (fun _ : Fin d ↦ m) P
 
 theorem exUnif_def {d : ℕ} (m : ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) :
@@ -474,7 +477,7 @@ theorem exUnif_def {d : ℕ} (m : ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l)
   rfl
 
 /-- Uniform-grid saturation function `sat(m; P, d) := sat(m, …, m; P)`. -/
-noncomputable def satUnif {d : ℕ} (m : ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) : ℕ :=
+@[expose] noncomputable def satUnif {d : ℕ} (m : ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) : ℕ :=
   sat (fun _ : Fin d ↦ m) P
 
 theorem satUnif_def {d : ℕ} (m : ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) :
@@ -482,7 +485,8 @@ theorem satUnif_def {d : ℕ} (m : ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l
   rfl
 
 /-- Uniform-grid semisaturation function `ssat(m; P, d) := ssat(m, …, m; P)`. -/
-noncomputable def ssatUnif {d : ℕ} (m : ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) : ℕ :=
+@[expose] noncomputable def ssatUnif {d : ℕ} (m : ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) :
+    ℕ :=
   ssat (fun _ : Fin d ↦ m) P
 
 theorem ssatUnif_def {d : ℕ} (m : ℕ) {l : Fin d → ℕ} (P : ZeroOneMatrix l) :

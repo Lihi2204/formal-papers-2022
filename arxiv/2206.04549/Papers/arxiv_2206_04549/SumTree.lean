@@ -718,5 +718,11 @@ lemma mgf_le_exp_of_bounds {α : Type*} (S : Finset α) (w X : α → ℝ)
   linarith [Real.add_one_le_exp (lam ^ 2 * V)]
 end SupermartingaleConcentration
 
+attribute [nolint defsWithUnderscore] lraProj lraStep lraStepOps lraIter rawEstVal
+attribute [nolint defsWithUnderscore] clipReal clippedEstVal coordEstimator distL2Weight
+attribute [nolint defsWithUnderscore] distL2 SumTree.height SumTree.size SumTree.totalWeight
+attribute [nolint defsWithUnderscore] SumTree.weight SumTree.WellFormed SumTree.init
+attribute [nolint defsWithUnderscore] SumTree.initOps SumTree.mult SumTree.multOps SumTree.coinFlip
+attribute [nolint defsWithUnderscore] SumTree.sample pmfExpect runSteps
 
 end Papers.arxiv_2206_04549

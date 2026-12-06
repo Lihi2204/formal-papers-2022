@@ -10,14 +10,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2210_15311.BasicProperties
-public import Papers.arxiv_2210_15311.BallsAndConstructions
-public import Papers.arxiv_2210_15311.Seminorms
+public import Papers.arxiv_2210_15311.Defs
 public import PaperLib.Topology.Separation.MysiorPlane
 public import PaperLib.Topology.Order.SorgenfreyLine
 public import Mathlib.NumberTheory.Real.Irrational
 public import Mathlib.Topology.Constructions
 
+import Papers.arxiv_2210_15311.BasicProperties
+import Papers.arxiv_2210_15311.BallsAndConstructions
+import Papers.arxiv_2210_15311.Seminorms
 import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.Instances.NNReal.Lemmas
@@ -87,7 +88,7 @@ real-valued function is constant.
   (`realK_isRoundSpace_and_isSleekSpace`).
 -/
 
-@[expose] public section
+public section
 
 open Set Topology
 open scoped NNReal
@@ -245,7 +246,7 @@ theorem realDiscrete_prod_real_isSleekSpace : IsSleekSpace (WithTopology ℝ ⊥
 /-! ### Example 4.3: Euclidean `ℝ`, Smirnov $K$-topology `ℝ_K`, and Sorgenfrey line `ℝ_ℓ` -/
 
 /-- The map `(a, b) ↦ |b|` on `ℝ × ℝ`. -/
-noncomputable def absSndReal (p : ℝ × ℝ) : ℝ≥0 :=
+@[expose] noncomputable def absSndReal (p : ℝ × ℝ) : ℝ≥0 :=
   ⟨|p.2|, abs_nonneg _⟩
 
 /-- Definitional unfolding of `absSndReal`. -/
@@ -258,7 +259,7 @@ lemma absSndReal_apply (p : ℝ × ℝ) :
     absSndReal p = ⟨|p.2|, abs_nonneg _⟩ := rfl
 
 /-- The map `(a, b) ↦ |b|` on `WithTopology ℝ TopologicalSpace.realKTopology`. -/
-noncomputable def absSndRealK
+@[expose] noncomputable def absSndRealK
     (p : WithTopology ℝ TopologicalSpace.realKTopology ×
       WithTopology ℝ TopologicalSpace.realKTopology) : ℝ≥0 :=
   ⟨|p.2.ofTopology|, abs_nonneg _⟩
@@ -278,7 +279,7 @@ lemma absSndRealK_apply
     absSndRealK p = ⟨|p.2.ofTopology|, abs_nonneg _⟩ := rfl
 
 /-- The map `(a, b) ↦ |b|` on `TopologicalSpace.SorgenfreyLine`. -/
-noncomputable def absSndSorgenfrey
+@[expose] noncomputable def absSndSorgenfrey
     (p : TopologicalSpace.SorgenfreyLine × TopologicalSpace.SorgenfreyLine) : ℝ≥0 :=
   ⟨|p.2.toReal|, abs_nonneg _⟩
 
@@ -452,7 +453,7 @@ theorem realK_isRoundSpace_and_isSleekSpace :
 /-! ### Example 4.4: Non-$T_1$ sleek space -/
 
 /-- The auxiliary function `f(x, y) = |y|` for `y ∈ ℚ` and `0` for `y ∉ ℚ` on `ℝ`. -/
-noncomputable def ex44Fn (y : ℝ) : ℝ≥0 := by
+@[expose] noncomputable def ex44Fn (y : ℝ) : ℝ≥0 := by
   classical
   exact if y ∈ Set.range ((↑) : ℚ → ℝ) then ⟨|y|, abs_nonneg _⟩ else 0
 
@@ -485,7 +486,7 @@ private lemma ex44Fn_zero : ex44Fn 0 = 0 := by
   norm_num
 
 /-- The coarsest topology on `ℝ` making `(x, y) ↦ ex44Fn y` continuous. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def ex44Top : TopologicalSpace ℝ :=
   TopologicalSpace.induced ex44Fn inferInstance
 
@@ -634,7 +635,7 @@ theorem ex44Space_infinite_rat_of_isOpen (U : Set Ex44Space) (hU : IsOpen U) (hU
   exact ⟨hmemU, ⟨(ex44RatSeq r₀ (r₀ + δ) hlt n).1, rfl⟩⟩
 
 /-- The sleekness witness `(x, y) ↦ ex44Fn y` on `Ex44Space × Ex44Space`. -/
-noncomputable def ex44Map (p : Ex44Space × Ex44Space) : ℝ≥0 :=
+@[expose] noncomputable def ex44Map (p : Ex44Space × Ex44Space) : ℝ≥0 :=
   ex44Fn p.2.ofTopology
 
 /-- Definitional unfolding of `ex44Map`. -/
@@ -841,7 +842,7 @@ inductive SpiralNonRoot : Type
 
 /-- A Novak-type $T_3$ topological space with at least two points on which every continuous
 real-valued function is constant. -/
-def MysiorSpiral : Type :=
+@[expose] def MysiorSpiral : Type :=
   Option SpiralNonRoot
 
 /-- Canonical embedding of the `x`-th copy of the two-ended Mysior plane into `MysiorSpiral`,
@@ -904,7 +905,7 @@ private lemma spiralEmbed_injective (x : SpiralNonRoot) :
           rfl
 
 /-- Weak (colimit) topology on `MysiorSpiral` coinduced by all copies `spiralEmbed x`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def instTopologicalSpaceMysiorSpiral : TopologicalSpace MysiorSpiral :=
   ⨆ x : SpiralNonRoot, TopologicalSpace.coinduced (spiralEmbed x) inferInstance
 

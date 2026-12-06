@@ -34,9 +34,9 @@ axioms for forward weighted shifts $T$ with Yadav–Chatterjee weights
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2205.00252v1, Section 3, lines 1012–1031):
-- Theorem 3.11 (`\label{thm 3.11}`, lines 1012–1022): `infDim_invt_adjoint_cube_iff`,
+- Theorem 3.11 (lines 1012–1022): `infDim_invt_adjoint_cube_iff`,
   `donoghue_adjoint_cube_counterexample`.
-- Theorem 3.12 (`\label{thm 3.12}`, lines 1026–1031):
+- Theorem 3.12 (lines 1026–1031):
   `eq_top_of_infDim_joint_invt_adjoint_sq_cube`.
 
 ## Formalization Notes

@@ -16,13 +16,13 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 public import Papers.arxiv_2210_01161.Algorithm
-public import Papers.arxiv_2210_01161.Coupling
-public import Papers.arxiv_2210_01161.Integrability
-public import Papers.arxiv_2210_01161.TowerExpectations
-public import Papers.arxiv_2210_01161.Trajectory
 
 import PaperLib.Optimization.FirstOrder.Smoothness
+import Papers.arxiv_2210_01161.Coupling
+import Papers.arxiv_2210_01161.Integrability
 import Papers.arxiv_2210_01161.Preliminaries
+import Papers.arxiv_2210_01161.TowerExpectations
+import Papers.arxiv_2210_01161.Trajectory
 
 /-!
 # One-Step Expected Descent Inequality for FedBuff
@@ -62,7 +62,7 @@ on aggregated stochastic gradients, and the one-step expected descent recurrence
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Topology ENNReal
@@ -80,10 +80,9 @@ noncomputable def delayedLocalIterate {n d Q K : ℕ} {S : Fin n → Type*} {Ω 
     (ω : Ω) (t : ℕ) (i : Fin n) (q : ℕ) : EuclideanSpace ℝ (Fin d) :=
   localIterate (ℓ i) η (b i)
     (serverIterate ℓ b η β w₀ clientSel delay batches ω (delay t i ω))
-    (fun q' r ↦ batches (delay t i ω) i q' r ω) q
+    (fun q' r ↦ batches t i q' r ω) q
 
 /-- Evaluation lemma for `delayedLocalIterate`. -/
-@[simp]
 theorem delayedLocalIterate_apply {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*}
     (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ) (b : Fin n → ℕ)
     (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
@@ -93,20 +92,19 @@ theorem delayedLocalIterate_apply {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Ty
     delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q =
       localIterate (ℓ i) η (b i)
         (serverIterate ℓ b η β w₀ clientSel delay batches ω (delay t i ω))
-        (fun q' r ↦ batches (delay t i ω) i q' r ω) q := rfl
+        (fun q' r ↦ batches t i q' r ω) q := by rfl
 
-/-- Delayed mini-batch stochastic gradient `∇ f̃_i(w_{i, q}^{\tau_i^t}, D_{i, q}^{\tau_i^t})`. -/
+/-- Delayed mini-batch stochastic gradient `∇ f̃_i(w_{i, q}^{\tau_i^t}, D_{i, q}^t)`. -/
 noncomputable def delayedBatchGrad {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*}
     (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ) (b : Fin n → ℕ)
     (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
     (clientSel : ℕ → Fin K → Ω → Fin n) (delay : ℕ → Fin n → Ω → ℕ)
     (batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i)
     (ω : Ω) (t : ℕ) (i : Fin n) (q : Fin Q) : EuclideanSpace ℝ (Fin d) :=
-  gradient (fun x ↦ batchObjective (ℓ i) (b i) x (fun r ↦ batches (delay t i ω) i q r ω))
+  gradient (fun x ↦ batchObjective (ℓ i) (b i) x (fun r ↦ batches t i q r ω))
     (delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1)
 
 /-- Evaluation lemma for `delayedBatchGrad`. -/
-@[simp]
 theorem delayedBatchGrad_apply {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*}
     (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ) (b : Fin n → ℕ)
     (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
@@ -114,8 +112,8 @@ theorem delayedBatchGrad_apply {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*
     (batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i)
     (ω : Ω) (t : ℕ) (i : Fin n) (q : Fin Q) :
     delayedBatchGrad ℓ b η β w₀ clientSel delay batches ω t i q =
-      gradient (fun x ↦ batchObjective (ℓ i) (b i) x (fun r ↦ batches (delay t i ω) i q r ω))
-        (delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1) := rfl
+      gradient (fun x ↦ batchObjective (ℓ i) (b i) x (fun r ↦ batches t i q r ω))
+        (delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1) := by rfl
 
 /-- Sum of `Q` delayed mini-batch gradients `g̃_i^t = ∑ q, ∇ f̃_i(w_{i, q}^{\tau_i^t})`. -/
 noncomputable def clientBatchGradSum {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*}
@@ -127,7 +125,6 @@ noncomputable def clientBatchGradSum {n d Q K : ℕ} {S : Fin n → Type*} {Ω :
   ∑ q : Fin Q, delayedBatchGrad ℓ b η β w₀ clientSel delay batches ω t i q
 
 /-- Evaluation lemma for `clientBatchGradSum`. -/
-@[simp]
 theorem clientBatchGradSum_apply {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*}
     (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ) (b : Fin n → ℕ)
     (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d))
@@ -135,7 +132,7 @@ theorem clientBatchGradSum_apply {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Typ
     (batches : ℕ → ∀ i : Fin n, Fin Q → Fin (b i) → Ω → S i)
     (ω : Ω) (t : ℕ) (i : Fin n) :
     clientBatchGradSum ℓ b η β w₀ clientSel delay batches ω t i =
-      ∑ q : Fin Q, delayedBatchGrad ℓ b η β w₀ clientSel delay batches ω t i q := rfl
+      ∑ q : Fin Q, delayedBatchGrad ℓ b η β w₀ clientSel delay batches ω t i q := by rfl
 
 /-- Sum of `Q` delayed full local gradients `g_i^t = ∑ q, ∇ f_i(w_{i, q}^{\tau_i^t})`. -/
 noncomputable def clientLocalGradSum {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*}
@@ -149,7 +146,6 @@ noncomputable def clientLocalGradSum {n d Q K : ℕ} {S : Fin n → Type*} {Ω :
     (delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1)
 
 /-- Evaluation lemma for `clientLocalGradSum`. -/
-@[simp]
 theorem clientLocalGradSum_apply {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*}
     [∀ i, MeasurableSpace (S i)] (p : ∀ i, Measure (S i))
     (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ) (b : Fin n → ℕ)
@@ -159,7 +155,7 @@ theorem clientLocalGradSum_apply {n d Q K : ℕ} {S : Fin n → Type*} {Ω : Typ
     (ω : Ω) (t : ℕ) (i : Fin n) :
     clientLocalGradSum p ℓ b η β w₀ clientSel delay batches ω t i =
       ∑ q : Fin Q, gradient (localObjective p ℓ i)
-        (delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1) := rfl
+        (delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1) := by rfl
 
 /-- Average delayed full local gradient `g^t = (1 / n) • ∑ i, g_i^t`. -/
 noncomputable def avgClientLocalGradSum (n : ℕ) {d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*}
@@ -173,7 +169,6 @@ noncomputable def avgClientLocalGradSum (n : ℕ) {d Q K : ℕ} {S : Fin n → T
     clientLocalGradSum p ℓ b η β w₀ clientSel delay batches ω t i
 
 /-- Evaluation lemma for `avgClientLocalGradSum`. -/
-@[simp]
 theorem avgClientLocalGradSum_apply (n : ℕ) {d Q K : ℕ} {S : Fin n → Type*} {Ω : Type*}
     [∀ i, MeasurableSpace (S i)] (p : ∀ i, Measure (S i))
     (ℓ : ∀ i, EuclideanSpace ℝ (Fin d) → S i → ℝ) (b : Fin n → ℕ)
@@ -183,7 +178,7 @@ theorem avgClientLocalGradSum_apply (n : ℕ) {d Q K : ℕ} {S : Fin n → Type*
     (ω : Ω) (t : ℕ) :
     avgClientLocalGradSum n p ℓ b η β w₀ clientSel delay batches ω t =
       (n : ℝ)⁻¹ • ∑ i : Fin n,
-        clientLocalGradSum p ℓ b η β w₀ clientSel delay batches ω t i := rfl
+        clientLocalGradSum p ℓ b η β w₀ clientSel delay batches ω t i := by rfl
 
 /-- Server iterate update written as `w^{t+1} = w^t - (η * β) • ∑ k, g̃_{i_{t,k}}^t` under causal
 download timestamps. -/
@@ -202,7 +197,7 @@ theorem serverIterate_succ_eq_sub_smul_sum {n d Q K : ℕ} {S : Fin n → Type*}
   have hterm : ∀ k : Fin K,
       clientUpdate (ℓ (clientSel t k ω)) η (b (clientSel t k ω))
         (serverIterate ℓ b η β w₀ clientSel delay batches ω (delay t (clientSel t k ω) ω))
-        (fun q r ↦ batches (delay t (clientSel t k ω) ω) (clientSel t k ω) q r ω) =
+        (fun q r ↦ batches t (clientSel t k ω) q r ω) =
       η • clientBatchGradSum ℓ b η β w₀ clientSel delay batches ω t (clientSel t k ω) := by
     intro k
     rw [clientUpdate_eq_sum]
@@ -217,10 +212,11 @@ private lemma measurable_histBatchGradSum {n d Q : ℕ} {S : Fin n → Type*}
         (∀ j : Fin n, Fin Q → Fin (b j) → S j) ↦
       ∑ q : Fin Q, gradient (fun x ↦ batchObjective (ℓ i) (b i) x (h.2.2 i q))
         (localIterate (ℓ i) η (b i) (h.2.1 i) (h.2.2 i) q.1)) := by
+  have hreg' := hreg; rw [differentiableStochasticLoss_iff] at hreg'
   let bg : EuclideanSpace ℝ (Fin d) × (Fin (b i) → S i) → EuclideanSpace ℝ (Fin d) :=
     fun z ↦ gradient (fun x ↦ batchObjective (ℓ i) (b i) x z.2) z.1
   have hbg : Measurable bg :=
-    measurable_batchGradient_single (m := b i) (hreg.1 i) (hreg.2.1 i) (hreg.2.2.1 i)
+    measurable_batchGradient_single (m := b i) (hreg'.1 i) (hreg'.2.1 i) (hreg'.2.2.1 i)
   let w_i : EuclideanSpace ℝ (Fin d) × (Fin n → EuclideanSpace ℝ (Fin d)) ×
       (∀ j : Fin n, Fin Q → Fin (b j) → S j) → EuclideanSpace ℝ (Fin d) := fun h ↦ h.2.1 i
   let bat_i : EuclideanSpace ℝ (Fin d) × (Fin n → EuclideanSpace ℝ (Fin d)) ×
@@ -250,20 +246,19 @@ private lemma measurable_clientBatchGradSum {n d Q K : ℕ} {S : Fin n → Type*
     (hbat : ∀ s i q r, Measurable (batches s i q r))
     (t : ℕ) (i : Fin n) :
     Measurable (fun ω ↦ clientBatchGradSum ℓ b η β w₀ clientSel delay batches ω t i) := by
+  have hreg' := hreg; rw [differentiableStochasticLoss_iff] at hreg'
   let bg : EuclideanSpace ℝ (Fin d) × (Fin (b i) → S i) → EuclideanSpace ℝ (Fin d) :=
     fun z ↦ gradient (fun x ↦ batchObjective (ℓ i) (b i) x z.2) z.1
   have hbg : Measurable bg :=
-    measurable_batchGradient_single (m := b i) (hreg.1 i) (hreg.2.1 i) (hreg.2.2.1 i)
+    measurable_batchGradient_single (m := b i) (hreg'.1 i) (hreg'.2.1 i) (hreg'.2.2.1 i)
   let term (q : Fin Q) (ω : Ω) : EuclideanSpace ℝ (Fin d) :=
     bg (localIterate (ℓ i) η (b i)
       (serverIterate ℓ b η β w₀ clientSel delay batches ω (delay t i ω))
-      (fun q' r ↦ batches (delay t i ω) i q' r ω) q.1,
-      fun r ↦ batches (delay t i ω) i q r ω)
+      (fun q' r ↦ batches t i q' r ω) q.1,
+      fun r ↦ batches t i q r ω)
   have hterm : ∀ q : Fin Q, Measurable (term q) := fun q ↦
     hbg.comp ((measurable_localIterate_delayed hreg b η β w₀ hcs hdel hbat t hdel_le i q.1).prodMk
-      (measurable_pi_iff.mpr fun r ↦
-        measurable_batch_at (fun s ω ↦ batches s i q r ω) (fun s ↦ hbat s i q r)
-          (delay t i) (hdel t i)))
+      (measurable_pi_iff.mpr fun r ↦ hbat t i q r))
   exact Finset.measurable_sum Finset.univ fun q _ ↦ hterm q
 
 private lemma integrable_norm_sq_clientBatchGradSum {n d Q K bmin : ℕ} {S : Fin n → Type*}
@@ -282,9 +277,11 @@ private lemma integrable_norm_sq_clientBatchGradSum {n d Q K bmin : ℕ} {S : Fi
     (η β : ℝ) (w₀ : EuclideanSpace ℝ (Fin d)) (t : ℕ) (i : Fin n) :
     Integrable (fun ω ↦
       ‖clientBatchGradSum ℓ b η β w₀ clientSel delay batches ω t i‖ ^ 2) μ := by
+  have hstale' := hstale; rw [boundedStaleness_iff] at hstale'
+  have hsamp' := hsamp; rw [independentFedBuffSampling_iff] at hsamp'
   have hmeas : Measurable (fun ω ↦
       ‖clientBatchGradSum ℓ b η β w₀ clientSel delay batches ω t i‖ ^ 2) :=
-    (measurable_clientBatchGradSum hreg b η β w₀ hsamp.1 hsamp.2.1 hstale.1 hsamp.2.2.1
+    (measurable_clientBatchGradSum hreg b η β w₀ hsamp'.1 hsamp'.2.1 hstale'.1 hsamp'.2.2.1
       t i).norm.pow_const 2
   have hsum : Integrable (fun ω ↦ (Q : ℝ) * ∑ q : Fin Q,
       ‖delayedBatchGrad ℓ b η β w₀ clientSel delay batches ω t i q‖ ^ 2) μ :=
@@ -316,18 +313,19 @@ private lemma integrable_norm_sq_grad_diff_delayed {n d Q K bmin : ℕ} {S : Fin
           (delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q) -
         gradient (localObjective p ℓ i)
           (serverIterate ℓ b η β w₀ clientSel delay batches ω t)‖ ^ 2) μ := by
-  have hcs := hsamp.1
-  have hdel := hsamp.2.1
-  have hbat := hsamp.2.2.1
-  have hloc_meas := measurable_localIterate_delayed hreg b η β w₀ hcs hdel hbat t hstale.1 i q
+  have hsmooth' := hsmooth; rw [smoothObjectives_iff] at hsmooth'
+  have hstale' := hstale; rw [boundedStaleness_iff] at hstale'
+  have hsamp' := hsamp; rw [independentFedBuffSampling_iff] at hsamp'
+  rcases hsamp' with ⟨hcs, hdel, hbat, _⟩
+  have hloc_meas := measurable_localIterate_delayed hreg b η β w₀ hcs hdel hbat t hstale'.1 i q
   have hw_meas := measurable_serverIterate hreg b η β w₀ hcs hdel hbat t
   have hmeas : Measurable (fun ω ↦
       ‖gradient (localObjective p ℓ i)
           (delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q) -
         gradient (localObjective p ℓ i)
           (serverIterate ℓ b η β w₀ clientSel delay batches ω t)‖ ^ 2) :=
-    (((hsmooth.2.1 i).continuous_grad.measurable.comp hloc_meas).sub
-      ((hsmooth.2.1 i).continuous_grad.measurable.comp hw_meas)).norm.pow_const 2
+    (((hsmooth'.2.1 i).continuous_grad.measurable.comp hloc_meas).sub
+      ((hsmooth'.2.1 i).continuous_grad.measurable.comp hw_meas)).norm.pow_const 2
   have hl1 := integrable_norm_sq_grad_localObjective_delayed hreg hsmooth hvar hQ hbmin hb
     hstale hsamp η β w₀ t i q
   have hl2 := integrable_norm_sq_grad_localObjective hreg hsmooth hvar hQ hbmin hb hsamp
@@ -385,9 +383,10 @@ theorem expected_inner_grad_clientSum_ge {n d Q K bmin : ℕ} (hn : 0 < n) {S : 
         ∑ k : Fin K, clientBatchGradSum ℓ b η β w₀ clientSel delay batches ω t
           (clientSel t k ω)⟫_ℝ ∂μ := by
   have hb_pos : ∀ j, 0 < b j := fun j ↦ lt_of_lt_of_le hbmin (hb j)
-  have hcs := hsamp.1
-  have hdel := hsamp.2.1
-  have hbat := hsamp.2.2.1
+  have hsmooth' := hsmooth; rw [smoothObjectives_iff] at hsmooth'
+  have hstale' := hstale; rw [boundedStaleness_iff] at hstale'
+  have hsamp' := hsamp; rw [independentFedBuffSampling_iff] at hsamp'
+  rcases hsamp' with ⟨hcs, hdel, hbat, _⟩
   have hglob := hasLipschitzGrad_globalObjective hn hsmooth
   let F : Fin n → Ω → ℝ := fun i ω ↦
     ⟪gradient (globalObjective n p ℓ)
@@ -442,7 +441,7 @@ theorem expected_inner_grad_clientSum_ge {n d Q K bmin : ℕ} (hn : 0 < n) {S : 
     exact Finset.sum_congr rfl fun q _ ↦ (hq_unb q).2
   have hF_indep : ∀ k : Fin K, ∀ i : Fin n, IndepFun (clientSel t k) (F i) μ := by
     intro k i
-    have hind := indepFun_clientSel_of_boundedStaleness hreg hQ hb_pos hsamp hstale.1
+    have hind := indepFun_clientSel_of_boundedStaleness hreg hQ hb_pos hsamp hstale'.1
       η β w₀ t k
     let φ : EuclideanSpace ℝ (Fin d) × (Fin n → EuclideanSpace ℝ (Fin d)) ×
         (∀ j : Fin n, Fin Q → Fin (b j) → S j) → ℝ := fun h ↦
@@ -517,8 +516,8 @@ theorem expected_inner_grad_clientSum_ge {n d Q K bmin : ℕ} (hn : 0 < n) {S : 
       refine ((Finset.measurable_sum Finset.univ fun i _ ↦
         Finset.measurable_sum Finset.univ fun q _ ↦ ?_).const_smul
           (n : ℝ)⁻¹).norm.pow_const 2
-      have hloc_m := measurable_localIterate_delayed hreg b η β w₀ hcs hdel hbat t hstale.1 i q.1
-      exact (hsmooth.2.1 i).continuous_grad.measurable.comp hloc_m
+      have hloc_m := measurable_localIterate_delayed hreg b η β w₀ hcs hdel hbat t hstale'.1 i q.1
+      exact (hsmooth'.2.1 i).continuous_grad.measurable.comp hloc_m
     have hsum_loc : Integrable (fun ω ↦ (n : ℝ)⁻¹ * (Q : ℝ) * ∑ i : Fin n, ∑ q : Fin Q,
         ‖gradient (localObjective p ℓ i)
           (delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1)‖ ^ 2) μ :=
@@ -574,8 +573,8 @@ theorem expected_inner_grad_clientSum_ge {n d Q K bmin : ℕ} (hn : 0 < n) {S : 
         avgClientLocalGradSum n p ℓ b η β w₀ clientSel delay batches ω t) := by
       refine (Finset.measurable_sum Finset.univ fun i _ ↦
         Finset.measurable_sum Finset.univ fun q _ ↦ ?_).const_smul (n : ℝ)⁻¹
-      have hloc_m := measurable_localIterate_delayed hreg b η β w₀ hcs hdel hbat t hstale.1 i q.1
-      exact (hsmooth.2.1 i).continuous_grad.measurable.comp hloc_m
+      have hloc_m := measurable_localIterate_delayed hreg b η β w₀ hcs hdel hbat t hstale'.1 i q.1
+      exact (hsmooth'.2.1 i).continuous_grad.measurable.comp hloc_m
     have hmeas : Measurable (fun ω ↦
         ‖avgClientLocalGradSum n p ℓ b η β w₀ clientSel delay batches ω t -
           (Q : ℝ) • gradient (globalObjective n p ℓ)
@@ -654,9 +653,9 @@ theorem expected_norm_sq_clientSum_le {n d Q K bmin : ℕ} {S : Fin n → Type*}
       ((K : ℝ) ^ 2 / (n : ℝ)) * ∑ i : Fin n, ∫ ω,
         ‖clientBatchGradSum ℓ b η β w₀ clientSel delay batches ω t i‖ ^ 2 ∂μ := by
   have hb_pos : ∀ j, 0 < b j := fun j ↦ lt_of_lt_of_le hbmin (hb j)
-  have hcs := hsamp.1
-  have hdel := hsamp.2.1
-  have hbat := hsamp.2.2.1
+  have hstale' := hstale; rw [boundedStaleness_iff] at hstale'
+  have hsamp' := hsamp; rw [independentFedBuffSampling_iff] at hsamp'
+  rcases hsamp' with ⟨hcs, hdel, hbat, _⟩
   let F : Fin n → Ω → ℝ := fun i ω ↦
     ‖clientBatchGradSum ℓ b η β w₀ clientSel delay batches ω t i‖ ^ 2
   have hF_int : ∀ i, Integrable (F i) μ :=
@@ -664,7 +663,7 @@ theorem expected_norm_sq_clientSum_le {n d Q K bmin : ℕ} {S : Fin n → Type*}
       η β w₀ t i
   have hF_indep : ∀ k : Fin K, ∀ i : Fin n, IndepFun (clientSel t k) (F i) μ := by
     intro k i
-    have hind := indepFun_clientSel_of_boundedStaleness hreg hQ hb_pos hsamp hstale.1
+    have hind := indepFun_clientSel_of_boundedStaleness hreg hQ hb_pos hsamp hstale'.1
       η β w₀ t k
     let φ : EuclideanSpace ℝ (Fin d) × (Fin n → EuclideanSpace ℝ (Fin d)) ×
         (∀ j : Fin n, Fin Q → Fin (b j) → S j) → ℝ := fun h ↦
@@ -692,7 +691,7 @@ theorem expected_norm_sq_clientSum_le {n d Q K bmin : ℕ} {S : Fin n → Type*}
     refine (Finset.measurable_sum Finset.univ fun k _ ↦
       Finset.measurable_sum Finset.univ fun i _ ↦ ?_).norm.pow_const 2
     exact Measurable.ite ((hcs t k) (measurableSet_singleton i))
-      (measurable_clientBatchGradSum hreg b η β w₀ hcs hdel hstale.1 hbat t i) measurable_const
+      (measurable_clientBatchGradSum hreg b η β w₀ hcs hdel hstale'.1 hbat t i) measurable_const
   have hint_rhs : Integrable (fun ω ↦ (K : ℝ) * ∑ k : Fin K, F (clientSel t k ω) ω) μ :=
     (integrable_finsetSum Finset.univ fun k _ ↦ (hk_eval k).1).const_mul (K : ℝ)
   have hpt : ∀ ω,
@@ -744,8 +743,9 @@ theorem expected_grad_avg_sub_norm_sq_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : 
             (delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1) -
           gradient (localObjective p ℓ i)
             (serverIterate ℓ b η β w₀ clientSel delay batches ω t)‖ ^ 2 ∂μ := by
+  have hsmooth' := hsmooth; rw [smoothObjectives_iff] at hsmooth'
   have hdiff_loc : ∀ i w, DifferentiableAt ℝ (localObjective p ℓ i) w :=
-    fun i w ↦ ((hsmooth.2.1 i).hasFDerivAt w).differentiableAt
+    fun i w ↦ ((hsmooth'.2.1 i).hasFDerivAt w).differentiableAt
   have hint_lhs := (expected_inner_grad_clientSum_ge hn hreg hsmooth hvar hQ hbmin hb
     hstale hsamp η β w₀ t).2.1
   have hint_term : ∀ (i : Fin n) (q : Fin Q), Integrable (fun ω ↦
@@ -882,9 +882,12 @@ theorem sum_expected_norm_sq_batchSum_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : 
             (delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1) -
           gradient (localObjective p ℓ i)
             (serverIterate ℓ b η β w₀ clientSel delay batches ω t)‖ ^ 2 ∂μ := by
-  have hcs := hsamp.1
-  have hdel := hsamp.2.1
-  have hbat := hsamp.2.2.1
+  have hsmooth' := hsmooth; rw [smoothObjectives_iff] at hsmooth'
+  have hsamp' := hsamp; rw [independentFedBuffSampling_iff] at hsamp'
+  have hhet' := hhet; rw [boundedPopulationDiversity_iff] at hhet'
+  have hcs := hsamp'.1
+  have hdel := hsamp'.2.1
+  have hbat := hsamp'.2.2.1
   have hglob := hasLipschitzGrad_globalObjective hn hsmooth
   have hw_meas := measurable_serverIterate hreg b η β w₀ hcs hdel hbat t
   have hint_g := integrable_norm_sq_grad_globalObjective hn hreg hsmooth hvar hQ hbmin hb hsamp
@@ -904,7 +907,7 @@ theorem sum_expected_norm_sq_batchSum_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : 
             (serverIterate ℓ b η β w₀ clientSel delay batches ω t) -
           gradient (globalObjective n p ℓ)
             (serverIterate ℓ b η β w₀ clientSel delay batches ω t)‖ ^ 2) :=
-      (((hsmooth.2.1 i).continuous_grad.measurable.comp hw_meas).sub
+      (((hsmooth'.2.1 i).continuous_grad.measurable.comp hw_meas).sub
         (hglob.continuous_grad.measurable.comp hw_meas)).norm.pow_const 2
     have hrhs : Integrable (fun ω ↦
         2 * ‖gradient (localObjective p ℓ i)
@@ -1099,7 +1102,7 @@ theorem sum_expected_norm_sq_batchSum_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : 
         gradient (globalObjective n p ℓ)
           (serverIterate ℓ b η β w₀ clientSel delay batches ω t)‖ ^ 2) ≤ (n : ℝ) * γ ^ 2 := by
       intro ω
-      have hdiv := hhet.2 (serverIterate ℓ b η β w₀ clientSel delay batches ω t)
+      have hdiv := hhet'.2 (serverIterate ℓ b η β w₀ clientSel delay batches ω t)
       have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
       calc
         (∑ i : Fin n, _) = (n : ℝ) * ((n : ℝ)⁻¹ * ∑ i : Fin n, _) := by
@@ -1224,6 +1227,9 @@ theorem one_step_expected_descent_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : Fin 
           ‖delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1 -
             serverIterate ℓ b η β w₀ clientSel delay batches ω t‖ ^ 2 ∂μ) +
       2 * η ^ 2 * L * β ^ 2 * (K : ℝ) ^ 2 * (Q : ℝ) ^ 2 * (σ ^ 2 / bmin + γ ^ 2) := by
+  have hsmooth' := hsmooth; rw [smoothObjectives_iff] at hsmooth'
+  have hstale' := hstale; rw [boundedStaleness_iff] at hstale'
+  have hsamp' := hsamp; rw [independentFedBuffSampling_iff] at hsamp'
   have hglob := hasLipschitzGrad_globalObjective hn hsmooth
   have hf_t := integrable_globalObjective_serverIterate hn hreg hsmooth hvar hQ hbmin hb
     hsamp η β w₀ t
@@ -1270,7 +1276,7 @@ theorem one_step_expected_descent_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : Fin 
       (clientSel t k ω)
     have hsucc : serverIterate ℓ b η β w₀ clientSel delay batches ω (t + 1) - w = -(η * β) • U := by
       rw [serverIterate_succ_eq_sub_smul_sum ℓ b η β w₀ clientSel delay batches ω t
-        (fun i ↦ hstale.1 t i ω)]
+        (fun i ↦ hstale'.1 t i ω)]
       change (w - (η * β) • U) - w = -(η * β) • U
       module
     have hdesc := hglob.apply_le_add_inner_add_div_norm_sq w
@@ -1282,18 +1288,18 @@ theorem one_step_expected_descent_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : Fin 
   rw [integral_add hf_sub (hS1_int.const_mul (L * η ^ 2 * β ^ 2 / 2)),
     integral_sub hf_t (hS2_int.const_mul (η * β)),
     integral_const_mul, integral_const_mul] at hmono
-  have hL0 : 0 ≤ L := hsmooth.1.le
+  have hL0 : 0 ≤ L := hsmooth'.1.le
   have hi_loc : ∀ (i : Fin n) (q : Fin Q), Integrable (fun ω ↦
       ‖delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1 -
         serverIterate ℓ b η β w₀ clientSel delay batches ω t‖ ^ 2) μ := by
     intro i q
-    have hcs := hsamp.1
-    have hdel := hsamp.2.1
-    have hbat := hsamp.2.2.1
+    have hcs := hsamp'.1
+    have hdel := hsamp'.2.1
+    have hbat := hsamp'.2.2.1
     have hmeas : Measurable (fun ω ↦
         ‖delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1 -
           serverIterate ℓ b η β w₀ clientSel delay batches ω t‖ ^ 2) :=
-      ((measurable_localIterate_delayed hreg b η β w₀ hcs hdel hbat t hstale.1 i q.1).sub
+      ((measurable_localIterate_delayed hreg b η β w₀ hcs hdel hbat t hstale'.1 i q.1).sub
         (measurable_serverIterate hreg b η β w₀ hcs hdel hbat t)).norm.pow_const 2
     have h1 := integrable_norm_sq_localIterate_delayed hreg hsmooth hvar hQ hbmin hb
       hstale hsamp η β w₀ t i q.1
@@ -1326,7 +1332,7 @@ theorem one_step_expected_descent_le {n d Q K bmin : ℕ} (hn : 0 < n) {S : Fin 
       hstale hsamp η β w₀ t i q.1
     refine (integral_mono hi_diff ((hi_loc i q).const_mul (L ^ 2)) fun ω ↦ ?_).trans_eq
       (integral_const_mul _ _)
-    have hlip := (hsmooth.2.1 i).lipschitz
+    have hlip := (hsmooth'.2.1 i).lipschitz
       (delayedLocalIterate ℓ b η β w₀ clientSel delay batches ω t i q.1)
       (serverIterate ℓ b η β w₀ clientSel delay batches ω t)
     calc

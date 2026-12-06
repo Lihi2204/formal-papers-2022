@@ -61,7 +61,8 @@ Knapsack heuristic.
   `knapsackObj`, `IsKnapsackFeasible`, `IsKnapsackOptimal`,
   `exists_isKnapsackOptimal_of_feasible`, `totalDestinationDemand`,
   `totalDestinationDemand_nonneg`, `demand_dest_eq_neg_totalDestinationDemand`,
-  `vertiportDemandHeuristic`, `vertiportDemandHeuristic_nonneg`.
+  `IsVertiportDestMatch`, `vertiportDemandHeuristic`, `vertiportDemandHeuristic_nonneg`,
+  `vertiportDemandHeuristic_eq_neg_demand`.
 
 ## Source correspondence
 
@@ -83,7 +84,7 @@ Formalizes Section IV (`mixed/mpec.tex`, `mixed/mixed.tex`) and Section V
   `exists_pos_mu_milp_optimal_equiv`, `exists_pos_mu_mpec_milp_design_flow_equiv`.
 - Section V-B--C, Eq. (24), demand-based heuristic `w`:
   `knapsackObj`, `IsKnapsackFeasible`, `IsKnapsackOptimal`, `exists_isKnapsackOptimal_of_feasible`,
-  `totalDestinationDemand`, `vertiportDemandHeuristic`.
+  `totalDestinationDemand`, `IsVertiportDestMatch`, `vertiportDemandHeuristic`.
 
 ## Formalization Notes
 
@@ -105,7 +106,7 @@ Formalizes Section IV (`mixed/mpec.tex`, `mixed/mixed.tex`) and Section V
    `\mathbf{1}_c`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -131,9 +132,9 @@ lemma isFeasibleBoundedFlowLP_def (S : Matrix (Fin n_n) (Fin n_d) ℝ)
     (c f : Fin n_l → ℝ) (g : Fin n_v → ℝ) :
     IsFeasibleBoundedFlowLP S E D c f g =
       ((∃ X, IsFlowLPFeasible S E D f g X) ∧
-        BddBelow (flowPrimalObj c '' {X | IsFlowLPFeasible S E D f g X})) := rfl
+        BddBelow (flowPrimalObj c '' {X | IsFlowLPFeasible S E D f g X})) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isFeasibleBoundedFlowLP_iff {S : Matrix (Fin n_n) (Fin n_d) ℝ}
     {E : Matrix (Fin n_n) (Fin n_l) ℝ} {D : Matrix (Fin n_v) (Fin n_l) ℝ}
     {c f : Fin n_l → ℝ} {g : Fin n_v → ℝ} :
@@ -239,13 +240,13 @@ def linkLoading (D : Matrix (Fin n_v) (Fin n_l) ℝ) (c : Fin n_l → ℝ)
 lemma linkLoading_def (D : Matrix (Fin n_v) (Fin n_l) ℝ) (c : Fin n_l → ℝ)
     (X : Matrix (Fin n_l) (Fin n_d) ℝ) (p : Fin n_l → ℝ) (q : Fin n_v → ℝ)
     (k : Fin n_l) :
-    linkLoading D c X p q k = equilibriumLinkTime D c p q k * linkTotalFlow X k := rfl
+    linkLoading D c X p q k = equilibriumLinkTime D c p q k * linkTotalFlow X k := by rfl
 
-@[simp, grind =]
-lemma linkLoading_apply (D : Matrix (Fin n_v) (Fin n_l) ℝ) (c : Fin n_l → ℝ)
+@[grind =] lemma linkLoading_apply (D : Matrix (Fin n_v) (Fin n_l) ℝ) (c : Fin n_l → ℝ)
     (X : Matrix (Fin n_l) (Fin n_d) ℝ) (p : Fin n_l → ℝ) (q : Fin n_v → ℝ)
     (k : Fin n_l) :
-    linkLoading D c X p q k = (c k + p k + (Dᵀ *ᵥ q) k) * linkTotalFlow X k := rfl
+    linkLoading D c X p q k = (c k + p k + (Dᵀ *ᵥ q) k) * linkTotalFlow X k := by
+  rw [linkLoading_def, equilibriumLinkTime_apply]
 
 /-- Total network loading `(c + p + Dᵀ q) ⬝ᵥ linkTotalFlow X` aggregating travel time weighted by
 flow across all links in the hybrid network. -/
@@ -255,18 +256,17 @@ def networkLoading (D : Matrix (Fin n_v) (Fin n_l) ℝ) (c : Fin n_l → ℝ)
 
 lemma networkLoading_def (D : Matrix (Fin n_v) (Fin n_l) ℝ) (c : Fin n_l → ℝ)
     (X : Matrix (Fin n_l) (Fin n_d) ℝ) (p : Fin n_l → ℝ) (q : Fin n_v → ℝ) :
-    networkLoading D c X p q = equilibriumLinkTime D c p q ⬝ᵥ linkTotalFlow X := rfl
+    networkLoading D c X p q = equilibriumLinkTime D c p q ⬝ᵥ linkTotalFlow X := by rfl
 
-@[simp, grind =]
-lemma networkLoading_eq_dotProduct (D : Matrix (Fin n_v) (Fin n_l) ℝ) (c : Fin n_l → ℝ)
+@[grind =] lemma networkLoading_eq_dotProduct (D : Matrix (Fin n_v) (Fin n_l) ℝ) (c : Fin n_l → ℝ)
     (X : Matrix (Fin n_l) (Fin n_d) ℝ) (p : Fin n_l → ℝ) (q : Fin n_v → ℝ) :
-    networkLoading D c X p q = equilibriumLinkTime D c p q ⬝ᵥ linkTotalFlow X := rfl
+    networkLoading D c X p q = equilibriumLinkTime D c p q ⬝ᵥ linkTotalFlow X := by rfl
 
 /-- Total network loading equals the sum of individual link loadings `∑ k, linkLoading D c X p q k`.
 -/
 theorem networkLoading_eq_sum_linkLoading (D : Matrix (Fin n_v) (Fin n_l) ℝ) (c : Fin n_l → ℝ)
     (X : Matrix (Fin n_l) (Fin n_d) ℝ) (p : Fin n_l → ℝ) (q : Fin n_v → ℝ) :
-    networkLoading D c X p q = ∑ k : Fin n_l, linkLoading D c X p q k := rfl
+    networkLoading D c X p q = ∑ k : Fin n_l, linkLoading D c X p q k := by rfl
 
 /-- Total link loading restricted to the `n_g` ground links `Fin.castAdd n_a k` of a hybrid
 network with `n_g + n_a` total links. -/
@@ -279,14 +279,14 @@ lemma groundNetworkLoading_def (n_g n_a : ℕ) (D : Matrix (Fin n_v) (Fin (n_g +
     (c : Fin (n_g + n_a) → ℝ) (X : Matrix (Fin (n_g + n_a)) (Fin n_d) ℝ)
     (p : Fin (n_g + n_a) → ℝ) (q : Fin n_v → ℝ) :
     groundNetworkLoading n_g n_a D c X p q =
-      ∑ k : Fin n_g, linkLoading D c X p q (Fin.castAdd n_a k) := rfl
+      ∑ k : Fin n_g, linkLoading D c X p q (Fin.castAdd n_a k) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma groundNetworkLoading_eq_sum (n_g n_a : ℕ) (D : Matrix (Fin n_v) (Fin (n_g + n_a)) ℝ)
     (c : Fin (n_g + n_a) → ℝ) (X : Matrix (Fin (n_g + n_a)) (Fin n_d) ℝ)
     (p : Fin (n_g + n_a) → ℝ) (q : Fin n_v → ℝ) :
     groundNetworkLoading n_g n_a D c X p q =
-      ∑ k : Fin n_g, linkLoading D c X p q (Fin.castAdd n_a k) := rfl
+      ∑ k : Fin n_g, linkLoading D c X p q (Fin.castAdd n_a k) := by rfl
 
 /-- Total link loading restricted to the `n_a` air links `Fin.natAdd n_g k` of a hybrid network
 with `n_g + n_a` total links. -/
@@ -299,14 +299,13 @@ lemma airNetworkLoading_def (n_g n_a : ℕ) (D : Matrix (Fin n_v) (Fin (n_g + n_
     (c : Fin (n_g + n_a) → ℝ) (X : Matrix (Fin (n_g + n_a)) (Fin n_d) ℝ)
     (p : Fin (n_g + n_a) → ℝ) (q : Fin n_v → ℝ) :
     airNetworkLoading n_g n_a D c X p q =
-      ∑ k : Fin n_a, linkLoading D c X p q (Fin.natAdd n_g k) := rfl
+      ∑ k : Fin n_a, linkLoading D c X p q (Fin.natAdd n_g k) := by rfl
 
-@[simp, grind =]
-lemma airNetworkLoading_eq_sum (n_g n_a : ℕ) (D : Matrix (Fin n_v) (Fin (n_g + n_a)) ℝ)
+@[grind =] lemma airNetworkLoading_eq_sum (n_g n_a : ℕ) (D : Matrix (Fin n_v) (Fin (n_g + n_a)) ℝ)
     (c : Fin (n_g + n_a) → ℝ) (X : Matrix (Fin (n_g + n_a)) (Fin n_d) ℝ)
     (p : Fin (n_g + n_a) → ℝ) (q : Fin n_v → ℝ) :
     airNetworkLoading n_g n_a D c X p q =
-      ∑ k : Fin n_a, linkLoading D c X p q (Fin.natAdd n_g k) := rfl
+      ∑ k : Fin n_a, linkLoading D c X p q (Fin.natAdd n_g k) := by rfl
 
 /-- Exact ground-plus-air decomposition of total network loading on `Fin (n_g + n_a)`. -/
 theorem networkLoading_eq_ground_add_air (n_g n_a : ℕ)
@@ -415,14 +414,13 @@ def mpecObj (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
 lemma mpecObj_def (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
     (B : Matrix (Fin n_v) (Fin n_c) ℝ) (p : Fin n_l → ℝ) (q : Fin n_v → ℝ)
     (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
-    mpecObj P B p q X = networkLoading P.D P.c X p q + P.ω * selectionCost P.K B := rfl
+    mpecObj P B p q X = networkLoading P.D P.c X p q + P.ω * selectionCost P.K B := by rfl
 
-@[simp, grind =]
-lemma mpecObj_eq (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
+@[grind =] lemma mpecObj_eq (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
     (B : Matrix (Fin n_v) (Fin n_c) ℝ) (p : Fin n_l → ℝ) (q : Fin n_v → ℝ)
     (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
     mpecObj P B p q X =
-      equilibriumLinkTime P.D P.c p q ⬝ᵥ linkTotalFlow X + P.ω * selectionCost P.K B := rfl
+      equilibriumLinkTime P.D P.c p q ⬝ᵥ linkTotalFlow X + P.ω * selectionCost P.K B := by rfl
 
 /-- Upper-level discrete design feasibility of selection matrix `B`: binary single-option selection
 `IsSelectionMatrix B`, budget feasibility `IsBudgetFeasible P.K P.γ B`, and logical feasibility
@@ -434,10 +432,9 @@ def IsDesignFeasible (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
 lemma isDesignFeasible_def (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
     (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
     IsDesignFeasible P B =
-      (IsSelectionMatrix B ∧ IsBudgetFeasible P.K P.γ B ∧ IsLogicalFeasible P.A P.b B) := rfl
+      (IsSelectionMatrix B ∧ IsBudgetFeasible P.K P.γ B ∧ IsLogicalFeasible P.A P.b B) := by rfl
 
-@[simp, grind =]
-lemma isDesignFeasible_iff {P : VertiportProblem n_n n_v n_l n_d n_c n_b}
+@[grind =] lemma isDesignFeasible_iff {P : VertiportProblem n_n n_v n_l n_d n_c n_b}
     {B : Matrix (Fin n_v) (Fin n_c) ℝ} :
     IsDesignFeasible P B ↔
       IsSelectionMatrix B ∧ IsBudgetFeasible P.K P.γ B ∧ IsLogicalFeasible P.A P.b B := .rfl
@@ -467,9 +464,9 @@ lemma isMPECFeasible_def (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
       (IsPrimalDualFeasible P.S P.E P.D P.c P.f g X U V p q ∧
         IsZeroDualityGap P.S P.c P.f g X V p q ∧
         g = selectedCapacity P.G B ∧
-        IsDesignFeasible P B) := rfl
+        IsDesignFeasible P B) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isMPECFeasible_iff {P : VertiportProblem n_n n_v n_l n_d n_c n_b}
     {g : Fin n_v → ℝ} {B : Matrix (Fin n_v) (Fin n_c) ℝ}
     {p : Fin n_l → ℝ} {q : Fin n_v → ℝ}
@@ -517,9 +514,9 @@ lemma isMPECCompFeasible_def (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
       (IsPrimalDualFeasible P.S P.E P.D P.c P.f g X U V p q ∧
         IsComplementarySlack P.D P.f g X U p q ∧
         g = selectedCapacity P.G B ∧
-        IsDesignFeasible P B) := rfl
+        IsDesignFeasible P B) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isMPECCompFeasible_iff {P : VertiportProblem n_n n_v n_l n_d n_c n_b}
     {g : Fin n_v → ℝ} {B : Matrix (Fin n_v) (Fin n_c) ℝ}
     {p : Fin n_l → ℝ} {q : Fin n_v → ℝ}
@@ -600,9 +597,9 @@ lemma isMPECOptimal_def (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
     IsMPECOptimal P g B p q X U V =
       (IsMPECFeasible P g B p q X U V ∧
         ∀ g' B' p' q' X' U' V', IsMPECFeasible P g' B' p' q' X' U' V' →
-          mpecObj P B p q X ≤ mpecObj P B' p' q' X') := rfl
+          mpecObj P B p q X ≤ mpecObj P B' p' q' X') := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isMPECOptimal_iff {P : VertiportProblem n_n n_v n_l n_d n_c n_b}
     {g : Fin n_v → ℝ} {B : Matrix (Fin n_v) (Fin n_c) ℝ}
     {p : Fin n_l → ℝ} {q : Fin n_v → ℝ}
@@ -770,7 +767,7 @@ theorem exists_mpec_fiber_optimal_of_feasible {P : VertiportProblem n_n n_v n_l 
   have hg₀_nn : 0 ≤ g₀ :=
     hg₀_eq ▸ selectedCapacity_nonneg hG hB_des.1.isBinaryMatrix.nonneg
   have hf_nn : 0 ≤ P.f := fun k ↦ by
-    have hX₀ := isFlowLPFeasible_iff.mp h₀.1.1
+    have hX₀ := isFlowLPFeasible_iff.mp (isPrimalDualFeasible_iff.mp h₀.1).1
     have hflow_nn : 0 ≤ linkTotalFlow X₀ k := by
       rw [linkTotalFlow_apply]
       exact Finset.sum_nonneg fun j _ ↦ hX₀.2.1 k j
@@ -779,7 +776,8 @@ theorem exists_mpec_fiber_optimal_of_feasible {P : VertiportProblem n_n n_v n_l 
   let b_std := mpecDualStdRHS (n_d := n_d) P.c (flowPrimalObj P.c X₀)
   let c_std := mpecDualStdCost (n_n := n_n) (n_d := n_d) P.f g₀
   have hStd₀ : LinearProgramming.IsPrimalFeasible A_std b_std (toMPECDualStdVar U₀ V₀ p₀ q₀) :=
-    isPrimalFeasible_toMPECDualStdVar h₀.1.2 (isZeroDualityGap_iff.mp h₀.2.1)
+    isPrimalFeasible_toMPECDualStdVar (isPrimalDualFeasible_iff.mp h₀.1).2
+      (isZeroDualityGap_iff.mp h₀.2.1)
   have hbdd : BddBelow
       ((c_std ⬝ᵥ ·) '' {z | LinearProgramming.IsPrimalFeasible A_std b_std z}) := by
     refine ⟨0, ?_⟩
@@ -815,18 +813,22 @@ theorem exists_mpec_fiber_optimal_of_feasible {P : VertiportProblem n_n n_v n_l 
     rw [mpecDualStdMatrix_mulVec_inr] at hunit
     change (Vᵀ * P.S).trace - P.f ⬝ᵥ p - g₀ ⬝ᵥ q = flowPrimalObj P.c X₀ at hunit
     linarith
-  have hMPEC : IsMPECFeasible P g₀ B p q X₀ U V := ⟨⟨h₀.1.1, hD⟩, hGap, hg₀_eq, hB_des⟩
+  have hMPEC : IsMPECFeasible P g₀ B p q X₀ U V :=
+    ⟨isPrimalDualFeasible_iff.mpr ⟨(isPrimalDualFeasible_iff.mp h₀.1).1, hD⟩,
+      hGap, hg₀_eq, hB_des⟩
   refine ⟨g₀, p, q, X₀, U, V, hMPEC, fun g' p' q' X' U' V' h' ↦ ?_⟩
   have hg'_eq : g' = g₀ := h'.2.2.1.trans hg₀_eq.symm
   rw [hg'_eq] at h'
   have hEqX : flowPrimalObj P.c X' = flowPrimalObj P.c X₀ :=
     le_antisymm
-      ((isStaticEquilibrium_iff.mp h'.isStaticEquilibrium).2 X₀ h₀.1.1)
-      ((isStaticEquilibrium_iff.mp h₀.isStaticEquilibrium).2 X' h'.1.1)
+      ((isStaticEquilibrium_iff.mp h'.isStaticEquilibrium).2 X₀
+        (isPrimalDualFeasible_iff.mp h₀.1).1)
+      ((isStaticEquilibrium_iff.mp h₀.isStaticEquilibrium).2 X'
+        (isPrimalDualFeasible_iff.mp h'.1).1)
   have hGap' : flowPrimalObj P.c X₀ + P.f ⬝ᵥ p' + g₀ ⬝ᵥ q' = (V'ᵀ * P.S).trace := by
     linarith [isZeroDualityGap_iff.mp h'.2.1, hEqX]
   have hStd' : LinearProgramming.IsPrimalFeasible A_std b_std (toMPECDualStdVar U' V' p' q') :=
-    isPrimalFeasible_toMPECDualStdVar h'.1.2 hGap'
+    isPrimalFeasible_toMPECDualStdVar (isPrimalDualFeasible_iff.mp h'.1).2 hGap'
   have hle := hzOpt.2 (toMPECDualStdVar U' V' p' q') hStd'
   rw [mpecDualStdCost_dotProduct, mpecDualStdCost_dotProduct] at hle
   change P.f ⬝ᵥ p + g₀ ⬝ᵥ q ≤ P.f ⬝ᵥ p' + g₀ ⬝ᵥ q' at hle
@@ -898,14 +900,13 @@ lemma milpObj_def (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
     (B : Matrix (Fin n_v) (Fin n_c) ℝ) (p : Fin n_l → ℝ)
     (Y : Matrix (Fin n_v) (Fin n_c) ℝ) (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
     milpObj P B p Y X =
-      flowPrimalObj P.c X + P.f ⬝ᵥ p + matrixSum Y + P.ω * selectionCost P.K B := rfl
+      flowPrimalObj P.c X + P.f ⬝ᵥ p + matrixSum Y + P.ω * selectionCost P.K B := by rfl
 
-@[simp, grind =]
-lemma milpObj_eq (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
+@[grind =] lemma milpObj_eq (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
     (B : Matrix (Fin n_v) (Fin n_c) ℝ) (p : Fin n_l → ℝ)
     (Y : Matrix (Fin n_v) (Fin n_c) ℝ) (X : Matrix (Fin n_l) (Fin n_d) ℝ) :
     milpObj P B p Y X =
-      flowPrimalObj P.c X + P.f ⬝ᵥ p + matrixSum Y + P.ω * selectionCost P.K B := rfl
+      flowPrimalObj P.c X + P.f ⬝ᵥ p + matrixSum Y + P.ω * selectionCost P.K B := by rfl
 
 /-- Feasibility for the Big-$M$ Mixed-Integer Linear Program reformulation with scalar parameter
 `μ : ℝ`. -/
@@ -932,9 +933,9 @@ lemma isMILPFeasible_def (P : VertiportProblem n_n n_v n_l n_d n_c n_b) (μ : �
         (∀ i j, P.G i j * q i - Y i j ≤ μ * (1 - B i j)) ∧
         (∀ i j, 0 ≤ Y i j) ∧
         (∀ i j, Y i j ≤ μ * B i j) ∧
-        IsDesignFeasible P B) := rfl
+        IsDesignFeasible P B) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isMILPFeasible_iff {P : VertiportProblem n_n n_v n_l n_d n_c n_b} {μ : ℝ}
     {B : Matrix (Fin n_v) (Fin n_c) ℝ} {p : Fin n_l → ℝ} {q : Fin n_v → ℝ}
     {Y : Matrix (Fin n_v) (Fin n_c) ℝ} {X U : Matrix (Fin n_l) (Fin n_d) ℝ}
@@ -977,7 +978,7 @@ theorem IsMILPFeasible.isLinearizedProductEq {P : VertiportProblem n_n n_v n_l n
     {V : Matrix (Fin n_n) (Fin n_d) ℝ} (h : IsMILPFeasible P μ B p q Y X U V) :
     IsLinearizedProductEq P.G μ (matrixSum Y) q B Y := by
   rw [isMILPFeasible_iff] at h
-  have hD := isFlowDualFeasible_iff.mp h.1.2
+  have hD := isFlowDualFeasible_iff.mp (isPrimalDualFeasible_iff.mp h.1).2
   rw [isLinearizedProductEq_iff]
   exact ⟨rfl, h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2.1, h.2.2.1, h.2.2.2.1, hD.2.2.2⟩
 
@@ -1042,7 +1043,7 @@ theorem IsMPECFeasible.to_isMILPFeasible {P : VertiportProblem n_n n_v n_l n_d n
     (hbound : ∀ i j, P.G i j * q i ≤ μ) :
     IsMILPFeasible P μ B p q (bilinearAuxMatrix P.G q B) X U V := by
   have hMPEC := isMPECFeasible_iff.mp h
-  have hD := isFlowDualFeasible_iff.mp hMPEC.1.2
+  have hD := isFlowDualFeasible_iff.mp (isPrimalDualFeasible_iff.mp hMPEC.1).2
   have hbil : IsBilinearProductEq P.G (g ⬝ᵥ q) q B g :=
     isBilinearProductEq_iff.mpr ⟨rfl, hMPEC.2.2.1, hMPEC.2.2.2.1, hD.2.2.2⟩
   obtain ⟨Y, hY⟩ :=
@@ -1070,10 +1071,9 @@ lemma isMILPOptimal_def (P : VertiportProblem n_n n_v n_l n_d n_c n_b) (μ : ℝ
     IsMILPOptimal P μ B p q Y X U V =
       (IsMILPFeasible P μ B p q Y X U V ∧
         ∀ B' p' q' Y' X' U' V', IsMILPFeasible P μ B' p' q' Y' X' U' V' →
-          milpObj P B p Y X ≤ milpObj P B' p' Y' X') := rfl
+          milpObj P B p Y X ≤ milpObj P B' p' Y' X') := by rfl
 
-@[simp, grind =]
-lemma isMILPOptimal_iff {P : VertiportProblem n_n n_v n_l n_d n_c n_b} {μ : ℝ}
+@[grind =] lemma isMILPOptimal_iff {P : VertiportProblem n_n n_v n_l n_d n_c n_b} {μ : ℝ}
     {B : Matrix (Fin n_v) (Fin n_c) ℝ} {p : Fin n_l → ℝ} {q : Fin n_v → ℝ}
     {Y : Matrix (Fin n_v) (Fin n_c) ℝ} {X U : Matrix (Fin n_l) (Fin n_d) ℝ}
     {V : Matrix (Fin n_n) (Fin n_d) ℝ} :
@@ -1194,7 +1194,8 @@ theorem exists_pos_mu_milp_optimal_equiv {P : VertiportProblem n_n n_v n_l n_d n
           milpObj P B p Y X = mpecObj P B p q X) := by
   obtain ⟨gStar, BStar, pStar, qStar, XStar, UStar, VStar, hOpt⟩ :=
     exists_isMPECOptimal_of_feasible hG.nonneg hfeas
-  have hqStar_nn : 0 ≤ qStar := (isFlowDualFeasible_iff.mp hOpt.1.1.2).2.2.2
+  have hqStar_nn : 0 ≤ qStar :=
+    (isFlowDualFeasible_iff.mp (isPrimalDualFeasible_iff.mp hOpt.1.1).2).2.2.2
   let μ₀ : ℝ := 1 + ∑ i : Fin n_v, ∑ j : Fin n_c, P.G i j * qStar i
   have hsum_nn : 0 ≤ ∑ i : Fin n_v, ∑ j : Fin n_c, P.G i j * qStar i :=
     Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦
@@ -1246,7 +1247,8 @@ theorem exists_pos_mu_mpec_milp_design_flow_equiv {P : VertiportProblem n_n n_v 
     by_cases hB : B ∈ FeasB
     · simp only [fiberBound, hB, ↓reduceDIte]
       have hq_nn : 0 ≤ (hFiber B hB).choose.q :=
-        (isFlowDualFeasible_iff.mp (hFiber B hB).choose_spec.1.1.2).2.2.2
+        (isFlowDualFeasible_iff.mp
+          (isPrimalDualFeasible_iff.mp (hFiber B hB).choose_spec.1.1).2).2.2.2
       exact Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦
         mul_nonneg (hG.nonneg i j) (hq_nn i)
     · simp [fiberBound, hB]
@@ -1274,7 +1276,8 @@ theorem exists_pos_mu_mpec_milp_design_flow_equiv {P : VertiportProblem n_n n_v 
   have hbound_mem : ∀ (B) (hB : B ∈ FeasB), ∀ μ : ℝ, μ₀ ≤ μ →
       ∀ i j, P.G i j * (hFiber B hB).choose.q i ≤ μ := fun B hB μ hμ i j ↦ by
     have hq_nn : 0 ≤ (hFiber B hB).choose.q :=
-      (isFlowDualFeasible_iff.mp (hFiber B hB).choose_spec.1.1.2).2.2.2
+      (isFlowDualFeasible_iff.mp
+        (isPrimalDualFeasible_iff.mp (hFiber B hB).choose_spec.1.1).2).2.2.2
     have hij_row : P.G i j * (hFiber B hB).choose.q i ≤
         ∑ j' : Fin n_c, P.G i j' * (hFiber B hB).choose.q i :=
       Finset.single_le_sum (fun j' _ ↦ mul_nonneg (hG.nonneg i j') (hq_nn i)) (Finset.mem_univ j)
@@ -1297,15 +1300,18 @@ theorem exists_pos_mu_mpec_milp_design_flow_equiv {P : VertiportProblem n_n n_v 
     have hEqX : flowPrimalObj P.c X = flowPrimalObj P.c w.X := by
       have hw1 := isStaticEquilibrium_iff.mp (hwg ▸ hw.1.isStaticEquilibrium)
       have hX1 := isStaticEquilibrium_iff.mp hOpt.1.isStaticEquilibrium
-      have hwgX : IsFlowLPFeasible P.S P.E P.D P.f g w.X := hwg ▸ hw.1.1.1
-      exact le_antisymm (hX1.2 w.X hwgX) (hw1.2 X hOpt.1.1.1)
+      have hwgX : IsFlowLPFeasible P.S P.E P.D P.f g w.X :=
+        hwg ▸ (isPrimalDualFeasible_iff.mp hw.1.1).1
+      exact le_antisymm (hX1.2 w.X hwgX) (hw1.2 X (isPrimalDualFeasible_iff.mp hOpt.1.1).1)
     have hGap_wX : IsZeroDualityGap P.S P.c P.f g X w.V w.p w.q := by
       rw [isZeroDualityGap_iff]
       have hGap_w := isZeroDualityGap_iff.mp hw.1.2.1
       rw [hwg] at hGap_w
       linarith [hEqX]
     have hFeas_wX : IsMPECFeasible P g B w.p w.q X w.U w.V :=
-      ⟨⟨hOpt.1.1.1, hw.1.1.2⟩, hGap_wX, hOpt.1.2.2.1, hOpt.1.2.2.2⟩
+      ⟨isPrimalDualFeasible_iff.mpr
+        ⟨(isPrimalDualFeasible_iff.mp hOpt.1.1).1, (isPrimalDualFeasible_iff.mp hw.1.1).2⟩,
+        hGap_wX, hOpt.1.2.2.1, hOpt.1.2.2.2⟩
     have hObjEq : mpecObj P B w.p w.q X = mpecObj P B w.p w.q w.X := by
       rw [hFeas_wX.mpecObj_eq_linear, hw.1.mpecObj_eq_linear, hwg, hEqX]
     have hOpt_wX : IsMPECOptimal P g B w.p w.q X w.U w.V := by
@@ -1334,10 +1340,9 @@ variable {n_n n_v n_l n_d n_c n_b : ℕ}
 /-- Linear value objective `w ⬝ᵥ g` (`wᵀ g`) of the Knapsack vertiport-selection benchmark. -/
 def knapsackObj (w g : Fin n_v → ℝ) : ℝ := w ⬝ᵥ g
 
-lemma knapsackObj_def (w g : Fin n_v → ℝ) : knapsackObj w g = w ⬝ᵥ g := rfl
+lemma knapsackObj_def (w g : Fin n_v → ℝ) : knapsackObj w g = w ⬝ᵥ g := by rfl
 
-@[simp, grind =]
-lemma knapsackObj_eq (w g : Fin n_v → ℝ) : knapsackObj w g = w ⬝ᵥ g := rfl
+@[grind =] lemma knapsackObj_eq (w g : Fin n_v → ℝ) : knapsackObj w g = w ⬝ᵥ g := by rfl
 
 /-- Feasibility of `(g, B)` for the Knapsack vertiport-selection benchmark:
 `g = selectedCapacity P.G B` and `IsDesignFeasible P B`. -/
@@ -1347,10 +1352,9 @@ def IsKnapsackFeasible (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
 
 lemma isKnapsackFeasible_def (P : VertiportProblem n_n n_v n_l n_d n_c n_b)
     (g : Fin n_v → ℝ) (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
-    IsKnapsackFeasible P g B = (g = selectedCapacity P.G B ∧ IsDesignFeasible P B) := rfl
+    IsKnapsackFeasible P g B = (g = selectedCapacity P.G B ∧ IsDesignFeasible P B) := by rfl
 
-@[simp, grind =]
-lemma isKnapsackFeasible_iff {P : VertiportProblem n_n n_v n_l n_d n_c n_b}
+@[grind =] lemma isKnapsackFeasible_iff {P : VertiportProblem n_n n_v n_l n_d n_c n_b}
     {g : Fin n_v → ℝ} {B : Matrix (Fin n_v) (Fin n_c) ℝ} :
     IsKnapsackFeasible P g B ↔ g = selectedCapacity P.G B ∧ IsDesignFeasible P B := .rfl
 
@@ -1376,9 +1380,9 @@ lemma isKnapsackOptimal_def (P : VertiportProblem n_n n_v n_l n_d n_c n_b) (w : 
     (g : Fin n_v → ℝ) (B : Matrix (Fin n_v) (Fin n_c) ℝ) :
     IsKnapsackOptimal P w g B =
       (IsKnapsackFeasible P g B ∧
-        ∀ g' B', IsKnapsackFeasible P g' B' → knapsackObj w g' ≤ knapsackObj w g) := rfl
+        ∀ g' B', IsKnapsackFeasible P g' B' → knapsackObj w g' ≤ knapsackObj w g) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isKnapsackOptimal_iff {P : VertiportProblem n_n n_v n_l n_d n_c n_b} {w : Fin n_v → ℝ}
     {g : Fin n_v → ℝ} {B : Matrix (Fin n_v) (Fin n_c) ℝ} :
     IsKnapsackOptimal P w g B ↔
@@ -1410,12 +1414,11 @@ def totalDestinationDemand (dest : Fin n_d → Fin n_n)
 
 lemma totalDestinationDemand_def (dest : Fin n_d → Fin n_n)
     (S : Matrix (Fin n_n) (Fin n_d) ℝ) (d : Fin n_d) :
-    totalDestinationDemand dest S d = ∑ i ∈ Finset.univ.erase (dest d), S i d := rfl
+    totalDestinationDemand dest S d = ∑ i ∈ Finset.univ.erase (dest d), S i d := by rfl
 
-@[simp, grind =]
-lemma totalDestinationDemand_apply (dest : Fin n_d → Fin n_n)
+@[grind =] lemma totalDestinationDemand_apply (dest : Fin n_d → Fin n_n)
     (S : Matrix (Fin n_n) (Fin n_d) ℝ) (d : Fin n_d) :
-    totalDestinationDemand dest S d = ∑ i ∈ Finset.univ.erase (dest d), S i d := rfl
+    totalDestinationDemand dest S d = ∑ i ∈ Finset.univ.erase (dest d), S i d := by rfl
 
 /-- Under `IsDemandMatrix dest S`, `totalDestinationDemand dest S d` is nonnegative for every
 destination `d`. -/
@@ -1433,31 +1436,57 @@ theorem demand_dest_eq_neg_totalDestinationDemand {dest : Fin n_d → Fin n_n}
     S (dest d) d = -totalDestinationDemand dest S d :=
   (isDemandMatrix_iff.mp hS).2 d
 
+/-- Node-matching condition from Section V-B: each candidate vertiport `k` at node `vertiportNode k`
+is chosen from `{dest d}` with `vertiportNode k = dest (vertiportDest k)` (`v(k) = s(d)`). -/
+def IsVertiportDestMatch (vertiportNode : Fin n_v → Fin n_n) (dest : Fin n_d → Fin n_n)
+    (vertiportDest : Fin n_v → Fin n_d) : Prop :=
+  ∀ k : Fin n_v, vertiportNode k = dest (vertiportDest k)
+
+lemma isVertiportDestMatch_def (v : Fin n_v → Fin n_n) (d : Fin n_d → Fin n_n)
+    (vd : Fin n_v → Fin n_d) :
+    IsVertiportDestMatch v d vd = (∀ k : Fin n_v, v k = d (vd k)) := by rfl
+
+@[grind =] lemma isVertiportDestMatch_iff {v : Fin n_v → Fin n_n} {d : Fin n_d → Fin n_n}
+    {vd : Fin n_v → Fin n_d} :
+    IsVertiportDestMatch v d vd ↔ ∀ k : Fin n_v, v k = d (vd k) := .rfl
+
 /-- Demand-based Knapsack heuristic value vector `w ∈ ℝ^{n_v}_+` assigning to each candidate
-vertiport `k` (matched to destination index `vertiportDest k`) the total traffic demand destined
-for `dest (vertiportDest k)`. -/
-def vertiportDemandHeuristic (dest : Fin n_d → Fin n_n) (vertiportDest : Fin n_v → Fin n_d)
+vertiport `k` (matched via `hmatch : IsVertiportDestMatch vertiportNode dest vertiportDest`) the
+total traffic demand destined for `vertiportNode k = dest (vertiportDest k)`. -/
+def vertiportDemandHeuristic {vertiportNode : Fin n_v → Fin n_n} (dest : Fin n_d → Fin n_n)
+    (vertiportDest : Fin n_v → Fin n_d)
+    (_hmatch : IsVertiportDestMatch vertiportNode dest vertiportDest)
     (S : Matrix (Fin n_n) (Fin n_d) ℝ) : Fin n_v → ℝ :=
   fun k ↦ totalDestinationDemand dest S (vertiportDest k)
 
-lemma vertiportDemandHeuristic_def (dest : Fin n_d → Fin n_n) (vertiportDest : Fin n_v → Fin n_d)
-    (S : Matrix (Fin n_n) (Fin n_d) ℝ) :
-    vertiportDemandHeuristic dest vertiportDest S =
-      fun k ↦ totalDestinationDemand dest S (vertiportDest k) := rfl
+lemma vertiportDemandHeuristic_def {v : Fin n_v → Fin n_n} (d : Fin n_d → Fin n_n)
+    (vd : Fin n_v → Fin n_d) (hm : IsVertiportDestMatch v d vd) (S : Matrix (Fin n_n) (Fin n_d) ℝ) :
+    vertiportDemandHeuristic d vd hm S = fun k ↦ totalDestinationDemand d S (vd k) := by rfl
 
-@[simp, grind =]
-lemma vertiportDemandHeuristic_apply (dest : Fin n_d → Fin n_n)
-    (vertiportDest : Fin n_v → Fin n_d) (S : Matrix (Fin n_n) (Fin n_d) ℝ) (k : Fin n_v) :
-    vertiportDemandHeuristic dest vertiportDest S k =
-      totalDestinationDemand dest S (vertiportDest k) := rfl
+@[grind =] lemma vertiportDemandHeuristic_apply {v : Fin n_v → Fin n_n}
+    (d : Fin n_d → Fin n_n) (vd : Fin n_v → Fin n_d) (hm : IsVertiportDestMatch v d vd)
+    (S : Matrix (Fin n_n) (Fin n_d) ℝ) (k : Fin n_v) :
+    vertiportDemandHeuristic d vd hm S k = totalDestinationDemand d S (vd k) := by rfl
 
-/-- Under `IsDemandMatrix dest S`, `vertiportDemandHeuristic dest vertiportDest S` is entrywise
-nonnegative (`0 ≤ w`). -/
-theorem vertiportDemandHeuristic_nonneg {dest : Fin n_d → Fin n_n}
-    (vertiportDest : Fin n_v → Fin n_d) {S : Matrix (Fin n_n) (Fin n_d) ℝ}
-    (hS : IsDemandMatrix dest S) :
-    0 ≤ vertiportDemandHeuristic dest vertiportDest S :=
+/-- Under `IsDemandMatrix dest S`, `vertiportDemandHeuristic` is entrywise nonnegative (`0 ≤ w`).
+-/
+theorem vertiportDemandHeuristic_nonneg {vertiportNode : Fin n_v → Fin n_n}
+    {dest : Fin n_d → Fin n_n} (vertiportDest : Fin n_v → Fin n_d)
+    (hmatch : IsVertiportDestMatch vertiportNode dest vertiportDest)
+    {S : Matrix (Fin n_n) (Fin n_d) ℝ} (hS : IsDemandMatrix dest S) :
+    0 ≤ vertiportDemandHeuristic dest vertiportDest hmatch S :=
   fun k ↦ totalDestinationDemand_nonneg hS (vertiportDest k)
+
+/-- Under `IsDemandMatrix dest S` and `hmatch`, entry `k` of `vertiportDemandHeuristic` equals
+`-S (vertiportNode k) (vertiportDest k)`. -/
+theorem vertiportDemandHeuristic_eq_neg_demand {vertiportNode : Fin n_v → Fin n_n}
+    {dest : Fin n_d → Fin n_n} {vertiportDest : Fin n_v → Fin n_d}
+    (hmatch : IsVertiportDestMatch vertiportNode dest vertiportDest)
+    {S : Matrix (Fin n_n) (Fin n_d) ℝ} (hS : IsDemandMatrix dest S) (k : Fin n_v) :
+    vertiportDemandHeuristic dest vertiportDest hmatch S k =
+      -S (vertiportNode k) (vertiportDest k) := by
+  rw [vertiportDemandHeuristic_apply, hmatch k,
+    demand_dest_eq_neg_totalDestinationDemand hS, neg_neg]
 
 end Knapsack
 

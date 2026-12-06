@@ -29,7 +29,7 @@ De Vlieger, Scheuerle, Sigrist, Sloane, and Trump, *The Binary Two-Up Sequence*
   bitwise conjunction and `Finset.equivBitIndices` disjointness characterizations
   (`binPerp_iff_land_eq_zero`, `binPerp_iff_disjoint_equivBitIndices`).
 * `BinaryTwoUp.IsStepAdmissible`, `BinaryTwoUp.binaryTwoUp`: step-admissibility and the Binary
-  Two-Up Sequence `A354169` via Definition 4 (`\label{Eq1}`).
+  Two-Up Sequence `A354169` via Definition 4 (Eq. (2)).
 * `BinaryTwoUp.binaryTwoUpDef1`, `BinaryTwoUp.binaryTwoUpDef1_eq_binaryTwoUp`: the two-term-per-step
   pairwise-perpendicular construction (Definition 1) and its equality with `binaryTwoUp`.
 * `BinaryTwoUp.IsNextPerpSeq`, `BinaryTwoUp.IsPrevHalfPerpSeq`,
@@ -53,15 +53,14 @@ De Vlieger, Scheuerle, Sigrist, Sloane, and Trump, *The Binary Two-Up Sequence*
 
 ## Source correspondence
 
-* Section 1 (`\label{Sec1}`) — `BinPerp`, `binPerp_nine_six`, `Nat.not_binPerp_nine_five`
-* Section 2 (`\label{Sec2}`, `\label{Eq1}`) — `BinaryTwoUp.IsStepAdmissible`,
+* Section 1 — `BinPerp`, `binPerp_nine_six`, `Nat.not_binPerp_nine_five`
+* Section 2 (Eq. (2)) — `BinaryTwoUp.IsStepAdmissible`,
   `BinaryTwoUp.binaryTwoUp`, `BinaryTwoUp.binaryTwoUp_odd_perp`,
   `BinaryTwoUp.binaryTwoUp_even_perp`, `BinaryTwoUp.binaryTwoUpDef1`,
   `BinaryTwoUp.binaryTwoUpDef1_eq_binaryTwoUp`, `BinaryTwoUp.IsNextPerpSeq`,
   `BinaryTwoUp.IsPrevHalfPerpSeq`, `BinaryTwoUp.eq_binaryTwoUp_iff_isLexEarliest_nextPerp`,
   `BinaryTwoUp.eq_binaryTwoUp_iff_isLexEarliest_prevHalfPerp`
-* Section 3 (`\label{Sec3}`, `\label{SecLog}`, `\label{SecConstruction}`, `\label{SecAtoms}`,
-  `\label{TableCodes}`, `\label{EqAtoms}`, `\label{TableWts}`) —
+* Section 3 (Sections 3.1–3.3, Table 4, Table 5) —
   `BinaryTwoUp.eq_two_pow_of_first_testBit`, `BinaryTwoUp.twoPowPos`,
   `BinaryTwoUp.strictMono_twoPowPos`, `BinaryTwoUp.testBit_eq_false_of_two_pow_at`,
   `BinaryTwoUp.ne_binaryTwoUp_of_two_pow_freed`, `BinaryTwoUp.usedBitsUpTo`,
@@ -70,7 +69,7 @@ De Vlieger, Scheuerle, Sigrist, Sloane, and Trump, *The Binary Two-Up Sequence*
   `BinaryTwoUp.binaryTwoUp_succ_eq_of_isNewFreeSum`, `BinaryTwoUp.LogEntry`,
   `BinaryTwoUp.AtomType`, `BinaryTwoUp.IsAtomEnd`, `BinaryTwoUp.IsAtomAt`,
   `BinaryTwoUp.MatchesAtomWord`
-* Section 4 (`\label{SecMainTh}`, `\label{MainTh}`) — `BinaryTwoUp.HasAncestorPropertyAt`
+* Section 4 (Theorem 4.1) — `BinaryTwoUp.HasAncestorPropertyAt`
 -/
 
 public section
@@ -1244,7 +1243,7 @@ inductive AtomType : Type
   | T | U | V | W | X
   deriving DecidableEq, Repr
 
-/-- The construction-log code of each atom type (`\label{TableCodes}`, `\label{EqAtoms}`). -/
+/-- The construction-log code of each atom type (Table 4). -/
 def AtomType.code : AtomType → List LogEntry
   | .T => [.added 1, .added 1, .freed 1, .added 1, .added 1, .freed 1]
   | .U => [.added 2, .added 1, .freed 1, .added 1, .added 1, .freed 1]
@@ -1274,7 +1273,7 @@ def AtomType.code : AtomType → List LogEntry
       [.added 2, .added 1, .freed 2, .added 1, .added 1, .freed 1,
         .added 2, .added 1, .freed 2, .added 2, .added 1, .freed 1] := by rfl
 
-/-- Number of sequence terms in an atom of each type (`4, 4, 6, 6, 8`; Table 5 `\label{TableWts}`).
+/-- Number of sequence terms in an atom of each type (`4, 4, 6, 6, 8`; Table 5).
 -/
 def AtomType.termLength : AtomType → ℕ
   | .T => 4 | .U => 4 | .V => 6 | .W => 6 | .X => 8
@@ -1285,7 +1284,7 @@ def AtomType.termLength : AtomType → ℕ
 @[simp] theorem AtomType.termLength_W : AtomType.W.termLength = 6 := by rfl
 @[simp] theorem AtomType.termLength_X : AtomType.X.termLength = 8 := by rfl
 
-/-- Successive Hamming weights of the terms in each atom type (Table 5 `\label{TableWts}`). -/
+/-- Successive Hamming weights of the terms in each atom type (Table 5). -/
 def AtomType.weights : AtomType → List ℕ
   | .T => [1, 1, 1, 1]
   | .U => [2, 1, 1, 1]
@@ -1443,7 +1442,7 @@ def MatchesAtomWord (W : List AtomType) : Prop :=
 theorem matchesAtomWord_def (W : List AtomType) :
     MatchesAtomWord W = MatchesAtomWordAt 1 W := by rfl
 
-/-- The Section 4 **ancestor property** (`\label{MainTh}`) at index `p`: `p` starts the final pair
+/-- The Section 4 **ancestor property** (Theorem 4.1) at index `p`: `p` starts the final pair
 of terms of an `X` atom (`IsAtomAt .X (p - 6)`) followed immediately by a `U` atom
 (`IsAtomAt .U (p + 2)`), where the six terms `binaryTwoUp p, ..., binaryTwoUp (p + 5)` have binary
 expansions `2 ^ t + 2 ^ u`, `2 ^ y`, `2 ^ v + 2 ^ w`, `2 ^ (y + 1)`, `2 ^ (y + 2)`, `2 ^ (y + 3)`

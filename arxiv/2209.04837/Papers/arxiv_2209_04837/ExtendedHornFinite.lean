@@ -1110,8 +1110,7 @@ theorem holds_def {L : Language.{u, v}} {nU nM nQ : ℕ}
       (∀ l ∈ C.lits, l.Realize (Sum.elim a x)) →
       (∀ u ∈ C.uLits, u.Holds U (Sum.elim a x)) →
       (∀ u ∈ C.qULits, u.Holds Q (Sum.elim a x)) →
-      C.head.elim False fun h => h.Holds Q (Sum.elim a x) :=
-  Iff.rfl
+      C.head.elim False fun h => h.Holds Q (Sum.elim a x) := by rfl
 
 /-- Syntactic quantifier-partition validity for `ExtClause` relative to prefix `q`. -/
 @[expose]
@@ -1128,16 +1127,16 @@ theorem valid_def {L : Language.{u, v}} {nU nM nQ : ℕ}
     C.Valid q ↔
       (∀ u ∈ C.qULits, q u.rel = .all) ∧
       (∀ α ∈ C.qBody, q α.rel = .ex) ∧
-      (∀ h, C.head = some h → q h.rel = .ex) :=
-  Iff.rfl
+      (∀ h, C.head = some h → q h.rel = .ex) := by rfl
 
 lemma Holds.anti_S {L : Language.{u, v}} {nU nM nQ : ℕ}
     {arU : Fin nU → ℕ} {arM : Fin nM → ℕ} {arQ : Fin nQ → ℕ} {free : ℕ}
     {M : Type w} [L.Structure M] (C : ExtClause L arU arM arQ free)
     (U : RelInterp arU M) {S₁ S₂ : RelInterp arM M} (hS : S₁ ≤ S₂)
     (Q : RelInterp arQ M) (a : Fin free → M) :
-    C.Holds U S₂ Q a → C.Holds U S₁ Q a :=
-  fun h x hm hq hl hu hqu => h x (fun α hα => (hm α hα).mono hS) hq hl hu hqu
+    C.Holds U S₂ Q a → C.Holds U S₁ Q a := by
+  rw [C.holds_def, C.holds_def]
+  exact fun h x hm hq hl hu hqu => h x (fun α hα => (hm α hα).mono hS) hq hl hu hqu
 
 /-- Embed an `EHORNClause` as an `ExtClause` with empty parameter blocks `U` and `M`. -/
 @[expose]
@@ -1160,7 +1159,7 @@ theorem ofEHORNClause_holds {L : Language.{u, v}} {nQ : ℕ} {arQ : Fin nQ → �
     {M : Type w} [L.Structure M] (C : EHORNClause L arQ free)
     (Q : RelInterp arQ M) (a : Fin free → M) :
     (ofEHORNClause C).Holds (fun i => i.elim0) (fun i => i.elim0) Q a ↔ C.Holds Q a := by
-  rw [holds_def, EHORNClause.holds_def]
+  rw [holds_def, C.holds_def]
   dsimp only [ofEHORNClause]
   refine forall_congr' fun x => ?_
   constructor

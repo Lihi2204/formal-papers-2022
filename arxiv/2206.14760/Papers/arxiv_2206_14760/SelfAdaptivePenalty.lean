@@ -18,11 +18,10 @@ import Mathlib.Algebra.Order.Star.Real
 /-!
 # Self-Adaptive Turnover Penalty and Global/Swarm Equivalence
 
-Formalization of Section 3.3 (`\label{subsec:consthndling}`, Eq. `\eqref{penalty_fun}` and the
-unlabelled penalty equivalence proposition at ll. 570–574) of Kaucic, Piccotto, Sbaiz, and
-Valentinuz (`arXiv:2206.14760v1`):
+Formalization of Section 3.3 (`ArXiv_KPS.tex:541-574`, Eq. (3.20) and Proposition 3.8) of
+Kaucic, Piccotto, Sbaiz, and Valentinuz (`arXiv:2206.14760v1`):
 
-1. **Swarm-normalized objective, violation, and self-adaptive penalty (`\eqref{penalty_fun}`)**:
+1. **Swarm-normalized objective, violation, and self-adaptive penalty (Eq. (3.20))**:
    `swarmMinObj`, `swarmMaxObj`, `normObj` ($\hat{f}$), `swarmMaxViol` ($\psi^{max}$),
    `normViolation` ($\Psi$), `feasibilityRatio` ($R_f$), and `selfAdaptivePenalty` ($F$).
 2. **Sharp global and within-swarm equivalence theorems**:
@@ -62,7 +61,7 @@ Valentinuz (`arXiv:2206.14760v1`):
     `Papers.arxiv_2206_14760.swarmMinObj`, `Papers.arxiv_2206_14760.swarmMaxObj`,
     `Papers.arxiv_2206_14760.normObj`, `Papers.arxiv_2206_14760.swarmMaxViol`,
     `Papers.arxiv_2206_14760.normViolation`, `Papers.arxiv_2206_14760.feasibilityRatio`
-  - Eq. `\eqref{penalty_fun}` (ll. 560–568): `Papers.arxiv_2206_14760.selfAdaptivePenalty`
+  - Eq. (3.20) (ll. 560–568): `Papers.arxiv_2206_14760.selfAdaptivePenalty`
   - Unlabelled Proposition 3.8 (ll. 570–574):
     `Papers.arxiv_2206_14760.prop_selfAdaptivePenalty_global_equiv`,
     `Papers.arxiv_2206_14760.prop_selfAdaptivePenalty_swarm_equiv`,
@@ -87,6 +86,7 @@ variable {n m : ℕ}
 
 /-- Minimum objective value $f^{min} = \min_{p} f(\check{x}^p)$ across a finite swarm indexed by
 `Fin m` (guarded to `0` when `m = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def swarmMinObj (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (pop : Fin m → EuclideanSpace ℝ (Fin n)) : ℝ :=
   if hm : 0 < m then
@@ -109,6 +109,7 @@ lemma swarmMinObj_le {f : EuclideanSpace ℝ (Fin n) → ℝ}
 
 /-- Maximum objective value $f^{max} = \max_{p} f(\check{x}^p)$ across a finite swarm indexed by
 `Fin m` (guarded to `0` when `m = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def swarmMaxObj (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (pop : Fin m → EuclideanSpace ℝ (Fin n)) : ℝ :=
   if hm : 0 < m then
@@ -139,6 +140,7 @@ lemma swarmMinObj_le_swarmMaxObj (f : EuclideanSpace ℝ (Fin n) → ℝ)
 
 /-- Normalized objective $\hat{f}(x) = (f(x) - f^{min}) / (f^{max} - f^{min})$, guarded to `0`
 when `fMax ≤ fMin`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normObj (fMin fMax fx : ℝ) : ℝ :=
   if fMax ≤ fMin then 0 else (fx - fMin) / (fMax - fMin)
 
@@ -174,6 +176,7 @@ lemma normObj_le_normObj_iff {fMin fMax : ℝ} (h : fMin < fMax) {fx fy : ℝ} :
 
 /-- Maximum positive turnover violation $\psi^{max} = \max_p \max(\psi(\check{x}^p), 0)$ across a
 finite swarm (`0` iff all swarm members satisfy `SatisfiesTurnover`). -/
+@[nolint defsWithUnderscore]
 noncomputable def swarmMaxViol (x₀ : EuclideanSpace ℝ (Fin n)) (tr : ℝ)
     (pop : Fin m → EuclideanSpace ℝ (Fin n)) : ℝ :=
   if hm : 0 < m then
@@ -207,6 +210,7 @@ lemma le_swarmMaxViol {x₀ : EuclideanSpace ℝ (Fin n)} {tr : ℝ}
 
 /-- Normalized turnover violation $\Psi(x) = \max\{\psi(x), 0\} / \psi^{max}$ if `0 < psiMax` and
 `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def normViolation (psiMax psiX : ℝ) : ℝ :=
   if 0 < psiMax then max psiX 0 / psiMax else 0
 
@@ -233,6 +237,7 @@ lemma normViolation_le_one {psiMax psiX : ℝ} (h : max psiX 0 ≤ psiMax) :
 
 /-- Swarm feasibility ratio $R_f \in [0, 1]$ measuring the fraction of swarm members satisfying
 `turnoverExcess x₀ tr (pop p) ≤ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def feasibilityRatio (x₀ : EuclideanSpace ℝ (Fin n)) (tr : ℝ)
     (pop : Fin m → EuclideanSpace ℝ (Fin n)) : ℝ :=
   if m = 0 then 0
@@ -271,6 +276,7 @@ lemma feasibilityRatio_pos_of_exists_feasible {x₀ : EuclideanSpace ℝ (Fin n)
 
 /-- Self-adaptive piecewise penalty $F(x)$ combining normalized objective `normObj`, feasibility
 ratio `rfRatio`, normalized turnover violation `normViolation`, and incumbent objective `fRef`. -/
+@[nolint defsWithUnderscore]
 noncomputable def selfAdaptivePenalty (fMin fMax psiMax rfRatio fRef : ℝ)
     (fx psiX : ℝ) : ℝ :=
   if psiX ≤ 0 then normObj fMin fMax fx

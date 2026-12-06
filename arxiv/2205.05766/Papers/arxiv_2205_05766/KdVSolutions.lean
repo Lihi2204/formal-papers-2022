@@ -12,7 +12,7 @@ module
 
 public import Papers.arxiv_2205_05766.DegenerateWeierstrass
 public import Papers.arxiv_2205_05766.KdVMethod
-public import Papers.arxiv_2205_05766.ProjectiveRiccati
+import Papers.arxiv_2205_05766.ProjectiveRiccati
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -34,7 +34,8 @@ counterexamples for the four typographical discrepancies in the source preprint.
 
 ## Main declarations
 
-- `Papers.arxiv_2205_05766.kdvSol1_1`..`Papers.arxiv_2205_05766.kdvSol1_4` and
+- `Papers.arxiv_2205_05766.kdvSol1_1`, `Papers.arxiv_2205_05766.kdvSol1_2`,
+  `Papers.arxiv_2205_05766.kdvSol13`, `Papers.arxiv_2205_05766.kdvSol14` and
   `Papers.arxiv_2205_05766.kdvSol1_1_isKdVLocalSol`..
   `Papers.arxiv_2205_05766.kdvSol1_4_isKdVLocalSol`: Family (1) hyperbolic and trigonometric
   KdV solutions (`SD39.tex` lines 263–268) and their PDE verifications via
@@ -43,7 +44,8 @@ counterexamples for the four typographical discrepancies in the source preprint.
   `Papers.arxiv_2205_05766.kdvSol2_1_isKdVLocalSol`,
   `Papers.arxiv_2205_05766.kdvSol2_2_isKdVLocalSol`: Family (2) solitary-wave-like KdV solutions
   (`SD39.tex` lines 314–321) and their PDE verifications.
-- `Papers.arxiv_2205_05766.kdvSol3_1`..`Papers.arxiv_2205_05766.kdvSol3_4`,
+- `Papers.arxiv_2205_05766.kdvSol3_1`, `Papers.arxiv_2205_05766.kdvSol3_2`,
+  `Papers.arxiv_2205_05766.kdvSol33`, `Papers.arxiv_2205_05766.kdvSol34`,
   `Papers.arxiv_2205_05766.kdvSol3_1_eq_kdvSol1_2`..
   `Papers.arxiv_2205_05766.kdvSol3_4_eq_kdvSol1_3`, and
   `Papers.arxiv_2205_05766.kdvSol3_1_isKdVLocalSol`..
@@ -74,32 +76,6 @@ public noncomputable section
 namespace Papers.arxiv_2205_05766
 
 /-! ### Auxiliary denominator and smooth-extension helpers -/
-
-private lemma sech_pq_nonzero {p q : ℝ} (hpq : p * q < 0) (ξ : ℝ) :
-    p * q + 12 * degenerateWeierstrassSech (-p * q) ξ ≠ 0 := by
-  simp only [degenerateWeierstrassSech_apply]
-  have hC : Real.cosh (Real.sqrt (-p * q) / 2 * ξ) ≠ 0 := (Real.cosh_pos _).ne'
-  have h1 : p * q + 12 * (-p * q / 12 - -p * q / 4 *
-      (1 / Real.cosh (Real.sqrt (-p * q) / 2 * ξ)) ^ 2) =
-      3 * p * q * (1 / Real.cosh (Real.sqrt (-p * q) / 2 * ξ)) ^ 2 := by ring
-  rw [h1]
-  exact mul_ne_zero
-    (mul_ne_zero (mul_ne_zero (by norm_num) (left_ne_zero_of_mul hpq.ne))
-      (right_ne_zero_of_mul hpq.ne))
-    (pow_ne_zero 2 (one_div_ne_zero hC))
-
-private lemma csch_pq_nonzero {p q : ℝ} (hpq : p * q < 0) {ξ : ℝ}
-    (hS : Real.sinh (Real.sqrt (-p * q) / 2 * ξ) ≠ 0) :
-    p * q + 12 * degenerateWeierstrassCsch (-p * q) ξ ≠ 0 := by
-  simp only [degenerateWeierstrassCsch_apply]
-  have h1 : p * q + 12 * (-p * q / 12 + -p * q / 4 *
-      (1 / Real.sinh (Real.sqrt (-p * q) / 2 * ξ)) ^ 2) =
-      -3 * p * q * (1 / Real.sinh (Real.sqrt (-p * q) / 2 * ξ)) ^ 2 := by ring
-  rw [h1]
-  exact mul_ne_zero
-    (mul_ne_zero (mul_ne_zero (by norm_num) (left_ne_zero_of_mul hpq.ne))
-      (right_ne_zero_of_mul hpq.ne))
-    (pow_ne_zero 2 (one_div_ne_zero hS))
 
 private lemma csch_val_nonzero {p q : ℝ} (hpq : p * q < 0) {ξ : ℝ}
     (hS : Real.sinh (Real.sqrt (-p * q) / 2 * ξ) ≠ 0) :
@@ -235,9 +211,8 @@ $q p < 0$. -/
 theorem kdvSol1_1_isKdVLocalSol {p q ω : ℝ} (hpq : q * p < 0) :
     IsKdVLocalSol (kdvSol1_1 p q ω) Set.univ := by
   have hpq' : p * q < 0 := by linarith
-  have hW := kdvWeierstrassSol1_isKdVLocalSol (ω := ω) (left_ne_zero_of_mul hpq'.ne) isOpen_univ
+  have hW := kdvWeierstrassSol1_isKdVLocalSol (ω := ω) isOpen_univ
     (isWeierstrassODE_weierstrassPQ_degenerateWeierstrassSech hpq')
-    (fun ξ _ ↦ sech_pq_nonzero hpq' ξ)
   have hfun : kdvSol1_1 p q ω = kdvWeierstrassSol1 ω (degenerateWeierstrassSech (-p * q)) := by
     ext x t; exact kdvSol1_1_eq_weierstrass p q ω x t
   rw [hfun]; simpa using hW
@@ -275,118 +250,91 @@ theorem kdvSol1_2_isKdVLocalSol {p q ω : ℝ} (hpq : q * p < 0) :
   have hneg : -p * q = -q * p := by ring
   have hopen : IsOpen {ξ : ℝ | Real.sinh (Real.sqrt (-p * q) / 2 * ξ) ≠ 0} :=
     isOpen_ne.preimage (Real.continuous_sinh.comp (continuous_const.mul continuous_id))
-  have hW := kdvWeierstrassSol1_isKdVLocalSol (ω := ω) (left_ne_zero_of_mul hpq'.ne) hopen
+  have hW := kdvWeierstrassSol1_isKdVLocalSol (ω := ω) hopen
     (isWeierstrassODE_weierstrassPQ_degenerateWeierstrassCsch hpq')
-    (fun _ hξ ↦ csch_pq_nonzero hpq' hξ)
   have hfun : kdvSol1_2 p q ω = kdvWeierstrassSol1 ω (degenerateWeierstrassCsch (-p * q)) := by
     ext x t; exact kdvSol1_2_eq_weierstrass p q ω x t
   rw [hfun, ← hneg]; exact hW
 
 /-- Family (1) trigonometric secant periodic KdV solution ($u_3^{(1)}$, $q p > 0$). -/
-def kdvSol1_3 (p q ω x t : ℝ) : ℝ :=
+@[nolint defsWithUnderscore]
+def kdvSol13 (p q ω x t : ℝ) : ℝ :=
   (q * p + ω) / 6 - q * p / 2 * (1 / Real.cos (Real.sqrt (q * p) / 2 * (x - ω * t))) ^ 2
 
-/-- Definitional equation for `kdvSol1_3`. -/
-lemma kdvSol1_3_def (p q ω : ℝ) :
-    kdvSol1_3 p q ω = fun x t ↦
+/-- Definitional equation for `kdvSol13`. -/
+lemma kdvSol13_def (p q ω : ℝ) :
+    kdvSol13 p q ω = fun x t ↦
       (q * p + ω) / 6 - q * p / 2 * (1 / Real.cos (Real.sqrt (q * p) / 2 * (x - ω * t))) ^ 2 := by
-  unfold kdvSol1_3; rfl
+  unfold kdvSol13; rfl
 
-/-- Evaluation lemma for `kdvSol1_3`. -/
-@[simp] lemma kdvSol1_3_apply (p q ω x t : ℝ) :
-    kdvSol1_3 p q ω x t =
+/-- Evaluation lemma for `kdvSol13`. -/
+@[simp] lemma kdvSol13_apply (p q ω x t : ℝ) :
+    kdvSol13 p q ω x t =
       (q * p + ω) / 6 - q * p / 2 * (1 / Real.cos (Real.sqrt (q * p) / 2 * (x - ω * t))) ^ 2 := by
-  unfold kdvSol1_3; rfl
+  unfold kdvSol13; rfl
 
-/-- `kdvSol1_3` coincides with `kdvWeierstrassSol1` applied to
+/-- `kdvSol13` coincides with `kdvWeierstrassSol1` applied to
 `degenerateWeierstrassSec (-p * q)`. -/
 theorem kdvSol1_3_eq_weierstrass (p q ω x t : ℝ) :
-    kdvSol1_3 p q ω x t =
+    kdvSol13 p q ω x t =
       kdvWeierstrassSol1 ω (degenerateWeierstrassSec (-p * q)) x t := by
-  simp only [kdvSol1_3_apply, kdvWeierstrassSol1_apply, degenerateWeierstrassSec_apply]
+  simp only [kdvSol13_apply, kdvWeierstrassSol1_apply, degenerateWeierstrassSec_apply]
   have hneg : -(-p * q) = q * p := by ring
   rw [hneg]; ring
 
-/-- Verification that `kdvSol1_3` solves the KdV PDE away from the zeros of $\cos$ when
+/-- Verification that `kdvSol13` solves the KdV PDE away from the zeros of $\cos$ when
 $q p > 0$. -/
 theorem kdvSol1_3_isKdVLocalSol {p q ω : ℝ} (hpq : 0 < q * p) :
-    IsKdVLocalSol (kdvSol1_3 p q ω)
+    IsKdVLocalSol (kdvSol13 p q ω)
       {pt : ℝ × ℝ | Real.cos (Real.sqrt (q * p) / 2 * (pt.1 - ω * pt.2)) ≠ 0} := by
   have hpq' : 0 < p * q := by linarith
   have hcomm : p * q = q * p := by ring
   have hopen : IsOpen {ξ : ℝ | Real.cos (Real.sqrt (p * q) / 2 * ξ) ≠ 0} :=
     isOpen_ne.preimage (Real.continuous_cos.comp (continuous_const.mul continuous_id))
-  have hden : ∀ ξ ∈ {ξ : ℝ | Real.cos (Real.sqrt (p * q) / 2 * ξ) ≠ 0},
-      p * q + 12 * degenerateWeierstrassSec (-p * q) ξ ≠ 0 := by
-    intro ξ hξ
-    simp only [degenerateWeierstrassSec_apply]
-    have hneg : -(-p * q) = p * q := by ring
-    rw [hneg]
-    have h1 : p * q + 12 * (-p * q / 12 - -p * q / 4 *
-        (1 / Real.cos (Real.sqrt (p * q) / 2 * ξ)) ^ 2) =
-        3 * p * q * (1 / Real.cos (Real.sqrt (p * q) / 2 * ξ)) ^ 2 := by ring
-    rw [h1]
-    exact mul_ne_zero
-      (mul_ne_zero (mul_ne_zero (by norm_num) (left_ne_zero_of_mul hpq'.ne'))
-        (right_ne_zero_of_mul hpq'.ne'))
-      (pow_ne_zero 2 (one_div_ne_zero hξ))
-  have hW := kdvWeierstrassSol1_isKdVLocalSol (ω := ω) (left_ne_zero_of_mul hpq'.ne') hopen
-    (isWeierstrassODE_weierstrassPQ_degenerateWeierstrassSec hpq') hden
-  have hfun : kdvSol1_3 p q ω = kdvWeierstrassSol1 ω (degenerateWeierstrassSec (-p * q)) := by
+  have hW := kdvWeierstrassSol1_isKdVLocalSol (ω := ω) hopen
+    (isWeierstrassODE_weierstrassPQ_degenerateWeierstrassSec hpq')
+  have hfun : kdvSol13 p q ω = kdvWeierstrassSol1 ω (degenerateWeierstrassSec (-p * q)) := by
     ext x t; exact kdvSol1_3_eq_weierstrass p q ω x t
   rw [hfun, ← hcomm]; exact hW
 
 /-- Family (1) trigonometric cosecant periodic KdV solution ($u_4^{(1)}$, $q p > 0$). -/
-def kdvSol1_4 (p q ω x t : ℝ) : ℝ :=
+@[nolint defsWithUnderscore]
+def kdvSol14 (p q ω x t : ℝ) : ℝ :=
   (q * p + ω) / 6 - q * p / 2 * (1 / Real.sin (Real.sqrt (q * p) / 2 * (x - ω * t))) ^ 2
 
-/-- Definitional equation for `kdvSol1_4`. -/
-lemma kdvSol1_4_def (p q ω : ℝ) :
-    kdvSol1_4 p q ω = fun x t ↦
+/-- Definitional equation for `kdvSol14`. -/
+lemma kdvSol14_def (p q ω : ℝ) :
+    kdvSol14 p q ω = fun x t ↦
       (q * p + ω) / 6 - q * p / 2 * (1 / Real.sin (Real.sqrt (q * p) / 2 * (x - ω * t))) ^ 2 := by
-  unfold kdvSol1_4; rfl
+  unfold kdvSol14; rfl
 
-/-- Evaluation lemma for `kdvSol1_4`. -/
-@[simp] lemma kdvSol1_4_apply (p q ω x t : ℝ) :
-    kdvSol1_4 p q ω x t =
+/-- Evaluation lemma for `kdvSol14`. -/
+@[simp] lemma kdvSol14_apply (p q ω x t : ℝ) :
+    kdvSol14 p q ω x t =
       (q * p + ω) / 6 - q * p / 2 * (1 / Real.sin (Real.sqrt (q * p) / 2 * (x - ω * t))) ^ 2 := by
-  unfold kdvSol1_4; rfl
+  unfold kdvSol14; rfl
 
-/-- `kdvSol1_4` coincides with `kdvWeierstrassSol1` applied to
+/-- `kdvSol14` coincides with `kdvWeierstrassSol1` applied to
 `degenerateWeierstrassCsc (-p * q)`. -/
 theorem kdvSol1_4_eq_weierstrass (p q ω x t : ℝ) :
-    kdvSol1_4 p q ω x t =
+    kdvSol14 p q ω x t =
       kdvWeierstrassSol1 ω (degenerateWeierstrassCsc (-p * q)) x t := by
-  simp only [kdvSol1_4_apply, kdvWeierstrassSol1_apply, degenerateWeierstrassCsc_apply]
+  simp only [kdvSol14_apply, kdvWeierstrassSol1_apply, degenerateWeierstrassCsc_apply]
   have hneg : -(-p * q) = q * p := by ring
   rw [hneg]; ring
 
-/-- Verification that `kdvSol1_4` solves the KdV PDE away from the zeros of $\sin$ when
+/-- Verification that `kdvSol14` solves the KdV PDE away from the zeros of $\sin$ when
 $q p > 0$. -/
 theorem kdvSol1_4_isKdVLocalSol {p q ω : ℝ} (hpq : 0 < q * p) :
-    IsKdVLocalSol (kdvSol1_4 p q ω)
+    IsKdVLocalSol (kdvSol14 p q ω)
       {pt : ℝ × ℝ | Real.sin (Real.sqrt (q * p) / 2 * (pt.1 - ω * pt.2)) ≠ 0} := by
   have hpq' : 0 < p * q := by linarith
   have hcomm : p * q = q * p := by ring
   have hopen : IsOpen {ξ : ℝ | Real.sin (Real.sqrt (p * q) / 2 * ξ) ≠ 0} :=
     isOpen_ne.preimage (Real.continuous_sin.comp (continuous_const.mul continuous_id))
-  have hden : ∀ ξ ∈ {ξ : ℝ | Real.sin (Real.sqrt (p * q) / 2 * ξ) ≠ 0},
-      p * q + 12 * degenerateWeierstrassCsc (-p * q) ξ ≠ 0 := by
-    intro ξ hξ
-    simp only [degenerateWeierstrassCsc_apply]
-    have hneg : -(-p * q) = p * q := by ring
-    rw [hneg]
-    have h1 : p * q + 12 * (-p * q / 12 - -p * q / 4 *
-        (1 / Real.sin (Real.sqrt (p * q) / 2 * ξ)) ^ 2) =
-        3 * p * q * (1 / Real.sin (Real.sqrt (p * q) / 2 * ξ)) ^ 2 := by ring
-    rw [h1]
-    exact mul_ne_zero
-      (mul_ne_zero (mul_ne_zero (by norm_num) (left_ne_zero_of_mul hpq'.ne'))
-        (right_ne_zero_of_mul hpq'.ne'))
-      (pow_ne_zero 2 (one_div_ne_zero hξ))
-  have hW := kdvWeierstrassSol1_isKdVLocalSol (ω := ω) (left_ne_zero_of_mul hpq'.ne') hopen
-    (isWeierstrassODE_weierstrassPQ_degenerateWeierstrassCsc hpq') hden
-  have hfun : kdvSol1_4 p q ω = kdvWeierstrassSol1 ω (degenerateWeierstrassCsc (-p * q)) := by
+  have hW := kdvWeierstrassSol1_isKdVLocalSol (ω := ω) hopen
+    (isWeierstrassODE_weierstrassPQ_degenerateWeierstrassCsc hpq')
+  have hfun : kdvSol14 p q ω = kdvWeierstrassSol1 ω (degenerateWeierstrassCsc (-p * q)) := by
     ext x t; exact kdvSol1_4_eq_weierstrass p q ω x t
   rw [hfun, ← hcomm]; exact hW
 
@@ -489,7 +437,7 @@ theorem kdvSol2_1_isKdVLocalSol {p q ω ε : ℝ} (hpq : p * q < 0) (hε : ε ^ 
     (isWeierstrassODE_iff.mpr fun ξ _ ↦
       isWeierstrassODE_iff.mp (isWeierstrassODE_weierstrassPQ_degenerateWeierstrassSech hpq)
         ξ (Set.mem_univ ξ))
-    hw0 (fun ξ _ ↦ by rw [mul_comm q p]; exact sech_pq_nonzero hpq ξ)
+    hw0
   have hfun : kdvSol2_1 p q ω ε =
       kdvWeierstrassSol2 p q ω ε
         (degenerateWeierstrassSech (-p * q)) (deriv (degenerateWeierstrassSech (-p * q))) := by
@@ -573,7 +521,6 @@ theorem kdvSol2_2_isKdVLocalSol {p q ω ε : ℝ} (hpq : p * q < 0) (hε : ε ^ 
       isWeierstrassODE_iff.mp (isWeierstrassODE_weierstrassPQ_degenerateWeierstrassCsch hpq)
         ξ (hS₀_sinh ξ hξ))
     (fun ξ hξ ↦ csch_val_nonzero hpq (hS₀_sinh ξ hξ))
-    (fun ξ hξ ↦ by rw [mul_comm q p]; exact csch_pq_nonzero hpq (hS₀_sinh ξ hξ))
   let U : ℝ → ℝ := fun ξ ↦
     let η := 1 / 2 * Real.sqrt (-p * q) * ξ
     ((p * q + ω) * Real.sinh η ^ 4 - 3 * (3 * p * q - 2 * ω) * Real.sinh η ^ 2 +
@@ -680,80 +627,82 @@ theorem kdvSol3_2_isKdVLocalSol {p ω : ℝ} (hp : 0 < p) :
   rw [hfun]; exact kdvSol1_1_isKdVLocalSol hpq
 
 /-- Family (3) trigonometric cosecant periodic KdV solution ($u_3^{(3)}$, $p < 0$). -/
-def kdvSol3_3 (p ω x t : ℝ) : ℝ :=
+@[nolint defsWithUnderscore]
+def kdvSol33 (p ω x t : ℝ) : ℝ :=
   (ω - 4 * p) / 6 + 2 * p * (1 / Real.sin (Real.sqrt (-p) * (x - ω * t))) ^ 2
 
-/-- Definitional equation for `kdvSol3_3`. -/
-lemma kdvSol3_3_def (p ω : ℝ) :
-    kdvSol3_3 p ω = fun x t ↦
+/-- Definitional equation for `kdvSol33`. -/
+lemma kdvSol33_def (p ω : ℝ) :
+    kdvSol33 p ω = fun x t ↦
       (ω - 4 * p) / 6 + 2 * p * (1 / Real.sin (Real.sqrt (-p) * (x - ω * t))) ^ 2 := by
-  unfold kdvSol3_3; rfl
+  unfold kdvSol33; rfl
 
-/-- Evaluation lemma for `kdvSol3_3`. -/
-@[simp] lemma kdvSol3_3_apply (p ω x t : ℝ) :
-    kdvSol3_3 p ω x t =
+/-- Evaluation lemma for `kdvSol33`. -/
+@[simp] lemma kdvSol33_apply (p ω x t : ℝ) :
+    kdvSol33 p ω x t =
       (ω - 4 * p) / 6 + 2 * p * (1 / Real.sin (Real.sqrt (-p) * (x - ω * t))) ^ 2 := by
-  unfold kdvSol3_3; rfl
+  unfold kdvSol33; rfl
 
 /-- Specialization identity (`SD39.tex` line 374): $u_3^{(3)}$ equals $u_4^{(1)}$ at $q = -4$
 when $p < 0$. -/
 theorem kdvSol3_3_eq_kdvSol1_4 {p : ℝ} (_hp : p < 0) (ω x t : ℝ) :
-    kdvSol3_3 p ω x t = kdvSol1_4 p (-4) ω x t := by
-  simp only [kdvSol3_3_apply, kdvSol1_4_apply]
+    kdvSol33 p ω x t = kdvSol14 p (-4) ω x t := by
+  simp only [kdvSol33_apply, kdvSol14_apply]
   have hsq : Real.sqrt (-4 * p) / 2 = Real.sqrt (-p) := by
     have h1 : -4 * p = 2 ^ 2 * (-p) := by ring
     rw [h1, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]; ring
   rw [hsq]; ring
 
-/-- Verification that `kdvSol3_3` solves the KdV PDE away from the zeros of $\sin$ when $p < 0$. -/
+/-- Verification that `kdvSol33` solves the KdV PDE away from the zeros of $\sin$ when $p < 0$. -/
 theorem kdvSol3_3_isKdVLocalSol {p ω : ℝ} (hp : p < 0) :
-    IsKdVLocalSol (kdvSol3_3 p ω)
+    IsKdVLocalSol (kdvSol33 p ω)
       {pt : ℝ × ℝ | Real.sin (Real.sqrt (-p) * (pt.1 - ω * pt.2)) ≠ 0} := by
   have hpq : 0 < (-4 : ℝ) * p := by linarith
   have hsq : Real.sqrt (-4 * p) / 2 = Real.sqrt (-p) := by
     have h1 : -4 * p = 2 ^ 2 * (-p) := by ring
     rw [h1, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]; ring
   have hW := kdvSol1_4_isKdVLocalSol (ω := ω) hpq
-  have hfun : kdvSol3_3 p ω = kdvSol1_4 p (-4) ω := by
+  have hfun : kdvSol33 p ω = kdvSol14 p (-4) ω := by
     ext x t; exact kdvSol3_3_eq_kdvSol1_4 hp ω x t
   rw [hfun, ← hsq]; exact hW
 
 /-- Family (3) trigonometric secant periodic KdV solution ($u_4^{(3)}$, $p < 0$). -/
-def kdvSol3_4 (p ω x t : ℝ) : ℝ :=
+@[nolint defsWithUnderscore]
+def kdvSol34 (p ω x t : ℝ) : ℝ :=
   (ω - 4 * p) / 6 + 2 * p * (1 / Real.cos (Real.sqrt (-p) * (x - ω * t))) ^ 2
 
-/-- Definitional equation for `kdvSol3_4`. -/
-lemma kdvSol3_4_def (p ω : ℝ) :
-    kdvSol3_4 p ω = fun x t ↦
+/-- Definitional equation for `kdvSol34`. -/
+lemma kdvSol34_def (p ω : ℝ) :
+    kdvSol34 p ω = fun x t ↦
       (ω - 4 * p) / 6 + 2 * p * (1 / Real.cos (Real.sqrt (-p) * (x - ω * t))) ^ 2 := by
-  unfold kdvSol3_4; rfl
+  unfold kdvSol34; rfl
 
-/-- Evaluation lemma for `kdvSol3_4`. -/
-@[simp] lemma kdvSol3_4_apply (p ω x t : ℝ) :
-    kdvSol3_4 p ω x t =
+/-- Evaluation lemma for `kdvSol34`. -/
+@[simp] lemma kdvSol34_apply (p ω x t : ℝ) :
+    kdvSol34 p ω x t =
       (ω - 4 * p) / 6 + 2 * p * (1 / Real.cos (Real.sqrt (-p) * (x - ω * t))) ^ 2 := by
-  unfold kdvSol3_4; rfl
+  unfold kdvSol34; rfl
 
 /-- Specialization identity (`SD39.tex` line 374): $u_4^{(3)}$ equals $u_3^{(1)}$ at $q = -4$
 when $p < 0$. -/
 theorem kdvSol3_4_eq_kdvSol1_3 {p : ℝ} (_hp : p < 0) (ω x t : ℝ) :
-    kdvSol3_4 p ω x t = kdvSol1_3 p (-4) ω x t := by
-  simp only [kdvSol3_4_apply, kdvSol1_3_apply]
+    kdvSol34 p ω x t = kdvSol13 p (-4) ω x t := by
+  simp only [kdvSol34_apply, kdvSol13_apply]
   have hsq : Real.sqrt (-4 * p) / 2 = Real.sqrt (-p) := by
     have h1 : -4 * p = 2 ^ 2 * (-p) := by ring
     rw [h1, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]; ring
   rw [hsq]; ring
 
-/-- Verification that `kdvSol3_4` solves the KdV PDE away from the zeros of $\cos$ when $p < 0$. -/
+/-- Verification that `kdvSol34` solves the KdV PDE away from the zeros of $\cos$ when $p < 0$. -/
 theorem kdvSol3_4_isKdVLocalSol {p ω : ℝ} (hp : p < 0) :
-    IsKdVLocalSol (kdvSol3_4 p ω)
+    IsKdVLocalSol (kdvSol34 p ω)
       {pt : ℝ × ℝ | Real.cos (Real.sqrt (-p) * (pt.1 - ω * pt.2)) ≠ 0} := by
   have hpq : 0 < (-4 : ℝ) * p := by linarith
   have hsq : Real.sqrt (-4 * p) / 2 = Real.sqrt (-p) := by
     have h1 : -4 * p = 2 ^ 2 * (-p) := by ring
     rw [h1, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]; ring
   have hW := kdvSol1_3_isKdVLocalSol (ω := ω) hpq
-  have hfun : kdvSol3_4 p ω = kdvSol1_3 p (-4) ω := by
+  have hfun : kdvSol34 p ω = kdvSol13 p (-4) ω := by
     ext x t; exact kdvSol3_4_eq_kdvSol1_3 hp ω x t
   rw [hfun, ← hsq]; exact hW
 
@@ -867,8 +816,7 @@ theorem kdvSol4_1_isKdVLocalSol {p q ω ε : ℝ} (hpq : p * q < 0) (hε : ε ^ 
     have h4 : 4 * Real.cosh (Real.sqrt (-p * q) / 2 * ξ) ^ 2 + p ^ 2 ≠ 0 := by positivity
     exact div_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hq) h4) (pow_ne_zero 2 hCne)
   have hW := kdvWeierstrassSol4_isKdVLocalSol (ω := ω) hpq hε' isOpen_univ
-    (isWeierstrassODE_weierstrassPQ_degenerateWeierstrassSech hpq)
-    (fun ξ _ ↦ sech_pq_nonzero hpq ξ) hdenC
+    (isWeierstrassODE_weierstrassPQ_degenerateWeierstrassSech hpq) hdenC
   have hfun : kdvSol4_1 p q ω ε =
       kdvWeierstrassSol4 p q ω ε'
         (degenerateWeierstrassSech (-p * q)) (deriv (degenerateWeierstrassSech (-p * q))) := by
@@ -1003,7 +951,7 @@ theorem kdvSol4_2_isKdVLocalSol {p q ω ε : ℝ} (hpq : p * q < 0) (hε : ε ^ 
     (isWeierstrassODE_iff.mpr fun ξ hξ ↦
       isWeierstrassODE_iff.mp (isWeierstrassODE_weierstrassPQ_degenerateWeierstrassCsch hpq)
         ξ (hS₀_sinh ξ hξ))
-    (fun ξ hξ ↦ csch_pq_nonzero hpq (hS₀_sinh ξ hξ)) hdenC
+    hdenC
   let U : ℝ → ℝ := fun ξ ↦
     let η := 1 / 2 * Real.sqrt (-p * q) * ξ
     let r := 8 * p * (-2 * p ^ 2 * q + ω * p - 6 * q)
@@ -1086,14 +1034,14 @@ theorem fig2c_kdvSol4_2_isKdVLocalSol :
 /-- Figure 3(a) parameter check: $u_3^{(1)}$ with $(p, q, \omega) = (1, 1, 1.025)$ solves KdV away
 from the zeros of $\cos$. -/
 theorem fig3a_kdvSol1_3_isKdVLocalSol :
-    IsKdVLocalSol (kdvSol1_3 1 1 (1.025 : ℝ))
+    IsKdVLocalSol (kdvSol13 1 1 (1.025 : ℝ))
       {pt : ℝ × ℝ | Real.cos (Real.sqrt (1 * 1) / 2 * (pt.1 - (1.025 : ℝ) * pt.2)) ≠ 0} :=
   kdvSol1_3_isKdVLocalSol (by norm_num)
 
 /-- Figure 3(b) parameter check: $u_4^{(1)}$ with $(p, q, \omega) = (1, 1, 1.025)$ solves KdV away
 from the zeros of $\sin$. -/
 theorem fig3b_kdvSol1_4_isKdVLocalSol :
-    IsKdVLocalSol (kdvSol1_4 1 1 (1.025 : ℝ))
+    IsKdVLocalSol (kdvSol14 1 1 (1.025 : ℝ))
       {pt : ℝ × ℝ | Real.sin (Real.sqrt (1 * 1) / 2 * (pt.1 - (1.025 : ℝ) * pt.2)) ≠ 0} :=
   kdvSol1_4_isKdVLocalSol (by norm_num)
 
@@ -1246,10 +1194,7 @@ theorem erratum_eq3_12_counterexample :
           -(12 + 3 * (1 / Real.cosh (Real.sqrt 1 / 2 * ξ)) ^ 2) := by ring
       rw [h1]; exact neg_ne_zero.mpr (by positivity)
     have hTrue := kdvWeierstrassSol4_isKdVLocalSol (p := 1) (q := -1) (ω := 1) (ε := 1)
-      (by norm_num) (by norm_num) isOpen_univ hw_ode
-      (fun ξ _ ↦ by
-        have h := sech_pq_nonzero (p := 1) (q := -1) (by norm_num) ξ
-        convert h using 3; norm_num) hdenC
+      (by norm_num) (by norm_num) isOpen_univ hw_ode hdenC
     let w := degenerateWeierstrassSech 1
     let a : ℝ :=
       24 * (-1) * (1 ^ 4 * (-1) + 1 * 1 ^ 3 - 12 * 1 ^ 2 * (-1) + 12 * 1 * 1 - 72 * (-1))

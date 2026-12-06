@@ -29,41 +29,41 @@ Bernoulli random variables* (`arXiv:2210.12861v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.12861».shiftedGridPoint_eq_div` and
-  `Papers.«arxiv-2210.12861».hasLaw_shiftedGridPoint`: exact evaluation and stratified subinterval
+* `Papers.arxiv_2210_12861.shiftedGridPoint_eq_div` and
+  `Papers.arxiv_2210_12861.hasLaw_shiftedGridPoint`: exact evaluation and stratified subinterval
   law `Unif([i/n, (i+1)/n])` of the `i`-th shifted-grid point `U_i = ((i + U) / n) mod 1`.
-* `Papers.«arxiv-2210.12861».integral_shiftedGrid_average`: exact stratified Riemann-sum identity
+* `Papers.arxiv_2210_12861.integral_shiftedGrid_average`: exact stratified Riemann-sum identity
   `𝔼[(1 / n) ∑_{i < n} g(U_i)] = 𝔼[g(U)]` for `U ~ Unif([0, 1])`.
-* `Papers.«arxiv-2210.12861».integral_shiftedGridUnbiasedEstimator_given_M`,
-  `Papers.«arxiv-2210.12861».unbiased_shiftedGridUnbiasedEstimator`,
-  `Papers.«arxiv-2210.12861».integral_shiftedGridUnbiasedEstimator_eq`, and
-  `Papers.«arxiv-2210.12861».exists_shiftedGridUnbiasedEstimator_witness`: conditional expectation
+* `Papers.arxiv_2210_12861.integral_shiftedGridUnbiasedEstimator_given_M`,
+  `Papers.arxiv_2210_12861.unbiased_shiftedGridUnbiasedEstimator`,
+  `Papers.arxiv_2210_12861.integral_shiftedGridUnbiasedEstimator_eq`, and
+  `Papers.arxiv_2210_12861.exists_shiftedGridUnbiasedEstimator_witness`: conditional expectation
   `(k - 1) / (M - 1)` given `M ≥ 2`, exact unconditional unbiasedness `𝔼[p̂_unb] = p` both as a
   mixture sum and as an expectation over independent `M ~ NegBin(k, p)` and `U ~ Unif([0, 1])`,
   and a joint probability-space witness.
-* `Papers.«arxiv-2210.12861».shiftedGridUnbiasedEstimator_div_gbasEstimator`,
-  `Papers.«arxiv-2210.12861».strictAntiOn_unbiasedToBiasedRatio`,
-  `Papers.«arxiv-2210.12861».unbiasedToBiasedRatio_rel_error_le_endpoints`, and
-  `Papers.«arxiv-2210.12861».prob_unbiasedToBiasedRatio_rel_error_le`: ratio formula
+* `Papers.arxiv_2210_12861.shiftedGridUnbiasedEstimator_div_gbasEstimator`,
+  `Papers.arxiv_2210_12861.strictAntiOn_unbiasedToBiasedRatio`,
+  `Papers.arxiv_2210_12861.unbiasedToBiasedRatio_rel_error_le_endpoints`, and
+  `Papers.arxiv_2210_12861.prob_unbiasedToBiasedRatio_rel_error_le`: ratio formula
   `r = p̂_unb / p̂_b`, strict anti-monotonicity in `U`, and `1 - δ₁` relative error bound.
 
 ## Source correspondence
 
-* Section 3 (`arXiv:2210.12861v1`, eqs. (21)–(24)): `shiftedGridPoint_eq_div`,
+* Section 3 (`arXiv:2210.12861v1`, eqs. (18)–(22)): `shiftedGridPoint_eq_div`,
   `hasLaw_shiftedGridPoint`, `integral_shiftedGrid_average`,
   `integral_shiftedGridUnbiasedEstimator_given_M`, `unbiased_shiftedGridUnbiasedEstimator`,
   `integral_shiftedGridUnbiasedEstimator_eq`, `exists_shiftedGridUnbiasedEstimator_witness`.
-* Section 3.1 (`arXiv:2210.12861v1`, eq. (25) & Table 2):
+* Section 3.1 (`arXiv:2210.12861v1`, eq. (23) & Table 2):
   `shiftedGridUnbiasedEstimator_div_gbasEstimator`, `strictAntiOn_unbiasedToBiasedRatio`,
   `unbiasedToBiasedRatio_rel_error_le_endpoints`, `prob_unbiasedToBiasedRatio_rel_error_le`.
 
 ## Formalization notes
 
-In `arXiv:2210.12861v1`, §3 states that each individual shifted-grid point
+In `arXiv:2210.12861v1`, §3 (eq. (18) & L466–L470) states that each individual shifted-grid point
 `U_i = ((i - 1 + U)/n) mod 1` is `Unif([0, 1])` (and each `p̂_i` is individually unbiased), whereas
 `U_i ~ Unif([(i-1)/n, i/n])`; as proved in `integral_shiftedGrid_average` and
 `integral_shiftedGridUnbiasedEstimator_eq`, the sample average `p̂_unb = (1 / n) ∑_{i=1}^n p̂_i` is
-nevertheless strictly unbiased (see `Papers/arxiv-2210.12861/README.md`, `## Formalization Notes`).
+nevertheless strictly unbiased (see `README.md`, `## Formalization Notes`).
 -/
 
 public section
@@ -377,7 +377,7 @@ theorem integral_shiftedGridUnbiasedEstimator_given_M {k n : ℕ} {M : ℝ} (hn 
     rw [heq, MeasureTheory.integral_const_mul]
   rw [hconst, hgrid, hq_int_eq, hinv_int, div_eq_mul_inv]
 
-/-- **Exact Unbiasedness of `p̂_unb` (`arXiv:2210.12861v1`, eq. (24))**: For `k ≥ 2`, `n ≥ 1`, and
+/-- **Exact Unbiasedness of `p̂_unb` (`arXiv:2210.12861v1`, eq. (22))**: For `k ≥ 2`, `n ≥ 1`, and
 `0 < p ≤ 1`, averaging the conditional expectation `𝔼[p̂_unb | M = m]` against `M ~ NegBin(k, p)`
 yields `p`:
 `∑_{m=0}^∞ ℙ(M = m) 𝔼[p̂_unb | M = m] = p`. -/
@@ -521,7 +521,7 @@ theorem unbiased_shiftedGridUnbiasedEstimator {k n : ℕ} (hk : 2 ≤ k) (hn : 1
   simp_rw [hbinom_term]
   rw [tsum_mul_left, hsum_k1, mul_one]
 
-/-- **Random-variable unbiasedness of `p̂_unb` (`arXiv:2210.12861v1`, eq. (24))**: For `k ≥ 2`,
+/-- **Random-variable unbiasedness of `p̂_unb` (`arXiv:2210.12861v1`, eq. (22))**: For `k ≥ 2`,
 `n ≥ 1`, `0 < p ≤ 1`, and independent random variables `M ~ NegBin(k, p)` and
 `U ~ Unif([0, 1])` on a probability space `(Ω, P)`,
 `𝔼[shiftedGridUnbiasedEstimator k n M U] = p`. -/
@@ -626,7 +626,7 @@ theorem exists_shiftedGridUnbiasedEstimator_witness {k n : ℕ} (hk : 2 ≤ k) (
 
 /-! ### Ratio `r = p̂_unb / p̂_b` and Quantile Concentration Bound -/
 
-/-- Exact ratio identity (`arXiv:2210.12861v1`, eq. (25)): for `k ≥ 2`,
+/-- Exact ratio identity (`arXiv:2210.12861v1`, eq. (23)): for `k ≥ 2`,
 `p̂_unb / p̂_b = M * (1 / n) * ∑_{i=0}^{n-1} 1 / F⁻¹_{[G | M]}(U_i)`. -/
 theorem shiftedGridUnbiasedEstimator_div_gbasEstimator {k n : ℕ} (hk : 2 ≤ k) {M : ℝ}
     (hM : 0 < M) (u : ℝ) :

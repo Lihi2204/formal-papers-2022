@@ -44,7 +44,7 @@ Compiled source `Paper_Daniel_Collin.tex` (`arXiv:2202.01772`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_01772
 
@@ -77,12 +77,14 @@ structure GrowInvariant (D : Digraph V) (r : V) (edgeList : List (V × V))
     isDescendant ET z a.1 → ¬ isDescendant ET z b.1 → F.idxOf a < F.idxOf b
 
 /-- Digraph induced by a finite arc set `E : Finset (V × V)`. -/
+@[nolint defsWithUnderscore]
 def digraphOfEdgeSet (E : Finset (V × V)) : Digraph V where
   Adj a b := (a, b) ∈ E
 
 omit [DecidableEq V] in
 private theorem isDescendant_mono {L₁ L₂ : Finset (V × V)} (h : L₁ ⊆ L₂) {x y : V}
     (hd : isDescendant L₁ x y) : isDescendant L₂ x y := by
+  rw [isDescendant_iff] at hd ⊢
   induction hd with
   | refl => exact Relation.ReflTransGen.refl
   | tail _ hab ih => exact ih.tail (h hab)
@@ -141,6 +143,7 @@ private theorem isDescendant_insert_of_new_leaf {VT : Finset V} {ET : Finset (V 
   · by_cases hxe : x = e.2
     · exact Or.inr hxe
     · refine Or.inl fun hdesc ↦ hxe ?_
+      rw [isDescendant_iff] at hdesc
       rcases Relation.reflTransGen_iff_eq_or_transGen.mp hdesc with rfl | htr
       · rfl
       · exfalso
@@ -158,6 +161,7 @@ private theorem isDescendant_insert_of_new_leaf {VT : Finset V} {ET : Finset (V 
     · intro hdesc
       have haux : ∀ w : V, isDescendant (insert e ET) z w → w ∈ VT → isDescendant ET z w := by
         intro w hrt
+        rw [isDescendant_iff] at hrt ⊢
         induction hrt with
         | refl => intro _; exact Relation.ReflTransGen.refl
         | @tail a b _ hab ih =>
@@ -176,6 +180,7 @@ private theorem isDescendant_insert_eq_v_imp {VT : Finset V} {ET : Finset (V × 
     isDescendant ET z e.1 := by
   have haux : ∀ w : V, isDescendant (insert e ET) z w → w = e.2 → isDescendant ET z e.1 := by
     intro w hrt
+    rw [isDescendant_iff] at hrt
     induction hrt with
     | refl => intro hzv; exact (he2 (hzv ▸ hzVT)).elim
     | @tail a b hza hab _ =>
@@ -183,7 +188,8 @@ private theorem isDescendant_insert_eq_v_imp {VT : Finset V} {ET : Finset (V × 
       rcases Finset.mem_insert.mp hab with hab_eq | hab_ET
       · have ha_eq : a = e.1 := congrArg Prod.fst hab_eq
         subst ha_eq
-        exact ((isDescendant_insert_of_new_leaf he1 he2 hET_verts).2 z hzVT e.1 he1).mp hza
+        exact ((isDescendant_insert_of_new_leaf he1 he2 hET_verts).2 z hzVT e.1 he1).mp
+          ((isDescendant_iff _ z e.1).mpr hza)
       · exact (he2 (hbv ▸ (hET_verts (a, b) hab_ET).2)).elim
   exact haux e.2 hdesc rfl
 
@@ -254,9 +260,11 @@ private theorem growInvariant_step {D : Digraph V} {r : V} {edgeList : List (V �
       exact inv.ET_inDegree_ne w hwVT hwr
   · intro w hwVT'
     rcases Finset.mem_insert.mp hwVT' with rfl | hwVT
-    · exact (isDescendant_mono (Finset.subset_insert e ET)
-        (inv.ET_reachable e.1 he1)).tail (Finset.mem_insert_self e ET)
-    · exact isDescendant_mono (Finset.subset_insert e ET) (inv.ET_reachable w hwVT)
+    · exact ((isDescendant_iff ..).mp (isDescendant_mono (Finset.subset_insert e ET)
+        ((isDescendant_iff ..).mpr (inv.ET_reachable e.1 he1)))).tail
+          (Finset.mem_insert_self e ET)
+    · exact (isDescendant_iff ..).mp (isDescendant_mono (Finset.subset_insert e ET)
+        ((isDescendant_iff ..).mpr (inv.ET_reachable w hwVT)))
   · rw [List.nodup_append]
     refine ⟨inv.edgeList_nodup.filter _, hF_rest_nodup.filter _, fun a ha1 b hb2 hab ↦ ?_⟩
     subst hab
@@ -321,8 +329,10 @@ private theorem growInvariant_step {D : Digraph V} {r : V} {edgeList : List (V �
           intro hb_new
           simp only [F_new, List.mem_filter, decide_eq_true_eq] at hb_new
           have hzb : isDescendant ET' z b.1 :=
-            hb_new.2.2.1.symm ▸ (isDescendant_mono (Finset.subset_insert e ET) hvu).tail
-              (Finset.mem_insert_self e ET)
+            hb_new.2.2.1.symm ▸ (isDescendant_iff ET' z v).mpr
+              (((isDescendant_iff ET' z e.1).mp
+                (isDescendant_mono (Finset.subset_insert e ET) hvu)).tail
+                  (Finset.mem_insert_self e ET))
           exact hnb hzb
         have hidx_a : (F_new ++ F_filtered).idxOf a < F_new.length := by
           have ha_mem : a ∈ F_new := by
@@ -352,8 +362,10 @@ private theorem growInvariant_step {D : Digraph V} {r : V} {edgeList : List (V �
           have hne_ET : ¬ isDescendant ET z e.1 := by
             intro hze1
             have hzb : isDescendant ET' z b.1 :=
-              hb1.2.2.1.symm ▸ (isDescendant_mono (Finset.subset_insert e ET) hze1).tail
-                (Finset.mem_insert_self e ET)
+              hb1.2.2.1.symm ▸ (isDescendant_iff ET' z v).mpr
+                (((isDescendant_iff ET' z e.1).mp
+                  (isDescendant_mono (Finset.subset_insert e ET) hze1)).tail
+                    (Finset.mem_insert_self e ET))
             exact hnb hzb
           have hlt0 := inv.F_dfs hzVT haF heF hda_ET hne_ET
           rw [List.idxOf_cons_self] at hlt0
@@ -435,6 +447,7 @@ private theorem notMem_VT_of_descendant_of_notMem [Finite V] {D : Digraph V} {r 
     (hB : IsSpanningArborescence D r B)
     {z y : V} (hz_not : z ∉ VT) (hzy : isDescendant B z y) : y ∉ VT := by
   have hB_props := (isSpanningArborescence_iff_inDegree_and_reachable D r B).mp hB
+  rw [isDescendant_iff] at hzy
   induction hzy with
   | refl => exact hz_not
   | @tail a b _ hab ih =>
@@ -470,6 +483,7 @@ private theorem descendant_from_VT_imp_descendant_u [Finite V] {D : Digraph V} {
     have haux : ∀ w : V, isDescendant B z w → w ∉ VT →
         ∃ w₁ w₂ : V, (w₁, w₂) ∈ B ∧ isDescendant ET z w₁ ∧ w₁ ∈ VT ∧ w₂ ∉ VT := by
       intro w hrt
+      rw [isDescendant_iff] at hrt
       induction hrt with
       | refl => intro hz_not; exact (hz_not hzVT).elim
       | @tail a b hza hab ih =>
@@ -478,6 +492,7 @@ private theorem descendant_from_VT_imp_descendant_u [Finite V] {D : Digraph V} {
         · have hza_ET : isDescendant ET z a := by
             have haux2 : ∀ u : V, isDescendant B z u → u ∈ VT → isDescendant ET z u := by
               intro u hrt2
+              rw [isDescendant_iff] at hrt2 ⊢
               induction hrt2 with
               | refl => intro _; exact Relation.ReflTransGen.refl
               | @tail c d _ hcd ih2 =>
@@ -496,7 +511,7 @@ private theorem descendant_from_VT_imp_descendant_u [Finite V] {D : Digraph V} {
                   rw [← heq] at hmem
                   exact (Finset.mem_filter.mp hmem).1
                 exact (ih2 (inv.ET_verts (c, d) hcd_ET).1).tail hcd_ET
-            exact haux2 a hza haVT
+            exact haux2 a ((isDescendant_iff B z a).mpr hza) haVT
           exact ⟨a, b, hab, hza_ET, haVT, hb_not⟩
         · exact ih haVT
     exact haux e.2 hze2 he2
@@ -664,7 +679,7 @@ theorem growAux_spec [Fintype V] {D : Digraph V} {r : V} {edgeList : List (V × 
               have he_ne_e₀ : e ≠ e₀ := fun heq ↦ by
                 have heB' : e ∈ E' := hBE' (heq ▸ he₀B)
                 exact (Finset.mem_erase.mp heB').1 rfl
-              have hnd_e1 : isNondescendant B v e.1 := fun hdesc ↦
+              have hnd_e1 : isNondescendant B v e.1 := (isNondescendant_iff B v e.1).mpr fun hdesc ↦
                 notMem_VT_of_descendant_of_notMem hET_B inv.ET_verts inv.ET_inDegree_ne
                   hB he2 hdesc he1
               have hB_DE : IsSpanningArborescence (digraphOfEdgeSet E) r B :=
@@ -715,7 +730,8 @@ theorem growAux_spec [Fintype V] {D : Digraph V} {r : V} {edgeList : List (V × 
                 rw [deleteArc_digraphOfEdgeSet]
                 exact (isSpanningArborescence_digraphOfEdgeSet_iff
                   (fun a ha ↦ inv.E_sub_D a (Finset.mem_of_mem_erase ha)) r B).mpr ⟨hBE', hB⟩
-              exact hbridge.2.2 ⟨B, hB_del⟩
+              exact ((isBridgeFor_def (digraphOfEdgeSet E) r e).mp hbridge).2.2
+                ((isRootedAt_iff _ r).mpr ⟨B, hB_del⟩)
           split_ifs with hcont
           · have hrel₂ : Prod.Lex (· < ·) (· < ·)
                 (Fintype.card V - VT.card, F_rest.length)
@@ -809,7 +825,7 @@ theorem growAux_spec [Fintype V] {D : Digraph V} {r : V} {edgeList : List (V × 
                   have hze1 : isDescendant L₂ z e.1 :=
                     descendant_from_VT_imp_descendant_u inv hET_L₂ hL₂E' hL₂_arb hzVT (hxy2 ▸ hzy)
                   have hxy1 : x = e.1 := congrArg Prod.fst hxye
-                  exact hnx (hxy1 ▸ hze1)
+                  exact ((isNondescendant_iff L₂ z x).mp hnx) (hxy1 ▸ hze1)
                 · have hxyE' : (x, y) ∈ E' := Finset.mem_erase.mpr ⟨hxye, hxyE⟩
                   exact hclosed₂_VT z hzVT hxyE' hnx hzy
           · have hcont_false :
@@ -836,14 +852,16 @@ theorem growAux_spec [Fintype V] {D : Digraph V} {r : V} {edgeList : List (V × 
                   have hB_props :=
                     (isSpanningArborescence_iff_inDegree_and_reachable D r B_last).mp hL₁_arb
                   have hvr : v ≠ r := fun hvr ↦ he2 (hvr ▸ inv.r_mem_VT)
-                  rcases Relation.reflTransGen_iff_eq_or_transGen.mp hzy with rfl | htr
+                  rcases Relation.reflTransGen_iff_eq_or_transGen.mp
+                      ((isDescendant_iff B_last z v).mp hzy) with rfl | htr
                   · exact (he2 hzVT).elim
                   · have hex_pred : ∀ w, Relation.TransGen (fun a b ↦ (a, b) ∈ B_last) z w →
                         ∃ a, isDescendant B_last z a ∧ (a, w) ∈ B_last := by
                       intro w htr'
                       induction htr' with
-                      | single hav => exact ⟨z, Relation.ReflTransGen.refl, hav⟩
-                      | @tail a _ hza hav _ => exact ⟨a, hza.to_reflTransGen, hav⟩
+                      | single hav => exact ⟨z, isDescendant_self B_last z, hav⟩
+                      | @tail a _ hza hav _ =>
+                        exact ⟨a, (isDescendant_iff B_last z a).mpr hza.to_reflTransGen, hav⟩
                     obtain ⟨a, hza, hav⟩ := hex_pred v htr
                     have h1 := hB_props.2.2.1 v hvr
                     rw [Finset.card_eq_one] at h1
@@ -854,10 +872,16 @@ theorem growAux_spec [Fintype V] {D : Digraph V} {r : V} {edgeList : List (V × 
                       (he₀ ▸ Finset.mem_filter.mpr ⟨heL₁, rfl⟩)
                     have ha_eq : a = e.1 := congrArg Prod.fst (h_av.trans h_e.symm)
                     exact ha_eq ▸ hza
-                have hxe1 : x ≠ e.1 := fun hxe1 ↦ hnx (hxe1 ▸ hze1)
+                have hxe1 : x ≠ e.1 := fun hxe1 ↦
+                  ((isNondescendant_iff B_last z x).mp hnx) (hxe1 ▸ hze1)
                 have hxv_ne_e : (x, v) ≠ e := fun hae ↦ hxe1 (congrArg Prod.fst hae)
                 have hxvE' : (x, v) ∈ E' := Finset.mem_erase.mpr ⟨hxv_ne_e, hxyE⟩
-                have hxv_not_desc : isNondescendant B_last v x := fun hvx ↦ hnx (hzy.trans hvx)
+                have hxv_not_desc : isNondescendant B_last v x :=
+                  (isNondescendant_iff B_last v x).mpr fun hvx ↦
+                    ((isNondescendant_iff B_last z x).mp hnx)
+                      ((isDescendant_iff B_last z x).mpr
+                        (((isDescendant_iff B_last z v).mp hzy).trans
+                          ((isDescendant_iff B_last v x).mp hvx)))
                 have htrue : hasNondescendantEdge E' B_last v = true :=
                   (hasNondescendantEdge_eq_true_iff E' B_last v).mpr ⟨x, hxvE', hxv_not_desc⟩
                 rw [hcont_false] at htrue
@@ -919,7 +943,8 @@ theorem enumSpanningTreesOfList_spec [Fintype V] (D : Digraph V) [DecidableRel D
     exact (hsound B hB).2.2
   · intro hB
     refine hcomp B (Finset.empty_subset _) (fun a ha ↦ ?_) hB
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ a, hB.1 a ha⟩
+    exact Finset.mem_filter.mpr
+      ⟨Finset.mem_univ a, ((isSpanningArborescence_def D r B).mp hB).1 a ha⟩
 
 /-- **Duplicate-freeness of Algorithm 2 (, list-parameterized variant)**:
 `enumSpanningTreesOfList D edgeList r` emits each spanning arborescence at most once (`Nodup`). -/

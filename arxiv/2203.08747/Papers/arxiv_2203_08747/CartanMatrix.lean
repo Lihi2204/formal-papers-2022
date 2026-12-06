@@ -83,25 +83,23 @@ generalized Cartan matrix `K` admitting a symmetrizer factorization `Kᵀ = diag
 
 ## Source correspondence
 
-- Section 1 (`\eqref{41}`, `\eqref{33}`, `\eqref{43}`, `\eqref{44}`, `\eqref{45}`, `\eqref{46}`,
-  `\eqref{47}`): `Matrix.IsCartanDecomposition`, `Matrix.sAlpha`, `Matrix.rowSumInvKT`,
-  `Matrix.criticalThresholdDenom`, `Matrix.criticalThresholdNum`.
-- Section 3 (`\eqref{510}`, `\eqref{57}`, `\eqref{518}`, `\eqref{517}`, `\eqref{4.7}`):
+- Section 1 (`Eqs. (1.2)–(1.8)`): `Matrix.IsCartanDecomposition`, `Matrix.sAlpha`,
+  `Matrix.rowSumInvKT`, `Matrix.criticalThresholdDenom`, `Matrix.criticalThresholdNum`.
+- Section 3 (`Eqs. (3.5), (3.8), (3.13), (3.14), (3.7)`):
   `Matrix.tildeK`, `Matrix.matrixA`, `Matrix.matrixQ`, `Matrix.sourceVecB`,
   `Matrix.inv_KT_mulVec_one`, `Matrix.one_dotProduct_matrixQ_one`,
   `Matrix.one_dotProduct_sourceVecB`.
-- Section 4 (`\eqref{62}`, `\eqref{63}`, `\eqref{715}`, `\eqref{457}`, `\eqref{459}`,
-  ): `Matrix.tildeSMat`, `Matrix.tildeQMat`, `Matrix.posDef_tildeQMat`,
-  `Matrix.inv_matrixQ_apply_pos`, `Matrix.inv_matrixQ_mulVec_div`,
-  `Matrix.continuousAt_inv_tildeQMat_const`, `Matrix.minEigenvalueA`,
-  `Matrix.minEigenvalueA_mul_sum_sq_le`.
+- Section 4 (`Eqs. (4.7), (4.8), (4.25), (4.58), (4.60)`): `Matrix.tildeSMat`,
+  `Matrix.tildeQMat`, `Matrix.posDef_tildeQMat`, `Matrix.inv_matrixQ_apply_pos`,
+  `Matrix.inv_matrixQ_mulVec_div`, `Matrix.continuousAt_inv_tildeQMat_const`,
+  `Matrix.minEigenvalueA`, `Matrix.minEigenvalueA_mul_sum_sq_le`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08747
 
@@ -114,7 +112,7 @@ open scoped Matrix
 into a diagonal matrix with strictly positive entries `P` and a positive definite matrix `S` with
 strictly positive diagonal entries, nonpositive off-diagonal entries, and entrywise strictly
 positive inverse `S⁻¹`. -/
-def IsCartanDecomposition {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
+@[expose] def IsCartanDecomposition {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
     (S : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   Kᵀ = Matrix.diagonal P * S ∧
     (∀ i, 0 < P i) ∧
@@ -256,7 +254,7 @@ end InverseFormulas
 
 /-- Sign-normalized entry `α_{ij}` of `S`, equal to `S_{ii}` on the diagonal and `-S_{ij}` off the
 diagonal so that `S` has diagonal `α_{ii}` and off-diagonal `-α_{ij}`. -/
-def sAlpha {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) : ℝ :=
+@[expose] def sAlpha {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) : ℝ :=
   if i = j then S i i else -S i j
 
 theorem sAlpha_def {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) :
@@ -311,7 +309,7 @@ end IsCartanDecomposition
 /-! ### Row sums `R_i` of `(Kᵀ)⁻¹` and the rescaled matrix `\tilde{K}` -/
 
 /-- Row sum `R_i = ∑_j ((Kᵀ)⁻¹)_{ij}` of the inverse transpose of `K`. -/
-noncomputable def rowSumInvKT {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) : ℝ :=
+@[expose] noncomputable def rowSumInvKT {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) : ℝ :=
   ∑ j : Fin n, (Kᵀ)⁻¹ i j
 
 theorem rowSumInvKT_def {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
@@ -347,7 +345,8 @@ theorem KT_mulVec_rowSumInvKT {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ} {P : Fi
 
 /-- Rescaled Cartan matrix `\tilde{K} = Kᵀ \mathrm{diag}(R)` obtained after translating the vortex
 potentials by `\ln R_i`. -/
-noncomputable def tildeK {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] noncomputable def tildeK {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix (Fin n) (Fin n) ℝ :=
   Kᵀ * Matrix.diagonal (rowSumInvKT K)
 
 theorem tildeK_def {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) :
@@ -378,7 +377,7 @@ theorem tildeK_mulVec_one {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ} {P : Fin n 
 
 /-- Auxiliary matrix `A = \mathrm{diag}(P⁻¹) S⁻¹ \mathrm{diag}(P⁻¹)` weighting the Dirichlet energy
 in the variational formulation. -/
-noncomputable def matrixA {n : ℕ} (P : Fin n → ℝ) (S : Matrix (Fin n) (Fin n) ℝ) :
+@[expose] noncomputable def matrixA {n : ℕ} (P : Fin n → ℝ) (S : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal P⁻¹ * S⁻¹ * Matrix.diagonal P⁻¹
 
@@ -445,7 +444,8 @@ theorem matrixA_mul_tildeK {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ} {P : Fin n
 
 /-- Auxiliary matrix `Q = \mathrm{diag}(R) S \mathrm{diag}(R)` governing the nonlinear potential
 term of the variational functional. -/
-noncomputable def matrixQ {n : ℕ} (K S : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] noncomputable def matrixQ {n : ℕ} (K S : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal (rowSumInvKT K) * S * Matrix.diagonal (rowSumInvKT K)
 
 theorem matrixQ_def {n : ℕ} (K S : Matrix (Fin n) (Fin n) ℝ) :
@@ -563,7 +563,7 @@ end MatrixQFormulas
 
 /-- Transformed vortex source vector `b = 4π A N` for componentwise vortex counts `N : Fin n → ℕ`.
 -/
-noncomputable def sourceVecB {n : ℕ} (P : Fin n → ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def sourceVecB {n : ℕ} (P : Fin n → ℝ) (S : Matrix (Fin n) (Fin n) ℝ)
     (N : Fin n → ℕ) : Fin n → ℝ :=
   (4 * Real.pi) • (matrixA P S).mulVec (fun j ↦ (N j : ℝ))
 
@@ -609,7 +609,7 @@ theorem one_dotProduct_sourceVecB {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ} {P 
   rw [matrixA_apply_eq_inv_P_mul_inv_K hK i j]
 
 /-- Denominator `∑_i ∑_j P_i⁻¹ (K⁻¹)_{ji}` of the critical coupling threshold `λ₀`. -/
-noncomputable def criticalThresholdDenom {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def criticalThresholdDenom {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ)
     (P : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin n, (P i)⁻¹ * K⁻¹ j i
 
@@ -618,8 +618,8 @@ theorem criticalThresholdDenom_def {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) (P
   rfl
 
 /-- Numerator `∑_i ∑_j P_i⁻¹ (K⁻¹)_{ji} N_j` of the critical coupling threshold `λ₀`. -/
-noncomputable def criticalThresholdNum {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
-    (N : Fin n → ℕ) : ℝ :=
+@[expose] noncomputable def criticalThresholdNum {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ)
+    (P : Fin n → ℝ) (N : Fin n → ℕ) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin n, (P i)⁻¹ * K⁻¹ j i * (N j : ℝ)
 
 theorem criticalThresholdNum_def {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
@@ -668,7 +668,7 @@ theorem criticalThresholdNum_pos {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ} {P :
 
 /-- Entrywise (Hadamard) product `\tilde{S}_{ij} = S_{ij} a_{ij}` weighting `S` by a moment matrix
 `a`. -/
-def tildeSMat {n : ℕ} (S a : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] def tildeSMat {n : ℕ} (S a : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ S i j * a i j
 
 theorem tildeSMat_def {n : ℕ} (S a : Matrix (Fin n) (Fin n) ℝ) :
@@ -682,7 +682,7 @@ theorem tildeSMat_apply {n : ℕ} (S a : Matrix (Fin n) (Fin n) ℝ) (i j : Fin 
 
 /-- Weighted quadratic matrix `\tilde{Q} = \mathrm{diag}(R) \tilde{S} \mathrm{diag}(R)` governing
 the mean-zero / constant-mode decomposition of the constraint equations. -/
-noncomputable def tildeQMat {n : ℕ} (K S a : Matrix (Fin n) (Fin n) ℝ) :
+@[expose] noncomputable def tildeQMat {n : ℕ} (K S a : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal (rowSumInvKT K) * tildeSMat S a * Matrix.diagonal (rowSumInvKT K)
 
@@ -820,7 +820,7 @@ theorem eventually_inv_tildeQMat_lt_gt {n : ℕ} {K : Matrix (Fin n) (Fin n) ℝ
 /-! ### Coercivity eigenvalue bound for `matrixA` -/
 
 /-- Smallest eigenvalue `γ > 0` of the positive definite matrix `matrixA P S` for `0 < n`. -/
-noncomputable def minEigenvalueA {n : ℕ} (hn : 0 < n) {K : Matrix (Fin n) (Fin n) ℝ}
+@[expose] noncomputable def minEigenvalueA {n : ℕ} (hn : 0 < n) {K : Matrix (Fin n) (Fin n) ℝ}
     {P : Fin n → ℝ} {S : Matrix (Fin n) (Fin n) ℝ} (hK : IsCartanDecomposition K P S) : ℝ :=
   Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩)
     hK.posDef_matrixA.isHermitian.eigenvalues
@@ -914,7 +914,7 @@ theorem minEigenvalueA_mul_sum_sq_le {n : ℕ} (hn : 0 < n) {K : Matrix (Fin n) 
 /-! ### Concrete Cartan matrix witnesses (`A₁` and non-symmetric `B₂`) -/
 
 /-- Rank-1 Cartan matrix `(2)` of the simple Lie algebra `\mathfrak{sl}_2` (type `A₁`). -/
-def cartanA1 : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ 2
+@[expose] def cartanA1 : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ 2
 
 theorem cartanA1_def : cartanA1 = Matrix.of fun _ _ ↦ 2 := rfl
 
@@ -934,18 +934,18 @@ theorem isCartanDecomposition_cartanA1 :
 
 /-- Rank-2 non-symmetric Cartan matrix `[[2, -2], [-1, 2]]` of the simple Lie algebra
 `\mathfrak{so}_5` (type `B₂`). -/
-def cartanB2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![2, -2], ![-1, 2]]
+@[expose] def cartanB2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![2, -2], ![-1, 2]]
 
 theorem cartanB2_def : cartanB2 = Matrix.of ![![2, -2], ![-1, 2]] := rfl
 
 /-- Diagonal symmetrizing weights `P = (1, 2)` for the non-symmetric Cartan matrix `cartanB2`. -/
-def diagPB2 : Fin 2 → ℝ := ![1, 2]
+@[expose] def diagPB2 : Fin 2 → ℝ := ![1, 2]
 
 theorem diagPB2_def : diagPB2 = ![1, 2] := rfl
 
 /-- Symmetric positive-definite factor `S = [[2, -1], [-1, 1]]` satisfying
 `cartanB2ᵀ = \mathrm{diag}(diagPB2) * symSB2`. -/
-def symSB2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![2, -1], ![-1, 1]]
+@[expose] def symSB2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![2, -1], ![-1, 1]]
 
 theorem symSB2_def : symSB2 = Matrix.of ![![2, -1], ![-1, 1]] := rfl
 

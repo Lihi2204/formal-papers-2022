@@ -27,7 +27,7 @@ import TauCeti.Combinatorics.Graph.Connectivity.Bridge.OfSimpleGraph
 Formalization of the Appendix A.1 cycle and cut bounds, the Appendix A.1–A.2 cut-equality bridge
 criterion and vertex-incident component cuts, and the §4.2.1 / Appendix D.1 combinatorial
 curvature (both tree/forest and closed surface embedding Gauss–Bonnet) and expected combinatorial
-curvature theorem (Formula (7)) of Devriendt & Lambiotte,
+curvature theorem (Equation (8)) of Devriendt & Lambiotte,
 *Discrete curvature on graphs from the effective resistance* (`main_arXiv.tex`,
 `arXiv:2201.06385v3`).
 
@@ -45,7 +45,7 @@ curvature theorem (Formula (7)) of Devriendt & Lambiotte,
   `Papers.arxiv_2201_06385.sum_neighbor_relativeResistance_eq_sum_vertexComponentCut`,
   `Papers.arxiv_2201_06385.one_le_sum_vertexComponentCut_relativeResistanceSym2`,
   `Papers.arxiv_2201_06385.sum_vertexComponentCut_relativeResistanceSym2_eq_one_iff`.
-- **Combinatorial curvature & Formula (7)**:
+- **Combinatorial curvature & Equation (8)**:
   `Papers.arxiv_2201_06385.treeEdgeCombCurvature`,
   `Papers.arxiv_2201_06385.treeCombCurvature`,
   `Papers.arxiv_2201_06385.nodeCurvature_eq_treeCombCurvature_of_isAcyclic`,
@@ -716,7 +716,7 @@ theorem sum_vertexComponentCut_relativeResistanceSym2_eq_one_iff [Fintype V] (G 
 
 end CycleAndCutBounds
 
-/-! ### 2. Combinatorial Curvature, Gauss–Bonnet, and Formula (7) (§4.2.1 & Appendix D.1) -/
+/-! ### 2. Combinatorial Curvature, Gauss–Bonnet, and Equation (8) (§4.2.1 & Appendix D.1) -/
 
 section CombinatorialCurvature
 
@@ -1484,6 +1484,9 @@ theorem exists_weighted_fin4_cutEquality_and_forest_witness :
       fun i ↦ nodeCurvature_eq_expected_forestEdgeCombCurvature G hw_pos i⟩
 
 end Witnesses
+
+attribute [nolint defsWithUnderscore]
+  vertexComponentCut surfaceCombCurvature treeEdgeCombCurvature treeCombCurvature
 
 end Papers.arxiv_2201_06385
 

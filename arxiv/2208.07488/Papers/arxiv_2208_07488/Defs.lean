@@ -21,7 +21,7 @@ public import PaperLib.Analysis.ODE.FilippovSignum
 /-!
 # Definitions and Standing Hypotheses for `arXiv:2208.07488`
 
-Formalizes Section 2 (`sec:DefAss`) and Section 4 (`sec:CLRDisc`) definitions of
+Formalizes Section 2 (`sec:DefAss`) and Section 5 (`sec:CLRDisc`) definitions of
 *Kinodynamic Control Systems and Discontinuities in Clearance* (`arXiv:2208.07488`):
 
 - Parameterized control trajectories (`IsParamTraj`), velocity set-valued map

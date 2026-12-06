@@ -41,6 +41,18 @@ All notes below refer exclusively to the compiled source `KCL_review_article.tex
   - Counterexample: `Papers.arxiv_2203_06857.kcl3D_printed_eq_8_5_8_6_sign_counterexample` (`Papers/arxiv_2203_06857/SpatialKCL.lean`), evaluated on the smooth expanding sphere $g_1(\xi_1, \xi_2, t) = 1 + t$, $g_2(\xi_1, \xi_2, t) = (1 + t)\sin\xi_1$, $m(\xi_1, \xi_2, t) = 1$ over $\xi_1 \in [\pi/4, \pi/2]$ at $\xi_2 = 0, t = 0$.
   - Amended definition and equivalence: `Papers.arxiv_2203_06857.SatisfiesKCL3DIntegralOn` and `Papers.arxiv_2203_06857.satisfiesKCL3DIntegralOn_iff_kcl3D` (`Papers/arxiv_2203_06857/SpatialKCL.lean`).
 
+### 4. Explicit Domain, Positivity, Injectivity, and Solenoidal Hypotheses (Sections 7–8)
+
+- **Source location**: `KCL_review_article.tex`, Section 5 (above Eq. (5.6), line 239; lines 256, 312), Section 7 (lines 343–364), and Section 8 (lines 398, 402, 421, 444–448).
+- **Note**: The source text states that there is a one-to-one mapping between $\mathcal{D}_p$ and $\mathcal{D}_r$, treats $g, g_1, g_2, m$ as positive ray/arc-length metrics, and works with smooth wavefront evolutions $\Omega_t$. In the Lean formalization (`planarKCL_eikonal_and_ray_of_injOn`, `kcl3D_and_solenoidal_iff_exists_spatialRayCoordMap`, and `spatialKCL_eikonal_and_ray_of_injOn`), these standard assumptions are stated explicitly:
+  - openness/convexity of the ray-coordinate domain $\mathcal{D}_r$, $C^1$ regularity of the scalar/frame fields, and $C^2$ regularity of the ray-coordinate map $X$;
+  - metric positivity ($g > 0$ in 2-D, $g_1 > 0, g_2 > 0$ in 3-D, and $m > 0$) together with global injectivity (`InjOn X Dr`) to ensure invertibility of the Jacobian and a single-valued inverse $\Psi$ / arrival-time function $T(x) = (\Psi(x))_t$;
+  - in 3-D, exactness of the differential form $d\mathbf{x} = (g_1\mathbf{u})\,d\xi_1 + (g_2\mathbf{v})\,d\xi_2 + (m\mathbf{n})\,dt$ holds if and only if both the 3-D KCL (Eq. (8.7)) and the geometrical solenoidal constraint (Eq. (8.9)) hold (`kcl3D_and_solenoidal_iff_exists_spatialRayCoordMap`), while `kcl3D_geometricalSolenoidal_of_init` proves that imposing Eq. (8.9) at $t = 0$ suffices for it to persist across all $t$.
+
+### 5. Compiled Equation and Theorem Numbering Notes
+
+- In `KCL_review_article.tex`, Section 4 skips four equation-label indices between `(4.3)` and the Euler equations labeled `4.8`–`4.13`, so the compiled manuscript numbers those equations as Eqs. (4.4)–(4.9). Similarly, in Section 7 the equation labeled `6.7` compiles as Eq. (7.1), and Section 7's equivalence result is formatted as an unnumbered section-heading theorem rather than a numbered theorem environment (whereas Section 8's equivalence result is `Theorem 8.1`).
+
 ## Source & Attribution
 
 - **Title**: *System of Kinematical Conservation Laws (KCL) A Review Article*
@@ -49,7 +61,7 @@ All notes below refer exclusively to the compiled source `KCL_review_article.tex
 - **Source**: https://arxiv.org/abs/2203.06857 (`arXiv:2203.06857v1`); arXiv math.AP (2022)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
@@ -60,10 +72,10 @@ This formalization covers the mathematical definitions, equivalences, entropy we
   - Scalar integral conservation balance, conservative and quasilinear/characteristic-speed PDEs, Leibniz and Rankine–Hugoniot jump relations across moving discontinuity curves, Lax shock admissibility, and global existence and time-slice $L^1_{\mathrm{loc}}$ / a.e. uniqueness for $L^\infty$ initial data (`Eqs. (3.1)–(3.5)`, `Definitions 3.1–3.3`, `Theorem 3.4`).
 - **Section 4 (One-dimensional systems of conservation laws and polytropic Euler gasdynamics)**:
   - Integral conservation balance, divergence-form PDE, and Jacobian quasilinear PDE on `EuclideanSpace ℝ (Fin n)` with invertible state Jacobian (`Eqs. (4.1)–(4.3)`).
-  - Conservative polytropic Euler equations $(\rho, q, \rho E)$, quasilinear matrix representation, sound speed $a = \sqrt{\gamma p / \rho}$, exact characteristic polynomial $(X - (q - a))(X - q)(X - (q + a))$ and eigenvectors, forward-facing $3$-shock supersonic/subsonic speed inequalities, and strict specific entropy increase across Rankine–Hugoniot normal shocks (`Eqs. (4.8)–(4.13)`).
+  - Primitive polytropic Euler equations $(\rho, q, p)$, quasilinear matrix representation, sound speed $a = \sqrt{\gamma p / \rho}$, exact characteristic polynomial $(X - (q - a))(X - q)(X - (q + a))$ and eigenvectors, forward-facing $3$-shock supersonic/subsonic speed inequalities, and strict specific entropy increase across Rankine–Hugoniot normal shocks (`Eqs. (4.4)–(4.9)`).
 - **Sections 5–7 (Planar isotropic ray coordinates and 2-D KCL)**:
   - Planar level-set eikonal equation $\varphi_t + m\|\nabla\varphi\| = 0$, ray material derivative, tangential operator, and characteristic ray ODEs (`Eqs. (5.1)–(5.17)`).
-  - Conserved tangential density $(-g\sin\theta, g\cos\theta)$ and ray-velocity flux $(m\cos\theta, m\sin\theta)$, integral and differential 2-D KCL, and local equivalence between 2-D KCL and the eikonal/ray system (`Eqs. (6.1)–(6.3)`, `Eqs. (6.7)`, `(7.2)`, `Theorem 7.1`).
+  - Conserved tangential density $(-g\sin\theta, g\cos\theta)$ and ray-velocity flux $(m\cos\theta, m\sin\theta)$, integral and differential 2-D KCL, and local equivalence between 2-D KCL and the eikonal/ray system (`Eqs. (6.1)–(6.3)`, `Eqs. (7.1)–(7.2)`, Section 7 equivalence theorem).
 - **Section 8 (Spatial isotropic ray coordinates and 3-D KCL)**:
   - Three-dimensional level-set eikonal equation and characteristic ray ODEs with surface tangential gradient $\mathbf{L} = \nabla - \mathbf{n}\langle\mathbf{n}, \nabla\rangle$ (`Eqs. (8.1)–(8.3)`).
   - Three-dimensional ray coordinates, unit normal $\mathbf{n} = (\mathbf{u} \times \mathbf{v}) / \|\mathbf{u} \times \mathbf{v}\|$, conserved density vectors $g_1 \mathbf{u}$ and $g_2 \mathbf{v}$ with ray-velocity flux $m \mathbf{n}$, integral and differential 3-D KCL, geometrical solenoidal constraint $(g_2 \mathbf{v})_{\xi_1} - (g_1 \mathbf{u})_{\xi_2} = 0$ and its automatic preservation in time, and local equivalence between 3-D KCL plus the solenoidal constraint and the 3-D eikonal/ray system (`Eqs. (8.4)–(8.9)`, `Theorem 8.1`).
@@ -77,8 +89,7 @@ This formalization covers the mathematical definitions, equivalences, entropy we
 |:--- |:--- |:--- |
 | Sections 2–3 (`Eqs. (2.1)–(3.5)`) | `Papers/arxiv_2203_06857/ScalarBalanceAndShocks.lean` | `SatisfiesFluidMassBalanceOn`, `satisfiesFluidMassBalanceOn_iff_euler`, `exists_distinct_fluidMassBalance_same_init`, `SatisfiesScalarIntegralBalanceOn`, `satisfiesScalarIntegralBalanceOn_iff_pde`, `SatisfiesLaxShockEntropy`, `SatisfiesScalarJumpRelation`, `IsScalarShockAt`, `hasDerivAt_scalarIntegral_iff_jumpRelation` |
 | Section 3 (`Theorem 3.4`) | `Papers/arxiv_2203_06857/ScalarEntropyWellPosedness.lean` | `SatisfiesGenKruzkovEntropyOn`, `IsGenKruzkovEntropySolution`, `scalarConservation_ivp_exists_unique`, `isScalarShockAt_of_isGenKruzkovEntropySolution_piecewiseC1` |
-| Section 4 (`Eqs. (4.1)–(4.13)`) | `Papers/arxiv_2203_06857/ScalarAndSystemLaws.lean` | `SatisfiesSystemIntegralBalanceOn`, `satisfiesSystemIntegralBalanceOn_iff_pde`, `satisfiesSystemConservationPDEOn_iff_quasilinear`, `polytropicEulerState`, `polytropicEulerMatrix`, `charpoly_polytropicEulerMatrix`, `IsForwardFacingThreeShock`, `polytropicNormalShock_forwardFacing_and_entropy` |
-| Sections 5–7 (`Eqs. (5.1)–(7.2)`, `Theorem 7.1`) | `Papers/arxiv_2203_06857/PlanarKCL.lean` | `SatisfiesPlanarEikonalOn`, `planarEikonal_hasDerivAt_angle_along_ray`, `IsPlanarRayCoordMapOn`, `planarRayCoord_diffKCL`, `SatisfiesKCL2DOn`, `SatisfiesKCL2DIntegralOn`, `satisfiesKCL2DIntegralOn_iff_kcl2D`, `kcl2D_iff_exists_planarRayCoordMap`, `planarKCL_eikonal_and_ray_of_injOn` |
+| Section 4 (`Eqs. (4.1)–(4.9)`) | `Papers/arxiv_2203_06857/ScalarAndSystemLaws.lean` | `SatisfiesSystemIntegralBalanceOn`, `satisfiesSystemIntegralBalanceOn_iff_pde`, `satisfiesSystemConservationPDEOn_iff_quasilinear`, `polytropicEulerState`, `polytropicEulerMatrix`, `charpoly_polytropicEulerMatrix`, `IsForwardFacingThreeShock`, `polytropicNormalShock_forwardFacing_and_entropy` |
+| Sections 5–7 (`Eqs. (5.1)–(7.2)`, Section 7) | `Papers/arxiv_2203_06857/PlanarKCL.lean` | `SatisfiesPlanarEikonalOn`, `planarEikonal_hasDerivAt_angle_along_ray`, `IsPlanarRayCoordMapOn`, `planarRayCoord_diffKCL`, `SatisfiesKCL2DOn`, `SatisfiesKCL2DIntegralOn`, `satisfiesKCL2DIntegralOn_iff_kcl2D`, `kcl2D_iff_exists_planarRayCoordMap`, `planarKCL_eikonal_and_ray_of_injOn` |
 | Section 8 (`Eqs. (8.1)–(8.9)`, `Theorem 8.1`) | `Papers/arxiv_2203_06857/SpatialKCL.lean` | `SatisfiesSpatialEikonalOn`, `spatialEikonal_hasDerivAt_normal_along_ray`, `IsSpatialRayCoordMapOn`, `SatisfiesKCL3DOn`, `SatisfiesKCL3DIntegralOn`, `satisfiesKCL3DIntegralOn_iff_kcl3D`, `SatisfiesGeometricalSolenoidalOn`, `kcl3D_geometricalSolenoidal_of_init`, `kcl3D_and_solenoidal_iff_exists_spatialRayCoordMap`, `spatialKCL_eikonal_and_ray_of_injOn` |
 | Section 9 (`Eqs. (9.1)–(9.2)`) | `Papers/arxiv_2203_06857/PeriodicShockFronts.lean` | `concaveWedgeInitialCurve`, `concaveWedgeLinearRayMap_caustic_overlap`, `planarPeriodicShockInitial`, `planarPeriodicShockMach`, `spatialPeriodicShockInitial`, `spatialPeriodicShockMach` |
-| Umbrella export | `Papers/arxiv_2203_06857.lean` | Re-exports all six modules above under `Papers.arxiv_2203_06857` |

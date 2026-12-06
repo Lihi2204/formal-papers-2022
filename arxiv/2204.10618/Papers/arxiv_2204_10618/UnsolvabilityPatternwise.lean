@@ -39,11 +39,11 @@ contraction (Corollary 8.3).
 ## Source correspondence
 
 * `aap-template.tex` (`arXiv:2204.10618v1`), Section 8:
-  * Theorem 8.1 (, `aap-template.tex:700-733`):
+  * Theorem 8.1 (`aap-template.tex:700-733`):
     `weightedL2Norm_memoryVec_le_of_isDaryDepth`, `isUnsolvable_of_contraction`.
   * Corollary 8.2 (`aap-template.tex:737-739`):
     `isUnsolvable_of_singularValue_sub_stationaryProj`, `not_singularValue_zero_mul_lt_cor82`.
-  * Corollary 8.3 (, `aap-template.tex:741-743`):
+  * Corollary 8.3 (`aap-template.tex:741-743`):
     `isUnsolvable_of_secondEigenvalueAbs`.
 
 ## Formalization notes

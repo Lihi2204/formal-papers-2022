@@ -44,7 +44,7 @@ Supports kernel verification of the Section IV (lines 288–302) graph-search
 rates in `Coding-for-locally-balanced-ISIT.tex`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12238
 
@@ -59,7 +59,38 @@ inductive OctNat : Type
 inductive OctBool : Type
   | leaf : Bool → Bool → Bool → Bool → Bool → Bool → Bool → Bool → OctBool
   | node : OctBool → OctBool → OctBool
-  deriving DecidableEq
+
+/-- Exposed Boolean equality check on `OctBool`. -/
+@[expose] def beqOctBool : OctBool → OctBool → Bool
+  | .leaf a0 a1 a2 a3 a4 a5 a6 a7, .leaf b0 b1 b2 b3 b4 b5 b6 b7 =>
+      (a0 == b0) && (a1 == b1) && (a2 == b2) && (a3 == b3) &&
+        (a4 == b4) && (a5 == b5) && (a6 == b6) && (a7 == b7)
+  | .node l1 r1, .node l2 r2 => beqOctBool l1 l2 && beqOctBool r1 r2
+  | _, _ => false
+
+/-- Characterization of `beqOctBool` equivalence with structural equality. -/
+lemma beqOctBool_iff : ∀ a b : OctBool, beqOctBool a b = true ↔ a = b
+  | .leaf _ _ _ _ _ _ _ _, .leaf _ _ _ _ _ _ _ _ => by
+      simp only [beqOctBool, Bool.and_eq_true, beq_iff_eq, OctBool.leaf.injEq]
+      exact ⟨fun ⟨⟨⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ ↦
+          ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩,
+        fun ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ ↦
+          ⟨⟨⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩⟩
+  | .node l1 r1, .node l2 r2 => by
+      simp only [beqOctBool, Bool.and_eq_true, beqOctBool_iff l1 l2, beqOctBool_iff r1 r2,
+        OctBool.node.injEq]
+  | .leaf _ _ _ _ _ _ _ _, .node _ _ => by simp [beqOctBool]
+  | .node _ _, .leaf _ _ _ _ _ _ _ _ => by simp [beqOctBool]
+
+instance instBEqOctBool : BEq OctBool :=
+  ⟨beqOctBool⟩
+
+instance instLawfulBEqOctBool : LawfulBEq OctBool where
+  eq_of_beq h := (beqOctBool_iff _ _).mp h
+  rfl := (beqOctBool_iff _ _).mpr rfl
+
+instance instDecidableEqOctBool : DecidableEq OctBool :=
+  fun a b ↦ decidable_of_bool (beqOctBool a b) (beqOctBool_iff a b)
 
 /-- Binary tree whose leaves pack `16` `(Bool × Bool)` window-balance transition pairs. -/
 inductive HexWb : Type
@@ -149,7 +180,7 @@ private lemma ofFnTree_shift_add {α : Type*} :
         rw [hb, ofFnTree_shift_add p (base + 2 ^ p) d g]
 
 /-- Strict natural-number continuation forcing `x` to a GMP literal in `whnf`. -/
-@[inline] def forceNat {α : Type*} (x : ℕ) (k : ℕ → α) : α :=
+@[expose, inline] def forceNat {α : Type*} (x : ℕ) (k : ℕ → α) : α :=
   match x with
   | 0 => k 0
   | n + 1 => k (n + 1)
@@ -158,7 +189,7 @@ private lemma forceNat_eq {α : Type*} (x : ℕ) (k : ℕ → α) : forceNat x k
   cases x <;> rfl
 
 /-- Strict Boolean continuation forcing `b` to `true` or `false` in `whnf`. -/
-@[inline] def forceBool {α : Type*} (b : Bool) (k : Bool → α) : α :=
+@[expose, inline] def forceBool {α : Type*} (b : Bool) (k : Bool → α) : α :=
   match b with
   | true => k true
   | false => k false
@@ -167,7 +198,7 @@ private lemma forceBool_eq {α : Type*} (b : Bool) (k : Bool → α) : forceBool
   cases b <;> rfl
 
 /-- Guarded pair sum matching `fusedRevDpStep` without creating thunks on `false` flags. -/
-@[inline] def selAdd (b0 b1 : Bool) (x0 x1 : ℕ) : ℕ :=
+@[expose, inline] def selAdd (b0 b1 : Bool) (x0 x1 : ℕ) : ℕ :=
   match b0, b1 with
   | false, false => 0
   | true, false => x0
@@ -179,7 +210,7 @@ private lemma selAdd_eq (b0 b1 : Bool) (x0 x1 : ℕ) :
   cases b0 <;> cases b1 <;> simp [selAdd]
 
 /-- Construct an `OctNat.leaf` strictly after forcing all `8` counters. -/
-@[inline] def mkStrictLeaf (x0 x1 x2 x3 x4 x5 x6 x7 : ℕ) : OctNat :=
+@[expose, inline] def mkStrictLeaf (x0 x1 x2 x3 x4 x5 x6 x7 : ℕ) : OctNat :=
   forceNat x0 fun c0 ↦ forceNat x1 fun c1 ↦ forceNat x2 fun c2 ↦ forceNat x3 fun c3 ↦
   forceNat x4 fun c4 ↦ forceNat x5 fun c5 ↦ forceNat x6 fun c6 ↦ forceNat x7 fun c7 ↦
     .leaf c0 c1 c2 c3 c4 c5 c6 c7
@@ -189,7 +220,7 @@ private lemma mkStrictLeaf_eq (x0 x1 x2 x3 x4 x5 x6 x7 : ℕ) :
   simp only [mkStrictLeaf, forceNat_eq]
 
 /-- `O(r)`-depth strict evaluation helper for `OctBool`. -/
-def strictOctBool : OctBool → OctBool
+@[expose] def strictOctBool : OctBool → OctBool
   | .leaf b0 b1 b2 b3 b4 b5 b6 b7 =>
       forceBool b0 fun c0 ↦ forceBool b1 fun c1 ↦ forceBool b2 fun c2 ↦ forceBool b3 fun c3 ↦
       forceBool b4 fun c4 ↦ forceBool b5 fun c5 ↦ forceBool b6 fun c6 ↦ forceBool b7 fun c7 ↦
@@ -212,7 +243,7 @@ private lemma strictOctBool_eq : ∀ t : OctBool, strictOctBool t = t
       cases l <;> cases r <;> rfl
 
 /-- Strict continuation for `OctBool` forcing constructor head after `strictOctBool`. -/
-@[inline] def forceOctBool {α : Type*} (t : OctBool) (k : OctBool → α) : α :=
+@[expose, inline] def forceOctBool {α : Type*} (t : OctBool) (k : OctBool → α) : α :=
   match strictOctBool t with
   | .leaf b0 b1 b2 b3 b4 b5 b6 b7 => k (.leaf b0 b1 b2 b3 b4 b5 b6 b7)
   | .node l r => k (.node l r)
@@ -224,7 +255,7 @@ private lemma forceOctBool_eq {α : Type*} (t : OctBool) (k : OctBool → α) :
   cases t <;> rfl
 
 /-- Convert an `OctBool` mask into `0`/`1` `OctNat` indicators. -/
-def octFromBool : OctBool → OctNat
+@[expose] def octFromBool : OctBool → OctNat
   | .leaf b0 b1 b2 b3 b4 b5 b6 b7 =>
       .leaf (if b0 then 1 else 0) (if b1 then 1 else 0)
             (if b2 then 1 else 0) (if b3 then 1 else 0)
@@ -249,7 +280,7 @@ private lemma octFromBool_hasHeight :
   | _ + 1, .node _ _, ⟨hl, hr⟩ => ⟨octFromBool_hasHeight hl, octFromBool_hasHeight hr⟩
 
 /-- Threshold an `OctBool` mask by `twoPowS ≤ deg` against an `OctNat` degree tree. -/
-def octThresh (twoPowS : ℕ) : OctBool → OctNat → OctBool
+@[expose] def octThresh (twoPowS : ℕ) : OctBool → OctNat → OctBool
   | .leaf m0 m1 m2 m3 m4 m5 m6 m7, .leaf d0 d1 d2 d3 d4 d5 d6 d7 =>
       .leaf (m0 && decide (twoPowS ≤ d0)) (m1 && decide (twoPowS ≤ d1))
             (m2 && decide (twoPowS ≤ d2)) (m3 && decide (twoPowS ≤ d3))
@@ -279,7 +310,7 @@ private lemma octBoolToBin_octThresh (twoPowS : ℕ) :
         by simp only [octThresh, octBoolToBin, octNatToBin, andThresholdTree_node, e1, e2]⟩
 
 /-- Existential check over an `OctBool` mask. -/
-def octAny : OctBool → Bool
+@[expose] def octAny : OctBool → Bool
   | .leaf m0 m1 m2 m3 m4 m5 m6 m7 => m0 || m1 || m2 || m3 || m4 || m5 || m6 || m7
   | .node l r => octAny l || octAny r
 
@@ -290,7 +321,7 @@ private lemma octAny_eq_anyTree : ∀ m : OctBool, octAny m = anyTree (octBoolTo
       simp only [octAny, octBoolToBin, anyTree_node, octAny_eq_anyTree l, octAny_eq_anyTree r]
 
 /-- Fused strict `8`-lane backward DP transition step matching `fusedRevDpStep`. -/
-def octStep : HexWb → OctNat → OctNat → OctNat
+@[expose] def octStep : HexWb → OctNat → OctNat → OctNat
   | .leaf u0 v0 u1 v1 u2 v2 u3 v3 u4 v4 u5 v5 u6 v6 u7 v7
           u8 v8 u9 v9 uA vA uB vB uC vC uD vD uE vE uF vF,
     .leaf a0 a1 a2 a3 a4 a5 a6 a7,
@@ -349,7 +380,7 @@ private lemma octNatToBin_octStep :
         by simp only [octNatToBin, hexWbToBin, fusedRevDpStep_node_node, heL, heR]⟩
 
 /-- `m`-step strict `OctNat` backward DP evaluator. -/
-def octIter (wb : HexWb) : ℕ → OctNat → OctNat
+@[expose] def octIter (wb : HexWb) : ℕ → OctNat → OctNat
   | 0, t => t
   | k + 1, .node l r => octIter wb k (octStep wb l r)
   | _ + 1, t => t
@@ -371,7 +402,7 @@ private lemma octNatToBin_octIter {q : ℕ} {wb : HexWb} (hwb : HexWb.HasHeight 
       exact ⟨hhk, by rw [hek, hstep, ← Function.iterate_succ_apply]⟩
 
 /-- Strict continuation for `HexWb`. -/
-@[inline] def forceHexWb {α : Type*} (w : HexWb) (k : HexWb → α) : α :=
+@[expose, inline] def forceHexWb {α : Type*} (w : HexWb) (k : HexWb → α) : α :=
   match w with
   | .leaf a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 aA aB aC aD aE aF
           b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 bA bB bC bD bE bF =>
@@ -383,7 +414,7 @@ private lemma forceHexWb_eq {α : Type*} (w : HexWb) (k : HexWb → α) : forceH
   cases w <;> rfl
 
 /-- Construct `HexWb` of height `q` strictly by accumulating Hamming weight `wt`. -/
-def mkHexWb (lo hi : ℕ) : ℕ → ℕ → HexWb
+@[expose] def mkHexWb (lo hi : ℕ) : ℕ → ℕ → HexWb
   | 0, wt =>
       forceBool (decide (lo ≤ wt) && decide (wt ≤ hi)) fun b0 ↦
       forceBool (decide (lo ≤ wt + 1) && decide (wt + 1 ≤ hi)) fun b1 ↦
@@ -465,11 +496,11 @@ private lemma mkBinWb_eq_ofFnTree (lo hi : ℕ) :
         simp only [Nat.add_assoc, Nat.add_comm 1 (popcountBits p i)]
 
 /-- Window-weight lower bound `lo` for `(p + 1, δ)`. -/
-def wbLo (p δ : ℕ) : ℕ :=
+@[expose] def wbLo (p δ : ℕ) : ℕ :=
   if 2 * δ ≤ p + 1 then (p + 1 - 2 * δ + 1) / 2 else 0
 
 /-- Window-weight upper bound `hi` for `(p + 1, δ)`. -/
-def wbHi (p δ : ℕ) : ℕ :=
+@[expose] def wbHi (p δ : ℕ) : ℕ :=
   (p + 1 + 2 * δ) / 2
 
 private lemma hexWbToBin_mkHexWb_zero (q δ : ℕ) :
@@ -479,7 +510,7 @@ private lemma hexWbToBin_mkHexWb_zero (q δ : ℕ) :
   simp [windowBalancedBool_def, windowWtBalanced_def, wbLo, wbHi]
 
 /-- All-true `OctBool` mask of height `r`. -/
-def octAllTrue : ℕ → OctBool
+@[expose] def octAllTrue : ℕ → OctBool
   | 0 => .leaf true true true true true true true true
   | r + 1 => let t := octAllTrue r; .node t t
 
@@ -496,7 +527,7 @@ private lemma octAllTrue_spec :
       rw [he, ofFnTree_shift_add (r + 3) 0 (2 ^ (r + 3))]
 
 /-- Compute `2 ^ (2 ^ k)` by `k` strict squarings instead of unary `Nat.pow`. -/
-def pow2Pow : ℕ → ℕ
+@[expose] def pow2Pow : ℕ → ℕ
   | 0 => 2
   | k + 1 => forceNat (pow2Pow k) fun x ↦ x * x
 
@@ -507,7 +538,7 @@ private lemma pow2Pow_eq : ∀ k : ℕ, pow2Pow k = 2 ^ (2 ^ k)
       rw [pow_succ', two_mul, pow_add]
 
 /-- Decode a `ℕ` bitmask into an `OctBool` of height `r` without unary `Nat.pow`. -/
-def octOfNat : ℕ → ℕ → OctBool
+@[expose] def octOfNat : ℕ → ℕ → OctBool
   | 0, n =>
       .leaf (decide (n % 2 = 1)) (decide ((n / 2) % 2 = 1))
             (decide ((n / 4) % 2 = 1)) (decide ((n / 8) % 2 = 1))
@@ -561,7 +592,7 @@ private lemma octOfNat_spec :
         rw [zero_add, Nat.div_div_eq_div_mul, ← pow_add]
 
 /-- Bounded fixed-point peeling on `OctBool` with strict intermediate masks. -/
-def octPeelFix : ℕ → (OctBool → OctBool) → OctBool → OctBool
+@[expose] def octPeelFix : ℕ → (OctBool → OctBool) → OctBool → OctBool
   | 0, _, x => x
   | k + 1, f, x =>
       forceOctBool (f x) fun y ↦
@@ -593,7 +624,7 @@ private lemma octPeelFix_spec {r : ℕ} {fOct : OctBool → OctBool}
         exact ⟨hhk, by rwa [hefx] at hek⟩
 
 /-- Fast `k`-step empty-peeling check on `OctBool` for `ℓ = q + 5`. -/
-def octCheckPeelEmpty (q δ m s k : ℕ) : Bool :=
+@[expose] def octCheckPeelEmpty (q δ m s k : ℕ) : Bool :=
   forceHexWb (mkHexWb (wbLo (q + 4) δ) (wbHi (q + 4) δ) q 0) fun wb ↦
   forceNat (2 ^ (s + 1)) fun twoPowS1 ↦
   forceOctBool (octAllTrue (q + 1)) fun m0 ↦
@@ -634,7 +665,7 @@ theorem algorithm1OutDegExp_le_of_octPeelEmpty {q δ m s : ℕ} (hm : q + 4 ≤ 
   exact hemp
 
 /-- Certificate-free `k`-step fixed-point lower-bound check for `ℓ = q + 5`. -/
-def octCheckFixLower (q δ m s k : ℕ) : Bool :=
+@[expose] def octCheckFixLower (q δ m s k : ℕ) : Bool :=
   forceHexWb (mkHexWb (wbLo (q + 4) δ) (wbHi (q + 4) δ) q 0) fun wb ↦
   forceNat (2 ^ s) fun twoPowS ↦
   forceOctBool (octAllTrue (q + 1)) fun m0 ↦
@@ -695,7 +726,7 @@ def packWords64 : List ℕ → ℕ
   | w :: ws => forceNat (packWords64 ws) fun acc ↦ w + 18446744073709551616 * acc
 
 /-- One-pass `ℕ`-bitmask fixed-point certificate check for `ℓ = q + 5`. -/
-def octCheckCertLower (q δ m s certNat : ℕ) : Bool :=
+@[expose] def octCheckCertLower (q δ m s certNat : ℕ) : Bool :=
   forceHexWb (mkHexWb (wbLo (q + 4) δ) (wbHi (q + 4) δ) q 0) fun wb ↦
   forceNat (2 ^ s) fun twoPowS ↦
   forceNat certNat fun cNat ↦

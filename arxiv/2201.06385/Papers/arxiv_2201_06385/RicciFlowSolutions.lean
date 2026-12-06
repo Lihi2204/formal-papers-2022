@@ -70,7 +70,7 @@ resistance collapse `ω(t) → 0` as `t → 1 / c₀` (L518–522), plus the `2`
 ## Formalization Notes
 
 Line 512 (Example 1, node-transitive graphs) substitutes `p_i = 1 / n` into
-`dω_{ij}/dt = -2(p_i + p_j)` (`\eqref{eq: definition resistance ricci flow}`) and writes
+`dω_{ij}/dt = -2(p_i + p_j)` (Equation (13)) and writes
 `dω_{ij}/dt = -2 / n` instead of `dω_{ij}/dt = -2(1 / n + 1 / n) = -4 / n` (the immediately
 following Laplacian ODE `dQ/dt = 2 Q² / n` and closed-form solution `[I - (2/n) t Q_0]⁺ Q_0` on
 lines 512–515 are unaffected, as they come directly from `2 Q diag(p) Q = (2 / n) Q²`). On `K_3`
@@ -818,6 +818,9 @@ theorem exists_P4_ricciFlow_witness :
     exact h
 
 end Witnesses
+
+attribute [nolint defsWithUnderscore]
+  nodeTransitiveLaplacianFlow pathRicciFlowWeight pathTwoRicciFlowWeight
 
 end Papers.arxiv_2201_06385
 

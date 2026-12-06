@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simona Boyadzhiyska, Dennis Clemens,
    Pranshu Gupta, Jonathan Rollin, "Ramsey Equivalence for Asymmetric Pairs of Graphs",
-   arXiv:2206.03898, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
+   arXiv:2206.03898v1, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,34 +23,34 @@ import PaperLib.Combinatorics.SimpleGraph.RootedTree
 
 Formalization of the external Ramsey and hypergraph pillars together with the Section 4 tree
 gadgets in Boyadzhiyska, Clemens, Gupta, and Rollin,
-*Ramsey equivalence for asymmetric pairs of graphs* (`arXiv:2206.03898`,
+*Ramsey equivalence for asymmetric pairs of graphs* (`arXiv:2206.03898v1`,
 DOI `10.1137/23m1558239`, CC BY 4.0):
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03898».nr_cliqueNumber`, `Papers.«arxiv-2206.03898».nr_cliqueFree`,
-  `Papers.«arxiv-2206.03898».max_cliqueNum_eq_of_areRamseyEquiv`: Nešetřil–Rödl clique-number
+- `Papers.arxiv_2206_03898.nr_cliqueNumber`, `Papers.arxiv_2206_03898.nr_cliqueFree`,
+  `Papers.arxiv_2206_03898.max_cliqueNum_eq_of_areRamseyEquiv`: Nešetřil–Rödl clique-number
   theorem and clique-number invariance under asymmetric Ramsey equivalence.
-- `Papers.«arxiv-2206.03898».erdos_hajnal_high_girth_minDegree`,
-  `Papers.«arxiv-2206.03898».folkman_vertex_ramsey_cliqueFree`: Erdős–Hajnal high-girth
+- `Papers.arxiv_2206_03898.erdos_hajnal_high_girth_minDegree`,
+  `Papers.arxiv_2206_03898.folkman_vertex_ramsey_cliqueFree`: Erdős–Hajnal high-girth
   minimum-degree uniform hypergraphs and Folkman's clique-free vertex-Ramsey graphs.
-- `Papers.«arxiv-2206.03898».kAryTree`,
-  `Papers.«arxiv-2206.03898».rootedTree_isContained_kAryTree`,
-  `Papers.«arxiv-2206.03898».tree_branch_isContained_kAryTree`: `k`-ary rooted trees `U_{k, i}`.
-- `Papers.«arxiv-2206.03898».lambdaGadget`, `Papers.«arxiv-2206.03898».obs_lambdaRamsey`,
-  `Papers.«arxiv-2206.03898».lambdaPhi_free`: `Λ_i(T, Γ)` gadget and Claim `obs:LambdaRamsey`.
-- `Papers.«arxiv-2206.03898».cGadget`, `Papers.«arxiv-2206.03898».obs_cRamsey`,
-  `Papers.«arxiv-2206.03898».cGadgetPhi`: `C` gadget and Claim `obs:CRamsey`.
+- `Papers.arxiv_2206_03898.kAryTree`,
+  `Papers.arxiv_2206_03898.rootedTree_isContained_kAryTree`,
+  `Papers.arxiv_2206_03898.tree_branch_isContained_kAryTree`: `k`-ary rooted trees `U_{k, i}`.
+- `Papers.arxiv_2206_03898.lambdaGadget`, `Papers.arxiv_2206_03898.obs_lambdaRamsey`,
+  `Papers.arxiv_2206_03898.lambdaPhi_free`: `Λ_i(T, Γ)` gadget and Claim 4.2.
+- `Papers.arxiv_2206_03898.cGadget`, `Papers.arxiv_2206_03898.obs_cRamsey`,
+  `Papers.arxiv_2206_03898.cGadgetPhi`: `C` gadget and Claim 4.3.
 
 ## Source correspondence
 
-- `paper.tex:179-183` (`\label{thm:NRcliquenumber}`): `nr_cliqueNumber`,
+- `paper.tex:179-183` (Theorem 1.4): `nr_cliqueNumber`,
   `max_cliqueNum_eq_of_areRamseyEquiv`.
-- `paper.tex:708-728` (`\label{obs:LambdaRamsey}`): `kAryTree`, `lambdaGadget`,
+- `paper.tex:708-728` (Claim 4.2): `kAryTree`, `lambdaGadget`,
   `obs_lambdaRamsey`, `lambdaPhi_free`.
-- `paper.tex:761-776` (`\label{obs:CRamsey}`): `folkman_vertex_ramsey_cliqueFree`, `cGadget`,
+- `paper.tex:761-776` (Claim 4.3): `folkman_vertex_ramsey_cliqueFree`, `cGadget`,
   `obs_cRamsey`, `cGadgetPhi`.
-- `paper.tex:814` (`\cite{erdos_chromatic_1966}`): `erdos_hajnal_high_girth_minDegree`.
+- `paper.tex:814` (Erdős–Hajnal 1966): `erdos_hajnal_high_girth_minDegree`.
 
 -/
 
@@ -103,7 +103,7 @@ private lemma cliqueFree_of_forall_mem_range {V W : Type*} {G : SimpleGraph V}
     (Finset.mem_preimage.mp hx₁) (Finset.mem_preimage.mp hx₂) (emb.injective.ne hne)),
     by rw [← hS.card_eq, ← hmap, Finset.card_image_of_injective S' emb.injective]⟩
 
-/-- **Nešetřil–Rödl clique-number theorem** (`thm:NRcliquenumber`, `paper.tex:179-181`). -/
+/-- **Nešetřil–Rödl clique-number theorem** (Theorem 1.4, `paper.tex:179-181`). -/
 theorem nr_cliqueNumber {W₀ W₁ : Type*} [Finite W₀] [Finite W₁]
     (G : SimpleGraph W₀) (H : SimpleGraph W₁) :
     ∃ (V : Type) (_ : Fintype V) (F : SimpleGraph V),
@@ -391,24 +391,29 @@ end HypergraphAndFolkman
 section KAryTree
 
 /-- Vertex type of the complete `k`-ary rooted tree `U_{k, i}` of depth `i` (`paper.tex:708`). -/
-@[expose] def kAryTreeV (k : ℕ) : ℕ → Type
+@[expose, nolint defsWithUnderscore]
+def kAryTreeV (k : ℕ) : ℕ → Type
   | 0 => Unit
   | i + 1 => Option (Fin k × kAryTreeV k i)
 
 /-- The root vertex of `kAryTreeV k i`. -/
+@[nolint defsWithUnderscore]
 def kAryTreeRoot (k : ℕ) : (i : ℕ) → kAryTreeV k i
   | 0 => ()
   | _ + 1 => none
 
 /-- Child `j : Fin k` with subtree vertex `x` inside `kAryTreeV k (i + 1)`. -/
+@[nolint defsWithUnderscore]
 def kAryTreeChild {k i : ℕ} (j : Fin k) (x : kAryTreeV k i) : kAryTreeV k (i + 1) :=
   some (j, x)
 
+@[nolint defsWithUnderscore]
 instance instFintypeKAryTreeV (k : ℕ) : (i : ℕ) → Fintype (kAryTreeV k i)
   | 0 => inferInstanceAs (Fintype Unit)
   | i + 1 => let := instFintypeKAryTreeV k i
     inferInstanceAs (Fintype (Option (Fin k × kAryTreeV k i)))
 
+@[nolint defsWithUnderscore]
 instance instDecidableEqKAryTreeV (k : ℕ) : (i : ℕ) → DecidableEq (kAryTreeV k i)
   | 0 => inferInstanceAs (DecidableEq Unit)
   | i + 1 => let := instDecidableEqKAryTreeV k i
@@ -419,6 +424,7 @@ instance instSubsingletonKAryTreeVZero (k : ℕ) : Subsingleton (kAryTreeV k 0) 
   inferInstanceAs (Subsingleton Unit)
 
 /-- Case eliminator on `kAryTreeV k (i + 1)` separating the root from child subtrees. -/
+@[nolint defsWithUnderscore]
 def kAryTreeV.succCases {k i : ℕ} {α : Sort*} (rootVal : α)
     (childVal : Fin k → kAryTreeV k i → α) : kAryTreeV k (i + 1) → α
   | none => rootVal
@@ -455,6 +461,7 @@ lemma kAryTreeV.eq_root_or_exists_child {k i : ℕ} (x : kAryTreeV k (i + 1)) :
    fun ⟨h1, h2⟩ ↦ by subst h1 h2; rfl⟩
 
 /-- The complete `k`-ary rooted tree `U_{k, i}` of depth `i`. -/
+@[nolint defsWithUnderscore]
 def kAryTree (k : ℕ) : (i : ℕ) → SimpleGraph (kAryTreeV k i)
   | 0 => ⊥
   | i + 1 =>
@@ -482,6 +489,7 @@ lemma not_kAryTree_adj_root_root (k i : ℕ) :
     (kAryTree k (i + 1)).Adj (kAryTreeChild j₁ x₁) (kAryTreeChild j₂ x₂) ↔
       j₁ = j₂ ∧ (kAryTree k i).Adj x₁ x₂ := by rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelKAryTreeAdj (k : ℕ) : (i : ℕ) → DecidableRel (kAryTree k i).Adj
   | 0 => fun _ _ ↦ decidable_of_iff False (by simp)
   | i + 1 => fun u v ↦
@@ -512,6 +520,7 @@ lemma kAryTree_adj_iff {k i : ℕ} {u v : kAryTreeV k (i + 1)} :
       rcases h1 with ⟨rfl, rfl⟩; rcases h2 with ⟨rfl, rfl⟩; exact ⟨rfl, h⟩
 
 /-- Induced embedding of `kAryTree k i` as the `j`-th child subtree of `kAryTree k (i + 1)`. -/
+@[nolint defsWithUnderscore]
 def kAryTreeChildEmb (k i : ℕ) (j : Fin k) : kAryTree k i ↪g kAryTree k (i + 1) where
   toFun := kAryTreeChild j
   inj' _ _ h := (kAryTreeChild_inj.mp h).2
@@ -761,17 +770,19 @@ theorem tree_branch_isContained_kAryTree {W : Type*} [Fintype W] {T : SimpleGrap
 
 end KAryTree
 
-/-! ### 4. The `Λ_i(T, Γ)` Gadget (`obs:LambdaRamsey`) and `Φ_i` Coloring -/
+/-! ### 4. The `Λ_i(T, Γ)` Gadget (Claim 4.2) and `Φ_i` Coloring -/
 
 section LambdaGadget
 
 /-- Partition of `Fin (d * Fintype.card U)` into `d` disjoint copies of `U`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaChildEquiv {U : Type*} [Fintype U] (d : ℕ) :
     Fin (d * Fintype.card U) ≃ Fin d × U :=
   (finProdFinEquiv (m := d) (n := Fintype.card U)).symm.trans
     (Equiv.prodCongr (Equiv.refl (Fin d)) (Fintype.equivFin U).symm)
 
 /-- Root vertex of `lambdaGadget d Γ i`. -/
+@[nolint defsWithUnderscore]
 def lambdaRoot {U : Type*} [Fintype U] (d : ℕ) (_Γ : SimpleGraph U) (i : ℕ) :
     kAryTreeV (d * Fintype.card U) i :=
   kAryTreeRoot (d * Fintype.card U) i
@@ -780,6 +791,7 @@ lemma lambdaRoot_def {U : Type*} [Fintype U] (d : ℕ) (Γ : SimpleGraph U) (i :
     lambdaRoot d Γ i = kAryTreeRoot (d * Fintype.card U) i := by rfl
 
 /-- The gadget `Λ_i(T, Γ)` (`paper.tex:715`). -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaGadget {U : Type*} [Fintype U] (d : ℕ) (Γ : SimpleGraph U) :
     (i : ℕ) → SimpleGraph (kAryTreeV (d * Fintype.card U) i)
   | 0 => ⊥
@@ -809,6 +821,7 @@ noncomputable def lambdaGadget {U : Type*} [Fintype U] (d : ℕ) (Γ : SimpleGra
           · exact (lambdaGadget d Γ i).loopless.irrefl x ha
           · exact Γ.loopless.irrefl _ hΓ⟩ }
 
+@[nolint defsWithUnderscore]
 noncomputable instance instDecidableRelLambdaGadgetAdj {U : Type*} [Fintype U] (d : ℕ)
     (Γ : SimpleGraph U) : (i : ℕ) → DecidableRel (lambdaGadget d Γ i).Adj := fun _ _ _ ↦
   Classical.propDecidable _
@@ -881,6 +894,7 @@ theorem lambdaGadget_isTreeCopy {U : Type*} [Fintype U] (d : ℕ) (Γ : SimpleGr
   ⟨Copy.ofLE _ _ (kAryTree_le_lambdaGadget d Γ i), rfl⟩
 
 /-- Induced graph embedding of `lambdaGadget d Γ i` as the `j`-th child branch. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaChildEmb {U : Type*} [Fintype U] (d : ℕ) (Γ : SimpleGraph U) (i : ℕ)
     (j : Fin (d * Fintype.card U)) : lambdaGadget d Γ i ↪g lambdaGadget d Γ (i + 1) where
   toFun := kAryTreeChild j
@@ -897,6 +911,7 @@ noncomputable def lambdaChildEmb {U : Type*} [Fintype U] (d : ℕ) (Γ : SimpleG
     lambdaChildEmb d Γ i j x = kAryTreeChild j x := by rfl
 
 /-- Induced graph embedding of `Γ` as the `b`-th child block (`b : Fin d`) of the root. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaGammaBlockEmb {U : Type*} [Fintype U] (d : ℕ) (Γ : SimpleGraph U)
     (i : ℕ) (b : Fin d) : Γ ↪g lambdaGadget d Γ (i + 1) where
   toFun u := kAryTreeChild ((lambdaChildEquiv d).symm (b, u)) (kAryTreeRoot _ i)
@@ -914,7 +929,7 @@ noncomputable def lambdaGammaBlockEmb {U : Type*} [Fintype U] (d : ℕ) (Γ : Si
     lambdaGammaBlockEmb d Γ i b u =
       kAryTreeChild ((lambdaChildEquiv d).symm (b, u)) (kAryTreeRoot _ i) := by rfl
 
-/-- **Claim `obs:LambdaRamsey`** (`paper.tex:720-723`). -/
+/-- **Claim 4.2** (`paper.tex:720-723`). -/
 theorem obs_lambdaRamsey {W U : Type*} [Fintype U]
     {T : SimpleGraph W} {Γ : SimpleGraph U} {d t : ℕ}
     (hΓ : Γ.IsEdgeRamsey₂ T (⊤ : SimpleGraph (Fin (t - 1)))) :
@@ -986,6 +1001,7 @@ theorem obs_lambdaRamsey {W U : Type*} [Fintype U]
         ⟨(lambdaChildEmb d Γ i (jOf b)).toHom.map_adj hsub, hcol⟩
 
 /-- Canonical `2`-edge-coloring `Φ_i(Λ_i)` (`paper.tex:717`). -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaPhi {U : Type*} [Fintype U] (d : ℕ) (Γ : SimpleGraph U) (i : ℕ) :
     (lambdaGadget d Γ i).EdgeLabeling (Fin 2) :=
   EdgeLabeling.mk (fun u v _ ↦ if (kAryTree (d * Fintype.card U) i).Adj u v then 0 else 1)
@@ -1121,11 +1137,12 @@ theorem lambdaPhi_free {W U : Type*} [Fintype U] {T : SimpleGraph W} {Γ : Simpl
 
 end LambdaGadget
 
-/-! ### 5. The `C` Gadget (`obs:CRamsey`) and Coloring -/
+/-! ### 5. The `C` Gadget (Claim 4.3) and Coloring -/
 
 section CGadget
 
 /-- The gadget `C(Γ')` (`paper.tex:764`). -/
+@[nolint defsWithUnderscore]
 def cGadget {U : Type*} (Γ' : SimpleGraph U) : SimpleGraph (Bool ⊕ U) where
   Adj u v := match u, v with
     | .inl _, .inr _ => True
@@ -1137,9 +1154,11 @@ def cGadget {U : Type*} (Γ' : SimpleGraph U) : SimpleGraph (Bool ⊕ U) where
   loopless := ⟨fun u h ↦ by rcases u with _ | x; exacts [h, Γ'.loopless.irrefl x h]⟩
 
 /-- The primary root `r` of `cGadget Γ'`. -/
+@[nolint defsWithUnderscore]
 def cGadgetRoot (U : Type*) : Bool ⊕ U := .inl false
 
 /-- The secondary root `r'` of `cGadget Γ'`. -/
+@[nolint defsWithUnderscore]
 def cGadgetOtherRoot (U : Type*) : Bool ⊕ U := .inl true
 
 @[simp] lemma cGadgetRoot_ne_otherRoot (U : Type*) : cGadgetRoot U ≠ cGadgetOtherRoot U := by
@@ -1153,6 +1172,7 @@ def cGadgetOtherRoot (U : Type*) : Bool ⊕ U := .inl true
 @[simp] lemma cGadget_adj_inr_inr {U : Type*} {Γ' : SimpleGraph U} {x y : U} :
     (cGadget Γ').Adj (.inr x) (.inr y) ↔ Γ'.Adj x y := by rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelCGadgetAdj {U : Type*} (Γ' : SimpleGraph U) [DecidableRel Γ'.Adj] :
     DecidableRel (cGadget Γ').Adj := fun u v ↦ by
   rcases u with a | x <;> rcases v with b | y
@@ -1168,6 +1188,7 @@ lemma cGadget_adj_iff {U : Type*} {Γ' : SimpleGraph U} {u v : Bool ⊕ U} :
   rcases u with _ | _ <;> rcases v with _ | _ <;> simp
 
 /-- Induced graph embedding of `Γ'` into `cGadget Γ'` via `Sum.inr`. -/
+@[nolint defsWithUnderscore]
 def cGadgetEmb {U : Type*} (Γ' : SimpleGraph U) : Γ' ↪g cGadget Γ' where
   toFun := Sum.inr
   inj' := Sum.inr_injective
@@ -1176,7 +1197,7 @@ def cGadgetEmb {U : Type*} (Γ' : SimpleGraph U) : Γ' ↪g cGadget Γ' where
 @[simp] lemma cGadgetEmb_apply {U : Type*} (Γ' : SimpleGraph U) (u : U) :
     cGadgetEmb Γ' u = .inr u := by rfl
 
-/-- **Claim `obs:CRamsey`** (`paper.tex:768-770`). -/
+/-- **Claim 4.3** (`paper.tex:768-770`). -/
 theorem obs_cRamsey {W V_J U : Type*} {T : SimpleGraph W}
     {J : SimpleGraph V_J} {Γ' : SimpleGraph U} {t : ℕ} (ht : 3 ≤ t)
     (hΓ' : Γ'.IsEdgeRamsey₂ T J)
@@ -1212,6 +1233,7 @@ theorem obs_cRamsey {W V_J U : Type*} {T : SimpleGraph W}
     (labelGraph_adj_iff_get.mpr ⟨cGadget_adj_inl_inr, hk⟩).symm⟩
 
 /-- Canonical `2`-edge-coloring of `cGadget Γ'` (`paper.tex:790`). -/
+@[nolint defsWithUnderscore]
 def cGadgetPhi {U : Type*} (Γ' : SimpleGraph U) : (cGadget Γ').EdgeLabeling (Fin 2) :=
   EdgeLabeling.mk (fun u v _ ↦ match u, v with | .inr _, .inr _ => 1 | _, _ => 0)
     (fun u v _ ↦ by rcases u <;> rcases v <;> rfl)

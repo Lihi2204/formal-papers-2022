@@ -30,7 +30,7 @@ import Mathlib.Tactic.FieldSimp
 
 Local existence, the scalar ODE for `‖q₂‖²`, the boundedness threshold
 `1 + 16 * Atilde * Btilde * r₁ ^ 2 ≥ 0`, blow-up lifespan upper bound, global continuation, and
-finite-time norm blow-up for `\eqref{msfinal2}` in `arXiv:2212.05644v1` (Secs. 4.1–4.2).
+finite-time norm blow-up for Eqs. (16a)–(16b) in `arXiv:2212.05644v1` (Secs. 4.1–4.2).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ finite-time norm blow-up for `\eqref{msfinal2}` in `arXiv:2212.05644v1` (Secs. 4
 ## Source correspondence
 
 `fput_csf_arXiv.tex` Secs. 4.1–4.2 (`lines 364–405`,
-`\eqref{msfinal2}`): scalar `‖q₂‖²` ODE, threshold `1 + 16 A B r₁²`, global continuation, and
+Eqs. (16a)–(16b)): scalar `‖q₂‖²` ODE, threshold `1 + 16 A B r₁²`, global continuation, and
 finite-time blow-up.
 
 ## Formalization Notes
@@ -56,7 +56,7 @@ finite-time blow-up.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05644
 
@@ -68,7 +68,7 @@ open scoped Topology
 /-- The complex envelope ODE right-hand side `p ↦ envelopeRHS e p.1 p.2` is `C¹` on `ℂ × ℂ`. -/
 theorem contDiff_envelopeRHS (e : EnvelopeCoeffs) :
     ContDiff ℝ 1 (fun p : ℂ × ℂ ↦ envelopeRHS e p.1 p.2) := by
-  simpa only [envelopeRHS_apply, Function.comp_def, Complex.conjCLE_apply, Complex.star_def] using
+  simpa only [envelopeRHS_apply e, Function.comp_def, Complex.conjCLE_apply, Complex.star_def] using
     (contDiff_const.mul (contDiff_fst.add ((contDiff_const.mul
       (Complex.conjCLE.contDiff.comp contDiff_fst)).mul contDiff_snd))).prodMk
     (contDiff_const.mul (contDiff_snd.add (contDiff_const.mul (contDiff_fst.pow 2))))
@@ -89,14 +89,15 @@ theorem exists_isEnvelopeSolOn_local (e : EnvelopeCoeffs) (q₁₀ q₂₀ : ℂ
     (x := (q₁₀, q₂₀))).exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀ 0
   have hdiff : ∀ t ∈ Ico 0 T, HasDerivAt α (envelopeRHS e (α t).1 (α t).2) t := fun t ht ↦
     hα_deriv t ⟨by linarith [hT_pos, ht.1], by linarith [ht.2]⟩
-  refine ⟨fun t ↦ (α t).1, fun t ↦ (α t).2, T, hT_pos, ⟨fun t ht ↦
-    ((ContinuousLinearMap.fst ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt t
-      (hdiff t ht)).continuousAt.continuousWithinAt,
-    fun t ht ↦ ((ContinuousLinearMap.snd ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt t
-      (hdiff t ht)).continuousAt.continuousWithinAt, fun t ht ↦
-      let hdt := hdiff t (Ioo_subset_Ico_self ht)
-      ⟨(ContinuousLinearMap.fst ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt t hdt,
-       (ContinuousLinearMap.snd ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt t hdt⟩⟩,
+  refine ⟨fun t ↦ (α t).1, fun t ↦ (α t).2, T, hT_pos,
+    (isEnvelopeSolOn_iff e _ _ T).mpr ⟨fun t ht ↦
+      ((ContinuousLinearMap.fst ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt t
+        (hdiff t ht)).continuousAt.continuousWithinAt,
+      fun t ht ↦ ((ContinuousLinearMap.snd ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt t
+        (hdiff t ht)).continuousAt.continuousWithinAt, fun t ht ↦
+        let hdt := hdiff t (Ioo_subset_Ico_self ht)
+        ⟨(ContinuousLinearMap.fst ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt t hdt,
+         (ContinuousLinearMap.snd ℝ ℂ ℂ).hasFDerivAt.comp_hasDerivAt t hdt⟩⟩,
     congrArg Prod.fst hα0, congrArg Prod.snd hα0⟩
 
 /-- Quadratic factor `4 * Atilde^2 * y^2 - (8 * Atilde * Btilde * r₁^2 + 1) * y + 4 * Btilde^2 *
@@ -107,12 +108,12 @@ def envelopeQuadPoly (e : EnvelopeCoeffs) (r₁ y : ℝ) : ℝ :=
 /-- Definitional formula for `envelopeQuadPoly`. -/
 theorem envelopeQuadPoly_def (e : EnvelopeCoeffs) (r₁ : ℝ) :
     envelopeQuadPoly e r₁ = fun y ↦ 4 * e.Atilde ^ 2 * y ^ 2 -
-      (8 * e.Atilde * e.Btilde * r₁ ^ 2 + 1) * y + 4 * e.Btilde ^ 2 * r₁ ^ 4 := rfl
+      (8 * e.Atilde * e.Btilde * r₁ ^ 2 + 1) * y + 4 * e.Btilde ^ 2 * r₁ ^ 4 := by rfl
 
 /-- Pointwise evaluation formula for `envelopeQuadPoly`. -/
 @[simp, grind =] theorem envelopeQuadPoly_apply (e : EnvelopeCoeffs) (r₁ y : ℝ) :
     envelopeQuadPoly e r₁ y = 4 * e.Atilde ^ 2 * y ^ 2 -
-      (8 * e.Atilde * e.Btilde * r₁ ^ 2 + 1) * y + 4 * e.Btilde ^ 2 * r₁ ^ 4 := rfl
+      (8 * e.Atilde * e.Btilde * r₁ ^ 2 + 1) * y + 4 * e.Btilde ^ 2 * r₁ ^ 4 := by rfl
 
 private lemma inv_relations_of_zero_mode2 {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ} {T r₁ : ℝ}
     (hsol : IsEnvelopeSolOn e q₁ q₂ T) (hq₂ : q₂ 0 = 0) (hq₁ : ‖q₁ 0‖ = r₁)
@@ -151,7 +152,7 @@ theorem mode2_norm_sq_deriv_sq_eq {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ}
         (deriv (fun s ↦ ‖q₂ s‖ ^ 2) t) ^ 2 = ‖q₂ t‖ ^ 2 * (4 * e.Atilde ^ 2 * (‖q₂ t‖ ^ 2) ^ 2 -
           (8 * e.Atilde * e.Btilde * r₁ ^ 2 + 1) * ‖q₂ t‖ ^ 2 + 4 * e.Btilde ^ 2 * r₁ ^ 4) := by
   intro t ht
-  have hd := hasDerivAt_norm_sq_mode2 (hsol.2.2 t ht).2
+  have hd := hasDerivAt_norm_sq_mode2 (((isEnvelopeSolOn_iff e q₁ q₂ T).mp hsol).2.2 t ht).2
   refine ⟨hd, ?_⟩
   rw [hd.deriv]; simpa [envelopeQuadPoly_apply] using deriv_sq_mode2_eq_poly hsol hq₂ hq₁
     (Ioo_subset_Ico_self ht)
@@ -196,7 +197,8 @@ private lemma mode2_ivt_contradiction {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → 
     (hsol : IsEnvelopeSolOn e q₁ q₂ T) (hq₂ : q₂ 0 = 0) (hq₁ : ‖q₁ 0‖ = r₁)
     {t : ℝ} (ht : t ∈ Ico 0 T) (hm_pos : 0 < m) (hm_le : m ≤ ‖q₂ t‖ ^ 2)
     (hpoly : envelopeQuadPoly e r₁ m < 0) : False := by
-  have huCont : ContinuousOn (fun s ↦ ‖q₂ s‖ ^ 2) (Ico 0 T) := hsol.2.1.norm.pow 2
+  have hsol' := (isEnvelopeSolOn_iff e q₁ q₂ T).mp hsol
+  have huCont : ContinuousOn (fun s ↦ ‖q₂ s‖ ^ 2) (Ico 0 T) := hsol'.2.1.norm.pow 2
   have hu0 : ‖q₂ 0‖ ^ 2 = 0 := by simp [hq₂]
   obtain ⟨s, hsIcc, hsu⟩ := (intermediate_value_Icc (f := fun s ↦ ‖q₂ s‖ ^ 2) ht.1
     (huCont.mono (Icc_subset_Ico_right ht.2))) ⟨by linarith, hm_le⟩
@@ -246,8 +248,9 @@ private lemma mode2_norm_sq_le_of_zero_disc {e : EnvelopeCoeffs} {q₁ q₂ : �
     dsimp only [uMinus]; rw [div_pos_iff_of_pos_right (by positivity)]; linarith
   have hu0 : u 0 = 0 := by simp [u, hq₂]
   by_contra hnot; push Not at hnot
+  have hsol' := (isEnvelopeSolOn_iff e q₁ q₂ T).mp hsol
   have hIcc_cont : ContinuousOn u (Icc 0 t) :=
-    (hsol.2.1.norm.pow 2).mono (Icc_subset_Ico_right ht.2)
+    (hsol'.2.1.norm.pow 2).mono (Icc_subset_Ico_right ht.2)
   obtain ⟨s0, hs0_Ioc, hs0_eq, hlt_on⟩ := first_ge_on_Ioc ht.1 hIcc_cont
     (by linarith [hu0, huMinus_pos]) hnot.le
   let M : ℝ := 2 * e.Atilde * Real.sqrt uMinus; have hM_pos : 0 < M := by positivity
@@ -258,7 +261,7 @@ private lemma mode2_norm_sq_le_of_zero_disc {e : EnvelopeCoeffs} {q₁ q₂ : �
     (fun x hx ↦ by
       rw [interior_Icc] at hx
       have hux := hasDerivAt_norm_sq_mode2
-        (hsol.2.2 x ⟨hx.1, hx.2.trans (hs0_Ioc.2.trans_lt ht.2)⟩).2
+        (hsol'.2.2 x ⟨hx.1, hx.2.trans (hs0_Ioc.2.trans_lt ht.2)⟩).2
       have hexp : HasDerivAt (fun y ↦ Real.exp (M * y)) (M * Real.exp (M * x)) x := by
         simpa [mul_comm] using ((hasDerivAt_id x).const_mul M).exp
       exact (hexp.mul (hux.const_sub uMinus)).hasDerivWithinAt)
@@ -347,10 +350,11 @@ private lemma mode2_deriv_pos_on_Ioo {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → �
   let u' : ℝ → ℝ := fun s ↦ -2 * e.Btilde * (star (q₁ s) ^ 2 * q₂ s).im
   let u'' : ℝ → ℝ := fun s ↦ 6 * e.Atilde ^ 2 * (u s) ^ 2 -
     (8 * e.Atilde * e.Btilde * r₁ ^ 2 + 1) * u s + 2 * e.Btilde ^ 2 * r₁ ^ 4
-  have huCont : ContinuousOn u (Ico 0 T) := hsol.2.1.norm.pow 2
+  have hsol' := (isEnvelopeSolOn_iff e q₁ q₂ T).mp hsol
+  have huCont : ContinuousOn u (Ico 0 T) := hsol'.2.1.norm.pow 2
   have hu'Cont : ContinuousOn u' (Ico 0 T) := continuousOn_const.mul
     (Complex.continuous_im.comp_continuousOn
-      (((Complex.continuous_conj.comp_continuousOn hsol.1).pow 2).mul hsol.2.1))
+      (((Complex.continuous_conj.comp_continuousOn hsol'.1).pow 2).mul hsol'.2.1))
   have hu0 : u 0 = 0 := by simp [u, hq₂]
   have hu'0 : u' 0 = 0 := by simp [u', hq₂]
   have hu''0_pos : 0 < u'' 0 := by
@@ -363,7 +367,7 @@ private lemma mode2_deriv_pos_on_Ioo {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → �
   have hδ_pos : 0 < δ := lt_min (half_pos hT) (half_pos hr_pos)
   have hδ_lt_T : δ < T := (min_le_left _ _).trans_lt (half_lt_self hT)
   have hu'_deriv : ∀ s ∈ Ioo 0 T, HasDerivAt u' (u'' s) s := fun s hs ↦ by
-    have him := (hasDerivAt_cubicTerm_im (hsol.2.2 s hs).1 (hsol.2.2 s hs).2).const_mul
+    have him := (hasDerivAt_cubicTerm_im (hsol'.2.2 s hs).1 (hsol'.2.2 s hs).2).const_mul
       (-2 * e.Btilde)
     obtain ⟨hWr, hBq1⟩ := inv_relations_of_zero_mode2 hsol hq₂ hq₁ (Ioo_subset_Ico_self hs)
     have heq : -2 * e.Btilde * ((star (q₁ s) ^ 2 * q₂ s).re +
@@ -388,7 +392,7 @@ private lemma mode2_deriv_pos_on_Ioo {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → �
     have hsm := strictMonoOn_of_hasDerivWithinAt_pos (convex_Ico 0 δ)
       (huCont.mono (Ico_subset_Ico_right hδ_lt_T.le))
       (fun x hx ↦ by rw [interior_Ico] at hx; exact (@hasDerivAt_norm_sq_mode2 e q₁ q₂ x
-        (hsol.2.2 x ⟨hx.1, hx.2.trans hδ_lt_T⟩).2).hasDerivWithinAt)
+        (hsol'.2.2 x ⟨hx.1, hx.2.trans hδ_lt_T⟩).2).hasDerivWithinAt)
       (fun x hx ↦ by rw [interior_Ico] at hx; exact hu'_pos_δ x hx)
     rw [← hu0]; exact hsm (left_mem_Ico.mpr hδ_pos) (Ioo_subset_Ico_self hs) hs.1
   intro t ht; by_contra hle; push Not at hle
@@ -401,7 +405,7 @@ private lemma mode2_deriv_pos_on_Ioo {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → �
   have hu_mono : MonotoneOn u (Icc a s0) := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc a s0)
     (huCont.mono fun x hx ↦ ⟨ha_mem.1.le.trans hx.1, hx.2.trans_lt (hs0_Ioc.2.trans_lt ht.2)⟩)
     (fun x hx ↦ by
-      rw [interior_Icc] at hx; exact (@hasDerivAt_norm_sq_mode2 e q₁ q₂ x (hsol.2.2 x
+      rw [interior_Icc] at hx; exact (@hasDerivAt_norm_sq_mode2 e q₁ q₂ x (hsol'.2.2 x
         ⟨ha_mem.1.trans hx.1, hx.2.trans (hs0_Ioc.2.trans_lt ht.2)⟩).2).hasDerivWithinAt)
     (fun x hx ↦ by rw [interior_Icc] at hx; linarith [hu'_neg_before x ⟨hx.1.le, hx.2⟩])
   have hus0_pos : 0 < u s0 := (hu_pos_δ a ha_mem).trans_le
@@ -434,9 +438,10 @@ theorem lifespan_le_of_blowup {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ} {T 
   push Not at hT; have hT_pos : 0 < T := ht₁_pos.trans hT
   let u : ℝ → ℝ := fun s ↦ ‖q₂ s‖ ^ 2
   let u' : ℝ → ℝ := fun s ↦ -2 * e.Btilde * (star (q₁ s) ^ 2 * q₂ s).im
-  have huCont : ContinuousOn u (Ico 0 T) := hsol.2.1.norm.pow 2
+  have hsol' := (isEnvelopeSolOn_iff e q₁ q₂ T).mp hsol
+  have huCont : ContinuousOn u (Ico 0 T) := hsol'.2.1.norm.pow 2
   have huDeriv : ∀ s ∈ Ioo 0 T, HasDerivAt u (u' s) s :=
-    fun s hs ↦ hasDerivAt_norm_sq_mode2 (hsol.2.2 s hs).2
+    fun s hs ↦ hasDerivAt_norm_sq_mode2 (hsol'.2.2 s hs).2
   have hu'_pos := mode2_deriv_pos_on_Ioo hsol hA hB hq₂ hr₁ hq₁ hdisc hT_pos
   have hu_pos : ∀ s ∈ Ioo 0 T, 0 < u s := fun s hs ↦ by
     have hu_mono := strictMonoOn_of_hasDerivWithinAt_pos (convex_Ico 0 T) huCont
@@ -499,20 +504,25 @@ theorem lifespan_le_of_blowup {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ} {T 
         field_simp [hsc]; norm_num))
   linarith
 
-/-- Joint non-vacuity witness for the finite-time blow-up regime (`⟨1, -1/10⟩`, `r₁ = 1`). -/
+/-- Joint non-vacuity witness for the finite-time blow-up regime (`⟨1, -1/10⟩`, `r₁ = 1`),
+combining local existence with the universal lifespan upper bound over all solutions. -/
 theorem blowup_regime_witness :
     let e : EnvelopeCoeffs := ⟨1, -1 / 10⟩
     0 < e.Atilde ∧ e.Btilde < 0 ∧ 1 + 16 * e.Atilde * e.Btilde * (1 : ℝ) ^ 2 < 0 ∧
-      ∃ q₁ q₂ : ℝ → ℂ, ∃ T : ℝ, 0 < T ∧
-        IsEnvelopeSolOn e q₁ q₂ T ∧ q₂ 0 = 0 ∧ ‖q₁ 0‖ = 1 ∧
+      (∃ q₁ q₂ : ℝ → ℂ, ∃ T : ℝ, 0 < T ∧
+        IsEnvelopeSolOn e q₁ q₂ T ∧ q₂ 0 = 0 ∧ ‖q₁ 0‖ = 1) ∧
+      (∀ (q₁ q₂ : ℝ → ℂ) (T : ℝ),
+        IsEnvelopeSolOn e q₁ q₂ T → q₂ 0 = 0 → ‖q₁ 0‖ = 1 →
         T ≤ 2 / Real.sqrt (-(1 + 16 * e.Atilde * e.Btilde * (1 : ℝ) ^ 2) / (16 * e.Atilde ^ 2)) +
           2 / Real.sqrt (-(1 + 16 * e.Atilde * e.Btilde * (1 : ℝ) ^ 2) /
-            (16 * e.Btilde ^ 2 * (1 : ℝ) ^ 4)) := by
+            (16 * e.Btilde ^ 2 * (1 : ℝ) ^ 4))) := by
   let e : EnvelopeCoeffs := ⟨1, -1 / 10⟩
   obtain ⟨q₁, q₂, T, hT, hsol, hq₁0, hq₂0⟩ := exists_isEnvelopeSolOn_local e 1 0
-  exact ⟨by norm_num [e], by norm_num [e], by norm_num [e], q₁, q₂, T, hT, hsol, hq₂0,
-    by simp [hq₁0], lifespan_le_of_blowup hsol (by norm_num [e]) (by norm_num [e]) hq₂0
-      one_pos (by simp [hq₁0]) (by norm_num [e])⟩
+  exact ⟨by norm_num [e], by norm_num [e], by norm_num [e],
+    ⟨q₁, q₂, T, hT, hsol, hq₂0, by simp [hq₁0]⟩,
+    fun q₁' q₂' T' hsol' hq₂' hq₁' ↦
+      lifespan_le_of_blowup hsol' (by norm_num [e]) (by norm_num [e]) hq₂' one_pos hq₁'
+        (by norm_num [e])⟩
 
 /-- Joint non-vacuity witness for the bounded negative-`Btilde` regime (`⟨1, -1/20⟩`, `r₁ = 1`). -/
 theorem bounded_negative_B_regime_witness :
@@ -569,7 +579,7 @@ private lemma mem_closedBall_of_sq_bounds {z₁ z₂ : ℂ} {M₁ M₂ : ℝ}
     (((Real.sqrt_sq (norm_nonneg _)).symm.trans_le (Real.sqrt_le_sqrt h2)).trans
       (le_max_right _ _))
 
-/-- Global forward existence and uniqueness for `\eqref{msfinal2}` at `Btilde = 0, q₂ 0 = 0`. -/
+/-- Global forward existence and uniqueness for Eqs. (16a)–(16b) at `Btilde = 0, q₂ 0 = 0`. -/
 theorem existsUnique_globalForward_envelopeSol_of_B_zero (e : EnvelopeCoeffs) (hB : e.Btilde = 0)
     (q₁₀ : ℂ) :
     ∃ q₁ q₂ : ℝ → ℂ, IsEnvelopeSol e q₁ q₂ ∧
@@ -618,7 +628,7 @@ private lemma existsUnique_globalForward_envelopeSol_of_ball (e : EnvelopeCoeffs
        (hγ s hs.1).2.2.hasDerivWithinAt⟩,
     fun y hy ↦ huniq y hy.apply_zero fun t ht ↦ ⟨mem_univ _, hy.hasDerivWithinAt ht⟩⟩
 
-/-- Global forward existence and uniqueness for `\eqref{msfinal2}` when `0 < Atilde * Btilde`. -/
+/-- Global forward existence and uniqueness for Eqs. (16a)–(16b) when `0 < Atilde * Btilde`. -/
 theorem existsUnique_globalForward_envelopeSol_of_mul_pos (e : EnvelopeCoeffs)
     (hmul : 0 < e.Atilde * e.Btilde) (q₁₀ q₂₀ : ℂ) :
     ∃ q₁ q₂ : ℝ → ℂ, q₁ 0 = q₁₀ ∧ q₂ 0 = q₂₀ ∧
@@ -648,7 +658,7 @@ private lemma invI1_of_zero_mode2 {e : EnvelopeCoeffs} {q₁ q₂ : ℝ → ℂ}
   simp only [invI1_apply, hq₂, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
     zero_pow, mul_zero, add_zero] at hI1; linarith
 
-/-- Global forward existence and uniqueness for `\eqref{msfinal2}` in the bounded
+/-- Global forward existence and uniqueness for Eqs. (16a)–(16b) in the bounded
 negative-`Btilde` regime (`0 < Atilde`, `Btilde < 0`, `q₂ 0 = 0`, `0 ≤ 1 + 16 A B ‖q₁₀‖²`). -/
 theorem existsUnique_globalForward_envelopeSol_of_nonneg_disc (e : EnvelopeCoeffs)
     (hA : 0 < e.Atilde) (hB : e.Btilde < 0) (q₁₀ : ℂ)
@@ -684,7 +694,7 @@ theorem existsUnique_globalForward_envelopeSol_of_nonneg_disc (e : EnvelopeCoeff
   have hI1 := invI1_of_zero_mode2 (hinfo t ht).2.2 hq₂0 ⟨ht, lt_add_one t⟩; rw [hq₁0] at hI1
   exact ⟨(hinfo t ht).1, (hinfo t ht).2.1, h2, hI1⟩
 
-/-- **Finite-time norm blow-up of `\eqref{msfinal2}`**: when `0 < Atilde`, `Btilde < 0`, `0 < r₁`,
+/-- **Finite-time norm blow-up of Eqs. (16a)–(16b)**: when `0 < Atilde`, `Btilde < 0`, `0 < r₁`,
 `‖q₁₀‖ = r₁`, and `1 + 16 * Atilde * Btilde * r₁ ^ 2 < 0`, both `‖q₂ t‖ → ∞` and `‖q₁ t‖ → ∞` as
 `t → T_max⁻` for a finite maximal lifespan `T_max > 0`. -/
 theorem exists_maximal_envelopeSol_blowup (e : EnvelopeCoeffs) (hA : 0 < e.Atilde)

@@ -44,19 +44,19 @@ depends solely on $z_t \in \mathcal{P}(\mathcal{X}^f)$ with all distributions on
 
 - Section IV Remark (`Main2.tex` lines 499–502) and Section VI-A (lines 893–895):
   `socialWelfareLeaderStageReward`, `socialWelfareLeaderReward_stateFree_eq`.
-- Section V (, `Main2.tex` lines 504–560, ,
-  , , , ) and Section IV
-  Theorems 1–2 / Lemmas 2, 3, 5, 6 (lines 465–497): state-free prescriptions, mean-field updates,
-  Bellman operators, backward-forward recursions, and SMFE characterization theorems.
+- Section V (`Main2.tex` lines 504–560) and Section IV Theorems 1–2 / Lemmas 2, 3, 5, 6 (lines
+  465–497): state-free prescriptions, mean-field updates, Bellman operators, backward-forward
+  recursions, and SMFE characterization theorems.
 
 ## Formalization notes
 
-See `Papers/arxiv_2201_05959/README.md` (`## Formalization Notes`) for full-commitment
-(`IsStateFreeCommitmentSMFE`) vs. stagewise feedback (`IsStateFreeFeedbackSMFE`) leader deviations;
-see `stateFreeLeaderBellmanObj_eq_sum_xf_af` for marginalization of $(x_t^f, a_t^f)$ on line 535.
+See `README.md` (`## Formalization Notes`) for full-commitment (`IsStateFreeCommitmentSMFE`) vs.
+stagewise feedback (`IsStateFreeFeedbackSMFE`) leader deviations and the standard discount-factor
+bounds `0 ≤ discount ≤ 1` (`Main2.tex` line 295); see `stateFreeLeaderBellmanObj_eq_sum_xf_af` for
+marginalization of $(x_t^f, a_t^f)$ on line 535.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_05959
 
@@ -65,23 +65,30 @@ open scoped BigOperators ENNReal
 /-! ### 1. State-Free Prescriptions, Policies, and Mean-Field Update $\phi$ -/
 
 /-- Joint stage prescription pair $(\gamma_t^l, \gamma_t^f)$ without leader private state. -/
+@[nolint defsWithUnderscore]
 abbrev StateFreeStagePrescription (Xf Al Af : Type*) := PMF Al × FollowerPrescription Xf Af
 /-- State-free common-agent policy $\theta = (\theta_t)_{t \in [T]}$. -/
+@[nolint defsWithUnderscore]
 abbrev StateFreeCommonAgentPolicy (T : ℕ) (Xf Al Af : Type*) :=
   Fin T → MeanFieldState Xf → StateFreeStagePrescription Xf Al Af
 /-- State-free Markovian leader policy $\sigma^l = (\sigma_t^l)_{t \in [T]}$. -/
+@[nolint defsWithUnderscore]
 abbrev StateFreeLeaderPolicy (T : ℕ) (Xf Al : Type*) := Fin T → MeanFieldState Xf → PMF Al
 /-- State-free Markovian follower policy $\sigma^f = (\sigma_t^f)_{t \in [T]}$. -/
+@[nolint defsWithUnderscore]
 abbrev StateFreeFollowerPolicy (T : ℕ) (Xf Af : Type*) :=
   Fin T → MeanFieldState Xf → FollowerPrescription Xf Af
 
 section ForwardStrategies
 variable {T : ℕ} {Xf Al Af : Type*} (θ : StateFreeCommonAgentPolicy T Xf Al Af)
 /-- Leader Markov policy induced by `θ`. -/
+@[nolint defsWithUnderscore]
 abbrev StateFreeCommonAgentPolicy.leader : StateFreeLeaderPolicy T Xf Al := fun t z ↦ (θ t z).1
 /-- Follower Markov policy induced by `θ`. -/
+@[nolint defsWithUnderscore]
 abbrev StateFreeCommonAgentPolicy.follower : StateFreeFollowerPolicy T Xf Af := fun t z ↦ (θ t z).2
 /-- Forward history-level follower behavioral strategy induced by `θ`. -/
+@[expose, nolint defsWithUnderscore]
 def stateFreeForwardFollowerStrategy (t : Fin T) (h : CommonHistory t.val Xf Al)
     (xHist : Fin (t.val + 1) → Xf) : PMF Af :=
   (θ t (h.1 (Fin.last t.val))).2 (xHist (Fin.last t.val))
@@ -89,6 +96,7 @@ def stateFreeForwardFollowerStrategy (t : Fin T) (h : CommonHistory t.val Xf Al)
     (xHist : Fin (t.val + 1) → Xf) : stateFreeForwardFollowerStrategy θ t h xHist =
       (θ t (h.1 (Fin.last t.val))).2 (xHist (Fin.last t.val)) := rfl
 /-- Forward history-level leader behavioral strategy induced by `θ`. -/
+@[expose, nolint defsWithUnderscore]
 def stateFreeForwardLeaderStrategy (t : Fin T) (h : CommonHistory t.val Xf Al) : PMF Al :=
   (θ t (h.1 (Fin.last t.val))).1
 @[simp] theorem stateFreeForwardLeaderStrategy_apply (t : Fin T) (h : CommonHistory t.val Xf Al) :
@@ -99,6 +107,7 @@ section StateFreeMeanFieldUpdate
 variable {Xf Al Af : Type*} [Fintype Xf] [Fintype Al] [Fintype Af] (Qf : FollowerKernel Xf Al Af)
 
 /-- Pointwise probability mass of the next mean-field state $\phi(z_t, \gamma_t^l, \gamma_t^f)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stateFreeMeanFieldUpdateWeight (z : MeanFieldState Xf) (γl : PMF Al)
     (γf : FollowerPrescription Xf Af) (x' : Xf) : ℝ := ∑ xf : Xf, ∑ af : Af, ∑ al : Al,
   (z xf).toReal * (Qf z xf al af x').toReal * (γf xf af).toReal * (γl al).toReal
@@ -119,6 +128,7 @@ theorem sum_stateFreeMeanFieldUpdateWeight_eq_one (z : MeanFieldState Xf) (γl :
   simp_rw [← meanFieldUpdateWeight_unit_eq Qf (PMF.pure ()) z γl γf]
   exact sum_meanFieldUpdateWeight_eq_one Qf (PMF.pure ()) z (fun _ ↦ γl) γf
 /-- State-free mean-field population update $z_{t+1} = \phi(z_t, \gamma_t^l, \gamma_t^f)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stateFreeMeanFieldUpdate (z : MeanFieldState Xf) (γl : PMF Al)
     (γf : FollowerPrescription Xf Af) : MeanFieldState Xf :=
   mkPMF (stateFreeMeanFieldUpdateWeight Qf z γl γf)
@@ -157,9 +167,14 @@ structure StateFreeStackelbergMFG (T : ℕ) (Xf Al Af : Type*) where
   /-- Upper bound on the discount factor: $\delta \le 1$. -/
   discount_le_one : discount ≤ 1
 
+attribute [nolint defsWithUnderscore] StateFreeStackelbergMFG.initMeanField
+  StateFreeStackelbergMFG.followerKernel StateFreeStackelbergMFG.leaderReward
+  StateFreeStackelbergMFG.followerReward StateFreeStackelbergMFG.discount
+
 namespace StateFreeStackelbergMFG
 variable {T : ℕ} {Xf Al Af : Type*}
 /-- Constructs a time-homogeneous state-free Stackelberg mean-field game. -/
+@[expose, nolint defsWithUnderscore]
 def stationary (initMeanField : MeanFieldState Xf) (Qf : FollowerKernel Xf Al Af)
     (Rl : MeanFieldState Xf → Al → ℝ) (Rf : MeanFieldState Xf → Xf → Al → Af → ℝ)
     (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) : StateFreeStackelbergMFG T Xf Al Af :=
@@ -187,6 +202,7 @@ def stationary (initMeanField : MeanFieldState Xf) (Qf : FollowerKernel Xf Al Af
 @[simp] theorem discount_pow_nonneg (G : StateFreeStackelbergMFG T Xf Al Af) (n : ℕ) :
     0 ≤ G.discount ^ n := pow_nonneg G.discount_nonneg n
 /-- Canonical embedding into `StackelbergMFG T Unit Xf Al Af` with belief `PMF.pure ()`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def toStackelbergMFG (G : StateFreeStackelbergMFG T Xf Al Af) :
     StackelbergMFG T Unit Xf Al Af :=
   ⟨PMF.pure (), G.initMeanField, fun _ _ _ _ ↦ PMF.pure (), G.followerKernel,
@@ -200,7 +216,9 @@ section SocialWelfareStage
 variable {Xf Al Af : Type*} [Fintype Xf] [Fintype Af]
 variable (Rf : MeanFieldState Xf → Xf → Al → Af → ℝ) (z : MeanFieldState Xf)
 /-- Social-welfare leader stage reward $R^l(z_t, a_t^l, \gamma_t^f)$ without leader state. -/
-noncomputable def socialWelfareLeaderStageReward (al : Al) (γf : FollowerPrescription Xf Af) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def socialWelfareLeaderStageReward (al : Al)
+    (γf : FollowerPrescription Xf Af) : ℝ :=
   ∑ xf : Xf, ∑ af : Af, (z xf).toReal * (γf xf af).toReal * Rf z xf al af
 theorem socialWelfareLeaderStageReward_def (al : Al) (γf : FollowerPrescription Xf Af) :
     socialWelfareLeaderStageReward Rf z al γf =
@@ -223,8 +241,9 @@ end SocialWelfareStage
 section StateFreeFollowerAction
 variable {T : ℕ} {Xf Al Af : Type*} [Fintype Xf] [Fintype Al]
 /-- Pure-action stage Bellman payoff of a follower at state `xf` taking action `af`. -/
-noncomputable def stateFreeFollowerActionValue (G : StateFreeStackelbergMFG T Xf Al Af) (t : Fin T)
-    (VnextF : MeanFieldState Xf → Xf → ℝ) (z zNext : MeanFieldState Xf)
+@[expose, nolint defsWithUnderscore]
+noncomputable def stateFreeFollowerActionValue (G : StateFreeStackelbergMFG T Xf Al Af)
+    (t : Fin T) (VnextF : MeanFieldState Xf → Xf → ℝ) (z zNext : MeanFieldState Xf)
     (γl : PMF Al) (xf : Xf) (af : Af) : ℝ :=
   ∑ al : Al, ∑ xf' : Xf, (γl al).toReal * (G.followerKernel t z xf al af xf').toReal *
     (G.followerReward t z xf al af + G.discount * VnextF zNext xf')
@@ -244,8 +263,10 @@ variable (σl : StateFreeLeaderPolicy T Xf Al) (σfPop σf : StateFreeFollowerPo
 variable (zTraj : Fin (T + 1) → MeanFieldState Xf)
 
 /-- Stage follower Bellman objective under follower mixed action `df : PMF Af`. -/
-noncomputable def stateFreeFollowerBellmanObj (t : Fin T) (VnextF : MeanFieldState Xf → Xf → ℝ)
-    (z zNext : MeanFieldState Xf) (γl : PMF Al) (df : PMF Af) (xf : Xf) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def stateFreeFollowerBellmanObj (t : Fin T)
+    (VnextF : MeanFieldState Xf → Xf → ℝ) (z zNext : MeanFieldState Xf) (γl : PMF Al)
+    (df : PMF Af) (xf : Xf) : ℝ :=
   ∑ al : Al, ∑ af : Af, ∑ xf' : Xf,
     (df af).toReal * (γl al).toReal * (G.followerKernel t z xf al af xf').toReal *
       (G.followerReward t z xf al af + G.discount * VnextF zNext xf')
@@ -273,6 +294,7 @@ theorem stateFreeFollowerBellmanObj_mono (t : Fin T) {VnextF₁ VnextF₂ : Mean
       (mul_nonneg (mul_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg) ENNReal.toReal_nonneg)
 
 /-- Stage follower best-response predicate $\gamma_t^f \in \bar{BR}_t^f(z_t, \gamma_t^l)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateFreeStageFollowerBR (t : Fin T) (VnextF : MeanFieldState Xf → Xf → ℝ)
     (z : MeanFieldState Xf) (γl : PMF Al) (γf : FollowerPrescription Xf Af) : Prop :=
   ∀ (xf : Xf) (df : PMF Af),
@@ -281,6 +303,7 @@ def IsStateFreeStageFollowerBR (t : Fin T) (VnextF : MeanFieldState Xf → Xf �
       stateFreeFollowerBellmanObj G t VnextF z
         (stateFreeMeanFieldUpdate (G.followerKernel t) z γl γf) γl (γf xf) xf
 /-- Stage follower best-response correspondence set $\bar{BR}_t^f(z_t, \gamma_t^l)$. -/
+@[expose, nolint defsWithUnderscore]
 def stateFreeStageFollowerBRSet (t : Fin T) (VnextF : MeanFieldState Xf → Xf → ℝ)
     (z : MeanFieldState Xf) (γl : PMF Al) : Set (FollowerPrescription Xf Af) :=
   {γf | IsStateFreeStageFollowerBR G t VnextF z γl γf}
@@ -305,6 +328,7 @@ theorem isStateFreeStageFollowerBR_iff_forall_action (t : Fin T)
     rw [stateFreeFollowerBellmanObj_eq_expect]; exact pmfExpect_le_of_forall_le (h xf)⟩
 
 /-- Stage leader Bellman objective under prescriptions `(γl, γf)` and continuation `VnextL`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stateFreeLeaderBellmanObj (t : Fin T) (VnextL : MeanFieldState Xf → ℝ)
     (z : MeanFieldState Xf) (γl : PMF Al) (γf : FollowerPrescription Xf Af) : ℝ :=
   ∑ al : Al, (γl al).toReal * (G.leaderReward t z al +
@@ -342,6 +366,7 @@ theorem stateFreeLeaderBellmanObj_mono (t : Fin T) {VnextL₁ VnextL₂ : MeanFi
   linarith [mul_le_mul_of_nonneg_left hV G.discount_nonneg]
 
 /-- Coupled state-free stage Stackelberg fixed-point condition. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateFreeStageFixedPoint (t : Fin T) (VnextF : MeanFieldState Xf → Xf → ℝ)
     (VnextL : MeanFieldState Xf → ℝ) (z : MeanFieldState Xf)
     (γl : PMF Al) (γf : FollowerPrescription Xf Af) : Prop :=
@@ -367,6 +392,7 @@ def IsStateFreeStageFixedPoint (t : Fin T) (VnextF : MeanFieldState Xf → Xf �
   simp [StateFreeStackelbergMFG.toStackelbergMFG, stateFreeLeaderBellmanObj]
 
 /-- Forward mean-field sequence $(z_t)_{t \ge 0}$ generated under policies `(σl, σf)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stateFreeMeanFieldSeq : ℕ → MeanFieldState Xf
   | 0 => G.initMeanField
   | t + 1 =>
@@ -382,7 +408,9 @@ theorem stateFreeMeanFieldSeq_step (t : Fin T) : stateFreeMeanFieldSeq G σl σf
       (σf t (stateFreeMeanFieldSeq G σl σf t.val)) := by simp [stateFreeMeanFieldSeq, t.isLt]
 
 /-- Backward-recursive follower value function $V_t^f(z_t, x_t^f)$ with terminal value `0`. -/
-noncomputable def stateFreeBackwardFollowerValue (t : ℕ) (z : MeanFieldState Xf) (xf : Xf) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def stateFreeBackwardFollowerValue (t : ℕ) (z : MeanFieldState Xf)
+    (xf : Xf) : ℝ :=
   if ht : t < T then
     stateFreeFollowerBellmanObj G ⟨t, ht⟩ (stateFreeBackwardFollowerValue (t + 1)) z
       (stateFreeMeanFieldUpdate (G.followerKernel ⟨t, ht⟩) z (θ ⟨t, ht⟩ z).1 (θ ⟨t, ht⟩ z).2)
@@ -403,6 +431,7 @@ theorem stateFreeBackwardFollowerValue_step (t : Fin T) (z : MeanFieldState Xf) 
   rw [stateFreeBackwardFollowerValue]; exact dite_eq_left_of_eq_true (eq_true t.isLt)
 
 /-- Backward-recursive leader value function $V_t^l(z_t)$ with terminal value `0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stateFreeBackwardLeaderValue (t : ℕ) (z : MeanFieldState Xf) : ℝ :=
   if ht : t < T then
     stateFreeLeaderBellmanObj G ⟨t, ht⟩ (stateFreeBackwardLeaderValue (t + 1)) z
@@ -420,12 +449,14 @@ theorem stateFreeBackwardLeaderValue_step (t : Fin T) (z : MeanFieldState Xf) :
   rw [stateFreeBackwardLeaderValue]; exact dite_eq_left_of_eq_true (eq_true t.isLt)
 
 /-- Predicate asserting that `θ` solves `IsStateFreeStageFixedPoint` at every stage and `z`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateFreeEquilibriumGeneratingFn : Prop := ∀ (t : Fin T) (z : MeanFieldState Xf),
   IsStateFreeStageFixedPoint G t (stateFreeBackwardFollowerValue G θ (t.val + 1))
     (stateFreeBackwardLeaderValue G θ (t.val + 1)) z (θ t z).1 (θ t z).2
 
 /-- Forward mean-field trajectory $z : \mathrm{Fin}(T + 1) \to \mathcal{P}(\mathcal{X}^f)$ induced
 by `θ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stateFreeForwardMeanFieldTraj (t : Fin (T + 1)) : MeanFieldState Xf :=
   stateFreeMeanFieldSeq G θ.leader θ.follower t.val
 @[simp] theorem stateFreeForwardMeanFieldTraj_zero :
@@ -438,7 +469,9 @@ noncomputable def stateFreeForwardMeanFieldTraj (t : Fin (T + 1)) : MeanFieldSta
   stateFreeMeanFieldSeq_step G θ.leader θ.follower t
 
 /-- Multi-step expected discounted follower reward-to-go from stage `t` to `T`. -/
-noncomputable def stateFreeFollowerRewardToGo (t : ℕ) (z : MeanFieldState Xf) (xf : Xf) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def stateFreeFollowerRewardToGo (t : ℕ) (z : MeanFieldState Xf)
+    (xf : Xf) : ℝ :=
   if ht : t < T then
     stateFreeFollowerBellmanObj G ⟨t, ht⟩ (stateFreeFollowerRewardToGo (t + 1)) z
       (stateFreeMeanFieldUpdate (G.followerKernel ⟨t, ht⟩) z (σl ⟨t, ht⟩ z) (σfPop ⟨t, ht⟩ z))
@@ -459,6 +492,7 @@ theorem stateFreeFollowerRewardToGo_step (t : Fin T) (z : MeanFieldState Xf) (xf
   rw [stateFreeFollowerRewardToGo]; exact dite_eq_left_of_eq_true (eq_true t.isLt)
 
 /-- Multi-step expected discounted leader reward-to-go from stage `t` to `T`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stateFreeLeaderRewardToGo (t : ℕ) (z : MeanFieldState Xf) : ℝ :=
   if ht : t < T then
     stateFreeLeaderBellmanObj G ⟨t, ht⟩ (stateFreeLeaderRewardToGo (t + 1)) z
@@ -478,10 +512,12 @@ theorem stateFreeLeaderRewardToGo_step (t : Fin T) (z : MeanFieldState Xf) :
 /-! ### 4. Intrinsic State-Free SMFE Predicates, Soundness, and Completeness -/
 
 /-- Global follower best-response optimality $\sigma^f \in BR^f(z, \sigma^l)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateFreeFollowerBestResponse : Prop :=
   ∀ (t : ℕ) (z : MeanFieldState Xf) (xf : Xf) (σf' : StateFreeFollowerPolicy T Xf Af),
     stateFreeFollowerRewardToGo G σl σf σf' t z xf ≤ stateFreeFollowerRewardToGo G σl σf σf t z xf
 /-- Follower best-response optimality on the continuation subgame starting at stage `t`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateFreeFollowerBestResponseOnSubgame (t : ℕ) : Prop :=
   ∀ (k : ℕ), t ≤ k → ∀ (z : MeanFieldState Xf) (xf : Xf) (σf' : StateFreeFollowerPolicy T Xf Af),
     stateFreeFollowerRewardToGo G σl σf σf' k z xf ≤ stateFreeFollowerRewardToGo G σl σf σf k z xf
@@ -491,6 +527,7 @@ def IsStateFreeFollowerBestResponseOnSubgame (t : ℕ) : Prop :=
   simp [IsStateFreeFollowerBestResponseOnSubgame, IsStateFreeFollowerBestResponse]
 
 /-- Mean-field trajectory consistency $z = \Lambda(\sigma^l, \sigma^f)$ on `(G, σl, σf, zTraj)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateFreeMeanFieldConsistent : Prop :=
   zTraj 0 = G.initMeanField ∧ ∀ t : Fin T, zTraj t.succ = stateFreeMeanFieldUpdate
     (G.followerKernel t) (zTraj t.castSucc) (σl t (zTraj t.castSucc)) (σf t (zTraj t.castSucc))
@@ -504,21 +541,25 @@ theorem eq_stateFreeForwardMeanFieldTraj_of_isStateFreeMeanFieldConsistent
   rw [hCons.2 t, stateFreeForwardMeanFieldTraj_succ, ih]
 
 /-- Full-commitment leader best-response optimality against global follower best responses. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateFreeCommitmentLeaderBestResponse : Prop :=
   ∀ (t : ℕ) (z : MeanFieldState Xf) (σl' : StateFreeLeaderPolicy T Xf Al)
     (σf' : StateFreeFollowerPolicy T Xf Af), IsStateFreeFollowerBestResponse G σl' σf' →
     stateFreeLeaderRewardToGo G σl' σf' t z ≤ stateFreeLeaderRewardToGo G σl σf t z
 /-- Full-commitment state-free Stackelberg Mean-Field Equilibrium. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateFreeCommitmentSMFE : Prop :=
   IsStateFreeFollowerBestResponse G σl σf ∧ IsStateFreeMeanFieldConsistent G σl σf zTraj ∧
     IsStateFreeCommitmentLeaderBestResponse G σl σf
 
 /-- Subgame-commitment leader best-response optimality on each continuation subgame `[t, T)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateFreeSubgameCommitmentLeaderBestResponse : Prop :=
   ∀ (t : ℕ) (z : MeanFieldState Xf) (σl' : StateFreeLeaderPolicy T Xf Al)
     (σf' : StateFreeFollowerPolicy T Xf Af), IsStateFreeFollowerBestResponseOnSubgame G σl' σf' t →
     stateFreeLeaderRewardToGo G σl' σf' t z ≤ stateFreeLeaderRewardToGo G σl σf t z
 /-- Subgame-commitment state-free Stackelberg Mean-Field Equilibrium. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateFreeSubgameCommitmentSMFE : Prop :=
   IsStateFreeFollowerBestResponse G σl σf ∧ IsStateFreeMeanFieldConsistent G σl σf zTraj ∧
     IsStateFreeSubgameCommitmentLeaderBestResponse G σl σf
@@ -529,6 +570,7 @@ theorem isStateFreeCommitmentSMFE_of_isStateFreeSubgameCommitmentSMFE
 
 /-- Stagewise feedback leader best-response optimality evaluated intrinsically against stagewise
 follower best responses under `stateFreeFollowerRewardToGo G σl σf σf (s.val + 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateFreeFeedbackLeaderBestResponse : Prop :=
   ∀ (t : ℕ) (z : MeanFieldState Xf) (σl' : StateFreeLeaderPolicy T Xf Al)
     (σf' : StateFreeFollowerPolicy T Xf Af),
@@ -536,6 +578,7 @@ def IsStateFreeFeedbackLeaderBestResponse : Prop :=
       (stateFreeFollowerRewardToGo G σl σf σf (s.val + 1)) z' (σl' s z') (σf' s z')) →
     stateFreeLeaderRewardToGo G σl' σf' t z ≤ stateFreeLeaderRewardToGo G σl σf t z
 /-- Stagewise feedback state-free Stackelberg Mean-Field Equilibrium. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateFreeFeedbackSMFE : Prop :=
   IsStateFreeFollowerBestResponse G σl σf ∧ IsStateFreeMeanFieldConsistent G σl σf zTraj ∧
     IsStateFreeFeedbackLeaderBestResponse G σl σf

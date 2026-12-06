@@ -215,14 +215,14 @@ public theorem comp_apply (f₁ : TranslationFunction K hw₁ hw₂ β γ l m)
 @[simp]
 public theorem id_comp (f : TranslationFunction K hw₁ hw₂ γ δ m n) :
     (TranslationFunction.id K hw₁ γ m).comp f = f := by
-  ext x
-  rfl
+  refine TranslationFunction.ext (funext fun x ↦ Subtype.ext ?_)
+  exact comp_apply (TranslationFunction.id K hw₁ γ m) f x
 
 @[simp]
 public theorem comp_id (f : TranslationFunction K hw₁ hw₂ γ δ m n) :
     f.comp (TranslationFunction.id K hw₂ δ n) = f := by
-  ext x
-  rfl
+  refine TranslationFunction.ext (funext fun x ↦ Subtype.ext ?_)
+  exact comp_apply f (TranslationFunction.id K hw₂ δ n) x
 
 public theorem comp_assoc (f₁ : TranslationFunction K hw₁ hw₂ β γ l m)
     (f₂ : TranslationFunction K hw₂ hw₃ γ δ m n)

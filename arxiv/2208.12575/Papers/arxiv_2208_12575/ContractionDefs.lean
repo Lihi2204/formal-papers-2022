@@ -34,12 +34,14 @@ unit interval $[0, 1]$, following Nazir, Abbas, and Silvestrov (`arXiv:2208.1257
    `gelfandRadius A₃ < 1`), implication `IsPerovTHR2ContractionWith.toRaw`, and $T = \mathrm{id}$
    specializations `IsPerovHR2ContractionWith` and `IsPerovHR2Contraction`.
 3. **Unit-interval planar cone $b$-metric and generalized $c$-distance models**:
-   `unitIntervalRpowDist` ($d_{\alpha, p}(x, y) = (|x - y|^p, \alpha |x - y|^p)$) as a complete
-   cone $b$-metric with constant $2^{p - 1}$ (`unitIntervalRpowDist_isConeBMetric`,
-   `unitIntervalRpowDist_isComplete`), and `unitIntervalCDist`
-   ($q_{a, \eta, p}(x, y) = (a y^p, \eta a y^p)$) as a continuous generalized $c$-distance
-   (`unitIntervalCDist_isGeneralizedCDistance`, `unitIntervalCDist_continuous`,
-   `unitIntervalCDist_seqContinuous`).
+   `unitIntervalPhiRpowDist_isConeBMetric` (valid cone $b$-metric for arbitrary metric $\varphi$
+   and $b \ge 2^{p - 1}$), `unitIntervalRpowDist`
+   ($d_{\alpha, p}(x, y) = (|x - y|^p, \alpha |x - y|^p)$) as a complete cone $b$-metric with
+   constant $b \ge 2^{p - 1}$ (`unitIntervalRpowDist_isConeBMetric`,
+   `unitIntervalRpowDist_isConeBMetric_of_le`, `unitIntervalRpowDist_isComplete`), and
+   `unitIntervalCDist` ($q_{a, \eta, p}(x, y) = (a y^p, \eta a y^p)$) as a continuous generalized
+   $c$-distance for every $b \ge 2^{p - 1}$ (`unitIntervalCDist_isGeneralizedCDistance`,
+   `unitIntervalCDist_continuous`, `unitIntervalCDist_seqContinuous`).
 
 ## Main declarations
 
@@ -55,7 +57,8 @@ unit interval $[0, 1]$, following Nazir, Abbas, and Silvestrov (`arXiv:2208.1257
   `Papers.arxiv_2208_12575.IsPerovTHR2ContractionWith.toRaw`,
   `Papers.arxiv_2208_12575.IsPerovHR2ContractionWith`,
   `Papers.arxiv_2208_12575.IsPerovHR2Contraction`.
-- `Papers.arxiv_2208_12575.unitIntervalRpowDist`,
+- `Papers.arxiv_2208_12575.unitIntervalPhiRpowDist_isConeBMetric`,
+  `Papers.arxiv_2208_12575.unitIntervalRpowDist`,
   `Papers.arxiv_2208_12575.unitIntervalRpowDist_isConeBMetric`,
   `Papers.arxiv_2208_12575.unitIntervalRpowDist_isConeBMetric_of_le`,
   `Papers.arxiv_2208_12575.unitIntervalRpowDist_isComplete`.
@@ -71,16 +74,16 @@ unit interval $[0, 1]$, following Nazir, Abbas, and Silvestrov (`arXiv:2208.1257
     `IsPerovTHR1ContractionWith`,
     `IsPerovTHR1Contraction`, `IsPerovTHR2ContractionRawWith`, `IsPerovTHR2ContractionRaw`,
     `IsPerovTHR2ContractionWith`, `IsPerovTHR2Contraction`.
-  - Example 2.2 (`\label{ex1.2}`, unit-interval planar cone $b$-metric model):
-    `unitIntervalRpowDist`, `unitIntervalRpowDist_isConeBMetric`,
-    `unitIntervalRpowDist_isConeBMetric_of_le`, `unitIntervalRpowDist_isComplete`.
-  - Example 2.5 (`\label{ex1.5}`) and Example 3.8 (`\label{ex2.8}`, unit-interval planar
-    generalized $c$-distance model): `unitIntervalCDist`,
-    `unitIntervalCDist_isGeneralizedCDistance`, `unitIntervalCDist_continuous`,
-    `unitIntervalCDist_seqContinuous`.
+  - Example 2.2 (unit-interval planar cone $b$-metric model):
+    `unitIntervalPhiRpowDist_isConeBMetric`, `unitIntervalRpowDist`,
+    `unitIntervalRpowDist_isConeBMetric`, `unitIntervalRpowDist_isConeBMetric_of_le`,
+    `unitIntervalRpowDist_isComplete`.
+  - Example 2.5 and Example 3.8 (unit-interval planar generalized $c$-distance model):
+    `unitIntervalCDist`, `unitIntervalCDist_isGeneralizedCDistance`,
+    `unitIntervalCDist_continuous`, `unitIntervalCDist_seqContinuous`.
 -/
 
-@[expose] public section
+public section
 
 open Filter PaperLib
 open scoped Topology
@@ -98,7 +101,7 @@ relative to $T : X \to X$, cone $P \subseteq E$, parameter $b \in \mathbb{R}$, a
 $q : X \times X \to E$ if $r(b \cdot A) < 1$, $A(P) \subseteq P$, and for all $x_1, x_2 \in X$,
 $q(T(f x_1), T(f x_2)) \le_P A u$ for at least one
 $u \in \{q(T x_1, T x_2), q(T x_1, T(f x_1)), q(T x_2, T(f x_2))\}$. -/
-def IsPerovTHR1ContractionWith (P : Set E) (b : ℝ) (q : X → X → E) (T f : X → X)
+@[expose] def IsPerovTHR1ContractionWith (P : Set E) (b : ℝ) (q : X → X → E) (T f : X → X)
     (A : E →L[ℝ] E) : Prop :=
   gelfandRadius (b • A) < 1 ∧ (∀ x ∈ P, A x ∈ P) ∧
     ∀ x₁ x₂ : X,
@@ -130,7 +133,7 @@ lemma isPerovTHR1ContractionWith_iff {P : Set E} {b : ℝ} {q : X → X → E} {
 /-- A self-map $f : X \to X$ is a *Perov $THR_1$-contraction* relative to $T : X \to X$,
 cone $P \subseteq E$, parameter $b \in \mathbb{R}$, and $q : X \times X \to E$ if there exists a
 continuous linear operator $A : E \to_L E$ satisfying `IsPerovTHR1ContractionWith P b q T f A`. -/
-def IsPerovTHR1Contraction (P : Set E) (b : ℝ) (q : X → X → E) (T f : X → X) : Prop :=
+@[expose] def IsPerovTHR1Contraction (P : Set E) (b : ℝ) (q : X → X → E) (T f : X → X) : Prop :=
   ∃ A : E →L[ℝ] E, IsPerovTHR1ContractionWith P b q T f A
 
 /-- Definitional unfolding of `IsPerovTHR1Contraction`. -/
@@ -208,7 +211,7 @@ requiring cone invariance $A_k(P) \subseteq P$, invertibility `IsUnit (1 - A₃)
 $r(b (1 - A_3)^{-1} (A_1 + A_2)) < 1$, and
 $q(T(f x_1), T(f x_2)) \le_P A_1 q(T x_1, T x_2) + A_2 q(T x_1, T(f x_1)) +
 A_3 q(T x_2, T(f x_2))$ for all $x_1, x_2 \in X$. -/
-def IsPerovTHR2ContractionRawWith (P : Set E) (b : ℝ) (q : X → X → E) (T f : X → X)
+@[expose] def IsPerovTHR2ContractionRawWith (P : Set E) (b : ℝ) (q : X → X → E) (T f : X → X)
     (A₁ A₂ A₃ : E →L[ℝ] E) : Prop :=
   (∀ x ∈ P, A₁ x ∈ P) ∧ (∀ x ∈ P, A₂ x ∈ P) ∧ (∀ x ∈ P, A₃ x ∈ P) ∧
     IsUnit (1 - A₃) ∧ gelfandRadius (b • (Ring.inverse (1 - A₃) * (A₁ + A₂))) < 1 ∧
@@ -240,7 +243,7 @@ lemma isPerovTHR2ContractionRawWith_iff {P : Set E} {b : ℝ} {q : X → X → E
 
 /-- Existential raw Perov $THR_2$-contraction predicate without the spectral-radius guard
 $r(A_3) < 1$. -/
-def IsPerovTHR2ContractionRaw (P : Set E) (b : ℝ) (q : X → X → E) (T f : X → X) : Prop :=
+@[expose] def IsPerovTHR2ContractionRaw (P : Set E) (b : ℝ) (q : X → X → E) (T f : X → X) : Prop :=
   ∃ A₁ A₂ A₃ : E →L[ℝ] E, IsPerovTHR2ContractionRawWith P b q T f A₁ A₂ A₃
 
 /-- Definitional unfolding of `IsPerovTHR2ContractionRaw`. -/
@@ -259,7 +262,7 @@ $A_1, A_2, A_3 : E \to_L E$ if $A_k(P) \subseteq P$ for $k = 1, 2, 3$, $r(A_3) <
 $r(b (1 - A_3)^{-1} (A_1 + A_2)) < 1$, and
 $q(T(f x_1), T(f x_2)) \le_P A_1 q(T x_1, T x_2) + A_2 q(T x_1, T(f x_1)) +
 A_3 q(T x_2, T(f x_2))$ for all $x_1, x_2 \in X$. -/
-def IsPerovTHR2ContractionWith (P : Set E) (b : ℝ) (q : X → X → E) (T f : X → X)
+@[expose] def IsPerovTHR2ContractionWith (P : Set E) (b : ℝ) (q : X → X → E) (T f : X → X)
     (A₁ A₂ A₃ : E →L[ℝ] E) : Prop :=
   (∀ x ∈ P, A₁ x ∈ P) ∧ (∀ x ∈ P, A₂ x ∈ P) ∧ (∀ x ∈ P, A₃ x ∈ P) ∧
     gelfandRadius A₃ < 1 ∧ gelfandRadius (b • (Ring.inverse (1 - A₃) * (A₁ + A₂))) < 1 ∧
@@ -291,7 +294,7 @@ lemma isPerovTHR2ContractionWith_iff {P : Set E} {b : ℝ} {q : X → X → E} {
 
 /-- A self-map $f : X \to X$ is a *Perov $THR_2$-contraction* if there exist continuous linear
 operators $A_1, A_2, A_3 : E \to_L E$ satisfying `IsPerovTHR2ContractionWith P b q T f A₁ A₂ A₃`. -/
-def IsPerovTHR2Contraction (P : Set E) (b : ℝ) (q : X → X → E) (T f : X → X) : Prop :=
+@[expose] def IsPerovTHR2Contraction (P : Set E) (b : ℝ) (q : X → X → E) (T f : X → X) : Prop :=
   ∃ A₁ A₂ A₃ : E →L[ℝ] E, IsPerovTHR2ContractionWith P b q T f A₁ A₂ A₃
 
 /-- Definitional unfolding of `IsPerovTHR2Contraction`. -/
@@ -368,7 +371,7 @@ section UnitIntervalModels
 
 /-- Power-rescaled planar cone distance $d_{\alpha, p}(x, y) = (|x - y|^p, \alpha |x - y|^p)$
 on $[0, 1]$ valued in $\ell^\infty(\mathrm{Fin}\ 2)$. -/
-noncomputable def unitIntervalRpowDist (α p : ℝ) (x y : Set.Icc (0 : ℝ) 1) :
+@[expose] noncomputable def unitIntervalRpowDist (α p : ℝ) (x y : Set.Icc (0 : ℝ) 1) :
     PiLp ⊤ (fun _ : Fin 2 ↦ ℝ) :=
   WithLp.toLp ⊤ ![|(x : ℝ) - y| ^ p, α * |(x : ℝ) - y| ^ p]
 
@@ -400,18 +403,30 @@ private lemma dirVec_mem_posConePiLpTwo {α : ℝ} (hα : 0 ≤ α) :
   · exact zero_le_one
   · exact hα
 
+/-- For any metric-like function $\varphi : [0, 1] \times [0, 1] \to \mathbb{R}$, $\alpha \ge 0$,
+$p \ge 1$, and $b \ge 2^{p - 1}$, the map
+$(x, y) \mapsto (\varphi(x, y)^p, \alpha \varphi(x, y)^p)$ is a cone $b$-metric on $[0, 1]$ over
+`ConeMetric.posConePiLpTwo`. -/
+theorem unitIntervalPhiRpowDist_isConeBMetric {α p b : ℝ} (hα : 0 ≤ α) (hp : 1 ≤ p)
+    (hb : (2 : ℝ) ^ (p - 1) ≤ b) {φ : Set.Icc (0 : ℝ) 1 → Set.Icc (0 : ℝ) 1 → ℝ}
+    (hφ_nonneg : ∀ x y, 0 ≤ φ x y) (hφ_zero : ∀ x y, φ x y = 0 ↔ x = y)
+    (hφ_symm : ∀ x y, φ x y = φ y x) (hφ_tri : ∀ x y z, φ x z ≤ φ x y + φ y z) :
+    ConeMetric.IsConeBMetric ConeMetric.posConePiLpTwo b
+      (ConeMetric.rpowConeDist (WithLp.toLp ⊤ ![1, α]) φ p) :=
+  (ConeMetric.isConeBMetric_rpowConeDist ConeMetric.isCone_posConePiLpTwo
+    (dirVec_mem_posConePiLpTwo hα) (fun h ↦ by
+      have h0 : (WithLp.toLp ⊤ ![1, α]) 0 = (0 : PiLp ⊤ (fun _ : Fin 2 ↦ ℝ)) 0 := by rw [h]
+      norm_num at h0)
+    hp hφ_nonneg hφ_zero hφ_symm hφ_tri).mono_const ConeMetric.isCone_posConePiLpTwo hb
+
 /-- For $\alpha \ge 0$ and $p \ge 1$, `unitIntervalRpowDist α p` is a cone $b$-metric on $[0, 1]$
 over `ConeMetric.posConePiLpTwo` with constant $b = 2^{p - 1}$. -/
 theorem unitIntervalRpowDist_isConeBMetric {α p : ℝ} (hα : 0 ≤ α) (hp : 1 ≤ p) :
     ConeMetric.IsConeBMetric ConeMetric.posConePiLpTwo (2 ^ (p - 1))
       (unitIntervalRpowDist α p) := by
   rw [unitIntervalRpowDist_eq_rpowConeDist]
-  refine ConeMetric.isConeBMetric_rpowConeDist ConeMetric.isCone_posConePiLpTwo
-    (dirVec_mem_posConePiLpTwo hα) ?_ hp
+  exact unitIntervalPhiRpowDist_isConeBMetric hα hp le_rfl
     (fun _ _ ↦ dist_nonneg) (fun _ _ ↦ dist_eq_zero) dist_comm dist_triangle
-  intro h
-  have h0 : (WithLp.toLp ⊤ ![1, α]) 0 = (0 : PiLp ⊤ (fun _ : Fin 2 ↦ ℝ)) 0 := by rw [h]
-  norm_num at h0
 
 /-- For $\alpha \ge 0$, $p \ge 1$, and any constant $b \ge 2^{p - 1}$, `unitIntervalRpowDist α p`
 is a cone $b$-metric on $[0, 1]$ over `ConeMetric.posConePiLpTwo`. -/
@@ -431,7 +446,7 @@ theorem unitIntervalRpowDist_isComplete {α p : ℝ} (hα : 0 ≤ α) (hp : 1 �
 
 /-- Planar generalized $c$-distance $q_{a, \eta, p}(x, y) = (a y^p, \eta a y^p)$ on $[0, 1]$
 valued in $\ell^\infty(\mathrm{Fin}\ 2)$. -/
-noncomputable def unitIntervalCDist (a η p : ℝ) (_x y : Set.Icc (0 : ℝ) 1) :
+@[expose] noncomputable def unitIntervalCDist (a η p : ℝ) (_x y : Set.Icc (0 : ℝ) 1) :
     PiLp ⊤ (fun _ : Fin 2 ↦ ℝ) :=
   WithLp.toLp ⊤ ![a * (y : ℝ) ^ p, η * a * (y : ℝ) ^ p]
 
@@ -500,17 +515,18 @@ theorem unitIntervalCDist_seqContinuous {α a η p : ℝ} (hα : 0 ≤ α) (hp :
   exact ((unitIntervalCDist_continuous hp_pos).tendsto (x, y)).comp
     ((htend_metric hu).prodMk_nhds (htend_metric hv))
 
-/-- For $\alpha \ge 1$, $a > 0$, $\eta \ge 1$, and $p > 1$, `unitIntervalCDist a η p` is a
-generalized $c$-distance on $([0, 1], \mathrm{unitIntervalRpowDist}\ \alpha\ p)$ over
-`ConeMetric.posConePiLpTwo` with parameter $b = 2^{p - 1}$. -/
-theorem unitIntervalCDist_isGeneralizedCDistance {α a η p : ℝ}
-    (hα : 1 ≤ α) (ha : 0 < a) (hη : 1 ≤ η) (hp : 1 < p) :
-    ConeMetric.IsGeneralizedCDistance ConeMetric.posConePiLpTwo (2 ^ (p - 1))
+/-- For $\alpha \ge 1$, $a > 0$, $\eta \ge 1$, $p > 1$, and any $b \ge 2^{p - 1}$,
+`unitIntervalCDist a η p` is a generalized $c$-distance on
+$([0, 1], \mathrm{unitIntervalRpowDist}\ \alpha\ p)$ over `ConeMetric.posConePiLpTwo` with
+parameter $b$. -/
+theorem unitIntervalCDist_isGeneralizedCDistance {α a η p b : ℝ}
+    (hα : 1 ≤ α) (ha : 0 < a) (hη : 1 ≤ η) (hp : 1 < p) (hb : (2 : ℝ) ^ (p - 1) ≤ b) :
+    ConeMetric.IsGeneralizedCDistance ConeMetric.posConePiLpTwo b
       (unitIntervalRpowDist α p) (unitIntervalCDist a η p) := by
   have hp_pos : 0 < p := zero_lt_one.trans hp
   have hη_pos : 0 < η := zero_lt_one.trans_le hη
   have hα_pos : 0 < α := zero_lt_one.trans_le hα
-  have hb_ge : 1 ≤ (2 : ℝ) ^ (p - 1) := Real.one_le_rpow one_le_two (by linarith)
+  have hb_ge : 1 ≤ b := (Real.one_le_rpow one_le_two (by linarith)).trans hb
   have hq1 : ∀ x y : Set.Icc (0 : ℝ) 1,
       ConeMetric.coneLe ConeMetric.posConePiLpTwo 0 (unitIntervalCDist a η p x y) := by
     intro x y
@@ -533,7 +549,7 @@ theorem unitIntervalCDist_isGeneralizedCDistance {α a η p : ℝ}
           fin_cases i <;> simp
       _ ≤ unitIntervalCDist a η p x y i + unitIntervalCDist a η p y z i :=
           le_add_of_nonneg_left h0_xy
-      _ ≤ 2 ^ (p - 1) * (unitIntervalCDist a η p x y i + unitIntervalCDist a η p y z i) :=
+      _ ≤ b * (unitIntervalCDist a η p x y i + unitIntervalCDist a η p y z i) :=
           le_mul_of_one_le_left (add_nonneg h0_xy h0_yz) hb_ge
   · intro u v v₀ e he hv huv
     have hconst : ConeMetric.ConvergesTo ConeMetric.posConePiLpTwo

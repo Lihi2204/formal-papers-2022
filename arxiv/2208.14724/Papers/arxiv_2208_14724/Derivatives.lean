@@ -301,7 +301,7 @@ theorem derivWord_cons (S : ExpressiveSupport M A) (a : A) (v : List A) (E : Pro
 theorem derivWord_append (S : ExpressiveSupport M A) (u v : List A) (E : ProperExpr M A) :
     derivWord S (u ++ v) E = (derivWord S u E >>= derivWord S v) := by
   induction u generalizing E with
-  | nil => simp
+  | nil => simp [derivWord_nil S]
   | cons a u' ih =>
     rw [List.cons_append, derivWord_cons, derivWord_cons, bind_assoc]
     congr 1; funext E'
@@ -828,5 +828,263 @@ theorem extDistExpr_derivWord_infinite :
     omega
   · intro n
     exact ⟨List.replicate (n + 1) .a, rfl⟩
+
+/-- Arguments `0, 1, 2` of the unique derivated term `d_{aⁿ}(E)` (`n : ℕ`) in `LinComb(ℕ)`
+(`main.tex:847`). -/
+noncomputable def extDistDerivArgs : ℕ → Fin 3 → ProperExpr (LinComb ℕ) TwoChar
+  | 0 =>
+      ![ProperExpr.add (ProperExpr.mul starA starB) (ProperExpr.mul starB starA),
+        ProperExpr.mul starB (ProperExpr.mul starA starB),
+        ProperExpr.mul starA (ProperExpr.mul starB starA)]
+  | n + 1 =>
+      fun i ↦ linCombToExp ℕ (derivChar (linCombSupport ℕ TwoChar) .a (extDistDerivArgs n i))
+
+/-- The unique derivated term `Tₙ` such that `d_{aⁿ}(E) = pure Tₙ` for Example 6
+(`main.tex:847`). -/
+noncomputable def extDistDerivTerm (n : ℕ) : ProperExpr (LinComb ℕ) TwoChar :=
+  ProperExpr.func extDistLC (extDistDerivArgs n)
+
+/-- For every `n : ℕ`, `d_{aⁿ}(E) = pure (extDistDerivTerm n)` in `LinComb(ℕ)` (`main.tex:847`). -/
+theorem extDistExpr_derivWord_aPow_eq (n : ℕ) :
+    derivWord (linCombSupport ℕ TwoChar) (List.replicate n .a) extDistExpr =
+      pure (extDistDerivTerm n) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.replicate_succ', derivWord_append, ih, pure_bind, derivWord_cons]
+    have hnil : derivWord (linCombSupport ℕ TwoChar) [] = pure :=
+      funext (derivWord_nil (linCombSupport ℕ TwoChar))
+    rw [hnil, bind_pure, extDistDerivTerm, derivChar_func, linCombSupport_opAct]
+    rfl
+
+/-- Nullability of the `n`-th derivated term `extDistDerivTerm n` (`n ≥ 1`) equals `n`
+(`main.tex:847`). -/
+theorem extDistDerivTerm_null (n : ℕ) (hn : 1 ≤ n) :
+    LinComb.toScalar (extDistDerivTerm n).null = n := by
+  have h := weight_eq_derivWord_bind_null (linCombSupport ℕ TwoChar) extDistExpr
+    (List.replicate n .a)
+  rw [extDistExpr_derivWord_aPow_eq n, pure_bind] at h
+  rw [← h, extDistExpr_weight_aPow n hn]
+
+private theorem extDistDerivArgs_weight_eq (n : ℕ) (i : Fin 3) (w : List TwoChar) :
+    ProperExpr.weight w (extDistDerivArgs n i) =
+      ProperExpr.weight (List.replicate n .a ++ w) (extDistDerivArgs 0 i) := by
+  induction n generalizing w with
+  | zero => simp
+  | succ n ih =>
+    dsimp only [extDistDerivArgs]
+    rw [← linCombSupport_toExp (K := ℕ) (A := TwoChar),
+      (linCombSupport ℕ TwoChar).weight_toExp, ← weight_cons_eq_derivChar_bind, ih (.a :: w),
+      List.replicate_succ', List.append_assoc, List.singleton_append]
+    rfl
+
+private theorem mem_take_replicate_a {n i : ℕ} (hn : 1 ≤ n) (hi : i ≠ 0)
+    (w : List TwoChar) : TwoChar.a ∈ (List.replicate n TwoChar.a ++ w).take i := by
+  rcases le_or_gt i n with hin | hni
+  · rw [List.take_append_of_le_length (by rw [List.length_replicate]; exact hin),
+      List.take_replicate, Nat.min_eq_left hin]
+    exact List.mem_replicate.mpr ⟨hi, rfl⟩
+  · rw [List.take_append, List.length_replicate,
+      List.take_of_length_le (by rw [List.length_replicate]; omega), List.mem_append]
+    exact Or.inl (List.mem_replicate.mpr ⟨by omega, rfl⟩)
+
+private theorem toScalar_starA_starB_aPow_append {n : ℕ} (w : List TwoChar) :
+    LinComb.toScalar (ProperExpr.weight (List.replicate n .a ++ w)
+      (ProperExpr.mul starA starB)) =
+      LinComb.toScalar (ProperExpr.weight w (ProperExpr.mul starA starB)) := by
+  rw [toScalar_mul_weight, toScalar_mul_weight, List.length_append, List.length_replicate,
+    show n + w.length + 1 = n + (w.length + 1) by omega, Finset.sum_range_add]
+  have hzero : (∑ i ∈ Finset.range n,
+      LinComb.toScalar (ProperExpr.weight ((List.replicate n TwoChar.a ++ w).take i) starA) *
+        LinComb.toScalar
+          (ProperExpr.weight ((List.replicate n TwoChar.a ++ w).drop i) starB)) = 0 := by
+    refine Finset.sum_eq_zero fun i hi ↦ ?_
+    have hlt : i < n := Finset.mem_range.mp hi
+    have hmem : TwoChar.a ∈ (List.replicate n TwoChar.a ++ w).drop i := by
+      rw [List.drop_append_of_le_length (by simp; omega), List.drop_replicate, List.mem_append]
+      exact Or.inl (List.mem_replicate.mpr ⟨by omega, rfl⟩)
+    have hnot : ¬ ∀ c ∈ (List.replicate n TwoChar.a ++ w).drop i, c = .b :=
+      fun hall ↦ TwoChar.noConfusion (hall .a hmem)
+    simp [toScalar_starB, hnot]
+  rw [hzero, zero_add]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  have htake : (List.replicate n TwoChar.a ++ w).take (n + j) =
+      List.replicate n TwoChar.a ++ w.take j := by
+    rw [List.take_append, List.length_replicate, List.take_of_length_le (by simp),
+      Nat.add_sub_cancel_left]
+  have hdrop : (List.replicate n TwoChar.a ++ w).drop (n + j) = w.drop j := by
+    rw [List.drop_append, List.length_replicate, List.drop_of_length_le (by simp),
+      Nat.add_sub_cancel_left, List.nil_append]
+  rw [htake, hdrop, toScalar_starA, toScalar_starA]
+  have hiff : (∀ c ∈ List.replicate n TwoChar.a ++ w.take j, c = TwoChar.a) ↔
+      ∀ c ∈ w.take j, c = TwoChar.a := by
+    simp only [List.mem_append, List.mem_replicate]
+    constructor
+    · intro h c hc; exact h c (Or.inr hc)
+    · rintro h c (⟨_, rfl⟩ | hc)
+      · exact rfl
+      · exact h c hc
+  simp only [hiff]
+
+private theorem toScalar_starB_starA_aPow_append {n : ℕ} (hn : 1 ≤ n) (w : List TwoChar) :
+    LinComb.toScalar (ProperExpr.weight (List.replicate n .a ++ w)
+      (ProperExpr.mul starB starA)) =
+      LinComb.toScalar (ProperExpr.weight w starA) := by
+  rw [toScalar_mul_weight, List.length_append, List.length_replicate, Finset.sum_eq_single 0]
+  · simp only [List.take_zero, List.drop_zero, toScalar_starB, List.not_mem_nil,
+      IsEmpty.forall_iff, implies_true, ↓reduceIte, one_mul, toScalar_starA]
+    have hiff : (∀ c ∈ List.replicate n TwoChar.a ++ w, c = TwoChar.a) ↔
+        ∀ c ∈ w, c = TwoChar.a := by
+      simp only [List.mem_append, List.mem_replicate]
+      constructor
+      · intro h c hc; exact h c (Or.inr hc)
+      · rintro h c (⟨_, rfl⟩ | hc)
+        · exact rfl
+        · exact h c hc
+    simp only [hiff]
+  · intro i hi hne
+    have hmem : TwoChar.a ∈ (List.replicate n TwoChar.a ++ w).take i :=
+      mem_take_replicate_a hn hne w
+    have hnot : ¬ ∀ c ∈ (List.replicate n TwoChar.a ++ w).take i, c = TwoChar.b :=
+      fun hall ↦ TwoChar.noConfusion (hall .a hmem)
+    rw [toScalar_starB]
+    simp [hnot]
+  · intro h; simp at h
+
+private theorem toScalar_starB_starA_starB_aPow_append {n : ℕ} (hn : 1 ≤ n) (w : List TwoChar) :
+    LinComb.toScalar (ProperExpr.weight (List.replicate n .a ++ w)
+      (ProperExpr.mul starB (ProperExpr.mul starA starB))) =
+      LinComb.toScalar (ProperExpr.weight w (ProperExpr.mul starA starB)) := by
+  rw [toScalar_mul_weight, List.length_append, List.length_replicate, Finset.sum_eq_single 0]
+  · simp [toScalar_starB, toScalar_starA_starB_aPow_append]
+  · intro i hi hne
+    have hmem : TwoChar.a ∈ (List.replicate n TwoChar.a ++ w).take i :=
+      mem_take_replicate_a hn hne w
+    have hnot : ¬ ∀ c ∈ (List.replicate n TwoChar.a ++ w).take i, c = TwoChar.b :=
+      fun hall ↦ TwoChar.noConfusion (hall .a hmem)
+    rw [toScalar_starB]
+    simp [hnot]
+  · intro h; simp at h
+
+private theorem toScalar_starA_starB_starA_aPow_append {n : ℕ} (w : List TwoChar) :
+    LinComb.toScalar (ProperExpr.weight (List.replicate n .a ++ w)
+      (ProperExpr.mul starA (ProperExpr.mul starB starA))) =
+      LinComb.toScalar (ProperExpr.weight w
+        (ProperExpr.mul starA (ProperExpr.mul starB starA))) +
+        n * LinComb.toScalar (ProperExpr.weight w starA) := by
+  rw [toScalar_mul_weight, toScalar_mul_weight, List.length_append, List.length_replicate,
+    show n + w.length + 1 = n + (w.length + 1) by omega, Finset.sum_range_add, add_comm]
+  congr 1
+  · refine Finset.sum_congr rfl fun j _ ↦ ?_
+    have htake : (List.replicate n TwoChar.a ++ w).take (n + j) =
+        List.replicate n TwoChar.a ++ w.take j := by
+      rw [List.take_append, List.length_replicate, List.take_of_length_le (by simp),
+        Nat.add_sub_cancel_left]
+    have hdrop : (List.replicate n TwoChar.a ++ w).drop (n + j) = w.drop j := by
+      rw [List.drop_append, List.length_replicate, List.drop_of_length_le (by simp),
+        Nat.add_sub_cancel_left, List.nil_append]
+    rw [htake, hdrop, toScalar_starA, toScalar_starA]
+    have hiff : (∀ c ∈ List.replicate n TwoChar.a ++ w.take j, c = TwoChar.a) ↔
+        ∀ c ∈ w.take j, c = TwoChar.a := by
+      simp only [List.mem_append, List.mem_replicate]
+      constructor
+      · intro h c hc; exact h c (Or.inr hc)
+      · rintro h c (⟨_, rfl⟩ | hc)
+        · exact rfl
+        · exact h c hc
+    simp only [hiff]
+  · have hterm : ∀ i ∈ Finset.range n,
+        LinComb.toScalar (ProperExpr.weight ((List.replicate n TwoChar.a ++ w).take i) starA) *
+          LinComb.toScalar (ProperExpr.weight ((List.replicate n TwoChar.a ++ w).drop i)
+            (ProperExpr.mul starB starA)) =
+          LinComb.toScalar (ProperExpr.weight w starA) := by
+      intro i hi
+      have hlt : i < n := Finset.mem_range.mp hi
+      have htake : (List.replicate n TwoChar.a ++ w).take i = List.replicate i TwoChar.a := by
+        rw [List.take_append_of_le_length (by simp; omega), List.take_replicate,
+          Nat.min_eq_left (by omega)]
+      have hdrop : (List.replicate n TwoChar.a ++ w).drop i =
+          List.replicate (n - i) TwoChar.a ++ w := by
+        rw [List.drop_append_of_le_length (by simp; omega), List.drop_replicate]
+      rw [htake, hdrop, toScalar_starA, toScalar_starB_starA_aPow_append (by omega)]
+      simp
+    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, smul_eq_mul]
+
+/-- Exact series identity for `d_{aⁿ}(E)` (`n ≥ 1`) in Example 6 (`main.tex:847`):
+`d_{aⁿ}(E) = pure (ExtDist(a*b* + a*, a*b*, a*b*a* + n ⊙ a*))` modulo series equivalence. -/
+theorem extDistDerivTerm_series (n : ℕ) (hn : 1 ≤ n) :
+    (extDistDerivTerm n).series =
+      (ProperExpr.func extDistLC
+        ![ProperExpr.add (ProperExpr.mul starA starB) starA,
+          ProperExpr.mul starA starB,
+          ProperExpr.add (ProperExpr.mul starA (ProperExpr.mul starB starA))
+            (ProperExpr.lsmul (LinComb.ofScalar n) starA)]).series := by
+  apply FormalSeries.ext; funext w
+  rw [← ProperExpr.weight_eq_series_coeff, ← ProperExpr.weight_eq_series_coeff,
+    extDistDerivTerm, ProperExpr.weight_func, ProperExpr.weight_func]
+  congr 1; funext i; apply LinComb.ext_punit; fin_cases i
+  · change LinComb.toScalar (ProperExpr.weight w (extDistDerivArgs n 0)) =
+      LinComb.toScalar (ProperExpr.weight w (ProperExpr.add (ProperExpr.mul starA starB) starA))
+    rw [extDistDerivArgs_weight_eq n 0 w]
+    change LinComb.toScalar (ProperExpr.weight (List.replicate n .a ++ w)
+        (ProperExpr.add (ProperExpr.mul starA starB) (ProperExpr.mul starB starA))) =
+      LinComb.toScalar (ProperExpr.weight w (ProperExpr.add (ProperExpr.mul starA starB) starA))
+    simp only [ProperExpr.weight_add, LinComb.toScalar_add,
+      toScalar_starA_starB_aPow_append, toScalar_starB_starA_aPow_append hn]
+  · change LinComb.toScalar (ProperExpr.weight w (extDistDerivArgs n 1)) =
+      LinComb.toScalar (ProperExpr.weight w (ProperExpr.mul starA starB))
+    rw [extDistDerivArgs_weight_eq n 1 w]
+    exact toScalar_starB_starA_starB_aPow_append hn w
+  · change LinComb.toScalar (ProperExpr.weight w (extDistDerivArgs n 2)) =
+      LinComb.toScalar (ProperExpr.weight w
+        (ProperExpr.add (ProperExpr.mul starA (ProperExpr.mul starB starA))
+          (ProperExpr.lsmul (LinComb.ofScalar n) starA)))
+    rw [extDistDerivArgs_weight_eq n 2 w]
+    change LinComb.toScalar (ProperExpr.weight (List.replicate n .a ++ w)
+        (ProperExpr.mul starA (ProperExpr.mul starB starA))) =
+      LinComb.toScalar (ProperExpr.weight w
+        (ProperExpr.add (ProperExpr.mul starA (ProperExpr.mul starB starA))
+          (ProperExpr.lsmul (LinComb.ofScalar n) starA)))
+    rw [ProperExpr.weight_add, ProperExpr.weight_lsmul, LinComb.toScalar_add,
+      LinComb.toScalar_mul, LinComb.toScalar_ofScalar]
+    exact toScalar_starA_starB_starA_aPow_append w
+
+/-- **Example 6** (`main.tex:843-852`): the set of derivated terms (states) occurring in the
+supports of `d_w(E)` for `w ∈ {a, b}*` is infinite. -/
+theorem extDistExpr_derivTerms_infinite :
+    Set.Infinite { T : ProperExpr (LinComb ℕ) TwoChar |
+      ∃ w : List TwoChar,
+        T ∈ (derivWord (linCombSupport ℕ TwoChar) w extDistExpr).toFinsupp.support } := by
+  refine Set.infinite_of_injective_forall_mem (f := fun n : ℕ ↦ extDistDerivTerm (n + 1)) ?_ ?_
+  · intro m n hmn
+    have hnull := congrArg (fun T ↦ LinComb.toScalar (ProperExpr.null T)) hmn
+    rw [extDistDerivTerm_null (m + 1) (by omega),
+      extDistDerivTerm_null (n + 1) (by omega)] at hnull
+    omega
+  · intro n
+    refine ⟨List.replicate (n + 1) .a, ?_⟩
+    rw [extDistExpr_derivWord_aPow_eq (n + 1), LinComb.pure_toFinsupp, Finsupp.mem_support_iff]
+    simp
+
+/-- **Example 6** (`main.tex:843-852`): even modulo series equivalence (`SeriesExpr`), the set
+of accessible derivated-term states of `E` is infinite. -/
+theorem extDistExpr_derivSeriesTerms_infinite :
+    Set.Infinite { S : SeriesExpr (LinComb ℕ) TwoChar |
+      ∃ w : List TwoChar,
+        ∃ T ∈ (derivWord (linCombSupport ℕ TwoChar) w extDistExpr).toFinsupp.support,
+          SeriesExpr.mk T = S } := by
+  refine Set.infinite_of_injective_forall_mem
+    (f := fun n : ℕ ↦ SeriesExpr.mk (extDistDerivTerm (n + 1))) ?_ ?_
+  · intro m n hmn
+    have hcoeff := congrArg (fun S : SeriesExpr (LinComb ℕ) TwoChar ↦
+      LinComb.toScalar (S.series.coeff [])) hmn
+    simp only [SeriesExpr.series_mk, ← ProperExpr.weight_eq_series_coeff,
+      ← ProperExpr.null_eq_weight_nil, extDistDerivTerm_null (m + 1) (by omega),
+      extDistDerivTerm_null (n + 1) (by omega)] at hcoeff
+    omega
+  · intro n
+    refine ⟨List.replicate (n + 1) .a, extDistDerivTerm (n + 1), ?_, rfl⟩
+    rw [extDistExpr_derivWord_aPow_eq (n + 1), LinComb.pure_toFinsupp, Finsupp.mem_support_iff]
+    simp
 
 end Papers.arxiv_2208_14724

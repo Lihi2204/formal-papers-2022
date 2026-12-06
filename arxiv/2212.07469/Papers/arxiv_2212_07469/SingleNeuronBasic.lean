@@ -42,15 +42,15 @@ $t_0 \le C_1 / \eta$, and the gradient flow regime sharpness bounds.
 
 `main_neurips.tex` (`arXiv:2212.07469v1`, Sections 3.2–3.3 and
 Appendices C.1–C.2):
-- `\label{lemma:app_conserved_quantity}`: `singleNeuron_app_conserved_quantity`.
-- `\label{thm:GF}`: `singleNeuron_gf_regime`.
+- `Lemma 6`: `singleNeuron_app_conserved_quantity`.
+- `Theorem 1`: `singleNeuron_gf_regime`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,14 +69,14 @@ def gdDiff (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) (t : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `gdDiff`. -/
 theorem gdDiff_def (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) (t : ℕ) :
-    gdDiff ℓ η x₀ y₀ t = gdY ℓ η x₀ y₀ t ^ 2 - gdX ℓ η x₀ y₀ t ^ 2 :=
+    gdDiff ℓ η x₀ y₀ t = gdY ℓ η x₀ y₀ t ^ 2 - gdX ℓ η x₀ y₀ t ^ 2 := by
   rfl
 
 /-- Initial value of `gdDiff`. -/
 @[simp]
 theorem gdDiff_zero (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) :
-    gdDiff ℓ η x₀ y₀ 0 = y₀ ^ 2 - x₀ ^ 2 :=
-  rfl
+    gdDiff ℓ η x₀ y₀ 0 = y₀ ^ 2 - x₀ ^ 2 := by
+  simp [gdDiff_def]
 
 /-- Multiplicative recurrence for $D_t = y_t^2 - x_t^2$ along gradient descent. -/
 theorem gdDiff_succ (ℓ : ℝ → ℝ) (η x₀ y₀ : ℝ) (t : ℕ) :
@@ -157,7 +157,7 @@ theorem gdY_pos_and_abs_gdX_lt {ℓ : ℝ → ℝ} [IsSingleNeuronLoss ℓ] {η 
     intro u
     induction u with
     | zero =>
-      refine ⟨lt_of_le_of_lt (abs_nonneg x₀) hxy, hxy⟩
+      simpa [gdX_zero, gdY_zero] using ⟨lt_of_le_of_lt (abs_nonneg x₀) hxy, hxy⟩
     | succ u ih =>
       have hs := step_of_lt u ih.1 ih.2
       exact ⟨hs.2.2.2.1, hs.2.2.2.2⟩
@@ -237,7 +237,7 @@ theorem gd_converges {ℓ : ℝ → ℝ} [IsSingleNeuronLoss ℓ] {η x₀ y₀ 
       deriv ℓ (x t * y t) * (x t * y t) ≤ (y₀ / η) * (y t - y (t + 1)) := by
     intro t
     have hy_t_pos : 0 < y t := (hprop t).1
-    have hy_t_le : y t ≤ y₀ := hy_anti (Nat.zero_le t)
+    have hy_t_le : y t ≤ y₀ := by simpa [y] using hy_anti (Nat.zero_le t)
     have hdiff : y t - y (t + 1) = η * deriv ℓ (x t * y t) * x t := by
       change gdY ℓ η x₀ y₀ t - gdY ℓ η x₀ y₀ (t + 1) = _
       rw [gdY_succ, gdStepY_def]
@@ -617,7 +617,8 @@ theorem singleNeuron_app_conserved_quantity {ℓ : ℝ → ℝ} [IsSingleNeuronL
   have hy_step_bound : ∀ t : ℕ, η * |deriv ℓ (gdX ℓ η x₀ y₀ t * gdY ℓ η x₀ y₀ t)| *
       gdY ℓ η x₀ y₀ t ≤ C₂ * Real.sqrt (max γ⁻¹ γ * η) := by
     intro t
-    have hy_le0 : gdY ℓ η x₀ y₀ t ≤ y₀ := gdY_antitone hη_pos hη_lt1 hxy (Nat.zero_le t)
+    have hy_le0 : gdY ℓ η x₀ y₀ t ≤ y₀ := by
+      simpa using gdY_antitone hη_pos hη_lt1 hxy (Nat.zero_le t)
     have h1 : η * |deriv ℓ (gdX ℓ η x₀ y₀ t * gdY ℓ η x₀ y₀ t)| * gdY ℓ η x₀ y₀ t ≤
         η * 1 * y₀ := by
       have hderiv_le := abs_deriv_le_one (ℓ := ℓ) (gdX ℓ η x₀ y₀ t * gdY ℓ η x₀ y₀ t)
@@ -770,7 +771,8 @@ theorem singleNeuron_app_conserved_quantity {ℓ : ℝ → ℝ} [IsSingleNeuronL
             rw [abs_of_nonpos hd_np]
             linarith
           exact hle_step.trans (hy_step_bound u)
-  exact ⟨t₀, ht₀_le, hx_ge_t₀, hDiff_t₀.1, gdDiff_antitone hη_pos hη_lt1 hxy (Nat.zero_le t₀)⟩
+  exact ⟨t₀, ht₀_le, hx_ge_t₀, hDiff_t₀.1,
+    by simpa using gdDiff_antitone hη_pos hη_lt1 hxy (Nat.zero_le t₀)⟩
 
 private lemma prod_step_one_sub_ge {y₀ : ℝ} (hy₀ : 0 ≤ y₀) (f v : ℕ → ℝ)
     (hf0 : ∀ j, 0 ≤ f j) (hf1 : ∀ j, f j ≤ 1)
@@ -1102,7 +1104,7 @@ theorem singleNeuron_gf_regime {ℓ : ℝ → ℝ} [IsSingleNeuronLoss ℓ]
     have h2 : (c_α / 8) * α ≤ (1 / 32 : ℝ) := by nlinarith only [hc_α_le, hα_le1, hα_pos, hc_α]
     linarith
   have hs_le_M₀ : ∀ t ≥ t₀, |gdX ℓ η x₀ y₀ t| * gdY ℓ η x₀ y₀ t ≤ M₀ := fun t ht ↦ by
-    have hy_le0 : gdY ℓ η x₀ y₀ t ≤ y₀ := hy_anti (Nat.zero_le t)
+    have hy_le0 : gdY ℓ η x₀ y₀ t ≤ y₀ := by simpa using hy_anti (Nat.zero_le t)
     have hmul_rt : Real.sqrt (η / γ) * Real.sqrt (γ / η) = 1 := by
       rw [← Real.sqrt_mul (div_pos hη₀ hγ_pos).le,
         show (η / γ) * (γ / η) = 1 by field_simp [hη₀.ne', hγ_pos.ne'], Real.sqrt_one]

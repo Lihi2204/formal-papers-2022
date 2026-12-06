@@ -70,7 +70,7 @@ with a PDE system"* (`arXiv:2205.03141`).
 ## Source correspondence
 
 - `main.tex`:
-  -  (lines 171–206):
+  - Proposition 2.1 (lines 171–206):
     `IsMaximalFreezingInterval`,
     `SolvesFreezingEqOn.image_image_freezingAssocMap`,
     `continuousOn_freezingAssocMap`,
@@ -84,24 +84,24 @@ with a PDE system"* (`arXiv:2205.03141`).
     `SolvesFreezingEqOn.eq_zero_or_strictAntiOn_freezingAssocMap_of_inter_nonempty`,
     `SolvesFreezingEqOn.continuousOn_and_strictAntiOn_freezingAssocMap_of_inter_nonempty`,
     `IsMaximalFreezingInterval.image_freezingAssocMap_eq_of_inter_nonempty`.
-  -  (lines 208–215):
+  - Remark 2.2 (lines 208–215):
     `tendsto_add_id_atTop_zero_iff_freezingAssocMap`,
     `tendsto_add_id_atBot_zero_iff_freezingAssocMap`,
     `SolvesFreezingEqOn.existsUnique_zero_and_sign_of_inter_nonempty`.
-  -  (lines 217–223): formalized in `InvolutionDecomposition.lean`.
-  -  (lines 225–239):
+  - Corollary 2.3 and Remark 2.4 (lines 217–223): formalized in `InvolutionDecomposition.lean`.
+  - Proposition 2.5 (lines 225–239):
     `isFreezingEqOn_freezingOfInvolution_and_continuousOn_parts`,
     `exists_counterexample_prop_m19_3`,
     `continuousOn_union_freezingOfInvolution_and_isFreezingEqOn`.
-  - ,  (lines 266–291):
+  - Lemma 2.7, Eq. (2.1) (lines 266–291):
     `isInvolutionOn_zampieriInvolution_of_abs_deriv_lt_one`.
-  -  (lines 340–347):
+  - Example 3.5 (lines 340–347):
     piecewise-constant global witness $F(x) = (-1)^{\lceil x \rceil - 1}$ used in
     `exists_counterexample_prop_m19_1_v_disjoint_union`.
 
 ## Formalization Notes
 
-1. ** part (v) (`main.tex`, line 185)**:
+1. **Proposition 2.1 part (v) (`main.tex`, line 185)**:
    Assuming only that $I \cup J$ is an interval does not force $\varphi$ to be continuous on
    $I \cup J$ or strictly decreasing on $J$:
    - Disjoint adjacent intervals $I = (0, 1]$ and $J = (1, 2]$ for
@@ -115,15 +115,15 @@ with a PDE system"* (`arXiv:2205.03141`).
    $\varphi$ on $I \cup J$ and the sharp dichotomy $F \equiv 0$ on $I \cup J$ or `StrictAntiOn φ
    (I ∪ J)`; adding $\exists x \in I, F(x) \neq 0$ forces $\varphi$ to be strictly decreasing on
    $I \cup J$ and on $J$.
-2. ** part (ii) (`main.tex`, line 214)**:
-   Inherits the erratum of  part (v) when claiming that if $I \cup J$ is an interval
+2. **Remark 2.2 part (ii) (`main.tex`, line 214)**:
+   Inherits the erratum of Proposition 2.1 part (v) when claiming that if $I \cup J$ is an interval
    then $\varphi$ is continuous and strictly decreasing on $I \cup J$ with a unique fixed point
    $x_0$ and strict sign partition (refuted by
    `exists_counterexample_prop_m19_1_v_disjoint_union` and
    `exists_counterexample_prop_m19_1_v_zero`); repaired under $(I \cap \varphi(I)) \neq
    \emptyset$ and $\exists x \in I, F(x) \neq 0$ in
    `SolvesFreezingEqOn.existsUnique_zero_and_sign_of_inter_nonempty`.
-3. ** (`main.tex`, lines 225–232)**:
+3. **Proposition 2.5 (`main.tex`, lines 225–232)**:
    Continuity of $\varphi$ on $I$ and on $J$ does not imply continuity of $\varphi$ (or $F$) on
    $I \cup J$ when $I$ and $J$ are disjoint adjacent half-open intervals, as shown by
    $I = (0, 1]$, $J = (1, 2]$, and $\varphi(x) = x + 1$ on $I$, $\varphi(x) = x - 1$ on $J$
@@ -132,7 +132,7 @@ with a PDE system"* (`arXiv:2205.03141`).
    \mathrm{Disjoint}(I, \overline{J}))$ restores continuity of $F$ on $I \cup J$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_03141
 
@@ -145,6 +145,7 @@ $F \colon \mathbb{R} \to \mathbb{R}$ inside $A \subseteq \mathbb{R}$ if $I \subs
 order-connected, $F$ is continuous on $I$ and solves $F(x + F(x)) = -F(x)$ pointwise on $I$, and
 no strictly larger order-connected subset $I' \subseteq A$ carries a continuous solution extending
 $I$. Taking $A = \mathrm{Set.univ}$ expresses global maximality in $\mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMaximalFreezingInterval (F : ℝ → ℝ) (A I : Set ℝ) : Prop :=
   I ⊆ A ∧ I.OrdConnected ∧ ContinuousOn F I ∧ SolvesFreezingEqOn F I ∧
     ∀ I' : Set ℝ, I' ⊆ A → I'.OrdConnected → ContinuousOn F I' →
@@ -379,6 +380,7 @@ section Proposition21PartV
 
 /-- Piecewise-constant global solution $F(x) = (-1)^{\lceil x \rceil - 1}$ taking alternating
 values $\pm 1$ on half-open unit intervals $(k, k + 1]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def piecewiseSignCeil (x : ℝ) : ℝ :=
   (-1 : ℝ) ^ (⌈x⌉ - 1)
 

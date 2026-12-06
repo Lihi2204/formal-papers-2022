@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Daniel Abreu, "Local maxima of white
-   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721,
+   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721v1,
    https://arxiv.org/abs/2210.06721, DOI: https://doi.org/10.1007/s00041-022-09979-7. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Affine
 
 This module formalizes the exact covariance kernels and first-intensity (expected point count)
 theorems from Luis Daniel Abreu, *Local maxima of white noise spectrograms and Gaussian Entire
-Functions* (`arXiv:2210.06721`), under standard Lean axioms only:
+Functions* (`arXiv:2210.06721v1`), under standard Lean axioms only:
 
 1. **Covariance kernels (`Section 2.2`)**: exact reproducing-kernel formulas
    `integral_gef_mul_conj` and `integral_chernRaise_gef_mul_conj_eq_genLaguerre` for `gef a` and
@@ -780,9 +780,9 @@ theorem expected_localMax_weightedModSq_gef_real {S : Set ℂ} (hS : MeasurableS
   rw [expected_localMax_weightedModSq_gef hS, ENNReal.toReal_mul, Measure.real,
     show ((1 / 3 : ℝ≥0∞)).toReal = (1 / 3 : ℝ) by rw [ENNReal.toReal_div]; norm_num]
 
-/-- Theorem 1 (Abreu, `arXiv:2210.06721`): almost-sure classification of local minima, non-minimal
-critical points, local maxima, and saddle points of `H(z) = weightedModSq (gef a) z`, together with
-the exact expected counts `5/3`, `1/3`, and `4/3` per unit `nuMeasure`. -/
+/-- Theorem 1 (Abreu, `arXiv:2210.06721v1`): almost-sure classification of local minima,
+non-minimal critical points, local maxima, and saddle points of `H(z) = weightedModSq (gef a) z`,
+together with the exact expected counts `5/3`, `1/3`, and `4/3` per unit `nuMeasure`. -/
 theorem theorem1_gef :
     (∀ᵐ a ∂whiteNoiseMeasure, ∀ z : ℂ,
       (IsLocalMin (weightedModSq (gef a)) z ↔ gef a z = 0) ∧
@@ -808,7 +808,7 @@ theorem theorem1_gef :
     fun hS ↦ expected_localMax_weightedModSq_gef hS,
     fun hS ↦ expected_saddle_weightedModSq_gef hS⟩
 
-/-- Corollary 1 (Abreu, `arXiv:2210.06721`): spectrogram formulation for the Gaussian window
+/-- Corollary 1 (Abreu, `arXiv:2210.06721v1`): spectrogram formulation for the Gaussian window
 `hermiteFunLp 0`. Almost surely, all local minima of `Spec_g W` are zeros of `V_g W`, the remaining
 critical points are non-minimal zeros of `fderiv ℝ (Spec_g W)`, and the expected counts of
 non-minimal critical points, local maxima, and saddle points in `S` are `5/3`, `1/3`, and `4/3`
@@ -927,7 +927,7 @@ private lemma properComplexGaussianPDF_holCritCov_slice (z : ℂ) (y : Fin 1 →
   have hcard : Fintype.card (Unit ⊕ Fin 1) = 2 := by decide
   rw [sub_zero, hdetΛ, hquad, hcard, div_eq_inv_mul]
 
-/-- Remark 1 (Abreu, `arXiv:2210.06721`): expected number of holomorphic critical points
+/-- Remark 1 (Abreu, `arXiv:2210.06721v1`): expected number of holomorphic critical points
 `deriv (gef a) z = 0` in `S` equals `∫⁻ z in S, (1 + (1 + ‖z‖²)⁻²) dν(z)`. -/
 theorem expected_holCrit_gef {S : Set ℂ} (hS : MeasurableSet S) :
     ∫⁻ a : ℕ → ℂ, (S ∩ {z : ℂ | deriv (gef a) z = 0}).encard ∂whiteNoiseMeasure =
@@ -1027,7 +1027,7 @@ theorem expected_holCrit_gef {S : Set ℂ} (hS : MeasurableSet S) :
   rw [lintegral_const_mul _ (by fun_prop), nuMeasure_def, Measure.restrict_smul,
     lintegral_smul_measure, smul_eq_mul]
 
-/-- Remark 1 (Abreu, `arXiv:2210.06721`): almost surely under `whiteNoiseMeasure`, every
+/-- Remark 1 (Abreu, `arXiv:2210.06721v1`): almost surely under `whiteNoiseMeasure`, every
 holomorphic critical point `deriv (gef a) z = 0` is a saddle point of `w ↦ ‖gef a w‖ ^ 2`. -/
 theorem ae_holCrit_isSaddlePoint_norm_sq :
     ∀ᵐ a ∂whiteNoiseMeasure, ∀ z : ℂ,

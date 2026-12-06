@@ -9,10 +9,10 @@ This directory contains a Lean 4 formalization of Alexey Piunovskiy and Bakhti V
 - **Coverage**: All compiled mathematical definitions, coordinate transformations, equilibrium
   and linear-stability analyses (including instability of all `x ≠ 0` steady states for the
   Figure 4 parameter set), invariant log-prism constructions, global ODE well-posedness
-  results (Sections 2–3 and Appendix Remarks `rst1`, `rode`, Condition `con1`), two-sided Brownian
-  supremum/infimum Gaussian tail bounds (Appendix Lemma `la2`), and global strong existence,
+  results (Sections 2–3 and Appendix Remarks 7.1, 7.2, Condition 7.1), two-sided Brownian
+  supremum/infimum Gaussian tail bounds (Appendix Lemma 7.1), and global strong existence,
   pathwise uniqueness, adaptedness, positivity, and multiplicative Itô SDE derivations for both
-  the three-variable stochastic ethnogenesis model (Section 4, equations `(10)`–`(11)`, Lemma `l1`)
+  the three-variable stochastic ethnogenesis model (Section 4, equations `(10)`–`(11)`, Lemma 4.1)
   and the six-variable time-lagged coupled interacting ethnoses model (Section 5, equation `(12)`)
   are formalized in `namespace Papers.arxiv_2201_12873`.
 - **Numerical simulations and discussion**: Numerical MATLAB phase-portrait/trajectory plots
@@ -26,7 +26,7 @@ This directory contains a Lean 4 formalization of Alexey Piunovskiy and Bakhti V
 
 ## Module Map
 
-Umbrella entrypoint: `Papers/arxiv_2201_12873.lean` (`import Papers.arxiv_2201_12873`).
+Modules in `Papers/arxiv_2201_12873/` (import concrete leaves directly, e.g. `import Papers.arxiv_2201_12873.StochasticThreeVar`):
 
 | Module | Paper Section / Items | Summary |
 | --- | --- | --- |
@@ -34,10 +34,10 @@ Umbrella entrypoint: `Papers/arxiv_2201_12873.lean` (`import Papers.arxiv_2201_1
 | `TwoVarModels.lean` | Section 2, eqs. `(1)`–`(6)` | Kolmogorov/Lotka–Volterra/cubic/excitable embeddings, nondimensional rescalings, equilibrium classifications (including competitive Lotka–Volterra positivity `iff` and counterexample witness, `fig2Params`, `fig3Params`), local uniqueness, and global forward well-posedness (`existsUnique_global_excitableTwoField`). |
 | `ThreeVarEquilibria.lean` | Section 3 & 4, eqs. `(7)`–`(9)` | Smoothness and Picard–Lindelöf local well-posedness of `(7)` and `(9)`, full `x = 0` equilibrium classification, benchmark equilibria for `fig4Params`/`fig5Params`/`fig6Params` (including exact exhaustiveness of all 10 real steady states — 8 non-negative and 2 with a negative coordinate — for Figure 4), and exact forward-solution equivalence via `expVec`/`logVec`. |
 | `LinearStability.lean` | Sections 2–3 (lines 136–137, 204–205, 220, 227) & notes (lines 137, 280–282, 323–332) | Exact Fréchet derivatives, `2×2` and `3×3` Jacobians, characteristic polynomial factorizations, stability classifications for `fig2Params`–`fig6Params` (including instability of all `x ≠ 0` equilibria of `fig4Params`), plus `excitableTwoJacobian_origin_unstableNode_counterexample`, `fig5Params_erratum_witness`, and `fig7_itoDrift_discrepancy`. |
-| `PrismGlobalODE.lean` | Appendix (lines 370–485), Remarks `rst1`, `rode`, Condition `con1` | Closed log-prisms `logPrism`, inward-pointing boundary drift for both `(7)` and `(9)`–`(10)` (Remark `rst1` without spurious `v₂` upper bounds), radial prism projection `radialPrismProj` and bounded Lipschitz truncated field, expanding prism sequence `IsPrismSequence`, and global ODE well-posedness on `[0, ∞)` (`existsUnique_global_threeVarField`). |
-| `BrownianTail.lean` | Appendix Lemma `la2` (lines 637–685) | Running minimum `processRunningMin`, reflection duality, two-sided Brownian running supremum/infimum Gaussian tail bound (`brownian_twoSided_sup_inf_tail_le`), and Step 2 oscillation tail `< 1 / 3`. |
+| `PrismGlobalODE.lean` | Appendix (lines 370–485), Remarks 7.1, 7.2, Condition 7.1 | Closed log-prisms `logPrism`, inward-pointing boundary drift for both `(7)` and `(9)`–`(10)` (Remark 7.1 without spurious `v₂` upper bounds), radial prism projection `radialPrismProj` and bounded Lipschitz truncated field, expanding prism sequence `IsPrismSequence`, and global ODE well-posedness on `[0, ∞)` (`existsUnique_global_threeVarField`). |
+| `BrownianTail.lean` | Appendix Lemma 7.1 (lines 637–685) | Running minimum `processRunningMin`, reflection duality, two-sided Brownian running supremum/infimum Gaussian tail bound (`brownian_twoSided_sup_inf_tail_le`), and Step 2 oscillation tail `< 1 / 3`. |
 | `VectorAdditiveSDE.lean` | Appendix SDE machinery (lines 488–498) | Finite-dimensional pathwise additive-noise SDE well-posedness (`existsUnique_solvesPathwiseVecAdditiveSDE`, `adapted_vecPathwiseAdditiveSDESolution`) via Bielecki–Picard iteration and Grönwall uniqueness (with `IntervalIntegrable` guard), plus general-space Itô SDE exponential and stopped-log uniqueness bridges (`SolvesVecItoSDE`, `solvesVecItoSDE_exp_of_additive`, `eq_indist_exp_of_solvesVecItoSDE`). |
-| `StochasticThreeVar.lean` | Section 4 & Appendix, eqs. `(10)`–`(11)`, Lemma `l1` | Truncated SDE `(15)`, pathwise prism-barrier lemma, Step 2 exit probability `< 1`, global strong existence/uniqueness/adaptedness of `(10)` (`existsUnique_logThreeVarSDE`), positivity (`expLogThreeVarSDE_pos_and_adapted`), and existence plus direct indistinguishability uniqueness for Itô SDE `(11)` on both `MultiWienerSpace (Fin 3)` and general filtered probability spaces (`expLogThreeVarSDE_isMultiLocalItoProcess`, `expLogThreeVarSDE_unique_isMultiLocalItoProcess`, `exists_indist_unique_threeVarItoSDE`). |
+| `StochasticThreeVar.lean` | Section 4 & Appendix, eqs. `(10)`–`(11)`, Lemma 4.1 | Truncated SDE `(15)`, pathwise prism-barrier lemma, Step 2 exit probability `< 1`, global strong existence/uniqueness/adaptedness of `(10)` (`existsUnique_logThreeVarSDE`), positivity (`expLogThreeVarSDE_pos_and_adapted`), and existence plus direct indistinguishability uniqueness for Itô SDE `(11)` on both `MultiWienerSpace (Fin 3)` and general filtered probability spaces (`expLogThreeVarSDE_isMultiLocalItoProcess`, `expLogThreeVarSDE_unique_isMultiLocalItoProcess`, `exists_indist_unique_threeVarItoSDE`). |
 | `CoupledEthnosDrift.lean` | Section 5, eq. `(12)`, Fig. 8 | Six-variable parameter bundle `CoupledEthnosParams`, state projections `ethnosOne`/`ethnosTwo`/`pairEthnos`, time-dependent log drift `coupledLogDrift`, lagged noise path `coupledNoisePath`, freezing on `[0, T₁]`, radial truncation, and dissipative outer-slab sign. |
 | `CoupledEthnosSDE.lean` | Section 5, eq. `(12)` | Global strong existence, pathwise uniqueness, adaptedness (`existsUnique_coupledEthnosLogSDE`), strict positivity and freezing (`coupledEthnosExp_pos_and_adapted`), and existence plus direct indistinguishability uniqueness for the six-dimensional multiplicative Itô SDE `(12)` on both `MultiWienerSpace (Fin 6)` and general filtered probability spaces (`coupledEthnosExp_isMultiLocalItoProcess`, `coupledEthnosExp_unique_isMultiLocalItoProcess`, `exists_indist_unique_coupledEthnosItoSDE`). |
 
@@ -46,10 +46,8 @@ Umbrella entrypoint: `Papers/arxiv_2201_12873.lean` (`import Papers.arxiv_2201_1
 The following compiled mathematical and typographical discrepancies in
 `Gumilev9.tex` (`arXiv:2201.12873v1`) are repairable; each
 counterexample witness and exact repaired statement is formally verified under standard Lean axioms
-(`propext`, `Classical.choice`, `Quot.sound`). *(Equation numbers follow the compiled
-`\begin{equation}` sequence of `Gumilev9.tex`: `(3)` , `(5)` ,
-`(6)` , `(7)` , `(8)` , `(9)`
-, `(10)` , `(11)` , and `(12)` .)*
+(`propext`, `Classical.choice`, `Quot.sound`). *(Equation numbers follow the compiled equation
+sequence of `Gumilev9.tex`: `(3)`, `(5)`, `(6)`, `(7)`, `(8)`, `(9)`, `(10)`, `(11)`, and `(12)`.)*
 
 1. **Coexistence equilibrium sign in the competitive Lotka–Volterra model**
    (`Gumilev9.tex:110`, `arXiv:2201.12873v1`, Section 2): For equation `(3)`,
@@ -64,7 +62,7 @@ counterexample witness and exact repaired statement is formally verified under s
      `Papers.arxiv_2201_12873.nondimLVField_competitive_equilibria_pos` (`TwoVarModels.lean`).
 
 2. **Saddle vs. unstable node at `(0, 0)` in equation `(6)`**
-   (`Gumilev9.tex:136-137`, `arXiv:2201.12873v1`, Section 2, ): With
+   (`Gumilev9.tex:136-137`, `arXiv:2201.12873v1`, Section 2, Eq. `(6)`): With
    $\alpha, y_0, \gamma > 0$, the Jacobian at $(0, 0)$ is
    $\mathrm{diag}(-\alpha - \beta_1 y_0,\, \gamma y_0)$. Because $\gamma y_0 > 0$, the origin is
    always linearly unstable, but it is a saddle if and only if $\alpha + \beta_1 y_0 > 0$. For
@@ -106,8 +104,8 @@ counterexample witness and exact repaired statement is formally verified under s
      (`LinearStability.lean`).
 
 5. **Placement of the Itô correction $\sigma_i^2 / 2$ in equations `(11)` and `(12)`**
-   (`Gumilev9.tex:280-282, 323-332`, `arXiv:2201.12873v1`, Sections 4–5,  and
-   ): Starting from the logarithmic SDE `(10)`,
+   (`Gumilev9.tex:280-282, 323-332`, `arXiv:2201.12873v1`, Sections 4–5, Eqs. `(11)` and `(12)`):
+   Starting from the logarithmic SDE `(10)`,
    $dV_i = \gamma_i B_i(e^{V_1}, e^{V_2}, e^{V_3})\,dt + \sigma_i\,dW_i$, Itô's formula for
    $X_i = e^{V_i}$ yields drift $X_i(\gamma_i B_i + \sigma_i^2/2)$ rather than the printed
    $\gamma_i X_i(B_i + \sigma_i^2/2)$. The discrepancy $(1 - \gamma_i) X_i \sigma_i^2 / 2$ is
@@ -126,7 +124,7 @@ counterexample witness and exact repaired statement is formally verified under s
      `Papers.arxiv_2201_12873.exists_indist_unique_coupledEthnosItoSDE` (`CoupledEthnosSDE.lean`).
 
 6. **Diffusion misprint in the $dZ_2$ component of equation `(12)`**
-   (`Gumilev9.tex:332`, `arXiv:2201.12873v1`, Section 5, ): The sixth component prints
+   (`Gumilev9.tex:332`, `arXiv:2201.12873v1`, Section 5, Eq. `(12)`): The sixth component prints
    `+\sigma_3 W_6` instead of `+\sigma_3 Z_2 dW_6`. Matching the symmetry statement on lines 316
    and 338 (and `dZ_1`, `dX_2`, `dY_2` on lines 326, 330–331),
    `Papers.arxiv_2201_12873.coupledEthnosExp_isMultiLocalItoProcess`,
@@ -135,7 +133,7 @@ counterexample witness and exact repaired statement is formally verified under s
    formalize the intended multiplicative diffusion $\mathbb{I}\{t \ge T_1\}\,\sigma_3 Z_2\,dW_6$.
 
 7. **Initial condition misprint in equation `(9)`**
-   (`Gumilev9.tex:261`, `arXiv:2201.12873v1`, Section 4, ): Line 261 prints
+   (`Gumilev9.tex:261`, `arXiv:2201.12873v1`, Section 4, Eq. `(9)`): Line 261 prints
    $v_3(0) = z(0)$ rather than $v_3(0) = \ln z(0)$ (compare lines 249, 275, 283). All logarithmic
    ODE and SDE theorems use `logVec u₀ = ![Real.log (u₀ 0), Real.log (u₀ 1), Real.log (u₀ 2)]`.
 

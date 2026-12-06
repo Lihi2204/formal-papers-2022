@@ -27,17 +27,19 @@ Formalizes Section 4.1 (`Theorem 4.1`, `Theorem 4.2`) and Section 4.3 (`Theorem 
 - **MGF derivative, tail CDFs, log-convexity, and injectivity** (Theorem 4.1):
   `randLaplaceDensity_eq_half_deriv_mgf`, `randLaplaceDensity_eq_half_deriv_mgf_of_ne_zero`,
   `randLaplaceMechanism_real_Ioi_eq`, `randLaplaceMechanism_real_Iic_eq`,
-  `logConvexOn_randLaplaceDensity`, and `randLaplaceMechanism_injective`.
+  `logConvexOn_randLaplaceDensity`, `logConvexOn_randLaplaceDensity_Iic`,
+  `not_logConvexOn_univ_randLaplaceDensity_dirac`, and `randLaplaceMechanism_injective`.
 - **MGF of a linear combination of independent random variables** (Theorem 4.2):
   `mgf_linearCombination`.
 - **Pure differential privacy of the Randomized DP Laplace mechanism** (Theorem 4.3):
-  `randLaplacePrivacyParam` and `randLaplaceMechanism_isPureDP`.
+  `randLaplacePrivacyParam`, `randLaplaceMechanism_isPureDP`, and
+  `randLaplaceMechanism_isPureDP_of_pos`.
 - **Pure differential privacy for linear combinations of independent inverse scales**
   (Corollary 4.4): `combinedRandLaplacePrivacyParam` and
   `randLaplaceMechanism_linearCombination_isPureDP`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory InformationTheory
 open scoped ENNReal NNReal
@@ -206,6 +208,40 @@ theorem logConvexOn_randLaplaceDensity {ν : Measure ℝ}
         rw [Real.mul_rpow (by norm_num) hI₁_nn, Real.mul_rpow (by norm_num) hI₂_nn,
           ← mul_mul_mul_comm, ← hhalf]
 
+/-- Symmetric half-line counterpart of `logConvexOn_randLaplaceDensity`: if $\nu$ is supported on
+$[0, \infty)$ with $\int u\,\mathrm{d}\nu(u) < \infty$, then $p_\nu$ is logarithmically convex on
+$(-\infty, 0]$. -/
+theorem logConvexOn_randLaplaceDensity_Iic {ν : Measure ℝ}
+    (hnonneg : ∀ᵐ u ∂ν, 0 ≤ u) (hint : Integrable id ν) :
+    Convex.LogConvexOn (Set.Iic (0 : ℝ)) (randLaplaceDensity ν) := by
+  have hneg := (logConvexOn_randLaplaceDensity hnonneg hint).comp_linearMap
+    (-LinearMap.id : ℝ →ₗ[ℝ] ℝ)
+  rw [show ((-LinearMap.id : ℝ →ₗ[ℝ] ℝ) ⁻¹' Set.Ici (0 : ℝ)) = Set.Iic (0 : ℝ) by ext x; simp]
+    at hneg
+  exact hneg.congr fun x _ ↦ by simp
+
+/-- Symmetric Laplace mixture densities peak at $0$ and are therefore not log-convex across $0$ on
+all of $\mathbb{R}$, as witnessed by $\nu = \delta_1$ ($p_{\delta_1}(0) = 1/2 > \frac{1}{2}e^{-1}
+= p_{\delta_1}(-1)^{1/2} p_{\delta_1}(1)^{1/2}$). -/
+theorem not_logConvexOn_univ_randLaplaceDensity_dirac :
+    ¬ Convex.LogConvexOn Set.univ (randLaplaceDensity (Measure.dirac (1 : ℝ))) := by
+  intro h
+  have hle := h.apply_le (Set.mem_univ (-1 : ℝ)) (Set.mem_univ (1 : ℝ))
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
+  have h0 : (1 / 2 : ℝ) • (-1 : ℝ) + (1 / 2 : ℝ) • (1 : ℝ) = 0 := by norm_num
+  rw [h0] at hle
+  have hd : ∀ w : ℝ, randLaplaceDensity (Measure.dirac (1 : ℝ)) w =
+      (1 / 2 : ℝ) * Real.exp (-|w|) := fun w ↦ by
+    simp [integral_dirac]
+  rw [hd 0, hd (-1), hd 1, abs_zero, neg_zero, Real.exp_zero, mul_one, abs_neg, abs_one] at hle
+  have hsq : ((1 / 2 : ℝ) * Real.exp (-1)) ^ (1 / 2 : ℝ) *
+      ((1 / 2 : ℝ) * Real.exp (-1)) ^ (1 / 2 : ℝ) = (1 / 2 : ℝ) * Real.exp (-1) := by
+    rw [← Real.rpow_add (by positivity)]
+    norm_num
+  rw [hsq] at hle
+  have hexp : Real.exp (-1 : ℝ) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
+  linarith
+
 /-- **Injectivity of the Randomized DP Laplace mechanism** (Theorem 4.1): two finite mixing
 distributions $\nu_1, \nu_2$ supported on $(0, \infty)$ that induce the same output law
 $\mathcal{M}_q(d, \nu_1) = \mathcal{M}_q(d, \nu_2)$ at a single database $d$ must be equal. -/
@@ -255,7 +291,7 @@ theorem mgf_linearCombination {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 /-- Pure differential privacy budget
 $\varepsilon(\nu, \Delta q) = \ln\bigl(\mathbb{E}[1/b] / M'_{1/b}(-\Delta q)\bigr)$
 achieved by the Randomized DP Laplace mechanism (Theorem 4.3). -/
-noncomputable def randLaplacePrivacyParam (ν : Measure ℝ) (Δq : ℝ) : ℝ :=
+@[expose] noncomputable def randLaplacePrivacyParam (ν : Measure ℝ) (Δq : ℝ) : ℝ :=
   Real.log ((∫ u, u ∂ν) / deriv (mgf id ν) (-Δq))
 lemma randLaplacePrivacyParam_def (ν : Measure ℝ) (Δq : ℝ) :
     randLaplacePrivacyParam ν Δq = Real.log ((∫ u, u ∂ν) / deriv (mgf id ν) (-Δq)) := rfl
@@ -263,18 +299,21 @@ lemma randLaplacePrivacyParam_def (ν : Measure ℝ) (Δq : ℝ) :
 lemma randLaplacePrivacyParam_apply (ν : Measure ℝ) (Δq : ℝ) :
     randLaplacePrivacyParam ν Δq = Real.log ((∫ u, u ∂ν) / deriv (mgf id ν) (-Δq)) := rfl
 
-/-- **Pure differential privacy of the Randomized DP Laplace mechanism** (Theorem 4.3): if $\nu$ is
-a probability distribution supported on $(0, \infty)$ whose MGF contains $0$ and $-\Delta q$ in the
-interior of its domain, and $q : D \to \mathbb{R}$ has sensitivity at most $\Delta q \ge 0$, then
-$\mathcal{M}_q(\cdot, \nu)$ is $\varepsilon(\nu, \Delta q)$-differentially private. -/
-theorem randLaplaceMechanism_isPureDP {D : Type*} {Adj : D → D → Prop} {q : D → ℝ}
+private lemma integrableExpSet_Iic_zero_subset {ν : Measure ℝ} [IsFiniteMeasure ν]
+    (hnonneg : ∀ᵐ u ∂ν, 0 ≤ u) :
+    Set.Iic (0 : ℝ) ⊆ integrableExpSet id ν := fun t ht ↦ by
+  refine (integrable_const (1 : ℝ)).mono' (by fun_prop) ?_
+  filter_upwards [hnonneg] with u hu
+  rw [Real.norm_of_nonneg (Real.exp_nonneg _), Real.exp_le_one_iff]
+  exact mul_nonpos_of_nonpos_of_nonneg ht hu
+
+private theorem randLaplaceMechanism_isPureDP_core {D : Type*} {Adj : D → D → Prop} {q : D → ℝ}
     {ν : Measure ℝ} [IsProbabilityMeasure ν] (hpos : ∀ᵐ u ∂ν, 0 < u)
     {Δq : ℝ} (hΔq : 0 ≤ Δq)
-    (h0 : (0 : ℝ) ∈ interior (integrableExpSet id ν))
+    (hint_id : Integrable id ν)
     (hΔq_int : -Δq ∈ interior (integrableExpSet id ν))
     (hq : ∀ ⦃d d' : D⦄, Adj d d' → |q d - q d'| ≤ Δq) :
     IsMechanismPureDP Adj (randLaplaceMechanism q ν) (randLaplacePrivacyParam ν Δq) := by
-  have hint_id : Integrable id ν := integrable_of_mem_interior_integrableExpSet h0
   have hnonneg : ∀ᵐ u ∂ν, 0 ≤ u := hpos.mono fun _ hu ↦ hu.le
   set ψ : ℝ → ℝ := fun t ↦ ∫ u, u * Real.exp (t * u) ∂ν
   have hint_ψ : ∀ t : ℝ, t ≤ 0 → Integrable (fun u : ℝ ↦ u * Real.exp (t * u)) ν := fun t ht ↦
@@ -385,9 +424,39 @@ theorem randLaplaceMechanism_isPureDP {D : Type*} {Adj : D → D → Prop} {q : 
   rw [approxIndistinguishableReal_iff, add_zero, add_zero]
   exact ⟨hstep d d' (hq hadj) E hE, hstep d' d (by simpa [abs_sub_comm] using hq hadj) E hE⟩
 
+/-- **Pure differential privacy of the Randomized DP Laplace mechanism** (Theorem 4.3): if $\nu$ is
+a probability distribution supported on $(0, \infty)$ whose MGF contains $0$ in the interior of its
+domain, and $q : D \to \mathbb{R}$ has sensitivity at most $\Delta q \ge 0$, then
+$\mathcal{M}_q(\cdot, \nu)$ is $\varepsilon(\nu, \Delta q)$-differentially private. -/
+theorem randLaplaceMechanism_isPureDP {D : Type*} {Adj : D → D → Prop} {q : D → ℝ}
+    {ν : Measure ℝ} [IsProbabilityMeasure ν] (hpos : ∀ᵐ u ∂ν, 0 < u)
+    {Δq : ℝ} (hΔq : 0 ≤ Δq)
+    (h0 : (0 : ℝ) ∈ interior (integrableExpSet id ν))
+    (hq : ∀ ⦃d d' : D⦄, Adj d d' → |q d - q d'| ≤ Δq) :
+    IsMechanismPureDP Adj (randLaplaceMechanism q ν) (randLaplacePrivacyParam ν Δq) := by
+  refine randLaplaceMechanism_isPureDP_core hpos hΔq
+    (integrable_of_mem_interior_integrableExpSet h0) ?_ hq
+  rcases hΔq.eq_or_lt with rfl | hΔq_pos
+  · simpa using h0
+  · exact interior_mono (integrableExpSet_Iic_zero_subset (hpos.mono fun _ hu ↦ hu.le))
+      (by rw [interior_Iic]; exact neg_lt_zero.mpr hΔq_pos)
+
+/-- Positive-sensitivity variant of Theorem 4.3: for $\Delta q > 0$, pure differential privacy at
+budget `randLaplacePrivacyParam ν Δq` holds whenever $\nu$ has finite mean $\int u\,\mathrm{d}\nu$,
+without requiring $0 \in \mathrm{int}(\mathrm{integrableExpSet}(\mathrm{id}, \nu))$. -/
+theorem randLaplaceMechanism_isPureDP_of_pos {D : Type*} {Adj : D → D → Prop} {q : D → ℝ}
+    {ν : Measure ℝ} [IsProbabilityMeasure ν] (hpos : ∀ᵐ u ∂ν, 0 < u)
+    (hint : Integrable id ν) {Δq : ℝ} (hΔq : 0 < Δq)
+    (hq : ∀ ⦃d d' : D⦄, Adj d d' → |q d - q d'| ≤ Δq) :
+    IsMechanismPureDP Adj (randLaplaceMechanism q ν) (randLaplacePrivacyParam ν Δq) :=
+  randLaplaceMechanism_isPureDP_core hpos hΔq.le hint
+    (interior_mono (integrableExpSet_Iic_zero_subset (hpos.mono fun _ hu ↦ hu.le))
+      (by rw [interior_Iic]; exact neg_lt_zero.mpr hΔq))
+    hq
+
 /-- Closed-form pure differential privacy budget for a Randomized DP Laplace mechanism whose
 inverse scale is a linear combination $1/b = \sum_{i=1}^n a_i X_i$ (Corollary 4.4). -/
-noncomputable def combinedRandLaplacePrivacyParam {Ω : Type*} [MeasurableSpace Ω]
+@[expose] noncomputable def combinedRandLaplacePrivacyParam {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) {n : ℕ} (X : Fin n → Ω → ℝ) (a : Fin n → ℝ) (Δq : ℝ) : ℝ :=
   Real.log ((∑ j : Fin n, a j * ∫ ω, X j ω ∂P) /
     (∑ j : Fin n, a j * deriv (mgf (X j) P) (-a j * Δq) *
@@ -506,8 +575,7 @@ theorem randLaplaceMechanism_linearCombination_isPureDP {D Ω : Type*} [Measurab
           Finset.prod_congr rfl fun i _ ↦ congrArg (mgf (X i) P) (by ring)]
       ring
   rw [← hparam_eq]
-  exact randLaplaceMechanism_isPureDP hpos_map hΔq (hint_mem 0 fun i ↦ by simpa using h0 i)
-    (hint_mem (-Δq) fun i ↦ by simpa [neg_mul, mul_neg] using hΔq_int i) hq
+  exact randLaplaceMechanism_isPureDP hpos_map hΔq (hint_mem 0 fun i ↦ by simpa using h0 i) hq
 
 /-- Specialization check: for $\nu = \delta_{u_0}$ ($u_0 > 0$), `randLaplacePrivacyParam`
 reduces to the classical Laplace privacy budget $u_0 \Delta q = \Delta q / b$. -/
@@ -538,7 +606,7 @@ lemma exists_randLaplaceMechanism_isPureDP_bool :
     ext t; simp [integrableExpSet, ν, integrable_dirac]
   refine ⟨q, ν, inferInstance, hpos, ?_⟩
   have hdp := randLaplaceMechanism_isPureDP (Adj := AdjacentDatasets) (q := q) hpos
-    zero_le_one (by rw [hint_univ]; simp) (by rw [hint_univ]; simp)
+    zero_le_one (by rw [hint_univ]; simp)
     fun d d' _ ↦ by dsimp [q]; cases d 0 <;> cases d' 0 <;> norm_num
   have hdirac := randLaplacePrivacyParam_dirac zero_lt_one 1
   rw [one_mul] at hdirac; rwa [← hdirac]

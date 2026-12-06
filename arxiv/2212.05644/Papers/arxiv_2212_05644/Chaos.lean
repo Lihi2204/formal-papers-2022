@@ -30,13 +30,14 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalization of the finite-time and asymptotic maximum Lyapunov exponent (mLE), Smaller Alignment
 Index (SALI), regular vs. chaotic tangent-dynamics witnesses, and the Euclidean phase-space
-initial-energy table bridge from Section 5 (`\label{sec5}`, lines 554–680 and line 582) of
+initial-energy table bridge from Section 5 (`lines 554–680` and `line 582`) of
 Zulkarnain, H. Susanto, and C. G. Antonopoulos, *Energy-recurrence Breakdown and Chaos in
 Disordered Fermi-Pasta-Ulam-Tsingou Lattices* (`arXiv:2212.05644v1`).
 
-Long-time numerical integrations (`t = 10^8`, Yoshida 4th-order symplectic integrator, DOP853, and
-empirical 30-realization chaotic-orbit percentages in Figs. 11–14) are computational experiments
-outside the analytical formalization scope.
+Figs. 11–14 report long-time numerical integrations (`t = 10^8`, Yoshida 4th-order symplectic
+integrator and DOP853) and 30-realization Monte Carlo statistics; the analytical variational
+definitions, mLE/SALI criteria, regular/chaotic tangent witnesses, and line-582 energy table are
+formalized here.
 
 ## Main declarations
 
@@ -64,9 +65,8 @@ outside the analytical formalization scope.
 
 ## Source correspondence
 
-* `fput_csf_arXiv.tex`, Section 5 (`\label{sec5}`, lines 554–680
-  and line 582):
-  * `\eqref{wode}` (`line 568`) and the unnumbered mLE limit equation (`lines 570–574`):
+* `fput_csf_arXiv.tex`, Section 5 (`lines 554–680` and `line 582`):
+  * Eq. (27) (`line 568`) and the unnumbered mLE limit equation (`lines 570–574`):
     `finiteTimeMLE`, `phaseFiniteTimeMLE`, `HasAsymptoticMLE`, `abs_finiteTimeMLE_le_of_bounds`,
     `hasAsymptoticMLE_zero_of_bounded`, `hasAsymptoticMLE_of_exp_sandwich`.
   * Unnumbered SALI display equation (`lines 576–581`): `unitVec`, `sali`, `phaseSali`,

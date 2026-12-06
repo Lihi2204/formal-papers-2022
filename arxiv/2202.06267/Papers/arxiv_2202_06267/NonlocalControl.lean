@@ -13,6 +13,8 @@ module
 
 public import Papers.arxiv_2202_06267.Duhamel
 
+import Papers.arxiv_2202_06267.ClassicalControl
+
 /-!
 # Nonlocal Trajectory Controllability of Non-Instantaneous Impulsive Evolution Systems
 
@@ -35,6 +37,8 @@ evolution systems on a real Banach space `X` subject to the nonlocal initial con
   `(A2)–(A3)` on `Metric.ball 0 r` (`r ≤ r₀`) and `M ^ (2 * p + 1) * exp(M * L * T₀) * l_h < 1`.
 * `Papers.arxiv_2202_06267.trajectoryControllableNonlocal_pointwise`: sharper specialization when
   `h y = g (y 0)` depends only on the initial state and `M * l_g < 1`.
+* `Papers.arxiv_2202_06267.trajectoryControllableNonlocalInBall_pointwise`: ball-restricted local
+  Lipschitz specialization when `h y = g (y 0)` and `M * l_g < 1`.
 
 ## Source correspondence
 
@@ -371,7 +375,7 @@ theorem trajectoryControllableNonlocal_global [CompleteSpace X]
   · exact (hG_lip ζ hζ (x ζ) (u ζ)).trans
       (mul_le_mul_of_nonneg_right (le_max_right L_F L_G) (norm_nonneg _))
 
-/-- **Theorem 4.1 (`\label{nonlocal1}`): Nonlocal trajectory controllability in
+/-- **Theorem 4.1 (Eq. (4.1), `main.tex:245,265–276`): Nonlocal trajectory controllability in
 `Metric.ball 0 r₀`.** Under `(A1)` `S` uniformly bounded by `1 ≤ M` on `[0, T₀]`, local Lipschitz
 conditions `(A2)–(A3)` for `F, G` on `Metric.ball (0 : X) r` (`r ≤ r₀`) with
 `L = max (l_F r₀) (l_G r₀)`, and `(A4)` `h : C([0, T₀], X) → X` Lipschitz with constant `l_h ≥ 0`
@@ -492,6 +496,80 @@ theorem trajectoryControllableNonlocal_pointwise [CompleteSpace X]
     hx_mild0 hu_mild0 hτ
   rw [h0_zero, mul_zero] at hτ_le
   exact sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm hτ_le (norm_nonneg _)))
+
+/-- **Ball-restricted pointwise nonlocal specialization.** Under local Lipschitz conditions
+`(A2)–(A3)` on `Metric.ball 0 r` (`r ≤ r₀`) and pointwise nonlocal condition `h y = g (y 0)` with
+`M * l_g < 1`, any admissible nonlocal trajectory `u` staying inside `Metric.ball 0 r₀` is uniquely
+realized across all nonlocal mild solutions (without restricting `x` to `Metric.ball 0 r₀`). -/
+theorem trajectoryControllableNonlocalInBall_pointwise [CompleteSpace X]
+    (S : StronglyContinuousSemigroup X) {F G : ℝ → X → X}
+    {T₀ : ℝ} {p : ℕ} {s t : ℕ → ℝ} (hp : IsImpulsePartition T₀ p s t)
+    (hF_cont : ContinuousOn (Function.uncurry F) (Set.Icc 0 T₀ ×ˢ Set.univ))
+    (hG_cont : ContinuousOn (Function.uncurry G) (Set.Icc 0 T₀ ×ˢ Set.univ))
+    {M : ℝ} (hM1 : 1 ≤ M)
+    (_hS_bound : ∀ r ∈ Set.Icc 0 T₀, ‖S.realOperator r‖ ≤ M)
+    {l_F l_G : ℝ → ℝ} {r₀ l_g : ℝ} (hr₀ : 0 < r₀)
+    (hl_F_nonneg : ∀ r, 0 ≤ r → 0 ≤ l_F r)
+    (_hl_F_mono : MonotoneOn l_F (Set.Ici 0))
+    (hF_lip : ∀ r ≤ r₀, ∀ τ ∈ Set.Icc 0 T₀, ∀ x₁ ∈ Metric.ball (0 : X) r,
+      ∀ x₂ ∈ Metric.ball (0 : X) r, ‖F τ x₁ - F τ x₂‖ ≤ l_F r * ‖x₁ - x₂‖)
+    (hl_G_nonneg : ∀ r, 0 ≤ r → 0 ≤ l_G r)
+    (_hl_G_mono : MonotoneOn l_G (Set.Ici 0))
+    (hG_lip : ∀ r ≤ r₀, ∀ τ ∈ Set.Icc 0 T₀, ∀ x₁ ∈ Metric.ball (0 : X) r,
+      ∀ x₂ ∈ Metric.ball (0 : X) r, ‖G τ x₁ - G τ x₂‖ ≤ l_G r * ‖x₁ - x₂‖)
+    {h : C(Set.Icc (0 : ℝ) T₀, X) → X} {g : X → X}
+    (hh_eq : ∀ y : C(Set.Icc (0 : ℝ) T₀, X), h y = g (y ⟨0, le_rfl, hp.T₀_pos.le⟩))
+    (_hl_g : 0 ≤ l_g)
+    (hg_lip : ∀ x₁ x₂ : X, ‖g x₁ - g x₂‖ ≤ l_g * ‖x₁ - x₂‖)
+    (hMl : M * l_g < 1) :
+    ∀ x₁ : X, ∀ u : ℝ → X, IsAdmissibleTrajectoryNonlocal S T₀ h p s t x₁ u →
+      (∀ τ ∈ Set.Icc 0 T₀, ‖u τ‖ < r₀) →
+      ∃ W₁ W₂ : ℝ → X, IsPiecewiseContinuousControl p s t W₁ W₂ ∧
+        IsImpulsiveMildSolutionNonlocal S F G T₀ h p s t W₁ W₂ u ∧
+        ∀ x : ℝ → X, IsImpulsiveMildSolutionNonlocal S F G T₀ h p s t W₁ W₂ x →
+          ∀ τ ∈ Set.Icc 0 T₀, x τ = u τ := by
+  intro x₁ u hu hu_ball
+  obtain ⟨hW, hu_sol⟩ := feedbackControl_nonlocal_props hp hF_cont hG_cont hu
+  refine ⟨feedbackControl₁ S F p s t u, feedbackControl₂ S G p s t u, hW, hu_sol, fun x hx ↦ ?_⟩
+  rw [isImpulsiveMildSolutionNonlocal_iff] at hx
+  obtain ⟨hx_cont, hx_mild⟩ := hx
+  have hu_sol' := hu_sol
+  rw [isImpulsiveMildSolutionNonlocal_iff] at hu_sol'
+  obtain ⟨hu_cont, hu_mild⟩ := hu_sol'
+  rw [isImpulsiveMildSolution_iff] at hx_mild hu_mild
+  have hx0 : x 0 = g (x 0) := by
+    calc x 0 = h (restrictIcc hx_cont) := hx_mild.2.2.1
+      _ = g (x 0) := by rw [hh_eq, restrictIcc_apply]
+  have hu0 : u 0 = g (u 0) := by
+    calc u 0 = h (restrictIcc hu_cont) := hu_mild.2.2.1
+      _ = g (u 0) := by rw [hh_eq, restrictIcc_apply]
+  have hM0 : 0 ≤ M := zero_le_one.trans hM1
+  have h0_le : ‖x 0 - u 0‖ ≤ (M * l_g) * ‖x 0 - u 0‖ := by
+    calc ‖x 0 - u 0‖
+        = 1 * ‖g (x 0) - g (u 0)‖ := by
+            conv_lhs => rw [hx0, hu0]
+            rw [one_mul]
+      _ ≤ M * (l_g * ‖x 0 - u 0‖) :=
+          mul_le_mul hM1 (hg_lip (x 0) (u 0)) (norm_nonneg _) hM0
+      _ = (M * l_g) * ‖x 0 - u 0‖ := (mul_assoc M l_g _).symm
+  have h0_le_zero : ‖x 0 - u 0‖ ≤ 0 := by
+    by_contra hpos
+    push Not at hpos
+    have hlt : (M * l_g) * ‖x 0 - u 0‖ < 1 * ‖x 0 - u 0‖ := mul_lt_mul_of_pos_right hMl hpos
+    linarith
+  have hx0_eq : x 0 = u 0 := sub_eq_zero.mp (norm_le_zero_iff.mp h0_le_zero)
+  have hx_mild0 : IsImpulsiveMildSolution S F G T₀ p s t
+      (feedbackControl₁ S F p s t u) (feedbackControl₂ S G p s t u) (u 0) x := by
+    rw [isImpulsiveMildSolution_iff]
+    exact ⟨hx_mild.1, hx_mild.2.1, hx0_eq, hx_mild.2.2.2⟩
+  have hu_mild0 : IsImpulsiveMildSolution S F G T₀ p s t
+      (feedbackControl₁ S F p s t u) (feedbackControl₂ S G p s t u) (u 0) u := by
+    rw [isImpulsiveMildSolution_iff]
+    exact ⟨hu_mild.1, hu_mild.2.1, rfl, hu_mild.2.2.2⟩
+  exact eqOn_of_impulsiveMildSolution_ball hp hF_cont hG_cont hW hr₀
+    (fun r hr_pos hr_le ↦ ⟨l_F r, hl_F_nonneg r hr_pos.le, hF_lip r hr_le⟩)
+    (fun r hr_pos hr_le ↦ ⟨l_G r, hl_G_nonneg r hr_pos.le, hG_lip r hr_le⟩)
+    hu_ball hx_mild0 hu_mild0
 
 end NonlocalControllability
 

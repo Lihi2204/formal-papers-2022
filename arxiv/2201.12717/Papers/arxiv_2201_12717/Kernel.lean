@@ -49,9 +49,9 @@ asymptotic properties on `(0, 2)`.
 ## Source correspondence
 
 * `main.tex` (arXiv:2201.12717v1):
-  * Section 1.1, Eq. (1.1.1) and Eq. (1.1.2) (`\label{maclaurinfx}`).
+  * Section 1.1, Eq. (1.1.1) and Eq. (1.1.2).
   * Section 1.2, iterated antiderivatives of `∑_{n=0}^∞ (1 - x)^n`.
-  * Section 1.3, Eq. (1.3.1) (`\label{1.3.1}`) and Eq. (1.3.2) (`\label{1.3.2}`).
+  * Section 1.3, Eq. (1.3.1) and Eq. (1.3.2).
 -/
 
 public section
@@ -596,8 +596,8 @@ theorem telescoping_ratio_prod (n N : ℕ) :
     field_simp [h1]
     ring
 
-/-- Ratio test factor limit for fixed `N` and `x ∈ ℝ` as `n → ∞`. -/
-theorem tendsto_ratio_test_factor (N : ℕ) (x : ℝ) :
+/-- Ratio test factor limit for fixed `N` and `x ≠ 1` as `n → ∞`. -/
+theorem tendsto_ratio_test_factor (N : ℕ) (x : ℝ) (hx : x ≠ 1) :
     Tendsto
       (fun n : ℕ ↦
         |((1 - x) ^ (n + 3) / ∏ v ∈ Finset.Icc 1 (N + 2), ((n + 1 + v : ℕ) : ℝ)) /
@@ -608,28 +608,27 @@ theorem tendsto_ratio_test_factor (N : ℕ) (x : ℝ) :
         |((1 - x) ^ (n + 3) / ∏ v ∈ Finset.Icc 1 (N + 2), ((n + 1 + v : ℕ) : ℝ)) /
           ((1 - x) ^ (n + 2) / ∏ v ∈ Finset.Icc 1 (N + 2), ((n + v : ℕ) : ℝ))|) =
       (fun n : ℕ ↦ |1 - x| * ((n + 1 : ℝ) / (n + N + 3 : ℝ))) := by
+    have hx1 : 1 - x ≠ 0 := sub_ne_zero.mpr hx.symm
     ext n
-    by_cases hx1 : 1 - x = 0
-    · simp [hx1]
-    · have hprod_eq :
-          (∏ v ∈ Finset.Icc 1 (N + 2), ((n + v : ℕ) : ℝ)) /
-            (∏ v ∈ Finset.Icc 1 (N + 2), ((n + 1 + v : ℕ) : ℝ)) =
-          ∏ v ∈ Finset.Icc 1 (N + 2), ((n + v : ℝ) / (n + v + 1 : ℝ)) := by
-        rw [← Finset.prod_div_distrib]
-        refine Finset.prod_congr rfl fun v _ ↦ ?_
-        push_cast
-        ring
-      have hterm :
-          ((1 - x) ^ (n + 3) / ∏ v ∈ Finset.Icc 1 (N + 2), ((n + 1 + v : ℕ) : ℝ)) /
-            ((1 - x) ^ (n + 2) / ∏ v ∈ Finset.Icc 1 (N + 2), ((n + v : ℕ) : ℝ)) =
-          (1 - x) * ((n + 1 : ℝ) / (n + N + 3 : ℝ)) := by
-        rw [← telescoping_ratio_prod n N, ← hprod_eq, pow_succ]
-        have hp1 : (∏ v ∈ Finset.Icc 1 (N + 2), ((n + 1 + v : ℕ) : ℝ)) ≠ 0 := by
-          exact_mod_cast (risingProd_pos (n + 1) (N + 1)).ne'
-        have hp2 : (∏ v ∈ Finset.Icc 1 (N + 2), ((n + v : ℕ) : ℝ)) ≠ 0 := by
-          exact_mod_cast (risingProd_pos n (N + 1)).ne'
-        field_simp [hx1, hp1, hp2]
-      rw [hterm, abs_mul, abs_of_pos (by positivity : 0 < (n + 1 : ℝ) / (n + N + 3 : ℝ))]
+    have hprod_eq :
+        (∏ v ∈ Finset.Icc 1 (N + 2), ((n + v : ℕ) : ℝ)) /
+          (∏ v ∈ Finset.Icc 1 (N + 2), ((n + 1 + v : ℕ) : ℝ)) =
+        ∏ v ∈ Finset.Icc 1 (N + 2), ((n + v : ℝ) / (n + v + 1 : ℝ)) := by
+      rw [← Finset.prod_div_distrib]
+      refine Finset.prod_congr rfl fun v _ ↦ ?_
+      push_cast
+      ring
+    have hterm :
+        ((1 - x) ^ (n + 3) / ∏ v ∈ Finset.Icc 1 (N + 2), ((n + 1 + v : ℕ) : ℝ)) /
+          ((1 - x) ^ (n + 2) / ∏ v ∈ Finset.Icc 1 (N + 2), ((n + v : ℕ) : ℝ)) =
+        (1 - x) * ((n + 1 : ℝ) / (n + N + 3 : ℝ)) := by
+      rw [← telescoping_ratio_prod n N, ← hprod_eq, pow_succ]
+      have hp1 : (∏ v ∈ Finset.Icc 1 (N + 2), ((n + 1 + v : ℕ) : ℝ)) ≠ 0 := by
+        exact_mod_cast (risingProd_pos (n + 1) (N + 1)).ne'
+      have hp2 : (∏ v ∈ Finset.Icc 1 (N + 2), ((n + v : ℕ) : ℝ)) ≠ 0 := by
+        exact_mod_cast (risingProd_pos n (N + 1)).ne'
+      field_simp [hx1, hp1, hp2]
+    rw [hterm, abs_mul, abs_of_pos (by positivity : 0 < (n + 1 : ℝ) / (n + N + 3 : ℝ))]
   rw [hcongr]
   have hlim : Tendsto (fun n : ℕ ↦ (n + 1 : ℝ) / (n + N + 3 : ℝ)) atTop (𝓝 1) := by
     have h1 : Tendsto (fun n : ℕ ↦ (1 + 1 / (n : ℝ)) / (1 + ((N + 3 : ℕ) : ℝ) / (n : ℝ)))

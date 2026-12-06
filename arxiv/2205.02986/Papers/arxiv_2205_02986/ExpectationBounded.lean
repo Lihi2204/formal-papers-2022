@@ -482,7 +482,7 @@ private def nOneEigenval (j : ℕ) : ℝ := if j = 0 then 1 / 2 else 0
 private def nOneEigenfun (j m : ℕ) : ℝ :=
   if m = j then Real.sqrt (2 ^ (j + 1)) else 0
 
-/-- Counterexample showing `n = 1` violates `\label{thm:KRR-bounded-exp}`: because
+/-- Counterexample showing `n = 1` violates Theorem 6 (`CovariateShift.tex:3428-3444`): because
 `Real.log 1 = 0`, any `lam > 0` satisfies `c₁ * κ ^ 2 * Real.log 1 / 1 ≤ lam`, yet for a
 rank-one Mercer RKHS on `(ℕ, (1/2)^(m+1))` with `P = Q`, `κ = σ = 1`, and large `‖f_star‖`,
 taking `lam = 1 / (c₂ * ‖f_star‖ ^ 2)` violates the bound for every `c₁` and every `c₂ > 0`. -/
@@ -561,7 +561,7 @@ theorem not_unweightedKRR_bounded_exp_n_eq_one (c₁ c₂ : ℝ) (hc₂ : 0 < c�
   let S : MercerSystem Q nOneEigenval nOneEigenfun :=
     ⟨hμ, fun _ ↦ measurable_of_countable _, hφ_sq_int, hφ_ortho, hpt_sum⟩
   let H := MercerSpace S
-  let hM : MercerRKHS H Q nOneEigenval nOneEigenfun := mercerRKHS_mercerSpace S
+  let hM : MercerRKHS H Q nOneEigenval nOneEigenfun := mercerRKHSMercerSpace S
   have hκ : IsKappaBoundedKernel H 1 := by
     refine ⟨zero_lt_one, fun m ↦ ?_⟩
     rw [hM.kernel_apply_one_eq_tsum m m,
@@ -659,10 +659,10 @@ theorem not_unweightedKRR_bounded_exp_n_eq_one (c₁ c₂ : ℝ) (hc₂ : 0 < c�
 
 /-! ### 2. Regular-Kernel Corollary and Typo Counterexample -/
 
-/-- Counterexample refuting the literal typo `lam = δ_n ^ 2` in `\label{cor:KRR-bounded-exp}`
-(`CovariateShift.tex:3465`, missing division by `B`): for EVERY `C > 0, c > 0`, taking the
-rank-one Mercer RKHS with `μ 0 = 1`, `μ_{≥1} = 0` (`IsRegularEigenvalues μ 1`), `κ = σ = 1`,
-`f_star = φ_0` (`‖f_star‖ = 1`), `δ_n ^ 2 = ε < 1` (`criticalDim μ δ_n = 2`), and
+/-- Counterexample refuting the literal typo `lam = δ_n ^ 2` in Corollary 3
+(`CovariateShift.tex:3452-3467`, line 3465, missing division by `B`): for EVERY `C > 0, c > 0`,
+taking the rank-one Mercer RKHS with `μ 0 = 1`, `μ_{≥1} = 0` (`IsRegularEigenvalues μ 1`),
+`κ = σ = 1`, `f_star = φ_0` (`‖f_star‖ = 1`), `δ_n ^ 2 = ε < 1` (`criticalDim μ δ_n = 2`), and
 `B = n * ε / (2 * c * log n)` large enough (`2 / B ≤ ε`, `1 ≤ B`), setting `lam = δ_n ^ 2`
 forces expected $L^2(Q)$ error at least `1 / 8` while `C * sInf ... ≤ 1 / 16`. -/
 theorem not_corKRR_bounded_exp_lambda_eq_delta_sq (C c : ℝ) (hC : 0 < C) (hc : 0 < c) :
@@ -695,7 +695,7 @@ theorem not_corKRR_bounded_exp_lambda_eq_delta_sq (C c : ℝ) (hC : 0 < C) (hc :
   have hμ : RKHS.IsMercerEigenvalueSeq μ := hreg.isMercer
   let S := lowerBoundMercerSystem hμ
   let H := MercerSpace S
-  let hM : MercerRKHS H lowerBoundTarget μ lowerBoundEigenfun := mercerRKHS_mercerSpace S
+  let hM : MercerRKHS H lowerBoundTarget μ lowerBoundEigenfun := mercerRKHSMercerSpace S
   have hκ : IsKappaBoundedKernel H 1 := by
     refine ⟨zero_lt_one, fun x ↦ ?_⟩
     rw [hM.kernel_apply_one_eq_tsum x x,
@@ -1058,7 +1058,7 @@ theorem unweightedKRR_bounded_exp_cor {H : Type*} [NormedAddCommGroup H]
           δ ^ 2 + σ ^ 2 * B * (RKHS.criticalDim μ δ : ℝ) * Real.log n / n) '' Set.Ioi 0) :=
         mul_le_mul_of_nonneg_left hsInf_ge (by positivity)
 
-/-- Fixed-point form of `\label{cor:KRR-bounded-exp}`: for any
+/-- Fixed-point form of Corollary 3 (`CovariateShift.tex:3452-3467`): for any
 `32 ≤ c`, any `δ_n > 0` satisfying `δ_n ^ 2 = c * σ ^ 2 * B * d(δ_n) * log n / n`, and repaired
 regularization `lam = δ_n ^ 2 / B`, the expected squared $L^2(Q)$ error is at most
 `(135 / 64) * (2 + c_reg) * c * sInf_{δ > 0} {δ ^ 2 + σ ^ 2 * B * d(δ) * log n / n}`. -/

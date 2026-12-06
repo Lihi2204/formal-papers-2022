@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_05024.QuboIsing
+public import PaperLib.Optimization.Qubo.Basic
 public import Papers.arxiv_2209_05024.TreeCorrespondence
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -998,8 +998,13 @@ section ConcreteWitness
 
 /-- Explicit symmetric edge-weight matrix on `Fin 3` giving weight `1` to `{0, 1}` and weight `2`
 to all other pairs. -/
+@[expose]
 def exampleKMSTWeight (u v : Fin 3) : ℝ :=
   if (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) then 1 else 2
+
+lemma exampleKMSTWeight_def (u v : Fin 3) :
+    exampleKMSTWeight u v = if (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) then 1 else 2 :=
+  rfl
 
 lemma exampleKMSTWeight_symm (u v : Fin 3) :
     exampleKMSTWeight u v = exampleKMSTWeight v u := by

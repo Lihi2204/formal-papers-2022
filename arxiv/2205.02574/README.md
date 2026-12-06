@@ -12,7 +12,7 @@
 
 ## Overview
 
-This directory contains a complete Lean 4 formalization of `arXiv:2205.02574v5` inside `namespace Papers.arxiv_2205_02574`, exported via `Papers/arxiv_2205_02574.lean` (`Papers.arxiv_2205_02574`).
+This directory contains a complete Lean 4 formalization of `arXiv:2205.02574v5` inside `namespace Papers.arxiv_2205_02574` (`Papers/arxiv_2205_02574/*.lean`).
 
 Canonical shared types and theorems reused from `Mathlib` and `PaperLib`:
 - `PaperLib.Data.Nat.Zeckendorf` (`List.IsZeckendorfRep`, `Nat.zeckendorf`, `Nat.zeckendorfEquiv`, `Nat.zeckendorfOrderIso`, and Fibonacci identities `Nat.fib_add_two_mul_fib_sub_sq`, `Nat.fib_mul_fib_succ_sub`).
@@ -24,7 +24,6 @@ Canonical shared types and theorems reused from `Mathlib` and `PaperLib`:
 
 | Module | Contents (`arXiv:2205.02574v5`) |
 | --- | --- |
-| `Papers/arxiv_2205_02574.lean` | Umbrella export module for `Papers.arxiv_2205_02574` |
 | `Papers/arxiv_2205_02574/Basic.lean` | Shifted Fibonacci numbers `fibSeq` / `fibInt`, Lemma 6.1 (`lem_Fibo_identities`), two's complement `valTwo`, `valTwoC`, `valTwoC_modEq_valTwo`, `twosComplLang`, `valTwoC_bijective`, `repTwoC`, and Section 1 sum example |
 | `Papers/arxiv_2205_02574/FibonacciComplement.lean` | Valuations `valF` & `valFc`, Equations (2)–(3) (`eq_valFc_vs_valF`), Lemma 2.1 (`lem_neutral_prefix`), Definition 2.2 (`neutralPrefix`), Definition 2.5 (`padTo`, `pad`), Definition 2.7 (`digitAdd`, `sumF`), Lemma 2.8 (`lem_neutral_prefix_2`), languages `zeckendorfLang`, `fibComplLang`, `berstelStateWords`, and Definition 5.6 orders (`radixLt`, `revRadixLt`, `fibComplLt`) |
 | `Papers/arxiv_2205_02574/CanonicalTranslation.lean` | Section 6 proof machinery: Lemma 6.2 (`lem_append0_change_at_most_1`), Lemma 6.3 (`lem_tree_structure`), Proposition 6.4 & Eq. (8) (`prop_uniqueness_new`, `eq_uniqueness_reformulated`), Definition 6.5 (`berstelWordEquiv`, `berstelWordSetoid`), Definition 6.6 (`deltaMap`), Lemma 6.7 (`lem_expression_for_Delta`), Lemma 6.8 (`lem_equivalence_vs_Delta`), Eq. (9) (`eq_identity_for_Delta_ua`), and Lemma 6.9 (`lem_children_inherit_equivalence`) |
@@ -60,7 +59,7 @@ Canonical shared types and theorems reused from `Mathlib` and `PaperLib`:
 | Lemma 5.2 | `main.tex:1737-1785` | `lem_Fibo_bijection`, `valFEquiv`, `repF`, `existsUnique_zeckendorfLang` | `ZeckendorfBijection.lean` | Proved | Exact | Bijection $\mathrm{val}_{\mathcal{F}} : S \to \mathbb{N}$ |
 | Lemma 5.3 & Table 1 | `main.tex:1797-1827` | `lem_valF_is_increasing`, `valFRelIso`, `coe_zeckendorfOrderIso_eq_zeckendorfIndices_repF`, `table_repF_check` | `ZeckendorfBijection.lean` | Proved | Exact | Bridges to `Nat.zeckendorfOrderIso` |
 | Lemma 5.4 | `main.tex:1841-1887` | `lem_intervals_of_values_one`, `lem_intervals_of_values_two`, `lem_intervals_of_values` | `IncreasingBijection.lean` | Proved | Exact | Parity sign intervals for $\mathrm{val}_{\mathcal{F}c}$ |
-| Lemma 5.5 | `main.tex:1897-1963` | `lem_excercise_on_Fibo_one`, `lem_excercise_on_Fibo_two`, `lem_excercise_on_Fibo_three`, `lem_excercise_on_Fibo_two_all`, `cex_lem_excercise_on_Fibo_two_zero` | `IncreasingBijection.lean` | Case 1 refined | Boundary at $k=0$ | Item 1 exact; item 2 refined at $k=0$ (see Formalization Notes) |
+| Lemma 5.5 | `main.tex:1897-1963` | `lem_excercise_on_Fibo_one`, `lem_excercise_on_Fibo_two`, `lem_excercise_on_Fibo_three`, `lem_excercise_on_Fibo_two_all`, `cex_lem_excercise_on_Fibo_two_zero` | `IncreasingBijection.lean` | Refined | Boundary at $k=0$ | Item 1 exact; item 2 refined at $k=0$ (see Formalization Notes) |
 | Definition 5.6 | `main.tex:2099-2107` | `radixLt`, `revRadixLt`, `fibComplLt` | `FibonacciComplement.lean` | Proved | Exact | Uses `List.Shortlex` |
 | Lemma 5.7 & Table 2 | `main.tex:2112-2145` | `lem_valFc_is_increasing`, `valFcRelIso`, `table_repFc_check` | `IncreasingBijection.lean` | Proved | Exact | Order isomorphism $(D, \prec) \simeq_r (\mathbb{Z}, <)$ |
 | Theorem B | `main.tex:2150-2178` | `thm_repF_is_increasing`, `thm_repF_is_increasing_word` | `IncreasingBijection.lean` | Proved | Exact | Uniqueness of increasing bijection |

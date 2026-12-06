@@ -67,8 +67,12 @@ Source: Thomas Jaklitsch, Thomas C. Martinez, Steven J. Miller, and Sagnik Mukhe
    - **Machine-checked counterexample & amended identity**:
      `Papers.arxiv_2203_16709.yekutieli_zeta_footnote_counterexample` (showing at $p = 5$ that
      every positive solution to $x_0^2 + y_0^2 = 5^2$, such as $(3, 4)$, gives reduced denominator
-     $25 \neq 5$) and `Papers.arxiv_2203_16709.rat_circle_from_prime_sum_sq` (showing
-     $x_0^2 + y_0^2 = p$ gives reduced denominator $p$) in [`MainResults.lean`](Papers/arxiv_2203_16709/MainResults.lean).
+     $25 \neq 5$), `Papers.arxiv_2203_16709.rat_circle_from_prime_sum_sq` (showing
+     $x_0^2 + y_0^2 = p$ gives reduced denominator $p$), and
+     `Papers.arxiv_2203_16709.exists_sum_sq_prime_eq_unit_mul_yekutieliPrimeGen` (showing every
+     prime $p \equiv 1 \pmod 4$ admits $x_0, y_0 > 0$ with $x_0^2 + y_0^2 = p$ whose quotient
+     agrees with `yekutieliPrimeGen` up to a Gaussian unit and sign) in
+     [`MainResults.lean`](Papers/arxiv_2203_16709/MainResults.lean).
 
 4. **Section 2 worked-example notation slips (lines 710 and 788)**
    - **Location**: `arXiv:2203.16709v1`, Section 2, Example 3 (line 710) and Example 4 Table 4
@@ -88,22 +92,31 @@ Source: Thomas Jaklitsch, Thomas C. Martinez, Steven J. Miller, and Sagnik Mukhe
      `Papers.arxiv_2203_16709.ex4_table_sign_counterexample`, and
      `Papers.arxiv_2203_16709.ex4_table_coset_eq` in [`CaseD105.lean`](Papers/arxiv_2203_16709/CaseD105.lean).
 
-5. **Inclusion of $D = 8$ in the squarefree $1, 2 \pmod 4$ convenient-number list (line 885)**
-   - **Location**: `arXiv:2203.16709v1`, Section 2, lines 885–886:
+5. **Standing squarefree/$1, 2 \pmod 4$ hypotheses and $D = 8$ in the convenient-number list (line 885)**
+   - **Location**: `arXiv:2203.16709v1`, Abstract (line 314) and Section 2 (lines 885–886):
      > *"Therefore if we take the subset of these numbers [Euler's 65 convenient numbers] that are
      > square free and equivalent to 1 or 2 mod 4 we get the following list ...: 1, 2, 5, 6, 8,
      > 10, ..., 1365."*
-   - **Note**: $D = 8 = 2^3$ is one of Euler's $65$ convenient numbers ($C(-32) \simeq
-     \mathbb{Z}/2\mathbb{Z}$), and Theorem 1.8 (Theorem 4.1 of `[JMMM]`) remains valid at $D = 8$
-     by reduction to $D = 2$,
-     but $8$ is neither squarefree ($2^2 \mid 8$) nor congruent to $1$ or $2 \pmod 4$
-     ($8 \equiv 0 \pmod 4$). Removing $8$ leaves the $34$ squarefree values $D \equiv 1, 2 \pmod 4$.
+   - **Note**:
+     - The Section 1.3 results (`theorem_group_structure_jmmm`, `lemma_3_5_jmmm`,
+       `theorem_3_6_jmmm`, `theorem_3_9_jmmm`, `theorem_4_1_jmmm`) make explicit the standing
+       hypotheses `Squarefree D` and `D ≡ 1, 2 (mod 4)` stated in the abstract (line 314) and
+       Section 2 (lines 885–886). Dropping $D \equiv 1, 2 \pmod 4$ fails even when $D$ is
+       squarefree with trivial class group: for $D = 3$, `(normalizedPellSolutions 3 2).Nonempty`
+       is witnessed by $(1, 1, 2)$ solving $x^2 + 3y^2 = 2^2$, even though $p = 2$ is not an odd
+       split prime (`¬ IsSplitOddPrime 3 2`; Kronecker symbol $\bigl(\frac{-3}{2}\bigr) = -1$).
+     - $D = 8 = 2^3$ is one of Euler's $65$ convenient numbers ($C(-32) \simeq
+       \mathbb{Z}/2\mathbb{Z}$), and Theorem 1.8 (Theorem 4.1 of `[JMMM]`) remains valid at $D = 8$
+       by reduction to $D = 2$,
+       but $8$ is neither squarefree ($2^2 \mid 8$) nor congruent to $1$ or $2 \pmod 4$
+       ($8 \equiv 0 \pmod 4$). Removing $8$ leaves the $34$ squarefree values $D \equiv 1, 2 \pmod 4$.
    - **Machine-checked verification**:
      `Papers.arxiv_2203_16709.eight_mem_paperConvenientDList_not_squarefree`,
      `Papers.arxiv_2203_16709.forall_paperConvenientDList_pic_sq_eq_one`,
      `Papers.arxiv_2203_16709.forall_squarefreeConvenientDList_hypotheses`, and
      `Papers.arxiv_2203_16709.card_normalizedPellSolutions_eight` in [`CaseD105.lean`](Papers/arxiv_2203_16709/CaseD105.lean),
-     together with `Papers.arxiv_2203_16709.eight_counterexample_mod_four_squarefree` in
+     together with `Papers.arxiv_2203_16709.eight_counterexample_mod_four_squarefree` and
+     `Papers.arxiv_2203_16709.three_counterexample_mod_four` in
      [`MainResults.lean`](Papers/arxiv_2203_16709/MainResults.lean).
 
 ## Source & Attribution
@@ -117,8 +130,8 @@ Source: Thomas Jaklitsch, Thomas C. Martinez, Steven J. Miller, and Sagnik Mukhe
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its
   disclaimer of warranties and limitation of liability (Section 5 of
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2203_16709.lean`,
-  `Papers/arxiv_2203_16709/PellStructure.lean`, `Papers/arxiv_2203_16709/PellCounting.lean`,
+- **Modifications / Adaptation Notice**: The Lean 4 modules
+  (`Papers/arxiv_2203_16709/PellStructure.lean`, `Papers/arxiv_2203_16709/PellCounting.lean`,
   `Papers/arxiv_2203_16709/MainResults.lean`, `Papers/arxiv_2203_16709/CaseD105.lean`) and
   accompanying `README.md` files are an AI-generated formalization adapted from the
   source preprint: definitions, lemmas, claims, theorems, and worked examples from the compiled
@@ -137,8 +150,8 @@ Source: Thomas Jaklitsch, Thomas C. Martinez, Steven J. Miller, and Sagnik Mukhe
 
 ## Module Structure
 
-- Umbrella target: [`Papers/arxiv_2203_16709.lean`](Papers/arxiv_2203_16709/)
-  (`Papers.arxiv_2203_16709`).
+- Library target: `Papers_arxiv_2203_16709` (concrete leaf modules under
+  [`Papers/arxiv_2203_16709/`](Papers/arxiv_2203_16709/)).
 - Reusable mathematical infrastructure:
   - [`PaperLib/NumberTheory/BinaryQuadraticForm/Ambiguous.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/NumberTheory/BinaryQuadraticForm/Ambiguous.lean):
     Cox's ambiguity criterion (`picClass_sq_eq_one_iff_of_mem_primitiveReducedForms`,
@@ -156,5 +169,5 @@ Source: Thomas Jaklitsch, Thomas C. Martinez, Steven J. Miller, and Sagnik Mukhe
 |:--- |:--- |:--- |
 | [`PellStructure.lean`](Papers/arxiv_2203_16709/PellStructure.lean) | Section 1.2–1.3 ($G_D(\mathbb{Q}) = U \times F$, factorization) | `units_eq_one_or_neg_one_of_one_lt`, `unitToUnitary`, `splitValHom`, `unitaryMulEquiv`, `eq_sign_mul_prod_splitPrimeGen_of_reduced`, `reducedDenom_mul_prod_splitPrimeGen` |
 | [`PellCounting.lean`](Papers/arxiv_2203_16709/PellCounting.lean) | Section 1.2–1.3 (Klein $\Gamma$ & $D_4$ orbits, $2^{\omega(c)-1}$ counts) | `pellTripleOfNormOne_eq_iff_orbitRel`, `pythagTripleOfNormOne_eq_iff_orbitRel`, `card_normalizedPellSolutions_of_one_lt`, `card_normalizedPythagTriples` |
-| [`MainResults.lean`](Papers/arxiv_2203_16709/MainResults.lean) | Section 1 (Mordell, Yekutieli, general $D > 1$) | `mordell_theorem`, `group_decomposition_one`, `yekutieli_bijection`, `yekutieli_theorem_part1`, `yekutieli_theorem_part2`, `theorem_group_structure_jmmm`, `lemma_3_5_jmmm`, `theorem_3_6_jmmm`, `theorem_3_9_jmmm`, `theorem_4_1_bijection`, `theorem_4_1_jmmm`, counterexamples |
+| [`MainResults.lean`](Papers/arxiv_2203_16709/MainResults.lean) | Section 1 (Mordell, Yekutieli, general $D > 1$) | `mordell_theorem`, `group_decomposition_one`, `yekutieli_bijection`, `yekutieli_theorem_part1`, `yekutieli_theorem_part2`, `exists_sum_sq_prime_eq_unit_mul_yekutieliPrimeGen`, `theorem_group_structure_jmmm`, `lemma_3_5_jmmm`, `theorem_3_6_jmmm`, `theorem_3_9_jmmm`, `theorem_4_1_bijection`, `theorem_4_1_jmmm`, counterexamples |
 | [`CaseD105.lean`](Papers/arxiv_2203_16709/CaseD105.lean) | Section 2 ($D = 105$, Claims 2.1–2.2, Examples 1–5, 35-value list) | `claim_order_le_two_iff`, `primitiveReducedForms_420_eq`, `nonempty_pic_420_mulEquiv_zmod_two_prod`, `joint_hypotheses_105`, `zeta11`, `zeta13`, `zeta19`, `normalizedPellSolutions_105_143` / `_247` / `_209` / `_265837` / `_2717`, `ex1_bijection`–`ex5_bijection`, `forall_paperConvenientDList_pic_sq_eq_one`, `card_normalizedPellSolutions_eight` |

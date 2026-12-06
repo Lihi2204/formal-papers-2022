@@ -1,7 +1,7 @@
-# Formalization of `arXiv:2210.06721`
+# Formalization of `arXiv:2210.06721v1`
 
 Lean 4 formalization of Luis Daniel Abreu, *"Local maxima of white noise spectrograms and Gaussian
-Entire Functions"* (`arXiv:2210.06721`, DOI `10.1007/s00041-022-09979-7`), carried out under
+Entire Functions"* (`arXiv:2210.06721v1`, DOI `10.1007/s00041-022-09979-7`), carried out under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Source & Attribution
@@ -9,17 +9,21 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `so
 - **Title**: *Local maxima of white noise spectrograms and Gaussian Entire Functions*
 - **Author(s)**: Luis Daniel Abreu
 - **Copyright**: Copyright © 2022 Luis Daniel Abreu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2210.06721 (`arXiv:2210.06721`); DOI: https://doi.org/10.1007/s00041-022-09979-7; Journal of Fourier Analysis and Applications
+- **Source**: https://arxiv.org/abs/2210.06721 (`arXiv:2210.06721v1`); DOI: https://doi.org/10.1007/s00041-022-09979-7; Journal of Fourier Analysis and Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- Every compiled definition, lemma, proposition, theorem, corollary, and proof in
-  `21136FIN.tex` is formalized in `namespace Papers.arxiv_2210_06721`
+- Every main definition, lemma, proposition, theorem, corollary, and proof in
+  `21136FIN.tex` (`arXiv:2210.06721v1`) is formalized in `namespace Papers.arxiv_2210_06721`
   using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only, with zero external
-  axioms and zero conditional hypotheses.
+  axioms and zero conditional hypotheses. (In Section 5.5, `polyanalyticFockSubmodule n` is
+  constructed as the closed linear span of the orthonormal Landau basis `{landauBasisLp r k | r < n}`,
+  with orthogonal decomposition and inclusion into `IsPolyanalytic n` proved in
+  `LandauPolyanalytic.lean`; the reverse completeness inclusion from `IsPolyanalytic n ∩ L²(μ₁)` is
+  not separately formalized.)
 - Figure 1 (`Honeycomb.png`) illustrates Patrick Flandrin's double
   honeycomb heuristic (area ratio `3 : 1` between zero-centered and local-maximum-centered
   hexagons), confirmed quantitatively by `theorem1_gef` and `gravitational_allocation_ratios`.
@@ -30,8 +34,6 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `so
 
 ## Module Map
 
-- [Papers/arxiv-2210.06721.lean](Papers/arxiv_2210_06721/): root library entrypoint exporting all
-  14 modules.
 - [StftBargmannHermite.lean](Papers/arxiv_2210_06721/StftBargmannHermite.lean): Hermite basis, STFT isometry,
   Bargmann–STFT identities, first-Hermite STFT, repaired STFT swap symmetry, and Weyl–Heisenberg
   Laguerre kernels for all `r : ℕ`.
@@ -72,7 +74,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `so
 ## Formalization Notes
 
 This document records the typographical and sign discrepancies identified in the compiled LaTeX
-source `21136FIN.tex` (`arXiv:2210.06721`, DOI
+source `21136FIN.tex` (`arXiv:2210.06721v1`, DOI
 `10.1007/s00041-022-09979-7`) relative to the paper's stated normalizations, together with the
 formal counterexamples and repaired identities verified in `Papers.arxiv_2210_06721`. All main
 theorems (Theorem 1, Corollary 1, Remark 1, Theorem 2, and Section 5 identities) are true under
@@ -81,14 +83,16 @@ axioms.
 
 ### Discrepancies Found and Formalized
 
-1. **First-Hermite and higher-Hermite STFT phase-space scaling (`21136FIN.tex:1336, 1351-1352`)**:
+1. **First-Hermite and higher-Hermite STFT phase-space scaling (`21136FIN.tex:1336, 1351-1352, 1355-1358`)**:
    Section 5.2 writes `V_{h_1} \mathcal{W}(\bar{z}/\pi)` (and `V_{h_r} \mathcal{W}(\bar{z}/\pi)`)
-   with `\pi` in the denominator instead of `\sqrt{\pi}`, inconsistent with Section 2.1
-   (`21136FIN.tex:291`).
+   with `\pi` in the denominator instead of `\sqrt{\pi}`, inconsistent with Section 2.1 Eq. (2.4)
+   (`21136FIN.tex:291`); similarly, Remark 7 (`21136FIN.tex:1354-1362`) omits `/ \sqrt{\pi}` in
+   `V_{h_0} \mathcal{W}(\bar{z})` and `V_{h_1} \mathcal{W}(\bar{z})`.
    - Counterexample: `Papers.arxiv_2210_06721.erratum_hermiteOne_scaling_counterexample`
      (witnessed by the tempered sequence `a = δ₀` at `z = 1`).
-   - Repaired formalization: `Papers.arxiv_2210_06721.whiteNoiseStft_hermiteFunOne_eq` and
-     `Papers.arxiv_2210_06721.expected_zeros_hermiteOne_spectrogram` using
+   - Repaired formalization: `Papers.arxiv_2210_06721.whiteNoiseStft_hermiteFunOne_eq`,
+     `Papers.arxiv_2210_06721.expected_zeros_hermiteOne_spectrogram`, and
+     `Papers.arxiv_2210_06721.ae_localMax_hermiteZero_is_zero_hermiteOne` using
      `(\bar{z} / \sqrt{\pi})`.
 
 2. **Weyl–Heisenberg self-STFT scaling and phase mismatch (`21136FIN.tex:1370, 1375-1377`)**:

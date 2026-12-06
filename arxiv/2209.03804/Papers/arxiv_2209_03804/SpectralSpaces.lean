@@ -730,8 +730,7 @@ theorem spectralOpPowIsometryEquiv_symm_apply (hev_pos : ∀ i, 0 < ev i)
     (hev_bdd : ∃ M, ∀ i, ev i ≤ M) {s : ℝ} (hs : 0 ≤ s)
     (x : SpectralSpace b ev hev_pos s) :
     (spectralOpPowIsometryEquiv b ev hev_pos hev_bdd hs).symm x =
-      spectralInvApply b ev hev_pos s x.val x.mem := by
-  rfl
+      spectralInvApply b ev hev_pos s x.val x.mem := by rfl
 
 /-- Norm preservation of `spectralOpPowIsometryEquiv`. -/
 theorem norm_spectralOpPowIsometryEquiv (hev_pos : ∀ i, 0 < ev i)

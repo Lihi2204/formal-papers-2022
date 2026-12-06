@@ -10,10 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.LinearAlgebra.Matrix.Kronecker
-public import PaperLib.NumericalAnalysis.FiniteDifference.DirichletLaplacian
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Papers.arxiv_2206_12391.Hamiltonian
+import PaperLib.LinearAlgebra.Matrix.Kronecker
+import PaperLib.NumericalAnalysis.FiniteDifference.DirichletLaplacian
+import Papers.arxiv_2206_12391.Hamiltonian
 import PaperLib.MeasureTheory.Integral.MovingBoundaryLeibniz
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -29,8 +30,7 @@ This module formalizes under standard Lean axioms Section 4.3 of Stefan Bilbao, 
 Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Hamiltonian Systems*
 (`arXiv:2206.12391v1`):
 
-1. **Continuous Föppl–von Kármán system (`\eqref{vkdef}`–`\eqref{Ldef}`, eq. (67),
-   `\eqref{vk_ic}`)**:
+1. **Continuous Föppl–von Kármán system (eqs. (64)–(67), eq. (77))**:
    * Flexural rigidity `Q = E ξ³ / (12 (1 - ν²))` (`flexuralRigidity`) and strict positivity for
      `0 < E`, `0 < ξ`, `|ν| < 1` (`flexuralRigidity_pos`).
    * Continuous Monge–Ampère / von Kármán bracket
@@ -43,15 +43,14 @@ Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Ham
      (`vkContinuousEnergy_conserved`), and lowest linear mode initial condition
      `q₀(x, y) = α ξ sin(π x / L) sin(π y / L)` (`vkInitialMode`) with boundary vanishing and
      Laplacian eigenfunction identity `Δ q₀ = -2 (π / L)² q₀`.
-2. **Semi-discrete 2D difference operators and 6-term centered bracket
-   (`\eqref{Dfirstdef}`–eq. (71))**:
+2. **Semi-discrete 2D difference operators and 6-term centered bracket (eqs. (68)–(71))**:
    * Zero-extended 2D interior grid function `vkExtGrid`, forward/backward difference operators
      `vkDxPlus`, `vkDxMinus`, `vkDyPlus`, `vkDyMinus`, discrete Laplacian `vkDiscreteLaplacian`,
      discrete biharmonic `vkDiscreteBiharmonic`, and the 6-term centered discrete von Kármán
      bracket `vkDiscreteBracket` together with symmetry, bilinearity, and the exact discrete
      trilinear summation-by-parts identity `sum_vkExtGrid_mul_vkDiscreteBracket_symm`.
 3. **2D Laplacian/biharmonic matrices, semi-discrete Hamiltonian, and time-stepping
-   (`\eqref{vk3}`–`\eqref{vk_stabcond}`)**:
+   (eqs. (71)–(76))**:
    * Formalized in `Papers.arxiv_2206_12391`: matrix operators
      `vkLaplacianMatrix = -kroneckerSum L_{m,h} L_{m,h}` and
      `vkBiharmonicMatrix = vkLaplacianMatrix * vkLaplacianMatrix`, stencil agreement on interior
@@ -59,7 +58,7 @@ Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Ham
      `vkSemiDiscretePotential`, `vkSplitStiffnessMatrix`, `vkSplitNonlinearPotential`),
      semi-discrete energy conservation (`vkSemiDiscrete_energy_conserved`), Störmer–Verlet step
      (`IsVkStormerVerletStep`), exact discrete energy conservation of the linearly-implicit scheme
-     `\eqref{vk_oldegy}` (`vkLinearlyImplicit_energy_conserved`), 2D Rayleigh and spectral bounds
+     eq. (75) (`vkLinearlyImplicit_energy_conserved`), 2D Rayleigh and spectral bounds
      (`≤ 8 / h²`, `≤ 64 / h⁴`, `λ_max(K) ≤ 64 Q / h²`), and the explicit split-scheme plate
      stability condition `h ≥ 2 √k (Q / (ρ ξ))^{1/4}` (`vk_plate_stability_sufficient`).
 
@@ -67,7 +66,7 @@ Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Ham
 
 All declarations below reside in `namespace Papers.arxiv_2206_12391`:
 
-* `\label{platesec}` (`\eqref{vkdef}`–`\eqref{vk_ic}`): `flexuralRigidity`, `flexuralRigidity_pos`,
+* Section 4.3 (eqs. (64)–(77)): `flexuralRigidity`, `flexuralRigidity_pos`,
   `vkContinuousBracket`, `integral_laplacian_mul_eq_of_zero_bdry`,
   `integral_mul_vkContinuousBracket_symm`, `vkContinuousEnergy`, `vkContinuousEnergy_conserved`,
   `vkInitialMode`, `vkExtGrid`, `vkDxPlus`, `vkDxMinus`, `vkDyPlus`, `vkDyMinus`,
@@ -87,6 +86,7 @@ section ContinuousPlate
 
 /-- Flexural rigidity `Q = E ξ³ / (12 (1 - ν²))` of an isotropic thin plate of Young's modulus `E`,
 thickness `ξ`, and Poisson's ratio `ν`. -/
+@[nolint defsWithUnderscore]
 noncomputable def flexuralRigidity (E ξ ν : ℝ) : ℝ :=
   E * ξ ^ 3 / (12 * (1 - ν ^ 2))
 
@@ -110,8 +110,9 @@ theorem flexuralRigidity_pos {E ξ ν : ℝ} (hE : 0 < E) (hξ : 0 < ξ) (hν : 
   have hden : 0 < 12 * (1 - ν ^ 2) := by linarith
   exact div_pos (by positivity) hden
 
-/-- Continuous Monge–Ampère / von Kármán bilinear bracket `\eqref{Ldef}` evaluated on second
+/-- Continuous Monge–Ampère / von Kármán bilinear bracket eq. (66) evaluated on second
 partial derivatives: `ℒ(f, g) = f_{xx} g_{yy} + f_{yy} g_{xx} - 2 f_{xy} g_{xy}`. -/
+@[nolint defsWithUnderscore]
 def vkContinuousBracket (fxx fyy fxy gxx gyy gxy : ℝ) : ℝ :=
   fxx * gyy + fyy * gxx - 2 * fxy * gxy
 
@@ -449,6 +450,7 @@ theorem integral_mul_vkContinuousBracket_symm {L : ℝ} (hL : 0 < L)
 
 /-- Continuous total energy `H(t)` (eq. (67)) of the dynamic Föppl–von Kármán plate on `[0, L]²`:
 `∬_{[0, L]²} ((ρ ξ / 2) (∂_t q)² + (Q / 2) (Δq)² + (1 / (2 E ξ)) (ΔF)²) dx dy`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vkContinuousEnergy (ρ ξ Q E L : ℝ) (qt lapQ lapF : ℝ → ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..L, ∫ y in (0 : ℝ)..L,
     ((ρ * ξ / 2) * qt x y t ^ 2 + (Q / 2) * lapQ x y t ^ 2 + (1 / (2 * E * ξ)) * lapF x y t ^ 2)
@@ -471,8 +473,8 @@ theorem vkContinuousEnergy_nonneg {ρ ξ Q E L : ℝ} (hρ : 0 ≤ ρ) (hξ : 0 
   positivity
 
 /-- Exact continuous-time energy conservation along smooth solutions of the Föppl–von Kármán PDE
-system `\eqref{vkdef}` (`ρ ξ q_{tt} = -Q ΔΔq + ℒ(q, F)`, `(2 / (E ξ)) ΔΔF = -ℒ(q, q)`) on
-`[0, L]²` (`0 < L`) under simply supported boundary conditions `\eqref{ssdef}` (`q = Δq = 0` and
+system eq. (64) (`ρ ξ q_{tt} = -Q ΔΔq + ℒ(q, F)`, `(2 / (E ξ)) ΔΔF = -ℒ(q, q)`) on
+`[0, L]²` (`0 < L`) under simply supported boundary conditions eq. (65) (`q = Δq = 0` and
 `F = ΔF = 0` on `∂([0, L]²)`). -/
 theorem vkContinuousEnergy_conserved {ρ ξ Q E L : ℝ} (hL : 0 < L)
     {q qt qtt qx qy qxx qyy qxy qxxy qxyy qtx qty qtxx qtyy qtxy
@@ -808,8 +810,9 @@ theorem vkContinuousEnergy_conserved {ρ ξ Q E L : ℝ} (hL : 0 < L)
   exact is_const_of_deriv_eq_zero (fun s ↦ (hH_deriv s).differentiableAt)
     (fun s ↦ (hH_deriv s).deriv) t 0
 
-/-- Lowest linear simply supported mode shape `\eqref{vk_ic}` on `[0, L]²`:
+/-- Lowest linear simply supported mode shape eq. (77) on `[0, L]²`:
 `q₀(x, y) = α ξ sin(π x / L) sin(π y / L)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vkInitialMode (α ξ L x y : ℝ) : ℝ :=
   α * ξ * Real.sin (Real.pi * x / L) * Real.sin (Real.pi * y / L)
 
@@ -871,6 +874,7 @@ section SemiDiscreteBracket
 
 /-- Zero-extended 2D interior grid function on `ℤ × ℤ` representing simply supported Dirichlet
 boundary conditions outside `{0, …, m - 1} × {0, …, m - 1}`. -/
+@[nolint defsWithUnderscore]
 def vkExtGrid (m : ℕ) (u : Fin m × Fin m → ℝ) (p : ℤ × ℤ) : ℝ :=
   if h : 0 ≤ p.1 ∧ p.1 < m ∧ 0 ≤ p.2 ∧ p.2 < m then
     u (⟨p.1.toNat, by omega⟩, ⟨p.2.toNat, by omega⟩)
@@ -909,28 +913,32 @@ theorem vkExtGrid_smul (m : ℕ) (c : ℝ) (u : Fin m × Fin m → ℝ) :
   funext p
   by_cases hp : 0 ≤ p.1 ∧ p.1 < m ∧ 0 ≤ p.2 ∧ p.2 < m <;> simp [vkExtGrid_def, hp, mul_zero]
 
-/-- Forward first-order difference operator `D_{x+}` on `ℤ × ℤ → ℝ` (`\eqref{Dfirstdef}`). -/
+/-- Forward first-order difference operator `D_{x+}` on `ℤ × ℤ → ℝ` (eq. (68)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vkDxPlus (h : ℝ) (U : ℤ × ℤ → ℝ) (p : ℤ × ℤ) : ℝ :=
   (U (p.1 + 1, p.2) - U p) / h
 
 theorem vkDxPlus_def (h : ℝ) (U : ℤ × ℤ → ℝ) (p : ℤ × ℤ) :
     vkDxPlus h U p = (U (p.1 + 1, p.2) - U p) / h := by rfl
 
-/-- Backward first-order difference operator `D_{x-}` on `ℤ × ℤ → ℝ` (`\eqref{Dfirstdef}`). -/
+/-- Backward first-order difference operator `D_{x-}` on `ℤ × ℤ → ℝ` (eq. (68)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vkDxMinus (h : ℝ) (U : ℤ × ℤ → ℝ) (p : ℤ × ℤ) : ℝ :=
   (U p - U (p.1 - 1, p.2)) / h
 
 theorem vkDxMinus_def (h : ℝ) (U : ℤ × ℤ → ℝ) (p : ℤ × ℤ) :
     vkDxMinus h U p = (U p - U (p.1 - 1, p.2)) / h := by rfl
 
-/-- Forward first-order difference operator `D_{y+}` on `ℤ × ℤ → ℝ` (`\eqref{Dfirstdef}`). -/
+/-- Forward first-order difference operator `D_{y+}` on `ℤ × ℤ → ℝ` (eq. (68)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vkDyPlus (h : ℝ) (U : ℤ × ℤ → ℝ) (p : ℤ × ℤ) : ℝ :=
   (U (p.1, p.2 + 1) - U p) / h
 
 theorem vkDyPlus_def (h : ℝ) (U : ℤ × ℤ → ℝ) (p : ℤ × ℤ) :
     vkDyPlus h U p = (U (p.1, p.2 + 1) - U p) / h := by rfl
 
-/-- Backward first-order difference operator `D_{y-}` on `ℤ × ℤ → ℝ` (`\eqref{Dfirstdef}`). -/
+/-- Backward first-order difference operator `D_{y-}` on `ℤ × ℤ → ℝ` (eq. (68)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vkDyMinus (h : ℝ) (U : ℤ × ℤ → ℝ) (p : ℤ × ℤ) : ℝ :=
   (U p - U (p.1, p.2 - 1)) / h
 
@@ -938,6 +946,7 @@ theorem vkDyMinus_def (h : ℝ) (U : ℤ × ℤ → ℝ) (p : ℤ × ℤ) :
     vkDyMinus h U p = (U p - U (p.1, p.2 - 1)) / h := by rfl
 
 /-- Five-point centered 2D discrete Laplacian `D_Δ = D_{x+} D_{x-} + D_{y+} D_{y-}` (eq. (69)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vkDiscreteLaplacian (h : ℝ) (U : ℤ × ℤ → ℝ) : ℤ × ℤ → ℝ :=
   vkDxPlus h (vkDxMinus h U) + vkDyPlus h (vkDyMinus h U)
 
@@ -949,6 +958,7 @@ theorem vkDiscreteLaplacian_def (h : ℝ) (U : ℤ × ℤ → ℝ) :
       vkDxPlus h (vkDxMinus h U) p + vkDyPlus h (vkDyMinus h U) p := by rfl
 
 /-- Centered 2D discrete biharmonic operator `D_{ΔΔ} = D_Δ D_Δ` (eq. (69)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vkDiscreteBiharmonic (h : ℝ) (U : ℤ × ℤ → ℝ) : ℤ × ℤ → ℝ :=
   vkDiscreteLaplacian h (vkDiscreteLaplacian h U)
 
@@ -956,6 +966,7 @@ theorem vkDiscreteBiharmonic_def (h : ℝ) (U : ℤ × ℤ → ℝ) :
     vkDiscreteBiharmonic h U = vkDiscreteLaplacian h (vkDiscreteLaplacian h U) := by rfl
 
 /-- Six-term centered discrete Monge–Ampère / von Kármán bracket `ℓ(f, g)` (eq. (71)). -/
+@[nolint defsWithUnderscore]
 noncomputable def vkDiscreteBracket (h : ℝ) (f g : ℤ × ℤ → ℝ) (p : ℤ × ℤ) : ℝ :=
   vkDxPlus h (vkDxMinus h f) p * vkDyPlus h (vkDyMinus h g) p +
     vkDyPlus h (vkDyMinus h f) p * vkDxPlus h (vkDxMinus h g) p -
@@ -1216,6 +1227,7 @@ theorem sum_vkExtGrid_mul_vkDiscreteBracket_symm (m : ℕ) (h : ℝ)
 
 /-- Interior vector restriction `ℓ(f, g) : Fin m × Fin m → ℝ` of `vkDiscreteBracket` under
 zero boundary extension `vkExtGrid m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vkBracketVec (m : ℕ) (h : ℝ) (f g : Fin m × Fin m → ℝ) :
     Fin m × Fin m → ℝ :=
   fun p ↦ vkDiscreteBracket h (vkExtGrid m f) (vkExtGrid m g) (p.1, p.2)

@@ -28,23 +28,23 @@ This module formalizes Sections 3.1, 3.2, 3.4, and 3.5 (Remarks 1–2) of Stefan
 Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Hamiltonian Systems*
 (`arXiv:2206.12391v1`), over finite-dimensional real Euclidean spaces `EuclideanSpace ℝ ι`:
 
-1. **Störmer–Verlet integration (Section 3.1, `\eqref{Stormerdef}`–`\eqref{svinit}`)**:
+1. **Störmer–Verlet integration (Section 3.1, eqs. (18)–(19))**:
    first-step initialization `svInitCoord1`, two-step update `IsStormerVerletStep`, infinite and
    finite-horizon trajectories, discrete time-reversibility (`i ↦ i.rev`), exact discrete energy
    conservation under linear conditions (Section 3.5 Remark 1), and `O(k⁴)` local truncation
    error for `C⁴` solutions of `M q̈ = -∇V(q)`.
 2. **Explicit energy-conserving scheme of Marazzato et al. (Section 3.2,
-   `\eqref{Marazzato}`–`\eqref{Marazzato_egy}`)**: piecewise-linear free-flight path
+   eqs. (20)–(22))**: piecewise-linear free-flight path
    `freeFlightTrajectory`, interleaved update `IsMarazzatoStep`, exact numerical energy
    conservation via the fundamental theorem of calculus for Bochner interval integrals, and an
    explicit counterexample on `EuclideanSpace ℝ (Fin 2)` showing that the conserved numerical
    energy can be strictly negative even when `V ≥ 0` (Remark 8 of Marazzato et al.).
-3. **Split-potential quadratised scheme (Section 3.4, `\eqref{fd2}`–`\eqref{stabcond}`)**:
+3. **Split-potential quadratised scheme (Section 3.4, eqs. (34)–(40))**:
    three-equation interleaved scheme `IsSplitQuadStep`, equivalence with the rank-1 perturbed
    linear system `Aⁿ q^{n+1} = bⁿ`, closed-form Sherman–Morrison explicit update, exact discrete
    split-energy conservation, quadratic lower bound via completing the square, sharp conditional
    stability condition `k² λ_max(M⁻¹/² K M⁻ᵀ/²) ≤ 4` (repairing the missing square root in
-   `\eqref{stabcond}`), and spectral momentum bounds.
+   eq. (40)), and spectral momentum bounds.
 4. **Remarks on linear conditions and generalized splitting (Section 3.5, Remarks 1–2)**:
    exact reduction of the split scheme with `V' = 0` to Störmer–Verlet together with equality of
    their conserved energies, and energy conservation / stability under arbitrary decompositions
@@ -72,27 +72,27 @@ Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Ham
 
 All declarations below reside in `namespace Papers.arxiv_2206_12391`:
 
-* `\label{Stormersec}` (`\eqref{Stormerdef}`, `\eqref{svinit}`): `svInitCoord1`,
+* Section 3.1 (eqs. (18), (19)): `svInitCoord1`,
   `IsStormerVerletStep`, `IsStormerVerletTrajectory`, `IsStormerVerletFiniteTrajectory`,
   `isStormerVerletStep_symm`, `isStormerVerletTrajectory_rev`,
   `stormerVerlet_local_truncation_bound`.
-* `\label{Marazzato_sec}` (`\eqref{Marazzato}`, `\eqref{free_flight}`, `\eqref{Marazzato_egy}`):
+* Section 3.2 (eqs. (20), (21), (22)):
   `freeFlightTrajectory`, `IsMarazzatoStep`, `marazzatoEnergy`, `marazzatoEnergy_step_eq`,
   `exists_marazzatoEnergy_neg_of_nonneg`.
-* `\label{split_sec}` (`\eqref{fd2}`, `\eqref{Egy_split}`, `\eqref{stabcond}`):
+* Section 3.4 (eqs. (34), (37), (40)):
   `IsSplitQuadStep`, `splitExplicitAlpha`, `splitExplicitBeta`, `splitExplicitMatrix`,
   `splitExplicitRhs`, `splitExplicitNextCoord`, `isSplitQuadStep_iff_linearSystem`,
   `isSplitQuadStep_splitExplicitNext`, `splitDiscreteEnergy`, `splitDiscreteEnergy_step_eq`,
   `half_inner_stiffness_ge`, `splitStabilityMatrix`, `splitDiscreteEnergy_ge_quadForm`,
   `splitStabilityMatrix_posSemidef_of_rayleigh_bound`, `rayleigh_bound_of_sqrt_inv_maxEigenvalue`,
   `splitDiscreteEnergy_nonneg_of_rayleigh_bound`, `norm_momentum_le_along_splitQuadStep`.
-* `\label{remarkssec}` (Remarks 1–2): `stormerVerletLinearEnergy`,
+* Section 3.5 (Remarks 1–2): `stormerVerletLinearEnergy`,
   `stormerVerletLinearEnergy_step_eq`, `isSplitQuadStep_zero_iff_isStormerVerlet`,
   `splitDiscreteEnergy_zero_eq_stormerVerletLinearEnergy`,
   `generalizedSplitting_potential_eq`, `generalizedSplitting_step_conserved`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder InnerProductSpace Matrix MatrixOrder
 
@@ -183,7 +183,8 @@ section StormerVerlet
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Second-order Taylor initialization `q¹ = q⁰ + k M⁻¹ p⁰` for Störmer–Verlet
-(`\eqref{svinit}`). -/
+(eq. (19)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def svInitCoord1 (M : Matrix ι ι ℝ) (k : ℝ) (q₀ p₀ : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   q₀ + k • M⁻¹.toEuclideanLin p₀
@@ -195,7 +196,8 @@ theorem svInitCoord1_def (M : Matrix ι ι ℝ) (k : ℝ) (q₀ p₀ : Euclidean
     svInitCoord1 M 0 q₀ p₀ = q₀ := by simp [svInitCoord1_def]
 
 /-- Two-step Störmer–Verlet update `q^{n+1} = 2 qⁿ - q^{n-1} - k² M⁻¹ ∇V(qⁿ)`
-(`\eqref{Stormerdef}`). -/
+(eq. (18)). -/
+@[expose, nolint defsWithUnderscore]
 def IsStormerVerletStep (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ ι → ℝ) (k : ℝ)
     (qPrev qCur qNext : EuclideanSpace ℝ ι) : Prop :=
   qNext = (2 : ℝ) • qCur - qPrev - (k ^ 2) • M⁻¹.toEuclideanLin (gradient V qCur)
@@ -219,6 +221,7 @@ theorem isStormerVerletStep_symm (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ 
   constructor <;> intro h <;> rw [h] <;> abel
 
 /-- Infinite-horizon Störmer–Verlet trajectory on `ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStormerVerletTrajectory (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ ι → ℝ) (k : ℝ)
     (q : ℕ → EuclideanSpace ℝ ι) : Prop :=
   ∀ n : ℕ, IsStormerVerletStep M V k (q n) (q (n + 1)) (q (n + 2))
@@ -234,6 +237,7 @@ theorem isStormerVerletTrajectory_def (M : Matrix ι ι ℝ) (V : EuclideanSpace
       ∀ n : ℕ, IsStormerVerletStep M V k (q n) (q (n + 1)) (q (n + 2)) := Iff.rfl
 
 /-- Finite-horizon Störmer–Verlet trajectory on `Fin (N + 2)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStormerVerletFiniteTrajectory (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ ι → ℝ) (k : ℝ)
     {N : ℕ} (q : Fin (N + 2) → EuclideanSpace ℝ ι) : Prop :=
   ∀ n : Fin N, IsStormerVerletStep M V k
@@ -269,6 +273,7 @@ theorem isStormerVerletTrajectory_rev (M : Matrix ι ι ℝ) (V : EuclideanSpace
 
 /-- Conserved discrete energy of Störmer–Verlet under linear conditions
 `V(q) = (1 / 2) ⟪q, K q⟫_ℝ` (Section 3.5 Remark 1). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stormerVerletLinearEnergy (M K : Matrix ι ι ℝ) (k : ℝ)
     (qPrev qCur : EuclideanSpace ℝ ι) : ℝ :=
   (1 / 2 : ℝ) * ⟪(1 / k) • (qCur - qPrev), M.toEuclideanLin ((1 / k) • (qCur - qPrev))⟫_ℝ +
@@ -458,7 +463,8 @@ section Marazzato
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Piecewise-linear free-flight path `q̃ⁿ(t) = qⁿ + (t - n k) M⁻¹ p^{n+1/2}`
-(`\eqref{free_flight}`). -/
+(eq. (21)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def freeFlightTrajectory (M : Matrix ι ι ℝ) (k : ℝ) (n : ℕ)
     (qCur pHalf : EuclideanSpace ℝ ι) (t : ℝ) : EuclideanSpace ℝ ι :=
   qCur + (t - (n : ℝ) * k) • M⁻¹.toEuclideanLin pHalf
@@ -491,7 +497,8 @@ theorem hasDerivAt_freeFlightTrajectory (M : Matrix ι ι ℝ) (k : ℝ) (n : �
   rw [one_smul] at hsmul
   exact hsmul
 
-/-- Time-interleaved explicit step of Marazzato et al. (`\eqref{Marazzato}`). -/
+/-- Time-interleaved explicit step of Marazzato et al. (eq. (20)). -/
+@[expose, nolint defsWithUnderscore]
 def IsMarazzatoStep (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ ι → ℝ) (k : ℝ) (n : ℕ)
     (qCur qNext pPrev pHalf pNext : EuclideanSpace ℝ ι) : Prop :=
   qNext = qCur + k • M⁻¹.toEuclideanLin pHalf ∧
@@ -516,7 +523,8 @@ theorem isMarazzatoStep_def (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ ι �
             gradient V (freeFlightTrajectory M k n qCur pHalf t)) := Iff.rfl
 
 /-- Conserved numerical energy `Hⁿ = (1 / 2) ⟪p^{n+1/2}, M⁻¹ p^{n-1/2}⟫_ℝ + V(qⁿ)` of the
-Marazzato et al. integrator (`\eqref{Marazzato_egy}`). -/
+Marazzato et al. integrator (eq. (22)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def marazzatoEnergy (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ ι → ℝ)
     (qCur pPrev pHalf : EuclideanSpace ℝ ι) : ℝ :=
   (1 / 2 : ℝ) * ⟪pHalf, M⁻¹.toEuclideanLin pPrev⟫_ℝ + V qCur
@@ -606,7 +614,8 @@ section SplitScheme
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Three-equation split-potential quadratised update (`\eqref{fd2_1}`–`\eqref{fd2_3}`). -/
+/-- Three-equation split-potential quadratised update (eqs. (34a)–(34c)). -/
+@[expose, nolint defsWithUnderscore]
 def IsSplitQuadStep (M K : Matrix ι ι ℝ) (k : ℝ)
     (g qPrev qCur qNext pPrev pNext : EuclideanSpace ℝ ι) (ψPrev ψNext : ℝ) : Prop :=
   qNext = qCur + k • M⁻¹.toEuclideanLin pNext ∧
@@ -627,21 +636,25 @@ theorem isSplitQuadStep_def (M K : Matrix ι ι ℝ) (k : ℝ)
         pNext = pPrev - k • K.toEuclideanLin qCur - ((k / 2 : ℝ) * (ψNext + ψPrev)) • g ∧
         ψNext = ψPrev + (1 / 2 : ℝ) * ⟪g, qNext - qPrev⟫_ℝ) := Iff.rfl
 
-/-- Rank-1 left factor `αⁿ = (k / 2) M⁻¹ gⁿ` (`\eqref{Abdef}`). -/
+/-- Rank-1 left factor `αⁿ = (k / 2) M⁻¹ gⁿ` (eq. (27)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def splitExplicitAlpha (M : Matrix ι ι ℝ) (k : ℝ) (g : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   (k / 2 : ℝ) • M⁻¹.toEuclideanLin g
 
-/-- Rank-1 right factor `βⁿ = (k / 2) gⁿ` (`\eqref{Abdef}`). -/
+/-- Rank-1 right factor `βⁿ = (k / 2) gⁿ` (eq. (27)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def splitExplicitBeta (k : ℝ) (g : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   (k / 2 : ℝ) • g
 
-/-- Rank-1 perturbed linear system matrix `Aⁿ = I + αⁿ (βⁿ)ᵀ` (`\eqref{Abdef}`). -/
+/-- Rank-1 perturbed linear system matrix `Aⁿ = I + αⁿ (βⁿ)ᵀ` (eq. (27)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def splitExplicitMatrix (M : Matrix ι ι ℝ) (k : ℝ) (g : EuclideanSpace ℝ ι) :
     Matrix ι ι ℝ :=
   1 + Matrix.vecMulVec (splitExplicitAlpha M k g).ofLp (splitExplicitBeta k g).ofLp
 
 /-- Explicit right-hand side vector `bⁿ` for the split-potential update (eq. (34)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def splitExplicitRhs (M K : Matrix ι ι ℝ) (k : ℝ)
     (g qPrev qCur : EuclideanSpace ℝ ι) (ψPrev : ℝ) : EuclideanSpace ℝ ι :=
   ((2 : ℝ) • (1 : Matrix ι ι ℝ) - (k ^ 2) • (M⁻¹ * K)).toEuclideanLin qCur -
@@ -650,6 +663,7 @@ noncomputable def splitExplicitRhs (M K : Matrix ι ι ℝ) (k : ℝ)
       (splitExplicitBeta k g).ofLp).toEuclideanLin qPrev
 
 /-- Closed-form Sherman–Morrison next coordinate `q^{n+1} = (Aⁿ)⁻¹ bⁿ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def splitExplicitNextCoord (M K : Matrix ι ι ℝ) (k : ℝ)
     (g qPrev qCur : EuclideanSpace ℝ ι) (ψPrev : ℝ) : EuclideanSpace ℝ ι :=
   (1 - (1 + dotProduct (splitExplicitBeta k g).ofLp (splitExplicitAlpha M k g).ofLp)⁻¹ •
@@ -788,7 +802,8 @@ theorem isSplitQuadStep_splitExplicitNext {M : Matrix ι ι ℝ} (hM : M.PosDef)
 
 /-- Conserved discrete energy
 `H^{n+1/2} = T(p^{n+1/2}) + (1/2) ⟪q^{n+1}, K qⁿ⟫_ℝ + (1/2) (ψ^{n+1/2})²`
-of the split-potential scheme (`\eqref{Egy_split}`). -/
+of the split-potential scheme (eq. (37)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def splitDiscreteEnergy (M K : Matrix ι ι ℝ)
     (qCur qNext pHalf : EuclideanSpace ℝ ι) (ψHalf : ℝ) : ℝ :=
   kineticEnergy M pHalf + (1 / 2 : ℝ) * ⟪qNext, K.toEuclideanLin qCur⟫_ℝ +
@@ -879,7 +894,8 @@ theorem half_inner_stiffness_ge {M K : Matrix ι ι ℝ} (hM : M.IsSymm) (hK : K
   linarith [hsum_nonneg, hpar, hdiff_eq]
 
 /-- Effective stability matrix `M⁻¹ - (k² / 4) M⁻¹ K M⁻¹` governing the quadratic lower bound
-of `splitDiscreteEnergy` (eq. (38)). -/
+of `splitDiscreteEnergy` (eq. (39)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def splitStabilityMatrix (M K : Matrix ι ι ℝ) (k : ℝ) : Matrix ι ι ℝ :=
   M⁻¹ - ((k ^ 2) / 4) • (M⁻¹ * K * M⁻¹)
 
@@ -887,7 +903,7 @@ theorem splitStabilityMatrix_def (M K : Matrix ι ι ℝ) (k : ℝ) :
     splitStabilityMatrix M K k = M⁻¹ - ((k ^ 2) / 4) • (M⁻¹ * K * M⁻¹) := rfl
 
 /-- Quadratic lower bound `H^{n+1/2} ≥ (1/2) pᵀ (M⁻¹ - (k²/4) M⁻¹ K M⁻¹) p + (1/2) ψ²`
-for the split-potential discrete energy (eq. (38)). -/
+for the split-potential discrete energy (eq. (39)). -/
 theorem splitDiscreteEnergy_ge_quadForm {M K : Matrix ι ι ℝ} (hM : M.IsSymm)
     (hK : K.PosSemidef) {k : ℝ} {qCur qNext pNext : EuclideanSpace ℝ ι} (ψNext : ℝ)
     (hq : qNext = qCur + k • M⁻¹.toEuclideanLin pNext) :
@@ -954,7 +970,7 @@ private lemma isUnit_cfcSqrt_of_posDef {M : Matrix ι ι ℝ} (hM : M.PosDef) :
 
 /-- Spectral sufficient condition for the Rayleigh bound via the preconditioned stiffness matrix
 `S = (CFC.sqrt M)⁻¹ * K * ((CFC.sqrt M)⁻¹)ᵀ`: `k² λ_max(S) ≤ 4` (repairing the missing
-square root in `\eqref{stabcond}`). -/
+square root in eq. (40)). -/
 theorem rayleigh_bound_of_sqrt_inv_maxEigenvalue {M K : Matrix ι ι ℝ}
     (hM : M.PosDef) {k : ℝ}
     (hS_symm : ((CFC.sqrt M)⁻¹ * K * ((CFC.sqrt M)⁻¹)ᵀ).IsSymm)

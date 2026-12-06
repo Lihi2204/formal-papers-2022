@@ -23,8 +23,8 @@ import Mathlib.Topology.Order.IntermediateValue
 # VIM Hybrid Picard--Krasnoselskii Global Optimization and $n = 3$ Scheme Comparison
 
 This module formalizes the $n = 3$ Hybrid Picard--Krasnoselskii VIM parameter optimization at
-$T = 1, a = 2$ from Section 4.1 (`\label{subsec:other_procedures_ramos}`,
-`\eqref{eq:ramos_VIM_errors}`, Fig. 1) of Jonas Berx,
+$T = 1, a = 2$ from Section 4.1 (`BLUES_convergence.tex:251--277`, Eqs. (18)--(19), Fig. 1)
+of Jonas Berx,
 *Convergence acceleration for the BLUES function method* (`arXiv:2207.08632`), together with the
 global minimizer over $\mathbb{R}$, refutation of the reported value $\lambda = 0.85590$ as a
 global minimizer, updated $n = 3$ scheme comparisons, and long-time divergence of the $n = 3$
@@ -616,7 +616,7 @@ private lemma vimHybrid3Obj_loc_bounds {lamLoc : ℝ}
   rcases abs_le.mp hd with ⟨hd1, _⟩; exact ⟨by linarith, hmax.trans_lt hlt⟩
 
 /-- Strict improvement of `vimHybridGlobLam3 = 0.918019` over the reported parameter
-`vimHybridOptLam3 = 0.85590` (`\eqref{eq:ramos_VIM_PicKras}`). -/
+`vimHybridOptLam3 = 0.85590` (Eq. (18) prose, `BLUES_convergence.tex:258`). -/
 theorem vimHybrid_n3_strict_lt_reported (x : ℝ) :
     residualSquareError 2 (vimHybridSeq 2 vimHybridGlobLam3 3) x 1 <
       residualSquareError 2 (vimHybridSeq 2 vimHybridOptLam3 3) x 1 := by

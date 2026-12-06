@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Patrik Schönfeldt, Sunke Schlüters, and
    Keno Oltmanns, "MTRESS 3.0 -- Modell Template for Residential Energy Supply Systems",
-   arXiv:2211.14080, https://arxiv.org/abs/2211.14080. Original paper copyright (c) 2022 the
+   arXiv:2211.14080v1, https://arxiv.org/abs/2211.14080. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -96,7 +96,7 @@ a counterexample showing level crossing under naive start-of-step status constra
     `fiveLevelTwoStepSchedule_feasible`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_14080
 
@@ -133,7 +133,7 @@ noncomputable def StorageGrid.levelEnergy {N : ℕ} (g : StorageGrid N) (n : Fin
   _root_.Papers.arxiv_2211_14080.levelEnergy g.cE g.pressureLevels n
 
 lemma StorageGrid.levelEnergy_def {N : ℕ} (g : StorageGrid N) (n : Fin N) :
-    g.levelEnergy n = _root_.Papers.arxiv_2211_14080.levelEnergy g.cE g.pressureLevels n := rfl
+    g.levelEnergy n = _root_.Papers.arxiv_2211_14080.levelEnergy g.cE g.pressureLevels n := by rfl
 
 /-- Threshold energy of level `n` on grid `g` expanded as `g.cE * g.pressureLevels n`. -/
 lemma StorageGrid.levelEnergy_eq {N : ℕ} (g : StorageGrid N) (n : Fin N) :
@@ -164,9 +164,9 @@ lemma StorageGrid.isWellFormed_def {N : ℕ} (g : StorageGrid N) :
         (∀ n, 0 ≤ g.outPowerMax n ∧ 0 ≤ g.inPowerMax n) ∧
         (∀ n, 0 ≤ g.outWeight n ∧ 0 ≤ g.inWeight n) ∧
         0 ≤ g.totalOutMax ∧
-        0 ≤ g.totalInMax) := rfl
+        0 ≤ g.totalInMax) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma StorageGrid.isWellFormed_iff {N : ℕ} (g : StorageGrid N) :
     g.IsWellFormed ↔
       0 < g.cE ∧
@@ -177,7 +177,8 @@ lemma StorageGrid.isWellFormed_iff {N : ℕ} (g : StorageGrid N) :
         (∀ n, 0 ≤ g.outPowerMax n ∧ 0 ≤ g.inPowerMax n) ∧
         (∀ n, 0 ≤ g.outWeight n ∧ 0 ≤ g.inWeight n) ∧
         0 ≤ g.totalOutMax ∧
-        0 ≤ g.totalInMax := Iff.rfl
+        0 ≤ g.totalInMax := by
+  rw [StorageGrid.isWellFormed_def g]
 
 /-- Every discrete threshold energy of a well-formed storage grid is nonnegative. -/
 theorem StorageGrid.IsWellFormed.levelEnergy_nonneg {N : ℕ} {g : StorageGrid N}
@@ -205,9 +206,9 @@ def IsPowerFlowBounded (y yBar pOut pIn pOutMax pInMax : ℝ) : Prop :=
 
 lemma isPowerFlowBounded_def (y yBar pOut pIn pOutMax pInMax : ℝ) :
     IsPowerFlowBounded y yBar pOut pIn pOutMax pInMax =
-      (0 ≤ pOut ∧ pOut ≤ y * pOutMax ∧ 0 ≤ pIn ∧ pIn ≤ yBar * pInMax) := rfl
+      (0 ≤ pOut ∧ pOut ≤ y * pOutMax ∧ 0 ≤ pIn ∧ pIn ≤ yBar * pInMax) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isPowerFlowBounded_iff (y yBar pOut pIn pOutMax pInMax : ℝ) :
     IsPowerFlowBounded y yBar pOut pIn pOutMax pInMax ↔
       0 ≤ pOut ∧ pOut ≤ y * pOutMax ∧ 0 ≤ pIn ∧ pIn ≤ yBar * pInMax := Iff.rfl
@@ -258,7 +259,7 @@ def IsWeightedFlowBounded {N : ℕ} (weights flows : Fin N → ℝ) (totalMax : 
 
 lemma isWeightedFlowBounded_def {N : ℕ} (weights flows : Fin N → ℝ) (totalMax : ℝ) :
     IsWeightedFlowBounded weights flows totalMax =
-      (∑ n : Fin N, flows n * weights n ≤ totalMax) := rfl
+      (∑ n : Fin N, flows n * weights n ≤ totalMax) := by rfl
 
 @[simp, grind =]
 lemma isWeightedFlowBounded_iff {N : ℕ} (weights flows : Fin N → ℝ) (totalMax : ℝ) :
@@ -313,9 +314,9 @@ lemma isStorageInstantFeasible_def {N : ℕ} (g : StorageGrid N) (energy : ℝ)
         (∀ n, IsPowerFlowBounded (y n) (yBar n) (pOut n) (pIn n)
           (g.outPowerMax n) (g.inPowerMax n)) ∧
         IsWeightedFlowBounded g.outWeight pOut g.totalOutMax ∧
-        IsWeightedFlowBounded g.inWeight pIn g.totalInMax) := rfl
+        IsWeightedFlowBounded g.inWeight pIn g.totalInMax) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isStorageInstantFeasible_iff {N : ℕ} (g : StorageGrid N) (energy : ℝ)
     (y yHat yBar pOut pIn : Fin N → ℝ) :
     IsStorageInstantFeasible g energy y yHat yBar pOut pIn ↔
@@ -329,7 +330,8 @@ lemma isStorageInstantFeasible_iff {N : ℕ} (g : StorageGrid N) (energy : ℝ)
         (∀ n, IsPowerFlowBounded (y n) (yBar n) (pOut n) (pIn n)
           (g.outPowerMax n) (g.inPowerMax n)) ∧
         IsWeightedFlowBounded g.outWeight pOut g.totalOutMax ∧
-        IsWeightedFlowBounded g.inWeight pIn g.totalInMax := Iff.rfl
+        IsWeightedFlowBounded g.inWeight pIn g.totalInMax := by
+  rw [isStorageInstantFeasible_def g]
 
 /-- If storage energy is strictly below a positive threshold `g.levelEnergy n`, then discharge
 power at level `n` must vanish. -/
@@ -503,9 +505,9 @@ lemma isDiscreteStorageFeasible_def {N T : ℕ} (g : StorageGrid N)
             (g.outPowerMax n) (g.inPowerMax n)) ∧
         (∀ t,
           IsWeightedFlowBounded g.outWeight (fun n ↦ s.pOut n t) g.totalOutMax ∧
-          IsWeightedFlowBounded g.inWeight (fun n ↦ s.pIn n t) g.totalInMax)) := rfl
+          IsWeightedFlowBounded g.inWeight (fun n ↦ s.pIn n t) g.totalInMax)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isDiscreteStorageFeasible_iff {N T : ℕ} (g : StorageGrid N)
     (s : DiscreteStorageSchedule N T) :
     IsDiscreteStorageFeasible g s ↔
@@ -523,7 +525,8 @@ lemma isDiscreteStorageFeasible_iff {N T : ℕ} (g : StorageGrid N)
             (g.outPowerMax n) (g.inPowerMax n)) ∧
         (∀ t,
           IsWeightedFlowBounded g.outWeight (fun n ↦ s.pOut n t) g.totalOutMax ∧
-          IsWeightedFlowBounded g.inWeight (fun n ↦ s.pIn n t) g.totalInMax) := Iff.rfl
+          IsWeightedFlowBounded g.inWeight (fun n ↦ s.pIn n t) g.totalInMax) := by
+  rw [isDiscreteStorageFeasible_def g s]
 
 /-- Naive start-of-step discrete-time storage feasibility using `s.energy t.castSucc` instead of
 `s.energy t.succ` in the complementary status linearization. -/
@@ -562,9 +565,9 @@ lemma isNaiveStartStepFeasible_def {N T : ℕ} (g : StorageGrid N)
             (g.outPowerMax n) (g.inPowerMax n)) ∧
         (∀ t,
           IsWeightedFlowBounded g.outWeight (fun n ↦ s.pOut n t) g.totalOutMax ∧
-          IsWeightedFlowBounded g.inWeight (fun n ↦ s.pIn n t) g.totalInMax)) := rfl
+          IsWeightedFlowBounded g.inWeight (fun n ↦ s.pIn n t) g.totalInMax)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isNaiveStartStepFeasible_iff {N T : ℕ} (g : StorageGrid N)
     (s : DiscreteStorageSchedule N T) :
     IsNaiveStartStepFeasible g s ↔
@@ -582,7 +585,8 @@ lemma isNaiveStartStepFeasible_iff {N T : ℕ} (g : StorageGrid N)
             (g.outPowerMax n) (g.inPowerMax n)) ∧
         (∀ t,
           IsWeightedFlowBounded g.outWeight (fun n ↦ s.pOut n t) g.totalOutMax ∧
-          IsWeightedFlowBounded g.inWeight (fun n ↦ s.pIn n t) g.totalInMax) := Iff.rfl
+          IsWeightedFlowBounded g.inWeight (fun n ↦ s.pIn n t) g.totalInMax) := by
+  rw [isNaiveStartStepFeasible_def g s]
 
 /-- At each discrete time step `t`, a feasible schedule induces instantaneous feasibility at the
 end-of-step energy `s.energy t.succ`. -/
@@ -697,7 +701,7 @@ noncomputable def fiveLevelPressures : Fin 5 → ℝ :=
   ![0, 3 / 10, 6 / 10, 9 / 10, 1]
 
 lemma fiveLevelPressures_def :
-    fiveLevelPressures = ![0, 3 / 10, 6 / 10, 9 / 10, 1] := rfl
+    fiveLevelPressures = ![0, 3 / 10, 6 / 10, 9 / 10, 1] := by rfl
 
 /-- All five normalized pressure fractions are nonnegative. -/
 theorem fiveLevelPressures_nonneg (n : Fin 5) : 0 ≤ fiveLevelPressures n := by
@@ -741,7 +745,7 @@ lemma fiveLevelGrid_def (cE Emax pOutMax pInMax wOut wIn totalOutMax totalInMax 
         outWeight := fun _ ↦ wOut
         inWeight := fun _ ↦ wIn
         totalOutMax := totalOutMax
-        totalInMax := totalInMax } := rfl
+        totalInMax := totalInMax } := by rfl
 
 /-- When `cE ≠ 0`, the threshold energies of `fiveLevelGrid` are `[0, 0.3, 0.6, 0.9, 1] * Emax`.
 -/
@@ -891,7 +895,7 @@ lemma fiveLevelTwoStepSchedule_def :
         yHat := ![ ![1, 1], ![1, 1], ![1, 1], ![0, 0], ![0, 0] ]
         yBar := ![ ![0, 0], ![0, 0], ![0, 0], ![1, 1], ![1, 1] ]
         pOut := ![ ![0, 0], ![0, 0], ![4, 0], ![0, 0], ![0, 0] ]
-        pIn := ![ ![0, 0], ![0, 0], ![0, 0], ![0, 3], ![0, 0] ] } := rfl
+        pIn := ![ ![0, 0], ![0, 0], ![0, 0], ![0, 3], ![0, 0] ] } := by rfl
 
 /-- Certification that `fiveLevelTwoStepSchedule` is discrete-time feasible on the well-formed
 5-level grid `fiveLevelGrid 2 10 5 4 2 3 10 12` with positive discharge at level `0.6` in step 0

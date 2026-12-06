@@ -31,21 +31,21 @@ Section 3.2 of Pedersen, Jørgensen, and Andersen (`arXiv:2203.01045v1`).
 ## Main declarations
 
 - **Observation model & likelihood**:
-  `ProbabilityTheory.BayesianCT.extendedObs`, `ProbabilityTheory.BayesianCT.hasLaw_extendedObs`,
-  `ProbabilityTheory.BayesianCT.gaussianLikelihoodPDF`,
-  `ProbabilityTheory.BayesianCT.gaussianLikelihoodPDF_eq`,
-  `ProbabilityTheory.BayesianCT.isMaxOn_gaussianLikelihoodPDF_iff_isMinOn_sq`.
+  `Papers.arxiv_2203_01045.extendedObs`, `Papers.arxiv_2203_01045.hasLaw_extendedObs`,
+  `Papers.arxiv_2203_01045.gaussianLikelihoodPDF`,
+  `Papers.arxiv_2203_01045.gaussianLikelihoodPDF_eq`,
+  `Papers.arxiv_2203_01045.isMaxOn_gaussianLikelihoodPDF_iff_isMinOn_sq`.
 - **Priors, hyperpriors & joint posterior**:
-  `ProbabilityTheory.BayesianCT.weightedNormSq`,
-  `ProbabilityTheory.BayesianCT.gaussianPriorPDF_eq`,
-  `ProbabilityTheory.BayesianCT.jointBayesDensity`, `ProbabilityTheory.BayesianCT.priorNormConst`,
-  `ProbabilityTheory.BayesianCT.posteriorKernel`,
-  `ProbabilityTheory.BayesianCT.jointBayesDensity_eq_priorNormConst_mul_posteriorKernel`,
-  `ProbabilityTheory.BayesianCT.integrable_posteriorKernel`,
-  `ProbabilityTheory.BayesianCT.posteriorPartitionZ`,
-  `ProbabilityTheory.BayesianCT.posteriorMeasure`,
-  `ProbabilityTheory.BayesianCT.isProbabilityMeasure_posteriorMeasure`,
-  `ProbabilityTheory.BayesianCT.normalizedDensityMeasure_jointBayesDensity_eq_posteriorMeasure`.
+  `Papers.arxiv_2203_01045.weightedNormSq`,
+  `Papers.arxiv_2203_01045.gaussianPriorPDF_eq`,
+  `Papers.arxiv_2203_01045.jointBayesDensity`, `Papers.arxiv_2203_01045.priorNormConst`,
+  `Papers.arxiv_2203_01045.posteriorKernel`,
+  `Papers.arxiv_2203_01045.jointBayesDensity_eq_priorNormConst_mul_posteriorKernel`,
+  `Papers.arxiv_2203_01045.integrable_posteriorKernel`,
+  `Papers.arxiv_2203_01045.posteriorPartitionZ`,
+  `Papers.arxiv_2203_01045.posteriorMeasure`,
+  `Papers.arxiv_2203_01045.isProbabilityMeasure_posteriorMeasure`,
+  `Papers.arxiv_2203_01045.normalizedDensityMeasure_jointBayesDensity_eq_posteriorMeasure`.
 
 ## Source correspondence
 
@@ -65,14 +65,14 @@ None in Section 3.2; see `Papers.arxiv_2203_01045.BayesianModel` for the
 discrepancies in Section 4.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped ENNReal NNReal RealInnerProductSpace Matrix
 
-namespace ProbabilityTheory.BayesianCT
+namespace Papers.arxiv_2203_01045
 
 section Helpers
 
@@ -166,15 +166,16 @@ def extendedObs {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (c : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (ε : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   (A c).toEuclideanLin x + ε
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.extendedObs`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.extendedObs`. -/
 theorem extendedObs_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (c : ℝ)
-    (x : EuclideanSpace ℝ (Fin n)) : extendedObs A c x = fun ε ↦ (A c).toEuclideanLin x + ε := rfl
+    (x : EuclideanSpace ℝ (Fin n)) :
+    extendedObs A c x = fun ε ↦ (A c).toEuclideanLin x + ε := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.extendedObs`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.extendedObs`. -/
 @[simp, grind =]
 theorem extendedObs_apply {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (c : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (ε : EuclideanSpace ℝ (Fin m)) :
-    extendedObs A c x ε = (A c).toEuclideanLin x + ε := rfl
+    extendedObs A c x ε = (A c).toEuclideanLin x + ε := by rfl
 
 /-- If the additive noise `ε` has law `N(0, λ⁻¹ I)` with `0 < λ`, then the extended observation
 `extendedObs A c x ∘ ε` has law `N(A_c x, λ⁻¹ I)`. -/
@@ -204,20 +205,20 @@ def gaussianLikelihoodPDF {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
   TauCeti.Probability.multivariateGaussianPDFReal ((A c).toEuclideanLin x)
     (lam⁻¹ • (1 : Matrix (Fin m) (Fin m) ℝ)) b
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.gaussianLikelihoodPDF`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.gaussianLikelihoodPDF`. -/
 theorem gaussianLikelihoodPDF_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) (c : ℝ) :
     gaussianLikelihoodPDF A b x c = fun lam ↦
       TauCeti.Probability.multivariateGaussianPDFReal ((A c).toEuclideanLin x)
-        (lam⁻¹ • (1 : Matrix (Fin m) (Fin m) ℝ)) b := rfl
+        (lam⁻¹ • (1 : Matrix (Fin m) (Fin m) ℝ)) b := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.gaussianLikelihoodPDF`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.gaussianLikelihoodPDF`. -/
 @[simp, grind =]
 theorem gaussianLikelihoodPDF_apply {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n)) (c lam : ℝ) :
     gaussianLikelihoodPDF A b x c lam =
       TauCeti.Probability.multivariateGaussianPDFReal ((A c).toEuclideanLin x)
-        (lam⁻¹ • (1 : Matrix (Fin m) (Fin m) ℝ)) b := rfl
+        (lam⁻¹ • (1 : Matrix (Fin m) (Fin m) ℝ)) b := by rfl
 
 /-- Closed form of the Gaussian likelihood density for `0 < λ`. -/
 theorem gaussianLikelihoodPDF_eq {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
@@ -265,10 +266,10 @@ section PriorsAndJointPosterior
 def weightedNormSq {n : ℕ} (S_x : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ⟪x, S_x⁻¹.toEuclideanLin x⟫
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.weightedNormSq`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.weightedNormSq`. -/
 @[grind =]
 theorem weightedNormSq_def {n : ℕ} (S_x : Matrix (Fin n) (Fin n) ℝ)
-    (x : EuclideanSpace ℝ (Fin n)) : weightedNormSq S_x x = ⟪x, S_x⁻¹.toEuclideanLin x⟫ := rfl
+    (x : EuclideanSpace ℝ (Fin n)) : weightedNormSq S_x x = ⟪x, S_x⁻¹.toEuclideanLin x⟫ := by rfl
 
 /-- Evaluation of `weightedNormSq` at zero. -/
 @[simp, grind =]
@@ -342,7 +343,7 @@ def jointBayesDensity {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
       ProbabilityTheory.gammaPDFReal α_lam β_lam z.2.2.1
   else 0
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.jointBayesDensity`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.jointBayesDensity`. -/
 theorem jointBayesDensity_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (μ_c σ_c α_lam β_lam α_δ β_δ : ℝ) (z : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) :
@@ -353,7 +354,7 @@ theorem jointBayesDensity_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) �
           ProbabilityTheory.gaussianPDFReal μ_c ⟨σ_c ^ 2, sq_nonneg σ_c⟩ z.2.1 *
           ProbabilityTheory.gammaPDFReal α_δ β_δ z.2.2.2 *
           ProbabilityTheory.gammaPDFReal α_lam β_lam z.2.2.1
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Evaluation of `jointBayesDensity` on the positive-precision quadrant `0 < λ ∧ 0 < δ`. -/
 @[simp, grind =]
@@ -390,7 +391,7 @@ def posteriorKernel {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
         (z.2.1 - μ_c) ^ 2 / (2 * σ_c ^ 2))
   else 0
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.posteriorKernel`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.posteriorKernel`. -/
 theorem posteriorKernel_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (μ_c σ_c α_lam β_lam α_δ β_δ : ℝ) (z : EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) :
@@ -400,7 +401,7 @@ theorem posteriorKernel_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
           Real.exp (-z.2.2.1 * ((1 / 2) * ‖(A z.2.1).toEuclideanLin z.1 - b‖ ^ 2 + β_lam) -
             z.2.2.2 * ((1 / 2) * weightedNormSq S_x z.1 + β_δ) -
             (z.2.1 - μ_c) ^ 2 / (2 * σ_c ^ 2))
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Evaluation of `posteriorKernel` on the positive-precision quadrant `0 < λ ∧ 0 < δ`. -/
 @[simp, grind =]
@@ -450,22 +451,22 @@ def priorNormConst (m n : ℕ) (S_x : Matrix (Fin n) (Fin n) ℝ)
     (Real.sqrt (2 * Real.pi) * σ_c)⁻¹ * (β_δ ^ α_δ / Real.Gamma α_δ) *
     (β_lam ^ α_lam / Real.Gamma α_lam)
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.priorNormConst`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.priorNormConst`. -/
 theorem priorNormConst_def (m n : ℕ) (S_x : Matrix (Fin n) (Fin n) ℝ)
     (σ_c α_lam β_lam α_δ : ℝ) :
     priorNormConst m n S_x σ_c α_lam β_lam α_δ = fun β_δ ↦
       (2 * Real.pi) ^ (-((m : ℝ) + (n : ℝ)) / 2) * S_x.det ^ (-(1 : ℝ) / 2) *
         (Real.sqrt (2 * Real.pi) * σ_c)⁻¹ * (β_δ ^ α_δ / Real.Gamma α_δ) *
-        (β_lam ^ α_lam / Real.Gamma α_lam) := rfl
+        (β_lam ^ α_lam / Real.Gamma α_lam) := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.priorNormConst`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.priorNormConst`. -/
 @[simp, grind =]
 theorem priorNormConst_apply (m n : ℕ) (S_x : Matrix (Fin n) (Fin n) ℝ)
     (σ_c α_lam β_lam α_δ β_δ : ℝ) :
     priorNormConst m n S_x σ_c α_lam β_lam α_δ β_δ =
       (2 * Real.pi) ^ (-((m : ℝ) + (n : ℝ)) / 2) * S_x.det ^ (-(1 : ℝ) / 2) *
         (Real.sqrt (2 * Real.pi) * σ_c)⁻¹ * (β_δ ^ α_δ / Real.Gamma α_δ) *
-        (β_lam ^ α_lam / Real.Gamma α_lam) := rfl
+        (β_lam ^ α_lam / Real.Gamma α_lam) := by rfl
 
 /-- Strict positivity of `priorNormConst` under positive prior/hyperprior parameters. -/
 theorem priorNormConst_pos (m n : ℕ) {S_x : Matrix (Fin n) (Fin n) ℝ} (hS : S_x.PosDef)
@@ -787,19 +788,19 @@ def posteriorPartitionZ {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (μ_c σ_c α_lam β_lam α_δ β_δ : ℝ) : ℝ :=
   ∫ z, posteriorKernel A S_x b μ_c σ_c α_lam β_lam α_δ β_δ z ∂volume
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.posteriorPartitionZ`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.posteriorPartitionZ`. -/
 theorem posteriorPartitionZ_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c α_lam β_lam : ℝ) :
     posteriorPartitionZ A S_x b μ_c σ_c α_lam β_lam = fun α_δ β_δ ↦
-      ∫ z, posteriorKernel A S_x b μ_c σ_c α_lam β_lam α_δ β_δ z ∂volume := rfl
+      ∫ z, posteriorKernel A S_x b μ_c σ_c α_lam β_lam α_δ β_δ z ∂volume := by rfl
 
-/-- Evaluation form of `ProbabilityTheory.BayesianCT.posteriorPartitionZ`. -/
+/-- Evaluation form of `Papers.arxiv_2203_01045.posteriorPartitionZ`. -/
 @[simp, grind =]
 theorem posteriorPartitionZ_apply {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (μ_c σ_c α_lam β_lam α_δ β_δ : ℝ) :
     posteriorPartitionZ A S_x b μ_c σ_c α_lam β_lam α_δ β_δ =
-      ∫ z, posteriorKernel A S_x b μ_c σ_c α_lam β_lam α_δ β_δ z ∂volume := rfl
+      ∫ z, posteriorKernel A S_x b μ_c σ_c α_lam β_lam α_δ β_δ z ∂volume := by rfl
 
 /-- Exact bridge `ENNReal.ofReal (posteriorPartitionZ ...) = ∫⁻ ofReal (posteriorKernel ...)`. -/
 theorem ofReal_posteriorPartitionZ_eq_lintegral {m n : ℕ}
@@ -833,13 +834,13 @@ def posteriorMeasure {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
   ProbabilityTheory.normalizedDensityMeasure MeasureTheory.volume
     (fun z ↦ ENNReal.ofReal (posteriorKernel A S_x b μ_c σ_c α_lam β_lam α_δ β_δ z))
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.posteriorMeasure`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.posteriorMeasure`. -/
 theorem posteriorMeasure_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (μ_c σ_c α_lam β_lam α_δ β_δ : ℝ) :
     posteriorMeasure A S_x b μ_c σ_c α_lam β_lam α_δ β_δ =
       ProbabilityTheory.normalizedDensityMeasure MeasureTheory.volume
-        (fun z ↦ ENNReal.ofReal (posteriorKernel A S_x b μ_c σ_c α_lam β_lam α_δ β_δ z)) := rfl
+        (fun z ↦ ENNReal.ofReal (posteriorKernel A S_x b μ_c σ_c α_lam β_lam α_δ β_δ z)) := by rfl
 
 /-- Measurable-set evaluation of `posteriorMeasure`. -/
 @[simp, grind =]
@@ -883,4 +884,4 @@ theorem normalizedDensityMeasure_jointBayesDensity_eq_posteriorMeasure {m n : �
 
 end PriorsAndJointPosterior
 
-end ProbabilityTheory.BayesianCT
+end Papers.arxiv_2203_01045

@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.InformationTheory.Entropy.Shannon
 public import Papers.arxiv_2208_05704.Defs
 
 import TauCeti.Probability.Distributions.Gaussian.Basic
@@ -55,7 +56,7 @@ of Bo, Duan, Shao, and Tao (`arXiv:2208.05704v1`):
   Corollary 1).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory InformationTheory Topology
 open scoped ENNReal NNReal Function
@@ -98,10 +99,10 @@ def stdSqNNReal (σ : ℝ) : ℝ≥0 :=
   ⟨σ ^ 2, sq_nonneg σ⟩
 
 /-- Definitional unfolding of `stdSqNNReal`. -/
-lemma stdSqNNReal_def (σ : ℝ) : stdSqNNReal σ = ⟨σ ^ 2, sq_nonneg σ⟩ := rfl
+lemma stdSqNNReal_def (σ : ℝ) : stdSqNNReal σ = ⟨σ ^ 2, sq_nonneg σ⟩ := by rw [stdSqNNReal]
 
 @[simp]
-lemma coe_stdSqNNReal (σ : ℝ) : (stdSqNNReal σ : ℝ) = σ ^ 2 := rfl
+lemma coe_stdSqNNReal (σ : ℝ) : (stdSqNNReal σ : ℝ) = σ ^ 2 := by rw [stdSqNNReal_def]; rfl
 
 lemma stdSqNNReal_ne_zero {σ : ℝ} (hσ : σ ≠ 0) : stdSqNNReal σ ≠ 0 := by
   rw [ne_eq, ← NNReal.coe_inj, coe_stdSqNNReal, NNReal.coe_zero]
@@ -118,7 +119,8 @@ noncomputable def isoGaussianMeasure (m : ℕ) (μ : Fin m → ℝ) (v : ℝ≥0
 
 /-- Definitional unfolding of `isoGaussianMeasure`. -/
 lemma isoGaussianMeasure_def (m : ℕ) (μ : Fin m → ℝ) (v : ℝ≥0) :
-    isoGaussianMeasure m μ v = Measure.pi fun i ↦ gaussianReal (μ i) v := rfl
+    isoGaussianMeasure m μ v = Measure.pi fun i ↦ gaussianReal (μ i) v := by
+  rw [isoGaussianMeasure]
 
 instance instIsProbabilityMeasure_isoGaussianMeasure (m : ℕ) (μ : Fin m → ℝ) (v : ℝ≥0) :
     IsProbabilityMeasure (isoGaussianMeasure m μ v) :=
@@ -137,7 +139,8 @@ noncomputable def isoGaussianPDFReal (m : ℕ) (μ : Fin m → ℝ) (v : ℝ≥0
 
 /-- Definitional unfolding of `isoGaussianPDFReal`. -/
 lemma isoGaussianPDFReal_def (m : ℕ) (μ : Fin m → ℝ) (v : ℝ≥0) (x : Fin m → ℝ) :
-    isoGaussianPDFReal m μ v x = ∏ i : Fin m, gaussianPDFReal (μ i) v (x i) := rfl
+    isoGaussianPDFReal m μ v x = ∏ i : Fin m, gaussianPDFReal (μ i) v (x i) := by
+  rw [isoGaussianPDFReal]
 
 lemma isoGaussianPDFReal_nonneg (m : ℕ) (μ : Fin m → ℝ) (v : ℝ≥0) (x : Fin m → ℝ) :
     0 ≤ isoGaussianPDFReal m μ v x :=
@@ -164,7 +167,8 @@ noncomputable def isoGaussianPDF (m : ℕ) (μ : Fin m → ℝ) (v : ℝ≥0) (x
 
 /-- Definitional unfolding of `isoGaussianPDF`. -/
 lemma isoGaussianPDF_def (m : ℕ) (μ : Fin m → ℝ) (v : ℝ≥0) (x : Fin m → ℝ) :
-    isoGaussianPDF m μ v x = ∏ i : Fin m, gaussianPDF (μ i) v (x i) := rfl
+    isoGaussianPDF m μ v x = ∏ i : Fin m, gaussianPDF (μ i) v (x i) := by
+  rw [isoGaussianPDF]
 
 lemma isoGaussianPDF_eq_ofReal (m : ℕ) (μ : Fin m → ℝ) (v : ℝ≥0) (x : Fin m → ℝ) :
     isoGaussianPDF m μ v x = ENNReal.ofReal (isoGaussianPDFReal m μ v x) := by

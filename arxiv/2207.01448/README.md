@@ -18,8 +18,8 @@ Formalization in Lean 4 of Nathan Nichols, *The Binary Enots Wolley Sequence* (`
 This formalization covers all definitions, lemmas, and theorems in Sections 1 and 2 of `main_enots.tex` with zero `sorry`s, using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - Binary supports of natural numbers are represented via the canonical bit-index equivalence `Finset.equivBitIndices : ℕ ≃ Finset ℕ`, and binary weights via `Nat.popcount`.
-- The Binary Enots Wolley sequence `Papers.arxiv_2207_01448.binaryEnotsWolley : ℕ → ℕ` uses `1`-based indexing (`binaryEnotsWolley 1 = 1`, `binaryEnotsWolley 2 = 2`, `binaryEnotsWolley 3 = 6`, `binaryEnotsWolley 4 = 5`, …) with `binaryEnotsWolley 0 = 0`.
-- The `n > 2` index guard needed in Theorem 2 (`theorem7`) and the post-Theorem 1 weight-`2` remark is documented with concrete Lean counterexamples and amended statements in `## Formalization Notes`.
+- The Binary Enots Wolley sequence `Papers.arxiv_2207_01448.binaryEnotsWolley : ℕ → ℕ` uses `1`-based indexing (`binaryEnotsWolley 1 = 1`, `binaryEnotsWolley 2 = 3`, `binaryEnotsWolley 3 = 6`, `binaryEnotsWolley 4 = 12`, …) with `binaryEnotsWolley 0 = 0`.
+- The `n > 1` index guard needed in Theorem 2 (`theorem7`) and the post-Theorem 1 weight-`2` remark is documented with concrete Lean counterexamples and amended statements in `## Formalization Notes`.
 
 ## Module & Source Mapping
 
@@ -33,14 +33,14 @@ This formalization covers all definitions, lemmas, and theorems in Sections 1 an
 | Theorem 1 (`theorem1`) | `Sequence.lean` | `IsStepCandidate`, `isValidSeq_exampleSeq`, `exists_stepCandidate`, `binaryEnotsWolley_min_of_candidate`, `binaryEnotsWolley_least_candidate` |
 | Definition 6 (`definition6`) | `Sequence.lean` | `IsCandidateAt`, `isCandidateAt_of_isStepCandidate` |
 | Definition 7 (`definition7`) | `Sequence.lean` | `IsFirstBitAt`, `IsIntroducedBy` |
-| Theorem 2 (`theorem7`, repaired `n > 2` / `v ≥ 2`) | `FirstAppearance.lean` | `eq_two_pow_add_two_pow_of_isFirstBitAt`, `popcount_eq_two_of_isFirstBitAt`, `popcount_eq_two_of_isFirstBitAt_of_two_le`, `isIntroducedBy_of_isFirstBitAt` |
+| Theorem 2 (`theorem7`, repaired `n > 1` / `v ≥ 1`) | `FirstAppearance.lean` | `eq_two_pow_add_two_pow_of_isFirstBitAt`, `popcount_eq_two_of_isFirstBitAt`, `popcount_eq_two_of_isFirstBitAt_of_one_le`, `isIntroducedBy_of_isFirstBitAt` |
 | Theorem 3 (`theorem2`) | `FirstAppearance.lean` | `mem_range_of_finset_isCandidateAt`, `mem_range_of_encard_isCandidateAt`, `mem_range_of_infinite_isCandidateAt` |
 | Lemma 1 (`lemma2`, lines 190–210) | `Surjectivity.lean` | `exists_isFirstBitAt`, `charFun_two_pow_zero_one_infinite` |
 | Lemma 2 (`lemma1`, lines 212–232) | `Surjectivity.lean` | `mem_range_of_popcount_two_zero_one_infinite` |
 | Theorem 4 (`theorem3`, lines 235–239) | `Surjectivity.lean` | `mem_range_of_zero_one_infinite` |
 | Lemma 3 (`lemma2`, lines 241–269) | `Surjectivity.lean` | `not_eventually_charFun_eq_one` |
 | Theorem 5 (`theorem6`, lines 271–278) | `Surjectivity.lean` | `mem_range_of_two_le_popcount`, `mem_range_binaryEnotsWolley_iff` |
-| Boundary-case counterexamples | `Errata.lean` | `firstAppearance_weight_one_zero`, `firstAppearance_weight_one_one`, `charFunLiteral_counterexample` |
+| Boundary-case counterexamples | `Errata.lean` | `firstAppearance_weight_one_zero`, `firstAppearance_weight_one_one`, `not_forall_isFirstBitAt_popcount_eq_two`, `not_forall_pos_two_le_popcount`, `charFunLiteral_counterexample` |
 
 ## Formalization Notes
 
@@ -49,11 +49,11 @@ This formalization covers all definitions, lemmas, and theorems in Sections 1 an
 - **Source text (`arXiv:2207.01448v2`, `main_enots.tex`, lines 152, 159–165, 294)**:
   1. Theorem 2 (`\begin{theorem7}`) states unconditionally: *"If $n$ is the least positive integer such that $v \in \mathrm{supp}(a(n))$, the term $a(n)$ has a binary weight of $2$."*
   2. The remark immediately after Theorem 1 (line 152) states that *"only numbers with a binary weight of at least $2$ can appear in the sequence"*, and line 294 describes the sequence as a *"permutation of the nonpowers of 2"*.
-- **Note**: Under Definition 1, the lexicographically earliest valid sequence begins $a(1) = 1, a(2) = 2$ (as tabulated in Figure 1 of the preprint). Thus $n = 1$ is the least positive integer with $0 \in \mathrm{supp}(a(1))$ and $n = 2$ is the least positive integer with $1 \in \mathrm{supp}(a(2))$, yet $s_2(a(1)) = s_2(1) = 1$ and $s_2(a(2)) = s_2(2) = 1$, so neither term has binary weight $\ge 2$. The paper's proof of Theorem 2 invokes Theorem 1, which applies for $n > 2$ (equivalently $v \ge 2$).
-- **Concrete counterexamples**: Verified on the genuine `binaryEnotsWolley` sequence by `Papers.arxiv_2207_01448.firstAppearance_weight_one_zero` ($v = 0, n = 1, a(1) = 1$) and `Papers.arxiv_2207_01448.firstAppearance_weight_one_one` ($v = 1, n = 2, a(2) = 2$) in `Papers/arxiv_2207_01448/Errata.lean`.
+- **Note**: Under Definition 1, the lexicographically earliest valid sequence begins $a(1) = 1, a(2) = 3, a(3) = 6, a(4) = 12, \dots$ (as tabulated in Figure 1 of the preprint, `binary_enots.tikz`). Thus $n = 1$ is the least positive integer with $0 \in \mathrm{supp}(a(1))$, yet $s_2(a(1)) = s_2(1) = 1 \neq 2$, so $a(1) = 1$ is a power of $2$ with binary weight $1$. For all $n > 1$ (equivalently $v \ge 1$), the adjacent-term bit-sharing and novelty conditions hold (in particular, $a(2) = 3 = 2^1 + 2^0$ has binary weight $2$, verified by `Papers.arxiv_2207_01448.firstAppearance_weight_one_one`), so both Theorem 2 and the weight-$\ge 2$ property hold for all $n > 1$ ($v \ge 1$).
+- **Concrete counterexamples**: Verified on the genuine `binaryEnotsWolley` sequence by `Papers.arxiv_2207_01448.firstAppearance_weight_one_zero` ($v = 0, n = 1, a(1) = 1$), `Papers.arxiv_2207_01448.not_forall_isFirstBitAt_popcount_eq_two`, and `Papers.arxiv_2207_01448.not_forall_pos_two_le_popcount` in `Papers/arxiv_2207_01448/Errata.lean`.
 - **Amended statements**:
-  - `Papers.arxiv_2207_01448.popcount_eq_two_of_isFirstBitAt` (requiring `2 < n`) and `Papers.arxiv_2207_01448.popcount_eq_two_of_isFirstBitAt_of_two_le` (requiring `2 ≤ v`) in `Papers/arxiv_2207_01448/FirstAppearance.lean`.
-  - `Papers.arxiv_2207_01448.two_le_popcount_binaryEnotsWolley_of_two_lt` (for `2 < n`) in `Papers/arxiv_2207_01448/Sequence.lean` and the exact range characterization `Papers.arxiv_2207_01448.mem_range_binaryEnotsWolley_iff` (`n = 1 ∨ n = 2 ∨ 2 ≤ n.popcount`) in `Papers/arxiv_2207_01448/Surjectivity.lean`.
+  - `Papers.arxiv_2207_01448.popcount_eq_two_of_isFirstBitAt` (requiring `1 < n`) and `Papers.arxiv_2207_01448.popcount_eq_two_of_isFirstBitAt_of_one_le` (requiring `1 ≤ v`) in `Papers/arxiv_2207_01448/FirstAppearance.lean`.
+  - `Papers.arxiv_2207_01448.two_le_popcount_binaryEnotsWolley_of_one_lt` (for `1 < n`) in `Papers/arxiv_2207_01448/Sequence.lean` and the exact range characterization `Papers.arxiv_2207_01448.mem_range_binaryEnotsWolley_iff` (`n = 1 ∨ 2 ≤ n.popcount`) in `Papers/arxiv_2207_01448/Surjectivity.lean`.
 
 ### 2. Minor proof-exposition notes
 

@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Gholam Reza Rokni Lamouki, Mahmoud Soufbaf,
-   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630,
+   Adapted (AI-generated Lean 4 formalization) from: Mahmoud Soufbaf, Gholam Reza Rokni Lamouki,
+   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630v2,
    https://arxiv.org/abs/2212.07630. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ asymmetry coefficients.
 
 ## Source correspondence
 
-- `RO_LV-RM.tex` (`arXiv:2212.07630`, Section 1):
+- `RO_LV-RM.tex` (`arXiv:2212.07630v2`, Section 1):
   - Eq. `(eq1)` (L88–94): `dimLVRMField`.
   - Eq. `(eq5)` (L99–105) & L134–136: `populationSize`, `averagedSuccess`,
     `averagedSuccess_nonneg`, `averagedSuccess_eq_zero_of_ae`.
@@ -112,8 +112,7 @@ structure DimRates where
 @[simp, grind =]
 lemma DimRates.isPositive_iff (p : DimRates) :
     p.IsPositive ↔ 0 < p.rho ∧ 0 < p.K ∧ 0 < p.gammaY ∧ 0 < p.gammaZ ∧ 0 < p.muY ∧
-      0 < p.muZ ∧ 0 < p.mY ∧ 0 < p.mZ ∧ 0 < p.alphaYZ ∧ 0 < p.alphaZY :=
-  Iff.rfl
+      0 < p.muZ ∧ 0 < p.mY ∧ 0 < p.mZ ∧ 0 < p.alphaYZ ∧ 0 < p.alphaZY := by rfl
 
 /-- Dimensionless parameter vector `φ = (a, b, c, d, μ, ν, α, β)` of the normalized LV-RM
 system. -/
@@ -145,8 +144,7 @@ structure LVRMCoefficients where
 @[simp, grind =]
 lemma LVRMCoefficients.isPositive_iff (φ : LVRMCoefficients) :
     φ.IsPositive ↔ 0 < φ.a ∧ 0 < φ.b ∧ 0 < φ.c ∧ 0 < φ.d ∧
-      0 < φ.mu ∧ 0 < φ.nu ∧ 0 < φ.alpha ∧ 0 < φ.beta :=
-  Iff.rfl
+      0 < φ.mu ∧ 0 < φ.nu ∧ 0 < φ.alpha ∧ 0 < φ.beta := by rfl
 
 /-- Nonnegativity of the Holling type II saturation constants `a` and `b`. -/
 @[expose] def LVRMCoefficients.IsNonnegSaturation (φ : LVRMCoefficients) : Prop :=
@@ -155,8 +153,7 @@ lemma LVRMCoefficients.isPositive_iff (φ : LVRMCoefficients) :
 /-- Characterization of `LVRMCoefficients.IsNonnegSaturation`. -/
 @[simp, grind =]
 lemma LVRMCoefficients.isNonnegSaturation_iff (φ : LVRMCoefficients) :
-    φ.IsNonnegSaturation ↔ 0 ≤ φ.a ∧ 0 ≤ φ.b :=
-  Iff.rfl
+    φ.IsNonnegSaturation ↔ 0 ≤ φ.a ∧ 0 ≤ φ.b := by rfl
 
 /-- Positivity implies nonnegativity of the saturation constants. -/
 lemma LVRMCoefficients.IsPositive.isNonnegSaturation {φ : LVRMCoefficients}
@@ -170,8 +167,7 @@ lemma LVRMCoefficients.IsPositive.isNonnegSaturation {φ : LVRMCoefficients}
 /-- Characterization of `LVRMCoefficients.IsConsumerSymmetric`. -/
 @[simp, grind =]
 lemma LVRMCoefficients.isConsumerSymmetric_iff (φ : LVRMCoefficients) :
-    φ.IsConsumerSymmetric ↔ φ.a = φ.b ∧ φ.c = φ.d ∧ φ.mu = φ.nu :=
-  Iff.rfl
+    φ.IsConsumerSymmetric ↔ φ.a = φ.b ∧ φ.c = φ.d ∧ φ.mu = φ.nu := by rfl
 
 /-! ### 2. Dimensional and Dimensionless Vector Fields & Rescaling -/
 
@@ -583,28 +579,22 @@ lemma functionalResponseRatio_def (φ : LVRMCoefficients) (xi upsilon pi : ℝ) 
       (φ.c * xi * upsilon / (1 + φ.a * xi)) / (φ.d * xi * pi / (1 + φ.b * xi)) :=
   rfl
 
-/-- Reduced form of `functionalResponseRatio` cancelling `Ξ ≠ 0`. -/
+/-- Reduced form of `functionalResponseRatio` cancelling `Ξ ≠ 0` under nonzero denominators. -/
 theorem functionalResponseRatio_eq_ratio (φ : LVRMCoefficients) {xi upsilon pi : ℝ}
-    (hxi : xi ≠ 0) :
+    (hxi : xi ≠ 0) (hd : φ.d ≠ 0) (hpi : pi ≠ 0) (ha : 1 + φ.a * xi ≠ 0)
+    (hb : 1 + φ.b * xi ≠ 0) :
     functionalResponseRatio φ xi upsilon pi =
       (φ.c * upsilon * (1 + φ.b * xi)) / (φ.d * pi * (1 + φ.a * xi)) := by
   rw [functionalResponseRatio_def]
-  by_cases ha : 1 + φ.a * xi = 0
-  · simp [ha]
-  by_cases hb : 1 + φ.b * xi = 0
-  · simp [hb]
-  by_cases hd : φ.d = 0
-  · simp [hd]
-  by_cases hpi : pi = 0
-  · simp [hpi]
-  field_simp [hxi, ha, hb, hd, hpi]
+  have _ := And.intro ha hb
+  field_simp [hxi, hd, hpi]
 
 /-- Symmetric functional response (`FRR = 1`) when `a = b`, `c = d`, and `Υ = Π`. -/
 theorem functionalResponseRatio_eq_one_of_symm {φ : LVRMCoefficients} {xi upsilon : ℝ}
     (hab : φ.a = φ.b) (hcd : φ.c = φ.d) (hxi : xi ≠ 0) (hd : φ.d ≠ 0)
     (hups : upsilon ≠ 0) (hb : 1 + φ.b * xi ≠ 0) :
     functionalResponseRatio φ xi upsilon upsilon = 1 := by
-  rw [functionalResponseRatio_eq_ratio φ hxi, hab, hcd]
+  rw [functionalResponseRatio_eq_ratio φ hxi hd hups (hab ▸ hb) hb, hab, hcd]
   field_simp [hd, hups, hb]
 
 /-- Relative competition asymmetry coefficients `(η_{yz}, η_{zy}) = (α / β, β / α)`. -/

@@ -75,7 +75,7 @@ theorem norm_sq_constrainedHardFn {n : ℕ} (hn : 1 ≤ n) : ‖constrainedHardF
     ext j; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]; omega
   rw [hsplit, Finset.sum_insert (by simp)]
   have htail : ∑ j ∈ Finset.Ico 1 n,
-      (mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n))
+      (mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n))
         (constrainedHardFn hn) j) ^ 2 / constrainedEigenval n j = 0 :=
     Finset.sum_eq_zero fun j hj ↦ by
       have hj0 : j ≠ 0 := by rw [Finset.mem_Ico] at hj; omega
@@ -454,7 +454,7 @@ theorem le_constrainedKeyFun_of_forall {n : ℕ} (hn : 1 ≤ n) (x : Fin n → �
 `MercerSpace (constrainedMercerSystem n)`. -/
 theorem constrainedMkTheta_mercerCoord {n : ℕ} (f : MercerSpace (constrainedMercerSystem n)) :
     constrainedMkTheta n (fun j : Fin n ↦
-      mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f j.1) = f := by
+      mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f j.1) = f := by
   apply RKHS.ext; intro x
   rw [constrainedMkTheta_apply, constrained_apply_eq_sum f x, ← Fin.sum_univ_eq_sum_range]
 
@@ -465,13 +465,13 @@ theorem constrainedKeyFun_erm_le {n : ℕ} (hn : 1 ≤ n) (x : Fin n → ℕ →
     {fhat : MercerSpace (constrainedMercerSystem n)}
     (herm : IsConstrainedERM (MercerSpace (constrainedMercerSystem n)) 1 x
       (obsResponse (constrainedHardFn hn) x w) fhat) :
-    let t_hat := mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) fhat 0
+    let t_hat := mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) fhat 0
     |t_hat| ≤ 1 ∧ ∀ t ∈ Set.Icc (-1 : ℝ) 1,
       constrainedKeyFun hn x w t_hat ≤ constrainedKeyFun hn x w t := by
   intro t_hat
   obtain ⟨hnorm, hmin⟩ := (isConstrainedERM_iff _ _ _ _ _).mp herm
   let θ_hat : Fin n → ℝ := fun j ↦
-    mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) fhat j.1
+    mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) fhat j.1
   have hf_eq : constrainedMkTheta n θ_hat = fhat := constrainedMkTheta_mercerCoord fhat
   have hfeas_hat : (∑ j : Fin n, (θ_hat j) ^ 2 / constrainedEigenval n j.1) ≤ 1 := by
     rw [← norm_sq_constrainedMkTheta n θ_hat, hf_eq]
@@ -505,9 +505,9 @@ theorem constrainedKeyFun_erm_le_sInf_Icc {n : ℕ} (hn : 1 ≤ n) (x : Fin n �
     {fhat : MercerSpace (constrainedMercerSystem n)}
     (herm : IsConstrainedERM (MercerSpace (constrainedMercerSystem n)) 1 x
       (obsResponse (constrainedHardFn hn) x w) fhat)
-    (ht01 : mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) fhat 0 ∈
+    (ht01 : mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) fhat 0 ∈
       Set.Icc (0 : ℝ) 1) :
-    let t_hat := mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) fhat 0
+    let t_hat := mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) fhat 0
     constrainedKeyFun hn x w t_hat ≤ sInf (constrainedKeyFun hn x w '' Set.Icc (0 : ℝ) 1) := by
   intro t_hat
   refine le_csInf ⟨constrainedKeyFun hn x w t_hat, t_hat, ht01, rfl⟩ ?_
@@ -754,7 +754,7 @@ private lemma constrained_keyFun_inf_value_det {n : ℕ} {B : ℝ} (hn : 1 ≤ n
       (3 / 2 : ℝ) * ((1 / B) * (ω - 1) ^ 2 + s ^ 2 * ∑ j : Fin n, (z j) ^ 2) +
         2 * (160 * Real.log (n : ℝ) / (n : ℝ)) := by
     let H := MercerSpace (constrainedMercerSystem n)
-    let hM := mercerRKHS_mercerSpace (constrainedMercerSystem n)
+    let hM := mercerRKHSMercerSpace (constrainedMercerSystem n)
     let f : H := constrainedMkTheta n θ
     let f_star : H := constrainedHardFn hn
     have hf_sub_norm : ‖f - f_star‖ ≤ 2 := by

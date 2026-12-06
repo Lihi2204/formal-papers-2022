@@ -46,19 +46,19 @@ Yanhui Wang and Dazhi Meng, *Quasi-semilattices on networks* (`arXiv:2203.06674v
 ## Source correspondence
 
 * `main.tex` (`arXiv:2203.06674v1`):
-  * Definition  and line 240: `ofTensor_mul_ofTensor`,
+  * Definition 2.2 and line 240: `ofTensor_mul_ofTensor`,
     `ofTensor_mul_ofTwoChain`, `ofTwoChain_mul_ofTwoChain`,
     `GeneralNetwork.reduceSet_mul_reduceSet`.
-  * Example : `starNetwork`, `starTwoChainSet`, `starChain`, `starChain_isKChain`,
+  * Example 2.3: `starNetwork`, `starTwoChainSet`, `starChain`, `starChain_isKChain`,
     `starSubgraph_degree_one`, `starSubgraph_not_path`.
-  * Definition : `instMulNetworkChain` and reducing lemmas.
-  * Section , three-element table (lines 281–287), and the main
-    theorem (line 291): `IsCommIdempMagma`, `IsQuasiSemilattice`, `threeElemQuasiSemilattice`,
+  * Definition 2.5: `instMulNetworkChain` and reducing lemmas.
+  * Section 2, three-element table (lines 281–287), and Theorem 2.6 (lines 291–298):
+    `IsCommIdempMagma`, `IsQuasiSemilattice`, `threeElemQuasiSemilattice`,
     `instIsCommIdempMagmaNetworkChain`, `isQuasiSemilattice_of_exists_adj`.
 
 ## Formalization Notes
 
-* In `main.tex` (`arXiv:2203.06674v1`, Section 2, line 291), the
+* In `main.tex` (`arXiv:2203.06674v1`, Section 2, Theorem 2.6, line 291), the
   theorem asserts that $\mathcal{L}(\Gamma)$ forms a quasi-semilattice—explicitly defined at line
   278 to be idempotent, commutative, and *non-associative*—for *any* general network $\Gamma$.
   However, the proof assumes the existence of three non-empty chains $l_1, l_2, l_3$ with
@@ -70,7 +70,7 @@ Yanhui Wang and Dazhi Meng, *Quasi-semilattices on networks* (`arXiv:2203.06674v
   `singleEdgeNetwork` (`Fin 2`, `Fin 1`) and `twoDisjointEdgesNetwork` (`Fin 4`, `Fin 2`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_06674
 
@@ -409,7 +409,7 @@ section StarExample
 $\psi(0) = \{0, 1\}$, $\psi(1) = \{0, 2, 3\}$, $\psi(2) = \{2\}$, $\psi(3) = \{3\}$ and empty
 contravariant sets. Tensor `1` forms a $2$-chain with each of `0`, `2`, and `3`, while `0`, `2`,
 and `3` are pairwise non-adjacent. -/
-def starNetwork : GeneralNetwork (Fin 4) (Fin 4) where
+@[expose] def starNetwork : GeneralNetwork (Fin 4) (Fin 4) where
   cov t :=
     match t with
     | ⟨0, _⟩ => {0, 1}
@@ -425,7 +425,7 @@ def starNetwork : GeneralNetwork (Fin 4) (Fin 4) where
     · exact ⟨3, by simp⟩
 
 /-- The set $S = \{s(0, 1), s(1, 2), s(1, 3)\}$ of all $2$-chains in `starNetwork`. -/
-def starTwoChainSet : Set (Sym2 (Fin 4)) :=
+@[expose] def starTwoChainSet : Set (Sym2 (Fin 4)) :=
   {s(0, 1), s(1, 2), s(1, 3)}
 
 /-- Decidability of membership in `starTwoChainSet`. -/
@@ -448,7 +448,7 @@ theorem starTwoChainSet_subset_edgeSet :
   starNetwork_chainGraph_edgeSet.symm.subset
 
 /-- The subnetwork $\oplus(\{0, 1, 2, 3\} \mid \{s(0, 1), s(1, 2), s(1, 3)\})$ of `starNetwork`. -/
-def starSubgraph : starNetwork.chainGraph.Subgraph :=
+@[expose] def starSubgraph : starNetwork.chainGraph.Subgraph :=
   starNetwork.subgraphOfTwoChains starTwoChainSet starTwoChainSet_subset_edgeSet
 
 /-- Decidability of adjacency in `starSubgraph`. -/
@@ -496,7 +496,7 @@ theorem starSubgraph_connected : starSubgraph.Connected := by
   exact hwalk v hv
 
 /-- The $4$-tensor star chain $\mathring{\cup} \{s(0, 1), s(1, 2), s(1, 3)\}$. -/
-def starChain : NetworkChain starNetwork :=
+@[expose] def starChain : NetworkChain starNetwork :=
   starNetwork.reduceSet starTwoChainSet starTwoChainSet_subset_edgeSet starSubgraph_connected
 
 /-- `starChain` is a $4$-chain. -/
@@ -589,7 +589,7 @@ class IsQuasiSemilattice (Y : Type*) [Mul Y] : Prop extends IsCommIdempMagma Y w
 
 /-- The three-element commutative idempotent magma operation on `Fin 3` (`0 = a`, `1 = b`,
 `2 = c`), sending `(x, y)` to `-(x + y) mod 3`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def threeElemQuasiSemilattice : Mul (Fin 3) where
   mul x y := ⟨(6 - (x.1 + y.1)) % 3, Nat.mod_lt _ (by decide)⟩
 
@@ -641,7 +641,7 @@ theorem isQuasiSemilattice_starNetwork : IsQuasiSemilattice (NetworkChain starNe
     rw [← SimpleGraph.mem_edgeSet, starNetwork_chainGraph_edgeSet]
     simp [starTwoChainSet]⟩
 
-/-! ### Sharpness and Source Erratum Witnesses -/
+/-! ### Sharpness and Discrepancy Witnesses -/
 
 /-- When a general network `Γ` has no $2$-chains (`¬ ∃ t₁ t₂, Γ.chainGraph.Adj t₁ t₂`), every
 connected subgraph has at most one vertex, so reducing is associative on `NetworkChain Γ`. -/

@@ -24,7 +24,7 @@ import TauCeti.Analysis.ODE.Gronwall
 
 Uniform continuous dependence on `[0, T]` of `kolmogorovAt`, `bellmanAt`, and `linearKolmogorovAt`,
 continuity of `regretAt`, and compactness of bounded admissible slices from Section 6 of
-`PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736`).
+`PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736v1`).
 
 ## Main declarations
 
@@ -332,6 +332,7 @@ variable {T : ℝ} {U : Type*} {d : ℕ}
   [MetricSpace U] [CompactSpace U] [MeasurableSpace U] [Nonempty U] [BorelSpace U] [NeZero d]
 
 /-- The forward nonlinear Kolmogorov trajectory `m(t)` associated with a `YoungStrategy` `η`. -/
+@[nolint defsWithUnderscore]
 def kolmogorovAt (G : FiniteStateMFG T U d) (hT : 0 < T)
     (m₀ : Convexity.StdSimplex ℝ (Fin d)) (η : YoungStrategy T hT U d) (t : ℝ) :
     Convexity.StdSimplex ℝ (Fin d) :=
@@ -451,6 +452,7 @@ variable {T : ℝ} {U : Type*} {d : ℕ}
   [MetricSpace U] [CompactSpace U] [MeasurableSpace U] [Nonempty U] [BorelSpace U] [NeZero d]
 
 /-- The backward Bellman value function `φ(t)` associated with `(η, φT)`. -/
+@[nolint defsWithUnderscore]
 def bellmanAt (G : FiniteStateMFG T U d) (hT : 0 < T)
     (m₀ : Convexity.StdSimplex ℝ (Fin d)) (η : YoungStrategy T hT U d)
     (φT : Fin d → ℝ) (t : ℝ) : Fin d → ℝ :=
@@ -460,7 +462,7 @@ theorem bellmanAt_eq (G : FiniteStateMFG T U d) (hT : 0 < T)
     (m₀ : Convexity.StdSimplex ℝ (Fin d)) (η : YoungStrategy T hT U d) (φT : Fin d → ℝ) :
     G.bellmanAt hT m₀ η φT =
       G.bellmanSol hT (G.kolmogorovAt hT m₀ η) (G.continuousOn_kolmogorovAt hT m₀ η) φT := by
-  funext t; rw [bellmanAt]
+  ext t i; show G.bellmanAt hT m₀ η φT t i = _; rw [bellmanAt]
 
 @[simp]
 theorem bellmanAt_def (G : FiniteStateMFG T U d) (hT : 0 < T)
@@ -468,11 +470,12 @@ theorem bellmanAt_def (G : FiniteStateMFG T U d) (hT : 0 < T)
     (φT : Fin d → ℝ) (t : ℝ) :
     G.bellmanAt hT m₀ η φT t =
       G.bellmanSol hT (G.kolmogorovAt hT m₀ η) (G.continuousOn_kolmogorovAt hT m₀ η) φT t := by
-  rw [bellmanAt]
+  show G.bellmanAt hT m₀ η φT t = _; rw [bellmanAt]
 
 theorem bellmanAt_terminal (G : FiniteStateMFG T U d) (hT : 0 < T)
     (m₀ : Convexity.StdSimplex ℝ (Fin d)) (η : YoungStrategy T hT U d) (φT : Fin d → ℝ) :
-    G.bellmanAt hT m₀ η φT T = φT := by simp
+    G.bellmanAt hT m₀ η φT T = φT := by
+  rw [G.bellmanAt_def, bellmanSol_terminal]
 
 private lemma continuousOn_bellmanAt (G : FiniteStateMFG T U d) (hT : 0 < T)
     (m₀ : Convexity.StdSimplex ℝ (Fin d)) (η : YoungStrategy T hT U d) (φT : Fin d → ℝ) :
@@ -675,6 +678,7 @@ variable {T : ℝ} {U : Type*} {d : ℕ}
   [MetricSpace U] [CompactSpace U] [MeasurableSpace U] [Nonempty U] [BorelSpace U] [NeZero d]
 
 /-- The forward linear Kolmogorov trajectory `μ(t)` associated with `η`. -/
+@[nolint defsWithUnderscore]
 def linearKolmogorovAt (G : FiniteStateMFG T U d) (hT : 0 < T)
     (m₀ μ₀ : Convexity.StdSimplex ℝ (Fin d)) (η : YoungStrategy T hT U d) (t : ℝ) : Fin d → ℝ :=
   G.linearKolmogorovSol hT μ₀ (G.kolmogorovAt hT m₀ η)
@@ -814,6 +818,7 @@ variable {T : ℝ} {U : Type*} {d : ℕ}
 
 /-- The regret functional `J` evaluated on `(η, φT)` along `(kolmogorovAt, bellmanAt,
 linearKolmogorovAt)`. -/
+@[nolint defsWithUnderscore]
 def regretAt (G : FiniteStateMFG T U d) (hT : 0 < T)
     (m₀ μ₀ : Convexity.StdSimplex ℝ (Fin d))
     (p : YoungStrategy T hT U d × (Fin d → ℝ)) : ℝ :=
@@ -826,7 +831,7 @@ theorem regretAt_def (G : FiniteStateMFG T U d) (hT : 0 < T)
     (p : YoungStrategy T hT U d × (Fin d → ℝ)) :
     G.regretAt hT m₀ μ₀ p = G.regretFunctional T μ₀ (G.kolmogorovAt hT m₀ p.1)
       (G.bellmanAt hT m₀ p.1 p.2) (G.linearKolmogorovAt hT m₀ μ₀ p.1) p.1.kernel := by
-  rw [regretAt]
+  show G.regretAt hT m₀ μ₀ p = _; rw [regretAt]
 
 private lemma continuous_runningCostIntegral (G : FiniteStateMFG T U d) (hT : 0 < T)
     (m₀ μ₀ : Convexity.StdSimplex ℝ (Fin d)) :

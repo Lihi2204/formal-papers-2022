@@ -140,6 +140,7 @@ private lemma hasDerivAt_ofReal_complex (t : ℝ) : HasDerivAt (fun s : ℝ ↦ 
 /-! ### 2. Part 1 (Theorem 1a): Bi-critical case ($\alpha = 1 / 2$, $p = 1 / 2$) -/
 
 /-- Dimensionless rate ratio $\mu = 4\lambda_A / \lambda_B$ (Theorem 1a–1b). -/
+@[nolint defsWithUnderscore]
 def bicriticalMu (P : StemCellParams) : ℂ := 4 * (P.lamA : ℂ) / (P.lamB : ℂ)
 
 /-- Definitional unfolding of `bicriticalMu`. -/
@@ -148,6 +149,7 @@ theorem bicriticalMu_def (P : StemCellParams) :
 
 /-- Characteristic time variable $w(t) = \frac{\lambda_B t (1 - y) / 4 + 1}{1 - y} = \frac{1}{1 -
 F_B(x, y, t)}$ in the critical-$B$-cell regime. -/
+@[nolint defsWithUnderscore]
 def bicriticalW (P : StemCellParams) (y : ℂ) (t : ℝ) : ℂ :=
   ((P.lamB : ℂ) * (t : ℂ) * (1 - y) / 4 + 1) / (1 - y)
 
@@ -157,6 +159,7 @@ theorem bicriticalW_def (P : StemCellParams) (y : ℂ) (t : ℝ) :
 
 /-- Explicit solution $F_B(x, y, t) = \frac{\lambda_B t (1 - y) / 2 + 2y}{\lambda_B t (1 - y) / 2
 + 2}$ to the critical-$B$-cell backward equation `(eq:backward_B)` (eq. `(B_theorem1)`). -/
+@[nolint defsWithUnderscore]
 def bicriticalFB (P : StemCellParams) (_x y : ℂ) (t : ℝ) : ℂ :=
   ((P.lamB : ℂ) * (t : ℂ) * (1 - y) / 2 + 2 * y) / ((P.lamB : ℂ) * (t : ℂ) * (1 - y) / 2 + 2)
 
@@ -167,6 +170,7 @@ theorem bicriticalFB_def (P : StemCellParams) (x y : ℂ) (t : ℝ) :
         ((P.lamB : ℂ) * (t : ℂ) * (1 - y) / 2 + 2) := by rfl
 
 /-- Bessel order parameter $\theta = \sqrt{1 - \mu} = (1 - \mu)^{1 / 2}$ in Theorem 1a. -/
+@[nolint defsWithUnderscore]
 def bicriticalTheta (P : StemCellParams) : ℂ := (1 - bicriticalMu P) ^ (1 / 2 : ℂ)
 
 /-- Definitional unfolding of `bicriticalTheta`. -/
@@ -174,6 +178,7 @@ theorem bicriticalTheta_def (P : StemCellParams) :
     bicriticalTheta P = (1 - bicriticalMu P) ^ (1 / 2 : ℂ) := by rfl
 
 /-- Shorthand $I_0^-(w) = I(-\theta, \mu\sqrt{w})$ (eq. `(I_theorem1)`). -/
+@[nolint defsWithUnderscore]
 def bicriticalI0Minus (P : StemCellParams) (w : ℂ) : ℂ :=
   Complex.besselI (-bicriticalTheta P) (bicriticalMu P * w ^ (1 / 2 : ℂ))
 
@@ -183,6 +188,7 @@ theorem bicriticalI0Minus_def (P : StemCellParams) (w : ℂ) :
       Complex.besselI (-bicriticalTheta P) (bicriticalMu P * w ^ (1 / 2 : ℂ)) := by rfl
 
 /-- Shorthand $I_0^+(w) = I(\theta, \mu\sqrt{w})$ (eq. `(I_theorem1)`). -/
+@[nolint defsWithUnderscore]
 def bicriticalI0Plus (P : StemCellParams) (w : ℂ) : ℂ :=
   Complex.besselI (bicriticalTheta P) (bicriticalMu P * w ^ (1 / 2 : ℂ))
 
@@ -192,6 +198,7 @@ theorem bicriticalI0Plus_def (P : StemCellParams) (w : ℂ) :
       Complex.besselI (bicriticalTheta P) (bicriticalMu P * w ^ (1 / 2 : ℂ)) := by rfl
 
 /-- Shorthand $I_1^-(w) = I(-\theta + 1, \mu\sqrt{w})$ (eq. `(I_theorem1)`). -/
+@[nolint defsWithUnderscore]
 def bicriticalI1Minus (P : StemCellParams) (w : ℂ) : ℂ :=
   Complex.besselI (-bicriticalTheta P + 1) (bicriticalMu P * w ^ (1 / 2 : ℂ))
 
@@ -201,6 +208,7 @@ theorem bicriticalI1Minus_def (P : StemCellParams) (w : ℂ) :
       Complex.besselI (-bicriticalTheta P + 1) (bicriticalMu P * w ^ (1 / 2 : ℂ)) := by rfl
 
 /-- Shorthand $I_1^+(w) = I(\theta + 1, \mu\sqrt{w})$ (eq. `(I_theorem1)`). -/
+@[nolint defsWithUnderscore]
 def bicriticalI1Plus (P : StemCellParams) (w : ℂ) : ℂ :=
   Complex.besselI (bicriticalTheta P + 1) (bicriticalMu P * w ^ (1 / 2 : ℂ))
 
@@ -211,6 +219,7 @@ theorem bicriticalI1Plus_def (P : StemCellParams) (w : ℂ) :
 
 /-- General solution $F_A(w)$ in the bi-critical case parametrized by integration constant $C$
 (eq. `(FA_theorem1)`). -/
+@[nolint defsWithUnderscore]
 def bicriticalFAOfConst (P : StemCellParams) (C w : ℂ) : ℂ :=
   (-4 / bicriticalMu P) *
     (bicriticalMu P / (2 * w ^ (1 / 2 : ℂ)) *
@@ -235,6 +244,7 @@ theorem bicriticalFAOfConst_def (P : StemCellParams) (C w : ℂ) :
 
 /-- Auxiliary constant $\kappa = \frac{2 - y - x}{2\sqrt{1 - y}} - \frac{\sqrt{1 - y}}{\mu}$
 determining the integration constant in Theorem 1a (eq. `(kappa_theorem1)`). -/
+@[nolint defsWithUnderscore]
 def bicriticalKappa (P : StemCellParams) (x y : ℂ) : ℂ :=
   (2 - y - x) / (2 * (1 - y) ^ (1 / 2 : ℂ)) - (1 - y) ^ (1 / 2 : ℂ) / bicriticalMu P
 
@@ -245,6 +255,7 @@ theorem bicriticalKappa_def (P : StemCellParams) (x y : ℂ) :
 
 /-- Integration constant $C = C(x, y)$ determined by $F_A(w = 1 / (1 - y)) = x$ in Theorem 1a
 (eq. `(C_theorem1)`). -/
+@[nolint defsWithUnderscore]
 def bicriticalConstC (P : StemCellParams) (x y : ℂ) : ℂ :=
   let w0 : ℂ := 1 / (1 - y)
   let sqrt1y : ℂ := (1 - y) ^ (1 / 2 : ℂ)
@@ -268,6 +279,7 @@ theorem bicriticalConstC_def (P : StemCellParams) (x y : ℂ) :
 
 /-- Closed-form joint probability generating function $F_A(x, y, t)$ in the bi-critical case
 (Theorem 1a, eqs. `(FA_theorem1)`, `(C_theorem1)`, `(kappa_theorem1)`). -/
+@[nolint defsWithUnderscore]
 def bicriticalFA (P : StemCellParams) (x y : ℂ) (t : ℝ) : ℂ :=
   bicriticalFAOfConst P (bicriticalConstC P x y) (bicriticalW P y t)
 
@@ -588,6 +600,7 @@ theorem theorem1a_bicritical_pgf {P : StemCellParams} (h : P.IsBicritical) (x y 
 $p = 1/2$) -/
 
 /-- Rescaling parameter $\theta = |1 - 2\alpha| \mu$ in Theorem 1b. -/
+@[nolint defsWithUnderscore]
 def noncriticalACriticalBTheta (P : StemCellParams) : ℂ :=
   ((|1 - 2 * P.alpha| : ℝ) : ℂ) * bicriticalMu P
 
@@ -597,6 +610,7 @@ theorem noncriticalACriticalBTheta_def (P : StemCellParams) :
 
 /-- First Whittaker parameter $\theta_1 = -\frac{\mu(1 - \alpha)\alpha}{|1 - 2\alpha|}$ in
 Theorem 1b. -/
+@[nolint defsWithUnderscore]
 def noncriticalACriticalBTheta1 (P : StemCellParams) : ℂ :=
   -(bicriticalMu P * (1 - (P.alpha : ℂ)) * (P.alpha : ℂ)) / ((|1 - 2 * P.alpha| : ℝ) : ℂ)
 
@@ -608,6 +622,7 @@ theorem noncriticalACriticalBTheta1_def (P : StemCellParams) :
 
 /-- Second Whittaker parameter $\theta_2 = \frac{1}{2}\sqrt{1 - 4\mu\alpha + 4\mu\alpha^2}$ in
 Theorem 1b. -/
+@[nolint defsWithUnderscore]
 def noncriticalACriticalBTheta2 (P : StemCellParams) : ℂ :=
   (1 / 2 : ℂ) *
     (1 - 4 * bicriticalMu P * (P.alpha : ℂ) + 4 * bicriticalMu P * (P.alpha : ℂ) ^ 2) ^ (1 / 2 : ℂ)
@@ -620,6 +635,7 @@ theorem noncriticalACriticalBTheta2_def (P : StemCellParams) :
           4 * bicriticalMu P * (P.alpha : ℂ) ^ 2) ^ (1 / 2 : ℂ) := by rfl
 
 /-- Shorthand $M_0(w) = M(\theta_1, \theta_2, \theta w)$ (eq. `(MW_theorem2)`). -/
+@[nolint defsWithUnderscore]
 def noncriticalACriticalBM0 (P : StemCellParams) (w : ℂ) : ℂ :=
   Complex.whittakerM (noncriticalACriticalBTheta1 P) (noncriticalACriticalBTheta2 P)
     (noncriticalACriticalBTheta P * w)
@@ -631,6 +647,7 @@ theorem noncriticalACriticalBM0_def (P : StemCellParams) (w : ℂ) :
         (noncriticalACriticalBTheta P * w) := by rfl
 
 /-- Shorthand $M_1(w) = M(\theta_1 + 1, \theta_2, \theta w)$ (eq. `(MW_theorem2)`). -/
+@[nolint defsWithUnderscore]
 def noncriticalACriticalBM1 (P : StemCellParams) (w : ℂ) : ℂ :=
   Complex.whittakerM (noncriticalACriticalBTheta1 P + 1) (noncriticalACriticalBTheta2 P)
     (noncriticalACriticalBTheta P * w)
@@ -642,6 +659,7 @@ theorem noncriticalACriticalBM1_def (P : StemCellParams) (w : ℂ) :
         (noncriticalACriticalBTheta P * w) := by rfl
 
 /-- Shorthand $W_0(w) = W(\theta_1, \theta_2, \theta w)$ (eq. `(MW_theorem2)`). -/
+@[nolint defsWithUnderscore]
 def noncriticalACriticalBW0 (P : StemCellParams) (w : ℂ) : ℂ :=
   Complex.whittakerW (noncriticalACriticalBTheta1 P) (noncriticalACriticalBTheta2 P)
     (noncriticalACriticalBTheta P * w)
@@ -653,6 +671,7 @@ theorem noncriticalACriticalBW0_def (P : StemCellParams) (w : ℂ) :
         (noncriticalACriticalBTheta P * w) := by rfl
 
 /-- Shorthand $W_1(w) = W(\theta_1 + 1, \theta_2, \theta w)$ (eq. `(MW_theorem2)`). -/
+@[nolint defsWithUnderscore]
 def noncriticalACriticalBW1 (P : StemCellParams) (w : ℂ) : ℂ :=
   Complex.whittakerW (noncriticalACriticalBTheta1 P + 1) (noncriticalACriticalBTheta2 P)
     (noncriticalACriticalBTheta P * w)
@@ -665,6 +684,7 @@ theorem noncriticalACriticalBW1_def (P : StemCellParams) (w : ℂ) :
 
 /-- General solution $F_A(w)$ in the non-critical-$A$, critical-$B$ case parametrized by
 integration constant $C$ (eq. `(FA_theorem2)`). -/
+@[nolint defsWithUnderscore]
 def noncriticalACriticalBFAOfConst (P : StemCellParams) (C w : ℂ) : ℂ :=
   (-1 / (bicriticalMu P * (1 - (P.alpha : ℂ)) ^ 2)) *
     (noncriticalACriticalBTheta P / 2 - noncriticalACriticalBTheta1 P / w +
@@ -683,12 +703,13 @@ theorem noncriticalACriticalBFAOfConst_def (P : StemCellParams) (C w : ℂ) :
             (((1 / 2 + noncriticalACriticalBTheta1 P + noncriticalACriticalBTheta2 P) *
                 noncriticalACriticalBM1 P w - C * noncriticalACriticalBW1 P w) /
               (noncriticalACriticalBM0 P w + C * noncriticalACriticalBW0 P w)) -
-          bicriticalMu P * (w + 2 * (P.alpha : ℂ) * (1 - (P.alpha : ℂ)) * (1 - w)) / (2 * w)) := by
-  rfl
+          bicriticalMu P *
+            (w + 2 * (P.alpha : ℂ) * (1 - (P.alpha : ℂ)) * (1 - w)) / (2 * w)) := by rfl
 
 /-- Auxiliary constant $\kappa = \frac{1}{1 - y}\left(-\mu(1 - \alpha)^2 x + \frac{\mu(1 -
 2\alpha(1 - \alpha)y)}{2} - \frac{\theta}{2} + \theta_1(1 - y)\right)$ determining the
 integration constant in Theorem 1b. -/
+@[nolint defsWithUnderscore]
 def noncriticalACriticalBKappa (P : StemCellParams) (x y : ℂ) : ℂ :=
   (1 / (1 - y)) *
     (-bicriticalMu P * (1 - (P.alpha : ℂ)) ^ 2 * x +
@@ -704,6 +725,7 @@ theorem noncriticalACriticalBKappa_def (P : StemCellParams) (x y : ℂ) :
           noncriticalACriticalBTheta P / 2 + noncriticalACriticalBTheta1 P * (1 - y)) := by rfl
 
 /-- Integration constant $C = C(x, y)$ determined by $F_A(w = 1 / (1 - y)) = x$ in Theorem 1b. -/
+@[nolint defsWithUnderscore]
 def noncriticalACriticalBConstC (P : StemCellParams) (x y : ℂ) : ℂ :=
   let w0 : ℂ := 1 / (1 - y)
   ((1 / 2 + noncriticalACriticalBTheta1 P + noncriticalACriticalBTheta2 P) *
@@ -723,6 +745,7 @@ theorem noncriticalACriticalBConstC_def (P : StemCellParams) (x y : ℂ) :
 
 /-- Closed-form joint probability generating function $F_A(x, y, t)$ in the non-critical-$A$,
 critical-$B$ case (Theorem 1b, eqs. `(FA_theorem2)` and `(MW_theorem2)`). -/
+@[nolint defsWithUnderscore]
 def noncriticalACriticalBFA (P : StemCellParams) (x y : ℂ) (t : ℝ) : ℂ :=
   noncriticalACriticalBFAOfConst P (noncriticalACriticalBConstC P x y) (bicriticalW P y t)
 

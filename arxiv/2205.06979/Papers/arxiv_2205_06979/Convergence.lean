@@ -33,7 +33,7 @@ arXiv:2205.06979, under standard Lean axioms.
 
 Anchored to `equilibrium0407.tex`, Section III Main Theorem:
 - `quadCoeffC1`, `quadCoeffC2`, `quadCoeffC3`, `StepsizeCondition`: repaired `min`/quadratic
-  stepsize condition (`\eqref{stepsize-condition}`).
+  stepsize condition (Eq. (16), `equilibrium0407.tex:732`).
 - `norm_errorVec_succ_le_weighted_tail`, `tendsto_errorVec_zero`,
   `tendsto_algIterates_optimalNE`: convergence of `errorVec` to `0` and `algIterates` to
   `optimalNE f g`.
@@ -41,15 +41,15 @@ Anchored to `equilibrium0407.tex`, Section III Main Theorem:
 ## Formalization Notes
 
 See `README.md#formalization-notes` and `Papers/arxiv_2205_06979/Witnesses.lean`:
-- `\eqref{stepsize-condition}` prints `\max` instead of `\min` and divides by `2 c_1` (zero when
-  `L_2 = 0`); `StepsizeCondition` expresses the intended joint `min` / quadratic inequality.
+- Eq. (16) (`equilibrium0407.tex:732`) prints `\max` instead of `\min` and divides by `2 c_1` (zero
+  when `L_2 = 0`); `StepsizeCondition` expresses the intended joint `min` / quadratic inequality.
 - Main Theorem part (1)'s unweighted 2-norm contraction `‖Δ_{k+1}‖ ≤ (1 - 0.5 γ_k η_k μ_g) ‖Δ_k‖ +
   Θ Γ_{k-1}` fails when `L_2 ‖W - I_N‖` is large; parts (2) and (3) hold via the weighted
   Lyapunov norm `weightedErrorNorm` (`norm_errorVec_succ_le_weighted_tail`) and Polyak's
   diminishing-gain recurrence.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped BigOperators Matrix
@@ -59,6 +59,7 @@ namespace Papers.arxiv_2205_06979
 section MainTheorem
 
 /-- Quadratic stability coefficients $c_1, c_2, c_3$ from Section III of the paper. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quadCoeffC1 (L_F μ_g L_1 L_2 η₀ : ℝ) : ℝ :=
   η₀ ^ 2 * μ_g * L_2 * (L_F + η₀ * L_1) + 8 * η₀ * L_2 * (L_F + η₀ * L_1) ^ 2
 
@@ -68,8 +69,9 @@ theorem quadCoeffC1_def (L_F μ_g L_1 L_2 η₀ : ℝ) :
       η₀ ^ 2 * μ_g * L_2 * (L_F + η₀ * L_1) + 8 * η₀ * L_2 * (L_F + η₀ * L_1) ^ 2 := rfl
 
 /-- Linear quadratic-stability coefficient $c_2$ from Section III of the paper. -/
-noncomputable def quadCoeffC2 {N : ℕ} (L_F μ_g L_1 L_2 : ℝ) (W : Matrix (Fin N) (Fin N) ℝ)
-    (m : ℕ) (η₀ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def quadCoeffC2 {N : ℕ} (L_F μ_g L_1 L_2 : ℝ)
+    (W : Matrix (Fin N) (Fin N) ℝ) (m : ℕ) (η₀ : ℝ) : ℝ :=
   let ρ := consensusFactor m W
   let wDiff := ‖Matrix.kronIdCLM (E := StrategySpace m) (W - 1)‖
   0.5 * η₀ ^ 2 * μ_g * L_2 * wDiff + (1 - ρ) * (L_F + η₀ * L_1) ^ 2 +
@@ -87,16 +89,18 @@ theorem quadCoeffC2_def {N : ℕ} (L_F μ_g L_1 L_2 : ℝ) (W : Matrix (Fin N) (
 
 /-- Constant quadratic-stability coefficient $c_3 = \frac{1}{8}\mu_g(1-\rho)^2$ from Section III
 of the paper. -/
-noncomputable def quadCoeffC3 {N : ℕ} (μ_g : ℝ) (W : Matrix (Fin N) (Fin N) ℝ) (m : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def quadCoeffC3 {N : ℕ} (μ_g : ℝ) (W : Matrix (Fin N) (Fin N) ℝ)
+    (m : ℕ) : ℝ :=
   0.125 * μ_g * (1 - consensusFactor m W) ^ 2
 
 /-- Definitional unfolding of `quadCoeffC3`. -/
 theorem quadCoeffC3_def {N : ℕ} (μ_g : ℝ) (W : Matrix (Fin N) (Fin N) ℝ) (m : ℕ) :
     quadCoeffC3 μ_g W m = 0.125 * μ_g * (1 - consensusFactor m W) ^ 2 := rfl
 
-/-- Intended `min` stepsize condition for `\eqref{stepsize-condition}` (replacing `max` by `min`
-and expressing the fourth condition as `c_1 γ₀² + c_2 γ₀ < c_3 η₀` to handle both `L_2 > 0`
-and `L_2 = 0`). -/
+/-- Intended `min` stepsize condition for Eq. (16) (`equilibrium0407.tex:732`), replacing `max` by
+`min` and expressing the fourth condition as `c_1 γ₀² + c_2 γ₀ < c_3 η₀` to handle both `L_2 > 0`
+and `L_2 = 0`. -/
 structure StepsizeCondition (N m : ℕ) (L_F μ_g L_1 L_2 γ₀ η₀ : ℝ)
     (W : Matrix (Fin N) (Fin N) ℝ) : Prop where
   gamma0_pos : 0 < γ₀
@@ -224,6 +228,7 @@ theorem eulerContract_le_of_stepsizeCondition {N m : ℕ}
 /-- Weighted $\ell^\infty$ Lyapunov norm
 `Φ_k = max (Δ_{k,0}) (max (Δ_{k,1} / (A * η_k)) (Δ_{k,2} / (B * η_k)))`
 with constant positive weights `A, B > 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightedErrorNorm {N m : ℕ}
     (f g : Fin N → StrategySpace m → StrategySpace m → ℝ)
     (W : Matrix (Fin N) (Fin N) ℝ) (γ η : ℕ → ℝ) (x₀ : ProfileSpace N m)

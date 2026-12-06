@@ -33,10 +33,11 @@ axioms:
 3. **Theorem 1 and Remark 1 (`logCCDMStep_minuend_lt_N_mul_subtrahend`,
    `logCCDM_subtraction_bitPrecision`)**: proves that at every subtraction step `I_n - F(s_{n,0})`
    of Algorithm 2 with `0 ≤ I₀ < F(s₀)`, the subtrahend is at most `N` times smaller than the
-   minuend (`I_n < N * F(s_{n,0})`), and that when `2 * S ≤ M`, `M = 2 ^ bM`, and `N = 2 ^ bN`,
-   both the shifted minuend register `⌊I_n * 2 ^ d⌋₊` and the `bM`-bit LUT mantissa `mant` fit
-   strictly within `bM + bN = log₂ M + log₂ N` bits, leaving an unshifted fractional tail in
-   `[0, 1) * 2 ^ (-d)`.
+   minuend (`I_n < N * F(s_{n,0})`), and that under the exact `bM`-bit LUT condition `F(1) < M`
+   (with `M = 2 ^ bM` and `N = 2 ^ bN`; in particular whenever `2 * S ≤ M` or when `S = 2 ^ a`,
+   `M = 2 ^ bM`, and `S < M`), both the shifted minuend register `⌊I_n * 2 ^ d⌋₊` and the `bM`-bit
+   LUT mantissa `mant` fit strictly within `bM + bN = log₂ M + log₂ N` bits, leaving an unshifted
+   fractional tail in `[0, 1) * 2 ^ (-d)`.
 
 ## Main declarations
 
@@ -45,7 +46,8 @@ axioms:
   `Papers.«arxiv-2207.04040».logCCDMStorageBits`,
   `Papers.«arxiv-2207.04040».logCCDMStorageKB`,
   `Papers.«arxiv-2207.04040».logCCDMArithPrecisionBits`.
-* `Papers.«arxiv-2207.04040».logExpLUT_mem_Ico_one_of_two_mul_le`,
+* `Papers.«arxiv-2207.04040».logExpLUT_mem_Ico_one_of_lt`,
+  `Papers.«arxiv-2207.04040».logExpLUT_mem_Ico_one_of_two_mul_le`,
   `Papers.«arxiv-2207.04040».lgPlus_le_mul_of_pow_two`,
   `Papers.«arxiv-2207.04040».lgPlus_lt_two_pow_bitWidth`,
   `Papers.«arxiv-2207.04040».logCCDMStorageBits_mono_S`,
@@ -55,12 +57,13 @@ axioms:
   `Papers.«arxiv-2207.04040».eq20_logExpLUT_candZero_ratio`,
   `Papers.«arxiv-2207.04040».logCCDMStep_minuend_lt_N_mul_subtrahend`,
   `Papers.«arxiv-2207.04040».logCCDM_subtraction_bitPrecision`,
+  `Papers.«arxiv-2207.04040».logCCDM_subtraction_bitPrecision_of_pow_two`,
   `Papers.«arxiv-2207.04040».logCCDM_subtraction_bitPrecision_witness`.
 
 ## Source correspondence
 
 * `Main_logCCDM_CamRead.tex` (`arXiv:2207.04040v1`):
-  * Section IV-B (`\label{ssec:storagearithmetic}`), lines 744–753: `logExpLUTStorageBits`,
+  * Section IV-B, lines 744–753: `logExpLUTStorageBits`,
     `lgTableEntryBitsApprox`, `logCCDMStorageBits`, `logExpLUT_mem_Ico_one_of_two_mul_le`,
     `lgPlus_le_mul_of_pow_two`, `lgPlus_lt_two_pow_bitWidth`.
   * Section IV-B, eq. (20) (lines 791–794) and Theorem 1 (lines 786–798), Remark 1
@@ -138,23 +141,28 @@ lemma logCCDMArithPrecisionBits_pow_two (bM bN : ℕ) :
     mul_one, mul_one, Nat.cast_add]
 
 /-- Every fundamental LUT entry `F(s)` for `1 ≤ s ≤ S` is an integer `c` satisfying `1 ≤ c < M`
-whenever `0 < S` and `2 * S ≤ M` (in particular fitting strictly in `bM` bits when `M = 2 ^ bM`). -/
-theorem logExpLUT_mem_Ico_one_of_two_mul_le {S M : ℕ} (hS : 0 < S) (hSM : 2 * S ≤ M)
-    {s : ℕ} (hs1 : 1 ≤ s) (hsS : s ≤ S) :
+whenever `0 < S`, `0 < M`, and `logExpLUT S M 1 < M` (the exact sharp condition for every entry
+`F(1), ..., F(S)` to fit strictly in `log₂ M` bits). -/
+theorem logExpLUT_mem_Ico_one_of_lt {S M : ℕ} (hS : 0 < S) (hM : 0 < M)
+    (hF1 : logExpLUT S M 1 < M) {s : ℕ} (hs1 : 1 ≤ s) (hsS : s ≤ S) :
     ∃ c : ℕ, 1 ≤ c ∧ c < M ∧ logExpLUT S M (s : ℤ) = (c : ℝ) := by
-  have hM : 0 < M := by omega
   let c : ℕ := Nat.ceil ((M : ℝ) * (2 : ℝ) ^ (-(s : ℝ) / (S : ℝ)))
-  refine ⟨c, ?_, ?_, ?_⟩
-  · exact Nat.ceil_pos.mpr (by positivity)
+  refine ⟨c, Nat.ceil_pos.mpr (by positivity), ?_, ?_⟩
   · have hlt : logExpLUT S M (s : ℤ) < (M : ℝ) :=
-      (logExpLUT_lt_iff hS).mpr (logExpLUT_one_lt_of_two_mul_le hS hSM)
-        (s : ℤ) (by exact_mod_cast hs1) (by exact_mod_cast hsS)
+      (logExpLUT_lt_iff hS).mpr hF1 (s : ℤ) (by exact_mod_cast hs1) (by exact_mod_cast hsS)
     rw [logExpLUT_eq_of_mem_Icc hS hM (by exact_mod_cast hs1) (by exact_mod_cast hsS),
       Int.cast_natCast] at hlt
     dsimp only [c]
     exact_mod_cast hlt
   · rw [logExpLUT_eq_of_mem_Icc hS hM (by exact_mod_cast hs1) (by exact_mod_cast hsS),
       Int.cast_natCast]
+
+/-- Every fundamental LUT entry `F(s)` for `1 ≤ s ≤ S` is an integer `c` satisfying `1 ≤ c < M`
+whenever `0 < S` and `2 * S ≤ M` (in particular fitting strictly in `bM` bits when `M = 2 ^ bM`). -/
+theorem logExpLUT_mem_Ico_one_of_two_mul_le {S M : ℕ} (hS : 0 < S) (hSM : 2 * S ≤ M)
+    {s : ℕ} (hs1 : 1 ≤ s) (hsS : s ≤ S) :
+    ∃ c : ℕ, 1 ≤ c ∧ c < M ∧ logExpLUT S M (s : ℤ) = (c : ℝ) :=
+  logExpLUT_mem_Ico_one_of_lt hS (by omega) (logExpLUT_one_lt_of_two_mul_le hS hSM) hs1 hsS
 
 /-- When `N = 2 ^ bN`, every logarithmic LUT entry `Lg⁻(n) ≤ Lg⁺(n)` for `1 ≤ n ≤ N` is at most
 `S * bN`. -/
@@ -286,7 +294,8 @@ theorem logCCDMStep_minuend_lt_N_mul_subtrahend {S M : ℕ} (hS : 0 < S) (hM : 0
     (div_lt_iff₀ hthr_pos).mpr hN_thr⟩
 
 /-- Binary fixed-point `(log₂ M + log₂ N)`-bit register precision theorem (Theorem 1 & Remark 1):
-assume `0 < S`, `2 * S ≤ M`, `M = 2 ^ bM`, `n₀ + n₁ = 2 ^ bN`, and `0 ≤ I₀ < F(s₀)`.
+assume `0 < S`, `F(1) < M` (the exact sharp condition for all LUT entries `F(1..S)` to fit in
+`log₂ M` bits), `M = 2 ^ bM`, `n₀ + n₁ = 2 ^ bN`, and `0 ≤ I₀ < F(s₀)`.
 At any step `t < n₀ + n₁` with `st.remZero ≠ 0`, decomposing `s0 = logCCDMCandZero S M st` as
 `r + d * S` (`1 ≤ r ≤ S`) writes `F(s0) = mant * 2 ^ (-d)` with a `bM`-bit LUT integer
 `1 ≤ mant < 2 ^ bM`. When the subtraction branch `F(s0) ≤ st.residual` triggers:
@@ -296,7 +305,7 @@ At any step `t < n₀ + n₁` with `st.remZero ≠ 0`, decomposing `s0 = logCCDM
 2. The updated residual `st.residual - F(s0)` equals `((regI - mant : ℕ) : ℝ) * 2 ^ (-d)` plus
    the unshifted lower tail `(st.residual * 2 ^ d - regI) * 2 ^ (-d)` with tail in `[0, 1)`. -/
 theorem logCCDM_subtraction_bitPrecision {S M bM bN n₀ n₁ : ℕ}
-    (hS : 0 < S) (hSM : 2 * S ≤ M) (hM_pow : M = 2 ^ bM) (hN_pow : n₀ + n₁ = 2 ^ bN)
+    (hS : 0 < S) (hF1 : logExpLUT S M 1 < M) (hM_pow : M = 2 ^ bM) (hN_pow : n₀ + n₁ = 2 ^ bN)
     (s₀ : ℤ) {I₀ : ℝ} (hI0_nonneg : 0 ≤ I₀) (hI0_lt : I₀ < logExpLUT S M s₀)
     {t : ℕ} (ht : t < n₀ + n₁)
     (hz : (logCCDMState S M n₀ n₁ s₀ I₀ t).remZero ≠ 0)
@@ -316,14 +325,14 @@ theorem logCCDM_subtraction_bitPrecision {S M bM bN n₀ n₁ : ℕ}
     st.residual - logExpLUT S M s0 =
       ((regI - mant : ℕ) : ℝ) * (2 : ℝ) ^ (-d) + tail * (2 : ℝ) ^ (-d) := by
   intro st s0 d r mant regI tail
-  have hM : 0 < M := by omega
+  have hM : 0 < M := hM_pow ▸ Nat.two_pow_pos bM
   obtain ⟨hr1, hrS, hrs⟩ := int_decomp_Icc hS s0
   have hF_eq : logExpLUT S M s0 = (mant : ℝ) * (2 : ℝ) ^ (-d) := by
     simpa only [d, r, mant] using logExpLUT_eq_of_decomp hS hM hr1 hrS hrs
   have hr_nat : ∃ rN : ℕ, (rN : ℤ) = r ∧ 1 ≤ rN ∧ rN ≤ S := by
     refine ⟨r.toNat, Int.toNat_of_nonneg (by omega), by omega, by omega⟩
   obtain ⟨rN, hrN_eq, hrN1, hrNS⟩ := hr_nat
-  obtain ⟨c, hc1, hcM, hFr⟩ := logExpLUT_mem_Ico_one_of_two_mul_le hS hSM hrN1 hrNS
+  obtain ⟨c, hc1, hcM, hFr⟩ := logExpLUT_mem_Ico_one_of_lt hS hM hF1 hrN1 hrNS
   have hmant_eq_c : mant = c := by
     have hFr_eq : logExpLUT S M (rN : ℤ) = (mant : ℝ) := by
       rw [logExpLUT_eq_of_mem_Icc hS hM (by exact_mod_cast hrN1) (by exact_mod_cast hrNS),
@@ -375,6 +384,32 @@ theorem logCCDM_subtraction_bitPrecision {S M bM bN n₀ n₁ : ℕ}
             (st.residual * (2 : ℝ) ^ d - (regI : ℝ)) * (2 : ℝ) ^ (-d) := by ring
   exact ⟨hmant1, hmant_lt, hF_eq, hmant_le_reg, hreg_lt, htail0, htail1, hdecomp⟩
 
+/-- Corollary of `logCCDM_subtraction_bitPrecision` under the paper's stated `S < M` condition
+when both `S = 2 ^ a` and `M = 2 ^ bM` are powers of two (Theorem 1 & Section III-A). -/
+theorem logCCDM_subtraction_bitPrecision_of_pow_two {S M a bM bN n₀ n₁ : ℕ}
+    (hS_pow : S = 2 ^ a) (hM_pow : M = 2 ^ bM) (hSM : S < M) (hN_pow : n₀ + n₁ = 2 ^ bN)
+    (s₀ : ℤ) {I₀ : ℝ} (hI0_nonneg : 0 ≤ I₀) (hI0_lt : I₀ < logExpLUT S M s₀)
+    {t : ℕ} (ht : t < n₀ + n₁)
+    (hz : (logCCDMState S M n₀ n₁ s₀ I₀ t).remZero ≠ 0)
+    (hbranch : logExpLUT S M (logCCDMCandZero S M (logCCDMState S M n₀ n₁ s₀ I₀ t)) ≤
+      (logCCDMState S M n₀ n₁ s₀ I₀ t).residual) :
+    let st := logCCDMState S M n₀ n₁ s₀ I₀ t
+    let s0 := logCCDMCandZero S M st
+    let d : ℤ := (s0 - 1) / (S : ℤ)
+    let r : ℤ := (s0 - 1) % (S : ℤ) + 1
+    let mant : ℕ := Nat.ceil ((M : ℝ) * (2 : ℝ) ^ (-(r : ℝ) / (S : ℝ)))
+    let regI : ℕ := Nat.floor (st.residual * (2 : ℝ) ^ d)
+    let tail : ℝ := st.residual * (2 : ℝ) ^ d - (regI : ℝ)
+    1 ≤ mant ∧ mant < 2 ^ bM ∧
+    logExpLUT S M s0 = (mant : ℝ) * (2 : ℝ) ^ (-d) ∧
+    mant ≤ regI ∧ regI < 2 ^ (bM + bN) ∧
+    0 ≤ tail ∧ tail < 1 ∧
+    st.residual - logExpLUT S M s0 =
+      ((regI - mant : ℕ) : ℝ) * (2 : ℝ) ^ (-d) + tail * (2 : ℝ) ^ (-d) :=
+  logCCDM_subtraction_bitPrecision (hS_pow ▸ Nat.two_pow_pos a)
+    (logExpLUT_one_lt_of_pow_two_lt hS_pow hM_pow hSM)
+    hM_pow hN_pow s₀ hI0_nonneg hI0_lt ht hz hbranch
+
 /-- Concrete non-vacuity witness for `logCCDM_subtraction_bitPrecision`: on `(S, M) = (16, 32)`
 (`bM = 5`), composition `[2, 2]` (`N = 4 = 2 ^ 2`, `bN = 2`), `s₀ = 1`, `I₀ = 25`, and step
 `t = 0`, all hypotheses hold simultaneously (`s0 = 17`, `F(s0) = 31 * 2 ^ (-1) ≤ 25`), yielding
@@ -393,6 +428,7 @@ theorem logCCDM_subtraction_bitPrecision_witness :
   intro st s0
   have htab := figure3_lut16_32_table
   have hF1 : logExpLUT 16 32 1 = 31 := htab.2.1
+  have hF1_lt : logExpLUT 16 32 1 < (32 : ℕ) := by rw [hF1]; norm_num
   have hlgp2 : lgPlus 16 32 2 = 16 := htab.2.2.2.2.1
   have hlgm4 : lgMinus 16 32 4 = 32 := htab.2.2.2.2.2.2.2.2.2.1
   have hst : st = { remZero := 2, remOne := 2, expIdx := 1, residual := 25, base := 0 } :=
@@ -426,7 +462,7 @@ theorem logCCDM_subtraction_bitPrecision_witness :
         ((regI - mant : ℕ) : ℝ) * (2 : ℝ) ^ (-d) + tail * (2 : ℝ) ^ (-d) := by
     simpa only [Nat.cast_ofNat] using logCCDM_subtraction_bitPrecision
       (S := 16) (M := 32) (bM := 5) (bN := 2) (n₀ := 2) (n₁ := 2)
-      (by decide) (by decide) (by decide) (by decide)
+      (by decide) hF1_lt (by decide) (by decide)
       1 hI0_nonneg hI0_lt (t := 0) (by decide) hrem0 hbranch
   obtain ⟨_, _, hF_mant, hmant_le_reg, hreg_lt, _, _, hdecomp⟩ := hprec
   have hmant31 : mant = 31 := by

@@ -47,25 +47,24 @@ Tamborrino, and Sullivan (arXiv:2211.05496).
 
 ## Source correspondence
 
-- , , , ,
-   (`4_Convergence.tex:110–130`): `mse_spararealIter_succ_succ_le`,
+- Eqs. (4.9)–(4.13) (`4_Convergence.tex:110–130`): `mse_spararealIter_succ_succ_le`,
   `mse_spararealIter_one_succ_le`.
--  (`4_Convergence.tex:89–96`):
+- Theorem 4.6 (`4_Convergence.tex:89–96`):
   `mse_spararealIter_le_doubleRecBound`, `superlinear_bound`.
-- ,  (`4_Convergence.tex:137–155`):
+- Corollary 4.7 and Eq. (4.14) (`4_Convergence.tex:137–155`):
   `maxMse_spararealIter_one_le`, `maxMse_spararealIter_succ_le`, `linear_bound`,
   `linear_bound_of_init`.
--  (`4_Convergence.tex:158–165`): `mse_spararealIter_one_le`.
+- Remark 4.8 (`4_Convergence.tex:158–165`): `mse_spararealIter_one_le`.
 
 ## Formalization notes
 
-- **Moment-order guard (, ,
-  , `4_Convergence.tex:68–71, 89–96, 122, 137–144`)**: allowing
-  `rMax = 1` leaves second moments unguarded; repaired here by requiring `(2 : ℕ∞) ≤ rMax`. See
-  `StateIndependentRefinements.lean` and `Papers/arxiv_2211_05496/README.md`.
+- **Moment-order guard (Assumption 4.4, Theorem 4.6, Corollary 4.7,
+  `4_Convergence.tex:68–71, 89–96, 122, 137–144`)**: allowing `rMax = 1` leaves second moments
+  unguarded; repaired here by requiring `(2 : ℕ∞) ≤ rMax`. See `StateIndependentRefinements.lean`
+  and `Papers/arxiv_2211_05496/README.md`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,7 +83,7 @@ def spararealConstA (C₁ ΔT : ℝ) (p : ℕ) : ℝ :=
   C₁ ^ 2 * ΔT ^ (2 * p + 2) * (2 + ΔT⁻¹)
 
 lemma spararealConstA_def (C₁ ΔT : ℝ) (p : ℕ) :
-    spararealConstA C₁ ΔT p = C₁ ^ 2 * ΔT ^ (2 * p + 2) * (2 + ΔT⁻¹) := rfl
+    spararealConstA C₁ ΔT p = C₁ ^ 2 * ΔT ^ (2 * p + 2) * (2 + ΔT⁻¹) := by rfl
 
 /-- Coarse-propagator amplification constant $B = L_G^2 (1 + 2 \Delta T)$ in the uncentered
 SParareal mean-square error recurrence. -/
@@ -92,7 +91,7 @@ def spararealConstB (L_G ΔT : ℝ) : ℝ :=
   L_G ^ 2 * (1 + 2 * ΔT)
 
 lemma spararealConstB_def (L_G ΔT : ℝ) :
-    spararealConstB L_G ΔT = L_G ^ 2 * (1 + 2 * ΔT) := rfl
+    spararealConstB L_G ΔT = L_G ^ 2 * (1 + 2 * ΔT) := by rfl
 
 /-- Additive perturbation constant $\Lambda = C_2^2 \Delta T^{2q + 1} (2 + \Delta T^{-1})$ in the
 uncentered state-independent SParareal mean-square error recurrence. -/
@@ -100,7 +99,7 @@ def spararealConstLambda (C₂ ΔT q : ℝ) : ℝ :=
   C₂ ^ 2 * ΔT ^ (2 * q + 1) * (2 + ΔT⁻¹)
 
 lemma spararealConstLambda_def (C₂ ΔT q : ℝ) :
-    spararealConstLambda C₂ ΔT q = C₂ ^ 2 * ΔT ^ (2 * q + 1) * (2 + ΔT⁻¹) := rfl
+    spararealConstLambda C₂ ΔT q = C₂ ^ 2 * ΔT ^ (2 * q + 1) * (2 + ΔT⁻¹) := by rfl
 
 lemma spararealConstA_nonneg (C₁ : ℝ) {ΔT : ℝ} (hΔT : 0 < ΔT) (p : ℕ) :
     0 ≤ spararealConstA C₁ ΔT p := by
@@ -140,7 +139,7 @@ def spararealInnerConstA (C₁ ΔT : ℝ) (p : ℕ) : ℝ :=
   C₁ ^ 2 * ΔT ^ (2 * p + 2) * (1 + ΔT⁻¹)
 
 lemma spararealInnerConstA_def (C₁ ΔT : ℝ) (p : ℕ) :
-    spararealInnerConstA C₁ ΔT p = C₁ ^ 2 * ΔT ^ (2 * p + 2) * (1 + ΔT⁻¹) := rfl
+    spararealInnerConstA C₁ ΔT p = C₁ ^ 2 * ΔT ^ (2 * p + 2) * (1 + ΔT⁻¹) := by rfl
 
 /-- Sharpened constant $B' = L_G^2 (1 + \Delta T)$ for centered independent perturbations in an
 inner product space. -/
@@ -148,7 +147,7 @@ def spararealInnerConstB (L_G ΔT : ℝ) : ℝ :=
   L_G ^ 2 * (1 + ΔT)
 
 lemma spararealInnerConstB_def (L_G ΔT : ℝ) :
-    spararealInnerConstB L_G ΔT = L_G ^ 2 * (1 + ΔT) := rfl
+    spararealInnerConstB L_G ΔT = L_G ^ 2 * (1 + ΔT) := by rfl
 
 /-- Sharpened perturbation constant $\Lambda' = C_2^2 \Delta T^{2q + 1}$ for centered independent
 perturbations in an inner product space. -/
@@ -156,7 +155,7 @@ def spararealInnerConstLambda (C₂ ΔT q : ℝ) : ℝ :=
   C₂ ^ 2 * ΔT ^ (2 * q + 1)
 
 lemma spararealInnerConstLambda_def (C₂ ΔT q : ℝ) :
-    spararealInnerConstLambda C₂ ΔT q = C₂ ^ 2 * ΔT ^ (2 * q + 1) := rfl
+    spararealInnerConstLambda C₂ ΔT q = C₂ ^ 2 * ΔT ^ (2 * q + 1) := by rfl
 
 lemma spararealInnerConstA_nonneg (C₁ : ℝ) {ΔT : ℝ} (hΔT : 0 < ΔT) (p : ℕ) :
     0 ≤ spararealInnerConstA C₁ ΔT p := by

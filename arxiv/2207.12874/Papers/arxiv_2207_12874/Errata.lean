@@ -19,7 +19,7 @@ This module documents and proves genuine counterexamples on canonical carriers f
 compiled-source statement discrepancies in Eoin Long and Laurențiu Ploscaru
 (`main.tex`, `arXiv:2207.12874v2`), under standard Lean axioms:
 
-1. **Unbalanced small-part regime in `\ref{main-theorem}` and Section 2 Observation 2**
+1. **Unbalanced small-part regime in Theorem 1.2 and Section 2 Observation 2**
    (`main.tex` lines 189–191 and 215–220): for `C = 2` and `V₂ = Fin 3`, one has
    `2 * log₂ 3 > 3`, so the empty bipartite graph `⊥ : SimpleGraph (Fin N ⊕ Fin 3)` satisfies
    `IsBipartiteRamsey ⊥ 2` for every `N : ℕ` while `inducedEdgeSizes ⊥ = {0}`. Consequently, for
@@ -28,14 +28,14 @@ compiled-source statement discrepancies in Eoin Long and Laurențiu Ploscaru
    by any function or power of `|Fin 3| = 3` (`erratum_observation_two_counterexample`), showing
    the necessity of lower-part size thresholds.
 2. **Literal `(δ, ε)`-bipartite-richness threshold `ε * |V_{3-i}|` vs `ε * |W|`**
-   (`main.tex` lines 276–278 vs `\ref{rich-lemma}` and `\ref{rich-properties}`): the literal
+   (`main.tex` lines 276–278 vs Lemma 2.5 and Lemma 2.8): the literal
    printed definition compares `|N(v) ∩ W|` against `ε * |V_{3-i}|` rather than `ε * |W|`.
    Whenever `2 ≤ |V₂|`, `δ ≤ 1`, and `⌈δ * |V₁|⌉₊ ≤ ε * |V₂|`, no graph on `V₁ ⊕ V₂` satisfies
    `IsLiteralBipartiteRich G δ ε` (`not_isLiteralBipartiteRich_of_ceil_le`), illustrated
    concretely on `Fin 2 ⊕ Fin 32` with `δ = 1 / 2` and `ε = 1 / 10`
    (`erratum_literal_richness_counterexample`).
 3. **Sign in pair-matching vertex replacement** (`main.tex` lines 449–455 and 620–630, in the
-   proof of `\ref{lem-interval-of-sizes}`): for an ordered pair `(x, y)` in a pair-matching `P`,
+   proof of Lemma 3.6): for an ordered pair `(x, y)` in a pair-matching `P`,
    `x ∈ P.head` and `y ∉ P.head`, while `bipDegDiff G W x y = d_G^W(x) - d_G^W(y)`. Removing `x`
    and inserting `y` therefore changes `bipartiteEdgeCount G U₁ W` by `- bipDegDiff G W x y`
    rather than `+ bipDegDiff G W x y` (`bipartiteEdgeCount_pairMatching_replace`,
@@ -299,6 +299,7 @@ theorem bipartiteEdgeCount_pairMatching_replace {V₁ V₂ : Type*} [Fintype V�
     (hx : (P.pairs i).1 ∈ U₁) (hy : (P.pairs i).2 ∉ U₁) :
     (bipartiteEdgeCount G (insert (P.pairs i).2 (U₁.erase (P.pairs i).1)) W : ℤ) =
       (bipartiteEdgeCount G U₁ W : ℤ) - bipDegDiff G W (P.pairs i).1 (P.pairs i).2 := by
+  let _ := P.pairs i
   rw [bipartiteEdgeCount_replace G U₁ W hx hy, bipDegDiff_swap, sub_eq_add_neg]
 
 /-- Specialization of `bipartiteEdgeCount_pairMatching_replace` to `U₁ = P.head`: replacing the

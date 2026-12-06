@@ -11,8 +11,7 @@ module
 
 public import PaperLib.AlgebraicGeometry.LangWeilHypersurface.AbsoluteIrreducibility
 public import Mathlib.LinearAlgebra.AffineSpace.AffineEquiv
-public import Papers.arxiv_2212_05887.Completeness
-public import Papers.arxiv_2212_05887.SidonCodes
+public import Papers.arxiv_2212_05887.SidonNonlinearity
 public import TauCeti.RingTheory.MvPolynomial.Homogeneous
 
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
@@ -64,7 +63,7 @@ None (normal-form reductions, cyclic-stabilizer level-set clarification witness,
 conic Sidon theorems live in `Papers.arxiv_2212_05887.AffineConicNormalForms`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05887
 
@@ -100,11 +99,13 @@ theorem isSidonSet_image_affineEquiv_iff (φ : V ≃ᵃ[k] V) (S : Set V) :
       simp [Set.image_insert_eq]
     rw [himg, Set.ncard_image_of_injective _ φ.injective]
   constructor
-  · intro hφ x hx y hy z hz w hw hcard hsum
+  · rw [isSidonSet_def, isSidonSet_def]
+    intro hφ x hx y hy z hz w hw hcard hsum
     exact hφ (Set.mem_image_of_mem φ hx) (Set.mem_image_of_mem φ hy)
       (Set.mem_image_of_mem φ hz) (Set.mem_image_of_mem φ hw)
       (by rwa [hcard_eq]) ((hsum_eq x y z w).mpr hsum)
-  · rintro hS _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ _ ⟨z, hz, rfl⟩ _ ⟨w, hw, rfl⟩ hcard hsum
+  · rw [isSidonSet_def, isSidonSet_def]
+    rintro hS _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ _ ⟨z, hz, rfl⟩ _ ⟨w, hw, rfl⟩ hcard hsum
     exact hS hx hy hz hw (by rwa [← hcard_eq]) ((hsum_eq x y z w).mp hsum)
 
 /-- `IsCompleteSidonSet` is preserved and reflected by any `k`-affine equivalence
@@ -112,6 +113,7 @@ theorem isSidonSet_image_affineEquiv_iff (φ : V ≃ᵃ[k] V) (S : Set V) :
 @[simp]
 theorem isCompleteSidonSet_image_affineEquiv_iff (φ : V ≃ᵃ[k] V) (S : Set V) :
     IsCompleteSidonSet (φ '' S) ↔ IsCompleteSidonSet S := by
+  rw [isCompleteSidonSet_iff, isCompleteSidonSet_iff]
   constructor
   · rintro ⟨hS, hmax⟩
     refine ⟨(isSidonSet_image_affineEquiv_iff φ S).mp hS, fun a ha hains ↦ ?_⟩
@@ -138,7 +140,7 @@ def conicZeroSet {F : Type*} [CommSemiring F] (Q : MvPolynomial (Fin 2) F) : Set
 
 /-- Definitional unfolding of `conicZeroSet`. -/
 theorem conicZeroSet_def {F : Type*} [CommSemiring F] (Q : MvPolynomial (Fin 2) F) :
-    conicZeroSet Q = {p : F × F | aeval ![p.1, p.2] Q = 0} := rfl
+    conicZeroSet Q = {p : F × F | aeval ![p.1, p.2] Q = 0} := by rfl
 
 @[simp, grind =]
 theorem mem_conicZeroSet_iff {F : Type*} [CommSemiring F] {Q : MvPolynomial (Fin 2) F}
@@ -152,7 +154,7 @@ def conicLevelSet {F : Type*} [CommSemiring F] (Q : MvPolynomial (Fin 2) F) (s :
 
 /-- Definitional unfolding of `conicLevelSet`. -/
 theorem conicLevelSet_def {F : Type*} [CommSemiring F] (Q : MvPolynomial (Fin 2) F) (s : F) :
-    conicLevelSet Q s = {p : F × F | aeval ![p.1, p.2] Q = s} := rfl
+    conicLevelSet Q s = {p : F × F | aeval ![p.1, p.2] Q = s} := by rfl
 
 @[simp, grind =]
 theorem mem_conicLevelSet_iff {F : Type*} [CommSemiring F] {Q : MvPolynomial (Fin 2) F}
@@ -178,7 +180,7 @@ theorem conicDiscriminant_def {F : Type*} [CommSemiring F] (Q : MvPolynomial (Fi
       Q.coeff (Finsupp.single 0 1 + Finsupp.single 1 1) *
         Q.coeff (Finsupp.single 0 1) * Q.coeff (Finsupp.single 1 1) +
       Q.coeff (Finsupp.single 1 2) * Q.coeff (Finsupp.single 0 1) ^ 2 +
-      Q.coeff (Finsupp.single 0 1 + Finsupp.single 1 1) ^ 2 * Q.coeff 0 := rfl
+      Q.coeff (Finsupp.single 0 1 + Finsupp.single 1 1) ^ 2 * Q.coeff 0 := by rfl
 
 /-- A bivariate polynomial `Q : MvPolynomial (Fin 2) F` defines an affine conic in `AG(2, F)` if it
 has total degree `2` and is absolutely irreducible (geometrically irreducible over `F`). -/
@@ -187,9 +189,9 @@ def IsAffineConicPoly {F : Type*} [Field F] (Q : MvPolynomial (Fin 2) F) : Prop 
 
 /-- Definitional unfolding of `IsAffineConicPoly`. -/
 theorem isAffineConicPoly_def {F : Type*} [Field F] (Q : MvPolynomial (Fin 2) F) :
-    IsAffineConicPoly Q = (Q.totalDegree = 2 ∧ Q.IsAbsolutelyIrreducible) := rfl
+    IsAffineConicPoly Q = (Q.totalDegree = 2 ∧ Q.IsAbsolutelyIrreducible) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isAffineConicPoly_iff {F : Type*} [Field F] {Q : MvPolynomial (Fin 2) F} :
     IsAffineConicPoly Q ↔ Q.totalDegree = 2 ∧ Q.IsAbsolutelyIrreducible := Iff.rfl
 
@@ -846,6 +848,14 @@ def IsHyperbolaPoly {F : Type*} [Field F] (Q : MvPolynomial (Fin 2) F) : Prop :=
       aeval ![p₁.1, p₁.2] (homogeneousComponent 2 Q) = 0 ∧
       aeval ![p₂.1, p₂.2] (homogeneousComponent 2 Q) = 0
 
+/-- Logical characterization of `IsHyperbolaPoly`. -/
+theorem isHyperbolaPoly_iff {F : Type*} [Field F] {Q : MvPolynomial (Fin 2) F} :
+    IsHyperbolaPoly Q ↔
+      IsAffineConicPoly Q ∧
+        ∃ p₁ p₂ : F × F, p₁.1 * p₂.2 ≠ p₁.2 * p₂.1 ∧
+          aeval ![p₁.1, p₁.2] (homogeneousComponent 2 Q) = 0 ∧
+          aeval ![p₂.1, p₂.2] (homogeneousComponent 2 Q) = 0 := Iff.rfl
+
 /-- `Q : MvPolynomial (Fin 2) F` defines an *affine parabola* in `AG(2, F)` if it is an affine
 conic polynomial whose homogeneous degree-`2` part has a unique projective `F`-rational zero on
 the line at infinity. -/
@@ -854,12 +864,26 @@ def IsParabolaPoly {F : Type*} [Field F] (Q : MvPolynomial (Fin 2) F) : Prop :=
     ∃ p₀ : F × F, p₀ ≠ (0, 0) ∧
       ∀ u v : F, aeval ![u, v] (homogeneousComponent 2 Q) = 0 ↔ u * p₀.2 = v * p₀.1
 
+/-- Logical characterization of `IsParabolaPoly`. -/
+theorem isParabolaPoly_iff {F : Type*} [Field F] {Q : MvPolynomial (Fin 2) F} :
+    IsParabolaPoly Q ↔
+      IsAffineConicPoly Q ∧
+        ∃ p₀ : F × F, p₀ ≠ (0, 0) ∧
+          ∀ u v : F, aeval ![u, v] (homogeneousComponent 2 Q) = 0 ↔ u * p₀.2 = v * p₀.1 :=
+  Iff.rfl
+
 /-- `Q : MvPolynomial (Fin 2) F` defines an *affine ellipse* in `AG(2, F)` if it is an affine
 conic polynomial whose homogeneous degree-`2` part has no nonzero `F`-rational zeros (no
 `F`-rational points on the line at infinity). -/
 def IsEllipsePoly {F : Type*} [Field F] (Q : MvPolynomial (Fin 2) F) : Prop :=
   IsAffineConicPoly Q ∧
     ∀ u v : F, aeval ![u, v] (homogeneousComponent 2 Q) = 0 → u = 0 ∧ v = 0
+
+/-- Logical characterization of `IsEllipsePoly`. -/
+theorem isEllipsePoly_iff {F : Type*} [Field F] {Q : MvPolynomial (Fin 2) F} :
+    IsEllipsePoly Q ↔
+      IsAffineConicPoly Q ∧
+        ∀ u v : F, aeval ![u, v] (homogeneousComponent 2 Q) = 0 → u = 0 ∧ v = 0 := Iff.rfl
 
 /-- Intrinsic nucleus predicate: `N ∈ F × F` is a *nucleus* of `Q` if both partial derivatives
 `∂Q/∂X_0` and `∂Q/∂X_1` vanish at `N` (equivalently in characteristic `2`, every affine tangent
@@ -877,7 +901,7 @@ noncomputable def conicNucleus {F : Type*} [Field F] (Q : MvPolynomial (Fin 2) F
 theorem conicNucleus_def {F : Type*} [Field F] (Q : MvPolynomial (Fin 2) F) :
     conicNucleus Q =
       (Q.coeff (Finsupp.single 1 1) / Q.coeff (Finsupp.single 0 1 + Finsupp.single 1 1),
-       Q.coeff (Finsupp.single 0 1) / Q.coeff (Finsupp.single 0 1 + Finsupp.single 1 1)) := rfl
+       Q.coeff (Finsupp.single 0 1) / Q.coeff (Finsupp.single 0 1 + Finsupp.single 1 1)) := by rfl
 
 /-- In characteristic `2`, any affine hyperbola or ellipse over a finite field has nonzero
 `X Y`-coefficient. -/

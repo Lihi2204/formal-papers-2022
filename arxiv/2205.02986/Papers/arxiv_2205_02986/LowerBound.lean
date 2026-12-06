@@ -1147,7 +1147,7 @@ theorem minimaxRisk_lower_bound {μ : ℕ → ℝ} (hμ : RKHS.IsMercerEigenvalu
         (rkhsL2Loss (MercerSpace (lowerBoundMercerSystem hμ)) lowerBoundTarget)
         (obsSampleKernel (MercerSpace (lowerBoundMercerSystem hμ)) (lowerBoundSource B) σ n) :=
   minimaxRisk_lower_bound_of_mercerRKHS
-    (mercerRKHS_mercerSpace (lowerBoundMercerSystem hμ)) hB hσ hn
+    (mercerRKHSMercerSpace (lowerBoundMercerSystem hμ)) hB hσ hn
 
 /-- Deterministic-estimator minimax lower bound (`Theorem 2`): for every
 `1 ≤ B`, every Mercer eigenvalue sequence `μ`, every `0 ≤ σ` and `1 ≤ n`, and every measurable
@@ -1163,7 +1163,7 @@ theorem minimax_lower_bound {μ : ℕ → ℝ} (hμ : RKHS.IsMercerEigenvalueSeq
         ∫⁻ xy, ENNReal.ofReal (l2ErrorSq lowerBoundTarget (f_hat xy) f_star.1)
           ∂(obsSampleMeasure (lowerBoundSource B) f_star.1 σ n) := by
   let Sys := lowerBoundMercerSystem hμ
-  let hM := mercerRKHS_mercerSpace Sys
+  let hM := mercerRKHSMercerSpace Sys
   have _ : IsProbabilityMeasure (lowerBoundSource B) := isProbabilityMeasure_lowerBoundSource hB
   have _ : IsMarkovKernel (obsSampleKernel (MercerSpace Sys) (lowerBoundSource B) σ n) :=
     isMarkovKernel_obsSampleKernel hM (lowerBoundSource B) σ n
@@ -1174,8 +1174,8 @@ theorem minimax_lower_bound {μ : ℕ → ℝ} (hμ : RKHS.IsMercerEigenvalueSeq
     Kernel.map_apply _ hf_hat, obsSampleKernel_apply hM (lowerBoundSource B) σ n θ,
     lintegral_map (measurable_rkhsL2Loss hM θ) hf_hat]; rfl
 
-/-- Regular-kernel specialization of `minimax_lower_bound` matching `\label{ThmLowerBound}` on
-`RKHS.IsRegularEigenvalues μ c_reg`. -/
+/-- Regular-kernel specialization of `minimax_lower_bound` matching Theorem 2
+(`CovariateShift.tex:1022-1035`) on `RKHS.IsRegularEigenvalues μ c_reg`. -/
 theorem minimax_lower_bound_regular {μ : ℕ → ℝ} {c_reg : ℝ}
     (hreg : RKHS.IsRegularEigenvalues μ c_reg) {B σ : ℝ} (hB : 1 ≤ B) (hσ : 0 ≤ σ) {n : ℕ}
     (hn : 1 ≤ n) {f_hat : (Fin n → (ℕ → ℝ)) × (Fin n → ℝ) →

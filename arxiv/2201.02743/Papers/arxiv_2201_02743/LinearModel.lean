@@ -55,7 +55,7 @@ matrix inverse square roots (`Matrix.posDefInvSqrt`), sample standard deviations
    * the shared-model multi-contrast specialization (`SpatialLinearModel.shared`,
      `glsBetaHat_shared_eq`) of Section 3.1 paragraph 2, and
    * the Section 4.1 location-noise simulation model $Y^i(s) = \mu^i(s) + \epsilon^i(s)$ with
-     $\Sigma^i(s) = \sigma^i(s) I_n$ (, `SpatialLinearModel.locationModel`),
+     $\Sigma^i(s) = \sigma^i(s) I_n$ (`SpatialLinearModel.locationModel`),
      proving that `contrastEst` is the sample mean, `contrastStdError` is
      $\sqrt{\sigma^i(s) / n}$, and for $\sigma^i(s) = 1$ equals $\sqrt{n^{-1}} = n^{-1/2}$
      (`contrastStdError_locationModel_unit`).
@@ -75,7 +75,7 @@ matrix inverse square roots (`Matrix.posDefInvSqrt`), sample standard deviations
      $$\tilde{H} = \max_{\alpha \in \mathcal{P}^+(\mathcal{M})}
        \left(\sup_{s \in \partial^\alpha \hat{\mathcal{F}}_c}
          \left|\min_{i \in \alpha} (\tilde{G}^i(s))\right|\right)$$
-     (, `wildBootstrapMaxStat`), wired directly to `wildBootstrapField`, and
+     (`wildBootstrapMaxStat`), wired directly to `wildBootstrapField`, and
    * the stochastic i.i.d. Rademacher multiplier measure (`rademacherSeqMeasure`), almost-sure
      $\{-1, 1\}^n$ support (`ae_rademacherSeqMeasure_eq_one_or_neg_one`), negation invariance
      (`rademacherSeqMeasure_map_neg`), distributional symmetry of $\tilde{G}$
@@ -123,17 +123,17 @@ matrix inverse square roots (`Matrix.posDefInvSqrt`), sample standard deviations
 
 ## Source correspondence
 
-* Section 3.1 (, , lines 285–301 of `JASA-template.tex`):
+* Section 3.1 (lines 285–301 of `JASA-template.tex`):
   `SpatialLinearModel`, `withCov`, `response`, `glsInfo`, `glsDispersion`, `glsBetaHat`,
   `targetField`, `contrastEst`, `contrastVariance`, `contrastStdError`, `integral_contrastEst`,
   `variance_contrastEst`, `shared`, `glsBetaHat_shared_eq`.
-* Section 3.2 (, , lines 310–326 of `JASA-template.tex`):
+* Section 3.2 (lines 310–326 of `JASA-template.tex`):
   `whitenedResidual`, `whitenedResidual_response_eq`, `wildBootstrapSample`, `wildBootstrapStd`,
   `wildBootstrapStd_pos_of_exists_ne`, `wildBootstrapField`, `wildBootstrapField_neg`,
   `wildBootstrapCtsField`, `wildBootstrapMaxStat`, `rademacherSeqMeasure`,
   `wildBootstrapField_neg_symmetric_measure`, `integral_unnormalizedWildBootstrap_rademacher`,
   `variance_unnormalizedWildBootstrap_rademacher`.
-* Section 4.1 (, lines 338–353 of `JASA-template.tex`):
+* Section 4.1 (lines 338–353 of `JASA-template.tex`):
   `locationModel`, `targetField_locationModel`, `contrastEst_locationModel`,
   `contrastVariance_locationModel`, `contrastStdError_locationModel`,
   `contrastStdError_locationModel_unit`.
@@ -152,7 +152,7 @@ section LinearModelSpecification
 
 variable {ι S : Type*} {n p : ℕ}
 
-/-- **Section 3.1 Spatially-Varying Linear Model (, lines 286–295).**
+/-- **Section 3.1 Spatially-Varying Linear Model (lines 286–295).**
 For each study condition $i \in \mathcal{M}$ and spatial location $s \in S$:
 * `X i` is the $n \times p$ design matrix $X^i$,
 * `β i s` is the $p \times 1$ regression parameter vector $\beta^i(s)$,
@@ -171,7 +171,7 @@ structure SpatialLinearModel (ι S : Type*) (n p : ℕ) where
 namespace SpatialLinearModel
 
 /-- The spatially-varying Linear Model response vector
-$Y^i(s) = X^i \beta^i(s) + \epsilon^i(s)$ (, line 287). -/
+$Y^i(s) = X^i \beta^i(s) + \epsilon^i(s)$ (line 287). -/
 def response (M : SpatialLinearModel ι S n p) (ε : ι → S → Fin n → ℝ) (i : ι) (s : S) :
     Fin n → ℝ :=
   M.X i *ᵥ M.β i s + ε i s
@@ -188,8 +188,7 @@ noncomputable def glsInfo (M : SpatialLinearModel ι S n p) (i : ι) (s : S) :
 
 /-- Definitional unfolding of `SpatialLinearModel.glsInfo`. -/
 theorem glsInfo_def (M : SpatialLinearModel ι S n p) (i : ι) (s : S) :
-    M.glsInfo i s = (M.X i)ᵀ * (M.Sigma i s)⁻¹ * M.X i := by
-  rfl
+    M.glsInfo i s = (M.X i)ᵀ * (M.Sigma i s)⁻¹ * M.X i := by rfl
 
 /-- The $p \times p$ GLS dispersion matrix $(X^{i'} \Sigma^i(s)^{-1} X^i)^{-1}$, defined via
 canonical `ProbabilityTheory.glsDispersionMatrix`. -/
@@ -199,8 +198,7 @@ noncomputable def glsDispersion (M : SpatialLinearModel ι S n p) (i : ι) (s : 
 
 /-- Definitional unfolding of `SpatialLinearModel.glsDispersion`. -/
 theorem glsDispersion_def (M : SpatialLinearModel ι S n p) (i : ι) (s : S) :
-    M.glsDispersion i s = (M.glsInfo i s)⁻¹ := by
-  rfl
+    M.glsDispersion i s = (M.glsInfo i s)⁻¹ := by rfl
 
 /-- The $p \times n$ GLS projection matrix
 $(X^{i'} \Sigma^i(s)^{-1} X^i)^{-1} X^{i'} \Sigma^i(s)^{-1}$. -/
@@ -245,7 +243,7 @@ noncomputable def glsBetaHat (M : SpatialLinearModel ι S n p) (Y : ι → S →
 theorem glsBetaHat_eq_glsProj_mulVec (M : SpatialLinearModel ι S n p) (Y : ι → S → Fin n → ℝ)
     (i : ι) (s : S) :
     M.glsBetaHat Y i s = M.glsProj i s *ᵥ Y i s := by
-  rw [glsBetaHat, ProbabilityTheory.glsEstimator_def, glsProj_def, glsDispersion,
+  rw [glsBetaHat, ProbabilityTheory.glsEstimator_def, glsProj_def M i s, glsDispersion,
     Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
 
 /-- The target contrast function $\mu^i(s) = {L^i}' \beta^i(s)$ (line 293). -/

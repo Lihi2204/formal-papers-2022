@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph McDonald, Katalin Bimbó,
-   "Topological duality for orthomodular lattices", arXiv:2208.07430,
+   "Topological duality for orthomodular lattices", arXiv:2208.07430v2,
    https://arxiv.org/abs/2208.07430. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2208_07430.Representation
 # Algebraic and Topological Semantics for Quantum Logic
 
 This module formalizes Section 5 of Joseph McDonald and Katalin Bimbó, *"Topological duality for
-orthomodular lattices"* (`arXiv:2208.07430`), under standard Lean axioms.
+orthomodular lattices"* (`arXiv:2208.07430v2`), under standard Lean axioms.
 
 Subsection 5.1 introduces the propositional language $\mathcal{L}_{\mathcal{Q}}$ over a countable
 set of propositional variables $\mathit{Var}$ with grammar
@@ -34,39 +34,39 @@ completeness for $\mathcal{Q}$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2208.07430».PropVar`, `Papers.«arxiv-2208.07430».QFormula`,
-  `Papers.«arxiv-2208.07430».QFormula.verum`, `Papers.«arxiv-2208.07430».QFormula.disj`:
+- `Papers.arxiv_2208_07430.PropVar`, `Papers.arxiv_2208_07430.QFormula`,
+  `Papers.arxiv_2208_07430.QFormula.verum`, `Papers.arxiv_2208_07430.QFormula.disj`:
   propositional variables and formulas of $\mathcal{L}_{\mathcal{Q}}$, together with derived
   verum $\neg F$ and De Morgan disjunction $\neg(\neg\alpha \wedge \neg\beta)$.
-- `Papers.«arxiv-2208.07430».QDerivesRaw`, `Papers.«arxiv-2208.07430».QDerives`: the verbatim
+- `Papers.arxiv_2208_07430.QDerivesRaw`, `Papers.arxiv_2208_07430.QDerives`: the verbatim
   10-clause binary provability relation of Definition 5.2 and the repaired binary provability
   relation adjoining the non-contradiction axiom $\alpha \wedge \neg\alpha \vdash_{\mathcal{Q}} F$.
-- `Papers.«arxiv-2208.07430».evalAlg`, `Papers.«arxiv-2208.07430».AlgEntails`: recursive algebraic
+- `Papers.arxiv_2208_07430.evalAlg`, `Papers.arxiv_2208_07430.AlgEntails`: recursive algebraic
   valuations and algebraic semantic consequence $\alpha \models_{\mathbb{OML}_0} \beta$.
-- `Papers.«arxiv-2208.07430».KleeneChain3`,
-  `Papers.«arxiv-2208.07430».algEntails_var_conj_neg_falsum`,
-  `Papers.«arxiv-2208.07430».topEntails_var_conj_neg_falsum`,
-  `Papers.«arxiv-2208.07430».not_qDerivesRaw_var_conj_neg_falsum`,
-  `Papers.«arxiv-2208.07430».not_forall_algEntails_imp_qDerivesRaw`,
-  `Papers.«arxiv-2208.07430».not_forall_topEntails_imp_qDerivesRaw`: the 3-element Kleene chain
+- `Papers.arxiv_2208_07430.KleeneChain3`,
+  `Papers.arxiv_2208_07430.algEntails_var_conj_neg_falsum`,
+  `Papers.arxiv_2208_07430.topEntails_var_conj_neg_falsum`,
+  `Papers.arxiv_2208_07430.not_qDerivesRaw_var_conj_neg_falsum`,
+  `Papers.arxiv_2208_07430.not_forall_algEntails_imp_qDerivesRaw`,
+  `Papers.arxiv_2208_07430.not_forall_topEntails_imp_qDerivesRaw`: the 3-element Kleene chain
   witnessing that $\alpha \wedge \neg\alpha \vdash_{\mathcal{Q}} F$ is unprovable in `QDerivesRaw`.
-- `Papers.«arxiv-2208.07430».QEquiv`, `Papers.«arxiv-2208.07430».qEquivSetoid`,
-  `Papers.«arxiv-2208.07430».LindenbaumQ`,
-  `Papers.«arxiv-2208.07430».instComplOrthomodularLatticeLindenbaumQ`: the Lindenbaum orthomodular
+- `Papers.arxiv_2208_07430.QEquiv`, `Papers.arxiv_2208_07430.qEquivSetoid`,
+  `Papers.arxiv_2208_07430.LindenbaumQ`,
+  `Papers.arxiv_2208_07430.instComplOrthomodularLatticeLindenbaumQ`: the Lindenbaum orthomodular
   lattice $\mathfrak{A}_{\mathcal{Q}}$ of $\mathcal{Q}$.
-- `Papers.«arxiv-2208.07430».qDerives_iff_algEntails`: algebraic soundness and completeness
+- `Papers.arxiv_2208_07430.qDerives_iff_algEntails`: algebraic soundness and completeness
   $\alpha \vdash_{\mathcal{Q}} \beta \Leftrightarrow \alpha \models_{\mathbb{OML}_0} \beta$ across
   every universe level.
-- `Papers.«arxiv-2208.07430».evalTop`, `Papers.«arxiv-2208.07430».TopEntails`: recursive
+- `Papers.arxiv_2208_07430.evalTop`, `Papers.arxiv_2208_07430.TopEntails`: recursive
   topological valuations into $\mathcal{CO}(\mathcal{X})^\dagger$ and topological semantic
   consequence $\alpha \models_{\mathbb{OMS}_0} \beta$.
-- `Papers.«arxiv-2208.07430».algEntails_iff_topEntails`,
-  `Papers.«arxiv-2208.07430».qDerives_iff_topEntails`: unconditional equivalence
+- `Papers.arxiv_2208_07430.algEntails_iff_topEntails`,
+  `Papers.arxiv_2208_07430.qDerives_iff_topEntails`: unconditional equivalence
   $\alpha \models_{\mathbb{OML}_0} \beta \Leftrightarrow \alpha \models_{\mathbb{OMS}_0} \beta$
   and topological soundness and completeness
   $\alpha \vdash_{\mathcal{Q}} \beta \Leftrightarrow \alpha \models_{\mathbb{OMS}_0} \beta$.
-- `Papers.«arxiv-2208.07430».not_qDerives_distrib`,
-  `Papers.«arxiv-2208.07430».exists_hilbertLp_valuation_not_distrib`: failure of the distributive
+- `Papers.arxiv_2208_07430.not_qDerives_distrib`,
+  `Papers.arxiv_2208_07430.exists_hilbertLp_valuation_not_distrib`: failure of the distributive
   entailment $p_0 \wedge (p_1 \vee p_2) \vdash_{\mathcal{Q}} (p_0 \wedge p_1) \vee (p_0 \wedge p_2)$
   in $\mathcal{Q}$, witnessed both in $\mathrm{OML}_6$ and in the closed-subspace lattice of
   $\ell^2(\mathbb{N}, \mathbb{C})$.
@@ -88,7 +88,7 @@ completeness for $\mathcal{Q}$.
   `algEntails_iff_topEntails`, `qDerives_iff_topEntails`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_07430
 
@@ -120,19 +120,19 @@ namespace QFormula
 instance instInhabited : Inhabited QFormula := ⟨.falsum⟩
 
 /-- Verum constant $T := \neg F$ in $\mathcal{L}_{\mathcal{Q}}$. -/
-def verum : QFormula := .neg .falsum
+@[expose] def verum : QFormula := .neg .falsum
 /-- Definitional unfolding of `QFormula.verum`. -/
 lemma verum_def : verum = .neg .falsum := rfl
 
 /-- De Morgan disjunction $\alpha \vee \beta := \neg(\neg\alpha \wedge \neg\beta)$ in
 $\mathcal{L}_{\mathcal{Q}}$. -/
-def disj (α β : QFormula) : QFormula := .neg (.conj (.neg α) (.neg β))
+@[expose] def disj (α β : QFormula) : QFormula := .neg (.conj (.neg α) (.neg β))
 /-- Definitional unfolding of `QFormula.disj`. -/
 lemma disj_def (α β : QFormula) : α.disj β = .neg (.conj (.neg α) (.neg β)) := rfl
 
 /-- Connective complexity (number of unary and binary connectives) of an
 $\mathcal{L}_{\mathcal{Q}}$-formula. -/
-def complexity : QFormula → ℕ
+@[expose] def complexity : QFormula → ℕ
   | .falsum => 0
   | .var _ => 0
   | .neg α => α.complexity + 1
@@ -150,7 +150,7 @@ def complexity : QFormula → ℕ
 
 /-- Syntactic predicate holding for formulas of $\mathcal{L}_{\mathcal{Q}}$ in which `falsum` does
 not occur. -/
-def IsFalsumFree : QFormula → Prop
+@[expose] def IsFalsumFree : QFormula → Prop
   | .falsum => False
   | .var _ => True
   | .neg α => α.IsFalsumFree
@@ -319,7 +319,7 @@ end QDerives
 /-- Recursive extension
 $\widehat{v_{\mathfrak{A}}} \colon \mathcal{L}_{\mathcal{Q}} \to \mathfrak{A}$ of an atomic
 valuation $v \colon \mathit{Var} \to A$ into an orthomodular lattice $A$. -/
-def evalAlg {A : Type*} [ComplOrthomodularLattice A] (v : ℕ → A) : QFormula → A
+@[expose] def evalAlg {A : Type*} [ComplOrthomodularLattice A] (v : ℕ → A) : QFormula → A
   | .falsum => ⊥
   | .var i => v i
   | .neg α => (evalAlg v α)ᶜ
@@ -352,7 +352,7 @@ def evalAlg {A : Type*} [ComplOrthomodularLattice A] (v : ℕ → A) : QFormula 
 /-- Algebraic semantic consequence $\alpha \models_{\mathbb{OML}_0} \beta$: for every orthomodular
 lattice $A$ (in universe `u`) and every atomic valuation $v \colon \mathit{Var} \to A$,
 $\widehat{v}(\alpha) \leq \widehat{v}(\beta)$. -/
-def AlgEntails (α β : QFormula) : Prop :=
+@[expose] def AlgEntails (α β : QFormula) : Prop :=
   ∀ (A : Type u) [ComplOrthomodularLattice A] (v : ℕ → A), evalAlg v α ≤ evalAlg v β
 
 /-- Definitional unfolding of `AlgEntails`. -/
@@ -446,13 +446,13 @@ instance instFintype : Fintype KleeneChain3 where
 @[simp] theorem card_eq_three : Fintype.card KleeneChain3 = 3 := rfl
 
 /-- Rank embedding `KleeneChain3 → Fin 3` determining the chain order $0 < m < 1$. -/
-def toFin3 : KleeneChain3 → Fin 3
+@[expose] def toFin3 : KleeneChain3 → Fin 3
   | .zero => 0
   | .mid => 1
   | .one => 2
 
 /-- De Morgan / Kleene involution on `KleeneChain3` fixing `mid` and swapping `zero` and `one`. -/
-def inv : KleeneChain3 → KleeneChain3
+@[expose] def inv : KleeneChain3 → KleeneChain3
   | .zero => .one
   | .mid => .mid
   | .one => .zero
@@ -487,7 +487,7 @@ instance instDecidableLE : DecidableLE KleeneChain3 :=
   fun x y ↦ inferInstanceAs (Decidable (toFin3 x ≤ toFin3 y))
 
 /-- Recursive evaluation of $\mathcal{L}_{\mathcal{Q}}$-formulas in `KleeneChain3`. -/
-def eval (v : ℕ → KleeneChain3) : QFormula → KleeneChain3
+@[expose] def eval (v : ℕ → KleeneChain3) : QFormula → KleeneChain3
   | .falsum => .zero
   | .var i => v i
   | .neg α => inv (eval v α)
@@ -592,12 +592,12 @@ theorem not_forall_algEntails_imp_qDerivesRaw :
 /-- Provable equivalence relation $\alpha \equiv_{\mathcal{Q}} \beta$ on
 $\mathcal{L}_{\mathcal{Q}}$-formulas, holding iff $\alpha \vdash_{\mathcal{Q}} \beta$ and
 $\beta \vdash_{\mathcal{Q}} \alpha$. -/
-def QEquiv (α β : QFormula) : Prop := QDerives α β ∧ QDerives β α
+@[expose] def QEquiv (α β : QFormula) : Prop := QDerives α β ∧ QDerives β α
 
 /-- Definitional unfolding of `QEquiv`. -/
 lemma qEquiv_def (α β : QFormula) : QEquiv α β = (QDerives α β ∧ QDerives β α) := rfl
 /-- Equivalence unpacking `QEquiv α β`. -/
-@[simp, grind =] lemma qEquiv_iff {α β : QFormula} :
+@[grind =] lemma qEquiv_iff {α β : QFormula} :
     QEquiv α β ↔ QDerives α β ∧ QDerives β α := Iff.rfl
 
 namespace QEquiv
@@ -624,19 +624,19 @@ theorem conj {α₁ α₂ β₁ β₂ : QFormula} (hα : QEquiv α₁ α₂) (h�
 end QEquiv
 
 /-- Setoid packaging provable equivalence $\equiv_{\mathcal{Q}}$ on `QFormula`. -/
-def qEquivSetoid : Setoid QFormula where
+@[expose] def qEquivSetoid : Setoid QFormula where
   r := QEquiv
   iseqv := ⟨QEquiv.refl, QEquiv.symm, QEquiv.trans⟩
 
 /-- Carrier of the Lindenbaum algebra $\mathfrak{A}_{\mathcal{Q}} =
 \mathcal{L}_{\mathcal{Q}} / {\equiv_{\mathcal{Q}}}$ of the quantum logic $\mathcal{Q}$. -/
-def LindenbaumQ : Type := Quotient qEquivSetoid
+@[expose] def LindenbaumQ : Type := Quotient qEquivSetoid
 
 namespace LindenbaumQ
 
 /-- Equivalence class $[\alpha] \in \mathfrak{A}_{\mathcal{Q}}$ of a formula
 $\alpha \in \mathcal{L}_{\mathcal{Q}}$. -/
-def mk (α : QFormula) : LindenbaumQ := Quotient.mk qEquivSetoid α
+@[expose] def mk (α : QFormula) : LindenbaumQ := Quotient.mk qEquivSetoid α
 
 /-- Equality of equivalence classes in `LindenbaumQ` reduces to `QEquiv`. -/
 @[simp] theorem mk_eq_mk_iff {α β : QFormula} : mk α = mk β ↔ QEquiv α β :=
@@ -726,7 +726,7 @@ theorem eq_of_le_of_compl_inf_eq_bot (x y : LindenbaumQ) (hle : x ≤ y) (hbot :
   exact mk_eq_mk_iff.mpr ⟨hle, .orthomodular_rule hle hbot'⟩
 
 /-- Canonical atomic valuation $v_{\mathfrak{A}_{\mathcal{Q}}}(p_i) := [p_i]$ into `LindenbaumQ`. -/
-def canonicalVal (i : ℕ) : LindenbaumQ := mk (.var i)
+@[expose] def canonicalVal (i : ℕ) : LindenbaumQ := mk (.var i)
 
 /-- Definitional unfolding of `LindenbaumQ.canonicalVal`. -/
 @[simp, grind =] lemma canonicalVal_apply (i : ℕ) : canonicalVal i = mk (.var i) := rfl
@@ -843,7 +843,7 @@ theorem algEntails_univ_iff {α β : QFormula} : AlgEntails.{u} α β ↔ AlgEnt
 $\widehat{v_{\mathcal{X}}} \colon \mathcal{L}_{\mathcal{Q}} \to \mathcal{CO}(\mathcal{X})^\dagger$
 of a topological atomic valuation $v \colon \mathit{Var} \to \mathrm{ClopenOrthoStable}\ X$ on an
 orthomodular space $X$. -/
-def evalTop {X : Type*} [TopologicalSpace X] [OrthomodularSpace X]
+@[expose] def evalTop {X : Type*} [TopologicalSpace X] [OrthomodularSpace X]
     (v : ℕ → ClopenOrthoStable X) : QFormula → ClopenOrthoStable X
   | .falsum => ⟨{⊤}, isClopenOrthoStable_singleton_top⟩
   | .var i => v i
@@ -927,7 +927,7 @@ theorem evalTop_repClopen_comp {A : Type*} [ComplOrthomodularLattice A] (v : ℕ
 orthomodular space $X$ (in universe `u`) and every atomic valuation
 $v \colon \mathit{Var} \to \mathrm{ClopenOrthoStable}\ X$,
 $\widehat{v}(\alpha) \subseteq \widehat{v}(\beta)$. -/
-def TopEntails (α β : QFormula) : Prop :=
+@[expose] def TopEntails (α β : QFormula) : Prop :=
   ∀ (X : Type u) [TopologicalSpace X] [OrthomodularSpace X] (v : ℕ → ClopenOrthoStable X),
     (evalTop v α : Set X) ⊆ (evalTop v β : Set X)
 
@@ -1020,7 +1020,7 @@ theorem topEntails_univ_iff {α β : QFormula} : TopEntails.{u} α β ↔ TopEnt
 
 /-- Atomic valuation on `LatticeOML6` refuting the distributive entailment
 $p_0 \wedge (p_1 \vee p_2) \vdash_{\mathcal{Q}} (p_0 \wedge p_1) \vee (p_0 \wedge p_2)$. -/
-def oml6NonDistribVal : ℕ → LatticeOML6
+@[expose] def oml6NonDistribVal : ℕ → LatticeOML6
   | 0 => .a
   | 1 => .b
   | _ => .negB

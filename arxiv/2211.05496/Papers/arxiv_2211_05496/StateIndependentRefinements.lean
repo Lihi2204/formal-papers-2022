@@ -21,8 +21,8 @@ import Mathlib.Probability.Independence.Integration
 
 This module develops the $\Delta T$-independent prefactor separation, asymptotic $\Delta T \to 0^+$
 and $q \to \infty$ limits, the sharpened inner-product convergence bounds for centered independent
-perturbations, the Erratum 3 moment-order counterexample, and a joint-hypothesis realizability
-witness for state-independent stochastic parareal (arXiv:2211.05496).
+perturbations, the moment-order counterexample at `rMax = 1`, and a joint-hypothesis
+realizability witness for state-independent stochastic parareal (arXiv:2211.05496).
 
 ## Main declarations
 
@@ -35,8 +35,8 @@ witness for state-independent stochastic parareal (arXiv:2211.05496).
   `Papers.arxiv_2211_05496.tendsto_linearBound_nhdsWithin_zero`: vanishing as
   $\Delta T \to 0^+$ when $q > 0$.
 - `Papers.arxiv_2211_05496.le_spararealConstLambda_zero`,
-  `Papers.arxiv_2211_05496.exists_erratum5_q_eq_zero`: Erratum 5 lower bound
-  $\Lambda \ge C_2^2 > 0$ at $q = 0$.
+  `Papers.arxiv_2211_05496.exists_erratum5_q_eq_zero`: lower bound $\Lambda \ge C_2^2 > 0$ at
+  $q = 0$.
 - `Papers.arxiv_2211_05496.tendsto_spararealConstLambda_q_atTop`,
   `Papers.arxiv_2211_05496.tendsto_doubleRecBound_q_atTop`,
   `Papers.arxiv_2211_05496.tendsto_linearBound_q_atTop`: deterministic recovery as $q \to \infty$
@@ -46,36 +46,36 @@ witness for state-independent stochastic parareal (arXiv:2211.05496).
   `Papers.arxiv_2211_05496.linear_bound_centered_inner`: sharpened superlinear and linear error
   bounds for centered independent noise in inner product spaces.
 - `Papers.arxiv_2211_05496.exists_counterexample_stateIndep_rMax_one`,
-  `Papers.arxiv_2211_05496.exists_witness_stateIndependent`: Erratum 3 counterexample at
+  `Papers.arxiv_2211_05496.exists_witness_stateIndependent`: moment-order counterexample at
   `rMax = 1` and active joint-hypothesis witness.
 
 ## Source correspondence
 
-- ,  (`4_Convergence.tex:167–175`):
+- Remark 4.9 and Eq. (4.16) (`4_Convergence.tex:167–175`):
   `looseBoundCoeff`, `loose_superlinear_bound`, `looseLinearBoundCoeff`, `loose_linear_bound`.
-- Asymptotic $\Delta T \to 0^+$ remark (`4_Convergence.tex:177–180`):
+- Remark 4.10, asymptotic $\Delta T \to 0^+$ (`4_Convergence.tex:177–180`):
   `tendsto_spararealConstLambda_nhdsWithin_zero`, `tendsto_doubleRecBound_nhdsWithin_zero`,
   `tendsto_linearBound_nhdsWithin_zero`, `le_spararealConstLambda_zero`,
   `exists_erratum5_q_eq_zero`.
-- Asymptotic $q \to \infty$ remark (`4_Convergence.tex:182–186`):
+- Remark 4.11, asymptotic $q \to \infty$ (`4_Convergence.tex:182–186`):
   `tendsto_spararealConstLambda_q_atTop`, `tendsto_doubleRecBound_q_atTop`,
   `tendsto_linearBound_q_atTop`.
-- Centered inner-product / $L^2$ remark (`4_Convergence.tex:188–195`):
+- Remark 4.12, centered inner-product / $L^2$ (`4_Convergence.tex:188–195`):
   `mse_spararealIter_succ_succ_centered_inner_le`, `superlinear_bound_centered_inner`,
   `linear_bound_centered_inner`.
 
 ## Formalization notes
 
-- **Moment-order guard (, `4_Convergence.tex:68–71, 89–96, 122,
-  137–144`)**: `exists_counterexample_stateIndep_rMax_one` shows `rMax = 1` admits finite $L^1$
-  noise with divergent $L^2$ moments.
-- **Small-step limit (`4_Convergence.tex:177–180`)**: the remark that both bounds vanish as
-  $\Delta T \to 0^+$ holds iff $q > 0$; at $q = 0$, $\Lambda \ge C_2^2 > 0$, proved in
+- **Moment-order guard (Assumption 4.4, `4_Convergence.tex:68–71, 89–96, 122, 137–144`)**:
+  `exists_counterexample_stateIndep_rMax_one` shows `rMax = 1` admits finite $L^1$ noise with
+  divergent $L^2$ moments.
+- **Small-step limit (Remark 4.10, `4_Convergence.tex:177–180`)**: the remark that both bounds
+  vanish as $\Delta T \to 0^+$ holds iff $q > 0$; at $q = 0$, $\Lambda \ge C_2^2 > 0$, proved in
   `le_spararealConstLambda_zero` and `exists_erratum5_q_eq_zero`. See
   `Papers/arxiv_2211_05496/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -103,7 +103,7 @@ lemma looseBoundCoeff_def (e₀ C₁ L_G C₂ : ℝ) (k n : ℕ) :
           (∑ ℓ ∈ Finset.Iic (n - k), (Nat.choose (ℓ + k - 1) ℓ : ℝ) * (3 * L_G ^ 2) ^ ℓ) +
         (3 * C₂ ^ 2) * ∑ j ∈ Finset.Iic (k - 2), ∑ ℓ ∈ Finset.Iic (n - (j + 1)),
           (Nat.choose (ℓ + j) ℓ : ℝ) * (3 * C₁ ^ 2) ^ j * (3 * L_G ^ 2) ^ ℓ :=
-  rfl
+  by rfl
 
 private lemma spararealConstA_eq_mul_pow {C₁ ΔT : ℝ} (hΔT : ΔT ≠ 0) (p : ℕ) :
     spararealConstA C₁ ΔT p = C₁ ^ 2 * (2 * ΔT + 1) * ΔT ^ (2 * p + 1) := by
@@ -289,7 +289,7 @@ lemma looseLinearBoundCoeff_def (e₀ C₁ C₂ B₀ : ℝ) (k : ℕ) :
     looseLinearBoundCoeff e₀ C₁ C₂ B₀ k =
       e₀ * (3 * C₁ ^ 2 / (1 - B₀)) ^ k +
         (3 * C₂ ^ 2 / (1 - B₀)) * ∑ j ∈ Finset.range (k - 1), (3 * C₁ ^ 2 / (1 - B₀)) ^ j :=
-  rfl
+  by rfl
 
 /-- Companion linear-bound prefactor separation: whenever `spararealConstB L_G ΔT ≤ B₀` with
 $B_0 < 1$ and $\Delta T \le 1$ (with $\Delta T > 0$ from `hDefect`), for all $k \ge 1$,
@@ -548,7 +548,7 @@ theorem exists_erratum5_q_eq_zero :
     have hsum_ge : 1 ≤ ∑ j ∈ Finset.range (2 - 1), ∑ ℓ ∈ Finset.range (3 - j),
         (Nat.choose (ℓ + j) ℓ : ℝ) * spararealConstA C₁ ΔT p ^ j *
           spararealConstB L_G ΔT ^ ℓ := by
-      have hsub : 2 - 1 = 1 := rfl
+      have hsub : 2 - 1 = 1 := by rfl
       rw [hsub, Finset.sum_range_one, Nat.sub_zero]
       have hpos : 0 ≤ ∑ ℓ ∈ Finset.range 3,
           (Nat.choose (ℓ + 0) ℓ : ℝ) * spararealConstA C₁ ΔT p ^ 0 *
@@ -1242,7 +1242,7 @@ theorem linear_bound_centered_inner {Ω E : Type*} [MeasurableSpace Ω] {P : Mea
 
 end CenteredInnerProductRefinement
 
-/-! ### 3. Erratum 3 Counterexample and Joint-Hypothesis Witness -/
+/-! ### 3. Moment-Order Counterexample and Joint-Hypothesis Witness -/
 
 section CounterexampleAndWitness
 

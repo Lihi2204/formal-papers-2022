@@ -11,16 +11,18 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.Gradient.Basic
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
-public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.Probability.Independence.Integration
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Probability.Independence.Basic
 
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Probability.Independence.Integration
 
 /-!
 # Algebraic, Analytic, and Probabilistic Preliminaries for Buffered Asynchronous FL
@@ -63,7 +65,7 @@ Aggregation* (`arXiv:2210.01161v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Topology ENNReal

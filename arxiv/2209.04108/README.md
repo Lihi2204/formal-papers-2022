@@ -4,7 +4,7 @@
 
 The following minor typographic discrepancies appear in the compiled LaTeX source
 (`A354169_11.tex`, `arXiv:2209.04108v1`) and are documented with Lean 4 counterexamples
-and amended statements in `Papers/arxiv-2209.04108/`:
+and amended statements in `Papers/arxiv_2209_04108/`:
 
 ### 1. Theorem 6.1 (atoms of type `U`, lines 1093–1095): exponent `r` for `k ≥ 4`, `s = 7` at `k = 1`, `a(n + 2)`/`a(n + 3)`, and `u`
 
@@ -17,10 +17,16 @@ and amended statements in `Papers/arxiv-2209.04108/`:
   1. While `r = 2 μ(k + 1) - 1` holds for `k ∈ {1, 2, 3}` (giving `r = 3, 5, 7`, which matches the
      paper's own worked example `a(45) = 2^{15} + 2^7` for `k = 3` on line 1101), for all `k ≥ 4`
      the exponent `r` is `4 μ(k + 1) - 1` (giving `r = 23, 31, 47, 63, ...` for `k = 4, 5, 6, 7, ...`).
-     In `U(k)` for `k ≥ 4`, the bit `r` comes from the fifth term of `X(k)` (`[x, 8x + 6]` where
-     `x = μ(k - 1) - 1`), and `x = μ(k - 1) - 1 = μ(k + 1) / 2 - 1` satisfies
-     `8x + 7 = 4 μ(k + 1) - 1`, whereas `2 μ(k + 1) - 1` is already occupied by the first term of
-     `V(k - 2, 0)` (or `V(0, 0)` for `k = 4`).
+     Since `μ(k + 1) = 2 μ(k - 1)` for `k ≥ 4`, the step preceding `n_U = 12 μ(k + 1) - 3` is
+     `n_U - 1 = 12 μ(k + 1) - 4 = 2 (12 μ(k - 1) - 2)`, so bit `r = 8 μ(k - 1) - 1 = 4 μ(k + 1) - 1`
+     is freed at `n_U - 1` from `a(12 μ(k - 1) - 2) = 2^{8 μ(k - 1) - 1}`, the second term of
+     `U(k - 2)`. For `k ≥ 10` (with `x = μ(k - 1) - 1`), `8x + 7 = 8 μ(k - 1) - 1 = 4 μ(k + 1) - 1`,
+     matching the next-term formula `[s, 8x + 7]` after `X(k)` in Theorem 6.2. Meanwhile,
+     `2 μ(k + 1) - 1` equals `s` for `k ∈ {4, 5}` (`11` and `15`) and `4 μ(k - 1) - 1` (already
+     used as the upper bit `r` of `U(k - 2)`) for `k ≥ 6`.
+     As a direct consequence (affecting Section 6.5, line 1213), `U(k)` has no point on the
+     `log₂ a(n) ≈ n / 6` line: for all `k ≥ 1`, `a(n)` lies on `n / 3` (`n / 3 ≤ log₂ a(n) < n / 3 + 1`)
+     and `a(n + 1), a(n + 2), a(n + 3)` lie on `2n / 3` (`atom_U_log_slope_bounds`).
   2. At `k = 1`, `s = 7` rather than `15` (`a(21) = 2^3 + 2^7 = 136`, matching Table 7 in the
      paper).
   3. The terms `a(n + 2)` and `a(n + 3)` are `2^{t + 1}` and `2^{t + 2}` (the source omits the
@@ -36,7 +42,8 @@ and amended statements in `Papers/arxiv-2209.04108/`:
   - `theorem_6_2_atom_U` (Lean identifier retains `6_2`) formalizes the amended formula with
     `r = if k ≤ 3 then 2 * muSeq (k + 1) - 1 else 4 * muSeq (k + 1) - 1`,
     `s = if k = 1 then 7 else if k % 2 = 0 then 11 else 15`, `a(n + 2) = 2^{t + 1}`,
-    `a(n + 3) = 2^{t + 2}`, and `u = 2 * muSeq (k + 3)`.
+    `a(n + 3) = 2^{t + 2}`, and `u = 2 * muSeq (k + 3)`, and `atom_U_log_slope_bounds` proves the
+    resulting `1/3` and `2/3` log-plot slopes for `U(k)`.
 
 ### 2. Theorem 6.2 (atoms of type `X`, lines 1117–1119): `a(n + 5) = [16x + 13]` and `a(n + 7) = [16x + 14]`
 
@@ -70,7 +77,9 @@ and amended statements in `Papers/arxiv-2209.04108/`:
   before `P_{XU}` is `1 = x^0` (not `x^{11}`), and at `k = 2` it is `x^{12}` (not `x^{23}`).
 - **Lean witness & repair (`Papers/arxiv_2209_04108/SubsidiarySequences.lean`)**:
   - `erratum_theorem_7_1_counterexample` proves that at `x = 1/2` (`|x| < 1`), the unamended
-    `k = 1` summand differs from the true `k = 1` block sum `((weightTwoBlockR 1).map (x ^ ·)).sum`.
+    `k = 1` summand differs from the true `k = 1` block sum `((weightTwoBlockR 1).map (x ^ ·)).sum`,
+    and `erratum_theorem_7_1_series_counterexample` proves that the full unamended infinite series
+    differs from `P(1/2) = ∑_{n=1}^{∞} (1/2)^{τ(n)}`.
   - `theorem_7_1_generating_function_real` and `theorem_7_1_generating_function_powerSeries`
     formalize the amended identity with exponent `12 * (2 ^ (k - 1) - 1)`.
 
@@ -106,7 +115,8 @@ the formalization proves:
 2. **Explicit Atom Spectra (Theorems 6.1–6.4, for `U`, `X`, `V`, and `W`)**:
    Exact closed-form exponent formulas for every term of `U(k)`, `X(k)`, `V(k, j)`, and `W(k, j)`,
    including the fifth-term recursion for `W(k, j)` and the two-line asymptotic log-plot behavior
-   (`log₂ a(n) ≈ n / 3` and `2n / 3`, with isolated points from `U(k)` and `X(k)` along `n / 6`).
+   (`log₂ a(n) ≈ n / 3` and `2n / 3`, with isolated points from `X(k)` at `a(n + 6)` along `n / 6`,
+   while all terms of `U(k)` lie on `n / 3` and `2n / 3`).
 3. **Generating Functions for Subsidiary Sequences (Theorem 7.1, Corollary 7.2, Corollary 7.3)**:
    Both formal power series (`PowerSeries ℤ`) and convergent real-analytic (`|x| < 1`) generating
    functions for `τ(n)` (`A354798`, indices of weight-`2` terms), `σ(n)` (`A354767`, indices of
@@ -120,17 +130,17 @@ and amended theorems.
 ## Module Structure
 
 All declarations are encapsulated inside `namespace Papers.arxiv_2209_04108.BinaryTwoUp` and
-re-exported by [Papers/arxiv_2209_04108.lean](Papers/arxiv_2209_04108/):
+organized across the modules under [Papers/arxiv_2209_04108/](Papers/arxiv_2209_04108/):
 
 | Paper Section / Result | Lean Module | Key Declarations |
 |---|---|---|
 | Section 1 & Definition 4 (`A354169`) | [Defs.lean](Papers/arxiv_2209_04108/Defs.lean) | `BinPerp`, `binaryTwoUp`, `binaryTwoUp_injective` |
 | Section 3.1–3.2 (Construction Log & Free Bits) | [Defs.lean](Papers/arxiv_2209_04108/Defs.lean) | `LogEntry`, `freeBitsAfter`, `nextExp`, `IsNewFreeSum` |
-| Section 3.3–3.5 (Atoms & Codes) | [Defs.lean](Papers/arxiv_2209_04108/Defs.lean) | `AtomType` (`T, U, V, W, X`), `IsAtomAt`, `MatchesAtomWord` |
+| Section 3.3 (Atoms & Codes) | [Defs.lean](Papers/arxiv_2209_04108/Defs.lean) | `AtomType` (`T, U, V, W, X`), `IsAtomAt`, `MatchesAtomWord` |
 | Section 1 & 4 (`A029744`) | [MuSeq.lean](Papers/arxiv_2209_04108/MuSeq.lean) | `muSeq`, `muSeq_add_two`, `muSeq_two_mul`, `muSeq_two_mul_add_one` |
-| Section 3.4 & 4.2 (Base Prefix `a(0)..a(96)`) | [BasePrefix.lean](Papers/arxiv_2209_04108/BasePrefix.lean) | `wordS`, `wordR`, `matchesAtomWord_wordPrefix_one`, `matchesAtomWord_wordPrefix_two` |
-| Section 3.4–3.5 (`V → VW`, `W → VW`, `XU → VWXU`) | [LocalRules.lean](Papers/arxiv_2209_04108/LocalRules.lean) | `local_six_to_VW`, `local_XU_to_VWXU`, `LocalBoundaryAt` |
+| Section 3.2–3.3 & 4.2 (Base Prefix `a(0)..a(96)`) | [BasePrefix.lean](Papers/arxiv_2209_04108/BasePrefix.lean) | `wordS`, `wordR`, `matchesAtomWord_wordPrefix_one`, `matchesAtomWord_wordPrefix_two` |
+| Section 4.1–4.2 & Appendix (`V → VW`, `W → VW`, `XU → VWXU`) | [LocalRules.lean](Papers/arxiv_2209_04108/LocalRules.lean) | `local_six_to_VW`, `local_XU_to_VWXU`, `LocalBoundaryAt` |
 | Theorem 4.1, Corollary 4.2, Section 5 | [MainTheorem.lean](Papers/arxiv_2209_04108/MainTheorem.lean) | `matchesAtomWord_wordPrefix`, `atomType`, `atomStart`, `cor1_weight_one_or_two`, `cor1_weight_two_odd`, `cor1_at_most_three_consecutive_weight_one` |
 | Section 6 (Block-Level Spectral Induction) | [BlockSpectra.lean](Papers/arxiv_2209_04108/BlockSpectra.lean) | `XUSpectrumAt`, `HalfBlockSpectra`, `BlockSpectra`, `blockSpectra` |
-| Theorems 6.1–6.4 (`U`, `X`, `V`, `W` Spectra) | [Spectra.lean](Papers/arxiv_2209_04108/Spectra.lean) | `theorem_6_2_atom_U`, `theorem_6_3_atom_X`, `theorem_6_4_atom_V_zero`, `theorem_6_4_atom_V_pos`, `theorem_6_5_fifth_term_origin`, `theorem_6_5_atom_W`, `atom_X_sixth_term_log_ratio` |
+| Theorems 6.1–6.4 (`U`, `X`, `V`, `W` Spectra) | [Spectra.lean](Papers/arxiv_2209_04108/Spectra.lean) | `theorem_6_2_atom_U`, `theorem_6_3_atom_X`, `theorem_6_4_atom_V_zero`, `theorem_6_4_atom_V_pos`, `theorem_6_5_fifth_term_origin`, `theorem_6_5_atom_W`, `atom_X_sixth_term_log_ratio`, `atom_U_log_slope_bounds` |
 | Section 7 (Theorem 7.1, Corollaries 7.2 & 7.3) | [SubsidiarySequences.lean](Papers/arxiv_2209_04108/SubsidiarySequences.lean) | `tauSeq`, `sigmaSeq`, `omegaSeq`, `wt2LowerExp`, `wt2UpperExp`, `theorem_7_1_generating_function_real`, `theorem_7_1_generating_function_powerSeries`, `corollary_7_2_weight_one_gf`, `corollary_7_3_weights_gf` |

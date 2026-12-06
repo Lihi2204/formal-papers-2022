@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Chuan-gang Kang, "Convergence rates of the
+   Kaczmarz-Tanabe method for linear systems", arXiv:2210.02602 (v1),
+   https://arxiv.org/abs/2210.02602. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Mathlib.Analysis.Matrix.Order
 public import Papers.arxiv_2210_02602.Defs
 
@@ -73,16 +82,16 @@ together with formal counterexamples for the unrestricted source claims.
 
 ## Source correspondence
 
-- `arXiv:2210.02602`
-  `Convergence_rates_of_the_Kaczmarz-Tanabe_method_for_linear_systems.tex` (arXiv:2210.02602v1):
-  - `\label{lemma1.1}`: `norm_kaczmarzIterMatrix_toEuclideanLin_eq_iff`,
+- `arXiv:2210.02602v1`
+  (`Convergence_rates_of_the_Kaczmarz-Tanabe_method_for_linear_systems.tex`):
+  - Lemma 1.1 (`L166`): `norm_kaczmarzIterMatrix_toEuclideanLin_eq_iff`,
     `norm_kaczmarzIterMatrix_toEuclideanLin_lt_of_not_mem_ker`,
     `kaczmarzIterMatrix_toEuclideanLin_eq_self_iff`.
-  - `\label{lemma.2}`: `l2_opNorm_kaczmarzIterMatrix_eq_one_of_rank_lt`.
-  - `\label{thm.tilde.Q}`: `l2_opNorm_kaczmarzTildeMatrix_lt_one`,
+  - Lemma 1.2 (`L168`): `l2_opNorm_kaczmarzIterMatrix_eq_one_of_rank_lt`.
+  - Theorem 1.3 (`L170`): `l2_opNorm_kaczmarzTildeMatrix_lt_one`,
     `norm_kaczmarzIterMatrix_le_l2_opNorm_kaczmarzTildeMatrix_mul`,
     `l2_opNorm_kaczmarzTildeMatrix_eq_sSup`.
-  - `\label{equality.result.1}`: `isUnit_one_sub_kaczmarzTildeMatrix`,
+  - Theorem 1.5 (`L183–184`): `isUnit_one_sub_kaczmarzTildeMatrix`,
     `one_sub_kaczmarzTildeMatrix_mul_pinv`,
     `inv_one_sub_kaczmarzTildeMatrix_mul_rowMatrix_mul_scaling_mul_rangeProj`,
     `inv_one_sub_kaczmarzTildeMatrix_mul_toEuclideanLin_of_mem_range`,
@@ -91,9 +100,9 @@ together with formal counterexamples for the unrestricted source claims.
     `inv_one_sub_kaczmarzTildeMatrix_mul_rowMatrix_mul_scaling_mul_self`,
     `isMinNormInverse_inv_one_sub_kaczmarzTildeMatrix_mul`,
     `isReflexiveInverse_inv_one_sub_kaczmarzTildeMatrix_mul`.
-  - `\label{Range_result}`: `kaczmarzStep_mem_kaczmarzAffineSubspace`,
+  - Lemma 1.6 (`L188–189`): `kaczmarzStep_mem_kaczmarzAffineSubspace`,
     `kaczmarzIter_mem_kaczmarzAffineSubspace`.
-  - `\label{theorem.refer}`: `kaczmarzIter_error_succ`,
+  - Theorem 1.7 (`L191–197`): `kaczmarzIter_error_succ`,
     `norm_kaczmarzStep_error_sq_eq_pinv_factor`,
     `row_mul_kaczmarzRowProj_eq_zero`,
     `exists_kaczmarzRowProj_pinv_norm_lt_pinv_norm`,
@@ -101,22 +110,21 @@ together with formal counterexamples for the unrestricted source claims.
     `kaczmarzIter_error_sq_eq_pinv_factor`,
     `inv_norm_rowVec_le_norm_errorProj_pinv`,
     `exists_errorProj_pinv_norm_lt_pinv_norm`.
-  - `\label{middle.formula}`, `\label{iterative.error.scheme}`, `\label{residue.1}`,
-    `\label{error.formula.2}`: `kaczmarzIterMatrix_toEuclideanLin_starProjection_ker`,
+  - Eqs. (9)–(11) (`L217–227`) and Eq. (21) (`L477–479`):
+    `kaczmarzIterMatrix_toEuclideanLin_starProjection_ker`,
     `kaczmarzIterMatrix_toEuclideanLin_pinv_of_mem_range`,
     `kaczmarzTanabeError_succ`, `kaczmarzTanabeError_succ_eq_iterMatrix`,
     `kaczmarzTanabePerturbedError_succ`, `kaczmarzTanabeResidual_succ`.
-  - `\label{range.result.2}`, `\label{Kernal.result.3}`, `\label{Range_result.3}`,
-    `\label{range.result4}`: `kaczmarzQStep_toEuclideanLin_eq_self_of_mem_ker`,
+  - Lemma 2.1 (`L229–231`), Corollary 2.2 (`L241–243`), Lemma 2.3 (`L245–246`),
+    Corollary 2.4 (`L258–260`): `kaczmarzQStep_toEuclideanLin_eq_self_of_mem_ker`,
     `kaczmarzQStep_transpose_toEuclideanLin_eq_self_of_mem_ker`,
     `kaczmarzRowMatrix_toEuclideanLin_eq_zero_of_mem_ker`,
     `kaczmarzIterMatrix_transpose_toEuclideanLin_eq_self_of_mem_ker`,
     `kaczmarzTanabeIter_mem_kaczmarzAffineSubspace`,
     `kaczmarzTanabeError_mem_orthogonal_ker`,
     `kaczmarzTanabePerturbedError_mem_orthogonal_ker`.
-  - Unnumbered complex Hermitian/skew-Hermitian lemma, `\label{antisymmetric.cor}`,
-    `\label{important.equality}`, `\label{kernal.space}`:
-    `inner_half_add_conjTranspose_eq_re`,
+  - Lemma 2.5 (`L262–267`), Corollary 2.6 (`L269–273`), Lemma 2.7 (`L274–279`),
+    Theorem 2.8 (`L288–289`): `inner_half_add_conjTranspose_eq_re`,
     `inner_half_sub_conjTranspose_eq_I_mul_im`,
     `exists_half_sub_conjTranspose_inner_ne_im`, `inner_skewSymm_self_eq_zero`,
     `kaczmarz_gram_skew_identity`,
@@ -125,7 +133,7 @@ together with formal counterexamples for the unrestricted source claims.
     `ker_sqrt_one_sub_kaczmarzIterMatrix_transpose_mul_self`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_02602
 
@@ -718,7 +726,9 @@ theorem kaczmarzIter_mem_kaczmarzAffineSubspace [NeZero m] (A : Matrix (Fin m) (
     (b : EuclideanSpace ℝ (Fin m)) (x₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
     (kaczmarzIter A) b x₀ k ∈ (kaczmarzAffineSubspace A) x₀ := by
   induction k with
-  | zero => exact (self_mem_kaczmarzAffineSubspace A) x₀
+  | zero =>
+    rw [kaczmarzIter_zero]
+    exact (self_mem_kaczmarzAffineSubspace A) x₀
   | succ k ih =>
     rw [kaczmarzIter_succ]
     exact kaczmarzStep_mem_kaczmarzAffineSubspace b _ ih
@@ -1220,7 +1230,9 @@ theorem kaczmarzTanabeIter_mem_kaczmarzAffineSubspace (A : Matrix (Fin m) (Fin n
     (b : EuclideanSpace ℝ (Fin m)) (y₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
     (kaczmarzTanabeIter A) b y₀ k ∈ (kaczmarzAffineSubspace A) y₀ := by
   induction k with
-  | zero => exact (self_mem_kaczmarzAffineSubspace A) y₀
+  | zero =>
+    rw [kaczmarzTanabeIter_zero]
+    exact (self_mem_kaczmarzAffineSubspace A) y₀
   | succ k ih =>
     rw [mem_kaczmarzAffineSubspace_iff] at ih ⊢
     rw [Submodule.mem_orthogonal] at ih ⊢

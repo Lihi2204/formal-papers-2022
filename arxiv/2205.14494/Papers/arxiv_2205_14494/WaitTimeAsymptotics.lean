@@ -84,7 +84,7 @@ Formalizes Section 5.1 (lines 556–572) of `arXiv:2205.14494`
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

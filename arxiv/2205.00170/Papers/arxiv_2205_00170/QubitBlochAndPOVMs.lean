@@ -53,7 +53,7 @@ Mechanics* (`arXiv:2205.00170v1`), under standard Lean axioms.
 
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped InnerProductSpace ComplexOrder Matrix
@@ -80,12 +80,14 @@ section QubitBlochReconstruction
 /-- Spectral $+1$-projector $\Pi_k^+ = \frac{1}{2}(\mathbf{1} + \sigma_k)$ of the $k$-th Pauli
 observable. -/
 def pauliPlusProj (k : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ := (1 / 2 : ℂ) • (1 + pauliVec k)
-lemma pauliPlusProj_def (k : Fin 3) : pauliPlusProj k = (1 / 2 : ℂ) • (1 + pauliVec k) := rfl
+lemma pauliPlusProj_def (k : Fin 3) : pauliPlusProj k = (1 / 2 : ℂ) • (1 + pauliVec k) := by
+  rfl
 
 /-- Spectral $-1$-projector $\Pi_k^- = \frac{1}{2}(\mathbf{1} - \sigma_k)$ of the $k$-th Pauli
 observable. -/
 def pauliMinusProj (k : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ := (1 / 2 : ℂ) • (1 - pauliVec k)
-lemma pauliMinusProj_def (k : Fin 3) : pauliMinusProj k = (1 / 2 : ℂ) • (1 - pauliVec k) := rfl
+lemma pauliMinusProj_def (k : Fin 3) : pauliMinusProj k = (1 / 2 : ℂ) • (1 - pauliVec k) := by
+  rfl
 
 lemma pauliPlusProj_isHermitian (k : Fin 3) : (pauliPlusProj k).IsHermitian := by
   rw [pauliPlusProj_def]
@@ -147,13 +149,13 @@ lemma pauliPlusProj_one_eq : pauliPlusProj 1 = qubitProj 3 := by
 def pauliTomogram (ρ : Matrix (Fin 2) (Fin 2) ℂ) (k : Fin 3) : ℂ :=
   (pauliPlusProj k * ρ).trace
 lemma pauliTomogram_def (ρ : Matrix (Fin 2) (Fin 2) ℂ) (k : Fin 3) :
-    pauliTomogram ρ k = (pauliPlusProj k * ρ).trace := rfl
+    pauliTomogram ρ k = (pauliPlusProj k * ρ).trace := by rfl
 
 /-- Real-valued Pauli tomogram $p_k(\rho) = \mathrm{Re}\,\mathrm{Tr}(\Pi_k^+ \rho)$. -/
 def pauliTomogramReal (ρ : Matrix (Fin 2) (Fin 2) ℂ) (k : Fin 3) : ℝ :=
   (pauliTomogram ρ k).re
 lemma pauliTomogramReal_def (ρ : Matrix (Fin 2) (Fin 2) ℂ) (k : Fin 3) :
-    pauliTomogramReal ρ k = (pauliTomogram ρ k).re := rfl
+    pauliTomogramReal ρ k = (pauliTomogram ρ k).re := by rfl
 lemma trace_pauliMinusProj_mul (ρ : Matrix (Fin 2) (Fin 2) ℂ) (hTr : ρ.trace = 1) (k : Fin 3) :
     (pauliMinusProj k * ρ).trace = 1 - pauliTomogram ρ k := by
   have hsub : pauliMinusProj k = 1 - pauliPlusProj k :=
@@ -233,7 +235,7 @@ def blochMatrix (p₁ p₂ p₃ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
 
 lemma blochMatrix_def (p₁ p₂ p₃ : ℝ) :
     blochMatrix p₁ p₂ p₃ = (1 / 2 : ℂ) • 1 + ((p₁ - 1 / 2 : ℝ) : ℂ) • sigma1 +
-      ((p₂ - 1 / 2 : ℝ) : ℂ) • sigma2 + ((p₃ - 1 / 2 : ℝ) : ℂ) • sigma3 := rfl
+      ((p₂ - 1 / 2 : ℝ) : ℂ) • sigma2 + ((p₃ - 1 / 2 : ℝ) : ℂ) • sigma3 := by rfl
 
 /-- Compatibility between `pauliVec` linear combinations and `TauCeti.pauli`. -/
 theorem sum_pauliVec_eq_tauCeti_pauli (x : Fin 3 → ℝ) :
@@ -449,7 +451,7 @@ def IsMutuallyUnbiased {n m : ℕ}
 lemma isMutuallyUnbiased_def {n m : ℕ}
     (B : Fin m → OrthonormalBasis (Fin n) ℂ (EuclideanSpace ℂ (Fin n))) :
     IsMutuallyUnbiased B =
-      (∀ r s : Fin m, r ≠ s → ∀ j k : Fin n, ‖⟪B r j, B s k⟫_ℂ‖ ^ 2 = (1 : ℝ) / n) := rfl
+      (∀ r s : Fin m, r ≠ s → ∀ j k : Fin n, ‖⟪B r j, B s k⟫_ℂ‖ ^ 2 = (1 : ℝ) / n) := by rfl
 
 @[simp, grind =]
 lemma isMutuallyUnbiased_iff {n m : ℕ}
@@ -572,9 +574,23 @@ lemma rankOneMatrix_pauliMUB_eq_qubitProj :
       rankOneMatrix (pauliMUB 0 1) (pauliMUB 0 1) = qubitProj 1 ∧
       rankOneMatrix (pauliMUB 1 0) (pauliMUB 1 0) = qubitProj 2 ∧
       rankOneMatrix (pauliMUB 2 0) (pauliMUB 2 0) = qubitProj 3 := by
+  have h0 : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = (2⁻¹ : ℂ) := by
+    rw [inv_sqrt_two_mul_self]; norm_num
+  have h1 : -((Real.sqrt 2 : ℂ)⁻¹ * (Complex.I * (Real.sqrt 2 : ℂ)⁻¹)) =
+      -Complex.I / 2 := by
+    rw [← mul_assoc, mul_comm _ Complex.I, mul_assoc, inv_sqrt_two_mul_self]; ring
+  have h2 : (Complex.I * (Real.sqrt 2 : ℂ)⁻¹) * (Real.sqrt 2 : ℂ)⁻¹ = Complex.I / 2 := by
+    rw [mul_assoc, inv_sqrt_two_mul_self]; ring
+  have h3 : -((Complex.I * (Real.sqrt 2 : ℂ)⁻¹) * (Complex.I * (Real.sqrt 2 : ℂ)⁻¹)) =
+      (2⁻¹ : ℂ) := by
+    ring_nf; rw [Complex.I_sq, inv_sqrt_two_sq]; norm_num
   simp only [pauliMUB_apply]
-  exact ⟨(qubitProj_eq_rankOneMatrix 0).symm, (qubitProj_eq_rankOneMatrix 1).symm,
-    (qubitProj_eq_rankOneMatrix 2).symm, (qubitProj_eq_rankOneMatrix 3).symm⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliMUBVec, rankOneMatrix_apply]
+  · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliMUBVec, rankOneMatrix_apply]
+  · ext i j; fin_cases i <;> fin_cases j <;> simp [pauliMUBVec, rankOneMatrix_apply, h0]
+  · ext i j; fin_cases i <;> fin_cases j <;>
+      simp [pauliMUBVec, rankOneMatrix_apply, h0, h1, h2, h3]
 
 end QubitMutuallyUnbiasedBases
 
@@ -587,7 +603,7 @@ def sicPOVM (a : Fin 4 → EuclideanSpace ℝ (Fin 3)) (j : Fin 4) : Matrix (Fin
   (1 / 4 : ℂ) • (1 + ∑ m : Fin 3, (a j m : ℂ) • pauliVec m)
 
 lemma sicPOVM_def (a : Fin 4 → EuclideanSpace ℝ (Fin 3)) (j : Fin 4) :
-    sicPOVM a j = (1 / 4 : ℂ) • (1 + ∑ m : Fin 3, (a j m : ℂ) • pauliVec m) := rfl
+    sicPOVM a j = (1 / 4 : ℂ) • (1 + ∑ m : Fin 3, (a j m : ℂ) • pauliVec m) := by rfl
 lemma sicPOVM_isHermitian (a : Fin 4 → EuclideanSpace ℝ (Fin 3)) (j : Fin 4) :
     (sicPOVM a j).IsHermitian := by
   rw [sicPOVM_def]
@@ -917,5 +933,9 @@ theorem linearIndependent_sicPOVM_tetrahedron : LinearIndependent ℂ (sicPOVM t
   linearIndependent_sicPOVM tetrahedronVecs inner_tetrahedronVecs
 
 end QubitSICPOVM
+
+attribute [nolint defsWithUnderscore] IsMutuallyUnbiased blochMatrix blochMixedWitness pauliMUB
+  pauliMUBVec pauliMinusProj pauliPlusProj pauliTomogram pauliTomogramReal sicPOVM
+  tetrahedronVecs
 
 end Papers.arxiv_2205_00170

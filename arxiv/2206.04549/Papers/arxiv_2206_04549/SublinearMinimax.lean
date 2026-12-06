@@ -1211,4 +1211,10 @@ theorem optimizeMinimax_spec {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
 
 end MinimaxAlgorithm
 
+attribute [nolint defsWithUnderscore] minimaxInvEps minimaxLogFactor minimaxSteps minimaxEta
+attribute [nolint defsWithUnderscore] quadFactor distL2Alg MinimaxState.tree MinimaxState.x
+attribute [nolint defsWithUnderscore] MinimaxState.sumX ValidMinimaxState TraceEntry
+attribute [nolint defsWithUnderscore] updateTreeStep minimaxStep minimaxLoop runTrace
+attribute [nolint defsWithUnderscore] optimizeMinimax
+
 end Papers.arxiv_2206_04549

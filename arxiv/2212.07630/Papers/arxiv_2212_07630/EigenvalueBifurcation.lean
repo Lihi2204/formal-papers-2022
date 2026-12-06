@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahmoud Soufbaf, Gholam Reza Rokni Lamouki,
-   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630,
+   Khosro Tajbakhsh, "Dynamics of Performances in a Competitive Model", arXiv:2212.07630v2,
    https://arxiv.org/abs/2212.07630. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ This module formalizes the characteristic polynomial expansion, Hopf locus $\Ome
 Hopf eigenvalue-splitting lemma (`lem1`) and theorem (`th1`), zero-Hopf locus $\Omega^0$,
 zero-Hopf eigenvalue-splitting lemma (`lem2`), nonexistence of interior zero-Hopf equilibria for
 positive parameters, and repaired zero-Hopf eigenvalue-splitting theorem (`th2`) from Section 2
-of `RO_LV-RM.tex` (`arXiv:2212.07630`, L289–353 and L738–783) under
+of `RO_LV-RM.tex` (`arXiv:2212.07630v2`, L289–353 and L738–783) under
 standard Lean axioms.
 
 ## Main declarations
@@ -71,7 +71,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `RO_LV-RM.tex` (`arXiv:2212.07630`, Section 2):
+- `RO_LV-RM.tex` (`arXiv:2212.07630v2`, Section 2):
   - Eq. (L303–310): `charpolyCoeffA`, `charpolyCoeffB`, `charpolyCoeffC`,
     `charpoly_jacobianMatrix_eq`, `shiftedNonlinearField`,
     `shiftedPolyField_eq_linear_add_nonlinear`.
@@ -83,7 +83,7 @@ standard Lean axioms.
     `not_mem_zeroHopfLocus_of_isStrictPositiveEquilibrium`.
   - Theorem `th2` & Eq. `(eq102-2)` (L765–780): `th2_repaired`.
 
-See `Papers/arxiv_2212_07630/README.md` (`## Formalization Notes`) for detailed notes on the
+See `README.md` (`## Formalization Notes`) for detailed notes on the
 amended statements of `lem1`, `th1`, and `th2` and the boundary realization of `lem2`.
 -/
 
@@ -229,7 +229,7 @@ theorem shiftedPolyField_eq_linear_add_nonlinear (ψ : ShiftCoefficients) (xyz :
 /-! ### 2. Hopf Locus `Ω_0` and Repaired Lemma `lem1` (L312–327) -/
 
 /-- Hopf bifurcation parameter locus
-`Ω_0 = {δ | a(δ) ≠ 0 ∧ 0 < b(δ) ∧ c(δ) - a(δ) b(δ) = 0}` from `\eqref{eq10}` (L316). -/
+`Ω_0 = {δ | a(δ) ≠ 0 ∧ 0 < b(δ) ∧ c(δ) - a(δ) b(δ) = 0}` from Eq. (25) (L316). -/
 @[expose] def hopfLocus : Set LinearizationEntries :=
   {δ | charpolyCoeffA δ ≠ 0 ∧ 0 < charpolyCoeffB δ ∧
     charpolyCoeffC δ - charpolyCoeffA δ * charpolyCoeffB δ = 0}
@@ -290,7 +290,7 @@ private lemma poly_eq_mul_quad_coeffs {a b c ω₀ lam3 : ℝ}
   norm_num at hc2 hc1 hc0
   exact ⟨by linarith, by linarith, by linarith⟩
 
-/-- **Repaired Lemma `lem1` (`\label{lem1}`, L312–327)**:
+/-- **Repaired Lemma 2 (`lem1`, L312–327)**:
 `J_1(δ)` has a pair of nonzero purely imaginary eigenvalues `± i ω_0` (`ω_0 > 0`) and one nonzero
 real eigenvalue `lam3` if and only if `δ ∈ hopfLocus` (`Ω_0`), in which case
 `ω_0 = √(b(δ))` and `lam3 = -a(δ)` (correcting the sign `+a_0` written in L313/L326), with complex
@@ -643,7 +643,7 @@ private lemma continuousAt_charpolyCoeffs {δ : ℝ → LinearizationEntries} {t
       ((hb5.mul hc10).mul hd2)).add ((hb6.mul hc2).mul hd6)).sub ((hb1.mul hc10).mul hd6) |>.neg
   exact ha.prodMk (hb.prodMk hc)
 
-/-- **Repaired Theorem `th1` (`\label{th1}`, L332–347)**:
+/-- **Repaired Theorem 3 (`th1`, L332–347)**:
 For any perturbation curve `δ : ℝ → LinearizationEntries` continuous at `0` with
 `δ 0 ∈ hopfLocus`, there exist a neighborhood `U ∈ 𝓝 (0 : ℝ)` and functions `μ, ω, lam3 : ℝ → ℝ`
 factoring `(jacobianMatrix (δ ε)).charpoly = (X - C (lam3 ε)) * ((X - C (μ ε))^2 + C (ω ε)^2)`
@@ -815,7 +815,7 @@ lemma isZeroHopfEquilibrium_iff (φ : LVRMCoefficients) (E : Fin 3 → ℝ) :
   Iff.rfl
 
 /-- Zero-Hopf parameter locus
-`Ω^0 = {δ | a(δ) = 0 ∧ 0 < b(δ) ∧ c(δ) = 0}` from `\eqref{eq102}` (L749). -/
+`Ω^0 = {δ | a(δ) = 0 ∧ 0 < b(δ) ∧ c(δ) = 0}` from Eq. (42) (L749). -/
 @[expose] def zeroHopfLocus : Set LinearizationEntries :=
   {δ | charpolyCoeffA δ = 0 ∧ 0 < charpolyCoeffB δ ∧ charpolyCoeffC δ = 0}
 
@@ -831,7 +831,7 @@ lemma mem_zeroHopfLocus_iff {δ : LinearizationEntries} :
     δ ∈ zeroHopfLocus ↔ charpolyCoeffA δ = 0 ∧ 0 < charpolyCoeffB δ ∧ charpolyCoeffC δ = 0 :=
   Iff.rfl
 
-/-- **Lemma `lem2` (`\label{lem2}`, L745–760)**:
+/-- **Lemma 4 (`lem2`, L745–760)**:
 `J_1(δ)` has a pair of nonzero purely imaginary eigenvalues `± i ω_0` (`ω_0 > 0`) and a zero
 eigenvalue `0` if and only if `δ ∈ zeroHopfLocus` (`Ω^0`), in which case `ω_0 = √(b(δ))`. -/
 theorem lem2 (δ : LinearizationEntries) :
@@ -944,7 +944,7 @@ theorem not_isZeroHopfEquilibrium_of_isStrictPositiveEquilibrium {φ : LVRMCoeff
     ¬IsZeroHopfEquilibrium φ E := fun hZH ↦
   not_mem_zeroHopfLocus_of_isStrictPositiveEquilibrium hφ hE ((lem2 _).mp hZH.2)
 
-/-- **Repaired Theorem `th2` (`\label{th2}`, L765–780)**:
+/-- **Repaired Theorem 5 (`th2`, L765–780)**:
 For any perturbation curve `δ : ℝ → LinearizationEntries` continuous at `0` with
 `δ 0 ∈ zeroHopfLocus`, there exist a neighborhood `U ∈ 𝓝 (0 : ℝ)` and functions `μ, ω, lam3 : ℝ → ℝ`
 factoring

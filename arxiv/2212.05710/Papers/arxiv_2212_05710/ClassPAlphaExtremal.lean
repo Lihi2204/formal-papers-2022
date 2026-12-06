@@ -31,7 +31,7 @@ $d(f_\alpha(0), \partial f_\alpha(\mathbb{D}))$, and sharpness of the Bohr–Rog
 $R^{m, N, t}_{1, \mu, \lambda}(\alpha)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05710
 
@@ -42,12 +42,12 @@ section ExtremalPAlpha
 
 /-- Analytic component $h_\alpha(z) = z + 2(1 - \alpha)(-z - \log(1 - z))$ of the extremal
 mapping $f_\alpha \in \mathcal{P}^0_{\mathcal{H}}(\alpha)$. -/
-noncomputable def extremalPAlphaFst (α : ℝ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def extremalPAlphaFst (α : ℝ) (z : ℂ) : ℂ :=
   z + 2 * (1 - α) * (-z - Complex.log (1 - z))
 
 /-- Co-analytic component $g_\alpha(z) = 0$ of the extremal mapping
 $f_\alpha \in \mathcal{P}^0_{\mathcal{H}}(\alpha)$. -/
-def extremalPAlphaSnd : ℂ → ℂ := fun _ ↦ 0
+@[expose] def extremalPAlphaSnd : ℂ → ℂ := fun _ ↦ 0
 
 /-- For `z ∈ Metric.ball (0 : ℂ) 1`, `1 - z` lies in `Complex.slitPlane`. -/
 lemma one_sub_mem_slitPlane_of_mem_ball {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :

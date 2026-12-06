@@ -11,9 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2203_00252.Merit
-public import Papers.arxiv_2203_00252.Norms
+public import PaperLib.Optimization.Convex.NormedConvexDuality
 public import PaperLib.Optimization.SparseSphere.Basic
 
+import Papers.arxiv_2203_00252.Norms
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import TauCeti.Analysis.Convex.EffectiveDomain
 import TauCeti.Analysis.Convex.FenchelMoreau

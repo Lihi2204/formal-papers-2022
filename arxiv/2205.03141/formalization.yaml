@@ -26,6 +26,7 @@ sources:
     arxiv: "2205.03141"
     submitted_date: "2022-05-06"
     updated_date: "2022-05-14"
+    doi: "10.1016/j.jmaa.2023.127018"
 
 classification:
   arxiv:
@@ -44,9 +45,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

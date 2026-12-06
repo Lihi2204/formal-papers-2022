@@ -974,4 +974,6 @@ theorem fullColoring_witnessMatrix_spec :
 
 end FullColoringTheorem
 
+attribute [nolint defsWithUnderscore] fullColoringOps fullColoringAlg fullColoring
+
 end Papers.arxiv_2206_04549

@@ -1,13 +1,13 @@
-# Maxima of the $Q$-index: Graphs with no $K_{1,t}$-minor (`arXiv:2202.09569`)
+# Maxima of the $Q$-index: Graphs with no $K_{1,t}$-minor (`arXiv:2202.09569v1`)
 
-Lean 4 formalization of Yanting Zhang and Zhenzhen Lou, *"Maxima of the $Q$-index: Graphs with no $K_{1,t}$-minor"* (`arXiv:2202.09569`, *Linear Algebra and its Applications*, DOI `10.1016/j.laa.2022.08.004`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Lean 4 formalization of Yanting Zhang and Zhenzhen Lou, *"Maxima of the $Q$-index: Graphs with no $K_{1,t}$-minor"* (`arXiv:2202.09569v1`, *Linear Algebra and its Applications*, DOI `10.1016/j.laa.2022.08.004`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Maxima of the Q-index: Graphs with no K1,t-minor*
 - **Author(s)**: Yanting Zhang, Zhenzhen Lou
 - **Copyright**: Copyright © 2022 Yanting Zhang, Zhenzhen Lou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2202.09569 (`arXiv:2202.09569`); DOI: https://doi.org/10.1016/j.laa.2022.08.004; *Linear Algebra and its Applications*
+- **Source**: https://arxiv.org/abs/2202.09569 (`arXiv:2202.09569v1`); DOI: https://doi.org/10.1016/j.laa.2022.08.004; *Linear Algebra and its Applications*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -29,12 +29,11 @@ Two statement discrepancies in `main.tex` are documented in [Formalization Notes
 
 ## Module Map
 
-- **`Papers/arxiv_2202_09569.lean`**: Root umbrella module re-exporting all 14 paper submodules.
 - **`Papers/arxiv_2202_09569/Defs.lean`**: `IsStarMinorFree`, `neighborBoundary`, boundary characterization of $K_{1,t}$-minor freeness, and canonical graph families (`completeMinusEdge`, `doublePendantComplete`, `completeMinusMatching`, `completeMinusStarAndMatching`, `subdividedCompleteGraph`) with connectedness and $K_{1,t}$-minor-freeness proofs.
 - **`Papers/arxiv_2202_09569/Prelims.lean`**: Instantiations of Lemmas 2.1–2.6, exact closed-form $q_1(K_n - e)$ (Lemma 2.3), equitable-partition cubic characteristic polynomial `doublePendantCharpoly` for $q_1(G_n^e)$ (Lemma 2.4), and lower bounds for Lemma 3.1.
 - **`Papers/arxiv_2202_09569/ExtremalBase.lean`**: Canonical graph-transport bridges, Lemma 3.1, Perron-maximum apex partition (`outerVerts`, `nearApexA0`, `nearApexA1`, `secondNbrs`), Lemmas 3.2–3.3, and outer path-component decomposition.
 - **`Papers/arxiv_2202_09569/SmallOrder.lean`**: Lemma 3.4 (`n = t + 1`), regular characterization for even `n`, quotient-matrix cubic monotonicity and uniqueness of `completeMinusStarAndMatching n` for odd `n`.
-- **`Papers/arxiv_2202_09569/LargeOrderBounds.lean`**: Lemma 3.5 (`exists_merrisMax_degree_eq`), Merris contradiction bounds, edge-addition and edge-rotation helpers (`addSingleEdge`, `rotateEdges_mem_A1_spectral_lt`).
+- **`Papers/arxiv_2202_09569/LargeOrderBounds.lean`**: Lemma 3.5 (`merrisMax_degree_eq`, `exists_merrisMax_degree_eq`), Merris contradiction bounds, edge-addition and edge-rotation helpers (`addSingleEdge`, `rotateEdges_mem_A1_spectral_lt`).
 - **`Papers/arxiv_2202_09569/OuterPathHelpers.lean`**: Outer component connectivity and boundary-cardinality splitting helpers for `n ≥ t + 2`.
 - **`Papers/arxiv_2202_09569/Lemma35Prime.lean`**: Lemma 3.5' (`two_le_card_secondNbrs`: `2 ≤ |N²(u*)| ≤ |A₁|`).
 - **`Papers/arxiv_2202_09569/Lemma36Cases.lean`**: Edge-rotation contradiction branches (`t = 4` and `t ≥ 5`) for Lemma 3.6.
@@ -62,7 +61,7 @@ Two statement discrepancies in `main.tex` are documented in [Formalization Notes
 | Lemma 3.2 | `main.tex:230-240` | `card_neighborFinset_perronMax_eq`, `degree_le_sub_one_of_isStarMinorFree` |
 | Lemma 3.3 | `main.tex:244-259` | `card_neighborFinset_inter_outerVerts_eq_zero_of_mem_A0`, `card_neighborFinset_inter_outerVerts_le_one_of_mem_A`, `card_neighborFinset_inter_outerVerts_le_two` |
 | Lemma 3.4 | `main.tex:261-288` | `neighborFinset_outer_eq_nearApexA1_of_small`, `card_filter_adj_eq_sub_three_of_mem_nearApexA1_of_small` |
-| Lemma 3.5 | `main.tex:360-372` | `exists_merrisMax_degree_eq` |
+| Lemma 3.5 | `main.tex:360-372` | `merrisMax_degree_eq`, `exists_merrisMax_degree_eq` |
 | Lemma 3.5' | `main.tex:374-459` | `two_le_card_secondNbrs` |
 | Lemma 3.6 | `main.tex:461-548` | `card_neighborFinset_inter_outerVerts_eq_one_of_mem_nearApexA1` |
 | Lemma 3.7 | `main.tex:552-568` | `isClique_nearApexA10`, `card_filter_not_adj_nearApexA11_eq_one` |
@@ -79,7 +78,7 @@ lake exe runLinter --no-build
 
 ## Formalization Notes
 
-This note records the two mathematical discrepancies identified while formalizing Yanting Zhang and Zhenzhen Lou, *"Maxima of the $Q$-index: Graphs with no $K_{1,t}$-minor"* (`main.tex`, `arXiv:2202.09569`), together with their formal counterexamples and sharp repairs proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This note records the two mathematical discrepancies identified while formalizing Yanting Zhang and Zhenzhen Lou, *"Maxima of the $Q$-index: Graphs with no $K_{1,t}$-minor"* (`main.tex`, `arXiv:2202.09569v1`), together with their formal counterexamples and sharp repairs proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Extremal Graph for Odd $n = t + 1 \ge 5$ (`main.tex:129, 342`)
 

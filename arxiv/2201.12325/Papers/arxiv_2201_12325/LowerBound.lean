@@ -90,21 +90,20 @@ Descent"* (`arXiv:2201.12325v1`), under standard Lean axioms:
 
 Corresponds to `main.tex` (`arXiv:2201.12325v1`):
 
-- Appendix B (, Eq. `\eqref{eq:FKG}`):
+- Appendix B (Lemma 2 and Eq. (15), `main.tex:522–540`):
   `isLogSupermodularMeasure_bernoulliProdMeasure`, `fkg_integral_mul_le`,
   `fkg_integral_prod_ge_prod_integral`, `fkg_integral_prod_univ_ge_prod_integral`,
   `gammaTerm_nonneg_of_isUnitBoxMatrix`, `gammaTerm_monotone`, `integral_gammaTerm_eq`.
-- Section 3.1: `errorsLB`, `errorsLB_def`, `errorsLB_apply`,
+- Section 3.1 (Theorem 1, `main.tex:260–283`): `errorsLB`, `errorsLB_def`, `errorsLB_apply`,
   `errorsLB_nonneg`, `errorsLB_le_expectedErrors`.
-- Section 3.2 (,
-  Eqs. `\eqref{eq:modified_opt}`–`\eqref{eq:optimization_LB}`): `errorsLBRelObj`,
+- Section 3.2 (Corollary 1 and Eqs. (8)–(11), `main.tex:297–338`): `errorsLBRelObj`,
   `errorsLBRelObj_def`, `errorsLBRelObj_apply`,
   `errorsLBRelObj_eq_integral_of_isUnitBoxMatrix`, `errorsLBRelObj_boolMatToRealMat`,
   `exists_isMinOn_errorsLB`, `le_errorsLBRelObj_of_isMinOn`, `isMinOn_errorsLBRelObj_of_binary`,
   `isLeast_errorsLBRelObj_iff_isLeast_errorsLB`,
   `sInf_image_errorsLBRelObj_eq_sInf_image_errorsLB`,
   `isMinOn_round_of_isMinOn_errorsLBRelObj`, `ae_isMinOn_errorsLB_of_isMinOn_errorsLBRelObj`.
-- Section 3.3 (, Eq. `\eqref{eq:obj_function}`):
+- Section 3.3 (Eq. (12), `main.tex:342–358`):
   `closedFormObj`, `closedFormObj_def`, `closedFormObj_apply`, `closedFormObj_eq_errorsLB`,
   `closedFormObj_nonneg`, `errorsLBRelObj_eq_closedFormObj`,
   `isLeast_closedFormObj_iff_isLeast_errorsLB`,
@@ -116,7 +115,7 @@ Corresponds to `main.tex` (`arXiv:2201.12325v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12325
 
@@ -303,6 +302,7 @@ variable {τ ι : Type*}
 
 /-- Lower bound $\mathcal{E}_{LB}(G) = \sum_{i} (1 - p_i) \prod_{t} \left(1 - G_{ti}
 \prod_{j \ne i} (1 - G_{tj} p_j)\right)$ on the expected number of DND errors. -/
+@[expose, nolint defsWithUnderscore]
 def errorsLB [Fintype τ] [Fintype ι] [DecidableEq ι] (p : ι → ℝ) (G : Matrix τ ι ℝ) : ℝ :=
   ∑ i : ι, (1 - p i) * ∏ t : τ, (1 - G t i * ∏ j : {j : ι // j ≠ i}, (1 - G t j.1 * p j.1))
 
@@ -366,6 +366,7 @@ variable {τ ι : Type*}
 
 /-- Continuous relaxation objective $f(Q) = \mathbb{E}_{G \sim Q}[\mathcal{E}_{LB}(G)]$ on
 $T \times N$ matrices $Q$, defined via `bernoulliRelObjReal`. -/
+@[expose, nolint defsWithUnderscore]
 def errorsLBRelObj [Fintype τ] [Fintype ι] [DecidableEq τ] [DecidableEq ι]
     (p : ι → ℝ) (Q : Matrix τ ι ℝ) : ℝ :=
   bernoulliRelObjReal
@@ -617,6 +618,7 @@ variable {τ ι : Type*}
 /-- Closed-form polynomial relaxation objective
 $f(Q) = \sum_{i} (1 - p_i) \prod_{t} \left(1 - Q_{ti} \prod_{j \ne i} (1 - Q_{tj} p_j)\right)$.
 -/
+@[expose, nolint defsWithUnderscore]
 def closedFormObj [Fintype τ] [Fintype ι] [DecidableEq ι] (p : ι → ℝ) (Q : Matrix τ ι ℝ) : ℝ :=
   ∑ i : ι, (1 - p i) * ∏ t : τ, (1 - Q t i * ∏ j ∈ Finset.univ.erase i, (1 - Q t j * p j))
 

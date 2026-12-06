@@ -30,12 +30,12 @@ Victor M. Zavala, *Pricing and Remunerating Electricity Storage Flexibility Usin
 - `Papers.arxiv_2204_07281.IsFeasibleBaseESR`,
   `Papers.arxiv_2204_07281.IsOptimalBaseESR`,
   `Papers.arxiv_2204_07281.IsFeasibleBaseESRRelaxed`: primal feasibility, optimality, and
-  nodal-balance-relaxed local feasibility for the base ESR market `(3.7)`.
+  nodal-balance-relaxed local feasibility for the base ESR market `(3.9)`.
 - `Papers.arxiv_2204_07281.baseESRLagrangian`,
   `Papers.arxiv_2204_07281.baseESRLagrangian_eq_neg_sum_profits`,
   `Papers.arxiv_2204_07281.baseESRDualObj`,
-  `Papers.arxiv_2204_07281.IsLagrangianSaddleBaseESR`: partial Lagrangian `(3.8)`, dual function
-  `(3.9)`, and primal-dual saddle-point optimality.
+  `Papers.arxiv_2204_07281.IsLagrangianSaddleBaseESR`: partial Lagrangian `(3.10)`, dual function
+  `(3.11)`, and primal-dual saddle-point optimality.
 - `Papers.arxiv_2204_07281.exists_piStar_isLagrangianSaddleBaseESR_of_isOptimalBaseESR`,
   `Papers.arxiv_2204_07281.isOptimalBaseESR_iff_exists_isLagrangianSaddleBaseESR`: strong LP
   duality existence of locational marginal prices at any primal optimum via affine Farkas duality.
@@ -43,7 +43,7 @@ Victor M. Zavala, *Pricing and Remunerating Electricity Storage Flexibility Usin
   `Papers.arxiv_2204_07281.IsFeasibleESRProfitMax`,
   `Papers.arxiv_2204_07281.IsOptimalESRProfitMax`,
   `Papers.arxiv_2204_07281.IsLagrangianSaddleBaseESR.isOptimalESRProfitMax`: individual ESR
-  profit maximization problem `(3.10)` and Lagrangian decomposition.
+  profit maximization problem `(3.12)` and Lagrangian decomposition.
 - `Papers.arxiv_2204_07281.esrProfitMax_complementarity_of_strict`,
   `Papers.arxiv_2204_07281.exists_optimalESRProfitMax_compl_of_ge`,
   `Papers.arxiv_2204_07281.esrProfitMax_complementarity_ideal`,
@@ -55,38 +55,38 @@ Victor M. Zavala, *Pricing and Remunerating Electricity Storage Flexibility Usin
 
 ## Source correspondence
 
--  (`(3.7a)`--`(3.7g)`, `main_v4.tex:206-216`): `IsFeasibleBaseESR`,
+- Formulation `(3.9)` (`(3.9a)`--`(3.9g)`, `main_v4.tex:206-216`): `IsFeasibleBaseESR`,
   `IsOptimalBaseESR`, `IsFeasibleBaseESRRelaxed`.
-- Equations `(3.8a)`--`(3.8b)` and `(3.9)` (`main_v4.tex:224-243`): `baseESRLagrangian`,
+- Equations `(3.10)` and `(3.11)` (`main_v4.tex:224-243`): `baseESRLagrangian`,
   `baseESRLagrangian_eq_neg_sum_profits`, `baseESRDualObj`, `IsLagrangianSaddleBaseESR`,
   `IsLagrangianSaddleBaseESR.isOptimalBaseESR`,
   `exists_piStar_isLagrangianSaddleBaseESR_of_isOptimalBaseESR`.
--  (`(3.10a)`--`(3.10e)`, `main_v4.tex:246-254`): `esrProfitObj`,
+- Formulation `(3.12)` (`(3.12a)`--`(3.12e)`, `main_v4.tex:246-254`): `esrProfitObj`,
   `IsFeasibleESRProfitMax`, `IsOptimalESRProfitMax`,
   `IsLagrangianSaddleBaseESR.isOptimalESRProfitMax`.
-- , , and Appendix
-  proof (`main_v4.tex:259-270`, `596-611`): `esrProfitMax_complementarity_of_strict`,
+- Theorem 1, Equation `(3.13)`, and Appendix proof (`main_v4.tex:259-270`, `596-611`):
+  `esrProfitMax_complementarity_of_strict`,
   `exists_optimalESRProfitMax_compl_of_ge`, `esrProfitMax_complementarity_ideal`,
   `baseESR_complementarity_of_strict`, `baseESR_complementarity_of_nonneg_prices`,
   `baseESR_complementarity_ideal`.
 
 ## Formalization Notes
 
-- In `(3.8b)` (`main_v4.tex:228-229`), the intermediate displayed rearrangement of `(3.8a)` writes
+- In `(3.10)` (`main_v4.tex:228-229`), the intermediate displayed rearrangement writes
   `(\pi_{\textrm{rec}(k)} + \pi_{\textrm{snd}(k)} + \alpha^f_{k,t}) f_{k,t}` and omits time
   indices on `\pi_{n(j)}`, `\alpha^p_i`, `\pi_{\textrm{rec}(k)}`, and `\pi_{\textrm{snd}(k)}`.
-  Expanding `(3.8a)` yields `(-\pi_{\textrm{rec}(k),t} + \pi_{\textrm{snd}(k),t} + \alpha^f_{k,t})
+  Expanding `(3.10)` yields `(-\pi_{\textrm{rec}(k),t} + \pi_{\textrm{snd}(k),t} + \alpha^f_{k,t})
   f_{k,t} = -(\pi_{\textrm{rec}(k),t} - \pi_{\textrm{snd}(k),t} - \alpha^f_{k,t}) f_{k,t}`, which
-  matches `lineProfit` in `(3.6c)`; `baseESRLagrangian_eq_neg_sum_profits` proves the exact
+  matches `lineProfit` in `(3.8c)`; `baseESRLagrangian_eq_neg_sum_profits` proves the exact
   identity.
-- In  (`(3.11)`, `main_v4.tex:261-265`), the Appendix proof
+- In Theorem 1 (`(3.13)`, `main_v4.tex:261-265`), the Appendix proof
   defines `\epsilon_t := \min\{p^c_{b,t}, \frac{1}{\eta_b} p^d_{b,t}\}`, requiring `\eta_b > 0`
   (i.e. `\eta^c_b > 0` alongside `\eta^d_b > 0`). Moreover, at exact equality
   `\pi^*_{b,t} = -\frac{1}{1-\eta_b}(\eta_b \alpha^{sd}_{b,t} + \alpha^{sc}_{b,t})`, the objective
   change `\psi(p^c - \epsilon, p^d - \eta_b \epsilon) - \psi(p^c, p^d)` equals `0` rather than
-  being strictly positive, so an optimal schedule of `(3.10)` admits an equal-profit
+  being strictly positive, so an optimal schedule of `(3.12)` admits an equal-profit
   complementary optimal schedule (`exists_optimalESRProfitMax_compl_of_ge`), whereas strict
-  inequality in `(3.11)` forces `p^{c*}_{b,t} \cdot p^{d*}_{b,t} = 0` directly
+  inequality in `(3.13)` forces `p^{c*}_{b,t} \cdot p^{d*}_{b,t} = 0` directly
   (`baseESR_complementarity_of_strict`).
 -/
 
@@ -139,8 +139,7 @@ theorem isOptimalBaseESR_def {N L S D B : Type*} [Fintype L] [Fintype S] [Fintyp
     [DecidableEq N] {T : ℕ} (M : ESRMarket N L S D B T) (x : ESRAllocation N L S D B T) :
     IsOptimalBaseESR M x ↔
       IsFeasibleBaseESR M x ∧
-        ∀ x', IsFeasibleBaseESR M x' → esrMarketObj M x ≤ esrMarketObj M x' :=
-  Iff.rfl
+        ∀ x', IsFeasibleBaseESR M x' → esrMarketObj M x ≤ esrMarketObj M x' := by rfl
 
 /-- Local operational and grid feasibility for the base ESR market when nodal power balance is
 relaxed into the partial Lagrangian. -/
@@ -347,8 +346,7 @@ theorem isLagrangianSaddleBaseESR_iff {N L S D B : Type*}
     IsLagrangianSaddleBaseESR M xStar piStar ↔
       IsFeasibleBaseESR M xStar ∧
         ∀ x', IsFeasibleBaseESRRelaxed M x' →
-          baseESRLagrangian M xStar piStar ≤ baseESRLagrangian M x' piStar :=
-  Iff.rfl
+          baseESRLagrangian M xStar piStar ≤ baseESRLagrangian M x' piStar := by rfl
 
 /-- Weak duality: whenever the dual set is bounded below, the partial Lagrangian dual objective at
 any $\pi$ is at most the primal objective of any primal feasible allocation $x$. -/
@@ -806,8 +804,7 @@ theorem isOptimalESRProfitMax_def (P : ESRParams) {T : ℕ}
       IsFeasibleESRProfitMax P pCStar pDStar ∧
         ∀ pC pD, IsFeasibleESRProfitMax P pC pD →
           esrProfitObj alphaSC alphaSD piB pC pD ≤
-            esrProfitObj alphaSC alphaSD piB pCStar pDStar :=
-  Iff.rfl
+            esrProfitObj alphaSC alphaSD piB pCStar pDStar := by rfl
 
 /-- **Lagrangian decomposition to individual ESR profit maximization**: at any primal-dual
 saddle point $(x^*, \pi^*)$ of the base ESR market, each storage unit $b \in \mathcal{B}$ maximizes
@@ -980,9 +977,10 @@ theorem esrProfitObj_esrCompl_sub (P : ESRParams) {T : ℕ}
         esrProfitObj alphaSC alphaSD piB pC pD =
       ∑ t : Fin T, esrComplPerturb P pC pD t *
         (P.roundTripEff * alphaSD t + alphaSC t + (1 - P.roundTripEff) * piB t) := by
-  simp only [esrProfitObj_def, esrComplPC, esrComplPD, ← Finset.sum_sub_distrib]
+  simp only [esrProfitObj_def, esrComplPC, esrComplPD, ESRParams.roundTripEff_def P,
+    ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun t _ ↦ ?_
-  ring
+  dsimp only [esrComplPerturb]; rw [ESRParams.roundTripEff_def P]; ring
 
 private lemma isFeasibleESRProfitMax_single_perturb {P : ESRParams} (hP : P.WellPosed)
     (hEtaPos : 0 < P.roundTripEff) {T : ℕ} {pC pD : Fin T → ℝ}

@@ -15,7 +15,7 @@ public import Papers.arxiv_2202_10267.Splitting
 public import Papers.arxiv_2202_10267.Counterexamples
 
 /-!
-# Dimension-1 Dyadic Maximal Inequality, Errata Disproofs, and Non-Vacuity
+# Dimension-1 Dyadic Maximal Inequality, Dimension Disproofs, and Non-Vacuity
 
 This module supplements `Papers.arxiv_2202_10267.Counterexamples` and
 `Papers.arxiv_2202_10267.Splitting` under standard Lean axioms (`propext`, `Classical.choice`,
@@ -24,10 +24,14 @@ This module supplements `Papers.arxiv_2202_10267.Counterexamples` and
 1. **One-dimensional dyadic maximal inequality**: every finite or countable collection of 1D dyadic
    intervals satisfies the restricted weak-type `(η, η⁻¹)` estimate for any Borel measure `μ` on
    `ℝ` and any `η > 0`, and the same holds for dyadic rectangles in `Fin 1 → ℝ`.
-2. **Dimension errata disproofs**: disproves the unrestricted-dimension statement of
-   `snippet.tex:780-784` at `d = 1` (using `N = 81`, `Λ = 10` via `split_theorem_finset` and the
-   1D dyadic maximal inequality) and at `d = 0` (using `N = 3`, `Λ = 3`).
-3. **Intended-domain joint non-vacuity**: verifies joint satisfiability of all hypotheses of
+2. **Dimension disproofs**: disproves the unrestricted-dimension statement of Theorem 4.4
+   (`snippet.tex:780-784`) at `d = 1` (using `N = 81`, `Λ = 10` via `split_theorem_finset` and
+   the 1D dyadic maximal inequality) and at `d = 0` (using `N = 3`, `Λ = 3`).
+3. **Side-condition counterexamples**: demonstrates necessity of `hpos` in Theorem 2.2 /
+   Corollary 3.3 (`algorithm_lower_bound_requires_pos`), `carlesonConst ≠ ⊤` in Theorems A and
+   4.1 (`countable_splitting_requires_finite_carleson`), and `2⁻¹ < 1 - η` and finiteness in
+   Remark 4.2 (`p1_decomposition_requires_eta_lt_half`, `dyadicNested_no_isP1Seq`).
+4. **Intended-domain joint non-vacuity**: verifies joint satisfiability of all hypotheses of
    `general_correctness`, `maximal_coro`, `weaktype11`, `split_theorem_finset`,
    `p1_decomposition_finset`, `split_theorem_intro_finset`, `split_theorem`, and
    `split_theorem_intro` on non-trivial dyadic collections under Lebesgue measure `volume` on `ℝ`.
@@ -39,6 +43,10 @@ This module supplements `Papers.arxiv_2202_10267.Counterexamples` and
   `Papers.arxiv_2202_10267.dyadicRectangle_one_hasMaximalRWTFinset`.
 * `Papers.arxiv_2202_10267.errata_dyadic_rectangle_d1_false`,
   `Papers.arxiv_2202_10267.errata_dyadic_rectangle_d0_false`.
+* `Papers.arxiv_2202_10267.algorithm_lower_bound_requires_pos`,
+  `Papers.arxiv_2202_10267.countable_splitting_requires_finite_carleson`,
+  `Papers.arxiv_2202_10267.p1_decomposition_requires_eta_lt_half`,
+  `Papers.arxiv_2202_10267.dyadicNested_no_isP1Seq`.
 * `Papers.arxiv_2202_10267.dyadicTriple`,
   `Papers.arxiv_2202_10267.nonvacuity_dyadic_unit_interval_triple`,
   `Papers.arxiv_2202_10267.dyadicNested`,
@@ -46,15 +54,18 @@ This module supplements `Papers.arxiv_2202_10267.Counterexamples` and
 
 ## Source correspondence
 
-Corresponds to the dimension omission in `snippet.tex:780-784`
-(`arXiv:2202.10267`), Section 4, and verifies non-vacuity of Theorems A and C together with the
-Section 2–4 results.
+Corresponds to the dimension omission in Theorem 4.4 (`snippet.tex:780-784`,
+`arXiv:2202.10267`), Section 4, side-condition necessity for Theorems A, 2.2, 4.1, Corollary 3.3,
+and Remark 4.2, and verifies non-vacuity of Theorems A and C together with the Section 2–4 results.
 
 ## Formalization Notes
 
-* `snippet.tex:780-784` omits the hypothesis `2 ≤ d` in its theorem statement;
+* Theorem 4.4 (`snippet.tex:780-784`) omits the hypothesis `2 ≤ d` in its statement;
   `errata_dyadic_rectangle_d1_false` and `errata_dyadic_rectangle_d0_false` prove that the
   unrestricted statement fails for `d = 1` and `d = 0`.
+* `algorithm_lower_bound_requires_pos`, `countable_splitting_requires_finite_carleson`,
+  `p1_decomposition_requires_eta_lt_half`, and `dyadicNested_no_isP1Seq` prove necessity of the
+  side-conditions documented in `README.md`.
 -/
 
 public noncomputable section
@@ -329,7 +340,7 @@ theorem dyadicRectangle_one_hasMaximalRWTFinset {ι : Type*} (μ : Measure (Fin 
 
 end OneDimDyadicMaximal
 
-section DimensionErrataCounterexamples
+section DimensionDisproofs
 
 private lemma carlesonConst_subtype_le_carlesonConstFinset {α ι : Type*} [MeasurableSpace α]
     (μ : Measure α) (R : ι → Set α) (s : Finset ι) {p : ι → Prop} [DecidablePred p]
@@ -356,10 +367,10 @@ private lemma carlesonConst_subtype_le_carlesonConstFinset {α ι : Type*} [Meas
   rw [havg]
   exact avgHeight_le_carlesonConstFinset hF's
 
-/-- Disproof of the unrestricted dimension statement at `snippet.tex:780-784` when `d = 1`:
-for every Borel measure `μ` on `ℝ^1`, any finite collection of dyadic rectangles with Carleson
-constant at most `Λ = 10` can be partitioned into `N = 81` subcollections each having Carleson
-constant at most `4 < 10 / 2`. -/
+/-- Disproof of the unrestricted dimension statement of Theorem 4.4 (`snippet.tex:780-784`) when
+`d = 1`: for every Borel measure `μ` on `ℝ^1`, any finite collection of dyadic rectangles with
+Carleson constant at most `Λ = 10` can be partitioned into `N = 81` subcollections each having
+Carleson constant at most `4 < 10 / 2`. -/
 theorem errata_dyadic_rectangle_d1_false :
     ¬ ∃ μ : Measure (Fin 1 → ℝ), ∀ N Λ : ℕ, 1 ≤ N → 2 ≤ Λ →
       ∃ M : ℕ, 1 ≤ M ∧ ∃ R : Fin M → Set (Fin 1 → ℝ),
@@ -444,10 +455,10 @@ theorem errata_dyadic_rectangle_d1_false :
   have h4_lt_5 : (4 : ℝ≥0∞) < 5 := by norm_num
   exact h4_lt_5.not_ge h5_le_4
 
-/-- Disproof of the unrestricted dimension statement at `snippet.tex:780-784` when `d = 0`:
-for `N = 3` and `Λ = 3`, every dyadic rectangle in `ℝ^0` equals `Set.univ`, so `carlesonConst ≤ 3`
-forces either `μ Set.univ = 0` or `M ≤ 3`, allowing an injective partition into `3` subcollections
-of size `≤ 1` and Carleson constant `≤ 1 < 3 / 2`. -/
+/-- Disproof of the unrestricted dimension statement of Theorem 4.4 (`snippet.tex:780-784`) when
+`d = 0`: for `N = 3` and `Λ = 3`, every dyadic rectangle in `ℝ^0` equals `Set.univ`, so
+`carlesonConst ≤ 3` forces either `μ Set.univ = 0` or `M ≤ 3`, allowing an injective partition
+into `3` subcollections of size `≤ 1` and Carleson constant `≤ 1 < 3 / 2`. -/
 theorem errata_dyadic_rectangle_d0_false :
     ¬ ∃ μ : Measure (Fin 0 → ℝ), ∀ N Λ : ℕ, 1 ≤ N → 2 ≤ Λ →
       ∃ M : ℕ, 1 ≤ M ∧ ∃ R : Fin M → Set (Fin 0 → ℝ),
@@ -513,7 +524,381 @@ theorem errata_dyadic_rectangle_d0_false :
     have h2_lt_3 : (2 : ℝ≥0∞) < ((3 : ℕ) : ℝ≥0∞) := by norm_num
     exact h2_lt_3.not_ge h3_le_2
 
-end DimensionErrataCounterexamples
+end DimensionDisproofs
+
+section SideConditionCounterexamples
+
+/-- Counterexample showing that `hpos : ∃ i ∈ s, 0 < μ (R i)` cannot be omitted from
+`general_correctness` (Theorem 2.2, `snippet.tex:421-427`) or `maximal_coro` (Corollary 3.3,
+`snippet.tex:626-631`): both Algorithm 1 (`snippet.tex:394`) and Algorithm 2 (`snippet.tex:562`)
+initialize `A = 1`, whereas on a nonempty finite collection of null sets `R 0 = ∅` on `ℝ`,
+`carlesonConstFinset volume R Finset.univ = 0`. -/
+theorem algorithm_lower_bound_requires_pos :
+    let R : Fin 1 → Set ℝ := fun _ ↦ ∅
+    let s : Finset (Fin 1) := Finset.univ
+    (∀ i ∈ s, MeasurableSet (R i)) ∧ (∀ i ∈ s, volume (R i) ≠ ⊤) ∧
+      maximalRWTConstFinset volume R s (1 / 2) ≠ ⊤ ∧
+      carlesonConstFinset volume R s = 0 ∧
+      ¬ (approxCarlesonConst volume R s ≤ carlesonConstFinset volume R s) ∧
+      ¬ (approxCarlesonImprovedConst volume R s (1 / 2) ≤ carlesonConstFinset volume R s) := by
+  dsimp only
+  have hR : ∀ i ∈ (Finset.univ : Finset (Fin 1)), MeasurableSet (∅ : Set ℝ) :=
+    fun _ _ ↦ MeasurableSet.empty
+  have hfin : ∀ i ∈ (Finset.univ : Finset (Fin 1)), volume (∅ : Set ℝ) ≠ ⊤ := by simp
+  have hrwt0 : HasMaximalRWTFinset volume (fun _ : Fin 1 ↦ (∅ : Set ℝ)) Finset.univ (1 / 2) 0 := by
+    rw [hasMaximalRWTFinset_iff]
+    intro E _
+    have hzero : ∀ x, collectionMaximalFinset volume (fun _ : Fin 1 ↦ (∅ : Set ℝ))
+        Finset.univ (E.indicator 1) x = 0 := fun x ↦ by
+      simp [collectionMaximalFinset_apply]
+    have hempty : {x | (1 / 2 : ℝ≥0∞) < collectionMaximalFinset volume
+        (fun _ : Fin 1 ↦ (∅ : Set ℝ)) Finset.univ (E.indicator 1) x} = ∅ := by
+      ext x
+      rw [mem_ofPred_eq, hzero x]
+      simp
+    rw [hempty]
+    simp
+  have hM : maximalRWTConstFinset volume (fun _ : Fin 1 ↦ (∅ : Set ℝ)) Finset.univ (1 / 2) ≠ ⊤ :=
+    (lt_of_le_of_lt (maximalRWTConstFinset_le hrwt0) ENNReal.zero_lt_top).ne
+  have hcar0 : carlesonConstFinset volume (fun _ : Fin 1 ↦ (∅ : Set ℝ)) Finset.univ = 0 :=
+    carlesonConstFinset_eq_zero_of_forall_zero fun _ _ ↦ measure_empty
+  have hnot1 : ¬ (approxCarlesonConst volume (fun _ : Fin 1 ↦ (∅ : Set ℝ)) Finset.univ ≤ 0) := by
+    intro hle
+    have h10 : (1 : ℝ≥0∞) ≤ 0 := (one_le_approxCarlesonConst _ _ _).trans hle
+    exact (by norm_num : (0 : ℝ≥0∞) < 1).not_ge h10
+  have hnot2 : ¬ (approxCarlesonImprovedConst volume (fun _ : Fin 1 ↦ (∅ : Set ℝ))
+      Finset.univ (1 / 2) ≤ 0) := by
+    intro hle
+    have h10 : (1 : ℝ≥0∞) ≤ 0 := (one_le_approxCarlesonImprovedConst _ _ _ _).trans hle
+    exact (by norm_num : (0 : ℝ≥0∞) < 1).not_ge h10
+  exact ⟨hR, hfin, hM, hcar0, hcar0 ▸ hnot1, hcar0 ▸ hnot2⟩
+
+private lemma carlesonConst_const_Ico_infinite {β : Type*} [Infinite β] :
+    carlesonConst volume (fun _ : β ↦ Set.Ico (0 : ℝ) 1) = ⊤ := by
+  refine eq_top_iff.2 (le_of_forall_lt fun c hc ↦ ?_)
+  obtain ⟨K, hK⟩ := ENNReal.exists_nat_gt hc.ne
+  obtain ⟨F, hF⟩ := Infinite.exists_subset_card_eq β (K + 1)
+  have hFne : F.Nonempty := Finset.card_pos.1 (by omega)
+  have hsh : shadow (fun _ : β ↦ Set.Ico (0 : ℝ) 1) (F : Set β) = Set.Ico (0 : ℝ) 1 := by
+    ext x
+    simp only [mem_shadow, Finset.mem_coe]
+    exact ⟨fun ⟨_, _, hx⟩ ↦ hx, fun hx ↦ let ⟨b, hb⟩ := hFne; ⟨b, hb, hx⟩⟩
+  have havg : avgHeight volume (fun _ : β ↦ Set.Ico (0 : ℝ) 1) F = ((K + 1 : ℕ) : ℝ≥0∞) := by
+    rw [avgHeight_def, hsh, Finset.sum_const, hF, nsmul_eq_mul, Real.volume_Ico, sub_zero,
+      ENNReal.ofReal_one, mul_one, div_one]
+  refine hK.trans_le ?_
+  calc (K : ℝ≥0∞) ≤ (K + 1 : ℕ) := by exact_mod_cast Nat.le_succ K
+    _ = avgHeight volume (fun _ : β ↦ Set.Ico (0 : ℝ) 1) F := havg.symm
+    _ ≤ carlesonConst volume (fun _ : β ↦ Set.Ico (0 : ℝ) 1) := avgHeight_le_carlesonConst _ _ F
+
+/-- Counterexample showing that `hcar : carlesonConst μ R ≠ ⊤` cannot be omitted from
+`split_theorem` (Theorem 4.1, `snippet.tex:651-665`) or `split_theorem_intro` (Theorem A,
+`snippet.tex:283-290`): the constant countable collection `R _ = [0, 1)` on `ℝ` under `volume`
+has `HasMaximalRWT volume R (1 / 2) 2`, yet every finite partition has a piece with infinite
+Carleson constant (and is therefore not `γ`-sparse for any `γ > 0`). -/
+theorem countable_splitting_requires_finite_carleson :
+    let R : ℕ → Set ℝ := fun _ ↦ Set.Ico (0 : ℝ) 1
+    (∀ i, MeasurableSet (R i)) ∧ (∀ i, volume (R i) ≠ ⊤) ∧
+      HasMaximalRWT volume R (1 / 2) 2 ∧
+      carlesonConst volume R = ⊤ ∧
+      ∀ N : ℕ, 1 ≤ N → ∀ c : ℕ → Fin N,
+        ∃ b : Fin N,
+          carlesonConst volume (fun k : {i : ℕ // c i = b} ↦ R k.1) = ⊤ ∧
+          ∀ γ : ℝ≥0∞, 0 < γ →
+            ¬ IsSparse volume (fun k : {i : ℕ // c i = b} ↦ R k.1) γ := by
+  dsimp only
+  have hR : ∀ _ : ℕ, MeasurableSet (Set.Ico (0 : ℝ) 1) := fun _ ↦ measurableSet_Ico
+  have hfin : ∀ _ : ℕ, volume (Set.Ico (0 : ℝ) 1) ≠ ⊤ := fun _ ↦ by
+    rw [Real.volume_Ico, sub_zero, ENNReal.ofReal_one]; exact ENNReal.one_ne_top
+  have hrwt : HasMaximalRWT volume (fun _ : ℕ ↦ Set.Ico (0 : ℝ) 1) (1 / 2) 2 := by
+    have h2 : ((1 / 2 : ℝ≥0∞))⁻¹ = 2 := by rw [one_div, inv_inv]
+    simpa only [h2] using
+      dyadicInterval1D_hasMaximalRWT (R := fun _ : ℕ ↦ Set.Ico (0 : ℝ) 1) volume
+        (fun _ ↦ ⟨0, 0, by simp [dyadicInterval1D_def]⟩) (by norm_num : (0 : ℝ≥0∞) < 1 / 2)
+  refine ⟨hR, hfin, hrwt, carlesonConst_const_Ico_infinite, fun N _ c ↦ ?_⟩
+  obtain ⟨b, hb_inf⟩ := Finite.exists_infinite_fiber c
+  have : Infinite {i : ℕ // c i = b} := hb_inf
+  refine ⟨b, carlesonConst_const_Ico_infinite, fun γ hγ hsp ↦ ?_⟩
+  let γ' := min γ 1
+  have hγ'_pos : γ' ≠ 0 := (lt_min hγ zero_lt_one).ne'
+  have hγ'_top : γ' ≠ ⊤ := (lt_of_le_of_lt (min_le_right _ _) ENNReal.one_lt_top).ne
+  have hle := carlesonConst_le_inv_of_isSparse (fun k ↦ hR k.1) (fun k ↦ hfin k.1)
+    hγ'_pos hγ'_top (hsp.mono (min_le_left _ _))
+  rw [carlesonConst_const_Ico_infinite] at hle
+  exact (ENNReal.inv_ne_top.2 hγ'_pos) (top_unique hle)
+
+private lemma two_thirds_add_one_third : (2 / 3 : ℝ≥0∞) + 1 / 3 = 1 := by
+  rw [ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul, ← mul_add, ← ENNReal.div_eq_inv_mul,
+    show (2 : ℝ≥0∞) + 1 = 3 by norm_num]
+  exact ENNReal.div_self (by norm_num) (by norm_num)
+
+private lemma p1_eta_counter_hasMaximalRWT {K : ℕ}
+    (A : Set ℝ) (E : ℕ → Set ℝ)
+    (hE_meas : ∀ i, MeasurableSet (E i))
+    (hAE_disj : ∀ i, Disjoint A (E i))
+    (hEE_disj : Pairwise fun i j ↦ Disjoint (E i) (E j))
+    (hA_vol : volume A = 2 / 3) (hE_vol : ∀ i, volume (E i) = 1 / 3) :
+    HasMaximalRWTFinset volume (fun i : Fin K ↦ A ∪ E i.1) Finset.univ (3 / 4) 4 := by
+  classical
+  let R : Fin K → Set ℝ := fun i ↦ A ∪ E i.1
+  have hR_vol : ∀ i : Fin K, volume (R i) = 1 := fun i ↦ by
+    rw [measure_union (hAE_disj i.1) (hE_meas i.1), hA_vol, hE_vol i.1, two_thirds_add_one_third]
+  rw [hasMaximalRWTFinset_iff]
+  intro T hT
+  let I : Finset (Fin K) := Finset.univ.filter fun i : Fin K ↦ (3 / 4 : ℝ≥0∞) < volume (T ∩ R i)
+  by_cases hI : I.Nonempty
+  · obtain ⟨i₀, hi₀⟩ := hI
+    have hi₀_gt : (3 / 4 : ℝ≥0∞) < volume (T ∩ R i₀) := (Finset.mem_filter.1 hi₀).2
+    have hsplit : ∀ i : Fin K, volume (T ∩ R i) = volume (T ∩ A) + volume (T ∩ E i.1) := by
+      intro i
+      have hd : Disjoint (T ∩ A) (T ∩ E i.1) :=
+        (hAE_disj i.1).mono inter_subset_right inter_subset_right
+      rw [show T ∩ R i = (T ∩ A) ∪ (T ∩ E i.1) by simp [R, inter_union_distrib_left],
+        measure_union hd (hT.inter (hE_meas i.1))]
+    have h912 : (3 / 4 : ℝ≥0∞) = 9 / 12 := by
+      rw [ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul,
+        show (9 : ℝ≥0∞) = 3 * 3 by norm_num, show (12 : ℝ≥0∞) = 3 * 4 by norm_num,
+        ENNReal.mul_inv (Or.inl (by norm_num)) (Or.inl ENNReal.ofNat_ne_top),
+        mul_comm (3 : ℝ≥0∞)⁻¹, mul_assoc, ← mul_assoc (3 : ℝ≥0∞)⁻¹ 3 3,
+        ENNReal.inv_mul_cancel (by norm_num) ENNReal.ofNat_ne_top, one_mul, mul_comm]
+    have hTA_lb : (5 / 12 : ℝ≥0∞) ≤ volume (T ∩ A) := by
+      have hle : volume (T ∩ E i₀.1) ≤ 1 / 3 :=
+        (measure_mono inter_subset_right).trans (hE_vol i₀.1).le
+      have hlt : (3 / 4 : ℝ≥0∞) < volume (T ∩ A) + 1 / 3 := by
+        calc (3 / 4 : ℝ≥0∞) < volume (T ∩ R i₀) := hi₀_gt
+          _ = volume (T ∩ A) + volume (T ∩ E i₀.1) := hsplit i₀
+          _ ≤ volume (T ∩ A) + 1 / 3 := add_le_add le_rfl hle
+      have hsub : (3 / 4 : ℝ≥0∞) - 1 / 3 ≤ volume (T ∩ A) := tsub_le_iff_right.2 hlt.le
+      have heq : (3 / 4 : ℝ≥0∞) - 1 / 3 = 5 / 12 := by
+        refine ENNReal.sub_eq_of_eq_add (by norm_num) ?_
+        have h412 : (1 / 3 : ℝ≥0∞) = 4 / 12 := by
+          rw [ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul,
+            show (12 : ℝ≥0∞) = 4 * 3 by norm_num,
+            ENNReal.mul_inv (Or.inl (by norm_num)) (Or.inl ENNReal.ofNat_ne_top),
+            mul_one, mul_comm (4 : ℝ≥0∞)⁻¹, mul_assoc,
+            ENNReal.inv_mul_cancel (by norm_num) ENNReal.ofNat_ne_top, mul_one]
+        rw [h912, h412, ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul,
+          ← mul_add]
+        norm_num
+      exact heq ▸ hsub
+    have hTE_lb : ∀ i ∈ I, (1 / 12 : ℝ≥0∞) ≤ volume (T ∩ E i.1) := by
+      intro i hi
+      have hi_gt : (3 / 4 : ℝ≥0∞) < volume (T ∩ R i) := (Finset.mem_filter.1 hi).2
+      have hle : volume (T ∩ A) ≤ 2 / 3 := (measure_mono inter_subset_right).trans hA_vol.le
+      have hlt : (3 / 4 : ℝ≥0∞) < 2 / 3 + volume (T ∩ E i.1) := by
+        calc (3 / 4 : ℝ≥0∞) < volume (T ∩ R i) := hi_gt
+          _ = volume (T ∩ A) + volume (T ∩ E i.1) := hsplit i
+          _ ≤ 2 / 3 + volume (T ∩ E i.1) := add_le_add hle le_rfl
+      have hsub : (3 / 4 : ℝ≥0∞) - 2 / 3 ≤ volume (T ∩ E i.1) := tsub_le_iff_left.2 hlt.le
+      have heq : (3 / 4 : ℝ≥0∞) - 2 / 3 = 1 / 12 := by
+        refine ENNReal.sub_eq_of_eq_add
+          (ENNReal.div_ne_top (by norm_num) (by norm_num) : (2 / 3 : ℝ≥0∞) ≠ ⊤) ?_
+        have h812 : (2 / 3 : ℝ≥0∞) = 8 / 12 := by
+          rw [ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul,
+            show (8 : ℝ≥0∞) = 4 * 2 by norm_num, show (12 : ℝ≥0∞) = 4 * 3 by norm_num,
+            ENNReal.mul_inv (Or.inl (by norm_num)) (Or.inl ENNReal.ofNat_ne_top),
+            mul_comm (4 : ℝ≥0∞)⁻¹, mul_assoc, ← mul_assoc (4 : ℝ≥0∞)⁻¹ 4 2,
+            ENNReal.inv_mul_cancel (by norm_num) ENNReal.ofNat_ne_top, one_mul, mul_comm]
+        rw [h912, h812, ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul,
+          ← mul_add]
+        norm_num
+      exact heq ▸ hsub
+    have hsub_set : {x | (3 / 4 : ℝ≥0∞) <
+        collectionMaximalFinset volume R Finset.univ (T.indicator 1) x} ⊆
+        A ∪ ⋃ i ∈ I, E i.1 := by
+      intro x hx
+      rw [mem_ofPred_eq, collectionMaximalFinset_apply] at hx
+      obtain ⟨i, hi⟩ := lt_iSup_iff.1 hx
+      obtain ⟨_, hi'⟩ := lt_iSup_iff.1 hi
+      have hxR : x ∈ R i := by
+        by_contra hxR
+        simp [indicator_of_notMem hxR] at hi'
+      have hgt : (3 / 4 : ℝ≥0∞) < volume (T ∩ R i) := by
+        have hint : ∫⁻ y in R i, T.indicator (1 : ℝ → ℝ≥0∞) y ∂volume = volume (T ∩ R i) := by
+          rw [setLIntegral_indicator hT]
+          simp only [Pi.one_apply, lintegral_one, Measure.restrict_apply MeasurableSet.univ,
+            inter_univ, inter_comm]
+        rw [indicator_of_mem hxR, Pi.one_apply, one_mul, hR_vol i, div_one, hint] at hi'
+        exact hi'
+      have hiI : i ∈ I := Finset.mem_filter.2 ⟨Finset.mem_univ i, hgt⟩
+      rcases hxR with hxA | hxE
+      · exact Or.inl hxA
+      · exact Or.inr (mem_biUnion hiI hxE)
+    have hvol_lhs : volume {x | (3 / 4 : ℝ≥0∞) <
+        collectionMaximalFinset volume R Finset.univ (T.indicator 1) x} ≤
+        (2 / 3 : ℝ≥0∞) + (I.card : ℝ≥0∞) * (1 / 3) := by
+      calc volume {x | (3 / 4 : ℝ≥0∞) <
+              collectionMaximalFinset volume R Finset.univ (T.indicator 1) x}
+          ≤ volume (A ∪ ⋃ i ∈ I, E i.1) := measure_mono hsub_set
+        _ ≤ volume A + volume (⋃ i ∈ I, E i.1) := measure_union_le _ _
+        _ ≤ 2 / 3 + ∑ i ∈ I, volume (E i.1) :=
+            add_le_add hA_vol.le (measure_biUnion_finset_le I fun i ↦ E i.1)
+        _ = (2 / 3 : ℝ≥0∞) + (I.card : ℝ≥0∞) * (1 / 3) := by
+            simp [hE_vol, Finset.sum_const, nsmul_eq_mul]
+    have hvol_T : (5 / 12 : ℝ≥0∞) + (I.card : ℝ≥0∞) * (1 / 12) ≤ volume T := by
+      have hdisj_TE : (I : Set (Fin K)).PairwiseDisjoint fun i ↦ T ∩ E i.1 :=
+        fun i _ j _ hij ↦ (hEE_disj (Fin.val_ne_of_ne hij)).mono
+          inter_subset_right inter_subset_right
+      have hdisj_AE : Disjoint (T ∩ A) (⋃ i ∈ I, T ∩ E i.1) :=
+        disjoint_iUnion₂_right.2 fun i _ ↦
+          (hAE_disj i.1).mono inter_subset_right inter_subset_right
+      calc (5 / 12 : ℝ≥0∞) + (I.card : ℝ≥0∞) * (1 / 12)
+          ≤ volume (T ∩ A) + ∑ i ∈ I, volume (T ∩ E i.1) :=
+            add_le_add hTA_lb (by
+              calc (I.card : ℝ≥0∞) * (1 / 12)
+                  = ∑ _ ∈ I, (1 / 12 : ℝ≥0∞) := by simp [Finset.sum_const, nsmul_eq_mul]
+                _ ≤ ∑ i ∈ I, volume (T ∩ E i.1) := Finset.sum_le_sum hTE_lb)
+        _ = volume (T ∩ A) + volume (⋃ i ∈ I, T ∩ E i.1) := by
+            rw [measure_biUnion_finset hdisj_TE fun i _ ↦ hT.inter (hE_meas i.1)]
+        _ = volume ((T ∩ A) ∪ ⋃ i ∈ I, T ∩ E i.1) :=
+            (measure_union hdisj_AE
+              (MeasurableSet.biUnion I.countable_toSet fun i _ ↦ hT.inter (hE_meas i.1))).symm
+        _ ≤ volume T := measure_mono (union_subset inter_subset_left
+            (iUnion₂_subset fun _ _ ↦ inter_subset_left))
+    have h4_mul : (2 / 3 : ℝ≥0∞) + (I.card : ℝ≥0∞) * (1 / 3) ≤
+        4 * ((5 / 12 : ℝ≥0∞) + (I.card : ℝ≥0∞) * (1 / 12)) := by
+      have h4_512 : (2 / 3 : ℝ≥0∞) ≤ 4 * (5 / 12 : ℝ≥0∞) := by
+        have heq1 : 4 * (5 / 12 : ℝ≥0∞) = 5 / 3 := by
+          rw [ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul,
+            show (12 : ℝ≥0∞) = 4 * 3 by norm_num,
+            ENNReal.mul_inv (Or.inl (by norm_num)) (Or.inl ENNReal.ofNat_ne_top)]
+          calc 4 * ((4⁻¹ * 3⁻¹ : ℝ≥0∞) * 5)
+              = (4 * 4⁻¹) * (3⁻¹ * 5) := by ring
+            _ = 1 * (3⁻¹ * 5) := by
+                rw [ENNReal.mul_inv_cancel (by norm_num) ENNReal.ofNat_ne_top]
+            _ = 3⁻¹ * 5 := one_mul _
+        rw [heq1]
+        exact ENNReal.div_le_div_right (by norm_num) _
+      have h4_112 : 4 * (1 / 12 : ℝ≥0∞) = 1 / 3 := by
+        rw [ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul,
+          show (12 : ℝ≥0∞) = 4 * 3 by norm_num,
+          ENNReal.mul_inv (Or.inl (by norm_num)) (Or.inl ENNReal.ofNat_ne_top),
+          mul_one, mul_one, ← mul_assoc,
+          ENNReal.mul_inv_cancel (by norm_num) ENNReal.ofNat_ne_top, one_mul]
+      calc (2 / 3 : ℝ≥0∞) + (I.card : ℝ≥0∞) * (1 / 3)
+          ≤ 4 * (5 / 12 : ℝ≥0∞) + (I.card : ℝ≥0∞) * (4 * (1 / 12 : ℝ≥0∞)) := by
+            rw [h4_112]; exact add_le_add h4_512 le_rfl
+        _ = 4 * ((5 / 12 : ℝ≥0∞) + (I.card : ℝ≥0∞) * (1 / 12)) := by ring
+    exact hvol_lhs.trans (h4_mul.trans (mul_le_mul_right hvol_T 4))
+  · have hempty : {x | (3 / 4 : ℝ≥0∞) <
+        collectionMaximalFinset volume R Finset.univ (T.indicator 1) x} = ∅ := by
+      ext x
+      simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_lt]
+      rw [collectionMaximalFinset_apply]
+      refine iSup₂_le fun i _ ↦ ?_
+      have hi_le : volume (T ∩ R i) ≤ 3 / 4 := by
+        by_contra! hgt
+        exact hI ⟨i, Finset.mem_filter.2 ⟨Finset.mem_univ i, hgt⟩⟩
+      have hint : ∫⁻ y in R i, T.indicator (1 : ℝ → ℝ≥0∞) y ∂volume = volume (T ∩ R i) := by
+        rw [setLIntegral_indicator hT]
+        simp only [Pi.one_apply, lintegral_one, Measure.restrict_apply MeasurableSet.univ,
+          inter_univ, inter_comm]
+      rw [hint, hR_vol i, div_one]
+      have hind : (R i).indicator (1 : ℝ → ℝ≥0∞) x ≤ 1 :=
+        Set.indicator_le_self _ _ _ |>.trans (by simp)
+      calc (R i).indicator (1 : ℝ → ℝ≥0∞) x * volume (T ∩ R i)
+          ≤ 1 * (3 / 4 : ℝ≥0∞) := mul_le_mul' hind hi_le
+        _ = 3 / 4 := one_mul _
+    rw [hempty]
+    simp
+
+/-- Counterexample showing that `(2⁻¹ : ℝ≥0∞) < 1 - η` cannot be omitted from
+`p1_decomposition_finset` (Remark 4.2, `snippet.tex:725-733`): at `η = 3 / 4`, for every `K : ℕ`,
+the finite collection `R_i = [0, 2/3) ∪ [i + 1, i + 4/3)` (`i : Fin K`) satisfies
+`carlesonConstFinset volume R Finset.univ ≤ 3` and
+`HasMaximalRWTFinset volume R Finset.univ (3 / 4) 4`, yet every `IsP1List` in `R` has length at
+most `1`, so any partition into `IsP1List` buckets requires at least `K` buckets. -/
+theorem p1_decomposition_requires_eta_lt_half :
+    ∀ K : ℕ, ∃ R : Fin K → Set ℝ,
+      (∀ i, MeasurableSet (R i)) ∧ (∀ i, volume (R i) ≠ ⊤) ∧
+      carlesonConstFinset volume R Finset.univ ≤ 3 ∧
+      HasMaximalRWTFinset volume R Finset.univ (3 / 4) 4 ∧
+      (∀ L : List (Fin K), IsP1List volume R L → L.length ≤ 1) ∧
+      (∀ N : ℕ, ∀ B : Fin N → List (Fin K),
+        (∀ b, IsP1List volume R (B b)) →
+        (∀ i : Fin K, ∃ b : Fin N, i ∈ B b) →
+        K ≤ N) := by
+  classical
+  intro K
+  let A : Set ℝ := Set.Ico 0 (2 / 3)
+  let E : ℕ → Set ℝ := fun i ↦ Set.Ico ((i : ℝ) + 1) ((i : ℝ) + 1 + 1 / 3)
+  let R : Fin K → Set ℝ := fun i ↦ A ∪ E i.1
+  have hA_meas : MeasurableSet A := measurableSet_Ico
+  have hE_meas : ∀ i : ℕ, MeasurableSet (E i) := fun _ ↦ measurableSet_Ico
+  have hAE_disj : ∀ i : ℕ, Disjoint A (E i) := fun i ↦ Set.disjoint_left.2 fun x hxA hxE ↦ by
+    have h1 : x < 2 / 3 := hxA.2
+    have h2 : (i : ℝ) + 1 ≤ x := hxE.1
+    have hi : (0 : ℝ) ≤ i := Nat.cast_nonneg i
+    linarith
+  have hEE_disj : Pairwise fun i j : ℕ ↦ Disjoint (E i) (E j) := fun i j hij ↦ by
+    rcases lt_trichotomy i j with hlt | rfl | hlt
+    · refine Set.disjoint_left.2 fun x hxi hxj ↦ ?_
+      have h1 : x < (i : ℝ) + 1 + 1 / 3 := hxi.2
+      have h2 : (j : ℝ) + 1 ≤ x := hxj.1
+      have hij_real : (i : ℝ) + 1 ≤ j := by exact_mod_cast Nat.succ_le_of_lt hlt
+      linarith
+    · exact absurd rfl hij
+    · refine (Set.disjoint_left.2 fun x hxj hxi ↦ ?_).symm
+      have h1 : x < (j : ℝ) + 1 + 1 / 3 := hxj.2
+      have h2 : (i : ℝ) + 1 ≤ x := hxi.1
+      have hij_real : (j : ℝ) + 1 ≤ i := by exact_mod_cast Nat.succ_le_of_lt hlt
+      linarith
+  have hA_vol : volume A = 2 / 3 := by
+    rw [Real.volume_Ico, sub_zero, ENNReal.ofReal_div_of_pos (by norm_num)]; norm_num
+  have hE_vol : ∀ i : ℕ, volume (E i) = 1 / 3 := fun i ↦ by
+    rw [Real.volume_Ico, add_sub_cancel_left, ENNReal.ofReal_div_of_pos (by norm_num)]; norm_num
+  have hR_vol : ∀ i : Fin K, volume (R i) = 1 := fun i ↦ by
+    rw [measure_union (hAE_disj i.1) (hE_meas i.1), hA_vol, hE_vol i.1, two_thirds_add_one_third]
+  have hR_meas : ∀ i : Fin K, MeasurableSet (R i) := fun i ↦ hA_meas.union (hE_meas i.1)
+  have hR_fin : ∀ i : Fin K, volume (R i) ≠ ⊤ := fun i ↦ by
+    rw [hR_vol i]; exact ENNReal.one_ne_top
+  have hsp : IsSparseFinset volume R Finset.univ (1 / 3) :=
+    isSparseFinset_of_exists_disjoint (fun i ↦ E i.1) (fun i _ ↦ hE_meas i.1)
+      (fun i _ ↦ subset_union_right)
+      (fun i _ j _ hij ↦ hEE_disj (Fin.val_ne_of_ne hij))
+      (fun i _ ↦ by rw [hR_vol i, mul_one, hE_vol i.1])
+  have hcar : carlesonConstFinset volume R Finset.univ ≤ 3 := by
+    have hinv : ((1 / 3 : ℝ≥0∞))⁻¹ = 3 := by rw [one_div, inv_inv]
+    exact hinv ▸ carlesonConstFinset_le_inv_of_isSparseFinset (fun i _ ↦ hR_meas i)
+      (fun i _ ↦ hR_fin i) (by norm_num) (by norm_num) hsp
+  have hrwt : HasMaximalRWTFinset volume R Finset.univ (3 / 4) 4 :=
+    p1_eta_counter_hasMaximalRWT A E hE_meas hAE_disj hEE_disj hA_vol hE_vol
+  have hlen : ∀ L : List (Fin K), IsP1List volume R L → L.length ≤ 1 := by
+    intro L hL
+    rw [isP1List_iff] at hL
+    rcases hL with ⟨_, hp1⟩
+    by_contra! hgt
+    have h1lt : 1 < L.length := hgt
+    have hp1_1 := hp1 1 h1lt
+    have hsub : R (L[1]) \ ⋃ j : Fin 1, R (L[j.1]'(j.2.trans h1lt)) ⊆ E (L[1]).1 := by
+      intro x hx
+      rw [Set.mem_sdiff] at hx
+      rcases hx.1 with hxA | hxE
+      · exfalso
+        apply hx.2
+        refine mem_iUnion.2 ⟨⟨0, Nat.zero_lt_one⟩, Or.inl hxA⟩
+      · exact hxE
+    have hle : (1 / 2 : ℝ≥0∞) ≤ 1 / 3 := by
+      calc (1 / 2 : ℝ≥0∞) = (1 / 2 : ℝ≥0∞) * volume (R (L[1])) := by rw [hR_vol, mul_one]
+        _ ≤ volume (R (L[1]) \ ⋃ j : Fin 1, R (L[j.1]'(j.2.trans h1lt))) := hp1_1
+        _ ≤ volume (E (L[1]).1) := measure_mono hsub
+        _ = 1 / 3 := hE_vol _
+    have hlt : (1 / 3 : ℝ≥0∞) < 1 / 2 := by
+      rw [one_div, one_div]; exact ENNReal.inv_lt_inv.2 (by norm_num)
+    exact hlt.not_ge hle
+  refine ⟨R, hR_meas, hR_fin, hcar, hrwt, hlen, fun N B hB hcov ↦ ?_⟩
+  have hsub : (Finset.univ : Finset (Fin K)) ⊆
+      Finset.univ.biUnion fun b : Fin N ↦ (B b).toFinset := fun i _ ↦
+    let ⟨b, hb⟩ := hcov i
+    Finset.mem_biUnion.2 ⟨b, Finset.mem_univ b, List.mem_toFinset.2 hb⟩
+  calc K = (Finset.univ : Finset (Fin K)).card := (Finset.card_fin K).symm
+    _ ≤ (Finset.univ.biUnion fun b : Fin N ↦ (B b).toFinset).card := Finset.card_le_card hsub
+    _ ≤ ∑ b : Fin N, (B b).toFinset.card := Finset.card_biUnion_le
+    _ ≤ ∑ b : Fin N, (B b).length := Finset.sum_le_sum fun b _ ↦ List.toFinset_card_le (B b)
+    _ ≤ ∑ _b : Fin N, 1 := Finset.sum_le_sum fun b _ ↦ hlen (B b) (hB b)
+    _ = N := by simp
+
+end SideConditionCounterexamples
 
 section Nonvacuity
 
@@ -844,6 +1229,36 @@ theorem nonvacuity_dyadic_nested_countable :
   refine ⟨dyadicNested_carlesonConst_ge, dyadicNested_carlesonConst_le, hrwt,
     split_theorem dyadicNested_measurable hfin hcar_top (by norm_num) hrwt (by norm_num) hγ_lt,
     split_theorem_intro hη1 dyadicNested_measurable hfin hcar_top (by norm_num) hrwt⟩
+
+/-- Counterexample showing that infinite collections with finite Carleson constant and maximal
+restricted weak-type bounds (such as `dyadicNested n = [0, 2^{-n})`) need not admit any
+`ℕ`-indexed `(P₁)` sequence (`IsP1Seq`), so Remark 4.2 (`snippet.tex:725-733`) is formulated for
+finite collections (`p1_decomposition_finset`). -/
+theorem dyadicNested_no_isP1Seq :
+    ¬ ∃ f : ℕ → ℕ, IsP1Seq volume dyadicNested f := by
+  rintro ⟨f, hf⟩
+  rw [isP1Seq_iff] at hf
+  have hdec : ∀ k : ℕ, f (k + 1) < f k := by
+    intro k
+    by_contra! hle
+    have hsub : dyadicNested (f (k + 1)) ⊆ dyadicNested (f k) := by
+      rw [dyadicNested_eq_Ico, dyadicNested_eq_Ico]
+      exact Set.Ico_subset_Ico_right (zpow_le_zpow_right₀ one_le_two (by omega))
+    have hdiff : dyadicNested (f (k + 1)) \ ⋃ j ∈ Finset.range (k + 1), dyadicNested (f j) = ∅ := by
+      rw [Set.sdiff_eq_empty]
+      exact hsub.trans (Set.subset_biUnion_of_mem (u := fun j ↦ dyadicNested (f j))
+        (Finset.mem_range.2 (Nat.lt_succ_self k)))
+    have hp1 := hf (k + 1)
+    rw [hdiff, measure_empty, nonpos_iff_eq_zero, mul_eq_zero, volume_dyadicNested] at hp1
+    rcases hp1 with hhalf | hpow
+    · exact (by norm_num : (0 : ℝ≥0∞) < 1 / 2).ne' hhalf
+    · exact pow_ne_zero (f (k + 1)) (by norm_num) hpow
+  have hbound : ∀ k : ℕ, f k + k ≤ f 0 := fun k ↦ by
+    induction k with
+    | zero => simp
+    | succ k ih => have := hdec k; omega
+  have hcontra := hbound (f 0 + 1)
+  omega
 
 end Nonvacuity
 

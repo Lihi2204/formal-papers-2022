@@ -13,7 +13,7 @@ module
 
 public import PaperLib.InformationTheory.Coding.QuantumReedSolomon
 public import PaperLib.LinearAlgebra.QuantumInformation.QuantumGates
-public import Papers.arxiv_2206_03712.GF2mPuncturedQRS
+import Papers.arxiv_2206_03712.GF2mPuncturedQRS
 
 import Mathlib.Tactic.FinCases
 import TauCeti.InformationTheory.Coding.GeneratorParityCheck
@@ -29,7 +29,7 @@ dual-code `X`-stabilizer invariance (`gf4EncodedState_xStab_of_mem_dual`,
 `gf4Fig9RepairedState_xStab_of_mem_dual`) from Nishio, Lo Piparo, Hanks, Munro, and Nemoto,
 *Resource Reduction in Multiplexed High-Dimensional Quantum Reed-Solomon Codes*
 (`arXiv:2206.03712v1`, Phys. Rev. A 107, 032620). Section 4's general punctured `GF(2^m)` CSS
-Reed–Solomon family and Quantum Singleton erratum live in the re-exported sibling leaf
+Reed–Solomon family and Quantum Singleton erratum live in the sibling leaf
 `Papers.arxiv_2206_03712.GF2mPuncturedQRS`.
 
 ## Main declarations
@@ -56,17 +56,15 @@ Reed–Solomon family and Quantum Singleton erratum live in the re-exported sibl
   `gf4EncodedState`, `gf4EncoderUnitary_ket`, `gf4EncodedState_inner_self`,
   `gf4EncodedState_inner_ne`, `gf4XStab3Op`, `gf4EncodedState_xStab`,
   `gf4EncodedState_xStab_of_mem_dual`.
-* Re-exported from `Papers.arxiv_2206_03712.GF2mPuncturedQRS`: Section 4's punctured `GF(2^m)`
-  CSS Reed–Solomon family, unit-rate family, and CSS Quantum Singleton erratum.
 
 ## Source correspondence
 
-* Appendix B (, `main.tex`, line 257, Eqs. B1–B7, Figures 9–10); Section 4 (`main.tex`,
-  line 194) via `Papers.arxiv_2206_03712.GF2mPuncturedQRS`.
+* Appendix B (`main.tex`, line 257, Eqs. B1–B7, Figures 9–10); Section 4 (`main.tex`,
+  line 194) in sibling leaf `Papers.arxiv_2206_03712.GF2mPuncturedQRS`.
 
 ## Formalization Notes
 
-* **Figure 9 (`img/3_1_3_4_code.pdf`, Appendix B, )**: Figure 9 draws a
+* **Figure 9 (`img/3_1_3_4_code.pdf`, Appendix B)**: Figure 9 draws a
   4-ququart circuit (`Cα(0 → 2)`, `DFT(3)`, `Cα²(1 → 2)`, `Cα(3 → 0)`, `Cα²(3 → 1)`, `C1(3 → 2)`)
   for the 3-ququart `[[3, 1, D ≥ 2]]_4` CSS code, mapping `|![a, 0, 0, 0]⟩` to
   `(1 / 2) • ∑ b, |![a + α * b, α ^ 2 * b, α * a + b, b]⟩`. Although the first three wires lie in
@@ -85,7 +83,7 @@ open scoped BigOperators InnerProductSpace Matrix
 
 /-! ### Section 1: General `GF(2^k)` Controlled-Multiplier Circuits -/
 
-@[expose] public section GF2mDefs
+public section GF2mDefs
 
 /-- Source qubit index `p` (`0 ≤ p < k`) in the `2 * k`-qubit register. -/
 def gf2Src (k : ℕ) (p : Fin k) : Fin (2 * k) := ⟨p.1, by omega⟩
@@ -107,17 +105,17 @@ def gf2SumEquiv (k : ℕ) : Fin k ⊕ Fin k ≃ Fin (2 * k) where
 
 /-- Evaluation of `gf2SumEquiv k` on `Sum.inl p`. -/
 @[simp, grind =]
-theorem gf2SumEquiv_inl (k : ℕ) (p : Fin k) : gf2SumEquiv k (Sum.inl p) = gf2Src k p := rfl
+theorem gf2SumEquiv_inl (k : ℕ) (p : Fin k) : gf2SumEquiv k (Sum.inl p) = gf2Src k p := by rfl
 /-- Evaluation of `gf2SumEquiv k` on `Sum.inr q`. -/
 @[simp, grind =]
-theorem gf2SumEquiv_inr (k : ℕ) (q : Fin k) : gf2SumEquiv k (Sum.inr q) = gf2Dst k q := rfl
+theorem gf2SumEquiv_inr (k : ℕ) (q : Fin k) : gf2SumEquiv k (Sum.inr q) = gf2Dst k q := by rfl
 
 /-- Length-`k` Boolean coordinate vector of `x : GaloisField 2 k` with respect to `b`. -/
 noncomputable def gf2Bits {k : ℕ} (b : Module.Basis (Fin k) (ZMod 2) (GaloisField 2 k))
     (x : GaloisField 2 k) (j : Fin k) : Bool := decide ((b.repr x) j ≠ 0)
 /-- Defining equation for `gf2Bits`. -/
 theorem gf2Bits_def {k : ℕ} (b : Module.Basis (Fin k) (ZMod 2) (GaloisField 2 k))
-    (x : GaloisField 2 k) (j : Fin k) : gf2Bits b x j = decide ((b.repr x) j ≠ 0) := rfl
+    (x : GaloisField 2 k) (j : Fin k) : gf2Bits b x j = decide ((b.repr x) j ≠ 0) := by rfl
 
 /-- Initial `2 * k`-qubit computational basis bitstring encoding `(x, y)` with respect to `b`. -/
 noncomputable def gf2PairInit {k : ℕ} (b : Module.Basis (Fin k) (ZMod 2) (GaloisField 2 k))
@@ -126,7 +124,7 @@ noncomputable def gf2PairInit {k : ℕ} (b : Module.Basis (Fin k) (ZMod 2) (Galo
 /-- Defining equation for `gf2PairInit`. -/
 theorem gf2PairInit_def {k : ℕ} (b : Module.Basis (Fin k) (ZMod 2) (GaloisField 2 k))
     (x y : GaloisField 2 k) (i : Fin (2 * k)) : gf2PairInit b x y i =
-      if h : i.1 < k then gf2Bits b x ⟨i.1, h⟩ else gf2Bits b y ⟨i.1 - k, by omega⟩ := rfl
+      if h : i.1 < k then gf2Bits b x ⟨i.1, h⟩ else gf2Bits b y ⟨i.1 - k, by omega⟩ := by rfl
 /-- Evaluation of `gf2PairInit b x y` on source qubit `gf2Src k p`. -/
 @[simp, grind =]
 theorem gf2PairInit_src {k : ℕ} (b : Module.Basis (Fin k) (ZMod 2) (GaloisField 2 k))
@@ -153,7 +151,7 @@ def controlledMulUpdate {n : ℕ} {F : Type*} [Ring F] (ctrl tgt : Fin n) (c : F
 /-- Defining equation for `controlledMulUpdate`. -/
 theorem controlledMulUpdate_def {n : ℕ} {F : Type*} [Ring F] (ctrl tgt : Fin n) (c : F)
     (v : Fin n → F) :
-    controlledMulUpdate ctrl tgt c v = Function.update v tgt (v tgt + c * v ctrl) := rfl
+    controlledMulUpdate ctrl tgt c v = Function.update v tgt (v tgt + c * v ctrl) := by rfl
 
 /-- Two-qudit controlled-multiplier permutation on `Fin n → F` (`ctrl ≠ tgt`). -/
 def controlledMulEquiv {n : ℕ} {F : Type*} [Ring F] (ctrl tgt : Fin n) (c : F)

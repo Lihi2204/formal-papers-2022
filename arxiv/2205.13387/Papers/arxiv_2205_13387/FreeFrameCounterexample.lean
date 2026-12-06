@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Litan Kumar Das, Kumar Sankar Ray, Prakash
-   Chandra Mali, "Coalgebraic Fuzzy geometric logic", arXiv:2205.13387,
+   Chandra Mali, "Coalgebraic Fuzzy geometric logic", arXiv:2205.13387v1,
    https://arxiv.org/abs/2205.13387. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,9 +38,9 @@ single-operator unary characteristic fuzzy geometric modal signature `freeFrameC
 * `freeFrameCharSignature_isCharacteristic`: `freeFrameCharSignature` is characteristic for
   `freeFrameEndofunctor`.
 * `no_final_model_for_freeFrameEndofunctor`: disproof under standard Lean axioms of the
-  unqualified literal statement of **Theorem 2** (`main.tex` Theorem `\label{20}`, lines
-  599–605): for `T = freeFrameEndofunctor` and every set `Φ` of propositional variables, the
-  category `FMOD(T)` has no final (terminal) model.
+  unqualified literal statement of **Theorem 2** (`main.tex` lines 599–605): for
+  `T = freeFrameEndofunctor` and every set `Φ` of propositional variables, the category
+  `FMOD(T)` has no final (terminal) model.
 -/
 
 public section
@@ -381,12 +381,11 @@ theorem freeFrameCharSignature_isCharacteristic :
         (le_iSup (fun B : { B : Finset (FuzzyOpens S.obj) | B ∈ D.carrier } ↦
           h' (B.1.inf FreeFrame.gen)) A)
 
-/-- **Disproof of the unqualified statement of Theorem 2** (`main.tex` Theorem `\label{20}`,
-lines 599–605): under all standing and local hypotheses of Section 4 (`T` an endofunctor on
-`SFuzzyTop` with a characteristic fuzzy geometric modal signature `Σ`), there is a concrete
-endofunctor `freeFrameEndofunctor` with a 1-operator characteristic signature
-`freeFrameCharSignature` such that for every set `Φ` of propositional variables, `FMOD(T)` has
-no final (terminal) model. -/
+/-- **Disproof of the unqualified statement of Theorem 2** (`main.tex` lines 599–605): under all
+standing and local hypotheses of Section 4 (`T` an endofunctor on `SFuzzyTop` with a characteristic
+fuzzy geometric modal signature `Σ`), there is a concrete endofunctor `freeFrameEndofunctor` with a
+1-operator characteristic signature `freeFrameCharSignature` such that for every set `Φ` of
+propositional variables, `FMOD(T)` has no final (terminal) model. -/
 theorem no_final_model_for_freeFrameEndofunctor (Φ : Type u)
     (F : SoberModel freeFrameEndofunctor.{u} Φ) :
     IsEmpty (Limits.IsTerminal F) := by

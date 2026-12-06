@@ -12,7 +12,7 @@ module
 
 public import Papers.arxiv_2208_03001.Defs
 public import Papers.arxiv_2208_03001.GeomElectricField
-public import Papers.arxiv_2208_03001.Waveguide
+import Papers.arxiv_2208_03001.Waveguide
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -153,12 +153,12 @@ away from the wires (`z ^ N ≠ a ^ N`) and leaves `V_dyn`, `V_geom`, and the to
 theorem waveguide_rotational_symmetry {N : ℕ} (hN : 1 ≤ N) (a I : ℝ)
     {B₀ : ℝ} (hB₀ : B₀ ≠ 0) (μ coeff : ℝ) (k : ℤ) {x : EuclideanSpace ℝ (Fin 3)}
     (hz : (e2ToComplex !₂[x 0, x 1]) ^ N ≠ (a : ℂ) ^ N) :
-    let θ := 2 * Real.pi * (k : ℝ) / (N : ℝ)
+    (let θ := 2 * Real.pi * (k : ℝ) / (N : ℝ)
     let R := zAxisRotation θ
     let B := waveguideField N a I B₀
     B (R x) = R (B x) ∧
     dynPotential μ B (R x) = dynPotential μ B x ∧
-    geomScalarPotentialBloch coeff B (R x) = geomScalarPotentialBloch coeff B x := by
+    geomScalarPotentialBloch coeff B (R x) = geomScalarPotentialBloch coeff B x) := by
   intro θ R B
   set ω : ℂ := Complex.exp (Complex.I * (θ : ℂ))
   have hω_pow : ω ^ N = 1 := by
@@ -368,7 +368,7 @@ For the 10-wire geometric waveguide (`N = 10, a = 1, I = 1, B₀ = 1, coeff = 1,
 3. Outside the wires (`x 0 ^ 2 + x 1 ^ 2 ≥ 8 ^ 2`), `V x < 0` falls strictly below the inner
    barrier, and `V x → -1 / 20` as `x 0 ^ 2 + x 1 ^ 2 → ∞`. -/
 theorem waveguide_fig1_n10 :
-    let B := waveguideField 10 1 1 1
+    (let B := waveguideField 10 1 1 1
     let V : EuclideanSpace ℝ (Fin 3) → ℝ :=
       fun x ↦ dynPotential (1 / 20) B x + geomScalarPotentialBloch 1 B x
     (∀ z₀ : ℝ, V !₂[0, 0, z₀] = -(1 / 20)) ∧
@@ -377,7 +377,7 @@ theorem waveguide_fig1_n10 :
     (∀ x : EuclideanSpace ℝ (Fin 3), x 0 ^ 2 + x 1 ^ 2 = (3 / 4) ^ 2 → 0 < V x) ∧
     (∀ x : EuclideanSpace ℝ (Fin 3), 8 ^ 2 ≤ x 0 ^ 2 + x 1 ^ 2 → V x < 0) ∧
     Filter.Tendsto V (Filter.comap (fun x : EuclideanSpace ℝ (Fin 3) ↦ x 0 ^ 2 + x 1 ^ 2)
-      Filter.atTop) (𝓝 (-(1 / 20))) := by
+      Filter.atTop) (𝓝 (-(1 / 20)))) := by
   intro B V
   have hax : ∀ z₀ : ℝ, V !₂[0, 0, z₀] = -(1 / 20) := fun z₀ ↦ by
     have h := waveguide_axis_potential (N := 10) (by decide) one_pos 1 one_ne_zero (1 / 20) 1 z₀

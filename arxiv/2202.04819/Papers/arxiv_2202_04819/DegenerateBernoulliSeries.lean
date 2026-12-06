@@ -49,13 +49,13 @@ $\mathbb{Q}$-algebras.
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2202.04819`):
-- Section 1, Eqs. – (lines 85–93): `carlitzDenom`,
+Source file: `main.tex` (`arXiv:2202.04819v1`):
+- Section 1, Eqs. `(1)–(2)` (lines 85–93): `carlitzDenom`,
   `carlitzDegBernoulliSeries`, `carlitzDegBernoulliNum`, `carlitzDegBernoulli`,
   `carlitzDegBernoulliEval`.
-- Section 1, Eq.  (lines 96–102): `fullyDegBernoulliSeries`, `fullyDegBernoulliNum`,
+- Section 1, Eq. `(3)` (lines 96–102): `fullyDegBernoulliSeries`, `fullyDegBernoulliNum`,
   `fullyDegBernoulli`, `fullyDegBernoulliEval`, `fullyDegBernoulliEval_zero_left`.
-- Section 2, Eqs. – (lines 345–368): `degInvLogCoeff`, `degInvLogSeries`,
+- Section 2, Eqs. `(40)–(45)` (lines 345–368): `degInvLogCoeff`, `degInvLogSeries`,
   `subst_degInvLogSeries_degExp_sub_one`, `subst_degExp_degInvLogSeries`, `degPolylogSeries`,
   `degPolylogSeries_one`, `degPolylogDivX`, `degPolyBernoulliSeries`, `degPolyBernoulliNum`,
   `degPolyBernoulli`, `degPolyBernoulliEval`, `degPolyBernoulliSeries_one_left`,
@@ -66,7 +66,7 @@ Source file: `main.tex` (`arXiv:2202.04819`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_04819
 
@@ -178,7 +178,7 @@ noncomputable def carlitzDenom (lam : R) : R⟦X⟧ :=
 /-- Unfolding identity for `carlitzDenom`. -/
 theorem carlitzDenom_def (lam : R) :
     carlitzDenom lam =
-      PowerSeries.mk fun n ↦ PowerSeries.coeff (n + 1) (PowerSeries.degExp lam 1) :=
+      PowerSeries.mk fun n ↦ PowerSeries.coeff (n + 1) (PowerSeries.degExp lam 1) := by
   rfl
 
 /-- Coefficient extraction for `carlitzDenom`. -/
@@ -229,7 +229,6 @@ theorem invOfUnit_carlitzDenom_mul (lam : R) :
   PowerSeries.invOfUnit_mul (carlitzDenom lam) 1 (by simp)
 
 /-- Ring homomorphisms preserve `PowerSeries.invOfUnit (carlitzDenom lam) 1`. -/
-@[simp]
 theorem map_invOfUnit_carlitzDenom {S : Type*} [CommRing S] [Algebra ℚ S] (f : R →+* S)
     (lam : R) :
     PowerSeries.map f (PowerSeries.invOfUnit (carlitzDenom lam) 1) =
@@ -252,7 +251,7 @@ noncomputable def carlitzDegBernoulliSeries (lam x : R) : R⟦X⟧ :=
 /-- Unfolding identity for `carlitzDegBernoulliSeries`. -/
 theorem carlitzDegBernoulliSeries_def (lam x : R) :
     carlitzDegBernoulliSeries lam x =
-      PowerSeries.invOfUnit (carlitzDenom lam) 1 * PowerSeries.degExp lam x :=
+      PowerSeries.invOfUnit (carlitzDenom lam) 1 * PowerSeries.degExp lam x := by
   rfl
 
 /-- Ring homomorphisms preserve `carlitzDegBernoulliSeries`. -/
@@ -261,7 +260,7 @@ theorem map_carlitzDegBernoulliSeries {S : Type*} [CommRing S] [Algebra ℚ S]
     (f : R →+* S) (lam x : R) :
     PowerSeries.map f (carlitzDegBernoulliSeries lam x) =
       carlitzDegBernoulliSeries (f lam) (f x) := by
-  simp [carlitzDegBernoulliSeries_def]
+  simp [carlitzDegBernoulliSeries_def, map_invOfUnit_carlitzDenom]
 
 /-- Defining generating relation
 `carlitzDegBernoulliSeries lam x * (degExp lam 1 - 1) = X * degExp lam x`. -/
@@ -290,7 +289,7 @@ noncomputable def carlitzDegBernoulliNum (lam : R) (n : ℕ) : R :=
 /-- Unfolding identity for `carlitzDegBernoulliNum`. -/
 theorem carlitzDegBernoulliNum_def (lam : R) (n : ℕ) :
     carlitzDegBernoulliNum lam n =
-      (n.factorial : R) * PowerSeries.coeff n (PowerSeries.invOfUnit (carlitzDenom lam) 1) :=
+      (n.factorial : R) * PowerSeries.coeff n (PowerSeries.invOfUnit (carlitzDenom lam) 1) := by
   rfl
 
 /-- Base value $\beta_0(\lambda) = 1$. -/
@@ -343,7 +342,7 @@ theorem carlitzDegBernoulli_def (lam : R) (n : ℕ) :
     carlitzDegBernoulli lam n =
       ∑ k ∈ Finset.range (n + 1),
         Polynomial.C ((n.choose k : R) * carlitzDegBernoulliNum lam (n - k)) *
-          degenerateDescPochhammer R lam k :=
+          degenerateDescPochhammer R lam k := by
   rfl
 
 /-- Degree-zero Carlitz degenerate Bernoulli polynomial $\beta_0(X \mid \lambda) = 1$. -/
@@ -358,7 +357,7 @@ noncomputable def carlitzDegBernoulliEval (lam x : R) (n : ℕ) : R :=
 
 /-- Unfolding identity for `carlitzDegBernoulliEval`. -/
 theorem carlitzDegBernoulliEval_def (lam x : R) (n : ℕ) :
-    carlitzDegBernoulliEval lam x n = (carlitzDegBernoulli lam n).eval x :=
+    carlitzDegBernoulliEval lam x n = (carlitzDegBernoulli lam n).eval x := by
   rfl
 
 /-- Binomial expansion
@@ -453,7 +452,7 @@ noncomputable def fullyDegBernoulliSeries (lam x : R) : R⟦X⟧ :=
 theorem fullyDegBernoulliSeries_def (lam x : R) :
     fullyDegBernoulliSeries lam x =
       PowerSeries.rescale lam (PowerSeries.daehee R) *
-        PowerSeries.invOfUnit (carlitzDenom lam) 1 * PowerSeries.degExp lam x :=
+        PowerSeries.invOfUnit (carlitzDenom lam) 1 * PowerSeries.degExp lam x := by
   rfl
 
 /-- Appell factorization
@@ -511,7 +510,7 @@ noncomputable def fullyDegBernoulliNum (lam : R) (n : ℕ) : R :=
 /-- Unfolding identity for `fullyDegBernoulliNum`. -/
 theorem fullyDegBernoulliNum_def (lam : R) (n : ℕ) :
     fullyDegBernoulliNum lam n =
-      (n.factorial : R) * PowerSeries.coeff n (fullyDegBernoulliSeries lam 0) :=
+      (n.factorial : R) * PowerSeries.coeff n (fullyDegBernoulliSeries lam 0) := by
   rfl
 
 private lemma coeff_rescale_daehee (lam : R) (n : ℕ) :
@@ -555,7 +554,7 @@ theorem fullyDegBernoulli_def (lam : R) (n : ℕ) :
     fullyDegBernoulli lam n =
       ∑ k ∈ Finset.range (n + 1),
         Polynomial.C ((n.choose k : R) * fullyDegBernoulliNum lam (n - k)) *
-          degenerateDescPochhammer R lam k :=
+          degenerateDescPochhammer R lam k := by
   rfl
 
 /-- Degree-zero fully degenerate Bernoulli polynomial $\beta_{0, \lambda}(X) = 1$. -/
@@ -570,7 +569,7 @@ noncomputable def fullyDegBernoulliEval (lam x : R) (n : ℕ) : R :=
 
 /-- Unfolding identity for `fullyDegBernoulliEval`. -/
 theorem fullyDegBernoulliEval_def (lam x : R) (n : ℕ) :
-    fullyDegBernoulliEval lam x n = (fullyDegBernoulli lam n).eval x :=
+    fullyDegBernoulliEval lam x n = (fullyDegBernoulli lam n).eval x := by
   rfl
 
 /-- Binomial expansion
@@ -668,7 +667,7 @@ def degInvLogCoeff (lam : R) (n : ℕ) : R :=
 /-- Unfolding identity for `degInvLogCoeff`. -/
 theorem degInvLogCoeff_def (lam : R) (n : ℕ) :
     degInvLogCoeff lam n =
-      if n = 0 then 0 else ∏ j ∈ Finset.range (n - 1), (lam - ((j + 1 : ℕ) : R)) :=
+      if n = 0 then 0 else ∏ j ∈ Finset.range (n - 1), (lam - ((j + 1 : ℕ) : R)) := by
   rfl
 
 /-- Base value at $n = 0$. -/
@@ -755,7 +754,7 @@ noncomputable def degInvLogSeries (lam : R) : R⟦X⟧ :=
 /-- Unfolding identity for `degInvLogSeries`. -/
 theorem degInvLogSeries_def (lam : R) :
     degInvLogSeries lam =
-      PowerSeries.mk fun n ↦ algebraMap ℚ R (1 / (n.factorial : ℚ)) * degInvLogCoeff lam n :=
+      PowerSeries.mk fun n ↦ algebraMap ℚ R (1 / (n.factorial : ℚ)) * degInvLogCoeff lam n := by
   rfl
 
 /-- Coefficient extraction for `degInvLogSeries`. -/
@@ -913,7 +912,7 @@ theorem degPolylogSeries_def (lam : R) (k : ℤ) :
       PowerSeries.mk fun n ↦
         if n = 0 then 0
         else (-1 : R) ^ (n - 1) * degInvLogCoeff lam n *
-          algebraMap ℚ R (1 / (((n - 1).factorial : ℚ) * (n : ℚ) ^ k)) :=
+          algebraMap ℚ R (1 / (((n - 1).factorial : ℚ) * (n : ℚ) ^ k)) := by
   rfl
 
 /-- Constant coefficient of `degPolylogSeries` vanishes. -/
@@ -986,7 +985,7 @@ noncomputable def degPolylogDivX (lam : R) (k : ℤ) : R⟦X⟧ :=
 /-- Unfolding identity for `degPolylogDivX`. -/
 theorem degPolylogDivX_def (lam : R) (k : ℤ) :
     degPolylogDivX lam k =
-      PowerSeries.mk fun m ↦ PowerSeries.coeff (m + 1) (degPolylogSeries lam k) :=
+      PowerSeries.mk fun m ↦ PowerSeries.coeff (m + 1) (degPolylogSeries lam k) := by
   rfl
 
 /-- Coefficient extraction for `degPolylogDivX`. -/
@@ -1037,7 +1036,7 @@ noncomputable def degPolyBernoulliSeries (lam x : R) (k : ℤ) : R⟦X⟧ :=
 theorem degPolyBernoulliSeries_def (lam x : R) (k : ℤ) :
     degPolyBernoulliSeries lam x k =
       (degPolylogDivX lam k).subst (1 - PowerSeries.evalNegHom (PowerSeries.degExp lam 1)) *
-        PowerSeries.evalNegHom (PowerSeries.degExp lam (-x)) :=
+        PowerSeries.evalNegHom (PowerSeries.degExp lam (-x)) := by
   rfl
 
 /-- Substitutability of $1 - e_\lambda(-X)$. -/
@@ -1097,7 +1096,7 @@ noncomputable def degPolyBernoulliNum (lam : R) (k : ℤ) (n : ℕ) : R :=
 /-- Unfolding identity for `degPolyBernoulliNum`. -/
 theorem degPolyBernoulliNum_def (lam : R) (k : ℤ) (n : ℕ) :
     degPolyBernoulliNum lam k n =
-      (n.factorial : R) * PowerSeries.coeff n (degPolyBernoulliSeries lam 0 k) :=
+      (n.factorial : R) * PowerSeries.coeff n (degPolyBernoulliSeries lam 0 k) := by
   rfl
 
 omit [Algebra ℚ R] in
@@ -1175,7 +1174,7 @@ theorem degPolyBernoulli_def (lam : R) (k : ℤ) (n : ℕ) :
     degPolyBernoulli lam k n =
       ∑ m ∈ Finset.range (n + 1),
         Polynomial.C ((n.choose m : R) * degPolyBernoulliNum lam k (n - m)) *
-          degenerateDescPochhammer R (-lam) m :=
+          degenerateDescPochhammer R (-lam) m := by
   rfl
 
 /-- Degree-zero degenerate poly-Bernoulli polynomial $\beta_{0, \lambda}^{(k)}(X) = 1$. -/
@@ -1190,7 +1189,7 @@ noncomputable def degPolyBernoulliEval (lam x : R) (k : ℤ) (n : ℕ) : R :=
 
 /-- Unfolding identity for `degPolyBernoulliEval`. -/
 theorem degPolyBernoulliEval_def (lam x : R) (k : ℤ) (n : ℕ) :
-    degPolyBernoulliEval lam x k n = (degPolyBernoulli lam k n).eval x :=
+    degPolyBernoulliEval lam x k n = (degPolyBernoulli lam k n).eval x := by
   rfl
 
 /-- Binomial expansion

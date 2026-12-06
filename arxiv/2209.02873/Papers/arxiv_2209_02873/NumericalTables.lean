@@ -29,7 +29,7 @@ import Papers.arxiv_2209_02873.CharacteristicPoly
 
 Verified numerical bounds for Section 5 of `arXiv:2209.02873v1`:
 
-1. **Table 1 (`\label{tab:eigen_test}`, `N = 2..8`, `dv = 1 / 10`)**: existence and spectral
+1. **Table 1 (`N = 2..8`, `dv = 1 / 10`)**: existence and spectral
    completeness of all 28 roots within `1 / 10000` of the printed entries (`μ.im = 0`, `2 < μ.re`),
    plus a compiling counterexample refuting the duplicated terms in Table 1's printed `D_7^1`.
 2. **Tables 2 & 4**: verified numerical upper
@@ -51,7 +51,7 @@ Verified numerical bounds for Section 5 of `arXiv:2209.02873v1`:
 
 ## Formalization Notes
 
-* Table 1 (`\label{tab:eigen_test}`, lines 1030–1034) prints the two terms
+* Table 1 (lines 1030–1034) prints the two terms
   `-A₁ B₃ B₄ B₅ B₆ C₂ + A₂ A₄ B₁ B₆ C₃ C₅` twice in `D_7^1`
   (`table1_D7_duplicate_terms_counterexample`).
 -/

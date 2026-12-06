@@ -187,7 +187,7 @@ namespace LinearBP
 variable {n : ℕ} {Out : Type}
 
 /-- Every inner query node of `P` queries a non-zero linear form. -/
-def HasNonzeroQueries (P : LinearBP n Out) : Prop :=
+@[nolint defsWithUnderscore] def HasNonzeroQueries (P : LinearBP n Out) : Prop :=
   ∀ v q c0 c1, P.step v = .query q c0 c1 → q ≠ 0
 
 theorem IsWeaklyReadOnce.hasNonzeroQueries {P : LinearBP n Out}

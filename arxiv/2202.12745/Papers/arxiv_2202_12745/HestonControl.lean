@@ -12,7 +12,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Papers.arxiv_2202_12745.DensityExpansion
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -30,26 +30,28 @@ stochastic volatility model under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2202.12745».affineFromUnit` and `Papers.«arxiv-2202.12745».affineToUnit`: Affine
+- `Papers.arxiv_2202_12745.affineFromUnit` and `Papers.arxiv_2202_12745.affineToUnit`: Affine
   rescaling maps between $[-1, 1]$ and $[x_{\min}, x_{\max}]$, together with mutual inverse
   identities, interval-mapping bounds, and derivatives (`hasDerivAt_affineFromUnit`,
   `hasDerivAt_affineToUnit`).
-- `Papers.«arxiv-2202.12745».HestonParams` and `Papers.«arxiv-2202.12745».hestonGenerator`:
-  Parameters and infinitesimal generator $\mathcal{L}^\pi f(x, v)$ of the controlled Heston
+- `Papers.arxiv_2202_12745.HestonParams`,
+  `Papers.arxiv_2202_12745.heston_wealth_drift_identity`, and
+  `Papers.arxiv_2202_12745.hestonGenerator`: Parameters, wealth-drift identity from Equations
+  (3.1) and (3.3), and infinitesimal generator $\mathcal{L}^\pi f(x, v)$ of the controlled Heston
   wealth-variance process.
-- `Papers.«arxiv-2202.12745».hestonOptimalStrategy`,
-  `Papers.«arxiv-2202.12745».hestonGenerator_quadratic_decomp`, and
-  `Papers.«arxiv-2202.12745».hestonGenerator_le_optimal`: Closed-form feedback portfolio rule
+- `Papers.arxiv_2202_12745.hestonOptimalStrategy`,
+  `Papers.arxiv_2202_12745.hestonGenerator_quadratic_decomp`, and
+  `Papers.arxiv_2202_12745.hestonGenerator_le_optimal`: Closed-form feedback portfolio rule
   $\pi^*$, exact quadratic completion-of-squares decomposition of $\mathcal{L}^\pi f$, and
   pointwise global optimality when $v > 0$, $x \neq 0$, and $f_{xx} < 0$.
-- `Papers.«arxiv-2202.12745».hestonBasisOptimalStrategy`,
-  `Papers.«arxiv-2202.12745».hestonGalerkinStep`, and
-  `Papers.«arxiv-2202.12745».hestonBackwardCoeffs`: Truncated 2D basis optimal strategy and
+- `Papers.arxiv_2202_12745.hestonBasisOptimalStrategy`,
+  `Papers.arxiv_2202_12745.hestonGalerkinStep`, and
+  `Papers.arxiv_2202_12745.hestonBackwardCoeffs`: Truncated 2D basis optimal strategy and
   backward Euler–Galerkin recursion on `Fin (M1 + 1) × Fin (M2 + 1)` (Algorithm 3).
-- `Papers.«arxiv-2202.12745».powerUtility`,
-  `Papers.«arxiv-2202.12745».hestonPowerExampleParams`,
-  `Papers.«arxiv-2202.12745».hestonDomainBounds`, and
-  `Papers.«arxiv-2202.12745».hestonPowerExample_domain_values`: Numerical benchmark setup and
+- `Papers.arxiv_2202_12745.powerUtility`,
+  `Papers.arxiv_2202_12745.hestonPowerExampleParams`,
+  `Papers.arxiv_2202_12745.hestonDomainBounds`, and
+  `Papers.arxiv_2202_12745.hestonPowerExample_domain_values`: Numerical benchmark setup and
   domain-bound verification for power utility maximization (Example 3.1).
 
 ## Source correspondence
@@ -64,7 +66,7 @@ stochastic volatility model under standard Lean axioms.
   - Example 3.1: Power utility $U(x) = x^{1/2}/(1/2)$ with Kraft (2005) parameters and domain
     extension $[a, b] \times [c, d] = [1, 2] \times [0.3, 0.6]$.
   - See `README.md` (`## Formalization Notes`) for coordinate-map conventions in Algorithm 3 and
-    generator transcription notes.
+    the repaired risk-free wealth drift term `r * x * fx` in Equations (3.3)–(3.4).
 -/
 
 public section
@@ -198,13 +200,31 @@ long-run variance `theta`, volatility of volatility `sigma`, and Brownian correl
   /-- Instantaneous correlation `ρ` between asset and variance Brownian motions. -/
   rho : ℝ
 
+/-- Wealth drift identity from Equations (3.1) and (3.3): substituting
+`dS_t / S_t = (r + λ v) dt + √v dW_t^1` into `π dS_t / S_t + (1 - π) r dt` produces the drift
+`r + λ π v` (repairing the omitted `r dt` term on the right-hand side of Equation (3.3)). -/
+theorem heston_wealth_drift_identity (r lam pi v : ℝ) :
+    pi * (r + lam * v) + (1 - pi) * r = r + lam * pi * v := by
+  ring
+
 /-- Infinitesimal generator `\mathcal{L}^\pi f(x, v)` of the controlled Heston wealth-variance
-diffusion `(X_t, \mathcal{V}_t)` (Equation (3.4)), evaluated at state `(x, v)`,
-portfolio weight `pi`, and partial derivatives `fx, fv, fxx, fvv, fxv` of `f`. -/
+diffusion `(X_t, \mathcal{V}_t)` (Equation (3.4), with the risk-free wealth drift term
+`p.r * x * fx` restored to match `π dS_t / S_t + (1 - π) r dt` in Equations (3.1)–(3.3)). -/
 @[expose] def hestonGenerator (p : HestonParams) (pi x v fx fv fxx fvv fxv : ℝ) : ℝ :=
-  p.lam * pi * v * x * fx + p.kappa * (p.theta - v) * fv +
+  (p.r + p.lam * pi * v) * x * fx + p.kappa * (p.theta - v) * fv +
     (pi ^ 2 * v * x ^ 2 / 2) * fxx + (p.sigma ^ 2 * v / 2) * fvv +
     p.rho * pi * p.sigma * x * v * fxv
+
+/-- Literal display of Equation (3.4) in `arXiv:2202.12745v1` omitting `p.r * x * fx`, which
+differs from `hestonGenerator` by `p.r * x * fx` (recorded for `README.md#formalization-notes`). -/
+theorem hestonGenerator_sub_uncorrected (p : HestonParams) (pi x v fx fv fxx fvv fxv : ℝ) :
+    hestonGenerator p pi x v fx fv fxx fvv fxv -
+      (p.lam * pi * v * x * fx + p.kappa * (p.theta - v) * fv +
+        (pi ^ 2 * v * x ^ 2 / 2) * fxx + (p.sigma ^ 2 * v / 2) * fvv +
+        p.rho * pi * p.sigma * x * v * fxv) =
+      p.r * x * fx := by
+  simp only [hestonGenerator]
+  ring
 
 /-- Action of the Heston infinitesimal generator `\mathcal{L}^\pi` on a separable product function
 `φ₁(x) * φ₂(v)` (unnumbered display after Equation (3.9)), given values and derivatives
@@ -214,11 +234,11 @@ portfolio weight `pi`, and partial derivatives `fx, fv, fxx, fvv, fxv` of `f`. -
   hestonGenerator p pi x v (dφ₁ * φ₂) (φ₁ * dφ₂) (d2φ₁ * φ₂) (φ₁ * d2φ₂) (dφ₁ * dφ₂)
 
 /-- Expanded form of `hestonSeparableGenerator` matching the separable generator formula
-following Equation (3.9). -/
+following Equation (3.9) (with the risk-free wealth drift term `p.r * x * dφ₁ * φ₂`). -/
 theorem hestonSeparableGenerator_eq (p : HestonParams)
     (pi x v φ₁ dφ₁ d2φ₁ φ₂ dφ₂ d2φ₂ : ℝ) :
     hestonSeparableGenerator p pi x v φ₁ dφ₁ d2φ₁ φ₂ dφ₂ d2φ₂ =
-      p.lam * pi * v * x * dφ₁ * φ₂ + p.kappa * (p.theta - v) * φ₁ * dφ₂ +
+      (p.r + p.lam * pi * v) * x * dφ₁ * φ₂ + p.kappa * (p.theta - v) * φ₁ * dφ₂ +
         (pi ^ 2 * v * x ^ 2 / 2) * d2φ₁ * φ₂ + (p.sigma ^ 2 * v / 2) * φ₁ * d2φ₂ +
         p.rho * pi * p.sigma * x * v * dφ₁ * dφ₂ := by
   simp only [hestonSeparableGenerator, hestonGenerator]
@@ -305,7 +325,7 @@ rescaled coordinates `affineToUnit xmin xmax x` and `affineToUnit vmin vmax v`
 
 /-- First `x`-partial derivative of the truncated 2D basis expansion `hestonApproxValue`, obtained
 via the chain rule factor `2 / (xmax - xmin)`. -/
-@[expose] def hestonApproxValue_dx {M1 M2 : ℕ} (xmin xmax vmin vmax : ℝ)
+@[expose] def hestonApproxValueDx {M1 M2 : ℕ} (xmin xmax vmin vmax : ℝ)
     (dg1 : Fin (M1 + 1) → ℝ → ℝ) (g2 : Fin (M2 + 1) → ℝ → ℝ)
     (V : Fin (M1 + 1) → Fin (M2 + 1) → ℝ) (x v : ℝ) : ℝ :=
   ∑ k1 : Fin (M1 + 1), ∑ k2 : Fin (M2 + 1),
@@ -314,7 +334,7 @@ via the chain rule factor `2 / (xmax - xmin)`. -/
 
 /-- Second `x`-partial derivative of the truncated 2D basis expansion `hestonApproxValue`,
 obtained via the squared chain rule factor `(2 / (xmax - xmin)) ^ 2`. -/
-@[expose] def hestonApproxValue_dxx {M1 M2 : ℕ} (xmin xmax vmin vmax : ℝ)
+@[expose] def hestonApproxValueDxx {M1 M2 : ℕ} (xmin xmax vmin vmax : ℝ)
     (d2g1 : Fin (M1 + 1) → ℝ → ℝ) (g2 : Fin (M2 + 1) → ℝ → ℝ)
     (V : Fin (M1 + 1) → Fin (M2 + 1) → ℝ) (x v : ℝ) : ℝ :=
   ∑ k1 : Fin (M1 + 1), ∑ k2 : Fin (M2 + 1),
@@ -322,7 +342,7 @@ obtained via the squared chain rule factor `(2 / (xmax - xmin)) ^ 2`. -/
       g2 k2 (affineToUnit vmin vmax v)
 
 /-- Mixed `(x, v)`-partial derivative of the truncated 2D basis expansion `hestonApproxValue`. -/
-@[expose] def hestonApproxValue_dxv {M1 M2 : ℕ} (xmin xmax vmin vmax : ℝ)
+@[expose] def hestonApproxValueDxv {M1 M2 : ℕ} (xmin xmax vmin vmax : ℝ)
     (dg1 : Fin (M1 + 1) → ℝ → ℝ) (dg2 : Fin (M2 + 1) → ℝ → ℝ)
     (V : Fin (M1 + 1) → Fin (M2 + 1) → ℝ) (x v : ℝ) : ℝ :=
   ∑ k1 : Fin (M1 + 1), ∑ k2 : Fin (M2 + 1),
@@ -331,14 +351,14 @@ obtained via the squared chain rule factor `(2 / (xmax - xmin)) ^ 2`. -/
 
 /-- Chain-rule differentiation of `hestonApproxValue` in `x`: when each `g1 k1` has derivative
 `dg1 k1` at `affineToUnit xmin xmax x`, `x ↦ hestonApproxValue ... x v` has derivative
-`hestonApproxValue_dx ... x v`. -/
+`hestonApproxValueDx ... x v`. -/
 theorem hasDerivAt_hestonApproxValue_x {M1 M2 : ℕ} (xmin xmax vmin vmax : ℝ)
     (g1 dg1 : Fin (M1 + 1) → ℝ → ℝ) (g2 : Fin (M2 + 1) → ℝ → ℝ)
     (V : Fin (M1 + 1) → Fin (M2 + 1) → ℝ) (x v : ℝ)
     (hg1 : ∀ k1 : Fin (M1 + 1),
       HasDerivAt (g1 k1) (dg1 k1 (affineToUnit xmin xmax x)) (affineToUnit xmin xmax x)) :
     HasDerivAt (fun t : ℝ ↦ hestonApproxValue xmin xmax vmin vmax g1 g2 V t v)
-      (hestonApproxValue_dx xmin xmax vmin vmax dg1 g2 V x v) x := by
+      (hestonApproxValueDx xmin xmax vmin vmax dg1 g2 V x v) x := by
   have htx := hasDerivAt_affineToUnit xmin xmax x
   have hterm : ∀ (k1 : Fin (M1 + 1)) (k2 : Fin (M2 + 1)),
       HasDerivAt
@@ -379,7 +399,7 @@ first and second derivatives of `g1` on `[-1, 1]`, and `dg2` is the first deriva
       V k1 k2 * (sx ^ 2 * d2g1 k1 tx) * g2 k2 tv)
 
 /-- `hestonBasisOptimalStrategy` equals `hestonOptimalStrategy` applied to the partial
-derivatives `hestonApproxValue_dx`, `hestonApproxValue_dxx`, and `hestonApproxValue_dxv` of the
+derivatives `hestonApproxValueDx`, `hestonApproxValueDxx`, and `hestonApproxValueDxv` of the
 truncated 2D basis expansion (Equation (3.10) and Algorithm 3). -/
 theorem hestonBasisOptimalStrategy_eq_hestonOptimalStrategy {M1 M2 : ℕ} (p : HestonParams)
     (xmin xmax vmin vmax : ℝ)
@@ -387,11 +407,11 @@ theorem hestonBasisOptimalStrategy_eq_hestonOptimalStrategy {M1 M2 : ℕ} (p : H
     (V : Fin (M1 + 1) → Fin (M2 + 1) → ℝ) (x v : ℝ) :
     hestonBasisOptimalStrategy p xmin xmax vmin vmax dg1 d2g1 g2 dg2 V x v =
       hestonOptimalStrategy p x
-        (hestonApproxValue_dx xmin xmax vmin vmax dg1 g2 V x v)
-        (hestonApproxValue_dxx xmin xmax vmin vmax d2g1 g2 V x v)
-        (hestonApproxValue_dxv xmin xmax vmin vmax dg1 dg2 V x v) := by
+        (hestonApproxValueDx xmin xmax vmin vmax dg1 g2 V x v)
+        (hestonApproxValueDxx xmin xmax vmin vmax d2g1 g2 V x v)
+        (hestonApproxValueDxv xmin xmax vmin vmax dg1 dg2 V x v) := by
   simp only [hestonBasisOptimalStrategy, hestonOptimalStrategy,
-    hestonApproxValue_dx, hestonApproxValue_dxx, hestonApproxValue_dxv]
+    hestonApproxValueDx, hestonApproxValueDxx, hestonApproxValueDxv]
   congr 2
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k1 _ ↦ ?_

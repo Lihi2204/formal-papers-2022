@@ -49,15 +49,16 @@ Formalizes the middle part of Section 3 of Li Xia and Peter W. Glynn,
 
 ## Source correspondence
 
-- `\label{eq_g0}`, `\label{eq_g1}`: `pseudoPotential`,
+- Eq. (15) (`CVaR_MDP_v16.tex:526-531`), Eq. (16) (`CVaR_MDP_v16.tex:535-538`): `pseudoPotential`,
   `tendsto_sum_pseudoCost_sub_pseudoCVaR_eq_pseudoPotential`, `isPolicyPoisson_pseudoPotential`.
-- `\label{eq_diff}`: `pseudoCVaR_sub_pseudoCVaR_of_isPolicyPoisson`, `pseudoCVaR_sub_pseudoCVaR`.
-- `\label{eq_Delta}`: `cvarDistortionGap`, `cvarDistortionGap_nonpos`.
-- `\label{lemma2}`, `\label{eq_diff_CVaR2}`: `longRunCVaR_sub_longRunCVaR_of_isPolicyPoisson`,
+- Eq. (14) (`CVaR_MDP_v16.tex:518-523`): `pseudoCVaR_sub_pseudoCVaR_of_isPolicyPoisson`,
+  `pseudoCVaR_sub_pseudoCVaR`.
+- Eq. (18) (`CVaR_MDP_v16.tex:551-554`): `cvarDistortionGap`, `cvarDistortionGap_nonpos`.
+- Lemma 3, Eq. (19) (`CVaR_MDP_v16.tex:559-570`): `longRunCVaR_sub_longRunCVaR_of_isPolicyPoisson`,
   `longRunCVaR_sub_longRunCVaR`.
-- `\label{theorem1}`, `\label{eq_generateD}`: `longRunCVaR_le_of_improve`,
+- Theorem 2, Eq. (20) (`CVaR_MDP_v16.tex:583-595`): `longRunCVaR_le_of_improve`,
   `longRunCVaR_lt_of_strict_improve_recurrent`, `longRunCVaR_lt_of_strict_improve`.
-- `\label{theorem4}`, `\label{eq_BellmanEq2}`:
+- Theorem 3, Eq. (21)–(22) (`CVaR_MDP_v16.tex:633-646`):
   `IsBellmanLocalOptimalCVaR`, `IsBellmanLocalOptimalCVaREq`, `isBellmanLocalOptimalCVaR_iff_eq`,
   `isBellmanLocalOptimalCVaR_of_optimal`.
 
@@ -66,7 +67,7 @@ Formalizes the middle part of Section 3 of Li Xia and Peter W. Glynn,
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set Topology
 open scoped BigOperators ENNReal Matrix Topology
@@ -89,14 +90,14 @@ noncomputable def pseudoPotential {P : S → A → S → ℝ} (c : S → A → �
 lemma pseudoPotential_def {P : S → A → S → ℝ} (c : S → A → ℝ) (α : ℝ)
     {π : Matrix S A ℝ} (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain) (y : ℝ) :
     pseudoPotential c α hPπ y = policyBias (pseudoCost c α y) hPπ :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2210_08740.pseudoPotential`. -/
 @[simp, grind =]
 lemma pseudoPotential_apply {P : S → A → S → ℝ} (c : S → A → ℝ) (α : ℝ)
     {π : Matrix S A ℝ} (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain) (y : ℝ) (s : S) :
     pseudoPotential c α hPπ y s = policyBias (pseudoCost c α y) hPπ s :=
-  rfl
+  by rfl
 
 /-- **Infinite-horizon series characterization of `pseudoPotential`**: for
 any unichain aperiodic stationary policy `π`, the expected cumulative centered pseudo-cost series
@@ -236,7 +237,7 @@ lemma cvarDistortionGap_def {P : S → A → S → ℝ} (c : S → A → ℝ) (�
     (hPπ' : (mdpPolicyTransitionMatrix P π').IsUnichain) :
     cvarDistortionGap c α hPπ hPπ' =
       longRunCVaR c α hPπ' - pseudoCVaR c α hPπ' (longRunVaR c α hPπ) :=
-  rfl
+  by rfl
 
 /-- **Nonpositivity of the quantile distortion gap**:
 $\Delta_{\mathrm{CVaR}}(\pi', \pi) \le 0$ for every $\alpha \in (0, 1)$. -/
@@ -303,9 +304,9 @@ theorem longRunCVaR_sub_longRunCVaR_stochastic {P : S → A → S → ℝ} (c : 
   rw [cvarDistortionGap_def]
   linarith
 
-/-- **Policy improvement monotonicity (`\label{theorem1}`, part 1)**: if a deterministic policy
-`d'` satisfies `\label{eq_generateD}` at every state `i : S`, then $\mathrm{CVaR}^{d'} \le
-\mathrm{CVaR}^d$. -/
+/-- **Policy improvement monotonicity (Theorem 2, part 1, `CVaR_MDP_v16.tex:583-595`)**: if a
+deterministic policy `d'` satisfies Eq. (20) (`CVaR_MDP_v16.tex:586-591`) at every state `i : S`,
+then $\mathrm{CVaR}^{d'} \le \mathrm{CVaR}^d$. -/
 theorem longRunCVaR_le_of_improve {P : S → A → S → ℝ} (c : S → A → ℝ)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) {d d' : S → A}
     (hPd : (mdpPolicyTransitionMatrix P (deterministicPolicyMatrix d)).IsUnichain)
@@ -380,9 +381,10 @@ theorem longRunCVaR_lt_of_strict_improve_recurrent {P : S → A → S → ℝ} (
   simp only [Finset.sum_const_zero] at hsum
   linarith
 
-/-- **Strict policy improvement (`\label{theorem1}`, part 2)**: under irreducibility (ergodicity)
-of `P^{d'}`, strict inequality in `\label{eq_generateD}` at any single state `i₀ : S` implies
-strictly lower long-run CVaR $\mathrm{CVaR}^{d'} < \mathrm{CVaR}^d$. -/
+/-- **Strict policy improvement (Theorem 2, part 2, `CVaR_MDP_v16.tex:583-595`)**: under
+irreducibility (ergodicity) of `P^{d'}`, strict inequality in Eq. (20) (`CVaR_MDP_v16.tex:586-591`)
+at any single state `i₀ : S` implies strictly lower long-run CVaR
+$\mathrm{CVaR}^{d'} < \mathrm{CVaR}^d$. -/
 theorem longRunCVaR_lt_of_strict_improve {P : S → A → S → ℝ} (c : S → A → ℝ)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) {d d' : S → A}
     (hPd : (mdpPolicyTransitionMatrix P (deterministicPolicyMatrix d)).IsUnichain)
@@ -423,7 +425,7 @@ omit [DecidableEq S] [Fintype A] in
 /-- Definitional equality for `Papers.arxiv_2210_08740.pseudoQValue`. -/
 lemma pseudoQValue_def (P : S → A → S → ℝ) (c : S → A → ℝ) (α y : ℝ) (g : S → ℝ) :
     pseudoQValue P c α y g = fun i a ↦ pseudoCost c α y i a + ∑ j : S, P i a j * g j :=
-  rfl
+  by rfl
 
 omit [DecidableEq S] [Fintype A] in
 /-- Pointwise evaluation of `Papers.arxiv_2210_08740.pseudoQValue`. -/
@@ -431,7 +433,7 @@ omit [DecidableEq S] [Fintype A] in
 lemma pseudoQValue_apply (P : S → A → S → ℝ) (c : S → A → ℝ) (α y : ℝ) (g : S → ℝ)
     (i : S) (a : A) :
     pseudoQValue P c α y g i a = pseudoCost c α y i a + ∑ j : S, P i a j * g j :=
-  rfl
+  by rfl
 
 /-- **Bellman local optimality condition (action-minimizer form)**:
 at every state `i : S`, $d(i)$ minimizes $\tilde{c}(\mathrm{VaR}^d, i, a) +
@@ -453,7 +455,7 @@ lemma isBellmanLocalOptimalCVaR_def {P : S → A → S → ℝ} (c : S → A →
           i (d i) ≤
         pseudoQValue P c α (longRunVaR c α hPd) (pseudoPotential c α hPd (longRunVaR c α hPd))
           i a) :=
-  rfl
+  by rfl
 
 /-- **Bellman local optimality equation (fixed-point form)**:
 $g^d(\mathrm{VaR}^d, i) + \mathrm{CVaR}^d = \min_{a \in A}\{\tilde{c}(\mathrm{VaR}^d, i, a) +
@@ -476,9 +478,9 @@ lemma isBellmanLocalOptimalCVaREq_def [Nonempty A] {P : S → A → S → ℝ} (
           Finset.univ.inf' Finset.univ_nonempty fun a : A ↦
             pseudoQValue P c α (longRunVaR c α hPd)
               (pseudoPotential c α hPd (longRunVaR c α hPd)) i a) :=
-  rfl
+  by rfl
 
-/-- **Equivalence of `\label{eq_BellmanEq1}` and `\label{eq_BellmanEq2}`**:
+/-- **Equivalence of Eq. (21) and Eq. (22) (`CVaR_MDP_v16.tex:636-645`)**:
 for any unichain deterministic policy `d` and $\alpha \in (0, 1)$, the two forms of the Bellman
 local optimality equations are equivalent. -/
 theorem isBellmanLocalOptimalCVaR_iff_eq [Nonempty A] {P : S → A → S → ℝ} (c : S → A → ℝ)
@@ -506,9 +508,9 @@ theorem isBellmanLocalOptimalCVaR_iff_eq [Nonempty A] {P : S → A → S → ℝ
     rw [hi]
     exact Finset.inf'_le _ (Finset.mem_univ a)
 
-/-- **Necessity of the Bellman local optimality equations**: in an ergodic
-MDP (`IsErgodicMDP P`), every globally optimal deterministic policy $d^*$ satisfies both
-`\label{eq_BellmanEq1}` and `\label{eq_BellmanEq2}`. -/
+/-- **Necessity of the Bellman local optimality equations (Theorem 3, `CVaR_MDP_v16.tex:633-646`)**:
+in an ergodic MDP (`IsErgodicMDP P`), every globally optimal deterministic policy $d^*$ satisfies
+both Eq. (21) and Eq. (22). -/
 theorem isBellmanLocalOptimalCVaR_of_optimal [Nonempty A] {P : S → A → S → ℝ}
     (hE : IsErgodicMDP P) (c : S → A → ℝ) {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {dStar : S → A}

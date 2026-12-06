@@ -34,21 +34,21 @@ This module formalizes machine-checked counterexamples under standard Lean axiom
 3. Swapped state-index ordering $(x_3, x_4)$ in the prose below `eqn:cn09j2` relative to the
    Kronecker block-diagonal state-space realization $I_2 \otimes A_h$ (`swapStatesThreeFour`,
    `faultFreeSwappedStateOrder_ne_kronecker`);
-4. Discrete Riccati equation transpose mismatch `paperDAREResidual` (`\label{eqn:n0j9ahc}`,
+4. Discrete Riccati equation transpose mismatch `paperDAREResidual` (Eq. (13),
    `not_exists_posSemidef_paperDAREResidual_erratum2`) and unmultiplied filter-gain slip in the
    predictor recursion (`candidatePredictorErrorCov`,
    `candidatePredictorErrorCov_steadyFilterGain_ne_kalmanCovarianceStep`);
 5. Unweighted Euclidean residual exponent $\alpha_{k|i} = \|y_k - \hat{y}_{k|i}\|$ in the MMKF
-   posterior update (`\label{eqn:posterior}`, `paperStepLikelihoodFactor`,
+   posterior update (Eq. (14), `paperStepLikelihoodFactor`,
    `paperStepLikelihoodFactor_ne_normalized_modeStepLikelihood`,
    `mmkfBayesStep_paperStepLikelihoodFactor_ne_modeStepLikelihood`);
 6. Shifted $(k - 1, l - 1)$ state-covariance indexing in the output cross-covariance formula
-   (`\label{eqn:22}`, `paperOutputCrossCov`, `paperOutputCrossCov_one_one_ne_outputCrossCov`,
+   (Eq. (21), `paperOutputCrossCov`, `paperOutputCrossCov_one_one_ne_outputCrossCov`,
    `paperOutputCrossCov_one_one_ne_vecCov_modeOutputTrajectory`,
    `exists_secondOrderRealization_paperOutputCrossCov_ne_vecCov`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_06760
 
@@ -129,7 +129,7 @@ $x_4$), relating the Kronecker block-diagonal state order $[z_1^d, I_i^d, z_3^d,
 z_3^q]^\top$ to the swapped prose state order $[z_1^d, I_i^d, z_1^q, z_3^d, I_i^q, z_3^q]^\top$. -/
 def swapStatesThreeFour : Equiv.Perm (Fin 6) := Equiv.swap 2 3
 
-lemma swapStatesThreeFour_def : swapStatesThreeFour = Equiv.swap 2 3 := rfl
+lemma swapStatesThreeFour_def : swapStatesThreeFour = Equiv.swap 2 3 := by rfl
 
 @[simp, grind =] lemma swapStatesThreeFour_two : swapStatesThreeFour 2 = 3 :=
   Equiv.swap_apply_left 2 3
@@ -170,14 +170,14 @@ lemma paperDAREResidual_def {nx nz : Type*} [Fintype nx] [Fintype nz] [Decidable
     (A : Matrix nx nx ℝ) (C : Matrix nz nx ℝ) (Sw : Matrix nx nx ℝ) (Sv : Matrix nz nz ℝ)
     (P : Matrix nx nx ℝ) :
     paperDAREResidual A C Sw Sv P =
-      -P + A * P * Aᵀ + Sw - Aᵀ * P * Cᵀ * (C * P * Cᵀ + Sv)⁻¹ * C * P * A := rfl
+      -P + A * P * Aᵀ + Sw - Aᵀ * P * Cᵀ * (C * P * Cᵀ + Sv)⁻¹ * C * P * A := by rfl
 
 @[simp, grind =]
 lemma paperDAREResidual_apply {nx nz : Type*} [Fintype nx] [Fintype nz] [DecidableEq nz]
     (A : Matrix nx nx ℝ) (C : Matrix nz nx ℝ) (Sw : Matrix nx nx ℝ) (Sv : Matrix nz nz ℝ)
     (P : Matrix nx nx ℝ) (i j : nx) :
     paperDAREResidual A C Sw Sv P i j =
-      (-P + A * P * Aᵀ + Sw - Aᵀ * P * Cᵀ * (C * P * Cᵀ + Sv)⁻¹ * C * P * A) i j := rfl
+      (-P + A * P * Aᵀ + Sw - Aᵀ * P * Cᵀ * (C * P * Cᵀ + Sv)⁻¹ * C * P * A) i j := by rfl
 
 /-- Concrete two-state, single-input, single-output shift realization on `Fin 2` demonstrating the
 transpose mismatch in `paperDAREResidual`: $A = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$,
@@ -340,13 +340,13 @@ def candidatePredictorErrorCov {nx nu nz : Type*} [Fintype nx] [Fintype nz]
 lemma candidatePredictorErrorCov_def {nx nu nz : Type*} [Fintype nx] [Fintype nz]
     (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) (K : Matrix nx nz ℝ) :
     candidatePredictorErrorCov M P K =
-      (M.A - K * M.C) * P * (M.A - K * M.C)ᵀ + M.covW + K * M.covV * Kᵀ := rfl
+      (M.A - K * M.C) * P * (M.A - K * M.C)ᵀ + M.covW + K * M.covV * Kᵀ := by rfl
 
 @[simp, grind =]
 lemma candidatePredictorErrorCov_apply {nx nu nz : Type*} [Fintype nx] [Fintype nz]
     (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) (K : Matrix nx nz ℝ) (i j : nx) :
     candidatePredictorErrorCov M P K i j =
-      ((M.A - K * M.C) * P * (M.A - K * M.C)ᵀ + M.covW + K * M.covV * Kᵀ) i j := rfl
+      ((M.A - K * M.C) * P * (M.A - K * M.C)ᵀ + M.covW + K * M.covV * Kᵀ) i j := by rfl
 
 /-- Using the predictor gain `steadyPredictorGain M P` ($A_i H_i(P)$) achieves the MMSE
 one-step predicted state error covariance `kalmanCovarianceStep M.A M.C M.covW M.covV P`. -/
@@ -405,7 +405,7 @@ section Section3Discrepancies
 open MeasureTheory
 
 /-- Printed unnormalized single-step likelihood factor $\beta_i e^{-\alpha_{k|i}}$ from
-`\label{eqn:posterior}` (`Body.tex` lines 240–247), using the unweighted Euclidean residual norm
+Eq. (14) (`Body.tex` lines 240–247), using the unweighted Euclidean residual norm
 $\alpha_{k|i} = \|y_k - \hat{y}_{k|i}\|_2$ instead of the squared Mahalanobis quadratic form
 $\frac{1}{2} (y_k - \hat{y}_{k|i})^\top \Sigma_{y|i}^{-1} (y_k - \hat{y}_{k|i})$. -/
 noncomputable def paperStepLikelihoodFactor {nx nu nz : Type*} [Fintype nx] [Fintype nz]
@@ -418,7 +418,7 @@ lemma paperStepLikelihoodFactor_def {nx nu nz : Type*} [Fintype nx] [Fintype nz]
     (M : DiscreteStateSpace nx nu nz) (P : Matrix nx nx ℝ) (xPred : nx → ℝ) (y : nz → ℝ) :
     paperStepLikelihoodFactor M P xPred y =
       (Real.sqrt (steadyInnovCov M P).det)⁻¹ *
-        Real.exp (-‖WithLp.toLp 2 (y - M.C *ᵥ xPred)‖) := rfl
+        Real.exp (-‖WithLp.toLp 2 (y - M.C *ᵥ xPred)‖) := by rfl
 
 @[simp, grind =]
 lemma paperStepLikelihoodFactor_apply {nx nu nz : Type*} [Fintype nx] [Fintype nz]
@@ -426,7 +426,7 @@ lemma paperStepLikelihoodFactor_apply {nx nu nz : Type*} [Fintype nx] [Fintype n
     (y : nz → ℝ) :
     paperStepLikelihoodFactor M P xPred y =
       (Real.sqrt (steadyInnovCov M P).det)⁻¹ *
-        Real.exp (-‖WithLp.toLp 2 (y - M.C *ᵥ xPred)‖) := rfl
+        Real.exp (-‖WithLp.toLp 2 (y - M.C *ᵥ xPred)‖) := by rfl
 
 /-- **Discrepancy of the unweighted Euclidean residual exponent**: on a
 well-posed scalar mode ($A = 0$, $C = I_1$, $\Sigma_0 = 0$, $\Sigma_w = 0$, $\Sigma_v = I_1$) with
@@ -563,7 +563,7 @@ theorem mmkfBayesStep_paperStepLikelihoodFactor_ne_modeStepLikelihood :
   have hinj := Real.exp_injective hexp_eq
   norm_num at hinj
 
-/-- Verbatim printed output cross-covariance formula from `\label{eqn:22}` (`Body.tex` lines
+/-- Verbatim printed output cross-covariance formula from Eq. (21) (`Body.tex` lines
 312–319), indexing `stateCrossCov M (k - 1) (l - 1)` instead of `stateCrossCov M k l`. -/
 def paperOutputCrossCov {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
     (M : DiscreteStateSpace nx nu nz) (k l : ℕ) : Matrix nz nz ℝ :=
@@ -575,7 +575,7 @@ lemma paperOutputCrossCov_def {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
     (M : DiscreteStateSpace nx nu nz) (k l : ℕ) :
     paperOutputCrossCov M k l =
       if k = l then M.C * stateCrossCov M (k - 1) (l - 1) * M.Cᵀ + M.covV
-      else M.C * stateCrossCov M (k - 1) (l - 1) * M.Cᵀ := rfl
+      else M.C * stateCrossCov M (k - 1) (l - 1) * M.Cᵀ := by rfl
 
 @[simp, grind =]
 lemma paperOutputCrossCov_of_eq {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
@@ -590,7 +590,7 @@ lemma paperOutputCrossCov_of_ne {nx nu nz : Type*} [Fintype nx] [DecidableEq nx]
   simp [paperOutputCrossCov_def, hkl]
 
 /-- Scalar discrete state-space mode ($A = 0$, $B = 0$, $C = I_1$, $\Sigma_0 = 0$, $\Sigma_w = I_1$,
-$\Sigma_v = I_1$) witnessing the shifted output cross-covariance discrepancy in `\label{eqn:22}`. -/
+$\Sigma_v = I_1$) witnessing the shifted output cross-covariance discrepancy in Eq. (21). -/
 def shiftedCovCounterexampleMode : DiscreteStateSpace (Fin 1) (Fin 1) (Fin 1) where
   A := 0
   B := 0
@@ -604,7 +604,7 @@ private lemma isWellPosed_shiftedCovCounterexampleMode :
     shiftedCovCounterexampleMode.IsWellPosed :=
   ⟨Matrix.PosSemidef.zero, Matrix.PosDef.one.posSemidef, Matrix.PosDef.one⟩
 
-/-- **Discrepancy of the $(k - 1, l - 1)$ index shift in `\label{eqn:22}`**: on a well-posed
+/-- **Discrepancy of the $(k - 1, l - 1)$ index shift in Eq. (21)**: on a well-posed
 scalar mode ($A = 0$, $C = I_1$, $\Sigma_0 = 0$, $\Sigma_w = I_1$, $\Sigma_v = I_1$),
 `paperOutputCrossCov M 1 1 = I_1` whereas `outputCrossCov M 1 1 = 2 • I_1`.
 -/
@@ -693,5 +693,9 @@ theorem exists_secondOrderRealization_paperOutputCrossCov_ne_vecCov :
     paperOutputCrossCov_one_one_ne_vecCov_modeOutputTrajectory 0 hSO⟩
 
 end Section3Discrepancies
+
+attribute [nolint defsWithUnderscore]
+  swapStatesThreeFour paperDAREResidual erratum2StateSpace candidatePredictorErrorCov
+  paperStepLikelihoodFactor paperOutputCrossCov shiftedCovCounterexampleMode
 
 end Papers.arxiv_2209_06760

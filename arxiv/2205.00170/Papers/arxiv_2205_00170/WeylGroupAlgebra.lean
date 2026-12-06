@@ -42,33 +42,42 @@ under standard Lean axioms on top of Mathlib and `TauCeti`:
    associativity, unital algebra structure `GroupConvAlgebra S`, explicit algebra isomorphism
    `GroupConvAlgebra S ≃ₐ[ℂ] MonoidAlgebra ℂ S`, and operator algebra representations
    `repAlgebraHom` / `repAlgHom`.
+4. **Symplectic Fourier synthesis, Weyl quantization, and Wigner transform** (Section 3.1b):
+   `symplecticFourierSynthesis`, symmetric Weyl displacement operator `weylDispOp`
+   ($e^{i(x\hat{P} - f\hat{Q})} = e^{\frac{i}{2} x f} U(x) V(-f)$), Weyl quantization pairing
+   `weylQuantizationPairing`, `wignerTransform`, and `exists_pureState_wignerTransform_neg`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2205.00170».IsWeylSystem`,
-  `Papers.«arxiv-2205.00170».isWeylSystem_iff_commutator`
-- `Papers.«arxiv-2205.00170».shiftUnitary`,
-  `Papers.«arxiv-2205.00170».unimodularMultUnitary`,
-  `Papers.«arxiv-2205.00170».phaseUnitary`,
-  `Papers.«arxiv-2205.00170».symplecticPairing`,
-  `Papers.«arxiv-2205.00170».schrodingerWeyl`,
-  `Papers.«arxiv-2205.00170».isWeylSystem_schrodingerWeyl`,
-  `Papers.«arxiv-2205.00170».exists_schrodingerWeyl_real_noncommute`,
-  `Papers.«arxiv-2205.00170».circleSchrodingerWeyl`,
-  `Papers.«arxiv-2205.00170».exists_discrete_schrodingerWeyl_zmod3`
-- `Papers.«arxiv-2205.00170».convMul`, `Papers.«arxiv-2205.00170».convMul_assoc`,
-  `Papers.«arxiv-2205.00170».GroupConvAlgebra`, `Papers.«arxiv-2205.00170».groupConvAlgEquiv`,
-  `Papers.«arxiv-2205.00170».repAlgebraHom`, `Papers.«arxiv-2205.00170».repAlgebraHom_convMul`,
-  `Papers.«arxiv-2205.00170».repAlgHom`
+- `Papers.arxiv_2205_00170.IsWeylSystem`,
+  `Papers.arxiv_2205_00170.isWeylSystem_iff_commutator`
+- `Papers.arxiv_2205_00170.shiftUnitary`,
+  `Papers.arxiv_2205_00170.unimodularMultUnitary`,
+  `Papers.arxiv_2205_00170.phaseUnitary`,
+  `Papers.arxiv_2205_00170.symplecticPairing`,
+  `Papers.arxiv_2205_00170.schrodingerWeyl`,
+  `Papers.arxiv_2205_00170.isWeylSystem_schrodingerWeyl`,
+  `Papers.arxiv_2205_00170.exists_schrodingerWeyl_real_noncommute`,
+  `Papers.arxiv_2205_00170.circleSchrodingerWeyl`,
+  `Papers.arxiv_2205_00170.exists_discrete_schrodingerWeyl_zmod3`
+- `Papers.arxiv_2205_00170.convMul`, `Papers.arxiv_2205_00170.convMul_assoc`,
+  `Papers.arxiv_2205_00170.GroupConvAlgebra`, `Papers.arxiv_2205_00170.groupConvAlgEquiv`,
+  `Papers.arxiv_2205_00170.repAlgebraHom`, `Papers.arxiv_2205_00170.repAlgebraHom_convMul`,
+  `Papers.arxiv_2205_00170.repAlgHom`
+- `Papers.arxiv_2205_00170.symplecticFourierSynthesis`,
+  `Papers.arxiv_2205_00170.weylDispOp`,
+  `Papers.arxiv_2205_00170.weylQuantizationPairing`,
+  `Papers.arxiv_2205_00170.wignerTransform`,
+  `Papers.arxiv_2205_00170.exists_pureState_wignerTransform_neg`
 
 ## Source correspondence
 
 - `Tomography_koopman_revision_submitted.tex`:
-  Section 3 (`\label{Q-D_section}`, `\label{eq:Weyl-commutation relations}`, lines 149–196).
+  Section 3 (*Weyl-Wigner correspondence*, Eq. (4), lines 149–196).
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_00170
 
@@ -100,7 +109,7 @@ lemma isWeylSystem_def {M H : Type*} [AddCommGroup M] (ω : M →+ M →+ ℝ)
               ((W v₂ * W v₁ : H ≃ₗᵢ[ℂ] H) : H →L[ℂ] H) := Iff.rfl
 
 /-- Unfolding characterization of `IsWeylSystem`. -/
-@[simp, grind =]
+@[grind =]
 lemma isWeylSystem_iff {M H : Type*} [AddCommGroup M] (ω : M →+ M →+ ℝ)
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] (W : M → (H ≃ₗᵢ[ℂ] H)) :
     IsWeylSystem ω W ↔
@@ -349,7 +358,7 @@ def symplecticPairing (L : Type*) [MeasurableSpace L] [AddCommGroup L] :
 @[simp, grind =]
 lemma symplecticPairing_apply (L : Type*) [MeasurableSpace L] [AddCommGroup L]
     (v₁ v₂ : L × MeasurableAddFunctional L) :
-    symplecticPairing L v₁ v₂ = v₂.2.1 v₁.1 - v₁.2.1 v₂.1 := rfl
+    symplecticPairing L v₁ v₂ = v₂.2.1 v₁.1 - v₁.2.1 v₂.1 := by rfl
 
 /-- Schrödinger Weyl map `W (x, f) := shiftUnitary μ x * phaseUnitary μ f` on `Lp ℂ 2 μ`. -/
 noncomputable def schrodingerWeyl {L : Type*} [MeasurableSpace L] [AddCommGroup L]
@@ -360,7 +369,7 @@ noncomputable def schrodingerWeyl {L : Type*} [MeasurableSpace L] [AddCommGroup 
 /-- Definitional unfolding of `schrodingerWeyl`. -/
 lemma schrodingerWeyl_def {L : Type*} [MeasurableSpace L] [AddCommGroup L]
     [MeasurableAdd₂ L] (μ : Measure L) [μ.IsAddRightInvariant] :
-    schrodingerWeyl μ = fun v ↦ shiftUnitary μ v.1 * phaseUnitary μ v.2 := rfl
+    schrodingerWeyl μ = fun v ↦ shiftUnitary μ v.1 * phaseUnitary μ v.2 := by rfl
 
 /-- The Schrödinger representation `schrodingerWeyl μ` satisfies `IsWeylSystem`. -/
 theorem isWeylSystem_schrodingerWeyl {L : Type*} [MeasurableSpace L] [AddCommGroup L]
@@ -548,12 +557,12 @@ def convMul {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Definitional unfolding of `convMul`. -/
 lemma convMul_def {S : Type*} [Fintype S] [DecidableEq S] (β : S → S → S) (f g : S → ℂ) :
-    convMul β f g = fun s ↦ ∑ p : S × S, if β p.1 p.2 = s then f p.1 * g p.2 else 0 := rfl
+    convMul β f g = fun s ↦ ∑ p : S × S, if β p.1 p.2 = s then f p.1 * g p.2 else 0 := by rfl
 
 /-- Pointwise evaluation of `convMul`. -/
 @[simp, grind =]
 lemma convMul_apply {S : Type*} [Fintype S] [DecidableEq S] (β : S → S → S) (f g : S → ℂ) (s : S) :
-    convMul β f g s = ∑ p : S × S, if β p.1 p.2 = s then f p.1 * g p.2 else 0 := rfl
+    convMul β f g s = ∑ p : S × S, if β p.1 p.2 = s then f p.1 * g p.2 else 0 := by rfl
 
 lemma convMul_add {S : Type*} [Fintype S] [DecidableEq S] (β : S → S → S) (f g h : S → ℂ) :
     convMul β f (g + h) = convMul β f g + convMul β f h := by
@@ -790,13 +799,13 @@ noncomputable def groupConvAlgEquiv (S : Type*) [Fintype S] [DecidableEq S] [Gro
 @[simp, grind =]
 lemma groupConvAlgEquiv_apply {S : Type*} [Fintype S] [DecidableEq S] [Group S]
     (f : GroupConvAlgebra S) :
-    groupConvAlgEquiv S f = ∑ s : S, MonoidAlgebra.single s (f.toFun s) := rfl
+    groupConvAlgEquiv S f = ∑ s : S, MonoidAlgebra.single s (f.toFun s) := by rfl
 
 /-- Inverse evaluation of `groupConvAlgEquiv` as `MonoidAlgebra.coeff`. -/
 @[simp, grind =]
 lemma groupConvAlgEquiv_symm_apply {S : Type*} [Fintype S] [DecidableEq S] [Group S]
     (a : MonoidAlgebra ℂ S) (s : S) :
-    ((groupConvAlgEquiv S).symm a).toFun s = a.coeff s := rfl
+    ((groupConvAlgEquiv S).symm a).toFun s = a.coeff s := by rfl
 
 /-- Operator representation `f ↦ ∑ s : S, f s • U s` associated with `U : S →* (H →ₗ[ℂ] H)`. -/
 def repAlgebraHom {S H : Type*} [Fintype S] [Monoid S] [AddCommGroup H] [Module ℂ H]
@@ -806,7 +815,7 @@ def repAlgebraHom {S H : Type*} [Fintype S] [Monoid S] [AddCommGroup H] [Module 
 /-- Definitional unfolding of `repAlgebraHom`. -/
 lemma repAlgebraHom_def {S H : Type*} [Fintype S] [Monoid S] [AddCommGroup H] [Module ℂ H]
     (U : S →* (H →ₗ[ℂ] H)) (f : S → ℂ) :
-    repAlgebraHom U f = ∑ s : S, f s • U s := rfl
+    repAlgebraHom U f = ∑ s : S, f s • U s := by rfl
 
 /-- Evaluation of `repAlgebraHom U f` on a vector `v : H`. -/
 @[simp, grind =]
@@ -895,18 +904,163 @@ $$A(q, p) = \int_{\mathbb{R} \times \mathbb{R}} \tilde{A}(x, f)\, e^{i(p x - f q
 noncomputable def symplecticFourierSynthesis (A_tilde : ℝ × ℝ → ℂ) (q p : ℝ) : ℂ :=
   ∫ xf : ℝ × ℝ, A_tilde xf * Complex.exp (Complex.I * ((p * xf.1 - xf.2 * q : ℝ) : ℂ))
 
+/-- Linear functional `y ↦ f * y` on `ℝ` bundled as a `MeasurableAddFunctional ℝ`. -/
+def realAddFunctional (f : ℝ) : MeasurableAddFunctional ℝ :=
+  ⟨(f • (LinearMap.id : ℝ →ₗ[ℝ] ℝ)).toAddMonoidHom,
+    measurable_const.mul measurable_id⟩
+
+@[simp, grind =]
+lemma realAddFunctional_apply (f y : ℝ) : (realAddFunctional f).1 y = f * y := by rfl
+
+/-- Symmetric Weyl displacement operator
+$$W_{\mathrm{sym}}(x, f) = e^{i(x\hat{P} - f\hat{Q})}
+  = e^{\frac{i}{2} x f} U(x) V(-f) = e^{-\frac{i}{2} x f} V(-f) U(x)$$
+on $L^2(\mathbb{R}, \mathrm{volume})$ (`Tomography_koopman_revision_submitted.tex`,
+Section 3, Eq. (7), line 170). -/
+noncomputable def weylDispOp (x f : ℝ) :
+    Lp ℂ 2 (volume : Measure ℝ) ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
+  let c : ℂ := Complex.exp (Complex.I * ((x * f / 2 : ℝ) : ℂ))
+  let W := schrodingerWeyl (volume : Measure ℝ) (x, realAddFunctional (-f))
+  have hc_norm : ‖c‖ = 1 := by
+    dsimp only [c]
+    rw [show Complex.I * ((x * f / 2 : ℝ) : ℂ) = ((x * f / 2 : ℝ) : ℂ) * Complex.I by ring]
+    exact Complex.norm_exp_ofReal_mul_I _
+  have hc_star_mul : star c * c = 1 := by
+    rw [RCLike.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, hc_norm]
+    norm_num
+  have hc_mul_star : c * star c = 1 := by rw [mul_comm, hc_star_mul]
+  { toLinearEquiv :=
+      { toFun := fun ψ ↦ c • W ψ
+        map_add' := fun ψ₁ ψ₂ ↦ by rw [map_add, smul_add]
+        map_smul' := fun a ψ ↦ by rw [map_smul, smul_comm]; rfl
+        invFun := fun ψ ↦ star c • W.symm ψ
+        left_inv := fun ψ ↦ by
+          dsimp only
+          rw [map_smul, W.symm_apply_apply, smul_smul, hc_star_mul, one_smul]
+        right_inv := fun ψ ↦ by
+          dsimp only
+          rw [map_smul, W.apply_symm_apply, smul_smul, hc_mul_star, one_smul] }
+    norm_map' := fun ψ ↦ by
+      change ‖c • W ψ‖ = ‖ψ‖
+      rw [norm_smul, hc_norm, one_mul, W.norm_map] }
+
+/-- Evaluation of `weylDispOp x f ψ` via `schrodingerWeyl`. -/
+lemma weylDispOp_apply (x f : ℝ) (ψ : Lp ℂ 2 (volume : Measure ℝ)) :
+    weylDispOp x f ψ =
+      Complex.exp (Complex.I * ((x * f / 2 : ℝ) : ℂ)) •
+        schrodingerWeyl (volume : Measure ℝ) (x, realAddFunctional (-f)) ψ := by rfl
+
+/-- Baker–Campbell–Hausdorff ordering identity:
+$$e^{\frac{i}{2} x f} U(x) V(-f) = e^{-\frac{i}{2} x f} V(-f) U(x).$$ -/
+theorem weylDispOp_eq_phase_mul_shift (x f : ℝ) (ψ : Lp ℂ 2 (volume : Measure ℝ)) :
+    weylDispOp x f ψ =
+      Complex.exp (-Complex.I * ((x * f / 2 : ℝ) : ℂ)) •
+        (phaseUnitary (volume : Measure ℝ) (realAddFunctional (-f)) *
+          shiftUnitary (volume : Measure ℝ) x) ψ := by
+  rw [weylDispOp_apply, schrodingerWeyl_def]
+  have hcomm := shiftUnitary_comp_unimodularMultUnitary (volume : Measure ℝ) x
+    (fun y ↦ Complex.exp (Complex.I * ((realAddFunctional (-f)).1 y : ℂ)))
+    (Complex.continuous_exp.measurable.comp
+      (measurable_const.mul (Complex.continuous_ofReal.measurable.comp (realAddFunctional (-f)).2)))
+    (fun y ↦ by rw [mul_comm, Complex.norm_exp_ofReal_mul_I])
+    (Complex.exp (Complex.I * ((-f * x : ℝ) : ℂ)))
+    (fun y ↦ by
+      simp only [realAddFunctional_apply, neg_mul, Complex.ofReal_neg, Complex.ofReal_mul]
+      rw [← Complex.exp_add]
+      congr 1
+      push_cast
+      ring)
+    ψ
+  change shiftUnitary (volume : Measure ℝ) x
+      (phaseUnitary (volume : Measure ℝ) (realAddFunctional (-f)) ψ) =
+    Complex.exp (Complex.I * ((-f * x : ℝ) : ℂ)) •
+      phaseUnitary (volume : Measure ℝ) (realAddFunctional (-f))
+        (shiftUnitary (volume : Measure ℝ) x ψ) at hcomm
+  change Complex.exp (Complex.I * ((x * f / 2 : ℝ) : ℂ)) •
+      shiftUnitary (volume : Measure ℝ) x
+        (phaseUnitary (volume : Measure ℝ) (realAddFunctional (-f)) ψ) =
+    Complex.exp (-Complex.I * ((x * f / 2 : ℝ) : ℂ)) •
+      phaseUnitary (volume : Measure ℝ) (realAddFunctional (-f))
+        (shiftUnitary (volume : Measure ℝ) x ψ)
+  rw [hcomm, smul_smul, ← Complex.exp_add]
+  congr 2
+  push_cast
+  ring
+
+/-- Almost-everywhere evaluation `(e^{i(xP̂ - fQ̂)} ψ)(y) = e^{-i f (y + x/2)} ψ(y + x)`. -/
+theorem coeFn_weylDispOp (x f : ℝ) (ψ : Lp ℂ 2 (volume : Measure ℝ)) :
+    ⇑(weylDispOp x f ψ) =ᵐ[volume]
+      fun y ↦ Complex.exp (-Complex.I * ((f * (y + x / 2) : ℝ) : ℂ)) * ψ (y + x) := by
+  rw [weylDispOp_apply, schrodingerWeyl_def]
+  change ⇑(Complex.exp (Complex.I * ((x * f / 2 : ℝ) : ℂ)) •
+      shiftUnitary (volume : Measure ℝ) x
+        (phaseUnitary (volume : Measure ℝ) (realAddFunctional (-f)) ψ)) =ᵐ[volume] _
+  have h1 : ⇑(shiftUnitary (volume : Measure ℝ) x
+        (phaseUnitary (volume : Measure ℝ) (realAddFunctional (-f)) ψ)) =ᵐ[volume]
+      fun y ↦ Complex.exp (Complex.I * ((-f * (y + x) : ℝ) : ℂ)) * ψ (y + x) :=
+    (coeFn_shiftUnitary (volume : Measure ℝ) x _).trans
+      ((measurePreserving_add_right (volume : Measure ℝ) x).quasiMeasurePreserving.ae_eq_comp
+        (coeFn_phaseUnitary (volume : Measure ℝ) (realAddFunctional (-f)) ψ))
+  have hsmul := Lp.coeFn_smul (Complex.exp (Complex.I * ((x * f / 2 : ℝ) : ℂ)))
+    (shiftUnitary (volume : Measure ℝ) x
+      (phaseUnitary (volume : Measure ℝ) (realAddFunctional (-f)) ψ))
+  filter_upwards [hsmul, h1] with y hy1 hy2
+  rw [hy1, Pi.smul_apply, smul_eq_mul, hy2, ← mul_assoc, ← Complex.exp_add]
+  congr 2
+  push_cast
+  ring
+
+/-- Matrix element $\langle \varphi, e^{i(x\hat{P} - f\hat{Q})} \psi \rangle$ expressed via the
+symmetric shifted position-kernel Fourier integral
+$\int_{\mathbb{R}} \overline{\varphi(q - x/2)}\,\psi(q + x/2)\,e^{-i f q}\,\mathrm{d}q$. -/
+theorem inner_weylDispOp (x f : ℝ) (φ ψ : Lp ℂ 2 (volume : Measure ℝ)) :
+    inner ℂ φ (weylDispOp x f ψ) =
+      ∫ q : ℝ, star (φ (q - x / 2)) * ψ (q + x / 2) *
+        Complex.exp (-Complex.I * ((f * q : ℝ) : ℂ)) := by
+  rw [L2.inner_def]
+  have hae :
+      (fun y : ℝ ↦ inner ℂ (φ y) ((weylDispOp x f ψ) y)) =ᵐ[volume]
+        fun y : ℝ ↦ star (φ y) *
+          (Complex.exp (-Complex.I * ((f * (y + x / 2) : ℝ) : ℂ)) * ψ (y + x)) := by
+    filter_upwards [coeFn_weylDispOp x f ψ] with y hy
+    rw [hy, RCLike.inner_apply, starRingEnd_apply, mul_comm]
+  rw [integral_congr_ae hae]
+  calc ∫ y : ℝ, star (φ y) *
+        (Complex.exp (-Complex.I * ((f * (y + x / 2) : ℝ) : ℂ)) * ψ (y + x))
+      = ∫ q : ℝ, star (φ (q + -(x / 2))) *
+          (Complex.exp (-Complex.I * ((f * ((q + -(x / 2)) + x / 2) : ℝ) : ℂ)) *
+            ψ ((q + -(x / 2)) + x)) :=
+        (integral_add_right_eq_self
+          (fun y : ℝ ↦ star (φ y) *
+            (Complex.exp (-Complex.I * ((f * (y + x / 2) : ℝ) : ℂ)) * ψ (y + x)))
+          (-(x / 2))).symm
+    _ = ∫ q : ℝ, star (φ (q - x / 2)) * ψ (q + x / 2) *
+          Complex.exp (-Complex.I * ((f * q : ℝ) : ℂ)) := by
+        refine integral_congr_ae (Filter.Eventually.of_forall fun q ↦ ?_)
+        dsimp only
+        have hq2 : q + -(x / 2) + x / 2 = q := by ring
+        have hq3 : q + -(x / 2) + x = q + x / 2 := by ring
+        have hq1 : q + -(x / 2) = q - x / 2 := (sub_eq_add_neg q (x / 2)).symm
+        rw [hq2, hq3, hq1]
+        ring
+
 /-- Matrix element $\langle \varphi, A(\hat{Q}, \hat{P}) \psi \rangle$ of the Weyl-quantized
 operator (`Tomography_koopman_revision_submitted.tex`, Section 3, Eq. (7), line 170), formed by
-integrating $\tilde{A}(x, f) \langle \varphi, W(x, f) \psi \rangle$ over phase space
-$\mathbb{R} \times \mathbb{R}$. -/
+integrating $\tilde{A}(x, f) \langle \varphi, e^{i(x\hat{P} - f\hat{Q})} \psi \rangle$ over
+phase space $\mathbb{R} \times \mathbb{R}$, where
+$e^{i(x\hat{P} - f\hat{Q})} = e^{\frac{i}{2} x f} U(x) V(-f) = e^{-\frac{i}{2} x f} V(-f) U(x)$. -/
 noncomputable def weylQuantizationPairing (A_tilde : ℝ × ℝ → ℂ)
     (φ ψ : Lp ℂ 2 (volume : Measure ℝ)) : ℂ :=
-  ∫ xf : ℝ × ℝ,
-    A_tilde xf *
-      inner ℂ φ
-        (schrodingerWeyl (volume : Measure ℝ)
-          (xf.1, ⟨(xf.2 • (LinearMap.id : ℝ →ₗ[ℝ] ℝ)).toAddMonoidHom,
-            show Measurable fun y : ℝ ↦ xf.2 * y from measurable_const.mul measurable_id⟩) ψ)
+  ∫ xf : ℝ × ℝ, A_tilde xf * inner ℂ φ (weylDispOp xf.1 xf.2 ψ)
+
+/-- Expansion of `weylQuantizationPairing` via `inner_weylDispOp`. -/
+theorem weylQuantizationPairing_eq (A_tilde : ℝ × ℝ → ℂ)
+    (φ ψ : Lp ℂ 2 (volume : Measure ℝ)) :
+    weylQuantizationPairing A_tilde φ ψ =
+      ∫ xf : ℝ × ℝ, A_tilde xf *
+        ∫ q : ℝ, star (φ (q - xf.1 / 2)) * ψ (q + xf.1 / 2) *
+          Complex.exp (-Complex.I * ((xf.2 * q : ℝ) : ℂ)) := by
+  simp_rw [weylQuantizationPairing, inner_weylDispOp]
 
 /-- Wigner transform (`Tomography_koopman_revision_submitted.tex`, Section 3, Eq. (8), line 174) of
 a position-representation kernel $F : \mathbb{R} \times \mathbb{R} \to \mathbb{C}$:
@@ -1040,5 +1194,14 @@ theorem exists_pureState_wignerTransform_neg :
   linarith
 
 end WignerTransform
+
+attribute [nolint defsWithUnderscore] GroupConvAlgebra.instAdd GroupConvAlgebra.instAddCommGroup
+  GroupConvAlgebra.instAlgebra GroupConvAlgebra.instModule GroupConvAlgebra.instNeg
+  GroupConvAlgebra.instRing GroupConvAlgebra.instSMul GroupConvAlgebra.instSub
+  GroupConvAlgebra.instZero GroupConvAlgebra.toFun IsWeylSystem MeasurableAddFunctional
+  circlePhaseUnitary circleSchrodingerWeyl convMul convOne groupConvAlgEquiv
+  measurableAddFunctionalSubgroup phaseUnitary pureStateKernel realAddFunctional repAlgHom
+  repAlgebraHom schrodingerWeyl shiftUnitary symplecticFourierSynthesis symplecticPairing
+  unimodularMultCLM unimodularMultUnitary weylDispOp weylQuantizationPairing wignerTransform
 
 end Papers.arxiv_2205_00170

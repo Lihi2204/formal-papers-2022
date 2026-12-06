@@ -23,7 +23,7 @@ Bohr–Rogosinski inequalities, and sharpness on $f_\alpha \in \mathcal{P}^0_{\m
 for $N = 1, 2, 3, 4$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05710
 

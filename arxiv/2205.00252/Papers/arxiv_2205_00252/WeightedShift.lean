@@ -39,6 +39,7 @@ $(T^\dagger)^n$-invariant subspaces.
 
 - `Papers.arxiv_2205_00252.IsUnicellular`, `Papers.arxiv_2205_00252.isUnicellular_iff_isNest`,
   `Papers.arxiv_2205_00252.mem_latOp_adjoint_iff`,
+  `Papers.arxiv_2205_00252.orthogonal_mem_latOp_adjoint_iff`,
   `Papers.arxiv_2205_00252.isUnicellular_adjoint_iff`: unicellular operators and adjoint duality.
 - `Papers.arxiv_2205_00252.IsPosBoundedWeight`, `Papers.arxiv_2205_00252.weightProd`,
   `Papers.arxiv_2205_00252.unitWeight`, `Papers.arxiv_2205_00252.donoghueWeight`: positive
@@ -75,13 +76,13 @@ Corresponds to `main.tex` (arXiv:2205.00252v1, Sections 1–2):
 - Section 2 nilpotence and $M_k$ containment (lines 154–161):
   `isNilpotent_restrict_adjoint_pow_of_isUnicellular`,
   `exists_pow_adjoint_pow_eq_zero_of_isUnicellular`, `exists_le_initialSubspace_of_isUnicellular`.
-- Section 2 diagonal similarity $X$ and Remark 2.6 (`\label{rem 2.6}`, lines 162–174, 315–332):
+- Section 2 diagonal similarity $X$ and Remark 2.6 (lines 162–174, 315–332):
   `unitWeight`, `weightScalingCLE`, `adjoint_unitWeight_pow_weightScalingCLE`,
   `weightScalingCLE_conj_adjoint_pow`, `invt_adjoint_pow_iff_map_weightScalingCLE`,
   `map_cyclicSpan_weightScalingCLE`, `isCyclicSubspace_iff_map_weightScalingCLE`.
 - Lemma 2.1: `linearIndependent_pow_of_pow_pred_ne_zero`,
   `linearIndependent_set_pow_of_pow_pred_ne_zero`, `linearIndependent_clm_pow_of_pow_pred_ne_zero`.
-- Theorem 2.2 (`\label{thm 2.2}`, Cyclic Nilpotent Theorem):
+- Theorem 2.2 (Cyclic Nilpotent Theorem):
   `exists_directSum_cyclic_of_isNilpotent`.
 - Corollary 2.3: `exists_directSum_cyclic_invt_adjoint_pow`,
   `exists_directSum_cyclic_invt_adjoint_pow_of_le_initialSubspace`.

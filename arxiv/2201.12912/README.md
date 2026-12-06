@@ -78,7 +78,7 @@ The notes below document four points where a statement or example in the source 
 
 ### Reusable `PaperLib` Infrastructure
 
-All domain-agnostic ring-theoretic and Banach-algebraic prerequisites were abstracted into `PaperLib/` with LaTeX outlines under `PaperLib/`:
+All domain-agnostic ring-theoretic and Banach-algebraic prerequisites are provided in `PaperLib/`:
 
 - [`PaperLib/RingTheory/SimpleRing/JordanPrime.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/RingTheory/SimpleRing/JordanPrime.lean): `IsFixedProductPreserving`, `IsZeroProductPreserving`, `IsStrongInvertibilityPreserving`, left/right annihilator submodules, regular-vs.-unit fixed-product lifting, Herstein–Smiley theorem (`IsJordanRingHom.mul_or_mul_swap_of_surjective_of_isPrimeRing`), and Brešar's idempotent-ideal factorization theorem (`LinearMap.isUnit_map_one_and_mem_center_and_algEquiv_of_isZeroProductPreserving`).
 - [`PaperLib/Analysis/OperatorIdeal/FiniteRank.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/OperatorIdeal/FiniteRank.lean): `ContinuousLinearMap.finiteRankTwoSidedIdeal`, finite rank-one sum decompositions, idempotent span of `finiteRankTwoSidedIdeal`, quotient linear independence & Hahn–Banach biorthogonal separation (`SeparatingDual.exists_strongDual_biorthogonal_eqOn_zero`), and primality/centrality of operator subalgebras containing finite-rank operators.
@@ -87,7 +87,6 @@ All domain-agnostic ring-theoretic and Banach-algebraic prerequisites were abstr
 
 ### Paper Formalization (`Papers/arxiv_2201_12912/`, namespace `Papers.arxiv_2201_12912`)
 
-- **Umbrella**: [`Papers/arxiv_2201_12912.lean`](Papers/arxiv_2201_12912/)
 - **Section 2 — Finite-Rank Operators ([`FiniteRank.lean`](Papers/arxiv_2201_12912/FiniteRank.lean))**:
   - **Proposition 2.1**: `prop_two_one` and subalgebra generalization `prop_two_one_subalgebra`.
   - **Theorem 2.2 & Eidelheit / Hilbert remarks**: `thm_two_two`, `thm_two_two_scalar`, `thm_two_two_fixedTarget` ($D = \alpha \phi(C)$), `eidelheit_algEquiv_eq_conj`, `thm_two_two_eidelheit`.

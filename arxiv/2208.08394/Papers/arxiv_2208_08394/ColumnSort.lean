@@ -48,6 +48,7 @@ namespace Papers.arxiv_2208_08394
 2. Sort residue classes modulo `s` (size `r`).
 3. Sort contiguous column blocks of size `r`.
 4. Sort half-column-shifted blocks of size at most `r`. -/
+@[nolint defsWithUnderscore]
 def columnSortNetwork (s : ℕ) : ComparatorNetwork (s * (2 * (s * s))) 4 where
   layers
     | ⟨0, _⟩ => layerOfFun fun k : Fin (s * (2 * (s * s))) ↦ k.val / (2 * (s * s))

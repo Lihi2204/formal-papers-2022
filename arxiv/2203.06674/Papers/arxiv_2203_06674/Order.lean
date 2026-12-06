@@ -14,7 +14,7 @@ public import Papers.arxiv_2203_06674.QuasiSemilattice
 /-!
 # Order Relations and Local Extrema on Tensor Chains
 
-Formalization of Section 4 (, partial order and local extrema) of
+Formalization of Section 4 (partial order and local extrema) of
 Yanhui Wang and Dazhi Meng, *Quasi-semilattices on networks* (`arXiv:2203.06674v1`).
 
 The reducing operation `*` on `NetworkChain Γ` induces a partial order `l₁ ≤ l₂ ↔ l₁ * l₂ = l₂`
@@ -30,8 +30,9 @@ bijection with spanning trees of `Γ.chainGraph.induce P` and Kirchhoff's Matrix
   `l₁ ≤ l₂ ↔ l₁ * l₂ = l₂` with `le_iff_mul_eq_right`, `le_empty`, `empty_le_iff`,
   `ofSubgraph_le_ofSubgraph_iff`, `ofSubgraph_le_ofSubgraph_iff_subset`, and
   `le_iff_twoChainSet_subset_of_tensorSet_eq`.
-* `Papers.arxiv_2203_06674.IsLocalMax`, `Papers.arxiv_2203_06674.IsLocalMin`: local
-  maximum and local minimum elements in a $\delta$-class.
+* `Papers.arxiv_2203_06674.IsLocalMax`, `Papers.arxiv_2203_06674.IsLocalMin`,
+  `Papers.arxiv_2203_06674.not_exists_ne_empty_tensorSet_eq_empty`: local maximum and local
+  minimum elements in a $\delta$-class.
 * `Papers.arxiv_2203_06674.GeneralNetwork.inducedChainOf`,
   `Papers.arxiv_2203_06674.isLocalMax_inducedChainOf`,
   `Papers.arxiv_2203_06674.existsUnique_isLocalMax_in_deltaClass`: unique local maximum
@@ -45,24 +46,32 @@ bijection with spanning trees of `Γ.chainGraph.induce P` and Kirchhoff's Matrix
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2203.06674v1`),
-  Section :
-  * Partial order $\preceq$ and Proposition  (lines 420–432):
+* `main.tex` (`arXiv:2203.06674v1`), Section 4:
+  * Partial order $\preceq$ and Proposition 4.1 (lines 420–432):
     `NetworkChain.instPartialOrderNetworkChain`, `NetworkChain.le_iff_mul_eq_right`,
     `NetworkChain.le_empty`, `NetworkChain.empty_le_iff`,
     `NetworkChain.ofSubgraph_le_ofSubgraph_iff`, `NetworkChain.ofSubgraph_le_ofSubgraph_iff_subset`.
-  * Definition of local extrema (lines 436–438): `IsLocalMax`, `IsLocalMin`.
-  * Unique local maximum proposition (lines 440–447): `GeneralNetwork.inducedChainOf`,
+  * Definition 4.2 (lines 436–438): `IsLocalMax`, `IsLocalMin`.
+  * Proposition 4.3 (lines 440–447): `GeneralNetwork.inducedChainOf`,
     `isLocalMax_inducedChainOf`, `existsUnique_isLocalMax_in_deltaClass`.
-  * Local minimum existence proposition (lines 451–456): `isLocalMin_iff_isTree`,
+  * Proposition 4.4 (lines 451–456): `isLocalMin_iff_isTree`,
     `exists_isLocalMin_in_deltaClass`, `twoChainSet_ncard_add_one_of_isLocalMin`.
 
 ## Formalization Notes
 
-None.
+* In `main.tex` (`arXiv:2203.06674v1`, Section 4), Definition 4.2 (lines 436–438) phrases local
+  maximum and local minimum elements for a "non-empty element $l \in \mathcal{L}(\Gamma)$",
+  whereas Propositions 4.3 and 4.4 (lines 440–456) state that *each* $\delta$-class contains a
+  unique local maximum element and local minimum elements, and their proofs explicitly treat
+  $\emptyset$ as the unique local maximum and unique local minimum element of $\emptyset\delta$
+  (lines 444 and 454). Because `.empty`'s $\delta$-class contains no non-empty chains
+  (`not_exists_ne_empty_tensorSet_eq_empty`), `IsLocalMax` and `IsLocalMin` permit `.empty`
+  (`isLocalMax_empty`, `isLocalMin_empty`) so that Propositions 4.3–4.4 hold across all
+  $\delta$-classes while agreeing with Definition 4.2 on all non-empty chains. See
+  `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_06674
 
@@ -219,13 +228,16 @@ section LocalExtrema
 variable {V : Type u} {T : Type v} (Γ : GeneralNetwork V T)
 
 /-- A tensor chain `l` is a *local maximum element* of its $\delta$-class if `l' ≤ l` for every
-chain `l'` sharing `l`'s tensor set. -/
-def IsLocalMax (l : NetworkChain Γ) : Prop :=
+chain `l'` sharing `l`'s tensor set. (Permits `.empty` to align Definition 4.2 with Propositions
+4.3–4.4 in `main.tex`, lines 436–456; agrees with Definition 4.2 on all non-empty chains.) -/
+@[expose] def IsLocalMax (l : NetworkChain Γ) : Prop :=
   ∀ l' : NetworkChain Γ, l'.tensorSet = l.tensorSet → l' ≤ l
 
 /-- A tensor chain `l` is a *local minimum element* of its $\delta$-class if `l'` equals `l`
-whenever `l'` shares `l`'s tensor set and `l' ≤ l`. -/
-def IsLocalMin (l : NetworkChain Γ) : Prop :=
+whenever `l'` shares `l`'s tensor set and `l' ≤ l`. (Permits `.empty` to align Definition 4.2
+with Propositions 4.3–4.4 in `main.tex`, lines 436–456; agrees with Definition 4.2 on all
+non-empty chains.) -/
+@[expose] def IsLocalMin (l : NetworkChain Γ) : Prop :=
   ∀ l' : NetworkChain Γ, l'.tensorSet = l.tensorSet → l' ≤ l → l' = l
 
 /-- Definitional expansion of `IsLocalMax`. -/
@@ -248,6 +260,15 @@ theorem isLocalMax_empty : IsLocalMax Γ (.empty : NetworkChain Γ) :=
 theorem isLocalMin_empty : IsLocalMin Γ (.empty : NetworkChain Γ) :=
   fun _ hl' _ ↦ NetworkChain.tensorSet_eq_empty_iff.mp hl'
 
+/-- No non-empty chain lies in the $\delta$-class of `.empty`, so restricting `IsLocalMax` or
+`IsLocalMin` to non-empty chains would leave `.empty`'s $\delta$-class with no local extrema,
+contrary to Propositions 4.3–4.4 (`main.tex`, lines 440–456). -/
+theorem not_exists_ne_empty_tensorSet_eq_empty :
+    ¬ ∃ l : NetworkChain Γ, l.tensorSet = (NetworkChain.empty : NetworkChain Γ).tensorSet ∧
+      l ≠ .empty := by
+  rintro ⟨l, hl, hne⟩
+  exact hne (NetworkChain.tensorSet_eq_empty_iff.mp hl)
+
 end LocalExtrema
 
 /-! ### Section 4C: Unique Local Maximum Element -/
@@ -258,7 +279,7 @@ variable {V : Type u} {T : Type v} (Γ : GeneralNetwork V T)
 
 /-- The induced tensor chain $\oplus(P \mid S_P)$ on a subset `P : Set T` whose induced subgraph
 in `Γ.chainGraph` is connected. -/
-def inducedChainOf {P : Set T}
+@[expose] def inducedChainOf {P : Set T}
     (hconn : ((⊤ : Γ.chainGraph.Subgraph).induce P).Connected) : NetworkChain Γ :=
   .ofSubgraph ((⊤ : Γ.chainGraph.Subgraph).induce P) hconn
 

@@ -27,9 +27,12 @@ fractional chiral states* (`arXiv:2211.02362v1`).
 
 - `diracHamAtDiracPoint`, `diracHamZero`: continuum Dirac Hamiltonians `H_{nπ}` and `H₀` near
   the eight time-reversal-invariant Dirac points `diracPoint n`.
-- `unitSshHam_firstOrder_eq_diracHamAtDiracPoint`, `unitSshHam_tangent_eq_diracHamAtDiracPoint`:
-  first-order Taylor linearization of `unitSshHam` around `diracPoint n` yielding linearized
-  mass `g_{l, n_l} = (-1)^{n_l} Δ_l - 1`.
+- `unitSshHam_firstOrder_eq_diracHamAtDiracPoint`, `unitSshHam_tangent_eq_diracHamAtDiracPoint`,
+  `sshHamWithSpacing_firstOrder_eq_diracHamAtDiracPoint`,
+  `sshHamWithSpacing_tangent_eq_diracHamAtDiracPoint`:
+  first-order Taylor linearization of `unitSshHam` and general `sshHamWithSpacing` around the
+  Dirac points yielding linearized mass `g_{l, n_l} = (-1)^{n_l} Δ_l - t_l` and velocity
+  `t_l a_l`.
 - `diracHamZero_zero_mulVec_of_chiralOp_eigenstate`, `complexDiracHamZero_mulVec_eq_zero`:
   zero-momentum mass reduction `m_l = θ_l g_l` (`eq. (mx)`) and imaginary-momentum zero mode
   at `k_l = i m_l` (`L1044-1048`).
@@ -45,7 +48,7 @@ fractional chiral states* (`arXiv:2211.02362v1`).
 
 ## Formalization notes
 
-See `Papers/arxiv-2211.02362/README.md` (`## Formalization Notes`)
+See `README.md` (`## Formalization Notes`)
 for the linearized SSH mass sign `(-1)^{n_l} Δ_l - 1` (`L841`, `L865`).
 -/
 
@@ -206,6 +209,132 @@ theorem unitSshHam_tangent_eq_diracHamAtDiracPoint (Δ : Fin 3 → ℝ) (n : Fin
     simp [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
   rw [hval, hderiv, add_comm]
   exact unitSshHam_firstOrder_eq_diracHamAtDiracPoint Δ n k'
+
+/-- Expanded form of the general-spacing, general-hopping 3D SSH Hamiltonian
+`sshHamWithSpacing a t Δ k`. -/
+theorem sshHamWithSpacing_eq (a t Δ k : Fin 3 → ℝ) :
+    sshHamWithSpacing a t Δ k =
+      (∑ l : Fin 3, ((t l * Real.sin (a l * k l) : ℝ) : ℂ) • upsilon l) +
+        (∑ l : Fin 3, ((Δ l - t l * Real.cos (a l * k l) : ℝ) : ℂ) • lambda l) := by
+  simp [sshHamWithSpacing_def, sshHam_def, reducedHam_def]
+
+/-- Exact first-order Taylor expansion of `sshHamWithSpacing a t Δ` around
+`diracPointWithSpacing a n` coincides with `diracHamAtDiracPoint` with linearized mass
+`g_{l, n_l} = (-1)^{n_l} Δ_l - t_l` and rescaled momentum `v_l = t_l a_l k'_l`. -/
+theorem sshHamWithSpacing_firstOrder_eq_diracHamAtDiracPoint (a t Δ : Fin 3 → ℝ)
+    (n : Fin 3 → Fin 2) (k' : Fin 3 → ℝ) :
+    ((∑ l : Fin 3, (((-1 : ℝ) ^ (n l).1 * (t l * a l * k' l) : ℝ) : ℂ) • upsilon l) +
+      (∑ l : Fin 3, ((Δ l - (-1 : ℝ) ^ (n l).1 * t l : ℝ) : ℂ) • lambda l)) =
+      diracHamAtDiracPoint n (fun l m ↦ (-1 : ℝ) ^ m.1 * Δ l - t l)
+        (fun l ↦ t l * a l * k' l) := by
+  rw [diracHamAtDiracPoint_def, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun l _ ↦ ?_
+  have hsq : (-1 : ℝ) ^ (n l).1 * ((-1 : ℝ) ^ (n l).1 * Δ l - t l) =
+      Δ l - (-1 : ℝ) ^ (n l).1 * t l := by
+    have h1 : (-1 : ℝ) ^ (n l).1 * (-1 : ℝ) ^ (n l).1 = 1 := by
+      rw [← pow_add, ← two_mul, pow_mul]; norm_num
+    calc (-1 : ℝ) ^ (n l).1 * ((-1 : ℝ) ^ (n l).1 * Δ l - t l)
+        = ((-1 : ℝ) ^ (n l).1 * (-1 : ℝ) ^ (n l).1) * Δ l - (-1 : ℝ) ^ (n l).1 * t l := by ring
+      _ = Δ l - (-1 : ℝ) ^ (n l).1 * t l := by rw [h1, one_mul]
+  have hm1 : (((-1 : ℝ) ^ (n l).1 * (t l * a l * k' l) : ℝ) : ℂ) =
+      (((-1 : ℝ) ^ (n l).1 : ℝ) : ℂ) * ((t l * a l * k' l : ℝ) : ℂ) := Complex.ofReal_mul _ _
+  have hm2 : (((-1 : ℝ) ^ (n l).1 * ((-1 : ℝ) ^ (n l).1 * Δ l - t l) : ℝ) : ℂ) =
+      (((-1 : ℝ) ^ (n l).1 : ℝ) : ℂ) * (((-1 : ℝ) ^ (n l).1 * Δ l - t l : ℝ) : ℂ) :=
+    Complex.ofReal_mul _ _
+  calc (((-1 : ℝ) ^ (n l).1 * (t l * a l * k' l) : ℝ) : ℂ) • upsilon l +
+        ((Δ l - (-1 : ℝ) ^ (n l).1 * t l : ℝ) : ℂ) • lambda l
+      = (((-1 : ℝ) ^ (n l).1 : ℝ) : ℂ) • (((t l * a l * k' l : ℝ) : ℂ) • upsilon l +
+          (((-1 : ℝ) ^ (n l).1 * Δ l - t l : ℝ) : ℂ) • ((-I) • (upsilon l * chiralOp l))) := by
+        rw [← hsq, hm1, hm2, ← smul_smul, ← smul_smul, ← smul_add,
+          lambda_eq_neg_I_mul_upsilon_mul_chiralOp]
+    _ = (((-1 : ℝ) ^ (n l).1 : ℝ) : ℂ) •
+          (upsilon l * (((t l * a l * k' l : ℝ) : ℂ) • 1 -
+            I • ((((-1 : ℝ) ^ (n l).1 * Δ l - t l : ℝ) : ℂ) • chiralOp l))) := by
+        congr 1
+        rw [mul_sub, mul_smul_comm, mul_one, mul_smul_comm, mul_smul_comm, sub_eq_add_neg,
+          smul_comm _ (-I), neg_smul, ← sub_eq_add_neg]
+
+/-- Directional Taylor expansion of `sshHamWithSpacing a t Δ` at `k_* = (n π) / a` for arbitrary
+nonzero lattice constants `a` and hoppings `t`: the sum of `sshHamWithSpacing a t Δ` at
+`diracPointWithSpacing a n` and its directional derivative along `k'` equals `diracHamAtDiracPoint`
+with linearized mass `g_{l, n_l} = (-1)^{n_l} Δ_l - t_l` and rescaled momentum
+`t_l a_l k'_l` (`eq. (hn)`). -/
+theorem sshHamWithSpacing_tangent_eq_diracHamAtDiracPoint {a : Fin 3 → ℝ}
+    (ha : ∀ i : Fin 3, a i ≠ 0) (t Δ : Fin 3 → ℝ) (n : Fin 3 → Fin 2) (k' : Fin 3 → ℝ) :
+    sshHamWithSpacing a t Δ (diracPointWithSpacing a n) +
+      deriv (fun s : ℝ ↦ sshHamWithSpacing a t Δ (diracPointWithSpacing a n + s • k')) 0 =
+      diracHamAtDiracPoint n (fun l m ↦ (-1 : ℝ) ^ m.1 * Δ l - t l)
+        (fun l ↦ t l * a l * k' l) := by
+  have hmul : ∀ l : Fin 3, a l * diracPointWithSpacing a n l = (n l : ℝ) * Real.pi := fun l ↦ by
+    simp [diracPointWithSpacing_apply, mul_div_cancel₀ _ (ha l)]
+  have hval : sshHamWithSpacing a t Δ (diracPointWithSpacing a n) =
+      ∑ l : Fin 3, ((Δ l - (-1 : ℝ) ^ (n l).1 * t l : ℝ) : ℂ) • lambda l := by
+    simp only [sshHamWithSpacing_eq, hmul, Real.sin_nat_mul_pi, Real.cos_nat_mul_pi, mul_zero,
+      Complex.ofReal_zero, zero_smul, Finset.sum_const_zero, zero_add]
+    refine Finset.sum_congr rfl fun l _ ↦ ?_
+    rw [mul_comm (t l)]
+  have h_entry : ∀ α β : SpinorIdx,
+      HasDerivAt (fun s : ℝ ↦ sshHamWithSpacing a t Δ (diracPointWithSpacing a n + s • k') α β)
+        (∑ l : Fin 3, (((-1 : ℝ) ^ (n l).1 * (t l * a l * k' l) : ℝ) : ℂ) * upsilon l α β) 0 := by
+    intro α β
+    have hterm1 : ∀ l : Fin 3,
+        HasDerivAt (fun s : ℝ ↦
+          ((t l * Real.sin (a l * (diracPointWithSpacing a n l + s * k' l)) : ℝ) : ℂ) *
+            upsilon l α β)
+          ((((-1 : ℝ) ^ (n l).1 * (t l * a l * k' l) : ℝ) : ℂ) * upsilon l α β) 0 := by
+      intro l
+      have harg (s : ℝ) : a l * (diracPointWithSpacing a n l + s * k' l) =
+          (n l : ℝ) * Real.pi + s * (a l * k' l) := by rw [mul_add, hmul l]; ring
+      have ht : HasDerivAt (fun s : ℝ ↦ (n l : ℝ) * Real.pi + s * (a l * k' l))
+          (a l * k' l) 0 := by
+        simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (a l * k' l)).const_add ((n l : ℝ) * Real.pi)
+      have hsin : HasDerivAt (fun s : ℝ ↦
+          t l * Real.sin (a l * (diracPointWithSpacing a n l + s * k' l)))
+          ((-1 : ℝ) ^ (n l).1 * (t l * a l * k' l)) 0 := by
+        simp_rw [harg]
+        have hs' : HasDerivAt (fun s : ℝ ↦ t l * Real.sin ((n l : ℝ) * Real.pi + s * (a l * k' l)))
+            (t l * ((-1 : ℝ) ^ (n l).1 * (a l * k' l))) 0 := by
+          simpa [Real.cos_nat_mul_pi] using (ht.sin).const_mul (t l)
+        convert hs' using 1
+        ring
+      exact hsin.ofReal_comp.mul_const (upsilon l α β)
+    have hterm2 : ∀ l : Fin 3,
+        HasDerivAt
+          (fun s : ℝ ↦
+            ((Δ l - t l * Real.cos (a l * (diracPointWithSpacing a n l + s * k' l)) : ℝ) : ℂ) *
+              lambda l α β)
+          0 0 := by
+      intro l
+      have harg (s : ℝ) : a l * (diracPointWithSpacing a n l + s * k' l) =
+          (n l : ℝ) * Real.pi + s * (a l * k' l) := by rw [mul_add, hmul l]; ring
+      have ht : HasDerivAt (fun s : ℝ ↦ (n l : ℝ) * Real.pi + s * (a l * k' l))
+          (a l * k' l) 0 := by
+        simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (a l * k' l)).const_add ((n l : ℝ) * Real.pi)
+      have hcos : HasDerivAt (fun s : ℝ ↦
+          Δ l - t l * Real.cos (a l * (diracPointWithSpacing a n l + s * k' l))) 0 0 := by
+        simp_rw [harg]
+        simpa [Real.sin_nat_mul_pi] using ((ht.cos).const_mul (t l)).const_sub _
+      simpa using hcos.ofReal_comp.mul_const (lambda l α β)
+    have hs1 := HasDerivAt.fun_sum fun l (_ : l ∈ Finset.univ) ↦ hterm1 l
+    have hs2 := HasDerivAt.fun_sum fun l (_ : l ∈ Finset.univ) ↦ hterm2 l
+    simpa [sshHamWithSpacing_eq, Matrix.add_apply, Matrix.sum_apply,
+      Matrix.smul_apply, smul_eq_mul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      using hs1.fun_add hs2
+  let g : ℝ → SpinorIdx → SpinorIdx → ℂ :=
+    fun s α β ↦ sshHamWithSpacing a t Δ (diracPointWithSpacing a n + s • k') α β
+  have hg_deriv : deriv g 0 =
+      fun α β ↦ ∑ l : Fin 3, (((-1 : ℝ) ^ (n l).1 * (t l * a l * k' l) : ℝ) : ℂ) * upsilon l α β :=
+    (hasDerivAt_pi.mpr fun α ↦ hasDerivAt_pi.mpr (h_entry α)).deriv
+  have hderiv : deriv (fun s : ℝ ↦ sshHamWithSpacing a t Δ (diracPointWithSpacing a n + s • k')) 0 =
+      ∑ l : Fin 3, (((-1 : ℝ) ^ (n l).1 * (t l * a l * k' l) : ℝ) : ℂ) • upsilon l := by
+    ext α β
+    have h1 : (deriv (fun s : ℝ ↦
+        sshHamWithSpacing a t Δ (diracPointWithSpacing a n + s • k')) 0) α β =
+        deriv g 0 α β := rfl
+    rw [h1, hg_deriv]
+    simp [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  rw [hval, hderiv, add_comm]
+  exact sshHamWithSpacing_firstOrder_eq_diracHamAtDiracPoint a t Δ n k'
 
 /-- Complexified momentum evaluation of `H₀` at pure imaginary momentum `k_l = i θ_l g_l`
 annihilates any simultaneous `C_l`-eigenstate `Ω` with eigenvalues `θ_l` (`L1044-1048`). -/

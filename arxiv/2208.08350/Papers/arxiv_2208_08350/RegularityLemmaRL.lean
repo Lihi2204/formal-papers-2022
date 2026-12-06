@@ -23,8 +23,8 @@ import Papers.arxiv_2208_08350.RegularityFacts
 /-!
 # Bipartite Monochromatic Pairs via Szemerédi Regularity
 
-This module formalizes **Lemma 2.1** (, `main.tex` lines 250–254 & Section 4 lines
-587–626) of Tomasz Łuczak, Joanna Polcyn, and Zahra Rahimi, *On the restricted size Ramsey number
+This module formalizes **Lemma 2.1** (`main.tex` lines 250–254 & Section 4 lines 587–626)
+of Tomasz Łuczak, Joanna Polcyn, and Zahra Rahimi, *On the restricted size Ramsey number
 for a pair of cycles* (`arXiv:2208.08350v1`):
 
 For all sufficiently large `n`, any two-edge-colored `n`-fit graph `G` avoiding `cycleGraph n` in
@@ -45,7 +45,7 @@ edge-endpoint deletion.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2208.08350v1`):
-  - Section 2, Lemma  (lines 250–254) and Section 4, Proof of Lemma
+  - Section 2, Lemma 2.1 (lines 250–254) and Section 4, Proof of Lemma 2.1
     (lines 587–626): `lemma_regularity_bipartite_pairs`.
 
 ## Formalization Notes
@@ -466,7 +466,7 @@ private lemma not_two_disjoint_cross_edges_of_cycleFree {V : Type*} [Fintype V] 
 
 universe uRL
 
-/-- **Lemma 2.1** (, `main.tex` lines 250–254 & Section 4 lines 587–626): there
+/-- **Lemma 2.1** (`main.tex` lines 250–254 & Section 4 lines 587–626): there
 exists `n₁ : ℕ` such that for every `n ≥ n₁`, every `n`-fit graph `G` on `V`, every two-coloring
 `C : G.EdgeLabeling (Fin 2)`, and every odd `k ≤ n`, if `C.labelGraph 0` contains no copy of
 `cycleGraph n` and `C.labelGraph 1` contains no copy of `cycleGraph k`, then there exist disjoint

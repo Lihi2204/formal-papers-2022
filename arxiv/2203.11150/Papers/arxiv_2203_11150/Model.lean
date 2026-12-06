@@ -31,40 +31,39 @@ porous media* (`arXiv:2203.11150`).
 
 ## Main declarations
 
-- Physical admissibility and coefficients (`\ref{A3}`, `\ref{A9}`):
+- Physical admissibility and coefficients (Eqs. (3), (9)):
   `AdmissibleLayerParams`, `admissibleLayerParams_iff`, `Ea`, `Ea_def`, `Eb`, `Eb_def`,
   `qCoeff`, `qCoeff_def`, `sCoeff`, `sCoeff_def`.
-- Far-field exponential extension (`\ref{J2}`):
+- Far-field exponential extension (Eq. (4)):
   `outerAmplitude`, `outerAmplitude_of_le_left`, `outerAmplitude_of_ge_right`,
   `outerAmplitude_of_mem_Ioo`, `continuous_outerAmplitude`, `tendsto_outerAmplitude_atBot`,
   `tendsto_outerAmplitude_atTop`.
-- Intermediate-layer eigenfunctions and ODE classification (`\ref{J2A}`, `\ref{A5}`, `\ref{D1}`):
+- Intermediate-layer eigenfunctions and ODE classification (Eqs. (5), (6), (11)):
   `expAmplitude`, `expAmplitude_def`, `hasDerivAt_expAmplitude`,
   `hasDerivAt_deriv_expAmplitude`, `expAmplitude_solves_ode`,
   `existsUnique_expAmplitude_of_ode`, `isBounded_expAmplitude_Icc`.
-- Boundary conditions and compatibility equivalences (`\ref{A6}`, `\ref{A7}`, `\ref{COMP}`,
-  `\ref{F-4}`, `\ref{F-5}`):
+- Boundary conditions and compatibility equivalences (Eqs. (7), (8), (10), (12), (13)):
   `ratioF`, `ratioF_def`, `DirectBoundaryCompatibility`, `CompatibilityCond`,
   `RatioCompatibility`, `directBoundaryCompatibility_iff_boundaryEqs`,
   `compatibilityCond_expAmplitude_iff_ratioCompatibility`.
 
 ## Source correspondence
 
-- `main.tex` Section 2 (–, lines 122–170): `AdmissibleLayerParams`.
-- `main.tex` Section 3 (, , –, ,
-  , , , lines 181–305): `outerAmplitude`, `Ea`, `Eb`,
-  `qCoeff`, `sCoeff`, `expAmplitude`, `existsUnique_expAmplitude_of_ode`, `ratioF`,
-  `DirectBoundaryCompatibility`, `CompatibilityCond`, `RatioCompatibility`, and
+- `main.tex` Section 2 (Eqs. (1)–(3), lines 122–170): `AdmissibleLayerParams`.
+- `main.tex` Section 3 (Eqs. (4), (5), (6)–(9), (10), (11), (12), (13), lines 181–305):
+  `outerAmplitude`, `Ea`, `Eb`, `qCoeff`, `sCoeff`, `expAmplitude`,
+  `existsUnique_expAmplitude_of_ode`, `ratioF`, `DirectBoundaryCompatibility`,
+  `CompatibilityCond`, `RatioCompatibility`, and
   `compatibilityCond_expAmplitude_iff_ratioCompatibility`.
 
 ## Formalization Notes
 
 None in the definitions and equivalences below; see `README.md#formalization-notes` and
 `Papers/arxiv_2203_11150/Counterexamples.lean` for the normalization factor between
-`\ref{A6}`–`\ref{A7}` and `\ref{COMP}`.
+Eqs. (7)–(8) and Eq. (10).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_11150
 
@@ -72,7 +71,8 @@ open Filter Topology
 
 /-- Physical admissibility conditions for a three-layer Hele-Shaw flow with constant viscosities
 `0 < μL < μ < μR`, positive surface tensions `Ta, Tb > 0`, and planar interfaces `a < b ≤ 0`
-(`\ref{A3}`, lines 155–169, 227). -/
+(Eq. (3), lines 155–169, 227). -/
+@[nolint defsWithUnderscore]
 def AdmissibleLayerParams (μL μ μR Ta Tb a b : ℝ) : Prop :=
   0 < μL ∧ μL < μ ∧ μ < μR ∧ 0 < Ta ∧ 0 < Tb ∧ a < b ∧ b ≤ 0
 
@@ -115,45 +115,57 @@ theorem AdmissibleLayerParams.b_nonpos {μL μ μR Ta Tb a b : ℝ}
   h.2.2.2.2.2.2
 
 /-- Interfacial stability coefficient `E_a(k) = ((μ - μ_L) U k^2 - T(a) k^4) / μ` at `x = a`
-(`\ref{A9}`). -/
+(Eq. (9)). -/
+@[nolint defsWithUnderscore]
 noncomputable def Ea (μL μ Ta U k : ℝ) : ℝ :=
   ((μ - μL) * U * k ^ 2 - Ta * k ^ 4) / μ
 
 theorem Ea_def (μL μ Ta U k : ℝ) :
-    Ea μL μ Ta U k = ((μ - μL) * U * k ^ 2 - Ta * k ^ 4) / μ :=
+    Ea μL μ Ta U k = ((μ - μL) * U * k ^ 2 - Ta * k ^ 4) / μ := by
   rfl
 
 /-- Interfacial stability coefficient `E_b(k) = ((μ_R - μ) U k^2 - T(b) k^4) / μ` at `x = b`
-(`\ref{A9}`). -/
+(Eq. (9)). -/
+@[nolint defsWithUnderscore]
 noncomputable def Eb (μ μR Tb U k : ℝ) : ℝ :=
   ((μR - μ) * U * k ^ 2 - Tb * k ^ 4) / μ
 
 theorem Eb_def (μ μR Tb U k : ℝ) :
-    Eb μ μR Tb U k = ((μR - μ) * U * k ^ 2 - Tb * k ^ 4) / μ :=
+    Eb μ μR Tb U k = ((μR - μ) * U * k ^ 2 - Tb * k ^ 4) / μ := by
   rfl
 
-/-- Right-interface viscosity ratio coefficient `q(k) = -μ_R k / μ` (`\ref{A9}`). -/
+/-- Right-interface viscosity ratio coefficient `q(k) = -μ_R k / μ` (Eq. (9)). -/
+@[nolint defsWithUnderscore]
 noncomputable def qCoeff (μ μR k : ℝ) : ℝ :=
   -(μR * k / μ)
 
 theorem qCoeff_def (μ μR k : ℝ) :
-    qCoeff μ μR k = -(μR * k / μ) :=
+    qCoeff μ μR k = -(μR * k / μ) := by
   rfl
 
-/-- Left-interface viscosity ratio coefficient `s(k) = μ_L k / μ` (`\ref{A9}`). -/
+/-- Left-interface viscosity ratio coefficient `s(k) = μ_L k / μ` (Eq. (9)). -/
+@[nolint defsWithUnderscore]
 noncomputable def sCoeff (μL μ k : ℝ) : ℝ :=
   μL * k / μ
 
 theorem sCoeff_def (μL μ k : ℝ) :
-    sCoeff μL μ k = μL * k / μ :=
+    sCoeff μL μ k = μL * k / μ := by
   rfl
 
 /-- Piecewise-defined velocity perturbation amplitude extending `f` from `[a, b]` to `ℝ` by
-exponential decay in the outer regions `x ≤ a` and `x ≥ b` (`\ref{J2}`). -/
+exponential decay in the outer regions `x ≤ a` and `x ≥ b` (Eq. (4)). -/
+@[nolint defsWithUnderscore]
 noncomputable def outerAmplitude (f : ℝ → ℝ) (a b k x : ℝ) : ℝ :=
   if x ≤ a then f a * Real.exp (k * (x - a))
   else if b ≤ x then f b * Real.exp (-k * (x - b))
   else f x
+
+theorem outerAmplitude_def (f : ℝ → ℝ) (a b k x : ℝ) :
+    outerAmplitude f a b k x =
+      if x ≤ a then f a * Real.exp (k * (x - a))
+      else if b ≤ x then f b * Real.exp (-k * (x - b))
+      else f x := by
+  rfl
 
 @[simp]
 theorem outerAmplitude_of_le_left (f : ℝ → ℝ) {a b k x : ℝ} (hx : x ≤ a) :
@@ -180,7 +192,7 @@ theorem outerAmplitude_at_right (f : ℝ → ℝ) {a b : ℝ} (hab : a < b) (k :
   simp [outerAmplitude_of_ge_right f hab le_rfl]
 
 /-- Continuity of the piecewise exponential amplitude extension across `x = a` and `x = b`
-(`\ref{J2}`). -/
+(Eq. (4)). -/
 theorem continuous_outerAmplitude {f : ℝ → ℝ} {a b : ℝ} (hab : a < b) (k : ℝ)
     (hf : ContinuousOn f (Set.Icc a b)) :
     Continuous (outerAmplitude f a b k) := by
@@ -221,7 +233,7 @@ theorem continuous_outerAmplitude {f : ℝ → ℝ} {a b : ℝ} (hab : a < b) (k
   rw [← continuousOn_univ, ← hunion2]
   exact h12.union_of_isClosed hright isClosed_Iic isClosed_Ici
 
-/-- Far-field decay as `x → -∞` for `k > 0` (`\ref{J2}`). -/
+/-- Far-field decay as `x → -∞` for `k > 0` (Eq. (4)). -/
 theorem tendsto_outerAmplitude_atBot (f : ℝ → ℝ) (a b : ℝ) {k : ℝ} (hk : 0 < k) :
     Tendsto (outerAmplitude f a b k) atBot (nhds 0) := by
   have hev : outerAmplitude f a b k =ᶠ[atBot] fun x ↦ f a * Real.exp (k * (x - a)) := by
@@ -232,7 +244,7 @@ theorem tendsto_outerAmplitude_atBot (f : ℝ → ℝ) (a b : ℝ) {k : ℝ} (hk
     Tendsto.const_mul_atBot hk (tendsto_id.atBot_add tendsto_const_nhds)
   simpa using tendsto_const_nhds.mul (Real.tendsto_exp_atBot.comp h1)
 
-/-- Far-field decay as `x → +∞` for `k > 0` (`\ref{J2}`). -/
+/-- Far-field decay as `x → +∞` for `k > 0` (Eq. (4)). -/
 theorem tendsto_outerAmplitude_atTop (f : ℝ → ℝ) {a b : ℝ} (hab : a < b) {k : ℝ} (hk : 0 < k) :
     Tendsto (outerAmplitude f a b k) atTop (nhds 0) := by
   have hev : outerAmplitude f a b k =ᶠ[atTop] fun x ↦ f b * Real.exp (-k * (x - b)) := by
@@ -244,15 +256,16 @@ theorem tendsto_outerAmplitude_atTop (f : ℝ → ℝ) {a b : ℝ} (hab : a < b)
   simpa using tendsto_const_nhds.mul (Real.tendsto_exp_atBot.comp h1)
 
 /-- Intermediate-layer exponential eigenfunction ansatz `f(x) = A e^{k x} + B e^{-k x}`
-(`\ref{D1}`). -/
+(Eq. (11)). -/
+@[nolint defsWithUnderscore]
 noncomputable def expAmplitude (A B k x : ℝ) : ℝ :=
   A * Real.exp (k * x) + B * Real.exp (-k * x)
 
 theorem expAmplitude_def (A B k x : ℝ) :
-    expAmplitude A B k x = A * Real.exp (k * x) + B * Real.exp (-k * x) :=
+    expAmplitude A B k x = A * Real.exp (k * x) + B * Real.exp (-k * x) := by
   rfl
 
-/-- First derivative of `expAmplitude A B k` (`\ref{D1}`). -/
+/-- First derivative of `expAmplitude A B k` (Eq. (11)). -/
 theorem hasDerivAt_expAmplitude (A B k x : ℝ) :
     HasDerivAt (expAmplitude A B k)
       (k * (A * Real.exp (k * x) - B * Real.exp (-k * x))) x := by
@@ -272,7 +285,7 @@ theorem deriv_expAmplitude (A B k x : ℝ) :
     deriv (expAmplitude A B k) x = k * (A * Real.exp (k * x) - B * Real.exp (-k * x)) :=
   (hasDerivAt_expAmplitude A B k x).deriv
 
-/-- Second derivative of `expAmplitude A B k` (`\ref{A5}`). -/
+/-- Second derivative of `expAmplitude A B k` (Eq. (6)). -/
 theorem hasDerivAt_deriv_expAmplitude (A B k x : ℝ) :
     HasDerivAt (deriv (expAmplitude A B k)) (k ^ 2 * expAmplitude A B k x) x := by
   have heq : deriv (expAmplitude A B k) =
@@ -291,14 +304,14 @@ theorem hasDerivAt_deriv_expAmplitude (A B k x : ℝ) :
   rw [expAmplitude_def]
   ring
 
-/-- `expAmplitude A B k` solves `f_{xx} - k^2 f = 0` everywhere (`\ref{A5}`, `\ref{D1}`). -/
+/-- `expAmplitude A B k` solves `f_{xx} - k^2 f = 0` everywhere (Eqs. (6), (11)). -/
 theorem expAmplitude_solves_ode (A B k x : ℝ) :
     deriv (deriv (expAmplitude A B k)) x - k ^ 2 * expAmplitude A B k x = 0 := by
   rw [(hasDerivAt_deriv_expAmplitude A B k x).deriv, sub_self]
 
 /-- Complete general-solution classification for `f_{xx} - k^2 f = 0` on `(a, b)` when `k > 0`:
 every twice-differentiable solution equals `A e^{k x} + B e^{-k x}` on `(a, b)` for unique
-constants `(A, B)` (`\ref{A5}`, `\ref{D1}`). -/
+constants `(A, B)` (Eqs. (6), (11)). -/
 theorem existsUnique_expAmplitude_of_ode {a b k : ℝ} (hab : a < b) (hk : 0 < k)
     {f f' : ℝ → ℝ}
     (hf : ∀ x ∈ Set.Ioo a b, HasDerivAt f (f' x) x)
@@ -448,7 +461,7 @@ theorem existsUnique_expAmplitude_of_ode {a b k : ℝ} (hab : a < b) (hk : 0 < k
     exact Prod.ext hA hB
 
 /-- Uniform boundedness of `expAmplitude A B k` on the compact intermediate interval `[a, b]`
-(`\ref{J2A}`). -/
+(Eq. (5)). -/
 theorem isBounded_expAmplitude_Icc (A B k a b : ℝ) :
     ∃ M > 0, ∀ x ∈ Set.Icc a b, |expAmplitude A B k x| ≤ M := by
   refine ⟨|A| * (Real.exp (k * a) + Real.exp (k * b)) +
@@ -482,7 +495,8 @@ theorem isBounded_expAmplitude_Icc (A B k a b : ℝ) :
         |B| * (Real.exp (-k * a) + Real.exp (-k * b)) + 1 := by linarith
 
 /-- Boundary logarithmic-derivative ratio
-`F(k, x) = (A e^{k x} - B e^{-k x}) / (A e^{k x} + B e^{-k x})` (`\ref{F-5}`). -/
+`F(k, x) = (A e^{k x} - B e^{-k x}) / (A e^{k x} + B e^{-k x})` (Eq. (13)). -/
+@[nolint defsWithUnderscore]
 noncomputable def ratioF (A B k x : ℝ) : ℝ :=
   (A * Real.exp (k * x) - B * Real.exp (-k * x)) /
     (A * Real.exp (k * x) + B * Real.exp (-k * x))
@@ -490,11 +504,12 @@ noncomputable def ratioF (A B k x : ℝ) : ℝ :=
 theorem ratioF_def (A B k x : ℝ) :
     ratioF A B k x =
       (A * Real.exp (k * x) - B * Real.exp (-k * x)) /
-        (A * Real.exp (k * x) + B * Real.exp (-k * x)) :=
+        (A * Real.exp (k * x) + B * Real.exp (-k * x)) := by
   rfl
 
 /-- Direct growth-rate compatibility implied algebraically by the interfacial boundary conditions
-`\ref{A6}` and `\ref{A7}` (carrying numerator factor `μ`). -/
+Eqs. (7) and (8) (carrying numerator factor `μ`). -/
+@[nolint defsWithUnderscore]
 noncomputable def DirectBoundaryCompatibility (μL μ μR Ta Tb U a b k σ : ℝ)
     (f fa' fb' : ℝ → ℝ) : Prop :=
   σ = μ * Eb μ μR Tb U k * f b / (μ * fb' b + μR * k * f b) ∧
@@ -507,8 +522,9 @@ theorem directBoundaryCompatibility_iff (μL μ μR Ta Tb U a b k σ : ℝ)
         σ = μ * Ea μL μ Ta U k * f a / (μL * k * f a - μ * fa' a) :=
   Iff.rfl
 
-/-- Growth-rate compatibility condition `\ref{COMP}` as written in the source paper (carrying
+/-- Growth-rate compatibility condition Eq. (10) as written in the source paper (carrying
 numerator factor `k`). -/
+@[nolint defsWithUnderscore]
 noncomputable def CompatibilityCond (μL μ μR Ta Tb U a b k σ : ℝ) (f fa' fb' : ℝ → ℝ) : Prop :=
   σ = k * Eb μ μR Tb U k * f b / (μ * fb' b + μR * k * f b) ∧
     σ = k * Ea μL μ Ta U k * f a / (μL * k * f a - μ * fa' a)
@@ -519,8 +535,9 @@ theorem compatibilityCond_iff (μL μ μR Ta Tb U a b k σ : ℝ) (f fa' fb' : �
         σ = k * Ea μL μ Ta U k * f a / (μL * k * f a - μ * fa' a) :=
   Iff.rfl
 
-/-- Ratio form `\ref{F-4}` of the compatibility condition
+/-- Ratio form Eq. (12) of the compatibility condition
 (`E_b / E_a = [μ F(k,b) + μ_R] / [μ_L - μ F(k,a)]`). -/
+@[nolint defsWithUnderscore]
 noncomputable def RatioCompatibility (μL μ μR Ta Tb U a b A B k : ℝ) : Prop :=
   Eb μ μR Tb U k / Ea μL μ Ta U k =
     (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a)
@@ -531,7 +548,7 @@ theorem ratioCompatibility_iff (μL μ μR Ta Tb U a b A B k : ℝ) :
         (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a) :=
   Iff.rfl
 
-/-- Exact equivalence between the interfacial boundary conditions `\ref{A6}`–`\ref{A7}` and
+/-- Exact equivalence between the interfacial boundary conditions Eqs. (7)–(8) and
 `DirectBoundaryCompatibility` when `μ ≠ 0`, `σ ≠ 0`, and the denominators are nonzero. -/
 theorem directBoundaryCompatibility_iff_boundaryEqs
     {μL μ μR Ta Tb U a b k σ : ℝ} {f fa' fb' : ℝ → ℝ}
@@ -572,8 +589,8 @@ theorem directBoundaryCompatibility_iff_boundaryEqs
       field_simp [hμ, hσ]
       ring
 
-/-- On `f = expAmplitude A B k`, the compatibility condition `\ref{COMP}` holds for some `σ` iff
-`RatioCompatibility` (`\ref{F-4}`) holds (for `k ≠ 0`, `E_a ≠ 0`, and non-vanishing amplitude and
+/-- On `f = expAmplitude A B k`, the compatibility condition Eq. (10) holds for some `σ` iff
+`RatioCompatibility` (Eq. (12)) holds (for `k ≠ 0`, `E_a ≠ 0`, and non-vanishing amplitude and
 denominator factors). -/
 theorem compatibilityCond_expAmplitude_iff_ratioCompatibility
     {μL μ μR Ta Tb U a b A B k : ℝ}

@@ -49,9 +49,3 @@ are formalized).
   `README.md#formalization-notes` and
   joint non-vacuity witnesses on `EuclideanSpace ℝ (Fin 2)` and a 2-worker HFSL system.
 -/
-
-@[expose] public section
-
-namespace Papers.arxiv_2209_02428
-
-end Papers.arxiv_2209_02428

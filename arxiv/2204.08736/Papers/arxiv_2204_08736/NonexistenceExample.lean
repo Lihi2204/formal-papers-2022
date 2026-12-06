@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2204_08736.PlanningDefs
-import all Papers.arxiv_2204_08736.PlanningDefs
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -23,8 +22,7 @@ import Mathlib.Probability.Kernel.Disintegration.Unique
 /-!
 # Section 4 Counterexample: Reachability Without Classical Planning Solutions
 
-This module formalizes Section 4 (`\ref{section:example}`) of
-`PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736`): a 3-state,
+This module formalizes Section 4 of `PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736v1`): a 3-state,
 unit-horizon (`T = 1`), compact-action (`U = [0, 1]`) continuous-time finite-state mean field game
 satisfying `(C1)–(C4)` whose classical planning solution set `𝐂` is empty.
 
@@ -58,9 +56,11 @@ noncomputable section
 /-! ### 1. Concrete Problem Parameters (`§4`) -/
 
 /-- Compact action space `U = [0, 1]`. -/
+@[nolint defsWithUnderscore]
 abbrev exampleU : Type := Set.Icc (0 : ℝ) 1
 
 /-- Auxiliary switching rate `ρ(t)` vanishing on `[2/3, 1]`. -/
+@[nolint defsWithUnderscore]
 def exampleRho (t : ℝ) : ℝ :=
   if t < 1 / 3 then 1 else if t < 2 / 3 then -3 * t + 2 else 0
 
@@ -91,6 +91,7 @@ theorem continuous_exampleRho : Continuous exampleRho := by
   exact continuous_const.max (continuous_const.min (by fun_prop))
 
 /-- Transition rate matrix `Q(t, m, u)` for the 3-state counterexample. -/
+@[nolint defsWithUnderscore]
 def exampleQ (t : ℝ) (_m : Convexity.StdSimplex ℝ (Fin 3)) (u : exampleU) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   !![-u.1, u.1, 0; 0, -exampleRho t, exampleRho t; 0, 0, 0]
@@ -119,7 +120,8 @@ private theorem continuous_exampleQ :
   fin_cases i <;> fin_cases j <;> simp only [exampleQ_def, Matrix.of_apply] <;>
     first | exact continuous_const | exact hu | exact hu.neg | exact ht | exact ht.neg
 
-/-- Literal running payoff `g(t, m, u) = (-u^2, 0, 0)` from `\ref{section:example}`. -/
+/-- Literal running payoff `g(t, m, u) = (-u^2, 0, 0)` from Section 4. -/
+@[nolint defsWithUnderscore]
 def exampleG (_t : ℝ) (_m : Convexity.StdSimplex ℝ (Fin 3)) (u : exampleU) : Fin 3 → ℝ :=
   ![-(u.1 ^ 2), 0, 0]
 
@@ -128,7 +130,8 @@ theorem exampleG_def (t : ℝ) (m : Convexity.StdSimplex ℝ (Fin 3)) (u : examp
   rw [exampleG]
 
 /-- Rescaled running payoff `g(t, m, u) = (-u^2 / 2, 0, 0)` matching the Bellman equation in
-`\ref{section:example}`. -/
+Section 4. -/
+@[nolint defsWithUnderscore]
 def exampleGHalf (_t : ℝ) (_m : Convexity.StdSimplex ℝ (Fin 3)) (u : exampleU) : Fin 3 → ℝ :=
   ![-(u.1 ^ 2) / 2, 0, 0]
 
@@ -136,7 +139,8 @@ theorem exampleGHalf_def (t : ℝ) (m : Convexity.StdSimplex ℝ (Fin 3)) (u : e
     exampleGHalf t m u = ![-(u.1 ^ 2) / 2, 0, 0] := by
   rw [exampleGHalf]
 
-/-- Literal 3-state game `(Q, g)` from Section 4 of `arXiv:2204.08736`. -/
+/-- Literal 3-state game `(Q, g)` from Section 4 of `arXiv:2204.08736v1`. -/
+@[nolint defsWithUnderscore]
 def exampleGame : FiniteStateMFG 1 exampleU 3 where
   Q := exampleQ
   g := exampleG
@@ -154,6 +158,7 @@ def exampleGame : FiniteStateMFG 1 exampleU 3 where
 @[simp] theorem exampleGame_g : exampleGame.g = exampleG := by rw [exampleGame]
 
 /-- Rescaled 3-state game `(Q, gHalf)` matching the Section 4 Bellman equation. -/
+@[nolint defsWithUnderscore]
 def exampleGameHalf : FiniteStateMFG 1 exampleU 3 where
   Q := exampleQ
   g := exampleGHalf
@@ -182,6 +187,7 @@ private theorem one_half_lt_exp_neg_one_third : (1 / 2 : ℝ) < Real.exp (-1 / 3
     (inv_lt_inv₀ (by norm_num) (Real.exp_pos _)).mpr hexp
 
 /-- Initial distribution `m₀ = (1, 0, 0)`. -/
+@[nolint defsWithUnderscore]
 def exampleM0 : Convexity.StdSimplex ℝ (Fin 3) :=
   simplexOfVec ![1, 0, 0] (fun i ↦ by fin_cases i <;> norm_num) (by simp [Fin.sum_univ_three])
 
@@ -189,7 +195,9 @@ def exampleM0 : Convexity.StdSimplex ℝ (Fin 3) :=
 theorem exampleM0_weights (i : Fin 3) : exampleM0.weights i = (![1, 0, 0] : Fin 3 → ℝ) i := by
   rw [exampleM0]; simp
 
-/-- Literal terminal distribution `m_T = (1 - exp(-1/3), exp(-1/3), 0)` in `arXiv:2204.08736` §4. -/
+/-- Literal terminal distribution `m_T = (1 - exp(-1/3), exp(-1/3), 0)` in
+`arXiv:2204.08736v1` §4. -/
+@[nolint defsWithUnderscore]
 def exampleMTLiteral : Convexity.StdSimplex ℝ (Fin 3) :=
   simplexOfVec ![1 - Real.exp (-1 / 3), Real.exp (-1 / 3), 0]
     (fun i ↦ by
@@ -206,6 +214,7 @@ theorem exampleMTLiteral_weights (i : Fin 3) :
   rw [exampleMTLiteral]; simp
 
 /-- Repaired terminal distribution `m_T = (exp(-1/3), 1 - exp(-1/3), 0)`. -/
+@[nolint defsWithUnderscore]
 def exampleMTRepaired : Convexity.StdSimplex ℝ (Fin 3) :=
   simplexOfVec ![Real.exp (-1 / 3), 1 - Real.exp (-1 / 3), 0]
     (fun i ↦ by
@@ -479,6 +488,7 @@ private theorem measurable_uTildeOnIcc : Measurable uTildeOnIcc :=
 
 /-- Bang-bang feedback strategy `ũ(t) = 0` on `[0, 2/3)`, `ũ(t) = 1` on `[2/3, 1]` represented
 as a `YoungStrategy`. -/
+@[nolint defsWithUnderscore]
 def exampleControlEta : YoungStrategy 1 zero_lt_one exampleU 3 where
   measure _ := (timeProb 1 zero_lt_one).map (fun t ↦ (t, uTildeOnIcc t))
   fst_eq _ := by
@@ -531,6 +541,7 @@ private def exampleMCoord0 (t : ℝ) : ℝ := min 1 (Real.exp (2 / 3 - t))
 
 /-- Explicit Kolmogorov trajectory `m(t)` steered from `exampleM0` to `exampleMTRepaired` by
 `exampleControlEta`. -/
+@[nolint defsWithUnderscore]
 def exampleM (t : ℝ) : Convexity.StdSimplex ℝ (Fin 3) :=
   simplexOfVec ![exampleMCoord0 t, 1 - exampleMCoord0 t, 0]
     (fun i ↦ by
@@ -696,7 +707,8 @@ private theorem classicalSolutionSet_empty_of_Q_g {G : FiniteStateMFG 1 exampleU
     G.classicalSolutionSet zero_lt_one exampleM0 exampleMTRepaired = ∅ := by
   ext η
   simp only [FiniteStateMFG.mem_classicalSolutionSet_iff,
-    FiniteStateMFG.isClassicalSolution_iff_exists_with, Set.mem_empty_iff_false, iff_false]
+    FiniteStateMFG.isClassicalSolution_iff_exists_with,
+    FiniteStateMFG.isClassicalSolutionWith_iff, Set.mem_empty_iff_false, iff_false]
   rintro ⟨m, φ, hm, hmT, hφ, hopt⟩
   rw [FiniteStateMFG.isBellmanSolution_iff] at hφ
   have hmT2 : (m 1).weights 2 = 0 := by simp [hmT]
@@ -752,7 +764,7 @@ private theorem classicalSolutionSet_empty_of_Q_g {G : FiniteStateMFG 1 exampleU
     eq_const_at_of_ae_on_Ioo hw_cont (by norm_num) le_rfl (by norm_num) ⟨le_rfl, by norm_num⟩ hw_1
   linarith
 
-/-- Nonexistence of classical planning solutions for `exampleGame` (`\ref{section:example}`):
+/-- Nonexistence of classical planning solutions for `exampleGame` (Section 4):
 `𝐂 = ∅` despite `(C1)–(C4)` holding. -/
 theorem classicalSolutionSet_exampleGame_empty :
     exampleGame.classicalSolutionSet zero_lt_one exampleM0 exampleMTRepaired = ∅ :=

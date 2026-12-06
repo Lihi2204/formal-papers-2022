@@ -51,8 +51,8 @@ pinning for `arXiv:2207.04413v1`:
 
 ## Source correspondence
 
-Concrete non-degenerate joint-satisfiability instantiations of  and the
-symmetry inheritance results from `AlgorithmNmasZeroFinal.tex`.
+Concrete non-degenerate joint-satisfiability instantiations of `Proposition 4` (compiled
+counter Proposition 6) and the symmetry inheritance results from `AlgorithmNmasZeroFinal.tex`.
 
 ## Formalization Notes
 
@@ -60,7 +60,7 @@ None (all discrepancy counterexamples reside in `ErrataCounterexamples.lean` and
 `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_04413
 
@@ -106,22 +106,22 @@ private lemma forall_fin_three {P : Fin 3 → Prop} :
 /-- Equal primary masses `(1/2, 1/2)` for the $n = 2$ witnesses. -/
 noncomputable def m2Eq : Fin 2 → ℝ := fun _ ↦ (1 / 2 : ℝ)
 
-lemma m2Eq_def : m2Eq = fun _ : Fin 2 ↦ (1 / 2 : ℝ) := rfl
+lemma m2Eq_def : m2Eq = fun _ : Fin 2 ↦ (1 / 2 : ℝ) := by rfl
 
 lemma m2Eq_pos (i : Fin 2) : 0 < m2Eq i := by norm_num [m2Eq]
 
 /-- Normalized collinear two-body primary configuration `[(-1, 0), (1, 0)]`. -/
 noncomputable def q0Pair : PlanarConfig 2 := ![!₂[-1, 0], !₂[1, 0]]
 
-lemma q0Pair_def : q0Pair = ![(!₂[-1, 0] : PlanarVec), !₂[1, 0]] := rfl
+lemma q0Pair_def : q0Pair = ![(!₂[-1, 0] : PlanarVec), !₂[1, 0]] := by rfl
 
-private lemma q0Pair_0 : q0Pair 0 = !₂[-1, 0] := rfl
-private lemma q0Pair_1 : q0Pair 1 = !₂[1, 0] := rfl
+private lemma q0Pair_0 : q0Pair 0 = !₂[-1, 0] := by rfl
+private lemma q0Pair_1 : q0Pair 1 = !₂[1, 0] := by rfl
 
 /-- Restricted equilibrium point $L_4 = (0, \sqrt{3})$ above `q0Pair`. -/
 noncomputable def q0L4 : PlanarVec := !₂[0, √3]
 
-lemma q0L4_def : q0L4 = !₂[0, √3] := rfl
+lemma q0L4_def : q0L4 = !₂[0, √3] := by rfl
 
 private lemma q0Pair_norm_sub_zero_one : ‖q0Pair 1 - q0Pair 0‖ = 2 :=
   planarVec_sub_norm (by norm_num) (by norm_num)
@@ -281,7 +281,7 @@ private lemma q0L4_restrictedHessianLin_apply (v : PlanarVec) :
 of `q0Pair`. -/
 theorem witness1_restricted_nondegenerate :
     IsNondegenerateRestrictedBC (diagMat2 1 1) m2Eq q0Pair q0L4 := by
-  rw [isNondegenerateRestrictedBC_iff_ker_eq_bot]
+  rw [isNondegenerateRestrictedBC_iff_ker_eq_bot, isRestrictedBC_iff]
   refine ⟨⟨q0Pair_sep_q0L4, ?_⟩, ?_⟩
   · refine PiLp.ext (Fin.forall_fin_two.mpr ⟨?_, ?_⟩)
     · simp only [restrictedGrad_def, PiLp.add_apply, Fin.sum_univ_two, PiLp.smul_apply,
@@ -313,9 +313,9 @@ noncomputable def triNext (r t : ℝ) : PlanarVec :=
 
 lemma triConfig_def (r t : ℝ) :
     triConfig r t = ![(!₂[-r, -√3 * t * r / (1 + t)] : PlanarVec), !₂[r, -√3 * t * r / (1 + t)]] :=
-  rfl
+  by rfl
 
-lemma triNext_def (r t : ℝ) : triNext r t = !₂[0, √3 * r / (1 + t)] := rfl
+lemma triNext_def (r t : ℝ) : triNext r t = !₂[0, √3 * r / (1 + t)] := by rfl
 
 private lemma tri_append_at_0 (r t : ℝ) :
     appendConfig (triConfig r t) (triNext r t) 0 = !₂[-r, -√3 * t * r / (1 + t)] :=
@@ -500,9 +500,9 @@ noncomputable def qEq (t : ℝ) : PlanarConfig 2 := triConfig (rEq t) t
 /-- Closed-form $(n+1)$-th position along the $(2+1)$ equilateral continuation branch. -/
 noncomputable def qNextEq (t : ℝ) : PlanarVec := triNext (rEq t) t
 
-lemma rEq_def (t : ℝ) : rEq t = Real.sqrt ((1 + t) / (1 + 4 * t)) := rfl
-lemma qEq_def (t : ℝ) : qEq t = triConfig (rEq t) t := rfl
-lemma qNextEq_def (t : ℝ) : qNextEq t = triNext (rEq t) t := rfl
+lemma rEq_def (t : ℝ) : rEq t = Real.sqrt ((1 + t) / (1 + 4 * t)) := by rfl
+lemma qEq_def (t : ℝ) : qEq t = triConfig (rEq t) t := by rfl
+lemma qNextEq_def (t : ℝ) : qNextEq t = triNext (rEq t) t := by rfl
 
 lemma rEq_pos {t : ℝ} (ht : -1 / 4 < t) : 0 < rEq t :=
   Real.sqrt_pos.mpr (div_pos (by linarith) (by linarith))
@@ -658,7 +658,7 @@ lemma q0Pair_origin_restrictedGrad (σy : ℝ) :
 equilibrium of `q0Pair` under $\mathrm{diag}(1, 3/10)$. -/
 theorem witness2_origin_restricted_nondegenerate :
     IsNondegenerateRestrictedBC (diagMat2 1 (3 / 10)) m2Eq q0Pair 0 := by
-  rw [isNondegenerateRestrictedBC_iff_ker_eq_bot]
+  rw [isNondegenerateRestrictedBC_iff_ker_eq_bot, isRestrictedBC_iff]
   refine ⟨⟨q0Pair_sep_zero, q0Pair_origin_restrictedGrad _⟩, ?_⟩
   have hhes : ∀ v : PlanarVec,
       restrictedHessianLin (diagMat2 1 (3 / 10)) m2Eq q0Pair 0 v =
@@ -696,7 +696,7 @@ noncomputable def q0AnisoL4 : PlanarVec :=
   !₂[0, Real.sqrt (((80 / 3 : ℝ) ^ (1 / 3 : ℝ)) ^ 2 - 1)]
 
 lemma q0AnisoL4_def :
-    q0AnisoL4 = !₂[0, Real.sqrt (((80 / 3 : ℝ) ^ (1 / 3 : ℝ)) ^ 2 - 1)] := rfl
+    q0AnisoL4 = !₂[0, Real.sqrt (((80 / 3 : ℝ) ^ (1 / 3 : ℝ)) ^ 2 - 1)] := by rfl
 
 private lemma aniso_a_gt_one : (1 : ℝ) < (80 / 3 : ℝ) ^ (1 / 3 : ℝ) := by
   have h1 : ((1 : ℝ) : ℝ) ^ (1 / 3 : ℝ) < (80 / 3 : ℝ) ^ (1 / 3 : ℝ) :=
@@ -734,7 +734,7 @@ theorem witness2_anisoL4_restricted_nondegenerate :
     rw [h, sub_self, norm_zero] at hn; linarith
   have hq0y : q0AnisoL4 1 = y := rfl
   have hq0x : q0AnisoL4 0 = 0 := rfl
-  rw [isNondegenerateRestrictedBC_iff_ker_eq_bot]
+  rw [isNondegenerateRestrictedBC_iff_ker_eq_bot, isRestrictedBC_iff]
   refine ⟨⟨hsep, ?_⟩, ?_⟩
   · refine PiLp.ext (Fin.forall_fin_two.mpr ⟨?_, ?_⟩)
     · simp only [restrictedGrad_def, PiLp.add_apply, Fin.sum_univ_two, PiLp.smul_apply,
@@ -813,9 +813,9 @@ lemma m3Eq_pos (i : Fin 3) : 0 < m3Eq i := by norm_num [m3Eq]
 noncomputable def q0Tri : PlanarConfig 3 :=
   ![!₂[1, 0], !₂[-1 / 2, √3 / 2], !₂[-1 / 2, -√3 / 2]]
 
-private lemma q0Tri_0 : q0Tri 0 = !₂[1, 0] := rfl
-private lemma q0Tri_1 : q0Tri 1 = !₂[-1 / 2, √3 / 2] := rfl
-private lemma q0Tri_2 : q0Tri 2 = !₂[-1 / 2, -√3 / 2] := rfl
+private lemma q0Tri_0 : q0Tri 0 = !₂[1, 0] := by rfl
+private lemma q0Tri_1 : q0Tri 1 = !₂[-1 / 2, √3 / 2] := by rfl
+private lemma q0Tri_2 : q0Tri 2 = !₂[-1 / 2, -√3 / 2] := by rfl
 
 private lemma q0Tri_dist {a b : Fin 3} (hab : a ≠ b) : ‖q0Tri a - q0Tri b‖ = √3 := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
@@ -1068,7 +1068,7 @@ theorem witness3_origin_restricted_nondegenerate :
     IsNondegenerateRestrictedBC (diagMat2 1 1) m3Eq q0Tri 0 := by
   have hsep : ∀ j : Fin 3, q0Tri j ≠ 0 := fun j h ↦ by
     have hn := q0Tri_norm j; rw [h, norm_zero] at hn; norm_num at hn
-  rw [isNondegenerateRestrictedBC_iff_ker_eq_bot]
+  rw [isNondegenerateRestrictedBC_iff_ker_eq_bot, isRestrictedBC_iff]
   refine ⟨⟨hsep, ?_⟩, ?_⟩
   · have hterm : ∀ j : Fin 3, (m3Eq j / ‖q0Tri j - 0‖ ^ 3) • (q0Tri j - 0) =
         (1 / 3 : ℝ) • q0Tri j := fun j ↦ by

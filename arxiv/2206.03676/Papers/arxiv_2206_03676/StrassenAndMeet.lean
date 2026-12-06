@@ -53,10 +53,10 @@ In `main.tex` (`arXiv:2206.03676v1`):
 - Optimization problems `(1.6)` and `(1.6')`, compactness and attainment:
   `exists_isMinOn_couplingSet`, `isMinOn_couplingSet_iff_eq_sInf`,
   `exists_isMinOn_isoentropyCouplingSet`, `isMinOn_isoentropyCouplingSet_iff_eq_sInf`.
-- Remark 2 and lower bound in Eq. `(1.7)`:
+- Remark 1.2 and lower bound in Eq. `(1.7)`:
   `meetDist`, `cumDist_meetDist`, `isIsoentropy_meetDist`,
   `entropy_meetDist_le_of_mem_isoentropyCouplingSet`, `entropy_meetDist_le_sInf`.
-- Proposition 1:
+- Proposition 1.3:
   `cumDist_le_of_isIsoentropy`, `cumDist_permDist_revPerm_le`,
   `cumDist_permDist_revPerm_le_cumDist`, `isStochasticallyDominated_permDist_revPerm`,
   `orderPreservingCouplingSet_nonempty`.
@@ -66,7 +66,7 @@ In `main.tex` (`arXiv:2206.03676v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -362,6 +362,7 @@ section MeetDistribution
 
 /-- Pointwise mass increment of the pointwise minimum cumulative distribution
 $F_{\mathbf{p}} \wedge F_{\mathbf{q}}$ at index $i : \mathrm{Fin}\,n$. -/
+@[nolint defsWithUnderscore]
 def meetMass {n : ℕ} (p q : PMF (Fin n)) (i : Fin n) : ℝ :=
   if i.val = 0 then min (cumDist p i) (cumDist q i)
   else min (cumDist p i) (cumDist q i) -
@@ -540,6 +541,7 @@ private lemma antitone_meetMass {n : ℕ} {p q : PMF (Fin n)}
 
 /-- Meet operation on the subtype of isoentropy distributions $\bar{\mathcal{P}}_n$, bundling
 the probability mass function $\mathbf{p} \wedge \mathbf{q}$ with its isoentropy proof. -/
+@[nolint defsWithUnderscore]
 def meetIsoentropy {n : ℕ} (p q : PMF (Fin n))
     (hp : IsIsoentropy p) (hq : IsIsoentropy q) :
     {r : PMF (Fin n) // IsIsoentropy r} :=
@@ -552,6 +554,7 @@ def meetIsoentropy {n : ℕ} (p q : PMF (Fin n))
 /-- Greatest lower bound distribution $\mathbf{p} \wedge \mathbf{q}$ of two isoentropy
 distributions $\mathbf{p}, \mathbf{q} \in \bar{\mathcal{P}}_n$, characterized by the cumulative
 distribution function $F_{\mathbf{p} \wedge \mathbf{q}} = F_{\mathbf{p}} \wedge F_{\mathbf{q}}$. -/
+@[nolint defsWithUnderscore]
 def meetDist {n : ℕ} (p q : PMF (Fin n)) (hp : IsIsoentropy p) (hq : IsIsoentropy q) :
     PMF (Fin n) :=
   (meetIsoentropy p q hp hq).1
@@ -560,7 +563,7 @@ def meetDist {n : ℕ} (p q : PMF (Fin n)) (hp : IsIsoentropy p) (hq : IsIsoentr
 @[simp, grind =]
 theorem meetDist_apply {n : ℕ} (p q : PMF (Fin n))
     (hp : IsIsoentropy p) (hq : IsIsoentropy q) (i : Fin n) :
-    meetDist p q hp hq i = ENNReal.ofReal (meetMass p q i) := rfl
+    meetDist p q hp hq i = ENNReal.ofReal (meetMass p q i) := by rfl
 
 /-- Real-valued probability mass of `meetDist p q hp hq` at index `i`. -/
 theorem toReal_meetDist_apply {n : ℕ} (p q : PMF (Fin n))

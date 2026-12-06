@@ -41,7 +41,7 @@ tableaux of size `n` (`0 < n`) and upper-diagonal CNMs of size `n + 1` with zero
 
 - Occupied corners and second-diagonal entries, and reduction of corner-free tree-like tableaux:
   Daniel Chen and Sebastian Ohlig, *Associated Permutations of Complete Non-Ambiguous Trees*,
-  `arXiv:2210.11117v2`, Section 4.1 (remark after ) and Section 4.2 (opening
+  `arXiv:2210.11117v2`, Section 4.1.2 (Remark 4.17 after Example 4.16) and Section 4.1.3 (opening
   reduction for the Laborde-Zubieta conjecture).
 
 ## Formalization Notes

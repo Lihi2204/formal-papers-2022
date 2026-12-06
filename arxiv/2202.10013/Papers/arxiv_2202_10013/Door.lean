@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Tomasz Witczak, "Some remarks on
-anti-topological spaces", arXiv:2202.10013 (v1), https://arxiv.org/abs/2202.10013v1.
+anti-topological spaces", arXiv:2202.10013 (v2), https://arxiv.org/abs/2202.10013v2.
 Original paper copyright (c) 2022 Tomasz Witczak, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ import Mathlib.Tactic.FinCases
 # Door Anti-Topological Spaces
 
 This module formalizes Section 4 (*Door anti-topologies*) of Tomasz Witczak, *Some remarks on
-anti-topological spaces* (`arXiv:2202.10013v1`, lines 381–414).
+anti-topological spaces* (`arXiv:2202.10013v2`, lines 381–414).
 
 Because neither `∅` nor `Set.univ` is ever anti-open or anti-closed in an anti-topological space,
 an anti-topological space `(X, 𝒯)` is defined to be a *door anti-topological space*
@@ -83,7 +83,7 @@ have `#X > 3` (hence non-empty door anti-topologies exist on `X` if and only if 
   `Papers.arxiv_2202_10013.exists_isDoorAntiTopology_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_10013
 
@@ -220,6 +220,7 @@ end DoorBasic
 /-! ### Concrete finite examples of door anti-topologies -/
 
 /-- The door anti-topology `{{0}, {1}}` on `Fin 2`. -/
+@[expose, nolint defsWithUnderscore]
 def finTwoDoorSets : Set (Set (Fin 2)) :=
   {{0}, {1}}
 
@@ -286,6 +287,7 @@ instance instIsDoorAntiTopologyFinTwoDoorSets : IsDoorAntiTopology finTwoDoorSet
       ext x; fin_cases x <;> simp [*]
 
 /-- The singleton door anti-topology `{{0}, {1}, {2}}` on `Fin 3`. -/
+@[expose, nolint defsWithUnderscore]
 def finThreeSingletonDoorSets : Set (Set (Fin 3)) :=
   {{0}, {1}, {2}}
 
@@ -367,6 +369,7 @@ instance instIsDoorAntiTopologyFinThreeSingletonDoorSets :
       ext x; fin_cases x <;> simp [*]
 
 /-- The pair door anti-topology `{{0, 1}, {0, 2}, {1, 2}}` on `Fin 3`. -/
+@[expose, nolint defsWithUnderscore]
 def finThreePairDoorSets : Set (Set (Fin 3)) :=
   {{0, 1}, {0, 2}, {1, 2}}
 

@@ -14,17 +14,17 @@ module
 public import PaperLib.Combinatorics.BooleanFunction.ApproximateDegree
 public import PaperLib.Optimization.IntegerProgramming.UnitCommitment.MatrixSum
 public import PaperLib.Probability.Percolation.BernoulliProduct
-public import PaperLib.Probability.ProbabilityMassFunction.ProductDistribution
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Probability.ConditionalProbability
+
+import PaperLib.Probability.ProbabilityMassFunction.ProductDistribution
 
 /-!
 # Nonadaptive Group Testing Model and Definite Non-Defectives Decoder
 
-This module formalizes Section 2.1 (, Equations
-`\eqref{eq:testing}`–`\eqref{eq:optimization_comb}`) of Srinivasavaradhan, Nikolopoulos, Fragouli,
-and Diggavi, *"Improving Group Testing via Gradient Descent"* (`arXiv:2201.12325v1`), in Lean with
-standard axioms:
+This module formalizes Section 2.1 (Eqs. (1)–(5), `main.tex:181–224`) of Srinivasavaradhan,
+Nikolopoulos, Fragouli, and Diggavi, *"Improving Group Testing via Gradient Descent"*
+(`arXiv:2201.12325v1`), in Lean with standard axioms:
 
 1. **Testing model**: Binary testing matrices `UnitCommitment.IsBinaryMatrix`
    on $T \times N$ (`Matrix τ ι ℝ`), pooled test outcomes `testResult`, $\{0, 1\}$-valuedness, and
@@ -69,29 +69,29 @@ standard axioms:
 
 ## Source correspondence
 
-Section 2.1 of `main.tex`:
+Section 2.1 of `main.tex` (`arXiv:2201.12325v1`):
 
-- : `testResult`, `testResult_def`, `testResult_apply`,
+- Eq. (1) (`main.tex:181–186`): `testResult`, `testResult_def`, `testResult_apply`,
   `testResult_zero_or_one`, `testResult_nonneg`, `testResult_le_one`, `testResult_eq_one_iff`,
   `testResult_eq_zero_iff`.
-- : `dndEstimate`, `dndEstimate_def`, `dndEstimate_apply`,
+- Eq. (2) (`main.tex:188–195`): `dndEstimate`, `dndEstimate_def`, `dndEstimate_apply`,
   `dndEstimate_zero_or_one`, `dndEstimate_nonneg`, `dndEstimate_le_one`,
   `dndEstimate_eq_one_iff`, `dndEstimate_eq_zero_iff`, `dndEstimate_eq_one_of_infected`.
-- : `errorCount`, `errorCount_def`, `errorCount_nonneg`,
+- Eq. (3) (`main.tex:196–204`): `errorCount`, `errorCount_def`, `errorCount_nonneg`,
   `errorCount_eq_sum_false_positive`, `errorCount_eq_sum_false_dndEstimate`, `expectedErrors`,
   `expectedErrors_def`, `expectedErrors_nonneg`, `expectedErrors_eq_sum_cond_prob`,
   `expectedErrors_eq_sum_one_sub_mul_cond_integral`.
-- : `one_sub_rpow_eq_one_sub_mul`, `gammaTerm`, `gammaTerm_def`,
+- Eq. (4) (`main.tex:205–216`): `one_sub_rpow_eq_one_sub_mul`, `gammaTerm`, `gammaTerm_def`,
   `gammaTerm_apply`, `gammaTerm_zero_or_one`, `gammaTerm_nonneg`, `gammaTerm_le_one`,
   `dndEstimate_eq_prod_gammaTerm_of_eq_false`, `expectedErrors_eq_sum_expectation_gamma`.
-- : `exists_isMinOn_expectedErrors`.
+- Eq. (5) (`main.tex:218–224`): `exists_isMinOn_expectedErrors`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12325
 
@@ -132,6 +132,7 @@ variable {τ ι : Type*}
 /-- Result $Y_t = 1 - \prod_{i} (1 - G_{ti} U_i)$ of pooled test $t \in \tau$ for testing
 matrix $G : \mathrm{Matrix}\,\tau\,\iota\,\mathbb{R}$ and infection status vector
 $U : \iota \to \mathrm{Bool}$. -/
+@[expose, nolint defsWithUnderscore]
 def testResult [Fintype ι] (G : Matrix τ ι ℝ) (U : ι → Bool) (t : τ) : ℝ :=
   1 - ∏ i : ι, (1 - G t i * (U i).toReal)
 
@@ -215,6 +216,7 @@ variable {τ ι : Type*}
 
 /-- Definite Non-Defectives (DND) decoder estimate $\widehat{U}_i = \prod_{t} Y_t^{G_{ti}}$ for
 individual $i \in \iota$ given testing matrix $G$ and infection statuses $U$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dndEstimate [Fintype τ] [Fintype ι] (G : Matrix τ ι ℝ) (U : ι → Bool)
     (i : ι) : ℝ :=
   ∏ t : τ, (testResult G U t) ^ (G t i)
@@ -321,6 +323,7 @@ lemma one_sub_rpow_eq_one_sub_mul {x y : ℝ} (hy : y = 0 ∨ y = 1) :
 /-- Leave-one-out per-test factor
 $\gamma_{t,i}(u) = 1 - G_{ti} \prod_{j \ne i} (1 - G_{tj} u_j)$ depending on the infection statuses
 $u : \{j : \iota \mid j \ne i\} \to \mathrm{Bool}$ of all individuals other than $i$. -/
+@[expose, nolint defsWithUnderscore]
 def gammaTerm [Fintype ι] [DecidableEq ι] (G : Matrix τ ι ℝ) (t : τ) (i : ι)
     (u : {j : ι // j ≠ i} → Bool) : ℝ :=
   1 - G t i * ∏ j : {j : ι // j ≠ i}, (1 - G t j.1 * (u j).toReal)
@@ -395,6 +398,7 @@ variable {τ ι : Type*}
 
 /-- Number of classification errors $\sum_{i} \mathbf{1}\{\widehat{U}_i \neq U_i\}$ made by the
 DND decoder on testing matrix $G$ and infection vector $U$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def errorCount [Fintype τ] [Fintype ι] (G : Matrix τ ι ℝ) (U : ι → Bool) : ℝ :=
   ∑ i : ι, if dndEstimate G U i ≠ (U i).toReal then (1 : ℝ) else 0
 
@@ -443,6 +447,7 @@ theorem errorCount_eq_sum_false_dndEstimate [Fintype τ] [Fintype ι] {G : Matri
 
 /-- Expected number of errors $\mathcal{E}(G) = \mathbb{E}[\sum_i \mathbf{1}\{\widehat{U}_i \neq
 U_i\}]$ under independent non-identical priors $U_i \sim \mathrm{Ber}(p_i)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def expectedErrors [Fintype τ] [Fintype ι] (p : ι → unitInterval)
     (G : Matrix τ ι ℝ) : ℝ :=
   ∫ U : ι → Bool, errorCount G U ∂(ProbabilityTheory.bernoulliProdMeasure p)

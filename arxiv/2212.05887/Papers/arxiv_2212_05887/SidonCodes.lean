@@ -10,11 +10,11 @@ module
 -/
 
 public import PaperLib.InformationTheory.Coding.BinaryHamming
-public import PaperLib.InformationTheory.Coding.SingletonBound
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Papers.arxiv_2212_05887.SidonNonlinearity
 
+import PaperLib.InformationTheory.Coding.SingletonBound
 import Mathlib.LinearAlgebra.Matrix.Rank
 import TauCeti.InformationTheory.Coding.GeneratorParityCheck
 
@@ -81,12 +81,17 @@ Formalizes Section 3 (`apn_sidon_dist5.tex`, lines 220–285):
 
 ## Formalization Notes
 
-None. (The spanning hypothesis `span (ZMod 2) T = ⊤` for the exact equality
-`finrank (sidonCode b e) = |S| - 1 - n` is recorded explicitly as a standing reduction in
-`apn_sidon_dist5.tex`, line 236; in general `finrank (sidonCode b e) = |S| - 1 - finrank (span T)`.)
+* Lemma `lm:sidon_dist5` (`apn_sidon_dist5.tex`, lines 236–240):
+  `sidonCode_params_of_isSidonSet` explicitly records the standing spanning reduction
+  `Submodule.span (ZMod 2) S = ⊤` from `apn_sidon_dist5.tex:236` (needed for exact equality
+  `finrank (sidonCode b e) = S.ncard - 1 - finrank V`; without it, `finrank_sidonCode` gives
+  `|ι| - finrank (span T)`) and the nontriviality guard `sidonCode b e ≠ ⊥` (needed because
+  `Set.hammingMinDist ⊥ = 0` by totalization when `|S| = n + 1`, witnessed by
+  `exists_spanning_sidonSet_code_eq_bot`; unconditionally, `five_le_hammingNorm_of_mem_sidonCode`
+  proves every nonzero codeword has weight `≥ 5`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05887
 
@@ -148,13 +153,13 @@ noncomputable def sidonParityCheckMatrix {ρ ι : Type*}
 /-- Definitional unfolding of `sidonParityCheckMatrix`. -/
 theorem sidonParityCheckMatrix_def {ρ ι : Type*}
     (b : Module.Basis ρ (ZMod 2) V) {T : Set V} (e : ι ≃ T) :
-    sidonParityCheckMatrix b e = Matrix.of fun r i ↦ b.repr (e i).1 r := rfl
+    sidonParityCheckMatrix b e = Matrix.of fun r i ↦ b.repr (e i).1 r := by rfl
 
 /-- Column evaluation of `sidonParityCheckMatrix`: column `i` equals `b.repr (e i).1`. -/
 @[simp, grind =]
 theorem sidonParityCheckMatrix_col {ρ ι : Type*}
     (b : Module.Basis ρ (ZMod 2) V) {T : Set V} (e : ι ≃ T) (i : ι) :
-    (sidonParityCheckMatrix b e).col i = ⇑(b.repr (e i).1) := rfl
+    (sidonParityCheckMatrix b e).col i = ⇑(b.repr (e i).1) := by rfl
 
 /-- The binary linear code `C_T` checked by `sidonParityCheckMatrix b e`. -/
 noncomputable def sidonCode {ρ ι : Type*} [Fintype ι]
@@ -165,7 +170,7 @@ noncomputable def sidonCode {ρ ι : Type*} [Fintype ι]
 /-- Definitional unfolding of `sidonCode`. -/
 theorem sidonCode_def {ρ ι : Type*} [Fintype ι]
     (b : Module.Basis ρ (ZMod 2) V) {T : Set V} (e : ι ≃ T) :
-    sidonCode b e = (sidonParityCheckMatrix b e).checkedBy := rfl
+    sidonCode b e = (sidonParityCheckMatrix b e).checkedBy := by rfl
 
 /-- `sidonParityCheckMatrix b e` is a parity-check matrix for `sidonCode b e`. -/
 theorem isParityCheckMatrix_sidonCode {ρ ι : Type*} [Fintype ι]
@@ -571,7 +576,7 @@ noncomputable def goppaPoint {F : Type*} [Field F] (g : Polynomial F) (t : F) : 
 
 /-- Definitional unfolding of `goppaPoint`. -/
 theorem goppaPoint_def {F : Type*} [Field F] (g : Polynomial F) (t : F) :
-    goppaPoint g t = (1 / g.eval t, t / g.eval t) := rfl
+    goppaPoint g t = (1 / g.eval t, t / g.eval t) := by rfl
 
 /-- For any polynomial `g(X) ∈ F[X]` with `g(t) ≠ 0`, the Goppa point
 `(x, y) = (1 / g(t), t / g(t))` satisfies `x^2 * g(y / x) - x = 0` (matching Remark `rem:goppa`
@@ -785,6 +790,64 @@ theorem exists_isSidonSet_of_five_le_hammingMinDist_witness :
     exact hraw
   obtain ⟨H, hH, hrows, hsidon, hinj, h0not, hncard⟩ := hconv
   exact ⟨C, H, ⟨e, rfl⟩, hne, hdim, hd, hH, hrows, hsidon, hinj, h0not, hncard⟩
+
+/-- Guard illustration for `sidonCode_params_of_isSidonSet`: when `|S| = n + 1` (here
+`S = {0, ![1, 0], ![0, 1]} ⊆ Fin 2 → ZMod 2`), `S` is a spanning Sidon set containing `0`, yet
+`sidonCode b e = ⊥` and its totalized `hammingMinDist` equals `0 < 5`. -/
+theorem exists_spanning_sidonSet_code_eq_bot :
+    let S : Set (Fin 2 → ZMod 2) := {0, ![1, 0], ![0, 1]}
+    IsSidonSet S ∧ (0 : Fin 2 → ZMod 2) ∈ S ∧ Submodule.span (ZMod 2) S = ⊤ ∧
+      ∃ e : Fin 2 ≃ ↑(S \ {0}),
+        let C := sidonCode (Pi.basisFun (ZMod 2) (Fin 2)) e
+        C = ⊥ ∧ (C : Set (Fin 2 → ZMod 2)).hammingMinDist = 0 := by
+  let Sfin : Finset (Fin 2 → ZMod 2) := {0, ![1, 0], ![0, 1]}
+  have hSfin : (Sfin : Set (Fin 2 → ZMod 2)) = {0, ![1, 0], ![0, 1]} := by simp [Sfin]
+  have hS : IsSidonSet ({0, ![1, 0], ![0, 1]} : Set (Fin 2 → ZMod 2)) := by
+    rw [← hSfin]; decide
+  have h0 : (0 : Fin 2 → ZMod 2) ∈ ({0, ![1, 0], ![0, 1]} : Set (Fin 2 → ZMod 2)) := by simp
+  have h10_mem : (![1, 0] : Fin 2 → ZMod 2) ∈ ({0, ![1, 0], ![0, 1]} : Set _) \ {0} := by
+    refine ⟨by simp, ?_⟩
+    intro h; exact one_ne_zero (congrFun h 0)
+  have h01_mem : (![0, 1] : Fin 2 → ZMod 2) ∈ ({0, ![1, 0], ![0, 1]} : Set _) \ {0} := by
+    refine ⟨by simp, ?_⟩
+    intro h; exact one_ne_zero (congrFun h 1)
+  have h10_ne_01 : (![1, 0] : Fin 2 → ZMod 2) ≠ ![0, 1] := by
+    intro h; exact one_ne_zero (congrFun h 0)
+  have hspan : Submodule.span (ZMod 2) ({0, ![1, 0], ![0, 1]} : Set (Fin 2 → ZMod 2)) = ⊤ := by
+    rw [eq_top_iff]
+    intro v _
+    have hv : v = v 0 • ![1, 0] + v 1 • ![0, 1] := by
+      ext i; fin_cases i <;> simp
+    rw [hv]
+    exact add_mem (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+  let e : Fin 2 ≃ ↑(({0, ![1, 0], ![0, 1]} : Set (Fin 2 → ZMod 2)) \ {0}) :=
+    { toFun := fun i ↦ if i = 0 then ⟨![1, 0], h10_mem⟩ else ⟨![0, 1], h01_mem⟩
+      invFun := fun p ↦ if p.1 = ![1, 0] then 0 else 1
+      left_inv := fun i ↦ by fin_cases i <;> simp [h10_ne_01.symm]
+      right_inv := fun p ↦ by
+        rcases p with ⟨v, hv_mem, hv0⟩
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hv_mem
+        rcases hv_mem with rfl | rfl | rfl
+        · exact (hv0 rfl).elim
+        · simp
+        · simp [h10_ne_01.symm] }
+  have hbot : sidonCode (Pi.basisFun (ZMod 2) (Fin 2)) e = ⊥ := by
+    rw [eq_bot_iff]
+    intro x hx
+    rw [Submodule.mem_bot]
+    rw [mem_sidonCode_iff] at hx
+    have hx' : x 0 • (![1, 0] : Fin 2 → ZMod 2) + x 1 • ![0, 1] = 0 := by
+      simpa [Fin.sum_univ_two, e] using hx
+    ext i
+    fin_cases i
+    · simpa using congrFun hx' 0
+    · simpa using congrFun hx' 1
+  have hmd : (sidonCode (Pi.basisFun (ZMod 2) (Fin 2)) e :
+      Set (Fin 2 → ZMod 2)).hammingMinDist = 0 := by
+    rw [hbot]
+    exact Set.hammingMinDist_eq_zero_of_subsingleton Set.subsingleton_singleton
+  exact ⟨hS, h0, hspan, e, hbot, hmd⟩
 
 end SmallSidonWitness
 

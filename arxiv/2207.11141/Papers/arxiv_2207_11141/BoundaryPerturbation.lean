@@ -50,11 +50,9 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.11141v2`, ,
-  lines 428–545, 598–607, 708–710):  (eq. (3.1)), Example 3.0.1
-  (lines 457–459),  (eq. (3.2)), Lemma 3.1 (,
-  lines 486–489),  (eq. (3.3)),
-  (eq. (3.4)),  (eq. (3.5)), and Remark 3.2 (lines 543–545).
+* `main.tex` (`arXiv:2207.11141v2`, Section 3.1, lines 428–545, 598–607,
+  708–710): eq. (3.1), Example 3.0.1 (lines 457–459), eq. (3.2),
+  Lemma 3.1 (lines 486–489), eqs. (3.3)–(3.5), and Remark 3.2 (lines 543–545).
 
 ## Formalization notes
 

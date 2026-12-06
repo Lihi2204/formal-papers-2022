@@ -42,16 +42,16 @@ graph (`exampleGraph_triangles_homotopic`).
 * `main.tex`, Section 1 (notation, lines 226–228) and Section 2
   ("Homotopy and Invariants", lines 231–298):
   * Preliminaries on walks and multisets (lines 226–238): `edgeMultiset`, `multisetInter`.
-  * `\label{dfn:homotopy}` (lines 246–256): `HomotopicStep`, `Homotopic`, `HomotopicSetoid`,
+  * Definition 2.1 (lines 246–256): `HomotopicStep`, `Homotopic`, `HomotopicSetoid`,
     `PackedWalk`, `FreeHomotopicStep`, `FreeHomotopic`.
   * Concrete 7-vertex example (lines 260–287): `exampleGraph`, `exampleTriangleTop`,
     `exampleTriangleBot`, `exampleGraph_triangles_homotopic`.
-  * `\label{prop:homt-trivial}` and `\label{prop:homt-trivial-parity}` (lines 292–298):
+  * Proposition 2.3 (lines 292–298):
     `FreeHomotopic.endpoints_eq`, `freeHomotopic_mk_iff`, `Homotopic.length_mod_two_eq`,
     `Homotopic.odd_length_iff`, `Homotopic.even_length_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_07525
 
@@ -65,7 +65,7 @@ variable {V α : Type*} {G : SimpleGraph V}
 
 /-- The multiset $\widetilde{E}(P)$ of undirected edges traversed by a walk $P$, counted with
 multiplicity. -/
-def edgeMultiset {u v : V} (P : G.Walk u v) : Multiset (Sym2 V) :=
+@[expose] def edgeMultiset {u v : V} (P : G.Walk u v) : Multiset (Sym2 V) :=
   Multiset.ofList P.edges
 
 /-- Definitional unfolding of `edgeMultiset`. -/
@@ -235,7 +235,7 @@ inductive HomotopicStep {G : SimpleGraph V} :
 
 /-- Discrete homotopy equivalence on walks in `G` with fixed endpoints `u` and `v`, defined as
 the reflexive-transitive closure of `HomotopicStep`. -/
-def Homotopic {G : SimpleGraph V} {u v : V} (P P' : G.Walk u v) : Prop :=
+@[expose] def Homotopic {G : SimpleGraph V} {u v : V} (P P' : G.Walk u v) : Prop :=
   Relation.ReflTransGen HomotopicStep P P'
 
 /-- Definitional unfolding of `Homotopic`. -/
@@ -276,7 +276,7 @@ lemma Homotopic.equivalence (G : SimpleGraph V) (u v : V) :
   ⟨Homotopic.refl, Homotopic.symm, Homotopic.trans⟩
 
 /-- The setoid of walks from `u` to `v` in `G` modulo discrete homotopy equivalence. -/
-def HomotopicSetoid (G : SimpleGraph V) (u v : V) : Setoid (G.Walk u v) where
+@[expose] def HomotopicSetoid (G : SimpleGraph V) (u v : V) : Setoid (G.Walk u v) where
   r := Homotopic
   iseqv := Homotopic.equivalence G u v
 
@@ -420,7 +420,7 @@ inductive FreeHomotopicStep {G : SimpleGraph V} : PackedWalk G → PackedWalk G 
 
 /-- Discrete homotopy on `PackedWalk G` as the reflexive-transitive closure of
 `FreeHomotopicStep`. -/
-def FreeHomotopic {G : SimpleGraph V} (W₁ W₂ : PackedWalk G) : Prop :=
+@[expose] def FreeHomotopic {G : SimpleGraph V} (W₁ W₂ : PackedWalk G) : Prop :=
   Relation.ReflTransGen FreeHomotopicStep W₁ W₂
 
 /-- Definitional unfolding of `FreeHomotopic`. -/

@@ -23,7 +23,7 @@ import TauCeti.Data.ZMod.Pow
 /-!
 # Prime-Dimension Weyl MUBs, Counterexamples, and Repaired DSF Unitaries
 
-This module formalizes Section 4.3 (lines 625–633, Eqs. (40)–(41)) of Ciaglia, Di Cosmo, Ibort,
+This module formalizes Section 4.3 (lines 625–633, Eqs. (58)–(59)) of Ciaglia, Di Cosmo, Ibort,
 and Marmo, *Quantum Tomography and Schwinger's Picture of Quantum Mechanics* (`arXiv:2205.00170v1`),
 under standard Lean axioms:
 
@@ -45,7 +45,7 @@ under standard Lean axioms:
      mutually unbiased eigenbases for $Y, X, XY, \dots, XY^{p-1}$.
 3. **Repaired Dirac–Schwinger–Feynman (DSF) unitaries and explicit Weyl MUBs (Erratum 5c)**:
    - Unscaled DSF phase counterexample (`exists_dsf_unscaled_not_mub`): omitting the $2\pi/p$
-     factor in Eq. (40) already fails mutual unbiasedness at $p = 3, r = 1$ with squared inner
+     factor in Eq. (58) already fails mutual unbiasedness at $p = 3, r = 1$ with squared inner
      product $(5 + 4\cos 1)/9 \ne 1/3$.
    - `omegaP`, `isPrimitiveRoot_omegaP`, `shiftP`, `clockP`, `shiftP_mul_clockP`, `dsfPhase`,
      `dsfMatrix`, `dsfTransOp`, `dsfTransOp_apply`, `dsfTransOp_eq_shift_mul_clock_pow`, and
@@ -54,10 +54,10 @@ under standard Lean axioms:
 ## Source correspondence
 
 - `Tomography_koopman_revision_submitted.tex`, Section 4.3
-  (lines 625–633, Eqs. (40)–(41)).
+  (lines 625–633, Eqs. (58)–(59)).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped InnerProductSpace ComplexOrder Matrix
@@ -799,7 +799,7 @@ theorem exists_dsf_unscaled_not_mub :
 def omegaP (p : ℕ) : ℂ := Complex.exp (2 * Real.pi * Complex.I / p)
 
 /-- Unfolding identity for `omegaP`. -/
-lemma omegaP_def (p : ℕ) : omegaP p = Complex.exp (2 * Real.pi * Complex.I / p) := rfl
+lemma omegaP_def (p : ℕ) : omegaP p = Complex.exp (2 * Real.pi * Complex.I / p) := by rfl
 
 /-- For any prime $p$, $\omega_p = \exp(2\pi i / p)$ is a primitive $p$-th root of unity. -/
 theorem isPrimitiveRoot_omegaP (p : ℕ) [Fact (Nat.Prime p)] : IsPrimitiveRoot (omegaP p) p := by
@@ -913,7 +913,7 @@ def dsfPhase (p : ℕ) (r j : ZMod p) : ZMod p :=
 
 /-- Unfolding identity for `dsfPhase`. -/
 lemma dsfPhase_def (p : ℕ) (r j : ZMod p) :
-    dsfPhase p r j = r * (2 : ZMod p)⁻¹ * j * (j - 1) := rfl
+    dsfPhase p r j = r * (2 : ZMod p)⁻¹ * j * (j - 1) := by rfl
 
 private lemma dsfPhase_sub_succ (p : ℕ) [Fact (Nat.Prime p)] (hp : p ≠ 2) (r j : ZMod p) :
     dsfPhase p r j - dsfPhase p r (j + 1) = (-r) * j := by
@@ -1128,7 +1128,7 @@ def fourierVec (p : ℕ) (k : ZMod p) : EuclideanSpace ℂ (ZMod p) :=
 
 @[simp]
 lemma fourierVec_apply (p : ℕ) (k m : ZMod p) :
-    fourierVec p k m = (Real.sqrt p : ℂ)⁻¹ * omegaP p ^ ((-k * m).val) := rfl
+    fourierVec p k m = (Real.sqrt p : ℂ)⁻¹ * omegaP p ^ ((-k * m).val) := by rfl
 
 private lemma orthonormal_fourierVec (p : ℕ) [Fact (Nat.Prime p)] :
     Orthonormal ℂ (fourierVec p) := by
@@ -1303,5 +1303,9 @@ theorem isMutuallyUnbiased_weylMUB_fin (p : ℕ) [Fact (Nat.Prime p)] (hp : p �
   exact weylMUB_some_eigenvector p r j
 
 end RepairedDSF
+
+attribute [nolint defsWithUnderscore] clockP dsfMatrix dsfPhase dsfTransOp dsfTransOpPowHom
+  euclideanZModEquivFin fourierVec mkOrthonormalBasisOfCard omegaP optionZModEquivFin
+  reindexZModBasis shiftP weylMUB weylMUBVec
 
 end Papers.arxiv_2205_00170

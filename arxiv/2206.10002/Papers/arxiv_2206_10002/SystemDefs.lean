@@ -40,33 +40,35 @@ equations on a real Banach space $E$.
 - `Papers.arxiv_2206_10002.isLinearNeutralSol_of_contDiffOn`,
   `Papers.arxiv_2206_10002.isLinearNeutralSol_iff_volterra`,
   `Papers.arxiv_2206_10002.isSemilinearNeutralSol_iff_volterra`,
-  `Papers.arxiv_2206_10002.isUlamHyersResidual_of_contDiffOn`,
+- `Papers.arxiv_2206_10002.isUlamHyersResidual_of_contDiffOn`,
   `Papers.arxiv_2206_10002.isUlamHyersResidual_exists_perturbation`,
+  `Papers.arxiv_2206_10002.isUlamHyersResidual_iff_exists_perturbation`,
   `Papers.arxiv_2206_10002.isLinearNeutralSol_add_of_zero`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2206.10002v1`, Section 1–2):
-  - Eq. `(\ref{sorkok})`: `IsLinearNeutralSol`, `isLinearNeutralSol_iff_volterra`,
+  - Eq. (4): `IsLinearNeutralSol`, `isLinearNeutralSol_iff_volterra`,
     `isLinearNeutralSol_of_contDiffOn`, `isLinearNeutralSol_add_of_zero`.
-  - Eq. `(\ref{sorkok2})`: `IsSemilinearNeutralSol`, `isSemilinearNeutralSol_iff_volterra`.
-  - Definition 13 & Eq. `(\ref{sd})`: `IsUlamHyersResidual`, `IsUlamHyersStable`,
+  - Eq. (5): `IsSemilinearNeutralSol`, `isSemilinearNeutralSol_iff_volterra`.
+  - Definition 13 & Eq. (12): `IsUlamHyersResidual`, `IsUlamHyersStable`,
     `isUlamHyersStable_weak`.
-  - Remark `\ref{remarkkk}`: `isUlamHyersResidual_of_contDiffOn`,
-    `isUlamHyersResidual_exists_perturbation`.
+  - Remark 14: `isUlamHyersResidual_of_contDiffOn`,
+    `isUlamHyersResidual_exists_perturbation`, `isUlamHyersResidual_iff_exists_perturbation`.
 
 ## Formalization notes
 
-- In `Definition 13` (`main.tex`), the stability constant $\eta > 0$ is placed existentially after
+- In Definition 13 (`main.tex`), the stability constant $\eta > 0$ is placed existentially after
   $(\varepsilon, w)$ and continuity is written on $[0, T]$ rather than $[-r, T]$. Here
   `IsUlamHyersStable` uses the uniform $(\exists \eta > 0, \forall \varepsilon > 0, \forall w)$
   quantifier order established in the main stability proof, and `isUlamHyersStable_weak` derives the
   per-$(\varepsilon, w)$ quantifier order.
-- In `Remark \ref{remarkkk}` (`main.tex`), the residual perturbation $z$ is asserted to satisfy
+- In Remark 14 (`main.tex`), the residual perturbation $z$ is asserted to satisfy
   $z \in C^1([0, T], \mathbb{R}^n)$ and $\|z(t)\| < \varepsilon$; when the residual inequality
   holds with equality $\| \dots \| = \varepsilon$ or $w$ is merely $C^1$, the perturbation only
   satisfies $z \in C([0, T], E)$ and $\|z(t)\| \le \varepsilon$, as formalized in
-  `isUlamHyersResidual_exists_perturbation`.
+  `isUlamHyersResidual_exists_perturbation` and the full biconditional
+  `isUlamHyersResidual_iff_exists_perturbation`.
 -/
 
 namespace Papers.arxiv_2206_10002
@@ -657,6 +659,40 @@ theorem isUlamHyersResidual_exists_perturbation {α T ε : ℝ} {μ : ℝ → �
         fun s ↦ neutralSemilinearRhs r B F g w s + z s := by
       ext s; simp only [neutralSemilinearRhs_def]; abel
     rwa [heq_fun] at hvol_t
+
+/-- Repaired **Remark 14** (`main.tex:541-543`): `w` satisfies the Ulam–Hyers
+residual inequality `IsUlamHyersResidual α T ε μ r A B F g w` if and only if there exists a
+continuous perturbation `z : ℝ → E` on `[0, T]` with `‖z t‖ ≤ ε` turning `w` into an exact
+semilinear solution. -/
+theorem isUlamHyersResidual_iff_exists_perturbation {α T ε : ℝ} {μ : ℝ → ℝ} {d : ℕ}
+    {r : Fin d → ℝ} {A : Fin d → (E →L[ℝ] E)} {B : E →L[ℝ] E} {F : Fin d → (E →L[ℝ] E)}
+    {g : ℝ → E → E} {w : ℝ → E}
+    (hα0 : 0 < α) (hα1 : α < 1) (hμ : IsFractionalScale μ 0 T)
+    (hr : ∀ m : Fin d, 0 ≤ r m) (hε : 0 ≤ ε)
+    (hg : ContinuousOn (fun p : ℝ × E ↦ g p.1 p.2) (Icc 0 T ×ˢ univ)) :
+    IsUlamHyersResidual α T ε μ r A B F g w ↔
+      ∃ z : ℝ → E, ContinuousOn z (Icc 0 T) ∧ (∀ t ∈ Icc 0 T, ‖z t‖ ≤ ε) ∧
+        IsSemilinearNeutralSol α T μ r A B F w (fun t x ↦ g t x + z t) w := by
+  constructor
+  · intro hres
+    obtain ⟨z, hz_cont, hz_Icc, hsol, _⟩ :=
+      isUlamHyersResidual_exists_perturbation hα0 hα1 hμ hr hε hg hres
+    exact ⟨z, hz_cont, hz_Icc, hsol⟩
+  · rintro ⟨z, hz_cont, hz_Icc, ⟨hw, _, hIoo⟩⟩
+    have hrhs_cont : ContinuousOn (neutralSemilinearRhs r B F g w) (Icc 0 T) :=
+      continuousOn_neutralSemilinearRhs_prod B F hw hr hg
+    refine ⟨hw, ⟨fun t ↦ neutralSemilinearRhs r B F g w t + z t, hrhs_cont.add hz_cont,
+      fun t ht ↦ ?_⟩, fun t ht ↦ ⟨(hIoo t ht).1, ?_⟩⟩
+    · rw [(hIoo t ht).2]
+      simp only [neutralSemilinearRhs_def]
+      abel
+    · rw [(hIoo t ht).2]
+      have hsub : neutralSemilinearRhs r B F (fun s x ↦ g s x + z s) w t -
+          neutralSemilinearRhs r B F g w t = z t := by
+        simp only [neutralSemilinearRhs_def]
+        abel
+      rw [hsub]
+      exact hz_Icc t (Ioo_subset_Icc_self ht)
 
 /-- Bridge from a $C^1([0, T]; E)$ neutral difference to `IsSemilinearNeutralSol`. -/
 theorem isSemilinearNeutralSol_of_contDiffOn {α T : ℝ} {μ : ℝ → ℝ} {d : ℕ} {r : Fin d → ℝ}

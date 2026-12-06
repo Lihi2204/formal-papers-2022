@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2209_01468.MGFAndPrivacy
-public import Papers.arxiv_2209_01468.UtilityAndNecessary
 public import TauCeti.Probability.Distributions.Gamma.Basic
 public import TauCeti.Probability.Distributions.Uniform.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -24,32 +23,32 @@ import TauCeti.Probability.Distributions.Gaussian.Basic
 /-!
 # Continuous Inverse-Scale Distributions: Gamma, Uniform, and Truncated Gaussian
 
-This module formalizes Section 4.4.2 (`Continuous Probability Distributions`) of Meisam Mohammady,
+This module formalizes Section 4.5.2 (`Continuous Probability Distributions`) of Meisam Mohammady,
 *Randomized Privacy Budget Differential Privacy* (`arXiv:2209.01468v1`,
 `main.tex`, lines 540–662):
 
-1. **Gamma distribution** (Theorem 4.9 `\label{gamadist}`, Lemma 4.10 `\label{necsgama}`):
+1. **Gamma distribution** (Theorem 4.9, `main.tex:564–567`; Lemma 4.10, `main.tex:569–572`):
    when $1/b \sim \Gamma(k, \theta)$ (`ProbabilityTheory.gammaMeasure k θ⁻¹` with shape $k > 0$
    and scale $\theta > 0$), the Randomized DP Laplace mechanism achieves pure
    $(k + 1)\ln(1 + \Delta q\,\theta)$-differential privacy (`gamma_randLaplacePrivacyParam_eq`,
    `gamma_randLaplace_isPureDP`) and satisfies the necessary condition for strictly improving over
    the classical Laplace mechanism (`gamma_satisfies_necessary_condition`).
-2. **Uniform distribution** (Theorem 4.11 `\label{uniformdist}`, Lemma 4.12
-   `\label{necsuniform}`): when $1/b \sim U(a, b)$ (`TauCeti.Probability.uniformMeasure a b` with
+2. **Uniform distribution** (Theorem 4.11, `main.tex:606–609`; Lemma 4.12, `main.tex:611–614`):
+   when $1/b \sim U(a, b)$ (`TauCeti.Probability.uniformMeasure a b` with
    $0 \le a < b$), the Randomized DP Laplace mechanism achieves pure
    $\ln\bigl[(\alpha^2 - \beta^2) / (2((1+\beta)e^{-\beta} - (1+\alpha)e^{-\alpha}))\bigr]$-DP
    for $\alpha = a\,\Delta q$ and $\beta = b\,\Delta q$ (`uniform_randLaplacePrivacyParam_eq`,
    `uniform_randLaplace_isPureDP`), and satisfies the necessary condition
    (`uniform_satisfies_necessary_condition`).
-3. **Truncated Gaussian distribution** (Theorem 4.13 `\label{truncateddist}`, Lemma 4.14
-   `\label{necstrunc}`): when $1/b \sim \mathcal{N}^T(\mu, \sigma, a, b)$
+3. **Truncated Gaussian distribution** (Theorem 4.13, `main.tex:648–655`; Lemma 4.14,
+   `main.tex:656–659`): when $1/b \sim \mathcal{N}^T(\mu, \sigma, a, b)$
    (`truncatedGaussianMeasure` on $[a, b]$ with $0 \le a < b$ and $\sigma > 0$), we establish the
    probability-measure property, mean formula, pure differential privacy guarantee
    (`truncatedGaussian_randLaplacePrivacyParam_eq`, `truncatedGaussian_randLaplace_isPureDP`), and
    satisfaction of the necessary condition (`truncatedGaussian_satisfies_necessary_condition`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal
@@ -106,9 +105,8 @@ theorem gamma_randLaplace_isPureDP {D : Type*} {Adj : D → D → Prop} {q : D �
   have hint_set : integrableExpSet id (ProbabilityTheory.gammaMeasure k θ⁻¹) = Set.Iio θ⁻¹ :=
     TauCeti.Probability.integrableExpSet_id_gammaMeasure hk hr
   rw [← gamma_randLaplacePrivacyParam_eq hk hθ hΔq]
-  refine randLaplaceMechanism_isPureDP (TauCeti.Probability.ae_pos_gammaMeasure k θ⁻¹) hΔq ?_ ?_ hq
-  · rw [hint_set, interior_Iio, Set.mem_Iio]; exact hr
-  · rw [hint_set, interior_Iio, Set.mem_Iio]; linarith
+  refine randLaplaceMechanism_isPureDP (TauCeti.Probability.ae_pos_gammaMeasure k θ⁻¹) hΔq ?_ hq
+  rw [hint_set, interior_Iio, Set.mem_Iio]; exact hr
 
 /-- **Lemma 4.10** (`necsgama`): for every sensitivity $\Delta q > 0$, there exist Gamma parameters
 $k, \theta > 0$ with $\theta < \Delta q^{-1}$ satisfying the necessary condition
@@ -227,9 +225,8 @@ theorem uniform_randLaplace_isPureDP {D : Type*} {Adj : D → D → Prop} {q : D
   have hint_set : integrableExpSet id (TauCeti.Probability.uniformMeasure a b) = Set.univ :=
     TauCeti.Probability.integrableExpSet_id_uniformMeasure
   rw [← uniform_randLaplacePrivacyParam_eq ha hab hΔq]
-  refine randLaplaceMechanism_isPureDP hpos hΔq.le ?_ ?_ hq
-  · rw [hint_set, interior_univ]; trivial
-  · rw [hint_set, interior_univ]; trivial
+  refine randLaplaceMechanism_isPureDP hpos hΔq.le ?_ hq
+  rw [hint_set, interior_univ]; trivial
 
 private lemma exp_four_gt_fifty_three : (53 : ℝ) < Real.exp 4 := by
   have hpow : (2.7182818283 : ℝ) ^ (4 : ℕ) < (Real.exp 1) ^ (4 : ℕ) :=
@@ -276,7 +273,7 @@ end UniformDistribution
 section TruncatedGaussianDistribution
 
 /-- Standard normal probability density function $\phi(x) = \frac{1}{\sqrt{2\pi}} e^{-x^2 / 2}$. -/
-noncomputable def stdNormalPDF (x : ℝ) : ℝ :=
+@[expose] noncomputable def stdNormalPDF (x : ℝ) : ℝ :=
   ProbabilityTheory.gaussianPDFReal 0 1 x
 
 /-- Unfolding formula for `stdNormalPDF`. -/
@@ -287,7 +284,7 @@ lemma stdNormalPDF_def (x : ℝ) : stdNormalPDF x = ProbabilityTheory.gaussianPD
 lemma stdNormalPDF_apply (x : ℝ) : stdNormalPDF x = ProbabilityTheory.gaussianPDFReal 0 1 x := rfl
 
 /-- Standard normal cumulative distribution function $\Phi(x) = \int_{-\infty}^x \phi(t)\,dt$. -/
-noncomputable def stdNormalCDF (x : ℝ) : ℝ :=
+@[expose] noncomputable def stdNormalCDF (x : ℝ) : ℝ :=
   ∫ t in Set.Iic x, stdNormalPDF t
 
 /-- Unfolding formula for `stdNormalCDF`. -/
@@ -299,7 +296,7 @@ lemma stdNormalCDF_apply (x : ℝ) : stdNormalCDF x = ∫ t in Set.Iic x, stdNor
 
 /-- Probability density function of the truncated normal distribution
 $\mathcal{N}^T(\mu, \sigma, a, b)$ supported on $[a, b]$. -/
-noncomputable def truncatedGaussianPDFReal (μ σ a b x : ℝ) : ℝ :=
+@[expose] noncomputable def truncatedGaussianPDFReal (μ σ a b x : ℝ) : ℝ :=
   if x ∈ Set.Icc a b then
     stdNormalPDF ((x - μ) / σ) /
       (σ * (stdNormalCDF ((b - μ) / σ) - stdNormalCDF ((a - μ) / σ)))
@@ -324,7 +321,7 @@ lemma truncatedGaussianPDFReal_apply (μ σ a b x : ℝ) :
 
 /-- Probability measure of the truncated normal distribution $\mathcal{N}^T(\mu, \sigma, a, b)$
 with Lebesgue density `truncatedGaussianPDFReal μ σ a b`. -/
-noncomputable def truncatedGaussianMeasure (μ σ a b : ℝ) : Measure ℝ :=
+@[expose] noncomputable def truncatedGaussianMeasure (μ σ a b : ℝ) : Measure ℝ :=
   volume.withDensity fun x ↦ ENNReal.ofReal (truncatedGaussianPDFReal μ σ a b x)
 
 /-- Unfolding formula for `truncatedGaussianMeasure`. -/
@@ -573,9 +570,8 @@ theorem truncatedGaussian_randLaplace_isPureDP {D : Type*} {Adj : D → D → Pr
     exact iff_of_true
       (integrable_of_continuous_truncatedGaussianMeasure hσ hab (by fun_prop)) trivial
   rw [← truncatedGaussian_randLaplacePrivacyParam_eq hσ hab]
-  refine randLaplaceMechanism_isPureDP (ae_pos_truncatedGaussianMeasure ha hab) hΔq ?_ ?_ hq
-  · rw [hint_set, interior_univ]; trivial
-  · rw [hint_set, interior_univ]; trivial
+  refine randLaplaceMechanism_isPureDP (ae_pos_truncatedGaussianMeasure ha hab) hΔq ?_ hq
+  rw [hint_set, interior_univ]; trivial
 
 private lemma truncatedGaussian_sandwich_uniform {b : ℝ} (hb : 0 < b) {g : ℝ → ℝ}
     (hg : Continuous g) (hg_nn : ∀ x ∈ Set.Icc (0 : ℝ) b, 0 ≤ g x) :

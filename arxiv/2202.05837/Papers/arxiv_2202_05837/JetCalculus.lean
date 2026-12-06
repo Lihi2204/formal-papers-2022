@@ -62,7 +62,7 @@ unisolvency (`isUnisolvent_degreeLE_hermiteLagrange`), and coordinate/affine hyp
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05837
 
@@ -74,6 +74,7 @@ section SmoothFunctions
 variable (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The real vector submodule of globally $C^\infty$ functions `E → ℝ`. -/
+@[nolint defsWithUnderscore]
 def smoothFunSubmodule : Submodule ℝ (E → ℝ) where
   carrier := {f | ContDiff ℝ (∞ : ℕ∞ω) f}
   zero_mem' := (contDiff_zero_fun : ContDiff ℝ (∞ : ℕ∞ω) (0 : E → ℝ))
@@ -81,6 +82,7 @@ def smoothFunSubmodule : Submodule ℝ (E → ℝ) where
   smul_mem' c _ hf := (contDiff_const (c := c)).smul (mem_ofPred_eq.mp hf)
 
 /-- Carrier type of globally $C^\infty$ functions `E → ℝ`. -/
+@[nolint defsWithUnderscore]
 abbrev SmoothFun := smoothFunSubmodule E
 variable {E}
 
@@ -117,6 +119,7 @@ theorem polyFunSubmodule_le_smoothFunSubmodule [FiniteDimensional ℝ E] (k : �
   fun _ hf ↦ mem_smoothFunSubmodule_iff.mpr (contDiff_of_mem_polyFunSubmodule hf ∞)
 
 /-- Canonical linear embedding `Module.polyFunSubmodule E k →ₗ[ℝ] SmoothFun E`. -/
+@[nolint defsWithUnderscore]
 def polyFunToSmooth [FiniteDimensional ℝ E] (k : ℕ) :
     Module.polyFunSubmodule E k →ₗ[ℝ] SmoothFun E where
   toFun f := ⟨f.1, polyFunSubmodule_le_smoothFunSubmodule k f.2⟩
@@ -129,6 +132,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private lemma natCast_le_infty (n : ℕ) : (n : ℕ∞ω) ≤ (∞ : ℕ∞ω) := WithTop.coe_le_coe.mpr le_top
 
 /-- Iterated directional derivative at `x` along `vs` as a linear functional on `SmoothFun E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirJetLM (x : E) (vs : List E) : SmoothFun E →ₗ[ℝ] ℝ where
   toFun f := TauCeti.iteratedFDerivAlong ℝ vs f.1 x
   map_add' f g := congrFun (TauCeti.iteratedFDerivAlong_add (mem_smoothFunSubmodule_iff.mp f.2)
@@ -137,7 +141,7 @@ noncomputable def dirJetLM (x : E) (vs : List E) : SmoothFun E →ₗ[ℝ] ℝ w
     (mem_smoothFunSubmodule_iff.mp f.2) c vs (WithTop.coe_le_coe.mpr le_top)) x
 
 @[simp, grind =] theorem dirJetLM_apply (x : E) (vs : List E) (f : SmoothFun E) :
-    dirJetLM x vs f = TauCeti.iteratedFDerivAlong ℝ vs f.1 x := rfl
+    dirJetLM x vs f = TauCeti.iteratedFDerivAlong ℝ vs f.1 x := by rfl
 theorem dirJetLM_nil (x : E) (f : SmoothFun E) : dirJetLM x [] f = f.1 x :=
   congrFun (TauCeti.iteratedFDerivAlong_nil f.1) x
 theorem dirJetLM_cons (x v : E) (vs : List E) (f : SmoothFun E) :
@@ -149,11 +153,12 @@ theorem dirJetLM_perm (x : E) {vs ws : List E} (h : vs.Perm ws) (f : SmoothFun E
     (natCast_le_infty vs.length)) x
 
 /-- Restriction of `dirJetLM` to `Module.polyFunSubmodule E k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyDirJetLM [FiniteDimensional ℝ E] (k : ℕ) (x : E) (vs : List E) :
     Module.polyFunSubmodule E k →ₗ[ℝ] ℝ := (dirJetLM x vs).comp (polyFunToSmooth k)
 @[simp, grind =] theorem polyDirJetLM_apply [FiniteDimensional ℝ E] (k : ℕ) (x : E) (vs : List E)
     (f : Module.polyFunSubmodule E k) :
-    polyDirJetLM k x vs f = TauCeti.iteratedFDerivAlong ℝ vs f.1 x := rfl
+    polyDirJetLM k x vs f = TauCeti.iteratedFDerivAlong ℝ vs f.1 x := by rfl
 
 /-- A continuous multilinear map vanishing on `S` vanishes on `Submodule.span ℝ S`. -/
 theorem continuousMultilinearMap_eq_zero_of_span {r : ℕ} (M : E [×r]→L[ℝ] ℝ)
@@ -579,6 +584,7 @@ theorem polynomial_eq_zero_of_finset_deriv_eq_zero {K : Type*} [Field K] [CharZe
   omega
 
 /-- Iterated formal derivative on `Polynomial ℝ` as a linear map. -/
+@[nolint defsWithUnderscore]
 noncomputable def derivIterLM (k : ℕ) : Polynomial ℝ →ₗ[ℝ] Polynomial ℝ where
   toFun p := Polynomial.derivative^[k] p
   map_add' p q := by induction k generalizing p q <;>

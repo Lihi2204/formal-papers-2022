@@ -647,7 +647,7 @@ theorem singleNeuron_gf_convergence_rate {ℓ : ℝ → ℝ} [IsSingleNeuronLoss
       exact mul_le_mul_of_nonneg_right (by linarith) (div_pos hγ_pos hη₀).le
     exact h1.trans (hDiff_lb.trans hD_le)
   have hs_le_M₀ : ∀ t ≥ t₀, |gdX ℓ η x₀ y₀ t| * gdY ℓ η x₀ y₀ t ≤ M₀ := fun t ht ↦ by
-    have hy_le0 : gdY ℓ η x₀ y₀ t ≤ y₀ := hy_anti (Nat.zero_le t)
+    have hy_le0 : gdY ℓ η x₀ y₀ t ≤ y₀ := by simpa using hy_anti (Nat.zero_le t)
     have hmul_rt : Real.sqrt (η / γ) * Real.sqrt (γ / η) = 1 := by
       rw [← Real.sqrt_mul (div_pos hη₀ hγ_pos).le,
         show (η / γ) * (γ / η) = 1 by field_simp [hη₀.ne', hγ_pos.ne'], Real.sqrt_one]
@@ -700,7 +700,7 @@ theorem singleNeuron_gf_convergence_rate {ℓ : ℝ → ℝ} [IsSingleNeuronLoss
           mul_le_mul_of_nonneg_right hL_inv (mul_nonneg hB.le (Real.sqrt_nonneg _))
       _ = B * Real.sqrt (ε * η / γ) := by rw [← hrt_mul]; ring
   have hs_k : |gdX ℓ η x₀ y₀ (t₀ + k) * gdY ℓ η x₀ y₀ (t₀ + k)| ≤ Real.sqrt ε := by
-    have hy_le0 : gdY ℓ η x₀ y₀ (t₀ + k) ≤ y₀ := hy_anti (Nat.zero_le (t₀ + k))
+    have hy_le0 : gdY ℓ η x₀ y₀ (t₀ + k) ≤ y₀ := by simpa using hy_anti (Nat.zero_le (t₀ + k))
     have hmul_rt : Real.sqrt (η / γ) * Real.sqrt (γ / η) = 1 := by
       rw [← Real.sqrt_mul (div_pos hη₀ hγ_pos).le,
         show (η / γ) * (γ / η) = 1 by field_simp [hη₀.ne', hγ_pos.ne'], Real.sqrt_one]

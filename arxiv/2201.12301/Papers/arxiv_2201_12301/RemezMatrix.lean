@@ -40,9 +40,12 @@ Formalizes Section 4 of `arXiv:2201.12301` (`main.tex`, lines 739–950) under s
   `remezMatrix_intended_domain_nonvacuous`.
 
 ## Formalization Notes
-*  (`main.tex:787–905`) writes `n + 1` instead of `r + 1`,
+* Theorem 11 (`main.tex:752–776`) omits `LinearIndependent ℝ V.col` (used implicitly in its proof
+  via Theorem 5 / Lemma 1) and `r + 1 ≤ Fintype.card m`, made explicit in `solution_formula` and
+  `chebApproxError_eq_sSup_submatrixRatio`.
+* Lemma 3 (`main.tex:787–905`) writes `n + 1` instead of `r + 1`,
   on `(r + 1) × r` matrices with `deletedRowDet V j ≠ 0` and `a ∉ approxSubspace V`.
-*  (`main.tex:941`) falsely claims `ε ≤ δ₁`
+* Theorem 12 (`main.tex:941`) falsely claims `ε ≤ δ₁`
   (`errata_remez_proof_eps_gt_delta1`: `δ = 1 < δ₁ = 5`, `ε = 9`) via Haar uniqueness on `I_t`.
 -/
 
@@ -97,6 +100,7 @@ private lemma chebApproxError_submatrix_eq_subsetChebError [Fintype n] [Decidabl
     (fun _ hj ↦ let ⟨i, _, hij⟩ := Finset.mem_image.mp hj; ⟨i, hij⟩) (fun _ _ ↦ rfl) (fun _ ↦ rfl)
 
 /-- Absolute value `|\det [V(row)  a(row)]|` of the `(r + 1) × (r + 1)` augmented submatrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def submatrixAugDet [Fintype n] (V : Matrix m n ℝ) (a : m → ℝ)
     (row : Fin (Fintype.card n + 1) ↪ m) : ℝ :=
   |(augMatrix (V.submatrix row (Fintype.equivFin n).symm) (a ∘ row)).det|
@@ -107,6 +111,7 @@ theorem submatrixAugDet_def [Fintype n] (V : Matrix m n ℝ) (a : m → ℝ)
       |(augMatrix (V.submatrix row (Fintype.equivFin n).symm) (a ∘ row)).det| := by rfl
 
 /-- Sum `∑ k, |\det (V(row)_{\setminus k})|` of absolute values of `r × r` minors. -/
+@[nolint defsWithUnderscore]
 noncomputable def submatrixDeletedDetSum [Fintype n] (V : Matrix m n ℝ)
     (row : Fin (Fintype.card n + 1) ↪ m) : ℝ :=
   ∑ k : Fin (Fintype.card n + 1), |deletedRowDet (V.submatrix row (Fintype.equivFin n).symm) k|
@@ -118,6 +123,7 @@ theorem submatrixDeletedDetSum_def [Fintype n] (V : Matrix m n ℝ)
         |deletedRowDet (V.submatrix row (Fintype.equivFin n).symm) k| := by rfl
 
 /-- Ratio `submatrixAugDet / submatrixDeletedDetSum`. -/
+@[nolint defsWithUnderscore]
 noncomputable def submatrixRatio [Fintype n] (V : Matrix m n ℝ) (a : m → ℝ)
     (row : Fin (Fintype.card n + 1) ↪ m) : ℝ :=
   submatrixAugDet V a row / submatrixDeletedDetSum V row
@@ -375,7 +381,7 @@ theorem chebApproxError_eq_sSup_submatrixRatio_ne_zero [Fintype m] [Fintype n]
   exact eq_sSup_of_mem_le _ ⟨row₀, hsum₀, hratio₀.symm⟩
     (by rintro _ ⟨row, _, rfl⟩; exact submatrixRatio_le_chebApproxError V a row)
 
-/-- Combinatorial solution formula (, `arXiv:2201.12301`, Sec. 4.1). -/
+/-- Combinatorial solution formula (Theorem 11, `arXiv:2201.12301`, Sec. 4.1). -/
 theorem chebApproxError_eq_sSup_submatrixRatio [Fintype m] [Fintype n]
     {V : Matrix m n ℝ} (hV : LinearIndependent ℝ V.col)
     (hle : Fintype.card n + 1 ≤ Fintype.card m) (a : m → ℝ) :
@@ -384,7 +390,7 @@ theorem chebApproxError_eq_sSup_submatrixRatio [Fintype m] [Fintype n]
   exact eq_sSup_of_mem_le _ ⟨row₀, hratio₀.symm⟩
     (by rintro _ ⟨row, rfl⟩; exact submatrixRatio_le_chebApproxError V a row)
 
-/-- Specialization of Theorem  to `Fin r`-indexed matrices. -/
+/-- Specialization of Theorem 11 to `Fin r`-indexed matrices. -/
 theorem solution_formula [Fintype m] {r : ℕ} {V : Matrix m (Fin r) ℝ}
     (hV : LinearIndependent ℝ V.col) (hle : r + 1 ≤ Fintype.card m) (a : m → ℝ) :
     chebApproxError V a =
@@ -400,7 +406,7 @@ end SolutionFormula
 
 section ResidualAlternatingSigns
 
-/-- Analogue of Chebyshev alternance (, `arXiv:2201.12301`,
+/-- Analogue of Chebyshev alternance (Lemma 3, `arXiv:2201.12301`,
 Sec. 4.2, lines 787–905). -/
 theorem residual_alternating_signs {r : ℕ} (V : Matrix (Fin (r + 1)) (Fin r) ℝ)
     (a : Fin (r + 1) → ℝ) (hD : ∀ j : Fin (r + 1), deletedRowDet V j ≠ 0) :
@@ -440,6 +446,7 @@ section GeneralizedRemez
 variable {m n : Type*}
 
 /-- One exchange step of the generalized Remez algorithm (`arXiv:2201.12301`, Sec. 4.3). -/
+@[nolint defsWithUnderscore]
 noncomputable def remezNextSubset [Fintype m] [Fintype n]
     (V : Matrix m n ℝ) (a : m → ℝ) (I : Finset m) : Finset m :=
   let _ : DecidableEq m := Classical.decEq m
@@ -587,6 +594,7 @@ theorem remezNextSubset_strict_mono [Fintype m] [Fintype n]
 
 /-- Generalized Remez algorithm (`arXiv:2201.12301`, Sec. 4.3): iterates `remezNextSubset` for at
 most `Nat.choose (Fintype.card m) (Fintype.card n + 1)` steps. -/
+@[nolint defsWithUnderscore]
 noncomputable def generalizedRemez [Fintype m] [Fintype n]
     (V : Matrix m n ℝ) (a : m → ℝ) (I₀ : Finset m) : Finset m × (n → ℝ) :=
   let Istar := (remezNextSubset V a)^[Nat.choose (Fintype.card m) (Fintype.card n + 1)] I₀
@@ -616,7 +624,7 @@ private lemma subsetChebError_eq_zero_of_card_le [Fintype m] [Fintype n] {V : Ma
   simpa [row, Matrix.mulVec, dotProduct, Matrix.submatrix_apply] using
     congrFun hM_mul (e.symm ⟨j, hJ''K hj⟩)
 
-/-- Theorem  (`arXiv:2201.12301`, Sec. 4.3, lines 930–950). -/
+/-- Theorem 12 (`arXiv:2201.12301`, Sec. 4.3, lines 930–950). -/
 theorem generalized_remez [Fintype m] [Fintype n]
     {V : Matrix m n ℝ} (hV : IsChebyshevSystem V) (a : m → ℝ) {I₀ : Finset m}
     (hI₀ : I₀.card = Fintype.card n + 1) :
@@ -715,7 +723,7 @@ private lemma chebApproxError_pair_const {i₀ i₁ : Fin 3} (hne : i₀ ≠ i�
       (by rw [Fintype.card_fin, Fintype.card_coe, Finset.card_pair hne]; omega)
       (subVec a I) hbest).symm⟩
 
-/-- Counterexample to `ε ≤ δ₁` in the proof of Theorem
+/-- Counterexample to `ε ≤ δ₁` in the proof of Theorem 12
 (`main.tex:941`). -/
 theorem errata_remez_proof_eps_gt_delta1 :
     let V : Matrix (Fin 3) (Fin 1) ℝ := Matrix.of ![![1], ![1], ![1]]
@@ -751,6 +759,58 @@ theorem errata_remez_proof_eps_gt_delta1 :
         have h1 := Finset.card_lt_card hJ''; have h2 : I'.card = 2 := by decide
         rw [Fintype.card_fin]; omega), hcheb_eq]; norm_num⟩
   exact ⟨hV, hI_pair.1, hu, hε, hmax, hchar, hI'_pair.1, by linarith, by linarith⟩
+
+/-- Counterexample showing `LinearIndependent ℝ V.col` is necessary in Theorem 11
+(`main.tex:752–763`): for `V = !![1, 0; 1, 0; 1, 0]` and `a = ![0, 1, 2]`, every submatrix ratio
+vanishes while `chebApproxError V a = 1`. -/
+theorem solution_formula_dependent_cols_counterexample :
+    let V : Matrix (Fin 3) (Fin 2) ℝ := Matrix.of ![![1, 0], ![1, 0], ![1, 0]]
+    let a : Fin 3 → ℝ := ![0, 1, 2]
+    ¬ LinearIndependent ℝ V.col ∧
+      Fintype.card (Fin 2) + 1 ≤ Fintype.card (Fin 3) ∧
+      (∀ row : Fin (Fintype.card (Fin 2) + 1) ↪ Fin 3, submatrixRatio V a row = 0) ∧
+      chebApproxError V a = 1 ∧
+      chebApproxError V a ≠
+        sSup {submatrixRatio V a row | row : Fin (Fintype.card (Fin 2) + 1) ↪ Fin 3} := by
+  intro V a
+  have hcol1 : V.col 1 = 0 := by ext i; fin_cases i <;> rfl
+  have hnot_ind : ¬ LinearIndependent ℝ V.col := fun h ↦ h.ne_zero 1 hcol1
+  have hV_col1 : ∀ i : Fin 3, V i 1 = 0 := fun i ↦ by fin_cases i <;> rfl
+  have hV_col0 : ∀ i : Fin 3, V i 0 = 1 := fun i ↦ by fin_cases i <;> rfl
+  have hratio : ∀ row : Fin (Fintype.card (Fin 2) + 1) ↪ Fin 3, submatrixRatio V a row = 0 :=
+    fun row ↦ by
+      rw [submatrixRatio_def, submatrixDeletedDetSum_def]
+      have hsum0 : ∑ k : Fin (Fintype.card (Fin 2) + 1),
+          |deletedRowDet (V.submatrix row (Fintype.equivFin (Fin 2)).symm) k| = 0 :=
+        Finset.sum_eq_zero fun k _ ↦ by
+          rw [deletedRowDet_def, deletedRowMatrix_def, Matrix.det_eq_zero_of_column_eq_zero
+            (Fintype.equivFin (Fin 2) 1) fun i ↦ by
+              rw [Matrix.submatrix_apply, Matrix.submatrix_apply, id_eq, Equiv.symm_apply_apply]
+              exact hV_col1 _, abs_zero]
+      rw [hsum0, div_zero]
+  have hcheb : chebApproxError V a = 1 := by
+    refine le_antisymm ((chebApproxError_le_norm_sub V a ![1, 0]).trans
+      ((pi_norm_le_iff_of_nonneg (by norm_num)).mpr fun i ↦ ?_)) ?_
+    · rw [Pi.sub_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hV_col0 i, hV_col1 i]
+      fin_cases i <;> norm_num [a]
+    · rw [chebApproxError_eq_sInf]; refine le_csInf ⟨‖a - V *ᵥ 0‖, 0, rfl⟩ ?_; rintro _ ⟨w, rfl⟩
+      have h0 := norm_le_pi_norm (a - V *ᵥ w) 0; have h2 := norm_le_pi_norm (a - V *ᵥ w) 2
+      rw [Pi.sub_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hV_col0 0, hV_col1 0,
+        Real.norm_eq_abs] at h0
+      rw [Pi.sub_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hV_col0 2, hV_col1 2,
+        Real.norm_eq_abs] at h2
+      have ha0 : a 0 = 0 := rfl; have ha2 : a 2 = 2 := rfl
+      rw [ha0] at h0; rw [ha2] at h2
+      linarith [neg_le_abs (0 - (1 * w 0 + 0 * w 1)), le_abs_self (2 - (1 * w 0 + 0 * w 1))]
+  have hsup0 :
+      sSup {submatrixRatio V a row | row : Fin (Fintype.card (Fin 2) + 1) ↪ Fin 3} = 0 := by
+    have heq :
+        {submatrixRatio V a row | row : Fin (Fintype.card (Fin 2) + 1) ↪ Fin 3} = {(0 : ℝ)} := by
+      ext x; refine ⟨by rintro ⟨row, rfl⟩; exact hratio row, fun hx ↦ ?_⟩
+      obtain rfl := Set.mem_singleton_iff.mp hx
+      exact ⟨Function.Embedding.refl _, hratio _⟩
+    rw [heq, csSup_singleton]
+  exact ⟨hnot_ind, by decide, hratio, hcheb, by rw [hcheb, hsup0]; norm_num⟩
 
 /-- Joint non-vacuity of `solution_formula`, `residual_alternating_signs`, and `generalized_remez`
 on a concrete nontrivial `3 × 2` Vandermonde Chebyshev system and non-range vector `a`. -/

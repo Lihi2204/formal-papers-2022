@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lanhao Zhao, "Estimation of Strong
-   Structural Controllable Subspace of Network: Equitable Partition Method", arXiv:2204.11483,
+   Structural Controllable Subspace of Network: Equitable Partition Method", arXiv:2204.11483v1,
    https://arxiv.org/abs/2204.11483. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ structural controllable subspaces of matrix-weighted multi-agent networks:
 
 Formalizes Section II, Section III, Definition 1, Definition 2, and Example 1 of Lanhao Zhao,
 *Estimation of Strong Structural Controllable Subspace of Network: Equitable Partition Method*,
-`arXiv:2204.11483` (`conference_101719.tex`, lines 56--157).
+`arXiv:2204.11483v1` (`conference_101719.tex`, lines 56--157).
 
 ## Quotient Laplacian convention
 
@@ -67,7 +67,7 @@ namespace Papers.arxiv_2204_11483
 
 open Matrix Finset
 
-@[expose] public section
+public section
 
 /-- A loopless matrix-weighted graph $G = (V, E, \mathcal{A})$ with $d \times d$ edge weight
 blocks $\mathcal{A}_{ij} \in R^{d \times d}$ over a ring $R$. Edges correspond to nonzero weight
@@ -79,6 +79,8 @@ structure MatrixWeightedGraph (V : Type*) (d : ℕ) (R : Type*) [Zero R] where
   /-- Absence of self-loops ($\mathcal{A}_{ii} = 0$). -/
   weight_diag : ∀ i : V, weight i i = 0
 
+attribute [nolint defsWithUnderscore] MatrixWeightedGraph.weight
+
 namespace MatrixWeightedGraph
 
 section Ring
@@ -86,6 +88,7 @@ section Ring
 variable {V : Type*} {d : ℕ} {R : Type*} [Ring R]
 
 /-- A directed edge $(i, j)$ is present in $G$ iff its matrix weight block is nonzero. -/
+@[expose, nolint defsWithUnderscore]
 def HasEdge (G : MatrixWeightedGraph V d R) (i j : V) : Prop :=
   G.weight i j ≠ 0
 
@@ -95,11 +98,13 @@ theorem hasEdge_def (G : MatrixWeightedGraph V d R) (i j : V) :
 
 @[simp]
 theorem hasEdge_iff (G : MatrixWeightedGraph V d R) (i j : V) :
-    G.HasEdge i j ↔ G.weight i j ≠ 0 :=
-  Iff.rfl
+    G.HasEdge i j ↔ G.weight i j ≠ 0 := by
+  rw [G.hasEdge_def]
 
 /-- The neighbor set $N_i = \{j \in V \mid \mathcal{A}_{ij} \neq 0\}$ of vertex $i$. -/
-def neighbors [Fintype V] [DecidableEq R] (G : MatrixWeightedGraph V d R) (i : V) : Finset V :=
+@[expose, nolint defsWithUnderscore]
+def neighbors [Fintype V] [DecidableEq R] (G : MatrixWeightedGraph V d R) (i : V) :
+    Finset V :=
   Finset.univ.filter fun j ↦ G.weight i j ≠ 0
 
 theorem neighbors_def [Fintype V] [DecidableEq R] (G : MatrixWeightedGraph V d R) (i : V) :
@@ -109,9 +114,10 @@ theorem neighbors_def [Fintype V] [DecidableEq R] (G : MatrixWeightedGraph V d R
 @[simp]
 theorem mem_neighbors_iff [Fintype V] [DecidableEq R] (G : MatrixWeightedGraph V d R) (i j : V) :
     j ∈ G.neighbors i ↔ G.weight i j ≠ 0 := by
-  simp [neighbors]
+  simp [G.neighbors_def]
 
 /-- The matrix-weighted degree $d_i = \sum_{j \in N_i} \mathcal{A}_{ij}$ of vertex $i$. -/
+@[expose, nolint defsWithUnderscore]
 def vertexDegree [Fintype V] [DecidableEq R] (G : MatrixWeightedGraph V d R) (i : V) :
     Matrix (Fin d) (Fin d) R :=
   ∑ j ∈ G.neighbors i, G.weight i j
@@ -123,11 +129,12 @@ theorem vertexDegree_def [Fintype V] [DecidableEq R] (G : MatrixWeightedGraph V 
 @[simp]
 theorem vertexDegree_eq_sum [Fintype V] [DecidableEq R] (G : MatrixWeightedGraph V d R) (i : V) :
     G.vertexDegree i = ∑ j : V, G.weight i j := by
-  rw [vertexDegree, neighbors]
+  rw [G.vertexDegree_def, G.neighbors_def]
   exact Finset.sum_filter_ne_zero _
 
 /-- The aggregate weighted adjacency matrix $\mathcal{A} = [\mathcal{A}_{ij}] \in
 R^{(V \times \mathrm{Fin}\,d) \times (V \times \mathrm{Fin}\,d)}$. -/
+@[expose, nolint defsWithUnderscore]
 def adjBlockMatrix (G : MatrixWeightedGraph V d R) :
     Matrix (V × Fin d) (V × Fin d) R :=
   Matrix.of fun p q ↦ G.weight p.1 q.1 p.2 q.2
@@ -142,7 +149,9 @@ theorem adjBlockMatrix_apply (G : MatrixWeightedGraph V d R) (i j : V) (a b : Fi
   rfl
 
 /-- The block diagonal degree matrix $D = \mathrm{diag}(d_1, \dots, d_n)$. -/
-def degBlockMatrix [Fintype V] [DecidableEq V] [DecidableEq R] (G : MatrixWeightedGraph V d R) :
+@[expose, nolint defsWithUnderscore]
+def degBlockMatrix [Fintype V] [DecidableEq V] [DecidableEq R]
+    (G : MatrixWeightedGraph V d R) :
     Matrix (V × Fin d) (V × Fin d) R :=
   Matrix.of fun p q ↦ if p.1 = q.1 then G.vertexDegree p.1 p.2 q.2 else 0
 
@@ -156,16 +165,18 @@ theorem degBlockMatrix_def [Fintype V] [DecidableEq V] [DecidableEq R]
 theorem degBlockMatrix_apply_same [Fintype V] [DecidableEq V] [DecidableEq R]
     (G : MatrixWeightedGraph V d R) (i : V) (a b : Fin d) :
     G.degBlockMatrix (i, a) (i, b) = G.vertexDegree i a b := by
-  simp [degBlockMatrix]
+  simp [G.degBlockMatrix_def]
 
 @[simp]
 theorem degBlockMatrix_apply_ne [Fintype V] [DecidableEq V] [DecidableEq R]
     (G : MatrixWeightedGraph V d R) {i j : V} (hij : i ≠ j) (a b : Fin d) :
     G.degBlockMatrix (i, a) (j, b) = 0 := by
-  simp [degBlockMatrix, hij]
+  simp [G.degBlockMatrix_def, hij]
 
 /-- The block Laplacian matrix $L = D - \mathcal{A}$ of the matrix-weighted graph $G$. -/
-def laplacianMatrix [Fintype V] [DecidableEq V] [DecidableEq R] (G : MatrixWeightedGraph V d R) :
+@[expose, nolint defsWithUnderscore]
+def laplacianMatrix [Fintype V] [DecidableEq V] [DecidableEq R]
+    (G : MatrixWeightedGraph V d R) :
     Matrix (V × Fin d) (V × Fin d) R :=
   G.degBlockMatrix - G.adjBlockMatrix
 
@@ -184,10 +195,11 @@ theorem laplacianMatrix_apply_same [Fintype V] [DecidableEq V] [DecidableEq R]
 theorem laplacianMatrix_apply_ne [Fintype V] [DecidableEq V] [DecidableEq R]
     (G : MatrixWeightedGraph V d R) {i j : V} (hij : i ≠ j) (a b : Fin d) :
     G.laplacianMatrix (i, a) (j, b) = -G.weight i j a b := by
-  simp [laplacianMatrix, hij]
+  simp [G.laplacianMatrix_def, hij]
 
 /-- Transpose of a matrix-weighted graph obtained by reversing edge directions and transposing
 each edge weight matrix block. -/
+@[expose, nolint defsWithUnderscore]
 def transpose (G : MatrixWeightedGraph V d R) : MatrixWeightedGraph V d R where
   weight i j := (G.weight j i)ᵀ
   weight_diag i := by simp [G.weight_diag i]
@@ -199,6 +211,7 @@ theorem transpose_weight (G : MatrixWeightedGraph V d R) (i j : V) :
 
 /-- A matrix-weighted graph is symmetric undirected if $\mathcal{A}_{ij} = \mathcal{A}_{ji}$
 and each block $\mathcal{A}_{ij}$ is symmetric ($\mathcal{A}_{ij}^T = \mathcal{A}_{ij}$). -/
+@[expose, nolint defsWithUnderscore]
 def IsSymmetricUndirected (G : MatrixWeightedGraph V d R) : Prop :=
   ∀ i j : V, G.weight j i = G.weight i j ∧ (G.weight i j)ᵀ = G.weight i j
 
@@ -210,8 +223,8 @@ theorem isSymmetricUndirected_def (G : MatrixWeightedGraph V d R) :
 @[simp]
 theorem isSymmetricUndirected_iff (G : MatrixWeightedGraph V d R) :
     G.IsSymmetricUndirected ↔
-      ∀ i j : V, G.weight j i = G.weight i j ∧ (G.weight i j)ᵀ = G.weight i j :=
-  Iff.rfl
+      ∀ i j : V, G.weight j i = G.weight i j ∧ (G.weight i j)ᵀ = G.weight i j := by
+  rw [G.isSymmetricUndirected_def]
 
 end Ring
 
@@ -226,6 +239,8 @@ structure GraphPartition (V : Type*) (k : ℕ) where
   /-- Every cell $V_c = \{v \in V \mid \pi(v) = c\}$ is nonempty. -/
   surjective : Function.Surjective cell
 
+attribute [nolint defsWithUnderscore] GraphPartition.cell
+
 namespace GraphPartition
 
 section Characteristic
@@ -235,6 +250,7 @@ variable {V : Type*} {k : ℕ}
 /-- The block characteristic matrix $P(\pi) \in R^{(V \times \mathrm{Fin}\,d) \times
 (\mathrm{Fin}\,k \times \mathrm{Fin}\,d)}$, with $(i, c)$-block $I_{d \times d}$ if $\pi(i) = c$
 and $0_{d \times d}$ otherwise. -/
+@[expose, nolint defsWithUnderscore]
 def charMatrix (π : GraphPartition V k) (d : ℕ) (R : Type*) [Zero R] [One R] :
     Matrix (V × Fin d) (Fin k × Fin d) R :=
   Matrix.of fun p q ↦ if π.cell p.1 = q.1 ∧ p.2 = q.2 then 1 else 0
@@ -256,6 +272,7 @@ theorem charMatrix_apply_ne (π : GraphPartition V k) {d : ℕ} {R : Type*} [Zer
   simp [charMatrix, hc]
 
 /-- A vertex $v \in V$ is a singleton cell of $\pi$ if $\pi^{-1}(\{\pi(v)\}) = \{v\}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSingletonCell (π : GraphPartition V k) (v : V) : Prop :=
   ∀ u : V, π.cell u = π.cell v → u = v
 
@@ -270,6 +287,7 @@ theorem isSingletonCell_iff (π : GraphPartition V k) (v : V) :
 
 /-- Example 1 from the source: the two-cell partition $\pi = \{\{1, 2\}, \{3, 4, 5\}\}$ of a
 five-vertex network (`Fin 5 → Fin 2`). -/
+@[expose, nolint defsWithUnderscore]
 def exampleFivePartition : GraphPartition (Fin 5) 2 where
   cell i := if i.1 < 2 then 0 else 1
   surjective c := by
@@ -293,6 +311,7 @@ theorem exampleFivePartition_cell_three : exampleFivePartition.cell 3 = 1 := by 
 theorem exampleFivePartition_cell_four : exampleFivePartition.cell 4 = 1 := by decide
 
 /-- Characteristic matrix $P(\pi)$ for Example 1 ($\pi = \{\{1, 2\}, \{3, 4, 5\}\}$). -/
+@[expose, nolint defsWithUnderscore]
 def exampleFiveCharMatrix (d : ℕ) (R : Type*) [Zero R] [One R] :
     Matrix (Fin 5 × Fin d) (Fin 2 × Fin d) R :=
   exampleFivePartition.charMatrix d R
@@ -331,6 +350,7 @@ variable {V : Type*} [DecidableEq V] {d m : ℕ}
 /-- The leader input matrix $M \in R^{(V \times \mathrm{Fin}\,d) \times (\mathrm{Fin}\,m \times
 \mathrm{Fin}\,d)}$ selecting the $m$ leader nodes `leaders : Fin m → V`, with block
 $(i, l)$ equal to $I_{d \times d}$ if $i = \mathrm{leaders}(l)$ and $0_{d \times d}$ otherwise. -/
+@[expose, nolint defsWithUnderscore]
 def leaderInputMatrix (leaders : Fin m → V) (d : ℕ) (R : Type*) [Zero R] [One R] :
     Matrix (V × Fin d) (Fin m × Fin d) R :=
   Matrix.of fun p q ↦ if p.1 = leaders q.1 ∧ p.2 = q.2 then 1 else 0
@@ -410,7 +430,9 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {d m : ℕ}
 
 /-- The Kalman controllable subspace $\mathcal{W} = \langle L \mid M \rangle$ of the
 matrix-weighted network $(G, \mathrm{leaders})$ over $\mathbb{R}$. -/
-noncomputable def controllableSubspace (G : MatrixWeightedGraph V d ℝ) (leaders : Fin m → V) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def controllableSubspace
+    (G : MatrixWeightedGraph V d ℝ) (leaders : Fin m → V) :
     Submodule ℝ (V × Fin d → ℝ) :=
   Matrix.controllabilitySubspace G.laplacianMatrix (leaderInputMatrix leaders d ℝ)
 
@@ -423,7 +445,8 @@ theorem controllableSubspace_eq_reachableSubmodule
     (G : MatrixWeightedGraph V d ℝ) (leaders : Fin m → V) :
     controllableSubspace G leaders =
       Matrix.reachableSubmodule G.laplacianMatrix (leaderInputMatrix leaders d ℝ) :=
-  Matrix.controllabilitySubspace_eq_reachableSubmodule _ _
+  Matrix.controllabilitySubspace_eq_reachableSubmodule
+    G.laplacianMatrix (leaderInputMatrix leaders d ℝ)
 
 theorem range_leaderInputMatrix_le_controllableSubspace
     (G : MatrixWeightedGraph V d ℝ) (leaders : Fin m → V) :
@@ -437,7 +460,7 @@ theorem map_laplacian_controllableSubspace_le
     (G : MatrixWeightedGraph V d ℝ) (leaders : Fin m → V) :
     Submodule.map G.laplacianMatrix.mulVecLin (controllableSubspace G leaders) ≤
       controllableSubspace G leaders := by
-  rw [controllableSubspace_eq_reachableSubmodule]
+  rw [controllableSubspace_eq_reachableSubmodule G leaders]
   exact Matrix.map_mulVecLin_reachableSubmodule_le _ _
 
 /-- A nonempty family of admissible matrix-weighted networks $\Omega = \{G_w\}_{w \in \iota}$ on
@@ -451,8 +474,11 @@ structure WeightFamily (V : Type*) (d : ℕ) where
   /-- The matrix-weighted graph corresponding to each weight selection $w$. -/
   graphs : Index → MatrixWeightedGraph V d ℝ
 
+attribute [nolint defsWithUnderscore] WeightFamily.Index WeightFamily.graphs
+
 /-- The strong structural controllable subspace (SSCS) $\mathcal{W}' = \bigcap_{w \in \Omega}
 \mathcal{W}_w$, consisting of all states controllable under every admissible weight selection. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def strongStructuralControllableSubspace
     (W : WeightFamily V d) (leaders : Fin m → V) :
     Submodule ℝ (V × Fin d → ℝ) :=
@@ -466,7 +492,9 @@ theorem strongStructuralControllableSubspace_def
 
 /-- A network weight family $W$ with leaders `leaders` is strongly structurally controllable if
 $(L_w, M)$ is controllable for every admissible weight selection $w$. -/
-def IsStronglyStructurallyControllable (W : WeightFamily V d) (leaders : Fin m → V) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsStronglyStructurallyControllable
+    (W : WeightFamily V d) (leaders : Fin m → V) : Prop :=
   ∀ w : W.Index, Matrix.IsControllable (W.graphs w).laplacianMatrix (leaderInputMatrix leaders d ℝ)
 
 theorem isStronglyStructurallyControllable_def (W : WeightFamily V d) (leaders : Fin m → V) :
@@ -479,8 +507,8 @@ theorem isStronglyStructurallyControllable_def (W : WeightFamily V d) (leaders :
 theorem isStronglyStructurallyControllable_iff (W : WeightFamily V d) (leaders : Fin m → V) :
     IsStronglyStructurallyControllable W leaders ↔
       ∀ w : W.Index,
-        Matrix.IsControllable (W.graphs w).laplacianMatrix (leaderInputMatrix leaders d ℝ) :=
-  Iff.rfl
+        Matrix.IsControllable (W.graphs w).laplacianMatrix (leaderInputMatrix leaders d ℝ) := by
+  rw [isStronglyStructurallyControllable_def W leaders]
 
 end ControlSubspaces
 
@@ -493,7 +521,9 @@ matrix-weighted graph $G$ is equitable if for all cells $c_1, c_2 \in \mathrm{Fi
 vertices $r, s \in V$ in cell $c_1$, the summed edge weights into cell $c_2$ coincide:
 $$\sum_{t \in N_r \cap V_{c_2}} \mathcal{A}_{rt} = \sum_{t \in N_s \cap V_{c_2}} \mathcal{A}_{st}.$$
 -/
-def IsEquitablePartition (G : MatrixWeightedGraph V d R) (π : GraphPartition V k) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsEquitablePartition
+    (G : MatrixWeightedGraph V d R) (π : GraphPartition V k) : Prop :=
   ∀ (c₁ c₂ : Fin k) (r s : V), π.cell r = c₁ → π.cell s = c₁ →
     (∑ t ∈ (G.neighbors r).filter (fun t ↦ π.cell t = c₂), G.weight r t) =
       ∑ t ∈ (G.neighbors s).filter (fun t ↦ π.cell t = c₂), G.weight s t
@@ -529,6 +559,7 @@ theorem isEquitablePartition_iff_sum_cell
 
 /-- The common cell-to-cell weight block $d(V_{c_1}, V_{c_2}) = \sum_{t \in V_{c_2}}
 \mathcal{A}_{v t}$ for any representative $v \in V_{c_1}$ of an equitable partition $\pi$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cellWeight (G : MatrixWeightedGraph V d R) (π : GraphPartition V k)
     (c₁ c₂ : Fin k) : Matrix (Fin d) (Fin d) R :=
   ∑ t ∈ Finset.univ.filter (fun t ↦ π.cell t = c₂), G.weight (π.surjective c₁).choose t
@@ -543,6 +574,7 @@ theorem cellWeight_eq_sum_of_mem {G : MatrixWeightedGraph V d R} {π : GraphPart
 /-- Definition 2 (Quotient Graph $G / \pi$): For an equitable partition $\pi$ of $G$, the
 quotient matrix-weighted graph $G/\pi$ has $k$ super-vertices `Fin k` and off-diagonal edge
 weight $d(V_{c_1}, V_{c_2})$ for $c_1 \neq c_2$ (and zero self-loop weight $0$ on $c_1 = c_2$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quotientGraph (G : MatrixWeightedGraph V d R) (π : GraphPartition V k) :
     MatrixWeightedGraph (Fin k) d R where
   weight c₁ c₂ := if c₁ = c₂ then 0 else cellWeight G π c₁ c₂
@@ -552,13 +584,16 @@ omit [DecidableEq R] in
 @[simp]
 theorem quotientGraph_weight_ne (G : MatrixWeightedGraph V d R) (π : GraphPartition V k)
     {c₁ c₂ : Fin k} (hc : c₁ ≠ c₂) :
-    (quotientGraph G π).weight c₁ c₂ = cellWeight G π c₁ c₂ := by
-  simp [quotientGraph, hc]
+    (quotientGraph G π).weight c₁ c₂ = cellWeight G π c₁ c₂ :=
+  show (if c₁ = c₂ then 0 else cellWeight G π c₁ c₂) = cellWeight G π c₁ c₂ from
+    ite_eq_right_iff.mpr fun h ↦ (hc h).elim
 
 /-- The quotient Laplacian matrix $L_\pi$ of the quotient graph $G/\pi$, with diagonal block
 $(L_\pi)_{c_1, c_1} = \sum_{c_2 \neq c_1} d(V_{c_1}, V_{c_2})$ and off-diagonal block
 $(L_\pi)_{c_1, c_2} = -d(V_{c_1}, V_{c_2})$ ($c_1 \neq c_2$). -/
-noncomputable def quotientLaplacian (G : MatrixWeightedGraph V d R) (π : GraphPartition V k) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def quotientLaplacian
+    (G : MatrixWeightedGraph V d R) (π : GraphPartition V k) :
     Matrix (Fin k × Fin d) (Fin k × Fin d) R :=
   (quotientGraph G π).laplacianMatrix
 
@@ -569,6 +604,7 @@ theorem quotientLaplacian_def (G : MatrixWeightedGraph V d R) (π : GraphPartiti
 /-- The literal expression for $(L_\pi)_{ij}$ written in line 154 of `conference_101719.tex`,
 where the diagonal block sums over all $c_2 \in \mathrm{Fin}\,k$ including $c_2 = c_1$
 (introducing an extra self-cell term $d(V_{c_1}, V_{c_1})$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def paperQuotientLaplacianLiteral
     (G : MatrixWeightedGraph V d R) (π : GraphPartition V k) :
     Matrix (Fin k × Fin d) (Fin k × Fin d) R :=

@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Spectral.EulerProductDecay
+import PaperLib.Analysis.Spectral.EulerProductDecay
 public import Papers.arxiv_2210_02536.CrankNicolson
 
 import Mathlib.Analysis.PSeries
@@ -19,43 +19,43 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Preliminary Euler-Product and Weighted Squared-Sum Decay Bounds
 
-This module formalizes Section 2 (`Preliminary results`, Lemma 1 `\ref{ee}`, eq. `\ref{ine}`, and
-Lemma 2 `\ref{h'}`) of Fouad Maouche, *An hybrid deterministic-stochastic iterative procedure to
-solve the heat equation* (`arXiv:2210.02536v1`):
+This module formalizes Section 2 (`Preliminary results`, Lemma 1 Eq. (7), Eq. (10), and Lemma 2
+Eq. (11)) of Fouad Maouche, *An hybrid deterministic-stochastic iterative procedure to solve the
+heat equation* (`arXiv:2210.02536v1`):
 
-1. **Lemma 1 (`\ref{ee}`)**: if $A \in \mathcal{B}(E)$ has positive spectral abscissa
-   $\delta \le \mathrm{Re}(z)$ for all $z \in \sigma_{\mathbb{C}}(A_{\mathbb{C}})$ ($\delta > 0$),
-   then there exist $\gamma > 0$ and $p > 0$ such that for all integers $1 \le i \le k$,
+1. **Lemma 1 (Eq. (7), `articlef.tex:354-364`)**: if $A \in \mathcal{B}(E)$ has positive spectral
+   abscissa $\delta \le \mathrm{Re}(z)$ for all $z \in \sigma_{\mathbb{C}}(A_{\mathbb{C}})$
+   ($\delta > 0$), then there exist $\gamma > 0$ and $p > 0$ such that for all integers
+   $1 \le i \le k$,
    $$\left\|\prod_{j=i+1}^k \Bigl(I - \frac{1}{j} A\Bigr)\right\|
      \le \gamma \left(\frac{i + 1}{k + 1}\right)^p.$$
-2. **Asymptotic vanishing of the full product (`\ref{ine}`)**:
+2. **Asymptotic vanishing of the full product (Eq. (10), `articlef.tex:408-413`)**:
    $\lim_{k \to \infty} \left\|\prod_{j=1}^k (I - j^{-1} A)\right\| = 0$.
-3. **Lemma 2 (`\ref{h'}`)**: lowering the exponent $p$ into $(0, 1/2)$ (which preserves Lemma 1
-   because $(i + 1)/(k + 1) \in (0, 1]$) ensures $2 - 2p > 1$, so the weighted squared sum
-   satisfies
+3. **Lemma 2 (Eq. (11), `articlef.tex:416-424`)**: lowering the exponent $p$ into $(0, 1/2)$
+   (which preserves Lemma 1 because $(i + 1)/(k + 1) \in (0, 1]$) ensures $2 - 2p > 1$, so the
+   weighted squared sum satisfies
    $$\sum_{i=1}^k \left\|\prod_{j=i+1}^k \Bigl(I - \frac{1}{j} A\Bigr) \frac{1}{i}\right\|^2
      \le C \frac{\gamma^2}{(k + 1)^{2p}}$$
    for all $k \ge 1$ with a finite positive constant $C > 0$.
 
 ## Main declarations
 
-- `Papers.arxiv_2210_02536.eulerProduct_norm_le_of_spectralAbscissa_pos`: Lemma 1 (`\ref{ee}`).
+- `Papers.arxiv_2210_02536.eulerProduct_norm_le_of_spectralAbscissa_pos`: Lemma 1 (Eq. (7)).
 - `Papers.arxiv_2210_02536.eulerProduct_norm_le_of_le_exponent`: exponent reduction into
   $(0, 1/2)$.
-- `Papers.arxiv_2210_02536.tendsto_eulerProduct_zero_norm_zero`: asymptotic vanishing
-  (`\ref{ine}`).
-- `Papers.arxiv_2210_02536.sum_eulerProduct_div_sq_le`: Lemma 2 (`\ref{h'}`).
+- `Papers.arxiv_2210_02536.tendsto_eulerProduct_zero_norm_zero`: asymptotic vanishing (Eq. (10)).
+- `Papers.arxiv_2210_02536.sum_eulerProduct_div_sq_le`: Lemma 2 (Eq. (11)).
 
 ## Source correspondence
 
 Corresponds to `articlef.tex` (`arXiv:2210.02536v1`), Section 2:
-- Lemma 1 (`\label{ee}`, lines 354–404): `eulerProduct_norm_le_of_spectralAbscissa_pos`.
-- Equation `\label{ine}` (lines 407–413): `tendsto_eulerProduct_zero_norm_zero`.
-- Lemma 2 (`\label{h'}`, lines 416–483): `sum_eulerProduct_div_sq_le`.
+- Lemma 1 (Eq. (7), `articlef.tex:354-404`): `eulerProduct_norm_le_of_spectralAbscissa_pos`.
+- Eq. (10) (`articlef.tex:407-413`): `tendsto_eulerProduct_zero_norm_zero`.
+- Lemma 2 (Eq. (11), `articlef.tex:416-483`): `sum_eulerProduct_div_sq_le`.
 
 ## Formalization Notes
 
-None (see `README.md#formalization-notes` for Corollary 1 `\ref{vcon}`).
+None (see `README.md#formalization-notes` for Corollary 1 Eq. (23) and Lemma 2 exponent range).
 -/
 
 public section
@@ -68,8 +68,8 @@ section PreliminaryDecay
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- **Lemma 1 (`\ref{ee}`):** if $A \in \mathcal{B}(E)$ has complexified spectrum strictly in the
-open right half-plane ($\delta \le \mathrm{Re}(z)$ for all
+/-- **Lemma 1 (Eq. (7), `articlef.tex:354-364`):** if $A \in \mathcal{B}(E)$ has complexified
+spectrum strictly in the open right half-plane ($\delta \le \mathrm{Re}(z)$ for all
 $z \in \sigma_{\mathbb{C}}(A_{\mathbb{C}})$ with $\delta > 0$), then there exist $\gamma > 0$ and
 $p > 0$ such that for all $1 \le i \le k$,
 $$\|\mathrm{eulerProd}(A, i, k)\| \le \gamma \left(\frac{i + 1}{k + 1}\right)^p.$$ -/
@@ -102,8 +102,9 @@ theorem eulerProduct_norm_le_of_le_exponent
     exact add_le_add_left (Nat.cast_le.mpr hik) 1
   exact Real.rpow_le_rpow_of_exponent_ge hratio_pos hratio_le hpp₀
 
-/-- **Asymptotic vanishing (`\ref{ine}`):** under positive spectral abscissa, the full Euler
-product $\prod_{j=1}^k (I - j^{-1} A)$ converges to $0$ in operator norm as $k \to \infty$. -/
+/-- **Asymptotic vanishing (Eq. (10), `articlef.tex:408-413`):** under positive spectral abscissa,
+the full Euler product $\prod_{j=1}^k (I - j^{-1} A)$ converges to $0$ in operator norm as
+$k \to \infty$. -/
 theorem tendsto_eulerProduct_zero_norm_zero
     [CompleteSpace E] {A : E →L[ℝ] E} {δ : ℝ} (hδ : 0 < δ)
     (hspec : ∀ z ∈ spectrum ℂ A.complexify, δ ≤ z.re) :
@@ -139,9 +140,9 @@ theorem tendsto_eulerProduct_zero_norm_zero
           dsimp [C₀]
           ring
 
-/-- **Lemma 2 (`\ref{h'}`):** under the spectral abscissa hypothesis of Lemma 1, there exist
-$\gamma > 0$, $p \in (0, 1/2)$ (hence $p > 0$), and $C > 0$ such that both Lemma 1 holds with
-$(\gamma, p)$ and for every $k \ge 1$,
+/-- **Lemma 2 (Eq. (11), `articlef.tex:416-424`):** under the spectral abscissa hypothesis of
+Lemma 1, there exist $\gamma > 0$, $p \in (0, 1/2)$ (hence $p > 0$), and $C > 0$ such that both
+Lemma 1 holds with $(\gamma, p)$ and for every $k \ge 1$,
 $$\sum_{i=1}^k \left\|i^{-1} \prod_{j=i+1}^k \Bigl(I - \frac{1}{j} A\Bigr)\right\|^2
   \le C \frac{\gamma^2}{(k + 1)^{2p}}.$$ -/
 theorem sum_eulerProduct_div_sq_le

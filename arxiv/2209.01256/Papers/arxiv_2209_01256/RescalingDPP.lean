@@ -39,7 +39,7 @@ and 550–553) under standard Lean axioms.
   translation equivariance along $\mathbf{1} \in \mathbb{R}^K$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -59,7 +59,7 @@ section RescalingAndDPP
 
 /-- Parabolic rescaled game value $u^T(s, m) = T^{-1/2} v_T(\lceil s T \rceil, m^{*\sqrt{T}})$.
 -/
-def rescaledValueFun {K : ℕ} (T : ℕ) (s : ℝ)
+@[expose] def rescaledValueFun {K : ℕ} (T : ℕ) (s : ℝ)
     (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) : ℝ :=
   (Real.sqrt T)⁻¹ * valueGame T (Nat.ceil (s * T)) (scaleMeasure m (Real.sqrt T))
 
@@ -86,7 +86,8 @@ lemma valueGame_eq_sqrt_mul_rescaledValueFun {K T : ℕ} (hT : 0 < T) (s : ℝ)
   rw [rescaledValueFun_def, scaleMeasure_mul, mul_inv_cancel₀ hsqrt, scaleMeasure_one,
     ← mul_assoc, mul_inv_cancel₀ hsqrt, one_mul]
 
-private lemma valueFun_zero_eq {K : ℕ} (m : Prob K) :
+private lemma valueFun_zero_eq {K : ℕ} (m : Prob K)
+    (hm : Integrable (maxCoord (K := K)) (m : Meas K)) :
     valueFun 0 m = ∫ x, maxCoord x ∂(m : Meas K) := by
   let β₀ : ForecasterStrategy K 0 := fun s ↦ s.elim0
   let α₀ : AdvStrategy K 0 := fun s ↦ s.elim0
@@ -95,7 +96,7 @@ private lemma valueFun_zero_eq {K : ℕ} (m : Prob K) :
         ∫ x, maxCoord x ∂(m : Meas K) := fun β ↦ by
     apply le_antisymm
     · refine csSup_le ⟨_, ⟨α₀, rfl⟩⟩ ?_; rintro _ ⟨α, rfl⟩; simp [regret_zero]
-    · exact (regret_zero m α₀ β).symm.le.trans (le_csSup (bddAbove_regret 0 m β) ⟨α₀, rfl⟩)
+    · exact (regret_zero m α₀ β).symm.le.trans (le_csSup (bddAbove_regret 0 m hm β) ⟨α₀, rfl⟩)
   change sInf (Set.range fun β : ForecasterStrategy K 0 ↦
     sSup (Set.range fun α : AdvStrategy K 0 ↦ regret 0 m α β)) = _
   simp_rw [hsup]
@@ -103,20 +104,28 @@ private lemma valueFun_zero_eq {K : ℕ} (m : Prob K) :
   · exact csInf_le ⟨_, by rintro _ ⟨β, rfl⟩; exact le_rfl⟩ ⟨β₀, rfl⟩
   · exact le_csInf ⟨_, ⟨β₀, rfl⟩⟩ (by rintro _ ⟨β, rfl⟩; exact le_rfl)
 
-/-- Terminal condition $u^T(1, m) = \int \max_i x^i \, dm$ for $0 < T$. -/
+/-- Terminal condition $u^T(1, m) = \int \max_i x^i \, dm$ for $0 < T$ and `maxCoord`
+integrable under $m$. -/
 lemma rescaledValueFun_one {K T : ℕ} (hT : 0 < T)
-    (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) :
+    (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+    (hm : Integrable (maxCoord (K := K)) (m : Measure (EuclideanSpace ℝ (Fin K)))) :
     rescaledValueFun T 1 m = ∫ x, maxCoord x ∂(m : Measure (EuclideanSpace ℝ (Fin K))) := by
   have hsqrt : Real.sqrt T ≠ 0 := (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hT)).ne'
+  have hm_scale : Integrable (maxCoord (K := K)) (scaleMeasure m (Real.sqrt T) : Meas K) := by
+    rw [toMeasure_scaleMeasure]
+    refine (integrable_map_measure (continuous_maxCoord K).aestronglyMeasurable
+      (continuous_const_smul _).measurable.aemeasurable).mpr ?_
+    simp_rw [Function.comp_def, maxCoord_smul_nonneg _ (Real.sqrt_nonneg T)]
+    exact hm.const_mul _
   rw [rescaledValueFun_def, one_mul, Nat.ceil_natCast]
   change (Real.sqrt T)⁻¹ * valueFun (T - T) (scaleMeasure m (Real.sqrt T)) = _
-  rw [Nat.sub_self, valueFun_zero_eq,
+  rw [Nat.sub_self, valueFun_zero_eq _ hm_scale,
     integral_scaleMeasure _ _ (continuous_maxCoord K).aestronglyMeasurable]
   simp_rw [maxCoord_smul_nonneg _ (Real.sqrt_nonneg _)]
   rw [integral_const_mul, ← mul_assoc, inv_mul_cancel₀ hsqrt, one_mul]
 
 /-- Scaled Bayesian update $A^{a, m}_{y, \sqrt{T}}$ at horizon $T$. -/
-def rescaledUpdate {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
+@[expose] def rescaledUpdate {K : ℕ} (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K)))
     (a : AdvDist K) (y : Signal K) (T : ℕ) :
     ProbabilityMeasure (EuclideanSpace ℝ (Fin K)) :=
   scaleMeasure (updateBelief (scaleMeasure m (Real.sqrt T)) a y) ((Real.sqrt T)⁻¹)
@@ -486,6 +495,7 @@ theorem rescaledValueFun_dpp {K T : ℕ} (hK : 0 < K) (hT : 0 < T) {s : ℝ}
       refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr hsqrt_pos.le)
       have hsub := abs_valueFun_sub_le hK (T - (t + 1))
         (updateBelief (scaleMeasure m (Real.sqrt T)) a y)
+        (integrable_maxCoord_updateBelief hm_scale a y)
       have hint_abs := abs_integral_maxCoord_updateBelief_le (scaleMeasure m (Real.sqrt T))
         hm_scale.abs a y
       have htri := abs_sub_le
@@ -631,7 +641,8 @@ theorem valueFun_shift {K : ℕ} (hK : 0 < K) (n : ℕ)
       (α : AdvStrategy K n) (β : ForecasterStrategy K n),
       regret n (shiftMeasure m₀ (d • onesVec K)) (reanchorAdv' m₀ α) (reanchorForecaster' m₀ β) =
         regret n m₀ α β + d := fun m₀ hm₀ d α β ↦ by
-    rw [regret_eq_sum_pathWeight, regret_eq_sum_pathWeight]
+    rw [regret_eq_sum_pathWeight n _ ((integrable_maxCoord_shiftMeasure_iff m₀ _).mpr hm₀),
+      regret_eq_sum_pathWeight n m₀ hm₀]
     have hsum_c : ∑ p : Fin n → Fin K × Finset (Fin K), pathWeight m₀ α β p * d = d := by
       rw [← Finset.sum_mul, sum_pathWeight_eq_one, one_mul]
     calc ∑ p, pathWeight (shiftMeasure m₀ (d • onesVec K)) (reanchorAdv' m₀ α)
@@ -664,7 +675,7 @@ theorem valueFun_shift {K : ℕ} (hK : 0 < K) (n : ℕ)
         have hinf : valueFun n m₁ ≤
             sSup (Set.range fun α' : AdvStrategy K n ↦
               regret n m₁ α' (reanchorForecaster' m₀ β)) :=
-          csInf_le (bddBelow_sup_regret n m₁) ⟨reanchorForecaster' m₀ β, rfl⟩
+          csInf_le (bddBelow_sup_regret n m₁ hm₁) ⟨reanchorForecaster' m₀ β, rfl⟩
         refine hinf.trans (csSup_le ⟨_, ⟨reanchorAdv' m₀ (fun _ ↦ ⟨fun _ ↦ diracAdv ∅,
           measurable_const⟩), rfl⟩⟩ ?_)
         rintro _ ⟨α', rfl⟩
@@ -673,7 +684,7 @@ theorem valueFun_shift {K : ℕ} (hK : 0 < K) (n : ℕ)
         have heq_f : regret n m₀ (reanchorAdv' m₁ α') (reanchorForecaster' m₁
             (reanchorForecaster' m₀ β)) =
             regret n m₀ (reanchorAdv' m₁ α') β := by
-          rw [regret_eq_sum_pathWeight, regret_eq_sum_pathWeight]
+          rw [regret_eq_sum_pathWeight n m₀ hm₀, regret_eq_sum_pathWeight n m₀ hm₀]
           exact Finset.sum_congr rfl fun p _ ↦ by
             congr 1; rw [pathWeight_def, pathWeight_def]
             refine Finset.prod_congr rfl fun s _ ↦ ?_
@@ -682,7 +693,7 @@ theorem valueFun_shift {K : ℕ} (hK : 0 < K) (n : ℕ)
                 pathHistory m₀ (reanchorAdv' m₁ α') p s.1 s.isLt.le :=
               Prod.ext hfst.symm rfl
             dsimp only [reanchorForecaster']; rw [hpair]
-        have hsup := le_csSup (bddAbove_regret n m₀ β) ⟨reanchorAdv' m₁ α', rfl⟩
+        have hsup := le_csSup (bddAbove_regret n m₀ hm₀ β) ⟨reanchorAdv' m₁ α', rfl⟩
         linarith
     have hle_sub : valueFun n m₁ - d ≤ valueFun n m₀ := by
       refine le_csInf ⟨_, ⟨fun _ ↦ ⟨fun _ ↦ diracForecaster ⟨0, hK⟩, measurable_const⟩, rfl⟩⟩ ?_

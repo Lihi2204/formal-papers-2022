@@ -53,7 +53,7 @@ subtypes for Hunter Waldron, *Bijective Approaches for Schmidt-Type Theorems*
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14586
 
@@ -90,15 +90,15 @@ def equivStrictPartition (n : ℕ) :
 /-- Coercion of `equivStrictPartition n μ` to `Nat.Partition n`. -/
 theorem equivStrictPartition_apply_coe (n : ℕ)
     (μ : { μ : _root_.YoungDiagram // μ.card = n ∧ μ.IsStrictPartition }) :
-    (equivStrictPartition n μ).1 = μ.1.toPartition μ.2.1 := rfl
+    (equivStrictPartition n μ).1 = μ.1.toPartition μ.2.1 := by rfl
 
 @[simp] theorem equivStrictPartition_apply_parts (n : ℕ)
     (μ : { μ : _root_.YoungDiagram // μ.card = n ∧ μ.IsStrictPartition }) :
-    (equivStrictPartition n μ).1.parts = μ.1.rowLens := rfl
+    (equivStrictPartition n μ).1.parts = μ.1.rowLens := by rfl
 
 /-- Coercion of `(equivStrictPartition n).symm p` to `YoungDiagram`. -/
 theorem equivStrictPartition_symm_apply_coe (n : ℕ) (p : Nat.Partition.distincts n) :
-    ((equivStrictPartition n).symm p).1 = ofPartition p.1 := rfl
+    ((equivStrictPartition n).symm p).1 = ofPartition p.1 := by rfl
 
 @[simp] theorem rowLen_equivStrictPartition_symm (n : ℕ) (p : Nat.Partition.distincts n)
     (i : ℕ) : ((equivStrictPartition n).symm p).1.rowLen i =
@@ -109,7 +109,7 @@ def IsOddPartition (μ : _root_.YoungDiagram) : Prop := ∀ i : ℕ, 0 < μ.rowL
 
 /-- Definitional unfolding of `IsOddPartition`. -/
 theorem isOddPartition_def (μ : _root_.YoungDiagram) :
-    IsOddPartition μ = (∀ i : ℕ, 0 < μ.rowLen i → Odd (μ.rowLen i)) := rfl
+    IsOddPartition μ = (∀ i : ℕ, 0 < μ.rowLen i → Odd (μ.rowLen i)) := by rfl
 
 @[simp, grind =] theorem isOddPartition_iff {μ : _root_.YoungDiagram} :
     IsOddPartition μ ↔ ∀ i : ℕ, 0 < μ.rowLen i → Odd (μ.rowLen i) := Iff.rfl
@@ -173,15 +173,15 @@ def equivOddPartition (n : ℕ) :
 /-- Coercion of `equivOddPartition n μ` to `Nat.Partition n`. -/
 theorem equivOddPartition_apply_coe (n : ℕ)
     (μ : { μ : _root_.YoungDiagram // μ.card = n ∧ IsOddPartition μ }) :
-    (equivOddPartition n μ).1 = μ.1.toPartition μ.2.1 := rfl
+    (equivOddPartition n μ).1 = μ.1.toPartition μ.2.1 := by rfl
 
 @[simp] theorem equivOddPartition_apply_parts (n : ℕ)
     (μ : { μ : _root_.YoungDiagram // μ.card = n ∧ IsOddPartition μ }) :
-    (equivOddPartition n μ).1.parts = μ.1.rowLens := rfl
+    (equivOddPartition n μ).1.parts = μ.1.rowLens := by rfl
 
 /-- Coercion of `(equivOddPartition n).symm p` to `YoungDiagram`. -/
 theorem equivOddPartition_symm_apply_coe (n : ℕ) (p : Nat.Partition.odds n) :
-    ((equivOddPartition n).symm p).1 = ofPartition p.1 := rfl
+    ((equivOddPartition n).symm p).1 = ofPartition p.1 := by rfl
 
 @[simp] theorem rowLen_equivOddPartition_symm (n : ℕ) (p : Nat.Partition.odds n) (i : ℕ) :
     ((equivOddPartition n).symm p).1.rowLen i = (p.1.parts.sort (· ≥ ·)).getD i 0 :=
@@ -193,7 +193,7 @@ def shiftLeft (μ : _root_.YoungDiagram) : _root_.YoungDiagram :=
 
 /-- Definitional unfolding of `shiftLeft`. -/
 theorem shiftLeft_def (μ : _root_.YoungDiagram) :
-    shiftLeft μ = μ.transpose.eraseFirstRow.transpose := rfl
+    shiftLeft μ = μ.transpose.eraseFirstRow.transpose := by rfl
 
 @[simp, grind =] theorem mem_shiftLeft {μ : _root_.YoungDiagram} {c : ℕ × ℕ} :
     c ∈ shiftLeft μ ↔ (c.1, c.2 + 1) ∈ μ := by
@@ -268,7 +268,7 @@ def schmidtWeight (t r : ℕ) (μ : _root_.YoungDiagram) : ℕ :=
 
 /-- Definitional unfolding of `schmidtWeight`. -/
 theorem schmidtWeight_def (t r : ℕ) (μ : _root_.YoungDiagram) :
-    schmidtWeight t r μ = ∑ k ∈ Finset.range (μ.colLen 0), μ.rowLen (k * t + (r - 1)) := rfl
+    schmidtWeight t r μ = ∑ k ∈ Finset.range (μ.colLen 0), μ.rowLen (k * t + (r - 1)) := by rfl
 
 @[simp] theorem schmidtWeight_bot (t r : ℕ) : schmidtWeight t r (⊥ : _root_.YoungDiagram) = 0 := by
   simp [schmidtWeight_def]

@@ -70,46 +70,46 @@ generating series, and real $\lambda \to 0$ limits.
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2202.04819`):
-- Section 1, Eq.  (line 124):
+Source file: `main.tex` (`arXiv:2202.04819v1`):
+- Section 1, Eq. `(4)` (line 124):
   `degenerateDescFactorial_eq_sum_degStirlingSecond`.
-- Section 1, Eq.  (line 129):
+- Section 1, Eq. `(5)` (line 129):
   `degenerateDescFactorial_add_nat_eq_sum_degRStirlingSecond`.
-- Section 1, Eq.  (line 133) and Section 2, Eq.  (lines 164–166):
+- Section 1, Eq. `(6)` (line 133) and Section 2, Eq. `(11)` (lines 164–166):
   `inv_factorial_mul_degExp_sub_one_pow`,
   `inv_factorial_mul_degExp_sub_one_pow_eq_sum`,
   `coeff_inv_factorial_mul_degExp_sub_one_pow`.
-- Section 1, Eq.  (line 137) and Section 2, Eq.  (line 174):
+- Section 1, Eq. `(7)` (line 137) and Section 2, Eq. `(13)` (line 174):
   `degExp_nat_mul_inv_factorial_degExp_sub_one_pow`,
   `degExp_nat_mul_inv_factorial_degExp_sub_one_pow_eq_sum`,
   `coeff_degExp_nat_mul_inv_factorial_degExp_sub_one_pow`.
 - Section 1, classical $\lambda \to 0$ limits (line 139):
   `Real.tendsto_degStirlingSecond_zero`,
   `Real.tendsto_degRStirlingSecond_zero`.
-- Section 2, Eq.  (line 170):
+- Section 2, Eq. `(12)` (line 170):
   `degStirlingSecond_eq_inv_factorial_mul_sum`.
-- Section 2, Eq.  (line 178):
+- Section 2, Eq. `(14)` (line 178):
   `degRStirlingSecond_eq_inv_factorial_mul_sum`.
-- Section 2, Eq.  (line 214):
+- Section 2, Eq. `(22)` (line 214):
   `fwdDiff_iter_eq_sum_shift_ring`.
-- Section 2, Eq.  (line 218):
+- Section 2, Eq. `(23)` (line 218):
   `fwdDiff_iter_degenerateDescFactorial_zero`,
   `fwdDiff_iter_degenerateDescFactorial_zero_eq_sum`.
-- Section 2, Eq.  (line 262):
+- Section 2, Eq. `(30)` (line 262):
   `fwdDiff_iter_degenerateDescFactorial_nat`,
   `fwdDiff_iter_degenerateDescFactorial_nat_eq_sum`.
 - Section 2, Theorem 5 (lines 278–284) and alternative proof (line 301):
   `sum_choose_neg_one_pow_degenerateDescFactorial_add_nat`,
   `sum_choose_neg_one_pow_degenerateDescFactorial_add_nat_eq_fwdDiff`.
-- Section 2, Eq.  (line 287):
+- Section 2, Eq. `(32)` (line 287):
   `degRStirlingSecond_eq_sum_choose`.
-- Section 2, Eq.  (line 305):
+- Section 2, Eq. `(34-1)` (line 305):
   `inv_factorial_mul_degExp_sub_one_pow_mul_degExp`,
   `coeff_inv_factorial_mul_degExp_sub_one_pow_mul_degExp`.
-- Section 2, Eq.  (lines 310–311):
+- Section 2, Eq. `(35)` (lines 310–311):
   `degStirlingPoly_eq_sum_choose`,
   `degStirlingPoly_eq_inv_factorial_mul_sum`.
-- Section 2, Eq.  (line 337):
+- Section 2, Eq. `(39)` (line 337):
   `fwdDiff_iter_degenerateDescFactorial`,
   `fwdDiff_iter_degenerateDescFactorial_eq_sum`.
 
@@ -118,7 +118,7 @@ Source file: `main.tex` (`arXiv:2202.04819`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_04819
 
@@ -158,19 +158,19 @@ theorem degStirlingPoly_def (lam x : A) (n k : ℕ) :
   cases n <;> cases k <;> rfl
 
 /-- Base value $S_{2,\lambda}(0, 0 \mid x) = 1$. -/
-theorem degStirlingPoly_zero_zero (lam x : A) : degStirlingPoly lam x 0 0 = 1 :=
+theorem degStirlingPoly_zero_zero (lam x : A) : degStirlingPoly lam x 0 0 = 1 := by
   rfl
 
 /-- Boundary vanishing $S_{2,\lambda}(0, k + 1 \mid x) = 0$. -/
 @[simp, grind =]
 theorem degStirlingPoly_zero_succ (lam x : A) (k : ℕ) :
-    degStirlingPoly lam x 0 (k + 1) = 0 :=
+    degStirlingPoly lam x 0 (k + 1) = 0 := by
   rfl
 
 /-- Zero-column recurrence
 $S_{2,\lambda}(n + 1, 0 \mid x) = (x - n\lambda)\, S_{2,\lambda}(n, 0 \mid x)$. -/
 theorem degStirlingPoly_succ_zero (lam x : A) (n : ℕ) :
-    degStirlingPoly lam x (n + 1) 0 = (x - (n : A) * lam) * degStirlingPoly lam x n 0 :=
+    degStirlingPoly lam x (n + 1) 0 = (x - (n : A) * lam) * degStirlingPoly lam x n 0 := by
   rfl
 
 /-- Triangular recurrence
@@ -179,7 +179,7 @@ $S_{2,\lambda}(n + 1, k + 1 \mid x) = (k + 1 + x - n\lambda)\, S_{2,\lambda}(n, 
 theorem degStirlingPoly_succ_succ (lam x : A) (n k : ℕ) :
     degStirlingPoly lam x (n + 1) (k + 1) =
       ((k + 1 : A) + x - (n : A) * lam) * degStirlingPoly lam x n (k + 1) +
-        degStirlingPoly lam x n k :=
+        degStirlingPoly lam x n k := by
   rfl
 
 /-- Degenerate Stirling polynomials of the second kind vanish above the diagonal ($n < k$). -/
@@ -231,7 +231,7 @@ def degStirlingSecond (lam : A) (n k : ℕ) : A :=
 
 /-- Unfolding identity for `DegenerateBernoulli.degStirlingSecond`. -/
 theorem degStirlingSecond_def (lam : A) (n k : ℕ) :
-    degStirlingSecond lam n k = degStirlingPoly lam 0 n k :=
+    degStirlingSecond lam n k = degStirlingPoly lam 0 n k := by
   rfl
 
 /-- Base value $S_{2,\lambda}(0, 0) = 1$. -/
@@ -240,7 +240,7 @@ theorem degStirlingSecond_zero_zero (lam : A) : degStirlingSecond lam 0 0 = 1 :=
 
 /-- Boundary vanishing $S_{2,\lambda}(0, k + 1) = 0$. -/
 @[simp, grind =]
-theorem degStirlingSecond_zero_succ (lam : A) (k : ℕ) : degStirlingSecond lam 0 (k + 1) = 0 :=
+theorem degStirlingSecond_zero_succ (lam : A) (k : ℕ) : degStirlingSecond lam 0 (k + 1) = 0 := by
   rfl
 
 /-- Boundary vanishing $S_{2,\lambda}(n + 1, 0) = 0$. -/
@@ -317,17 +317,17 @@ theorem rStirlingSecond_def (r n k : ℕ) :
   cases n <;> cases k <;> rfl
 
 /-- Base value $S_2^{(r)}(0, 0) = \delta_{r, 0}$. -/
-theorem rStirlingSecond_zero_zero (r : ℕ) : rStirlingSecond r 0 0 = if r = 0 then 1 else 0 :=
+theorem rStirlingSecond_zero_zero (r : ℕ) : rStirlingSecond r 0 0 = if r = 0 then 1 else 0 := by
   rfl
 
 /-- Boundary vanishing $S_2^{(r)}(0, k + 1) = 0$. -/
 @[simp, grind =]
-theorem rStirlingSecond_zero_succ (r k : ℕ) : rStirlingSecond r 0 (k + 1) = 0 :=
+theorem rStirlingSecond_zero_succ (r k : ℕ) : rStirlingSecond r 0 (k + 1) = 0 := by
   rfl
 
 /-- Boundary vanishing $S_2^{(r)}(n + 1, 0) = 0$. -/
 @[simp, grind =]
-theorem rStirlingSecond_succ_zero (r n : ℕ) : rStirlingSecond r (n + 1) 0 = 0 :=
+theorem rStirlingSecond_succ_zero (r n : ℕ) : rStirlingSecond r (n + 1) 0 = 0 := by
   rfl
 
 /-- Step recurrence for `DegenerateBernoulli.rStirlingSecond` at $(n + 1, k + 1)$. -/
@@ -335,7 +335,7 @@ theorem rStirlingSecond_succ_succ (r n k : ℕ) :
     rStirlingSecond r (n + 1) (k + 1) =
       if n + 1 < r ∨ k + 1 < r then 0
       else if n + 1 = r then if k + 1 = r then 1 else 0
-      else (k + 1) * rStirlingSecond r n (k + 1) + rStirlingSecond r n k :=
+      else (k + 1) * rStirlingSecond r n (k + 1) + rStirlingSecond r n k := by
   rfl
 
 /-- Vanishing of $S_2^{(r)}(n, k)$ when $n < r$. -/
@@ -449,7 +449,7 @@ def degRStirlingSecond (lam : A) (r n k : ℕ) : A :=
 /-- Unfolding identity for `DegenerateBernoulli.degRStirlingSecond`. -/
 theorem degRStirlingSecond_def (lam : A) (r n k : ℕ) :
     degRStirlingSecond lam r n k =
-      if n < r ∨ k < r then 0 else degStirlingPoly lam (r : A) (n - r) (k - r) :=
+      if n < r ∨ k < r then 0 else degStirlingPoly lam (r : A) (n - r) (k - r) := by
   rfl
 
 /-- Shifted evaluation $S_{2,\lambda}^{(r)}(n + r, k + r) = S_{2,\lambda}(n, k \mid r)$. -/

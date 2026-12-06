@@ -45,9 +45,9 @@ throughout Sections 1, 5, and 6 of *The Binary Two-Up Sequence* (`arXiv:2209.041
 ## Source correspondence
 
 * `A354169_11.tex` (`arXiv:2209.04108v1`):
-  * Section 1, Notation & `\label{Eqmu}` (lines 259–275): `IsTwoOrThreeTwoPow`, `muSeq`,
+  * Section 1, Notation & Eq. (1) (lines 259–275): `IsTwoOrThreeTwoPow`, `muSeq`,
     `muSeq_initial_values`, `twoPowPair`, `expListSum`, `expListLt`.
-  * Section 5, `\label{Sec5}` (lines 1015–1064): `muSeq_two_mul`, `muSeq_two_mul_add_one`,
+  * Section 5 (lines 1015–1064): `muSeq_two_mul`, `muSeq_two_mul_add_one`,
     `muSeq_add_two`, `muSeq_add_four`, `muSeq_add_four_add_two_pow`.
 -/
 

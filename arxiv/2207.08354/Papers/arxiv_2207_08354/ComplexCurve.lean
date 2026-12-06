@@ -51,7 +51,7 @@ Bicomplex Valued Function along Hyperbolic Curve* (`arXiv:2207.08354v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,7 +61,7 @@ open Filter MeasureTheory Set Topology
 open scoped ENNReal ContDiff
 
 /-- The complex line integral `∫_γ f dz = ∫_a^b (f ∘ γ) dγ` of `f : ℂ → ℂ` along `γ : ℝ → ℂ`. -/
-def complexLineIntegral (f : ℂ → ℂ) (γ : ℝ → ℂ) (a b : ℝ) : ℂ :=
+@[expose] def complexLineIntegral (f : ℂ → ℂ) (γ : ℝ → ℂ) (a b : ℝ) : ℂ :=
   complexStieltjesIntegral (f ∘ γ) γ a b
 
 /-- Unfolding formula for `complexLineIntegral`. -/
@@ -70,7 +70,7 @@ theorem complexLineIntegral_def (f : ℂ → ℂ) (γ : ℝ → ℂ) (a b : ℝ)
 
 /-- The complex arclength integral `∫_γ f |dz| = ∫_a^b f(γ(t)) dv_γ(t)` with respect to the
 cumulative arclength `t ↦ (variationOnFromTo γ (Set.Icc a b) a t : ℂ)`. -/
-def complexArclengthIntegral (f : ℂ → ℂ) (γ : ℝ → ℂ) (a b : ℝ) : ℂ :=
+@[expose] def complexArclengthIntegral (f : ℂ → ℂ) (γ : ℝ → ℂ) (a b : ℝ) : ℂ :=
   complexStieltjesIntegral (f ∘ γ) (fun t ↦ (variationOnFromTo γ (Set.Icc a b) a t : ℂ)) a b
 
 /-- Unfolding formula for `complexArclengthIntegral`. -/
@@ -361,11 +361,12 @@ theorem complexLineIntegral_neg_param {f : ℂ → ℂ} {γ : ℝ → ℂ} {a b 
       rw [RealPartition.mesh_lt_iff]; intro j
       obtain ⟨k, rfl⟩ := Fin.rev_surjective j
       rw [hP'_sub]; exact P.mesh_lt_iff.mp hP k
-    have hτ' : IsValidTag P' τ' := fun j ↦ by
+    have hτ' : IsValidTag P' τ' := (isValidTag_iff P' τ').mpr fun j ↦ by
       obtain ⟨k, rfl⟩ := Fin.rev_surjective j
       dsimp [P', τ']
       rw [Fin.rev_castSucc, Fin.rev_succ, k.rev_rev]
-      exact ⟨neg_le_neg (hτ k).2, neg_le_neg (hτ k).1⟩
+      exact ⟨neg_le_neg ((isValidTag_iff P τ).mp hτ k).2,
+        neg_le_neg ((isValidTag_iff P τ).mp hτ k).1⟩
     have hsum_neg : realStieltjesSum (f ∘ fun t ↦ γ (-t)) (fun t ↦ γ (-t)) P τ =
         - realStieltjesSum (f ∘ γ) γ P' τ' := by
       rw [realStieltjesSum_def, realStieltjesSum_def, ← Finset.sum_neg_distrib,
@@ -685,6 +686,8 @@ theorem complexLineIntegral_eq_zero_of_closed {F f : ℂ → ℂ} {U : Set ℂ} 
     (hγU : γ '' Set.Icc a b ⊆ U) :
     complexLineIntegral f γ a b = 0 := by
   rw [complexLineIntegral_eq_sub_of_hasDerivAt hab hU hF hf hγ_cont hγ_bv hγU, hclosed, sub_self]
+
+attribute [nolint defsWithUnderscore] complexLineIntegral complexArclengthIntegral
 
 end Papers.arxiv_2207_08354
 

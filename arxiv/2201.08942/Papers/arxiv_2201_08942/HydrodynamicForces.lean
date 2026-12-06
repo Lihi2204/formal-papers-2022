@@ -28,7 +28,9 @@ Converters* (`arXiv:2201.08942v2`, `bare_jrnl_new_sample4.tex`).
   `ptoGenForce_eq_sumElim`, `ptoPower`, `ptoPower_nonneg`, `ptoHarvestedEnergy`,
   `ptoHarvestedEnergy_nonneg`, `ptoHarvestedEnergy_pos_of_continuousOn`.
 - **Subsection 4.2.3 (Nodal buoyant/hydrodynamic forces & axisymmetric generalized force)**:
-  `nodalBuoyantForce`, `nodalHydroMag`, `nodalHydroForce`, `surfacePointPos`,
+  `nodalBuoyantForce`, `nodalBuoyantForce_eq_nodalHydroForce_zero_wave`,
+  `nodalBuoyantForce_trans_two_eq_archimedes`, `printedEq68BuoyantForce`,
+  `printed_eq68_buoyancy_points_downward`, `nodalHydroMag`, `nodalHydroForce`, `surfacePointPos`,
   `surfacePointJacobian`, `axisymmetricNormal`, `pointGenForce_nodalHydro_trans_zero`,
   `pointGenForce_nodalHydro_trans_one`, `pointGenForce_nodalHydro_trans_two`,
   `pointGenForce_nodalHydro_rot`, `pointGenForce_nodalHydro_modal`,
@@ -42,13 +44,16 @@ Converters* (`arXiv:2201.08942v2`, `bare_jrnl_new_sample4.tex`).
 From `bare_jrnl_new_sample4.tex` (`arXiv:2201.08942v2`):
 - Eqs. (91)–(94): `virtualWorkGenForce`, `pointGenForce`, `comPos`, `comPosJacobian`, `ptoForce`,
   `ptoGenForce`, `ptoGenForce_eq_sumElim`, `ptoPower`, `ptoHarvestedEnergy`.
-- Eq. (95): `nodalBuoyantForce`.
+- Eq. (95) (`bare_jrnl_new_sample4.tex:648`, repaired sign matching
+  `bare_jrnl_new_sample4.tex:736`): `nodalBuoyantForce`,
+  `nodalBuoyantForce_eq_nodalHydroForce_zero_wave`, `nodalBuoyantForce_trans_two_eq_archimedes`,
+  `printedEq68BuoyantForce`, `printed_eq68_buoyancy_points_downward`.
 - Eqs. (109)–(112): `nodalHydroMag`, `nodalHydroForce`, `surfacePointPos`, `surfacePointJacobian`,
   `hydroGenForce`, `hydroGenForce_eq_virtualWorkGenForce`, `printedEq81ThirdComp`,
   `printed_eq81_buoyancy_points_downward`, `hydroGenForce_trans_two_eq_archimedes_at_zero_wave`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08942
 
@@ -62,19 +67,20 @@ def virtualWorkGenForce {ι QIdx : Type*} [Fintype ι] (f : ι → Fin 3 → ℝ
 
 theorem virtualWorkGenForce_def {ι QIdx : Type*} [Fintype ι] (f : ι → Fin 3 → ℝ)
     (dr_dq : ι → QIdx → Fin 3 → ℝ) :
-    virtualWorkGenForce f dr_dq = fun j ↦ ∑ i, dotProduct (f i) (dr_dq i j) := rfl
+    virtualWorkGenForce f dr_dq = fun j ↦ ∑ i, dotProduct (f i) (dr_dq i j)  := by rfl
 @[simp, grind =] theorem virtualWorkGenForce_apply {ι QIdx : Type*} [Fintype ι] (f : ι → Fin 3 → ℝ)
     (dr_dq : ι → QIdx → Fin 3 → ℝ) (j : QIdx) :
-    virtualWorkGenForce f dr_dq j = ∑ i, dotProduct (f i) (dr_dq i j) := rfl
+    virtualWorkGenForce f dr_dq j = ∑ i, dotProduct (f i) (dr_dq i j)  := by rfl
 
 /-- Single-point virtual-work generalized force `Q_j = f ⋅ ∂r/∂q_j`. -/
 def pointGenForce {QIdx : Type*} (f : Fin 3 → ℝ) (dr_dq : QIdx → Fin 3 → ℝ) (j : QIdx) : ℝ :=
   dotProduct f (dr_dq j)
 
 theorem pointGenForce_def {QIdx : Type*} (f : Fin 3 → ℝ) (dr_dq : QIdx → Fin 3 → ℝ) :
-    pointGenForce f dr_dq = fun j ↦ dotProduct f (dr_dq j) := rfl
+    pointGenForce f dr_dq = fun j ↦ dotProduct f (dr_dq j)  := by rfl
 @[simp, grind =] theorem pointGenForce_apply {QIdx : Type*} (f : Fin 3 → ℝ)
-    (dr_dq : QIdx → Fin 3 → ℝ) (j : QIdx) : pointGenForce f dr_dq j = dotProduct f (dr_dq j) := rfl
+    (dr_dq : QIdx → Fin 3 → ℝ) (j : QIdx) : pointGenForce f dr_dq j = dotProduct f (dr_dq j)  :=
+  by rfl
 
 /-- Virtual-work generalized force over a singleton index type reduces to
 `pointGenForce`. -/
@@ -86,9 +92,9 @@ theorem virtualWorkGenForce_unique {ι QIdx : Type*} [Fintype ι] [Unique ι]
 def comPos {N : ℕ} (q : GeneralizedCoordIdx N → ℝ) : Fin 3 → ℝ := fun a ↦ q (Sum.inl (Sum.inl a))
 
 theorem comPos_def {N : ℕ} (q : GeneralizedCoordIdx N → ℝ) :
-    comPos q = fun a ↦ q (Sum.inl (Sum.inl a)) := rfl
+    comPos q = fun a ↦ q (Sum.inl (Sum.inl a))  := by rfl
 @[simp, grind =] theorem comPos_apply {N : ℕ} (q : GeneralizedCoordIdx N → ℝ) (a : Fin 3) :
-    comPos q a = q (Sum.inl (Sum.inl a)) := rfl
+    comPos q a = q (Sum.inl (Sum.inl a))  := by rfl
 
 private def comPosCLM (N : ℕ) : (GeneralizedCoordIdx N → ℝ) →L[ℝ] (Fin 3 → ℝ) where
   toFun := comPos
@@ -101,7 +107,7 @@ noncomputable def comPosJacobian (N : ℕ) (j : GeneralizedCoordIdx N) : Fin 3 �
   fderiv ℝ (comPos (N := N)) 0 (Pi.single j 1)
 
 theorem comPosJacobian_def (N : ℕ) (j : GeneralizedCoordIdx N) :
-    comPosJacobian N j = fderiv ℝ (comPos (N := N)) 0 (Pi.single j 1) := rfl
+    comPosJacobian N j = fderiv ℝ (comPos (N := N)) 0 (Pi.single j 1)  := by rfl
 
 /-- The Fréchet directional derivative of `comPos` at any `q` equals
 `comPosJacobian N j`. -/
@@ -134,18 +140,18 @@ theorem fderiv_comPos_apply (N : ℕ) (q : GeneralizedCoordIdx N → ℝ) (j : G
 /-- Passive heave-only Power Take-Off damping force `f^{pto} = -c v_{sa,3} a_3`. -/
 def ptoForce (c : ℝ) (v_sa : Fin 3 → ℝ) : Fin 3 → ℝ := ![0, 0, -c * v_sa 2]
 
-theorem ptoForce_def (c : ℝ) (v_sa : Fin 3 → ℝ) : ptoForce c v_sa = ![0, 0, -c * v_sa 2] := rfl
-@[simp, grind =] theorem ptoForce_zero (c : ℝ) (v_sa : Fin 3 → ℝ) : ptoForce c v_sa 0 = 0 := rfl
-@[simp, grind =] theorem ptoForce_one (c : ℝ) (v_sa : Fin 3 → ℝ) : ptoForce c v_sa 1 = 0 := rfl
+theorem ptoForce_def (c : ℝ) (v_sa : Fin 3 → ℝ) : ptoForce c v_sa = ![0, 0, -c * v_sa 2]  := by rfl
+@[simp, grind =] theorem ptoForce_zero (c : ℝ) (v_sa : Fin 3 → ℝ) : ptoForce c v_sa 0 = 0  := by rfl
+@[simp, grind =] theorem ptoForce_one (c : ℝ) (v_sa : Fin 3 → ℝ) : ptoForce c v_sa 1 = 0  := by rfl
 @[simp, grind =] theorem ptoForce_two (c : ℝ) (v_sa : Fin 3 → ℝ) :
-    ptoForce c v_sa 2 = -c * v_sa 2 := rfl
+    ptoForce c v_sa 2 = -c * v_sa 2  := by rfl
 
 /-- Generalized PTO force vector `Q^{pto}` obtained by virtual work against `comPosJacobian`. -/
 noncomputable def ptoGenForce {N : ℕ} (c : ℝ) (v_sa : Fin 3 → ℝ) : GeneralizedCoordIdx N → ℝ :=
   pointGenForce (ptoForce c v_sa) (comPosJacobian N)
 
 theorem ptoGenForce_def {N : ℕ} (c : ℝ) (v_sa : Fin 3 → ℝ) :
-    ptoGenForce (N := N) c v_sa = pointGenForce (ptoForce c v_sa) (comPosJacobian N) := rfl
+    ptoGenForce (N := N) c v_sa = pointGenForce (ptoForce c v_sa) (comPosJacobian N)  := by rfl
 @[simp, grind =] theorem ptoGenForce_trans_zero {N : ℕ} (c : ℝ) (v_sa : Fin 3 → ℝ) :
     ptoGenForce (N := N) c v_sa (Sum.inl (Sum.inl 0)) = 0 := by
   simp [ptoGenForce, dotProduct, Fin.sum_univ_three]
@@ -173,7 +179,7 @@ theorem ptoGenForce_eq_sumElim {N : ℕ} (c : ℝ) (v_sa : Fin 3 → ℝ) :
 def ptoPower (c : ℝ) (v_sa : Fin 3 → ℝ) : ℝ := -dotProduct (ptoForce c v_sa) v_sa
 
 theorem ptoPower_def (c : ℝ) (v_sa : Fin 3 → ℝ) :
-    ptoPower c v_sa = -dotProduct (ptoForce c v_sa) v_sa := rfl
+    ptoPower c v_sa = -dotProduct (ptoForce c v_sa) v_sa  := by rfl
 @[simp, grind =] theorem ptoPower_eq (c : ℝ) (v_sa : Fin 3 → ℝ) :
     ptoPower c v_sa = c * v_sa 2 ^ 2 := by simp [ptoPower, dotProduct, Fin.sum_univ_three]; ring
 
@@ -186,7 +192,7 @@ noncomputable def ptoHarvestedEnergy (c : ℝ) (v_sa : ℝ → Fin 3 → ℝ) (T
   ∫ t in (0 : ℝ)..T, ptoPower c (v_sa t)
 
 theorem ptoHarvestedEnergy_def (c : ℝ) (v_sa : ℝ → Fin 3 → ℝ) (T : ℝ) :
-    ptoHarvestedEnergy c v_sa T = ∫ t in (0 : ℝ)..T, ptoPower c (v_sa t) := rfl
+    ptoHarvestedEnergy c v_sa T = ∫ t in (0 : ℝ)..T, ptoPower c (v_sa t)  := by rfl
 
 /-- Integral evaluation `ptoHarvestedEnergy c v_sa T = ∫ t in 0..T, c * v_sa t 2 ^ 2`. -/
 theorem ptoHarvestedEnergy_eq (c : ℝ) (v_sa : ℝ → Fin 3 → ℝ) (T : ℝ) :
@@ -213,16 +219,28 @@ end GeneralizedCoordsAndPTO
 
 section HydroGeneralizedForces
 
-/-- Nodal buoyant force vector `f^b_i = (\rho_w V_{s,i} g / \cos(\pi - \psi_i)) \hat{c}_{3,i}`. -/
+/-- Repaired nodal buoyant force vector
+`f^b_i = -(\rho_w V_{s,i} g / \cos(\pi - \psi_i)) \hat{c}_{3,i}` (restoring the inward/upward
+leading minus sign from `f^{hydro}_i` at zero wave excitation). -/
 noncomputable def nodalBuoyantForce (ρ_w V_si g ψ_i : ℝ) (c3_i : Fin 3 → ℝ) : Fin 3 → ℝ :=
-  (ρ_w * V_si * g / Real.cos (Real.pi - ψ_i)) • c3_i
+  (-(ρ_w * V_si * g / Real.cos (Real.pi - ψ_i))) • c3_i
 
 theorem nodalBuoyantForce_def (ρ_w V_si g ψ_i : ℝ) (c3_i : Fin 3 → ℝ) :
     nodalBuoyantForce ρ_w V_si g ψ_i c3_i =
-      (ρ_w * V_si * g / Real.cos (Real.pi - ψ_i)) • c3_i := rfl
+      (-(ρ_w * V_si * g / Real.cos (Real.pi - ψ_i))) • c3_i  := by rfl
 @[simp, grind =] theorem nodalBuoyantForce_apply (ρ_w V_si g ψ_i : ℝ) (c3_i : Fin 3 → ℝ)
     (a : Fin 3) : nodalBuoyantForce ρ_w V_si g ψ_i c3_i a =
-      (ρ_w * V_si * g / Real.cos (Real.pi - ψ_i)) * c3_i a := rfl
+      (-(ρ_w * V_si * g / Real.cos (Real.pi - ψ_i))) * c3_i a  := by rfl
+
+/-- Literal un-negated nodal buoyant force vector
+`(\rho_w V_{s,i} g / \cos(\pi - \psi_i)) \hat{c}_{3,i}` from `bare_jrnl_new_sample4.tex:648`
+omitting the leading minus sign. -/
+noncomputable def printedEq68BuoyantForce (ρ_w V_si g ψ_i : ℝ) (c3_i : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  (ρ_w * V_si * g / Real.cos (Real.pi - ψ_i)) • c3_i
+
+theorem printedEq68BuoyantForce_def (ρ_w V_si g ψ_i : ℝ) (c3_i : Fin 3 → ℝ) :
+    printedEq68BuoyantForce ρ_w V_si g ψ_i c3_i =
+      (ρ_w * V_si * g / Real.cos (Real.pi - ψ_i)) • c3_i  := by rfl
 
 /-- Scalar hydrodynamic force magnitude `F_{hydro,i} = f_{ex,i} \cos(\omega t) +
 \rho_w V_{s,i} g / \cos(\pi - \psi_i)`. -/
@@ -231,7 +249,7 @@ noncomputable def nodalHydroMag (f_ex_i ω t ρ_w V_si g ψ_i : ℝ) : ℝ :=
 
 theorem nodalHydroMag_def (f_ex_i ω t ρ_w V_si g ψ_i : ℝ) :
     nodalHydroMag f_ex_i ω t ρ_w V_si g ψ_i =
-      f_ex_i * Real.cos (ω * t) + ρ_w * V_si * g / Real.cos (Real.pi - ψ_i) := rfl
+      f_ex_i * Real.cos (ω * t) + ρ_w * V_si * g / Real.cos (Real.pi - ψ_i)  := by rfl
 @[simp, grind =] theorem nodalHydroMag_zero_wave (ω t ρ_w V_si g ψ_i : ℝ) :
     nodalHydroMag 0 ω t ρ_w V_si g ψ_i = -(ρ_w * V_si * g / Real.cos ψ_i) := by
   simp [nodalHydroMag, Real.cos_pi_sub, div_neg]
@@ -242,7 +260,48 @@ noncomputable def nodalHydroForce (f_ex_i ω t ρ_w V_si g ψ_i : ℝ) (c3_i : F
 
 theorem nodalHydroForce_def (f_ex_i ω t ρ_w V_si g ψ_i : ℝ) (c3_i : Fin 3 → ℝ) :
     nodalHydroForce f_ex_i ω t ρ_w V_si g ψ_i c3_i =
-      (-nodalHydroMag f_ex_i ω t ρ_w V_si g ψ_i) • c3_i := rfl
+      (-nodalHydroMag f_ex_i ω t ρ_w V_si g ψ_i) • c3_i  := by rfl
+
+/-- Exact agreement between `nodalBuoyantForce` and `nodalHydroForce` at zero wave excitation
+(`f_{ex,i} = 0`). -/
+theorem nodalBuoyantForce_eq_nodalHydroForce_zero_wave (ω t ρ_w V_si g ψ_i : ℝ)
+    (c3_i : Fin 3 → ℝ) :
+    nodalBuoyantForce ρ_w V_si g ψ_i c3_i =
+      nodalHydroForce 0 ω t ρ_w V_si g ψ_i c3_i := by
+  simp [nodalBuoyantForce, nodalHydroForce, nodalHydroMag]
+
+/-- Whenever `\cos \psi_i \ne 0` and `\hat{c}_{3,i,3} = \cos \psi_i`, the vertical component of
+`nodalBuoyantForce` equals the upward Archimedes buoyant force `+\rho_w V_{s,i} g`. -/
+theorem nodalBuoyantForce_trans_two_eq_archimedes {ρ_w V_si g ψ_i : ℝ} {c3_i : Fin 3 → ℝ}
+    (hcos : Real.cos ψ_i ≠ 0) (hc3 : c3_i 2 = Real.cos ψ_i) :
+    nodalBuoyantForce ρ_w V_si g ψ_i c3_i 2 = ρ_w * V_si * g := by
+  rw [nodalBuoyantForce_apply, Real.cos_pi_sub, hc3]
+  field_simp [hcos]
+
+/-- Counterexample showing that the literal un-negated expression `printedEq68BuoyantForce`
+at the bottom pole (`\rho_w = 1000`, `V_s = 1`, `g = 9.81`, `\psi = \pi`,
+`\hat{c}_3 = [0, 0, -1]^T`) has vertical component `-9810 < 0` (pointing downward), whereas the
+repaired `nodalBuoyantForce` equals `+9810 > 0` (pointing upward) and agrees with
+`nodalHydroForce` at zero wave excitation. -/
+theorem printed_eq68_buoyancy_points_downward (ω t : ℝ) :
+    let c3 : Fin 3 → ℝ := ![Real.sin Real.pi, 0, Real.cos Real.pi]
+    printedEq68BuoyantForce 1000 1 (981 / 100) Real.pi c3 2 = -9810 ∧
+      printedEq68BuoyantForce 1000 1 (981 / 100) Real.pi c3 2 < 0 ∧
+      nodalBuoyantForce 1000 1 (981 / 100) Real.pi c3 2 = 9810 ∧
+      printedEq68BuoyantForce 1000 1 (981 / 100) Real.pi c3 ≠
+        nodalHydroForce 0 ω t 1000 1 (981 / 100) Real.pi c3 := by
+  dsimp only
+  have hp : printedEq68BuoyantForce 1000 1 (981 / 100) Real.pi
+      ![Real.sin Real.pi, 0, Real.cos Real.pi] 2 = -9810 := by
+    simp [printedEq68BuoyantForce, Real.cos_pi]; norm_num
+  have hr : nodalBuoyantForce 1000 1 (981 / 100) Real.pi
+      ![Real.sin Real.pi, 0, Real.cos Real.pi] 2 = 9810 := by
+    simp [nodalBuoyantForce, Real.cos_pi]; norm_num
+  refine ⟨hp, by linarith, hr, ?_⟩
+  intro heq
+  have h2 := congrFun heq 2
+  rw [← nodalBuoyantForce_eq_nodalHydroForce_zero_wave ω t, hp, hr] at h2
+  norm_num at h2
 
 /-- Non-rotating heave surface position `r_{dma}(q) = r_{sa} + r_{cs} + Φ_e η`. -/
 def surfacePointPos {N : ℕ} (r_cs : Fin 3 → ℝ) (Φ_e : Matrix (Fin 3) (Fin N) ℝ)
@@ -251,7 +310,7 @@ def surfacePointPos {N : ℕ} (r_cs : Fin 3 → ℝ) (Φ_e : Matrix (Fin 3) (Fin
 
 theorem surfacePointPos_def {N : ℕ} (r_cs : Fin 3 → ℝ) (Φ_e : Matrix (Fin 3) (Fin N) ℝ)
     (q : GeneralizedCoordIdx N → ℝ) :
-    surfacePointPos r_cs Φ_e q = comPos q + r_cs + Φ_e *ᵥ fun k ↦ q (Sum.inr k) := rfl
+    surfacePointPos r_cs Φ_e q = comPos q + r_cs + Φ_e *ᵥ fun k ↦ q (Sum.inr k)  := by rfl
 
 private def surfacePointCLM {N : ℕ} (Φ_e : Matrix (Fin 3) (Fin N) ℝ) :
     (GeneralizedCoordIdx N → ℝ) →L[ℝ] (Fin 3 → ℝ) where
@@ -282,7 +341,7 @@ noncomputable def surfacePointJacobian {N : ℕ} (r_cs : Fin 3 → ℝ)
 theorem surfacePointJacobian_def {N : ℕ} (r_cs : Fin 3 → ℝ) (Φ_e : Matrix (Fin 3) (Fin N) ℝ)
     (j : GeneralizedCoordIdx N) :
     surfacePointJacobian r_cs Φ_e j =
-      fderiv ℝ (surfacePointPos r_cs Φ_e) 0 (Pi.single j 1) := rfl
+      fderiv ℝ (surfacePointPos r_cs Φ_e) 0 (Pi.single j 1)  := by rfl
 
 private lemma hasFDerivAt_surfacePointPos {N : ℕ} (r_cs : Fin 3 → ℝ)
     (Φ_e : Matrix (Fin 3) (Fin N) ℝ) (q : GeneralizedCoordIdx N → ℝ) :
@@ -363,7 +422,7 @@ noncomputable def axisymmetricNormal (ψ_i θ : ℝ) : Fin 3 → ℝ :=
 
 theorem axisymmetricNormal_def (ψ_i θ : ℝ) :
     axisymmetricNormal ψ_i θ =
-      ![Real.sin ψ_i * Real.cos θ, Real.sin ψ_i * Real.sin θ, Real.cos ψ_i] := rfl
+      ![Real.sin ψ_i * Real.cos θ, Real.sin ψ_i * Real.sin θ, Real.cos ψ_i]  := by rfl
 @[simp, grind =] theorem axisymmetricNormal_zero (ψ_i : ℝ) :
     axisymmetricNormal ψ_i 0 = ![Real.sin ψ_i, 0, Real.cos ψ_i] := by simp [axisymmetricNormal]
 
@@ -425,24 +484,24 @@ theorem hydroGenForce_def {m N : ℕ} (F_hydro ψ : Fin m → ℝ) (c3 : Fin m �
     (Φ_e : Fin m → Matrix (Fin 3) (Fin N) ℝ) :
     hydroGenForce F_hydro ψ c3 Φ_e =
       Sum.elim (Sum.elim ![0, 0, -∑ i : Fin m, F_hydro i * Real.cos (ψ i)] 0)
-        (fun k ↦ -∑ i : Fin m, F_hydro i * dotProduct (c3 i) (fun a ↦ Φ_e i a k)) := rfl
+        (fun k ↦ -∑ i : Fin m, F_hydro i * dotProduct (c3 i) (fun a ↦ Φ_e i a k))  := by rfl
 @[simp, grind =] theorem hydroGenForce_trans_zero {m N : ℕ} (F_hydro ψ : Fin m → ℝ)
     (c3 : Fin m → Fin 3 → ℝ) (Φ_e : Fin m → Matrix (Fin 3) (Fin N) ℝ) :
-    hydroGenForce F_hydro ψ c3 Φ_e (Sum.inl (Sum.inl 0)) = 0 := rfl
+    hydroGenForce F_hydro ψ c3 Φ_e (Sum.inl (Sum.inl 0)) = 0  := by rfl
 @[simp, grind =] theorem hydroGenForce_trans_one {m N : ℕ} (F_hydro ψ : Fin m → ℝ)
     (c3 : Fin m → Fin 3 → ℝ) (Φ_e : Fin m → Matrix (Fin 3) (Fin N) ℝ) :
-    hydroGenForce F_hydro ψ c3 Φ_e (Sum.inl (Sum.inl 1)) = 0 := rfl
+    hydroGenForce F_hydro ψ c3 Φ_e (Sum.inl (Sum.inl 1)) = 0  := by rfl
 @[simp, grind =] theorem hydroGenForce_trans_two {m N : ℕ} (F_hydro ψ : Fin m → ℝ)
     (c3 : Fin m → Fin 3 → ℝ) (Φ_e : Fin m → Matrix (Fin 3) (Fin N) ℝ) :
     hydroGenForce F_hydro ψ c3 Φ_e (Sum.inl (Sum.inl 2)) =
-      -∑ i : Fin m, F_hydro i * Real.cos (ψ i) := rfl
+      -∑ i : Fin m, F_hydro i * Real.cos (ψ i)  := by rfl
 @[simp, grind =] theorem hydroGenForce_rot {m N : ℕ} (F_hydro ψ : Fin m → ℝ)
     (c3 : Fin m → Fin 3 → ℝ) (Φ_e : Fin m → Matrix (Fin 3) (Fin N) ℝ) (i : Fin 3) :
-    hydroGenForce F_hydro ψ c3 Φ_e (Sum.inl (Sum.inr i)) = 0 := rfl
+    hydroGenForce F_hydro ψ c3 Φ_e (Sum.inl (Sum.inr i)) = 0  := by rfl
 @[simp, grind =] theorem hydroGenForce_modal {m N : ℕ} (F_hydro ψ : Fin m → ℝ)
     (c3 : Fin m → Fin 3 → ℝ) (Φ_e : Fin m → Matrix (Fin 3) (Fin N) ℝ) (k : Fin N) :
     hydroGenForce F_hydro ψ c3 Φ_e (Sum.inr k) =
-      -∑ i : Fin m, F_hydro i * dotProduct (c3 i) (fun a ↦ Φ_e i a k) := rfl
+      -∑ i : Fin m, F_hydro i * dotProduct (c3 i) (fun a ↦ Φ_e i a k)  := by rfl
 
 /-- On heave, rotational, and modal coordinates, `hydroGenForce` agrees identically with
 `virtualWorkGenForce` over all shell partitions when `c3 i 2 = \cos(\psi_i)`. -/
@@ -468,7 +527,7 @@ noncomputable def printedEq81ThirdComp {m : ℕ} (F_hydro ψ : Fin m → ℝ) : 
   -∑ i : Fin m, (-F_hydro i * Real.cos (ψ i))
 
 theorem printedEq81ThirdComp_def {m : ℕ} (F_hydro ψ : Fin m → ℝ) :
-    printedEq81ThirdComp F_hydro ψ = -∑ i : Fin m, (-F_hydro i * Real.cos (ψ i)) := rfl
+    printedEq81ThirdComp F_hydro ψ = -∑ i : Fin m, (-F_hydro i * Real.cos (ψ i))  := by rfl
 
 /-- Counterexample showing that at zero wave excitation (`f_{ex} = 0`, `m = 1`, `\rho_w = 1000`,
 `V_s = 1`, `g = 9.81`, `\psi = \pi`), the double-negated vertical component evaluates to
@@ -518,5 +577,9 @@ theorem hydroGenForce_trans_two_eq_archimedes_at_zero_wave {m N : ℕ} (ω t ρ_
 
 end HydroGeneralizedForces
 
+attribute [nolint defsWithUnderscore]
+  virtualWorkGenForce pointGenForce comPos comPosJacobian ptoForce ptoGenForce ptoPower
+  ptoHarvestedEnergy nodalBuoyantForce printedEq68BuoyantForce nodalHydroMag nodalHydroForce
+  surfacePointPos surfacePointJacobian axisymmetricNormal hydroGenForce printedEq81ThirdComp
 
 end Papers.arxiv_2201_08942

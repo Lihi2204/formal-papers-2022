@@ -59,7 +59,7 @@ criterion (`prop:tree-residues`), proved under standard Lean axioms.
   `eq:residues-induction1`, `eq:last-f-bar`, `rem:tree-remainder`, `prop:tree-residues`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_09805
 
@@ -86,7 +86,7 @@ private lemma pow_prime_pow_injective_of_not_isOfFinOrder {p : ℕ} (hp : 2 ≤ 
 
 /-- The `(n, i)`-th pole `ζ_{p^n}^i * γ^{p^{h - n}}` in the height-`h` bouquet anchored at
 `γ ∈ Kˣ` (`lem:height`). -/
-noncomputable def bouquetPole {p : ℕ} (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
+@[expose] noncomputable def bouquetPole {p : ℕ} (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (γ : Kˣ) (h n : ℕ) (i : ZMod (p ^ n)) : Kˣ :=
   (sys.rootUnit (by omega) n) ^ i.val * γ ^ (p ^ (h - n))
 
@@ -340,7 +340,7 @@ noncomputable def nonTorsionHeight
     {p : ℕ} (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) : ℕ := by
   classical
-  exact if h : ¬ IsTorsionTree τ ∧ some τ ∈ mahlerSupp (by omega) f then
+  exact if h : ¬ IsTorsionTree τ ∧ some τ ∈ mahlerSupp (Nat.le_of_succ_le hp) f then
     Nat.find (exists_height_bouquet_of_mem_mahlerSupp sys hp h.1 h.2)
   else 0
 
@@ -399,7 +399,7 @@ noncomputable def nonTorsionAnchor
     {p : ℕ} (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) : Kˣ := by
   classical
-  exact if h : ¬ IsTorsionTree τ ∧ some τ ∈ mahlerSupp (by omega) f then
+  exact if h : ¬ IsTorsionTree τ ∧ some τ ∈ mahlerSupp (Nat.le_of_succ_le hp) f then
     Classical.choose (exists_nonTorsionAnchor sys hp h.1 h.2)
   else 1
 
@@ -453,7 +453,7 @@ variable {K : Type*} [Field K]
 
 /-- The maximum pole order `m` of `f ∈ K(x)` among poles in `sing(f, τ)`
 (`lem:non-torsion-expansion`). -/
-noncomputable def nonTorsionMaxOrder {p : ℕ} (hp : 2 ≤ p)
+@[expose] noncomputable def nonTorsionMaxOrder {p : ℕ} (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) : ℕ :=
   (singSupp (by omega) f τ).sup (poleOrder f)
 
@@ -473,7 +473,7 @@ lemma one_le_nonTorsionMaxOrder {p : ℕ} (hp : 2 ≤ p)
 
 /-- The partial fraction coefficient `c_γ(k, n, i)` of `f` at the bouquet pole
 `ζ_{p^n}^i * γ^{p^{h - n}}` of order `k` (`lem:non-torsion-expansion`). -/
-noncomputable def nonTorsionCoeff [IsAlgClosed K] {p : ℕ}
+@[expose] noncomputable def nonTorsionCoeff [IsAlgClosed K] {p : ℕ}
     (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (f : RatFunc K) (_τ : MahlerTree K p (by omega)) (γ : Kˣ)
     (h k n : ℕ) (i : ZMod (p ^ n)) : K :=
@@ -828,7 +828,7 @@ private lemma finset_sum_finsupp_apply {ι α M : Type*} [AddCommMonoid M]
 
 /-- The accumulated partial fraction coefficients `ĉ_γ(k, n, i)` defined recursively along the
 levels `0 ≤ n ≤ h` of the bouquet `β_h(γ)` (`eq:non-torsion-residue-coefficients`). -/
-noncomputable def nonTorsionHatCoeff {p : ℕ}
+@[expose] noncomputable def nonTorsionHatCoeff {p : ℕ}
     (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) (γ : Kˣ)
     (h m k : ℕ) : (n : ℕ) → ZMod (p ^ n) → K
@@ -897,7 +897,7 @@ noncomputable def nonTorsionResidue {p : ℕ}
   classical
   let _ : NeZero (p ^ nonTorsionHeight sys hp f τ) :=
     ⟨pow_ne_zero (nonTorsionHeight sys hp f τ) (by omega)⟩
-  exact if ¬ IsTorsionTree τ ∧ some τ ∈ mahlerSupp (by omega) f ∧
+  exact if ¬ IsTorsionTree τ ∧ some τ ∈ mahlerSupp (Nat.le_of_succ_le hp) f ∧
       1 ≤ k ∧ k ≤ nonTorsionMaxOrder hp f τ then
     ∑ i : ZMod (p ^ nonTorsionHeight sys hp f τ),
       Finsupp.single
@@ -1082,7 +1082,7 @@ section NonTorsionReductionAndSummability
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 
 /-- Partial sum `g_τ^{(n)}` in the non-torsion Mahler reduction (`prop:tree-residues`). -/
-noncomputable def nonTorsionTreeCertStep {p : ℕ}
+@[expose] noncomputable def nonTorsionTreeCertStep {p : ℕ}
     (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) (γ : Kˣ)
     (h m : ℕ) : ℕ → RatFunc K
@@ -1238,7 +1238,7 @@ noncomputable def nonTorsionTreeCert {p : ℕ}
     (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) : RatFunc K := by
   classical
-  exact if ¬ IsTorsionTree τ ∧ some τ ∈ mahlerSupp (by omega) f then
+  exact if ¬ IsTorsionTree τ ∧ some τ ∈ mahlerSupp (Nat.le_of_succ_le hp) f then
     nonTorsionTreeCertStep sys hp f τ (nonTorsionAnchor sys hp f τ)
       (nonTorsionHeight sys hp f τ) (nonTorsionMaxOrder hp f τ)
       (nonTorsionHeight sys hp f τ)
@@ -1265,7 +1265,7 @@ lemma nonTorsionTreeCert_of_not_cond {p : ℕ}
 
 /-- The non-torsion Mahler remainder `\bar{f}_τ^{(h)} = f_τ + Δ(g_τ^{(h)})`
 (`rem:tree-remainder`, `eq:last-f-bar`). -/
-noncomputable def nonTorsionTreeRem {p : ℕ}
+@[expose] noncomputable def nonTorsionTreeRem {p : ℕ}
     (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) : RatFunc K :=
   treeProj (by omega) τ f + mahlerDelta p (by omega) (nonTorsionTreeCert sys hp f τ)
@@ -1492,5 +1492,7 @@ theorem isMahlerSummable_treeProj_iff_of_not_isTorsionTree {p : ℕ}
   · intro hrem0; rw [hrem0]; exact ⟨0, map_zero _⟩
 
 end NonTorsionReductionAndSummability
-
+attribute [nolint defsWithUnderscore] bouquetPole bouquet nonTorsionHeight nonTorsionAnchor
+  nonTorsionMaxOrder nonTorsionCoeff nonTorsionHatCoeff nonTorsionResidue nonTorsionTreeCertStep
+  nonTorsionTreeCert nonTorsionTreeRem
 end Papers.arxiv_2202_09805

@@ -22,16 +22,16 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Evolutes in Inclination Coordinates and Concrete Curve Witnesses
 
-Formalization of Section 1.4 (, `\eqref{cdot}`, `\eqref{EvoRad}`) and Section 1.5
-concrete curve witnesses of Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's
-angle of inclination* (`arXiv:2206.09510v1`), together with bridges to the canonical Euclidean
+Formalization of Section 1 (Definition 2, Eqs. (2)–(3)) and concrete curve witnesses
+of Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's angle of inclination*
+(`arXiv:2206.09510v1`), together with bridges to the canonical Euclidean
 invariants `EuclideanGeometry.planarUnitTangent`, `EuclideanGeometry.planarUnitNormal`,
 `EuclideanGeometry.planarSignedCurvature`, and `EuclideanGeometry.planarEvolute` under standard
 Lean axioms.
 
 ## Main declarations
 
-- **Evolute in inclination coordinates (, `\eqref{cdot}`, `\eqref{EvoRad}`)**:
+- **Evolute in inclination coordinates (Definition 2, Eqs. (2)–(3))**:
   `Papers.arxiv_2206_09510.evoluteCurve`,
   `Papers.arxiv_2206_09510.hasDerivWithinAt_evoluteCurve`,
   `Papers.arxiv_2206_09510.hasDerivAt_evoluteCurve_at`,
@@ -74,16 +74,16 @@ Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (, ll. 107–147):
-  - Center of curvature and evolute `c = r + R N` (, l. 107): `evoluteCurve`.
-  - Natural velocity `\dot{c} = \dot{R} N` (`\eqref{cdot}`, ll. 111–114):
+- `main.tex` (Section 1, ll. 107–147):
+  - Center of curvature and evolute `c = r + R N` (Definition 2, l. 107): `evoluteCurve`.
+  - Natural velocity `\dot{c} = \dot{R} N` (Eq. (2), ll. 111–114):
     `evolute_natural_velocity_of_frenet`, `evolute_natural_velocity`,
     `evolute_natural_velocity_of_signedArcLength`.
-  - Evolute inclination radius `R_1(\theta_1) = R'(\theta_1 - \pi / 2)` (`\eqref{EvoRad}`,
+  - Evolute inclination radius `R_1(\theta_1) = R'(\theta_1 - \pi / 2)` (Eq. (3),
     ll. 125–129): `hasDerivAt_evoluteCurve_unitTangent`, `evolute_inclination_param`,
     `evolute_inclination_paramOn`, `signedArcLength_evolute`, `signedArcLength_evolute_on_Ioo`,
     `evoluteRadius_eq_mul_natural`.
-  - Concrete circle and cycloid examples (`\eqref{Inc-Par}`, ll. 84, 141–147):
+  - Concrete circle and cycloid examples (Eq. (4), ll. 84, 141–147):
     `circleCurve`, `cycloidCurve`, `evoluteCurve_circleCurve`, `evoluteCurve_cycloidCurve`,
     `isInclinationParam_evoluteCurve_cycloidCurve`.
 
@@ -168,7 +168,7 @@ theorem hasDerivAt_evoluteCurve {r : ℝ → ℝ²} {R : ℝ → ℝ} {θ R' : �
     HasDerivAt (evoluteCurve r R) (R' • unitNormal θ) θ :=
   hasDerivAt_evoluteCurve_at (isInclinationParam_iff.mp hr θ) hR
 
-/-- Natural-parameter velocity of the evolute from Frenet–Serret equations (`\eqref{cdot}`):
+/-- Natural-parameter velocity of the evolute from Frenet–Serret equations (Eq. (2)):
 `dc/ds = (dR/ds) N`. -/
 theorem evolute_natural_velocity_of_frenet {r_s N_s c_s : ℝ → ℝ²} {R_s : ℝ → ℝ}
     {T₀ : ℝ²} {s₀ R₀ Rdot : ℝ}
@@ -253,7 +253,7 @@ theorem evolute_inclination_param_of_hasDerivAt {r : ℝ → ℝ²} {R : ℝ →
   refine (hc.scomp θ₁ hshift).congr_deriv ?_
   rw [one_smul, unitNormal_eq_unitTangent_add_pi_div_two, sub_add_cancel]
 
-/-- Euler's evolute inclination theorem (`\eqref{EvoRad}`): if `r` is globally parametrized by
+/-- Euler's evolute inclination theorem (Eq. (3)): if `r` is globally parametrized by
 inclination with differentiable radius of curvature `R`, then `θ₁ ↦ evoluteCurve r R (θ₁ - π / 2)`
 is parametrized by inclination with signed radius of curvature `R₁(θ₁) = R'(θ₁ - π / 2)`. -/
 theorem evolute_inclination_param {r : ℝ → ℝ²} {R R' : ℝ → ℝ}
@@ -301,7 +301,7 @@ theorem signedArcLength_evolute_on_Ioo {R R' : ℝ → ℝ} {a b θ₀ θ : ℝ}
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u hu ↦ hR u (hsub hu))
     (hR'_cont.mono hsub).intervalIntegrable
 
-/-- Middle equality of `\eqref{EvoRad}`: `R(θ) * (dR_s/ds)(s(θ)) = R'(θ)`. -/
+/-- Middle equality of Eq. (3): `R(θ) * (dR_s/ds)(s(θ)) = R'(θ)`. -/
 theorem evoluteRadius_eq_mul_natural {R R' R_s s : ℝ → ℝ} {θ Rdot : ℝ}
     (hs : HasDerivAt s (R θ) θ) (hR : HasDerivAt R (R' θ) θ)
     (hR_s : HasDerivAt R_s Rdot (s θ)) (hR_comp : ∀ᶠ u in 𝓝 θ, R_s (s u) = R u) :

@@ -71,8 +71,9 @@ Source: `ex_article.tex` (`arXiv:2211.01209v1`), Section 6.2
 - **Expected edge formula $r$ in Section 6.2 (lines 754–762)**:
   Lines 756–760 state `proseColoringEdgeFormula` ($r$) for $\mathbb{E}[|E(G)|]$, omitting
   intra-interaction clique edges between distinct copies $(I, r_1)$ and $(I, r_2)$ of the same
-  interaction, deficit-copy multiplicity factors $(\lambda - d(I_1))(\lambda - d(I_2))$, and
-  identical-support negative dependence when $i = t$. At $(N, t, k, v, \lambda) = (2, 2, 2, 2, 2)$,
+  interaction, deficit-copy multiplicity factors $(\lambda - d(I_1))(\lambda - d(I_2))$, and the
+  true joint failure probability $\Pr(d(I_1) < \lambda, d(I_2) < \lambda)$. At
+  $(N, t, k, v, \lambda) = (2, 2, 2, 2, 2)$,
   every $2 \times 2$ binary array has a $6$-vertex complete incompatibility graph with $|E(G)| = 15$
   edges (`card_edgeFinset_incompatibilityGraph_two_two_two`,
   `expected_edges_incompatibilityGraph_two_two_two`), whereas $r = 5$
@@ -103,7 +104,7 @@ lemma areCompatible_def {t k v : ℕ} (I₁ I₂ : Interaction t k v) :
       (∀ ⦃c : Fin k⦄ (hc₁ : c ∈ I₁.1.1) (hc₂ : c ∈ I₂.1.1), I₁.2 ⟨c, hc₁⟩ = I₂.2 ⟨c, hc₂⟩) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem areCompatible_iff {t k v : ℕ} {I₁ I₂ : Interaction t k v} :
     AreCompatible I₁ I₂ ↔
       ∀ ⦃c : Fin k⦄ (hc₁ : c ∈ I₁.1.1) (hc₂ : c ∈ I₂.1.1), I₁.2 ⟨c, hc₁⟩ = I₂.2 ⟨c, hc₂⟩ := by
@@ -169,7 +170,7 @@ def incompatibilityGraph {N k v : ℕ} (lam t : ℕ) (A : Fin N → Fin k → Fi
   symm := by exact ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.imp Eq.symm fun hnc hc ↦ hnc hc.symm⟩⟩
   loopless := by exact ⟨fun _ h ↦ h.1 rfl⟩
 
-@[simp, grind =]
+@[grind =]
 theorem incompatibilityGraph_adj {N k v : ℕ} {lam t : ℕ} {A : Fin N → Fin k → Fin v}
     {u w : IncompatibilityVertex lam t A} :
     (incompatibilityGraph lam t A).Adj u w ↔ u ≠ w ∧ (u.1 = w.1 ∨ ¬ AreCompatible u.1 w.1) := by
@@ -234,7 +235,9 @@ theorem colorable_incompatibilityGraph_iff {N lam t k v : ℕ} (hv : 1 ≤ v)
         (Classical.choose h).1.2 ⟨c, (Classical.choose_spec h).2⟩
       else v₀
     have hcov_vert : ∀ u₀ : IncompatibilityVertex lam t A, RowCovers B (C u₀) u₀.1 := by
-      intro u₀ c
+      intro u₀
+      rw [rowCovers_iff]
+      intro c
       have hex : ∃ u : IncompatibilityVertex lam t A, C u = C u₀ ∧ c.1 ∈ u.1.1.1 :=
         ⟨u₀, rfl, c.2⟩
       simp only [B, dite_eq_left hex]
@@ -256,7 +259,7 @@ theorem colorable_incompatibilityGraph_iff {N lam t k v : ℕ} (hv : 1 ≤ v)
         ⟨fun h ↦ hne (eq_of_heq (Sigma.ext_iff.mp h).2), Or.inl rfl⟩
       exact C.valid hadj heq
     have hdef_le : lam - coverageCount A I ≤ coverageCount B I := by
-      rw [coverageCount_def]
+      rw [coverageCount_def B I]
       calc lam - coverageCount A I
           = (Finset.univ : Finset (Fin (lam - coverageCount A I))).card := by simp
         _ ≤ (Finset.univ.filter fun j : Fin M ↦ RowCovers B j I).card := by
@@ -284,6 +287,7 @@ theorem colorable_incompatibilityGraph_iff {N lam t k v : ℕ} (hv : 1 ≤ v)
     · have hcov₁ : RowCovers B (emb u.1 u.2).1 u.1 := (emb u.1 u.2).2
       have hcov₂ : RowCovers B (emb w.1 w.2).1 w.1 := (emb w.1 w.2).2
       rw [← heq] at hcov₂
+      rw [rowCovers_iff] at hcov₁ hcov₂
       exact hnc fun _ hc₁ hc₂ ↦ (hcov₁ ⟨_, hc₁⟩).symm.trans (hcov₂ ⟨_, hc₂⟩)
 
 /-- **Exact `ℕ∞` chromatic extension identity**: for $1 \le v$, the chromatic number of

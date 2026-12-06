@@ -15,14 +15,14 @@ public import Papers.arxiv_2202_10962.Polytope
 import PaperLib.Optimization.IntegerProgramming.SimplexTruncation
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Lint
 import Mathlib.Tactic.Ring
 
 /-!
 # LP Optimality Across Cutting-Plane Stages and Persistent Fractional Certificate
 
-Proofs of Lemmas A.12–A.15 (`\label{lem:lp_opt}` through `\label{lem:objparal_lp_optimal}`) of
-Mark Turner, Thorsten Koch, Felipe Serrano, and Michael Winkler, *Adaptive Cut Selection in
-Mixed-Integer Linear Programming* (`main.tex`, `arXiv:2202.10962v3`),
+Proofs of Lemmas A.12–A.15 of Mark Turner, Thorsten Koch, Felipe Serrano, and Michael Winkler,
+*Adaptive Cut Selection in Mixed-Integer Linear Programming* (`main.tex`, `arXiv:2202.10962v3`),
 establishing LP-optimal solutions before and after adding `goodCut`, `intSupCut`, and `objParalCut`
 across both `[0, maxA d]` and `[0, 6]`, together with the persistent fractional witness
 `persistentFracPoint = (1 / 4, 2, 1 / 4)` certifying that no family of non-`goodCut` candidate cuts
@@ -47,13 +47,13 @@ ever makes an integer-feasible point LP optimal.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2202.10962v3`):
-  - `\label{lem:lp_opt}` (`lines 419–428`): `isLPOptimal_vFrac`, `isLPOptimal_vFrac_of_le_six`.
-  - `\label{lem:int_opt}` (`lines 430–439`): `isLPOptimal_v110_addCut_goodCut`,
+  - Lemma A.12 (`lines 906–915`): `isLPOptimal_vFrac`, `isLPOptimal_vFrac_of_le_six`.
+  - Lemma A.13 (`lines 917–926`): `isLPOptimal_v110_addCut_goodCut`,
     `isLPOptimal_v110_addCut_goodCut_of_le_six`.
-  - `\label{lem:intsup_lp_optimal}` (`lines 441–451`): `exists_isLPOptimal_addCut_intSupCut`,
+  - Lemma A.14 (`lines 928–938`): `exists_isLPOptimal_addCut_intSupCut`,
     `exists_isLPOptimal_addCut_intSupCut_of_le_six`, `isLPOptimal_addCut_intSupCut_mem_newFacet`,
     `not_isLPOptimal_addCut_intSupCut_of_mem_intFeasibleSet`.
-  - `\label{lem:objparal_lp_optimal}` (`lines 453–459`): `exists_isLPOptimal_addCut_objParalCut`,
+  - Lemma A.15 (`lines 940–946`): `exists_isLPOptimal_addCut_objParalCut`,
     `exists_isLPOptimal_addCut_objParalCut_of_le_six`,
     `isLPOptimal_addCut_objParalCut_mem_newFacet`,
     `not_isLPOptimal_addCut_objParalCut_of_mem_intFeasibleSet`.
@@ -332,6 +332,7 @@ private lemma dot_fin3' (c x : Fin 3 → ℝ) : c ⬝ᵥ x = c 0 * x 0 + c 1 * x
 intersecting `(mipInstance a d).lpFeasibleSet` with all `intSupCut`, `objParalCut`, and
 `deepObjParalCut` half-spaces for `ε < 1 / 10` while strictly outperforming every integer-feasible
 solution. -/
+@[nolint defsWithUnderscore]
 noncomputable def persistentFracPoint : Fin 3 → ℝ := ![1 / 4, 2, 1 / 4]
 lemma persistentFracPoint_def : persistentFracPoint = ![1 / 4, 2, 1 / 4] := by rfl
 @[simp, grind =] lemma persistentFracPoint_zero : persistentFracPoint 0 = 1 / 4 := by rfl

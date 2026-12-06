@@ -53,7 +53,7 @@ Valued Function along Hyperbolic Curve* (`arXiv:2207.08354v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,7 +63,8 @@ open Filter MeasureTheory Set Topology
 open scoped ENNReal ContDiff
 
 /-- Tagged Riemann–Stieltjes sum `∑ k, f(τ_k) * (γ(t_{k+1}) - γ(t_k))` over `P` and tags `τ`. -/
-def realStieltjesSum (f γ : ℝ → ℂ) {a b : ℝ} (P : RealPartition a b) (τ : Fin P.n → ℝ) : ℂ :=
+@[expose] def realStieltjesSum (f γ : ℝ → ℂ) {a b : ℝ} (P : RealPartition a b)
+    (τ : Fin P.n → ℝ) : ℂ :=
   ∑ k : Fin P.n, f (τ k) * (γ (P.pts k.succ) - γ (P.pts k.castSucc))
 
 /-- Unfolding formula for `realStieltjesSum`. -/
@@ -79,7 +80,8 @@ def IsValidTag {a b : ℝ} (P : RealPartition a b) (τ : Fin P.n → ℝ) : Prop
 /-- Unfolding equivalence for `IsValidTag`. -/
 @[simp, grind =]
 theorem isValidTag_iff {a b : ℝ} (P : RealPartition a b) (τ : Fin P.n → ℝ) :
-    IsValidTag P τ ↔ ∀ k : Fin P.n, τ k ∈ Set.Icc (P.pts k.castSucc) (P.pts k.succ) := Iff.rfl
+    IsValidTag P τ ↔ ∀ k : Fin P.n, τ k ∈ Set.Icc (P.pts k.castSucc) (P.pts k.succ) := by
+  refine ⟨fun h (k : Fin P.n) ↦ h k, fun h (k : Fin P.n) ↦ h k⟩
 
 /-- Left-endpoint tag `τ_k = t_k` is valid for any partition `P`. -/
 theorem isValidTag_castSucc {a b : ℝ} (P : RealPartition a b) :
@@ -93,7 +95,7 @@ theorem IsValidTag.mem_Icc {a b : ℝ} {P : RealPartition a b} {τ : Fin P.n →
 
 /-- Predicate asserting that `I : ℂ` is the Riemann–Stieltjes integral `∫_a^b f dγ`
 (`0` if `b ≤ a`). -/
-def HasComplexStieltjesIntegral (f γ : ℝ → ℂ) (a b : ℝ) (I : ℂ) : Prop :=
+@[expose] def HasComplexStieltjesIntegral (f γ : ℝ → ℂ) (a b : ℝ) (I : ℂ) : Prop :=
   if a < b then
     ∀ ε > 0, ∃ δ > 0, ∀ (P : RealPartition a b) (τ : Fin P.n → ℝ),
       P.mesh < δ → IsValidTag P τ → ‖I - realStieltjesSum f γ P τ‖ < ε
@@ -144,7 +146,7 @@ theorem HasComplexStieltjesIntegral.unique {f γ : ℝ → ℂ} {a b : ℝ} {I�
   · rw [hasComplexStieltjesIntegral_iff_of_le hba] at h₁ h₂; rw [h₁, h₂]
 
 /-- Integrability predicate for the complex Riemann–Stieltjes integral on `[a, b]`. -/
-def ComplexStieltjesIntegrable (f γ : ℝ → ℂ) (a b : ℝ) : Prop :=
+@[expose] def ComplexStieltjesIntegrable (f γ : ℝ → ℂ) (a b : ℝ) : Prop :=
   ∃ I : ℂ, HasComplexStieltjesIntegral f γ a b I
 
 /-- Unfolding formula for `ComplexStieltjesIntegrable`. -/
@@ -156,7 +158,7 @@ theorem complexStieltjesIntegrable_of_le (f γ : ℝ → ℂ) {a b : ℝ} (hba :
     ComplexStieltjesIntegrable f γ a b := ⟨0, hasComplexStieltjesIntegral_of_le f γ hba⟩
 
 /-- Value of the complex Riemann–Stieltjes integral `∫_a^b f dγ` (`0` if not integrable). -/
-def complexStieltjesIntegral (f γ : ℝ → ℂ) (a b : ℝ) : ℂ :=
+@[expose] def complexStieltjesIntegral (f γ : ℝ → ℂ) (a b : ℝ) : ℂ :=
   @dite _ (ComplexStieltjesIntegrable f γ a b) (Classical.propDecidable _)
     (fun h ↦ h.choose) (fun _ ↦ 0)
 
@@ -687,6 +689,9 @@ theorem complexStieltjesIntegral_eq_intervalIntegral_deriv {f γ : ℝ → ℂ} 
     rw [complexStieltjesIntegral_add_adjacent hcm hmd (hf.mono hsub) (hγ_bv.mono hsub),
       h₁, h₂, intervalIntegral.integral_add_adjacent_intervals
         (hint_prod.mono_set hsub_cm) (hint_prod.mono_set hsub_md)]
+
+attribute [nolint defsWithUnderscore] realStieltjesSum IsValidTag HasComplexStieltjesIntegral
+  ComplexStieltjesIntegrable complexStieltjesIntegral
 
 end Papers.arxiv_2207_08354
 

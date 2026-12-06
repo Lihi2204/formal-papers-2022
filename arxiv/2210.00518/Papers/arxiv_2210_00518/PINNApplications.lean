@@ -22,9 +22,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalizes Sections 5.1 and 5.2 (Burgers and Allen–Cahn equations) of Marat S. Mukhametzhanov,
 *High Precision Differentiation Techniques for Data-Driven Solution of Nonlinear PDEs by
-Physics-Informed Neural Networks* (`arXiv:2210.00518`, lines 375–459), building on the
+Physics-Informed Neural Networks* (`arXiv:2210.00518v1`, lines 375–459), building on the
 5-hidden-layer PINN architecture and Taylor `PointSetBC` loss functionals in
-`Papers.arxiv-2210.00518.PINNLoss`.
+`Papers.arxiv_2210_00518.PINNLoss`.
 
 ## Main declarations (`Papers.arxiv_2210_00518.*`)
 
@@ -51,11 +51,11 @@ Physics-Informed Neural Networks* (`arXiv:2210.00518`, lines 375–459), buildin
 
 ## Source correspondence
 
-`pde_diff.tex` (`arXiv:2210.00518`):
-- Section 5.1 `\label{eq:burgers}`–`\label{eq:burgers_icbc}` (lines 375–415): Burgers equation
+`pde_diff.tex` (`arXiv:2210.00518v1`):
+- Section 5.1, Eqs. (32)–(33) (lines 375–415): Burgers equation
   ($\nu = 0.01 / \pi$, Dirichlet BCs at $x = \pm 1$, initial data $-\sin(\pi x)$), field/ANN
   PINN and Taylor losses, Algorithm 1 time derivatives, Wood Cole–Hopf bridge, and witnesses.
-- Section 5.2 `\label{eq:allen-cahn}`–`\label{eq:allen-cahn_icbc}` (lines 417–459): Allen–Cahn
+- Section 5.2, Eqs. (34)–(35) (lines 417–459): Allen–Cahn
   equation ($d = 0.0001$, periodic BCs on $(U, U_x)$ at $x = \pm 1$, initial data
   $x^2 \cos(\pi x)$), field/ANN PINN and Taylor losses, endpoint slope jump, Algorithm 1 first
   time derivative, and witnesses.
@@ -65,7 +65,7 @@ Physics-Informed Neural Networks* (`arXiv:2210.00518`, lines 375–459), buildin
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_00518
 
@@ -106,7 +106,7 @@ private lemma scalar_dataLoss_eq_euclid {X : Type*} {ι : Type*} [Fintype ι]
 section Burgers
 
 /-- Paper viscosity constant `ν = 0.01 / π` (`pde_diff.tex`, eq. 32). -/
-noncomputable def burgersNu : ℝ := 0.01 / Real.pi
+@[expose] noncomputable def burgersNu : ℝ := 0.01 / Real.pi
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.burgersNu`. -/
 theorem burgersNu_def : burgersNu = 0.01 / Real.pi := rfl
@@ -115,7 +115,7 @@ theorem burgersNu_def : burgersNu = 0.01 / Real.pi := rfl
 theorem burgersNu_pos : 0 < burgersNu := div_pos (by norm_num) Real.pi_pos
 
 /-- Pointwise Burgers PDE residual `U_t + U U_x - ν U_{xx}` at `p = (t, x)`. -/
-noncomputable def burgersOp (ν : ℝ) (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def burgersOp (ν : ℝ) (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   partialFst u p + u p * partialSnd u p - ν * partialSnd (partialSnd u) p
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.burgersOp`. -/
@@ -130,7 +130,7 @@ theorem burgersOp_eq_tauCeti_viscousBurgersResidual (ν : ℝ) (u : ℝ × ℝ �
   change _ - ν * deriv (deriv (fun y ↦ u (p.1, y))) p.2 = _; ring
 
 /-- First-order PDE RHS `F(u, u_x, u_{xx}, t, x) = -u u_x + ν u_{xx}` for Burgers. -/
-def burgersRHS (ν : ℝ) : (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ → ℝ → Fin 1 → ℝ :=
+@[expose] def burgersRHS (ν : ℝ) : (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ → ℝ → Fin 1 → ℝ :=
   fun u ux uxx _ _ j ↦ -u j * ux j + ν * uxx j
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.burgersRHS`. -/
@@ -138,7 +138,7 @@ theorem burgersRHS_def (ν : ℝ) (u ux uxx : Fin 1 → ℝ) (t x : ℝ) (j : Fi
     burgersRHS ν u ux uxx t x j = -u j * ux j + ν * uxx j := rfl
 
 /-- Burgers initial condition `g(x) = -sin(π x)` (`pde_diff.tex`, eq. 33). -/
-noncomputable def burgersIC (x : ℝ) : ℝ := -Real.sin (Real.pi * x)
+@[expose] noncomputable def burgersIC (x : ℝ) : ℝ := -Real.sin (Real.pi * x)
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.burgersIC`. -/
 theorem burgersIC_def (x : ℝ) : burgersIC x = -Real.sin (Real.pi * x) := rfl
@@ -147,7 +147,7 @@ theorem burgersIC_def (x : ℝ) : burgersIC x = -Real.sin (Real.pi * x) := rfl
 theorem burgersIC_endpoints : burgersIC (-1) = 0 ∧ burgersIC 1 = 0 := by simp [burgersIC_def]
 
 /-- Boundary trace `(u(t, -1), u(t, 1))` in `EuclideanSpace ℝ (Fin 2)` for Burgers Dirichlet BC. -/
-def burgersBoundaryTrace (u : ℝ × ℝ → ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def burgersBoundaryTrace (u : ℝ × ℝ → ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![u (t, -1), u (t, 1)]
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.burgersBoundaryTrace`. -/
@@ -161,7 +161,7 @@ variable {ι_p ι_b ι_ic ι_x : Type*} [Fintype ι_p] [Fintype ι_b] [Fintype �
   (pts_ic : ι_ic → ℝ) (pts_x : ι_x → ℝ)
 
 /-- Standard PINN loss for the Burgers problem (eqs. 32–33). -/
-noncomputable def burgersPINNLoss (u : ℝ × ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def burgersPINNLoss (u : ℝ × ℝ → ℝ) : ℝ :=
   NeuralNetwork.pinnLoss w_p w_b (burgersOp ν) 0 (fun v p ↦ burgersBoundaryTrace v p.1) 0
       pts_p (fun j ↦ (pts_b j, 0)) u +
     w_ic * NeuralNetwork.dirichletBoundaryLoss burgersIC pts_ic (fun x ↦ u (0, x))
@@ -173,7 +173,7 @@ theorem burgersPINNLoss_def (u : ℝ × ℝ → ℝ) : burgersPINNLoss ν w_p w_
       w_ic * NeuralNetwork.dirichletBoundaryLoss burgersIC pts_ic (fun x ↦ u (0, x)) := rfl
 
 /-- Taylor `PointSetBC`-augmented PINN loss for the Burgers problem. -/
-noncomputable def burgersTaylorPINNLoss (u : ℝ × ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def burgersTaylorPINNLoss (u : ℝ × ℝ → ℝ) : ℝ :=
   burgersPINNLoss ν w_p w_b w_ic pts_p pts_b pts_ic u +
     w_t * NeuralNetwork.dataLoss (taylorPointSetGrid pts_x)
       (fun p ↦ taylorPointSetObs (burgersRHS ν) (fun x _ ↦ burgersIC x) K pts_x p 0) u
@@ -187,6 +187,7 @@ theorem burgersTaylorPINNLoss_def (u : ℝ × ℝ → ℝ) :
 
 /-- Standard PINN loss for a scalar `[2, 64, 64, 64, 64, 64, 1]` ANN solving the Burgers
 equation via `evalScalarPINN`. -/
+@[expose]
 noncomputable def burgersANNPINNLoss (Φ : NeuralNetwork.ANN) (hΦ : IsPaperPINNArch 1 Φ) : ℝ :=
   burgersPINNLoss ν w_p w_b w_ic pts_p pts_b pts_ic (evalScalarPINN Φ hΦ.inDim_eq hΦ.outDim_eq)
 
@@ -198,7 +199,7 @@ theorem burgersANNPINNLoss_def (Φ : NeuralNetwork.ANN) (hΦ : IsPaperPINNArch 1
 
 /-- Taylor `PointSetBC`-augmented PINN loss for a scalar `[2, 64, 64, 64, 64, 64, 1]` ANN
 solving the Burgers equation via `evalScalarPINN`. -/
-noncomputable def burgersANNTaylorPINNLoss (Φ : NeuralNetwork.ANN)
+@[expose] noncomputable def burgersANNTaylorPINNLoss (Φ : NeuralNetwork.ANN)
     (hΦ : IsPaperPINNArch 1 Φ) : ℝ :=
   burgersTaylorPINNLoss ν w_p w_b w_ic w_t K pts_p pts_b pts_ic pts_x
     (evalScalarPINN Φ hΦ.inDim_eq hΦ.outDim_eq)
@@ -539,7 +540,7 @@ end Burgers
 section AllenCahn
 
 /-- Diffusion parameter `d = 0.0001` (`pde_diff.tex`, eq. 34). -/
-def allenCahnD : ℝ := 0.0001
+@[expose] def allenCahnD : ℝ := 0.0001
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.allenCahnD`. -/
 theorem allenCahnD_def : allenCahnD = 0.0001 := rfl
@@ -548,7 +549,7 @@ theorem allenCahnD_def : allenCahnD = 0.0001 := rfl
 theorem allenCahnD_pos : 0 < allenCahnD := by norm_num [allenCahnD_def]
 
 /-- Pointwise Allen–Cahn PDE residual `U_t - d U_{xx} - 5(U - U^3)` at `p = (t, x)`. -/
-noncomputable def allenCahnOp (d : ℝ) (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def allenCahnOp (d : ℝ) (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   partialFst u p - d * partialSnd (partialSnd u) p - 5 * (u p - u p ^ 3)
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.allenCahnOp`. -/
@@ -557,7 +558,7 @@ theorem allenCahnOp_def (d : ℝ) (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
   rfl
 
 /-- First-order PDE RHS `F(u, u_x, u_{xx}, t, x) = d u_{xx} + 5(u - u^3)` for Allen–Cahn. -/
-def allenCahnRHS (d : ℝ) : (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ → ℝ → Fin 1 → ℝ :=
+@[expose] def allenCahnRHS (d : ℝ) : (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ → ℝ → Fin 1 → ℝ :=
   fun u _ uxx _ _ j ↦ d * uxx j + 5 * (u j - u j ^ 3)
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.allenCahnRHS`. -/
@@ -565,12 +566,13 @@ theorem allenCahnRHS_def (d : ℝ) (u ux uxx : Fin 1 → ℝ) (t x : ℝ) (j : F
     allenCahnRHS d u ux uxx t x j = d * uxx j + 5 * (u j - u j ^ 3) := rfl
 
 /-- Allen–Cahn initial condition `g(x) = x^2 cos(π x)` (`pde_diff.tex`, eq. 35). -/
-noncomputable def allenCahnIC (x : ℝ) : ℝ := x ^ 2 * Real.cos (Real.pi * x)
+@[expose] noncomputable def allenCahnIC (x : ℝ) : ℝ := x ^ 2 * Real.cos (Real.pi * x)
 
 /-- Definitional expansion of `Papers.arxiv_2210_00518.allenCahnIC`. -/
 theorem allenCahnIC_def (x : ℝ) : allenCahnIC x = x ^ 2 * Real.cos (Real.pi * x) := rfl
 
 /-- Periodic boundary trace `(u(t, 1) - u(t, -1), u_x(t, 1) - u_x(t, -1))` for Allen–Cahn. -/
+@[expose]
 noncomputable def allenCahnPeriodicTrace (u : ℝ × ℝ → ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![u (t, 1) - u (t, -1), partialSnd u (t, 1) - partialSnd u (t, -1)]
 
@@ -585,7 +587,7 @@ variable {ι_p ι_b ι_ic ι_x : Type*} [Fintype ι_p] [Fintype ι_b] [Fintype �
   (pts_ic : ι_ic → ℝ) (pts_x : ι_x → ℝ)
 
 /-- Standard PINN loss for the Allen–Cahn problem (eqs. 34–35). -/
-noncomputable def allenCahnPINNLoss (u : ℝ × ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def allenCahnPINNLoss (u : ℝ × ℝ → ℝ) : ℝ :=
   NeuralNetwork.pinnLoss w_p w_b (allenCahnOp d) 0 (fun v p ↦ allenCahnPeriodicTrace v p.1) 0
       pts_p (fun j ↦ (pts_b j, 0)) u +
     w_ic * NeuralNetwork.dirichletBoundaryLoss allenCahnIC pts_ic (fun x ↦ u (0, x))
@@ -598,7 +600,7 @@ theorem allenCahnPINNLoss_def (u : ℝ × ℝ → ℝ) :
         w_ic * NeuralNetwork.dirichletBoundaryLoss allenCahnIC pts_ic (fun x ↦ u (0, x)) := rfl
 
 /-- Taylor `PointSetBC`-augmented PINN loss for the Allen–Cahn problem. -/
-noncomputable def allenCahnTaylorPINNLoss (u : ℝ × ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def allenCahnTaylorPINNLoss (u : ℝ × ℝ → ℝ) : ℝ :=
   allenCahnPINNLoss d w_p w_b w_ic pts_p pts_b pts_ic u +
     w_t * NeuralNetwork.dataLoss (taylorPointSetGrid pts_x)
       (fun p ↦ taylorPointSetObs (allenCahnRHS d) (fun x _ ↦ allenCahnIC x) K pts_x p 0) u
@@ -613,6 +615,7 @@ theorem allenCahnTaylorPINNLoss_def (u : ℝ × ℝ → ℝ) :
 
 /-- Standard PINN loss for a scalar `[2, 64, 64, 64, 64, 64, 1]` ANN solving the Allen–Cahn
 equation via `evalScalarPINN`. -/
+@[expose]
 noncomputable def allenCahnANNPINNLoss (Φ : NeuralNetwork.ANN) (hΦ : IsPaperPINNArch 1 Φ) : ℝ :=
   allenCahnPINNLoss d w_p w_b w_ic pts_p pts_b pts_ic
     (evalScalarPINN Φ hΦ.inDim_eq hΦ.outDim_eq)
@@ -625,7 +628,7 @@ theorem allenCahnANNPINNLoss_def (Φ : NeuralNetwork.ANN) (hΦ : IsPaperPINNArch
 
 /-- Taylor `PointSetBC`-augmented PINN loss for a scalar `[2, 64, 64, 64, 64, 64, 1]` ANN
 solving the Allen–Cahn equation via `evalScalarPINN`. -/
-noncomputable def allenCahnANNTaylorPINNLoss (Φ : NeuralNetwork.ANN)
+@[expose] noncomputable def allenCahnANNTaylorPINNLoss (Φ : NeuralNetwork.ANN)
     (hΦ : IsPaperPINNArch 1 Φ) : ℝ :=
   allenCahnTaylorPINNLoss d w_p w_b w_ic w_t K pts_p pts_b pts_ic pts_x
     (evalScalarPINN Φ hΦ.inDim_eq hΦ.outDim_eq)

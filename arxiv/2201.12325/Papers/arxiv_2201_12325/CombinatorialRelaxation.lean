@@ -71,10 +71,10 @@ type $\iota$, define its multilinear continuous extension $f(q) = \mathbb{E}_{X 
 
 Corresponds to `main.tex` (`arXiv:2201.12325v1`):
 
-- Section 2.2 (, Eqs. `\eqref{eq:lemma1_1}`–`\eqref{eq:lemma1_2}`):
+- Section 2.2 (Lemma 1, Eqs. (6)–(7), `main.tex:230–254`):
   `bernoulliRelObj`, `bernoulliRelObjReal`, `isLeast_bernoulliRelObj_iff_isLeast_hypercube`,
   `sInf_range_bernoulliRelObj_eq_sInf_range`, `isLeast_bernoulliRelObjReal_unitBox_iff`.
-- Appendix A (, Eqs. `\eqref{eq:temp1}`–`\eqref{eq:temp2}` and recovery of
+- Appendix A (Eqs. (13)–(14), `main.tex:501–520`, and recovery of
   sampled solutions): `le_bernoulliRelObj_of_isMinOn`, `isMinOn_boolVecToUnitInterval`,
   `isMinOn_unitBox_of_binary`, `combRelaxation_support_isMinOn`,
   `combRelaxation_prob_isMinOn_eq_one`, `ae_isMinOn_of_isMinOn_bernoulliRelObj`,
@@ -85,7 +85,7 @@ Corresponds to `main.tex` (`arXiv:2201.12325v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Finset Set PaperLib
 
@@ -99,6 +99,7 @@ variable {ι : Type*}
 
 /-- Continuous relaxation objective `q ↦ ∫ x, g x ∂(ProbabilityTheory.bernoulliProdMeasure q)`
 extending a hypercube objective `g : (ι → Bool) → ℝ` to `ι → unitInterval`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bernoulliRelObj (g : (ι → Bool) → ℝ) (q : ι → unitInterval) : ℝ :=
   ∫ x, g x ∂(ProbabilityTheory.bernoulliProdMeasure q)
 
@@ -123,6 +124,7 @@ theorem bernoulliRelObj_eq_sum_bernoulliProdWeight [Fintype ι] [DecidableEq ι]
 
 /-- Embed a Boolean configuration `x : ι → Bool` into `ι → unitInterval` via `true ↦ 1` and
 `false ↦ 0`. -/
+@[expose, nolint defsWithUnderscore]
 def boolVecToUnitInterval (x : ι → Bool) : ι → unitInterval :=
   fun i ↦ if x i then 1 else 0
 
@@ -163,6 +165,7 @@ theorem bernoulliRelObj_boolVecToUnitInterval [Finite ι] (g : (ι → Bool) →
     integral_dirac]
 
 /-- Embed a Boolean configuration `x : ι → Bool` into `ι → ℝ` via `true ↦ 1` and `false ↦ 0`. -/
+@[expose, nolint defsWithUnderscore]
 def boolVecToRealVec (x : ι → Bool) : ι → ℝ :=
   fun i ↦ if x i then 1 else 0
 
@@ -219,6 +222,7 @@ theorem range_boolVecToRealVec :
 
 /-- Embed a Boolean matrix `G : m → n → Bool` into `Matrix m n ℝ` via `true ↦ 1` and `false ↦ 0`.
 -/
+@[expose, nolint defsWithUnderscore]
 def boolMatToRealMat {m n : Type*} (G : m → n → Bool) : Matrix m n ℝ :=
   Matrix.of fun i j ↦ if G i j then 1 else 0
 
@@ -504,6 +508,7 @@ variable {ι : Type*}
 
 /-- Real-vector continuous relaxation objective `q ↦ ∑ x, bernoulliProdWeight q x * g x` on
 `ι → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def bernoulliRelObjReal [Fintype ι] [DecidableEq ι] (g : (ι → Bool) → ℝ) (q : ι → ℝ) : ℝ :=
   ∑ x : ι → Bool, Optimization.CrossEntropy.bernoulliProdWeight q x * g x
 

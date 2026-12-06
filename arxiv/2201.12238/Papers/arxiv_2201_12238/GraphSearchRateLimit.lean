@@ -57,12 +57,12 @@ Lean axioms.
 
 ## Source correspondence
 
-Corresponds to the rate-maximization step in Construction  (lines
+Corresponds to the rate-maximization step in Construction 3 (lines
 280–287) of `Coding-for-locally-balanced-ISIT.tex`.
 
 ## Formalization Notes
 
-In Construction , the source compares the out-core rates `s(m) / m`
+In Construction 3, the source compares the out-core rates `s(m) / m`
 across all `m ≥ ℓ - 1` and selects a largest rate `s' / m'` without specifying an upper horizon
 on `m`. Over any bounded horizon `ℓ - 1 ≤ m ≤ M`, a maximizing block length exists
 (`exists_max_rate_le_cutoff`). However, over unbounded `m ≥ 3` for `(ℓ, δ) = (4, 1)`, the rate
@@ -71,7 +71,7 @@ below `log₂ λ` at every `m ≥ 3` because `2^s ≠ λ^m`, so no global maximu
 (`not_exists_max_rate_four_one`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12238
 
@@ -123,7 +123,7 @@ def tribonacci (n : ℕ) : ℕ :=
   (Coding.locallyBalancedWords n 4 1).card
 
 /-- Definitional unfolding of `tribonacci`. -/
-lemma tribonacci_def (n : ℕ) : tribonacci n = (Coding.locallyBalancedWords n 4 1).card :=
+lemma tribonacci_def (n : ℕ) : tribonacci n = (Coding.locallyBalancedWords n 4 1).card := by
   rfl
 
 private lemma tribonacci_zero : tribonacci 0 = 1 := by decide
@@ -602,15 +602,13 @@ private lemma graphSearchRate_four_one_lt_logb (m : ℕ) (hm : 3 ≤ m) :
     have hlam_pos : 0 < tribonacciRoot ^ m := pow_pos (by linarith [one_lt_tribonacciRoot]) m
     have hratio : 1 < (2 : ℝ) ^ s / tribonacciRoot ^ m := (one_lt_div hlam_pos).mpr hlt
     have htend := tendsto_pow_atTop_atTop_of_one_lt hratio
-    obtain ⟨k, hk8, hk1⟩ :=
-      (htend.eventually (Filter.eventually_gt_atTop 8)).and
-        (Filter.eventually_ge_atTop 1) |>.exists
+    obtain ⟨k, hk8⟩ := (htend.eventually (Filter.eventually_gt_atTop 8)).exists
     have hinj := graphSearchEncode_injective 4 1 m h4 h1 k
     have hcard_le : 2 ^ (k * s) ≤ tribonacci (k * m) := by
       have hdom : (Finset.univ : Finset (Fin (k * s) → ZMod 2)).card = 2 ^ (k * s) := by simp
       rw [← hdom, tribonacci]
       refine Finset.card_le_card_of_injOn (graphSearchEncode 4 1 m h4 h1 k)
-        (fun x _ ↦ graphSearchEncode_mem_locallyBalancedWords 4 1 m h4 h1 (by omega) k hk1 x)
+        (fun x _ ↦ graphSearchEncode_mem_locallyBalancedWords 4 1 m h4 h1 (by omega) k x)
         (fun x _ y _ hxy ↦ hinj hxy)
     have htri := tribonacci_le_eight_mul_pow (k * m)
     have hpow_le : ((2 : ℝ) ^ s) ^ k ≤ 8 * (tribonacciRoot ^ m) ^ k := by

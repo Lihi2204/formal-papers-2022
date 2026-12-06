@@ -103,7 +103,7 @@ Mihai-Silviu Lazorec, *"A graph related to the sum of element orders of a finite
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_00071
 
@@ -124,13 +124,13 @@ lemma nonemptyFinsetStrictSubsetGraph_def (α : Type*) :
     nonemptyFinsetStrictSubsetGraph α =
       { Adj := fun T₁ T₂ ↦ T₁.1 ⊂ T₂.1 ∨ T₂.1 ⊂ T₁.1
         symm := ⟨fun _ _ h ↦ h.symm⟩
-        loopless := ⟨fun _ h ↦ h.elim (fun h1 ↦ h1.ne rfl) (fun h2 ↦ h2.ne rfl)⟩ } := rfl
+        loopless := ⟨fun _ h ↦ h.elim (fun h1 ↦ h1.ne rfl) (fun h2 ↦ h2.ne rfl)⟩ } := by rfl
 
 /-- Unfolding characterization of adjacency in `nonemptyFinsetStrictSubsetGraph`. -/
 @[simp, grind =]
 theorem nonemptyFinsetStrictSubsetGraph_adj {α : Type*}
     (T₁ T₂ : {T : Finset α // T.Nonempty}) :
-    (nonemptyFinsetStrictSubsetGraph α).Adj T₁ T₂ ↔ T₁.1 ⊂ T₂.1 ∨ T₂.1 ⊂ T₁.1 := Iff.rfl
+    (nonemptyFinsetStrictSubsetGraph α).Adj T₁ T₂ ↔ T₁.1 ⊂ T₂.1 ∨ T₂.1 ⊂ T₁.1 := by rfl
 
 /-- Decidable adjacency for `nonemptyFinsetStrictSubsetGraph α` when `α` has decidable equality. -/
 instance instDecidableRelNonemptyFinsetStrictSubsetGraphAdj (α : Type*) [DecidableEq α] :
@@ -362,7 +362,7 @@ lemma divisorGraphFourPrimesIso_symm_apply_coe {p q r s : ℕ}
     (hpq : p ≠ q) (hpr : p ≠ r) (hps : p ≠ s) (hqr : q ≠ r) (hqs : q ≠ s) (hrs : r ≠ s)
     (T : {T : Finset (Fin 4) // T.Nonempty}) :
     ((divisorGraphFourPrimesIso hp hq hr hs hpq hpr hps hqr hqs hrs).symm T : ℕ) =
-      ∏ i ∈ T.1, ![p, q, r, s] i := rfl
+      ∏ i ∈ T.1, ![p, q, r, s] i := by rfl
 
 /-- For a finite cyclic group $G$ of order $pqrs$ where $p, q, r, s$ are pairwise distinct primes,
 $\psi_G$ is isomorphic to the strict-subset comparability graph on nonempty subsets of `Fin 4`. -/

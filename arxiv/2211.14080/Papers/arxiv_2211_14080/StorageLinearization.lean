@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Patrik Schönfeldt, Sunke Schlüters, and
    Keno Oltmanns, "MTRESS 3.0 -- Modell Template for Residential Energy Supply Systems",
-   arXiv:2211.14080, https://arxiv.org/abs/2211.14080. Original paper copyright (c) 2022 the
+   arXiv:2211.14080v1, https://arxiv.org/abs/2211.14080. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -77,7 +77,7 @@ inverse constraint `1 = y + yBar`.
     `IsLinearStatusComplementary.eq_idealStatus_of_ne`, `not_isLinearStatusRelaxed_of_neg`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_14080
 
@@ -90,7 +90,7 @@ pressure `pressure`. -/
 noncomputable def storageEnergy (cE pressure : ℝ) : ℝ := cE * pressure
 
 lemma storageEnergy_def (cE pressure : ℝ) :
-    storageEnergy cE pressure = cE * pressure := rfl
+    storageEnergy cE pressure = cE * pressure := by rfl
 
 @[simp, grind =]
 lemma storageEnergy_zero_left (pressure : ℝ) : storageEnergy 0 pressure = 0 :=
@@ -123,10 +123,10 @@ noncomputable def levelEnergy {N : ℕ} (cE : ℝ) (pressures : Fin N → ℝ) (
   cE * pressures n
 
 lemma levelEnergy_def {N : ℕ} (cE : ℝ) (pressures : Fin N → ℝ) (n : Fin N) :
-    levelEnergy cE pressures n = cE * pressures n := rfl
+    levelEnergy cE pressures n = cE * pressures n := by rfl
 
 lemma levelEnergy_eq_storageEnergy {N : ℕ} (cE : ℝ) (pressures : Fin N → ℝ) (n : Fin N) :
-    levelEnergy cE pressures n = storageEnergy cE (pressures n) := rfl
+    levelEnergy cE pressures n = storageEnergy cE (pressures n) := by rfl
 
 /-- Level threshold energy is strictly positive whenever `0 < cE` and `0 < pressures n`. -/
 theorem levelEnergy_pos {N : ℕ} {cE : ℝ} {pressures : Fin N → ℝ} {n : Fin N}
@@ -169,7 +169,7 @@ noncomputable def idealStatus (energy level : ℝ) : ℝ :=
   if level ≤ energy then 1 else 0
 
 lemma idealStatus_def (energy level : ℝ) :
-    idealStatus energy level = if level ≤ energy then 1 else 0 := rfl
+    idealStatus energy level = if level ≤ energy then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma idealStatus_eq_one_iff (energy level : ℝ) :
@@ -233,7 +233,7 @@ noncomputable def idealInvStatus (energy level : ℝ) : ℝ :=
   1 - idealStatus energy level
 
 lemma idealInvStatus_def (energy level : ℝ) :
-    idealInvStatus energy level = 1 - idealStatus energy level := rfl
+    idealInvStatus energy level = 1 - idealStatus energy level := by rfl
 
 @[simp, grind =]
 lemma idealInvStatus_eq_zero_iff (energy level : ℝ) :
@@ -271,9 +271,9 @@ def IsIdealStatus (energy level y : ℝ) : Prop :=
 
 lemma isIdealStatus_def (energy level y : ℝ) :
     IsIdealStatus energy level y =
-      (Optimization.IsBinary y ∧ (energy < level → y = 0) ∧ (level ≤ energy → y = 1)) := rfl
+      (Optimization.IsBinary y ∧ (energy < level → y = 0) ∧ (level ≤ energy → y = 1)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isIdealStatus_iff (energy level y : ℝ) :
     IsIdealStatus energy level y ↔
       Optimization.IsBinary y ∧ (energy < level → y = 0) ∧ (level ≤ energy → y = 1) := Iff.rfl
@@ -328,9 +328,9 @@ lemma isLinearStatusRelaxed_def (energy level maxEnergy y yHat yBar : ℝ) :
       (Optimization.IsBinary y ∧
         y ≤ energy / level ∧
         (energy - level) / maxEnergy ≤ yHat ∧
-        yBar = 1 - yHat) := rfl
+        yBar = 1 - yHat) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isLinearStatusRelaxed_iff (energy level maxEnergy y yHat yBar : ℝ) :
     IsLinearStatusRelaxed energy level maxEnergy y yHat yBar ↔
       Optimization.IsBinary y ∧
@@ -345,9 +345,9 @@ def IsLinearStatusFull (energy level maxEnergy y yHat yBar : ℝ) : Prop :=
 lemma isLinearStatusFull_def (energy level maxEnergy y yHat yBar : ℝ) :
     IsLinearStatusFull energy level maxEnergy y yHat yBar =
       (IsLinearStatusRelaxed energy level maxEnergy y yHat yBar ∧
-        Optimization.IsBinary yHat) := rfl
+        Optimization.IsBinary yHat) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isLinearStatusFull_iff (energy level maxEnergy y yHat yBar : ℝ) :
     IsLinearStatusFull energy level maxEnergy y yHat yBar ↔
       IsLinearStatusRelaxed energy level maxEnergy y yHat yBar ∧
@@ -359,9 +359,9 @@ def IsLinearStatusComplementary (energy level maxEnergy y yHat yBar : ℝ) : Pro
 
 lemma isLinearStatusComplementary_def (energy level maxEnergy y yHat yBar : ℝ) :
     IsLinearStatusComplementary energy level maxEnergy y yHat yBar =
-      (IsLinearStatusRelaxed energy level maxEnergy y yHat yBar ∧ 1 = y + yBar) := rfl
+      (IsLinearStatusRelaxed energy level maxEnergy y yHat yBar ∧ 1 = y + yBar) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isLinearStatusComplementary_iff (energy level maxEnergy y yHat yBar : ℝ) :
     IsLinearStatusComplementary energy level maxEnergy y yHat yBar ↔
       IsLinearStatusRelaxed energy level maxEnergy y yHat yBar ∧ 1 = y + yBar := Iff.rfl

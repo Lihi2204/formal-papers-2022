@@ -24,7 +24,7 @@ Ploscaru (`main.tex`, `arXiv:2207.12874v2`) under standard Lean
 axioms: `IsPairStar` and `PairStar` (`head`, `verts`, `card_verts`, `take`, `liftLeft`),
 `IsPairMatching` and `PairMatching` (`head`, `verts`, `card_head`, `card_verts`, `take`,
 `liftLeft`), the Turán independent-set bound `exists_indepSet_turan`, and existence of large
-pair-stars or pair-matchings `exists_pairStar_or_pairMatching` (`\ref{lemma-matching-clique}`).
+pair-stars or pair-matchings `exists_pairStar_or_pairMatching` (Lemma 3.1).
 -/
 
 public section
@@ -172,7 +172,7 @@ theorem isPairStar [DecidableEq V₁] (P : PairStar G ε k) : IsPairStar G ε k 
     fun x hx hne ↦ P.deg_diff_le x (((P.mem_verts x).mp hx).resolve_left hne),
     fun _ hx _ hy hne ↦ P.div_ge_verts hx hy hne⟩
 /-- Decreasing `ε` preserves a `PairStar`. -/
-def mono_eps {ε' : ℝ} (hε : ε' ≤ ε) (P : PairStar G ε k) : PairStar G ε' k :=
+def monoEps {ε' : ℝ} (hε : ε' ≤ ε) (P : PairStar G ε k) : PairStar G ε' k :=
   { P with div_ge x y hx hy hne :=
       (mul_le_mul_of_nonneg_right hε (Nat.cast_nonneg _)).trans (P.div_ge x y hx hy hne) }
 /-- Restrict a `PairStar` of size `k` to any smaller size `k' ≤ k` while keeping the same root. -/
@@ -185,9 +185,9 @@ noncomputable def take {k' : ℕ} (P : PairStar G ε k) (hk' : k' ≤ k) : PairS
     div_ge := fun x y hx hy hne ↦ P.div_ge x y (hx.imp_right fun h ↦ hsub.choose_spec.1 h)
       (hy.imp_right fun h ↦ hsub.choose_spec.1 h) hne }
 @[simp] theorem take_root {k' : ℕ} (P : PairStar G ε k) (hk' : k' ≤ k) :
-    (P.take hk').root = P.root := by dsimp [take]
+    (P.take hk').root = P.root := by let _ := P; dsimp [take]
 @[simp] theorem take_head {k' : ℕ} (P : PairStar G ε k) (hk' : k' ≤ k) :
-    (P.take hk').head = P.head := by simp [head_def]
+    (P.take hk').head = P.head := by rw [head_def, head_def, P.take_root hk']
 /-- The leaves of `P.take hk'` form a subset of `P.leaves`. -/
 theorem take_leaves_subset {k' : ℕ} (P : PairStar G ε k) (hk' : k' ≤ k) :
     (P.take hk').leaves ⊆ P.leaves :=
@@ -220,13 +220,15 @@ def liftLeft {U₁ : Finset V₁} (P : PairStar (bipartiteInduce G U₁ Finset.u
       P.div_ge x' y' hx' hy' (fun h ↦ hne (congrArg Subtype.val h))
 @[simp] theorem liftLeft_root {U₁ : Finset V₁}
     (P : PairStar (bipartiteInduce G U₁ Finset.univ) ε k) : P.liftLeft.root = P.root.1 := by
-  dsimp [liftLeft]
+  let _ := P; dsimp [liftLeft]
 @[simp] theorem liftLeft_leaves {U₁ : Finset V₁}
     (P : PairStar (bipartiteInduce G U₁ Finset.univ) ε k) :
-    P.liftLeft.leaves = P.leaves.map ⟨Subtype.val, Subtype.val_injective⟩ := by dsimp [liftLeft]
+    P.liftLeft.leaves = P.leaves.map ⟨Subtype.val, Subtype.val_injective⟩ := by
+  let _ := P; dsimp [liftLeft]
 @[simp] theorem liftLeft_head {U₁ : Finset V₁}
     (P : PairStar (bipartiteInduce G U₁ Finset.univ) ε k) :
-    P.liftLeft.head = P.head.map ⟨Subtype.val, Subtype.val_injective⟩ := by ext x; simp [head_def]
+    P.liftLeft.head = P.head.map ⟨Subtype.val, Subtype.val_injective⟩ := by
+  let _ := P; ext x; simp [head_def]
 /-- Lifting preserves the full vertex finset via `Subtype.val`. -/
 theorem liftLeft_verts [DecidableEq V₁] {U₁ : Finset V₁}
     (P : PairStar (bipartiteInduce G U₁ Finset.univ) ε k) :
@@ -343,8 +345,8 @@ theorem verts_def (P : PairMatching G ε k) [DecidableEq V₁] : P.verts =
 @[simp, grind =] theorem mem_verts (P : PairMatching G ε k) [DecidableEq V₁] (x : V₁) :
     x ∈ P.verts ↔ (∃ i, (P.pairs i).1 = x) ∨ (∃ i, (P.pairs i).2 = x) := by simp [verts_def]
 /-- The head of `P` is a subset of `P.verts`. -/
-theorem head_subset_verts [DecidableEq V₁] (P : PairMatching G ε k) : P.head ⊆ P.verts :=
-  Finset.subset_union_left
+theorem head_subset_verts [DecidableEq V₁] (P : PairMatching G ε k) : P.head ⊆ P.verts := by
+  rw [P.head_def, P.verts_def]; exact Finset.subset_union_left
 /-- A pair-matching of size `k` spans `2 * k` distinct vertices. -/
 @[simp] theorem card_verts [DecidableEq V₁] (P : PairMatching G ε k) : P.verts.card = 2 * k := by
   rw [verts_def, Finset.card_union_of_disjoint]
@@ -367,7 +369,7 @@ theorem isPairMatching [DecidableEq V₁] (P : PairMatching G ε k) :
   · obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hp; obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hq
     exact P.divb_sdiff_ge i j fun h ↦ hne (congrArg P.pairs h)
 /-- Decreasing `ε` preserves a `PairMatching`. -/
-def mono_eps {ε' : ℝ} (hε : ε' ≤ ε) (P : PairMatching G ε k) : PairMatching G ε' k :=
+def monoEps {ε' : ℝ} (hε : ε' ≤ ε) (P : PairMatching G ε k) : PairMatching G ε' k :=
   { P with divb_sdiff_ge i j hij :=
       let h := P.divb_sdiff_ge i j hij
       ⟨(mul_le_mul_of_nonneg_right hε (Nat.cast_nonneg _)).trans h.1,
@@ -381,7 +383,7 @@ def take {k' : ℕ} (P : PairMatching G ε k) (hk' : k' ≤ k) : PairMatching G 
   degDiff_le i := P.degDiff_le (Fin.castLE hk' i)
   divb_sdiff_ge _ _ hij := P.divb_sdiff_ge _ _ ((Fin.castLE_injective hk').ne hij)
 @[simp] theorem take_pairs {k' : ℕ} (P : PairMatching G ε k) (hk' : k' ≤ k) (i : Fin k') :
-    (P.take hk').pairs i = P.pairs (Fin.castLE hk' i) := by dsimp [take]
+    (P.take hk').pairs i = P.pairs (Fin.castLE hk' i) := by let _ := P; dsimp [take]
 /-- The head of `P.take hk'` is a subset of `P.head`. -/
 theorem take_head_subset [DecidableEq V₁] {k' : ℕ} (P : PairMatching G ε k) (hk' : k' ≤ k) :
     (P.take hk').head ⊆ P.head := by
@@ -409,7 +411,7 @@ def liftLeft {U₁ : Finset V₁} (P : PairMatching (bipartiteInduce G U₁ Fins
       Finset.card_univ] using P.divb_sdiff_ge i j hij
 @[simp] theorem liftLeft_pairs {U₁ : Finset V₁}
     (P : PairMatching (bipartiteInduce G U₁ Finset.univ) ε k) (i : Fin k) :
-    P.liftLeft.pairs i = ((P.pairs i).1.1, (P.pairs i).2.1) := by dsimp [liftLeft]
+    P.liftLeft.pairs i = ((P.pairs i).1.1, (P.pairs i).2.1) := by let _ := P; dsimp [liftLeft]
 /-- Lifting maps `P.head` via `Subtype.val`. -/
 theorem liftLeft_head [DecidableEq V₁] {U₁ : Finset V₁}
     (P : PairMatching (bipartiteInduce G U₁ Finset.univ) ε k) :
@@ -554,7 +556,7 @@ private lemma exists_indepSet_card_ge {α : Type*} [Fintype α] (B : SimpleGraph
   have hge := hk.trans (le_of_mul_le_mul_left hstep (by exact_mod_cast hM_pos))
   exact ⟨I, hI_indep, by exact_mod_cast le_of_mul_le_mul_left hge (by positivity)⟩
 
-/-- **Existence of Pair-Stars or Pair-Matchings** (`\ref{lemma-matching-clique}`): for every
+/-- **Existence of Pair-Stars or Pair-Matchings** (Lemma 3.1): for every
 `C > 1`, there exist `ε > 0` and `n_C : ℕ` such that every `C`-bipartite-Ramsey graph `G` with
 `|V₁| ≥ |V₂| / 2 ≥ n_C` contains either an `ε`-pair-star of size `⌈√|V₁|⌉₊` or an
 `ε`-pair-matching of size `⌈√|V₁|⌉₊` in `V₁`. -/
@@ -745,7 +747,7 @@ theorem exists_pairStar_or_pairMatching {C : ℝ} (hC : 1 < C) :
     obtain ⟨I₀, hI₀_indep, hk_le⟩ := exists_indepSet_card_ge B_star (Nat.succ_pos m)
       (by rw [Fintype.card_coe, hL₀_card]) (by positivity) hB_edges hm_star
     refine Or.inl ⟨((PairStar.mk x₀ (I₀.map ⟨Subtype.val, Subtype.val_injective⟩) ?_
-      (card_map _) (fun x hx ↦ ?_) (fun x y hx hy hne ↦ ?_)).take hk_le).mono_eps
+      (card_map _) (fun x hx ↦ ?_) (fun x y hx hy hne ↦ ?_)).take hk_le).monoEps
       (min_le_left _ _)⟩
     · simp only [mem_map, Function.Embedding.coeFn_mk]; rintro ⟨a, _, ha⟩
       exact H.ne_of_adj ((mem_neighborFinset H x₀ a.1).mp (hL₀_sub a.2)) ha.symm
@@ -819,7 +821,7 @@ theorem exists_pairStar_or_pairMatching {C : ℝ} (hC : 1 < C) :
     let eI : Fin I.card ≃ I := (Fintype.equivFinOfCardEq (Fintype.card_coe I)).symm
     refine Or.inr ⟨((PairMatching.mk (fun a ↦ p (eI a).1) (fun a ↦ hp_ne (eI a).1)
       (fun a b hab ↦ hp_disj (eI a).1 (eI b).1 (Subtype.val_injective.ne (eI.injective.ne hab)))
-      (fun a ↦ hp_ord (eI a).1) (fun a ↦ ?_) (fun a b hab ↦ ?_)).take hk_le).mono_eps
+      (fun a ↦ hp_ord (eI a).1) (fun a ↦ ?_) (fun a b hab ↦ ?_)).take hk_le).monoEps
       (min_le_right _ _)⟩
     · rw [bipDegDiff_def, Int.cast_sub, Int.cast_natCast, Int.cast_natCast]
       exact (le_abs_self _).trans (hH_deg_diff _ _ (hp_adj (eI a).1))

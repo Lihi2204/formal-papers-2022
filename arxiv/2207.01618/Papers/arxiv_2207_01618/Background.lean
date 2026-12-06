@@ -41,11 +41,11 @@ the one-dimensional Brownian motion and Brownian bridge derivations from Section
    both the general diagonal-covariance bivariate Gaussian law for independent
    `X ∼ N(μ₁, v₁)` and `Y ∼ N(μ₂, v₂)` and the equal-variance isotropic specialization
    `N₂(μ, σ² I₂)` with its product-density proof.
-4. **Standard Brownian motion and scale invariance** (`\label{def:brownianmotion}`, Section 3.1):
+4. **Standard Brownian motion and scale invariance** (Definition A.4, Section 3.1):
    verification of the five defining properties of standard Brownian motion for
    `ProbabilityTheory.IsBrownianReal` and Brownian scale invariance `t ↦ √c * W (c⁻¹ * t)`.
 5. **One-dimensional standard Brownian bridge and increment stationarity**
-   (Section 3.2 and `\label{prop:1dbridgedifference}`):
+   (Section 3.2 and Proposition A.5):
    orthogonal decomposition `X_t = ((T - t) / T) W_t - (t / T) (W_T - W_t)` of
    `ProbabilityTheory.brownianBridge T W`, marginal law `N(0, t(T - t) / T)`, and stationary
    increment distribution `X_t - X_s ∼ X_{t - s}` for `0 ≤ s ≤ t ≤ T`.
@@ -81,20 +81,20 @@ the one-dimensional Brownian motion and Brownian bridge derivations from Section
 ## Source correspondence
 
 * `cbs_project.tex` (`arXiv:2207.01618v1`):
-  * `\label{prop:sumnormals}` (lines 699–705): `hasLaw_add_indep_gaussianReal`,
+  * Proposition A.1 (`cbs_project.tex:699–705`): `hasLaw_add_indep_gaussianReal`,
     `hasLaw_sub_indep_gaussianReal`.
-  * `\label{def:pdf2}` (lines 707–712): `isotropicBivariateNormalPDF`,
+  * Definition A.2 (`cbs_project.tex:707–712`): `isotropicBivariateNormalPDF`,
     `isotropicBivariateNormalPDF_def`,
     `isotropicBivariateNormalPDF_eq_multivariateGaussianPDFReal`,
     `isotropicBivariateNormalPDF_eq_mul_gaussianPDFReal`,
     `multivariateGaussian_smul_one_eq_withDensity`.
-  * `\label{prop:distrnormals}` (lines 714–734): `bivariateNormalPDF_product_eq_isotropic`,
+  * Proposition A.3 (`cbs_project.tex:714–734`): `bivariateNormalPDF_product_eq_isotropic`,
     `hasLaw_pair_indep_gaussianReal_diagonal`, `hasLaw_pair_indep_gaussianReal_isotropic`.
-  * `\label{def:brownianmotion}` (lines 737–746) & Section 3.1 (lines 226–236):
+  * Definition A.4 (`cbs_project.tex:737–746`) & Section 3.1 (`cbs_project.tex:226–236`):
     `brownian_eval_zero_ae`, `brownian_sub_identDistrib`, `brownian_hasIndepIncrements`,
     `brownian_hasLaw_eval`, `brownian_ae_continuous`, `rescaledBrownian`,
     `hasLaw_rescaledBrownian_sub`, `isBrownianReal_rescaledBrownian`.
-  * Section 3.2 (lines 241–258) & `\label{prop:1dbridgedifference}` (lines 748–766):
+  * Section 3.2 (`cbs_project.tex:241–258`) & Proposition A.5 (`cbs_project.tex:748–766`):
     `brownianBridge1D_chord_decomp`, `hasLaw_brownianBridge1D_left_term`,
     `hasLaw_brownianBridge1D_right_term`, `indepFun_brownianBridge1D_terms`,
     `brownianBridge1D_variance_sum`, `hasLaw_brownianBridge1D_eval`,
@@ -102,10 +102,15 @@ the one-dimensional Brownian motion and Brownian bridge derivations from Section
 
 ## Formalization Notes
 
-None in this module.
+* Definition A.2 requires `σ ≠ 0` for non-degenerate Lebesgue density formulas.
+* Proposition A.3 (`cbs_project.tex:714–734`) writes `N₂(μ, σ² I₂)` with a vector `σ² = (σ₁², σ₂²)`
+  in the statement and a scalar `σ²` in its proof; both the general diagonal covariance
+  (`hasLaw_pair_indep_gaussianReal_diagonal`) and the equal-variance isotropic specialization
+  (`hasLaw_pair_indep_gaussianReal_isotropic`) are formalized here.
+* Proposition A.5 (`cbs_project.tex:748–766`) assumes `0 < T` (standing Section 3.2 horizon).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -129,8 +134,8 @@ theorem hasLaw_add_indep_gaussianReal {X Y : Ω → ℝ} {μ₁ μ₂ : ℝ} {v�
     HasLaw (X + Y) (gaussianReal (μ₁ + μ₂) (v₁ + v₂)) P :=
   ⟨hX.aemeasurable.add hY.aemeasurable, gaussianReal_add_gaussianReal_of_indepFun hXY hX hY⟩
 
-/-- **Difference of two independent normal random variables** (`\label{prop:sumnormals}`,
-used in Section 3.2 for `X_t = ((T - t) / T) W_t - (t / T) (W_T - W_t)`):
+/-- **Difference of two independent normal random variables** (Proposition A.1,
+`cbs_project.tex:699–705`, used in Section 3.2 for `X_t = ((T - t) / T) W_t - (t / T) (W_T - W_t)`):
 if `X` and `Y` are independent under `P` with `X ∼ N(μ₁, v₁)` and `Y ∼ N(μ₂, v₂)`, then
 `X - Y ∼ N(μ₁ - μ₂, v₁ + v₂)`. -/
 theorem hasLaw_sub_indep_gaussianReal {X Y : Ω → ℝ} {μ₁ μ₂ : ℝ} {v₁ v₂ : ℝ≥0}
@@ -160,7 +165,7 @@ def isotropicBivariateNormalPDF (μ : EuclideanSpace ℝ (Fin 2)) (σ : ℝ)
 theorem isotropicBivariateNormalPDF_def (μ : EuclideanSpace ℝ (Fin 2)) (σ : ℝ)
     (z : EuclideanSpace ℝ (Fin 2)) :
     isotropicBivariateNormalPDF μ σ z =
-      (2 * Real.pi * σ ^ 2)⁻¹ * Real.exp (-‖z - μ‖ ^ 2 / (2 * σ ^ 2)) :=
+      (2 * Real.pi * σ ^ 2)⁻¹ * Real.exp (-‖z - μ‖ ^ 2 / (2 * σ ^ 2)) := by
   rfl
 
 /-- `isotropicBivariateNormalPDF μ σ z` is everywhere nonnegative. -/
@@ -246,7 +251,7 @@ section JointNormals
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- **Joint density proof of Proposition A.3** (`\label{prop:distrnormals}`, lines 730–733):
+/-- **Joint density proof of Proposition A.3** (`cbs_project.tex:730–733`):
 the product of two one-dimensional normal densities with means `μ₁, μ₂` and common variance `σ²`
 (`σ ≠ 0`) equals the isotropic bivariate normal density at `(x, y)` with mean `(μ₁, μ₂)`. -/
 theorem bivariateNormalPDF_product_eq_isotropic (μ₁ μ₂ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (x y : ℝ) :
@@ -332,9 +337,9 @@ theorem hasLaw_pair_indep_gaussianReal_diagonal {X Y : Ω → ℝ} {μ₁ μ₂ 
       (congrArg (Measure.map _ ) hprod.map_eq)⟩
 
 /-- **Distribution of two independent marginal normal random variables (equal variances)**
-(`\label{prop:distrnormals}`, Section 3.2 line 262): if `X` and `Y` are independent under `P` with
-`X ∼ N(μ₁, σ²)` and `Y ∼ N(μ₂, σ²)`, then `(X, Y)` in `EuclideanSpace ℝ (Fin 2)` has isotropic
-bivariate normal distribution `N₂((μ₁, μ₂), σ² I₂)`. -/
+(Proposition A.3, `cbs_project.tex:714–727`, Section 3.2 `cbs_project.tex:262`): if `X` and `Y`
+are independent under `P` with `X ∼ N(μ₁, σ²)` and `Y ∼ N(μ₂, σ²)`, then `(X, Y)` in
+`EuclideanSpace ℝ (Fin 2)` has isotropic bivariate normal distribution `N₂((μ₁, μ₂), σ² I₂)`. -/
 theorem hasLaw_pair_indep_gaussianReal_isotropic {X Y : Ω → ℝ} {μ₁ μ₂ σ : ℝ}
     (hXY : IndepFun X Y P) (hX : HasLaw X (gaussianReal μ₁ ⟨σ ^ 2, sq_nonneg σ⟩) P)
     (hY : HasLaw Y (gaussianReal μ₂ ⟨σ ^ 2, sq_nonneg σ⟩) P) :
@@ -350,7 +355,7 @@ theorem hasLaw_pair_indep_gaussianReal_isotropic {X Y : Ω → ℝ} {μ₁ μ₂
 
 end JointNormals
 
-/-! ### 4. Standard Brownian Motion & Scale Invariance (`\label{def:brownianmotion}`, Sec 3.1) -/
+/-! ### 4. Standard Brownian Motion & Scale Invariance (Definition A.4, Sec 3.1) -/
 
 section BrownianMotion
 
@@ -364,7 +369,7 @@ def rescaledBrownian (c : ℝ≥0) (W : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (�
 
 /-- Definitional unfolding of `rescaledBrownian`. -/
 theorem rescaledBrownian_def (c : ℝ≥0) (W : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    rescaledBrownian c W t ω = Real.sqrt (c : ℝ) * W (c⁻¹ * t) ω :=
+    rescaledBrownian c W t ω = Real.sqrt (c : ℝ) * W (c⁻¹ * t) ω := by
   rfl
 
 variable [MeasurableSpace Ω] {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
@@ -375,7 +380,7 @@ theorem brownian_eval_zero_ae (hW : IsPreBrownianReal W P) :
     ∀ᵐ ω ∂P, W 0 ω = 0 :=
   hW.eval_zero_ae_eq_zero
 
-/-- **Property 2 of Definition A.4** (`\label{def:brownianmotion}`, Section 3.1 line 228):
+/-- **Property 2 of Definition A.4** (`cbs_project.tex:741`, Section 3.1 `cbs_project.tex:228`):
 for `s ≤ t`, the increment `W_t - W_s` is distributed identically to `W_{t - s}`. -/
 theorem brownian_sub_identDistrib (hW : IsPreBrownianReal W P) {s t : ℝ≥0} (hst : s ≤ t) :
     IdentDistrib (fun ω ↦ W t ω - W s ω) (W (t - s)) P P := by
@@ -396,7 +401,7 @@ theorem brownian_hasIndepIncrements (hW : IsPreBrownianReal W P) :
     HasIndepIncrements W P :=
   hW.hasIndepIncrements
 
-/-- **Property 4 of Definition A.4** (`\label{def:brownianmotion}`, Section 3.1 line 228):
+/-- **Property 4 of Definition A.4** (`cbs_project.tex:743`, Section 3.1 `cbs_project.tex:228`):
 for every `t : ℝ≥0`, `W_t ∼ N(0, t)`. -/
 theorem brownian_hasLaw_eval (hW : IsPreBrownianReal W P) (t : ℝ≥0) :
     HasLaw (W t) (gaussianReal 0 t) P :=
@@ -552,7 +557,7 @@ theorem hasLaw_brownianBridge1D_eval (hW : IsPreBrownianReal W P) {T t : ℝ≥0
   rwa [hv] at h
 
 /-- **Gaussian law of an increment of a 1D standard Brownian bridge**
-(`\label{prop:1dbridgedifference}`, lines 748–766): for `0 < T` and `s ≤ t ≤ T`,
+(Proposition A.5, `cbs_project.tex:748–766`): for `0 < T` and `s ≤ t ≤ T`,
 `X_t - X_s ∼ N(0, (t - s)(T - (t - s)) / T)`. -/
 theorem hasLaw_brownianBridge1D_sub (hW : IsPreBrownianReal W P) {T s t : ℝ≥0}
     (hT : 0 < T) (hst : s ≤ t) (ht : t ≤ T) :
@@ -597,7 +602,7 @@ theorem hasLaw_brownianBridge1D_sub (hW : IsPreBrownianReal W P) {T s t : ℝ≥
     (sub_nonneg.mpr (NNReal.coe_le_coe.mpr (tsub_le_self.trans ht)))) T.coe_nonneg)
 
 /-- **Proposition A.5: Increment stationarity of a 1D standard Brownian bridge**
-(`\label{prop:1dbridgedifference}`, lines 748–766): for `0 < T` and `0 ≤ s ≤ t ≤ T`,
+(`cbs_project.tex:748–766`): for `0 < T` and `0 ≤ s ≤ t ≤ T`,
 `X_t - X_s` has the same distribution as `X_{t - s}`. -/
 theorem identDistrib_brownianBridge1D_sub (hW : IsPreBrownianReal W P) {T s t : ℝ≥0}
     (hT : 0 < T) (hst : s ≤ t) (ht : t ≤ T) :

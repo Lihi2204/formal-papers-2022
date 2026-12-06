@@ -30,7 +30,7 @@ import Papers.arxiv_2208_14731.Foundations
 /-!
 # Intersection Operation on Permutation Automata
 
-Formalization of Section 3.5 (`lem:intersection-lower-interval`, Conjecture 1,
+Formalization of Section 3.5 (`lem:intersection-lower-interval`, Conjecture 18,
 `lem:intersection-reachability`, `thm:unary-intersection-upper-interval`,
 `cor:unary-intersection-dfa`, `lem:unary-intersection-nm`) from Christian Rauch and Markus Holzer,
 "On the Accepting State Complexity of Operations on Permutation Automata" (`arXiv:2208.14731`,
@@ -38,18 +38,18 @@ DOI: `10.4204/EPTCS.367.12`).
 
 ## Main definitions
 
-* `intersectionMagicConjecture`: **Conjecture 1** (`main.tex:661-671`) on the magic numbers in
+* `intersectionMagicConjecture`: **Conjecture 18** (`main.tex:661-671`) on the magic numbers in
   `[max(n, m) + 1, nm - min(n, m)]` for unary PFA intersection.
 
 ## Main results
 
 * `lem_intersection_lower_interval`: **Lemma 17** (`main.tex:642-656`).
-* `lem_intersection_reachability`: **Lemma 18** (`main.tex:678-694`).
+* `lem_intersection_reachability`: **Lemma 19** (`main.tex:678-694`).
 * `thm_unary_intersection_upper_interval_disjoint`, `thm_unary_intersection_upper_interval`:
-  **Theorem 19** (`main.tex:707-722`).
-* `cor_unary_intersection_dfa_disjoint`, `cor_unary_intersection_dfa`: **Corollary 20**
+  **Theorem 20** (`main.tex:707-722`).
+* `cor_unary_intersection_dfa_disjoint`, `cor_unary_intersection_dfa`: **Corollary 21**
   (`main.tex:732-734`).
-* `lem_unary_intersection_nm`: **Lemma 21** (`main.tex:739-755`).
+* `lem_unary_intersection_nm`: **Lemma 22** (`main.tex:739-755`).
 -/
 
 public section
@@ -430,7 +430,7 @@ theorem lem_intersection_lower_interval {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n
           exact ⟨hb_lt, rfl⟩
     rw [asc_eq_acceptCount_of_isMinimal hminC rfl, cyclicPFA_acceptCount, hcardC]
 
-/-- **Conjecture 1** (`main.tex:661-671`):
+/-- **Conjecture 18** (`main.tex:661-671`):
 All numbers in `[max(n, m) + 1, nm - min(n, m)]` outside `[max(n, m), n + m]` and outside
 multiples `t_n * x_m` (with `0 < t_n ∣ n`) and `t_m * x_n` (with `0 < t_m ∣ m`) are magic for
 unary PFA intersection `g^{asc,u}_{∩,PFA}(m, n)`. -/
@@ -460,7 +460,7 @@ private theorem unary_evalFrom_replicate {σ : Type*} (M : DFA Unit σ) (q : σ)
   | succ k ih =>
     rw [List.replicate_succ, DFA.evalFrom_cons, ih, Function.iterate_succ_apply]
 
-/-- **Lemma 18** (`lem:intersection-reachability`, `main.tex:678-694`):
+/-- **Lemma 19** (`lem:intersection-reachability`, `main.tex:678-694`):
 For finite unary PFAs `A` and `B` (in particular, minimal unary PFAs), if `(q₀, p₀)`, `(q₁, p₀)`,
 and `(q₀, p₁)` are initially reachable in the cross product automaton `A.inter B`, then `(q₁, p₁)`
 is also initially reachable in `A.inter B`. -/
@@ -768,7 +768,7 @@ private theorem not_dvd_mul_in_upper_interval {m n α : ℕ}
   rw [Nat.mul_comm m n] at h2α
   omega
 
-/-- **Theorem 19 (disjointness)** (`thm:unary-intersection-upper-interval`, `main.tex:707-722`):
+/-- **Theorem 20 (disjointness)** (`thm:unary-intersection-upper-interval`, `main.tex:707-722`):
 For all `m, n : ℕ`, no integer in `[nm - min(n, m) + 1, nm - 1]` belongs to
 `g^{asc,u}_{∩,PFA}(m, n)`. -/
 theorem thm_unary_intersection_upper_interval_disjoint (m n : ℕ) :
@@ -817,7 +817,7 @@ theorem thm_unary_intersection_upper_interval_disjoint (m n : ℕ) :
     rw [hcard₁, hcard₂, Nat.mul_comm m n] at hLe
     omega
 
-/-- **Theorem 19** (`thm:unary-intersection-upper-interval`, `main.tex:707-722`):
+/-- **Theorem 20** (`thm:unary-intersection-upper-interval`, `main.tex:707-722`):
 For `min(n, m) ≥ 2` (so the interval is nonempty),
 `[nm - min(n, m) + 1, nm - 1] ⊈ g^{asc,u}_{∩,PFA}(m, n)`. -/
 theorem thm_unary_intersection_upper_interval {m n : ℕ} (h : 2 ≤ min n m) :
@@ -898,7 +898,7 @@ private theorem exists_tail_cycle_of_minimal_unary_dfa {σ : Type*} [Finite σ]
       · rw [← hmod w.length (by omega), hfw]
   exact ⟨t, c, hc, hinj, hmod, hsurj⟩
 
-/-- **Corollary 20 (disjointness form)** (`cor:unary-intersection-dfa`, `main.tex:732-734`):
+/-- **Corollary 21 (disjointness form)** (`cor:unary-intersection-dfa`, `main.tex:732-734`):
 For all `m, n : ℕ`, no integer in `[nm - min(n, m) + 2, nm - 1]` belongs to `g^{asc,u}_∩(m, n)`. -/
 theorem cor_unary_intersection_dfa_disjoint (m n : ℕ) :
     Disjoint (Set.Icc (n * m - min n m + 2) (n * m - 1)) (gInterUnary m n) := by
@@ -1315,7 +1315,7 @@ theorem cor_unary_intersection_dfa_disjoint (m n : ℕ) :
         rw [hIA_card, hIB_card, Nat.mul_comm m n] at hLe
         omega
 
-/-- **Corollary 20** (`cor:unary-intersection-dfa`, `main.tex:732-734`):
+/-- **Corollary 21** (`cor:unary-intersection-dfa`, `main.tex:732-734`):
 For `min(n, m) ≥ 3` (so the interval is nonempty),
 `[nm - min(n, m) + 2, nm - 1] ⊈ g^{asc,u}_∩(m, n)`. -/
 theorem cor_unary_intersection_dfa {m n : ℕ} (h : 3 ≤ min n m) :
@@ -1331,7 +1331,7 @@ theorem cor_unary_intersection_dfa {m n : ℕ} (h : 3 ≤ min n m) :
     exact ⟨by omega, le_rfl⟩
   exact Set.disjoint_left.mp (cor_unary_intersection_dfa_disjoint m n) hmem (hsub hmem)
 
-/-- **Lemma 21** (`lem:unary-intersection-nm`, `main.tex:739-755`):
+/-- **Lemma 22** (`lem:unary-intersection-nm`, `main.tex:739-755`):
 For all `m, n : ℕ`, `nm ∈ g^{asc,u}_{∩,PFA}(m, n)`. -/
 theorem lem_unary_intersection_nm (m n : ℕ) : n * m ∈ gInterPFAUnary m n := by
   by_cases hm0 : m = 0

@@ -59,7 +59,7 @@ one-dimensional Lebesgue measure.
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_07543
 
@@ -69,7 +69,7 @@ section AuxiliaryFunctions
 
 /-- Transformed function `g(x) = ((a ^ (2 * x) - a ^ x) / (a - a ^ (2 * x))) * (1 / x - 2)`
 satisfying `pairwiseF a n = pairwiseG a (1 / n)`. -/
-noncomputable def pairwiseG (a x : ℝ) : ℝ :=
+@[expose] noncomputable def pairwiseG (a x : ℝ) : ℝ :=
   (a ^ (2 * x) - a ^ x) / (a - a ^ (2 * x)) * (1 / x - 2)
 
 theorem pairwiseG_def (a x : ℝ) :
@@ -77,7 +77,7 @@ theorem pairwiseG_def (a x : ℝ) :
 
 /-- Auxiliary function `h_n(b) = n * (1 - b) * (1 - b ^ (n - 2)) +
 (n - 2) * (1 + b ^ (n - 2) - 2 * b ^ (n - 1)) * log b` controlling the sign of `f'(n)`. -/
-noncomputable def pairwiseH (n b : ℝ) : ℝ :=
+@[expose] noncomputable def pairwiseH (n b : ℝ) : ℝ :=
   n * (1 - b) * (1 - b ^ (n - 2)) +
     (n - 2) * (1 + b ^ (n - 2) - 2 * b ^ (n - 1)) * Real.log b
 
@@ -450,8 +450,11 @@ theorem pairwise_weaklyUnidentifiable_asymptotic {s_inf ε : ℝ}
 `WeaklyUnidentifiableOn`. -/
 theorem pairwise_weaklyUnidentifiableOn_asymptotic {s_inf : ℝ}
     (hs0 : 0 < s_inf) (hs1 : s_inf < 1) :
-    WeaklyUnidentifiableOn volume (Ioi (2 : ℝ)) (fun n ↦ pairwiseF s_inf n - pairwiseFInf s_inf) :=
-  fun _ hε ↦ by simpa [Real.norm_eq_abs] using pairwise_weaklyUnidentifiable_asymptotic hs0 hs1 hε
+    WeaklyUnidentifiableOn volume (Ioi (2 : ℝ))
+      (fun n ↦ pairwiseF s_inf n - pairwiseFInf s_inf) := by
+  rw [weaklyUnidentifiableOn_def]
+  intro _ hε
+  simpa [Real.norm_eq_abs] using pairwise_weaklyUnidentifiable_asymptotic hs0 hs1 hε
 
 /-- Weak unidentifiability around a realized degree `nStar > 2` in the pairwise SIR model: for
 `s_inf ∈ (exp (-1 / 32), 1)` and every `ε ≥ pairwiseFInf s_inf - pairwiseF s_inf nStar`,

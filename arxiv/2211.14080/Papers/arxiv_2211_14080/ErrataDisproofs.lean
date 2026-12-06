@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Patrik Schönfeldt, Sunke Schlüters, and
    Keno Oltmanns, "MTRESS 3.0 -- Modell Template for Residential Energy Supply Systems",
-   arXiv:2211.14080, https://arxiv.org/abs/2211.14080. Original paper copyright (c) 2022 the
+   arXiv:2211.14080v1, https://arxiv.org/abs/2211.14080. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -57,7 +57,7 @@ lines 317–417):
   - Lines 351–367, 411–417: `exists_maxLevel_active_instant`, `exists_maxLevel_y_one_discrete`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_14080
 

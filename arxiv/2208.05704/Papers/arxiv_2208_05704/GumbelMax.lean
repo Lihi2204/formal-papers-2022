@@ -12,9 +12,10 @@ module
 
 public import Papers.arxiv_2208_05704.Defs
 public import TauCeti.Probability.Distributions.Gumbel.Basic
-public import TauCeti.Probability.Distributions.Gumbel.PDF
+import TauCeti.Probability.Distributions.Gumbel.PDF
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.IdentDistrib
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Probability.StrongLaw
 import TauCeti.Probability.Quantile
 import Mathlib.MeasureTheory.Constructions.Pi
@@ -35,9 +36,11 @@ standard Lean axioms:
   it induces the exact `Bernoulli(p)` distribution for all `p in [0, 1]`.
 - Multi-coordinate BPSK Gumbel-max random coding map `y_theta(x, g)` and proof that its pushforward
   under i.i.d. `Gumbel(0, 1)` pairs equals the product Bernoulli encoder distribution
-  `bpskEncoderPMF` (Eq. (10)).
-- Reparameterization expectation identity, differentiation under the Gumbel expectation,
-  unbiasedness and strong-law consistency of the Monte Carlo gradient estimator, and the
+  `bpskEncoderPMF` (Eq. (9)).
+- Reparameterization expectation identity, differentiation and vector-parameter gradient interchange
+  under the Gumbel expectation (`hasFDerivAt_integral_gumbelReparam`,
+  `hasGradientAt_integral_gumbelReparam`, `gradient_integral_gumbelSoftmax_eq`), unbiasedness and
+  strong-law consistency of the vector-valued Monte Carlo gradient estimator, and the
   Gumbel-Softmax continuous temperature relaxation limit as `tau -> 0+`.
 
 ## Main declarations
@@ -48,10 +51,12 @@ standard Lean axioms:
   single-coordinate BPSK Gumbel-max rule (Eq. (13)) and its exact `Bernoulli(p)` law.
 - `Papers.arxiv_2208_05704.gumbelPairPiMeasure` / `gumbelMaxCodeword` /
   `map_gumbelMaxCodeword_eq_bpskEncoderPMF`: `n`-dimensional Gumbel-max random coding map
-  `y_theta(x, g)` reproducing `bpskEncoderPMF` (Eq. (10)).
+  `y_theta(x, g)` reproducing `bpskEncoderPMF` (Eq. (9)).
 - `Papers.arxiv_2208_05704.integral_bpskEncoder_eq_integral_gumbel` /
-  `hasDerivAt_integral_gumbelReparam` / `mcGradEstimator` / `expected_mcGradEstimator` /
-  `mcGradEstimator_tendsto_ae`: expectation reparameterization, differentiation under the Gumbel
+  `hasFDerivAt_integral_gumbelReparam` / `hasGradientAt_integral_gumbelReparam` /
+  `hasDerivAt_integral_gumbelReparam` / `gradient_integral_gumbelSoftmax_eq` /
+  `mcGradEstimator` / `expected_mcGradEstimator` / `mcGradEstimator_tendsto_ae`:
+  expectation reparameterization, vector-parameter Fréchet/gradient interchange under the Gumbel
   integral, and Monte Carlo gradient estimator unbiasedness and almost-sure convergence.
 - `Papers.arxiv_2208_05704.gumbelSoftmaxBpsk` / `ae_gumbelPairPiMeasure_no_tie` /
   `tendsto_gumbelSoftmaxBpsk_zero` / `tendsto_integral_gumbelSoftmax_zero`: continuous
@@ -60,14 +65,14 @@ standard Lean axioms:
 ## Source correspondence
 
 - `conference_101719.tex` Section III-C (lines 278–309),
-  Eq. (13), and Eq. (10).
+  Eq. (13), and Eq. (9).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal Topology unitInterval
 open MeasureTheory ProbabilityTheory Filter
@@ -83,7 +88,7 @@ noncomputable def gumbelInvTransform (u : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `gumbelInvTransform`. -/
 lemma gumbelInvTransform_def (u : ℝ) :
-    gumbelInvTransform u = -Real.log (-Real.log u) := rfl
+    gumbelInvTransform u = -Real.log (-Real.log u) := by rw [gumbelInvTransform]
 
 /-- Measurability of `gumbelInvTransform`. -/
 lemma measurable_gumbelInvTransform : Measurable gumbelInvTransform :=
@@ -125,7 +130,7 @@ lemma gumbelMaxBpsk_def (p g₁ g₂ : ℝ) :
     gumbelMaxBpsk p g₁ g₂ =
       if p ≤ 0 then false
       else if 1 ≤ p then true
-      else decide (Real.log (1 - p) + g₂ < Real.log p + g₁) := rfl
+      else decide (Real.log (1 - p) + g₂ < Real.log p + g₁) := by rw [gumbelMaxBpsk]
 
 @[simp]
 lemma gumbelMaxBpsk_of_nonpos {p : ℝ} (hp : p ≤ 0) (g₁ g₂ : ℝ) :
@@ -392,7 +397,8 @@ noncomputable def gumbelPairPiMeasure (n : ℕ) : Measure (Fin n → ℝ × ℝ)
 /-- Definitional unfolding of `gumbelPairPiMeasure`. -/
 lemma gumbelPairPiMeasure_def (n : ℕ) :
     gumbelPairPiMeasure n = Measure.pi fun _ ↦
-      (TauCeti.Probability.gumbelMeasure 0 1).prod (TauCeti.Probability.gumbelMeasure 0 1) := rfl
+      (TauCeti.Probability.gumbelMeasure 0 1).prod (TauCeti.Probability.gumbelMeasure 0 1) := by
+  rw [gumbelPairPiMeasure]
 
 instance instIsProbabilityMeasure_gumbelPairPiMeasure (n : ℕ) :
     IsProbabilityMeasure (gumbelPairPiMeasure n) := by
@@ -409,11 +415,14 @@ noncomputable def gumbelMaxCodeword {n : ℕ} (p : Fin n → ℝ) (g : Fin n →
 
 /-- Definitional unfolding of `gumbelMaxCodeword`. -/
 lemma gumbelMaxCodeword_def {n : ℕ} (p : Fin n → ℝ) (g : Fin n → ℝ × ℝ) :
-    gumbelMaxCodeword p g = fun i ↦ gumbelMaxBpsk (p i) (g i).1 (g i).2 := rfl
+    gumbelMaxCodeword p g = fun i ↦ gumbelMaxBpsk (p i) (g i).1 (g i).2 := by
+  funext i
+  rw [gumbelMaxCodeword]
 
 @[simp]
 lemma gumbelMaxCodeword_apply {n : ℕ} (p : Fin n → ℝ) (g : Fin n → ℝ × ℝ) (i : Fin n) :
-    gumbelMaxCodeword p g i = gumbelMaxBpsk (p i) (g i).1 (g i).2 := rfl
+    gumbelMaxCodeword p g i = gumbelMaxBpsk (p i) (g i).1 (g i).2 := by
+  rw [gumbelMaxCodeword]
 
 /-- Constellation-valued `n`-dimensional Gumbel-max codeword in `{-1, +1}^n`
 (Section III-C, line 285). -/
@@ -422,11 +431,13 @@ noncomputable def gumbelMaxBpskVec {n : ℕ} (p : Fin n → ℝ) (g : Fin n → 
 
 /-- Definitional unfolding of `gumbelMaxBpskVec`. -/
 lemma gumbelMaxBpskVec_def {n : ℕ} (p : Fin n → ℝ) (g : Fin n → ℝ × ℝ) :
-    gumbelMaxBpskVec p g = bpskVec (gumbelMaxCodeword p g) := rfl
+    gumbelMaxBpskVec p g = bpskVec (gumbelMaxCodeword p g) := by
+  rw [gumbelMaxBpskVec]
 
 @[simp]
 lemma gumbelMaxBpskVec_apply {n : ℕ} (p : Fin n → ℝ) (g : Fin n → ℝ × ℝ) (i : Fin n) :
-    gumbelMaxBpskVec p g i = bpskVal (gumbelMaxBpsk (p i) (g i).1 (g i).2) := rfl
+    gumbelMaxBpskVec p g i = bpskVal (gumbelMaxBpsk (p i) (g i).1 (g i).2) := by
+  rw [gumbelMaxBpskVec_def, bpskVec_apply, gumbelMaxCodeword_apply]
 
 /-- Measurability of `gumbelMaxCodeword p`. -/
 lemma measurable_gumbelMaxCodeword {n : ℕ} (p : Fin n → ℝ) :
@@ -485,6 +496,32 @@ theorem integral_bpskEncoder_eq_integral_gumbel {Θ 𝒳 : Type*} {n : ℕ}
   exact integral_map (measurable_gumbelMaxCodeword (p θ x)).aemeasurable
     Measurable.of_discrete.aestronglyMeasurable
 
+/-- Fréchet derivative identity under the Gumbel-max reparameterization (Section III-C, line 305):
+`D_theta E_{p_en(z | x, theta)}[h(z)] = D_theta E_{p(g)}[h(y_theta(x, g))]`. -/
+theorem fderiv_integral_bpskEncoder_eq {Θ 𝒳 : Type*} [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
+    {n : ℕ} (p : Θ → 𝒳 → Fin n → ℝ) (hp0 : ∀ θ x i, 0 ≤ p θ x i) (hp1 : ∀ θ x i, p θ x i ≤ 1)
+    (h : (Fin n → Bool) → ℝ) (θ₀ : Θ) (x : 𝒳) :
+    fderiv ℝ (fun θ ↦ ∫ z, h z ∂(bpskEncoderPMF (p θ x) (hp0 θ x) (hp1 θ x)).toMeasure) θ₀ =
+      fderiv ℝ (fun θ ↦ ∫ g, h (gumbelMaxCodeword (p θ x) g) ∂gumbelPairPiMeasure n) θ₀ := by
+  have hfun : (fun θ ↦ ∫ z, h z ∂(bpskEncoderPMF (p θ x) (hp0 θ x) (hp1 θ x)).toMeasure) =
+      fun θ ↦ ∫ g, h (gumbelMaxCodeword (p θ x) g) ∂gumbelPairPiMeasure n :=
+    funext fun θ ↦ integral_bpskEncoder_eq_integral_gumbel p hp0 hp1 h θ x
+  rw [hfun]
+
+/-- Vector-parameter gradient identity under the Gumbel-max reparameterization
+(Section III-C, line 305):
+`nabla_theta E_{p_en(z | x, theta)}[h(z)] = nabla_theta E_{p(g)}[h(y_theta(x, g))]`. -/
+theorem gradient_integral_bpskEncoder_eq {Θ 𝒳 : Type*}
+    [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ] [CompleteSpace Θ]
+    {n : ℕ} (p : Θ → 𝒳 → Fin n → ℝ) (hp0 : ∀ θ x i, 0 ≤ p θ x i) (hp1 : ∀ θ x i, p θ x i ≤ 1)
+    (h : (Fin n → Bool) → ℝ) (θ₀ : Θ) (x : 𝒳) :
+    gradient (fun θ ↦ ∫ z, h z ∂(bpskEncoderPMF (p θ x) (hp0 θ x) (hp1 θ x)).toMeasure) θ₀ =
+      gradient (fun θ ↦ ∫ g, h (gumbelMaxCodeword (p θ x) g) ∂gumbelPairPiMeasure n) θ₀ := by
+  have hfun : (fun θ ↦ ∫ z, h z ∂(bpskEncoderPMF (p θ x) (hp0 θ x) (hp1 θ x)).toMeasure) =
+      fun θ ↦ ∫ g, h (gumbelMaxCodeword (p θ x) g) ∂gumbelPairPiMeasure n :=
+    funext fun θ ↦ integral_bpskEncoder_eq_integral_gumbel p hp0 hp1 h θ x
+  rw [hfun]
+
 /-- Derivative identity under the Gumbel-max reparameterization (Section III-C, line 305):
 `d/dtheta E_{p_en(z | x, theta)}[h(z)] = d/dtheta E_{p(g)}[h(y_theta(x, g))]`. -/
 theorem deriv_integral_bpskEncoder_eq {𝒳 : Type*} {n : ℕ}
@@ -496,6 +533,87 @@ theorem deriv_integral_bpskEncoder_eq {𝒳 : Type*} {n : ℕ}
       fun θ ↦ ∫ g, h (gumbelMaxCodeword (p θ x) g) ∂gumbelPairPiMeasure n :=
     funext fun θ ↦ integral_bpskEncoder_eq_integral_gumbel p hp0 hp1 h θ x
   rw [hfun]
+
+/-- Fréchet differentiation under the Gumbel noise expectation (Section III-C, lines 305–307):
+for vector parameters `theta` in an arbitrary normed space `Theta`, under dominated Fréchet
+differentiability, `D_theta E_{p(g)}[F(theta, g)] = E_{p(g)}[D_theta F(theta, g)]`. -/
+theorem hasFDerivAt_integral_gumbelReparam {Θ E : Type*}
+    [NormedAddCommGroup Θ] [NormedSpace ℝ Θ] [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n : ℕ} {θ₀ : Θ} {s : Set Θ}
+    {F : Θ → (Fin n → ℝ × ℝ) → E} {F' : Θ → (Fin n → ℝ × ℝ) → (Θ →L[ℝ] E)}
+    {bound : (Fin n → ℝ × ℝ) → ℝ}
+    (hs : s ∈ 𝓝 θ₀)
+    (hF_meas : ∀ᶠ θ in 𝓝 θ₀, AEStronglyMeasurable (F θ) (gumbelPairPiMeasure n))
+    (hF_int : Integrable (F θ₀) (gumbelPairPiMeasure n))
+    (hF'_meas : AEStronglyMeasurable (F' θ₀) (gumbelPairPiMeasure n))
+    (h_bound : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, ‖F' θ g‖ ≤ bound g)
+    (bound_int : Integrable bound (gumbelPairPiMeasure n))
+    (h_diff : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, HasFDerivAt (F · g) (F' θ g) θ) :
+    HasFDerivAt (fun θ ↦ ∫ g, F θ g ∂gumbelPairPiMeasure n)
+      (∫ g, F' θ₀ g ∂gumbelPairPiMeasure n) θ₀ :=
+  hasFDerivAt_integral_of_dominated_of_fderiv_le hs hF_meas hF_int hF'_meas
+    h_bound bound_int h_diff
+
+/-- Vector-parameter gradient interchange under the Gumbel noise expectation
+(Section III-C, lines 305–307): for `theta` in a real Hilbert space `Theta`, under dominated
+differentiability, `nabla_theta E_{p(g)}[F(theta, g)] = E_{p(g)}[nabla_theta F(theta, g)]`. -/
+theorem hasGradientAt_integral_gumbelReparam {Θ : Type*}
+    [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ] [CompleteSpace Θ]
+    {n : ℕ} {θ₀ : Θ} {s : Set Θ}
+    {F : Θ → (Fin n → ℝ × ℝ) → ℝ} {F' : Θ → (Fin n → ℝ × ℝ) → Θ}
+    {bound : (Fin n → ℝ × ℝ) → ℝ}
+    (hs : s ∈ 𝓝 θ₀)
+    (hF_meas : ∀ᶠ θ in 𝓝 θ₀, AEStronglyMeasurable (F θ) (gumbelPairPiMeasure n))
+    (hF_int : Integrable (F θ₀) (gumbelPairPiMeasure n))
+    (hF'_meas : AEStronglyMeasurable (F' θ₀) (gumbelPairPiMeasure n))
+    (h_bound : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, ‖F' θ g‖ ≤ bound g)
+    (bound_int : Integrable bound (gumbelPairPiMeasure n))
+    (h_diff : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, HasGradientAt (F · g) (F' θ g) θ) :
+    HasGradientAt (fun θ ↦ ∫ g, F θ g ∂gumbelPairPiMeasure n)
+      (∫ g, F' θ₀ g ∂gumbelPairPiMeasure n) θ₀ := by
+  let L : Θ →L[ℝ] StrongDual ℝ Θ :=
+    (InnerProductSpace.toDual ℝ Θ).toLinearIsometry.toContinuousLinearMap
+  have hθ₀ : θ₀ ∈ s := mem_of_mem_nhds hs
+  have hF'_int : Integrable (F' θ₀) (gumbelPairPiMeasure n) := by
+    refine Integrable.mono' bound_int hF'_meas ?_
+    filter_upwards [h_bound] with g hg
+    exact hg θ₀ hθ₀
+  have hL_meas : AEStronglyMeasurable (fun g ↦ L (F' θ₀ g)) (gumbelPairPiMeasure n) :=
+    L.continuous.comp_aestronglyMeasurable hF'_meas
+  have hL_bound : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, ‖L (F' θ g)‖ ≤ bound g := by
+    filter_upwards [h_bound] with g hg θ hθ
+    have hnorm : ‖L (F' θ g)‖ = ‖F' θ g‖ :=
+      (InnerProductSpace.toDual ℝ Θ).norm_map (F' θ g)
+    rw [hnorm]
+    exact hg θ hθ
+  have hL_diff : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s,
+      HasFDerivAt (F · g) (L (F' θ g)) θ := by
+    filter_upwards [h_diff] with g hg θ hθ
+    exact (hg θ hθ).hasFDerivAt
+  have hfderiv := hasFDerivAt_integral_gumbelReparam hs hF_meas hF_int hL_meas hL_bound bound_int
+    hL_diff
+  rw [hasGradientAt_iff_hasFDerivAt]
+  convert hfderiv using 1
+  exact (ContinuousLinearMap.integral_comp_comm L hF'_int).symm
+
+/-- Equality form of `hasGradientAt_integral_gumbelReparam`:
+`gradient (fun theta ↦ E_{p(g)}[F(theta, g)]) theta_0 = E_{p(g)}[F'(theta_0, g)]`. -/
+theorem gradient_integral_gumbelReparam_eq {Θ : Type*}
+    [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ] [CompleteSpace Θ]
+    {n : ℕ} {θ₀ : Θ} {s : Set Θ}
+    {F : Θ → (Fin n → ℝ × ℝ) → ℝ} {F' : Θ → (Fin n → ℝ × ℝ) → Θ}
+    {bound : (Fin n → ℝ × ℝ) → ℝ}
+    (hs : s ∈ 𝓝 θ₀)
+    (hF_meas : ∀ᶠ θ in 𝓝 θ₀, AEStronglyMeasurable (F θ) (gumbelPairPiMeasure n))
+    (hF_int : Integrable (F θ₀) (gumbelPairPiMeasure n))
+    (hF'_meas : AEStronglyMeasurable (F' θ₀) (gumbelPairPiMeasure n))
+    (h_bound : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, ‖F' θ g‖ ≤ bound g)
+    (bound_int : Integrable bound (gumbelPairPiMeasure n))
+    (h_diff : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, HasGradientAt (F · g) (F' θ g) θ) :
+    gradient (fun θ ↦ ∫ g, F θ g ∂gumbelPairPiMeasure n) θ₀ =
+      ∫ g, F' θ₀ g ∂gumbelPairPiMeasure n :=
+  (hasGradientAt_integral_gumbelReparam hs hF_meas hF_int hF'_meas h_bound bound_int
+    h_diff).gradient
 
 /-- Differentiation under the Gumbel noise expectation (Section III-C, lines 305–307):
 under dominated differentiability in `theta`,
@@ -526,7 +644,8 @@ noncomputable def gumbelSoftmaxBpsk (τ p g₁ g₂ : ℝ) : ℝ :=
 lemma gumbelSoftmaxBpsk_def (τ p g₁ g₂ : ℝ) :
     gumbelSoftmaxBpsk τ p g₁ g₂ =
       (Real.exp ((Real.log p + g₁) / τ) - Real.exp ((Real.log (1 - p) + g₂) / τ)) /
-        (Real.exp ((Real.log p + g₁) / τ) + Real.exp ((Real.log (1 - p) + g₂) / τ)) := rfl
+        (Real.exp ((Real.log p + g₁) / τ) + Real.exp ((Real.log (1 - p) + g₂) / τ)) := by
+  rw [gumbelSoftmaxBpsk]
 
 /-- For every `tau`, `p`, `g₁`, `g₂`, the Gumbel-Softmax relaxation lies strictly in `(-1, 1)`. -/
 lemma gumbelSoftmaxBpsk_mem_Ioo (τ p g₁ g₂ : ℝ) :
@@ -543,18 +662,23 @@ lemma gumbelSoftmaxBpsk_mem_Ioo (τ p g₁ g₂ : ℝ) :
     linarith
 
 /-- For `tau > 0`, `p` differentiable at `theta_0` with `0 < p theta_0 < 1`, `gumbelSoftmaxBpsk`
-is differentiable in `theta` at `theta_0`. -/
-lemma differentiableAt_gumbelSoftmaxBpsk {τ : ℝ} {p : ℝ → ℝ} {θ₀ : ℝ}
+is differentiable in `theta` at `theta_0` (for arbitrary normed parameter space `Theta`). -/
+lemma differentiableAt_gumbelSoftmaxBpsk {Θ : Type*} [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
+    {τ : ℝ} {p : Θ → ℝ} {θ₀ : Θ}
     (hp : DifferentiableAt ℝ p θ₀) (hp0 : 0 < p θ₀) (hp1 : p θ₀ < 1) (g₁ g₂ : ℝ) :
     DifferentiableAt ℝ (fun θ ↦ gumbelSoftmaxBpsk τ (p θ) g₁ g₂) θ₀ := by
-  have hl₁ : DifferentiableAt ℝ (fun θ ↦ Real.exp ((Real.log (p θ) + g₁) / τ)) θ₀ :=
-    (((hp.log hp0.ne').add_const g₁).div_const τ).exp
-  have hl₂ : DifferentiableAt ℝ (fun θ ↦ Real.exp ((Real.log (1 - p θ) + g₂) / τ)) θ₀ :=
-    ((((hp.const_sub 1).log (sub_pos.mpr hp1).ne').add_const g₂).div_const τ).exp
+  have hl₁ : DifferentiableAt ℝ (fun θ ↦ Real.exp ((Real.log (p θ) + g₁) / τ)) θ₀ := by
+    simpa only [div_eq_mul_inv] using
+      (((hp.log hp0.ne').add_const g₁).fun_mul (differentiableAt_const τ⁻¹)).exp
+  have hl₂ : DifferentiableAt ℝ (fun θ ↦ Real.exp ((Real.log (1 - p θ) + g₂) / τ)) θ₀ := by
+    simpa only [div_eq_mul_inv] using
+      ((((hp.const_sub 1).log (sub_pos.mpr hp1).ne').add_const g₂).fun_mul
+        (differentiableAt_const τ⁻¹)).exp
   have hden : Real.exp ((Real.log (p θ₀) + g₁) / τ) +
       Real.exp ((Real.log (1 - p θ₀) + g₂) / τ) ≠ 0 :=
     (add_pos (Real.exp_pos _) (Real.exp_pos _)).ne'
-  exact (hl₁.sub hl₂).div (hl₁.add hl₂) hden
+  simpa only [gumbelSoftmaxBpsk, div_eq_mul_inv] using
+    (hl₁.fun_sub hl₂).fun_mul ((hl₁.fun_add hl₂).fun_inv hden)
 
 private lemma tendsto_exp_neg_div_nhdsGT_zero {d : ℝ} (hd : d < 0) :
     Tendsto (fun τ : ℝ ↦ Real.exp (d / τ)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
@@ -646,11 +770,14 @@ noncomputable def gumbelSoftmaxCodeword {n : ℕ} (τ : ℝ) (p : Fin n → ℝ)
 
 /-- Definitional unfolding of `gumbelSoftmaxCodeword`. -/
 lemma gumbelSoftmaxCodeword_def {n : ℕ} (τ : ℝ) (p : Fin n → ℝ) (g : Fin n → ℝ × ℝ) :
-    gumbelSoftmaxCodeword τ p g = fun i ↦ gumbelSoftmaxBpsk τ (p i) (g i).1 (g i).2 := rfl
+    gumbelSoftmaxCodeword τ p g = fun i ↦ gumbelSoftmaxBpsk τ (p i) (g i).1 (g i).2 := by
+  funext i
+  rw [gumbelSoftmaxCodeword]
 
 @[simp]
 lemma gumbelSoftmaxCodeword_apply {n : ℕ} (τ : ℝ) (p : Fin n → ℝ) (g : Fin n → ℝ × ℝ) (i : Fin n) :
-    gumbelSoftmaxCodeword τ p g i = gumbelSoftmaxBpsk τ (p i) (g i).1 (g i).2 := rfl
+    gumbelSoftmaxCodeword τ p g i = gumbelSoftmaxBpsk τ (p i) (g i).1 (g i).2 := by
+  rw [gumbelSoftmaxCodeword]
 
 /-- Measurability of `gumbelSoftmaxCodeword tau p` in `g`. -/
 lemma measurable_gumbelSoftmaxCodeword {n : ℕ} (τ : ℝ) (p : Fin n → ℝ) :
@@ -675,8 +802,11 @@ theorem tendsto_gumbelSoftmaxCodeword_zero {n : ℕ} {p : Fin n → ℝ}
     (hp0 : ∀ i, 0 < p i) (hp1 : ∀ i, p i < 1) {g : Fin n → ℝ × ℝ}
     (hne : ∀ i, Real.log (p i) + (g i).1 ≠ Real.log (1 - p i) + (g i).2) :
     Tendsto (fun τ ↦ gumbelSoftmaxCodeword τ p g) (𝓝[>] (0 : ℝ))
-      (𝓝 (gumbelMaxBpskVec p g)) :=
-  tendsto_pi_nhds.mpr fun i ↦ tendsto_gumbelSoftmaxBpsk_zero (hp0 i) (hp1 i) (hne i)
+      (𝓝 (gumbelMaxBpskVec p g)) := by
+  rw [tendsto_pi_nhds]
+  intro i
+  simpa only [gumbelSoftmaxCodeword_apply, gumbelMaxBpskVec_apply] using
+    tendsto_gumbelSoftmaxBpsk_zero (hp0 i) (hp1 i) (hne i)
 
 /-- Under the product Gumbel measure `gumbelPairPiMeasure n`, ties
 `log (p i) + (g i).1 = log (1 - p i) + (g i).2` occur with probability zero across all
@@ -724,8 +854,119 @@ theorem tendsto_integral_gumbelSoftmax_zero {n : ℕ} {p : Fin n → ℝ}
   filter_upwards [ae_gumbelPairPiMeasure_no_tie p] with g hg
   exact (hh.tendsto _).comp (tendsto_gumbelSoftmaxCodeword_zero hp0 hp1 hg)
 
-/-- Under dominated differentiability, the derivative of the expected Gumbel-Softmax readout
-equals the expectation of the pointwise derivative. -/
+private lemma aestronglyMeasurable_comp_gumbelSoftmaxCodeword {n : ℕ} (τ : ℝ) (p : Fin n → ℝ)
+    {h : (Fin n → ℝ) → ℝ} (hh : Continuous h) :
+    AEStronglyMeasurable (fun g ↦ h (gumbelSoftmaxCodeword τ p g)) (gumbelPairPiMeasure n) :=
+  (hh.measurable.comp (measurable_gumbelSoftmaxCodeword τ p)).aestronglyMeasurable
+
+private lemma integrable_comp_gumbelSoftmaxCodeword {n : ℕ} (τ : ℝ) (p : Fin n → ℝ)
+    {h : (Fin n → ℝ) → ℝ} (hh : Continuous h) :
+    Integrable (fun g ↦ h (gumbelSoftmaxCodeword τ p g)) (gumbelPairPiMeasure n) := by
+  obtain ⟨C, hC⟩ := (isCompact_univ_pi fun _ : Fin n ↦
+    isCompact_Icc (a := (-1 : ℝ)) (b := 1)).exists_bound_of_continuousOn hh.continuousOn
+  exact Integrable.of_bound (aestronglyMeasurable_comp_gumbelSoftmaxCodeword τ p hh) (max C 0)
+    (Filter.Eventually.of_forall fun g ↦
+      (hC _ fun i _ ↦ Set.Ioo_subset_Icc_self
+        (gumbelSoftmaxBpsk_mem_Ioo τ (p i) (g i).1 (g i).2)).trans (le_max_left C 0))
+
+/-- Fréchet differentiation under the Gumbel-Softmax expected readout (Section III-C,
+lines 304–308) for vector parameters `theta` in an arbitrary normed space `Theta`. -/
+theorem hasFDerivAt_integral_gumbelSoftmax {Θ : Type*}
+    [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
+    {n : ℕ} {τ : ℝ} {θ₀ : Θ} {s : Set Θ} {p : Θ → Fin n → ℝ}
+    {h : (Fin n → ℝ) → ℝ} {F' : Θ → (Fin n → ℝ × ℝ) → (Θ →L[ℝ] ℝ)}
+    {bound : (Fin n → ℝ × ℝ) → ℝ}
+    (hs : s ∈ 𝓝 θ₀) (hh : Continuous h)
+    (hF'_meas : AEStronglyMeasurable (F' θ₀) (gumbelPairPiMeasure n))
+    (h_bound : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, ‖F' θ g‖ ≤ bound g)
+    (bound_int : Integrable bound (gumbelPairPiMeasure n))
+    (h_diff : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s,
+      HasFDerivAt (fun t ↦ h (gumbelSoftmaxCodeword τ (p t) g)) (F' θ g) θ) :
+    HasFDerivAt (fun θ ↦ ∫ g, h (gumbelSoftmaxCodeword τ (p θ) g) ∂gumbelPairPiMeasure n)
+      (∫ g, F' θ₀ g ∂gumbelPairPiMeasure n) θ₀ :=
+  hasFDerivAt_integral_gumbelReparam hs
+    (Filter.Eventually.of_forall fun θ ↦
+      aestronglyMeasurable_comp_gumbelSoftmaxCodeword τ (p θ) hh)
+    (integrable_comp_gumbelSoftmaxCodeword τ (p θ₀) hh)
+    hF'_meas h_bound bound_int h_diff
+
+/-- Equality form of `hasFDerivAt_integral_gumbelSoftmax`:
+`fderiv R (fun theta ↦ E_{p(g)}[h(y_tau(theta, g))]) theta_0 = E_{p(g)}[F'(theta_0, g)]`. -/
+theorem fderiv_integral_gumbelSoftmax_eq {Θ : Type*}
+    [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
+    {n : ℕ} {τ : ℝ} {θ₀ : Θ} {s : Set Θ} {p : Θ → Fin n → ℝ}
+    {h : (Fin n → ℝ) → ℝ} {F' : Θ → (Fin n → ℝ × ℝ) → (Θ →L[ℝ] ℝ)}
+    {bound : (Fin n → ℝ × ℝ) → ℝ}
+    (hs : s ∈ 𝓝 θ₀) (hh : Continuous h)
+    (hF'_meas : AEStronglyMeasurable (F' θ₀) (gumbelPairPiMeasure n))
+    (h_bound : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, ‖F' θ g‖ ≤ bound g)
+    (bound_int : Integrable bound (gumbelPairPiMeasure n))
+    (h_diff : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s,
+      HasFDerivAt (fun t ↦ h (gumbelSoftmaxCodeword τ (p t) g)) (F' θ g) θ) :
+    fderiv ℝ (fun θ ↦ ∫ g, h (gumbelSoftmaxCodeword τ (p θ) g) ∂gumbelPairPiMeasure n) θ₀ =
+      ∫ g, F' θ₀ g ∂gumbelPairPiMeasure n :=
+  (hasFDerivAt_integral_gumbelSoftmax hs hh hF'_meas h_bound bound_int h_diff).fderiv
+
+/-- Vector-parameter gradient differentiation under the Gumbel-Softmax expected readout
+(Section III-C, lines 304–308) for `theta` in a real Hilbert space `Theta`. -/
+theorem hasGradientAt_integral_gumbelSoftmax {Θ : Type*}
+    [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ] [CompleteSpace Θ]
+    {n : ℕ} {τ : ℝ} {θ₀ : Θ} {s : Set Θ} {p : Θ → Fin n → ℝ}
+    {h : (Fin n → ℝ) → ℝ} {F' : Θ → (Fin n → ℝ × ℝ) → Θ} {bound : (Fin n → ℝ × ℝ) → ℝ}
+    (hs : s ∈ 𝓝 θ₀) (hh : Continuous h)
+    (hF'_meas : AEStronglyMeasurable (F' θ₀) (gumbelPairPiMeasure n))
+    (h_bound : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, ‖F' θ g‖ ≤ bound g)
+    (bound_int : Integrable bound (gumbelPairPiMeasure n))
+    (h_diff : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s,
+      HasGradientAt (fun t ↦ h (gumbelSoftmaxCodeword τ (p t) g)) (F' θ g) θ) :
+    HasGradientAt (fun θ ↦ ∫ g, h (gumbelSoftmaxCodeword τ (p θ) g) ∂gumbelPairPiMeasure n)
+      (∫ g, F' θ₀ g ∂gumbelPairPiMeasure n) θ₀ :=
+  hasGradientAt_integral_gumbelReparam hs
+    (Filter.Eventually.of_forall fun θ ↦
+      aestronglyMeasurable_comp_gumbelSoftmaxCodeword τ (p θ) hh)
+    (integrable_comp_gumbelSoftmaxCodeword τ (p θ₀) hh)
+    hF'_meas h_bound bound_int h_diff
+
+/-- Vector-parameter gradient interchange for the expected Gumbel-Softmax readout
+(Section III-C, lines 304–308): under dominated differentiability in `theta : Theta`,
+`nabla_theta E_{p(g)}[h(y_tau(theta, g))] = E_{p(g)}[F'(theta_0, g)]`. -/
+theorem gradient_integral_gumbelSoftmax_eq {Θ : Type*}
+    [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ] [CompleteSpace Θ]
+    {n : ℕ} {τ : ℝ} {θ₀ : Θ} {s : Set Θ} {p : Θ → Fin n → ℝ}
+    {h : (Fin n → ℝ) → ℝ} {F' : Θ → (Fin n → ℝ × ℝ) → Θ} {bound : (Fin n → ℝ × ℝ) → ℝ}
+    (hs : s ∈ 𝓝 θ₀) (hh : Continuous h)
+    (hF'_meas : AEStronglyMeasurable (F' θ₀) (gumbelPairPiMeasure n))
+    (h_bound : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, ‖F' θ g‖ ≤ bound g)
+    (bound_int : Integrable bound (gumbelPairPiMeasure n))
+    (h_diff : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s,
+      HasGradientAt (fun t ↦ h (gumbelSoftmaxCodeword τ (p t) g)) (F' θ g) θ) :
+    gradient (fun θ ↦ ∫ g, h (gumbelSoftmaxCodeword τ (p θ) g) ∂gumbelPairPiMeasure n) θ₀ =
+      ∫ g, F' θ₀ g ∂gumbelPairPiMeasure n :=
+  (hasGradientAt_integral_gumbelSoftmax hs hh hF'_meas h_bound bound_int h_diff).gradient
+
+/-- Vector-parameter gradient interchange for the expected Gumbel-Softmax readout expressed
+directly via `gradient` on both sides (Section III-C, lines 305–306):
+`nabla_theta E_{p(g)}[h(y_tau(theta, g))] = E_{p(g)}[nabla_theta h(y_tau(theta, g))]`. -/
+theorem gradient_integral_gumbelSoftmax_eq_integral_gradient {Θ : Type*}
+    [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ] [CompleteSpace Θ]
+    {n : ℕ} {τ : ℝ} {θ₀ : Θ} {s : Set Θ} {p : Θ → Fin n → ℝ}
+    {h : (Fin n → ℝ) → ℝ} {F' : Θ → (Fin n → ℝ × ℝ) → Θ} {bound : (Fin n → ℝ × ℝ) → ℝ}
+    (hs : s ∈ 𝓝 θ₀) (hh : Continuous h)
+    (hF'_meas : AEStronglyMeasurable (F' θ₀) (gumbelPairPiMeasure n))
+    (h_bound : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, ‖F' θ g‖ ≤ bound g)
+    (bound_int : Integrable bound (gumbelPairPiMeasure n))
+    (h_diff : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s,
+      HasGradientAt (fun t ↦ h (gumbelSoftmaxCodeword τ (p t) g)) (F' θ g) θ) :
+    gradient (fun θ ↦ ∫ g, h (gumbelSoftmaxCodeword τ (p θ) g) ∂gumbelPairPiMeasure n) θ₀ =
+      ∫ g, gradient (fun t ↦ h (gumbelSoftmaxCodeword τ (p t) g)) θ₀ ∂gumbelPairPiMeasure n := by
+  rw [gradient_integral_gumbelSoftmax_eq hs hh hF'_meas h_bound bound_int h_diff]
+  refine integral_congr_ae ?_
+  have hθ₀ : θ₀ ∈ s := mem_of_mem_nhds hs
+  filter_upwards [h_diff] with g hg
+  exact (hg θ₀ hθ₀).gradient.symm
+
+/-- Under dominated differentiability, the 1D scalar derivative of the expected Gumbel-Softmax
+readout equals the expectation of the pointwise derivative. -/
 theorem deriv_integral_gumbelSoftmax_eq {n : ℕ} {τ θ₀ : ℝ} {s : Set ℝ} {p : ℝ → Fin n → ℝ}
     {h : (Fin n → ℝ) → ℝ} {F' : ℝ → (Fin n → ℝ × ℝ) → ℝ} {bound : (Fin n → ℝ × ℝ) → ℝ}
     (hs : s ∈ 𝓝 θ₀) (hh : Continuous h)
@@ -735,55 +976,132 @@ theorem deriv_integral_gumbelSoftmax_eq {n : ℕ} {τ θ₀ : ℝ} {s : Set ℝ}
     (h_diff : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s,
       HasDerivAt (fun t ↦ h (gumbelSoftmaxCodeword τ (p t) g)) (F' θ g) θ) :
     deriv (fun θ ↦ ∫ g, h (gumbelSoftmaxCodeword τ (p θ) g) ∂gumbelPairPiMeasure n) θ₀ =
-      ∫ g, F' θ₀ g ∂gumbelPairPiMeasure n := by
-  obtain ⟨C, hC⟩ := (isCompact_univ_pi fun _ : Fin n ↦
-    isCompact_Icc (a := (-1 : ℝ)) (b := 1)).exists_bound_of_continuousOn hh.continuousOn
-  have hm : ∀ θ, AEStronglyMeasurable (fun g ↦ h (gumbelSoftmaxCodeword τ (p θ) g))
-      (gumbelPairPiMeasure n) := fun θ ↦
-    (hh.measurable.comp (measurable_gumbelSoftmaxCodeword τ (p θ))).aestronglyMeasurable
-  exact (hasDerivAt_integral_gumbelReparam hs (Filter.Eventually.of_forall hm)
-    (Integrable.of_bound (hm θ₀) (max C 0) (Filter.Eventually.of_forall fun g ↦
-      (hC _ fun i _ ↦ Set.Ioo_subset_Icc_self
-        (gumbelSoftmaxBpsk_mem_Ioo τ (p θ₀ i) (g i).1 (g i).2)).trans (le_max_left C 0)))
+      ∫ g, F' θ₀ g ∂gumbelPairPiMeasure n :=
+  (hasDerivAt_integral_gumbelReparam hs
+    (Filter.Eventually.of_forall fun θ ↦
+      aestronglyMeasurable_comp_gumbelSoftmaxCodeword τ (p θ) hh)
+    (integrable_comp_gumbelSoftmaxCodeword τ (p θ₀) hh)
     hF'_meas h_bound bound_int h_diff).deriv
 
-/-- The `N`-sample Monte Carlo gradient estimator `(1 / N) * sum_{m=1}^N grad_m`. -/
-noncomputable def mcGradEstimator {N : ℕ} (gradSample : Fin N → ℝ) : ℝ :=
-  (1 / (N : ℝ)) * ∑ m : Fin N, gradSample m
+/-- The `N`-sample Monte Carlo gradient estimator `(1 / N) • sum_{m=1}^N grad_m`
+for vector-valued (or scalar) gradient samples in `E` (Section III-C, line 307). -/
+noncomputable def mcGradEstimator {E : Type*} [AddCommMonoid E] [Module ℝ E]
+    {N : ℕ} (gradSample : Fin N → E) : E :=
+  (1 / (N : ℝ)) • ∑ m : Fin N, gradSample m
 
 /-- Definitional unfolding of `mcGradEstimator`. -/
-lemma mcGradEstimator_def {N : ℕ} (gradSample : Fin N → ℝ) :
-    mcGradEstimator gradSample = (1 / (N : ℝ)) * ∑ m : Fin N, gradSample m := rfl
+lemma mcGradEstimator_def {E : Type*} [AddCommMonoid E] [Module ℝ E]
+    {N : ℕ} (gradSample : Fin N → E) :
+    mcGradEstimator gradSample = (1 / (N : ℝ)) • ∑ m : Fin N, gradSample m := by
+  rw [mcGradEstimator]
 
 /-- Unbiasedness of the `N`-sample Monte Carlo gradient estimator: for `0 < N` and identically
-distributed integrable gradient samples, the expectation of the sample average equals the
-single-sample expected gradient. -/
-theorem expected_mcGradEstimator {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {N : ℕ} (hN : 0 < N) (gradSample : ℕ → Ω → ℝ)
+distributed integrable vector-valued gradient samples, the expectation of the sample average
+equals the single-sample expected gradient. -/
+theorem expected_mcGradEstimator {Ω E : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {N : ℕ} (hN : 0 < N) (gradSample : ℕ → Ω → E)
     (hint : Integrable (gradSample 0) P)
     (hident : ∀ m, IdentDistrib (gradSample m) (gradSample 0) P P) :
     ∫ ω, mcGradEstimator (fun m : Fin N ↦ gradSample m.1 ω) ∂P =
       ∫ ω, gradSample 0 ω ∂P := by
   simp only [mcGradEstimator_def]
-  rw [integral_const_mul,
+  rw [integral_smul,
     integral_finsetSum Finset.univ fun m _ ↦ (hident m.1).integrable_iff.mpr hint]
   simp only [fun m : Fin N ↦ (hident m.1).integral_eq, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul, one_div, ← mul_assoc,
-    inv_mul_cancel₀ (Nat.cast_ne_zero (R := ℝ).mpr hN.ne'), one_mul]
+    Fintype.card_fin]
+  rw [← Nat.cast_smul_eq_nsmul ℝ N, smul_smul, one_div,
+    inv_mul_cancel₀ (Nat.cast_ne_zero (R := ℝ).mpr hN.ne'), one_smul]
 
-/-- Strong law of large numbers for the Monte Carlo gradient estimator: for pairwise independent,
-identically distributed integrable gradient samples, the `N`-sample average converges almost
-surely to the expected gradient as `N` tends to infinity. -/
-theorem mcGradEstimator_tendsto_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    (gradSample : ℕ → Ω → ℝ) (hint : Integrable (gradSample 0) P)
+/-- Strong law of large numbers for the vector-valued Monte Carlo gradient estimator: for
+pairwise independent, identically distributed integrable gradient samples in a Banach space `E`,
+the `N`-sample average converges almost surely to the expected gradient as `N` tends to
+infinity. -/
+theorem mcGradEstimator_tendsto_ae {Ω E : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    [MeasurableSpace E] [BorelSpace E]
+    (gradSample : ℕ → Ω → E) (hint : Integrable (gradSample 0) P)
     (hindep : Pairwise fun i j ↦ IndepFun (gradSample i) (gradSample j) P)
     (hident : ∀ m, IdentDistrib (gradSample m) (gradSample 0) P P) :
     ∀ᵐ ω ∂P, Tendsto (fun N : ℕ ↦ mcGradEstimator (fun m : Fin N ↦ gradSample m.1 ω))
       atTop (𝓝 (∫ ω', gradSample 0 ω' ∂P)) := by
-  filter_upwards [strong_law_ae_real gradSample hint hindep hident] with ω hω
+  filter_upwards [strong_law_ae gradSample hint hindep hident] with ω hω
   refine hω.congr fun N ↦ ?_
   simp only [mcGradEstimator_def, Fin.sum_univ_eq_sum_range (fun m ↦ gradSample m ω),
-    one_div, inv_mul_eq_div]
+    one_div]
+
+/-- Unbiasedness of the Monte Carlo Gumbel-Softmax gradient estimator (Section III-C,
+lines 306–307): for `0 < N` and identically distributed Gumbel noise samples `g_1, ..., g_N`
+with law `gumbelPairPiMeasure n`, the expected Monte Carlo average equals
+`gradient (fun theta ↦ E_{p(g)}[h(y_tau(theta, g))]) theta_0`. -/
+theorem expected_mcGradEstimator_gumbelSoftmax {Ω Θ : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω}
+    [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ] [CompleteSpace Θ]
+    [MeasurableSpace Θ] [BorelSpace Θ] [SecondCountableTopology Θ]
+    {N n : ℕ} (hN : 0 < N) {τ : ℝ} {θ₀ : Θ} {s : Set Θ} {p : Θ → Fin n → ℝ}
+    {h : (Fin n → ℝ) → ℝ} {F' : Θ → (Fin n → ℝ × ℝ) → Θ} {bound : (Fin n → ℝ × ℝ) → ℝ}
+    (hs : s ∈ 𝓝 θ₀) (hh : Continuous h)
+    (hF'_meas : Measurable (F' θ₀))
+    (h_bound : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, ‖F' θ g‖ ≤ bound g)
+    (bound_int : Integrable bound (gumbelPairPiMeasure n))
+    (h_diff : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s,
+      HasGradientAt (fun t ↦ h (gumbelSoftmaxCodeword τ (p t) g)) (F' θ g) θ)
+    (gSample : ℕ → Ω → (Fin n → ℝ × ℝ))
+    (hident_g : ∀ m, IdentDistrib (gSample m) (gSample 0) P P)
+    (hlaw0 : Measure.map (gSample 0) P = gumbelPairPiMeasure n) :
+    ∫ ω, mcGradEstimator (fun m : Fin N ↦ F' θ₀ (gSample m.1 ω)) ∂P =
+      gradient (fun θ ↦ ∫ g, h (gumbelSoftmaxCodeword τ (p θ) g) ∂gumbelPairPiMeasure n) θ₀ := by
+  have hF'_int : Integrable (F' θ₀) (gumbelPairPiMeasure n) :=
+    Integrable.mono' bound_int hF'_meas.aestronglyMeasurable
+      (h_bound.mono fun g hg ↦ hg θ₀ (mem_of_mem_nhds hs))
+  have hint0 : Integrable (fun ω ↦ F' θ₀ (gSample 0 ω)) P :=
+    (integrable_map_measure hF'_meas.aestronglyMeasurable (hident_g 0).aemeasurable_fst).mp
+      (hlaw0 ▸ hF'_int)
+  rw [expected_mcGradEstimator hN (fun m ω ↦ F' θ₀ (gSample m ω)) hint0
+    (fun m ↦ (hident_g m).comp hF'_meas)]
+  change ∫ ω, F' θ₀ (gSample 0 ω) ∂P = _
+  rw [← integral_map (hident_g 0).aemeasurable_fst hF'_meas.aestronglyMeasurable, hlaw0]
+  exact (gradient_integral_gumbelSoftmax_eq hs hh hF'_meas.aestronglyMeasurable
+    h_bound bound_int h_diff).symm
+
+/-- Almost-sure convergence of the Monte Carlo Gumbel-Softmax gradient estimator (Section III-C,
+lines 306–307): for pairwise i.i.d. Gumbel noise samples `g_m ~ gumbelPairPiMeasure n`,
+`(1 / N) • sum_{m=1}^N F'(theta_0, g_m)` converges almost surely as `N -> infinity` to
+`gradient (fun theta ↦ E_{p(g)}[h(y_tau(theta, g))]) theta_0`. -/
+theorem mcGradEstimator_gumbelSoftmax_tendsto_ae {Ω Θ : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω}
+    [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ] [CompleteSpace Θ]
+    [MeasurableSpace Θ] [BorelSpace Θ] [SecondCountableTopology Θ]
+    {n : ℕ} {τ : ℝ} {θ₀ : Θ} {s : Set Θ} {p : Θ → Fin n → ℝ}
+    {h : (Fin n → ℝ) → ℝ} {F' : Θ → (Fin n → ℝ × ℝ) → Θ} {bound : (Fin n → ℝ × ℝ) → ℝ}
+    (hs : s ∈ 𝓝 θ₀) (hh : Continuous h)
+    (hF'_meas : Measurable (F' θ₀))
+    (h_bound : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s, ‖F' θ g‖ ≤ bound g)
+    (bound_int : Integrable bound (gumbelPairPiMeasure n))
+    (h_diff : ∀ᵐ g ∂gumbelPairPiMeasure n, ∀ θ ∈ s,
+      HasGradientAt (fun t ↦ h (gumbelSoftmaxCodeword τ (p t) g)) (F' θ g) θ)
+    (gSample : ℕ → Ω → (Fin n → ℝ × ℝ))
+    (hindep_g : Pairwise fun i j ↦ IndepFun (gSample i) (gSample j) P)
+    (hident_g : ∀ m, IdentDistrib (gSample m) (gSample 0) P P)
+    (hlaw0 : Measure.map (gSample 0) P = gumbelPairPiMeasure n) :
+    ∀ᵐ ω ∂P, Tendsto
+      (fun N : ℕ ↦ mcGradEstimator (fun m : Fin N ↦ F' θ₀ (gSample m.1 ω)))
+      atTop
+      (𝓝 (gradient (fun θ ↦
+        ∫ g, h (gumbelSoftmaxCodeword τ (p θ) g) ∂gumbelPairPiMeasure n) θ₀)) := by
+  have hint0 : Integrable (fun ω ↦ F' θ₀ (gSample 0 ω)) P :=
+    (integrable_map_measure hF'_meas.aestronglyMeasurable (hident_g 0).aemeasurable_fst).mp
+      (hlaw0 ▸ Integrable.mono' bound_int hF'_meas.aestronglyMeasurable
+        (h_bound.mono fun g hg ↦ hg θ₀ (mem_of_mem_nhds hs)))
+  have heq : ∫ ω', F' θ₀ (gSample 0 ω') ∂P =
+      gradient (fun θ ↦ ∫ g, h (gumbelSoftmaxCodeword τ (p θ) g) ∂gumbelPairPiMeasure n) θ₀ := by
+    rw [← integral_map (hident_g 0).aemeasurable_fst hF'_meas.aestronglyMeasurable, hlaw0]
+    exact (gradient_integral_gumbelSoftmax_eq hs hh hF'_meas.aestronglyMeasurable
+      h_bound bound_int h_diff).symm
+  simpa only [heq] using
+    mcGradEstimator_tendsto_ae (fun m ω ↦ F' θ₀ (gSample m ω)) hint0
+      (fun _ _ hij ↦ (hindep_g hij).comp hF'_meas hF'_meas)
+      (fun m ↦ (hident_g m).comp hF'_meas)
 
 end ReparameterizationAndGumbelSoftmax
 

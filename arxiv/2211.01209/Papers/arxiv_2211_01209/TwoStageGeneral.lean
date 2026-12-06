@@ -50,15 +50,18 @@ derivative identity for the continuous generalized-binomial two-stage row object
 ## Source correspondence
 
 Source: `ex_article.tex` (`arXiv:2211.01209v1`), Section 6.1:
-- Equations `eqn:generalize_diff_to_arbitrary_lambda`, `eqn:diff_general_setup_original`, and
-  `eqn:diff_general_setup` (lines 635–686): `hasDerivAt_ringChoose_nat`,
+- Equations (6.3)–(6.5) (lines 635–686): `hasDerivAt_ringChoose_nat`,
   `hasDerivAt_ringChoose_mul_rpow_nat`, `hasDerivAt_twoStageGeneralObjective_nat`.
-- Theorem 6.3 (`\label{thm:differentiation_general}`, lines 653–692): `twoStageGeneralMinRows`,
+- Theorem 6.3 (lines 653–692): `twoStageGeneralMinRows`,
   `twoStageGeneralMinRows_def`, `coveringArrayNumber_le_twoStage_general`.
 
 ## Formalization Notes
 
-None.
+- **Standing alphabet hypothesis $2 \le v$ in Theorem 6.3 (`ex_article.tex`, lines 163, 654)**:
+  Theorem 6.3 inherits its parameters from Theorem 4.1, which omitted repeating the $2 \le v$
+  condition stated in Lemma 3.1 (line 163). At $v = 1$, $p = 1$, making $\log(1 / (1 - p))$ and
+  $\sqrt{((1 - p)^{2\lambda} - p^{2\lambda}) / (1 - 2p)}$ undefined on the real domain intended in
+  Lemma 3.1; hence `hv : 2 ≤ v` is stated explicitly.
 -/
 
 public section

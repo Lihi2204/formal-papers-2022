@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Mustafa Aydin and Nazim I. Mahmudov, "The $\mu$-neutral fractional multi-delayed
-   differential equations", arXiv:2206.10002 (2022-06-20), https://arxiv.org/abs/2206.10002.
+   differential equations", arXiv:2206.10002v1 (2022-06-20), https://arxiv.org/abs/2206.10002.
    Copyright (c) 2022 Mustafa Aydin and Nazim I. Mahmudov, licensed under Creative Commons
    Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/,
    legalcode: https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -15,6 +15,7 @@ public import Papers.arxiv_2206_10002.KernelMatrix
 
 import Papers.arxiv_2206_10002.SystemDefs
 import Mathlib.Analysis.Normed.Operator.Bilinear
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Repaired Analytic Solution Representations and Kernel Integral Bounds (Section 2.2–2.3)
@@ -26,19 +27,21 @@ from `main.tex` (`arXiv:2206.10002v1`, lines 258–504):
   $\mu(t) = c t + d$ ($c > 0$), for which $\mathcal{X}_\mu^{\alpha,\beta}(t, s)$ is
   translation-invariant in $(t, s)$.
 - `Papers.arxiv_2206_10002.lemmaEssentialLhs`, `Papers.arxiv_2206_10002.lemmaEssentialRhs`,
-  `Papers.arxiv_2206_10002.lemmaEssential_volterra`: Volterra-integral form of
-  `Theorem \ref{lemmaessential}`, valid for every admissible fractional scale $\mu$ on $[0, T]$
-  and every $t \in [0, T]$ (including at delay lattice points).
+  `Papers.arxiv_2206_10002.lemmaEssential_volterra`,
+  `Papers.arxiv_2206_10002.lemmaEssential_psiRiemannLiouvilleDeriv_of_not_mem_lattice`:
+  Volterra-integral form of Theorem 4 (valid for all $t \in [0, T]$) and
+  pointwise regularized $\psi$-Caputo derivative identity (valid for all $t \in (0, T)$ away from
+  the delay lattice).
 - `Papers.arxiv_2206_10002.norm_psiIntegral_delayedMittagLeffler_le_of_antitone`,
-  `Papers.arxiv_2206_10002.norm_psiIntegral_delayedMittagLeffler_le`: repaired `Lemma \ref{eql}`
+  `Papers.arxiv_2206_10002.norm_psiIntegral_delayedMittagLeffler_le`: repaired Lemma 11
   kernel integral bounds.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2206.10002v1`, Section 2.2–2.3):
-  - `Theorem \ref{lemmaessential}` (lines 262–302): `lemmaEssentialLhs`, `lemmaEssentialRhs`,
-    `lemmaEssential_volterra`.
-  - `Lemma \ref{eql}` (lines 494–504):
+  - Theorem 4 (lines 262–302): `lemmaEssentialLhs`, `lemmaEssentialRhs`,
+    `lemmaEssential_volterra`, `lemmaEssential_psiRiemannLiouvilleDeriv_of_not_mem_lattice`.
+  - Lemma 11 (lines 494–504):
     `norm_psiIntegral_delayedMittagLeffler_le_of_antitone`,
     `norm_psiIntegral_delayedMittagLeffler_le`.
 -/
@@ -104,7 +107,7 @@ theorem IsAffineScale.delayedMittagLeffler_shift {d : ℕ} {R : Type*}
 
 end AffineScale
 
-/-! ### 2. `Theorem \ref{lemmaessential}` in Volterra Integral Form -/
+/-! ### 2. Theorem 4 in Volterra Integral Form -/
 
 section LemmaEssentialVolterra
 
@@ -112,7 +115,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Left-hand neutral kernel combination
 $\mathcal{X}_\mu^{\alpha,1}(t,0) - \sum_{m=1}^d A_m \mathcal{X}_\mu^{\alpha,1}(t, r_m)$
-from `Theorem \ref{lemmaessential}`. -/
+from Theorem 4. -/
 @[expose] noncomputable def lemmaEssentialLhs {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E)
     (F : Fin d → (E →L[ℝ] E)) (r : Fin d → ℝ) (μ : ℝ → ℝ) (α t : ℝ) : E →L[ℝ] E :=
   delayedMittagLeffler A B F r μ α 1 t 0 -
@@ -126,7 +129,7 @@ lemma lemmaEssentialLhs_def {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →
 
 /-- Right-hand linear kernel combination
 $B \mathcal{X}_\mu^{\alpha,1}(t,0) + \sum_{m=1}^d F_m \mathcal{X}_\mu^{\alpha,1}(t, r_m)$
-from `Theorem \ref{lemmaessential}`. -/
+from Theorem 4. -/
 @[expose] noncomputable def lemmaEssentialRhs {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E)
     (F : Fin d → (E →L[ℝ] E)) (r : Fin d → ℝ) (μ : ℝ → ℝ) (α t : ℝ) : E →L[ℝ] E :=
   B * delayedMittagLeffler A B F r μ α 1 t 0 +
@@ -344,16 +347,16 @@ private lemma single_delay_le_delaySum {d : ℕ} {r : Fin d → ℝ} (hr : ∀ m
   exact h1.trans (Finset.single_le_sum (fun j _ ↦ mul_nonneg (Nat.cast_nonneg _) (hr j).le)
     (Finset.mem_univ m))
 
-private lemma shifted_box_sum_eq [CompleteSpace E] {d : ℕ}
+private lemma hasSum_shifted_box_term [CompleteSpace E] {d : ℕ}
     (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
     {r : Fin d → ℝ} (hr : ∀ m : Fin d, 0 < r m) (μ : ℝ → ℝ) {α T s : ℝ}
     (hα : 0 < α) (hs0 : 0 ≤ s) (hsT : s ≤ T) (hμ : MonotoneOn μ (Icc 0 T))
     (C : Fin d → (E →L[ℝ] E)) (m : Fin d) :
-    C m * delayedMittagLeffler A B F r μ α 1 s (r m) =
-      ∑' k : ℕ, ∑ ι ∈ delayBox r T,
-        truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s •
-          (if 0 < ι m then
-            C m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0) := by
+    HasSum (fun k : ℕ ↦ ∑ ι ∈ delayBox r T,
+      truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s •
+        (if 0 < ι m then
+          C m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0))
+      (C m * delayedMittagLeffler A B F r μ α 1 s (r m)) := by
   have hr_nn : 0 ≤ r m := (hr m).le
   by_cases hrm : r m ≤ s
   · rw [delayedMittagLeffler_eq_tsum_delayBox_of_le A B F hr μ α 1 hs0 hr_nn
@@ -365,41 +368,68 @@ private lemma shifted_box_sum_eq [CompleteSpace E] {d : ℕ}
       hsum_m.congr fun k ↦ Finset.sum_subset (delayBox_subset_of_le (fun j ↦ (hr j).le)
         (by linarith)) fun ι _ hnot ↦ delayedMittagLefflerTerm_eq_zero_of_lt A B F r μ α 1
         (by have h1 := (mem_delayBox_iff hr).not.mp hnot; linarith)
-    change (ContinuousLinearMap.mul ℝ (E →L[ℝ] E) (C m))
-      (∑' k : ℕ, ∑ ι ∈ delayBox r T, delayedMittagLefflerTerm A B F r μ α 1 s (r m) k ι) = _
-    rw [(ContinuousLinearMap.mul ℝ (E →L[ℝ] E) (C m)).map_tsum hsum_mT]
-    refine tsum_congr fun k ↦ ?_
-    rw [map_sum]; simp only [ContinuousLinearMap.mul_apply']
-    have hshift := sum_delayBox_shift hr T m
-      (fun ι ↦ C m * delayedMittagLefflerTerm A B F r μ α 1 s (r m) k ι)
-    have htrunc : ∑ ι ∈ delayBox r (T + r m),
-        (if 0 < ι m then C m * delayedMittagLefflerTerm A B F r μ α 1 s (r m) k
-          (Function.update ι m (ι m - 1)) else 0) =
-        ∑ ι ∈ delayBox r T,
+    have hcongr : ∀ k : ℕ, (ContinuousLinearMap.mul ℝ (E →L[ℝ] E) (C m))
+        (∑ ι ∈ delayBox r T, delayedMittagLefflerTerm A B F r μ α 1 s (r m) k ι) =
+        ∑ ι ∈ delayBox r T, truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s •
+          (if 0 < ι m then
+            C m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0) := by
+      intro k
+      rw [map_sum]; simp only [ContinuousLinearMap.mul_apply']
+      have hshift := sum_delayBox_shift hr T m
+        (fun ι ↦ C m * delayedMittagLefflerTerm A B F r μ α 1 s (r m) k ι)
+      have htrunc : ∑ ι ∈ delayBox r (T + r m),
           (if 0 < ι m then C m * delayedMittagLefflerTerm A B F r μ α 1 s (r m) k
-            (Function.update ι m (ι m - 1)) else 0) := by
-      symm
-      refine Finset.sum_subset (delayBox_subset_of_le (fun j ↦ (hr j).le)
-        (by linarith [hr_nn] : T ≤ T + r m)) fun ι _ hnot ↦ ?_
-      split_ifs with hm
-      · have hgt : T < delaySum r ι := not_le.mp ((mem_delayBox_iff hr).not.mp hnot)
-        have hlt : s < r m + delaySum r (Function.update ι m (ι m - 1)) := by
-          linarith [delaySum_update_sub_one r hm, hsT, hgt]
-        rw [delayedMittagLefflerTerm_eq_zero_of_lt A B F r μ α 1 hlt, mul_zero]
-      · rfl
-    rw [← hshift, htrunc]
-    refine Finset.sum_congr rfl fun ι _ ↦ ?_
-    rw [← mul_ite_zero, delayedMittagLeffler_shifted_term_eq_truncScalePow]
-    by_cases hm : 0 < ι m
-    · simp [hm, Algebra.mul_smul_comm]
-    · simp [hm]
+            (Function.update ι m (ι m - 1)) else 0) =
+          ∑ ι ∈ delayBox r T,
+            (if 0 < ι m then C m * delayedMittagLefflerTerm A B F r μ α 1 s (r m) k
+              (Function.update ι m (ι m - 1)) else 0) := by
+        symm
+        refine Finset.sum_subset (delayBox_subset_of_le (fun j ↦ (hr j).le)
+          (by linarith [hr_nn] : T ≤ T + r m)) fun ι _ hnot ↦ ?_
+        split_ifs with hm
+        · have hgt : T < delaySum r ι := not_le.mp ((mem_delayBox_iff hr).not.mp hnot)
+          have hlt : s < r m + delaySum r (Function.update ι m (ι m - 1)) := by
+            linarith [delaySum_update_sub_one r hm, hsT, hgt]
+          rw [delayedMittagLefflerTerm_eq_zero_of_lt A B F r μ α 1 hlt, mul_zero]
+        · rfl
+      rw [← hshift, htrunc]
+      refine Finset.sum_congr rfl fun ι _ ↦ ?_
+      rw [← mul_ite_zero, delayedMittagLeffler_shifted_term_eq_truncScalePow]
+      by_cases hm : 0 < ι m
+      · simp [hm, Algebra.mul_smul_comm]
+      · simp [hm]
+    have hS : Summable fun k : ℕ ↦ ∑ ι ∈ delayBox r T,
+        truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s •
+          (if 0 < ι m then
+            C m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0) :=
+      ((ContinuousLinearMap.mul ℝ (E →L[ℝ] E) (C m)).summable hsum_mT).congr hcongr
+    have hE : C m * (∑' k : ℕ, ∑ ι ∈ delayBox r T,
+        delayedMittagLefflerTerm A B F r μ α 1 s (r m) k ι) =
+        ∑' k : ℕ, ∑ ι ∈ delayBox r T, truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s •
+          (if 0 < ι m then
+            C m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0) := by
+      change (ContinuousLinearMap.mul ℝ (E →L[ℝ] E) (C m)) _ = _
+      rw [(ContinuousLinearMap.mul ℝ (E →L[ℝ] E) (C m)).map_tsum hsum_mT]
+      exact tsum_congr hcongr
+    rw [hE]; exact hS.hasSum
   · rw [delayedMittagLeffler_of_lt A B F r μ α 1 (not_le.mp hrm), mul_zero]
-    symm
-    refine (tsum_congr fun k ↦ Finset.sum_eq_zero fun ι _ ↦ ?_).trans tsum_zero
+    refine hasSum_zero.congr_fun fun k ↦ Finset.sum_eq_zero fun ι _ ↦ ?_
     by_cases hm : 0 < ι m
     · have hle_sum : r m ≤ delaySum r ι := single_delay_le_delaySum hr hm
       simp [truncScalePow, show ¬ delaySum r ι ≤ s by linarith]
     · simp [hm]
+
+private lemma shifted_box_sum_eq [CompleteSpace E] {d : ℕ}
+    (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
+    {r : Fin d → ℝ} (hr : ∀ m : Fin d, 0 < r m) (μ : ℝ → ℝ) {α T s : ℝ}
+    (hα : 0 < α) (hs0 : 0 ≤ s) (hsT : s ≤ T) (hμ : MonotoneOn μ (Icc 0 T))
+    (C : Fin d → (E →L[ℝ] E)) (m : Fin d) :
+    C m * delayedMittagLeffler A B F r μ α 1 s (r m) =
+      ∑' k : ℕ, ∑ ι ∈ delayBox r T,
+        truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s •
+          (if 0 < ι m then
+            C m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0) :=
+  (hasSum_shifted_box_term A B F hr μ hα hs0 hsT hμ C m).tsum_eq.symm
 
 private lemma summable_shifted_box_term [CompleteSpace E] {d : ℕ}
     (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
@@ -409,47 +439,8 @@ private lemma summable_shifted_box_term [CompleteSpace E] {d : ℕ}
     Summable fun k : ℕ ↦ ∑ ι ∈ delayBox r T,
       truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s •
         (if 0 < ι m then
-          C m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0) := by
-  have hr_nn : 0 ≤ r m := (hr m).le
-  by_cases hrm : r m ≤ s
-  · have hsum_m := summable_delayedMittagLeffler_sum A B F (fun j ↦ (hr j).le) hα hs0 hr_nn
-      (hμ.mono (Icc_subset_Icc_right (max_le hsT (hrm.trans hsT)))) (β := 1)
-    have hsum_mT : Summable fun k : ℕ ↦ ∑ ι ∈ delayBox r T,
-        delayedMittagLefflerTerm A B F r μ α 1 s (r m) k ι :=
-      hsum_m.congr fun k ↦ Finset.sum_subset (delayBox_subset_of_le (fun j ↦ (hr j).le)
-        (by linarith)) fun ι _ hnot ↦ delayedMittagLefflerTerm_eq_zero_of_lt A B F r μ α 1
-        (by have h1 := (mem_delayBox_iff hr).not.mp hnot; linarith)
-    refine ((ContinuousLinearMap.mul ℝ (E →L[ℝ] E) (C m)).summable hsum_mT).congr fun k ↦ ?_
-    rw [map_sum]; simp only [ContinuousLinearMap.mul_apply']
-    have hshift := sum_delayBox_shift hr T m
-      (fun ι ↦ C m * delayedMittagLefflerTerm A B F r μ α 1 s (r m) k ι)
-    have htrunc : ∑ ι ∈ delayBox r (T + r m),
-        (if 0 < ι m then C m * delayedMittagLefflerTerm A B F r μ α 1 s (r m) k
-          (Function.update ι m (ι m - 1)) else 0) =
-        ∑ ι ∈ delayBox r T,
-          (if 0 < ι m then C m * delayedMittagLefflerTerm A B F r μ α 1 s (r m) k
-            (Function.update ι m (ι m - 1)) else 0) := by
-      symm
-      refine Finset.sum_subset (delayBox_subset_of_le (fun j ↦ (hr j).le)
-        (by linarith [hr_nn] : T ≤ T + r m)) fun ι _ hnot ↦ ?_
-      split_ifs with hm
-      · have hgt : T < delaySum r ι := not_le.mp ((mem_delayBox_iff hr).not.mp hnot)
-        have hlt : s < r m + delaySum r (Function.update ι m (ι m - 1)) := by
-          linarith [delaySum_update_sub_one r hm, hsT, hgt]
-        rw [delayedMittagLefflerTerm_eq_zero_of_lt A B F r μ α 1 hlt, mul_zero]
-      · rfl
-    rw [← hshift, htrunc]
-    refine Finset.sum_congr rfl fun ι _ ↦ ?_
-    rw [← mul_ite_zero, delayedMittagLeffler_shifted_term_eq_truncScalePow]
-    by_cases hm : 0 < ι m
-    · simp [hm, Algebra.mul_smul_comm]
-    · simp [hm]
-  · refine (summable_zero (α := E →L[ℝ] E) (β := ℕ)).congr fun k ↦ symm ?_
-    refine Finset.sum_eq_zero fun ι _ ↦ ?_
-    by_cases hm : 0 < ι m
-    · have hle_sum : r m ≤ delaySum r ι := single_delay_le_delaySum hr hm
-      simp [truncScalePow, show ¬ delaySum r ι ≤ s by linarith]
-    · simp [hm]
+          C m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0) :=
+  (hasSum_shifted_box_term A B F hr μ hα hs0 hsT hμ C m).summable
 
 private lemma lemmaEssentialLhs_series [CompleteSpace E] {d : ℕ}
     (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
@@ -570,7 +561,231 @@ private lemma setIntegral_finset_sum {ι α F : Type*} [MeasurableSpace α] {μ 
       (integrableOn_finset_sum s fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
 
-/-- Volterra-integral form of `Theorem \ref{lemmaessential}` (`main.tex` lines 262–302):
+private noncomputable def lemmaEssentialRhsCoeff {d : ℕ} (A : Fin d → (E →L[ℝ] E))
+    (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E)) (k : ℕ) (ι : Fin d → ℕ) : E →L[ℝ] E :=
+  B * delayedMatrixCoeff A B F (k + 1) ι +
+    ∑ m : Fin d, if 0 < ι m then
+      F m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0
+
+private lemma norm_lemmaEssentialRhsCoeff_le {d : ℕ} (A : Fin d → (E →L[ℝ] E))
+    (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E)) (r : Fin d → ℝ) (T : ℝ) (k : ℕ)
+    {ι : Fin d → ℕ} (hS : ∑ m : Fin d, ι m ≤ ∑ m : Fin d, Nat.floor (T / r m)) :
+    ‖lemmaEssentialRhsCoeff A B F k ι‖ ≤
+      (2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) *
+        (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ (k + 1) := by
+  let M_k := (2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) *
+    (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ k
+  have hM_nn : 0 ≤ M_k := by
+    have := le_max_left 1 (∑ m : Fin d, ‖A m‖)
+    have := norm_nonneg B
+    have : 0 ≤ ∑ m : Fin d, ‖F m‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+    dsimp only [M_k]; positivity
+  have hq_le : ∀ ι' : Fin d → ℕ, (∑ m : Fin d, ι' m) ≤ ∑ m : Fin d, Nat.floor (T / r m) →
+      ‖delayedMatrixCoeff A B F (k + 1) ι'‖ ≤ M_k := fun ι' hS' ↦ by
+    have h1 := norm_delayedMatrixCoeff_le_two_pow A B F ContinuousLinearMap.norm_id_le k ι'
+    have hpow_A : (2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, ι' m) ≤
+        (2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) :=
+      pow_le_pow_right₀ (by have := le_max_left 1 (∑ m : Fin d, ‖A m‖); linarith) hS'
+    exact h1.trans (by dsimp only [M_k]; gcongr)
+  refine (norm_add_le _ _).trans ?_
+  have hB : ‖B * delayedMatrixCoeff A B F (k + 1) ι‖ ≤ ‖B‖ * M_k :=
+    (ContinuousLinearMap.opNorm_comp_le B _).trans
+      (mul_le_mul_of_nonneg_left (hq_le ι hS) (norm_nonneg B))
+  have hF : ‖∑ m : Fin d, if 0 < ι m then
+        F m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0‖ ≤
+      (∑ m : Fin d, ‖F m‖) * M_k := by
+    refine (norm_sum_le _ _).trans ?_
+    rw [Finset.sum_mul]
+    refine Finset.sum_le_sum fun m _ ↦ ?_
+    split_ifs with hm
+    · have hS_sub : (∑ j : Fin d, Function.update ι m (ι m - 1) j) ≤
+          ∑ j : Fin d, Nat.floor (T / r j) :=
+        (Finset.sum_le_sum fun j _ ↦ by by_cases hj : j = m <;> simp [hj]).trans hS
+      exact (ContinuousLinearMap.opNorm_comp_le (F m) _).trans
+        (mul_le_mul_of_nonneg_left (hq_le _ hS_sub) (norm_nonneg (F m)))
+    · rw [norm_zero]; exact mul_nonneg (norm_nonneg (F m)) hM_nn
+  calc ‖B * delayedMatrixCoeff A B F (k + 1) ι‖ +
+        ‖∑ m : Fin d, if 0 < ι m then
+          F m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0‖
+      ≤ ‖B‖ * M_k + (∑ m : Fin d, ‖F m‖) * M_k := add_le_add hB hF
+    _ ≤ (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) * M_k := by
+        rw [← add_mul]
+        exact mul_le_mul_of_nonneg_right (by
+          have := norm_nonneg B
+          have : 0 ≤ ∑ m : Fin d, ‖F m‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+          linarith) hM_nn
+    _ = (2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) *
+        (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ (k + 1) := by
+      dsimp only [M_k]; rw [pow_succ']; ring
+
+private lemma norm_lemmaEssentialRhs_box_le {T γ : ℝ} {μ : ℝ → ℝ} {d : ℕ} {r : Fin d → ℝ}
+    (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
+    (hT : 0 ≤ T) (hμ : IsFractionalScale μ 0 T) (hr : ∀ m : Fin d, 0 < r m)
+    (hγ : 0 ≤ γ) (k : ℕ) {s : ℝ} (hs : s ∈ Icc 0 T) :
+    ‖∑ ι ∈ delayBox r T,
+        truncScalePow μ (delaySum r ι) γ s • lemmaEssentialRhsCoeff A B F k ι‖ ≤
+      ((delayBox r T).card : ℝ) *
+        ((2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) *
+          (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ (k + 1)) *
+        ((μ T - μ 0) ^ γ / Real.Gamma (γ + 1)) := by
+  have hμ_mono := hμ.strictMonoOn.monotoneOn
+  have hΔ : 0 ≤ μ T - μ 0 :=
+    sub_nonneg.mpr (hμ_mono (left_mem_Icc.mpr hT) (right_mem_Icc.mpr hT) hT)
+  have hC_nn : 0 ≤ (2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) *
+      (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ (k + 1) := by
+    have := le_max_left 1 (∑ m : Fin d, ‖A m‖); have := norm_nonneg B
+    have : 0 ≤ ∑ m : Fin d, ‖F m‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _; positivity
+  refine (norm_sum_le _ _).trans ?_
+  have hbox_le : ∀ ι ∈ delayBox r T,
+      ‖truncScalePow μ (delaySum r ι) γ s • lemmaEssentialRhsCoeff A B F k ι‖ ≤
+        ((2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) *
+          (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ (k + 1)) *
+        ((μ T - μ 0) ^ γ / Real.Gamma (γ + 1)) := fun ι hι ↦ by
+    have hc0 := delaySum_nonneg (fun m ↦ (hr m).le) ι
+    rw [norm_smul, Real.norm_eq_abs]
+    by_cases hcs : delaySum r ι ≤ s
+    · rw [abs_of_nonneg (truncScalePow_nonneg hμ_mono hc0 (hcs.trans hs.2) hγ hs.1 hs.2)]
+      exact (mul_le_mul (truncScalePow_le_of_le hμ_mono hc0 hγ hs.1 hs.2)
+        (norm_lemmaEssentialRhsCoeff_le A B F r T k (sum_le_of_mem_delayBox hι))
+        (norm_nonneg _)
+        (div_nonneg (Real.rpow_nonneg hΔ _) (Real.Gamma_pos_of_pos (by linarith)).le)).trans_eq
+        (by ring)
+    · simp only [truncScalePow, ite_eq_right hcs, abs_zero, zero_mul]
+      exact mul_nonneg hC_nn (div_nonneg (Real.rpow_nonneg hΔ _)
+        (Real.Gamma_pos_of_pos (by linarith)).le)
+  exact (Finset.sum_le_sum hbox_le).trans <| by
+    simp only [Finset.sum_const, nsmul_eq_mul]; ring_nf; exact le_rfl
+
+private lemma lemmaEssentialRhs_summable_bound {α T : ℝ} {μ : ℝ → ℝ} {d : ℕ} {r : Fin d → ℝ}
+    (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
+    (hα : 0 < α) (hT : 0 ≤ T) (hμ : IsFractionalScale μ 0 T) (c : ℝ) (hc : 0 ≤ c) :
+    Summable fun k : ℕ ↦ ((delayBox r T).card : ℝ) *
+      ((2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) *
+        (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ (k + 1)) *
+      ((μ T - μ 0) ^ ((k : ℝ) * α + c) / Real.Gamma ((k : ℝ) * α + c + 1)) := by
+  have hμ_mono := hμ.strictMonoOn.monotoneOn
+  have hΔ : 0 ≤ μ T - μ 0 :=
+    sub_nonneg.mpr (hμ_mono (left_mem_Icc.mpr hT) (right_mem_Icc.mpr hT) hT)
+  have hb0 : 0 ≤ ‖B‖ + ∑ m : Fin d, ‖F m‖ :=
+    add_nonneg (norm_nonneg B) (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
+  let P0 := ((delayBox r T).card : ℝ) *
+    ((2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m))) *
+    (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) * (μ T - μ 0) ^ c
+  have hbase := ((Complex.summable_pow_div_norm_Gamma (α := (α : ℂ)) (by simpa using hα)
+    (1 + (c : ℂ)) (R := 2 * (‖B‖ + ∑ m : Fin d, ‖F m‖) * (μ T - μ 0) ^ α)
+    (by positivity)).mul_left P0)
+  refine hbase.congr fun k ↦ ?_
+  have hgam : ‖Complex.Gamma ((α : ℂ) * (k : ℕ) + (1 + (c : ℂ)))‖ =
+      Real.Gamma ((k : ℝ) * α + c + 1) := by
+    have heq : (α : ℂ) * (k : ℕ) + (1 + (c : ℂ)) =
+        (((k : ℝ) * α + c + 1 : ℝ) : ℂ) := by push_cast; ring
+    rw [heq, Complex.Gamma_ofReal, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (Real.Gamma_pos_of_pos (by positivity))]
+  rw [hgam, mul_pow (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ((μ T - μ 0) ^ α) k,
+    ← Real.rpow_natCast ((μ T - μ 0) ^ α) k, ← Real.rpow_mul hΔ, mul_comm α (k : ℝ)]
+  have hpow : (μ T - μ 0) ^ ((k : ℝ) * α) * (μ T - μ 0) ^ c =
+      (μ T - μ 0) ^ ((k : ℝ) * α + c) := by
+    rcases eq_or_lt_of_le hΔ with h0 | hpos
+    · rw [← h0]; rcases (by positivity : 0 ≤ (k : ℝ) * α).eq_or_lt with hk0 | hkpos
+      · rw [← hk0, Real.rpow_zero, zero_add, one_mul]
+      · have hkc : (k : ℝ) * α + c ≠ 0 := by linarith
+        rw [Real.zero_rpow hkpos.ne', zero_mul, Real.zero_rpow hkc]
+    · rw [← Real.rpow_add hpos]
+  dsimp only [P0]; rw [pow_succ']
+  have hring :
+      ((delayBox r T).card : ℝ) *
+          ((2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m))) *
+          (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) * (μ T - μ 0) ^ c *
+          ((2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ k * (μ T - μ 0) ^ ((k : ℝ) * α) /
+            Real.Gamma ((k : ℝ) * α + c + 1)) =
+        ((delayBox r T).card : ℝ) *
+          ((2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) *
+            (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖) * (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ k)) *
+          ((μ T - μ 0) ^ ((k : ℝ) * α) * (μ T - μ 0) ^ c /
+            Real.Gamma ((k : ℝ) * α + c + 1)) := by ring
+  rw [hring, hpow]
+
+private lemma lemmaEssentialLhs_sub_zero_eq_series [CompleteSpace E] {α T : ℝ} {μ : ℝ → ℝ}
+    {d : ℕ} {r : Fin d → ℝ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
+    (hα : 0 < α) (hT : 0 ≤ T) (hμ : IsFractionalScale μ 0 T) (hr : ∀ m : Fin d, 0 < r m)
+    {s : ℝ} (hs : s ∈ Icc 0 T) :
+    lemmaEssentialLhs A B F r μ α s - lemmaEssentialLhs A B F r μ α 0 =
+      ∑' k : ℕ, ∑ ι ∈ delayBox r T,
+        truncScalePow μ (delaySum r ι) ((k : ℝ) * α + α) s • lemmaEssentialRhsCoeff A B F k ι := by
+  have hμ_mono := hμ.strictMonoOn.monotoneOn
+  rw [lemmaEssentialLhs_series A B F hr μ hα hs.1 hs.2 hμ_mono,
+    lemmaEssentialLhs_zero A B F hr μ hα]
+  have hsum_lhs := (summable_delayedMittagLeffler_sum A B F (fun m ↦ (hr m).le) hα hs.1 le_rfl
+    (hμ_mono.mono (Icc_subset_Icc_right (by simp [hT, hs.2]))) (β := 1)).congr fun k ↦
+      Finset.sum_subset (delayBox_subset_of_le (fun j ↦ (hr j).le) (by linarith [hs.2]))
+        fun ι _ hnot ↦ delayedMittagLefflerTerm_eq_zero_of_lt A B F r μ α 1
+          (by have h1 := (mem_delayBox_iff hr).not.mp hnot; linarith)
+  have hsum_lhs_series : Summable fun k : ℕ ↦ ∑ ι ∈ delayBox r T,
+      truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s •
+        (delayedMatrixCoeff A B F (k + 1) ι -
+          ∑ m : Fin d, if 0 < ι m then
+            A m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0) := by
+    refine (Summable.sub (hsum_lhs.congr fun k ↦ Finset.sum_congr rfl fun ι _ ↦
+      delayedMittagLeffler_term_eq_truncScalePow A B F r μ α s k ι)
+      (summable_sum (s := Finset.univ) fun m _ ↦
+        summable_shifted_box_term A B F hr μ hα hs.1 hs.2 hμ_mono A m)).congr fun k ↦ ?_
+    rw [Finset.sum_comm, ← Finset.sum_sub_distrib]; refine Finset.sum_congr rfl fun ι _ ↦ ?_
+    rw [← Finset.smul_sum, smul_sub]
+  rw [hsum_lhs_series.tsum_eq_zero_add]
+  have hk0 : (∑ ι ∈ delayBox r T,
+      truncScalePow μ (delaySum r ι) (((0 : ℕ) : ℝ) * α) s •
+        (delayedMatrixCoeff A B F (0 + 1) ι -
+          ∑ m : Fin d, if 0 < ι m then
+            A m * delayedMatrixCoeff A B F (0 + 1) (Function.update ι m (ι m - 1))
+          else 0)) = 1 := by
+    have h0_mem : (0 : Fin d → ℕ) ∈ delayBox r T := (mem_delayBox_iff hr).mpr (by simp [hT])
+    refine (Finset.sum_eq_single 0 (fun ι _ hι0 ↦ ?_) (fun hnot ↦ absurd h0_mem hnot)).trans ?_
+    · rw [zero_add, delayedMatrixCoeff_one_neutral_sub, ite_eq_right hι0, smul_zero]
+    · rw [zero_add, delayedMatrixCoeff_one_neutral_sub, ite_eq_left rfl, delaySum_zero,
+        truncScalePow, ite_eq_left hs.1, Nat.cast_zero, zero_mul, Real.rpow_zero, zero_add,
+        Real.Gamma_one, div_one, one_smul]
+  rw [hk0, add_sub_cancel_left]
+  refine tsum_congr fun k ↦ Finset.sum_congr rfl fun ι _ ↦ ?_
+  rw [delayedMatrixCoeff_neutral_sub A B F (Nat.succ_pos k) ι]
+  congr 2; push_cast; ring
+
+private lemma integrableOn_ker_truncScalePow {β T : ℝ} {μ : ℝ → ℝ} {d : ℕ} {r : Fin d → ℝ}
+    (hβ : 0 < β) (hT : 0 ≤ T) (hμ : IsFractionalScale μ 0 T) (hr : ∀ m : Fin d, 0 < r m)
+    (γ : ℝ) (hγ : 0 ≤ γ) {u : ℝ} (hu : u ∈ Icc 0 T) (ι : Fin d → ℕ) :
+    IntegrableOn (fun s ↦ (((μ u - μ s) ^ (β - 1) / Real.Gamma β) * deriv μ s) *
+      truncScalePow μ (delaySum r ι) γ s) (Ioo 0 u) := by
+  have hμ_mono := hμ.strictMonoOn.monotoneOn
+  have hΔ : 0 ≤ μ T - μ 0 :=
+    sub_nonneg.mpr (hμ_mono (left_mem_Icc.mpr hT) (right_mem_Icc.mpr hT) hT)
+  have hint_s := integrableOn_truncScalePow hμ (delaySum_nonneg (fun m ↦ (hr m).le) ι) hγ hu.2
+  have hker_meas : AEStronglyMeasurable
+      (fun s ↦ ((μ u - μ s) ^ (β - 1) / Real.Gamma β) * deriv μ s)
+      (volume.restrict (Ioo 0 u)) := by
+    have h1 := (psiRiemannLiouvilleIntegrable_of_continuousOn (E := ℝ) hβ
+      (hμ.mono (Icc_subset_Icc_right hu.2))
+      (continuousOn_const : ContinuousOn (fun _ : ℝ ↦ (1 : ℝ)) (Icc 0 u))).aestronglyMeasurable
+    simpa [smul_eq_mul] using h1
+  refine ((psiRiemannLiouvilleIntegrable_of_continuousOn (E := ℝ) hβ
+    (hμ.mono (Icc_subset_Icc_right hu.2))
+    (continuousOn_const : ContinuousOn (fun _ : ℝ ↦
+      (μ T - μ 0) ^ γ / Real.Gamma (γ + 1)) (Icc 0 u))).mono'
+    (hker_meas.mul hint_s.aestronglyMeasurable) ?_)
+  filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+  have hsT : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.le.trans hu.2⟩
+  have hker_nn : 0 ≤ ((μ u - μ s) ^ (β - 1) / Real.Gamma β) * deriv μ s :=
+    mul_nonneg (div_nonneg (Real.rpow_nonneg (sub_nonneg.mpr (hμ_mono hsT hu hs.2.le)) _)
+      (Real.Gamma_pos_of_pos hβ).le) (hμ.deriv_pos s hsT).le
+  rw [smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_of_nonneg hker_nn]
+  by_cases hcs : delaySum r ι ≤ s
+  · rw [abs_of_nonneg (truncScalePow_nonneg hμ_mono (delaySum_nonneg (fun m ↦ (hr m).le) ι)
+      (hcs.trans hsT.2) hγ hsT.1 hsT.2)]
+    exact mul_le_mul_of_nonneg_left (truncScalePow_le_of_le hμ_mono
+      (delaySum_nonneg (fun m ↦ (hr m).le) ι) hγ hsT.1 hsT.2) hker_nn
+  · simp only [truncScalePow, ite_eq_right hcs, abs_zero, mul_zero]
+    exact mul_nonneg hker_nn (div_nonneg (Real.rpow_nonneg hΔ _)
+      (Real.Gamma_pos_of_pos (by linarith)).le)
+
+/-- Volterra-integral form of Theorem 4 (`main.tex` lines 262–302):
 valid for **every** admissible fractional scale $\mu$ on $[0, T]$ and **every** $t \in [0, T]$,
 including at delay lattice points where the $\psi$-Caputo derivative may fail to exist. -/
 theorem lemmaEssential_volterra [CompleteSpace E] {α T : ℝ} {μ : ℝ → ℝ} {d : ℕ} {r : Fin d → ℝ}
@@ -580,291 +795,392 @@ theorem lemmaEssential_volterra [CompleteSpace E] {α T : ℝ} {μ : ℝ → ℝ
     lemmaEssentialLhs A B F r μ α t - lemmaEssentialLhs A B F r μ α 0 =
       psiRiemannLiouvilleIntegral α 0 μ (lemmaEssentialRhs A B F r μ α) t := by
   have hμ_mono := hμ.strictMonoOn.monotoneOn
-  rw [lemmaEssentialLhs_series A B F hr μ hα ht.1 ht.2 hμ_mono,
-    lemmaEssentialLhs_zero A B F hr μ hα]
-  have hsum_lhs := (summable_delayedMittagLeffler_sum A B F (fun m ↦ (hr m).le) hα ht.1 le_rfl
-    (hμ_mono.mono (Icc_subset_Icc_right (by simp [hT, ht.2]))) (β := 1)).congr fun k ↦
-      Finset.sum_subset (delayBox_subset_of_le (fun j ↦ (hr j).le) (by linarith [ht.2]))
-        fun ι _ hnot ↦ delayedMittagLefflerTerm_eq_zero_of_lt A B F r μ α 1
-          (by have h1 := (mem_delayBox_iff hr).not.mp hnot; linarith)
-  have hsum_lhs_series : Summable fun k : ℕ ↦ ∑ ι ∈ delayBox r T,
-      truncScalePow μ (delaySum r ι) ((k : ℝ) * α) t •
-        (delayedMatrixCoeff A B F (k + 1) ι -
-          ∑ m : Fin d, if 0 < ι m then
-            A m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0) := by
-    refine (Summable.sub (hsum_lhs.congr fun k ↦ Finset.sum_congr rfl fun ι _ ↦
-      delayedMittagLeffler_term_eq_truncScalePow A B F r μ α t k ι)
-      (summable_sum (s := Finset.univ) fun m _ ↦
-        summable_shifted_box_term A B F hr μ hα ht.1 ht.2 hμ_mono A m)).congr fun k ↦ ?_
-    rw [Finset.sum_comm, ← Finset.sum_sub_distrib]; refine Finset.sum_congr rfl fun ι _ ↦ ?_
-    rw [← Finset.smul_sum, smul_sub]
-  rw [hsum_lhs_series.tsum_eq_zero_add]
-  have hk0 : (∑ ι ∈ delayBox r T,
-      truncScalePow μ (delaySum r ι) (((0 : ℕ) : ℝ) * α) t •
-        (delayedMatrixCoeff A B F (0 + 1) ι -
-          ∑ m : Fin d, if 0 < ι m then
-            A m * delayedMatrixCoeff A B F (0 + 1) (Function.update ι m (ι m - 1))
-          else 0)) = 1 := by
-    have h0_mem : (0 : Fin d → ℕ) ∈ delayBox r T :=
-      (mem_delayBox_iff hr).mpr (by simp [hT])
-    refine (Finset.sum_eq_single 0 (fun ι _ hι0 ↦ ?_) (fun hnot ↦ absurd h0_mem hnot)).trans ?_
-    · rw [zero_add, delayedMatrixCoeff_one_neutral_sub, ite_eq_right hι0, smul_zero]
-    · rw [zero_add, delayedMatrixCoeff_one_neutral_sub, ite_eq_left rfl, delaySum_zero,
-        truncScalePow, ite_eq_left ht.1, Nat.cast_zero, zero_mul, Real.rpow_zero, zero_add,
-        Real.Gamma_one, div_one, one_smul]
-  rw [hk0, add_sub_cancel_left]
-  let C_coeff : ℕ → ℝ := fun k ↦
+  rw [lemmaEssentialLhs_sub_zero_eq_series A B F hα hT hμ hr ht]
+  let C_k : ℕ → ℝ := fun k ↦
     (2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) *
-      (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ k
-  have hnorm_rhs_coeff : ∀ (k : ℕ) (ι : Fin d → ℕ),
-      ∑ m : Fin d, ι m ≤ ∑ m : Fin d, Nat.floor (T / r m) →
-      ‖B * delayedMatrixCoeff A B F (k + 1) ι +
-        ∑ m : Fin d, if 0 < ι m then
-          F m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0‖ ≤
-        C_coeff (k + 1) := by
-    intro k ι hS
-    let M_k := (2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) *
-      (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ k
-    have hM_nn : 0 ≤ M_k := by
-      have := le_max_left 1 (∑ m : Fin d, ‖A m‖)
-      have := norm_nonneg B
-      have : 0 ≤ ∑ m : Fin d, ‖F m‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
-      dsimp only [M_k]; positivity
-    have hq_le : ∀ ι' : Fin d → ℕ, (∑ m : Fin d, ι' m) ≤ ∑ m : Fin d, Nat.floor (T / r m) →
-        ‖delayedMatrixCoeff A B F (k + 1) ι'‖ ≤ M_k := by
-      intro ι' hS'
-      have h1 := norm_delayedMatrixCoeff_le_two_pow A B F ContinuousLinearMap.norm_id_le k ι'
-      have hpow_A : (2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, ι' m) ≤
-          (2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) :=
-        pow_le_pow_right₀ (by have := le_max_left 1 (∑ m : Fin d, ‖A m‖); linarith) hS'
-      exact h1.trans (by dsimp only [M_k]; gcongr)
-    refine (norm_add_le _ _).trans ?_
-    have hB : ‖B * delayedMatrixCoeff A B F (k + 1) ι‖ ≤ ‖B‖ * M_k :=
-      (ContinuousLinearMap.opNorm_comp_le B _).trans
-        (mul_le_mul_of_nonneg_left (hq_le ι hS) (norm_nonneg B))
-    have hF : ‖∑ m : Fin d, if 0 < ι m then
-          F m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0‖ ≤
-        (∑ m : Fin d, ‖F m‖) * M_k := by
-      refine (norm_sum_le _ _).trans ?_
-      rw [Finset.sum_mul]
-      refine Finset.sum_le_sum fun m _ ↦ ?_
-      split_ifs with hm
-      · have hS_sub : (∑ j : Fin d, Function.update ι m (ι m - 1) j) ≤
-            ∑ j : Fin d, Nat.floor (T / r j) :=
-          (Finset.sum_le_sum fun j _ ↦ by by_cases hj : j = m <;> simp [hj]).trans hS
-        exact (ContinuousLinearMap.opNorm_comp_le (F m) _).trans
-          (mul_le_mul_of_nonneg_left (hq_le _ hS_sub) (norm_nonneg (F m)))
-      · rw [norm_zero]; exact mul_nonneg (norm_nonneg (F m)) hM_nn
-    calc ‖B * delayedMatrixCoeff A B F (k + 1) ι‖ +
-          ‖∑ m : Fin d, if 0 < ι m then
-            F m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0‖
-        ≤ ‖B‖ * M_k + (∑ m : Fin d, ‖F m‖) * M_k := add_le_add hB hF
-      _ = (‖B‖ + ∑ m : Fin d, ‖F m‖) * M_k := by ring
-      _ ≤ (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) * M_k :=
-        mul_le_mul_of_nonneg_right (by
-          have := norm_nonneg B
-          have : 0 ≤ ∑ m : Fin d, ‖F m‖ := Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
-          linarith) hM_nn
-      _ = C_coeff (k + 1) := by dsimp only [C_coeff, M_k]; rw [pow_succ']; ring
+      (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ (k + 1)
   let termFn : ℕ → ℝ → (E →L[ℝ] E) := fun k s ↦
     ∑ ι ∈ delayBox r T,
-      truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s •
-        (B * delayedMatrixCoeff A B F (k + 1) ι +
-          ∑ m : Fin d, if 0 < ι m then
-            F m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0)
-  have hker_int_fn : ∀ (k : ℕ) (ι : Fin d → ℕ),
-      IntegrableOn (fun s ↦ (((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s) *
-        truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s) (Ioo 0 t) := by
-    intro k ι
-    have hint_s := integrableOn_truncScalePow hμ (delaySum_nonneg (fun m ↦ (hr m).le) ι)
-      (by positivity : 0 ≤ (k : ℝ) * α) ht.2
-    have hker_meas : AEStronglyMeasurable
-        (fun s ↦ ((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s)
-        (volume.restrict (Ioo 0 t)) := by
-      have h1 := (psiRiemannLiouvilleIntegrable_of_continuousOn (E := ℝ) hα
-        (hμ.mono (Icc_subset_Icc_right ht.2))
-        (continuousOn_const : ContinuousOn (fun _ : ℝ ↦ (1 : ℝ)) (Icc 0 t))).aestronglyMeasurable
-      simpa [smul_eq_mul] using h1
-    refine ((psiRiemannLiouvilleIntegrable_of_continuousOn (E := ℝ) hα
-      (hμ.mono (Icc_subset_Icc_right ht.2))
-      (continuousOn_const : ContinuousOn (fun _ : ℝ ↦
-        (μ T - μ 0) ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1)) (Icc 0 t))).mono'
-      (hker_meas.mul hint_s.aestronglyMeasurable) ?_)
-    filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
-    have hker_nn : 0 ≤ ((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s :=
-      mul_nonneg (div_nonneg (Real.rpow_nonneg (sub_nonneg.mpr
-        (hμ_mono ⟨hs.1.le, hs.2.le.trans ht.2⟩ ht hs.2.le)) _)
-        (Real.Gamma_pos_of_pos hα).le)
-        (hμ.deriv_pos s ⟨hs.1.le, hs.2.le.trans ht.2⟩).le
-    rw [smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_of_nonneg hker_nn]
-    by_cases hcs : delaySum r ι ≤ s
-    · have hcT : delaySum r ι ≤ T := hcs.trans (hs.2.le.trans ht.2)
-      rw [abs_of_nonneg (truncScalePow_nonneg hμ_mono (delaySum_nonneg (fun m ↦ (hr m).le) ι)
-        hcT (by positivity) hs.1.le (hs.2.le.trans ht.2))]
-      exact mul_le_mul_of_nonneg_left (truncScalePow_le_of_le hμ_mono
-        (delaySum_nonneg (fun m ↦ (hr m).le) ι) (by positivity) hs.1.le (hs.2.le.trans ht.2))
-        hker_nn
-    · simp only [truncScalePow, ite_eq_right hcs, abs_zero, mul_zero]
-      exact mul_nonneg hker_nn (div_nonneg (Real.rpow_nonneg (sub_nonneg.mpr
-        (hμ_mono (left_mem_Icc.mpr hT) (right_mem_Icc.mpr hT) hT)) _)
-        (Real.Gamma_pos_of_pos (by positivity)).le)
+      truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s • lemmaEssentialRhsCoeff A B F k ι
   have hterm_int : ∀ k : ℕ, IntegrableOn (fun s ↦
-      (((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s) • termFn k s) (Ioo 0 t) := by
-    intro k
-    dsimp only [termFn]
-    simp_rw [Finset.smul_sum]
+      (((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s) • termFn k s) (Ioo 0 t) := fun k ↦ by
+    dsimp only [termFn]; simp_rw [Finset.smul_sum]
     refine integrableOn_finset_sum (delayBox r T) fun ι _ ↦ ?_
-    have h1 : Integrable (fun s ↦
-        ((((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s) *
-          truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s) •
-        (B * delayedMatrixCoeff A B F (k + 1) ι +
-          ∑ m : Fin d, if 0 < ι m then
-            F m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0))
-        (volume.restrict (Ioo 0 t)) := (hker_int_fn k ι).smul_const _
+    have h1 := (integrableOn_ker_truncScalePow hα hT hμ hr ((k : ℝ) * α)
+      (by positivity) ht ι).smul_const (lemmaEssentialRhsCoeff A B F k ι)
     simpa only [IntegrableOn, smul_smul, smul_eq_mul] using h1
   let majorant : ℕ → ℝ → ℝ := fun k s ↦
     (((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s) *
-      (((delayBox r T).card : ℝ) * C_coeff (k + 1) *
+      (((delayBox r T).card : ℝ) * C_k k *
         ((μ T - μ 0) ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1)))
-  have hint_maj : ∀ k : ℕ, IntegrableOn (majorant k) (Ioo 0 t) := by
-    intro k
+  have hint_maj : ∀ k : ℕ, IntegrableOn (majorant k) (Ioo 0 t) := fun k ↦ by
     have h1 := psiRiemannLiouvilleIntegrable_of_continuousOn (E := ℝ) hα
       (hμ.mono (Icc_subset_Icc_right ht.2))
       (continuousOn_const : ContinuousOn (fun _ : ℝ ↦
-        (((delayBox r T).card : ℝ) * C_coeff (k + 1) *
+        (((delayBox r T).card : ℝ) * C_k k *
           ((μ T - μ 0) ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1)))) (Icc 0 t))
     rw [psiRiemannLiouvilleIntegrable_iff] at h1
     simpa only [majorant, smul_eq_mul] using h1
   have hdom_norm : ∀ k : ℕ, ∀ᵐ s ∂volume.restrict (Ioo 0 t),
-      ‖(((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s) • termFn k s‖ ≤ majorant k s := by
-    intro k
-    filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
-    have hsT : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.le.trans ht.2⟩
-    have hker_nn : 0 ≤ ((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s :=
-      mul_nonneg (div_nonneg (Real.rpow_nonneg (sub_nonneg.mpr
-        (hμ_mono ⟨hs.1.le, hs.2.le.trans ht.2⟩ ht hs.2.le)) _)
-        (Real.Gamma_pos_of_pos hα).le) (hμ.deriv_pos s hsT).le
-    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hker_nn]
-    dsimp only [majorant]
-    refine mul_le_mul_of_nonneg_left ((norm_sum_le _ _).trans ?_) hker_nn
-    have hbox_le : ∀ ι ∈ delayBox r T,
-        ‖truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s •
-          (B * delayedMatrixCoeff A B F (k + 1) ι +
-            ∑ m : Fin d, if 0 < ι m then
-              F m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0)‖ ≤
-          C_coeff (k + 1) * ((μ T - μ 0) ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1)) := by
-      intro ι hι
-      have hc0 := delaySum_nonneg (fun m ↦ (hr m).le) ι
-      rw [norm_smul, Real.norm_eq_abs]
-      by_cases hcs : delaySum r ι ≤ s
-      · rw [abs_of_nonneg (truncScalePow_nonneg hμ_mono hc0 (hcs.trans hsT.2) (by positivity)
-          hs.1.le hsT.2)]
-        exact (mul_le_mul (truncScalePow_le_of_le hμ_mono hc0 (by positivity) hs.1.le hsT.2)
-          (hnorm_rhs_coeff k ι (sum_le_of_mem_delayBox hι)) (norm_nonneg _)
-          (div_nonneg (Real.rpow_nonneg (sub_nonneg.mpr (hμ_mono (left_mem_Icc.mpr hT)
-            (right_mem_Icc.mpr hT) hT)) _)
-            (Real.Gamma_pos_of_pos (by positivity)).le)).trans_eq (by ring)
-      · simp only [truncScalePow, ite_eq_right hcs, abs_zero, zero_mul]
-        exact mul_nonneg (by dsimp only [C_coeff]; positivity)
-          (div_nonneg (Real.rpow_nonneg (sub_nonneg.mpr (hμ_mono (left_mem_Icc.mpr hT)
-            (right_mem_Icc.mpr hT) hT)) _) (Real.Gamma_pos_of_pos (by positivity)).le)
-    exact (Finset.sum_le_sum hbox_le).trans <| by
-      simp only [Finset.sum_const, nsmul_eq_mul]; ring_nf; exact le_rfl
+      ‖(((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s) • termFn k s‖ ≤ majorant k s :=
+    fun k ↦ by
+      filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+      have hsT : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.le.trans ht.2⟩
+      have hker_nn : 0 ≤ ((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s :=
+        mul_nonneg (div_nonneg (Real.rpow_nonneg (sub_nonneg.mpr (hμ_mono hsT ht hs.2.le)) _)
+          (Real.Gamma_pos_of_pos hα).le) (hμ.deriv_pos s hsT).le
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hker_nn]
+      exact mul_le_mul_of_nonneg_left
+        (norm_lemmaEssentialRhs_box_le A B F hT hμ hr (by positivity) k hsT) hker_nn
+  have hbound : Summable fun k : ℕ ↦ ((delayBox r T).card : ℝ) * C_k k *
+      ((μ T - μ 0) ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1)) := by
+    simpa only [add_zero] using lemmaEssentialRhs_summable_bound A B F hα hT hμ 0 le_rfl
   have hsum_maj : Summable fun k : ℕ ↦ ∫ s in Ioo 0 t, majorant k s := by
     have h_eq : (fun k : ℕ ↦ ∫ s in Ioo 0 t, majorant k s) =
         fun k : ℕ ↦ (∫ s in Ioo 0 t, ((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s) *
-          (((delayBox r T).card : ℝ) * C_coeff (k + 1) *
+          (((delayBox r T).card : ℝ) * C_k k *
             ((μ T - μ 0) ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1))) := by
       ext k; dsimp only [majorant]; rw [integral_mul_const]
-    rw [h_eq]
-    refine Summable.mul_left _ ?_
-    have hΔ : 0 ≤ μ T - μ 0 :=
-      sub_nonneg.mpr (hμ_mono (left_mem_Icc.mpr hT) (right_mem_Icc.mpr hT) hT)
-    have hb0 : 0 ≤ ‖B‖ + ∑ m : Fin d, ‖F m‖ :=
-      add_nonneg (norm_nonneg B) (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
-    let P0 := ((delayBox r T).card : ℝ) *
-      ((2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m))) *
-      (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖))
-    have hbase := ((Complex.summable_pow_div_norm_Gamma (α := (α : ℂ)) (by simpa using hα)
-      (1 : ℂ) (R := 2 * (‖B‖ + ∑ m : Fin d, ‖F m‖) * (μ T - μ 0) ^ α) (by positivity)).mul_left P0)
-    refine hbase.congr fun k ↦ ?_
-    dsimp only [P0, C_coeff]
-    have hgam : ‖Complex.Gamma ((α : ℂ) * (k : ℕ) + (1 : ℂ))‖ = Real.Gamma ((k : ℝ) * α + 1) := by
-      have heq : (α : ℂ) * (k : ℕ) + (1 : ℂ) = (((k : ℝ) * α + 1 : ℝ) : ℂ) := by push_cast; ring
-      rw [heq, Complex.Gamma_ofReal, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_pos (Real.Gamma_pos_of_pos (by positivity))]
-    rw [hgam, mul_pow (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ((μ T - μ 0) ^ α) k,
-      ← Real.rpow_natCast ((μ T - μ 0) ^ α) k, ← Real.rpow_mul hΔ, mul_comm α (k : ℝ)]
-    ring
-  rw [psiRiemannLiouvilleIntegral_def]
+    rw [h_eq]; exact hbound.mul_left _
   have hae_rhs : (fun s ↦ (((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s) •
       lemmaEssentialRhs A B F r μ α s) =ᵐ[volume.restrict (Ioo 0 t)]
       fun s ↦ ∑' k : ℕ, (((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s) • termFn k s := by
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
-    have hsT : s ≤ T := hs.2.le.trans ht.2
-    rw [lemmaEssentialRhs_series A B F hr μ hα hs.1.le hsT hμ_mono]
-    have hsum_s : Summable fun k : ℕ ↦ termFn k s := by
-      have h1 := summable_delayedMittagLeffler_sum A B F (fun m ↦ (hr m).le) hα hs.1.le le_rfl
-        (hμ_mono.mono (Icc_subset_Icc_right (by simp [hT, hsT]))) (β := 1)
-      have h2 : Summable fun k : ℕ ↦ ∑ ι ∈ delayBox r T,
-          truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s • delayedMatrixCoeff A B F (k + 1) ι :=
-        h1.congr fun k ↦ (Finset.sum_subset (delayBox_subset_of_le (fun j ↦ (hr j).le)
-          (by linarith [hsT])) fun ι _ hnot ↦
-            delayedMittagLefflerTerm_eq_zero_of_lt A B F r μ α 1
-              (by have h := (mem_delayBox_iff hr).not.mp hnot; linarith)).trans
-          (Finset.sum_congr rfl fun ι _ ↦
-            delayedMittagLeffler_term_eq_truncScalePow A B F r μ α s k ι)
-      refine (((ContinuousLinearMap.mul ℝ (E →L[ℝ] E) B).summable h2).add
-        (summable_sum (s := Finset.univ) fun m _ ↦
-          summable_shifted_box_term A B F hr μ hα hs.1.le hsT hμ_mono F m)).congr fun k ↦ ?_
-      dsimp only [termFn]
-      rw [map_sum]; simp only [ContinuousLinearMap.mul_apply']
-      rw [Finset.sum_comm, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun ι _ ↦ ?_
-      rw [Algebra.mul_smul_comm, ← Finset.smul_sum, ← smul_add]
+    have hsT : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.le.trans ht.2⟩
+    rw [lemmaEssentialRhs_series A B F hr μ hα hsT.1 hsT.2 hμ_mono]
+    have hsum_s : Summable fun k : ℕ ↦ termFn k s :=
+      Summable.of_norm_bounded hbound fun k ↦
+        norm_lemmaEssentialRhs_box_le A B F hT hμ hr (by positivity) k hsT
     exact (hsum_s.hasSum.const_smul
       (((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s)).tsum_eq.symm
-  rw [integral_congr_ae hae_rhs,
+  rw [psiRiemannLiouvilleIntegral_def, integral_congr_ae hae_rhs,
     ← integral_tsum_of_summable_integral_norm hterm_int (hsum_maj.of_nonneg_of_le
       (fun k ↦ integral_nonneg fun _ ↦ norm_nonneg _)
       (fun k ↦ integral_mono_ae (hterm_int k).norm (hint_maj k) (hdom_norm k)))]
   refine tsum_congr fun k ↦ ?_
-  dsimp only [termFn]
-  simp_rw [Finset.smul_sum]
+  dsimp only [termFn]; simp_rw [Finset.smul_sum]
   rw [setIntegral_finset_sum (delayBox r T) fun ι _ ↦ by
-    rw [IntegrableOn]
-    simpa only [smul_smul, smul_eq_mul] using (hker_int_fn k ι).smul_const _]
+    rw [IntegrableOn]; simpa only [smul_smul, smul_eq_mul] using
+      (integrableOn_ker_truncScalePow hα hT hμ hr ((k : ℝ) * α) (by positivity) ht ι).smul_const _]
   refine Finset.sum_congr rfl fun ι _ ↦ ?_
   have hpull : (∫ s in Ioo 0 t, (((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s) •
-      (truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s •
-        (B * delayedMatrixCoeff A B F (k + 1) ι +
-          ∑ m : Fin d, if 0 < ι m then
-            F m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0))) =
-      psiRiemannLiouvilleIntegral α 0 μ (truncScalePow μ (delaySum r ι) ((k : ℝ) * α)) t •
-        (B * delayedMatrixCoeff A B F (k + 1) ι +
-          ∑ m : Fin d, if 0 < ι m then
-            F m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0) := by
+      (truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s • lemmaEssentialRhsCoeff A B F k ι)) =
+      psiRiemannLiouvilleIntegral α 0 μ
+        (truncScalePow μ (delaySum r ι) ((k : ℝ) * α)) t • lemmaEssentialRhsCoeff A B F k ι := by
     simpa only [smul_smul, smul_eq_mul, psiRiemannLiouvilleIntegral_def] using
       integral_smul_const (μ := volume.restrict (Ioo 0 t))
         (f := fun s ↦ (((μ t - μ s) ^ (α - 1) / Real.Gamma α) * deriv μ s) *
           truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s)
-        (B * delayedMatrixCoeff A B F (k + 1) ι +
-          ∑ m : Fin d, if 0 < ι m then
-            F m * delayedMatrixCoeff A B F (k + 1) (Function.update ι m (ι m - 1)) else 0)
+        (lemmaEssentialRhsCoeff A B F k ι)
   rw [hpull, psiRiemannLiouvilleIntegral_truncScalePow hα hμ
-    (delaySum_nonneg (fun m ↦ (hr m).le) ι) (by positivity) ht.2,
-    delayedMatrixCoeff_neutral_sub A B F (Nat.succ_pos k) ι]
-  congr 2; push_cast; ring
+    (delaySum_nonneg (fun m ↦ (hr m).le) ι) (by positivity) ht.2]
+
+private lemma psiRL_one_sub_lemmaEssentialLhs_eq [CompleteSpace E] {α T : ℝ} {μ : ℝ → ℝ}
+    {d : ℕ} {r : Fin d → ℝ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
+    (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 ≤ T) (hμ : IsFractionalScale μ 0 T)
+    (hr : ∀ m : Fin d, 0 < r m) {u : ℝ} (hu : u ∈ Icc 0 T) :
+    psiRiemannLiouvilleIntegral (1 - α) 0 μ
+      (fun s ↦ lemmaEssentialLhs A B F r μ α s - lemmaEssentialLhs A B F r μ α 0) u =
+      ∫ s in Ioo 0 u, deriv μ s • lemmaEssentialRhs A B F r μ α s := by
+  have h1α : 0 < 1 - α := sub_pos.mpr hα1
+  have hμ_mono := hμ.strictMonoOn.monotoneOn
+  let lhsTerm : ℕ → ℝ → (E →L[ℝ] E) := fun k s ↦
+    ∑ ι ∈ delayBox r T,
+      truncScalePow μ (delaySum r ι) ((k : ℝ) * α + α) s • lemmaEssentialRhsCoeff A B F k ι
+  let rhsTerm : ℕ → ℝ → (E →L[ℝ] E) := fun k s ↦
+    ∑ ι ∈ delayBox r T,
+      truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s • lemmaEssentialRhsCoeff A B F k ι
+  let C_k : ℕ → ℝ := fun k ↦
+    (2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) *
+      (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ (k + 1)
+  have hbound_0 : Summable fun k : ℕ ↦ ((delayBox r T).card : ℝ) * C_k k *
+      ((μ T - μ 0) ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1)) := by
+    simpa only [add_zero] using lemmaEssentialRhs_summable_bound A B F hα0 hT hμ 0 le_rfl
+  have hlhs_int : ∀ k : ℕ, IntegrableOn (fun s ↦
+      (((μ u - μ s) ^ ((1 - α) - 1) / Real.Gamma (1 - α)) * deriv μ s) • lhsTerm k s)
+      (Ioo 0 u) := fun k ↦ by
+    dsimp only [lhsTerm]; simp_rw [Finset.smul_sum]
+    refine integrableOn_finset_sum (delayBox r T) fun ι _ ↦ ?_
+    have h1 := (integrableOn_ker_truncScalePow h1α hT hμ hr ((k : ℝ) * α + α)
+      (by positivity) hu ι).smul_const (lemmaEssentialRhsCoeff A B F k ι)
+    simpa only [IntegrableOn, smul_smul, smul_eq_mul] using h1
+  let majLhs : ℕ → ℝ → ℝ := fun k s ↦
+    (((μ u - μ s) ^ ((1 - α) - 1) / Real.Gamma (1 - α)) * deriv μ s) *
+      (((delayBox r T).card : ℝ) * C_k k *
+        ((μ T - μ 0) ^ ((k : ℝ) * α + α) / Real.Gamma ((k : ℝ) * α + α + 1)))
+  have hint_majLhs : ∀ k : ℕ, IntegrableOn (majLhs k) (Ioo 0 u) := fun k ↦ by
+    have h1 := psiRiemannLiouvilleIntegrable_of_continuousOn (E := ℝ) h1α
+      (hμ.mono (Icc_subset_Icc_right hu.2))
+      (continuousOn_const : ContinuousOn (fun _ : ℝ ↦
+        (((delayBox r T).card : ℝ) * C_k k *
+          ((μ T - μ 0) ^ ((k : ℝ) * α + α) / Real.Gamma ((k : ℝ) * α + α + 1)))) (Icc 0 u))
+    rw [psiRiemannLiouvilleIntegrable_iff] at h1
+    simpa only [majLhs, smul_eq_mul] using h1
+  have hdom_lhs : ∀ k : ℕ, ∀ᵐ s ∂volume.restrict (Ioo 0 u),
+      ‖(((μ u - μ s) ^ ((1 - α) - 1) / Real.Gamma (1 - α)) * deriv μ s) • lhsTerm k s‖ ≤
+        majLhs k s := fun k ↦ by
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+    have hsT : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.le.trans hu.2⟩
+    have hker_nn : 0 ≤ ((μ u - μ s) ^ ((1 - α) - 1) / Real.Gamma (1 - α)) * deriv μ s :=
+      mul_nonneg (div_nonneg (Real.rpow_nonneg (sub_nonneg.mpr (hμ_mono hsT hu hs.2.le)) _)
+        (Real.Gamma_pos_of_pos h1α).le) (hμ.deriv_pos s hsT).le
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hker_nn]
+    exact mul_le_mul_of_nonneg_left
+      (norm_lemmaEssentialRhs_box_le A B F hT hμ hr (by positivity) k hsT) hker_nn
+  have hsum_majLhs : Summable fun k : ℕ ↦ ∫ s in Ioo 0 u, majLhs k s := by
+    have h_eq : (fun k : ℕ ↦ ∫ s in Ioo 0 u, majLhs k s) = fun k : ℕ ↦
+        (∫ s in Ioo 0 u, ((μ u - μ s) ^ ((1 - α) - 1) / Real.Gamma (1 - α)) * deriv μ s) *
+          (((delayBox r T).card : ℝ) * C_k k *
+            ((μ T - μ 0) ^ ((k : ℝ) * α + α) / Real.Gamma ((k : ℝ) * α + α + 1))) := by
+      ext k; dsimp only [majLhs]; rw [integral_mul_const]
+    rw [h_eq]; exact (lemmaEssentialRhs_summable_bound A B F hα0 hT hμ α hα0.le).mul_left _
+  have hae_lhs :
+      (fun s ↦ (((μ u - μ s) ^ ((1 - α) - 1) / Real.Gamma (1 - α)) * deriv μ s) •
+        (lemmaEssentialLhs A B F r μ α s - lemmaEssentialLhs A B F r μ α 0))
+        =ᵐ[volume.restrict (Ioo 0 u)] fun s ↦ ∑' k : ℕ,
+          (((μ u - μ s) ^ ((1 - α) - 1) / Real.Gamma (1 - α)) * deriv μ s) • lhsTerm k s := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+    have hsT : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.le.trans hu.2⟩
+    rw [lemmaEssentialLhs_sub_zero_eq_series A B F hα0 hT hμ hr hsT]
+    have hsum_s : Summable fun k : ℕ ↦ lhsTerm k s :=
+      Summable.of_norm_bounded (lemmaEssentialRhs_summable_bound A B F hα0 hT hμ α hα0.le)
+        fun k ↦ norm_lemmaEssentialRhs_box_le A B F hT hμ hr (by positivity) k hsT
+    exact (hsum_s.hasSum.const_smul
+      (((μ u - μ s) ^ ((1 - α) - 1) / Real.Gamma (1 - α)) * deriv μ s)).tsum_eq.symm
+  have hrhs_int_fn : ∀ (k : ℕ) (ι : Fin d → ℕ),
+      IntegrableOn (fun s ↦ deriv μ s * truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s)
+        (Ioo 0 u) := fun k ι ↦ by
+    simpa using integrableOn_ker_truncScalePow one_pos hT hμ hr ((k : ℝ) * α) (by positivity) hu ι
+  have hrhs_int : ∀ k : ℕ, IntegrableOn (fun s ↦ deriv μ s • rhsTerm k s) (Ioo 0 u) := fun k ↦ by
+    dsimp only [rhsTerm]; simp_rw [Finset.smul_sum]
+    refine integrableOn_finset_sum (delayBox r T) fun ι _ ↦ ?_
+    simpa only [IntegrableOn, smul_smul, smul_eq_mul] using
+      (hrhs_int_fn k ι).smul_const (lemmaEssentialRhsCoeff A B F k ι)
+  let majRhs : ℕ → ℝ → ℝ := fun k s ↦
+    deriv μ s * (((delayBox r T).card : ℝ) * C_k k *
+      ((μ T - μ 0) ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1)))
+  have hint_majRhs : ∀ k : ℕ, IntegrableOn (majRhs k) (Ioo 0 u) := fun k ↦
+    ((hμ.continuousOn_deriv.mono (Icc_subset_Icc_right hu.2)).mul_const _).integrableOn_Icc.mono_set
+      Ioo_subset_Icc_self
+  have hdom_rhs : ∀ k : ℕ, ∀ᵐ s ∂volume.restrict (Ioo 0 u),
+      ‖deriv μ s • rhsTerm k s‖ ≤ majRhs k s := fun k ↦ by
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+    have hsT : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.le.trans hu.2⟩
+    have hd_nn : 0 ≤ deriv μ s := (hμ.deriv_pos s hsT).le
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hd_nn]
+    exact mul_le_mul_of_nonneg_left
+      (norm_lemmaEssentialRhs_box_le A B F hT hμ hr (by positivity) k hsT) hd_nn
+  have hsum_majRhs : Summable fun k : ℕ ↦ ∫ s in Ioo 0 u, majRhs k s := by
+    have h_eq : (fun k : ℕ ↦ ∫ s in Ioo 0 u, majRhs k s) = fun k : ℕ ↦
+        (∫ s in Ioo 0 u, deriv μ s) * (((delayBox r T).card : ℝ) * C_k k *
+          ((μ T - μ 0) ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1))) := by
+      ext k; dsimp only [majRhs]; rw [integral_mul_const]
+    rw [h_eq]; exact hbound_0.mul_left _
+  have hae_rhs :
+      (fun s ↦ deriv μ s • lemmaEssentialRhs A B F r μ α s) =ᵐ[volume.restrict (Ioo 0 u)]
+        fun s ↦ ∑' k : ℕ, deriv μ s • rhsTerm k s := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+    have hsT : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.le.trans hu.2⟩
+    rw [lemmaEssentialRhs_series A B F hr μ hα0 hsT.1 hsT.2 hμ_mono]
+    have hsum_s : Summable fun k : ℕ ↦ rhsTerm k s :=
+      Summable.of_norm_bounded hbound_0 fun k ↦
+        norm_lemmaEssentialRhs_box_le A B F hT hμ hr (by positivity) k hsT
+    exact (hsum_s.hasSum.const_smul (deriv μ s)).tsum_eq.symm
+  rw [psiRiemannLiouvilleIntegral_def, integral_congr_ae hae_lhs,
+    ← integral_tsum_of_summable_integral_norm hlhs_int (hsum_majLhs.of_nonneg_of_le
+      (fun k ↦ integral_nonneg fun _ ↦ norm_nonneg _)
+      (fun k ↦ integral_mono_ae (hlhs_int k).norm (hint_majLhs k) (hdom_lhs k))),
+    integral_congr_ae hae_rhs,
+    ← integral_tsum_of_summable_integral_norm hrhs_int (hsum_majRhs.of_nonneg_of_le
+      (fun k ↦ integral_nonneg fun _ ↦ norm_nonneg _)
+      (fun k ↦ integral_mono_ae (hrhs_int k).norm (hint_majRhs k) (hdom_rhs k)))]
+  refine tsum_congr fun k ↦ ?_
+  dsimp only [lhsTerm, rhsTerm]; simp_rw [Finset.smul_sum]
+  rw [setIntegral_finset_sum (delayBox r T) fun ι _ ↦ by
+      rw [IntegrableOn]; simpa only [smul_smul, smul_eq_mul] using (integrableOn_ker_truncScalePow
+        h1α hT hμ hr ((k : ℝ) * α + α) (by positivity) hu ι).smul_const _,
+    setIntegral_finset_sum (delayBox r T) fun ι _ ↦ by
+      rw [IntegrableOn]; simpa only [smul_smul, smul_eq_mul] using (hrhs_int_fn k ι).smul_const _]
+  refine Finset.sum_congr rfl fun ι _ ↦ ?_
+  have hpull1 : (∫ s in Ioo 0 u, (((μ u - μ s) ^ ((1 - α) - 1) / Real.Gamma (1 - α)) * deriv μ s) •
+      (truncScalePow μ (delaySum r ι) ((k : ℝ) * α + α) s • lemmaEssentialRhsCoeff A B F k ι)) =
+      psiRiemannLiouvilleIntegral (1 - α) 0 μ
+        (truncScalePow μ (delaySum r ι) ((k : ℝ) * α + α)) u •
+        lemmaEssentialRhsCoeff A B F k ι := by
+    simpa only [smul_smul, smul_eq_mul, psiRiemannLiouvilleIntegral_def] using
+      integral_smul_const (μ := volume.restrict (Ioo 0 u))
+        (f := fun s ↦ (((μ u - μ s) ^ ((1 - α) - 1) / Real.Gamma (1 - α)) * deriv μ s) *
+          truncScalePow μ (delaySum r ι) ((k : ℝ) * α + α) s)
+        (lemmaEssentialRhsCoeff A B F k ι)
+  have hpull2 : (∫ s in Ioo 0 u, deriv μ s •
+      (truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s • lemmaEssentialRhsCoeff A B F k ι)) =
+      psiRiemannLiouvilleIntegral 1 0 μ
+        (truncScalePow μ (delaySum r ι) ((k : ℝ) * α)) u • lemmaEssentialRhsCoeff A B F k ι := by
+    rw [psiRiemannLiouvilleIntegral_one]
+    simpa only [smul_smul, smul_eq_mul] using
+      integral_smul_const (μ := volume.restrict (Ioo 0 u))
+        (f := fun s ↦ deriv μ s * truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s)
+        (lemmaEssentialRhsCoeff A B F k ι)
+  rw [hpull1, hpull2,
+    psiRiemannLiouvilleIntegral_truncScalePow h1α hμ (delaySum_nonneg (fun m ↦ (hr m).le) ι)
+      (by positivity) hu.2,
+    psiRiemannLiouvilleIntegral_truncScalePow one_pos hμ (delaySum_nonneg (fun m ↦ (hr m).le) ι)
+      (by positivity) hu.2]
+  congr 2; ring
+
+/-- Pointwise regularized $\psi$-Caputo derivative form of Theorem 4
+(`main.tex` lines 262–302): valid at every non-lattice point $t \in (0, T)$ (where
+$\sum_{m=1}^d \iota_m r_m \neq t$ for all $\iota \in \mathrm{delayBox}(r, T)$). -/
+theorem lemmaEssential_psiRiemannLiouvilleDeriv_of_not_mem_lattice [CompleteSpace E]
+    {α T t : ℝ} {μ : ℝ → ℝ} {d : ℕ} {r : Fin d → ℝ}
+    (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
+    (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 ≤ T) (hμ : IsFractionalScale μ 0 T)
+    (hr : ∀ m : Fin d, 0 < r m) (ht : t ∈ Ioo 0 T)
+    (hlatt : ∀ ι ∈ delayBox r T, delaySum r ι ≠ t) :
+    DifferentiableAt ℝ
+      (psiRiemannLiouvilleIntegral (1 - α) 0 μ
+        (fun s ↦ lemmaEssentialLhs A B F r μ α s - lemmaEssentialLhs A B F r μ α 0)) t ∧
+    psiRiemannLiouvilleDeriv α 0 μ
+      (fun s ↦ lemmaEssentialLhs A B F r μ α s - lemmaEssentialLhs A B F r μ α 0) t =
+      lemmaEssentialRhs A B F r μ α t := by
+  have hμ_mono := hμ.strictMonoOn.monotoneOn
+  let S : Finset ℝ := (delayBox r T).image (delaySum r)
+  have hS_not_mem : t ∉ (S : Set ℝ) := by
+    simp only [S, Finset.coe_image, mem_image, Finset.mem_coe, not_exists, not_and]; exact hlatt
+  obtain ⟨δ, hδ0, hball⟩ := Metric.isOpen_iff.mp
+    (isOpen_Ioo.inter S.finite_toSet.isClosed.isOpen_compl) t ⟨ht, hS_not_mem⟩
+  let a' := t - δ / 2; let b' := t + δ / 2
+  have ha'b' : a' < b' := by dsimp [a', b']; linarith
+  have ht_ab : t ∈ Ioo a' b' := ⟨by dsimp [a']; linarith, by dsimp [b']; linarith⟩
+  have hIcc_ball : Icc a' b' ⊆ Metric.ball t δ := fun s hs ↦ by
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+    dsimp [a', b'] at hs; constructor <;> linarith [hs.1, hs.2]
+  have hIcc_sub : Icc a' b' ⊆ Ioo 0 T := hIcc_ball.trans (hball.trans inter_subset_left)
+  have ha'0 : 0 < a' := (hIcc_sub (left_mem_Icc.mpr ha'b'.le)).1
+  have hb'T : b' < T := (hIcc_sub (right_mem_Icc.mpr ha'b'.le)).2
+  have hIcc_avoid : ∀ ι ∈ delayBox r T, delaySum r ι ∉ Icc a' b' := fun ι hι hmem ↦
+    (hIcc_ball.trans (hball.trans inter_subset_right)) hmem
+      (Finset.mem_coe.mpr (Finset.mem_image_of_mem (delaySum r) hι))
+  let rhsTerm : ℕ → ℝ → (E →L[ℝ] E) := fun k s ↦
+    ∑ ι ∈ delayBox r T,
+      truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s • lemmaEssentialRhsCoeff A B F k ι
+  let bound : ℕ → ℝ := fun k ↦ ((delayBox r T).card : ℝ) *
+    ((2 * max 1 (∑ m : Fin d, ‖A m‖)) ^ (∑ m : Fin d, Nat.floor (T / r m)) *
+      (2 * (‖B‖ + ∑ m : Fin d, ‖F m‖)) ^ (k + 1)) *
+    ((μ T - μ 0) ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1))
+  have hbound_sum : Summable bound := by
+    simpa only [add_zero] using lemmaEssentialRhs_summable_bound A B F hα0 hT hμ 0 le_rfl
+  have hterm_cont : ∀ k : ℕ, ContinuousOn (rhsTerm k) (Icc a' b') := fun k ↦
+    continuousOn_finsetSum _ fun ι hι ↦ by
+      have hsc : ContinuousOn (fun s ↦ truncScalePow μ (delaySum r ι) ((k : ℝ) * α) s)
+          (Icc a' b') := by
+        have hnot := hIcc_avoid ι hι
+        by_cases hca : delaySum r ι < a'
+        · have hbase : ContinuousOn (fun s ↦
+              (μ s - μ (delaySum r ι)) ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1))
+              (Icc a' b') :=
+            (((hμ.continuousOn.mono (Icc_subset_Icc ha'0.le hb'T.le)).sub
+              continuousOn_const).rpow_const fun _ _ ↦ Or.inr (by positivity)).div_const _
+          exact hbase.congr fun s hs ↦ by simp [truncScalePow, hca.le.trans hs.1]
+        · have hbc : b' < delaySum r ι := by
+            rcases le_or_gt (delaySum r ι) b' with hle | hgt
+            · exact absurd ⟨not_lt.mp hca, hle⟩ hnot
+            · exact hgt
+          exact (continuousOn_const (c := (0 : ℝ))).congr fun s hs ↦ by
+            simp [truncScalePow, not_le.mpr (hs.2.trans_lt hbc)]
+      exact hsc.smul continuousOn_const
+  have hrhs_tsum_cont : ContinuousOn (fun s ↦ ∑' k : ℕ, rhsTerm k s) (Icc a' b') :=
+    continuousOn_tsum hterm_cont hbound_sum fun k s hs ↦
+      norm_lemmaEssentialRhs_box_le A B F hT hμ hr (by positivity) k
+        (Ioo_subset_Icc_self (hIcc_sub hs))
+  have hrhs_cont : ContinuousOn (lemmaEssentialRhs A B F r μ α) (Icc a' b') :=
+    hrhs_tsum_cont.congr fun s hs ↦ lemmaEssentialRhs_series A B F hr μ hα0
+      (hIcc_sub hs).1.le (hIcc_sub hs).2.le hμ_mono
+  let g : ℝ → (E →L[ℝ] E) := fun s ↦ deriv μ s • lemmaEssentialRhs A B F r μ α s
+  have hg_cont : ContinuousOn g (Icc a' b') :=
+    (hμ.continuousOn_deriv.mono (Icc_subset_Icc ha'0.le hb'T.le)).smul hrhs_cont
+  have hg_int_T : IntegrableOn g (Ioo 0 T) := by
+    have hterm_int : ∀ k : ℕ, IntegrableOn (fun s ↦ deriv μ s • rhsTerm k s) (Ioo 0 T) := fun k ↦ by
+      dsimp only [rhsTerm]; simp_rw [Finset.smul_sum]
+      refine integrableOn_finset_sum (delayBox r T) fun ι _ ↦ ?_
+      have h1 := integrableOn_ker_truncScalePow one_pos hT hμ hr ((k : ℝ) * α)
+        (by positivity) (right_mem_Icc.mpr hT) ι
+      simp only [sub_self, Real.rpow_zero, Real.Gamma_one, div_one, one_mul] at h1
+      simpa only [IntegrableOn, smul_smul, smul_eq_mul] using
+        h1.smul_const (lemmaEssentialRhsCoeff A B F k ι)
+    have hg_meas : AEStronglyMeasurable g (volume.restrict (Ioo 0 T)) := by
+      refine aestronglyMeasurable_of_tendsto_ae (atTop : Filter ℕ) (fun N ↦
+        Finset.aestronglyMeasurable_sum (Finset.range N) fun k _ ↦
+          (hterm_int k).aestronglyMeasurable) ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+      have hsT : s ∈ Icc 0 T := Ioo_subset_Icc_self hs
+      have hsum_s : Summable fun k : ℕ ↦ rhsTerm k s :=
+        Summable.of_norm_bounded hbound_sum fun k ↦
+          norm_lemmaEssentialRhs_box_le A B F hT hμ hr (by positivity) k hsT
+      have heq_g : g s = ∑' k : ℕ, deriv μ s • rhsTerm k s := by
+        dsimp only [g]; rw [lemmaEssentialRhs_series A B F hr μ hα0 hsT.1 hsT.2 hμ_mono]
+        exact (hsum_s.hasSum.const_smul (deriv μ s)).tsum_eq.symm
+      rw [heq_g]
+      simpa only [Finset.sum_apply] using (hsum_s.const_smul (deriv μ s)).hasSum.tendsto_sum_nat
+    have hdom_int : IntegrableOn (fun s ↦ deriv μ s * ∑' k : ℕ, bound k) (Ioo 0 T) :=
+      (hμ.continuousOn_deriv.mul_const _).integrableOn_Icc.mono_set Ioo_subset_Icc_self
+    refine hdom_int.mono' hg_meas ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+    have hsT : s ∈ Icc 0 T := Ioo_subset_Icc_self hs
+    have hd_nn : 0 ≤ deriv μ s := (hμ.deriv_pos s hsT).le
+    have hnorm_sum : Summable fun k : ℕ ↦ ‖rhsTerm k s‖ :=
+      Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
+        (fun k ↦ norm_lemmaEssentialRhs_box_le A B F hT hμ hr (by positivity) k hsT) hbound_sum
+    dsimp only [g]; rw [lemmaEssentialRhs_series A B F hr μ hα0 hsT.1 hsT.2 hμ_mono,
+      norm_smul, Real.norm_eq_abs, abs_of_nonneg hd_nn]
+    exact mul_le_mul_of_nonneg_left ((norm_tsum_le_tsum_norm hnorm_sum).trans
+      (hnorm_sum.tsum_le_tsum (fun k ↦
+        norm_lemmaEssentialRhs_box_le A B F hT hμ hr (by positivity) k hsT) hbound_sum)) hd_nn
+  have hsplit_eq : ∀ u ∈ Icc a' b',
+      (∫ s in Ioo 0 u, g s) = (∫ s in Ioo 0 a', g s) + ∫ s in a'..u, g s := fun u hu ↦ by
+    have h1 : Ioo 0 u = Ioo 0 a' ∪ Ico a' u := by
+      ext s; simp only [mem_Ioo, mem_union, mem_Ico]; constructor
+      · rintro ⟨hs0, hsu⟩; rcases lt_or_ge s a' with hsa | has
+        · exact Or.inl ⟨hs0, hsa⟩
+        · exact Or.inr ⟨has, hsu⟩
+      · rintro (⟨hs0, hsa⟩ | ⟨has, hsu⟩) <;> exact ⟨by linarith, by linarith [hu.1]⟩
+    have hsplit : (Ioo 0 u : Set ℝ) =ᵐ[volume] Ioo 0 a' ∪ Ioo a' u := by
+      rw [h1]
+      exact ae_eq_set_union (by rfl) Ioo_ae_eq_Ico.symm
+    rw [setIntegral_congr_set hsplit, setIntegral_union (disjoint_left.mpr fun s
+        (h1 : s ∈ Ioo 0 a') (h2 : s ∈ Ioo a' u) ↦ not_lt.mpr h2.1.le h1.2) measurableSet_Ioo
+        (hg_int_T.mono_set (Ioo_subset_Ioo_right (ha'b'.le.trans hb'T.le)))
+        (hg_int_T.mono_set (Ioo_subset_Ioo ha'0.le (hIcc_sub hu).2.le)),
+      intervalIntegral.integral_of_le hu.1, ← setIntegral_congr_set Ioo_ae_eq_Ioc]
+  have hderiv_int : HasDerivAt (fun u ↦ (∫ s in Ioo 0 a', g s) + ∫ s in a'..u, g s) (g t) t := by
+    have h_int_at : IntervalIntegrable g volume a' t :=
+      (hg_cont.mono (Icc_subset_Icc_right ht_ab.2.le)).intervalIntegrable_of_Icc ht_ab.1.le
+    exact (intervalIntegral.integral_hasDerivAt_right h_int_at
+      ⟨Ioo a' b', Ioo_mem_nhds ht_ab.1 ht_ab.2,
+        (hg_cont.mono Ioo_subset_Icc_self).aestronglyMeasurable measurableSet_Ioo⟩
+      (hg_cont.continuousAt (Icc_mem_nhds ht_ab.1 ht_ab.2))).const_add _
+  have hderiv_main : HasDerivAt
+      (psiRiemannLiouvilleIntegral (1 - α) 0 μ
+        (fun s ↦ lemmaEssentialLhs A B F r μ α s - lemmaEssentialLhs A B F r μ α 0))
+      (g t) t := by
+    refine hderiv_int.congr_of_eventuallyEq ?_
+    filter_upwards [Icc_mem_nhds ht_ab.1 ht_ab.2] with u hu
+    have hu0T : u ∈ Icc 0 T := Ioo_subset_Icc_self (hIcc_sub hu)
+    rw [psiRL_one_sub_lemmaEssentialLhs_eq A B F hα0 hα1 hT hμ hr hu0T, hsplit_eq u hu]
+  refine ⟨hderiv_main.differentiableAt, ?_⟩
+  rw [psiRiemannLiouvilleDeriv_def, hderiv_main.deriv]
+  dsimp only [g]
+  rw [smul_smul, inv_mul_cancel₀ (hμ.deriv_pos t (Ioo_subset_Icc_self ht)).ne', one_smul]
 
 end LemmaEssentialVolterra
 
-/-! ### 3. Repaired `Lemma \ref{eql}` Kernel Integral Bounds (`main.tex` lines 494–504) -/
+/-! ### 3. Repaired Lemma 11 Kernel Integral Bounds (`main.tex` lines 494–504) -/
 
 section LemmaEqlRepaired
 
 variable {d : ℕ} {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
 
-/-- Repaired `Lemma \ref{eql}` under the antitone-in-$s$ hypothesis on
+/-- Repaired Lemma 11 under the antitone-in-$s$ hypothesis on
 $s \mapsto \|\mathcal{X}_\mu^{\alpha,\beta}(t, s)\|$ (which holds for $\beta \ge 1$ when the
 coefficients are nonnegative matrices under the $L^\infty$ norm): for every admissible scale
 $\mu$ on $[0, t]$, $\int_0^t \|\mathcal{X}_\mu^{\alpha,\beta}(t, s)\|\,\mu'(s)\,ds \le
@@ -894,7 +1210,7 @@ theorem norm_psiIntegral_delayedMittagLeffler_le_of_antitone (A : Fin d → R) (
       (fun s hs ↦ hμ.differentiableAt (by rwa [uIcc_of_le ht] at hs))
       ((hμ.continuousOn_deriv.mono (by rw [uIcc_of_le ht])).intervalIntegrable)]
 
-/-- Unconditional singular `Lemma \ref{eql}` integral bound valid for **all** $\alpha, \beta > 0$
+/-- Unconditional singular Lemma 11 integral bound valid for **all** $\alpha, \beta > 0$
 (including $\beta = \alpha \in (0, 1)$) and **all** admissible fractional scales $\mu$ on
 $[0, T]$: there exists $C \ge 0$ such that for all $t \in [0, T]$,
 $\int_0^t \|\mathcal{X}_\mu^{\alpha,\beta}(t, s)\|\,\mu'(s)\,ds \le C (\mu(t) - \mu(0))^\beta$. -/

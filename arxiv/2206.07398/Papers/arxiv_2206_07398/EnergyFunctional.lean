@@ -24,7 +24,7 @@ import TauCeti.Analysis.Convolution.Young
 /-!
 # Multi-Species Free-Energy Functional, Continuity, and Dissipation Identity
 
-Formalization of the first half of Section 3 (, lines 313–423) of Giunta,
+Formalization of the first half of Section 3 (`ems_giuntaetal.tex`, lines 313–423) of Giunta,
 Hillen, Lewis, and Potts (`arXiv:2206.07398v1`), under standard Lean axioms: the multi-species
 nonlocal free-energy functional, Young's convolution inequality and continuity of the energy
 functional, the time-dissipation identity under symmetric interactions, energy monotonicity,
@@ -43,17 +43,16 @@ steady-state characterization, and exclusion of non-stationary time-periodic pos
   `isSteadyState_of_energyFunctional_eq_on_Icc`, `isSteadyState_of_periodic_energy`.
 
 ## Source correspondence
-- `ems_giuntaetal.tex` (`arXiv:2206.07398v1`), Section 3
-  (, `Eqs. \eqref{eq:system2}`, `\eqref{eq:energy}`, `\eqref{eq:continuity1}`,
-  `\eqref{eq:continuity2}`, `\eqref{eq:prop_conv}`, `\eqref{eq:lips}`, `\eqref{eq:dEdt}`,
-  `\eqref{eq:div_grad}`, `\eqref{eq:dEdt_2}`, `\eqref{eq:pbc_int}`, `\eqref{eq:steady_state}`,
-  Propositions  and , and Remarks on lines 363, 420).
+- `ems_giuntaetal.tex` (`arXiv:2206.07398v1`), Section 3 (lines 313–423: log-interaction PDE
+  form on line 322, energy functional on line 326, continuity estimates on lines 340–352,
+  energy-dissipation identities on lines 372–416, Propositions 1 and 2, and Remarks 1 and 2 on
+  lines 363 and 420).
 
 ## Formalization Notes
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,7 +81,7 @@ theorem energyFunctional_def {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L
     (u : Fin N → PeriodicTorus L → ℝ) :
     energyFunctional D γ K u = ∫ x : PeriodicTorus L, ∑ i : Fin N,
       u i x * (D i * Real.log (u i x) +
-        (1 / 2 : ℝ) * ∑ j : Fin N, γ i j * torusConv K (u j) x) := rfl
+        (1 / 2 : ℝ) * ∑ j : Fin N, γ i j * torusConv K (u j) x) := by rfl
 
 /-- Energy dissipation functional
 $\mathcal{D}[u] = \int_{\mathbb{T}} \sum_{i=1}^N u_i(x) |\nabla \mu_i[u](x)|^2\,dx$,
@@ -97,7 +96,7 @@ theorem energyDissipation_def {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < 
     (D : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ) (K : PeriodicTorus L → ℝ)
     (u : Fin N → PeriodicTorus L → ℝ) :
     energyDissipation D γ K u = ∫ x : PeriodicTorus L, ∑ i : Fin N,
-      u i x * ‖torusGrad (speciesPotential D γ K u i) x‖ ^ 2 := rfl
+      u i x * ‖torusGrad (speciesPotential D γ K u i) x‖ ^ 2 := by rfl
 
 /-- Nonnegativity of `energyDissipation` for componentwise nonnegative density profiles. -/
 theorem energyDissipation_nonneg {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact (0 < L j)]
@@ -122,6 +121,7 @@ private lemma continuous_torusConv_of_continuous {n : ℕ} {L : Fin n → ℝ} [
     {K v : PeriodicTorus L → ℝ} (hK : Integrable K volume) (hv : Continuous v) :
     Continuous (torusConv K v) := by
   obtain ⟨M, hM⟩ := isCompact_univ.exists_bound_of_continuousOn hv.continuousOn
+  rw [funext (torusConv_apply K v)]
   refine continuous_of_dominated (bound := fun y ↦ ‖K y‖ * M)
     (fun x ↦ hK.aestronglyMeasurable.mul (hv.aestronglyMeasurable.comp_quasiMeasurePreserving
       (Measure.measurePreserving_sub_left volume x).quasiMeasurePreserving))
@@ -636,6 +636,7 @@ private lemma continuousOn_trajectory {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fa
     {u₀ : Fin N → PeriodicTorus L → ℝ} {u : ℝ → Fin N → PeriodicTorus L → ℝ}
     (hu : IsClassicalTrajectory D γ K u₀ u) (i : Fin N) :
     ContinuousOn (fun p : ℝ × PeriodicTorus L ↦ u p.1 i p.2) (Set.Ici 0 ×ˢ Set.univ) := by
+  rw [isClassicalTrajectory_def] at hu
   obtain ⟨_, hu_c2, hu_diff, hu_dt_cont, _, _⟩ := hu
   intro ⟨t₀, x₀⟩ hp₀
   have ht₀ : 0 ≤ t₀ := hp₀.1
@@ -687,6 +688,7 @@ private lemma continuousOn_torusConv_param {n : ℕ} {L : Fin n → ℝ} [∀ j,
   obtain ⟨M, hM⟩ :=
     (isCompact_Icc.prod isCompact_univ).exists_bound_of_continuousOn (hv.mono hsub)
   have hS_cont : ContinuousOn (fun p : ℝ × PeriodicTorus L ↦ torusConv K (v p.1) p.2) S := by
+    simp only [torusConv_apply]
     refine continuousOn_of_dominated (bound := fun y ↦ ‖K y‖ * M)
       (fun p hp ↦ ?_) (fun p hp ↦ Eventually.of_forall fun y ↦ ?_) (hK.norm.mul_const M)
       (Eventually.of_forall fun y ↦ ?_)
@@ -804,8 +806,9 @@ private lemma hasDerivWithinAt_torusConv_param {n : ℕ} {L : Fin n → ℝ} [�
     (hv'_cont : ContinuousOn (fun p : ℝ × PeriodicTorus L ↦ v' p.1 p.2) (Set.Ici 0 ×ˢ Set.univ))
     (hv_deriv : ∀ r ≥ 0, ∀ z, HasDerivWithinAt (fun s ↦ v s z) (v' r z) (Set.Ici 0) r)
     (x : PeriodicTorus L) :
-    HasDerivWithinAt (fun s ↦ torusConv K (v s) x) (torusConv K (v' t) x) (Set.Ici 0) t :=
-  hasDerivWithinAt_integral_mul_of_continuousOn_deriv (G := fun s y ↦ v s (x - y))
+    HasDerivWithinAt (fun s ↦ torusConv K (v s) x) (torusConv K (v' t) x) (Set.Ici 0) t := by
+  simp only [torusConv_apply]
+  exact hasDerivWithinAt_integral_mul_of_continuousOn_deriv (G := fun s y ↦ v s (x - y))
     (G' := fun s y ↦ v' s (x - y)) hK ht
     (fun r hr ↦ (hv_cont r hr).comp (continuous_const.sub continuous_id))
     (hv'_cont.comp (continuous_fst.prodMk
@@ -833,8 +836,10 @@ theorem hasDerivWithinAt_energyFunctional {n N : ℕ} {L : Fin n → ℝ} [∀ j
     (hu : IsPositiveClassicalTrajectory D γ K u₀ u) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivWithinAt (fun s ↦ energyFunctional D γ K (u s))
       (-energyDissipation D γ K (u t)) (Set.Ici 0) t := by
+  rw [isPositiveClassicalTrajectory_def] at hu
   obtain ⟨htraj, hu_pos⟩ := hu
   have hu_contOn := continuousOn_trajectory htraj
+  rw [isClassicalTrajectory_def] at htraj
   obtain ⟨_, hu_c2, hu_diff, hu_dt_cont, _, hu_pde⟩ := htraj
   let dt : ℝ → Fin N → PeriodicTorus L → ℝ :=
     fun s i x ↦ derivWithin (fun r ↦ u r i x) (Set.Ici 0) s
@@ -1007,7 +1012,8 @@ theorem antitoneOn_energyFunctional {n N : ℕ} {L : Fin n → ℝ} [∀ j, Fact
     (fun _ ht ↦ (hasDerivWithinAt_energyFunctional hγ hK hKeven hu
       (interior_subset ht)).mono interior_subset)
     (fun _ ht ↦ neg_nonpos.mpr
-      (energyDissipation_nonneg D γ K fun i x ↦ (hu.2 _ (interior_subset ht) i x).le))
+      (energyDissipation_nonneg D γ K fun i x ↦
+        (((isPositiveClassicalTrajectory_def D γ K u₀ u).mp hu).2 _ (interior_subset ht) i x).le))
 
 /-- Vanishing of `energyDissipation` on a strictly positive $C^2$ profile is equivalent to
 spatial constancy (zero gradient) of every species chemical potential `speciesPotential`. -/
@@ -1104,7 +1110,11 @@ theorem isSteadyState_of_energyFunctional_eq_on_Icc {n N : ℕ} {L : Fin n → �
     (energyFunctional D γ K (u t))).congr hconst (hconst s hs)
   have huniq := (uniqueDiffOn_Icc (by linarith : t < t + τ) s hs).eq_deriv
     (Set.Icc t (t + τ)) hd1 hd2
-  exact (energyDissipation_eq_zero_iff_isSteadyState hK (hu.1.2.1 s hs0) (hu.2 s hs0)).mp
+  have hpos := ((isPositiveClassicalTrajectory_def D γ K u₀ u).mp hu).2
+  have hc2 :=
+    ((isClassicalTrajectory_def D γ K u₀ u).mp
+      ((isPositiveClassicalTrajectory_def D γ K u₀ u).mp hu).1).2.1
+  exact (energyDissipation_eq_zero_iff_isSteadyState hK (hc2 s hs0) (hpos s hs0)).mp
     (by linarith)
 
 /-- Any positive classical trajectory whose free energy is periodic with positive period $\tau > 0$
@@ -1121,9 +1131,12 @@ theorem isSteadyState_of_periodic_energy {n N : ℕ} {L : Fin n → ℝ}
   intro t ht
   have hss := (isSteadyState_of_energyFunctional_eq_on_Icc hγ hK hKeven hu ht hτ (hper t ht).symm)
     t ⟨le_rfl, by linarith⟩ |>.2
+  have hu0 : u 0 = u₀ :=
+    ((isClassicalTrajectory_def D γ K u₀ u).mp
+      ((isPositiveClassicalTrajectory_def D γ K u₀ u).mp hu).1).1
   have hE_eq : energyFunctional D γ K (u t) = energyFunctional D γ K u₀ := by
     by_cases ht0 : t = 0
-    · rw [ht0, hu.1.1]
+    · rw [ht0, hu0]
     · have ht_pos : 0 < t := lt_of_le_of_ne ht (Ne.symm ht0)
       obtain ⟨k, hk⟩ := exists_nat_gt (t / τ)
       have htk : t ≤ (k : ℝ) * τ := ((div_lt_iff₀ hτ).mp hk).le
@@ -1136,7 +1149,7 @@ theorem isSteadyState_of_periodic_energy {n N : ℕ} {L : Fin n → ℝ}
             hper _ (by positivity), ih]
       have hon := isSteadyState_of_energyFunctional_eq_on_Icc hγ hK hKeven hu le_rfl
         (lt_of_lt_of_le ht_pos htk) (by simpa using (hEk k).symm) t ⟨ht, by simpa using htk⟩
-      exact hu.1.1 ▸ hon.1
+      exact hu0 ▸ hon.1
   exact ⟨hE_eq, hss⟩
 
 end EnergyDissipationAndSteadyStates

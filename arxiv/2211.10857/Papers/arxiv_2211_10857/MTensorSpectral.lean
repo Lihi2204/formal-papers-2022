@@ -39,23 +39,23 @@ Anderson Acceleration for Solving Multilinear Systems* (`arXiv:2211.10857`):
   `IsStrongMTensor.re_pos_of_isEigenvalue`, `IsStrongMTensor.pos_of_isRealEigenvalue`).
 - Existence and uniqueness of a positive solution $\mathbf{x}^* \in \mathbb{R}_{++}^n$ to
   $\mathcal{A}\mathbf{x}^{l-1} = \mathbf{b}$ (`existsUnique_pos_solution_of_isStrongMTensor`,
-  Lemma `\ref{re1}`) and existence of a strictly positive subsolution
+  Lemma 2.3) and existence of a strictly positive subsolution
   $0 < \mathcal{A}\mathbf{x}_0^{l-1} \le \mathbf{b}$
-  (`exists_pos_subsolution_of_isStrongMTensor`, Lemma `\ref{invmethid}`).
+  (`exists_pos_subsolution_of_isStrongMTensor`, Lemma 2.4).
 
 ## Source correspondence
 
-- Remark (`anderson.tex`, Section 2):
+- Remark 2.2 (`anderson.tex`, Section 2, lines 213–224):
   `IsStrongMTensor.exists_contract_posOrthant`,
   `IsStrongMTensor.isConvergentSplitting_of_isWeakRegularSplitting`,
   `IsStrongMTensor.re_pos_of_isEigenvalue`, `IsStrongMTensor.pos_of_isRealEigenvalue`.
-- Lemma `\label{re1}` (`anderson.tex`, Section 2):
+- Lemma 2.3 (`anderson.tex`, Section 2, lines 226–228):
   `existsUnique_pos_solution_of_isStrongMTensor`.
-- Lemma `\label{invmethid}` (`anderson.tex`, Section 2):
+- Lemma 2.4 (`anderson.tex`, Section 2, lines 229–231):
   `exists_pos_subsolution_of_isStrongMTensor`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_10857
 
@@ -540,7 +540,7 @@ theorem IsStrongMTensor.pos_of_isRealEigenvalue {m n : ℕ} [NeZero n]
 
 end RemarkEquivalences
 
-/-! ### 4. Lemma `\ref{re1}` and Lemma `\ref{invmethid}`: Positive solvability -/
+/-! ### 4. Lemma 2.3 and Lemma 2.4: Positive solvability -/
 
 section PositiveSolvability
 
@@ -598,12 +598,13 @@ private lemma le_of_isZTensor_of_contract_eq {m n : ℕ} [NeZero n]
 
 /-- Diagonal matrix of an order-$(m + 2)$ tensor $\mathcal{A}$, defined by
 $D_{ii} = a_{i \cdots i}$ and $D_{ij} = 0$ for $i \ne j$. -/
+@[nolint defsWithUnderscore]
 def diagPart {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal fun i : Fin n ↦ A (fun _ : Fin (m + 2) ↦ i)
 
 /-- Definitional unfolding of `diagPart`. -/
 lemma diagPart_def {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) :
-    diagPart A = Matrix.diagonal fun i : Fin n ↦ A (fun _ : Fin (m + 2) ↦ i) :=
+    diagPart A = Matrix.diagonal fun i : Fin n ↦ A (fun _ : Fin (m + 2) ↦ i) := by
   rfl
 
 /-- Entrywise evaluation of `diagPart`. -/
@@ -613,13 +614,14 @@ lemma diagPart_apply {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (i j : Fi
   Matrix.diagonal_apply (fun i : Fin n ↦ A (fun _ : Fin (m + 2) ↦ i)) i j
 
 /-- Diagonal tensor $\mathcal{D} = D \mathcal{I}_{m+2}$ of an order-$(m + 2)$ tensor. -/
+@[nolint defsWithUnderscore]
 def diagTensorPart {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) :
     Hypermatrix (m + 2) (Fin n) ℝ :=
   mode1Mul (diagPart A) (unitTensor (m + 2) (Fin n))
 
 /-- Definitional unfolding of `diagTensorPart`. -/
 lemma diagTensorPart_def {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) :
-    diagTensorPart A = mode1Mul (diagPart A) (unitTensor (m + 2) (Fin n)) :=
+    diagTensorPart A = mode1Mul (diagPart A) (unitTensor (m + 2) (Fin n)) := by
   rfl
 
 /-- Every strong $\mathcal{M}$-tensor admits the regular Jacobi splitting
@@ -698,7 +700,7 @@ theorem IsStrongMTensor.isRegularSplitting_jacobi {m n : ℕ} [NeZero n]
       rw [hsum0, Fin.cons_self_tail]
       exact hA.1 idx ⟨s₀, 0, hs₀⟩
 
-/-- **Lemma `\ref{re1}` (`\cite{wei2}`)**: For a strong $\mathcal{M}$-tensor $\mathcal{A}$ of
+/-- **Lemma 2.3** (`\cite{wei2}`): For a strong $\mathcal{M}$-tensor $\mathcal{A}$ of
 order $m + 2$ on $\mathrm{Fin}\,n$ (`[NeZero n]`) and $\mathbf{b} \in \mathbb{R}_{++}^n$, the
 multilinear system $\mathcal{A}\mathbf{x}^{m+1} = \mathbf{b}$ has a unique positive solution
 $\mathbf{x}^* \in \mathbb{R}_{++}^n$. -/
@@ -900,7 +902,7 @@ theorem existsUnique_pos_solution_of_isStrongMTensor {m n : ℕ} [NeZero n]
   exact le_antisymm (le_of_isZTensor_of_contract_eq hA.1 hb hy_pos hxStar_pos hy_sol hsol i)
     (le_of_isZTensor_of_contract_eq hA.1 hb hxStar_pos hy_pos hsol hy_sol i)
 
-/-- **Lemma `\ref{invmethid}` (`\cite{llh}`)**: For a strong $\mathcal{M}$-tensor $\mathcal{A}$ of
+/-- **Lemma 2.4** (`\cite{llh}`): For a strong $\mathcal{M}$-tensor $\mathcal{A}$ of
 order $m + 2$ on $\mathrm{Fin}\,n$ (`[NeZero n]`) and $\mathbf{b} \in \mathbb{R}_{++}^n$, there
 exists $\mathbf{x}_0 \in \mathbb{R}_{++}^n$ such that
 $\mathbf{0} < \mathcal{A}\mathbf{x}_0^{m+1} \le \mathbf{b}$ componentwise. -/

@@ -56,17 +56,17 @@ Laborde-Zubieta's formula for tree-like tableaux with no occupied corners (OEIS 
 
 Formalizes the algebraic recurrence results in Section 4.1.3 (lines 704–902) of Chen and Ohlig,
 `arXiv:2210.11117v2`:
--  (Case 2): `rec_case2_of_rec`
-- : `rec_zero_of_rec`
-- : `rec_one_of_rec`, `rec_step_of_rec`, `rec_step_int_of_rec`
-- : `rec_diag_of_rec`
-- : `binomRep_of_rec`
-- : `diagZero_of_rec`
-- : `natDiv_two_eq_ceil`, `diagZeroSum_succ_eq_labordeZubietaFormula`
+- Theorem 4.21 (Case 2): `rec_case2_of_rec`
+- Lemma 4.22: `rec_zero_of_rec`
+- Lemma 4.23: `rec_one_of_rec`, `rec_step_of_rec`, `rec_step_int_of_rec`
+- Lemma 4.24: `rec_diag_of_rec`
+- Theorem 4.26: `binomRep_of_rec`
+- Theorem 4.27: `diagZero_of_rec`
+- Remark 4.28: `natDiv_two_eq_ceil`, `diagZeroSum_succ_eq_labordeZubietaFormula`
 
 ## Formalization Notes
 
-In  (line 894 of `main.tex`), after dropping zero terms with `j > n - j`,
+In Remark 4.28 (line 894 of `main.tex`), after dropping zero terms with `j > n - j`,
 the paper writes the lower limit of the `j`-sum as `\lfloor n / 2 \rfloor + 1` instead of summing
 over `0 ≤ j ≤ ⌊(n + 1) / 2⌋` (at `n = 4`, `\lfloor 4 / 2 \rfloor + 1 = 3` omits the nonzero
 `j = 2` term `\binom{3}{2}(-1)^2 2! = 6`). The resulting identity `f(n + 1, n) = a(n)` is

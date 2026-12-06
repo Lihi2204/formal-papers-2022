@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 /-!
 # Theorem 3.1 Integral Equation and Distributional Bind Identity
 
-Formalizes the main integral equation (`\eqref{eq:inteqth}`) and distributional mixture identity
+Formalizes the main integral equation (Eq. (14)) and distributional mixture identity
 for Theorem 3.1 of Gardini, Greco, and Trivisano (`arXiv:2212.09544v1`)
 under standard Lean axioms.
 
@@ -406,7 +406,7 @@ private lemma lintegral_gammaPDFReal_mul_dsdPDFReal
             (Complex.kummerU ((α + q : ℝ) : ℂ) ((1 + α - p : ℝ) : ℂ) (z : ℂ)).re := by ring
       _ = _ := by rw [hpow_alg, hgam]; dsimp only [z]; field_simp [hb.ne']
 
-/-- **Main integral equation of Theorem 3.1 (`\eqref{eq:inteqth}`)**: mixing the Box Gamma kernel
+/-- **Main integral equation of Theorem 3.1 (Eq. (14))**: mixing the Box Gamma kernel
 `Gamma(α̃, β̃ / s)` against the DSD prior `f_{σ²}^{DSD}(s)` yields the exact benchmark marginal
 density `₂ℱ₀(α, β / b, p, q)` for every `v > 0`. -/
 theorem integral_gammaPDFReal_mul_dsdPDFReal

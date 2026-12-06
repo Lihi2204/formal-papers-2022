@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ademir Hujdurović, Đorđe Mitrović, "Some
-   conditions implying stability of graphs", arXiv:2210.15249, https://arxiv.org/abs/2210.15249,
+   conditions implying stability of graphs", arXiv:2210.15249v1, https://arxiv.org/abs/2210.15249,
    DOI: https://doi.org/10.1002/jgt.23018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Data.Set.Card
 # A Stability Condition for Triangle-Free Graphs
 
 This module formalizes Section 4 of Ademir Hujdurović and Đorđe Mitrović, *Some conditions
-implying stability of graphs* (`arXiv:2210.15249`), under standard Lean axioms.
+implying stability of graphs* (`arXiv:2210.15249v1`), under standard Lean axioms.
 
 We formalize the paper's convention for strongly regular graphs of diameter `2` (establishing
 positivity of `μ`, `μ ≤ k`, and the twin-free criterion `k > μ`), prove that every finite
@@ -68,7 +68,7 @@ Petersen graph `SimpleGraph.kneserGraph (Fin 5) 2` as a `(10, 3, 0, 1)`-strongly
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_15249
 
@@ -81,7 +81,8 @@ variable {V : Type*} [Fintype V]
 /-- An `(n, k, lam, mu)`-strongly regular graph is a connected `k`-regular graph of diameter `2` on
 `n` vertices in which every adjacent pair has `lam` common neighbors and every distinct
 non-adjacent pair has `mu` common neighbors. -/
-def IsStronglyRegularGraph (X : SimpleGraph V) [DecidableRel X.Adj] (n k lam mu : ℕ) : Prop :=
+@[expose] def IsStronglyRegularGraph (X : SimpleGraph V) [DecidableRel X.Adj]
+    (n k lam mu : ℕ) : Prop :=
   X.Connected ∧ X.diam = 2 ∧ X.IsSRGWith n k lam mu
 
 /-- Definitional unfolding of `IsStronglyRegularGraph`. -/

@@ -22,33 +22,32 @@ of implicational regularity `(IR)` `□(p → q) → (□¬q → □¬p)` even u
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03109».Model.substModel`, `Papers.«arxiv-2206.03109».LModel.substModel`:
+- `Papers.arxiv_2206_03109.Model.substModel`, `Papers.arxiv_2206_03109.LModel.substModel`:
   valuation pullbacks along uniform substitutions `σ : Pr → Formula Pr`.
-- `Papers.«arxiv-2206.03109».isBaseAxiomL_sound`, `Papers.«arxiv-2206.03109».condAxiom_sound`,
-  `Papers.«arxiv-2206.03109».hilbertL_sound`: soundness of base axioms, modular axioms, and
+- `Papers.arxiv_2206_03109.isBaseAxiomL_sound`, `Papers.arxiv_2206_03109.condAxiom_sound`,
+  `Papers.arxiv_2206_03109.hilbertL_sound`: soundness of base axioms, modular axioms, and
   `HilbertL C` over `L`-frames.
-- `Papers.«arxiv-2206.03109».hilbertL_sound_boxDPaper`,
-  `Papers.«arxiv-2206.03109».not_valid_boxDPaperAxiom`: conditional soundness of `□¬p → ¬□p` under
+- `Papers.arxiv_2206_03109.hilbertL_sound_boxDPaper`,
+  `Papers.arxiv_2206_03109.not_valid_boxDPaperAxiom`: conditional soundness of `□¬p → ¬□p` under
   `s ≤ s**` and counterexample on `condBoxD` alone.
-- `Papers.«arxiv-2206.03109».not_valid_contradiction_explosion`,
-  `Papers.«arxiv-2206.03109».not_valid_contradiction_explosion_all`,
-  `Papers.«arxiv-2206.03109».not_hilbertL_contradiction_explosion`,
-  `Papers.«arxiv-2206.03109».not_valid_nec_bmC`,
-  `Papers.«arxiv-2206.03109».not_valid_nec_all`,
-  `Papers.«arxiv-2206.03109».not_hilbertL_nec`,
-  `Papers.«arxiv-2206.03109».not_hilbertL_imp_weakening_rmC`,
-  `Papers.«arxiv-2206.03109».not_hilbertL_imp_weakening`,
-  `Papers.«arxiv-2206.03109».not_valid_ir_cp`: concrete `L`-models establishing failure of
+- `Papers.arxiv_2206_03109.not_valid_contradiction_explosion`,
+  `Papers.arxiv_2206_03109.not_valid_contradiction_explosion_all`,
+  `Papers.arxiv_2206_03109.not_hilbertL_contradiction_explosion`,
+  `Papers.arxiv_2206_03109.not_valid_nec_bmC`,
+  `Papers.arxiv_2206_03109.not_valid_nec_all`,
+  `Papers.arxiv_2206_03109.not_hilbertL_nec`,
+  `Papers.arxiv_2206_03109.not_hilbertL_imp_weakening_rmC`,
+  `Papers.arxiv_2206_03109.not_hilbertL_imp_weakening`,
+  `Papers.arxiv_2206_03109.not_valid_ir_cp`: concrete `L`-models establishing failure of
   explosion under `□` (for `RM.C` and across all 17 modular conditions), failure of `(Nec)`
   (for `RM.C` and whenever `.condNec ∉ C`), failure of `p → (q → p)` across all modular
   conditions, and failure of `(IR)` under `(Cp)`.
 
 ## Source correspondence
 
-Corresponds to Section 2 (`\label{thm:completeness-L-models}` soundness), Section 3
-(`\label{sec:motivation}`, `\label{eq_MR-imp}`), and Footnote 4 (`main.tex:414`) of
-`arXiv:2206.03109v1`:
-- Theorem 2.8 (`\label{thm:completeness-L-models}`, soundness): `hilbertL_sound`.
+Corresponds to Section 2 (`main.tex:245–250`, soundness), Section 3 (`main.tex:255–267`), and
+Footnote 4 (`main.tex:414`) of `arXiv:2206.03109v1`:
+- Theorem 2.8 (`main.tex:245–250`, soundness): `hilbertL_sound`.
 - Figure 1 (`main.tex:230`) & Footnote 4 (`main.tex:414`): `hilbertL_sound_boxDPaper`,
   `not_valid_boxDPaperAxiom`.
 - Section 3 (`main.tex:257–267`): `not_valid_contradiction_explosion`, `not_valid_nec_bmC`,
@@ -292,7 +291,7 @@ private lemma hilbertL_sound_aux {C : Set Condition} {S : Type*} [PartialOrder S
 theorem hilbertL_sound {C : Set Condition} {φ : Formula Pr} (h : HilbertL C φ) :
     ∀ {S : Type*} [PartialOrder S] (F : LFrame S),
       F.SatisfiesConds C → ∀ (M : LModel S Pr), M.frame = F → M.Valid φ :=
-  fun _ hFC _ hMF => hilbertL_sound_aux hFC h hMF
+  fun F hFC M hMF => hilbertL_sound_aux (F := F) (M := M) hFC h hMF
 
 /-- Semantic validity `φ ∈ L` of a formula across all `L`-models over `Type u` whose underlying
 `L`-frame satisfies all conditions in `C`. -/
@@ -378,10 +377,10 @@ private def boxDQ : BoxDState → BoxDState → Prop
   | .s3, v => v = .s1 ∨ v = .s2
 
 private def boxDLFrame : LFrame BoxDState where
-  R _ t u := t = u
+  RSet := { p | p.2.1 = p.2.2 }
   star := boxDStar
-  Q := boxDQ
-  QL := boxDQ
+  QSet := { p | boxDQ p.1 p.2 }
+  QLSet := { p | boxDQ p.1 p.2 }
   R_anti_left _ h := h
   R_anti_mid ht h := ht.trans h
   R_mono_right hu h := h.trans hu
@@ -455,12 +454,14 @@ private lemma sugFusion_m : ∀ {s t u : Fin 4}, sugFusion s t ≤ u → s ≤ u
 private def sugLFrame (qRel : Fin 4 → Fin 4 → Prop)
     (hqAnti : ∀ {s s' t}, s' ≤ s → qRel s t → qRel s' t)
     (hqMono : ∀ {s t t'}, t ≤ t' → qRel s t → qRel s t') : LFrame (Fin 4) where
-  R s t u := sugFusion s t ≤ u
+  RSet := { p | sugFusion p.1 p.2.1 ≤ p.2.2 }
   star := sugStar
-  Q := qRel
-  QL _ t := 2 ≤ t.1
+  QSet := { p | qRel p.1 p.2 }
+  QLSet := { p | 2 ≤ p.2.1 }
   R_anti_left hs hr := le_trans (sugFusion_mono_left hs _) hr
-  R_anti_mid {s t t' _} ht hr := by
+  R_anti_mid {s t t' u} ht hr := by
+    change sugFusion s t' ≤ u
+    change sugFusion s t ≤ u at hr
     rw [sugFusion_comm s t']
     rw [sugFusion_comm s t] at hr
     exact le_trans (sugFusion_mono_left ht s) hr
@@ -472,7 +473,7 @@ private def sugLFrame (qRel : Fin 4 → Fin 4 → Prop)
   Q_anti_left := hqAnti
   Q_mono_right := hqMono
   QL_anti_left _ h := h
-  QL_mono_right {s t t'} ht h := le_trans h (ht : t.1 ≤ t'.1)
+  QL_mono_right {s t t'} ht h := show 2 ≤ t'.1 from le_trans h (ht : t.1 ≤ t'.1)
   L := { s | 2 ≤ s.1 }
   L_upper a b hst hs := by
     simp only [Set.mem_ofPred_eq] at hs ⊢
@@ -488,7 +489,8 @@ private lemma sugLFrame_satisfies_rmC (qRel : Fin 4 → Fin 4 → Prop)
     (sugLFrame qRel hqAnti hqMono).SatisfiesConds Condition.rmC := by
   intro c hc
   rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp only [LFrame.satisfiesCond_def, Frame.satisfiesCondWith_def, sugLFrame]
+    simp only [LFrame.satisfiesCond_def, Frame.satisfiesCondWith_def, sugLFrame, Frame.R_def,
+      Set.mem_ofPred_eq]
   · exact (by decide : ∀ s : Fin 4, sugStar (sugStar s) = s)
   · exact fun hr => sugFusion_cp hr
   · intro s t u v x hr1 hr2
@@ -504,7 +506,6 @@ private lemma sugLFrame_satisfies_rmC (qRel : Fin 4 → Fin 4 → Prop)
     rw [← sugFusion_assoc, sugFusion_idem]
     exact hr
   · intro s hs
-    simp only [Set.mem_ofPred_eq] at hs
     exact (by decide : ∀ {s : Fin 4}, 2 ≤ s.1 → sugStar s ≤ s) hs
   · exact sugFusion_rd
   · intro s t u hr
@@ -539,7 +540,7 @@ theorem not_valid_contradiction_explosion :
       (.box (.and (.var pVar0) (.neg (.var pVar0)))) := by
     rw [Model.satisfies_box]
     intro t ht
-    simp only [LModel.toModel_frame, M, F, sugLFrame] at ht
+    simp only [LModel.toModel_frame, Frame.Q_def, M, F, sugLFrame, Set.mem_ofPred_eq] at ht
     rw [Model.satisfies_and, Model.satisfies_var, Model.satisfies_neg, Model.satisfies_var]
     simp only [LModel.toModel_val, LModel.toModel_frame, M, F, sugLFrame, ↓reduceIte,
       Set.mem_ofPred_eq]
@@ -549,7 +550,7 @@ theorem not_valid_contradiction_explosion :
   have hboxq := h2 hbox
   rw [Model.satisfies_box] at hboxq
   have hq : M.toModel.Satisfies ⟨2, by decide⟩ (.var pVar1) :=
-    hboxq ⟨2, by decide⟩ (by simp [M, F, sugLFrame])
+    hboxq ⟨2, by decide⟩ (by simp [M, F, sugLFrame, Frame.Q_def])
   rw [Model.satisfies_var] at hq
   simp [M] at hq
 
@@ -575,11 +576,11 @@ theorem not_valid_nec_bmC :
     hval ⟨2, by decide⟩ (by simp [M, F, sugLFrame])
   rw [Model.satisfies_box] at h2
   have h0 : M.toModel.Satisfies ⟨0, by decide⟩ (.imp (.var pVar0) (.var pVar0)) :=
-    h2 ⟨0, by decide⟩ (by simp [M, F, sugLFrame])
+    h2 ⟨0, by decide⟩ (by simp [M, F, sugLFrame, Frame.Q_def])
   rw [Model.satisfies_imp] at h0
   have hfalse : M.toModel.Satisfies ⟨0, by decide⟩ (.var pVar0) :=
     h0 ⟨3, by decide⟩ ⟨0, by decide⟩
-      (by simp only [LModel.toModel_frame, M, F, sugLFrame]; decide)
+      (by simp only [LModel.toModel_frame, Frame.R_def, M, F, sugLFrame, Set.mem_ofPred_eq]; decide)
       (by simp [Model.satisfies_var, M])
   rw [Model.satisfies_var] at hfalse
   simp [M] at hfalse
@@ -639,11 +640,11 @@ theorem not_valid_nec_all :
     hval ⟨2, by decide⟩ (by simp [M, F, sugLFrame])
   rw [Model.satisfies_box] at h2
   have h0 : M.toModel.Satisfies ⟨0, by decide⟩ (.imp (.var pVar0) (.var pVar0)) :=
-    h2 ⟨0, by decide⟩ (by simp [M, F, sugLFrame])
+    h2 ⟨0, by decide⟩ (by simp [M, F, sugLFrame, Frame.Q_def])
   rw [Model.satisfies_imp] at h0
   have hfalse : M.toModel.Satisfies ⟨0, by decide⟩ (.var pVar0) :=
     h0 ⟨3, by decide⟩ ⟨0, by decide⟩
-      (by simp only [LModel.toModel_frame, M, F, sugLFrame]; decide)
+      (by simp only [LModel.toModel_frame, Frame.R_def, M, F, sugLFrame, Set.mem_ofPred_eq]; decide)
       (by simp [Model.satisfies_var, M])
   rw [Model.satisfies_var] at hfalse
   simp [M] at hfalse
@@ -678,7 +679,7 @@ theorem not_hilbertL_imp_weakening_rmC :
   rw [Model.satisfies_imp] at hqp
   have hp1 : M.toModel.Satisfies ⟨1, by decide⟩ (.var pVar0) :=
     hqp ⟨1, by decide⟩ ⟨1, by decide⟩
-      (by simp only [LModel.toModel_frame, M, F, sugLFrame]; decide)
+      (by simp only [LModel.toModel_frame, Frame.R_def, M, F, sugLFrame, Set.mem_ofPred_eq]; decide)
       (by simp [Model.satisfies_var, M])
   rw [Model.satisfies_var] at hp1
   simp [M] at hp1
@@ -704,24 +705,38 @@ private lemma sugLFrame_le_satisfies_univ :
   | condER => exact F.satisfiesCond_condER_of_condC (hrm .condC Condition.condC_mem_rmC)
   | condNec =>
     intro x s hx hq
+    change x ≤ s at hq
     exact F.L_upper hq hx
   | condBoxK =>
     intro s t u x hr hq
-    exact ⟨t, s, le_rfl, le_rfl, le_trans hr hq⟩
+    change sugFusion s t ≤ x at hr
+    change x ≤ u at hq
+    exact ⟨t, s, (le_rfl : t ≤ t), (le_rfl : s ≤ s),
+      show sugFusion s t ≤ u from le_trans hr hq⟩
   | condBoxT =>
     intro s
+    change s ≤ s
     exact le_rfl
   | condBoxD =>
     intro s
-    refine ⟨sugStar s, ?_, le_rfl⟩
-    have hdn : sugStar (sugStar s) = s :=
-      (by decide : ∀ s : Fin 4, sugStar (sugStar s) = s) s
-    exact le_of_eq hdn.symm
+    refine ⟨sugStar s, ?_, ?_⟩
+    · change s ≤ sugStar (sugStar s)
+      have hdn : sugStar (sugStar s) = s :=
+        (by decide : ∀ s : Fin 4, sugStar (sugStar s) = s) s
+      exact le_of_eq hdn.symm
+    · change sugStar s ≤ sugStar s
+      exact le_rfl
   | condBox4 =>
     intro s t u h1 h2
+    change s ≤ t at h1
+    change t ≤ u at h2
+    change s ≤ u
     exact le_trans h1 h2
   | condBox5 =>
     intro s t u h1 h2
+    change F.star s ≤ u at h1
+    change s ≤ t at h2
+    change F.star t ≤ u
     exact le_trans (F.star_anti h2) h1
 
 /-- An `L`-model satisfying all seventeen modular frame conditions (`Set.univ`) simultaneously in
@@ -747,7 +762,7 @@ theorem not_valid_contradiction_explosion_all :
       (.box (.and (.var pVar0) (.neg (.var pVar0)))) := by
     rw [Model.satisfies_box]
     intro t ht
-    have ht2 : 2 ≤ t.1 := ht
+    have ht2 : 2 ≤ t.1 := (ht : ⟨2, by decide⟩ ≤ t)
     rw [Model.satisfies_and, Model.satisfies_var, Model.satisfies_neg, Model.satisfies_var]
     simp only [LModel.toModel_val, LModel.toModel_frame, M, F, sugLFrame, ↓reduceIte,
       Set.mem_ofPred_eq]
@@ -757,7 +772,7 @@ theorem not_valid_contradiction_explosion_all :
   have hboxq := h2 hbox
   rw [Model.satisfies_box] at hboxq
   have hq : M.toModel.Satisfies ⟨2, by decide⟩ (.var pVar1) :=
-    hboxq ⟨2, by decide⟩ le_rfl
+    hboxq ⟨2, by decide⟩ (by simp [M, F, sugLFrame, Frame.Q_def])
   rw [Model.satisfies_var] at hq
   simp [M] at hq
 
@@ -793,7 +808,7 @@ theorem not_hilbertL_imp_weakening (C : Set Condition) :
   rw [Model.satisfies_imp] at hqp
   have hp1 : M.toModel.Satisfies ⟨1, by decide⟩ (.var pVar0) :=
     hqp ⟨1, by decide⟩ ⟨1, by decide⟩
-      (by simp only [LModel.toModel_frame, M, F, sugLFrame]; decide)
+      (by simp only [LModel.toModel_frame, Frame.R_def, M, F, sugLFrame, Set.mem_ofPred_eq]; decide)
       (by simp [Model.satisfies_var, M])
   rw [Model.satisfies_var] at hp1
   simp [M] at hp1
@@ -824,10 +839,10 @@ theorem not_valid_ir_cp :
             (.imp (.box (.neg (.var pVar1))) (.box (.neg (.var pVar0))))) := by
   classical
   let F : LFrame IrState :=
-    { R := fun s t u => s = .l ∧ t = u
+    { RSet := { p | p.1 = .l ∧ p.2.1 = p.2.2 }
       star := irStar
-      Q := fun s t => s = .l ∧ t = .a
-      QL := Eq
+      QSet := { p | p.1 = .l ∧ p.2 = .a }
+      QLSet := { p | p.1 = p.2 }
       R_anti_left := fun h1 h2 => h1 ▸ h2
       R_anti_mid := fun h1 h2 => ⟨h2.1, h1.trans h2.2⟩
       R_mono_right := fun h1 h2 => ⟨h2.1, h2.2.trans h1⟩
@@ -847,7 +862,8 @@ theorem not_valid_ir_cp :
   refine ⟨IrState, inferInstance, F, M, ?_, rfl, ?_⟩
   · intro c hc
     rcases hc with rfl | rfl | rfl <;>
-      simp only [LFrame.satisfiesCond_def, Frame.satisfiesCondWith_def, F]
+      simp only [LFrame.satisfiesCond_def, Frame.satisfiesCondWith_def, F, Frame.R_def,
+        Set.mem_ofPred_eq]
     · rintro _ _ _ ⟨rfl, rfl⟩; exact ⟨rfl, rfl⟩
     · rintro _ _ u _ _ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩; exact ⟨u, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
     · rintro _ _ u _ _ ⟨rfl, rfl⟩ ⟨rfl, rfl⟩; exact ⟨u, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩

@@ -15,11 +15,14 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Papers.arxiv_2201_12717.Formula
 
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Topology.Algebra.InfiniteSum.Group
 import Mathlib.Topology.Algebra.Monoid
 
 /-!
@@ -29,25 +32,32 @@ This module formalizes Section 3 of Bruda (arXiv:2201.12717v1), applying Maclaur
 on `(0, 2)` to:
 
 1. **The Gamma function** (Subsection 3.1): Weierstrass's infinite product representation of
-   `Real.Gamma` via `Real.eulerMascheroniConstant` and the resulting Maclaurin series for
-   `∫ Γ(x) dx` on `(0, 2)`.
+   `Complex.Gamma` on `ℂ \ ℤ_{≤0}` and `Real.Gamma` on `(0, ∞)` via
+   `Real.eulerMascheroniConstant`, and the resulting Maclaurin series for `∫ Γ(x) dx` on `(0, 2)`.
 2. **Non-elementary special integrals** (Subsection 3.2): Maclaurin Integration series and
    antiderivative identities for `∫ exp(x^2) dx` (Eq. 3.2.1), `∫ exp(-x^2) dx`,
    `∫ sin(x^2) dx`, and `∫ cos(x^2) dx` on `(0, 2)`.
 3. **Rational integrand and truncated numerical behavior** (Subsection 3.3): Maclaurin
    Integration of `x^5 / (x^7 + 1)` (Eq. 3.3.1), convergence of the doubly truncated
-   approximation `M_{p, K}(x)`, and rigorous enclosure
+   approximation `M_{p, K}(x)`, exact/rounded verification of all seven partial-sum rows
+   `p = 0, ..., 6` (`K = 10`) in the numerical table, and rigorous enclosure
    `|∫_{1/2}^{3/2} x^5 / (x^7 + 1) dx - 0.3698| < 0.001`.
 
 ## Main declarations
 
-* `Papers.arxiv_2201_12717.weierstrassGammaFactor`: the `(n + 1)`-st Weierstrass factor
-  `(1 + x / (n + 1))⁻¹ * exp(x / (n + 1))`.
+* `Papers.arxiv_2201_12717.weierstrassGammaFactor` and
+  `Papers.arxiv_2201_12717.weierstrassComplexGammaFactor`: the `(n + 1)`-st Weierstrass factor
+  `(1 + z / (n + 1))⁻¹ * exp(z / (n + 1))` on `ℝ` and `ℂ`.
 * `Papers.arxiv_2201_12717.gamma_nat_eq_factorial`,
   `Papers.arxiv_2201_12717.weierstrass_gamma_tendsto`,
-  `Papers.arxiv_2201_12717.weierstrass_gamma_hasProd`, and
-  `Papers.arxiv_2201_12717.gamma_eq_weierstrass_tprod`: factorial specialization and
-  Weierstrass infinite product representation of `Real.Gamma` on `(0, ∞)`.
+  `Papers.arxiv_2201_12717.weierstrass_gamma_hasProd`,
+  `Papers.arxiv_2201_12717.gamma_eq_weierstrass_tprod`,
+  `Papers.arxiv_2201_12717.complex_gamma_nat_eq_factorial`,
+  `Papers.arxiv_2201_12717.weierstrass_complex_gamma_tendsto`,
+  `Papers.arxiv_2201_12717.weierstrass_complex_gamma_hasProd`, and
+  `Papers.arxiv_2201_12717.complex_gamma_eq_weierstrass_tprod`: factorial specialization and
+  Weierstrass infinite product representation of `Real.Gamma` on `(0, ∞)` and `Complex.Gamma`
+  on `ℂ \ ℤ_{≤0}`.
 * `Papers.arxiv_2201_12717.maclaurin_integral_gamma` and
   `Papers.arxiv_2201_12717.maclaurin_integral_gamma_weierstrass`: Maclaurin Integration of
   `Real.Gamma` on `(0, 2)`.
@@ -61,17 +71,19 @@ on `(0, 2)` to:
   `Papers.arxiv_2201_12717.maclaurin_integral_rationalExample`,
   `Papers.arxiv_2201_12717.truncatedMaclaurinApprox`,
   `Papers.arxiv_2201_12717.tendsto_truncatedMaclaurinApprox_inner`,
-  `Papers.arxiv_2201_12717.tendsto_truncatedMaclaurinApprox_diff`, and
+  `Papers.arxiv_2201_12717.tendsto_truncatedMaclaurinApprox_diff`,
+  `Papers.arxiv_2201_12717.truncatedMaclaurinApprox_table_exact`,
+  `Papers.arxiv_2201_12717.truncatedMaclaurinApprox_table`, and
   `Papers.arxiv_2201_12717.integral_rationalExample_bounds`: Maclaurin Integration of
-  `x^5 / (x^7 + 1)`, convergence of truncated approximations `M_{p, K}`, and definite integral
-  accuracy bound on `[1/2, 3/2]`.
+  `x^5 / (x^7 + 1)`, convergence of truncated approximations `M_{p, K}`, all seven rows of the
+  numerical table (`p = 0, ..., 6`, `K = 10`), and definite integral accuracy bound on `[1/2, 3/2]`.
 
 ## Source correspondence
 
 * `main.tex` (arXiv:2201.12717v1):
-  * Subsection 3.1, lines 314–333 (Weierstrass definition and Gamma series).
+  * Subsection 3.1, lines 314–333 (Weierstrass definition on `ℂ \ ℤ_{≤0}` and Gamma series).
   * Subsection 3.2, Eq. (3.2.1) and lines 367–382 (four special integrals).
-  * Subsection 3.3, Eq. (3.3.1) and lines 393–445 (rational example and `M(x)`).
+  * Subsection 3.3, Eq. (3.3.1) and lines 393–445 (rational example, `M(x)`, and numerical table).
 -/
 
 public section
@@ -275,6 +287,235 @@ theorem gamma_eq_weierstrass_tprod {x : ℝ} (hx : 0 < x) :
       rw [mul_inv_cancel₀ hx0, hexp_cancel, one_mul, one_mul]
     _ = (Real.exp (-Real.eulerMascheroniConstant * x) / x) *
           (x * Real.exp (Real.eulerMascheroniConstant * x) * Real.Gamma x) := by
+      rw [div_eq_mul_inv]
+      ring
+
+/-- The `(n + 1)`-st factor `(1 + z / (n + 1))⁻¹ * exp(z / (n + 1))` in Weierstrass's
+infinite product for the complex Gamma function. -/
+@[expose] noncomputable def weierstrassComplexGammaFactor (z : ℂ) (n : ℕ) : ℂ :=
+  (1 + z / ((n + 1 : ℕ) : ℂ))⁻¹ * Complex.exp (z / ((n + 1 : ℕ) : ℂ))
+
+/-- Positive-integer factorial specialization `Complex.Gamma (n + 1) = n!`
+(Section 3.1, line 314). -/
+theorem complex_gamma_nat_eq_factorial (n : ℕ) :
+    Complex.Gamma ((n + 1 : ℕ) : ℂ) = (n ! : ℂ) := by
+  exact_mod_cast Complex.Gamma_nat_eq_factorial n
+
+/-- Finite product identity relating the `N`-th partial Weierstrass product to
+`Complex.GammaSeq` and the `N`-th harmonic number for `z ∈ ℂ \ ℤ_{≤0}` and `N ≥ 1`. -/
+private lemma weierstrass_complex_gamma_partial_eq {z : ℂ} (hz : ∀ m : ℕ, z ≠ -(m : ℂ))
+    {N : ℕ} (hN : 1 ≤ N) :
+    (Complex.exp (-(Real.eulerMascheroniConstant : ℂ) * z) / z) *
+        ∏ n ∈ Finset.range N, weierstrassComplexGammaFactor z n =
+      Complex.exp (z * (((harmonic N : ℝ) : ℂ) - (Real.log N : ℂ) -
+          (Real.eulerMascheroniConstant : ℂ))) *
+        Complex.GammaSeq z N := by
+  have hz0 : z ≠ 0 := by simpa using hz 0
+  have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hN_ne : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hprod_den :
+      (∏ n ∈ Finset.range N, (1 + z / ((n + 1 : ℕ) : ℂ))) =
+        (∏ n ∈ Finset.range N, (z + ((n + 1 : ℕ) : ℂ))) / (N ! : ℂ) := by
+    clear hN hN_pos hN_ne
+    induction N with
+    | zero => simp
+    | succ N ih =>
+      rw [Finset.prod_range_succ, ih, Finset.prod_range_succ, Nat.factorial_succ, Nat.cast_mul]
+      have hN1 : ((N + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      have h1 : 1 + z / ((N + 1 : ℕ) : ℂ) =
+          (z + ((N + 1 : ℕ) : ℂ)) / ((N + 1 : ℕ) : ℂ) := by
+        field_simp [hN1]
+        ring
+      rw [h1, div_mul_div_comm, mul_comm ((N + 1 : ℕ) : ℂ) (N ! : ℂ)]
+  have hprod_exp :
+      (∏ n ∈ Finset.range N, Complex.exp (z / ((n + 1 : ℕ) : ℂ))) =
+        Complex.exp (z * ((harmonic N : ℝ) : ℂ)) := by
+    clear hN hN_pos hN_ne hprod_den
+    induction N with
+    | zero => simp [harmonic_zero]
+    | succ N ih =>
+      rw [Finset.prod_range_succ, ih, harmonic_succ, Rat.cast_add, Rat.cast_inv, Rat.cast_natCast,
+        Complex.ofReal_add, Complex.ofReal_inv, Complex.ofReal_natCast, mul_add, Complex.exp_add,
+        div_eq_mul_inv]
+  have hprod_split :
+      (∏ n ∈ Finset.range N, weierstrassComplexGammaFactor z n) =
+        (∏ n ∈ Finset.range N, (1 + z / ((n + 1 : ℕ) : ℂ)))⁻¹ *
+          ∏ n ∈ Finset.range N, Complex.exp (z / ((n + 1 : ℕ) : ℂ)) := by
+    simp only [weierstrassComplexGammaFactor, Finset.prod_mul_distrib, Finset.prod_inv_distrib]
+  have hGammaSeq_prod :
+      (∏ j ∈ Finset.range (N + 1), (z + (j : ℂ))) =
+        z * ∏ n ∈ Finset.range N, (z + ((n + 1 : ℕ) : ℂ)) := by
+    rw [Finset.prod_range_succ', Nat.cast_zero, add_zero, mul_comm]
+  have hgamma_ne : (∏ n ∈ Finset.range N, (z + ((n + 1 : ℕ) : ℂ))) ≠ 0 := by
+    refine Finset.prod_ne_zero_iff.mpr fun n _ hzn ↦ ?_
+    exact hz (n + 1) (eq_neg_of_add_eq_zero_left hzn)
+  have hfac_ne : ((N ! : ℂ)) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero N)
+  have hcpow : (N : ℂ) ^ z = Complex.exp ((Real.log N : ℂ) * z) := by
+    rw [Complex.cpow_def_of_ne_zero hN_ne, ← Complex.ofReal_natCast, Complex.ofReal_log hN_pos.le]
+  rw [hprod_split, hprod_den, hprod_exp, Complex.GammaSeq, hGammaSeq_prod, hcpow, inv_div]
+  calc
+    (Complex.exp (-(Real.eulerMascheroniConstant : ℂ) * z) / z) *
+        (((N ! : ℂ) / ∏ n ∈ Finset.range N, (z + ((n + 1 : ℕ) : ℂ))) *
+          Complex.exp (z * ((harmonic N : ℝ) : ℂ))) =
+      (Complex.exp (-(Real.eulerMascheroniConstant : ℂ) * z) *
+          Complex.exp (z * ((harmonic N : ℝ) : ℂ))) *
+        ((N ! : ℂ) / (z * ∏ n ∈ Finset.range N, (z + ((n + 1 : ℕ) : ℂ)))) := by
+      field_simp [hz0, hfac_ne, hgamma_ne]
+    _ = (Complex.exp (z * (((harmonic N : ℝ) : ℂ) - (Real.log N : ℂ) -
+            (Real.eulerMascheroniConstant : ℂ))) *
+          Complex.exp ((Real.log N : ℂ) * z)) *
+        ((N ! : ℂ) / (z * ∏ n ∈ Finset.range N, (z + ((n + 1 : ℕ) : ℂ)))) := by
+      rw [← Complex.exp_add, ← Complex.exp_add]
+      congr 2
+      ring
+    _ = Complex.exp (z * (((harmonic N : ℝ) : ℂ) - (Real.log N : ℂ) -
+            (Real.eulerMascheroniConstant : ℂ))) *
+        (Complex.exp ((Real.log N : ℂ) * z) * (N ! : ℂ) /
+          (z * ∏ n ∈ Finset.range N, (z + ((n + 1 : ℕ) : ℂ)))) := by
+      ring
+
+/-- Partial-product convergence of Weierstrass's definition of `Γ(z)` for all `z ∈ ℂ \ ℤ_{≤0}`
+(Section 3.1, lines 311 and 326). -/
+theorem weierstrass_complex_gamma_tendsto {z : ℂ} (hz : ∀ m : ℕ, z ≠ -(m : ℂ)) :
+    Tendsto
+      (fun N : ℕ ↦
+        (Complex.exp (-(Real.eulerMascheroniConstant : ℂ) * z) / z) *
+          ∏ n ∈ Finset.range N, weierstrassComplexGammaFactor z n)
+      atTop (𝓝 (Complex.Gamma z)) := by
+  have hharm : Tendsto (fun N : ℕ ↦ (((harmonic N : ℝ) - Real.log N : ℝ) : ℂ)) atTop
+      (𝓝 (Real.eulerMascheroniConstant : ℂ)) :=
+    (Complex.continuous_ofReal.tendsto Real.eulerMascheroniConstant).comp
+      Real.tendsto_harmonic_sub_log
+  have hexp_lim :
+      Tendsto (fun N : ℕ ↦ Complex.exp (z * (((harmonic N : ℝ) : ℂ) - (Real.log N : ℂ) -
+        (Real.eulerMascheroniConstant : ℂ)))) atTop (𝓝 1) := by
+    have h1 : Tendsto (fun N : ℕ ↦ z * (((harmonic N : ℝ) : ℂ) - (Real.log N : ℂ) -
+        (Real.eulerMascheroniConstant : ℂ))) atTop
+        (𝓝 (z * ((Real.eulerMascheroniConstant : ℂ) - (Real.eulerMascheroniConstant : ℂ)))) :=
+      tendsto_const_nhds.mul
+        ((hharm.sub tendsto_const_nhds).congr fun N ↦ by rw [Complex.ofReal_sub])
+    rw [sub_self, mul_zero] at h1
+    simpa [Function.comp_def] using (Complex.continuous_exp.tendsto 0).comp h1
+  have hlim := hexp_lim.mul (Complex.GammaSeq_tendsto_Gamma z)
+  rw [one_mul] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with N hN
+  exact (weierstrass_complex_gamma_partial_eq hz hN).symm
+
+/-- Unconditional infinite-product convergence (`HasProd`) of the Weierstrass Gamma product
+for all `z ∈ ℂ \ ℤ_{≤0}` (Section 3.1, lines 311 and 326). -/
+theorem weierstrass_complex_gamma_hasProd {z : ℂ} (hz : ∀ m : ℕ, z ≠ -(m : ℂ)) :
+    HasProd (weierstrassComplexGammaFactor z)
+      (z * Complex.exp ((Real.eulerMascheroniConstant : ℂ) * z) * Complex.Gamma z) := by
+  have hz0 : z ≠ 0 := by simpa using hz 0
+  set L : ℂ := z * Complex.exp ((Real.eulerMascheroniConstant : ℂ) * z) * Complex.Gamma z
+  have hprod_tendsto :
+      Tendsto (fun N : ℕ ↦ ∏ n ∈ Finset.range N, weierstrassComplexGammaFactor z n)
+        atTop (𝓝 L) := by
+    refine ((weierstrass_complex_gamma_tendsto hz).const_mul
+      (z * Complex.exp ((Real.eulerMascheroniConstant : ℂ) * z))).congr fun N ↦ ?_
+    have hexp_cancel : Complex.exp ((Real.eulerMascheroniConstant : ℂ) * z) *
+        Complex.exp (-(Real.eulerMascheroniConstant : ℂ) * z) = 1 := by
+      rw [← Complex.exp_add]; ring_nf; exact Complex.exp_zero
+    calc
+      (z * Complex.exp ((Real.eulerMascheroniConstant : ℂ) * z)) *
+          ((Complex.exp (-(Real.eulerMascheroniConstant : ℂ) * z) / z) *
+            ∏ n ∈ Finset.range N, weierstrassComplexGammaFactor z n) =
+        (z * z⁻¹) * (Complex.exp ((Real.eulerMascheroniConstant : ℂ) * z) *
+          Complex.exp (-(Real.eulerMascheroniConstant : ℂ) * z)) *
+          ∏ n ∈ Finset.range N, weierstrassComplexGammaFactor z n := by rw [div_eq_mul_inv]; ring
+      _ = ∏ n ∈ Finset.range N, weierstrassComplexGammaFactor z n := by
+        rw [mul_inv_cancel₀ hz0, hexp_cancel, one_mul, one_mul]
+  obtain ⟨N₀, hN₀⟩ := exists_nat_gt (2 * ‖z‖)
+  let w : ℕ → ℂ := fun n ↦ z / ((n + 1 : ℕ) : ℂ)
+  have hw_le : ∀ n : ℕ, N₀ ≤ n → ‖w n‖ ≤ 1 / 2 := by
+    intro n hn; dsimp [w]; rw [norm_div, Complex.norm_natCast]
+    have hn1 : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by positivity
+    have hcast : (N₀ : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : N₀ ≤ n + 1)
+    rw [div_le_iff₀ hn1]; linarith
+  let g : ℕ → ℂ := fun n ↦ if n < N₀ then 0 else w n - Complex.log (1 + w n)
+  have hg_bound : ∀ n : ℕ, ‖g n‖ ≤ ‖z‖ ^ 2 * (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
+    intro n
+    by_cases hn : n < N₀
+    · simp only [g, hn, ↓reduceIte, norm_zero]
+      positivity
+    · have hge : N₀ ≤ n := Nat.le_of_not_lt hn
+      have hw_half : ‖w n‖ ≤ 1 / 2 := hw_le n hge
+      have hw_lt : ‖w n‖ < 1 := by linarith
+      have h1sub : (1 - ‖w n‖)⁻¹ ≤ 2 := by
+        have hpos : 0 < 1 - ‖w n‖ := by linarith
+        rw [← one_div, div_le_iff₀ hpos]
+        linarith
+      have hlog := Complex.norm_log_one_add_sub_self_le hw_lt
+      have hlog2 : ‖Complex.log (1 + w n) - w n‖ ≤ ‖w n‖ ^ 2 := by
+        calc
+          ‖Complex.log (1 + w n) - w n‖ ≤ ‖w n‖ ^ 2 * (1 - ‖w n‖)⁻¹ / 2 := hlog
+          _ ≤ ‖w n‖ ^ 2 * 2 / 2 := by
+            gcongr
+          _ = ‖w n‖ ^ 2 := by ring
+      have hw_norm_sq : ‖w n‖ ^ 2 = ‖z‖ ^ 2 * (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
+        dsimp [w]
+        rw [norm_div, Complex.norm_natCast, div_pow, div_eq_mul_inv]
+      simp only [g, hn, ↓reduceIte]
+      rw [norm_sub_rev, ← hw_norm_sq]
+      exact hlog2
+  have hp2 : Summable (fun n : ℕ ↦ ‖z‖ ^ 2 * (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) := by
+    have hbase : Summable (fun n : ℕ ↦ ((n : ℝ) ^ 2)⁻¹) :=
+      Real.summable_nat_pow_inv.mpr (by norm_num)
+    have hshift : Summable (fun n : ℕ ↦ (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) := by
+      simpa using (summable_nat_add_iff (f := fun n : ℕ ↦ ((n : ℝ) ^ 2)⁻¹) 1).2 hbase
+    exact hshift.mul_left (‖z‖ ^ 2)
+  have hg_summ : Summable g := Summable.of_norm_bounded hp2 hg_bound
+  have hexp_hasProd :
+      HasProd (fun n : ℕ ↦ Complex.exp (g n)) (Complex.exp (∑' n : ℕ, g n)) := by
+    rw [HasProd]
+    have hcomp := (Complex.continuous_exp.tendsto (∑' n : ℕ, g n)).comp hg_summ.hasSum
+    refine hcomp.congr fun s ↦ ?_
+    exact Complex.exp_sum s g
+  have hcongr := hexp_hasProd.congr_cofinite₀ (g := weierstrassComplexGammaFactor z)
+    (s := Finset.range N₀)
+    (fun n _ ↦ Complex.exp_ne_zero _)
+    (fun n hn ↦ by
+      have hge : N₀ ≤ n := by simpa [Finset.mem_range] using hn
+      have hnotlt : ¬ n < N₀ := by omega
+      have hw_half : ‖w n‖ ≤ 1 / 2 := hw_le n hge
+      have h1w_ne : 1 + w n ≠ 0 := by
+        intro hzero
+        have heq : w n = -1 := eq_neg_of_add_eq_zero_right hzero
+        have hnorm : ‖w n‖ = 1 := by simp [heq]
+        linarith
+      simp only [g, hnotlt, ↓reduceIte, weierstrassComplexGammaFactor]
+      change Complex.exp (w n - Complex.log (1 + w n)) = (1 + w n)⁻¹ * Complex.exp (w n)
+      rw [Complex.exp_sub, Complex.exp_log h1w_ne, div_eq_inv_mul])
+  have hc_eq :
+      (Complex.exp (∑' n : ℕ, g n) *
+        ((∏ i ∈ Finset.range N₀, weierstrassComplexGammaFactor z i) /
+          ∏ i ∈ Finset.range N₀, Complex.exp (g i))) = L :=
+    tendsto_nhds_unique hcongr.tendsto_prod_nat hprod_tendsto
+  rwa [hc_eq] at hcongr
+
+/-- Weierstrass infinite product formula for `Complex.Gamma z` for all `z ∈ ℂ \ ℤ_{≤0}`
+(Section 3.1, lines 311 and 326):
+`Γ(z) = (exp(-γ z) / z) * ∏' n, ((1 + z / (n + 1))⁻¹ * exp(z / (n + 1)))`. -/
+theorem complex_gamma_eq_weierstrass_tprod {z : ℂ} (hz : ∀ m : ℕ, z ≠ -(m : ℂ)) :
+    Complex.Gamma z =
+      (Complex.exp (-(Real.eulerMascheroniConstant : ℂ) * z) / z) *
+        ∏' n : ℕ, weierstrassComplexGammaFactor z n := by
+  have hz0 : z ≠ 0 := by simpa using hz 0
+  rw [(weierstrass_complex_gamma_hasProd hz).tprod_eq]
+  have hexp_cancel :
+      Complex.exp (-(Real.eulerMascheroniConstant : ℂ) * z) *
+        Complex.exp ((Real.eulerMascheroniConstant : ℂ) * z) = 1 := by
+    rw [← Complex.exp_add]
+    ring_nf
+    exact Complex.exp_zero
+  calc
+    Complex.Gamma z =
+        (z * z⁻¹) * (Complex.exp (-(Real.eulerMascheroniConstant : ℂ) * z) *
+          Complex.exp ((Real.eulerMascheroniConstant : ℂ) * z)) * Complex.Gamma z := by
+      rw [mul_inv_cancel₀ hz0, hexp_cancel, one_mul, one_mul]
+    _ = (Complex.exp (-(Real.eulerMascheroniConstant : ℂ) * z) / z) *
+          (z * Complex.exp ((Real.eulerMascheroniConstant : ℂ) * z) * Complex.Gamma z) := by
       rw [div_eq_mul_inv]
       ring
 
@@ -1011,5 +1252,232 @@ theorem integral_rationalExample_bounds :
         (∫ t in (1 / 2 : ℝ)..(3 / 2), rationalExampleIntegrand t) - 0.3698 := by ring
   rw [hsub_eq] at htri
   linarith
+
+/-- Recursive sum over `0, ..., n - 1` in `ℚ`, agreeing with `Finset.sum (Finset.range n)`. -/
+private def sumRangeQ : ℕ → (ℕ → ℚ) → ℚ
+  | 0, _ => 0
+  | n + 1, f => sumRangeQ n f + f n
+
+private lemma sumRangeQ_eq_sum (n : ℕ) (f : ℕ → ℚ) :
+    (sumRangeQ n f : ℝ) = ∑ i ∈ Finset.range n, (f i : ℝ) := by
+  induction n with
+  | zero => simp [sumRangeQ]
+  | succ n ih => simp [sumRangeQ, ih, Finset.sum_range_succ]
+
+private lemma sumRangeQ_congr {n : ℕ} {f g : ℕ → ℚ} (h : ∀ i < n, f i = g i) :
+    sumRangeQ n f = sumRangeQ n g := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp [sumRangeQ, ih (fun i hi ↦ h i (Nat.lt_succ_of_lt hi)), h n (Nat.lt_succ_self n)]
+
+/-- Recursive rising product `∏_{v=1}^{u+1} (n + v)` in `ℚ`. -/
+private def risingProdQ (n : ℕ) : ℕ → ℚ
+  | 0 => ((n + 1 : ℕ) : ℚ)
+  | u + 1 => risingProdQ n u * ((n + u + 2 : ℕ) : ℚ)
+
+private lemma risingProdQ_eq_prod (n u : ℕ) :
+    (risingProdQ n u : ℝ) = ∏ v ∈ Finset.Icc 1 (u + 1), ((n + v : ℕ) : ℝ) := by
+  induction u with
+  | zero => simp [risingProdQ]
+  | succ u ih =>
+    conv_rhs => rw [Finset.prod_Icc_succ_top (by omega)]
+    rw [risingProdQ, Rat.cast_mul, ih]; push_cast; ring
+
+/-- Structurally recursive exact rational table for
+`iteratedDeriv j (fun t ↦ t ^ 6 / (t ^ 7 + 1)) x` for `j ≤ m`. -/
+private def ratExDerivAux (x : ℚ) : ℕ → ℕ → ℚ
+  | 0, _ => x ^ 6 / (x ^ 7 + 1)
+  | m + 1, j =>
+      if j ≤ m then ratExDerivAux x m j
+      else
+        (((6 : ℕ).descFactorial (m + 1) : ℚ) * x ^ (6 - (m + 1)) -
+          sumRangeQ (m + 1) fun i ↦
+            ((m + 1).choose i : ℚ) * ratExDerivAux x m i *
+              (((7 : ℕ).descFactorial (m + 1 - i) : ℚ) * x ^ (7 - (m + 1 - i)))) /
+          (x ^ 7 + 1)
+
+private lemma ratExDerivAux_stable (x : ℚ) {m j : ℕ} (hjm : j ≤ m) :
+    ratExDerivAux x m j = ratExDerivAux x j j := by
+  induction m with
+  | zero => obtain rfl : j = 0 := Nat.le_zero.mp hjm; rfl
+  | succ m ih =>
+    rcases Nat.eq_or_lt_of_le hjm with rfl | hlt
+    · rfl
+    · have hle : j ≤ m := Nat.lt_succ_iff.mp hlt
+      simp only [ratExDerivAux, hle, ↓reduceIte]; exact ih hle
+
+/-- Exact rational formula for `iteratedDeriv k (fun t ↦ t ^ 6 / (t ^ 7 + 1)) x`. -/
+private def ratExDerivQ (x : ℚ) (k : ℕ) : ℚ :=
+  ratExDerivAux x k k
+
+private lemma ratExDerivQ_succ (x : ℚ) (m : ℕ) :
+    ratExDerivQ x (m + 1) =
+      (((6 : ℕ).descFactorial (m + 1) : ℚ) * x ^ (6 - (m + 1)) -
+        sumRangeQ (m + 1) fun i ↦
+          ((m + 1).choose i : ℚ) * ratExDerivQ x i *
+            (((7 : ℕ).descFactorial (m + 1 - i) : ℚ) * x ^ (7 - (m + 1 - i)))) /
+        (x ^ 7 + 1) := by
+  have hnot : ¬ (m + 1 ≤ m) := by omega
+  dsimp [ratExDerivQ]
+  simp only [ratExDerivAux, hnot, ↓reduceIte]
+  congr 2
+  exact sumRangeQ_congr fun i hi ↦ by rw [ratExDerivAux_stable x (Nat.lt_succ_iff.mp hi)]
+
+private lemma iteratedDeriv_ratEx_eq_cast {x : ℚ} (hx : 0 < x) (k : ℕ) :
+    iteratedDeriv k (fun t : ℝ ↦ t * rationalExampleIntegrand t) (x : ℝ) =
+      (ratExDerivQ x k : ℝ) := by
+  have hfn_eq : (fun t : ℝ ↦ t * rationalExampleIntegrand t) = fun t : ℝ ↦ t ^ 6 / (t ^ 7 + 1) := by
+    funext t; dsimp [rationalExampleIntegrand]; ring
+  rw [hfn_eq]
+  induction k using Nat.strong_induction_on with
+  | ind k ih =>
+    cases k with
+    | zero => simp only [iteratedDeriv_zero, ratExDerivQ, ratExDerivAux]; push_cast; rfl
+    | succ m =>
+      let g : ℝ → ℝ := fun t ↦ t ^ 6 / (t ^ 7 + 1)
+      let q : ℝ → ℝ := fun t ↦ t ^ 7 + 1
+      let n : ℝ → ℝ := fun t ↦ t ^ 6
+      have hx_pos : (0 : ℝ) < (x : ℝ) := by exact_mod_cast hx
+      have hq_ne : q (x : ℝ) ≠ 0 := by dsimp [q]; positivity
+      have hg_cd : ContDiffAt ℝ (m + 1 : ℕ) g (x : ℝ) := by
+        dsimp [g]; fun_prop (disch := positivity)
+      have hq_cd : ContDiffAt ℝ (m + 1 : ℕ) q (x : ℝ) := by dsimp [q]; fun_prop
+      have hev : (fun t ↦ g t * q t) =ᶠ[𝓝 (x : ℝ)] n := by
+        filter_upwards [ContinuousAt.eventually_ne (by fun_prop) hq_ne] with t ht
+        exact div_mul_cancel₀ _ ht
+      have hmul := hev.iteratedDeriv_eq (m + 1)
+      rw [iteratedDeriv_fun_mul hg_cd hq_cd, Finset.sum_range_succ, Nat.choose_self,
+        Nat.cast_one, one_mul, Nat.sub_self, iteratedDeriv_zero] at hmul
+      have hn_deriv :
+          iteratedDeriv (m + 1) n (x : ℝ) =
+            ((6 - m : ℕ) * (6 : ℕ).descFactorial m : ℝ) * (x : ℝ) ^ (6 - (m + 1)) := by
+        dsimp [n]; rw [iteratedDeriv_pow, Nat.descFactorial_succ]; push_cast; rfl
+      have hsum_eq :
+          (∑ i ∈ Finset.range (m + 1),
+              (((m + 1).choose i : ℝ) * iteratedDeriv i g (x : ℝ) *
+                iteratedDeriv (m + 1 - i) q (x : ℝ))) =
+            (sumRangeQ (m + 1) (fun i ↦
+              ((m + 1).choose i : ℚ) * ratExDerivQ x i *
+                (((7 : ℕ).descFactorial (m + 1 - i) : ℚ) * x ^ (7 - (m + 1 - i)))) : ℝ) := by
+        rw [sumRangeQ_eq_sum]
+        refine Finset.sum_congr rfl fun i hi ↦ ?_
+        have him : i < m + 1 := Finset.mem_range.mp hi
+        have hq_i :
+            iteratedDeriv (m + 1 - i) q (x : ℝ) =
+              ((7 : ℕ).descFactorial (m + 1 - i) : ℝ) * (x : ℝ) ^ (7 - (m + 1 - i)) := by
+          have hq_shift : q = fun t : ℝ ↦ 1 + t ^ 7 := by funext t; dsimp [q]; ring
+          rw [hq_shift, iteratedDeriv_const_add (by omega : 0 < m + 1 - i) (1 : ℝ),
+            iteratedDeriv_pow]
+        rw [ih i him, hq_i]; push_cast; ring
+      have hsolve :
+          iteratedDeriv (m + 1) g (x : ℝ) * q (x : ℝ) =
+            iteratedDeriv (m + 1) n (x : ℝ) -
+              ∑ i ∈ Finset.range (m + 1),
+                (((m + 1).choose i : ℝ) * iteratedDeriv i g (x : ℝ) *
+                  iteratedDeriv (m + 1 - i) q (x : ℝ)) := by linarith [hmul]
+      rw [eq_div_of_mul_eq hq_ne hsolve, hn_deriv, hsum_eq, ratExDerivQ_succ]
+      dsimp [q]; push_cast; rfl
+
+/-- Exact rational formula for `maclaurinKernelTrunc u K x`. -/
+private def maclaurinKernelTruncQ (u K : ℕ) (x : ℚ) : ℚ :=
+  sumRangeQ (K + 1) fun n ↦ (1 - x) ^ (n + u + 1) / risingProdQ n u
+
+/-- Exact rational formula for `truncatedMaclaurinApprox p K x`. -/
+private def truncatedMaclaurinApproxQ (p K : ℕ) (x : ℚ) : ℚ :=
+  -sumRangeQ (p + 1) fun u ↦ ratExDerivQ x u * maclaurinKernelTruncQ u K x
+
+private lemma truncatedMaclaurinApprox_eq_cast (p K : ℕ) {x : ℚ} (hx : 0 < x) :
+    truncatedMaclaurinApprox p K (x : ℝ) = (truncatedMaclaurinApproxQ p K x : ℝ) := by
+  rw [truncatedMaclaurinApprox, truncatedMaclaurinApproxQ, Rat.cast_neg, sumRangeQ_eq_sum]
+  congr 1
+  refine Finset.sum_congr rfl fun u _ ↦ ?_
+  rw [Rat.cast_mul, iteratedDeriv_ratEx_eq_cast hx u, maclaurinKernelTrunc_def,
+    maclaurinKernelTruncQ, sumRangeQ_eq_sum]
+  congr 1
+  refine Finset.sum_congr rfl fun n _ ↦ ?_
+  rw [Rat.cast_div, Rat.cast_pow, Rat.cast_sub, Rat.cast_one, risingProdQ_eq_prod]
+
+/-- Exact rational values of the seven partial-sum difference rows `M_{p, 10}(3/2) - M_{p, 10}(1/2)`
+for `p = 0, ..., 6` in the numerical table of Subsection 3.3 (`main.tex:419-439`). -/
+theorem truncatedMaclaurinApprox_table_exact :
+    (truncatedMaclaurinApprox 0 10 (3 / 2) - truncatedMaclaurinApprox 0 10 (1 / 2) =
+        ((35247600643 / 132450595200 : ℚ) : ℝ)) ∧
+      (truncatedMaclaurinApprox 1 10 (3 / 2) - truncatedMaclaurinApprox 1 10 (1 / 2) =
+        ((50985781744779227 / 158217533990208000 : ℚ) : ℝ)) ∧
+      (truncatedMaclaurinApprox 2 10 (3 / 2) - truncatedMaclaurinApprox 2 10 (1 / 2) =
+        ((439201729910845109582687 / 1228481624842309918080000 : ℚ) : ℝ)) ∧
+      (truncatedMaclaurinApprox 3 10 (3 / 2) - truncatedMaclaurinApprox 3 10 (1 / 2) =
+        ((169830746364200068828958701 / 440946646676422142290650000 : ℚ) : ℝ)) ∧
+      (truncatedMaclaurinApprox 4 10 (3 / 2) - truncatedMaclaurinApprox 4 10 (1 / 2) =
+        ((431852472976047524363259974720993 /
+          1095595087227374876171895946080000 : ℚ) : ℝ)) ∧
+      (truncatedMaclaurinApprox 5 10 (3 / 2) - truncatedMaclaurinApprox 5 10 (1 / 2) =
+        ((722129917332902738607439505720504013673 /
+          1869617364995126263689109404900576000000 : ℚ) : ℝ)) ∧
+      (truncatedMaclaurinApprox 6 10 (3 / 2) - truncatedMaclaurinApprox 6 10 (1 / 2) =
+        ((2917878512955685025831067184993889446257420601 /
+          7816664545134473444595160619854769192640000000 : ℚ) : ℝ)) := by
+  have hd0a : ratExDerivQ (1 / 2) 0 = 2 / 129 := by norm_num [ratExDerivQ, ratExDerivAux]
+  have hd1a : ratExDerivQ (1 / 2) 1 = 3068 / 16641 := by
+    rw [ratExDerivQ_succ]; norm_num [sumRangeQ, hd0a, Nat.descFactorial_succ]
+  have hd2a : ratExDerivQ (1 / 2) 2 = 3864592 / 2146689 := by
+    rw [ratExDerivQ_succ]; norm_num [sumRangeQ, hd0a, hd1a, Nat.descFactorial_succ]
+  have hd3a : ratExDerivQ (1 / 2) 3 = 1234649056 / 92307627 := by
+    rw [ratExDerivQ_succ]; norm_num [sumRangeQ, hd0a, hd1a, hd2a, Nat.descFactorial_succ]
+  have hd4a : ratExDerivQ (1 / 2) 4 = 693140029696 / 11907683883 := by
+    rw [ratExDerivQ_succ]
+    norm_num [sumRangeQ, hd0a, hd1a, hd2a, hd3a, Nat.descFactorial_succ, Nat.choose]
+  have hd5a : ratExDerivQ (1 / 2) 5 = -289941366376960 / 1536091220907 := by
+    rw [ratExDerivQ_succ]
+    norm_num [sumRangeQ, hd0a, hd1a, hd2a, hd3a, hd4a, Nat.descFactorial_succ, Nat.choose]
+  have hd6a : ratExDerivQ (1 / 2) 6 = -483981696262461440 / 66051922499001 := by
+    rw [ratExDerivQ_succ]
+    norm_num [sumRangeQ, hd0a, hd1a, hd2a, hd3a, hd4a, hd5a, Nat.descFactorial_succ, Nat.choose]
+  have hd0b : ratExDerivQ (3 / 2) 0 = 1458 / 2315 := by norm_num [ratExDerivQ, ratExDerivAux]
+  have hd1b : ratExDerivQ (3 / 2) 1 = -1379268 / 5359225 := by
+    rw [ratExDerivQ_succ]; norm_num [sumRangeQ, hd0b, Nat.descFactorial_succ]
+  have hd2b : ratExDerivQ (3 / 2) 2 = -5455070064 / 12406605875 := by
+    rw [ratExDerivQ_succ]; norm_num [sumRangeQ, hd0b, hd1b, Nat.descFactorial_succ]
+  have hd3b : ratExDerivQ (3 / 2) 3 = 137940436773792 / 28721292600625 := by
+    rw [ratExDerivQ_succ]; norm_num [sumRangeQ, hd0b, hd1b, hd2b, Nat.descFactorial_succ]
+  have hd4b : ratExDerivQ (3 / 2) 4 = -2100751047611405568 / 66489792370446875 := by
+    rw [ratExDerivQ_succ]
+    norm_num [sumRangeQ, hd0b, hd1b, hd2b, hd3b, Nat.descFactorial_succ, Nat.choose]
+  have hd5b : ratExDerivQ (3 / 2) 5 = 5293611674845067155968 / 30784773867516903125 := by
+    rw [ratExDerivQ_succ]
+    norm_num [sumRangeQ, hd0b, hd1b, hd2b, hd3b, hd4b, Nat.descFactorial_succ, Nat.choose]
+  have hd6b : ratExDerivQ (3 / 2) 6 = -38685767334428541662558208 / 71266751503301630734375 := by
+    rw [ratExDerivQ_succ]
+    norm_num [sumRangeQ, hd0b, hd1b, hd2b, hd3b, hd4b, hd5b, Nat.descFactorial_succ, Nat.choose]
+  have hcast : ∀ p : ℕ,
+      truncatedMaclaurinApprox p 10 (3 / 2 : ℝ) - truncatedMaclaurinApprox p 10 (1 / 2 : ℝ) =
+        ((truncatedMaclaurinApproxQ p 10 (3 / 2) -
+          truncatedMaclaurinApproxQ p 10 (1 / 2) : ℚ) : ℝ) := by
+    intro p
+    rw [show (3 / 2 : ℝ) = ((3 / 2 : ℚ) : ℝ) by norm_num,
+      show (1 / 2 : ℝ) = ((1 / 2 : ℚ) : ℝ) by norm_num,
+      truncatedMaclaurinApprox_eq_cast p 10 (by norm_num),
+      truncatedMaclaurinApprox_eq_cast p 10 (by norm_num), ← Rat.cast_sub]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    · rw [hcast]; congr 1
+      norm_num [truncatedMaclaurinApproxQ, sumRangeQ, maclaurinKernelTruncQ, risingProdQ,
+        hd0a, hd1a, hd2a, hd3a, hd4a, hd5a, hd6a, hd0b, hd1b, hd2b, hd3b, hd4b, hd5b, hd6b]
+
+/-- Rounded 4-decimal-place verification of all seven partial-sum rows `p = 0, ..., 6`
+(`K = 10`) in the numerical table of Subsection 3.3 (`main.tex:419-439`). Note that at `p = 1` the
+exact value `≈ 0.32225115` rounds to `0.3223` (whereas `main.tex:426` prints `0.3222`). -/
+theorem truncatedMaclaurinApprox_table :
+    |(truncatedMaclaurinApprox 0 10 (3/2) - truncatedMaclaurinApprox 0 10 (1/2)) - 0.2661| < 5e-5 ∧
+    |(truncatedMaclaurinApprox 1 10 (3/2) - truncatedMaclaurinApprox 1 10 (1/2)) - 0.3223| < 5e-5 ∧
+    |(truncatedMaclaurinApprox 2 10 (3/2) - truncatedMaclaurinApprox 2 10 (1/2)) - 0.3575| < 5e-5 ∧
+    |(truncatedMaclaurinApprox 3 10 (3/2) - truncatedMaclaurinApprox 3 10 (1/2)) - 0.3852| < 5e-5 ∧
+    |(truncatedMaclaurinApprox 4 10 (3/2) - truncatedMaclaurinApprox 4 10 (1/2)) - 0.3942| < 5e-5 ∧
+    |(truncatedMaclaurinApprox 5 10 (3/2) - truncatedMaclaurinApprox 5 10 (1/2)) - 0.3862| < 5e-5 ∧
+    |(truncatedMaclaurinApprox 6 10 (3/2) - truncatedMaclaurinApprox 6 10 (1/2)) - 0.3733| < 5e-5 :=
+  by
+  obtain ⟨h0, h1, h2, h3, h4, h5, h6⟩ := truncatedMaclaurinApprox_table_exact
+  rw [h0, h1, h2, h3, h4, h5, h6]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
 end Papers.arxiv_2201_12717

@@ -28,47 +28,47 @@ steps (`main.tex` lines 451 and 469) in Antônio H. Ribeiro, Dave Zachariah, and
 explicit universal-negation disproofs and a joint standing-hypothesis non-vacuity witness:
 
 1. **Proposition 4 counterexamples ($p = \infty$, $p = 2$, and general $p \ge 1$)**:
-   `Papers.«arxiv-2205.12695».counterexample_prop_lp_linf` and
-   `Papers.«arxiv-2205.12695».counterexample_prop_lp_l2` construct a $2 \times 3$ full-row-rank
+   `Papers.arxiv_2205_12695.counterexample_prop_lp_linf` and
+   `Papers.arxiv_2205_12695.counterexample_prop_lp_l2` construct a $2 \times 3$ full-row-rank
    matrix $X$ with all entries in $\{1, 2\}$ ($\gamma_{\min}(X) = 1$), response $y = (-1, 1)$, and
    $\delta = 1/2 \in (0, \gamma_{\min}(X))$ for which global minimizers exist and every global
    minimizer satisfies $X\beta \ne y$; extending this construction to every $p \in [1, \infty]$
    yields the universal-negation disproofs
-   `Papers.«arxiv-2205.12695».not_forall_minimizer_lp_attacks` and
-   `Papers.«arxiv-2205.12695».not_exists_minimizer_lp_attacks`.
+   `Papers.arxiv_2205_12695.not_forall_minimizer_lp_attacks` and
+   `Papers.arxiv_2205_12695.not_exists_minimizer_lp_attacks`.
 2. **Proposition 5 reduced-$QR$ counterexample ($p = 2$)**:
-   `Papers.«arxiv-2205.12695».counterexample_prop_l2_orth` constructs an exact rational orthonormal
+   `Papers.arxiv_2205_12695.counterexample_prop_l2_orth` constructs an exact rational orthonormal
    row basis $Q \in \mathbb{R}^{2 \times 3}$ ($Q Q^\top = I_2$) and full-row-rank design matrix $X$
    with reduced-$QR$ factor $X Q^\top = \begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix}$
    ($\gamma_{\min}(X Q^\top) = 1$), response $y = (1, -1)$, and $\delta = 1/2 \in
    (0, \gamma_{\min}(X Q^\top))$ for which global minimizers exist and every global minimizer
    satisfies $X\beta \ne y$, yielding the universal-negation disproofs
-   `Papers.«arxiv-2205.12695».not_forall_minimizer_l2_attacks` and
-   `Papers.«arxiv-2205.12695».not_exists_minimizer_l2_attacks`.
+   `Papers.arxiv_2205_12695.not_forall_minimizer_l2_attacks` and
+   `Papers.arxiv_2205_12695.not_exists_minimizer_l2_attacks`.
 3. **Component subdifferential counterexamples (`TauCeti.subdifferential`)**:
-   `Papers.«arxiv-2205.12695».counterexample_subdiff_step_l2` and
-   `Papers.«arxiv-2205.12695».counterexample_subdiff_step_lp` refute the single-component
+   `Papers.arxiv_2205_12695.counterexample_subdiff_step_l2` and
+   `Papers.arxiv_2205_12695.counterexample_subdiff_step_lp` refute the single-component
    subdifferential equivalences asserted on `main.tex` lines 451 and 469 by exhibiting interpolating
    points where $y_i = r_i^\top \alpha$ (respectively $y_i = x_i^\top \beta$) and
    $0 < \delta < \gamma_{\min}$, yet $0 \notin \partial f_i(Q^\top \alpha)$ and
    $0 \notin \partial g_i(\beta)$.
 4. **Standing-hypothesis non-vacuity witness**:
-   `Papers.«arxiv-2205.12695».exists_standing_hypotheses_witness` inhabits all standing
+   `Papers.arxiv_2205_12695.exists_standing_hypotheses_witness` inhabits all standing
    overparameterized, reduced-$QR$, entrywise-minimum, right-inverse column-norm, and
    minimum-$\ell_1$/$\ell_2$-interpolator hypotheses jointly on a concrete $2 \times 3$ instance.
 
 ## Main declarations
 
-* `Papers.«arxiv-2205.12695».counterexample_prop_lp_linf`,
-  `Papers.«arxiv-2205.12695».counterexample_prop_lp_l2`,
-  `Papers.«arxiv-2205.12695».not_forall_minimizer_lp_attacks`,
-  `Papers.«arxiv-2205.12695».not_exists_minimizer_lp_attacks`.
-* `Papers.«arxiv-2205.12695».counterexample_prop_l2_orth`,
-  `Papers.«arxiv-2205.12695».not_forall_minimizer_l2_attacks`,
-  `Papers.«arxiv-2205.12695».not_exists_minimizer_l2_attacks`.
-* `Papers.«arxiv-2205.12695».counterexample_subdiff_step_l2`,
-  `Papers.«arxiv-2205.12695».counterexample_subdiff_step_lp`.
-* `Papers.«arxiv-2205.12695».exists_standing_hypotheses_witness`.
+* `Papers.arxiv_2205_12695.counterexample_prop_lp_linf`,
+  `Papers.arxiv_2205_12695.counterexample_prop_lp_l2`,
+  `Papers.arxiv_2205_12695.not_forall_minimizer_lp_attacks`,
+  `Papers.arxiv_2205_12695.not_exists_minimizer_lp_attacks`.
+* `Papers.arxiv_2205_12695.counterexample_prop_l2_orth`,
+  `Papers.arxiv_2205_12695.not_forall_minimizer_l2_attacks`,
+  `Papers.arxiv_2205_12695.not_exists_minimizer_l2_attacks`.
+* `Papers.arxiv_2205_12695.counterexample_subdiff_step_l2`,
+  `Papers.arxiv_2205_12695.counterexample_subdiff_step_lp`.
+* `Papers.arxiv_2205_12695.exists_standing_hypotheses_witness`.
 
 ## Source correspondence
 
@@ -88,7 +88,7 @@ From `main.tex` (`arXiv:2205.12695v1`, Section 3):
 ## Formalization notes
 
 Documents and verifies the multi-observation ($n = 2 < m = 3$) counterexamples summarized in
-`Papers/arxiv-2205.12695/README.md` (`## Formalization Notes` and `## Refuted Key Results`).
+`README.md` (`## Formalization Notes` and `## Refuted Key Results`).
 -/
 
 public section

@@ -26,7 +26,7 @@ Function for a Class of Mathematical Programs with Generalized Complementarity C
 (`arXiv:2206.04844`, `L1EP-submit.tex`).
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 open scoped Matrix Kronecker InnerProductSpace
@@ -70,6 +70,7 @@ theorem motShiftIndex_iff {K s : ℕ} (hs_lt : s < K) (i j : Fin K) :
 
 /-- Cyclic shift permutation matrix $S_{K, s} \in \mathbb{R}^{K \times K}$ with $(S_{K, s})_{ij} =
 1$ iff $j \equiv i + s \pmod K$. -/
+@[expose, nolint defsWithUnderscore]
 def motShiftMat (K s : ℕ) : Matrix (Fin K) (Fin K) ℝ :=
   Matrix.of fun i j ↦ if j.1 = (i.1 + s) % K then 1 else 0
 lemma motShiftMat_def (K s : ℕ) :
@@ -174,6 +175,7 @@ private lemma shiftMat_mul_apply {K : ℕ} (hK : 0 < K) (s : ℕ)
 
 /-- Discretized Coulomb cost matrix $C \in \mathbb{R}^{K \times K}$ with
 $C_{ij} = \frac{1}{|i-j|h}$ for $i \ne j$ ($h = 1/K$) and $C_{ii} = 0$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def motCostMatrix (K : ℕ) : Matrix (Fin K) (Fin K) ℝ :=
   Matrix.of fun i j ↦ if i = j then 0 else ((|(i.1 : ℤ) - (j.1 : ℤ)| : ℝ) * (1 / (K : ℝ)))⁻¹
 lemma motCostMatrix_def (K : ℕ) : motCostMatrix K =
@@ -209,6 +211,7 @@ lemma motCostMatrix_pos_of_ne {K : ℕ} {i j : Fin K} (hij : i ≠ j) :
 
 /-- Matrix-level nonnegative polyhedral block $\Omega_i^+ \subseteq \mathbb{R}^{K \times K}$
 consisting of entrywise nonnegative doubly stochastic matrices with zero trace. -/
+@[expose, nolint defsWithUnderscore]
 def motMatrixBlockSet (K : ℕ) : Set (Matrix (Fin K) (Fin K) ℝ) :=
   {X | X *ᵥ 1 = 1 ∧ Xᵀ *ᵥ 1 = 1 ∧ X.trace = 0 ∧ ∀ i j, 0 ≤ X i j}
 lemma motMatrixBlockSet_def (K : ℕ) : motMatrixBlockSet K =
@@ -222,6 +225,7 @@ lemma motShiftMat_mem_blockSet {K s : ℕ} (hs_pos : 0 < s) (hs_lt : s < K) :
     motShiftMat_trace_eq_zero hs_pos hs_lt, motShiftMat_nonneg K s⟩
 
 /-- Matrix-level penalty feasible region $\Omega = \prod_{i=1}^3 \Omega_i^+$. -/
+@[expose, nolint defsWithUnderscore]
 def motMatrixOmega (K : ℕ) : Set (Fin 3 → Matrix (Fin K) (Fin K) ℝ) :=
   {Z | ∀ i : Fin 3, Z i ∈ motMatrixBlockSet K}
 lemma motMatrixOmega_def (K : ℕ) :
@@ -231,6 +235,7 @@ lemma motMatrixOmega_def (K : ℕ) :
 
 /-- The $\ell_1$ complementarity penalty $p(Z) = \sum_{1 \le i < j \le 3} \langle X_i, X_j
 \rangle$ on matrix triples $Z = (X_1, X_2, X_3)$. -/
+@[expose, nolint defsWithUnderscore]
 def motMatrixPenalty {K : ℕ} (Z : Fin 3 → Matrix (Fin K) (Fin K) ℝ) : ℝ :=
   ((Z 0)ᵀ * Z 1).trace + ((Z 0)ᵀ * Z 2).trace + ((Z 1)ᵀ * Z 2).trace
 lemma motMatrixPenalty_def {K : ℕ} (Z : Fin 3 → Matrix (Fin K) (Fin K) ℝ) :
@@ -247,6 +252,7 @@ lemma motMatrixPenalty_nonneg_of_mem_omega {K : ℕ} {Z : Fin 3 → Matrix (Fin 
     (trace_transpose_mul_nonneg (hZ 1).2.2.2 (hZ 2).2.2.2)
 
 /-- Matrix-level feasible region $\mathcal{F}$ with pairwise complementarity constraints. -/
+@[expose, nolint defsWithUnderscore]
 def motMatrixFeasibleSet (K : ℕ) : Set (Fin 3 → Matrix (Fin K) (Fin K) ℝ) :=
   {Z ∈ motMatrixOmega K |
     ((Z 0)ᵀ * Z 1).trace = 0 ∧ ((Z 0)ᵀ * Z 2).trace = 0 ∧ ((Z 1)ᵀ * Z 2).trace = 0}
@@ -268,6 +274,7 @@ theorem motMatrixFeasibleSet_eq_penalty_zero (K : ℕ) :
 /-- Multi-affine matrix objective
 $f(Z) = \sum_{i=1}^3 \langle X_i, C \rangle + \sum_{1 \le i < j \le 3} \langle X_i, X_j C
 \rangle$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def motMatrixObjective (K : ℕ) (Z : Fin 3 → Matrix (Fin K) (Fin K) ℝ) : ℝ :=
   (∑ i : Fin 3, ((Z i)ᵀ * motCostMatrix K).trace) +
     (((Z 0)ᵀ * (Z 1 * motCostMatrix K)).trace + ((Z 0)ᵀ * (Z 2 * motCostMatrix K)).trace +
@@ -285,6 +292,7 @@ lemma motMatrixObjective_def (K : ℕ) (Z : Fin 3 → Matrix (Fin K) (Fin K) ℝ
 
 /-- Column-stacking linear equivalence between $K \times K$ real matrices and
 `EuclideanSpace ℝ (Fin K × Fin K)`. -/
+@[expose, nolint defsWithUnderscore]
 def motVecEquiv (K : ℕ) : Matrix (Fin K) (Fin K) ℝ ≃ₗ[ℝ] EuclideanSpace ℝ (Fin K × Fin K) where
   toFun X := WithLp.toLp 2 X.vec
   invFun w := Matrix.of fun i j ↦ w.ofLp (j, i)
@@ -309,6 +317,7 @@ lemma norm_sq_motVecEquiv (K : ℕ) (X : Matrix (Fin K) (Fin K) ℝ) :
 
 /-- Column-stacking linear equivalence between matrix triples and
 `PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin K × Fin K))`. -/
+@[expose, nolint defsWithUnderscore]
 def motVecTripleEquiv (K : ℕ) :
     (Fin 3 → Matrix (Fin K) (Fin K) ℝ) ≃ₗ[ℝ]
       PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin K × Fin K)) where
@@ -341,6 +350,7 @@ lemma dist_sq_motVecTripleEquiv (K : ℕ) (Z W : Fin 3 → Matrix (Fin K) (Fin K
 
 /-- Linear isometric reindexing from `EuclideanSpace ℝ (Fin K × Fin K)` to
 `EuclideanSpace ℝ (Fin (K * K))` via `finProdFinEquiv`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def motVecToFinSqEquiv (K : ℕ) :
     EuclideanSpace ℝ (Fin K × Fin K) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (K * K)) :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv
@@ -349,6 +359,7 @@ lemma motVecToFinSqEquiv_def (K : ℕ) :
 
 /-- Linear isometric reindexing from `PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin K × Fin K))`
 to `PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin (K * K)))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def motVecTripleToFinSqEquiv (K : ℕ) :
     PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin K × Fin K)) ≃ₗᵢ[ℝ]
       PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin (K * K))) :=
@@ -358,6 +369,7 @@ lemma motVecTripleToFinSqEquiv_def (K : ℕ) : motVecTripleToFinSqEquiv K =
 
 /-- Kronecker block equality matrix $\begin{bmatrix} \mathbf{1}^\top \otimes I \\ I \otimes
 \mathbf{1}^\top \\ \mathrm{vec}(I)^\top \end{bmatrix}$ defining $\Omega_i$. -/
+@[expose, nolint defsWithUnderscore]
 def motConstraintMatrix (K : ℕ) :
     Matrix ((Fin 1 × Fin K) ⊕ ((Fin K × Fin 1) ⊕ Fin 1)) (Fin K × Fin K) ℝ :=
   Matrix.fromRows (Matrix.replicateRow (Fin 1) (1 : Fin K → ℝ) ⊗ₖ (1 : Matrix (Fin K) (Fin K) ℝ))
@@ -371,6 +383,7 @@ lemma motConstraintMatrix_def (K : ℕ) : motConstraintMatrix K =
 
 /-- Right-hand side vector $\begin{bmatrix} \mathbf{1} \\ \mathbf{1} \\ 0 \end{bmatrix}$ for
 the linear constraints of $\Omega_i$. -/
+@[expose, nolint defsWithUnderscore]
 def motConstraintRhs (K : ℕ) : (Fin 1 × Fin K) ⊕ ((Fin K × Fin 1) ⊕ Fin 1) → ℝ :=
   Sum.elim (fun _ ↦ 1) (Sum.elim (fun _ ↦ 1) (fun _ ↦ 0))
 lemma motConstraintRhs_def (K : ℕ) :
@@ -406,6 +419,7 @@ theorem motConstraintMatrix_mulVec_vec_iff (K : ℕ) (X : Matrix (Fin K) (Fin K)
 
 /-- Vectorized affine-polyhedral block $\Omega_i = \{\mathbf{w} \in \mathbb{R}^{K^2} :
 \text{motConstraintMatrix } K \cdot \mathbf{w} = \text{motConstraintRhs } K\}$. -/
+@[expose, nolint defsWithUnderscore]
 def motVecPolyhedron (K : ℕ) : Set (EuclideanSpace ℝ (Fin K × Fin K)) :=
   {w | motConstraintMatrix K *ᵥ w.ofLp = motConstraintRhs K}
 lemma motVecPolyhedron_def (K : ℕ) :
@@ -443,6 +457,7 @@ theorem isConvexPolyhedron_motVecPolyhedron (K : ℕ) :
   rw [hEq]; exact TauCeti.isConvexPolyhedron_setOf_forall g
 
 /-- Vectorized nonnegative polyhedral block $\Omega_i^+ = \Omega_i \cap \mathbb{R}^{K^2}_+$. -/
+@[expose, nolint defsWithUnderscore]
 def motVecBlockSet (K : ℕ) : Set (EuclideanSpace ℝ (Fin K × Fin K)) :=
   motVecPolyhedron K ∩ (ProperCone.nonnegOrthant (Fin K × Fin K) : Set _)
 lemma motVecBlockSet_def (K : ℕ) : motVecBlockSet K =
@@ -510,7 +525,8 @@ theorem isCompactPolyhedron_motVecBlockSet {K : ℕ} (hK : 2 ≤ K) :
     isCompact_motVecBlockSet K, isConvexPolyhedron_motVecBlockSet K⟩
 
 /-- Vectorized penalty feasible set $\Omega = \prod_{i=1}^3 \Omega_i^+$. -/
-def motVecOmega (K : ℕ) : Set (PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin K × Fin K))) :=
+@[expose, nolint defsWithUnderscore] def motVecOmega (K : ℕ) :
+    Set (PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin K × Fin K))) :=
   {z | ∀ i : Fin 3, z i ∈ motVecBlockSet K}
 lemma motVecOmega_def (K : ℕ) : motVecOmega K = {z | ∀ i : Fin 3, z i ∈ motVecBlockSet K} := rfl
 @[simp, grind =] lemma mem_motVecOmega_iff {K : ℕ}
@@ -523,7 +539,7 @@ lemma motVecOmega_eq_image (K : ℕ) : motVecOmega K = motVecTripleEquiv K '' mo
 
 /-- Vectorized $\ell_1$ complementarity penalty $p(\mathbf{z}) = \sum_{1 \le i < j \le 3} \langle
 \mathbf{x}_i, \mathbf{x}_j \rangle$. -/
-noncomputable def motVecPenalty {K : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def motVecPenalty {K : ℕ}
     (z : PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin K × Fin K))) : ℝ :=
   ⟪z 0, z 1⟫_ℝ + ⟪z 0, z 2⟫_ℝ + ⟪z 1, z 2⟫_ℝ
 lemma motVecPenalty_def {K : ℕ} (z : PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin K × Fin K))) :
@@ -537,7 +553,7 @@ lemma motVecPenalty_vecTripleEquiv (K : ℕ) (Z : Fin 3 → Matrix (Fin K) (Fin 
     motMatrixPenalty_apply]
 
 /-- Vectorized feasible set $\mathcal{F} = \{\mathbf{z} \in \Omega : p(\mathbf{z}) = 0\}$. -/
-def motVecFeasibleSet (K : ℕ) :
+@[expose, nolint defsWithUnderscore] def motVecFeasibleSet (K : ℕ) :
     Set (PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin K × Fin K))) :=
   {z ∈ motVecOmega K | motVecPenalty z = 0}
 lemma motVecFeasibleSet_def (K : ℕ) :
@@ -579,6 +595,7 @@ theorem isCompact_motVecFeasibleSet (K : ℕ) : IsCompact (motVecFeasibleSet K) 
   (isCompact_motVecOmega K).of_isClosed_subset (isClosed_motVecFeasibleSet K) fun _ hz ↦ hz.1
 /-- The $K^2 \times K^2$ Kronecker coupling matrix $R = C \otimes I$ representing the bilinear
 objective terms $\langle \mathbf{x}_i, R \mathbf{x}_j \rangle = \langle X_i, X_j C \rangle$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def motCouplingMatrix (K : ℕ) : Matrix (Fin K × Fin K) (Fin K × Fin K) ℝ :=
   motCostMatrix K ⊗ₖ (1 : Matrix (Fin K) (Fin K) ℝ)
 lemma motCouplingMatrix_def (K : ℕ) :
@@ -589,7 +606,7 @@ lemma motCouplingMatrix_mulVec_vec (K : ℕ) (X : Matrix (Fin K) (Fin K) ℝ) :
     (motCostMatrix_symm K).eq]
 /-- Vectorized objective $f(\mathbf{z}) = \sum_{i=1}^3 \langle \mathrm{vec}(C), \mathbf{x}_i
 \rangle + \sum_{1 \le i < j \le 3} \langle \mathbf{x}_i, (C \otimes I)\mathbf{x}_j \rangle$. -/
-noncomputable def motVecObjective (K : ℕ)
+@[expose, nolint defsWithUnderscore] noncomputable def motVecObjective (K : ℕ)
     (z : PiLp 2 (fun _ : Fin 3 ↦ EuclideanSpace ℝ (Fin K × Fin K))) : ℝ :=
   (∑ i : Fin 3, ⟪motVecEquiv K (motCostMatrix K), z i⟫_ℝ) +
     (⟪z 0, WithLp.toLp 2 (motCouplingMatrix K *ᵥ (z 1).ofLp)⟫_ℝ +
@@ -612,7 +629,7 @@ lemma motVecObjective_def (K : ℕ)
 /-- The $2K^2 \times 2K^2$ symmetrized block matrix
 $\frac{1}{2}\begin{bmatrix} 0 & C \otimes I \\ C \otimes I & 0 \end{bmatrix}$ written in the
 `(P)` reformulation of the source. -/
-noncomputable def writtenMotPairMatrix (K : ℕ) :
+@[expose, nolint defsWithUnderscore] noncomputable def writtenMotPairMatrix (K : ℕ) :
     Matrix ((Fin K × Fin K) ⊕ (Fin K × Fin K)) ((Fin K × Fin K) ⊕ (Fin K × Fin K)) ℝ :=
   (1 / 2 : ℝ) • Matrix.fromBlocks 0 (motCouplingMatrix K) (motCouplingMatrix K) 0
 lemma writtenMotPairMatrix_def (K : ℕ) : writtenMotPairMatrix K =
@@ -699,24 +716,28 @@ theorem not_isAffine_motMatrixObjective {K : ℕ} (hK : 2 ≤ K) :
 /-! ### 3. Explicit feasible solution $Z^* = (X_1^*, X_2^*, X_3^*)$ -/
 
 /-- First block $X_1^*$ of the explicit solution $Z^*$. -/
+@[expose, nolint defsWithUnderscore]
 def motOptX1 (K : ℕ) : Matrix (Fin K) (Fin K) ℝ := Matrix.of fun i j ↦
   if (i.1 : ℤ) - (j.1 : ℤ) = (3 * K / 4 : ℕ) ∨ (j.1 : ℤ) - (i.1 : ℤ) = (K / 4 : ℕ) then 1 else 0
 lemma motOptX1_def (K : ℕ) : motOptX1 K = Matrix.of fun i j ↦
     if (i.1 : ℤ) - (j.1 : ℤ) = (3 * K / 4 : ℕ) ∨ (j.1 : ℤ) - (i.1 : ℤ) = (K / 4 : ℕ)
     then 1 else 0 := rfl
 /-- Second block $X_2^*$ of the explicit solution $Z^*$. -/
+@[expose, nolint defsWithUnderscore]
 def motOptX2 (K : ℕ) : Matrix (Fin K) (Fin K) ℝ := Matrix.of fun i j ↦
   if (i.1 : ℤ) - (j.1 : ℤ) = (K / 2 : ℕ) ∨ (j.1 : ℤ) - (i.1 : ℤ) = (K / 2 : ℕ) then 1 else 0
 lemma motOptX2_def (K : ℕ) : motOptX2 K = Matrix.of fun i j ↦
     if (i.1 : ℤ) - (j.1 : ℤ) = (K / 2 : ℕ) ∨ (j.1 : ℤ) - (i.1 : ℤ) = (K / 2 : ℕ)
     then 1 else 0 := rfl
 /-- Third block $X_3^*$ of the explicit solution $Z^*$. -/
+@[expose, nolint defsWithUnderscore]
 def motOptX3 (K : ℕ) : Matrix (Fin K) (Fin K) ℝ := Matrix.of fun i j ↦
   if (i.1 : ℤ) - (j.1 : ℤ) = (K / 4 : ℕ) ∨ (j.1 : ℤ) - (i.1 : ℤ) = (3 * K / 4 : ℕ) then 1 else 0
 lemma motOptX3_def (K : ℕ) : motOptX3 K = Matrix.of fun i j ↦
     if (i.1 : ℤ) - (j.1 : ℤ) = (K / 4 : ℕ) ∨ (j.1 : ℤ) - (i.1 : ℤ) = (3 * K / 4 : ℕ)
     then 1 else 0 := rfl
 /-- Explicit solution triple $Z^* = (X_1^*, X_2^*, X_3^*)$. -/
+@[expose, nolint defsWithUnderscore]
 def motOptTriple (K : ℕ) : Fin 3 → Matrix (Fin K) (Fin K) ℝ :=
   ![motOptX1 K, motOptX2 K, motOptX3 K]
 lemma motOptTriple_def (K : ℕ) : motOptTriple K = ![motOptX1 K, motOptX2 K, motOptX3 K] := rfl

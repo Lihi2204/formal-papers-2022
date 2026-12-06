@@ -407,25 +407,24 @@ def mercerCoord (hM : MercerRKHS H Q μ φ) (f : H) (j : ℕ) : ℝ :=
 /-- Unapplied definitional formula for `mercerCoord`. -/
 theorem mercerCoord_def (hM : MercerRKHS H Q μ φ) (f : H) :
     mercerCoord hM f =
-      fun j : ℕ ↦ if hj : 0 < μ j then Real.sqrt (μ j) * ⟪hM.basis ⟨j, hj⟩, f⟫_ℝ else 0 := by
-  rfl
+      fun j : ℕ ↦
+        if hj : 0 < μ j then Real.sqrt (μ j) * ⟪hM.basis ⟨j, hj⟩, f⟫_ℝ else 0 := by rfl
 
 /-- Pointwise formula for `mercerCoord`. -/
 theorem mercerCoord_apply (hM : MercerRKHS H Q μ φ) (f : H) (j : ℕ) :
     mercerCoord hM f j =
-      if hj : 0 < μ j then Real.sqrt (μ j) * ⟪hM.basis ⟨j, hj⟩, f⟫_ℝ else 0 := by
-  rfl
+      if hj : 0 < μ j then Real.sqrt (μ j) * ⟪hM.basis ⟨j, hj⟩, f⟫_ℝ else 0 := by rfl
 
 /-- Mercer coordinates of `0` vanish. -/
 @[simp]
 theorem mercerCoord_zero (hM : MercerRKHS H Q μ φ) (j : ℕ) :
     mercerCoord hM 0 j = 0 := by
-  simp [mercerCoord_apply]
+  simp [mercerCoord_apply hM]
 
 /-- Additivity of `mercerCoord`. -/
 theorem mercerCoord_add (hM : MercerRKHS H Q μ φ) (f g : H) (j : ℕ) :
     mercerCoord hM (f + g) j = mercerCoord hM f j + mercerCoord hM g j := by
-  simp only [mercerCoord_apply]
+  simp only [mercerCoord_apply hM]
   split_ifs with hj
   · rw [inner_add_right, mul_add]
   · ring
@@ -433,7 +432,7 @@ theorem mercerCoord_add (hM : MercerRKHS H Q μ φ) (f g : H) (j : ℕ) :
 /-- Subtraction compatibility of `mercerCoord`. -/
 theorem mercerCoord_sub (hM : MercerRKHS H Q μ φ) (f g : H) (j : ℕ) :
     mercerCoord hM (f - g) j = mercerCoord hM f j - mercerCoord hM g j := by
-  simp only [mercerCoord_apply]
+  simp only [mercerCoord_apply hM]
   split_ifs with hj
   · rw [inner_sub_right, mul_sub]
   · ring
@@ -441,7 +440,7 @@ theorem mercerCoord_sub (hM : MercerRKHS H Q μ φ) (f g : H) (j : ℕ) :
 /-- Scalar multiplication compatibility of `mercerCoord`. -/
 theorem mercerCoord_smul (hM : MercerRKHS H Q μ φ) (c : ℝ) (f : H) (j : ℕ) :
     mercerCoord hM (c • f) j = c * mercerCoord hM f j := by
-  simp only [mercerCoord_apply]
+  simp only [mercerCoord_apply hM]
   split_ifs with hj
   · rw [real_inner_smul_right]; ring
   · ring
@@ -654,7 +653,9 @@ def MercerRKHS.targetCovOp (hM : MercerRKHS H Q μ φ) : H →L[ℝ] H :=
 theorem MercerRKHS.targetCovOp_repr_apply (hM : MercerRKHS H Q μ φ) (f : H)
     (j : {j : ℕ // 0 < μ j}) :
     hM.basis.repr (hM.targetCovOp f) j = μ j.1 * hM.basis.repr f j := by
-  simp [MercerRKHS.targetCovOp, eigenvalueBoundedSeq]
+  dsimp [MercerRKHS.targetCovOp]
+  rw [hM.basis.repr.apply_symm_apply]
+  simp [eigenvalueBoundedSeq]
 
 /-- Diagonal action of `targetCovOp` on each basis vector `hM.basis j`. -/
 @[simp]
@@ -1096,7 +1097,7 @@ instance instRKHSMercerSpace : RKHS ℝ (MercerSpace S) X ℝ where
   coeCLM_injective := S.evalCLM_injective
 
 /-- Canonical `MercerRKHS` witness on `MercerSpace S`. -/
-def mercerRKHS_mercerSpace : MercerRKHS (MercerSpace S) Q μ φ where
+def mercerRKHSMercerSpace : MercerRKHS (MercerSpace S) Q μ φ where
   mercer_eigenvalues := S.mercer_eigenvalues
   measurable_eigenfun := S.measurable_eigenfun
   integrable_eigenfun_sq := S.integrable_eigenfun_sq
@@ -1116,10 +1117,10 @@ def mercerRKHS_mercerSpace : MercerRKHS (MercerSpace S) Q μ φ where
       real_inner_comm, lp.inner_single_left]
     simp [MercerSystem.featureLp]
 
-/-- Orthonormal basis of `mercerRKHS_mercerSpace S`. -/
+/-- Orthonormal basis of `mercerRKHSMercerSpace S`. -/
 @[simp]
 theorem mercerRKHS_mercerSpace_basis :
-    (mercerRKHS_mercerSpace S).basis = HilbertBasis.ofRepr (MercerSpace.toLpEquiv S) := by
+    (mercerRKHSMercerSpace S).basis = HilbertBasis.ofRepr (MercerSpace.toLpEquiv S) := by
   rfl
 
 /-- Coordinate formula for `RKHS.kerFun (MercerSpace S) x c` in `ℓ^2`. -/
@@ -1127,10 +1128,10 @@ theorem mercerRKHS_mercerSpace_basis :
 theorem MercerSpace.kerFun_toLp_apply (x : X) (c : ℝ) (j : {j : ℕ // 0 < μ j}) :
     (RKHS.kerFun (MercerSpace S) x c).toLp j = c * (Real.sqrt (μ j.1) * φ j.1 x) := by
   have h1 : (RKHS.kerFun (MercerSpace S) x c).toLp j =
-      ⟪(mercerRKHS_mercerSpace S).basis j, RKHS.kerFun (MercerSpace S) x c⟫_ℝ := by
-    rw [← (mercerRKHS_mercerSpace S).basis.repr_apply_apply]; rfl
+      ⟪(mercerRKHSMercerSpace S).basis j, RKHS.kerFun (MercerSpace S) x c⟫_ℝ := by
+    rw [← (mercerRKHSMercerSpace S).basis.repr_apply_apply]; rfl
   rw [h1, RKHS.inner_kerFun, RCLike.inner_apply, conj_trivial,
-    (mercerRKHS_mercerSpace S).basis_eval j x]
+    (mercerRKHSMercerSpace S).basis_eval j x]
 
 /-- Explicit constructor embedding any Mercer-ellipsoid sequence `θ : ℕ → ℝ`
 (`RKHS.InMercerEllipsoid μ R θ`) into `MercerSpace S`. -/
@@ -1144,14 +1145,14 @@ def MercerSystem.mkFn {R : ℝ} (θ : ℕ → ℝ) (hθ : RKHS.InMercerEllipsoid
 /-- `mercerCoord` of `S.mkFn θ hθ` recovers `θ` identically on `ℕ`. -/
 @[simp]
 theorem MercerSystem.mercerCoord_mkFn {R : ℝ} (θ : ℕ → ℝ) (hθ : RKHS.InMercerEllipsoid μ R θ) :
-    mercerCoord (mercerRKHS_mercerSpace S) (S.mkFn θ hθ) = θ := by
+    mercerCoord (mercerRKHSMercerSpace S) (S.mkFn θ hθ) = θ := by
   ext k
   rw [mercerCoord_apply]
   by_cases hk : 0 < μ k
   · simp only [hk, ↓reduceDIte]
-    have hinner : ⟪(mercerRKHS_mercerSpace S).basis ⟨k, hk⟩, S.mkFn θ hθ⟫_ℝ =
+    have hinner : ⟪(mercerRKHSMercerSpace S).basis ⟨k, hk⟩, S.mkFn θ hθ⟫_ℝ =
         θ k / Real.sqrt (μ k) := by
-      rw [← (mercerRKHS_mercerSpace S).basis.repr_apply_apply]; rfl
+      rw [← (mercerRKHSMercerSpace S).basis.repr_apply_apply]; rfl
     rw [hinner, mul_div_cancel₀ _ (Real.sqrt_pos.mpr hk).ne']
   · simp only [hk, ↓reduceDIte]
     have hμ0 : μ k = 0 := le_antisymm (not_lt.mp hk) (S.mercer_eigenvalues.nonneg k)
@@ -1162,7 +1163,7 @@ theorem MercerSystem.hasSum_mkFn_apply {R : ℝ} (θ : ℕ → ℝ) (hθ : RKHS.
     (x : X) :
     HasSum (fun j : ℕ ↦ θ j * φ j x) (S.mkFn θ hθ x) := by
   simpa [S.mercerCoord_mkFn θ hθ] using
-    (mercerRKHS_mercerSpace S).hasSum_mercerCoord_mul_eigenfun (S.mkFn θ hθ) x
+    (mercerRKHSMercerSpace S).hasSum_mercerCoord_mul_eigenfun (S.mkFn θ hθ) x
 
 /-- Pointwise `tsum` evaluation of `S.mkFn θ hθ` at `x : X`. -/
 @[simp]
@@ -1173,12 +1174,12 @@ theorem MercerSystem.mkFn_apply {R : ℝ} (θ : ℕ → ℝ) (hθ : RKHS.InMerce
 /-- Squared RKHS norm of `S.mkFn θ hθ` equals `RKHS.mercerNormSqSeq μ θ`. -/
 theorem MercerSystem.norm_mkFn_sq {R : ℝ} (θ : ℕ → ℝ) (hθ : RKHS.InMercerEllipsoid μ R θ) :
     ‖S.mkFn θ hθ‖ ^ 2 = RKHS.mercerNormSqSeq μ θ := by
-  rw [(mercerRKHS_mercerSpace S).norm_sq_eq_mercerNormSqSeq, S.mercerCoord_mkFn]
+  rw [(mercerRKHSMercerSpace S).norm_sq_eq_mercerNormSqSeq, S.mercerCoord_mkFn]
 
 /-- RKHS norm bound `‖S.mkFn θ hθ‖ ≤ R` for any `hθ : RKHS.InMercerEllipsoid μ R θ`. -/
 theorem MercerSystem.norm_mkFn_le {R : ℝ} (θ : ℕ → ℝ) (hθ : RKHS.InMercerEllipsoid μ R θ) :
     ‖S.mkFn θ hθ‖ ≤ R := by
-  refine ((mercerRKHS_mercerSpace S).inMercerEllipsoid_mercerCoord_iff hθ.radius_nonneg
+  refine ((mercerRKHSMercerSpace S).inMercerEllipsoid_mercerCoord_iff hθ.radius_nonneg
     (S.mkFn θ hθ)).mp ?_
   rwa [S.mercerCoord_mkFn]
 
@@ -1321,7 +1322,7 @@ theorem exists_covariateShift_mercerRKHS_witness :
     ⟨hμ_mercer, fun _ ↦ measurable_of_countable _, hφ_sq_int, hφ_ortho, hpt_sum⟩
   have hκ : IsKappaBoundedKernel (MercerSpace S) 1 := by
     refine ⟨zero_lt_one, fun m ↦ ?_⟩
-    rw [(mercerRKHS_mercerSpace S).kernel_apply_one_eq_tsum m m, tsum_eq_single m]
+    rw [(mercerRKHSMercerSpace S).kernel_apply_one_eq_tsum m m, tsum_eq_single m]
     · simp only [witnessEigenval, witnessEigenfun, ↓reduceIte, one_pow]
       have hmul : (1 / 4 : ℝ) ^ (m + 1) * Real.sqrt (2 ^ (m + 1)) * Real.sqrt (2 ^ (m + 1)) =
           (1 / 2 : ℝ) ^ (m + 1) := by
@@ -1338,7 +1339,7 @@ theorem exists_covariateShift_mercerRKHS_witness :
   exact ⟨P, Q, witnessLR, witnessEigenval, witnessEigenfun, S, hprobP, hprobQ, hPQ_ne,
     fun j ↦ by dsimp [witnessEigenval]; positivity,
     hLR, isSubgaussianNoiseKernel_const_gaussianReal zero_le_one,
-    ⟨mercerRKHS_mercerSpace S⟩, hκ⟩
+    ⟨mercerRKHSMercerSpace S⟩, hκ⟩
 
 end
 

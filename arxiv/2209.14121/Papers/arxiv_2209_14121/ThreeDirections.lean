@@ -18,19 +18,17 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # Three-Direction Anisotropic Poisson Line Tessellations (Theorem 1)
 
-This module formalizes Section 4.1 (`\label{sec:proof3rich}`) and Theorem 1
-(`\label{thm:3richtungen}`) of Heerten, Krecklenberg, and Thäle (`arXiv:2209.14121`), proved
-under standard Lean axioms:
+This module formalizes Section 4.1 and Theorem 1 of Heerten, Krecklenberg, and Thäle
+(`arXiv:2209.14121`), proved under standard Lean axioms:
 
 * The three-direction directional distribution
-  `G_3(p, q) = p δ_0 + q δ_{π/3} + (1 - p - q) δ_{2π/3}` (`\eqref{eq:G3pq}`) and proof that it is
+  `G_3(p, q) = p δ_0 + q δ_{π/3} + (1 - p - q) δ_{2π/3}` (Eq. (2)) and proof that it is
   a non-degenerate probability measure on `[0, π)` for `0 < p`, `0 < q`, `p + q < 1`.
 * Exact directional intersection intensities `λ(0) = (√3 / 2)(1 - p)`,
   `λ(π / 3) = (√3 / 2)(1 - q)`, `λ(2π / 3) = (√3 / 2)(p + q)` and joint intersection intensity
   `λ = √3 (p + q - p² - q² - p q)`.
 * Equilateral regularity (`z₁ = z₂ = z₃`) and weighted perimeter intensity `√3` for both
-  admissible triangle configurations `(0, π / 3, -π / 3)` and `(π / 3, 2π / 3, 0)` in Figure 3
-  (`\label{fig:2DreieckeG3}`).
+  admissible triangle configurations `(0, π / 3, -π / 3)` and `(π / 3, 2π / 3, 0)` in Figure 7.
 * Exact triangle probability formula
   `p_3(G_3(p, q)) = 2 p q (1 - p - q) / (p + q - p² - q² - p q)` (`triangleProb_threeDir`) for
   the unified `triangleProb (threeDirMeasure p q)` and its unique global maximum `2 / 9` at
@@ -39,43 +37,41 @@ under standard Lean axioms:
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.14121».threeDirMeasure`,
-  `Papers.«arxiv-2209.14121».isProbabilityMeasure_threeDirMeasure`,
-  `Papers.«arxiv-2209.14121».nonDegenerate_threeDirMeasure`: the discrete three-direction
+* `Papers.arxiv_2209_14121.threeDirMeasure`,
+  `Papers.arxiv_2209_14121.isProbabilityMeasure_threeDirMeasure`,
+  `Papers.arxiv_2209_14121.nonDegenerate_threeDirMeasure`: the discrete three-direction
   distribution `G_3(p, q)` and verification that it is a non-degenerate probability measure.
-* `Papers.«arxiv-2209.14121».directionalIntensity_threeDir_zero`,
-  `Papers.«arxiv-2209.14121».directionalIntensity_threeDir_pi_div_three`,
-  `Papers.«arxiv-2209.14121».directionalIntensity_threeDir_two_pi_div_three`,
-  `Papers.«arxiv-2209.14121».jointIntersectionIntensity_threeDir`,
-  `Papers.«arxiv-2209.14121».threeDir_denom_pos`: exact directional and total intersection
+* `Papers.arxiv_2209_14121.directionalIntensity_threeDir_zero`,
+  `Papers.arxiv_2209_14121.directionalIntensity_threeDir_pi_div_three`,
+  `Papers.arxiv_2209_14121.directionalIntensity_threeDir_two_pi_div_three`,
+  `Papers.arxiv_2209_14121.jointIntersectionIntensity_threeDir`,
+  `Papers.arxiv_2209_14121.threeDir_denom_pos`: exact directional and total intersection
   intensities and positivity of the denominator.
-* `Papers.«arxiv-2209.14121».sideLength₂_equilateral_threeDir`,
-  `Papers.«arxiv-2209.14121».sideLength₃_equilateral_threeDir`,
-  `Papers.«arxiv-2209.14121».unitTriangleWeightedPerimeter_threeDir_case1`,
-  `Papers.«arxiv-2209.14121».weightedPerimeter_threeDir_case2`: equilateral side-length
+* `Papers.arxiv_2209_14121.sideLength₂_equilateral_threeDir`,
+  `Papers.arxiv_2209_14121.sideLength₃_equilateral_threeDir`,
+  `Papers.arxiv_2209_14121.unitTriangleWeightedPerimeter_threeDir_case1`,
+  `Papers.arxiv_2209_14121.weightedPerimeter_threeDir_case2`: equilateral side-length
   identities and weighted perimeter intensity `√3` for both admissible triangle configurations.
-* `Papers.«arxiv-2209.14121».triangleProb_threeDir`,
-  `Papers.«arxiv-2209.14121».triangleProb_threeDir_one_third`,
-  `Papers.«arxiv-2209.14121».triangleProb_threeDir_le_two_ninths`,
-  `Papers.«arxiv-2209.14121».triangleProb_threeDir_eq_two_ninths_iff`: Theorem 1 stated directly
+* `Papers.arxiv_2209_14121.triangleProb_threeDir`,
+  `Papers.arxiv_2209_14121.triangleProb_threeDir_one_third`,
+  `Papers.arxiv_2209_14121.triangleProb_threeDir_le_two_ninths`,
+  `Papers.arxiv_2209_14121.triangleProb_threeDir_eq_two_ninths_iff`: Theorem 1 stated directly
   on `triangleProb (threeDirMeasure p q)`.
 
 ## Source correspondence
 
-* `\eqref{eq:G3pq}` (`Triangles_Final.tex:340-343`): `threeDirMeasure`,
+* Eq. (2) (`Triangles_Final.tex:340-343`): `threeDirMeasure`,
   `isProbabilityMeasure_threeDirMeasure`, `nonDegenerate_threeDirMeasure`.
-* Section 4.1 (`\label{sec:proof3rich}`, `Triangles_Final.tex:723-845`) and Figure 3
-  (`\label{fig:2DreieckeG3}`): `directionalIntensity_threeDir_zero`,
-  `directionalIntensity_threeDir_pi_div_three`,
+* Section 4.1 (`Triangles_Final.tex:723-845`) and Figure 7:
+  `directionalIntensity_threeDir_zero`, `directionalIntensity_threeDir_pi_div_three`,
   `directionalIntensity_threeDir_two_pi_div_three`, `jointIntersectionIntensity_threeDir`,
   `sideLength₂_equilateral_threeDir`, `sideLength₃_equilateral_threeDir`,
   `unitTriangleWeightedPerimeter_threeDir_case1`, `weightedPerimeter_threeDir_case2`.
-* Theorem 1 (`\label{thm:3richtungen}`, `Triangles_Final.tex:348-357`) of
-  `Triangles_Final.tex` (`arXiv:2209.14121`):
+* Theorem 1 (`Triangles_Final.tex:348-357`) of `Triangles_Final.tex` (`arXiv:2209.14121`):
   `triangleProb_threeDir`, `triangleProb_threeDir_one_third`,
   `triangleProb_threeDir_le_two_ninths`, `triangleProb_threeDir_eq_two_ninths_iff` (evaluated on
   `triangleProb` and `periodicDirectionalMeasure` from
-  `Papers.«arxiv-2209.14121».TypicalTriangle`).
+  `Papers.arxiv_2209_14121.TypicalTriangle`).
 
 ## Implementation notes
 
@@ -84,7 +80,7 @@ under standard Lean axioms:
   at `Triangles_Final.tex:832`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,8 +92,8 @@ namespace Papers.arxiv_2209_14121
 /-! ### The three-direction distribution `G_3(p, q)` -/
 
 /-- Three-direction distribution `G_3(p, q) = p δ_0 + q δ_{π/3} + (1 - p - q) δ_{2π/3}` on
-`[0, π)` (`\eqref{eq:G3pq}`). -/
-def threeDirMeasure (p q : ℝ) : Measure ℝ :=
+`[0, π)` (Eq. (2)). -/
+@[expose] def threeDirMeasure (p q : ℝ) : Measure ℝ :=
   ENNReal.ofReal p • Measure.dirac 0 +
     ENNReal.ofReal q • Measure.dirac (Real.pi / 3) +
     ENNReal.ofReal (1 - p - q) • Measure.dirac (2 * Real.pi / 3)
@@ -114,6 +110,15 @@ lemma threeDirMeasure_apply (p q : ℝ) (s : Set ℝ) :
         ENNReal.ofReal q * Measure.dirac (Real.pi / 3) s +
         ENNReal.ofReal (1 - p - q) * Measure.dirac (2 * Real.pi / 3) s := by
   simp [threeDirMeasure, add_apply, smul_apply, smul_eq_mul]
+
+instance instIsFiniteMeasureThreeDirMeasure (p q : ℝ) :
+    IsFiniteMeasure (threeDirMeasure p q) := by
+  refine ⟨?_⟩
+  rw [threeDirMeasure_apply]
+  simp only [Measure.dirac_apply' _ MeasurableSet.univ, mem_univ, indicator_of_mem, Pi.one_apply,
+    mul_one]
+  exact ENNReal.add_lt_top.mpr
+    ⟨ENNReal.add_lt_top.mpr ⟨ENNReal.ofReal_lt_top, ENNReal.ofReal_lt_top⟩, ENNReal.ofReal_lt_top⟩
 
 /-- `G_3(p, q)` is a probability measure whenever `0 < p`, `0 < q`, and `p + q < 1`. -/
 theorem isProbabilityMeasure_threeDirMeasure {p q : ℝ} (hp : 0 < p) (hq : 0 < q)
@@ -503,7 +508,7 @@ private lemma threeDir_case2_integrand {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hp
   field_simp
   norm_num
 
-/-- **Theorem 1, part 1 (`\label{thm:3richtungen}`)**: for `0 < p`, `0 < q`, `p + q < 1`,
+/-- **Theorem 1, part 1**: for `0 < p`, `0 < q`, `p + q < 1`,
 `p_3(G_3(p, q)) = 2 p q (1 - p - q) / (p + q - p² - q² - p q)` (`Triangles_Final.tex:351`). -/
 theorem triangleProb_threeDir {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p + q < 1) :
     triangleProb (threeDirMeasure p q) =
@@ -516,7 +521,7 @@ theorem triangleProb_threeDir {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p + q
   have h0_mem : (0 : ℝ) ∈ Ico (0 : ℝ) Real.pi := ⟨le_rfl, hpi⟩
   have h1_mem : Real.pi / 3 ∈ Ico (0 : ℝ) Real.pi := ⟨by linarith, by linarith⟩
   have h2_mem : 2 * Real.pi / 3 ∈ Ico (0 : ℝ) Real.pi := ⟨by linarith, by linarith⟩
-  rw [triangleProb_def]
+  rw [triangleProb_eq_integral (nonDegenerate_threeDirMeasure hp hq hpq), triangleProbIntegral_def]
   rw [setIntegral_threeDirMeasure hp0 hq0 hpq0 _ measurableSet_Ico]
   simp only [h0_mem, h1_mem, h2_mem, ↓reduceIte]
   rw [setIntegral_threeDirMeasure hp0 hq0 hpq0 _ measurableSet_Ico,
@@ -581,7 +586,7 @@ theorem triangleProb_threeDir {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hpq : p + q
   ring
 
 /-- Value `p_3(G_3(1 / 3, 1 / 3)) = 2 / 9` at the symmetric three-direction distribution
-(`\label{thm:3richtungen}`, `Triangles_Final.tex:355`). -/
+(Theorem 1, `Triangles_Final.tex:355`). -/
 theorem triangleProb_threeDir_one_third :
     triangleProb (threeDirMeasure (1 / 3) (1 / 3)) = 2 / 9 := by
   rw [triangleProb_threeDir (by norm_num) (by norm_num) (by norm_num)]
@@ -593,7 +598,7 @@ private lemma threeDir_max_identity (p q : ℝ) :
         (1 - p - q) * (p - q) ^ 2 := by
   ring
 
-/-- **Theorem 1, part 2 (upper bound, `\label{thm:3richtungen}`)**:
+/-- **Theorem 1, part 2 (upper bound)**:
 `p_3(G_3(p, q)) ≤ 2 / 9` for all `0 < p`, `0 < q`, `p + q < 1` (`Triangles_Final.tex:353-355`). -/
 theorem triangleProb_threeDir_le_two_ninths {p q : ℝ} (hp : 0 < p) (hq : 0 < q)
     (hpq : p + q < 1) :
@@ -608,7 +613,7 @@ theorem triangleProb_threeDir_le_two_ninths {p q : ℝ} (hp : 0 < p) (hq : 0 < q
   have hsq3 : 0 ≤ (1 - p - q) * (p - q) ^ 2 := mul_nonneg hr.le (sq_nonneg _)
   linarith
 
-/-- **Theorem 1, part 2 (uniqueness of maximum, `\label{thm:3richtungen}`)**:
+/-- **Theorem 1, part 2 (uniqueness of maximum)**:
 for `0 < p`, `0 < q`, `p + q < 1`, `p_3(G_3(p, q)) = 2 / 9` if and only if `p = 1 / 3` and
 `q = 1 / 3` (`Triangles_Final.tex:353-355`). -/
 theorem triangleProb_threeDir_eq_two_ninths_iff {p q : ℝ} (hp : 0 < p) (hq : 0 < q)

@@ -92,6 +92,7 @@ namespace Papers.arxiv_2204_11941
 
 /-- Extinction probability $E(t) = F_A(0, 0, t)$ by time $t$ in the supercritical $B$-cell regime
 ($p < q$, Theorem 2(c)). -/
+@[nolint defsWithUnderscore]
 def supercriticalBExtinctionProb (P : StemCellParams) (t : ℝ) : ℂ :=
   noncriticalBFA P 0 0 t
 
@@ -102,6 +103,7 @@ theorem supercriticalBExtinctionProb_def (P : StemCellParams) (t : ℝ) :
 /-- Limiting large-time extinction probability
 $\frac{1}{2(1 - \alpha)^2}\bigl(1 - \frac{2\alpha(1 - \alpha)p^2}{q^2} -
 \frac{\sqrt{q^2 - 4\alpha(1 - \alpha)p^2}}{q}\bigr)$ in Theorem 2(c). -/
+@[nolint defsWithUnderscore]
 def supercriticalBExtinctionLimit (P : StemCellParams) : ℝ :=
   (1 / (2 * (1 - P.alpha) ^ 2)) *
     (1 - 2 * P.alpha * (1 - P.alpha) * P.p ^ 2 / P.q ^ 2 -
@@ -116,6 +118,7 @@ theorem supercriticalBExtinctionLimit_def (P : StemCellParams) :
 
 /-- Real-valued parameter $\theta_1 = \mu \sqrt{q^2 - 4\alpha(1 - \alpha)p^2} / q$ in the
 supercritical $B$-cell regime ($p < q$). -/
+@[nolint defsWithUnderscore]
 def noncriticalBTheta1Real (P : StemCellParams) : ℝ :=
   noncriticalBMu P * Real.sqrt (P.q ^ 2 - 4 * P.alpha * (1 - P.alpha) * P.p ^ 2) / P.q
 

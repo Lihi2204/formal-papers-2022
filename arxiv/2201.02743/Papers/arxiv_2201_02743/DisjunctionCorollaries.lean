@@ -65,26 +65,30 @@ Regions for Combinations of Excursion Sets in Image Analysis"* (`arXiv:2201.0274
 
 ## Source correspondence
 
-* Example 2.2 & Corollary 2.2 (, lines 258–277 of `JASA-template.tex`):
+* Example 2.2 & Corollary 2.2 (`JASA-template.tex:258-277`):
   `signedDisjExcursionSet`,
   `signedDisjExcursionSet_eq_signedSet_signedConjExcursionSet_of_regularity`,
   `disjBoundarySegment`, `disjLowerConfRegion`, `disjUpperConfRegion`, `disjBoundaryMaxStat`,
   `tendsto_prob_disjConfRegion_inclusion`.
-* Section 6 Discussion (line 401 of `JASA-template.tex`):
+* Section 6 Discussion (`JASA-template.tex:401`):
   `naiveIntersection_inclusion_of_forall`, `naiveIntersection_coverage_mem_Icc`.
 
 ## Formalization notes
 
-* In **Corollary 2.1 (, line 250)** of `arXiv:2201.02743v1`, the printed formulas
+* In **Corollary 2.1 (`JASA-template.tex:250`)** of `arXiv:2201.02743v1`, the printed formulas
   omit the factor $\delta_i$ on $\pm a$ inside the set comprehension (`literalCorr1Lower`,
   `literalCorr1Upper`); see `Papers.arxiv_2201_02743.Corollaries` for the sign-consistent
   regions and `Papers.arxiv_2201_02743.NonVacuity` for the standing-hypothesis counterexample.
-* In **Corollary 2.2 (, line 273)** of `arXiv:2201.02743v1`, the printed formulas
+* In **Corollary 2.2 (`JASA-template.tex:273`)** of `arXiv:2201.02743v1`, the printed formulas
   write the inner exponent as $\delta_i$ instead of $-\delta_i$ (`literalCorr2Lower`,
   `literalCorr2Upper`); `disjLowerConfRegion` and `disjUpperConfRegion` use the inner exponent
   $-\delta_i$ required by the De Morgan duality $\mathcal{G}_c(\delta) =
   (\mathcal{F}_c(-\delta))^{-1}$.
   See `Papers.arxiv_2201_02743.NonVacuity` for the standing-hypothesis counterexample.
+* `Corollary2Proof` assumes `[CompactSpace S]` (`JASA-template.tex:97`) and
+  `tendsto_prob_disjConfRegion_inclusion` makes explicit
+  `hcont_a : P' {ω' | H_δ^disj(G ω') = a} = 0` (`JASA-template.tex:271-277`); the unconditional
+  Portmanteau sandwich `prob_disj_lt_le_liminf_and_limsup_le_prob_le` is proved without `hcont_a`.
 -/
 
 public section
@@ -176,7 +180,7 @@ theorem mem_disjConfInclusionSet_iff {μ σ : ι → S → ℝ} {c τ a : ℝ} {
       disjFieldLowerConfRegion μ σ c τ a δ f ⊆ signedDisjExcursionSet μ c δ ∧
         signedDisjExcursionSet μ c δ ⊆ disjFieldUpperConfRegion μ σ c τ a δ f := Iff.rfl
 
-/-- The disjunction boundary maximum statistic of Corollary 2.2 (, line 275):
+/-- The disjunction boundary maximum statistic of Corollary 2.2 (`JASA-template.tex:275`):
 $$H_\delta^{\mathrm{disj}}(G) = \max_{\alpha \in \mathcal{P}^+(\mathcal{M})}
   \left(\sup_{s \in \partial^\alpha \mathcal{G}_c(\delta)}
     \left|\min_{i \in \alpha} (-\delta_i G^i(s))\right|\right).$$ -/
@@ -239,22 +243,15 @@ theorem signedDisjExcursionSet_eq_signedSet_signedConjExcursionSet_of_regularity
           signedField_neg_one μ c (-δ) (i := i) (by simp [h1]) s
         have hμ_eq : μ i s = c := by linarith
         have hs_lvl : s ∈ conjLevelSet (signedField μ c (-δ)) c :=
-          ⟨mem_conjExcursionSet_iff.1 hsF, ⟨i, by linarith⟩⟩
-        obtain ⟨U, hU_open, hU_level, hUS, ⟨gExt, hgExt⟩, _⟩ := hreg.exists_c1_nhds
-        have hsU : (s : EuclideanSpace ℝ (Fin N)) ∈ U := hU_level ⟨s, hs_lvl, rfl⟩
-        have hs0 : stdField (signedField μ c (-δ)) σ c i s = 0 := by
-          rw [stdField_def, hneg_eq, hμ_eq]; ring
+          mem_conjLevelSet_iff.2 ⟨mem_conjExcursionSet_iff.1 hsF, ⟨i, by linarith⟩⟩
         refine Metric.mem_closure_iff.2 fun r hr ↦ ?_
-        obtain ⟨_, ⟨z, hz_ball, hz_neg⟩⟩ :=
-          exists_pos_and_neg_in_ball_of_fderiv_ne_zero hU_open hUS (hgExt i).2.1 hsU
-            ((hgExt i).2.2 _ hsU) hs0 hr
-        refine ⟨z, ?_, Metric.mem_ball'.1 hz_ball⟩
-        rw [hFc]
-        refine mem_iUnion.2 ⟨i, ?_⟩
-        rw [stdField_def, div_neg_iff] at hz_neg
-        rcases hz_neg with ⟨_, hneg⟩ | ⟨hneg, _⟩
-        · exact False.elim ((hσ i z).not_gt hneg)
-        · exact sub_neg.1 hneg
+        set α := activeIndices (signedField μ c (-δ)) c s
+        obtain ⟨z, hz_ball, hz_ext⟩ := hreg.ball_inter_exteriorRegion_nonempty
+          α (activeIndices_mem_nonemptyPowerset hs_lvl) s
+          (mem_boundarySegment_activeIndices hs_lvl) r hr
+        exact ⟨z, exteriorRegion_subset_compl_conjExcursionSet
+          (mem_nonemptyPowerset_iff.1 (activeIndices_mem_nonemptyPowerset hs_lvl)) hz_ext,
+          Metric.mem_ball'.1 hz_ball⟩
       · exact subset_closure hsF
     · rw [hneg1, signedSet_neg_one] at hi
       refine closure_mono ?_ hi
@@ -410,7 +407,7 @@ private lemma eventually_disjoint_ball_disjConfInclusionSet_of_gt {Ω' : Type*} 
     simpa only [disjFieldLowerConfRegion, signedSet_neg_one, hG_cl] using hinc.1
   have h2 : closure Fᶜ ⊆ closure U_plusᶜ := by
     simpa only [disjFieldUpperConfRegion, signedSet_neg_one, hG_cl] using hinc.2
-  refine Set.disjoint_left.1 (hN₀ n hn) (hmap f hf) ⟨?_, ?_⟩
+  refine Set.disjoint_left.1 (hN₀ n hn) (hmap f hf) (mem_confInclusionSet_iff.2 ⟨?_, ?_⟩)
   · -- Prove fieldConfRegion ... a₂ (signedCtsField (-δ) f) ⊆ F
     set W : Set S :=
       ⋂ i : ι, {z : S | a₁ < (τ n)⁻¹ * stdField (signedField μ c (-δ)) σ c i z +
@@ -422,12 +419,12 @@ private lemma eventually_disjoint_ball_disjConfInclusionSet_of_gt {Ω' : Type*} 
     have hW_sub_U : W ⊆ U_plus := by
       intro z hz
       have hmem : z ∈ fieldConfRegion (signedField μ c (-δ)) σ c (τ n) a₁
-          (signedCtsField (-δ) f) := fun i ↦ (mem_iInter.1 hz i).le
+          (signedCtsField (-δ) f) := mem_fieldConfRegion_iff.2 fun i ↦ (mem_iInter.1 hz i).le
       exact fieldConfRegion_subset_signedFieldLowerConfRegion hnegδ ha_a₁ f hmem
     have hW_disj : Disjoint W (closure U_plusᶜ) :=
       (Set.disjoint_compl_right_iff_subset.2 hW_sub_U).closure_right hW_open
     intro s hs
-    have hsW : s ∈ W := mem_iInter.2 fun i ↦ ha₁_a₂.trans_le (hs i)
+    have hsW : s ∈ W := mem_iInter.2 fun i ↦ ha₁_a₂.trans_le (mem_fieldConfRegion_iff.1 hs i)
     by_contra hsF
     exact Set.disjoint_left.1 hW_disj hsW (h2 (subset_closure hsF))
   · -- Prove F ⊆ fieldConfRegion ... (-a₂) (signedCtsField (-δ) f)
@@ -522,7 +519,8 @@ theorem prob_disj_lt_le_liminf_and_limsup_le_prob_le {Ω' : Type*} {Ω : ℕ →
   rw [h_minus_eq, h_plus_eq, Filter.liminf_congr h_prob_eq, Filter.limsup_congr h_prob_eq] at hsand
   exact hsand
 
-/-- **Corollary 2.2 (, repaired inner exponent $-\delta_i$ and threshold signs).**
+/-- **Corollary 2.2 (`JASA-template.tex:271-277`, repaired inner exponent $-\delta_i$ and threshold
+signs).**
 Under Assumptions 2.2.1–2.2.3 on the $(-\delta)$-reflected system, for any threshold $a \geq 0$
 with $\mathbb{P}[H_\delta^{\mathrm{disj}} = a] = 0$,
 $$\lim_{n \to \infty}

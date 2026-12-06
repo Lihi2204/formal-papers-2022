@@ -213,7 +213,7 @@ def smulSubstructure (g : StateMapping M) (N : Substructure M) : Substructure M 
   states_subset := by
     rintro _ ⟨s, hs, rfl⟩
     exact (g.mem_states_iff s).2 (N.states_subset hs)
-  rel := fun s t ↦ N.rel (g⁻¹ s) (g⁻¹ t)
+  edges := { p | N.rel (g⁻¹ p.1) (g⁻¹ p.2) }
   rel_subset := fun s t hr ↦ by
     have h := N.rel_subset hr
     have h' := (g.rel_iff (g⁻¹ s) (g⁻¹ t)).2 h
@@ -235,8 +235,8 @@ instance instMulActionSubstructure : MulAction (StateMapping M) (Substructure M)
     · ext s
       change (∃ x ∈ N.states, (1 : StateMapping M) x = s) ↔ s ∈ N.states
       simp [one_apply]
-    · funext s t
-      change N.rel ((1 : StateMapping M)⁻¹ s) ((1 : StateMapping M)⁻¹ t) = N.rel s t
+    · ext ⟨s, t⟩
+      change N.rel ((1 : StateMapping M)⁻¹ s) ((1 : StateMapping M)⁻¹ t) ↔ N.rel s t
       simp
   mul_smul g h N := by
     apply Substructure.ext
@@ -247,19 +247,19 @@ instance instMulActionSubstructure : MulAction (StateMapping M) (Substructure M)
         exact ⟨h x, ⟨x, hx, rfl⟩, (mul_apply g h x).symm⟩
       · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
         exact ⟨x, hx, mul_apply g h x⟩
-    · funext s t
-      change N.rel ((g * h)⁻¹ s) ((g * h)⁻¹ t) = N.rel (h⁻¹ (g⁻¹ s)) (h⁻¹ (g⁻¹ t))
+    · ext ⟨s, t⟩
+      change N.rel ((g * h)⁻¹ s) ((g * h)⁻¹ t) ↔ N.rel (h⁻¹ (g⁻¹ s)) (h⁻¹ (g⁻¹ t))
       rw [mul_inv_rev, mul_apply, mul_apply]
 
 @[simp] theorem smulSubstructure_states (g : StateMapping M) (N : Substructure M) :
     (g • N).states = g '' N.states := by rfl
 
 theorem smulSubstructure_rel_iff (g : StateMapping M) (N : Substructure M) (s t : U) :
-    (g • N).rel s t ↔ N.rel (g⁻¹ s) (g⁻¹ t) := Iff.rfl
+    (g • N).rel s t ↔ N.rel (g⁻¹ s) (g⁻¹ t) := by rfl
 
 theorem smulSubstructure_rel_apply_iff (g : StateMapping M) (N : Substructure M) (s t : U) :
     (g • N).rel (g s) (g t) ↔ N.rel s t := by
-  simp [smulSubstructure_rel_iff]
+  simp [smulSubstructure_rel_iff g N]
 
 theorem smulSubstructure_mono (g : StateMapping M) {N₁ N₂ : Substructure M} (h : N₁ ≤ N₂) :
     g • N₁ ≤ g • N₂ :=
@@ -587,7 +587,7 @@ def quotient : KripkeStructure U AP where
   init := ϑ '' M.init
   init_subset := Set.image_mono M.init_subset
   init_nonempty := M.init_nonempty.image ϑ
-  rel := fun q₁ q₂ ↦ ∃ s t, M.rel s t ∧ ϑ s = q₁ ∧ ϑ t = q₂
+  edges := { p | ∃ s t, M.rel s t ∧ ϑ s = p.1 ∧ ϑ t = p.2 }
   rel_left := fun _ _ ⟨s, _, hr, hs, _⟩ ↦ ⟨s, M.rel_left hr, hs⟩
   rel_right := fun _ _ ⟨_, t, hr, _, ht⟩ ↦ ⟨t, M.rel_right hr, ht⟩
   label := fun s ↦ { p | s ∈ ϑ '' M.states ∧ p ∈ M.label s }
@@ -603,8 +603,7 @@ def quotient : KripkeStructure U AP where
 @[simp] theorem quotient_init : (M.quotient G ϑ).init = ϑ '' M.init := by rfl
 
 theorem quotient_rel_iff (q₁ q₂ : U) :
-    (M.quotient G ϑ).rel q₁ q₂ ↔ ∃ s t, M.rel s t ∧ ϑ s = q₁ ∧ ϑ t = q₂ :=
-  Iff.rfl
+    (M.quotient G ϑ).rel q₁ q₂ ↔ ∃ s t, M.rel s t ∧ ϑ s = q₁ ∧ ϑ t = q₂ := by rfl
 
 theorem quotient_label_of_mem {q : U} (hq : q ∈ (M.quotient G ϑ).states) :
     (M.quotient G ϑ).label q = M.label q := by

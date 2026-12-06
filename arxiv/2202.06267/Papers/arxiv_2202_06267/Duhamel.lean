@@ -171,6 +171,7 @@ theorem IsImpulsiveClassicalSolutionNonlocal.isImpulsiveMildSolutionNonlocal
 
 /-- Explicit trajectory-tracking control `W₁(τ) = u'(τ) - A u(τ) - F(τ, u(τ))` on the
 `F`-active subintervals `[s k, t (k + 1)]` (`k ≤ p`). -/
+@[nolint defsWithUnderscore]
 def feedbackControl₁ (S : StronglyContinuousSemigroup X) (F : ℝ → X → X)
     (p : ℕ) (s t : ℕ → ℝ) (u : ℝ → X) (τ : ℝ) : X := by
   classical
@@ -184,6 +185,7 @@ def feedbackControl₁ (S : StronglyContinuousSemigroup X) (F : ℝ → X → X)
 
 /-- Explicit trajectory-tracking control `W₂(τ) = u'(τ) - A u(τ) - G(τ, u(τ))` on the
 `G`-active subintervals `[t k, s k]` (`1 ≤ k ≤ p`). -/
+@[nolint defsWithUnderscore]
 def feedbackControl₂ (S : StronglyContinuousSemigroup X) (G : ℝ → X → X)
     (p : ℕ) (s t : ℕ → ℝ) (u : ℝ → X) (τ : ℝ) : X := by
   classical

@@ -23,10 +23,9 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 5 of Idir Sadani's *"Stability of a new generalized reciprocal type
 functional equation"* (`arXiv:2206.03561`): both item 1 (`main.tex` line 629), showing that the
-paper's equation `(\ref{eq0})` specializes at `l = 2, 4, 7, 8` to the quadratic `(\ref{reci2})`,
-quartic `(\ref{reci5})`, corrected septic `(\ref{reci6})`, and octic `(\ref{reci7})` equations,
-and item 2 (`main.tex` lines 630–632), formalizing the concluding generalized functional equation
-`(\ref{eqnp})`.
+paper's Eq. (1.10) specializes at `l = 2, 4, 7, 8` to the quadratic Eq. (1.2), quartic Eq. (1.5),
+corrected septic Eq. (1.6), and octic Eq. (1.8) equations, and item 2 (`main.tex` lines 630–632),
+formalizing the concluding generalized functional Eq. (5.1).
 
 ## Main declarations
 
@@ -35,10 +34,10 @@ and item 2 (`main.tex` lines 630–632), formalizing the concluding generalized 
   `Papers.arxiv_2206_03561.eq0_l7_eq_reci6_corrected`,
   `Papers.arxiv_2206_03561.eq0_l8_eq_reci7`:
   explicit algebraic specializations of `diffOpReal l` at `l = 2, 4, 7, 8` matching Section 1
-  equations `(\ref{reci2})`, `(\ref{reci5})`, corrected `(\ref{reci6})`, and `(\ref{reci7})`.
+  equations Eq. (1.2), Eq. (1.5), corrected Eq. (1.6), and Eq. (1.8).
 - `Papers.arxiv_2206_03561.counterexample_sec1_reci6_typo`:
   verifies that `S(x) = 1 / x^7` satisfies `IsReciprocalEqReal 7 S`, while the misprinted
-  `128 S(x)` term in `(\ref{reci6})` (`main.tex` line 107) disagrees with `S(2x + y) + S(2x - y)`
+  `128 S(x)` term in Eq. (1.6) (`main.tex` line 107) disagrees with `S(2x + y) + S(2x - y)`
   on valid non-singular inputs.
 - `Papers.arxiv_2206_03561.diffOpSec5`:
   difference operator `f(2x + y) + f(x + 2y) - N_n(x, y) / D_n(x, y)^n` for the Section 5
@@ -59,27 +58,27 @@ and item 2 (`main.tex` lines 630–632), formalizing the concluding generalized 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2206.03561`):
-  - Section 1, Eq. `(\ref{reci6})` (line 107) and Section 5, item 1 (line 629):
+  - Section 1, Eq. (1.6) (line 107) and Section 5, item 1 (line 629):
     `eq0_l2_eq_reci2`, `eq0_l4_eq_reci5`, `eq0_l7_eq_reci6_corrected`, `eq0_l8_eq_reci7`,
     `counterexample_sec1_reci6_typo`.
-  - Section 5, item 2, Eq. `(\ref{eqnp})` (lines 630–632): `diffOpSec5`, `IsReciprocalEqSec5`,
+  - Section 5, item 2, Eq. (5.1) (lines 630–632): `diffOpSec5`, `IsReciprocalEqSec5`,
     `conclusion_eqnp_solution`, `conclusion_eqnp_solution_of_odd`, `counterexample_sec5_eqnp_even`.
 
 ## Formalization notes
 
-- Section 1, Eq. `(\ref{reci6})` (`main.tex` line 107) and Section 5, item 1 (`main.tex` line 629):
-  The printed septic equation `(\ref{reci6})` writes `128 S(x)` where `(\ref{eq0})` at `l = 7`
+- Section 1, Eq. (1.6) (`main.tex` line 107) and Section 5, item 1 (`main.tex` line 629):
+  The printed septic equation Eq. (1.6) writes `128 S(x)` where Eq. (1.10) at `l = 7`
   gives `128 S(y)`. `eq0_l7_eq_reci6_corrected` states the exact specialization and
   `counterexample_sec1_reci6_typo` exhibits the discrepancy for `S(x) = 1 / x^7` on valid
   non-singular inputs.
-- Section 5, Eq. `(\ref{eqnp})` (`main.tex` lines 631–632):
+- Section 5, Eq. (5.1) (`main.tex` lines 631–632):
   For even `n ≥ 2` and `c > 0`, `f(x) = c / x^n` has principal `n`-th root `c^(1/n) / |x|`,
-  so `(\ref{eqnp})` holds for same-sign pairs `x * y > 0` (in particular on `(0, ∞)`),
+  so Eq. (5.1) holds for same-sign pairs `x * y > 0` (in particular on `(0, ∞)`),
   whereas it fails on opposite-sign pairs such as `(x, y) = (-1, 3)` for `n = 2`.
   See `## Formalization Notes` in `Papers/arxiv_2206_03561/README.md`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03561
 
@@ -88,7 +87,7 @@ namespace Papers.arxiv_2206_03561
 where `N_n(x, y) = f(x) f(y) ∑_{k=0}^n (2^(n-k) + 2^k) C(n, k) f(x)^(k/n) f(y)^((n-k)/n)`
 and `D_n(x, y) = 2 f(x)^(2/n) + 5 f(x)^(1/n) f(y)^(1/n) + 2 f(y)^(2/n)`.
 Returns `0` when any required denominator (`2x + y`, `x + 2y`, or `D_n(x, y)`) vanishes. -/
-noncomputable def diffOpSec5 (n : ℕ) (f : ℝˣ → ℝ) (x y : ℝˣ) : ℝ :=
+@[expose] noncomputable def diffOpSec5 (n : ℕ) (f : ℝˣ → ℝ) (x y : ℝˣ) : ℝ :=
   if hp : 2 * (x : ℝ) + (y : ℝ) = 0 then 0
   else if hq : (x : ℝ) + 2 * (y : ℝ) = 0 then 0
   else
@@ -145,7 +144,7 @@ theorem diffOpSec5_eq_of_ne (n : ℕ) (f : ℝˣ → ℝ) {x y : ℝˣ}
 `x + 2y ≠ 0`, and nonvanishing denominator
 `2 f(x)^(2/n) + 5 f(x)^(1/n) f(y)^(1/n) + 2 f(y)^(2/n) ≠ 0`,
 `diffOpSec5 n f x y = 0`. -/
-def IsReciprocalEqSec5 (n : ℕ) (f : ℝˣ → ℝ) : Prop :=
+@[expose] def IsReciprocalEqSec5 (n : ℕ) (f : ℝˣ → ℝ) : Prop :=
   ∀ x y : ℝˣ,
     2 * (x : ℝ) + (y : ℝ) ≠ 0 →
     (x : ℝ) + 2 * (y : ℝ) ≠ 0 →
@@ -503,7 +502,7 @@ theorem counterexample_sec5_eqnp_even {n : ℕ} (hn : 2 ≤ n) (heven : Even n)
     (div_lt_iff₀ (by positivity)).mpr (lt_mul_of_one_lt_right hc h7gt)
   linarith
 
-/-! ### Section 5 Item 1: Specializations of `(\ref{eq0})` and the `(\ref{reci6})` Typo -/
+/-! ### Section 5 Item 1: Specializations of Eq. (1.10) and the Eq. (1.6) Typo -/
 
 private theorem realRatPow_eq_sqrt_of_pos {u : ℝ} (hu : 0 < u) (p q : ℕ)
     (hpq : (p : ℝ) / (q : ℝ) = 1 / 2) :
@@ -515,8 +514,8 @@ private theorem realRatPow_eq_of_pos_of_div_eq {u : ℝ} (hu : 0 < u) (p₁ q₁
     realRatPow u p₁ q₁ = realRatPow u p₂ q₂ := by
   rw [realRatPow_of_pos hu, realRatPow_of_pos hu, hdiv]
 
-/-- Specialization of `diffOpReal 2` (`\ref{eq0}` at `l = 2`) to the quadratic reciprocal
-functional equation `(\ref{reci2})` (`main.tex` lines 83, 629). -/
+/-- Specialization of `diffOpReal 2` (Eq. (1.10) at `l = 2`) to the quadratic reciprocal
+functional Eq. (1.2) (`main.tex` lines 83, 629). -/
 theorem eq0_l2_eq_reci2 (f : ℝˣ → ℝ) {x y : ℝˣ}
     (hp : 2 * (x : ℝ) + (y : ℝ) ≠ 0) (hm : 2 * (x : ℝ) - (y : ℝ) ≠ 0) :
     diffOpReal 2 f x y =
@@ -532,8 +531,8 @@ theorem eq0_l2_eq_reci2 (f : ℝˣ → ℝ) {x y : ℝˣ}
     Nat.choose_zero_right, Nat.choose_self, Nat.cast_one]
   ring
 
-/-- Specialization of `diffOpReal 4` (`\ref{eq0}` at `l = 4`) to the quartic reciprocal
-functional equation `(\ref{reci5})` (`main.tex` lines 102, 629) for `0 < f x` and `0 < f y`. -/
+/-- Specialization of `diffOpReal 4` (Eq. (1.10) at `l = 4`) to the quartic reciprocal
+functional Eq. (1.5) (`main.tex` lines 102, 629) for `0 < f x` and `0 < f y`. -/
 theorem eq0_l4_eq_reci5 (f : ℝˣ → ℝ) {x y : ℝˣ} (hfx : 0 < f x) (hfy : 0 < f y)
     (hp : 2 * (x : ℝ) + (y : ℝ) ≠ 0) (hm : 2 * (x : ℝ) - (y : ℝ) ≠ 0) :
     diffOpReal 4 f x y =
@@ -560,7 +559,7 @@ theorem eq0_l4_eq_reci5 (f : ℝˣ → ℝ) {x y : ℝˣ} (hfx : 0 < f x) (hfy :
   push_cast
   ring
 
-/-- Specialization of `diffOpReal 7` (`\ref{eq0}` at `l = 7`) to the corrected septic
+/-- Specialization of `diffOpReal 7` (Eq. (1.10) at `l = 7`) to the corrected septic
 reciprocal functional equation (`main.tex` lines 107, 629), where the first bracketed term is
 `128 * f y` rather than `128 * f x`. -/
 theorem eq0_l7_eq_reci6_corrected (f : ℝˣ → ℝ) {x y : ℝˣ}
@@ -590,8 +589,8 @@ theorem eq0_l7_eq_reci6_corrected (f : ℝˣ → ℝ) {x y : ℝˣ}
   push_cast
   ring
 
-/-- Specialization of `diffOpReal 8` (`\ref{eq0}` at `l = 8`) to the octic reciprocal
-functional equation `(\ref{reci7})` (`main.tex` lines 110–115, 629) for `0 < f x` and
+/-- Specialization of `diffOpReal 8` (Eq. (1.10) at `l = 8`) to the octic reciprocal
+functional Eq. (1.8) (`main.tex` lines 110–115, 629) for `0 < f x` and
 `0 < f y`. -/
 theorem eq0_l8_eq_reci7 (f : ℝˣ → ℝ) {x y : ℝˣ} (hfx : 0 < f x) (hfy : 0 < f y)
     (hp : 2 * (x : ℝ) + (y : ℝ) ≠ 0) (hm : 2 * (x : ℝ) - (y : ℝ) ≠ 0) :
@@ -632,7 +631,7 @@ theorem eq0_l8_eq_reci7 (f : ℝˣ → ℝ) {x y : ℝˣ} (hfx : 0 < f x) (hfy :
   push_cast
   ring
 
-/-- Counterexample refuting the misprinted `128 S(x)` term in Section 1 Eq. `(\ref{reci6})`
+/-- Counterexample refuting the misprinted `128 S(x)` term in Section 1 Eq. (1.6)
 (`main.tex:107`): the septic reciprocal function `S(x) = 1 / x^7` satisfies
 `IsReciprocalEqReal 7 S`, yet there exist non-singular inputs `(x, y)` (witnessed by `(2, 1)`,
 where `2x + y = 5 ≠ 0`, `2x - y = 3 ≠ 0`, and `4 S(y)^(2/7) - S(x)^(2/7) = 15/4 ≠ 0`) at which

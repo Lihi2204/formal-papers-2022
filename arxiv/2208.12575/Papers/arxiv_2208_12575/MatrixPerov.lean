@@ -57,16 +57,16 @@ $\mathbb{R}^n$:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2208.12575v1`):
-  - Theorem 2.7 (`\label{1.7}`): `Papers.arxiv_2208_12575.matrix_convergence_tfae`,
+  - Theorem 2.7: `Papers.arxiv_2208_12575.matrix_convergence_tfae`,
     `Papers.arxiv_2208_12575.spectrum_map_ofReal_eq_isRoot_charpoly`,
     `Papers.arxiv_2208_12575.matrix_tendsto_zero_iff_forall_charpoly_root_norm_lt_one`.
-  - Theorem 2.8 (`\label{1.8}`): `Papers.arxiv_2208_12575.IsGeneralizedMetric`,
+  - Theorem 2.8: `Papers.arxiv_2208_12575.IsGeneralizedMetric`,
     `Papers.arxiv_2208_12575.IsCompleteGeneralizedMetric`,
     `Papers.arxiv_2208_12575.isCompleteGeneralizedMetric_iff_coneComplete`,
     `Papers.arxiv_2208_12575.perov_fixed_point`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set PaperLib
 open scoped Topology NNReal ENNReal Matrix
@@ -376,7 +376,7 @@ all $x, y, z \in X$ and $i \in \mathrm{Fin}\,n$:
 2. $d(x, y) = 0 \iff x = y$;
 3. $d(x, y) = d(y, x)$;
 4. $d(x, z)_i \le d(x, y)_i + d(y, z)_i$. -/
-def IsGeneralizedMetric {X : Type*} {n : ℕ} (d : X → X → (Fin n → ℝ)) : Prop :=
+@[expose] def IsGeneralizedMetric {X : Type*} {n : ℕ} (d : X → X → (Fin n → ℝ)) : Prop :=
   (∀ x y i, 0 ≤ d x y i) ∧ (∀ x y, d x y = 0 ↔ x = y) ∧
     (∀ x y, d x y = d y x) ∧ ∀ x y z i, d x z i ≤ d x y i + d y z i
 
@@ -395,7 +395,7 @@ lemma isGeneralizedMetric_iff {X : Type*} {n : ℕ} {d : X → X → (Fin n → 
 
 /-- A generalized metric space $(X, d)$ valued in $\mathbb{R}^n$ is *complete* if every Cauchy
 sequence $(u_k)$ in $X$ converges to some $x \in X$ in the sense that $d(u_k, x) \to 0$. -/
-def IsCompleteGeneralizedMetric {X : Type*} {n : ℕ} (d : X → X → (Fin n → ℝ)) : Prop :=
+@[expose] def IsCompleteGeneralizedMetric {X : Type*} {n : ℕ} (d : X → X → (Fin n → ℝ)) : Prop :=
   ∀ u : ℕ → X,
     (∀ ε > 0, ∃ N : ℕ, ∀ p ≥ N, ∀ q ≥ N, ∀ i, d (u p) (u q) i < ε) →
     ∃ x : X, Tendsto (fun k : ℕ ↦ d (u k) x) atTop (𝓝 0)

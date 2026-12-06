@@ -31,15 +31,24 @@ Propositions 2–3) of Takata, Senda, and Seki (`arXiv:2203.11826v1`, `main.tex:
   Definition 9(1)–(3) (`main.tex:1038-1048`).
 * `Papers.arxiv_2203_11826.IsRABisimulationInit`: initial-state-preserving RA–NFA bisimulation
   (the sharp hypothesis repair needed for Proposition 2).
-* `Papers.arxiv_2203_11826.RPDSBisimEquiv`, `RABisimEquiv`: bisimulation equivalence
-  (Definition 9, `main.tex:1050-1053`).
+* `Papers.arxiv_2203_11826.RPDSBisimEquiv`, `RABisimEquiv`: pointed bisimulation equivalence
+  (repaired Definition 9, `main.tex:1050-1053`).
 
 ## Main results
 
+* `Papers.arxiv_2203_11826.exists_isRPDSBisimulation_vacuous`,
+  `Papers.arxiv_2203_11826.exists_isRABisimulation_vacuous`,
+  `Papers.arxiv_2203_11826.rpdsBisimEquiv_nonvacuous_counterexample`,
+  `Papers.arxiv_2203_11826.raBisimEquiv_nonvacuous_counterexample`: witnesses that the unpointed
+  literal wording of Definition 9 (`∃ R, ...`) holds vacuously while pointed `RPDSBisimEquiv` and
+  `RABisimEquiv` are non-vacuous.
+* `Papers.arxiv_2203_11826.rpdsBisimEquiv_iff_bisimilarity`: equivalence between `RPDSBisimEquiv`
+  and `Cslib.LTS.Bisimilarity`.
 * `Papers.arxiv_2203_11826.ra_nfa_bisimulation_language_counterexample`: counterexample showing
   that literal Proposition 2 (`main.tex:1060-1066`) requires initial-state matching between `I`
   and `I'` on related pairs.
-* `Papers.arxiv_2203_11826.ra_nfa_bisimulation_language_iff`: sharp repaired Proposition 2
+* `Papers.arxiv_2203_11826.ra_nfa_bisimulation_language_iff`,
+  `Papers.arxiv_2203_11826.RABisimEquiv.language_iff`: sharp repaired Proposition 2
   (`main.tex:1060-1066`): under `IsRABisimulationInit`, `c ∈ L(A) ↔ c' ∈ L(A')` for every
   `(c, c') ∈ R`.
 * `Papers.arxiv_2203_11826.bisimulation_exists_pds_run`,
@@ -99,7 +108,7 @@ theorem isRABisimulation_iff (A : RA k Q) (A' : NFA Q' Γ)
     IsRABisimulation A A' R ↔
       IsRPDSBisimulation A.baseRPDS A'.basePDS R ∧
         ∀ c c', R c c' → (A.FreshAccepting c ↔ A'.Accepting c') :=
-  Iff.rfl
+  by rfl
 
 /-- Initial-state-preserving bisimulation relation between a fresh `k`-RA `A` and an NFA `A'`:
 adds initial-state correspondence `c.state ∈ A.init ↔ c'.state ∈ A'.init` to Definition 9(1)–(3),
@@ -114,17 +123,84 @@ theorem isRABisimulationInit_iff (A : RA k Q) (A' : NFA Q' Γ)
     IsRABisimulationInit A A' R ↔
       IsRABisimulation A A' R ∧
         ∀ c c', R c c' → (c.state ∈ A.init ↔ c'.state ∈ A'.init) :=
-  Iff.rfl
+  by rfl
 
-/-- Bisimulation equivalence between a fresh `k`-RPDS and a PDS
-(Definition 9, `main.tex:1050-1053`). -/
-def RPDSBisimEquiv (M : RPDS k P) (M' : PDS P' Γ) (D : Type*) : Prop :=
-  ∃ R : FreshRPDSConfig k P D → PDSConfig P' Γ → Prop, IsRPDSBisimulation M M' R
+/-- Pointed bisimulation equivalence between a fresh `k`-RPDS `M` at `c₀` and a PDS `M'` at
+`c₀'` (repaired Definition 9, `main.tex:1050-1053`): there exists a bisimulation relation `R`
+between `M` and `M'` relating `(c₀, c₀')`. This coincides with
+`Cslib.LTS.Bisimilarity M.toFreshLTS M'.toLTS c₀ c₀'`. -/
+def RPDSBisimEquiv (M : RPDS k P) (M' : PDS P' Γ)
+    (c₀ : FreshRPDSConfig k P D) (c₀' : PDSConfig P' Γ) : Prop :=
+  ∃ R : FreshRPDSConfig k P D → PDSConfig P' Γ → Prop,
+    IsRPDSBisimulation M M' R ∧ R c₀ c₀'
 
-/-- Bisimulation equivalence between a fresh `k`-RA and an NFA
-(Definition 9, `main.tex:1050-1053`). -/
-def RABisimEquiv (A : RA k Q) (A' : NFA Q' Γ) (D : Type*) : Prop :=
-  ∃ R : FreshRPDSConfig k Q D → PDSConfig Q' Γ → Prop, IsRABisimulation A A' R
+theorem rpdsBisimEquiv_iff (M : RPDS k P) (M' : PDS P' Γ)
+    (c₀ : FreshRPDSConfig k P D) (c₀' : PDSConfig P' Γ) :
+    RPDSBisimEquiv M M' c₀ c₀' ↔
+      ∃ R : FreshRPDSConfig k P D → PDSConfig P' Γ → Prop,
+        IsRPDSBisimulation M M' R ∧ R c₀ c₀' :=
+  by rfl
+
+/-- `RPDSBisimEquiv` coincides with `Cslib.LTS.Bisimilarity` on the induced LTSs. -/
+theorem rpdsBisimEquiv_iff_bisimilarity (M : RPDS k P) (M' : PDS P' Γ)
+    (c₀ : FreshRPDSConfig k P D) (c₀' : PDSConfig P' Γ) :
+    RPDSBisimEquiv M M' c₀ c₀' ↔ LTS.Bisimilarity M.toFreshLTS M'.toLTS c₀ c₀' :=
+  ⟨fun ⟨R, hR, h₀⟩ => ⟨R, h₀, hR⟩, fun ⟨R, h₀, hR⟩ => ⟨R, hR, h₀⟩⟩
+
+/-- Pointed bisimulation equivalence between a fresh `k`-RA `A` at `c₀` and an NFA `A'` at `c₀'`
+(repaired Definition 9, `main.tex:1050-1053`): there exists an initial-state-preserving
+bisimulation relation `R` (`IsRABisimulationInit`) between `A` and `A'` relating `(c₀, c₀')`. -/
+def RABisimEquiv (A : RA k Q) (A' : NFA Q' Γ)
+    (c₀ : FreshRPDSConfig k Q D) (c₀' : PDSConfig Q' Γ) : Prop :=
+  ∃ R : FreshRPDSConfig k Q D → PDSConfig Q' Γ → Prop,
+    IsRABisimulationInit A A' R ∧ R c₀ c₀'
+
+theorem raBisimEquiv_iff (A : RA k Q) (A' : NFA Q' Γ)
+    (c₀ : FreshRPDSConfig k Q D) (c₀' : PDSConfig Q' Γ) :
+    RABisimEquiv A A' c₀ c₀' ↔
+      ∃ R : FreshRPDSConfig k Q D → PDSConfig Q' Γ → Prop,
+        IsRABisimulationInit A A' R ∧ R c₀ c₀' :=
+  by rfl
+
+/-- The literal unpointed wording of Definition 9 (`main.tex:1050-1053`), "there is a
+bisimulation relation between them", holds vacuously for all `M` and `M'` via the empty relation
+`fun _ _ => False`. -/
+theorem exists_isRPDSBisimulation_vacuous (M : RPDS k P) (M' : PDS P' Γ) :
+    ∃ R : FreshRPDSConfig k P D → PDSConfig P' Γ → Prop, IsRPDSBisimulation M M' R :=
+  ⟨fun _ _ => False, fun _ _ h => False.elim h⟩
+
+/-- The literal unpointed wording of Definition 9 (`main.tex:1050-1053`) for an RA and NFA also
+holds vacuously for all `A` and `A'` via the empty relation `fun _ _ => False`. -/
+theorem exists_isRABisimulation_vacuous (A : RA k Q) (A' : NFA Q' Γ) :
+    ∃ R : FreshRPDSConfig k Q D → PDSConfig Q' Γ → Prop, IsRABisimulationInit A A' R :=
+  ⟨fun _ _ => False,
+    ⟨⟨fun _ _ h => False.elim h, fun _ _ h => False.elim h⟩, fun _ _ h => False.elim h⟩⟩
+
+/-- Non-vacuity of the repaired `RPDSBisimEquiv`: an RPDS ID that can take a step is not
+bisimulation-equivalent to a deadlocked PDS ID. -/
+theorem rpdsBisimEquiv_nonvacuous_counterexample :
+    ∃ (M : RPDS 2 (Fin 2)) (M' : PDS (Fin 2) (Fin 2))
+      (c₀ : FreshRPDSConfig 2 (Fin 2) ℕ) (c₀' : PDSConfig (Fin 2) (Fin 2)),
+      ¬ RPDSBisimEquiv M M' c₀ c₀' := by
+  let θ : Assignment 2 ℕ := ![1, 2]
+  let φ : RegEquivRel 2 := RegEquivRel.ofTriple θ 1 θ
+  let M : RPDS 2 (Fin 2) := ⟨{⟨0, φ, 1, .skip⟩}⟩
+  let M' : PDS (Fin 2) (Fin 2) := ⟨{⟨1, 0, 0, .pop⟩}⟩
+  let c₀ : FreshRPDSConfig 2 (Fin 2) ℕ := ⟨0, θ, [(1, θ)]⟩
+  let c₁ : FreshRPDSConfig 2 (Fin 2) ℕ := ⟨1, θ, [(1, θ)]⟩
+  let c₀' : PDSConfig (Fin 2) (Fin 2) := ⟨0, [1]⟩
+  refine ⟨M, M', c₀, c₀', ?_⟩
+  rintro ⟨R, hR, h₀⟩
+  have hstep : M.FreshStep c₀ c₁ := by
+    refine RPDS.FreshStep.mk (com := .skip) (Set.mem_singleton _)
+      (RegEquivRel.satisfies_ofTriple θ 1 θ)
+      ((frsp_iff _ _ _ _).mpr fun i => Or.inl ((memAssignment_iff _ _).mpr ⟨i, rfl⟩))
+  obtain ⟨c₁', hstep', _⟩ :=
+    ((isRPDSBisimulation_iff M M' R).mp hR).1 c₀ c₁ c₀' hstep h₀
+  change M'.Step ⟨0, [1]⟩ c₁' at hstep'
+  cases hstep' with
+  | mk hr =>
+    simp [M'] at hr
 
 end Definitions
 
@@ -208,6 +284,46 @@ theorem ra_nfa_bisimulation_language_iff {k : ℕ} {Q Q' D Γ : Type*} {A : RA k
   · rintro ⟨hinit', c₂', hsteps', hacc'⟩
     obtain ⟨c₂, hsteps, hrel₂⟩ := hR.1.1.steps_snd hsteps' hrel
     exact ⟨(hR.2 c c' hrel).mpr hinit', c₂, hsteps, (hR.1.2 c₂ c₂' hrel₂).mpr hacc'⟩
+
+/-- Pointed RA–NFA bisimulation equivalence preserves language membership at `(c, c')`
+(repaired Proposition 2, `main.tex:1060-1066`). -/
+theorem RABisimEquiv.language_iff {k : ℕ} {Q Q' D Γ : Type*} {A : RA k Q} {A' : NFA Q' Γ}
+    {c : FreshRPDSConfig k Q D} {c' : PDSConfig Q' Γ} (h : RABisimEquiv A A' c c') :
+    c ∈ A.freshLanguage ↔ c' ∈ A'.language := by
+  obtain ⟨R, hR, hrel⟩ := h
+  exact ra_nfa_bisimulation_language_iff hR hrel
+
+/-- Non-vacuity of the repaired `RABisimEquiv`: an accepting `2`-RA ID with `c.state ∈ A.init`
+is not `RABisimEquiv` to an NFA ID whose state is not initial. -/
+theorem raBisimEquiv_nonvacuous_counterexample :
+    ∃ (A : RA 2 (Fin 2)) (A' : NFA (Fin 2) (RegEquivRel 2))
+      (c : FreshRPDSConfig 2 (Fin 2) ℕ) (c' : PDSConfig (Fin 2) (RegEquivRel 2)),
+      ¬ RABisimEquiv A A' c c' := by
+  let θ : Assignment 2 ℕ := ![1, 2]
+  let φ : RegEquivRel 2 := RegEquivRel.ofTriple θ 1 θ
+  let ψ : RegAssignRel 2 := RegAssignRel.ofClassFn θ
+  let A : RA 2 (Fin 2) := ⟨{0}, {(1, ψ)}, {⟨0, φ, 1⟩}⟩
+  let A' : NFA (Fin 2) (RegEquivRel 2) := ⟨{1}, {1}, {⟨0, φ, 1⟩}⟩
+  let c : FreshRPDSConfig 2 (Fin 2) ℕ := ⟨0, θ, [(1, θ)]⟩
+  let cEnd : FreshRPDSConfig 2 (Fin 2) ℕ := ⟨1, θ, []⟩
+  let c' : PDSConfig (Fin 2) (RegEquivRel 2) := ⟨0, [φ]⟩
+  refine ⟨A, A', c, c', fun heq => ?_⟩
+  have hmem : c ∈ A.freshLanguage := by
+    rw [A.mem_freshLanguage_iff]
+    have hstep : A.FreshStep c cEnd := by
+      refine RPDS.FreshStep.mk (com := .pop)
+        ((A.mem_baseRPDS_rules_iff _).mpr ⟨rfl, Set.mem_singleton _⟩)
+        (RegEquivRel.satisfies_ofTriple θ 1 θ)
+        ((frsp_iff _ _ _ _).mpr fun i => Or.inl ((memAssignment_iff _ _).mpr ⟨i, rfl⟩))
+    refine ⟨Set.mem_singleton _, cEnd, Relation.ReflTransGen.single hstep,
+      (A.freshAccepting_iff cEnd).mpr ⟨rfl, ψ, Set.mem_singleton _, ?_⟩⟩
+    exact (RegAssignRel.satisfies_iff _ _).mpr fun i j => by
+      simp [ψ, cEnd, RegAssignRel.ofClassFn_rel]
+  have hnot : c' ∉ A'.language := by
+    rw [A'.mem_language_iff]
+    rintro ⟨hi, _⟩
+    simp [A', c'] at hi
+  exact hnot (heq.language_iff.mp hmem)
 
 /-! ### Proposition 3: Bisimulation preserves runs, valuations, and LTL satisfaction -/
 

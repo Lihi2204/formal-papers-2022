@@ -99,6 +99,7 @@ section ChannelAndParameters
 
 /-- Large-scale path-loss coefficient `l_i = (d_i / d_0) ^ (-u)` relative to reference distance
 `d_0` and path-loss exponent `u`. -/
+@[nolint defsWithUnderscore]
 def pathLoss (d0 u d : ℝ) : ℝ :=
   (d / d0) ^ (-u)
 
@@ -113,6 +114,7 @@ lemma pathLoss_pos {d0 d : ℝ} (hd0 : 0 < d0) (hd : 0 < d) (u : ℝ) :
   exact Real.rpow_pos_of_pos (div_pos hd hd0) (-u)
 
 /-- Exponential rate parameter `λ_i = (γ_{0i} * l_i)⁻¹` of the received SNR `γ_i`. -/
+@[nolint defsWithUnderscore]
 def snrRate (γ0 l : ℝ) : ℝ :=
   (γ0 * l)⁻¹
 
@@ -127,6 +129,7 @@ lemma snrRate_pos {γ0 l : ℝ} (hγ0 : 0 < γ0) (hl : 0 < l) : 0 < snrRate γ0 
 
 /-- SINR threshold `θ_i = 2 ^ (R_{i,th} / B) - 1` associated with target rate `R_{i,th}` and
 bandwidth `B`. -/
+@[nolint defsWithUnderscore]
 def sinrThreshold (B Rth : ℝ) : ℝ :=
   (2 : ℝ) ^ (Rth / B) - 1
 
@@ -155,6 +158,7 @@ theorem map_mul_expMeasure_one {c : ℝ} (hc : 0 < c) :
 
 /-- Instantaneous received SNR `γ_i = γ_{0i} * l_i * ‖h_i‖ ^ 2` at the base station from complex
 Rayleigh fading coefficient `h_i : ℂ`, reference SNR `γ_{0i}`, and path-loss factor `l_i`. -/
+@[nolint defsWithUnderscore]
 def receivedSnr (γ0 l : ℝ) (h : ℂ) : ℝ :=
   γ0 * l * ‖h‖ ^ 2
 
@@ -179,6 +183,7 @@ theorem map_snrScale_expMeasure_one {γ0 l : ℝ} (hγ0 : 0 < γ0) (hl : 0 < l) 
 
 /-- Canonical Rayleigh fading channel measure on `ℂ`: standard circularly symmetric complex
 Gaussian law `CN(0, 1)` (`ProbabilityTheory.stdComplexGaussianMeasure`). -/
+@[nolint defsWithUnderscore]
 abbrev rayleighChannelMeasure : Measure ℂ :=
   ProbabilityTheory.stdComplexGaussianMeasure
 
@@ -221,6 +226,7 @@ section CRRSMA
 /-- Complex baseband received signal at the base station for `CR-RSMA`, splitting the secondary
 user's message into `xS1` (allocated fraction `α` of `pS`) and `xS2` (allocated fraction
 `1 - α` of `pS`) alongside primary-user message `xP` and additive noise `n`. -/
+@[nolint defsWithUnderscore]
 def rsmaReceivedSignal (α lS pS : ℝ) (hS xS1 xS2 : ℂ) (lP pP : ℝ) (hP xP n : ℂ) : ℂ :=
   ↑(√(α * lS * pS)) * hS * xS1 + ↑(√((1 - α) * lS * pS)) * hS * xS2 +
     ↑(√(lP * pP)) * hP * xP + n
@@ -233,6 +239,7 @@ lemma rsmaReceivedSignal_def (α lS pS : ℝ) (hS xS1 xS2 : ℂ) (lP pP : ℝ) (
   rsmaReceivedSignal.eq_1 α lS pS hS xS1 xS2 lP pP hP xP n
 
 /-- Power allocation factor `α` for the CR-RSMA protocol. -/
+@[nolint defsWithUnderscore]
 def rsmaAlpha (θP γS γP : ℝ) : ℝ :=
   if γP / (γS + 1) ≥ θP then 0 else if γP < θP then 1 else 1 - (γP / θP - 1) / γS
 
@@ -305,6 +312,7 @@ lemma rsmaAlpha_mem_Icc {θP γS γP : ℝ} (hθP : 0 < θP) (hγS : 0 ≤ γS) 
       · rw [sub_le_self_iff]; exact div_nonneg hlo hγS_pos.le
 
 /-- Achievable PU rate in CR-RSMA (`B * log₂(1 + γP / ((1 - α) * γS + 1))`). -/
+@[nolint defsWithUnderscore]
 def puRateRSMA (B θP γS γP : ℝ) : ℝ :=
   B * Real.logb 2 (1 + γP / ((1 - rsmaAlpha θP γS γP) * γS + 1))
 
@@ -369,6 +377,7 @@ theorem puRateRSMA_eq_piecewise {B θP γS γP : ℝ} (hθP : 0 < θP) (hγS : 0
       rw [puRateRSMA_def, rsmaAlpha_eq_zero_of_ge hγS hge2, sub_zero, one_mul]
 
 /-- Achievable SU rate in CR-RSMA. -/
+@[nolint defsWithUnderscore]
 def suRateRSMA (B θP γS γP : ℝ) : ℝ :=
   B * Real.logb 2 (1 + rsmaAlpha θP γS γP * γS /
     (γP + (1 - rsmaAlpha θP γS γP) * γS + 1)) +
@@ -430,6 +439,7 @@ section CRSIC
 /-- Complex baseband received signal at the base station for `CR-SIC`, where the secondary user
 transmits a single message `xS` with power-control factor `c` alongside primary-user message
 `xP` and additive noise `n`. -/
+@[nolint defsWithUnderscore]
 def sicReceivedSignal (c lS pS : ℝ) (hS xS : ℂ) (lP pP : ℝ) (hP xP n : ℂ) : ℂ :=
   ↑(√(lP * pP)) * hP * xP + ↑(√(c * lS * pS)) * hS * xS + n
 
@@ -462,9 +472,24 @@ or the PU is decoded first (`{PU, SU}`). -/
 inductive DecodingOrder
   | suFirst
   | puFirst
-  deriving DecidableEq, Repr
+
+/-- `DecidableEq` instance for `DecodingOrder`. -/
+@[nolint defsWithUnderscore]
+instance instDecidableEqDecodingOrder : DecidableEq DecodingOrder
+  | .suFirst, .suFirst => isTrue rfl
+  | .puFirst, .puFirst => isTrue rfl
+  | .suFirst, .puFirst => isFalse (by intro h; cases h)
+  | .puFirst, .suFirst => isFalse (by intro h; cases h)
+
+/-- `Repr` instance for `DecodingOrder`. -/
+@[nolint defsWithUnderscore]
+instance instReprDecodingOrder : Repr DecodingOrder where
+  reprPrec
+    | .suFirst, _ => "Papers.arxiv_2204_05825.DecodingOrder.suFirst"
+    | .puFirst, _ => "Papers.arxiv_2204_05825.DecodingOrder.puFirst"
 
 /-- Power allocation factor `c` for the CR-SIC protocol. -/
+@[nolint defsWithUnderscore]
 def sicPowerFactor (θP γS γP : ℝ) : ℝ :=
   if θP ≤ γP ∧ γP < θP * (γS + 1) then (γP / θP - 1) / γS else 1
 
@@ -502,6 +527,7 @@ lemma sicPowerFactor_lt_one_iff {θP γS γP : ℝ} (hθP : 0 < θP) (hγS : 0 <
 
 /-- Rate-maximizing CR-SIC decoding order `F`: decode SU first if PU is at or below threshold
 `θP` or if decoding SU first yields higher SU SINR than decoding PU first with power factor `c`. -/
+@[nolint defsWithUnderscore]
 def sicDecodingOrder (θP γS γP : ℝ) : DecodingOrder :=
   if γP ≤ θP ∨ (θP < γP ∧ γS / (1 + γP) > γP / θP - 1) then .suFirst else .puFirst
 
@@ -512,6 +538,7 @@ lemma sicDecodingOrder_def (θP γS γP : ℝ) :
   sicDecodingOrder.eq_1 θP γS γP
 
 /-- Achievable SU rate in CR-SIC under an arbitrary decoding order `ord`. -/
+@[nolint defsWithUnderscore]
 def suRateSICWithOrder (B θP γS γP : ℝ) (ord : DecodingOrder) : ℝ :=
   match ord with
   | .suFirst => B * Real.logb 2 (1 + γS / (1 + γP))
@@ -526,6 +553,7 @@ lemma suRateSICWithOrder_def (B θP γS γP : ℝ) (ord : DecodingOrder) :
   unfold suRateSICWithOrder; rfl
 
 /-- Achievable SU rate in CR-SIC under the rate-maximizing decoding order `sicDecodingOrder`. -/
+@[nolint defsWithUnderscore]
 def suRateSIC (B θP γS γP : ℝ) : ℝ :=
   suRateSICWithOrder B θP γS γP (sicDecodingOrder θP γS γP)
 
@@ -535,6 +563,7 @@ lemma suRateSIC_def (B θP γS γP : ℝ) :
   suRateSIC.eq_1 B θP γS γP
 
 /-- Achievable PU rate in CR-SIC under the decoding order `sicDecodingOrder`. -/
+@[nolint defsWithUnderscore]
 def puRateSIC (B θP γS γP : ℝ) : ℝ :=
   match sicDecodingOrder θP γS γP with
   | .suFirst => B * Real.logb 2 (1 + γP)
@@ -727,6 +756,7 @@ section BaselinesAndPointwiseComparison
 
 /-- Achievable SU rate under the conventional CSI-based NOMA baseline (`CSI`), where the SU is
 always decoded first treating PU interference as noise. -/
+@[nolint defsWithUnderscore]
 def suRateCSI (B γS γP : ℝ) : ℝ :=
   B * Real.logb 2 (1 + γS / (1 + γP))
 
@@ -738,6 +768,7 @@ lemma suRateCSI_def (B γS γP : ℝ) :
 /-- Achievable SU rate under the conventional QoS-based NOMA baseline (`QoS`), where the PU is
 decoded first and the SU achieves `B * log₂(1 + γS)` when `γP > θP * (γS + 1)` and `0`
 otherwise. -/
+@[nolint defsWithUnderscore]
 def suRateQoS (B θP γS γP : ℝ) : ℝ :=
   if θP * (γS + 1) < γP then B * Real.logb 2 (1 + γS) else 0
 

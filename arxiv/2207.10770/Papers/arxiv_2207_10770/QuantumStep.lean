@@ -133,7 +133,7 @@ theorem initialState_eq_sin_cos {N : ℕ} {c : Fin N → ℝ} {s : Fin N}
   rw [initialState_eq_decomp c hsq, add_comm,
     sin_initialAngle (by linarith) h1.le, cos_initialAngle]
 
-/-- Recovering `c_i` from `θ_i` via Eq. (7) (`\label{restoreci}`, `main.tex:148,167`):
+/-- Recovering `c_i` from `θ_i` via Eq. (7) (`main.tex:148,167`):
 `sin(θ_i / (2m + 1)) = c_i`. -/
 theorem amplitude_eq_sin_finalAngle_div {N : ℕ} (m : ℕ) {c : Fin N → ℝ} {i : Fin N}
     (hlo : -1 ≤ c i) (hhi : c i ≤ 1) :
@@ -334,7 +334,7 @@ theorem inner_ket_groverIterate_pow_initialState {N : ℕ} {c : Fin N → ℝ}
     rw [← mul_pow]
     norm_num
 
-/-- Eq. (8) (`\label{succprob}`, `main.tex:155-156`):
+/-- Eq. (8) (`main.tex:155-156`):
 `P^{(j)}(succ | i) = |⟨i | (G^{(j)})^{m^{(j)}} | ψ^{(j)}⟩|² = sin² θ_i^{(j)}`. -/
 theorem stepSuccessProb_eq_sin_sq {N : ℕ} (m : ℕ) {c : Fin N → ℝ}
     (hc_nonneg : ∀ k : Fin N, 0 ≤ c k) (hc_norm : ∑ k : Fin N, c k ^ 2 = 1) (i : Fin N) :

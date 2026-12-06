@@ -72,7 +72,7 @@ essential semiring that is additively and multiplicatively idempotent, zero-sum-
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10503
 
@@ -90,14 +90,22 @@ inductive FiveSemigroup : Type
   | c
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore]
+  instDecidableEqFiveSemigroup
+  instReprFiveSemigroup
+  instReprFiveSemigroup.repr
+
 namespace FiveSemigroup
 
 /-- Zero element of `FiveSemigroup`. -/
+@[nolint defsWithUnderscore]
 instance : Zero FiveSemigroup := ⟨.zero⟩
 /-- Identity element of `FiveSemigroup`. -/
+@[nolint defsWithUnderscore]
 instance : One FiveSemigroup := ⟨.one⟩
 
 /-- Binary multiplication on `FiveSemigroup`. -/
+@[nolint defsWithUnderscore]
 def mul : FiveSemigroup → FiveSemigroup → FiveSemigroup
   | .zero, _ => .zero
   | _, .zero => .zero
@@ -114,6 +122,7 @@ def mul : FiveSemigroup → FiveSemigroup → FiveSemigroup
   | .c, .c => .c
 
 /-- Multiplication operation on `FiveSemigroup`. -/
+@[nolint defsWithUnderscore]
 instance : Mul FiveSemigroup := ⟨mul⟩
 
 /-- Zero literal `.zero` in `FiveSemigroup`. -/
@@ -125,6 +134,7 @@ instance : Mul FiveSemigroup := ⟨mul⟩
 theorem mul_def (x y : FiveSemigroup) : x * y = mul x y := rfl
 
 /-- Finite enumeration of `FiveSemigroup`. -/
+@[nolint defsWithUnderscore]
 instance : Fintype FiveSemigroup :=
   ⟨{.zero, .one, .a, .b, .c}, fun x ↦ by cases x <;> decide⟩
 
@@ -137,6 +147,7 @@ instance : Nontrivial FiveSemigroup :=
 theorem card_eq_five : Fintype.card FiveSemigroup = 5 := rfl
 
 /-- Monoid-with-zero structure on `FiveSemigroup`. -/
+@[nolint defsWithUnderscore]
 instance : MonoidWithZero FiveSemigroup where
   mul := (· * ·)
   mul_assoc x y z := by cases x <;> cases y <;> cases z <;> rfl
@@ -198,9 +209,15 @@ structure SubsetSemiring : Type where
   carrier : Finset FiveSemigroup
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore]
+  instDecidableEqSubsetSemiring
+  instDecidableEqSubsetSemiring.decEq
+  SubsetSemiring.carrier
+
 namespace SubsetSemiring
 
 /-- Equivalence between `SubsetSemiring` and `Finset FiveSemigroup`. -/
+@[nolint defsWithUnderscore]
 def equivFinset : SubsetSemiring ≃ Finset FiveSemigroup where
   toFun := SubsetSemiring.carrier
   invFun := SubsetSemiring.mk
@@ -208,16 +225,21 @@ def equivFinset : SubsetSemiring ≃ Finset FiveSemigroup where
   right_inv _ := rfl
 
 /-- Finite enumeration of `SubsetSemiring` via `Finset FiveSemigroup`. -/
+@[nolint defsWithUnderscore]
 instance : Fintype SubsetSemiring :=
   Fintype.ofEquiv (Finset FiveSemigroup) equivFinset.symm
 
 /-- Zero element `∅` of `SubsetSemiring`. -/
+@[nolint defsWithUnderscore]
 instance : Zero SubsetSemiring := ⟨⟨∅⟩⟩
 /-- Identity element `{1}` of `SubsetSemiring`. -/
+@[nolint defsWithUnderscore]
 instance : One SubsetSemiring := ⟨⟨{.one}⟩⟩
 /-- Addition on `SubsetSemiring` given by set union. -/
+@[nolint defsWithUnderscore]
 instance : Add SubsetSemiring := ⟨fun A B ↦ ⟨A.carrier ∪ B.carrier⟩⟩
 /-- Multiplication on `SubsetSemiring` given by elementwise subset product. -/
+@[nolint defsWithUnderscore]
 instance : Mul SubsetSemiring := ⟨fun A B ↦ ⟨Finset.image₂ (· * ·) A.carrier B.carrier⟩⟩
 
 /-- Underlying carrier of `0 : SubsetSemiring`. -/
@@ -236,6 +258,7 @@ instance : Nontrivial SubsetSemiring :=
   ⟨⟨0, 1, by decide⟩⟩
 
 /-- Unital semiring structure on `SubsetSemiring`. -/
+@[nolint defsWithUnderscore]
 instance : Semiring SubsetSemiring where
   add := (· + ·)
   add_assoc A B C := by ext x; simp [Finset.union_assoc]
@@ -335,7 +358,7 @@ theorem not_isMulCommutative_subsetSemiring : ¬ IsMulCommutative SubsetSemiring
 /-! ### Center and Central Essentiality -/
 
 /-- The singleton $\{c\}$ in `SubsetSemiring`. -/
-def cSingleton : SubsetSemiring := ⟨{.c}⟩
+@[expose, nolint defsWithUnderscore] def cSingleton : SubsetSemiring := ⟨{.c}⟩
 
 /-- Underlying carrier of `cSingleton`. -/
 @[simp]

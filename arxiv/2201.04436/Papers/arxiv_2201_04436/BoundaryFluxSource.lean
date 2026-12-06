@@ -65,25 +65,24 @@ flux at the fixed face $x = 0$, following Section 3 of Bollati, Natale, Semitiel
 
 ## Source correspondence
 
-- Section 1 `(1.10)` and Section 3 `\label{T}`–`\label{eclambda}`: `PDE.boundaryFluxHeatSource`,
+- Section 1 (1.13) and Section 3 (3.1)–(3.6): `PDE.boundaryFluxHeatSource`,
   `PDE.fluxSourceCoeff`, `PDE.boundaryFluxODERhs`, `PDE.isOnePhaseStefanSol_boundaryFluxSource_iff`.
-- Section 3, first `\label{ProbAux}` (`lines 364–423`), `\label{7}`, `\label{8}`, `\label{v-eta}`,
-  `\label{v-eta1}`, `\label{ec2-11}`, `\label{yprima0}`: `PDE.boundaryFluxCharFn`,
+- Section 3, Lemma 3.1 (`main.tex:364–423`) and Equations (3.7)–(3.12): `PDE.boundaryFluxCharFn`,
   `PDE.boundaryFluxPsi`, `PDE.IsReducedStefanODESol.boundaryFlux_flux_eq`,
   `PDE.IsReducedStefanODESol.boundaryFlux_derivWithin_zero`,
   `PDE.isReducedStefanODESol_boundaryFlux_iff`.
-- Section 3, second `\label{ProbAux}` (`lines 426–450`): `PDE.strictMonoOn_boundaryFluxCharFn`,
+- Section 3, Lemma 3.2 (`main.tex:426–450`): `PDE.strictMonoOn_boundaryFluxCharFn`,
   `PDE.tendsto_boundaryFluxCharFn_atTop`, `PDE.boundaryFluxLambda`,
   `PDE.existsUnique_boundaryFluxLambda`, `PDE.boundaryFluxProfile`,
   `PDE.exists_unique_boundaryFlux_functional_sol`, `PDE.contDiffOn_infty_boundaryFluxProfile_nat`,
   `PDE.not_contDiffOn_two_boundaryFluxProfile_half`.
-- Section 3 `\label{ExistenciaDirichlet}` (`lines 454–456`):
+- Section 3, Theorem 3.3 (`main.tex:454–456`):
   `PDE.isOnePhaseStefanSol_boundaryFluxProfile`, `PDE.exists_unique_boundaryFlux_stefan_sol`.
-- Section 3 `\label{2.4}` (`lines 459–466`): `PDE.boundaryFluxProfile_mem_Icc`,
+- Section 3, Remark 3.4 (`main.tex:459–466`): `PDE.boundaryFluxProfile_mem_Icc`,
   `PDE.boundaryFluxProfile_mem_Ioo`, `PDE.boundaryFlux_temp_bounds`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open MeasureTheory Filter Set Real
@@ -95,7 +94,7 @@ namespace Papers.arxiv_2201_04436.PDE
 /-- Non-classical spatially uniform heat source controlled by the right-hand spatial temperature
 derivative at the fixed face $x = 0$:
 $H_2(x, t) = \frac{\lambda_0}{\sqrt{t}} \partial_x^+ \theta(0, t)$. -/
-def boundaryFluxHeatSource (lam₀ : ℝ) (θ : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ :=
+@[expose] def boundaryFluxHeatSource (lam₀ : ℝ) (θ : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ :=
   fun _ t ↦ (lam₀ / Real.sqrt t) * derivWithin (fun ξ ↦ θ ξ t) (Set.Ici 0) 0
 theorem boundaryFluxHeatSource_def (lam₀ : ℝ) (θ : ℝ → ℝ → ℝ) (x t : ℝ) :
     boundaryFluxHeatSource lam₀ θ x t =
@@ -114,7 +113,7 @@ theorem boundaryFluxHeatSource_of_differentiableAt {lam₀ : ℝ} {θ : ℝ → 
     hd.hasDerivAt.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ici 0)]
 
 /-- Dimensionless boundary-flux heat-source coefficient $A = \frac{2 \lambda_0}{\rho c_0 a}$. -/
-def fluxSourceCoeff (lam₀ ρ c₀ a : ℝ) : ℝ := 2 * lam₀ / (ρ * c₀ * a)
+@[expose] def fluxSourceCoeff (lam₀ ρ c₀ a : ℝ) : ℝ := 2 * lam₀ / (ρ * c₀ * a)
 theorem fluxSourceCoeff_def (lam₀ ρ c₀ a : ℝ) :
     fluxSourceCoeff lam₀ ρ c₀ a = 2 * lam₀ / (ρ * c₀ * a) := rfl
 @[simp, grind =]
@@ -131,7 +130,7 @@ theorem fluxSourceCoeff_nonneg {lam₀ ρ c₀ a : ℝ}
 
 /-- Constant right-hand side $\eta \mapsto A y'(0)$ of the reduced nonlinear Stefan ODE associated
 with the fixed-face boundary-flux heat source. -/
-def boundaryFluxODERhs (A lam : ℝ) (y : ℝ → ℝ) : ℝ → ℝ :=
+@[expose] def boundaryFluxODERhs (A lam : ℝ) (y : ℝ → ℝ) : ℝ → ℝ :=
   fun _ ↦ A * derivWithin y (Set.Icc 0 lam) 0
 theorem boundaryFluxODERhs_def (A lam : ℝ) (y : ℝ → ℝ) (η : ℝ) :
     boundaryFluxODERhs A lam y η = A * derivWithin y (Set.Icc 0 lam) 0 := rfl
@@ -172,7 +171,7 @@ theorem isOnePhaseStefanSol_boundaryFluxSource_iff
 $\lambda > 0$ for the fixed-face boundary-flux heat source, given by
 $\frac{\sqrt{\pi} x e^{x^2}}{\mathrm{Ste} (A \int_0^x e^{z^2}\,dz + 1 + \delta)}$ times
 $A \int_0^x e^{z^2} (\mathrm{erf}(x) - \mathrm{erf}(z))\,dz + (1 + \delta) \mathrm{erf}(x)$. -/
-def boundaryFluxCharFn (Ste δ A x : ℝ) : ℝ :=
+@[expose] def boundaryFluxCharFn (Ste δ A x : ℝ) : ℝ :=
   ((Real.sqrt Real.pi * x * Real.exp (x ^ 2)) /
     (Ste * (A * (∫ z in (0 : ℝ)..x, Real.exp (z ^ 2)) + 1 + δ))) *
   (A * (∫ z in (0 : ℝ)..x, Real.exp (z ^ 2) * (TauCeti.Real.erf x - TauCeti.Real.erf z)) +
@@ -195,7 +194,7 @@ theorem boundaryFluxCharFn_apply (Ste δ A x : ℝ) :
 theorem boundaryFluxCharFn_zero (Ste δ A : ℝ) : boundaryFluxCharFn Ste δ A 0 = 0 := by simp
 /-- Right-hand side $\Psi_2(\eta)$ of the Kirchhoff functional equation
 $\Phi(y(\eta)) = \Psi_2(\eta)$ for the fixed-face boundary-flux heat source. -/
-def boundaryFluxPsi (δ p Ste A lam η : ℝ) : ℝ :=
+@[expose] def boundaryFluxPsi (δ p Ste A lam η : ℝ) : ℝ :=
   1 + δ / (p + 1) -
     ((Real.sqrt Real.pi * lam * Real.exp (lam ^ 2)) /
       (Ste * (A * (∫ z in (0 : ℝ)..lam, Real.exp (z ^ 2)) + 1 + δ))) *
@@ -614,7 +613,7 @@ private lemma exists_boundaryFluxCharFn_eq {δ p Ste A : ℝ}
 /-- Unique positive root $\lambda > 0$ of the characteristic equation
 $\varphi_2(\lambda) = 1 + \frac{\delta}{p + 1}$, extended by $0$ outside the parameter domain
 $\delta \ge 0$, $p > 0$, $\mathrm{Ste} > 0$, $A \ge 0$. -/
-def boundaryFluxLambda (δ p Ste A : ℝ) : ℝ :=
+@[expose] def boundaryFluxLambda (δ p Ste A : ℝ) : ℝ :=
   if 0 ≤ δ ∧ 0 < p ∧ 0 < Ste ∧ 0 ≤ A then
     sInf {x : ℝ | 0 ≤ x ∧ 1 + δ / (p + 1) ≤ boundaryFluxCharFn Ste δ A x}
   else 0
@@ -732,7 +731,7 @@ theorem boundaryFluxPsi_mem_Ioo {δ p Ste A η : ℝ}
 /-- Dimensionless similarity temperature profile $y(\eta) = \Phi^{-1}(\Psi_2(\eta))$ for the
 fixed-face boundary-flux heat source, where
 $\lambda = \mathrm{boundaryFluxLambda}(\delta, p, \mathrm{Ste}, A)$. -/
-def boundaryFluxProfile (δ p Ste A η : ℝ) : ℝ :=
+@[expose] def boundaryFluxProfile (δ p Ste A η : ℝ) : ℝ :=
   kirchhoffPhiInv δ p (boundaryFluxPsi δ p Ste A (boundaryFluxLambda δ p Ste A) η)
 theorem boundaryFluxProfile_def (δ p Ste A η : ℝ) :
     boundaryFluxProfile δ p Ste A η =

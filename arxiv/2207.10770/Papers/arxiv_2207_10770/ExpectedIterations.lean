@@ -32,15 +32,15 @@ Formalizes Sections 2.2, 2.3, and 2.4 (`main.tex:169-218`) of Umut Çalıkyılma
 * `Papers.arxiv_2207_10770.sum_cumulativeIters_mul_hitProb`: finite-horizon Abel-summation
   identity equating cumulative expected Grover iterations to `∑_j m_j ∏_{k<j} cos² θ_i^{(k)}`.
 * `Papers.arxiv_2207_10770.hasSum_cumulativeIters_mul_hitProb_eq_expectedItersAt`:
-  infinite-horizon stopping-time derivation of Eq. (10) (`\label{ei}`, `main.tex:175,185`).
+  infinite-horizon stopping-time derivation of Eq. (10) (`main.tex:175,185`).
 * `Papers.arxiv_2207_10770.sum_modCumulativeIters_mul_modHitProb_eq_modExpectedItersAt`:
-  exact finite-horizon derivation of Eq. (13) (`\label{expected}`, `main.tex:200`).
+  exact finite-horizon derivation of Eq. (13) (`main.tex:200`).
 * `Papers.arxiv_2207_10770.modExpectedIters_embed` and
   `Papers.arxiv_2207_10770.isFeasibleConfig_embed`: embedding `K` optimizable steps into `K + 1`
   steps preserves feasibility and `E`, establishing monotonicity in `n` (`main.tex:260`).
 * `Papers.arxiv_2207_10770.sum_sq_eq_four_mul_sq_of_linearized` and
   `Papers.arxiv_2207_10770.isFeasibleConfig_of_linearized`: derivation of Eq. (15)
-  (`\label{const}`, `main.tex:214`) from the linearized relation Eq. (14) (`main.tex:209`).
+  (`main.tex:214`) from the linearized relation Eq. (14) (`main.tex:209`).
 * `Papers.arxiv_2207_10770.sum_sin_sq_finalAngle_div_eq_one` and
   `Papers.arxiv_2207_10770.four_mul_sq_le_sum_finalAngle_sq`: exact trigonometric normalization
   and exact lower bound comparing Eq. (7) to Eq. (15).
@@ -170,9 +170,9 @@ theorem tendsto_cumulative_mul_failPrefixProb_zero {N : ℕ} {m : ℕ → ℝ} {
     _ < ε / 2 + ε / 2 := by linarith
     _ = ε := by ring
 
-/-- Exact infinite-horizon stopping-time derivation of Eq. (10) (`\label{ei}`,
-`main.tex:175,185`): the expected cumulative number of Grover iterations until finding solution
-`i` equals `expectedItersAt m θ i = ∑'_{j ≥ 0} m_j ∏_{k < j} cos² θ_i^{(k)}`. -/
+/-- Exact infinite-horizon stopping-time derivation of Eq. (10) (`main.tex:175,185`): the expected
+cumulative number of Grover iterations until finding solution `i` equals
+`expectedItersAt m θ i = ∑'_{j ≥ 0} m_j ∏_{k < j} cos² θ_i^{(k)}`. -/
 theorem hasSum_cumulativeIters_mul_hitProb_eq_expectedItersAt {N : ℕ} {m : ℕ → ℝ}
     {θ : ℕ → Fin N → ℝ} {i : Fin N} (hm : ∀ j, 0 ≤ m j)
     (hsum : Summable (fun j ↦ m j * failPrefixProb θ i j))
@@ -192,7 +192,7 @@ theorem hasSum_cumulativeIters_mul_hitProb_eq_expectedItersAt {N : ℕ} {m : ℕ
   simpa using
     hsum.hasSum.tendsto_sum_nat.sub (tendsto_cumulative_mul_failPrefixProb_zero hm hsum hterm)
 
-/-- `tsum` form of Eq. (10) (`\label{ei}`, `main.tex:175`):
+/-- `tsum` form of Eq. (10) (`main.tex:175`):
 `∑' j, cumulativeIters m j * hitProb θ i j = expectedItersAt m θ i`. -/
 theorem tsum_cumulativeIters_mul_hitProb_eq_expectedItersAt {N : ℕ} {m : ℕ → ℝ}
     {θ : ℕ → Fin N → ℝ} {i : Fin N} (hm : ∀ j, 0 ≤ m j)
@@ -292,7 +292,7 @@ theorem sum_modHitProb_eq_one {N K : ℕ} (θ : Fin K → Fin N → ℝ) (i : Fi
   rw [hsum, sum_hitProb_eq_one_sub_failPrefixProb, hlast]
   ring
 
-/-- Exact derivation of Eq. (13) (`\label{expected}`, `main.tex:200`) for each solution index `i`:
+/-- Exact derivation of Eq. (13) (`main.tex:200`) for each solution index `i`:
 the expected cumulative Grover iterations of the `(K + 1)`-step modified stopping rule equals
 `modExpectedItersAt m mLast θ i`. -/
 theorem sum_modCumulativeIters_mul_modHitProb_eq_modExpectedItersAt {N K : ℕ}
@@ -341,8 +341,7 @@ theorem sum_modCumulativeIters_mul_modHitProb_eq_modExpectedItersAt {N K : ℕ}
   rw [hfirst, hlast_cum, hrhs, ← hlast]
   linarith
 
-/-- Weighted total stopping-time expectation identity for Eq. (13) (`\label{expected}`,
-`main.tex:200`). -/
+/-- Weighted total stopping-time expectation identity for Eq. (13) (`main.tex:200`). -/
 theorem expected_modStoppingCost_eq_modExpectedIters {N K : ℕ} (p : Fin N → ℝ)
     (m : Fin K → ℝ) (mLast : ℝ) (θ : Fin K → Fin N → ℝ) :
     ∑ i : Fin N, p i * (∑ j : Fin (K + 1), modCumulativeIters m mLast j * modHitProb θ i j) =
@@ -420,7 +419,7 @@ theorem modExpectedIters_embed {N K : ℕ} (p : Fin N → ℝ) (m : Fin K → �
 
 /-! ### Section 2.4: Constraint Equations -/
 
-/-- Single-step derivation of Eq. (15) (`\label{const}`, `main.tex:214`) from the linearized
+/-- Single-step derivation of Eq. (15) (`main.tex:214`) from the linearized
 small-angle relation `θ_i = 2 m c_i` (Eq. (14), `main.tex:209`) and normalization
 `∑_i c_i² = 1`. -/
 theorem sum_sq_eq_four_mul_sq_of_linearized {N : ℕ} {c θ : Fin N → ℝ} {m : ℝ}
@@ -443,8 +442,8 @@ theorem isFeasibleConfig_of_linearized {N K : ℕ} {c θ : Fin K → Fin N → �
   intro j
   exact sum_sq_eq_four_mul_sq_of_linearized (hc j) (hlin j)
 
-/-- Exact trigonometric normalization constraint corresponding to Eq. (7) (`\label{restoreci}`,
-`main.tex:148`): `∑_i sin²(θ_i / (2m + 1)) = 1`. -/
+/-- Exact trigonometric normalization constraint corresponding to Eq. (7) (`main.tex:148`):
+`∑_i sin²(θ_i / (2m + 1)) = 1`. -/
 theorem sum_sin_sq_finalAngle_div_eq_one {N : ℕ} (m : ℕ) {c : Fin N → ℝ}
     (hc_nonneg : ∀ i : Fin N, 0 ≤ c i) (hc_norm : ∑ i : Fin N, c i ^ 2 = 1) :
     ∑ i : Fin N, Real.sin (finalAngle m c i / (2 * (m : ℝ) + 1)) ^ 2 = 1 := by

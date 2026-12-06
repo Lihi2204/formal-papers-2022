@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrè van Renssen, Yuan Sha, Yucheng Sun,
    Sampson Wong, "The Tight Spanning Ratio of the Rectangle Delaunay Triangulation",
-   arXiv:2211.11987, https://arxiv.org/abs/2211.11987. Original paper copyright (c) 2022 the
+   arXiv:2211.11987v1, https://arxiv.org/abs/2211.11987. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,16 +18,16 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Main Theorems: Theorem 10 and the Tight Spanning Ratio Upper Bound (Section 3)
+# Main Theorems: Theorem 1 and the Tight Spanning Ratio Upper Bound (Section 3)
 
-This module proves the two main theorems of arXiv:2211.11987:
+This module proves the two main theorems of `arXiv:2211.11987v1`:
 
-* **Theorem 10** (`\label{thm:upperBound1}`, `main.tex:400-575`): `upperBound1` — for any finite
+* **Theorem 1** (`main.tex:400-575`): `upperBound1` — for any finite
   planar point set `P` in general position with respect to rectangles of vertical-to-horizontal
   aspect ratio `A ≥ 1`, every pair `u, v ∈ P` is reachable in `rectDelaunayGraph A P` with
   * `d_t(u, v) ≤ (A + √(A² + 1)) d_x(u, v) + d_y(u, v)` whenever `A d_x(u, v) ≥ d_y(u, v)`, and
   * `d_t(u, v) ≤ A d_x(u, v) + (1 + √(1/A² + 1)) d_y(u, v)` whenever `A d_x(u, v) < d_y(u, v)`.
-* **Final Main Theorem** (`main.tex:594-596`): `rectDelaunayGraph_spanningRatio_dist`,
+* **Theorem 2** (`main.tex:594-596`): `rectDelaunayGraph_spanningRatio_dist`,
   `rectDelaunayGraph_isGeometricSpanner`, and `spanningRatio_rectDelaunayGraph_le` — for any
   axis-aligned rectangle with positive horizontal side `h` and vertical side `v` and aspect ratio
   `A = max h v / min h v`, the rectangle Delaunay triangulation is a geometric
@@ -224,7 +224,7 @@ private theorem rotate180Transform_dy (A : ℝ) (v p q : Point2D) :
   simp only [dy_eq_abs_sub, rotate180Transform_apply_one]
   rw [show v 1 - p 1 - (v 1 - q 1) = -(p 1 - q 1) by ring, abs_neg]
 
-/-! ### Algebraic Identities for Theorem 10 and the Final Spanning Ratio Bound -/
+/-! ### Algebraic Identities for Theorem 1 and the Final Spanning Ratio Bound -/
 
 private theorem sqrt_one_div_sq_add_one_mul {A : ℝ} (hA : 0 < A) :
     A * Real.sqrt (1 / A ^ 2 + 1) = Real.sqrt (A ^ 2 + 1) := by
@@ -258,7 +258,7 @@ private theorem bound_ge_le_bound_lt {A a b : ℝ} (hA : 0 < A) (h : A * a ≤ b
     mul_le_mul_of_nonneg_left h (Real.sqrt_nonneg _)
   linarith only [hle, hsq]
 
-/-- Cauchy-Schwarz inequality for the `A x ≥ y` branch of Theorem 10 (`main.tex:579-581`). -/
+/-- Cauchy-Schwarz inequality for the `A x ≥ y` branch of Theorem 1 (`main.tex:579-581`). -/
 private theorem upperBound_ge_le_spanningRatioBound {A x y : ℝ} (hA : 1 ≤ A)
     (hx : 0 ≤ x) (hy : 0 ≤ y) :
     (A + Real.sqrt (A ^ 2 + 1)) * x + y ≤
@@ -285,7 +285,7 @@ private theorem upperBound_ge_le_spanningRatioBound {A x y : ℝ} (hA : 1 ≤ A)
     exact hcs
   nlinarith only [hsq_le, hlhs_nonneg, hrhs_nonneg]
 
-/-- Cauchy-Schwarz inequality for the `A x < y` branch of Theorem 10 (`main.tex:585-588`). -/
+/-- Cauchy-Schwarz inequality for the `A x < y` branch of Theorem 1 (`main.tex:585-588`). -/
 private theorem upperBound_lt_le_spanningRatioBound {A x y : ℝ} (hA : 1 ≤ A)
     (hx : 0 ≤ x) (hy : 0 ≤ y) :
     A * x + (1 + Real.sqrt (1 / A ^ 2 + 1)) * y ≤
@@ -321,9 +321,9 @@ private theorem upperBound_lt_le_spanningRatioBound {A x y : ℝ} (hA : 1 ≤ A)
     exact hcs.trans (mul_le_mul_of_nonneg_right hd_sq (by positivity))
   nlinarith only [hsq_le, hlhs_nonneg, hrhs_nonneg]
 
-/-! ### Induction Step Helpers for Theorem 10 -/
+/-! ### Induction Step Helpers for Theorem 1 -/
 
-/-- Shorthand for the induction target predicate of Theorem 10 (`main.tex:400-404`). -/
+/-- Shorthand for the induction target predicate of Theorem 1 (`main.tex:400-404`). -/
 private def UpperBoundProp (A : ℝ) (P : Finset Point2D) (u v : P) : Prop :=
   (rectDelaunayGraph A P).Reachable u v ∧
   (dy u.1 v.1 ≤ A * dx u.1 v.1 →
@@ -425,7 +425,7 @@ private theorem case1_ge {A : ℝ} (hA : 1 ≤ A) {P : Finset Point2D} (hgp : In
       rw [Real.le_sqrt (by norm_num) (by positivity)]; nlinarith only [hA]
     rcases lt_or_gt_of_ne (hgp.distinct_x (S.l i).2 (S.h i).2
         (Subtype.coe_ne_coe.mpr hne_hl.symm)) with hpt | hpt
-    · -- Inductive point is h_i (Property 2a + Lemma 9 high + IH).
+    · -- Inductive point is h_i (Property 2a + Lemma 5 high + IH).
       have hp2a := S.firstInductive_prop2a hA hgp hu0 hvy hi.1 hi.2.1.le hfirst hi.2.2 hpt
       have hhj_ex : ∃ j : ℕ, i ≤ j ∧ j ≤ S.k ∧
           0 ≤ (S.h j).1 1 - v.1 1 ∧
@@ -468,7 +468,7 @@ private theorem case1_ge {A : ℝ} (hA : 1 ≤ A) {P : Finset Point2D} (hgp : In
       have htri1 := rectDelaunayDist_triangle hrh_i (hrh_i.symm.trans hrh_j)
       have htri2 := rectDelaunayDist_triangle hrh_j (hrh_j.symm.trans hreach_uv)
       nlinarith only [htri1, htri2, hp2a, hd_ij, hdjv, hx_ij, hA, hsqrt_ge, hvy]
-    · -- Inductive point is l_i (Property 2c + Lemma 9 low + IH).
+    · -- Inductive point is l_i (Property 2c + Lemma 5 low + IH).
       have hp2c := S.firstInductive_prop2c hA hgp hu0 hvy hi.1 hi.2.1.le hfirst hi.2.2 hpt
       have hlj_ex : ∃ j : ℕ, i ≤ j ∧ j ≤ S.k ∧
           0 ≤ v.1 1 - (S.lowVert j).1 1 ∧
@@ -604,7 +604,7 @@ private theorem case1_lt {A : ℝ} (hA : 1 ≤ A) {P : Finset Point2D} (hgp : In
     have hne_hl := S.h_ne_l hi.1 hi.2.1.le hv'y_pos
     rcases lt_or_gt_of_ne (hgp'.distinct_x (S.l i).2 (S.h i).2
         (Subtype.coe_ne_coe.mpr hne_hl.symm)) with hpt | hpt
-    · -- Inductive point is h'_i (Property 2b + Lemma 9 high + IH).
+    · -- Inductive point is h'_i (Property 2b + Lemma 5 high + IH).
       have hp2b := S.firstInductive_prop2b hA hgp' hu'0 hv'y_pos hi.1 hi.2.1.le hfirst hi.2.2 hpt
       have hhj_ex : ∃ j : ℕ, i ≤ j ∧ j ≤ S.k ∧
           0 ≤ (S.h j).1 1 - v'.1 1 ∧
@@ -671,7 +671,7 @@ private theorem case1_lt {A : ℝ} (hA : 1 ≤ A) {P : Finset Point2D} (hgp : In
       have htri2 := rectDelaunayDist_triangle hrh_j (hrh_j.symm.trans hreach_uv')
       nlinarith only [htri1, htri2, hp2b, hd_ij, hdjv, hx_ij, hy_ij, hv'x, hv'y, hA, hApos,
         hvx, hsqrt_ge]
-    · -- Inductive point is l'_i (Property 2d + Lemma 9 low + IH).
+    · -- Inductive point is l'_i (Property 2d + Lemma 5 low + IH).
       have hp2d := S.firstInductive_prop2d hA hgp' hu'0 hv'y_pos hi.1 hi.2.1.le hfirst hi.2.2 hpt
       have hlj_ex : ∃ j : ℕ, i ≤ j ∧ j ≤ S.k ∧
           0 ≤ v'.1 1 - (S.lowVert j).1 1 ∧
@@ -1077,7 +1077,7 @@ private theorem case2_lt_regionC {A : ℝ} (hA : 1 ≤ A) {P : Finset Point2D}
     rw [hdx_uv, hdy_uv]
     exact hmid.trans (bound_ge_le_bound_lt hApos hslope.le)
 
-/-- Strong induction on `pairRank A P u.1 v.1` proving Theorem 10 (`main.tex:400-575`). -/
+/-- Strong induction on `pairRank A P u.1 v.1` proving Theorem 1 (`main.tex:400-575`). -/
 private theorem upperBound1_aux {A : ℝ} (hA : 1 ≤ A) (n : ℕ) :
     ∀ (P : Finset Point2D), InGeneralPosition A P →
       ∀ (u v : P), pairRank A P u.1 v.1 ≤ n → UpperBoundProp A P u v := by
@@ -1331,7 +1331,7 @@ private theorem upperBound1_aux {A : ℝ} (hA : 1 ≤ A) (n : ℕ) :
 
 /-! ### Public Main Theorems -/
 
-/-- **Theorem 10 (`\label{thm:upperBound1}`, `main.tex:400-575`)**: for any finite point set `P`
+/-- **Theorem 1 (`main.tex:400-575`)**: for any finite point set `P`
 in general position with respect to rectangles of vertical-to-horizontal ratio `A ≥ 1`, every
 pair of vertices `u, v ∈ P` is reachable in `rectDelaunayGraph A P` with shortest-path distance
 bounded by `(A + √(A² + 1)) d_x(u, v) + d_y(u, v)` when `A d_x(u, v) ≥ d_y(u, v)`, and by

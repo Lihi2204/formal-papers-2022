@@ -14,41 +14,27 @@ Modifications: This Lean 4 file is an AI-generated formalization adapted from th
 Non-endorsement: The authors and licensors do not endorse this adapted work or its maintainers. -/
 
 public import PaperLib.Geometry.Euclidean.FocusDirectrixConic
-public import Papers.arxiv_2206_09510.ConormalCaustics
+public import Papers.arxiv_2206_09510.VerticalMirrors
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
 /-!
 # Vertical Mirrors, Caustics by Reflection, Cusp Locations, and Parabolic Mirrors
 
-Formalization of the first half of Section 4 (, ll. 340–395) of Sergiy Koshkin and
+Formalization of the first half of Section 4 (ll. 340–395) of Sergiy Koshkin and
 Ivan Rocha, *Caustics of light rays and Euler's angle of inclination* (`arXiv:2206.09510v1`), on
 `EuclideanSpace ℝ (Fin 2)` using `EuclideanGeometry.focusDirectrixConic` and
-`EuclideanGeometry.perpLine` under standard Lean axioms.
+`EuclideanGeometry.perpLine` under standard Lean axioms. (`IsVerticalCurveOn` and
+`monotoneOn_or_antitoneOn_y_of_isVerticalCurveOn` are defined in `VerticalMirrors.lean` and
+re-exported publicly here.)
 
 ## Main declarations
 
-- **Vertical mirrors (`Definition \ref{VertMir}`)**:
-  `Papers.arxiv_2206_09510.IsVerticalCurveOn`,
-  `Papers.arxiv_2206_09510.isVerticalCurveOn_def`,
-  `Papers.arxiv_2206_09510.isVerticalCurveOn_iff`,
-  `Papers.arxiv_2206_09510.IsVerticalCurveOn.mono`,
-  `Papers.arxiv_2206_09510.isVerticalCurveOn_of_injOn_y`,
-  `Papers.arxiv_2206_09510.isVerticalCurveOn_of_strictMonoOn_y`,
-  `Papers.arxiv_2206_09510.isVerticalCurveOn_of_strictAntiOn_y`,
-  `Papers.arxiv_2206_09510.hasDerivWithinAt_x_of_isInclinationParamOn`,
-  `Papers.arxiv_2206_09510.hasDerivWithinAt_y_of_isInclinationParamOn`,
-  `Papers.arxiv_2206_09510.strictMonoOn_y_of_pos_deriv`,
-  `Papers.arxiv_2206_09510.strictAntiOn_y_of_neg_deriv`,
-  `Papers.arxiv_2206_09510.isVerticalCurveOn_of_pos_y_deriv`,
-  `Papers.arxiv_2206_09510.isVerticalCurveOn_of_neg_y_deriv`.
-- **Reflection tilting angle & caustic by reflection (`\eqref{R1Ref}`, `Corollary \ref{MirCaust}`,
-  `\eqref{ParCaust}`)**:
+- **Reflection tilting angle & caustic by reflection (Eq. (16), Corollary 4, Eq. (17))**:
   `Papers.arxiv_2206_09510.reflectionTilt`,
   `Papers.arxiv_2206_09510.reflectionTilt_def`,
   `Papers.arxiv_2206_09510.reflectionTilt_apply`,
@@ -77,7 +63,7 @@ Ivan Rocha, *Caustics of light rays and Euler's angle of inclination* (`arXiv:22
   `Papers.arxiv_2206_09510.reflectionCausticRadius_circleCurve`,
   `Papers.arxiv_2206_09510.reflectionCausticRadius_circleCurve_pi`,
   `Papers.arxiv_2206_09510.isInclinationParam_reflectionCaustic_circleCurve`.
-- **Cusp locations (`Corollary \ref{CuspLoc}`)**:
+- **Cusp locations (Corollary 5)**:
   `Papers.arxiv_2206_09510.vertical_mirror_sign_change_at_mul_pi`,
   `Papers.arxiv_2206_09510.vertical_mirror_radius_eq_zero_at_mul_pi`,
   `Papers.arxiv_2206_09510.vertical_mirror_sign_reversal_at_mul_pi`,
@@ -88,6 +74,7 @@ Ivan Rocha, *Caustics of light rays and Euler's angle of inclination* (`arXiv:22
   `Papers.arxiv_2206_09510.reflectionCaustic_at_mul_pi`,
   `Papers.arxiv_2206_09510.reflectionCaustic_at_zero`,
   `Papers.arxiv_2206_09510.reflectionCaustic_at_half_pi`,
+  `Papers.arxiv_2206_09510.monotoneOn_or_antitoneOn_y_reflectionCaustic_of_isVerticalCurveOn`,
   `Papers.arxiv_2206_09510.vertical_reflectionCaustic_cusp_locs`,
   `Papers.arxiv_2206_09510.vertical_reflectionCaustic_cusp_at_half_mul_pi`,
   `Papers.arxiv_2206_09510.vertical_reflectionCaustic_cusp_at_mul_pi`,
@@ -114,23 +101,24 @@ Ivan Rocha, *Caustics of light rays and Euler's angle of inclination* (`arXiv:22
 
 ## Source correspondence
 
-- `main.tex` (, ll. 340–395):
-  - Vertical mirrors (`Definition \ref{VertMir}`, ll. 342–344): `IsVerticalCurveOn` and monotonicity
-    criteria via `\eqref{Inc-Par}`.
-  - Reflection tilting angle and caustic by reflection (`\eqref{R1Ref}`,
-    `Corollary \ref{MirCaust}`, `\eqref{ParCaust}`, ll. 345–375): `reflectionTilt`,
+- `main.tex` (ll. 340–395):
+  - Vertical mirrors (Definition 8, ll. 342–344): `IsVerticalCurveOn` and monotonicity
+    criteria via Eq. (4) (in `VerticalMirrors.lean`).
+  - Reflection tilting angle and caustic by reflection (Eq. (16), Corollary 4, Eq. (17),
+    ll. 345–375): `reflectionTilt`,
     `reflectionCausticAngle_eq`, `conormalField_reflectionTilt`, `reflectionCausticRadius`,
     `causticRadius_reflectionTilt`, `reflectionCaustic`, `conormalCaustic_reflectionTilt`,
     `reflectionCaustic_ray_length`, `reflectionCaustic_add_const`,
     `hasDerivWithinAt_reflectionCaustic`, `hasDerivAt_reflectionCaustic`,
     `reflectionCaustic_inclination_paramOn`, `reflectionCaustic_inclination_param`, and
     semicircle/nephroid warm-up on `circleCurve` (`l. 359`).
-  - Cusp locations (`Corollary \ref{CuspLoc}`, ll. 377–383):
+  - Cusp locations (Corollary 5, ll. 377–383):
     `vertical_mirror_sign_change_at_mul_pi`, `vertical_mirror_radius_eq_zero_at_mul_pi`,
     `vertical_mirror_sign_reversal_at_mul_pi`, `strictMonoOn_y_of_pos_away_from_mul_pi`,
     `strictAntiOn_y_of_neg_away_from_mul_pi`, `vertical_mirror_of_sign_alternating`,
     `reconstructCurve_vertical_of_sign_alternating`, `reflectionCaustic_at_mul_pi`,
     `reflectionCaustic_at_zero`, `reflectionCaustic_at_half_pi`,
+    `monotoneOn_or_antitoneOn_y_reflectionCaustic_of_isVerticalCurveOn`,
     `vertical_reflectionCaustic_cusp_locs`, `vertical_reflectionCaustic_cusp_at_half_mul_pi`,
     `vertical_reflectionCaustic_cusp_at_mul_pi`, `vertical_reflectionCaustic_cusp_at_half_pi`,
     `vertical_reflectionCaustic_sign_reversal_at_half_mul_pi`,
@@ -153,121 +141,6 @@ open scoped Real InnerProductSpace
 namespace Papers.arxiv_2206_09510
 
 local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
-
-/-! ### Section 1: Vertical Mirrors -/
-
-section VerticalMirrors
-
-/-- A plane curve `r : ℝ → ℝ²` is vertical on `S : Set ℝ` if its `x`-coordinate is a function
-of its `y`-coordinate along `S`, i.e. `∃ f : ℝ → ℝ, ∀ θ ∈ S, r θ 0 = f (r θ 1)`. -/
-def IsVerticalCurveOn (S : Set ℝ) (r : ℝ → ℝ²) : Prop :=
-  ∃ f : ℝ → ℝ, ∀ θ ∈ S, r θ 0 = f (r θ 1)
-
-/-- Definitional unfolding of `Papers.arxiv_2206_09510.IsVerticalCurveOn`. -/
-theorem isVerticalCurveOn_def (S : Set ℝ) (r : ℝ → ℝ²) :
-    IsVerticalCurveOn S r = (∃ f : ℝ → ℝ, ∀ θ ∈ S, r θ 0 = f (r θ 1)) := by
-  rfl
-
-/-- Equivalence unfolding of `Papers.arxiv_2206_09510.IsVerticalCurveOn`. -/
-@[simp, grind =]
-theorem isVerticalCurveOn_iff {S : Set ℝ} {r : ℝ → ℝ²} :
-    IsVerticalCurveOn S r ↔ ∃ f : ℝ → ℝ, ∀ θ ∈ S, r θ 0 = f (r θ 1) := by
-  rfl
-
-/-- Monotonicity of `IsVerticalCurveOn` under set inclusion. -/
-theorem IsVerticalCurveOn.mono {S T : Set ℝ} {r : ℝ → ℝ²} (h : IsVerticalCurveOn T r)
-    (hST : S ⊆ T) : IsVerticalCurveOn S r := by
-  rcases isVerticalCurveOn_iff.mp h with ⟨f, hf⟩
-  exact isVerticalCurveOn_iff.mpr ⟨f, fun θ hθ ↦ hf θ (hST hθ)⟩
-
-/-- Injectivity of the `y`-coordinate on `S` implies that `r` is a vertical curve on `S`. -/
-theorem isVerticalCurveOn_of_injOn_y {S : Set ℝ} {r : ℝ → ℝ²}
-    (hinj : Set.InjOn (fun θ ↦ r θ 1) S) : IsVerticalCurveOn S r := by
-  classical
-  refine isVerticalCurveOn_iff.mpr ⟨fun y ↦ if h : ∃ θ ∈ S, r θ 1 = y then r h.choose 0 else 0,
-    fun θ hθ ↦ ?_⟩
-  dsimp only
-  split_ifs with h
-  · rw [← hinj hθ h.choose_spec.1 h.choose_spec.2.symm]
-  · exact absurd ⟨θ, hθ, rfl⟩ h
-
-/-- Strict monotonicity of the `y`-coordinate on `S` implies `IsVerticalCurveOn S r`. -/
-theorem isVerticalCurveOn_of_strictMonoOn_y {S : Set ℝ} {r : ℝ → ℝ²}
-    (hmono : StrictMonoOn (fun θ ↦ r θ 1) S) : IsVerticalCurveOn S r :=
-  isVerticalCurveOn_of_injOn_y hmono.injOn
-
-/-- Strict antitonicity of the `y`-coordinate on `S` implies `IsVerticalCurveOn S r`. -/
-theorem isVerticalCurveOn_of_strictAntiOn_y {S : Set ℝ} {r : ℝ → ℝ²}
-    (hanti : StrictAntiOn (fun θ ↦ r θ 1) S) : IsVerticalCurveOn S r :=
-  isVerticalCurveOn_of_injOn_y hanti.injOn
-
-private lemma hasDerivWithinAt_coord {r : ℝ → ℝ²} {v : ℝ²} {S : Set ℝ} {θ : ℝ}
-    (hr : HasDerivWithinAt r v S θ) (i : Fin 2) :
-    HasDerivWithinAt (fun t ↦ r t i) (v i) S θ := by
-  have h := (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin 2 ↦ ℝ) i).hasFDerivAt.comp_hasDerivWithinAt θ hr
-  convert h using 1
-  · rfl
-  · simp
-
-/-- Derivative within `S` of the `x`-coordinate `t ↦ r t 0` along an inclination parametrization
-on `S`. -/
-theorem hasDerivWithinAt_x_of_isInclinationParamOn {S : Set ℝ} {r : ℝ → ℝ²} {R : ℝ → ℝ}
-    (hr : IsInclinationParamOn S r R) {θ : ℝ} (hθ : θ ∈ S) :
-    HasDerivWithinAt (fun t ↦ r t 0) (R θ * Real.cos θ) S θ := by
-  convert hasDerivWithinAt_coord (isInclinationParamOn_iff.mp hr θ hθ) 0 using 1
-  simp
-
-/-- Derivative within `S` of the `y`-coordinate `t ↦ r t 1` along an inclination parametrization
-on `S`. -/
-theorem hasDerivWithinAt_y_of_isInclinationParamOn {S : Set ℝ} {r : ℝ → ℝ²} {R : ℝ → ℝ}
-    (hr : IsInclinationParamOn S r R) {θ : ℝ} (hθ : θ ∈ S) :
-    HasDerivWithinAt (fun t ↦ r t 1) (R θ * Real.sin θ) S θ := by
-  convert hasDerivWithinAt_coord (isInclinationParamOn_iff.mp hr θ hθ) 1 using 1
-  simp
-
-/-- If `r` is inclination-parametrized by `R` on `Set.Ioo a b` and `0 < R θ * sin θ` throughout
-`Set.Ioo a b`, then `θ ↦ r θ 1` is strictly increasing on `Set.Ioo a b`. -/
-theorem strictMonoOn_y_of_pos_deriv {a b : ℝ} {r : ℝ → ℝ²} {R : ℝ → ℝ}
-    (hr : IsInclinationParamOn (Set.Ioo a b) r R)
-    (hpos : ∀ θ ∈ Set.Ioo a b, 0 < R θ * Real.sin θ) :
-    StrictMonoOn (fun θ ↦ r θ 1) (Set.Ioo a b) := by
-  have hderiv : ∀ θ ∈ Set.Ioo a b, HasDerivWithinAt (fun t ↦ r t 1) (R θ * Real.sin θ)
-      (Set.Ioo a b) θ :=
-    fun θ hθ ↦ hasDerivWithinAt_y_of_isInclinationParamOn hr hθ
-  have hcont : ContinuousOn (fun t ↦ r t 1) (Set.Ioo a b) :=
-    fun θ hθ ↦ (hderiv θ hθ).continuousWithinAt
-  exact strictMonoOn_of_hasDerivWithinAt_pos (convex_Ioo a b) hcont
-    (by simpa [interior_Ioo] using hderiv) (by simpa [interior_Ioo] using hpos)
-
-/-- If `r` is inclination-parametrized by `R` on `Set.Ioo a b` and `R θ * sin θ < 0` throughout
-`Set.Ioo a b`, then `θ ↦ r θ 1` is strictly decreasing on `Set.Ioo a b`. -/
-theorem strictAntiOn_y_of_neg_deriv {a b : ℝ} {r : ℝ → ℝ²} {R : ℝ → ℝ}
-    (hr : IsInclinationParamOn (Set.Ioo a b) r R)
-    (hneg : ∀ θ ∈ Set.Ioo a b, R θ * Real.sin θ < 0) :
-    StrictAntiOn (fun θ ↦ r θ 1) (Set.Ioo a b) := by
-  have hderiv : ∀ θ ∈ Set.Ioo a b, HasDerivWithinAt (fun t ↦ r t 1) (R θ * Real.sin θ)
-      (Set.Ioo a b) θ :=
-    fun θ hθ ↦ hasDerivWithinAt_y_of_isInclinationParamOn hr hθ
-  have hcont : ContinuousOn (fun t ↦ r t 1) (Set.Ioo a b) :=
-    fun θ hθ ↦ (hderiv θ hθ).continuousWithinAt
-  exact strictAntiOn_of_hasDerivWithinAt_neg (convex_Ioo a b) hcont
-    (by simpa [interior_Ioo] using hderiv) (by simpa [interior_Ioo] using hneg)
-
-/-- An inclination-parametrized curve on `Set.Ioo a b` with `0 < R θ * sin θ` is vertical. -/
-theorem isVerticalCurveOn_of_pos_y_deriv {a b : ℝ} {r : ℝ → ℝ²} {R : ℝ → ℝ}
-    (hr : IsInclinationParamOn (Set.Ioo a b) r R)
-    (hpos : ∀ θ ∈ Set.Ioo a b, 0 < R θ * Real.sin θ) :
-    IsVerticalCurveOn (Set.Ioo a b) r :=
-  isVerticalCurveOn_of_strictMonoOn_y (strictMonoOn_y_of_pos_deriv hr hpos)
-
-/-- An inclination-parametrized curve on `Set.Ioo a b` with `R θ * sin θ < 0` is vertical. -/
-theorem isVerticalCurveOn_of_neg_y_deriv {a b : ℝ} {r : ℝ → ℝ²} {R : ℝ → ℝ}
-    (hr : IsInclinationParamOn (Set.Ioo a b) r R)
-    (hneg : ∀ θ ∈ Set.Ioo a b, R θ * Real.sin θ < 0) :
-    IsVerticalCurveOn (Set.Ioo a b) r :=
-  isVerticalCurveOn_of_strictAntiOn_y (strictAntiOn_y_of_neg_deriv hr hneg)
-
-end VerticalMirrors
 
 /-! ### Section 2: Reflection Tilting Angle and Caustic by Reflection -/
 
@@ -633,17 +506,17 @@ private lemma two_mul_sin_two_mul_sign_change_at_half_mul_pi (m : ℤ) :
     (by rw [harg, Real.cos_int_mul_pi]
         exact mul_ne_zero (by norm_num) (zpow_ne_zero m (by norm_num)))
 
-/-- If a vertical mirror (`y`-coordinate monotone on `Set.Ioo a b`) is inclination-parametrized by
+/-- If a vertical mirror (`IsVerticalCurveOn (Set.Ioo a b) r`) is inclination-parametrized by
 continuous `R`, and `R` changes sign in every neighborhood of `θ₀ ∈ Set.Ioo a b`, then
 `sin θ₀ = 0`, `θ₀ = n * π` for some `n : ℤ`, and `R θ₀ = 0` (horizontal cusp). -/
 theorem vertical_mirror_sign_change_at_mul_pi {a b θ₀ : ℝ} {r : ℝ → ℝ²} {R : ℝ → ℝ}
     (hr : IsInclinationParamOn (Set.Ioo a b) r R)
     (hR : ContinuousOn R (Set.Ioo a b))
-    (hmono : MonotoneOn (fun θ ↦ r θ 1) (Set.Ioo a b) ∨
-      AntitoneOn (fun θ ↦ r θ 1) (Set.Ioo a b))
+    (hvert : IsVerticalCurveOn (Set.Ioo a b) r)
     (hθ₀ : θ₀ ∈ Set.Ioo a b)
     (hpos : ∃ᶠ θ in 𝓝 θ₀, 0 < R θ) (hneg : ∃ᶠ θ in 𝓝 θ₀, R θ < 0) :
     Real.sin θ₀ = 0 ∧ (∃ n : ℤ, θ₀ = (n : ℝ) * π) ∧ R θ₀ = 0 := by
+  have hmono := monotoneOn_or_antitoneOn_y_of_isVerticalCurveOn hr hR hvert
   have hy : ∀ θ ∈ Set.Ioo a b, HasDerivAt (fun t ↦ r t 1) (R θ * Real.sin θ) θ :=
     fun θ hθ ↦ (hasDerivWithinAt_y_of_isInclinationParamOn hr hθ).hasDerivAt
       (isOpen_Ioo.mem_nhds hθ)
@@ -660,11 +533,11 @@ theorem vertical_mirror_sign_change_at_mul_pi {a b θ₀ : ℝ} {r : ℝ → ℝ
 theorem vertical_mirror_radius_eq_zero_at_mul_pi {a b : ℝ} {r : ℝ → ℝ²} {R : ℝ → ℝ} {n : ℤ}
     (hθ₀ : (n : ℝ) * π ∈ Set.Ioo a b) (hr : IsInclinationParamOn (Set.Ioo a b) r R)
     (hR_cont : ContinuousOn R (Set.Ioo a b))
-    (hvert : MonotoneOn (fun θ ↦ r θ 1) (Set.Ioo a b) ∨
-      AntitoneOn (fun θ ↦ r θ 1) (Set.Ioo a b)) :
+    (hvert : IsVerticalCurveOn (Set.Ioo a b) r) :
     R ((n : ℝ) * π) = 0 ∧ HasDerivAt r 0 ((n : ℝ) * π) := by
+  have hmono := monotoneOn_or_antitoneOn_y_of_isVerticalCurveOn hr hR_cont hvert
   obtain ⟨hpos, hneg⟩ := frequently_pos_neg_of_sign_change (sin_sign_change_at_mul_pi n)
-  have hR0 : R ((n : ℝ) * π) = 0 := mul_eq_zero_of_sign_change_mono hvert
+  have hR0 : R ((n : ℝ) * π) = 0 := mul_eq_zero_of_sign_change_mono hmono
     (fun _ hθ ↦ (hasDerivWithinAt_y_of_isInclinationParamOn hr hθ).hasDerivAt
       (isOpen_Ioo.mem_nhds hθ))
     (fun θ _ ↦ mul_comm (R θ) (Real.sin θ)) hθ₀
@@ -673,16 +546,16 @@ theorem vertical_mirror_radius_eq_zero_at_mul_pi {a b : ℝ} {r : ℝ → ℝ²}
     simpa [hR0] using (isInclinationParamOn_iff.mp hr ((n : ℝ) * π) hθ₀).hasDerivAt
       (isOpen_Ioo.mem_nhds hθ₀)⟩
 
-/-- If `R` is eventually nonzero on `𝓝[≠] (n * π)` for a vertical mirror on `Set.Ioo a b`, then
-`R` strictly changes sign across `n * π`. -/
+/-- If `R` is continuous on `Set.Ioo a b` and eventually nonzero on `𝓝[≠] (n * π)` for a vertical
+mirror on `Set.Ioo a b`, then `R` strictly changes sign across `n * π`. -/
 theorem vertical_mirror_sign_reversal_at_mul_pi {a b : ℝ} {r : ℝ → ℝ²} {R : ℝ → ℝ} {n : ℤ}
     (hθ₀ : (n : ℝ) * π ∈ Set.Ioo a b) (hr : IsInclinationParamOn (Set.Ioo a b) r R)
-    (hvert : MonotoneOn (fun θ ↦ r θ 1) (Set.Ioo a b) ∨
-      AntitoneOn (fun θ ↦ r θ 1) (Set.Ioo a b))
+    (hR_cont : ContinuousOn R (Set.Ioo a b))
+    (hvert : IsVerticalCurveOn (Set.Ioo a b) r)
     (hne : ∀ᶠ θ in 𝓝[≠] ((n : ℝ) * π), R θ ≠ 0) :
     ((∀ᶠ θ in 𝓝[<] ((n : ℝ) * π), 0 < R θ) ∧ (∀ᶠ θ in 𝓝[>] ((n : ℝ) * π), R θ < 0)) ∨
     ((∀ᶠ θ in 𝓝[<] ((n : ℝ) * π), R θ < 0) ∧ (∀ᶠ θ in 𝓝[>] ((n : ℝ) * π), 0 < R θ)) :=
-  sign_reversal_of_mul_mono hvert
+  sign_reversal_of_mul_mono (monotoneOn_or_antitoneOn_y_of_isVerticalCurveOn hr hR_cont hvert)
     (fun _ hθ ↦ (hasDerivWithinAt_y_of_isInclinationParamOn hr hθ).hasDerivAt
       (isOpen_Ioo.mem_nhds hθ))
     (fun θ _ ↦ mul_comm (R θ) (Real.sin θ)) hθ₀ (sin_sign_change_at_mul_pi n) hne
@@ -858,7 +731,51 @@ theorem reflectionCaustic_at_half_pi (r : ℝ → ℝ²) (R : ℝ → ℝ) (n : 
         reflectionCaustic_apply_one, evoluteCurve_apply_one, hsin_2θ, hcos_θ]
       ring
 
-/-- If a mirror's caustic by reflection has monotone `y`-coordinate on `Set.Ioo a b`, `R` is `C¹`
+/-- If a mirror's caustic by reflection is a vertical curve on `Set.Ioo a b`, `r` is
+inclination-parametrized by `R` on `Set.Ioo a b`, and `R` is `C¹` with continuous derivative `R'`,
+then `θ ↦ reflectionCaustic r R θ 1` is monotone on `Set.Ioo a b`. -/
+theorem monotoneOn_or_antitoneOn_y_reflectionCaustic_of_isVerticalCurveOn
+    {a b : ℝ} {r : ℝ → ℝ²} {R R' : ℝ → ℝ}
+    (hr : IsInclinationParamOn (Set.Ioo a b) r R)
+    (hR : ∀ θ ∈ Set.Ioo a b, HasDerivWithinAt R (R' θ) (Set.Ioo a b) θ)
+    (hR' : ContinuousOn R' (Set.Ioo a b))
+    (hc_vert : IsVerticalCurveOn (Set.Ioo a b) (reflectionCaustic r R)) :
+    MonotoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo a b) ∨
+      AntitoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo a b) := by
+  let c₁ : ℝ → ℝ² := fun θ₁ ↦ reflectionCaustic r R (θ₁ / 2)
+  let R₁ : ℝ → ℝ := fun θ₁ ↦ reflectionCausticRadius R R' (θ₁ / 2)
+  have hmap : Set.MapsTo (fun θ₁ : ℝ ↦ θ₁ / 2) (Set.Ioo (2 * a) (2 * b)) (Set.Ioo a b) := by
+    intro θ₁ hθ₁
+    exact ⟨by linarith [hθ₁.1], by linarith [hθ₁.2]⟩
+  have hc₁_param : IsInclinationParamOn (Set.Ioo (2 * a) (2 * b)) c₁ R₁ :=
+    reflectionCaustic_inclination_paramOn hr hR hmap
+  have hR_cont : ContinuousOn R (Set.Ioo a b) := fun θ hθ ↦ (hR θ hθ).continuousWithinAt
+  have hR₁_cont : ContinuousOn R₁ (Set.Ioo (2 * a) (2 * b)) := by
+    have hhalf : ContinuousOn (fun θ₁ : ℝ ↦ θ₁ / 2) (Set.Ioo (2 * a) (2 * b)) :=
+      (continuous_id.div_const 2).continuousOn
+    have hrad_cont : ContinuousOn (reflectionCausticRadius R R') (Set.Ioo a b) := by
+      have hfun : reflectionCausticRadius R R' =
+          fun θ ↦ (3 * Real.cos θ * R θ + Real.sin θ * R' θ) / 4 :=
+        funext (reflectionCausticRadius_apply R R')
+      rw [hfun]
+      exact (((continuous_const.mul Real.continuous_cos).continuousOn.mul hR_cont).add
+        (Real.continuous_sin.continuousOn.mul hR')).div_const 4
+    exact hrad_cont.comp hhalf hmap
+  have hc₁_vert : IsVerticalCurveOn (Set.Ioo (2 * a) (2 * b)) c₁ := by
+    rcases isVerticalCurveOn_iff.mp hc_vert with ⟨f, hf⟩
+    exact isVerticalCurveOn_iff.mpr ⟨f, fun θ₁ hθ₁ ↦ hf (θ₁ / 2) (hmap hθ₁)⟩
+  rcases monotoneOn_or_antitoneOn_y_of_isVerticalCurveOn hc₁_param hR₁_cont hc₁_vert with
+      hm | ha
+  · refine Or.inl fun x hx y hy hxy ↦ ?_
+    have h2x : 2 * x ∈ Set.Ioo (2 * a) (2 * b) := ⟨by linarith [hx.1], by linarith [hx.2]⟩
+    have h2y : 2 * y ∈ Set.Ioo (2 * a) (2 * b) := ⟨by linarith [hy.1], by linarith [hy.2]⟩
+    simpa [c₁, mul_div_cancel_left₀ _ (two_ne_zero)] using hm h2x h2y (by linarith)
+  · refine Or.inr fun x hx y hy hxy ↦ ?_
+    have h2x : 2 * x ∈ Set.Ioo (2 * a) (2 * b) := ⟨by linarith [hx.1], by linarith [hx.2]⟩
+    have h2y : 2 * y ∈ Set.Ioo (2 * a) (2 * b) := ⟨by linarith [hy.1], by linarith [hy.2]⟩
+    simpa [c₁, mul_div_cancel_left₀ _ (two_ne_zero)] using ha h2x h2y (by linarith)
+
+/-- If a mirror's caustic by reflection is a vertical curve on `Set.Ioo a b`, `R` is `C¹`
 with continuous derivative `R'`, and `reflectionCausticRadius R R'` changes sign at
 `θ₀ ∈ Set.Ioo a b`, then `sin (2 * θ₀) = 0`, `θ₀ = m * (π / 2)` for some `m : ℤ` (mirror cusp or
 vertical tangency), and `reflectionCausticRadius R R' θ₀ = 0`. -/
@@ -866,13 +783,13 @@ theorem vertical_reflectionCaustic_cusp_locs {a b θ₀ : ℝ} {r : ℝ → ℝ�
     (hr : IsInclinationParamOn (Set.Ioo a b) r R)
     (hR : ∀ θ ∈ Set.Ioo a b, HasDerivWithinAt R (R' θ) (Set.Ioo a b) θ)
     (hR' : ContinuousOn R' (Set.Ioo a b))
-    (hmono : MonotoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo a b) ∨
-      AntitoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo a b))
+    (hc_vert : IsVerticalCurveOn (Set.Ioo a b) (reflectionCaustic r R))
     (hθ₀ : θ₀ ∈ Set.Ioo a b)
     (hpos : ∃ᶠ θ in 𝓝 θ₀, 0 < reflectionCausticRadius R R' θ)
     (hneg : ∃ᶠ θ in 𝓝 θ₀, reflectionCausticRadius R R' θ < 0) :
     Real.sin (2 * θ₀) = 0 ∧ (∃ m : ℤ, θ₀ = (m : ℝ) * (π / 2)) ∧
       reflectionCausticRadius R R' θ₀ = 0 := by
+  have hmono := monotoneOn_or_antitoneOn_y_reflectionCaustic_of_isVerticalCurveOn hr hR hR' hc_vert
   have hy : ∀ θ ∈ Set.Ioo a b, HasDerivAt (fun t ↦ reflectionCaustic r R t 1)
       (2 * reflectionCausticRadius R R' θ * Real.sin (2 * θ)) θ := fun θ hθ ↦ by
     have hcaust := (hasDerivWithinAt_reflectionCaustic
@@ -914,11 +831,12 @@ private lemma hasDerivAt_reflectionCaustic_y {a b : ℝ} {r : ℝ → ℝ²} {R 
 theorem vertical_reflectionCaustic_cusp_at_half_mul_pi {a b : ℝ} {r : ℝ → ℝ²} {R R' : ℝ → ℝ}
     {m : ℤ} (hθ₀ : (m : ℝ) * (π / 2) ∈ Set.Ioo a b) (hr : IsInclinationParamOn (Set.Ioo a b) r R)
     (hR : ∀ θ ∈ Set.Ioo a b, HasDerivAt R (R' θ) θ) (hR'_cont : ContinuousOn R' (Set.Ioo a b))
-    (hc_vert : MonotoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo a b) ∨
-      AntitoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo a b)) :
+    (hc_vert : IsVerticalCurveOn (Set.Ioo a b) (reflectionCaustic r R)) :
     reflectionCausticRadius R R' ((m : ℝ) * (π / 2)) = 0 ∧
       HasDerivAt (reflectionCaustic r R) 0 ((m : ℝ) * (π / 2)) := by
   set θ₀ : ℝ := (m : ℝ) * (π / 2)
+  have hmono := monotoneOn_or_antitoneOn_y_reflectionCaustic_of_isVerticalCurveOn hr
+    (fun θ hθ ↦ (hR θ hθ).hasDerivWithinAt) hR'_cont hc_vert
   have hrad_cont : ContinuousAt (reflectionCausticRadius R R') θ₀ := by
     rw [reflectionCausticRadius_def]
     exact (((continuousAt_const.mul Real.continuous_cos.continuousAt).mul
@@ -927,7 +845,7 @@ theorem vertical_reflectionCaustic_cusp_at_half_mul_pi {a b : ℝ} {r : ℝ → 
   obtain ⟨hpos, hneg⟩ :=
     frequently_pos_neg_of_sign_change (two_mul_sin_two_mul_sign_change_at_half_mul_pi m)
   have hrad0 : reflectionCausticRadius R R' θ₀ = 0 :=
-    mul_eq_zero_of_sign_change_mono hc_vert (fun _ hθ ↦ hasDerivAt_reflectionCaustic_y hr hR hθ)
+    mul_eq_zero_of_sign_change_mono hmono (fun _ hθ ↦ hasDerivAt_reflectionCaustic_y hr hR hθ)
       (fun _ _ ↦ rfl) hθ₀ hrad_cont hpos hneg
   refine ⟨hrad0, ?_⟩
   simpa [hrad0] using hasDerivAt_reflectionCaustic
@@ -938,8 +856,7 @@ both caustic and mirror have cusps (`R₁ = 0`, `R = 0`) and coincide (`c (n * �
 theorem vertical_reflectionCaustic_cusp_at_mul_pi {a b : ℝ} {r : ℝ → ℝ²} {R R' : ℝ → ℝ} {n : ℤ}
     (hθ₀ : (n : ℝ) * π ∈ Set.Ioo a b) (hr : IsInclinationParamOn (Set.Ioo a b) r R)
     (hR : ∀ θ ∈ Set.Ioo a b, HasDerivAt R (R' θ) θ) (hR'_cont : ContinuousOn R' (Set.Ioo a b))
-    (hc_vert : MonotoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo a b) ∨
-      AntitoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo a b)) :
+    (hc_vert : IsVerticalCurveOn (Set.Ioo a b) (reflectionCaustic r R)) :
     reflectionCausticRadius R R' ((n : ℝ) * π) = 0 ∧
       HasDerivAt (reflectionCaustic r R) 0 ((n : ℝ) * π) ∧
       R ((n : ℝ) * π) = 0 ∧ reflectionCaustic r R ((n : ℝ) * π) = r ((n : ℝ) * π) := by
@@ -957,8 +874,7 @@ theorem vertical_reflectionCaustic_cusp_at_mul_pi {a b : ℝ} {r : ℝ → ℝ²
 theorem vertical_reflectionCaustic_cusp_at_half_pi {a b : ℝ} {r : ℝ → ℝ²} {R R' : ℝ → ℝ} {n : ℤ}
     (hθ₀ : ((n : ℝ) + 1 / 2) * π ∈ Set.Ioo a b) (hr : IsInclinationParamOn (Set.Ioo a b) r R)
     (hR : ∀ θ ∈ Set.Ioo a b, HasDerivAt R (R' θ) θ) (hR'_cont : ContinuousOn R' (Set.Ioo a b))
-    (hc_vert : MonotoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo a b) ∨
-      AntitoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo a b)) :
+    (hc_vert : IsVerticalCurveOn (Set.Ioo a b) (reflectionCaustic r R)) :
     let θ₀ := ((n : ℝ) + 1 / 2) * π
     reflectionCausticRadius R R' θ₀ = 0 ∧ HasDerivAt (reflectionCaustic r R) 0 θ₀ ∧
       R' θ₀ = 0 ∧ reflectionCaustic r R θ₀ 1 = r θ₀ 1 ∧
@@ -982,14 +898,17 @@ theorem vertical_reflectionCaustic_cusp_at_half_pi {a b : ℝ} {r : ℝ → ℝ�
 theorem vertical_reflectionCaustic_sign_reversal_at_half_mul_pi {a b : ℝ} {r : ℝ → ℝ²}
     {R R' : ℝ → ℝ} {m : ℤ} (hθ₀ : (m : ℝ) * (π / 2) ∈ Set.Ioo a b)
     (hr : IsInclinationParamOn (Set.Ioo a b) r R) (hR : ∀ θ ∈ Set.Ioo a b, HasDerivAt R (R' θ) θ)
-    (hc_vert : MonotoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo a b) ∨
-      AntitoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo a b))
+    (hR'_cont : ContinuousOn R' (Set.Ioo a b))
+    (hc_vert : IsVerticalCurveOn (Set.Ioo a b) (reflectionCaustic r R))
     (hne : ∀ᶠ θ in 𝓝[≠] ((m : ℝ) * (π / 2)), reflectionCausticRadius R R' θ ≠ 0) :
     ((∀ᶠ θ in 𝓝[<] ((m : ℝ) * (π / 2)), 0 < reflectionCausticRadius R R' θ) ∧
       (∀ᶠ θ in 𝓝[>] ((m : ℝ) * (π / 2)), reflectionCausticRadius R R' θ < 0)) ∨
     ((∀ᶠ θ in 𝓝[<] ((m : ℝ) * (π / 2)), reflectionCausticRadius R R' θ < 0) ∧
       (∀ᶠ θ in 𝓝[>] ((m : ℝ) * (π / 2)), 0 < reflectionCausticRadius R R' θ)) :=
-  sign_reversal_of_mul_mono hc_vert (fun _ hθ ↦ hasDerivAt_reflectionCaustic_y hr hR hθ)
+  sign_reversal_of_mul_mono
+    (monotoneOn_or_antitoneOn_y_reflectionCaustic_of_isVerticalCurveOn hr
+      (fun θ hθ ↦ (hR θ hθ).hasDerivWithinAt) hR'_cont hc_vert)
+    (fun _ hθ ↦ hasDerivAt_reflectionCaustic_y hr hR hθ)
     (fun _ _ ↦ rfl) hθ₀ (two_mul_sin_two_mul_sign_change_at_half_mul_pi m) hne
 
 /-- Concrete non-degenerate witness on `circleCurve 1` over `Set.Ioo 0 π` at `θ₀ = π / 2`
@@ -1009,17 +928,29 @@ theorem circleCurve_reflectionCaustic_cusp_witness :
   have hR : ∀ θ ∈ Set.Ioo 0 π, HasDerivAt R (R' θ) θ := fun θ _ ↦ hasDerivAt_const θ 1
   have hθ₀ : ((1 : ℤ) : ℝ) * (π / 2) ∈ Set.Ioo 0 π := by simp [Set.mem_Ioo, Real.pi_pos]
   have hθ₀_eq : (((0 : ℤ) : ℝ) + 1 / 2) * π = π / 2 := by push_cast; ring
-  have hmono : MonotoneOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo 0 π) :=
-    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioo 0 π)
-      (fun _ hθ ↦ (hasDerivAt_reflectionCaustic_y hr hR hθ).continuousAt.continuousWithinAt)
-      (by simpa [interior_Ioo] using fun _ hθ ↦
-        (hasDerivAt_reflectionCaustic_y hr hR hθ).hasDerivWithinAt)
-      fun θ hθ ↦ by
-        rw [interior_Ioo] at hθ; rw [reflectionCausticRadius_apply, Real.sin_two_mul]
+  have hsmono : StrictMonoOn (fun θ ↦ reflectionCaustic r R θ 1) (Set.Ioo 0 π) :=
+    strictMonoOn_Ioo_of_nonneg_pos_avoiding (Real.pi_div_two_pos)
+      (fun _ hθ ↦ (hasDerivAt_reflectionCaustic_y hr hR hθ).hasDerivWithinAt)
+      (fun θ hθ ↦ by
+        rw [reflectionCausticRadius_apply, Real.sin_two_mul]
         have hsin : 0 < Real.sin θ := Real.sin_pos_of_mem_Ioo hθ
         have : 2 * (2 * Real.sin θ * Real.cos θ) * ((3 * Real.cos θ * 1 + Real.sin θ * 0) / 4) =
             3 * Real.sin θ * Real.cos θ ^ 2 := by ring
-        rw [this]; positivity
+        rw [this]; positivity)
+      (fun θ hθ hav ↦ by
+        rw [reflectionCausticRadius_apply, Real.sin_two_mul]
+        have hsin : 0 < Real.sin θ := Real.sin_pos_of_mem_Ioo hθ
+        have hcos : Real.cos θ ≠ 0 := fun hc ↦ by
+          have hθ_eq : θ = π / 2 := Real.strictAntiOn_cos.injOn
+            (Set.Ioo_subset_Icc_self hθ) ⟨by positivity, half_le_self Real.pi_pos.le⟩
+            (hc.trans Real.cos_pi_div_two.symm)
+          exact hav 1 (by simpa using hθ_eq)
+        have : 2 * (2 * Real.sin θ * Real.cos θ) * ((3 * Real.cos θ * 1 + Real.sin θ * 0) / 4) =
+            3 * Real.sin θ * Real.cos θ ^ 2 := by ring
+        rw [this]
+        exact mul_pos (mul_pos (by norm_num) hsin) (sq_pos_of_ne_zero hcos))
+  have hc_vert : IsVerticalCurveOn (Set.Ioo 0 π) (reflectionCaustic r R) :=
+    isVerticalCurveOn_of_strictMonoOn_y hsmono
   have hne : ∀ᶠ θ in 𝓝[≠] (((1 : ℤ) : ℝ) * (π / 2)), reflectionCausticRadius R R' θ ≠ 0 :=
     (Filter.Eventually.and (nhdsWithin_le_nhds (isOpen_Ioo.mem_nhds hθ₀))
       self_mem_nhdsWithin).mono fun θ ⟨hIoo, hneθ⟩ h0 ↦ by
@@ -1028,10 +959,11 @@ theorem circleCurve_reflectionCaustic_cusp_witness :
           (Set.Ioo_subset_Icc_self hIoo) ⟨by positivity, half_le_self Real.pi_pos.le⟩
           ((by linarith : Real.cos θ = 0).trans Real.cos_pi_div_two.symm)
   have h1 := vertical_reflectionCaustic_cusp_at_half_mul_pi hθ₀ hr hR continuousOn_const
-    (.inl hmono)
+    hc_vert
   have h2 := vertical_reflectionCaustic_cusp_at_half_pi (n := 0)
-    (by rw [hθ₀_eq]; simpa using hθ₀) hr hR continuousOn_const (.inl hmono)
-  have h3 := vertical_reflectionCaustic_sign_reversal_at_half_mul_pi hθ₀ hr hR (.inl hmono) hne
+    (by rw [hθ₀_eq]; simpa using hθ₀) hr hR continuousOn_const hc_vert
+  have h3 := vertical_reflectionCaustic_sign_reversal_at_half_mul_pi hθ₀ hr hR continuousOn_const
+    hc_vert hne
   simp only [Int.cast_one, one_mul] at h1 h3; rw [hθ₀_eq] at h2
   exact ⟨h1.1, h1.2, h2.2.2.2.1, by simpa [R] using h2.2.2.2.2, h3⟩
 
@@ -1046,19 +978,18 @@ theorem cycloid_vertical_mirror_cusp_witness :
   have hθ₀ : ((0 : ℤ) : ℝ) * π ∈ Set.Ioo (-(π / 2)) (π / 2) := by simp [Set.mem_Ioo, Real.pi_pos]
   have hr : IsInclinationParamOn (Set.Ioo (-(π / 2)) (π / 2)) r Real.sin :=
     isInclinationParamOn_reconstructCurve Real.continuous_sin.continuousOn (by simpa using hθ₀) 0
-  have hmono : MonotoneOn (fun θ ↦ r θ 1) (Set.Ioo (-(π / 2)) (π / 2)) :=
-    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioo _ _)
-      (fun _ hθ ↦ (hasDerivWithinAt_y_of_isInclinationParamOn hr hθ).continuousWithinAt)
-      (by simpa [interior_Ioo] using fun _ hθ ↦ hasDerivWithinAt_y_of_isInclinationParamOn hr hθ)
-      fun θ _ ↦ mul_self_nonneg (Real.sin θ)
+  have hvert : IsVerticalCurveOn (Set.Ioo (-(π / 2)) (π / 2)) r :=
+    isVerticalCurveOn_of_strictMonoOn_y <|
+      strictMonoOn_y_of_pos_away_from_mul_pi hr fun θ _ hsin ↦ mul_self_pos.mpr hsin
   have hne : ∀ᶠ θ in 𝓝[≠] (((0 : ℤ) : ℝ) * π), Real.sin θ ≠ 0 :=
     (Filter.Eventually.and (nhdsWithin_le_nhds (isOpen_Ioo.mem_nhds hθ₀))
       self_mem_nhdsWithin).mono fun θ ⟨hIoo, hneθ⟩ h0 ↦ (by simpa using hneθ : θ ≠ 0) <|
         Real.strictMonoOn_sin.injOn (Set.Ioo_subset_Icc_self hIoo)
           ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩ (h0.trans Real.sin_zero.symm)
   have h1 := vertical_mirror_radius_eq_zero_at_mul_pi hθ₀ hr Real.continuous_sin.continuousOn
-    (.inl hmono)
-  have h2 := vertical_mirror_sign_reversal_at_mul_pi hθ₀ hr (.inl hmono) hne
+    hvert
+  have h2 := vertical_mirror_sign_reversal_at_mul_pi hθ₀ hr Real.continuous_sin.continuousOn
+    hvert hne
   simp only [Int.cast_zero, zero_mul] at h1 h2; exact ⟨h1.1, h1.2, h2⟩
 
 end CuspLocations

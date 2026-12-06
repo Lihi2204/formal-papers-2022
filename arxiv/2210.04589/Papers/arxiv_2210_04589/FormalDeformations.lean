@@ -19,15 +19,15 @@ Formalization of Section 5.1 of *Deformations of relative Rota-Baxter operators 
 Systems* (`arXiv:2210.04589v1`), built on `FormalSeriesModule`, `formalLTS`, `formalRep`, and
 `extendFormal` from `Papers.arxiv_2210_04589.FormalSeries`:
 
-- **Formal deformations** (Definition 5.5, Eq. `\label{284.4}`): `IsFormalDeformation`,
+- **Formal deformations** (Definition 5.5, Eq. (5.6)): `IsFormalDeformation`,
   coefficient equations `FormalRBCoeffEq`, defect extraction `coeff_formalDefect_inl`, and
-  degree-by-degree equivalence `isFormalDeformation_iff_coeff` (Eq. `\label{284.5}`).
-- **Induced deformed Leibniz triple system** (Proposition 5.6): `formalDeformation_inducedLTS`
+  degree-by-degree equivalence `isFormalDeformation_iff_coeff` (Eq. (5.7)).
+- **Induced deformed Leibniz triple system** (Proposition 5.6): `formalDeformationInducedLTS`
   together with coefficient formulas `coeff_formalDeformation_inducedLTS` and degree-`0`
   specialization `coeff_zero_formalDeformation_inducedLTS`.
 - **Infinitesimal cocycle property** (Proposition 5.7):
   `infinitesimal_mem_relRBCocycle1`.
-- **Equivalence of formal deformations** (Definition 5.9 `\label{def284.5}`, Theorem 5.10):
+- **Equivalence of formal deformations** (Definition 5.9, Theorem 5.10):
   `FormalDeformationEquiv`, exact difference identity
   `sub_eq_innerCocycle_of_formalDeformationEquiv`, and invariance in the reduced cohomology
   quotient `mkReducedCohomology1_eq_of_formalDeformationEquiv`.
@@ -42,7 +42,7 @@ Systems* (`arXiv:2210.04589v1`), built on `FormalSeriesModule`, `formalLTS`, `fo
   `Papers.arxiv_2210_04589.formalRBCoeffEq_iff`,
   `Papers.arxiv_2210_04589.coeff_formalDefect_inl`,
   `Papers.arxiv_2210_04589.isFormalDeformation_iff_coeff`.
-- `Papers.arxiv_2210_04589.formalDeformation_inducedLTS`,
+- `Papers.arxiv_2210_04589.formalDeformationInducedLTS`,
   `Papers.arxiv_2210_04589.coeff_formalDeformation_inducedLTS`,
   `Papers.arxiv_2210_04589.coeff_zero_formalDeformation_inducedLTS`.
 - `Papers.arxiv_2210_04589.infinitesimal_mem_relRBCocycle1`.
@@ -54,10 +54,10 @@ Systems* (`arXiv:2210.04589v1`), built on `FormalSeriesModule`, `formalLTS`, `fo
 
 ## Source correspondence
 
-- `main.tex`, Section 5.1, Definition 5.5 (Eq. `\label{284.4}`)
-  and Eq. `\label{284.5}`: `IsFormalDeformation`, `FormalRBCoeffEq`,
+- `main.tex`, Section 5.1, Definition 5.5 (Eq. (5.6))
+  and Eq. (5.7): `IsFormalDeformation`, `FormalRBCoeffEq`,
   `isFormalDeformation_iff_coeff`.
-- Section 5.1, Proposition 5.6: `formalDeformation_inducedLTS`,
+- Section 5.1, Proposition 5.6: `formalDeformationInducedLTS`,
   `coeff_formalDeformation_inducedLTS`, `coeff_zero_formalDeformation_inducedLTS`.
 - Section 5.1, Proposition 5.7: `infinitesimal_mem_relRBCocycle1`.
 - Section 5.1, Definition 5.9 and Theorem 5.10: `FormalDeformationEquiv`,
@@ -95,7 +95,7 @@ variable {R : Type u} {L : Type v} {V : Type w} [CommRing R]
 /-- Definition 5.5: a sequence `Tseq : ℕ → (V →ₗ[R] L)` with `Tseq 0 = T` generates a formal
 deformation `T_t = ∑_{i=0}^∞ T_i t^i` of a relative Rota–Baxter operator `T` if `extendFormal Tseq`
 is a relative Rota–Baxter operator on `formalLTS 𝒯` with respect to `formalRep ρ`
-(Eq. `\label{284.4}`). -/
+(Eq. (5.6)). -/
 def IsFormalDeformation {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
     (T : V →ₗ[R] L) (Tseq : ℕ → (V →ₗ[R] L)) : Prop :=
   Tseq 0 = T ∧ IsRelRotaBaxter (formalRep ρ) (extendFormal Tseq)
@@ -115,7 +115,7 @@ theorem isFormalDeformation_iff {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Re
       (Tseq 0 = T ∧ IsRelRotaBaxter (formalRep ρ) (extendFormal Tseq)) := by
   rfl
 
-/-- The degree-`s` Rota–Baxter equation (Eq. `\label{284.5}`) for a sequence
+/-- The degree-`s` Rota–Baxter equation (Eq. (5.7)) for a sequence
 `Tseq : ℕ → (V →ₗ[R] L)` of `R`-linear maps. -/
 def FormalRBCoeffEq {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
     (Tseq : ℕ → (V →ₗ[R] L)) (s : ℕ) : Prop :=
@@ -201,7 +201,7 @@ theorem coeff_formalDefect_inl {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep
     (fun i1 i2 i3 ↦ Tseq i1 (ρ.l (Tseq i2 u) (Tseq i3 v) w +
       ρ.m (Tseq i3 u) (Tseq i2 w) v + ρ.r (Tseq i2 v) (Tseq i3 w) u)) s
 
-/-- Eq. `\label{284.5}`: a sequence `Tseq : ℕ → (V →ₗ[R] L)` generates a formal deformation of `T`
+/-- Eq. (5.7): a sequence `Tseq : ℕ → (V →ₗ[R] L)` generates a formal deformation of `T`
 if and only if `Tseq 0 = T` and `FormalRBCoeffEq ρ Tseq s` holds for every degree `s : ℕ`. -/
 theorem isFormalDeformation_iff_coeff {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
     {T : V →ₗ[R] L} {Tseq : ℕ → (V →ₗ[R] L)} :
@@ -237,24 +237,24 @@ theorem isFormalDeformation_iff_coeff {𝒯 : LeibnizTriple.Algebra R L} (ρ : �
 then the induced bracket `{u, v, w}_{T_t} = ∑_k ∑_{i+j=k} (l(T_i u, T_j v) w + ...) t^k`
 defines a Leibniz triple system structure on `FormalSeriesModule R V` over `R⟦X⟧` whose
 degree-`0` specialization is `(V, {·, ·, ·}_T)`. -/
-noncomputable def formalDeformation_inducedLTS {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
+noncomputable def formalDeformationInducedLTS {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
     {T : V →ₗ[R] L} {Tseq : ℕ → (V →ₗ[R] L)} (hdef : IsFormalDeformation ρ T Tseq) :
     LeibnizTriple.Algebra R⟦X⟧ (FormalSeriesModule R V) :=
   inducedLTS (formalRep ρ) ((isFormalDeformation_iff ρ T Tseq).mp hdef).2
 
-/-- Definitional unfolding of `formalDeformation_inducedLTS`. -/
+/-- Definitional unfolding of `formalDeformationInducedLTS`. -/
 theorem formalDeformation_inducedLTS_def {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
     {T : V →ₗ[R] L} {Tseq : ℕ → (V →ₗ[R] L)} (hdef : IsFormalDeformation ρ T Tseq) :
-    formalDeformation_inducedLTS ρ hdef =
+    formalDeformationInducedLTS ρ hdef =
       inducedLTS (formalRep ρ) ((isFormalDeformation_iff ρ T Tseq).mp hdef).2 := by
   rfl
 
-/-- Ternary bracket evaluation for `formalDeformation_inducedLTS`. -/
+/-- Ternary bracket evaluation for `formalDeformationInducedLTS`. -/
 @[simp]
 theorem formalDeformation_inducedLTS_triple {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
     {T : V →ₗ[R] L} {Tseq : ℕ → (V →ₗ[R] L)} (hdef : IsFormalDeformation ρ T Tseq)
     (a b c : FormalSeriesModule R V) :
-    (formalDeformation_inducedLTS ρ hdef).triple a b c =
+    (formalDeformationInducedLTS ρ hdef).triple a b c =
       (formalRep ρ).l (extendFormal Tseq a) (extendFormal Tseq b) c +
         (formalRep ρ).m (extendFormal Tseq a) (extendFormal Tseq c) b +
         (formalRep ρ).r (extendFormal Tseq b) (extendFormal Tseq c) a :=
@@ -264,7 +264,7 @@ theorem formalDeformation_inducedLTS_triple {𝒯 : LeibnizTriple.Algebra R L} (
 theorem coeff_formalDeformation_inducedLTS {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
     {T : V →ₗ[R] L} {Tseq : ℕ → (V →ₗ[R] L)} (hdef : IsFormalDeformation ρ T Tseq)
     (u v w : V) (k : ℕ) :
-    ((formalDeformation_inducedLTS ρ hdef).triple
+    ((formalDeformationInducedLTS ρ hdef).triple
         (FormalSeriesModule.inl (R := R) u) (FormalSeriesModule.inl (R := R) v)
         (FormalSeriesModule.inl (R := R) w)).coeff k =
       ∑ x ∈ antidiagonal k,
@@ -286,7 +286,7 @@ theorem coeff_formalDeformation_inducedLTS {𝒯 : LeibnizTriple.Algebra R L} (�
 theorem coeff_zero_formalDeformation_inducedLTS {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
     {T : V →ₗ[R] L} (hT : IsRelRotaBaxter ρ T)
     {Tseq : ℕ → (V →ₗ[R] L)} (hdef : IsFormalDeformation ρ T Tseq) (u v w : V) :
-    ((formalDeformation_inducedLTS ρ hdef).triple
+    ((formalDeformationInducedLTS ρ hdef).triple
         (FormalSeriesModule.inl (R := R) u) (FormalSeriesModule.inl (R := R) v)
         (FormalSeriesModule.inl (R := R) w)).coeff 0 =
       (inducedLTS ρ hT).triple u v w := by
@@ -441,5 +441,8 @@ theorem mkReducedCohomology1_eq_of_formalDeformationEquiv {𝒯 : LeibnizTriple.
     ⟨Tseq' 1, infinitesimal_mem_relRBCocycle1 ρ hT hdef'⟩ hxy
 
 end FormalDeformations
+
+attribute [nolint defsWithUnderscore]
+  FormalDeformationEquiv FormalRBCoeffEq IsFormalDeformation formalDeformationInducedLTS
 
 end Papers.arxiv_2210_04589

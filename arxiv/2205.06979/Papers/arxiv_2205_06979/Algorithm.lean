@@ -35,14 +35,14 @@ arXiv:2205.06979, under standard Lean axioms.
 ## Source correspondence
 
 Anchored to `equilibrium0407.tex`:
-- Algorithm 1 (`\eqref{x}`, `\eqref{v}`, `\eqref{y}`): `AlgState`, `algInit`, `algStep`,
+- Algorithm 1 (Eqs. (3)–(5), `equilibrium0407.tex:454`): `AlgState`, `algInit`, `algStep`,
   `algIterates`.
-- Lemma 1: `avgVec_v_eq_avgVec_x`, `avgVec_y_eq_avgVec_grad2`.
-- Proposition 2 (`\Delta_{k+1} \le H_k \Delta_k + h_k`): `errorVec`, `gainHSharp`, `gainHWith`,
-  `biasVec`, `errorVec_succ_le_sharp`, `errorVec_succ_le`.
+- Lemma 1 (`equilibrium0407.tex:471`): `avgVec_v_eq_avgVec_x`, `avgVec_y_eq_avgVec_grad2`.
+- Proposition 2 (`\Delta_{k+1} \le H_k \Delta_k + h_k`, `equilibrium0407.tex:520`): `errorVec`,
+  `gainHSharp`, `gainHWith`, `biasVec`, `errorVec_succ_le_sharp`, `errorVec_succ_le`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped BigOperators Matrix
@@ -63,9 +63,13 @@ structure AlgState (N m : ℕ) where
   /-- Local social-gradient tracker $\mathbf{y}^k$. -/
   y : ProfileSpace N m
 
+attribute [nolint defsWithUnderscore] AlgState.x AlgState.v AlgState.y
+
 /-- Initialization of Algorithm 1 from initial strategy profile `x₀`:
 $v^0 = x^0$ and $y^0 = \nabla_2 g(x^0, v^0)$. -/
-noncomputable def algInit {N m : ℕ} (g : Fin N → StrategySpace m → StrategySpace m → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def algInit {N m : ℕ}
+    (g : Fin N → StrategySpace m → StrategySpace m → ℝ)
     (x₀ : ProfileSpace N m) : AlgState N m where
   x := x₀
   v := x₀
@@ -76,8 +80,9 @@ theorem algInit_def {N m : ℕ} (g : Fin N → StrategySpace m → StrategySpace
     (x₀ : ProfileSpace N m) :
     algInit g x₀ = ⟨x₀, x₀, stackPartialGrad2 g x₀ x₀⟩ := rfl
 
-/-- One iteration of Algorithm 1 (`\eqref{x}`, `\eqref{v}`, `\eqref{y}`) with weight matrix `W`
+/-- One iteration of Algorithm 1 (Eqs. (3)–(5), `equilibrium0407.tex:454`) with weight matrix `W`
 and stepsizes `γ_k`, `η_k`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def algStep {N m : ℕ}
     (f g : Fin N → StrategySpace m → StrategySpace m → ℝ)
     (W : Matrix (Fin N) (Fin N) ℝ) (γ η : ℝ) (s : AlgState N m) : AlgState N m :=
@@ -99,6 +104,7 @@ theorem algStep_def {N m : ℕ}
       ⟨x', v', y'⟩ := rfl
 
 /-- Sequence of Algorithm 1 states starting from `x₀`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def algIterates {N m : ℕ}
     (f g : Fin N → StrategySpace m → StrategySpace m → ℝ)
     (W : Matrix (Fin N) (Fin N) ℝ) (γ η : ℕ → ℝ) (x₀ : ProfileSpace N m) :
@@ -193,6 +199,7 @@ section Proposition2
 $\Delta_k = [\|\mathbf{x}^k - \mathbf{x}_{\eta_{k-1}}^*\|,
 \|\mathbf{v}^k - \mathbf{1}_N \otimes \bar{v}^k\|,
 \|\mathbf{y}^k - \mathbf{1}_N \otimes \bar{y}^k\|]^T$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def errorVec {N m : ℕ}
     (f g : Fin N → StrategySpace m → StrategySpace m → ℝ)
     (W : Matrix (Fin N) (Fin N) ℝ) (γ η : ℕ → ℝ) (x₀ : ProfileSpace N m) (k : ℕ) :
@@ -218,6 +225,7 @@ theorem errorVec_nonneg {N m : ℕ}
 
 /-- Ratio drift $\Gamma_{k-1} = |1 - \eta_{k-1} / \eta_k|$ between consecutive Tikhonov
 parameters. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def driftGamma (η : ℕ → ℝ) (k : ℕ) : ℝ := |1 - η (k - 1) / η k|
 
 /-- Definitional unfolding of `driftGamma`. -/
@@ -228,6 +236,7 @@ theorem driftGamma_nonneg (η : ℕ → ℝ) (k : ℕ) : 0 ≤ driftGamma η k :
 
 /-- Exact forward-Euler contraction factor $\sqrt{1 - 2 \gamma \eta \mu_g + \gamma^2 L^2}$
 for an `(η μ_g)`-strongly monotone, `L`-Lipschitz operator. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eulerContract (μ_g L γ η : ℝ) : ℝ :=
   Real.sqrt (1 - 2 * γ * η * μ_g + γ ^ 2 * L ^ 2)
 
@@ -288,8 +297,9 @@ theorem sqrt_euler_le_one_sub {α L γ c : ℝ} (hγ : 0 ≤ γ) (hcγ : c * γ 
 
 /-- Exact $3 \times 3$ gain matrix $H_k^{\mathrm{sharp}}$ using the sharp forward-Euler factor
 `eulerContract μ_g (L_F + η * L_1) γ η` in the `(0, 0)` entry. -/
-noncomputable def gainHSharp {N : ℕ} (L_F μ_g L_1 L_2 : ℝ) (W : Matrix (Fin N) (Fin N) ℝ)
-    (m : ℕ) (γ η : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def gainHSharp {N : ℕ} (L_F μ_g L_1 L_2 : ℝ)
+    (W : Matrix (Fin N) (Fin N) ℝ) (m : ℕ) (γ η : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   let ρ := consensusFactor m W
   let wDiff := ‖Matrix.kronIdCLM (E := StrategySpace m) (W - 1)‖
   let L := L_F + η * L_1
@@ -311,8 +321,9 @@ theorem gainHSharp_def {N : ℕ} (L_F μ_g L_1 L_2 : ℝ) (W : Matrix (Fin N) (F
 /-- Paper's $3 \times 3$ gain matrix $H_k$ with `(0, 0)` entry `1 - θ * γ * η * μ_g`
 (the paper writes `θ = 1`, whereas general monotone games hold with `θ = 7 / 8` under
 `StepsizeCondition`). -/
-noncomputable def gainHWith {N : ℕ} (θ L_F μ_g L_1 L_2 : ℝ) (W : Matrix (Fin N) (Fin N) ℝ)
-    (m : ℕ) (γ η : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def gainHWith {N : ℕ} (θ L_F μ_g L_1 L_2 : ℝ)
+    (W : Matrix (Fin N) (Fin N) ℝ) (m : ℕ) (γ η : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   let ρ := consensusFactor m W
   let wDiff := ‖Matrix.kronIdCLM (E := StrategySpace m) (W - 1)‖
   let L := L_F + η * L_1
@@ -332,6 +343,7 @@ theorem gainHWith_def {N : ℕ} (θ L_F μ_g L_1 L_2 : ℝ) (W : Matrix (Fin N) 
          4 * L_2 * γ * L, L_2 * wDiff + 2 * L_2 * γ * L, ρ + 2 * L_2 * γ * η] := rfl
 
 /-- $3$-vector bias term $h_k$ in Proposition 2. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def biasVec (L_F μ_g L_1 L_2 C γ η Γ : ℝ) : Fin 3 → ℝ :=
   let L := L_F + η * L_1
   ![(C / μ_g) * Γ, (2 * γ * C * L / μ_g) * Γ, (4 * L_2 * γ * C * L / μ_g) * Γ]

@@ -65,7 +65,7 @@ algebraic numbers follow Khinchin's Law?*, `arXiv:2208.14359v1`) under standard 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter GenContFract MeasureTheory Set Topology
 open scoped Nat
@@ -81,7 +81,7 @@ noncomputable def truncKhinchinLogConstant (maxn : ℕ) : ℝ :=
 
 theorem truncKhinchinLogConstant_def (maxn : ℕ) :
     truncKhinchinLogConstant maxn =
-      ∑ k ∈ Finset.Icc 1 maxn, truncGaussKuzminProb maxn k * Real.log (k : ℝ) := rfl
+      ∑ k ∈ Finset.Icc 1 maxn, truncGaussKuzminProb maxn k * Real.log (k : ℝ) := by rfl
 
 @[simp, grind =] theorem truncKhinchinLogConstant_zero : truncKhinchinLogConstant 0 = 0 := by
   simp [truncKhinchinLogConstant_def]
@@ -101,7 +101,7 @@ theorem truncKhinchinConstant_def (maxn : ℕ) :
     truncKhinchinConstant maxn =
       if maxn = 0 then 0 else
         if maxn = 1 then 1 else
-          ∏ k ∈ Finset.Icc 2 maxn, (k : ℝ) ^ truncGaussKuzminProb maxn k := rfl
+          ∏ k ∈ Finset.Icc 2 maxn, (k : ℝ) ^ truncGaussKuzminProb maxn k := by rfl
 
 @[simp, grind =] theorem truncKhinchinConstant_zero : truncKhinchinConstant 0 = 0 := by
   simp [truncKhinchinConstant_def]
@@ -312,7 +312,7 @@ noncomputable def partialQuotientGeomMean (a : ℝ) (n : ℕ) : ℝ :=
 
 theorem partialQuotientGeomMean_def (a : ℝ) (n : ℕ) :
     partialQuotientGeomMean a n =
-      if n = 0 then 0 else (∏ j ∈ Finset.range n, (a.partialQuotient j : ℝ)) ^ ((n : ℝ)⁻¹) :=
+      if n = 0 then 0 else (∏ j ∈ Finset.range n, (a.partialQuotient j : ℝ)) ^ ((n : ℝ)⁻¹) := by
   rfl
 
 @[simp, grind =] theorem partialQuotientGeomMean_zero (a : ℝ) :

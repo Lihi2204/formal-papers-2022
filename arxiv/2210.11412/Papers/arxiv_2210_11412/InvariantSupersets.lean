@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nizar El Idrissi and Samir Kabbaj,
    "Functions with a maximal number of finite invariant or internally-1-quasi-invariant sets or
-   supersets", arXiv:2210.11412, https://arxiv.org/abs/2210.11412 (2023). Original paper
+   supersets", arXiv:2210.11412v2, https://arxiv.org/abs/2210.11412 (2023). Original paper
    copyright (c) 2023 Nizar El Idrissi and Samir Kabbaj, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -69,26 +69,26 @@ finite subset:
 
 Corresponds to `article.tex`, Section 6 (lines 618–724):
 
-- `\label{propCharMapPreservingSupersets}` (lines 623–638):
+- Proposition 6.1 (`article.tex:623–638`):
   `forall_invariant_superset_iff`.
-- `\label{eq0}` (lines 660–665): `alpha_idempotent_ge_self_of_max`.
-- `\label{propCharMapPreservingSupersetsWithMaxCondition}` (lines 644–676):
+- Equation (5) (`article.tex:660–665`): `alpha_idempotent_ge_self_of_max`.
+- Proposition 6.2 (`article.tex:644–676`):
   `infinite_fixedPoints_of_forall_invariant_superset_max`,
   `isLeast_sInf_lt_nth_fixedPoints`,
   `forall_invariant_superset_max_iff`.
-- Unlabelled remark in Section 6.2 (lines 678–683, and line 666):
+- Remark 6.1 (`article.tex:678–683`, and line 666):
   `eq_id_of_injective_of_forall_invariant_superset_max`,
   `eq_id_of_bijective_of_forall_invariant_superset_max`,
   `remark6_1_not_P2_counterexample`,
   `forall_interval_P2_succ_comp_of_injective`.
-- `\label{propCharMapPreservingSupersetsWithMaxCondition2}` (lines 687–723):
+- Proposition 6.3 (`article.tex:687–723`):
   `isLeast_sInf_le_nth_zero_maxAlpha`,
   `forall_interval_invariant_superset_max_iff`,
   `nontrivialIntervalMaxMap`, `nontrivialIntervalMaxSuperset`,
   `exists_nontrivial_interval_invariant_superset_max`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_11412
 
@@ -428,10 +428,6 @@ theorem forall_interval_P2_succ_comp_of_injective {α : ℕ → ℕ}
     ∀ s : NonemptyFinset ℕ,
       u s ∈ s.1 ∧ s.1 ⊆ (G s).1 ∧
         Set.MapsTo (Nat.succ ∘ α) (((G s).1 : Set ℕ) \ {u s}) (G s).1 := by
-  have hα_id : α = id :=
-    eq_id_of_injective_of_forall_invariant_superset_max
-      (G := fun s ↦ (G s).toNonemptyFinset) h hinj
-  subst hα_id
   intro s
   refine ⟨(hu s).1, (h s).1, ?_⟩
   rintro x ⟨hxG, hxu⟩
@@ -439,10 +435,15 @@ theorem forall_interval_P2_succ_comp_of_injective {α : ℕ → ℕ}
       Finset.Icc ((G s).1.min' (G s).nonempty) ((G s).1.max' (G s).nonempty) := by
     have heq := congrArg Subtype.val (NatInterval.eq_icc_min_max (G s))
     rwa [NatInterval.icc_val] at heq
-  rw [Finset.mem_coe, hGs_eq, Finset.mem_Icc] at hxG ⊢
-  have hu_eq : u s = (G s).1.max' (G s).nonempty := (hu s).2
-  rw [Set.mem_singleton_iff, hu_eq] at hxu
-  simp only [Function.comp_apply, id_eq, Nat.succ_eq_add_one]
+  have hαx_mem : α x ∈ (G s).1 := (h s).2.1 hxG
+  have hαx_ne : α x ≠ (G s).1.max' (G s).nonempty := by
+    intro heq
+    apply hxu
+    rw [Set.mem_singleton_iff]
+    exact hinj (heq.trans (hu s).2.symm)
+  rw [hGs_eq, Finset.mem_Icc] at hαx_mem
+  rw [Finset.mem_coe, hGs_eq, Finset.mem_Icc]
+  simp only [Function.comp_apply, Nat.succ_eq_add_one]
   omega
 
 end BijectiveCollapseAndCounterexample
@@ -716,28 +717,29 @@ lemma nontrivialIntervalMaxMap_def (k : ℕ) :
       | 1 => 2
       | 2 => 2
       | 3 => 4
-      | n + 4 => n + 4 :=
+      | n + 4 => n + 4 := by
   rfl
 
 /-- Evaluation of `nontrivialIntervalMaxMap` at `0`. -/
 @[simp, grind =]
-lemma nontrivialIntervalMaxMap_zero : nontrivialIntervalMaxMap 0 = 4 := rfl
+lemma nontrivialIntervalMaxMap_zero : nontrivialIntervalMaxMap 0 = 4 := by rfl
 
 /-- Evaluation of `nontrivialIntervalMaxMap` at `1`. -/
 @[simp, grind =]
-lemma nontrivialIntervalMaxMap_one : nontrivialIntervalMaxMap 1 = 2 := rfl
+lemma nontrivialIntervalMaxMap_one : nontrivialIntervalMaxMap 1 = 2 := by rfl
 
 /-- Evaluation of `nontrivialIntervalMaxMap` at `2`. -/
 @[simp, grind =]
-lemma nontrivialIntervalMaxMap_two : nontrivialIntervalMaxMap 2 = 2 := rfl
+lemma nontrivialIntervalMaxMap_two : nontrivialIntervalMaxMap 2 = 2 := by rfl
 
 /-- Evaluation of `nontrivialIntervalMaxMap` at `3`. -/
 @[simp, grind =]
-lemma nontrivialIntervalMaxMap_three : nontrivialIntervalMaxMap 3 = 4 := rfl
+lemma nontrivialIntervalMaxMap_three : nontrivialIntervalMaxMap 3 = 4 := by rfl
 
 /-- Evaluation of `nontrivialIntervalMaxMap` on `n + 4`. -/
 @[simp, grind =]
-lemma nontrivialIntervalMaxMap_add_four (n : ℕ) : nontrivialIntervalMaxMap (n + 4) = n + 4 := rfl
+lemma nontrivialIntervalMaxMap_add_four (n : ℕ) : nontrivialIntervalMaxMap (n + 4) = n + 4 := by
+  rfl
 
 private lemma two_le_nontrivialIntervalMaxMap (k : ℕ) : 2 ≤ nontrivialIntervalMaxMap k := by
   match k with
@@ -795,7 +797,7 @@ lemma nontrivialIntervalMaxSuperset_def (s : NonemptyFinset ℕ) :
         (if (s.1.image nontrivialIntervalMaxMap).max' (s.2.image nontrivialIntervalMaxMap) = 2
           then 1 else 0)
         ((s.1.image nontrivialIntervalMaxMap).max' (s.2.image nontrivialIntervalMaxMap))
-        (nontrivialIntervalMaxSuperset_le s) :=
+        (nontrivialIntervalMaxSuperset_le s) := by
   rfl
 
 /-- Underlying `Finset ℕ` of `nontrivialIntervalMaxSuperset`. -/
@@ -805,8 +807,8 @@ lemma nontrivialIntervalMaxSuperset_val (s : NonemptyFinset ℕ) :
       Finset.Icc
         (if (s.1.image nontrivialIntervalMaxMap).max' (s.2.image nontrivialIntervalMaxMap) = 2
           then 1 else 0)
-        ((s.1.image nontrivialIntervalMaxMap).max' (s.2.image nontrivialIntervalMaxMap)) :=
-  rfl
+        ((s.1.image nontrivialIntervalMaxMap).max' (s.2.image nontrivialIntervalMaxMap)) := by
+  rw [nontrivialIntervalMaxSuperset_def, NatInterval.icc_val]
 
 /-- Concrete non-vacuity witness for the interval max-superset characterization:
 `nontrivialIntervalMaxMap` and `nontrivialIntervalMaxSuperset` satisfy all

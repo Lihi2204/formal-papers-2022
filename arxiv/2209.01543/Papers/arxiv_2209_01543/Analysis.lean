@@ -985,6 +985,50 @@ public theorem counterexample_alg2_step3_corner_overwrite :
   rw [hdiam, h5]
   norm_num
 
+/-- **Counterexample to `paper.md`, Section 2, Table 1 (`E³` entry, line 101)**:
+Table 1 prints `d₁² = max{a, b, c}² + (1 / 2) * min{a, b, c}²` for `E³`. On the box
+`[0, 10] × [0, 10] × [0, 2]`, the points `p = (0, 0, 0)` and `q = (10, 4, 0)` lie in
+face-adjacent octants (sharing both `y < 5` and `z < 1`), yet their squared distance is
+`116 > 102 = max{10, 10, 2}² + (1 / 2) * min{10, 10, 2}²` (and `116 > 101` for factor `1 / 4`). -/
+public theorem counterexample_table1_E3_d1 :
+    let B : AABB 3 := ⟨![0, 0, 0], ![10, 10, 2], fun i ↦ by fin_cases i <;> norm_num⟩
+    let p : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 0, 0]
+    let q : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![10, 4, 0]
+    p ∈ B.box ∧ q ∈ B.box ∧
+      B.orthantSign p 1 = B.orthantSign q 1 ∧
+      B.orthantSign p 2 = B.orthantSign q 2 ∧
+      max (B.side 0) (max (B.side 1) (B.side 2)) ^ 2 +
+        (1 / 2) * min (B.side 0) (min (B.side 1) (B.side 2)) ^ 2 < distSq p q := by
+  intro B p q
+  have hp : p ∈ B.box := by
+    rw [AABB.mem_box_iff]
+    intro i; fin_cases i <;> simp [B, p]
+  have hq : q ∈ B.box := by
+    rw [AABB.mem_box_iff]
+    intro i; (fin_cases i <;> simp [B, q]); norm_num
+  have h1 : B.orthantSign p 1 = B.orthantSign q 1 := by
+    have hp1 : B.orthantSign p 1 = false := by
+      rw [B.orthantSign_eq_false_iff, AABB.center_apply]; simp [B, p]
+    have hq1 : B.orthantSign q 1 = false := by
+      rw [B.orthantSign_eq_false_iff, AABB.center_apply]; simp [B, q]; norm_num
+    rw [hp1, hq1]
+  have h2 : B.orthantSign p 2 = B.orthantSign q 2 := by
+    have hp2 : B.orthantSign p 2 = false := by
+      rw [B.orthantSign_eq_false_iff, AABB.center_apply]; simp [B, p]
+    have hq2 : B.orthantSign q 2 = false := by
+      rw [B.orthantSign_eq_false_iff, AABB.center_apply]; simp [B, q]
+    rw [hp2, hq2]
+  refine ⟨hp, hq, h1, h2, ?_⟩
+  have hs0 : B.side 0 = 10 := by rw [AABB.side_eq_sub]; simp [B]
+  have hs1 : B.side 1 = 10 := by rw [AABB.side_eq_sub]; simp [B]
+  have hs2 : B.side 2 = 2 := by rw [AABB.side_eq_sub]; simp [B]
+  have hdist : distSq p q = 116 := by
+    rw [distSq_fin3]
+    dsimp only [p, q]
+    norm_num
+  rw [hs0, hs1, hs2, hdist]
+  norm_num
+
 end
 
 end Papers.arxiv_2209_01543

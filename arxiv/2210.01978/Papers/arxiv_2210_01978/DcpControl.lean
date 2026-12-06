@@ -12,8 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2210_01978.Defs
-public import Papers.arxiv_2210_01978.LocallyLipschitz
 public import Papers.arxiv_2210_01978.TriangularDcp
+
+import Papers.arxiv_2210_01978.LocallyLipschitz
 
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -46,8 +47,7 @@ well-posedness, and forward invariance, and a discontinuous-direction sharpness 
 ## Source correspondence
 
 * `tex/DCP_control.tex` (`arXiv:2210.01978v3`):
-  `\label{DCP: ODE}`–`\label{DCP: CBC}`, `\label{assumption: lipschitz}`,
-  `\label{trem: sol_DCP-BQ}`, `\label{sol: DCP-BQ}`, and `\label{alt: DCP-BQ}`.
+  Eqs. (14a)–(14c), Assumption 2, Theorem 1, Eq. (15), and Eq. (16).
 
 ## Formalization notes
 
@@ -204,7 +204,6 @@ theorem isDcpLipschitzRegular_def (D : Set (EuclideanSpace ℝ (Fin n)))
   rw [IsDcpLipschitzRegular]
 
 /-- Characterization of `IsDcpLipschitzRegular`. -/
-@[simp]
 theorem isDcpLipschitzRegular_iff {D : Set (EuclideanSpace ℝ (Fin n))}
     {V h : EuclideanSpace ℝ (Fin n) → ℝ} {α_l α_h : ℝ → ℝ} :
     IsDcpLipschitzRegular D V h α_l α_h ↔

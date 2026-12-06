@@ -91,32 +91,32 @@ theorem blind_sub_blind (e r d₁ d₂ : ℤ) :
 /-- Eq. (3) (`main.tex:538`): `P = e * (D_ll - D_lu)`. -/
 theorem diffP_blindComparison (e r d' : ℤ) (g : RectGrid) (p : ℤ × ℤ) :
     diffP (blindComparison e r d' g p) = e * (g.cornerSqDist p .ll - g.cornerSqDist p .lu) :=
-  blind_sub_blind e r _ _
+  blind_sub_blind e r (g.cornerSqDist p .ll) (g.cornerSqDist p .lu)
 
 /-- Eq. (3) (`main.tex:539`): `Q = e * (D_ll - D_rl)`. -/
 theorem diffQ_blindComparison (e r d' : ℤ) (g : RectGrid) (p : ℤ × ℤ) :
     diffQ (blindComparison e r d' g p) = e * (g.cornerSqDist p .ll - g.cornerSqDist p .rl) :=
-  blind_sub_blind e r _ _
+  blind_sub_blind e r (g.cornerSqDist p .ll) (g.cornerSqDist p .rl)
 
 /-- Eq. (3) (`main.tex:540`): `R = e * (D_ll - D_ru)`. -/
 theorem diffR_blindComparison (e r d' : ℤ) (g : RectGrid) (p : ℤ × ℤ) :
     diffR (blindComparison e r d' g p) = e * (g.cornerSqDist p .ll - g.cornerSqDist p .ru) :=
-  blind_sub_blind e r _ _
+  blind_sub_blind e r (g.cornerSqDist p .ll) (g.cornerSqDist p .ru)
 
 /-- Eq. (3) (`main.tex:541`): `S = e * (D_lu - D_rl)`. -/
 theorem diffS_blindComparison (e r d' : ℤ) (g : RectGrid) (p : ℤ × ℤ) :
     diffS (blindComparison e r d' g p) = e * (g.cornerSqDist p .lu - g.cornerSqDist p .rl) :=
-  blind_sub_blind e r _ _
+  blind_sub_blind e r (g.cornerSqDist p .lu) (g.cornerSqDist p .rl)
 
 /-- Eq. (3) (`main.tex:542`): `T = e * (D_lu - D_ru)`. -/
 theorem diffT_blindComparison (e r d' : ℤ) (g : RectGrid) (p : ℤ × ℤ) :
     diffT (blindComparison e r d' g p) = e * (g.cornerSqDist p .lu - g.cornerSqDist p .ru) :=
-  blind_sub_blind e r _ _
+  blind_sub_blind e r (g.cornerSqDist p .lu) (g.cornerSqDist p .ru)
 
 /-- Eq. (3) (`main.tex:543`): `U = e * (D_rl - D_ru)`. -/
 theorem diffU_blindComparison (e r d' : ℤ) (g : RectGrid) (p : ℤ × ℤ) :
     diffU (blindComparison e r d' g p) = e * (g.cornerSqDist p .rl - g.cornerSqDist p .ru) :=
-  blind_sub_blind e r _ _
+  blind_sub_blind e r (g.cornerSqDist p .rl) (g.cornerSqDist p .ru)
 
 private lemma int_gcd_mul_left (e a b : ℤ) :
     Int.gcd (e * a) (e * b) = e.natAbs * Int.gcd a b := by
@@ -128,7 +128,7 @@ theorem gcd_diffP_diffQ_eq (e r d' : ℤ) (g : RectGrid) (p : ℤ × ℤ) :
     Int.gcd (diffP (blindComparison e r d' g p)) (diffQ (blindComparison e r d' g p)) =
       e.natAbs * Int.gcd (g.cornerSqDist p .ll - g.cornerSqDist p .lu)
                          (g.cornerSqDist p .ll - g.cornerSqDist p .rl) := by
-  rw [diffP_blindComparison, diffQ_blindComparison, int_gcd_mul_left]
+  rw [diffP_blindComparison e r d' g p, diffQ_blindComparison e r d' g p, int_gcd_mul_left]
 
 /-- Exact characterization for when `gcd(P, Q)` directly recovers `e` (`main.tex:548-551`). -/
 theorem gcd_diffP_diffQ_eq_self_iff {e : ℤ} (he : 0 < e) (r d' : ℤ) (g : RectGrid) (p : ℤ × ℤ) :
@@ -623,7 +623,7 @@ theorem recoverE_eq_mul_gcd (e r d' : ℤ) (g : RectGrid) (p : ℤ × ℤ) :
 Section 4.2, `main.tex:744-747`). -/
 theorem e_dvd_recoverE (e r d' : ℤ) (g : RectGrid) (p : ℤ × ℤ) :
     e.natAbs ∣ recoverE g (blindComparison e r d' g p) := by
-  rw [recoverE_eq_mul_gcd]
+  rw [recoverE_eq_mul_gcd e r d' g p]
   exact dvd_mul_right _ _
 
 /-- **Exact Necessary and Sufficient Condition for Blinding Recovery**:
@@ -797,7 +797,8 @@ private lemma perm_cornerSqDist_canonical (g : RectGrid) (p : ℤ × ℤ) :
       List.Perm.cons _ (List.Perm.swap (x2 + y1) (x1 + y2) [x2 + y2])
     exact h1.trans (List.reverse_perm [x2 + y2, x1 + y2, x2 + y1, x1 + y1])
 
-private lemma list_perm_corner_equiv (σ : Equiv.Perm Corner) (f : Corner → ℤ) :
+/-- Permuting the four corners via any `σ : Equiv.Perm Corner` permutes the corner-indexed list. -/
+theorem list_perm_corner_equiv (σ : Equiv.Perm Corner) (f : Corner → ℤ) :
     List.Perm [f (σ .ll), f (σ .lu), f (σ .rl), f (σ .ru)] [f .ll, f .lu, f .rl, f .ru] := by
   have h1 : List.Perm (([Corner.ll, Corner.lu, Corner.rl, Corner.ru] : List Corner).map σ)
       [Corner.ll, Corner.lu, Corner.rl, Corner.ru] := by

@@ -25,13 +25,13 @@ Foundational Matrix Product State (MPS) tensor-network contraction and open-boun
 parameterization constructions for Section 4.1 of Dong, Le, Zhang,
 Tao, Wang, Han, and Guo, *Generalization to the Natural Gradient Descent* (`arXiv:2210.02764`):
 
-1. **General MPS Contraction & Transfer Matrices** (, Eq. (299)):
+1. **General MPS Contraction & Transfer Matrices** (Section 4.1, Eq. (17)):
    `mpsContractLeft`, `mpsAmplitude`, bond splitting (`mpsAmplitude_split`,
    `mpsAmplitude_replaceTwoSites_split`), and double-layer transfer-matrix contraction
    (`mpsTransferMatrix`, `mpsLeftEnvTransfer`, `mpsRightEnvTransfer`,
    `stateNormSq_mpsAmplitude`, `unnormReducedDensityMatrix_mpsAmplitude`,
    `reducedDensityMatrix_mpsAmplitude`).
-2. **True Open-Boundary MPS Parameterization** (Eq. (310), (a)-(b)):
+2. **True Open-Boundary MPS Parameterization** (Eq. (19), Fig. 4(a)–(b)):
    `openBoundaryMpsParamDim` (`4 * D + (L - 2) * (2 * D ^ 2)` via `openBoundaryMpsParamDim_eq`),
    `openBoundaryLeftTensor`, `openBoundaryBulkTensor`, `openBoundaryRightTensor`,
    `paramOfOpenBoundaryMps`, `openBoundaryMpsPrefix`, `openBoundaryMpsAmplitude`,
@@ -40,7 +40,7 @@ Tao, Wang, Han, and Guo, *Generalization to the Natural Gradient Descent* (`arXi
    `stateNormSq_openBoundaryMpsAmplitude`, `reducedDensityMatrix_openBoundaryMpsAmplitude`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,6 +76,7 @@ section MatrixProductState
 
 /-- Left-to-right open-boundary MPS contraction $v_L A^{[0]}_{s_0} \cdots A^{[L-1]}_{s_{L-1}}$.
 -/
+@[nolint defsWithUnderscore]
 def mpsContractLeft (L D : ℕ) (A : Fin L → Fin 2 → Matrix (Fin D) (Fin D) ℝ)
     (vL : Fin D → ℝ) (s : SpinConfig L) : Fin D → ℝ :=
   Fin.foldl L (fun acc k ↦ acc ᵥ* A k (s k)) vL
@@ -83,9 +84,11 @@ def mpsContractLeft (L D : ℕ) (A : Fin L → Fin 2 → Matrix (Fin D) (Fin D) 
 /-- Definitional unfolding of `mpsContractLeft`. -/
 theorem mpsContractLeft_def (L D : ℕ) (A : Fin L → Fin 2 → Matrix (Fin D) (Fin D) ℝ)
     (vL : Fin D → ℝ) (s : SpinConfig L) :
-    mpsContractLeft L D A vL s = Fin.foldl L (fun acc k ↦ acc ᵥ* A k (s k)) vL := rfl
+    mpsContractLeft L D A vL s = Fin.foldl L (fun acc k ↦ acc ᵥ* A k (s k)) vL := by
+  rw [mpsContractLeft]
 
 /-- Partial left-to-right MPS contraction over the first `k` sites `0, ..., k - 1`. -/
+@[nolint defsWithUnderscore]
 def mpsContractPrefix (L D : ℕ) (A : Fin L → Fin 2 → Matrix (Fin D) (Fin D) ℝ)
     (vL : Fin D → ℝ) (s : SpinConfig L) : ℕ → Fin D → ℝ
   | 0 => vL
@@ -93,11 +96,12 @@ def mpsContractPrefix (L D : ℕ) (A : Fin L → Fin 2 → Matrix (Fin D) (Fin D
       else mpsContractPrefix L D A vL s k
 
 /-- Partial right-to-left MPS contraction over the last `m` sites `L - m, ..., L - 1`. -/
+@[nolint defsWithUnderscore]
 def mpsRightSuffix (L D : ℕ) (A : Fin L → Fin 2 → Matrix (Fin D) (Fin D) ℝ)
     (vR : Fin D → ℝ) (s : SpinConfig L) : ℕ → Fin D → ℝ
   | 0 => vR
-  | m + 1 => if hm : L - (m + 1) < L then
-        A ⟨L - (m + 1), hm⟩ (s ⟨L - (m + 1), hm⟩) *ᵥ mpsRightSuffix L D A vR s m
+  | m + 1 => if hm : m < L then
+        A ⟨L - (m + 1), by omega⟩ (s ⟨L - (m + 1), by omega⟩) *ᵥ mpsRightSuffix L D A vR s m
       else vR
 
 private lemma mpsContractPrefix_eq_foldl (L D : ℕ)
@@ -136,7 +140,8 @@ private lemma mpsRightSuffix_congr (L D : ℕ)
   | zero => rfl
   | succ m ih =>
       simp only [mpsRightSuffix]; split_ifs with hm
-      · rw [ih fun j hj ↦ hs j (by omega), hs ⟨L - (m + 1), hm⟩ (le_refl _)]
+      · rw [ih fun j hj ↦ hs j (by omega),
+          hs ⟨L - (m + 1), by omega⟩ (by dsimp only; omega)]
       · rfl
 
 private lemma mpsContractPrefix_dot_mpsRightSuffix (L D : ℕ)
@@ -152,20 +157,21 @@ private lemma mpsContractPrefix_dot_mpsRightSuffix (L D : ℕ)
   | succ m ih =>
       intro k hk hdiff
       have hk_lt : k < L := by omega
-      have hm_lt : L - (m + 1) < L := by omega
-      have hidx : (⟨L - (m + 1), hm_lt⟩ : Fin L) = ⟨k, hk_lt⟩ := Fin.ext (by dsimp only; omega)
+      have hm_lt : m < L := by omega
+      have hidx : (⟨L - (m + 1), by omega⟩ : Fin L) = ⟨k, hk_lt⟩ := Fin.ext (by dsimp only; omega)
       rw [ih (k + 1) (by omega) (by omega), mpsContractPrefix, dite_eq_left hk_lt,
         mpsRightSuffix, dite_eq_left hm_lt, hidx, Matrix.dotProduct_mulVec]
 
 /-- Open-boundary Matrix Product State (MPS) amplitude
 $W^{\mathrm{MPS}}_s = v_L A^{[0]}_{s_0} \cdots A^{[L-1]}_{s_{L-1}} v_R$. -/
+@[nolint defsWithUnderscore]
 def mpsAmplitude (L D : ℕ) (A : Fin L → Fin 2 → Matrix (Fin D) (Fin D) ℝ)
     (vL vR : Fin D → ℝ) (s : SpinConfig L) : ℝ := mpsContractLeft L D A vL s ⬝ᵥ vR
 
 /-- Definitional unfolding of `mpsAmplitude`. -/
 theorem mpsAmplitude_def (L D : ℕ) (A : Fin L → Fin 2 → Matrix (Fin D) (Fin D) ℝ)
     (vL vR : Fin D → ℝ) (s : SpinConfig L) :
-    mpsAmplitude L D A vL vR s = mpsContractLeft L D A vL s ⬝ᵥ vR := rfl
+    mpsAmplitude L D A vL vR s = mpsContractLeft L D A vL s ⬝ᵥ vR := by rw [mpsAmplitude]
 
 /-- Bond splitting identity for an open-boundary MPS amplitude at adjacent sites `(i, i + 1)`.
 -/
@@ -199,12 +205,14 @@ theorem mpsAmplitude_replaceTwoSites_split (L D : ℕ)
   rw [hL, hR]
 
 /-- Double-layer MPS transfer matrix $T_k$ at site `k`, indexed by `(Fin D × Fin D)`. -/
+@[nolint defsWithUnderscore]
 def mpsTransferMatrix {L D : ℕ} (A : Fin L → Fin 2 → Matrix (Fin D) (Fin D) ℝ) (k : Fin L) :
     Matrix (Fin D × Fin D) (Fin D × Fin D) ℝ :=
   Matrix.of fun p q ↦ ∑ σ : Fin 2, A k σ p.1 q.1 * A k σ p.2 q.2
 
 /-- Left environment transfer vector contracting $(v_L \otimes v_L)$ with $T_0, \dots, T_{k-1}$.
 -/
+@[nolint defsWithUnderscore]
 def mpsLeftEnvTransfer (L D : ℕ) (A : Fin L → Fin 2 → Matrix (Fin D) (Fin D) ℝ)
     (vL : Fin D → ℝ) : ℕ → (Fin D × Fin D → ℝ)
   | 0 => fun p ↦ vL p.1 * vL p.2
@@ -213,11 +221,12 @@ def mpsLeftEnvTransfer (L D : ℕ) (A : Fin L → Fin 2 → Matrix (Fin D) (Fin 
 
 /-- Right environment transfer vector contracting $T_{L-m}, \dots, T_{L-1}$ with
 $(v_R \otimes v_R)$. -/
+@[nolint defsWithUnderscore]
 def mpsRightEnvTransfer (L D : ℕ) (A : Fin L → Fin 2 → Matrix (Fin D) (Fin D) ℝ)
     (vR : Fin D → ℝ) : ℕ → (Fin D × Fin D → ℝ)
   | 0 => fun q ↦ vR q.1 * vR q.2
-  | m + 1 => if hm : L - (m + 1) < L then
-        mpsTransferMatrix A ⟨L - (m + 1), hm⟩ *ᵥ mpsRightEnvTransfer L D A vR m
+  | m + 1 => if hm : m < L then
+        mpsTransferMatrix A ⟨L - (m + 1), by omega⟩ *ᵥ mpsRightEnvTransfer L D A vR m
       else fun q ↦ vR q.1 * vR q.2
 
 private def zeroTailFinset (L k : ℕ) : Finset (SpinConfig L) :=
@@ -310,46 +319,47 @@ private lemma sum_zeroHeadFinset_mpsRightSuffix (L D : ℕ)
         ext s; simp [zeroHeadFinset, funext_iff]
       rw [hz, Finset.sum_singleton]; rfl
   | succ m ih =>
-      have hm_lt : L - (m + 1) < L := by omega
+      have hm_lt : m < L := by omega
+      have hm_sub : L - (m + 1) < L := by omega
       have hbij : (∑ s ∈ zeroHeadFinset L (L - (m + 1)),
           mpsRightSuffix L D A vR s (m + 1) b * mpsRightSuffix L D A vR s (m + 1) b') =
           ∑ p ∈ (Finset.univ : Finset (Fin 2)) ×ˢ zeroHeadFinset L (L - m),
-            mpsRightSuffix L D A vR (Function.update p.2 ⟨L - (m + 1), hm_lt⟩ p.1) (m + 1) b *
+            mpsRightSuffix L D A vR (Function.update p.2 ⟨L - (m + 1), hm_sub⟩ p.1) (m + 1) b *
               mpsRightSuffix L D A vR
-                (Function.update p.2 ⟨L - (m + 1), hm_lt⟩ p.1) (m + 1) b' := by
+                (Function.update p.2 ⟨L - (m + 1), hm_sub⟩ p.1) (m + 1) b' := by
         refine Finset.sum_bij
-          (fun s _ ↦ (s ⟨L - (m + 1), hm_lt⟩, Function.update s ⟨L - (m + 1), hm_lt⟩ 0))
+          (fun s _ ↦ (s ⟨L - (m + 1), hm_sub⟩, Function.update s ⟨L - (m + 1), hm_sub⟩ 0))
           ?_ ?_ ?_ ?_
         · intro s hs
           simp only [zeroHeadFinset, Finset.mem_product, Finset.mem_filter, Finset.mem_univ,
             true_and] at hs ⊢
-          intro j hj; by_cases hjk : j = ⟨L - (m + 1), hm_lt⟩
+          intro j hj; by_cases hjk : j = ⟨L - (m + 1), hm_sub⟩
           · subst hjk; simp
           · rw [Function.update_of_ne hjk]
             exact hs j (by have : j.1 ≠ L - (m + 1) := fun h ↦ hjk (Fin.ext h); omega)
-        · intro s₁ _ s₂ _ h_eq; funext j; by_cases hjk : j = ⟨L - (m + 1), hm_lt⟩
+        · intro s₁ _ s₂ _ h_eq; funext j; by_cases hjk : j = ⟨L - (m + 1), hm_sub⟩
           · rw [hjk]; exact congrArg Prod.fst h_eq
           · exact by simpa [Function.update_of_ne hjk] using congrFun (congrArg Prod.snd h_eq) j
         · intro p hp
           simp only [zeroHeadFinset, Finset.mem_product, Finset.mem_filter, Finset.mem_univ,
             true_and] at hp
-          refine ⟨Function.update p.2 ⟨L - (m + 1), hm_lt⟩ p.1, ?_, ?_⟩
+          refine ⟨Function.update p.2 ⟨L - (m + 1), hm_sub⟩ p.1, ?_, ?_⟩
           · simp only [zeroHeadFinset, Finset.mem_filter, Finset.mem_univ, true_and]; intro j hj
-            have hjk : j ≠ ⟨L - (m + 1), hm_lt⟩ := fun h ↦ by subst h; dsimp only at hj; omega
+            have hjk : j ≠ ⟨L - (m + 1), hm_sub⟩ := fun h ↦ by subst h; dsimp only at hj; omega
             rw [Function.update_of_ne hjk]; exact hp j (by omega)
           · ext1
             · simp
             · rw [Function.update_idem, Function.update_eq_self_iff]
-              exact (hp ⟨L - (m + 1), hm_lt⟩ (by dsimp only; omega)).symm
+              exact (hp ⟨L - (m + 1), hm_sub⟩ (by dsimp only; omega)).symm
         · intro s _; simp
       rw [hbij, Finset.sum_product]
       have hterm : ∀ (σ : Fin 2) (s' : SpinConfig L),
-          mpsRightSuffix L D A vR (Function.update s' ⟨L - (m + 1), hm_lt⟩ σ) (m + 1) b *
-            mpsRightSuffix L D A vR (Function.update s' ⟨L - (m + 1), hm_lt⟩ σ) (m + 1) b' =
+          mpsRightSuffix L D A vR (Function.update s' ⟨L - (m + 1), hm_sub⟩ σ) (m + 1) b *
+            mpsRightSuffix L D A vR (Function.update s' ⟨L - (m + 1), hm_sub⟩ σ) (m + 1) b' =
           ∑ c : Fin D, ∑ c' : Fin D,
-            (A ⟨L - (m + 1), hm_lt⟩ σ b c * A ⟨L - (m + 1), hm_lt⟩ σ b' c') *
+            (A ⟨L - (m + 1), hm_sub⟩ σ b c * A ⟨L - (m + 1), hm_sub⟩ σ b' c') *
               (mpsRightSuffix L D A vR s' m c * mpsRightSuffix L D A vR s' m c') := fun σ s' ↦ by
-        have hsuf : mpsRightSuffix L D A vR (Function.update s' ⟨L - (m + 1), hm_lt⟩ σ) m =
+        have hsuf : mpsRightSuffix L D A vR (Function.update s' ⟨L - (m + 1), hm_sub⟩ σ) m =
             mpsRightSuffix L D A vR s' m := mpsRightSuffix_congr L D A vR m fun j hj ↦
           Function.update_of_ne (fun h ↦ by subst h; dsimp only at hj; omega) _ _
         rw [mpsRightSuffix, dite_eq_left hm_lt, hsuf, Function.update_self]
@@ -357,14 +367,14 @@ private lemma sum_zeroHeadFinset_mpsRightSuffix (L D : ℕ)
         exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
       simp_rw [hterm]; rw [sum_swap_univ_left]
       trans (∑ s' ∈ zeroHeadFinset L (L - m), ∑ c : Fin D, ∑ c' : Fin D,
-        (∑ σ : Fin 2, A ⟨L - (m + 1), hm_lt⟩ σ b c * A ⟨L - (m + 1), hm_lt⟩ σ b' c') *
+        (∑ σ : Fin 2, A ⟨L - (m + 1), hm_sub⟩ σ b c * A ⟨L - (m + 1), hm_sub⟩ σ b' c') *
           (mpsRightSuffix L D A vR s' m c * mpsRightSuffix L D A vR s' m c'))
       · refine Finset.sum_congr rfl fun _ _ ↦ ?_; rw [sum_swap_univ_left]
         refine Finset.sum_congr rfl fun _ _ ↦ ?_; rw [sum_swap_univ_left]
         refine Finset.sum_congr rfl fun _ _ ↦ ?_; rw [← Finset.sum_mul]
       · rw [sum_swap_univ]
         trans (∑ c : Fin D, ∑ c' : Fin D,
-          (∑ σ : Fin 2, A ⟨L - (m + 1), hm_lt⟩ σ b c * A ⟨L - (m + 1), hm_lt⟩ σ b' c') *
+          (∑ σ : Fin 2, A ⟨L - (m + 1), hm_sub⟩ σ b c * A ⟨L - (m + 1), hm_sub⟩ σ b' c') *
             mpsRightEnvTransfer L D A vR m (c, c'))
         · refine Finset.sum_congr rfl fun _ _ ↦ ?_; rw [sum_swap_univ]
           refine Finset.sum_congr rfl fun _ _ ↦ ?_; rw [← Finset.mul_sum, ih (by omega)]
@@ -526,6 +536,7 @@ theorem reducedDensityMatrix_mpsAmplitude (L D : ℕ)
 /-- Exact real parameter dimension `4 * D + (L - 2) * (2 * D^2)` of an open-boundary MPS on
 `L ≥ 2` sites with bond dimension `D`, comprising two `2 × D` edge tensors and `(L - 2)` bulk
 `2 × D × D` tensors (matching Eq. (310) of `NG.tex`). -/
+@[nolint defsWithUnderscore, expose]
 def openBoundaryMpsParamDim (L D : ℕ) : ℕ := (2 * D + (L - 2) * 2 * D * D) + 2 * D
 
 /-- Parameter count identity `openBoundaryMpsParamDim L D = 4 * D + (L - 2) * (2 * D ^ 2)`
@@ -535,6 +546,7 @@ theorem openBoundaryMpsParamDim_eq (L D : ℕ) :
   simp only [openBoundaryMpsParamDim]; ring
 
 /-- Unpacks the `2 × D` left-boundary tensor $A^{[0]}$ from a flat Euclidean MPS vector. -/
+@[nolint defsWithUnderscore]
 def openBoundaryLeftTensor (L D : ℕ)
     (x : EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim L D))) : Fin 2 → Fin D → ℝ :=
   fun σ b ↦ x (finSumFinEquiv (Sum.inl (finSumFinEquiv (Sum.inl (finProdFinEquiv (σ, b))))))
@@ -543,10 +555,12 @@ def openBoundaryLeftTensor (L D : ℕ)
 theorem openBoundaryLeftTensor_apply (L D : ℕ)
     (x : EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim L D))) (σ : Fin 2) (b : Fin D) :
     openBoundaryLeftTensor L D x σ b =
-      x (finSumFinEquiv (Sum.inl (finSumFinEquiv (Sum.inl (finProdFinEquiv (σ, b)))))) := rfl
+      x (finSumFinEquiv (Sum.inl (finSumFinEquiv (Sum.inl (finProdFinEquiv (σ, b)))))) := by
+  rw [openBoundaryLeftTensor]
 
 /-- Unpacks the `(L - 2)` bulk `2 × D × D` tensors $A^{[1]}, \dots, A^{[L-2]}$ from a flat
 Euclidean MPS vector. -/
+@[nolint defsWithUnderscore]
 def openBoundaryBulkTensor (L D : ℕ)
     (x : EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim L D))) :
     Fin (L - 2) → Fin 2 → Matrix (Fin D) (Fin D) ℝ :=
@@ -558,9 +572,11 @@ theorem openBoundaryBulkTensor_apply (L D : ℕ)
     (x : EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim L D)))
     (k : Fin (L - 2)) (σ : Fin 2) (a b : Fin D) :
     openBoundaryBulkTensor L D x k σ a b = x (finSumFinEquiv (Sum.inl (finSumFinEquiv (Sum.inr
-      (finProdFinEquiv (finProdFinEquiv (finProdFinEquiv (k, σ), a), b)))))) := rfl
+      (finProdFinEquiv (finProdFinEquiv (finProdFinEquiv (k, σ), a), b)))))) := by
+  rw [openBoundaryBulkTensor]; rfl
 
 /-- Unpacks the `2 × D` right-boundary tensor $A^{[L-1]}$ from a flat Euclidean MPS vector. -/
+@[nolint defsWithUnderscore]
 def openBoundaryRightTensor (L D : ℕ)
     (x : EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim L D))) : Fin 2 → Fin D → ℝ :=
   fun σ a ↦ x (finSumFinEquiv (Sum.inr (finProdFinEquiv (σ, a))))
@@ -569,10 +585,12 @@ def openBoundaryRightTensor (L D : ℕ)
 theorem openBoundaryRightTensor_apply (L D : ℕ)
     (x : EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim L D))) (σ : Fin 2) (a : Fin D) :
     openBoundaryRightTensor L D x σ a =
-      x (finSumFinEquiv (Sum.inr (finProdFinEquiv (σ, a)))) := rfl
+      x (finSumFinEquiv (Sum.inr (finProdFinEquiv (σ, a)))) := by
+  rw [openBoundaryRightTensor]
 
 /-- Packs `2 × D` left/right boundary tensors and `(L - 2)` bulk `2 × D × D` tensors into a flat
 Euclidean vector of dimension `openBoundaryMpsParamDim L D`. -/
+@[nolint defsWithUnderscore]
 def paramOfOpenBoundaryMps (L D : ℕ) (AL : Fin 2 → Fin D → ℝ)
     (Amid : Fin (L - 2) → Fin 2 → Matrix (Fin D) (Fin D) ℝ) (AR : Fin 2 → Fin D → ℝ) :
     EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim L D)) :=
@@ -606,7 +624,8 @@ theorem paramOfOpenBoundaryMps_apply (L D : ℕ) (AL : Fin 2 → Fin D → ℝ)
               let p2 := finProdFinEquiv.symm p1.1
               let p3 := finProdFinEquiv.symm p2.1
               Amid p3.1 p3.2 p2.2 p1.2
-      | Sum.inr iR => AR (finProdFinEquiv.symm iR).1 (finProdFinEquiv.symm iR).2 := rfl
+      | Sum.inr iR => AR (finProdFinEquiv.symm iR).1 (finProdFinEquiv.symm iR).2 := by
+  rw [paramOfOpenBoundaryMps]; rfl
 
 /-- Round-trip unpacking of `openBoundaryLeftTensor (paramOfOpenBoundaryMps ...)`. -/
 @[simp] theorem openBoundaryLeftTensor_paramOfOpenBoundaryMps (L D : ℕ) (AL : Fin 2 → Fin D → ℝ)
@@ -634,6 +653,7 @@ theorem paramOfOpenBoundaryMps_apply (L D : ℕ) (AL : Fin 2 → Fin D → ℝ)
     PiLp.coe_symm_continuousLinearEquiv, PiLp.toLp_apply, Equiv.symm_apply_apply]
 
 /-- Partial open-boundary MPS contraction over sites `0, ..., k` for `k ≤ L - 2`. -/
+@[nolint defsWithUnderscore]
 def openBoundaryMpsPrefix (L D : ℕ) (hL : 2 ≤ L) (AL : Fin 2 → Fin D → ℝ)
     (Amid : Fin (L - 2) → Fin 2 → Matrix (Fin D) (Fin D) ℝ) (s : SpinConfig L) :
     ℕ → Fin D → ℝ
@@ -645,11 +665,13 @@ def openBoundaryMpsPrefix (L D : ℕ) (hL : 2 ≤ L) (AL : Fin 2 → Fin D → �
 /-- Base step `k = 0` for `openBoundaryMpsPrefix`. -/
 theorem openBoundaryMpsPrefix_zero (L D : ℕ) (hL : 2 ≤ L) (AL : Fin 2 → Fin D → ℝ)
     (Amid : Fin (L - 2) → Fin 2 → Matrix (Fin D) (Fin D) ℝ) (s : SpinConfig L) :
-    openBoundaryMpsPrefix L D hL AL Amid s 0 = AL (s ⟨0, by omega⟩) := rfl
+    openBoundaryMpsPrefix L D hL AL Amid s 0 = AL (s ⟨0, by omega⟩) := by
+  rw [openBoundaryMpsPrefix]
 
 /-- Open-boundary MPS wave-function amplitude
 $\sum_{a_1,\dots,a_{L-1}} A^{[0]}_{s_0 a_1} \cdots A^{[L-1]}_{s_{L-1} a_{L-1}}$
-for `2 ≤ L` (`NG.tex` Eq. (310)). -/
+for `2 ≤ L` (`NG.tex` Eq. (19)). -/
+@[nolint defsWithUnderscore]
 def openBoundaryMpsAmplitude (L D : ℕ) (hL : 2 ≤ L) (AL : Fin 2 → Fin D → ℝ)
     (Amid : Fin (L - 2) → Fin 2 → Matrix (Fin D) (Fin D) ℝ) (AR : Fin 2 → Fin D → ℝ)
     (s : SpinConfig L) : ℝ :=
@@ -660,10 +682,12 @@ theorem openBoundaryMpsAmplitude_def (L D : ℕ) (hL : 2 ≤ L) (AL : Fin 2 → 
     (Amid : Fin (L - 2) → Fin 2 → Matrix (Fin D) (Fin D) ℝ) (AR : Fin 2 → Fin D → ℝ)
     (s : SpinConfig L) :
     openBoundaryMpsAmplitude L D hL AL Amid AR s =
-      openBoundaryMpsPrefix L D hL AL Amid s (L - 2) ⬝ᵥ AR (s ⟨L - 1, by omega⟩) := rfl
+      openBoundaryMpsPrefix L D hL AL Amid s (L - 2) ⬝ᵥ AR (s ⟨L - 1, by omega⟩) := by
+  rw [openBoundaryMpsAmplitude]
 
 /-- Parameterized open-boundary MPS state on `EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim L D))`.
 -/
+@[nolint defsWithUnderscore]
 def openBoundaryMpsStateParam (L D : ℕ) (hL : 2 ≤ L)
     (x : EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim L D))) : SpinConfig L → ℝ :=
   fun s ↦ openBoundaryMpsAmplitude L D hL (openBoundaryLeftTensor L D x)
@@ -674,7 +698,8 @@ theorem openBoundaryMpsStateParam_def (L D : ℕ) (hL : 2 ≤ L)
     (x : EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim L D))) (s : SpinConfig L) :
     openBoundaryMpsStateParam L D hL x s =
       openBoundaryMpsAmplitude L D hL (openBoundaryLeftTensor L D x)
-        (openBoundaryBulkTensor L D x) (openBoundaryRightTensor L D x) s := rfl
+        (openBoundaryBulkTensor L D x) (openBoundaryRightTensor L D x) s := by
+  rw [openBoundaryMpsStateParam]
 
 private lemma contDiff_openBoundaryMpsPrefix (L D : ℕ) (hL : 2 ≤ L) (s : SpinConfig L)
     (k : ℕ) (b : Fin D) :
@@ -720,6 +745,7 @@ theorem contDiff_openBoundaryMpsStateParam (L D : ℕ) (hL : 2 ≤ L) (s : SpinC
 /-- Embedding of `2 × D` edge tensors and `(L - 2)` bulk `2 × D × D` tensors into a uniform
 `Fin L → Fin 2 → Matrix (Fin D) (Fin D) ℝ` tensor family (zero-padded outside row/column `0` at
 the boundaries). -/
+@[nolint defsWithUnderscore]
 def openBoundaryMpsEmbedTensors (L D : ℕ) (AL : Fin 2 → Fin D → ℝ)
     (Amid : Fin (L - 2) → Fin 2 → Matrix (Fin D) (Fin D) ℝ) (AR : Fin 2 → Fin D → ℝ) :
     Fin L → Fin 2 → Matrix (Fin D) (Fin D) ℝ :=
@@ -735,14 +761,15 @@ theorem openBoundaryMpsEmbedTensors_apply (L D : ℕ) (AL : Fin 2 → Fin D → 
     openBoundaryMpsEmbedTensors L D AL Amid AR k σ =
       if hk0 : k.1 = 0 then Matrix.of fun a b ↦ if a.1 = 0 then AL σ b else 0
       else if hkL : k.1 + 1 = L then Matrix.of fun a b ↦ if b.1 = 0 then AR σ a else 0
-      else Amid ⟨k.1 - 1, by omega⟩ σ := rfl
+      else Amid ⟨k.1 - 1, by omega⟩ σ := by rw [openBoundaryMpsEmbedTensors]
 
 /-- Standard boundary indicator vector `e₀ = (1, 0, …, 0) : Fin D → ℝ`. -/
+@[nolint defsWithUnderscore]
 def openBoundaryUnitVec (D : ℕ) : Fin D → ℝ := fun a ↦ if a.1 = 0 then 1 else 0
 
 /-- Entrywise evaluation of `openBoundaryUnitVec`. -/
 theorem openBoundaryUnitVec_apply (D : ℕ) (a : Fin D) :
-    openBoundaryUnitVec D a = if a.1 = 0 then 1 else 0 := rfl
+    openBoundaryUnitVec D a = if a.1 = 0 then 1 else 0 := by rw [openBoundaryUnitVec]
 
 private lemma mpsContractPrefix_embed_eq (L D : ℕ) (hL : 2 ≤ L) (hD : 0 < D)
     (AL : Fin 2 → Fin D → ℝ) (Amid : Fin (L - 2) → Fin 2 → Matrix (Fin D) (Fin D) ℝ)

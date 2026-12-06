@@ -48,7 +48,7 @@ open SimpleGraph
 
 public section
 
-/-! ### Explicit Lehmer-code bijection to permutations and cardinality (`thm:permbij`) -/
+/-! ### Explicit Lehmer-code bijection to permutations and cardinality (Theorem 4.13) -/
 
 section PermBijection
 

@@ -21,21 +21,21 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Proposition 3.6: Weighted Gegenbauer Series for Higher-Dimensional B-Spline Means
 
-This module formalizes Proposition 3.6 (`\label{eq:mnd-series}` and `\label{eq:aj-recur}`) of
+This module formalizes Proposition 3.6 (Eq. (3.6) and Eq. (3.8)) of
 Buhmann--Jäger--Xu (`arXiv:2208.02167v1`) under standard Lean axioms:
 
-1. **Uniqueness of the binomial recurrence** (`\label{eq:aj-recur}`): the unique sequence satisfying
-   $\sum_{j=0}^{\ell} (-1)^j \binom{d-1}{j} a_{\ell - j} = \delta_{0, \ell}$ for all $\ell \in
-   \mathbb{N}$ is $a_j = (d - 1)_j / j!$.
-2. **Weighted Gegenbauer series on $[-1, 1]$** (`\label{eq:mnd-series}`): for $d \ge 3$, $n \in
-   \mathbb{N}$, and every $u \in [-1, 1]$, the $(1 - u^2)^{d - 3/2}$-weighted partial sums converge
-   to $m_{n,d}(u)$, and on $(-1, 1)$ the unweighted Pochhammer--Gegenbauer partial sums converge to
-   $m_{n,d}(u) / ((1 - u^2)^{d - 3/2} c_{d-1} / (d - 1)!)$.
+1. **Uniqueness of the binomial recurrence** (Eq. (3.8), `main.tex` line 723): the unique sequence
+   satisfying $\sum_{j=0}^{\ell} (-1)^j \binom{d-1}{j} a_{\ell - j} = \delta_{0, \ell}$ for all
+   $\ell \in \mathbb{N}$ is $a_j = (d - 1)_j / j!$.
+2. **Weighted Gegenbauer series on $[-1, 1]$** (Eq. (3.6), `main.tex` line 688): for $d \ge 3$,
+   $n \in \mathbb{N}$, and every $u \in [-1, 1]$, the $(1 - u^2)^{d - 3/2}$-weighted partial sums
+   converge to $m_{n,d}(u)$, and on $(-1, 1)$ the unweighted Pochhammer--Gegenbauer partial sums
+   converge to $m_{n,d}(u) / ((1 - u^2)^{d - 3/2} c_{d-1} / (d - 1)!)$.
 
 ## Main declarations
 
 * `sum_neg_one_pow_choose_mul_eq_ite_iff`,
-  `sum_range_choose_mul_ascPochhammer_div_factorial_ite`: uniqueness of `\label{eq:aj-recur}` and
+  `sum_range_choose_mul_ascPochhammer_div_factorial_ite`: uniqueness of Eq. (3.8) and
   its `Finset.range d` form.
 * `tendsto_weighted_gegenbauer_bsplineFourierMean`,
   `tendsto_pochhammer_gegenbauer_eq_bsplineFourierMean`: Proposition 3.6 on `[-1, 1]` and on
@@ -44,9 +44,9 @@ Buhmann--Jäger--Xu (`arXiv:2208.02167v1`) under standard Lean axioms:
 ## Source correspondence
 
 * `main.tex` (Section 3, lines 686–741):
-  - `\label{eq:aj-recur}` (lines 723–740): `sum_neg_one_pow_choose_mul_eq_ite_iff`,
+  - Eq. (3.8) (lines 723–740): `sum_neg_one_pow_choose_mul_eq_ite_iff`,
     `sum_range_choose_mul_ascPochhammer_div_factorial_ite`.
-  - `\label{eq:mnd-series}` (lines 686–741): `tendsto_weighted_gegenbauer_bsplineFourierMean`,
+  - Eq. (3.6) (lines 686–741): `tendsto_weighted_gegenbauer_bsplineFourierMean`,
     `tendsto_pochhammer_gegenbauer_eq_bsplineFourierMean`.
 
 -/
@@ -60,7 +60,7 @@ open scoped Nat Topology
 
 namespace Papers.arxiv_2208_02167
 
-/-! ### 1. Uniqueness of the binomial recurrence `\label{eq:aj-recur}` -/
+/-! ### 1. Uniqueness of the binomial recurrence (Eq. (3.8)) -/
 
 /-- **Uniqueness and closed form of the alternating binomial recurrence**: for `2 ≤ d`, a sequence
 `a : ℕ → ℝ` satisfies `∑ j ∈ range (l + 1), (-1)^j * C(d - 1, j) * a (l - j) = δ_{0, l}` for all
@@ -130,7 +130,7 @@ theorem sum_range_choose_mul_ascPochhammer_div_factorial_ite {d : ℕ} (hd : 2 �
     Finset.sum_congr rfl fun j hj ↦ by simp [f, Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)]
   rw [h3, sum_neg_one_pow_choose_mul_ascPochhammer_div_factorial hd r]
 
-/-! ### 2. Compact-subset Weierstrass bounds and Proposition 3.6 (`\label{eq:mnd-series}`) -/
+/-! ### 2. Compact-subset Weierstrass bounds and Proposition 3.6 (Eq. (3.6)) -/
 
 private lemma continuousOn_finset_sum_aux {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ}
     {A : Set ℝ} (hf : ∀ i ∈ s, ContinuousOn (f i) A) :

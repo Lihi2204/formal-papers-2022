@@ -46,12 +46,20 @@ Section 3 of Sunyo Moon and Hyungkee Yoo, *On the Laplacian spectrum of $k$-symm
 - `IsKSymmetric.of_dvd`, `IsKSymmetric.sum`, `IsKSymmetric.sigmaGraph`, `IsKSymmetric.boxProd`.
 - `orbitUnion`, `IsSymmBase`, `kSymmJoin`, `kSymmJoinFamily`, and the $5$-cycle join examples.
 
-## Source correspondence & errata
+## Source correspondence
 
-- Section 3 (`\label{sec:symm}`, `main_arxiv.tex` lines 278–435): Definition 3.1, Propositions
+- Section 3 (`main_arxiv.tex` lines 278–435): Definition 3.1, Propositions
   3.2–3.5, bases $B_\varphi$, Definition 3.6, and Figures 1 & 2.
-- Erratum: Proposition 3.2 (`main_arxiv.tex` lines 314–318) omits $n \ne 2$; $K_2$ is a
-  counterexample at $n = 2$ (`proposition_3_2_counterexample_card_two`). Repaired for $n \ne 2$.
+
+## Formalization Notes
+
+- Proposition 3.2 (`main_arxiv.tex` lines 314–318) omits $n \ne 2$; $K_2$ is a counterexample at
+  $n = 2$ (`proposition_3_2_counterexample_card_two`). Repaired for $n \ne 2$
+  (`IsKSymmetric.isHamiltonian_or_compl_of_card_ne_two`).
+- Propositions 3.4 and 3.5 (`main_arxiv.tex` lines 365–367 and 382–384) make the paper's implicit
+  nonemptiness conventions explicit via `[Nonempty ι]` (`IsKSymmetric.sigmaGraph`) and
+  `[Nonempty W]` / `[Nonempty V]` (`IsKSymmetric.boxProd`, `IsKSymmetric.boxProdRight`); without
+  `[Nonempty W]`, $G \square H$ has empty vertex set and fails to be $k$-symmetric for $k \ge 2$.
 -/
 
 public section

@@ -42,7 +42,8 @@ compliant counterexamples illustrating the necessity of the terminal and interio
   `Papers.arxiv_2202_06303.beta_eq_sq_all_of_isFullRelaxedOptimal`.
 * **Main exactness theorems**: `Papers.arxiv_2202_06303.exactness_of_isFullRelaxedOptimal`,
   `Papers.arxiv_2202_06303.isFullRelaxedOptimal_toRelaxedTraj_of_isNonconvexOptimal`,
-  `Papers.arxiv_2202_06303.exactness_of_highRegenEff`.
+  `Papers.arxiv_2202_06303.exactness_of_highRegenEff`,
+  `Papers.arxiv_2202_06303.exactness_of_highRegenEff_nonvacuous`.
 
 ## Source correspondence
 
@@ -56,21 +57,21 @@ compliant counterexamples illustrating the necessity of the terminal and interio
   `Papers.arxiv_2202_06303.beta_last_eq_sq_of_brakePower_slack`,
   `Papers.arxiv_2202_06303.beta_eq_sq_of_isFullRelaxedOptimal`,
   `Papers.arxiv_2202_06303.beta_eq_sq_all_of_isFullRelaxedOptimal`.
-* `arXiv:2202.06303v1`, Section 3 (, lines 309–320):
+* `arXiv:2202.06303v1`, Section 3 (Theorem 1, lines 309–320):
   `Papers.arxiv_2202_06303.exactness_of_isFullRelaxedOptimal`,
   `Papers.arxiv_2202_06303.isFullRelaxedOptimal_toRelaxedTraj_of_isNonconvexOptimal`,
   `Papers.arxiv_2202_06303.exactness_of_highRegenEff`.
 
 ## Formalization Notes
 
-1. **Literal terminal quadratic constraint omission ( vs.
-   and lines 532–533)**:  imposes `v_i^2 \le \beta_i` only for
+1. **Literal terminal quadratic constraint omission (Equation (11) vs. Assumption 2
+   and lines 532–533)**: Equation (11) imposes `v_i^2 \le \beta_i` only for
    `1 \le i \le N - 1`, leaving `\beta_N \ge 0` unconstrained by `v_N^2`. On the flat physical
    instance `Papers.arxiv_2202_06303.literalTerminalGapParams`, every literal relaxed optimum sets
-   `\beta_2 = 0 < v_2^2`, refuting both `\beta_2 = v_2^2` and  (`v_N^2 < \beta_N`)
+   `\beta_2 = 0 < v_2^2`, refuting both `\beta_2 = v_2^2` and Assumption 2 (`v_N^2 < \beta_N`)
    with a strict objective gap (`Papers.arxiv_2202_06303.literalTerminalGapCounterexample`).
-2. **Interior braking-to-traction transition under lossy regeneration**: In
-`IsFullRelaxedOptimal` (`v_i^2 \le \beta_i` for all
+2. **Interior braking-to-traction transition under lossy regeneration**: In full-horizon Model B
+   (`IsFullRelaxedOptimal`, imposing `v_i^2 \le \beta_i` for all
    `1 \le i \le N`), terminal exactness `\beta_N = v_N^2` holds under flat start and terminal
    braking-power slack (`Papers.arxiv_2202_06303.beta_last_eq_sq_of_brakePower_slack`). On
    `Papers.arxiv_2202_06303.part2CounterParams` (flat start, strict force and power slack
@@ -82,7 +83,7 @@ compliant counterexamples illustrating the necessity of the terminal and interio
    (`Papers.arxiv_2202_06303.exactness_of_isFullRelaxedOptimal`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_06303
 
@@ -344,7 +345,11 @@ private theorem anchorPerturb_feasible {N : ℕ} {P : TrainParams N} (hP : P.IsP
           · exact hSP k
   exact ⟨hfeas,
     fun hfull ↦ isFullRelaxedFeasible_iff P _ |>.mpr
-      ⟨hfeas, fun k ↦ hsq_u' k ((isFullRelaxedFeasible_iff P S |>.mp hfull).2 k)⟩,
+      ⟨hfeas, fun k ↦ by
+        change (RelaxedTraj.ofVars P u' α' β').v k.succ ^ 2 ≤
+          (RelaxedTraj.ofVars P u' α' β').β k.succ
+        rw [RelaxedTraj.ofVars_v_succ, RelaxedTraj.ofVars_beta_succ]
+        exact hsq_u' k ((isFullRelaxedFeasible_iff P S |>.mp hfull).2 k)⟩,
     fun k hk ↦ by
       change (RelaxedTraj.ofVars P u' α' β').F k = S.F k
       rw [RelaxedTraj.ofVars_F, hW_ne k hk, mul_div_cancel_right₀ _ hP.segLen_pos.ne']⟩
@@ -379,7 +384,7 @@ theorem exists_anchor_part1_strict_descent {N : ℕ} {P : TrainParams N} (hP : P
     rw [part1BetaChain_zero_eps P hv_nn i r]; exact sq_pos_of_pos (hvpos r), hvpos i⟩
   have hdom_vel : ∀ x ∈ U₁, ∀ r : Fin N, r.val < i.val →
       part1VelChain P S i x r < S.v r.succ := fun x hx r hr ↦ by
-    rw [part1VelChain_eq_step P S i x hr]
+    rw [part1VelChain_eq_step P S i x hr, part1VelStep_def]
     exact sub_lt_self _ (Real.sqrt_pos.mpr (sub_pos.mpr ((Set.mem_iInter.mp hx.1 r) hr)))
   have hsum0 : anchorAlphaSum P S m i 0 = 0 := by
     simp [anchorAlphaSum, part1AlphaChain_zero_eps P hv_nn i]
@@ -1071,5 +1076,81 @@ theorem exactness_of_highRegenEff {N : ℕ} {P : TrainParams N} (hP : P.IsPhysic
         mul_pos hP.maxBrakePower_pos (hopt.1.1.alpha_pos ⟨0, hN⟩)]
     · exact hbrake i hipos
   exact ⟨⟨(hslack i hi).1, hPlo⟩, ⟨(hslack i hi).2.1, (hslack i hi).2.2⟩, Or.inr (Or.inr hEff)⟩
+
+/-- Unconditional non-vacuity witness showing that all hypotheses of
+`Papers.arxiv_2202_06303.exactness_of_highRegenEff` hold jointly on a concrete non-degenerate
+2-segment physical instance. -/
+theorem exactness_of_highRegenEff_nonvacuous :
+    ∃ (P : TrainParams 2) (S₂ : RelaxedTraj 2),
+      P.IsPhysical ∧
+        0.5 * P.mass / P.tractEff < P.brakeEff * (0.5 * P.mass + P.davisC * P.segLen) ∧
+        IsFullRelaxedOptimal P S₂ ∧
+        (∀ hN : 0 < 2, P.mass * P.gravity * P.altDiff ⟨0, hN⟩ = 0) ∧
+        (∀ i : Fin 2, 0 < i.val → -P.maxBrakePower * S₂.α i < S₂.F i) ∧
+        (∀ (i : Fin 2) (hi : i.val + 1 < 2),
+          -P.maxForce < S₂.F i ∧ S₂.F ⟨i.val + 1, hi⟩ < P.maxForce ∧
+            S₂.F ⟨i.val + 1, hi⟩ < P.maxTractPower * S₂.α ⟨i.val + 1, hi⟩) := by
+  let P : TrainParams 2 := ⟨1, 2, 2, 10, ![0, 0], 1, 1, 1, 100, 100, 100, 1, 1, ![2, 2]⟩
+  have hP : P.IsPhysical := by
+    rw [TrainParams.isPhysical_iff]
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+      forall_fin2 (by norm_num [P]) (by norm_num [P])⟩ <;> norm_num [P]
+  have hEff : 0.5 * P.mass / P.tractEff < P.brakeEff * (0.5 * P.mass + P.davisC * P.segLen) := by
+    norm_num [P]
+  have hfeas₁ : IsNonconvexFeasible P (NonconvexTraj.ofSpeeds P ![1, 1]) := by
+    rw [isNonconvexFeasible_ofSpeeds_iff hP.segLen_pos]
+    have hc1 : Fin.cases (motive := fun _ ↦ ℝ) 0 (![1, 1] : Fin 2 → ℝ) (1 : Fin 2).castSucc = 1 :=
+      rfl
+    refine ⟨forall_fin2 (by norm_num [P]) (by norm_num [P]),
+      by simp only [Fin.sum_univ_two, P, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one]
+         norm_num,
+      forall_fin2 (by norm_num [P, TrainParams.segmentWork_def, TrainParams.davisDrag_def])
+        (by rw [hc1]; norm_num [P, TrainParams.segmentWork_def, TrainParams.davisDrag_def]),
+      forall_fin2 (by norm_num [P, TrainParams.segmentWork_def, TrainParams.davisDrag_def])
+        (by rw [hc1]; norm_num [P, TrainParams.segmentWork_def, TrainParams.davisDrag_def])⟩
+  obtain ⟨S₂, hopt⟩ := exists_isFullRelaxedOptimal_of_feasible hP
+    ⟨_, hfeas₁.isFullRelaxedFeasible_toRelaxedTraj⟩
+  have hS := hopt.1.1
+  have hcopy := hS; rw [isRelaxedFeasible_iff] at hcopy
+  rcases hcopy with ⟨_, hβ0, hvpos, hβnn, hSα, _, hβlim, htime, hfd, hwork, _, _, _⟩
+  have hα_ge : ∀ k : Fin 2, 1 / 2 ≤ S₂.α k := fun k ↦ by
+    have hv_le : S₂.v k.succ ≤ 2 := by
+      have h := hopt.1.vel_le_speedLimit (fun j ↦ (hP.speedLimit_pos j).le) k
+      fin_cases k <;> simpa [P] using h
+    nlinarith [hS.one_le_alpha_mul_vel k, hS.alpha_pos k]
+  have hβ_le : ∀ k : Fin 2, S₂.β k.succ ≤ 4 := fun k ↦ by
+    have h := hβlim k
+    fin_cases k <;> (simp only [P] at h; norm_num at h; exact h)
+  have hF0 : S₂.F 0 = 2 * S₂.β 1 + S₂.v 1 + 1 := by
+    have hw := hwork 0; have hd := hfd 0
+    simp only [P, Fin.castSucc_zero, Fin.succ_zero_eq_one, Matrix.cons_val_zero,
+      TrainParams.relaxedDavisDrag_def] at hw hd
+    linarith [hβ0]
+  have hF1 : S₂.F 1 = 2 * S₂.β 2 - S₂.β 1 + S₂.v 2 + 1 := by
+    have hw := hwork 1; have hd := hfd 1
+    rw [show (1 : Fin 2).castSucc = 1 from rfl, show (1 : Fin 2).succ = 2 from rfl] at hw
+    rw [show (1 : Fin 2).succ = 2 from rfl] at hd
+    simp only [P, Matrix.cons_val_one, Matrix.cons_val_zero, TrainParams.relaxedDavisDrag_def]
+      at hw hd
+    linarith
+  have hv1_pos : 0 < S₂.v 1 := hvpos 0
+  have hv2_pos : 0 < S₂.v 2 := hvpos 1
+  have hv2_le : S₂.v 2 ≤ 2 := by
+    have h := hopt.1.vel_le_speedLimit (fun j ↦ (hP.speedLimit_pos j).le) 1
+    simpa [P] using h
+  have hβ1_nn : 0 ≤ S₂.β 1 := hβnn 0
+  have hβ2_nn : 0 ≤ S₂.β 2 := hβnn 1
+  have hβ1_le : S₂.β 1 ≤ 4 := hβ_le 0
+  have hβ2_le : S₂.β 2 ≤ 4 := hβ_le 1
+  have hα1 := hα_ge 1
+  refine ⟨P, S₂, hP, hEff, hopt, fun _ ↦ by norm_num [P], fun i hi ↦ ?_, fun i hi ↦ ?_⟩
+  · fin_cases i
+    · contradiction
+    · change -(100 : ℝ) * S₂.α 1 < S₂.F 1
+      linarith
+  · fin_cases i
+    · change -(100 : ℝ) < S₂.F 0 ∧ S₂.F 1 < 100 ∧ S₂.F 1 < 100 * S₂.α 1
+      exact ⟨by linarith, by linarith, by linarith⟩
+    · contradiction
 
 end Papers.arxiv_2202_06303

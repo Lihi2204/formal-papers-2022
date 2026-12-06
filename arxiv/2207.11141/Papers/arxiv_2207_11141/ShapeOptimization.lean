@@ -47,11 +47,11 @@ Final integration module for `arXiv:2207.11141v2`, proving under standard Lean a
 * `main.tex` (`arXiv:2207.11141v2`):
   * §2.2 lines 322–323.
   * §4 Prop. 4.1, Remarks 4.4–4.5.
-  * §5.1 eq. (5.2) (, lines 985–988); §5.2 eq. (5.7)
-    (, lines 1021–1025); §5.3 eq. (5.13)
-    (, lines 1075–1084).
-  * Appendix B (, eq. (B.2)
-    , lines 1385–1391 and 1407–1417).
+  * §5.1 eq. (5.2) (lines 985–988); §5.2 eq. (5.7)
+    (lines 1021–1025); §5.3 eq. (5.13)
+    (lines 1075–1084).
+  * Appendix B (eq. (B.2),
+    lines 1385–1391 and 1407–1417).
 
 ## Formalization notes
 
@@ -181,8 +181,7 @@ def unitIntervalGrid (N : ℕ) (hN : 0 < N) (i : Fin (N + 1)) : unitIntervalSet 
 theorem unitIntervalGrid_apply (N : ℕ) (hN : 0 < N) (i : Fin (N + 1)) :
     (unitIntervalGrid N hN i : ℝ) = (i.1 : ℝ) / (N : ℝ) := by rfl
 
-/-- Discrete curve MSE registration loss (`main.tex`, §5.1, eq. (5.2)
-, lines 985–988):
+/-- Discrete curve MSE registration loss (`main.tex`, §5.1, eq. (5.2), lines 985–988):
 `E(φ; X) = (1 / K) ∑ k, ‖q₁(x_k) - √(φ'(x_k)) q₂(φ(x_k))‖²`. -/
 def curveDiscreteLoss {d K : ℕ}
     (q₁ q₂ : CompactSmoothMap unitIntervalSet (EuclideanSpace ℝ (Fin d)))
@@ -263,8 +262,7 @@ theorem curveDiscreteLoss_srvt_lissajous_section51 (N : ℕ) (hN : 0 < N) :
       (unitIntervalGrid N hN) section51CurveDiff = 0 :=
   curveDiscreteLoss_srvt_reparam lissajousCurve (unitIntervalGrid N hN) section51CurveDiff
 
-/-- Discrete surface MSE registration loss (`main.tex`, §5.2, eq. (5.7)
-, lines 1021–1025):
+/-- Discrete surface MSE registration loss (`main.tex`, §5.2, eq. (5.7), lines 1021–1025):
 `E(φ; X) = (1 / K²) ∑ i, ∑ j, ‖q₁(x_{i,j}) - √(J_φ(x_{i,j})) q₂(φ(x_{i,j}))‖²`. -/
 def surfaceDiscreteLoss {K : ℕ}
     (q₁ q₂ : CompactSmoothMap unitSquareSet (EuclideanSpace ℝ (Fin 3)))
@@ -387,7 +385,7 @@ theorem surfaceLinearInterp_one (f₁ f₂ : SurfaceImmersion) :
   simp only [surfaceLinearInterp_apply, one_smul, sub_self, zero_smul, add_zero]; rfl
 
 /-- Reparametrized convex surface interpolation `τ ↦ γ(f₁, f₂ ∘ φ, τ)`
-(`main.tex`, §5.3, eq. (5.13) , lines 1080–1084). -/
+(`main.tex`, §5.3, eq. (5.13), lines 1080–1084). -/
 def surfaceReparamLinearInterp (f₁ f₂ : SurfaceImmersion) (φ : SurfaceDiffPlus) (τ : ℝ) :
     CompactSmoothMap unitSquareSet (EuclideanSpace ℝ (Fin 3)) :=
   surfaceLinearInterp f₁ (f₂.reparam φ) τ
@@ -661,8 +659,7 @@ end DeepNetworkBounds
 section AppendixBEndToEnd
 
 /-- Any finite-set maximum of `|d^k f / dx^k|` on `unitIntervalSet` is a lower bound for
-`derivNorm k f` (`main.tex`, Appendix B, eq. (B.2) ,
-line 1388). -/
+`derivNorm k f` (`main.tex`, Appendix B, eq. (B.2), line 1388). -/
 theorem finset_sup'_iteratedDerivWithin_le_derivNorm (X : Finset unitIntervalSet)
     (hX : X.Nonempty) (k : ℕ) (f : CompactSmoothMap unitIntervalSet ℝ) :
     X.sup' hX (fun t ↦ |iteratedDerivWithin k f.extend unitIntervalSet t.1|) ≤ derivNorm k f := by
@@ -679,8 +676,7 @@ theorem finset_sup'_iteratedDerivWithin_le_ckNorm (X : Finset unitIntervalSet)
   (finset_sup'_iteratedDerivWithin_le_derivNorm X hX k f).trans (derivNorm_le_ckNorm le_rfl f)
 
 /-- Equidistant grid `C^k` estimator bound on `{i / N | i = 0, ..., N}` (`0 < N`,
-`main.tex`, Appendix B, eq. (B.2) ,
-lines 1387–1391). -/
+`main.tex`, Appendix B, eq. (B.2), lines 1387–1391). -/
 theorem unitIntervalGrid_sup'_iteratedDerivWithin_le_ckNorm (N : ℕ) (hN : 0 < N) (k : ℕ)
     (f : CompactSmoothMap unitIntervalSet ℝ) :
     (Finset.univ : Finset (Fin (N + 1))).sup' Finset.univ_nonempty

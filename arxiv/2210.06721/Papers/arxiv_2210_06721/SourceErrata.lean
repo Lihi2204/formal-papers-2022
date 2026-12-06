@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Daniel Abreu, "Local maxima of white
-   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721,
+   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721v1,
    https://arxiv.org/abs/2210.06721, DOI: https://doi.org/10.1007/s00041-022-09979-7. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,10 +17,10 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Formalization Counterexamples and Non-Vacuity Witnesses (`arXiv:2210.06721`)
+# Formalization Counterexamples and Non-Vacuity Witnesses (`arXiv:2210.06721v1`)
 
 This module proves explicit, standard-Lean-axiom counterexamples witnessing every genuine
-typographical discrepancy in the compiled source `21136FIN.tex` (`arXiv:2210.06721`), together
+typographical discrepancy in the compiled source `21136FIN.tex` (`arXiv:2210.06721v1`), together
 with non-vacuity witnesses for the domain objects of Theorems 1 and 2:
 
 1. `erratum_stft_swap_counterexample` (`21136FIN.tex:1420-1424`): missing conjugation and

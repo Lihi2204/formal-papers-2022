@@ -30,22 +30,22 @@ linear regression* (`arXiv:2205.12695v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2205.12695».exists_rightInverse_of_rank_eq`,
-  `Papers.«arxiv-2205.12695».interpThreshold`,
-  `Papers.«arxiv-2205.12695».interpThreshold_nonneg`,
-  `Papers.«arxiv-2205.12695».interpThreshold_pos_of_mul_eq_one`,
-  `Papers.«arxiv-2205.12695».single_exists_rightInverse_interpThreshold_eq`.
-* `Papers.«arxiv-2205.12695».empiricalAdvRisk_lt_of_not_mulVec_eq`,
-  `Papers.«arxiv-2205.12695».isMinOn_empiricalAdvRisk_iff_isMinNormInterpolator`,
-  `Papers.«arxiv-2205.12695».minNormSols_adversarialTraining`,
-  `Papers.«arxiv-2205.12695».exists_minNormSols_adversarialTraining`.
-* `Papers.«arxiv-2205.12695».minimizer_lp_attacks_repaired`,
-  `Papers.«arxiv-2205.12695».minimizer_l2_attacks_repaired`,
-  `Papers.«arxiv-2205.12695».minimizer_l2_attacks_repaired_of_rank_eq`.
-* `Papers.«arxiv-2205.12695».isMinOn_empiricalAdvRisk_zero_radius_iff`,
-  `Papers.«arxiv-2205.12695».isMinOn_empiricalAdvRisk_zero_radius_iff_normalEq`,
-  `Papers.«arxiv-2205.12695».isMinOn_empiricalAdvRisk_iff_eq_zero_of_gt`,
-  `Papers.«arxiv-2205.12695».exists_overparameterized_witness`.
+* `Papers.arxiv_2205_12695.exists_rightInverse_of_rank_eq`,
+  `Papers.arxiv_2205_12695.interpThreshold`,
+  `Papers.arxiv_2205_12695.interpThreshold_nonneg`,
+  `Papers.arxiv_2205_12695.interpThreshold_pos_of_mul_eq_one`,
+  `Papers.arxiv_2205_12695.single_exists_rightInverse_interpThreshold_eq`.
+* `Papers.arxiv_2205_12695.empiricalAdvRisk_lt_of_not_mulVec_eq`,
+  `Papers.arxiv_2205_12695.isMinOn_empiricalAdvRisk_iff_isMinNormInterpolator`,
+  `Papers.arxiv_2205_12695.minNormSols_adversarialTraining`,
+  `Papers.arxiv_2205_12695.exists_minNormSols_adversarialTraining`.
+* `Papers.arxiv_2205_12695.minimizer_lp_attacks_repaired`,
+  `Papers.arxiv_2205_12695.minimizer_l2_attacks_repaired`,
+  `Papers.arxiv_2205_12695.minimizer_l2_attacks_repaired_of_rank_eq`.
+* `Papers.arxiv_2205_12695.isMinOn_empiricalAdvRisk_zero_radius_iff`,
+  `Papers.arxiv_2205_12695.isMinOn_empiricalAdvRisk_zero_radius_iff_normalEq`,
+  `Papers.arxiv_2205_12695.isMinOn_empiricalAdvRisk_iff_eq_zero_of_gt`,
+  `Papers.arxiv_2205_12695.exists_overparameterized_witness`.
 
 ## Source correspondence
 
@@ -71,7 +71,7 @@ In `arXiv:2205.12695v1`, Propositions 4 (`sec:minimizer-lp-attacks`) and 5
 (`sec:minimizer-l2-attacks`) state entrywise thresholds $\gamma_{\min}(X)$ and
 $\gamma_{\min}(X Q^\top)$ for arbitrary $n$. While valid at $n = 1$ (`minimizer_lp_attacks_single`,
 `minimizer_l2_attacks_single`), both fail for $n \ge 2$
-(`Papers.«arxiv-2205.12695».Counterexamples`) and are repaired here for general $n \ge 1$ via
+(`Papers.arxiv_2205_12695.Counterexamples`) and are repaired here for general $n \ge 1$ via
 right-inverse column norms (`interpThreshold`, `minimizer_lp_attacks_repaired`,
 `minimizer_l2_attacks_repaired`), preserving Theorem 2 (`minNormSols_adversarialTraining`)
 unconditionally under $\mathrm{rank}(X) = n$.
@@ -112,13 +112,14 @@ theorem exists_rightInverse_of_rank_eq {n m : ℕ} {X : Matrix (Fin n) (Fin m) �
 /-- Column-$\ell_q$ interpolation threshold
 $\bar{\delta}_q(B) = (n \max_{k} \|B_{\cdot, k}\|_q)^{-1}$ associated to a right inverse
 $B \in \mathbb{R}^{m \times n}$ ($0$ when $n = 0$). -/
+@[nolint defsWithUnderscore]
 def interpThreshold (q : ℝ≥0∞) {n m : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   if h : (Finset.univ : Finset (Fin n)).Nonempty then
     ((n : ℝ) *
       (Finset.univ.sup' h fun k : Fin n ↦ ‖WithLp.toLp q (fun j : Fin m ↦ B j k)‖))⁻¹
   else 0
 
-/-- Definitional unfolding of `Papers.«arxiv-2205.12695».interpThreshold`. -/
+/-- Definitional unfolding of `Papers.arxiv_2205_12695.interpThreshold`. -/
 lemma interpThreshold_def (q : ℝ≥0∞) {n m : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) :
     interpThreshold q B =
       if h : (Finset.univ : Finset (Fin n)).Nonempty then
@@ -127,7 +128,7 @@ lemma interpThreshold_def (q : ℝ≥0∞) {n m : ℕ} (B : Matrix (Fin m) (Fin 
       else 0 := by
   rfl
 
-/-- Nonnegativity of `Papers.«arxiv-2205.12695».interpThreshold` for $q \ge 1$. -/
+/-- Nonnegativity of `Papers.arxiv_2205_12695.interpThreshold` for $q \ge 1$. -/
 theorem interpThreshold_nonneg (q : ℝ≥0∞) [Fact (1 ≤ q)] {n m : ℕ}
     (B : Matrix (Fin m) (Fin n) ℝ) :
     0 ≤ interpThreshold q B := by
@@ -141,7 +142,7 @@ theorem interpThreshold_nonneg (q : ℝ≥0∞) [Fact (1 ≤ q)] {n m : ℕ}
     positivity
   · rw [interpThreshold_def, dite_eq_right hs]
 
-/-- Strict positivity of `Papers.«arxiv-2205.12695».interpThreshold` for any right inverse
+/-- Strict positivity of `Papers.arxiv_2205_12695.interpThreshold` for any right inverse
 $B \in \mathbb{R}^{m \times n}$ satisfying $X B = I_n$ when $n \ge 1$ and $q \ge 1$. -/
 theorem interpThreshold_pos_of_mul_eq_one (q : ℝ≥0∞) [Fact (1 ≤ q)] {n m : ℕ} [NeZero n]
     {X : Matrix (Fin n) (Fin m) ℝ} {B : Matrix (Fin m) (Fin n) ℝ} (hXB : X * B = 1) :
@@ -446,7 +447,7 @@ theorem minimizer_l2_attacks_repaired {n m : ℕ} [NeZero n] {X Q : Matrix (Fin 
   exact minimizer_lp_attacks_repaired
     (inferInstance : (2 : ℝ≥0∞).HolderConjugate 2) hXB y hδpos hδlt hmin
 
-/-- Full-row-rank variant of `Papers.«arxiv-2205.12695».minimizer_l2_attacks_repaired`: when
+/-- Full-row-rank variant of `Papers.arxiv_2205_12695.minimizer_l2_attacks_repaired`: when
 $\mathrm{rank}(X) = n$, $Q Q^\top = I_n$, and $(X Q^\top) Q = X$, full row rank of $X Q^\top$ is
 deduced automatically from any right inverse of $X$, so every global minimizer $\beta$ of
 $R_2^{\mathrm{adv}}(\cdot; \delta)$ for $0 < \delta < \bar{\delta}_2(Q^\top (X Q^\top)^{-1})$
@@ -670,7 +671,7 @@ theorem isMinOn_empiricalAdvRisk_iff_eq_zero_of_gt {p q : ℝ≥0∞} [Fact (1 �
     · exact (hstrict β' h0).le
 
 /-- Joint intended-domain non-vacuity witness for
-`Papers.«arxiv-2205.12695».minNormSols_adversarialTraining` in the overparameterized regime
+`Papers.arxiv_2205_12695.minNormSols_adversarialTraining` in the overparameterized regime
 $n = 2 < m = 3$, exhibiting a full-row-rank design matrix $X$ with all entries nonzero, a nonzero
 response vector $y$, a sparse minimum-$\ell_1$ interpolator $\beta_1 \ne \beta_2$ distinct from the
 minimum-$\ell_2$ interpolator $\beta_2$, and a positive threshold $\bar{\delta} > 0$ below which

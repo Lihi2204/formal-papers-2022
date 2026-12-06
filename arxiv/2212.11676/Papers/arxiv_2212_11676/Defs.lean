@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cian O'Brien, "Weighted Projections of
-   Alternating Sign Matrices: Latin-Like Squares and the ASM Polytope", arXiv:2212.11676,
+   Alternating Sign Matrices: Latin-Like Squares and the ASM Polytope", arXiv:2212.11676v2,
    https://arxiv.org/abs/2212.11676, DOI: https://doi.org/10.37236/11741. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes the foundational objects from Sections 1 and 2 of Cian O'Brien,
 *Weighted projections of alternating sign matrices: Latin-like squares and the ASM polytope*
-(`arXiv:2212.11676`):
+(`arXiv:2212.11676v2`):
 
 * `n × n × n` hypermatrices, their row, column, and vertical lines, horizontal planes `P_k(A)`,
   **alternating sign hypermatrices (ASHMs)**, and **alternating sign hypermatrix Latin-like
@@ -43,9 +43,10 @@ All results are proved under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.arxiv_2212_11676.latinPermMatrix`, `Papers.arxiv_2212_11676.latinSquare_eq_sum_perm`:
+* `Papers.arxiv_2212_11676.latinPermMatrix`, `Papers.arxiv_2212_11676.latinSquare_eq_sum_perm`,
+  `Papers.arxiv_2212_11676.exampleLatin3_decomp`:
   decomposition `L = ∑_{k=1}^n k P_k` of a Latin square into mutually orthogonal permutation
-  matrices (Section 1, lines 87–110).
+  matrices and the Section 1 `3 × 3` worked example (Section 1, lines 87–110).
 * `Papers.arxiv_2212_11676.IsASHM`, `Papers.arxiv_2212_11676.ASHM`,
   `Papers.arxiv_2212_11676.ashlOfASHM`, `Papers.arxiv_2212_11676.IsASHL`: alternating sign
   hypermatrices and their Latin-like squares `L(A)` (Section 1, lines 113–219).
@@ -65,7 +66,7 @@ All results are proved under standard Lean axioms.
 ## Source correspondence
 
 * Section 1 (`main.tex`, lines 85–219): Latin square permutation
-  decomposition, `IsASHM`, `ASHM`, `ashlOfASHM`, `IsASHL`.
+  decomposition, `exampleLatin3`, `exampleLatin3_decomp`, `IsASHM`, `ASHM`, `ashlOfASHM`, `IsASHL`.
 * Section 2, Definition at line 233 (`main.tex`, lines 233–244): `staircaseVec`,
   `weightedProjection`, `asmWeightedProjection`, `ashl_row_eq_weightedProjection`,
   `ashl_col_eq_weightedProjection`.
@@ -156,6 +157,35 @@ theorem latinSquare_eq_sum_perm {n : ℕ} (L : LatinSquare (Fin n)) :
   rw [Matrix.of_apply, Matrix.sum_apply]
   simp only [Matrix.smul_apply, latinPermMatrix_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+
+/-- Section 1 `3 × 3` Latin square example `[[1, 2, 3], [2, 3, 1], [3, 1, 2]]`
+(`main.tex`, lines 93–109). -/
+def exampleLatin3 : LatinSquare (Fin 3) :=
+  LatinSquare.add (Fin 3)
+
+lemma exampleLatin3_def : exampleLatin3 = LatinSquare.add (Fin 3) := by rfl
+
+/-- Explicit permutation-matrix decomposition `L = 1 P_1 + 2 P_2 + 3 P_3` for `exampleLatin3`
+(`main.tex`, lines 93–109). -/
+theorem exampleLatin3_decomp :
+    (Matrix.of fun i j : Fin 3 ↦ (exampleLatin3 i j : ℤ) + 1) =
+      Matrix.of ![![1, 2, 3], ![2, 3, 1], ![3, 1, 2]] ∧
+    latinPermMatrix exampleLatin3 0 = Matrix.of ![![1, 0, 0], ![0, 0, 1], ![0, 1, 0]] ∧
+    latinPermMatrix exampleLatin3 1 = Matrix.of ![![0, 1, 0], ![1, 0, 0], ![0, 0, 1]] ∧
+    latinPermMatrix exampleLatin3 2 = Matrix.of ![![0, 0, 1], ![0, 1, 0], ![1, 0, 0]] ∧
+    Matrix.of ![![1, 2, 3], ![2, 3, 1], ![3, 1, 2]] =
+      (1 : ℤ) • latinPermMatrix exampleLatin3 0 +
+      (2 : ℤ) • latinPermMatrix exampleLatin3 1 +
+      (3 : ℤ) • latinPermMatrix exampleLatin3 2 := by
+  have hm : (Matrix.of fun i j : Fin 3 ↦ (exampleLatin3 i j : ℤ) + 1) =
+      Matrix.of ![![1, 2, 3], ![2, 3, 1], ![3, 1, 2]] := by
+    ext i j; fin_cases i <;> fin_cases j <;> decide
+  refine ⟨hm, ?_, ?_, ?_, ?_⟩
+  · ext i j; fin_cases i <;> fin_cases j <;> decide
+  · ext i j; fin_cases i <;> fin_cases j <;> decide
+  · ext i j; fin_cases i <;> fin_cases j <;> decide
+  · rw [← hm, latinSquare_eq_sum_perm exampleLatin3, Fin.sum_univ_three]
+    rfl
 
 /-! ### 2. Alternating Sign Hypermatrices (ASHMs) and Latin-Like Squares (ASHLs) -/
 
@@ -349,7 +379,7 @@ lemma ashlOfASHM_def {n : ℕ} (A : ASHM n) :
 @[simp]
 lemma ashlOfASHM_apply {n : ℕ} (A : ASHM n) (i j : Fin n) :
     ashlOfASHM A i j = ∑ k : Fin n, ((k : ℤ) + 1) * A i j k := by
-  rw [ashlOfASHM_def, Matrix.sum_apply]
+  rw [ashlOfASHM_def A, Matrix.sum_apply]
   simp [Matrix.smul_apply]
 
 /-- An `n × n` integer matrix `L` is an **ASHL** if `L = L(A)` for some `A : ASHM n`. -/
@@ -873,7 +903,8 @@ def rowFinset {n : ℕ} (T : RowIncreasingTriangle n) (i : Fin n) : Finset (Fin 
 @[simp]
 theorem card_rowFinset {n : ℕ} (T : RowIncreasingTriangle n) (i : Fin n) :
     (T.rowFinset i).card = i.1 + 1 := by
-  simp [rowFinset]
+  change (Finset.univ.map (T.rowOrderEmb i).toEmbedding).card = i.1 + 1
+  simp
 
 @[simp]
 theorem mem_rowFinset_iff {n : ℕ} (T : RowIncreasingTriangle n) (i : Fin n) (c : Fin n) :
@@ -899,7 +930,7 @@ lemma toZeroOneMatrix_apply {n : ℕ} (T : RowIncreasingTriangle n) (i c : Fin n
 theorem isZeroOneValued_toZeroOneMatrix {n : ℕ} (T : RowIncreasingTriangle n) :
     T.toZeroOneMatrix.IsZeroOneValued := by
   rw [Matrix.isZeroOneValued_nat_iff_le_one]
-  intro i c; rw [toZeroOneMatrix_apply]; split_ifs <;> omega
+  intro i c; rw [T.toZeroOneMatrix_apply]; split_ifs <;> omega
 
 @[simp]
 theorem rowSum_toZeroOneMatrix {n : ℕ} (T : RowIncreasingTriangle n) (i : Fin n) :
@@ -1022,5 +1053,16 @@ theorem entryCount_rowIncreasingOfZeroOne {n : ℕ} (M : Matrix (Fin n) (Fin n) 
   have h := (rowIncreasingEquivZeroOne n).right_inv ⟨M, h01, hrow⟩
   have hM : (rowIncreasingOfZeroOne M h01 hrow).toZeroOneMatrix = M := congrArg Subtype.val h
   rw [← RowIncreasingTriangle.colSum_toZeroOneMatrix, hM]
+
+@[simp]
+theorem toZeroOneMatrix_rowIncreasingOfZeroOne {n : ℕ} (M : Matrix (Fin n) (Fin n) ℕ)
+    (h01 : M.IsZeroOneValued) (hrow : ∀ i : Fin n, M.rowSum i = i.1 + 1) :
+    (rowIncreasingOfZeroOne M h01 hrow).toZeroOneMatrix = M :=
+  congrArg Subtype.val ((rowIncreasingEquivZeroOne n).right_inv ⟨M, h01, hrow⟩)
+
+theorem RowIncreasingTriangle.toZeroOneMatrix_injective {n : ℕ} :
+    Function.Injective (RowIncreasingTriangle.toZeroOneMatrix (n := n)) := by
+  intro T₁ T₂ h
+  exact (rowIncreasingEquivZeroOne n).injective (Subtype.ext h)
 
 end Papers.arxiv_2212_11676

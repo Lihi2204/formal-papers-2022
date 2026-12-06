@@ -47,8 +47,8 @@ compiling Lean counterexamples to the two Section 3 statement discrepancies:
 * Section 3, Example 2: `section3_example2`.
 * Section 3, Example 3: `section3_example3`.
 * Section 3, Example 4: `section3_example4`.
-* Section 3, Lemma 3.1(2) & Table 3.2 errata witnesses: `lemma3_1_literal_sum_counterexample`,
-  `table3_2_equal_EF_counterexample`.
+* Section 3, Lemma 3.1(2) & Table 3.2 discrepancy witnesses:
+  `lemma3_1_literal_sum_counterexample`, `table3_2_equal_EF_counterexample`.
 
 ## Formalization Notes
 
@@ -56,7 +56,7 @@ See `README.md#formalization-notes` for details of the two Section 3 discrepanci
 by `lemma3_1_literal_sum_counterexample` and `table3_2_equal_EF_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_06470
 

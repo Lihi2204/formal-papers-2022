@@ -30,7 +30,7 @@ Main results of `arXiv:2212.05431` (Sections 1–2):
 - a.e.-bounded versions matching `‖φ_k‖_∞ ≤ 1`:
   `extreme_inequality_ae`, `extreme_inequality_of_eq_dim_ae`,
   `extreme_inequality_rademacher_ae`, `extreme_inequality_rademacher_of_eq_dim_ae`,
-- Theorems A–C (`\eqref{x12}`, `\eqref{a50}`, `\eqref{a21}`):
+- Theorems A–C (Eq. (1.4), Eq. (1.5), Eq. (1.6)):
   `oldTheoremA_linear_convex_domination`,
   `oldTheoremB_multiplicative_rademacher_domination`,
   `oldTheoremC_azuma_hoeffding`.
@@ -949,7 +949,7 @@ theorem extreme_inequality_rademacher_of_eq_dim_ae {Ω Ω' : Type*} [MeasurableS
   extreme_inequality_of_eq_dim_ae hn (fun _ ↦ ⟨by norm_num, by norm_num⟩) hφ_meas
     (fun k ↦ (hφ_bd k).mono fun _ h ↦ abs_le.mp h) hr_meas hr_val hr_mean hr_indep hG_conv hG_nonneg
 
-/-! ### Theorems A, B, and C (`\eqref{x12}`, `\eqref{a50}`, `\eqref{a21}`) -/
+/-! ### Theorems A, B, and C (Eq. (1.4), Eq. (1.5), Eq. (1.6)) -/
 
 private lemma isSeparatelyConvex_comp_linearSum {n : ℕ} {Φ : ℝ → ℝ}
     (hΦ_conv : ConvexOn ℝ Set.univ Φ) (a : Fin n → ℝ) :
@@ -970,8 +970,8 @@ private lemma isSeparatelyConvex_comp_linearSum {n : ℕ} {Φ : ℝ → ℝ}
   rw [heq]
   exact hΦ_conv.comp_affineMap L
 
-/-- **Theorem A (`\eqref{x12}`)**: Linear convex domination for bounded systems satisfying
-`\eqref{a28}`. -/
+/-- **Theorem A (Eq. (1.4))**: Linear convex domination for bounded systems satisfying
+Eq. (1.2). -/
 theorem oldTheoremA_linear_convex_domination {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {n d : ℕ} (hd : 1 ≤ d) {A B : Fin n → ℝ}
     (hAB : ∀ k, A k < 0 ∧ 0 < B k) {φ : Fin n → Ω → ℝ} (hφ_meas : ∀ k, Measurable (φ k))
@@ -984,7 +984,7 @@ theorem oldTheoremA_linear_convex_domination {Ω : Type*} [MeasurableSpace Ω] {
   extreme_inequality_ae hd hAB hφ_meas hφ_mem (isSeparatelyConvex_comp_linearSum hΦ_conv a)
     (fun _ ↦ hΦ_nn _)
 
-/-- **Theorem B (`\eqref{a50}`)**: Extremal property of independent Rademacher random variables
+/-- **Theorem B (Eq. (1.5))**: Extremal property of independent Rademacher random variables
 for bounded multiplicative systems (`‖φ_k‖_∞ ≤ 1`). -/
 theorem oldTheoremB_multiplicative_rademacher_domination {Ω Ω' : Type*} [MeasurableSpace Ω]
     [MeasurableSpace Ω'] {μ : Measure Ω} [IsProbabilityMeasure μ] {μ' : Measure Ω'}
@@ -1005,8 +1005,8 @@ theorem oldTheoremB_multiplicative_rademacher_domination {Ω Ω' : Type*} [Measu
       hr_meas hr_val hr_mean hr_indep (isSeparatelyConvex_comp_linearSum hΦ_conv a)
       (fun _ ↦ hΦ_nn _)
 
-/-- **Theorem C (`\eqref{a21}`)**: Generalized Azuma–Hoeffding tail inequality for bounded systems
-satisfying `\eqref{a28}`. -/
+/-- **Theorem C (Eq. (1.6))**: Generalized Azuma–Hoeffding tail inequality for bounded systems
+satisfying Eq. (1.2). -/
 theorem oldTheoremC_azuma_hoeffding {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {n : ℕ} (hn : 1 ≤ n) {A B : Fin n → ℝ}
     (hAB : ∀ k, A k < 0 ∧ 0 < B k) {φ : Fin n → Ω → ℝ} (hφ_meas : ∀ k, Measurable (φ k))

@@ -90,7 +90,7 @@ unproven conjecture hypotheses:
   Eq. (21) and Eq. (12) by nontrivial solutions of Eq. (14), quadratic dispersion
   reduction Eqs. (16)–(17), high-wavenumber exponential damping `e^{2 k (a - b)} k^n → 0`,
   the branch-wise asymptotic dichotomy of Proposition 1 (Eqs. (19) and (20)), and
-  construction of both quadratic root branches when `(μ_L + μ) T(b) ≠ (μ_R + μ) T(a)`.
+  unconditional construction of both distinct quadratic root branches.
 - **Boundary-ratio compatibility, viscosity constraints, and constant-coefficient obstruction
   (`Compatibility.lean`)**:
   contrapositive boundary-limit implications Eqs. (22)–(23), the sharp disjunctive
@@ -98,7 +98,8 @@ unproven conjecture hypotheses:
   `T(b)/T(a) = (μ + μ_R)/(μ_L + μ)` (Eq. (24)) under joint boundary limits `F(b) = 1` and
   `F(a) = -1`, the algebraic viscosity equivalence Eq. (25), the viscosity ordering
   `0 < μ_L < μ < μ_R` for `T(a) < T(b)` (Eq. (26)), the impossibility of Eq. (24) when
-  `T(b) ≤ T(a)`, and the Remark 1 obstruction for wavenumber-independent coefficients `(A, B)`.
+  `T(b) ≤ T(a)`, and the Remark 1 obstruction for wavenumber-independent coefficients `(A, B)`
+  for all `a < b ≤ 0`.
 - **Intended-domain witnesses and formalization notes counterexamples (`Counterexamples.lean`)**:
   concrete non-degenerate parameter witnesses for Propositions 1 and 2 and compiling Lean
   counterexamples for the two statement discrepancies in `## Formalization Notes`.
@@ -109,7 +110,6 @@ formal theorem scope.
 
 ## Module Organization
 
-- `Papers/arxiv_2203_11150.lean`: top-level umbrella re-exporting all submodules.
 - `Papers/arxiv_2203_11150/Model.lean`: physical admissibility, interfacial coefficients, far-field
   extension, ODE classification, and boundary compatibility equivalences.
 - `Papers/arxiv_2203_11150/Dispersion.lean`: linear system Eq. (14), dispersion determinant

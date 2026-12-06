@@ -20,14 +20,14 @@ import TauCeti.Probability.Distributions.Gamma.Basic
 /-!
 # Marginal and Conditional Priors for Compound-Symmetric Half-Precision Entries
 
-Formalizes Section 3.3 (`\label{sec:marg_cond}`, Theorem `\label{thm:distribution}`) and
+Formalizes Section 3.3 (Theorem C.2) and
 Appendix C of `arXiv:2212.13612v1` under standard Lean axioms:
 
 1. **Hypergeometric special-function identities (Appendix C.1)**: real Kummer first
-   transformation `\label{Kummer_transform}` (`kummer_transform_real`) and unit-parameter
-   reduction of Gauss's hypergeometric series `\label{spec_case}`
+   transformation Eq. (C.1) (`kummer_transform_real`) and unit-parameter
+   reduction of Gauss's hypergeometric series Eq. (C.2)
    (`ordinaryHypergeometric_self_right`).
-2. **Shifted and scaled Kummer-Beta distribution (Appendix C.2, Lemma `\label{noncentral_kb}`)**:
+2. **Shifted and scaled Kummer-Beta distribution (Appendix C.2, Lemma C.1)**:
    explicit density (`noncentral_kb_pdf`), affine pushforward law (`noncentral_kb_hasLaw`), and
    negative-scale reflection identity (`noncentral_kb_neg_scale`).
 3. **Marginal-conditional factorization of the half-precision prior (Appendix C.3)**: exact
@@ -35,7 +35,7 @@ Appendix C of `arXiv:2212.13612v1` under standard Lean axioms:
    $\eta_1$ and an affine Kummer-Beta conditional density for $\eta_2 \mid \eta_1$
    (`csPrecPriorPDFReal_eq_mul_cond_marg`), together with marginalization integrals over
    $\mathbb{R}$ and $(-\eta_1/(d-1), \eta_1)$.
-4. **Distributional representation (Section 3.3 & Appendix C, Theorem `\label{thm:distribution}`)**:
+4. **Distributional representation (Section 3.3 & Appendix C, Theorem C.2)**:
    marginal convolved-Gamma law of $\eta_1$ (`csPrecPriorMeasure_map_fst`), moment-generating
    function of $\eta_2$ (`mgf_snd_csPrecPriorMeasure`), composition-product disintegration via
    `csCondPrecKernel`, and pushforward law under $\mathbf{C}_d$ (`thm_distribution`).
@@ -43,7 +43,7 @@ Appendix C of `arXiv:2212.13612v1` under standard Lean axioms:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2212.13612v1`):
-  * Section 3.3, Appendix C.4 Theorem 3:
+  * Section 3.3, Appendix C.4 Theorem C.2:
     `csCondPrecKernel`, `csPrecPriorMeasure_map_fst`, `mgf_snd_csPrecPriorMeasure`,
     `csPrecPriorMeasure_eq_withDensity`, `csPrecPriorMeasure_eq_compProd`,
     `hasLaw_csLinTrans_eq_csPrecPriorMeasure`, `thm_distribution`.
@@ -57,7 +57,7 @@ Appendix C of `arXiv:2212.13612v1` under standard Lean axioms:
 
 ## Formalization Notes
 
-Two typographical errors in Appendix C.4 (`\label{thm:distribution}`, `arXiv:2212.13612v1`) are
+Two typographical errors in Appendix C.4 (Theorem C.2, `arXiv:2212.13612v1`) are
 repaired in the formalized statements:
 1. In the convolved-Gamma parameterization of $\eta_1$, the source swapped the second and third
    arguments (`(m + 2) / 2` and `β₁ - β₂ / (d - 1)`); the genuine marginal law is
@@ -131,8 +131,8 @@ end HypergeometricIdentities
 
 section ShiftedKummerBeta
 
-/-- **Density of the shifted and scaled Kummer-Beta distribution** (Appendix C.2, Lemma
-`\label{noncentral_kb}`): on `(b, a + b)` for `0 < α`, `0 < β`, `0 < a`, the density of
+/-- **Density of the shifted and scaled Kummer-Beta distribution** (Appendix C.2, Lemma C.1):
+on `(b, a + b)` for `0 < α`, `0 < β`, `0 < a`, the density of
 `Y = a * X + b` is `exp(λ b / a) / (a^(α + β - 1) Z(α, β, λ)) (y - b)^(α - 1) (a + b - y)^(β - 1)
 exp(-λ y / a)`. -/
 theorem noncentral_kb_pdf {α β lam a b y : ℝ} (hα : 0 < α) (hβ : 0 < β) (ha : 0 < a)
@@ -142,8 +142,8 @@ theorem noncentral_kb_pdf {α β lam a b y : ℝ} (hα : 0 < α) (hβ : 0 < β) 
         (y - b) ^ (α - 1) * (a + b - y) ^ (β - 1) * Real.exp (-lam / a * y) := by
   rw [ProbabilityTheory.kummerBetaAffinePDFReal_of_mem_Ioo hα hβ ha hy, neg_div, neg_mul]
 
-/-- **Law of an affine transformation of a Kummer-Beta random variable** (Appendix C.2, Lemma
-`\label{noncentral_kb}`): if `X ~ KB(α, β, λ)` and `0 < a`, then `a * X + b` has law
+/-- **Law of an affine transformation of a Kummer-Beta random variable** (Appendix C.2, Lemma C.1):
+if `X ~ KB(α, β, λ)` and `0 < a`, then `a * X + b` has law
 `kummerBetaAffineMeasure α β lam a b`. -/
 theorem noncentral_kb_hasLaw {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : Ω → ℝ} {α β lam a : ℝ} (hα : 0 < α) (hβ : 0 < β) (ha : 0 < a) (b : ℝ)
@@ -158,13 +158,13 @@ theorem noncentral_kb_hasLaw {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (by fun_prop : Measurable fun x : ℝ ↦ b + a * x).aemeasurable).comp hX
 
 /-- Algebraic rewriting `b + a * x = (b + a) + (-a) * (1 - x)` for negative scaling
-(Appendix C.2, remark following Lemma `\label{noncentral_kb}`). -/
+(Appendix C.2, remark following Lemma C.1). -/
 theorem noncentral_kb_neg_scale_eq (a b x : ℝ) :
     b + a * x = (b + a) + (-a) * (1 - x) := by
   ring
 
-/-- **Negative-scale pushforward of `kummerBetaMeasure`** (Appendix C.2, remark following Lemma
-`\label{noncentral_kb}`): for `a < 0`, pushing `KB(α, β, λ)` forward by `x ↦ b + a * x` yields
+/-- **Negative-scale pushforward of `kummerBetaMeasure`** (Appendix C.2, remark following
+Lemma C.1): for `a < 0`, pushing `KB(α, β, λ)` forward by `x ↦ b + a * x` yields
 `kummerBetaAffineMeasure β α (-lam) (-a) (b + a)`. -/
 theorem noncentral_kb_neg_scale {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (lam : ℝ)
     {a : ℝ} (ha : a < 0) (b : ℝ) :
@@ -424,7 +424,7 @@ theorem integral_Ioo_csPrecPriorPDFReal_snd {d : ℕ} (hd : 2 ≤ d) {m β₁ β
 
 end DensityFactorization
 
-/-! ### 4. Joint Distribution Theorem (Section 3.3 & Appendix C, Theorem `\label{thm:distribution}`)
+/-! ### 4. Joint Distribution Theorem (Section 3.3 & Appendix C, Theorem C.2)
 -/
 
 section JointDistribution
@@ -555,7 +555,7 @@ theorem csCondPrecKernel_apply {d : ℕ} (hd : 2 ≤ d) {m : ℝ} (hm : 0 < m)
     ProbabilityTheory.Kernel.const_apply,
     ProbabilityTheory.kummerBetaAffineMeasure_eq_withDensity hlam_pos hα_pos _ ha_pos]
 
-/-- **Marginal law of `η₁`** (Section 3.3 & Appendix C, Theorem `\label{thm:distribution}`):
+/-- **Marginal law of `η₁`** (Section 3.3 & Appendix C, Theorem C.2):
 under `csPrecPriorMeasure d m β₁ β₂`, the first coordinate `η₁` follows the convolved-Gamma
 distribution `CΓ((m(d - 1) + 2)/2, β₁ - β₂/(d - 1), (m + 2)/2, -d β₂/(d - 1))`. -/
 theorem csPrecPriorMeasure_map_fst {d : ℕ} (hd : 2 ≤ d) {m β₁ β₂ : ℝ}
@@ -585,8 +585,8 @@ theorem csPrecPriorMeasure_map_fst {d : ℕ} (hd : 2 ≤ d) {m β₁ β₂ : ℝ
     ProbabilityTheory.convolvedGammaMeasure_eq_conv_gammaMeasure hα₂ hr₂ hα₁ hδ_lt,
     convolvedGamma_rate_sub_offset hd β₁ β₂]
 
-/-- **Moment-generating function of `η₂`** (Appendix C.4, proof of Theorem
-`\label{thm:distribution}`, with the upper endpoint repaired to `β₁ + β₂`): for
+/-- **Moment-generating function of `η₂`** (Appendix C.4, proof of Theorem C.2,
+with the upper endpoint repaired to `β₁ + β₂`): for
 `t ∈ (β₂ - (d - 1)β₁, β₁ + β₂)`, the MGF of `η₂` under `csPrecPriorMeasure d m β₁ β₂` factors
 as the product of the MGFs of `Y₁` and `-Y₂ / (d - 1)`. -/
 theorem mgf_snd_csPrecPriorMeasure {d : ℕ} (hd : 2 ≤ d) {m β₁ β₂ t : ℝ}
@@ -988,7 +988,7 @@ theorem hasLaw_csLinTrans_eq_csPrecPriorMeasure {Ω : Type*} [MeasurableSpace Ω
   rw [csPrecPriorMeasure_def, csGammaLinearPriorMeasure_def]
   exact (ProbabilityTheory.hasLaw_map (measurable_csLinTrans d).aemeasurable).comp hprod
 
-/-- **Theorem 3 (`\label{thm:distribution}`, Section 3.3 & Appendix C.4)**: complete joint,
+/-- **Theorem C.2 (Section 3.3 & Appendix C.4)**: complete joint,
 marginal, conditional, MGF, and linear-Gamma pushforward characterization of the conjugate prior
 `csPrecPriorMeasure d m β₁ β₂` for `2 ≤ d`, `0 < m`, `0 < β₁`, and `-β₁ < β₂ < (d - 1)β₁`. -/
 theorem thm_distribution {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]

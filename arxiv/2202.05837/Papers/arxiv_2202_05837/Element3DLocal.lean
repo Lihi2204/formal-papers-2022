@@ -21,15 +21,15 @@ import Mathlib.Tactic.Ring
 /-!
 # 2D Lemma 2.1, 3D $C^m$-$P_k^{(3)}$ Degrees of Freedom, Bubble Factorization, and Unisolvency
 
-Formalizes Section 1--2 local finite-element unisolvency for
-`main.tex` under standard Lean axioms: 2D $C^r$-$P_k^{(2)}$
-unisolvency (`isUnisolvent_dof2D`), Lemma 2.1 (, `lemma2_1_isUnisolvent_face2D` and
-`lemma2_1_face2D_vanish`), 3D $C^m$-$P_k^{(3)}$ DOFs (--) and exact
-counts, single-facet and full bubble factorization (`\eqref{B}`), and
-Theorem 2.2 with dual nodal basis `nodalBasis3D`.
+Formalizes Section 1--2 local finite-element unisolvency for `main.tex` under standard Lean
+axioms: 2D $C^r$-$P_k^{(2)}$ unisolvency (`isUnisolvent_dof2D`), Lemma 2.1 (`(2.1)`--`(2.3)`
+restricted to a face, `lemma2_1_isUnisolvent_face2D`, `lemma2_1_face2D_vanish`), 3D
+$C^m$-$P_k^{(3)}$ DOFs (`(2.1)`--`(2.4)`) and exact counts, single-facet and full bubble
+factorization (`(2.7)`), and Theorem 2.1 of `main.tex` (named `theorem2_2_isUnisolvent_3D` here)
+with dual nodal basis `nodalBasis3D`.
 
 ## Formalization Notes
-None.
+See `README.md#formalization-notes`.
 -/
 
 public section
@@ -43,6 +43,7 @@ open scoped ContDiff Topology
 
 /-- Linear projection from `E → ℝ` onto `SmoothFun E`, acting as the identity on smooth
 functions. -/
+@[nolint defsWithUnderscore]
 noncomputable def smoothFunProjLM (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
     (E → ℝ) →ₗ[ℝ] SmoothFun E :=
   let hcomp := (smoothFunSubmodule E).exists_isCompl
@@ -56,6 +57,7 @@ theorem smoothFunProjLM_apply_mem {E : Type*} [NormedAddCommGroup E] [NormedSpac
 
 /-- Linear functional `(E → ℝ) →ₗ[ℝ] ℝ` extending `dirJetLM x vs` from `SmoothFun E` to `E → ℝ`
 (matching `LinearMap.proj x` when `vs = []`). -/
+@[nolint defsWithUnderscore]
 noncomputable def smoothDirJetLM {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (x : E) (vs : List E) : (E → ℝ) →ₗ[ℝ] ℝ :=
   if vs = [] then LinearMap.proj x else (dirJetLM x vs).comp (smoothFunProjLM E)
@@ -112,6 +114,7 @@ inductive DofIdx2D (r k : ℕ) : Type
   | tri : 3 * r + 3 ≤ k → TruncSet2D (k - 3 * r - 3) 0 → DofIdx2D r k
 
 /-- Sum-type equivalence for `DofIdx2D r k`. -/
+@[nolint defsWithUnderscore]
 def dofIdx2DEquiv (r k : ℕ) : DofIdx2D r k ≃
     (Fin 3 × VertexJetMulti 2 (2 * r + 1)) ⊕
     (Σ (_e : SimplexEdge 2) (j' : Fin (r + 1)),
@@ -128,10 +131,12 @@ def dofIdx2DEquiv (r k : ℕ) : DofIdx2D r k ≃
   left_inv x := by cases x <;> rfl
   right_inv x := by rcases x with ⟨_, _⟩ | ⟨_, _, _⟩ | ⟨_, _⟩ <;> rfl
 
+@[nolint defsWithUnderscore]
 instance instFintypeDofIdx2D (r k : ℕ) : Fintype (DofIdx2D r k) :=
   Fintype.ofEquiv _ (dofIdx2DEquiv r k).symm
 
 /-- Canonical point in `EuclideanSpace ℝ (Fin 2)` attached to a 2D DOF index. -/
+@[nolint defsWithUnderscore]
 noncomputable def dof2DPoint (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 2)) 2) (r k : ℕ) :
     DofIdx2D r k → EuclideanSpace ℝ (Fin 2)
   | .vertex v _ => T.points v
@@ -140,6 +145,7 @@ noncomputable def dof2DPoint (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 2)
   | .tri _ b => baryPoint T (truncWeights2D (k - 3 * r - 3) 0 b.1)
 
 /-- Canonical directional derivative list attached to a 2D DOF index. -/
+@[nolint defsWithUnderscore]
 noncomputable def dof2DDirs (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 2)) 2) (r k : ℕ) :
     DofIdx2D r k → List (EuclideanSpace ℝ (Fin 2))
   | .vertex _ α => axisDirList (EuclideanSpace.basisFun (Fin 2) ℝ) α.1
@@ -148,6 +154,7 @@ noncomputable def dof2DDirs (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 2))
   | .tri _ _ => []
 
 /-- 2D $C^r$-$P_k^{(2)}$ degree-of-freedom linear functional family. -/
+@[nolint defsWithUnderscore]
 noncomputable def dof2DLM (T : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 2)) 2) (r k : ℕ) :
     DofIdx2D r k → ((EuclideanSpace ℝ (Fin 2) → ℝ) →ₗ[ℝ] ℝ) :=
   fun idx ↦ smoothDirJetLM (dof2DPoint T r k idx) (dof2DDirs T r k idx)
@@ -190,9 +197,8 @@ theorem card_dofIdx2D_eq_dof2Total {r k : ℕ} (hk : 4 * r + 1 ≤ k) :
     have hconst : ∀ _e : SimplexEdge 2, Fintype.card (Σ j' : Fin (r + 1),
         EdgeInteriorIdx (Int.toNat ((k : ℤ) - 4 * r - 1 + j'.1))) = dof2Edge r k := fun _ ↦ by
       rw [Fintype.card_sigma]; simp_rw [card_edgeInteriorIdx]
-      rw [Fin.sum_univ_eq_sum_range (fun i ↦ Int.toNat ((k : ℤ) - 4 * r - 1 + i)) (r + 1)]
-      change ∑ i ∈ Finset.range (r + 1), Int.toNat ((k : ℤ) - 4 * r - 1 + i) =
-        ∑ i ∈ Finset.range (r + 1), dimPoly 1 ((k : ℤ) - 4 * r - 2 + i)
+      rw [Fin.sum_univ_eq_sum_range (fun i ↦ Int.toNat ((k : ℤ) - 4 * r - 1 + i)) (r + 1),
+        dof2Edge_def]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       have := dimPoly_one_eq (d := (k : ℤ) - 4 * r - 2 + i) (by omega); omega
     rw [Finset.sum_congr rfl fun e _ ↦ hconst e, Finset.sum_const, Finset.card_univ,
@@ -207,13 +213,11 @@ theorem card_dofIdx2D_eq_dof2Total {r k : ℕ} (hk : 4 * r + 1 ≤ k) :
       have hsub := card_truncSet2D_add_jetIdx (d := k - 3 * r - 3) (c := 0) (by omega)
       rw [show Fintype.card (SimplexJetIdx 2 (k - 3 * r - 3) 0 0) = 0 by
         rw [card_simplexJetIdx]; simp, add_zero] at hsub
-      rw [hc, hsub]
-      change dimPoly 2 ((k - 3 * r - 3 : ℕ) : ℤ) = dimPoly 2 ((k : ℤ) - 3 * r - 3)
+      rw [hc, hsub, dof2Tri_def]
       congr 1; omega
     · have : IsEmpty {_b : TruncSet2D (k - 3 * r - 3) 0 // 3 * r + 3 ≤ k} := ⟨fun b ↦ h3 b.2⟩
-      rw [Fintype.card_eq_zero]
-      change 0 = dimPoly 2 ((k : ℤ) - 3 * r - 3); rw [dimPoly_of_neg (by omega)]
-  rw [hv, he, ht, ← add_assoc]; rfl
+      rw [Fintype.card_eq_zero, dof2Tri_def, dimPoly_of_neg (by omega)]
+  rw [hv, he, ht, ← add_assoc, dof2Total_def]
 
 theorem card_dofIdx2D_eq_dimPoly {r k : ℕ} (hk : 4 * r + 1 ≤ k) :
     Fintype.card (DofIdx2D r k) = dimPoly 2 k :=
@@ -284,19 +288,20 @@ theorem lemma2_1_isUnisolvent_face2D (T : Affine.Simplex ℝ (EuclideanSpace ℝ
 
 end Element2D
 
-/-! ### 3. 3D $C^m$-$P_k^{(3)}$ DOFs (--) and Counts -/
+/-! ### 3. 3D $C^m$-$P_k^{(3)}$ DOFs (`(2.1)`--`(2.4)`) and Counts -/
 
 section Element3DDefs
 
 /-- 2-dimensional face-triangle subsets of a `d`-simplex (`3`-element subsets of `Fin (d + 1)`).
 -/
+@[nolint defsWithUnderscore]
 abbrev SimplexFace2D (d : ℕ) : Type := {F : Finset (Fin (d + 1)) // F.card = 3}
 
 theorem card_simplexFace2D (d : ℕ) : Fintype.card (SimplexFace2D d) = (d + 1).choose 3 :=
   card_subFinset_eq_choose d 3
 
 /-- Degree-of-freedom index type for 3D $C^m$-$P_k^{(3)}$ finite elements
-(--). -/
+(`(2.1)`--`(2.4)`). -/
 inductive DofIdx3D (m k : ℕ) : Type
   | vertex : Fin 4 → VertexJetMulti 3 (4 * m + 1) → DofIdx3D m k
   | edge : (e : SimplexEdge 3) → (j' : Fin (2 * m + 1)) →
@@ -307,6 +312,7 @@ inductive DofIdx3D (m k : ℕ) : Type
   | tet : TruncSet3D (k - 4 * m - 4) (m - 2) 0 → DofIdx3D m k
 
 /-- Sum-type equivalence for `DofIdx3D m k`. -/
+@[nolint defsWithUnderscore]
 def dofIdx3DEquiv (m k : ℕ) : DofIdx3D m k ≃
     (Fin 4 × VertexJetMulti 3 (4 * m + 1)) ⊕
     (Σ (_e : SimplexEdge 3) (j' : Fin (2 * m + 1)),
@@ -327,10 +333,12 @@ def dofIdx3DEquiv (m k : ℕ) : DofIdx3D m k ≃
   left_inv x := by cases x <;> rfl
   right_inv x := by rcases x with ⟨_, _⟩ | ⟨_, _, _, _⟩ | ⟨_, _, _⟩ | _ <;> rfl
 
+@[nolint defsWithUnderscore]
 instance instFintypeDofIdx3D (m k : ℕ) : Fintype (DofIdx3D m k) :=
   Fintype.ofEquiv _ (dofIdx3DEquiv m k).symm
 
 /-- Canonical point in `EuclideanSpace ℝ (Fin 3)` attached to a 3D DOF index. -/
+@[nolint defsWithUnderscore]
 noncomputable def dof3DPoint (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3) (m k : ℕ) :
     DofIdx3D m k → EuclideanSpace ℝ (Fin 3)
   | .vertex v _ => K.points v
@@ -341,6 +349,7 @@ noncomputable def dof3DPoint (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)
   | .tet b => baryPoint K (truncWeights3D (k - 4 * m - 4) (m - 2) 0 b.1)
 
 /-- Canonical directional derivative list attached to a 3D DOF index. -/
+@[nolint defsWithUnderscore]
 noncomputable def dof3DDirs (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3) (m k : ℕ) :
     DofIdx3D m k → List (EuclideanSpace ℝ (Fin 3))
   | .vertex _ α => axisDirList (EuclideanSpace.basisFun (Fin 3) ℝ) α.1
@@ -351,6 +360,7 @@ noncomputable def dof3DDirs (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3))
   | .tet _ => []
 
 /-- 3D $C^m$-$P_k^{(3)}$ degree-of-freedom linear functional family. -/
+@[nolint defsWithUnderscore]
 noncomputable def dof3DLM (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3) (m k : ℕ) :
     DofIdx3D m k → ((EuclideanSpace ℝ (Fin 3) → ℝ) →ₗ[ℝ] ℝ) :=
   fun idx ↦ smoothDirJetLM (dof3DPoint K m k idx) (dof3DDirs K m k idx)
@@ -439,6 +449,7 @@ theorem card_dof3D_face {m k : ℕ} (hm : 1 ≤ m) (hk : 8 * m + 1 ≤ k) :
           (dimPoly 2 ((k : ℤ) - 6 * m - 3 + 2 * i.1) : ℤ) := by
         rw [← show ((k - 6 * m - 3 + 2 * i.1 : ℕ) : ℤ) = (k : ℤ) - 6 * m - 3 + 2 * i.1 by omega,
           dimPoly_natCast]
+        rw [dimPoly_natCast] at hsub
         exact_mod_cast hsub
       linarith
     rw [Finset.sum_congr rfl fun i _ ↦ hterm i, Fin.sum_univ_eq_sum_range (fun i ↦
@@ -481,6 +492,7 @@ theorem card_dof3D_tet {m k : ℕ} (hm : 1 ≤ m) (hk : 8 * m + 1 ≤ k) :
     have hz : ((Fintype.card (TruncSet3D (k - 4 * m - 4) (m - 2) 0) : ℕ) : ℤ) +
         4 * (dimPoly 3 ((m : ℤ) - 3) : ℤ) = (dimPoly 3 ((k : ℤ) - 4 * m - 4) : ℤ) := by
       rw [← show ((k - 4 * m - 4 : ℕ) : ℤ) = (k : ℤ) - 4 * m - 4 by omega, dimPoly_natCast]
+      rw [dimPoly_natCast] at hsub
       exact_mod_cast hsub
     rw [dof3Tet_def]; linarith
   exact_mod_cast hcast.trans (dof3TetNat_cast hk).symm
@@ -498,7 +510,7 @@ theorem card_dofIdx3D_eq_dimPoly {m k : ℕ} (hm : 1 ≤ m) (hk : 8 * m + 1 ≤ 
 
 end Element3DDefs
 
-/-! ### 4. Face Vanishing (Lemma 2.1), Bubble Factorization, and Theorem 2.2 -/
+/-! ### 4. Face Vanishing (Lemma 2.1), Bubble Factorization, and Theorem 2.1 -/
 
 section Element3DUnisolvency
 
@@ -523,8 +535,9 @@ private lemma refAffineEquiv_simplexParamMap_face {d m' : ℕ}
       simplexParamMap (K.face hF) y := by
   let A := K.refAffineEquiv finrank_euclideanSpace_fin
   have hpts : ∀ j : Fin (m' + 1),
-      A (((stdSimplex d).face hF).points j) = (K.face hF).points j := fun j ↦
-    refAffineEquiv_stdSimplexPts K finrank_euclideanSpace_fin (F.orderEmbOfFin hF j)
+      A (((stdSimplex d).face hF).points j) = (K.face hF).points j := fun j ↦ by
+    rw [Affine.Simplex.face_points, Affine.Simplex.face_points, stdSimplex_points]
+    exact refAffineEquiv_stdSimplexPts K finrank_euclideanSpace_fin (F.orderEmbOfFin hF j)
   rw [simplexParamMap_apply, simplexParamMap_apply, add_comm, ← vadd_eq_add, A.map_vadd,
     vadd_eq_add, add_comm, hpts (Fin.last m'), map_sum]
   congr 1; refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -684,7 +697,7 @@ private lemma peel_step_ker2D {F : Finset (Fin 4)} (hF : F.card = 3) {i : Fin 4}
   have hfac_ne : (r.factorial : ℝ) * (lam.linear v_F) ^ r ≠ 0 :=
     mul_ne_zero (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero r)) (pow_ne_zero r hlam_vF)
   have hp_eq_fn : (fun y ↦ (lam_c y) ^ r * g y) = p_std := funext fun y ↦ (hpg y).symm
-  rw [mem_ker_simplexJetLM_iff (by decide)]
+  rw [mem_ker_simplexJetLM_iff (by decide), vanishesAtVertices_iff]
   refine ⟨fun u vs hlen ↦ ?_, fun e₂ j' s ws hwslen _ ↦ ?_⟩
   · have hpow := iteratedFDerivAlong_pow_mul_eq lam_c r hg_cd (v := v_F)
       (baryCoord_faceOpposite_simplexParamMap hF hi (stdSimplexPts 2 u)) rfl
@@ -693,9 +706,9 @@ private lemma peel_step_ker2D {F : Finset (Fin 4)} (hF : F.card = 3) {i : Fin 4}
         exact baryCoord_faceOpposite_linear_simplexParamMap hF hi z
     rw [simplexParamMap_stdSimplex_pts hF u, hp_eq_fn,
       hvert_std _ (Finset.orderEmbOfFin_mem F hF u) _ (by simp; omega)] at hpow
-    change TauCeti.iteratedFDerivAlong ℝ vs (fun z ↦ g (S_F z)) (stdSimplexPts 2 u) = 0
-    rw [TauCeti.iteratedFDerivAlong_comp_of_hasFDerivAt (fun _ ↦ S_F.hasFDerivAt) hg_cd vs
-      (WithTop.coe_le_coe.mpr le_top), simplexParamMap_stdSimplex_pts hF u]
+    change TauCeti.iteratedFDerivAlong ℝ vs (fun z ↦ g (S_F z)) ((stdSimplex 2).points u) = 0
+    rw [stdSimplex_points, TauCeti.iteratedFDerivAlong_comp_of_hasFDerivAt (fun _ ↦ S_F.hasFDerivAt)
+      hg_cd vs (WithTop.coe_le_coe.mpr le_top), simplexParamMap_stdSimplex_pts hF u]
     exact (mul_eq_zero.mp hpow.symm).resolve_left hfac_ne
   · let e₃ : SimplexEdge 3 := ⟨e₂.1.map (F.orderEmbOfFin hF).toEmbedding, by simp [e₂.2]⟩
     let N' := Int.toNat (((k - r : ℕ) : ℤ) - 2 * (4 * m + 1 - r : ℕ) + 1 + j'.1)
@@ -710,10 +723,12 @@ private lemma peel_step_ker2D {F : Finset (Fin 4)} (hF : F.card = 3) {i : Fin 4}
       change AffineMap.lineMap (simplexParamMap ((stdSimplex 3).face hF)
           (stdSimplexPts 2 e₂.endpoints.1))
           (simplexParamMap ((stdSimplex 3).face hF) (stdSimplexPts 2 e₂.endpoints.2)) t = _
-      have he0 : e₃.endpoints.1 = F.orderEmbOfFin hF e₂.endpoints.1 :=
-        orderEmbOfFin_map_orderEmbOfFin_loc hF e₂.2 e₃.2 0
-      have he1 : e₃.endpoints.2 = F.orderEmbOfFin hF e₂.endpoints.2 :=
-        orderEmbOfFin_map_orderEmbOfFin_loc hF e₂.2 e₃.2 1
+      have he0 : e₃.endpoints.1 = F.orderEmbOfFin hF e₂.endpoints.1 := by
+        rw [SimplexEdge.endpoints_fst, SimplexEdge.endpoints_fst]
+        exact orderEmbOfFin_map_orderEmbOfFin_loc hF e₂.2 e₃.2 0
+      have he1 : e₃.endpoints.2 = F.orderEmbOfFin hF e₂.endpoints.2 := by
+        rw [SimplexEdge.endpoints_snd, SimplexEdge.endpoints_snd]
+        exact orderEmbOfFin_map_orderEmbOfFin_loc hF e₂.2 e₃.2 1
       rw [simplexParamMap_stdSimplex_pts, simplexParamMap_stdSimplex_pts,
         ← he0, ← he1, AffineMap.lineMap_apply_module]
     have hpow := iteratedFDerivAlong_pow_mul_eq lam_c r hg_cd
@@ -763,10 +778,8 @@ theorem lemma2_1_face2D_vanish
       (stdSimplexPts 3 i - stdSimplexPts 3 j₀) ≠ 0 := by
     have h := (baryCoord (stdSimplex 3) (Module.finrank_fin_fun ℝ) i).linear_apply_vsub
       (stdSimplexPts 3 i) (stdSimplexPts 3 j₀)
-    rw [vsub_eq_sub] at h; rw [h]
-    change baryCoord (stdSimplex 3) _ i ((stdSimplex 3).points i) -
-      baryCoord (stdSimplex 3) _ i ((stdSimplex 3).points j₀) ≠ 0
-    simp [hji.symm]
+    rw [vsub_eq_sub] at h; rw [h, ← stdSimplex_points 3]
+    simp [vsub_eq_sub, hji.symm]
   have hp_F_ker := peel_step_ker2D F.2 hi hm hk (Nat.zero_le m) p_std.2 hv0
     (fun y ↦ by rw [pow_zero, one_mul]) hvert_std hedge_std
   have huni := isUnisolvent_ker2D_edge (d := k - 0) (c := 4 * m + 1 - 0) (w := 2 * m + 1 - 0)
@@ -930,7 +943,7 @@ theorem facet_bubble_factor_of_dof3D_face_zero
     ((contDiff_of_mem_polyFunSubmodule hq_mem ∞).of_le
       (WithTop.coe_le_coe.mpr le_top)).contDiffAt
 
-/-- **Full 3D bubble factorization (`\eqref{B}`)**: vanishing of vertex, edge, and face-triangle
+/-- **Full 3D bubble factorization (`(2.7)`)**: vanishing of vertex, edge, and face-triangle
 DOFs on `K` factors out `∏ i : Fin 4, (baryCoord K _ i) ^ (m + 1)` from `p ∈ P_k^{(3)}`. -/
 theorem bubble_factor_of_dof3D_boundary_zero
     (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3)
@@ -978,8 +991,9 @@ private lemma mem_ker_simplexJetLM_congr {n d₁ d₂ c₁ c₂ w₁ w₂ : ℕ}
     f₂ ∈ LinearMap.ker (simplexJetLM n hn d₂ c₂ w₂) := by
   subst hd hc hw; rw [show f₂ = f₁ from Subtype.ext hf.symm]; exact hmem
 
-/-- **Theorem 2.2**: unisolvency of the 3D $C^m$-$P_k^{(3)}$ degrees of freedom
-on `Module.polyFunSubmodule (EuclideanSpace ℝ (Fin 3)) k` ($1 \le m$, $8m + 1 \le k$). -/
+/-- **Theorem 2.1 of `main.tex` (named `theorem2_2_isUnisolvent_3D` here)**: unisolvency of the 3D
+$C^m$-$P_k^{(3)}$ degrees of freedom on `Module.polyFunSubmodule (EuclideanSpace ℝ (Fin 3)) k`
+($1 \le m$, $8m + 1 \le k$). -/
 theorem theorem2_2_isUnisolvent_3D (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3)
     {m k : ℕ} (hm : 1 ≤ m) (hk : 8 * m + 1 ≤ k) :
     (Module.polyFunSubmodule (EuclideanSpace ℝ (Fin 3)) k).IsUnisolvent (dof3DLM K m k) := by
@@ -1047,6 +1061,7 @@ theorem theorem2_2_isUnisolvent_3D (K : Affine.Simplex ℝ (EuclideanSpace ℝ (
   change p x = 0; rw [hpg x, hgx0, mul_zero]
 
 /-- Dual nodal basis of the 3D $C^m$-$P_k^{(3)}$ element on `K` (`1 ≤ m`, `8m + 1 ≤ k`). -/
+@[nolint defsWithUnderscore]
 noncomputable def nodalBasis3D (K : Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 3)) 3)
     {m k : ℕ} (hm : 1 ≤ m) (hk : 8 * m + 1 ≤ k) :
     Module.Basis (DofIdx3D m k) ℝ (Module.polyFunSubmodule (EuclideanSpace ℝ (Fin 3)) k) :=

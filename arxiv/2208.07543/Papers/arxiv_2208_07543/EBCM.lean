@@ -58,10 +58,18 @@ and weak unidentifiability of $n$.
 
 ## Formalization Notes
 
-None.
+- While `param_unindent_cikk_arxiv.tex:377` mentions initial condition $\phi_S(0) = 1 - \varepsilon$
+  and Eqs. (18), (19), and (21) (`param_unindent_cikk_arxiv.tex:389,395,402`) write $\psi_S(0)$ for
+  $\phi_S(0)$, the DFE linearization Eq. (17) (`param_unindent_cikk_arxiv.tex:382`), the
+  identification with the $\kappa = 1$ pairwise model (`param_unindent_cikk_arxiv.tex:367`), and
+  the reduction to $q = \ln s_\infty / (s_\infty - 1) > 1$ and $f(n) = (n - 1)/(n - q)$
+  (`param_unindent_cikk_arxiv.tex:424-429`) use the disease-free initial limit $\phi_S(0) = 1$.
+  General definitions (`ebcmField`, `ebcmThetaEq`, `ebcmFinalSizeRel`, `ebcmTauFs`) retain
+  arbitrary `φS0`, while `ebcmSystem` and the reduction to `ebcmF` specialize to `φS0 = 1` on the
+  epidemic domain $s_\infty \in (0, 1)$ and $n > q$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_07543
 
@@ -70,7 +78,7 @@ open Filter MeasureTheory Set Topology
 section EbcmOdeAndFinalSize
 
 /-- Right-hand side `f(θ)` of the edge-based compartmental model. -/
-noncomputable def ebcmField (τ γ : ℝ) (ψ : ℝ → ℝ) (φS0 φR0 θ : ℝ) : ℝ :=
+@[expose] noncomputable def ebcmField (τ γ : ℝ) (ψ : ℝ → ℝ) (φS0 φR0 θ : ℝ) : ℝ :=
   -τ * θ + τ * φS0 * (deriv ψ θ / deriv ψ 1) + γ * (1 - θ) + τ * φR0
 
 theorem ebcmField_def (τ γ : ℝ) (ψ : ℝ → ℝ) (φS0 φR0 θ : ℝ) :
@@ -79,7 +87,7 @@ theorem ebcmField_def (τ γ : ℝ) (ψ : ℝ → ℝ) (φS0 φR0 θ : ℝ) :
 
 /-- Probability generating function `ψ(x) = exp(n * (x - 1))` of a Poisson degree distribution
 with mean `n`. -/
-noncomputable def poissonPgf (n x : ℝ) : ℝ :=
+@[expose] noncomputable def poissonPgf (n x : ℝ) : ℝ :=
   Real.exp (n * (x - 1))
 
 theorem poissonPgf_def (n x : ℝ) :
@@ -150,7 +158,7 @@ theorem deriv_ebcmField_poissonPgf_one_dfe {τ γ n φR0 : ℝ} (hn : n ≠ 0) :
 
 /-- Steady-state final-size equation `(τ + γ) * θ_inf - γ - τ * φS0 * exp(n * (θ_inf - 1)) = 0`
 for `θ_inf`. -/
-def ebcmThetaEq (τ γ n φS0 θ_inf : ℝ) : Prop :=
+@[expose] def ebcmThetaEq (τ γ n φS0 θ_inf : ℝ) : Prop :=
   (τ + γ) * θ_inf - γ - τ * φS0 * Real.exp (n * (θ_inf - 1)) = 0
 
 theorem ebcmThetaEq_def (τ γ n φS0 θ_inf : ℝ) :
@@ -168,7 +176,7 @@ theorem ebcmField_eq_zero_iff_ebcmThetaEq {τ γ n φS0 θ_inf : ℝ} (hn : n �
 
 /-- Final epidemic size equation `τ * n * φS0 * s_inf - (τ + γ) * log s_inf - τ * n = 0` in
 terms of `s_inf = exp(n * (θ_inf - 1))`. -/
-def ebcmFinalSizeRel (τ γ n φS0 s_inf : ℝ) : Prop :=
+@[expose] def ebcmFinalSizeRel (τ γ n φS0 s_inf : ℝ) : Prop :=
   τ * n * φS0 * s_inf - (τ + γ) * Real.log s_inf - τ * n = 0
 
 theorem ebcmFinalSizeRel_def (τ γ n φS0 s_inf : ℝ) :
@@ -204,14 +212,14 @@ end EbcmOdeAndFinalSize
 section EbcmIdentifiability
 
 /-- Leading-eigenvalue curve `τ = (lam + γ) / (n - 1)` for the EBCM. -/
-noncomputable def ebcmTauEig (lam γ n : ℝ) : ℝ :=
+@[expose] noncomputable def ebcmTauEig (lam γ n : ℝ) : ℝ :=
   (lam + γ) / (n - 1)
 
 theorem ebcmTauEig_def (lam γ n : ℝ) :
     ebcmTauEig lam γ n = (lam + γ) / (n - 1) := rfl
 
 /-- Final-size curve `τ = γ * log s_inf / (n * φS0 * s_inf - log s_inf - n)` for the EBCM. -/
-noncomputable def ebcmTauFs (γ s_inf φS0 n : ℝ) : ℝ :=
+@[expose] noncomputable def ebcmTauFs (γ s_inf φS0 n : ℝ) : ℝ :=
   γ * Real.log s_inf / (n * φS0 * s_inf - Real.log s_inf - n)
 
 theorem ebcmTauFs_def (γ s_inf φS0 n : ℝ) :
@@ -225,7 +233,7 @@ theorem ebcmTauFs_one_eq_pairwiseKappaOne (γ s_inf n : ℝ) :
   ring
 
 /-- Coupled eigenvalue and final-size system for the EBCM at `φS0 = 1`. -/
-def ebcmSystem (lam s_inf τ γ n : ℝ) : Prop :=
+@[expose] def ebcmSystem (lam s_inf τ γ n : ℝ) : Prop :=
   τ * (n - 1) - γ = lam ∧ τ * n * s_inf - (τ + γ) * Real.log s_inf - τ * n = 0
 
 theorem ebcmSystem_def (lam s_inf τ γ n : ℝ) :
@@ -280,7 +288,7 @@ theorem ebcmSystem_iff_unique_tau_gamma {lam s_inf n τ γ : ℝ}
       ring
 
 /-- Parameter `q = log s_inf / (s_inf - 1)` in the EBCM curve reduction. -/
-noncomputable def ebcmQ (s_inf : ℝ) : ℝ :=
+@[expose] noncomputable def ebcmQ (s_inf : ℝ) : ℝ :=
   Real.log s_inf / (s_inf - 1)
 
 theorem ebcmQ_def (s_inf : ℝ) :
@@ -327,7 +335,7 @@ theorem ebcmSystem_iff_affineLinearSystem {lam s_inf τ γ n : ℝ}
     linarith
 
 /-- Reduced single-variable function `f(n) = (n - 1) / (n - q)` for the EBCM. -/
-noncomputable def ebcmF (s_inf n : ℝ) : ℝ :=
+@[expose] noncomputable def ebcmF (s_inf n : ℝ) : ℝ :=
   (n - 1) / (n - ebcmQ s_inf)
 
 theorem ebcmF_def (s_inf n : ℝ) :
@@ -484,8 +492,10 @@ theorem ebcm_weaklyUnidentifiable_asymptotic {s_inf ε : ℝ} (hε : 0 < ε) :
 
 /-- Formulation of EBCM asymptotic weak unidentifiability via `WeaklyUnidentifiableOn`. -/
 theorem ebcm_weaklyUnidentifiableOn_asymptotic (s_inf : ℝ) :
-    WeaklyUnidentifiableOn volume (Ioi (ebcmQ s_inf)) (fun n ↦ ebcmF s_inf n - 1) :=
-  fun _ hε ↦ by simpa [Real.norm_eq_abs] using ebcm_weaklyUnidentifiable_asymptotic hε
+    WeaklyUnidentifiableOn volume (Ioi (ebcmQ s_inf)) (fun n ↦ ebcmF s_inf n - 1) := by
+  rw [weaklyUnidentifiableOn_def]
+  intro _ hε
+  simpa [Real.norm_eq_abs] using ebcm_weaklyUnidentifiable_asymptotic hε
 
 /-- Weak unidentifiability around a reference degree `nStar > q` in the EBCM: for every
 `ε ≥ ebcmF s_inf nStar - 1`, `{n > q | |ebcmF s_inf n - ebcmF s_inf nStar| < ε}` contains

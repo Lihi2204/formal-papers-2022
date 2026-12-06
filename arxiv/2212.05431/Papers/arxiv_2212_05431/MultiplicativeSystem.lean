@@ -61,8 +61,8 @@ difference sequences.
 ## Source correspondence
 
 Corresponds to `main.tex` (Section 1 and Section 2):
-- Eq. `\eqref{a13}`: `IsMultiplicativeSystem`.
-- Eq. `\eqref{a28}`, `\mu_d(\phi)`, `\mu_\infty(\phi)`: `HasTwoSidedBounds`, `truncScale`,
+- Eq. (1.1): `IsMultiplicativeSystem`.
+- Eq. (1.2), `\mu_d(\phi)`, `\mu_\infty(\phi)`: `HasTwoSidedBounds`, `truncScale`,
   `dMultError`, `dMultErrorInf`, `infMultError`, `IsDMultiplicative`.
 - Remark 1.1: `measure_iInter_preimage_eq_of_isDIndependent_twoValued`,
   `exists_nonunique_oneIndependent_rademacher_finTwo`,
@@ -78,14 +78,14 @@ None.
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05431
 
 /-! ### Measures and finite subset products -/
 
 /-- The Lebesgue measure restricted to the half-open unit interval `[0, 1)`. -/
-noncomputable def unitIcoMeasure : Measure ℝ :=
+@[expose] noncomputable def unitIcoMeasure : Measure ℝ :=
   volume.restrict (Set.Ico (0 : ℝ) 1)
 
 theorem unitIcoMeasure_def :
@@ -105,7 +105,7 @@ instance instIsProbabilityMeasureUnitIcoMeasure : IsProbabilityMeasure unitIcoMe
     norm_num
 
 /-- The finite product `∏ j ∈ A, φ j ω` of a family of real-valued functions over `A`. -/
-def prodSubset {ι Ω : Type*} (φ : ι → Ω → ℝ) (A : Finset ι) (ω : Ω) : ℝ :=
+@[expose] def prodSubset {ι Ω : Type*} (φ : ι → Ω → ℝ) (A : Finset ι) (ω : Ω) : ℝ :=
   ∏ j ∈ A, φ j ω
 
 theorem prodSubset_def {ι Ω : Type*} (φ : ι → Ω → ℝ) (A : Finset ι) (ω : Ω) :
@@ -169,7 +169,7 @@ theorem integrable_prodSubset {ι Ω : Type*} [MeasurableSpace Ω] {μ : Measure
 
 /-- A family `φ : ι → Ω → ℝ` is a multiplicative system with respect to `μ` if the integral of
 `prodSubset φ A` vanishes for every nonempty finite subset `A : Finset ι`. -/
-def IsMultiplicativeSystem {ι Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+@[expose] def IsMultiplicativeSystem {ι Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (φ : ι → Ω → ℝ) : Prop :=
   ∀ A : Finset ι, A.Nonempty → ∫ ω, prodSubset φ A ω ∂μ = 0
 
@@ -180,7 +180,7 @@ theorem isMultiplicativeSystem_iff {ι Ω : Type*} [MeasurableSpace Ω] (μ : Me
   Iff.rfl
 
 /-- Two-sided range bounds `A k ≤ φ k ω ≤ B k` with `A k < 0 < B k` for every index `k`. -/
-def HasTwoSidedBounds {ι Ω : Type*} (A B : ι → ℝ) (φ : ι → Ω → ℝ) : Prop :=
+@[expose] def HasTwoSidedBounds {ι Ω : Type*} (A B : ι → ℝ) (φ : ι → Ω → ℝ) : Prop :=
   (∀ k, A k < 0 ∧ 0 < B k) ∧ ∀ k ω, φ k ω ∈ Set.Icc (A k) (B k)
 
 @[simp]
@@ -212,7 +212,7 @@ theorem HasTwoSidedBounds.abs_le {ι Ω : Type*} {A B : ι → ℝ} {φ : ι →
   exact ⟨by linarith [le_max_left (-A k) (B k)], le_trans hB (le_max_right (-A k) (B k))⟩
 
 /-- The truncation scale `C_k = min (-A_k) (B_k)` associated to two-sided bounds `A, B`. -/
-def truncScale {ι : Type*} (A B : ι → ℝ) (k : ι) : ℝ :=
+@[expose] def truncScale {ι : Type*} (A B : ι → ℝ) (k : ι) : ℝ :=
   min (-A k) (B k)
 
 theorem truncScale_def {ι : Type*} (A B : ι → ℝ) (k : ι) :
@@ -225,7 +225,7 @@ theorem truncScale_pos {ι : Type*} {A B : ι → ℝ} {k : ι} (hA : A k < 0) (
   lt_min (neg_pos.mpr hA) hB
 
 /-- The multiplicative error of `φ` relative to a family `M` of subsets of `Fin n`. -/
-noncomputable def multErrorSet {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+@[expose] noncomputable def multErrorSet {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (A B : Fin n → ℝ) (φ : Fin n → Ω → ℝ) (M : Finset (Finset (Fin n))) : ℝ :=
   ∑ S ∈ M.filter Finset.Nonempty,
     (∏ j ∈ S, (truncScale A B j)⁻¹) * |∫ ω, prodSubset φ S ω ∂μ|
@@ -252,7 +252,7 @@ theorem multErrorSet_nonneg {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ : Me
 
 /-- The `d`-multiplicative error `μ_d(φ)` summing over all nonempty `S ⊆ Fin n` with
 `S.card ≤ d`. -/
-noncomputable def dMultError {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+@[expose] noncomputable def dMultError {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (A B : Fin n → ℝ) (φ : Fin n → Ω → ℝ) (d : ℕ) : ℝ :=
   multErrorSet μ A B φ (Finset.univ.powerset.filter fun S ↦ S.Nonempty ∧ S.card ≤ d)
 
@@ -264,7 +264,7 @@ theorem dMultError_def {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ : Measure
 
 /-- The `d`-multiplicative error `μ_d(φ)` for an infinite sequence indexed by `ℕ`, valued in
 `ℝ≥0∞`. -/
-noncomputable def dMultErrorInf {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+@[expose] noncomputable def dMultErrorInf {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (A B : ℕ → ℝ) (φ : ℕ → Ω → ℝ) (d : ℕ) : ℝ≥0∞ :=
   ∑' S : {S : Finset ℕ // S.Nonempty ∧ S.card ≤ d},
     ENNReal.ofReal ((∏ j ∈ S.1, (truncScale A B j)⁻¹) * |∫ ω, prodSubset φ S.1 ω ∂μ|)
@@ -278,7 +278,7 @@ theorem dMultErrorInf_def {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 
 /-- The `∞`-multiplicative error `μ_∞(φ)` for an infinite sequence indexed by `ℕ`, valued in
 `ℝ≥0∞`. -/
-noncomputable def infMultError {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+@[expose] noncomputable def infMultError {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (A B : ℕ → ℝ) (φ : ℕ → Ω → ℝ) : ℝ≥0∞ :=
   ∑' S : {S : Finset ℕ // S.Nonempty},
     ENNReal.ofReal ((∏ j ∈ S.1, (truncScale A B j)⁻¹) * |∫ ω, prodSubset φ S.1 ω ∂μ|)
@@ -293,7 +293,7 @@ theorem infMultError_def {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 /-- A family `φ : ι → Ω → ℝ` is `d`-multiplicative with respect to `μ` if
 `∫ ω, prodSubset φ S ω ∂μ = 0` for every nonempty finite subset `S : Finset ι` with
 `S.card ≤ d`. -/
-def IsDMultiplicative {ι Ω : Type*} [MeasurableSpace Ω] (d : ℕ) (μ : Measure Ω)
+@[expose] def IsDMultiplicative {ι Ω : Type*} [MeasurableSpace Ω] (d : ℕ) (μ : Measure Ω)
     (φ : ι → Ω → ℝ) : Prop :=
   ∀ S : Finset ι, S.Nonempty → S.card ≤ d → ∫ ω, prodSubset φ S ω ∂μ = 0
 
@@ -507,7 +507,7 @@ theorem isMultiplicativeSystem_of_martingaleDiff {Ω : Type*} {mΩ : MeasurableS
 
 /-- A family `ξ : ι → Ω → ℝ` is `d`-independent with respect to `μ` if every injective sub-tuple
 indexed by `Fin m` with `m ≤ d` is jointly independent. -/
-def IsDIndependent {ι Ω : Type*} [MeasurableSpace Ω] (d : ℕ) (μ : Measure Ω)
+@[expose] def IsDIndependent {ι Ω : Type*} [MeasurableSpace Ω] (d : ℕ) (μ : Measure Ω)
     (ξ : ι → Ω → ℝ) : Prop :=
   ∀ {m : ℕ} (f : Fin m → ι), m ≤ d → Function.Injective f →
     ProbabilityTheory.iIndepFun (fun i ↦ ξ (f i)) μ

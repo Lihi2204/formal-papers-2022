@@ -53,13 +53,14 @@ axioms:
   `Papers.«arxiv-2207.04040».logCCDMDematch_logCCDMMatch`.
 * `Papers.«arxiv-2207.04040».logCCDM_three_two_witness`,
   `Papers.«arxiv-2207.04040».erratum_alg2_unscaled_dyadicVal_collapse`,
+  `Papers.«arxiv-2207.04040».erratum_alg2_remZero_unguarded`,
   `Papers.«arxiv-2207.04040».erratum_eq18_exact_equality_false`,
   `Papers.«arxiv-2207.04040».erratum_gamma_negative`.
 
 ## Source correspondence
 
 * `Main_logCCDM_CamRead.tex` (`arXiv:2207.04040v1`):
-  * Section III-A (`\label{ssec:logccdm}`) and Algorithm 2 (`\label{alg:ccdmatchinglogtable}`):
+  * Section III-A and Algorithm 2 (lines 650–671):
     `logCCDMMatch`, `logCCDMDematch`, `erratum_alg2_unscaled_dyadicVal_collapse`.
   * Section IV-A (lines 723–739), eq. (18): `logExpLUT_inv_card_le_final`, `logCCDMMaxK`,
     `two_pow_logCCDMMaxK_mul_le`, `logCCDMMatch_injective`, `logCCDMDematch_logCCDMMatch`,
@@ -458,7 +459,7 @@ theorem erratum_alg2_unscaled_dyadicVal_collapse :
   have hm4 := htab.2.2.2.2.2.2.2.2.2.1
   have hm5 := htab.2.2.2.2.2.2.2.2.2.2
   have h11 : logExpLUT 16 32 11 = 20 := by
-    simpa only [Nat.cast_ofNat, lut16_32Table_def] using
+    simpa only [Nat.cast_ofNat, lut1632Table_def] using
       logExpLUT_16_32_eq_table (r := 11) (by decide)
   have hF11 : logExpLUT 16 32 (1 - (lgPlus 16 32 3 : ℤ) + (lgMinus 16 32 5 : ℤ)) = 20 := by
     rw [hp3, hm5]
@@ -466,11 +467,11 @@ theorem erratum_alg2_unscaled_dyadicVal_collapse :
     exact h11
   have hF27 : logExpLUT 16 32 27 = 10 := by
     have := logExpLUT_16_32_shift 11 16 (by decide)
-    norm_num [lut16_32Table_def] at this
+    norm_num [lut1632Table_def] at this
     exact this
   have hF51 : logExpLUT 16 32 51 = 29 / 8 := by
     have := logExpLUT_16_32_shift 3 48 (by decide)
-    norm_num [lut16_32Table_def, zpow_neg] at this
+    norm_num [lut1632Table_def, zpow_neg] at this
     exact this
   have hconst : ∀ v : Fin 3 → Fin 2,
       logCCDMSeq 16 32 3 2 1 (dyadicVal v) = ![0, 0, 0, 1, 1] := by
@@ -534,6 +535,16 @@ theorem erratum_alg2_unscaled_dyadicVal_collapse :
     hinj ((hconst ![0, 0, 0]).trans (hconst ![1, 1, 1]).symm)
   exact absurd (congrFun heq 0) (by decide)
 
+/-- Erratum witness (Algorithm 2 line 3, line 655; `Lg⁺` domain `1 ≤ n ≤ N`, line 623):
+when `remZero = 0` (`n₀ = 0`), `0` lies outside the `1 ≤ n ≤ N` domain of `Lg⁺`. Evaluating the
+unguarded index `s_n - Lg⁺(0) + Lg⁻(n₁)` with totalized `Lg⁺(0) = 0` yields a strictly positive
+threshold `F(s_n + Lg⁻(n₁)) > 0 = I_n`, so an unguarded test `F(s_{n,0}) ≤ I_n` at `I_n = 0`
+would emit `0` when zero `0`s remain (`remZero = 0`). -/
+theorem erratum_alg2_remZero_unguarded (S M : ℕ) (hS : 0 < S) (hM : 0 < M)
+    (n₁ : ℕ) (s_n : ℤ) :
+    0 < logExpLUT S M (s_n - (lgPlus S M 0 : ℤ) + (lgMinus S M n₁ : ℤ)) :=
+  logExpLUT_pos hS hM _
+
 /-- Erratum counterexample (Section IV-A, eq. (18), lines 732 and 736): at `(S, M) = (16, 32)`,
 `C = [3, 2]` (`γ = 50`), both equalities `|C_cc| = F(1) / F(1 + γ)` and
 `F(1 + γ) = 2 ^ (-⌊γ / S⌋) * F(1)` fail (`248 / 29 ≠ 10` and `29 / 8 ≠ 31 / 8`). -/
@@ -547,7 +558,7 @@ theorem erratum_eq18_exact_equality_false :
   have hF1 : logExpLUT 16 32 1 = 31 := figure3_lut16_32_table.2.1
   have hF51 : logExpLUT 16 32 51 = 29 / 8 := by
     have := logExpLUT_16_32_shift 3 48 (by decide)
-    norm_num [lut16_32Table_def, zpow_neg] at this
+    norm_num [lut1632Table_def, zpow_neg] at this
     exact this
   have hcard : ((constCompWords 5 ![3, 2]).card : ℝ) = 10 := by
     rw [constCompWords_three_two_witness.1]; norm_num

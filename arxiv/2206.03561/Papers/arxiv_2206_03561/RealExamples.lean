@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2206_03561.Defs
 public import Papers.arxiv_2206_03561.RealStability
 
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -21,20 +20,21 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Real
+import Papers.arxiv_2206_03561.Defs
 
 /-!
 # Real Stability Counterexamples and Non-Vacuous Witnesses
 
 This module accompanies `Papers.arxiv_2206_03561.RealStability`, providing the non-degenerate
 piecewise quadratic witness and the explicit vanishing-support counterexample documenting the
-exact uniqueness hypothesis required for Section 3 (`Theorem \ref{theo1}`, `main.tex` lines
+exact uniqueness hypothesis required for Section 3 (Theorem 2, `main.tex` lines
 159–170) of Idir Sadani, *"Stability of a new generalized reciprocal type functional equation"*
 (`arXiv:2206.03561`).
 
 ## Main declarations
 
 - `Papers.arxiv_2206_03561.counterexample_sec3_theo1_vanishing`:
-  complete counterexample to unrestricted uniqueness in Section 3 (`Theorem \ref{theo1}`) even
+  complete counterexample to unrestricted uniqueness in Section 3 (Theorem 2) even
   when $l = 2$ ($\neg (4 \mid 2)$) and $0 < f$: if solutions with zeros are permitted, two
   distinct solutions $g_1 \equiv 0$ and $g_2$ satisfy `IsReciprocalEqReal 2` and the exact series
   bound for a summable control $Q$, while $g_2$ violates $g(3x) = 3^{-2} g(x)$.
@@ -45,13 +45,13 @@ exact uniqueness hypothesis required for Section 3 (`Theorem \ref{theo1}`, `main
 ## Source correspondence
 
 - `main.tex` (`arXiv:2206.03561`), Section 3:
-  - `Theorem \ref{theo1}` (lines 159–170): `counterexample_sec3_theo1_vanishing` and
+  - Theorem 2 (lines 159–170): `counterexample_sec3_theo1_vanishing` and
     `piecewiseQuadWitness_stability_witness`.
 
 ## Formalization notes
 
 See `## Formalization Notes` in `Papers/arxiv_2206_03561/README.md` for details on the domain,
-sign, and uniqueness conditions in Section 3 `Theorem \ref{theo1}`.
+sign, and uniqueness conditions in Section 3 Theorem 2.
 -/
 
 public section

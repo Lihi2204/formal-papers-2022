@@ -84,7 +84,7 @@ bound for state-independent SParareal.
 
 ## Source correspondence
 
--  and  (`5_Numerics.tex:123–174`):
+- Section 5.2 and Eq. (5.3) (`5_Numerics.tex:123–174`):
   `Papers.arxiv_2211_05496.nonlinearScalarField`,
   `Papers.arxiv_2211_05496.hasDerivAt_nonlinearScalarField`,
   `Papers.arxiv_2211_05496.lipschitzWith_nonlinearScalarField`,
@@ -101,7 +101,7 @@ bound for state-independent SParareal.
   `Papers.arxiv_2211_05496.isExactFlowOn_nonlinearScalarSol`,
   `Papers.arxiv_2211_05496.nonlinearForwardEuler`,
   `Papers.arxiv_2211_05496.nonlinearForwardEuler_eq_forwardEulerStep`.
--  (`5_Numerics.tex:138–142, 175–180`):
+- Theorem 4.6 and Section 5.2 (`5_Numerics.tex:138–142, 175–180`):
   `Papers.arxiv_2211_05496.hasPropagatorLipschitz_nonlinearExactFlow`,
   `Papers.arxiv_2211_05496.hasPropagatorLipschitz_nonlinearForwardEuler`,
   `Papers.arxiv_2211_05496.one_add_le_lipschitz_nonlinearForwardEuler`,
@@ -127,7 +127,7 @@ bound for state-independent SParareal.
   `Papers/arxiv_2211_05496/README.md`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -151,11 +151,11 @@ def nonlinearScalarField (u : ℝ) : ℝ :=
   Real.sqrt (u ^ 2 + 2)
 
 lemma nonlinearScalarField_def :
-    nonlinearScalarField = fun u ↦ Real.sqrt (u ^ 2 + 2) := rfl
+    nonlinearScalarField = fun u ↦ Real.sqrt (u ^ 2 + 2) := by rfl
 
 @[simp, grind =]
 lemma nonlinearScalarField_apply (u : ℝ) :
-    nonlinearScalarField u = Real.sqrt (u ^ 2 + 2) := rfl
+    nonlinearScalarField u = Real.sqrt (u ^ 2 + 2) := by rfl
 
 /-- Uniform lower bound $\sqrt{2} \le \sqrt{u^2 + 2}$ for
 `Papers.arxiv_2211_05496.nonlinearScalarField`. -/
@@ -242,7 +242,7 @@ theorem lipschitzWith_nonlinearScalarField :
 
 end VectorField
 
-/-! ### 2. Exact IVP Solution, Global Uniqueness, and Erratum 6c -/
+/-! ### 2. Exact IVP Solution, Global Uniqueness, and Initial-Value Verification -/
 
 section ExactSolution
 
@@ -253,7 +253,7 @@ def nonlinearScalarSol (t : ℝ) : ℝ :=
 
 lemma nonlinearScalarSol_def (t : ℝ) :
     nonlinearScalarSol t =
-      Real.sqrt 2 * Real.sinh (t + 1 + Real.arsinh (5 / Real.sqrt 2)) := rfl
+      Real.sqrt 2 * Real.sinh (t + 1 + Real.arsinh (5 / Real.sqrt 2)) := by rfl
 
 /-- Initial condition $u(-1) = 5$ for `Papers.arxiv_2211_05496.nonlinearScalarSol`. -/
 @[simp, grind =]
@@ -357,7 +357,7 @@ def nonlinearExactFlow (ΔT u : ℝ) : ℝ :=
 
 lemma nonlinearExactFlow_def (ΔT u : ℝ) :
     nonlinearExactFlow ΔT u =
-      Real.sqrt 2 * Real.sinh (ΔT + Real.arsinh (u / Real.sqrt 2)) := rfl
+      Real.sqrt 2 * Real.sinh (ΔT + Real.arsinh (u / Real.sqrt 2)) := by rfl
 
 /-- Identity evaluation of `Papers.arxiv_2211_05496.nonlinearExactFlow` at step size
 $\Delta T = 0$. -/
@@ -419,7 +419,7 @@ theorem nonlinearExactFlow_eq_flowOfLipschitz (ΔT u : ℝ) :
 /-- Representation of `Papers.arxiv_2211_05496.nonlinearScalarSol` as the orbit of
 `nonlinearExactFlow` from $u(-1) = 5$ shifted by $t + 1$. -/
 theorem nonlinearScalarSol_eq_nonlinearExactFlow (t : ℝ) :
-    nonlinearScalarSol t = nonlinearExactFlow (t + 1) 5 := rfl
+    nonlinearScalarSol t = nonlinearExactFlow (t + 1) 5 := by rfl
 
 /-- The uniform slice width dividing $[-1, 1]$ into $N = 20$ slices is $\Delta T = 1 / 10$. -/
 theorem meshStep_neg_one_one_twenty :
@@ -458,11 +458,11 @@ def nonlinearForwardEuler (ΔT u : ℝ) : ℝ :=
   u + ΔT * Real.sqrt (u ^ 2 + 2)
 
 lemma nonlinearForwardEuler_def :
-    nonlinearForwardEuler = fun ΔT u ↦ u + ΔT * Real.sqrt (u ^ 2 + 2) := rfl
+    nonlinearForwardEuler = fun ΔT u ↦ u + ΔT * Real.sqrt (u ^ 2 + 2) := by rfl
 
 @[simp, grind =]
 lemma nonlinearForwardEuler_apply (ΔT u : ℝ) :
-    nonlinearForwardEuler ΔT u = u + ΔT * Real.sqrt (u ^ 2 + 2) := rfl
+    nonlinearForwardEuler ΔT u = u + ΔT * Real.sqrt (u ^ 2 + 2) := by rfl
 
 /-- Agreement of `Papers.arxiv_2211_05496.nonlinearForwardEuler` with the canonical Runge–Kutta
 `forwardEulerStep` applied to `Papers.arxiv_2211_05496.nonlinearScalarField`. -/

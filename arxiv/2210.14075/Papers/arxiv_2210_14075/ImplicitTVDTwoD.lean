@@ -176,7 +176,7 @@ lemma isPeriodicImplicit2DRusanovStep_def {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
         rusanovFlux fx αx (uPlus (periodicPrev i) j) (uPlus i j)) +
       τy * (rusanovFlux fy αy (uPlus i j) (uPlus i (periodicNext j)) -
         rusanovFlux fy αy (uPlus i (periodicPrev j)) (uPlus i j)) = u i j) := by rfl
-@[simp, grind =] lemma isPeriodicImplicit2DRusanovStep_iff {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
+@[grind =] lemma isPeriodicImplicit2DRusanovStep_iff {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
     {τx τy : ℝ} {fx fy : ℝ → ℝ} {αx αy : ℝ} {u uPlus : Fin Nx → Fin Ny → ℝ} :
     IsPeriodicImplicit2DRusanovStep τx τy fx fy αx αy u uPlus ↔ ∀ i j, uPlus i j +
       τx * (rusanovFlux fx αx (uPlus i j) (uPlus (periodicNext i) j) -

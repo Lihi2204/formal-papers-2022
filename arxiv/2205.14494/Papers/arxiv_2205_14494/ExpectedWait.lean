@@ -60,10 +60,10 @@ waiting time `waitTime X k` until some bin reaches load at least `k`:
 
 ## Source correspondence
 
-Formalizes Section 1.1 (`\label{cor:expected-wait}`, lines 150–158) and Section 5.1 (lines
+Formalizes Section 1.1 (Corollary 5, lines 150–158) and Section 5.1 (lines
 523–564) of `arXiv:2205.14494` (`max-loaded-bin_fin.tex`):
 
-* Corollary (`\label{cor:expected-wait}`, lines 152–158, 527–548):
+* Corollary 5 (lines 152–158, 527–548):
   `Papers.«arxiv-2205.14494».cor_expected_wait`,
   `Papers.«arxiv-2205.14494».cor_expected_wait_canonicalBallsMeasure`.
 * Flajolet integral representation and exponential truncation bound (lines 552–560):
@@ -80,7 +80,7 @@ Formalizes Section 1.1 (`\label{cor:expected-wait}`, lines 150–158) and Sectio
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -295,9 +295,11 @@ theorem cor_expected_wait {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
   have hk_pos : (0 : ℝ) < k := Nat.cast_pos.mpr hk
   have hnorm_pos : 0 < loadNorm p k := loadNorm_pos p hk_pos
   let α_bin : unitInterval := loadNormToUnitInterval p k hkR
-  have hα_pos : 0 < (α_bin : ℝ) := hnorm_pos
+  have hα_pos : 0 < (α_bin : ℝ) := by simpa [α_bin] using hnorm_pos
   have hwt_hasSum := integral_natCast_waitTime_eq_tsum (fun j ↦ (hX j).aemeasurable) k
-  have hbin_hasSum := hasSum_binomial_real_lt_eq hα_pos k
+  have hbin_hasSum :
+      HasSum (fun m ↦ Bin(m, α_bin).real {j | j < k}) ((k : ℝ) / loadNorm p k) := by
+    simpa [α_bin] using hasSum_binomial_real_lt_eq hα_pos k
   have hub : ∫ ω, (waitTime X k ω : ℝ) ∂P ≤ (k : ℝ) / loadNorm p k := by
     refine hasSum_le (fun m ↦ ?_) hwt_hasSum hbin_hasSum
     have hset_lt : {ω | m < waitTime X k ω} = {ω | maxLoad X m ω < k} := by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Themba Dube, Amartya Goswami, "Ideal
-   spaces: An extension of structure spaces of rings", arXiv:2203.09586,
+   spaces: An extension of structure spaces of rings", arXiv:2203.09586v2,
    https://arxiv.org/abs/2203.09586, DOI: https://doi.org/10.1142/s0219498823502456. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import Mathlib.Tactic.NormNum.Core
 /-!
 # Compactness, Separation Axioms, Noetherianity, and Sobriety of Ideal Spaces
 
-Formalizes (inside `namespace Papers.«arxiv-2203.09586»`, under standard Lean axioms)
+Formalizes (inside `namespace Papers.arxiv_2203_09586`, under standard Lean axioms)
 Subsection 3.2 of *Ideal spaces: An extension of structure spaces of rings* by
 Themba Dube and Amartya Goswami (`arXiv:2203.09586v2`, `hull-kernel.tex`),
 covering the partition of unity property, quasi-compactness via Alexander's subbase theorem, the
@@ -38,7 +38,7 @@ discrepancies in the source.
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2203.09586»` under `IdealSpace`:
+All declarations reside in `namespace Papers.arxiv_2203_09586` under `IdealSpace`:
 
 - **Partition of unity & compactness**: `IdealSpace.HasPartitionOfUnity`,
   `IdealSpace.hasPartitionOfUnity_iff_maximalIdeals_subset`,
@@ -126,7 +126,7 @@ Two statement discrepancies occur in Subsection 3.2 of `hull-kernel.tex`:
    (`discreteTopology_maximalIdeals_powerSeries_rat_not_isArtinianRing`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_09586
 
@@ -146,9 +146,9 @@ def HasPartitionOfUnity (X : Set (Ideal R)) : Prop :=
   ∀ a : Ideal R, hull X a = ∅ → a = ⊤
 
 lemma hasPartitionOfUnity_def (X : Set (Ideal R)) :
-    HasPartitionOfUnity X = ∀ a : Ideal R, hull X a = ∅ → a = ⊤ := rfl
+    HasPartitionOfUnity X = ∀ a : Ideal R, hull X a = ∅ → a = ⊤ := by rfl
 
-@[simp, grind =] theorem hasPartitionOfUnity_iff {X : Set (Ideal R)} :
+@[grind =] theorem hasPartitionOfUnity_iff {X : Set (Ideal R)} :
     HasPartitionOfUnity X ↔ ∀ a : Ideal R, hull X a = ∅ → a = ⊤ := Iff.rfl
 
 /-- A spectrum `X` with `⊤ ∉ X` has the partition of unity property if and only if `X` contains

@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S Hitarth, M. Praveen, "WEX: Formal
-   Specifications for Windows in Stream Processing", arXiv:2209.04244,
-   https://arxiv.org/abs/2209.04244. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: M. Praveen, S. Hitarth, "Window Expressions
+   for Stream Data Processing", arXiv:2209.04244v1, https://arxiv.org/abs/2209.04244v1. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Mathlib.Data.Finset.Basic
@@ -28,21 +28,21 @@ import Mathlib.Tactic.NormNum
 
 This module formalizes Definition 1 (alphabet theories), Definition 5 (boolean-variable
 extensions of alphabet theories), relational quantifier-free alphabet theories, and the
-completion property from Section 2 and Section 5 of arXiv:2209.04244 (*WEX: Formal
-Specifications for Windows in Stream Processing* by S Hitarth and M. Praveen).
+completion property from Section 2 and Section 6 of arXiv:2209.04244v1 (*Window Expressions for
+Stream Data Processing* by M. Praveen and S. Hitarth).
 
 ## Main definitions
 
 * `Papers.arxiv_2209_04244.AlphabetTheory`: An alphabet theory `(α, V, Ψ)` equipped with
-  Boolean connectives `bot`, `top`, `and`, `or`, `not` and a decidable satisfaction relation
-  `models : (V → α) → Ψ → Prop`.
+  Boolean connectives `bot`, `top`, `and`, `or`, `not` and a decidable satisfaction evaluator
+  `eval : (V → α) → Ψ → Bool` (exposing `models : (V → α) → Ψ → Prop`).
 * `Papers.arxiv_2209_04244.AlphabetTheory.extendBool` and
   `Papers.arxiv_2209_04244.AlphabetTheory.extendVars`: Boolean-variable extensions
   `𝒜_x` and `𝒜_(x₁,...,x_m,X₁,...,X_n)` preserving closure under Boolean connectives.
 * `Papers.arxiv_2209_04244.RelSig`, `Papers.arxiv_2209_04244.AtomicFormula`,
   `Papers.arxiv_2209_04244.QFFormula`, `Papers.arxiv_2209_04244.RelAlphabetTheory`:
   Relational signatures and quantifier-free Boolean combinations of atomic relational formulas
-  used in Section 5.
+  used in Section 6.
 * `Papers.arxiv_2209_04244.RelAlphabetTheory.HasCompletionProperty`: Complete quantifier-free
   type completion property (Demri–D'Souza), together with proofs that `(ℚ, <)` satisfies it
   and `(ℤ, <)` does not.
@@ -52,14 +52,13 @@ public section
 
 namespace Papers.arxiv_2209_04244
 
-/-- An alphabet theory `𝒜 = (α, V, Ψ)` with carrier `α`, variable index type `V`, formula type
-`Ψ` closed under Boolean connectives `{⊥, ⊤, ∧, ∨, ¬}`, and a decidable satisfaction relation
-`models` (Definition 1, `main.tex:286-294`). -/
+/-- An alphabet theory `𝒜 = (α, V, Ψ)` with carrier `α`, variable index type `V`,
+formula type `Ψ` closed under Boolean connectives `{⊥, ⊤, ∧, ∨, ¬}`, and a decidable satisfaction
+evaluator `eval` (Definition 1, `main.tex:286-294`). -/
 structure AlphabetTheory (α : Type*) (V : Type*) (Ψ : Type*) where
-  /-- Satisfaction relation `ν ⊨_𝒜 φ` for a valuation `ν : V → α` and formula `φ : Ψ`. -/
-  models : (V → α) → Ψ → Prop
-  /-- Decidability of checking `ν ⊨_𝒜 φ`. -/
-  decModels : ∀ (ν : V → α) (φ : Ψ), Decidable (models ν φ)
+  /-- Boolean satisfaction evaluator `ν ⊨_𝒜 φ` for a valuation `ν : V → α` and formula
+  `φ : Ψ`. -/
+  eval : (V → α) → Ψ → Bool
   /-- Falsum formula `⊥ ∈ Ψ`. -/
   bot : Ψ
   /-- Verum formula `⊤ ∈ Ψ`. -/
@@ -71,21 +70,51 @@ structure AlphabetTheory (α : Type*) (V : Type*) (Ψ : Type*) where
   /-- Negation `¬φ ∈ Ψ`. -/
   not : Ψ → Ψ
   /-- Semantics of `⊥`. -/
-  models_bot : ∀ ν, ¬ models ν bot
+  models_bot' : ∀ ν, eval ν bot ≠ true
   /-- Semantics of `⊤`. -/
-  models_top : ∀ ν, models ν top
+  models_top' : ∀ ν, eval ν top = true
   /-- Semantics of `∧`. -/
-  models_and : ∀ ν φ ψ, models ν (and φ ψ) ↔ models ν φ ∧ models ν ψ
+  models_and' : ∀ ν φ ψ, eval ν (and φ ψ) = true ↔ eval ν φ = true ∧ eval ν ψ = true
   /-- Semantics of `∨`. -/
-  models_or : ∀ ν φ ψ, models ν (or φ ψ) ↔ models ν φ ∨ models ν ψ
+  models_or' : ∀ ν φ ψ, eval ν (or φ ψ) = true ↔ eval ν φ = true ∨ eval ν ψ = true
   /-- Semantics of `¬`. -/
-  models_not : ∀ ν φ, models ν (not φ) ↔ ¬ models ν φ
+  models_not' : ∀ ν φ, eval ν (not φ) = true ↔ eval ν φ ≠ true
 
 namespace AlphabetTheory
 
 variable {α V Ψ : Type*}
 
-attribute [instance] AlphabetTheory.decModels
+/-- Satisfaction relation `ν ⊨_𝒜 φ` for a valuation `ν : V → α` and formula `φ : Ψ`. -/
+@[expose] def models (𝒜 : AlphabetTheory α V Ψ) (ν : V → α) (φ : Ψ) : Prop :=
+  𝒜.eval ν φ = true
+
+/-- Decidability of checking `ν ⊨_𝒜 φ`. -/
+instance decModels (𝒜 : AlphabetTheory α V Ψ) (ν : V → α) (φ : Ψ) :
+    Decidable (𝒜.models ν φ) :=
+  inferInstanceAs (Decidable (𝒜.eval ν φ = true))
+
+/-- Semantics of `⊥`. -/
+theorem models_bot (𝒜 : AlphabetTheory α V Ψ) (ν : V → α) : ¬ 𝒜.models ν 𝒜.bot :=
+  𝒜.models_bot' ν
+
+/-- Semantics of `⊤`. -/
+theorem models_top (𝒜 : AlphabetTheory α V Ψ) (ν : V → α) : 𝒜.models ν 𝒜.top :=
+  𝒜.models_top' ν
+
+/-- Semantics of `∧`. -/
+theorem models_and (𝒜 : AlphabetTheory α V Ψ) (ν : V → α) (φ ψ : Ψ) :
+    𝒜.models ν (𝒜.and φ ψ) ↔ 𝒜.models ν φ ∧ 𝒜.models ν ψ :=
+  𝒜.models_and' ν φ ψ
+
+/-- Semantics of `∨`. -/
+theorem models_or (𝒜 : AlphabetTheory α V Ψ) (ν : V → α) (φ ψ : Ψ) :
+    𝒜.models ν (𝒜.or φ ψ) ↔ 𝒜.models ν φ ∨ 𝒜.models ν ψ :=
+  𝒜.models_or' ν φ ψ
+
+/-- Semantics of `¬`. -/
+theorem models_not (𝒜 : AlphabetTheory α V Ψ) (ν : V → α) (φ : Ψ) :
+    𝒜.models ν (𝒜.not φ) ↔ ¬ 𝒜.models ν φ :=
+  𝒜.models_not' ν φ
 
 /-- A formula `φ` in an alphabet theory `𝒜` is satisfiable if some valuation satisfies it. -/
 @[expose] def Satisfiable (𝒜 : AlphabetTheory α V Ψ) (φ : Ψ) : Prop :=
@@ -145,18 +174,17 @@ theorem models_finsetOr {ι : Type*} (𝒜 : AlphabetTheory α V Ψ) (ν : V →
 position `Fin.last k` (corresponding to lookback variable `x_0`). -/
 def extendBool {k : ℕ} (𝒜 : AlphabetTheory α (Fin (k + 1)) Ψ) :
     AlphabetTheory (α × Bool) (Fin (k + 1)) (Bool → Ψ) where
-  models ν f := 𝒜.models (fun i ↦ (ν i).1) (f (ν (Fin.last k)).2)
-  decModels ν f := 𝒜.decModels (fun i ↦ (ν i).1) (f (ν (Fin.last k)).2)
+  eval ν f := 𝒜.eval (fun i ↦ (ν i).1) (f (ν (Fin.last k)).2)
   bot _ := 𝒜.bot
   top _ := 𝒜.top
   and f g b := 𝒜.and (f b) (g b)
   or f g b := 𝒜.or (f b) (g b)
   not f b := 𝒜.not (f b)
-  models_bot _ := 𝒜.models_bot _
-  models_top _ := 𝒜.models_top _
-  models_and _ _ _ := 𝒜.models_and _ _ _
-  models_or _ _ _ := 𝒜.models_or _ _ _
-  models_not _ _ := 𝒜.models_not _ _
+  models_bot' _ := 𝒜.models_bot' _
+  models_top' _ := 𝒜.models_top' _
+  models_and' _ _ _ := 𝒜.models_and' _ _ _
+  models_or' _ _ _ := 𝒜.models_or' _ _ _
+  models_not' _ _ := 𝒜.models_not' _ _
 
 /-- Embedding of an elementary pair `(φ, x = b')` into `𝒜.extendBool` (Definition 5). -/
 def extendBoolGuard {k : ℕ} (𝒜 : AlphabetTheory α (Fin (k + 1)) Ψ) (φ : Ψ) (b' : Bool) :
@@ -179,18 +207,17 @@ theorem models_extendBoolGuard {k : ℕ} (𝒜 : AlphabetTheory α (Fin (k + 1))
 Definition 5 and Section 2/3). -/
 def extendTag {k : ℕ} (𝒜 : AlphabetTheory α (Fin (k + 1)) Ψ) (β : Type*) :
     AlphabetTheory (α × β) (Fin (k + 1)) (β → Ψ) where
-  models ν f := 𝒜.models (fun i ↦ (ν i).1) (f (ν (Fin.last k)).2)
-  decModels ν f := 𝒜.decModels (fun i ↦ (ν i).1) (f (ν (Fin.last k)).2)
+  eval ν f := 𝒜.eval (fun i ↦ (ν i).1) (f (ν (Fin.last k)).2)
   bot _ := 𝒜.bot
   top _ := 𝒜.top
   and f g b := 𝒜.and (f b) (g b)
   or f g b := 𝒜.or (f b) (g b)
   not f b := 𝒜.not (f b)
-  models_bot _ := 𝒜.models_bot _
-  models_top _ := 𝒜.models_top _
-  models_and _ _ _ := 𝒜.models_and _ _ _
-  models_or _ _ _ := 𝒜.models_or _ _ _
-  models_not _ _ := 𝒜.models_not _ _
+  models_bot' _ := 𝒜.models_bot' _
+  models_top' _ := 𝒜.models_top' _
+  models_and' _ _ _ := 𝒜.models_and' _ _ _
+  models_or' _ _ _ := 𝒜.models_or' _ _ _
+  models_not' _ _ := 𝒜.models_not' _ _
 
 /-- Semantics of `extendTag` on a formula `f : β → Ψ`. -/
 theorem models_extendTag {k : ℕ} (𝒜 : AlphabetTheory α (Fin (k + 1)) Ψ) {β : Type*}
@@ -223,7 +250,7 @@ abbrev extendVars {k : ℕ} (𝒜 : AlphabetTheory α (Fin (k + 1)) Ψ) (m n : �
 
 end AlphabetTheory
 
-/-! ### Relational Alphabet Theories and the Completion Property (Section 5) -/
+/-! ### Relational Alphabet Theories and the Completion Property (Section 6) -/
 
 /-- A relational signature consisting of relation symbols and their finite arities
 (`main.tex:1119-1123`). -/
@@ -271,16 +298,22 @@ inductive QFFormula (sig : RelSig) (V : Type*) where
 /-- A relational alphabet theory interpreting a relational signature `sig` on a carrier `α`
 with decidable atomic relations. -/
 structure RelAlphabetTheory (sig : RelSig) (α : Type*) where
-  /-- Interpretation of each relation symbol on `α`. -/
-  interp : ∀ r : sig.Rel, (Fin (sig.arity r) → α) → Prop
-  /-- Decidability of atomic relation evaluation. -/
-  decInterp : ∀ (r : sig.Rel) (xs : Fin (sig.arity r) → α), Decidable (interp r xs)
+  /-- Boolean interpretation of each relation symbol on `α`. -/
+  interpBool : ∀ r : sig.Rel, (Fin (sig.arity r) → α) → Bool
 
 namespace RelAlphabetTheory
 
 variable {sig : RelSig} {α V : Type*}
 
-attribute [instance] RelAlphabetTheory.decInterp
+/-- Interpretation of each relation symbol on `α`. -/
+@[expose] def interp (𝒯 : RelAlphabetTheory sig α) (r : sig.Rel)
+    (xs : Fin (sig.arity r) → α) : Prop :=
+  𝒯.interpBool r xs = true
+
+/-- Decidability of atomic relation evaluation. -/
+instance decInterp (𝒯 : RelAlphabetTheory sig α) (r : sig.Rel)
+    (xs : Fin (sig.arity r) → α) : Decidable (𝒯.interp r xs) :=
+  inferInstanceAs (Decidable (𝒯.interpBool r xs = true))
 
 /-- Satisfaction of an atomic relational formula `R(v₁, ..., v_l)` under valuation `ν`. -/
 @[expose] def modelsAtom (𝒯 : RelAlphabetTheory sig α) (ν : V → α)
@@ -312,24 +345,23 @@ instance decModelsQF (𝒯 : RelAlphabetTheory sig α) (ν : V → α) :
 /-- The `AlphabetTheory` induced by a relational alphabet theory `𝒯` over variables `V`. -/
 def toAlphabetTheory (𝒯 : RelAlphabetTheory sig α) (V : Type*) :
     AlphabetTheory α V (QFFormula sig V) where
-  models := 𝒯.modelsQF
-  decModels := 𝒯.decModelsQF
+  eval ν φ := decide (𝒯.modelsQF ν φ)
   bot := .bot
   top := .top
   and := .and
   or := .or
   not := .not
-  models_bot _ := id
-  models_top _ := trivial
-  models_and _ _ _ := Iff.rfl
-  models_or _ _ _ := Iff.rfl
-  models_not _ _ := Iff.rfl
+  models_bot' _ := by simp [modelsQF]
+  models_top' _ := by simp [modelsQF]
+  models_and' _ _ _ := by simp [modelsQF]
+  models_or' _ _ _ := by simp [modelsQF]
+  models_not' _ _ := by simp [modelsQF]
 
 /-- Satisfaction in `𝒯.toAlphabetTheory V` coincides with `𝒯.modelsQF`. -/
 theorem models_toAlphabetTheory (𝒯 : RelAlphabetTheory sig α) (V : Type*)
     (ν : V → α) (φ : QFFormula sig V) :
-    (𝒯.toAlphabetTheory V).models ν φ ↔ 𝒯.modelsQF ν φ :=
-  Iff.rfl
+    (𝒯.toAlphabetTheory V).models ν φ ↔ 𝒯.modelsQF ν φ := by
+  simp only [AlphabetTheory.models, toAlphabetTheory, decide_eq_true_eq]
 
 /-- `modelsQF` on `.bot` is `False`. -/
 theorem modelsQF_bot (𝒯 : RelAlphabetTheory sig α) (ν : V → α) :
@@ -344,7 +376,7 @@ theorem modelsQF_top (𝒯 : RelAlphabetTheory sig α) (ν : V → α) :
 /-- `modelsQF` on `.atom a` is `modelsAtom`. -/
 theorem modelsQF_atom (𝒯 : RelAlphabetTheory sig α) (ν : V → α) (a : AtomicFormula sig V) :
     𝒯.modelsQF ν (.atom a) ↔ 𝒯.modelsAtom ν a :=
-  Iff.rfl
+  show 𝒯.modelsQF ν (.atom a) ↔ 𝒯.modelsAtom ν a from Iff.rfl
 
 /-- `modelsQF` commutes with `.not`. -/
 theorem modelsQF_not (𝒯 : RelAlphabetTheory sig α) (ν : V → α) (φ : QFFormula sig V) :
@@ -390,7 +422,7 @@ theorem atomicType_eq_iff (𝒯 : RelAlphabetTheory sig α) (ν₁ ν₂ : V →
     funext a
     simp [atomicType, h a]
 
-/-- The Demri–D'Souza completion property on `V` (Section 5, `main.tex:1127-1146`):
+/-- The Demri–D'Souza completion property on `V` (Section 6, `main.tex:1127-1146`):
 for every realizable complete atomic type (witnessed by `u : V → α`), every subset `V' ⊆ V`,
 and every partial valuation `v' : V' → α` agreeing with `u` on all atomic formulas using only
 variables in `V'`, there exists an extension `v : V → α` of `v'` having the same complete
@@ -409,8 +441,8 @@ theorem hasCompletionProperty_iff (𝒯 : RelAlphabetTheory sig α) (V : Type*) 
         (∀ (a : AtomicFormula sig V) (ha : ∀ i, a.args i ∈ V'),
           𝒯.interp a.rel (fun i ↦ v' ⟨a.args i, ha i⟩) ↔ 𝒯.modelsAtom u a) →
         ∃ v : V → α, (∀ x : V', v x.1 = v' x) ∧
-          ∀ a : AtomicFormula sig V, 𝒯.modelsAtom v a ↔ 𝒯.modelsAtom u a :=
-  Iff.rfl
+          ∀ a : AtomicFormula sig V, 𝒯.modelsAtom v a ↔ 𝒯.modelsAtom u a := by
+  constructor <;> exact fun h u V' v' ha ↦ h u V' v' fun a hfa ↦ ha a hfa
 
 /-- Literal (un-completed) version of the completion property as stated in `main.tex:1129-1137`,
 quantifying over arbitrary satisfiable sets of atomic formulas `Φ` rather than complete types. -/
@@ -434,18 +466,17 @@ instance : Fintype ltRelSig.Rel :=
 
 /-- The relational alphabet theory `(ℚ, <)` (`main.tex:1143-1144`). -/
 @[expose] def ratLtTheory : RelAlphabetTheory ltRelSig ℚ where
-  interp _ xs := xs 0 < xs 1
-  decInterp _ xs := inferInstanceAs (Decidable (xs 0 < xs 1))
+  interpBool _ xs := decide (xs 0 < xs 1)
 
 /-- Atomic satisfaction in `(ℚ, <)` compares the two argument values by `<`. -/
 theorem ratLtTheory_modelsAtom_iff {V : Type*} (ν : V → ℚ) (a : AtomicFormula ltRelSig V) :
-    ratLtTheory.modelsAtom ν a ↔ ν (a.args 0) < ν (a.args 1) :=
-  Iff.rfl
+    ratLtTheory.modelsAtom ν a ↔ ν (a.args 0) < ν (a.args 1) := by
+  rcases a with ⟨_, args⟩
+  simp [RelAlphabetTheory.modelsAtom, RelAlphabetTheory.interp, ratLtTheory]
 
 /-- The relational alphabet theory `(ℤ, <)` (`main.tex:1137-1143`). -/
 @[expose] def intLtTheory : RelAlphabetTheory ltRelSig ℤ where
-  interp _ xs := xs 0 < xs 1
-  decInterp _ xs := inferInstanceAs (Decidable (xs 0 < xs 1))
+  interpBool _ xs := decide (xs 0 < xs 1)
 
 private lemma exists_rat_between_order {β : Type*} (s : Finset β) (u : β → ℚ) (v : β → ℚ)
     (hord : ∀ x ∈ s, ∀ y ∈ s, v x < v y ↔ u x < u y) (q : ℚ) :
@@ -591,7 +622,8 @@ theorem ratLtTheory_hasCompletionProperty {V : Type*} [Finite V] :
       · exact hx'
       · exact hy'
     have h := hv' a ha
-    simpa [a, v₀, hx', hy', ratLtTheory, RelAlphabetTheory.modelsAtom] using h
+    simpa [a, v₀, hx', hy', ratLtTheory, RelAlphabetTheory.modelsAtom,
+      RelAlphabetTheory.interp] using h
   obtain ⟨v, hvs, hvord⟩ := extend_rat_order u s Finset.univ v₀ hord
   refine ⟨v, ?_, ?_⟩
   · intro x
@@ -601,7 +633,7 @@ theorem ratLtTheory_hasCompletionProperty {V : Type*} [Finite V] :
   · intro a
     have h0 : a.args 0 ∈ s ∪ Finset.univ := Finset.mem_union_right _ (Finset.mem_univ _)
     have h1 : a.args 1 ∈ s ∪ Finset.univ := Finset.mem_union_right _ (Finset.mem_univ _)
-    exact hvord (a.args 0) h0 (a.args 1) h1
+    simpa [ratLtTheory_modelsAtom_iff] using hvord (a.args 0) h0 (a.args 1) h1
 
 /-- `(ℤ, <)` does NOT satisfy the completion property on 3 variables (`main.tex:1137-1143`). -/
 theorem intLtTheory_not_hasCompletionProperty :
@@ -618,7 +650,7 @@ theorem intLtTheory_not_hasCompletionProperty :
     have h1 : args 1 ∈ V' := ha 1
     simp only [V', Set.mem_insert_iff, Set.mem_singleton_iff] at h0 h1
     rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1 <;>
-      simp [intLtTheory, RelAlphabetTheory.modelsAtom, v', u, h0, h1]
+      simp [intLtTheory, RelAlphabetTheory.modelsAtom, RelAlphabetTheory.interp, v', u, h0, h1]
   obtain ⟨v, hv_ext, hv_all⟩ := hcomp u V' v' hv'
   have hv0 : v 0 = 1 := by
     have := hv_ext ⟨0, Or.inl rfl⟩
@@ -628,10 +660,10 @@ theorem intLtTheory_not_hasCompletionProperty :
     simpa [v'] using this
   have hlt1 : v 0 < v 2 := by
     have h := (hv_all ⟨(), ![0, 2]⟩).mpr (by decide)
-    simpa [intLtTheory, RelAlphabetTheory.modelsAtom] using h
+    simpa [intLtTheory, RelAlphabetTheory.modelsAtom, RelAlphabetTheory.interp] using h
   have hlt2 : v 2 < v 1 := by
     have h := (hv_all ⟨(), ![2, 1]⟩).mpr (by decide)
-    simpa [intLtTheory, RelAlphabetTheory.modelsAtom] using h
+    simpa [intLtTheory, RelAlphabetTheory.modelsAtom, RelAlphabetTheory.interp] using h
   omega
 
 /-- Even `(ℚ, <)` fails the literal (un-completed) completion property of `main.tex:1129-1137`:
@@ -647,7 +679,7 @@ theorem ratLtTheory_not_hasLiteralCompletionProperty :
     refine ⟨![0, 2, 1], ?_⟩
     intro a ha
     rcases ha with rfl | rfl <;>
-      simp [a₁, a₂, ratLtTheory, RelAlphabetTheory.modelsAtom]
+      simp [a₁, a₂, ratLtTheory, RelAlphabetTheory.modelsAtom, RelAlphabetTheory.interp]
   let V' : Set (Fin 3) := {0, 1}
   let v' : V' → ℚ := fun x ↦ if x.1 = 0 then 2 else 1
   have hv' : ∀ a ∈ Φ, ∀ ha : ∀ i, a.args i ∈ V',
@@ -666,9 +698,9 @@ theorem ratLtTheory_not_hasLiteralCompletionProperty :
     have := hv_ext ⟨1, Or.inr rfl⟩
     simpa [v'] using this
   have h1 : v 0 < v 2 := by
-    simpa [a₁, ratLtTheory, RelAlphabetTheory.modelsAtom] using hv_all a₁ (Or.inl rfl)
+    simpa [a₁, ratLtTheory_modelsAtom_iff] using hv_all a₁ (Or.inl rfl)
   have h2 : v 2 < v 1 := by
-    simpa [a₂, ratLtTheory, RelAlphabetTheory.modelsAtom] using hv_all a₂ (Or.inr rfl)
+    simpa [a₂, ratLtTheory_modelsAtom_iff] using hv_all a₂ (Or.inr rfl)
   linarith
 
 end Papers.arxiv_2209_04244

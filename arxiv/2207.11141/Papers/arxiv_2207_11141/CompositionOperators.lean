@@ -60,16 +60,14 @@ $E$, following Section 4 of Celledoni, Glöckner, Riseth, and Schmeding (`arXiv:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.11141v2`, ):
-  * Remark 4.4 (, , –,
-    eqs. (4.4)–(4.8), lines 712–745): `lipConst`, `lipConst_eq_derivNorm_one`,
-    `lipschitzOnWith_iff_lipConst_le`, `ckNorm_zero_compPerturbFin_le`,
-    `lipConst_compPerturbFin_chain`.
-  * Section 4 preliminaries (, , ,
-    –, eqs. (4.9)–(4.15), lines 753–857):
+* `main.tex` (`arXiv:2207.11141v2`):
+  * Remark 4.4 (eqs. (4.4)–(4.8), lines 712–745): `lipConst`,
+    `lipConst_eq_derivNorm_one`, `lipschitzOnWith_iff_lipConst_le`,
+    `ckNorm_zero_compPerturbFin_le`, `lipConst_compPerturbFin_chain`.
+  * Section 4 preliminaries (eqs. (4.9)–(4.15), lines 753–857):
     `prod_one_add_le_exp_sum`, `exp_sub_one_le_mul_exp`, `compPerturbCLM`, `compPerturbCLMFin`,
     `norm_prod_id_add_le`, `norm_prod_id_add_sub_id_chain`.
-  * Proof of Proposition 4.1 for $k \in \{0, 1\}$ (, eq. (4.16), lines 859–918):
+  * Proof of Proposition 4.1 for $k \in \{0, 1\}$ (eq. (4.16), lines 859–918):
     `compPerturb`, `compPerturbFin`, `kappa_mul_eq_compPerturb`, `kappa_prod_eq_compPerturbFin`,
     `derivNorm_zero_compPerturbFin_le`, `derivNorm_one_compPerturbFin_chain`,
     `ckNorm_one_compPerturbFin_chain`.
@@ -91,7 +89,7 @@ namespace Papers.arxiv_2207_11141
 section ExpAndOperatorChains
 
 /-- For nonnegative reals `x i` (`i ∈ s`), `∏ i ∈ s, (1 + x i) ≤ exp (∑ i ∈ s, x i)`
-(`main.tex`, eq. (4.10) , lines 814–816). -/
+(`main.tex`, eq. (4.10), lines 814–816). -/
 theorem prod_one_add_le_exp_sum {ι : Type*} (s : Finset ι) (x : ι → ℝ)
     (hx : ∀ i ∈ s, 0 ≤ x i) : ∏ i ∈ s, (1 + x i) ≤ Real.exp (∑ i ∈ s, x i) := by
   refine (Finset.prod_le_prod₀ (fun i hi ↦ add_nonneg zero_le_one (hx i hi))
@@ -99,7 +97,7 @@ theorem prod_one_add_le_exp_sum {ι : Type*} (s : Finset ι) (x : ι → ℝ)
   rw [Real.exp_sum]
 
 /-- Mean-value exponential inequality `exp x - 1 ≤ exp x * x` for `x ≥ 0`
-(`main.tex`, eq. (4.11) , lines 820–822). -/
+(`main.tex`, eq. (4.11), lines 820–822). -/
 theorem exp_sub_one_le_mul_exp {x : ℝ} (hx : 0 ≤ x) : Real.exp x - 1 ≤ Real.exp x * x := by
   rcases hx.eq_or_lt with rfl | hx_pos
   · simp
@@ -219,7 +217,7 @@ theorem compPerturbCLMFin_eq_reverse_prod {L : ℕ} (α : Fin L → E →L[ℝ] 
   rfl
 
 /-- Operator-norm bound `‖(id_E + α_{L-1}) ∘ ⋯ ∘ (id_E + α_0)‖ ≤ ∏ j, (1 + ‖α j‖)`
-(`main.tex`, eq. (4.12) , lines 829–832). -/
+(`main.tex`, eq. (4.12), lines 829–832). -/
 theorem norm_prod_id_add_le {L : ℕ} (α : Fin L → E →L[ℝ] E) :
     ‖compPerturbCLMFin α‖ ≤ ∏ j : Fin L, (1 + ‖α j‖) := by
   rw [compPerturbCLMFin_eq_compPerturbCLM]
@@ -227,15 +225,15 @@ theorem norm_prod_id_add_le {L : ℕ} (α : Fin L → E →L[ℝ] E) :
   rw [List.map_reverse, List.prod_reverse, List.map_ofFn, List.prod_ofFn]; rfl
 
 /-- Operator-norm bound `‖compPerturbCLMFin α - id_E‖ ≤ ∏ j, (1 + ‖α j‖) - 1`
-(`main.tex`, eq. (4.13) , lines 835–838). -/
+(`main.tex`, eq. (4.13), lines 835–838). -/
 theorem norm_prod_id_add_sub_id_le {L : ℕ} (α : Fin L → E →L[ℝ] E) :
     ‖compPerturbCLMFin α - ContinuousLinearMap.id ℝ E‖ ≤ (∏ j : Fin L, (1 + ‖α j‖)) - 1 := by
   rw [compPerturbCLMFin_eq_compPerturbCLM]
   refine (norm_compPerturbCLM_sub_id_le _).trans_eq ?_
   rw [List.map_reverse, List.prod_reverse, List.map_ofFn, List.prod_ofFn]; rfl
 
-/-- Full bounded-operator perturbation inequality chain (`main.tex`, eqs. (4.13)–(4.15)
-–, lines 835–842):
+/-- Full bounded-operator perturbation inequality chain (`main.tex`, eqs. (4.13)–(4.15),
+lines 835–842):
 `‖((id_E + α_{L-1}) ∘ ⋯ ∘ (id_E + α_0)) - id_E‖ ≤ ∏ (1 + ‖α_j‖) - 1 ≤ exp(∑ ‖α_j‖) - 1 ≤
 exp(∑ ‖α_j‖) * ∑ ‖α_j‖`. -/
 theorem norm_prod_id_add_sub_id_chain {L : ℕ} (α : Fin L → E →L[ℝ] E) :
@@ -245,7 +243,7 @@ theorem norm_prod_id_add_sub_id_chain {L : ℕ} (α : Fin L → E →L[ℝ] E) :
         Real.exp (∑ j : Fin L, ‖α j‖) * ∑ j : Fin L, ‖α j‖ :=
   ⟨norm_prod_id_add_sub_id_le α, prod_sub_one_exp_chain (fun j ↦ ‖α j‖) fun j ↦ norm_nonneg (α j)⟩
 
-/-- Direct linear-exponential operator bound (`main.tex`, eq. (4.15) ,
+/-- Direct linear-exponential operator bound (`main.tex`, eq. (4.15),
 lines 840–841). -/
 theorem norm_prod_id_add_sub_id_le_mul_exp {L : ℕ} (α : Fin L → E →L[ℝ] E) :
     ‖compPerturbCLMFin α - ContinuousLinearMap.id ℝ E‖ ≤
@@ -560,7 +558,7 @@ theorem derivNorm_zero_compPerturb_le (hΩ : IsCompact Ω) (f g : CompactContDif
     (norm_apply_le_derivNorm_zero_of_isCompact hΩ f _)
 
 /-- Unconditional supremum-norm bound `derivNorm 0 (compPerturbFin f hf) ≤ ∑ j, derivNorm 0 (f j)`
-(`main.tex`, eq. (4.16) , line 874). -/
+(`main.tex`, eq. (4.16), line 874). -/
 theorem derivNorm_zero_compPerturbFin_le (hΩ : IsCompact Ω) {L : ℕ}
     (f : Fin L → CompactContDiffMap m Ω E)
     (hf : ∀ j : Fin L, MapsTo (fun x ↦ x + (f j).extend x) Ω Ω) :
@@ -574,7 +572,7 @@ theorem derivNorm_zero_compPerturbFin_le (hΩ : IsCompact Ω) {L : ℕ}
       (add_le_add le_rfl (ih (fun j ↦ f j.castSucc) (fun j ↦ hf j.castSucc)))
 
 /-- Unconditional $C^0$ (`ckNorm 0`) bound for an `L`-fold composition
-(`main.tex`, eqs. (4.4) and (4.16), , ). -/
+(`main.tex`, eqs. (4.4) and (4.16), lines 712–718 and 892–898). -/
 theorem ckNorm_zero_compPerturbFin_le (hΩ : IsCompact Ω) {L : ℕ}
     (f : Fin L → CompactContDiffMap m Ω E)
     (hf : ∀ j : Fin L, MapsTo (fun x ↦ x + (f j).extend x) Ω Ω) :
@@ -687,8 +685,8 @@ theorem derivNorm_one_compPerturbFin_le_prod_sub_one (hΩ : IsCompact Ω) (hΩu 
   rw [norm_iteratedFDerivWithin_one _ (hΩu x hx)]
   exact norm_fderivWithin_compPerturbFin_le hΩ hΩu h1m f hf hx
 
-/-- Unconditional first-derivative inequality chain (`main.tex`, eqs. (4.6)–(4.8)
-–, lines 900–905). -/
+/-- Unconditional first-derivative inequality chain (`main.tex`, eqs. (4.6)–(4.8),
+lines 900–905). -/
 theorem derivNorm_one_compPerturbFin_chain (hΩ : IsCompact Ω) (hΩu : UniqueDiffOn ℝ Ω)
     (h1m : (1 : ℕ∞) ≤ m) {L : ℕ} (f : Fin L → CompactContDiffMap m Ω E)
     (hf : ∀ j : Fin L, MapsTo (fun x ↦ x + (f j).extend x) Ω Ω) :
@@ -701,7 +699,7 @@ theorem derivNorm_one_compPerturbFin_chain (hΩ : IsCompact Ω) (hΩu : UniqueDi
     prod_sub_one_exp_chain (fun j ↦ derivNorm 1 (f j)) fun j ↦ derivNorm_nonneg 1 (f j)⟩
 
 /-- Optimal Lipschitz inequality chain on compact convex `Ω` with nonempty interior (`main.tex`,
-Remark 4.4, eqs. (4.6)–(4.8), –). -/
+Remark 4.4, eqs. (4.6)–(4.8), lines 712–745). -/
 theorem lipConst_compPerturbFin_chain (hΩc : IsCompact Ω) (hΩv : Convex ℝ Ω)
     (hΩi : (interior Ω).Nonempty) (h1m : (1 : ℕ∞) ≤ m) {L : ℕ}
     (f : Fin L → CompactContDiffMap m Ω E)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Silvia Pappalardi, Laura Foini, Jorge
-   Kurchan, "Eigenstate Thermalization Hypothesis and Free Probability", arXiv:2204.11679 (v1),
+   Kurchan, "Eigenstate Thermalization Hypothesis and Free Probability", arXiv:2204.11679 (v2),
    https://arxiv.org/abs/2204.11679, DOI: https://doi.org/10.1103/PhysRevLett.129.170603.
    Original paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -15,21 +15,26 @@ public import Papers.arxiv_2204_11679.ThermalCorrelators
 public import Papers.arxiv_2204_11679.DiagramsAndNoncrossing
 public import TauCeti.Probability.FreeProbability.Cumulant.Basic
 public import TauCeti.Probability.FreeProbability.Cumulant.Free
+public import TauCeti.Probability.FreeProbability.Cumulant.Series
 public import TauCeti.Combinatorics.NoncrossingPartition.Kreweras
 public import TauCeti.Analysis.CStarAlgebra.Action.Gibbs
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Data.Finset.Sort
 
 /-!
 # Thermal Free Cumulants, Kreweras Dual Face Loops, and Centered Moments
 
-Formalization of `arXiv:2204.11679v1` (Eqs. (7)–(8), (10)–(12), SM Sec. 1 and Sec. 5)
+Formalization of `arXiv:2204.11679v2` (Eqs. (7)–(8), (10)–(13), SM Sec. 1 and Sec. 5)
 on canonical `TauCeti` Gibbs states and free cumulants: Kreweras dual face-loop cycles and
 explicit `NC(4)` duality, thermal free cumulants and diagonal variance decomposition,
-time-translation invariance and the centered $q = 4$ formula, and mixed $k_2$/fourth-moment
-vanishing results under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+time-translation invariance and the centered $q = 4$ formula, mixed $k_2$/fourth-moment
+vanishing results, and Voiculescu's Stieltjes and $R$-transform generating series under standard
+Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
 public section
@@ -959,5 +964,138 @@ theorem moment_pow_four_of_centered_vanishing_higher_cumulants
   ring
 
 end FreenessAndGaussianLimit
+
+/-! ## 5. Voiculescu's Stieltjes Transform and $R$-Transform (Eq. (13)) -/
+section StieltjesAndRTransform
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+
+/-- Formal thermal moment generating series $M_\beta(w) = \sum_{n \ge 0}
+\mathrm{Tr}(\rho_\beta A^n) w^n$. -/
+noncomputable def thermalMomentSeries (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) :
+    PowerSeries ℂ :=
+  TauCeti.momentSeries (gibbsStateOfEnergy E β) A
+
+theorem thermalMomentSeries_def (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) :
+    thermalMomentSeries E A β = TauCeti.momentSeries (gibbsStateOfEnergy E β) A := by rfl
+
+@[simp]
+theorem coeff_thermalMomentSeries (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) (n : ℕ) :
+    PowerSeries.coeff n (thermalMomentSeries E A β) = gibbsStateOfEnergy E β (A ^ n) := by
+  rw [thermalMomentSeries_def, TauCeti.coeff_momentSeries]
+
+/-- Formal thermal free cumulant series
+$C_\beta(w) = 1 + \sum_{q \ge 1} k_q^\beta(0) w^q$. -/
+noncomputable def thermalFreeCumulantSeries (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) :
+    PowerSeries ℂ :=
+  TauCeti.freeCumulantSeries (gibbsStateOfEnergy E β) A
+
+theorem thermalFreeCumulantSeries_def (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) :
+    thermalFreeCumulantSeries E A β = TauCeti.freeCumulantSeries (gibbsStateOfEnergy E β) A := by
+  rfl
+
+/-- Voiculescu's formal thermal $R$-transform series
+$R_\beta(w) = \sum_{q \ge 1} k_q^\beta(0) w^{q-1}$. -/
+noncomputable def thermalRSeries (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) : PowerSeries ℂ :=
+  TauCeti.rSeries (gibbsStateOfEnergy E β) A
+
+theorem thermalRSeries_def (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) :
+    thermalRSeries E A β = TauCeti.rSeries (gibbsStateOfEnergy E β) A := by rfl
+
+/-- The $n$-th coefficient of `thermalRSeries` equals the $(n + 1)$-th equal-times thermal free
+cumulant $k_{n+1}^\beta(0)$. -/
+theorem coeff_thermalRSeries (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) (n : ℕ) :
+    PowerSeries.coeff n (thermalRSeries E A β) =
+      thermalFreeCumulant E A β (fun _ : Fin (n + 1) => 0) := by
+  rw [thermalRSeries_def, TauCeti.coeff_rSeries, thermalFreeCumulant_apply]
+  simp only [heisenbergEvolve_zero]
+
+/-- Functional equation relating the thermal moment series and $R$-transform:
+$M_\beta(w) = 1 + w M_\beta(w) R_\beta(w M_\beta(w))$. -/
+theorem thermalRSeries_functional_eq (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) :
+    thermalMomentSeries E A β =
+      1 + PowerSeries.X * thermalMomentSeries E A β *
+        (thermalRSeries E A β).subst (PowerSeries.X * thermalMomentSeries E A β) := by
+  rw [thermalMomentSeries_def, thermalRSeries_def]
+  exact TauCeti.momentSeries_eq_one_add_X_mul_momentSeries_mul_rSeries_subst A
+    (gibbsStateOfEnergy_one E β)
+
+theorem isUnit_coeff_one_X_mul_thermalMomentSeries (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) :
+    IsUnit (PowerSeries.coeff 1 (PowerSeries.X * thermalMomentSeries E A β)) := by
+  rw [thermalMomentSeries_def]
+  exact TauCeti.isUnit_coeff_one_X_mul_momentSeries A (gibbsStateOfEnergy_one E β)
+
+/-- Formal $R$-transform inversion identity $1 + w R_\beta(w) = M_\beta((w M_\beta)^{-1}(w))$,
+equivalent to $R_\beta(w) = G_\beta^{-1}(w) - 1/w$. -/
+theorem thermalFreeCumulantSeries_eq_substInv (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) :
+    1 + PowerSeries.X * thermalRSeries E A β =
+      (thermalMomentSeries E A β).subst
+        ((PowerSeries.X * thermalMomentSeries E A β).substInvOfIsUnit
+          (isUnit_coeff_one_X_mul_thermalMomentSeries E A β)) := by
+  simp only [thermalRSeries_def, thermalMomentSeries_def]
+  rw [← TauCeti.freeCumulantSeries_eq_one_add_X_mul_rSeries]
+  exact TauCeti.freeCumulantSeries_eq_subst_substInvOfIsUnit A (gibbsStateOfEnergy_one E β)
+
+/-- The analytic Stieltjes transform $G_\beta(z) = \mathrm{Tr}(\rho_\beta (z - A)^{-1})$. -/
+noncomputable def thermalStieltjesTransform (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ)
+    (z : ℂ) : ℂ :=
+  gibbsStateOfEnergy E β ((z • (1 : Matrix ι ι ℂ) - A)⁻¹)
+
+theorem thermalStieltjesTransform_def (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) (z : ℂ) :
+    thermalStieltjesTransform E A β z =
+      gibbsStateOfEnergy E β ((z • (1 : Matrix ι ι ℂ) - A)⁻¹) := by rfl
+
+section AnalyticExpansion
+open scoped Matrix.Norms.L2Operator
+
+/-- Outside the operator-norm disk ($\|A\| < \|z\|$), the analytic Stieltjes transform expands as
+the convergent geometric moment series $G_\beta(z) = \sum_{n \ge 0} \mathrm{Tr}(\rho_\beta A^n)
+z^{-(n + 1)}$. -/
+theorem thermalStieltjesTransform_eq_tsum (E : ι → ℝ) (A : Matrix ι ι ℂ) (β : ℝ) (z : ℂ)
+    (hz : ‖A‖ < ‖z‖) :
+    thermalStieltjesTransform E A β z =
+      ∑' n : ℕ, gibbsStateOfEnergy E β (A ^ n) * z⁻¹ ^ (n + 1) := by
+  have hz_ne : z ≠ 0 := by
+    intro h0
+    rw [h0, norm_zero] at hz
+    exact absurd (norm_nonneg A) (not_le.mpr hz)
+  have hM : ‖z⁻¹ • A‖ < 1 := by
+    rw [norm_smul, norm_inv]
+    calc ‖z‖⁻¹ * ‖A‖ < ‖z‖⁻¹ * ‖z‖ := by gcongr
+      _ = 1 := inv_mul_cancel₀ (norm_ne_zero_iff.mpr hz_ne)
+  have hsum_geom : Summable (fun n : ℕ => (z⁻¹ • A) ^ n) :=
+    summable_geometric_of_norm_lt_one hM
+  have hunit : (1 - z⁻¹ • A) * ∑' n : ℕ, (z⁻¹ • A) ^ n = 1 :=
+    mul_neg_geom_series (z⁻¹ • A) hM
+  have hright : (z • (1 : Matrix ι ι ℂ) - A) * (z⁻¹ • ∑' n : ℕ, (z⁻¹ • A) ^ n) = 1 := by
+    have hfac : z • (1 : Matrix ι ι ℂ) - A = z • (1 - z⁻¹ • A) := by
+      rw [smul_sub, smul_smul, mul_inv_cancel₀ hz_ne, one_smul]
+    rw [hfac, Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_smul, mul_inv_cancel₀ hz_ne,
+      one_smul, hunit]
+  have hinv : (z • (1 : Matrix ι ι ℂ) - A)⁻¹ = z⁻¹ • ∑' n : ℕ, (z⁻¹ • A) ^ n :=
+    Matrix.inv_eq_right_inv hright
+  have hseries : (z • (1 : Matrix ι ι ℂ) - A)⁻¹ = ∑' n : ℕ, (z⁻¹ ^ (n + 1)) • A ^ n := by
+    rw [hinv, ← tsum_const_smul'' z⁻¹]
+    refine tsum_congr fun n => ?_
+    rw [smul_pow, smul_smul, pow_succ']
+  have hsummable : Summable (fun n : ℕ => (z⁻¹ ^ (n + 1)) • A ^ n) := by
+    convert hsum_geom.const_smul z⁻¹ using 1
+    ext n
+    rw [smul_pow, smul_smul, pow_succ']
+  let φCLM : Matrix ι ι ℂ →L[ℂ] ℂ :=
+    ⟨(gibbsStateOfEnergy E β).toLinearMap,
+      LinearMap.continuous_of_finiteDimensional (gibbsStateOfEnergy E β).toLinearMap⟩
+  rw [thermalStieltjesTransform_def, hseries]
+  change φCLM (∑' n : ℕ, (z⁻¹ ^ (n + 1)) • A ^ n) = _
+  rw [φCLM.map_tsum hsummable]
+  refine tsum_congr fun n => ?_
+  change (gibbsStateOfEnergy E β).toLinearMap ((z⁻¹ ^ (n + 1)) • A ^ n) = _
+  rw [map_smul, smul_eq_mul, mul_comm]
+  rfl
+
+end AnalyticExpansion
+
+end StieltjesAndRTransform
+
 end Papers.arxiv_2204_11679
 end

@@ -95,6 +95,7 @@ section ArrayGeometry
 
 /-- Coordinate along the vertical ULA axis of antenna element `m : Fin M` with element spacing
 `d`, centered at the array boresight origin. -/
+@[nolint defsWithUnderscore]
 noncomputable def ulaElementCoord (M : ℕ) (d : ℝ) (m : Fin M) : ℝ :=
   ((m : ℝ) - ((M : ℝ) - 1) / 2) * d
 
@@ -103,6 +104,7 @@ lemma ulaElementCoord_def (M : ℕ) (d : ℝ) (m : Fin M) :
   unfold ulaElementCoord; rfl
 
 /-- Physical aperture `D = (M - 1) * d` of an `M`-element uniform linear array with spacing `d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ulaAperture (M : ℕ) (d : ℝ) : ℝ :=
   ((M : ℝ) - 1) * d
 
@@ -120,6 +122,7 @@ theorem ulaElementCoord_span {M : ℕ} (hM : 0 < M) (d : ℝ) :
 
 /-- Euclidean distance `r_{k,m}` between antenna element `m` and a user at boresight distance `r`
 and angle `θ` (Figure 1). -/
+@[nolint defsWithUnderscore]
 noncomputable def userAntennaDistance (M : ℕ) (d r θ : ℝ) (m : Fin M) : ℝ :=
   Real.sqrt (r ^ 2 + ulaElementCoord M d m ^ 2 - 2 * r * ulaElementCoord M d m * Real.sin θ)
 
@@ -175,6 +178,7 @@ section ChannelModel
 
 /-- Spherical-wave LoS channel coefficient between an antenna at distance `r_km` and a user,
 with reference path-loss `β₀`, path-loss exponent `γ`, and wavelength `lam` (eq. (1)). -/
+@[nolint defsWithUnderscore]
 noncomputable def losChannelEntry (β₀ γ lam r_km : ℝ) : ℂ :=
   (Real.sqrt (β₀ / r_km ^ γ) : ℂ) *
     Complex.exp (-Complex.I * ((2 * Real.pi / lam * r_km : ℝ) : ℂ))
@@ -197,6 +201,7 @@ theorem losChannelEntry_norm_sq {β₀ γ lam r_km : ℝ} (hβ : 0 ≤ β₀) (h
   exact Real.sq_sqrt (div_nonneg hβ (Real.rpow_nonneg hr.le γ))
 
 /-- Spherical-wave LoS channel vector `a_k^{LoS} ∈ ℂ^M` (eq. (2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def losChannelVec (M : ℕ) (d β₀ γ lam r θ : ℝ) (m : Fin M) : ℂ :=
   losChannelEntry β₀ γ lam (userAntennaDistance M d r θ m)
 
@@ -206,6 +211,7 @@ lemma losChannelVec_def (M : ℕ) (d β₀ γ lam r θ : ℝ) :
   unfold losChannelVec; rfl
 
 /-- NLoS per-antenna path-loss coefficient `β_m(r_k, θ_k) = β₀^{NLoS} / r_{k,m}^{γ^{NLoS}}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nlosPathLoss (β₀ γ r_km : ℝ) : ℝ :=
   β₀ / r_km ^ γ
 
@@ -214,6 +220,7 @@ lemma nlosPathLoss_def (β₀ γ r_km : ℝ) :
   unfold nlosPathLoss; rfl
 
 /-- Diagonal spatial covariance matrix `Σ` of the NLoS channel vector (eq. (5)). -/
+@[nolint defsWithUnderscore]
 noncomputable def nlosCovariance (M : ℕ) (d β₀ γ r θ : ℝ) : Matrix (Fin M) (Fin M) ℂ :=
   Matrix.diagonal fun m ↦ (nlosPathLoss β₀ γ (userAntennaDistance M d r θ m) : ℂ)
 
@@ -234,6 +241,7 @@ theorem nlosCovariance_posDef {M : ℕ} {d β₀ γ r θ : ℝ} (hβ : 0 < β₀
 
 /-- Circularly symmetric complex Gaussian NLoS channel distribution
 `a_k^{NLoS} ~ CN(0_M, Σ)` (eq. (4)). -/
+@[nolint defsWithUnderscore]
 noncomputable def nlosChannelLaw (M : ℕ) (d β₀ γ r θ : ℝ) : MeasureTheory.Measure (Fin M → ℂ) :=
   TauCeti.Probability.properComplexGaussianMeasure 0 (nlosCovariance M d β₀ γ r θ)
 
@@ -270,6 +278,7 @@ theorem nlosChannelLaw_real_cov_posDef {M : ℕ} {d β₀ γ r θ : ℝ} (hβ : 
 /-- Bernoulli(`ρ`) probability distribution for the binary channel state indicator `x ∈ {0, 1}`
 (encoded as `Bool`, with `true` denoting LoS and `false` denoting NLoS; Definition 1), defined via
 Mathlib's `ProbabilityTheory.bernoulliMeasure`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bernoulliStateLaw (ρ : I) : MeasureTheory.Measure Bool :=
   ProbabilityTheory.bernoulliMeasure true false ρ
 
@@ -302,6 +311,7 @@ theorem bernoulliStateLaw_real_univ (ρ : I) :
 
 /-- Multi-state channel vector `a_k = x_k a_k^{LoS} + (1 - x_k) a_k^{NLoS}` (Definition 1,
 eq. (6)). -/
+@[nolint defsWithUnderscore]
 def multiStateChannelVec {M : ℕ} (x : Bool) (aLoS aNLoS : Fin M → ℂ) (m : Fin M) : ℂ :=
   (if x then (1 : ℂ) else 0) * aLoS m + (1 - (if x then (1 : ℂ) else 0)) * aNLoS m
 
@@ -327,6 +337,7 @@ theorem multiStateChannelVec_false {M : ℕ} (aLoS aNLoS : Fin M → ℂ) :
 
 /-- Radial distance probability density function `f_{r_k}(r) = 2r / (rMax^2 - rMin^2)` on
 `[rMin, rMax]` and `0` elsewhere (Section V, eq. (33)). -/
+@[nolint defsWithUnderscore]
 noncomputable def radialDistancePdf (rMin rMax r : ℝ) : ℝ :=
   if rMin ≤ r ∧ r ≤ rMax then 2 * r / (rMax ^ 2 - rMin ^ 2) else 0
 
@@ -389,6 +400,7 @@ variable {M : ℕ} {κ : Type*}
 
 /-- Scheduled user channel matrix `A ∈ ℂ^{M × |κ|}` whose columns are the scheduled users'
 channel vectors `a k`. -/
+@[nolint defsWithUnderscore]
 def scheduledChannelMatrix (a : κ → Fin M → ℂ) : Matrix (Fin M) κ ℂ :=
   Matrix.of fun m k ↦ a k m
 
@@ -402,6 +414,7 @@ lemma scheduledChannelMatrix_apply (a : κ → Fin M → ℂ) (m : Fin M) (k : �
   unfold scheduledChannelMatrix; rfl
 
 /-- Channel Gram matrix `Aᴴ * A ∈ ℂ^{|κ| × |κ|}`. -/
+@[nolint defsWithUnderscore]
 def gramMatrix (A : Matrix (Fin M) κ ℂ) : Matrix κ κ ℂ :=
   Aᴴ * A
 
@@ -432,6 +445,7 @@ theorem gramMatrix_inv_diag_pos [Fintype κ] [DecidableEq κ] {A : Matrix (Fin M
 
 /-- Zero-forcing (ZF) downlink precoding vector `f_k^{ZF}` (eq. (11)),
 normalized so that `‖f_k^{ZF}‖₂² = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zfPrecodingVec [Fintype κ] [DecidableEq κ] (A : Matrix (Fin M) κ ℂ)
     (k : κ) (m : Fin M) : ℂ :=
   (A * (gramMatrix A)⁻¹) m k / (Real.sqrt (((gramMatrix A)⁻¹ k k).re) : ℂ)
@@ -524,6 +538,7 @@ theorem zfPrecodingVec_norm_sq [Fintype κ] [DecidableEq κ] {A : Matrix (Fin M)
 
 /-- General downlink `SINR_k` for arbitrary precoding vectors `f`, allocated powers `p`, noise
 variance `σSq`, and scheduled user set `s` (eq. (10)). -/
+@[nolint defsWithUnderscore]
 noncomputable def sinr [DecidableEq κ] (a f : κ → Fin M → ℂ) (p : κ → ℝ) (σSq : ℝ)
     (s : Finset κ) (k : κ) : ℝ :=
   (p k * ‖star (a k) ⬝ᵥ f k‖ ^ 2) /
@@ -537,6 +552,7 @@ lemma sinr_def [DecidableEq κ] (a f : κ → Fin M → ℂ) (p : κ → ℝ) (�
   unfold sinr; rfl
 
 /-- Zero-forcing SINR `SINR_k^{ZF} = p_k / (σ_w² [(Aᴴ A)⁻¹]_{k,k})` (eq. (12)). -/
+@[nolint defsWithUnderscore]
 noncomputable def zfSinr [Fintype κ] [DecidableEq κ] (A : Matrix (Fin M) κ ℂ) (p : κ → ℝ)
     (σSq : ℝ) (k : κ) : ℝ :=
   p k / (σSq * ((gramMatrix A)⁻¹ k k).re)
@@ -572,6 +588,7 @@ theorem sinr_zfPrecodingVec_eq [Fintype κ] [DecidableEq κ] {a : κ → Fin M �
 
 /-- Downlink achievable rate `R_k^{ZF} = log₂(1 + SINR_k^{ZF})` under zero-forcing precoding
 (eq. (13)). -/
+@[nolint defsWithUnderscore]
 noncomputable def zfRate [Fintype κ] [DecidableEq κ] (A : Matrix (Fin M) κ ℂ) (p : κ → ℝ)
     (σSq : ℝ) (k : κ) : ℝ :=
   Real.logb 2 (1 + zfSinr A p σSq k)
@@ -582,6 +599,7 @@ lemma zfRate_def [Fintype κ] [DecidableEq κ] (A : Matrix (Fin M) κ ℂ) (p : 
   unfold zfRate; rfl
 
 /-- Base station downlink transmitted signal `z = ∑_{k ∈ s} √(p_k) s_k f_k` (eq. (8)). -/
+@[nolint defsWithUnderscore]
 noncomputable def transmittedSignal (f : κ → Fin M → ℂ) (p : κ → ℝ) (sig : κ → ℂ)
     (s : Finset κ) : Fin M → ℂ :=
   ∑ k ∈ s, ((Real.sqrt (p k) : ℂ) * sig k) • f k
@@ -591,6 +609,7 @@ lemma transmittedSignal_def (f : κ → Fin M → ℂ) (p : κ → ℝ) (sig : �
   unfold transmittedSignal; rfl
 
 /-- Received signal `y_k` at user `k ∈ s` (eq. (9)). -/
+@[nolint defsWithUnderscore]
 noncomputable def receivedSignal [DecidableEq κ] (a f : κ → Fin M → ℂ) (p : κ → ℝ)
     (sig w : κ → ℂ) (s : Finset κ) (k : κ) : ℂ :=
   (Real.sqrt (p k) : ℂ) * sig k * (star (a k) ⬝ᵥ f k) +

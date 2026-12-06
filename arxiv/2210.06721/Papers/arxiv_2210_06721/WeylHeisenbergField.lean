@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Daniel Abreu, "Local maxima of white
-   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721,
+   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721v1,
    https://arxiv.org/abs/2210.06721, DOI: https://doi.org/10.1007/s00041-022-09979-7. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -11,7 +11,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2210_06721.ChernHessian
 public import Papers.arxiv_2210_06721.GaussianJetLaws
 public import Papers.arxiv_2210_06721.PlanarKacRice
 public import Papers.arxiv_2210_06721.StftBargmannHermite
@@ -21,6 +20,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.Probability.Distributions.Gaussian.Fernique
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
+import Papers.arxiv_2210_06721.ChernHessian
 import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Affine
 
 /-!
@@ -29,27 +29,27 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Affine
 This module formalizes `L²` white-noise series convergence, Gaussian Weyl–Heisenberg random fields
 (Section 5.3), and Short-Time Fourier Transforms with white-noise windows (Section 5.4) from
 Luis Daniel Abreu, *Local maxima of white noise spectrograms and Gaussian Entire Functions*
-(`arXiv:2210.06721`), under standard Lean axioms only.
+(`arXiv:2210.06721v1`), under standard Lean axioms only.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.06721».whiteNoiseSeriesLp`,
-  `Papers.«arxiv-2210.06721».inner_whiteNoiseSeriesLp`,
-  `Papers.«arxiv-2210.06721».integral_whiteNoiseSeriesLp`,
-  `Papers.«arxiv-2210.06721».coeFn_whiteNoiseSeriesLp_of_ae_summable`: general `L²` convergence,
+* `Papers.arxiv_2210_06721.whiteNoiseSeriesLp`,
+  `Papers.arxiv_2210_06721.inner_whiteNoiseSeriesLp`,
+  `Papers.arxiv_2210_06721.integral_whiteNoiseSeriesLp`,
+  `Papers.arxiv_2210_06721.coeFn_whiteNoiseSeriesLp_of_ae_summable`: general `L²` convergence,
   Hilbert inner product, mean-zero, and a.e. series representation over `whiteNoiseMeasure`.
-* `Papers.«arxiv-2210.06721».weylHeisenbergPartialSum`,
-  `Papers.«arxiv-2210.06721».weylHeisenbergL2`,
-  `Papers.«arxiv-2210.06721».inner_weylHeisenbergL2`,
-  `Papers.«arxiv-2210.06721».integral_weylHeisenbergL2_mul_conj`,
-  `Papers.«arxiv-2210.06721».hasLaw_weylHeisenbergL2_pair`: `L²` construction, covariance kernel
+* `Papers.arxiv_2210_06721.weylHeisenbergPartialSum`,
+  `Papers.arxiv_2210_06721.weylHeisenbergL2`,
+  `Papers.arxiv_2210_06721.inner_weylHeisenbergL2`,
+  `Papers.arxiv_2210_06721.integral_weylHeisenbergL2_mul_conj`,
+  `Papers.arxiv_2210_06721.hasLaw_weylHeisenbergL2_pair`: `L²` construction, covariance kernel
   identity, and proper complex Gaussian law of Gaussian Weyl–Heisenberg functions for arbitrary
   windows `g ∈ L²(ℝ, ℂ)` and Hermite windows `hermiteFunLp r`.
-* `Papers.«arxiv-2210.06721».whiteNoiseWindowStft`,
-  `Papers.«arxiv-2210.06721».whiteNoiseWindowStft_eq_phase_conj`,
-  `Papers.«arxiv-2210.06721».norm_whiteNoiseWindowStft`,
-  `Papers.«arxiv-2210.06721».whiteNoiseWindowL2`,
-  `Papers.«arxiv-2210.06721».ae_norm_whiteNoiseWindowL2_eq`: STFT with a white-noise window and
+* `Papers.arxiv_2210_06721.whiteNoiseWindowStft`,
+  `Papers.arxiv_2210_06721.whiteNoiseWindowStft_eq_phase_conj`,
+  `Papers.arxiv_2210_06721.norm_whiteNoiseWindowStft`,
+  `Papers.arxiv_2210_06721.whiteNoiseWindowL2`,
+  `Papers.arxiv_2210_06721.ae_norm_whiteNoiseWindowL2_eq`: STFT with a white-noise window and
   its repaired window–signal modulus swap symmetry.
 
 ## Source correspondence

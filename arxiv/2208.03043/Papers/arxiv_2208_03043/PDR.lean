@@ -524,6 +524,10 @@ variable [Fintype P] [Fintype T] {N : PetriNet P T} {initPred fearedPred : LIAFo
 def posFrame (C : CNFOARS N initPred fearedPred k) (i : Fin k) : LIAFormula P :=
   BoundedLIAFormula.conjList (C.clauses i)
 
+/-- Unfolding lemma for `CNFOARS.posFrame`. -/
+theorem posFrame_def (C : CNFOARS N initPred fearedPred k) (i : Fin k) :
+    C.posFrame i = BoundedLIAFormula.conjList (C.clauses i) := by rfl
+
 /-- Every `CNFOARS` induces an `OARS` (`main.tex:738-740`): syntactic inclusion
 `CL(F_{i+1}) ⊆ CL(F_i)` automatically implies semantic monotonicity `Fᵢ ∧ ¬F_{i+1}` unsat. -/
 def toOARS (C : CNFOARS N initPred fearedPred k) : OARS N initPred fearedPred k where
@@ -818,6 +822,11 @@ theorem propagateClauses_literal_overwrite_counterexample :
 def ReachesFeared (N : PetriNet P T) (fearedPred s : LIAFormula P) : Prop :=
   ∀ m : Marking P, s.models m → ∃ m', N.Reachable m m' ∧ fearedPred.models m'
 
+/-- Semantic characterization of `ReachesFeared`. -/
+theorem reachesFeared_iff (N : PetriNet P T) (fearedPred s : LIAFormula P) :
+    ReachesFeared N fearedPred s ↔
+      ∀ m : Marking P, s.models m → ∃ m', N.Reachable m m' ∧ fearedPred.models m' := by rfl
+
 /-- `𝔽` trivially reaches `𝔽` in zero steps. -/
 theorem reachesFeared_self (N : PetriNet P T) (fearedPred : LIAFormula P) :
     ReachesFeared N fearedPred fearedPred :=
@@ -1037,6 +1046,10 @@ theorem exists_finite_basis_of_isUpperSet [Finite P] {U : Set (Marking P)} (hU :
 def backwardPre (N : PetriNet P T) (U : Set (Marking P)) : Set (Marking P) :=
   { m | ∃ t m', N.Fires m t m' ∧ m' ∈ U }
 
+/-- Membership characterization of `backwardPre`. -/
+theorem mem_backwardPre_iff (N : PetriNet P T) (U : Set (Marking P)) (m : Marking P) :
+    m ∈ backwardPre N U ↔ ∃ t m', N.Fires m t m' ∧ m' ∈ U := by rfl
+
 /-- By monotonicity (H1), `Pre_N(U)` is upward-closed whenever `U` is upward-closed. -/
 theorem isUpperSet_backwardPre (N : PetriNet P T) {U : Set (Marking P)} (hU : IsUpperSet U) :
     IsUpperSet (backwardPre N U) := by
@@ -1055,6 +1068,16 @@ theorem isUpperSet_backwardPre (N : PetriNet P T) {U : Set (Marking P)} (hU : Is
 def backwardIter (N : PetriNet P T) (U : Set (Marking P)) : ℕ → Set (Marking P)
   | 0 => U
   | n + 1 => backwardIter N U n ∪ backwardPre N (backwardIter N U n)
+
+/-- Base case of `backwardIter`. -/
+@[simp]
+theorem backwardIter_zero (N : PetriNet P T) (U : Set (Marking P)) :
+    backwardIter N U 0 = U := by rfl
+
+/-- Recursive step of `backwardIter`. -/
+@[simp]
+theorem backwardIter_succ (N : PetriNet P T) (U : Set (Marking P)) (n : ℕ) :
+    backwardIter N U (n + 1) = backwardIter N U n ∪ backwardPre N (backwardIter N U n) := by rfl
 
 theorem backwardIter_mono (N : PetriNet P T) (U : Set (Marking P)) {j k : ℕ} (hjk : j ≤ k) :
     backwardIter N U j ⊆ backwardIter N U k := by

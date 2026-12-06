@@ -18,13 +18,13 @@ public import Papers.arxiv_2209_02873.Defs
 # Path-Tree Recurrence, Fibonacci Cardinality, and Difference Expansion
 
 Formalization of Remark 7 (`|\mathscr{A}_N| = F_{N+1}`), Lemma 2,
-equations `\label{eq:d1d2}` and `\label{lemeq1}`, base formulas (`N = 2, 3`), and three-term
+Eqs. (29)–(30), base formulas (`N = 2, 3`), and three-term
 recurrences for `D_N^1` and `D_N^2` from Section 2.1 of `arXiv:2209.02873v1`.
 
 ## Main declarations (in `Papers.arxiv_2209_02873`)
 
 * `card_compactPathSet` (Remark 7: `|\mathscr{A}_N| = F_{N+1}`).
-* `prod_mul_last_eq_sum_compactPathSet` (Lemma 2 `\label{lem2}`).
+* `prod_mul_last_eq_sum_compactPathSet` (Lemma 2).
 * `compactPolyD1`, `compactPolyD1_def`, `compactPolyD1_eq_sum`, `map_compactPolyD1`.
 * `compactPolyD2`, `compactPolyD2_def`, `compactPolyD2_eq_sum`, `map_compactPolyD2`.
 * `prod_mul_last_eq_compactPolyD1_mul_add_compactPolyD2`.
@@ -36,9 +36,9 @@ recurrences for `D_N^1` and `D_N^2` from Section 2.1 of `arXiv:2209.02873v1`.
 * `revision_1.tex` (`arXiv:2209.02873v1`), Section 2.1:
   - Remark 7 (lines 396–398) -> `card_compactPathSet`
   - Lemma 2 -> `prod_mul_last_eq_sum_compactPathSet`
-  - `\label{eq:d1d2}`, `\label{lemeq1}` -> `compactPolyD1`, `compactPolyD2`,
+  - Eq. (29), Eq. (30) -> `compactPolyD1`, `compactPolyD2`,
     `prod_mul_last_eq_compactPolyD1_mul_add_compactPolyD2`
-  - Table 1 (`\label{tab:eigen_test}`, `N = 2, 3`) -> `compactPolyD1_two`, `compactPolyD1_three`
+  - Table 1 (`N = 2, 3`) -> `compactPolyD1_two`, `compactPolyD1_three`
 
 ## Formalization Notes
 
@@ -218,7 +218,7 @@ theorem card_compactPathSet (N : ℕ) (hN : 2 ≤ N) :
 
 end PathSet
 
-/-! ### 2. Lemma 2 and Decomposition `\label{eq:d1d2}`, `\label{lemeq1}` -/
+/-! ### 2. Lemma 2 and Decomposition Eqs. (29)–(30) -/
 
 section DifferenceExpansion
 

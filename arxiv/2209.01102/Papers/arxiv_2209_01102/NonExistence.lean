@@ -50,8 +50,8 @@ Riemannian manifold of dimension `n ≥ 2` (`rank φ = n - 1 ≥ 1`).
   - `Papers.arxiv_2209_01102.twoDEta_eq_zero_iff_covDerivEta_symm` and
     `Papers.arxiv_2209_01102.twoDEta_eq_zero_iff_inner_covDeriv_ξ_symm`:
     `2 dη(X, Y) = 0 ↔ (∇_X η) Y = (∇_Y η) X ↔ g(∇_X ξ, Y) = g(∇_Y ξ, X)`.
-  - `Papers.arxiv_2209_01102.covDeriv_ξ_self_eq_zero_of_twoDEta_eq_zero`: `∇_ξ ξ = 0` (`eq6`).
-  - `Papers.arxiv_2209_01102.secondCovDerivEta_ξ_mid`: `(∇_X ∇_ξ η) Z = 0` (`eq8`).
+  - `Papers.arxiv_2209_01102.covDeriv_ξ_self_eq_zero_of_twoDEta_eq_zero`: `∇_ξ ξ = 0` (`(3.1)`).
+  - `Papers.arxiv_2209_01102.secondCovDerivEta_ξ_mid`: `(∇_X ∇_ξ η) Z = 0` (`(3.3)`).
   - `Papers.arxiv_2209_01102.IsParaKenmotsu.inner_eq_η_mul_η`: `g(u, v) = η(u) η(v)`.
   - `Papers.arxiv_2209_01102.not_isParaKenmotsu_of_exists_ker_η_ne_zero` and
     `Papers.arxiv_2209_01102.isEmpty_isParaKenmotsu`: non-existence on any Riemannian manifold
@@ -74,10 +74,11 @@ Riemannian manifold of dimension `n ≥ 2` (`rank φ = n - 1 ≥ 1`).
   - Second problem (`main.tex:156-173`): `covDerivEta_symm_of_twoDEta_eq_zero`,
     `secondCovDerivEta_sub_swap_of_twoDEta_eq_zero`, `IsParaKenmotsu.covDerivEta_covDeriv_symm`,
     `not_isParaKenmotsu_second_problem`.
-  - Third problem (`main.tex:174-200`, `eq6`, `eq7`, `eq8`): `twoDEta_eq_zero_iff_covDerivEta_symm`,
-    `twoDEta_eq_zero_iff_inner_covDeriv_ξ_symm`, `covDeriv_ξ_self_eq_zero_of_twoDEta_eq_zero`,
-    `secondCovDerivEta_ξ_mid`, `IsParaKenmotsu.inner_eq_η_mul_η`,
-    `not_isParaKenmotsu_of_exists_ker_η_ne_zero`, `isEmpty_isParaKenmotsu`.
+  - Third problem (`main.tex:174-200`, `(3.1)`, `(3.2)`, `(3.3)`):
+    `twoDEta_eq_zero_iff_covDerivEta_symm`, `twoDEta_eq_zero_iff_inner_covDeriv_ξ_symm`,
+    `covDeriv_ξ_self_eq_zero_of_twoDEta_eq_zero`, `secondCovDerivEta_ξ_mid`,
+    `IsParaKenmotsu.inner_eq_η_mul_η`, `not_isParaKenmotsu_of_exists_ker_η_ne_zero`,
+    `isEmpty_isParaKenmotsu`.
 
 ## Formalization notes
 
@@ -277,7 +278,7 @@ theorem twoDEta_eq_zero_iff_inner_covDeriv_ξ_symm (S : AlmostParacontactMetricS
   rw [twoDEta_eq_zero_iff_covDerivEta_symm S hX hY x,
     S.covDerivEta_eq_inner_covDeriv_ξ X hY x, S.covDerivEta_eq_inner_covDeriv_ξ Y hX x]
 
-/-- Equation `(3.1)` (`\label{eq6}`, `main.tex:181-184`): if `2 dη = 0`, then `∇_ξ ξ = 0`. -/
+/-- Equation `(3.1)` (`main.tex:181-184`): if `2 dη = 0`, then `∇_ξ ξ = 0`. -/
 theorem covDeriv_ξ_self_eq_zero_of_twoDEta_eq_zero [T2Space M]
     (S : AlmostParacontactMetricStructure I M) (x : M)
     (hd : ∀ ⦃X Y : Π y : M, TangentSpace I y⦄,
@@ -292,7 +293,7 @@ theorem covDeriv_ξ_self_eq_zero_of_twoDEta_eq_zero [T2Space M]
   rw [hXu] at hsymm
   rw [← hsymm, inner_zero_left, S.inner_ξ_right, S.η_covDeriv_ξ]
 
-/-- Equation `(3.3)` (`\label{eq8}`, `main.tex:191-195`): when `2 dη = 0`, `(∇_X ∇_ξ η) Z = 0`. -/
+/-- Equation `(3.3)` (`main.tex:191-195`): when `2 dη = 0`, `(∇_X ∇_ξ η) Z = 0`. -/
 theorem secondCovDerivEta_ξ_mid [T2Space M]
     (S : AlmostParacontactMetricStructure I M)
     (hd : ∀ ⦃X Y : Π y : M, TangentSpace I y⦄,
@@ -361,6 +362,7 @@ section OneDimBoundaryWitness
 
 /-- Canonical `1`-dimensional smooth Riemannian almost para-contact structure on the real line `ℝ`
 with `φ = 0` (`rank φ = 0`), `ξ = 1`, and `η(v) = v`. -/
+@[nolint defsWithUnderscore]
 def stdParaKenmotsuR1 : AlmostParacontactMetricStructure 𝓘(ℝ, ℝ) ℝ where
   toParacontact x :=
     { φ := 0
@@ -385,11 +387,18 @@ def stdParaKenmotsuR1 : AlmostParacontactMetricStructure 𝓘(ℝ, ℝ) ℝ wher
     change inner ℝ (0 : ℝ) (0 : ℝ) = inner ℝ u v - u' * v'
     rw [h0, huv, sub_self]
 
-private lemma stdParaKenmotsuR1_ξ_eq (x : ℝ) :
+/-- Unfolding lemma for `stdParaKenmotsuR1.φ`. -/
+theorem stdParaKenmotsuR1_φ_apply (x : ℝ) (v : TangentSpace 𝓘(ℝ, ℝ) x) :
+    stdParaKenmotsuR1.φ x v = 0 := by
+  simp [AlmostParacontactMetricStructure.φ_def, stdParaKenmotsuR1]
+
+/-- Unfolding lemma for `stdParaKenmotsuR1.ξ`. -/
+theorem stdParaKenmotsuR1_ξ_eq (x : ℝ) :
     stdParaKenmotsuR1.ξ x = (tangentSpaceCastModel 𝓘(ℝ, ℝ) x).symm (1 : ℝ) := by
   simp [AlmostParacontactMetricStructure.ξ_def, stdParaKenmotsuR1]
 
-private lemma stdParaKenmotsuR1_η_apply (x : ℝ) (v : TangentSpace 𝓘(ℝ, ℝ) x) :
+/-- Unfolding lemma for `stdParaKenmotsuR1.η`. -/
+theorem stdParaKenmotsuR1_η_apply (x : ℝ) (v : TangentSpace 𝓘(ℝ, ℝ) x) :
     stdParaKenmotsuR1.η x v = tangentSpaceCastModel 𝓘(ℝ, ℝ) x v := by
   simp [AlmostParacontactMetricStructure.η_def, stdParaKenmotsuR1]
 

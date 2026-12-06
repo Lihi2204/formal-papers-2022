@@ -65,19 +65,18 @@ Jeronimo, and Chris Jones, *Exact Completeness of LP Hierarchies for Linear Code
 
 ## Source correspondence
 
-- `prelim.tex` lines 60–61, Figure `\ref{lp:klp}` (lines 95–96), and `intro.tex` line 112
+- `prelim.tex` lines 60–61, Figure 1 (lines 95–96), and `intro.tex` line 112
   (`arXiv:2211.01248v1`): arbitrary-level relaxation bound
   $A_q^{\mathrm{Lin}}(n, d) \le \mathsf{val}(\mathrm{KrawtchoukLP}^F_{\mathrm{Lin}}(n, d,
   \ell))^{1/\ell}$.
-- `kraw_completeness.tex` Lemma `\ref{lem:mobius}` (lines 77–97), Lemma `\ref{lem:pseudoprob}`
-  (lines 190–200), and Lemma `\ref{lemma:kraw_pseudoprob}` (lines 316–324): tuple-level Möbius
-  integrality characterization, pseudoprobability LP value equivalence, and dimension-weakened
-  relaxation bound.
-- `intro.tex` Theorem `\ref{thm:completeness_kraw}` (lines 120–122) and `kraw_completeness.tex`
-  Theorem `\ref{thm:completeness}` (lines 349–429): exact completeness at level $\ell \ge n$ and
-  integrality of every $\mathrm{GL}_\ell(F)$-invariant optimal solution.
-- `intro.tex` Theorem `\ref{theo:completeness_informal}` (lines 109–115): approximate completeness
-  for $\ell \ge \Omega_{\varepsilon, q}(n^2)$.
+- `kraw_completeness.tex` Lemma 1 (lines 77–97), Lemma 2 (lines 190–200), and Lemma 3
+  (lines 316–324): tuple-level Möbius integrality characterization, pseudoprobability LP value
+  equivalence, and dimension-weakened relaxation bound.
+- `intro.tex` Theorem 2 (lines 120–122) and `kraw_completeness.tex` Theorem 4 (lines 349–429):
+  exact completeness at level $\ell \ge n$ and integrality of every $\mathrm{GL}_\ell(F)$-invariant
+  optimal solution.
+- `intro.tex` Theorem 1 (lines 109–115): approximate completeness for
+  $\ell \ge \Omega_{\varepsilon, q}(n^2)$.
 
 ## Formalization Notes
 

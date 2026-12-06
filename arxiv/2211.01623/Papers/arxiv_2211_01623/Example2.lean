@@ -40,7 +40,7 @@ import Papers.arxiv_2211_01623.TheoremB
 /-!
 # Example 2: Discrete Weighted Shift on $\mathbb{Z}$
 
-This module formalizes Example 2 of M. R. Azimi, I. Akbarbaglu, and M. Asadipour,
+This module formalizes Example 2.6 (Example 2) of M. R. Azimi, I. Akbarbaglu, and M. Asadipour,
 *Convex-Cyclic Weighted Translations On Locally Compact Groups* (`arXiv:2211.01623`), in Lean with
 standard axioms.
 
@@ -51,14 +51,14 @@ $w(i) = 1$ for $i \le 0$, the module establishes:
 
 - membership $g = -1 \in \mathfrak{AP}(\mathbb{Z})$ (`example2_aperiodic`);
 - convex-transitivity and convex-cyclicity of $T_{g, w * \delta_g}$ on
-  $L^p(\mathbb{Z}, \vartheta)$ ($1 \le p < \infty$) via Theorem , case (ii)
+  $L^p(\mathbb{Z}, \vartheta)$ ($1 \le p < \infty$) via Theorem 2.1 (Theorem A), case (ii)
   (`example2_isConvexTransitive_and_isConvexCyclic`);
 - emptiness of the dual point spectrum $\sigma_p(T_{g, w * \delta_g}^*) = \emptyset$
   (`example2_empty_dual_pointSpectrum`);
 - cardinality, shift disjointness, counting-measure collapse below $\theta^r$, forward cocycle
   divergence, negatively shifted cocycle collapse, unconditional existence of $\theta^2$-close
-  approximants with empty exceptional sets $A, B, C, D$, and full satisfaction of Theorem
-   on intervals $K_{N_0} = \{m + 1, \dots, m + N_0\} \subseteq \mathbb{Z}$
+  approximants with empty exceptional sets $A, B, C, D$, and full satisfaction of Theorem 2.3
+  (Theorem B) on intervals $K_{N_0} = \{m + 1, \dots, m + N_0\} \subseteq \mathbb{Z}$
   (`example2Interval`, `example2Interval_measure`, `example2Interval_disjoint_pow`,
   `example2_count_eq_zero_of_lt_rpow`, `example2_forwardProduct_tendsto_atTop`,
   `example2_forwardProduct_convex_sum_gt_of_approx`,
@@ -87,19 +87,19 @@ $w(i) = 1$ for $i \le 0$, the module establishes:
   `Papers.arxiv_2211_01623.example2_shifted_backwardProduct_convex_sum_tendsto_one`,
   `Papers.arxiv_2211_01623.example2_exists_approx_and_forwardProduct_gt`,
   `Papers.arxiv_2211_01623.example2_satisfies_theoremB`: interval, small-set collapse,
-  cocycle asymptotics, empty exceptional sets, and instantiation of Theorem .
+  cocycle asymptotics, empty exceptional sets, and instantiation of Theorem 2.3 (Theorem B).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (Section 2, Example 2, lines 578--638):
+Corresponds to `main.tex` (Section 2, Example 2.6, lines 578--638):
 
 - Base weight $w$ and shifted weight $w * \delta_g$ for $g = -1$: `example2BaseWeight`,
   `example2WeightFun`, `example2Weight`, `example2_aperiodic`.
-- Convex-transitivity and convex-cyclicity via Theorem  case (ii):
+- Convex-transitivity and convex-cyclicity via Theorem 2.1 (Theorem A) case (ii):
   `example2_isConvexTransitive_and_isConvexCyclic`.
 - Empty dual point spectrum $\sigma_p(T^*) = \emptyset$: `example2_empty_dual_pointSpectrum`.
 - Interval $K_{N_0}$, small-set collapse, cocycle asymptotics, exceptional sets $A, B, C, D$, and
-  instantiation of Theorem : `example2Interval`, `example2Interval_measure`,
+  instantiation of Theorem 2.3 (Theorem B): `example2Interval`, `example2Interval_measure`,
   `example2Interval_disjoint_pow`, `example2_count_eq_zero_of_lt_rpow`,
   `example2_forwardProduct_tendsto_atTop`, `example2_forwardProduct_convex_sum_gt_of_approx`,
   `example2_shifted_backwardProduct_convex_sum_eq_one`,
@@ -108,18 +108,21 @@ Corresponds to `main.tex` (Section 2, Example 2, lines 578--638):
 
 ## Formalization Notes
 
-None (note that in `main.tex`, lines 621--625, the arguments of $h$ in the definition of $D$
-correspond to $(P_n(T)h)(x - n)$ with shift $x + N_0 + j - n$ for every $0 \le j \le n$, as
-formalized in `example2_exists_approx_and_forwardProduct_gt`; and in lines 632--634, the divergence
-$\sum_{j=0}^n a_j \prod_{i=1}^{N_0+j} w(x+i) \to \infty$ holds for the convex polynomial
-coefficients $(a_j)$ witnessing $\Vert P_n(T)(h) - \chi_{K_{N_0}}\Vert_p \le \theta^2$ as
-$\theta \to 0^+$, formalized in `example2_forwardProduct_convex_sum_gt_of_approx` and
-`example2_exists_approx_and_forwardProduct_gt`, as well as for any convex coefficient array whose
-individual degree weights vanish as $n \to \infty$, formalized in
-`example2_forwardProduct_tendsto_atTop`).
+- **Shift typo in set $D$ (`main.tex:621-625`)**: The middle ($j = 1$) summand of $D$ in
+  `main.tex:623` writes $h(x + N_0 + 1)$ without $- n$;
+  `example2_exists_approx_and_forwardProduct_gt` uses the uniform shift $h(x + N_0 + j - n)$ for
+  every $0 \le j \le n$, matching $(P_n(T)h)(x - n)$ and the $j = 0$ and $j = n$ terms.
+- **Divergence and negative-interval generality (`main.tex:604,632-637`)**: The forward cocycle
+  divergence $\sum_{j=0}^n a_j \prod_{i=1}^{N_0+j} w(x+i) \to \infty$ holds for the convex
+  polynomial coefficients witnessing $\Vert P_n(T)(h) - \chi_{K_{N_0}}\Vert_p \le \theta^2$ as
+  $\theta \to 0^+$ (`example2_forwardProduct_convex_sum_gt_of_approx`,
+  `example2_exists_approx_and_forwardProduct_gt`) as well as for any convex coefficient array whose
+  individual degree weights vanish as $n \to \infty$ (`example2_forwardProduct_tendsto_atTop`), and
+  `example2_exists_approx_and_forwardProduct_gt` holds for arbitrary $m \in \mathbb{Z}$ (with
+  `example2_shifted_backwardProduct_convex_sum_eq_one` specializing to $m + N_0 \le -N_0$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_01623
 
@@ -132,7 +135,7 @@ section WeightAndAperiodicity
 
 /-- Base weight $w = \{w_i\}_{i \in \mathbb{Z}}$ for Example 2: $w(x) = 2$ for $x \ge 1$ and
 $w(x) = 1$ for $x \le 0$. -/
-def example2BaseWeight (x : Multiplicative ℤ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def example2BaseWeight (x : Multiplicative ℤ) : ℝ :=
   if 1 ≤ Multiplicative.toAdd x then 2 else 1
 
 /-- Definitional equality for `example2BaseWeight`. -/
@@ -172,7 +175,7 @@ lemma example2BaseWeight_le_two (x : Multiplicative ℤ) : example2BaseWeight x 
   split_ifs <;> norm_num
 
 /-- Shifted weight function $w * \delta_g$ for $g = -1 \in \mathbb{Z}$. -/
-def example2WeightFun : Multiplicative ℤ → ℝ :=
+@[expose, nolint defsWithUnderscore] def example2WeightFun : Multiplicative ℤ → ℝ :=
   diracConv example2BaseWeight (Multiplicative.ofAdd (-1 : ℤ))
 
 /-- Definitional equality for `example2WeightFun`. -/
@@ -201,6 +204,7 @@ lemma example2WeightFun_ofAdd_of_le_neg_one {m : ℤ} (hm : m ≤ -1) :
   exact example2BaseWeight_ofAdd_of_le_zero (by omega)
 
 /-- Bundled weight $w * \delta_{-1} \in \Psi(\mathbb{Z})$ with respect to counting measure. -/
+@[expose, nolint defsWithUnderscore]
 def example2Weight : PsiWeight (Multiplicative ℤ) Measure.count where
   toFun := example2WeightFun
   aestronglyMeasurable' := by
@@ -703,6 +707,7 @@ section IntervalAndCocycleAsymptotics
 
 /-- The finite interval $K_{N_0} = \{m + 1, m + 2, \dots, m + N_0\} \subseteq \mathbb{Z}$
 embedded into `Multiplicative ℤ`. -/
+@[expose, nolint defsWithUnderscore]
 def example2Interval (m : ℤ) (N₀ : ℕ) : Set (Multiplicative ℤ) :=
   Multiplicative.ofAdd '' Set.Icc (m + 1) (m + (N₀ : ℤ))
 

@@ -40,7 +40,7 @@ Christophersen (`[AC00]`).
   `gradedCotangentCocycleObj`, and `gradedCotangentCohomologyEquivCocycle`.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial
 
@@ -51,11 +51,13 @@ section Multidegree
 variable {ι : Type*}
 
 /-- Positive part `a ∈ ℕ^ι` of a multidegree `c : ι → ℤ`, defined pointwise by `(c i).toNat`. -/
+@[nolint defsWithUnderscore]
 noncomputable def posPart [Finite ι] (c : ι → ℤ) : ι →₀ ℕ :=
   have : Fintype ι := Fintype.ofFinite ι
   Finsupp.equivFunOnFinite.symm fun i ↦ (c i).toNat
 
 /-- Negative part `b ∈ ℕ^ι` of a multidegree `c : ι → ℤ`, defined pointwise by `(-c i).toNat`. -/
+@[nolint defsWithUnderscore]
 noncomputable def negPart [Finite ι] (c : ι → ℤ) : ι →₀ ℕ :=
   have : Fintype ι := Fintype.ofFinite ι
   Finsupp.equivFunOnFinite.symm fun i ↦ (-c i).toNat
@@ -84,6 +86,7 @@ lemma disjoint_support_posPart_negPart [Finite ι] (c : ι → ℤ) :
   omega
 
 /-- Difference multidegree `a - b : ι → ℤ` of two exponent vectors `a, b : ι →₀ ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def degVec (a b : ι →₀ ℕ) : ι → ℤ := fun i ↦ (a i : ℤ) - (b i : ℤ)
 
 @[simp, grind =] lemma degVec_apply (a b : ι →₀ ℕ) (i : ι) :
@@ -114,6 +117,7 @@ lemma degVec_posPart_negPart [Finite ι] (c : ι → ℤ) :
   funext fun i ↦ posPart_sub_negPart c i
 
 /-- Zero-one exponent vector `∑ i ∈ B, single i 1` supported on `B : Finset ι`. -/
+@[nolint defsWithUnderscore]
 noncomputable def indicatorFinsupp (B : Finset ι) : ι →₀ ℕ :=
   B.sum fun i ↦ Finsupp.single i 1
 
@@ -161,6 +165,7 @@ variable {ι : Type*} (K : Type*) [Field K] (Δ : LowerSet (Finset ι))
 
 /-- The natural `S`-linear map `Der_K(S, S) → Hom_S(I_Δ, K[Δ])` sending `D` to
 `x ↦ (D x mod I_Δ)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def derToIdealHom :
     Derivation K (MvPolynomial ι K) (MvPolynomial ι K) →ₗ[MvPolynomial ι K]
       ((stanleyReisnerIdeal K Δ.toSetLowerSet) →ₗ[MvPolynomial ι K]
@@ -197,11 +202,13 @@ noncomputable def derToIdealHom :
     derToIdealHom K Δ D x = stanleyReisnerMk K Δ.toSetLowerSet (D x.1) := rfl
 
 /-- The first cotangent cohomology module `T^1(Δ) = coker(Der_K(S, S) → Hom_S(I_Δ, K[Δ]))`. -/
+@[nolint defsWithUnderscore]
 abbrev FirstCotangent : Type _ :=
   ((stanleyReisnerIdeal K Δ.toSetLowerSet) →ₗ[MvPolynomial ι K]
     StanleyReisnerRing K Δ.toSetLowerSet) ⧸ LinearMap.range (derToIdealHom K Δ)
 
 /-- `Δ` is algebraically rigid over `K` if `T^1(Δ) = 0`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAlgebraicallyRigid : Prop := Subsingleton (FirstCotangent K Δ)
 
 /-- Definitional unfolding of `IsAlgebraicallyRigid`. -/
@@ -209,6 +216,7 @@ lemma isAlgebraicallyRigid_def :
     IsAlgebraicallyRigid K Δ ↔ Subsingleton (FirstCotangent K Δ) := Iff.rfl
 
 /-- The `K`-submodule `Der_K(S, S)_c` of derivations homogeneous of multidegree `c : ι → ℤ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gradedDerivationSubmodule (c : ι → ℤ) :
     Submodule K (Derivation K (MvPolynomial ι K) (MvPolynomial ι K)) where
   carrier := {D | ∀ (m n : ι →₀ ℕ), (D (monomial m 1)).coeff n ≠ 0 →
@@ -227,6 +235,7 @@ noncomputable def gradedDerivationSubmodule (c : ι → ℤ) :
 
 /-- The `K`-submodule `Hom_S(I_Δ, K[Δ])_c` of homomorphisms homogeneous of multidegree
 `c : ι → ℤ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gradedIdealHomSubmodule (c : ι → ℤ) :
     Submodule K ((stanleyReisnerIdeal K Δ.toSetLowerSet) →ₗ[MvPolynomial ι K]
       StanleyReisnerRing K Δ.toSetLowerSet) where
@@ -251,6 +260,7 @@ noncomputable def gradedIdealHomSubmodule (c : ι → ℤ) :
     exact hφ m hm n (right_ne_zero_of_mul h)
 
 /-- Restriction of `derToIdealHom K Δ` to multidegree `c : ι → ℤ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gradedDerToIdealHom (c : ι → ℤ) :
     gradedDerivationSubmodule K c →ₗ[K] gradedIdealHomSubmodule K Δ c where
   toFun D := ⟨derToIdealHom K Δ D.1, fun m _ n h ↦ by
@@ -269,10 +279,12 @@ noncomputable def gradedDerToIdealHom (c : ι → ℤ) :
     exact map_smul (stanleyReisnerMk K Δ.toSetLowerSet) r (D.1 x)
 
 /-- The `c`-graded component `T^1_c(Δ)` of the first cotangent cohomology module (`c : ι → ℤ`). -/
+@[nolint defsWithUnderscore]
 abbrev gradedFirstCotangent (c : ι → ℤ) : Type _ :=
   (gradedIdealHomSubmodule K Δ c) ⧸ LinearMap.range (gradedDerToIdealHom K Δ c)
 
 /-- `Δ` is `∅`-rigid over `K` if `T^1_{-b}(Δ) = 0` for all `b : ι →₀ ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsEmptyRigid : Prop :=
   ∀ b : ι →₀ ℕ, Subsingleton (gradedFirstCotangent K Δ (degVec 0 b))
 
@@ -288,10 +300,12 @@ section NDelAndRemark24
 variable {ι : Type*} [DecidableEq ι]
 
 /-- `N_b(Δ) = {F ∈ Δ | F ∩ b = ∅ ∧ F ∪ b ∉ Δ}` (Definition 2.3). -/
+@[expose, nolint defsWithUnderscore]
 def nDel (B : Finset ι) (Δ : LowerSet (Finset ι)) : Set (Finset ι) :=
   {F : Finset ι | F ∈ Δ ∧ Disjoint F B ∧ F ∪ B ∉ Δ}
 
 /-- `Ñ_b(Δ) = {F ∈ N_b(Δ) | ∃ b' ⊂ b, F ∪ b' ∉ Δ}` (Definition 2.3). -/
+@[expose, nolint defsWithUnderscore]
 def nDelRed (B : Finset ι) (Δ : LowerSet (Finset ι)) : Set (Finset ι) :=
   {F : Finset ι | F ∈ nDel B Δ ∧ ∃ B' ⊂ B, F ∪ B' ∉ Δ}
 
@@ -428,6 +442,7 @@ include Δ in
 /-- The `ModuleCat K` cohomology carrier of `T^1_{a-b}(Δ)` for `A = supp(a) ∈ Δ` and
 `B = supp(b) ≠ ∅`: `H⁰(⟨N_B(link_Δ A)⟩, ⟨Ñ_B(link_Δ A)⟩; K)` when `#B > 1`, and
 `H̃⁰(⟨N_B(link_Δ A)⟩; K)` when `#B = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradedCotangentCohomologyObj [Fintype ι] [DecidableEq ι]
     (A B : Finset ι) : ModuleCat.{u} K :=
   if 1 < B.card then
@@ -442,6 +457,7 @@ include Δ in
 /-- The `ModuleCat K` combinatorial cocycle space corresponding to
 `gradedCotangentCohomologyObj K Δ A B`: locally constant functions on `N_B(link_Δ A)` vanishing on
 `Ñ_B(link_Δ A)` if `#B > 1`, or modulo constant functions if `#B = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradedCotangentCocycleObj [DecidableEq ι] (A B : Finset ι) : ModuleCat.{u} K :=
   if 1 < B.card then
     ModuleCat.of K (relativeSubsetLocallyConstantSubmodule K
@@ -472,12 +488,14 @@ lemma gradedCotangentCocycleObj_def [DecidableEq ι] (A B : Finset ι) :
           LinearMap.range (subsetLocallyConstantConstMap K (nDel B (complexLink Δ A)))) := (rfl)
 
 /-- Canonical `K`-linear equivalence induced by an equality of `ModuleCat.{u} K` objects. -/
+@[nolint defsWithUnderscore]
 noncomputable def moduleCatEqToLinearEquiv {X Y : ModuleCat.{u} K} (h : X = Y) :
     X ≃ₗ[K] Y :=
   (CategoryTheory.eqToIso h).toLinearEquiv
 
 /-- Linear isomorphism between `gradedCotangentCohomologyObj K Δ A B` and
 `gradedCotangentCocycleObj K Δ A B` induced by `OpenSimplices`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradedCotangentCohomologyEquivCocycle [Fintype ι] [DecidableEq ι]
     (A B : Finset ι) :
     gradedCotangentCohomologyObj K Δ A B ≃ₗ[K] gradedCotangentCocycleObj K Δ A B :=

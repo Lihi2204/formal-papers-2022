@@ -488,6 +488,7 @@ theorem neg_one_lt_theta2_sub_theta1_sub_half_re (P : StemCellParams) :
 
 /-- Extinction probability $E(t) = F_A(0, 0, t)$ by time $t$ in the non-critical $A$-cell, critical
 $B$-cell regime ($\alpha \ne 1 / 2$, $p = 1 / 2$, Theorem 2(b)). -/
+@[nolint defsWithUnderscore]
 def noncriticalACriticalBExtinctionProb (P : StemCellParams) (t : ℝ) : ℂ :=
   noncriticalACriticalBFA P 0 0 t
 

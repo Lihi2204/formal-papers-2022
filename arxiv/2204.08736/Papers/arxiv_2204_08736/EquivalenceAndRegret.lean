@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2204_08736.ContinuousDependence
-import all Papers.arxiv_2204_08736.PlanningDefs
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Normed.Group.Constructions
@@ -23,40 +22,41 @@ import Mathlib.Probability.Kernel.MeasurableIntegral
 # Control Equivalence and Minimal-Regret Solutions (`§5–§6`)
 
 This module formalizes Sections 5 and 6 of
-`PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736`):
+`PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736v1`):
 
 - Integration-by-parts representation and nonnegativity of the weighted regret functional `J`.
 - Reduction of admissible control tuples to `(kolmogorovAt, bellmanAt, linearKolmogorovAt)` and
   equivalence between weakly measurable strategies (`§3`) and `YoungStrategy`.
-- Theorem `\ref{th:equivalent}`: equivalence between classical planning solutions and
-  zero-regret optimal control tuples when `μ₀` has strictly positive coordinates.
-- Remark `\ref{rem:nonzero}`: counterexample showing strict positivity of `μ₀` is essential for
-  Theorem `\ref{th:equivalent}`.
+- Theorem 5.1 (`PPMarkovMFG_a_arxiv.tex:454-473`): equivalence between classical planning
+  solutions and zero-regret optimal control tuples when `μ₀` has strictly positive coordinates.
+- Remark 5.3 (`PPMarkovMFG_a_arxiv.tex:478-479`): counterexample showing strict positivity of
+  `μ₀` is essential for Theorem 5.1.
 - Existence of minimizers for the `α`-bounded optimal control problems and all three statements of
-  Theorem `\ref{th:link_minimal_regret}` (existence of `μ₀`-minimal regret solutions, closedness of
-  `μ₀-𝐌𝐑`, and `cl(𝐂) = μ₀-𝐌𝐑` whenever `𝐂 ≠ ∅`).
+  Theorem 6.2 (`PPMarkovMFG_a_arxiv.tex:583-590`) (existence of `μ₀`-minimal regret solutions,
+  closedness of `μ₀-𝐌𝐑`, and `cl(𝐂) = μ₀-𝐌𝐑` whenever `𝐂 ≠ ∅`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.regretFunctional_eq_integral`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.regret_nonneg_of_admissible`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.regret_eq_zero_of_isClassicalSolutionWith`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.isClassicalSolution_ofWeaklyMeasurable_iff`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.isReachable_iff_exists_weaklyMeasurable`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.isClassicalSolution_iff_exists_isOptimalControlTuple`
-- `Papers.«arxiv-2204.08736».not_th_equivalent_without_isStrictlyPositive`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.exists_isBoundedOptimalControlTuple`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.minimalRegretSolutionSet_nonempty`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.isClosed_minimalRegretSolutionSet`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.classicalSolutionSet_subset_minimalRegret`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.closure_classicalSolutionSet_eq_minimalRegret`
-- `Papers.«arxiv-2204.08736».FiniteStateMFG.link_minimal_regret`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.regretFunctional_eq_integral_of_continuousOn`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.regret_nonneg`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.regretFunctional_eq_integral`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.regret_nonneg_of_admissible`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.regret_eq_zero_of_isClassicalSolutionWith`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.isClassicalSolution_ofWeaklyMeasurable_iff`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.isReachable_iff_exists_weaklyMeasurable`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.isClassicalSolution_iff_exists_isOptimalControlTuple`
+- `Papers.arxiv_2204_08736.not_th_equivalent_without_isStrictlyPositive`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.exists_isBoundedOptimalControlTuple`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.minimalRegretSolutionSet_nonempty`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.isClosed_minimalRegretSolutionSet`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.classicalSolutionSet_subset_minimalRegret`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.closure_classicalSolutionSet_eq_minimalRegret`
+- `Papers.arxiv_2204_08736.FiniteStateMFG.link_minimal_regret`
 
 ## Source correspondence
 
-Corresponds to `PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736`),
-Sections `\ref{sect:randomized_control}`, `\ref{sect:equivalent}`, and `\ref{sect:regularization}`
-(`th:equivalent`, `rem:nonzero`, `th:link_minimal_regret`).
+Corresponds to `PPMarkovMFG_a_arxiv.tex` (`arXiv:2204.08736v1`),
+Sections 3, 5, and 6 (Theorem 5.1, Remark 5.3, Theorem 6.2).
 -/
 
 public section
@@ -78,14 +78,14 @@ private theorem intervalIntegrable_relaxedG_dot {T : ℝ} {U : Type*} {d : ℕ}
     [MetricSpace U] [CompactSpace U] [MeasurableSpace U] [Nonempty U] [BorelSpace U] [NeZero d]
     (G : FiniteStateMFG T U d) (hT : 0 < T) {m : ℝ → Convexity.StdSimplex ℝ (Fin d)}
     (hm : ContinuousOn m (Set.Icc 0 T)) {μ : ℝ → Fin d → ℝ} (hμ : ContinuousOn μ (Set.Icc 0 T))
-    (η : YoungStrategy T hT U d) :
-    IntervalIntegrable (fun t ↦ μ t ⬝ᵥ G.relaxedG t (m t) (η.kernel t)) volume 0 T := by
+    {ν : ℝ → Fin d → ProbabilityMeasure U} (hν : IsWeaklyMeasurableStrategy ν) :
+    IntervalIntegrable (fun t ↦ μ t ⬝ᵥ G.relaxedG t (m t) (ν t)) volume 0 T := by
   obtain ⟨M_g, _, hMg⟩ := G.exists_bound_g hT.le
   have hm_proj : Continuous (fun t : ℝ ↦ m (Set.projIcc 0 T hT.le t)) :=
     hm.comp_continuous (continuous_subtype_val.comp continuous_projIcc)
       fun t ↦ (Set.projIcc 0 T hT.le t).2
   have hcoord (i : Fin d) : IntervalIntegrable
-      (fun t ↦ μ t i * G.relaxedG t (m t) (η.kernel t) i) volume 0 T := by
+      (fun t ↦ μ t i * G.relaxedG t (m t) (ν t) i) volume 0 T := by
     let F : ℝ → U → ℝ := fun t u ↦
       G.g (Set.projIcc 0 T hT.le t) (m (Set.projIcc 0 T hT.le t)) u i
     have hF_cont : Continuous (Function.uncurry F) := (G.continuous_g_entry i).comp
@@ -95,14 +95,14 @@ private theorem intervalIntegrable_relaxedG_dot {T : ℝ} {U : Type*} {d : ℕ}
       MeasureTheory.isCaratheodoryIntegrand_iff.2
         ⟨fun u ↦ (hF_cont.comp (continuous_id.prodMk continuous_const)).measurable,
           fun t ↦ hF_cont.comp (continuous_const.prodMk continuous_id)⟩
-    have hmeas : Measurable (fun t ↦ ∫ u, F t u ∂(η.kernel t i : Measure U)) := by
+    have hmeas : Measurable (fun t ↦ ∫ u, F t u ∂(ν t i : Measure U)) := by
       simpa [MeasureTheory.youngPairing_apply] using
-        ((isWeaklyMeasurableStrategy_iff_isYoungMeasure η.kernel).mp
-          η.isWeaklyMeasurableStrategy_kernel i).measurable_youngPairing_caratheodory hcar
-    have hint_F : IntervalIntegrable (fun t ↦ ∫ u, F t u ∂(η.kernel t i : Measure U)) volume 0 T :=
+        ((isWeaklyMeasurableStrategy_iff_isYoungMeasure ν).mp
+          hν i).measurable_youngPairing_caratheodory hcar
+    have hint_F : IntervalIntegrable (fun t ↦ ∫ u, F t u ∂(ν t i : Measure U)) volume 0 T :=
       IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := M_g))
         hmeas.aestronglyMeasurable (Eventually.of_forall fun t ↦ by
-          have hint_u : Integrable (F t) (η.kernel t i : Measure U) :=
+          have hint_u : Integrable (F t) (ν t i : Measure U) :=
             (hF_cont.comp (continuous_const.prodMk continuous_id)).integrable_of_hasCompactSupport
               (.of_compactSpace _)
           dsimp only
@@ -110,7 +110,7 @@ private theorem intervalIntegrable_relaxedG_dot {T : ℝ} {U : Type*} {d : ℕ}
           exact abs_integral_le_integral_abs.trans ((integral_mono
             hint_u.abs (integrable_const M_g) fun u ↦
             hMg _ (Set.projIcc 0 T hT.le t).2 _ u i).trans_eq (by simp [measureReal_def])))
-    have hint_g : IntervalIntegrable (fun t ↦ G.relaxedG t (m t) (η.kernel t) i) volume 0 T :=
+    have hint_g : IntervalIntegrable (fun t ↦ G.relaxedG t (m t) (ν t) i) volume 0 T :=
       hint_F.congr_ae (by
         rw [Set.uIoc_of_le hT.le]
         refine ae_restrict_of_forall_mem measurableSet_Ioc fun t ht ↦ ?_
@@ -122,8 +122,99 @@ private theorem intervalIntegrable_relaxedG_dot {T : ℝ} {U : Type*} {d : ℕ}
         i).continuous.comp_continuousOn hμ)
   convert IntervalIntegrable.sum Finset.univ fun i _ ↦ hcoord i using 1; ext t; simp [dotProduct]
 
+/-- Integration-by-parts formula expressing `regretFunctional` as the `μ`-weighted Hamiltonian
+optimality gap (`Eq. (24)`) for any continuous distribution curve `m`, Bellman
+solution `φ`, weakly measurable strategy `ν`, and linear Kolmogorov solution `μ` (without requiring
+`m` to solve the Kolmogorov ODE or satisfy `m(T) = m_T`). -/
+theorem regretFunctional_eq_integral_of_continuousOn {T : ℝ} {U : Type*} {d : ℕ}
+    [MetricSpace U] [CompactSpace U] [MeasurableSpace U] [Nonempty U] [BorelSpace U] [NeZero d]
+    (G : FiniteStateMFG T U d) (hT : 0 < T) {μ₀ : Convexity.StdSimplex ℝ (Fin d)}
+    {m : ℝ → Convexity.StdSimplex ℝ (Fin d)} (hm : ContinuousOn m (Set.Icc 0 T))
+    {ν : ℝ → Fin d → ProbabilityMeasure U} (hν : IsWeaklyMeasurableStrategy ν)
+    {φ μ : ℝ → Fin d → ℝ} (hφ : G.IsBellmanSolution m φ)
+    (hμ : G.IsLinearKolmogorovSolution μ₀ m ν μ) :
+    IntervalIntegrable (fun t ↦ μ t ⬝ᵥ (G.hamiltonian t (m t) (φ t) -
+        (G.relaxedQ t (m t) (ν t) *ᵥ φ t + G.relaxedG t (m t) (ν t))))
+      volume 0 T ∧
+    G.regretFunctional T μ₀ m φ μ ν = ∫ t in (0 : ℝ)..T,
+      μ t ⬝ᵥ (G.hamiltonian t (m t) (φ t) -
+        (G.relaxedQ t (m t) (ν t) *ᵥ φ t + G.relaxedG t (m t) (ν t))) := by
+  rw [FiniteStateMFG.isBellmanSolution_iff] at hφ
+  rw [FiniteStateMFG.isLinearKolmogorovSolution_iff] at hμ
+  let p : Fin d → (Fin d → ℝ) →L[ℝ] ℝ := fun i ↦ ContinuousLinearMap.proj i
+  have hμ_cont : ContinuousOn μ (Set.Icc 0 T) := by
+    simpa [Set.uIcc_of_le hT.le] using hμ.1.continuousOn
+  have hμ_ac (i : Fin d) := (p i).lipschitzWith.comp_absolutelyContinuousOnInterval hμ.1
+  have hφ_ac (i : Fin d) := (p i).lipschitzWith.comp_absolutelyContinuousOnInterval hφ.1
+  have hμ_d (i : Fin d) : ∀ᵐ t, t ∈ Set.uIoc 0 T →
+      HasDerivAt (fun s ↦ μ s i) ((μ t ᵥ* G.relaxedQ t (m t) (ν t)) i) t := by
+    rw [← ae_restrict_iff' measurableSet_uIoc, Set.uIoc_of_le hT.le]
+    filter_upwards [hμ.2.2] with t ht; exact (p i).hasFDerivAt.comp_hasDerivAt t ht
+  have hφ_d (i : Fin d) : ∀ᵐ t, t ∈ Set.uIoc 0 T →
+      HasDerivAt (fun s ↦ φ s i) (-G.hamiltonian t (m t) (φ t) i) t := by
+    rw [← ae_restrict_iff' measurableSet_uIoc, Set.uIoc_of_le hT.le]
+    filter_upwards [hφ.2] with t ht; exact (p i).hasFDerivAt.comp_hasDerivAt t ht
+  have hint_H (i : Fin d) :
+      IntervalIntegrable (fun t ↦ μ t i * G.hamiltonian t (m t) (φ t) i) volume 0 T := by
+    convert (((hφ_ac i).intervalIntegrable_of_ae_hasDerivAt (hφ_d i)).continuousOn_mul
+      (hμ_ac i).continuousOn).neg using 1; ext t; dsimp [p]; ring
+  have hint_Q (i : Fin d) : IntervalIntegrable
+      (fun t ↦ (μ t ᵥ* G.relaxedQ t (m t) (ν t)) i * φ t i) volume 0 T :=
+    ((hμ_ac i).intervalIntegrable_of_ae_hasDerivAt (hμ_d i)).mul_continuousOn
+      (hφ_ac i).continuousOn
+  have hcoord (i : Fin d) : μ₀.weights i * φ 0 i - μ T i * φ T i =
+      ∫ t in (0 : ℝ)..T, (μ t i * G.hamiltonian t (m t) (φ t) i -
+        (μ t ᵥ* G.relaxedQ t (m t) (ν t)) i * φ t i) := by
+    have hibp := (hμ_ac i).integral_mul_deriv_eq_deriv_mul_of_ae_hasDerivAt
+      (hφ_ac i) (hμ_d i) (hφ_d i)
+    simp only [Function.comp_apply, p, ContinuousLinearMap.proj_apply, hμ.2.1] at hibp
+    simp_rw [mul_neg, intervalIntegral.integral_neg] at hibp
+    rw [intervalIntegral.integral_sub (hint_H i) (hint_Q i)]; linarith
+  have hint_HQ : IntervalIntegrable (fun t ↦ ∑ i : Fin d,
+      (μ t i * G.hamiltonian t (m t) (φ t) i -
+        (μ t ᵥ* G.relaxedQ t (m t) (ν t)) i * φ t i)) volume 0 T := by
+    convert IntervalIntegrable.sum Finset.univ fun i _ ↦ (hint_H i).sub (hint_Q i) using 1
+    ext t; simp
+  have hint_G := intervalIntegrable_relaxedG_dot G hT hm hμ_cont hν
+  have heq_integrand : (fun t ↦ (∑ i : Fin d, (μ t i * G.hamiltonian t (m t) (φ t) i -
+        (μ t ᵥ* G.relaxedQ t (m t) (ν t)) i * φ t i)) -
+        μ t ⬝ᵥ G.relaxedG t (m t) (ν t)) =
+      fun t ↦ μ t ⬝ᵥ (G.hamiltonian t (m t) (φ t) -
+        (G.relaxedQ t (m t) (ν t) *ᵥ φ t + G.relaxedG t (m t) (ν t))) := by
+    ext t
+    have hvm := Matrix.dotProduct_mulVec (μ t) (G.relaxedQ t (m t) (ν t)) (φ t)
+    simp only [dotProduct, Pi.sub_apply, Pi.add_apply, mul_sub, mul_add,
+      Finset.sum_sub_distrib, Finset.sum_add_distrib] at hvm ⊢
+    linarith
+  refine ⟨heq_integrand ▸ hint_HQ.sub hint_G, ?_⟩
+  have hsum_eq : (⇑μ₀.weights) ⬝ᵥ φ 0 - μ T ⬝ᵥ φ T = ∫ t in (0 : ℝ)..T, ∑ i : Fin d,
+      (μ t i * G.hamiltonian t (m t) (φ t) i -
+        (μ t ᵥ* G.relaxedQ t (m t) (ν t)) i * φ t i) := by
+    rw [show (⇑μ₀.weights) ⬝ᵥ φ 0 - μ T ⬝ᵥ φ T = ∑ i : Fin d, (μ₀.weights i * φ 0 i -
+      μ T i * φ T i) from by simp [dotProduct, Finset.sum_sub_distrib]]
+    simp_rw [hcoord]
+    rw [← intervalIntegral.integral_finsetSum fun i _ ↦ (hint_H i).sub (hint_Q i)]
+  rw [FiniteStateMFG.regretFunctional_def, hsum_eq,
+    ← intervalIntegral.integral_sub hint_HQ hint_G, heq_integrand]
+
+/-- General nonnegativity of the weighted regret functional `J(m, φ, μ, ν) ≥ 0` for any
+continuous simplex-valued curve `m`, Bellman solution `φ`, weakly measurable strategy `ν`, and
+linear Kolmogorov solution `μ`. -/
+theorem regret_nonneg {T : ℝ} {U : Type*} {d : ℕ}
+    [MetricSpace U] [CompactSpace U] [MeasurableSpace U] [Nonempty U] [BorelSpace U] [NeZero d]
+    (G : FiniteStateMFG T U d) (hT : 0 < T) {μ₀ : Convexity.StdSimplex ℝ (Fin d)}
+    {m : ℝ → Convexity.StdSimplex ℝ (Fin d)} (hm : ContinuousOn m (Set.Icc 0 T))
+    {ν : ℝ → Fin d → ProbabilityMeasure U} (hν : IsWeaklyMeasurableStrategy ν)
+    {φ μ : ℝ → Fin d → ℝ} (hφ : G.IsBellmanSolution m φ)
+    (hμ : G.IsLinearKolmogorovSolution μ₀ m ν μ) :
+    0 ≤ G.regretFunctional T μ₀ m φ μ ν := by
+  rw [(regretFunctional_eq_integral_of_continuousOn G hT hm hν hφ hμ).2]
+  refine intervalIntegral.integral_nonneg hT.le fun t ht ↦ Finset.sum_nonneg fun i _ ↦
+    mul_nonneg (G.nonneg_of_isLinearKolmogorovSolution hT hμ ht i)
+      (sub_nonneg.mpr (G.relaxedPayoff_le_hamiltonian ht (m t) (φ t) (ν t) i))
+
 /-- Integrability and integration-by-parts formula expressing `regretFunctional` as the
-`μ`-weighted Hamiltonian optimality gap (`\eqref{equality:int_Q_g_H}`). -/
+`μ`-weighted Hamiltonian optimality gap (`Eq. (24)`). -/
 theorem regretFunctional_eq_integral {T : ℝ} {U : Type*} {d : ℕ}
     [MetricSpace U] [CompactSpace U] [MeasurableSpace U] [Nonempty U] [BorelSpace U] [NeZero d]
     (G : FiniteStateMFG T U d) (hT : 0 < T) {m₀ mT μ₀ : Convexity.StdSimplex ℝ (Fin d)}
@@ -136,69 +227,12 @@ theorem regretFunctional_eq_integral {T : ℝ} {U : Type*} {d : ℕ}
       μ t ⬝ᵥ (G.hamiltonian t (m t) (φ t) -
         (G.relaxedQ t (m t) (η.kernel t) *ᵥ φ t + G.relaxedG t (m t) (η.kernel t))) := by
   obtain ⟨hm, _, hφ, hμ⟩ := (G.isAdmissibleControlTuple_iff hT m₀ mT μ₀ m φ μ η).mp hadm
-  rw [FiniteStateMFG.isKolmogorovSolution_iff] at hm
-  rw [FiniteStateMFG.isBellmanSolution_iff] at hφ
-  rw [FiniteStateMFG.isLinearKolmogorovSolution_iff] at hμ
-  let p : Fin d → (Fin d → ℝ) →L[ℝ] ℝ := fun i ↦ ContinuousLinearMap.proj i
   have hm_w : ContinuousOn (fun t ↦ (⇑(m t).weights : Fin d → ℝ)) (Set.Icc 0 T) := by
-    simpa [Set.uIcc_of_le hT.le] using hm.1.continuousOn
+    simpa [Set.uIcc_of_le hT.le] using ((G.isKolmogorovSolution_iff).mp hm).1.continuousOn
   have hm_cont : ContinuousOn m (Set.Icc 0 T) :=
-    (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin d)).continuousOn_iff.mpr
-      (continuousOn_pi.2 fun i ↦ (p i).continuous.comp_continuousOn hm_w)
-  have hμ_cont : ContinuousOn μ (Set.Icc 0 T) := by
-    simpa [Set.uIcc_of_le hT.le] using hμ.1.continuousOn
-  have hμ_ac (i : Fin d) := (p i).lipschitzWith.comp_absolutelyContinuousOnInterval hμ.1
-  have hφ_ac (i : Fin d) := (p i).lipschitzWith.comp_absolutelyContinuousOnInterval hφ.1
-  have hμ_d (i : Fin d) : ∀ᵐ t, t ∈ Set.uIoc 0 T →
-      HasDerivAt (fun s ↦ μ s i) ((μ t ᵥ* G.relaxedQ t (m t) (η.kernel t)) i) t := by
-    rw [← ae_restrict_iff' measurableSet_uIoc, Set.uIoc_of_le hT.le]
-    filter_upwards [hμ.2.2] with t ht; exact (p i).hasFDerivAt.comp_hasDerivAt t ht
-  have hφ_d (i : Fin d) : ∀ᵐ t, t ∈ Set.uIoc 0 T →
-      HasDerivAt (fun s ↦ φ s i) (-G.hamiltonian t (m t) (φ t) i) t := by
-    rw [← ae_restrict_iff' measurableSet_uIoc, Set.uIoc_of_le hT.le]
-    filter_upwards [hφ.2] with t ht; exact (p i).hasFDerivAt.comp_hasDerivAt t ht
-  have hint_H (i : Fin d) :
-      IntervalIntegrable (fun t ↦ μ t i * G.hamiltonian t (m t) (φ t) i) volume 0 T := by
-    convert (((hφ_ac i).intervalIntegrable_of_ae_hasDerivAt (hφ_d i)).continuousOn_mul
-      (hμ_ac i).continuousOn).neg using 1; ext t; dsimp [p]; ring
-  have hint_Q (i : Fin d) : IntervalIntegrable
-      (fun t ↦ (μ t ᵥ* G.relaxedQ t (m t) (η.kernel t)) i * φ t i) volume 0 T :=
-    ((hμ_ac i).intervalIntegrable_of_ae_hasDerivAt (hμ_d i)).mul_continuousOn
-      (hφ_ac i).continuousOn
-  have hcoord (i : Fin d) : μ₀.weights i * φ 0 i - μ T i * φ T i =
-      ∫ t in (0 : ℝ)..T, (μ t i * G.hamiltonian t (m t) (φ t) i -
-        (μ t ᵥ* G.relaxedQ t (m t) (η.kernel t)) i * φ t i) := by
-    have hibp := (hμ_ac i).integral_mul_deriv_eq_deriv_mul_of_ae_hasDerivAt
-      (hφ_ac i) (hμ_d i) (hφ_d i)
-    simp only [Function.comp_apply, p, ContinuousLinearMap.proj_apply, hμ.2.1] at hibp
-    simp_rw [mul_neg, intervalIntegral.integral_neg] at hibp
-    rw [intervalIntegral.integral_sub (hint_H i) (hint_Q i)]; linarith
-  have hint_HQ : IntervalIntegrable (fun t ↦ ∑ i : Fin d,
-      (μ t i * G.hamiltonian t (m t) (φ t) i -
-        (μ t ᵥ* G.relaxedQ t (m t) (η.kernel t)) i * φ t i)) volume 0 T := by
-    convert IntervalIntegrable.sum Finset.univ fun i _ ↦ (hint_H i).sub (hint_Q i) using 1
-    ext t; simp
-  have hint_G := intervalIntegrable_relaxedG_dot G hT hm_cont hμ_cont η
-  have heq_integrand : (fun t ↦ (∑ i : Fin d, (μ t i * G.hamiltonian t (m t) (φ t) i -
-        (μ t ᵥ* G.relaxedQ t (m t) (η.kernel t)) i * φ t i)) -
-        μ t ⬝ᵥ G.relaxedG t (m t) (η.kernel t)) =
-      fun t ↦ μ t ⬝ᵥ (G.hamiltonian t (m t) (φ t) -
-        (G.relaxedQ t (m t) (η.kernel t) *ᵥ φ t + G.relaxedG t (m t) (η.kernel t))) := by
-    ext t
-    have hvm := Matrix.dotProduct_mulVec (μ t) (G.relaxedQ t (m t) (η.kernel t)) (φ t)
-    simp only [dotProduct, Pi.sub_apply, Pi.add_apply, mul_sub, mul_add,
-      Finset.sum_sub_distrib, Finset.sum_add_distrib] at hvm ⊢
-    linarith
-  refine ⟨heq_integrand ▸ hint_HQ.sub hint_G, ?_⟩
-  have hsum_eq : (⇑μ₀.weights) ⬝ᵥ φ 0 - μ T ⬝ᵥ φ T = ∫ t in (0 : ℝ)..T, ∑ i : Fin d,
-      (μ t i * G.hamiltonian t (m t) (φ t) i -
-        (μ t ᵥ* G.relaxedQ t (m t) (η.kernel t)) i * φ t i) := by
-    rw [show (⇑μ₀.weights) ⬝ᵥ φ 0 - μ T ⬝ᵥ φ T = ∑ i : Fin d, (μ₀.weights i * φ 0 i -
-      μ T i * φ T i) from by simp [dotProduct, Finset.sum_sub_distrib]]
-    simp_rw [hcoord]
-    rw [← intervalIntegral.integral_finsetSum fun i _ ↦ (hint_H i).sub (hint_Q i)]
-  rw [FiniteStateMFG.regretFunctional_def, hsum_eq,
-    ← intervalIntegral.integral_sub hint_HQ hint_G, heq_integrand]
+    (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin d)).continuousOn_iff.mpr hm_w
+  exact regretFunctional_eq_integral_of_continuousOn G hT hm_cont
+    η.isWeaklyMeasurableStrategy_kernel hφ hμ
 
 /-- Every admissible 4-tuple has nonnegative weighted regret `J(m, φ, μ, η) ≥ 0`. -/
 theorem regret_nonneg_of_admissible {T : ℝ} {U : Type*} {d : ℕ}
@@ -207,11 +241,12 @@ theorem regret_nonneg_of_admissible {T : ℝ} {U : Type*} {d : ℕ}
     {m : ℝ → Convexity.StdSimplex ℝ (Fin d)} {φ μ : ℝ → Fin d → ℝ} {η : YoungStrategy T hT U d}
     (hadm : G.IsAdmissibleControlTuple hT m₀ mT μ₀ m φ μ η) :
     0 ≤ G.regretFunctional T μ₀ m φ μ η.kernel := by
-  rw [(regretFunctional_eq_integral G hT hadm).2]
-  rw [FiniteStateMFG.isAdmissibleControlTuple_iff] at hadm
-  refine intervalIntegral.integral_nonneg hT.le fun t ht ↦ Finset.sum_nonneg fun i _ ↦
-    mul_nonneg (G.nonneg_of_isLinearKolmogorovSolution hT hadm.2.2.2 ht i)
-      (sub_nonneg.mpr (G.relaxedPayoff_le_hamiltonian ht (m t) (φ t) (η.kernel t) i))
+  obtain ⟨hm, _, hφ, hμ⟩ := (G.isAdmissibleControlTuple_iff hT m₀ mT μ₀ m φ μ η).mp hadm
+  have hm_w : ContinuousOn (fun t ↦ (⇑(m t).weights : Fin d → ℝ)) (Set.Icc 0 T) := by
+    simpa [Set.uIcc_of_le hT.le] using ((G.isKolmogorovSolution_iff).mp hm).1.continuousOn
+  have hm_cont : ContinuousOn m (Set.Icc 0 T) :=
+    (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin d)).continuousOn_iff.mpr hm_w
+  exact regret_nonneg G hT hm_cont η.isWeaklyMeasurableStrategy_kernel hφ hμ
 
 /-- Every classical planning solution achieves zero weighted regret `J(m, φ, μ, η) = 0`. -/
 theorem regret_eq_zero_of_isClassicalSolutionWith {T : ℝ} {U : Type*} {d : ℕ}
@@ -221,12 +256,13 @@ theorem regret_eq_zero_of_isClassicalSolutionWith {T : ℝ} {U : Type*} {d : ℕ
     (hsol : G.IsClassicalSolutionWith hT m₀ mT η m φ)
     (hμ : G.IsLinearKolmogorovSolution μ₀ m η.kernel μ) :
     G.regretFunctional T μ₀ m φ μ η.kernel = 0 := by
+  have hsol' := (G.isClassicalSolutionWith_iff hT m₀ mT η m φ).mp hsol
   have hadm : G.IsAdmissibleControlTuple hT m₀ mT μ₀ m φ μ η :=
     (G.isAdmissibleControlTuple_iff hT m₀ mT μ₀ m φ μ η).2
-      ⟨hsol.1, hsol.2.1, hsol.2.2.1, hμ⟩
+      ⟨hsol'.1, hsol'.2.1, hsol'.2.2.1, hμ⟩
   rw [(regretFunctional_eq_integral G hT hadm).2, intervalIntegral.integral_of_le hT.le]
   refine integral_eq_zero_of_ae ?_
-  filter_upwards [hsol.2.2.2] with t hopt
+  filter_upwards [hsol'.2.2.2] with t hopt
   rw [FiniteStateMFG.isOptimalControl_iff] at hopt
   simp [hopt]
 
@@ -355,7 +391,9 @@ theorem isClassicalSolution_ofWeaklyMeasurable_iff (G : FiniteStateMFG T U d) (h
         ∀ᵐ t ∂(volume.restrict (Set.Ioc (0 : ℝ) T)), G.IsOptimalControl t (m t) (φ t) (ν t) := by
   have hae := kernel_ae_eq_of_weaklyMeasurable (T := T) (U := U) (d := d) hT hν
   rw [FiniteStateMFG.isClassicalSolution_iff_exists_with]
-  refine exists₂_congr fun m φ ↦ ⟨?_, ?_⟩
+  refine exists₂_congr fun m φ ↦ ?_
+  rw [FiniteStateMFG.isClassicalSolutionWith_iff]
+  refine ⟨?_, ?_⟩
   · rintro ⟨hm, hmT, hφ, hopt⟩
     refine ⟨(G.isKolmogorovSolution_ofWeaklyMeasurable_iff hT m₀ hν m).mp hm, hmT, hφ, ?_⟩
     filter_upwards [hopt, hae] with t ht hkt
@@ -383,15 +421,15 @@ theorem isReachable_iff_exists_weaklyMeasurable (G : FiniteStateMFG T U d) (hT :
 
 end CanonicalReduction
 
-/-! ### 3. Equivalent Optimal Control Reformulation (`Theorem \ref{th:equivalent}`) -/
+/-! ### 3. Equivalent Optimal Control Reformulation (Theorem 5.1) -/
 
 section EquivalentControl
 
 variable {T : ℝ} {U : Type*} {d : ℕ}
   [MetricSpace U] [CompactSpace U] [MeasurableSpace U] [Nonempty U] [BorelSpace U] [NeZero d]
 
-/-- Forward implication of Theorem `\ref{th:equivalent}`: every classical planning solution
-lifts to an optimal control tuple with zero weighted regret. -/
+/-- Forward implication of Theorem 5.1: every classical planning solution lifts to an optimal
+control tuple with zero weighted regret. -/
 theorem isOptimalControlTuple_of_isClassicalSolution (G : FiniteStateMFG T U d) (hT : 0 < T)
     {m₀ mT μ₀ : Convexity.StdSimplex ℝ (Fin d)} {η : YoungStrategy T hT U d}
     (hsol : G.IsClassicalSolution hT m₀ mT η) :
@@ -399,22 +437,24 @@ theorem isOptimalControlTuple_of_isClassicalSolution (G : FiniteStateMFG T U d) 
       G.IsOptimalControlTuple hT m₀ mT μ₀ m φ μ η ∧
         G.regretFunctional T μ₀ m φ μ η.kernel = 0 := by
   obtain ⟨m, φ, hwith⟩ := (G.isClassicalSolution_iff_exists_with hT m₀ mT η).mp hsol
+  have hwith' := (G.isClassicalSolutionWith_iff hT m₀ mT η m φ).mp hwith
   have hm_c : ContinuousOn m (Set.Icc 0 T) := by
     have hm_w : ContinuousOn (fun t ↦ (⇑(m t).weights : Fin d → ℝ)) (Set.Icc 0 T) := by
-      simpa [Set.uIcc_of_le hT.le] using hwith.1.1.continuousOn
+      simpa [Set.uIcc_of_le hT.le] using ((G.isKolmogorovSolution_iff).mp hwith'.1).1.continuousOn
     exact (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin d)).continuousOn_iff.mpr hm_w
   let μ := G.linearKolmogorovSol hT μ₀ m hm_c η.kernel η.isWeaklyMeasurableStrategy_kernel
   have hμ : G.IsLinearKolmogorovSolution μ₀ m η.kernel μ :=
     G.isLinearKolmogorovSolution_linearKolmogorovSol hT μ₀ m hm_c η.kernel
       η.isWeaklyMeasurableStrategy_kernel
   have hzero := G.regret_eq_zero_of_isClassicalSolutionWith hT hwith hμ
-  refine ⟨m, φ, μ, ⟨(G.isAdmissibleControlTuple_iff hT m₀ mT μ₀ m φ μ η).2
-    ⟨hwith.1, hwith.2.1, hwith.2.2.1, hμ⟩, fun m' φ' μ' η' hadm' ↦ ?_⟩, hzero⟩
+  refine ⟨m, φ, μ, (G.isOptimalControlTuple_iff hT m₀ mT μ₀ m φ μ η).2
+    ⟨(G.isAdmissibleControlTuple_iff hT m₀ mT μ₀ m φ μ η).2
+      ⟨hwith'.1, hwith'.2.1, hwith'.2.2.1, hμ⟩, fun m' φ' μ' η' hadm' ↦ ?_⟩, hzero⟩
   rw [hzero]
   exact G.regret_nonneg_of_admissible hT hadm'
 
-/-- Backward implication of Theorem `\ref{th:equivalent}`: any admissible control tuple with
-zero weighted regret induces a classical planning solution when `μ₀` is strictly positive. -/
+/-- Backward implication of Theorem 5.1: any admissible control tuple with zero weighted regret
+induces a classical planning solution when `μ₀` is strictly positive. -/
 theorem isClassicalSolutionWith_of_admissible_regret_eq_zero (G : FiniteStateMFG T U d)
     (hT : 0 < T) {m₀ mT μ₀ : Convexity.StdSimplex ℝ (Fin d)} (hμ₀ : IsStrictlyPositive μ₀)
     {m : ℝ → Convexity.StdSimplex ℝ (Fin d)} {φ μ : ℝ → Fin d → ℝ} {η : YoungStrategy T hT U d}
@@ -434,6 +474,7 @@ theorem isClassicalSolutionWith_of_admissible_regret_eq_zero (G : FiniteStateMFG
         (sub_nonneg.mpr (G.relaxedPayoff_le_hamiltonian ht_Icc (m t) (φ t) (η.kernel t) i))
   have hae_zero : F =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) T)] 0 :=
     (intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae hT.le hF_nn hint).mp heq.symm
+  rw [FiniteStateMFG.isClassicalSolutionWith_iff]
   refine ⟨hm, hmT, hφ, ?_⟩
   filter_upwards [ae_restrict_mem measurableSet_Ioc, hae_zero] with t ht hFt
   have ht_Icc : t ∈ Set.Icc (0 : ℝ) T := Set.Ioc_subset_Icc_self ht
@@ -451,7 +492,7 @@ theorem isClassicalSolutionWith_of_admissible_regret_eq_zero (G : FiniteStateMFG
   have hi := (mul_eq_zero.mp (hzero_each i (Finset.mem_univ i))).resolve_left hpos.ne'
   exact (sub_eq_zero.mp hi).symm
 
-/-- **Theorem `\ref{th:equivalent}` (`§5`):** for any `μ₀ ∈ Σ^d` with strictly positive
+/-- **Theorem 5.1 (`§5`):** for any `μ₀ ∈ Σ^d` with strictly positive
 coordinates, `η` is a classical planning solution if and only if it extends to an optimal
 control tuple `(m, φ, μ, η)` minimizing `J` with `J(m, φ, μ, η) = 0`. -/
 theorem isClassicalSolution_iff_exists_isOptimalControlTuple
@@ -464,13 +505,15 @@ theorem isClassicalSolution_iff_exists_isOptimalControlTuple
   constructor
   · exact G.isOptimalControlTuple_of_isClassicalSolution hT
   · rintro ⟨m, φ, μ, hopt, hzero⟩
-    exact ⟨m, φ, G.isClassicalSolutionWith_of_admissible_regret_eq_zero hT hμ₀ hopt.1 hzero⟩
+    have hadm := ((G.isOptimalControlTuple_iff hT m₀ mT μ₀ m φ μ η).mp hopt).1
+    exact (G.isClassicalSolution_iff_exists_with hT m₀ mT η).2
+      ⟨m, φ, G.isClassicalSolutionWith_of_admissible_regret_eq_zero hT hμ₀ hadm hzero⟩
 
 end EquivalentControl
 
 end FiniteStateMFG
 
-/-! ### 4. Counterexample for Non-Positive `μ₀` (`Remark \ref{rem:nonzero}`) -/
+/-! ### 4. Counterexample for Non-Positive `μ₀` (Remark 5.3) -/
 
 section RemarkNonzero
 
@@ -574,10 +617,10 @@ private theorem remNonzeroGame_hamiltonian (t : ℝ) (m : Convexity.StdSimplex �
       (le_ciSup hbd (⟨1, zero_le_one, le_rfl⟩ : remNonzeroU))
   · dsimp only; simp [remNonzeroQ, remNonzeroG]
 
-/-- **Remark `\ref{rem:nonzero}` (`§5`):** the strict positivity hypothesis `IsStrictlyPositive μ₀`
-is essential for Theorem `\ref{th:equivalent}`: even when `(C1)–(C4)` hold and `m₀` is strictly
-positive, taking `μ₀ = (0, 1)` yields a zero-regret optimal control tuple whose strategy fails to
-be a classical planning solution. -/
+/-- **Remark 5.3 (`§5`):** the strict positivity hypothesis `IsStrictlyPositive μ₀` is essential
+for Theorem 5.1: even when `(C1)–(C4)` hold and `m₀` is strictly positive, taking `μ₀ = (0, 1)`
+yields a zero-regret optimal control tuple whose strategy fails to be a classical planning
+solution. -/
 theorem not_th_equivalent_without_isStrictlyPositive :
     ∃ (T : ℝ) (hT : 0 < T) (U : Type) (_ : MetricSpace U) (_ : CompactSpace U) (_ : Nonempty U)
       (_ : MeasurableSpace U) (_ : BorelSpace U) (d : ℕ) (_ : NeZero d)
@@ -621,7 +664,9 @@ theorem not_th_equivalent_without_isStrictlyPositive :
       ext j; simp [Matrix.vecMul, dotProduct, FiniteStateMFG.relaxedQ_apply, remNonzeroQ]
     simpa [μ, hvec] using hasDerivAt_const t (⇑remNonzeroMu0.weights : Fin 2 → ℝ)
   have hadm : remNonzeroGame.IsAdmissibleControlTuple zero_lt_one remNonzeroM0 remNonzeroM0
-      remNonzeroMu0 m φ μ remNonzeroEta0 := ⟨hm, rfl, hφ, hμ⟩
+      remNonzeroMu0 m φ μ remNonzeroEta0 :=
+    (remNonzeroGame.isAdmissibleControlTuple_iff zero_lt_one remNonzeroM0 remNonzeroM0
+      remNonzeroMu0 m φ μ remNonzeroEta0).2 ⟨hm, rfl, hφ, hμ⟩
   have hzero : remNonzeroGame.regretFunctional 1 remNonzeroMu0 m φ μ remNonzeroEta0.kernel = 0 := by
     rw [FiniteStateMFG.regretFunctional_def]
     have h0 : (⇑remNonzeroMu0.weights) ⬝ᵥ φ 0 = 0 := by
@@ -639,14 +684,18 @@ theorem not_th_equivalent_without_isStrictlyPositive :
     rw [h0, h1, hint]; norm_num
   refine ⟨1, zero_lt_one, remNonzeroU, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, 2, inferInstance, remNonzeroGame, remNonzeroM0, remNonzeroM0, remNonzeroMu0,
-    ⟨remNonzeroEta0, m, hm, rfl⟩, ?_, m, φ, μ, remNonzeroEta0,
-    ⟨hadm, fun _ _ _ _ hadm' ↦ by
-      rw [hzero]; exact remNonzeroGame.regret_nonneg_of_admissible zero_lt_one hadm'⟩,
+    (remNonzeroGame.isReachable_iff zero_lt_one remNonzeroM0 remNonzeroM0).2
+      ⟨remNonzeroEta0, m, hm, rfl⟩,
+    ?_, m, φ, μ, remNonzeroEta0,
+    (remNonzeroGame.isOptimalControlTuple_iff zero_lt_one remNonzeroM0 remNonzeroM0
+      remNonzeroMu0 m φ μ remNonzeroEta0).2 ⟨hadm, fun _ _ _ _ hadm' ↦ by
+        rw [hzero]; exact remNonzeroGame.regret_nonneg_of_admissible zero_lt_one hadm'⟩,
     hzero, ?_⟩
   · intro hpos
     have h0 := (isStrictlyPositive_iff.mp hpos) 0
     simp [remNonzeroMu0] at h0
-  · rintro ⟨m', φ', _, _, _, hopt⟩
+  · rw [FiniteStateMFG.isClassicalSolution_iff]
+    rintro ⟨m', φ', _, _, _, hopt⟩
     have hae : ∀ᵐ t ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)),
         (remNonzeroEta0.kernel t 0 : Measure remNonzeroU) =
           Measure.dirac (⟨0, le_rfl, zero_le_one⟩ : remNonzeroU) ∧
@@ -664,7 +713,7 @@ theorem not_th_equivalent_without_isStrictlyPositive :
 
 end RemarkNonzero
 
-/-! ### 5. Bounded Regret Minimizers and `Theorem \ref{th:link_minimal_regret}` (`§6`) -/
+/-! ### 5. Bounded Regret Minimizers and Theorem 6.2 (`§6`) -/
 
 namespace FiniteStateMFG
 
@@ -674,7 +723,7 @@ variable {T : ℝ} {U : Type*} {d : ℕ}
   [MetricSpace U] [CompactSpace U] [MeasurableSpace U] [Nonempty U] [BorelSpace U] [NeZero d]
 
 /-- For every reachability problem `(C4)` and terminal bound `α ≥ 0`, the `α`-bounded optimal
-control problem admits a minimizer (`§6`, proof of Theorem `\ref{th:link_minimal_regret}`). -/
+control problem admits a minimizer (`§6`, proof of Theorem 6.2). -/
 theorem exists_isBoundedOptimalControlTuple (G : FiniteStateMFG T U d) (hT : 0 < T)
     (m₀ mT μ₀ : Convexity.StdSimplex ℝ (Fin d)) (hreach : G.IsReachable hT m₀ mT)
     {α : ℝ} (hα : 0 ≤ α) :
@@ -692,8 +741,10 @@ theorem exists_isBoundedOptimalControlTuple (G : FiniteStateMFG T U d) (hT : 0 <
     exact ⟨(η₀, 0), hT_eq, by simpa using hα⟩
   obtain ⟨⟨η, φT⟩, hmem, hmin⟩ :=
     hS_comp.exists_isMinOn hS_ne (G.continuous_regretAt hT m₀ μ₀).continuousOn
-  refine ⟨G.kolmogorovAt hT m₀ η, G.bellmanAt hT m₀ η φT, G.linearKolmogorovAt hT m₀ μ₀ η, η,
-    G.isAdmissibleControlTuple_at hT m₀ mT μ₀ η hmem.1 φT, ?_, fun m' φ' μ' η' hadm' hφ' ↦ ?_⟩
+  refine ⟨G.kolmogorovAt hT m₀ η, G.bellmanAt hT m₀ η φT, G.linearKolmogorovAt hT m₀ μ₀ η, η, ?_⟩
+  rw [FiniteStateMFG.isBoundedOptimalControlTuple_iff]
+  refine ⟨G.isAdmissibleControlTuple_at hT m₀ mT μ₀ η hmem.1 φT, ?_,
+    fun m' φ' μ' η' hadm' hφ' ↦ ?_⟩
   · simpa [bellmanAt_terminal] using hmem.2
   · obtain ⟨_, hmT', _, _, hJ'⟩ :=
       G.eqOn_and_regretAt_of_isAdmissibleControlTuple hT hadm'
@@ -733,7 +784,7 @@ private lemma youngStrategy_exists_subseq_tendsto (hT : 0 < T)
   exact ⟨γ, s, hs_mono,
     (tendsto_iff_strategyDist_tendsto (fun l ↦ (hψ_norm l).le) hψ_dense).mpr hlim_dist⟩
 
-/-- **Theorem `\ref{th:link_minimal_regret}`(1) (`§6`):** under `(C1)–(C4)`, the set `μ₀-𝐌𝐑`
+/-- **Theorem 6.2(1) (`§6`):** under `(C1)–(C4)`, the set `μ₀-𝐌𝐑`
 of `μ₀`-minimal regret solutions is nonempty. -/
 theorem minimalRegretSolutionSet_nonempty (G : FiniteStateMFG T U d) (hT : 0 < T)
     (m₀ mT μ₀ : Convexity.StdSimplex ℝ (Fin d)) (hreach : G.IsReachable hT m₀ mT) :
@@ -747,12 +798,14 @@ theorem minimalRegretSolutionSet_nonempty (G : FiniteStateMFG T U d) (hT : 0 < T
       G.IsBoundedOptimalControlTuple hT m₀ mT μ₀ (n : ℝ) (m n) (φ n) (μ n) (η n) :=
     (hstep n).choose_spec.choose_spec.choose_spec.choose_spec
   obtain ⟨γ, s, hs_mono, hs_lim⟩ := youngStrategy_exists_subseq_tendsto hT η
-  refine ⟨γ, fun k ↦ (s k : ℝ), m ∘ s, φ ∘ s, μ ∘ s, η ∘ s, fun k ↦ hopt (s k), ?_, ?_, hs_lim⟩
+  refine ⟨γ, (G.mem_minimalRegretSolutionSet_iff hT m₀ mT μ₀ γ).2
+    ((G.isMinimalRegretSolution_iff hT m₀ mT μ₀ γ).2
+      ⟨fun k ↦ (s k : ℝ), m ∘ s, φ ∘ s, μ ∘ s, η ∘ s, fun k ↦ hopt (s k), ?_, ?_, hs_lim⟩)⟩
   · intro a b hab; exact Nat.cast_lt.mpr (hs_mono hab)
   · exact tendsto_natCast_atTop_atTop.comp hs_mono.tendsto_atTop
 
 omit [NeZero d] in
-/-- **Theorem `\ref{th:link_minimal_regret}`(2) (`§6`):** the set `μ₀-𝐌𝐑` of `μ₀`-minimal
+/-- **Theorem 6.2(2) (`§6`):** the set `μ₀-𝐌𝐑` of `μ₀`-minimal
 regret solutions is closed in `YoungStrategy`. -/
 theorem isClosed_minimalRegretSolutionSet (G : FiniteStateMFG T U d) (hT : 0 < T)
     (m₀ mT μ₀ : Convexity.StdSimplex ℝ (Fin d)) :
@@ -776,7 +829,9 @@ theorem isClosed_minimalRegretSolutionSet (G : FiniteStateMFG T U d) (hT : 0 < T
       (φ' μ' : ℝ → Fin d → ℝ) (η' : YoungStrategy T hT U d),
       G.IsBoundedOptimalControlTuple hT m₀ mT μ₀ α' m' φ' μ' η' ∧
         B ≤ α' ∧ strategyDist ψ η' (γSeq k) < (2 : ℝ)⁻¹ ^ (k + 1) := by
-    obtain ⟨αk, mk, φk, μk, ηk, hoptk, _, hαk, hηk⟩ := hγSeq_mem k
+    have hk_mem := (G.isMinimalRegretSolution_iff hT m₀ mT μ₀ (γSeq k)).mp
+      ((G.mem_minimalRegretSolutionSet_iff hT m₀ mT μ₀ (γSeq k)).mp (hγSeq_mem k))
+    obtain ⟨αk, mk, φk, μk, ηk, hoptk, _, hαk, hηk⟩ := hk_mem
     have hd := (tendsto_iff_strategyDist_tendsto (fun l ↦ (hψ_norm l).le) hψ_dense).mp hηk
     have hev1 : ∀ᶠ n in atTop, B ≤ αk n := hαk (Filter.mem_atTop B)
     have hev2 : ∀ᶠ n in atTop, strategyDist ψ (ηk n) (γSeq k) < (2 : ℝ)⁻¹ ^ (k + 1) :=
@@ -827,37 +882,43 @@ theorem isClosed_minimalRegretSolutionSet (G : FiniteStateMFG T U d) (hT : 0 < T
       _ ≤ (2 : ℝ)⁻¹ ^ (k + 1) + (2 : ℝ)⁻¹ ^ (k + 1) :=
           add_le_add (hseq_prop k).2.2.le (hγSeq_dist k).le
       _ = (2 : ℝ)⁻¹ ^ k := by rw [pow_succ]; ring
+  rw [FiniteStateMFG.mem_minimalRegretSolutionSet_iff,
+    FiniteStateMFG.isMinimalRegretSolution_iff]
   exact ⟨fun k ↦ (seq k).1, fun k ↦ (seq k).2.1, fun k ↦ (seq k).2.2.1, fun k ↦ (seq k).2.2.2.1,
     fun k ↦ (seq k).2.2.2.2, fun k ↦ (hseq_prop k).1, hα_mono, hα_top,
     (tendsto_iff_strategyDist_tendsto (fun l ↦ (hψ_norm l).le) hψ_dense).mpr hdist_lim⟩
 
 /-- Every classical planning solution is a `μ₀`-minimal regret solution
-(`\eqref{inclusion:class_generalized}`). -/
+(Eq. (27)). -/
 theorem classicalSolutionSet_subset_minimalRegret (G : FiniteStateMFG T U d)
     (hT : 0 < T) (m₀ mT μ₀ : Convexity.StdSimplex ℝ (Fin d)) :
     G.classicalSolutionSet hT m₀ mT ⊆ G.minimalRegretSolutionSet hT m₀ mT μ₀ := by
   intro η hη
   rw [FiniteStateMFG.mem_classicalSolutionSet_iff] at hη
   obtain ⟨m, φ, hwith⟩ := (G.isClassicalSolution_iff_exists_with hT m₀ mT η).mp hη
+  have hwith' := (G.isClassicalSolutionWith_iff hT m₀ mT η m φ).mp hwith
   have hm_c : ContinuousOn m (Set.Icc 0 T) := by
     have hm_w : ContinuousOn (fun t ↦ (⇑(m t).weights : Fin d → ℝ)) (Set.Icc 0 T) := by
-      simpa [Set.uIcc_of_le hT.le] using hwith.1.1.continuousOn
+      simpa [Set.uIcc_of_le hT.le] using ((G.isKolmogorovSolution_iff).mp hwith'.1).1.continuousOn
     exact (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin d)).continuousOn_iff.mpr hm_w
   let μ := G.linearKolmogorovSol hT μ₀ m hm_c η.kernel η.isWeaklyMeasurableStrategy_kernel
   have hμ : G.IsLinearKolmogorovSolution μ₀ m η.kernel μ :=
     G.isLinearKolmogorovSolution_linearKolmogorovSol hT μ₀ m hm_c η.kernel
       η.isWeaklyMeasurableStrategy_kernel
   have hadm : G.IsAdmissibleControlTuple hT m₀ mT μ₀ m φ μ η :=
-    (G.isAdmissibleControlTuple_iff hT m₀ mT μ₀ m φ μ η).2 ⟨hwith.1, hwith.2.1, hwith.2.2.1, hμ⟩
+    (G.isAdmissibleControlTuple_iff hT m₀ mT μ₀ m φ μ η).2 ⟨hwith'.1, hwith'.2.1, hwith'.2.2.1, hμ⟩
   have hzero := G.regret_eq_zero_of_isClassicalSolutionWith hT hwith hμ
+  rw [FiniteStateMFG.mem_minimalRegretSolutionSet_iff,
+    FiniteStateMFG.isMinimalRegretSolution_iff]
   refine ⟨fun n : ℕ ↦ (n : ℝ) + ‖φ T‖, fun _ ↦ m, fun _ ↦ φ, fun _ ↦ μ, fun _ ↦ η,
-    fun n ↦ ⟨hadm, le_add_of_nonneg_left (Nat.cast_nonneg n), fun _ _ _ _ hadm' _ ↦ ?_⟩,
+    fun n ↦ (G.isBoundedOptimalControlTuple_iff hT m₀ mT μ₀ _ m φ μ η).2
+      ⟨hadm, le_add_of_nonneg_left (Nat.cast_nonneg n), fun _ _ _ _ hadm' _ ↦ ?_⟩,
     fun a b hab ↦ add_lt_add_of_lt_of_le (Nat.cast_lt (α := ℝ).mpr hab) le_rfl,
     (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds), tendsto_const_nhds⟩
   rw [hzero]
   exact G.regret_nonneg_of_admissible hT hadm'
 
-/-- **Theorem `\ref{th:link_minimal_regret}`(3) (`§6`):** whenever `μ₀` has strictly positive
+/-- **Theorem 6.2(3) (`§6`):** whenever `μ₀` has strictly positive
 coordinates and the classical solution set `𝐂` is nonempty, `cl(𝐂) = μ₀-𝐌𝐑`. -/
 theorem closure_classicalSolutionSet_eq_minimalRegret (G : FiniteStateMFG T U d)
     (hT : 0 < T) {m₀ mT μ₀ : Convexity.StdSimplex ℝ (Fin d)} (hμ₀ : IsStrictlyPositive μ₀)
@@ -867,24 +928,32 @@ theorem closure_classicalSolutionSet_eq_minimalRegret (G : FiniteStateMFG T U d)
   · exact closure_minimal (G.classicalSolutionSet_subset_minimalRegret hT m₀ mT μ₀)
       (G.isClosed_minimalRegretSolutionSet hT m₀ mT μ₀)
   · intro γ hγ
-    rw [FiniteStateMFG.mem_minimalRegretSolutionSet_iff] at hγ
+    rw [FiniteStateMFG.mem_minimalRegretSolutionSet_iff,
+      FiniteStateMFG.isMinimalRegretSolution_iff] at hγ
     obtain ⟨α, m, φ, μ, η, hopt, _, hα_top, hη_lim⟩ := hγ
     obtain ⟨ηStar, hηStar⟩ := hne
     obtain ⟨mStar, φStar, μStar, hoptStar, hzeroStar⟩ :=
-      G.isOptimalControlTuple_of_isClassicalSolution hT (μ₀ := μ₀) hηStar
+      G.isOptimalControlTuple_of_isClassicalSolution hT (μ₀ := μ₀)
+        ((G.mem_classicalSolutionSet_iff hT m₀ mT ηStar).mp hηStar)
+    have hoptStar' := (G.isOptimalControlTuple_iff hT m₀ mT μ₀ mStar φStar μStar ηStar).mp hoptStar
     have hev_bound : ∀ᶠ n in atTop, ‖φStar T‖ ≤ α n :=
       hα_top (Filter.mem_atTop ‖φStar T‖)
     have hev_mem : ∀ᶠ n in atTop, η n ∈ G.classicalSolutionSet hT m₀ mT := by
       filter_upwards [hev_bound] with n hn
-      have hmin_n := (hopt n).2.2 mStar φStar μStar ηStar hoptStar.1 hn
-      have hnn_n := G.regret_nonneg_of_admissible hT (hopt n).1
+      have hoptn :=
+        (G.isBoundedOptimalControlTuple_iff hT m₀ mT μ₀ (α n) (m n) (φ n) (μ n) (η n)).mp
+          (hopt n)
+      have hmin_n := hoptn.2.2 mStar φStar μStar ηStar hoptStar'.1 hn
+      have hnn_n := G.regret_nonneg_of_admissible hT hoptn.1
       have hzero_n : G.regretFunctional T μ₀ (m n) (φ n) (μ n) (η n).kernel = 0 :=
         le_antisymm (hmin_n.trans_eq hzeroStar) hnn_n
+      rw [FiniteStateMFG.mem_classicalSolutionSet_iff,
+        FiniteStateMFG.isClassicalSolution_iff_exists_with]
       exact ⟨m n, φ n,
-        G.isClassicalSolutionWith_of_admissible_regret_eq_zero hT hμ₀ (hopt n).1 hzero_n⟩
+        G.isClassicalSolutionWith_of_admissible_regret_eq_zero hT hμ₀ hoptn.1 hzero_n⟩
     exact mem_closure_of_tendsto hη_lim hev_mem
 
-/-- **Theorem `\ref{th:link_minimal_regret}` (`§6`):** bundled statement combining all three
+/-- **Theorem 6.2 (`§6`):** bundled statement combining all three
 properties of `μ₀-𝐌𝐑`: nonemptiness under `(C4)`, closedness, and `cl(𝐂) = μ₀-𝐌𝐑` when `𝐂 ≠ ∅`. -/
 theorem link_minimal_regret (G : FiniteStateMFG T U d) (hT : 0 < T)
     {m₀ mT μ₀ : Convexity.StdSimplex ℝ (Fin d)} (hμ₀ : IsStrictlyPositive μ₀)

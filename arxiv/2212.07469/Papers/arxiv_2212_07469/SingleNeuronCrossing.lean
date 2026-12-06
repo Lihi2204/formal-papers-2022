@@ -32,9 +32,9 @@ initial crossing-gap lower bound for the single-neuron objective $f(x, y) = \ell
 ## Source correspondence
 
 `main_neurips.tex` (`arXiv:2212.07469v1`, Section C.2):
-- `\label{lemma:crossing}`: `gd_crossing_dichotomy`, `singleNeuron_crossing`,
+- `Lemma 7`: `gd_crossing_dichotomy`, `singleNeuron_crossing`,
   `gd_crossing_time_or_limit`.
-- `\label{lem:initial_gap}`: `gdY_sq_succ_ge`, `singleNeuron_initial_gap`.
+- `Lemma 8`: `gdY_sq_succ_ge`, `singleNeuron_initial_gap`.
 
 ## Formalization Notes
 
@@ -88,7 +88,7 @@ theorem gd_crossing_dichotomy {ℓ : ℝ → ℝ} [IsSingleNeuronLoss ℓ] {η x
     set y := gdY ℓ η x₀ y₀ t
     have hx_ne : x ≠ 0 := hne t
     have hy_pos : 0 < y := (hprop t).1
-    have hy_le0 : y ≤ y₀ := hy_anti (Nat.zero_le t)
+    have hy_le0 : y ≤ y₀ := by simpa [y] using hy_anti (Nat.zero_le t)
     have hy_ge_inf : y_inf ≤ y :=
       le_of_tendsto hy_tend ((eventually_ge_atTop t).mono fun _ hm ↦ hy_anti hm)
     have hxy_ne : x * y ≠ 0 := mul_ne_zero hx_ne hy_pos.ne'
@@ -124,8 +124,8 @@ theorem gd_crossing_dichotomy {ℓ : ℝ → ℝ} [IsSingleNeuronLoss ℓ] {η x
       linarith
     have hx_succ_eq : gdX ℓ η x₀ y₀ (t + 1) =
         (1 - η * (deriv ℓ (x * y) / (x * y)) * y ^ 2) * x := by
-      change gdStepX ℓ η x y = _
-      rw [gdStepX_def]
+      rw [gdX_succ, gdStepX_def]
+      change x - η * deriv ℓ (x * y) * y = _
       field_simp [hx_ne, hy_pos.ne']
     have hfac_gt : 1 < |1 - η * (deriv ℓ (x * y) / (x * y)) * y ^ 2| := by
       rw [abs_of_neg (by linarith)]
@@ -251,8 +251,7 @@ theorem gdY_sq_succ_ge {ℓ : ℝ → ℝ} [IsSingleNeuronLoss ℓ] {β : WithTo
       _ = s ^ 2 := by rw [← sq, sq_abs]
   have hsq : gdY ℓ η x₀ y₀ (t + 1) ^ 2 =
       y ^ 2 - 2 * η * (deriv ℓ s * s) + η ^ 2 * deriv ℓ s ^ 2 * x ^ 2 := by
-    change gdStepY ℓ η x y ^ 2 = _
-    rw [gdStepY_def]
+    rw [gdY_succ, gdStepY_def]
     dsimp [s]
     ring
   rw [hsq]

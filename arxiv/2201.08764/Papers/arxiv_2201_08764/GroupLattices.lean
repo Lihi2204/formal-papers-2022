@@ -23,7 +23,7 @@ public import Mathlib.Order.Sublattice
 # Group Lattices, Semilinear Automorphisms, and Projective Semilinear Representations
 
 This module formalizes Section 1 ("Group lattices") of P. G. Romeo and Alanka Thomas,
-*Group lattices over division rings* (`arXiv:2201.08764`), under standard Lean axioms.
+*Group lattices over division rings* (`arXiv:2201.08764v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,30 +45,30 @@ This module formalizes Section 1 ("Group lattices") of P. G. Romeo and Alanka Th
 
 ## Source correspondence
 
--  (Definition 1, lines 56–66): `IsGroupLattice`, `GroupLatticeAction`,
+- Definition 1 (lines 56–66): `IsGroupLattice`, `GroupLatticeAction`,
   `GroupSublattice`, `GroupLatticeEquiv`.
 - Example 1 & `LN(G)` (lines 68–71): `conjSubgroupLatticeAction`, `normalSubgroupSublattice`,
   `conjSubgroupLatticeAction_smul_eq_self`.
 - Example 2 (lines 72–74): `powerSetGroupLatticeAction`.
 - Definition 2 & $\mathrm{SGL}(V)$, $\mathrm{GL}(V)$ (lines 76–88): `SemilinearTrans`,
   `SemilinearAut`, `linearAutSubgroup`, `linearEquivMulEquivLinearAut`.
--  & equivalence (lines 89–98): `SemilinearProjectiveRep`,
+- Definition 3, Definition 4 & equivalence (lines 89–98): `SemilinearProjectiveRep`,
   `SemilinearProjectiveRep.IsSemilinearRep`, `SemilinearProjectiveRep.IsProjectiveLinear`,
   `SemilinearProjectiveRep.IsLinearRep`, `SemilinearProjectiveRep.Equiv`.
--  (Example 3, lines 100–104): `SemilinearProjectiveRep.submoduleLatticeAction`,
+- Example 3 (lines 100–104): `SemilinearProjectiveRep.submoduleLatticeAction`,
   `IsSemilinearProjectiveGLattice`, `IsProjectiveLinearGLattice`, `IsSemilinearGLattice`,
   `IsLinearGLattice`.
--  (Theorem 1, lines 105–110): `latticeAutMulEquivOrderIso`,
+- Theorem 1 (lines 105–110): `latticeAutMulEquivOrderIso`,
   `GroupLatticeAction.ofAutHom`, `GroupLatticeAction.toAutHom`, `groupLatticeActionEquivAutHom`.
 
 ## Formalization Notes
 
-None in Section 1. Note that  does not require $\rho(1) = 1$; `exists_oneFactor`
+None in Section 1. Note that Definition 3 does not require $\rho(1) = 1$; `exists_oneFactor`
 shows $\rho(1)$ is always a $K^\times$-multiple of $1$, so `ρ.submoduleLatticeAction` satisfies
 `1 • W = W` unconditionally and $\rho$ is equivalent to `ρ.normalize` with `ρ.normalize 1 = 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08764
 
@@ -153,7 +153,7 @@ def ofOrderAction (smul : G → L → L)
 
 @[simp, grind =] theorem ofOrderAction_smul (smul : G → L → L) (mul_smul) (one_smul)
     (le_iff_smul_le) (g : G) (m : L) :
-    (ofOrderAction smul mul_smul one_smul le_iff_smul_le).smul g m = smul g m := rfl
+    (ofOrderAction smul mul_smul one_smul le_iff_smul_le).smul g m = smul g m := by rfl
 
 /-- Smart constructor building a `GroupLatticeAction` from an `⊓`/`⊔`-preserving group action. -/
 def ofLatticeAction (smul : G → L → L)
@@ -176,7 +176,7 @@ def ofLatticeAction (smul : G → L → L)
 
 @[simp, grind =] theorem ofLatticeAction_smul (smul : G → L → L) (mul_smul) (one_smul) (smul_inf)
     (smul_sup) (g : G) (m : L) :
-    (ofLatticeAction smul mul_smul one_smul smul_inf smul_sup).smul g m = smul g m := rfl
+    (ofLatticeAction smul mul_smul one_smul smul_inf smul_sup).smul g m = smul g m := by rfl
 
 variable (G L) in
 /-- Bundles `[MulAction G L] [IsGroupLattice G L]` as a `GroupLatticeAction G L`. -/
@@ -185,7 +185,7 @@ def ofIsGroupLattice [MulAction G L] [IsGroupLattice G L] : GroupLatticeAction G
     IsGroupLattice.le_iff_smul_le, IsGroupLattice.smul_inf, IsGroupLattice.smul_sup⟩
 
 @[simp, grind =] theorem ofIsGroupLattice_smul [MulAction G L] [IsGroupLattice G L]
-    (g : G) (m : L) : (ofIsGroupLattice G L).smul g m = g • m := rfl
+    (g : G) (m : L) : (ofIsGroupLattice G L).smul g m = g • m := by rfl
 
 /-- Underlying `MulAction G L` of `A : GroupLatticeAction G L`. -/
 @[instance_reducible] def toMulAction (A : GroupLatticeAction G L) : MulAction G L :=
@@ -227,10 +227,10 @@ instance instSetLike : SetLike (GroupSublattice A) L where
   SetLike.ext h
 
 @[simp, grind =] theorem mem_toSublattice (S : GroupSublattice A) {m : L} :
-    m ∈ S.toSublattice ↔ m ∈ S := Iff.rfl
+    m ∈ S.toSublattice ↔ m ∈ S := (Iff.rfl)
 
 @[simp, grind =] theorem mem_mk (s : Sublattice L) (h) {m : L} :
-    m ∈ (mk s h : GroupSublattice A) ↔ m ∈ s := Iff.rfl
+    m ∈ (mk s h : GroupSublattice A) ↔ m ∈ s := (Iff.rfl)
 
 /-- Membership in a $G$-sublattice is preserved under `A.smul g`. -/
 @[simp] theorem smul_mem (S : GroupSublattice A) (g : G) {m : L} (hm : m ∈ S) : A.smul g m ∈ S :=
@@ -255,10 +255,10 @@ instance instMaxCoe (S : GroupSublattice A) : Max S where max a b := ⟨a.1 ⊔ 
 instance instMinCoe (S : GroupSublattice A) : Min S where min a b := ⟨a.1 ⊓ b.1, S.inf_mem a.2 b.2⟩
 
 @[simp, norm_cast, grind =] theorem coe_sup (S : GroupSublattice A) (a b : S) :
-    ((a ⊔ b : S) : L) = (a : L) ⊔ (b : L) := rfl
+    ((a ⊔ b : S) : L) = (a : L) ⊔ (b : L) := by rfl
 
 @[simp, norm_cast, grind =] theorem coe_inf (S : GroupSublattice A) (a b : S) :
-    ((a ⊓ b : S) : L) = (a : L) ⊓ (b : L) := rfl
+    ((a ⊓ b : S) : L) = (a : L) ⊓ (b : L) := by rfl
 
 /-- Inherited `Lattice` on `S`. -/
 instance instLatticeCoe (S : GroupSublattice A) : Lattice S :=
@@ -274,7 +274,7 @@ def toGroupLatticeAction (S : GroupSublattice A) : GroupLatticeAction G S where
   smul_sup g m n := Subtype.ext (A.smul_sup g m.1 n.1)
 
 @[simp, norm_cast, grind =] theorem coe_toGroupLatticeAction_smul (S : GroupSublattice A)
-    (g : G) (m : S) : ((S.toGroupLatticeAction.smul g m : S) : L) = A.smul g m := rfl
+    (g : G) (m : S) : ((S.toGroupLatticeAction.smul g m : S) : L) = A.smul g m := by rfl
 
 end GroupSublattice
 
@@ -306,7 +306,7 @@ instance instOrderIsoClass : OrderIsoClass (GroupLatticeEquiv A₁ A₂) L₁ L�
 @[ext] theorem ext {e₁ e₂ : GroupLatticeEquiv A₁ A₂} (h : ∀ m : L₁, e₁ m = e₂ m) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
 
-@[simp, grind =] theorem coe_toOrderIso (e : GroupLatticeEquiv A₁ A₂) : ⇑e.toOrderIso = ⇑e := rfl
+@[simp, grind =] theorem coe_toOrderIso (e : GroupLatticeEquiv A₁ A₂) : ⇑e.toOrderIso = ⇑e := by rfl
 
 @[simp, grind =] theorem map_smul (e : GroupLatticeEquiv A₁ A₂) (g : G) (m : L₁) :
     e (A₁.smul g m) = A₂.smul g (e m) := e.map_smul' g m
@@ -322,7 +322,7 @@ instance instOrderIsoClass : OrderIsoClass (GroupLatticeEquiv A₁ A₂) L₁ L�
 /-- Identity $G$-lattice equivalence. -/
 def refl (A : GroupLatticeAction G L₁) : GroupLatticeEquiv A A := ⟨OrderIso.refl L₁, fun _ _ ↦ rfl⟩
 
-@[simp, grind =] theorem refl_apply (A : GroupLatticeAction G L₁) (m : L₁) : refl A m = m := rfl
+@[simp, grind =] theorem refl_apply (A : GroupLatticeAction G L₁) (m : L₁) : refl A m = m := by rfl
 
 /-- Inverse $G$-lattice equivalence. -/
 def symm (e : GroupLatticeEquiv A₁ A₂) : GroupLatticeEquiv A₂ A₁ where
@@ -331,7 +331,7 @@ def symm (e : GroupLatticeEquiv A₁ A₂) : GroupLatticeEquiv A₂ A₁ where
     rw [e.toOrderIso.apply_symm_apply, e.map_smul', e.toOrderIso.apply_symm_apply]
 
 @[simp, grind =] theorem symm_toOrderIso (e : GroupLatticeEquiv A₁ A₂) :
-    e.symm.toOrderIso = e.toOrderIso.symm := rfl
+    e.symm.toOrderIso = e.toOrderIso.symm := by rfl
 
 @[simp, grind =] theorem apply_symm_apply (e : GroupLatticeEquiv A₁ A₂) (m : L₂) :
     e (e.symm m) = m := e.toOrderIso.apply_symm_apply m
@@ -339,7 +339,7 @@ def symm (e : GroupLatticeEquiv A₁ A₂) : GroupLatticeEquiv A₂ A₁ where
 @[simp, grind =] theorem symm_apply_apply (e : GroupLatticeEquiv A₁ A₂) (m : L₁) :
     e.symm (e m) = m := e.toOrderIso.symm_apply_apply m
 
-@[simp] theorem symm_symm (e : GroupLatticeEquiv A₁ A₂) : e.symm.symm = e := rfl
+@[simp] theorem symm_symm (e : GroupLatticeEquiv A₁ A₂) : e.symm.symm = e := by rfl
 
 /-- Composition of $G$-lattice equivalences. -/
 def trans (e₁ : GroupLatticeEquiv A₁ A₂) (e₂ : GroupLatticeEquiv A₂ A₃) :
@@ -350,7 +350,7 @@ def trans (e₁ : GroupLatticeEquiv A₁ A₂) (e₂ : GroupLatticeEquiv A₂ A�
     rw [e₁.map_smul, e₂.map_smul]
 
 @[simp, grind =] theorem trans_apply (e₁ : GroupLatticeEquiv A₁ A₂)
-    (e₂ : GroupLatticeEquiv A₂ A₃) (m : L₁) : e₁.trans e₂ m = e₂ (e₁ m) := rfl
+    (e₂ : GroupLatticeEquiv A₂ A₃) (m : L₁) : e₁.trans e₂ m = e₂ (e₁ m) := by rfl
 
 end GroupLatticeEquiv
 
@@ -368,7 +368,7 @@ def transfer (A : GroupLatticeAction G L₁) (e : L₁ ≃o L₂) : GroupLattice
   smul_sup g x y := by simp
 
 @[simp, grind =] theorem transfer_smul (A : GroupLatticeAction G L₁) (e : L₁ ≃o L₂) (g : G)
-    (x : L₂) : (A.transfer e).smul g x = e (A.smul g (e.symm x)) := rfl
+    (x : L₂) : (A.transfer e).smul g x = e (A.smul g (e.symm x)) := by rfl
 
 /-- Canonical $G$-lattice equivalence between `A` and `A.transfer e`. -/
 def transferEquiv (A : GroupLatticeAction G L₁) (e : L₁ ≃o L₂) :
@@ -376,10 +376,10 @@ def transferEquiv (A : GroupLatticeAction G L₁) (e : L₁ ≃o L₂) :
   ⟨e, fun _ _ ↦ by simp⟩
 
 @[simp, grind =] theorem transferEquiv_apply (A : GroupLatticeAction G L₁) (e : L₁ ≃o L₂)
-    (m : L₁) : A.transferEquiv e m = e m := rfl
+    (m : L₁) : A.transferEquiv e m = e m := by rfl
 
 @[simp, grind =] theorem transferEquiv_symm_apply (A : GroupLatticeAction G L₁) (e : L₁ ≃o L₂)
-    (x : L₂) : (A.transferEquiv e).symm x = e.symm x := rfl
+    (x : L₂) : (A.transferEquiv e).symm x = e.symm x := by rfl
 
 end GroupLatticeAction
 
@@ -405,7 +405,7 @@ def conjSubgroupLatticeAction (G : Type*) [Group G] : GroupLatticeAction G (Subg
 
 /-- Explicit formula for `conjSubgroupLatticeAction`. -/
 theorem conjSubgroupLatticeAction_smul_def (G : Type*) [Group G] (g : G) (H : Subgroup G) :
-    (conjSubgroupLatticeAction G).smul g H = Subgroup.map (MulAut.conj g).toMonoidHom H := rfl
+    (conjSubgroupLatticeAction G).smul g H = Subgroup.map (MulAut.conj g).toMonoidHom H := by rfl
 
 @[simp, grind =] theorem mem_conjSubgroupLatticeAction_smul {G : Type*} [Group G]
     {g x : G} {H : Subgroup G} :
@@ -441,7 +441,7 @@ def normalSubgroupSublattice (G : Type*) [Group G] :
     rwa [conjSubgroupLatticeAction_smul_eq_self]
 
 @[simp, grind =] theorem mem_normalSubgroupSublattice {G : Type*} [Group G] {H : Subgroup G} :
-    H ∈ normalSubgroupSublattice G ↔ H.Normal := Iff.rfl
+    H ∈ normalSubgroupSublattice G ↔ H.Normal := (Iff.rfl)
 
 /-- Power-set $G$-lattice action on `Set X` for a $G$-set `X`, sending `(g, s)` to
 `(g • ·) '' s`. -/
@@ -454,7 +454,7 @@ def powerSetGroupLatticeAction (G X : Type*) [Group G] [MulAction G X] :
       exact MulAction.injective g hyx ▸ hy⟩)
 
 @[simp, grind =] theorem powerSetGroupLatticeAction_smul (G X : Type*) [Group G] [MulAction G X]
-    (g : G) (s : Set X) : (powerSetGroupLatticeAction G X).smul g s = (g • ·) '' s := rfl
+    (g : G) (s : Set X) : (powerSetGroupLatticeAction G X).smul g s = (g • ·) '' s := by rfl
 
 /-- Membership characterization for `powerSetGroupLatticeAction`. -/
 @[grind =] theorem mem_powerSetGroupLatticeAction_smul {G X : Type*} [Group G] [MulAction G X]
@@ -493,19 +493,20 @@ instance instLatticeHomClass : LatticeHomClass (LatticeEquiv L₁ L₂) L₁ L�
   DFunLike.ext f₁ f₂ h
 
 /-- Converts `LatticeEquiv L₁ L₂` into `L₁ ≃o L₂`. -/
-def toOrderIso' (f : LatticeEquiv L₁ L₂) : L₁ ≃o L₂ where
+@[expose] def toOrderIso' (f : LatticeEquiv L₁ L₂) : L₁ ≃o L₂ where
   toEquiv := f.toEquiv
   map_rel_iff' {a b} := by
     rw [← inf_eq_left, ← inf_eq_left (a := a), ← f.toEquiv.injective.eq_iff]
     exact (f.map_inf' a b).symm ▸ Iff.rfl
 
 @[simp, grind =] theorem toOrderIso'_apply (f : LatticeEquiv L₁ L₂) (x : L₁) :
-    f.toOrderIso' x = f x := rfl
+    f.toOrderIso' x = f x := by rfl
 
 /-- Converts `L₁ ≃o L₂` into `LatticeEquiv L₁ L₂`. -/
-def ofOrderIso (e : L₁ ≃o L₂) : LatticeEquiv L₁ L₂ := ⟨e.toEquiv, map_inf e, map_sup e⟩
+@[expose] def ofOrderIso (e : L₁ ≃o L₂) : LatticeEquiv L₁ L₂ :=
+  ⟨e.toEquiv, map_inf e, map_sup e⟩
 
-@[simp, grind =] theorem ofOrderIso_apply (e : L₁ ≃o L₂) (x : L₁) : ofOrderIso e x = e x := rfl
+@[simp, grind =] theorem ofOrderIso_apply (e : L₁ ≃o L₂) (x : L₁) : ofOrderIso e x = e x := by rfl
 
 /-- Group structure on `LatticeEquiv L L` (`Aut L`) under composition. -/
 instance instGroup : Group (LatticeEquiv L L) where
@@ -513,13 +514,13 @@ instance instGroup : Group (LatticeEquiv L L) where
     fun a b ↦ by simp [g.map_sup', f.map_sup']⟩
   one := ⟨Equiv.refl L, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
   inv f := ofOrderIso f.toOrderIso'.symm
-  mul_assoc _ _ _ := rfl
+  mul_assoc _ _ _ := by rfl
   one_mul _ := ext fun _ ↦ rfl
   mul_one _ := ext fun _ ↦ rfl
   inv_mul_cancel f := ext f.toEquiv.left_inv
 
-@[simp, grind =] theorem one_apply (x : L) : (1 : LatticeEquiv L L) x = x := rfl
-@[simp, grind =] theorem mul_apply (f g : LatticeEquiv L L) (x : L) : (f * g) x = f (g x) := rfl
+@[simp, grind =] theorem one_apply (x : L) : (1 : LatticeEquiv L L) x = x := by rfl
+@[simp, grind =] theorem mul_apply (f g : LatticeEquiv L L) (x : L) : (f * g) x = f (g x) := by rfl
 
 end LatticeEquiv
 
@@ -529,20 +530,20 @@ def latticeEquivOrderIso (L₁ L₂ : Type*) [Lattice L₁] [Lattice L₂] :
   ⟨LatticeEquiv.toOrderIso', LatticeEquiv.ofOrderIso, fun _ ↦ by ext; rfl, fun _ ↦ by ext; rfl⟩
 
 @[simp, grind =] theorem latticeEquivOrderIso_apply {L₁ L₂ : Type*} [Lattice L₁] [Lattice L₂]
-    (f : LatticeEquiv L₁ L₂) : latticeEquivOrderIso L₁ L₂ f = f.toOrderIso' := rfl
+    (f : LatticeEquiv L₁ L₂) : latticeEquivOrderIso L₁ L₂ f = f.toOrderIso' := by rfl
 
 @[simp, grind =] theorem latticeEquivOrderIso_symm_apply {L₁ L₂ : Type*} [Lattice L₁] [Lattice L₂]
-    (e : L₁ ≃o L₂) : (latticeEquivOrderIso L₁ L₂).symm e = LatticeEquiv.ofOrderIso e := rfl
+    (e : L₁ ≃o L₂) : (latticeEquivOrderIso L₁ L₂).symm e = LatticeEquiv.ofOrderIso e := by rfl
 
 /-- Canonical group isomorphism `LatticeEquiv L L ≃* (L ≃o L)`. -/
 def latticeAutMulEquivOrderIso (L : Type*) [Lattice L] : LatticeEquiv L L ≃* (L ≃o L) :=
   { latticeEquivOrderIso L L with map_mul' := fun _ _ ↦ by ext; rfl }
 
 @[simp, grind =] theorem latticeAutMulEquivOrderIso_apply {L : Type*} [Lattice L]
-    (f : LatticeEquiv L L) : latticeAutMulEquivOrderIso L f = f.toOrderIso' := rfl
+    (f : LatticeEquiv L L) : latticeAutMulEquivOrderIso L f = f.toOrderIso' := by rfl
 
 @[simp, grind =] theorem latticeAutMulEquivOrderIso_symm_apply {L : Type*} [Lattice L]
-    (e : L ≃o L) : (latticeAutMulEquivOrderIso L).symm e = LatticeEquiv.ofOrderIso e := rfl
+    (e : L ≃o L) : (latticeAutMulEquivOrderIso L).symm e = LatticeEquiv.ofOrderIso e := by rfl
 
 namespace GroupLatticeAction
 
@@ -558,7 +559,7 @@ def ofAutHom (ρ : G →* (L ≃o L)) : GroupLatticeAction G L where
   smul_sup g m n := map_sup (ρ g) m n
 
 @[simp, grind =] theorem ofAutHom_smul (ρ : G →* (L ≃o L)) (g : G) (m : L) :
-    (ofAutHom ρ).smul g m = ρ g m := rfl
+    (ofAutHom ρ).smul g m = ρ g m := by rfl
 
 /-- Constructs the representation `G →* (L ≃o L)` induced by `A : GroupLatticeAction G L`. -/
 def toAutHom (A : GroupLatticeAction G L) : G →* (L ≃o L) where
@@ -570,10 +571,10 @@ def toAutHom (A : GroupLatticeAction G L) : G →* (L ≃o L) where
   map_mul' g h := by ext m; exact (A.mul_smul g h m).symm
 
 @[simp, grind =] theorem toAutHom_apply_apply (A : GroupLatticeAction G L) (g : G) (m : L) :
-    A.toAutHom g m = A.smul g m := rfl
+    A.toAutHom g m = A.smul g m := by rfl
 
 @[simp, grind =] theorem toAutHom_symm_apply (A : GroupLatticeAction G L) (g : G) (m : L) :
-    (A.toAutHom g).symm m = A.smul g⁻¹ m := rfl
+    (A.toAutHom g).symm m = A.smul g⁻¹ m := by rfl
 
 @[simp, grind =] theorem toAutHom_ofAutHom (ρ : G →* (L ≃o L)) : (ofAutHom ρ).toAutHom = ρ := by
   ext g m; rfl
@@ -590,11 +591,11 @@ def groupLatticeActionEquivAutHom (G L : Type*) [Group G] [Lattice L] :
     GroupLatticeAction.ofAutHom_toAutHom, GroupLatticeAction.toAutHom_ofAutHom⟩
 
 @[simp, grind =] theorem groupLatticeActionEquivAutHom_apply {G L : Type*} [Group G] [Lattice L]
-    (A : GroupLatticeAction G L) : groupLatticeActionEquivAutHom G L A = A.toAutHom := rfl
+    (A : GroupLatticeAction G L) : groupLatticeActionEquivAutHom G L A = A.toAutHom := by rfl
 
 @[simp, grind =] theorem groupLatticeActionEquivAutHom_symm_apply {G L : Type*} [Group G]
     [Lattice L] (ρ : G →* (L ≃o L)) :
-    (groupLatticeActionEquivAutHom G L).symm ρ = GroupLatticeAction.ofAutHom ρ := rfl
+    (groupLatticeActionEquivAutHom G L).symm ρ = GroupLatticeAction.ofAutHom ρ := by rfl
 
 end LatticeAutAndTheoremOne
 
@@ -615,7 +616,7 @@ def unitsConjRingEquiv {K : Type*} [DivisionRing K] (c : Kˣ) : K ≃+* K where
   map_add' a b := by rw [mul_add, add_mul]
 
 @[simp, grind =] theorem unitsConjRingEquiv_apply {K : Type*} [DivisionRing K] (c : Kˣ) (a : K) :
-    unitsConjRingEquiv c a = (c : K) * a * (↑c⁻¹ : K) := rfl
+    unitsConjRingEquiv c a = (c : K) * a * (↑c⁻¹ : K) := by rfl
 
 @[simp, grind =] theorem unitsConjRingEquiv_symm {K : Type*} [DivisionRing K] (c : Kˣ) :
     (unitsConjRingEquiv c).symm = unitsConjRingEquiv c⁻¹ := by ext a; rfl
@@ -647,24 +648,25 @@ instance instAddMonoidHomClass : AddMonoidHomClass (SemilinearTrans K V) V V whe
   DFunLike.ext f₁ f₂ h
 
 @[simp, grind =] theorem coe_toAddMonoidHom (f : SemilinearTrans K V) :
-    ⇑f.toAddMonoidHom = ⇑f := rfl
+    ⇑f.toAddMonoidHom = ⇑f := by rfl
 
 /-- Constructs `SemilinearTrans K V` from `f : V →+ V` and `θ : K ≃+* K`. -/
 def mk' (f : V →+ V) (θ : K ≃+* K) (h : ∀ (a : K) (v : V), f (a • v) = θ a • f v) :
     SemilinearTrans K V := ⟨f, ⟨θ, h⟩⟩
 
-@[simp, grind =] theorem mk'_apply (f : V →+ V) (θ : K ≃+* K) (h) (v : V) : mk' f θ h v = f v := rfl
+@[simp, grind =] theorem mk'_apply (f : V →+ V) (θ : K ≃+* K) (h) (v : V) :
+    mk' f θ h v = f v := by rfl
 
 /-- Embeds `V →ₗ[K] V` into `SemilinearTrans K V`. -/
 def ofLinearMap (f : V →ₗ[K] V) : SemilinearTrans K V :=
   mk' f.toAddMonoidHom (RingEquiv.refl K) f.map_smul
 
-@[simp, grind =] theorem ofLinearMap_apply (f : V →ₗ[K] V) (v : V) : ofLinearMap f v = f v := rfl
+@[simp, grind =] theorem ofLinearMap_apply (f : V →ₗ[K] V) (v : V) : ofLinearMap f v = f v := by rfl
 
 /-- Identity semilinear transformation on `V`. -/
 def id : SemilinearTrans K V := ofLinearMap LinearMap.id
 
-@[simp, grind =] theorem id_apply (v : V) : (id : SemilinearTrans K V) v = v := rfl
+@[simp, grind =] theorem id_apply (v : V) : (id : SemilinearTrans K V) v = v := by rfl
 
 /-- Composition of semilinear transformations on `V`. -/
 def comp (f g : SemilinearTrans K V) : SemilinearTrans K V where
@@ -677,7 +679,7 @@ def comp (f g : SemilinearTrans K V) : SemilinearTrans K V where
     rw [h₂, h₁]
 
 @[simp, grind =] theorem comp_apply (f g : SemilinearTrans K V) (v : V) : f.comp g v = f (g v) :=
-  rfl
+  by rfl
 
 end SemilinearTrans
 
@@ -708,16 +710,17 @@ instance instAddEquivClass : AddEquivClass (SemilinearAut K V) V V where
 @[ext] theorem ext {f₁ f₂ : SemilinearAut K V} (h : ∀ v : V, f₁ v = f₂ v) : f₁ = f₂ :=
   DFunLike.ext f₁ f₂ h
 
-@[simp, grind =] theorem coe_toAddEquiv (f : SemilinearAut K V) : ⇑f.toAddEquiv = ⇑f := rfl
+@[simp, grind =] theorem coe_toAddEquiv (f : SemilinearAut K V) : ⇑f.toAddEquiv = ⇑f := by rfl
 
 /-- Constructs `SemilinearAut K V` from `e : V ≃+ V` and `θ : K ≃+* K`. -/
-def mk' (e : V ≃+ V) (θ : K ≃+* K) (h : ∀ (a : K) (v : V), e (a • v) = θ a • e v) :
+@[expose] def mk' (e : V ≃+ V) (θ : K ≃+* K) (h : ∀ (a : K) (v : V), e (a • v) = θ a • e v) :
     SemilinearAut K V := ⟨e, ⟨θ, h⟩⟩
 
-@[simp, grind =] theorem mk'_apply (e : V ≃+ V) (θ : K ≃+* K) (h) (v : V) : mk' e θ h v = e v := rfl
+@[simp, grind =] theorem mk'_apply (e : V ≃+ V) (θ : K ≃+* K) (h) (v : V) :
+    mk' e θ h v = e v := by rfl
 
 /-- Inverse of a semilinear automorphism. -/
-def symm (f : SemilinearAut K V) : SemilinearAut K V where
+@[expose] def symm (f : SemilinearAut K V) : SemilinearAut K V where
   toAddEquiv := f.toAddEquiv.symm
   exists_ringAut := by
     rcases f.exists_ringAut with ⟨θ, hθ⟩
@@ -726,31 +729,31 @@ def symm (f : SemilinearAut K V) : SemilinearAut K V where
       f.toAddEquiv.apply_symm_apply]
 
 @[simp, grind =] theorem mk'_symm_apply (e : V ≃+ V) (θ : K ≃+* K) (h) (v : V) :
-    (mk' e θ h).symm v = e.symm v := rfl
+    (mk' e θ h).symm v = e.symm v := by rfl
 
 /-- Embeds `V ≃ₗ[K] V` into `SemilinearAut K V`. -/
-def ofLinearEquiv (e : V ≃ₗ[K] V) : SemilinearAut K V :=
+@[expose] def ofLinearEquiv (e : V ≃ₗ[K] V) : SemilinearAut K V :=
   mk' e.toAddEquiv (RingEquiv.refl K) e.map_smul
 
 @[simp, grind =] theorem ofLinearEquiv_apply (e : V ≃ₗ[K] V) (v : V) : ofLinearEquiv e v = e v :=
-  rfl
+  by rfl
 
 @[simp, grind =] theorem ofLinearEquiv_symm_apply (e : V ≃ₗ[K] V) (v : V) :
-    (ofLinearEquiv e).symm v = e.symm v := rfl
+    (ofLinearEquiv e).symm v = e.symm v := by rfl
 
 /-- Underlying `SemilinearTrans K V` of `f : SemilinearAut K V`. -/
 def toSemilinearTrans (f : SemilinearAut K V) : SemilinearTrans K V :=
   ⟨f.toAddEquiv.toAddMonoidHom, f.exists_ringAut⟩
 
 @[simp, grind =] theorem toSemilinearTrans_apply (f : SemilinearAut K V) (v : V) :
-    f.toSemilinearTrans v = f v := rfl
+    f.toSemilinearTrans v = f v := by rfl
 
 /-- Upgrades a bijective `SemilinearTrans K V` to `SemilinearAut K V`. -/
 noncomputable def ofBijective (f : SemilinearTrans K V) (hf : Function.Bijective f) :
     SemilinearAut K V := ⟨AddEquiv.ofBijective f.toAddMonoidHom hf, f.exists_ringAut⟩
 
 @[simp, grind =] theorem ofBijective_apply (f : SemilinearTrans K V) (hf : Function.Bijective f)
-    (v : V) : ofBijective f hf v = f v := rfl
+    (v : V) : ofBijective f hf v = f v := by rfl
 
 /-- Group structure on `SemilinearAut K V` ($\mathrm{SGL}(V)$) under composition. -/
 instance instGroup : Group (SemilinearAut K V) where
@@ -763,14 +766,14 @@ instance instGroup : Group (SemilinearAut K V) where
         rw [h₂, h₁] }
   one := mk' (AddEquiv.refl V) (RingEquiv.refl K) (fun _ _ ↦ rfl)
   inv := SemilinearAut.symm
-  mul_assoc _ _ _ := rfl
+  mul_assoc _ _ _ := by rfl
   one_mul _ := ext fun _ ↦ rfl
   mul_one _ := ext fun _ ↦ rfl
   inv_mul_cancel f := ext f.toAddEquiv.left_inv
 
-@[simp, grind =] theorem one_apply (v : V) : (1 : SemilinearAut K V) v = v := rfl
-@[simp, grind =] theorem mul_apply (f g : SemilinearAut K V) (v : V) : (f * g) v = f (g v) := rfl
-theorem inv_eq_symm (f : SemilinearAut K V) : f⁻¹ = f.symm := rfl
+@[simp, grind =] theorem one_apply (v : V) : (1 : SemilinearAut K V) v = v := by rfl
+@[simp, grind =] theorem mul_apply (f g : SemilinearAut K V) (v : V) : (f * g) v = f (g v) := by rfl
+theorem inv_eq_symm (f : SemilinearAut K V) : f⁻¹ = f.symm := by rfl
 @[simp, grind =] theorem symm_apply_self (f : SemilinearAut K V) (v : V) : f.symm (f v) = v :=
   f.toAddEquiv.symm_apply_apply v
 @[simp, grind =] theorem apply_symm_self (f : SemilinearAut K V) (v : V) : f (f.symm v) = v :=
@@ -818,7 +821,7 @@ instance instUnitsMulAction : MulAction Kˣ (SemilinearAut K V) where
   mul_smul c₁ c₂ f := ext fun v ↦ mul_smul (c₁ : K) (c₂ : K) (f v)
 
 @[simp, grind =] theorem units_smul_apply (c : Kˣ) (f : SemilinearAut K V) (v : V) :
-    (c • f) v = (c : K) • f v := rfl
+    (c • f) v = (c : K) • f v := by rfl
 
 @[simp, grind =] theorem smul_mul_assoc (c : Kˣ) (f g : SemilinearAut K V) :
     (c • f) * g = c • (f * g) := ext fun _ ↦ rfl
@@ -920,14 +923,15 @@ section LinearAndSubmodules
 variable {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
 
 /-- Predicate asserting that `f : SemilinearAut K V` is $K$-linear. -/
-def IsLinear (f : SemilinearAut K V) : Prop := ∀ (a : K) (v : V), f (a • v) = a • f v
+@[expose] def IsLinear (f : SemilinearAut K V) : Prop :=
+  ∀ (a : K) (v : V), f (a • v) = a • f v
 
 /-- Definitional unfolding of `IsLinear`. -/
 theorem isLinear_def (f : SemilinearAut K V) :
-    f.IsLinear = ∀ (a : K) (v : V), f (a • v) = a • f v := rfl
+    f.IsLinear = ∀ (a : K) (v : V), f (a • v) = a • f v := by rfl
 
 @[simp, grind =] theorem isLinear_iff {f : SemilinearAut K V} :
-    f.IsLinear ↔ ∀ (a : K) (v : V), f (a • v) = a • f v := Iff.rfl
+    f.IsLinear ↔ ∀ (a : K) (v : V), f (a • v) = a • f v := (Iff.rfl)
 
 /-- Every `SemilinearAut.ofLinearEquiv e` is $K$-linear. -/
 @[grind =] theorem isLinear_ofLinearEquiv (e : V ≃ₗ[K] V) : (ofLinearEquiv e).IsLinear :=
@@ -940,7 +944,7 @@ theorem isLinear_iff_ringAut_eq_refl {f : SemilinearAut K V} :
   ⟨fun hf ↦ f.ringAut_eq_of_map_smul hf, fun h a v ↦ by rw [f.map_smul_ringAut, h]; rfl⟩
 
 /-- Image submodule `{y | ∃ w ∈ W, f w = y}` of `W` under `f : SemilinearAut K V`. -/
-def imageSubmodule (f : SemilinearAut K V) (W : Submodule K V) : Submodule K V where
+@[expose] def imageSubmodule (f : SemilinearAut K V) (W : Submodule K V) : Submodule K V where
   carrier := {y : V | ∃ w ∈ W, f w = y}
   zero_mem' := ⟨0, W.zero_mem, f.map_zero⟩
   add_mem' := by
@@ -952,7 +956,7 @@ def imageSubmodule (f : SemilinearAut K V) (W : Submodule K V) : Submodule K V w
 
 /-- Lattice automorphism of `Submodule K V` induced by `f : SemilinearAut K V`, sending `W` to
 `{y | ∃ w ∈ W, f w = y}`. -/
-def mapSubmodule (f : SemilinearAut K V) : Submodule K V ≃o Submodule K V where
+@[expose] def mapSubmodule (f : SemilinearAut K V) : Submodule K V ≃o Submodule K V where
   toFun := imageSubmodule f
   invFun := imageSubmodule f⁻¹
   left_inv W := by
@@ -969,7 +973,7 @@ def mapSubmodule (f : SemilinearAut K V) : Submodule K V ≃o Submodule K V wher
      fun h _ ⟨w, hw, hw'⟩ ↦ ⟨w, h hw, hw'⟩⟩
 
 @[simp, grind =] theorem mem_mapSubmodule_iff (f : SemilinearAut K V) (W : Submodule K V) (y : V) :
-    y ∈ f.mapSubmodule W ↔ ∃ w ∈ W, f w = y := Iff.rfl
+    y ∈ f.mapSubmodule W ↔ ∃ w ∈ W, f w = y := (Iff.rfl)
 
 /-- `f x` belongs to `f.mapSubmodule W` if and only if `x ∈ W`. -/
 @[grind =] theorem apply_mem_mapSubmodule_iff (f : SemilinearAut K V) (W : Submodule K V)
@@ -978,7 +982,7 @@ def mapSubmodule (f : SemilinearAut K V) : Submodule K V ≃o Submodule K V wher
   exact ⟨fun ⟨_, hw, h⟩ ↦ f.toAddEquiv.injective h ▸ hw, fun hx ↦ ⟨x, hx, rfl⟩⟩
 
 @[simp, grind =] theorem symm_mapSubmodule (f : SemilinearAut K V) :
-    f.mapSubmodule.symm = f⁻¹.mapSubmodule := rfl
+    f.mapSubmodule.symm = f⁻¹.mapSubmodule := by rfl
 
 @[simp, grind =] theorem mapSubmodule_span_singleton (f : SemilinearAut K V) (v : V) :
     f.mapSubmodule (K ∙ v) = K ∙ f v := by
@@ -1015,24 +1019,24 @@ def mapSubmoduleHom : SemilinearAut K V →* (Submodule K V ≃o Submodule K V) 
   ⟨⟨mapSubmodule, mapSubmodule_one⟩, mapSubmodule_mul⟩
 
 @[simp, grind =] theorem mapSubmoduleHom_apply (f : SemilinearAut K V) :
-    mapSubmoduleHom K V f = f.mapSubmodule := rfl
+    mapSubmoduleHom K V f = f.mapSubmodule := by rfl
 
 end LinearAndSubmodules
 
 end SemilinearAut
 
 /-- Subgroup $\mathrm{GL}(V) \le \mathrm{SGL}(V)$ of $K$-linear automorphisms. -/
-def linearAutSubgroup (K V : Type*) [DivisionRing K] [AddCommGroup V] [Module K V] :
+@[expose] def linearAutSubgroup (K V : Type*) [DivisionRing K] [AddCommGroup V] [Module K V] :
     Subgroup (SemilinearAut K V) where
   carrier := {f : SemilinearAut K V | f.IsLinear}
-  one_mem' _ _ := rfl
+  one_mem' _ _ := by rfl
   mul_mem' {f g} hf hg a v := by
     rw [SemilinearAut.mul_apply, hg a v, hf a (g v), SemilinearAut.mul_apply]
   inv_mem' {f} hf a v := f.toAddEquiv.injective <| by
     change f (f⁻¹ (a • v)) = f (a • f⁻¹ v); rw [f.apply_inv_self, hf a (f⁻¹ v), f.apply_inv_self]
 
 @[simp, grind =] theorem mem_linearAutSubgroup {K V : Type*} [DivisionRing K] [AddCommGroup V]
-    [Module K V] {f : SemilinearAut K V} : f ∈ linearAutSubgroup K V ↔ f.IsLinear := Iff.rfl
+    [Module K V] {f : SemilinearAut K V} : f ∈ linearAutSubgroup K V ↔ f.IsLinear := (Iff.rfl)
 
 /-- Canonical group isomorphism `(V ≃ₗ[K] V) ≃* linearAutSubgroup K V`. -/
 def linearEquivMulEquivLinearAut (K V : Type*) [DivisionRing K] [AddCommGroup V] [Module K V] :
@@ -1045,11 +1049,12 @@ def linearEquivMulEquivLinearAut (K V : Type*) [DivisionRing K] [AddCommGroup V]
 
 @[simp, grind =] theorem linearEquivMulEquivLinearAut_apply {K V : Type*} [DivisionRing K]
     [AddCommGroup V] [Module K V] (e : V ≃ₗ[K] V) :
-    (linearEquivMulEquivLinearAut K V e : SemilinearAut K V) = SemilinearAut.ofLinearEquiv e := rfl
+    (linearEquivMulEquivLinearAut K V e : SemilinearAut K V) =
+      SemilinearAut.ofLinearEquiv e := by rfl
 
 @[simp, grind =] theorem linearEquivMulEquivLinearAut_symm_apply {K V : Type*} [DivisionRing K]
     [AddCommGroup V] [Module K V] (f : linearAutSubgroup K V) (v : V) :
-    (linearEquivMulEquivLinearAut K V).symm f v = (f : SemilinearAut K V) v := rfl
+    (linearEquivMulEquivLinearAut K V).symm f v = (f : SemilinearAut K V) v := by rfl
 
 /-! ### Semilinear projective representations, equivalence, and submodule $G$-lattices -/
 
@@ -1076,26 +1081,27 @@ instance instFunLike : FunLike (SemilinearProjectiveRep G K V) G (SemilinearAut 
 @[ext] theorem ext {ρ₁ ρ₂ : SemilinearProjectiveRep G K V} (h : ∀ g : G, ρ₁ g = ρ₂ g) : ρ₁ = ρ₂ :=
   DFunLike.ext ρ₁ ρ₂ h
 
-@[simp, grind =] theorem toFun_eq_coe (ρ : SemilinearProjectiveRep G K V) : ρ.toFun = ⇑ρ := rfl
+@[simp, grind =] theorem toFun_eq_coe (ρ : SemilinearProjectiveRep G K V) : ρ.toFun = ⇑ρ := by rfl
 
 /-- Predicate asserting `ρ 1 = 1`. -/
-def IsNormalized (ρ : SemilinearProjectiveRep G K V) : Prop := ρ 1 = 1
+@[expose] def IsNormalized (ρ : SemilinearProjectiveRep G K V) : Prop := ρ 1 = 1
 
 /-- Definitional unfolding of `IsNormalized`. -/
-theorem isNormalized_def (ρ : SemilinearProjectiveRep G K V) : ρ.IsNormalized = (ρ 1 = 1) := rfl
+theorem isNormalized_def (ρ : SemilinearProjectiveRep G K V) : ρ.IsNormalized = (ρ 1 = 1) := by rfl
 
 @[simp, grind =] theorem isNormalized_iff {ρ : SemilinearProjectiveRep G K V} :
-    ρ.IsNormalized ↔ ρ 1 = 1 := Iff.rfl
+    ρ.IsNormalized ↔ ρ 1 = 1 := (Iff.rfl)
 
 /-- Predicate asserting that `ρ` is a genuine (factor-$1$) semilinear representation. -/
-def IsSemilinearRep (ρ : SemilinearProjectiveRep G K V) : Prop := ∀ g h : G, ρ g * ρ h = ρ (g * h)
+@[expose] def IsSemilinearRep (ρ : SemilinearProjectiveRep G K V) : Prop :=
+  ∀ g h : G, ρ g * ρ h = ρ (g * h)
 
 /-- Definitional unfolding of `IsSemilinearRep`. -/
 theorem isSemilinearRep_def (ρ : SemilinearProjectiveRep G K V) :
-    ρ.IsSemilinearRep = ∀ g h : G, ρ g * ρ h = ρ (g * h) := rfl
+    ρ.IsSemilinearRep = ∀ g h : G, ρ g * ρ h = ρ (g * h) := by rfl
 
 @[simp, grind =] theorem isSemilinearRep_iff {ρ : SemilinearProjectiveRep G K V} :
-    ρ.IsSemilinearRep ↔ ∀ g h : G, ρ g * ρ h = ρ (g * h) := Iff.rfl
+    ρ.IsSemilinearRep ↔ ∀ g h : G, ρ g * ρ h = ρ (g * h) := (Iff.rfl)
 
 /-- Every genuine semilinear representation satisfies `ρ 1 = 1`. -/
 theorem IsSemilinearRep.isNormalized {ρ : SemilinearProjectiveRep G K V}
@@ -1103,11 +1109,11 @@ theorem IsSemilinearRep.isNormalized {ρ : SemilinearProjectiveRep G K V}
   mul_left_cancel ((by simpa using h 1 1 : ρ 1 * ρ 1 = ρ 1).trans (mul_one (ρ 1)).symm)
 
 /-- Bundles `φ : G →* SemilinearAut K V` as a `SemilinearProjectiveRep G K V`. -/
-def ofMonoidHom (φ : G →* SemilinearAut K V) : SemilinearProjectiveRep G K V :=
+@[expose] def ofMonoidHom (φ : G →* SemilinearAut K V) : SemilinearProjectiveRep G K V :=
   ⟨φ, fun g h ↦ ⟨1, by rw [one_smul, φ.map_mul]⟩⟩
 
 @[simp, grind =] theorem ofMonoidHom_apply (φ : G →* SemilinearAut K V) (g : G) :
-    ofMonoidHom φ g = φ g := rfl
+    ofMonoidHom φ g = φ g := by rfl
 
 /-- Every `ofMonoidHom φ` is a genuine semilinear representation. -/
 @[grind =] theorem ofMonoidHom_isSemilinearRep (φ : G →* SemilinearAut K V) :
@@ -1118,7 +1124,7 @@ def IsSemilinearRep.toMonoidHom {ρ : SemilinearProjectiveRep G K V} (h : ρ.IsS
     G →* SemilinearAut K V := ⟨⟨ρ, h.isNormalized⟩, fun g k ↦ (h g k).symm⟩
 
 @[simp, grind =] theorem IsSemilinearRep.toMonoidHom_apply {ρ : SemilinearProjectiveRep G K V}
-    (h : ρ.IsSemilinearRep) (g : G) : h.toMonoidHom g = ρ g := rfl
+    (h : ρ.IsSemilinearRep) (g : G) : h.toMonoidHom g = ρ g := by rfl
 
 variable (G K V) in
 /-- Bijection between genuine semilinear representations and `G →* SemilinearAut K V`. -/
@@ -1129,41 +1135,41 @@ def semilinearRepEquivMonoidHom :
 
 @[simp, grind =] theorem semilinearRepEquivMonoidHom_apply
     (ρ : {ρ : SemilinearProjectiveRep G K V // ρ.IsSemilinearRep}) (g : G) :
-    semilinearRepEquivMonoidHom G K V ρ g = ρ.1 g := rfl
+    semilinearRepEquivMonoidHom G K V ρ g = ρ.1 g := by rfl
 
 @[simp, grind =] theorem semilinearRepEquivMonoidHom_symm_apply (φ : G →* SemilinearAut K V) :
     (semilinearRepEquivMonoidHom G K V).symm φ = ⟨ofMonoidHom φ, ofMonoidHom_isSemilinearRep φ⟩ :=
-  rfl
+  by rfl
 
 /-- Predicate asserting that every `ρ g` lies in `linearAutSubgroup K V`. -/
-def IsProjectiveLinear (ρ : SemilinearProjectiveRep G K V) : Prop :=
+@[expose] def IsProjectiveLinear (ρ : SemilinearProjectiveRep G K V) : Prop :=
   ∀ g : G, ρ g ∈ linearAutSubgroup K V
 
 /-- Definitional unfolding of `IsProjectiveLinear`. -/
 theorem isProjectiveLinear_def (ρ : SemilinearProjectiveRep G K V) :
-    ρ.IsProjectiveLinear = ∀ g : G, ρ g ∈ linearAutSubgroup K V := rfl
+    ρ.IsProjectiveLinear = ∀ g : G, ρ g ∈ linearAutSubgroup K V := by rfl
 
 @[simp, grind =] theorem isProjectiveLinear_iff {ρ : SemilinearProjectiveRep G K V} :
-    ρ.IsProjectiveLinear ↔ ∀ g : G, (ρ g).IsLinear := Iff.rfl
+    ρ.IsProjectiveLinear ↔ ∀ g : G, (ρ g).IsLinear := (Iff.rfl)
 
 /-- Predicate asserting that `ρ` is a linear representation (`G →* GL(V)`). -/
-def IsLinearRep (ρ : SemilinearProjectiveRep G K V) : Prop :=
+@[expose] def IsLinearRep (ρ : SemilinearProjectiveRep G K V) : Prop :=
   ρ.IsProjectiveLinear ∧ ρ.IsSemilinearRep
 
 /-- Definitional unfolding of `IsLinearRep`. -/
 theorem isLinearRep_def (ρ : SemilinearProjectiveRep G K V) :
-    ρ.IsLinearRep = (ρ.IsProjectiveLinear ∧ ρ.IsSemilinearRep) := rfl
+    ρ.IsLinearRep = (ρ.IsProjectiveLinear ∧ ρ.IsSemilinearRep) := by rfl
 
 @[simp, grind =] theorem isLinearRep_iff {ρ : SemilinearProjectiveRep G K V} :
-    ρ.IsLinearRep ↔ ρ.IsProjectiveLinear ∧ ρ.IsSemilinearRep := Iff.rfl
+    ρ.IsLinearRep ↔ ρ.IsProjectiveLinear ∧ ρ.IsSemilinearRep := (Iff.rfl)
 
 /-- Bundles `φ : G →* (V ≃ₗ[K] V)` as a `SemilinearProjectiveRep G K V`. -/
-def ofLinearRepHom (φ : G →* (V ≃ₗ[K] V)) : SemilinearProjectiveRep G K V :=
+@[expose] def ofLinearRepHom (φ : G →* (V ≃ₗ[K] V)) : SemilinearProjectiveRep G K V :=
   ⟨fun g ↦ SemilinearAut.ofLinearEquiv (φ g),
     fun g h ↦ ⟨1, by rw [one_smul, φ.map_mul]; ext v; simp⟩⟩
 
 @[simp, grind =] theorem ofLinearRepHom_apply (φ : G →* (V ≃ₗ[K] V)) (g : G) :
-    ofLinearRepHom φ g = SemilinearAut.ofLinearEquiv (φ g) := rfl
+    ofLinearRepHom φ g = SemilinearAut.ofLinearEquiv (φ g) := by rfl
 
 /-- Every `ofLinearRepHom φ` is a $K$-linear representation. -/
 theorem ofLinearRepHom_isLinearRep (φ : G →* (V ≃ₗ[K] V)) :
@@ -1190,21 +1196,21 @@ def linearRepEquivMonoidHom :
 
 @[simp, grind =] theorem linearRepEquivMonoidHom_apply
     (ρ : {ρ : SemilinearProjectiveRep G K V // ρ.IsLinearRep}) (g : G) (v : V) :
-    linearRepEquivMonoidHom G K V ρ g v = ρ.1 g v := rfl
+    linearRepEquivMonoidHom G K V ρ g v = ρ.1 g v := by rfl
 
 @[simp, grind =] theorem linearRepEquivMonoidHom_symm_apply (φ : G →* (V ≃ₗ[K] V)) :
     (linearRepEquivMonoidHom G K V).symm φ = ⟨ofLinearRepHom φ, ofLinearRepHom_isLinearRep φ⟩ :=
-  rfl
+  by rfl
 
 /-- Scalar equivalence of representations: `∃ η : G → Kˣ, ∀ g, ρ' g = η g • ρ g`. -/
 def Equiv (ρ ρ' : SemilinearProjectiveRep G K V) : Prop := ∃ η : G → Kˣ, ∀ g : G, ρ' g = η g • ρ g
 
 /-- Definitional unfolding of `SemilinearProjectiveRep.Equiv`. -/
 theorem equiv_def (ρ ρ' : SemilinearProjectiveRep G K V) :
-    ρ.Equiv ρ' = ∃ η : G → Kˣ, ∀ g : G, ρ' g = η g • ρ g := rfl
+    ρ.Equiv ρ' = ∃ η : G → Kˣ, ∀ g : G, ρ' g = η g • ρ g := by rfl
 
 @[simp, grind =] theorem equiv_iff {ρ ρ' : SemilinearProjectiveRep G K V} :
-    ρ.Equiv ρ' ↔ ∃ η : G → Kˣ, ∀ g : G, ρ' g = η g • ρ g := Iff.rfl
+    ρ.Equiv ρ' ↔ ∃ η : G → Kˣ, ∀ g : G, ρ' g = η g • ρ g := (Iff.rfl)
 
 /-- Scalar equivalence is reflexive. -/
 @[refl] theorem Equiv.refl (ρ : SemilinearProjectiveRep G K V) : ρ.Equiv ρ :=
@@ -1231,7 +1237,7 @@ def twist (ρ : SemilinearProjectiveRep G K V) (η : G → Kˣ) : SemilinearProj
       smul_smul, mul_assoc, mul_assoc, inv_mul_cancel, mul_one]
 
 @[simp, grind =] theorem twist_apply (ρ : SemilinearProjectiveRep G K V) (η : G → Kˣ) (g : G) :
-    ρ.twist η g = η g • ρ g := rfl
+    ρ.twist η g = η g • ρ g := by rfl
 
 /-- `ρ` is equivalent to `ρ.twist η`. -/
 theorem equiv_twist (ρ : SemilinearProjectiveRep G K V) (η : G → Kˣ) : ρ.Equiv (ρ.twist η) :=
@@ -1256,7 +1262,7 @@ noncomputable def normalize (ρ : SemilinearProjectiveRep G K V) :
     SemilinearProjectiveRep G K V := ρ.twist (fun _ ↦ (ρ.oneFactor)⁻¹)
 
 @[simp, grind =] theorem normalize_apply (ρ : SemilinearProjectiveRep G K V) (g : G) :
-    ρ.normalize g = (ρ.oneFactor)⁻¹ • ρ g := rfl
+    ρ.normalize g = (ρ.oneFactor)⁻¹ • ρ g := by rfl
 
 /-- `ρ.normalize` satisfies `ρ.normalize 1 = 1`. -/
 theorem normalize_isNormalized (ρ : SemilinearProjectiveRep G K V) : ρ.normalize.IsNormalized := by
@@ -1352,7 +1358,7 @@ def submoduleLatticeAction (ρ : SemilinearProjectiveRep G K V) :
   smul_sup g W₁ W₂ := map_sup (ρ g).mapSubmodule W₁ W₂
 
 @[simp, grind =] theorem submoduleLatticeAction_smul (ρ : SemilinearProjectiveRep G K V) (g : G)
-    (W : Submodule K V) : ρ.submoduleLatticeAction.smul g W = (ρ g).mapSubmodule W := rfl
+    (W : Submodule K V) : ρ.submoduleLatticeAction.smul g W = (ρ g).mapSubmodule W := by rfl
 
 @[simp, grind =] theorem submoduleLatticeAction_toAutHom_apply (ρ : SemilinearProjectiveRep G K V)
     (g : G) : ρ.submoduleLatticeAction.toAutHom g = (ρ g).mapSubmodule := by ext W y; rfl
@@ -1385,12 +1391,12 @@ def IsSemilinearProjectiveGLattice (A : GroupLatticeAction G (Submodule K V)) : 
 /-- Definitional unfolding of `IsSemilinearProjectiveGLattice`. -/
 theorem isSemilinearProjectiveGLattice_def (A : GroupLatticeAction G (Submodule K V)) :
     IsSemilinearProjectiveGLattice A =
-      ∃ ρ : SemilinearProjectiveRep G K V, ρ.submoduleLatticeAction = A := rfl
+      ∃ ρ : SemilinearProjectiveRep G K V, ρ.submoduleLatticeAction = A := by rfl
 
 @[simp, grind =] theorem isSemilinearProjectiveGLattice_iff
     {A : GroupLatticeAction G (Submodule K V)} :
     IsSemilinearProjectiveGLattice A ↔
-      ∃ ρ : SemilinearProjectiveRep G K V, ρ.submoduleLatticeAction = A := Iff.rfl
+      ∃ ρ : SemilinearProjectiveRep G K V, ρ.submoduleLatticeAction = A := (Iff.rfl)
 
 /-- `A` is induced by a projective linear representation of `G`. -/
 def IsProjectiveLinearGLattice (A : GroupLatticeAction G (Submodule K V)) : Prop :=
@@ -1400,13 +1406,13 @@ def IsProjectiveLinearGLattice (A : GroupLatticeAction G (Submodule K V)) : Prop
 theorem isProjectiveLinearGLattice_def (A : GroupLatticeAction G (Submodule K V)) :
     IsProjectiveLinearGLattice A =
       ∃ ρ : SemilinearProjectiveRep G K V, ρ.IsProjectiveLinear ∧ ρ.submoduleLatticeAction = A :=
-  rfl
+  by rfl
 
 @[simp, grind =] theorem isProjectiveLinearGLattice_iff
     {A : GroupLatticeAction G (Submodule K V)} :
     IsProjectiveLinearGLattice A ↔
       ∃ ρ : SemilinearProjectiveRep G K V, ρ.IsProjectiveLinear ∧ ρ.submoduleLatticeAction = A :=
-  Iff.rfl
+  (Iff.rfl)
 
 /-- `A` is induced by a genuine semilinear representation of `G`. -/
 def IsSemilinearGLattice (A : GroupLatticeAction G (Submodule K V)) : Prop :=
@@ -1415,12 +1421,13 @@ def IsSemilinearGLattice (A : GroupLatticeAction G (Submodule K V)) : Prop :=
 /-- Definitional unfolding of `IsSemilinearGLattice`. -/
 theorem isSemilinearGLattice_def (A : GroupLatticeAction G (Submodule K V)) :
     IsSemilinearGLattice A =
-      ∃ ρ : SemilinearProjectiveRep G K V, ρ.IsSemilinearRep ∧ ρ.submoduleLatticeAction = A := rfl
+      ∃ ρ : SemilinearProjectiveRep G K V, ρ.IsSemilinearRep ∧ ρ.submoduleLatticeAction = A :=
+  by rfl
 
 @[simp, grind =] theorem isSemilinearGLattice_iff {A : GroupLatticeAction G (Submodule K V)} :
     IsSemilinearGLattice A ↔
       ∃ ρ : SemilinearProjectiveRep G K V, ρ.IsSemilinearRep ∧ ρ.submoduleLatticeAction = A :=
-  Iff.rfl
+  (Iff.rfl)
 
 /-- `A` is induced by a linear representation of `G`. -/
 def IsLinearGLattice (A : GroupLatticeAction G (Submodule K V)) : Prop :=
@@ -1429,11 +1436,11 @@ def IsLinearGLattice (A : GroupLatticeAction G (Submodule K V)) : Prop :=
 /-- Definitional unfolding of `IsLinearGLattice`. -/
 theorem isLinearGLattice_def (A : GroupLatticeAction G (Submodule K V)) :
     IsLinearGLattice A =
-      ∃ ρ : SemilinearProjectiveRep G K V, ρ.IsLinearRep ∧ ρ.submoduleLatticeAction = A := rfl
+      ∃ ρ : SemilinearProjectiveRep G K V, ρ.IsLinearRep ∧ ρ.submoduleLatticeAction = A := by rfl
 
 @[simp, grind =] theorem isLinearGLattice_iff {A : GroupLatticeAction G (Submodule K V)} :
     IsLinearGLattice A ↔
-      ∃ ρ : SemilinearProjectiveRep G K V, ρ.IsLinearRep ∧ ρ.submoduleLatticeAction = A := Iff.rfl
+      ∃ ρ : SemilinearProjectiveRep G K V, ρ.IsLinearRep ∧ ρ.submoduleLatticeAction = A := (Iff.rfl)
 
 /-- Every `ρ.submoduleLatticeAction` satisfies `IsSemilinearProjectiveGLattice`. -/
 theorem SemilinearProjectiveRep.isSemilinearProjectiveGLattice_submoduleLatticeAction

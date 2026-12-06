@@ -70,19 +70,15 @@ and sharp repaired existence theorem under $0 \le T(a)$.
 ## Source correspondence
 
 - `main.tex`:
-  - Theorem 4.1 (, , , ,
-    , lines 398–413, proof lines 479–572 with , ,
-    , , , , ,
-    , ).
-  - Remark 4.2(iii) (, , lines 431–441: wave equation and freezing
-    front speed).
-  - Remark 4.2(iv) (, , lines 442–468: generator functional
-    equation and inverse relationship with $T$).
-  - Remark 4.3 (, , lines 574–588: reflection in $-T(x)$).
+  - Theorem 4.1 (Eqs. (4.1)–(4.4), lines 398–413, proof lines 479–572 with Eqs. (4.8)–(4.16)).
+  - Remark 4.2(iii) (Eq. (4.5), lines 431–441: wave equation and freezing front speed).
+  - Remark 4.2(iv) (Eqs. (4.6)–(4.7), lines 442–468: generator functional equation and inverse
+    relationship with $T$).
+  - Remark 4.3 (Eqs. (4.17)–(4.18), lines 574–588: reflection in $-T(x)$).
 
 ## Formalization Notes
 
-- Theorem 4.1 (, lines 398–413) omits the nonnegativity hypothesis $T(a) \ge 0$
+- Theorem 4.1 (lines 398–413) omits the nonnegativity hypothesis $T(a) \ge 0$
   (equivalently $T(x) \ge 0$ for all $x \in [-a, a]$, since $T$ is even and strictly decreasing
   on $[0, a]$). Without $T(a) \ge 0$, $T(0)$ can be strictly negative whereas
   $\inf \{t \ge 0 : \sigma(0, t) = 0\} \ge 0$ for every $\sigma$; this is refuted in
@@ -90,7 +86,7 @@ and sharp repaired existence theorem under $0 \le T(a)$.
   `0 ≤ T a` in `exists_freezing_pde_solution`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_03141
 
@@ -101,6 +97,7 @@ section GeneratorEquation
 /-- A function $G \colon \mathbb{R} \to \mathbb{R}$ is a domain-invariant **freezing generator**
 on $S \subseteq \mathbb{R}$ if $x - 2 G(x) \in S$ and $G(x - 2 G(x)) = -G(x)$ for every
 $x \in S$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFreezingGeneratorOn (G : ℝ → ℝ) (S : Set ℝ) : Prop :=
   Set.MapsTo (fun x ↦ x - 2 * G x) S S ∧ ∀ x ∈ S, G (x - 2 * G x) = -G x
 
@@ -131,6 +128,7 @@ theorem IsFreezingGeneratorOn.apply_sub_two_mul {G : ℝ → ℝ} {S : Set ℝ}
 
 /-- A function $G \colon \mathbb{R} \to \mathbb{R}$ is a global **freezing generator** if
 $G(x - 2 G(x)) = -G(x)$ holds for every $x \in \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFreezingGenerator (G : ℝ → ℝ) : Prop :=
   ∀ x : ℝ, G (x - 2 * G x) = -G x
 
@@ -575,6 +573,7 @@ half-width $a$, terminal velocity $h$, and freezing-time profile $T$: equal to
 $\tfrac{1}{2} h(g^{-1}(z))$ for $z \le a - T(a)$ (where $g(u) = u - T(u)$ on $[-a, a]$) and
 extended for $z > a - T(a)$ by a strictly increasing quadratic matching the left value and left
 derivative at $a - T(a)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def freezingWaveProfile (a : ℝ) (h T : ℝ → ℝ) (z : ℝ) : ℝ :=
   if z ≤ a - T a then
     (1 / 2 : ℝ) * h (Function.invFunOn (fun u ↦ u - T u) (Set.Icc (-a) a) z)
@@ -614,6 +613,7 @@ theorem freezingWaveProfile_of_gt {a : ℝ} {h T : ℝ → ℝ} {z : ℝ} (hz : 
 /-- Canonical space-time standard deviation $\sigma \colon \mathbb{R} \times \mathbb{R} \to
 \mathbb{R}$ defined by $f(x - t) + f(-x - t)$ prior to freezing ($t < T(x)$) and $0$ for
 $t \ge T(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def freezingStdDev (a : ℝ) (h T : ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   if p.2 < T p.1 then
     freezingWaveProfile a h T (p.1 - p.2) + freezingWaveProfile a h T (-p.1 - p.2)
@@ -642,6 +642,7 @@ theorem freezingStdDev_of_ge {a : ℝ} {h T : ℝ → ℝ} {p : ℝ × ℝ} (hp 
 
 /-- Canonical space-time mean velocity $\mu \colon \mathbb{R} \times \mathbb{R} \to \mathbb{R}$
 defined by $f(x - t) - f(-x - t)$ prior to freezing ($t < T(x)$) and $h(x)$ for $t \ge T(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def freezingMeanVel (a : ℝ) (h T : ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   if p.2 < T p.1 then
     freezingWaveProfile a h T (p.1 - p.2) - freezingWaveProfile a h T (-p.1 - p.2)

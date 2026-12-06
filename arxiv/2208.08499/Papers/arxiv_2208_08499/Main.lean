@@ -49,7 +49,7 @@ and the Erdős–Stone–Simonovits theorems.
 * `Papers.arxiv_2208_08499.copyCount_le_copyCount_turanGraph`,
   `Papers.arxiv_2208_08499.generalizedExtremalNumber_eq_copyCount_turanGraph`: exact unlabelled
   copy-count bound and `ex(n, H, K_{r+1}) = N(H, T_r(n))` for every `n : ℕ`.
-* `Papers.arxiv_2208_08499.isTuranGood_turanGraph`: main theorem `\label{thm:main1}`:
+* `Papers.arxiv_2208_08499.isTuranGood_turanGraph`: main theorem (Theorem 1.2):
   every nonempty finite graph `H` is `K_{r+1}`-Turán-good for all `r ≥ 300 * v(H)^9`.
 * `Papers.arxiv_2208_08499.gerbner_palmer_conjecture`: confirmation of the Gerbner–Palmer
   conjecture for all finite simple graphs `H`.
@@ -59,26 +59,26 @@ and the Erdős–Stone–Simonovits theorems.
 
 ## Source correspondence
 
-Corresponds to `turangood.tex` (`arXiv:2208.08499`, Sections 1 and 3):
+Corresponds to `turangood.tex` (`arXiv:2208.08499v2`, Sections 1 and 3):
 * Section 1 (`F`-Turán-good definition): `Papers.arxiv_2208_08499.IsTuranGood`
   (recalling `SimpleGraph.IsTuranGood`).
 * Lines 79–82 (Theorem 1.1): `Papers.arxiv_2208_08499.erdos_stone_simonovits`,
   `Papers.arxiv_2208_08499.erdos_stone_simonovits_isLittleO_sq`
   (recalling `SimpleGraph.erdos_stone_simonovits` and
   `SimpleGraph.erdos_stone_simonovits_isLittleO_sq`).
-* `\label{thm:main1}`: `Papers.arxiv_2208_08499.isTuranGood_turanGraph`,
+* Lines 92–94 (Theorem 1.2, `thm:main1`): `Papers.arxiv_2208_08499.isTuranGood_turanGraph`,
   `Papers.arxiv_2208_08499.gerbner_palmer_conjecture`.
-* `\label{thm:main2}`:
+* Lines 111–117 (Theorem 1.3, `thm:main2`):
   `Papers.arxiv_2208_08499.labelledCopyCount_le_labelledCopyCount_turanGraph`,
   `Papers.arxiv_2208_08499.copyCount_le_copyCount_turanGraph`,
   `Papers.arxiv_2208_08499.generalizedExtremalNumber_eq_copyCount_turanGraph`.
-* `\label{thm:Furedi}`: `Papers.arxiv_2208_08499.furedi_stability`,
+* Lines 126–130 (Theorem 1.4, `thm:Furedi`): `Papers.arxiv_2208_08499.furedi_stability`,
   `Papers.arxiv_2208_08499.furedi_stability_maximal`.
 
 ## Source notes
 
-See `Papers/arxiv_2208_08499/README.md` (`## Formalization Notes`) and
-`Papers/arxiv_2208_08499/Errata.lean` for Theorem 1.1 at `k = 2`.
+See `README.md` (`## Formalization Notes`) and `Papers/arxiv_2208_08499/Errata.lean` for
+Theorem 1.1 at `k = 2` and the `[Nonempty W]` (`v(H) ≥ 1`) convention in Theorem 1.2.
 -/
 
 public section

@@ -34,18 +34,32 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 This module formalizes Section 3 and the variational energy functional of Section 4 of Hu
 (`arXiv:2203.08747v1`):
-1. The relativistic non-Abelian Chern–Simons–Higgs system `\eqref{1}`, the log-translation
-   `\eqref{51}` and background subtraction $u_i = u_i^0 + v_i$ yielding the reduced system
-   `\eqref{59}`–`\eqref{510}`, and the integrated square identity `\eqref{517}`.
-2. The necessary coupling threshold $\lambda \ge \lambda_0$ (`\eqref{47}`, `\eqref{4.7}`), strict
-   inequality $\lambda > \lambda_0$ when $|V| \ge 2$ (Theorem 1.1(i)), and the sharp single-vertex
-   boundary witness at $\lambda = \lambda_0 = 16\pi$ on $V = \mathrm{Fin}\,1$ with Cartan matrix
-   $A_1 = (2)$.
-3. The variational energy functional $I(\mathbf{v})$ (`\eqref{19}`) and its Euler–Lagrange
-   characterization.
+1. The relativistic non-Abelian Chern–Simons–Higgs system Eq. (1.1) (`main.tex:82-84`), the
+   log-translation Eq. (3.1) (`main.tex:270-272`) and background subtraction $u_i = u_i^0 + v_i$
+   yielding the reduced system Eqs. (3.4)–(3.5) (`main.tex:283-289`), and the integrated square
+   identity Eq. (3.14) (`main.tex:327-330`).
+2. The necessary coupling threshold $\lambda \ge \lambda_0$ (Theorem 1.1(i), Eq. (1.8), Lemma 3.1,
+   Eq. (3.7), `main.tex:118-124,297-302`), strict inequality $\lambda > \lambda_0$ whenever the
+   vortex source density is non-constant on $V$ or $N = 0$, and the sharp single-vertex boundary
+   witness at $\lambda = \lambda_0 = 16\pi$ on $V = \mathrm{Fin}\,1$ with Cartan matrix $A_1 = (2)$.
+3. The variational energy functional $I(\mathbf{v})$ (Eq. (4.1), `main.tex:341-343`) and its
+   Euler–Lagrange characterization.
+
+## Formalization Notes
+
+- **Implicit physical assumption `0 < lam`**: In `necessary_lambda_ge_criticalLambda0` and
+  `necessary_lambda_gt_criticalLambda0` (Lemma 3.1, Eq. (3.7), `main.tex:297-302`), `0 < lam` is
+  made explicit because negative $\lambda < 0$ can admit solutions below $\lambda_0$ even on
+  connected 2-vertex graphs with non-constant vortex source density (witnessed by
+  `negative_lambda_nonAbelianCSHSolution_counterexample`).
+- **Boundary equality $\lambda = \lambda_0$**: When the vortex source density is constant on $V$
+  and $N \ne 0$ (e.g., $|V| = 1$ with $N_1 = 1$), the constant configuration $U_i \equiv 1/2$ solves
+  Eq. (1.1) at exact equality $\lambda = \lambda_0$ (`saturated_single_vertex_counterexample`).
+  Strict inequality $\lambda > \lambda_0$ holds unconditionally whenever the vortex source density
+  is non-constant on $V$ or $N = 0$ (with $\lambda > 0$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08747
 
@@ -58,10 +72,10 @@ section NonAbelianSystem
 
 variable {V : Type*} [Fintype V] {n : ℕ}
 
-/-- The relativistic non-Abelian Chern–Simons–Higgs vortex equations `\eqref{1}` on a finite
+/-- The relativistic non-Abelian Chern–Simons–Higgs vortex equations Eq. (1.1) on a finite
 weighted graph `G` with Cartan matrix `K`, vortex counts `N : Fin n → ℕ`, vortex locations
 `p : ∀ i, Fin (N i) → V`, and coupling constant `λ : ℝ`. -/
-def IsNonAbelianCSHSolution (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] def IsNonAbelianCSHSolution (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (K : Matrix (Fin n) (Fin n) ℝ) (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V)
     (lam : ℝ) (u : Fin n → V → ℝ) : Prop :=
   ∀ (i : Fin n) (x : V),
@@ -74,7 +88,7 @@ def IsNonAbelianCSHSolution (G : SimpleGraph V) (μ : V → ℝ) (w : V → V �
 /-- The zero-mean background function $u_i^0$ solving
 $\Delta u_i^0 = 4\pi \sum_{s=1}^{N_i} \delta_{p_{is}} - \frac{4\pi N_i}{|V|}$ with
 $\int_V u_i^0 \, d\mu = 0$. -/
-noncomputable def bgU0 (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] noncomputable def bgU0 (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V) (i : Fin n) : V → ℝ :=
   poissonZeroMean G μ w
     (fun x ↦ abelianSource μ (N i) (p i) x - 4 * Real.pi * (N i : ℝ) / graphVolume μ)
@@ -97,8 +111,8 @@ theorem muLaplacian_bgU0 {G : SimpleGraph V} (hG : G.Connected)
       div_mul_cancel₀ _ hvol.ne', sub_self]
   exact muLaplacian_poissonZeroMean G hG hw hμ hf x
 
-/-- Reduced exponential Higgs field $U_i(x) = e^{u_i^0(x) + v_i(x)}$ from `\eqref{510}`. -/
-noncomputable def reducedExpU (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+/-- Reduced exponential Higgs field $U_i(x) = e^{u_i^0(x) + v_i(x)}$ from Eq. (3.5). -/
+@[expose] noncomputable def reducedExpU (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V)
     (v : Fin n → V → ℝ) (i : Fin n) (x : V) : ℝ :=
   Real.exp (bgU0 G μ w N p i x + v i x)
@@ -114,9 +128,9 @@ lemma reducedExpU_pos (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     0 < reducedExpU G μ w N p v i x :=
   Real.exp_pos _
 
-/-- The reduced vortex system `\eqref{59}`–`\eqref{510}` satisfied by $v_i = u_i - \ln R_i - u_i^0$.
+/-- The reduced vortex system Eqs. (3.4)–(3.5) satisfied by $v_i = u_i - \ln R_i - u_i^0$.
 -/
-def IsReducedCSHSolution (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] def IsReducedCSHSolution (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (K : Matrix (Fin n) (Fin n) ℝ) (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V)
     (lam : ℝ) (v : Fin n → V → ℝ) : Prop :=
   ∀ (i : Fin n) (x : V),
@@ -128,7 +142,7 @@ def IsReducedCSHSolution (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → �
       4 * Real.pi * (N i : ℝ) / graphVolume μ
 
 /-- Equivalence between `IsReducedCSHSolution` for `v` and `IsNonAbelianCSHSolution` for
-$u_i = \ln R_i + u_i^0 + v_i$ (`\eqref{51}` and `\eqref{59}`). -/
+$u_i = \ln R_i + u_i^0 + v_i$ (Eq. (3.1) and Eq. (3.4)). -/
 theorem isReducedCSHSolution_iff_isNonAbelianCSHSolution {G : SimpleGraph V} (hG : G.Connected)
     {μ : V → ℝ} {w : V → V → ℝ} (hw : G.IsPosEdgeWeight w) (hμ : IsPosVertexMeasure μ)
     {K S : Matrix (Fin n) (Fin n) ℝ} {P : Fin n → ℝ} (hK : IsCartanDecomposition K P S)
@@ -272,7 +286,7 @@ theorem matrixA_mul_reducedRHS {K S : Matrix (Fin n) (Fin n) ℝ} {P : Fin n →
   congr 2
   refine Finset.sum_congr rfl fun k _ ↦ by ring
 
-/-- Left multiplication of `\eqref{510}` by $A = P^{-1} S^{-1} P^{-1}$ yields `\eqref{512}`:
+/-- Left multiplication of Eq. (3.5) by $A = P^{-1} S^{-1} P^{-1}$ yields Eq. (3.10):
 $\Delta(A \mathbf{v}) = \lambda U Q (\mathbf{U} - \mathbf{1}) + \frac{\mathbf{b}}{|V|}$. -/
 theorem IsReducedCSHSolution.matrixA_laplacian {G : SimpleGraph V} {μ : V → ℝ} {w : V → V → ℝ}
     {K S : Matrix (Fin n) (Fin n) ℝ} {P : Fin n → ℝ} (hK : IsCartanDecomposition K P S)
@@ -285,7 +299,7 @@ theorem IsReducedCSHSolution.matrixA_laplacian {G : SimpleGraph V} {μ : V → �
   simp_rw [hv _ x]
   exact matrixA_mul_reducedRHS hK N (graphVolume μ) lam (fun j ↦ reducedExpU G μ w N p v j x) i
 
-/-- Integral balance identity `\eqref{515}`:
+/-- Integral balance identity Eq. (3.11):
 $\int_V U Q (\mathbf{U} - \mathbf{1}) \, d\mu + \frac{\mathbf{b}}{\lambda} = \mathbf{0}$. -/
 theorem IsReducedCSHSolution.integral_constraint [Nonempty V] {G : SimpleGraph V} {μ : V → ℝ}
     {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w)
@@ -312,7 +326,7 @@ theorem IsReducedCSHSolution.integral_constraint [Nonempty V] {G : SimpleGraph V
   simp only [zero_div, add_div, mul_div_cancel_left₀ _ hlam.ne'] at hdiv
   exact hdiv
 
-/-- Completed-square identity `\eqref{517}`:
+/-- Completed-square identity Eq. (3.14):
 $\int_V (\mathbf{U} - \tfrac{1}{2}\mathbf{1})^T Q (\mathbf{U} - \tfrac{1}{2}\mathbf{1}) \, d\mu
 = \frac{|V|}{4}\sum_{i,j} P_i^{-1}(K^{-1})_{ji} - \frac{4\pi}{\lambda}\sum_{i,j}
 P_i^{-1}(K^{-1})_{ji} N_j$. -/
@@ -393,10 +407,10 @@ theorem IsReducedCSHSolution.square_identity [Nonempty V] {G : SimpleGraph V} {�
   rw [hfn, muIntegral_fun_add, hint_eq, muIntegral_const]
   ring
 
-/-- The critical coupling threshold $\lambda_0$ from `\eqref{47}` and `\eqref{4.7}`:
+/-- The critical coupling threshold $\lambda_0$ from Eq. (1.8) and Eq. (3.7):
 $\lambda_0 = \frac{16\pi}{|V|}
 \frac{\sum_{i,j} P_i^{-1} (K^{-1})_{ji} N_j}{\sum_{i,j} P_i^{-1} (K^{-1})_{ji}}$. -/
-noncomputable def criticalLambda0 (μ : V → ℝ) (K : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def criticalLambda0 (μ : V → ℝ) (K : Matrix (Fin n) (Fin n) ℝ)
     (P : Fin n → ℝ) (N : Fin n → ℕ) : ℝ :=
   (16 * Real.pi / graphVolume μ) * (criticalThresholdNum K P N / criticalThresholdDenom K P)
 
@@ -416,8 +430,8 @@ lemma criticalLambda0_pos [Nonempty V] (hn : 0 < n) {μ : V → ℝ} (hμ : IsPo
   exact mul_pos (div_pos (by positivity) hvol)
     (div_pos (criticalThresholdNum_pos hK hN) (criticalThresholdDenom_pos hn hK))
 
-/-- **Non-strict necessary coupling bound (`\eqref{47}`, `\eqref{4.7}`)**: for every connected
-finite weighted graph (including single-vertex graphs), any solution of `\eqref{1}` at `λ > 0`
+/-- **Non-strict necessary coupling bound (Eq. (1.8), Eq. (3.7))**: for every connected
+finite weighted graph (including single-vertex graphs), any solution of Eq. (1.1) at `λ > 0`
 satisfies $\lambda \ge \lambda_0$. -/
 theorem necessary_lambda_ge_criticalLambda0 (hn : 0 < n) {G : SimpleGraph V} (hG : G.Connected)
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w)
@@ -457,8 +471,8 @@ theorem necessary_lambda_ge_criticalLambda0 (hn : 0 < n) {G : SimpleGraph V} (hG
   have hfac : 0 < (graphVolume μ / 4) * criticalThresholdDenom K P := by positivity
   nlinarith
 
-/-- **Strict necessary coupling bound (Theorem 1.1(i), `\eqref{47}`)**: whenever the vortex
-source density is non-constant on `V` (or `N = 0`), every solution of `\eqref{1}` at `λ > 0`
+/-- **Strict necessary coupling bound (Theorem 1.1(i), Eq. (1.8))**: whenever the vortex
+source density is non-constant on `V` (or `N = 0`), every solution of Eq. (1.1) at `λ > 0`
 satisfies strict inequality $\lambda > \lambda_0$. -/
 theorem necessary_lambda_gt_criticalLambda0 (hn : 0 < n) {G : SimpleGraph V} (hG : G.Connected)
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w)
@@ -545,8 +559,8 @@ theorem necessary_lambda_gt_criticalLambda0 (hn : 0 < n) {G : SimpleGraph V} (hG
 /-- **Sharp boundary witness at $\lambda = \lambda_0 = 16\pi$ on a single-vertex graph**:
 for $V = \mathrm{Fin}\,1$ with $\mu(0) = 1$, $n = 1$, Cartan matrix $K = (2)$ (`cartanA1`),
 $N_1 = 1$, and $\lambda = \lambda_0 = 16\pi$, the constant field $u_1(0) = -\ln 4$ solves
-`\eqref{1}` identically, showing that strict inequality $\lambda > \lambda_0$ requires
-$|V| \ge 2$. -/
+Eq. (1.1) identically, showing that strict inequality $\lambda > \lambda_0$ requires
+non-constant vortex source density (when $N \ne 0$). -/
 theorem saturated_single_vertex_counterexample :
     let G : SimpleGraph (Fin 1) := ⊥
     let μ : Fin 1 → ℝ := fun _ ↦ 1
@@ -583,6 +597,111 @@ theorem saturated_single_vertex_counterexample :
   simp only [Fin.sum_univ_one, cartanA1_def, of_apply, hexp]
   ring
 
+/-- **Negative-coupling witness showing `0 < lam` is required in Theorem 1.1(i) and Lemma 3.1**:
+on the connected 2-vertex graph $K_2$ (`V = Fin 2`, `G = ⊤`) with unit vertex measure `μ ≡ 1`,
+positive edge weight $w_{01} = w_{10} = \frac{4\pi}{7 \ln 4}$, Cartan matrix `cartanA1`,
+single vortex `N = (1)` at `0` (so the vortex source density is non-constant on `V`), and
+$\lambda = -\frac{16\pi}{7} < 0 < 8\pi = \lambda_0$, the profile $u(0) = 0$, $u(1) = -\ln 4$
+solves Eq. (1.1) (`IsNonAbelianCSHSolution`). Thus the literal threshold claims
+(Theorem 1.1(i), Eq. (1.8), Lemma 3.1, Eq. (3.7)) fail for $\lambda < 0$ without `0 < lam`. -/
+theorem negative_lambda_nonAbelianCSHSolution_counterexample :
+    let G : SimpleGraph (Fin 2) := ⊤
+    let μ : Fin 2 → ℝ := fun _ ↦ 1
+    let c : ℝ := 4 * Real.pi / (7 * Real.log 4)
+    let w : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ c
+    let N : Fin 1 → ℕ := fun _ ↦ 1
+    let p : ∀ i : Fin 1, Fin (N i) → Fin 2 := fun _ _ ↦ 0
+    let lam : ℝ := -(16 * Real.pi / 7)
+    let u : Fin 1 → Fin 2 → ℝ := fun _ x ↦ if x = 0 then 0 else -Real.log 4
+    G.Connected ∧ IsPosVertexMeasure μ ∧ G.IsPosEdgeWeight w ∧
+      (∃ (i : Fin 1) (x₀ x₁ : Fin 2),
+        abelianSource μ (N i) (p i) x₀ ≠ abelianSource μ (N i) (p i) x₁) ∧
+      lam < 0 ∧ criticalLambda0 μ cartanA1 (fun _ ↦ 1) N = 8 * Real.pi ∧
+      lam < criticalLambda0 μ cartanA1 (fun _ ↦ 1) N ∧
+      IsNonAbelianCSHSolution G μ w cartanA1 N p lam u := by
+  dsimp only
+  have hG : (⊤ : SimpleGraph (Fin 2)).Connected :=
+    ⟨fun x y ↦ if h : x = y then h ▸ .refl _ else SimpleGraph.Adj.reachable h⟩
+  have hμ : IsPosVertexMeasure (fun _ : Fin 2 ↦ (1 : ℝ)) := fun _ ↦ one_pos
+  have hlog4_pos : 0 < Real.log 4 := Real.log_pos (by norm_num)
+  have hc_pos : 0 < 4 * Real.pi / (7 * Real.log 4) :=
+    div_pos (by positivity) (mul_pos (by norm_num) hlog4_pos)
+  have hw : (⊤ : SimpleGraph (Fin 2)).IsPosEdgeWeight
+      (fun _ _ : Fin 2 ↦ 4 * Real.pi / (7 * Real.log 4)) :=
+    ⟨fun _ _ _ ↦ hc_pos, fun _ _ ↦ rfl⟩
+  have hnonconst : ∃ (i : Fin 1) (x₀ x₁ : Fin 2),
+      abelianSource (fun _ : Fin 2 ↦ (1 : ℝ)) ((fun _ : Fin 1 ↦ 1) i)
+        ((fun (_ : Fin 1) _ ↦ (0 : Fin 2)) i) x₀ ≠
+      abelianSource (fun _ : Fin 2 ↦ (1 : ℝ)) ((fun _ : Fin 1 ↦ 1) i)
+        ((fun (_ : Fin 1) _ ↦ (0 : Fin 2)) i) x₁ := by
+    refine ⟨0, 0, 1, ?_⟩
+    have h0 : abelianSource (fun _ : Fin 2 ↦ (1 : ℝ)) 1 (fun _ ↦ 0) 0 = 4 * Real.pi := by
+      simp [abelianSource_def, muDirac_self]
+    have h1 : abelianSource (fun _ : Fin 2 ↦ (1 : ℝ)) 1 (fun _ ↦ 0) 1 = 0 := by
+      simp [abelianSource_def, muDirac_of_ne]
+    rw [h0, h1]
+    exact (by positivity : (0 : ℝ) < 4 * Real.pi).ne'
+  have hvol : graphVolume (fun _ : Fin 2 ↦ (1 : ℝ)) = 2 := by simp [graphVolume_def]
+  have hinv : cartanA1⁻¹ = Matrix.of fun _ _ ↦ (2⁻¹ : ℝ) := by
+    apply inv_eq_right_inv
+    ext i j; fin_cases i; fin_cases j; norm_num [cartanA1_def, Matrix.mul_apply]
+  have hden : criticalThresholdDenom cartanA1 (fun _ ↦ 1) = 1 / 2 := by
+    simp [criticalThresholdDenom_def, hinv]
+  have hnum : criticalThresholdNum cartanA1 (fun _ ↦ 1) (fun _ ↦ 1) = 1 / 2 := by
+    simp [criticalThresholdNum_def, hinv]
+  have hlam0 : criticalLambda0 (fun _ : Fin 2 ↦ (1 : ℝ)) cartanA1 (fun _ ↦ 1) (fun _ ↦ 1) =
+      8 * Real.pi := by
+    rw [criticalLambda0, hvol, hden, hnum]
+    ring
+  have hlam_neg : -(16 * Real.pi / 7) < 0 := by linarith [Real.pi_pos]
+  refine ⟨hG, hμ, hw, hnonconst, hlam_neg, hlam0, by linarith [Real.pi_pos], fun i x ↦ ?_⟩
+  rcases Subsingleton.elim i 0 with rfl
+  have hmul_c : (4 * Real.pi / (7 * Real.log 4)) * Real.log 4 = 4 * Real.pi / 7 := by
+    field_simp [hlog4_pos.ne']
+  let u1 : Fin 2 → ℝ := fun y ↦ if y = 0 then 0 else -Real.log 4
+  have hu0 : u1 0 = 0 := by simp [u1]
+  have hu1 : u1 1 = -Real.log 4 := by simp [u1]
+  have hlap0 : muLaplacian (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1)
+      (fun _ _ ↦ 4 * Real.pi / (7 * Real.log 4)) u1 0 = -(4 * Real.pi / 7) := by
+    rw [muLaplacian_def, Fin.sum_univ_two]
+    have h00 : ¬ (⊤ : SimpleGraph (Fin 2)).Adj 0 0 := by decide
+    have h10 : (⊤ : SimpleGraph (Fin 2)).Adj 1 0 := by decide
+    simp only [h00, h10, ↓reduceIte, hu0, hu1]
+    linarith [hmul_c]
+  have hlap1 : muLaplacian (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1)
+      (fun _ _ ↦ 4 * Real.pi / (7 * Real.log 4)) u1 1 = 4 * Real.pi / 7 := by
+    rw [muLaplacian_def, Fin.sum_univ_two]
+    have h01 : (⊤ : SimpleGraph (Fin 2)).Adj 0 1 := by decide
+    have h11 : ¬ (⊤ : SimpleGraph (Fin 2)).Adj 1 1 := by decide
+    simp only [h01, h11, ↓reduceIte, hu0, hu1]
+    linarith [hmul_c]
+  have hsrc0 : abelianSource (fun _ : Fin 2 ↦ (1 : ℝ)) 1 (fun _ ↦ 0) 0 = 4 * Real.pi := by
+    simp [abelianSource_def, muDirac_self]
+  have hsrc1 : abelianSource (fun _ : Fin 2 ↦ (1 : ℝ)) 1 (fun _ ↦ 0) 1 = 0 := by
+    simp [abelianSource_def, muDirac_of_ne]
+  have hexp1 : Real.exp (-Real.log 4) = 1 / 4 := by
+    rw [Real.exp_neg, Real.exp_log (by norm_num)]
+    norm_num
+  fin_cases x
+  · change muLaplacian (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1)
+        (fun _ _ ↦ 4 * Real.pi / (7 * Real.log 4)) u1 0 =
+      -(16 * Real.pi / 7) * ((∑ j : Fin 1, ∑ k : Fin 1,
+          cartanA1 k j * cartanA1 j 0 * Real.exp (u1 0) * Real.exp (u1 0)) -
+        ∑ j : Fin 1, cartanA1 j 0 * Real.exp (u1 0)) +
+      abelianSource (fun _ : Fin 2 ↦ (1 : ℝ)) 1 (fun _ ↦ 0) 0
+    rw [hlap0, hsrc0, hu0, Real.exp_zero]
+    simp only [Fin.sum_univ_one, cartanA1_def, of_apply]
+    ring
+  · change muLaplacian (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1)
+        (fun _ _ ↦ 4 * Real.pi / (7 * Real.log 4)) u1 1 =
+      -(16 * Real.pi / 7) * ((∑ j : Fin 1, ∑ k : Fin 1,
+          cartanA1 k j * cartanA1 j 1 * Real.exp (u1 1) * Real.exp (u1 1)) -
+        ∑ j : Fin 1, cartanA1 j 1 * Real.exp (u1 1)) +
+      abelianSource (fun _ : Fin 2 ↦ (1 : ℝ)) 1 (fun _ ↦ 0) 1
+    rw [hlap1, hsrc1, hu1, hexp1]
+    simp only [Fin.sum_univ_one, cartanA1_def, of_apply]
+    ring
+
 end NonAbelianSystem
 
 /-! ### Section 4 (Part 1): Energy Functional `I(v)` and Euler–Lagrange Equivalence -/
@@ -591,11 +710,11 @@ section EnergyFunctional
 
 variable {V : Type*} [Fintype V] {n : ℕ}
 
-/-- The variational energy functional $I(\mathbf{v})$ from `\eqref{19}`:
+/-- The variational energy functional $I(\mathbf{v})$ from Eq. (4.1):
 $$I(\mathbf{v}) = \frac{1}{2}\sum_{j,k=1}^n \int_V A_{kj}\Gamma(v_k, v_j)\,d\mu
 + \frac{\lambda}{2}\int_V (\mathbf{U}-\mathbf{1})^T Q (\mathbf{U}-\mathbf{1})\,d\mu
 + \int_V \frac{\mathbf{b}^T \mathbf{v}}{|V|}\,d\mu.$$ -/
-noncomputable def vortexEnergyI (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] noncomputable def vortexEnergyI (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (K S : Matrix (Fin n) (Fin n) ℝ) (P : Fin n → ℝ)
     (N : Fin n → ℕ) (p : ∀ i : Fin n, Fin (N i) → V)
     (lam : ℝ) (v : Fin n → V → ℝ) : ℝ :=
@@ -876,7 +995,7 @@ theorem hasDerivAt_vortexEnergyI_line {G : SimpleGraph V} {μ : V → ℝ} {w : 
   rw [← muIntegral_fun_add, ← muIntegral_fun_add]
   congr 1; ext x; ring
 
-/-- **Euler–Lagrange equivalence**: `v` solves the reduced system `\eqref{510}` if and only if
+/-- **Euler–Lagrange equivalence**: `v` solves the reduced system Eq. (3.5) if and only if
 the directional derivative of $I$ vanishes along every direction $\boldsymbol{\varphi}$. -/
 theorem isReducedCSHSolution_iff_forall_deriv_eq_zero {G : SimpleGraph V}
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ)

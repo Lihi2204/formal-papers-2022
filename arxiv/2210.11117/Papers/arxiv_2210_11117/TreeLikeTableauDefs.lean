@@ -96,13 +96,13 @@ instance instIsEmptyZero : IsEmpty (TreeLikeTableau 0) where
 def numRows (T : TreeLikeTableau n) : ℕ := T.shape.colLen 0
 
 theorem numRows_def (T : TreeLikeTableau n) : T.numRows = T.shape.colLen 0 := by
-  rw [numRows]
+  let _ := T.shape; rw [numRows]
 
 /-- The number of columns of the underlying Young diagram of a tree-like tableau. -/
 def numCols (T : TreeLikeTableau n) : ℕ := T.shape.rowLen 0
 
 theorem numCols_def (T : TreeLikeTableau n) : T.numCols = T.shape.rowLen 0 := by
-  rw [numCols]
+  let _ := T.shape; rw [numCols]
 
 end Basic
 
@@ -116,8 +116,8 @@ def IsCorner (T : TreeLikeTableau n) (c : ℕ × ℕ) : Prop :=
   c ∈ T.shape ∧ (c.1 + 1, c.2) ∉ T.shape ∧ (c.1, c.2 + 1) ∉ T.shape
 
 theorem isCorner_def (T : TreeLikeTableau n) (c : ℕ × ℕ) :
-    T.IsCorner c ↔ c ∈ T.shape ∧ (c.1 + 1, c.2) ∉ T.shape ∧ (c.1, c.2 + 1) ∉ T.shape :=
-  Iff.rfl
+    T.IsCorner c ↔ c ∈ T.shape ∧ (c.1 + 1, c.2) ∉ T.shape ∧ (c.1, c.2 + 1) ∉ T.shape := by
+  let _ := T.shape; rw [IsCorner]
 
 /-- Decidability of `TreeLikeTableau.IsCorner`. -/
 instance instDecidableIsCorner (T : TreeLikeTableau n) (c : ℕ × ℕ) :
@@ -130,13 +130,13 @@ def IsOccupiedCorner (T : TreeLikeTableau n) (c : ℕ × ℕ) : Prop :=
   T.IsCorner c ∧ c ∈ T.points
 
 theorem isOccupiedCorner_def (T : TreeLikeTableau n) (c : ℕ × ℕ) :
-    T.IsOccupiedCorner c ↔ T.IsCorner c ∧ c ∈ T.points :=
-  Iff.rfl
+    T.IsOccupiedCorner c ↔ T.IsCorner c ∧ c ∈ T.points := by
+  let _ := T.points; rw [IsOccupiedCorner]
 
 @[simp]
 theorem isOccupiedCorner_iff (T : TreeLikeTableau n) (c : ℕ × ℕ) :
-    T.IsOccupiedCorner c ↔ T.IsCorner c ∧ c ∈ T.points :=
-  Iff.rfl
+    T.IsOccupiedCorner c ↔ T.IsCorner c ∧ c ∈ T.points := by
+  let _ := T.points; rw [IsOccupiedCorner]
 
 /-- Decidability of `TreeLikeTableau.IsOccupiedCorner`. -/
 instance instDecidableIsOccupiedCorner (T : TreeLikeTableau n) (c : ℕ × ℕ) :
@@ -150,20 +150,20 @@ def occupiedCorners (T : TreeLikeTableau n) : Finset (ℕ × ℕ) :=
 
 theorem occupiedCorners_def (T : TreeLikeTableau n) :
     T.occupiedCorners = T.points.filter (fun c ↦ T.IsCorner c) := by
-  rw [occupiedCorners]
+  let _ := T.points; rw [occupiedCorners]
 
 @[simp]
 theorem mem_occupiedCorners (T : TreeLikeTableau n) {c : ℕ × ℕ} :
     c ∈ T.occupiedCorners ↔ T.IsOccupiedCorner c := by
-  simp [occupiedCorners, IsOccupiedCorner, and_comm]
+  simp [T.occupiedCorners_def, IsOccupiedCorner, and_comm]
 
 /-- A tree-like tableau has no occupied corners if its set of occupied corners is empty. -/
 def HasNoOccupiedCorners (T : TreeLikeTableau n) : Prop :=
   T.occupiedCorners = ∅
 
 theorem hasNoOccupiedCorners_def (T : TreeLikeTableau n) :
-    T.HasNoOccupiedCorners ↔ T.occupiedCorners = ∅ :=
-  Iff.rfl
+    T.HasNoOccupiedCorners ↔ T.occupiedCorners = ∅ := by
+  let _ := T.points; rw [HasNoOccupiedCorners]
 
 /-- Decidability of `TreeLikeTableau.HasNoOccupiedCorners`. -/
 instance instDecidableHasNoOccupiedCorners (T : TreeLikeTableau n) :
@@ -173,7 +173,7 @@ instance instDecidableHasNoOccupiedCorners (T : TreeLikeTableau n) :
 
 theorem hasNoOccupiedCorners_iff (T : TreeLikeTableau n) :
     T.HasNoOccupiedCorners ↔ ∀ c, ¬ T.IsOccupiedCorner c := by
-  simp [HasNoOccupiedCorners, Finset.eq_empty_iff_forall_notMem]
+  simp [T.hasNoOccupiedCorners_def, Finset.eq_empty_iff_forall_notMem]
 
 end Corners
 

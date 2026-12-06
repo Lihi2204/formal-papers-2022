@@ -30,8 +30,8 @@ repulsion and derivatives/monotonicity of $f_{a,b,\sigma}$, and conjugacy with $
 ## Source correspondence
 - `sigma-jet-arxiv.tex` (`arXiv:2201.10992v1`):
   - Section 3.4 (lines 349--362): stability predicates and derivative tests.
-  - Section 4.1 (, , , lines 506--530).
-  - Section 4.2 (, lines 533--552): conjugacy and dynamical transfer.
+  - Section 4.1 (Eqs. (10)--(12), `sigma-jet-arxiv.tex:506-530`).
+  - Section 4.2 (Remark 4.1, `sigma-jet-arxiv.tex:533-552`): conjugacy and dynamical transfer.
 
 ## Formalization Notes
 None.
@@ -46,6 +46,7 @@ open Dynamics Filter Function Set Topology
 section TopologicalStability
 
 /-- Attracting fixed point of $f$ on $s \subseteq \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsAttractingFixedPtOn (f : ℝ → ℝ) (s : Set ℝ) (x : ℝ) : Prop :=
   x ∈ s ∧ IsFixedPt f x ∧
     ∃ U ∈ nhdsWithin x s, ∀ y ∈ U, Tendsto (fun n ↦ (f^[n]) y) atTop (nhds x)
@@ -75,6 +76,7 @@ theorem isAttractingFixedPtOn_iff_exists_isOpen {f : ℝ → ℝ} {s : Set ℝ} 
   exact ⟨V, hVo, hxV, fun y hy ↦ hc y (hsub hy)⟩
 
 /-- Repelling fixed point of $f$ on $s \subseteq \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsRepellingFixedPtOn (f : ℝ → ℝ) (s : Set ℝ) (x : ℝ) : Prop :=
   x ∈ s ∧ IsFixedPt f x ∧ ∃ U ∈ nhdsWithin x s, ∀ y ∈ U, y ≠ x → ∃ n : ℕ, (f^[n]) y ∉ U
 /-- Definitional unfolding of `IsRepellingFixedPtOn`. -/
@@ -97,6 +99,7 @@ theorem isRepellingFixedPtOn_iff_exists_isOpen {f : ℝ → ℝ} {s : Set ℝ} {
   exact ⟨V, hVo, hxV, fun y hy hyx ↦ (hr y (hsub hy) hyx).imp fun _ hn hm ↦ hn (hsub hm)⟩
 
 /-- Attracting periodic point of positive minimal period $k$ on $s$. -/
+@[nolint defsWithUnderscore]
 def IsAttractingPeriodicPtOn (f : ℝ → ℝ) (s : Set ℝ) (k : ℕ) (x : ℝ) : Prop :=
   0 < k ∧ minimalPeriod f x = k ∧ IsAttractingFixedPtOn (f^[k]) s x
 /-- Definitional unfolding of `IsAttractingPeriodicPtOn`. -/
@@ -115,6 +118,7 @@ theorem isAttractingPeriodicPtOn_one_iff {f : ℝ → ℝ} {s : Set ℝ} {x : �
     minimalPeriod_eq_one_iff_isFixedPt]; exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨h.2.1, h⟩⟩
 
 /-- Repelling periodic point of positive minimal period $k$ on $s$. -/
+@[nolint defsWithUnderscore]
 def IsRepellingPeriodicPtOn (f : ℝ → ℝ) (s : Set ℝ) (k : ℕ) (x : ℝ) : Prop :=
   0 < k ∧ minimalPeriod f x = k ∧ IsRepellingFixedPtOn (f^[k]) s x
 /-- Definitional unfolding of `IsRepellingPeriodicPtOn`. -/
@@ -341,6 +345,7 @@ theorem deriv_ewaMap_of_isFixedPt {a b σ x : ℝ} (hx : x ∈ Ioo 0 1)
   rw [deriv_ewaMap_eq_mul hx, hfix.eq]; field_simp [hx.1.ne', (sub_pos.mpr hx.2).ne']
 
 /-- Left critical point $c_l = \frac{1 - \sqrt{1 - 4(1 - \sigma)/a}}{2}$ of `ewaMap`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaCritLeft (a σ : ℝ) : ℝ := (1 - Real.sqrt (1 - 4 * (1 - σ) / a)) / 2
 /-- Definitional unfolding of `ewaCritLeft`. -/
 theorem ewaCritLeft_def :
@@ -350,6 +355,7 @@ theorem ewaCritLeft_def :
     ewaCritLeft a σ = (1 - Real.sqrt (1 - 4 * (1 - σ) / a)) / 2 := by rfl
 
 /-- Right critical point $c_r = \frac{1 + \sqrt{1 - 4(1 - \sigma)/a}}{2}$ of `ewaMap`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaCritRight (a σ : ℝ) : ℝ := (1 + Real.sqrt (1 - 4 * (1 - σ) / a)) / 2
 /-- Definitional unfolding of `ewaCritRight`. -/
 theorem ewaCritRight_def :
@@ -450,6 +456,7 @@ end EwaIntervalDynamics
 section ConjugacyAndTransfer
 
 /-- Forward coordinate change $h(x) = \frac{1}{a} \log\left(\frac{1 - x}{x}\right)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaToReal (a x : ℝ) : ℝ := (1 / a) * Real.log ((1 - x) / x)
 /-- Definitional unfolding of `ewaToReal`. -/
 theorem ewaToReal_def : ewaToReal = fun a x : ℝ ↦ (1 / a) * Real.log ((1 - x) / x) := by rfl
@@ -458,6 +465,7 @@ theorem ewaToReal_def : ewaToReal = fun a x : ℝ ↦ (1 / a) * Real.log ((1 - x
     ewaToReal a x = (1 / a) * Real.log ((1 - x) / x) := by rfl
 
 /-- Inverse coordinate change $h^{-1}(y) = \frac{1}{\exp(a y) + 1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaFromReal (a y : ℝ) : ℝ := 1 / (Real.exp (a * y) + 1)
 /-- Definitional unfolding of `ewaFromReal`. -/
 theorem ewaFromReal_def : ewaFromReal = fun a y : ℝ ↦ 1 / (Real.exp (a * y) + 1) := by rfl
@@ -527,6 +535,7 @@ theorem continuousAt_ewaToReal {a x : ℝ} (hx : x ∈ Ioo 0 1) : ContinuousAt (
   (hasDerivAt_ewaToReal hx).continuousAt
 
 /-- Conjugacy homeomorphism $h : (0, 1) \simeq_t \mathbb{R}$ for $a \neq 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaConjugacyHomeomorph {a : ℝ} (ha : a ≠ 0) : Ioo (0 : ℝ) 1 ≃ₜ ℝ where
   toFun x := ewaToReal a x.1
   invFun y := ⟨ewaFromReal a y, ewaFromReal_mem_Ioo a y⟩

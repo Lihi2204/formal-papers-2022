@@ -44,7 +44,7 @@ Delay-Doppler Plane: Achieving Orthogonality with Fine Resolutions* (`arXiv:2206
   exact DD grid orthogonality `A_{u,u}(m T / M, n / (N T)) = δ(m) δ(n)` for `|m| ≤ M - 2Q` and
   `|n| ≤ N - 1`.
 - `ambiguity_u_zero_doppler`: exact zero-Doppler orthogonality `A_{u,u}(m T / M, 0) = δ(m)` for
-  all `|m| ≤ M - 1` (under `4Q ≤ M`).
+  all `|m| ≤ M - 1`.
 - `ambiguity_u_boundary_pos_formula`, `ambiguity_u_boundary_neg_formula`,
   `norm_ambiguity_u_boundary_le`: exact boundary formulas (repairing the spurious `+T` / `ṁ`
   phase factor in eq. (12), `icc2022_CR.tex:724-726, 739`, to the true `m` prefactor) and
@@ -57,7 +57,7 @@ From `icc2022_CR.tex` (`arXiv:2206.13382v1`):
 - Section II-C, eq. (2) (`icc2022_CR.tex:534-537`): `pulseTrain`, `pulseTrain_energy`.
 - Section II-C (`icc2022_CR.tex:555-561`): `cpPulseTrain`, `cpPulseTrain_eq_pulseTrain_of_gt`,
   `cpPulseTrain_eq_zero_of_mem_Ioo`.
-- Section II-C, Lemma 1 (, eq. (5), `icc2022_CR.tex:563-570`) and Appendix A,
+- Section II-C, Lemma 1 (eq. (5), `icc2022_CR.tex:563-570`) and Appendix A,
   eqs. (10)–(12) (`icc2022_CR.tex:705-741`): `ddAmbiguity`, `ambiguity_u_interior_formula`,
   `ambiguity_u_interior_eq`, `ambiguity_u_zero_doppler`, `ambiguity_u_boundary_pos_formula`,
   `ambiguity_u_boundary_neg_formula`, `norm_ambiguity_u_boundary_le` (see `README.md`,
@@ -175,8 +175,8 @@ def ddAmbiguityReal (P : DDSystemParams) (g f : ℝ → ℝ) (m n : ℤ) : ℂ :
 theorem ddAmbiguityReal_def (P : DDSystemParams) (g f : ℝ → ℝ) (m n : ℤ) :
     ddAmbiguityReal P g f m n =
       ddAmbiguity (fun t ↦ (g t : ℂ)) (fun t ↦ (f t : ℂ))
-        ((m : ℝ) * P.delayRes) ((n : ℝ) * P.dopplerRes) := by
-  unfold ddAmbiguityReal; rfl
+        ((m : ℝ) * P.delayRes) ((n : ℝ) * P.dopplerRes) :=
+  by rfl
 
 /-! ### 3. Support, Guard Interval, Disjointness, and Energy of `u(t)` and `u_{cp}(t)` -/
 
@@ -981,64 +981,109 @@ theorem ambiguity_u_boundary_neg_formula {P : DDSystemParams} (a : SqrtNyquistPu
   rw [← mul_assoc, ← mul_assoc, hlead]
 
 /-- Lemma 1 at zero Doppler (`n = 0`, `icc2022_CR.tex:728-733`): exact
-orthogonality `A_{u,u}(m T / M, 0) = δ(m)` across the entire delay range `|m| ≤ M - 1`
-(under `4Q ≤ M`). -/
+orthogonality `A_{u,u}(m T / M, 0) = δ(m)` across the entire delay range `|m| ≤ M - 1`. -/
 theorem ambiguity_u_zero_doppler {P : DDSystemParams} (a : SqrtNyquistPulse P)
-    (h4QM : 4 * P.Q ≤ P.M) {m : ℤ} (hm : |m| ≤ (P.M : ℤ) - 1) :
+    {m : ℤ} (hm : |m| ≤ (P.M : ℤ) - 1) :
     ddAmbiguityReal P (pulseTrain P a) (pulseTrain P a) m 0 =
       if m = 0 then 1 else 0 := by
-  by_cases hmid : |m| ≤ (P.M : ℤ) - 2 * (P.Q : ℤ)
-  · have hn0 : |(0 : ℤ)| ≤ (P.N : ℤ) - 1 := by
-      have : (1 : ℤ) ≤ (P.N : ℤ) := by exact_mod_cast P.hN
-      simp; omega
-    simpa using ambiguity_u_interior_eq a hmid hn0
-  · push Not at hmid
-    have hm_ne : m ≠ 0 := by
-      have : 0 ≤ (P.M : ℤ) - 2 * (P.Q : ℤ) := by
-        have : 2 * (P.Q : ℤ) < (P.M : ℤ) := by exact_mod_cast P.hQM
-        omega
-      intro hm0
-      subst hm0
-      simp at hmid
-      omega
-    rw [ite_eq_right_iff.mpr (fun h ↦ False.elim (hm_ne h))]
-    rcases le_or_gt 0 m with hm_nonneg | hm_neg
-    · have hm_lo : (P.M : ℤ) - 2 * (P.Q : ℤ) < m := by
-        rwa [abs_of_nonneg hm_nonneg] at hmid
-      have hm_hi : m ≤ (P.M : ℤ) - 1 := by
-        rwa [abs_of_nonneg hm_nonneg] at hm
-      rw [ambiguity_u_boundary_pos_formula a h4QM hm_lo hm_hi 0]
-      have hreal :
-          (∫ τ : ℝ, ((a τ : ℂ) * (a (τ - ((m - (P.M : ℤ) : ℤ) : ℝ) * P.delayRes) : ℂ) *
-            Complex.exp (-2 * Real.pi * Complex.I *
-              ((((0 : ℤ) : ℝ) * τ) / ((P.N : ℝ) * P.T))))) =
-            ((∫ τ : ℝ, a τ * a (τ - ((m - (P.M : ℤ) : ℤ) : ℝ) * P.delayRes) : ℝ) : ℂ) := by
-        push_cast
-        simp only [zero_mul, zero_div, mul_zero, Complex.exp_zero, mul_one, ← Complex.ofReal_mul]
-        exact_mod_cast integral_ofReal (𝕜 := ℂ)
-          (f := fun τ : ℝ ↦ a τ * a (τ - ((m : ℝ) - (P.M : ℝ)) * P.delayRes))
-      have hmdot_ne : m - (P.M : ℤ) ≠ 0 := by omega
-      rw [hreal, a.nyquist_orth (m - (P.M : ℤ)),
-        ite_eq_right_iff.mpr (fun h ↦ False.elim (hmdot_ne h)),
-        Complex.ofReal_zero, mul_zero]
-    · have hm_lo : -((P.M : ℤ) - 1) ≤ m := by
-        have := abs_of_neg hm_neg ▸ hm; omega
-      have hm_hi : m < -((P.M : ℤ) - 2 * (P.Q : ℤ)) := by
-        have := abs_of_neg hm_neg ▸ hmid; omega
-      rw [ambiguity_u_boundary_neg_formula a h4QM hm_lo hm_hi 0]
-      have hreal :
-          (∫ τ : ℝ, ((a τ : ℂ) * (a (τ - ((m + (P.M : ℤ) : ℤ) : ℝ) * P.delayRes) : ℂ) *
-            Complex.exp (-2 * Real.pi * Complex.I *
-              ((((0 : ℤ) : ℝ) * τ) / ((P.N : ℝ) * P.T))))) =
-            ((∫ τ : ℝ, a τ * a (τ - ((m + (P.M : ℤ) : ℤ) : ℝ) * P.delayRes) : ℝ) : ℂ) := by
-        push_cast
-        simp only [zero_mul, zero_div, mul_zero, Complex.exp_zero, mul_one, ← Complex.ofReal_mul]
-        exact_mod_cast integral_ofReal (𝕜 := ℂ)
-          (f := fun τ : ℝ ↦ a τ * a (τ - ((m : ℝ) + (P.M : ℝ)) * P.delayRes))
-      have hmdot_ne : m + (P.M : ℤ) ≠ 0 := by omega
-      rw [hreal, a.nyquist_orth (m + (P.M : ℤ)),
-        ite_eq_right_iff.mpr (fun h ↦ False.elim (hmdot_ne h)),
-        Complex.ofReal_zero, mul_zero]
+  rw [ddAmbiguityReal_def, ddAmbiguity_apply]
+  have hintegrand :
+      (fun t : ℝ ↦ ((pulseTrain P a t : ℝ) : ℂ) *
+        star ((pulseTrain P a (t - (m : ℝ) * P.delayRes) : ℝ) : ℂ) *
+        Complex.exp (-2 * Real.pi * Complex.I *
+          (((t - (m : ℝ) * P.delayRes) * ((0 : ℤ) * P.dopplerRes) : ℝ) : ℂ))) =
+      fun t : ℝ ↦ ((pulseTrain P a t * pulseTrain P a (t - (m : ℝ) * P.delayRes) : ℝ) : ℂ) := by
+    ext t
+    simp
+  rw [hintegrand]
+  have hint_real :
+      (∫ t : ℝ, ((pulseTrain P a t * pulseTrain P a (t - (m : ℝ) * P.delayRes) : ℝ) : ℂ)) =
+        ((∫ t : ℝ, pulseTrain P a t * pulseTrain P a (t - (m : ℝ) * P.delayRes) : ℝ) : ℂ) := by
+    exact_mod_cast integral_ofReal (𝕜 := ℂ)
+      (f := fun t : ℝ ↦ pulseTrain P a t * pulseTrain P a (t - (m : ℝ) * P.delayRes))
+  rw [hint_real]
+  let k : ℕ → ℕ → ℤ := fun n₁ n₂ ↦ ((n₂ : ℤ) - (n₁ : ℤ)) * (P.M : ℤ) + m
+  have hshift_arg : ∀ (n₁ n₂ : ℕ) (t : ℝ),
+      t - (n₂ : ℝ) * P.T - (m : ℝ) * P.delayRes =
+        (t - (n₁ : ℝ) * P.T) - (k n₁ n₂ : ℝ) * P.delayRes := by
+    intro n₁ n₂ t
+    dsimp only [k]
+    push_cast
+    linear_combination ((n₂ : ℝ) - (n₁ : ℝ)) * P.natCast_M_mul_delayRes
+  have hprod :
+      (fun t : ℝ ↦ pulseTrain P a t * pulseTrain P a (t - (m : ℝ) * P.delayRes)) =
+      fun t : ℝ ↦ ∑ n₁ ∈ Finset.range P.N, ∑ n₂ ∈ Finset.range P.N,
+        a (t - (n₁ : ℝ) * P.T) * a (t - (n₁ : ℝ) * P.T - (k n₁ n₂ : ℝ) * P.delayRes) := by
+    ext t
+    simp only [pulseTrain_apply]
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun n₁ _ ↦ ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun n₂ _ ↦ ?_
+    rw [sub_right_comm, hshift_arg n₁ n₂ t]
+  have hint₂ : ∀ n₁ ∈ Finset.range P.N, ∀ n₂ ∈ Finset.range P.N,
+      Integrable (fun t : ℝ ↦
+        a (t - (n₁ : ℝ) * P.T) * a (t - (n₁ : ℝ) * P.T - (k n₁ n₂ : ℝ) * P.delayRes)) volume := by
+    intro n₁ _ n₂ _
+    simpa [sub_sub] using (a.integrable_mul_shift ((k n₁ n₂ : ℝ) * P.delayRes)).comp_sub_right
+      ((n₁ : ℝ) * P.T)
+  have hint₁ : ∀ n₁ ∈ Finset.range P.N,
+      Integrable (fun t : ℝ ↦ ∑ n₂ ∈ Finset.range P.N,
+        a (t - (n₁ : ℝ) * P.T) * a (t - (n₁ : ℝ) * P.T - (k n₁ n₂ : ℝ) * P.delayRes)) volume := by
+    intro n₁ hn₁
+    exact integrable_finset_sum' _ _ (hint₂ n₁ hn₁)
+  have hk_zero : ∀ n₁ n₂ : ℕ, k n₁ n₂ = 0 ↔ n₁ = n₂ ∧ m = 0 := by
+    intro n₁ n₂
+    constructor
+    · intro hk0
+      dsimp only [k] at hk0
+      have hM : (0 : ℤ) < (P.M : ℤ) := by exact_mod_cast P.hM
+      rw [abs_le] at hm
+      have heq : n₁ = n₂ := by
+        by_contra hne
+        have hneZ : (n₂ : ℤ) ≠ (n₁ : ℤ) := Nat.cast_injective.ne (Ne.symm hne)
+        rcases lt_or_gt_of_ne hneZ with hlt | hgt <;> nlinarith
+      subst heq
+      simp only [sub_self, zero_mul, zero_add] at hk0
+      exact ⟨rfl, hk0⟩
+    · rintro ⟨rfl, rfl⟩
+      simp [k]
+  have hreal_int :
+      (∫ t : ℝ, pulseTrain P a t * pulseTrain P a (t - (m : ℝ) * P.delayRes)) =
+        if m = 0 then 1 else 0 := by
+    rw [hprod, integral_finset_sum_of_integrable _ _ hint₁]
+    have hterm : ∀ n₁ ∈ Finset.range P.N,
+        (∫ t : ℝ, ∑ n₂ ∈ Finset.range P.N,
+          a (t - (n₁ : ℝ) * P.T) * a (t - (n₁ : ℝ) * P.T - (k n₁ n₂ : ℝ) * P.delayRes)) =
+          if m = 0 then 1 / (P.N : ℝ) else 0 := by
+      intro n₁ hn₁
+      rw [integral_finset_sum_of_integrable _ _ (hint₂ n₁ hn₁)]
+      have hsub : ∀ n₂ : ℕ,
+          (∫ t : ℝ,
+            a (t - (n₁ : ℝ) * P.T) * a (t - (n₁ : ℝ) * P.T - (k n₁ n₂ : ℝ) * P.delayRes)) =
+            if k n₁ n₂ = 0 then 1 / (P.N : ℝ) else 0 := by
+        intro n₂
+        rw [integral_sub_right_eq_self
+          (fun τ : ℝ ↦ a τ * a (τ - (k n₁ n₂ : ℝ) * P.delayRes)) ((n₁ : ℝ) * P.T)]
+        exact a.nyquist_orth (k n₁ n₂)
+      simp_rw [hsub]
+      by_cases hm0 : m = 0
+      · simp only [hm0, ↓reduceIte]
+        rw [Finset.sum_eq_single n₁]
+        · simp [hk_zero n₁ n₁, hm0]
+        · intro n₂ _ hne
+          simp [hk_zero n₁ n₂, hne.symm]
+        · intro hnot
+          exact False.elim (hnot hn₁)
+      · simp only [hm0, ↓reduceIte]
+        refine Finset.sum_eq_zero fun n₂ _ ↦ ?_
+        simp [hk_zero n₁ n₂, hm0]
+    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range]
+    by_cases hm0 : m = 0
+    · simp [hm0, nsmul_eq_mul, P.N_ne_zero]
+    · simp [hm0]
+  rw [hreal_int]
+  split_ifs <;> simp
 
 private lemma norm_exp_ofReal_mul_I_sub_one_le (θ : ℝ) :
     ‖Complex.exp ((θ : ℂ) * Complex.I) - 1‖ ≤ |θ| := by

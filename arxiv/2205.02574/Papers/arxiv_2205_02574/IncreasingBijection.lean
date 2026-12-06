@@ -57,25 +57,25 @@ Fibonacci complement numeration system $\mathcal{F}c$ from Labbé and Lepšová'
 ## Source correspondence
 
 * `main.tex` (`arXiv:2205.02574v5`):
-  * Section 1, Table 2 (`\label{table:repFc}`, `main.tex:363-417`) — `table_repFc_check`
-  * Section 2, Figure 2 (`\label{fig:numeration-system-F}`, `main.tex:795-892`) —
+  * Section 1, Table 2 (`main.tex:363-417`) — `table_repFc_check`
+  * Section 2, Figure 2 (`main.tex:795-892`) —
     `fig_numeration_system_F_check`
-  * Section 2, Proposition 2.3 (`\label{prop:Frep}`, `main.tex:910-920`) & Definition 2.4
-    (`\label{def:num-sys-Z}`, `main.tex:924-929`) — `prop_Frep`, `valFcEquiv`,
+  * Section 2, Proposition 2.3 (`main.tex:910-920`) & Definition 2.4
+    (`main.tex:924-929`) — `prop_Frep`, `valFcEquiv`,
     `valFc_injective_on_fibComplLang`, `valFc_surjective_on_fibComplLang`, `repFc`, `repFc_def`,
     `repFc_mem`, `odd_length_repFc`, `valFc_repFc`, `repFc_valFc`, `existsUnique_fibComplLang`,
     `repFc_zero`, `repFc_neg_one`
-  * Section 2, Definition 2.6 (`\label{def:num-sys-Z2}`, `main.tex:966-977`) — `repFcZ2`,
+  * Section 2, Definition 2.6 (`main.tex:966-977`) — `repFcZ2`,
     `repFcZ2_def`, `valFc_repFcZ2_fst`, `valFc_repFcZ2_snd`, `length_repFcZ2_fst_eq_snd`,
     `odd_length_repFcZ2_fst`, `odd_length_repFcZ2_snd`, `repFcZ2_injective`,
     `valFc_sumF_repFcZ2`
-  * Section 5.2 (`\subsection{Proof of Proposition~\ref{prop:Frep}}`):
-    * Lemma 5.4 (`\label{lem:intervals-of-values}`, `main.tex:1841-1850`) —
+  * Section 5.2 (`Proof of Proposition 2.3`, `main.tex:1835-2032`):
+    * Lemma 5.4 (`main.tex:1841-1850`) —
       `lem_intervals_of_values_one`, `lem_intervals_of_values_two`, `lem_intervals_of_values`
-    * Lemma 5.5 (`\label{lem:excercise_on_Fibo}`, `main.tex:1897-1906`) —
+    * Lemma 5.5 (`main.tex:1897-1906`) —
       `lem_excercise_on_Fibo_one`, `lem_excercise_on_Fibo_two`,
       `cex_lem_excercise_on_Fibo_two_zero`, `lem_excercise_on_Fibo_two_all`,
-      `lem_excercise_on_Fibo_three` (note: in `lem:excercise_on_Fibo` item 2 at
+      `lem_excercise_on_Fibo_three` (note: in Lemma 5.5 item 2 at
       `main.tex:1897-1906`, the equivalence
       $w \in 1\Sigma^{2k} \iff -F_{2k-1} \le \mathrm{val}_{\mathcal{F}c}(w) < -F_{2k-3}$ is
       stated for $k \in \mathbb{N}$ whereas the proof assumes $k \ge 1$; at $k = 0$,
@@ -84,11 +84,11 @@ Fibonacci complement numeration system $\mathcal{F}c$ from Labbé and Lepšová'
       `cex_lem_excercise_on_Fibo_two_zero`, so $k = 0$ is item 3 `lem_excercise_on_Fibo_three`,
       $k \ge 1$ is `lem_excercise_on_Fibo_two`, and the all-$k$ form is
       `lem_excercise_on_Fibo_two_all`)
-  * Section 5.3 (`\subsection{Ordering in the Fibonacci complement numeration system}`):
-    * Lemma 5.7 (`\label{lem:valFc_is_increasing}`, `main.tex:2112-2115`) —
+  * Section 5.3 (`Ordering in the Fibonacci complement numeration system`, `main.tex:2034-2178`):
+    * Lemma 5.7 (`main.tex:2112-2115`) —
       `lem_valFc_is_increasing`, `repFc_fibComplLt_iff`, `instIsStrictTotalOrderFibComplLang`,
       `valFcRelIso`, `valFcRelIso_toEquiv`, `valFcRelIso_apply`, `coe_valFcRelIso_symm_apply`
-    * Theorem B (`\label{thm:repF_is_increasing}`, `main.tex:2150-2156`) —
+    * Theorem B (`main.tex:2150-2156`) —
       `thm_repF_is_increasing`, `thm_repF_is_increasing_word`
 -/
 

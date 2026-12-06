@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiaki Takata, Ryoma Senda, Hiroyuki
    Seki, "Reduction of Register Pushdown Systems with Freshness Property to Pushdown Systems in
-   LTL Model Checking", arXiv:2203.11826, https://arxiv.org/abs/2203.11826, DOI:
+   LTL Model Checking", arXiv:2203.11826v1, https://arxiv.org/abs/2203.11826, DOI:
    https://doi.org/10.1587/transinf.2022EDL8030. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -11,7 +11,6 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Cslib.Foundations.Data.HasFresh
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Set.Card
 public import Papers.arxiv_2203_11826.Bisimulation
@@ -20,6 +19,7 @@ public import Papers.arxiv_2203_11826.PDS
 public import Papers.arxiv_2203_11826.RPDS
 public import Papers.arxiv_2203_11826.RegEquiv
 
+import Cslib.Foundations.Data.HasFresh
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.Image
 import Mathlib.Data.Fintype.Prod
@@ -28,8 +28,8 @@ import Mathlib.Data.Set.Finite.Basic
 /-!
 # Construction of a Bisimulation-Equivalent PDS and Complexity Bounds
 
-Formalization of Sections 6.3 (*Construction of PDS simulating RPDS*, Proposition 3 /
-`prop:bisimP`) and 6.4 (*Time complexity*) of Takata, Senda, and Seki (`arXiv:2203.11826`,
+Formalization of Sections 6.3 (*Construction of PDS simulating RPDS*, Proposition 4 /
+`prop:bisimP`) and 6.4 (*Time complexity*) of Takata, Senda, and Seki (`arXiv:2203.11826v1`,
 `main.tex:1302-1615`).
 
 ## Main definitions
@@ -46,10 +46,13 @@ Formalization of Sections 6.3 (*Construction of PDS simulating RPDS*, Propositio
 * `Papers.arxiv_2203_11826.simRel_functional`, `simRel_existsUnique`: `R` is functional and
   total on proper IDs with bottom `(d₀, θ₀)` or empty stack (`main.tex:1458-1466`).
 * `Papers.arxiv_2203_11826.simRPDS_isBisimulation`, `simRA_isBisimulation`,
-  `simRA_isBisimulationInit`: Proposition 3 (`prop:bisimP`, `main.tex:1480-1486`).
+  `simRA_isBisimulationInit`, `simRPDS_bisimEquiv`, `simRA_bisimEquiv`: Proposition 4
+  (`prop:bisimP`, `main.tex:1480-1486`).
+* `Papers.arxiv_2203_11826.simNFA_isRegularValuation`: the simulating NFA family defines a
+  regular valuation (`PDS.IsRegularValuation`) for the simulating PDS.
 * `Papers.arxiv_2203_11826.freshRPDS_ltlModelChecking_reduction`: complete correctness of the
   LTL model checking reduction from a fresh `k`-RPDS with regular valuation to the constructed
-  PDS and NFAs (`main.tex:798-823, 1480-1490`).
+  PDS and NFAs, including regularity of the target valuation (`main.tex:798-823, 1480-1490`).
 * `Papers.arxiv_2203_11826.card_simPDS_states`, `card_simNFA_states`,
   `card_simPDS_rules_le`, `prod_card_simNFA_states_le`: size and complexity bounds of
   Section 6.4 (`main.tex:1591-1604`).
@@ -94,7 +97,7 @@ def RPDS.toPDS {k : ℕ} {P : Type*} (M : RPDS k P) :
 theorem RPDS.mem_toPDS_rules_iff {k : ℕ} {P : Type*} (M : RPDS k P)
     (r : PDSRule (P × RegEquivRel k) (RegEquivRel k)) :
     r ∈ M.toPDS.rules ↔ M.SimRule r :=
-  Iff.rfl
+  by rfl
 
 /-- The NFA `A'` over alphabet `Φ_k` simulating a `k`-RA `A` (`main.tex:1415-1422`). -/
 def RA.toNFA {k : ℕ} {Q : Type*} (A : RA k Q) :
@@ -193,7 +196,7 @@ theorem simRel_iff {k : ℕ} {P D : Type*} (d₀ : D) (θ₀ : Assignment k D)
     simRel d₀ θ₀ c c' ↔
       c.state = c'.state.1 ∧ c.IsProper ∧ c.HasBottomOrEmpty (d₀, θ₀) ∧
         StackRel d₀ θ₀ c.assign c.stack c'.state.2 c'.stack :=
-  Iff.rfl
+  by rfl
 
 /-- The functional image `R(c)` of a fresh RPDS ID `c` (`main.tex:1464-1466`). -/
 noncomputable def simRelImage {k : ℕ} {P D : Type*} (d₀ : D) (θ₀ : Assignment k D)
@@ -313,7 +316,7 @@ theorem stackRel_indexed {k : ℕ} {D : Type*} {d₀ : D} {θ₀ θ : Assignment
       rw [hr_last, ha_mid, ha_last, hc_last]
       exact hsat
 
-/-! ### Fresh assignment witness for Direction (2) of Proposition 3 -/
+/-! ### Fresh assignment witness for Direction (2) of Proposition 4 -/
 
 /-- Construct `n` pairwise distinct elements of an infinite type `D` avoiding a finite set `used`
 via `Cslib.HasFresh`. -/
@@ -515,7 +518,7 @@ private lemma exists_fresh_next_assign {k : ℕ} {D : Type*} [Infinite D]
         rw [hθ'_fresh h1 h2] at hi
         exact hfresh_not (rep j) (hi ▸ hhist_used θh hθh i)
 
-/-! ### Proposition 3 (`prop:bisimP`, `main.tex:1480-1486`) -/
+/-! ### Proposition 4 (`prop:bisimP`, `main.tex:1480-1486`) -/
 
 /-- Helper for the `pop` case of `simRPDS_isBisimulation`: deduces `StackRel` after popping
 `(d, θ'')` from a proper fresh ID with bottom `(d₀, θ₀)`. -/
@@ -647,7 +650,7 @@ private lemma simRel_forward_step {k : ℕ} {P D : Type*} {M : RPDS k P}
           StackRel.cons (RegEquivRel.satisfies_eqAt_of_satisfies j hsat₃)
             (StackRel.cons hcompT_sat htail)⟩
 
-/-- Proposition 3 (Part 1, `prop:bisimP`, `main.tex:1480-1482`): `R_P` is a bisimulation relation
+/-- Proposition 4 (Part 1, `prop:bisimP`, `main.tex:1480-1482`): `R_P` is a bisimulation relation
 between a fresh `k`-RPDS `M` and its constructed PDS `M.toPDS` over any infinite data domain `D`. -/
 theorem simRPDS_isBisimulation {k : ℕ} {P D : Type*} [Infinite D]
     (M : RPDS k P) (d₀ : D) (θ₀ : Assignment k D) :
@@ -706,7 +709,7 @@ theorem simRPDS_isBisimulation {k : ℕ} {P D : Type*} [Infinite D]
           hbot.step hstep, StackRel.cons (RegEquivRel.satisfies_eqAt_of_satisfies j hsat₃)
             (StackRel.cons hcompT_sat htail)⟩
 
-/-- Proposition 3 (Part 2, `prop:bisimP`, `main.tex:1483-1485`): `R_{A}` is a bisimulation relation
+/-- Proposition 4 (Part 2, `prop:bisimP`, `main.tex:1483-1485`): `R_{A}` is a bisimulation relation
 between a fresh `k`-RA `A` and its constructed NFA `A.toNFA`. -/
 theorem simRA_isBisimulation {k : ℕ} {Q D : Type*} [Infinite D]
     (A : RA k Q) (d₀ : D) (θ₀ : Assignment k D) :
@@ -734,15 +737,36 @@ theorem simRA_isBisimulation {k : ℕ} {Q D : Type*} [Infinite D]
     | cons _ _ =>
       simp
 
-/-- Initial-state-preserving strengthening of Proposition 3 (Part 2): `R_A` preserves initial
-states between `A` and `A.toNFA`, enabling the repaired Proposition 1. -/
+/-- Initial-state-preserving strengthening of Proposition 4 (Part 2): `R_A` preserves initial
+states between `A` and `A.toNFA`, enabling the repaired Proposition 2. -/
 theorem simRA_isBisimulationInit {k : ℕ} {Q D : Type*} [Infinite D]
     (A : RA k Q) (d₀ : D) (θ₀ : Assignment k D) :
     IsRABisimulationInit A A.toNFA (simRel d₀ θ₀) :=
   (isRABisimulationInit_iff A A.toNFA (simRel d₀ θ₀)).mpr
     ⟨simRA_isBisimulation A d₀ θ₀, fun _ _ hR => by
+      rcases hR with ⟨hstate, _⟩
       change _ ∈ A.init ↔ _ ∈ A.init
-      rw [hR.1]⟩
+      rw [hstate]⟩
+
+/-- Pointed bisimulation equivalence between a fresh `k`-RPDS `M` at `c₀` and `M.toPDS` at
+`simRelImage d₀ θ₀ c₀` for any proper ID `c₀` with bottom `(d₀, θ₀)` or empty stack. -/
+theorem simRPDS_bisimEquiv {k : ℕ} {P D : Type*} [Infinite D]
+    (M : RPDS k P) (d₀ : D) (θ₀ : Assignment k D)
+    {c₀ : FreshRPDSConfig k P D} (hprop : c₀.IsProper)
+    (hbot : c₀.HasBottomOrEmpty (d₀, θ₀)) :
+    RPDSBisimEquiv M M.toPDS c₀ (simRelImage d₀ θ₀ c₀) :=
+  (rpdsBisimEquiv_iff _ _ _ _).mpr
+    ⟨simRel d₀ θ₀, simRPDS_isBisimulation M d₀ θ₀, simRel_image hprop hbot⟩
+
+/-- Pointed bisimulation equivalence between a fresh `k`-RA `A` at `c₀` and `A.toNFA` at
+`simRelImage d₀ θ₀ c₀` for any proper ID `c₀` with bottom `(d₀, θ₀)` or empty stack. -/
+theorem simRA_bisimEquiv {k : ℕ} {Q D : Type*} [Infinite D]
+    (A : RA k Q) (d₀ : D) (θ₀ : Assignment k D)
+    {c₀ : FreshRPDSConfig k Q D} (hprop : c₀.IsProper)
+    (hbot : c₀.HasBottomOrEmpty (d₀, θ₀)) :
+    RABisimEquiv A A.toNFA c₀ (simRelImage d₀ θ₀ c₀) :=
+  (raBisimEquiv_iff _ _ _ _).mpr
+    ⟨simRel d₀ θ₀, simRA_isBisimulationInit A d₀ θ₀, simRel_image hprop hbot⟩
 
 /-! ### Main LTL Model Checking Reduction Theorem (`main.tex:798-823, 1480-1490`) -/
 
@@ -757,25 +781,123 @@ theorem simRA_isBisimulationInit {k : ℕ} {Q D : Type*} [Infinite D]
     PDSConfig ((P ⊕ QExt) × RegEquivRel k) (RegEquivRel k) :=
   ⟨(Sum.inl c'.state.1, c'.state.2), c'.stack⟩
 
+/-- Canonical distributivity equivalence `(P × Φ) ⊕ (QExt × Φ) ≃ (P ⊕ QExt) × Φ`. -/
+private def simStateEquiv (P QExt Φ : Type*) :
+    (P × Φ) ⊕ (QExt × Φ) ≃ (P ⊕ QExt) × Φ where
+  toFun
+    | .inl (p, φ) => (.inl p, φ)
+    | .inr (q, φ) => (.inr q, φ)
+  invFun
+    | (.inl p, φ) => .inl (p, φ)
+    | (.inr q, φ) => .inr (q, φ)
+  left_inv x := by rcases x with ⟨p, φ⟩ | ⟨q, φ⟩ <;> rfl
+  right_inv x := by rcases x with ⟨p | q, φ⟩ <;> rfl
+
+/-- Pull back an NFA along a state equivalence `e : S₁ ≃ S₂`. -/
+private def relabelNFA {S₁ S₂ Γ : Type*} (e : S₁ ≃ S₂) (A : NFA S₂ Γ) :
+    NFA S₁ Γ where
+  init := e ⁻¹' A.init
+  accept := e ⁻¹' A.accept
+  rules := { r | ⟨e r.src, r.top, e r.dst⟩ ∈ A.rules }
+
+private lemma relabelNFA_step_iff {S₁ S₂ Γ : Type*} (e : S₁ ≃ S₂) (A : NFA S₂ Γ)
+    (s₁ s₂ : S₁) (w₁ w₂ : List Γ) :
+    (relabelNFA e A).Step ⟨s₁, w₁⟩ ⟨s₂, w₂⟩ ↔
+      A.Step ⟨e s₁, w₁⟩ ⟨e s₂, w₂⟩ := by
+  rw [NFA.step_iff, NFA.step_iff]
+  constructor
+  · rintro ⟨p, q, γ, v, h1, h2, hmem⟩
+    obtain ⟨hp1, hw1⟩ := PDSConfig.mk.inj h1
+    obtain ⟨hq1, hw2⟩ := PDSConfig.mk.inj h2
+    refine ⟨e s₁, e s₂, γ, v, by rw [hw1], by rw [hw2], ?_⟩
+    change ⟨e p, γ, e q⟩ ∈ A.rules at hmem
+    rwa [← hp1, ← hq1] at hmem
+  · rintro ⟨p, q, γ, v, h1, h2, hmem⟩
+    obtain ⟨hp1, hw1⟩ := PDSConfig.mk.inj h1
+    obtain ⟨hq1, hw2⟩ := PDSConfig.mk.inj h2
+    refine ⟨s₁, s₂, γ, v, by rw [hw1], by rw [hw2], ?_⟩
+    change ⟨e s₁, γ, e s₂⟩ ∈ A.rules
+    rwa [hp1, hq1]
+
+private lemma mem_relabelNFA_language_iff {S₁ S₂ Γ : Type*} (e : S₁ ≃ S₂)
+    (A : NFA S₂ Γ) (s : S₁) (w : List Γ) :
+    (⟨s, w⟩ : PDSConfig S₁ Γ) ∈ (relabelNFA e A).language ↔
+      (⟨e s, w⟩ : PDSConfig S₂ Γ) ∈ A.language := by
+  rw [NFA.mem_language_iff, NFA.mem_language_iff]
+  constructor
+  · rintro ⟨hinit, ⟨q, u⟩, hsteps, hacc⟩
+    rw [(relabelNFA e A).accepting_iff] at hacc
+    refine ⟨hinit, ⟨e q, u⟩, ?_, (A.accepting_iff _).mpr hacc⟩
+    have hgen : ∀ c₁ c₂ : PDSConfig S₁ Γ, (relabelNFA e A).Steps c₁ c₂ →
+        A.Steps ⟨e c₁.state, c₁.stack⟩ ⟨e c₂.state, c₂.stack⟩ := by
+      intro c₁ c₂ hs
+      induction hs with
+      | refl => exact Relation.ReflTransGen.refl
+      | tail _ hstep ih =>
+        exact ih.tail ((relabelNFA_step_iff e A _ _ _ _).mp hstep)
+    exact hgen ⟨s, w⟩ ⟨q, u⟩ hsteps
+  · rintro ⟨hinit, ⟨q, u⟩, hsteps, hacc⟩
+    rw [A.accepting_iff] at hacc
+    refine ⟨hinit, ⟨e.symm q, u⟩, ?_, (relabelNFA e A).accepting_iff _ |>.mpr ?_⟩
+    · have hgen : ∀ c₁ c₂ : PDSConfig S₂ Γ, A.Steps c₁ c₂ →
+          (relabelNFA e A).Steps ⟨e.symm c₁.state, c₁.stack⟩
+            ⟨e.symm c₂.state, c₂.stack⟩ := by
+        intro c₁ c₂ hs
+        induction hs with
+        | refl => exact Relation.ReflTransGen.refl
+        | tail _ hstep ih =>
+          refine ih.tail ((relabelNFA_step_iff e A _ _ _ _).mpr ?_)
+          simpa [e.apply_symm_apply] using hstep
+      simpa [e.symm_apply_apply] using hgen ⟨e s, w⟩ ⟨q, u⟩ hsteps
+    · rcases hacc with ⟨hu, hq⟩
+      exact ⟨hu, by simpa [relabelNFA, e.apply_symm_apply] using hq⟩
+
+/-- Regularity of the simulating NFA valuation (`main.tex:792-793, 1415-1422`): when each `A a`
+is a finite-extension `k`-RA with initial states `Set.range Sum.inl`, the induced valuation on
+`P × Φ_k` given by `(A a).toNFA.language` is regular (`PDS.IsRegularValuation`). -/
+theorem simNFA_isRegularValuation {k : ℕ} {P At : Type*}
+    (QExt : At → Type) [∀ a, Finite (QExt a)]
+    (A : ∀ a : At, RA k (P ⊕ QExt a))
+    (hInit : ∀ a : At, (A a).init = Set.range Sum.inl) :
+    PDS.IsRegularValuation
+      (fun c' => { a : At | liftSimPDSConfig (QExt := QExt a) c' ∈ (A a).toNFA.language }) := by
+  rw [PDS.isRegularValuation_iff]
+  intro a
+  rw [PDS.isRegular_iff]
+  let e := simStateEquiv P (QExt a) (RegEquivRel k)
+  refine ⟨QExt a × RegEquivRel k, inferInstance, relabelNFA e (A a).toNFA, ?_, ?_⟩
+  · ext x
+    rcases x with ⟨p, φ⟩ | ⟨q, φ⟩
+    · simp [relabelNFA, e, simStateEquiv, RA.toNFA, hInit a]
+    · simp [relabelNFA, e, simStateEquiv, RA.toNFA, hInit a]
+  · intro ⟨p, φ⟩ w
+    simpa [liftSimPDSConfig, e, simStateEquiv] using
+      (mem_relabelNFA_language_iff e (A a).toNFA (Sum.inl (p, φ)) w).symm
+
 /-- Main Reduction Theorem (`main.tex:798-823, 1480-1490`):
 For a fresh `k`-RPDS `M = (P, Δ)` over an infinite data domain `D`, a regular valuation `Λ`
-represented by `k`-RAs `A_a` (`a ∈ At`), and a proper starting ID `c₀` with non-empty stack
-whose bottom element is `(d₀, θ₀)`, the LTL model checking problem on `(M, Λ, φ, c₀)` is
-equivalent to the LTL model checking problem on `(M.toPDS, Λ', φ, simRelImage d₀ θ₀ c₀)` for
-every LTL formula `φ`, where `Λ'(c') = {a ∈ At | liftSimPDSConfig c' ∈ (A_a).toNFA.language}`. -/
+represented by finite-extension `k`-RAs `A_a` (`a ∈ At`) with initial states `P`, and a proper
+starting ID `c₀` with non-empty stack whose bottom element is `(d₀, θ₀)`, the target
+valuation `Λ'(c') = {a ∈ At | liftSimPDSConfig c' ∈ (A_a).toNFA.language}` is a regular PDS
+valuation and the LTL model checking problem on `(M, Λ, φ, c₀)` is equivalent to the LTL
+model checking problem on `(M.toPDS, Λ', φ, simRelImage d₀ θ₀ c₀)` for every `φ`. -/
 theorem freshRPDS_ltlModelChecking_reduction {k : ℕ} {P D At : Type*} [Infinite D]
     (M : RPDS k P)
-    (QExt : At → Type*)
+    (QExt : At → Type) [∀ a, Finite (QExt a)]
     (A : ∀ a : At, RA k (P ⊕ QExt a))
+    (hInit : ∀ a : At, (A a).init = Set.range Sum.inl)
     (Λ : FreshRPDSConfig k P D → Set At)
     (hΛ : ∀ c a, a ∈ Λ c ↔ liftFreshConfig (QExt := QExt a) c ∈ (A a).freshLanguage)
     (c₀ : FreshRPDSConfig k P D) (hprop : c₀.IsProper)
     (d₀ : D) (θ₀ : Assignment k D) (hbot : c₀.stack.getLast? = some (d₀, θ₀))
     (φ : LTLFormula At) :
-    M.SatisfiesFreshLTL Λ φ c₀ ↔
+    PDS.IsRegularValuation
+      (fun c' => { a : At | liftSimPDSConfig (QExt := QExt a) c' ∈ (A a).toNFA.language }) ∧
+    (M.SatisfiesFreshLTL Λ φ c₀ ↔
       M.toPDS.SatisfiesLTL
         (fun c' => { a : At | liftSimPDSConfig (QExt := QExt a) c' ∈ (A a).toNFA.language })
-        φ (simRelImage d₀ θ₀ c₀) := by
+        φ (simRelImage d₀ θ₀ c₀)) := by
+  refine ⟨simNFA_isRegularValuation QExt A hInit, ?_⟩
   have hR_P : IsRPDSBisimulation M M.toPDS (simRel d₀ θ₀) :=
     simRPDS_isBisimulation M d₀ θ₀
   have h₀ : simRel d₀ θ₀ c₀ (simRelImage d₀ θ₀ c₀) :=

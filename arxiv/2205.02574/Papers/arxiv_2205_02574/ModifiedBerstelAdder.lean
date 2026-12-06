@@ -67,23 +67,23 @@ $\mathcal{T}$.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2205.02574v5`):
-  * Section 1 (`\label{theorem:main}`, `main.tex:556–605`), Section 4
-    (`\label{sec:addtion-Fcal-Z}`, `main.tex:1343–1378`), and Equation (6)
-    (`\label{eq:B-to-T}`, `main.tex:1435–1443`) — `ModifiedBerstelState`,
+  * Section 1 (`main.tex:556–605`), Section 4
+    (`main.tex:1343–1378`), and Equation (6)
+    (`main.tex:1435–1443`) — `ModifiedBerstelState`,
     `card_modifiedBerstelState`, `modifiedBerstelDelta`, `modifiedBerstelEta`, `modifiedBerstelPhi`,
     `modifiedBerstelAdder`, `modifiedBerstelAdder_outputFrom_berstel`,
     `modifiedBerstelAdder_lastStateFrom_berstel`, `modifiedBerstelAdder_extraOutputFrom_berstel`
-  * Section 4, Lemma 4.1 (`\label{lem:properties_of_T}`, `main.tex:1390–1406`) —
+  * Section 4, Lemma 4.1 (`main.tex:1390–1406`) —
     `lem_properties_of_T_one`, `lem_properties_of_T_two`, `lem_properties_of_T`
-  * Section 4, Lemma 4.2 (`\label{lem:relation_T_B}`, `main.tex:1411–1469`) —
+  * Section 4, Lemma 4.2 (`main.tex:1411–1469`) —
     `lem_relation_T_B_one`, `lem_relation_T_B_two`, `lem_relation_T_B_three`, `lem_relation_T_B`
-  * Theorem A (`\label{theorem:main}`, `main.tex:592–601`, `1559–1609`) —
+  * Theorem A (`main.tex:592–601`, `1559–1609`) —
     `length_modifiedBerstelAdder_output`, `length_modifiedBerstelAdder_extraOutput`, `theorem_main`,
     `valFc_modifiedBerstelAdder_sumF`, `valFc_modifiedBerstelAdder_sumF_repFc`,
     `valFc_modifiedBerstelAdder_repFcZ2`
-  * Section 3, Table 3 (`\label{table:Berstel-adder-length-3-word}`, `main.tex:1184–1245`),
-    Section 4, Example 4.3 (`\label{example:Tcal_addition}`, `main.tex:1616–1629`), and
-    Example 4.4 (`\label{example:Tcal_addition-2}`, `main.tex:1631–1677`) —
+  * Section 3, Table 3 (`main.tex:1184–1245`),
+    Section 4, Example 4.3 (`main.tex:1616–1629`), and
+    Example 4.4 (`main.tex:1631–1677`) —
     `table3ModifiedBerstelRows`, `table3_modifiedBerstelAdder_all`,
     `table_modifiedBerstelAdder_le_three`, `example_table3_spot_checks`, `example_Tcal_addition`,
     `example_Tcal_addition_trace`, `example_Tcal_addition_2`, `example_Tcal_addition_2_trace`

@@ -29,16 +29,18 @@ Systems with Locally Lipschitz Nonlinearities* (`arXiv:2209.03535`).
 
 ## Source correspondence
 
-Anchored to `wileyNJD-AMA.tex` (`arXiv:2209.03535v3`; compatible with `root.tex` `v1/v2`):
-- Section 3.2.2, eqs. `\eqref{eq:Lyapunov_function}`–`\eqref{eq:Lyapunov_disturbances}` (lines
-  326–339): `lyapunovValue`, `SatisfiesLyapunovConditionStep`, `SatisfiesLyapunovCondition`.
-- Section 3.2.2, Theorem 1 and eq. `\eqref{eq:LMI}` (lines 342–416): `funnelLMIMatrix`,
+Anchored to `wileyNJD-AMA.tex` (`arXiv:2209.03535v3`):
+- Section 3.2.2, Eqs. (15)–(16c) (lines 426–437): `lyapunovValue`,
+  `SatisfiesLyapunovConditionStep`, `SatisfiesLyapunovCondition`.
+- Section 3.2.2, Theorem 1 and Eq. (17) (lines 440–516): `funnelLMIMatrix`,
   `lyapunovSProcedureMatrix`, `funnelLMIMatrix_posSemidef_iff_sProcedure`,
   `lyapunovConditionStep_of_lmi`, `lyapunovCondition_of_lmi` (proved without restricting `α` to
   `(0, 1]`).
-- Section 3.2.3, eqs. `\eqref{eq:funnel_update}`–`\eqref{eq:funnelopt_initial}` (lines 418–441):
-  `matrixFrobeniusNorm`, `funnelTrustRegionCost`, `funnelUpdateCost`, `IsFunnelSDPFeasible`,
-  `IsFunnelSDPFeasible.satisfiesLyapunovAndInputAndBoundary`.
+- Section 3.2.3, Eqs. (20b)–(20k) (lines 547–575):
+  `matrixFrobeniusNorm`, `funnelTrustRegionCost`, `funnelUpdateCost`, `funnelStateConstraintLMI`,
+  `funnelInputConstraintLMI`, `IsFunnelSDPFeasible`,
+  `IsFunnelSDPFeasible.satisfiesLyapunovAndInputAndBoundary`,
+  `IsFunnelSDPFeasible.satisfiesPolytopeFeasibility`.
 -/
 
 public section
@@ -47,7 +49,7 @@ noncomputable section
 
 namespace Papers.arxiv_2209_03535
 
-open scoped Matrix MatrixOrder InnerProductSpace
+open scoped Matrix MatrixOrder InnerProductSpace Pointwise
 
 section LyapunovLMI
 
@@ -153,12 +155,12 @@ abbrev StateNonlinDistIndex (nx np nw : ℕ) : Type :=
   Fin nx ⊕ Fin np ⊕ Fin nw
 
 /-- Block index type `(Fin nx ⊕ Fin np ⊕ Fin nw) ⊕ (Fin nx ⊕ Fin nq)` for the 5-by-5 block LMI
-`\eqref{eq:LMI}` of Theorem 1. -/
+(Theorem 1, Eq. (17)). -/
 abbrev LMIIndex (nx np nw nq : ℕ) : Type :=
   StateNonlinDistIndex nx np nw ⊕ (Fin nx ⊕ Fin nq)
 
 /-- Top-left 3-by-3 block-diagonal matrix
-$\mathrm{diag}((\alpha - \lambda^w) Q, \nu^p I, \lambda^w I)$ of `\eqref{eq:LMI}`. -/
+$\mathrm{diag}((\alpha - \lambda^w) Q, \nu^p I, \lambda^w I)$ of Eq. (17). -/
 def lmiTopLeftBlock (Q : Matrix (Fin nx) (Fin nx) ℝ) (α νp lamW : ℝ) :
     Matrix (StateNonlinDistIndex nx np nw) (StateNonlinDistIndex nx np nw) ℝ :=
   Matrix.fromBlocks ((α - lamW) • Q) 0 0
@@ -172,7 +174,7 @@ lemma lmiTopLeftBlock_def (Q : Matrix (Fin nx) (Fin nx) ℝ) (α νp lamW : ℝ)
         (Matrix.fromBlocks (νp • (1 : Matrix (Fin np) (Fin np) ℝ)) 0 0
           (lamW • (1 : Matrix (Fin nw) (Fin nw) ℝ))) := by rfl
 
-/-- Bottom-left 2-by-3 coupling block of `\eqref{eq:LMI}`:
+/-- Bottom-left 2-by-3 coupling block of Eq. (17):
 $$\begin{bmatrix} A Q + B Y & \nu^p E & F \\ C Q + D Y & 0 & G \end{bmatrix}.$$ -/
 def lmiBottomLeftBlock
     (A : Matrix (Fin nx) (Fin nx) ℝ) (B : Matrix (Fin nx) (Fin nu) ℝ)
@@ -199,7 +201,7 @@ lemma lmiBottomLeftBlock_def
           (Matrix.fromCols (0 : Matrix (Fin nq) (Fin np) ℝ) G)) := by rfl
 
 /-- Bottom-right 2-by-2 block-diagonal matrix
-$\mathrm{diag}(Q_{\mathrm{next}}, \nu^p \gamma^{-2} I)$ of `\eqref{eq:LMI}`. -/
+$\mathrm{diag}(Q_{\mathrm{next}}, \nu^p \gamma^{-2} I)$ of Eq. (17). -/
 def lmiBottomRightBlock (Qnext : Matrix (Fin nx) (Fin nx) ℝ) (γ νp : ℝ) :
     Matrix (Fin nx ⊕ Fin nq) (Fin nx ⊕ Fin nq) ℝ :=
   Matrix.fromBlocks Qnext 0 0 ((νp / γ ^ 2) • (1 : Matrix (Fin nq) (Fin nq) ℝ))
@@ -209,7 +211,7 @@ lemma lmiBottomRightBlock_def (Qnext : Matrix (Fin nx) (Fin nx) ℝ) (γ νp : �
     lmiBottomRightBlock (nq := nq) Qnext γ νp =
       Matrix.fromBlocks Qnext 0 0 ((νp / γ ^ 2) • (1 : Matrix (Fin nq) (Fin nq) ℝ)) := by rfl
 
-/-- The 5-by-5 symmetric block matrix of Theorem 1 (`\eqref{eq:LMI}`), partitioned into
+/-- The 5-by-5 symmetric block matrix of Theorem 1 (Eq. (17)), partitioned into
 top-left 3-by-3 block `(η, δp, w)` and bottom-right 2-by-2 Schur block `(Q_{k+1}, ν^p γ⁻² I)`. -/
 def funnelLMIMatrix
     (A : Matrix (Fin nx) (Fin nx) ℝ) (B : Matrix (Fin nx) (Fin nu) ℝ)
@@ -619,12 +621,12 @@ theorem lyapunovConditionStep_of_lmi
     mul_nonneg hlamW.le (sub_nonneg.mpr hdist)
   nlinarith
 
-/-- **Theorem 1 (full-horizon form, Section 3.2.2, eq. `\eqref{eq:LMI}`)**:
+/-- **Theorem 1 (full-horizon form, Section 3.2.2, Eq. (17))**:
 suppose there exist `Q k ∈ S_{++}^{n_x}` (`k = 0, ..., N`), `Y k ∈ ℝ^{n_u × n_x}`,
 `νp k > 0`, `lamW k > 0`, `γ k > 0` (`k = 0, ..., N - 1`), and `α : ℝ` such that
 `funnelLMIMatrix ... ⪰ 0` for all `k : Fin N`. Then the discrete-time Lyapunov contraction
-condition `\eqref{eq:Lyapunov_condition}` holds for the closed-loop difference system
-`\eqref{eq:diff_closedloop}` with feedback gains `K k = Y k * (Q k)⁻¹`. -/
+condition (Eqs. (16a)–(16c)) holds for the closed-loop difference system
+(Eq. (14)) with feedback gains `K k = Y k * (Q k)⁻¹`. -/
 theorem lyapunovCondition_of_lmi {N : ℕ}
     (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ) (B : Fin N → Matrix (Fin nx) (Fin nu) ℝ)
     (E : Fin N → Matrix (Fin nx) (Fin np) ℝ) (F : Fin N → Matrix (Fin nx) (Fin nw) ℝ)
@@ -676,14 +678,16 @@ theorem matrixFrobeniusNorm_eq_frobenius_norm {m n : ℕ} (M : Matrix (Fin m) (F
   rw [hnorm, matrixFrobeniusNorm_def, Real.sqrt_eq_rpow]
   simp only [Real.norm_eq_abs, sq_abs, Real.rpow_two]
 
-/-- Trust-region penalty term $J_{trf}(Q, Y)$ for the funnel update SDP (Section 3.2.3, line 439):
-$$w_{trf} \sum_{k=0}^{N-1} \bigl(\lVert Q_k - \hat{Q}_k \rVert_F
-  + \lVert Y_k - \hat{Y}_k \rVert_F\bigr).$$ -/
+/-- Trust-region penalty term $J_{trf}(Q, Y)$ for the funnel update SDP
+(Section 3.2.3, `wileyNJD-AMA.tex` line 573):
+$$w_{trf} \sum_{k=0}^{N-1} \bigl(\lVert Q_k - \hat{Q}_k \rVert_F^2
+  + \lVert Y_k - \hat{Y}_k \rVert_F^2\bigr).$$ -/
 def funnelTrustRegionCost (N : ℕ) (wtrf : ℝ)
     (Q QHat : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ)
     (Y YHat : Fin N → Matrix (Fin nu) (Fin nx) ℝ) : ℝ :=
   wtrf * ∑ k : Fin N,
-    (matrixFrobeniusNorm (Q k.castSucc - QHat k.castSucc) + matrixFrobeniusNorm (Y k - YHat k))
+    (matrixFrobeniusNorm (Q k.castSucc - QHat k.castSucc) ^ 2 +
+      matrixFrobeniusNorm (Y k - YHat k) ^ 2)
 
 /-- Definitional expansion of `funnelTrustRegionCost`. -/
 lemma funnelTrustRegionCost_def (N : ℕ) (wtrf : ℝ)
@@ -691,8 +695,8 @@ lemma funnelTrustRegionCost_def (N : ℕ) (wtrf : ℝ)
     (Y YHat : Fin N → Matrix (Fin nu) (Fin nx) ℝ) :
     funnelTrustRegionCost N wtrf Q QHat Y YHat =
       wtrf * ∑ k : Fin N,
-        (matrixFrobeniusNorm (Q k.castSucc - QHat k.castSucc) +
-          matrixFrobeniusNorm (Y k - YHat k)) := by rfl
+        (matrixFrobeniusNorm (Q k.castSucc - QHat k.castSucc) ^ 2 +
+          matrixFrobeniusNorm (Y k - YHat k) ^ 2) := by rfl
 
 /-- Nonnegativity of `funnelTrustRegionCost` when the weight `wtrf` is nonnegative. -/
 theorem funnelTrustRegionCost_nonneg {N : ℕ} {wtrf : ℝ} (hw : 0 ≤ wtrf)
@@ -700,36 +704,214 @@ theorem funnelTrustRegionCost_nonneg {N : ℕ} {wtrf : ℝ} (hw : 0 ≤ wtrf)
     (Y YHat : Fin N → Matrix (Fin nu) (Fin nx) ℝ) :
     0 ≤ funnelTrustRegionCost N wtrf Q QHat Y YHat := by
   rw [funnelTrustRegionCost_def]
-  exact mul_nonneg hw (Finset.sum_nonneg fun k _ ↦
-    add_nonneg (matrixFrobeniusNorm_nonneg _) (matrixFrobeniusNorm_nonneg _))
+  exact mul_nonneg hw (Finset.sum_nonneg fun k _ ↦ add_nonneg (sq_nonneg _) (sq_nonneg _))
 
 /-- Objective function of the funnel update SDP (`eq:funnelopt_cost`, Section 3.2.3):
-$$\nu_N + \sum_{k=0}^{N-1} (\nu_k + \mu_k) + J_{trf}(Q, Y).$$ -/
-def funnelUpdateCost (N : ℕ) (wtrf : ℝ)
+$$w_Q \sum_{k=0}^{N} \mu_k^Q + w_K \sum_{k=0}^{N-1} \mu_k^K + J_{trf}(Q, Y).$$ -/
+def funnelUpdateCost (N : ℕ) (wQ wK wtrf : ℝ)
     (Q QHat : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ)
     (Y YHat : Fin N → Matrix (Fin nu) (Fin nx) ℝ)
     (ν : Fin (N + 1) → ℝ) (μ : Fin N → ℝ) : ℝ :=
-  ν (Fin.last N) + ∑ k : Fin N, (ν k.castSucc + μ k) +
+  wQ * (∑ k : Fin (N + 1), ν k) + wK * (∑ k : Fin N, μ k) +
     funnelTrustRegionCost N wtrf Q QHat Y YHat
 
 /-- Definitional expansion of `funnelUpdateCost`. -/
-lemma funnelUpdateCost_def (N : ℕ) (wtrf : ℝ)
+lemma funnelUpdateCost_def (N : ℕ) (wQ wK wtrf : ℝ)
     (Q QHat : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ)
     (Y YHat : Fin N → Matrix (Fin nu) (Fin nx) ℝ)
     (ν : Fin (N + 1) → ℝ) (μ : Fin N → ℝ) :
-    funnelUpdateCost N wtrf Q QHat Y YHat ν μ =
-      ν (Fin.last N) + ∑ k : Fin N, (ν k.castSucc + μ k) +
+    funnelUpdateCost N wQ wK wtrf Q QHat Y YHat ν μ =
+      wQ * (∑ k : Fin (N + 1), ν k) + wK * (∑ k : Fin N, μ k) +
         funnelTrustRegionCost N wtrf Q QHat Y YHat := by rfl
 
-/-- Feasibility of the funnel update SDP (`eq:funnel_update`, Section 3.2.3):
-`Q k ≻ 0`, `νp k > 0`, `lamW k > 0`, diameter LMIs `Q_k ⪯ ν_k I` (`eq:funnelopt_minQ`) and
-`[[μ_k I, Y_k], [Y_kᵀ, Q_k]] ⪰ 0` (`eq:funnelopt_minK`), contraction LMI `\eqref{eq:LMI}`,
-and boundary Loewner inclusions `Q_i ⪯ Q_0` and `Q_N ⪯ Q_f` (`eq:funnelopt_initial`). -/
-def IsFunnelSDPFeasible (N : ℕ)
+/-- Linearized state funnel-feasibility LMI block (`eq:funnel_state_const`, Section 3.2.3):
+$$\begin{bmatrix} ((b_i^x)_k - (a_i^x)_k^\top \bar{x}_k)^2 & (a_i^x)_k^\top Q_k^\top \\
+  Q_k (a_i^x)_k & Q_k \end{bmatrix}.$$ -/
+def funnelStateConstraintLMI (ax : EuclideanSpace ℝ (Fin nx)) (bx : ℝ)
+    (xBar : EuclideanSpace ℝ (Fin nx)) (Q : Matrix (Fin nx) (Fin nx) ℝ) :
+    Matrix (Fin 1 ⊕ Fin nx) (Fin 1 ⊕ Fin nx) ℝ :=
+  Matrix.fromBlocks
+    (Matrix.of fun _ _ : Fin 1 ↦ (bx - ⟪ax, xBar⟫_ℝ) ^ 2)
+    (Matrix.of fun (_ : Fin 1) j ↦ (Q *ᵥ ax.ofLp) j)
+    (Matrix.of fun i (_ : Fin 1) ↦ (Q *ᵥ ax.ofLp) i)
+    Q
+
+/-- Definitional expansion of `funnelStateConstraintLMI`. -/
+lemma funnelStateConstraintLMI_def (ax : EuclideanSpace ℝ (Fin nx)) (bx : ℝ)
+    (xBar : EuclideanSpace ℝ (Fin nx)) (Q : Matrix (Fin nx) (Fin nx) ℝ) :
+    funnelStateConstraintLMI ax bx xBar Q =
+      Matrix.fromBlocks
+        (Matrix.of fun _ _ : Fin 1 ↦ (bx - ⟪ax, xBar⟫_ℝ) ^ 2)
+        (Matrix.of fun (_ : Fin 1) j ↦ (Q *ᵥ ax.ofLp) j)
+        (Matrix.of fun i (_ : Fin 1) ↦ (Q *ᵥ ax.ofLp) i)
+        Q := by rfl
+
+/-- Linearized input funnel-feasibility LMI block (`eq:funnel_input_const`, Section 3.2.3; with
+the dimension-consistent transpose $Y_k^\top (a_j^u)_k$):
+$$\begin{bmatrix} ((b_j^u)_k - (a_j^u)_k^\top \bar{u}_k)^2 & (a_j^u)_k^\top Y_k \\
+  Y_k^\top (a_j^u)_k & Q_k \end{bmatrix}.$$ -/
+def funnelInputConstraintLMI (au : EuclideanSpace ℝ (Fin nu)) (bu : ℝ)
+    (uBar : EuclideanSpace ℝ (Fin nu))
+    (Y : Matrix (Fin nu) (Fin nx) ℝ) (Q : Matrix (Fin nx) (Fin nx) ℝ) :
+    Matrix (Fin 1 ⊕ Fin nx) (Fin 1 ⊕ Fin nx) ℝ :=
+  Matrix.fromBlocks
+    (Matrix.of fun _ _ : Fin 1 ↦ (bu - ⟪au, uBar⟫_ℝ) ^ 2)
+    (Matrix.of fun (_ : Fin 1) j ↦ (Yᵀ *ᵥ au.ofLp) j)
+    (Matrix.of fun i (_ : Fin 1) ↦ (Yᵀ *ᵥ au.ofLp) i)
+    Q
+
+/-- Definitional expansion of `funnelInputConstraintLMI`. -/
+lemma funnelInputConstraintLMI_def (au : EuclideanSpace ℝ (Fin nu)) (bu : ℝ)
+    (uBar : EuclideanSpace ℝ (Fin nu))
+    (Y : Matrix (Fin nu) (Fin nx) ℝ) (Q : Matrix (Fin nx) (Fin nx) ℝ) :
+    funnelInputConstraintLMI au bu uBar Y Q =
+      Matrix.fromBlocks
+        (Matrix.of fun _ _ : Fin 1 ↦ (bu - ⟪au, uBar⟫_ℝ) ^ 2)
+        (Matrix.of fun (_ : Fin 1) j ↦ (Yᵀ *ᵥ au.ofLp) j)
+        (Matrix.of fun i (_ : Fin 1) ↦ (Yᵀ *ᵥ au.ofLp) i)
+        Q := by rfl
+
+private lemma posSemidef_finOne_iff (M : Matrix (Fin 1) (Fin 1) ℝ) :
+    M.PosSemidef ↔ 0 ≤ M 0 0 := by
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+  constructor
+  · intro ⟨_, h⟩
+    simpa [dotProduct, Matrix.mulVec] using h (fun _ ↦ 1)
+  · intro h0
+    refine ⟨?_, fun x ↦ ?_⟩
+    · ext i j
+      simp [Fin.eq_zero i, Fin.eq_zero j]
+    · have hsq : 0 ≤ x 0 * x 0 := mul_self_nonneg (x 0)
+      simp only [dotProduct, Matrix.mulVec, star_trivial, Fin.sum_univ_one]
+      nlinarith
+
+private lemma row_mul_inv_mul_col {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (v : Fin n → ℝ) :
+    (((Matrix.of fun (_ : Fin 1) j ↦ v j) * M *
+      (Matrix.of fun (_ : Fin 1) j ↦ v j)ᴴ) 0 0) = v ⬝ᵥ M *ᵥ v := by
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, star_trivial,
+    Matrix.mulVec, dotProduct, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+
+/-- **Schur-complement equivalence for the state funnel-feasibility LMI** (Eq. (20h)):
+for `Q.PosDef`, `funnelStateConstraintLMI ax bx xBar Q ⪰ 0`
+holds if and only if `⟪ax, Q.toEuclideanLin ax⟫_ℝ ≤ (bx - ⟪ax, xBar⟫_ℝ) ^ 2`. -/
+theorem funnelStateConstraintLMI_posSemidef_iff
+    {Q : Matrix (Fin nx) (Fin nx) ℝ} (hQ : Q.PosDef)
+    (ax : EuclideanSpace ℝ (Fin nx)) (bx : ℝ) (xBar : EuclideanSpace ℝ (Fin nx)) :
+    (funnelStateConstraintLMI ax bx xBar Q).PosSemidef ↔
+      ⟪ax, Q.toEuclideanLin ax⟫_ℝ ≤ (bx - ⟪ax, xBar⟫_ℝ) ^ 2 := by
+  let _ : Invertible Q := hQ.isUnit.invertible
+  have hT : (Matrix.of fun (_ : Fin 1) j ↦ (Q *ᵥ ax.ofLp) j)ᴴ =
+      Matrix.of fun i (_ : Fin 1) ↦ (Q *ᵥ ax.ofLp) i := by
+    ext i j
+    simp
+  rw [funnelStateConstraintLMI_def, ← hT, hQ.fromBlocks₂₂, posSemidef_finOne_iff]
+  simp only [Matrix.sub_apply, Matrix.of_apply, sub_nonneg, row_mul_inv_mul_col]
+  have hquad : (Q *ᵥ ax.ofLp) ⬝ᵥ Q⁻¹ *ᵥ (Q *ᵥ ax.ofLp) = ⟪ax, Q.toEuclideanLin ax⟫_ℝ := by
+    rw [Matrix.mulVec_mulVec, Matrix.inv_mul_of_invertible, Matrix.one_mulVec,
+      dotProduct_comm, Matrix.inner_toEuclideanLin_eq_dotProduct]
+  rw [hquad]
+
+/-- **Schur-complement equivalence for the input funnel-feasibility LMI** (Eq. (20j)):
+for `Q.PosDef` and `K = Y * Q⁻¹`,
+`funnelInputConstraintLMI au bu uBar Y Q ⪰ 0` holds if and only if
+`⟪au, (K * Q * Kᵀ).toEuclideanLin au⟫_ℝ ≤ (bu - ⟪au, uBar⟫_ℝ) ^ 2`. -/
+theorem funnelInputConstraintLMI_posSemidef_iff
+    {Q : Matrix (Fin nx) (Fin nx) ℝ} (hQ : Q.PosDef)
+    (au : EuclideanSpace ℝ (Fin nu)) (bu : ℝ) (uBar : EuclideanSpace ℝ (Fin nu))
+    (Y : Matrix (Fin nu) (Fin nx) ℝ) :
+    (funnelInputConstraintLMI au bu uBar Y Q).PosSemidef ↔
+      ⟪au, ((Y * Q⁻¹) * Q * (Y * Q⁻¹)ᵀ).toEuclideanLin au⟫_ℝ ≤ (bu - ⟪au, uBar⟫_ℝ) ^ 2 := by
+  let _ : Invertible Q := hQ.isUnit.invertible
+  have hQsymm : Qᵀ = Q := hQ.isHermitian
+  have hT : (Matrix.of fun (_ : Fin 1) j ↦ (Yᵀ *ᵥ au.ofLp) j)ᴴ =
+      Matrix.of fun i (_ : Fin 1) ↦ (Yᵀ *ᵥ au.ofLp) i := by
+    ext i j
+    simp
+  rw [funnelInputConstraintLMI_def, ← hT, hQ.fromBlocks₂₂, posSemidef_finOne_iff]
+  simp only [Matrix.sub_apply, Matrix.of_apply, sub_nonneg, row_mul_inv_mul_col]
+  have hKQK : (Y * Q⁻¹) * Q * (Y * Q⁻¹)ᵀ = Y * Q⁻¹ * Yᵀ := by
+    rw [Matrix.transpose_mul, Matrix.transpose_nonsing_inv, hQsymm, Matrix.mul_assoc Y Q⁻¹ Q,
+      Matrix.inv_mul_of_invertible, Matrix.mul_one, Matrix.mul_assoc]
+  have hquad : (Yᵀ *ᵥ au.ofLp) ⬝ᵥ Q⁻¹ *ᵥ (Yᵀ *ᵥ au.ofLp) =
+      ⟪au, ((Y * Q⁻¹) * Q * (Y * Q⁻¹)ᵀ).toEuclideanLin au⟫_ℝ := by
+    calc (Yᵀ *ᵥ au.ofLp) ⬝ᵥ Q⁻¹ *ᵥ (Yᵀ *ᵥ au.ofLp)
+        = (au.ofLp ᵥ* Y) ⬝ᵥ Q⁻¹ *ᵥ (Yᵀ *ᵥ au.ofLp) := by rw [Matrix.mulVec_transpose]
+      _ = au.ofLp ⬝ᵥ (Y * Q⁻¹ * Yᵀ) *ᵥ au.ofLp := by
+            rw [Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul, ← Matrix.dotProduct_mulVec,
+              Matrix.mulVec_mulVec]
+      _ = ⟪au, ((Y * Q⁻¹) * Q * (Y * Q⁻¹)ᵀ).toEuclideanLin au⟫_ℝ := by
+            rw [hKQK, Matrix.inner_toEuclideanLin_eq_dotProduct]
+  rw [hquad]
+
+/-- When `Q.PosDef` and `⟪ax, xBar⟫_ℝ ≤ bx`, `funnelStateConstraintLMI ax bx xBar Q ⪰ 0`
+certifies halfspace containment `shiftedEllipsoid xBar Q ⊆ {x | ⟪ax, x⟫_ℝ ≤ bx}`
+(Eq. (20h) ↔ Eq. (10)). -/
+theorem shiftedEllipsoid_subset_halfspace_of_funnelStateConstraintLMI
+    {Q : Matrix (Fin nx) (Fin nx) ℝ} (hQ : Q.PosDef)
+    {ax : EuclideanSpace ℝ (Fin nx)} {bx : ℝ} {xBar : EuclideanSpace ℝ (Fin nx)}
+    (hcenter : ⟪ax, xBar⟫_ℝ ≤ bx)
+    (hlmi : (funnelStateConstraintLMI ax bx xBar Q).PosSemidef) :
+    shiftedEllipsoid xBar Q ⊆ {x | ⟪ax, x⟫_ℝ ≤ bx} := by
+  rw [ellipsoid_subset_halfspace_iff hQ]
+  have hsq : ⟪ax, Q.toEuclideanLin ax⟫_ℝ ≤ (bx - ⟪ax, xBar⟫_ℝ) ^ 2 :=
+    (funnelStateConstraintLMI_posSemidef_iff hQ ax bx xBar).mp hlmi
+  have hsqrt : Real.sqrt ⟪ax, Q.toEuclideanLin ax⟫_ℝ ≤ bx - ⟪ax, xBar⟫_ℝ :=
+    Real.sqrt_le_iff.mpr ⟨sub_nonneg.mpr hcenter, hsq⟩
+  linarith
+
+/-- When `Q.PosDef` and `⟪au, uBar⟫_ℝ ≤ bu`, `funnelInputConstraintLMI au bu uBar Y Q ⪰ 0`
+certifies singular-safe linear-image halfspace containment
+`{uBar} + (Y * Q⁻¹) '' stateEllipsoid Q ⊆ {u | ⟪au, u⟫_ℝ ≤ bu}`. -/
+theorem image_stateEllipsoid_subset_halfspace_of_funnelInputConstraintLMI
+    {Q : Matrix (Fin nx) (Fin nx) ℝ} (hQ : Q.PosDef)
+    {au : EuclideanSpace ℝ (Fin nu)} {bu : ℝ} {uBar : EuclideanSpace ℝ (Fin nu)}
+    {Y : Matrix (Fin nu) (Fin nx) ℝ} (hcenter : ⟪au, uBar⟫_ℝ ≤ bu)
+    (hlmi : (funnelInputConstraintLMI au bu uBar Y Q).PosSemidef) :
+    ({uBar} + (Y * Q⁻¹).toEuclideanLin '' stateEllipsoid Q) ⊆ {u | ⟪au, u⟫_ℝ ≤ bu} := by
+  rw [image_stateEllipsoid_subset_halfspace_iff hQ]
+  have hsq : ⟪au, ((Y * Q⁻¹) * Q * (Y * Q⁻¹)ᵀ).toEuclideanLin au⟫_ℝ ≤ (bu - ⟪au, uBar⟫_ℝ) ^ 2 :=
+    (funnelInputConstraintLMI_posSemidef_iff hQ au bu uBar Y).mp hlmi
+  have hsqrt : Real.sqrt ⟪au, ((Y * Q⁻¹) * Q * (Y * Q⁻¹)ᵀ).toEuclideanLin au⟫_ℝ ≤
+      bu - ⟪au, uBar⟫_ℝ :=
+    Real.sqrt_le_iff.mpr ⟨sub_nonneg.mpr hcenter, hsq⟩
+  linarith
+
+/-- When `Q.PosDef`, `(K * Q * Kᵀ).PosDef` with `K = Y * Q⁻¹`, and `⟪au, uBar⟫_ℝ ≤ bu`,
+`funnelInputConstraintLMI au bu uBar Y Q ⪰ 0` certifies halfspace containment
+`shiftedEllipsoid uBar (K * Q * Kᵀ) ⊆ {u | ⟪au, u⟫_ℝ ≤ bu}`
+(Eq. (20j) ↔ Eq. (10)). -/
+theorem shiftedEllipsoid_subset_halfspace_of_funnelInputConstraintLMI
+    {Q : Matrix (Fin nx) (Fin nx) ℝ} (hQ : Q.PosDef)
+    {au : EuclideanSpace ℝ (Fin nu)} {bu : ℝ} {uBar : EuclideanSpace ℝ (Fin nu)}
+    {Y : Matrix (Fin nu) (Fin nx) ℝ}
+    (hKQK : ((Y * Q⁻¹) * Q * (Y * Q⁻¹)ᵀ).PosDef)
+    (hcenter : ⟪au, uBar⟫_ℝ ≤ bu)
+    (hlmi : (funnelInputConstraintLMI au bu uBar Y Q).PosSemidef) :
+    shiftedEllipsoid uBar ((Y * Q⁻¹) * Q * (Y * Q⁻¹)ᵀ) ⊆ {u | ⟪au, u⟫_ℝ ≤ bu} := by
+  rw [ellipsoid_subset_halfspace_iff hKQK]
+  have hsq : ⟪au, ((Y * Q⁻¹) * Q * (Y * Q⁻¹)ᵀ).toEuclideanLin au⟫_ℝ ≤ (bu - ⟪au, uBar⟫_ℝ) ^ 2 :=
+    (funnelInputConstraintLMI_posSemidef_iff hQ au bu uBar Y).mp hlmi
+  have hsqrt : Real.sqrt ⟪au, ((Y * Q⁻¹) * Q * (Y * Q⁻¹)ᵀ).toEuclideanLin au⟫_ℝ ≤
+      bu - ⟪au, uBar⟫_ℝ :=
+    Real.sqrt_le_iff.mpr ⟨sub_nonneg.mpr hcenter, hsq⟩
+  linarith
+
+/-- Feasibility of the funnel update SDP (Eq. (20), Section 3.2.3):
+`Q k ≻ 0`, `νp k > 0`, `lamW k > 0`, diameter LMIs `Q_k ⪯ μ_k^Q I` (Eq. (20c)) and
+`[[μ_k^K I, Y_k], [Y_kᵀ, Q_k]] ⪰ 0` (Eq. (20e)), contraction LMI (Eq. (17)),
+linearized state and input funnel-feasibility LMIs (Eqs. (20h) and (20j)),
+and boundary Loewner inclusions `Q_i ⪯ Q_0` and `Q_N ⪯ Q_f` (Eq. (20k)). -/
+def IsFunnelSDPFeasible (N mx mu : ℕ)
     (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ) (B : Fin N → Matrix (Fin nx) (Fin nu) ℝ)
     (E : Fin N → Matrix (Fin nx) (Fin np) ℝ) (F : Fin N → Matrix (Fin nx) (Fin nw) ℝ)
     (C : Fin N → Matrix (Fin nq) (Fin nx) ℝ) (D : Fin N → Matrix (Fin nq) (Fin nu) ℝ)
     (G : Fin N → Matrix (Fin nq) (Fin nw) ℝ) (Qi Qf : Matrix (Fin nx) (Fin nx) ℝ)
+    (ax : Fin N → Fin mx → EuclideanSpace ℝ (Fin nx)) (bx : Fin N → Fin mx → ℝ)
+    (au : Fin N → Fin mu → EuclideanSpace ℝ (Fin nu)) (bu : Fin N → Fin mu → ℝ)
+    (xBar : Fin (N + 1) → EuclideanSpace ℝ (Fin nx))
+    (uBar : Fin N → EuclideanSpace ℝ (Fin nu))
     (Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ) (Y : Fin N → Matrix (Fin nu) (Fin nx) ℝ)
     (α : ℝ) (γ νp lamW μ : Fin N → ℝ) (ν : Fin (N + 1) → ℝ) : Prop :=
   (∀ k : Fin (N + 1), (Q k).PosDef) ∧
@@ -741,17 +923,25 @@ def IsFunnelSDPFeasible (N : ℕ)
   (∀ k : Fin N,
     (funnelLMIMatrix (A k) (B k) (E k) (F k) (C k) (D k) (G k)
       (Q k.castSucc) (Q k.succ) (Y k) α (γ k) (νp k) (lamW k)).PosSemidef) ∧
+  (∀ (k : Fin N) (i : Fin mx),
+    (funnelStateConstraintLMI (ax k i) (bx k i) (xBar k.castSucc) (Q k.castSucc)).PosSemidef) ∧
+  (∀ (k : Fin N) (j : Fin mu),
+    (funnelInputConstraintLMI (au k j) (bu k j) (uBar k) (Y k) (Q k.castSucc)).PosSemidef) ∧
   Qi ≤ Q 0 ∧ Q (Fin.last N) ≤ Qf
 
 /-- Definitional expansion of `IsFunnelSDPFeasible`. -/
-lemma isFunnelSDPFeasible_def (N : ℕ)
+lemma isFunnelSDPFeasible_def (N mx mu : ℕ)
     (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ) (B : Fin N → Matrix (Fin nx) (Fin nu) ℝ)
     (E : Fin N → Matrix (Fin nx) (Fin np) ℝ) (F : Fin N → Matrix (Fin nx) (Fin nw) ℝ)
     (C : Fin N → Matrix (Fin nq) (Fin nx) ℝ) (D : Fin N → Matrix (Fin nq) (Fin nu) ℝ)
     (G : Fin N → Matrix (Fin nq) (Fin nw) ℝ) (Qi Qf : Matrix (Fin nx) (Fin nx) ℝ)
+    (ax : Fin N → Fin mx → EuclideanSpace ℝ (Fin nx)) (bx : Fin N → Fin mx → ℝ)
+    (au : Fin N → Fin mu → EuclideanSpace ℝ (Fin nu)) (bu : Fin N → Fin mu → ℝ)
+    (xBar : Fin (N + 1) → EuclideanSpace ℝ (Fin nx))
+    (uBar : Fin N → EuclideanSpace ℝ (Fin nu))
     (Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ) (Y : Fin N → Matrix (Fin nu) (Fin nx) ℝ)
     (α : ℝ) (γ νp lamW μ : Fin N → ℝ) (ν : Fin (N + 1) → ℝ) :
-    IsFunnelSDPFeasible N A B E F C D G Qi Qf Q Y α γ νp lamW μ ν ↔
+    IsFunnelSDPFeasible N mx mu A B E F C D G Qi Qf ax bx au bu xBar uBar Q Y α γ νp lamW μ ν ↔
       (∀ k : Fin (N + 1), (Q k).PosDef) ∧
       (∀ k : Fin N, 0 < νp k ∧ 0 < lamW k) ∧
       (∀ k : Fin (N + 1), Q k ≤ ν k • (1 : Matrix (Fin nx) (Fin nx) ℝ)) ∧
@@ -761,22 +951,32 @@ lemma isFunnelSDPFeasible_def (N : ℕ)
       (∀ k : Fin N,
         (funnelLMIMatrix (A k) (B k) (E k) (F k) (C k) (D k) (G k)
           (Q k.castSucc) (Q k.succ) (Y k) α (γ k) (νp k) (lamW k)).PosSemidef) ∧
+      (∀ (k : Fin N) (i : Fin mx),
+        (funnelStateConstraintLMI (ax k i) (bx k i) (xBar k.castSucc)
+          (Q k.castSucc)).PosSemidef) ∧
+      (∀ (k : Fin N) (j : Fin mu),
+        (funnelInputConstraintLMI (au k j) (bu k j) (uBar k) (Y k) (Q k.castSucc)).PosSemidef) ∧
       Qi ≤ Q 0 ∧ Q (Fin.last N) ≤ Qf := by exact Iff.rfl
 
 /-- Any feasible solution of the funnel update SDP `IsFunnelSDPFeasible` (with `γ k > 0` and
-`Qi.PosDef`) certifies the Lyapunov contraction condition `\eqref{eq:Lyapunov_condition}` for
+`Qi.PosDef`) certifies the Lyapunov contraction condition (Eqs. (16a)–(16c)) for
 `K k = Y k * (Q k)⁻¹`, the input-ellipsoid Loewner bounds `K_k Q_k K_kᵀ ⪯ μ_k I`
-(`\eqref{eq:main_minimizeK}`), and the initial/final boundary ellipsoid inclusions
-(`\eqref{eq:mainboundary}`–`\eqref{eq:boundary_details}`). -/
-theorem IsFunnelSDPFeasible.satisfiesLyapunovAndInputAndBoundary {N : ℕ}
+(Eq. (7e)), and the initial/final boundary ellipsoid inclusions
+(Eqs. (7g)–(8)). -/
+theorem IsFunnelSDPFeasible.satisfiesLyapunovAndInputAndBoundary {N mx mu : ℕ}
     {A : Fin N → Matrix (Fin nx) (Fin nx) ℝ} {B : Fin N → Matrix (Fin nx) (Fin nu) ℝ}
     {E : Fin N → Matrix (Fin nx) (Fin np) ℝ} {F : Fin N → Matrix (Fin nx) (Fin nw) ℝ}
     {C : Fin N → Matrix (Fin nq) (Fin nx) ℝ} {D : Fin N → Matrix (Fin nq) (Fin nu) ℝ}
     {G : Fin N → Matrix (Fin nq) (Fin nw) ℝ} {Qi Qf : Matrix (Fin nx) (Fin nx) ℝ}
+    {ax : Fin N → Fin mx → EuclideanSpace ℝ (Fin nx)} {bx : Fin N → Fin mx → ℝ}
+    {au : Fin N → Fin mu → EuclideanSpace ℝ (Fin nu)} {bu : Fin N → Fin mu → ℝ}
+    {xBar : Fin (N + 1) → EuclideanSpace ℝ (Fin nx)}
+    {uBar : Fin N → EuclideanSpace ℝ (Fin nu)}
     {Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ} {Y : Fin N → Matrix (Fin nu) (Fin nx) ℝ}
     {α : ℝ} {γ νp lamW μ : Fin N → ℝ} {ν : Fin (N + 1) → ℝ}
     (hQi : Qi.PosDef) (hγ : ∀ k : Fin N, 0 < γ k)
-    (hfeas : IsFunnelSDPFeasible N A B E F C D G Qi Qf Q Y α γ νp lamW μ ν)
+    (hfeas : IsFunnelSDPFeasible N mx mu A B E F C D G Qi Qf ax bx au bu xBar uBar
+      Q Y α γ νp lamW μ ν)
     (x0 xf : EuclideanSpace ℝ (Fin nx)) :
     let K : Fin N → Matrix (Fin nu) (Fin nx) ℝ := fun k ↦ Y k * (Q k.castSucc)⁻¹
     SatisfiesLyapunovCondition N A B E F C D G Q K α γ ∧
@@ -785,7 +985,7 @@ theorem IsFunnelSDPFeasible.satisfiesLyapunovAndInputAndBoundary {N : ℕ}
     shiftedEllipsoid xf (Q (Fin.last N)) ⊆ shiftedEllipsoid xf Qf := by
   intro K
   rw [isFunnelSDPFeasible_def] at hfeas
-  rcases hfeas with ⟨hQ, hpos, -, hminK, hLMI, hQ0, hQN⟩
+  rcases hfeas with ⟨hQ, hpos, -, hminK, hLMI, -, -, hQ0, hQN⟩
   refine ⟨lyapunovCondition_of_lmi A B E F C D G Q Y α γ νp lamW hQ hγ
       (fun k ↦ (hpos k).1) (fun k ↦ (hpos k).2) hLMI,
     fun k ↦ ?_, boundaryEllipsoid_subset_of_loewner x0 hQi hQ0,
@@ -794,6 +994,40 @@ theorem IsFunnelSDPFeasible.satisfiesLyapunovAndInputAndBoundary {N : ℕ}
   have hYK : K k * Q k.castSucc = Y k := by
     rw [Matrix.mul_assoc, Matrix.inv_mul_of_invertible, Matrix.mul_one]
   exact (schur_inputBound_iff (hQ k.castSucc) (K k) (μ k)).mp (hYK ▸ hminK k)
+
+/-- Any feasible solution of `IsFunnelSDPFeasible` whose nominal trajectory `(xBar, uBar)`
+satisfies the linearized halfspace constraints `⟪ax k i, xBar k.castSucc⟫_ℝ ≤ bx k i` and
+`⟪au k j, uBar k⟫_ℝ ≤ bu k j` ensures that the state ellipsoids `{xBar k} ⊕ E_{Q k}` and
+linear-image input ellipsoids `{uBar k} + K k '' E_{Q k}` lie inside the linearized polytopes
+`P_k^x` and `P_k^u` (Eqs. (20h)–(20j)). -/
+theorem IsFunnelSDPFeasible.satisfiesPolytopeFeasibility {N mx mu : ℕ}
+    {A : Fin N → Matrix (Fin nx) (Fin nx) ℝ} {B : Fin N → Matrix (Fin nx) (Fin nu) ℝ}
+    {E : Fin N → Matrix (Fin nx) (Fin np) ℝ} {F : Fin N → Matrix (Fin nx) (Fin nw) ℝ}
+    {C : Fin N → Matrix (Fin nq) (Fin nx) ℝ} {D : Fin N → Matrix (Fin nq) (Fin nu) ℝ}
+    {G : Fin N → Matrix (Fin nq) (Fin nw) ℝ} {Qi Qf : Matrix (Fin nx) (Fin nx) ℝ}
+    {ax : Fin N → Fin mx → EuclideanSpace ℝ (Fin nx)} {bx : Fin N → Fin mx → ℝ}
+    {au : Fin N → Fin mu → EuclideanSpace ℝ (Fin nu)} {bu : Fin N → Fin mu → ℝ}
+    {xBar : Fin (N + 1) → EuclideanSpace ℝ (Fin nx)}
+    {uBar : Fin N → EuclideanSpace ℝ (Fin nu)}
+    {Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ} {Y : Fin N → Matrix (Fin nu) (Fin nx) ℝ}
+    {α : ℝ} {γ νp lamW μ : Fin N → ℝ} {ν : Fin (N + 1) → ℝ}
+    (hfeas : IsFunnelSDPFeasible N mx mu A B E F C D G Qi Qf ax bx au bu xBar uBar
+      Q Y α γ νp lamW μ ν)
+    (hx_center : ∀ (k : Fin N) (i : Fin mx), ⟪ax k i, xBar k.castSucc⟫_ℝ ≤ bx k i)
+    (hu_center : ∀ (k : Fin N) (j : Fin mu), ⟪au k j, uBar k⟫_ℝ ≤ bu k j) :
+    let K : Fin N → Matrix (Fin nu) (Fin nx) ℝ := fun k ↦ Y k * (Q k.castSucc)⁻¹
+    (∀ (k : Fin N) (i : Fin mx),
+      shiftedEllipsoid (xBar k.castSucc) (Q k.castSucc) ⊆ {x | ⟪ax k i, x⟫_ℝ ≤ bx k i}) ∧
+    (∀ (k : Fin N) (j : Fin mu),
+      ({uBar k} + (K k).toEuclideanLin '' stateEllipsoid (Q k.castSucc)) ⊆
+        {u | ⟪au k j, u⟫_ℝ ≤ bu k j}) := by
+  intro K
+  rw [isFunnelSDPFeasible_def] at hfeas
+  rcases hfeas with ⟨hQ, -, -, -, -, hstate, hinput, -⟩
+  exact ⟨fun k i ↦ shiftedEllipsoid_subset_halfspace_of_funnelStateConstraintLMI
+      (hQ k.castSucc) (hx_center k i) (hstate k i),
+    fun k j ↦ image_stateEllipsoid_subset_halfspace_of_funnelInputConstraintLMI
+      (hQ k.castSucc) (hu_center k j) (hinput k j)⟩
 
 end FunnelSDP
 

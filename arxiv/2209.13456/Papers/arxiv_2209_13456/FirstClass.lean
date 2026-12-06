@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Longjiang Qu, Kangquan Li, "More infinite
+   classes of APN-like Power Functions", arXiv:2209.13456 (v1),
+   https://arxiv.org/abs/2209.13456. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2209_13456.Defs
 
 import PaperLib.Algebra.CharP.Two
@@ -27,7 +36,8 @@ carriers `Function.diffTableCount`, `Function.differentialUniformity`, and `Func
 * For $m \ge 4$ even, $\mathcal{F}_1$ has boomerang uniformity strictly smaller than differential
   uniformity (`boomerangUniformity_lt_differentialUniformity_pow_mul_two_pow_sub_one`) and is not
   APN (`not_isAPN_pow_mul_two_pow_sub_one`), illustrated on `GaloisField 2 8` ($m = 4, j = 1$,
-  $d = 15$).
+  $d = 15$); at $m = 2$, $j = 1$ over `GaloisField 2 4`, both uniformities equal $2$ and
+  $\mathcal{F}_1(x) = x^3$ is APN (`isAPN_galoisField_two_four_pow_three`).
 
 ## Main declarations
 
@@ -42,28 +52,38 @@ carriers `Function.diffTableCount`, `Function.differentialUniformity`, and `Func
 * `boomerangUniformity_pow_mul_two_pow_sub_one`
 * `boomerangUniformity_lt_differentialUniformity_pow_mul_two_pow_sub_one`
 * `not_isAPN_pow_mul_two_pow_sub_one`
+* `isAPN_galoisField_two_four_pow_three`
+* `not_boomerangUniformity_lt_differentialUniformity_galoisField_two_four_pow_three`
 * `isLocallyAPN_galoisField_two_eight_pow_fifteen`
 
 ## Source correspondence
 
 * Paper: Longjiang Qu and Kangquan Li, *"More infinite classes of APN-like Power Functions"*,
   `arXiv:2209.13456v1` (`More_APN-like_Power_Functions.tex`).
-* Theorem 2.4 (`\label{localAPN-Th}`, lines 261–394):
+* Theorem 2.4 (`More_APN-like_Power_Functions.tex:261-394`):
   `diffTableCount_pow_mul_two_pow_sub_one_le_two`, `diffTableCount_pow_mul_two_pow_sub_one_one`,
   `isLocallyAPN_pow_mul_two_pow_sub_one`.
-* Proposition 2.5 (`\label{F-BU2}`, lines 398–434):
+* Proposition 2.5 (`More_APN-like_Power_Functions.tex:398-434`):
   `pow_mul_two_pow_sub_one_add_eq_zero_iff`, `diffTableCount_pow_mul_two_pow_sub_one_zero`,
   `differentialUniformity_pow_mul_two_pow_sub_one`,
   `boomerangCount_pow_mul_two_pow_sub_one_eq_diffTableCount`,
   `boomerangUniformity_pow_mul_two_pow_sub_one`,
   `boomerangUniformity_lt_differentialUniformity_pow_mul_two_pow_sub_one`,
   `not_isAPN_pow_mul_two_pow_sub_one`.
-* Section 3 (line 620 observation that $\mathcal{F}_1$ is $0$-APN):
+* Section 3 (`More_APN-like_Power_Functions.tex:620` observation that $\mathcal{F}_1$ is $0$-APN):
   `isZeroAPN_pow_mul_two_pow_sub_one`.
 
 ## Formalization Notes
 
-None.
+* The prose corollaries in the abstract (line 97), Section 1 (lines 198–199), and Section 2
+  (line 396) state that $\mathcal{F}_1(x) = x^{j(2^m - 1)}$ is not APN and has
+  $\Delta_{\mathcal{F}_1} < \delta_{\mathcal{F}_1}$ for even $m$. At $m = 2$, $j = 1$ over
+  $\mathbb{F}_{2^4}$ (`GaloisField 2 4`), however, $\delta_{\mathcal{F}_1} = 2^2 - 2 = 2 =
+  \Delta_{\mathcal{F}_1}$ and $\mathcal{F}_1(x) = x^3$ is APN
+  (`isAPN_galoisField_two_four_pow_three`,
+  `not_boomerangUniformity_lt_differentialUniformity_galoisField_two_four_pow_three`). The
+  repaired theorems `boomerangUniformity_lt_differentialUniformity_pow_mul_two_pow_sub_one` and
+  `not_isAPN_pow_mul_two_pow_sub_one` include the sharp guard $4 \le m$.
 -/
 
 public section
@@ -817,6 +837,31 @@ theorem isLocallyAPN_galoisField_two_eight_pow_fifteen :
   · simpa using boomerangUniformity_pow_mul_two_pow_sub_one hcard hm hj hcop
   · simpa using differentialUniformity_pow_mul_two_pow_sub_one hcard hm hj hcop
   · simpa using not_isAPN_pow_mul_two_pow_sub_one hcard hm hm4 hj hcop
+
+/-- Counterexample at $m = 2$, $j = 1$ to the prose claim that $\mathcal{F}_1$ is never APN for
+even $m$ (`More_APN-like_Power_Functions.tex:97, 198, 396`): over `GaloisField 2 4`,
+$\mathcal{F}_1(x) = x^{1 \cdot (2^2 - 1)} = x^3$ has differential uniformity $2$ and is APN. -/
+theorem isAPN_galoisField_two_four_pow_three :
+    Function.IsAPN (fun x : GaloisField 2 4 ↦ x ^ (1 * (2 ^ 2 - 1))) := by
+  let _ : Fintype (GaloisField 2 4) := Fintype.ofFinite (GaloisField 2 4)
+  have hcard : Fintype.card (GaloisField 2 4) = 2 ^ (2 * 2) := by
+    rw [← Nat.card_eq_fintype_card, GaloisField.card 2 4 (by decide)]
+  rw [isAPN_iff_differentialUniformity_eq_two,
+    differentialUniformity_pow_mul_two_pow_sub_one hcard (by decide) (by decide) (by decide)]
+  decide
+
+/-- Counterexample at $m = 2$, $j = 1$ to the prose claim that $\Delta_{\mathcal{F}_1} <
+\delta_{\mathcal{F}_1}$ for all even $m$ (`More_APN-like_Power_Functions.tex:97, 199, 396`):
+over `GaloisField 2 4`, both uniformities equal $2$. -/
+theorem not_boomerangUniformity_lt_differentialUniformity_galoisField_two_four_pow_three :
+    ¬ (boomerangUniformity (fun x : GaloisField 2 4 ↦ x ^ (1 * (2 ^ 2 - 1))) <
+      Function.differentialUniformity (fun x : GaloisField 2 4 ↦ x ^ (1 * (2 ^ 2 - 1)))) := by
+  let _ : Fintype (GaloisField 2 4) := Fintype.ofFinite (GaloisField 2 4)
+  have hcard : Fintype.card (GaloisField 2 4) = 2 ^ (2 * 2) := by
+    rw [← Nat.card_eq_fintype_card, GaloisField.card 2 4 (by decide)]
+  rw [boomerangUniformity_pow_mul_two_pow_sub_one hcard (by decide) (by decide) (by decide),
+    differentialUniformity_pow_mul_two_pow_sub_one hcard (by decide) (by decide) (by decide)]
+  decide
 
 end Benchmark
 

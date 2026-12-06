@@ -34,6 +34,7 @@ standard Lean axioms.
   `Papers.«arxiv-2207.14586».bessenrodtPartitionEquiv`,
   `Papers.«arxiv-2207.14586».euler_refinement_partition`,
   `Papers.«arxiv-2207.14586».euler_refinement_zero`,
+  `Papers.«arxiv-2207.14586».euler_refinement_zero_counterexample`,
   `Papers.«arxiv-2207.14586».euler_refinement_seven_example`,
   `Papers.«arxiv-2207.14586».bessenrodt_table_seven`,
   `Papers.«arxiv-2207.14586».bessenrodt_table_seven_weights`,
@@ -56,23 +57,26 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (`Introduction`: Proposition 1.2
-  `\label{proposition:euler_refinement}`, Table 1 `\label{table:bessenrodt}`, Theorem 1.4
-  `\label{theorem:mork_product_identity}`, `\label{theorem:mork_product_identity_1}`,
-  `\label{theorem:mork_product_identity_2}`, and Remark eqs. (3)–(4)),
+- `arXiv:2207.14586v1`, Section 1 (`Introduction`: Proposition 1.2, Table 1, Theorem 1.4
+  eqs. (1)–(2), and Remark eqs. (3)–(4)),
   Section 3 (`Mork's bijection`), and `Further work` ($m$-modular generalization and `3`-modular
   non-injectivity example).
 
 ## Formalization notes
 
-In `arXiv:2207.14586v1`, Section 3, p. 8, the prose summary of Bessenrodt's map states that
-$\mathrm{B}(\mu)_{2i}$ counts "the number of $1$s" in the $i$-th diagonal hook of the $2$-modular
-diagram of $\mu \in \mathcal{O}$, whereas Bessenrodt's map (and the paper's own proof immediately
-below, as well as Table 1 on p. 2) counts **the number of $2$s** in that diagonal hook; see
-`bessenrodt_prose_ones_counterexample` for the $\mu = (7)$ counterexample.
+- Section 1, Proposition 1.2 (`final_draft.tex`, lines 111–115): `euler_refinement` adds the
+  positivity hypothesis `0 < n` (`\lambda` nonempty), since at `n = 0` (`k = 0`, `m = 0`), the
+  empty partition maps to `\mu = \bot` with first part `0 \ne 1 = 1 + 2 \cdot 0 + 2 \cdot 0 -
+  4 \cdot 0` (`euler_refinement_zero_counterexample`), while the part-count formula `2 * m - n`
+  holds unconditionally (`euler_refinement_colLen`).
+- Section 3, p. 8 (`final_draft.tex`, lines 470–471): the prose summary of Bessenrodt's map states
+  that $\mathrm{B}(\mu)_{2i}$ counts "the number of $1$s" in the $i$-th diagonal hook of the
+  $2$-modular diagram of $\mu \in \mathcal{O}$, whereas Bessenrodt's map (and the paper's own
+  proof immediately below, as well as Table 1 on p. 2) counts **the number of $2$s** in that
+  diagonal hook; see `bessenrodt_prose_ones_counterexample` for the $\mu = (7)$ counterexample.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14586
 
@@ -140,7 +144,7 @@ theorem diagramToOddMap_modularShape_two {μ : _root_.YoungDiagram}
     rw [rowLen_diagramToOddMap, YoungDiagram.rowLen_modularShape]
     rcases Nat.eq_zero_or_pos (μ.rowLen i) with h0 | hpos
     · simp [h0]
-    · obtain ⟨k, hk⟩ := hμ i hpos; omega
+    · obtain ⟨k, hk⟩ := YoungDiagram.isOddPartition_iff.mp hμ i hpos; omega
 
 /-- Bijection $\mathrm{D} : \mathcal{P} \simeq \mathcal{O}$ between all Young diagrams and odd
 Young diagrams, with inverse `YoungDiagram.modularShape 2`. -/
@@ -151,11 +155,11 @@ def diagramToOddEquiv :
    modularShape_two_diagramToOddMap, fun μ ↦ Subtype.ext (diagramToOddMap_modularShape_two μ.2)⟩
 
 @[simp] theorem diagramToOddEquiv_apply_coe (ν : _root_.YoungDiagram) :
-    (diagramToOddEquiv ν).1 = diagramToOddMap ν := rfl
+    (diagramToOddEquiv ν).1 = diagramToOddMap ν := by rfl
 
 @[simp] theorem diagramToOddEquiv_symm_apply
     (μ : { μ : _root_.YoungDiagram // YoungDiagram.IsOddPartition μ }) :
-    diagramToOddEquiv.symm μ = YoungDiagram.modularShape 2 μ.1 := rfl
+    diagramToOddEquiv.symm μ = YoungDiagram.modularShape 2 μ.1 := by rfl
 
 /-- Row `k` of Bessenrodt's map $\mathrm{B}$ defined directly from the `2`-modular diagram of `μ`:
 for `k = 2 * i` (odd $1$-based index $2i - 1$), the count of `2`s and `1`s in the `i`-th diagonal
@@ -171,26 +175,21 @@ def bessenrodtRowLen (μ : _root_.YoungDiagram) (k : ℕ) : ℕ :=
       ((ν.hook (k / 2, k / 2)).filter fun c ↦ YoungDiagram.modularEntry 2 μ c = 2).card
   else 0
 
-private lemma modularEntry_apply (m : ℕ) (lam : _root_.YoungDiagram) (c : ℕ × ℕ) :
-    YoungDiagram.modularEntry m lam c =
-      if (c.1, c.2 + 1) ∈ YoungDiagram.modularShape m lam then m
-      else if c ∈ YoungDiagram.modularShape m lam then lam.rowLen c.1 - m * c.2 else 0 := rfl
-
 private lemma modularEntry_two_eq_two_or_one {μ : _root_.YoungDiagram} {c : ℕ × ℕ}
     (hc : c ∈ YoungDiagram.modularShape 2 μ) :
     YoungDiagram.modularEntry 2 μ c = 2 ∨ YoungDiagram.modularEntry 2 μ c = 1 := by
-  rw [modularEntry_apply]; split_ifs with hnext
+  rw [YoungDiagram.modularEntry_def]; split_ifs with hnext
   · exact Or.inl rfl
   · rw [mem_iff_lt_rowLen, YoungDiagram.rowLen_modularShape] at hc hnext; omega
 
 private lemma modularEntry_two_eq_two_iff_of_isOdd {μ : _root_.YoungDiagram}
     (hμ : YoungDiagram.IsOddPartition μ) {c : ℕ × ℕ} (hc : c ∈ YoungDiagram.modularShape 2 μ) :
     YoungDiagram.modularEntry 2 μ c = 2 ↔ (c.1, c.2 + 1) ∈ YoungDiagram.modularShape 2 μ := by
-  rw [modularEntry_apply]; split_ifs with hnext
+  rw [YoungDiagram.modularEntry_def]; split_ifs with hnext
   · simp [hnext]
   · simp only [hnext, iff_false]
     rw [mem_iff_lt_rowLen, YoungDiagram.rowLen_modularShape] at hc hnext
-    obtain ⟨m, hm⟩ := hμ c.1 (by omega); omega
+    obtain ⟨m, hm⟩ := YoungDiagram.isOddPartition_iff.mp hμ c.1 (by omega); omega
 
 private lemma card_filter_hook_succ_col {ν : _root_.YoungDiagram} (i : ℕ) :
     ((ν.hook (i, i)).filter fun c ↦ (c.1, c.2 + 1) ∈ ν).card = morkRowLen ν (2 * i + 1) := by
@@ -272,7 +271,7 @@ theorem bessenrodtRowLen_anti (μ : _root_.YoungDiagram) : Antitone (bessenrodtR
     · exact absurd hev (Nat.not_even_iff_odd.mpr ⟨i, rfl⟩)
     · rw [← card_filter_hook_succ_col i]
       exact Finset.card_le_card fun c hc ↦ Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hc).1,
-        by rw [modularEntry_apply,
+        by rw [YoungDiagram.modularEntry_def,
           ite_eq_left_iff.mpr fun h ↦ absurd (Finset.mem_filter.mp hc).2 h]⟩
     · rw [morkRowLen_two_mul_add_one, ite_eq_right_iff.mpr fun h ↦
         absurd (ν.up_left_mem le_rfl (Nat.le_succ i) h) hi]
@@ -327,7 +326,7 @@ def bessenrodtEquiv :
 
 @[simp] theorem bessenrodtEquiv_apply_coe
     (μ : { μ : _root_.YoungDiagram // YoungDiagram.IsOddPartition μ }) :
-    (bessenrodtEquiv μ).1 = bessenrodtMap μ.1 := rfl
+    (bessenrodtEquiv μ).1 = bessenrodtMap μ.1 := by rfl
 
 /-- Bessenrodt's bijection preserves total partition size (`|B(μ)| = |μ|`). -/
 theorem card_bessenrodtEquiv
@@ -571,14 +570,18 @@ theorem euler_refinement_partition {n k m : ℕ} (hn_pos : 0 < n) (lam : Nat.Par
   let μYD := bessenrodtEquiv.symm ⟨lamYD.1, lamYD.2.2⟩
   have hcard : μYD.1.card = n := by
     rw [← card_bessenrodtEquiv μYD, bessenrodtEquiv.apply_symm_apply]; exact lamYD.2.1
-  have hof : _root_.YoungDiagram.ofPartition μ.1 = μYD.1 :=
-    ofPartition_toPartition (μ := μYD.1) (n := n) hcard
+  have hμ_val : μ = YoungDiagram.equivOddPartition n ⟨μYD.1, hcard, μYD.2⟩ := rfl
+  have hof : _root_.YoungDiagram.ofPartition μ.1 = μYD.1 := by
+    rw [hμ_val, YoungDiagram.equivOddPartition_apply_coe, ofPartition_toPartition hcard]
   have hparts : μ.1.parts.card = μYD.1.colLen 0 := by
-    change μYD.1.rowLens.length = μYD.1.colLen 0
-    exact length_rowLens (μ := μYD.1)
+    rw [hμ_val, YoungDiagram.equivOddPartition_apply_parts, Multiset.coe_card, length_rowLens]
+  have hlamYD : lamYD.1 = _root_.YoungDiagram.ofPartition lam.1 :=
+    YoungDiagram.equivStrictPartition_symm_apply_coe n lam
   have hb : bessenrodtEquiv μYD = ⟨lamYD.1, lamYD.2.2⟩ := bessenrodtEquiv.apply_symm_apply _
-  obtain ⟨hc, _, hr_int⟩ := euler_refinement lamYD.2.2 hn_pos lamYD.2.1 hk hm hb
-  have hr_nat := euler_refinement_rowLen_nat lamYD.2.2 hn_pos lamYD.2.1 hk hm hb
+  obtain ⟨hc, _, hr_int⟩ :=
+    euler_refinement lamYD.2.2 hn_pos lamYD.2.1 (hlamYD.symm ▸ hk) (hlamYD.symm ▸ hm) hb
+  have hr_nat :=
+    euler_refinement_rowLen_nat lamYD.2.2 hn_pos lamYD.2.1 (hlamYD.symm ▸ hk) (hlamYD.symm ▸ hm) hb
   rw [hparts, hof]
   exact ⟨hc, hr_nat, hr_int⟩
 
@@ -591,11 +594,33 @@ theorem euler_refinement_zero :
     μ.1 = ⊥ ∧ μ.1.colLen 0 = 0 ∧ μ.1.rowLen 0 = 0 := by
   intro lam μ
   have hμ : μ.1 = ⊥ := by
-    change diagramToOddMap (morkInv ⊥) = ⊥
-    rw [morkInv_bot]
+    have h1 : μ.1 = diagramToOddMap (morkInv ⊥) := by
+      have h0 : μ = diagramToOddEquiv (morkBijection.symm lam) := rfl
+      rw [h0, diagramToOddEquiv_apply_coe, morkBijection_symm_apply]
+    rw [h1, morkInv_bot]
     exact rowLen_injective <| funext fun i ↦ by simp [rowLen_diagramToOddMap]
   rw [hμ]
   exact ⟨rfl, by simp, by simp⟩
+
+/-- Genuine-carrier counterexample showing why Proposition 1.2 (`final_draft.tex`, lines 111–115)
+requires `0 < n`: at `n = 0` (`k = 0`, `m = 0`), the empty partition `⊥` maps under
+`bessenrodtEquiv.symm` to `⊥`, whose part count matches `2 * 0 - 0 = 0` (`euler_refinement_colLen`),
+whereas its first part is `0 ≠ 1 = 1 + 2 * 0 + 2 * 0 - 4 * 0`. -/
+theorem euler_refinement_zero_counterexample :
+    ∃ (lam : _root_.YoungDiagram) (hstrict : lam.IsStrictPartition)
+      (μ : { μ : _root_.YoungDiagram // YoungDiagram.IsOddPartition μ }),
+      lam.card = 0 ∧ lam.rowLen 0 = 0 ∧ YoungDiagram.schmidtWeight 2 1 lam = 0 ∧
+        bessenrodtEquiv μ = ⟨lam, hstrict⟩ ∧
+        μ.1.colLen 0 = 2 * 0 - 0 ∧
+        μ.1.rowLen 0 + 4 * 0 ≠ 1 + 2 * 0 + 2 * 0 ∧
+        (μ.1.rowLen 0 : ℤ) ≠ 1 + 2 * (0 : ℤ) + 2 * (0 : ℤ) - 4 * (0 : ℤ) := by
+  refine ⟨⊥, _root_.YoungDiagram.isStrictPartition_bot,
+    bessenrodtEquiv.symm ⟨⊥, _root_.YoungDiagram.isStrictPartition_bot⟩,
+    by simp [_root_.YoungDiagram.card], by simp, by simp,
+    bessenrodtEquiv.apply_symm_apply _, ?_, ?_, ?_⟩
+  · simpa using euler_refinement_zero.2.1
+  · have hr := euler_refinement_zero.2.2; omega
+  · have hr := euler_refinement_zero.2.2; omega
 
 /-- Verification of the `(2, 1)`-Schmidt weights of the five strict partitions of `7`
 (`final_draft.tex`, lines 126–137): `(7) ↦ 7`, `(6, 1) ↦ 6`, `(5, 2) ↦ 5`, `(4, 2, 1) ↦ 5`, and
@@ -646,12 +671,12 @@ private def colLenEqEquivLe (n : ℕ) :
     exact _root_.YoungDiagram.rowLen_insertRow_zero_of_le
       (by rw [_root_.YoungDiagram.rowLen_transpose]; exact ν.2)⟩
   left_inv μ := Subtype.ext <| by
-    dsimp only [YoungDiagram.shiftLeft_def]
+    dsimp only; rw [YoungDiagram.shiftLeft_def]
     have hins := _root_.YoungDiagram.insertRow_eraseFirstRow μ.1.transpose
     rw [_root_.YoungDiagram.rowLen_transpose, μ.2] at hins
     rw [_root_.YoungDiagram.transpose_transpose, hins, _root_.YoungDiagram.transpose_transpose]
   right_inv ν := Subtype.ext <| by
-    dsimp only [YoungDiagram.shiftLeft_def]
+    dsimp only; rw [YoungDiagram.shiftLeft_def]
     have hν : ν.1.transpose.rowLen 0 ≤ n := by rw [_root_.YoungDiagram.rowLen_transpose]; exact ν.2
     rw [_root_.YoungDiagram.transpose_transpose,
       _root_.YoungDiagram.eraseFirstRow_insertRow_of_rowLen_zero_le hν,
@@ -1182,7 +1207,7 @@ theorem generalizedBessenrodtRowLen_anti (m : ℕ) (μ : _root_.YoungDiagram) :
           have hc1 : (c.1, c.2 + 1) ∈ YoungDiagram.modularShape m μ :=
             (Finset.mem_filter.mp hc).2
           have hent : YoungDiagram.modularEntry m μ c = m := by
-            rw [modularEntry_apply, ite_eq_left hc1]
+            rw [YoungDiagram.modularEntry_def, ite_eq_left hc1]
           omega
         have hhook_cmp : ν.hookLength (i + 1, i + 1) ≤ ν.hookLength (i, i + 1) := by
           have hmem11 := mem_iff_lt_rowLen.mp hi1
@@ -1285,7 +1310,7 @@ private lemma three_modular_collision_rowLens (μ : _root_.YoungDiagram)
         if (c.1, c.2 + 1) ∈ ofRowLensFin ![3, 2, 1] (by decide) then 3
         else if c ∈ ofRowLensFin ![3, 2, 1] (by decide) then f c.1 - 3 * c.2
         else 0 := fun c ↦ by
-      rw [modularEntry_apply, hν, hf_eq]
+      rw [YoungDiagram.modularEntry_def, hν, hf_eq]
     simp_rw [hent, mem_staircase3_iff, f]
     rcases hr0 with h8 | h7
     · simp only [h8, ↓reduceIte]

@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2202_09805.Basic
+import Papers.arxiv_2202_09805.Basic
 public import Papers.arxiv_2202_09805.TrajectoriesAndTrees
 public import Papers.arxiv_2202_09805.MahlerCoefficients
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
@@ -55,7 +55,7 @@ evaluation for $p = 3$, $m = 1$, $e = 2$, proven under standard Lean axioms.
     `cyclicDiffOp_three_four_one_example`, `cyclicInvOp_three_four_one_example`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_09805
 
@@ -70,6 +70,7 @@ variable {K : Type*} [Field K]
 
 /-- The `K`-linear cyclic shift operator `cyc_j` on `Fin m × ZMod e → K` sending
 `(c_{k, ℓ})` to `(c_{k, ℓ + j})`. -/
+@[expose]
 def cycShift {m e : ℕ} (j : ZMod e) :
     (Fin m × ZMod e → K) →ₗ[K] (Fin m × ZMod e → K) where
   toFun c p := c (p.1, p.2 + j)
@@ -133,6 +134,7 @@ variable [CharZero K]
 `Fin m × ZMod (cycleLength τ) → K`, defined by
 $(\mathcal{D}_\gamma^{(m)} c)_{k, \ell} =
   c_{k, \ell} - \sum_{s = k}^m V^s_k(\gamma^{p^\ell}) c_{s, \ell + 1}$. -/
+@[expose]
 noncomputable def cyclicDiffOp (p : ℕ) (_hp : 2 ≤ p) {τ : MahlerTree K p (by omega)}
     (γ : Kˣ) (m : ℕ) :
     (Fin m × ZMod (cycleLength τ) → K) →ₗ[K] (Fin m × ZMod (cycleLength τ) → K) where
@@ -401,6 +403,7 @@ noncomputable def cyclicDiffEquiv (p : ℕ) (hp : 2 ≤ p) {τ : MahlerTree K p 
 
 /-- **Definition `defn:cyclic-coefficients`**: the inverse cyclic operator
 $\mathcal{L}_\gamma^{(m)} := (\mathcal{D}_\gamma^{(m)})^{-1}$. -/
+@[expose]
 noncomputable def cyclicInvOp (p : ℕ) (hp : 2 ≤ p) {τ : MahlerTree K p (by omega)}
     {γ : Kˣ} (hγ : γ ∈ mahlerCycle τ) (m : ℕ) :
     (Fin m × ZMod (cycleLength τ) → K) →ₗ[K] (Fin m × ZMod (cycleLength τ) → K) :=
@@ -585,5 +588,8 @@ theorem cyclicInvOp_three_four_one_example {ζ₄ : Kˣ} (hζ₄ : IsPrimitiveRo
   rw [← cyclicDiffOp_three_four_one_example hζ₄ hc0 hc1 hd0 hd1, cyclicInvOp_cyclicDiffOp]
 
 end ExplicitCyclicInverseExample
+
+attribute [nolint defsWithUnderscore]
+  CyclicCoeffSpace cycShift cyclicDiffOp cyclicDiffEquiv cyclicInvOp
 
 end Papers.arxiv_2202_09805

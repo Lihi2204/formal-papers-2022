@@ -34,9 +34,9 @@ Equinumerosity and explicit modified color-conjugate bijection for the opposite 
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (lines 308–311, Corollary 1.12
-  `\label{corollary:opposite_schmidt}`, lines 321–327; bijective remark, lines 329–333, giving the
-  $2$-colored partition interpretation of the specialized Section 4 generating function).
+- `arXiv:2207.14586v1`, Section 1 (lines 308–311, Corollary 1.12, lines 321–327; bijective
+  remark, lines 329–333, giving the $2$-colored partition interpretation of the specialized
+  Section 4 generating function).
 
 ## Formalization notes
 
@@ -44,7 +44,7 @@ Equinumerosity and explicit modified color-conjugate bijection for the opposite 
   assumption $t \ge 1, r \ge 1$, Corollary 1.12 adds only $r > 1$ and omits $t \ge 2$. At
   $t = 1, r = 2, k = 1, n = 1$, infinitely many partitions have first part $1$ and unskipped
   weight $1$, whereas only $2$ constrained $2$-colored partitions of $1$ have $1$ part
-  (`opposite_schmidt_t_one_counterexample`). See `Papers/arxiv-2207.14586/README.md`.
+  (`opposite_schmidt_t_one_counterexample`). See `README.md`.
 -/
 
 public section
@@ -144,7 +144,7 @@ private lemma exists_fin_eq_iff (t r m : ℕ) :
 /-- Explicit formula for `oppositeSchmidtColors`. -/
 theorem oppositeSchmidtColors_def (t r m : ℕ) :
     oppositeSchmidtColors t r m =
-      if ∃ a : Fin (m + 1), m = a.1 * (t - 1) + (r - 1) then 2 else 1 := rfl
+      if ∃ a : Fin (m + 1), m = a.1 * (t - 1) + (r - 1) then 2 else 1 := by rfl
 
 @[simp] theorem oppositeSchmidtColors_of_exists {t r m : ℕ}
     (h : ∃ a : ℕ, m = a * (t - 1) + (r - 1)) : oppositeSchmidtColors t r m = 2 := by

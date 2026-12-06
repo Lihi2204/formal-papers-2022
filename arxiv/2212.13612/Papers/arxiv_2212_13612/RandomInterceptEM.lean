@@ -46,15 +46,15 @@ likelihood updates.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2212.13612v1`):
-  * Section 5 (`\label{sec:h_tests_for_cs}`, lines 493--531):
+  * Section 5 (lines 493--531):
     `randomInterceptCorr`, `randomInterceptToCsCov`, `randomIntercept_mem_csCone_iff`,
     `riNullHypothesis`, `riAltHypothesis`, `riBlockCov`, `riMarginalCov`,
     `csCovToHalfPrec_block_entries`, `csCovToHalfPrec_equal_blocks`.
-  * Section 5 & Appendix D (`\label{complete_marginal_model}`,
+  * Section 5 & Appendix D (Eq. (D.1),
     lines 533--550 and 1106--1130): `completeGroupMean`, `completeGroupCov`,
     `riCondMeanScalar`, `riCondCovMat`, `gaussianCondMean_completeGroup_eq`,
     `gaussianCondCov_completeGroup_eq`, `condDistrib_latent_given_obs`.
-  * Appendix D (`\label{app:EM_for_RI}`, lines 1114--1149): `completeSuffStatMu`,
+  * Appendix D (lines 1114--1149): `completeSuffStatMu`,
     `completeSuffStatSigma`, `riEStepMean`, `riEStepSecondMomentDiag`,
     `riEStepSecondMomentOffDiag`, `riMStepMu`, `riMStepSigma1`, `riMStepSigma2`,
     `riExpectedLogLik`, `riMStep_stationary`, `riMStep_logLik_maximizer`.
@@ -308,23 +308,41 @@ theorem riMarginalCov_apply {J : ℕ} (d : Fin J → ℕ) (σ_ε σ_μ : ℝ)
     riMarginalCov d σ_ε σ_μ a b =
       if h : a.1 = b.1 then riBlockCov (d a.1) σ_ε σ_μ a.2 (h ▸ b.2) else 0 := by rfl
 
-/-- Positive definiteness of each block `riBlockCov d_j σ_ε σ_μ` when `2 ≤ d_j ≤ d_max`,
+/-- Positive definiteness of each block `riBlockCov d_j σ_ε σ_μ` when `1 ≤ d_j ≤ d_max`,
 `0 < σ_ε`, and `-σ_ε / d_max < σ_μ`. -/
-theorem riBlockCov_posDef {d_j d_max : ℕ} (hdj : 2 ≤ d_j) (hle : d_j ≤ d_max)
+theorem riBlockCov_posDef {d_j d_max : ℕ} (hdj : 1 ≤ d_j) (hle : d_j ≤ d_max)
     {σ_ε σ_μ : ℝ} (hε : 0 < σ_ε) (hμ : -σ_ε / (d_max : ℝ) < σ_μ) :
     (riBlockCov d_j σ_ε σ_μ).PosDef := by
-  have hd : 2 ≤ d_max := le_trans hdj hle
-  have hcone_max : randomInterceptToCsCov σ_ε σ_μ ∈ csCone d_max :=
-    (randomIntercept_mem_csCone_iff hd hε σ_μ).mpr hμ
-  have hcone_j : (σ_ε + σ_μ, σ_μ) ∈ csCone d_j :=
-    csCone_anti hdj hle hcone_max
-  rw [riBlockCov_def]
-  exact (csMatrix_posDef_iff hdj (σ_ε + σ_μ) σ_μ).mpr hcone_j
+  by_cases h2 : 2 ≤ d_j
+  · have hd : 2 ≤ d_max := le_trans h2 hle
+    have hcone_max : randomInterceptToCsCov σ_ε σ_μ ∈ csCone d_max :=
+      (randomIntercept_mem_csCone_iff hd hε σ_μ).mpr hμ
+    have hcone_j : (σ_ε + σ_μ, σ_μ) ∈ csCone d_j :=
+      csCone_anti h2 hle hcone_max
+    rw [riBlockCov_def]
+    exact (csMatrix_posDef_iff h2 (σ_ε + σ_μ) σ_μ).mpr hcone_j
+  · have hd1 : d_j = 1 := by omega
+    subst hd1
+    have hdmax1 : (1 : ℝ) ≤ (d_max : ℝ) := by exact_mod_cast hle
+    have hdiv_le : σ_ε / (d_max : ℝ) ≤ σ_ε := div_le_self hε.le hdmax1
+    have hneg_div : -σ_ε / (d_max : ℝ) = -(σ_ε / (d_max : ℝ)) := neg_div _ _
+    have hpos : 0 < σ_ε + σ_μ := by linarith
+    rw [Matrix.posDef_iff_dotProduct_mulVec]
+    refine ⟨?_, fun x hx ↦ ?_⟩
+    · ext i k
+      simp [riBlockCov_apply, eq_comm]
+    · have hx0 : x 0 ≠ 0 := fun h ↦ hx (funext fun i ↦ by fin_cases i; exact h)
+      have hquad : x ⬝ᵥ (riBlockCov 1 σ_ε σ_μ *ᵥ x) = (σ_ε + σ_μ) * x 0 ^ 2 := by
+        simp [dotProduct, Matrix.mulVec, riBlockCov_apply]
+        ring
+      simp only [star_trivial]
+      rw [hquad]
+      exact mul_pos hpos (sq_pos_of_ne_zero hx0)
 
 /-- Positive definiteness of the block-diagonal marginal covariance `riMarginalCov d σ_ε σ_μ`
-when every block size satisfies `2 ≤ d j ≤ d_max`, `0 < σ_ε`, and `-σ_ε / d_max < σ_μ`. -/
+when every block size satisfies `1 ≤ d j ≤ d_max`, `0 < σ_ε`, and `-σ_ε / d_max < σ_μ`. -/
 theorem riMarginalCov_posDef {J d_max : ℕ} {d : Fin J → ℕ}
-    (hdj : ∀ j : Fin J, 2 ≤ d j) (hle : ∀ j : Fin J, d j ≤ d_max)
+    (hdj : ∀ j : Fin J, 1 ≤ d j) (hle : ∀ j : Fin J, d j ≤ d_max)
     {σ_ε σ_μ : ℝ} (hε : 0 < σ_ε) (hμ : -σ_ε / (d_max : ℝ) < σ_μ) :
     (riMarginalCov d σ_ε σ_μ).PosDef := by
   rw [Matrix.posDef_iff_dotProduct_mulVec]
@@ -362,7 +380,7 @@ theorem riMarginalCov_posDef {J d_max : ℕ} {d : Fin J → ℕ}
     · have hpos0 := riBlockCov_posDef (hdj j₀) (hle j₀) hε hμ
       simpa using (Matrix.posDef_iff_dotProduct_mulVec.mp hpos0).2 hslice_ne
 
-/-- Block half-precision entries (`\label{marginal_model}`, `main.tex` lines 522--530):
+/-- Block half-precision entries (Eq. (5.1), `main.tex` lines 522--530):
 for block size `d_j`, `(η_{1j}, η_{2j}) = csCovToHalfPrec d_j σ₁ σ₂` satisfies
 `2 * η_{1j} = (σ₁ + (d_j - 2) * σ₂) / ((σ₁ - σ₂) * (σ₁ + (d_j - 1) * σ₂))` and
 `2 * η_{2j} = -σ₂ / ((σ₁ - σ₂) * (σ₁ + (d_j - 1) * σ₂))`. -/
@@ -512,7 +530,7 @@ theorem latentObsCov_posDef {d_j d_max : ℕ} (hd : 2 ≤ d_max) (hle : d_j ≤ 
 /-- Conditional mean scalar $\mu_j^* = \frac{\mu^*(\sigma_1^* - \sigma_2^*) + \sigma_2^*
 \sum_{i=1}^{d_j} x_{ij}}{\sigma_1^* + (d_j - 1)\sigma_2^*}$ for the latent block
 $\mathbf{Y}_{\cdot j} \mid \mathbf{X}_{\cdot j} = \mathbf{x}_{\cdot j}$
-(`\label{conditional_dist}`, `main.tex` lines 548 and 1128). -/
+(Eq. (D.2), `main.tex` lines 548 and 1128). -/
 def riCondMeanScalar (d_j : ℕ) (μ_s σ₁_s σ₂_s : ℝ)
     (x_j : EuclideanSpace ℝ (Fin d_j)) : ℝ :=
   (μ_s * (σ₁_s - σ₂_s) + σ₂_s * ∑ i : Fin d_j, x_j i) /
@@ -537,7 +555,7 @@ theorem riCondMeanScalar_apply (d_j : ℕ) (μ_s σ₁_s σ₂_s : ℝ)
 $\boldsymbol\Sigma_j^* = (\sigma_1^* - \sigma_2^*)\mathbf{I}_{m_{\mathrm{rem}}} +
 \frac{\sigma_2^*(\sigma_1^* - \sigma_2^*)}{\sigma_1^* + (d_j - 1)\sigma_2^*}
 \mathbf{1}_{m_{\mathrm{rem}}}\mathbf{1}_{m_{\mathrm{rem}}}^\top$
-(`\label{conditional_dist}`, repairing `main.tex` lines 549 and 1129). -/
+(Eq. (D.2), repairing `main.tex` lines 549 and 1129). -/
 def riCondCovMat (d_j m_rem : ℕ) (σ₁_s σ₂_s : ℝ) : Matrix (Fin m_rem) (Fin m_rem) ℝ :=
   let off := σ₂_s * (σ₁_s - σ₂_s) / (σ₁_s + ((d_j : ℝ) - 1) * σ₂_s)
   Matrix.compoundSymmetric ((σ₁_s - σ₂_s) + off) off
@@ -586,7 +604,7 @@ private lemma submatrix_inr_latentObsCov_inv {d_j d_max : ℕ} {σ₁_s σ₂_s 
   rw [hsubm, riObsBlockInv]
   simpa using Matrix.inv_compoundSymmetric (ι := Fin d_j) hsub (by simpa using hsum)
 
-/-- **Exact conditional Gaussian mean** (`\label{conditional_dist}`, `main.tex` lines 548 and
+/-- **Exact conditional Gaussian mean** (Eq. (D.2), `main.tex` lines 548 and
 1128): for `2 ≤ d_max`, `1 ≤ d_j ≤ d_max`, and `(σ₁_s, σ₂_s) ∈ csCone d_max`,
 `EuclideanSpace.gaussianCondMean (latentObsMean d_j d_max μ_s) (latentObsCov d_j d_max σ₁_s σ₂_s)
 x_j` is the constant vector `riCondMeanScalar d_j μ_s σ₁_s σ₂_s x_j`. -/
@@ -663,7 +681,7 @@ theorem gaussianCondMean_completeGroup_eq {d_j d_max : ℕ} (hd : 2 ≤ d_max)
   rw [add_mul, mul_assoc σ₂_s, div_mul_cancel₀ _ hsum.ne', div_mul_cancel₀ _ hsum.ne']
   ring
 
-/-- **Exact conditional Gaussian covariance (Schur complement)** (`\label{conditional_dist}`,
+/-- **Exact conditional Gaussian covariance (Schur complement)** (Eq. (D.2),
 repairing `main.tex` lines 549 and 1129): for `2 ≤ d_max`, `1 ≤ d_j ≤ d_max`, and
 `(σ₁_s, σ₂_s) ∈ csCone d_max`, `Matrix.gaussianCondCov (latentObsCov d_j d_max σ₁_s σ₂_s)`
 equals `riCondCovMat d_j (d_max - d_j) σ₁_s σ₂_s`. -/
@@ -723,7 +741,7 @@ theorem gaussianCondCov_completeGroup_eq {d_j d_max : ℕ} (hd : 2 ≤ d_max)
     rw [sub_mul, mul_assoc (σ₂_s ^ 2), div_mul_cancel₀ _ hsum.ne', div_mul_cancel₀ _ hsum.ne']
     ring
 
-/-- **Regular conditional distribution of the latent coordinates** (`\label{conditional_dist}`,
+/-- **Regular conditional distribution of the latent coordinates** (Eq. (D.2),
 `main.tex` lines 544 and 1124): if $Z = (\mathbf{Y}_{\cdot j}, \mathbf{X}_{\cdot j})$ has
 joint law $\mathcal{N}(\mu^* \mathbf{1}_{d_{\max}}, \boldsymbol\Sigma^*)$, then
 $\mathbf{Y}_{\cdot j} \mid \mathbf{X}_{\cdot j} = \mathbf{x}_{\cdot j} \sim
@@ -755,7 +773,7 @@ end CompleteDataAndConditional
 section EMAlgorithmEStep
 
 /-- Complete-data sufficient statistic $T_\mu(\mathbf{X}, \mathbf{Y}) = \sum_{j=1}^J
-\sum_{i=1}^{d_{\max}} Z_{ij}$ (`\label{app:EM_for_RI}`, `main.tex` line 1116). -/
+\sum_{i=1}^{d_{\max}} Z_{ij}$ (Appendix D, `main.tex` line 1116). -/
 def completeSuffStatMu (J d_max : ℕ) (z : Fin J → EuclideanSpace ℝ (Fin d_max)) : ℝ :=
   ∑ j : Fin J, ∑ i : Fin d_max, z j i
 
@@ -770,7 +788,7 @@ theorem completeSuffStatMu_apply (J d_max : ℕ) (z : Fin J → EuclideanSpace �
 
 /-- Complete-data matrix sufficient statistic $\mathbf{T}_{\boldsymbol\sigma}(\mathbf{X},
 \mathbf{Y}) = \sum_{j=1}^J \mathbf{Z}_{\cdot j} \mathbf{Z}_{\cdot j}^\top$
-(`\label{app:EM_for_RI}`, `main.tex` line 1117). -/
+(Appendix D, `main.tex` line 1117). -/
 def completeSuffStatSigma (J d_max : ℕ) (z : Fin J → EuclideanSpace ℝ (Fin d_max)) :
     Matrix (Fin d_max) (Fin d_max) ℝ :=
   ∑ j : Fin J, Matrix.vecMulVec (z j).ofLp (z j).ofLp
@@ -933,7 +951,7 @@ end EMAlgorithmEStep
 
 section EMAlgorithmMStep
 
-/-- M-step mean update $\hat\mu = \frac{T_\mu^*}{J d_{\max}}$ (`\label{app:EM_for_RI}`,
+/-- M-step mean update $\hat\mu = \frac{T_\mu^*}{J d_{\max}}$ (Appendix D,
 `main.tex` line 1145). -/
 def riMStepMu (J d_max : ℕ) (TMu : ℝ) : ℝ :=
   TMu / ((J : ℝ) * (d_max : ℝ))
@@ -994,7 +1012,7 @@ theorem riMStepSigma2_apply (J d_max : ℕ) (TMu : ℝ) (TSigma : Matrix (Fin d_
 
 /-- Complete-data expected Gaussian log-likelihood $Q(\mu, \sigma_1, \sigma_2 \mid T_\mu^*,
 \mathbf{T}_{\boldsymbol\sigma}^*)$ for $J$ complete groups of dimension $d_{\max}$
-(`\label{app:EM_for_RI}`, `main.tex` lines 1112--1121). -/
+(Appendix D, `main.tex` lines 1112--1121). -/
 def riExpectedLogLik (J d_max : ℕ) (TMu : ℝ) (TSigma : Matrix (Fin d_max) (Fin d_max) ℝ)
     (μ σ₁ σ₂ : ℝ) : ℝ :=
   -((J * d_max : ℕ) : ℝ) / 2 * Real.log (2 * Real.pi) -
@@ -1215,7 +1233,7 @@ theorem riMStep_mem_csCone {J d_max : ℕ} (hJ : 1 ≤ J) (hd : 2 ≤ d_max) (TM
   rw [mem_csCone_iff_sub_pos hd, riMStep_sub_eq hJ hd, riMStep_sum_eq hJ hd]
   exact ⟨div_pos hwithin (mul_pos hJpos hd1pos), div_pos hbetween hJpos⟩
 
-/-- **First-order stationarity of the M-step updates** (`\label{app:EM_for_RI}`, `main.tex`
+/-- **First-order stationarity of the M-step updates** (Appendix D, `main.tex`
 lines 1145--1147): at `(μ̂, σ̂₁, σ̂₂) = (riMStepMu, riMStepSigma1, riMStepSigma2)`, all three
 partial derivatives of `riExpectedLogLik` with respect to `μ`, `σ₁`, and `σ₂` vanish. -/
 theorem riMStep_stationary {J d_max : ℕ} (hJ : 1 ≤ J) (hd : 2 ≤ d_max) (TMu : ℝ)
@@ -1376,7 +1394,7 @@ private lemma neg_half_mul_log_sub_div_le {a u u_hat : ℝ} (ha : 0 < a) (hu : 0
   rw [hrew]
   linarith
 
-/-- **Global M-step log-likelihood maximization** (`\label{app:EM_for_RI}`, `main.tex`
+/-- **Global M-step log-likelihood maximization** (Appendix D, `main.tex`
 lines 1143--1147): for every `μ ∈ ℝ` and `(σ₁, σ₂) ∈ csCone d_max`,
 `riExpectedLogLik J d_max TMu TSigma μ σ₁ σ₂ ≤ riExpectedLogLik J d_max TMu TSigma μ̂ σ̂₁ σ̂₂`. -/
 theorem riMStep_logLik_maximizer {J d_max : ℕ} (hJ : 1 ≤ J) (hd : 2 ≤ d_max) (TMu : ℝ)
@@ -1457,6 +1475,15 @@ theorem riMStep_logLik_maximizer {J d_max : ℕ} (hJ : 1 ≤ J) (hd : 2 ≤ d_ma
   exact le_trans hμ_step hσ_step
 
 end EMAlgorithmMStep
+
+section NonVacuity
+
+example : (riMarginalCov ![1, 2] 1 0).PosDef :=
+  riMarginalCov_posDef (J := 2) (d_max := 2) (d := ![1, 2])
+    (fun j ↦ by fin_cases j <;> simp) (fun j ↦ by fin_cases j <;> simp)
+    (by norm_num) (by norm_num)
+
+end NonVacuity
 
 end Papers.arxiv_2212_13612
 

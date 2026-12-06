@@ -58,7 +58,7 @@ namespace Papers.arxiv_2204_08281
 section SuperEpoch
 
 /-- Cumulative epoch count after `k` super-epochs of lengths `TSup 1, ..., TSup k`. -/
-@[expose] def superEpochStart (TSup : ℕ → ℕ) : ℕ → ℕ
+@[expose, nolint defsWithUnderscore] def superEpochStart (TSup : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | k + 1 => superEpochStart TSup k + TSup (k + 1)
 
@@ -98,6 +98,7 @@ termination_by K + 1 - k
 
 /-- Constructive piecewise-constant schedule assigning `f k` to every epoch `s` inside
 super-epoch `k` (`superEpochStart TSup (k - 1) < s ≤ superEpochStart TSup k`) for `1 ≤ k ≤ K`. -/
+@[nolint defsWithUnderscore]
 def superEpochMap {α : Type*} (f : ℕ → α) (TSup : ℕ → ℕ) (K s : ℕ) : α :=
   superEpochMapAux f TSup K s 1 0
 
@@ -232,8 +233,7 @@ theorem fo_superEpoch_convergence_repaired [FiniteDimensional ℝ E] [Nontrivial
     {L β ξ γ G H σ lam ε R₀ : ℝ}
     (hStand : StandingAssumptions X ℓ D L β ξ γ) (hMix : IsMixtureDominant X ℓ D)
     (hSmooth : IsSmoothPerformativeRisk ℓ D G H) (hLS : IsLocationScaleFamily D P A)
-    (hVar : HasFiniteGradVariance X lam A ℓ σ) (hα : 0 < ξ - 2 * γ * β)
-    (hlam₀ : 0 < lam) (hlam₁ : lam < 1) {x₁ : E} (hx₁ : x₁ ∈ X)
+    (hα : 0 < ξ - 2 * γ * β) (hlam₀ : 0 < lam) (hlam₁ : lam < 1) {x₁ : E} (hx₁ : x₁ ∈ X)
     {p₀ : Measure Z} (hp₀ : IsFiniteFirstMomentProb p₀)
     (hε : 0 < ε) (hR₀ : ‖x₁ - performativeOpt X ℓ D‖ ^ 2 < R₀)
     {ηSup : ℕ → ℝ} (hηSup : ∀ k : ℕ, ηSup k = ((ξ - 2 * γ * β) / (2 * G ^ 2)) * (1 / 2 : ℝ) ^ k)
@@ -244,6 +244,7 @@ theorem fo_superEpoch_convergence_repaired [FiniteDimensional ℝ E] [Nontrivial
     {K : ℕ}
     (hK : K = max 1 (Nat.ceil (1 + Real.logb 2 (16 * ηSup 1 * σ ^ 2 / ((ξ - 2 * γ * β) * ε)))))
     {η : ℕ → ℝ} {n : ℕ → ℕ}
+    (hVar : HasFiniteGradVariance X lam D A ℓ η n x₁ p₀ σ)
     (hsched : ∀ k : ℕ, 1 ≤ k → k ≤ K → ∀ s : ℕ,
       superEpochStart TSup (k - 1) < s → s ≤ superEpochStart TSup k →
         η s = ηSup k ∧ 1 ≤ n s ∧
@@ -381,9 +382,19 @@ theorem fo_superEpoch_convergence_repaired [FiniteDimensional ℝ E] [Nontrivial
       mul_pos (Real.sqrt_pos.mpr (mul_pos hα (hηSup_pos k))) hVar.sigma_pos
     have hpow := pow_mul_le_of_log_div_log_le hlam₀ hlam₁ hC_nn hB hn_log
     rw [← hn'_val] at hpow
-    have h1step := fo_oneStep_sq_dist_le_of_bias hX hStand hMix hSmooth hLS hVar
+    have hprev_eq := hagree idx (Nat.le_of_succ_le hidx_leK)
+    have h1step := fo_oneStep_sq_dist_le_of_bias_step hX hStand hMix hSmooth hLS
       (performativeOpt_isPerformativelyOptimal hX hStand hMix hα) hα (le_of_lt hlam₀)
-      hlam₁.le hx₁ hp₀ idx (hη'_val ▸ hηSup_pos k) (hη'_val ▸ hηSup_le_bound k hk1) (fun ω₀ ↦ by
+      hlam₁.le (η := η') (n := n') (σ := σ) hx₁ hp₀ idx (hη'_val ▸ hηSup_pos k)
+      (hη'_val ▸ hηSup_le_bound k hk1)
+      (fun ω₀ ↦ by
+        have hmem := foIter_mem hX.nonempty hX.isClosed hX.convex lam D A ℓ η' n' hx₁ p₀ idx ω₀
+        have hv := hVar.variance_le idx ω₀ ((hprev_eq.1 ω₀).1 ▸ hmem)
+        have hnext_eq : foNextDist X lam D A ℓ η' n' x₁ p₀ idx ω₀ =
+            foNextDist X lam D A ℓ η n x₁ p₀ idx ω₀ := by
+          simp only [foNextDist_def, hn'_val, (hprev_eq.1 ω₀).1, (hprev_eq.1 ω₀).2]
+        simpa only [hn'_val, (hprev_eq.1 ω₀).1, hnext_eq] using hv)
+      (fun ω₀ ↦ by
         have hbias := norm_foExpectedGrad_sub_gradient_performativeRisk_le hX hStand hLS
           (le_of_lt hlam₀) hlam₁ (η := η') (ηMax := ηSup 1) hη'_bound hn'_pos hx₁ hp₀
           idx ω₀ (A := A)
@@ -693,10 +704,23 @@ theorem fo_superEpoch_convergence_concrete [FiniteDimensional ℝ E] [Nontrivial
     {L β ξ γ G H σ lam ε R₀ : ℝ}
     (hStand : StandingAssumptions X ℓ D L β ξ γ) (hMix : IsMixtureDominant X ℓ D)
     (hSmooth : IsSmoothPerformativeRisk ℓ D G H) (hLS : IsLocationScaleFamily D P A)
-    (hVar : HasFiniteGradVariance X lam A ℓ σ) (hα : 0 < ξ - 2 * γ * β)
-    (hlam₀ : 0 < lam) (hlam₁ : lam < 1) {x₁ : E} (hx₁ : x₁ ∈ X)
+    (hα : 0 < ξ - 2 * γ * β) (hlam₀ : 0 < lam) (hlam₁ : lam < 1) {x₁ : E} (hx₁ : x₁ ∈ X)
     {p₀ : Measure Z} (hp₀ : IsFiniteFirstMomentProb p₀)
-    (hε : 0 < ε) (hR₀ : ‖x₁ - performativeOpt X ℓ D‖ ^ 2 < R₀) :
+    (hε : 0 < ε) (hR₀ : ‖x₁ - performativeOpt X ℓ D‖ ^ 2 < R₀)
+    (hVar :
+      let α := ξ - 2 * γ * β
+      let ηSup : ℕ → ℝ := fun k ↦ (α / (2 * G ^ 2)) * (1 / 2 : ℝ) ^ k
+      let TSup : ℕ → ℕ := fun k ↦
+        if k ≤ 1 then max 1 (Nat.ceil (2 / (α * ηSup 1) * Real.log (2 * R₀ / ε)))
+        else max 1 (Nat.ceil (2 * Real.log 4 / (α * ηSup k)))
+      let K := max 1 (Nat.ceil (1 + Real.logb 2 (16 * ηSup 1 * σ ^ 2 / (α * ε))))
+      let nSup : ℕ → ℕ := fun k ↦
+        max 1 (Nat.ceil (Real.log ((β * Real.sqrt (1 + ‖A‖ ^ 2) *
+          (maxWasserstein1 X D p₀ + γ * ηSup 1 * L * (1 + ‖A‖) / (1 - lam) ^ 2) + ‖A‖ * L) /
+          (Real.sqrt (α * ηSup k) * σ)) / Real.log (1 / lam)))
+      let η := superEpochMap ηSup TSup K
+      let n := superEpochMap nSup TSup K
+      HasFiniteGradVariance X lam D A ℓ η n x₁ p₀ σ) :
     let α := ξ - 2 * γ * β
     let ηSup : ℕ → ℝ := fun k ↦ (α / (2 * G ^ 2)) * (1 / 2 : ℝ) ^ k
     let TSup : ℕ → ℕ := fun k ↦
@@ -718,10 +742,10 @@ theorem fo_superEpoch_convergence_concrete [FiniteDimensional ℝ E] [Nontrivial
       8 * (G / α) ^ 2 * max 0 (Real.log (2 * R₀ / ε)) +
         256 * Real.log 4 * σ ^ 2 / (α ^ 2 * ε) + 1 := by
   intro α ηSup TSup K nSup η n
-  refine fo_superEpoch_convergence_repaired hX hStand hMix hSmooth hLS hVar hα hlam₀ hlam₁ hx₁
+  refine fo_superEpoch_convergence_repaired hX hStand hMix hSmooth hLS hα hlam₀ hlam₁ hx₁
     hp₀ hε hR₀ (fun _ ↦ rfl) (by simp [TSup, α, ηSup])
     (fun k hk ↦ by simp [TSup, α, ηSup, show ¬ k ≤ 1 by omega])
-    rfl (fun k hk1 hkK s hgt hle ↦ ?_)
+    rfl hVar (fun k hk1 hkK s hgt hle ↦ ?_)
   have hη_eq : η s = ηSup k := superEpochMap_eq ηSup TSup hk1 hkK hgt hle
   have hn_eq : n s = nSup k := superEpochMap_eq nSup TSup hk1 hkK hgt hle
   refine ⟨hη_eq, ?_, ?_⟩

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ammu E. Antony, Sathasivam K, Viji Z.
    Thomas, "Invariance of Schur multiplier, Bogomolov multiplier and the minimal number of
-   generators under a variant of isoclinism", arXiv:2207.06005v1,
-   https://arxiv.org/abs/2207.06005v1. Original paper copyright (c) 2022 the author(s), licensed
+   generators under a variant of isoclinism", arXiv:2207.06005,
+   https://arxiv.org/abs/2207.06005. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,9 +22,9 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 This module formalizes the second half of Section 3 of Antony, Sathasivam, and Thomas
 (`arXiv:2207.06005`, `AKTQBogo9.tex`, lines 238–264):
 
-- **Lemma 3.9 (`\label{P:5:1}`)**: Universal factorization property of $G / Z^\wedge(G)$: if
+- **Lemma 3.9 (`AKTQBogo9.tex:240–242`)**: Universal factorization property of $G / Z^\wedge(G)$: if
   $G / N$ is capable, then $Z^\wedge(G) \le N$ (`exteriorCenter_le_of_isCapable_quotient`).
-- **Corollary 3.10 (`\label{C:5.3}`)**: For a finite non-cyclic $p$-group $G$,
+- **Corollary 3.10 (`AKTQBogo9.tex:246–248`)**: For a finite non-cyclic $p$-group $G$,
   $Z^\wedge(G) \le \Phi(G)$ (`exteriorCenter_le_frattini`).
 - **Corollary 3.11**: For a finite group $G$ with
   $G / [G, G] \cong \mathbb{Z}_{n_1} \times \cdots \times \mathbb{Z}_{n_{k+2}}$
@@ -72,8 +72,8 @@ universe u v
 
 section ExteriorCenterBounds
 
-/-- **Lemma 3.9** (`\label{P:5:1}`): Let $G$ be a group and $N \trianglelefteq G$. If $G / N$ is
-capable, then $Z^\wedge(G) \le N$. -/
+/-- **Lemma 3.9** (`AKTQBogo9.tex:240–242`): Let $G$ be a group and $N \trianglelefteq G$. If
+$G / N$ is capable, then $Z^\wedge(G) \le N$. -/
 theorem exteriorCenter_le_of_isCapable_quotient {G : Type u} [Group G]
     {N : Subgroup G} [N.Normal] (hcap : Group.IsCapable (G ⧸ N)) :
     Group.exteriorCenter G ≤ N := by
@@ -93,7 +93,7 @@ theorem exteriorCenter_le_of_isCapable_quotient {G : Type u} [Group G]
   rw [NonabelianExteriorSquare.map_wedge] at hmap
   exact hw_ne hmap
 
-/-- **Corollary 3.10** (`\label{C:5.3}`): For a finite non-cyclic $p$-group $G$,
+/-- **Corollary 3.10** (`AKTQBogo9.tex:246–248`): For a finite non-cyclic $p$-group $G$,
 $Z^\wedge(G) \le \Phi(G)$. -/
 theorem exteriorCenter_le_frattini {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
     (hG : IsPGroup p G) (hnc : ¬ IsCyclic G) :

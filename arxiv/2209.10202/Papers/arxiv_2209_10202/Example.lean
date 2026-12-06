@@ -137,10 +137,15 @@ Anchored to
 
 ## Formalization notes
 
-None.
+- **Positive-dimension guard `0 < n` on `simplexSet`**
+  (`Viscosity_approximation_method_for_a_variational_prblem.tex:967-980`, `arXiv:2209.10202v1`):
+  Section 5 defines `Δ_a^n` for `a > 0` and `n ∈ ℕ` with coordinates `(x₁, …, xₙ)` and sum
+  `∑_{k=1}^n`. Since Lean's `ℕ` includes `0` (where `Δ_a^0 = ∅` for `a > 0`),
+  `nonempty_simplexSet`, `existsUnique_simplexThreshold`, `simplexThreshold`, and
+  `projSet_simplexSet_eq` carry the explicit guard `(hn : 0 < n)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_10202
 
@@ -151,7 +156,7 @@ section SimplexProjection
 
 /-- The scaled probability simplex `Δ_a^n = {x ∈ ℝ^n | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = a}` in
 `EuclideanSpace ℝ (Fin n)`. -/
-def simplexSet (n : ℕ) (a : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
+@[expose] def simplexSet (n : ℕ) (a : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = a}
 
 /-- Definitional unfolding of `simplexSet`. -/
@@ -365,7 +370,7 @@ private lemma cos_sub_sq_add_sin_sub_sq_le (s t : ℝ) :
   linarith [show 4 * ((s - t) / 2) ^ 2 = (s - t) ^ 2 by ring]
 
 /-- Nonnegative orthant `Q = {x ∈ ℝ^2 | 0 ≤ x 0 ∧ 0 ≤ x 1}` in `EuclideanSpace ℝ (Fin 2)`. -/
-def nonnegOrthant2D : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def nonnegOrthant2D : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | 0 ≤ x 0 ∧ 0 ≤ x 1}
 
 /-- Definitional unfolding of `nonnegOrthant2D`. -/
@@ -403,7 +408,7 @@ theorem convex_nonnegOrthant2D : Convex ℝ nonnegOrthant2D := by
     have hx1 := hx.2; have hy1 := hy.2; positivity
 
 /-- Contraction mapping `f(x) = (1 / 2) * (5 + cos (x 0 + x 1), 6 - sin (x 0 + x 1))` on `ℝ^2`. -/
-noncomputable def exampleContraction (x : EuclideanSpace ℝ (Fin 2)) :
+@[expose] noncomputable def exampleContraction (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2
     ![(1 / 2 : ℝ) * (5 + Real.cos (x 0 + x 1)), (1 / 2 : ℝ) * (6 - Real.sin (x 0 + x 1))]
@@ -458,11 +463,11 @@ theorem isContractionOn_exampleContraction :
 
 /-- Smooth convex objective `φ(x) = (1 / 2) * ((x 0 + x 1 - 3)^2 + (2 * (x 0 + x 1) - 5)^2)`
 on `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def exampleObjective (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def exampleObjective (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2 : ℝ) * ((x 0 + x 1 - 3) ^ 2 + (2 * (x 0 + x 1) - 5) ^ 2)
 
 /-- Gradient `∇φ(x) = (5 x 0 + 5 x 1 - 13, 5 x 0 + 5 x 1 - 13)` of `exampleObjective`. -/
-def exampleGrad (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def exampleGrad (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![5 * x 0 + 5 * x 1 - 13, 5 * x 0 + 5 * x 1 - 13]
 
 /-- `exampleObjective` has gradient `exampleGrad x` at every `x : EuclideanSpace ℝ (Fin 2)`. -/
@@ -875,8 +880,10 @@ theorem tendsto_example_convexMin {θ : ℝ} (hθ : θ ∈ Set.Ioc (0 : ℝ) 1)
     rw [mem_nonnegOrthant2D_iff]
     refine ⟨?_, ?_⟩ <;> norm_num
   exact tendsto_perturbedViscositySeq_convexMin nonempty_nonnegOrthant2D isClosed_nonnegOrthant2D
-    convex_nonnegOrthant2D (fun _ hx ↦ hx) (fun _ _ _ _ ↦ le_rfl) convexOn_exampleObjective
-    hasGradientAt_exampleObjective (by norm_num : (0 : ℝ) < 10) lipschitzWith_exampleGrad
+    convex_nonnegOrthant2D (fun _ hx ↦ hx) (fun _ _ _ _ ↦ le_rfl)
+    (convexOn_exampleObjective.subset (Set.subset_univ _) convex_nonnegOrthant2D)
+    (fun x _ ↦ hasGradientAt_exampleObjective x) (by norm_num : (0 : ℝ) < 10)
+    (fun x _ y _ ↦ lipschitzWith_exampleGrad x y)
     exampleContraction_mem_nonnegOrthant2D isContractionOn_exampleContraction hΩ_min_ne
     (rpow_step_mem hθ) (fun _ ↦ ⟨by norm_num, by norm_num⟩) (tendsto_rpow_step hθ)
     (not_summable_rpow_step hθ) (by simp [Filter.liminf_const])
@@ -890,7 +897,7 @@ section SwapWitnesses
 
 /-- Coordinate swap involution `(x 0, x 1) ↦ (x 1, x 0)` on `EuclideanSpace ℝ (Fin 2)`, serving as
 a nontrivial nonexpansive self-map (`S ≠ id`) on `nonnegOrthant2D`. -/
-def swapCoord2D (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def swapCoord2D (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x 1, x 0]
 
 /-- Definitional unfolding of `swapCoord2D`. -/

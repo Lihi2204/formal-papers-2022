@@ -15,6 +15,7 @@ Non-endorsement: The authors and licensors do not endorse this adapted work or i
 
 public import PaperLib.Analysis.SpecialFunctions.LambertWBranches
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+public import Mathlib.Topology.UniformSpace.UniformConvergence
 public import Papers.arxiv_2206_09510.SkewEvolutes
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -22,25 +23,29 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Delay Skew-Evolutes, Lambert Characteristic Roots, and Puiseux Spirals
 
-Formalization of Sections 3.3–3.4 (`\eqref{Lambk}`, `Corollary \ref{Skew3}`, `\eqref{DelEvo}`,
-and the Puiseux cuspidal spiral analysis at ll. 293–338) of Sergiy Koshkin and Ivan Rocha,
+Formalization of Sections 3.3–3.4 (Eq. (14), Corollary 3, Eq. (15), and the Puiseux
+cuspidal spiral analysis at ll. 293–338) of Sergiy Koshkin and Ivan Rocha,
 *Caustics of light rays and Euler's angle of inclination* (`arXiv:2206.09510v1`), on
 `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
 
 ## Source correspondence (`main.tex`, ll. 293–338)
 
-- `\eqref{Lambk}` (ll. 295–302): `delayCharEq_iff_lambertEq`, `delayCharEqReal_iff_lambertEq`,
+- Eq. (14) (ll. 295–302): `delayCharEq_iff_lambertEq`, `delayCharEqReal_iff_lambertEq`,
   `delayCharRealRoots_classification`, `exists_strictMono_delayCharComplexRoots`.
-- `Corollary \ref{Skew3}`, `\eqref{DelEvo}` (ll. 303–309): `isDelaySkewSol_exp_of_charEq`,
+- Corollary 3, Eq. (15) (ll. 303–309): `isDelaySkewSol_exp_of_charEq`,
   `isDelaySkewSol_exp_cos_of_charEq`, `isDelaySkewSol_exp_sin_of_charEq`,
-  `isDelaySkewSol_finset_sum`, `isDelaySkewSol_tsum_modes`, `isDelaySkewSol_tsum`.
+  `isDelaySkewSol_finset_sum`, `isDelaySkewSol_tsum_modes`,
+  `isDelaySkewSol_tsum_modes_of_tendstoUniformlyOn`, `isDelaySkewSol_tsum`,
+  `isDelaySkewSol_tsum_of_bound`.
 - Puiseux cuspidal spirals (ll. 334–337): `puiseuxSpiralRadius` (periodicity, cusps, caustic
   similarity), `puiseuxSpiralCurve` (`isInclinationParam_puiseuxSpiralCurve`, cusp norm/step,
   logarithmic-spiral locus, constant tangent–radius angle, radius extremality for
@@ -84,7 +89,7 @@ private lemma hasDerivAt_exp_sin (ξ η θ : ℝ) :
     · ring
   convert (hasDerivAt_exp_const_mul ξ θ).mul hsin using 1; ring
 
-/-! ### Section 1: Delay Characteristic Lambert Equation (`\eqref{Lambk}`) -/
+/-! ### Section 1: Delay Characteristic Lambert Equation (Eq. (14)) -/
 
 section DelayLambert
 
@@ -189,7 +194,7 @@ theorem exists_strictMono_delayCharComplexRoots {φ₀ a α : ℝ}
 
 end DelayLambert
 
-/-! ### Section 2: Characteristic Mode Superpositions (`Corollary \ref{Skew3}`, `\eqref{DelEvo}`) -/
+/-! ### Section 2: Characteristic Mode Superpositions (Corollary 3, Eq. (15)) -/
 
 section DelaySeries
 
@@ -327,9 +332,66 @@ theorem isDelaySkewSol_tsum_modes {R : ℕ → ℝ → ℝ} {φ₀ a α : ℝ}
     _ = ∑' k, a * R k (θ - α) := tsum_congr fun k ↦ heq k θ
     _ = a * (∑' k, R k (θ - α)) := (hs_val (θ - α)).tsum_mul_left a
 
-/-- **Convergent delay-series solution** (`Corollary \ref{Skew3}`, `\eqref{DelEvo}`):
+/-- Infinite-series superposition of delay skew-evolute solutions when `cos φ₀ ≠ 0` under mere
+locally uniform convergence of the partial sums (without separate derivative bounds or pointwise
+summability hypotheses, since the delay equation expresses `(R k)'` linearly in `R k`). -/
+theorem isDelaySkewSol_tsum_modes_of_tendstoUniformlyOn
+    {R : ℕ → ℝ → ℝ} {φ₀ a α : ℝ} (hcos : Real.cos φ₀ ≠ 0)
+    (hsol : ∀ k, IsDelaySkewSol (R k) φ₀ a α)
+    (hunif : ∀ M > 0, TendstoUniformlyOn
+      (fun N θ ↦ ∑ k ∈ Finset.range N, R k θ) (fun θ ↦ ∑' k, R k θ) atTop (Set.Ioo (-M) M)) :
+    IsDelaySkewSol (fun θ ↦ ∑' k, R k θ) φ₀ a α := by
+  let S : ℕ → ℝ → ℝ := fun N θ ↦ ∑ k ∈ Finset.range N, R k θ
+  let f : ℝ → ℝ := fun θ ↦ ∑' k, R k θ
+  let S' : ℕ → ℝ → ℝ := fun N θ ↦ (a / Real.cos φ₀) * S N (θ - α) - Real.tan φ₀ * S N θ
+  let f' : ℝ → ℝ := fun θ ↦ (a / Real.cos φ₀) * f (θ - α) - Real.tan φ₀ * f θ
+  have hS_sol : ∀ N, IsDelaySkewSol (S N) φ₀ a α :=
+    fun N ↦ IsDelaySkewSol.finset_sum (Finset.range N) fun k _ ↦ hsol k
+  have hS_deriv : ∀ N x, HasDerivAt (S N) (S' N x) x := fun N x ↦ by
+    have hdiff := (isDelaySkewSol_iff.mp (hS_sol N)).1 x
+    have heq := (isDelaySkewSol_iff.mp (hS_sol N)).2 x
+    have hval : deriv (S N) x = S' N x := by
+      dsimp [S']
+      rw [Real.tan_eq_sin_div_cos]
+      field_simp [hcos]
+      linarith
+    exact hval ▸ hdiff.hasDerivAt
+  have hderiv : ∀ θ, HasDerivAt f (f' θ) θ := fun θ ↦ by
+    set M : ℝ := |θ| + 1
+    set M' : ℝ := M + |α| + 1
+    have hM : 0 < M := by positivity
+    have hM' : 0 < M' := by positivity
+    have hunif_self : TendstoUniformlyOn S f atTop (Set.Ioo (-M) M) :=
+      (hunif M' hM').mono fun x hx ↦
+        ⟨by linarith [hx.1, abs_nonneg α], by linarith [hx.2, abs_nonneg α]⟩
+    have hunif_shift : TendstoUniformlyOn (fun N x ↦ S N (x - α)) (fun x ↦ f (x - α)) atTop
+        (Set.Ioo (-M) M) := by
+      have hsub : Set.Ioo (-M) M ⊆ (fun x ↦ x - α) ⁻¹' Set.Ioo (-M') M' := fun x hx ↦
+        ⟨by linarith [hx.1, le_abs_self α], by linarith [hx.2, neg_abs_le α]⟩
+      exact ((hunif M' hM').comp (fun x ↦ x - α)).mono hsub
+    have hunif_deriv : TendstoUniformlyOn S' f' atTop (Set.Ioo (-M) M) := by
+      have h1 : TendstoUniformlyOn (fun N x ↦ (a / Real.cos φ₀) * S N (x - α))
+          (fun x ↦ (a / Real.cos φ₀) * f (x - α)) atTop (Set.Ioo (-M) M) :=
+        (uniformContinuous_mul_left' (a / Real.cos φ₀)).comp_tendstoUniformlyOn hunif_shift
+      have h2 : TendstoUniformlyOn (fun N x ↦ Real.tan φ₀ * S N x)
+          (fun x ↦ Real.tan φ₀ * f x) atTop (Set.Ioo (-M) M) :=
+        (uniformContinuous_mul_left' (Real.tan φ₀)).comp_tendstoUniformlyOn hunif_self
+      convert h1.sub h2 using 1
+    have hpt : ∀ x ∈ Set.Ioo (-M) M, Tendsto (fun N ↦ S N x) atTop (𝓝 (f x)) :=
+      fun x hx ↦ hunif_self.tendsto_at hx
+    exact hasDerivAt_of_tendstoUniformlyOn isOpen_Ioo hunif_deriv
+      (Eventually.of_forall fun N x _ ↦ hS_deriv N x) hpt
+      ⟨by linarith [neg_le_abs θ], by linarith [le_abs_self θ]⟩
+  refine isDelaySkewSol_of_hasDerivAt hderiv fun θ ↦ ?_
+  dsimp [f']
+  rw [Real.tan_eq_sin_div_cos]
+  field_simp [hcos]
+  ring
+
+/-- **Convergent delay-series solution** (Corollary 3, Eq. (15)):
 `A₀ exp(λ₀ θ) + A₁ exp(λ₁ θ) + ∑' k, exp(ξ_k θ) * (A_k cos(η_k θ) + B_k sin(η_k θ))` solves
-the delay skew-evolute equation under active characteristic roots and uniform derivative bounds. -/
+the delay skew-evolute equation under active characteristic roots and locally uniform convergence
+of the series (without separate derivative-series bounds or `Summable A`). -/
 theorem isDelaySkewSol_tsum {φ₀ a α lam₀ lam₁ A₀ A₁ : ℝ} {ξ η A B : ℕ → ℝ}
     (hcos : Real.cos φ₀ ≠ 0)
     (h₀ : A₀ = 0 ∨ (lam₀ + Real.tan φ₀) * Real.exp (α * lam₀) = a / Real.cos φ₀)
@@ -337,9 +399,12 @@ theorem isDelaySkewSol_tsum {φ₀ a α lam₀ lam₁ A₀ A₁ : ℝ} {ξ η A 
     (hcomplex : ∀ k, (((ξ k : ℂ) + (η k : ℂ) * Complex.I) + (Real.tan φ₀ : ℂ)) *
         Complex.exp ((α : ℂ) * ((ξ k : ℂ) + (η k : ℂ) * Complex.I)) =
       ((a / Real.cos φ₀ : ℝ) : ℂ))
-    (hsum0 : Summable A)
-    (hbound : ∀ M > 0, Summable fun k : ℕ ↦
-      Real.exp (|ξ k| * M) * (|ξ k * A k + η k * B k| + |ξ k * B k - η k * A k|)) :
+    (hunif : ∀ M > 0, TendstoUniformlyOn
+      (fun N θ ↦ ∑ k ∈ Finset.range N,
+        Real.exp (ξ k * θ) * (A k * Real.cos (η k * θ) + B k * Real.sin (η k * θ)))
+      (fun θ ↦ ∑' k : ℕ,
+        Real.exp (ξ k * θ) * (A k * Real.cos (η k * θ) + B k * Real.sin (η k * θ)))
+      atTop (Set.Ioo (-M) M)) :
     IsDelaySkewSol (fun θ ↦ A₀ * Real.exp (lam₀ * θ) + A₁ * Real.exp (lam₁ * θ) +
       ∑' k : ℕ, Real.exp (ξ k * θ) * (A k * Real.cos (η k * θ) + B k * Real.sin (η k * θ)))
       φ₀ a α := by
@@ -353,33 +418,40 @@ theorem isDelaySkewSol_tsum {φ₀ a α lam₀ lam₁ A₀ A₁ : ℝ} {ξ η A 
     have hc := (isDelaySkewSol_exp_cos_of_charEq hcos (hcomplex k)).smul (A k)
     have hs := (isDelaySkewSol_exp_sin_of_charEq hcos (hcomplex k)).smul (B k)
     convert hc.add hs using 1; ext θ; simp only [R, Pi.add_apply]; ring
-  have hR_tsum : IsDelaySkewSol (fun θ ↦ ∑' k, R k θ) φ₀ a α := by
-    refine isDelaySkewSol_tsum_modes hR_sol (by simpa [R] using hsum0) fun M hM ↦ ?_
-    refine ⟨_, hbound M hM, fun k θ hθ ↦ ?_⟩
-    have hderiv_k : deriv (R k) θ = Real.exp (ξ k * θ) *
-        ((ξ k * A k + η k * B k) * Real.cos (η k * θ) +
-         (ξ k * B k - η k * A k) * Real.sin (η k * θ)) := by
-      have hd := ((hasDerivAt_exp_cos (ξ k) (η k) θ).const_mul (A k)).fun_add
-        ((hasDerivAt_exp_sin (ξ k) (η k) θ).const_mul (B k))
-      have hfun : R k = fun t ↦ A k * (Real.exp (ξ k * t) * Real.cos (η k * t)) +
-          B k * (Real.exp (ξ k * t) * Real.sin (η k * t)) := by ext t; dsimp [R]; ring
-      rw [hfun, hd.deriv]; ring
-    rw [hderiv_k, Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _)]
-    have hexp_le : Real.exp (ξ k * θ) ≤ Real.exp (|ξ k| * M) := Real.exp_le_exp.mpr <| by
+  exact (hsol0.add hsol1).add
+    (isDelaySkewSol_tsum_modes_of_tendstoUniformlyOn hcos hR_sol hunif)
+
+/-- Sufficient Weierstrass M-test criterion for `isDelaySkewSol_tsum`: summability of
+`exp (|ξ k| * M) * (|A k| + |B k|)` for every `M > 0` implies locally uniform convergence of the
+delay series. -/
+theorem isDelaySkewSol_tsum_of_bound {φ₀ a α lam₀ lam₁ A₀ A₁ : ℝ} {ξ η A B : ℕ → ℝ}
+    (hcos : Real.cos φ₀ ≠ 0)
+    (h₀ : A₀ = 0 ∨ (lam₀ + Real.tan φ₀) * Real.exp (α * lam₀) = a / Real.cos φ₀)
+    (h₁ : A₁ = 0 ∨ (lam₁ + Real.tan φ₀) * Real.exp (α * lam₁) = a / Real.cos φ₀)
+    (hcomplex : ∀ k, (((ξ k : ℂ) + (η k : ℂ) * Complex.I) + (Real.tan φ₀ : ℂ)) *
+        Complex.exp ((α : ℂ) * ((ξ k : ℂ) + (η k : ℂ) * Complex.I)) =
+      ((a / Real.cos φ₀ : ℝ) : ℂ))
+    (hbound : ∀ M > 0, Summable fun k : ℕ ↦ Real.exp (|ξ k| * M) * (|A k| + |B k|)) :
+    IsDelaySkewSol (fun θ ↦ A₀ * Real.exp (lam₀ * θ) + A₁ * Real.exp (lam₁ * θ) +
+      ∑' k : ℕ, Real.exp (ξ k * θ) * (A k * Real.cos (η k * θ) + B k * Real.sin (η k * θ)))
+      φ₀ a α := by
+  have hle : ∀ (M : ℝ) (k : ℕ) (θ : ℝ), θ ∈ Set.Ioo (-M) M →
+      ‖Real.exp (ξ k * θ) * (A k * Real.cos (η k * θ) + B k * Real.sin (η k * θ))‖ ≤
+        Real.exp (|ξ k| * M) * (|A k| + |B k|) := by
+    intro M k θ hθ
+    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _)]
+    have hexp : Real.exp (ξ k * θ) ≤ Real.exp (|ξ k| * M) := Real.exp_le_exp.mpr <| by
       calc ξ k * θ ≤ |ξ k * θ| := le_abs_self _
         _ = |ξ k| * |θ| := abs_mul _ _
         _ ≤ |ξ k| * M := mul_le_mul_of_nonneg_left (abs_le.mpr ⟨hθ.1.le, hθ.2.le⟩) (abs_nonneg _)
-    have htrig_le : |(ξ k * A k + η k * B k) * Real.cos (η k * θ) +
-          (ξ k * B k - η k * A k) * Real.sin (η k * θ)| ≤
-          |ξ k * A k + η k * B k| + |ξ k * B k - η k * A k| := by
+    have htrig : |A k * Real.cos (η k * θ) + B k * Real.sin (η k * θ)| ≤ |A k| + |B k| := by
       refine (abs_add_le _ _).trans ?_
       rw [abs_mul, abs_mul]
-      linarith [mul_le_mul_of_nonneg_left (Real.abs_cos_le_one (η k * θ))
-          (abs_nonneg (ξ k * A k + η k * B k)),
-        mul_le_mul_of_nonneg_left (Real.abs_sin_le_one (η k * θ))
-          (abs_nonneg (ξ k * B k - η k * A k))]
-    exact mul_le_mul hexp_le htrig_le (abs_nonneg _) (Real.exp_pos _).le
-  exact (hsol0.add hsol1).add hR_tsum
+      linarith [mul_le_mul_of_nonneg_left (Real.abs_cos_le_one (η k * θ)) (abs_nonneg (A k)),
+        mul_le_mul_of_nonneg_left (Real.abs_sin_le_one (η k * θ)) (abs_nonneg (B k))]
+    exact mul_le_mul hexp htrig (abs_nonneg _) (Real.exp_pos _).le
+  exact isDelaySkewSol_tsum hcos h₀ h₁ hcomplex fun M hM ↦
+    tendstoUniformlyOn_tsum_nat (hbound M hM) (hle M)
 
 end DelaySeries
 
@@ -890,45 +962,35 @@ theorem exists_infiniteSeries_isDelaySkewSol_one :
   obtain ⟨ξ, η, hη_pos, hη_mono, hplus, _⟩ :=
     exists_strictMono_delayCharComplexRoots (φ₀ := 0) (a := 1) (α := 1)
       (by norm_num) one_ne_zero one_ne_zero
-  let A : ℕ → ℝ := fun k ↦
-    (1 / 2 : ℝ) ^ k * Real.exp (-((k : ℝ) + 1) * |ξ k|) / (1 + |ξ k| + |η k|)
+  let A : ℕ → ℝ := fun k ↦ (1 / 2 : ℝ) ^ k * Real.exp (-((k : ℝ) + 1) * |ξ k|)
   have hA_pos : ∀ k, 0 < A k := fun k ↦ by dsimp [A]; positivity
   have hgeom : Summable (fun k : ℕ ↦ (1 / 2 : ℝ) ^ k) :=
     summable_geometric_of_lt_one (by norm_num) (by norm_num)
-  have hsumA : Summable A := .of_nonneg_of_le (fun k ↦ (hA_pos k).le) (fun k ↦ by
-    dsimp [A]
-    have hexp_le : Real.exp (-((k : ℝ) + 1) * |ξ k|) ≤ 1 := Real.exp_le_one_iff.mpr
-      (mul_nonpos_of_nonpos_of_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) k]) (abs_nonneg _))
-    have hden_ge : (1 : ℝ) ≤ 1 + |ξ k| + |η k| := by linarith [abs_nonneg (ξ k), abs_nonneg (η k)]
-    calc _ ≤ (1 / 2 : ℝ) ^ k * 1 / 1 := by gcongr
-      _ = (1 / 2 : ℝ) ^ k := by ring) hgeom
-  have hbound : ∀ M > 0, Summable fun k : ℕ ↦
-      Real.exp (|ξ k| * M) * (|ξ k * A k + η k * 0| + |ξ k * 0 - η k * A k|) := fun M _ ↦ by
-    obtain ⟨N, hN⟩ := exists_nat_ge M; rw [← summable_nat_add_iff N]
-    refine .of_nonneg_of_le (fun _ ↦ by positivity) (fun k ↦ ?_)
-      ((summable_nat_add_iff N).mpr hgeom)
-    set m : ℕ := k + N
-    have hm_ge : M ≤ (m : ℝ) + 1 := by
-      have : (m : ℝ) = (k : ℝ) + (N : ℝ) := by simp [m]
-      linarith [Nat.cast_nonneg (α := ℝ) k, hN]
-    have hexp_prod : Real.exp (|ξ m| * M) * Real.exp (-((m : ℝ) + 1) * |ξ m|) ≤ 1 := by
-      rw [← Real.exp_add, Real.exp_le_one_iff]
-      linarith [mul_le_mul_of_nonneg_left hm_ge (abs_nonneg (ξ m))]
-    have hfrac_le : (|ξ m| + |η m|) / (1 + |ξ m| + |η m|) ≤ 1 := by
-      rw [div_le_one (by linarith [abs_nonneg (ξ m), abs_nonneg (η m)])]; linarith
-    simp only [mul_zero, add_zero, zero_sub, abs_neg, abs_mul, abs_of_pos (hA_pos m), ← add_mul]
-    calc Real.exp (|ξ m| * M) * ((|ξ m| + |η m|) * A m)
-        = (1 / 2 : ℝ) ^ m * (Real.exp (|ξ m| * M) * Real.exp (-((m : ℝ) + 1) * |ξ m|)) *
-            ((|ξ m| + |η m|) / (1 + |ξ m| + |η m|)) := by dsimp [A]; ring
-      _ ≤ (1 / 2 : ℝ) ^ m * 1 * 1 := by gcongr
-      _ = (1 / 2 : ℝ) ^ m := by ring
+  have hbound : ∀ M > 0, Summable fun k : ℕ ↦ Real.exp (|ξ k| * M) * (|A k| + |(0 : ℝ)|) :=
+    fun M _ ↦ by
+      obtain ⟨N, hN⟩ := exists_nat_ge M; rw [← summable_nat_add_iff N]
+      refine .of_nonneg_of_le (fun _ ↦ by positivity) (fun k ↦ ?_)
+        ((summable_nat_add_iff N).mpr hgeom)
+      set m : ℕ := k + N
+      have hm_ge : M ≤ (m : ℝ) + 1 := by
+        have : (m : ℝ) = (k : ℝ) + (N : ℝ) := by simp [m]
+        linarith [Nat.cast_nonneg (α := ℝ) k, hN]
+      have hexp_prod : Real.exp (|ξ m| * M) * Real.exp (-((m : ℝ) + 1) * |ξ m|) ≤ 1 := by
+        rw [← Real.exp_add, Real.exp_le_one_iff]
+        linarith [mul_le_mul_of_nonneg_left hm_ge (abs_nonneg (ξ m))]
+      simp only [abs_zero, add_zero, abs_of_pos (hA_pos m)]
+      calc Real.exp (|ξ m| * M) * A m
+          = (1 / 2 : ℝ) ^ m * (Real.exp (|ξ m| * M) * Real.exp (-((m : ℝ) + 1) * |ξ m|)) := by
+              dsimp [A]; ring
+        _ ≤ (1 / 2 : ℝ) ^ m * 1 := by gcongr
+        _ = (1 / 2 : ℝ) ^ m := by ring
   have hW : ((Real.lambertW 1 : ℝ) + Real.tan 0) * Real.exp (1 * Real.lambertW 1) =
       1 / Real.cos 0 := by
     simpa [Real.tan_zero, Real.cos_zero] using
       Real.lambertW_mul_exp (x := 1) (by linarith [Real.exp_pos (-1)])
-  have hsol := isDelaySkewSol_tsum (φ₀ := 0) (a := 1) (α := 1) (lam₀ := Real.lambertW 1)
+  have hsol := isDelaySkewSol_tsum_of_bound (φ₀ := 0) (a := 1) (α := 1) (lam₀ := Real.lambertW 1)
     (lam₁ := 0) (A₀ := 1) (A₁ := 0) (ξ := ξ) (η := η) (A := A) (B := 0)
-    (by norm_num) (Or.inr hW) (Or.inl rfl) hplus hsumA hbound
+    (by norm_num) (Or.inr hW) (Or.inl rfl) hplus hbound
   exact ⟨ξ, η, A, hη_pos, hη_mono, hA_pos, by simpa using hsol⟩
 
 /-- Explicit **Puiseux cuspidal spiral** witness (`c = -1`, `γ = 1`, `α = 5 * π / 4`,

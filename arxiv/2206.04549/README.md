@@ -75,8 +75,10 @@ amended statements proved in the main formalization.
      [`boostedRegularizedSolveScaled`](Papers/arxiv_2206_04549/WidthReduction.lean), and [`mwuLoop`](Papers/arxiv_2206_04549/SolveProgram.lean) and
      rescales the final iterate by $1 - (3(\log n)^2)^{-1}$, proving
      [`solveProgram_prob_spec`](Papers/arxiv_2206_04549/SolveProgram.lean) and [`solveProgram_spec`](Papers/arxiv_2206_04549/SolveProgram.lean)
-     across all $0 < C \le \sqrt{\log n}/3$ (and retaining the uniform $10^{19}$ runtime bound in
-     [`solveProgram_maxOps_le_of_one_le`](Papers/arxiv_2206_04549/SolveProgram.lean) for $1 \le C$).
+     across all $0 < C \le \sqrt{\log n}/3$ (matching the standing $C > 0$ domain of $\Gamma_{A, C}$
+     at `main.tex:318`; for $C < 0$ and $m \ge 1$, $\Gamma_{A,C}$ is empty, while at $C = 0$
+     radial rescaling cannot repair additive MWU constraint violations), and retaining the uniform
+     $10^{19}$ runtime bound in [`solveProgram_maxOps_le_of_one_le`](Papers/arxiv_2206_04549/SolveProgram.lean) for $1 \le C$.
 
 4. **Theorem A.1 (`thm:sparse-coloring`, `main.tex:720-723`) requires $m, n \ge 2$**:
    - *Source statement*: Theorem A.1 states $\|Av\|_\infty \le C_{\mathrm{A.1}} \|A\|_{1 \to 2}
@@ -105,8 +107,11 @@ amended statements proved in the main formalization.
      $1 - \frac{1}{2}\cdot 1 + (\frac{1}{2})^2 \cdot 1^2 < 1 <
      1 + \frac{1}{2}\cdot 1 + (\frac{1}{2})^2 \cdot 1^2$.
    - *Repair*: [`minimaxSteps`](Papers/arxiv_2206_04549/SublinearMinimax.lean) sets
-     $T = \lceil 4/\varepsilon^2 \rceil \cdot (\lfloor \log_2(m + 2) \rfloor + 2)$ (ensuring
-     $T \ge 4\varepsilon^{-2}$ for every $m \ge 1$), and [`quadFactor`](Papers/arxiv_2206_04549/SublinearMinimax.lean)
+     $T = 20{,}000{,}000 \cdot \lceil \varepsilon^{-1} \rceil^2 \cdot (2 \lfloor \log_2(m + n + 2) \rfloor + 5)$
+     (ensuring $T \ge 4\varepsilon^{-2}$ for all $m, n \ge 1$ and $\varepsilon \in (0, 1)$, with
+     explicit `1 ≤ m` and `1 ≤ n` dimension guards in
+     [`optimizeMinimax_spec`](Papers/arxiv_2206_04549/SublinearMinimax.lean) matching $[m]$ and
+     $[-1/\sqrt{n}, 1/\sqrt{n}]^n$), and [`quadFactor`](Papers/arxiv_2206_04549/SublinearMinimax.lean)
      sets $1 + \eta z + \eta^2 z^2$.
 
 ## Source & Attribution
@@ -117,7 +122,7 @@ amended statements proved in the main formalization.
 - **Source**: https://arxiv.org/abs/2206.04549 (`arXiv:2206.04549v1`); arXiv cs.DS (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Formalization Notes
 
@@ -147,7 +152,6 @@ amended statements proved in the main formalization.
 
 | Module | Contents | Key Declarations |
 | --- | --- | --- |
-| [`Papers/arxiv_2206_04549.lean`](Papers/arxiv_2206_04549/) | Root export umbrella | Imports all 14 modules |
 | [`MatrixNorms.lean`](Papers/arxiv_2206_04549/MatrixNorms.lean) | Matrix/vector norms, sparsity counts, submatrix restrictions, polytope scaling | `maxEntryNorm`, `maxColL2Norm`, `matrixNnz`, `heavyCols`, `spencerBody_add_smul_mem` |
 | [`RandAlg.lean`](Papers/arxiv_2206_04549/RandAlg.lean) | Costed `RandAlg` & `MeasRandAlg` monads, `boostSuccess`, Hoeffding & Bernstein bounds | `RandAlg`, `MeasRandAlg`, `RandAlg.boostSuccess`, `prob_uniformSignVec_matVec_gt_le`, `prob_indepRoundSignVec_matVec_sub_gt_le` |
 | [`GaussianStability.lean`](Papers/arxiv_2206_04549/GaussianStability.lean) | Section 3 & Proposition 2.3 (`prop:gauss-program`) | `optProgram`, `optProgram_le_sqrt_two_div_pi`, `optProgram_ge_sub_delta`, `prob_optProgram_submultiplicative`, `gaussProgram_spec` |

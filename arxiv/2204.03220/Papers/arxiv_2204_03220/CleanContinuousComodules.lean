@@ -52,14 +52,14 @@ strictly inside `namespace Papers.arxiv_2204_03220`:
 
 ## Source correspondence
 
-* Theorem 1(A) (`\label{37}`, lines 616 & 648–762) —
+* Theorem 1(A) (lines 616 & 648–762) —
   `Papers.arxiv_2204_03220.CleanPair.isMax_of_subcomodule_eq_top`,
   `Papers.arxiv_2204_03220.CleanPair.isSummand_subcomodule_of_isMax`,
   `Papers.arxiv_2204_03220.CleanPair.eq_top_of_isMax_of_isSummand`,
   `Papers.arxiv_2204_03220.CleanPair.isMax_iff_subcomodule_eq_top`.
-* Theorem 1(B) (`\label{37}`, lines 617–618 & 647) —
+* Theorem 1(B) (lines 617–618 & 647) —
   `Papers.arxiv_2204_03220.CleanPair.exists_clean_extension`.
-* Theorem 1(C) (`\label{37}`, lines 619–621 & 626–646) —
+* Theorem 1(C) (lines 619–621 & 626–646) —
   `Papers.arxiv_2204_03220.exists_clean_decomposition_zero_on_id_on`,
   `Papers.arxiv_2204_03220.exists_clean_decomposition_zero_on_id_on_of_equiv`,
   `Papers.arxiv_2204_03220.exists_clean_decomposition_zero_on_id_on_of_bijOn`.
@@ -76,7 +76,7 @@ strictly inside `namespace Papers.arxiv_2204_03220`:
   of C*"`, whereas lines 650, 655–656, and 767–768 state `"an essential left ideal of C*"`
   (`Papers.arxiv_2204_03220.IsConvNonsingular`), with no `C*`-nonsingularity assumption needed
   in the semisimple branch (lines 650 & 766).
-* In `\label{37}`(C) (lines 620–621 and 643–645), the text states that the unit `u` restricts to
+* In Theorem 1(C) (lines 620–621 and 643–645), the text states that the unit `u` restricts to
   `0` on `W₁` and to `id` on `W₂`, whereas the proof constructs the projection idempotent
   `e₀ : W₁ ⊕ W₂ → W₂` (lines 627–634), so it is the idempotent `e` that restricts to `0` on `W₁`
   and `id` on `W₂` (while `u = f - e` restricts to `f` on `W₁` and `-(1 - f)` on `W₂`); see

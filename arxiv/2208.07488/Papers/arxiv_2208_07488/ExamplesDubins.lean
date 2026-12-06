@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Dubins' Car Sharp Corner Example for `arXiv:2208.07488`
 
-Formalizes Example 4.14(b) (`ex`, L1522–1626) of *Kinodynamic Control Systems and
+Formalizes Example 5.14(b) (`ex`, L1522–1626) of *Kinodynamic Control Systems and
 Discontinuities in Clearance* (`arXiv:2208.07488` v1): Dubins' car on `ℝ² × ℝ` covering
 `ℝ² × ℝ/2πℤ` (`Real.Angle`) with sharp corner obstacle `(-∞, 0] × (-∞, 0] × ℝ`.
 -/
@@ -600,7 +600,7 @@ private lemma mem_shelfSet_of_y1_eq_zero {ψ : E3 × E3 → ℝ} (hψ : HasPosRu
   exact (mem_freeSpace_iff.mp hx.2) (mem_dubinsObst_iff.mpr ⟨hx0_neg.le, by linarith⟩)
 
 /-- **Quadrant I (`θ ∈ (0, π/2)`)**: `y₀ = (0, 0, θ)` is never an envelope generator for any
-continuous positive running cost `HasPosRunningCost ψ` (`Ex 4.14(b)`, L1548–1555). -/
+continuous positive running cost `HasPosRunningCost ψ` (`Ex 5.14(b)`, L1548–1555). -/
 theorem dubins_not_isEnvelopeGenerator_of_Ioo_pos
     {ψ : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℝ} (hψ : HasPosRunningCost ψ)
     {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (Real.pi / 2)) :
@@ -884,7 +884,7 @@ private lemma dubins_Ioo_neg_usc_step {ψ : E3 × E3 → ℝ} (hψ : HasPosRunni
   exact h1.trans (h2.trans ((add_le_add h3 le_rfl).trans_eq (by rw [add_assoc, hε_eq])))
 
 /-- **Quadrant III (`θ ∈ (-π, -π/2)`)**: `y₀ = (0, 0, θ)` is never an envelope generator for any
-continuous positive running cost `HasPosRunningCost ψ` (`Ex 4.14(b)`, L1556–1562). -/
+continuous positive running cost `HasPosRunningCost ψ` (`Ex 5.14(b)`, L1556–1562). -/
 theorem dubins_not_isEnvelopeGenerator_of_Ioo_neg
     {ψ : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℝ} (hψ : HasPosRunningCost ψ)
     {θ : ℝ} (hθ : θ ∈ Set.Ioo (-Real.pi) (-Real.pi / 2)) :
@@ -990,7 +990,7 @@ private lemma dubins_const_traj_cost_lt {ψ : E3 × E3 → ℝ} (hψ : HasPosRun
 
 /-- **Quadrant II (`θ ∈ [π/2, π)`)**: `y₀ = (0, 0, θ)` is an envelope generator for every
 convex-in-velocity uniformly positive running cost `HasConvexVelRunningCost ψ`
-(`Ex 4.14(b)`, L1582–1609). -/
+(`Ex 5.14(b)`, L1582–1609). -/
 theorem dubins_isEnvelopeGenerator_of_Ico_top
     {ψ : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℝ} (hψ : HasConvexVelRunningCost ψ)
     {θ : ℝ} (hθ : θ ∈ Set.Ico (Real.pi / 2) Real.pi) :
@@ -1135,7 +1135,7 @@ theorem dubins_isEnvelopeGenerator_of_Ico_top
     (envGenH1_iff.mpr ⟨ξ, rStar, hH1⟩) hH2 hfwd hrev
 
 /-- **Limit point `θ = π`**: `y₀ = (0, 0, π)` is an envelope generator as a limit of generators
-`(0, 0, θₙ)` with `θₙ ∈ [π/2, π)` (`Ex 4.14(b)`, L1611–1624). -/
+`(0, 0, θₙ)` with `θₙ ∈ [π/2, π)` (`Ex 5.14(b)`, L1611–1624). -/
 theorem dubins_isEnvelopeGenerator_pi
     {ψ : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℝ} (hψ : HasConvexVelRunningCost ψ) :
     IsEnvelopeGenerator dubinsF dubinsObst ψ (!₂[0, 0, Real.pi]) := by
@@ -1197,7 +1197,7 @@ private lemma hasConvexVelRunningCost_affine {E : Type*} [NormedAddCommGroup E] 
 
 /-- **Quadrant IV (`θ ∈ [-π/2, 0]`)**: `y₀ = (0, 0, θ)` is an envelope generator for every
 `HasConvexVelRunningCost ψ` via the reflection symmetry `(x₀, x₁, θ) ↦ (x₁, x₀, π/2 - θ)`
-(`Ex 4.14(b)`, L1626). -/
+(`Ex 5.14(b)`, L1626). -/
 theorem dubins_isEnvelopeGenerator_of_Icc_neg
     {ψ : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℝ} (hψ : HasConvexVelRunningCost ψ)
     {θ : ℝ} (hθ : θ ∈ Set.Icc (-Real.pi / 2) 0) :
@@ -1224,7 +1224,7 @@ theorem dubins_isEnvelopeGenerator_of_Icc_neg
   · exact dubins_isEnvelopeGenerator_of_Ico_top hψ' ⟨by linarith [hθ.2], by linarith⟩
 
 /-- Full characterization of Dubins' car envelope generators at `(0, 0, θ)` for `θ ∈ (-π, π]`
-under `HasConvexVelRunningCost ψ` (`Ex 4.14(b)`, L1544–1626). -/
+under `HasConvexVelRunningCost ψ` (`Ex 5.14(b)`, L1544–1626). -/
 theorem dubins_isEnvelopeGenerator_iff
     {ψ : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℝ} (hψ : HasConvexVelRunningCost ψ)
     {θ : ℝ} (hθ : θ ∈ Set.Ioc (-Real.pi) Real.pi) :

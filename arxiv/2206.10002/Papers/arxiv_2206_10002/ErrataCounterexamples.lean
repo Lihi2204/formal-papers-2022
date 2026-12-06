@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Mustafa Aydin and Nazim I. Mahmudov, "The $\mu$-neutral fractional multi-delayed
-   differential equations", arXiv:2206.10002 (2022-06-20), https://arxiv.org/abs/2206.10002.
+   differential equations", arXiv:2206.10002v1 (2022-06-20), https://arxiv.org/abs/2206.10002.
    Copyright (c) 2022 Mustafa Aydin and Nazim I. Mahmudov, licensed under Creative Commons
    Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/,
    legalcode: https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -25,22 +25,19 @@ while refuting the omitted-hypothesis or literal formulations of seven statement
 `main.tex` (Section 2, lines 214–543):
 
 - `Papers.arxiv_2206_10002.paperLiteralCoeff_boundary_contradiction`,
-  `Papers.arxiv_2206_10002.delayedMatrixCoeff_boundary_satisfies`: Eq. `(\ref{qkme})`.
-- `Papers.arxiv_2206_10002.thm_lemmaessential_counterexample_at_lattice`:
-  `Theorem \ref{lemmaessential}`.
+  `Papers.arxiv_2206_10002.delayedMatrixCoeff_boundary_satisfies`: Eq. (7).
+- `Papers.arxiv_2206_10002.thm_lemmaessential_counterexample_at_lattice`: Theorem 4.
 - `Papers.arxiv_2206_10002.cor1Candidate`, `Papers.arxiv_2206_10002.cor1_counterexample_*`:
-  `Corollary 1` ($\mu$ affine, $F = 0$, $g = 0$, $\varphi$ constant).
+  Corollary 5 ($\mu$ affine, $F = 0$, $g = 0$, $\varphi$ constant).
 - `Papers.arxiv_2206_10002.thmEssentialCandidate`,
-  `Papers.arxiv_2206_10002.thm_essential_counterexample_nonlinear_scale`:
-  `Theorem \ref{thmessential}`.
+  `Papers.arxiv_2206_10002.thm_essential_counterexample_nonlinear_scale`: Theorem 7.
 - `Papers.arxiv_2206_10002.thmEssential2Candidate`, `Papers.arxiv_2206_10002.soncorCandidate`,
   `Papers.arxiv_2206_10002.thm_essential2_counterexample_*`,
-  `Papers.arxiv_2206_10002.soncor_counterexample_*`: `Theorem \ref{thmessential2}` &
-  `Corollary \ref{soncor}`.
+  `Papers.arxiv_2206_10002.soncor_counterexample_*`: Theorem 8 & Corollary 9.
 - `Papers.arxiv_2206_10002.lemma_eql_counterexample_singular`,
-  `Papers.arxiv_2206_10002.lemma_eql_counterexample_negative_A`: `Lemma \ref{eql}`.
+  `Papers.arxiv_2206_10002.lemma_eql_counterexample_negative_A`: Lemma 11.
 - `Papers.arxiv_2206_10002.remarkkk_counterexample_strict_ineq`,
-  `Papers.arxiv_2206_10002.remarkkk_counterexample_not_contDiff`: `Remark \ref{remarkkk}`.
+  `Papers.arxiv_2206_10002.remarkkk_counterexample_not_contDiff`: Remark 14.
 -/
 
 namespace Papers.arxiv_2206_10002
@@ -53,36 +50,30 @@ open scoped Topology
 /-! ### 0. Shared Matrix, Multi-Index, and Scale Helpers -/
 
 section Helpers
-
 /-- Elementary $2 \times 2$ nilpotent matrix $E_{0, 1}$. -/
-noncomputable def matE01 : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def matE01 : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 1 else 0
-
+lemma matE01_def : matE01 = Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 1 else 0 := rfl
 /-- Elementary $2 \times 2$ idempotent matrix $E_{1, 1}$. -/
-noncomputable def matE11 : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def matE11 : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 1 ∧ j = 1 then 1 else 0
-
+lemma matE11_def : matE11 = Matrix.of fun i j ↦ if i = 1 ∧ j = 1 then 1 else 0 := rfl
 /-- First standard basis vector $e_0 \in \mathbb{R}^2$. -/
-noncomputable def vecE0 : Fin 2 → ℝ := fun i ↦ if i = 0 then 1 else 0
-
+@[expose] noncomputable def vecE0 : Fin 2 → ℝ := fun i ↦ if i = 0 then 1 else 0
+lemma vecE0_def : vecE0 = fun i ↦ if i = 0 then 1 else 0 := rfl
 /-- Second standard basis vector $e_1 \in \mathbb{R}^2$. -/
-noncomputable def vecE1 : Fin 2 → ℝ := fun i ↦ if i = 1 then 1 else 0
-
+@[expose] noncomputable def vecE1 : Fin 2 → ℝ := fun i ↦ if i = 1 then 1 else 0
+lemma vecE1_def : vecE1 = fun i ↦ if i = 1 then 1 else 0 := rfl
 private lemma fin1_iota_eq_zero_iff (ι : Fin 1 → ℕ) : ι = 0 ↔ ι 0 = 0 :=
   ⟨fun h ↦ by simp [h], fun h ↦ funext fun m ↦ by rw [Fin.eq_zero m]; exact h⟩
-
 private lemma fin1_iota_eq_one_iff (ι : Fin 1 → ℕ) : ι = (fun _ ↦ 1) ↔ ι 0 = 1 :=
   ⟨fun h ↦ by simp [h], fun h ↦ funext fun m ↦ by rw [Fin.eq_zero m]; exact h⟩
-
 private lemma fin1_zero_ne_one : (0 : Fin 1 → ℕ) ≠ (fun _ ↦ 1) := fun h ↦ by
   have := congrFun h 0; norm_num at this
-
 private lemma fin1_update_one_zero : Function.update (fun _ : Fin 1 ↦ (1 : ℕ)) 0 0 = 0 := by
   ext m; rw [Fin.eq_zero m]; simp
-
 private lemma delaySum_fin1_const (c : ℝ) (ι : Fin 1 → ℕ) :
     delaySum (fun _ : Fin 1 ↦ c) ι = (ι 0 : ℝ) * c := by rw [delaySum_def, Fin.sum_univ_one]
-
 private lemma delayBox_fin1_const_singleton {c b : ℝ} (hc : 0 < c) (hb0 : 0 ≤ b) (hbc : b < c) :
     delayBox (fun _ : Fin 1 ↦ c) b = {0} := by
   ext ι; rw [mem_delayBox_iff (fun _ ↦ hc), delaySum_fin1_const, Finset.mem_singleton]
@@ -91,7 +82,6 @@ private lemma delayBox_fin1_const_singleton {c b : ℝ} (hc : 0 < c) (hb0 : 0 �
     have h1 : (1 : ℝ) ≤ (ι 0 : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hne
     nlinarith
   · rintro rfl; simp [hb0]
-
 private lemma delayBox_fin1_const_pair {c b : ℝ} (hc : 0 < c) (hcb : c ≤ b) (hb2c : b < 2 * c) :
     delayBox (fun _ : Fin 1 ↦ c) b = {0, fun _ ↦ 1} := by
   ext ι; rw [mem_delayBox_iff (fun _ ↦ hc), delaySum_fin1_const]
@@ -108,11 +98,9 @@ private lemma delayBox_fin1_const_pair {c b : ℝ} (hc : 0 < c) (hcb : c ≤ b) 
     rcases Finset.mem_insert.mp hmem with rfl | hmem'
     · simpa using hc.le.trans hcb
     · rw [Finset.mem_singleton.mp hmem']; simpa using hcb
-
 private lemma quad_scale_hasDerivAt (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ s ^ 2 + s) (2 * t + 1) t :=
   ((hasDerivAt_pow 2 t).fun_add (hasDerivAt_id' t)).congr_deriv (by norm_num)
-
 private lemma quad_scale_isFractionalScale : IsFractionalScale (fun t : ℝ ↦ t ^ 2 + t) 0 2 := by
   have hder : deriv (fun t : ℝ ↦ t ^ 2 + t) = fun t ↦ 2 * t + 1 :=
     funext fun t ↦ (quad_scale_hasDerivAt t).deriv
@@ -152,7 +140,6 @@ private lemma delayedMittagLeffler_fin2_eval (A : Fin 1 → Matrix (Fin 2) (Fin 
       ContinuousLinearMap.proj_apply, smul_apply, Pi.smul_apply, smul_eq_mul,
       ← matrixOp_delayedMatrixCoeff, matrixOp_apply]
   · simp
-
 private lemma pi_proj_psiIntegral {α a x : ℝ} {ψ : ℝ → ℝ} {f : ℝ → (Fin 2 → ℝ)}
     (hf : PsiRiemannLiouvilleIntegrable α a ψ f x) (i : Fin 2) :
     (psiRiemannLiouvilleIntegral α a ψ f x) i =
@@ -161,12 +148,10 @@ private lemma pi_proj_psiIntegral {α a x : ℝ} {ψ : ℝ → ℝ} {f : ℝ →
     ContinuousLinearMap.proj (R := ℝ) (ι := Fin 2) (φ := fun _ ↦ ℝ) i
   simpa [p, psiRiemannLiouvilleIntegral_def, smul_eq_mul] using
     (p.integral_comp_comm (psiRiemannLiouvilleIntegrable_iff.mp hf)).symm
-
 private lemma pi_proj_setIntegral {s : Set ℝ} {f : ℝ → (Fin 2 → ℝ)}
     (hf : IntegrableOn f s) (i : Fin 2) :
     (∫ x in s, f x) i = ∫ x in s, f x i :=
   ((ContinuousLinearMap.proj (R := ℝ) (ι := Fin 2) (φ := fun _ ↦ ℝ) i).integral_comp_comm hf).symm
-
 private lemma linear_volterra_coord0_at {T : ℝ} (hT : 1 ≤ T) {μ : ℝ → ℝ}
     {B : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)} {F : Fin 1 → ((Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ))}
     {φ g w : ℝ → (Fin 2 → ℝ)} (hμ : IsFractionalScale μ 0 T) (hg : ContinuousOn g (Icc 0 T))
@@ -190,7 +175,6 @@ private lemma linear_volterra_coord0_at {T : ℝ} (hT : 1 ≤ T) {μ : ℝ → �
   have hndT : neutralDiff r (fun _ ↦ matrixOp matE01) w T 0 = w T 0 - w (T - 1) 1 := by
     simp [neutralDiff_def, matrixOp_apply, Matrix.mulVec, dotProduct, matE01, r]
   rw [hndT, Pi.add_apply, hint_zero, add_zero] at hvolT; exact hvolT
-
 private lemma exp_shift_rl_eval {a b : ℝ} (hab : a ≤ b) :
     (∫ s in Ioo a b, ((Real.exp (b + 1) - Real.exp (s + 1)) ^ ((1 / 2 : ℝ) - 1) /
         Real.Gamma (1 / 2)) * deriv Real.exp (s + 1)) =
@@ -208,7 +192,6 @@ private lemma exp_shift_rl_eval {a b : ℝ} (hab : a ≤ b) :
     (by linarith : a + 1 ≤ b + 1) (isFractionalScale_exp (a + 1) (b + 1)) (1 : ℝ)
   rw [show (1 / 2 : ℝ) + 1 = 3 / 2 by norm_num] at hconst
   simpa [psiRiemannLiouvilleIntegral_def, smul_eq_mul, Real.deriv_exp] using hconst
-
 private lemma scalar_unit_dml_at_zero {μ : ℝ → ℝ} {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     delayedMittagLeffler (0 : Fin 1 → (ℝ →L[ℝ] ℝ)) 0 (fun _ ↦ 1) (fun _ ↦ 1) μ (1 / 2) 1 t 0 =
       1 := by
@@ -246,13 +229,10 @@ private lemma scalar_unit_dml_at_zero {μ : ℝ → ℝ} {t : ℝ} (ht0 : 0 ≤ 
           Fin.sum_univ_one]; simp
       rw [h10, smul_zero, add_zero]; norm_num
 end Helpers
-
-/-! ### 1. Eq. `(\ref{qkme})` Boundary Discrepancy (`main.tex` lines 214–221) -/
-
+/-! ### 1. Eq. (7) Boundary Discrepancy (`main.tex` lines 214–221) -/
 section BoundaryRecurrence
-
 /-- Literal boundary condition `Q₁(ι) = 0` for `ι ≠ 0` (`main.tex` line 220) contradicts
-Eq. `(\ref{qkme})` at `j = 0` whenever `A ≠ 0`. -/
+Eq. (7) at `j = 0` whenever `A ≠ 0`. -/
 theorem paperLiteralCoeff_boundary_contradiction :
     ∃ (A : Fin 1 → ℝ) (B : ℝ) (F : Fin 1 → ℝ),
       paperLiteralCoeff A B F 1 (fun _ ↦ 1) ≠
@@ -266,8 +246,7 @@ theorem paperLiteralCoeff_boundary_contradiction :
       rw [delayedMatrixCoeff_one_eq_sum, ite_eq_right fin1_zero_ne_one.symm, Fin.sum_univ_one]
       simp [fin1_update_one_zero, delayedMatrixCoeff_one_zero]
     rw [hdm, paperLiteralCoeff_one, ite_eq_right fin1_zero_ne_one.symm]; norm_num
-
-/-- `delayedMatrixCoeff` resolves the boundary discrepancy and satisfies Eq. `(\ref{qkme})`. -/
+/-- `delayedMatrixCoeff` resolves the boundary discrepancy and satisfies Eq. (7). -/
 theorem delayedMatrixCoeff_boundary_satisfies (A : Fin 1 → ℝ) (B : ℝ) (F : Fin 1 → ℝ) :
     delayedMatrixCoeff A B F 1 (fun _ ↦ 1) =
       B * delayedMatrixCoeff A B F 0 (fun _ ↦ 1) +
@@ -278,7 +257,7 @@ theorem delayedMatrixCoeff_boundary_satisfies (A : Fin 1 → ℝ) (B : ℝ) (F :
 
 end BoundaryRecurrence
 
-/-! ### 2. `Theorem \ref{lemmaessential}` at Delay Lattice Points (`main.tex` lines 262–302) -/
+/-! ### 2. Theorem 4 at Delay Lattice Points (`main.tex` lines 262–302) -/
 
 section LemmaEssential
 
@@ -338,7 +317,7 @@ private lemma kernel_unit_delay_eval_one_one :
   · rw [delayedMittagLefflerTerm_def, delaySum_zero, add_zero, ite_eq_left le_rfl,
       coeff_unit_delay, smul_eq_mul]; norm_num
 
-/-- Counterexample to `Theorem \ref{lemmaessential}` (`main.tex` lines 262–302) at `t = 1`. -/
+/-- Counterexample to Theorem 4 (`main.tex` lines 262–302) at `t = 1`. -/
 theorem thm_lemmaessential_counterexample_at_lattice :
     let W : ℝ → ℝ := fun t ↦
       delayedMittagLeffler (0 : Fin 1 → ℝ) 0 (fun _ ↦ 1) (fun _ ↦ 1) id (1 / 2) 1 t 0
@@ -438,18 +417,22 @@ theorem thm_lemmaessential_counterexample_at_lattice :
   exact ⟨by norm_num, by norm_num, fun _ ↦ zero_lt_one, isFractionalScale_id 0 2,
     ⟨zero_lt_one, by norm_num⟩, hnot_diff, hrl_ne, hcap_ne⟩
 end LemmaEssential
-/-! ### 3. `Corollary 1` (`main.tex` lines 305–318) -/
+/-! ### 3. Corollary 5 (`main.tex` lines 305–318) -/
 section CorollaryOne
-
-/-- Literal solution candidate from `Corollary 1` (`main.tex` lines 305–318). -/
-noncomputable def cor1Candidate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+/-- Literal solution candidate from Corollary 5 (`main.tex` lines 305–318). -/
+@[expose] noncomputable def cor1Candidate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
     (r : Fin d → ℝ) (μ : ℝ → ℝ) (α : ℝ) (φ : ℝ → E) (t : ℝ) : E :=
   if 0 ≤ t then
     (delayedMittagLeffler A B F r μ α 1 t 0 -
       ∑ m : Fin d, delayedMittagLeffler A B F r μ α 1 t (r m) * A m) (φ 0)
   else φ t
-
+lemma cor1Candidate_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
+    (r : Fin d → ℝ) (μ : ℝ → ℝ) (α : ℝ) (φ : ℝ → E) (t : ℝ) :
+    cor1Candidate A B F r μ α φ t = if 0 ≤ t then
+      (delayedMittagLeffler A B F r μ α 1 t 0 -
+        ∑ m : Fin d, delayedMittagLeffler A B F r μ α 1 t (r m) * A m) (φ 0) else φ t := rfl
 private lemma nilpotent_coeff_zero_and_one (k : ℕ) :
     delayedMatrixCoeff (fun _ : Fin 1 ↦ matE01) matE11 0 (k + 1) 0 =
       (if k = 0 then 1 else matE11) ∧
@@ -515,7 +498,7 @@ private lemma nilpotent_kernel_at_e0 {μ : ℝ → ℝ} {t s : ℝ} (ht : 0 ≤ 
       · fin_cases i <;> simp [Matrix.mulVec, dotProduct, matE11, vecE0]
   exact (tsum_congr hbox).trans (tsum_ite_eq 0 _)
 
-/-- Counterexample to `Corollary 1` (`main.tex` lines 305–318) when $\mu(t) = t^2 + t$ is
+/-- Counterexample to Corollary 5 (`main.tex` lines 305–318) when $\mu(t) = t^2 + t$ is
 nonlinear, even with $F = 0$, $g = 0$, and constant $\varphi$. -/
 theorem cor1_counterexample_nonlinear_scale :
     let r : Fin 1 → ℝ := fun _ ↦ 1
@@ -632,7 +615,7 @@ theorem cor1_counterexample_nonlinear_scale :
       (Real.Gamma_pos_of_pos (by norm_num))) hs74
   linarith
 
-/-- Counterexample to `Corollary 1` when $F \ne 0$. -/
+/-- Counterexample to Corollary 5 when $F \ne 0$. -/
 theorem cor1_counterexample_nonzero_F :
     let r : Fin 1 → ℝ := fun _ ↦ 1
     let F : Fin 1 → (ℝ →L[ℝ] ℝ) := fun _ ↦ 1
@@ -684,7 +667,7 @@ theorem cor1_counterexample_nonzero_F :
     div_pos (Real.rpow_pos_of_pos (by norm_num) _) (Real.Gamma_pos_of_pos (by norm_num))
   linarith
 
-/-- Counterexample to `Corollary 1` when $g \ne 0$. -/
+/-- Counterexample to Corollary 5 when $g \ne 0$. -/
 theorem cor1_counterexample_nonzero_g :
     0 < (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) < 1 ∧ (∀ _ : Fin 1, (0 : ℝ) < 1) ∧
       IsFractionalScale id 0 1 ∧ ContinuousOn (fun _ : ℝ ↦ (1 : ℝ)) (Icc 0 1) ∧
@@ -728,7 +711,7 @@ private lemma caputo_anchor_contradiction (w : ℝ → ℝ)
   rw [hw_nonneg (1 / 2) (by norm_num), hw_nonneg 0 le_rfl,
     hw_neg (1 / 2 - 1) (by norm_num), hw_neg (-1) (by norm_num)] at hvol_half
   norm_num at hvol_half
-/-- Counterexample to `Corollary 1` when $\varphi$ is non-constant. -/
+/-- Counterexample to Corollary 5 when $\varphi$ is non-constant. -/
 theorem cor1_counterexample_nonconst_phi :
     0 < (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) < 1 ∧ (∀ _ : Fin 1, (0 : ℝ) < 1) ∧
       IsFractionalScale id 0 1 ∧ ContDiffOn ℝ 1 id (Icc (-delayRadius (fun _ : Fin 1 ↦ 1)) 0) ∧
@@ -739,17 +722,20 @@ theorem cor1_counterexample_nonconst_phi :
       (fun t ht ↦ by simp [cor1Candidate, ht])
       (fun t ht ↦ by simp [cor1Candidate, not_le.mpr ht]) hsol⟩
 end CorollaryOne
-/-! ### 4. `Theorem \ref{thmessential}` for Non-Affine $\mu$ (`main.tex` lines 345–401) -/
+/-! ### 4. Theorem 7 for Non-Affine $\mu$ (`main.tex` lines 345–401) -/
 section TheoremEssential
-
-/-- Literal inhomogeneous candidate from `Theorem \ref{thmessential}` (`main.tex` line 348). -/
-noncomputable def thmEssentialCandidate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
-    (r : Fin d → ℝ) (μ : ℝ → ℝ) (α : ℝ) (g : ℝ → E) (t : ℝ) : E :=
+/-- Literal inhomogeneous candidate from Theorem 7 (`main.tex` line 348). -/
+@[expose] noncomputable def thmEssentialCandidate {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E)
+    (F : Fin d → (E →L[ℝ] E)) (r : Fin d → ℝ) (μ : ℝ → ℝ) (α : ℝ) (g : ℝ → E) (t : ℝ) : E :=
   if 0 ≤ t then
     ∫ s in Ioo 0 t, deriv μ s • delayedMittagLeffler A B F r μ α α t s (g s)
   else 0
-
+lemma thmEssentialCandidate_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
+    (r : Fin d → ℝ) (μ : ℝ → ℝ) (α : ℝ) (g : ℝ → E) (t : ℝ) :
+    thmEssentialCandidate A B F r μ α g t = if 0 ≤ t then
+      ∫ s in Ioo 0 t, deriv μ s • delayedMittagLeffler A B F r μ α α t s (g s) else 0 := rfl
 private lemma nilpotent_pure_coeff_zero_and_one (k : ℕ) :
     delayedMatrixCoeff (fun _ : Fin 1 ↦ matE01) 0 0 (k + 1) 0 = (if k = 0 then 1 else 0) ∧
     delayedMatrixCoeff (fun _ : Fin 1 ↦ matE01) 0 0 (k + 1) (fun _ ↦ 1) =
@@ -771,7 +757,7 @@ private lemma nilpotent_pure_coeff_zero_and_one (k : ℕ) :
       rw [hfun, neutralResolve_zero_fun]
     exact ⟨by simp [hz 0], by simp [hz (fun _ ↦ 1)]⟩
 
-/-- Counterexample to `Theorem \ref{thmessential}` (`main.tex` lines 345–401) for $\mu = \exp$. -/
+/-- Counterexample to Theorem 7 (`main.tex` lines 345–401) for $\mu = \exp$. -/
 theorem thm_essential_counterexample_nonlinear_scale :
     let r : Fin 1 → ℝ := fun _ ↦ 1
     let A : Fin 1 → ((Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)) := fun _ ↦ matrixOp matE01
@@ -979,23 +965,26 @@ theorem thm_essential_counterexample_nonlinear_scale :
   have hlt := mul_lt_mul_of_pos_right hexp_lt hpos_rhs
   linarith
 end TheoremEssential
-
-/-! ### 5. `Theorem \ref{thmessential2}` & `Corollary \ref{soncor}` (`main.tex` lines 410–463) -/
-
+/-! ### 5. Theorem 8 & Corollary 9 (`main.tex` lines 410–463) -/
 section TheoremEssentialTwoAndSoncor
-
-/-- Literal candidate from `Theorem \ref{thmessential2}` (`main.tex` line 413). -/
-noncomputable def thmEssential2Candidate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
-    (r : Fin d → ℝ) (μ : ℝ → ℝ) (α : ℝ) (φ : ℝ → E) (t : ℝ) : E :=
+/-- Literal candidate from Theorem 8 (`main.tex` line 413). -/
+@[expose] noncomputable def thmEssential2Candidate {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E)
+    (F : Fin d → (E →L[ℝ] E)) (r : Fin d → ℝ) (μ : ℝ → ℝ) (α : ℝ) (φ : ℝ → E) (t : ℝ) : E :=
   if 0 ≤ t then
     ∑ j : Fin d, ∫ s in Ioo (-r j) 0, deriv μ s •
       delayedMittagLeffler A B F r μ α α t (r j + s)
         (F j (φ s) + A j (psiCaputoDeriv α 0 μ φ s))
   else φ t
-
-/-- Literal candidate from `Corollary \ref{soncor}` (`main.tex` lines 458–461). -/
-noncomputable def soncorCandidate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma thmEssential2Candidate_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
+    (r : Fin d → ℝ) (μ : ℝ → ℝ) (α : ℝ) (φ : ℝ → E) (t : ℝ) :
+    thmEssential2Candidate A B F r μ α φ t = if 0 ≤ t then
+      ∑ j : Fin d, ∫ s in Ioo (-r j) 0, deriv μ s •
+        delayedMittagLeffler A B F r μ α α t (r j + s)
+          (F j (φ s) + A j (psiCaputoDeriv α 0 μ φ s)) else φ t := rfl
+/-- Literal candidate from Corollary 9 (`main.tex` lines 458–461). -/
+@[expose] noncomputable def soncorCandidate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
     (r : Fin d → ℝ) (μ : ℝ → ℝ) (α : ℝ) (φ g : ℝ → E) (t : ℝ) : E :=
   if 0 ≤ t then
@@ -1006,8 +995,17 @@ noncomputable def soncorCandidate {E : Type*} [NormedAddCommGroup E] [NormedSpac
         delayedMittagLeffler A B F r μ α α t (s + r m)
           (F m (φ s) + A m (psiCaputoDeriv α 0 μ φ s))
   else φ t
-
-/-- Counterexample to `Theorem \ref{thmessential2}` (`main.tex` lines 410–416) for missing
+lemma soncorCandidate_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E) (F : Fin d → (E →L[ℝ] E))
+    (r : Fin d → ℝ) (μ : ℝ → ℝ) (α : ℝ) (φ g : ℝ → E) (t : ℝ) :
+    soncorCandidate A B F r μ α φ g t = if 0 ≤ t then
+      (delayedMittagLeffler A B F r μ α 1 t 0 -
+        ∑ m : Fin d, delayedMittagLeffler A B F r μ α 1 t (r m) * A m) (φ 0) +
+        (∫ s in Ioo 0 t, deriv μ s • delayedMittagLeffler A B F r μ α α t s (g s)) +
+        ∑ m : Fin d, ∫ s in Ioo (-r m) 0, deriv μ s •
+          delayedMittagLeffler A B F r μ α α t (s + r m)
+            (F m (φ s) + A m (psiCaputoDeriv α 0 μ φ s)) else φ t := rfl
+/-- Counterexample to Theorem 8 (`main.tex` lines 410–416) for missing
 $\varphi(0)$. -/
 theorem thm_essential2_counterexample_missing_phi0 :
     let r : Fin 1 → ℝ := fun _ ↦ 1
@@ -1037,7 +1035,7 @@ theorem thm_essential2_counterexample_missing_phi0 :
   exact ⟨by norm_num, by norm_num, fun _ ↦ zero_lt_one, isFractionalScale_id 0 1,
     contDiffOn_const, hnot_cont, fun hsol ↦ hnot_cont (isLinearNeutralSol_iff.mp hsol).1⟩
 
-/-- Counterexample to `Theorem \ref{thmessential2}` (`main.tex` lines 410–416) for the
+/-- Counterexample to Theorem 8 (`main.tex` lines 410–416) for the
 $0^+$-anchored $\psi$-Caputo history integrand. -/
 theorem thm_essential2_counterexample_caputo_anchor :
     0 < (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) < 1 ∧ (∀ _ : Fin 1, (0 : ℝ) < 1) ∧
@@ -1051,7 +1049,7 @@ theorem thm_essential2_counterexample_caputo_anchor :
       refine setIntegral_eq_zero_of_forall_eq_zero fun s hs ↦ ?_
       rw [psiCaputoDeriv_of_le hs.2.le]; simp)
       (fun t ht ↦ by rw [thmEssential2Candidate, ite_eq_right (not_le.mpr ht)]; rfl) hsol⟩
-/-- Counterexample to `Corollary \ref{soncor}` (`main.tex` lines 456–463) for the
+/-- Counterexample to Corollary 9 (`main.tex` lines 456–463) for the
 $0^+$-anchored $\psi$-Caputo history integrand. -/
 theorem soncor_counterexample_caputo_anchor :
     0 < (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) < 1 ∧ (∀ _ : Fin 1, (0 : ℝ) < 1) ∧
@@ -1070,7 +1068,7 @@ theorem soncor_counterexample_caputo_anchor :
       rw [hzero]; simp)
       (fun t ht ↦ by rw [soncorCandidate, ite_eq_right (not_le.mpr ht)]; rfl) hsol⟩
 
-/-- Counterexample showing `Corollary \ref{soncor}` still fails for $\mu = \exp$ even when
+/-- Counterexample showing Corollary 9 still fails for $\mu = \exp$ even when
 $\varphi \equiv 1$ is constant, $A = 0$, $B = 0$, $F = 1$, and $g = 0$. -/
 theorem soncor_counterexample_nonlinear_scale_const_phi :
     0 < (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) < 1 ∧ (∀ _ : Fin 1, (0 : ℝ) < 1) ∧
@@ -1169,11 +1167,11 @@ theorem soncor_counterexample_nonlinear_scale_const_phi :
 
 end TheoremEssentialTwoAndSoncor
 
-/-! ### 6. `Lemma \ref{eql}` (`main.tex` lines 494–504) -/
+/-! ### 6. Lemma 11 (`main.tex` lines 494–504) -/
 
 section LemmaEql
 
-/-- Counterexample to `Lemma \ref{eql}` (`main.tex` lines 494–504) for
+/-- Counterexample to Lemma 11 (`main.tex` lines 494–504) for
 $\beta = \alpha \in (0, 1)$. -/
 theorem lemma_eql_counterexample_singular :
     0 < (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) < 1 ∧ (∀ _ : Fin 1, (0 : ℝ) < 1) ∧
@@ -1298,7 +1296,7 @@ private lemma neg_one_kernel_eval {s : ℝ} (hs0 : 0 ≤ s) (hs45 : s ≤ 4 / 5)
     · rw [delayedMittagLefflerTerm_def, delaySum_zero, add_zero, ite_eq_left hs45, neg_one_coeff,
         ite_eq_left rfl]; norm_num
 
-/-- Counterexample to `Lemma \ref{eql}` (`main.tex` lines 494–504) for $\beta = 1$ and
+/-- Counterexample to Lemma 11 (`main.tex` lines 494–504) for $\beta = 1$ and
 $A_0 = -1$. -/
 theorem lemma_eql_counterexample_negative_A :
     0 < (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) < 1 ∧ (∀ _ : Fin 1, (0 : ℝ) < 1 / 2) ∧
@@ -1352,10 +1350,10 @@ theorem lemma_eql_counterexample_negative_A :
   rw [neg_one_kernel_eval le_rfl (by norm_num), ite_eq_left (by norm_num), norm_zero, mul_zero]
   linarith
 end LemmaEql
-/-! ### 7. `Remark \ref{remarkkk}` (`main.tex` lines 541–543) -/
+/-! ### 7. Remark 14 (`main.tex` lines 541–543) -/
 section RemarkKk
 
-/-- Counterexample to strict inequality `‖z t‖ < ε` in `Remark \ref{remarkkk}`. -/
+/-- Counterexample to strict inequality `‖z t‖ < ε` in Remark 14. -/
 theorem remarkkk_counterexample_strict_ineq :
     let r : Fin 1 → ℝ := fun _ ↦ 1
     let g : ℝ → ℝ → ℝ := fun _ _ ↦ -1
@@ -1384,7 +1382,7 @@ theorem remarkkk_counterexample_strict_ineq :
     have hlt := hz_lt (1 / 2) ⟨by norm_num, by norm_num⟩
     rw [h1, norm_one] at hlt; linarith
 
-/-- Counterexample to `z ∈ C^1([0, T], E)` in `Remark \ref{remarkkk}` (`main.tex` lines 541–543). -/
+/-- Counterexample to `z ∈ C^1([0, T], E)` in Remark 14 (`main.tex` lines 541–543). -/
 theorem remarkkk_counterexample_not_contDiff :
     let r : Fin 1 → ℝ := fun _ ↦ 1
     let g : ℝ → ℝ → ℝ := fun _ _ ↦ 0

@@ -48,19 +48,19 @@ polynomial formula, and `SimplexBaryIndex` in `arXiv:2202.05837`.
 
 * `main.tex`:
   * Section 1 (lines 88--106): `dof2*`, `dof2Total_eq_dimPoly`.
-  * Section 2, -- (lines 220--271): `dof3*`, `dof3Total_eq_dimPoly`.
-  * Section 3, -- (lines 410--499): `dof4*`, `dof4Total_eq_dimPoly`.
+  * Section 2, `(2.1)`--`(2.5)` (lines 220--271): `dof3*`, `dof3Total_eq_dimPoly`.
+  * Section 3, `(3.1)`--`(3.6)` (lines 410--499): `dof4*`, `dof4Total_eq_dimPoly`.
 
 ## Formalization Notes
 
-* Section 3,  (lines 457--461): the compiled sum prints `4 \dim P_{i-1}^{(3)}`
+* Section 3, Eq. `(3.4)` (lines 457--461): the compiled sum prints `4 \dim P_{i-1}^{(3)}`
   instead of `4 \dim P_{2m + 2i - 3}^{(3)}` and omits `+ k_1` inside `(4m + 2 - j)`, while the
   polynomial writes `(546 m^2 - 105 m + 4) k_1 / 12` instead of `(534 m^2 - 93 m + 4) k_1 / 12`,
   overcounting by `(m - 1) m (m + 1) k_1` per face-tetrahedron (`5 (m - 1) m (m + 1) k_1`
   globally, e.g. `30` at `m = 2, k_1 = 1, k = 34`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05837
 
@@ -68,10 +68,11 @@ namespace Papers.arxiv_2202_05837
 /-! ### 1. Signed Polynomial Space Dimension -/
 
 /-- Dimension `(n + d).choose d` of degree-`≤ d` `n`-variable polynomials (`0` for `d < 0`). -/
+@[nolint defsWithUnderscore]
 def dimPoly (n : ℕ) (d : ℤ) : ℕ := if d < 0 then 0 else (n + d.toNat).choose d.toNat
 
 theorem dimPoly_def (n : ℕ) (d : ℤ) :
-    dimPoly n d = if d < 0 then 0 else (n + d.toNat).choose d.toNat := rfl
+    dimPoly n d = if d < 0 then 0 else (n + d.toNat).choose d.toNat := by rfl
 
 @[simp, grind =]
 theorem dimPoly_of_neg {n : ℕ} {d : ℤ} (hd : d < 0) : dimPoly n d = 0 := by
@@ -192,15 +193,24 @@ private lemma sum_Icc_three_eq (m : ℕ) (hm : 2 ≤ m) (f : ℕ → ℚ) :
 /-! ### 2. 2D Bramble--Ženíšek Degree-of-Freedom Count Identities -/
 
 /-- Vertex degree-of-freedom count `\dim P_{2r}^{(2)}` for 2D $C^r$-$P_k^{(2)}$. -/
+@[nolint defsWithUnderscore]
 def dof2Vertex (r : ℕ) : ℕ := dimPoly 2 (2 * r)
 /-- Edge degree-of-freedom count for 2D $C^r$-$P_k^{(2)}$. -/
+@[nolint defsWithUnderscore]
 def dof2Edge (r k : ℕ) : ℕ := ∑ i ∈ Finset.range (r + 1), dimPoly 1 ((k : ℤ) - 4 * r - 2 + i)
 /-- Interior triangle degree-of-freedom count `\dim P_{k - 3r - 3}^{(2)}`
 for 2D $C^r$-$P_k^{(2)}$. -/
+@[nolint defsWithUnderscore]
 def dof2Tri (r k : ℕ) : ℕ := dimPoly 2 ((k : ℤ) - 3 * r - 3)
 /-- Total degree-of-freedom count on a triangle for 2D $C^r$-$P_k^{(2)}$. -/
+@[nolint defsWithUnderscore]
 def dof2Total (r k : ℕ) : ℕ := 3 * dof2Vertex r + 3 * dof2Edge r k + dof2Tri r k
-theorem dof2Vertex_def (r : ℕ) : dof2Vertex r = dimPoly 2 (2 * r) := rfl
+theorem dof2Vertex_def (r : ℕ) : dof2Vertex r = dimPoly 2 (2 * r) := by rfl
+theorem dof2Edge_def (r k : ℕ) :
+    dof2Edge r k = ∑ i ∈ Finset.range (r + 1), dimPoly 1 ((k : ℤ) - 4 * r - 2 + i) := by rfl
+theorem dof2Tri_def (r k : ℕ) : dof2Tri r k = dimPoly 2 ((k : ℤ) - 3 * r - 3) := by rfl
+theorem dof2Total_def (r k : ℕ) :
+    dof2Total r k = 3 * dof2Vertex r + 3 * dof2Edge r k + dof2Tri r k := by rfl
 theorem dof2Vertex_eq_sum (r : ℕ) : dof2Vertex r = ∑ i ∈ Finset.range (2 * r + 1), dimPoly 1 i :=
   (sum_range_dimPoly_natCast 1 (2 * r)).symm
 
@@ -246,41 +256,48 @@ theorem dof2Tri_four_mul_add_two_of_pos {m : ℕ} (hm : 1 ≤ m) :
 /-! ### 3. 3D $C^m$-$P_k^{(3)}$ Degree-of-Freedom Formulas -/
 
 /-- Vertex degree-of-freedom count for 3D $C^m$-$P_k^{(3)}$. -/
+@[nolint defsWithUnderscore]
 def dof3Vertex (m : ℕ) : ℕ := ∑ i ∈ Finset.range (4 * m + 1), dimPoly 2 i
 /-- Edge degree-of-freedom count for 3D $C^m$-$P_k^{(3)}$. -/
+@[nolint defsWithUnderscore]
 def dof3Edge (m k : ℕ) : ℕ :=
   ∑ i ∈ Finset.range (2 * m + 1), (1 + i) * dimPoly 1 ((k : ℤ) - 8 * m - 2 + i)
 /-- Signed face-triangle degree-of-freedom count for 3D $C^m$-$P_k^{(3)}$. -/
+@[nolint defsWithUnderscore]
 def dof3Face (m k : ℕ) : ℤ :=
   (∑ i ∈ Finset.range (m + 1), (dimPoly 2 ((k : ℤ) - 6 * m - 3 + 2 * i) : ℤ)) -
     3 * (dimPoly 3 ((m : ℤ) - 2) : ℤ)
 /-- Natural-number face-triangle degree-of-freedom count for 3D $C^m$-$P_k^{(3)}$. -/
+@[nolint defsWithUnderscore]
 def dof3FaceNat (m k : ℕ) : ℕ := (dof3Face m k).toNat
 /-- Signed interior tetrahedron degree-of-freedom count for 3D $C^m$-$P_k^{(3)}$. -/
+@[nolint defsWithUnderscore]
 def dof3Tet (m k : ℕ) : ℤ :=
   (dimPoly 3 ((k : ℤ) - 4 * m - 4) : ℤ) - 4 * (dimPoly 3 ((m : ℤ) - 3) : ℤ)
 /-- Natural-number interior tetrahedron degree-of-freedom count for 3D $C^m$-$P_k^{(3)}$. -/
+@[nolint defsWithUnderscore]
 def dof3TetNat (m k : ℕ) : ℕ := (dof3Tet m k).toNat
 /-- Total degree-of-freedom count on a tetrahedron for 3D $C^m$-$P_k^{(3)}$. -/
+@[nolint defsWithUnderscore]
 def dof3Total (m k : ℕ) : ℕ :=
   4 * dof3Vertex m + 6 * dof3Edge m k + 4 * dof3FaceNat m k + dof3TetNat m k
 
-theorem dof3Vertex_def (m : ℕ) : dof3Vertex m = ∑ i ∈ Finset.range (4 * m + 1), dimPoly 2 i :=
+theorem dof3Vertex_def (m : ℕ) : dof3Vertex m = ∑ i ∈ Finset.range (4 * m + 1), dimPoly 2 i := by
   rfl
 theorem dof3Edge_def (m k : ℕ) :
     dof3Edge m k = ∑ i ∈ Finset.range (2 * m + 1), (1 + i) * dimPoly 1 ((k : ℤ) - 8 * m - 2 + i) :=
-  rfl
+  by rfl
 theorem dof3Face_def (m k : ℕ) :
     dof3Face m k = (∑ i ∈ Finset.range (m + 1), (dimPoly 2 ((k : ℤ) - 6 * m - 3 + 2 * i) : ℤ)) -
-      3 * (dimPoly 3 ((m : ℤ) - 2) : ℤ) :=
+      3 * (dimPoly 3 ((m : ℤ) - 2) : ℤ) := by
   rfl
-theorem dof3FaceNat_def (m k : ℕ) : dof3FaceNat m k = (dof3Face m k).toNat := rfl
+theorem dof3FaceNat_def (m k : ℕ) : dof3FaceNat m k = (dof3Face m k).toNat := by rfl
 theorem dof3Tet_def (m k : ℕ) :
-    dof3Tet m k = (dimPoly 3 ((k : ℤ) - 4 * m - 4) : ℤ) - 4 * (dimPoly 3 ((m : ℤ) - 3) : ℤ) :=
+    dof3Tet m k = (dimPoly 3 ((k : ℤ) - 4 * m - 4) : ℤ) - 4 * (dimPoly 3 ((m : ℤ) - 3) : ℤ) := by
   rfl
-theorem dof3TetNat_def (m k : ℕ) : dof3TetNat m k = (dof3Tet m k).toNat := rfl
+theorem dof3TetNat_def (m k : ℕ) : dof3TetNat m k = (dof3Tet m k).toNat := by rfl
 theorem dof3Total_def (m k : ℕ) :
-    dof3Total m k = 4 * dof3Vertex m + 6 * dof3Edge m k + 4 * dof3FaceNat m k + dof3TetNat m k :=
+    dof3Total m k = 4 * dof3Vertex m + 6 * dof3Edge m k + 4 * dof3FaceNat m k + dof3TetNat m k := by
   rfl
 
 theorem dof3Vertex_eq_dimPoly (m : ℕ) : dof3Vertex m = dimPoly 3 (4 * m) :=
@@ -384,18 +401,23 @@ theorem dof3Total_eq_dimPoly {m k : ℕ} (hk : 8 * m + 1 ≤ k) : dof3Total m k 
 /-! ### 4. 4D $C^m$-$P_k^{(4)}$ Degree-of-Freedom Formulas and Errata Verification -/
 
 /-- Vertex degree-of-freedom count `\dim P_{8m}^{(4)}` for 4D $C^m$-$P_k^{(4)}$. -/
+@[nolint defsWithUnderscore]
 def dof4Vertex (m : ℕ) : ℕ := dimPoly 4 (8 * m)
 /-- Edge degree-of-freedom count for 4D $C^m$-$P_k^{(4)}$. -/
+@[nolint defsWithUnderscore]
 def dof4Edge (m k : ℕ) : ℕ :=
   ∑ i ∈ Finset.range (4 * m + 1), dimPoly 1 ((k : ℤ) - 16 * m - 2 + i) * dimPoly 2 i
 /-- Signed face-triangle degree-of-freedom count for 4D $C^m$-$P_k^{(4)}$. -/
+@[nolint defsWithUnderscore]
 def dof4FaceTri (m k : ℕ) : ℤ :=
   ∑ i ∈ Finset.range (2 * m + 1),
     ((dimPoly 1 i : ℤ) * dimPoly 2 ((k : ℤ) - 12 * m - 3 + 2 * i) -
       3 * dimPoly 1 i * dimPoly 2 ((i : ℤ) - 2))
 /-- Natural-number face-triangle degree-of-freedom count for 4D $C^m$-$P_k^{(4)}$. -/
+@[nolint defsWithUnderscore]
 def dof4FaceTriNat (m k : ℕ) : ℕ := (dof4FaceTri m k).toNat
 /-- Repaired signed face-tetrahedron degree-of-freedom count for 4D $C^m$-$P_k^{(4)}$. -/
+@[nolint defsWithUnderscore]
 def dof4FaceTet (m k : ℕ) : ℤ :=
   (∑ i ∈ Finset.range (m + 1),
     ((dimPoly 3 ((k : ℤ) - 8 * m - 4 + 3 * i) : ℤ) -
@@ -403,62 +425,69 @@ def dof4FaceTet (m k : ℕ) : ℤ :=
     6 * ∑ i ∈ Finset.Icc 2 m, ∑ j ∈ Finset.Icc 2 i,
       ((i : ℤ) - j + 1) * (4 * m + 2 - j + ((k : ℤ) - 16 * m - 1))
 /-- Natural-number face-tetrahedron degree-of-freedom count for 4D $C^m$-$P_k^{(4)}$. -/
+@[nolint defsWithUnderscore]
 def dof4FaceTetNat (m k : ℕ) : ℕ := (dof4FaceTet m k).toNat
 /-- Signed interior 4-simplex degree-of-freedom count for 4D $C^m$-$P_k^{(4)}$. -/
+@[nolint defsWithUnderscore]
 def dof4Simplex (m k : ℕ) : ℤ :=
   (dimPoly 4 ((k : ℤ) - 5 * m - 5) : ℤ) - 5 * (dimPoly 4 (4 * (m : ℤ) - 4) : ℤ) -
     10 * ∑ i ∈ Finset.Icc 3 m,
       (dimPoly 2 ((m : ℤ) - i) : ℤ) * (4 * m + ((k : ℤ) - 16 * m - 1) - i + 3)
 /-- Natural-number interior 4-simplex degree-of-freedom count for 4D $C^m$-$P_k^{(4)}$. -/
+@[nolint defsWithUnderscore]
 def dof4SimplexNat (m k : ℕ) : ℕ := (dof4Simplex m k).toNat
 /-- Total degree-of-freedom count on a 4-simplex for 4D $C^m$-$P_k^{(4)}$. -/
+@[nolint defsWithUnderscore]
 def dof4Total (m k : ℕ) : ℕ :=
   5 * dof4Vertex m + 10 * dof4Edge m k + 10 * dof4FaceTriNat m k +
     5 * dof4FaceTetNat m k + dof4SimplexNat m k
 
-theorem dof4Vertex_def (m : ℕ) : dof4Vertex m = dimPoly 4 (8 * m) := rfl
+theorem dof4Vertex_def (m : ℕ) : dof4Vertex m = dimPoly 4 (8 * m) := by rfl
 theorem dof4Edge_def (m k : ℕ) :
     dof4Edge m k =
-      ∑ i ∈ Finset.range (4 * m + 1), dimPoly 1 ((k : ℤ) - 16 * m - 2 + i) * dimPoly 2 i :=
+      ∑ i ∈ Finset.range (4 * m + 1), dimPoly 1 ((k : ℤ) - 16 * m - 2 + i) * dimPoly 2 i := by
   rfl
 theorem dof4FaceTri_def (m k : ℕ) :
     dof4FaceTri m k = ∑ i ∈ Finset.range (2 * m + 1),
       ((dimPoly 1 i : ℤ) * dimPoly 2 ((k : ℤ) - 12 * m - 3 + 2 * i) -
-        3 * dimPoly 1 i * dimPoly 2 ((i : ℤ) - 2)) :=
+        3 * dimPoly 1 i * dimPoly 2 ((i : ℤ) - 2)) := by
   rfl
-theorem dof4FaceTriNat_def (m k : ℕ) : dof4FaceTriNat m k = (dof4FaceTri m k).toNat := rfl
+theorem dof4FaceTriNat_def (m k : ℕ) : dof4FaceTriNat m k = (dof4FaceTri m k).toNat := by rfl
 theorem dof4FaceTet_def (m k : ℕ) :
     dof4FaceTet m k = (∑ i ∈ Finset.range (m + 1),
       ((dimPoly 3 ((k : ℤ) - 8 * m - 4 + 3 * i) : ℤ) -
         4 * (dimPoly 3 (2 * (m : ℤ) + 2 * i - 3) : ℤ))) -
       6 * ∑ i ∈ Finset.Icc 2 m, ∑ j ∈ Finset.Icc 2 i,
-        ((i : ℤ) - j + 1) * (4 * m + 2 - j + ((k : ℤ) - 16 * m - 1)) :=
+        ((i : ℤ) - j + 1) * (4 * m + 2 - j + ((k : ℤ) - 16 * m - 1)) := by
   rfl
-theorem dof4FaceTetNat_def (m k : ℕ) : dof4FaceTetNat m k = (dof4FaceTet m k).toNat := rfl
+theorem dof4FaceTetNat_def (m k : ℕ) : dof4FaceTetNat m k = (dof4FaceTet m k).toNat := by rfl
 theorem dof4Simplex_def (m k : ℕ) :
     dof4Simplex m k =
       (dimPoly 4 ((k : ℤ) - 5 * m - 5) : ℤ) - 5 * (dimPoly 4 (4 * (m : ℤ) - 4) : ℤ) -
         10 * ∑ i ∈ Finset.Icc 3 m,
-          (dimPoly 2 ((m : ℤ) - i) : ℤ) * (4 * m + ((k : ℤ) - 16 * m - 1) - i + 3) :=
+          (dimPoly 2 ((m : ℤ) - i) : ℤ) * (4 * m + ((k : ℤ) - 16 * m - 1) - i + 3) := by
   rfl
-theorem dof4SimplexNat_def (m k : ℕ) : dof4SimplexNat m k = (dof4Simplex m k).toNat := rfl
+theorem dof4SimplexNat_def (m k : ℕ) : dof4SimplexNat m k = (dof4Simplex m k).toNat := by rfl
 theorem dof4Total_def (m k : ℕ) :
     dof4Total m k = 5 * dof4Vertex m + 10 * dof4Edge m k + 10 * dof4FaceTriNat m k +
-      5 * dof4FaceTetNat m k + dof4SimplexNat m k :=
+      5 * dof4FaceTetNat m k + dof4SimplexNat m k := by
   rfl
 
 /-- Unedited display sum for face-tetrahedron DOFs printed in the source paper. -/
+@[nolint defsWithUnderscore]
 def dof4FaceTetPaperSum (m k : ℕ) : ℤ :=
   (∑ i ∈ Finset.range (m + 1),
     ((dimPoly 3 ((k : ℤ) - 8 * m - 4 + 3 * i) : ℤ) - 4 * (dimPoly 3 ((i : ℤ) - 1) : ℤ))) -
     6 * ∑ i ∈ Finset.Icc 2 m, ∑ j ∈ Finset.Icc 2 i, ((i : ℤ) - j + 1) * (4 * m + 2 - j)
 
 /-- Unedited face-tetrahedron closed-form polynomial printed in the source paper. -/
+@[nolint defsWithUnderscore]
 def dof4FaceTetPaperPoly (m k₁ : ℕ) : ℤ :=
   ((m + 1 : ℤ) * (m * (2945 * (m : ℤ) ^ 2 - 491 * m + 6) +
     2 * (546 * m ^ 2 - 105 * m + 4) * k₁ + 6 * (19 * m - 2) * k₁ ^ 2 + 4 * k₁ ^ 3)) / 24
 
 /-- Unedited total 4D DOF count obtained by substituting `dof4FaceTetPaperPoly`. -/
+@[nolint defsWithUnderscore]
 def dof4TotalPaper (m k₁ : ℕ) : ℤ :=
   5 * dof4Vertex m + 10 * dof4Edge m (16 * m + 1 + k₁) +
     10 * dof4FaceTri m (16 * m + 1 + k₁) + 5 * dof4FaceTetPaperPoly m k₁ +
@@ -780,10 +809,12 @@ theorem dof4TotalPaper_two_one_excess :
 /-! ### 5. General $n$-Dimensional Barycentric Nodal Index Partition -/
 
 /-- Nonnegative integer barycentric multi-indices of total degree `k` on an `n`-simplex. -/
+@[nolint defsWithUnderscore]
 abbrev SimplexBaryIndex (n k : ℕ) : Type :=
   {c : Fin (n + 1) → ℕ // ∑ v : Fin (n + 1), c v = k}
 
 /-- Finset of all nonnegative integer barycentric multi-indices of degree `k` on an `n`-simplex. -/
+@[nolint defsWithUnderscore]
 def simplexBaryIndexFinset (n k : ℕ) : Finset (Fin (n + 1) → ℕ) :=
   {c ∈ Fintype.piFinset (fun _ : Fin (n + 1) ↦ Finset.range (k + 1)) |
     ∑ v : Fin (n + 1), c v = k}
@@ -796,11 +827,13 @@ theorem mem_simplexBaryIndexFinset_iff {n k : ℕ} {c : Fin (n + 1) → ℕ} :
   have hle := Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ v) (f := c)
   omega
 
+@[nolint defsWithUnderscore]
 instance instFintypeSimplexBaryIndex (n k : ℕ) : Fintype (SimplexBaryIndex n k) :=
   Fintype.ofFinset (p := {c : Fin (n + 1) → ℕ | ∑ v : Fin (n + 1), c v = k})
     (simplexBaryIndexFinset n k) fun _ ↦ mem_simplexBaryIndexFinset_iff
 
 /-- Canonical bijection between `SimplexBaryIndex n k` and `MvPolynomial.PrincipalLattice n k`. -/
+@[nolint defsWithUnderscore]
 def simplexBaryIndexEquivPrincipalLattice (n k : ℕ) :
     SimplexBaryIndex n k ≃ MvPolynomial.PrincipalLattice n k where
   toFun c := ⟨fun j ↦ c.1 j.castSucc, by

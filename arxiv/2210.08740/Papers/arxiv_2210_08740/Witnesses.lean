@@ -42,7 +42,7 @@ Peter W. Glynn, *"Risk-Sensitive Markov Decision Processes with Long-Run CVaR Cr
   mixed-policy derivative and fails local optimality.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_08740
 
@@ -69,6 +69,7 @@ private lemma isErgodicMDP_of_pos {S A : Type*} [Fintype S] [DecidableEq S] [Fin
     [Nonempty S] [Nonempty A] {P : S → A → S → ℝ}
     (hpos : ∀ s a s', 0 < P s a s') (hsum : ∀ s a, ∑ s', P s a s' = 1) :
     IsErgodicMDP P := by
+  rw [isErgodicMDP_iff]
   refine ⟨‹Nonempty S›, ‹Nonempty A›, isMDPTransitionKernel_iff.mpr
     fun a ↦ ⟨fun s s' ↦ (hpos s a s').le, fun s ↦ hsum s a⟩, fun d ↦ ?_⟩
   have hM_pos : ∀ i j,
@@ -128,8 +129,9 @@ private lemma longRunVaR_eq_of_sum {S A : Type*} [Fintype S] [DecidableEq S] [Fi
     (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain)
     (hlt : (∑ sa : S × A, if c sa.1 sa.2 < x then policyStateActionOccupancy hPπ sa else 0) < α)
     (hle : α ≤ ∑ sa : S × A, if c sa.1 sa.2 ≤ x then policyStateActionOccupancy hPπ sa else 0) :
-    longRunVaR c α hPπ = x :=
-  valueAtRisk_sum_dirac_eq (policyStateActionOccupancy hPπ)
+    longRunVaR c α hPπ = x := by
+  rw [longRunVaR_def, steadyCostMeasure_def]
+  exact valueAtRisk_sum_dirac_eq (policyStateActionOccupancy hPπ)
     (policyStateActionOccupancy_nonneg hπ hPπ) (sum_policyStateActionOccupancy hπ hPπ)
     c hα hlt hle
 
@@ -144,6 +146,7 @@ private lemma pseudoPotential_eq_of_isPolicyPoisson {S A : Type*} [Fintype S] [D
   rw [pseudoCVaR_eq_policyAverageCost] at hPoiss
   have h := eq_policyBias_add_dotProduct_of_isPolicyPoisson hPd hPoiss
   rw [hdot, zero_smul, add_zero] at h
+  rw [pseudoPotential_def]
   exact h.symm
 
 private lemma not_isLocalOptimal_of_mixed_lt {S A : Type*} [Fintype S] [DecidableEq S] [Fintype A]
@@ -173,13 +176,13 @@ noncomputable def twoStateErgodicKernel (_s : Fin 2) (a : Fin 2) (s' : Fin 2) : 
 lemma twoStateErgodicKernel_apply (s a s' : Fin 2) :
     twoStateErgodicKernel s a s' =
       if a = 0 then (if s' = 0 then 3 / 4 else 1 / 4) else (if s' = 0 then 1 / 4 else 3 / 4) :=
-  rfl
+  by rfl
 
 /-- State-dependent cost $c(s, a) = s$ on `Fin 2 × Fin 2`. -/
 def twoStateCost (s : Fin 2) (_a : Fin 2) : ℝ := (s.val : ℝ)
 
 @[simp, grind =]
-lemma twoStateCost_apply (s a : Fin 2) : twoStateCost s a = (s.val : ℝ) := rfl
+lemma twoStateCost_apply (s a : Fin 2) : twoStateCost s a = (s.val : ℝ) := by rfl
 
 /-- `twoStateErgodicKernel` defines a finite ergodic MDP. -/
 theorem isErgodicMDP_twoStateErgodicKernel : IsErgodicMDP twoStateErgodicKernel := by
@@ -307,16 +310,21 @@ theorem nonvacuity_witness_twoStateErgodic :
   have hleast :
       IsLeast (randomizedLongRunCVaRSet hE.isUnichainMDP twoStateCost (1 / 2))
         (longRunCVaR twoStateCost (1 / 2) hPdStar) := by
+    rw [randomizedLongRunCVaRSet_def]
     refine ⟨⟨deterministicPolicyMatrix dStar, isStochasticMatrix_deterministicPolicyMatrix dStar,
       rfl⟩, ?_⟩
     rintro _ ⟨π, hπ, rfl⟩
     rw [hcvar0]; exact hcvar_lb hπ
   have hbell := isBellmanLocalOptimalCVaR_of_optimal hE twoStateCost hα fun d' ↦
-    hleast.2 ⟨deterministicPolicyMatrix d', isStochasticMatrix_deterministicPolicyMatrix d', rfl⟩
-  have hloc : IsLocalOptimalCVaR hE.isUnichainMDP twoStateCost (1 / 2) dStar :=
-    ⟨1, zero_lt_one, fun d' {δ} hδ _ ↦
-      hleast.2 ⟨mixedPolicy dStar d' δ, isStochasticMatrix_mixedPolicy dStar d' hδ, rfl⟩⟩
+    hleast.2 (by rw [randomizedLongRunCVaRSet_def]; exact
+      ⟨deterministicPolicyMatrix d', isStochasticMatrix_deterministicPolicyMatrix d', rfl⟩)
+  have hloc : IsLocalOptimalCVaR hE.isUnichainMDP twoStateCost (1 / 2) dStar := by
+    rw [isLocalOptimalCVaR_def]
+    exact ⟨1, zero_lt_one, fun d' {δ} hδ _ ↦
+      hleast.2 (by rw [randomizedLongRunCVaRSet_def]; exact
+        ⟨mixedPolicy dStar d' δ, isStochasticMatrix_mixedPolicy dStar d' hδ, rfl⟩)⟩
   have hmeanloc : IsLocalOptimalMeanCVaR hE.isUnichainMDP twoStateCost (1 / 2) 1 dStar := by
+    rw [isLocalOptimalMeanCVaR_def]
     refine ⟨1, zero_lt_one, fun d' {δ} hδ _ ↦ ?_⟩
     rw [longRunMeanCVaR_def, longRunMeanCVaR_def, one_mul, one_mul, hcvar0]
     have havg0 : policyAverageCost twoStateCost hPdStar = 1 / 4 := by
@@ -406,6 +414,70 @@ theorem not_convexOn_occupancyPseudoCVaR :
   simp only [smul_eq_mul] at hj
   linarith
 
+/-- Discrete-atom witness for the informal conditional-expectation definition at
+`CVaR_MDP_v16.tex:305-308`: on `twoStateErgodicKernel` with `twoStateCost`, $d^* \equiv 0$, and
+$\alpha = 1/2$, the steady-state cost law has an atom at $\mathrm{VaR} = 0$
+($F^{d^*}(0) = 3/4 > 1/2$), so the naive conditional expectation $\mathbb{E}[C \mid C \ge
+\mathrm{VaR}]$ equals $1/4$, whereas Rockafellar–Uryasev `longRunCVaR` (`expectedShortfall`)
+equals $1/2 = \widetilde{\mathrm{CVaR}}^{d^*}(\mathrm{VaR}^{d^*})$, matching Eq. (6)
+(`CVaR_MDP_v16.tex:365-367`) and Lemma 1 (`CVaR_MDP_v16.tex:389-397`). -/
+theorem counterexample_conditionalExpectation_eq_CVaR3 :
+    let dStar : Fin 2 → Fin 2 := fun _ ↦ 0
+    let hE := isErgodicMDP_twoStateErgodicKernel
+    let hPdStar := hE.isUnichainMDP.isUnichain_deterministic dStar
+    let μ := steadyCostMeasure twoStateCost hPdStar
+    let v := longRunVaR twoStateCost (1 / 2) hPdStar
+    v = 0 ∧
+    (∫ x in Set.Ici v, x ∂μ) / μ.real (Set.Ici v) = 1 / 4 ∧
+    longRunCVaR twoStateCost (1 / 2) hPdStar = 1 / 2 ∧
+    pseudoCVaR twoStateCost (1 / 2) hPdStar v = 1 / 2 ∧
+    (∫ x in Set.Ici v, x ∂μ) / μ.real (Set.Ici v) ≠
+      longRunCVaR twoStateCost (1 / 2) hPdStar := by
+  intro dStar hE hPdStar μ v
+  have hα : (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have hπ : IsStochasticMatrix (deterministicPolicyMatrix dStar) :=
+    isStochasticMatrix_deterministicPolicyMatrix dStar
+  have : IsProbabilityMeasure μ := isProbabilityMeasure_steadyCostMeasure twoStateCost hπ hPdStar
+  obtain ⟨_, hvar, hcvar, _, _, _, _, _, _⟩ := nonvacuity_witness_twoStateErgodic
+  have hv0 : v = 0 := hvar
+  have hreal1 : μ.real (Set.Ici v) = 1 := by
+    rw [hv0, steadyCostMeasure_real_eq_sum twoStateCost hπ hPdStar (Set.Ici 0)]
+    have hsum_all :
+        (∑ sa : Fin 2 × Fin 2,
+          if twoStateCost sa.1 sa.2 ∈ Set.Ici (0 : ℝ) then
+            policyStateActionOccupancy hPdStar sa
+          else 0) = ∑ sa : Fin 2 × Fin 2, policyStateActionOccupancy hPdStar sa := by
+      refine Finset.sum_congr rfl fun sa _ ↦ ?_
+      simp only [twoStateCost_apply, Set.mem_Ici, Nat.cast_nonneg, ↓reduceIte]
+    rw [hsum_all, sum_policyStateActionOccupancy hπ hPdStar]
+  have hmeas_ici : μ (Set.Ici v) = 1 := by
+    have hne : μ (Set.Ici v) ≠ ⊤ := measure_ne_top μ _
+    have htoReal : (μ (Set.Ici v)).toReal = 1 := hreal1
+    rw [← ENNReal.ofReal_toReal hne, htoReal, ENNReal.ofReal_one]
+  have hcompl_zero : μ (Set.Ici v)ᶜ = 0 := by
+    rw [measure_compl measurableSet_Ici (measure_ne_top μ _), measure_univ, hmeas_ici, tsub_self]
+  have hae_univ : (Set.Ici v : Set ℝ) =ᵐ[μ] Set.univ := ae_eq_univ.mpr hcompl_zero
+  have hstat :
+      policyStationary hPdStar = fun s : Fin 2 ↦ if s = 0 then (3 / 4 : ℝ) else 1 / 4 := by
+    refine (eq_policyStationary hPdStar ⟨fun s ↦ ?_, ?_⟩ ?_).symm
+    · fin_cases s <;> norm_num
+    · simp only [Fin.sum_univ_two, Fin.isValue, ↓reduceIte]; norm_num
+    · ext s'; fin_cases s' <;>
+        simp only [Matrix.vecMul, dotProduct, Fin.sum_univ_two,
+          mdpPolicyTransitionMatrix_deterministicPolicyMatrix, twoStateErgodicKernel_apply,
+          Fin.isValue, ↓reduceIte, dStar] <;> norm_num
+  have hint : ∫ x in Set.Ici v, x ∂μ = 1 / 4 := by
+    rw [setIntegral_congr_set hae_univ, setIntegral_univ,
+      integral_id_steadyCostMeasure_eq_policyAverageCost twoStateCost hπ hPdStar,
+      policyAverageCost_deterministic, Fin.sum_univ_two]
+    simp only [twoStateCost_apply, Fin.isValue, Fin.val_zero, Fin.val_one]
+    rw [hstat]; norm_num
+  have hpseudo : pseudoCVaR twoStateCost (1 / 2) hPdStar v = 1 / 2 := by
+    rw [← longRunCVaR_eq_pseudoCVaR_longRunVaR twoStateCost hα hπ hPdStar, hcvar]
+  refine ⟨hv0, ?_, hcvar, hpseudo, ?_⟩
+  · rw [hint, hreal1, div_one]
+  · rw [hint, hreal1, div_one, hcvar]; norm_num
+
 /-! ### 2. Time-Marginal VaR Oscillation Counterexample -/
 
 /-- Strictly positive 2-state, 2-action ergodic MDP kernel with transition probabilities `1/3` on
@@ -416,19 +488,19 @@ noncomputable def varOscKernel (s : Fin 2) (_a : Fin 2) (s' : Fin 2) : ℝ :=
 @[simp, grind =]
 lemma varOscKernel_apply (s a s' : Fin 2) :
     varOscKernel s a s' = if s = s' then 1 / 3 else 2 / 3 :=
-  rfl
+  by rfl
 
 /-- State-dependent cost $c(s, a) = s$ on `Fin 2 × Fin 2`. -/
 def varOscCost (s : Fin 2) (_a : Fin 2) : ℝ := (s.val : ℝ)
 
 @[simp, grind =]
-lemma varOscCost_apply (s a : Fin 2) : varOscCost s a = (s.val : ℝ) := rfl
+lemma varOscCost_apply (s a : Fin 2) : varOscCost s a = (s.val : ℝ) := by rfl
 
 /-- Strictly positive initial state distribution $\nu = (1/4, 3/4)$ on `Fin 2`. -/
 noncomputable def varOscInit (s : Fin 2) : ℝ := if s = 0 then 1 / 4 else 3 / 4
 
 @[simp, grind =]
-lemma varOscInit_apply (s : Fin 2) : varOscInit s = if s = 0 then 1 / 4 else 3 / 4 := rfl
+lemma varOscInit_apply (s : Fin 2) : varOscInit s = if s = 0 then 1 / 4 else 3 / 4 := by rfl
 
 /-- `varOscKernel` defines a finite ergodic MDP. -/
 theorem isErgodicMDP_varOscKernel : IsErgodicMDP varOscKernel := by
@@ -455,9 +527,10 @@ private lemma varOsc_vecMul_pow (t : ℕ) :
     rw [ih.1, ih.2]
     constructor <;> ring
 
-/-- Counterexample to unguarded `\label{eq_VaR1}`: on `varOscKernel`, $\mathrm{VaR}^d = 0$ and
-$F^d(\mathrm{VaR}^d) = 1/2 = \alpha$, while $\mathrm{VaR}(C_{2k}^d) = 1$ and
-$\mathrm{VaR}(C_{2k+1}^d) = 0$ for all $k \in \mathbb{N}$, so $\mathrm{VaR}(C_t^d)$ diverges. -/
+/-- Counterexample to unguarded Eq. (2) (`CVaR_MDP_v16.tex:327-329`): on `varOscKernel`,
+$\mathrm{VaR}^d = 0$ and $F^d(\mathrm{VaR}^d) = 1/2 = \alpha$, while $\mathrm{VaR}(C_{2k}^d) = 1$
+and $\mathrm{VaR}(C_{2k+1}^d) = 0$ for all $k \in \mathbb{N}$, so $\mathrm{VaR}(C_t^d)$ diverges.
+-/
 theorem counterexample_eq_VaR1 :
     let d : Fin 2 → Fin 2 := fun _ ↦ 0
     let π := deterministicPolicyMatrix d
@@ -524,6 +597,7 @@ theorem counterexample_eq_VaR1 :
     rw [hπ_eq, timeMarginalCostMeasure_def]
     refine valueAtRisk_sum_dirac_eq _ (fun sa ↦ ?_) ?_ varOscCost hα ?_ ?_
     · rcases sa with ⟨s, a⟩
+      rw [timeMarginalStateAction_apply]
       refine mul_nonneg ?_ ((isStochasticMatrix_deterministicPolicyMatrix _).nonneg s a)
       rcases (by omega : s = 0 ∨ s = 1) with rfl | rfl <;> linarith [hpow.1, hpow.2]
     · simp only [Fintype.sum_prod_type, Fin.sum_univ_two, timeMarginalStateAction_apply,
@@ -552,6 +626,7 @@ theorem counterexample_eq_VaR1 :
     rw [hπ_eq, timeMarginalCostMeasure_def]
     refine valueAtRisk_sum_dirac_eq _ (fun sa ↦ ?_) ?_ varOscCost hα ?_ ?_
     · rcases sa with ⟨s, a⟩
+      rw [timeMarginalStateAction_apply]
       refine mul_nonneg ?_ ((isStochasticMatrix_deterministicPolicyMatrix _).nonneg s a)
       rcases (by omega : s = 0 ∨ s = 1) with rfl | rfl <;> linarith [hpow.1, hpow.2]
     · simp only [Fintype.sum_prod_type, Fin.sum_univ_two, timeMarginalStateAction_apply,
@@ -581,8 +656,7 @@ theorem counterexample_eq_VaR1 :
     norm_num at h10
   exact ⟨hinit, hvar0, hcdf0, heven, hodd, hno_lim, fun hlim ↦ hno_lim ⟨_, hlim⟩⟩
 
-/-! ### 3. Three-State Counterexample for `\label{lemma4}`,
-  and `\label{theorem6}` -/
+/-! ### 3. Three-State Counterexample for Lemma 4, Theorem 4, and Theorem 5 -/
 
 /-- Strictly positive 3-state, 2-action ergodic MDP kernel: transition probabilities are
 `(1/8, 3/4, 1/8)` at `(0, 1)` and `(1/2, 1/4, 1/4)` at all other state-action pairs. -/
@@ -599,7 +673,7 @@ lemma counterexampleKernel_apply (s : Fin 3) (a : Fin 2) (s' : Fin 3) :
         (if s' = 0 then 1 / 8 else if s' = 1 then 3 / 4 else 1 / 8)
       else
         (if s' = 0 then 1 / 2 else if s' = 1 then 1 / 4 else 1 / 4) :=
-  rfl
+  by rfl
 
 /-- State-dependent cost $c(s, a) = s$ on `Fin 3 × Fin 2`. -/
 def counterexampleCost (s : Fin 3) (_a : Fin 2) : ℝ := (s.val : ℝ)
@@ -607,13 +681,13 @@ def counterexampleCost (s : Fin 3) (_a : Fin 2) : ℝ := (s.val : ℝ)
 @[simp, grind =]
 lemma counterexampleCost_apply (s : Fin 3) (a : Fin 2) :
     counterexampleCost s a = (s.val : ℝ) :=
-  rfl
+  by rfl
 
 /-- Stationary policy $d^*(s) \equiv 0$ on `Fin 3`. -/
 def counterexampleDStar (_s : Fin 3) : Fin 2 := 0
 
 @[simp, grind =]
-lemma counterexampleDStar_apply (s : Fin 3) : counterexampleDStar s = 0 := rfl
+lemma counterexampleDStar_apply (s : Fin 3) : counterexampleDStar s = 0 := by rfl
 
 /-- Perturbation policy $d'(0) = 1$, $d'(1) = d'(2) = 0$ on `Fin 3`. -/
 def counterexampleDPrime (s : Fin 3) : Fin 2 := if s = 0 then 1 else 0
@@ -621,7 +695,7 @@ def counterexampleDPrime (s : Fin 3) : Fin 2 := if s = 0 then 1 else 0
 @[simp, grind =]
 lemma counterexampleDPrime_apply (s : Fin 3) :
     counterexampleDPrime s = if s = 0 then 1 else 0 :=
-  rfl
+  by rfl
 
 /-- `counterexampleKernel` defines a finite ergodic MDP. -/
 theorem isErgodicMDP_counterexampleKernel : IsErgodicMDP counterexampleKernel := by
@@ -754,11 +828,11 @@ private lemma counterexample_zero_var_cdf_cvar :
       rw [hstat]; norm_num
   exact ⟨hvar, hcdf, hcvar, hpot⟩
 
-/-- Counterexample to unguarded `\label{lemma4}` and `\label{theorem5}`: on `counterexampleKernel`
-with $\alpha = 1/2$, $d^*(s) \equiv 0$ satisfies both Bellman local optimality equations
-(`IsBellmanLocalOptimalCVaR` and `IsBellmanLocalOptimalCVaREq`) with $\mathrm{VaR}^{d^*} = 0$,
-$F^{d^*}(0) = 1/2$, and $\mathrm{CVaR}^{d^*} = 3/2$, yet for every $\delta \in (0, 1]$ the mixed
-policy $d^{\delta, d'}$ has $\mathrm{VaR}^{d^{\delta, d'}} = 1$ and
+/-- Counterexample to unguarded Lemma 4 and Theorem 4 (`CVaR_MDP_v16.tex:718-745`): on
+`counterexampleKernel` with $\alpha = 1/2$, $d^*(s) \equiv 0$ satisfies both Bellman local
+optimality equations (`IsBellmanLocalOptimalCVaR` and `IsBellmanLocalOptimalCVaREq`) with
+$\mathrm{VaR}^{d^*} = 0$, $F^{d^*}(0) = 1/2$, and $\mathrm{CVaR}^{d^*} = 3/2$, yet for every
+$\delta \in (0, 1]$ the mixed policy $d^{\delta, d'}$ has $\mathrm{VaR}^{d^{\delta, d'}} = 1$ and
 $\mathrm{CVaR}^{d^{\delta, d'}} = \frac{24 + 7\delta}{2(8 + 3\delta)} < \frac{3}{2}$, so
 `¬ IsLocalOptimalCVaR`. -/
 theorem counterexample_lemma4_and_theorem5 :
@@ -780,6 +854,7 @@ theorem counterexample_lemma4_and_theorem5 :
   have hα : (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
   obtain ⟨hvar0, hcdf0, hcvar0, hpot0⟩ := counterexample_zero_var_cdf_cvar
   have hbell1 : IsBellmanLocalOptimalCVaR counterexampleCost (1 / 2) hPdStar := by
+    rw [isBellmanLocalOptimalCVaR_def]
     intro i a
     rw [hvar0, hpot0]
     fin_cases i <;> fin_cases a <;>
@@ -799,15 +874,16 @@ theorem counterexample_lemma4_and_theorem5 :
     refine ⟨hv, hc, ?_⟩
     rw [hc, div_lt_div_iff₀ (by linarith [hδ.1]) two_pos]; linarith
   have hnotloc :
-      ¬ IsLocalOptimalCVaR hE.isUnichainMDP counterexampleCost (1 / 2) counterexampleDStar :=
-    not_isLocalOptimal_of_mixed_lt hE.isUnichainMDP counterexampleDStar counterexampleDPrime
+      ¬ IsLocalOptimalCVaR hE.isUnichainMDP counterexampleCost (1 / 2) counterexampleDStar := by
+    rw [isLocalOptimalCVaR_def]
+    exact not_isLocalOptimal_of_mixed_lt hE.isUnichainMDP counterexampleDStar counterexampleDPrime
       (fun {_} hP ↦ longRunCVaR counterexampleCost (1 / 2) hP) fun hδ hδ_pos ↦ by
         linarith [hcvar0, (hmix hδ hδ_pos).2.2]
   exact ⟨hbell1, hbell2, hvar0, hcdf0, hcvar0, hmix, hnotloc⟩
 
-/-- Counterexample to the derivative value in `\label{lemma4}`: at $\delta = 0^+$, the true
-right-hand derivative of $\delta \mapsto \mathrm{CVaR}^{d^{\delta, d'}}$ is $-1/8$, whereas the
-`\label{lemma4}` right-hand side evaluates to $1/4 \ne -1/8$. -/
+/-- Counterexample to the derivative value in Lemma 4 (`CVaR_MDP_v16.tex:718-728`): at
+$\delta = 0^+$, the true right-hand derivative of $\delta \mapsto \mathrm{CVaR}^{d^{\delta, d'}}$
+is $-1/8$, whereas the Lemma 4 right-hand side evaluates to $1/4 \ne -1/8$. -/
 theorem counterexample_lemma4_deriv :
     let hE := isErgodicMDP_counterexampleKernel
     let hPdStar := hE.isUnichainMDP.isUnichain_deterministic counterexampleDStar
@@ -879,9 +955,9 @@ theorem counterexample_lemma4_deriv :
     (uniqueDiffOn_Icc zero_lt_one 0 ⟨le_rfl, zero_le_one⟩) hderiv hderiv_rhs
   norm_num at heq
 
-/-- Counterexample to unguarded `\label{theorem6}`: $d^*(s) \equiv 0$ is a fixed point of
-Algorithm 1 (`cvarPolicyIterStep`), so `cvarPolicyIter` remains at $d^*$ for all $L \in \mathbb{N}$
-while failing `IsLocalOptimalCVaR`. -/
+/-- Counterexample to unguarded Theorem 5 (`CVaR_MDP_v16.tex:848-878`): $d^*(s) \equiv 0$ is a
+fixed point of Algorithm 1 (`cvarPolicyIterStep`), so `cvarPolicyIter` remains at $d^*$ for all
+$L \in \mathbb{N}$ while failing `IsLocalOptimalCVaR`. -/
 theorem counterexample_theorem6 :
     let hE := isErgodicMDP_counterexampleKernel
     cvarPolicyIterStep counterexampleKernel counterexampleCost (1 / 2)
@@ -904,7 +980,7 @@ theorem counterexample_theorem6 :
         hE.isUnichainMDP counterexampleDStar L = counterexampleDStar := by
     intro L
     induction L with
-    | zero => rfl
+    | zero => simp only [cvarPolicyIter_zero]
     | succ n ih => rw [cvarPolicyIter_succ, ih, hstep]
   exact ⟨hstep, fun L ↦ ⟨hiter L, (hiter L).symm ▸ hnotloc⟩⟩
 
@@ -917,10 +993,10 @@ def counterexampleStepCost (s : Fin 3) (a : Fin 2) : ℝ :=
 @[simp, grind =]
 lemma counterexampleStepCost_apply (s : Fin 3) (a : Fin 2) :
     counterexampleStepCost s a = if s = 1 ∧ a = 1 then 3 else (s.val : ℝ) :=
-  rfl
+  by rfl
 
-/-- Strict-step counterexample to unguarded `\label{theorem6}`: starting from $d^{(0)} = (0, 1, 0)$
-under `counterexampleStepCost`, Algorithm 1 takes a strict improvement step
+/-- Strict-step counterexample to unguarded Theorem 5 (`CVaR_MDP_v16.tex:848-878`): starting from
+$d^{(0)} = (0, 1, 0)$ under `counterexampleStepCost`, Algorithm 1 takes a strict improvement step
 ($\mathrm{CVaR}^{d^*} = 3/2 < 5/2 = \mathrm{CVaR}^{d^{(0)}}$) to $d^{(1)} = d^*$ and terminates
 at $d^*$ for all $L \ge 1$, where $d^*$ fails `IsLocalOptimalCVaR`. -/
 theorem counterexample_theorem6_strict_step :
@@ -1046,6 +1122,7 @@ theorem counterexample_theorem6_strict_step :
         rw [hvar_d₀, hpot_d₀, Finset.le_inf'_iff]
         intro a _
         fin_cases a <;> simp only [hQ_d₀, Fin.isValue, d₀] <;> norm_num
+      rw [cvarPolicyIterStep_def]
       change (if pseudoQValue counterexampleKernel counterexampleStepCost (1 / 2)
           (longRunVaR counterexampleStepCost (1 / 2) hPd₀)
           (pseudoPotential counterexampleStepCost (1 / 2) hPd₀
@@ -1080,9 +1157,10 @@ theorem counterexample_theorem6_strict_step :
     have hm := hmeas_eq h0
     convert hm using 2 <;> ext s a <;> simp only [mixedPolicy_zero]
   have hvar_dStar : longRunVaR counterexampleStepCost (1 / 2) hPdStar = 0 := by
-    rw [longRunVaR_def, hmeas_dStar]; exact counterexample_zero_var_cdf_cvar.1
+    rw [longRunVaR_def, hmeas_dStar, ← longRunVaR_def]; exact counterexample_zero_var_cdf_cvar.1
   have hcvar_dStar : longRunCVaR counterexampleStepCost (1 / 2) hPdStar = 3 / 2 := by
-    rw [longRunCVaR_def, hmeas_dStar]; exact counterexample_zero_var_cdf_cvar.2.2.1
+    rw [longRunCVaR_def, hmeas_dStar, ← longRunCVaR_def]
+    exact counterexample_zero_var_cdf_cvar.2.2.1
   have hpot_dStar : pseudoPotential counterexampleStepCost (1 / 2) hPdStar 0 =
       fun s : Fin 3 ↦ (2 : ℝ) * (s.val : ℝ) - 3 / 2 := by
     have heq_pot : pseudoPotential counterexampleStepCost (1 / 2) hPdStar 0 =
@@ -1095,6 +1173,7 @@ theorem counterexample_theorem6_strict_step :
         Fin.isValue, zero_ne_one, and_false, ↓reduceIte]
     exact heq_pot.trans counterexample_zero_var_cdf_cvar.2.2.2
   have hbell_dStar : IsBellmanLocalOptimalCVaR counterexampleStepCost (1 / 2) hPdStar := by
+    rw [isBellmanLocalOptimalCVaR_def]
     intro i a
     rw [hvar_dStar, hpot_dStar]
     fin_cases i <;> fin_cases a <;>
@@ -1116,8 +1195,9 @@ theorem counterexample_theorem6_strict_step :
     | succ k ih =>
       rw [show k + 1 + 1 = (k + 1) + 1 by omega, cvarPolicyIter_succ, ih (by omega), hstep_dStar]
   have hnotloc :
-      ¬ IsLocalOptimalCVaR hE.isUnichainMDP counterexampleStepCost (1 / 2) counterexampleDStar :=
-    not_isLocalOptimal_of_mixed_lt hE.isUnichainMDP counterexampleDStar counterexampleDPrime
+      ¬ IsLocalOptimalCVaR hE.isUnichainMDP counterexampleStepCost (1 / 2) counterexampleDStar := by
+    rw [isLocalOptimalCVaR_def]
+    exact not_isLocalOptimal_of_mixed_lt hE.isUnichainMDP counterexampleDStar counterexampleDPrime
       (fun {_} hP ↦ longRunCVaR counterexampleStepCost (1 / 2) hP) fun hδ hδ_pos ↦ by
         let hPδ := hE.isUnichainMDP.isUnichain_stochastic
           (isStochasticMatrix_mixedPolicy counterexampleDStar counterexampleDPrime hδ)
@@ -1199,8 +1279,10 @@ theorem counterexample_meanCVaR_beta_pos :
       rw [hstat]; norm_num
     have h := eq_policyBias_add_dotProduct_of_isPolicyPoisson hPdStar hPoiss
     rw [hdot, zero_smul, add_zero] at h
+    rw [meanCVaRPotential_def]
     exact h.symm
   have hbell1 : IsBellmanLocalOptimalMeanCVaR counterexampleCost (1 / 2) (1 / 4) hPdStar := by
+    rw [isBellmanLocalOptimalMeanCVaR_def]
     intro i a
     rw [hvar0, hpot0]
     fin_cases i <;> fin_cases a <;>
@@ -1219,7 +1301,7 @@ theorem counterexample_meanCVaR_beta_pos :
         hE.isUnichainMDP counterexampleDStar L = counterexampleDStar := by
     intro L
     induction L with
-    | zero => rfl
+    | zero => simp only [meanCVaRPolicyIter_zero]
     | succ n ih => rw [meanCVaRPolicyIter_succ, ih, hstep]
   have hmix : ∀ {δ : ℝ} (hδ : δ ∈ Set.Icc (0 : ℝ) 1), 0 < δ →
       let hPδ := hE.isUnichainMDP.isUnichain_stochastic
@@ -1274,8 +1356,9 @@ theorem counterexample_meanCVaR_beta_pos :
     field_simp [hden, hδ_pos.ne']; ring
   have hnotloc :
       ¬ IsLocalOptimalMeanCVaR hE.isUnichainMDP counterexampleCost (1 / 2) (1 / 4)
-        counterexampleDStar :=
-    not_isLocalOptimal_of_mixed_lt hE.isUnichainMDP counterexampleDStar counterexampleDPrime
+        counterexampleDStar := by
+    rw [isLocalOptimalMeanCVaR_def]
+    exact not_isLocalOptimal_of_mixed_lt hE.isUnichainMDP counterexampleDStar counterexampleDPrime
       (fun {_} hP ↦ longRunMeanCVaR counterexampleCost (1 / 2) (1 / 4) hP) fun hδ hδ_pos ↦ by
         linarith [hmc0, (hmix hδ hδ_pos).2]
   exact ⟨by norm_num, hbell1, hbell2, hstep, hiter, hmc0, hmix, hderiv, by norm_num, hnotloc⟩

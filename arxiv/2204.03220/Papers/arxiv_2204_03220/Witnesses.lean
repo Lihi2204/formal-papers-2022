@@ -42,7 +42,7 @@ Nikken Prima Puspita, Indah Emilia Wijayanti, and Budi Surodjo, *Continuous Como
    `p₀.subcomodule ≠ ⊥, p₀.subcomodule ≠ ⊤, p₀.idem ≠ 0` extension witness for Theorem 1(B)),
    and `exists_clean_decomposition_rat_prod_bool` (non-degenerate
    `W₁ ≠ ⊥, W₂ ≠ ⊥` witness for Theorem 1(C)).
-3. **Theorem 1(C) unit-restriction counterexamples** (`\label{37}`, lines 620–621):
+3. **Theorem 1(C) unit-restriction counterexamples** (lines 620–621):
    `not_exists_clean_isUnit_zero_on_first_rat` and `not_exists_clean_isUnit_id_on_second_rat`.
 4. **Quasi-continuous left `ℤ*`-nonsingular non-clean counterexample** (line 134):
    `isQuasiContinuousComodule_int_not_isCleanComodule` (`ℤ` over `ℤ`).

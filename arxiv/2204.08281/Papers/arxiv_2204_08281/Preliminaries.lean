@@ -58,7 +58,7 @@ geometrically decaying dynamic environments, proved under standard Lean axioms.
   `IsPerformativelyOptimal`, `transitionStep`, `transitionIter`, `StandingAssumptions`,
   `IsMixtureDominant`, `strongConvexOn_performativeRisk`, `performativeOpt`,
   `IsSmoothPerformativeRisk`.
-- Section 3.1 (`results_empirical.tex:47`) & Appendix A, Lemma 1 (`2022aaai_final.tex:194–199`):
+- Section 3.1 (`results_empirical.tex:47`) & Appendix A, Lemma 5 (`2022aaai_final.tex:194–199`):
   `maxWasserstein1`, `norm_integral_sub_integral_le_mul_wasserstein1`,
   `norm_expectation_sub_le_mul_wasserstein1`.
 -/
@@ -79,6 +79,7 @@ section ProjSet
 
 /-- Euclidean metric projection of `y : E` onto `X : Set E`, selecting a nearest point in
 `VariationalAnalysis.nearestPts X y` when one exists and returning `y` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def projSet {E : Type*} [PseudoMetricSpace E]
     (X : Set E) (y : E) : E :=
   @dite _ (VariationalAnalysis.nearestPts X y).Nonempty (Classical.propDecidable _)
@@ -203,6 +204,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Predicate asserting that `X : Set E` is closed and convex with `0 < r`, `0 < R`, and
 `Metric.closedBall 0 r ⊆ X ⊆ Metric.closedBall 0 R`. -/
+@[nolint defsWithUnderscore]
 def IsDecisionSet (X : Set E) (r R : ℝ) : Prop :=
   IsClosed X ∧ Convex ℝ X ∧ 0 < r ∧ 0 < R ∧
     Metric.closedBall (0 : E) r ⊆ X ∧ X ⊆ Metric.closedBall (0 : E) R
@@ -327,7 +329,7 @@ end GeneralNormed
 
 end DecisionSet
 
-/-! ### 3. Finite-first-moment probability measures, `wasserstein1`, KR duality, and Lemma 1 -/
+/-! ### 3. Finite-first-moment probability measures, `wasserstein1`, KR duality, and Lemma 5 -/
 
 section Wasserstein1
 
@@ -336,6 +338,7 @@ section MetricDefs
 variable {Z : Type*} [MeasurableSpace Z] [PseudoMetricSpace Z]
 
 /-- Predicate asserting that `μ : Measure Z` is a probability measure with finite first moment. -/
+@[nolint defsWithUnderscore]
 def IsFiniteFirstMomentProb (μ : Measure Z) : Prop :=
   IsProbabilityMeasure μ ∧ TauCeti.HasFiniteMoment 1 μ
 
@@ -395,6 +398,7 @@ theorem IsFiniteFirstMomentProb.integrable_normed_of_lipschitz {F : Type*}
         (mul_le_mul_of_nonneg_right (le_max_left L 0) dist_nonneg)) _))
 
 /-- Real-valued `1`-Wasserstein distance `(TauCeti.wassersteinEDist 1 μ ν).toReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wasserstein1 (μ ν : Measure Z) : ℝ :=
   (TauCeti.wassersteinEDist 1 μ ν).toReal
 
@@ -522,6 +526,7 @@ theorem norm_expectation_sub_le_mul_wasserstein1 {Ω F : Type*} [MeasurableSpace
   exact norm_integral_sub_integral_le_mul_wasserstein1 hp hp' hβ hf
 
 /-- Worst-case initial Wasserstein discrepancy `W̄(p₀) = sup_{x ∈ X} W₁(p₀, D(x))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxWasserstein1 {E : Type*} (X : Set E) (D : E → Measure Z) (p₀ : Measure Z) :
     ℝ := sSup ((fun x ↦ wasserstein1 p₀ (D x)) '' X)
 
@@ -573,6 +578,7 @@ section Defs
 variable {E Z : Type*} [MeasurableSpace Z]
 
 /-- Expected loss `E_{z ~ p}[ℓ(x, z)]` under a fixed distribution `p : Measure Z`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedLoss (ℓ : E → Z → ℝ) (p : Measure Z) (x : E) : ℝ := ∫ z, ℓ x z ∂p
 
 /-- Definitional unfolding of `expectedLoss`. -/
@@ -580,6 +586,7 @@ theorem expectedLoss_def (ℓ : E → Z → ℝ) (p : Measure Z) (x : E) :
     expectedLoss ℓ p x = ∫ z, ℓ x z ∂p := by rfl
 
 /-- Performative risk `L(x) = E_{z ~ D(x)}[ℓ(x, z)]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def performativeRisk (ℓ : E → Z → ℝ) (D : E → Measure Z) (x : E) : ℝ :=
   ∫ z, ℓ x z ∂(D x)
 
@@ -594,6 +601,7 @@ theorem performativeRisk_eq_expectedLoss (ℓ : E → Z → ℝ) (D : E → Meas
 
 /-- `xStar` is performatively optimal on `X` if `xStar ∈ X` and `xStar` minimizes
 `performativeRisk ℓ D` over `X`. -/
+@[nolint defsWithUnderscore]
 def IsPerformativelyOptimal (X : Set E) (ℓ : E → Z → ℝ) (D : E → Measure Z) (xStar : E) : Prop :=
   xStar ∈ X ∧ IsMinOn (performativeRisk ℓ D) X xStar
 
@@ -617,6 +625,7 @@ theorem IsPerformativelyOptimal.isMinOn {X : Set E} {ℓ : E → Z → ℝ} {D :
     (h : IsPerformativelyOptimal X ℓ D xStar) : IsMinOn (performativeRisk ℓ D) X xStar := h.2
 
 /-- Single-step geometric-decay environment transition `T(p, x) = λ p + (1 - λ) D(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transitionStep (lam : ℝ) (D : E → Measure Z) (p : Measure Z) (x : E) :
     Measure Z :=
   ENNReal.ofReal lam • p + ENNReal.ofReal (1 - lam) • D x
@@ -626,6 +635,7 @@ theorem transitionStep_def (lam : ℝ) (D : E → Measure Z) (p : Measure Z) (x 
     transitionStep lam D p x = ENNReal.ofReal lam • p + ENNReal.ofReal (1 - lam) • D x := by rfl
 
 /-- `n`-step geometric-decay environment transition `T^n(p, x)` holding decision `x` fixed. -/
+@[nolint defsWithUnderscore]
 noncomputable def transitionIter (lam : ℝ) (D : E → Measure Z) (n : ℕ) (p : Measure Z) (x : E) :
     Measure Z :=
   (fun q ↦ transitionStep lam D q x)^[n] p
@@ -759,6 +769,7 @@ end Dynamics
 section AssumptionsAndOptimality
 
 /-- Joint loss `(x, z) ↦ ℓ x z` packaged on `WithLp 2 (E × Z)`. -/
+@[nolint defsWithUnderscore]
 def jointLoss {E Z : Type*} (ℓ : E → Z → ℝ) (p : WithLp 2 (E × Z)) : ℝ := ℓ p.ofLp.1 p.ofLp.2
 
 /-- Definitional unfolding of `jointLoss`. -/
@@ -771,6 +782,7 @@ theorem jointLoss_toLp {E Z : Type*} (ℓ : E → Z → ℝ) (x : E) (z : Z) :
     jointLoss ℓ (WithLp.toLp 2 (x, z)) = ℓ x z := by rfl
 
 /-- Partial gradient `∇_x ℓ(x, z)` with respect to the decision variable `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradX {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (ℓ : E → Z → ℝ) (x : E) (z : Z) : E := gradient (fun y ↦ ℓ y z) x
 
@@ -780,6 +792,7 @@ theorem gradX_def {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     gradX ℓ x z = gradient (fun y ↦ ℓ y z) x := by rfl
 
 /-- Partial gradient `∇_z ℓ(x, z)` with respect to the outcome variable `z`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradZ {E Z : Type*} [NormedAddCommGroup Z] [InnerProductSpace ℝ Z]
     [CompleteSpace Z] (ℓ : E → Z → ℝ) (x : E) (z : Z) : Z := gradient (fun w ↦ ℓ x w) z
 
@@ -925,6 +938,7 @@ variable {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Complet
 
 /-- Standing regularity, strong convexity, and Wasserstein sensitivity assumptions on `(X, ℓ, D)`.
 -/
+@[nolint defsWithUnderscore]
 def StandingAssumptions (X : Set E) (ℓ : E → Z → ℝ) (D : E → Measure Z) (L β ξ γ : ℝ) : Prop :=
   ContDiff ℝ 1 (jointLoss ℓ) ∧
     (0 ≤ L ∧ ∀ p₁ p₂ : WithLp 2 (E × Z), |jointLoss ℓ p₁ - jointLoss ℓ p₂| ≤ L * ‖p₁ - p₂‖) ∧
@@ -1152,6 +1166,7 @@ section MixtureDominance
 variable {E Z : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace Z]
 
 /-- Mixture dominance of `(ℓ, D)` on `X`. -/
+@[nolint defsWithUnderscore]
 def IsMixtureDominant (X : Set E) (ℓ : E → Z → ℝ) (D : E → Measure Z) : Prop :=
   ∀ x ∈ X, ∀ v ∈ X, ∀ w ∈ X, ∀ s : ℝ, 0 < s → s < 1 →
     ∫ z, ℓ x z ∂(D (s • v + (1 - s) • w)) ≤
@@ -1260,6 +1275,7 @@ theorem strongConvexOn_performativeRisk {E Z : Type*} [NormedAddCommGroup E]
       nlinarith
 
 /-- Selected performatively optimal decision `x* ∈ X`, returning `0` when none exists. -/
+@[nolint defsWithUnderscore]
 noncomputable def performativeOpt {E Z : Type*} [Zero E] [MeasurableSpace Z]
     (X : Set E) (ℓ : E → Z → ℝ) (D : E → Measure Z) : E :=
   @dite _ (∃ x, IsPerformativelyOptimal X ℓ D x) (Classical.propDecidable _)
@@ -1316,6 +1332,7 @@ variable {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Complet
   [MeasurableSpace Z]
 
 /-- `C^2` smoothness of `performativeRisk` with `G`-Lipschitz gradient and `H`-Lipschitz Hessian. -/
+@[nolint defsWithUnderscore]
 def IsSmoothPerformativeRisk (ℓ : E → Z → ℝ) (D : E → Measure Z) (G H : ℝ) : Prop :=
   ContDiff ℝ 2 (performativeRisk ℓ D) ∧ 0 ≤ G ∧ 0 ≤ H ∧
     (∀ x y : E,

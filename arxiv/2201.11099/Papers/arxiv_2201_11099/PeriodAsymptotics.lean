@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Exact Constant Periods (`d = 1, 4`), Small-Amplitude Asymptotics, and High-Amplitude Limit
 
-Formalization of Lemma 4 (`\label{L4}`, `\eqref{T_per}`) and high-amplitude limit (`T → π * √d`
+Formalization of Lemma 4 (Eq. (16)) and high-amplitude limit (`T → π * √d`
 as `G_+ → (1 / d)⁻`) from Section 2 of Olga S. Rozanova (`arXiv:2201.11099v2`).
 -/
 
@@ -211,7 +211,7 @@ private lemma dim_one_newton_data {G F : ℝ → ℝ} (hsol : IsCharSol 1 G F) (
   exact ⟨hlt, fun t ↦ (hn t trivial).1, fun t ↦ by simpa using (hn t trivial).2.1,
     fun t ↦ by simpa [newtonForceNeg_def] using (hn t trivial).2.2⟩
 
-/-- **Lemma 4 (`\label{L4}`), `d = 1` periodicity**. -/
+/-- **Lemma 4, `d = 1` periodicity**. -/
 theorem periodic_isCharSol_dim_one {G F : ℝ → ℝ} (hsol : IsCharSol 1 G F) (hG₀ : G 0 < 1)
     (_hneg : F 0 ^ 2 + 2 * G 0 - 1 < 0) :
     Function.Periodic (fun t ↦ (G t, F t)) (2 * Real.pi) := by
@@ -224,7 +224,7 @@ theorem periodic_isCharSol_dim_one {G F : ℝ → ℝ} (hsol : IsCharSol 1 G F) 
     (by simpa using hlt t) hs_eq)
     (mul_right_cancel₀ (hs_pos t).ne' (by simpa [v, hs_eq] using htp.2.trans ht.2.symm))
 
-/-- **Lemma 4 (`\label{L4}`), `d = 1` least period**. -/
+/-- **Lemma 4, `d = 1` least period**. -/
 theorem least_period_isCharSol_dim_one {G F : ℝ → ℝ} (hsol : IsCharSol 1 G F) (hG₀ : G 0 < 1)
     (hne : (G 0, F 0) ≠ (0, 0)) {P : ℝ} (hP : 0 < P)
     (hper : Function.Periodic (fun t ↦ (G t, F t)) P) :
@@ -274,7 +274,7 @@ private lemma dim_four_quad_ode {G₀ F₀ : ℝ} (hG₀ : G₀ < 1 / 4) :
     rw [show (2 * s 0 * v 0) ^ 2 = 2 * s 0 ^ 2 * (2 * v 0 ^ 2) by ring, hE 0]
     linear_combination -(mul_inv_cancel₀ (pow_ne_zero 2 (hn 0 trivial).1.ne'))⟩
 
-/-- **Lemma 4 (`\label{L4}`), `d = 4` periodicity**. -/
+/-- **Lemma 4, `d = 4` periodicity**. -/
 theorem periodic_charTraj_dim_four {G₀ F₀ : ℝ} (hG₀ : G₀ < 1 / 4) :
     Function.Periodic (charTraj 4 G₀ F₀) (2 * Real.pi) := by
   have hlt : G₀ < 1 / ((4 : ℕ) : ℝ) := by simpa using hG₀
@@ -295,7 +295,7 @@ theorem periodic_charTraj_dim_four {G₀ F₀ : ℝ} (hG₀ : G₀ < 1 / 4) :
     (mul_right_cancel₀ (hs_pos t).ne' (by
       simpa [v, hs_eq] using mul_left_cancel₀ (mul_ne_zero two_ne_zero (hs_pos t).ne') hu'_eq))
 
-/-- **Lemma 4 (`\label{L4}`), `d = 4` exact trajectory period**. -/
+/-- **Lemma 4, `d = 4` exact trajectory period**. -/
 theorem charTrajectoryPeriod_dim_four {G₀ F₀ : ℝ} (hG₀ : G₀ < 1 / 4) :
     charTrajectoryPeriod 4 G₀ F₀ = 2 * Real.pi := by
   have hlt : G₀ < 1 / ((4 : ℕ) : ℝ) := by simpa using hG₀
@@ -314,7 +314,7 @@ theorem charTrajectoryPeriod_dim_four {G₀ F₀ : ℝ} (hG₀ : G₀ < 1 / 4) :
       (harmonic_least_period hAB
         (charTrajectoryPeriod_pos (by decide : 2 ≤ 4) (F₀ := F₀) hlt) hu_per).1]
 
-/-- **Lemma 4 (`\label{L4}`), `d = 4` energy period**. -/
+/-- **Lemma 4, `d = 4` energy period**. -/
 theorem energyPeriod_dim_four (E : ℝ) : energyPeriod 4 E = 2 * Real.pi := by
   by_cases hE : 0 < E
   · have hs_pos := zero_lt_one.trans (newtonRootPos_spec (by decide : 2 ≤ 4) hE).1
@@ -327,7 +327,7 @@ theorem energyPeriod_dim_four (E : ℝ) : energyPeriod 4 E = 2 * Real.pi := by
     exact charTrajectoryPeriod_dim_four hGp
   · classical rw [energyPeriod_def, ite_eq_right_iff.mpr fun h ↦ absurd h hE]
 
-/-- **Lemma 4 (`\label{L4}`), `d = 4` amplitude period**. -/
+/-- **Lemma 4, `d = 4` amplitude period**. -/
 theorem ampPeriod_dim_four {Gp : ℝ} (hGp : Gp < 1 / 4) : ampPeriod 4 Gp = 2 * Real.pi := by
   rw [ampPeriod_def, charTrajectoryPeriod_dim_four hGp]
 
@@ -575,7 +575,7 @@ theorem energyPeriod_eq_integral_sin {d : ℕ} (hd : 2 ≤ d) {E : ℝ} (hE : 0 
   dsimp [Function.comp_def, f]; rw [hsq, Real.sqrt_sq (mul_nonneg hR.le hcos.le)]
   field_simp [hR.ne', hcos.ne']
 
-/-! ### 4. Small-Amplitude Asymptotics (`\eqref{T_per}`, Lemma 4, Part 2) -/
+/-! ### 4. Small-Amplitude Asymptotics (Eq. (16), Lemma 4, Part 2) -/
 
 private lemma deriv_potPsi_mul_force {d : ℕ} (hd : 2 ≤ d) (x : ℝ) :
     newtonForceNeg d (potPsi d x) * deriv (potPsi d) x = x := by
@@ -770,7 +770,7 @@ private lemma tendsto_ampPeriod_sub_div_sq {d : ℕ} (hd : 2 ≤ d) :
   rw [ampPeriod_eq_energyPeriod hd hε.2, slope_def_field, sub_zero, energyPeriod_zero]
   field_simp [hEp.ne', hε.1.ne']
 
-/-- **Lemma 4 (`\label{L4}`), `\eqref{T_per}`**: small-amplitude period asymptotics. -/
+/-- **Lemma 4, Eq. (16)**: small-amplitude period asymptotics. -/
 theorem ampPeriod_asymptotic {d : ℕ} (hd : 2 ≤ d) :
     (fun ε ↦ ampPeriod d ε -
       2 * Real.pi * (1 + ((d : ℝ) - 1) * ((d : ℝ) - 4) / 24 * ε ^ 2)) =o[𝓝[>] 0]

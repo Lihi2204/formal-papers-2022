@@ -16,6 +16,7 @@ See README.md. -/
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Real.Sqrt
+public import PaperLib.Optimization.TrustRegion.ProjectedGradient
 
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
@@ -25,9 +26,10 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # AEGDM Algorithm, Energy Monotonicity, Continuous-Time ODE, and Comparison Framework
 
 This module formalizes the element-wise Adaptive Gradient Method with Energy and Momentum (AEGDM),
-its zero-momentum specialization AEGD, the box-projected variant, and exact algebraic, stability,
-and continuous-time ODE invariants from Hailiang Liu and Xuping Tian, *An Adaptive Gradient Method
-with Energy and Momentum* (`arXiv:2203.12191`, Sections 2, 3, 4.1, 6, and Appendix H).
+its zero-momentum specialization AEGD, the general closed-convex projected variant and its
+coordinate-box specialization, and exact algebraic, stability, and continuous-time ODE invariants
+from Hailiang Liu and Xuping Tian, *An Adaptive Gradient Method with Energy and Momentum*
+(`arXiv:2203.12191`, Sections 2, 3, 4.1, 6, and Appendix H).
 
 ## Main declarations
 
@@ -38,9 +40,10 @@ with Energy and Momentum* (`arXiv:2203.12191`, Sections 2, 3, 4.1, 6, and Append
   `hadamardDiv`, `gradient_apply_eq_fderiv_single`,
   `transformedGrad`.
 - **Algorithms**: `aegdmStep`, `aegdmTraj`, `aegdStep`,
-  `aegdTraj`, `aegdTraj_eq_aegdmTraj_zero`, `boxSet`,
-  `boxClamp`, `boxProjectedAegdmStep`,
-  `boxProjectedAegdmTraj`.
+  `aegdTraj`, `aegdTraj_eq_aegdmTraj_zero`, `projectedAegdmStep`,
+  `projectedAegdmTraj`, `projectedAegdmTraj_mem`, `boxSet`,
+  `boxClamp`, `boxProjectedAegdmStep`, `boxProjectedAegdmTraj`,
+  `metricProj_boxSet_eq_boxClamp`, `projectedAegdmTraj_boxSet_eq_boxProjectedAegdmTraj`.
 - **Exact identities & stability**: `aegd_energy_sq_identity`,
   `aegdm_momentum_sum_eq`, `aegdm_momentum_sum_eq_reverse`,
   `aegdm_energy_pos`, `aegdm_energy_succ_le`,
@@ -57,21 +60,22 @@ with Energy and Momentum* (`arXiv:2203.12191`, Sections 2, 3, 4.1, 6, and Append
 ## Source correspondence
 
 Anchored to `AEGDM.tex`:
-- Section 2 (, , , lines 252–291):
+- Section 2 (AEGD algorithm and energy identity, lines 252–291):
   `energy_power_linear_discretization_iff`, `aegdStep`,
   `aegdTraj`, `aegd_energy_sq_identity`.
-- Section 3 (, , , lines 334–386):
+- Section 3 (AEGDM algorithm, lines 334–386):
   `AEGDMParams`, `AEGDMState`, `transformedGrad`,
   `aegdmStep`, `aegdmTraj`, `aegdm_momentum_sum_eq`,
   `aegdm_classical_momentum_reformulation`, `aegdm_effective_momentum_le`.
-- Section 4.1 (,  Remark 4.4(ii), lines 394–401, 489–491):
+- Section 4.1 (Theorem 4.1 & Remark 4.4(ii), lines 394–401, 489–491):
   `aegdm_energy_pos`, `aegdm_energy_antitone`,
   `aegdm_energy_succ_lt_iff`, `aegdm_energy_tendsto`,
-  `boxSet`, `boxClamp`, `boxProjectedAegdmTraj`.
-- Section 6 (, lines 1071–1094):
+  `boxSet`, `boxClamp`, `boxProjectedAegdmTraj`,
+  `projectedAegdmStep`, `projectedAegdmTraj`.
+- Section 6 (ODE Lyapunov law, lines 1071–1094):
   `aegdm_ode_lyapunov_deriv_zero`, `aegdm_ode_energy_eq`,
   `aegdm_ode_energy_ge`.
-- Appendix H (, , , lines 1909–1972):
+- Appendix H (Generic diagonal framework, lines 1909–1972):
   `aegdm_momentum_sum_eq_reverse`, `aegdm_energy_prod_eq`,
   `genericDiagStep`, `aegdmStep_theta_eq_genericDiagStep`.
 
@@ -83,7 +87,7 @@ of `r_{t,i}` in Theorem 4.1 (captured here as `aegdm_energy_antitone` and the
 Eq. (H.1) and Table 2.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped Gradient RealInnerProductSpace
@@ -103,14 +107,16 @@ structure AEGDMParams where
   /-- Energy shift `c` ensuring `f(θ) + c > 0`. -/
   shift : ℝ
 
+attribute [nolint defsWithUnderscore] AEGDMParams.lr AEGDMParams.momentum AEGDMParams.shift
+
 /-- Admissibility condition for AEGDM hyperparameters: `0 < η` and `0 ≤ μ < 1`. -/
+@[nolint defsWithUnderscore]
 def AEGDMParams.IsAdmissible (cfg : AEGDMParams) : Prop :=
   0 < cfg.lr ∧ 0 ≤ cfg.momentum ∧ cfg.momentum < 1
 
-@[simp, grind =]
+@[grind =]
 theorem AEGDMParams.isAdmissible_iff (cfg : AEGDMParams) :
-    cfg.IsAdmissible ↔ 0 < cfg.lr ∧ 0 ≤ cfg.momentum ∧ cfg.momentum < 1 :=
-  Iff.rfl
+    cfg.IsAdmissible ↔ 0 < cfg.lr ∧ 0 ≤ cfg.momentum ∧ cfg.momentum < 1 := by rfl
 
 /-- Strict positivity of `lr` for admissible AEGDM parameters. -/
 theorem AEGDMParams.IsAdmissible.lr_pos {cfg : AEGDMParams} (h : cfg.IsAdmissible) :
@@ -125,6 +131,7 @@ theorem AEGDMParams.IsAdmissible.momentum_lt_one {cfg : AEGDMParams} (h : cfg.Is
     cfg.momentum < 1 := h.2.2
 
 /-- Default AEGDM hyperparameters from Algorithm 2 (`η = 0.01`, `μ = 0.9`, `c = 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def aegdmDefaultParams : AEGDMParams where
   lr := 1 / 100
   momentum := 9 / 10
@@ -132,11 +139,12 @@ noncomputable def aegdmDefaultParams : AEGDMParams where
 
 /-- Definitional unfolding of `aegdmDefaultParams`. -/
 theorem aegdmDefaultParams_def :
-    aegdmDefaultParams = { lr := 1 / 100, momentum := 9 / 10, shift := 1 } := rfl
+    aegdmDefaultParams = { lr := 1 / 100, momentum := 9 / 10, shift := 1 } := by rfl
 
-@[simp, grind =] theorem aegdmDefaultParams_lr : aegdmDefaultParams.lr = 1 / 100 := rfl
-@[simp, grind =] theorem aegdmDefaultParams_momentum : aegdmDefaultParams.momentum = 9 / 10 := rfl
-@[simp, grind =] theorem aegdmDefaultParams_shift : aegdmDefaultParams.shift = 1 := rfl
+@[simp, grind =] theorem aegdmDefaultParams_lr : aegdmDefaultParams.lr = 1 / 100 := by rfl
+@[simp, grind =] theorem aegdmDefaultParams_momentum :
+    aegdmDefaultParams.momentum = 9 / 10 := by rfl
+@[simp, grind =] theorem aegdmDefaultParams_shift : aegdmDefaultParams.shift = 1 := by rfl
 
 /-- The default AEGDM hyperparameters from Algorithm 2 are admissible. -/
 theorem aegdmDefaultParams_isAdmissible : aegdmDefaultParams.IsAdmissible := by
@@ -144,6 +152,7 @@ theorem aegdmDefaultParams_isAdmissible : aegdmDefaultParams.IsAdmissible := by
   norm_num
 
 /-- Default AEGD hyperparameters from Algorithm 1 (`η = 0.1`, `μ = 0`, `c = 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def aegdDefaultParams : AEGDMParams where
   lr := 1 / 10
   momentum := 0
@@ -151,11 +160,11 @@ noncomputable def aegdDefaultParams : AEGDMParams where
 
 /-- Definitional unfolding of `aegdDefaultParams`. -/
 theorem aegdDefaultParams_def :
-    aegdDefaultParams = { lr := 1 / 10, momentum := 0, shift := 1 } := rfl
+    aegdDefaultParams = { lr := 1 / 10, momentum := 0, shift := 1 } := by rfl
 
-@[simp, grind =] theorem aegdDefaultParams_lr : aegdDefaultParams.lr = 1 / 10 := rfl
-@[simp, grind =] theorem aegdDefaultParams_momentum : aegdDefaultParams.momentum = 0 := rfl
-@[simp, grind =] theorem aegdDefaultParams_shift : aegdDefaultParams.shift = 1 := rfl
+@[simp, grind =] theorem aegdDefaultParams_lr : aegdDefaultParams.lr = 1 / 10 := by rfl
+@[simp, grind =] theorem aegdDefaultParams_momentum : aegdDefaultParams.momentum = 0 := by rfl
+@[simp, grind =] theorem aegdDefaultParams_shift : aegdDefaultParams.shift = 1 := by rfl
 
 /-- The default AEGD hyperparameters from Algorithm 1 are admissible. -/
 theorem aegdDefaultParams_isAdmissible : aegdDefaultParams.IsAdmissible := by
@@ -176,8 +185,11 @@ structure AEGDMState (n : ℕ) where
   /-- Coordinate-wise energy variable `r_t ∈ EuclideanSpace ℝ (Fin n)`. -/
   energy : EuclideanSpace ℝ (Fin n)
 
+attribute [nolint defsWithUnderscore] AEGDMState.theta AEGDMState.momentum AEGDMState.energy
+
 /-- Initial AEGDM state from initial parameters `θ₀` and scalar initial energy `r₀`, with
 `m₀ = 0` and `r₀ i = r₀` in every coordinate. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def AEGDMState.init {n : ℕ} (θ₀ : EuclideanSpace ℝ (Fin n)) (r₀ : ℝ) :
     AEGDMState n where
   theta := θ₀
@@ -187,44 +199,46 @@ noncomputable def AEGDMState.init {n : ℕ} (θ₀ : EuclideanSpace ℝ (Fin n))
 /-- Definitional unfolding of `AEGDMState.init`. -/
 theorem AEGDMState.init_def {n : ℕ} (θ₀ : EuclideanSpace ℝ (Fin n)) (r₀ : ℝ) :
     AEGDMState.init θ₀ r₀ =
-      { theta := θ₀, momentum := 0, energy := WithLp.toLp 2 (fun _ ↦ r₀) } := rfl
+      { theta := θ₀, momentum := 0, energy := WithLp.toLp 2 (fun _ ↦ r₀) } := by rfl
 
 @[simp, grind =] theorem AEGDMState.init_theta {n : ℕ} (θ₀ : EuclideanSpace ℝ (Fin n))
-    (r₀ : ℝ) : (AEGDMState.init θ₀ r₀).theta = θ₀ := rfl
+    (r₀ : ℝ) : (AEGDMState.init θ₀ r₀).theta = θ₀ := by rfl
 
 @[simp, grind =] theorem AEGDMState.init_momentum {n : ℕ} (θ₀ : EuclideanSpace ℝ (Fin n))
-    (r₀ : ℝ) : (AEGDMState.init θ₀ r₀).momentum = 0 := rfl
+    (r₀ : ℝ) : (AEGDMState.init θ₀ r₀).momentum = 0 := by rfl
 
 @[simp, grind =] theorem AEGDMState.init_energy {n : ℕ} (θ₀ : EuclideanSpace ℝ (Fin n))
-    (r₀ : ℝ) (i : Fin n) : (AEGDMState.init θ₀ r₀).energy i = r₀ := rfl
+    (r₀ : ℝ) (i : Fin n) : (AEGDMState.init θ₀ r₀).energy i = r₀ := by rfl
 
 section CoordinateOps
 
 variable {n : ℕ}
 
 /-- Element-wise (Hadamard) product `x ⊙ y` on `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hadamardMul (x y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ x i * y i)
 
 /-- Definitional unfolding of `hadamardMul`. -/
 theorem hadamardMul_def (x y : EuclideanSpace ℝ (Fin n)) :
-    hadamardMul x y = WithLp.toLp 2 (fun i ↦ x i * y i) := rfl
+    hadamardMul x y = WithLp.toLp 2 (fun i ↦ x i * y i) := by rfl
 
 @[simp, grind =]
 theorem hadamardMul_apply (x y : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
-    hadamardMul x y i = x i * y i := rfl
+    hadamardMul x y i = x i * y i := by rfl
 
 /-- Element-wise division `x / y` on `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hadamardDiv (x y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ x i / y i)
 
 /-- Definitional unfolding of `hadamardDiv`. -/
 theorem hadamardDiv_def (x y : EuclideanSpace ℝ (Fin n)) :
-    hadamardDiv x y = WithLp.toLp 2 (fun i ↦ x i / y i) := rfl
+    hadamardDiv x y = WithLp.toLp 2 (fun i ↦ x i / y i) := by rfl
 
 @[simp, grind =]
 theorem hadamardDiv_apply (x y : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
-    hadamardDiv x y i = x i / y i := rfl
+    hadamardDiv x y i = x i / y i := by rfl
 
 /-- Coordinate `i` of `gradient f x` on `EuclideanSpace ℝ (Fin n)` equals the `i`-th partial
 derivative `fderiv ℝ f x (EuclideanSpace.single i 1)` without requiring differentiability. -/
@@ -241,6 +255,7 @@ theorem gradient_apply_eq_fderiv_single (f : EuclideanSpace ℝ (Fin n) → ℝ)
 /-- Transformed gradient `v = ∇f(θ) / (2 √(f(θ) + c))` used in AEGD and AEGDM.
 When `f θ + c ≤ 0`, Lean's totalized `Real.sqrt` and division return `0`; analytical lemmas
 explicitly guard `0 < f θ + c`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def transformedGrad (f : EuclideanSpace ℝ (Fin n) → ℝ) (c : ℝ)
     (θ : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   (2 * Real.sqrt (f θ + c))⁻¹ • gradient f θ
@@ -248,7 +263,7 @@ noncomputable def transformedGrad (f : EuclideanSpace ℝ (Fin n) → ℝ) (c : 
 /-- Definitional unfolding of `transformedGrad`. -/
 theorem transformedGrad_def (f : EuclideanSpace ℝ (Fin n) → ℝ) (c : ℝ)
     (θ : EuclideanSpace ℝ (Fin n)) :
-    transformedGrad f c θ = (2 * Real.sqrt (f θ + c))⁻¹ • gradient f θ := rfl
+    transformedGrad f c θ = (2 * Real.sqrt (f θ + c))⁻¹ • gradient f θ := by rfl
 
 @[simp, grind =]
 theorem transformedGrad_apply (f : EuclideanSpace ℝ (Fin n) → ℝ) (c : ℝ)
@@ -270,6 +285,7 @@ and shift `c` from state `st`:
 - `m' = μ • m + v`
 - `r'_i = r_i / (1 + 2 η v_i^2)`
 - `θ'_i = θ_i - 2 η r'_i m'_i`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def aegdmStep (f : EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
     (st : AEGDMState n) : AEGDMState n :=
   let v := transformedGrad f c st.theta
@@ -286,31 +302,32 @@ theorem aegdmStep_def (f : EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ) (
             (μ * st.momentum i + transformedGrad f c st.theta i))
         momentum := μ • st.momentum + transformedGrad f c st.theta
         energy := WithLp.toLp 2 (fun i ↦
-          st.energy i / (1 + 2 * η * (transformedGrad f c st.theta i) ^ 2)) } :=
+          st.energy i / (1 + 2 * η * (transformedGrad f c st.theta i) ^ 2)) } := by
   rfl
 
 @[simp, grind =]
 theorem aegdmStep_momentum (f : EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ) (st : AEGDMState n)
     (i : Fin n) :
     (aegdmStep f η μ c st).momentum i =
-      μ * st.momentum i + transformedGrad f c st.theta i := rfl
+      μ * st.momentum i + transformedGrad f c st.theta i := by rfl
 
 @[simp, grind =]
 theorem aegdmStep_energy (f : EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ) (st : AEGDMState n)
     (i : Fin n) :
     (aegdmStep f η μ c st).energy i =
-      st.energy i / (1 + 2 * η * (transformedGrad f c st.theta i) ^ 2) := rfl
+      st.energy i / (1 + 2 * η * (transformedGrad f c st.theta i) ^ 2) := by rfl
 
 @[simp, grind =]
 theorem aegdmStep_theta (f : EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ) (st : AEGDMState n)
     (i : Fin n) :
     (aegdmStep f η μ c st).theta i =
       st.theta i - 2 * η * (aegdmStep f η μ c st).energy i *
-        (aegdmStep f η μ c st).momentum i := rfl
+        (aegdmStep f η μ c st).momentum i := by rfl
 
 /-- Trajectory of AEGDM iterates `(θ_t, m_t, r_t)` generated by a sequence of objectives
 `f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ` starting from `θ₀` with `m₀ = 0` and
 `r₀ = √(f 0 θ₀ + c) · 1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def aegdmTraj (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) : ℕ → AEGDMState n
   | 0 => AEGDMState.init θ₀ (Real.sqrt (f 0 θ₀ + c))
@@ -319,14 +336,15 @@ noncomputable def aegdmTraj (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η
 @[simp, grind =]
 theorem aegdmTraj_zero (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) :
-    aegdmTraj f η μ c θ₀ 0 = AEGDMState.init θ₀ (Real.sqrt (f 0 θ₀ + c)) := rfl
+    aegdmTraj f η μ c θ₀ 0 = AEGDMState.init θ₀ (Real.sqrt (f 0 θ₀ + c)) := by rfl
 
 @[simp, grind =]
 theorem aegdmTraj_succ (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) :
-    aegdmTraj f η μ c θ₀ (t + 1) = aegdmStep (f t) η μ c (aegdmTraj f η μ c θ₀ t) := rfl
+    aegdmTraj f η μ c θ₀ (t + 1) = aegdmStep (f t) η μ c (aegdmTraj f η μ c θ₀ t) := by rfl
 
 /-- Single element-wise AEGD update step (Algorithm 1), without momentum. -/
+@[nolint defsWithUnderscore]
 noncomputable def aegdStep (f : EuclideanSpace ℝ (Fin n) → ℝ) (η c : ℝ)
     (st : AEGDMState n) : AEGDMState n :=
   let v := transformedGrad f c st.theta
@@ -337,10 +355,12 @@ noncomputable def aegdStep (f : EuclideanSpace ℝ (Fin n) → ℝ) (η c : ℝ)
 /-- Definitional unfolding of `aegdStep`. -/
 theorem aegdStep_def (f : EuclideanSpace ℝ (Fin n) → ℝ) (η c : ℝ) (st : AEGDMState n) :
     aegdStep f η c st = aegdmStep f η 0 c st := by
+  rcases st with ⟨θ, m, r⟩
   ext i <;> simp [aegdStep, aegdmStep]
 
 /-- AEGD trajectory (Algorithm 1) generated by objectives `f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ`
 starting from `θ₀` with `r₀ = √(f 0 θ₀ + c) · 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def aegdTraj (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) : ℕ → AEGDMState n
   | 0 => AEGDMState.init θ₀ (Real.sqrt (f 0 θ₀ + c))
@@ -349,12 +369,12 @@ noncomputable def aegdTraj (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η 
 @[simp, grind =]
 theorem aegdTraj_zero (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) :
-    aegdTraj f η c θ₀ 0 = AEGDMState.init θ₀ (Real.sqrt (f 0 θ₀ + c)) := rfl
+    aegdTraj f η c θ₀ 0 = AEGDMState.init θ₀ (Real.sqrt (f 0 θ₀ + c)) := by rfl
 
 @[simp, grind =]
 theorem aegdTraj_succ (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) :
-    aegdTraj f η c θ₀ (t + 1) = aegdStep (f t) η c (aegdTraj f η c θ₀ t) := rfl
+    aegdTraj f η c θ₀ (t + 1) = aegdStep (f t) η c (aegdTraj f η c θ₀ t) := by rfl
 
 /-- AEGD coincides at every iteration with AEGDM at momentum parameter `μ = 0`. -/
 theorem aegdTraj_eq_aegdmTraj_zero (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η c : ℝ)
@@ -365,12 +385,13 @@ theorem aegdTraj_eq_aegdmTraj_zero (f : ℕ → EuclideanSpace ℝ (Fin n) → �
   | succ t ih => rw [aegdTraj_succ, aegdmTraj_succ, aegdStep_def, ih]
 
 /-- Axis-aligned coordinate box `∏ i, [lo i, hi i]` in `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 def boxSet (lo hi : Fin n → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {θ | ∀ i, θ i ∈ Icc (lo i) (hi i)}
 
 /-- Definitional unfolding of `boxSet`. -/
 theorem boxSet_def (lo hi : Fin n → ℝ) :
-    boxSet lo hi = {θ | ∀ i, θ i ∈ Icc (lo i) (hi i)} := rfl
+    boxSet lo hi = {θ | ∀ i, θ i ∈ Icc (lo i) (hi i)} := by rfl
 
 @[simp, grind =]
 theorem mem_boxSet_iff {lo hi : Fin n → ℝ} {θ : EuclideanSpace ℝ (Fin n)} :
@@ -395,17 +416,18 @@ theorem convex_boxSet (lo hi : Fin n → ℝ) : Convex ℝ (boxSet lo hi) := by
       _ = hi i := by rw [hab, one_mul]
 
 /-- Coordinatewise metric projection (clamping) onto the box `boxSet lo hi`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boxClamp (lo hi : Fin n → ℝ) (θ : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ max (lo i) (min (hi i) (θ i)))
 
 /-- Definitional unfolding of `boxClamp`. -/
 theorem boxClamp_def (lo hi : Fin n → ℝ) (θ : EuclideanSpace ℝ (Fin n)) :
-    boxClamp lo hi θ = WithLp.toLp 2 (fun i ↦ max (lo i) (min (hi i) (θ i))) := rfl
+    boxClamp lo hi θ = WithLp.toLp 2 (fun i ↦ max (lo i) (min (hi i) (θ i))) := by rfl
 
 @[simp, grind =]
 theorem boxClamp_apply (lo hi : Fin n → ℝ) (θ : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
-    boxClamp lo hi θ i = max (lo i) (min (hi i) (θ i)) := rfl
+    boxClamp lo hi θ i = max (lo i) (min (hi i) (θ i)) := by rfl
 
 /-- When `lo ≤ hi`, `boxClamp lo hi θ` lies inside `boxSet lo hi`. -/
 theorem boxClamp_mem {lo hi : Fin n → ℝ} (hlo : ∀ i, lo i ≤ hi i)
@@ -436,6 +458,7 @@ theorem abs_boxClamp_sub_le {lo hi : Fin n → ℝ} {u θStar : EuclideanSpace �
 
 /-- Single box-projected AEGDM step onto `boxSet lo hi`, clamping the parameter update while
 preserving the energy and momentum updates. -/
+@[nolint defsWithUnderscore]
 noncomputable def boxProjectedAegdmStep (lo hi : Fin n → ℝ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (η μ c : ℝ) (st : AEGDMState n) : AEGDMState n :=
   let next := aegdmStep f η μ c st
@@ -445,21 +468,22 @@ noncomputable def boxProjectedAegdmStep (lo hi : Fin n → ℝ) (f : EuclideanSp
 theorem boxProjectedAegdmStep_momentum (lo hi : Fin n → ℝ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (η μ c : ℝ) (st : AEGDMState n) (i : Fin n) :
     (boxProjectedAegdmStep lo hi f η μ c st).momentum i =
-      μ * st.momentum i + transformedGrad f c st.theta i := rfl
+      μ * st.momentum i + transformedGrad f c st.theta i := by rfl
 
 @[simp, grind =]
 theorem boxProjectedAegdmStep_energy (lo hi : Fin n → ℝ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (η μ c : ℝ) (st : AEGDMState n) (i : Fin n) :
     (boxProjectedAegdmStep lo hi f η μ c st).energy i =
-      st.energy i / (1 + 2 * η * (transformedGrad f c st.theta i) ^ 2) := rfl
+      st.energy i / (1 + 2 * η * (transformedGrad f c st.theta i) ^ 2) := by rfl
 
 @[simp, grind =]
 theorem boxProjectedAegdmStep_theta (lo hi : Fin n → ℝ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (η μ c : ℝ) (st : AEGDMState n) (i : Fin n) :
     (boxProjectedAegdmStep lo hi f η μ c st).theta i =
-      boxClamp lo hi (aegdmStep f η μ c st).theta i := rfl
+      boxClamp lo hi (aegdmStep f η μ c st).theta i := by rfl
 
 /-- Box-projected AEGDM trajectory onto `boxSet lo hi`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boxProjectedAegdmTraj (lo hi : Fin n → ℝ)
     (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
     (θ₀ : EuclideanSpace ℝ (Fin n)) : ℕ → AEGDMState n
@@ -470,13 +494,13 @@ noncomputable def boxProjectedAegdmTraj (lo hi : Fin n → ℝ)
 theorem boxProjectedAegdmTraj_zero (lo hi : Fin n → ℝ) (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
     (η μ c : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) :
     boxProjectedAegdmTraj lo hi f η μ c θ₀ 0 =
-      AEGDMState.init θ₀ (Real.sqrt (f 0 θ₀ + c)) := rfl
+      AEGDMState.init θ₀ (Real.sqrt (f 0 θ₀ + c)) := by rfl
 
 @[simp, grind =]
 theorem boxProjectedAegdmTraj_succ (lo hi : Fin n → ℝ) (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
     (η μ c : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) :
     boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1) =
-      boxProjectedAegdmStep lo hi (f t) η μ c (boxProjectedAegdmTraj lo hi f η μ c θ₀ t) := rfl
+      boxProjectedAegdmStep lo hi (f t) η μ c (boxProjectedAegdmTraj lo hi f η μ c θ₀ t) := by rfl
 
 /-- When `lo ≤ hi` and `θ₀ ∈ boxSet lo hi`, every iterate of `boxProjectedAegdmTraj` stays in
 `boxSet lo hi`. -/
@@ -488,6 +512,112 @@ theorem boxProjectedAegdmTraj_mem {lo hi : Fin n → ℝ} (hlo : ∀ i, lo i ≤
   | zero => exact hθ₀
   | succ t => exact boxClamp_mem hlo _
 
+/-- Every coordinate box `boxSet lo hi` is closed in `EuclideanSpace ℝ (Fin n)`. -/
+theorem isClosed_boxSet (lo hi : Fin n → ℝ) : IsClosed (boxSet lo hi) := by
+  have heq : boxSet lo hi =
+      ⋂ i : Fin n, (fun θ : EuclideanSpace ℝ (Fin n) ↦ θ i) ⁻¹' Icc (lo i) (hi i) := by
+    ext θ; simp [boxSet_def]
+  rw [heq]
+  exact isClosed_iInter fun i ↦
+    isClosed_Icc.preimage (PiLp.continuous_apply 2 (fun _ : Fin n ↦ ℝ) i)
+
+/-- On a nonempty coordinate box `boxSet lo hi` (`∀ i, lo i ≤ hi i`), the Euclidean metric
+projection `Optimization.metricProj (boxSet lo hi)` coincides with `boxClamp lo hi`. -/
+theorem metricProj_boxSet_eq_boxClamp {lo hi : Fin n → ℝ} (hlo : ∀ i, lo i ≤ hi i)
+    (x : EuclideanSpace ℝ (Fin n)) :
+    Optimization.metricProj (boxSet lo hi) x = boxClamp lo hi x := by
+  refine ((Optimization.eq_metricProj_iff ⟨boxClamp lo hi x, boxClamp_mem hlo x⟩
+    (isClosed_boxSet lo hi) (convex_boxSet lo hi)).mpr ⟨boxClamp_mem hlo x, fun y hy ↦ ?_⟩).symm
+  rw [PiLp.inner_apply]
+  refine Finset.sum_nonpos fun i _ ↦ ?_
+  simp only [PiLp.sub_apply, RCLike.inner_apply, conj_trivial, boxClamp_apply]
+  obtain ⟨hylo, hyhi⟩ := hy i
+  rcases le_or_gt (x i) (lo i) with hxlo | hlo_x
+  · have hmin : min (hi i) (x i) = x i := min_eq_right (hxlo.trans (hlo i))
+    rw [hmin, max_eq_left hxlo]
+    exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hylo) (sub_nonpos.mpr hxlo)
+  · rcases le_or_gt (hi i) (x i) with hhi_x | hxhi
+    · have hmin : min (hi i) (x i) = hi i := min_eq_left hhi_x
+      rw [hmin, max_eq_right (hlo i)]
+      exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hyhi) (sub_nonneg.mpr hhi_x)
+    · have hmin : min (hi i) (x i) = x i := min_eq_right hxhi.le
+      rw [hmin, max_eq_right hlo_x.le, sub_self, mul_zero]
+
+/-- Single projected AEGDM step onto an arbitrary subset `Θ`, applying Euclidean metric
+projection `Optimization.metricProj Θ` to the parameter update while preserving the energy and
+momentum updates (Remark 4.4(ii)). -/
+@[nolint defsWithUnderscore]
+noncomputable def projectedAegdmStep (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ) (st : AEGDMState n) : AEGDMState n :=
+  let next := aegdmStep f η μ c st
+  { next with theta := Optimization.metricProj Θ next.theta }
+
+@[simp, grind =]
+theorem projectedAegdmStep_momentum (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ) (st : AEGDMState n) (i : Fin n) :
+    (projectedAegdmStep Θ f η μ c st).momentum i =
+      μ * st.momentum i + transformedGrad f c st.theta i := by rfl
+
+@[simp, grind =]
+theorem projectedAegdmStep_energy (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ) (st : AEGDMState n) (i : Fin n) :
+    (projectedAegdmStep Θ f η μ c st).energy i =
+      st.energy i / (1 + 2 * η * (transformedGrad f c st.theta i) ^ 2) := by rfl
+
+@[simp, grind =]
+theorem projectedAegdmStep_theta (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ) (st : AEGDMState n) :
+    (projectedAegdmStep Θ f η μ c st).theta =
+      Optimization.metricProj Θ (aegdmStep f η μ c st).theta := by rfl
+
+/-- Projected AEGDM trajectory onto an arbitrary subset `Θ` via `Optimization.metricProj Θ`
+(Remark 4.4(ii)). -/
+@[nolint defsWithUnderscore]
+noncomputable def projectedAegdmTraj (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
+    (θ₀ : EuclideanSpace ℝ (Fin n)) : ℕ → AEGDMState n
+  | 0 => AEGDMState.init θ₀ (Real.sqrt (f 0 θ₀ + c))
+  | t + 1 => projectedAegdmStep Θ (f t) η μ c (projectedAegdmTraj Θ f η μ c θ₀ t)
+
+@[simp, grind =]
+theorem projectedAegdmTraj_zero (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) :
+    projectedAegdmTraj Θ f η μ c θ₀ 0 =
+      AEGDMState.init θ₀ (Real.sqrt (f 0 θ₀ + c)) := by rfl
+
+@[simp, grind =]
+theorem projectedAegdmTraj_succ (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n))
+    (t : ℕ) :
+    projectedAegdmTraj Θ f η μ c θ₀ (t + 1) =
+      projectedAegdmStep Θ (f t) η μ c (projectedAegdmTraj Θ f η μ c θ₀ t) := by rfl
+
+/-- When `Θ` is closed and convex and `θ₀ ∈ Θ`, every iterate of `projectedAegdmTraj` stays in
+`Θ`. -/
+theorem projectedAegdmTraj_mem {Θ : Set (EuclideanSpace ℝ (Fin n))} (hclosed : IsClosed Θ)
+    (hconv : Convex ℝ Θ) (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
+    {θ₀ : EuclideanSpace ℝ (Fin n)} (hθ₀ : θ₀ ∈ Θ) (t : ℕ) :
+    (projectedAegdmTraj Θ f η μ c θ₀ t).theta ∈ Θ := by
+  cases t with
+  | zero => exact hθ₀
+  | succ t => exact Optimization.metricProj_mem ⟨θ₀, hθ₀⟩ hclosed hconv _
+
+/-- On a nonempty coordinate box `boxSet lo hi`, `projectedAegdmTraj (boxSet lo hi)` coincides
+identically with `boxProjectedAegdmTraj lo hi`. -/
+theorem projectedAegdmTraj_boxSet_eq_boxProjectedAegdmTraj {lo hi : Fin n → ℝ}
+    (hlo : ∀ i, lo i ≤ hi i) (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (η μ c : ℝ)
+    (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) :
+    projectedAegdmTraj (boxSet lo hi) f η μ c θ₀ t =
+      boxProjectedAegdmTraj lo hi f η μ c θ₀ t := by
+  induction t with
+  | zero => rfl
+  | succ t ih =>
+    rw [projectedAegdmTraj_succ, boxProjectedAegdmTraj_succ, ih]
+    ext i
+    · rw [projectedAegdmStep_theta, metricProj_boxSet_eq_boxClamp hlo, boxProjectedAegdmStep_theta]
+    · simp
+    · simp
+
 end Algorithms
 
 /-! ### Exact identities and unconditional energy stability -/
@@ -496,9 +626,9 @@ section IdentitiesAndStability
 
 variable {n : ℕ}
 
-/-- Pathwise AEGD squared-energy identity: for `η ≠ 0`,
+/-- Pathwise AEGD squared-energy identity (Eq. (2.2)): for `0 < η`,
 `r_{t+1, i}^2 = r_{t, i}^2 - (r_{t+1, i} - r_{t, i})^2 - η⁻¹ * (θ_{t+1, i} - θ_{t, i})^2`. -/
-theorem aegd_energy_sq_identity (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η : ℝ} (hη : η ≠ 0)
+theorem aegd_energy_sq_identity (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η : ℝ} (hη : 0 < η)
     (c : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) (i : Fin n) :
     ((aegdTraj f η c θ₀ (t + 1)).energy i) ^ 2 =
       ((aegdTraj f η c θ₀ t).energy i) ^ 2 -
@@ -508,24 +638,15 @@ theorem aegd_energy_sq_identity (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
   set v := transformedGrad (f t) c st.theta i
   set r := st.energy i
   set r1 := r / (1 + 2 * η * v ^ 2)
-  by_cases hden : 1 + 2 * η * v ^ 2 = 0
-  · have hr1 : r1 = 0 := by simp [r1, hden]
-    have hnext_r : (aegdTraj f η c θ₀ (t + 1)).energy i = 0 := by
-      change st.energy i / (1 + 2 * η * v ^ 2) = 0
-      rw [hden, div_zero]
-    have hnext_θ : (aegdTraj f η c θ₀ (t + 1)).theta i = st.theta i := by
-      change st.theta i - 2 * η * (st.energy i / (1 + 2 * η * v ^ 2)) * v = st.theta i
-      rw [hden, div_zero, mul_zero, zero_mul, sub_zero]
-    rw [hnext_r, hnext_θ]
-    ring
-  · have hdiff : r = r1 * (1 + 2 * η * v ^ 2) := (div_eq_iff hden).mp rfl
-    have hnext_r : (aegdTraj f η c θ₀ (t + 1)).energy i = r1 := rfl
-    have hnext_θ : (aegdTraj f η c θ₀ (t + 1)).theta i = st.theta i - 2 * η * r1 * v := rfl
-    rw [hnext_r, hnext_θ]
-    change r1 ^ 2 = r ^ 2 - (r1 - r) ^ 2 - η⁻¹ * (st.theta i - 2 * η * r1 * v - st.theta i) ^ 2
-    rw [hdiff]
-    field_simp [hη]
-    ring
+  have hden : 1 + 2 * η * v ^ 2 ≠ 0 := by positivity
+  have hdiff : r = r1 * (1 + 2 * η * v ^ 2) := (div_eq_iff hden).mp rfl
+  have hnext_r : (aegdTraj f η c θ₀ (t + 1)).energy i = r1 := by rfl
+  have hnext_θ : (aegdTraj f η c θ₀ (t + 1)).theta i = st.theta i - 2 * η * r1 * v := by rfl
+  rw [hnext_r, hnext_θ]
+  change r1 ^ 2 = r ^ 2 - (r1 - r) ^ 2 - η⁻¹ * (st.theta i - 2 * η * r1 * v - st.theta i) ^ 2
+  rw [hdiff]
+  field_simp [hη.ne']
+  ring
 
 /-- Closed-form running sum representation of AEGDM momentum:
 `m_{t+1, i} = ∑ k ∈ Finset.range (t + 1), μ ^ k * v_{t - k, i}`. -/
@@ -687,7 +808,7 @@ theorem energy_power_linear_discretization_iff {α : ℝ} (hα : α ∈ Ioo 0 1)
     rw [h]
     norm_num
 
-/-- Continuous-time AEGDM ODE Lyapunov conservation (Section 6, ): along a trajectory
+/-- Continuous-time AEGDM ODE Lyapunov conservation (Section 6): along a trajectory
 `θ : ℝ → H`, `r : ℝ → ℝ`, `m : ℝ → H` satisfying `θ̇ = -2 r m`, `ṙ = -2 r ‖∇F(θ)‖^2`, and
 `(1 - μ) • m = ∇F(θ)` where `F(θ) = √(f(θ) + c)`, the invariant `r(s) - (1 - μ) F(θ(s))` has
 zero derivative. -/
@@ -755,8 +876,9 @@ theorem aegdm_ode_energy_ge {H : Type*} {f : H → ℝ} {c μ s F_min : ℝ} (hs
   rw [aegdm_ode_energy_eq hs hr0 hderiv]
   nlinarith [hF_min (θ s), hF_min (θ 0)]
 
-/-- Generic diagonal-preconditioned optimization step `\eqref{afw}` (Appendix H):
+/-- Generic diagonal-preconditioned optimization step Eq. (H.1) (Appendix H):
 `θ_{t+1} = θ_t - η (A_t^{-1} ⊙ m_{t+1})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genericDiagStep {n : ℕ} (θ : EuclideanSpace ℝ (Fin n)) (η : ℝ)
     (diagInvA mNext : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   θ - η • hadamardMul diagInvA mNext
@@ -764,14 +886,14 @@ noncomputable def genericDiagStep {n : ℕ} (θ : EuclideanSpace ℝ (Fin n)) (�
 /-- Definitional unfolding of `genericDiagStep`. -/
 theorem genericDiagStep_def {n : ℕ} (θ : EuclideanSpace ℝ (Fin n)) (η : ℝ)
     (diagInvA mNext : EuclideanSpace ℝ (Fin n)) :
-    genericDiagStep θ η diagInvA mNext = θ - η • hadamardMul diagInvA mNext := rfl
+    genericDiagStep θ η diagInvA mNext = θ - η • hadamardMul diagInvA mNext := by rfl
 
 @[simp, grind =]
 theorem genericDiagStep_apply {n : ℕ} (θ : EuclideanSpace ℝ (Fin n)) (η : ℝ)
     (diagInvA mNext : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
-    genericDiagStep θ η diagInvA mNext i = θ i - η * (diagInvA i * mNext i) := rfl
+    genericDiagStep θ η diagInvA mNext i = θ i - η * (diagInvA i * mNext i) := by rfl
 
-/-- Alignment between `aegdmStep` (`\eqref{aegdm}`) and `genericDiagStep` (`\eqref{afw}`):
+/-- Alignment between `aegdmStep` (Eq. (3.3)) and `genericDiagStep` (Eq. (H.1)):
 `aegdmStep` realizes `genericDiagStep` with diagonal inverse metric `A_t^{-1} = 2 r_{t+1}`
 (noting the factor-of-2 convention compared with Table 2). -/
 theorem aegdmStep_theta_eq_genericDiagStep {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)

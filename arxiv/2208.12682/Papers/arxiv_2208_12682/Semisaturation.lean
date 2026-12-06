@@ -27,7 +27,7 @@ import Mathlib.Tactic.Push
 
 Characterization of bounded semisaturation `ssat(n; P, d) = O(1)` (under standard Lean axioms)
 and concrete 2-dimensional and 3-dimensional witnesses from Section 4
-(`\label{theorem:bounded-ssat}`, lines 128–149) of Shen-Fu Tsai,
+(Theorem 2, lines 128–149) of Shen-Fu Tsai,
 *Saturation of multidimensional 0-1 matrices* (`arXiv:2208.12682v1`).
 
 The general `O(n^{d - 1})` and `Θ(n^{d - 1})` saturation asymptotics are formalized in
@@ -58,18 +58,18 @@ The general `O(n^{d - 1})` and `Θ(n^{d - 1})` saturation asymptotics are formal
 
 ## Source correspondence
 
-Corresponds to Section 4 (`\label{theorem:bounded-ssat}`, lines 128–149) of Shen-Fu Tsai,
+Corresponds to Section 4 (Theorem 2, lines 128–149) of Shen-Fu Tsai,
 *Saturation of multidimensional 0-1 matrices*, `arXiv:2208.12682v1`.
 
 ## Formalization notes
 
-* **Minor proof-prose slips in `\label{theorem:bounded-ssat}` (lines 134 and 148) of
-  `arXiv:2208.12682v1`**: Line 134 writes "saturating for `P`" where *semisaturating* for `P` is
+* **Minor proof-prose slips in Theorem 2 (lines 134 and 148) of `arXiv:2208.12682v1`**: Line 134
+  writes "saturating for `P`" where *semisaturating* for `P` is
   meant (and restricts orthogonal hyperplane neighbors of `f'` to `M - f'`, whereas an orthogonal
   hyperplane can also meet `f'` at another `1`-entry; counting all `1`-entries of `M` yields
   `n ^ d' ≤ (1 + d' * n ^ (d' - 1)) * weight M` directly), and line 148 writes the index set
   `{z_i, n - l_i + 2, n - l_i + 1, ..., n}` where `{z_i, n - l_i + 2, n - l_i + 3, ..., n}` is
-  meant. The statement of `\label{theorem:bounded-ssat}` holds as written for all `0 < d`.
+  meant. The statement of Theorem 2 holds as written for all `0 < d`.
 -/
 
 namespace Papers.arxiv_2208_12682

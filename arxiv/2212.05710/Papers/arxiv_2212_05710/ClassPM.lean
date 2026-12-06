@@ -35,16 +35,16 @@ for $0 < M < \frac{1}{2(\log 4 - 1)}$.
 - `IsClassPM`: membership predicate for $\mathcal{P}^0_{\mathcal{H}}(M)$.
 - `IsClassPM.norm_taylorCoeffZero_add_le`, `IsClassPM.abs_norm_taylorCoeffZero_sub_le`,
   `IsClassPM.norm_taylorCoeffZero_fst_le`: sharp coefficient estimates
-  (Lemma 2.3 / `\label{lem-2.19}`).
+  (Lemma 2.3).
 - `IsClassPM.norm_harmonicMap_le`, `IsClassPM.norm_harmonicMap_ge`,
   `IsClassPM.boundaryDistAtZero_ge`: sharp growth estimates and boundary distance lower bound
-  (Lemma 2.4 / `\label{lem-2.20}` and `\label{e-2.23}`).
+  (Lemma 2.4 and eq. (2.18)).
 - `phiPM`, `bohrRadiusPM`, `existsUnique_bohrRadiusPM`,
   `refinedBohrRogosinskiSum_le_of_isClassPM`: sharp refined Bohr–Rogosinski inequality for
-  $N \ge 5$ (Theorem 2.2 / `\label{th-2.2}`).
+  $N \ge 5$ (Theorem 2.2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05710
 
@@ -58,12 +58,12 @@ section ClassPMDef
 /-- The harmonic class
 $$\mathcal{P}^0_{\mathcal{H}}(M) = \{f = h + \overline{g} \in \mathcal{H}_0 :
   \mathrm{Re}(z h''(z)) > -M + |z g''(z)| \text{ for all } z \in \mathbb{D}\}.$$ -/
-def IsClassPM (M : ℝ) (h g : ℂ → ℂ) : Prop :=
+@[expose] def IsClassPM (M : ℝ) (h g : ℂ → ℂ) : Prop :=
   IsNormalizedHarmonicZero h g ∧
     ∀ z ∈ ball (0 : ℂ) 1, -M + ‖z * deriv (deriv g) z‖ < (z * deriv (deriv h) z).re
 
 /-- Definitional characterization of `IsClassPM`. -/
-@[simp, grind =]
+@[grind =]
 theorem isClassPM_iff {M : ℝ} {h g : ℂ → ℂ} :
     IsClassPM M h g ↔
       IsNormalizedHarmonicZero h g ∧
@@ -107,7 +107,7 @@ theorem IsClassPM.isCaratheodoryOnDisc_transform {M : ℝ} {h g : ℂ → ℂ}
 
 end ClassPMDef
 
-/-! ### Sharp Coefficient Bounds (Lemma 2.3 / `\label{lem-2.19}`) -/
+/-! ### Sharp Coefficient Bounds (Lemma 2.3) -/
 
 section CoefficientBoundsPM
 
@@ -230,7 +230,7 @@ theorem IsClassPM.norm_taylorCoeffZero_fst_le {M : ℝ} {h g : ℂ → ℂ}
 
 end CoefficientBoundsPM
 
-/-! ### Sharp Growth Estimates and Boundary Distance (Lemma 2.4 / `\label{lem-2.20}`) -/
+/-! ### Sharp Growth Estimates and Boundary Distance (Lemma 2.4) -/
 
 section GrowthAndBoundaryDistPM
 
@@ -290,23 +290,18 @@ theorem IsClassPM.norm_harmonicMap_le {M : ℝ} {h g : ℂ → ℂ}
     _ ≤ ‖z‖ + ‖harmonicMap h g z - z‖ := norm_add_le _ _
     _ ≤ ‖z‖ + ∑' k : ℕ, 2 * M / (((k : ℝ) + 2) * ((k : ℝ) + 1)) * ‖z‖ ^ (k + 2) := by linarith
 
-/-- Closed-form lower growth bound for `f = h + \overline{g} ∈ 𝒫⁰_ℋ(M)`:
-`‖z‖ + 2M(‖z‖ - (1 + ‖z‖) log(1 + ‖z‖)) ≤ ‖f(z)‖` for `z ∈ Metric.ball (0 : ℂ) 1`. -/
-theorem IsClassPM.radial_lower_le_norm_harmonicMap {M : ℝ} {h g : ℂ → ℂ}
-    (hf : IsClassPM M h g) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
-    ‖z‖ + 2 * M * (‖z‖ - (1 + ‖z‖) * Real.log (1 + ‖z‖)) ≤ ‖harmonicMap h g z‖ := by
-  by_cases hz0 : z = 0
-  · subst hz0; simp
+private lemma IsClassPM.radial_deriv_re_ge {M : ℝ} {h g : ℂ → ℂ}
+    (hf : IsClassPM M h g) {z : ℂ} (hz0 : z ≠ 0) (hz : z ∈ ball (0 : ℂ) 1)
+    {ε : ℂ} (hε_norm : ‖ε‖ = 1) :
+    ContinuousOn (fun t : ℝ ↦ (deriv h ((t : ℂ) * z) + ε * deriv g ((t : ℂ) * z)).re)
+        (Icc 0 1) ∧
+      ∀ t ∈ Icc (0 : ℝ) 1,
+        1 - 2 * M * Real.log (1 + ‖z‖ * t) ≤
+          (deriv h ((t : ℂ) * z) + ε * deriv g ((t : ℂ) * z)).re := by
   have hM := hf.pos
   set r : ℝ := ‖z‖
   have hr_pos : 0 < r := norm_pos_iff.mpr hz0
   have hr1 : r < 1 := mem_ball_zero_iff.mp hz
-  let u : ℂ := starRingEnd ℂ z / (r : ℂ)
-  have hu_norm : ‖u‖ = 1 := by
-    simp only [u, norm_div, Complex.norm_conj, Complex.norm_real, Real.norm_of_nonneg hr_pos.le]
-    exact div_self hr_pos.ne'
-  let ε : ℂ := starRingEnd ℂ (u ^ 2)
-  have hε_norm : ‖ε‖ = 1 := by simp [ε, norm_pow, hu_norm]
   have hF_car := hf.isCaratheodoryOnDisc_transform hε_norm
   have hF0 : ((M : ℂ) + 0 * (deriv (deriv h) 0 + ε * deriv (deriv g) 0)).re = M := by simp
   have hh_an : AnalyticOnNhd ℂ h (ball (0 : ℂ) 1) :=
@@ -397,13 +392,36 @@ theorem IsClassPM.radial_lower_le_norm_harmonicMap {M : ℝ} {h g : ℂ → ℂ}
       have h3 : 2 * M * (t * r) / (1 + t * r) = -(-2 * M * (t * r) / (1 + t * r)) := by ring
       linarith
     exact nonneg_of_mul_nonneg_right hmul_pos ht.1
-  have hpsi_ge : ∀ t ∈ Ioo (0 : ℝ) 1, 1 - 2 * M * Real.log (1 + r * t) ≤ psi t := by
-    intro t ht
-    have h0 : aux 0 = 0 := by
-      simp [aux, psi, hf.1.1.2.2.2.1, hf.1.2]
-    have hle := haux_mono ⟨le_rfl, zero_le_one⟩ ⟨ht.1.le, ht.2.le⟩ ht.1.le
-    dsimp only [aux] at hle
-    linarith
+  refine ⟨hpsi_cont, fun t ht ↦ ?_⟩
+  have h0 : aux 0 = 0 := by
+    simp [aux, psi, hf.1.1.2.2.2.1, hf.1.2]
+  have hle := haux_mono ⟨le_rfl, zero_le_one⟩ ⟨ht.1, ht.2⟩ ht.1
+  dsimp only [aux] at hle
+  linarith
+
+/-- Closed-form lower growth bound for `f = h + \overline{g} ∈ 𝒫⁰_ℋ(M)`:
+`‖z‖ + 2M(‖z‖ - (1 + ‖z‖) log(1 + ‖z‖)) ≤ ‖f(z)‖` for `z ∈ Metric.ball (0 : ℂ) 1`. -/
+theorem IsClassPM.radial_lower_le_norm_harmonicMap {M : ℝ} {h g : ℂ → ℂ}
+    (hf : IsClassPM M h g) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
+    ‖z‖ + 2 * M * (‖z‖ - (1 + ‖z‖) * Real.log (1 + ‖z‖)) ≤ ‖harmonicMap h g z‖ := by
+  by_cases hz0 : z = 0
+  · subst hz0; simp
+  have hM := hf.pos
+  set r : ℝ := ‖z‖
+  have hr_pos : 0 < r := norm_pos_iff.mpr hz0
+  have hr1 : r < 1 := mem_ball_zero_iff.mp hz
+  let u : ℂ := starRingEnd ℂ z / (r : ℂ)
+  have hu_norm : ‖u‖ = 1 := by
+    simp only [u, norm_div, Complex.norm_conj, Complex.norm_real, Real.norm_of_nonneg hr_pos.le]
+    exact div_self hr_pos.ne'
+  let ε : ℂ := starRingEnd ℂ (u ^ 2)
+  have hε_norm : ‖ε‖ = 1 := by simp [ε, norm_pow, hu_norm]
+  have hh_an : AnalyticOnNhd ℂ h (ball (0 : ℂ) 1) :=
+    fun w hw ↦ hf.1.1.1.analyticAt (isOpen_ball.mem_nhds hw)
+  have hg_an : AnalyticOnNhd ℂ g (ball (0 : ℂ) 1) :=
+    fun w hw ↦ hf.1.1.2.1.analyticAt (isOpen_ball.mem_nhds hw)
+  let psi : ℝ → ℝ := fun t ↦ (deriv h ((t : ℂ) * z) + ε * deriv g ((t : ℂ) * z)).re
+  obtain ⟨hpsi_cont, hpsi_ge⟩ := hf.radial_deriv_re_ge hz0 hz hε_norm
   let f_rad : ℝ → ℝ := fun t ↦ (u * harmonicMap h g ((t : ℂ) * z)).re
   let g_rad : ℝ → ℝ := fun t ↦ r * t + 2 * M * (r * t - (1 + r * t) * Real.log (1 + r * t))
   have hfrad_deriv : ∀ t ∈ uIcc (0 : ℝ) 1, HasDerivAt f_rad (r * psi t) t := by
@@ -467,7 +485,7 @@ theorem IsClassPM.radial_lower_le_norm_harmonicMap {M : ℝ} {h g : ℂ → ℂ}
   have hfrad_int : IntervalIntegrable (fun t : ℝ ↦ r * psi t) volume 0 1 := by
     have hcont : ContinuousOn (fun t : ℝ ↦ r * psi t) (uIcc 0 1) := by
       rw [uIcc_of_le zero_le_one]
-      exact continuousOn_const.mul fun t ht ↦ (hpsi_deriv t ht).continuousAt.continuousWithinAt
+      exact continuousOn_const.mul hpsi_cont
     exact hcont.intervalIntegrable
   have hgrad_int : IntervalIntegrable
       (fun t : ℝ ↦ r * (1 - 2 * M * Real.log (1 + r * t))) volume 0 1 := by
@@ -482,7 +500,7 @@ theorem IsClassPM.radial_lower_le_norm_harmonicMap {M : ℝ} {h g : ℂ → ℂ}
   have hftc_f := intervalIntegral.integral_eq_sub_of_hasDerivAt hfrad_deriv hfrad_int
   have hftc_g := intervalIntegral.integral_eq_sub_of_hasDerivAt hgrad_deriv hgrad_int
   have hmono := intervalIntegral.integral_mono_on_of_le_Ioo zero_le_one hgrad_int hfrad_int
-    (fun t ht ↦ mul_le_mul_of_nonneg_left (hpsi_ge t ht) hr_pos.le)
+    (fun t ht ↦ mul_le_mul_of_nonneg_left (hpsi_ge t ⟨ht.1.le, ht.2.le⟩) hr_pos.le)
   rw [hftc_f, hftc_g] at hmono
   have hf0 : f_rad 0 = 0 := by
     dsimp only [f_rad]
@@ -506,8 +524,8 @@ theorem IsClassPM.norm_harmonicMap_ge {M : ℝ} {h g : ℂ → ℂ}
   rw [tsum_radial_lower_PM M (norm_nonneg z) (mem_ball_zero_iff.mp hz)]
   exact hf.radial_lower_le_norm_harmonicMap hz
 
-/-- **Boundary distance lower bound**: For `f = h + \overline{g} ∈ 𝒫⁰_ℋ(M)`,
-`d(f(0), ∂f(𝔻)) ≥ 1 + 2M(1 - 2 log 2)`. -/
+/-- **Radial liminf boundary distance lower bound**: For `f = h + \overline{g} ∈ 𝒫⁰_ℋ(M)`,
+`1 + 2M(1 - 2 log 2) ≤ boundaryDistAtZero (harmonicMap h g)`. -/
 theorem IsClassPM.boundaryDistAtZero_ge {M : ℝ} {h g : ℂ → ℂ}
     (hf : IsClassPM M h g) :
     1 + 2 * M * (1 - 2 * Real.log 2) ≤ boundaryDistAtZero (harmonicMap h g) := by
@@ -525,15 +543,210 @@ theorem IsClassPM.boundaryDistAtZero_ge {M : ℝ} {h g : ℂ → ℂ}
     have hlow := hf.radial_lower_le_norm_harmonicMap hz_ball
     rwa [mem_sphere_zero_iff_norm.mp hz] at hlow
 
+/-- For `f = h + \overline{g} ∈ 𝒫⁰_ℋ(M)` and `z ∈ ball 0 1`,
+`1 - 2M log(1 + ‖z‖) ≤ (deriv h z).re - ‖deriv g z‖`. -/
+theorem IsClassPM.real_deriv_fst_sub_norm_deriv_snd_ge {M : ℝ} {h g : ℂ → ℂ}
+    (hf : IsClassPM M h g) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
+    1 - 2 * M * Real.log (1 + ‖z‖) ≤ (deriv h z).re - ‖deriv g z‖ := by
+  by_cases hz0 : z = 0
+  · subst hz0
+    simp [hf.1.1.2.2.2.1, hf.1.2]
+  let ε : ℂ := if deriv g z = 0 then 1 else -(starRingEnd ℂ (deriv g z) / (‖deriv g z‖ : ℂ))
+  have hε_norm : ‖ε‖ = 1 := by
+    by_cases hg0 : deriv g z = 0
+    · simp [ε, hg0]
+    · simp [ε, hg0]
+  have hε_mul : (ε * deriv g z).re = -‖deriv g z‖ := by
+    by_cases hg0 : deriv g z = 0
+    · simp [ε, hg0]
+    · have hnorm_pos : 0 < ‖deriv g z‖ := norm_pos_iff.mpr hg0
+      have hcalc : ε * deriv g z = -((‖deriv g z‖ : ℂ)) := by
+        dsimp only [ε]
+        simp only [hg0, ↓reduceIte]
+        rw [neg_mul, div_mul_eq_mul_div, Complex.conj_mul']
+        rw [← Complex.ofReal_pow, sq]
+        push_cast
+        field_simp [ofReal_ne_zero.mpr hnorm_pos.ne']
+      rw [hcalc]
+      simp
+  have hge := (hf.radial_deriv_re_ge hz0 hz hε_norm).2 1 ⟨zero_le_one, le_rfl⟩
+  simp only [Complex.ofReal_one, one_mul, mul_one, Complex.add_re] at hge
+  linarith
+
+/-- On the subrange `M ≤ 1 / (2 log 2)`, every `f ∈ 𝒫⁰_ℋ(M)` belongs to the close-to-convex
+class `𝒫⁰_ℋ(0)` (`IsCloseToConvexPAlpha 0 h g`). -/
+theorem IsClassPM.isCloseToConvexPAlpha_zero {M : ℝ} {h g : ℂ → ℂ}
+    (hf : IsClassPM M h g) (hM_le : M ≤ 1 / (2 * Real.log 2)) :
+    IsCloseToConvexPAlpha 0 h g := by
+  refine ⟨hf.1, fun z hz ↦ ?_⟩
+  have hM := hf.pos
+  have hz1 : ‖z‖ < 1 := mem_ball_zero_iff.mp hz
+  have hlog_lt : Real.log (1 + ‖z‖) < Real.log 2 :=
+    Real.log_lt_log (by positivity) (by linarith)
+  have hbound : 2 * M * Real.log (1 + ‖z‖) < 1 := by
+    calc 2 * M * Real.log (1 + ‖z‖)
+        < 2 * M * Real.log 2 := mul_lt_mul_of_pos_left hlog_lt (by positivity)
+      _ ≤ 2 * (1 / (2 * Real.log 2)) * Real.log 2 := by
+          gcongr
+      _ = 1 := by
+          have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+          field_simp [hlog2.ne']
+  linarith [hf.real_deriv_fst_sub_norm_deriv_snd_ge hz]
+
+/-- On the disc `ball 0 (min 1 (exp(1 / (2M)) - 1))`, every `f = h + \overline{g} ∈ 𝒫⁰_ℋ(M)`
+is locally sense-preserving (`‖deriv g z‖ < ‖deriv h z‖`). -/
+theorem IsClassPM.norm_deriv_snd_lt_norm_deriv_fst {M : ℝ} {h g : ℂ → ℂ}
+    (hf : IsClassPM M h g) {z : ℂ}
+    (hz : z ∈ ball (0 : ℂ) (min 1 (Real.exp (1 / (2 * M)) - 1))) :
+    ‖deriv g z‖ < ‖deriv h z‖ := by
+  have hM := hf.pos
+  have hz_lt := mem_ball_zero_iff.mp hz
+  have hz1 : z ∈ ball (0 : ℂ) 1 := mem_ball_zero_iff.mpr (hz_lt.trans_le (min_le_left _ _))
+  have hexp : 1 + ‖z‖ < Real.exp (1 / (2 * M)) := by
+    have := hz_lt.trans_le (min_le_right _ _)
+    linarith
+  have hlog : Real.log (1 + ‖z‖) < 1 / (2 * M) :=
+    (Real.log_lt_iff_lt_exp (by positivity)).mpr hexp
+  have hprod : 2 * M * Real.log (1 + ‖z‖) < 1 := by
+    calc 2 * M * Real.log (1 + ‖z‖)
+        < 2 * M * (1 / (2 * M)) := mul_lt_mul_of_pos_left hlog (by positivity)
+      _ = 1 := by field_simp [hM.ne']
+  have hre := hf.real_deriv_fst_sub_norm_deriv_snd_ge hz1
+  exact lt_of_lt_of_le (by linarith) (Complex.re_le_norm (deriv h z))
+
+/-- **Topological boundary distance lower bound**: For all `f = h + \overline{g} ∈ 𝒫⁰_ℋ(M)` and
+all `0 < M`, the true Euclidean distance to `frontier (f '' 𝔻)` still satisfies
+`1 + 2M(1 - 2 log 2) ≤ topologicalBoundaryDistAtZero (harmonicMap h g)`. -/
+theorem IsClassPM.topologicalBoundaryDistAtZero_ge {M : ℝ} {h g : ℂ → ℂ}
+    (hf : IsClassPM M h g) :
+    1 + 2 * M * (1 - 2 * Real.log 2) ≤ topologicalBoundaryDistAtZero (harmonicMap h g) := by
+  have hM := hf.pos
+  let f := harmonicMap h g
+  have hne_img : (f '' ball (0 : ℂ) 1).Nonempty := ⟨f 0, 0, mem_ball_self zero_lt_one, rfl⟩
+  have hbdd_img : Bornology.IsBounded (f '' ball (0 : ℂ) 1) := by
+    have hsub : f '' ball (0 : ℂ) 1 ⊆ closedBall (0 : ℂ) (1 + 2 * M) := by
+      intro w hw
+      obtain ⟨z, hz, rfl⟩ := hw
+      rw [mem_closedBall_zero_iff]
+      have hz0 : 0 ≤ ‖z‖ := norm_nonneg z
+      have hz1 : ‖z‖ < 1 := mem_ball_zero_iff.mp hz
+      have hnorm_le := hf.norm_harmonicMap_le hz
+      have hsum_eq : ‖z‖ + ∑' k : ℕ, 2 * M / (((k : ℝ) + 2) * ((k : ℝ) + 1)) * ‖z‖ ^ (k + 2) =
+          ‖z‖ + 2 * M * (‖z‖ + (1 - ‖z‖) * Real.log (1 - ‖z‖)) := by
+        have hts := tsum_pow_div_mul_pred_ge_two hz0 hz1
+        have heq : (∑' k : ℕ, 2 * M / (((k : ℝ) + 2) * ((k : ℝ) + 1)) * ‖z‖ ^ (k + 2)) =
+            (2 * M) * ∑' k : ℕ, ‖z‖ ^ (k + 2) / (((k + 2 : ℝ)) * ((k + 1 : ℝ))) := by
+          rw [← tsum_mul_left]; congr 1; ext k; ring
+        rw [heq, hts]
+      have hlog_le : (1 - ‖z‖) * Real.log (1 - ‖z‖) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (by linarith) (Real.log_nonpos (by linarith) (by linarith))
+      nlinarith
+    exact isBounded_closedBall.subset hsub
+  have hne_fr : (frontier (f '' ball (0 : ℂ) 1)).Nonempty :=
+    frontier_nonempty_of_isBounded hne_img hbdd_img
+  rw [topologicalBoundaryDistAtZero_def]
+  refine (Metric.le_infDist hne_fr).mpr fun w hw ↦ ?_
+  rw [dist_comm, Complex.dist_eq, hf.1.harmonicMap_zero, sub_zero]
+  obtain ⟨u, hu_mem, hu_tend⟩ := mem_closure_iff_seq_limit.mp hw.1
+  choose z hz_ball hfz using hu_mem
+  obtain ⟨z₀, hz₀_cb, sub, hsub_mono, hsub_tend⟩ :=
+    (isCompact_closedBall (0 : ℂ) 1).tendsto_subseq fun n ↦ ball_subset_closedBall (hz_ball n)
+  let r₀ : ℝ := min 1 (Real.exp (1 / (2 * M)) - 1)
+  have hr₀_pos : 0 < r₀ :=
+    lt_min zero_lt_one (sub_pos.mpr (Real.one_lt_exp_iff.mpr (by positivity)))
+  have hf_cont : ContinuousOn f (ball (0 : ℂ) 1) :=
+    hf.1.1.1.continuousOn.add (Complex.continuous_conj.comp_continuousOn hf.1.1.2.1.continuousOn)
+  have hr₀_le : r₀ ≤ ‖z₀‖ := by
+    by_contra! hlt
+    have hz₀_r₀ : z₀ ∈ ball (0 : ℂ) r₀ := mem_ball_zero_iff.mpr hlt
+    have hz₀_1 : z₀ ∈ ball (0 : ℂ) 1 := mem_ball_zero_iff.mpr (hlt.trans_le (min_le_left _ _))
+    have hf_lim : Tendsto (fun k ↦ f (z (sub k))) atTop (𝓝 (f z₀)) :=
+      (hf_cont z₀ hz₀_1).tendsto.comp
+        (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hsub_tend
+          (Eventually.of_forall fun k ↦ hz_ball (sub k)))
+    have hu_lim : Tendsto (fun k ↦ f (z (sub k))) atTop (𝓝 w) := by
+      convert hu_tend.comp hsub_mono.tendsto_atTop using 1
+      ext k
+      exact hfz (sub k)
+    have hw_eq : w = f z₀ := tendsto_nhds_unique hu_lim hf_lim
+    have hjac := hf.norm_deriv_snd_lt_norm_deriv_fst hz₀_r₀
+    have hint := harmonicMap_mem_interior_of_norm_deriv_lt hf.1.1.1 hf.1.1.2.1 hz₀_1 hjac
+    exact hw.2 (hw_eq ▸ hint)
+  let L_fun : ℝ → ℝ := fun r ↦ r + 2 * M * (r - (1 + r) * Real.log (1 + r))
+  have hL_anti : AntitoneOn L_fun (Icc r₀ 1) := by
+    have hL_deriv : ∀ r ∈ Icc r₀ 1, HasDerivAt L_fun (1 - 2 * M * Real.log (1 + r)) r := by
+      intro r hr
+      have h1r : 0 < 1 + r := by linarith [hr.1]
+      have hlin : HasDerivAt (fun s : ℝ ↦ 1 + s) 1 r := by
+        simpa using (hasDerivAt_id r).const_add 1
+      have hlog := (Real.hasDerivAt_log h1r.ne').comp r hlin
+      have hprod := hlin.mul hlog
+      refine ((hasDerivAt_id r).add (((hasDerivAt_id r).sub hprod).const_mul (2 * M))).congr_deriv
+        ?_
+      simp only [Function.comp_apply]
+      field_simp [h1r.ne']
+      ring
+    refine antitoneOn_of_deriv_nonpos (convex_Icc r₀ 1)
+      (fun r hr ↦ (hL_deriv r hr).continuousAt.continuousWithinAt)
+      (fun r hr ↦ (hL_deriv r (interior_subset hr)).differentiableAt.differentiableWithinAt)
+      (fun r hr ↦ ?_)
+    rw [interior_Icc] at hr
+    rw [(hL_deriv r ⟨hr.1.le, hr.2.le⟩).deriv]
+    have hr₀_lt1 : r₀ < 1 := hr.1.trans hr.2
+    have hr₀_eq : r₀ = Real.exp (1 / (2 * M)) - 1 := by
+      rcases min_cases 1 (Real.exp (1 / (2 * M)) - 1) with ⟨hmin, _⟩ | ⟨hmin, _⟩
+      · dsimp only [r₀] at hr₀_lt1
+        exact absurd (hmin ▸ hr₀_lt1) (lt_irrefl 1)
+      · exact hmin
+    have hexp_le : Real.exp (1 / (2 * M)) ≤ 1 + r := by linarith [hr.1]
+    have hlog_ge : 1 / (2 * M) ≤ Real.log (1 + r) :=
+      (Real.le_log_iff_exp_le (by linarith [hr.1])).mpr hexp_le
+    have hmul_ge : 1 ≤ 2 * M * Real.log (1 + r) := by
+      calc (1 : ℝ) = 2 * M * (1 / (2 * M)) := by field_simp [hM.ne']
+        _ ≤ 2 * M * Real.log (1 + r) := mul_le_mul_of_nonneg_left hlog_ge (by positivity)
+    linarith
+  have hz₀_le1 : ‖z₀‖ ≤ 1 := mem_closedBall_zero_iff.mp hz₀_cb
+  rcases hz₀_le1.eq_or_lt with hz₀_eq1 | hz₀_lt1
+  · have hnorm_tend : Tendsto (fun k ↦ ‖z (sub k)‖) atTop (nhdsWithin 1 (Iio 1)) := by
+      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+        (hz₀_eq1 ▸ hsub_tend.norm) (Eventually.of_forall fun k ↦ ?_)
+      exact mem_ball_zero_iff.mp (hz_ball (sub k))
+    have hL_tend : Tendsto (fun k ↦ L_fun ‖z (sub k)‖) atTop
+        (𝓝 (1 + 2 * M * (1 - 2 * Real.log 2))) :=
+      (tendsto_radial_lower_PM M).comp hnorm_tend
+    have hnorm_f_tend : Tendsto (fun k ↦ ‖f (z (sub k))‖) atTop (𝓝 ‖w‖) := by
+      convert (hu_tend.comp hsub_mono.tendsto_atTop).norm using 1
+      ext k
+      simp only [Function.comp_apply, hfz (sub k)]
+    refine le_of_tendsto_of_tendsto hL_tend hnorm_f_tend (Eventually.of_forall fun k ↦ ?_)
+    exact hf.radial_lower_le_norm_harmonicMap (hz_ball (sub k))
+  · have hz₀_1 : z₀ ∈ ball (0 : ℂ) 1 := mem_ball_zero_iff.mpr hz₀_lt1
+    have hf_lim : Tendsto (fun k ↦ f (z (sub k))) atTop (𝓝 (f z₀)) :=
+      (hf_cont z₀ hz₀_1).tendsto.comp
+        (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hsub_tend
+          (Eventually.of_forall fun k ↦ hz_ball (sub k)))
+    have hu_lim : Tendsto (fun k ↦ f (z (sub k))) atTop (𝓝 w) := by
+      convert hu_tend.comp hsub_mono.tendsto_atTop using 1
+      ext k
+      exact hfz (sub k)
+    have hw_eq : w = f z₀ := tendsto_nhds_unique hu_lim hf_lim
+    have hL1_le : 1 + 2 * M * (1 - 2 * Real.log 2) ≤ L_fun ‖z₀‖ := by
+      have hL1_eq : L_fun 1 = 1 + 2 * M * (1 - 2 * Real.log 2) := by
+        simp only [L_fun]
+        norm_num
+      rw [← hL1_eq]
+      exact hL_anti ⟨hr₀_le, hz₀_lt1.le⟩ ⟨min_le_left _ _, le_rfl⟩ hz₀_lt1.le
+    exact hL1_le.trans (hw_eq ▸ hf.radial_lower_le_norm_harmonicMap hz₀_1)
+
 end GrowthAndBoundaryDistPM
 
 /-! ### Sharp Refined Bohr–Rogosinski Inequality for $\mathcal{P}^0_{\mathcal{H}}(M)$
-(Theorem 2.2 / `\label{th-2.2}`) -/
+(Theorem 2.2) -/
 
 section MainTheoremPM
 
 /-- The radial majorant $G_M(r) = r + 2M(r + (1 - r)\log(1 - r))$ in Theorem 2.2. -/
-noncomputable def upperBoundPM (M r : ℝ) : ℝ :=
+@[expose] noncomputable def upperBoundPM (M r : ℝ) : ℝ :=
   r + 2 * M * (r + (1 - r) * Real.log (1 - r))
 
 /-- Definitional expansion of `upperBoundPM`. -/
@@ -542,7 +755,7 @@ theorem upperBoundPM_def (M r : ℝ) :
 
 /-- Corrected finite-sum coefficient bound $\Phi^N_{M, t}(r)$ accounting for
 $(|a_1| + |b_1|)^2 = 1$ at $n = 1$ for $f \in \mathcal{H}_0$. -/
-noncomputable def correctedPhiPM (M : ℝ) (N t : ℕ) (r : ℝ) : ℝ :=
+@[expose] noncomputable def correctedPhiPM (M : ℝ) (N t : ℕ) (r : ℝ) : ℝ :=
   if t = 0 then 0
   else (r ^ N / (1 - r)) *
     (1 + 4 * M ^ 2 * ∑ n ∈ Finset.Icc 2 t, 1 / ((n : ℝ) ^ 2 * ((n : ℝ) - 1) ^ 2))
@@ -556,7 +769,7 @@ theorem correctedPhiPM_def (M : ℝ) (N t : ℕ) (r : ℝ) :
   rfl
 
 /-- Dilogarithmic tail majorant $G_{2, t}(r)$ in Theorem 2.2. -/
-noncomputable def G2PM (t : ℕ) (r : ℝ) : ℝ :=
+@[expose] noncomputable def G2PM (t : ℕ) (r : ℝ) : ℝ :=
   (r ^ 2 + 1) * realDilog (r ^ 2) + 2 * (r ^ 2 - 1) * Real.log (1 - r ^ 2) - 3 * r ^ 2 -
     ∑ n ∈ Finset.Icc 2 t, r ^ (2 * n) / ((n : ℝ) ^ 2 * ((n : ℝ) - 1) ^ 2)
 
@@ -569,7 +782,7 @@ theorem G2PM_def (t : ℕ) (r : ℝ) :
 
 /-- The determining function $\Phi^{N, m, M}_{2, \mu, \lambda, t}(r)$ in Theorem 2.2,
 with the corrected $n = 1$ summand in `correctedPhiPM`. -/
-noncomputable def phiPM (N m : ℕ) (M μ lam : ℝ) (t : ℕ) (r : ℝ) : ℝ :=
+@[expose] noncomputable def phiPM (N m : ℕ) (M μ lam : ℝ) (t : ℕ) (r : ℝ) : ℝ :=
   (upperBoundPM M r) ^ m
     + 2 * M * (r + (1 - r) * Real.log (1 - r) -
         ∑ n ∈ Finset.Icc 2 (N - 1), r ^ n / ((n : ℝ) * ((n : ℝ) - 1)))
@@ -1051,10 +1264,10 @@ theorem bohrRadiusPM_spec {N m : ℕ} (hN : 2 ≤ N) (hm : 1 ≤ m)
       phiPM N m M μ lam t (bohrRadiusPM N m M μ lam t) = 0 :=
   Classical.epsilon_spec (existsUnique_bohrRadiusPM hN hm hM hM_upper hμ hlam t).exists
 
-/-- **Theorem 2.2** (`\label{th-2.2}`, repaired target-domain distance and $n = 1$ summand):
+/-- **Theorem 2.2** (radial liminf version, with repaired $n = 1$ summand):
 For $f = h + \overline{g} \in \mathcal{P}^0_{\mathcal{H}}(M)$ with
 $0 < M < \frac{1}{2(\log 4 - 1)}$, $\mu, \lambda \ge 0$, $1 \le m$, and $5 \le N$, we have
-$$S^f_{\mu, \lambda, m, N}(z, r) \le d(f(0), \partial f(\mathbb{D}))$$
+$$S^f_{\mu, \lambda, m, N}(z, r) \le \liminf_{s \to 1^-} \inf_{|\zeta| = s} |f(\zeta) - f(0)|$$
 for all $|z| = r \le R^{m, N, t}_{2, \mu, \lambda}(M)$. -/
 theorem refinedBohrRogosinskiSum_le_of_isClassPM
     {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) (hμ : 0 ≤ μ) (hlam : 0 ≤ lam)
@@ -1070,6 +1283,28 @@ theorem refinedBohrRogosinskiSum_le_of_isClassPM
   have hdom := hf.refinedBohrRogosinskiSum_sub_le_phiPM
     (m := m) hμ hlam (by omega : 3 ≤ N) hz hr0 hr1
   have hdist := hf.boundaryDistAtZero_ge
+  linarith
+
+/-- **Theorem 2.2** (topological Euclidean boundary distance version): For every
+$f = h + \overline{g} \in \mathcal{P}^0_{\mathcal{H}}(M)$ with
+$0 < M < \frac{1}{2(\log 4 - 1)}$, $\mu, \lambda \ge 0$, $1 \le m$, and $5 \le N$, we also have
+$$S^f_{\mu, \lambda, m, N}(z, r) \le \mathrm{dist}(f(0), \partial f(\mathbb{D}))$$
+for all $|z| = r \le R^{m, N, t}_{2, \mu, \lambda}(M)$. -/
+theorem refinedBohrRogosinskiSum_le_of_isClassPM_topological
+    {M μ lam : ℝ} (hM_upper : M < 1 / (2 * (Real.log 4 - 1))) (hμ : 0 ≤ μ) (hlam : 0 ≤ lam)
+    {m N : ℕ} (hm : 1 ≤ m) (hN : 5 ≤ N) {h g : ℂ → ℂ} (hf : IsClassPM M h g)
+    {z : ℂ} {r : ℝ} (hz : z ∈ sphere (0 : ℂ) r) (hr0 : 0 ≤ r)
+    (hrR : r ≤ bohrRadiusPM N m M μ lam ((N - 1) / 2)) :
+    refinedBohrRogosinskiSum h g μ lam m N z r ≤
+      topologicalBoundaryDistAtZero (harmonicMap h g) := by
+  set t : ℕ := (N - 1) / 2
+  obtain ⟨hR_Ioo, hR_eq⟩ := bohrRadiusPM_spec (by omega : 2 ≤ N) hm hf.pos hM_upper hμ hlam t
+  have hr1 : r < 1 := hrR.trans_lt hR_Ioo.2
+  have hle0 := (nonpos_and_pos_of_strictMono_root
+    (strictMonoOn_phiPM (by omega : 2 ≤ N) hm hf.pos hμ hlam t) hR_Ioo hR_eq).1 r ⟨hr0, hrR⟩
+  have hdom := hf.refinedBohrRogosinskiSum_sub_le_phiPM
+    (m := m) hμ hlam (by omega : 3 ≤ N) hz hr0 hr1
+  have hdist := hf.topologicalBoundaryDistAtZero_ge
   linarith
 
 end MainTheoremPM

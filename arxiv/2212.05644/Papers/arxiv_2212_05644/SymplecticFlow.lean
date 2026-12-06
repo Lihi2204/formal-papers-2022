@@ -30,7 +30,7 @@ import TauCeti.Geometry.Symplectic.Hamiltonian.Standard
 
 Formalization of the Euclidean phase-space Hamiltonian vector field, non-Hamiltonian disordered
 phase-space vector field, general variational ODE, and global symplectic linearized FPUT flow
-(`α = 0`) from Section 5 (`\label{sec5}`, lines 554–570) of Zulkarnain, H. Susanto, and
+(`α = 0`) from Section 5 (`lines 554–570`) of Zulkarnain, H. Susanto, and
 C. G. Antonopoulos, *Energy-recurrence Breakdown and Chaos in Disordered Fermi-Pasta-Ulam-Tsingou
 Lattices* (`arXiv:2212.05644v1`).
 
@@ -59,11 +59,11 @@ Lattices* (`arXiv:2212.05644v1`).
 
 ## Source correspondence
 
-* `fput_csf_arXiv.tex`, Section 5 (`\label{sec5}`, lines 554–570):
-  * Phase-space Hamiltonian dynamics and `\eqref{varnonlin}` phase flow: `fputPhaseH`,
+* `fput_csf_arXiv.tex`, Section 5 (`lines 554–570`):
+  * Phase-space Hamiltonian dynamics and Eq. (11) phase flow: `fputPhaseH`,
     `hamiltonianVectorField_fputPhaseH`, `isIntegralCurve_fputPhaseH_iff`,
     `nonlinDisorderPhaseVF`, `isIntegralCurve_nonlinDisorderPhaseVF_iff`.
-  * Variational ODE `\eqref{wode}` and linearized symplectic tangent dynamics: `IsVariationalSol`,
+  * Variational ODE (Eq. (27)) and linearized symplectic tangent dynamics: `IsVariationalSol`,
     `fputLinearFlow`, `fputLinearFlow_preserves_symplectic`,
     `fputLinearFlow_variational_isVariationalSol`, `fputPhaseH_zero_const_of_isVariationalSol`.
 

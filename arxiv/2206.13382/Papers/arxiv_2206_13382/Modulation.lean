@@ -83,8 +83,8 @@ theorem psOfdmSymbol_def (P : DDSystemParams) (u : ℝ → ℝ) (X : Fin P.M →
     psOfdmSymbol P u X m =
       fun t : ℝ ↦ ∑ n : Fin P.N,
         X m n * Complex.exp (2 * Real.pi * Complex.I * (((n : ℝ) * t) / ((P.N : ℝ) * P.T))) *
-          (u t : ℂ) := by
-  unfold psOfdmSymbol; rfl
+          (u t : ℂ) :=
+  by rfl
 
 @[simp]
 theorem psOfdmSymbol_apply (P : DDSystemParams) (u : ℝ → ℝ) (X : Fin P.M → Fin P.N → ℂ)
@@ -92,8 +92,8 @@ theorem psOfdmSymbol_apply (P : DDSystemParams) (u : ℝ → ℝ) (X : Fin P.M �
     psOfdmSymbol P u X m t =
       ∑ n : Fin P.N,
         X m n * Complex.exp (2 * Real.pi * Complex.I * (((n : ℝ) * t) / ((P.N : ℝ) * P.T))) *
-          (u t : ℂ) := by
-  unfold psOfdmSymbol; rfl
+          (u t : ℂ) :=
+  by rfl
 
 /-- ODDM transmit waveform `x(t)` formed by staggering `M` PS-OFDM symbols at interval `T / M`
 (Section II-C, eq. (3)). -/
@@ -108,8 +108,8 @@ theorem oddmWaveform_def (P : DDSystemParams) (u : ℝ → ℝ) (X : Fin P.M →
       fun t : ℝ ↦ ∑ m : Fin P.M, ∑ n : Fin P.N,
         X m n * (u (t - (m : ℝ) * P.delayRes) : ℂ) *
           Complex.exp (2 * Real.pi * Complex.I *
-            (((n : ℝ) * (t - (m : ℝ) * P.delayRes)) / ((P.N : ℝ) * P.T))) := by
-  unfold oddmWaveform; rfl
+            (((n : ℝ) * (t - (m : ℝ) * P.delayRes)) / ((P.N : ℝ) * P.T))) :=
+  by rfl
 
 @[simp]
 theorem oddmWaveform_apply (P : DDSystemParams) (u : ℝ → ℝ) (X : Fin P.M → Fin P.N → ℂ)
@@ -118,8 +118,8 @@ theorem oddmWaveform_apply (P : DDSystemParams) (u : ℝ → ℝ) (X : Fin P.M �
       ∑ m : Fin P.M, ∑ n : Fin P.N,
         X m n * (u (t - (m : ℝ) * P.delayRes) : ℂ) *
           Complex.exp (2 * Real.pi * Complex.I *
-            (((n : ℝ) * (t - (m : ℝ) * P.delayRes)) / ((P.N : ℝ) * P.T))) := by
-  unfold oddmWaveform; rfl
+            (((n : ℝ) * (t - (m : ℝ) * P.delayRes)) / ((P.N : ℝ) * P.T))) :=
+  by rfl
 
 /-- Decomposition of the ODDM waveform `x(t)` as the sum of `M` staggered PS-OFDM symbols
 `\tilde x_m(t - m T / M)` (Section II-C, eq. (3)). -/
@@ -127,7 +127,7 @@ theorem oddmWaveform_eq_sum_psOfdmSymbol (P : DDSystemParams) (u : ℝ → ℝ)
     (X : Fin P.M → Fin P.N → ℂ) (t : ℝ) :
     oddmWaveform P u X t =
       ∑ m : Fin P.M, psOfdmSymbol P u X m (t - (m : ℝ) * P.delayRes) := by
-  rw [oddmWaveform_apply]
+  rw [oddmWaveform_apply P]
   refine Finset.sum_congr rfl fun m _ ↦ ?_
   rw [psOfdmSymbol_apply]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
@@ -175,8 +175,8 @@ theorem cpOddmWaveform_def (P : DDSystemParams) (ucp : ℝ → ℝ) (X : Fin P.M
       fun t : ℝ ↦ ∑ m : Fin P.M, ∑ n : Fin P.N,
         X m n * (ucp (t - (m : ℝ) * P.delayRes) : ℂ) *
           Complex.exp (2 * Real.pi * Complex.I *
-            (((n : ℝ) * (t - (m : ℝ) * P.delayRes)) / ((P.N : ℝ) * P.T))) := by
-  unfold cpOddmWaveform; rfl
+            (((n : ℝ) * (t - (m : ℝ) * P.delayRes)) / ((P.N : ℝ) * P.T))) :=
+  by rfl
 
 @[simp]
 theorem cpOddmWaveform_apply (P : DDSystemParams) (ucp : ℝ → ℝ) (X : Fin P.M → Fin P.N → ℂ)
@@ -185,15 +185,15 @@ theorem cpOddmWaveform_apply (P : DDSystemParams) (ucp : ℝ → ℝ) (X : Fin P
       ∑ m : Fin P.M, ∑ n : Fin P.N,
         X m n * (ucp (t - (m : ℝ) * P.delayRes) : ℂ) *
           Complex.exp (2 * Real.pi * Complex.I *
-            (((n : ℝ) * (t - (m : ℝ) * P.delayRes)) / ((P.N : ℝ) * P.T))) := by
-  unfold cpOddmWaveform; rfl
+            (((n : ℝ) * (t - (m : ℝ) * P.delayRes)) / ((P.N : ℝ) * P.T))) :=
+  by rfl
 
 /-- Decomposition of `x_{cp}(t)` into staggered PS-OFDM symbols shaped by `u_{cp}(t)`. -/
 theorem cpOddmWaveform_eq_sum_psOfdmSymbol (P : DDSystemParams) (ucp : ℝ → ℝ)
     (X : Fin P.M → Fin P.N → ℂ) (t : ℝ) :
     cpOddmWaveform P ucp X t =
       ∑ m : Fin P.M, psOfdmSymbol P ucp X m (t - (m : ℝ) * P.delayRes) := by
-  rw [cpOddmWaveform_apply]
+  rw [cpOddmWaveform_apply P]
   refine Finset.sum_congr rfl fun m _ ↦ ?_
   rw [psOfdmSymbol_apply]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
@@ -352,15 +352,15 @@ theorem discreteFilteredWaveform_def (P : DDSystemParams) (a : ℝ → ℝ)
     (X : Fin P.M → Fin P.N → ℂ) :
     discreteFilteredWaveform P a X =
       fun t : ℝ ↦
-        ∑ k : Fin (P.M * P.N), oddmDigitalSeq P X k * (a (t - (k : ℝ) * P.delayRes) : ℂ) := by
-  unfold discreteFilteredWaveform; rfl
+        ∑ k : Fin (P.M * P.N), oddmDigitalSeq P X k * (a (t - (k : ℝ) * P.delayRes) : ℂ) :=
+  by rfl
 
 @[simp]
 theorem discreteFilteredWaveform_apply (P : DDSystemParams) (a : ℝ → ℝ)
     (X : Fin P.M → Fin P.N → ℂ) (t : ℝ) :
     discreteFilteredWaveform P a X t =
-      ∑ k : Fin (P.M * P.N), oddmDigitalSeq P X k * (a (t - (k : ℝ) * P.delayRes) : ℂ) := by
-  unfold discreteFilteredWaveform; rfl
+      ∑ k : Fin (P.M * P.N), oddmDigitalSeq P X k * (a (t - (k : ℝ) * P.delayRes) : ℂ) :=
+  by rfl
 
 /-- Decomposition of `discreteFilteredWaveform` over delay index `m : Fin M` and frame index
 `nDot ∈ range N` (Section IV). -/

@@ -63,8 +63,7 @@ def IsGpackSet (G : SimpleGraph V) (ℱ : Finset (Σ u v : V, G.Walk u v)) : Pro
 theorem isGpackSet_def (G : SimpleGraph V) (ℱ : Finset (Σ u v : V, G.Walk u v)) :
     IsGpackSet G ℱ ↔ G.IsGeodesicPacking (ℱ : Set _) ∧ ℱ.card = G.geodesicPackingNum := Iff.rfl
 
-/-- Characterization of `IsGpackSet` for rewriting with `simp`. -/
-@[simp]
+/-- Characterization of `IsGpackSet`. -/
 theorem isGpackSet_iff (G : SimpleGraph V) (ℱ : Finset (Σ u v : V, G.Walk u v)) :
     IsGpackSet G ℱ ↔ G.IsGeodesicPacking (ℱ : Set _) ∧ ℱ.card = G.geodesicPackingNum := Iff.rfl
 
@@ -78,8 +77,7 @@ theorem isGtSet_def (G : SimpleGraph V) (S : Finset V) :
     IsGtSet G S ↔ G.IsGeodesicTransversal (S : Set V) ∧ S.card = G.geodesicTransversalNum :=
   Iff.rfl
 
-/-- Characterization of `IsGtSet` for rewriting with `simp`. -/
-@[simp]
+/-- Characterization of `IsGtSet`. -/
 theorem isGtSet_iff (G : SimpleGraph V) (S : Finset V) :
     IsGtSet G S ↔ G.IsGeodesicTransversal (S : Set V) ∧ S.card = G.geodesicTransversalNum :=
   Iff.rfl

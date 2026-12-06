@@ -67,7 +67,7 @@ From `bare_jrnl_new_sample4.tex` (`arXiv:2201.08942v2`):
   `genFreeBuoyEOM_trajectory_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_08942
 
@@ -103,7 +103,7 @@ def systemMassMatrix {N : ℕ} (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3) ℝ)
   Matrix.fromBlocks (Matrix.fromBlocks (m • (1 : Matrix (Fin 3) (Fin 3) ℝ)) 0 0 J_s) 0 0 M_ee
 theorem systemMassMatrix_def {N : ℕ} (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3) ℝ)
     (M_ee : Matrix (Fin N) (Fin N) ℝ) : systemMassMatrix m J_s M_ee =
-      Matrix.fromBlocks (Matrix.fromBlocks (m • 1) 0 0 J_s) 0 0 M_ee := rfl
+      Matrix.fromBlocks (Matrix.fromBlocks (m • 1) 0 0 J_s) 0 0 M_ee  := by rfl
 @[simp, grind =] theorem systemMassMatrix_mulVec {N : ℕ} (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3) ℝ)
     (M_ee : Matrix (Fin N) (Fin N) ℝ) (v_sa ω_sa : Fin 3 → ℝ) (η_dot : Fin N → ℝ) :
     systemMassMatrix m J_s M_ee *ᵥ Sum.elim (Sum.elim v_sa ω_sa) η_dot =
@@ -129,7 +129,7 @@ def systemMassDerivMatrix {N : ℕ} (J_s_dot : Matrix (Fin 3) (Fin 3) ℝ) :
   Matrix.fromBlocks (Matrix.fromBlocks 0 0 0 J_s_dot) 0 0 0
 theorem systemMassDerivMatrix_def {N : ℕ} (J_s_dot : Matrix (Fin 3) (Fin 3) ℝ) :
     systemMassDerivMatrix (N := N) J_s_dot =
-      Matrix.fromBlocks (Matrix.fromBlocks 0 0 0 J_s_dot) 0 0 0 := rfl
+      Matrix.fromBlocks (Matrix.fromBlocks 0 0 0 J_s_dot) 0 0 0  := by rfl
 @[simp, grind =] theorem systemMassDerivMatrix_mulVec {N : ℕ} (J_s_dot : Matrix (Fin 3) (Fin 3) ℝ)
     (v_sa ω_sa : Fin 3 → ℝ) (η_dot : Fin N → ℝ) :
     systemMassDerivMatrix J_s_dot *ᵥ Sum.elim (Sum.elim v_sa ω_sa) η_dot =
@@ -145,7 +145,7 @@ def systemDampingMatrix {N : ℕ} (D_x D_ω : Matrix (Fin 3) (Fin 3) ℝ)
   Matrix.fromBlocks (Matrix.fromBlocks D_x 0 0 D_ω) 0 0 D_ee
 theorem systemDampingMatrix_def {N : ℕ} (D_x D_ω : Matrix (Fin 3) (Fin 3) ℝ)
     (D_ee : Matrix (Fin N) (Fin N) ℝ) : systemDampingMatrix D_x D_ω D_ee =
-      Matrix.fromBlocks (Matrix.fromBlocks D_x 0 0 D_ω) 0 0 D_ee := rfl
+      Matrix.fromBlocks (Matrix.fromBlocks D_x 0 0 D_ω) 0 0 D_ee  := by rfl
 @[simp, grind =] theorem systemDampingMatrix_mulVec {N : ℕ} (D_x D_ω : Matrix (Fin 3) (Fin 3) ℝ)
     (D_ee : Matrix (Fin N) (Fin N) ℝ) (v_sa ω_sa : Fin 3 → ℝ) (η_dot : Fin N → ℝ) :
     systemDampingMatrix D_x D_ω D_ee *ᵥ Sum.elim (Sum.elim v_sa ω_sa) η_dot =
@@ -160,7 +160,7 @@ def systemPotentialVec {N : ℕ} (m g : ℝ) (K_ee : Matrix (Fin N) (Fin N) ℝ)
   Sum.elim (Sum.elim ((m * g) • ![0, 0, 1]) (0 : Fin 3 → ℝ)) (K_ee *ᵥ η)
 theorem systemPotentialVec_def {N : ℕ} (m g : ℝ) (K_ee : Matrix (Fin N) (Fin N) ℝ)
     (η : Fin N → ℝ) : systemPotentialVec m g K_ee η =
-      Sum.elim (Sum.elim ((m * g) • ![0, 0, 1]) (0 : Fin 3 → ℝ)) (K_ee *ᵥ η) := rfl
+      Sum.elim (Sum.elim ((m * g) • ![0, 0, 1]) (0 : Fin 3 → ℝ)) (K_ee *ᵥ η)  := by rfl
 
 /-- Combined `(6 + N)` gravitational, rotational inertia-rate, and modal elastic vector
 $a = [m g \hat{e}_3^\mathsf{T}, (\dot{\mathcal{J}}_s \omega_{sa})^\mathsf{T},
@@ -172,7 +172,7 @@ def systemRestoringVec {N : ℕ} (m g : ℝ) (J_s_dot : Matrix (Fin 3) (Fin 3) �
 theorem systemRestoringVec_def {N : ℕ} (m g : ℝ) (J_s_dot : Matrix (Fin 3) (Fin 3) ℝ)
     (K_ee : Matrix (Fin N) (Fin N) ℝ) (ω_sa : Fin 3 → ℝ) (η : Fin N → ℝ) :
     systemRestoringVec m g J_s_dot K_ee ω_sa η =
-      Sum.elim (Sum.elim ((m * g) • ![0, 0, 1]) (J_s_dot *ᵥ ω_sa)) (K_ee *ᵥ η) := rfl
+      Sum.elim (Sum.elim ((m * g) • ![0, 0, 1]) (J_s_dot *ᵥ ω_sa)) (K_ee *ᵥ η)  := by rfl
 
 /-- Combining $\dot{M}\dot{x}$ with `systemPotentialVec` yields `systemRestoringVec`. -/
 theorem systemMassDerivMatrix_mulVec_add_systemPotentialVec {N : ℕ} (m g : ℝ)
@@ -247,7 +247,7 @@ noncomputable def euler321RateToBodyOmega (θ : Fin 3 → ℝ) : Matrix (Fin 3) 
     ![Real.cos (θ 1) * Real.cos (θ 2), -Real.sin (θ 2), 0]]
 theorem euler321RateToBodyOmega_def (θ : Fin 3 → ℝ) : euler321RateToBodyOmega θ =
     Matrix.of ![![-Real.sin (θ 1), 0, 1], ![Real.cos (θ 1) * Real.sin (θ 2), Real.cos (θ 2), 0],
-      ![Real.cos (θ 1) * Real.cos (θ 2), -Real.sin (θ 2), 0]] := rfl
+      ![Real.cos (θ 1) * Real.cos (θ 2), -Real.sin (θ 2), 0]]  := by rfl
 @[simp, grind =] theorem euler321RateToBodyOmega_apply (θ : Fin 3 → ℝ) (i j : Fin 3) :
     euler321RateToBodyOmega θ i j = match i, j with
       | 0, 0 => -Real.sin (θ 1) | 0, 2 => 1
@@ -267,7 +267,7 @@ theorem euler321RateToBodyOmegaDeriv_def (θ θ_dot : Fin 3 → ℝ) :
       ![θ_dot 1 * Real.sin (θ 1) * Real.sin (θ 2) - θ_dot 2 * Real.cos (θ 1) * Real.cos (θ 2),
         θ_dot 2 * Real.sin (θ 2), 0],
       ![θ_dot 1 * Real.sin (θ 1) * Real.cos (θ 2) + θ_dot 2 * Real.cos (θ 1) * Real.sin (θ 2),
-        θ_dot 2 * Real.cos (θ 2), 0]] := rfl
+        θ_dot 2 * Real.cos (θ 2), 0]]  := by rfl
 @[simp, grind =] theorem euler321RateToBodyOmegaDeriv_apply (θ θ_dot : Fin 3 → ℝ) (i j : Fin 3) :
     euler321RateToBodyOmegaDeriv θ θ_dot i j = match i, j with
       | 0, 0 => -(θ_dot 1 * Real.cos (θ 1)) | 1, 1 => -(θ_dot 2 * Real.sin (θ 2))
@@ -389,7 +389,7 @@ noncomputable def genVelBlockMap (N : ℕ) (θ : Fin 3 → ℝ) :
     Matrix (GeneralizedCoordIdx N) (GeneralizedCoordIdx N) ℝ :=
   Matrix.fromBlocks (Matrix.fromBlocks 1 0 0 (euler321RateToBodyOmega θ)) 0 0 1
 theorem genVelBlockMap_def (N : ℕ) (θ : Fin 3 → ℝ) : genVelBlockMap N θ =
-    Matrix.fromBlocks (Matrix.fromBlocks 1 0 0 (euler321RateToBodyOmega θ)) 0 0 1 := rfl
+    Matrix.fromBlocks (Matrix.fromBlocks 1 0 0 (euler321RateToBodyOmega θ)) 0 0 1  := by rfl
 @[simp, grind =] theorem genVelBlockMap_mulVec (N : ℕ) (θ v_sa θ_dot : Fin 3 → ℝ)
     (η_dot : Fin N → ℝ) : genVelBlockMap N θ *ᵥ Sum.elim (Sum.elim v_sa θ_dot) η_dot =
       Sum.elim (Sum.elim v_sa (euler321RateToBodyOmega θ *ᵥ θ_dot)) η_dot := by
@@ -418,7 +418,8 @@ noncomputable def genVelBlockMapDeriv (N : ℕ) (θ θ_dot : Fin 3 → ℝ) :
     Matrix (GeneralizedCoordIdx N) (GeneralizedCoordIdx N) ℝ :=
   Matrix.fromBlocks (Matrix.fromBlocks 0 0 0 (euler321RateToBodyOmegaDeriv θ θ_dot)) 0 0 0
 theorem genVelBlockMapDeriv_def (N : ℕ) (θ θ_dot : Fin 3 → ℝ) : genVelBlockMapDeriv N θ θ_dot =
-    Matrix.fromBlocks (Matrix.fromBlocks 0 0 0 (euler321RateToBodyOmegaDeriv θ θ_dot)) 0 0 0 := rfl
+    Matrix.fromBlocks (Matrix.fromBlocks 0 0 0 (euler321RateToBodyOmegaDeriv θ θ_dot)) 0 0 0  :=
+  by rfl
 @[simp, grind =] theorem genVelBlockMapDeriv_mulVec (N : ℕ) (θ θ_dot v_sa θ_dot' : Fin 3 → ℝ)
     (η_dot : Fin N → ℝ) : genVelBlockMapDeriv N θ θ_dot *ᵥ Sum.elim (Sum.elim v_sa θ_dot') η_dot =
       Sum.elim (Sum.elim (0 : Fin 3 → ℝ) (euler321RateToBodyOmegaDeriv θ θ_dot *ᵥ θ_dot'))
@@ -463,7 +464,7 @@ noncomputable def genMassMatrix {N : ℕ} (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3
   (genVelBlockMap N θ)ᵀ * systemMassMatrix m J_s M_ee * genVelBlockMap N θ
 theorem genMassMatrix_def {N : ℕ} (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3) ℝ)
     (M_ee : Matrix (Fin N) (Fin N) ℝ) (θ : Fin 3 → ℝ) : genMassMatrix m J_s M_ee θ =
-      (genVelBlockMap N θ)ᵀ * systemMassMatrix m J_s M_ee * genVelBlockMap N θ := rfl
+      (genVelBlockMap N θ)ᵀ * systemMassMatrix m J_s M_ee * genVelBlockMap N θ  := by rfl
 
 /-- Explicit block-diagonal decomposition of `genMassMatrix`. -/
 theorem genMassMatrix_eq_fromBlocks {N : ℕ} (m : ℝ) (J_s : Matrix (Fin 3) (Fin 3) ℝ)
@@ -519,7 +520,7 @@ theorem genBiasVec_def {N : ℕ} (m g : ℝ) (J_s J_s_dot D_x D_ω : Matrix (Fin
             (genVelBlockMapDeriv N θ (fun i ↦ q_dot (Sum.inl (Sum.inr i))) *ᵥ q_dot) +
           systemDampingMatrix D_x D_ω D_ee *ᵥ (genVelBlockMap N θ *ᵥ q_dot) +
           systemRestoringVec m g J_s_dot K_ee
-            (euler321RateToBodyOmega θ *ᵥ fun i ↦ q_dot (Sum.inl (Sum.inr i))) η) := rfl
+            (euler321RateToBodyOmega θ *ᵥ fun i ↦ q_dot (Sum.inl (Sum.inr i))) η)  := by rfl
 
 /-- Non-rotating / heave-only specialization of `genBiasVec` when $\dot{\theta} = 0$. -/
 theorem genBiasVec_of_zero_euler_rate {N : ℕ} (m g : ℝ)
@@ -530,7 +531,7 @@ theorem genBiasVec_of_zero_euler_rate {N : ℕ} (m g : ℝ)
       Sum.elim (Sum.elim (D_x *ᵥ v_sa + (m * g) • ![0, 0, 1]) (0 : Fin 3 → ℝ))
         (D_ee *ᵥ η_dot + K_ee *ᵥ η) := by
   have hθ0 : (fun i ↦ (Sum.elim (Sum.elim v_sa (0 : Fin 3 → ℝ)) η_dot :
-      GeneralizedCoordIdx N → ℝ) (Sum.inl (Sum.inr i))) = 0 := rfl
+      GeneralizedCoordIdx N → ℝ) (Sum.inl (Sum.inr i))) = 0  := by rfl
   rw [genBiasVec_def, hθ0, genVelBlockMapDeriv_zero_rate, Matrix.zero_mulVec, Matrix.mulVec_zero,
     zero_add, genVelBlockMap_mulVec, Matrix.mulVec_zero, systemDampingMatrix_mulVec,
     Matrix.mulVec_zero, systemRestoringVec_def, Matrix.mulVec_zero, sum_elim_add, sum_elim_add,
@@ -634,5 +635,10 @@ theorem genFreeBuoyEOM_trajectory_iff {N : ℕ} (m g : ℝ)
     hxdot, hxddot, quasiVelocityEOM_iff_decoupled]
 
 end GeneralizedFreeBuoyEOM
+
+attribute [nolint defsWithUnderscore]
+  systemMassMatrix systemMassDerivMatrix systemDampingMatrix systemPotentialVec
+  systemRestoringVec euler321RateToBodyOmega euler321RateToBodyOmegaDeriv
+  genVelBlockMap genVelBlockMapDeriv genMassMatrix genBiasVec
 
 end Papers.arxiv_2201_08942

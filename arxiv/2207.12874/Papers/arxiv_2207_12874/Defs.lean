@@ -23,16 +23,18 @@ import Mathlib.Combinatorics.SimpleGraph.Clique
 This module introduces the basic combinatorial definitions, bipartite graph operations, Ramsey
 predicates, induced bipartite subgraphs, and induced edge-size sets used to formalize Eoin Long
 and Laurențiu Ploscaru's bipartite Erdős–McKay theorem
-(`main.tex`, `arXiv:2207.12874v2`), reusing
-`SimpleGraph.bipartiteCompl` from `PaperLib.Combinatorics.BipartiteRamsey.Defs`.
+(`main.tex`, `arXiv:2207.12874v2`), defining `bipartiteCompl` locally in terms of
+`completeBipartiteGraph`.
 
 ## Main declarations
 
+- **Bipartite complement**: `Papers.arxiv_2207_12874.bipartiteCompl`, `bipartiteCompl_adj`,
+  `bipartiteCompl_adj_inl_inr`, `bipartiteCompl_le`, `bipartiteCompl_bipartiteCompl_eq_inf`.
 - **Homogeneous number**: `Papers.arxiv_2207_12874.homNum`, `homNum_def`, `homNum_compl`,
   `isClique_card_le_homNum`, `isIndepSet_card_le_homNum`, `exists_isClique_or_isIndepSet_homNum`.
-- **Bipartite complement and swap**: `bipartiteCompl_bipartiteCompl_eq_inf`, `bipartiteSwap`,
-  `bipartiteSwap_def`, `bipartiteSwap_adj`, `bipartiteSwap_le_completeBipartiteGraph`,
-  `bipartiteSwap_bipartiteSwap`, `bipartiteSwap_bipartiteCompl`, `bipartiteSwapIso`.
+- **Bipartite swap**: `bipartiteSwap`, `bipartiteSwap_def`, `bipartiteSwap_adj`,
+  `bipartiteSwap_le_completeBipartiteGraph`, `bipartiteSwap_bipartiteSwap`,
+  `bipartiteSwap_bipartiteCompl`, `bipartiteSwapIso`.
 - **Bipartite homogeneous-freeness and Ramsey condition**: `IsBipartiteHomoFree`,
   `isBipartiteHomoFree_def`, `isBipartiteHomoFree_iff`, `IsBipartiteHomoFree.mono`,
   `IsBipartiteHomoFree.bipartiteCompl`, `IsBipartiteHomoFree.bipartiteSwap`,
@@ -53,7 +55,7 @@ All references below are to Section 1 (Introduction) of
 - Definition of `$C$-bipartite-Ramsey`: `IsBipartiteHomoFree`, `IsBipartiteRamsey`.
 - Main theorem target set `{e(G[U]) : U ⊂ V(G)}`: `inducedEdgeSizes`.
 - Bipartite complement, part swap, and induced bipartite subgraph `G[U₁, U₂]`:
-  `SimpleGraph.bipartiteCompl`, `bipartiteSwap`, `bipartiteInduce`.
+  `bipartiteCompl`, `bipartiteSwap`, `bipartiteInduce`.
 
 ## Formalization notes
 
@@ -62,7 +64,9 @@ None.
 
 public section
 
-namespace SimpleGraph
+namespace Papers.arxiv_2207_12874
+
+open Finset SimpleGraph
 
 /-- The bipartite complement of `G` on `V₁ ⊕ V₂`: all cross-part edges of
 `completeBipartiteGraph V₁ V₂` not in `G`. -/
@@ -75,7 +79,6 @@ theorem bipartiteCompl_adj {V₁ V₂ : Type*} (G : SimpleGraph (V₁ ⊕ V₂))
     (bipartiteCompl G).Adj x y ↔ (completeBipartiteGraph V₁ V₂).Adj x y ∧ ¬ G.Adj x y :=
   Iff.rfl
 
-@[simp]
 theorem bipartiteCompl_adj_inl_inr {V₁ V₂ : Type*} (G : SimpleGraph (V₁ ⊕ V₂)) (u : V₁)
     (v : V₂) :
     (bipartiteCompl G).Adj (Sum.inl u) (Sum.inr v) ↔ ¬ G.Adj (Sum.inl u) (Sum.inr v) := by
@@ -84,12 +87,6 @@ theorem bipartiteCompl_adj_inl_inr {V₁ V₂ : Type*} (G : SimpleGraph (V₁ �
 theorem bipartiteCompl_le {V₁ V₂ : Type*} (G : SimpleGraph (V₁ ⊕ V₂)) :
     bipartiteCompl G ≤ completeBipartiteGraph V₁ V₂ :=
   fun _ _ h ↦ h.1
-
-end SimpleGraph
-
-namespace Papers.arxiv_2207_12874
-
-open Finset SimpleGraph
 
 /-! ### 1. Homogeneous Number -/
 

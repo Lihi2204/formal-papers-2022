@@ -80,8 +80,7 @@ System Models via Distributionally Robust Optimization* (`arXiv:2210.01341v1`):
 
 ## Source correspondence
 
-- `tex/Approach.tex` (`\label{sec: convex_formulate}`, lines
-  354–454):
+- `tex/Approach.tex` (Section IV-A, lines 354–454):
   `Papers.arxiv_2210_01341.IsUnboundedDRCCPQPL2Feasible`,
   `Papers.arxiv_2210_01341.IsUnboundedDRCCPQPL2Optimal`,
   `Papers.arxiv_2210_01341.IsUnboundedDRCCPSOCPFeasible`,
@@ -118,30 +117,30 @@ System Models via Distributionally Robust Optimization* (`arXiv:2210.01341v1`):
 ## Formalization Notes
 
 - **Per-constraint vs. shared dual multipliers in `Approach.tex`
-  (`\label{eq: CBF_Affine_Reformulation_final}`, lines 594–600, and lines 640–642)**:
-  In `\label{eq: CBF_Affine_Reformulation_final}`, the dual variables $\beta \in \mathbb{R}_{\ge 0}$
+  (Eq. (26), lines 594–600, and Remark IV.3, lines 640–642)**:
+  In Eq. (26), the dual variables $\beta \in \mathbb{R}_{\ge 0}$
   and $\eta_i \in \mathbb{R}^q$ appear without a constraint subscript $l \in [M]$, whereas $t_l$ and
   $s_l(i)$ are indexed by $l$. Dualizing each worst-case CVaR constraint $l \in [M]$ separately
   yields per-constraint multipliers $\beta_l$ and $\eta_{l,i}$
   (`Papers.arxiv_2210_01341.IsBoundedDRCCPSOCPFeasible`), which gives an exact reformulation of
-  `\label{eq: general_control_synthesis}` for all $M$
+  Eq. (19) (`tex/Approach.tex:44–49`) for all $M$
   (`Papers.arxiv_2210_01341.isGeneralControlSynthesisFeasible_polyhedron_l2_iff_exists_socp`) and
-  reduces at $C = 0, d = 0$ directly to `\label{eq: CBF_Convex_final}`
+  reduces at $C = 0, d = 0$ directly to Eq. (21) (`tex/Approach.tex:358–366`)
   (`Papers.arxiv_2210_01341.exists_isBoundedDRCCPSOCPFeasible_zero_iff`,
   `Papers.arxiv_2210_01341.exists_isBoundedDRCCPSOCPOptimal_zero_iff`). For $M = 1$, the shared
   and per-constraint formulations coincide
   (`Papers.arxiv_2210_01341.exists_isSharedBoundedDRCCPSOCPFeasible_fin_one_iff`). For $M = 2$,
   sharing $(\beta, \eta_i)$ across constraints with opposite perturbation sensitivities is strictly
-  more restrictive and can be infeasible even when `\label{eq: general_control_synthesis}` admits
+  more restrictive and can be infeasible even when Eq. (19) admits
   an optimal control (`Papers.arxiv_2210_01341.not_equiv_sharedBoundedDRCCPSOCP_fin_two`,
   `Papers.arxiv_2210_01341.not_equiv_sharedBoundedDRCCPSOCP_zero_fin_two`). In addition, at
   $C = 0, d = 0$, the polyhedron $\Xi = \mathbb{R}^k$ is non-compact whenever $k \ge 1$, so the
   zero-matrix reduction holds algebraically at the level of the SOCP constraints
   (`Papers.arxiv_2210_01341.exists_isBoundedDRCCPSOCPFeasible_zero_iff`) outside the compactness
-  hypothesis of `\label{proposition: affine_final_socp}`.
+  hypothesis of Proposition IV.2 (`tex/Approach.tex:588–605`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01341
 
@@ -168,6 +167,7 @@ variable {m k N M : ℕ} (U : Set (EuclideanSpace ℝ (Fin (m + 1))))
 /-- Feasibility predicate for the intermediate Euclidean ($L_2$) quadratic-objective DRCCP
 reformulation over unbounded uncertainty support $\Xi = \mathbb{R}^k$, prior to the rotated
 second-order cone epigraph transformation of the objective. -/
+@[expose]
 def IsUnboundedDRCCPQPL2Feasible : Prop :=
   uBar ∈ U ∧
     (∀ l : Fin M, r * ‖WithLp.toLp 2 (WithLp.ofLp uBar ᵥ* RMat l)‖ +
@@ -187,6 +187,7 @@ theorem isUnboundedDRCCPQPL2Feasible_def :
 /-- Global optimality predicate for the intermediate Euclidean ($L_2$) quadratic-objective DRCCP
 program over unbounded support $\Xi = \mathbb{R}^k$, minimizing
 `Papers.arxiv_2210_01341.generalControlSynthesisObj kBar uBar`. -/
+@[expose]
 def IsUnboundedDRCCPQPL2Optimal : Prop :=
   IsUnboundedDRCCPQPL2Feasible U ξ r ε qVec RMat offset uBar t s ∧
     ∀ uBar' t' s', IsUnboundedDRCCPQPL2Feasible U ξ r ε qVec RMat offset uBar' t' s' →
@@ -201,6 +202,7 @@ theorem isUnboundedDRCCPQPL2Optimal_def :
 /-- Feasibility predicate for the Euclidean ($L_2$) second-order cone program (SOCP) reformulation
 of distributionally robust control synthesis over unbounded uncertainty support
 $\Xi = \mathbb{R}^k$. -/
+@[expose]
 def IsUnboundedDRCCPSOCPFeasible : Prop :=
   uBar ∈ U ∧
     (∀ l : Fin M, r * ‖WithLp.toLp 2 (WithLp.ofLp uBar ᵥ* RMat l)‖ +
@@ -229,6 +231,7 @@ theorem isUnboundedDRCCPSOCPFeasible_iff_qp_and_soc :
 
 /-- Global optimality predicate for the Euclidean ($L_2$) unbounded-support SOCP: `(uBar, y, t, s)`
 is feasible and minimizes the linear epigraph variable `y` across all feasible tuples. -/
+@[expose]
 def IsUnboundedDRCCPSOCPOptimal : Prop :=
   IsUnboundedDRCCPSOCPFeasible U kBar ξ r ε qVec RMat offset uBar y t s ∧
     ∀ uBar' y' t' s',
@@ -536,6 +539,7 @@ variable {m k q N M : ℕ} (U : Set (EuclideanSpace ℝ (Fin (m + 1))))
 of distributionally robust control synthesis over a compact polyhedral support
 `{ζ : EuclideanSpace ℝ (Fin k) | C *ᵥ WithLp.ofLp ζ ≤ d}`, with per-constraint dual multipliers
 `β : Fin M → ℝ` and `η : Fin M → Fin N → Fin q → ℝ`. -/
+@[expose]
 def IsBoundedDRCCPSOCPFeasible (β : Fin M → ℝ) (η : Fin M → Fin N → Fin q → ℝ) : Prop :=
   uBar ∈ U ∧ (∀ l : Fin M, 0 ≤ β l) ∧
     (∀ l : Fin M, β l * r + (N : ℝ)⁻¹ * (∑ i : Fin N, s l i) - t l * ε ≤ 0) ∧
@@ -561,6 +565,7 @@ theorem isBoundedDRCCPSOCPFeasible_def (β : Fin M → ℝ) (η : Fin M → Fin 
 
 /-- Global optimality predicate for the per-constraint compact-polyhedron Euclidean ($L_2$) SOCP,
 minimizing the epigraph scalar `y` across all feasible `(uBar, y, t, s, β, η)` tuples. -/
+@[expose]
 def IsBoundedDRCCPSOCPOptimal (β : Fin M → ℝ) (η : Fin M → Fin N → Fin q → ℝ) : Prop :=
   IsBoundedDRCCPSOCPFeasible U kBar C d ξ r ε qVec RMat offset uBar y t s β η ∧
     ∀ uBar' y' t' s' β' η',
@@ -576,6 +581,7 @@ theorem isBoundedDRCCPSOCPOptimal_def (β : Fin M → ℝ) (η : Fin M → Fin N
 /-- Feasibility predicate for the shared-multiplier compact-polyhedron Euclidean ($L_2$) SOCP, in
 which a single scalar `β : ℝ` and samplewise vector family `η : Fin N → Fin q → ℝ` are shared
 across all constraints `l : Fin M`. -/
+@[expose]
 def IsSharedBoundedDRCCPSOCPFeasible (β : ℝ) (η : Fin N → Fin q → ℝ) : Prop :=
   uBar ∈ U ∧ 0 ≤ β ∧
     (∀ l : Fin M, β * r + (N : ℝ)⁻¹ * (∑ i : Fin N, s l i) - t l * ε ≤ 0) ∧
@@ -601,6 +607,7 @@ theorem isSharedBoundedDRCCPSOCPFeasible_def (β : ℝ) (η : Fin N → Fin q �
 
 /-- Global optimality predicate for the shared-multiplier compact-polyhedron Euclidean ($L_2$)
 SOCP. -/
+@[expose]
 def IsSharedBoundedDRCCPSOCPOptimal (β : ℝ) (η : Fin N → Fin q → ℝ) : Prop :=
   IsSharedBoundedDRCCPSOCPFeasible U kBar C d ξ r ε qVec RMat offset uBar y t s β η ∧
     ∀ uBar' y' t' s' β' η',

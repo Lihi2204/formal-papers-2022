@@ -31,12 +31,12 @@ weights `truncWeights3D` transported from `t = 0` via `polyDetParam`, and unisol
 
 ## Source correspondence
 
-* `main.tex`: Section 2 (--,
-  Lemma , Theorem , lines 166–320) and Section 3 face-tetrahedra
-  (, lines 455–465).
+* `main.tex`: Section 2 (`(2.1)`--`(2.5)`, Lemma 2.1, Theorem 2.1, lines 166–320)
+  and Section 3 face-tetrahedra (`(3.4)`, lines 455–465).
 
 ## Formalization Notes
-None.
+See `README.md#formalization-notes` for the concrete strictly interior $S_4$-equivariant
+contraction weights `truncWeights3D`.
 -/
 
 public section
@@ -351,6 +351,7 @@ theorem liftFaceWeights_congr_set {n m' : ℕ} {F₁ F₂ : Finset (Fin (n + 1))
   subst h; rfl
 
 /-- Lift a sub-simplex multi-index `a : Fin (m' + 1) → ℕ` shifted by `s` onto `F` (`0` off `F`). -/
+@[nolint defsWithUnderscore]
 noncomputable def liftBaryIdx {n m' : ℕ} (F : Finset (Fin (n + 1))) (hF : F.card = m' + 1)
     (s : ℕ) (a : Fin (m' + 1) → ℕ) : Fin (n + 1) → ℕ :=
   fun v ↦ if hv : v ∈ F then a ((F.orderIsoOfFin hF).symm ⟨v, hv⟩) + s else 0
@@ -510,8 +511,12 @@ theorem mem_ker_simplexJetLM_one_of_edge_points {n : ℕ} (hn : 2 ≤ n) {d c : 
     · let M : ℕ := d - 2 * c + 1
       refine polyFunSubmodule_segment_eq_zero_of_interior f.2
         (stdSimplexPts n u) (stdSimplexPts n v) c c M (by omega)
-        (fun j hj ↦ hker.1 u (List.replicate j _) (by simp [hj]))
-        (fun j hj ↦ hker.1 v (List.replicate j _) (by simp [hj]))
+        (fun j hj ↦ by
+          simpa [stdSimplex_points] using
+            (vanishesAtVertices_iff.mp hker.1) u (List.replicate j _) (by simp [hj]))
+        (fun j hj ↦ by
+          simpa [stdSimplex_points] using
+            (vanishesAtVertices_iff.mp hker.1) v (List.replicate j _) (by simp [hj]))
         (fun r ↦ ?_)
       let a : Fin 2 → ℕ := ![d - 2 * c - r.1, r.1]
       have ha_sum : a 0 + a 1 = d - 2 * c := by dsimp [a]; have := r.isLt; omega
@@ -524,12 +529,18 @@ theorem mem_ker_simplexJetLM_one_of_edge_points {n : ℕ} (hn : 2 ≤ n) {d c : 
       have hpt : baryPoint ((stdSimplex n).face e.2) (edgeWeights1D (d - 2 * c) a) =
           (1 - ((r : ℝ) + 1) / ((M : ℝ) + 1)) • stdSimplexPts n u +
             (((r : ℝ) + 1) / ((M : ℝ) + 1)) • stdSimplexPts n v := by
-        rw [baryPoint_eq_sum_smul _ _ hw_sum, Fin.sum_univ_two, hw0, hw1]; rfl
+        rw [baryPoint_eq_sum_smul _ _ hw_sum, Fin.sum_univ_two, hw0, hw1,
+          Affine.Simplex.face_points, Affine.Simplex.face_points, stdSimplex_points,
+          ← SimplexEdge.endpoints_fst, ← SimplexEdge.endpoints_snd]
       rw [← hpt]; exact hedge h2c e a ha_sum
     · exact polyFunSubmodule_segment_eq_zero_of_interior f.2
         (stdSimplexPts n u) (stdSimplexPts n v) c c 0 (by omega)
-        (fun j hj ↦ hker.1 u (List.replicate j _) (by simp [hj]))
-        (fun j hj ↦ hker.1 v (List.replicate j _) (by simp [hj]))
+        (fun j hj ↦ by
+          simpa [stdSimplex_points] using
+            (vanishesAtVertices_iff.mp hker.1) u (List.replicate j _) (by simp [hj]))
+        (fun j hj ↦ by
+          simpa [stdSimplex_points] using
+            (vanishesAtVertices_iff.mp hker.1) v (List.replicate j _) (by simp [hj]))
         (fun r ↦ Fin.elim0 r)
   rw [mem_ker_simplexJetLM_iff hn]
   refine ⟨hker.1, fun e j' r ws hwslen _ ↦ ?_⟩
@@ -541,6 +552,7 @@ theorem mem_ker_simplexJetLM_one_of_edge_points {n : ℕ} (hn : 2 ≤ n) {d c : 
 
 /-- Finset of vertex- and edge-wedge-truncated 3D barycentric indices of degree `d` with corner
 order `c` and edge-normal order `w`. -/
+@[nolint defsWithUnderscore]
 def truncFinset3D (d c w : ℕ) : Finset (Fin 4 → ℕ) :=
   (simplexBaryIndexFinset 3 d).filter fun b ↦
     (∀ v : Fin 4, c ≤ ∑ u ∈ Finset.univ.erase v, b u) ∧
@@ -555,12 +567,14 @@ theorem mem_truncFinset3D_iff {d c w : ℕ} {b : Fin 4 → ℕ} :
   simp [truncFinset3D, mem_simplexBaryIndexFinset_iff]
 
 /-- Carrier type of vertex- and edge-wedge-truncated 3D barycentric indices. -/
+@[nolint defsWithUnderscore]
 abbrev TruncSet3D (d c w : ℕ) : Type :=
   {b : Fin 4 → ℕ // ∑ u : Fin 4, b u = d ∧
     (∀ v : Fin 4, c ≤ ∑ u ∈ Finset.univ.erase v, b u) ∧
     (∀ e : Finset (Fin 4), e.card = 2 → w ≤ ∑ u ∈ eᶜ, b u)}
 
 /-- Canonical `Fintype` instance on `TruncSet3D d c w` backed by `truncFinset3D d c w`. -/
+@[nolint defsWithUnderscore]
 instance instFintypeTruncSet3D (d c w : ℕ) : Fintype (TruncSet3D d c w) :=
   Fintype.ofFinset
     (p := {b : Fin 4 → ℕ | ∑ u : Fin 4, b u = d ∧
@@ -1002,13 +1016,9 @@ private noncomputable def trunc3DCore : (d : ℕ) → (c : ℕ) → (w : ℕ) �
                 (stdSimplexPts 3 i - stdSimplexPts 3 (i + 1)) ≠ 0 := fun i ↦ by
             have h := (baryCoord (stdSimplex 3) (Module.finrank_fin_fun ℝ) i).linear_apply_vsub
               (stdSimplexPts 3 i) (stdSimplexPts 3 (i + 1))
-            rw [vsub_eq_sub] at h; rw [h]
-            change baryCoord (stdSimplex 3) (Module.finrank_fin_fun ℝ) i
-                ((stdSimplex 3).points i) -
-              baryCoord (stdSimplex 3) (Module.finrank_fin_fun ℝ) i
-                ((stdSimplex 3).points (i + 1)) ≠ 0
+            rw [vsub_eq_sub] at h; rw [h, ← stdSimplex_points 3]
             have hne : i ≠ i + 1 := by fin_cases i <;> decide
-            simp [hne]
+            simp [vsub_eq_sub, hne]
           obtain ⟨⟨g, hg_mem, hfg⟩, hlt4⟩ := exists_polyFunSubmodule_bubble_mul_of_faceOpposite
             (r := 1) (stdSimplex 3) (Module.finrank_fin_fun ℝ) f.2
             (fun i ↦ stdSimplexPts 3 i - stdSimplexPts 3 (i + 1)) hv_trans
@@ -1159,6 +1169,7 @@ private noncomputable def trunc3DCore : (d : ℕ) → (c : ℕ) → (w : ℕ) �
         fun hwc hcw hcd ↦ absurd ⟨hwc, hcw, hcd⟩ hcond⟩
 
 /-- Strictly interior $S_4$-equivariant barycentric weights for `TruncSet3D d c w`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncWeights3D (d c w : ℕ) (b : Fin 4 → ℕ) : Fin 4 → ℝ :=
   (trunc3DCore d c w).1 b
 

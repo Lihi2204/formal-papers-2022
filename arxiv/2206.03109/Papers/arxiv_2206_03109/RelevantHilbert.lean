@@ -22,26 +22,26 @@ under the conjunctive regularity meta-rule `(CR)`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03109».pVar0`, `Papers.«arxiv-2206.03109».pVar1`,
-  `Papers.«arxiv-2206.03109».pVar2`: canonical distinct variables from `[Infinite Pr]`.
-- `Papers.«arxiv-2206.03109».IsBaseAxiomL`, `Papers.«arxiv-2206.03109».condAxiom`,
-  `Papers.«arxiv-2206.03109».boxDPaperAxiom`, `Papers.«arxiv-2206.03109».HilbertL`:
+- `Papers.arxiv_2206_03109.pVar0`, `Papers.arxiv_2206_03109.pVar1`,
+  `Papers.arxiv_2206_03109.pVar2`: canonical distinct variables from `[Infinite Pr]`.
+- `Papers.arxiv_2206_03109.IsBaseAxiomL`, `Papers.arxiv_2206_03109.condAxiom`,
+  `Papers.arxiv_2206_03109.boxDPaperAxiom`, `Papers.arxiv_2206_03109.HilbertL`:
   base axioms `(a1)`–`(a12)`, modular condition axioms, and Hilbert derivability `⊢_L φ`.
-- `Papers.«arxiv-2206.03109».subst3`: three-variable substitution map on `Pr`.
-- `Papers.«arxiv-2206.03109».hilbertL_conjunctive_regularity`: closure of every `HilbertL C`
+- `Papers.arxiv_2206_03109.subst3`: three-variable substitution map on `Pr`.
+- `Papers.arxiv_2206_03109.hilbertL_conjunctive_regularity`: closure of every `HilbertL C`
   under the conjunctive regularity meta-rule `(CR)`.
 
 ## Source correspondence
 
-Corresponds to Section 2 (`\label{sec:relevant_modal}`) and Section 3 (`\label{sec:motivation}`,
-`\label{eq:MR}`) of `arXiv:2206.03109v1`:
+Corresponds to Section 2 (`main.tex:180–236`) and Section 3 (`main.tex:257–260`) of
+`arXiv:2206.03109v1`:
 - Definition 2.7 (`main.tex:180–202`): `IsBaseAxiomL`, `condAxiom`, `HilbertL`.
 - Figure 1 (`main.tex:208–236`) & Footnote 4 (`main.tex:414`): `condAxiom`, `boxDPaperAxiom`.
-- Section 3 (`main.tex:257–260`, `\eqref{eq:MR}`): `hilbertL_box_and_left`,
+- Section 3 (`main.tex:257–260`, `(CR)`): `hilbertL_box_and_left`,
   `hilbertL_conjunctive_regularity`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03109
 
@@ -54,21 +54,21 @@ section HilbertSystem
 variable {Pr : Type u} [Infinite Pr]
 
 /-- Canonical propositional variable `p₀ ∈ Pr` via `Infinite.natEmbedding Pr`. -/
-noncomputable def pVar0 : Pr :=
+@[expose] noncomputable def pVar0 : Pr :=
   Infinite.natEmbedding Pr 0
 
 /-- Definitional unfolding of `pVar0`. -/
 lemma pVar0_def : (pVar0 : Pr) = Infinite.natEmbedding Pr 0 := rfl
 
 /-- Canonical propositional variable `p₁ ∈ Pr` via `Infinite.natEmbedding Pr`. -/
-noncomputable def pVar1 : Pr :=
+@[expose] noncomputable def pVar1 : Pr :=
   Infinite.natEmbedding Pr 1
 
 /-- Definitional unfolding of `pVar1`. -/
 lemma pVar1_def : (pVar1 : Pr) = Infinite.natEmbedding Pr 1 := rfl
 
 /-- Canonical propositional variable `p₂ ∈ Pr` via `Infinite.natEmbedding Pr`. -/
-noncomputable def pVar2 : Pr :=
+@[expose] noncomputable def pVar2 : Pr :=
   Infinite.natEmbedding Pr 2
 
 /-- Definitional unfolding of `pVar2`. -/
@@ -100,7 +100,7 @@ lemma pVar2_def : (pVar2 : Pr) = Infinite.natEmbedding Pr 2 := rfl
 
 /-- Base axioms `(a1)`–`(a12)` of the minimal conjunctively regular bimodal relevant logic
 `BM.C`. -/
-def IsBaseAxiomL (φ : Formula Pr) : Prop :=
+@[expose] def IsBaseAxiomL (φ : Formula Pr) : Prop :=
   let p : Formula Pr := .var pVar0
   let q : Formula Pr := .var pVar1
   let r : Formula Pr := .var pVar2
@@ -145,7 +145,7 @@ lemma isBaseAxiomL_def (φ : Formula Pr) :
 
 /-- Axiom corresponding to a modular frame condition `c` (using `□p → ¬□¬p` for `condBoxD`,
 and `none` for rule-only conditions `condER` and `condNec`). -/
-noncomputable def condAxiom (c : Condition) : Option (Formula Pr) :=
+@[expose] noncomputable def condAxiom (c : Condition) : Option (Formula Pr) :=
   let p : Formula Pr := .var pVar0
   let q : Formula Pr := .var pVar1
   let r : Formula Pr := .var pVar2
@@ -269,7 +269,7 @@ lemma condAxiom_def (c : Condition) :
 
 /-- Alternative `(□D)` formula `□¬p → ¬□p` requiring `s ≤ s**` in addition to `condBoxD` for
 soundness over `L`-frames. -/
-noncomputable def boxDPaperAxiom : Formula Pr :=
+@[expose] noncomputable def boxDPaperAxiom : Formula Pr :=
   .imp (.box (.neg (.var pVar0))) (.neg (.box (.var pVar0)))
 
 /-- Definitional unfolding of `boxDPaperAxiom`. -/
@@ -324,7 +324,7 @@ variable {Pr : Type u} [Infinite Pr]
 
 /-- Three-variable substitution mapping `pVar0 ↦ φ`, `pVar1 ↦ ψ`, and all other variables
 (including `pVar2`) to `χ`. -/
-noncomputable def subst3 (φ ψ χ : Formula Pr) : Pr → Formula Pr :=
+@[expose] noncomputable def subst3 (φ ψ χ : Formula Pr) : Pr → Formula Pr :=
   fun v => @ite _ (v = pVar0) (Classical.propDecidable _) φ
     (@ite _ (v = pVar1) (Classical.propDecidable _) ψ χ)
 

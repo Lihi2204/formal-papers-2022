@@ -469,7 +469,7 @@ theorem integrable_u_rpow_regularizedLowerGamma {b h ω g : ℝ} (hb : 1 < b) (h
   have hα0 : 0 < α := inv_pos.mpr hb0
   have hα1 : α < 1 := inv_lt_one_of_one_lt₀ hb
   let G0 : ℂ → ℝ := fun _ ↦ g
-  have hint_vol := integrable_campbell_kernel (lam := 1) zero_lt_one hb hint_β h measurable_const
+  have hint_vol := integrable_campbell_kernel hb hint_β h measurable_const
     (fun _ ↦ le_rfl) ⊤ ω (G := G0) (MG := |g|)
   have hint_u : Integrable (fun u : ℝ ↦
       ∫ r in Ioi (0 : ℝ), (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
@@ -778,5 +778,257 @@ theorem psiUCASectoredAbsOmega_def {K : ℕ} (lam α b h βSq : ℝ) (Gc : Fin K
             (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
             pgUCASectoredAbsOmega α b h βSq Gc ω + ((Real.pi * lam * h ^ 2 : ℝ) : ℂ)) := by
   rfl
+
+private lemma integrable_u_rpow_regularizedLowerGamma_of_nonneg {b h ω g : ℝ} (hb : 1 < b)
+    (hh : h ≠ 0) (hω : ω ≠ 0) (hg : g ≠ 0) {μβ : Measure ℝ} [IsProbabilityMeasure μβ]
+    (hint_β : Integrable (fun u : ℝ ↦ (max u 0) ^ b⁻¹) μβ) :
+    IntegrableOn (fun u : ℝ ↦ ((u ^ b⁻¹ : ℝ) : ℂ) * regularizedLowerGamma (-(b⁻¹ : ℂ))
+      (-Complex.I * (ω : ℂ) * (u : ℂ) * ((g ^ 2 : ℝ) : ℂ) / (((h ^ 2) ^ b : ℝ) : ℂ)))
+      (Ioi (0 : ℝ)) μβ := by
+  by_cases hc : μβ (Ioi (0 : ℝ)) = 0
+  · rw [IntegrableOn, Measure.restrict_eq_zero.mpr hc]
+    exact integrable_zero_measure
+  · have hc_top : μβ (Ioi (0 : ℝ)) ≠ ⊤ := measure_ne_top μβ _
+    let μ' : Measure ℝ := (μβ (Ioi (0 : ℝ)))⁻¹ • (μβ.restrict (Ioi (0 : ℝ)))
+    have hμ'_prob : IsProbabilityMeasure μ' := ⟨by
+      simp only [μ', smul_apply, smul_eq_mul,
+        Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]
+      exact ENNReal.inv_mul_cancel hc hc_top⟩
+    have hμ'_pos : ∀ᵐ u ∂μ', 0 < u := by
+      rw [ae_iff]
+      have hms : MeasurableSet {a : ℝ | a ≤ 0} := measurableSet_Iic
+      have hempty : {a : ℝ | a ≤ 0} ∩ Ioi 0 = ∅ := by ext x; simp
+      simp only [not_lt, μ', smul_apply, smul_eq_mul, Measure.restrict_apply hms, hempty,
+        measure_empty, mul_zero]
+    have hint_β' : Integrable (fun u : ℝ ↦ (max u 0) ^ b⁻¹) μ' :=
+      (hint_β.restrict (s := Ioi (0 : ℝ))).smul_measure (ENNReal.inv_ne_top.mpr hc)
+    have h_int_μ' := integrable_u_rpow_regularizedLowerGamma hb hh hω hg hμ'_pos hint_β'
+    have hsm := h_int_μ'.smul_measure hc_top
+    have heq : μβ (Ioi (0 : ℝ)) • μ' = μβ.restrict (Ioi (0 : ℝ)) := by
+      simp only [μ', smul_smul, ENNReal.mul_inv_cancel hc hc_top, one_smul]
+    rwa [heq] at hsm
+
+/-- Repaired general-fading sectored UCA characteristic function (`CF.tex:109, 113`,
+`eq:CFUCA_h>0`) valid for **any** nonnegative fading distribution `μβ` (including `u = 0` atoms)
+with finite `b⁻¹`-moment and **arbitrary** sector gains `Gc` (possibly vanishing on some sectors).
+All `regularizedLowerGamma (-(b⁻¹ : ℂ))` terms are restricted strictly to active sectors
+(`Gc k ≠ 0`) and positive fading (`u ∈ Ioi 0`), avoiding the `0 ^ (-b⁻¹)` singularity at `0`. -/
+theorem charFun_losInterference_ucaSectored_eq_general_of_nonneg {Ω : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω} {M_ppp : Ω → Measure (ℂ × ℝ)} {K : ℕ} (hK : 0 < K)
+    {lam b h : ℝ} (hlam : 0 ≤ lam) (hb : 1 < b) (hh : h ≠ 0)
+    {μβ : Measure ℝ} [IsProbabilityMeasure μβ] (hμβ : ∀ᵐ u ∂μβ, 0 ≤ u)
+    (hint_β : Integrable (fun u : ℝ ↦ (max u 0) ^ b⁻¹) μβ)
+    (Gc : Fin K → ℝ)
+    (hP : IsPoissonRandomMeasure P M_ppp (planarMarkedIntensity lam μβ))
+    {ω : ℝ} (hω : ω ≠ 0) :
+    MeasureTheory.charFun (P.map (losInterference M_ppp b h (sectorArrayGain Gc) ⊤)) ω =
+      Complex.exp
+        (-((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+          (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+          (((K : ℝ)⁻¹ : ℝ) : ℂ) *
+          ∑ k ∈ Finset.univ.filter (fun k : Fin K ↦ Gc k ≠ 0),
+            ((|Gc k| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+              (∫ u in Ioi (0 : ℝ), ((u ^ b⁻¹ : ℝ) : ℂ) * regularizedLowerGamma (-(b⁻¹ : ℂ))
+                (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
+                  (((h ^ 2) ^ b : ℝ) : ℂ)) ∂μβ) +
+          ((Real.pi * lam * h ^ 2 * μβ.real (Ioi (0 : ℝ)) *
+            (((Finset.univ.filter fun k : Fin K ↦ Gc k ≠ 0).card : ℝ) / K) : ℝ) : ℂ)) := by
+  let _ := hP.isProbabilityMeasure
+  rcases eq_or_lt_of_le hlam with rfl | _
+  · have hI_meas := measurable_losInterference hP.measurable b h (measurable_sectorArrayGain Gc) ⊤
+    have h0 : P.map (losInterference M_ppp b h (sectorArrayGain Gc) ⊤) = Measure.dirac 0 := by
+      have hc := fun t ↦ charFun_losInterference_top_eq_polar (le_rfl) hb hP hint_β h
+        (measurable_sectorArrayGain Gc) (abs_sectorArrayGain_le Gc) t
+      refine Measure.ext_of_charFun (funext fun t ↦ ?_)
+      rw [hc t, MeasureTheory.charFun_dirac]
+      simp
+    simp [h0, MeasureTheory.charFun_dirac]
+  · have hb0 : 0 < b := zero_lt_one.trans hb
+    set α : ℝ := b⁻¹
+    have h_c : -(α : ℂ) = -(b⁻¹ : ℂ) := by simp only [α, Complex.ofReal_inv]
+    have hG_meas := measurable_sectorArrayGain Gc
+    have hG_bd := abs_sectorArrayGain_le Gc
+    rw [charFun_losInterference_top_eq_polar hlam hb hP hint_β h hG_meas hG_bd ω]
+    congr 1
+    let Sact : Finset (Fin K) := Finset.univ.filter fun k : Fin K ↦ Gc k ≠ 0
+    let Cact : ℂ := ((Real.pi * h ^ 2 * ((Sact.card : ℝ) / K) : ℝ) : ℂ)
+    let T : Fin K → ℝ → ℂ := fun k u ↦
+      ((|Gc k| ^ (2 * α) : ℝ) : ℂ) * (((u ^ α : ℝ) : ℂ) * regularizedLowerGamma (-(α : ℂ))
+        (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
+          (((h ^ 2) ^ b : ℝ) : ℂ)))
+    have hint_k : ∀ k ∈ Sact, Integrable (T k) (μβ.restrict (Ioi (0 : ℝ))) := fun k hk ↦ by
+      have hg : Gc k ≠ 0 := (Finset.mem_filter.mp hk).2
+      have h1 := integrable_u_rpow_regularizedLowerGamma_of_nonneg hb hh hω hg hint_β (μβ := μβ)
+      rw [← h_c] at h1
+      exact (h1.const_mul ((|Gc k| ^ (2 * α) : ℝ) : ℂ)).congr (ae_of_all _ fun _ ↦ rfl)
+    have hint_sum : Integrable (fun u : ℝ ↦
+        ((Real.pi / (K * cAlpha α) * |ω| ^ α : ℝ) : ℂ) *
+          (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
+          ∑ k ∈ Sact, T k u) (μβ.restrict (Ioi (0 : ℝ))) :=
+      (integrable_finsetSum Sact hint_k).const_mul _
+    let F : ℝ → ℂ := fun u ↦
+      ∫ r in Ioi (0 : ℝ), (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
+        (Complex.exp (Complex.I * (ω : ℂ) *
+          ((max u 0 * sectorArrayGain Gc (circleMap 0 r φ) ^ 2 /
+            (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)
+    have hF_ind : ∀ᵐ u ∂μβ, F u = (Ioi (0 : ℝ)).indicator F u := by
+      filter_upwards [hμβ] with u hu
+      by_cases hpos : 0 < u
+      · simp [Set.indicator_of_mem (mem_Ioi.mpr hpos)]
+      · have hu0 : u = 0 := le_antisymm (not_lt.mp hpos) hu
+        rw [Set.indicator_of_notMem (mem_Ioi.not.mpr hpos)]
+        simp [F, hu0]
+    have h_u_eq : ∀ᵐ u ∂(μβ.restrict (Ioi (0 : ℝ))),
+        F u = Cact -
+          ((Real.pi / (K * cAlpha α) * |ω| ^ α : ℝ) : ℂ) *
+            (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
+            ∑ k ∈ Sact, T k u := by
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with u (hupos : 0 < u)
+      dsimp only [F]
+      rw [max_eq_left hupos.le]
+      have h_rad_split :
+          (∫ r in Ioi (0 : ℝ), (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
+            (Complex.exp (Complex.I * (ω : ℂ) *
+              ((u * sectorArrayGain Gc (circleMap 0 r φ) ^ 2 /
+                (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)) =
+          ((2 * Real.pi / K : ℝ) : ℂ) * ∑ k ∈ Sact,
+            ∫ r in Ioi (0 : ℝ), (r : ℂ) *
+              (Complex.exp (Complex.I * (ω : ℂ) *
+                ((u * Gc k ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) := by
+        have h_congr : EqOn
+            (fun r : ℝ ↦ (r : ℂ) * ∫ φ in (-Real.pi)..Real.pi,
+              (Complex.exp (Complex.I * (ω : ℂ) *
+                ((u * sectorArrayGain Gc (circleMap 0 r φ) ^ 2 /
+                  (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1))
+            (fun r : ℝ ↦ ∑ k : Fin K, ((2 * Real.pi / K : ℝ) : ℂ) * ((r : ℂ) *
+              (Complex.exp (Complex.I * (ω : ℂ) *
+                ((u * Gc k ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)))
+            (Ioi 0) := by
+          intro r hr
+          dsimp only
+          rw [polar_ang_sum_sector hK Gc b h u ω r hr, Finset.mul_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun k _ ↦ ?_
+          ring
+        have hint_r : ∀ k ∈ (Finset.univ : Finset (Fin K)), IntegrableOn
+            (fun r : ℝ ↦ ((2 * Real.pi / K : ℝ) : ℂ) * ((r : ℂ) *
+              (Complex.exp (Complex.I * (ω : ℂ) *
+                ((u * Gc k ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1)))
+            (Ioi 0) :=
+          fun k _ ↦ (integrableOn_polar_exp_sub_one hb).const_mul _
+        rw [setIntegral_congr_fun measurableSet_Ioi h_congr, integral_finsetSum _ hint_r]
+        simp_rw [integral_const_mul, ← Finset.mul_sum]
+        congr 1
+        refine (Finset.sum_subset (Finset.filter_subset _ _) fun k _ hk ↦ ?_).symm
+        have hk0 : Gc k = 0 := by
+          by_contra hne
+          exact hk (Finset.mem_filter.mpr ⟨Finset.mem_univ k, hne⟩)
+        simp [hk0]
+      rw [h_rad_split]
+      have h_each : ∀ k ∈ Sact,
+          ∫ r in Ioi (0 : ℝ), (r : ℂ) *
+            (Complex.exp (Complex.I * (ω : ℂ) *
+              ((u * Gc k ^ 2 / (r ^ 2 + h ^ 2) ^ b : ℝ) : ℂ)) - 1) =
+          ((h ^ 2 / 2 : ℝ) : ℂ) -
+            ((1 / (2 * cAlpha α) * |ω| ^ α : ℝ) : ℂ) *
+              (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) *
+              T k u := fun k hk ↦ by
+        have hg : Gc k ≠ 0 := (Finset.mem_filter.mp hk).2
+        have h1 := integral_Ioi_polar_exp_sub_one hb hh hω hupos hg
+        rw [← h_c] at h1
+        rw [h1]
+        dsimp only [T]
+        push_cast [α]
+        ring
+      rw [Finset.sum_congr rfl h_each, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
+        mul_sub]
+      congr 1
+      · dsimp only [Cact]
+        have hK_ne : (K : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hK.ne'
+        push_cast
+        field_simp [hK_ne]
+      · rw [Finset.mul_sum, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
+        push_cast
+        ring
+    change (lam : ℂ) * ∫ u : ℝ, F u ∂μβ = _
+    rw [integral_congr_ae hF_ind, integral_indicator measurableSet_Ioi, integral_congr_ae h_u_eq,
+      integral_sub (integrable_const _) hint_sum, setIntegral_const, Complex.real_smul,
+      integral_const_mul, integral_finsetSum Sact hint_k]
+    have h_const_out : ∀ k : Fin K,
+        (∫ u in Ioi (0 : ℝ), T k u ∂μβ) =
+          ((|Gc k| ^ (2 * α) : ℝ) : ℂ) *
+            ∫ u in Ioi (0 : ℝ), ((u ^ α : ℝ) : ℂ) * regularizedLowerGamma (-(α : ℂ))
+              (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
+                (((h ^ 2) ^ b : ℝ) : ℂ)) ∂μβ :=
+      fun k ↦ integral_const_mul _ _
+    simp_rw [h_const_out, ← h_c, mul_sub]
+    dsimp only [Cact, Sact]
+    push_cast [α]
+    ring
+
+/-- Repaired sectored UCA characteristic function identity (`CF.tex:109, 113`, `eq:CFUCA_h>0`,
+`eq:PGUCASummation`) for nonnegative constant fading `|β|² = βSq ≥ 0` and arbitrary sector gains
+`Gc` (possibly vanishing on some sectors). Sums are restricted strictly to active sectors
+`Gc k ≠ 0` so `regularizedLowerGamma (-(b⁻¹ : ℂ))` is never evaluated at `0`. -/
+theorem charFun_losInterference_ucaSectored_eq_psiUCASectored_of_nonneg {Ω : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω} {M_ppp : Ω → Measure (ℂ × ℝ)} {K : ℕ} (hK : 0 < K)
+    {lam b h βSq : ℝ} (hlam : 0 ≤ lam) (hb : 1 < b) (hh : h ≠ 0) (hβ : 0 ≤ βSq)
+    (Gc : Fin K → ℝ)
+    (hP : IsPoissonRandomMeasure P M_ppp (planarMarkedIntensity lam (Measure.dirac βSq)))
+    (ω : ℝ) :
+    MeasureTheory.charFun (P.map (losInterference M_ppp b h (sectorArrayGain Gc) ⊤)) ω =
+      if ω = 0 ∨ βSq = 0 then 1 else
+        Complex.exp
+          (-((Real.pi * lam / cAlpha b⁻¹ * |ω| ^ b⁻¹ : ℝ) : ℂ) *
+            (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * b⁻¹ / 2) : ℂ)) *
+            (((βSq ^ b⁻¹ / K : ℝ) : ℂ) *
+              ∑ k ∈ Finset.univ.filter (fun k : Fin K ↦ Gc k ≠ 0),
+                ((|Gc k| ^ (2 * b⁻¹) : ℝ) : ℂ) *
+                  regularizedLowerGamma (-(b⁻¹ : ℂ))
+                    (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
+                      (((h ^ 2) ^ b : ℝ) : ℂ))) +
+            ((Real.pi * lam * h ^ 2 *
+              (((Finset.univ.filter fun k : Fin K ↦ Gc k ≠ 0).card : ℝ) / K) : ℝ) : ℂ)) := by
+  let _ := hP.isProbabilityMeasure
+  have hb0 : 0 < b := zero_lt_one.trans hb
+  rcases eq_or_ne ω 0 with rfl | hω
+  · rw [MeasureTheory.charFun_zero, measureReal_def, Measure.map_apply
+      (measurable_losInterference hP.measurable b h (measurable_sectorArrayGain Gc) ⊤)
+      MeasurableSet.univ, Set.preimage_univ, measure_univ, ENNReal.toReal_one]
+    simp
+  · have hμβ : ∀ᵐ u ∂Measure.dirac βSq, 0 ≤ u := by
+      rw [ae_dirac_iff (measurableSet_Ici : MeasurableSet (Ici (0 : ℝ)))]
+      exact hβ
+    have hint_β : Integrable (fun u : ℝ ↦ (max u 0) ^ b⁻¹) (Measure.dirac βSq) :=
+      integrable_dirac (by simp)
+    rw [charFun_losInterference_ucaSectored_eq_general_of_nonneg hK hlam hb hh hμβ hint_β Gc hP hω]
+    rcases eq_or_lt_of_le hβ with rfl | hβpos
+    · have hreal0 : (Measure.dirac (0 : ℝ)).real (Ioi 0) = 0 := by
+        simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Ioi]
+      have h_restr0 : (Measure.dirac (0 : ℝ)).restrict (Ioi (0 : ℝ)) = 0 := by
+        rw [Measure.restrict_eq_zero]
+        simp [Measure.dirac_apply' _ measurableSet_Ioi]
+      simp [hω, hreal0, h_restr0]
+    · have hreal1 : (Measure.dirac βSq).real (Ioi 0) = 1 := by
+        simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Ioi, hβpos]
+      have hne : ¬ (ω = 0 ∨ βSq = 0) := by
+        rintro (rfl | rfl)
+        · exact hω rfl
+        · exact hβpos.ne' rfl
+      rw [ite_eq_right hne, hreal1, mul_one]
+      congr 1
+      have hdir : ∀ k : Fin K,
+          (∫ u in Ioi (0 : ℝ), ((u ^ b⁻¹ : ℝ) : ℂ) * regularizedLowerGamma (-(b⁻¹ : ℂ))
+            (-Complex.I * (ω : ℂ) * (u : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
+              (((h ^ 2) ^ b : ℝ) : ℂ)) ∂Measure.dirac βSq) =
+          ((βSq ^ b⁻¹ : ℝ) : ℂ) * regularizedLowerGamma (-(b⁻¹ : ℂ))
+            (-Complex.I * (ω : ℂ) * (βSq : ℂ) * ((Gc k ^ 2 : ℝ) : ℂ) /
+              (((h ^ 2) ^ b : ℝ) : ℂ)) := fun k ↦ by
+        rw [← integral_indicator measurableSet_Ioi, integral_dirac,
+          Set.indicator_of_mem (mem_Ioi.mpr hβpos)]
+      simp_rw [hdir, Finset.mul_sum]
+      refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun k _ ↦ ?_) rfl
+      push_cast
+      ring
 
 end Papers.arxiv_2202_10363

@@ -49,9 +49,9 @@ Lattices* (`arXiv:2212.05644v1`).
 
 ## Source correspondence
 
-* `fput_csf_arXiv.tex`, Section 3 (`\eqref{eqnmfsvarnonlin}`,
-  lines 250–255) and Sections 4.1–4.2 (`\eqref{msvar}`, `\eqref{msfinal2}`, lines 321–405):
-  * `\eqref{msvar}` (`lines 321–329`): `twoModeDetuning`, `twoModeCoeffsOfNonlinDisorder`,
+* `fput_csf_arXiv.tex`, Section 3 (Eq. (12),
+  lines 250–255) and Sections 4.1–4.2 (Eqs. (13), (16), lines 321–405):
+  * Eqs. (13a)–(13b) (`lines 321–329`): `twoModeDetuning`, `twoModeCoeffsOfNonlinDisorder`,
     `toNormalMode_nonlinDisorderNonlinearForce_twoMode`, `isNonlinDisorderNormalSol_twoMode_iff`.
   * Homogeneous vs. disordered sign regimes for `(Atilde, Btilde)` and finite-time blow-up:
     `twoModeCoeffsOfNonlinDisorder_one_A3_eq`, `rawB1_one_eq`,
@@ -472,7 +472,7 @@ theorem envelopeCoeffsOfNonlinDisorder_one_pos {N : ℕ} (hN : 2 ≤ N) {α : �
   have hB1 : 0 < c.B₁ := div_pos_of_neg_of_neg hraw hε
   have hA3 : 0 < c.A₃ := by
     dsimp only [c]; rw [twoModeCoeffsOfNonlinDisorder_one_A3_eq hN α]; exact mul_pos two_pos hB1
-  dsimp only [e, envelopeCoeffsOfTwoMode_apply]
+  dsimp only [e]; rw [envelopeCoeffsOfTwoMode_apply]
   exact ⟨div_pos hA3 (mul_pos two_pos hω₀), div_pos hB1 (mul_pos two_pos hω₁)⟩
 
 end TwoModeProjection
@@ -539,7 +539,7 @@ theorem disorder_sign_reversal_witness {α : ℝ} (hα : 0 < α) :
     let e := envelopeCoeffsOfTwoMode (twoModeCoeffsOfNonlinDisorder 3 (by decide) α v₀)
     IsToleranceProfile 20 v₀ ∧ (∀ j, 0 < v₀ j) ∧ 0 < e.Atilde ∧ e.Btilde < 0 := by
   intro v₀ e
-  have htol : IsToleranceProfile 20 v₀ := fun j ↦ by
+  have htol : IsToleranceProfile 20 v₀ := (isToleranceProfile_iff 20 v₀).mpr fun j ↦ by
     fin_cases j <;> norm_num [v₀, Set.mem_Icc]
   have hpos : ∀ j, 0 < v₀ j := fun j ↦ by fin_cases j <;> norm_num [v₀]
   let s : ℝ := Real.sqrt (1 / 2)
@@ -582,23 +582,26 @@ theorem disorder_sign_reversal_witness {α : ℝ} (hα : 0 < α) :
     rw [hsumB]
     exact div_neg_of_pos_of_neg (mul_pos_of_neg_of_neg (neg_lt_zero.mpr hα) hsumB_neg) hε
   refine ⟨htol, hpos, ?_, ?_⟩
-  · dsimp only [e, envelopeCoeffsOfTwoMode_apply]; exact div_pos hA3 (mul_pos two_pos hω₀)
-  · dsimp only [e, envelopeCoeffsOfTwoMode_apply]
+  · dsimp only [e]; rw [envelopeCoeffsOfTwoMode_apply]
+    exact div_pos hA3 (mul_pos two_pos hω₀)
+  · dsimp only [e]; rw [envelopeCoeffsOfTwoMode_apply]
     exact div_neg_of_neg_of_pos hB1 (mul_pos two_pos hω₁)
 
 /-- **Blow-up regime witness for the disordered two-mode envelope**: for `N = 3`, `τ = 20`,
 `v₀ = ![4 / 5, 6 / 5, 4 / 5]`, and `α = 1 / 4`, the induced envelope coefficients enter the
-supercritical negative-discriminant regime and satisfy the explicit lifespan bound of
-`lifespan_le_of_blowup`. -/
+supercritical negative-discriminant regime, admit a local solution, and satisfy the universal
+lifespan bound of `lifespan_le_of_blowup` over all solutions with `q₂ 0 = 0`, `‖q₁ 0‖ = r₁`. -/
 theorem disorder_blowup_regime_witness :
     let v₀ : Fin 3 → ℝ := ![4 / 5, 6 / 5, 4 / 5]
     let e := envelopeCoeffsOfTwoMode (twoModeCoeffsOfNonlinDisorder 3 (by decide) (1 / 4) v₀)
     ∃ r₁ : ℝ, 0 < r₁ ∧ 1 + 16 * e.Atilde * e.Btilde * r₁ ^ 2 < 0 ∧
-      ∃ q₁ q₂ : ℝ → ℂ, ∃ T : ℝ, 0 < T ∧
-        IsEnvelopeSolOn e q₁ q₂ T ∧ q₂ 0 = 0 ∧ ‖q₁ 0‖ = r₁ ∧
+      (∃ q₁ q₂ : ℝ → ℂ, ∃ T : ℝ, 0 < T ∧
+        IsEnvelopeSolOn e q₁ q₂ T ∧ q₂ 0 = 0 ∧ ‖q₁ 0‖ = r₁) ∧
+      (∀ (q₁ q₂ : ℝ → ℂ) (T : ℝ),
+        IsEnvelopeSolOn e q₁ q₂ T → q₂ 0 = 0 → ‖q₁ 0‖ = r₁ →
         T ≤ 2 / Real.sqrt (-(1 + 16 * e.Atilde * e.Btilde * r₁ ^ 2) / (16 * e.Atilde ^ 2)) +
           2 / Real.sqrt (-(1 + 16 * e.Atilde * e.Btilde * r₁ ^ 2) /
-            (16 * e.Btilde ^ 2 * r₁ ^ 4)) := by
+            (16 * e.Btilde ^ 2 * r₁ ^ 4))) := by
   intro v₀ e
   obtain ⟨_, _, hA, hB⟩ := disorder_sign_reversal_witness (α := (1 / 4 : ℝ)) (by norm_num)
   change 0 < e.Atilde at hA; change e.Btilde < 0 at hB
@@ -614,8 +617,9 @@ theorem disorder_blowup_regime_witness :
     linarith [(div_lt_iff₀ hden).mp hsq]
   obtain ⟨q₁, q₂, T, hT, hsol, hq₁0, hq₂0⟩ := exists_isEnvelopeSolOn_local e (r₁ : ℂ) 0
   have hnorm : ‖q₁ 0‖ = r₁ := by simp [hq₁0, Real.norm_of_nonneg hr₁_pos.le]
-  exact ⟨r₁, hr₁_pos, hdisc, q₁, q₂, T, hT, hsol, hq₂0, hnorm,
-    lifespan_le_of_blowup hsol hA hB hq₂0 hr₁_pos hnorm hdisc⟩
+  exact ⟨r₁, hr₁_pos, hdisc, ⟨q₁, q₂, T, hT, hsol, hq₂0, hnorm⟩,
+    fun q₁' q₂' T' hsol' hq₂' hq₁' ↦
+      lifespan_le_of_blowup hsol' hA hB hq₂' hr₁_pos hq₁' hdisc⟩
 
 /-- **Maximal finite-time blow-up witness for the disordered two-mode envelope**: for `N = 3`,
 `τ = 20`, `v₀ = ![4 / 5, 6 / 5, 4 / 5]`, and `α = 1 / 4`, the induced envelope coefficients admit

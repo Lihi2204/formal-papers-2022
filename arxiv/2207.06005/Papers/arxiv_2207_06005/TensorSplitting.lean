@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ammu E. Antony, Sathasivam K, Viji Z.
    Thomas, "Invariance of Schur multiplier, Bogomolov multiplier and the minimal number of
-   generators under a variant of isoclinism", arXiv:2207.06005v1,
-   https://arxiv.org/abs/2207.06005v1. Original paper copyright (c) 2022 the author(s), licensed
+   generators under a variant of isoclinism", arXiv:2207.06005,
+   https://arxiv.org/abs/2207.06005. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,20 +20,20 @@ This module formalizes Section 5 (`Some Structural Results on q-Nonabelian Tenso
 Group`) of Antony, Sathasivam, and Thomas (`arXiv:2207.06005`,
 `AKTQBogo9.tex`):
 
-1. **Abelian tensor squares** (`\label{L:5.1}`): for any abelian group $A$ and $q \in \mathbb{N}$,
-   $A \otimes^q A$ is abelian (`isMulCommutative_tensorSquareMod_of_commGroup`,
+1. **Abelian tensor squares** (Lemma 5.1, `AKTQBogo9.tex:356–362`): for any abelian group $A$ and
+   $q \in \mathbb{N}$, $A \otimes^q A$ is abelian (`isMulCommutative_tensorSquareMod_of_commGroup`,
    `isMulCommutative_tensorSquareMod`), and if $A$ is finitely generated then $A \otimes^q A$ is
    finitely generated (`fg_tensorSquareMod_of_commGroup_of_fg`, `fg_tensorSquareMod_of_fg`).
-2. **Unifying splitting engine and odd-power splitting** (`\label{T:5.3}`): whenever an odd
-   integer $k$ annihilates every diagonal pure tensor $(g \otimes^q g)^k = 1$, the short exact
-   sequence $1 \to \nabla^q(G) \to G \otimes^q G \to G \wedge^q G \to 1$ admits a central left
-   splitting, yielding $G \otimes^q G \simeq_* \nabla^q(G) \times (G \wedge^q G)$
+2. **Unifying splitting engine and odd-power splitting** (Theorem 5.2, `AKTQBogo9.tex:376–378`):
+   whenever an odd integer $k$ annihilates every diagonal pure tensor $(g \otimes^q g)^k = 1$, the
+   short exact sequence $1 \to \nabla^q(G) \to G \otimes^q G \to G \wedge^q G \to 1$ admits a
+   central left splitting, yielding $G \otimes^q G \simeq_* \nabla^q(G) \times (G \wedge^q G)$
    (`tensorSquareMod_mulEquiv_nablaMod_prod_exteriorSquareMod_of_odd_pow`).
-3. **Odd modulus corollary** (`\label{C:5.4}`): for any odd $q$,
+3. **Odd modulus corollary** (Corollary 5.3, `AKTQBogo9.tex:414–416`): for any odd $q$,
    $G \otimes^q G \simeq_* \nabla^q(G) \times (G \wedge^q G)$
    (`tensorSquareMod_mulEquiv_nablaMod_prod_exteriorSquareMod_of_odd`).
-4. **Unique even-root splitting** (`\label{T:6.3}`): whenever $\nabla^q(G)$ has unique $n$-th
-   roots for some even integer $n$,
+4. **Unique even-root splitting** (Proposition 5.4, `AKTQBogo9.tex:421–423`): whenever
+   $\nabla^q(G)$ has unique $n$-th roots for some even integer $n$,
    $G \otimes^q G \simeq_* \nabla^q(G) \times (G \wedge^q G)$
    (`tensorSquareMod_mulEquiv_nablaMod_prod_exteriorSquareMod_of_even_unique_root`).
 5. **Non-vacuity and sharpness witnesses**: nontrivial abelian/FG witness on
@@ -54,8 +54,9 @@ Group`) of Antony, Sathasivam, and Thomas (`arXiv:2207.06005`,
 
 ## Source correspondence
 
-- `AKTQBogo9.tex`, Section 5 (`\label{L:5.1}`, `\label{T:5.3}`,
-  `\label{C:5.4}`, `\label{T:6.3}`).
+- `AKTQBogo9.tex`, Section 5 (Lemma 5.1 at `AKTQBogo9.tex:356–362`, Theorem 5.2 at
+  `AKTQBogo9.tex:376–378`, Corollary 5.3 at `AKTQBogo9.tex:414–416`, and Proposition 5.4 at
+  `AKTQBogo9.tex:421–423`).
 -/
 
 public section

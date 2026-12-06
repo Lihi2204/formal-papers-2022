@@ -232,7 +232,7 @@ def squareTorus (N : ℕ) [NeZero N] : SimpleGraph (Fin N × Fin N) where
   loopless := ⟨fun _ ⟨hne, _⟩ ↦ hne rfl⟩
 
 /-- Decidability of adjacency on `squareTorus N`. -/
-instance instDecidableRelSquareTorusAdj (N : ℕ) [NeZero N] :
+scoped instance instDecidableRelSquareTorusAdj (N : ℕ) [NeZero N] :
     DecidableRel (squareTorus N).Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u ≠ v ∧
     ((u.2 = v.2 ∧ (v.1 = u.1 + 1 ∨ u.1 = v.1 + 1)) ∨
@@ -346,7 +346,7 @@ def triTorus (N : ℕ) [NeZero N] : SimpleGraph (Fin N × Fin N) where
   loopless := ⟨fun _ ⟨hne, _⟩ ↦ hne rfl⟩
 
 /-- Decidability of adjacency on `triTorus N`. -/
-instance instDecidableRelTriTorusAdj (N : ℕ) [NeZero N] :
+scoped instance instDecidableRelTriTorusAdj (N : ℕ) [NeZero N] :
     DecidableRel (triTorus N).Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u ≠ v ∧
     ((v.1 = u.1 + 1 ∧ v.2 = u.2) ∨ (u.1 = v.1 + 1 ∧ u.2 = v.2) ∨
@@ -508,7 +508,7 @@ def hexTorus (N : ℕ) [NeZero N] : SimpleGraph (Fin N × Fin N × Bool) where
   loopless := ⟨fun _ h ↦ by rcases h with ⟨h1, h2, _⟩ | ⟨h1, h2, _⟩ <;> simp_all⟩
 
 /-- Decidability of adjacency on `hexTorus N`. -/
-instance instDecidableRelHexTorusAdj (N : ℕ) [NeZero N] :
+scoped instance instDecidableRelHexTorusAdj (N : ℕ) [NeZero N] :
     DecidableRel (hexTorus N).Adj :=
   fun u v ↦ inferInstanceAs (Decidable (
     (u.2.2 = true ∧ v.2.2 = false ∧
@@ -1249,6 +1249,10 @@ theorem exists_constant_curvature_lattice_witness {c : ℝ} (hc : 0 < c) (k : �
     freeLinkCurvature_hexGraph hc ((0, 0), true) ((0, 0), false)⟩
 
 end PlanarTilingsCurvature
+
+attribute [nolint defsWithUnderscore]
+  squareTorus instDecidableRelSquareTorusAdj triTorus instDecidableRelTriTorusAdj hexTorus
+  instDecidableRelHexTorusAdj
 
 end Papers.arxiv_2201_06385
 

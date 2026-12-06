@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ademir Hujdurović, Đorđe Mitrović, "Some
-   conditions implying stability of graphs", arXiv:2210.15249, https://arxiv.org/abs/2210.15249,
+   conditions implying stability of graphs", arXiv:2210.15249v1, https://arxiv.org/abs/2210.15249,
    DOI: https://doi.org/10.1002/jgt.23018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -10,6 +10,7 @@ module
 -/
 
 public import PaperLib.Combinatorics.SimpleGraph.DistanceRegular
+public import PaperLib.Combinatorics.SimpleGraph.JohnsonMetric
 public import Papers.arxiv_2210_15249.Preliminaries
 
 import PaperLib.Combinatorics.SimpleGraph.PairStability.ProductCvn
@@ -20,7 +21,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 This module formalizes Surowski's updated distance-$2$/$3$ stability criterion without
 vertex-transitivity and its distance-regular corollary from Section 3 of Ademir Hujdurović and
-Đorđe Mitrović, *Some conditions implying stability of graphs* (`arXiv:2210.15249`), under
+Đorđe Mitrović, *Some conditions implying stability of graphs* (`arXiv:2210.15249v1`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -37,10 +38,10 @@ standard Lean axioms.
 ## Source correspondence
 
 * `StabilityConditions2.tex`:
-  * `\label{SurowskiDiameterUpdated}` (lines 268–314):
+  * Proposition 3.2 (lines 268–314):
     `isStable_of_everyEdgeInTriangle_of_dist_two_three`,
     `cycleGraph_eight_lexProd_completeGraph_fin_two_surowski_witness`.
-  * `\label{StableDistanceReg}` (lines 320–325):
+  * Corollary 3.3 (lines 320–325):
     `isStable_of_isDistanceRegular`, `johnsonGraph_fin_eight_four_distanceRegular_witness`.
 
 ## Formalization notes
@@ -48,7 +49,7 @@ standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph
 

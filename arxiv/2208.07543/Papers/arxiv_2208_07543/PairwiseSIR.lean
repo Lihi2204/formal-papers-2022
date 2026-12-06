@@ -55,9 +55,10 @@ final-size formulas.
 - `Papers.arxiv_2208_07543.pairwiseTauEig`, `Papers.arxiv_2208_07543.pairwiseTauFs`,
   `Papers.arxiv_2208_07543.pairwiseF`, `Papers.arxiv_2208_07543.pairwiseF2`,
   `Papers.arxiv_2208_07543.pairwiseFInf`: curve elimination and boundary constants.
-- `Papers.arxiv_2208_07543.tendsto_pairwiseF_two`,
-  `Papers.arxiv_2208_07543.tendsto_pairwiseF_atTop`: limits of $f(n)$ as $n \to 2^+$ and
-  $n \to \infty$.
+- `Papers.arxiv_2208_07543.tendsto_pairwiseF_two_punctured`,
+  `Papers.arxiv_2208_07543.tendsto_pairwiseF_two`,
+  `Papers.arxiv_2208_07543.tendsto_pairwiseF_atTop`: limits of $f(n)$ as $n \to 2$ ($n \ne 2$),
+  $n \to 2^+$, and $n \to \infty$.
 - `Papers.arxiv_2208_07543.pairwiseKappaOneField`,
   `Papers.arxiv_2208_07543.hasFDerivAt_pairwiseKappaOneField_dfe`,
   `Papers.arxiv_2208_07543.charpoly_pairwiseKappaOneJacobian`,
@@ -73,11 +74,14 @@ final-size formulas.
 
 ## Formalization Notes
 
-None for the results in this module; see `README.md#formalization-notes` for a proof-step
-uniformity note in Proposition 1 (`PairwiseProposition.lean`).
+- The reduced curve `pairwiseF` and Proposition 1 (`PairwiseProposition.lean`) operate on the
+  epidemic domain $s_\infty \in (0, 1)$ and $n > 2$, so `tendsto_pairwiseF_two` formalizes the
+  right-hand limit $n \to 2^+$, while `tendsto_pairwiseF_two_punctured` also verifies the two-sided
+  punctured limit $\lim_{n \to 2} f(n) = f_2$. See `README.md#formalization-notes` for the
+  proof-step uniformity note in Proposition 1.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_07543
 
@@ -87,7 +91,7 @@ section PairwiseSirOde
 
 /-- Closed pairwise SIR vector field with closure factor `κ = (n - 1) / n` on `Fin 4 → ℝ`,
 ordered as `([S], [I], [SI], [SS])`. -/
-noncomputable def pairwiseSirField (τ γ n : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[expose] noncomputable def pairwiseSirField (τ γ n : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![-τ * x 2,
     τ * x 2 - γ * x 1,
     -(τ + γ) * x 2 + τ * ((n - 1) / n) * (x 2 * (x 3 - x 2) / x 0),
@@ -120,7 +124,7 @@ theorem pairwiseSirField_three (τ γ n : ℝ) (x : Fin 4 → ℝ) :
 
 /-- Disease-free equilibrium `([S], [I], [SI], [SS]) = (N, 0, 0, n * N)` of the pairwise SIR
 model. -/
-def pairwiseSirDfe (n N : ℝ) : Fin 4 → ℝ :=
+@[expose] def pairwiseSirDfe (n N : ℝ) : Fin 4 → ℝ :=
   ![N, 0, 0, n * N]
 
 theorem pairwiseSirDfe_def (n N : ℝ) :
@@ -155,7 +159,7 @@ theorem pairwiseSirDfe_isOdeSolution (τ γ n N : ℝ) :
 
 /-- Jacobian matrix of `pairwiseSirField` at `(N, 0, 0, n * N)` in the coordinate ordering
 `([S], [I], [SI], [SS])`. -/
-def pairwiseSirJacobian (τ γ n : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def pairwiseSirJacobian (τ γ n : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
     | 0, 2 => -τ
@@ -303,7 +307,7 @@ section PairwiseSirIdentifiability
 
 /-- General initial-condition implicit final epidemic size relation for the closed pairwise SIR
 model (`κ = (n - 1) / n`), relating `(S0, SI0, SS0)` at `t = 0` to `S_inf` as `t → ∞`. -/
-noncomputable def pairwiseSirFinalSizeGeneral (τ γ n S0 SI0 SS0 S_inf : ℝ) : Prop :=
+@[expose] noncomputable def pairwiseSirFinalSizeGeneral (τ γ n S0 SI0 SS0 S_inf : ℝ) : Prop :=
   let κ : ℝ := (n - 1) / n
   τ * SS0 * S0 ^ (-2 * κ) * S_inf ^ κ - n * (τ + γ) * S_inf ^ (1 / n) =
     τ * (SI0 + SS0) * S0 ^ (-κ) - n * (τ + γ) * S0 ^ (1 / n)
@@ -334,6 +338,7 @@ theorem pairwiseSir_firstIntegral_finalSizeGeneral {τ γ n S0 SI0 SS0 S_inf : �
   let SS : ℝ → ℝ := fun t ↦ x t 3
   let κ : ℝ := (n - 1) / n
   have h1n_sub : 1 / n - 1 = -κ := by dsimp [κ]; field_simp [hn]; ring
+  rw [isOdeSolution_def] at hode
   have hS_deriv : ∀ t : ℝ, HasDerivAt S (-τ * SI t) t := by
     intro t
     have ht := hasDerivAt_pi.mp (hode t) 0
@@ -542,7 +547,7 @@ theorem pairwiseSirFinalSizeGeneral_exists_pos_of_si0_pos {γ n SI0 s_inf : ℝ}
   ring
 
 /-- Coupled eigenvalue and final-size system for the pairwise SIR model (`κ = (n - 1) / n`). -/
-noncomputable def pairwiseSirSystem (lam s_inf τ γ n : ℝ) : Prop :=
+@[expose] noncomputable def pairwiseSirSystem (lam s_inf τ γ n : ℝ) : Prop :=
   τ * (n - 2) - γ = lam ∧
     τ * (s_inf - s_inf ^ (2 / n)) + γ * (s_inf ^ (1 / n) - s_inf ^ (2 / n)) = 0
 
@@ -553,7 +558,7 @@ theorem pairwiseSirSystem_def (lam s_inf τ γ n : ℝ) :
   Iff.rfl
 
 /-- Determinant of the linear `(τ, γ)` system in `pairwiseSirSystem` for fixed `n`. -/
-noncomputable def pairwiseSirDet (s_inf n : ℝ) : ℝ :=
+@[expose] noncomputable def pairwiseSirDet (s_inf n : ℝ) : ℝ :=
   (n - 2) * (s_inf ^ (1 / n) - s_inf ^ (2 / n)) + (s_inf - s_inf ^ (2 / n))
 
 theorem pairwiseSirDet_def (s_inf n : ℝ) :
@@ -643,7 +648,7 @@ theorem pairwiseSirSystem_iff_unique_tau_gamma {lam s_inf n τ γ : ℝ}
       ring
 
 /-- Leading-eigenvalue curve `τ = (lam + γ) / (n - 2)` in the `(n, τ)` plane. -/
-noncomputable def pairwiseTauEig (lam γ n : ℝ) : ℝ :=
+@[expose] noncomputable def pairwiseTauEig (lam γ n : ℝ) : ℝ :=
   (lam + γ) / (n - 2)
 
 theorem pairwiseTauEig_def (lam γ n : ℝ) :
@@ -651,7 +656,7 @@ theorem pairwiseTauEig_def (lam γ n : ℝ) :
 
 /-- Final-size curve `τ = γ * (s_inf ^ (1 / n) - s_inf ^ (2 / n)) / (s_inf ^ (2 / n) - s_inf)`
 in the `(n, τ)` plane. -/
-noncomputable def pairwiseTauFs (γ s_inf n : ℝ) : ℝ :=
+@[expose] noncomputable def pairwiseTauFs (γ s_inf n : ℝ) : ℝ :=
   γ * (s_inf ^ (1 / n) - s_inf ^ (2 / n)) / (s_inf ^ (2 / n) - s_inf)
 
 theorem pairwiseTauFs_def (γ s_inf n : ℝ) :
@@ -660,7 +665,7 @@ theorem pairwiseTauFs_def (γ s_inf n : ℝ) :
 
 /-- Reduced single-variable function `f(n) = ((s_inf ^ (1 / n) - s_inf ^ (2 / n)) /
 (s_inf ^ (2 / n) - s_inf)) * (n - 2)` in the pairwise SIR model. -/
-noncomputable def pairwiseF (s_inf n : ℝ) : ℝ :=
+@[expose] noncomputable def pairwiseF (s_inf n : ℝ) : ℝ :=
   (s_inf ^ (1 / n) - s_inf ^ (2 / n)) / (s_inf ^ (2 / n) - s_inf) * (n - 2)
 
 theorem pairwiseF_def (s_inf n : ℝ) :
@@ -668,14 +673,14 @@ theorem pairwiseF_def (s_inf n : ℝ) :
       (s_inf ^ (1 / n) - s_inf ^ (2 / n)) / (s_inf ^ (2 / n) - s_inf) * (n - 2) := rfl
 
 /-- Lower boundary limit `f_2 = 2 * (s_inf - sqrt s_inf) / (s_inf * log s_inf)` as `n → 2`. -/
-noncomputable def pairwiseF2 (s_inf : ℝ) : ℝ :=
+@[expose] noncomputable def pairwiseF2 (s_inf : ℝ) : ℝ :=
   2 * (s_inf - Real.sqrt s_inf) / (s_inf * Real.log s_inf)
 
 theorem pairwiseF2_def (s_inf : ℝ) :
     pairwiseF2 s_inf = 2 * (s_inf - Real.sqrt s_inf) / (s_inf * Real.log s_inf) := rfl
 
 /-- Upper asymptotic limit `f_∞ = log s_inf / (s_inf - 1)` as `n → ∞`. -/
-noncomputable def pairwiseFInf (s_inf : ℝ) : ℝ :=
+@[expose] noncomputable def pairwiseFInf (s_inf : ℝ) : ℝ :=
   Real.log s_inf / (s_inf - 1)
 
 theorem pairwiseFInf_def (s_inf : ℝ) :
@@ -767,54 +772,72 @@ theorem pairwiseSir_exists_positive_solution {γ s_inf n : ℝ}
   field_simp [ne_of_gt hden]
   ring
 
-/-- `lim_{n → 2} pairwiseF s_inf n = pairwiseF2 s_inf` for `s_inf ∈ (0, 1)`. -/
-theorem tendsto_pairwiseF_two {s_inf : ℝ} (hs0 : 0 < s_inf) (hs1 : s_inf < 1) :
-    Tendsto (pairwiseF s_inf) (nhdsWithin 2 (Ioi 2)) (nhds (pairwiseF2 s_inf)) := by
+/-- Two-sided punctured limit `lim_{n → 2, n ≠ 2} pairwiseF s_inf n = pairwiseF2 s_inf` for
+`s_inf ∈ (0, 1)`. -/
+theorem tendsto_pairwiseF_two_punctured {s_inf : ℝ} (hs0 : 0 < s_inf) (hs1 : s_inf < 1) :
+    Tendsto (pairwiseF s_inf) (nhdsWithin 2 {2}ᶜ) (nhds (pairwiseF2 s_inf)) := by
   have hlog_ne : Real.log s_inf ≠ 0 := ne_of_lt (Real.log_neg hs0 hs1)
   have hden_ne : s_inf * Real.log s_inf ≠ 0 := mul_ne_zero (ne_of_gt hs0) hlog_ne
-  have hnhds : Tendsto (fun n : ℝ ↦ n) (nhdsWithin 2 (Ioi 2)) (nhds 2) :=
+  have hnhds : Tendsto (fun n : ℝ ↦ n) (nhdsWithin 2 {2}ᶜ) (nhds 2) :=
     tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-  have hdiv1 : Tendsto (fun n : ℝ ↦ 1 / n) (nhdsWithin 2 (Ioi 2)) (nhds ((1 : ℝ) / 2)) :=
+  have hdiv1 : Tendsto (fun n : ℝ ↦ 1 / n) (nhdsWithin 2 {2}ᶜ) (nhds ((1 : ℝ) / 2)) :=
     tendsto_const_nhds.div hnhds (by norm_num)
-  have hdiv2 : Tendsto (fun n : ℝ ↦ 2 / n) (nhdsWithin 2 (Ioi 2)) (nhds ((2 : ℝ) / 2)) :=
+  have hdiv2 : Tendsto (fun n : ℝ ↦ 2 / n) (nhdsWithin 2 {2}ᶜ) (nhds ((2 : ℝ) / 2)) :=
     tendsto_const_nhds.div hnhds (by norm_num)
   have h1 : Tendsto (fun n : ℝ ↦ s_inf ^ (1 / n) - s_inf ^ (2 / n))
-      (nhdsWithin 2 (Ioi 2)) (nhds (Real.sqrt s_inf - s_inf)) := by
-    have ha : Tendsto (fun n : ℝ ↦ s_inf ^ (1 / n)) (nhdsWithin 2 (Ioi 2))
+      (nhdsWithin 2 {2}ᶜ) (nhds (Real.sqrt s_inf - s_inf)) := by
+    have ha : Tendsto (fun n : ℝ ↦ s_inf ^ (1 / n)) (nhdsWithin 2 {2}ᶜ)
         (nhds (s_inf ^ ((1 : ℝ) / 2))) :=
       (Real.continuousAt_const_rpow (ne_of_gt hs0)).tendsto.comp hdiv1
-    have hb : Tendsto (fun n : ℝ ↦ s_inf ^ (2 / n)) (nhdsWithin 2 (Ioi 2))
+    have hb : Tendsto (fun n : ℝ ↦ s_inf ^ (2 / n)) (nhdsWithin 2 {2}ᶜ)
         (nhds (s_inf ^ ((2 : ℝ) / 2))) :=
       (Real.continuousAt_const_rpow (ne_of_gt hs0)).tendsto.comp hdiv2
     rw [Real.sqrt_eq_rpow]
     simpa [div_self (by norm_num : (2 : ℝ) ≠ 0)] using ha.sub hb
   have hderiv : HasDerivAt (fun x : ℝ ↦ s_inf ^ x) (s_inf ^ (1 : ℝ) * Real.log s_inf) 1 := by
     simpa [mul_comm] using ((hasDerivAt_id (1 : ℝ)).const_rpow hs0)
+  have hgt1 : ∀ᶠ n : ℝ in nhdsWithin 2 {2}ᶜ, (1 : ℝ) < n :=
+    eventually_nhdsWithin_of_eventually_nhds (eventually_gt_nhds one_lt_two)
   have hslope : Tendsto (fun n : ℝ ↦ (s_inf ^ (2 / n) - s_inf) / (2 / n - 1))
-      (nhdsWithin 2 (Ioi 2)) (nhds (s_inf * Real.log s_inf)) := by
-    have h2n : Tendsto (fun n : ℝ ↦ 2 / n) (nhdsWithin 2 (Ioi 2)) (nhdsWithin 1 (Iio 1)) := by
+      (nhdsWithin 2 {2}ᶜ) (nhds (s_inf * Real.log s_inf)) := by
+    have h2n : Tendsto (fun n : ℝ ↦ 2 / n) (nhdsWithin 2 {2}ᶜ) (nhdsWithin 1 {1}ᶜ) := by
       rw [tendsto_nhdsWithin_iff]
       refine ⟨?_, ?_⟩
       · simpa [div_self (by norm_num : (2 : ℝ) ≠ 0)] using hdiv2
-      · filter_upwards [self_mem_nhdsWithin] with n hn
-        exact (div_lt_one (by linarith [mem_Ioi.mp hn])).mpr (mem_Ioi.mp hn)
-    have hbase := (hasDerivAt_iff_tendsto_slope.mp hderiv).comp
-      (tendsto_nhdsWithin_mono_right (fun _ hx ↦ ne_of_lt hx) h2n)
+      · filter_upwards [self_mem_nhdsWithin, hgt1] with n hn_ne hn1
+        intro h
+        apply hn_ne
+        have hn0 : n ≠ 0 := ne_of_gt (lt_trans zero_lt_one hn1)
+        rw [mem_singleton_iff, div_eq_one_iff_eq hn0] at h
+        exact h.symm
+    have hbase := (hasDerivAt_iff_tendsto_slope.mp hderiv).comp h2n
     simpa [Function.comp_def, slope, vsub_eq_sub, smul_eq_mul, div_eq_inv_mul,
       Real.rpow_one] using hbase
   have h2 : Tendsto (fun n : ℝ ↦ (n - 2) / (s_inf ^ (2 / n) - s_inf))
-      (nhdsWithin 2 (Ioi 2)) (nhds (-2 / (s_inf * Real.log s_inf))) := by
+      (nhdsWithin 2 {2}ᶜ) (nhds (-2 / (s_inf * Real.log s_inf))) := by
     have hinv : Tendsto (fun n : ℝ ↦ 1 / ((s_inf ^ (2 / n) - s_inf) / (2 / n - 1)) * (n / -1))
-        (nhdsWithin 2 (Ioi 2)) (nhds (1 / (s_inf * Real.log s_inf) * (2 / -1))) :=
+        (nhdsWithin 2 {2}ᶜ) (nhds (1 / (s_inf * Real.log s_inf) * (2 / -1))) :=
       (tendsto_const_nhds.div hslope hden_ne).mul (hnhds.div_const (-1 : ℝ))
     have hlim_eq : 1 / (s_inf * Real.log s_inf) * (2 / -1) = -2 / (s_inf * Real.log s_inf) := by
       ring
     rw [hlim_eq] at hinv
     refine hinv.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with n hn
-    have hn_gt : 2 < n := mem_Ioi.mp hn
-    have h2n_ne : 2 / n - 1 ≠ 0 := ne_of_lt (sub_neg.mpr ((div_lt_one (by linarith)).mpr hn_gt))
-    have hden' : s_inf ^ (2 / n) - s_inf ≠ 0 := ne_of_gt (pairwiseF_denom_pos hs0 hs1 hn_gt)
+    filter_upwards [self_mem_nhdsWithin, hgt1] with n hn_ne hn1
+    have hn0 : n ≠ 0 := ne_of_gt (lt_trans zero_lt_one hn1)
+    have h2n_ne_one : 2 / n ≠ 1 := by
+      intro h
+      apply hn_ne
+      rw [mem_singleton_iff]
+      exact (div_eq_one_iff_eq hn0).mp h |>.symm
+    have h2n_ne : 2 / n - 1 ≠ 0 := sub_ne_zero.mpr h2n_ne_one
+    have hden' : s_inf ^ (2 / n) - s_inf ≠ 0 := by
+      rcases lt_or_gt_of_ne h2n_ne_one with hlt | hgt
+      · have hpow := Real.rpow_lt_rpow_of_exponent_gt hs0 hs1 hlt
+        rw [Real.rpow_one] at hpow
+        exact ne_of_gt (sub_pos.mpr hpow)
+      · have hpow := Real.rpow_lt_rpow_of_exponent_gt hs0 hs1 hgt
+        rw [Real.rpow_one] at hpow
+        exact ne_of_lt (sub_neg.mpr hpow)
     field_simp [h2n_ne, hden']
     ring
   have hprod := h1.mul h2
@@ -825,6 +848,12 @@ theorem tendsto_pairwiseF_two {s_inf : ℝ} (hs0 : 0 < s_inf) (hs1 : s_inf < 1) 
   · rw [pairwiseF2_def]
     field_simp [hden_ne]
     ring
+
+/-- Right-hand limit `lim_{n → 2⁺} pairwiseF s_inf n = pairwiseF2 s_inf` for `s_inf ∈ (0, 1)`. -/
+theorem tendsto_pairwiseF_two {s_inf : ℝ} (hs0 : 0 < s_inf) (hs1 : s_inf < 1) :
+    Tendsto (pairwiseF s_inf) (nhdsWithin 2 (Ioi 2)) (nhds (pairwiseF2 s_inf)) :=
+  (tendsto_pairwiseF_two_punctured hs0 hs1).mono_left
+    (nhdsWithin_mono 2 fun _ hx ↦ ne_of_gt (mem_Ioi.mp hx))
 
 /-- `lim_{n → ∞} pairwiseF s_inf n = pairwiseFInf s_inf` for `s_inf ∈ (0, 1)`. -/
 theorem tendsto_pairwiseF_atTop {s_inf : ℝ} (hs0 : 0 < s_inf) (hs1 : s_inf < 1) :
@@ -885,7 +914,7 @@ section PairwiseKappaOne
 
 /-- Closed pairwise SIR vector field with closure factor `κ = 1` on `Fin 4 → ℝ`, ordered as
 `([S], [I], [SI], [SS])`. -/
-noncomputable def pairwiseKappaOneField (τ γ : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[expose] noncomputable def pairwiseKappaOneField (τ γ : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![-τ * x 2,
     τ * x 2 - γ * x 1,
     -(τ + γ) * x 2 + τ * (x 2 * (x 3 - x 2) / x 0),
@@ -922,7 +951,7 @@ theorem pairwiseKappaOneField_dfe (τ γ n N : ℝ) :
   fin_cases i <;> simp
 
 /-- Jacobian matrix of `pairwiseKappaOneField` at `(N, 0, 0, n * N)`. -/
-def pairwiseKappaOneJacobian (τ γ n : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def pairwiseKappaOneJacobian (τ γ n : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
     | 0, 2 => -τ
@@ -1047,14 +1076,14 @@ theorem charpoly_pairwiseKappaOneJacobian (τ γ n : ℝ) :
 
 /-- Leading-eigenvalue curve `τ = (lam_L + γ) / (n - 1)` for the pairwise model closed with
 `κ = 1`. -/
-noncomputable def pairwiseKappaOneTauEig (lam_L γ n : ℝ) : ℝ :=
+@[expose] noncomputable def pairwiseKappaOneTauEig (lam_L γ n : ℝ) : ℝ :=
   (lam_L + γ) / (n - 1)
 
 theorem pairwiseKappaOneTauEig_def (lam_L γ n : ℝ) :
     pairwiseKappaOneTauEig lam_L γ n = (lam_L + γ) / (n - 1) := rfl
 
 /-- General initial-condition final-size curve for the pairwise model with `κ = 1`. -/
-noncomputable def pairwiseKappaOneTauFsGeneral (γ S0 SS0 SI0 S_inf : ℝ) : ℝ :=
+@[expose] noncomputable def pairwiseKappaOneTauFsGeneral (γ S0 SS0 SI0 S_inf : ℝ) : ℝ :=
   γ * S_inf * (Real.log S_inf - Real.log S0) /
     ((SS0 / S0 ^ 2) * S_inf ^ 2 - S_inf * (Real.log S_inf - Real.log S0) -
       (SI0 / S0 + SS0 / S0) * S_inf)
@@ -1067,7 +1096,7 @@ theorem pairwiseKappaOneTauFsGeneral_def (γ S0 SS0 SI0 S_inf : ℝ) :
 
 /-- Disease-free initial-condition final-size curve
 `τ = γ * log s_inf / (n * s_inf - log s_inf - n)` for the pairwise model with `κ = 1`. -/
-noncomputable def pairwiseKappaOneTauFs (γ s_inf n : ℝ) : ℝ :=
+@[expose] noncomputable def pairwiseKappaOneTauFs (γ s_inf n : ℝ) : ℝ :=
   γ * Real.log s_inf / (n * s_inf - Real.log s_inf - n)
 
 theorem pairwiseKappaOneTauFs_def (γ s_inf n : ℝ) :
@@ -1111,6 +1140,7 @@ theorem pairwiseKappaOne_firstIntegral_finalSize {τ γ S0 SS0 SI0 S_inf : ℝ}
   let S : ℝ → ℝ := fun t ↦ x t 0
   let SI : ℝ → ℝ := fun t ↦ x t 2
   let SS : ℝ → ℝ := fun t ↦ x t 3
+  rw [isOdeSolution_def] at hode
   have hS_deriv : ∀ t : ℝ, HasDerivAt S (-τ * SI t) t := by
     intro t
     have ht := hasDerivAt_pi.mp (hode t) 0

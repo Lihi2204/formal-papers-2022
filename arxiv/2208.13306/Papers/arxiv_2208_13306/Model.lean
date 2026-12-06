@@ -54,8 +54,8 @@ the one-dimensional cubic replicator equation, proved under standard Lean axioms
   - Section 2 (`main.tex:181-274`): canonical bimatrix `M = A ⊕ B` (`main.tex:183-195`),
     environment combination `M(t) = η(t) M_I + (1 - η(t)) M_{II}` (`main.tex:197-215`),
     periodic indicator `q(t)` (`main.tex:217-220`), mixed strategies on the
-    probability simplex and replicator equations `\label{l}`, `\label{L}` (`main.tex:230-273`).
-  - Section 3 (`main.tex:276-286`): symmetric reduction `A = Bᵀ` to `\label{1d-eq}`.
+    probability simplex and replicator equations Eq. (1)–Eq. (2) (`main.tex:230-273`).
+  - Section 3 (`main.tex:276-286`): symmetric reduction `A = Bᵀ` to Eq. (4).
   - Section 4 (`main.tex:556-585`): reduced planar replicator system and interior coordinates
     `(b^*, a^*)`.
 

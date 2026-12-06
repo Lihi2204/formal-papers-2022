@@ -378,8 +378,7 @@ def PlanarShapeGraph.simpleGraph {E : Type*} (G : PlanarShapeGraph V E) : Simple
 @[simp]
 theorem PlanarShapeGraph.simpleGraph_adj {E : Type*} (G : PlanarShapeGraph V E) (u v : V) :
     G.simpleGraph.Adj u v ↔
-      u ≠ v ∧ ∃ e : E, (G.src e = u ∧ G.dst e = v) ∨ (G.src e = v ∧ G.dst e = u) :=
-  Iff.rfl
+      u ≠ v ∧ ∃ e : E, (G.src e = u ∧ G.dst e = v) ∨ (G.src e = v ∧ G.dst e = u) := by rfl
 
 /-- Canonical symmetric edge arc-length function on a `PlanarShapeGraph`: for distinct adjacent
 nodes `u ≠ v`, the infimum of arc lengths of curve edges joining `u` and `v` (and `0` when
@@ -393,8 +392,7 @@ theorem PlanarShapeGraph.edgeArcLength_def {E : Type*} (G : PlanarShapeGraph V E
     G.edgeArcLength u v =
       sInf {l : ℝ | u ≠ v ∧ ∃ e : E,
         ((G.src e = u ∧ G.dst e = v) ∨ (G.src e = v ∧ G.dst e = u)) ∧
-          l = (G.edgeCurve e).arcLength} := by
-  rfl
+          l = (G.edgeCurve e).arcLength} := by rfl
 
 theorem PlanarShapeGraph.edgeArcLength_symm {E : Type*} (G : PlanarShapeGraph V E) (u v : V) :
     G.edgeArcLength u v = G.edgeArcLength v u := by

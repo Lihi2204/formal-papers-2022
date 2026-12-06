@@ -13,12 +13,13 @@ module
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Papers.arxiv_2211_15514.AttributedGraph
+public import Papers.arxiv_2211_15514.SRVF
 public import Papers.arxiv_2211_15514.WeightedShapeSpace
 
 /-!
 # Computing Geodesics and Solving the Shape Graph Registration Problem
 
-This module formalizes Section 2.4 ("Computing Geodesics", ,
+This module formalizes Section 2.4 ("Computing Geodesics",
 `main.tex` lines 345–435) of Aditi Basu Bal, Xiaoyang Guo, Tom Needham, and Anuj Srivastava,
 *Statistical Shape Analysis of Shape Graphs with Applications to Retinal Blood-Vessel Networks*
 (`arXiv:2211.15514v1`).
@@ -27,7 +28,7 @@ This module formalizes Section 2.4 ("Computing Geodesics", ,
 
 * `padWeightedAdjSum`, `padNodeFeatSum`, `padWeightedShapeGraphSum`, `padWeightedAdjSubset`,
   `padNodeFeatSubset`, `padWeightedShapeGraphSubset`:
-  Section 2.4.1 (, `main.tex` lines 349–362), padding weighted
+  Section 2.4.1 (`main.tex` lines 349–362), padding weighted
   shape graphs with null nodes of edge attribute `([0], 0)` and node feature `⋆` (`none`) in
   `ExtendedPlanarPoint` (defined in `Defs.lean`).
 * `extendedNodeDist`, `extendedNodeDist_triangle_of_dist_le_two_mul`,
@@ -38,10 +39,9 @@ This module formalizes Section 2.4 ("Computing Geodesics", ,
   `2 * E < dist a c`, and final shape distance `d_graph`.
 * `vecMatrix`, `qapObjective`, `qapObjective_permMatrix_eq_sum`, `maxPairwiseEdgeDist`,
   `edgeAffinityEntry`, `edgeAffinityMatrix`, `canonicalEdgeAffinityMatrix`:
-  Section 2.4.2 (, , `main.tex`
-  lines 368–380), the QAP objective `vec(P)ᵀ K vec(P)` over Mathlib permutation matrices
-  `Equiv.Perm.permMatrix` and the edge affinity matrix `k_{ajbk}` with loopless vanishing
-  diagonal, `[0, λ]` bounds, and monotonicity.
+  Section 2.4.2 (`main.tex` lines 368–380), the QAP objective `vec(P)ᵀ K vec(P)` over Mathlib
+  permutation matrices `Equiv.Perm.permMatrix` and the edge affinity matrix `k_{ajbk}` with
+  loopless vanishing diagonal, `[0, λ]` bounds, and monotonicity.
 * `nodeAffinityDiag`, `realNodePairs`, `meanRealNodeDist`, `maxPairwiseNodeDist`,
   `augmentedAffinityMatrix`, `canonicalAugmentedAffinityMatrix`,
   `qapObjective_canonicalAugmentedAffinityMatrix_eq_edge_add_node_of_no_selfLoops`:
@@ -52,10 +52,10 @@ This module formalizes Section 2.4 ("Computing Geodesics", ,
   `twoBranchPlanarShapeGraph_weighted_witness`,
   `weightedShapeWith_continuousSRVFShape_dist_eq_zero_iff`, `affinityConstructOps`, `fgmIterOps`,
   `totalGraphMatchOps`, `totalGraphMatchOps_sparse_le`:
-  Sections 2.4.4 & 2.4.6 (, `main.tex` lines 408–435),
+  Sections 2.4.4 & 2.4.6 (`main.tex` lines 408–435),
   binary and curve-length edge weightings on `PlanarShapeGraph` valued in the reparameterization-
-  invariant elastic shape metric space `ContinuousSRVFShape`, and `O(t n³ + n² ℓ²)` sparse graph
-  matching complexity bounds.
+  invariant elastic shape metric space `SRVFShape` (and `ContinuousSRVFShape`), and
+  `O(t n³ + n² ℓ²)` sparse graph matching complexity bounds.
 -/
 
 public section
@@ -446,7 +446,7 @@ def vecMatrix {V₀ V₁ : Type*} (P : Matrix V₀ V₁ ℝ) : V₀ × V₁ → 
     vecMatrix P p = P p.1 p.2 := by rfl
 
 /-- The Quadratic Assignment Problem (QAP) objective $\mathrm{vec}(P)^T K \, \mathrm{vec}(P)$ of
-Equation (5) (, `main.tex` line 370). -/
+Equation (5) (`main.tex` line 370). -/
 def qapObjective {V : Type*} [Fintype V] (K : Matrix (V × V) (V × V) ℝ) (P : Matrix V V ℝ) :
     ℝ :=
   ∑ p : V × V, ∑ q : V × V, vecMatrix P p * K p q * vecMatrix P q
@@ -943,32 +943,32 @@ theorem PlanarShapeGraph.hasEdgeBetween_def {V E : Type*} (G : PlanarShapeGraph 
       ∃ e : E, (G.src e = u ∧ G.dst e = v) ∨ (G.src e = v ∧ G.dst e = u) := by rfl
 
 /-- Binary-weighted shape graph induced by a `PlanarShapeGraph`: every adjacent pair `(u, v)`
-receives the reparameterization-invariant elastic shape class `[q]` in `ContinuousSRVFShape` of a
+receives the reparameterization-invariant elastic shape class `[q]` in `SRVFShape` of a
 connecting edge with weight `1`, and every non-adjacent pair receives the zero-weight null shape
-`mkWeightedShape ContinuousSRVFShape.zero 0`. -/
+`mkWeightedShape SRVFShape.zero 0`. -/
 noncomputable def PlanarShapeGraph.toBinaryWeightedShapeGraph {V E : Type*}
-    (G : PlanarShapeGraph V E) : WeightedShapeGraph V ContinuousSRVFShape where
+    (G : PlanarShapeGraph V E) : WeightedShapeGraph V SRVFShape where
   adj p :=
     @dite _ (G.hasEdgeBetween p.1 p.2) (Classical.propDecidable _)
       (fun h ↦
         mkWeightedShape
-          (G.edgeCurve ((G.hasEdgeBetween_def p.1 p.2).mp h).choose).toContinuousSRVFShape 1)
-      (fun _ ↦ mkWeightedShape ContinuousSRVFShape.zero 0)
+          (G.edgeCurve ((G.hasEdgeBetween_def p.1 p.2).mp h).choose).toSRVFShape 1)
+      (fun _ ↦ mkWeightedShape SRVFShape.zero 0)
   nodeFeat := G.canonicalNodeFeature
 
 /-- Curve-length-weighted shape graph induced by a `PlanarShapeGraph`: every adjacent pair
 `(u, v)` receives the reparameterization-invariant elastic shape class `[q]` in
-`ContinuousSRVFShape` of a connecting edge weighted by its Euclidean arc length, and every
-non-adjacent pair receives `mkWeightedShape ContinuousSRVFShape.zero 0`. -/
+`SRVFShape` of a connecting edge weighted by its Euclidean arc length, and every
+non-adjacent pair receives `mkWeightedShape SRVFShape.zero 0`. -/
 noncomputable def PlanarShapeGraph.toLengthWeightedShapeGraph {V E : Type*}
-    (G : PlanarShapeGraph V E) : WeightedShapeGraph V ContinuousSRVFShape where
+    (G : PlanarShapeGraph V E) : WeightedShapeGraph V SRVFShape where
   adj p :=
     @dite _ (G.hasEdgeBetween p.1 p.2) (Classical.propDecidable _)
       (fun h ↦
         let e := ((G.hasEdgeBetween_def p.1 p.2).mp h).choose
-        mkWeightedShape (G.edgeCurve e).toContinuousSRVFShape
+        mkWeightedShape (G.edgeCurve e).toSRVFShape
           ⟨(G.edgeCurve e).arcLength, (G.edgeCurve e).arcLength_nonneg⟩)
-      (fun _ ↦ mkWeightedShape ContinuousSRVFShape.zero 0)
+      (fun _ ↦ mkWeightedShape SRVFShape.zero 0)
   nodeFeat := G.canonicalNodeFeature
 
 @[simp] theorem PlanarShapeGraph.toBinaryWeightedShapeGraph_nodeFeat {V E : Type*}
@@ -981,11 +981,13 @@ noncomputable def PlanarShapeGraph.toLengthWeightedShapeGraph {V E : Type*}
 theorem PlanarShapeGraph.toBinaryWeightedShapeGraph_adj_weight_of_hasEdgeBetween {V E : Type*}
     (G : PlanarShapeGraph V E) {u v : V} (h : G.hasEdgeBetween u v) :
     (G.toBinaryWeightedShapeGraph.adj (u, v)).weight = 1 := by
-  simp [toBinaryWeightedShapeGraph, h]
+  have hG : G.hasEdgeBetween u v := h
+  simp [toBinaryWeightedShapeGraph, hG]
 theorem PlanarShapeGraph.toBinaryWeightedShapeGraph_adj_weight_of_not_hasEdgeBetween {V E : Type*}
     (G : PlanarShapeGraph V E) {u v : V} (h : ¬G.hasEdgeBetween u v) :
     (G.toBinaryWeightedShapeGraph.adj (u, v)).weight = 0 := by
-  simp [toBinaryWeightedShapeGraph, h]
+  have hG : ¬G.hasEdgeBetween u v := h
+  simp [toBinaryWeightedShapeGraph, hG]
 theorem PlanarShapeGraph.toBinaryWeightedShapeGraph_adj_weight {V E : Type*}
     (G : PlanarShapeGraph V E) (u v : V) [Decidable (G.hasEdgeBetween u v)] :
     (G.toBinaryWeightedShapeGraph.adj (u, v)).weight =
@@ -997,7 +999,8 @@ theorem PlanarShapeGraph.toBinaryWeightedShapeGraph_adj_weight {V E : Type*}
 theorem PlanarShapeGraph.toLengthWeightedShapeGraph_adj_weight_of_not_hasEdgeBetween {V E : Type*}
     (G : PlanarShapeGraph V E) {u v : V} (h : ¬G.hasEdgeBetween u v) :
     (G.toLengthWeightedShapeGraph.adj (u, v)).weight = 0 := by
-  simp [toLengthWeightedShapeGraph, h]
+  have hG : ¬G.hasEdgeBetween u v := h
+  simp [toLengthWeightedShapeGraph, hG]
 
 /-- In `G.toLengthWeightedShapeGraph`, a pair `(u, v)` has strictly positive edge weight if and
 only if `G.hasEdgeBetween u v`. -/
@@ -1008,7 +1011,7 @@ theorem PlanarShapeGraph.toLengthWeightedShapeGraph_adj_weight_pos_iff {V E : Ty
   split_ifs with h
   · let e := ((G.hasEdgeBetween_def u v).mp h).choose
     have hw :
-        (mkWeightedShape (G.edgeCurve e).toContinuousSRVFShape
+        (mkWeightedShape (G.edgeCurve e).toSRVFShape
           (⟨(G.edgeCurve e).arcLength, (G.edgeCurve e).arcLength_nonneg⟩ : NNReal)).weight =
           ⟨(G.edgeCurve e).arcLength, (G.edgeCurve e).arcLength_nonneg⟩ :=
       WeightedShape.weight_mk _ _
@@ -1035,7 +1038,7 @@ private theorem norm_planarPt_unit_y : ‖planarPt 0 1‖ = 1 := by
   rw [PiLp.norm_eq_of_L2]; simp [Fin.sum_univ_two]
 
 /-- Concrete witness on `twoBranchPlanarShapeGraph`: both the binary and curve-length weighted
-shape graphs in `WeightedShapeGraph (Fin 3) ContinuousSRVFShape` assign weight `1` to the two
+shape graphs in `WeightedShapeGraph (Fin 3) SRVFShape` assign weight `1` to the two
 unit-length edges `(0, 1)` and `(0, 2)`, weight `0` to the non-edge `(1, 2)`, and weight `0` to
 every diagonal pair `(v, v)` (no self-loops). -/
 theorem twoBranchPlanarShapeGraph_weighted_witness :
@@ -1077,6 +1080,21 @@ theorem twoBranchPlanarShapeGraph_weighted_witness :
       (u := 0) (v := 2) 1 (Or.inl ⟨by simp, by simp⟩)
       (by intro e' he'; fin_cases e' <;> simp at he' ⊢)
     rw [hw]; ext; exact hlen1
+
+/-- Because `SRVFShape` is a genuine `MetricSpace`, Theorem 1
+(`instMetricSpaceWeightedShapeWith`) equips `WeightedShapeWith η SRVFShape` with a
+genuine `MetricSpace` structure for every `η > 0`, so vanishing weighted shape distance implies
+equality of weighted elastic curve shapes. -/
+theorem weightedShapeWith_srvfShape_dist_eq_zero_iff (η : ℝ) [Fact (0 < η)]
+    (x y : WeightedShapeWith η SRVFShape) :
+    dist x y = 0 ↔ x = y :=
+  dist_eq_zero
+
+/-- Typeclass witness confirming that `WeightedShapeWith η SRVFShape` carries a genuine
+`MetricSpace` instance for every `η > 0` (in particular for `η = 1`). -/
+theorem weightedShapeWith_srvfShape_metricSpace_witness (η : ℝ) [Fact (0 < η)] :
+    Nonempty (MetricSpace (WeightedShapeWith η SRVFShape)) :=
+  ⟨inferInstance⟩
 
 /-- Because `ContinuousSRVFShape` is a genuine `MetricSpace`, Theorem 1
 (`instMetricSpaceWeightedShapeWith`) equips `WeightedShapeWith η ContinuousSRVFShape` with a

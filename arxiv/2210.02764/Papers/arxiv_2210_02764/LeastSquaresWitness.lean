@@ -29,7 +29,7 @@ Concrete open-boundary $L = 2, D = 2$ spin-singlet witnesses for Section 4.1 of 
 Tao, Wang, Han, and Guo,
 *Generalization to the Natural Gradient Descent* (`arXiv:2210.02764`):
 
-- `mpsWitnessLeft_L2_D2`, `mpsWitnessRight_L2_D2`, `mpsWitnessParam_L2_D2`,
+- `mpsWitnessLeftL2D2`, `mpsWitnessRightL2D2`, `mpsWitnessParamL2D2`,
   `mpsSingletChartMap`, and `mpsSingletChart`.
 - `mpsSingletChart_posDef_witness`: joint non-degeneracy witness on the 3-parameter
   open-boundary chart proving injectivity of `J_D`, `J_Hilb`, and `J_W`, positive definiteness of
@@ -39,7 +39,7 @@ Tao, Wang, Han, and Guo,
   `openBoundaryMpsStateParam 2 2`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,7 +53,8 @@ section LeastSquaresWitnesses
 
 /-- Left `2 × 2` open-boundary tensor realizing the unnormalized spin-singlet
 $|01\rangle - |10\rangle$. -/
-def mpsWitnessLeft_L2_D2 : Fin 2 → Fin 2 → ℝ
+@[nolint defsWithUnderscore]
+def mpsWitnessLeftL2D2 : Fin 2 → Fin 2 → ℝ
   | ⟨0, _⟩, ⟨0, _⟩ => 1
   | ⟨0, _⟩, ⟨1, _⟩ => 0
   | ⟨1, _⟩, ⟨0, _⟩ => 0
@@ -61,7 +62,8 @@ def mpsWitnessLeft_L2_D2 : Fin 2 → Fin 2 → ℝ
 
 /-- Right `2 × 2` open-boundary tensor realizing the unnormalized spin-singlet
 $|01\rangle - |10\rangle$. -/
-def mpsWitnessRight_L2_D2 : Fin 2 → Fin 2 → ℝ
+@[nolint defsWithUnderscore]
+def mpsWitnessRightL2D2 : Fin 2 → Fin 2 → ℝ
   | ⟨0, _⟩, ⟨0, _⟩ => 0
   | ⟨0, _⟩, ⟨1, _⟩ => -1
   | ⟨1, _⟩, ⟨0, _⟩ => 1
@@ -69,11 +71,13 @@ def mpsWitnessRight_L2_D2 : Fin 2 → Fin 2 → ℝ
 
 /-- Flat 8-parameter vector in `EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim 2 2))` for the
 $L = 2, D = 2$ open-boundary spin-singlet witness. -/
-def mpsWitnessParam_L2_D2 : EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim 2 2)) :=
-  paramOfOpenBoundaryMps 2 2 mpsWitnessLeft_L2_D2 Fin.elim0 mpsWitnessRight_L2_D2
+@[nolint defsWithUnderscore]
+def mpsWitnessParamL2D2 : EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim 2 2)) :=
+  paramOfOpenBoundaryMps 2 2 mpsWitnessLeftL2D2 Fin.elim0 mpsWitnessRightL2D2
 
 /-- Smooth 3-parameter embedding into the 8-dimensional open-boundary `L = 2, D = 2` MPS parameter
-space centered at `mpsWitnessParam_L2_D2`. -/
+space centered at `mpsWitnessParamL2D2`. -/
+@[nolint defsWithUnderscore]
 def mpsSingletChartMap (t : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin (openBoundaryMpsParamDim 2 2)) :=
   paramOfOpenBoundaryMps 2 2
@@ -91,23 +95,24 @@ def mpsSingletChartMap (t : EuclideanSpace ℝ (Fin 3)) :
 
 /-- 3-parameter open-boundary MPS singlet chart
 `t ↦ openBoundaryMpsStateParam 2 2 _ (mpsSingletChartMap t)`. -/
+@[nolint defsWithUnderscore]
 def mpsSingletChart (t : EuclideanSpace ℝ (Fin 3)) : SpinConfig 2 → ℝ :=
   openBoundaryMpsStateParam 2 2 (by omega) (mpsSingletChartMap t)
 
-private lemma mpsSingletChartMap_zero : mpsSingletChartMap 0 = mpsWitnessParam_L2_D2 := by
+private lemma mpsSingletChartMap_zero : mpsSingletChartMap 0 = mpsWitnessParamL2D2 := by
   have hL : (fun σ b : Fin 2 ↦ match σ, b with
       | ⟨0, _⟩, ⟨0, _⟩ => 1 + (0 : EuclideanSpace ℝ (Fin 3)) 1
       | ⟨0, _⟩, ⟨1, _⟩ => 0
       | ⟨1, _⟩, ⟨0, _⟩ => (0 : EuclideanSpace ℝ (Fin 3)) 2
-      | ⟨1, _⟩, ⟨1, _⟩ => 1) = mpsWitnessLeft_L2_D2 := by
-    ext σ b; fin_cases σ <;> fin_cases b <;> simp [mpsWitnessLeft_L2_D2]
+      | ⟨1, _⟩, ⟨1, _⟩ => 1) = mpsWitnessLeftL2D2 := by
+    ext σ b; fin_cases σ <;> fin_cases b <;> simp [mpsWitnessLeftL2D2]
   have hR : (fun σ a : Fin 2 ↦ match σ, a with
       | ⟨0, _⟩, ⟨0, _⟩ => (0 : EuclideanSpace ℝ (Fin 3)) 0
       | ⟨0, _⟩, ⟨1, _⟩ => -1
       | ⟨1, _⟩, ⟨0, _⟩ => 1
-      | ⟨1, _⟩, ⟨1, _⟩ => 0) = mpsWitnessRight_L2_D2 := by
-    ext σ a; fin_cases σ <;> fin_cases a <;> simp [mpsWitnessRight_L2_D2]
-  rw [mpsSingletChartMap, mpsWitnessParam_L2_D2, hL, hR]
+      | ⟨1, _⟩, ⟨1, _⟩ => 0) = mpsWitnessRightL2D2 := by
+    ext σ a; fin_cases σ <;> fin_cases a <;> simp [mpsWitnessRightL2D2]
+  rw [mpsSingletChartMap, mpsWitnessParamL2D2, hL, hR]
 
 private lemma contDiff_mpsSingletChartMap : ContDiff ℝ ∞ mpsSingletChartMap := by
   refine (EuclideanSpace.equiv (Fin (openBoundaryMpsParamDim 2 2)) ℝ).symm.contDiff.comp ?_
@@ -137,7 +142,7 @@ private lemma mpsSingletChart_eval (t : EuclideanSpace ℝ (Fin 3)) (s : SpinCon
   rcases hs0 with h0 | h0 <;> rcases hs1 with h1 | h1 <;> simp [h0, h1]; ring
 
 private lemma mpsWitness_eval_L2_D2 (s : SpinConfig 2) :
-    openBoundaryMpsStateParam 2 2 (by omega) mpsWitnessParam_L2_D2 s =
+    openBoundaryMpsStateParam 2 2 (by omega) mpsWitnessParamL2D2 s =
       if s 0 = 0 ∧ s 1 = 1 then 1 else if s 0 = 1 ∧ s 1 = 0 then -1 else 0 := by
   rw [← mpsSingletChartMap_zero]; change mpsSingletChart 0 s = _
   rw [mpsSingletChart_eval]
@@ -487,7 +492,7 @@ theorem mpsSingletChart_posDef_witness (ε : ℝ) (hε : 0 < ε) :
       fun i hi ↦ reducedDensityMatrix (W t₀) i hi
     let g_D : Fin ((2 - 1) * 16) → ℝ := fun _ ↦ 1
     let g_H : Fin (2 ^ 2) → ℝ := fun _ ↦ 1
-    W t₀ = openBoundaryMpsStateParam 2 2 (by omega) mpsWitnessParam_L2_D2 ∧
+    W t₀ = openBoundaryMpsStateParam 2 2 (by omega) mpsWitnessParamL2D2 ∧
       stateNormSq (W t₀) = 2 ∧ lsmCost (W t₀) Dtilde = 0 ∧
       Function.Injective (coordJacobianMatrix (lsmRefDensity W) t₀).mulVecLin ∧
       Function.Injective (coordJacobianMatrix (lsmRefHilbert W) t₀).mulVecLin ∧
@@ -513,7 +518,7 @@ theorem mpsSingletChart_posDef_witness (ε : ℝ) (hε : 0 < ε) :
         - metricOrthProjMatrix (coordJacobianMatrix (lsmRefMPS W) t₀) 1 *ᵥ
           ((1 : Matrix (Fin (2 ^ 2)) (Fin (2 ^ 2)) ℝ)⁻¹ *ᵥ g_H)) := by
   intro W t₀ Dtilde g_D g_H
-  have hW0 : W t₀ = openBoundaryMpsStateParam 2 2 (by omega) mpsWitnessParam_L2_D2 := by
+  have hW0 : W t₀ = openBoundaryMpsStateParam 2 2 (by omega) mpsWitnessParamL2D2 := by
     simp [W, t₀, mpsSingletChart, mpsSingletChartMap_zero]
   have hnorm : stateNormSq (W t₀) = 2 := by
     rw [stateNormSq_mpsSingletChart]; simp [t₀]; norm_num
@@ -530,14 +535,14 @@ theorem mpsSingletChart_posDef_witness (ε : ℝ) (hε : 0 < ε) :
     mulVec_neg_inv_lsmMetricW W hJW g_H⟩
 
 /-- Unconditional non-vacuity witness on the 8-parameter true open-boundary $L = 2, D = 2$ MPS
-space `openBoundaryMpsStateParam 2 2`: the spin-singlet state at `mpsWitnessParam_L2_D2` has
+space `openBoundaryMpsStateParam 2 2`: the spin-singlet state at `mpsWitnessParamL2D2` has
 `stateNormSq = 2 ≠ 0`, unit-trace PSD reduced density matrix, zero least-squares cost,
 unconditionally `PosSemidef` Hilbert Hessian and `PosDef` regularized Hessian for every `0 < ε`,
 and positive-semidefinite nonzero pullback metrics `lsmMetricD`, `lsmMetricIH1`, `lsmMetricIH2`,
 and `lsmMetricW`. -/
 theorem mpsWitness_L2_D2 (ε : ℝ) (hε : 0 < ε) :
     let W := openBoundaryMpsStateParam 2 2 (by omega)
-    let x := mpsWitnessParam_L2_D2
+    let x := mpsWitnessParamL2D2
     let Dtilde : (i : ℕ) → i + 1 < 2 → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ :=
       fun i hi ↦ reducedDensityMatrix (W x) i hi
     stateNormSq (W x) = 2 ∧ stateNormSq (W x) ≠ 0 ∧

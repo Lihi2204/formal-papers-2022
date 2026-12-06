@@ -60,17 +60,17 @@ conjectures of Section 5 as explicit `Prop` predicates inside `Papers.arxiv_2210
 
 ## Source correspondence
 
-Corresponds to Section 5 (, lines 965–1051) of Chen and Ohlig,
+Corresponds to Section 5 (`main.tex`, lines 965–1051) of Chen and Ohlig,
 `arXiv:2210.11117v2` (`MaxCNATsConjecture` states "on `n` letters" explicitly as `0 < n`):
-- : `cnmCountOfPerm`, `permCountWithCNMCount`.
+- Definition 5.1: `cnmCountOfPerm`, `permCountWithCNMCount`.
 - Theorem 5.2 (lower bound on `b(n, k)`): `perm_last_ne_last_of_cnm`, `extRow`, `extCol`,
   `cnmCountOfPerm_extRow`, `cnmCountOfPerm_extCol`, and `two_mul_permCountWithCNMCount_le`.
 - Table 5.1: `permCountWithCNMCount_two_one`,
   `permCountWithCNMCount_three_zero`, `permCountWithCNMCount_three_one`, and
   `permCountWithCNMCount_three_two`.
-- : `MaxCNATsConjecture`.
-- : `ShiftMultiplicityConjecture`.
-- : `NoFiveCNATsConjecture`.
+- Conjecture 5.3: `MaxCNATsConjecture`.
+- Conjecture 5.4: `ShiftMultiplicityConjecture`.
+- Conjecture 5.5: `NoFiveCNATsConjecture`.
 
 ## Formalization Notes
 
@@ -79,9 +79,9 @@ Corresponds to Section 5 (, lines 965–1051) of Chen and Ohlig,
   `(0, 0)` of `CNM.one` lies on both the last row and last column), witnessed by
   `not_two_mul_permCountWithCNMCount_le_one`.
 - Line 999 of `main.tex` writes `b(n, 0) = 2^{n - 2}` when summarizing Corollary 3.12; as
-  confirmed by Table 5.1 (, column `k = 1`, and row `n = 3` where `b(3, 0) = 3`
-  and `b(3, 1) = 2`), this refers to `b(n, 1) = 2^{n - 2}`.
-- Conjecture 5.4 (, `main.tex`, line 1008) writes "For all `k ≥ 1`,
+  confirmed by Table 5.1 (`main.tex`, lines 1015–1039, column `k = 1`, and row `n = 3` where
+  `b(3, 0) = 3` and `b(3, 1) = 2`), this refers to `b(n, 1) = 2^{n - 2}`.
+- Conjecture 5.4 (`main.tex`, line 1008) writes "For all `k ≥ 1`,
   `b(n, 2) = b(n + 1, 3)`", a variable-name typo for `n ≥ 1` (`0 < n`), as `k` does not appear in
   the identity; `ShiftMultiplicityConjecture` quantifies over `0 < n`.
 -/

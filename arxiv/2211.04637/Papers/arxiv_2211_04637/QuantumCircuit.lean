@@ -37,21 +37,15 @@ Section III-D (Table II elementary gate counts) for Kein Yukiyoshi and Naoki Ish
 
 1. **Gilliam's state preparation operator $\mathbf{A}_y$, oracle $\mathbf{O}$, and Grover
    operator $\mathbf{G}$**:
-   - `Papers.«arxiv-2211.04637».hadamardGate`, `Papers.«arxiv-2211.04637».phaseGate`,
-     `Papers.«arxiv-2211.04637».pauliZGate`, `Papers.«arxiv-2211.04637».tensorGate`,
-     `Papers.«arxiv-2211.04637».hadamardTensor`, `Papers.«arxiv-2211.04637».gilliamPhaseGate`,
-     `Papers.«arxiv-2211.04637».iqftMatrix`, `Papers.«arxiv-2211.04637».gilliamStatePrepMatrix`,
-     `Papers.«arxiv-2211.04637».twoComplementSignOracle`,
-     `Papers.«arxiv-2211.04637».groverDiffusionMatrix`,
-     `Papers.«arxiv-2211.04637».groverOperator`: unitary operators in `Matrix.unitaryGroup _ ℂ`,
-     exact state transitions (eqs. `(5)`, `(10)`, repaired `(11)`, `(12)`), sign-flip oracle
-     correctness under eq. `(4)` / eq. `(13)`, and the normalization counterexample
-     `erratum_eq_iqft_norm_counterexample` for eq. `(11)`.
+   - `hadamardGate`, `phaseGate`, `pauliZGate`, `tensorGate`, `hadamardTensor`, `gilliamPhaseGate`,
+     `iqftMatrix`, `gilliamStatePrepMatrix`, `twoComplementSignOracle`, `groverDiffusionMatrix`,
+     `groverOperator`: unitary operators in `Matrix.unitaryGroup _ ℂ`, exact state transitions
+     (eqs. `(5)`, `(10)`, repaired `(11)`, `(12)`), sign-flip oracle correctness under eq. `(4)` /
+     eq. `(13)`, and the normalization counterexample `erratum_eq_iqft_norm_counterexample` for
+     eq. `(11)`.
 2. **Quantum gate counts (Table II, eqs. `(56)`–`(59)`)**:
-   - `Papers.«arxiv-2211.04637».gateCountH`, `Papers.«arxiv-2211.04637».gateCountR`,
-     `Papers.«arxiv-2211.04637».gateCount1CR`, `Papers.«arxiv-2211.04637».gateCount2CR`,
-     `Papers.«arxiv-2211.04637».gateCountIQFT`, `Papers.«arxiv-2211.04637».gateCountTotal`, and
-     strict monotonicity under objective-qubit reduction `q₂'' < q₂'`.
+   - `gateCountH`, `gateCountR`, `gateCount1CR`, `gateCount2CR`, `gateCountIQFT`, `gateCountTotal`,
+     and strict monotonicity under objective-qubit reduction `q₂'' < q₂'`.
 
 ## Source correspondence
 
@@ -60,7 +54,7 @@ Section III-D (Table II elementary gate counts) for Kein Yukiyoshi and Naoki Ish
     `pauliZGate`, `hadamardTensor`, `gilliamPhaseGate`, `iqftMatrix`, `gilliamStatePrepMatrix`,
     `twoComplementSignOracle`, `groverDiffusionMatrix`, `groverOperator`, and state-transition
     theorems.
-  - Section III-D (`\label{table:gate}`, eqs. `(56)`–`(59)`): `gateCountH`, `gateCountR`,
+  - Section III-D (Table II, eqs. `(56)`–`(59)`): `gateCountH`, `gateCountR`,
     `gateCount1CR`, `gateCount2CR`, `gateCountIQFT`, `gateCountTotal`.
 
 ## Formalization notes
@@ -72,7 +66,7 @@ Section III-D (Table II elementary gate counts) for Kein Yukiyoshi and Naoki Ish
   discrepancy at $q_2 = 1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_04637
 
@@ -88,22 +82,22 @@ def basisState (q : ℕ) (k : Fin (2 ^ q)) : Fin (2 ^ q) → ℂ :=
   fun i ↦ if i = k then 1 else 0
 
 lemma basisState_def (q : ℕ) (k : Fin (2 ^ q)) :
-    basisState q k = fun i ↦ if i = k then 1 else 0 := rfl
+    basisState q k = fun i ↦ if i = k then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma basisState_apply (q : ℕ) (k i : Fin (2 ^ q)) :
-    basisState q k i = if i = k then 1 else 0 := rfl
+    basisState q k i = if i = k then 1 else 0 := by rfl
 
 /-- Uniform superposition state $\frac{1}{\sqrt{2^q}} \sum_{i=0}^{2^q - 1} \Ket{i}_q$. -/
 noncomputable def uniformSuperposition (q : ℕ) : Fin (2 ^ q) → ℂ :=
   fun _ ↦ (1 / Real.sqrt (2 ^ q) : ℂ)
 
 lemma uniformSuperposition_def (q : ℕ) :
-    uniformSuperposition q = fun _ ↦ (1 / Real.sqrt (2 ^ q) : ℂ) := rfl
+    uniformSuperposition q = fun _ ↦ (1 / Real.sqrt (2 ^ q) : ℂ) := by rfl
 
 @[simp, grind =]
 lemma uniformSuperposition_apply (q : ℕ) (i : Fin (2 ^ q)) :
-    uniformSuperposition q i = (1 / Real.sqrt (2 ^ q) : ℂ) := rfl
+    uniformSuperposition q i = (1 / Real.sqrt (2 ^ q) : ℂ) := by rfl
 
 /-- Two's-complement unsigned residue $v \bmod 2^{q_2} \in \{0, \dots, 2^{q_2} - 1\}$ for an
 integer `v : ℤ`. -/
@@ -111,11 +105,11 @@ def twoComplementNat (q₂ : ℕ) (v : ℤ) : ℕ :=
   (v % (2 ^ q₂ : ℤ)).toNat
 
 lemma twoComplementNat_def (q₂ : ℕ) (v : ℤ) :
-    twoComplementNat q₂ v = (v % (2 ^ q₂ : ℤ)).toNat := rfl
+    twoComplementNat q₂ v = (v % (2 ^ q₂ : ℤ)).toNat := by rfl
 
 @[simp, grind =]
 lemma twoComplementNat_apply (q₂ : ℕ) (v : ℤ) :
-    twoComplementNat q₂ v = (v % (2 ^ q₂ : ℤ)).toNat := rfl
+    twoComplementNat q₂ v = (v % (2 ^ q₂ : ℤ)).toNat := by rfl
 
 /-- Strict upper bound `twoComplementNat q₂ v < 2 ^ q₂`. -/
 theorem twoComplementNat_lt (q₂ : ℕ) (v : ℤ) : twoComplementNat q₂ v < 2 ^ q₂ := by
@@ -130,11 +124,11 @@ def twoComplementFin (q₂ : ℕ) (v : ℤ) : Fin (2 ^ q₂) :=
   ⟨twoComplementNat q₂ v, twoComplementNat_lt q₂ v⟩
 
 lemma twoComplementFin_def (q₂ : ℕ) (v : ℤ) :
-    twoComplementFin q₂ v = ⟨twoComplementNat q₂ v, twoComplementNat_lt q₂ v⟩ := rfl
+    twoComplementFin q₂ v = ⟨twoComplementNat q₂ v, twoComplementNat_lt q₂ v⟩ := by rfl
 
 @[simp, grind =]
 lemma val_twoComplementFin (q₂ : ℕ) (v : ℤ) :
-    (twoComplementFin q₂ v).val = twoComplementNat q₂ v := rfl
+    (twoComplementFin q₂ v).val = twoComplementNat q₂ v := by rfl
 
 /-- Sign-bit characterization: for `1 ≤ q₂` and any integer `v` in the two's-complement range
 $-2^{q_2 - 1} \le v < 2^{q_2 - 1}$, `v < 0` if and only if the most significant bit of its
@@ -195,15 +189,15 @@ def qubitSplitEquiv (q₁ q₂ : ℕ) : Fin (2 ^ q₁) × Fin (2 ^ q₂) ≃ Fin
 
 @[simp, grind =]
 lemma val_qubitSplitEquiv (q₁ q₂ : ℕ) (x : Fin (2 ^ q₁)) (i : Fin (2 ^ q₂)) :
-    (qubitSplitEquiv q₁ q₂ (x, i)).val = x.val * 2 ^ q₂ + i.val := rfl
+    (qubitSplitEquiv q₁ q₂ (x, i)).val = x.val * 2 ^ q₂ + i.val := by rfl
 
 @[simp, grind =]
 lemma qubitSplitEquiv_symm_fst (q₁ q₂ : ℕ) (k : Fin (2 ^ (q₁ + q₂))) :
-    ((qubitSplitEquiv q₁ q₂).symm k).1.val = k.val / 2 ^ q₂ := rfl
+    ((qubitSplitEquiv q₁ q₂).symm k).1.val = k.val / 2 ^ q₂ := by rfl
 
 @[simp, grind =]
 lemma qubitSplitEquiv_symm_snd (q₁ q₂ : ℕ) (k : Fin (2 ^ (q₁ + q₂))) :
-    ((qubitSplitEquiv q₁ q₂).symm k).2.val = k.val % 2 ^ q₂ := rfl
+    ((qubitSplitEquiv q₁ q₂).symm k).2.val = k.val % 2 ^ q₂ := by rfl
 
 /-- Head-tail qubit equivalence `Fin 2 × Fin (2 ^ q) ≃ Fin (2 ^ (q + 1))`. -/
 def headTailQubitEquiv (q : ℕ) : Fin 2 × Fin (2 ^ q) ≃ Fin (2 ^ (q + 1)) :=
@@ -230,11 +224,11 @@ def qubitBit (q : ℕ) (k : Fin (2 ^ q)) (b : Fin q) : Fin 2 :=
   ⟨(k.val / 2 ^ (q - 1 - b.val)) % 2, Nat.mod_lt _ (by decide)⟩
 
 lemma qubitBit_def (q : ℕ) (k : Fin (2 ^ q)) (b : Fin q) :
-    qubitBit q k b = ⟨(k.val / 2 ^ (q - 1 - b.val)) % 2, Nat.mod_lt _ (by decide)⟩ := rfl
+    qubitBit q k b = ⟨(k.val / 2 ^ (q - 1 - b.val)) % 2, Nat.mod_lt _ (by decide)⟩ := by rfl
 
 @[simp, grind =]
 lemma val_qubitBit (q : ℕ) (k : Fin (2 ^ q)) (b : Fin q) :
-    (qubitBit q k b).val = (k.val / 2 ^ (q - 1 - b.val)) % 2 := rfl
+    (qubitBit q k b).val = (k.val / 2 ^ (q - 1 - b.val)) % 2 := by rfl
 
 private lemma qubitBit_zero_index (q : ℕ) (b : Fin q) :
     qubitBit q ⟨0, Nat.two_pow_pos q⟩ b = 0 := by
@@ -276,7 +270,7 @@ private lemma sum_qubitBit_mul_two_pow : ∀ (q : ℕ) (k : Fin (2 ^ q)),
 
 /-- Big-endian equivalence `(Fin q → ZMod 2) ≃ Fin (2 ^ q)` mapping binary vectors $\mathbf{x}$
 to computational basis indices. -/
-def bitsToFin (q : ℕ) : (Fin q → ZMod 2) ≃ Fin (2 ^ q) where
+@[expose] def bitsToFin (q : ℕ) : (Fin q → ZMod 2) ≃ Fin (2 ^ q) where
   toFun x := ⟨∑ b : Fin q, (x b).val * 2 ^ (q - 1 - b.val), by
     induction q with
     | zero => simp
@@ -380,11 +374,11 @@ noncomputable def hadamardGate : Matrix (Fin 2) (Fin 2) ℂ :=
 
 lemma hadamardGate_def :
     hadamardGate =
-      Matrix.of fun i j : Fin 2 ↦ (1 / Real.sqrt 2 : ℂ) * if i = 1 ∧ j = 1 then -1 else 1 := rfl
+      Matrix.of fun i j : Fin 2 ↦ (1 / Real.sqrt 2 : ℂ) * if i = 1 ∧ j = 1 then -1 else 1 := by rfl
 
 @[simp, grind =]
 lemma hadamardGate_apply (i j : Fin 2) :
-    hadamardGate i j = (1 / Real.sqrt 2 : ℂ) * if i = 1 ∧ j = 1 then -1 else 1 := rfl
+    hadamardGate i j = (1 / Real.sqrt 2 : ℂ) * if i = 1 ∧ j = 1 then -1 else 1 := by rfl
 
 /-- Unitarity of the single-qubit Hadamard gate. -/
 theorem hadamardGate_mem_unitaryGroup : hadamardGate ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
@@ -407,7 +401,7 @@ noncomputable def phaseGate (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
 
 lemma phaseGate_def (θ : ℝ) :
     phaseGate θ =
-      Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then 1 else Complex.exp (Complex.I * θ) := rfl
+      Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then 1 else Complex.exp (Complex.I * θ) := by rfl
 
 @[simp, grind =]
 lemma phaseGate_apply (θ : ℝ) (i j : Fin 2) :
@@ -434,7 +428,7 @@ def pauliZGate : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then 1 else -1
 
 lemma pauliZGate_def :
-    pauliZGate = Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then 1 else -1 := rfl
+    pauliZGate = Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then 1 else -1 := by rfl
 
 @[simp, grind =]
 lemma pauliZGate_apply (i j : Fin 2) :
@@ -453,7 +447,7 @@ theorem pauliZGate_mem_unitaryGroup : pauliZGate ∈ Matrix.unitaryGroup (Fin 2)
 
 /-- Tensor product $\bigotimes_{b=0}^{q-1} U_b$ of `q` single-qubit operators acting on
 $\mathbb{C}^{2^q}$. -/
-noncomputable def tensorGate :
+@[expose] noncomputable def tensorGate :
     {q : ℕ} → (Fin q → Matrix (Fin 2) (Fin 2) ℂ) → Matrix (Fin (2 ^ q)) (Fin (2 ^ q)) ℂ
   | 0, _ => 1
   | q + 1, U =>
@@ -489,7 +483,7 @@ noncomputable def hadamardTensor (q : ℕ) : Matrix (Fin (2 ^ q)) (Fin (2 ^ q)) 
   tensorGate (fun _ : Fin q ↦ hadamardGate)
 
 lemma hadamardTensor_def (q : ℕ) :
-    hadamardTensor q = tensorGate (fun _ : Fin q ↦ hadamardGate) := rfl
+    hadamardTensor q = tensorGate (fun _ : Fin q ↦ hadamardGate) := by rfl
 
 /-- Unitarity of $\mathbf{H}^{\otimes q}$. -/
 theorem hadamardTensor_mem_unitaryGroup (q : ℕ) :
@@ -526,7 +520,7 @@ noncomputable def gilliamPhaseGate (q₂ : ℕ) (θ : ℝ) :
 
 lemma gilliamPhaseGate_def (q₂ : ℕ) (θ : ℝ) :
     gilliamPhaseGate q₂ θ =
-      tensorGate (fun b : Fin q₂ ↦ phaseGate ((2 : ℝ) ^ (q₂ - 1 - b.val) * θ)) := rfl
+      tensorGate (fun b : Fin q₂ ↦ phaseGate ((2 : ℝ) ^ (q₂ - 1 - b.val) * θ)) := by rfl
 
 /-- Unitarity of Gilliam's phase-shift gate $\mathbf{U}_G(\theta)$. -/
 theorem gilliamPhaseGate_mem_unitaryGroup (q₂ : ℕ) (θ : ℝ) :
@@ -606,14 +600,14 @@ lemma iqftMatrix_def (q₂ : ℕ) :
     iqftMatrix q₂ = Matrix.of fun k i : Fin (2 ^ q₂) ↦
       (1 / Real.sqrt (2 ^ q₂) : ℂ) *
         Complex.exp (-2 * Real.pi * Complex.I * ((i.val * k.val : ℕ) : ℂ) /
-          ((2 ^ q₂ : ℕ) : ℂ)) := rfl
+          ((2 ^ q₂ : ℕ) : ℂ)) := by rfl
 
 @[simp, grind =]
 lemma iqftMatrix_apply (q₂ : ℕ) (k i : Fin (2 ^ q₂)) :
     iqftMatrix q₂ k i =
       (1 / Real.sqrt (2 ^ q₂) : ℂ) *
         Complex.exp (-2 * Real.pi * Complex.I * ((i.val * k.val : ℕ) : ℂ) /
-          ((2 ^ q₂ : ℕ) : ℂ)) := rfl
+          ((2 ^ q₂ : ℕ) : ℂ)) := by rfl
 
 private lemma sum_exp_root_of_unity {N : ℕ} (hN : 0 < N) (z : ℤ) :
     (∑ k : Fin N, Complex.exp (2 * Real.pi * Complex.I * ((z : ℂ) * (k.val : ℂ)) / (N : ℂ))) =
@@ -855,7 +849,7 @@ theorem erratum_eq_iqft_norm_counterexample :
 
 /-- Controlled phase-encoding unitary operator on `q₁ + q₂` qubits applying
 $\mathbf{U}_G(2\pi (E(\mathbf{x}) - y) / 2^{q_2})$ conditioned on $\Ket{\mathbf{x}}_{q_1}$. -/
-noncomputable def ctrlPhaseMatrix (q₁ q₂ : ℕ) (E : (Fin q₁ → ZMod 2) → ℤ) (y : ℤ) :
+@[expose] noncomputable def ctrlPhaseMatrix (q₁ q₂ : ℕ) (E : (Fin q₁ → ZMod 2) → ℤ) (y : ℤ) :
     Matrix (Fin (2 ^ (q₁ + q₂))) (Fin (2 ^ (q₁ + q₂))) ℂ :=
   (Matrix.of fun (p₁ p₂ : Fin (2 ^ q₁) × Fin (2 ^ q₂)) ↦
     if p₁.1 = p₂.1 then
@@ -926,7 +920,7 @@ lemma gilliamStatePrepMatrix_def (q₁ q₂ : ℕ) (E : (Fin q₁ → ZMod 2) �
       (((1 : Matrix (Fin (2 ^ q₁)) (Fin (2 ^ q₁)) ℂ) ⊗ₖ iqftMatrix q₂).submatrix
           (qubitSplitEquiv q₁ q₂).symm (qubitSplitEquiv q₁ q₂).symm) *
         ctrlPhaseMatrix q₁ q₂ E y *
-        hadamardTensor (q₁ + q₂) := rfl
+        hadamardTensor (q₁ + q₂) := by rfl
 
 /-- Unitarity of Gilliam's state preparation operator $\mathbf{A}_y$. -/
 theorem gilliamStatePrepMatrix_mem_unitaryGroup (q₁ q₂ : ℕ)
@@ -1173,12 +1167,12 @@ def groverDiffusionMatrix (q : ℕ) : Matrix (Fin (2 ^ q)) (Fin (2 ^ q)) ℂ :=
 lemma groverDiffusionMatrix_def (q : ℕ) :
     groverDiffusionMatrix q =
       Matrix.of fun i j : Fin (2 ^ q) ↦
-        (if i.val = 0 ∧ j.val = 0 then (2 : ℂ) else 0) - if i = j then 1 else 0 := rfl
+        (if i.val = 0 ∧ j.val = 0 then (2 : ℂ) else 0) - if i = j then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma groverDiffusionMatrix_apply (q : ℕ) (i j : Fin (2 ^ q)) :
     groverDiffusionMatrix q i j =
-      (if i.val = 0 ∧ j.val = 0 then (2 : ℂ) else 0) - if i = j then 1 else 0 := rfl
+      (if i.val = 0 ∧ j.val = 0 then (2 : ℂ) else 0) - if i = j then 1 else 0 := by rfl
 
 /-- Unitarity of the zero-state reflection matrix `groverDiffusionMatrix q`. -/
 theorem groverDiffusionMatrix_mem_unitaryGroup (q : ℕ) :
@@ -1243,7 +1237,7 @@ lemma groverOperator_def (q₁ q₂ : ℕ) (hq₂ : 1 ≤ q₂)
       gilliamStatePrepMatrix q₁ q₂ E y *
         groverDiffusionMatrix (q₁ + q₂) *
         (gilliamStatePrepMatrix q₁ q₂ E y)ᴴ *
-        twoComplementSignOracle q₁ q₂ hq₂ := rfl
+        twoComplementSignOracle q₁ q₂ hq₂ := by rfl
 
 /-- Unitarity of the Grover amplitude-amplification operator $\mathbf{G}$. -/
 theorem groverOperator_mem_unitaryGroup (q₁ q₂ : ℕ) (hq₂ : 1 ≤ q₂)
@@ -1273,40 +1267,40 @@ section QuantumGateCounts
 /-- Number of Hadamard gates $G_{\mathrm{H}} = q_1 + q_2$. -/
 def gateCountH (q₁ q₂ : ℕ) : ℕ := q₁ + q₂
 
-lemma gateCountH_def (q₁ q₂ : ℕ) : gateCountH q₁ q₂ = q₁ + q₂ := rfl
+lemma gateCountH_def (q₁ q₂ : ℕ) : gateCountH q₁ q₂ = q₁ + q₂ := by rfl
 
 @[simp, grind =]
-lemma gateCountH_apply (q₁ q₂ : ℕ) : gateCountH q₁ q₂ = q₁ + q₂ := rfl
+lemma gateCountH_apply (q₁ q₂ : ℕ) : gateCountH q₁ q₂ = q₁ + q₂ := by rfl
 
 /-- Number of single-qubit phase gates $G_{\mathrm{R}} = q_2$. -/
 def gateCountR (q₂ : ℕ) : ℕ := q₂
 
-lemma gateCountR_def (q₂ : ℕ) : gateCountR q₂ = q₂ := rfl
+lemma gateCountR_def (q₂ : ℕ) : gateCountR q₂ = q₂ := by rfl
 
 @[simp, grind =]
-lemma gateCountR_apply (q₂ : ℕ) : gateCountR q₂ = q₂ := rfl
+lemma gateCountR_apply (q₂ : ℕ) : gateCountR q₂ = q₂ := by rfl
 
 /-- Number of 1-controlled phase gates $G_{\mathrm{1\text{-}CR}} = q_1 q_2$. -/
 def gateCount1CR (q₁ q₂ : ℕ) : ℕ := q₁ * q₂
 
-lemma gateCount1CR_def (q₁ q₂ : ℕ) : gateCount1CR q₁ q₂ = q₁ * q₂ := rfl
+lemma gateCount1CR_def (q₁ q₂ : ℕ) : gateCount1CR q₁ q₂ = q₁ * q₂ := by rfl
 
 @[simp, grind =]
-lemma gateCount1CR_apply (q₁ q₂ : ℕ) : gateCount1CR q₁ q₂ = q₁ * q₂ := rfl
+lemma gateCount1CR_apply (q₁ q₂ : ℕ) : gateCount1CR q₁ q₂ = q₁ * q₂ := by rfl
 
 /-- Number of 2-controlled phase gates $G_{\mathrm{2\text{-}CR}} = \binom{q_1}{2} q_2$. -/
 def gateCount2CR (q₁ q₂ : ℕ) : ℕ := Nat.choose q₁ 2 * q₂
 
-lemma gateCount2CR_def (q₁ q₂ : ℕ) : gateCount2CR q₁ q₂ = Nat.choose q₁ 2 * q₂ := rfl
+lemma gateCount2CR_def (q₁ q₂ : ℕ) : gateCount2CR q₁ q₂ = Nat.choose q₁ 2 * q₂ := by rfl
 
 @[simp, grind =]
-lemma gateCount2CR_apply (q₁ q₂ : ℕ) : gateCount2CR q₁ q₂ = Nat.choose q₁ 2 * q₂ := rfl
+lemma gateCount2CR_apply (q₁ q₂ : ℕ) : gateCount2CR q₁ q₂ = Nat.choose q₁ 2 * q₂ := by rfl
 
 /-- Number of $\mathrm{IQFT}$ blocks (`1`). -/
 def gateCountIQFT : ℕ := 1
 
 @[simp, grind =]
-lemma gateCountIQFT_eq : gateCountIQFT = 1 := rfl
+lemma gateCountIQFT_eq : gateCountIQFT = 1 := by rfl
 
 /-- Total elementary gate count $G_{\mathrm{H}} + G_{\mathrm{R}} + G_{\mathrm{1\text{-}CR}} +
 G_{\mathrm{2\text{-}CR}}$. -/
@@ -1315,7 +1309,7 @@ def gateCountTotal (q₁ q₂ : ℕ) : ℕ :=
 
 lemma gateCountTotal_def (q₁ q₂ : ℕ) :
     gateCountTotal q₁ q₂ =
-      gateCountH q₁ q₂ + gateCountR q₂ + gateCount1CR q₁ q₂ + gateCount2CR q₁ q₂ := rfl
+      gateCountH q₁ q₂ + gateCountR q₂ + gateCount1CR q₁ q₂ + gateCount2CR q₁ q₂ := by rfl
 
 /-- Exact polynomial identity for `gateCount2CR` matching $q_1 (q_1 - 1) q_2 / 2$. -/
 theorem gateCount2CR_eq_mul_div (q₁ q₂ : ℕ) :

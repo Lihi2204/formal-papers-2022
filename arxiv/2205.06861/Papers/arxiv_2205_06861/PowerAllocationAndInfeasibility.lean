@@ -54,6 +54,7 @@ section SubchannelAndP2
 variable {M : ℕ} {κ ι : Type*} [Fintype κ] [DecidableEq κ]
 
 /-- Channel matrix of scheduled user subset `s` extracted from cell channel vectors `a`. -/
+@[nolint defsWithUnderscore]
 def scheduledSubchannelMatrix (a : ι → Fin M → ℂ) (s : Finset ι) : Matrix (Fin M) s ℂ :=
   scheduledChannelMatrix fun k : s ↦ a k.1
 lemma scheduledSubchannelMatrix_def (a : ι → Fin M → ℂ) (s : Finset ι) :
@@ -65,6 +66,7 @@ lemma scheduledSubchannelMatrix_apply (a : ι → Fin M → ℂ) (s : Finset ι)
   rw [scheduledSubchannelMatrix_def, scheduledChannelMatrix_apply]
 
 /-- Minimum power required for user `k` to attain rate `Rbar k` under ZF precoding. -/
+@[nolint defsWithUnderscore]
 noncomputable def minRequiredPower (A : Matrix (Fin M) κ ℂ) (σSq : ℝ) (Rbar : κ → ℝ) (k : κ) :
     ℝ := σSq * (2 ^ Rbar k - 1) * ((gramMatrix A)⁻¹ k k).re
 lemma minRequiredPower_def (A : Matrix (Fin M) κ ℂ) (σSq : ℝ) (Rbar : κ → ℝ) :
@@ -75,6 +77,7 @@ lemma minRequiredPower_apply (A : Matrix (Fin M) κ ℂ) (σSq : ℝ) (Rbar : κ
   rw [minRequiredPower_def]
 
 /-- Effective zero-forcing channel-to-noise gain `(σSq * [(Aᴴ A)⁻¹]_{k,k})⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zfChannelGain (A : Matrix (Fin M) κ ℂ) (σSq : ℝ) (k : κ) : ℝ :=
   (σSq * ((gramMatrix A)⁻¹ k k).re)⁻¹
 lemma zfChannelGain_def (A : Matrix (Fin M) κ ℂ) (σSq : ℝ) :
@@ -116,6 +119,7 @@ theorem zfRate_minRequiredPower {A : Matrix (Fin M) κ ℂ} {σSq : ℝ} (hσ : 
   rw [hsinr, Real.logb_rpow (by norm_num) (by norm_num)]
 
 /-- Feasible power allocations for the QoS-constrained ZF sum-rate problem over `s`. -/
+@[nolint defsWithUnderscore]
 def p2FeasibleSet (A : Matrix (Fin M) κ ℂ) (σSq : ℝ) (Rbar : κ → ℝ) (Pmax : ℝ)
     (s : Finset κ) : Set (κ → ℝ) :=
   {p : κ → ℝ | (∀ k ∈ s, Rbar k ≤ zfRate A p σSq k) ∧ ∑ k ∈ s, p k ≤ Pmax ∧ ∀ k ∈ s, 0 ≤ p k}
@@ -126,6 +130,7 @@ lemma mem_p2FeasibleSet_iff (A : Matrix (Fin M) κ ℂ) (σSq : ℝ) (Rbar : κ 
   unfold p2FeasibleSet; rfl
 
 /-- Optimality predicate for the fixed-set QoS-constrained ZF sum-rate power allocation problem. -/
+@[nolint defsWithUnderscore]
 def IsP2Optimal (A : Matrix (Fin M) κ ℂ) (σSq : ℝ) (Rbar : κ → ℝ) (Pmax : ℝ) (s : Finset κ)
     (pStar : κ → ℝ) : Prop := pStar ∈ p2FeasibleSet A σSq Rbar Pmax s ∧
   IsMaxOn (fun p : κ → ℝ ↦ ∑ k ∈ s, zfRate A p σSq k) (p2FeasibleSet A σSq Rbar Pmax s) pStar
@@ -143,6 +148,7 @@ section JointSchedulingProblems
 variable {M : ℕ} {ι : Type*} [DecidableEq ι]
 
 /-- Joint feasible pairs `(s, p)` of scheduled users and power allocations under full-rank ZF. -/
+@[nolint defsWithUnderscore]
 def p0FeasibleSet (a : ι → Fin M → ℂ) (σSq : ℝ) (Rbar : ι → ℝ) (Pmax : ℝ) :
     Set (Finset ι × (ι → ℝ)) :=
   {sp : Finset ι × (ι → ℝ) | Function.Injective (scheduledSubchannelMatrix a sp.1).mulVec ∧
@@ -158,6 +164,7 @@ lemma mem_p0FeasibleSet_iff (a : ι → Fin M → ℂ) (σSq : ℝ) (Rbar : ι �
   simp [Subtype.forall, Finset.sum_attach]
 
 /-- Downlink sum-rate objective for the joint user-scheduling and power-allocation problem. -/
+@[nolint defsWithUnderscore]
 noncomputable def p0SumRate (a : ι → Fin M → ℂ) (σSq : ℝ) (sp : Finset ι × (ι → ℝ)) : ℝ :=
   ∑ k : sp.1, zfRate (scheduledSubchannelMatrix a sp.1) (fun i : sp.1 ↦ sp.2 i.1) σSq k
 lemma p0SumRate_def (a : ι → Fin M → ℂ) (σSq : ℝ) (sp : Finset ι × (ι → ℝ)) :
@@ -166,6 +173,7 @@ lemma p0SumRate_def (a : ι → Fin M → ℂ) (σSq : ℝ) (sp : Finset ι × (
   unfold p0SumRate; rfl
 
 /-- Joint optimality predicate for user subset `sStar` and power allocation `pStar`. -/
+@[nolint defsWithUnderscore]
 def IsP0Optimal (a : ι → Fin M → ℂ) (σSq : ℝ) (Rbar : ι → ℝ) (Pmax : ℝ) (sStar : Finset ι)
     (pStar : ι → ℝ) : Prop := (sStar, pStar) ∈ p0FeasibleSet a σSq Rbar Pmax ∧
   IsMaxOn (p0SumRate a σSq) (p0FeasibleSet a σSq Rbar Pmax) (sStar, pStar)
@@ -193,6 +201,7 @@ theorem isP2Optimal_of_isP0Optimal {a : ι → Fin M → ℂ} {σSq : ℝ} {Rbar
 end JointSchedulingProblems
 
 /-- Optimality predicate for user grouping maximizing spatial compatibility `compat` over `U`. -/
+@[nolint defsWithUnderscore]
 def IsP1Optimal {ι : Type*} (compat : Finset ι → ℝ) (U : Finset ι) (sStar : Finset ι) : Prop :=
   sStar ⊆ U ∧ IsMaxOn compat {s : Finset ι | s ⊆ U} sStar
 @[simp, grind =]
@@ -254,6 +263,7 @@ theorem p2FeasibleSet_eq_empty_iff {A : Matrix (Fin M) κ ℂ} {σSq : ℝ} {Rba
   rw [← Set.not_nonempty_iff_eq_empty, p2FeasibleSet_nonempty_iff hσ hA hRbar, not_le]
 
 /-- Water-filling allocation `max (minRequiredPower A σSq Rbar k) (mu - d_k)` at level `mu`. -/
+@[nolint defsWithUnderscore]
 noncomputable def p2WaterfillingAlloc (A : Matrix (Fin M) κ ℂ) (σSq : ℝ) (Rbar : κ → ℝ)
     (mu : ℝ) (k : κ) : ℝ :=
   max (minRequiredPower A σSq Rbar k) (mu - σSq * ((gramMatrix A)⁻¹ k k).re)
@@ -267,6 +277,7 @@ lemma p2WaterfillingAlloc_apply (A : Matrix (Fin M) κ ℂ) (σSq : ℝ) (Rbar :
   rw [p2WaterfillingAlloc_def]
 
 /-- Total allocated power across `s` under water level `mu`. -/
+@[nolint defsWithUnderscore]
 noncomputable def p2WaterLevelTotal (A : Matrix (Fin M) κ ℂ) (σSq : ℝ) (Rbar : κ → ℝ)
     (s : Finset κ) (mu : ℝ) : ℝ := ∑ k ∈ s, p2WaterfillingAlloc A σSq Rbar mu k
 lemma p2WaterLevelTotal_def (A : Matrix (Fin M) κ ℂ) (σSq : ℝ) (Rbar : κ → ℝ) (s : Finset κ)
@@ -488,6 +499,7 @@ section SingleUserCapacity
 variable {M : ℕ} {κ ι : Type*}
 
 /-- Squared Euclidean channel norm `‖v‖₂² = ∑ m, ‖v m‖²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def channelPower (v : Fin M → ℂ) : ℝ := ∑ m : Fin M, ‖v m‖ ^ 2
 lemma channelPower_def (v : Fin M → ℂ) : channelPower v = ∑ m : Fin M, ‖v m‖ ^ 2 := by
   unfold channelPower; rfl
@@ -506,6 +518,7 @@ theorem channelPower_eq_re_dotProduct (v : Fin M → ℂ) : channelPower v = (st
   rw [dotProduct_self_eq_channelPower, Complex.ofReal_re]
 
 /-- Single-user capacity `log₂(1 + p k * ‖a k‖₂² / σSq)` when transmitting solely to user `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def singleUserRate (a : κ → Fin M → ℂ) (p : κ → ℝ) (σSq : ℝ) (k : κ) : ℝ :=
   Real.logb 2 (1 + p k * channelPower (a k) / σSq)
 lemma singleUserRate_def (a : κ → Fin M → ℂ) (p : κ → ℝ) (σSq : ℝ) :
@@ -516,6 +529,7 @@ lemma singleUserRate_apply (a : κ → Fin M → ℂ) (p : κ → ℝ) (σSq : �
   rw [singleUserRate_def]
 
 /-- Minimum power `(σSq / ‖a k‖₂²) * (2 ^ Rbar k - 1)` for user `k` in single-user mode. -/
+@[nolint defsWithUnderscore]
 noncomputable def singleUserMinPower (a : κ → Fin M → ℂ) (σSq : ℝ) (Rbar : κ → ℝ) (k : κ) : ℝ :=
   σSq / channelPower (a k) * (2 ^ Rbar k - 1)
 lemma singleUserMinPower_def (a : κ → Fin M → ℂ) (σSq : ℝ) (Rbar : κ → ℝ) :
@@ -559,6 +573,7 @@ theorem le_singleUserRate_iff {a : κ → Fin M → ℂ} {p : κ → ℝ} {σSq 
   exact ⟨fun h ↦ (le_div_iff₀ hσ).mp (by linarith), fun h ↦ by linarith [(le_div_iff₀ hσ).mpr h]⟩
 
 /-- Channel submatrix obtained by removing the column of scheduled user `k`. -/
+@[nolint defsWithUnderscore]
 def omitUserChannelMatrix (A : Matrix (Fin M) κ ℂ) (k : κ) :
     Matrix (Fin M) {i : κ // i ≠ k} ℂ := A.submatrix id Subtype.val
 lemma omitUserChannelMatrix_def (A : Matrix (Fin M) κ ℂ) (k : κ) :
@@ -866,6 +881,25 @@ theorem exists_twoUser_su_lt_infeasible : ∃ (a : Fin 2 → Fin 2 → ℂ) (Rba
       rw [Fin.sum_univ_two, minRequiredPower_apply, minRequiredPower_apply, hinv]
       simp [invCand, Rbar]; norm_num
     linarith
+
+/-- Non-orthogonal 2-user witness showing `∑ singleUserMinPower = Pmax` (`= 0`) can remain
+feasible when all minimum rate targets are zero (`Rbar = 0`), witnessing necessity of the
+positivity side conditions in `lemma1_infeasible_of_sum_su_ge*`. -/
+theorem exists_nonOrthogonal_zeroRate_sum_su_eq_feasible :
+    ∃ (a : Fin 2 → Fin 2 → ℂ) (Rbar : Fin 2 → ℝ),
+      Function.Injective (scheduledChannelMatrix a).mulVec ∧
+      star (a 0) ⬝ᵥ a 1 ≠ 0 ∧ (∀ k : Fin 2, 0 ≤ Rbar k) ∧
+      ∑ k : Fin 2, singleUserMinPower a 1 Rbar k = 0 ∧
+      (p2FeasibleSet (scheduledChannelMatrix a) 1 Rbar 0 Finset.univ).Nonempty := by
+  let a : Fin 2 → Fin 2 → ℂ := fun k ↦ if k = 0 then ![1, 0] else ![1, 1]
+  let Rbar : Fin 2 → ℝ := fun _ ↦ 0; let A := scheduledChannelMatrix a
+  have hA : Function.Injective A.mulVec := fin2_mulVec_inj a rfl rfl
+  have hdot : star (a 0) ⬝ᵥ a 1 ≠ 0 := by simp [a, dotProduct, Fin.sum_univ_two]
+  refine ⟨a, Rbar, hA, hdot, fun _ ↦ le_rfl, ?_, ?_⟩
+  · simp [singleUserMinPower_apply, Rbar]
+  · refine ⟨fun _ ↦ 0, (p2Feasible_iff_minPower_le zero_lt_one hA
+      (fun _ _ ↦ le_rfl) _).mpr ⟨fun k _ ↦ ?_, by norm_num⟩⟩
+    fin_cases k <;> simp [minRequiredPower_apply]
 
 end Witnesses
 

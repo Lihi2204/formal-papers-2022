@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrè van Renssen, Yuan Sha, Yucheng Sun,
    Sampson Wong, "The Tight Spanning Ratio of the Rectangle Delaunay Triangulation",
-   arXiv:2211.11987, https://arxiv.org/abs/2211.11987. Original paper copyright (c) 2022 the
+   arXiv:2211.11987v1, https://arxiv.org/abs/2211.11987. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,17 +17,16 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Potential and Maximal-Path Lemmas (Section 3, Lemmas 4, 5, 7)
+# Potential and Maximal-Path Lemmas (Section 3, Lemmas 1, 2, 3)
 
 This module proves the first three structural lemmas for a crossing sequence `S` when `R(u, v)` is
 empty and `(u, v)` is not an edge of `rectDelaunayGraph L P`:
 
-* **Lemma 4** (`\label{lem:potential}`, `main.tex:144-198`): `hasPotential_one`,
-  `hasPotential_succ`, `hasPotential_of_forall_not_inductive`.
-* **Lemma 5** (`\label{lem:inductiveEast}`, `main.tex:202-208`):
-  `dist_le_of_hasPotential_sideE`, `dist_le_of_hasPotential_inductivePoint_sideE`.
-* **Lemma 7** (`\label{lem:maximalPath}`, `main.tex:228-234`):
-  `maximalHighPath_bound`, `maximalLowPath_bound`.
+* **Lemma 1** (`main.tex:144-198`): `hasPotential_one`, `hasPotential_succ`,
+  `hasPotential_of_forall_not_inductive`.
+* **Lemma 2** (`main.tex:202-208`): `dist_le_of_hasPotential_sideE`,
+  `dist_le_of_hasPotential_inductivePoint_sideE`.
+* **Lemma 3** (`main.tex:228-234`): `maximalHighPath_bound`, `maximalLowPath_bound`.
 -/
 
 public section
@@ -38,7 +37,7 @@ namespace CrossingSequence
 
 variable {L : ℝ} {P : Finset Point2D} {u v : P}
 
-/-! ### Side-Placement Geometry for Steep Steps and Lemma 4 -/
+/-! ### Side-Placement Geometry for Steep Steps and Lemma 1 -/
 
 private theorem not_sideW_sideN_of_left {R : Homothet L} {h l w : P}
     (hL : 0 < L) (hgp : InGeneralPosition L P)
@@ -551,7 +550,7 @@ private theorem cwDist_split_on_next {R : Homothet L} {h l w : P}
                by linarith only [hxe, wN.2.1, lS.2.1, hh_pos]⟩
     exact R.cwDist_add_of_cwPos_le h12.1 h12.2
 
-/-- **Lemma 4, part 1 (`\label{lem:potential}`, `main.tex:144-150`)**: the first rectangle `R_1`
+/-- **Lemma 1, part 1 (`main.tex:144-150`)**: the first rectangle `R_1`
 has potential. -/
 public theorem hasPotential_one (S : CrossingSequence L P u v) (hL : 0 < L)
     (hgp : InGeneralPosition L P) (hu0 : u.1 = 0) (hvy : 0 < v.1 1) :
@@ -626,7 +625,7 @@ public theorem hasPotential_one (S : CrossingSequence L P u v) (hL : 0 < L)
   rw [hasPotential_iff]
   linarith only [hd1, hd2, hsum, hperim]
 
-/-- **Lemma 4, part 2 (`\label{lem:potential}`, `main.tex:144-198`)**: if `R_i` (`1 ≤ i < k`)
+/-- **Lemma 1, part 2 (`main.tex:144-198`)**: if `R_i` (`1 ≤ i < k`)
 has potential and is not inductive, then `R_{i+1}` has potential. -/
 public theorem hasPotential_succ (S : CrossingSequence L P u v) (hL : 0 < L)
     (hgp : InGeneralPosition L P) (hu0 : u.1 = 0) (hvy : 0 < v.1 1)
@@ -686,7 +685,7 @@ public theorem hasPotential_succ (S : CrossingSequence L P u v) (hL : 0 < L)
     rw [hasPotential_iff, hheq]
     linarith only [hmid, hsplit, htri, hedge]
 
-/-- Corollary of Lemma 4: if no rectangle strictly before `R_j` (`1 ≤ j ≤ k`) is inductive,
+/-- Corollary of Lemma 1: if no rectangle strictly before `R_j` (`1 ≤ j ≤ k`) is inductive,
 then `R_j` has potential. -/
 public theorem hasPotential_of_forall_not_inductive (S : CrossingSequence L P u v) (hL : 0 < L)
     (hgp : InGeneralPosition L P) (hu0 : u.1 = 0) (hvy : 0 < v.1 1)
@@ -702,9 +701,9 @@ public theorem hasPotential_of_forall_not_inductive (S : CrossingSequence L P u 
       have hpot_m := ih hm1 (by omega) (fun r hr1 hr2 ↦ hno r hr1 (by omega))
       exact S.hasPotential_succ hL hgp hu0 hvy hm1 (by omega) hpot_m (hno m hm1 (by omega))
 
-/-! ### Lemma 5 (`\label{lem:inductiveEast}`, `main.tex:202-208`) -/
+/-! ### Lemma 2 (`main.tex:202-208`) -/
 
-/-- **Lemma 5 (`\label{lem:inductiveEast}`, `main.tex:202-208`)**: if `R_i` (`1 ≤ i ≤ k`) has
+/-- **Lemma 2 (`main.tex:202-208`)**: if `R_i` (`1 ≤ i ≤ k`) has
 potential and `c ∈ {h_i, l_i}` lies on the E side of `R_i`, then `d_t(u, c) ≤ (1 + L) * x_c`. -/
 public theorem dist_le_of_hasPotential_sideE (S : CrossingSequence L P u v) (hL : 0 < L)
     (hvy : 0 < v.1 1) {i : ℕ} (hi1 : 1 ≤ i) (hik : i ≤ S.k)
@@ -730,14 +729,14 @@ public theorem dist_le_of_hasPotential_sideE (S : CrossingSequence L P u v) (hL 
     rw [hcE.1]
     linarith only [hpot, htri, hedge, hcw]
 
-/-- Exact statement of Lemma 5 for `c = S.inductivePoint i`. -/
+/-- Exact statement of Lemma 2 for `c = S.inductivePoint i`. -/
 public theorem dist_le_of_hasPotential_inductivePoint_sideE (S : CrossingSequence L P u v)
     (hL : 0 < L) (hvy : 0 < v.1 1) {i : ℕ} (hi1 : 1 ≤ i) (hik : i ≤ S.k)
     (hpot : S.HasPotential i) (hcE : (S.inductivePoint i).1 ∈ (S.rect i).sideE) :
     rectDelaunayDist L P u (S.inductivePoint i) ≤ (1 + L) * (S.inductivePoint i).1 0 :=
   S.dist_le_of_hasPotential_sideE hL hvy hi1 hik hpot (S.inductivePoint_mem_pair i) hcE
 
-/-! ### Lemma 7 (`\label{lem:maximalPath}`, `main.tex:228-234`) -/
+/-! ### Lemma 3 (`main.tex:228-234`) -/
 
 /-- Any non-degenerate step `(h_m, h_{m+1})` whose target `h_{m+1}` is not on the E side of
 `R_{m+1}` is a WN edge in `R_{m+1}` (`main.tex:233`). -/
@@ -919,7 +918,7 @@ private theorem step_isWSEdge_of_not_sideE (S : CrossingSequence L P u v) (hL : 
         (hgp.distinct_y lm_pt.2 w.2 (Subtype.coe_ne_coe.mpr hne.symm))
     · exfalso; linarith only [lN.2.2, hhB.1.2.2.2, hyl]
 
-/-- **Lemma 7, part 1 (`\label{lem:maximalPath}`, `main.tex:228-234`)**: along a maximal high
+/-- **Lemma 3, part 1 (`main.tex:228-234`)**: along a maximal high
 path `h_i, …, h_j`, coordinates increase monotonically and
 `d_t(h_i, h_j) ≤ (x_{h_j} - x_{h_i}) + (y_{h_j} - y_{h_i})`. -/
 public theorem maximalHighPath_bound (S : CrossingSequence L P u v) (hL : 0 < L)
@@ -961,7 +960,7 @@ public theorem maximalHighPath_bound (S : CrossingSequence L P u v) (hL : 0 < L)
         exact ⟨by linarith only [ih_res.1, hx_le], by linarith only [ih_res.2.1, hy_le],
           by linarith only [ih_res.2.2, hd_step, htri]⟩
 
-/-- **Lemma 7, part 2 (`\label{lem:maximalPath}`, `main.tex:228-234`)**: along a maximal low
+/-- **Lemma 3, part 2 (`main.tex:228-234`)**: along a maximal low
 path `l_i, …, l_j`, `x` increases, `y` decreases, and
 `d_t(l_i, l_j) ≤ (x_{l_j} - x_{l_i}) + (y_{l_i} - y_{l_j})`. -/
 public theorem maximalLowPath_bound (S : CrossingSequence L P u v) (hL : 0 < L)

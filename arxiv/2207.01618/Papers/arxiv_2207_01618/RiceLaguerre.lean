@@ -13,16 +13,16 @@ module
 
 public import PaperLib.Analysis.SpecialFunctions.Hypergeometric.KummerAsymptotics
 public import PaperLib.Probability.Distributions.Rayleigh
-public import Papers.arxiv_2207_01618.Background
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.Probability.Distributions.Gaussian.Real
 public import TauCeti.Analysis.SpecialFunctions.BesselI
 
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.KummerSpecial
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Asymptotics
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.FirstKind
+import Papers.arxiv_2207_01618.Background
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Probability.Distributions.Gaussian.Real
 import TauCeti.Probability.Distributions.Gaussian.Affine
 
 /-!
@@ -72,11 +72,11 @@ distributions and their expectations from `arXiv:2207.01618v1`:
 ## Source correspondence
 
 * `cbs_project.tex` (`arXiv:2207.01618v1`):
-  * `\label{eq:limit}` (Equation (5), lines 373–376): `laguerreHalf`, `laguerreHalf_eq_besselI`,
+  * Equation (5) (`cbs_project.tex:373–376`): `laguerreHalf`, `laguerreHalf_eq_besselI`,
     `tendsto_sqrt_pi_div_two_mul_laguerreHalf`.
-  * `\label{def:rayleighdistribution}` (Definition A.6, lines 768–774):
+  * Definition A.6 (`cbs_project.tex:768–774`):
     `hasLaw_sqrt_sq_add_sq_rayleigh`, `expectation_sqrt_sq_add_sq_rayleigh`.
-  * `\label{def:riciandistribution}` (Definition A.7, lines 775–781):
+  * Definition A.7 (`cbs_project.tex:775–781`):
     `ricePDFReal`, `ricePDF`, `riceMeasure`, `riceMeasure_zero_left`,
     `hasLaw_norm_multivariateGaussian_rice`, `integral_id_riceMeasure`,
     `expectation_norm_multivariateGaussian_rice`,
@@ -84,10 +84,14 @@ distributions and their expectations from `arXiv:2207.01618v1`:
 
 ## Formalization Notes
 
-None in this module.
+* Definition A.6 (`cbs_project.tex:768–774`) takes explicit `IndepFun X Y P` and `0 < σ`
+  (independence is required for `√(X² + Y²)` to follow the Rayleigh law with mean `√(π / 2) σ`,
+  and `0 < σ` ensures a non-degenerate Rayleigh density).
+* Definition A.7 (`cbs_project.tex:775–781`) takes explicit `0 < σ` (resp. `0 < B`) for a
+  non-degenerate Rice density and non-zero denominator `-A² / (2B)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,15 +104,14 @@ open scoped ENNReal NNReal Nat RealInnerProductSpace Topology
 
 section LaguerreHalf
 
-/-- **Half-order Laguerre function** `L_{1/2}(x) = M(-1/2, 1, x)` (`\cite{laguerre}`,
-used in `\label{eq:pathlengthexpectation}`, and
-`\label{def:riciandistribution}`). -/
+/-- **Half-order Laguerre function** `L_{1/2}(x) = M(-1/2, 1, x)` (used in
+Equation (4), `cbs_project.tex:356`, and Definition A.7, `cbs_project.tex:779`). -/
 def laguerreHalf (x : ℝ) : ℝ :=
   Real.kummerM (-1 / 2) 1 x
 
 /-- Definitional unfolding of `laguerreHalf`. -/
 theorem laguerreHalf_def (x : ℝ) :
-    laguerreHalf x = Real.kummerM (-1 / 2) 1 x :=
+    laguerreHalf x = Real.kummerM (-1 / 2) 1 x := by
   rfl
 
 /-- At `x = 0`, `L_{1/2}(0) = 1`. -/
@@ -137,8 +140,8 @@ theorem laguerreHalf_neg (u : ℝ) :
 
 /-- Continuity of `laguerreHalf` on `ℝ`. -/
 @[fun_prop]
-theorem continuous_laguerreHalf : Continuous laguerreHalf :=
-  Real.continuous_kummerM (-1 / 2) one_add_natCast_ne_zero
+theorem continuous_laguerreHalf : Continuous laguerreHalf := by
+  exact Real.continuous_kummerM (-1 / 2) one_add_natCast_ne_zero
 
 private lemma ascPochhammer_eval_one (n : ℕ) :
     (ascPochhammer ℝ n).eval (1 : ℝ) = (n ! : ℝ) := by
@@ -414,7 +417,7 @@ theorem ricePDFReal_def (A σ x : ℝ) :
     ricePDFReal A σ x =
       if 0 ≤ A ∧ 0 < σ ∧ 0 < x then
         (x / σ ^ 2) * Real.exp (-(x ^ 2 + A ^ 2) / (2 * σ ^ 2)) * Real.besselI 0 (A * x / σ ^ 2)
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- `ℝ≥0∞`-valued Rice probability density function. -/
@@ -423,7 +426,7 @@ def ricePDF (A σ x : ℝ) : ℝ≥0∞ :=
 
 /-- Definitional unfolding of `ricePDF`. -/
 theorem ricePDF_def (A σ x : ℝ) :
-    ricePDF A σ x = ENNReal.ofReal (ricePDFReal A σ x) :=
+    ricePDF A σ x = ENNReal.ofReal (ricePDFReal A σ x) := by
   rfl
 
 /-- **Rice (Rician) Borel measure on `ℝ`** with parameters
@@ -433,7 +436,7 @@ def riceMeasure (A σ : ℝ) : Measure ℝ :=
 
 /-- Definitional unfolding of `riceMeasure`. -/
 theorem riceMeasure_def (A σ : ℝ) :
-    riceMeasure A σ = volume.withDensity (ricePDF A σ) :=
+    riceMeasure A σ = volume.withDensity (ricePDF A σ) := by
   rfl
 
 /-- On `(0, ∞)` with `0 ≤ A` and `0 < σ`, `ricePDFReal` takes its explicit modified-Bessel form. -/
@@ -512,8 +515,8 @@ theorem measurable_ricePDFReal (A σ : ℝ) : Measurable (ricePDFReal A σ) := b
 
 /-- Measurability of `ricePDF A σ`. -/
 @[fun_prop]
-theorem measurable_ricePDF (A σ : ℝ) : Measurable (ricePDF A σ) :=
-  ENNReal.measurable_ofReal.comp (measurable_ricePDFReal A σ)
+theorem measurable_ricePDF (A σ : ℝ) : Measurable (ricePDF A σ) := by
+  exact ENNReal.measurable_ofReal.comp (measurable_ricePDFReal A σ)
 
 /-- **Rayleigh specialization of the Rice distribution** (Section 4.1.3 line 392):
 when `A = 0` (`d = 0`), `riceMeasure 0 σ = rayleighMeasure σ`. -/
@@ -696,7 +699,7 @@ theorem isProbabilityMeasure_riceMeasure {A σ : ℝ} (hA : 0 ≤ A) (hσ : 0 < 
   exact (Measure.isProbabilityMeasure_map_iff measurable_norm2D_pair.aemeasurable).mpr
     inferInstance
 
-/-- **Definition A.6 (`\label{def:rayleighdistribution}`, line 769)**: if `X` and `Y` are
+/-- **Definition A.6 (`cbs_project.tex:768–774`)**: if `X` and `Y` are
 independent under `P` with `X, Y ∼ N(0, σ²)` (`0 < σ`), then `R = √(X² + Y²)` has the Rayleigh
 distribution `rayleighMeasure σ`. -/
 theorem hasLaw_sqrt_sq_add_sq_rayleigh {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -728,7 +731,7 @@ theorem expectation_sqrt_sq_add_sq_rayleigh {Ω : Type*} [MeasurableSpace Ω] {P
   rw [hlaw.integral_eq, integral_id_rayleighMeasure hσ, mul_comm]
 
 /-- **Pushforward of an isotropic bivariate Gaussian under the Euclidean norm**
-(`\label{def:riciandistribution}`, lines 777–778): for any `μ : EuclideanSpace ℝ (Fin 2)` and
+(Definition A.7, `cbs_project.tex:777–778`): for any `μ : EuclideanSpace ℝ (Fin 2)` and
 `0 < σ`, `(multivariateGaussian μ (σ² • 1)).map (‖·‖) = riceMeasure ‖μ‖ σ`. -/
 theorem map_norm_multivariateGaussian_eq_riceMeasure
     (μ : EuclideanSpace ℝ (Fin 2)) {σ : ℝ} (hσ : 0 < σ) :
@@ -824,7 +827,7 @@ theorem map_norm_multivariateGaussian_eq_riceMeasure
   rw [← Real.sqrt_sq (norm_nonneg _), EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
   simp
 
-/-- **Definition A.7 (`\label{def:riciandistribution}`, lines 777–778)**: if
+/-- **Definition A.7 (`cbs_project.tex:777–778`)**: if
 `Z ∼ N₂(μ, σ² I₂)` (`0 < σ`), then `‖Z‖` has the Rice distribution with parameters `A = ‖μ‖`
 and `σ` (`B = σ²`). -/
 theorem hasLaw_norm_multivariateGaussian_rice {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -871,7 +874,7 @@ private lemma lintegral_rayleighPDFReal_mul_pow {σ : ℝ} (hσ : 0 < σ) (m : �
   exact (integral_rayleighMeasure_eq σ (fun x : ℝ ↦ x ^ m)).symm.trans
     (integral_pow_rayleighMeasure hσ m)
 
-/-- **Mean of the Rice distribution** (`\label{def:riciandistribution}`, line 779):
+/-- **Mean of the Rice distribution** (Definition A.7, `cbs_project.tex:779`):
 for `0 ≤ A` and `0 < σ`,
 `∫ r, r ∂(riceMeasure A σ) = σ * √(π / 2) * L_{1/2}(-A² / (2σ²))`. -/
 theorem integral_id_riceMeasure {A σ : ℝ} (hA : 0 ≤ A) (hσ : 0 < σ) :

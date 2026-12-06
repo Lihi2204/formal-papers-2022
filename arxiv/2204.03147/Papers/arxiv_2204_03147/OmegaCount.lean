@@ -23,7 +23,7 @@ import Mathlib.NumberTheory.LSeries.Dirichlet
 /-!
 # Cardinality Estimate for Mutually Visible Lattice Pairs $\Omega$
 
-This module formalizes Section 3 (`\label{SectionOmega}`) of *Visibility phenomena in hypercubes*
+This module formalizes Section 3 of *Visibility phenomena in hypercubes*
 (`arXiv:2204.03147`), establishing the Möbius inversion formula for mutual visibility, the exact
 congruent-pair formula and bounds in dimension $1$, the exact counting identity for `#Ω` (with the
 diagonal $v = w$ subtracted explicitly), the Möbius Dirichlet series tail bound for
@@ -50,7 +50,7 @@ $\zeta(d)^{-1}$, the reusable binomial-harmonic error bound, and `LemmaEstimateO
   lines 1250–1370).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_03147
 
@@ -109,7 +109,7 @@ def congPairCount (N b : ℕ) : ℕ :=
 
 theorem congPairCount_def (N b : ℕ) :
     congPairCount N b =
-      ((Finset.Icc (0 : ℤ) N ×ˢ Finset.Icc (0 : ℤ) N).filter fun p ↦ (b : ℤ) ∣ p.1 - p.2).card :=
+      ((Finset.Icc (0 : ℤ) N ×ˢ Finset.Icc (0 : ℤ) N).filter fun p ↦ (b : ℤ) ∣ p.1 - p.2).card := by
   rfl
 
 private theorem nat_dvd_sub_iff_mod_eq {b v w : ℕ} :

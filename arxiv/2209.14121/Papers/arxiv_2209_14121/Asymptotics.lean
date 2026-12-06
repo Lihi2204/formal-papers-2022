@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2209_14121.Isotropic
 public import Papers.arxiv_2209_14121.EquiDirections
 
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
@@ -21,35 +22,37 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Convergence of `p_3(G_k)` to the Isotropic Triangle Probability (Corollary 3)
 
-This module formalizes Section 4.3 (`\label{sec:proof_conv_to_unif}`) and Corollary 3
-(`\label{cor:conv}`) of Heerten, Krecklenberg, and Thäle (`arXiv:2209.14121`) via the paper's
-Riemann-sum argument under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This module formalizes Section 4.3 and Corollary 3 of Heerten, Krecklenberg, and Thäle
+(`arXiv:2209.14121`) via the paper's Riemann-sum argument under standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.14121».tendsto_four_mul_sq_mul_tan_sq`,
-  `Papers.«arxiv-2209.14121».tendsto_four_div_mul_tan_sq`: asymptotic limit
-  `4 k² tan²(π / (2k)) → π²` (`\eqref{eq:help_proof_conv_1}`).
-* `Papers.«arxiv-2209.14121».unitSquareTriangleKernel`,
-  `Papers.«arxiv-2209.14121».continuousOn_unitSquareTriangleKernel`: the continuous kernel on
+* `Papers.arxiv_2209_14121.tendsto_four_mul_sq_mul_tan_sq`,
+  `Papers.arxiv_2209_14121.tendsto_four_div_mul_tan_sq`,
+  `Papers.arxiv_2209_14121.isBigO_four_div_mul_tan_sq`: asymptotic limit
+  `4 k² tan²(π / (2k)) → π²` and `O(k⁻⁵)` remainder expansion (Eq. (15)).
+* `Papers.arxiv_2209_14121.unitSquareTriangleKernel`,
+  `Papers.arxiv_2209_14121.continuousOn_unitSquareTriangleKernel`: the continuous kernel on
   `[0, 1]²` supported on `{0 < t, 0 < s, t + s < 1}`.
-* `Papers.«arxiv-2209.14121».tendsto_unitSquareTriangleKernel_riemannSum`: Riemann-sum
+* `Papers.arxiv_2209_14121.tendsto_unitSquareTriangleKernel_riemannSum`: Riemann-sum
   convergence of the discrete sum over `1 ≤ i ≤ k - 2`, `1 ≤ j ≤ k - i - 1` to the integral of
   `unitSquareTriangleKernel` over `[0, 1]²`.
-* `Papers.«arxiv-2209.14121».isotropicDoubleIntegral_eq_unit_square_integral`: change of variables
-  `u = π t`, `v = -π s` identifying `isotropicDoubleIntegral` (`\eqref{eq:IsoInt2}`) with the
-  limiting integral `\eqref{eq:Limp3Gk}`.
-* `Papers.«arxiv-2209.14121».tendsto_triangleProb_equiDir_integral`: `\eqref{eq:Limp3Gk}`.
-* `Papers.«arxiv-2209.14121».tendsto_triangleProb_equiDir`: Corollary 3 (`\label{cor:conv}`),
+* `Papers.arxiv_2209_14121.isotropicDoubleIntegral_eq_unit_square_integral`: change of variables
+  `u = π t`, `v = -π s` identifying `isotropicDoubleIntegral` (Eq. (11)) with the limiting
+  integral Eq. (16).
+* `Papers.arxiv_2209_14121.tendsto_triangleProb_equiDir_integral`: Eq. (16).
+* `Papers.arxiv_2209_14121.tendsto_triangleProb_equiDir`: Corollary 3,
   `p_3(G_k) → p_3(G_unif)` as `k → ∞`.
 
 ## Source correspondence
 
-* Section 4.3 (`\label{sec:proof_conv_to_unif}`, `Triangles_Final.tex:956-973`):
-  `tendsto_four_div_mul_tan_sq`, `tendsto_four_mul_sq_mul_tan_sq`, `unitSquareTriangleKernel`,
-  `continuousOn_unitSquareTriangleKernel`, `tendsto_unitSquareTriangleKernel_riemannSum`,
-  `isotropicDoubleIntegral_eq_unit_square_integral`, `tendsto_triangleProb_equiDir_integral`.
-* Corollary 3 (`\label{cor:conv}`, `Triangles_Final.tex:419-421`): `tendsto_triangleProb_equiDir`.
+* Section 4.3 (`Triangles_Final.tex:956-973`):
+  `tendsto_four_div_mul_tan_sq`, `tendsto_four_mul_sq_mul_tan_sq`, `isBigO_four_div_mul_tan_sq`,
+  `unitSquareTriangleKernel`, `continuousOn_unitSquareTriangleKernel`,
+  `tendsto_unitSquareTriangleKernel_riemannSum`, `isotropicDoubleIntegral_eq_unit_square_integral`,
+  `tendsto_triangleProb_equiDir_integral`.
+* Corollary 3 (`Triangles_Final.tex:419-421`): `tendsto_triangleProb_equiDir`.
 -/
 
 public section
@@ -61,7 +64,7 @@ open scoped ENNReal NNReal Real Topology
 
 namespace Papers.arxiv_2209_14121
 
-/-! ### Prefactor asymptotics `\eqref{eq:help_proof_conv_1}` -/
+/-! ### Prefactor asymptotics Eq. (15) -/
 
 /-- Asymptotic limit `4 k² tan²(π / (2k)) → π²` as `k → ∞`. -/
 theorem tendsto_four_mul_sq_mul_tan_sq :
@@ -97,7 +100,7 @@ theorem tendsto_four_mul_sq_mul_tan_sq :
   dsimp only [a]; field_simp [hk_pos.ne', Real.pi_pos.ne']; ring
 
 /-- Asymptotic limit `k³ · (4 / k) tan²(π / (2k)) → π²` as `k → ∞`
-(`\eqref{eq:help_proof_conv_1}`, `Triangles_Final.tex:960`). -/
+(Eq. (15), `Triangles_Final.tex:960`). -/
 theorem tendsto_four_div_mul_tan_sq :
     Tendsto
       (fun k : ℕ ↦ (k : ℝ) ^ 3 * ((4 / (k : ℝ)) * (Real.tan (Real.pi / (2 * (k : ℝ)))) ^ 2))
@@ -105,6 +108,126 @@ theorem tendsto_four_div_mul_tan_sq :
   refine tendsto_four_mul_sq_mul_tan_sq.congr' (eventually_atTop.mpr ⟨1, fun k hk ↦ ?_⟩)
   have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
   field_simp [hk_pos.ne']
+
+private lemma tan_sub_self_bounds {x : ℝ} (hx0 : 0 ≤ x) (hxpi : x ≤ Real.pi / 4) :
+    0 ≤ Real.tan x - x ∧ Real.tan x - x ≤ 2 * x ^ 3 := by
+  have hcos_pos_on : ∀ t ∈ Icc (0 : ℝ) (Real.pi / 4), 1 / 2 ≤ Real.cos t := by
+    intro t ht
+    have hcos_eq : Real.cos (Real.pi / 3) = 1 / 2 := Real.cos_pi_div_three
+    rw [← hcos_eq]
+    exact Real.strictAntiOn_cos.antitoneOn
+      ⟨ht.1, by linarith [ht.2, Real.pi_pos]⟩
+      ⟨by positivity, by linarith [Real.pi_pos]⟩
+      (by linarith [ht.2, Real.pi_pos])
+  have hcos_ne : ∀ t ∈ Icc (0 : ℝ) (Real.pi / 4), Real.cos t ≠ 0 :=
+    fun t ht ↦ ne_of_gt (by linarith [hcos_pos_on t ht])
+  have htan_deriv : ∀ t ∈ Icc (0 : ℝ) (Real.pi / 4),
+      HasDerivAt (fun y : ℝ ↦ Real.tan y - y) (Real.tan t ^ 2) t := by
+    intro t ht
+    have h1 := (Real.hasDerivAt_tan (hcos_ne t ht)).sub (hasDerivAt_id t)
+    have hsec : 1 / Real.cos t ^ 2 - 1 = Real.tan t ^ 2 := by
+      rw [Real.tan_eq_sin_div_cos]
+      have hsq := Real.sin_sq_add_cos_sq t
+      field_simp [hcos_ne t ht]
+      linarith
+    rwa [hsec] at h1
+  have hmono : MonotoneOn (fun y : ℝ ↦ Real.tan y - y) (Icc 0 (Real.pi / 4)) := by
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (f' := fun t ↦ Real.tan t ^ 2)
+      (convex_Icc 0 (Real.pi / 4)) ?_ ?_ ?_
+    · exact ((Real.continuousOn_tan.mono fun t ht ↦
+        hcos_ne t ht).sub continuousOn_id)
+    · intro t ht
+      exact (htan_deriv t (interior_subset ht)).hasDerivWithinAt
+    · intro t _
+      exact sq_nonneg _
+  have hlo : 0 ≤ Real.tan x - x := by
+    have := hmono ⟨le_rfl, by positivity⟩ ⟨hx0, hxpi⟩ hx0
+    simpa using this
+  have hf_deriv : ∀ t ∈ Icc (0 : ℝ) (Real.pi / 4),
+      HasDerivAt (fun y : ℝ ↦ Real.tan y - y - 2 * y ^ 3)
+        (Real.tan t ^ 2 - 6 * t ^ 2) t := by
+    intro t ht
+    have h1 := (htan_deriv t ht).sub ((hasDerivAt_pow 3 t).const_mul 2)
+    convert h1 using 1
+    ring
+  have hanti : AntitoneOn (fun y : ℝ ↦ Real.tan y - y - 2 * y ^ 3) (Icc 0 (Real.pi / 4)) := by
+    refine antitoneOn_of_hasDerivWithinAt_nonpos (f' := fun t ↦ Real.tan t ^ 2 - 6 * t ^ 2)
+      (convex_Icc 0 (Real.pi / 4)) ?_ ?_ ?_
+    · exact (((Real.continuousOn_tan.mono fun t ht ↦
+        hcos_ne t ht).sub continuousOn_id).sub (continuousOn_const.mul (continuousOn_pow 3)))
+    · intro t ht
+      exact (hf_deriv t (interior_subset ht)).hasDerivWithinAt
+    · intro t ht
+      have ht_mem := interior_subset ht
+      have hsin_le : |Real.sin t| ≤ t := by
+        rw [abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi ht_mem.1
+          (by linarith [ht_mem.2, Real.pi_pos]))]
+        exact Real.sin_le ht_mem.1
+      have hcos_ge : 1 / 2 ≤ Real.cos t := hcos_pos_on t ht_mem
+      have htan_sq : Real.tan t ^ 2 ≤ 4 * t ^ 2 := by
+        rw [Real.tan_eq_sin_div_cos, div_pow]
+        have hsin_sq : Real.sin t ^ 2 ≤ t ^ 2 := by
+          have := mul_self_le_mul_self (abs_nonneg _) hsin_le
+          simpa [sq, abs_mul_abs_self] using this
+        have hcos_sq : (1 / 4 : ℝ) ≤ Real.cos t ^ 2 := by nlinarith
+        rw [div_le_iff₀ (by positivity)]
+        nlinarith
+      nlinarith [sq_nonneg t]
+  have hhi : Real.tan x - x ≤ 2 * x ^ 3 := by
+    have := hanti ⟨le_rfl, by positivity⟩ ⟨hx0, hxpi⟩ hx0
+    simp only [Real.tan_zero, sub_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      mul_zero] at this
+    linarith
+  exact ⟨hlo, hhi⟩
+
+/-- Exact `O(k⁻⁵)` remainder expansion `(4 / k) tan²(π / (2k)) = π² / k³ + O(k⁻⁵)` as
+`k → ∞` (Eq. (15), `Triangles_Final.tex:959-960`). -/
+theorem isBigO_four_div_mul_tan_sq :
+    (fun k : ℕ ↦
+        (4 / (k : ℝ)) * (Real.tan (Real.pi / (2 * (k : ℝ)))) ^ 2 -
+          Real.pi ^ 2 / (k : ℝ) ^ 3) =O[atTop]
+      fun k : ℕ ↦ (k : ℝ) ^ (-5 : ℤ) := by
+  refine Asymptotics.IsBigO.of_bound (2 * Real.pi ^ 4) (eventually_atTop.mpr ⟨2, fun k hk ↦ ?_⟩)
+  have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+  let x : ℝ := Real.pi / (2 * (k : ℝ))
+  have hx0 : 0 ≤ x := by positivity
+  have hxpi : x ≤ Real.pi / 4 := by
+    dsimp only [x]
+    gcongr
+    have hk2 : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+    linarith
+  obtain ⟨hlo, hhi⟩ := tan_sub_self_bounds hx0 hxpi
+  have hx_le_one : x ≤ 1 := by
+    have hpi4 : Real.pi < 4 := Real.pi_lt_four
+    linarith
+  have hdiff_nonneg : 0 ≤ Real.tan x ^ 2 - x ^ 2 := by
+    have : Real.tan x ^ 2 - x ^ 2 = (Real.tan x - x) * (Real.tan x + x) := by ring
+    rw [this]
+    exact mul_nonneg hlo (by linarith)
+  have hdiff_le : Real.tan x ^ 2 - x ^ 2 ≤ 8 * x ^ 4 := by
+    have hsum : Real.tan x + x ≤ 4 * x := by
+      have : x ^ 3 ≤ x := by nlinarith [sq_nonneg x]
+      linarith
+    calc
+      Real.tan x ^ 2 - x ^ 2 = (Real.tan x - x) * (Real.tan x + x) := by ring
+      _ ≤ (2 * x ^ 3) * (4 * x) := mul_le_mul hhi hsum (by linarith) (by positivity)
+      _ = 8 * x ^ 4 := by ring
+  have hrew :
+      (4 / (k : ℝ)) * (Real.tan x) ^ 2 - Real.pi ^ 2 / (k : ℝ) ^ 3 =
+        (4 / (k : ℝ)) * (Real.tan x ^ 2 - x ^ 2) := by
+    dsimp only [x]
+    field_simp [hk_pos.ne']
+    ring
+  rw [hrew, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by positivity) hdiff_nonneg),
+    Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  calc
+    (4 / (k : ℝ)) * (Real.tan x ^ 2 - x ^ 2)
+      ≤ (4 / (k : ℝ)) * (8 * x ^ 4) := by gcongr
+    _ = 2 * Real.pi ^ 4 * (k : ℝ) ^ (-5 : ℤ) := by
+        dsimp only [x]
+        rw [zpow_neg, show (5 : ℤ) = (5 : ℕ) from rfl, zpow_natCast]
+        field_simp [hk_pos.ne']
+        ring
 
 /-! ### Unit-square triangle kernel and continuity on `[0, 1]²` -/
 
@@ -353,7 +476,7 @@ private lemma sum_triangleFilter_eq (k : ℕ) (f : ℕ × ℕ → ℝ) :
   rw [hfilt, Finset.sum_biUnion hdisj]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_image fun _ _ _ _ h ↦ (Prod.ext_iff.mp h).2
 
-/-- Riemann-sum convergence of the normalized discrete double sum in `\eqref{thm:krichtungen}`
+/-- Riemann-sum convergence of the normalized discrete double sum in Theorem 2
 to the integral of `unitSquareTriangleKernel` over `[0, 1] × [0, 1]`. -/
 theorem tendsto_unitSquareTriangleKernel_riemannSum :
     Tendsto
@@ -482,7 +605,7 @@ theorem tendsto_unitSquareTriangleKernel_riemannSum :
   exact ((norm_add_le _ _).trans (add_le_add hT_bound hB_bound)).trans_lt
     (by linarith [htwo_lt_half])
 
-/-! ### Identification with `isotropicDoubleIntegral` and Corollary 1 -/
+/-! ### Identification with `isotropicDoubleIntegral` and Corollary 3 -/
 
 private def sinTriRatio (t s : ℝ) : ℝ :=
   (Real.sin (Real.pi * t) * Real.sin (Real.pi * s) * Real.sin ((t + s) * Real.pi)) /
@@ -518,7 +641,7 @@ private lemma integral_unitSquareTriangleKernel_eq_iterated :
   rw [hind, integral_indicator measurableSet_Ioo, integral_const_mul]
 
 /-- Change of variables `u = π t`, `v = -π s` identifying `isotropicDoubleIntegral`
-(`\eqref{eq:IsoInt2}`) with the unit-square limiting integral `\eqref{eq:Limp3Gk}`
+(Eq. (11)) with the unit-square limiting integral Eq. (16)
 (`Triangles_Final.tex:970-972`). -/
 theorem isotropicDoubleIntegral_eq_unit_square_integral :
     isotropicDoubleIntegral =
@@ -575,7 +698,7 @@ theorem isotropicDoubleIntegral_eq_unit_square_integral :
     rw [hcoef, hinner]; ring
   rw [setIntegral_congr_fun measurableSet_Ioo hcongr, integral_const_mul, ← mul_assoc, ← sq]
 
-/-- Limiting integral formula `\eqref{eq:Limp3Gk}` (`Triangles_Final.tex:970`). -/
+/-- Limiting integral formula Eq. (16) (`Triangles_Final.tex:970`). -/
 theorem tendsto_triangleProb_equiDir_integral :
     Tendsto (fun k : ℕ ↦ triangleProb (equiDirMeasure k)) atTop
       (𝓝 (Real.pi ^ 2 *
@@ -631,7 +754,7 @@ theorem tendsto_triangleProb_equiDir_integral :
         rw [Nat.cast_add]; ring]
   simp_rw [← hf_eq]; rw [hsum, hcast]; ring_nf; field_simp [hk_pos.ne']
 
-/-- Corollary 1 (`\label{cor:conv}`, `Triangles_Final.tex:419-421`): as `k → ∞`, the triangle
+/-- Corollary 3 (`Triangles_Final.tex:419-421`): as `k → ∞`, the triangle
 probability `p_3(G_k)` for `k` equispaced directions converges to `p_3(G_unif)`. -/
 theorem tendsto_triangleProb_equiDir :
     Tendsto (fun k : ℕ ↦ triangleProb (equiDirMeasure k)) atTop

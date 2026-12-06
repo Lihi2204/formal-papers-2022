@@ -70,18 +70,48 @@ def parityNet : PetriNet Unit Bool where
   pre := fun t _ ↦ if t then 0 else 2
   post := fun t _ ↦ if t then 2 else 0
 
+/-- Pre-condition arc weight of `parityNet`. -/
+theorem parityNet_pre (t : Bool) (u : Unit) :
+    parityNet.pre t u = if t then 0 else 2 := by rfl
+
+/-- Post-condition arc weight of `parityNet`. -/
+theorem parityNet_post (t : Bool) (u : Unit) :
+    parityNet.post t u = if t then 2 else 0 := by rfl
+
 /-- The marked `Parity` net initialized with `m₀` tokens (`main.tex:463-464`). -/
 def parityMarkedNet (m₀ : ℕ) : MarkedPetriNet Unit Bool where
   net := parityNet
   init := fun _ ↦ m₀
 
+/-- Underlying Petri net of `parityMarkedNet`. -/
+theorem parityMarkedNet_net (m₀ : ℕ) :
+    (parityMarkedNet m₀).net = parityNet := by rfl
+
+/-- Initial marking of `parityMarkedNet`. -/
+theorem parityMarkedNet_init (m₀ : ℕ) :
+    (parityMarkedNet m₀).init = fun _ ↦ m₀ := by rfl
+
 /-- Safety property `ℙ₁ = (p₀ ≥ 1)` on `Parity` (`main.tex:1017`, `1219`). -/
 def parityProp : LIAFormula Unit :=
   (QFLIAFormula.atom .ge (.var ()) (.const 1)).toLIA
 
+/-- Semantic characterization of `parityProp`: `m ⊨ ℙ₁` iff `1 ≤ m ()`. -/
+theorem models_parityProp (m : Marking Unit) :
+    parityProp.models m ↔ 1 ≤ m () := by
+  simp only [parityProp, BoundedLIAFormula.models_toLIA, QFLIAFormula.models_atom,
+    LinearExpr.eval_var, LinearExpr.eval_const, RelOp.eval_ge]
+  omega
+
 /-- Feared predicate `𝔽₁ = (p₀ = 0)` on `Parity` (`main.tex:1017-1018`). -/
 def parityFeared : LIAFormula Unit :=
   (QFLIAFormula.atom .eq (.var ()) (.const 0)).toLIA
+
+/-- Semantic characterization of `parityFeared`: `m ⊨ 𝔽₁` iff `m () = 0`. -/
+theorem models_parityFeared (m : Marking Unit) :
+    parityFeared.models m ↔ m () = 0 := by
+  simp only [parityFeared, BoundedLIAFormula.models_toLIA, QFLIAFormula.models_atom,
+    LinearExpr.eval_var, LinearExpr.eval_const, RelOp.eval_eq]
+  omega
 
 /-- Single-step firing characterization on `parityNet`. -/
 theorem parityNet_fires_iff (m m' : Marking Unit) (t : Bool) :
@@ -332,6 +362,28 @@ def parityUnsatFrame (k : ℕ) : QFLIAFormula Unit :=
     (List.range (k + 1)).map fun j : ℕ ↦
       (QFLIAFormula.atom .eq (.var ()) (.const (2 * (j : ℤ)))).not
 
+/-- Semantic characterization of `parityUnsatFrame`. -/
+theorem models_parityUnsatFrame (k : ℕ) (m : Marking Unit) :
+    (parityUnsatFrame k).models m ↔ ∀ j ≤ k, m () ≠ 2 * j := by
+  rw [parityUnsatFrame, QFLIAFormula.models_conjList]
+  constructor
+  · intro h j hj
+    have hmem : (QFLIAFormula.atom .eq (.var ()) (.const (2 * j : ℤ))).not ∈
+        (List.range (k + 1)).map fun j : ℕ ↦
+          (QFLIAFormula.atom .eq (.var ()) (.const (2 * (j : ℤ)))).not :=
+      List.mem_map.mpr ⟨j, List.mem_range.mpr (Nat.lt_succ_of_le hj), rfl⟩
+    have hj' := h _ hmem
+    simp only [QFLIAFormula.models_not, QFLIAFormula.models_atom, LinearExpr.eval_var,
+      LinearExpr.eval_const, RelOp.eval_eq] at hj'
+    omega
+  · intro h φ hφ
+    rcases List.mem_map.mp hφ with ⟨j, hj, rfl⟩
+    have hjk : j ≤ k := Nat.lt_succ_iff.mp (List.mem_range.mp hj)
+    simp only [QFLIAFormula.models_not, QFLIAFormula.models_atom, LinearExpr.eval_var,
+      LinearExpr.eval_const, RelOp.eval_eq]
+    have hne := h j hjk
+    omega
+
 /-- Every unsaturated frame `Fₖ` holds on `1`, excludes `p = 0`, yet is **not inductive** on
 `Parity` (witnessed by `2(k+1) -[dec]-> 2k`, `main.tex:1025-1026`). -/
 theorem parity_unsat_pdr_frame_not_inductive (k : ℕ) :
@@ -495,13 +547,40 @@ theorem parity_certificate_C1 {m₀ : ℕ} (hodd : Odd m₀) :
 noncomputable def parityInit : LIAFormula Unit :=
   (eqMarkingFormula (fun _ ↦ 1)).toLIA
 
+/-- Semantic characterization of `parityInit`. -/
+theorem models_parityInit (m : Marking Unit) :
+    parityInit.models m ↔ m () = 1 := by
+  simp only [parityInit, BoundedLIAFormula.models_toLIA, models_eqMarkingFormula]
+  exact ⟨fun h ↦ by simp [h], fun h ↦ by ext u; cases u; exact h⟩
+
 /-- Saturated blocking clause `¬G^⋆_{[dec]}` learned on `Parity` (`main.tex:1028-1029`). -/
 noncomputable def paritySatBlockClause : LIAFormula Unit :=
   (saturatedGenFormula parityNet [false] parityFeared).not
 
+/-- Semantic characterization of `paritySatBlockClause`. -/
+theorem models_paritySatBlockClause (m : Marking Unit) :
+    paritySatBlockClause.models m ↔ ∀ k : ℕ, m () ≠ 2 * (k + 1) := by
+  simp only [paritySatBlockClause, BoundedLIAFormula.models_not,
+    parity_saturatedGen_eq_pos_even, not_exists]
+
 /-- Strengthened inductive frame `¬𝔽₁ ∧ ¬G^⋆_{[dec]}` produced by saturated PDR on `Parity`. -/
 noncomputable def paritySatCertFrame : LIAFormula Unit :=
   parityFeared.not.and paritySatBlockClause
+
+/-- Semantic characterization of `paritySatCertFrame`: `m ⊨ paritySatCertFrame` iff `Odd (m ())`. -/
+theorem models_paritySatCertFrame (m : Marking Unit) :
+    paritySatCertFrame.models m ↔ Odd (m ()) := by
+  simp only [paritySatCertFrame, BoundedLIAFormula.models_and, BoundedLIAFormula.models_not,
+    models_paritySatBlockClause, models_parityFeared]
+  constructor
+  · rintro ⟨hne0, hne_ev⟩
+    obtain ⟨k, hk⟩ | ⟨k, hk⟩ := Nat.even_or_odd (m ())
+    · cases k with
+      | zero => omega
+      | succ k => exact absurd (by omega) (hne_ev k)
+    · exact ⟨k, hk⟩
+  · rintro ⟨k, hk⟩
+    exact ⟨by omega, fun j hj ↦ by omega⟩
 
 /-- **Compiling End-to-End Saturated PDR Run on `Parity`** (`main.tex:1028-1031`):
 starting from `𝕀 = (p₀ = 1)` and `𝔽 = (p₀ = 0)`, a single saturated strengthening step using

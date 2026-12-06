@@ -46,23 +46,24 @@ per-subsimplex 3D and 4D block-count identifications, and the Appendix A `(3, 3,
 
 ## Source correspondence
 
-* `main.tex`: Section 4 and Appendix A (,
-  lines 582--933); Sections 2--3 block counts (`(2.1)`--`(2.5)`, `(3.1)`--`(3.6)`).
+* `main.tex`: Section 4 and Appendix A (lines 582--933);
+  Sections 2--3 block counts (`(2.1)`--`(2.5)`, `(3.1)`--`(3.6)`).
 
 ## Formalization Notes
 
 See `Papers/arxiv_2202_05837/PolyDimFormulas.lean` and `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_05837
 
 /-- Maximum normal derivative order `m * 2^(n - 1 - l)` assigned to an `l`-face (`0` at `l = n`). -/
+@[nolint defsWithUnderscore]
 def maxNormalOrder (n m l : ℕ) : ℕ := if l < n then m * 2 ^ (n - 1 - l) else 0
 
 theorem maxNormalOrder_def (n m l : ℕ) :
-    maxNormalOrder n m l = if l < n then m * 2 ^ (n - 1 - l) else 0 := rfl
+    maxNormalOrder n m l = if l < n then m * 2 ^ (n - 1 - l) else 0 := by rfl
 
 @[simp] theorem maxNormalOrder_self (n m : ℕ) : maxNormalOrder n m n = 0 := by
   simp [maxNormalOrder]
@@ -98,6 +99,7 @@ private lemma maxNormalOrder_add_maxNormalOrder_lt {n m l₁ l₂ k : ℕ}
   nlinarith
 
 /-- Barycentric multi-indices assigned to sub-simplex `F` at normal derivative order `kd`. -/
+@[nolint defsWithUnderscore]
 def nodalIndexSet (n m k : ℕ) (F : Finset (Fin (n + 1))) (kd : ℕ) :
     Finset (SimplexBaryIndex n k) :=
   Finset.univ.filter fun c ↦
@@ -119,6 +121,7 @@ theorem mem_nodalIndexSet_iff {n m k : ℕ} {F : Finset (Fin (n + 1))} {kd : ℕ
     exact hr (G.card - 1) (by have := hGn.card_pos; omega) G (by have := hGn.card_pos; omega)
 
 /-- Finset of all valid `(F, kd)` sub-simplex and normal-order pairs for an `n`-simplex. -/
+@[nolint defsWithUnderscore]
 def nodalPairFinset (n m : ℕ) : Finset (Finset (Fin (n + 1)) × ℕ) :=
   (Finset.univ.filter Finset.Nonempty).biUnion fun F ↦
     (Finset.range (maxNormalOrder n m (F.card - 1) + 1)).map
@@ -291,6 +294,7 @@ theorem sum_card_nodalIndexSet_eq_dimPoly {n m k : ℕ} (hk : 2 ^ n * m + 1 ≤ 
 /-! ### $S_{n+1}$-Symmetry and Sub-Simplex Dimension Grouping -/
 
 /-- Action of a vertex permutation `σ` on barycentric multi-indices `SimplexBaryIndex n k`. -/
+@[nolint defsWithUnderscore]
 def permBaryIndex {n k : ℕ} (σ : Equiv.Perm (Fin (n + 1))) :
     SimplexBaryIndex n k ≃ SimplexBaryIndex n k where
   toFun c := ⟨c.1 ∘ σ.symm, by have hs := c.2; rw [← Equiv.sum_comp σ.symm c.1] at hs; exact hs⟩
@@ -363,6 +367,7 @@ theorem card_nodalIndexSet_eq_of_card_eq {n m k : ℕ} {F₁ F₂ : Finset (Fin 
   exact (card_nodalIndexSet_perm σ F₁ kd).symm
 
 /-- Canonical `l`-dimensional sub-simplex `{0, ..., l}` of `Fin (n + 1)`. -/
+@[nolint defsWithUnderscore]
 def canonFace (n l : ℕ) : Finset (Fin (n + 1)) := Finset.univ.filter fun v : Fin (n + 1) ↦ v.1 ≤ l
 
 theorem card_canonFace {n l : ℕ} (hl : l ≤ n) : (canonFace n l).card = l + 1 := by
@@ -1102,7 +1107,7 @@ theorem card_nodalIndexSet_dim3_l0 {m k : ℕ} (hk : 8 * m + 1 ≤ k) :
     ∑ kd ∈ Finset.range (maxNormalOrder 3 m 0 + 1),
       (nodalIndexSet 3 m k (canonFace 3 0) kd).card = dof3Vertex m := by
   have hm0 : maxNormalOrder 3 m 0 = 4 * m := by simp [maxNormalOrder]; ring
-  rw [hm0]; refine Finset.sum_congr rfl fun kd hkd ↦ ?_
+  rw [hm0, dof3Vertex_def]; refine Finset.sum_congr rfl fun kd hkd ↦ ?_
   have hkd' : kd ≤ maxNormalOrder 3 m 0 := by
     rw [hm0]; exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hkd)
   rw [card_nodalIndexSet_canonFace_eq (by omega) hk hkd', card_faceCore_l0, one_mul]
@@ -1113,7 +1118,7 @@ theorem card_nodalIndexSet_dim3_l1 {m k : ℕ} (hk : 8 * m + 1 ≤ k) :
       (nodalIndexSet 3 m k (canonFace 3 1) kd).card = dof3Edge m k := by
   have hm1 : maxNormalOrder 3 m 1 = 2 * m := by simp [maxNormalOrder]; ring
   have hm0 : maxNormalOrder 3 m 0 = 4 * m := by simp [maxNormalOrder]; ring
-  rw [hm1]; refine Finset.sum_congr rfl fun kd hkd ↦ ?_
+  rw [hm1, dof3Edge_def]; refine Finset.sum_congr rfl fun kd hkd ↦ ?_
   have hkd' : kd ≤ maxNormalOrder 3 m 1 := by
     rw [hm1]; exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hkd)
   rw [card_nodalIndexSet_canonFace_eq (by omega) hk hkd', card_faceCore_l1 (by omega) hk hkd', hm0]
@@ -1148,14 +1153,14 @@ theorem card_nodalIndexSet_dim3_l2 {m k : ℕ} (hk : 8 * m + 1 ≤ k) :
         rw [Finset.sum_range_succ, ih]; rcases N with _ | N
         · simp
         · rcases N with _ | N
-          · decide
+          · simp [dimPoly_def]
           · rw [show ((N + 1 + 1 + 1 : ℕ) : ℤ) - 2 = ((N + 1 : ℕ) : ℤ) by push_cast; ring,
               show ((N + 1 + 1 : ℕ) : ℤ) - 2 = (N : ℤ) by push_cast; ring]
             norm_cast; simp only [dimPoly_natCast]
             rw [add_comm 3 (N + 1), add_comm 2 (N + 1), add_comm 3 N,
               show N + 1 + 3 = N + 4 by omega, show N + 1 + 2 = N + 3 by omega]
             exact (Nat.choose_succ_succ (N + 3) N).symm
-    rw [Finset.sum_congr rfl hterm, Finset.sum_sub_distrib, ← Finset.mul_sum, hc m]; rfl
+    rw [dof3Face_def, Finset.sum_congr rfl hterm, Finset.sum_sub_distrib, ← Finset.mul_sum, hc m]
   rw [hm2]; exact_mod_cast (hz.trans (dof3FaceNat_cast hk).symm)
 
 theorem card_nodalIndexSet_dim3_l3 {m k : ℕ} (hk : 8 * m + 1 ≤ k) :
@@ -1191,7 +1196,7 @@ theorem card_nodalIndexSet_dim4_l1 {m k : ℕ} (hk : 16 * m + 1 ≤ k) :
       (nodalIndexSet 4 m k (canonFace 4 1) kd).card = dof4Edge m k := by
   have hm1 : maxNormalOrder 4 m 1 = 4 * m := by simp [maxNormalOrder]; ring
   have hm0 : maxNormalOrder 4 m 0 = 8 * m := by simp [maxNormalOrder]; ring
-  rw [hm1]; refine Finset.sum_congr rfl fun kd hkd ↦ ?_
+  rw [hm1, dof4Edge_def]; refine Finset.sum_congr rfl fun kd hkd ↦ ?_
   have hkd' : kd ≤ maxNormalOrder 4 m 1 := by
     rw [hm1]; exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hkd)
   rw [card_nodalIndexSet_canonFace_eq (by omega) hk hkd', card_faceCore_l1 (by omega) hk hkd', hm0]
@@ -1219,7 +1224,7 @@ theorem card_nodalIndexSet_dim4_l2 {m k : ℕ} (hk : 16 * m + 1 ≤ k) :
       rw [hm1] at hf; simp only [Nat.cast_mul, Nat.cast_ofNat] at hf; push_cast at hf ⊢
       rw [hf, show (k : ℤ) - 3 * (4 * ↑m) - 3 + 2 * ↑kd = (k : ℤ) - 12 * m - 3 + 2 * kd by ring]
       ring
-    rw [Finset.sum_congr rfl hterm]; rfl
+    rw [dof4FaceTri_def, Finset.sum_congr rfl hterm]
   rw [hm2]; exact_mod_cast (hz.trans (dof4FaceTriNat_cast hk).symm)
 
 theorem card_nodalIndexSet_dim4_l4 {m k : ℕ} (hk : 16 * m + 1 ≤ k) :

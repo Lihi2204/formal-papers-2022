@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Lowest-Mode Sinusoidal Initial Data and Certified Energy Enclosures
 
-Formalization of the lowest-mode sinusoidal initial datum `\eqref{initxi}`, its equivalence with
+Formalization of the lowest-mode sinusoidal initial datum (Eq. (8)), its equivalence with
 the single-mode normal-coordinate excitation, vanishing of the cubic nonlinearity by palindrome
 anti-symmetry, exact `α`-independent initial energy formula, strict monotonicity in lattice size
 `N`, and certified energy enclosures for `N = 4, 8, 16, 32, 64` (lines 163–189 and line 582) from
@@ -50,21 +50,21 @@ Zulkarnain, H. Susanto, and C. G. Antonopoulos (`arXiv:2212.05644v1`).
 ## Source correspondence
 
 * `fput_csf_arXiv.tex`, lines 163–189 and line 582:
-  * `\eqref{initxi}`: `fputSineInit`, `toNormalMode_fputSineInit_zero`,
+  * Eq. (8): `fputSineInit`, `toNormalMode_fputSineInit_zero`,
     `toNormalMode_fputSineInit_ne_zero`, `fromNormalMode_eq_fputSineInit`.
   * Lines 169 and 582: `fputHamiltonian_fputSineInit`, `fputHamiltonian_fputSineInit_strictAnti`,
     `fputHamiltonian_fputSineInit_bounds_table`.
 
 ## Formalization Notes
 
-* Line 165 (`\eqref{initxi}`): minor typographical index slip (`\sin(\pi i / (N + 1))` for
+* Line 165 (Eq. (8)): minor typographical index slip (`\sin(\pi i / (N + 1))` for
   `j = 1, …, N`, where `i` stands for `j`); `fputSineInit` indexes uniformly by `j`.
 * Line 582 vs line 169: for `N = 64`, `65 * sin(π / 130)^2 ≈ 0.0379526` lies in
   `(0.03795, 0.03796)` (rounding to `0.03795` on line 169, whereas line 582 prints `0.0379` by
   truncation rather than rounding to `0.0380`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -82,13 +82,13 @@ noncomputable def fputSineInit (N : ℕ) : Fin N → ℝ :=
 /-- Definitional unfolding of `fputSineInit`. -/
 theorem fputSineInit_def (N : ℕ) :
     fputSineInit N = fun j ↦ Real.sin (((j.1 + 1 : ℝ) * Real.pi) / ((N : ℝ) + 1)) :=
-  rfl
+  by rfl
 
 /-- Component formula for `fputSineInit`. -/
 @[simp, grind =]
 theorem fputSineInit_apply (N : ℕ) (j : Fin N) :
     fputSineInit N j = Real.sin (((j.1 + 1 : ℝ) * Real.pi) / ((N : ℝ) + 1)) :=
-  rfl
+  by rfl
 
 /-- For `N > 0`, `fputSineInit N` coincides with the `0`-th discrete sine mode
 `Matrix.discreteSineMode N ⟨0, hN⟩`. -/

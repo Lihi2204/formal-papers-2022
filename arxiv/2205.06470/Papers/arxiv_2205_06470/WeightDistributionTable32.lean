@@ -48,7 +48,7 @@ $2^{3m - 4}$ implicitly require $E \neq F$; when $E = F$, those frequencies are 
 $2^{3m - 1} - 2$, $0$, and $0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_06470
 

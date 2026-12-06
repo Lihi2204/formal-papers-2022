@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Reverse Bridge from Euler–Poisson (`\eqref{EP}`) to Polar Cold Plasma
+# Reverse Bridge from Euler–Poisson (Eq. (1)) to Polar Cold Plasma
 
 Reverse bridge from classical radial Euler–Poisson solutions (`IsEulerPoissonSolOn` with
 `k = 1, n₀ = 1` and `∇Φ = -radialField G`) to the polar cold-plasma PDE (`IsPolarColdPlasmaSolOn`),
@@ -40,9 +40,8 @@ consistency verification (`continuousOn_div_flux_of_contDiffOn_two`) for `C^2` r
 
 ## Source correspondence
 
-Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 1 (`\eqref{EP}`, `\eqref{n}`,
-`\eqref{4}`, lines 196–198, 249–250) and Section 2 polar reduction (`\eqref{sys_pol1}`,
-lines 287–300).
+Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 1 (Eqs. (1), (5), (6),
+lines 196–198, 249–250) and Section 2 polar reduction (Eq. (8), lines 287–300).
 
 ## Formalization Notes
 
@@ -199,15 +198,13 @@ private lemma radialDensity_time_eq_polar_G {d : ℕ} (hd : 1 ≤ d) {t_star : W
     {n Φ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     (hF : ContDiffOn ℝ 1 (Function.uncurry F) (timeInterval t_star ×ˢ Ici 0))
     (hG : ContDiffOn ℝ 1 (Function.uncurry G) (timeInterval t_star ×ˢ Ici 0))
-    (hnt_cont : ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
-      euclideanDiv (fun y ↦ n p.1 y • radialField (F p.1) y) p.2) (timeInterval t_star ×ˢ univ))
     (hep : IsEulerPoissonSolOn d 1 1 (timeInterval t_star) n Φ (fun t ↦ radialField (F t)))
     (hΦ : ∀ t ∈ timeInterval t_star, ∀ x, euclideanGrad (Φ t) x = -radialField (G t) x) :
     ∀ t ∈ timeInterval t_star, ∀ r ≥ 0,
       derivWithin (fun s ↦ G s r) (timeInterval t_star) t +
         F t r * r * derivWithin (G t) (Ici 0) r = F t r - (d : ℝ) * F t r * G t r := by
   rcases (isEulerPoissonSolOn_def _ _ _ _ _ _ _).mp hep with
-    ⟨hn_c, _, hflux_c1, _, hn_d, _, hΦ_lap⟩
+    ⟨hn_c, _, hflux_c1, _, hnt_cont, hn_d, _, hΦ_lap⟩
   let I := timeInterval t_star
   let I₀ : Set ℝ := {t : ℝ | 0 < t ∧ (t : WithTop ℝ) < t_star}
   have hI₀_open : IsOpen I₀ := by
@@ -453,21 +450,18 @@ theorem continuousOn_div_flux_of_contDiffOn_two {d : ℕ} {t_star : WithTop ℝ}
   exact hcont_rhs.congr fun p hp ↦ hdiv_eq p.1 hp.1 p.2
 
 /-- **Reverse Euler–Poisson bridge**: any radial solution `(n, Φ, V)` (`V = radialField F`,
-`∇Φ = -radialField G`) of `IsEulerPoissonSolOn d 1 1` on `timeInterval t_star` with `d ≥ 1`,
-`F, G ∈ C¹`, and jointly continuous mass-flux divergence `div(n V)` yields a `C¹` polar solution
-`IsPolarColdPlasmaSolOn d (timeInterval t_star) F G`. -/
+`∇Φ = -radialField G`) of `IsEulerPoissonSolOn d 1 1` on `timeInterval t_star` with `d ≥ 1` and
+`F, G ∈ C¹` yields a `C¹` polar solution `IsPolarColdPlasmaSolOn d (timeInterval t_star) F G`. -/
 theorem polarSol_of_eulerPoissonSolOn_radial {d : ℕ} (hd : 1 ≤ d) {t_star : WithTop ℝ}
     (ht_star : 0 < t_star) {F G : ℝ → ℝ → ℝ} {n Φ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     (hF : ContDiffOn ℝ 1 (Function.uncurry F) (timeInterval t_star ×ˢ Ici 0))
     (hG : ContDiffOn ℝ 1 (Function.uncurry G) (timeInterval t_star ×ˢ Ici 0))
-    (hnt_cont : ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
-      euclideanDiv (fun y ↦ n p.1 y • radialField (F p.1) y) p.2) (timeInterval t_star ×ˢ univ))
     (hep : IsEulerPoissonSolOn d 1 1 (timeInterval t_star) n Φ (fun t ↦ radialField (F t)))
     (hΦ : ∀ t ∈ timeInterval t_star, ∀ x, euclideanGrad (Φ t) x = -radialField (G t) x) :
     IsPolarColdPlasmaSolOn d (timeInterval t_star) F G := by
   let I := timeInterval t_star; have hI_ud := uniqueDiffOn_timeInterval ht_star
-  rcases (isEulerPoissonSolOn_def _ _ _ _ _ _ _).mp hep with ⟨_, _, _, _, _, hV_d, _⟩
-  have hG_pde := radialDensity_time_eq_polar_G hd ht_star hF hG hnt_cont hep hΦ
+  rcases (isEulerPoissonSolOn_def _ _ _ _ _ _ _).mp hep with ⟨_, _, _, _, _, _, hV_d, _⟩
+  have hG_pde := radialDensity_time_eq_polar_G hd ht_star hF hG hep hΦ
   have hF_pde : ∀ t ∈ I, ∀ r ≥ 0,
       derivWithin (fun s ↦ F s r) I t + F t r * r * derivWithin (F t) (Ici 0) r =
         -F t r ^ 2 - G t r := fun t ht r hr ↦ by

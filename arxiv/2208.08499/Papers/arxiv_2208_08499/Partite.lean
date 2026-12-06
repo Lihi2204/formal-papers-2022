@@ -36,17 +36,17 @@ This module formalizes Lemma 2.4 of *Every graph is eventually Turán-good*
 
 ## Source correspondence
 
-Corresponds to `turangood.tex` (`arXiv:2208.08499`, Section 2):
-* `\label{l:rpartite}`:
+Corresponds to `turangood.tex` (`arXiv:2208.08499v2`, Section 2):
+* Lines 294–300 (Lemma 2.4, `l:rpartite`):
   `Papers.arxiv_2208_08499.labelledCopyCount_turanGraph_sub_ge_of_colorable`.
 
 ## Source notes
 
-None on the statement of `\label{l:rpartite}` itself. Note that in the proof step at
-`\label{l:rpartite}`, applying `\label{l:rebalance}` directly to the `(n + 1)`-vertex extension `G̃`
+None on the statement of Lemma 2.4 (`l:rpartite`) itself. Note that in the proof step at
+Lemma 2.4, applying Lemma 2.3 (`l:rebalance`) directly to the `(n + 1)`-vertex extension `G̃`
 produces a factor `(n + 1)^(v(H) - 2)`, which requires care if `1 - 3δ v(H)^3 < 0`; using the
 `M = n` bounds inside `Papers.arxiv_2208_08499.labelledCopyCount_rebalance_of_bounds`
-establishes `\label{l:rpartite}` unconditionally across the entire range `0 < δ ≤ 1/4`.
+establishes Lemma 2.4 unconditionally across the entire range `0 < δ ≤ 1/4`.
 -/
 
 public section

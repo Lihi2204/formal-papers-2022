@@ -66,7 +66,7 @@ EPTCS 373, 2022, pp. 35–43):
 ## Source correspondence
 
 - `main.tex` (arXiv:2211.12229 / EPTCS 373):
-  - Section 2.1, Definition 1 (`\label{def:optLattice}`, lines 100–105): `OptLattice`.
+  - Section 2.1, Definition 1 (lines 100–105): `OptLattice`.
   - Section 2.1, lines 106–110: `OptLattice.feasible_of_le`, `OptLattice.not_feasible_of_le`,
     `OptLattice.IsMaximalFeasible`.
   - Section 2.1, Definition 2 (lines 112–117): `OptLattice.IsOptimal`, `OptLattice.optimalSet`.
@@ -80,7 +80,7 @@ EPTCS 373, 2022, pp. 35–43):
 None. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_12229
 
@@ -124,7 +124,7 @@ theorem bot_mem_feasible_of_nonempty (O : OptLattice L D) (hne : O.feasible.None
 
 /-- An element `l ∈ L` is *maximal feasible* if it is feasible and every strict successor `l' > l`
 is infeasible. -/
-def IsMaximalFeasible (O : OptLattice L D) (l : L) : Prop :=
+@[expose] def IsMaximalFeasible (O : OptLattice L D) (l : L) : Prop :=
   l ∈ O.feasible ∧ ∀ l' : L, l < l' → l' ∉ O.feasible
 
 /-- Definitional equality for `OptLattice.IsMaximalFeasible`. -/
@@ -133,7 +133,7 @@ theorem isMaximalFeasible_def (O : OptLattice L D) (l : L) :
 
 @[simp, grind =]
 lemma isMaximalFeasible_iff (O : OptLattice L D) {l : L} :
-    O.IsMaximalFeasible l ↔ l ∈ O.feasible ∧ ∀ l' : L, l < l' → l' ∉ O.feasible := Iff.rfl
+    O.IsMaximalFeasible l ↔ l ∈ O.feasible ∧ ∀ l' : L, l < l' → l' ∉ O.feasible := by rfl
 
 /-- Equivalent non-strict formulation of `IsMaximalFeasible`: `l ∈ F` and any feasible `l' ≥ l`
 equals `l`. -/
@@ -152,7 +152,7 @@ theorem isMaximalFeasible_iff_maximal (O : OptLattice L D) {l : L} :
     fun ⟨hl, h⟩ ↦ ⟨hl, fun _ hy hly ↦ le_antisymm (h hy hly) hly⟩⟩
 
 /-- The set of all maximal feasible elements of an optimization lattice. -/
-def maximalFeasibleSet (O : OptLattice L D) : Set L :=
+@[expose] def maximalFeasibleSet (O : OptLattice L D) : Set L :=
   {l : L | O.IsMaximalFeasible l}
 
 /-- Definitional equality for `OptLattice.maximalFeasibleSet`. -/
@@ -161,17 +161,18 @@ theorem maximalFeasibleSet_def (O : OptLattice L D) :
 
 @[simp, grind =]
 lemma mem_maximalFeasibleSet_iff (O : OptLattice L D) {l : L} :
-    l ∈ O.maximalFeasibleSet ↔ O.IsMaximalFeasible l := Iff.rfl
+    l ∈ O.maximalFeasibleSet ↔ O.IsMaximalFeasible l := by rfl
 
 /-- Maximal feasible elements form an antichain in `L`. -/
 theorem isAntichain_maximalFeasibleSet (O : OptLattice L D) :
     IsAntichain (· ≤ ·) O.maximalFeasibleSet := by
   intro x hx y hy hne hxy
+  rw [O.mem_maximalFeasibleSet_iff, O.isMaximalFeasible_iff] at hx hy
   exact hx.2 y (lt_of_le_of_ne hxy hne) hy.1
 
 /-- An element `l ∈ L` is *optimal* if it is maximal feasible and achieves the maximum objective
 value over all feasible elements (`∀ l' ∈ F, obj l' ≤ obj l`). -/
-def IsOptimal (O : OptLattice L D) (l : L) : Prop :=
+@[expose] def IsOptimal (O : OptLattice L D) (l : L) : Prop :=
   O.IsMaximalFeasible l ∧ ∀ l' ∈ O.feasible, O.obj l' ≤ O.obj l
 
 /-- Definitional equality for `OptLattice.IsOptimal`. -/
@@ -180,7 +181,7 @@ theorem isOptimal_def (O : OptLattice L D) (l : L) :
 
 @[simp, grind =]
 lemma isOptimal_iff (O : OptLattice L D) {l : L} :
-    O.IsOptimal l ↔ O.IsMaximalFeasible l ∧ ∀ l' ∈ O.feasible, O.obj l' ≤ O.obj l := Iff.rfl
+    O.IsOptimal l ↔ O.IsMaximalFeasible l ∧ ∀ l' ∈ O.feasible, O.obj l' ≤ O.obj l := by rfl
 
 /-- Equivalence with the `IsGreatest` formulation `IsGreatest (O.obj '' O.feasible) (O.obj l)`. -/
 theorem isOptimal_iff_isGreatest (O : OptLattice L D) {l : L} :
@@ -194,7 +195,7 @@ theorem isOptimal_iff_isGreatest (O : OptLattice L D) {l : L} :
     exact ⟨hm, fun l' hl' ↦ hub ⟨l', hl', rfl⟩⟩
 
 /-- The set of all optimal elements of an optimization lattice. -/
-def optimalSet (O : OptLattice L D) : Set L :=
+@[expose] def optimalSet (O : OptLattice L D) : Set L :=
   {l : L | O.IsOptimal l}
 
 /-- Definitional equality for `OptLattice.optimalSet`. -/
@@ -203,20 +204,20 @@ theorem optimalSet_def (O : OptLattice L D) :
 
 @[simp, grind =]
 lemma mem_optimalSet_iff (O : OptLattice L D) {l : L} :
-    l ∈ O.optimalSet ↔ O.IsOptimal l := Iff.rfl
+    l ∈ O.optimalSet ↔ O.IsOptimal l := by rfl
 
 /-- Every optimal element is maximal feasible. -/
 theorem optimalSet_subset_maximalFeasibleSet (O : OptLattice L D) :
     O.optimalSet ⊆ O.maximalFeasibleSet :=
-  fun _ hl ↦ hl.1
+  fun _ (hl : O.IsOptimal _) ↦ hl.1
 
 /-- Any two optimal elements attain the same objective value. -/
 theorem obj_eq_of_isOptimal (O : OptLattice L D) {x y : L}
     (hx : O.IsOptimal x) (hy : O.IsOptimal y) : O.obj x = O.obj y :=
-  le_antisymm (hy.2 x hx.1.1) (hx.2 y hy.1.1)
+  le_antisymm ((O.isOptimal_iff.mp hy).2 x hx.1.1) ((O.isOptimal_iff.mp hx).2 y hy.1.1)
 
 /-- Maximal feasible elements lying above a given lower bound `lb`. -/
-def maximalFeasibleAbove (O : OptLattice L D) (lb : L) : Set L :=
+@[expose] def maximalFeasibleAbove (O : OptLattice L D) (lb : L) : Set L :=
   {l : L | lb ≤ l ∧ O.IsMaximalFeasible l}
 
 /-- Definitional equality for `OptLattice.maximalFeasibleAbove`. -/
@@ -225,18 +226,18 @@ theorem maximalFeasibleAbove_def (O : OptLattice L D) (lb : L) :
 
 @[simp, grind =]
 lemma mem_maximalFeasibleAbove_iff (O : OptLattice L D) {lb l : L} :
-    l ∈ O.maximalFeasibleAbove lb ↔ lb ≤ l ∧ O.IsMaximalFeasible l := Iff.rfl
+    l ∈ O.maximalFeasibleAbove lb ↔ lb ≤ l ∧ O.IsMaximalFeasible l := by rfl
 
 /-- Maximal feasible elements above `⊥` coincide with all maximal feasible elements. -/
 @[simp, grind =]
 theorem maximalFeasibleAbove_bot (O : OptLattice L D) :
     O.maximalFeasibleAbove ⊥ = O.maximalFeasibleSet := by
   ext l
-  simp
+  simp [O.mem_maximalFeasibleAbove_iff, O.mem_maximalFeasibleSet_iff]
 
 /-- Maximal feasible elements above `lb` attaining the maximum score among all feasible elements
 above `lb`. -/
-def optimalAbove (O : OptLattice L D) (lb : L) : Set L :=
+@[expose] def optimalAbove (O : OptLattice L D) (lb : L) : Set L :=
   {l : L | l ∈ O.maximalFeasibleAbove lb ∧ ∀ l' ∈ O.feasible, lb ≤ l' → O.obj l' ≤ O.obj l}
 
 /-- Definitional equality for `OptLattice.optimalAbove`. -/
@@ -248,14 +249,14 @@ theorem optimalAbove_def (O : OptLattice L D) (lb : L) :
 @[simp, grind =]
 lemma mem_optimalAbove_iff (O : OptLattice L D) {lb l : L} :
     l ∈ O.optimalAbove lb ↔
-      l ∈ O.maximalFeasibleAbove lb ∧ ∀ l' ∈ O.feasible, lb ≤ l' → O.obj l' ≤ O.obj l := Iff.rfl
+      l ∈ O.maximalFeasibleAbove lb ∧ ∀ l' ∈ O.feasible, lb ≤ l' → O.obj l' ≤ O.obj l := by rfl
 
 /-- Optimal elements above `⊥` coincide with all globally optimal elements. -/
 @[simp, grind =]
 theorem optimalAbove_bot (O : OptLattice L D) :
     O.optimalAbove ⊥ = O.optimalSet := by
   ext l
-  simp
+  simp [O.mem_optimalAbove_iff, O.mem_optimalSet_iff]
 
 /-- If `lb` is infeasible, no element above `lb` is maximal feasible. -/
 theorem maximalFeasibleAbove_eq_empty_of_not_feasible (O : OptLattice L D) {lb : L}
@@ -338,7 +339,7 @@ variable [CompleteLattice L] [CompleteLattice L₁] [CompleteLattice L₂]
 variable [LinearOrder D] [LinearOrder D₁] [LinearOrder D₂] [LinearOrder D']
 
 /-- Strengthen the feasibility predicate of `O` by intersecting with a downward-closed set `P`. -/
-def filter (O : OptLattice L D) (P : Set L) (hP : IsLowerSet P) : OptLattice L D where
+@[expose] def filter (O : OptLattice L D) (P : Set L) (hP : IsLowerSet P) : OptLattice L D where
   feasible := O.feasible ∩ P
   isLowerSet_feasible := O.isLowerSet_feasible.inter hP
   obj := O.obj
@@ -353,7 +354,7 @@ lemma filter_obj (O : OptLattice L D) (P : Set L) (hP : IsLowerSet P) :
     (O.filter P hP).obj = O.obj := rfl
 
 /-- Replace the objective function of `O` with a new monotone objective `f`. -/
-def withScore (O : OptLattice L D) (f : L → D') (hf : Monotone f) : OptLattice L D' where
+@[expose] def withScore (O : OptLattice L D) (f : L → D') (hf : Monotone f) : OptLattice L D' where
   feasible := O.feasible
   isLowerSet_feasible := O.isLowerSet_feasible
   obj := f
@@ -373,7 +374,7 @@ theorem maximalFeasibleSet_withScore (O : OptLattice L D) (f : L → D') (hf : M
     (O.withScore f hf).maximalFeasibleSet = O.maximalFeasibleSet := rfl
 
 /-- Post-compose the objective function of `O` with a monotone map `g : D → D'`. -/
-def mapScore (O : OptLattice L D) (g : D → D') (hg : Monotone g) : OptLattice L D' where
+@[expose] def mapScore (O : OptLattice L D) (g : D → D') (hg : Monotone g) : OptLattice L D' where
   feasible := O.feasible
   isLowerSet_feasible := O.isLowerSet_feasible
   obj := g ∘ O.obj
@@ -396,7 +397,7 @@ theorem optimalSet_mapScore_of_strictMono (O : OptLattice L D) (g : D → D') (h
 
 /-- Product of two optimization lattices `O₁` and `O₂` equipped with a monotone score combiner
 `combine : D₁ → D₂ → D'`. -/
-def prod (O₁ : OptLattice L₁ D₁) (O₂ : OptLattice L₂ D₂)
+@[expose] def prod (O₁ : OptLattice L₁ D₁) (O₂ : OptLattice L₂ D₂)
     (combine : D₁ → D₂ → D')
     (hcomb : ∀ ⦃a₁ b₁ : D₁⦄ ⦃a₂ b₂ : D₂⦄, a₁ ≤ b₁ → a₂ ≤ b₂ → combine a₁ a₂ ≤ combine b₁ b₂) :
     OptLattice (L₁ × L₂) D' where
@@ -450,7 +451,7 @@ variable {α : Type*}
 
 /-- The unconstrained powerset optimization lattice on `Set α` for `[Fintype α]`, scored by
 cardinality `Nat.card`. -/
-noncomputable def powerset [Fintype α] : OptLattice (Set α) ℕ where
+@[expose] noncomputable def powerset [Fintype α] : OptLattice (Set α) ℕ where
   feasible := Set.univ
   isLowerSet_feasible := isLowerSet_univ
   obj := fun s ↦ Nat.card s
@@ -464,7 +465,7 @@ lemma powerset_obj [Fintype α] (s : Set α) : (powerset (α := α)).obj s = Nat
 
 /-- The unconstrained inverted (dual) powerset optimization lattice on `(Set α)ᵒᵈ`, scored by
 `Fintype.card α - Nat.card (OrderDual.ofDual s)` so that smaller subsets receive higher scores. -/
-noncomputable def invertedPowerset [Fintype α] : OptLattice (Set α)ᵒᵈ ℕ where
+@[expose] noncomputable def invertedPowerset [Fintype α] : OptLattice (Set α)ᵒᵈ ℕ where
   feasible := Set.univ
   isLowerSet_feasible := isLowerSet_univ
   obj := fun s ↦ Fintype.card α - Nat.card ((OrderDual.ofDual s : Set α))
@@ -524,7 +525,7 @@ variable [CompleteLattice L] [CompleteLattice L₁] [CompleteLattice L₂]
 variable [LinearOrder D] [LinearOrder D₁] [LinearOrder D₂] [LinearOrder D']
 
 /-- Redefine the labeling of a lattice via `f : Λ → Λ'`. -/
-def map (O : LabeledOptLattice L D Λ) (f : Λ → Λ') : LabeledOptLattice L D Λ' where
+@[expose] def map (O : LabeledOptLattice L D Λ) (f : Λ → Λ') : LabeledOptLattice L D Λ' where
   toOptLattice := O.toOptLattice
   getLabel := f ∘ O.getLabel
 
@@ -547,7 +548,7 @@ theorem map_comp (O : LabeledOptLattice L D Λ) (f : Λ → Λ₁) (g : Λ₁ �
 
 /-- Strengthen feasibility via a predicate on labels whose pullback along `getLabel` is downward
 closed. -/
-def filter (O : LabeledOptLattice L D Λ) (P : Λ → Prop)
+@[expose] def filter (O : LabeledOptLattice L D Λ) (P : Λ → Prop)
     (hP : IsLowerSet {l : L | P (O.getLabel l)}) : LabeledOptLattice L D Λ where
   toOptLattice := O.toOptLattice.filter {l : L | P (O.getLabel l)} hP
   getLabel := O.getLabel
@@ -573,7 +574,8 @@ theorem filter_obj (O : LabeledOptLattice L D Λ) (P : Λ → Prop)
     (O.filter P hP).obj = O.obj := rfl
 
 /-- Redefine the objective function as a function of the node label. -/
-def withScore (O : LabeledOptLattice L D Λ) (f : Λ → D') (hf : Monotone (f ∘ O.getLabel)) :
+@[expose] def withScore (O : LabeledOptLattice L D Λ) (f : Λ → D')
+    (hf : Monotone (f ∘ O.getLabel)) :
     LabeledOptLattice L D' Λ where
   toOptLattice := O.toOptLattice.withScore (f ∘ O.getLabel) hf
   getLabel := O.getLabel
@@ -599,7 +601,7 @@ theorem withScore_obj (O : LabeledOptLattice L D Λ) (f : Λ → D')
     (O.withScore f hf).obj l = f (O.getLabel l) := rfl
 
 /-- Mutate the objective function by applying a monotone function `g : D → D'`. -/
-def mapScore (O : LabeledOptLattice L D Λ) (g : D → D') (hg : Monotone g) :
+@[expose] def mapScore (O : LabeledOptLattice L D Λ) (g : D → D') (hg : Monotone g) :
     LabeledOptLattice L D' Λ where
   toOptLattice := O.toOptLattice.mapScore g hg
   getLabel := O.getLabel
@@ -622,7 +624,7 @@ theorem mapScore_obj (O : LabeledOptLattice L D Λ) (g : D → D') (hg : Monoton
 
 /-- Product of two labeled optimization lattices, combining labels via `pairLabel` and scores via
 `combine`. -/
-def prod (O₁ : LabeledOptLattice L₁ D₁ Λ₁) (O₂ : LabeledOptLattice L₂ D₂ Λ₂)
+@[expose] def prod (O₁ : LabeledOptLattice L₁ D₁ Λ₁) (O₂ : LabeledOptLattice L₂ D₂ Λ₂)
     (pairLabel : Λ₁ → Λ₂ → Λ')
     (combine : D₁ → D₂ → D')
     (hcomb : ∀ ⦃a₁ b₁ : D₁⦄ ⦃a₂ b₂ : D₂⦄, a₁ ≤ b₁ → a₂ ≤ b₂ → combine a₁ a₂ ≤ combine b₁ b₂) :
@@ -663,6 +665,7 @@ theorem prod_obj (O₁ : LabeledOptLattice L₁ D₁ Λ₁) (O₂ : LabeledOptLa
     (O₁.prod O₂ pairLabel combine hcomb).obj p = combine (O₁.obj p.1) (O₂.obj p.2) := rfl
 
 /-- The self-labeled powerset optimization lattice on `Set α`. -/
+@[expose]
 noncomputable def powerset {α : Type*} [Fintype α] : LabeledOptLattice (Set α) ℕ (Set α) where
   toOptLattice := OptLattice.powerset
   getLabel := id

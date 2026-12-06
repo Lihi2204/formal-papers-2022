@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiaki Takata, Ryoma Senda, Hiroyuki
    Seki, "Reduction of Register Pushdown Systems with Freshness Property to Pushdown Systems in
-   LTL Model Checking", arXiv:2203.11826, https://arxiv.org/abs/2203.11826, DOI:
+   LTL Model Checking", arXiv:2203.11826v1, https://arxiv.org/abs/2203.11826, DOI:
    https://doi.org/10.1587/transinf.2022EDL8030. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.Logic.Relation
 # Abstract Semantic Reduction and Concrete RPDS Model Checking Problem (Theorem 1)
 
 Part 1 of the formalization of Theorem 1 (`th:undecidable`, `main.tex:829-877`) of Takata, Senda,
-and Seki (`arXiv:2203.11826`):
+and Seki (`arXiv:2203.11826v1`):
 
 1. The abstract semantic reduction from `k`-RA universality to `(k + 1)`-RPDS LTL model checking
    with regular valuations over an arbitrary data domain `D` (`main.tex:841-876`).
@@ -281,7 +281,7 @@ theorem mem_univReductionRA_accept_iff {k : ℕ} {Q : Type*} (A : RA k Q) (q₀ 
     (p : (Unit ⊕ (Q ⊕ Unit)) × RegAssignRel (k + 1)) :
     p ∈ (univReductionRA A q₀).accept ↔
       p.1 = Sum.inr (Sum.inr ()) ∧ p.2 = allEqAssignRel (k + 1) :=
-  Iff.rfl
+  by rfl
 
 private lemma ra_steps_nil_eq {k : ℕ} {Q D : Type*} (A : RA k Q)
     {p : Q} {θ : Assignment k D} {c' : RPDSConfig k Q D}
@@ -755,7 +755,7 @@ theorem mem_toRA_accept_iff (k numStates : ℕ) (r : FinRegAtomRA)
     (p : (Fin numStates ⊕ Fin r.numExtStates) × RegAssignRel k) :
     p ∈ (r.toRA k numStates).accept ↔
       ∃ l : List ℕ, (stateIdx p.1, l) ∈ r.acceptConds ∧ p.2 = regAssignOfLabels k l :=
-  Iff.rfl
+  by rfl
 
 end FinRegAtomRA
 
@@ -850,7 +850,7 @@ theorem mem_toValuation_iff (inst : FinRPDSModelCheckInstance)
         (⟨Sum.inl c.state, c.assign, c.stack⟩ :
           RPDSConfig inst.k (Fin inst.numStates ⊕ Fin r.numExtStates) ℕ) ∈
             (r.toRA inst.k inst.numStates).language :=
-  Iff.rfl
+  by rfl
 
 /-- The LTL formula `φ : LTLFormula ℕ` denoted by `inst.formulaCode`. -/
 @[expose] def toFormula (inst : FinRPDSModelCheckInstance) : LTLFormula ℕ :=

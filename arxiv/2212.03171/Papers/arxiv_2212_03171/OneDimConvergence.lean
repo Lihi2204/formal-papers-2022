@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v1),
+André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v5),
 https://arxiv.org/abs/2212.03171. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,18 +10,19 @@ authors is implied. See README.md. -/
 public import Papers.arxiv_2212_03171.OneDimTaylor
 
 /-!
-# One-Dimensional Exponential Taylor Convergence and Sharpness at $T / 6$ (`arXiv:2212.03171v1`)
+# One-Dimensional Exponential Taylor Convergence and Sharpness at $T / 6$ (`arXiv:2212.03171v5`)
 
 This module establishes the general remainder-vanishing convergence criterion for $C^\infty$
 functions, Corollary 1 on uniform and pointwise convergence of the $\lambda = 2\pi i / T$
 exponential Taylor expansion on $[x_0 - r, x_0 + r]$ for $0 \le r < T / 6$, the boundary
 sharpness counterexample $a(x) = \cos(2\pi x)$ at $x = x_0 + T / 6$, and a positive non-vacuity
-witness for Corollary 1 from `arXiv:2212.03171v1`.
+witness for Corollary 1 from `arXiv:2212.03171v5`.
 
 ## Main declarations
 
-- `tendsto_expTaylorPoly_of_tendsto_sSup_openSegment`: convergence of `expTaylorPoly` to $a(x)$
-  when the open-segment remainder supremum bound tends to $0$.
+- `tendsto_expTaylorPoly_of_tendsto_sSup_openSegment_on`,
+  `tendsto_expTaylorPoly_of_tendsto_sSup_openSegment`: convergence of `expTaylorPoly` to $a(x)$
+  when the open-segment remainder supremum bound tends to $0$ (on an open interval $I$ or globally).
 - `tendstoUniformlyOn_expTaylorPoly_Icc_of_lt_div_six`,
   `hasSum_expTaylorTerm_of_abs_sub_lt_div_six`, `expTaylorSeriesSum_eq_of_abs_sub_lt_div_six`
   (Corollary 1): uniform convergence on $[x_0 - r, x_0 + r]$ for $0 \le r < T / 6$,
@@ -38,15 +39,15 @@ witness for Corollary 1 from `arXiv:2212.03171v1`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.03171v1`):
-  - Remainder convergence remark (lines 70–72):
+- `main.tex` (`arXiv:2212.03171v5`):
+  - Corollary 1 (first claim, lines 86–90):
+    `tendsto_expTaylorPoly_of_tendsto_sSup_openSegment_on`,
     `tendsto_expTaylorPoly_of_tendsto_sSup_openSegment`.
-  - Corollary 1 (`\label{cor1}`, lines 76–83):
+  - Corollary 1 (periodic claim, lines 91–94):
     `tendstoUniformlyOn_expTaylorPoly_Icc_of_lt_div_six`,
     `hasSum_expTaylorTerm_of_abs_sub_lt_div_six`,
     `expTaylorSeriesSum_eq_of_abs_sub_lt_div_six`,
-    `exists_oneDim_corollary_witness`.
-  - Endpoint sharpness remark at $T / 6$ (lines 84–88):
+    `exists_oneDim_corollary_witness`,
     `not_tendstoUniformlyOn_expTaylorPoly_Icc_div_six`.
 -/
 
@@ -75,12 +76,14 @@ private lemma two_pi_I_div_ne_zero {T : ℝ} (hT : T ≠ 0) :
     mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero)
   exact div_ne_zero (mul_ne_zero h2pi Complex.I_ne_zero) (Complex.ofReal_ne_zero.mpr hT)
 
-/-- If $\lambda \neq 0$, $a \in C^\infty(\mathbb{R})$, and
+/-- Open-interval version of the remainder-vanishing convergence criterion: if $I \subseteq
+\mathbb{R}$ is an open interval containing $x_0, x$, $\lambda \neq 0$, $a \in C^\infty(I)$, and
 $\frac{1}{(N - 1)!} \sup_{\xi \in [[x_0, x]]} |D^{\lambda,(N)} a(\xi)\,
 (e^{\lambda(x - \xi)} - 1)^{N - 1}| \to 0$ as $N \to \infty$, then the exponential Taylor
 polynomials converge to $a(x)$. -/
-theorem tendsto_expTaylorPoly_of_tendsto_sSup_openSegment {lam : ℂ} (hlam : lam ≠ 0)
-    (x₀ x : ℝ) {a : ℝ → ℂ} (ha : ContDiff ℝ ∞ a)
+theorem tendsto_expTaylorPoly_of_tendsto_sSup_openSegment_on {I : Set ℝ} (hIo : IsOpen I)
+    (hIc : OrdConnected I) {lam : ℂ} (hlam : lam ≠ 0) {x₀ x : ℝ} (hx₀ : x₀ ∈ I) (hx : x ∈ I)
+    {a : ℝ → ℂ} (ha : ContDiffOn ℝ ∞ a I)
     (htendsto : Tendsto (fun N : ℕ ↦ (1 / ((N - 1).factorial : ℝ)) *
       sSup ((fun ξ : ℝ ↦
         ‖iterExpDeriv lam N a ξ * (Complex.exp (lam * (x - ξ)) - 1) ^ (N - 1)‖) ''
@@ -96,11 +99,9 @@ theorem tendsto_expTaylorPoly_of_tendsto_sSup_openSegment {lam : ℂ} (hlam : la
   have hsub0 : Tendsto (fun N ↦ expTaylorPoly lam N a x₀ x - a x) atTop (𝓝 0) := by
     refine squeeze_zero_norm' ?_ hB0
     filter_upwards [Filter.eventually_atTop.mpr ⟨1, fun N hN ↦ hN⟩] with N hN1
-    have haN : ContDiffOn ℝ N a Set.univ := contDiffOn_univ.mpr (ha.of_le (by simp))
-    have heq := eq_expTaylorPoly_add_expTaylorRemainder isOpen_univ ordConnected_univ haN hlam hN1
-      le_rfl (Set.mem_univ x₀) (Set.mem_univ x)
-    have hrem := norm_expTaylorRemainder_le_sSup_openSegment isOpen_univ ordConnected_univ haN lam
-      hN1 le_rfl (Set.mem_univ x₀) (Set.mem_univ x)
+    have haN : ContDiffOn ℝ N a I := ha.of_le (by simp)
+    have heq := eq_expTaylorPoly_add_expTaylorRemainder hIo hIc haN hlam hN1 le_rfl hx₀ hx
+    have hrem := norm_expTaylorRemainder_le_sSup_openSegment hIo hIc haN lam hN1 le_rfl hx₀ hx
     have hdiff : expTaylorPoly lam N a x₀ x - a x = -expTaylorRemainder lam N a x x₀ := by
       rw [heq]; ring
     rw [hdiff, norm_neg]
@@ -109,6 +110,20 @@ theorem tendsto_expTaylorPoly_of_tendsto_sSup_openSegment {lam : ℂ} (hlam : la
     rw [real_div_factorial_eq N hN1]
     ring
   simpa using hsub0.add_const (a x)
+
+/-- If $\lambda \neq 0$, $a \in C^\infty(\mathbb{R})$, and
+$\frac{1}{(N - 1)!} \sup_{\xi \in [[x_0, x]]} |D^{\lambda,(N)} a(\xi)\,
+(e^{\lambda(x - \xi)} - 1)^{N - 1}| \to 0$ as $N \to \infty$, then the exponential Taylor
+polynomials converge to $a(x)$. -/
+theorem tendsto_expTaylorPoly_of_tendsto_sSup_openSegment {lam : ℂ} (hlam : lam ≠ 0)
+    (x₀ x : ℝ) {a : ℝ → ℂ} (ha : ContDiff ℝ ∞ a)
+    (htendsto : Tendsto (fun N : ℕ ↦ (1 / ((N - 1).factorial : ℝ)) *
+      sSup ((fun ξ : ℝ ↦
+        ‖iterExpDeriv lam N a ξ * (Complex.exp (lam * (x - ξ)) - 1) ^ (N - 1)‖) ''
+          openSegment ℝ x₀ x)) atTop (𝓝 0)) :
+    Tendsto (fun N ↦ expTaylorPoly lam N a x₀ x) atTop (𝓝 (a x)) :=
+  tendsto_expTaylorPoly_of_tendsto_sSup_openSegment_on isOpen_univ ordConnected_univ hlam
+    (Set.mem_univ x₀) (Set.mem_univ x) (contDiffOn_univ.mpr ha) htendsto
 
 private lemma factorial_add_le_mul_pow (m : ℕ) :
     ∀ d : ℕ, (m + d).factorial ≤ m.factorial * (m + d) ^ d

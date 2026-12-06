@@ -11,6 +11,7 @@ module
 
 public import Papers.arxiv_2205_06968.BiasAndDriftErrata
 
+import Papers.arxiv_2205_06968.SequenceRates
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -29,9 +30,8 @@ instances satisfying all standing and local hypotheses:
   giving `pseudoRegret = 1/8 < 3/8 = 𝔼[cumRegret]` (and the same strict gap for linearized
   gradient regret).
 * `theorem1_and_corollary1_literal_sqrtN_counterexample`: refutes both the literal `√N` Theorem 1
-  regret bound (`\label{regret}`, `0514_auto_bandit.tex:820-826`) and the literal `√N`
-  Corollary 1 polynomial regret bound (`\label{no-regret}`, `0514_auto_bandit.tex:857-864`,
-  both `pseudoRegret` and `𝔼[cumRegret]`).
+  regret bound (`0514_auto_bandit.tex:820-826`) and the literal `√N` Corollary 1 polynomial regret
+  bound (`0514_auto_bandit.tex:857-864`, both `pseudoRegret` and `𝔼[cumRegret]`).
 -/
 
 public section
@@ -656,8 +656,8 @@ private lemma errReg_traj_const
         hilbertProjection_eq_self (errReg_isGame.nonempty 1) (errReg_isGame.isComplete 1)
           (errReg_isGame.convex 1) (hmem 1), ite_id]
 
-/-- **Refutation of the literal `√N` Theorem 1 and Corollary 1 regret bounds (`\label{regret}`,
-`0514_auto_bandit.tex:820-826, 857-864`)**: on a 2-player, 1D concave
+/-- **Refutation of the literal `√N` Theorem 1 and Corollary 1 regret bounds
+(`0514_auto_bandit.tex:820-826, 857-864`)**: on a 2-player, 1D concave
 Lipschitz game (`A_0 = [-1, 1]`, `A_1 = [-10, 10]`, `c = (0, 0)`, `r = (1, 1)`, `L = (1, 0)`,
 `u_0(x) = max 0 (x_1 - 71/8) * x_0`, `u_1 = 0`) starting at `(-1, 10)` with `p = (1, 1)`,
 `b = 3/4`, `c = 1/4`, `δ_1 = 1/2`, `K = 256`, all standing and schedule hypotheses hold while

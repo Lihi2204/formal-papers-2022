@@ -12,8 +12,7 @@ satisfying all remaining original hypotheses, and (4) sharp amended Lean theorem
 
 ### 1. Proposition 2.1(v) and Remark 2.2(ii): Disjoint Adjacent Intervals and the Zero Solution
 
-1. **Source location**: `main.tex`, Proposition 2.1(v)
-   (, line 185) and Remark 2.2(ii) (, line 214).
+1. **Source location**: `main.tex`, Proposition 2.1(v) (line 185) and Remark 2.2(ii) (line 214).
 2. **Counterexamples**:
    - Assuming only that $I \cup J$ is an interval (where $J = \varphi(I)$ and
      $\varphi(x) = x + F(x)$) does not imply that $\varphi$ is continuous on $I \cup J$ or strictly
@@ -42,8 +41,7 @@ satisfying all remaining original hypotheses, and (4) sharp amended Lean theorem
 
 ### 2. Proposition 2.5: Continuity Pasting on Disjoint Adjacent Intervals
 
-1. **Source location**: `main.tex`, Proposition 2.5
-   (, lines 225–232).
+1. **Source location**: `main.tex`, Proposition 2.5 (lines 225–232).
 2. **Counterexample**: Continuity and strict monotonicity of an involution $\varphi$ on $I$
    sending $I \to J$ and $J \to I$ guarantee continuity of $F(x) = \varphi(x) - x$ on $I$ and on
    $J$ separately, and domain-invariant solvability on $I \cup J$, but do **not** guarantee
@@ -85,10 +83,9 @@ satisfying all remaining original hypotheses, and (4) sharp amended Lean theorem
 
 ### 4. Example 3.2: Value Bound $|\psi(x)| < 1$ vs. Derivative Bound $|\psi'(x)| < 1$
 
-1. **Source location**: `main.tex`, Example 3.2 (,
-   line 311).
+1. **Source location**: `main.tex`, Example 3.2 (line 311).
 2. **Counterexample**: Line 311 writes $|\psi(x)| < 1$ on $(-d, d)$ instead of $|\psi'(x)| < 1$
-   (as required to invoke Lemma 2.7 / ). Taking $d = 1/4$ and
+   (as required to invoke Lemma 2.7). Taking $d = 1/4$ and
    $\psi(x) = \tfrac{1}{2}(1 - 16 x^2)$ gives a real-analytic even function with $\psi(1/4) = 0$
    and $|\psi(x)| < 1$ on $(-1/4, 1/4)$, yet $u \mapsto u + \psi(u)$ is not injective on
    $(-1/4, 1/4)$ (taking the value $1/2$ at both $u = 0$ and $u = 1/8$).
@@ -103,8 +100,7 @@ satisfying all remaining original hypotheses, and (4) sharp amended Lean theorem
 
 ### 5. Example 3.7: Hyperbolic Base Signs for $\Delta > 0$ and $\Delta < 0$
 
-1. **Source location**: `main.tex`, Example 3.7 (,
-   lines 386–390).
+1. **Source location**: `main.tex`, Example 3.7 (lines 386–390).
 2. **Counterexamples**: For $G(x) = -2(a x^2 + b x + c)/(2 a x + b)$ with $a \neq 0$ and
    $\Delta = b^2 - 4ac \neq 0$, completing the square gives
    $G(x) = -\bigl((x + \tfrac{b}{2a}) - \tfrac{\Delta}{4a^2}(x + \tfrac{b}{2a})^{-1}\bigr)$.
@@ -126,8 +122,7 @@ satisfying all remaining original hypotheses, and (4) sharp amended Lean theorem
 
 ### 6. Theorem 4.1 and Remark 4.2(vi): Nonnegativity $T \ge 0$ of the Freezing Time
 
-1. **Source location**: `main.tex`, Theorem 4.1 (,
-   lines 398–413) and Remark 4.2(vi) (, line 475).
+1. **Source location**: `main.tex`, Theorem 4.1 (lines 398–413) and Remark 4.2(vi) (line 475).
 2. **Counterexamples**: Every set $\{t \ge 0 : \sigma(x, t) = 0\}$ has infimum $\ge 0$, so
    $\inf\{t \ge 0 : \sigma(x, t) = 0\} = T(x)$ is impossible whenever $T$ takes a negative value.
    - Finite interval $[-1, 1]$: $a = 1$, $h(x) = x$, and $T(x) = -1 - \tfrac{1}{4} x^2$ satisfy
@@ -152,8 +147,7 @@ satisfying all remaining original hypotheses, and (4) sharp amended Lean theorem
 
 ### 7. Example 4.4: Time Range $t \ge 0$ Cutoff for the Logarithmic Formula
 
-1. **Source location**: `main.tex`, Example 4.4 (,
-   line 602).
+1. **Source location**: `main.tex`, Example 4.4 (line 602).
 2. **Counterexample**: Line 602 states that
    $\sigma(x, t) = \log(x - t + 2) + \log(-x - t + 2) + 4$ and
    $\mu(x, t) = \log(x - t + 2) - \log(-x - t + 2)$ hold for all $t \ge 0$ and $x \in [-a, a]$,
@@ -172,8 +166,7 @@ satisfying all remaining original hypotheses, and (4) sharp amended Lean theorem
 
 ### 8. Example 4.5: Sign of $\mu(x, t)$ for $x < -t$ and $t \le 1$ Cutoff
 
-1. **Source location**: `main.tex`, Example 4.5 (,
-   lines 631 and 641).
+1. **Source location**: `main.tex`, Example 4.5 (lines 631 and 641).
 2. **Counterexamples**:
    - Line 641 states $\mu(x, t) = 2 t$ for $|x| > t$. With $f(z) = 1 - |z|$, for $x = -1/2 \in (-1, 1)$
      and $t = 1/4 \ge 0$ (where $|x| > t$), one has
@@ -196,8 +189,7 @@ satisfying all remaining original hypotheses, and (4) sharp amended Lean theorem
 
 ### 9. Example 4.6: Terminal Profile $h(x) \equiv 1$ vs. $h(x) = x$
 
-1. **Source location**: `main.tex`, Example 4.6 (,
-   line 657).
+1. **Source location**: `main.tex`, Example 4.6 (line 657).
 2. **Counterexample**: Line 657 writes $h(x) \equiv 1$, which is neither odd nor strictly
    increasing, would yield $f(z) = \tfrac{1}{2} h(g^{-1}(z)) \equiv \tfrac{1}{2}$ and hence
    $\sigma(x, T(x)) = 1 \neq 0$, and disagrees with every displayed formula in lines 694–737
@@ -244,12 +236,12 @@ satisfying all remaining original hypotheses, and (4) sharp amended Lean theorem
 - **Title**: *Freezing in space-time: A functional equation linked with a PDE system*
 - **Author(s)**: Krzysztof Burdzy, Adam J. Ostaszewski
 - **Copyright**: Copyright © 2023 Krzysztof Burdzy, Adam J. Ostaszewski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.03141 (`arXiv:2205.03141`); DOI: https://doi.org/10.1016/j.jmaa.2023.127018; Journal of Mathematical Analysis and Applications (Rank #118)
+- **Source**: https://arxiv.org/abs/2205.03141 (`arXiv:2205.03141`); DOI: https://doi.org/10.1016/j.jmaa.2023.127018; Journal of Mathematical Analysis and Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-**Umbrella module**: `Papers.arxiv_2205_03141` (`Papers/arxiv_2205_03141.lean`; all paper declarations reside in `namespace Papers.arxiv_2205_03141`).
+**Namespace**: `namespace Papers.arxiv_2205_03141` (all paper modules live under `Papers/arxiv_2205_03141/`).
 **Source TeX**: `main.tex` (`arXiv:2205.03141`).
 
 ---
@@ -267,25 +259,31 @@ fixed-point uniqueness, and Zampieri's rotated-graph construction) lives in:
 
 | Module (`Papers/arxiv_2205_03141/`) | Source (`main.tex`) | Contents |
 |:--- |:--- |:--- |
-| `Basic.lean` | §1 (, , L135–159), §2 Lemma 2.6 (, L242–261) | `freezingAssocMap`, `freezingOfInvolution`, `SolvesFreezingEqOn`, `IsFreezingEqOn`, `IsFreezingEq`, Gołąb–Schinzel comparison, scaling/shift/reflection invariance |
+| `Basic.lean` | §1 (Eqs. (1.1)–(1.2), L135–159), §2 Lemma 2.6 (L242–261) | `freezingAssocMap`, `freezingOfInvolution`, `SolvesFreezingEqOn`, `IsFreezingEqOn`, `IsFreezingEq`, Gołąb–Schinzel comparison, scaling/shift/reflection invariance |
 | `Involution.lean` | §2 Prop 2.1, Rem 2.2, Prop 2.5, Lem 2.7, L160–292 | Maximal continuity intervals, involution equivalence, pasting disproofs & repairs, Zampieri criterion |
 | `InvolutionDecomposition.lean` | §2 Cor 2.3, Rem 2.4, L217–223 | Canonical disjoint maximal-interval decomposition and cardinality/block-shape realizations |
-| `Examples.lean` | §3 (, Examples 3.1–3.7, , , , , L295–393) | Open-interval extensions, analytic Zampieri solutions, disjoint patching, affine classification, piecewise-constant, hyperbolic, and quadratic rational families + disproofs/repairs |
-| `FreezingPDE.lean` | §4 Thm 4.1 (, –), Rem 4.2(ii)–(iv), Rem 4.3 (–), L394–589 | Generator equation $G(x - 2G(x)) = -G(x)$, traveling-wave PDE system, wave equation, superluminal front speed, finite-interval freezing PDE existence under $0 \le T(a)$, quadratic witness |
-| `PDEExamples.lean` | §4 Examples 4.4–4.5 (, , L595–652) | Progressive logarithmic freezing example and simultaneous linear freezing example, counterexamples and adjusted formulations |
-| `MixedFreezingPDE.lean` | §4 Example 4.6 (, L654–743) | Mixed outer-progressive / inner-simultaneous freezing on $[-2, 2]$, $h \equiv 1$ typo disproof, five-region and $t=0$ formulas, direct PDE verification |
-| `MixedFreezingApprox.lean` | §4 Example 4.6 (, L744–745) | Explicit smooth approximations $T_n \to T$ satisfying Theorem 4.1 hypotheses and uniform convergence on $[-2, 2] \times \mathbb{R}$ |
+| `Examples.lean` | §3 (Examples 3.1–3.7, L295–393) | Open-interval extensions, analytic Zampieri solutions, disjoint patching, affine classification, piecewise-constant, hyperbolic, and quadratic rational families + disproofs/repairs |
+| `FreezingPDE.lean` | §4 Thm 4.1 (Eqs. (4.1)–(4.4)), Rem 4.2(iii)–(iv) (Eqs. (4.5)–(4.7)), Rem 4.3 (Eqs. (4.17)–(4.18)), L394–589 | Generator equation $G(x - 2G(x)) = -G(x)$, traveling-wave PDE system, wave equation, superluminal front speed, finite-interval freezing PDE existence under $0 \le T(a)$, quadratic witness |
+| `PDEExamples.lean` | §4 Examples 4.4–4.5 (L595–652) | Progressive logarithmic freezing example and simultaneous linear freezing example, counterexamples and adjusted formulations |
+| `MixedFreezingPDE.lean` | §4 Example 4.6 (L654–743) | Mixed outer-progressive / inner-simultaneous freezing on $[-2, 2]$, $h \equiv 1$ typo disproof, five-region and $t=0$ formulas, direct PDE verification |
+| `MixedFreezingApprox.lean` | §4 Example 4.6 (L744–745) | Explicit smooth approximations $T_n \to T$ satisfying Theorem 4.1 hypotheses and uniform convergence on $[-2, 2] \times \mathbb{R}$ |
 | `GlobalPDE.lean` | §4 Rem 4.2(iv), Rem 4.2(vi), Rem 4.7 (L466–476, 747–751) | Generator recovery $T(x) = x - G^{-1}(x)$, full-line freezing PDE existence on $\mathbb{R} \times \mathbb{R}$ under $T \ge 0$, rational witness, Dini & Pólya–Szegő stability |
-| `Addenda.lean` | §6 Addenda (Prop 6.1, L847, L850–851, Prop 6.2 , L829–904) | Vertical-asymptote slope limit at $+\infty$ and $-\infty$, arctan-series counterexample & finite-limit repair for $+\infty$ derivative, real-analytic dichotomy at $0$ |
+| `Addenda.lean` | §6 Addenda (Prop 6.1, L847, L850–851, Prop 6.2, L829–904) | Vertical-asymptote slope limit at $+\infty$ and $-\infty$, arctan-series counterexample & finite-limit repair for $+\infty$ derivative, real-analytic dichotomy at $0$ |
 
 ---
 
 ## Verification
 
 ```bash
-lake build --no-ansi -q PaperLib.Analysis.FunctionalEquation.IntervalInvolution 'Papers.arxiv_2205_03141'
-lake exe runLinter --no-build PaperLib.Analysis.FunctionalEquation.IntervalInvolution 'Papers.arxiv_2205_03141'
-lake exe module-system PaperLib.Analysis.FunctionalEquation.IntervalInvolution 'Papers.arxiv_2205_03141'
-lake exe axioms --module PaperLib.Analysis.FunctionalEquation.IntervalInvolution
-lake exe axioms --module 'Papers.arxiv_2205_03141'
+lake build --no-ansi -q PaperLib.Analysis.FunctionalEquation.IntervalInvolution Papers_arxiv_2205_03141
+lake exe runLinter --no-build PaperLib.Analysis.FunctionalEquation.IntervalInvolution \
+  Papers.arxiv_2205_03141.{Basic,Involution,InvolutionDecomposition,Examples,FreezingPDE,PDEExamples,MixedFreezingPDE,MixedFreezingApprox,GlobalPDE,Addenda}
+lake exe module-system PaperLib.Analysis.FunctionalEquation.IntervalInvolution \
+  Papers.arxiv_2205_03141.{Basic,Involution,InvolutionDecomposition,Examples,FreezingPDE,PDEExamples,MixedFreezingPDE,MixedFreezingApprox,GlobalPDE,Addenda}
+lake exe axioms --module PaperLib.Analysis.FunctionalEquation.IntervalInvolution \
+  --module Papers.arxiv_2205_03141.Basic --module Papers.arxiv_2205_03141.Involution \
+  --module Papers.arxiv_2205_03141.InvolutionDecomposition --module Papers.arxiv_2205_03141.Examples \
+  --module Papers.arxiv_2205_03141.FreezingPDE --module Papers.arxiv_2205_03141.PDEExamples \
+  --module Papers.arxiv_2205_03141.MixedFreezingPDE --module Papers.arxiv_2205_03141.MixedFreezingApprox \
+  --module Papers.arxiv_2205_03141.GlobalPDE --module Papers.arxiv_2205_03141.Addenda
 ```

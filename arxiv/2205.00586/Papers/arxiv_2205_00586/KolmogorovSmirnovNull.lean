@@ -76,16 +76,16 @@ V. T. Montshiwa, *Fitting Generalized Tempered Stable distribution: Fractional F
 ## Source correspondence
 
 - `arXiv:2205.00586v1`, Section 5:
-  - Eq. 5.3 (`\label{eq:l53}`): `densityFourier`, `densityFourier_of_eq_withDensity`,
+  - Eq. 5.3: `densityFourier`, `densityFourier_of_eq_withDensity`,
     `densityFourier_gtsDensity_eq_charFun`, `fourier_gtsCdf_sub_indicator_eq_densityFourier`,
     `angularSchwartzFourier`, `tendsto_fourier_cdf_temperedDistribution`,
     `tendsto_fourier_gtsCdf_temperedDistribution`,
     `GTSParams.tendsto_fourier_cdf_temperedDistribution`.
-  - Eq. 5.4 (`\label{eq:l54}`): `complexGilPelaezIntegrand`, `pvComplexGilPelaez`,
+  - Eq. 5.4: `complexGilPelaezIntegrand`, `pvComplexGilPelaez`,
     `pvComplexGilPelaez_charFun_eq`, `im_pvComplexGilPelaez_charFun`,
     `tendsto_pvComplexGilPelaez_cdf`, `tendsto_pvComplexGilPelaez_gtsCdf`,
     `not_integrableOn_complexGilPelaezIntegrand_Ioo`, `not_integrable_complexGilPelaezIntegrand`.
-  - Eq. 5.5 (`\label{eq:l55}`) and distribution-freeness under $H_0$ (p. 17, citing Massey 1951):
+  - Eq. 5.5 and distribution-freeness under $H_0$ (p. 17, citing Massey 1951):
     `ksNullLaw`, `universalKsNullLaw`, `ksPValue`, `gtsKsNullLaw`, `gtsKsPValue`,
     `ksStatistic_cdf_quantile_eq`, `ksNullLaw_eq_universalKsNullLaw`, `ksPValue_eq_universal`,
     `hasLaw_ksStatistic_iid_eq_universalKsNullLaw`,
@@ -97,7 +97,7 @@ V. T. Montshiwa, *Fitting Generalized Tempered Stable distribution: Fractional F
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -117,7 +117,7 @@ def densityFourier (f : ℝ → ℝ) (y : ℝ) : ℂ :=
 
 /-- Definitional unfolding of `densityFourier`. -/
 theorem densityFourier_def (f : ℝ → ℝ) (y : ℝ) :
-    densityFourier f y = ∫ t : ℝ, (f t : ℂ) * Complex.exp (-Complex.I * y * t) := rfl
+    densityFourier f y = ∫ t : ℝ, (f t : ℂ) * Complex.exp (-Complex.I * y * t) := by rfl
 
 /-- Evaluation of `densityFourier` at `y = 0` as the coerced Lebesgue integral of `f`. -/
 theorem densityFourier_zero_eq_integral (f : ℝ → ℝ) :
@@ -174,15 +174,17 @@ theorem densityFourier_gtsDensity_zero (μ : ℝ) {βPos βNeg αPos αNeg lamPo
 /-- Identification `densityFourier p.density y = charFun p.measure (-y)` for `p : GTSParams`. -/
 theorem GTSParams.densityFourier_eq_charFun (p : GTSParams)
     (hact : (0 < p.βPos ∧ 0 < p.αPos) ∨ (0 < p.βNeg ∧ 0 < p.αNeg)) (y : ℝ) :
-    densityFourier p.density y = charFun p.measure (-y) :=
-  densityFourier_gtsDensity_eq_charFun p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg
+    densityFourier p.density y = charFun p.measure (-y) := by
+  rw [GTSParams.density_def, GTSParams.measure_def]
+  exact densityFourier_gtsDensity_eq_charFun p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg
     p.αNeg_nonneg p.lamPos_pos p.lamNeg_pos hact y
 
 /-- Unit normalization `densityFourier p.density 0 = 1` for `p : GTSParams`. -/
 theorem GTSParams.densityFourier_zero (p : GTSParams)
     (hact : (0 < p.βPos ∧ 0 < p.αPos) ∨ (0 < p.βNeg ∧ 0 < p.αNeg)) :
-    densityFourier p.density 0 = 1 :=
-  densityFourier_gtsDensity_zero p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
+    densityFourier p.density 0 = 1 := by
+  rw [GTSParams.density_def]
+  exact densityFourier_gtsDensity_zero p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
     p.lamPos_pos p.lamNeg_pos hact
 
 /-- **Fourier transform of the shifted GTS CDF in terms of $\mathscr{F}[f]$**: whenever
@@ -206,9 +208,10 @@ theorem GTSParams.fourier_cdf_sub_indicator_eq_densityFourier (p : GTSParams)
     (hact : (0 < p.βPos ∧ 0 < p.αPos) ∨ (0 < p.βNeg ∧ 0 < p.αNeg)) {y : ℝ} (hy : y ≠ 0) :
     ∫ s : ℝ, Complex.exp (-Complex.I * y * s) *
       ((p.cdf s - (Set.Ici (0 : ℝ)).indicator (fun _ ↦ (1 : ℝ)) s : ℝ) : ℂ) =
-      (densityFourier p.density y - densityFourier p.density 0) / (Complex.I * y) :=
-  fourier_gtsCdf_sub_indicator_eq_densityFourier p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg
-    p.αNeg_nonneg p.lamPos_pos p.lamNeg_pos hact hy
+      (densityFourier p.density y - densityFourier p.density 0) / (Complex.I * y) := by
+  rw [GTSParams.density_def, show p.cdf = _ from funext p.cdf_eq_gtsCdf]
+  exact fourier_gtsCdf_sub_indicator_eq_densityFourier p.μ p.βPos_lt_one p.βNeg_lt_one
+    p.αPos_nonneg p.αNeg_nonneg p.lamPos_pos p.lamNeg_pos hact hy
 
 end DensityFourier
 
@@ -223,7 +226,7 @@ def angularSchwartzFourier (φ : 𝓢(ℝ, ℂ)) (s : ℝ) : ℂ :=
 
 /-- Definitional unfolding of `angularSchwartzFourier`. -/
 theorem angularSchwartzFourier_def (φ : 𝓢(ℝ, ℂ)) (s : ℝ) :
-    angularSchwartzFourier φ s = ∫ y : ℝ, φ y * Complex.exp (-Complex.I * y * s) := rfl
+    angularSchwartzFourier φ s = ∫ y : ℝ, φ y * Complex.exp (-Complex.I * y * s) := by rfl
 
 private lemma norm_cexp_neg_I_mul_mul (y s : ℝ) :
     ‖Complex.exp (-Complex.I * (y : ℂ) * (s : ℂ))‖ = 1 := by
@@ -690,8 +693,9 @@ theorem GTSParams.tendsto_fourier_cdf_temperedDistribution (p : GTSParams)
           (Real.pi : ℂ) * densityFourier p.density 0 *
             TemperedDistribution.delta (0 : ℝ) φ)
       (𝓝[>] (0 : ℝ))
-      (𝓝 (∫ s : ℝ, (p.cdf s : ℂ) * angularSchwartzFourier φ s)) :=
-  tendsto_fourier_gtsCdf_temperedDistribution p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg
+      (𝓝 (∫ s : ℝ, (p.cdf s : ℂ) * angularSchwartzFourier φ s)) := by
+  rw [GTSParams.density_def, show p.cdf = _ from funext p.cdf_eq_gtsCdf]
+  exact tendsto_fourier_gtsCdf_temperedDistribution p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg
     p.αNeg_nonneg p.lamPos_pos p.lamNeg_pos hact φ
 
 end DistributionalCdfFourier
@@ -708,7 +712,7 @@ def complexGilPelaezIntegrand (Fhat : ℝ → ℂ) (x y : ℝ) : ℂ :=
 /-- Definitional unfolding of `complexGilPelaezIntegrand`. -/
 theorem complexGilPelaezIntegrand_def (Fhat : ℝ → ℂ) (x y : ℝ) :
     complexGilPelaezIntegrand Fhat x y =
-      Fhat y / (Complex.I * y) * Complex.exp (Complex.I * x * y) := rfl
+      Fhat y / (Complex.I * y) * Complex.exp (Complex.I * x * y) := by rfl
 
 /-- Totalized value of `complexGilPelaezIntegrand` at the origin `y = 0`. -/
 @[simp]
@@ -717,7 +721,8 @@ theorem complexGilPelaezIntegrand_zero (Fhat : ℝ → ℂ) (x : ℝ) :
 
 /-- Real part of `complexGilPelaezIntegrand (fun y ↦ φ (-y))` equals `gilPelaezIntegrand φ`. -/
 theorem re_complexGilPelaezIntegrand (φ : ℝ → ℂ) (x y : ℝ) :
-    (complexGilPelaezIntegrand (fun y ↦ φ (-y)) x y).re = gilPelaezIntegrand φ x y := rfl
+    (complexGilPelaezIntegrand (fun y ↦ φ (-y)) x y).re = gilPelaezIntegrand φ x y := by
+  rw [complexGilPelaezIntegrand_def, gilPelaezIntegrand_def]
 
 /-- Symmetric punctured Cauchy principal value approximation
 $(2\pi)^{-1}\bigl(\int_{-R}^{-\varepsilon} + \int_{\varepsilon}^{R}\bigr)
@@ -733,7 +738,7 @@ theorem pvComplexGilPelaez_def (Fhat : ℝ → ℂ) (x ε R : ℝ) :
     pvComplexGilPelaez Fhat x ε R =
       ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
         ((∫ y in (-R)..(-ε), complexGilPelaezIntegrand Fhat x y) +
-          (∫ y in ε..R, complexGilPelaezIntegrand Fhat x y)) + 1 / 2 := rfl
+          (∫ y in ε..R, complexGilPelaezIntegrand Fhat x y)) + 1 / 2 := by rfl
 
 private lemma complexGilPelaezIntegrand_charFun_neg (ν : Measure ℝ) (x y : ℝ) :
     complexGilPelaezIntegrand (fun u ↦ charFun ν (-u)) x (-y) =
@@ -780,14 +785,18 @@ theorem pvComplexGilPelaez_charFun_eq_real (ν : Measure ℝ) [IsProbabilityMeas
     rw [hneg, ← intervalIntegral.integral_add hg_star hg_int]
     have hpt : ∀ y : ℝ, star (g y) + g y = ((2 * (g y).re : ℝ) : ℂ) := fun _ ↦ by
       apply Complex.ext <;> simp [two_mul]
-    simp_rw [hpt]; rw [intervalIntegral.integral_ofReal, intervalIntegral.integral_const_mul]; rfl
+    simp_rw [hpt]; rw [intervalIntegral.integral_ofReal, intervalIntegral.integral_const_mul]
+    simp only [g, re_complexGilPelaezIntegrand]
   rw [pvComplexGilPelaez_def, hsum]; push_cast; field_simp [Real.pi_ne_zero]
 
 private lemma intervalIntegrable_gilPelaezIntegrand_of_integrable_id (ν : Measure ℝ)
     [IsProbabilityMeasure ν] (hint : Integrable id ν) (x a b : ℝ) :
     IntervalIntegrable (gilPelaezIntegrand (charFun ν) x) volume a b := by
-  have hmeas : AEStronglyMeasurable (gilPelaezIntegrand (charFun ν) x) volume :=
-    (Complex.continuous_re.measurable.comp
+  have hmeas : AEStronglyMeasurable (gilPelaezIntegrand (charFun ν) x) volume := by
+    rw [show gilPelaezIntegrand (charFun ν) x =
+      fun y ↦ (charFun ν (-y) / (Complex.I * y) * Complex.exp (Complex.I * x * y)).re from
+        funext (gilPelaezIntegrand_def _ _)]
+    exact (Complex.continuous_re.measurable.comp
       ((((continuous_charFun (μ := ν)).comp continuous_neg).measurable.div (by fun_prop)).mul
         (by fun_prop))).aestronglyMeasurable
   let C : ℝ := ∫ t : ℝ, (|x| + |t|) ∂ν
@@ -909,9 +918,10 @@ theorem tendsto_pvComplexGilPelaez_gtsCdf (μ : ℝ) {βPos βNeg αPos αNeg la
 theorem GTSParams.tendsto_pvComplexGilPelaez_cdf (p : GTSParams)
     (hact : (0 < p.βPos ∧ 0 < p.αPos) ∨ (0 < p.βNeg ∧ 0 < p.αNeg)) (x : ℝ) :
     Tendsto (fun q : ℝ × ℝ ↦ pvComplexGilPelaez (densityFourier p.density) x q.1 q.2)
-      ((𝓝[>] (0 : ℝ)) ×ˢ atTop) (𝓝 (p.cdf x : ℂ)) :=
-  tendsto_pvComplexGilPelaez_gtsCdf p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
-    p.lamPos_pos p.lamNeg_pos hact x
+      ((𝓝[>] (0 : ℝ)) ×ˢ atTop) (𝓝 (p.cdf x : ℂ)) := by
+  rw [GTSParams.density_def, p.cdf_eq_gtsCdf]
+  exact tendsto_pvComplexGilPelaez_gtsCdf p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg
+    p.αNeg_nonneg p.lamPos_pos p.lamNeg_pos hact x
 
 /-- **Non-integrability of the complex Gil-Pelaez integrand on `(-δ, δ)`**: for every Borel
 probability measure `ν` on `ℝ`, `x : ℝ`, and `δ > 0`, `complexGilPelaezIntegrand` is not Lebesgue
@@ -986,7 +996,7 @@ section KolmogorovSmirnovNull
 private def uniformIooMeasure : Measure ℝ := volume.restrict (Set.Ioo (0 : ℝ) 1)
 
 private theorem uniformIooMeasure_def :
-    uniformIooMeasure = volume.restrict (Set.Ioo (0 : ℝ) 1) := rfl
+    uniformIooMeasure = volume.restrict (Set.Ioo (0 : ℝ) 1) := by rfl
 
 private instance instIsProbabilityMeasureUniformIooMeasure :
     IsProbabilityMeasure uniformIooMeasure where
@@ -1022,7 +1032,7 @@ def ksNullLaw (ν : Measure ℝ) (m : ℕ) [NeZero m] : Measure ℝ :=
 /-- Definitional unfolding of `ksNullLaw`. -/
 theorem ksNullLaw_def (ν : Measure ℝ) (m : ℕ) [NeZero m] :
     ksNullLaw ν m =
-      (Measure.pi fun _ : Fin m ↦ ν).map (ksStatistic (ProbabilityTheory.cdf ν)) := rfl
+      (Measure.pi fun _ : Fin m ↦ ν).map (ksStatistic (ProbabilityTheory.cdf ν)) := by rfl
 
 /-- `ksNullLaw ν m` is a Borel probability measure whenever `ν` is a Borel probability measure. -/
 theorem isProbabilityMeasure_ksNullLaw (ν : Measure ℝ) [IsProbabilityMeasure ν]
@@ -1042,7 +1052,7 @@ def universalKsNullLaw (m : ℕ) [NeZero m] : Measure ℝ :=
 
 /-- Definitional unfolding of `universalKsNullLaw`. -/
 theorem universalKsNullLaw_def (m : ℕ) [NeZero m] :
-    universalKsNullLaw m = ksNullLaw (TauCeti.Probability.uniformMeasure 0 1) m := rfl
+    universalKsNullLaw m = ksNullLaw (TauCeti.Probability.uniformMeasure 0 1) m := by rfl
 
 instance instIsProbabilityMeasureUniversalKsNullLaw (m : ℕ) [NeZero m] :
     IsProbabilityMeasure (universalKsNullLaw m) :=
@@ -1054,7 +1064,7 @@ def ksPValue (ν : Measure ℝ) (m : ℕ) [NeZero m] (d : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `ksPValue`. -/
 theorem ksPValue_def (ν : Measure ℝ) (m : ℕ) [NeZero m] (d : ℝ) :
-    ksPValue ν m d = (ksNullLaw ν m).real (Set.Ioi d) := rfl
+    ksPValue ν m d = (ksNullLaw ν m).real (Set.Ioi d) := by rfl
 
 /-- Kolmogorov--Smirnov null law under `gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg`. -/
 def gtsKsNullLaw (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) (m : ℕ) [NeZero m] : Measure ℝ :=
@@ -1063,7 +1073,7 @@ def gtsKsNullLaw (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) (m : ℕ) [NeZ
 /-- Definitional unfolding of `gtsKsNullLaw`. -/
 theorem gtsKsNullLaw_def (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) (m : ℕ) [NeZero m] :
     gtsKsNullLaw μ βPos βNeg αPos αNeg lamPos lamNeg m =
-      ksNullLaw (gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg) m := rfl
+      ksNullLaw (gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg) m := by rfl
 
 /-- Kolmogorov--Smirnov $p$-value under `gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg`. -/
 def gtsKsPValue (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) (m : ℕ) [NeZero m] (d : ℝ) : ℝ :=
@@ -1072,7 +1082,7 @@ def gtsKsPValue (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) (m : ℕ) [NeZe
 /-- Definitional unfolding of `gtsKsPValue`. -/
 theorem gtsKsPValue_def (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) (m : ℕ) [NeZero m] (d : ℝ) :
     gtsKsPValue μ βPos βNeg αPos αNeg lamPos lamNeg m d =
-      ksPValue (gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg) m d := rfl
+      ksPValue (gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg) m d := by rfl
 
 /-- Kolmogorov--Smirnov null law associated with a parameter vector `p : GTSParams`. -/
 def GTSParams.ksNullLaw (p : GTSParams) (m : ℕ) [NeZero m] : Measure ℝ :=
@@ -1080,7 +1090,7 @@ def GTSParams.ksNullLaw (p : GTSParams) (m : ℕ) [NeZero m] : Measure ℝ :=
 
 /-- Definitional unfolding of `GTSParams.ksNullLaw`. -/
 theorem GTSParams.ksNullLaw_def (p : GTSParams) (m : ℕ) [NeZero m] :
-    p.ksNullLaw m = gtsKsNullLaw p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg m := rfl
+    p.ksNullLaw m = gtsKsNullLaw p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg m := by rfl
 
 /-- Kolmogorov--Smirnov $p$-value associated with a parameter vector `p : GTSParams`. -/
 def GTSParams.ksPValue (p : GTSParams) (m : ℕ) [NeZero m] (d : ℝ) : ℝ :=
@@ -1088,7 +1098,7 @@ def GTSParams.ksPValue (p : GTSParams) (m : ℕ) [NeZero m] (d : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `GTSParams.ksPValue`. -/
 theorem GTSParams.ksPValue_def (p : GTSParams) (m : ℕ) [NeZero m] (d : ℝ) :
-    p.ksPValue m d = gtsKsPValue p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg m d := rfl
+    p.ksPValue m d = gtsKsPValue p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg m d := by rfl
 
 /-- Nonnegativity of `ksPValue`. -/
 theorem ksPValue_nonneg (ν : Measure ℝ) (m : ℕ) [NeZero m] (d : ℝ) :
@@ -1184,6 +1194,7 @@ theorem ksStatistic_cdf_quantile_eq (ν : Measure ℝ) [IsProbabilityMeasure ν]
     exact abs_sub_le_iff.mpr
       ⟨by linarith [cdf_le_one ν x, empiricalCdfOfFintype_nonneg (fun i ↦ ν.quantile (u i)) x],
        by linarith [cdf_nonneg ν x, empiricalCdfOfFintype_le_one (fun i ↦ ν.quantile (u i)) x]⟩
+  rw [ksStatistic_def, ksStatistic_def]
   apply le_antisymm
   · refine csSup_le (Set.range_nonempty _) ?_; rintro _ ⟨x, rfl⟩; dsimp only
     rw [empiricalCdfOfFintype_quantile ν hu x]
@@ -1195,7 +1206,7 @@ theorem ksStatistic_cdf_quantile_eq (ν : Measure ℝ) [IsProbabilityMeasure ν]
         simp only [empiricalCdfOfFintype_apply]
         rw [Finset.sum_eq_zero fun i _ ↦ Set.indicator_of_notMem
           (Set.mem_Iic.not.mpr (not_le.mpr (ht0.trans_lt (hu i).1))) _, mul_zero]
-      rw [cdf_uniformIooMeasure_of_nonpos ht0, hemp, sub_self, abs_zero]
+      rw [cdf_uniformIooMeasure_of_nonpos ht0, hemp, sub_self, abs_zero, ← ksStatistic_def]
       exact ksStatistic_nonneg _ _
     · rcases le_or_gt 1 t with ht1 | ht1
       · have hemp : empiricalCdfOfFintype u t = 1 := by
@@ -1204,7 +1215,7 @@ theorem ksStatistic_cdf_quantile_eq (ν : Measure ℝ) [IsProbabilityMeasure ν]
               rw [Set.indicator_of_mem (Set.mem_Iic.mpr ((hu i).2.le.trans ht1)), Pi.one_apply],
             Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one,
             inv_mul_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)]
-        rw [cdf_uniformIooMeasure_of_one_le ht1, hemp, sub_self, abs_zero]
+        rw [cdf_uniformIooMeasure_of_one_le ht1, hemp, sub_self, abs_zero, ← ksStatistic_def]
         exact ksStatistic_nonneg _ _
       · let x := ν.quantile t
         have hcdf_x : ProbabilityTheory.cdf ν x = t := Measure.cdf_quantile_of_noAtoms ν ht0 ht1
@@ -1336,6 +1347,9 @@ theorem GTSParams.probReal_ksStatistic_gt_eq_universalKsPValue (p : GTSParams)
     P.real {ω | d < p.ksStatistic (fun i ↦ Y i ω)} =
       Papers.arxiv_2205_00586.ksPValue (TauCeti.Probability.uniformMeasure 0 1) m d := by
   have : NullSingletonClass p.measure := p.noAtoms hact
+  simp_rw [GTSParams.ksStatistic_def, gtsKsStatistic_def,
+    show gtsCdf p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg = ProbabilityTheory.cdf p.measure
+      from funext fun x ↦ by rw [gtsCdf_def, GTSParams.measure_def]]
   exact Papers.arxiv_2205_00586.probReal_ksStatistic_gt_eq_universalKsPValue hindep hY d
 
 end KolmogorovSmirnovNull
@@ -1365,8 +1379,10 @@ private lemma gts_ks_null_and_pv_of_act (p : GTSParams)
   ⟨p.densityFourier_eq_charFun hact, p.densityFourier_zero hact,
     p.tendsto_fourier_cdf_temperedDistribution hact,
     p.tendsto_pvComplexGilPelaez_cdf hact,
-    fun x ↦ not_integrable_complexGilPelaezIntegrand_gtsDensity p.μ p.βPos_lt_one p.βNeg_lt_one
-      p.αPos_nonneg p.αNeg_nonneg p.lamPos_pos p.lamNeg_pos hact x,
+    fun x ↦ by
+      rw [GTSParams.density_def]
+      exact not_integrable_complexGilPelaezIntegrand_gtsDensity p.μ p.βPos_lt_one p.βNeg_lt_one
+        p.αPos_nonneg p.αNeg_nonneg p.lamPos_pos p.lamNeg_pos hact x,
     fun m _ ↦ p.ksNullLaw_eq_universal hact m, fun m _ d ↦ p.ksPValue_eq_universal hact m d⟩
 
 /-- **Joint intended-domain witness** across `GTSParams.symmetricHalf` and all three empirical

@@ -144,6 +144,7 @@ section BoundaryCurves
 
 /-- Lower `y`-boundary curve `τ(x) = (θP - 1 + √((θP + 1)² + 4 θP x)) / 2` separating the two
 decoding-order regimes of `CR-SIC` above the PU SNR threshold `θP`. -/
+@[nolint defsWithUnderscore]
 def sicTau (θP x : ℝ) : ℝ :=
   (θP - 1 + √((θP + 1) ^ 2 + 4 * θP * x)) / 2
 
@@ -154,6 +155,7 @@ lemma sicTau_def (θP x : ℝ) :
 
 /-- Inverse boundary curve `Θ(y) = (1 + y) * (y / θP - 1)` expressing the minimum SU SNR `x` at
 which decoding SU first outperforms decoding PU first for a given PU SNR `y > θP`. -/
+@[nolint defsWithUnderscore]
 def sicTheta (θP y : ℝ) : ℝ :=
   (1 + y) * (y / θP - 1)
 
@@ -326,6 +328,7 @@ section SicJ2Analysis
 
 /-- Exact closed-form inner `y`-integral `Ξ(x)` of `crSicJ2` over `[τ(x), θP(1 + x))`, retaining
 the bandwidth factor `B` and written in terms of `Real.expIntegralE1`. -/
+@[nolint defsWithUnderscore]
 def xiExact (B θP rS rP x : ℝ) : ℝ :=
   -(B * rS * Real.exp (-(rS * x)) / Real.log 2) *
     (Real.log (x + 1) * Real.exp (-(rP * θP * (x + 1))) +
@@ -345,6 +348,7 @@ lemma xiExact_def (B θP rS rP x : ℝ) :
 
 /-- Verbatim inner expression `Ξ(x)` printed in the source display (omitting the bandwidth factor
 `B` and written in terms of `Real.cauchyExpIntegral`). -/
+@[nolint defsWithUnderscore]
 def xiPaper (θP rS rP x : ℝ) : ℝ :=
   -(rS * Real.exp (-(rS * x)) / Real.log 2) *
     (Real.log (x + 1) * Real.exp (-(rP * θP * (x + 1))) +
@@ -610,6 +614,7 @@ lemma exp_mul_xiExact_le {B θP rS rP x : ℝ} (hB : 0 < B) (hθP : 0 < θP)
   linarith
 
 /-- Unscaled `n`-point Gauss–Laguerre quadrature approximation `∑ i, ℬ_i * Ξ(μ_i)` for `crSicJ2`. -/
+@[nolint defsWithUnderscore]
 def crSicJ2Quad (n : ℕ) (B θP rS rP : ℝ) : ℝ :=
   Quadrature.gaussLaguerreExpQuad 0 (neg_lt_zero.mpr one_pos) n (xiExact B θP rS rP)
 
@@ -621,6 +626,7 @@ lemma crSicJ2Quad_def (n : ℕ) (B θP rS rP : ℝ) :
 
 /-- Rate-scaled `n`-point Gauss–Laguerre quadrature approximation for `crSicJ2` (substituting
 `x = u / rS`), valid for every `0 < rS`. -/
+@[nolint defsWithUnderscore]
 def crSicJ2ScaledQuad (n : ℕ) (B θP rS rP : ℝ) : ℝ :=
   Quadrature.gaussLaguerreExpQuad 0 (neg_lt_zero.mpr one_pos) n
     (fun u ↦ (1 / rS) * xiExact B θP rS rP (u / rS))
@@ -667,6 +673,7 @@ section SicJ3Analysis
 
 /-- Two-variable integrand `Ψ(x, y) = B * log₂(1 + x / (1 + y)) * g(x, y)` of the third `CR-SIC`
 event integral `crSicJ3`. -/
+@[nolint defsWithUnderscore]
 def sicPsi (B rS rP x y : ℝ) : ℝ :=
   B * Real.logb 2 (1 + x / (1 + y)) * jointSnrDensity rS rP x y
 
@@ -884,6 +891,7 @@ theorem crSicJ3_eq_shifted_Ioi_uv {B θP rS rP : ℝ} (hB : 0 < B) (hθP : 0 < �
 
 /-- Unscaled `n × m` product Gauss–Laguerre quadrature approximation
 `∑ i, ∑ j, 𝒞_i 𝒟_j Ψ(μ_i + Θ(μ_j + θP), μ_j + θP)` for `crSicJ3`. -/
+@[nolint defsWithUnderscore]
 def crSicJ3Quad (n m : ℕ) (B θP rS rP : ℝ) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin m,
     Quadrature.gaussLaguerreExpWeight 0 (neg_lt_zero.mpr one_pos) n i *
@@ -907,6 +915,7 @@ lemma crSicJ3Quad_def (n m : ℕ) (B θP rS rP : ℝ) :
 
 /-- Rate-scaled `n × m` product Gauss–Laguerre quadrature approximation for `crSicJ3` with scaling
 rates `r₁, r₂ > 0`. -/
+@[nolint defsWithUnderscore]
 def crSicJ3ScaledQuad (r₁ r₂ : ℝ) (n m : ℕ) (B θP rS rP : ℝ) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin m,
     Quadrature.gaussLaguerreExpWeight 0 (neg_lt_zero.mpr one_pos) n i *

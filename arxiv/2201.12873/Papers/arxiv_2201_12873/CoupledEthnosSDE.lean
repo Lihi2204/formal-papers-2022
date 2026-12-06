@@ -18,7 +18,7 @@ import TauCeti.Probability.Process.Progressive
 # Six-Variable Coupled Interacting Ethnoses SDE: Global Well-Posedness and Itô System (Section 5)
 
 Global strong existence, pathwise uniqueness, adaptedness, strict positivity, and the six-variable
-multiplicative-noise Itô SDE `(e31)` for Section 5 (`Gumilev9.tex`, equation (12) ,
+multiplicative-noise Itô SDE `(12)` for Section 5 (`Gumilev9.tex`, equation (12),
 lines 314–351) of Piunovskiy and Vasiev, *"Modelling Ethnogenesis"* (`arXiv:2201.12873v1`), built
 on the parameter definitions, time-dependent log-space drift, lagged noise path, and dissipative
 prism truncation in `Papers.arxiv_2201_12873.CoupledEthnosDrift`, under standard Lean axioms
@@ -38,18 +38,18 @@ prism truncation in `Papers.arxiv_2201_12873.CoupledEthnosDrift`, under standard
   `Papers.arxiv_2201_12873.exists_indist_unique_coupledEthnosItoSDE`,
   `Papers.arxiv_2201_12873.coupledEthnosExp_isMultiLocalItoProcess`,
   `Papers.arxiv_2201_12873.coupledEthnosExp_unique_isMultiLocalItoProcess`: strict positivity,
-  continuity, `(ℱ_t)`-adaptedness, general-space Itô SDE `(e31)` strong existence and direct
+  continuity, `(ℱ_t)`-adaptedness, general-space Itô SDE `(12)` strong existence and direct
   uniqueness up to indistinguishability, and specialization to `MultiWienerSpace (Fin 6)`.
 
 ## Source correspondence
 
 * `Gumilev9.tex` (`arXiv:2201.12873v1`), Section 5, Equation (12)
-  (, lines 320–338).
+  (lines 320–338).
 
 ## Formalization notes
 
-See `Papers/arxiv_2201_12873/README.md` (`## Formalization Notes`): on line 332 of `Gumilev9.tex`
-in `(e31)`, `+\sigma_3 W_6` is a misprint for `+\sigma_3 Z_2 dW_6`, and lines 323–332 place
+See `README.md` (`## Formalization Notes`): on line 332 of `Gumilev9.tex`
+in `(12)`, `+\sigma_3 W_6` is a misprint for `+\sigma_3 Z_2 dW_6`, and lines 323–332 place
 `\sigma_i^2/2` inside the `\gamma_i` factor whereas Itô's formula gives
 `X_i (\gamma_i B_i + \sigma_i^2/2)`. `coupledEthnosExp_solvesVecItoSDE` and
 `coupledEthnosExp_isMultiLocalItoProcess` formalize the exact Itô drift and multiplicative
@@ -65,7 +65,7 @@ open scoped NNReal ENNReal Topology
 
 namespace Papers.arxiv_2201_12873
 
-/-! ### 4. Global strong existence, uniqueness, positivity, and multiplicative Itô SDE `(e31)` -/
+/-! ### 4. Global strong existence, uniqueness, positivity, and multiplicative Itô SDE `(12)` -/
 
 section GlobalWellPosednessAndIto
 
@@ -921,7 +921,7 @@ theorem coupledEthnosExp_pos_and_adapted {Ω : Type*} {mΩ : MeasurableSpace Ω}
     simp only [logVec6_apply] at hcoord
     rw [coupledEthnosExp_apply, ← hcoord, Real.exp_log (hY_pos t ω i)]
 
-/-- Itô drift coefficient `coupledEthnosItoDrift q t x i` of equation `(e31)` (`Gumilev9.tex`,
+/-- Itô drift coefficient `coupledEthnosItoDrift q t x i` of equation `(12)` (`Gumilev9.tex`,
 lines 323–332). -/
 @[expose] def coupledEthnosItoDrift (q : CoupledEthnosParams) (t : ℝ) (x : Fin 6 → ℝ)
     (i : Fin 6) : ℝ :=
@@ -987,7 +987,7 @@ private lemma exp_mul_coupledLogDrift_eq_itoDrift (q : CoupledEthnosParams) (t :
       pairEthnos_five, expVec6_apply, logThreeVarField_apply, he2]
     by_cases hT₁ : q.T₁ ≤ t <;> simp [hT₁]
 
-/-- Itô diffusion coefficient `coupledEthnosItoDiff q t x i j` of equation `(e31)` (`Gumilev9.tex`,
+/-- Itô diffusion coefficient `coupledEthnosItoDiff q t x i j` of equation `(12)` (`Gumilev9.tex`,
 lines 323–332). -/
 @[expose] def coupledEthnosItoDiff (q : CoupledEthnosParams) (t : ℝ) (x : Fin 6 → ℝ)
     (i j : Fin 6) : ℝ := by
@@ -1253,10 +1253,10 @@ private lemma measurable_uncurry_coupledEthnosItoDrift (q : CoupledEthnosParams)
     exact Measurable.ite hm1 ((hx 5).mul ((measurable_const.mul (hb2 2)).add measurable_const))
       measurable_const
 
-/-- **Six-variable multiplicative Itô SDE `(12)` (, `Gumilev9.tex`, lines 320–338)
+/-- **Six-variable multiplicative Itô SDE `(12)` (`Gumilev9.tex`, lines 320–338)
 on an arbitrary filtered probability space**: under `q.IsStandard`, `0 < u₀ i`, and six
 independent continuous filtered Brownian motions `W` starting at `0`,
-`coupledEthnosExp q u₀ (fun t ω j ↦ W j t ω)` solves `SolvesVecItoSDE` for `(e31)`. -/
+`coupledEthnosExp q u₀ (fun t ω j ↦ W j t ω)` solves `SolvesVecItoSDE` for `(12)`. -/
 theorem coupledEthnosExp_solvesVecItoSDE {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin 6 → ℝ≥0 → Ω → ℝ}
     (hW : IsFilteredIndepPreBrownian ℱ W P)
@@ -1310,8 +1310,8 @@ theorem coupledEthnosExp_solvesVecItoSDE {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (fun s v i ↦ (exp_mul_coupledLogDrift_eq_itoDrift q s v i).symm)
     (coupledEthnosItoDiff_eq_ite q) hV_eq
 
-/-- **Pathwise uniqueness up to indistinguishability for equation `(12)` (,
-`Gumilev9.tex`, lines 320–338)** on an arbitrary filtered probability space, without any
+/-- **Pathwise uniqueness up to indistinguishability for equation `(12)` (`Gumilev9.tex`,
+lines 320–338)** on an arbitrary filtered probability space, without any
 a priori positivity or logarithmic-solution hypothesis on `Y`. -/
 theorem coupledEthnosExp_unique_solvesVecItoSDE {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin 6 → ℝ≥0 → Ω → ℝ}
@@ -1350,7 +1350,7 @@ theorem coupledEthnosExp_unique_solvesVecItoSDE {Ω : Type*} {mΩ : MeasurableSp
     hY
 
 /-- **Global strong existence, positivity, adaptedness, freezing on `[0, T₁]`, and uniqueness
-up to indistinguishability for equation `(12)` (, `Gumilev9.tex`, lines 320–338)**
+up to indistinguishability for equation `(12)` (`Gumilev9.tex`, lines 320–338)**
 on an arbitrary filtered probability space `(Ω, ℱ, P)`. -/
 theorem exists_indist_unique_coupledEthnosItoSDE {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin 6 → ℝ≥0 → Ω → ℝ}
@@ -1377,7 +1377,7 @@ theorem exists_indist_unique_coupledEthnosItoSDE {Ω : Type*} {mΩ : MeasurableS
     hpos.1, hpos.2.1, hpos.2.2.1, hpos.2.2.2.1, hpos.2.2.2.2.1,
     fun _ hY ↦ coupledEthnosExp_unique_solvesVecItoSDE hW hcW hW0 hq hu₀ hY⟩
 
-/-- **Six-variable multiplicative Itô SDE `(12)` (, `Gumilev9.tex`, lines 320–338)
+/-- **Six-variable multiplicative Itô SDE `(12)` (`Gumilev9.tex`, lines 320–338)
 on `MultiWienerSpace (Fin 6)`**: each coordinate `i : Fin 6` of `X := coupledEthnosExp q u₀ W`
 is an `IsMultiLocalItoProcess` starting at `pairEthnos u₀ u₀ i` with Itô drift
 `coupledEthnosItoDrift q t (X t ω) i` and diffusion `coupledEthnosItoDiff q t (X t ω) i j`. -/
@@ -1396,8 +1396,8 @@ theorem coupledEthnosExp_isMultiLocalItoProcess {q : CoupledEthnosParams} (hq : 
       hq hu₀)) i
 
 /-- **Pathwise uniqueness up to indistinguishability on `MultiWienerSpace (Fin 6)` for equation
-`(12)` (, `Gumilev9.tex`, lines 320–338)**: any six-dimensional process `Y` solving
-the Itô system `(e31)` (without any a priori positivity assumption) is
+`(12)` (`Gumilev9.tex`, lines 320–338)**: any six-dimensional process `Y` solving
+the Itô system `(12)` (without any a priori positivity assumption) is
 `multiWienerMeasure (Fin 6)`-indistinguishable from `coupledEthnosExp`. -/
 theorem coupledEthnosExp_unique_isMultiLocalItoProcess {q : CoupledEthnosParams} (hq : q.IsStandard)
     {u₀ : Fin 3 → ℝ} (hu₀ : ∀ i, 0 < u₀ i)

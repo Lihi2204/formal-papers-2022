@@ -114,7 +114,7 @@ stability*, `arXiv:2201.09103v1`, under standard Lean axioms.
   $\frac{3}{2} - 2\xi + \frac{1}{2}\xi^2$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ContDiff Topology
@@ -134,7 +134,7 @@ noncomputable def rlIntegral (β t₀ : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :
 
 lemma rlIntegral_def (β t₀ : ℝ) (f : ℝ → ℝ) (t : ℝ) :
     rlIntegral β t₀ f t =
-      if β = 0 then f t else MeasureTheory.riemannLiouvilleIntegral β t₀ f t := rfl
+      if β = 0 then f t else MeasureTheory.riemannLiouvilleIntegral β t₀ f t := by rfl
 
 @[simp, grind =]
 theorem rlIntegral_zero (t₀ : ℝ) (f : ℝ → ℝ) (t : ℝ) : rlIntegral 0 t₀ f t = f t := by
@@ -209,7 +209,7 @@ noncomputable def rlDeriv (β t₀ : ℝ) (y : ℝ → ℝ) (t : ℝ) : ℝ :=
   iteratedDeriv ⌈β⌉₊ (rlIntegral ((⌈β⌉₊ : ℝ) - β) t₀ y) t
 
 lemma rlDeriv_def (β t₀ : ℝ) (y : ℝ → ℝ) (t : ℝ) :
-    rlDeriv β t₀ y t = iteratedDeriv ⌈β⌉₊ (rlIntegral ((⌈β⌉₊ : ℝ) - β) t₀ y) t := rfl
+    rlDeriv β t₀ y t = iteratedDeriv ⌈β⌉₊ (rlIntegral ((⌈β⌉₊ : ℝ) - β) t₀ y) t := by rfl
 
 /-- Left-sided Caputo fractional derivative ${}^C_{t_0} D_t^\beta y(t)$ of order $\beta$ anchored
 at $t_0$, defined with integer ceiling $m = \lceil \beta \rceil$ by
@@ -218,7 +218,7 @@ noncomputable def caputoDerivAt (β t₀ : ℝ) (y : ℝ → ℝ) (t : ℝ) : �
   rlIntegral ((⌈β⌉₊ : ℝ) - β) t₀ (iteratedDeriv ⌈β⌉₊ y) t
 
 lemma caputoDerivAt_def (β t₀ : ℝ) (y : ℝ → ℝ) (t : ℝ) :
-    caputoDerivAt β t₀ y t = rlIntegral ((⌈β⌉₊ : ℝ) - β) t₀ (iteratedDeriv ⌈β⌉₊ y) t := rfl
+    caputoDerivAt β t₀ y t = rlIntegral ((⌈β⌉₊ : ℝ) - β) t₀ (iteratedDeriv ⌈β⌉₊ y) t := by rfl
 
 /-- For non-integer $\beta$ ($\beta < \lceil \beta \rceil$), `rlDeriv` coincides with
 `MeasureTheory.riemannLiouvilleDerivOrder ⌈β⌉₊`. -/
@@ -464,7 +464,7 @@ noncomputable def grunwaldWeight (β : ℝ) (k : ℕ) : ℝ :=
   NumericalAnalysis.grunwaldCoeff β k
 
 lemma grunwaldWeight_def (β : ℝ) (k : ℕ) :
-    grunwaldWeight β k = NumericalAnalysis.grunwaldCoeff β k := rfl
+    grunwaldWeight β k = NumericalAnalysis.grunwaldCoeff β k := by rfl
 
 @[simp, grind =]
 theorem grunwaldWeight_zero (β : ℝ) : grunwaldWeight β 0 = 1 :=
@@ -690,7 +690,7 @@ noncomputable def grunwaldApprox (β h : ℝ) (y : ℝ → ℝ) (t : ℝ) : ℝ 
 
 lemma grunwaldApprox_def (β h : ℝ) (y : ℝ → ℝ) (t : ℝ) :
     grunwaldApprox β h y t =
-      h ^ (-β) * ∑' k : ℕ, grunwaldWeight β k * y (t - (k : ℝ) * h) := rfl
+      h ^ (-β) * ∑' k : ℕ, grunwaldWeight β k * y (t - (k : ℝ) * h) := by rfl
 
 /-- Shifted Grünwald approximation (SGA)
 $\delta_{h, r}^\beta y(t) = h^{-\beta} \sum_{k=0}^\infty g_k^{(\beta)} y(t - (k - r) h)$ with real
@@ -700,7 +700,7 @@ noncomputable def shiftedGrunwaldApprox (β h r : ℝ) (y : ℝ → ℝ) (t : �
 
 lemma shiftedGrunwaldApprox_def (β h r : ℝ) (y : ℝ → ℝ) (t : ℝ) :
     shiftedGrunwaldApprox β h r y t =
-      h ^ (-β) * ∑' k : ℕ, grunwaldWeight β k * y (t - ((k : ℝ) - r) * h) := rfl
+      h ^ (-β) * ∑' k : ℕ, grunwaldWeight β k * y (t - ((k : ℝ) - r) * h) := by rfl
 
 @[simp, grind =]
 theorem shiftedGrunwaldApprox_zero (β h : ℝ) (y : ℝ → ℝ) (t : ℝ) :
@@ -719,7 +719,7 @@ noncomputable def taylorInitialPoly (m : ℕ) (y₀ : ℕ → ℝ) (t : ℝ) : �
   ∑ k ∈ Finset.range m, (t ^ k / (k.factorial : ℝ)) * y₀ k
 
 lemma taylorInitialPoly_def (m : ℕ) (y₀ : ℕ → ℝ) (t : ℝ) :
-    taylorInitialPoly m y₀ t = ∑ k ∈ Finset.range m, (t ^ k / (k.factorial : ℝ)) * y₀ k := rfl
+    taylorInitialPoly m y₀ t = ∑ k ∈ Finset.range m, (t ^ k / (k.factorial : ℝ)) * y₀ k := by rfl
 
 @[simp, grind =]
 theorem taylorInitialPoly_zero (y₀ : ℕ → ℝ) (t : ℝ) : taylorInitialPoly 0 y₀ t = 0 := by
@@ -793,7 +793,7 @@ def SolvesCaputoFIVP (β t₀ T : ℝ) (f : ℝ → ℝ → ℝ) (y₀ : ℝ) (y
 
 lemma solvesCaputoFIVP_def (β t₀ T : ℝ) (f : ℝ → ℝ → ℝ) (y₀ : ℝ) (y : ℝ → ℝ) :
     SolvesCaputoFIVP β t₀ T f y₀ y ↔
-      (∀ t ∈ Ioc t₀ T, caputoDerivAt β t₀ y t = f t (y t)) ∧ y t₀ = y₀ := Iff.rfl
+      (∀ t ∈ Ioc t₀ T, caputoDerivAt β t₀ y t = f t (y t)) ∧ y t₀ = y₀ := by rfl
 
 /-- Predicate stating that `yBar : ℝ → ℝ` solves the general higher-order Caputo FIVP on
 $[t_0, T]$ with ceiling $m = \lceil \beta \rceil$:
@@ -808,7 +808,7 @@ lemma solvesGeneralCaputoFIVP_def (β t₀ T : ℝ) (fBar : ℝ → ℝ → ℝ)
     (yBar : ℝ → ℝ) :
     SolvesGeneralCaputoFIVP β t₀ T fBar y₀ yBar ↔
       (∀ t ∈ Ioc t₀ T, caputoDerivAt β t₀ yBar t = fBar t (yBar t)) ∧
-        ∀ k < ⌈β⌉₊, iteratedDeriv k yBar t₀ = y₀ k := Iff.rfl
+        ∀ k < ⌈β⌉₊, iteratedDeriv k yBar t₀ = y₀ k := by rfl
 
 /-- For $0 < \beta \le 1$, `SolvesGeneralCaputoFIVP` reduces to `SolvesCaputoFIVP` with initial
 value `y₀ 0`. -/
@@ -830,7 +830,7 @@ def SolvesHomogOriginRLFIVP (β T : ℝ) (f : ℝ → ℝ → ℝ) (y : ℝ → 
 lemma solvesHomogOriginRLFIVP_def (β T : ℝ) (f : ℝ → ℝ → ℝ) (y : ℝ → ℝ) :
     SolvesHomogOriginRLFIVP β T f y ↔
       (∀ t ∈ Ioc 0 T, rlDeriv β 0 y t = f t (y t)) ∧ ∀ k < ⌈β⌉₊, iteratedDeriv k y 0 = 0 :=
-  Iff.rfl
+  by rfl
 
 /-- Equivalence between the general Caputo FIVP on $[t_0, T]$ and the homogeneous origin
 Riemann–Liouville FIVP on $[0, T - t_0]$ under the Taylor-polynomial shift
@@ -1113,11 +1113,11 @@ noncomputable def flmmDiffOp (β h : ℝ) (w : ℕ → ℝ) (y : ℝ → ℝ) (t
   h ^ (-β) * ∑' k : ℕ, w k * y (t - (k : ℝ) * h)
 
 lemma flmmDiffOp_def (β h : ℝ) (w : ℕ → ℝ) (y : ℝ → ℝ) (t : ℝ) :
-    flmmDiffOp β h w y t = h ^ (-β) * ∑' k : ℕ, w k * y (t - (k : ℝ) * h) := rfl
+    flmmDiffOp β h w y t = h ^ (-β) * ∑' k : ℕ, w k * y (t - (k : ℝ) * h) := by rfl
 
 @[simp, grind =]
 theorem flmmDiffOp_grunwaldWeight (β h : ℝ) (y : ℝ → ℝ) (t : ℝ) :
-    flmmDiffOp β h (grunwaldWeight β) y t = grunwaldApprox β h y t := rfl
+    flmmDiffOp β h (grunwaldWeight β) y t = grunwaldApprox β h y t := by rfl
 
 /-- Causal finite-sum truncation of `flmmDiffOp`: if $y(\tau) = 0$ for all $\tau < t_0$,
 $t_0 \le t$, and $h > 0$, then the infinite series in `flmmDiffOp` truncates to
@@ -1169,7 +1169,7 @@ noncomputable def nflmm2Poly (β : ℝ) (ξ : ℂ) : ℂ :=
   (1 + (β : ℂ) / 2) - ((β : ℂ) / 2) * ξ
 
 lemma nflmm2Poly_def (β : ℝ) (ξ : ℂ) :
-    nflmm2Poly β ξ = (1 + (β : ℂ) / 2) - ((β : ℂ) / 2) * ξ := rfl
+    nflmm2Poly β ξ = (1 + (β : ℂ) / 2) - ((β : ℂ) / 2) * ξ := by rfl
 
 @[simp, grind =]
 theorem nflmm2Poly_zero (β : ℝ) : nflmm2Poly β 0 = 1 + (β : ℂ) / 2 := by simp [nflmm2Poly_def]
@@ -1183,7 +1183,7 @@ noncomputable def nflmm2Gen (β : ℝ) (ξ : ℂ) : ℂ :=
   (1 - ξ) ^ (β : ℂ) * nflmm2Poly β ξ
 
 lemma nflmm2Gen_def (β : ℝ) (ξ : ℂ) :
-    nflmm2Gen β ξ = (1 - ξ) ^ (β : ℂ) * nflmm2Poly β ξ := rfl
+    nflmm2Gen β ξ = (1 - ξ) ^ (β : ℂ) * nflmm2Poly β ξ := by rfl
 
 @[simp, grind =]
 theorem nflmm2Gen_eq_wsgdGamma (β : ℝ) (ξ : ℂ) :
@@ -1201,7 +1201,7 @@ theorem nflmm2Weight_zero (β : ℝ) : nflmm2Weight β 0 = 1 + β / 2 := by simp
 
 theorem nflmm2Weight_succ (β : ℝ) (k : ℕ) :
     nflmm2Weight β (k + 1) =
-      (1 + β / 2) * grunwaldWeight β (k + 1) - (β / 2) * grunwaldWeight β k := rfl
+      (1 + β / 2) * grunwaldWeight β (k + 1) - (β / 2) * grunwaldWeight β k := by rfl
 
 /-- Bridge identifying `nflmm2Weight` with `NumericalAnalysis.wsgdWeight`. -/
 @[simp, grind =]
@@ -1284,7 +1284,7 @@ of the fractional trapezoidal method of order 2 (FT2). -/
 noncomputable def ft2Gen (β : ℝ) (ξ : ℂ) : ℂ :=
   (2 * (1 - ξ) / (1 + ξ)) ^ (β : ℂ)
 
-lemma ft2Gen_def (β : ℝ) (ξ : ℂ) : ft2Gen β ξ = (2 * (1 - ξ) / (1 + ξ)) ^ (β : ℂ) := rfl
+lemma ft2Gen_def (β : ℝ) (ξ : ℂ) : ft2Gen β ξ = (2 * (1 - ξ) / (1 + ξ)) ^ (β : ℂ) := by rfl
 
 /-- Generating polynomial $a_m(\xi) = \sum_{k=1}^m \frac{1}{k}(1 - \xi)^k$ of the backward
 difference formula of order $m$. -/
@@ -1292,7 +1292,7 @@ noncomputable def fbdfPoly (m : ℕ) (ξ : ℂ) : ℂ :=
   ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℂ)) * (1 - ξ) ^ k
 
 lemma fbdfPoly_def (m : ℕ) (ξ : ℂ) :
-    fbdfPoly m ξ = ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℂ)) * (1 - ξ) ^ k := rfl
+    fbdfPoly m ξ = ∑ k ∈ Finset.Icc 1 m, (1 / (k : ℂ)) * (1 - ξ) ^ k := by rfl
 
 @[simp, grind =]
 theorem fbdfPoly_one (ξ : ℂ) : fbdfPoly 1 ξ = 1 - ξ := by simp [fbdfPoly_def]
@@ -1310,7 +1310,7 @@ backward difference method of order $m$. -/
 noncomputable def fbdfGen (m : ℕ) (β : ℝ) (ξ : ℂ) : ℂ :=
   (fbdfPoly m ξ) ^ (β : ℂ)
 
-lemma fbdfGen_def (m : ℕ) (β : ℝ) (ξ : ℂ) : fbdfGen m β ξ = (fbdfPoly m ξ) ^ (β : ℂ) := rfl
+lemma fbdfGen_def (m : ℕ) (β : ℝ) (ξ : ℂ) : fbdfGen m β ξ = (fbdfPoly m ξ) ^ (β : ℂ) := by rfl
 
 /-- Generating function
 $\delta_{\mathrm{FBDF2}}(\xi) = (\frac{3}{2} - 2\xi + \frac{1}{2}\xi^2)^\beta$ of the fractional
@@ -1318,7 +1318,7 @@ backward difference method of order 2 (FBDF2). -/
 noncomputable def fbdf2Gen (β : ℝ) (ξ : ℂ) : ℂ :=
   fbdfGen 2 β ξ
 
-lemma fbdf2Gen_def (β : ℝ) (ξ : ℂ) : fbdf2Gen β ξ = fbdfGen 2 β ξ := rfl
+lemma fbdf2Gen_def (β : ℝ) (ξ : ℂ) : fbdf2Gen β ξ = fbdfGen 2 β ξ := by rfl
 
 theorem fbdf2Gen_eq (β : ℝ) (ξ : ℂ) :
     fbdf2Gen β ξ = (3 / 2 - 2 * ξ + (1 / 2) * ξ ^ 2) ^ (β : ℂ) := by
@@ -1339,7 +1339,7 @@ built from numerator polynomial $a$ and denominator polynomial $q$. -/
 noncomputable def famGen (a q : ℂ → ℂ) (β : ℝ) (ξ : ℂ) : ℂ :=
   (a ξ) ^ (β : ℂ) / q ξ
 
-lemma famGen_def (a q : ℂ → ℂ) (β : ℝ) (ξ : ℂ) : famGen a q β ξ = (a ξ) ^ (β : ℂ) / q ξ := rfl
+lemma famGen_def (a q : ℂ → ℂ) (β : ℝ) (ξ : ℂ) : famGen a q β ξ = (a ξ) ^ (β : ℂ) / q ξ := by rfl
 
 /-- Generating function
 $\delta_{\mathrm{FAM1}}(\xi) = \frac{(1 - \xi)^\beta}{(1 - \frac{\beta}{2}) + \frac{\beta}{2}\xi}$
@@ -1348,11 +1348,11 @@ noncomputable def fam1Gen (β : ℝ) (ξ : ℂ) : ℂ :=
   (1 - ξ) ^ (β : ℂ) / ((1 - (β : ℂ) / 2) + ((β : ℂ) / 2) * ξ)
 
 lemma fam1Gen_def (β : ℝ) (ξ : ℂ) :
-    fam1Gen β ξ = (1 - ξ) ^ (β : ℂ) / ((1 - (β : ℂ) / 2) + ((β : ℂ) / 2) * ξ) := rfl
+    fam1Gen β ξ = (1 - ξ) ^ (β : ℂ) / ((1 - (β : ℂ) / 2) + ((β : ℂ) / 2) * ξ) := by rfl
 
 theorem fam1Gen_eq_famGen (β : ℝ) (ξ : ℂ) :
     fam1Gen β ξ =
-      famGen (fun z ↦ 1 - z) (fun z ↦ (1 - (β : ℂ) / 2) + ((β : ℂ) / 2) * z) β ξ := rfl
+      famGen (fun z ↦ 1 - z) (fun z ↦ (1 - (β : ℂ) / 2) + ((β : ℂ) / 2) * z) β ξ := by rfl
 
 end FLMMAndNFLMM2
 

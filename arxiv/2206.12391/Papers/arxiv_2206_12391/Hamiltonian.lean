@@ -78,34 +78,34 @@ spaces `EuclideanSpace ℝ ι` and constant real matrices `Matrix ι ι ℝ`:
 
 All declarations below reside in `namespace Papers.arxiv_2206_12391`:
 
-* `\label{Hamsec}`:
-  * `\eqref{Hamdef}`: `kineticEnergy`, `hamiltonian`, `hasGradientAt_hamiltonian_left`,
+* Section 2:
+  * eq. (1): `kineticEnergy`, `hamiltonian`, `hasGradientAt_hamiltonian_left`,
     `hasGradientAt_hamiltonian_right`.
-  * `\eqref{Hamdyn}`, `\eqref{Ham_second}`: `IsHamiltonianTrajectory`, `IsSecondOrderTrajectory`,
+  * eqs. (3)–(4): `IsHamiltonianTrajectory`, `IsSecondOrderTrajectory`,
     `isHamiltonianTrajectory_iff_isSecondOrderTrajectory`,
     `PosDef.isHamiltonianTrajectory_iff_isSecondOrderTrajectory`.
-  * `\eqref{Hamconst}`: `hasDerivAt_hamiltonian_zero`, `hamiltonian_conserved`.
-  * `\eqref{Vpos}`, `\eqref{pbound}`: `hamiltonian_nonneg`,
+  * eq. (5): `hasDerivAt_hamiltonian_zero`, `hamiltonian_conserved`.
+  * eqs. (6), (8): `hamiltonian_nonneg`,
     `norm_sq_le_two_mul_maxEigenvalue_mul_kineticEnergy`,
     `norm_le_sqrt_two_mul_maxEigenvalue_mul_kineticEnergy`,
     `norm_momentum_le_along_trajectory`, `exists_norm_coord_bound_of_cobounded`.
-  * `\eqref{psidef}`, `\eqref{Hamdyn_quad}`, `\eqref{gdef}`, `\eqref{Hamdyn_g}`:
+  * eqs. (9), (10), (12), (13):
     `quadPsi`, `quadGrad`, `hasGradientAt_quadPsi`, `quadHamiltonian`, `IsQuadTrajectory`,
     `quadHamiltonian_conserved`, `isQuadTrajectory_iff_isHamiltonianTrajectory`.
-* `\label{splitting_sec}` (`\eqref{split_def}`, `\eqref{psidef2}`, `\eqref{Hamdyn_gsplit}`):
+* Section 2.4 (eqs. (14)–(16)):
   `stiffnessEnergy`, `splitPotential`, `splitQuadHamiltonian`, `IsSplitQuadTrajectory`,
   `splitQuadHamiltonian_conserved`, `isSplitQuadTrajectory_iff_isHamiltonianTrajectory`.
-* `\label{shift_sec}` (`\eqref{eq:shift}`): `shiftedPotential`,
+* Section 2.5 (eq. (17)): `shiftedPotential`,
   `isHamiltonianTrajectory_shiftedPotential_iff`, `differentiable_quadPsi_shiftedPotential`,
   `isQuadTrajectory_shiftedPotential_iff_isHamiltonianTrajectory`.
-* `\label{examplesec}` (`\eqref{relerrdef}`, `\eqref{errordef}`):
+* Section 4 (eqs. (45), (49)):
   `relativeEnergyError`, `discreteTimeL2Error`, `discreteL2Error`.
-* `\label{concsec}` (`V = -(1/2) ψ²`): `negQuadPsi`, `negQuadGrad`, `negQuadHamiltonian`,
+* Section 5 (`V = -(1/2) ψ²`): `negQuadPsi`, `negQuadGrad`, `negQuadHamiltonian`,
   `IsNegQuadTrajectory`, `negQuadHamiltonian_conserved`,
   `isNegQuadTrajectory_iff_isHamiltonianTrajectory`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -195,6 +195,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Kinetic energy `T(p) = (1 / 2) ⟪p, M⁻¹ p⟫_ℝ` associated with a constant mass matrix
 `M : Matrix ι ι ℝ` and momentum vector `p : EuclideanSpace ℝ ι`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def kineticEnergy (M : Matrix ι ι ℝ) (p : EuclideanSpace ℝ ι) : ℝ :=
   (1 / 2 : ℝ) * ⟪p, M⁻¹.toEuclideanLin p⟫_ℝ
 
@@ -224,6 +225,7 @@ theorem kineticEnergy_nonneg {M : Matrix ι ι ℝ} (hM : M.PosDef) (p : Euclide
     (by simpa only [star_trivial] using hM.inv.posSemidef.dotProduct_mulVec_nonneg p.ofLp)
 
 /-- Separable Hamiltonian `H(p, q) = T(p) + V(q)` with mass matrix `M` and potential `V`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hamiltonian (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ ι → ℝ)
     (p q : EuclideanSpace ℝ ι) : ℝ :=
   kineticEnergy M p + V q
@@ -273,6 +275,7 @@ theorem gradient_hamiltonian_right (M : Matrix ι ι ℝ) {V : EuclideanSpace �
   (hasGradientAt_hamiltonian_right M p hV).gradient
 
 /-- First-order Hamilton dynamical system `q̇(t) = M⁻¹ p(t)` and `ṗ(t) = -∇V(q(t))` on `ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsHamiltonianTrajectory (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ ι → ℝ)
     (p q : ℝ → EuclideanSpace ℝ ι) : Prop :=
   ∀ t : ℝ, HasDerivAt q (M⁻¹.toEuclideanLin (p t)) t ∧ HasDerivAt p (-gradient V (q t)) t
@@ -290,6 +293,7 @@ theorem isHamiltonianTrajectory_def (M : Matrix ι ι ℝ) (V : EuclideanSpace �
         HasDerivAt p (-gradient V (q t)) t := Iff.rfl
 
 /-- Second-order Newton dynamical system `M q̈(t) = -∇V(q(t))` with `q̇(0) = M⁻¹ p₀`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSecondOrderTrajectory (M : Matrix ι ι ℝ) (V : EuclideanSpace ℝ ι → ℝ)
     (p₀ : EuclideanSpace ℝ ι) (q : ℝ → EuclideanSpace ℝ ι) : Prop :=
   Differentiable ℝ q ∧ Differentiable ℝ (deriv q) ∧
@@ -453,7 +457,7 @@ theorem exists_norm_coord_bound_of_cobounded {M : Matrix ι ι ℝ} (hM : M.PosD
 
 end StandardHamiltonian
 
-/-! ### 2. Potential Energy Quadratisation (Section 2.1) -/
+/-! ### 2. Potential Energy Quadratisation (Section 2.3) -/
 
 section Quadratisation
 
@@ -462,6 +466,7 @@ section QuadScalar
 variable {ι : Type*}
 
 /-- Auxiliary quadratised scalar field `ψ(q) = √(2 V(q))` for a non-negative potential `V`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quadPsi (V : EuclideanSpace ℝ ι → ℝ) (q : EuclideanSpace ℝ ι) : ℝ :=
   Real.sqrt (2 * V q)
 
@@ -490,6 +495,7 @@ section QuadGrad
 variable {ι : Type*} [Fintype ι]
 
 /-- Auxiliary gradient direction field `g(q) = (1 / √(2 V(q))) • ∇V(q)` of `quadPsi V`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quadGrad (V : EuclideanSpace ℝ ι → ℝ)
     (q : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   (1 / Real.sqrt (2 * V q)) • gradient V q
@@ -531,6 +537,7 @@ section QuadDynamics
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Quadratised Hamiltonian pseudo-energy `H_quad(p, ψ) = T(p) + (1 / 2) ψ²`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quadHamiltonian (M : Matrix ι ι ℝ) (p : EuclideanSpace ℝ ι) (ψ : ℝ) : ℝ :=
   kineticEnergy M p + (1 / 2 : ℝ) * ψ ^ 2
 
@@ -555,6 +562,7 @@ theorem quadHamiltonian_quadPsi (M : Matrix ι ι ℝ) {V : EuclideanSpace ℝ �
   rw [quadHamiltonian_def, hamiltonian_def, half_sq_quadPsi hV]
 
 /-- Quadratised three-equation trajectory `q̇ = M⁻¹ p`, `ṗ = -ψ g`, and `ψ̇ = ⟪g, M⁻¹ p⟫_ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsQuadTrajectory (M : Matrix ι ι ℝ) (g p q : ℝ → EuclideanSpace ℝ ι) (ψ : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, HasDerivAt q (M⁻¹.toEuclideanLin (p t)) t ∧
     HasDerivAt p (-ψ t • g t) t ∧ HasDerivAt ψ ⟪g t, M⁻¹.toEuclideanLin (p t)⟫_ℝ t
@@ -627,13 +635,14 @@ end QuadDynamics
 
 end Quadratisation
 
-/-! ### 3. Split Potential Forms (Section 2.2) -/
+/-! ### 3. Split Potential Forms (Section 2.4) -/
 
 section SplitPotential
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Quadratic stiffness energy `(1 / 2) ⟪q, K q⟫_ℝ` for a stiffness matrix `K : Matrix ι ι ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stiffnessEnergy (K : Matrix ι ι ℝ) (q : EuclideanSpace ℝ ι) : ℝ :=
   (1 / 2 : ℝ) * ⟪q, K.toEuclideanLin q⟫_ℝ
 
@@ -673,6 +682,7 @@ theorem gradient_stiffnessEnergy {K : Matrix ι ι ℝ} (hK : K.IsSymm)
   (hasGradientAt_stiffnessEnergy hK q).gradient
 
 /-- Split potential energy `V(q) = (1 / 2) ⟪q, K q⟫_ℝ + V'(q)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def splitPotential (K : Matrix ι ι ℝ) (V' : EuclideanSpace ℝ ι → ℝ)
     (q : EuclideanSpace ℝ ι) : ℝ :=
   stiffnessEnergy K q + V' q
@@ -702,6 +712,7 @@ theorem gradient_splitPotential {K : Matrix ι ι ℝ} (hK : K.IsSymm)
   (hasGradientAt_splitPotential hK hV').gradient
 
 /-- Split quadratised Hamiltonian `H_split(p, q, ψ) = T(p) + (1 / 2) ⟪q, K q⟫_ℝ + (1 / 2) ψ²`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def splitQuadHamiltonian (M K : Matrix ι ι ℝ) (p q : EuclideanSpace ℝ ι)
     (ψ : ℝ) : ℝ :=
   kineticEnergy M p + stiffnessEnergy K q + (1 / 2 : ℝ) * ψ ^ 2
@@ -727,6 +738,7 @@ theorem splitQuadHamiltonian_quadPsi (M K : Matrix ι ι ℝ) {V' : EuclideanSpa
     add_assoc]
 
 /-- Split quadratised trajectory system `q̇ = M⁻¹ p`, `ṗ = -K q - ψ g`, and `ψ̇ = ⟪g, M⁻¹ p⟫_ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSplitQuadTrajectory (M K : Matrix ι ι ℝ) (g p q : ℝ → EuclideanSpace ℝ ι)
     (ψ : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, HasDerivAt q (M⁻¹.toEuclideanLin (p t)) t ∧
@@ -800,7 +812,7 @@ theorem isSplitQuadTrajectory_iff_isHamiltonianTrajectory (M : Matrix ι ι ℝ)
 
 end SplitPotential
 
-/-! ### 4. Potential Energy Gauge Shift and Regularisation (Section 2.3) -/
+/-! ### 4. Potential Energy Gauge Shift and Regularisation (Section 2.5) -/
 
 section PotentialShift
 
@@ -809,6 +821,7 @@ section ShiftScalar
 variable {ι : Type*}
 
 /-- Constant gauge-shifted potential `V_ε(q) = V(q) + ε`. -/
+@[expose, nolint defsWithUnderscore]
 def shiftedPotential (V : EuclideanSpace ℝ ι → ℝ) (ε : ℝ) (q : EuclideanSpace ℝ ι) : ℝ :=
   V q + ε
 
@@ -895,6 +908,7 @@ section NegQuadScalar
 variable {ι : Type*}
 
 /-- Auxiliary quadratised scalar field `ψ(q) = √(-2 V(q))` for a non-positive potential `V ≤ 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def negQuadPsi (V : EuclideanSpace ℝ ι → ℝ) (q : EuclideanSpace ℝ ι) : ℝ :=
   Real.sqrt (-2 * V q)
 
@@ -916,6 +930,7 @@ section NegQuadGrad
 variable {ι : Type*} [Fintype ι]
 
 /-- Auxiliary gradient direction field `g(q) = -(1 / √(-2 V(q))) • ∇V(q)` of `negQuadPsi V`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def negQuadGrad (V : EuclideanSpace ℝ ι → ℝ)
     (q : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   -(1 / Real.sqrt (-2 * V q)) • gradient V q
@@ -961,6 +976,7 @@ section NegQuadDynamics
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Negative-sign quadratised Hamiltonian `H_neg(p, ψ) = T(p) - (1 / 2) ψ²`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def negQuadHamiltonian (M : Matrix ι ι ℝ) (p : EuclideanSpace ℝ ι) (ψ : ℝ) : ℝ :=
   kineticEnergy M p - (1 / 2 : ℝ) * ψ ^ 2
 
@@ -979,6 +995,7 @@ theorem negQuadHamiltonian_negQuadPsi (M : Matrix ι ι ℝ) {V : EuclideanSpace
 
 /-- Quadratised trajectory system `q̇ = M⁻¹ p`, `ṗ = ψ g`, and `ψ̇ = ⟪g, M⁻¹ p⟫_ℝ` for
 non-positive potentials `V = -(1 / 2) ψ²`. -/
+@[expose, nolint defsWithUnderscore]
 def IsNegQuadTrajectory (M : Matrix ι ι ℝ) (g p q : ℝ → EuclideanSpace ℝ ι) (ψ : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, HasDerivAt q (M⁻¹.toEuclideanLin (p t)) t ∧
     HasDerivAt p (ψ t • g t) t ∧ HasDerivAt ψ ⟪g t, M⁻¹.toEuclideanLin (p t)⟫_ℝ t
@@ -1044,6 +1061,7 @@ section ErrorMetrics
 
 /-- Relative energy deviation error `(HCur - HInit) / HInit` measuring numerical conservation of
 the initial energy `HInit`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def relativeEnergyError (HInit HCur : ℝ) : ℝ := (HCur - HInit) / HInit
 
 theorem relativeEnergyError_def (HInit HCur : ℝ) :
@@ -1067,6 +1085,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Time-step-weighted discrete `L²` trajectory error `√(∑ n, k * ‖q n - qRef n‖²)` over `T`
 sampled instants with step size `k`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def discreteTimeL2Error (k : ℝ) {T : ℕ}
     (q qRef : Fin T → EuclideanSpace ℝ ι) : ℝ :=
   Real.sqrt (∑ n : Fin T, k * ‖q n - qRef n‖ ^ 2)
@@ -1083,6 +1102,7 @@ theorem discreteTimeL2Error_def (k : ℝ) {T : ℕ} (q qRef : Fin T → Euclidea
 
 /-- Normalized relative discrete `ℓ²` trajectory error
 `√(∑ n, ‖q n - qRef n‖²) / √(∑ n, ‖qRef n‖²)` over `T` sampled instants. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def discreteL2Error {T : ℕ} (q qRef : Fin T → EuclideanSpace ℝ ι) : ℝ :=
   Real.sqrt (∑ n : Fin T, ‖q n - qRef n‖ ^ 2) / Real.sqrt (∑ n : Fin T, ‖qRef n‖ ^ 2)
 

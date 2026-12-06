@@ -73,7 +73,7 @@ yields `s_{3k+1} = 2 ∈ [-1, 2] \ [-2, 1]`. The true invariant interval through
 which preserves `dis(y) ≤ 3` and strong `(4, 1)`-local balance.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12238
 
@@ -112,22 +112,22 @@ def stateHeight : TransducerState → ℤ
   | .two => 2
 
 @[simp]
-lemma stateHeight_negOne : stateHeight .negOne = -1 := rfl
+lemma stateHeight_negOne : stateHeight .negOne = -1 := by rfl
 
 @[simp]
-lemma stateHeight_zeroPlus : stateHeight .zeroPlus = 0 := rfl
+lemma stateHeight_zeroPlus : stateHeight .zeroPlus = 0 := by rfl
 
 @[simp]
-lemma stateHeight_zeroMinus : stateHeight .zeroMinus = 0 := rfl
+lemma stateHeight_zeroMinus : stateHeight .zeroMinus = 0 := by rfl
 
 @[simp]
-lemma stateHeight_onePlus : stateHeight .onePlus = 1 := rfl
+lemma stateHeight_onePlus : stateHeight .onePlus = 1 := by rfl
 
 @[simp]
-lemma stateHeight_oneMinus : stateHeight .oneMinus = 1 := rfl
+lemma stateHeight_oneMinus : stateHeight .oneMinus = 1 := by rfl
 
 @[simp]
-lemma stateHeight_two : stateHeight .two = 2 := rfl
+lemma stateHeight_two : stateHeight .two = 2 := by rfl
 
 /-- Final parity bit appended after `3k` output bits according to the ending state:
 `1` for `-1, 0^+, 1^+` and `0` for `0^-, 1^-, 2`. -/
@@ -140,22 +140,22 @@ def transducerEndBit : TransducerState → ZMod 2
   | .two => 0
 
 @[simp]
-lemma transducerEndBit_negOne : transducerEndBit .negOne = 1 := rfl
+lemma transducerEndBit_negOne : transducerEndBit .negOne = 1 := by rfl
 
 @[simp]
-lemma transducerEndBit_zeroPlus : transducerEndBit .zeroPlus = 1 := rfl
+lemma transducerEndBit_zeroPlus : transducerEndBit .zeroPlus = 1 := by rfl
 
 @[simp]
-lemma transducerEndBit_zeroMinus : transducerEndBit .zeroMinus = 0 := rfl
+lemma transducerEndBit_zeroMinus : transducerEndBit .zeroMinus = 0 := by rfl
 
 @[simp]
-lemma transducerEndBit_onePlus : transducerEndBit .onePlus = 1 := rfl
+lemma transducerEndBit_onePlus : transducerEndBit .onePlus = 1 := by rfl
 
 @[simp]
-lemma transducerEndBit_oneMinus : transducerEndBit .oneMinus = 0 := rfl
+lemma transducerEndBit_oneMinus : transducerEndBit .oneMinus = 0 := by rfl
 
 @[simp]
-lemma transducerEndBit_two : transducerEndBit .two = 0 := rfl
+lemma transducerEndBit_two : transducerEndBit .two = 0 := by rfl
 
 /-- Transition function of the six-state transducer, mapping `(q, b) : TransducerState ×
 (Fin 2 → ZMod 2)` to `(nextState, label) : TransducerState × (Fin 3 → ZMod 2)`. -/
@@ -339,7 +339,7 @@ private lemma rdsPrefixSum_transducerEncodeBody_succ (k : ℕ)
       Coding.rdsPrefixSum
         (Fin.append (transducerEncodeBody k fun i ↦ x (Fin.castAdd 2 i)).2
           (transducerStep (transducerEncodeBody k fun i ↦ x (Fin.castAdd 2 i)).1
-            (fun j ↦ x (Fin.natAdd (2 * k) j))).2) m :=
+            (fun j ↦ x (Fin.natAdd (2 * k) j))).2) m := by
   rfl
 
 /-- Six-state transducer encoder mapping a `2k`-bit binary message to a `(3k + 1)`-bit
@@ -365,7 +365,7 @@ private lemma transducerDecodeBody_succ (k : ℕ) (qEnd : TransducerState)
         (transducerDecodeBody k
           (transducerPrevStep qEnd (fun j ↦ body (Fin.natAdd (3 * k) j))).1
           (fun i ↦ body (Fin.castAdd 3 i)))
-        (transducerPrevStep qEnd (fun j ↦ body (Fin.natAdd (3 * k) j))).2 :=
+        (transducerPrevStep qEnd (fun j ↦ body (Fin.natAdd (3 * k) j))).2 := by
   rfl
 
 /-- Six-state transducer decoder mapping a `(3k + 1)`-bit codeword back to its `2k`-bit

@@ -22,13 +22,13 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Euclidean Similarity of Conormal Caustics
 
-Formalization of Section 2.4 (`Corollary \ref{SimCond}`, `\eqref{SimEq}`, ll. 220–228) of
+Formalization of Section 2 (Corollary 1, Eq. (12), ll. 220–228) of
 Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's angle of inclination*
 (`arXiv:2206.09510v1`), on `EuclideanSpace ℝ (Fin 2)` under standard Lean axioms.
 
 ## Main declarations
 
-- **Similarity predicates (`\eqref{SimEq}`)**:
+- **Similarity predicates (Eq. (12))**:
   `Papers.arxiv_2206_09510.SimEq`,
   `Papers.arxiv_2206_09510.simEq_def`,
   `Papers.arxiv_2206_09510.simEq_iff`,
@@ -37,7 +37,7 @@ Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's angle of incl
   `Papers.arxiv_2206_09510.isCausticSimilarOn_def`,
   `Papers.arxiv_2206_09510.isCausticSimilarOn_iff`,
   `Papers.arxiv_2206_09510.IsCausticSimilarOn.mono`.
-- **Euclidean similarity criterion (`Corollary \ref{SimCond}`)**:
+- **Euclidean similarity criterion (Corollary 1)**:
   `Papers.arxiv_2206_09510.simEq_of_isCausticSimilarOn_on`,
   `Papers.arxiv_2206_09510.isCausticSimilarOn_of_simEq_of_isOpen_on`,
   `Papers.arxiv_2206_09510.simEq_iff_isCausticSimilarOn_on`,
@@ -66,11 +66,10 @@ Sergiy Koshkin and Ivan Rocha, *Caustics of light rays and Euler's angle of incl
 
 ## Source correspondence
 
-- `main.tex` (Section 2.4, `Corollary \ref{SimCond}`,
-  `\eqref{SimEq}`, ll. 220–228):
-  - Functional differential equation `\eqref{SimEq}` and geometric similarity predicate:
+- `main.tex` (Section 2, Corollary 1, Eq. (12), ll. 220–228):
+  - Functional differential equation Eq. (12) and geometric similarity predicate:
     `SimEq`, `simEq_zero_tilt`, `IsCausticSimilarOn`, `IsCausticSimilarOn.mono`.
-  - Necessity and sufficiency of `\eqref{SimEq}` (`Corollary \ref{SimCond}`, ll. 221–227), both
+  - Necessity and sufficiency of Eq. (12) (Corollary 1, ll. 221–227), both
     on open subsets of an inclination domain `S₀` (`simEq_of_isCausticSimilarOn_on`,
     `isCausticSimilarOn_of_simEq_of_isOpen_on`, `simEq_iff_isCausticSimilarOn_on`,
     `exists_simEq_iff_exists_isCausticSimilarOn_on`) and globally (`simEq_of_isCausticSimilarOn`,
@@ -97,7 +96,7 @@ local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
 
 section SimilarityDefs
 
-/-- Functional differential equation `\eqref{SimEq}` for Euclidean similarity between a plane
+/-- Functional differential equation Eq. (12) for Euclidean similarity between a plane
 curve with signed radius of curvature `R` and its conormal caustic with tilting angle `φ`, scale
 factor `a`, rotation angle `β`, and orientation sign `sgn`. -/
 def SimEq (R R' φ φ' φ'' : ℝ → ℝ) (a β : ℝ) (sgn : ℤ) (θ : ℝ) : Prop :=
@@ -157,7 +156,7 @@ theorem IsCausticSimilarOn.mono {S T : Set ℝ} {r : ℝ → ℝ²} {R φ φ' : 
 
 end SimilarityDefs
 
-/-! ### Section 2: Similarity Condition (`Corollary \ref{SimCond}`) -/
+/-! ### Section 2: Similarity Condition (Corollary 1) -/
 
 section SimilarityCondition
 
@@ -306,7 +305,7 @@ theorem simEq_iff_isCausticSimilarOn_on {S S₀ : Set ℝ} {r : ℝ → ℝ²}
   ⟨isCausticSimilarOn_of_simEq_of_isOpen_on hS hSc hS₀ hsub hmaps hs hr hR hφ hφ' hφ'_ne,
     simEq_of_isCausticSimilarOn_on hS hS₀ hsub hmaps hr hR hφ hφ' hφ'_ne⟩
 
-/-- Existential similarity criterion (`Corollary \ref{SimCond}`) on an open preconnected subset
+/-- Existential similarity criterion (Corollary 1) on an open preconnected subset
 `S ⊆ S₀` of an open inclination domain `S₀`. -/
 theorem exists_simEq_iff_exists_isCausticSimilarOn_on {S S₀ : Set ℝ} {r : ℝ → ℝ²}
     {R R' φ φ' φ'' : ℝ → ℝ}
@@ -375,7 +374,7 @@ theorem simEq_iff_isCausticSimilarOn {S : Set ℝ} {r : ℝ → ℝ²}
   ⟨isCausticSimilarOn_of_simEq_of_isOpen hS hSc hs hr hR hφ hφ' hφ'_ne,
     simEq_of_isCausticSimilarOn hS hr hR hφ hφ' hφ'_ne⟩
 
-/-- Global existential similarity criterion (`Corollary \ref{SimCond}`) on any open preconnected
+/-- Global existential similarity criterion (Corollary 1) on any open preconnected
 set `S`. -/
 theorem exists_simEq_iff_exists_isCausticSimilarOn {S : Set ℝ} {r : ℝ → ℝ²}
     {R R' φ φ' φ'' : ℝ → ℝ}

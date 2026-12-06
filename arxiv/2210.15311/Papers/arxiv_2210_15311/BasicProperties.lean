@@ -78,7 +78,7 @@ maps and spaces from Section 2 of Jitender Singh's *Round and sleek topological 
   (`isRoundMap_of_forall_proper_nonempty_isOpen`).
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped NNReal
@@ -279,7 +279,7 @@ lemma not_isRoundSpace_of_finite_topology_of_not_indiscrete {X : Type*} [Topolog
 /-! ### Bounded round and sleek maps -/
 
 /-- The bounded rescaling `p ↦ f p / (1 + f p)` of a map `f : X × X → ℝ≥0`. -/
-noncomputable def boundedRoundMap {X : Type*} (f : X × X → ℝ≥0) : X × X → ℝ≥0 :=
+@[expose] noncomputable def boundedRoundMap {X : Type*} (f : X × X → ℝ≥0) : X × X → ℝ≥0 :=
   fun p ↦ f p / (1 + f p)
 
 /-- Definitional unfolding of `boundedRoundMap`. -/

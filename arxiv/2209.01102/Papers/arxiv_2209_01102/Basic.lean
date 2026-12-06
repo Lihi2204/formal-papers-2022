@@ -39,9 +39,9 @@ canonical smooth Riemannian almost paracontact carrier
 ## Source correspondence
 
 - `main.tex`:
-  - `eq1`, `eq2`, `(2.3)`, `(2.4)`, `eq3` (`main.tex:93-114`):
+  - `(2.1)`, `(2.2)`, `(2.3)`, `(2.4)`, `(2.5)` (`main.tex:93-114`):
     `TauCeti.Manifold.AlmostParacontactMetricStructure` and `rank_φ_add_one`.
-  - `eq4` (`main.tex:117-119`) and `eq5` (`main.tex:120-123`): `IsParaKenmotsu`,
+  - `(2.6)` (`main.tex:117-119`) and `(2.7)` (`main.tex:120-123`): `IsParaKenmotsu`,
     `IsParaKenmotsu.covDeriv_ξ_eq_φ_φ`, `secondCovDerivEta`, `paraKenmotsuRhs`.
 
 ## Formalization notes
@@ -78,7 +78,8 @@ theorem rank_φ_add_one [FiniteDimensional ℝ E] (S : AlmostParacontactMetricSt
 
 /-- The `(0, 3)`-tensor field `T(X, Y) Z` on the right-hand side of the defining para-Kenmotsu
 equation: `(-g(X, Z) + η(X) η(Z)) η(Y) + (-g(X, Y) + η(X) η(Y)) η(Z)`. -/
-@[expose] def paraKenmotsuRhs (S : AlmostParacontactMetricStructure I M)
+@[expose, nolint defsWithUnderscore]
+def paraKenmotsuRhs (S : AlmostParacontactMetricStructure I M)
     (X Y Z : Π x : M, TangentSpace I x) (x : M) : ℝ :=
   (-inner ℝ (X x) (Z x) + S.η x (X x) * S.η x (Z x)) * S.η x (Y x) +
     (-inner ℝ (X x) (Y x) + S.η x (X x) * S.η x (Y x)) * S.η x (Z x)
@@ -128,7 +129,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- The second covariant derivative `(∇_X ∇_Y η) Z = X((∇_Y η) Z) - (∇_Y η)(∇_X Z)` of the
 contact `1`-form `η` with respect to the Levi-Civita connection `∇`. -/
-@[expose] def secondCovDerivEta (S : AlmostParacontactMetricStructure I M)
+@[expose, nolint defsWithUnderscore]
+def secondCovDerivEta (S : AlmostParacontactMetricStructure I M)
     (X Y Z : Π x : M, TangentSpace I x) (x : M) : ℝ :=
   mvfderiv I (fun y ↦ S.covDerivEta Y Z y) x (X x) -
     S.covDerivEta Y (fun y ↦ leviCivitaConnection I M Z y (X y)) x

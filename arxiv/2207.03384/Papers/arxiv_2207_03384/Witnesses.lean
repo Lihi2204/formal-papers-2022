@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ehud Aharoni, Moran Baruch, Pradip Bose,
    Alper Buyuktosunoglu, Nir Drucker, Subhankar Pal, Tomer Pelleg, Kanthi Sarpatwar, Hayim
    Shaul, Omri Soceanu, Roman Vaculin, "Efficient Pruning for Machine Learning Under Homomorphic
-   Encryption", arXiv:2207.03384, https://arxiv.org/abs/2207.03384, DOI:
+   Encryption", arXiv:2207.03384 (v1), https://arxiv.org/abs/2207.03384, DOI:
    https://doi.org/10.1007/978-3-031-51482-1_11. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,6 +20,9 @@ public import Papers.arxiv_2207_03384.Permutation
 public import Papers.arxiv_2207_03384.PruningAndExpansion
 public import Papers.arxiv_2207_03384.RandomPruning
 
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -28,7 +31,7 @@ import Mathlib.Tactic.NormNum
 Provides unconditional, non-degenerate intended-domain witnesses certifying joint satisfiability
 of every structure and headline theorem across `Papers.arxiv_2207_03384`, together with concrete
 benchmarks from *Efficient Pruning for Machine Learning Under Homomorphic Encryption*
-(`arXiv:2207.03384`, Aharoni et al., 2022):
+(`arXiv:2207.03384v1`, Aharoni et al., 2022):
 
 ## Main results
 
@@ -44,6 +47,9 @@ benchmarks from *Efficient Pruning for Machine Learning Under Homomorphic Encryp
   nonzero noise (`main.tex:295-309, 719`).
 - `p4e_vs_p3e_strict_witness`: concrete `4 × 4` mask showing strict zero-tile improvement from
   P3E to P4E (`threshold = 1`) and exact zero-tile preservation under `Expand` (`main.tex:659-677`).
+- `p2t_tileAligned_and_metrics_witness`: non-degenerate `4 × 4` tile-aligned mask instantiating
+  `expandMask_eq_self_of_isTileAligned` and concrete `2 × 2` tile witnessing strict P2T metric
+  separation `tileMinAbs < tileAvgAbs < tileMaxAbs` (`main.tex:433, 464-470`).
 - `randomPruning_bernoulli_witness`: concrete i.i.d. Bernoulli witness at `p = 9/10` showing exact
   expected zero-tile fractions `(9/10)^16` (`4 × 4`) vs. `(9/10)^64` (`8 × 8`) and strict decay
   (`main.tex:649-652`).
@@ -327,6 +333,80 @@ theorem p4e_vs_p3e_strict_witness :
   · rw [zeroMaskTileCount_expandMask, zeroMaskTileCount_prunePackMask_eq]
     simp_rw [tileMaskNnz_eq_card_filter]
     decide
+
+/-! ### P2T Tile-Aligned Mask & Tile Metric Witness (`main.tex:433, 464-470`) -/
+
+/-- Concrete `4 × 4` non-constant tile-aligned mask (`2 × 2` tiles: top two tiles `true`, bottom
+two tiles `false`). -/
+def sampleTileAlignedMask : Matrix (Fin 4) (Fin 4) Bool :=
+  Matrix.of fun r _ => r.val < 2
+
+/-- Entrywise formula for `sampleTileAlignedMask`. -/
+theorem sampleTileAlignedMask_apply (r c : Fin 4) :
+    sampleTileAlignedMask r c = decide (r.val < 2) := by
+  rfl
+
+/-- Concrete `2 × 2` real tile with entries `0, 2, 4, 6` and distinct P2T metrics `0 < 3 < 6`. -/
+noncomputable def sampleP2TTile : Matrix (Fin 2) (Fin 2) ℝ :=
+  Matrix.of fun r c => ((2 * (r.val * 2 + c.val) : ℕ) : ℝ)
+
+/-- Entrywise formula for `sampleP2TTile`. -/
+theorem sampleP2TTile_apply (r c : Fin 2) :
+    sampleP2TTile r c = ((2 * (r.val * 2 + c.val) : ℕ) : ℝ) := by
+  rfl
+
+/-- **Non-Degenerate P2T Tile-Aligned & Metrics Witness (`main.tex:433, 464-470`)**:
+Certifies simultaneously:
+1. `sampleTileAlignedMask` is non-constant (`true` at `(0, 0)` and `false` at `(2, 0)`), satisfies
+   `IsTileAlignedMask sampleTileAlignedMask 2 2`, and instantiates
+   `expandMask_eq_self_of_isTileAligned` to `expandMask sampleTileAlignedMask 2 2 ... =
+   sampleTileAlignedMask`;
+2. On `sampleP2TTile`, the P2T metrics satisfy `tileMinAbs = 0 < tileAvgAbs = 3 < tileMaxAbs = 6`.
+-/
+theorem p2t_tileAligned_and_metrics_witness :
+    sampleTileAlignedMask 0 0 = true ∧
+    sampleTileAlignedMask 2 0 = false ∧
+    IsTileAlignedMask sampleTileAlignedMask 2 2 ∧
+    expandMask sampleTileAlignedMask 2 2 (by omega) (by omega) = sampleTileAlignedMask ∧
+    tileMinAbs (by omega) (by omega) sampleP2TTile = 0 ∧
+    tileAvgAbs sampleP2TTile = 3 ∧
+    tileMaxAbs (by omega) (by omega) sampleP2TTile = 6 ∧
+    tileMinAbs (by omega) (by omega) sampleP2TTile < tileAvgAbs sampleP2TTile ∧
+    tileAvgAbs sampleP2TTile < tileMaxAbs (by omega) (by omega) sampleP2TTile := by
+  have haligned : IsTileAlignedMask sampleTileAlignedMask 2 2 := by
+    rw [isTileAlignedMask_iff]
+    intro bi bj r₁ r₂ c₁ c₂ hr₁ hc₁ hr₂ hc₂
+    simp only [sampleTileAlignedMask_apply]
+    fin_cases bi <;> fin_cases r₁ <;> fin_cases r₂ <;> decide +revert
+  have hmin : tileMinAbs (by omega) (by omega) sampleP2TTile = 0 := by
+    rw [tileMinAbs_eq]
+    apply le_antisymm
+    · refine le_trans (Finset.inf'_le (fun p : Fin 2 × Fin 2 => |sampleP2TTile p.1 p.2|)
+        (Finset.mem_univ ((0 : Fin 2), (0 : Fin 2)))) ?_
+      simp only [sampleP2TTile_apply]
+      norm_num
+    · apply Finset.le_inf'
+      intro p _
+      exact abs_nonneg _
+  have havg : tileAvgAbs sampleP2TTile = 3 := by
+    rw [tileAvgAbs_eq, Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_two]
+    simp only [sampleP2TTile_apply]
+    norm_num
+  have hmax : tileMaxAbs (by omega) (by omega) sampleP2TTile = 6 := by
+    rw [tileMaxAbs_eq]
+    apply le_antisymm
+    · apply Finset.sup'_le
+      intro p _
+      rcases p with ⟨r, c⟩
+      fin_cases r <;> fin_cases c <;> simp only [sampleP2TTile_apply] <;> norm_num
+    · refine le_trans ?_ (Finset.le_sup' (fun p : Fin 2 × Fin 2 => |sampleP2TTile p.1 p.2|)
+        (Finset.mem_univ ((1 : Fin 2), (1 : Fin 2))))
+      simp only [sampleP2TTile_apply]
+      norm_num
+  refine ⟨by simp only [sampleTileAlignedMask_apply]; decide,
+    by simp only [sampleTileAlignedMask_apply]; decide, haligned,
+    expandMask_eq_self_of_isTileAligned sampleTileAlignedMask (by omega) (by omega) haligned,
+    hmin, havg, hmax, ?_, ?_⟩ <;> linarith
 
 /-! ### Uniform Random Pruning Bernoulli Witness (`main.tex:649-652`) -/
 

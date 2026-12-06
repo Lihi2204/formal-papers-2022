@@ -106,7 +106,7 @@ theorem constrainedMercerSystem (n : ℕ) :
 /-- The finite-rank space `MercerSpace (constrainedMercerSystem n)` has `√2`-bounded kernel. -/
 theorem isKappaBoundedKernel_constrained (n : ℕ) :
     IsKappaBoundedKernel (MercerSpace (constrainedMercerSystem n)) (Real.sqrt 2) :=
-  (mercerRKHS_mercerSpace (constrainedMercerSystem n)).isKappaBoundedKernel_of_isEigenfunBounded
+  (mercerRKHSMercerSpace (constrainedMercerSystem n)).isKappaBoundedKernel_of_isEigenfunBounded
     isEigenfunBounded_lowerBoundEigenfun (Real.sqrt_pos.mpr zero_lt_two)
     (by rw [Real.sq_sqrt zero_le_two]; exact tsum_constrainedEigenval_le_two n)
 
@@ -151,7 +151,7 @@ theorem norm_constrainedHardFn_le {n : ℕ} (hn : 1 ≤ n) : ‖constrainedHardF
 /-- Mercer coordinates of `constrainedHardFn hn` equal `constrainedHardTheta`. -/
 @[simp]
 theorem mercerCoord_constrainedHardFn {n : ℕ} (hn : 1 ≤ n) :
-    mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) (constrainedHardFn hn) =
+    mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) (constrainedHardFn hn) =
       constrainedHardTheta :=
   (constrainedMercerSystem n).mercerCoord_mkFn _ _
 
@@ -166,7 +166,7 @@ theorem constrainedHardFn_apply {n : ℕ} (hn : 1 ≤ n) (x : ℕ → ℝ) :
 `MercerSpace (constrainedMercerSystem n)`. -/
 theorem mercerCoord_constrained_eq_zero_of_ge {n : ℕ}
     (f : MercerSpace (constrainedMercerSystem n)) {j : ℕ} (hj : n ≤ j) :
-    mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f j = 0 := by
+    mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f j = 0 := by
   have h0 : ¬ 0 < constrainedEigenval n j := by
     rw [constrainedEigenval_apply, ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hj)]
     exact lt_irrefl 0
@@ -176,9 +176,9 @@ theorem mercerCoord_constrained_eq_zero_of_ge {n : ℕ}
 theorem constrained_apply_eq_sum {n : ℕ} (f : MercerSpace (constrainedMercerSystem n))
     (x : ℕ → ℝ) :
     f x = ∑ j ∈ Finset.range n,
-      mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f j *
+      mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f j *
         lowerBoundEigenfun j x := by
-  rw [(mercerRKHS_mercerSpace (constrainedMercerSystem n)).apply_eq_tsum]
+  rw [(mercerRKHSMercerSpace (constrainedMercerSystem n)).apply_eq_tsum]
   refine tsum_eq_sum fun j hj ↦ ?_
   rw [Finset.mem_range, not_lt] at hj; rw [mercerCoord_constrained_eq_zero_of_ge f hj, zero_mul]
 
@@ -187,9 +187,9 @@ theorem constrained_apply_eq_sum {n : ℕ} (f : MercerSpace (constrainedMercerSy
 theorem l2ErrorSq_lowerBoundTarget_constrained {n : ℕ}
     (f₁ f₂ : MercerSpace (constrainedMercerSystem n)) :
     l2ErrorSq lowerBoundTarget f₁ f₂ = ∑ j ∈ Finset.range n,
-      (mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f₁ j -
-        mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f₂ j) ^ 2 := by
-  rw [(mercerRKHS_mercerSpace (constrainedMercerSystem n)).l2ErrorSq_eq_l2NormSqSeq,
+      (mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f₁ j -
+        mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f₂ j) ^ 2 := by
+  rw [(mercerRKHSMercerSpace (constrainedMercerSystem n)).l2ErrorSq_eq_l2NormSqSeq,
     RKHS.l2NormSqSeq_def]
   refine tsum_eq_sum fun j hj ↦ ?_
   rw [Finset.mem_range, not_lt] at hj
@@ -199,9 +199,9 @@ theorem l2ErrorSq_lowerBoundTarget_constrained {n : ℕ}
 /-- Finite-sum formula for squared RKHS norm on `MercerSpace (constrainedMercerSystem n)`. -/
 theorem norm_sq_constrained {n : ℕ} (f : MercerSpace (constrainedMercerSystem n)) :
     ‖f‖ ^ 2 = ∑ j ∈ Finset.range n,
-      (mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f j) ^ 2 /
+      (mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f j) ^ 2 /
         constrainedEigenval n j := by
-  rw [(mercerRKHS_mercerSpace (constrainedMercerSystem n)).norm_sq_eq_mercerNormSqSeq,
+  rw [(mercerRKHSMercerSpace (constrainedMercerSystem n)).norm_sq_eq_mercerNormSqSeq,
     RKHS.mercerNormSqSeq_def]
   refine tsum_eq_sum fun j hj ↦ ?_
   rw [Finset.mem_range, not_lt] at hj
@@ -238,7 +238,7 @@ def constrainedMkTheta (n : ℕ) (θ : Fin n → ℝ) : MercerSpace (constrained
 /-- Mercer coordinates of `constrainedMkTheta n θ`. -/
 @[simp]
 theorem mercerCoord_constrainedMkTheta (n : ℕ) (θ : Fin n → ℝ) (j : ℕ) :
-    mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n))
+    mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n))
       (constrainedMkTheta n θ) j = if h : j < n then θ ⟨j, h⟩ else 0 := by
   rw [constrainedMkTheta, MercerSystem.mercerCoord_mkFn]
 
@@ -444,12 +444,12 @@ theorem inner_covOp_constrainedSource {B : ℝ} (hB : 1 ≤ B) {n : ℕ}
     (f : MercerSpace (constrainedMercerSystem n)) :
     ⟪RKHS.covOp (MercerSpace (constrainedMercerSystem n)) (constrainedSource B) f, f⟫_ℝ =
       (1 / B) *
-          (mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f 0) ^ 2 +
+          (mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f 0) ^ 2 +
         ∑ j ∈ Finset.Ico 1 n,
-          (mercerCoord (mercerRKHS_mercerSpace (constrainedMercerSystem n)) f j) ^ 2 := by
+          (mercerCoord (mercerRKHSMercerSpace (constrainedMercerSystem n)) f j) ^ 2 := by
   have _ : IsProbabilityMeasure (constrainedSource B) := isProbabilityMeasure_constrainedSource hB
   let H := MercerSpace (constrainedMercerSystem n)
-  let hM := mercerRKHS_mercerSpace (constrainedMercerSystem n)
+  let hM := mercerRKHSMercerSpace (constrainedMercerSystem n)
   let θ := mercerCoord hM f
   have hint_cov := hM.integrable_rankOne_kerFun_of_isKappaBoundedKernel
     (P := constrainedSource B) (isKappaBoundedKernel_constrained n)

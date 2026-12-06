@@ -39,9 +39,9 @@ quadratic energy dissipation, fixed-point characterization, and padded inverse-s
 - `LLIState`, `lliInit`, `lliSubtensorStep`, `lliSweep`, `lliIter`, `lliOutput`,
   `lliIter_terminates`: `main.tex` Section 3.2, Algorithm 1.
 - `tcaOfScaling`, `mcaOfScaling`: `main.tex` Section 3.2,
-  Algorithm 2 and Eq. (206).
+  Algorithm 2 (`main.tex:184–202`) and Eq. (8) (`main.tex:205–207`).
 - `tcaOfScaling_eq_inv_scale_padded`: `main.tex` Section 3.3.2,
-  Eq. (298).
+  `main.tex:298` and Eq. (19) (`main.tex:300–302`).
 
 ## Source notes
 
@@ -72,6 +72,14 @@ noncomputable def lliInit {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ
   count := 0
   variance := 0
 
+theorem lliInit_def {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ) :
+    lliInit A k =
+      { logVals := fun i ↦ if i ∈ obsIndices A then Real.log (A i) else 0
+        logScale := fun _ ↦ 0
+        count := 0
+        variance := 0 } := by
+  rfl
+
 theorem lliInit_logVals_apply {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ)
     (i : (d : Fin D) → Fin (I d)) :
     (lliInit A k).logVals i = if i ∈ obsIndices A then Real.log (A i) else 0 := by
@@ -80,8 +88,7 @@ theorem lliInit_logVals_apply {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k :
 @[simp]
 theorem lliInit_logScale_apply {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ)
     (p : SubtensorIdx I k) :
-    (lliInit A k).logScale p = 0 := by
-  rfl
+    (lliInit A k).logScale p = 0 := by rfl
 
 /-- Mean-centering step `ρ_p = - |A^{obs}[p]|⁻¹ ∑_{i ∈ A^{obs}[p]} a[i]` on subtensor `p`. -/
 noncomputable def lliResidual {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
@@ -91,8 +98,8 @@ noncomputable def lliResidual {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
 theorem lliResidual_def {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
     (A : RTensor I) (p : SubtensorIdx I k) (st : LLIState I k) :
     lliResidual A p st =
-      -(∑ i ∈ subtensorObsIndices A p, st.logVals i) / ((subtensorObsIndices A p).card : ℝ) := by
-  rfl
+      -(∑ i ∈ subtensorObsIndices A p, st.logVals i) / ((subtensorObsIndices A p).card : ℝ) :=
+  by rfl
 
 /-- Single subtensor update step in Step 1 of Algorithm 1 (`LLI`). -/
 noncomputable def lliSubtensorStep {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
@@ -111,20 +118,17 @@ theorem lliSubtensorStep_logVals_apply {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
       by classical
          exact if i ∈ subtensorObsIndices A p then
            st.logVals i + lliResidual A p st
-         else st.logVals i := by
-  rfl
+         else st.logVals i := by rfl
 
 theorem lliSubtensorStep_logScale_apply {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
     (A : RTensor I) (p q : SubtensorIdx I k) (st : LLIState I k) :
     (lliSubtensorStep A p st).logScale q =
-      if q = p then st.logScale q + lliResidual A p st else st.logScale q := by
-  rfl
+      if q = p then st.logScale q + lliResidual A p st else st.logScale q := by rfl
 
 @[simp]
 theorem lliSubtensorStep_variance {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
     (A : RTensor I) (p : SubtensorIdx I k) (st : LLIState I k) :
-    (lliSubtensorStep A p st).variance = st.variance + (lliResidual A p st) ^ 2 := by
-  rfl
+    (lliSubtensorStep A p st).variance = st.variance + (lliResidual A p st) ^ 2 := by rfl
 
 /-- Log-affine consistency invariant `a[i] = log(A[i]) + ∑_{q : i ∈ A[q]} z[q]` on `A^{obs}`. -/
 def IsLogAffineState {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ)
@@ -134,8 +138,8 @@ def IsLogAffineState {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ)
 theorem isLogAffineState_def {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ)
     (st : LLIState I k) :
     IsLogAffineState A k st =
-      ∀ i ∈ obsIndices A, st.logVals i = logLatentShift st.logScale (fun j ↦ Real.log (A j)) i := by
-  rfl
+      ∀ i ∈ obsIndices A, st.logVals i = logLatentShift st.logScale (fun j ↦ Real.log (A j)) i :=
+  by rfl
 
 theorem isLogAffineState_lliInit {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ) :
     IsLogAffineState A k (lliInit A k) := by
@@ -250,17 +254,42 @@ noncomputable def lliSweep {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
   let st' := order.foldl (fun s p ↦ lliSubtensorStep A p s) { st with variance := 0 }
   { st' with count := st.count + 1 }
 
+theorem lliSweep_def {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
+    (A : RTensor I) (order : List (SubtensorIdx I k)) (st : LLIState I k) :
+    lliSweep A order st =
+      let st' := order.foldl (fun s p ↦ lliSubtensorStep A p s) { st with variance := 0 }
+      { st' with count := st.count + 1 } := by
+  rfl
+
 /-- `n` sweeps of Algorithm 1 (`LLI`) starting from `lliInit A k`. -/
 noncomputable def lliIter {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ)
     (order : List (SubtensorIdx I k)) : ℕ → LLIState I k
   | 0 => lliInit A k
   | n + 1 => lliSweep A order (lliIter A k order n)
 
+@[simp]
+theorem lliIter_zero {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ)
+    (order : List (SubtensorIdx I k)) :
+    lliIter A k order 0 = lliInit A k := by
+  rfl
+
+@[simp]
+theorem lliIter_succ {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ)
+    (order : List (SubtensorIdx I k)) (n : ℕ) :
+    lliIter A k order (n + 1) = lliSweep A order (lliIter A k order n) := by
+  rfl
+
 /-- Exponential output extraction `(A', Z_k)` of Algorithm 1 (`LLI`). -/
 noncomputable def lliOutput {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
     (A : RTensor I) (st : LLIState I k) : RTensor I × (SubtensorIdx I k → ℝ) :=
   (fun i ↦ if i ∈ obsIndices A then Real.exp (st.logVals i) else 0,
    fun p ↦ Real.exp (st.logScale p))
+
+theorem lliOutput_def {D : ℕ} {I : Fin D → ℕ} {k : ℕ}
+    (A : RTensor I) (st : LLIState I k) :
+    lliOutput A st =
+      (fun i ↦ if i ∈ obsIndices A then Real.exp (st.logVals i) else 0,
+       fun p ↦ Real.exp (st.logScale p)) := by rfl
 
 private theorem foldl_isLogAffineState {D : ℕ} {I : Fin D → ℕ} {A : RTensor I} {k : ℕ}
     (order : List (SubtensorIdx I k)) {st : LLIState I k} (h : IsLogAffineState A k st) :
@@ -478,15 +507,14 @@ noncomputable def tcaOfScaling {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k 
 theorem tcaOfScaling_def {D : ℕ} {I : Fin D → ℕ} (A : RTensor I) (k : ℕ)
     (Z : SubtensorIdx I k → ℝ) :
     tcaOfScaling A k Z =
-      fun i ↦ if i ∈ obsIndices A then A i else ∏ p ∈ containingSubtensors k i, (Z p)⁻¹ := by
-  rfl
+      fun i ↦ if i ∈ obsIndices A then A i else ∏ p ∈ containingSubtensors k i, (Z p)⁻¹ := by rfl
 
 @[simp]
 theorem tcaOfScaling_apply_of_mem_obsIndices {D : ℕ} {I : Fin D → ℕ}
     {A : RTensor I} {k : ℕ} (Z : SubtensorIdx I k → ℝ)
     {i : (d : Fin D) → Fin (I d)} (hi : i ∈ obsIndices A) :
     tcaOfScaling A k Z i = A i := by
-  simp [tcaOfScaling_def, hi]
+  rw [congrFun (tcaOfScaling_def A k Z) i]; simp [hi]
 
 @[simp]
 theorem tcaOfScaling_apply_of_mem_unobsIndices {D : ℕ} {I : Fin D → ℕ}
@@ -494,7 +522,7 @@ theorem tcaOfScaling_apply_of_mem_unobsIndices {D : ℕ} {I : Fin D → ℕ}
     {i : (d : Fin D) → Fin (I d)} (hi : i ∈ unobsIndices A) :
     tcaOfScaling A k Z i = ∏ p ∈ containingSubtensors k i, (Z p)⁻¹ := by
   have hnot : i ∉ obsIndices A := not_mem_obsIndices_iff_mem_unobsIndices.mpr hi
-  simp [tcaOfScaling_def, hnot]
+  rw [congrFun (tcaOfScaling_def A k Z) i]; simp [hnot]
 
 /-- Matrix completion `MCA(A) ≡ TCA(A, 1)` for `2`-dimensional tensors (`D = 2`). -/
 noncomputable def mcaOfScaling {I : Fin 2 → ℕ} (A : RTensor I)
@@ -503,11 +531,10 @@ noncomputable def mcaOfScaling {I : Fin 2 → ℕ} (A : RTensor I)
 
 theorem mcaOfScaling_def {I : Fin 2 → ℕ} (A : RTensor I)
     (Z : SubtensorIdx I 1 → ℝ) :
-    mcaOfScaling A Z = tcaOfScaling A 1 Z := by
-  rfl
+    mcaOfScaling A Z = tcaOfScaling A 1 Z := by rfl
 
-/-- Padded-unity identity from the proof of Unit Consistency (Eq. (298)): if `A'_{pad}` agrees
-with `Z_k *_k A` on `A^{obs}` and equals `1` on `A^{unobs}`, then
+/-- Padded-unity identity from the proof of Unit Consistency (`main.tex:298`, Eq. (19)): if
+`A'_{pad}` agrees with `Z_k *_k A` on `A^{obs}` and equals `1` on `A^{unobs}`, then
 `tcaOfScaling A k Z_k = Z_k^{(-1)} *_k A'_{pad}`. -/
 theorem tcaOfScaling_eq_inv_scale_padded {D : ℕ} {I : Fin D → ℕ}
     (A : RTensor I) (k : ℕ) {Z : SubtensorIdx I k → ℝ} (hZ : ∀ p, Z p ≠ 0) :

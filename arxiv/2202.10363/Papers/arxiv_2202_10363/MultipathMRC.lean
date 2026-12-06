@@ -723,7 +723,8 @@ theorem serviceProb_mrc_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {L
 
 /-! ### Augmented NLOS characteristic function and Appendix C erratum witness -/
 
-/-- Point-antenna LOS interference characteristic function factor `Ψ_LOS(ω)` for height `h`. -/
+/-- Point-antenna LOS interference characteristic function factor `Ψ_LOS(ω)` for nonzero height
+`h` (`h > 0` in `Content/CF.tex:154`). -/
 def psiPointLOS (lam α b h βbar ω : ℝ) : ℂ :=
   Complex.exp
     (-((Real.pi * lam / cAlpha α * |ω| ^ α * |βbar| ^ (2 * α) : ℝ) : ℂ) *
@@ -1077,121 +1078,108 @@ theorem tendsto_psiAugmented2_zero_right {lam α h d βbar : ℝ}
   exact hlim.congr' hev.symm
 
 /-- As `ω → 0⁺`, the point-antenna LOS characteristic function `psiPointLOS` converges to `1`
-for every height `h : ℝ`. -/
+for every nonzero height `h ≠ 0` (`CF.tex:154` assumes `h > 0`). -/
 theorem tendsto_psiPointLOS_zero_right {lam α h βbar : ℝ}
-    (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < βbar) :
+    (hα0 : 0 < α) (hα1 : α < 1) (hh : h ≠ 0) (hβ : 0 < βbar) :
     Tendsto (psiPointLOS lam α α⁻¹ h βbar) (𝓝[>] 0) (𝓝 1) := by
-  by_cases hh : h = 0
-  · subst hh
-    have hev : psiPointLOS lam α α⁻¹ 0 βbar =ᶠ[𝓝[>] (0 : ℝ)] fun _ ↦ (1 : ℂ) := by
-      filter_upwards [self_mem_nhdsWithin] with ω _
-      rw [psiPointLOS_def]
-      have hb0 : α⁻¹ ≠ 0 := inv_ne_zero hα0.ne'
-      have hzero_base : ((0 : ℝ) ^ 2) ^ α⁻¹ = 0 := by
-        rw [sq, mul_zero, Real.zero_rpow hb0]
-      rw [hzero_base]
-      have hdiv0 : (-Complex.I * ((|ω| : ℝ) : ℂ) * ((βbar ^ 2 : ℝ) : ℂ) / ((0 : ℝ) : ℂ)) = 0 := by
-        simp
-      rw [hdiv0, regularizedLowerGamma_def, Complex.zero_cpow (neg_ne_zero.mpr
-        (Complex.ofReal_ne_zero.mpr hα0.ne'))]
-      simp
-    exact tendsto_const_nhds.congr' hev.symm
-  · have hh_pos : 0 < h ^ 2 := sq_pos_of_ne_zero hh
-    set κ : ℝ := βbar ^ 2 / (h ^ 2) ^ α⁻¹
-    have hκ_pos : 0 < κ := div_pos (sq_pos_of_pos hβ) (Real.rpow_pos_of_pos hh_pos _)
-    let g : ℝ → ℂ := fun ω ↦
-      Complex.exp
-        (-((Real.pi * lam * h ^ 2 * Real.Gamma (1 - α) : ℝ) : ℂ) *
-            Complex.tricomiIncompleteGamma (-α) (-Complex.I * (ω : ℂ) * (κ : ℂ)) +
-          ((Real.pi * lam * h ^ 2 : ℝ) : ℂ))
-    have hg_cont : Continuous g := by
-      refine Complex.continuous_exp.comp ((continuous_const.mul ?_).add continuous_const)
-      exact (Complex.differentiable_tricomiIncompleteGamma (-α)).continuous.comp
-        ((continuous_const.mul Complex.continuous_ofReal).mul continuous_const)
-    have hg_zero : g 0 = 1 := by
-      simp only [g, Complex.ofReal_zero, mul_zero, zero_mul,
-        Complex.tricomiIncompleteGamma_zero_right]
-      have hsub : (-α : ℂ) + 1 = ((1 - α : ℝ) : ℂ) := by push_cast; ring
-      rw [hsub, Complex.Gamma_ofReal]
-      have hgam_ne : (Real.Gamma (1 - α) : ℂ) ≠ 0 :=
-        Complex.ofReal_ne_zero.mpr (Real.Gamma_pos_of_pos (sub_pos.mpr hα1)).ne'
-      have hzero : -((Real.pi * lam * h ^ 2 * Real.Gamma (1 - α) : ℝ) : ℂ) *
-          ((Real.Gamma (1 - α) : ℝ) : ℂ)⁻¹ + ((Real.pi * lam * h ^ 2 : ℝ) : ℂ) = 0 := by
-        push_cast
-        field_simp
-        ring
-      rw [hzero, Complex.exp_zero]
-    have hev : psiPointLOS lam α α⁻¹ h βbar =ᶠ[𝓝[>] (0 : ℝ)] g := by
-      filter_upwards [self_mem_nhdsWithin] with ω hω
-      have hω_pos : 0 < ω := hω
-      rw [psiPointLOS_def]
-      have h_abs_ω : |ω| = ω := abs_of_pos hω_pos
-      have h_abs_β : |βbar| = βbar := abs_of_pos hβ
-      have harg : -Complex.I * ((|ω| : ℝ) : ℂ) * ((βbar ^ 2 : ℝ) : ℂ) /
-          (((h ^ 2) ^ α⁻¹ : ℝ) : ℂ) = -Complex.I * (ω : ℂ) * (κ : ℂ) := by
-        rw [h_abs_ω]
-        push_cast [κ]
-        ring
-      rw [harg, h_abs_ω, h_abs_β]
-      have hred := rpow_mul_regularizedLowerGamma_mul_tan hκ_pos hω_pos hα0 hα1
-      have hκ_pow : κ ^ (-α) = βbar ^ (-2 * α) * h ^ 2 := by
-        rw [show κ = βbar ^ 2 / (h ^ 2) ^ α⁻¹ from rfl,
-          Real.div_rpow (sq_nonneg βbar) (Real.rpow_nonneg hh_pos.le _),
-          ← Real.rpow_natCast βbar 2, ← Real.rpow_mul hβ.le, ← Real.rpow_mul hh_pos.le,
-          show ((2 : ℕ) : ℝ) * -α = -2 * α by ring,
-          show α⁻¹ * -α = -1 by rw [mul_neg, inv_mul_cancel₀ hα0.ne'],
-          Real.rpow_neg_one, div_inv_eq_mul]
-      have hcoeff :
-          -((Real.pi * lam / cAlpha α * (βbar ^ (2 * α)) : ℝ) : ℂ) *
-              ((κ ^ (-α) / Real.cos (Real.pi * α / 2) : ℝ) : ℂ) =
-            -((Real.pi * lam * h ^ 2 * Real.Gamma (1 - α) : ℝ) : ℂ) := by
-        have hβ_cancel : βbar ^ (2 * α) * βbar ^ (-2 * α) = 1 := by
-          rw [← Real.rpow_add hβ, show 2 * α + -2 * α = 0 by ring, Real.rpow_zero]
-        have hc_eq : (cAlpha α)⁻¹ = Real.Gamma (1 - α) * Real.cos (Real.pi * α / 2) := by
-          rw [cAlpha_def, inv_inv]
-        have hcos_ne : Real.cos (Real.pi * α / 2) ≠ 0 := by
-          refine (Real.cos_pos_of_mem_Ioo ⟨?_, ?_⟩).ne'
-          · nlinarith [Real.pi_pos]
-          · nlinarith [Real.pi_pos]
-        rw [neg_mul, ← Complex.ofReal_mul, ← Complex.ofReal_neg, ← Complex.ofReal_neg]
-        congr 1
-        rw [hκ_pow]
-        calc
-          -(Real.pi * lam / cAlpha α * βbar ^ (2 * α) *
-              (βbar ^ (-2 * α) * h ^ 2 / Real.cos (Real.pi * α / 2)))
-              = -(Real.pi * lam * (cAlpha α)⁻¹ * (βbar ^ (2 * α) * βbar ^ (-2 * α)) * h ^ 2 /
-                  Real.cos (Real.pi * α / 2)) := by ring
-          _ = -(Real.pi * lam * h ^ 2 * Real.Gamma (1 - α)) := by
-                rw [hβ_cancel, hc_eq]
-                field_simp
-      have hexp_eq :
-          -((Real.pi * lam / cAlpha α * ω ^ α * βbar ^ (2 * α) : ℝ) : ℂ) *
-              regularizedLowerGamma (-α) (-Complex.I * (ω : ℂ) * (κ : ℂ)) *
-              (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) +
-            ((Real.pi * lam * h ^ 2 : ℝ) : ℂ) =
-          -((Real.pi * lam * h ^ 2 * Real.Gamma (1 - α) : ℝ) : ℂ) *
-              Complex.tricomiIncompleteGamma (-α) (-Complex.I * (ω : ℂ) * (κ : ℂ)) +
-            ((Real.pi * lam * h ^ 2 : ℝ) : ℂ) := by
-        have hsplit : -((Real.pi * lam / cAlpha α * ω ^ α * βbar ^ (2 * α) : ℝ) : ℂ) *
+  have hh_pos : 0 < h ^ 2 := sq_pos_of_ne_zero hh
+  set κ : ℝ := βbar ^ 2 / (h ^ 2) ^ α⁻¹
+  have hκ_pos : 0 < κ := div_pos (sq_pos_of_pos hβ) (Real.rpow_pos_of_pos hh_pos _)
+  let g : ℝ → ℂ := fun ω ↦
+    Complex.exp
+      (-((Real.pi * lam * h ^ 2 * Real.Gamma (1 - α) : ℝ) : ℂ) *
+          Complex.tricomiIncompleteGamma (-α) (-Complex.I * (ω : ℂ) * (κ : ℂ)) +
+        ((Real.pi * lam * h ^ 2 : ℝ) : ℂ))
+  have hg_cont : Continuous g := by
+    refine Complex.continuous_exp.comp ((continuous_const.mul ?_).add continuous_const)
+    exact (Complex.differentiable_tricomiIncompleteGamma (-α)).continuous.comp
+      ((continuous_const.mul Complex.continuous_ofReal).mul continuous_const)
+  have hg_zero : g 0 = 1 := by
+    simp only [g, Complex.ofReal_zero, mul_zero, zero_mul,
+      Complex.tricomiIncompleteGamma_zero_right]
+    have hsub : (-α : ℂ) + 1 = ((1 - α : ℝ) : ℂ) := by push_cast; ring
+    rw [hsub, Complex.Gamma_ofReal]
+    have hgam_ne : (Real.Gamma (1 - α) : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Real.Gamma_pos_of_pos (sub_pos.mpr hα1)).ne'
+    have hzero : -((Real.pi * lam * h ^ 2 * Real.Gamma (1 - α) : ℝ) : ℂ) *
+        ((Real.Gamma (1 - α) : ℝ) : ℂ)⁻¹ + ((Real.pi * lam * h ^ 2 : ℝ) : ℂ) = 0 := by
+      push_cast
+      field_simp
+      ring
+    rw [hzero, Complex.exp_zero]
+  have hev : psiPointLOS lam α α⁻¹ h βbar =ᶠ[𝓝[>] (0 : ℝ)] g := by
+    filter_upwards [self_mem_nhdsWithin] with ω hω
+    have hω_pos : 0 < ω := hω
+    rw [psiPointLOS_def]
+    have h_abs_ω : |ω| = ω := abs_of_pos hω_pos
+    have h_abs_β : |βbar| = βbar := abs_of_pos hβ
+    have harg : -Complex.I * ((|ω| : ℝ) : ℂ) * ((βbar ^ 2 : ℝ) : ℂ) /
+        (((h ^ 2) ^ α⁻¹ : ℝ) : ℂ) = -Complex.I * (ω : ℂ) * (κ : ℂ) := by
+      rw [h_abs_ω]
+      push_cast [κ]
+      ring
+    rw [harg, h_abs_ω, h_abs_β]
+    have hred := rpow_mul_regularizedLowerGamma_mul_tan hκ_pos hω_pos hα0 hα1
+    have hκ_pow : κ ^ (-α) = βbar ^ (-2 * α) * h ^ 2 := by
+      rw [show κ = βbar ^ 2 / (h ^ 2) ^ α⁻¹ from rfl,
+        Real.div_rpow (sq_nonneg βbar) (Real.rpow_nonneg hh_pos.le _),
+        ← Real.rpow_natCast βbar 2, ← Real.rpow_mul hβ.le, ← Real.rpow_mul hh_pos.le,
+        show ((2 : ℕ) : ℝ) * -α = -2 * α by ring,
+        show α⁻¹ * -α = -1 by rw [mul_neg, inv_mul_cancel₀ hα0.ne'],
+        Real.rpow_neg_one, div_inv_eq_mul]
+    have hcoeff :
+        -((Real.pi * lam / cAlpha α * (βbar ^ (2 * α)) : ℝ) : ℂ) *
+            ((κ ^ (-α) / Real.cos (Real.pi * α / 2) : ℝ) : ℂ) =
+          -((Real.pi * lam * h ^ 2 * Real.Gamma (1 - α) : ℝ) : ℂ) := by
+      have hβ_cancel : βbar ^ (2 * α) * βbar ^ (-2 * α) = 1 := by
+        rw [← Real.rpow_add hβ, show 2 * α + -2 * α = 0 by ring, Real.rpow_zero]
+      have hc_eq : (cAlpha α)⁻¹ = Real.Gamma (1 - α) * Real.cos (Real.pi * α / 2) := by
+        rw [cAlpha_def, inv_inv]
+      have hcos_ne : Real.cos (Real.pi * α / 2) ≠ 0 := by
+        refine (Real.cos_pos_of_mem_Ioo ⟨?_, ?_⟩).ne'
+        · nlinarith [Real.pi_pos]
+        · nlinarith [Real.pi_pos]
+      rw [neg_mul, ← Complex.ofReal_mul, ← Complex.ofReal_neg, ← Complex.ofReal_neg]
+      congr 1
+      rw [hκ_pow]
+      calc
+        -(Real.pi * lam / cAlpha α * βbar ^ (2 * α) *
+            (βbar ^ (-2 * α) * h ^ 2 / Real.cos (Real.pi * α / 2)))
+            = -(Real.pi * lam * (cAlpha α)⁻¹ * (βbar ^ (2 * α) * βbar ^ (-2 * α)) * h ^ 2 /
+                Real.cos (Real.pi * α / 2)) := by ring
+        _ = -(Real.pi * lam * h ^ 2 * Real.Gamma (1 - α)) := by
+              rw [hβ_cancel, hc_eq]
+              field_simp
+    have hexp_eq :
+        -((Real.pi * lam / cAlpha α * ω ^ α * βbar ^ (2 * α) : ℝ) : ℂ) *
             regularizedLowerGamma (-α) (-Complex.I * (ω : ℂ) * (κ : ℂ)) *
-            (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) =
-            -((Real.pi * lam / cAlpha α * βbar ^ (2 * α) : ℝ) : ℂ) *
-              (((ω ^ α : ℝ) : ℂ) *
-                regularizedLowerGamma (-α) (-Complex.I * (ω : ℂ) * (κ : ℂ)) *
-                (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ))) := by
-          push_cast
-          ring
-        rw [hsplit, hred, ← mul_assoc, hcoeff]
-      rw [hexp_eq]
-    have hlim : Tendsto g (𝓝[>] (0 : ℝ)) (𝓝 1) := by
-      simpa [hg_zero] using
-        (hg_cont.continuousAt (x := (0 : ℝ))).tendsto.mono_left nhdsWithin_le_nhds
-    exact hlim.congr' hev.symm
+            (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) +
+          ((Real.pi * lam * h ^ 2 : ℝ) : ℂ) =
+        -((Real.pi * lam * h ^ 2 * Real.Gamma (1 - α) : ℝ) : ℂ) *
+            Complex.tricomiIncompleteGamma (-α) (-Complex.I * (ω : ℂ) * (κ : ℂ)) +
+          ((Real.pi * lam * h ^ 2 : ℝ) : ℂ) := by
+      have hsplit : -((Real.pi * lam / cAlpha α * ω ^ α * βbar ^ (2 * α) : ℝ) : ℂ) *
+          regularizedLowerGamma (-α) (-Complex.I * (ω : ℂ) * (κ : ℂ)) *
+          (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ)) =
+          -((Real.pi * lam / cAlpha α * βbar ^ (2 * α) : ℝ) : ℂ) *
+            (((ω ^ α : ℝ) : ℂ) *
+              regularizedLowerGamma (-α) (-Complex.I * (ω : ℂ) * (κ : ℂ)) *
+              (1 - Complex.I * (Real.sign ω : ℂ) * (Real.tan (Real.pi * α / 2) : ℂ))) := by
+        push_cast
+        ring
+      rw [hsplit, hred, ← mul_assoc, hcoeff]
+    rw [hexp_eq]
+  have hlim : Tendsto g (𝓝[>] (0 : ℝ)) (𝓝 1) := by
+    simpa [hg_zero] using
+      (hg_cont.continuousAt (x := (0 : ℝ))).tendsto.mono_left nhdsWithin_le_nhds
+  exact hlim.congr' hev.symm
 
-/-- For `0 < α < 1`, `0 < lam`, `0 < d`, `0 < βbar`, and `2 ≤ L`, the augmented NLOS formula
-`psiAugmented L lam α α⁻¹ h d βbar ω` exceeds `1` in modulus for sufficiently small `ω > 0`. -/
+/-- For `0 < α < 1`, `0 < lam`, `h ≠ 0`, `0 < d`, `0 < βbar`, and `2 ≤ L`, the augmented NLOS
+formula `psiAugmented L lam α α⁻¹ h d βbar ω` exceeds `1` in modulus for sufficiently small
+`ω > 0`. -/
 theorem erratum_append3_limit_gt_one {L : ℕ} {lam α h d βbar : ℝ}
-    (hL : 2 ≤ L) (hα0 : 0 < α) (hα1 : α < 1) (hlam : 0 < lam) (hd : 0 < d) (hβ : 0 < βbar) :
+    (hL : 2 ≤ L) (hα0 : 0 < α) (hα1 : α < 1) (hlam : 0 < lam) (hh : h ≠ 0)
+    (hd : 0 < d) (hβ : 0 < βbar) :
     ∃ ω > 0, 1 < ‖psiAugmented L lam α α⁻¹ h d βbar ω‖ := by
   let E : ℝ := Real.pi * lam * d * Real.sqrt (h ^ 2 + d ^ 2) *
     (2 + βbar ^ α * cAlpha (α / 2) / cAlpha α)
@@ -1203,7 +1191,7 @@ theorem erratum_append3_limit_gt_one {L : ℕ} {lam α h d βbar : ℝ}
     positivity
   have ht1 := tendsto_psiAugmented1_zero_right (lam := lam) (h := h) hα0 hα1 hd hβ
   have ht2 := tendsto_psiAugmented2_zero_right (lam := lam) (h := h) hα0 hα1 hd hβ
-  have htp := tendsto_psiPointLOS_zero_right (lam := lam) (h := h) hα0 hα1 hβ
+  have htp := tendsto_psiPointLOS_zero_right (lam := lam) (h := h) hα0 hα1 hh hβ
   have ht_nlos : Tendsto (psiNLOS lam α α⁻¹ h d βbar) (𝓝[>] 0) (𝓝 (Complex.exp (E : ℂ))) := by
     have hmul : Tendsto (fun ω ↦ psiAugmented1 lam α α⁻¹ h d βbar ω *
         psiAugmented2 lam α α⁻¹ h d βbar ω) (𝓝[>] 0)
@@ -1230,13 +1218,14 @@ theorem erratum_append3_limit_gt_one {L : ℕ} {lam α h d βbar : ℝ}
   exact ⟨ω, hω_pos, hω_gt⟩
 
 /-- No probability measure on `ℝ` has `psiAugmented L lam α α⁻¹ h d βbar` as its characteristic
-function when `2 ≤ L`, `0 < α < 1`, `0 < lam`, `0 < d`, and `0 < βbar`. -/
+function when `2 ≤ L`, `0 < α < 1`, `0 < lam`, `h ≠ 0`, `0 < d`, and `0 < βbar`. -/
 theorem erratum_append3_not_charFun {L : ℕ} {lam α h d βbar : ℝ}
-    (hL : 2 ≤ L) (hα0 : 0 < α) (hα1 : α < 1) (hlam : 0 < lam) (hd : 0 < d) (hβ : 0 < βbar) :
+    (hL : 2 ≤ L) (hα0 : 0 < α) (hα1 : α < 1) (hlam : 0 < lam) (hh : h ≠ 0)
+    (hd : 0 < d) (hβ : 0 < βbar) :
     ¬ ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧
       ∀ ω, MeasureTheory.charFun μ ω = psiAugmented L lam α α⁻¹ h d βbar ω := by
   rintro ⟨μ, hμ, hcf⟩
-  obtain ⟨ω, _, hgt⟩ := erratum_append3_limit_gt_one hL hα0 hα1 hlam hd hβ
+  obtain ⟨ω, _, hgt⟩ := erratum_append3_limit_gt_one hL hα0 hα1 hlam hh hd hβ
   have hle := MeasureTheory.norm_charFun_le_one (μ := μ) ω
   rw [hcf ω] at hle
   exact not_lt_of_ge hle hgt

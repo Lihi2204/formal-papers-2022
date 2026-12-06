@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Daniel Abreu, "Local maxima of white
-   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721,
+   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721v1,
    https://arxiv.org/abs/2210.06721, DOI: https://doi.org/10.1007/s00041-022-09979-7. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,25 +28,25 @@ This module formalizes infinite-series proper complex Gaussian laws over `whiteN
 independent-sum closure for centered proper complex Gaussian vectors, and exact Bargmann–Fock
 reproducing-kernel and derivative covariance identities for the Gaussian Entire Function and its
 Chern-raised fields in Luis Daniel Abreu, *Local maxima of white noise spectrograms and Gaussian
-Entire Functions* (`arXiv:2210.06721`), under standard Lean axioms.
+Entire Functions* (`arXiv:2210.06721v1`), under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2210.06721».seriesCov`, `Papers.«arxiv-2210.06721».posSemidef_seriesCov`,
-  `Papers.«arxiv-2210.06721».hasLaw_add_of_indep_properComplexGaussian`,
-  `Papers.«arxiv-2210.06721».hasLaw_tsum_properComplexGaussian`,
-  `Papers.«arxiv-2210.06721».hasLaw_tsum_properComplexGaussian_of_rapidDecay`: infinite-series
+* `Papers.arxiv_2210_06721.seriesCov`, `Papers.arxiv_2210_06721.posSemidef_seriesCov`,
+  `Papers.arxiv_2210_06721.hasLaw_add_of_indep_properComplexGaussian`,
+  `Papers.arxiv_2210_06721.hasLaw_tsum_properComplexGaussian`,
+  `Papers.arxiv_2210_06721.hasLaw_tsum_properComplexGaussian_of_rapidDecay`: infinite-series
   proper complex Gaussian law and independent-sum closure.
-* `Papers.«arxiv-2210.06721».fockCoef0`, `Papers.«arxiv-2210.06721».fockCoef1`,
-  `Papers.«arxiv-2210.06721».fockCoef2`, `Papers.«arxiv-2210.06721».holDerivCoef1`,
-  `Papers.«arxiv-2210.06721».holDerivCoef2`: Bargmann–Fock basis and holomorphic derivative
+* `Papers.arxiv_2210_06721.fockCoef0`, `Papers.arxiv_2210_06721.fockCoef1`,
+  `Papers.arxiv_2210_06721.fockCoef2`, `Papers.arxiv_2210_06721.holDerivCoef1`,
+  `Papers.arxiv_2210_06721.holDerivCoef2`: Bargmann–Fock basis and holomorphic derivative
   coefficients with rapid decay and exact covariance identities.
 
 ## Source correspondence
 
-* Section 2.2 and Section 3 (`21136FIN.tex:440-530`): Bargmann–Fock reproducing kernels and
-  holomorphic derivative covariances.
-* Section 4 (`21136FIN.tex:640-760`): Chern-raised Bargmann–Fock orthogonality and variance
+* Section 2.2 and Section 3 (`21136FIN.tex:313-370, 512-535`): Bargmann–Fock reproducing kernels
+  and holomorphic derivative covariances.
+* Section 4 (`21136FIN.tex:690-1075`): Chern-raised Bargmann–Fock orthogonality and variance
   identities.
 -/
 

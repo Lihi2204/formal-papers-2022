@@ -21,7 +21,9 @@ import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
@@ -62,7 +64,7 @@ Anchored to `TWC_final.tex` (`arXiv:2206.07276v1`, Section II):
   `zfEqualizedSignal_eq`, `zfNoiseCovariance_eq`, `streamSinr`, `invCovDiag_pos_of_posDef`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,23 +79,25 @@ section SteeringVectors
 
 /-- BS uniform linear array steering vector `a(φ) ∈ ℂ^{N_t × 1}` with entry
 `exp(-j · 2π · k · (d / λ) · sin φ)` (`TWC_final.tex` Eq. 2). -/
+@[nolint defsWithUnderscore]
 def bsSteeringVec (N_t : ℕ) (d lam phi : ℝ) : Matrix (Fin N_t) (Fin 1) ℂ :=
   Matrix.of fun k _ ↦
     Complex.exp (-Complex.I * (2 * Real.pi * (k.1 : ℂ) * (d / lam) * Real.sin phi))
 
 lemma bsSteeringVec_def (N_t : ℕ) (d lam phi : ℝ) :
     bsSteeringVec N_t d lam phi = Matrix.of fun k _ ↦
-      Complex.exp (-Complex.I * (2 * Real.pi * (k.1 : ℂ) * (d / lam) * Real.sin phi)) :=
+      Complex.exp (-Complex.I * (2 * Real.pi * (k.1 : ℂ) * (d / lam) * Real.sin phi)) := by
   rfl
 
 @[simp, grind =]
 lemma bsSteeringVec_apply (N_t : ℕ) (d lam phi : ℝ) (k : Fin N_t) (j : Fin 1) :
     bsSteeringVec N_t d lam phi k j =
-      Complex.exp (-Complex.I * (2 * Real.pi * (k.1 : ℂ) * (d / lam) * Real.sin phi)) :=
+      Complex.exp (-Complex.I * (2 * Real.pi * (k.1 : ℂ) * (d / lam) * Real.sin phi)) := by
   rfl
 
 /-- IRS column-direction steering vector `b_{N_y}(φ_e, φ_a) ∈ ℂ^{N_y × 1}` with entry
 `exp(-j · 2π · n_y · (d / λ) · sin φ_e · sin φ_a)` (`TWC_final.tex` Eq. 3). -/
+@[nolint defsWithUnderscore]
 def irsColSteeringVec (N_y : ℕ) (d lam phi_e phi_a : ℝ) : Matrix (Fin N_y) (Fin 1) ℂ :=
   Matrix.of fun n_y _ ↦
     Complex.exp (-Complex.I *
@@ -102,35 +106,37 @@ def irsColSteeringVec (N_y : ℕ) (d lam phi_e phi_a : ℝ) : Matrix (Fin N_y) (
 lemma irsColSteeringVec_def (N_y : ℕ) (d lam phi_e phi_a : ℝ) :
     irsColSteeringVec N_y d lam phi_e phi_a = Matrix.of fun n_y _ ↦
       Complex.exp (-Complex.I *
-        (2 * Real.pi * (n_y.1 : ℂ) * (d / lam) * Real.sin phi_e * Real.sin phi_a)) :=
+        (2 * Real.pi * (n_y.1 : ℂ) * (d / lam) * Real.sin phi_e * Real.sin phi_a)) := by
   rfl
 
 @[simp, grind =]
 lemma irsColSteeringVec_apply (N_y : ℕ) (d lam phi_e phi_a : ℝ) (n_y : Fin N_y) (j : Fin 1) :
     irsColSteeringVec N_y d lam phi_e phi_a n_y j =
       Complex.exp (-Complex.I *
-        (2 * Real.pi * (n_y.1 : ℂ) * (d / lam) * Real.sin phi_e * Real.sin phi_a)) :=
+        (2 * Real.pi * (n_y.1 : ℂ) * (d / lam) * Real.sin phi_e * Real.sin phi_a)) := by
   rfl
 
 /-- IRS row-direction steering vector `b_{N_x}(φ_e) ∈ ℂ^{N_x × 1}` with entry
 `exp(-j · 2π · n_x · (d / λ) · cos φ_e)` (`TWC_final.tex` Eq. 3). -/
+@[nolint defsWithUnderscore]
 def irsRowSteeringVec (N_x : ℕ) (d lam phi_e : ℝ) : Matrix (Fin N_x) (Fin 1) ℂ :=
   Matrix.of fun n_x _ ↦
     Complex.exp (-Complex.I * (2 * Real.pi * (n_x.1 : ℂ) * (d / lam) * Real.cos phi_e))
 
 lemma irsRowSteeringVec_def (N_x : ℕ) (d lam phi_e : ℝ) :
     irsRowSteeringVec N_x d lam phi_e = Matrix.of fun n_x _ ↦
-      Complex.exp (-Complex.I * (2 * Real.pi * (n_x.1 : ℂ) * (d / lam) * Real.cos phi_e)) :=
+      Complex.exp (-Complex.I * (2 * Real.pi * (n_x.1 : ℂ) * (d / lam) * Real.cos phi_e)) := by
   rfl
 
 @[simp, grind =]
 lemma irsRowSteeringVec_apply (N_x : ℕ) (d lam phi_e : ℝ) (n_x : Fin N_x) (j : Fin 1) :
     irsRowSteeringVec N_x d lam phi_e n_x j =
-      Complex.exp (-Complex.I * (2 * Real.pi * (n_x.1 : ℂ) * (d / lam) * Real.cos phi_e)) :=
+      Complex.exp (-Complex.I * (2 * Real.pi * (n_x.1 : ℂ) * (d / lam) * Real.cos phi_e)) := by
   rfl
 
 /-- IRS uniform square planar array (USPA) steering vector `b(φ_e, φ_a) ∈ ℂ^{(N_y × N_x) × 1}`
 (`TWC_final.tex` Eq. 3). -/
+@[nolint defsWithUnderscore]
 def irsUspaSteeringVec (N_y N_x : ℕ) (d lam phi_e phi_a : ℝ) :
     Matrix (Fin N_y × Fin N_x) (Fin 1) ℂ :=
   Matrix.of fun p _ ↦
@@ -142,7 +148,7 @@ lemma irsUspaSteeringVec_def (N_y N_x : ℕ) (d lam phi_e phi_a : ℝ) :
     irsUspaSteeringVec N_y N_x d lam phi_e phi_a = Matrix.of fun p _ ↦
       Complex.exp (-Complex.I * (2 * Real.pi * (d / lam) *
         ((p.1.1 : ℂ) * Real.sin phi_e * Real.sin phi_a +
-          (p.2.1 : ℂ) * Real.cos phi_e))) :=
+          (p.2.1 : ℂ) * Real.cos phi_e))) := by
   rfl
 
 @[simp, grind =]
@@ -151,7 +157,7 @@ lemma irsUspaSteeringVec_apply (N_y N_x : ℕ) (d lam phi_e phi_a : ℝ)
     irsUspaSteeringVec N_y N_x d lam phi_e phi_a p j =
       Complex.exp (-Complex.I * (2 * Real.pi * (d / lam) *
         ((p.1.1 : ℂ) * Real.sin phi_e * Real.sin phi_a +
-          (p.2.1 : ℂ) * Real.cos phi_e))) :=
+          (p.2.1 : ℂ) * Real.cos phi_e))) := by
   rfl
 
 /-- Kronecker product factorization `b(φ_e, φ_a) = b_{N_y}(φ_e, φ_a) ⊗ b_{N_x}(φ_e)` of the
@@ -211,6 +217,7 @@ theorem irsUspaSteeringVec_conjTranspose_mul_self (N_y N_x : ℕ) (d lam phi_e p
 
 /-- Rank-one line-of-sight BS-IRS channel `G = √L_br · a(φ) · b(φ_e, φ_a)ᴴ`
 (`TWC_final.tex` Eq. 1). -/
+@[nolint defsWithUnderscore]
 def bsIrsLoSChannel (N_t N_y N_x : ℕ) (L_br d lam phi phi_e phi_a : ℝ) :
     Matrix (Fin N_t) (Fin N_y × Fin N_x) ℂ :=
   (Real.sqrt L_br : ℂ) •
@@ -219,7 +226,7 @@ def bsIrsLoSChannel (N_t N_y N_x : ℕ) (L_br d lam phi phi_e phi_a : ℝ) :
 lemma bsIrsLoSChannel_def (N_t N_y N_x : ℕ) (L_br d lam phi phi_e phi_a : ℝ) :
     bsIrsLoSChannel N_t N_y N_x L_br d lam phi phi_e phi_a =
       (Real.sqrt L_br : ℂ) •
-        (bsSteeringVec N_t d lam phi * (irsUspaSteeringVec N_y N_x d lam phi_e phi_a)ᴴ) :=
+        (bsSteeringVec N_t d lam phi * (irsUspaSteeringVec N_y N_x d lam phi_e phi_a)ᴴ) := by
   rfl
 
 /-- Gram matrix of the rank-one BS-IRS channel `G * Gᴴ = L_br · (N_y * N_x) · a(φ) a(φ)ᴴ`
@@ -263,11 +270,12 @@ end SteeringVectors
 section TemporalChannelModel
 
 /-- Jakes' temporal correlation coefficient `ρ = J₀(2π f̄_d)` (`TWC_final.tex` Eq. 6). -/
+@[nolint defsWithUnderscore]
 def jakesCorrelation (f_d_norm : ℝ) : ℝ :=
   Real.besselJ 0 (2 * Real.pi * f_d_norm)
 
 lemma jakesCorrelation_def (f_d_norm : ℝ) :
-    jakesCorrelation f_d_norm = Real.besselJ 0 (2 * Real.pi * f_d_norm) :=
+    jakesCorrelation f_d_norm = Real.besselJ 0 (2 * Real.pi * f_d_norm) := by
   rfl
 
 /-- At zero normalized Doppler frequency `f̄_d = 0`, Jakes' correlation equals `1`
@@ -277,6 +285,7 @@ theorem jakesCorrelation_zero : jakesCorrelation 0 = 1 := by
   simp [jakesCorrelation_def, Real.besselJ_zero]
 
 /-- Rician fading channel `H = √L · (κ · H̄ + √(1 - κ²) · H̃)` (`TWC_final.tex` Eqs. 4–5). -/
+@[nolint defsWithUnderscore]
 def ricianChannel {ι₁ ι₂ : Type*} (L kappa : ℝ) (H_los H_nlos : Matrix ι₁ ι₂ ℂ) :
     Matrix ι₁ ι₂ ℂ :=
   (Real.sqrt L : ℂ) •
@@ -285,16 +294,17 @@ def ricianChannel {ι₁ ι₂ : Type*} (L kappa : ℝ) (H_los H_nlos : Matrix �
 lemma ricianChannel_def {ι₁ ι₂ : Type*} (L kappa : ℝ) (H_los H_nlos : Matrix ι₁ ι₂ ℂ) :
     ricianChannel L kappa H_los H_nlos =
       (Real.sqrt L : ℂ) •
-        ((kappa : ℂ) • H_los + (Real.sqrt (1 - kappa ^ 2) : ℂ) • H_nlos) :=
+        ((kappa : ℂ) • H_los + (Real.sqrt (1 - kappa ^ 2) : ℂ) • H_nlos) := by
   rfl
 
 /-- First-order autoregressive temporal update `H̃[t] = ρ · H̃[t-1] + E[t]`
 (`TWC_final.tex` Eq. 6). -/
+@[nolint defsWithUnderscore]
 def arChannelStep {ι₁ ι₂ : Type*} (rho : ℝ) (H_prev E : Matrix ι₁ ι₂ ℂ) : Matrix ι₁ ι₂ ℂ :=
   (rho : ℂ) • H_prev + E
 
 lemma arChannelStep_def {ι₁ ι₂ : Type*} (rho : ℝ) (H_prev E : Matrix ι₁ ι₂ ℂ) :
-    arChannelStep rho H_prev E = (rho : ℂ) • H_prev + E :=
+    arChannelStep rho H_prev E = (rho : ℂ) • H_prev + E := by
   rfl
 
 /-- Variance conservation under combined channel aging and estimation error:
@@ -310,12 +320,13 @@ end TemporalChannelModel
 section ZfDetectionAndSinr
 
 /-- Diagonal unit-modulus IRS reflection matrix `Θ = diag(exp(j θ))` (`TWC_final.tex` Eq. 7). -/
+@[nolint defsWithUnderscore]
 def irsReflectionMatrix {N : Type*} [DecidableEq N] (theta : N → ℝ) : Matrix N N ℂ :=
   Matrix.diagonal fun n ↦ Complex.exp (Complex.I * (theta n : ℂ))
 
 lemma irsReflectionMatrix_def {N : Type*} [DecidableEq N] (theta : N → ℝ) :
     irsReflectionMatrix theta =
-      Matrix.diagonal fun n ↦ Complex.exp (Complex.I * (theta n : ℂ)) :=
+      Matrix.diagonal fun n ↦ Complex.exp (Complex.I * (theta n : ℂ)) := by
   rfl
 
 @[simp, grind =]
@@ -357,6 +368,7 @@ theorem irsReflectionMatrix_conjTranspose_mul_self {N : Type*} [Fintype N] [Deci
   simp
 
 /-- Effective BS-to-UE channel `Ȟ = H_d + G * Θ * H_r ∈ ℂ^{N_t × N_r}` (`TWC_final.tex` Eq. 7). -/
+@[nolint defsWithUnderscore]
 def effectiveChannel {N_t N N_r : Type*} [Fintype N]
     (H_d : Matrix N_t N_r ℂ) (G : Matrix N_t N ℂ) (Theta : Matrix N N ℂ)
     (H_r : Matrix N N_r ℂ) : Matrix N_t N_r ℂ :=
@@ -365,46 +377,51 @@ def effectiveChannel {N_t N N_r : Type*} [Fintype N]
 lemma effectiveChannel_def {N_t N N_r : Type*} [Fintype N]
     (H_d : Matrix N_t N_r ℂ) (G : Matrix N_t N ℂ) (Theta : Matrix N N ℂ)
     (H_r : Matrix N N_r ℂ) :
-    effectiveChannel H_d G Theta H_r = H_d + G * Theta * H_r :=
+    effectiveChannel H_d G Theta H_r = H_d + G * Theta * H_r := by
   rfl
 
 /-- Equivalent end-to-end channel `H̲[t] = V[t-1]ᴴ * Ȟ[t] ∈ ℂ^{M × N_r}`
 (`TWC_final.tex` Eq. 8). -/
+@[nolint defsWithUnderscore]
 def equivalentChannel {N_t M N_r : Type*} [Fintype N_t]
     (V : Matrix N_t M ℂ) (H_eff : Matrix N_t N_r ℂ) : Matrix M N_r ℂ :=
   Vᴴ * H_eff
 
 lemma equivalentChannel_def {N_t M N_r : Type*} [Fintype N_t]
     (V : Matrix N_t M ℂ) (H_eff : Matrix N_t N_r ℂ) :
-    equivalentChannel V H_eff = Vᴴ * H_eff :=
+    equivalentChannel V H_eff = Vᴴ * H_eff := by
   rfl
 
 /-- Equivalent channel Gram matrix `Φ[t] = H̲[t] * H̲[t]ᴴ ∈ ℂ^{M × M}` (`TWC_final.tex` Eq. 12). -/
+@[nolint defsWithUnderscore]
 def equivalentCovMatrix {M N_r : Type*} [Fintype N_r] (H_eq : Matrix M N_r ℂ) : Matrix M M ℂ :=
   H_eq * H_eqᴴ
 
 lemma equivalentCovMatrix_def {M N_r : Type*} [Fintype N_r] (H_eq : Matrix M N_r ℂ) :
-    equivalentCovMatrix H_eq = H_eq * H_eqᴴ :=
+    equivalentCovMatrix H_eq = H_eq * H_eqᴴ := by
   rfl
 
 theorem equivalentCovMatrix_isHermitian {M N_r : Type*} [Fintype N_r] (H_eq : Matrix M N_r ℂ) :
-    (equivalentCovMatrix H_eq).IsHermitian :=
-  Matrix.isHermitian_mul_conjTranspose_self H_eq
+    (equivalentCovMatrix H_eq).IsHermitian := by
+  rw [equivalentCovMatrix_def]
+  exact Matrix.isHermitian_mul_conjTranspose_self H_eq
 
-theorem equivalentCovMatrix_posSemidef {M N_r : Type*} [Finite M] [Fintype N_r]
+theorem equivalentCovMatrix_posSemidef {M N_r : Type*} [Fintype N_r]
     (H_eq : Matrix M N_r ℂ) :
-    (equivalentCovMatrix H_eq).PosSemidef :=
-  Matrix.posSemidef_self_mul_conjTranspose H_eq
+    (equivalentCovMatrix H_eq).PosSemidef := by
+  rw [equivalentCovMatrix_def]
+  exact Matrix.posSemidef_self_mul_conjTranspose H_eq
 
 /-- Zero-forcing (ZF) detection matrix `W_r[t] = (H̲[t] * H̲[t]ᴴ)⁻¹ * H̲[t] ∈ ℂ^{M × N_r}`
 (`TWC_final.tex` Eq. 8). -/
+@[nolint defsWithUnderscore]
 def zfDetectorMatrix {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (H_eq : Matrix M N_r ℂ) : Matrix M N_r ℂ :=
   (equivalentCovMatrix H_eq)⁻¹ * H_eq
 
 lemma zfDetectorMatrix_def {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (H_eq : Matrix M N_r ℂ) :
-    zfDetectorMatrix H_eq = (equivalentCovMatrix H_eq)⁻¹ * H_eq :=
+    zfDetectorMatrix H_eq = (equivalentCovMatrix H_eq)⁻¹ * H_eq := by
   rfl
 
 /-- Inter-stream interference cancellation: when `Φ = H̲ H̲ᴴ` is invertible, `W_r * H̲ᴴ = I_M`
@@ -455,24 +472,26 @@ theorem zfNoiseCovariance_eq {M N_r : Type*} [Fintype M] [Fintype N_r]
 
 /-- Inverse covariance diagonal factor `f_m(θ)[t] = [(H̲ H̲ᴴ)⁻¹]_{(m,m)}.re`
 (`TWC_final.tex` Eq. 12). -/
+@[nolint defsWithUnderscore]
 def invCovDiag {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (H_eq : Matrix M N_r ℂ) (m : M) : ℝ :=
   ((equivalentCovMatrix H_eq)⁻¹ m m).re
 
 lemma invCovDiag_def {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (H_eq : Matrix M N_r ℂ) (m : M) :
-    invCovDiag H_eq m = ((equivalentCovMatrix H_eq)⁻¹ m m).re :=
+    invCovDiag H_eq m = ((equivalentCovMatrix H_eq)⁻¹ m m).re := by
   rfl
 
 /-- Signal-to-interference-plus-noise ratio (SINR) of the `m`-th data stream
 `γ_m = P_m / (σ_n² · [(H̲ H̲ᴴ)⁻¹]_{(m,m)}.re)` (`TWC_final.tex` Eqs. 10, 12). -/
+@[nolint defsWithUnderscore]
 def streamSinr {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (P : M → ℝ) (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) (m : M) : ℝ :=
   P m / (sigmaSq * invCovDiag H_eq m)
 
 lemma streamSinr_def {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (P : M → ℝ) (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) (m : M) :
-    streamSinr P sigmaSq H_eq m = P m / (sigmaSq * invCovDiag H_eq m) :=
+    streamSinr P sigmaSq H_eq m = P m / (sigmaSq * invCovDiag H_eq m) := by
   rfl
 
 /-- When `H̲ H̲ᴴ` is positive definite, `invCovDiag H_eq m` is strictly positive for every stream
@@ -484,6 +503,46 @@ theorem invCovDiag_pos_of_posDef {M N_r : Type*} [Fintype M] [Fintype N_r] [Deci
   have hdiag := hInvPos.diag_pos (i := m)
   rw [Complex.pos_iff] at hdiag
   exact hdiag.1
+
+/-- Counterexample showing why `TWC_final.tex` Eqs. (7) and (9) apply `W_r` rather than `W_rᴴ`
+on the left: even in the square case `M = N_r = 2` (where `W_rᴴ * H̲ᴴ` is well-typed), for
+`H̲ = !![1, 1; 0, 1]`, `Φ = H̲ * H̲ᴴ` is invertible and `W_r * H̲ᴴ = 1`, whereas
+`W_rᴴ * H̲ᴴ ≠ 1`. -/
+theorem zfCombiner_conjTranspose_counterexample :
+    let H_eq : Matrix (Fin 2) (Fin 2) ℂ := !![(1 : ℂ), 1; 0, 1]
+    IsUnit (equivalentCovMatrix H_eq).det ∧
+      zfDetectorMatrix H_eq * H_eqᴴ = 1 ∧
+      (zfDetectorMatrix H_eq)ᴴ * H_eqᴴ ≠ 1 := by
+  intro H_eq
+  have hPhi_eq : equivalentCovMatrix H_eq = !![(2 : ℂ), 1; 1, 1] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [H_eq, equivalentCovMatrix_def, Matrix.mul_apply, Fin.sum_univ_two]
+    norm_num
+  have hdet : (equivalentCovMatrix H_eq).det = 1 := by
+    rw [hPhi_eq, Matrix.det_fin_two]
+    norm_num
+  have hunit : IsUnit (equivalentCovMatrix H_eq).det := by
+    rw [hdet]
+    exact isUnit_one
+  have hcancel : zfDetectorMatrix H_eq * H_eqᴴ = 1 :=
+    zfDetectorMatrix_mul_conjTranspose_eq_one hunit
+  have hinv_eq : (equivalentCovMatrix H_eq)⁻¹ = !![(1 : ℂ), -1; -1, 2] := by
+    rw [Matrix.inv_def, hdet, Ring.inverse_one, one_smul, hPhi_eq, Matrix.adjugate_fin_two]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  have hWr : zfDetectorMatrix H_eq = !![(1 : ℂ), 0; -1, 1] := by
+    rw [zfDetectorMatrix_def, hinv_eq]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [H_eq, Matrix.mul_apply, Fin.sum_univ_two]
+    norm_num
+  have hne : (zfDetectorMatrix H_eq)ᴴ * H_eqᴴ ≠ 1 := by
+    intro h
+    have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ M 0 0) h
+    rw [hWr] at h00
+    simp [H_eq, Matrix.mul_apply, Fin.sum_univ_two] at h00
+  exact ⟨hunit, hcancel, hne⟩
 
 end ZfDetectionAndSinr
 

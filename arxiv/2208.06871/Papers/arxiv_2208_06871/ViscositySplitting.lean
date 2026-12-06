@@ -66,19 +66,19 @@ Hilbert spaces under standard Lean axioms in Izuchukwu, Reich, Shehu, and Taiwo
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`,
-lines 615–754):
-- `\label{lem2V}` (lines 630–681, boundedness of iterates for `\label{AL1V}`):
+Anchored to `IRST.tex` (`arXiv:2208.06871v4`, lines 615–754):
+- Lemma 5.2 (`IRST.tex:630-681`, boundedness of iterates for Algorithm 5.1):
   `isBounded_range_viscosityFRBSeq`.
-- `\label{THM1V}` (lines 685–721, strong convergence to $\widehat{w} = P_{(S + T)^{-1}(0)}
-  U \widehat{w}$ for `\label{AL1V}`):
+- Theorem 5.3 (`IRST.tex:685-721`, strong convergence to $\widehat{w} = P_{(S + T)^{-1}(0)}
+  U \widehat{w}$ for Algorithm 5.1):
   `tendsto_viscosityFRBSeq`, `tendsto_viscosityFRBSeq_of_fixedPt`.
-- `\label{THM2V}` (lines 739–740, boundedness and strong convergence to $\widehat{w} =
-  P_{(S + T)^{-1}(0)} U \widehat{w}$ for `\label{AL2V}`):
+- Theorem 5.5 (`IRST.tex:739-740`, boundedness and strong convergence to $\widehat{w} =
+  P_{(S + T)^{-1}(0)} U \widehat{w}$ for Algorithm 5.4):
   `isBounded_range_inertialViscosityFRBSeq`, `tendsto_inertialViscosityFRBSeq`,
   `tendsto_inertialViscosityFRBSeq_of_fixedPt`.
-- Remark 5.6 (lines 745–747, variable-inertial viscosity FRB boundedness and strong convergence)
-  and Remark 5.7 (lines 750–752, strong convergence without strong monotonicity of $S$ or $T$):
+- Remark 5.6 (`IRST.tex:745-747`, variable-inertial viscosity FRB boundedness and strong
+  convergence) and Remark 5.7 (`IRST.tex:750-752`, strong convergence without strong monotonicity of
+  $S$ or $T$):
   `isBounded_range_varInertialViscosityFRBSeq`, `tendsto_varInertialViscosityFRBSeq`,
   `tendsto_varInertialViscosityFRBSeq_of_fixedPt`.
 

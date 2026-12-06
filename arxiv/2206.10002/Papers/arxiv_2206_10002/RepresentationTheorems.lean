@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Aydin, Nazim I. Mahmudov, "The
-   $\mu$-neutral fractional multi-delayed differential equations", arXiv:2206.10002,
+   $\mu$-neutral fractional multi-delayed differential equations", arXiv:2206.10002v1,
    https://arxiv.org/abs/2206.10002. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,8 +16,7 @@ public import Papers.arxiv_2206_10002.FullRepresentation
 # Inhomogeneous Variation-of-Constants Theorem (Section 2.2, Theorem 7)
 
 Proves the Volterra integral identity, trajectory continuity on $[-r, T]$, and repaired
-**Theorem 7** (`\label{thmessential}`, `arXiv:2206.10002v1`,
-`main.tex`, lines 345–401)
+**Theorem 7** (`arXiv:2206.10002v1`, `main.tex`, lines 345–401)
 for the zero-history inhomogeneous $\mu$-Volterra solution operator `inhomNeutralSol` on any
 strictly increasing affine scale $\mu(t) = c t + c_0$ ($c > 0$):
 
@@ -1221,7 +1220,7 @@ theorem continuousOn_inhomNeutralSol {α T Mh : ℝ} {μ : ℝ → ℝ} {d : ℕ
     have hTN : T ≤ (N : ℝ) * δ := ((div_lt_iff₀ hδ_pos).mp hN).le
     simpa [min_eq_left hTN] using hind N
 
-/-- **Theorem 7** (`\label{thmessential}`, `main.tex:345-351`, repaired): on any strictly
+/-- **Theorem 7** (`main.tex:345-351`, repaired): on any strictly
 increasing affine scale $\mu(t) = c t + c_0$ ($c > 0$) and for any continuous forcing $g$ on
 $[0, T]$, the zero-history $\mu$-Volterra integral trajectory `inhomNeutralSol A B F r μ α g` is
 an exact solution of the inhomogeneous linear $\mu$-neutral fractional multi-delayed system with

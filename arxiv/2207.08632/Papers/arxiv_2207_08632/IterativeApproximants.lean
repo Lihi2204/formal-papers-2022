@@ -36,21 +36,20 @@ integral recurrences from Jonas Berx, *Convergence acceleration for the BLUES fu
 
 ## Source correspondence
 
-`BLUES_convergence.tex` Section 4: `\label{eq:ramos_VIM_mann}` (`vimMannSeq`),
-`\label{eq:ramos_VIM_ishikawa}` (`vimIshikawaSeq`, repaired sign; `vimIshikawaLiteralSeq`,
-literal sign), `\label{eq:ramos_VIM_PicKras}` (`vimHybridSeq`), `\label{eq:ramos_BLUES_mann}`
-(`bluesMannSeq`), `\label{eq:ramos_BLUES_ishikawa}` (`bluesIshikawaSeq`), and
-`\label{eq:ramos_BLUES_PicKras}` (`bluesHybridSeq`).
+`BLUES_convergence.tex` Section 4: Eq. (12) (`vimMannSeq`, `BLUES_convergence.tex:218`), Eq. (15)
+(`vimIshikawaSeq`, repaired sign; `vimIshikawaLiteralSeq`, literal sign, `:237--243`), Eq. (18)
+(`vimHybridSeq`, `:251--257`), Eq. (20) (`bluesMannSeq`, `:280`), Eq. (22) (`bluesIshikawaSeq`,
+`:297`), and Eq. (25) (`bluesHybridSeq`, `:315`).
 
 ## Source notes
 
-* In `\label{subsec:other_procedures_ramos}`, `\label{eq:ramos_VIM_ishikawa}` prints
+* In Section 4 (`BLUES_convergence.tex:241`), Eq. (15) prints
   $+\alpha_n \int_0^t \mathrm{d}s\,(\cdots)$ instead of $-\alpha_n \int_0^t \mathrm{d}s\,(\cdots)$
-  in the second update equation, breaking the $\beta_n = 0$ reduction to
-  `\label{eq:ramos_VIM_mann}` (proved in `Papers.arxiv_2207_08632.IterativeReductions`).
+  in the second update equation, breaking the $\beta_n = 0$ reduction to Eq. (12)
+  (`BLUES_convergence.tex:218`, proved in `Papers.arxiv_2207_08632.IterativeReductions`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,7 +60,7 @@ open Filter MeasureTheory Set
 /-! ### 1. Concrete PDE Integral Recurrences -/
 
 /-- Concrete Mann VIM integral recurrence sequence. -/
-def vimMannSeq (a : ℝ) (α : ℕ → ℝ) : ℕ → ℝ → ℝ → ℝ
+@[expose] def vimMannSeq (a : ℝ) (α : ℕ → ℝ) : ℕ → ℝ → ℝ → ℝ
   | 0 => vimInit
   | n + 1 => fun x t ↦
       vimMannSeq a α n x t - α n * ∫ s in (0 : ℝ)..t, nonlinearPDEOp a (vimMannSeq a α n) x s
@@ -83,7 +82,7 @@ theorem vimMannSeq_def (a : ℝ) (α : ℕ → ℝ) :
   induction n with | zero => rfl | succ _ ih => ext x t; simp only [vimMannSeq_succ, ih]
 
 /-- Concrete Ishikawa VIM integral recurrence sequence (repaired sign). -/
-def vimIshikawaSeq (a : ℝ) (α β : ℕ → ℝ) : ℕ → ℝ → ℝ → ℝ
+@[expose] def vimIshikawaSeq (a : ℝ) (α β : ℕ → ℝ) : ℕ → ℝ → ℝ → ℝ
   | 0 => vimInit
   | n + 1 => fun x t ↦
       let v := fun y r ↦ vimIshikawaSeq a α β n y r -
@@ -92,7 +91,7 @@ def vimIshikawaSeq (a : ℝ) (α β : ℕ → ℝ) : ℕ → ℝ → ℝ → ℝ
         α n * ∫ s in (0 : ℝ)..t, nonlinearPDEOp a v x s
 
 /-- Intermediate predictor for `vimIshikawaSeq`. -/
-def vimIshikawaMid (a : ℝ) (α β : ℕ → ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
+@[expose] def vimIshikawaMid (a : ℝ) (α β : ℕ → ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
   vimIshikawaSeq a α β n x t -
     β n * ∫ s in (0 : ℝ)..t, nonlinearPDEOp a (vimIshikawaSeq a α β n) x s
 
@@ -126,7 +125,7 @@ theorem vimIshikawaSeq_def (a : ℝ) (α β : ℕ → ℝ) :
   | succ _ ih => ext x t; simp only [vimIshikawaSeq_succ, vimIshikawaMid_def, ih]
 
 /-- Literal printed Ishikawa VIM integral recurrence sequence (`+` sign on outer integral). -/
-def vimIshikawaLiteralSeq (a : ℝ) (α β : ℕ → ℝ) : ℕ → ℝ → ℝ → ℝ
+@[expose] def vimIshikawaLiteralSeq (a : ℝ) (α β : ℕ → ℝ) : ℕ → ℝ → ℝ → ℝ
   | 0 => vimInit
   | n + 1 => fun x t ↦
       let v := fun y r ↦ vimIshikawaLiteralSeq a α β n y r -
@@ -135,7 +134,7 @@ def vimIshikawaLiteralSeq (a : ℝ) (α β : ℕ → ℝ) : ℕ → ℝ → ℝ 
         α n * ∫ s in (0 : ℝ)..t, nonlinearPDEOp a v x s
 
 /-- Intermediate predictor for `vimIshikawaLiteralSeq`. -/
-def vimIshikawaLiteralMid (a : ℝ) (α β : ℕ → ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
+@[expose] def vimIshikawaLiteralMid (a : ℝ) (α β : ℕ → ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
   vimIshikawaLiteralSeq a α β n x t -
     β n * ∫ s in (0 : ℝ)..t, nonlinearPDEOp a (vimIshikawaLiteralSeq a α β n) x s
 
@@ -169,7 +168,7 @@ theorem vimIshikawaLiteralSeq_def (a : ℝ) (α β : ℕ → ℝ) :
     ext x t; simp only [vimIshikawaLiteralSeq_succ, vimIshikawaLiteralMid_def, ih]
 
 /-- Concrete Hybrid Picard--Krasnoselskii VIM integral recurrence sequence. -/
-def vimHybridSeq (a lam : ℝ) : ℕ → ℝ → ℝ → ℝ
+@[expose] def vimHybridSeq (a lam : ℝ) : ℕ → ℝ → ℝ → ℝ
   | 0 => vimInit
   | n + 1 => fun x t ↦
       let v := fun y r ↦ vimHybridSeq a lam n y r -
@@ -177,7 +176,7 @@ def vimHybridSeq (a lam : ℝ) : ℕ → ℝ → ℝ → ℝ
       v x t - ∫ s in (0 : ℝ)..t, nonlinearPDEOp a v x s
 
 /-- Intermediate predictor for `vimHybridSeq`. -/
-def vimHybridMid (a lam : ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
+@[expose] def vimHybridMid (a lam : ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
   vimHybridSeq a lam n x t - lam * ∫ s in (0 : ℝ)..t, nonlinearPDEOp a (vimHybridSeq a lam n) x s
 
 /-- Function-level defining formula for `vimHybridMid`. -/
@@ -209,7 +208,7 @@ theorem vimHybridSeq_def (a lam : ℝ) :
     ext x t; simp only [vimHybridSeq_succ, vimHybridMid_def, ih]
 
 /-- Concrete Mann BLUES integral recurrence sequence. -/
-def bluesMannSeq (a : ℝ) (α : ℕ → ℝ) : ℕ → ℝ → ℝ → ℝ
+@[expose] def bluesMannSeq (a : ℝ) (α : ℕ → ℝ) : ℕ → ℝ → ℝ → ℝ
   | 0 => bluesInit a
   | n + 1 => fun x t ↦
       (1 - α n) * bluesMannSeq a α n x t + α n * bluesInit a x t +
@@ -235,7 +234,7 @@ theorem bluesMannSeq_def (a : ℝ) (α : ℕ → ℝ) :
   induction n with | zero => rfl | succ _ ih => ext x t; simp only [bluesMannSeq_succ, ih]
 
 /-- Concrete Ishikawa BLUES integral recurrence sequence. -/
-def bluesIshikawaSeq (a : ℝ) (α β : ℕ → ℝ) : ℕ → ℝ → ℝ → ℝ
+@[expose] def bluesIshikawaSeq (a : ℝ) (α β : ℕ → ℝ) : ℕ → ℝ → ℝ → ℝ
   | 0 => bluesInit a
   | n + 1 => fun x t ↦
       let v := fun y r ↦ (1 - β n) * bluesIshikawaSeq a α β n y r + β n * bluesInit a y r +
@@ -245,7 +244,7 @@ def bluesIshikawaSeq (a : ℝ) (α β : ℕ → ℝ) : ℕ → ℝ → ℝ → �
         α n * ∫ s in (0 : ℝ)..t, bluesGreen a (t - s) * residualPDEOp v x s
 
 /-- Intermediate predictor for `bluesIshikawaSeq`. -/
-def bluesIshikawaMid (a : ℝ) (α β : ℕ → ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
+@[expose] def bluesIshikawaMid (a : ℝ) (α β : ℕ → ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
   (1 - β n) * bluesIshikawaSeq a α β n x t + β n * bluesInit a x t +
     β n * ∫ s in (0 : ℝ)..t,
       bluesGreen a (t - s) * residualPDEOp (bluesIshikawaSeq a α β n) x s
@@ -287,7 +286,7 @@ theorem bluesIshikawaSeq_def (a : ℝ) (α β : ℕ → ℝ) :
     ext x t; simp only [bluesIshikawaSeq_succ, bluesIshikawaMid_def, ih]
 
 /-- Concrete Hybrid Picard--Krasnoselskii BLUES integral recurrence sequence. -/
-def bluesHybridSeq (a lam : ℝ) : ℕ → ℝ → ℝ → ℝ
+@[expose] def bluesHybridSeq (a lam : ℝ) : ℕ → ℝ → ℝ → ℝ
   | 0 => bluesInit a
   | n + 1 => fun x t ↦
       let v := fun y r ↦ (1 - lam) * bluesHybridSeq a lam n y r + lam * bluesInit a y r +
@@ -296,7 +295,7 @@ def bluesHybridSeq (a lam : ℝ) : ℕ → ℝ → ℝ → ℝ
       bluesInit a x t + ∫ s in (0 : ℝ)..t, bluesGreen a (t - s) * residualPDEOp v x s
 
 /-- Intermediate predictor for `bluesHybridSeq`. -/
-def bluesHybridMid (a lam : ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
+@[expose] def bluesHybridMid (a lam : ℝ) (n : ℕ) (x t : ℝ) : ℝ :=
   (1 - lam) * bluesHybridSeq a lam n x t + lam * bluesInit a x t +
     lam * ∫ s in (0 : ℝ)..t,
       bluesGreen a (t - s) * residualPDEOp (bluesHybridSeq a lam n) x s

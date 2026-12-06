@@ -69,7 +69,7 @@ properties from Sections 1–2 of Veronica Phan, *"Quasiperfect graph"* (`arXiv:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_14894
 
@@ -99,6 +99,7 @@ admits both:
   in at least one maximum clique, such that `G.induce (PI : Set V)ᶜ` is quasiperfect; and
 - a clique `PK` intersecting every maximum independent set of `G` and having each vertex contained
   in at least one maximum independent set, such that `G.induce (PK : Set V)ᶜ` is quasiperfect. -/
+@[nolint defsWithUnderscore]
 def IsQuasiperfect {V : Type*} [Finite V] (G : SimpleGraph V) : Prop :=
   let _ := Classical.propDecidable (IsEmpty V)
   if _ : IsEmpty V then True
@@ -121,6 +122,7 @@ decreasing_by
 /-- A finite subset `PI` of vertices of a finite simple graph `G` is a prime independent set if
 `PI` is an independent set, `PI` intersects every maximum clique of `G`, and each vertex of `PI` is
 contained in at least one maximum clique of `G`. -/
+@[expose, nolint defsWithUnderscore]
 def IsPrimeIndepSet {V : Type*} [Finite V] (G : SimpleGraph V) (PI : Finset V) : Prop :=
   G.IsIndepSet (PI : Set V) ∧
   (∀ C : Finset V, G.IsMaximumClique C → ∃ v ∈ PI, v ∈ C) ∧
@@ -146,6 +148,7 @@ theorem isPrimeIndepSet_iff {V : Type*} [Finite V] (G : SimpleGraph V) (PI : Fin
 /-- A finite subset `PK` of vertices of a finite simple graph `G` is a prime clique if `PK` is a
 clique, `PK` intersects every maximum independent set of `G`, and each vertex of `PK` is contained
 in at least one maximum independent set of `G`. -/
+@[expose, nolint defsWithUnderscore]
 def IsPrimeClique {V : Type*} [Finite V] (G : SimpleGraph V) (PK : Finset V) : Prop :=
   G.IsClique (PK : Set V) ∧
   (∀ I : Finset V, G.IsMaximumIndepSet I → ∃ v ∈ PK, v ∈ I) ∧

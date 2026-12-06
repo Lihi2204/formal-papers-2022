@@ -35,26 +35,26 @@ Acceleration for Solving Multilinear Systems* (`arXiv:2211.10857`).
   preservation, and both weighted and Euclidean $\ell_2$ linear convergence.
 - `euclideanClosedBall`: closed Euclidean $2$-norm ball around $\mathbf{x}^*$ used to evaluate
   the unadapted statements of Section 4 (`anderson.tex`, lines 182, 297).
-- `erratum_lemmaMap_euclidean_counterexample`: counterexample to Lemma `\ref{map}` (i)–(ii)
+- `erratum_lemmaMap_euclidean_counterexample`: counterexample to Lemma 4.4 (i)–(ii)
   (`anderson.tex`, lines 354–358) in the Euclidean $2$-norm.
 - `erratum_lemain_upper_euclidean_counterexample`,
-  `erratum_lemain_lower_and_taylor_counterexample`: counterexamples to Lemma `\ref{lemain}`
+  `erratum_lemain_lower_and_taylor_counterexample`: counterexamples to Lemma 4.6
   (`anderson.tex`, lines 434–440) when quantified globally over $\mathbf{x} \in \mathbb{R}_{++}^n$.
 - `erratum_thmAdd0_ball_not_subset_subsolutionCone`, `erratum_thmAdd0_y_not_in_ball`,
   `erratum_thmAdd0_e3_quantifier_order`, `erratum_thmAdd0_e3_concrete_counterexample`:
-  counterexamples to Theorem `\ref{add0}` (`anderson.tex`, lines 454 and 463).
+  counterexamples to Theorem 4.7 (`anderson.tex`, lines 454 and 463).
 
 ## Source correspondence
 
-- Section 5 Example `\label{ex4}` + Sections 3–4 pipeline
+- Section 5 Example 5.3 + Sections 3–4 pipeline
   (`anderson.tex`, lines 234–580, 635–637):
   `example4_gs_full_pipeline_witness`.
-- Lemma `\label{map}` (i)–(ii), Lemma `\label{lemain}`, and Theorem `\label{add0}`
+- Lemma 4.4 (i)–(ii), Lemma 4.6, and Theorem 4.7
   discrepancies (`anderson.tex`, lines 182, 354–358, 434–440, 454, 463):
   `erratum_*` (see `README.md#formalization-notes` for full narrative analysis).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_10857
 
@@ -69,9 +69,9 @@ open Matrix (weightedInfNorm weightedInfNorm_def weightedInfNorm_nonneg weighted
 section EndToEndWitness
 
 /-- **Full intended-domain pipeline witness**: for the sparse $3 \times 3 \times 3$ strong
-$\mathcal{M}$-tensor `example4Tensor 3` (Example `\ref{ex4}`), right-hand side $\mathbf{b} =
+$\mathcal{M}$-tensor `example4Tensor 3` (Example 5.3), right-hand side $\mathbf{b} =
 \mathbf{e}$, and Gauss–Seidel regular splitting $\mathcal{E} = \mathcal{E}_{\mathrm{GS}}$
-(Table `\ref{tab1}`), the unique positive solution $\mathbf{x}^*$, the contraction ball
+(Table 1), the unique positive solution $\mathbf{x}^*$, the contraction ball
 parameters $(\delta, c, \gamma)$ (`exists_adapted_contraction_ball`), the convergence radii
 $(\hat{\delta}_0, \hat{\delta}_1)$, a subsolution initial point $\mathbf{z}_0 \in
 (\mathbb{I} \setminus \{\mathbf{x}^*\}) \cap \mathbb{U}_{\hat{\delta}_0}$, and an RTSMRAA
@@ -189,13 +189,14 @@ section ErrataCounterexamples
 
 /-- Closed Euclidean $2$-norm ball
 $\{\mathbf{x} \in \mathbb{R}^n \mid \|\mathbf{x} - \mathbf{x}^*\|_2 \le \delta\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclideanClosedBall {n : ℕ} (xStar : Fin n → ℝ) (δ : ℝ) : Set (Fin n → ℝ) :=
   { x | ‖(WithLp.equiv 2 (Fin n → ℝ)).symm (x - xStar)‖ ≤ δ }
 
 /-- Definitional unfolding of `euclideanClosedBall`. -/
 lemma euclideanClosedBall_def {n : ℕ} (xStar : Fin n → ℝ) (δ : ℝ) :
     euclideanClosedBall xStar δ =
-      { x | ‖(WithLp.equiv 2 (Fin n → ℝ)).symm (x - xStar)‖ ≤ δ } :=
+      { x | ‖(WithLp.equiv 2 (Fin n → ℝ)).symm (x - xStar)‖ ≤ δ } := by
   rfl
 
 /-- Membership characterization for `euclideanClosedBall`. -/
@@ -206,22 +207,27 @@ lemma mem_euclideanClosedBall {n : ℕ} {xStar : Fin n → ℝ} {δ : ℝ} {x : 
   Iff.rfl
 
 /-- Splitting part $\mathcal{E} = \mathcal{I}_3 \in \mathbb{R}^{[3, 2]}$ for the $2 \times 2
-\times 2$ Euclidean counterexample to Lemma `\ref{map}` (i)–(ii). -/
+\times 2$ Euclidean counterexample to Lemma 4.4 (i)–(ii). -/
+@[nolint defsWithUnderscore]
 def exMapE : Hypermatrix 3 (Fin 2) ℝ := unitTensor 3 (Fin 2)
 
 /-- Remainder tensor $\mathcal{F} \in \mathbb{R}^{[3, 2]}$ with single nonzero entry
-$f_{0,1,1} = 15$ for the $2 \times 2 \times 2$ counterexample to Lemma `\ref{map}` (i)–(ii). -/
+$f_{0,1,1} = 15$ for the $2 \times 2 \times 2$ counterexample to Lemma 4.4 (i)–(ii). -/
+@[nolint defsWithUnderscore]
 def exMapF : Hypermatrix 3 (Fin 2) ℝ :=
   fun idx ↦ if idx 0 = 0 ∧ idx 1 = 1 ∧ idx 2 = 1 then 15 else 0
 
 /-- Strong $\mathcal{M}$-tensor $\mathcal{A} = \mathcal{E} - \mathcal{F} \in \mathbb{R}^{[3, 2]}$
 for the $2 \times 2 \times 2$ Euclidean counterexample. -/
+@[nolint defsWithUnderscore]
 def exMapA : Hypermatrix 3 (Fin 2) ℝ := exMapE - exMapF
 
 /-- Positive right-hand side $\mathbf{b} = (1, 1)^T$ for `exMapA`. -/
+@[nolint defsWithUnderscore]
 def exMapB : Fin 2 → ℝ := fun _ ↦ 1
 
 /-- Unique positive solution $\mathbf{x}^* = (4, 1)^T$ to `contract exMapA xStar = exMapB`. -/
+@[nolint defsWithUnderscore]
 def exMapXStar : Fin 2 → ℝ := fun i ↦ if i = 0 then 4 else 1
 
 private lemma exMapF_isNonneg : exMapF.IsNonneg := fun idx ↦ by
@@ -377,7 +383,7 @@ private lemma exMap_contract_xStar : contract exMapA exMapXStar = exMapB := by
     rw [show (15 + 1 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   · simp [exMapXStar]
 
-/-- **Counterexample for Lemma `\ref{map}` (i)–(ii) (`anderson.tex`, lines 182, 354–358)**:
+/-- **Counterexample for Lemma 4.4 (i)–(ii) (`anderson.tex`, lines 182, 354–358)**:
 for the strong $\mathcal{M}$-tensor `exMapA` with regular splitting `exMapA = exMapE - exMapF`,
 positive right-hand side `exMapB`, and unique positive solution `exMapXStar = ![4, 1]`, for
 *every* Euclidean radius $\delta > 0$, the point $\mathbf{x} = (4, 1 + \delta)^T$ lies in
@@ -437,10 +443,10 @@ theorem erratum_lemmaMap_euclidean_counterexample :
   have h1 : c * δ ≤ 1 * δ := mul_le_mul_of_nonneg_right hc.le hδ.le
   linarith
 
-/-- **Counterexample for Lemma `\ref{lemain}` (`\eqref{eq2}` upper bound on $\mathbb{R}_{++}^2$)**:
+/-- **Counterexample for Lemma 4.6 ((4.2) upper bound on $\mathbb{R}_{++}^2$)**:
 on the same strong $\mathcal{M}$-tensor `exMapA`, the point $\mathbf{x} = (4, 2)^T \in
 \mathbb{R}_{++}^2$ satisfies
-`‖f_E(x)‖₂ > (1 + c)‖x - x*‖₂` for every $c < 1$, showing that `\eqref{eq2}` cannot hold on all
+`‖f_E(x)‖₂ > (1 + c)‖x - x*‖₂` for every $c < 1$, showing that (4.2) cannot hold on all
 of $\mathbb{R}_{++}^n$. -/
 theorem erratum_lemain_upper_euclidean_counterexample :
     ∃ x ∈ posOrthant (Fin 2), ∀ c : ℝ, c < 1 →
@@ -476,21 +482,26 @@ theorem erratum_lemain_upper_euclidean_counterexample :
   linarith
 
 /-- Splitting part $\mathcal{E} = 2\mathcal{I}_3 \in \mathbb{R}^{[3, 1]}$ for the $1$-dimensional
-counterexample to Lemma `\ref{lemain}` and Theorem `\ref{add0}`. -/
+counterexample to Lemma 4.6 and Theorem 4.7. -/
+@[nolint defsWithUnderscore]
 noncomputable def exOneE : Hypermatrix 3 (Fin 1) ℝ :=
   (2 : ℝ) • unitTensor 3 (Fin 1)
 
 /-- Remainder tensor $\mathcal{F} = \mathcal{I}_3 \in \mathbb{R}^{[3, 1]}$ for `exOneA`. -/
+@[nolint defsWithUnderscore]
 def exOneF : Hypermatrix 3 (Fin 1) ℝ := unitTensor 3 (Fin 1)
 
 /-- $1$-dimensional strong $\mathcal{M}$-tensor $\mathcal{A} = \mathcal{I}_3 \in
 \mathbb{R}^{[3, 1]}$ (`exOneE - exOneF`). -/
+@[nolint defsWithUnderscore]
 def exOneA : Hypermatrix 3 (Fin 1) ℝ := unitTensor 3 (Fin 1)
 
 /-- Positive right-hand side $\mathbf{b} = (1)^T \in \mathbb{R}_{++}^1$ for `exOneA`. -/
+@[nolint defsWithUnderscore]
 def exOneB : Fin 1 → ℝ := fun _ ↦ 1
 
 /-- Unique positive solution $\mathbf{x}^* = (1)^T$ to `contract exOneA xStar = exOneB`. -/
+@[nolint defsWithUnderscore]
 def exOneXStar : Fin 1 → ℝ := fun _ ↦ 1
 
 private noncomputable def exOneG (x : ℝ) : ℝ := Real.sqrt ((x ^ 2 + 1) / 2)
@@ -827,14 +838,14 @@ private lemma exOne_fderiv_tsmResidual (x : Fin 1 → ℝ) (hx : 0 < x 0) (v : F
     Matrix.mulVec, dotProduct, Fin.sum_univ_one, hjac]
   ring
 
-/-- **Counterexample for Lemma `\ref{lemain}` (`\eqref{eq}` and `\eqref{eq2}` lower bound on
+/-- **Counterexample for Lemma 4.6 ((4.1) and (4.2) lower bound on
 $\mathbb{R}_{++}^n$)**: on the $1$-dimensional strong $\mathcal{M}$-tensor `exOneA` with regular
 splitting `exOneA = exOneE - exOneF`, positive right-hand side `exOneB`, and unique positive
-solution `exOneXStar = ![1]`, all conclusions of Lemma `\ref{map}` (i), (ii), and (iv) hold on
+solution `exOneXStar = ![1]`, all conclusions of Lemma 4.4 (i), (ii), and (iv) hold on
 $\mathbb{U}_{1/10}$ with $\delta = 1/10$, $c = 3/5$, and $\gamma = 1/3$ (in both
 `weightedInfNorm` and Euclidean $2$-norm), yet:
-- at `xLow = ![1 / 10] ∈ ℝ_{++}^1`, the quadratic Taylor bound `\eqref{eq}` fails;
-- at `xHigh = ![10] ∈ ℝ_{++}^1`, the lower bound of `\eqref{eq2}` fails. -/
+- at `xLow = ![1 / 10] ∈ ℝ_{++}^1`, the quadratic Taylor bound (4.1) fails;
+- at `xHigh = ![10] ∈ ℝ_{++}^1`, the lower bound of (4.2) fails. -/
 theorem erratum_lemain_lower_and_taylor_counterexample :
     IsStrongMTensor exOneA ∧
     IsRegularSplitting exOneA exOneE exOneF ∧
@@ -941,7 +952,7 @@ theorem erratum_lemain_lower_and_taylor_counterexample :
     rw [abs_of_neg (by linarith), show |(10 - 1 : ℝ)| = 9 by norm_num]
     linarith
 
-/-- **Counterexample for Theorem `\ref{add0}` (`anderson.tex`, line 454,
+/-- **Counterexample for Theorem 4.7 (`anderson.tex`, line 454,
 $\mathbb{U}_{\hat{\delta}} \subseteq \mathbb{I}$)**: for *every* strong $\mathcal{M}$-tensor
 $\mathcal{A}$ (`[NeZero n]`), $\mathbf{b} \in \mathbb{R}_{++}^n$, positive solution
 $\mathbf{x}^* \in \mathbb{R}_{++}^n$, and *every* radius $\hat{\delta} > 0$, neither
@@ -1107,7 +1118,7 @@ private lemma exOne_residual_convex_ratio {z₀ z₁ z₂ : ℝ}
         mul_lt_mul_of_pos_right hratio (mul_pos hf0 hf1)
     _ = (exOneG z₀ - z₀) * (exOneG z₂ - z₂) := by field_simp [hf1.ne']
 
-/-- **Counterexample for Theorem `\ref{add0}` (`anderson.tex`, line 454, unconditional
+/-- **Counterexample for Theorem 4.7 (`anderson.tex`, line 454, unconditional
 $\mathbf{y}_k \in \mathbb{U}_{\hat{\delta}}$)**: on `exOneA` with Gauss–Seidel/Jacobi splitting
 `exOneA = exOneE - exOneF`, $\mathbf{b} = (1)$, $m = 2$, $\kappa_\alpha = 1$, and
 $\theta_k = 0 \in [0, 1)$, for *every* $\delta > 0$, there exists an initial point
@@ -1359,11 +1370,11 @@ theorem erratum_thmAdd0_y_not_in_ball :
     linarith
   exact ⟨z, μ, y, α, rfl, htraj, hy3_w, hy3_e⟩
 
-/-- **Counterexample for Theorem `\ref{add0}` (`\eqref{e3}` quantifier order at `anderson.tex`,
+/-- **Counterexample for Theorem 4.7 ((4.4) quantifier order at `anderson.tex`,
 lines 454, 463)**: if the initial error $\|\boldsymbol{\epsilon}_0\| = \frac{3}{4}\delta$ is fixed
 before choosing $\hat{\delta} \in (0, \delta]$, then for any $c \in [1/2, 1)$,
 $\overline{c} \in (c, 1)$, $\gamma > 0$, $\kappa_\alpha \ge 1$, and $m \in \mathbb{N}$ with
-$\tau = \frac{1 + c}{1 - c}$, the `\eqref{e3}` upper bound $\le \hat{\delta}$ fails for every
+$\tau = \frac{1 + c}{1 - c}$, the (4.4) upper bound $\le \hat{\delta}$ fails for every
 $\hat{\delta} \in (0, \delta]$. -/
 theorem erratum_thmAdd0_e3_quantifier_order
     {δ c cBar γ κ_α : ℝ} (hδ_pos : 0 < δ) (hc_ge : 1 / 2 ≤ c) (hc_lt1 : c < 1)
@@ -1405,10 +1416,10 @@ theorem erratum_thmAdd0_e3_quantifier_order
         refine mul_le_mul_of_nonneg_right ?_ (by positivity)
         exact mul_le_mul hnum_ge hpow_ge1 zero_le_one (by positivity)
 
-/-- **Concrete strong $\mathcal{M}$-tensor counterexample to `\eqref{e3}` quantifier order**: on
+/-- **Concrete strong $\mathcal{M}$-tensor counterexample to (4.4) quantifier order**: on
 `exOneA` with `δ = 1/10`, `c = 3/5`, `γ = 1/3`, `cBar = 4/5`, `κ_α = 1`, `m = 1`, the fixed
 initial point $\mathbf{z}_0 = (37/40) \in (\mathbb{I} \setminus \{\mathbf{x}^*\}) \cap
-\mathbb{U}_{1/10}$ fails `\eqref{e3}` for every $\hat{\delta} \in (0, 1/10]$. -/
+\mathbb{U}_{1/10}$ fails (4.4) for every $\hat{\delta} \in (0, 1/10]$. -/
 theorem erratum_thmAdd0_e3_concrete_counterexample :
     let z₀ : Fin 1 → ℝ := fun _ ↦ 37 / 40
     z₀ ∈ subsolutionCone exOneA exOneB ∧ z₀ ≠ exOneXStar ∧

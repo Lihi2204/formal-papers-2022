@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S Hitarth, M. Praveen, "WEX: Formal
-   Specifications for Windows in Stream Processing", arXiv:2209.04244,
-   https://arxiv.org/abs/2209.04244. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: M. Praveen, S. Hitarth, "Window Expressions
+   for Stream Data Processing", arXiv:2209.04244v1, https://arxiv.org/abs/2209.04244v1. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2209_04244.WindowExpr
@@ -18,10 +18,10 @@ import Mathlib.Data.Fintype.Fin
 /-!
 # Window Expressions to Guarded S-MSO (`lem:ExprToWSMSO`)
 
-This module formalizes the second half of Appendix B (`main.tex:1555-1581`) of arXiv:2209.04244
-(*WEX: Formal Specifications for Windows in Stream Processing*): translating every window
-expression `R` (and optional-prefix window expression `OptWindowExpr`) into an equivalent
-guarded S-MSO formula `φ(x_b, x_e)`.
+This module formalizes the second half of Appendix B (`main.tex:1555-1581`) of arXiv:2209.04244v1
+(*Window Expressions for Stream Data Processing*): translating every window expression `R`
+(and optional-prefix window expression `OptWindowExpr`) into an equivalent guarded S-MSO formula
+`φ(x_b, x_e)`.
 
 ## Main results
 

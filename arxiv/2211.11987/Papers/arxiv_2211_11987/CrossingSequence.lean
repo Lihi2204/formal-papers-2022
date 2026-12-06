@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrè van Renssen, Yuan Sha, Yucheng Sun,
    Sampson Wong, "The Tight Spanning Ratio of the Rectangle Delaunay Triangulation",
-   arXiv:2211.11987, https://arxiv.org/abs/2211.11987. Original paper copyright (c) 2022 the
+   arXiv:2211.11987v1, https://arxiv.org/abs/2211.11987. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -68,7 +68,8 @@ public structure CrossingSequence (L : ℝ) (P : Finset Point2D) (u v : P) where
   rect : ℕ → Homothet L
   /-- Upper endpoint `h_i` (`h_0 = u`, `h_k = v`). -/
   h : ℕ → P
-  /-- Lower endpoint `l_i` (`l_0 = u`, `l_k = l_{k-1}`). -/
+  /-- Lower endpoint `l_i` (`l_0 = u`, `l_k = l_{k-1}` per `main.tex:111` in
+  `arXiv:2211.11987v1`). -/
   l : ℕ → P
   /-- Initial high vertex `h_0 = u`. -/
   h_zero : h 0 = u
@@ -76,7 +77,7 @@ public structure CrossingSequence (L : ℝ) (P : Finset Point2D) (u v : P) where
   l_zero : l 0 = u
   /-- Terminal high vertex `h_k = v`. -/
   h_last : h k = v
-  /-- Terminal low vertex `l_k = l_{k-1}`. -/
+  /-- Terminal low vertex `l_k = l_{k-1}` (`main.tex:111` in `arXiv:2211.11987v1`). -/
   l_last : l k = l (k - 1)
   /-- Every homothet `R_i` (`1 ≤ i ≤ k`) contains no vertex of `P` in its interior. -/
   rect_empty : ∀ i, 1 ≤ i → i ≤ k → (rect i).IsEmpty P

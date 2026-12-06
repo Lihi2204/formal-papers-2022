@@ -34,7 +34,7 @@ and transfers the `n`, `n - 1`, and `2 * n - 1` vertex-count identities to `NonA
 
 ## Source correspondence
 
-Corresponds to Definition  and Section 2.1 (`main.tex`, lines 119–174) of Chen
+Corresponds to Definitions 2.1–2.2 and Section 2.1 (`main.tex`, lines 119–174) of Chen
 and Ohlig, `arXiv:2210.11117v2`.
 
 ## Formalization Notes
@@ -449,6 +449,7 @@ theorem cnatEquivCNM_apply {n : ℕ}
 
 theorem cnatEquivCNM_symm_apply {n : ℕ} (M : CNM n) :
     (cnatEquivCNM n).symm M = cnmToCNAT M := by
+  let _ := M.vertices
   rw [cnatEquivCNM]
   rfl
 
@@ -459,7 +460,6 @@ theorem mem_cnatEquivCNM_iff {n : ℕ}
   rw [cnatEquivCNM_apply, cnatToCNM]
   simp
 
-@[simp]
 theorem mem_cnatEquivCNM_symm_iff {n : ℕ} (M : CNM n) (p : ℕ × ℕ) :
     p ∈ ((cnatEquivCNM n).symm M).1.vertices ↔
       ∃ q ∈ M.vertices, q.1.val = p.1 ∧ q.2.val = p.2 := by

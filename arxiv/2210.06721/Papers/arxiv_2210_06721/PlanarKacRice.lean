@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Daniel Abreu, "Local maxima of white
-   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721,
+   noise spectrograms and Gaussian Entire Functions", arXiv:2210.06721v1,
    https://arxiv.org/abs/2210.06721, DOI: https://doi.org/10.1007/s00041-022-09979-7. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -39,7 +39,7 @@ import TauCeti.Analysis.Complex.Euclidean.Space
 /-!
 # Planar Kac–Rice Formula, Bulinskaya's Lemma, and Complex Gaussian Conditioning
 
-This module builds on `Papers.«arxiv-2210.06721».PlanarCoarea` to establish the probabilistic
+This module builds on `Papers.arxiv_2210_06721.PlanarCoarea` to establish the probabilistic
 planar Kac–Rice engine under standard Lean axioms:
 1. **Standard complex Gaussian planar density**: identifies `stdComplexGaussianMeasure` as
    `volume.withDensity (fun x ↦ ENNReal.ofReal (Real.pi⁻¹ * Real.exp (-‖x‖ ^ 2)))`.

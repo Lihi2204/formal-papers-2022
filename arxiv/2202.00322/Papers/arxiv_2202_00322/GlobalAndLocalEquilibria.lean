@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2202_00322.ModelAndJacobian
+public import PaperLib.Analysis.ODE.PlanarEquilibrium
 public import Mathlib.Algebra.Algebra.Spectrum.Basic
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.Complex.Basic
@@ -23,6 +24,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.Basic
+import PaperLib.Analysis.ODE.FirstInstability
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinFour
 
 /-!
@@ -34,8 +36,9 @@ system:
 
 1. **Global model (`p = 1`, `q = 0`)**: reduction of the `(S, I)` subsystem to the classical
    Kermack–McKendrick ODE system, the endemic equilibrium `(S₁*, I₁*, X₁*, Y₁*)` above the
-   epidemic threshold `β > \tilde{\beta}_1 = γ + μ`, uniqueness among states with `S ≠ 1`, and
-   linear asymptotic stability via spectral factorization of the `4 × 4` Jacobian.
+   epidemic threshold `β > \tilde{\beta}_1 = γ + μ`, uniqueness among states with `S ≠ 1`,
+   Hurwitz stability of the `4 × 4` Jacobian, and nonlinear local asymptotic stability of the
+   endemic equilibrium via the Poincaré–Lyapunov theorem.
 2. **Local model (`p = 0`, `q = 1`)**: reduction of the endemic equilibrium condition to the
    quadratic polynomial `P₀(S) = (12 + C₀) S² + (3 C₀ - 3 μ / β) S - 9 μ / β`, existence and
    uniqueness of the positive root `S₀*` for `β > \bar{\beta}`, critical threshold
@@ -53,8 +56,9 @@ system:
   `Papers.arxiv_2202_00322.globalEqI`, `Papers.arxiv_2202_00322.globalEqX`,
   `Papers.arxiv_2202_00322.globalEqY`: endemic equilibrium and threshold `\tilde{\beta}_1`.
 - `Papers.arxiv_2202_00322.pairModelRHS_globalEq`, `Papers.arxiv_2202_00322.globalEq_unique`,
-  `Papers.arxiv_2202_00322.globalEq_asymptoticallyStable`: existence, uniqueness, and
-  asymptotic stability of the global endemic equilibrium.
+  `Papers.arxiv_2202_00322.globalEq_linearlyStable`,
+  `Papers.arxiv_2202_00322.globalEq_asymptoticallyStable`: existence, uniqueness, linear
+  stability, and nonlinear local asymptotic stability of the global endemic equilibrium.
 - `Papers.arxiv_2202_00322.localQuadP0`, `Papers.arxiv_2202_00322.localLeadPosThreshold`,
   `Papers.arxiv_2202_00322.localThreshold`, `Papers.arxiv_2202_00322.localEqS`: local
   equilibrium polynomial `P₀(S)`, thresholds `\bar{\beta}` and `\tilde{\beta}_0`, and endemic root
@@ -74,7 +78,8 @@ system:
 ## Source correspondence
 
 - `goetz_sir_globallocal.tex` (`arXiv:2202.00322v1`), Section 3,
-  Subsection 3.1 (lines 124–140) and Subsection 3.2 (lines 143–228, `\eqref{E:S0stern}`).
+  Subsection 3.1 (lines 124–140) and Subsection 3.2 (lines 143–228,
+  endemic root `S₀*` at lines 165–169).
 
 ## Formalization Notes
 
@@ -364,7 +369,7 @@ private lemma quadratic_re_neg_of_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {w :
 /-- For `β > \tilde{\beta}_1 = γ + μ` with `γ, μ > 0`, every complex eigenvalue of the Jacobian
 at `(S₁*, I₁*, X₁*, Y₁*)` has strictly negative real part, so the global endemic equilibrium
 is linearly asymptotically stable. -/
-theorem globalEq_asymptoticallyStable {β γ μ : ℝ}
+theorem globalEq_linearlyStable {β γ μ : ℝ}
     (hγ : 0 < γ) (hμ : 0 < μ) (hβ : globalThreshold γ μ < β) :
     ∀ w ∈ spectrum ℂ
       ((jacobianMatrix β γ μ 1
@@ -432,6 +437,49 @@ theorem globalEq_asymptoticallyStable {β γ μ : ℝ}
       eq_neg_of_add_eq_zero_left h3
     rw [hw3, Complex.neg_re, Complex.ofReal_re]
     linarith [mul_pos hβ_pos hI_pos]
+
+private lemma globalEq_isHurwitzStable {β γ μ : ℝ}
+    (hγ : 0 < γ) (hμ : 0 < μ) (hβ : globalThreshold γ μ < β) :
+    (jacobianMatrix β γ μ 1
+      ![globalEqS β γ μ, globalEqI β γ μ, globalEqX β γ μ, globalEqY β γ μ]).IsHurwitzStable := by
+  rw [Matrix.isHurwitzStable_iff]
+  intro z hz
+  set J : Matrix (Fin 4) (Fin 4) ℝ :=
+    jacobianMatrix β γ μ 1
+      ![globalEqS β γ μ, globalEqI β γ μ, globalEqX β γ μ, globalEqY β γ μ]
+  have hm : J.map Complex.ofReal = J.map (algebraMap ℝ ℂ) := rfl
+  have hdet : (algebraMap ℂ (Matrix (Fin 4) (Fin 4) ℂ) z - J.map Complex.ofReal).det = 0 := by
+    have heq : algebraMap ℂ (Matrix (Fin 4) (Fin 4) ℂ) z - J.map Complex.ofReal =
+        Matrix.scalar (Fin 4) z - J.map (algebraMap ℝ ℂ) := by
+      ext i j
+      simp [Matrix.algebraMap_eq_diagonal, Matrix.diagonal_apply, Matrix.scalar_apply, hm]
+    rw [heq, ← Matrix.eval_charpoly (J.map (algebraMap ℝ ℂ)) z, Matrix.charpoly_map,
+      Polynomial.eval_map_algebraMap, hz]
+  have hspec : z ∈ spectrum ℂ (J.map Complex.ofReal) := by
+    rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not]
+    exact hdet
+  exact globalEq_linearlyStable hγ hμ hβ z hspec
+
+/-- For `β > \tilde{\beta}_1 = γ + μ` with `γ, μ > 0`, the global endemic equilibrium
+`(S₁*, I₁*, X₁*, Y₁*)` of the 4D nonlinear ODE system (`p = 1`) is locally asymptotically stable
+(both Lyapunov stable and locally attractive for forward ODE trajectories). -/
+theorem globalEq_asymptoticallyStable {β γ μ : ℝ}
+    (hγ : 0 < γ) (hμ : 0 < μ) (hβ : globalThreshold γ μ < β) :
+    ODE.IsLocallyAsymptoticallyStable (pairModelRHS β γ μ 1)
+      ![globalEqS β γ μ, globalEqI β γ μ, globalEqX β γ μ, globalEqY β γ μ] := by
+  have ⟨hS_pos, _, _, _, _⟩ := globalEq_pos_and_lt_one hγ hμ hβ
+  have hβ_pos : 0 < β := lt_trans (by rw [globalThreshold_def]; positivity) hβ
+  have hf0 : pairModelRHS β γ μ 1
+      ![globalEqS β γ μ, globalEqI β γ μ, globalEqX β γ μ, globalEqY β γ μ] = 0 :=
+    pairModelRHS_globalEq hβ_pos hγ hμ
+  have hfderiv : HasFDerivAt (pairModelRHS β γ μ 1)
+      (LinearMap.toContinuousLinearMap
+        (jacobianMatrix β γ μ 1
+          ![globalEqS β γ μ, globalEqI β γ μ, globalEqX β γ μ, globalEqY β γ μ]).mulVecLin)
+      ![globalEqS β γ μ, globalEqI β γ μ, globalEqX β γ μ, globalEqY β γ μ] :=
+    hasFDerivAt_pairModelRHS β γ μ 1 hS_pos.ne'
+  exact PaperLib.ODE.isLocallyAsymptoticallyStable_of_hasFDerivAt_matrix_isHurwitzStable
+    hf0 hfderiv (globalEq_isHurwitzStable hγ hμ hβ)
 
 /-! ### Subsection 3.2: Local Model (`p = 0`) -/
 
@@ -559,7 +607,8 @@ theorem localThreshold_def (γ μ : ℝ) :
     localThreshold γ μ = 2 * (γ + 2 * μ) * (γ + μ) / (γ + 3 * μ) := by
   unfold localThreshold; rfl
 
-/-- Positive root `S₀*` of `P₀(S)` in the local model `p = 0` (`\eqref{E:S0stern}`). -/
+/-- Positive root `S₀*` of `P₀(S)` in the local model `p = 0`
+(Subsection 3.2, lines 165–169). -/
 noncomputable def localEqS (β γ μ : ℝ) : ℝ :=
   3 / (2 * (12 + localConstC0 β γ μ)) *
     (μ / β - localConstC0 β γ μ +

@@ -31,11 +31,13 @@ Formalizes Section 3 of William Bitsch and Alexandru Constantinescu,
 - `finrank_firstCotangentNeg_le_min_card`, `minNonfaces_link_inter_delete_eq_sdiff`,
   `facets_delete_sdiff_link_eq_sdiff_facets`, and `finrank_firstCotangentNeg_le_min_card_sdiff`:
   Proposition 3.6 and Corollary 3.7 upper bounds for `dim_K T^1_{-b}(Δ)` when `b ∈ Δ`.
-- `finrank_firstCotangentNeg_of_notMem`: Proposition 3.8 exact formula for `dim_K T^1_{-b}(Δ)`
-  when `b ∉ Δ`.
+- `finrank_firstCotangentNeg_of_notMem`, `eq_complexJoin_complexDelete_simplexBoundary_iff`, and
+  `finrank_firstCotangentNeg_of_notMem_join`: Proposition 3.8 exact formula for `dim_K T^1_{-b}(Δ)`
+  when `b ∉ Δ`, together with the explicit join characterization `Δ = (Δ \ b) * ∂b` for nonempty
+  complexes.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_05777
 
@@ -252,6 +254,7 @@ variable {ι : Type*}
 
 /-- **Definition 3.4**: `C_Δ(b) = {C ∈ C_Δ | b ⊆ C}`, the set of minimal nonfaces of `Δ`
 containing `b`. -/
+@[expose, nolint defsWithUnderscore]
 def minNonfacesContaining (Δ : LowerSet (Finset ι)) (B : Finset ι) : Set (Finset ι) :=
   {C ∈ complexMinNonfaces Δ | B ⊆ C}
 
@@ -268,7 +271,8 @@ variable {ι : Type*} [DecidableEq ι]
 /-- **Lemma 3.5 (Part 1, repaired with `B.Nonempty`)**: If `B ≠ ∅` and every minimal nonface `C`
 of `Δ` satisfies `B ⊆ C` or `Disjoint B C`, then `C ↦ C \ B` is a bijection from `C_Δ(B)` onto
 the inclusion-minimal elements of `N_B(Δ)`. -/
-noncomputable def minNonfacesContainingEquivMinimalNDel {Δ : LowerSet (Finset ι)} {B : Finset ι}
+@[expose, nolint defsWithUnderscore] noncomputable def minNonfacesContainingEquivMinimalNDel
+    {Δ : LowerSet (Finset ι)} {B : Finset ι}
     (hB : B.Nonempty) (hcond : ∀ C ∈ complexMinNonfaces Δ, B ⊆ C ∨ Disjoint B C) :
     minNonfacesContaining Δ B ≃ {X : Finset ι | Minimal (fun Y ↦ Y ∈ nDel B Δ) X} :=
   have hempty : nDelRed B Δ = ∅ := (nDelRed_eq_empty_iff Δ B).mpr hcond
@@ -404,11 +408,11 @@ section Proposition36AndCorollary37
 
 variable {ι K : Type u} [Field K] [Finite ι] [DecidableEq ι]
 
-/-- **Proposition 3.6**: For every simplicial complex `Δ` and every nonempty face `B ∈ Δ`,
+/-- **Proposition 3.6**: For every simplicial complex `Δ` and every face `B ∈ Δ`,
 `dim_K T^1_{-B}(Δ)` is bounded above by the minimum of `#(C_{link_Δ B} ∩ (Δ \ B))` and
 `#(B_{Δ \ B} \ link_Δ B)` (and by `min (...) (...) - 1` when `#B = 1`). -/
 theorem finrank_firstCotangentNeg_le_min_card
-    {Δ : LowerSet (Finset ι)} {B : Finset ι} (_hBΔ : B ∈ Δ) (hB : B.Nonempty) :
+    {Δ : LowerSet (Finset ι)} {B : Finset ι} (_hBΔ : B ∈ Δ) :
     Module.finrank K (gradedFirstCotangent K Δ (degVec 0 (indicatorFinsupp B))) ≤
       (if B.card = 1 then
         min (Nat.card ↑(complexMinNonfaces (complexLink Δ B) ∩
@@ -420,6 +424,13 @@ theorem finrank_firstCotangentNeg_le_min_card
               (complexDelete Δ B : Set (Finset ι))))
             (Nat.card ↑(complexFacets (complexDelete Δ B) \
               (complexLink Δ B : Set (Finset ι))))) := by
+  rcases B.eq_empty_or_nonempty with rfl | hB
+  · have hdisj0 : Disjoint (0 : ι →₀ ℕ).support (indicatorFinsupp (∅ : Finset ι)).support := by
+      simp
+    have hsub := subsingleton_gradedFirstCotangent_of_not_support_cond K Δ hdisj0
+      (fun h ↦ h.1 (by simp))
+    rw [Module.finrank_zero_of_subsingleton]
+    exact Nat.zero_le _
   let _ := Fintype.ofFinite ι
   have hdisj0 : Disjoint (0 : ι →₀ ℕ).support (indicatorFinsupp B).support := by simp
   have hb_ne : indicatorFinsupp B ≠ 0 := by
@@ -482,11 +493,11 @@ theorem finrank_firstCotangentNeg_le_min_card
       Finite.card_subtype_le _
     exact hsub_le.trans hle_both
 
-/-- **Corollary 3.7**: For every simplicial complex `Δ` and every nonempty face `B ∈ Δ`,
+/-- **Corollary 3.7**: For every simplicial complex `Δ` and every face `B ∈ Δ`,
 `dim_K T^1_{-B}(Δ)` is bounded above by the minimum of `#(C_{link_Δ B} \ C_{Δ \ B})` and
 `#(B_{Δ \ B} \ B_{link_Δ B})` (and by `min (...) (...) - 1` when `#B = 1`). -/
 theorem finrank_firstCotangentNeg_le_min_card_sdiff
-    {Δ : LowerSet (Finset ι)} {B : Finset ι} (_hBΔ : B ∈ Δ) (hB : B.Nonempty) :
+    {Δ : LowerSet (Finset ι)} {B : Finset ι} (_hBΔ : B ∈ Δ) :
     Module.finrank K (gradedFirstCotangent K Δ (degVec 0 (indicatorFinsupp B))) ≤
       (if B.card = 1 then
         min (Nat.card ↑(complexMinNonfaces (complexLink Δ B) \
@@ -499,7 +510,7 @@ theorem finrank_firstCotangentNeg_le_min_card_sdiff
             (Nat.card ↑(complexFacets (complexDelete Δ B) \
               complexFacets (complexLink Δ B)))) := by
   rw [← minNonfaces_link_inter_delete_eq_sdiff, ← facets_delete_sdiff_link_eq_sdiff_facets]
-  exact finrank_firstCotangentNeg_le_min_card _hBΔ hB
+  exact finrank_firstCotangentNeg_le_min_card _hBΔ
 
 end Proposition36AndCorollary37
 
@@ -645,6 +656,85 @@ theorem finrank_firstCotangentNeg_of_notMem {ι K : Type u} [Field K] [Finite ι
         ((mem_complexMinNonfaces_iff.mp hBmin).2 (Finset.empty_ssubset.mpr ⟨v, hvB⟩))
     rw [hdim, ite_eq_right hcond_false]
     split_ifs <;> simp
+
+/-- **Proposition 3.8 (join equivalence)**: For a nonempty simplicial complex `Δ` (`∅ ∈ Δ`) and
+a nonface `B ∉ Δ`, the join decomposition `Δ = (Δ \ B) * ∂B` holds iff `B` is a minimal nonface
+of `Δ` disjoint from every other minimal nonface of `Δ`. -/
+theorem eq_complexJoin_complexDelete_simplexBoundary_iff {ι : Type*} [DecidableEq ι]
+    {Δ : LowerSet (Finset ι)} (h0 : (∅ : Finset ι) ∈ Δ) {B : Finset ι} (hBnot : B ∉ Δ) :
+    Δ = complexJoin (complexDelete Δ B) (simplexBoundary B) ↔
+      B ∈ complexMinNonfaces Δ ∧ ∀ C ∈ complexMinNonfaces Δ, C ≠ B → Disjoint B C := by
+  refine ⟨fun hjoin ↦ ⟨?_, fun C hCmin hCB ↦ ?_⟩, fun ⟨hBmin, hdisj_all⟩ ↦ ?_⟩
+  · refine mem_complexMinNonfaces_iff.mpr ⟨hBnot, fun D hDB ↦ ?_⟩
+    rw [hjoin]
+    refine mem_complexJoin_iff.mpr ⟨∅, mem_complexDelete_iff.mpr ⟨h0, Finset.disjoint_empty_left B⟩,
+      D, mem_simplexBoundary_iff.mpr hDB, Finset.disjoint_empty_left D, (Finset.empty_union D).symm⟩
+  · by_contra hnot_disj
+    rw [Finset.not_disjoint_iff] at hnot_disj
+    obtain ⟨w, hwB, hwC⟩ := hnot_disj
+    exact (mem_complexMinNonfaces_iff.mp hCmin).1 (by
+      rw [hjoin]
+      refine mem_complexJoin_iff.mpr ⟨C \ B, ?_, C ∩ B, ?_, ?_, ?_⟩
+      · rw [mem_complexDelete_iff]
+        refine ⟨(mem_complexMinNonfaces_iff.mp hCmin).2 ?_, Finset.sdiff_disjoint⟩
+        exact ssubset_of_subset_of_ne Finset.sdiff_subset fun heq ↦
+          (Finset.mem_sdiff.mp (heq ▸ hwC)).2 hwB
+      · rw [mem_simplexBoundary_iff]
+        refine ssubset_of_subset_of_ne Finset.inter_subset_right fun heq ↦ ?_
+        have hBC : B ⊆ C := heq ▸ Finset.inter_subset_left
+        exact hBnot ((mem_complexMinNonfaces_iff.mp hCmin).2
+          (ssubset_of_subset_of_ne hBC hCB.symm))
+      · exact Finset.disjoint_left.mpr fun x hx₁ hx₂ ↦
+          (Finset.mem_sdiff.mp hx₁).2 (Finset.mem_inter.mp hx₂).2
+      · ext x; simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_inter]; tauto)
+  · ext F
+    simp only [SetLike.mem_coe, mem_complexJoin_iff, mem_complexDelete_iff,
+      mem_simplexBoundary_iff]
+    refine ⟨fun hF ↦ ⟨F \ B, ⟨Δ.lower Finset.sdiff_subset hF, Finset.sdiff_disjoint⟩,
+      F ∩ B, ssubset_of_subset_of_ne Finset.inter_subset_right fun heq ↦
+        hBnot (Δ.lower (heq ▸ Finset.inter_subset_left) hF),
+      Finset.disjoint_left.mpr fun x hx₁ hx₂ ↦
+        (Finset.mem_sdiff.mp hx₁).2 (Finset.mem_inter.mp hx₂).2,
+      by ext x; simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_inter]; tauto⟩, ?_⟩
+    rintro ⟨F₁, ⟨hF₁Δ, hdisj₁⟩, F₂, hF₂B, _, rfl⟩
+    rw [mem_iff_forall_complexMinNonfaces_not_subset]
+    intro C hCmin hCF
+    by_cases hCB : C = B
+    · subst hCB
+      have hCF₂ : C ⊆ F₂ := fun x hxC ↦
+        (Finset.mem_union.mp (hCF hxC)).resolve_left fun hxF₁ ↦
+          Finset.disjoint_left.mp hdisj₁ hxF₁ hxC
+      exact hF₂B.not_subset hCF₂
+    · have hdisjBC := hdisj_all C hCmin hCB
+      have hCF₁ : C ⊆ F₁ := fun x hxC ↦
+        (Finset.mem_union.mp (hCF hxC)).resolve_right fun hxF₂ ↦
+          Finset.disjoint_left.mp hdisjBC (hF₂B.subset hxF₂) hxC
+      exact (mem_complexMinNonfaces_iff.mp hCmin).1 (Δ.lower hCF₁ hF₁Δ)
+
+/-- **Proposition 3.8 (join form, nonempty `Δ`)**: For a nonempty simplicial complex `Δ` (`∅ ∈ Δ`)
+and a nonface `B ∉ Δ`, `dim_K T^1_{-B}(Δ)` equals `1` if `Δ = (Δ \ B) * ∂B` and `#B > 1`, and `0`
+otherwise. -/
+theorem finrank_firstCotangentNeg_of_notMem_join {ι K : Type u} [Field K] [Finite ι]
+    [DecidableEq ι] {Δ : LowerSet (Finset ι)} (h0 : (∅ : Finset ι) ∈ Δ)
+    {B : Finset ι} (hBnot : B ∉ Δ)
+    [Decidable (Δ = complexJoin (complexDelete Δ B) (simplexBoundary B) ∧ 1 < B.card)] :
+    Module.finrank K (gradedFirstCotangent K Δ (degVec 0 (indicatorFinsupp B))) =
+      if Δ = complexJoin (complexDelete Δ B) (simplexBoundary B) ∧ 1 < B.card then
+        1
+      else
+        0 := by
+  classical
+  have hiff :
+      (Δ = complexJoin (complexDelete Δ B) (simplexBoundary B) ∧ 1 < B.card) ↔
+        (1 < B.card ∧ B ∈ complexMinNonfaces Δ ∧
+          ∀ C ∈ complexMinNonfaces Δ, C ≠ B → Disjoint B C) := by
+    rw [eq_complexJoin_complexDelete_simplexBoundary_iff h0 hBnot, and_comm]
+  rw [finrank_firstCotangentNeg_of_notMem hBnot]
+  split_ifs with h₁ h₂ h₂
+  · rfl
+  · exact False.elim (h₂ (hiff.mpr h₁))
+  · exact False.elim (h₁ (hiff.mp h₂))
+  · rfl
 
 end Proposition38
 

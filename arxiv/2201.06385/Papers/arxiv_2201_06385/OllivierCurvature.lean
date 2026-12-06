@@ -69,19 +69,19 @@ degree-normalized Lin–Lu–Yau curvature `resistanceLLYCurvature`.
 ## Source correspondence
 
 `main_arXiv.tex`:
-- §4.2.2 (`\label{SSS 2: OR curvature}`, L369–401) & App. D.2 (`\label{A: correspondence with
-  Ollivier curvature}`, L807–850): lazy random walks, `resistanceOllivierRicci`,
-  `tendsto_resistanceOllivierRicci`, `\eqref{eq: bound for wasserstein}`, Proposition 2
-  (`\label{prop: bounds for OR curvature}`, `linkCurvature_le_resistanceOllivierRicci`,
-  `resistanceOllivierRicci_eq_linkCurvature_of_isBridge`), and
-  `\eqref{eq: OR curvature and degree-normalized curvature}` (`resistanceLLYCurvature`).
+- §4.2.2 (`Resistance curvature and Ollivier-Ricci curvature`, L369–401) & App. D.2 (`Ollivier-Ricci
+  curvature`, L807–850): lazy random walks, `resistanceOllivierRicci`,
+  `tendsto_resistanceOllivierRicci`, Equation (23), Proposition 2
+  (`linkCurvature_le_resistanceOllivierRicci`,
+  `resistanceOllivierRicci_eq_linkCurvature_of_isBridge`),
+  and Equation (9) (`resistanceLLYCurvature`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_06385
 
@@ -96,13 +96,14 @@ variable {V : Type*} (N : ResistorNetwork V) (hconn : N.Connected)
 
 /-- Vertex type `V` equipped with the effective-resistance metric `N.effectiveResistance` and
 the discrete measurable structure. -/
-def WithResistanceMetric (_N : ResistorNetwork V) (_hconn : _N.Connected) : Type _ := V
+@[expose] def WithResistanceMetric (_N : ResistorNetwork V) (_hconn : _N.Connected) : Type _ := V
 
 /-- Canonical equivalence sending vertices of `N` into `WithResistanceMetric N hconn`. -/
-def toResistanceMetric : V ≃ WithResistanceMetric N hconn := Equiv.refl V
+@[expose] def toResistanceMetric : V ≃ WithResistanceMetric N hconn := Equiv.refl V
 
 /-- Canonical equivalence reading vertices back from `WithResistanceMetric N hconn`. -/
-def ofResistanceMetric : WithResistanceMetric N hconn ≃ V := (toResistanceMetric N hconn).symm
+@[expose] def ofResistanceMetric : WithResistanceMetric N hconn ≃ V :=
+  (toResistanceMetric N hconn).symm
 
 /-- `ofResistanceMetric` is left inverse to `toResistanceMetric`. -/
 @[simp, grind =]
@@ -192,7 +193,8 @@ noncomputable def lazyWalkVec (N : ResistorNetwork V) (t : ℝ) (i : V) : V → 
 theorem lazyWalkVec_def (N : ResistorNetwork V) (t : ℝ) (i : V) :
     lazyWalkVec N t i = by
       classical
-      exact ((1 : Matrix V V ℝ) - t • N.laplacianMatrix).mulVec (Pi.single i (1 : ℝ)) := rfl
+      exact ((1 : Matrix V V ℝ) - t • N.laplacianMatrix).mulVec (Pi.single i (1 : ℝ)) := by
+  unfold lazyWalkVec; rfl
 
 /-- Matrix-vector form of `lazyWalkVec` when `[DecidableEq V]` is available. -/
 theorem lazyWalkVec_eq_mulVec [DecidableEq V] (N : ResistorNetwork V) (t : ℝ) (i : V) :
@@ -282,7 +284,8 @@ theorem normalizedLazyWalkVec_def (N : ResistorNetwork V) (t : ℝ) (i : V) :
     normalizedLazyWalkVec N t i = by
       classical
       exact ((1 : Matrix V V ℝ) - t • (N.laplacianMatrix *
-        Matrix.diagonal (fun x ↦ (weightedDegree N x)⁻¹))).mulVec (Pi.single i (1 : ℝ)) := rfl
+        Matrix.diagonal (fun x ↦ (weightedDegree N x)⁻¹))).mulVec (Pi.single i (1 : ℝ)) := by
+  unfold normalizedLazyWalkVec; rfl
 
 /-- Matrix-vector form of `normalizedLazyWalkVec` when `[DecidableEq V]` is available. -/
 theorem normalizedLazyWalkVec_eq_mulVec [DecidableEq V] (N : ResistorNetwork V) (t : ℝ) (i : V) :
@@ -349,7 +352,8 @@ noncomputable def lazyWalkMeasure (N : ResistorNetwork V) (hconn : N.Connected)
 /-- Definitional equation for `lazyWalkMeasure`. -/
 theorem lazyWalkMeasure_def (N : ResistorNetwork V) (hconn : N.Connected) (t : ℝ) (i : V) :
     lazyWalkMeasure N hconn t i =
-      MeasureTheory.finiteProbMeasure (toResistanceMetric N hconn) (lazyWalkVec N t i) := rfl
+      MeasureTheory.finiteProbMeasure (toResistanceMetric N hconn) (lazyWalkVec N t i) := by
+  unfold lazyWalkMeasure; rfl
 
 /-- `lazyWalkMeasure` is a probability measure whenever `0 ≤ t` and `t * k_i ≤ 1`. -/
 theorem isProbabilityMeasure_lazyWalkMeasure {N : ResistorNetwork V} (hconn : N.Connected)
@@ -377,7 +381,8 @@ theorem normalizedLazyWalkMeasure_def (N : ResistorNetwork V) (hconn : N.Connect
     (t : ℝ) (i : V) :
     normalizedLazyWalkMeasure N hconn t i =
       MeasureTheory.finiteProbMeasure (toResistanceMetric N hconn)
-        (normalizedLazyWalkVec N t i) := rfl
+        (normalizedLazyWalkVec N t i) := by
+  unfold normalizedLazyWalkMeasure; rfl
 
 /-- `normalizedLazyWalkMeasure hconn t i` equals
 `lazyWalkMeasure hconn (t * (weightedDegree i)⁻¹) i`. -/
@@ -643,16 +648,6 @@ private lemma scaled_ratio_antitoneOn_and_bddAbove {N : ResistorNetwork V} (hcon
   · filter_upwards [Ioc_mem_nhdsGT hT₀] with t ht
     exact (le_csSup hbdd ⟨t, ht, rfl⟩).trans_lt hb
 
-private lemma sSup_div_zero_eq_zero (P : ℝ → Prop)
-    (hex : ∀ M : ℝ, ∃ t : ℝ, P t ∧ 0 < t ∧ M < 1 / t) (F : ℝ → ℝ) :
-    sSup { r : ℝ | ∃ t : ℝ, 0 < t ∧ P t ∧ r = (1 / t) * (1 - F t / 0) } = 0 := by
-  apply Real.sSup_of_not_bddAbove
-  rintro ⟨M, hM⟩
-  obtain ⟨t, hPt, ht0, hMt⟩ := hex M
-  have hbound := hM ⟨t, ht0, hPt, rfl⟩
-  simp only [div_zero, sub_zero, mul_one] at hbound
-  linarith
-
 private lemma laplacianMatrix_mul_resistanceMatrix_mul_laplacianMatrix [DecidableEq V]
     {N : ResistorNetwork V} (hconn : N.Connected) :
     N.laplacianMatrix * resistanceMatrix N * N.laplacianMatrix =
@@ -877,60 +872,48 @@ section OllivierRicci
 variable {V : Type*} [Fintype V]
 
 /-- **Ollivier–Ricci curvature with respect to the resistance metric and lazy random walk**:
-the `t → 0⁺` limit `(1 / t) * (1 - W₁(μ_{t, i}, μ_{t, j}) / ω_{ij})`, defined unconditionally as
-the supremum over valid `t > 0` (`t * k_i ≤ 1 ∧ t * k_j ≤ 1`). -/
+the `t → 0⁺` limit `(1 / t) * (1 - W₁(μ_{t, i}, μ_{t, j}) / ω_{ij})`, defined as `0` on the
+diagonal `i = j` and as the supremum over valid `t > 0` (`t * k_i ≤ 1 ∧ t * k_j ≤ 1`) for
+`i ≠ j`. -/
 noncomputable def resistanceOllivierRicci (N : ResistorNetwork V) (hconn : N.Connected)
-    (i j : V) : ℝ :=
-  sSup { r : ℝ | ∃ t : ℝ, 0 < t ∧ t * weightedDegree N i ≤ 1 ∧ t * weightedDegree N j ≤ 1 ∧
-    r = (1 / t) * (1 - (TauCeti.wassersteinEDist 1
-      (lazyWalkMeasure N hconn t i) (lazyWalkMeasure N hconn t j)).toReal /
-      N.effectiveResistance i j) }
+    (i j : V) : ℝ := by
+  classical
+  exact if i = j then 0 else
+    sSup { r : ℝ | ∃ t : ℝ, 0 < t ∧ t * weightedDegree N i ≤ 1 ∧ t * weightedDegree N j ≤ 1 ∧
+      r = (1 / t) * (1 - (TauCeti.wassersteinEDist 1
+        (lazyWalkMeasure N hconn t i) (lazyWalkMeasure N hconn t j)).toReal /
+        N.effectiveResistance i j) }
 
-/-- Definitional equation for `resistanceOllivierRicci`. -/
-theorem resistanceOllivierRicci_def (N : ResistorNetwork V) (hconn : N.Connected) (i j : V) :
+/-- Definitional equation for `resistanceOllivierRicci` on distinct vertices `i ≠ j`. -/
+theorem resistanceOllivierRicci_def (N : ResistorNetwork V) (hconn : N.Connected)
+    {i j : V} (hij : i ≠ j) :
     resistanceOllivierRicci N hconn i j =
       sSup { r : ℝ | ∃ t : ℝ, 0 < t ∧ t * weightedDegree N i ≤ 1 ∧ t * weightedDegree N j ≤ 1 ∧
         r = (1 / t) * (1 - (TauCeti.wassersteinEDist 1
           (lazyWalkMeasure N hconn t i) (lazyWalkMeasure N hconn t j)).toReal /
-          N.effectiveResistance i j) } := rfl
+          N.effectiveResistance i j) } := by
+  classical
+  unfold resistanceOllivierRicci
+  exact ite_eq_right hij
 
 /-- `resistanceOllivierRicci` vanishes on the diagonal `i = j`. -/
 @[simp]
 theorem resistanceOllivierRicci_self (N : ResistorNetwork V) (hconn : N.Connected) (i : V) :
     resistanceOllivierRicci N hconn i i = 0 := by
-  rw [resistanceOllivierRicci_def, N.effectiveResistance_self]
-  have hset : { r : ℝ | ∃ t : ℝ, 0 < t ∧ t * weightedDegree N i ≤ 1 ∧
-        t * weightedDegree N i ≤ 1 ∧
-        r = (1 / t) * (1 - (TauCeti.wassersteinEDist 1 (lazyWalkMeasure N hconn t i)
-          (lazyWalkMeasure N hconn t i)).toReal / 0) } =
-      { r : ℝ | ∃ t : ℝ, 0 < t ∧ t * weightedDegree N i ≤ 1 ∧
-        r = (1 / t) * (1 - (TauCeti.wassersteinEDist 1 (lazyWalkMeasure N hconn t i)
-          (lazyWalkMeasure N hconn t i)).toReal / 0) } := by
-    ext r; simp only [Set.mem_ofPred_eq, and_self_left]
-  rw [hset]
-  refine sSup_div_zero_eq_zero (fun t ↦ t * weightedDegree N i ≤ 1) (fun M ↦ ?_) _
-  let t : ℝ := (max M 0 + weightedDegree N i + 1)⁻¹
-  have hden : 0 < max M 0 + weightedDegree N i + 1 := by
-    linarith [le_max_right M 0, weightedDegree_nonneg N i]
-  have htk : t * weightedDegree N i ≤ 1 := by
-    have hle : weightedDegree N i ≤ max M 0 + weightedDegree N i + 1 := by
-      linarith [le_max_right M 0]
-    calc t * weightedDegree N i
-        ≤ t * (max M 0 + weightedDegree N i + 1) :=
-          mul_le_mul_of_nonneg_left hle (inv_pos.mpr hden).le
-      _ = 1 := inv_mul_cancel₀ hden.ne'
-  refine ⟨t, htk, inv_pos.mpr hden, ?_⟩
-  simp only [t, one_div, inv_inv]
-  linarith [le_max_left M 0, weightedDegree_nonneg N i]
+  classical
+  unfold resistanceOllivierRicci
+  simp
 
 /-- Symmetry of `resistanceOllivierRicci`. -/
 theorem resistanceOllivierRicci_comm (N : ResistorNetwork V) (hconn : N.Connected) (i j : V) :
     resistanceOllivierRicci N hconn i j = resistanceOllivierRicci N hconn j i := by
-  rw [resistanceOllivierRicci_def, resistanceOllivierRicci_def]
-  congr 1; ext r; constructor <;>
-  · rintro ⟨t, ht0, h1, h2, rfl⟩
-    exact ⟨t, ht0, h2, h1,
-      by rw [wassersteinEDist_lazyWalkMeasure_comm, N.effectiveResistance_symm]⟩
+  by_cases hij : i = j
+  · subst hij; rfl
+  · rw [resistanceOllivierRicci_def N hconn hij, resistanceOllivierRicci_def N hconn (Ne.symm hij)]
+    congr 1; ext r; constructor <;>
+    · rintro ⟨t, ht0, h1, h2, rfl⟩
+      exact ⟨t, ht0, h2, h1,
+        by rw [wassersteinEDist_lazyWalkMeasure_comm, N.effectiveResistance_symm]⟩
 
 private lemma set_resistanceOllivierRicci_eq_image {N : ResistorNetwork V} (hconn : N.Connected)
     {i j : V} (hij : i ≠ j) :
@@ -983,7 +966,7 @@ theorem tendsto_resistanceOllivierRicci {N : ResistorNetwork V} (hconn : N.Conne
     rwa [inv_mul_cancel₀ hkj.ne'] at this
   have hres := (scaled_ratio_antitoneOn_and_bddAbove hconn hij zero_le_one zero_le_one
     hT₀ hT₀ᵢ hT₀ⱼ).2.2
-  rw [resistanceOllivierRicci_def, set_resistanceOllivierRicci_eq_image hconn hij]
+  rw [resistanceOllivierRicci_def N hconn hij, set_resistanceOllivierRicci_eq_image hconn hij]
   simpa only [mul_one] using hres
 
 /-- Product-coupling Wasserstein upper bound: for `i ≠ j`, `0 ≤ t`, `t * k_i ≤ 1`, and
@@ -1232,48 +1215,53 @@ variable {V : Type*} [Fintype V]
 
 /-- **Degree-normalized Lin–Lu–Yau curvature with respect to the resistance metric**:
 the `t → 0⁺` limit `(1 / t) * (1 - W₁(ν_{t, i}, ν_{t, j}) / ω_{ij})` for normalized lazy random
-walks `ν_{t, i} = (I - t Q diag(k)⁻¹) e_i`, defined unconditionally as the supremum over
-`0 < t ≤ 1`. -/
+walks `ν_{t, i} = (I - t Q diag(k)⁻¹) e_i`, defined as `0` on the diagonal `i = j` and as the
+supremum over `0 < t ≤ 1` for `i ≠ j`. -/
 noncomputable def resistanceLLYCurvature (N : ResistorNetwork V) (hconn : N.Connected)
-    (i j : V) : ℝ :=
-  sSup { r : ℝ | ∃ t : ℝ, 0 < t ∧ t ≤ 1 ∧
-    r = (1 / t) * (1 - (TauCeti.wassersteinEDist 1
-      (normalizedLazyWalkMeasure N hconn t i)
-      (normalizedLazyWalkMeasure N hconn t j)).toReal /
-      N.effectiveResistance i j) }
+    (i j : V) : ℝ := by
+  classical
+  exact if i = j then 0 else
+    sSup { r : ℝ | ∃ t : ℝ, 0 < t ∧ t ≤ 1 ∧
+      r = (1 / t) * (1 - (TauCeti.wassersteinEDist 1
+        (normalizedLazyWalkMeasure N hconn t i)
+        (normalizedLazyWalkMeasure N hconn t j)).toReal /
+        N.effectiveResistance i j) }
 
-/-- Definitional equation for `resistanceLLYCurvature`. -/
-theorem resistanceLLYCurvature_def (N : ResistorNetwork V) (hconn : N.Connected) (i j : V) :
+/-- Definitional equation for `resistanceLLYCurvature` on distinct vertices `i ≠ j`. -/
+theorem resistanceLLYCurvature_def (N : ResistorNetwork V) (hconn : N.Connected)
+    {i j : V} (hij : i ≠ j) :
     resistanceLLYCurvature N hconn i j =
       sSup { r : ℝ | ∃ t : ℝ, 0 < t ∧ t ≤ 1 ∧
         r = (1 / t) * (1 - (TauCeti.wassersteinEDist 1
           (normalizedLazyWalkMeasure N hconn t i)
           (normalizedLazyWalkMeasure N hconn t j)).toReal /
-          N.effectiveResistance i j) } := rfl
+          N.effectiveResistance i j) } := by
+  classical
+  unfold resistanceLLYCurvature
+  exact ite_eq_right hij
 
 /-- `resistanceLLYCurvature` vanishes on the diagonal `i = j`. -/
 @[simp]
 theorem resistanceLLYCurvature_self (N : ResistorNetwork V) (hconn : N.Connected) (i : V) :
     resistanceLLYCurvature N hconn i i = 0 := by
-  rw [resistanceLLYCurvature_def, N.effectiveResistance_self]
-  refine sSup_div_zero_eq_zero (fun t ↦ t ≤ 1) (fun M ↦ ?_) _
-  let t : ℝ := (max M 1 + 1)⁻¹
-  have hden : 1 ≤ max M 1 + 1 := by linarith [le_max_right M 1]
-  refine ⟨t, by simpa [t] using inv_anti₀ zero_lt_one hden, inv_pos.mpr (by linarith), ?_⟩
-  simp only [t, one_div, inv_inv]
-  linarith [le_max_left M 1]
+  classical
+  unfold resistanceLLYCurvature
+  simp
 
 /-- Symmetry of `resistanceLLYCurvature`. -/
 theorem resistanceLLYCurvature_comm (N : ResistorNetwork V) (hconn : N.Connected) (i j : V) :
     resistanceLLYCurvature N hconn i j = resistanceLLYCurvature N hconn j i := by
-  rw [resistanceLLYCurvature_def, resistanceLLYCurvature_def]
-  congr 1; ext r; constructor <;>
-  · rintro ⟨t, ht0, ht1, rfl⟩
-    refine ⟨t, ht0, ht1, ?_⟩
-    rw [normalizedLazyWalkMeasure_eq_lazyWalkMeasure, normalizedLazyWalkMeasure_eq_lazyWalkMeasure,
-      wassersteinEDist_lazyWalkMeasure_comm, N.effectiveResistance_symm,
-      ← normalizedLazyWalkMeasure_eq_lazyWalkMeasure,
-      ← normalizedLazyWalkMeasure_eq_lazyWalkMeasure]
+  by_cases hij : i = j
+  · subst hij; rfl
+  · rw [resistanceLLYCurvature_def N hconn hij, resistanceLLYCurvature_def N hconn (Ne.symm hij)]
+    congr 1; ext r; constructor <;>
+    · rintro ⟨t, ht0, ht1, rfl⟩
+      refine ⟨t, ht0, ht1, ?_⟩
+      rw [normalizedLazyWalkMeasure_eq_lazyWalkMeasure,
+        normalizedLazyWalkMeasure_eq_lazyWalkMeasure,
+        wassersteinEDist_lazyWalkMeasure_comm, N.effectiveResistance_symm,
+        ← normalizedLazyWalkMeasure_eq_lazyWalkMeasure,
+        ← normalizedLazyWalkMeasure_eq_lazyWalkMeasure]
 
 private lemma set_resistanceLLYCurvature_eq_image {N : ResistorNetwork V} (hconn : N.Connected)
     (i j : V) :
@@ -1306,7 +1294,7 @@ theorem tendsto_resistanceLLYCurvature {N : ResistorNetwork V} (hconn : N.Connec
     zero_lt_one
     (by simpa using mul_inv_mul_le_one (weightedDegree_nonneg N i) le_rfl)
     (by simpa using mul_inv_mul_le_one (weightedDegree_nonneg N j) le_rfl)).2.2
-  rw [resistanceLLYCurvature_def, set_resistanceLLYCurvature_eq_image]
+  rw [resistanceLLYCurvature_def N hconn hij, set_resistanceLLYCurvature_eq_image]
   simpa only [normalizedLazyWalkMeasure_eq_lazyWalkMeasure] using hres
 
 /-- **Normalized product-coupling Wasserstein upper bound**: for `i ≠ j` and `0 ≤ t ≤ 1`,
@@ -1400,6 +1388,12 @@ theorem resistanceLLYCurvature_eq_of_isBridge {N : ResistorNetwork V}
   rw [normalizedLinkCurvature_eq_of_adj hadj]; field_simp [ht.1.ne', hωpos.ne']
 
 end ResistanceLLY
+
+attribute [nolint defsWithUnderscore]
+  WithResistanceMetric toResistanceMetric ofResistanceMetric instMetricSpaceWithResistanceMetric
+  instMeasurableSpaceWithResistanceMetric instFintypeWithResistanceMetric lazyWalkVec
+  lazyWalkMeasure normalizedLazyWalkVec normalizedLazyWalkMeasure resistanceOllivierRicci
+  resistanceLLYCurvature
 
 end Papers.arxiv_2201_06385
 

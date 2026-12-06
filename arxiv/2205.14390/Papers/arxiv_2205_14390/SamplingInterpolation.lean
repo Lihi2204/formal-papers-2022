@@ -18,7 +18,6 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.Probability.CDF
 public import Mathlib.Probability.Distributions.Gaussian.Real
-public import Papers.arxiv_2205_14390.Defs
 
 import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -28,6 +27,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 import Mathlib.Topology.ContinuousOn
+import Papers.arxiv_2205_14390.Defs
 import TauCeti.Analysis.Calculus.PeriodicDeriv
 import TauCeti.Probability.Distributions.Gaussian.Cdf
 
@@ -66,6 +66,7 @@ open MeasureTheory ProbabilityTheory
 
 /-- Uniform sample count $M = \lfloor \omega \rfloor \in \mathbb{N}$ at sampling rate
 $\omega \in \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sampleCount (ω : ℝ) : ℕ :=
   ⌊ω⌋₊
 
@@ -92,6 +93,7 @@ lemma one_le_sampleCount {ω : ℝ} (hω : 1 ≤ ω) : 1 ≤ sampleCount ω :=
 
 /-- Uniform sampling operator $L(h) = (h(m / \omega))_{m = 0}^M$ evaluating $h : \mathbb{R} \to
 \mathbb{R}$ at the grid points $m / \omega$ for $m \in \{0, \dots, \lfloor \omega \rfloor\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sampleOp (ω : ℝ) (h : ℝ → ℝ) (m : Fin (sampleCount ω + 1)) : ℝ :=
   h ((m.1 : ℝ) / ω)
 
@@ -109,6 +111,7 @@ lemma sampleOp_def (ω : ℝ) (h : ℝ → ℝ) :
 /-- Piecewise-linear interpolation $F(a) : \mathbb{R} \to \mathbb{R}$ of a sample vector
 $a : \mathrm{Fin}(M + 1) \to \mathbb{R}$ at grid spacing $1 / \omega$, clamped constantly outside
 $[0, M / \omega]$ (and constant $a_0$ when $\omega \le 0$ or $M = 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def piecewiseLinearInterp (ω : ℝ) {M : ℕ} (a : Fin (M + 1) → ℝ) (t : ℝ) : ℝ :=
   if hω : ω ≤ 0 then a 0
   else if ht₀ : t ≤ 0 then a 0
@@ -414,6 +417,7 @@ theorem abs_piecewiseLinearInterp_sub_le (ω : ℝ) {M : ℕ} {a b : Fin (M + 1)
 /-- Composite sample-and-interpolate operator $T = F \circ L$ mapping a signal
 $h : \mathbb{R} \to \mathbb{R}$ to its piecewise-linear interpolant at grid spacing
 $1 / \omega$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sampleInterpOp (ω : ℝ) (h : ℝ → ℝ) (t : ℝ) : ℝ :=
   piecewiseLinearInterp ω (sampleOp ω h) t
 
@@ -640,6 +644,7 @@ theorem abs_sampleInterpOp_sub_le {ω B₂ : ℝ} (hω : 0 < ω) {h : ℝ → �
 
 /-- Supremum norm $\sup_{x \in [0, 1]} |f^{(k)}(x)|$ of the $k$-th iterated derivative of
 $f : \mathbb{R} \to \mathbb{R}$ over $[0, 1]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def supNormDeriv (k : ℕ) (f : ℝ → ℝ) : ℝ :=
   sSup ((fun x ↦ |iteratedDeriv k f x|) '' Set.Icc 0 1)
 
@@ -654,6 +659,7 @@ lemma supNormDeriv_nonneg (k : ℕ) (f : ℝ → ℝ) : 0 ≤ supNormDeriv k f :
 
 /-- Supremum norm $\sup_{t \in [0, 1]} |\gamma^{(k)}(t)|$ of the $k$-th iterated derivative of
 $\gamma : \mathbb{R} \to \mathbb{R}$ over $[0, 1]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def supNormDerivIcc (k : ℕ) (γ : ℝ → ℝ) : ℝ :=
   sSup ((fun t ↦ |iteratedDeriv k γ t|) '' Set.Icc 0 1)
 
@@ -702,6 +708,7 @@ theorem abs_iteratedDeriv_le_supNormDeriv_of_periodic {k : ℕ} {n : ℕ∞} {f 
 
 /-- Composite third-order regularity constant $C_{f, \gamma}$ governing the uniform approximation
 error of $T(f \circ \gamma)$ in the noisy sampled-signal guarantee. -/
+@[nolint defsWithUnderscore]
 noncomputable def samplingConst (f γ : ℝ → ℝ) : ℝ :=
   supNormDeriv 2 f * supNormDerivIcc 1 γ ^ 2 +
     supNormDeriv 1 f * supNormDerivIcc 2 γ +
@@ -902,6 +909,7 @@ theorem abs_piecewiseLinearInterp_noisySample_sub_le {f γ : ℝ → ℝ}
 
 /-- Product probability measure on $\mathbb{R}^{M + 1}$ representing $M + 1$ independent
 identically distributed centered Gaussian random variables with standard deviation $\sigma$. -/
+@[nolint defsWithUnderscore]
 noncomputable def iidGaussianSampleMeasure (M : ℕ) (σ : ℝ) : Measure (Fin (M + 1) → ℝ) :=
   Measure.pi fun _ ↦ gaussianReal 0 ⟨σ ^ 2, sq_nonneg σ⟩
 

@@ -53,13 +53,13 @@ Attraction (EWA) map $f_{a,b,\sigma}$ on $[0, 1]$:
 ## Source correspondence
 
 - `sigma-jet-arxiv.tex` (`arXiv:2201.10992v1`):
-  - Theorem (, , lines 977--982):
+  - Theorem 4.13 (`sigma-jet-arxiv.tex:977-982`):
     `exists_threshold_attracting_period_two_ewaMap`.
-  - Corollary (, lines 984--986):
+  - Corollary 4.14 (`sigma-jet-arxiv.tex:984-986`):
     `exists_threshold_attracting_period_two_ewaMap_of_mem`.
-  - Theorem (, lines 1210--1214):
+  - Theorem 4.21 (`sigma-jet-arxiv.tex:1210-1214`):
     `exists_threshold_liYorke_and_coverEntropy_ewaMap`.
-  - Corollary (, lines 1277--1279):
+  - Corollary 4.25 (`sigma-jet-arxiv.tex:1277-1279`):
     `exists_threshold_chaos_ewaMap_of_mem`.
 
 ## Formalization Notes

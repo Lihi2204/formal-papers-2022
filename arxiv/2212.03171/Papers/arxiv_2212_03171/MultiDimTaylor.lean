@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v1),
+André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v5),
 https://arxiv.org/abs/2212.03171. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,11 +11,11 @@ public import Papers.arxiv_2212_03171.MultiDimOperators
 public import Papers.arxiv_2212_03171.OneDimTaylor
 
 /-!
-# Multi-Dimensional Exponential Taylor Theorem (`arXiv:2212.03171v1`)
+# Multi-Dimensional Exponential Taylor Theorem (`arXiv:2212.03171v5`)
 
 This module establishes the multivariable $\lambda$-exponential Taylor expansion with explicit
-coordinate-box remainder bounds for `arXiv:2212.03171v1` (Theorem 3; Corollary 2 and the
-two-dimensional benchmark witness live in `MultiDimConvergence.lean`).
+coordinate-box remainder bounds for `arXiv:2212.03171v5` (Theorem 3; Corollary 2, the
+two-dimensional benchmark witness, and Example 4 live in `MultiDimConvergence.lean`).
 
 ## Main declarations
 
@@ -29,8 +29,8 @@ two-dimensional benchmark witness live in `MultiDimConvergence.lean`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.03171v1`):
-  - Theorem 3 (lines 169–243): `bddAbove_norm_multiExpDeriv_coordBox`,
+- `main.tex` (`arXiv:2212.03171v5`):
+  - Theorem 3 (lines 211–280): `bddAbove_norm_multiExpDeriv_coordBox`,
     `norm_sub_expTaylorMultiPoly_le_of_coordBox_subset`,
     `norm_sub_expTaylorMultiPoly_le_pi`, `exists_expTaylorMultiRemainder`.
 -/

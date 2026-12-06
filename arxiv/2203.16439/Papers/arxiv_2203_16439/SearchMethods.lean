@@ -29,7 +29,7 @@ Formalization of Section 4 of Shi et al., "Self-dual Hadamard bent sequences"
    exact search-space cardinality `2 ^ Fintype.card n` (`natCard_isSignVec`,
    `fintypeCard_isSignVec`), and `natCard_selfDualBentSet_le`.
 2. **Section 4.2 Linear algebra search and greedy column selection**:
-   `normalizedOneEigenspace`, `selfDualBentSet_eq_eigenspace_inter_isSignVec`, Remark 4
+   `normalizedOneEigenspace`, `selfDualBentSet_eq_eigenspace_inter_isSignVec`, Remark 5
    (`remFour_selfDualBentSet_empty_of_basis_col_zero`), `linAlgCandidate` soundness, interpolation,
    completeness, uniqueness, `2 ^ k` bound (`natCard_selfDualBentSet_le_two_pow_of_basis`,
    `natCard_selfDualBentSet_le_two_pow_finrank`), and `greedyPivotCols`.
@@ -167,8 +167,9 @@ theorem apply_eq_zero_of_mem_normalizedOneEigenspace_of_col_zero {k : Type*}
   | add _ _ _ _ hx hy => simp [hx, hy]
   | smul _ _ _ hx => simp [hx]
 
-/-- **Remark 4**: if a spanning basis matrix `B` for `normalizedOneEigenspace H` has an all-zero
-column `i₀`, then all normalized `1`-eigenvectors vanish at `i₀` and `selfDualBentSet H = ∅`. -/
+/-- **Remark 5 (`main.tex:526–532`)**: if a spanning basis matrix `B` for
+`normalizedOneEigenspace H` has an all-zero column `i₀`, then all normalized `1`-eigenvectors
+vanish at `i₀` and `selfDualBentSet H = ∅`. -/
 theorem remFour_selfDualBentSet_empty_of_basis_col_zero {k : Type*}
     {H : Matrix n n ℝ} {B : Matrix k n ℝ}
     (hspan : Submodule.span ℝ (Set.range B.row) = normalizedOneEigenspace H)
@@ -406,7 +407,7 @@ private lemma rank_submatrix_nil {k v : ℕ} (B : Matrix (Fin k) (Fin v) ℝ) :
     (B.submatrix id ([] : List (Fin v)).get).rank = 0 :=
   Nat.le_zero.mp ((B.submatrix id ([] : List (Fin v)).get).rank_le_card_width.trans_eq (by simp))
 
-/-- **Greedy first step (Step i vs. Remark 4)**: whenever `0 < v` and column `0` of `B` is
+/-- **Greedy first step (Step i vs. Remark 5)**: whenever `0 < v` and column `0` of `B` is
 nonzero, the first step of `greedyPivotCols` updates `[]` to `[⟨0, hv⟩]`, so the fold over the
 remaining indices starts from `[⟨0, hv⟩]` and the resulting list begins with `⟨0, hv⟩`. -/
 theorem greedyPivotCols_first_step_nonzero {k v : ℕ} (B : Matrix (Fin k) (Fin v) ℝ)

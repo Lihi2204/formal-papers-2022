@@ -596,6 +596,30 @@ theorem allNonAnalyticLt_dual {n : ℕ} {Γ Δ : Multiset (Formula α)} (d : Pro
     simpa only [dual, allNonAnalyticLt_cast, allNonAnalyticLt_impL, allNonAnalyticLt_coimpR,
       and_comm] using and_congr ih₂ ih₁
 
+/-- Duality maps the multiset of cut-formulas by `Formula.dual`. -/
+@[simp]
+theorem cutFormulas_dual {Γ Δ : Multiset (Formula α)} (d : Proof Γ Δ) :
+    d.dual.cutFormulas = d.cutFormulas.map Formula.dual := by
+  induction d with
+  | init _ =>
+    simp only [dual, cutFormulas_cast, cutFormulas_init, Multiset.map_zero]
+  | topR =>
+    rw [dual, cutFormulas_cast, cutFormulas_botL, cutFormulas_topR, Multiset.map_zero]
+  | botL =>
+    rw [dual, cutFormulas_cast, cutFormulas_topR, cutFormulas_botL, Multiset.map_zero]
+  | cut A _ _ ih₁ ih₂ =>
+    simp only [dual, cutFormulas_cut, cutFormulas_cast, ih₁, ih₂, Multiset.map_cons,
+      Multiset.map_add, Multiset.add_comm]
+  | w _ _ _ ih | contr _ ih | andL _ ih | orR _ ih | impR _ ih | coimpL _ ih =>
+    simpa only [dual, cutFormulas_cast, cutFormulas_w, cutFormulas_contr, cutFormulas_andL,
+      cutFormulas_orR, cutFormulas_impR, cutFormulas_coimpL] using ih
+  | andR _ _ ih₁ ih₂ | orL _ _ ih₁ ih₂ =>
+    simp only [dual, cutFormulas_cast, cutFormulas_andR, cutFormulas_orL, ih₁, ih₂,
+      Multiset.map_add]
+  | impL _ _ ih₁ ih₂ | coimpR _ _ ih₁ ih₂ =>
+    simp only [dual, cutFormulas_cast, cutFormulas_impL, cutFormulas_coimpR, ih₁, ih₂,
+      Multiset.map_add, Multiset.add_comm]
+
 /-- Mapping `Formula.dual` twice over a multiset is the identity. -/
 theorem map_dual_dual (M : Multiset (Formula α)) :
     (M.map Formula.dual).map Formula.dual = M := by

@@ -12,11 +12,11 @@ module
 -/
 
 public import PaperLib.InformationTheory.Coding.CoveringRate
-public import Papers.arxiv_2207_04040.FullPrecision
 public import Papers.arxiv_2207_04040.Matching
 public import Papers.arxiv_2207_04040.Precision
 
 import Mathlib.Tactic
+import Papers.arxiv_2207_04040.FullPrecision
 
 /-!
 # Sections IV-B, IV-C & Figure 4: FP-CCDM Convergence, Log-CCDM Suboptimality & Rate Recovery
@@ -76,12 +76,12 @@ Coding* (`arXiv:2207.04040v1`), under standard Lean axioms:
 * `Main_logCCDM_CamRead.tex` (`arXiv:2207.04040v1`):
   * Section IV-B, line 747 (`Lg⁺(n), Lg⁻(n) ≈ S log₂ n`): `logExpLUT_sandwich`,
     `lgPlus_le_mul_logb_add`, `mul_logb_sub_le_lgMinus`.
-  * Section IV-C (`\label{ssec:rateloss}`), lines 828–834: `fpCCDMMaxK`, `fpCCDMRate`,
+  * Section IV-C, lines 828–834: `fpCCDMMaxK`, `fpCCDMRate`,
     `logCCDMRate`, `tendsto_fpCCDMRate_binEntropy`, `tendsto_fpCCDMRate_three_quarters`,
     `not_tendsto_logCCDMRate_binEntropy`, `logCCDMRate_le_binEntropy`, `logCCDMRate_ge_sub`,
     `fpCCDMRate_sub_le_logCCDMRate`, `logCCDMRate_approx_binEntropy`,
     `qaryEntropyBase_three_fourths`.
-  * Section IV-C and Figure 4 (`\label{fig:ratelosses}`), lines 838–854:
+  * Section IV-C and Figure 4, lines 838–854:
     `figure4_operating_points`, `erratum_fpCCDM_1024_256`.
 -/
 

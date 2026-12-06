@@ -10,6 +10,7 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Mathlib.Algebra.Group.AddChar
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.ZMod.Defs
 
@@ -117,9 +118,8 @@ noncomputable instance instInhabited (d K N N₁ : ℕ) : Inhabited (BelNetParam
 @[simp, grind =] theorem zero_wY2 (d K N N₁ : ℕ) : (zero d K N N₁).wY2 = 0 := by rfl
 @[simp, grind =] theorem zero_bX (d K N N₁ : ℕ) : (zero d K N N₁).bX = 0 := by rfl
 @[simp, grind =] theorem zero_bY (d K N N₁ : ℕ) : (zero d K N N₁).bY = 0 := by rfl
-@[simp, grind =]
-theorem default_eq_zero (d K N N₁ : ℕ) : (default : BelNetParams d K N N₁) = zero d K N N₁ := by
-  rfl
+@[simp, grind =] theorem default_eq_zero (d K N N₁ : ℕ) :
+    (default : BelNetParams d K N N₁) = zero d K N N₁ := by rfl
 
 /-- Projection subnetwork output $p^k = W_y^{2, k} a_y(W_y^{1, k} y + b_y^k) \in \mathbb{R}^N$. -/
 def projVec {d K N N₁ : ℕ} (θ : BelNetParams d K N N₁) (aY : ℝ → ℝ)
@@ -312,5 +312,39 @@ instance instInhabited (M : ℕ) : Inhabited (FnoLayerParams M) := ⟨zero M⟩
 @[simp, grind =] theorem zero_multiplier (M : ℕ) : (zero M).multiplier = 0 := by rfl
 
 end FnoLayerParams
+
+/-- $d$-dimensional discrete periodic torus grid $\prod_{i=1}^d \mathbb{Z}/M_i\mathbb{Z}$. -/
+abbrev TorusGrid {d : ℕ} (dims : Fin d → ℕ) : Type :=
+  (i : Fin d) → ZMod (dims i)
+
+/-- Trainable parameters $(W_l, b_l, P_l)$ of a multi-channel FNO layer on a discrete periodic
+group `G` with `C` channels (Equation `intro_fno`, `main.tex` lines 153–162). -/
+@[ext]
+structure MultiFnoLayerParams (G : Type*) [AddMonoid G] (C : ℕ) where
+  /-- Local channel-mixing weight matrix $W_l \in \mathbb{C}^{C \times C}$. -/
+  weight : Matrix (Fin C) (Fin C) ℂ
+  /-- Physical-space channel bias $b_l : G \to \mathbb{C}^C$. -/
+  bias : G → Fin C → ℂ
+  /-- Fourier-domain matrix multiplier $P_l(k) \in \mathbb{C}^{C \times C}$ at mode
+  $k \in \widehat{G}$. -/
+  multiplier : AddChar G ℂ → Matrix (Fin C) (Fin C) ℂ
+
+namespace MultiFnoLayerParams
+
+/-- All-zero multi-channel FNO layer parameter tuple. -/
+def zero (G : Type*) [AddMonoid G] (C : ℕ) : MultiFnoLayerParams G C := ⟨0, 0, 0⟩
+
+instance instInhabited (G : Type*) [AddMonoid G] (C : ℕ) :
+    Inhabited (MultiFnoLayerParams G C) :=
+  ⟨zero G C⟩
+
+@[simp, grind =] theorem zero_weight (G : Type*) [AddMonoid G] (C : ℕ) :
+    (zero G C).weight = 0 := by rfl
+@[simp, grind =] theorem zero_bias (G : Type*) [AddMonoid G] (C : ℕ) :
+    (zero G C).bias = 0 := by rfl
+@[simp, grind =] theorem zero_multiplier (G : Type*) [AddMonoid G] (C : ℕ) :
+    (zero G C).multiplier = 0 := by rfl
+
+end MultiFnoLayerParams
 
 end Papers.arxiv_2212_07336

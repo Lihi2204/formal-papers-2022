@@ -33,45 +33,43 @@ hitting the third side.
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.14121».PlanarLine`, `Papers.«arxiv-2209.14121».lineSet`,
-  `Papers.«arxiv-2209.14121».wrapAngle`: lines in `EuclideanSpace ℝ (Fin 2)` parametrized by
+* `Papers.arxiv_2209_14121.PlanarLine`, `Papers.arxiv_2209_14121.lineSet`,
+  `Papers.arxiv_2209_14121.wrapAngle`: lines in `EuclideanSpace ℝ (Fin 2)` parametrized by
   orientation angle `θ ∈ [0, π)` and signed distance `d ∈ ℝ`, with periodic extension to `[-π, π)`.
-* `Papers.«arxiv-2209.14121».NonDegenerateDirectionalMeasure`: probability measures `G` on `[0, π)`
+* `Papers.arxiv_2209_14121.NonDegenerateDirectionalMeasure`: probability measures `G` on `[0, π)`
   satisfying `G {θ} < 1` for every `θ ∈ [0, π)`.
-* `Papers.«arxiv-2209.14121».lineIntensityMeasure`,
-  `Papers.«arxiv-2209.14121».IsStationaryPoissonLineProcess`: stationary Poisson line process on
+* `Papers.arxiv_2209_14121.lineIntensityMeasure`,
+  `Papers.arxiv_2209_14121.IsStationaryPoissonLineProcess`: stationary Poisson line process on
   `[0, π) × ℝ` with intensity `γ > 0` and directional distribution `G`, instantiated by the
   canonical Poisson law `(lineIntensityMeasure γ G).poissonLaw`.
-* `Papers.«arxiv-2209.14121».directionalIntensity`,
-  `Papers.«arxiv-2209.14121».jointIntersectionIntensity`,
-  `Papers.«arxiv-2209.14121».jointAngleDensity`: intersection intensity `λ(θ)`, total
+* `Papers.arxiv_2209_14121.directionalIntensity`,
+  `Papers.arxiv_2209_14121.jointIntersectionIntensity`,
+  `Papers.arxiv_2209_14121.jointAngleDensity`: intersection intensity `λ(θ)`, total
   intersection intensity `λ`, and joint angle density `(θ, θ') ↦ |sin(θ - θ')| / λ`.
-* `Papers.«arxiv-2209.14121».segmentSet`, `Papers.«arxiv-2209.14121».segmentHittingLines`,
-  `Papers.«arxiv-2209.14121».lineIntensityMeasure_segmentHittingLines`,
-  `Papers.«arxiv-2209.14121».hitParam`, `Papers.«arxiv-2209.14121».fixedLineNonParallelSet`,
-  `Papers.«arxiv-2209.14121».isPoissonRandomMeasure_fixedLineIntersection_marked`,
-  `Papers.«arxiv-2209.14121».isPoissonRandomMeasure_fixedLineIntersection`: segment hitting
+* `Papers.arxiv_2209_14121.segmentSet`, `Papers.arxiv_2209_14121.segmentHittingLines`,
+  `Papers.arxiv_2209_14121.lineIntensityMeasure_segmentHittingLines`,
+  `Papers.arxiv_2209_14121.hitParam`, `Papers.arxiv_2209_14121.fixedLineNonParallelSet`,
+  `Papers.arxiv_2209_14121.isPoissonRandomMeasure_fixedLineIntersection_marked`,
+  `Papers.arxiv_2209_14121.isPoissonRandomMeasure_fixedLineIntersection`: segment hitting
   intensities and fixed-line intersection Poisson point processes.
-* `Papers.«arxiv-2209.14121».triangleTwoSideHittingMean`,
-  `Papers.«arxiv-2209.14121».triangleTwoSideHittingLines`,
-  `Papers.«arxiv-2209.14121».lineIntensityMeasure_triangleTwoSideHittingLines`,
-  `Papers.«arxiv-2209.14121».hasLaw_triangleTwoSideHittingCount`,
-  `Papers.«arxiv-2209.14121».measureReal_zero_triangleTwoSideHitting`,
-  `Papers.«arxiv-2209.14121».poissonMeasure_real_zero_triangleTwoSideHittingMean`: mean, Poisson
+* `Papers.arxiv_2209_14121.triangleTwoSideHittingMean`,
+  `Papers.arxiv_2209_14121.triangleTwoSideHittingLines`,
+  `Papers.arxiv_2209_14121.lineIntensityMeasure_triangleTwoSideHittingLines`,
+  `Papers.arxiv_2209_14121.hasLaw_triangleTwoSideHittingCount`,
+  `Papers.arxiv_2209_14121.measureReal_zero_triangleTwoSideHitting`,
+  `Papers.arxiv_2209_14121.poissonMeasure_real_zero_triangleTwoSideHittingMean`: mean, Poisson
   count law, and void probability for lines hitting sides `1` and `2` without side `3`.
 
 ## Source correspondence
 
-* `\label{sec:samplingtriangles}` (Section 2) in
-  `Triangles_Final.tex` (`arXiv:2209.14121`):
+* Section 2 in `Triangles_Final.tex` (`arXiv:2209.14121`):
   `PlanarLine`, `dirVec`, `normalVec`, `lineSet`, `wrapAngle`.
-* `\label{eq:IntersectionPP}` (Section 2.1) in `Triangles_Final.tex`:
+* Eq. (3) (Section 2.1) in `Triangles_Final.tex`:
   `directionalIntensity`, `directionalIntensity_pos`, `hitParam`,
   `mem_lineSet_mkPlanarLine_iff_eq_hitParam`,
   `isPoissonRandomMeasure_fixedLineIntersection_marked`,
   `isPoissonRandomMeasure_fixedLineIntersection`.
-* `\label{eq:JointDensityIntersection}`, `\label{eq:Lambda}` in
-  `Triangles_Final.tex`:
+* Eq. (4) and Eq. (5) in `Triangles_Final.tex`:
   `jointIntersectionIntensity`, `jointIntersectionIntensity_pos`, `jointAngleDensity`,
   `setIntegral_jointAngleDensity`.
 * Section 2.1 ("Intersection with a triangle") in
@@ -82,7 +80,7 @@ hitting the third side.
   `poissonMeasure_real_zero_triangleTwoSideHittingMean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,10 +95,10 @@ namespace Papers.arxiv_2209_14121
 abbrev Plane2 := EuclideanSpace ℝ (Fin 2)
 
 /-- Unit direction vector in `Plane2` making north-east angle `θ` with the horizontal axis. -/
-def dirVec (θ : ℝ) : Plane2 := !₂[Real.cos θ, Real.sin θ]
+@[expose] def dirVec (θ : ℝ) : Plane2 := !₂[Real.cos θ, Real.sin θ]
 
 /-- Unit normal vector in `Plane2` orthogonal to `dirVec θ`. -/
-def normalVec (θ : ℝ) : Plane2 := !₂[-Real.sin θ, Real.cos θ]
+@[expose] def normalVec (θ : ℝ) : Plane2 := !₂[-Real.sin θ, Real.cos θ]
 
 /-- A line in `Plane2` parametrized by orientation angle `θ ∈ [0, π)` and signed distance `d` from
 the origin. -/
@@ -116,17 +114,17 @@ structure PlanarLine where
   dist : ℝ
 
 /-- The affine subset of `Plane2` determined by a `PlanarLine` `(θ, d)`. -/
-def lineSet (L : PlanarLine) : Set Plane2 :=
+@[expose] def lineSet (L : PlanarLine) : Set Plane2 :=
   {x : Plane2 | ⟪x, normalVec L.angle⟫_ℝ = L.dist}
 
 /-- The closed half-plane bounded by `L` containing the origin (for `L.dist ≥ 0`,
 `⟪x, normalVec L.angle⟫ ≤ L.dist`, and symmetrically for `L.dist < 0`). -/
-def originHalfPlane (L : PlanarLine) : Set Plane2 :=
+@[expose] def originHalfPlane (L : PlanarLine) : Set Plane2 :=
   if 0 ≤ L.dist then {x : Plane2 | ⟪x, normalVec L.angle⟫_ℝ ≤ L.dist}
   else {x : Plane2 | L.dist ≤ ⟪x, normalVec L.angle⟫_ℝ}
 
 /-- Periodic reduction of an arbitrary real angle `θ` modulo `π` into `[0, π)`. -/
-def wrapAngle (θ : ℝ) : ℝ :=
+@[expose] def wrapAngle (θ : ℝ) : ℝ :=
   θ - Real.pi * (⌊θ / Real.pi⌋ : ℝ)
 
 lemma dirVec_def (θ : ℝ) : dirVec θ = !₂[Real.cos θ, Real.sin θ] := rfl
@@ -138,7 +136,8 @@ lemma lineSet_def (L : PlanarLine) :
 
 @[simp]
 lemma mem_lineSet_iff (L : PlanarLine) (x : Plane2) :
-    x ∈ lineSet L ↔ ⟪x, normalVec L.angle⟫_ℝ = L.dist := Iff.rfl
+    x ∈ lineSet L ↔ ⟪x, normalVec L.angle⟫_ℝ = L.dist := by
+  rw [lineSet_def L]; exact Iff.rfl
 
 lemma originHalfPlane_def (L : PlanarLine) :
     originHalfPlane L =
@@ -146,7 +145,7 @@ lemma originHalfPlane_def (L : PlanarLine) :
       else {x : Plane2 | L.dist ≤ ⟪x, normalVec L.angle⟫_ℝ} := rfl
 
 lemma zero_mem_originHalfPlane (L : PlanarLine) : (0 : Plane2) ∈ originHalfPlane L := by
-  rw [originHalfPlane_def]; split_ifs with h
+  rw [originHalfPlane_def L]; split_ifs with h
   · simpa [mem_ofPred_eq] using h
   · simpa [mem_ofPred_eq] using le_of_not_ge h
 
@@ -181,7 +180,7 @@ lemma abs_sin_wrapAngle_sub (θ θ' : ℝ) :
 /-- The line in `Plane2` obtained from an arbitrary angle `θ ∈ ℝ` and signed distance `d ∈ ℝ`,
 flipping the sign of `d` whenever `⌊θ / π⌋` is odd so the geometric line is invariant under
 `(θ, d) ↦ (θ + π, -d)`. -/
-def mkPlanarLine (θ d : ℝ) : PlanarLine where
+@[expose] def mkPlanarLine (θ d : ℝ) : PlanarLine where
   angle := wrapAngle θ
   angle_nonneg := wrapAngle_nonneg θ
   angle_lt_pi := wrapAngle_lt_pi θ
@@ -219,7 +218,7 @@ private lemma NonDegenerateDirectionalMeasure.measure_Ico {G : Measure ℝ}
 
 /-- Intensity measure `γ (G ⊗ Leb)` on `[0, π) × ℝ` of a stationary Poisson line process with
 intensity `γ > 0` and directional distribution `G`. -/
-def lineIntensityMeasure (γ : ℝ) (G : Measure ℝ) : Measure (ℝ × ℝ) :=
+@[expose] def lineIntensityMeasure (γ : ℝ) (G : Measure ℝ) : Measure (ℝ × ℝ) :=
   (ENNReal.ofReal γ) • ((G.restrict (Ico 0 Real.pi)).prod volume)
 
 lemma lineIntensityMeasure_def (γ : ℝ) (G : Measure ℝ) :
@@ -234,7 +233,7 @@ instance instSigmaFiniteLineIntensityMeasure (γ : ℝ) (G : Measure ℝ) [IsFin
 /-- A random point measure `X` on `(Ω, P)` is a stationary Poisson line process with intensity `γ`
 and directional distribution `G` if `X` is a Poisson random measure with intensity measure
 `lineIntensityMeasure γ G`. -/
-def IsStationaryPoissonLineProcess {Ω : Type*} [MeasurableSpace Ω]
+@[expose] def IsStationaryPoissonLineProcess {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (X : Ω → Measure (ℝ × ℝ)) (γ : ℝ) (G : Measure ℝ) : Prop :=
   IsPoissonRandomMeasure P X (lineIntensityMeasure γ G)
 
@@ -254,7 +253,7 @@ theorem isStationaryPoissonLineProcess_poissonLaw (γ : ℝ) (G : Measure ℝ) [
 
 /-- Intersection intensity function `λ(θ) = ∫_{θ' ∈ [0, π)} |sin(θ - θ')| G(dθ')` of a stationary
 Poisson line process with unit intensity and directional distribution `G`. -/
-def directionalIntensity (G : Measure ℝ) (θ : ℝ) : ℝ :=
+@[expose] def directionalIntensity (G : Measure ℝ) (θ : ℝ) : ℝ :=
   ∫ θ' in Ico 0 Real.pi, |Real.sin (θ - θ')| ∂G
 
 lemma directionalIntensity_def (G : Measure ℝ) (θ : ℝ) :
@@ -302,7 +301,7 @@ theorem directionalIntensity_pos {G : Measure ℝ} (hG : NonDegenerateDirectiona
   exact tsub_pos_of_lt (hG.atom_lt_one θ hθ)
 
 /-- Total intersection intensity `λ = ∫_0^π λ(θ) G(dθ)` of a stationary Poisson line process. -/
-def jointIntersectionIntensity (G : Measure ℝ) : ℝ :=
+@[expose] def jointIntersectionIntensity (G : Measure ℝ) : ℝ :=
   ∫ θ in Ico 0 Real.pi, directionalIntensity G θ ∂G
 
 lemma jointIntersectionIntensity_def (G : Measure ℝ) :
@@ -341,7 +340,7 @@ theorem jointIntersectionIntensity_pos {G : Measure ℝ} (hG : NonDegenerateDire
 
 /-- Joint density `(θ, θ') ↦ |sin(θ - θ')| / λ` with respect to `G ⊗ G` of the orientation angles
 at the intersection of two random lines from `X(γ, G)`. -/
-def jointAngleDensity (G : Measure ℝ) (θ θ' : ℝ) : ℝ :=
+@[expose] def jointAngleDensity (G : Measure ℝ) (θ θ' : ℝ) : ℝ :=
   |Real.sin (θ - θ')| / jointIntersectionIntensity G
 
 lemma jointAngleDensity_def (G : Measure ℝ) (θ θ' : ℝ) :
@@ -372,7 +371,7 @@ theorem setIntegral_jointAngleDensity {G : Measure ℝ} (hG : NonDegenerateDirec
 /-- Mean number `(γ / 2)(t₁ λ(θ₁) + t₂ λ(θ₂) - t₃ λ(θ₃))` of lines of `X(γ, G)` intersecting sides
 `1` and `2` of a triangle with side lengths `t₁, t₂, t₃` and side angles `θ₁, θ₂, θ₃`, without
 intersecting side `3`. -/
-def triangleTwoSideHittingMean (γ : ℝ) (G : Measure ℝ) (t₁ t₂ t₃ θ₁ θ₂ θ₃ : ℝ) : ℝ :=
+@[expose] def triangleTwoSideHittingMean (γ : ℝ) (G : Measure ℝ) (t₁ t₂ t₃ θ₁ θ₂ θ₃ : ℝ) : ℝ :=
   (γ / 2) * (t₁ * directionalIntensity G θ₁ + t₂ * directionalIntensity G θ₂ -
     t₃ * directionalIntensity G θ₃)
 
@@ -417,7 +416,7 @@ theorem triangleTwoSideHittingMean_nonneg {γ : ℝ} (hγ : 0 ≤ γ) (G : Measu
 /-- Probability `exp(-(γ / 2)(t₁ λ(θ₁) + t₂ λ(θ₂) - t₃ λ(θ₃)))` that a Poisson random variable
 with mean `triangleTwoSideHittingMean γ G t₁ t₂ t₃ θ₁ θ₂ θ₃` takes the value `0`, i.e., no lines
 of `X(γ, G)` intersect sides `1` and `2` of the triangle without hitting side `3`. -/
-def triangleTwoSideVoidProb (γ : ℝ) (G : Measure ℝ) (t₁ t₂ t₃ θ₁ θ₂ θ₃ : ℝ) : ℝ :=
+@[expose] def triangleTwoSideVoidProb (γ : ℝ) (G : Measure ℝ) (t₁ t₂ t₃ θ₁ θ₂ θ₃ : ℝ) : ℝ :=
   Real.exp (-triangleTwoSideHittingMean γ G t₁ t₂ t₃ θ₁ θ₂ θ₃)
 
 lemma triangleTwoSideVoidProb_def (γ : ℝ) (G : Measure ℝ) (t₁ t₂ t₃ θ₁ θ₂ θ₃ : ℝ) :
@@ -450,7 +449,7 @@ private lemma inner_diff_dirVec {a b : Plane2} {t θ θ' : ℝ} (hab : b - a = t
     inner_dirVec_normalVec]
 
 /-- Closed line segment between `a` and `b` in `Plane2`. -/
-def segmentSet (a b : Plane2) : Set Plane2 :=
+@[expose] def segmentSet (a b : Plane2) : Set Plane2 :=
   {x | ∃ s ∈ Icc (0 : ℝ) 1, x = (1 - s) • a + s • b}
 
 lemma segmentSet_def (a b : Plane2) :
@@ -460,7 +459,7 @@ lemma mem_segmentSet_iff {a b x : Plane2} :
     x ∈ segmentSet a b ↔ ∃ s ∈ Icc (0 : ℝ) 1, x = (1 - s) • a + s • b := Iff.rfl
 
 /-- Line coordinates `(θ, d) ∈ [0, π) × ℝ` whose line meets `segmentSet a b`. -/
-def segmentHittingLines (a b : Plane2) : Set (ℝ × ℝ) :=
+@[expose] def segmentHittingLines (a b : Plane2) : Set (ℝ × ℝ) :=
   {p | p.1 ∈ Ico 0 Real.pi ∧
     ∃ s ∈ Icc (0 : ℝ) 1, ⟪(1 - s) • a + s • b, normalVec p.1⟫_ℝ = p.2}
 
@@ -530,7 +529,7 @@ theorem lineIntensityMeasure_segmentHittingLines {γ : ℝ} (hγ : 0 ≤ γ)
     integral_const_mul, ← directionalIntensity_def, ← ENNReal.ofReal_mul hγ, mul_assoc]
 
 /-- Signed parameter along `L₀` where the non-parallel line `mkPlanarLine θ' d'` hits `L₀`. -/
-def hitParam (L₀ : PlanarLine) (θ' d' : ℝ) : ℝ :=
+@[expose] def hitParam (L₀ : PlanarLine) (θ' d' : ℝ) : ℝ :=
   (d' - L₀.dist * Real.cos (L₀.angle - θ')) / Real.sin (L₀.angle - θ')
 
 lemma hitParam_def (L₀ : PlanarLine) (θ' d' : ℝ) : hitParam L₀ θ' d' =
@@ -558,7 +557,7 @@ theorem mem_lineSet_mkPlanarLine_iff_eq_hitParam (L₀ : PlanarLine) {θ' d' t :
   exact ⟨fun h ↦ by field_simp [hs]; linarith, fun h ↦ by rw [h]; field_simp [hs]; ring⟩
 
 /-- Line coordinates `(θ', d') ∈ [0, π) × ℝ` not parallel to `L₀`. -/
-def fixedLineNonParallelSet (L₀ : PlanarLine) : Set (ℝ × ℝ) :=
+@[expose] def fixedLineNonParallelSet (L₀ : PlanarLine) : Set (ℝ × ℝ) :=
   (Ico 0 Real.pi \ {L₀.angle}) ×ˢ univ
 
 lemma fixedLineNonParallelSet_def (L₀ : PlanarLine) :
@@ -657,7 +656,7 @@ theorem isPoissonRandomMeasure_fixedLineIntersection
 /-! ### Triangle two-side hitting Poisson law -/
 
 /-- Line coordinates `(θ, d) ∈ [0, π) × ℝ` meeting sides `v₁v₂` and `v₂v₃` without `v₃v₁`. -/
-def triangleTwoSideHittingLines (v₁ v₂ v₃ : Plane2) : Set (ℝ × ℝ) :=
+@[expose] def triangleTwoSideHittingLines (v₁ v₂ v₃ : Plane2) : Set (ℝ × ℝ) :=
   (segmentHittingLines v₁ v₂ ∩ segmentHittingLines v₂ v₃) \ segmentHittingLines v₃ v₁
 
 lemma triangleTwoSideHittingLines_def (v₁ v₂ v₃ : Plane2) : triangleTwoSideHittingLines v₁ v₂ v₃ =

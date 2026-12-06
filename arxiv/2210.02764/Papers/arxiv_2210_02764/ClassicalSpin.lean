@@ -16,6 +16,7 @@ public import PaperLib.Optimization.NonlinearProgramming.SecondOrder
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -24,17 +25,20 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-!
 # Pullback Natural Gradient Descent for Classical Heisenberg Spin Models
 
 Formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
-of Section 4.2 (, Eqs. `\ref{equ::spin}` and `\ref{matrix::Spin}`) of
+of Section 4.2 (Eqs. (24) and (25), `NG.tex:376-386`) of
 Shaojun Dong, Fengyu Le, Meng Zhang, Si-Jing Tao, Chao Wang, Yong-Jian Han, and Guo-Ping Guo,
 *Generalization to the Natural Gradient Descent* (`arXiv:2210.02764`):
 
-- **Reference Normalization & Cost**: `spinRefMap`, `spinCost`, `spinRefCost`, factorization
-  `spinCost_eq_spinRefCost`, and positive radial gauge invariance `spinCost_smul_pos`.
+- **Reference Normalization & Cost**: `spinRefMap`, `spinCost`, `spinRefCost` (summing over
+  unordered edges `G.edgeFinset`, plus ordered-pair bridges `spinRefCost_eq_half_ordered` and
+  `spinCost_eq_half_ordered`), factorization `spinCost_eq_spinRefCost`, and positive radial gauge
+  invariance `spinCost_smul_pos`.
 - **Flattened Coordinate Representation, Gradient & Quadratic Hessian**: `unflattenSpins`,
   `flattenSpins`, `spinRefMapFlat`, `spinHessianMatrix` (symmetry `isSymm_spinHessianMatrix`,
   quadratic-form identity `spinRefCost_eq_half_quadratic`, Fréchet gradient
@@ -46,10 +50,11 @@ Shaojun Dong, Fengyu Le, Meng Zhang, Si-Jing Tao, Chao Wang, Yong-Jian Han, and 
   `coordJacobianMatrix_spinRefMapFlat_mulVec_siteRadial`,
   and `spinPullbackMetric_mulVec_siteRadial`.
 - **Regularized Hessian Pullback Metric, Pseudoinverse Pushforward & Two-Spin Witnesses**:
-  `spinPullbackMetric`, spectral lower bound `neg_two_mul_dotProduct_le_spinHessianMatrix`,
-  positive definiteness `posDef_regHessianMatrix_spinHessianMatrix` for `2 < ε`,
-  `spinPullbackMetric_pinv_pushforward`, `heisenberg_two_spin_witness`, and
-  `heisenberg_two_spin_pullback_witness`.
+  `spinPullbackMetric`, spectral lower bounds `neg_one_mul_dotProduct_le_spinHessianMatrix` and
+  `neg_two_mul_dotProduct_le_spinHessianMatrix`, positive definiteness
+  `posDef_regHessianMatrix_spinHessianMatrix_of_one_lt` (`1 < ε`) and
+  `posDef_regHessianMatrix_spinHessianMatrix` (`2 < ε`), `spinPullbackMetric_pinv_pushforward`,
+  `heisenberg_two_spin_witness`, and `heisenberg_two_spin_pullback_witness`.
 -/
 
 public section
@@ -73,6 +78,7 @@ section ClassicalHeisenbergSpin
 
 /-- Reference normalization map sending each classical spin vector $\vec{S}_i \in \mathbb{R}^3$
 to the unit-sphere reference variable $\vec{Y}_i = \vec{S}_i / \|\vec{S}_i\|$. -/
+@[nolint defsWithUnderscore]
 def spinRefMap {V : Type*} (S : V → EuclideanSpace ℝ (Fin 3)) (i : V) :
     EuclideanSpace ℝ (Fin 3) :=
   (‖S i‖⁻¹) • S i
@@ -107,51 +113,121 @@ theorem spinRefMap_smul_pos {V : Type*} (c : V → ℝ) (S : V → EuclideanSpac
   rw [spinRefMap_def, spinRefMap_def, norm_smul, Real.norm_of_nonneg hc.le, mul_inv, smul_smul,
     show (c i)⁻¹ * ‖S i‖⁻¹ * c i = ‖S i‖⁻¹ by field_simp]
 
-/-- Classical Heisenberg spin model cost function on an interaction graph `G`:
+private lemma two_mul_sum_edgeFinset {V : Type*} (G : SimpleGraph V) [Fintype V]
+    [DecidableRel G.Adj] [Fintype G.edgeSet] (f : V → V → ℝ) (hf : ∀ i j, f i j = f j i) :
+    2 * ∑ e ∈ G.edgeFinset, Sym2.lift ⟨f, hf⟩ e =
+      ∑ i : V, ∑ j : V, if G.Adj i j then f i j else 0 := by
+  let : DecidableEq V := Classical.decEq V
+  let g : Sym2 V → ℝ := Sym2.lift ⟨f, hf⟩
+  have h1 : ∑ d : G.Dart, g d.edge =
+      ∑ e ∈ G.edgeFinset, ∑ d ∈ Finset.univ.filter (fun d : G.Dart ↦ d.edge = e), g d.edge := by
+    rw [← Finset.sum_fiberwise_of_maps_to (t := G.edgeFinset) (g := SimpleGraph.Dart.edge)
+      (fun d _ ↦ G.mem_edgeFinset.mpr d.edge_mem) (fun d ↦ g d.edge)]
+  have h2 : (∑ e ∈ G.edgeFinset,
+        ∑ d ∈ Finset.univ.filter (fun d : G.Dart ↦ d.edge = e), g d.edge) =
+      2 * ∑ e ∈ G.edgeFinset, g e := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun e he ↦ ?_
+    have hconst : ∑ d ∈ Finset.univ.filter (fun d : G.Dart ↦ d.edge = e), g d.edge =
+        ((Finset.univ.filter (fun d : G.Dart ↦ d.edge = e)).card : ℝ) * g e := by
+      rw [← nsmul_eq_mul, ← Finset.sum_const]
+      exact Finset.sum_congr rfl fun d hd ↦ by rw [(Finset.mem_filter.mp hd).2]
+    rw [hconst, G.dart_edge_fiber_card e (G.mem_edgeFinset.mp he)]
+    norm_num
+  have h3 : ∑ d : G.Dart, g d.edge = ∑ i : V, ∑ j : V, if G.Adj i j then f i j else 0 := by
+    have hbij : ∑ d : G.Dart, g d.edge =
+        ∑ p ∈ (Finset.univ : Finset (V × V)).filter (fun p ↦ G.Adj p.1 p.2), f p.1 p.2 := by
+      refine Finset.sum_bij (fun d _ ↦ d.toProd)
+        (fun d _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, d.adj⟩)
+        (fun d₁ _ d₂ _ h ↦ SimpleGraph.Dart.ext _ _ h)
+        (fun p hp ↦ ⟨⟨p, (Finset.mem_filter.mp hp).2⟩, Finset.mem_univ _, rfl⟩)
+        (fun d _ ↦ rfl)
+    rw [hbij, Finset.sum_filter, Fintype.sum_prod_type]
+  rw [← h2, ← h1, h3]
+
+/-- Classical Heisenberg spin model cost function on an interaction graph `G` (Eq. (24)):
 $L(\vec{S}) = \frac{1}{|V|} \sum_{\langle i, j \rangle}
-\langle \vec{S}_i / \|\vec{S}_i\|, \vec{S}_j / \|\vec{S}_j\| \rangle$. -/
+\langle \vec{S}_i / \|\vec{S}_i\|, \vec{S}_j / \|\vec{S}_j\| \rangle$,
+summing over unordered edges `e ∈ G.edgeFinset`. -/
+@[nolint defsWithUnderscore]
 def spinCost {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (S : V → EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  let : DecidableEq V := Classical.decEq V
   (1 / (Fintype.card V : ℝ)) *
-    ∑ i : V, ∑ j : V, if G.Adj i j then inner ℝ (spinRefMap S i) (spinRefMap S j) else 0
+    ∑ e ∈ G.edgeFinset,
+      Sym2.lift ⟨fun i j ↦ inner ℝ (spinRefMap S i) (spinRefMap S j),
+        fun _ _ ↦ real_inner_comm _ _⟩ e
 
 /-- Definitional unfolding of `spinCost`. -/
 theorem spinCost_def {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
-    (S : V → EuclideanSpace ℝ (Fin 3)) : spinCost G S = (1 / (Fintype.card V : ℝ)) *
-      ∑ i : V, ∑ j : V, if G.Adj i j then inner ℝ (spinRefMap S i) (spinRefMap S j) else 0 := by
-  rw [spinCost]
+    [Fintype G.edgeSet] (S : V → EuclideanSpace ℝ (Fin 3)) :
+    spinCost G S = (1 / (Fintype.card V : ℝ)) *
+      ∑ e ∈ G.edgeFinset,
+        Sym2.lift ⟨fun i j ↦ inner ℝ (spinRefMap S i) (spinRefMap S j),
+          fun _ _ ↦ real_inner_comm _ _⟩ e := by
+  rw [spinCost]; congr 1
+  refine Finset.sum_congr (Finset.ext fun e ↦ by simp) fun _ _ ↦ rfl
 
 /-- Quadratic reference-space cost function for the classical Heisenberg spin model:
-$\bar{L}(\vec{Y}) = \frac{1}{|V|} \sum_{\langle i, j \rangle} \langle \vec{Y}_i, \vec{Y}_j \rangle$.
--/
+$\bar{L}(\vec{Y}) = \frac{1}{|V|} \sum_{\langle i, j \rangle} \langle \vec{Y}_i, \vec{Y}_j \rangle$,
+summing over unordered edges `e ∈ G.edgeFinset`. -/
+@[nolint defsWithUnderscore]
 def spinRefCost {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (Y : V → EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  let : DecidableEq V := Classical.decEq V
   (1 / (Fintype.card V : ℝ)) *
-    ∑ i : V, ∑ j : V, if G.Adj i j then inner ℝ (Y i) (Y j) else 0
+    ∑ e ∈ G.edgeFinset,
+      Sym2.lift ⟨fun i j ↦ inner ℝ (Y i) (Y j), fun _ _ ↦ real_inner_comm _ _⟩ e
 
 /-- Definitional unfolding of `spinRefCost`. -/
 theorem spinRefCost_def {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
-    (Y : V → EuclideanSpace ℝ (Fin 3)) : spinRefCost G Y = (1 / (Fintype.card V : ℝ)) *
-      ∑ i : V, ∑ j : V, if G.Adj i j then inner ℝ (Y i) (Y j) else 0 := by
-  rw [spinRefCost]
+    [Fintype G.edgeSet] (Y : V → EuclideanSpace ℝ (Fin 3)) :
+    spinRefCost G Y = (1 / (Fintype.card V : ℝ)) *
+      ∑ e ∈ G.edgeFinset,
+        Sym2.lift ⟨fun i j ↦ inner ℝ (Y i) (Y j), fun _ _ ↦ real_inner_comm _ _⟩ e := by
+  rw [spinRefCost]; congr 1
+  refine Finset.sum_congr (Finset.ext fun e ↦ by simp) fun _ _ ↦ rfl
 
 /-- Factorization `spinCost G S = spinRefCost G (spinRefMap S)`. -/
 theorem spinCost_eq_spinRefCost {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (S : V → EuclideanSpace ℝ (Fin 3)) : spinCost G S = spinRefCost G (spinRefMap S) := by
+  let : DecidableEq V := Classical.decEq V
   rw [spinCost_def, spinRefCost_def]
+
+/-- Ordered-pair expansion of `spinRefCost`: summing over unordered edges equals half the sum
+over ordered adjacent pairs `(i, j)`. -/
+theorem spinRefCost_eq_half_ordered {V : Type*} (G : SimpleGraph V) [Fintype V]
+    [DecidableRel G.Adj] (Y : V → EuclideanSpace ℝ (Fin 3)) :
+    spinRefCost G Y = (1 / 2 : ℝ) * ((1 / (Fintype.card V : ℝ)) *
+      ∑ i : V, ∑ j : V, if G.Adj i j then inner ℝ (Y i) (Y j) else 0) := by
+  let : DecidableEq V := Classical.decEq V
+  rw [spinRefCost_def,
+    ← two_mul_sum_edgeFinset G (fun i j ↦ inner ℝ (Y i) (Y j)) (fun _ _ ↦ real_inner_comm _ _)]
+  ring
+
+/-- Ordered-pair expansion of `spinCost`: summing over unordered edges equals half the sum
+over ordered adjacent pairs `(i, j)`. -/
+theorem spinCost_eq_half_ordered {V : Type*} (G : SimpleGraph V) [Fintype V]
+    [DecidableRel G.Adj] (S : V → EuclideanSpace ℝ (Fin 3)) :
+    spinCost G S = (1 / 2 : ℝ) * ((1 / (Fintype.card V : ℝ)) * ∑ i : V, ∑ j : V,
+      if G.Adj i j then inner ℝ (spinRefMap S i) (spinRefMap S j) else 0) := by
+  rw [spinCost_eq_spinRefCost, spinRefCost_eq_half_ordered]
 
 /-- Positive radial gauge invariance of the classical Heisenberg spin cost `spinCost`. -/
 theorem spinCost_smul_pos {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (c : V → ℝ) (S : V → EuclideanSpace ℝ (Fin 3)) (hc : ∀ i, 0 < c i) :
     spinCost G (fun i ↦ c i • S i) = spinCost G S := by
+  let : DecidableEq V := Classical.decEq V
   simp only [spinCost_def]; congr 1
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  split_ifs
-  · rw [spinRefMap_smul_pos c S (hc i), spinRefMap_smul_pos c S (hc j)]
-  · rfl
+  refine Finset.sum_congr rfl fun e _ ↦ ?_
+  induction e using Sym2.ind with
+  | _ i j =>
+    simp only [Sym2.lift_mk]
+    rw [spinRefMap_smul_pos c S (hc i), spinRefMap_smul_pos c S (hc j)]
 
 /-- Unflattens a coordinate vector in `EuclideanSpace ℝ (Fin (n * 3))` into `n` classical spins in
 `EuclideanSpace ℝ (Fin 3)` via `finProdFinEquiv`. -/
+@[nolint defsWithUnderscore]
 def unflattenSpins {n : ℕ} (x : EuclideanSpace ℝ (Fin (n * 3))) (i : Fin n) :
     EuclideanSpace ℝ (Fin 3) := (WithLp.equiv 2 (Fin 3 → ℝ)).symm fun α ↦ x (finProdFinEquiv (i, α))
 
@@ -168,6 +244,7 @@ theorem unflattenSpins_apply {n : ℕ} (x : EuclideanSpace ℝ (Fin (n * 3))) (i
 
 /-- Flattens `n` classical spins in `EuclideanSpace ℝ (Fin 3)` into a single coordinate vector in
 `EuclideanSpace ℝ (Fin (n * 3))` via `finProdFinEquiv.symm`. -/
+@[nolint defsWithUnderscore]
 def flattenSpins {n : ℕ} (Y : Fin n → EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin (n * 3)) :=
   (WithLp.equiv 2 (Fin (n * 3) → ℝ)).symm fun k ↦
     Y (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2
@@ -197,6 +274,7 @@ theorem flattenSpins_unflattenSpins {n : ℕ} (x : EuclideanSpace ℝ (Fin (n * 
 
 /-- Flattened spin reference map on `EuclideanSpace ℝ (Fin (n * 3))`, mapping `x` to
 `flattenSpins (spinRefMap (unflattenSpins x))`. -/
+@[nolint defsWithUnderscore]
 def spinRefMapFlat {n : ℕ} (x : EuclideanSpace ℝ (Fin (n * 3))) : EuclideanSpace ℝ (Fin (n * 3)) :=
   flattenSpins (spinRefMap (unflattenSpins x))
 
@@ -214,19 +292,20 @@ theorem spinRefMapFlat_apply {n : ℕ} (x : EuclideanSpace ℝ (Fin (n * 3))) (k
     finProdFinEquiv.apply_symm_apply]
 
 /-- Quadratic Hessian matrix of `spinRefCost G` on `Fin n × Fin 3` (indexed via
-`finProdFinEquiv : Fin n × Fin 3 ≃ Fin (n * 3)`), with entry `2 / n` when `G.Adj i j` and
+`finProdFinEquiv : Fin n × Fin 3 ≃ Fin (n * 3)`), with entry `1 / n` when `G.Adj i j` and
 `α = β`, and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 def spinHessianMatrix {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     Matrix (Fin (n * 3)) (Fin (n * 3)) ℝ :=
   Matrix.of fun a b ↦
     let p := finProdFinEquiv.symm a; let q := finProdFinEquiv.symm b
-    if G.Adj p.1 q.1 ∧ p.2 = q.2 then (2 : ℝ) / n else 0
+    if G.Adj p.1 q.1 ∧ p.2 = q.2 then (1 : ℝ) / n else 0
 
 /-- Definitional unfolding of `spinHessianMatrix`. -/
 theorem spinHessianMatrix_def {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     spinHessianMatrix G = Matrix.of fun a b ↦
       let p := finProdFinEquiv.symm a; let q := finProdFinEquiv.symm b
-      if G.Adj p.1 q.1 ∧ p.2 = q.2 then (2 : ℝ) / n else 0 := by
+      if G.Adj p.1 q.1 ∧ p.2 = q.2 then (1 : ℝ) / n else 0 := by
   rw [spinHessianMatrix]
 
 /-- Entrywise evaluation of `spinHessianMatrix`. -/
@@ -235,7 +314,7 @@ theorem spinHessianMatrix_apply {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRe
     (a b : Fin (n * 3)) : spinHessianMatrix G a b =
       if G.Adj (finProdFinEquiv.symm a).1 (finProdFinEquiv.symm b).1 ∧
           (finProdFinEquiv.symm a).2 = (finProdFinEquiv.symm b).2
-      then (2 : ℝ) / n else 0 := by
+      then (1 : ℝ) / n else 0 := by
   rw [spinHessianMatrix_def]; rfl
 
 /-- Pair-indexed evaluation of `spinHessianMatrix` at `(i, α)` and `(j, β)`. -/
@@ -243,7 +322,7 @@ theorem spinHessianMatrix_apply {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRe
 theorem spinHessianMatrix_pair_apply {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (i j : Fin n) (α β : Fin 3) :
     spinHessianMatrix G (finProdFinEquiv (i, α)) (finProdFinEquiv (j, β)) =
-      if G.Adj i j ∧ α = β then (2 : ℝ) / n else 0 := by simp [spinHessianMatrix_apply]
+      if G.Adj i j ∧ α = β then (1 : ℝ) / n else 0 := by simp [spinHessianMatrix_apply]
 
 /-- Symmetry of `spinHessianMatrix G` via symmetry of `G.Adj`. -/
 theorem isSymm_spinHessianMatrix {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
@@ -257,7 +336,7 @@ theorem spinRefCost_eq_half_quadratic {n : ℕ} (G : SimpleGraph (Fin n)) [Decid
     (y : EuclideanSpace ℝ (Fin (n * 3))) :
     spinRefCost G (unflattenSpins y) =
       (1 / 2 : ℝ) * (y.ofLp ⬝ᵥ (spinHessianMatrix G *ᵥ y.ofLp)) := by
-  have hquad : y.ofLp ⬝ᵥ (spinHessianMatrix G *ᵥ y.ofLp) = (2 : ℝ) / n * ∑ i : Fin n, ∑ j : Fin n,
+  have hquad : y.ofLp ⬝ᵥ (spinHessianMatrix G *ᵥ y.ofLp) = (1 : ℝ) / n * ∑ i : Fin n, ∑ j : Fin n,
         if G.Adj i j then inner ℝ (unflattenSpins y i) (unflattenSpins y j) else 0 := by
     simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
     rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
@@ -271,7 +350,7 @@ theorem spinRefCost_eq_half_quadratic {n : ℕ} (G : SimpleGraph (Fin n)) [Decid
       · intro β _ hβα; simp [hβα.symm]
       · intro hmem; exact False.elim (hmem (Finset.mem_univ α))
     · simp [hij]
-  rw [hquad, spinRefCost_def, Fintype.card_fin]; ring
+  rw [hquad, spinRefCost_eq_half_ordered, Fintype.card_fin]
 
 /-- Second directional derivative verification: the mixed second partial derivative of
 `y ↦ spinRefCost G (unflattenSpins y)` along coordinate directions `a` and `b` equals
@@ -322,6 +401,7 @@ theorem hasDerivAt_spinRefCost_second_partial {n : ℕ} (G : SimpleGraph (Fin n)
     (hasDerivAt_const (0 : ℝ) (B y.ofLp eb)).add ((hasDerivAt_id (0 : ℝ)).mul_const (B ea eb))
 
 /-- Regularized Hessian pullback metric `G^{spin}(x) = J(x)^T (H_{spin} + ε I) J(x)`. -/
+@[nolint defsWithUnderscore]
 def spinPullbackMetric {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (ε : ℝ) (x : EuclideanSpace ℝ (Fin (n * 3))) : Matrix (Fin (n * 3)) (Fin (n * 3)) ℝ :=
   pullbackMetricMatrix (coordJacobianMatrix spinRefMapFlat x)
@@ -346,11 +426,11 @@ theorem posSemidef_spinPullbackMetric {n : ℕ} (G : SimpleGraph (Fin n)) [Decid
     (x : EuclideanSpace ℝ (Fin (n * 3))) : (spinPullbackMetric G ε x).PosSemidef :=
   posSemidef_pullbackMetricMatrix _ hpos.posSemidef
 
-/-- Uniform Rayleigh lower bound `-2 * (v ⬝ᵥ v) ≤ v ⬝ᵥ (spinHessianMatrix G *ᵥ v)` for any
+/-- Sharp uniform Rayleigh lower bound `-1 * (v ⬝ᵥ v) ≤ v ⬝ᵥ (spinHessianMatrix G *ᵥ v)` for any
 interaction graph `G` on `Fin n`. -/
-theorem neg_two_mul_dotProduct_le_spinHessianMatrix {n : ℕ} (G : SimpleGraph (Fin n))
+theorem neg_one_mul_dotProduct_le_spinHessianMatrix {n : ℕ} (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] (v : Fin (n * 3) → ℝ) :
-    (-2 : ℝ) * (v ⬝ᵥ v) ≤ v ⬝ᵥ (spinHessianMatrix G *ᵥ v) := by
+    (-1 : ℝ) * (v ⬝ᵥ v) ≤ v ⬝ᵥ (spinHessianMatrix G *ᵥ v) := by
   by_cases hn : n = 0
   · subst hn; simp
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
@@ -359,7 +439,7 @@ theorem neg_two_mul_dotProduct_le_spinHessianMatrix {n : ℕ} (G : SimpleGraph (
     simp only [dotProduct]; rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
     refine Finset.sum_congr rfl fun α _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_; simp [w, sq]
   have hquad : v ⬝ᵥ (spinHessianMatrix G *ᵥ v) =
-      (2 : ℝ) / n * ∑ α : Fin 3, ∑ i : Fin n, ∑ j : Fin n,
+      (1 : ℝ) / n * ∑ α : Fin 3, ∑ i : Fin n, ∑ j : Fin n,
         if G.Adj i j then w i α * w j α else 0 := by
     simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
     rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
@@ -396,29 +476,45 @@ theorem neg_two_mul_dotProduct_le_spinHessianMatrix {n : ℕ} (G : SimpleGraph (
   have hsum_alpha : -(n : ℝ) * ∑ α : Fin 3, ∑ i : Fin n, w i α ^ 2 ≤
       ∑ α : Fin 3, ∑ i : Fin n, ∑ j : Fin n, if G.Adj i j then w i α * w j α else 0 := by
     rw [Finset.mul_sum]; exact Finset.sum_le_sum fun α _ ↦ hper_alpha α
-  have hmul := mul_le_mul_of_nonneg_left hsum_alpha (by positivity : (0 : ℝ) ≤ 2 / n)
-  calc (-2 : ℝ) * ∑ α : Fin 3, ∑ i : Fin n, w i α ^ 2
-      = (2 : ℝ) / n * (-(n : ℝ) * ∑ α : Fin 3, ∑ i : Fin n, w i α ^ 2) := by field_simp
-    _ ≤ (2 : ℝ) / n * ∑ α : Fin 3, ∑ i : Fin n, ∑ j : Fin n,
+  have hmul := mul_le_mul_of_nonneg_left hsum_alpha (by positivity : (0 : ℝ) ≤ 1 / n)
+  calc (-1 : ℝ) * ∑ α : Fin 3, ∑ i : Fin n, w i α ^ 2
+      = (1 : ℝ) / n * (-(n : ℝ) * ∑ α : Fin 3, ∑ i : Fin n, w i α ^ 2) := by field_simp
+    _ ≤ (1 : ℝ) / n * ∑ α : Fin 3, ∑ i : Fin n, ∑ j : Fin n,
           if G.Adj i j then w i α * w j α else 0 := hmul
+
+/-- Uniform Rayleigh lower bound `-2 * (v ⬝ᵥ v) ≤ v ⬝ᵥ (spinHessianMatrix G *ᵥ v)` for any
+interaction graph `G` on `Fin n` (corollary of `neg_one_mul_dotProduct_le_spinHessianMatrix`). -/
+theorem neg_two_mul_dotProduct_le_spinHessianMatrix {n : ℕ} (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] (v : Fin (n * 3) → ℝ) :
+    (-2 : ℝ) * (v ⬝ᵥ v) ≤ v ⬝ᵥ (spinHessianMatrix G *ᵥ v) := by
+  have hnn : 0 ≤ v ⬝ᵥ v := Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (v i)
+  linarith [neg_one_mul_dotProduct_le_spinHessianMatrix G v]
+
+/-- For any interaction graph `G` on `Fin n` and regularization parameter `1 < ε`,
+`regHessianMatrix (spinHessianMatrix G) ε` is positive definite. -/
+theorem posDef_regHessianMatrix_spinHessianMatrix_of_one_lt {n : ℕ} (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] {ε : ℝ} (hε : 1 < ε) :
+    (regHessianMatrix (spinHessianMatrix G) ε).PosDef :=
+  posDef_regHessianMatrix_of_lower_bound (isSymm_spinHessianMatrix G)
+    (neg_one_mul_dotProduct_le_spinHessianMatrix G) (by linarith)
 
 /-- For any interaction graph `G` on `Fin n` and regularization parameter `2 < ε`,
 `regHessianMatrix (spinHessianMatrix G) ε` is positive definite. -/
 theorem posDef_regHessianMatrix_spinHessianMatrix {n : ℕ} (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] {ε : ℝ} (hε : 2 < ε) :
     (regHessianMatrix (spinHessianMatrix G) ε).PosDef :=
-  posDef_regHessianMatrix_of_lower_bound (isSymm_spinHessianMatrix G)
-    (neg_two_mul_dotProduct_le_spinHessianMatrix G) (by linarith)
+  posDef_regHessianMatrix_spinHessianMatrix_of_one_lt G (by linarith)
 
 /-- Two-spin complete graph `⊤` witness: `S 0 = (1, 0, 0)`, `S 1 = (-1, 0, 0)` achieves global
-minimum `spinCost = -1`, with `PosDef` regularized Hessian and `PosSemidef` pullback metric at
+minimum `spinCost = -1 / 2`, with `PosDef` regularized Hessian and `PosSemidef` pullback metric at
 `ε = 3`. -/
 theorem heisenberg_two_spin_witness : let G : SimpleGraph (Fin 2) := ⊤
     let S₀ : Fin 2 → EuclideanSpace ℝ (Fin 3) := fun i ↦
       if i = 0 then EuclideanSpace.single 0 (1 : ℝ) else EuclideanSpace.single 0 (-1 : ℝ)
     spinRefMap S₀ 0 = EuclideanSpace.single 0 (1 : ℝ) ∧
       spinRefMap S₀ 1 = EuclideanSpace.single 0 (-1 : ℝ) ∧
-      spinCost G S₀ = -1 ∧ (∀ S : Fin 2 → EuclideanSpace ℝ (Fin 3), -1 ≤ spinCost G S) ∧
+      spinCost G S₀ = -1 / 2 ∧
+      (∀ S : Fin 2 → EuclideanSpace ℝ (Fin 3), -1 / 2 ≤ spinCost G S) ∧
       (regHessianMatrix (spinHessianMatrix G) 3).PosDef ∧
       (spinPullbackMetric G 3 (flattenSpins S₀)).IsSymm ∧
       (spinPullbackMetric G 3 (flattenSpins S₀)).PosSemidef := by
@@ -430,13 +526,15 @@ theorem heisenberg_two_spin_witness : let G : SimpleGraph (Fin 2) := ⊤
   have h00 : ¬ G.Adj 0 0 := G.loopless.irrefl 0; have h11 : ¬ G.Adj 1 1 := G.loopless.irrefl 1
   have h01 : G.Adj 0 1 := by decide
   have h10 : G.Adj 1 0 := by decide
-  have hcost_val : spinCost G S₀ = -1 := by
-    rw [spinCost_def, Fintype.card_fin, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
+  have hcost_val : spinCost G S₀ = -1 / 2 := by
+    rw [spinCost_eq_half_ordered, Fintype.card_fin, Fin.sum_univ_two, Fin.sum_univ_two,
+      Fin.sum_univ_two]
     simp only [h00, h11, h01, h10, ↓reduceIte, hY0, hY1, inner_euclideanSpace_eq_sum,
       Fin.sum_univ_three, EuclideanSpace.single, PiLp.single_apply]; norm_num
-  have hcost_min : ∀ S : Fin 2 → EuclideanSpace ℝ (Fin 3), -1 ≤ spinCost G S := by
+  have hcost_min : ∀ S : Fin 2 → EuclideanSpace ℝ (Fin 3), -1 / 2 ≤ spinCost G S := by
     intro S
-    rw [spinCost_def, Fintype.card_fin, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
+    rw [spinCost_eq_half_ordered, Fintype.card_fin, Fin.sum_univ_two, Fin.sum_univ_two,
+      Fin.sum_univ_two]
     simp only [h00, h11, h01, h10, ↓reduceIte]
     have hcs := abs_real_inner_le_norm (spinRefMap S 0) (spinRefMap S 1)
     have hle1 : ‖spinRefMap S 0‖ * ‖spinRefMap S 1‖ ≤ 1 := by
@@ -528,6 +626,7 @@ theorem hessianMatrix_spinRefCost {n : ℕ} (G : SimpleGraph (Fin n)) [Decidable
 
 /-- Radial gauge tangent vector at site `i`: agrees with `x` on the `i`-th spin block
 `(i, α)` (`α : Fin 3`) and vanishes on all other sites. -/
+@[nolint defsWithUnderscore]
 def siteRadialVec {n : ℕ} (x : EuclideanSpace ℝ (Fin (n * 3))) (i : Fin n) :
     Fin (n * 3) → ℝ :=
   fun k ↦ if (finProdFinEquiv.symm k).1 = i then x k else 0
@@ -973,6 +1072,30 @@ theorem spinPullbackMetric_pinv_pushforward {n : ℕ} (G : SimpleGraph (Fin n)) 
   have hdescent : Jᵀ *ᵥ g_Lbar ≠ 0 → (Jᵀ *ᵥ g_Lbar) ⬝ᵥ dx_pinv < 0 := fun hg ↦
     dotProduct_neg_pullbackNgd_lt_zero hpos hg dx_pinv hnormal_raw
   exact ⟨hnormal, hpush, horth, hdescent⟩
+
+/-- Specialization of `spinPullbackMetric_pinv_pushforward` for any regularization parameter
+`1 < ε`. -/
+theorem spinPullbackMetric_pinv_pushforward_of_one_lt {n : ℕ} (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] {ε : ℝ} (hε : 1 < ε)
+    (x : EuclideanSpace ℝ (Fin (n * 3))) (g_Lbar : Fin (n * 3) → ℝ) :
+    spinPullbackMetric G ε x *ᵥ pinvPullbackNgdDir (coordJacobianMatrix spinRefMapFlat x)
+        (regHessianMatrix (spinHessianMatrix G) ε) g_Lbar =
+      -((coordJacobianMatrix spinRefMapFlat x)ᵀ *ᵥ g_Lbar) ∧
+      coordJacobianMatrix spinRefMapFlat x *ᵥ
+          pinvPullbackNgdDir (coordJacobianMatrix spinRefMapFlat x)
+            (regHessianMatrix (spinHessianMatrix G) ε) g_Lbar =
+        -rangeOrthProjMatrix (coordJacobianMatrix spinRefMapFlat x)
+            (regHessianMatrix (spinHessianMatrix G) ε) *ᵥ
+          ((regHessianMatrix (spinHessianMatrix G) ε)⁻¹ *ᵥ g_Lbar) ∧
+      (∀ i : Fin n, unflattenSpins x i ≠ 0 →
+        siteRadialVec x i ⬝ᵥ pinvPullbackNgdDir (coordJacobianMatrix spinRefMapFlat x)
+          (regHessianMatrix (spinHessianMatrix G) ε) g_Lbar = 0) ∧
+      ((coordJacobianMatrix spinRefMapFlat x)ᵀ *ᵥ g_Lbar ≠ 0 →
+        ((coordJacobianMatrix spinRefMapFlat x)ᵀ *ᵥ g_Lbar) ⬝ᵥ
+          pinvPullbackNgdDir (coordJacobianMatrix spinRefMapFlat x)
+            (regHessianMatrix (spinHessianMatrix G) ε) g_Lbar < 0) :=
+  spinPullbackMetric_pinv_pushforward G
+    (posDef_regHessianMatrix_spinHessianMatrix_of_one_lt G hε) x g_Lbar
 
 /-- Specialization of `spinPullbackMetric_pinv_pushforward` for any regularization parameter
 `2 < ε`. -/

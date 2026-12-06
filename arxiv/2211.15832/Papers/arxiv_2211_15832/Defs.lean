@@ -30,8 +30,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the mathematical setup of Sections 2 and 3 of Eunok Bae and Soojoon Lee,
 "Recursive QAOA outperforms the original QAOA for the MAX-CUT problem on complete graphs"
-(`arXiv:2211.15832`, `main.tex`, Sections `\ref{sec:qaoa}` and
-`\ref{sec:analysis}`):
+(`arXiv:2211.15832`, `main.tex`, Sections 2 and 3):
 
 - Classical MAX-CUT cost function `maxCutCost` and optimum `maxCutOpt` on a finite simple graph
   `G : SimpleGraph V`.
@@ -535,7 +534,9 @@ noncomputable def qaoa1State (H : IsingHamiltonian V) (γ β : ℝ) :
 /-- For level `p = 1`, `qaoaCircuitMatrix H ![γ] ![β]` equals `qaoaLayerMatrix H γ β`. -/
 theorem qaoaCircuitMatrix_one (H : IsingHamiltonian V) (γ β : ℝ) :
     qaoaCircuitMatrix H ![γ] ![β] = qaoaLayerMatrix H γ β := by
-  simp [qaoaCircuitMatrix]
+  calc qaoaCircuitMatrix H ![γ] ![β]
+      = qaoaLayerMatrix H γ β * 1 := by simp [qaoaCircuitMatrix]
+    _ = qaoaLayerMatrix H γ β := mul_one _
 
 /-- Explicit action of `qaoa1State H γ β` as `U_B(β) U_C(γ) |+⟩^{⊗ V}`. -/
 theorem qaoa1State_eq (H : IsingHamiltonian V) (γ β : ℝ) :
@@ -669,7 +670,11 @@ theorem pauliZSite_mul_eq_diagonal (i j : V) :
 theorem IsingHamiltonian.problemMatrix_eq_diagonal (H : IsingHamiltonian V) :
     H.problemMatrix = Matrix.diagonal (fun b : V → Bool ↦ (H.classicalEnergy b : ℂ)) := by
   ext b c
-  unfold IsingHamiltonian.problemMatrix IsingHamiltonian.classicalEnergy
+  rw [show H.problemMatrix =
+      (H.offset : ℂ) • (1 : Matrix (V → Bool) (V → Bool) ℂ) +
+        ((1 / 2 : ℝ) : ℂ) • ∑ i : V, ∑ j : V,
+          (H.coupling i j : ℂ) • (pauliZSite i * pauliZSite j) from rfl]
+  unfold IsingHamiltonian.classicalEnergy
   simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sum_apply, Matrix.one_apply,
     pauliZSite_mul_eq_diagonal, Matrix.diagonal_apply, smul_eq_mul]
   split_ifs with h
@@ -761,16 +766,14 @@ theorem IsingHamiltonian.eliminate_coupling (H : IsingHamiltonian V) (k l : V) (
       if u = v then 0
       else if u.1 = l then H.coupling l v.1 + signVal flip * H.coupling k v.1
       else if v.1 = l then H.coupling u.1 l + signVal flip * H.coupling u.1 k
-      else H.coupling u.1 v.1 := by
-  rfl
+      else H.coupling u.1 v.1 := by rfl
 
 omit [Fintype V] in
 /-- Offset projection for `IsingHamiltonian.eliminate`. -/
 @[simp]
 theorem IsingHamiltonian.eliminate_offset (H : IsingHamiltonian V) (k l : V) (hkl : k ≠ l)
     (flip : Bool) :
-    (H.eliminate k l hkl flip).offset = H.offset + signVal flip * H.coupling k l := by
-  rfl
+    (H.eliminate k l hkl flip).offset = H.offset + signVal flip * H.coupling k l := by rfl
 
 /-- Reconstruct a spin assignment on `V` from one on `{v : V // v ≠ k}` under the constraint
 `Z_k = signVal flip · Z_l` (`main.tex:176`). -/

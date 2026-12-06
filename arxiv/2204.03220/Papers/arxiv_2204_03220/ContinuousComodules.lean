@@ -69,7 +69,7 @@ and idempotent endomorphism extension.
 
 ## Source correspondence
 
-* Definition 2 (`\label{essubcom}`, lines 290–293) — upstream predicates
+* Definition 2 (lines 290–293) — upstream predicates
   `TauCeti.Subcomodule.IsEssential`, `TauCeti.Subcomodule.IsEssentialIn`,
   `TauCeti.Subcomodule.IsClosed`, `TauCeti.Subcomodule.IsClosureOf`, and paper characterizations
   `Papers.arxiv_2204_03220.coe_eq_singleton_zero`,
@@ -80,20 +80,20 @@ and idempotent endomorphism extension.
   `Papers.arxiv_2204_03220.isEssentialIn_iff_inter_eq_singleton_zero`,
   `Papers.arxiv_2204_03220.isClosed_iff_not_exists_lt_isEssentialIn`,
   `Papers.arxiv_2204_03220.isClosureOf_iff_isClosed_and_comap_isEssential`.
-* Lemma 2 (`\label{lemmaessen}`, lines 297–304) —
+* Lemma 2 (lines 297–304) —
   `Papers.arxiv_2204_03220.isEssentialIn_and_isEssential_of_isEssential` (forward direction
   without coalgebra flatness), `Papers.arxiv_2204_03220.isEssential_iff_of_le`,
   `Papers.arxiv_2204_03220.isEssential_iff_isEssential_comap_subtype_of_le`,
   `Papers.arxiv_2204_03220.isEssentialIn_map_subtype_iff`,
   `Papers.arxiv_2204_03220.isEssential_map_subtype_iff`, and non-flat transitivity
   counterexample `Papers.arxiv_2204_03220.exists_not_isEssentialIn_trans`.
-* Lemma 3 (`\label{clossubcom}`, lines 307–346) —
+* Lemma 3 (lines 307–346) —
   `Papers.arxiv_2204_03220.exists_isClosureOf`,
   `Papers.arxiv_2204_03220.exists_isClosureOf_and_comap_isEssential`,
   `Papers.arxiv_2204_03220.exists_isClosed_complement_of_disjoint`,
   `Papers.arxiv_2204_03220.exists_isClosed_enlargements_of_disjoint`,
   `Papers.arxiv_2204_03220.not_forall_disjoint_exists_le_isEssential_sup`.
-* Conditions `(CM₁)–(CM₃)` & Definition 3 (`\label{contcom}`, lines 349–358) — upstream classes
+* Conditions `(CM₁)–(CM₃)` & Definition 3 (lines 349–358) — upstream classes
   `TauCeti.Comodule.HasCM1`, `TauCeti.Comodule.HasCM2`, `TauCeti.Comodule.HasCM3`,
   `TauCeti.Comodule.IsCSComodule`, `TauCeti.Comodule.IsContinuousComodule`,
   `TauCeti.Comodule.IsQuasiContinuousComodule`, and paper theorems
@@ -109,7 +109,7 @@ and idempotent endomorphism extension.
   `Papers.arxiv_2204_03220.isCSComodule_of_isCompl`,
   `Papers.arxiv_2204_03220.isQuasiContinuousComodule_of_isCompl`,
   `Papers.arxiv_2204_03220.isContinuousComodule_of_isCompl`.
-* Lemma 4 (`\label{idemcom}`, lines 361–415) —
+* Lemma 4 (lines 361–415) —
   `Papers.arxiv_2204_03220.exists_isCompl_sup_of_isClosed_disjoint`,
   `Papers.arxiv_2204_03220.exists_closed_triple_projection_extends`,
   `Papers.arxiv_2204_03220.exists_isIdempotentElem_extension`,
@@ -117,7 +117,7 @@ and idempotent endomorphism extension.
 
 ## Statement notes
 
-* In `\label{clossubcom}`(3) (line 311, and line 341 of its proof) of `arXiv:2204.03220v1`, the
+* In Lemma 3(3) (line 311, and line 341 of its proof) of `arXiv:2204.03220v1`, the
   inclusions are printed in reversed direction as `M₁ ⊆ N₁, M₂ ⊆ N₂` with `M₁, M₂` unquantified and
   without `N₁ ∩ N₂ = 0`. As shown by lines 339–344, line 369, and Remark 19.4(3) of Tuganbaev
   (2002), the intended statement assumes `Disjoint N₁ N₂` and yields closed `M₁, M₂` with
@@ -128,10 +128,10 @@ and idempotent endomorphism extension.
 * The standing flatness hypothesis `[Module.Flat R C]` from Sections 2 and 4 is made explicit
   where induced subcomodule coactions and binary subcomodule meets are formed. In particular,
   `Papers.arxiv_2204_03220.exists_isClosureOf` and
-  `Papers.arxiv_2204_03220.exists_isClosureOf_and_comap_isEssential` (for `\label{clossubcom}`(1),
+  `Papers.arxiv_2204_03220.exists_isClosureOf_and_comap_isEssential` (for Lemma 3(1),
   line 309) keep `[Module.Flat R C]`: without coalgebra flatness, binary intersections of
   subcomodules need not be subcomodules (`isEssentialIn_sSup_of_directedOn` cannot form `L ⊓ H`
-  in `Subcomodule`), and both relative-essentiality transitivity (`\label{lemmaessen}`
+  in `Subcomodule`), and both relative-essentiality transitivity (Lemma 2
   $(\Leftarrow)$) and the Zorn-maximality step on line 320 (`H` maximal with `N.IsEssentialIn H`
   is closed) fail, as witnessed on `ℤ × ZMod 2 × ZMod 2` and `(ZMod 2 × ZMod 2) × ZMod 8` by
   `Papers.arxiv_2204_03220.exists_not_isEssentialIn_trans`.

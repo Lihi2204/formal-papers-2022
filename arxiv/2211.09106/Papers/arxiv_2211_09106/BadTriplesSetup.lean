@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2211_09106.Partitions
-public import Papers.arxiv_2211_09106.Tools
+import Papers.arxiv_2211_09106.Tools
 import Cslib.Probability.PMF
 import CslibFrontier.Probability.Chernoff
 import Mathlib.Analysis.Complex.ExponentialBounds

@@ -40,8 +40,8 @@ Misiurewicz, and Piliouras (`arXiv:2201.10992v1`):
    (1 - \sigma)^{n-k} c_i}$, their one-step multiplicative recurrence, and the exact update
    $x_{n+1} = f_{a,b,\sigma}(x_n)$ with $a = (\alpha + \beta) N \log\frac{1}{1 - \varepsilon}$ and
    $b = \beta / (\alpha + \beta)$.
-4. **Perturbed equilibria**: interior fixed points of $f_{a,b,\sigma}$, logarithmic and cost-gap
-   characterizations, and reduction to the Nash equilibrium at $\sigma = 0$.
+4. **Perturbed equilibria**: fixed points of $f_{a,b,\sigma}$ on $[0, 1]$, interior logarithmic
+   and cost-gap characterizations, and reduction to the Nash equilibrium at $\sigma = 0$.
 
 ## Main declarations
 
@@ -66,20 +66,21 @@ Misiurewicz, and Piliouras (`arXiv:2201.10992v1`):
 ## Source correspondence
 
 - `sigma-jet-arxiv.tex` (`arXiv:2201.10992v1`):
-  - Figure 2 caption (, lines 228--231): `ewaPotential`,
+  - Figure 2 caption (`sigma-jet-arxiv.tex:228-231`): `ewaPotential`,
     `ewaPotential_sub_min`, `deriv_ewaPotential`, `isMinOn_ewaPotential`,
     `ewaPotential_eq_load_potential`.
-  - Section 3.1 (, lines 252--261, 321--323): `ewaCostFirst`, `ewaCostSecond`,
-    `ewaCostFirst_sub_ewaCostSecond`, `IsEwaNashEquilibrium`, `isEwaNashEquilibrium_iff_eq`.
-  - Section 3.2 & 4.1 (, , , lines 269--310,
-    498--506): `ewaMap`, `ewaMap_zero`, `ewaMap_one`, `ewaMap_sigma_one`, `ewaMap_sigma_zero`,
+  - Section 3.1 (Eq. (1), Definition 3.1, `sigma-jet-arxiv.tex:252-261, 321-323`):
+    `ewaCostFirst`, `ewaCostSecond`, `ewaCostFirst_sub_ewaCostSecond`,
+    `IsEwaNashEquilibrium`, `isEwaNashEquilibrium_iff_eq`.
+  - Sections 3.2 & 4.1 (Eqs. (2), (5), (9), `sigma-jet-arxiv.tex:269-310, 498-506`):
+    `ewaMap`, `ewaMap_zero`, `ewaMap_one`, `ewaMap_sigma_one`, `ewaMap_sigma_zero`,
     `ewaMap_mem_Ioo`, `mapsTo_ewaMap_Icc`, `ewaMap_one_sub`, `continuousOn_ewaMap_Icc`.
-  - Section 3.5 (, , , lines
-    430--494): `ewaDiscountedCostFirst`, `ewaDiscountedCostSecond`, `ewaWeightFirst`,
+  - Section 3.5 (Eqs. (7), (8), `sigma-jet-arxiv.tex:430-494`):
+    `ewaDiscountedCostFirst`, `ewaDiscountedCostSecond`, `ewaWeightFirst`,
     `ewaWeightSecond`, `ewaWeightFirst_succ`, `ewaWeightSecond_succ`,
     `ewaWeight_ratio_succ_eq_ewaMap`.
-  - Section 3.3 (, , , , lines
-    325--340, 602--604, 621--624): `IsEwaPerturbedEquilibrium`,
+  - Section 3.3 (Definition 3.2, Eq. (6), Remark 4.3, Eq. (14),
+    `sigma-jet-arxiv.tex:325-340, 602-604, 621-624`): `IsEwaPerturbedEquilibrium`,
     `isEwaPerturbedEquilibrium_iff_eq_add_log`, `isEwaPerturbedEquilibrium_iff_cost_diff`.
 
 ## Formalization Notes
@@ -97,6 +98,7 @@ section CongestionGameAndPotential
 
 /-- Linear cost $c_1(x) = \alpha N x$ of the first resource when fraction $x$ of total flow $N$
 chooses the first strategy. -/
+@[nolint defsWithUnderscore]
 def ewaCostFirst (N α x : ℝ) : ℝ := α * N * x
 
 /-- Definitional unfolding of `ewaCostFirst`. -/
@@ -108,6 +110,7 @@ theorem ewaCostFirst_apply (N α x : ℝ) : ewaCostFirst N α x = α * N * x := 
 
 /-- Linear cost $c_2(1 - x) = \beta N (1 - x)$ of the second resource when fraction $x$ of total
 flow $N$ chooses the first strategy. -/
+@[nolint defsWithUnderscore]
 def ewaCostSecond (N β x : ℝ) : ℝ := β * N * (1 - x)
 
 /-- Definitional unfolding of `ewaCostSecond`. -/
@@ -126,6 +129,7 @@ theorem ewaCostFirst_sub_ewaCostSecond (N α β x : ℝ) :
 /-- A strategy profile $(x, 1 - x)$ with $x \in [0, 1]$ is a Nash equilibrium of the two-strategy
 linear congestion game if no agent can strictly decrease expected cost by deviating to
 $y \in [0, 1]$. -/
+@[nolint defsWithUnderscore]
 def IsEwaNashEquilibrium (N α β x : ℝ) : Prop :=
   x ∈ Icc 0 1 ∧
     ∀ y ∈ Icc 0 1,
@@ -183,6 +187,7 @@ theorem isEwaNashEquilibrium_iff_eq {N α β x : ℝ} (hN : 0 < N) (hα : 0 < α
 
 /-- Convex potential function $\Phi_{a,b}(x) = \frac{a^2}{2}((1 - b)x^2 + b(1 - x)^2)$ of the
 two-strategy linear congestion game. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaPotential (a b x : ℝ) : ℝ :=
   (a ^ 2 / 2) * ((1 - b) * x ^ 2 + b * (1 - x) ^ 2)
 
@@ -241,6 +246,7 @@ section EwaDynamicalMap
 
 /-- The Experience-Weighted Attraction (EWA) discrete dynamical map
 $f_{a,b,\sigma}(x) = \frac{x^{1-\sigma}}{x^{1-\sigma} + (1 - x)^{1-\sigma}\exp(a(x - b))}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaMap (a b σ x : ℝ) : ℝ :=
   x ^ (1 - σ) / (x ^ (1 - σ) + (1 - x) ^ (1 - σ) * Real.exp (a * (x - b)))
 
@@ -404,6 +410,7 @@ section DiscountedMWUDerivation
 
 /-- Discounted cumulative cost $\sum_{k=0}^n (1 - \sigma)^{n-k} c_1(x_k)$ for the first strategy
 up to step $n$. -/
+@[nolint defsWithUnderscore]
 def ewaDiscountedCostFirst (N α σ : ℝ) (x : ℕ → ℝ) (n : ℕ) : ℝ :=
   ∑ k ∈ Finset.range (n + 1), (1 - σ) ^ (n - k) * ewaCostFirst N α (x k)
 
@@ -420,6 +427,7 @@ theorem ewaDiscountedCostFirst_apply (N α σ : ℝ) (x : ℕ → ℝ) (n : ℕ)
 
 /-- Discounted cumulative cost $\sum_{k=0}^n (1 - \sigma)^{n-k} c_2(1 - x_k)$ for the second
 strategy up to step $n$. -/
+@[nolint defsWithUnderscore]
 def ewaDiscountedCostSecond (N β σ : ℝ) (x : ℕ → ℝ) (n : ℕ) : ℝ :=
   ∑ k ∈ Finset.range (n + 1), (1 - σ) ^ (n - k) * ewaCostSecond N β (x k)
 
@@ -456,6 +464,7 @@ private lemma ewaDiscountedCostSecond_succ (N β σ : ℝ) (x : ℕ → ℝ) (n 
 
 /-- Discounted MWU weight $w_1(n)$ of strategy $1$, with $w_1(0) = 1$ and
 $w_1(n + 1) = (1 - \varepsilon)^{\sum_{k=0}^n (1 - \sigma)^{n-k} c_1(x_k)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaWeightFirst (N α ε σ : ℝ) (x : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | n + 1 => (1 - ε) ^ ewaDiscountedCostFirst N α σ x n
@@ -472,6 +481,7 @@ theorem ewaWeightFirst_succ_eq (N α ε σ : ℝ) (x : ℕ → ℝ) (n : ℕ) :
 
 /-- Discounted MWU weight $w_2(n)$ of strategy $2$, with $w_2(0) = 1$ and
 $w_2(n + 1) = (1 - \varepsilon)^{\sum_{k=0}^n (1 - \sigma)^{n-k} c_2(1 - x_k)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaWeightSecond (N β ε σ : ℝ) (x : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | n + 1 => (1 - ε) ^ ewaDiscountedCostSecond N β σ x n
@@ -582,18 +592,20 @@ end DiscountedMWUDerivation
 
 section PerturbedEquilibrium
 
-/-- An interior strategy split $x \in (0, 1)$ is a perturbed equilibrium of the EWA dynamics if
-it is a fixed point of $f_{a,b,\sigma}$. -/
+/-- A strategy profile $(x, 1 - x)$ with $x \in [0, 1]$ is a perturbed equilibrium of the EWA
+dynamics if $x$ is a fixed point of $f_{a,b,\sigma}$ (Definition 3.2,
+`sigma-jet-arxiv.tex:325-327`). -/
+@[nolint defsWithUnderscore]
 def IsEwaPerturbedEquilibrium (a b σ x : ℝ) : Prop :=
-  x ∈ Ioo 0 1 ∧ ewaMap a b σ x = x
+  x ∈ Icc 0 1 ∧ ewaMap a b σ x = x
 
 /-- Definitional unfolding of `IsEwaPerturbedEquilibrium`. -/
 theorem isEwaPerturbedEquilibrium_def (a b σ x : ℝ) :
-    IsEwaPerturbedEquilibrium a b σ x = (x ∈ Ioo 0 1 ∧ ewaMap a b σ x = x) := by rfl
+    IsEwaPerturbedEquilibrium a b σ x = (x ∈ Icc 0 1 ∧ ewaMap a b σ x = x) := by rfl
 
 /-- Characterization of `IsEwaPerturbedEquilibrium`. -/
 theorem isEwaPerturbedEquilibrium_iff {a b σ x : ℝ} :
-    IsEwaPerturbedEquilibrium a b σ x ↔ x ∈ Ioo 0 1 ∧ ewaMap a b σ x = x := by
+    IsEwaPerturbedEquilibrium a b σ x ↔ x ∈ Icc 0 1 ∧ ewaMap a b σ x = x := by
   exact Iff.rfl
 
 /-- For $a > 0$ and $x \in (0, 1)$, $x$ is a fixed point of $f_{a,b,\sigma}$ if and only if
@@ -725,19 +737,40 @@ theorem isEwaPerturbedEquilibrium_iff_cost_diff_of_add_eq_one {N α β lam σ x 
   have h := isEwaPerturbedEquilibrium_iff_cost_diff (σ := σ) hN hα hβ hlam hx
   simpa [hsum] using h
 
-/-- When $\sigma = 0$ and $a > 0$, $b \in (0, 1)$, the unique interior perturbed equilibrium is
-the Nash equilibrium $b$. -/
-theorem isEwaPerturbedEquilibrium_sigma_zero_iff {a b x : ℝ} (ha : 0 < a) (hb : b ∈ Ioo 0 1) :
+/-- When $\sigma = 0$ and $a > 0$, $b \in (0, 1)$, an interior point $x \in (0, 1)$ is a perturbed
+equilibrium if and only if it equals the Nash equilibrium $b$
+(Section 3.3, `sigma-jet-arxiv.tex:330-339`). -/
+theorem isEwaPerturbedEquilibrium_sigma_zero_iff {a b x : ℝ} (ha : 0 < a) (hb : b ∈ Ioo 0 1)
+    (hx : x ∈ Ioo 0 1) :
     IsEwaPerturbedEquilibrium a b 0 x ↔ x = b := by
   rw [isEwaPerturbedEquilibrium_iff]
   constructor
-  · rintro ⟨hx, hfix⟩
+  · rintro ⟨_, hfix⟩
     rw [isEwaPerturbedEquilibrium_iff_eq_add_log ha hx] at hfix
     simpa using hfix
   · rintro rfl
-    refine ⟨hb, ?_⟩
+    refine ⟨Ioo_subset_Icc_self hb, ?_⟩
     rw [isEwaPerturbedEquilibrium_iff_eq_add_log ha hb]
     simp
+
+/-- When $\sigma = 0$, $a > 0$, and $b \in (0, 1)$, the perturbed equilibria in $[0, 1]$ are $0$,
+$1$, and the Nash equilibrium $b$ (Section 4.1, `sigma-jet-arxiv.tex:516`). -/
+theorem isEwaPerturbedEquilibrium_sigma_zero_iff_eq {a b x : ℝ} (ha : 0 < a) (hb : b ∈ Ioo 0 1) :
+    IsEwaPerturbedEquilibrium a b 0 x ↔ x = 0 ∨ x = 1 ∨ x = b := by
+  rw [isEwaPerturbedEquilibrium_iff]
+  constructor
+  · rintro ⟨hx, hfix⟩
+    rcases eq_or_lt_of_le hx.1 with rfl | hx0
+    · exact Or.inl rfl
+    · rcases eq_or_lt_of_le hx.2 with rfl | hx1
+      · exact Or.inr (Or.inl rfl)
+      · exact Or.inr (Or.inr
+          ((isEwaPerturbedEquilibrium_sigma_zero_iff ha hb ⟨hx0, hx1⟩).mp ⟨hx, hfix⟩))
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨⟨le_rfl, zero_le_one⟩, ewaMap_zero zero_lt_one⟩
+    · exact ⟨⟨zero_le_one, le_rfl⟩, ewaMap_one zero_lt_one⟩
+    · exact ⟨Ioo_subset_Icc_self hb,
+        ((isEwaPerturbedEquilibrium_iff_eq_add_log ha hb).mpr (by simp))⟩
 
 end PerturbedEquilibrium
 

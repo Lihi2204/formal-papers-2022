@@ -33,8 +33,8 @@ Dabo-Niang, and Karoui (`arXiv:2202.01283v1`) under standard Lean axioms:
    and `G.l2CondNumber ≤ (1 + δ) / (1 - δ)`, plus `δ ^ 2 / 3 ≤ Matrix.chernoffUpperRate δ`.
 3. **Repaired Gram stability & sample-size threshold**: high-probability positive-definiteness and
    condition-number bound under i.i.d. `betaProdMeasure d α` sampling (`α ≥ -1 / 2`).
-4. **Discrepancy witnesses**: counterexamples to `\eqref{Ineq2.1}` (`α = 1, k = 2, x = 1`) and to
-   `0 < B_α ≤ 1` in  (`α = -1 / 2, N = 1, δ = 1 / 2, d = 40`).
+4. **Discrepancy witnesses**: counterexamples to Eq. (22) (`α = 1, k = 2, x = 1`) and to
+   `0 < B_α ≤ 1` in Theorem 1 (`α = -1 / 2, N = 1, δ = 1 / 2, d = 40`).
 
 ## Main declarations
 * `rankOneGram`, `gramMatrix_designMatrix_eq_sum`, `rankOneGram_posSemidef`,
@@ -45,14 +45,14 @@ Dabo-Niang, and Karoui (`arXiv:2202.01283v1`) under standard Lean axioms:
 * `not_ineq2_1_at_alpha_one_deg_two`, `not_theorem1_with_B_le_one`.
 
 ## Source correspondence (`Multivariate_Regression_Final_02-02-2022.tex`, `arXiv:2202.01283v1`)
-* `\eqref{matrixG2}`, `\eqref{Eq3.2}`, `\eqref{Eqq3.7}`: `rankOneGram`,
+* Eqs. (33), (34), (29): `rankOneGram`,
   `gramMatrix_designMatrix_eq_sum`, `rankOneGram_posSemidef`, `rankOneGram_opNorm_le`,
   `sq_div_three_le_chernoffUpperRate`.
-* Theorem 1 (, `\eqref{kkappa2G}`, `\eqref{kappa2G}`) and Remark 2
-  (`\eqref{Eqq1.5}`, `\eqref{Eq1.5}`): `posDef_and_l2CondNumber_le_of_loewner`,
+* Theorem 1 (Eq. (32), cf. Eq. (12)) and Remark 2
+  (Eq. (40), cf. Eq. (13)): `posDef_and_l2CondNumber_le_of_loewner`,
   `gramMatrix_posDef_and_l2CondNumber_le_prob`, `sample_size_stability_threshold`,
   `gramMatrix_posDef_and_l2CondNumber_le_prob_of_sample_size`.
-* Discrepancy witnesses (`\eqref{Ineq2.1}`, , see
+* Discrepancy witnesses (Eq. (22), Theorem 1, see
   `Papers/arxiv_2202_01283/README.md` `## Formalization Notes`):
   `not_ineq2_1_at_alpha_one_deg_two`, `not_theorem1_with_B_le_one`.
 -/

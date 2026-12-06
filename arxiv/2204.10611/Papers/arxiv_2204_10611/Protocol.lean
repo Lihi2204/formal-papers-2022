@@ -82,13 +82,18 @@ structure CollateralBounds where
   /-- Proof-of-capacity inequality (`eq:collateral_issue`, `main.tex:597`). -/
   collateral_ge : vmax * (1 - fee) * sstd * xrCap ≤ iCol
 
+attribute [nolint defsWithUnderscore] CollateralBounds.vmax CollateralBounds.fee
+  CollateralBounds.sstd CollateralBounds.xrCap CollateralBounds.iCol
+
 /-- Amount of wZEC minted in step 4 of the Issue protocol (`main.tex:624`):
 `wZEC_create = ZEC_lock * (1 - f)`. -/
+@[nolint defsWithUnderscore]
 def issuedAmount (fee zecLock : ℝ) : ℝ :=
   zecLock * (1 - fee)
 
 /-- Amount of ZEC released in step 2 of the Redeem protocol (`main.tex:652`):
 `ZEC_release = wZEC_burn * (1 - f)`. -/
+@[nolint defsWithUnderscore]
 def releasedAmount (fee wzecBurn : ℝ) : ℝ :=
   wzecBurn * (1 - fee)
 
@@ -141,6 +146,8 @@ inductive Actor where
   | protocolTimeout
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore] instDecidableEqActor instReprActor instReprActor.repr
+
 /-- States of the Issue sub-protocol (`main.tex:298-308,690-760`). -/
 inductive IssueState where
   /-- `VaultRegistered`: vault has registered collateral with the registry. -/
@@ -162,6 +169,9 @@ inductive IssueState where
   /-- `IssueSuccess`: `(T^I_mint)` confirmed. -/
   | issueSuccess
   deriving DecidableEq, Repr
+
+attribute [nolint defsWithUnderscore] instDecidableEqIssueState instReprIssueState
+  instReprIssueState.repr
 
 /-- Operations (labels) of the Issue sub-protocol (`main.tex:690-760`). -/
 inductive IssueOp where
@@ -185,7 +195,10 @@ inductive IssueOp where
   | confirmIssueTimeout
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore] instDecidableEqIssueOp instReprIssueOp instReprIssueOp.repr
+
 /-- Authorized actor for each Issue operation (`main.tex:688-736`). -/
+@[nolint defsWithUnderscore]
 def IssueOp.actor : IssueOp → Actor
   | .submitPOB => .vault
   | .submitPOC => .vault
@@ -214,6 +227,7 @@ inductive IssueTr : IssueState → IssueOp → IssueState → Prop where
   | confirmIssueTimeout : IssueTr .awaitIssueConfirm .confirmIssueTimeout .issueSuccess
 
 /-- The Issue sub-protocol modeled as a `Cslib.LTS` (`main.tex:690-760`). -/
+@[nolint defsWithUnderscore]
 def issueLTS : LTS IssueState IssueOp where
   Tr := IssueTr
 
@@ -327,6 +341,9 @@ inductive RedeemState where
   | redeemSuccess
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore] instDecidableEqRedeemState instReprRedeemState
+  instReprRedeemState.repr
+
 /-- Operations (labels) of the Redeem sub-protocol (`main.tex:702-782`). -/
 inductive RedeemOp where
   /-- Vault submits proof of insolvency (`submitPOI`). -/
@@ -343,7 +360,11 @@ inductive RedeemOp where
   | confirmRedeemTimeout
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore] instDecidableEqRedeemOp instReprRedeemOp
+  instReprRedeemOp.repr
+
 /-- Authorized actor for each Redeem operation (`main.tex:702-736`). -/
+@[nolint defsWithUnderscore]
 def RedeemOp.actor : RedeemOp → Actor
   | .submitPOI => .vault
   | .burn => .redeemer
@@ -364,6 +385,7 @@ inductive RedeemTr : RedeemState → RedeemOp → RedeemState → Prop where
       RedeemTr .awaitRedeemConfirm .confirmRedeemTimeout .redeemConfirmTimeout
 
 /-- The Redeem sub-protocol modeled as a `Cslib.LTS` (`main.tex:702-782`). -/
+@[nolint defsWithUnderscore]
 def redeemLTS : LTS RedeemState RedeemOp where
   Tr := RedeemTr
 

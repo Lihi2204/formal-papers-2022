@@ -61,7 +61,7 @@ Robust Optimization* (`arXiv:2210.01341v1`):
   `Papers.arxiv_2210_01341.not_forall_nonstrict_violation_of_dirac_zero`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01341
 
@@ -74,6 +74,7 @@ section DRCCPPreliminaries
 
 /-- Feasibility predicate for a chance-constrained program (CCP): the decision `z` lies in `Z` and
 satisfies `1 - ε ≤ P.real {ξ | G z ξ ≤ 0}`. -/
+@[expose]
 def IsCCPFeasible {ZType Ξ : Type*} [MeasurableSpace Ξ] (Z : Set ZType) (P : Measure Ξ)
     (G : ZType → Ξ → ℝ) (ε : ℝ) (z : ZType) : Prop :=
   z ∈ Z ∧ 1 - ε ≤ P.real {ξ | G z ξ ≤ 0}
@@ -98,6 +99,7 @@ theorem isCCPFeasible_iff_measureJCC {ZType Ξ : Type*} [MeasurableSpace Ξ] (Z 
 
 /-- Global optimality predicate for a chance-constrained program (CCP): `z` is
 `Papers.arxiv_2210_01341.IsCCPFeasible` and minimizes `obj` across all CCP-feasible decisions. -/
+@[expose]
 def IsCCPOptimal {ZType Ξ : Type*} [MeasurableSpace Ξ] (Z : Set ZType) (obj : ZType → ℝ)
     (P : Measure Ξ) (G : ZType → Ξ → ℝ) (ε : ℝ) (z : ZType) : Prop :=
   IsCCPFeasible Z P G ε z ∧ ∀ z', IsCCPFeasible Z P G ε z' → obj z ≤ obj z'
@@ -117,6 +119,7 @@ theorem isCCPOptimal_iff {ZType Ξ : Type*} [MeasurableSpace Ξ] {Z : Set ZType}
 
 /-- Feasibility predicate for the Conditional Value-at-Risk approximation of a chance-constrained
 program (CVaR-CCP): `z ∈ Z` and `IsMeasureCVaRFeasible P (G z) ε`. -/
+@[expose]
 def IsCVaRCCPFeasible {ZType Ξ : Type*} [MeasurableSpace Ξ] (Z : Set ZType) (P : Measure Ξ)
     (G : ZType → Ξ → ℝ) (ε : ℝ) (z : ZType) : Prop :=
   z ∈ Z ∧ IsMeasureCVaRFeasible P (G z) ε
@@ -170,6 +173,7 @@ theorem cvarCCPFeasibleSet_subset_ccpFeasibleSet {ZType Ξ : Type*} [MeasurableS
 /-- Global optimality predicate for the CVaR-approximated chance-constrained program (CVaR-CCP):
 `z` is `Papers.arxiv_2210_01341.IsCVaRCCPFeasible` and minimizes `obj` across all
 CVaR-CCP-feasible decisions. -/
+@[expose]
 def IsCVaRCCPOptimal {ZType Ξ : Type*} [MeasurableSpace Ξ] (Z : Set ZType) (obj : ZType → ℝ)
     (P : Measure Ξ) (G : ZType → Ξ → ℝ) (ε : ℝ) (z : ZType) : Prop :=
   IsCVaRCCPFeasible Z P G ε z ∧ ∀ z', IsCVaRCCPFeasible Z P G ε z' → obj z ≤ obj z'
@@ -200,6 +204,7 @@ theorem iInf_ccpObj_le_iInf_cvarObj {ZType Ξ : Type*} [MeasurableSpace Ξ]
 /-- Feasibility predicate for a Wasserstein distributionally robust chance-constrained program
 (DRCCP): `z ∈ Z` and `1 - ε ≤ P.real {ζ | G z ζ ≤ 0}` for every measure `P` in
 `empiricalWassersteinBall p S ξ r`. -/
+@[expose]
 def IsDRCCPProgramFeasible {ZType Ξ : Type*} [PseudoMetricSpace Ξ] [MeasurableSpace Ξ] {N : ℕ}
     (Z : Set ZType) (p : ℝ≥0∞) (S : Set Ξ) (ξ : Fin N → Ξ) (r : ℝ)
     (G : ZType → Ξ → ℝ) (ε : ℝ) (z : ZType) : Prop :=
@@ -432,6 +437,7 @@ theorem not_forall_nonstrict_violation_polyhedron_pos_radius :
 /-- Global optimality predicate for a Wasserstein distributionally robust chance-constrained
 program (DRCCP): `z` is `Papers.arxiv_2210_01341.IsDRCCPProgramFeasible` and minimizes `obj`
 across all DRCCP-feasible decisions. -/
+@[expose]
 def IsDRCCPOptimal {ZType Ξ : Type*} [PseudoMetricSpace Ξ] [MeasurableSpace Ξ] {N : ℕ}
     (Z : Set ZType) (obj : ZType → ℝ) (p : ℝ≥0∞) (S : Set Ξ) (ξ : Fin N → Ξ) (r : ℝ)
     (G : ZType → Ξ → ℝ) (ε : ℝ) (z : ZType) : Prop :=
@@ -458,6 +464,7 @@ theorem isDRCCPOptimal_iff {ZType Ξ : Type*} [PseudoMetricSpace Ξ] [Measurable
 /-- Feasibility predicate for the CVaR-approximated Wasserstein distributionally robust
 chance-constrained program (CVaR-DRCCP): `z ∈ Z` and
 `IsDRCVaRFeasible (empiricalWassersteinBall p S ξ r) (G z) ε`. -/
+@[expose]
 def IsDRCCPCVaRProgramFeasible {ZType Ξ : Type*} [PseudoMetricSpace Ξ] [MeasurableSpace Ξ]
     {N : ℕ} (Z : Set ZType) (p : ℝ≥0∞) (S : Set Ξ) (ξ : Fin N → Ξ) (r : ℝ)
     (G : ZType → Ξ → ℝ) (ε : ℝ) (z : ZType) : Prop :=
@@ -527,6 +534,7 @@ theorem drccpCVaRProgramFeasibleSet_subset_drccpProgramFeasibleSet {ZType Ξ : T
 chance-constrained program (CVaR-DRCCP): `z` is
 `Papers.arxiv_2210_01341.IsDRCCPCVaRProgramFeasible` and minimizes `obj` across all
 CVaR-DRCCP-feasible decisions. -/
+@[expose]
 def IsDRCCPCVaROptimal {ZType Ξ : Type*} [PseudoMetricSpace Ξ] [MeasurableSpace Ξ] {N : ℕ}
     (Z : Set ZType) (obj : ZType → ℝ) (p : ℝ≥0∞) (S : Set Ξ) (ξ : Fin N → Ξ) (r : ℝ)
     (G : ZType → Ξ → ℝ) (ε : ℝ) (z : ZType) : Prop :=

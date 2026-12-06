@@ -83,17 +83,17 @@ carriers `EuclideanSpace.l1Norm` and `EuclideanSpace.softThreshold`:
 
 Anchored to `IRST.tex` (`arXiv:2208.06871v4`, Section 6):
 
-- `\label{ex2*}`, `\label{AE1}`: `l1Norm_eq_piLp_one_norm`, `convexOn_l1Norm`,
+- Examples 6.1 and 6.3 (`IRST.tex:766-807, 909-995`): `l1Norm_eq_piLp_one_norm`, `convexOn_l1Norm`,
   `mem_subdifferential_smul_l1Norm_iff`, `isMaximalMonotone_subdifferential_smul_l1Norm`,
   `isMaximalMonotone_subdifferential_l1Norm`, `softThreshold_apply_eq_sign_mul_max`,
   `resolvent_subdifferential_smul_l1Norm`, `resolvent_subdifferential_l1Norm`.
-- `\label{ex2*}`, `\eqref{IRP}`: `imageRestorationObj`, `imageRestorationObj_def`,
+- Example 6.1, Eq. (6.1) (`IRST.tex:766-807`): `imageRestorationObj`, `imageRestorationObj_def`,
   `imageRestorationObj_apply`, `imageRestorationGrad`, `imageRestorationGrad_def`,
   `imageRestorationGrad_apply`, `hasGradientAt_imageRestorationDataFidelity`,
   `gradient_imageRestorationDataFidelity`, `isMonotoneOperator_imageRestorationGrad`,
   `lipschitzWith_imageRestorationGrad`, `lipschitzWith_pos_imageRestorationGrad`,
   `mem_zeroSet_imageRestoration_iff_isMinOn`, `nonempty_zeroSet_imageRestoration`.
-- `\label{AE1}`, `\eqref{CMP}`: `academicMinSmooth`, `academicMinSmooth_def`,
+- Example 6.3, Eq. (6.7) (`IRST.tex:909-995`): `academicMinSmooth`, `academicMinSmooth_def`,
   `academicMinSmooth_apply`, `academicMinObj`, `academicMinObj_def`, `academicMinObj_apply`,
   `academicMinObj_eq_add_l1Norm`, `academicMinGrad`, `academicMinGrad_def`, `academicMinGrad_apply`,
   `academicMinSol`, `academicMinSol_def`, `academicMinSol_ofLp_zero`, `academicMinSol_ofLp_one`,

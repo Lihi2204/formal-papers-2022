@@ -728,15 +728,17 @@ theorem lemma_13_disperser {m : ℕ} {f : (Fin (2 * m) → ZMod 2) → ZMod 2}
 /-! ### Section 3: Trace-Bilinear Bent Functions and Lemma 14 -/
 
 /-- First `k`-bit block of a `2k`-bit vector. -/
-@[expose] def block2Fst {k : ℕ} (v : Fin (2 * k) → ZMod 2) : Fin k → ZMod 2 :=
+@[expose, nolint defsWithUnderscore] def block2Fst {k : ℕ} (v : Fin (2 * k) → ZMod 2) :
+    Fin k → ZMod 2 :=
   fun i => v ⟨i.1, by omega⟩
 
 /-- Second `k`-bit block of a `2k`-bit vector. -/
-@[expose] def block2Snd {k : ℕ} (v : Fin (2 * k) → ZMod 2) : Fin k → ZMod 2 :=
+@[expose, nolint defsWithUnderscore] def block2Snd {k : ℕ} (v : Fin (2 * k) → ZMod 2) :
+    Fin k → ZMod 2 :=
   fun i => v ⟨k + i.1, by omega⟩
 
 /-- Canonical `𝔽₂`-linear isomorphism splitting `𝔽₂^{2k}` into `𝔽₂^k × 𝔽₂^k`. -/
-@[expose] def split2Equiv (k : ℕ) :
+@[expose, nolint defsWithUnderscore] def split2Equiv (k : ℕ) :
     (Fin (2 * k) → ZMod 2) ≃ₗ[ZMod 2] (Fin k → ZMod 2) × (Fin k → ZMod 2) where
   toFun v := (block2Fst v, block2Snd v)
   invFun p i :=
@@ -766,7 +768,7 @@ private theorem sum_fin_two_mul {k : ℕ} (g : Fin (2 * k) → ZMod 2) :
 
 /-- The trace-bilinear Boolean function `g(x, y) = Tr(a₀ φ(x) φ(y) + a₁ φ(x) + a₂ φ(y) + a₃)`
 from Lemma 14. -/
-@[expose] noncomputable def traceBilinear {k : ℕ} {K : Type*} [Field K]
+@[expose, nolint defsWithUnderscore] noncomputable def traceBilinear {k : ℕ} {K : Type*} [Field K]
     [Algebra (ZMod 2) K] (φ : (Fin k → ZMod 2) ≃ₗ[ZMod 2] K)
     (a0 a1 a2 a3 : K) (v : Fin (2 * k) → ZMod 2) : ZMod 2 :=
   Algebra.trace (ZMod 2) K
@@ -872,26 +874,29 @@ theorem lemma_14_disperser {k : ℕ} {K : Type*} [Field K] [Finite K] [Algebra (
 /-! ### Section 4: Trace-Trilinear Function and Theorem 15 -/
 
 /-- First `k`-bit block of a `3k`-bit vector. -/
-@[expose] def block3_0 {k : ℕ} (v : Fin (3 * k) → ZMod 2) : Fin k → ZMod 2 :=
+@[expose, nolint defsWithUnderscore] def block3Fst {k : ℕ} (v : Fin (3 * k) → ZMod 2) :
+    Fin k → ZMod 2 :=
   fun i => v ⟨i.1, by omega⟩
 
 /-- Second `k`-bit block of a `3k`-bit vector. -/
-@[expose] def block3_1 {k : ℕ} (v : Fin (3 * k) → ZMod 2) : Fin k → ZMod 2 :=
+@[expose, nolint defsWithUnderscore] def block3Snd {k : ℕ} (v : Fin (3 * k) → ZMod 2) :
+    Fin k → ZMod 2 :=
   fun i => v ⟨k + i.1, by omega⟩
 
 /-- Third `k`-bit block of a `3k`-bit vector. -/
-@[expose] def block3_2 {k : ℕ} (v : Fin (3 * k) → ZMod 2) : Fin k → ZMod 2 :=
+@[expose, nolint defsWithUnderscore] def block3Thd {k : ℕ} (v : Fin (3 * k) → ZMod 2) :
+    Fin k → ZMod 2 :=
   fun i => v ⟨2 * k + i.1, by omega⟩
 
 /-- The trace-trilinear Boolean function `f(x, y, z) = Tr(φ(x) · φ(y) · φ(z))` from Theorem 15. -/
-@[expose] noncomputable def traceTrilinear {k : ℕ} {K : Type*} [Field K]
+@[expose, nolint defsWithUnderscore] noncomputable def traceTrilinear {k : ℕ} {K : Type*} [Field K]
     [Algebra (ZMod 2) K] (φ : (Fin k → ZMod 2) ≃ₗ[ZMod 2] K)
     (v : Fin (3 * k) → ZMod 2) : ZMod 2 :=
-  Algebra.trace (ZMod 2) K (φ (block3_0 v) * φ (block3_1 v) * φ (block3_2 v))
+  Algebra.trace (ZMod 2) K (φ (block3Fst v) * φ (block3Snd v) * φ (block3Thd v))
 
 private def split21Equiv (k : ℕ) :
     (Fin (3 * k) → ZMod 2) ≃ₗ[ZMod 2] (Fin (2 * k) → ZMod 2) × (Fin k → ZMod 2) where
-  toFun v := (fun i => v ⟨i.1, by omega⟩, block3_2 v)
+  toFun v := (fun i => v ⟨i.1, by omega⟩, block3Thd v)
   invFun p i :=
     if h : i.1 < 2 * k then p.1 ⟨i.1, h⟩ else p.2 ⟨i.1 - 2 * k, by omega⟩
   map_add' _ _ := by ext i <;> rfl
@@ -900,12 +905,12 @@ private def split21Equiv (k : ℕ) :
     ext i
     by_cases h : i.1 < 2 * k
     · simp [h]
-    · simp only [block3_2, h, ↓reduceDIte]
+    · simp only [block3Thd, h, ↓reduceDIte]
       congr 1; ext; dsimp; omega
   right_inv p := by
     ext i
     · simp [i.2]
-    · simp [block3_2]
+    · simp [block3Thd]
 
 private def cycleBlocksEquiv (k : ℕ) :
     (Fin (3 * k) → ZMod 2) ≃ₗ[ZMod 2] (Fin (3 * k) → ZMod 2) where
@@ -939,20 +944,20 @@ private def cycleBlocksEquiv (k : ℕ) :
 private theorem traceTrilinear_cycleBlocks {k : ℕ} {K : Type*} [Field K]
     [Algebra (ZMod 2) K] (φ : (Fin k → ZMod 2) ≃ₗ[ZMod 2] K) (v : Fin (3 * k) → ZMod 2) :
     traceTrilinear φ (cycleBlocksEquiv k v) = traceTrilinear φ v := by
-  have hb0 : block3_0 (cycleBlocksEquiv k v) = block3_1 v := by
+  have hb0 : block3Fst (cycleBlocksEquiv k v) = block3Snd v := by
     ext i
     have hi : i.1 < 2 * k := by omega
-    simp [block3_0, block3_1, cycleBlocksEquiv, hi]
-  have hb1 : block3_1 (cycleBlocksEquiv k v) = block3_2 v := by
+    simp [block3Fst, block3Snd, cycleBlocksEquiv, hi]
+  have hb1 : block3Snd (cycleBlocksEquiv k v) = block3Thd v := by
     ext i
     have hi : k + i.1 < 2 * k := by omega
-    simp only [block3_1, block3_2, cycleBlocksEquiv, LinearEquiv.coe_mk, LinearMap.coe_mk,
+    simp only [block3Snd, block3Thd, cycleBlocksEquiv, LinearEquiv.coe_mk, LinearMap.coe_mk,
       AddHom.coe_mk, hi, ↓reduceDIte]
     congr 1; ext; dsimp; omega
-  have hb2 : block3_2 (cycleBlocksEquiv k v) = block3_0 v := by
+  have hb2 : block3Thd (cycleBlocksEquiv k v) = block3Fst v := by
     ext i
     have hi : ¬ 2 * k + i.1 < 2 * k := by omega
-    simp only [block3_2, block3_0, cycleBlocksEquiv, LinearEquiv.coe_mk, LinearMap.coe_mk,
+    simp only [block3Thd, block3Fst, cycleBlocksEquiv, LinearEquiv.coe_mk, LinearMap.coe_mk,
       AddHom.coe_mk, hi, ↓reduceDIte]
     congr 1; ext; dsimp; omega
   simp only [traceTrilinear, hb0, hb1, hb2]
@@ -1026,27 +1031,27 @@ private theorem dirDeriv_traceTrilinear_slice {k : ℕ} {K : Type*} [Field K]
     (a : Fin (3 * k) → ZMod 2) (z0 : Fin k → ZMod 2) (u : Fin (2 * k) → ZMod 2) :
     dirDeriv a (traceTrilinear φ) ((split21Equiv k).symm (u, z0)) =
       traceBilinear φ
-        (φ (block3_2 a))
-        (φ (block3_1 a) * (φ z0 + φ (block3_2 a)))
-        (φ (block3_0 a) * (φ z0 + φ (block3_2 a)))
-        (φ (block3_0 a) * φ (block3_1 a) * (φ z0 + φ (block3_2 a)))
+        (φ (block3Thd a))
+        (φ (block3Snd a) * (φ z0 + φ (block3Thd a)))
+        (φ (block3Fst a) * (φ z0 + φ (block3Thd a)))
+        (φ (block3Fst a) * φ (block3Snd a) * (φ z0 + φ (block3Thd a)))
         u := by
   set v := (split21Equiv k).symm (u, z0)
-  have hb0 : block3_0 v = block2Fst u := by
+  have hb0 : block3Fst v = block2Fst u := by
     ext i; have hi : i.1 < 2 * k := by omega
-    simp [v, block3_0, block2Fst, split21Equiv, hi]
-  have hb1 : block3_1 v = block2Snd u := by
+    simp [v, block3Fst, block2Fst, split21Equiv, hi]
+  have hb1 : block3Snd v = block2Snd u := by
     ext i; have hi : k + i.1 < 2 * k := by omega
-    simp [v, block3_1, block2Snd, split21Equiv, hi]
-  have hb2 : block3_2 v = z0 := by
+    simp [v, block3Snd, block2Snd, split21Equiv, hi]
+  have hb2 : block3Thd v = z0 := by
     ext i; have hi : ¬ 2 * k + i.1 < 2 * k := by omega
-    simp [v, block3_2, split21Equiv, hi]
-  have ha0 : block3_0 (v + a) = block2Fst u + block3_0 a := by
-    ext i; simp [block3_0, ← hb0]
-  have ha1 : block3_1 (v + a) = block2Snd u + block3_1 a := by
-    ext i; simp [block3_1, ← hb1]
-  have ha2 : block3_2 (v + a) = z0 + block3_2 a := by
-    ext i; simp [block3_2, ← hb2]
+    simp [v, block3Thd, split21Equiv, hi]
+  have ha0 : block3Fst (v + a) = block2Fst u + block3Fst a := by
+    ext i; simp [block3Fst, ← hb0]
+  have ha1 : block3Snd (v + a) = block2Snd u + block3Snd a := by
+    ext i; simp [block3Snd, ← hb1]
+  have ha2 : block3Thd (v + a) = z0 + block3Thd a := by
+    ext i; simp [block3Thd, ← hb2]
   simp only [dirDeriv_eq, traceTrilinear, traceBilinear, hb0, hb1, hb2, ha0, ha1, ha2,
     LinearEquiv.map_add]
   rw [← map_add]
@@ -1054,9 +1059,9 @@ private theorem dirDeriv_traceTrilinear_slice {k : ℕ} {K : Type*} [Field K]
   set X := φ (block2Fst u)
   set Y := φ (block2Snd u)
   set Z := φ z0
-  set A1 := φ (block3_0 a)
-  set A2 := φ (block3_1 a)
-  set A3 := φ (block3_2 a)
+  set A1 := φ (block3Fst a)
+  set A2 := φ (block3Snd a)
+  set A3 := φ (block3Thd a)
   have hexp : (X + A1) * (Y + A2) * (Z + A3) + X * Y * Z =
       (X * Y * Z + X * Y * Z) +
         (A3 * X * Y + A2 * (Z + A3) * X + A1 * (Z + A3) * Y + A1 * A2 * (Z + A3)) := by ring
@@ -1064,13 +1069,13 @@ private theorem dirDeriv_traceTrilinear_slice {k : ℕ} {K : Type*} [Field K]
 
 private theorem theorem_15_extractor_of_block2_ne_zero {k c : ℕ} {K : Type*} [Field K] [Finite K]
     [Algebra (ZMod 2) K] (φ : (Fin k → ZMod 2) ≃ₗ[ZMod 2] K)
-    {a : Fin (3 * k) → ZMod 2} (ha3 : block3_2 a ≠ 0) :
+    {a : Fin (3 * k) → ZMod 2} (ha3 : block3Thd a ≠ 0) :
     IsAffineExtractor (2 * k + c) ((2 : ℝ) ^ (-(c : ℤ))) (dirDeriv a (traceTrilinear φ)) := by
   intro S hS hdim
   classical
-  have hA3 : φ (block3_2 a) ≠ 0 := fun h0 => ha3 (φ.injective (by simpa using h0))
+  have hA3 : φ (block3Thd a) ≠ 0 := fun h0 => ha3 (φ.injective (by simpa using h0))
   let Sfin : Finset (Fin (3 * k) → ZMod 2) := Finset.univ.filter (· ∈ S)
-  let Zimg : Finset (Fin k → ZMod 2) := Sfin.image block3_2
+  let Zimg : Finset (Fin k → ZMod 2) := Sfin.image block3Thd
   have hSfin_nonempty : Sfin.Nonempty := by
     obtain ⟨b, hb⟩ := hS
     exact ⟨b, Finset.mem_filter.mpr ⟨Finset.mem_univ b, hb⟩⟩
@@ -1094,25 +1099,25 @@ private theorem theorem_15_extractor_of_block2_ne_zero {k c : ℕ} {K : Type*} [
     obtain ⟨v0, hv0, rfl⟩ := Finset.mem_image.mp hz0
     have hv0S : v0 ∈ S := (Finset.mem_filter.mp hv0).2
     let u0 : Fin (2 * k) → ZMod 2 := (split21Equiv k v0).1
-    have hu0 : u0 ∈ slice (block3_2 v0) := by
+    have hu0 : u0 ∈ slice (block3Thd v0) := by
       change (split21Equiv k).symm ((split21Equiv k v0).1, (split21Equiv k v0).2) ∈ S
       simpa using hv0S
-    have hdir : (slice (block3_2 v0)).direction =
-        S.direction.comap (emb (block3_2 v0)).linear :=
-      comap_direction_eq (emb (block3_2 v0)) S hu0
+    have hdir : (slice (block3Thd v0)).direction =
+        S.direction.comap (emb (block3Thd v0)).linear :=
+      comap_direction_eq (emb (block3Thd v0)) S hu0
     let π3 : S.direction →ₗ[ZMod 2] (Fin k → ZMod 2) :=
-      { toFun := fun w => block3_2 w.1
+      { toFun := fun w => block3Thd w.1
         map_add' := fun _ _ => by ext i; rfl
         map_smul' := fun _ _ => by ext i; rfl }
-    have hker_iso : LinearMap.ker π3 ≃ₗ[ZMod 2] (slice (block3_2 v0)).direction :=
+    have hker_iso : LinearMap.ker π3 ≃ₗ[ZMod 2] (slice (block3Thd v0)).direction :=
       { toFun := fun w => ⟨(split21Equiv k w.1.1).1, by
           rw [hdir, Submodule.mem_comap]
           have h0 : (split21Equiv k w.1.1).2 = 0 := LinearMap.mem_ker.mp w.2
-          have heq : (emb (block3_2 v0)).linear (split21Equiv k w.1.1).1 = w.1.1 := by
+          have heq : (emb (block3Thd v0)).linear (split21Equiv k w.1.1).1 = w.1.1 := by
             change (split21Equiv k).symm ((split21Equiv k w.1.1).1, 0) = w.1.1
             rw [← h0]; exact (split21Equiv k).symm_apply_apply w.1.1
           rw [heq]; exact w.1.2⟩
-        invFun := fun u => ⟨⟨(emb (block3_2 v0)).linear u.1,
+        invFun := fun u => ⟨⟨(emb (block3Thd v0)).linear u.1,
           Submodule.mem_comap.mp (hdir ▸ u.2)⟩, by
           rw [LinearMap.mem_ker]
           exact congr_arg Prod.snd ((split21Equiv k).apply_symm_apply (u.1, 0))⟩
@@ -1127,7 +1132,7 @@ private theorem theorem_15_extractor_of_block2_ne_zero {k c : ℕ} {K : Type*} [
           ext i
           change (split21Equiv k ((split21Equiv k).symm (u.1, 0))).1 i = u.1 i
           rw [(split21Equiv k).apply_symm_apply] }
-    have hfr_eq : affineDim (slice (block3_2 v0)) = Module.finrank (ZMod 2) (LinearMap.ker π3) :=
+    have hfr_eq : affineDim (slice (block3Thd v0)) = Module.finrank (ZMod 2) (LinearMap.ker π3) :=
       hker_iso.finrank_eq.symm
     have hrn := LinearMap.finrank_range_add_finrank_ker π3
     have hrange_le : Module.finrank (ZMod 2) (LinearMap.range π3) ≤ k := by
@@ -1142,32 +1147,32 @@ private theorem theorem_15_extractor_of_block2_ne_zero {k c : ℕ} {K : Type*} [
     obtain ⟨v0, hv0, rfl⟩ := Finset.mem_image.mp hz0
     have hv0S : v0 ∈ S := (Finset.mem_filter.mp hv0).2
     let u0 : Fin (2 * k) → ZMod 2 := (split21Equiv k v0).1
-    have hu0 : u0 ∈ slice (block3_2 v0) := by
+    have hu0 : u0 ∈ slice (block3Thd v0) := by
       change (split21Equiv k).symm ((split21Equiv k v0).1, (split21Equiv k v0).2) ∈ S
       simpa using hv0S
     have hex := lemma_14_extractor (c := c) φ hA3
-      (φ (block3_1 a) * (φ (block3_2 v0) + φ (block3_2 a)))
-      (φ (block3_0 a) * (φ (block3_2 v0) + φ (block3_2 a)))
-      (φ (block3_0 a) * φ (block3_1 a) * (φ (block3_2 v0) + φ (block3_2 a)))
-      (slice (block3_2 v0)) ⟨u0, hu0⟩ (hslice_dim (block3_2 v0) hz0)
-    have hcard_pos : (0 : ℝ) < ((Finset.univ.filter (· ∈ slice (block3_2 v0))).card : ℝ) := by
+      (φ (block3Snd a) * (φ (block3Thd v0) + φ (block3Thd a)))
+      (φ (block3Fst a) * (φ (block3Thd v0) + φ (block3Thd a)))
+      (φ (block3Fst a) * φ (block3Snd a) * (φ (block3Thd v0) + φ (block3Thd a)))
+      (slice (block3Thd v0)) ⟨u0, hu0⟩ (hslice_dim (block3Thd v0) hz0)
+    have hcard_pos : (0 : ℝ) < ((Finset.univ.filter (· ∈ slice (block3Thd v0))).card : ℝ) := by
       exact_mod_cast Finset.Nonempty.card_pos
         ⟨u0, Finset.mem_filter.mpr ⟨Finset.mem_univ u0, hu0⟩⟩
-    have hrew : (∑ u ∈ Finset.univ.filter (· ∈ slice (block3_2 v0)),
-        boolSign (dirDeriv a (traceTrilinear φ) ((split21Equiv k).symm (u, block3_2 v0)))) =
-        ∑ u ∈ Finset.univ.filter (· ∈ slice (block3_2 v0)),
+    have hrew : (∑ u ∈ Finset.univ.filter (· ∈ slice (block3Thd v0)),
+        boolSign (dirDeriv a (traceTrilinear φ) ((split21Equiv k).symm (u, block3Thd v0)))) =
+        ∑ u ∈ Finset.univ.filter (· ∈ slice (block3Thd v0)),
         boolSign (traceBilinear φ
-          (φ (block3_2 a))
-          (φ (block3_1 a) * (φ (block3_2 v0) + φ (block3_2 a)))
-          (φ (block3_0 a) * (φ (block3_2 v0) + φ (block3_2 a)))
-          (φ (block3_0 a) * φ (block3_1 a) * (φ (block3_2 v0) + φ (block3_2 a))) u) := by
+          (φ (block3Thd a))
+          (φ (block3Snd a) * (φ (block3Thd v0) + φ (block3Thd a)))
+          (φ (block3Fst a) * (φ (block3Thd v0) + φ (block3Thd a)))
+          (φ (block3Fst a) * φ (block3Snd a) * (φ (block3Thd v0) + φ (block3Thd a))) u) := by
       congr 1; ext u; rw [dirDeriv_traceTrilinear_slice]
     rw [hrew]
     rw [biasOn_eq] at hex
     rw [abs_div, abs_of_pos hcard_pos] at hex
     exact (div_le_iff₀ hcard_pos).mp hex
   let fiberEquiv (z0 : Fin k → ZMod 2) :
-      { v // v ∈ Sfin.filter (fun v => block3_2 v = z0) } ≃
+      { v // v ∈ Sfin.filter (fun v => block3Thd v = z0) } ≃
       { u // u ∈ Finset.univ.filter (· ∈ slice z0) } :=
     { toFun := fun v => ⟨(split21Equiv k v.1).1, by
         have hv := Finset.mem_filter.mp v.2
@@ -1192,12 +1197,12 @@ private theorem theorem_15_extractor_of_block2_ne_zero {k c : ℕ} {K : Type*} [
         ext i
         exact congr_fun (congr_arg Prod.fst ((split21Equiv k).apply_symm_apply (u.1, z0))) i }
   have hfiber : ∀ z0 ∈ Zimg,
-      (∑ v ∈ Sfin.filter (fun v => block3_2 v = z0),
+      (∑ v ∈ Sfin.filter (fun v => block3Thd v = z0),
           boolSign (dirDeriv a (traceTrilinear φ) v)) =
         ∑ u ∈ Finset.univ.filter (· ∈ slice z0),
           boolSign (dirDeriv a (traceTrilinear φ) ((split21Equiv k).symm (u, z0))) := by
     intro z0 _
-    rw [← Finset.sum_coe_sort (Sfin.filter (fun v => block3_2 v = z0)),
+    rw [← Finset.sum_coe_sort (Sfin.filter (fun v => block3Thd v = z0)),
       ← Finset.sum_coe_sort (Finset.univ.filter (· ∈ slice z0)),
       ← Equiv.sum_comp (fiberEquiv z0)]
     congr 1; ext v
@@ -1207,7 +1212,7 @@ private theorem theorem_15_extractor_of_block2_ne_zero {k c : ℕ} {K : Type*} [
       boolSign (dirDeriv a (traceTrilinear φ) ((split21Equiv k).symm ((split21Equiv k v.1).1, z0)))
     rw [hpair, (split21Equiv k).symm_apply_apply]
   have hfiber_card : ∀ z0 ∈ Zimg,
-      (Sfin.filter (fun v => block3_2 v = z0)).card =
+      (Sfin.filter (fun v => block3Thd v = z0)).card =
         (Finset.univ.filter (· ∈ slice z0)).card := by
     intro z0 _
     have h := Fintype.card_congr (fiberEquiv z0)
@@ -1216,17 +1221,17 @@ private theorem theorem_15_extractor_of_block2_ne_zero {k c : ℕ} {K : Type*} [
   have hsum_part : (∑ v ∈ Sfin, boolSign (dirDeriv a (traceTrilinear φ) v)) =
       ∑ z0 ∈ Zimg, ∑ u ∈ Finset.univ.filter (· ∈ slice z0),
         boolSign (dirDeriv a (traceTrilinear φ) ((split21Equiv k).symm (u, z0))) := by
-    rw [← Finset.sum_fiberwise_of_maps_to (g := block3_2)
-      (fun v hv => Finset.mem_image_of_mem block3_2 hv)]
+    rw [← Finset.sum_fiberwise_of_maps_to (g := block3Thd)
+      (fun v hv => Finset.mem_image_of_mem block3Thd hv)]
     exact Finset.sum_congr rfl hfiber
   have hcard_part : (Sfin.card : ℝ) =
       ∑ z0 ∈ Zimg, ((Finset.univ.filter (· ∈ slice z0)).card : ℝ) := by
     have hnat : Sfin.card = ∑ z0 ∈ Zimg, (Finset.univ.filter (· ∈ slice z0)).card := by
       calc Sfin.card = ∑ _ ∈ Sfin, 1 := by simp
-        _ = ∑ z0 ∈ Zimg, ∑ _ ∈ Sfin.filter (fun v => block3_2 v = z0), 1 :=
-            (Finset.sum_fiberwise_of_maps_to (g := block3_2)
-              (fun v hv => Finset.mem_image_of_mem block3_2 hv) (fun _ => 1)).symm
-        _ = ∑ z0 ∈ Zimg, (Sfin.filter (fun v => block3_2 v = z0)).card := by simp
+        _ = ∑ z0 ∈ Zimg, ∑ _ ∈ Sfin.filter (fun v => block3Thd v = z0), 1 :=
+            (Finset.sum_fiberwise_of_maps_to (g := block3Thd)
+              (fun v hv => Finset.mem_image_of_mem block3Thd hv) (fun _ => 1)).symm
+        _ = ∑ z0 ∈ Zimg, (Sfin.filter (fun v => block3Thd v = z0)).card := by simp
         _ = ∑ z0 ∈ Zimg, (Finset.univ.filter (· ∈ slice z0)).card :=
             Finset.sum_congr rfl hfiber_card
     exact_mod_cast hnat
@@ -1248,7 +1253,7 @@ private theorem extractor_of_invariant_equiv {k c : ℕ} {K : Type*} [Field K] [
     [Algebra (ZMod 2) K] (φ : (Fin k → ZMod 2) ≃ₗ[ZMod 2] K)
     (σ : (Fin (3 * k) → ZMod 2) ≃ₗ[ZMod 2] (Fin (3 * k) → ZMod 2))
     (hinv : ∀ v, traceTrilinear φ (σ v) = traceTrilinear φ v)
-    {a : Fin (3 * k) → ZMod 2} (ha' : block3_2 (σ.symm a) ≠ 0) :
+    {a : Fin (3 * k) → ZMod 2} (ha' : block3Thd (σ.symm a) ≠ 0) :
     IsAffineExtractor (2 * k + c) ((2 : ℝ) ^ (-(c : ℤ))) (dirDeriv a (traceTrilinear φ)) := by
   have hderiv : ∀ v, dirDeriv a (traceTrilinear φ) (σ v) =
       dirDeriv (σ.symm a) (traceTrilinear φ) v := fun v => by
@@ -1269,19 +1274,19 @@ theorem theorem_15_extractor {k c : ℕ} {K : Type*} [Field K] [Finite K] [Algeb
     (φ : (Fin k → ZMod 2) ≃ₗ[ZMod 2] K) :
     IsDirectionalAffineExtractor (2 * k + c) ((2 : ℝ) ^ (-(c : ℤ))) (traceTrilinear φ) := by
   intro a ha
-  by_cases ha2 : block3_2 a ≠ 0
+  by_cases ha2 : block3Thd a ≠ 0
   · exact theorem_15_extractor_of_block2_ne_zero φ ha2
   push Not at ha2
-  by_cases ha1 : block3_1 a ≠ 0
+  by_cases ha1 : block3Snd a ≠ 0
   · refine extractor_of_invariant_equiv φ (cycleBlocksEquiv k) (traceTrilinear_cycleBlocks φ) ?_
-    have heq : block3_2 ((cycleBlocksEquiv k).symm a) = block3_1 a := by
+    have heq : block3Thd ((cycleBlocksEquiv k).symm a) = block3Snd a := by
       ext i
       have h1 : ¬ 2 * k + i.1 < k := by omega
-      simp only [block3_2, block3_1, cycleBlocksEquiv, LinearEquiv.coe_symm_mk, h1, ↓reduceDIte]
+      simp only [block3Thd, block3Snd, cycleBlocksEquiv, LinearEquiv.coe_symm_mk, h1, ↓reduceDIte]
       congr 1; ext; dsimp; omega
     rw [heq]; exact ha1
   · push Not at ha1
-    have ha0 : block3_0 a ≠ 0 := by
+    have ha0 : block3Fst a ≠ 0 := by
       intro h0
       apply ha
       ext i
@@ -1289,17 +1294,17 @@ theorem theorem_15_extractor {k c : ℕ} {K : Type*} [Field K] [Finite K] [Algeb
       · exact congr_fun h0 ⟨i.1, hi1⟩
       · by_cases hi2 : i.1 < 2 * k
         · have := congr_fun ha1 ⟨i.1 - k, by omega⟩
-          simp only [block3_1, Pi.zero_apply] at this
+          simp only [block3Snd, Pi.zero_apply] at this
           convert this using 2; ext; dsimp; omega
         · have := congr_fun ha2 ⟨i.1 - 2 * k, by omega⟩
-          simp only [block3_2, Pi.zero_apply] at this
+          simp only [block3Thd, Pi.zero_apply] at this
           convert this using 2; ext; dsimp; omega
     refine extractor_of_invariant_equiv φ (cycleBlocksEquiv k).symm
       (fun v => by simpa using (traceTrilinear_cycleBlocks φ ((cycleBlocksEquiv k).symm v)).symm) ?_
-    have heq : block3_2 (cycleBlocksEquiv k a) = block3_0 a := by
+    have heq : block3Thd (cycleBlocksEquiv k a) = block3Fst a := by
       ext i
       have h1 : ¬ 2 * k + i.1 < 2 * k := by omega
-      simp only [block3_2, block3_0, cycleBlocksEquiv, LinearEquiv.coe_mk, LinearMap.coe_mk,
+      simp only [block3Thd, block3Fst, cycleBlocksEquiv, LinearEquiv.coe_mk, LinearMap.coe_mk,
         AddHom.coe_mk, h1, ↓reduceDIte]
       congr 1; ext; dsimp; omega
     simpa [heq] using ha0

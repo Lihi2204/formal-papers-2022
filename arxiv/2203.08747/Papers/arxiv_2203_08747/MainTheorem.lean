@@ -39,13 +39,25 @@ This module completes the proof of Theorem 1.1 of Hu (`arXiv:2203.08747v1`):
    Function Theorem.
 2. Euler–Lagrange stationarity of $\mathbf{v}_0 = \mathbf{w}_0 + \mathbf{c}(\mathbf{w}_0)$ for any
    interior minimizer $\mathbf{w}_0 \in \mathscr{A}^\circ$ of $J$, solving the reduced system
-   `\eqref{510}` via `\eqref{515}`.
+   Eq. (3.5) (`main.tex:287-289`) via Eq. (3.11) (`main.tex:314-316`).
 3. Existence of solutions $u_i^\lambda = \ln R_i + u_i^0 + v_{0,i}$ to the relativistic
-   non-Abelian Chern–Simons–Higgs system `\eqref{1}` for all $\lambda > \lambda_1 > \lambda_0$
-   (Theorem 1.1(ii)) and the combined statement of Theorem 1.1.
+   non-Abelian Chern–Simons–Higgs system Eq. (1.1) (`main.tex:82-84`) for all
+   $\lambda > \lambda_1 > \lambda_0$ (Theorem 1.1(ii), `main.tex:126`) and the combined statement
+   of Theorem 1.1 (`main.tex:118-127`).
+
+## Formalization Notes
+
+- In Theorem 1.1(i) (`nonAbelianCSH_main_theorem`), `0 < lam` is stated explicitly because
+  negative $\lambda < 0$ can admit solutions below $\lambda_0$ even on connected 2-vertex graphs
+  with non-constant vortex source density (witnessed by
+  `negative_lambda_nonAbelianCSHSolution_counterexample` in `VortexConstraints.lean`).
+- In Theorem 1.1(i), non-strict $\lambda \ge \lambda_0$ holds unconditionally for $\lambda > 0$,
+  while strict $\lambda > \lambda_0$ holds whenever the vortex source density is non-constant on
+  $V$ or $N = 0$ (repairing the constant-source boundary equality $\lambda = \lambda_0$ witnessed
+  by `saturated_single_vertex_counterexample` in `VortexConstraints.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08747
 
@@ -799,7 +811,7 @@ theorem hasDerivAt_constraintConstC_line {G : SimpleGraph V} (hG : G.Connected)
 /-- **Euler–Lagrange stationarity for an interior minimizer**: if
 $\mathbf{w}_0 \in \mathscr{A}^\circ$ minimizes $J$ over $\mathscr{A}$, then
 $\mathbf{v}_0 = \mathbf{w}_0 + \mathbf{c}(\mathbf{w}_0)$ is a critical point of $I$ and hence
-solves the reduced system `\eqref{510}`. -/
+solves the reduced system Eq. (3.5). -/
 theorem isReducedCSHSolution_of_isMinOn_admissibleInteriorA {G : SimpleGraph V} (hG : G.Connected)
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w)
     {K S : Matrix (Fin n) (Fin n) ℝ} {P : Fin n → ℝ} (hK : IsCartanDecomposition K P S)
@@ -1045,9 +1057,9 @@ section MainTheorem
 
 variable {V : Type*} [Fintype V] {n : ℕ}
 
-/-- **Theorem 1.1(ii)**: Assume `K` satisfies `\eqref{41}`–`\eqref{45}` with
+/-- **Theorem 1.1(ii)**: Assume `K` satisfies Eqs. (1.2)–(1.6) with
 rank `0 < n`. Then there exists a constant $\lambda_1 > \lambda_0$ such that for all
-$\lambda > \lambda_1$, the relativistic non-Abelian Chern–Simons–Higgs system `\eqref{1}` admits
+$\lambda > \lambda_1$, the relativistic non-Abelian Chern–Simons–Higgs system Eq. (1.1) admits
 a solution $(u_1^\lambda, \dots, u_n^\lambda)$. -/
 theorem exists_nonAbelianCSHSolution_of_gt_critLambda {G : SimpleGraph V} (hG : G.Connected)
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w)
@@ -1071,12 +1083,12 @@ theorem exists_nonAbelianCSHSolution_of_gt_critLambda {G : SimpleGraph V} (hG : 
     (isReducedCSHSolution_iff_isNonAbelianCSHSolution hG hw hμ hK N p lam v₀).mp hv₀_red⟩
 
 /-- **Theorem 1.1**: Combined necessary threshold and supercritical existence
-theorem for the relativistic non-Abelian Chern–Simons–Higgs system `\eqref{1}` on a connected
+theorem for the relativistic non-Abelian Chern–Simons–Higgs system Eq. (1.1) on a connected
 finite weighted graph `G`:
-- **(i)** Every solution of `\eqref{1}` at `λ > 0` satisfies $\lambda \ge \lambda_0$ (`\eqref{47}`),
+- **(i)** Every solution of Eq. (1.1) at `λ > 0` satisfies $\lambda \ge \lambda_0$ (Eq. (1.8)),
   and strictly $\lambda > \lambda_0$ whenever the vortex source density is non-constant on `V`
   (or `N = 0`).
-- **(ii)** When `0 < n`, there exists $\lambda_1 > \lambda_0$ such that `\eqref{1}` admits a
+- **(ii)** When `0 < n`, there exists $\lambda_1 > \lambda_0$ such that Eq. (1.1) admits a
   solution for every $\lambda > \lambda_1$. -/
 theorem nonAbelianCSH_main_theorem {G : SimpleGraph V} (hG : G.Connected)
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w)

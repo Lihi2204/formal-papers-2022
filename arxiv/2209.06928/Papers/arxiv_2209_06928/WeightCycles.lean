@@ -64,14 +64,14 @@ Formalizes Section 5 of Conor Snedeker, "Limit Cycles of AdaBoost" (`arXiv:2209.
 
 ## Formalization notes
 
-- For `thm:gencyc`, strict positivity of weights (`0 < w`), rationality of alternative weights
-  (`rem:rat`), and the Farey-map cycle property (making the edges irrational) are all strictly
-  necessary and stated explicitly (see `Papers/arxiv-2209.06928/README.md`,
+- For Theorem 17 (`thm:gencyc`, `main.tex:428–430`), strict positivity of weights (`0 < w`),
+  rationality of alternative weights (Remark 16, `rem:rat`), and the Farey-map cycle property
+  (making the edges irrational) are all strictly necessary and stated explicitly (see `README.md`,
   `## Formalization Notes`). Moreover, uniform rational initialization (`w 0 i = (card ι)⁻¹`)
   in `IsOptimalAdaBoostRun` forces all finite weights and edges to be rational
   (`IsOptimalAdaBoostRun.weights_and_edge_rat`), so Farey-map cycles only arise on asymptotic /
   arbitrary-simplex trajectories (`IsOptimalAdaBoostTrajectoryFrom`, realized in
-  `Papers.«arxiv-2209.06928».RudinExample`).
+  `Papers.arxiv_2209_06928.RudinExample`).
 -/
 
 public section

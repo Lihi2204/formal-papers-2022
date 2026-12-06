@@ -24,11 +24,11 @@ Formalization under standard Lean axioms of the main threshold theorems of Maya 
 * `main.tex`:
   * Section 1.1 remark (line 179): `chromaticThreshold_le_homThreshold_any`
     ($\delta_\chi(H) \le \delta_{\mathrm{hom}}(H)$).
-  * Section 5, Corollary 5.8 (`\label{cor:bound-dhom}`, lines 883–902):
+  * Section 5, Corollary 5.8 (lines 883–902):
     `not_isHomAdmissible_cycleGraph_of_lt_capMeasure` and
     `capMeasure_le_homThreshold_cycleGraph`
     ($\delta_{\mathrm{hom}}(C_{2r+1}) \ge \mu(8r^2 - 2, \pi / (2r + 1))$ for all $r \ge 2$).
-  * Section 1.1, Theorem 1.1 (`\label{thm:dhom>0}`, lines 184–186):
+  * Section 1.1, Theorem 1.1 (lines 184–186):
     `homThreshold_cycleGraph_pos` ($\delta_{\mathrm{hom}}(C_{2r+1}) > 0$ for all $r \ge 2$).
   * Section 7.1, Question 7.2 (lines 1023–1025): `BorsukCapThresholdQuestion`,
     `BorsukCapThresholdSharpQuestion`,

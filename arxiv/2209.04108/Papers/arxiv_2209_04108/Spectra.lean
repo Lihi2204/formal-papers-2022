@@ -18,38 +18,38 @@ public import Papers.arxiv_2209_04108.BlockSpectra
 /-!
 # Explicit Atom Spectra (`Section 6`, Theorems 6.1–6.4)
 
-This module formalizes Section 6 (`\label{SecSpectra}`) of De Vlieger, Scheuerle, Sigrist, Sloane,
+This module formalizes Section 6 of De Vlieger, Scheuerle, Sigrist, Sloane,
 and Trump, *The Binary Two-Up Sequence* (`arXiv:2209.04108v1`), giving explicit formulas for every
 term (and the immediately following linking term) of atoms of types `U`, `X`, `V`, and `W`, the
-recursive fifth-term origin for `W(k, j)`, and the base-`2` log-linear slope bounds of Section 6.5
-(`\label{SecGraph}`).
+recursive fifth-term origin for `W(k, j)`, and the base-`2` log-linear slope bounds of Section 6.5.
 
 ## Main declarations
 
-* `BinaryTwoUp.theorem_6_2_atom_U`: **Theorem 6.1 (`\label{ThU}`, repaired)** explicit spectrum of
+* `BinaryTwoUp.theorem_6_2_atom_U`: **Theorem 6.1 (repaired)** explicit spectrum of
   `U(k)` for `k ≥ 1`, with counterexamples `erratum_thU_counterexample_k1` and
   `erratum_thU_counterexample_k4` to the unamended TeX parameters.
-* `BinaryTwoUp.theorem_6_3_atom_X`: **Theorem 6.2 (`\label{ThX}`, repaired)** explicit spectrum of
+* `BinaryTwoUp.theorem_6_3_atom_X`: **Theorem 6.2 (repaired)** explicit spectrum of
   `X(k)` for `k ≥ 10`, with counterexample `erratum_thX_counterexample` to the `n + 5` and `n + 7`
   exponents in the source TeX.
-* `BinaryTwoUp.theorem_6_4_atom_V_zero`, `BinaryTwoUp.theorem_6_4_atom_V_pos`: **Theorem 6.3
-  (`\label{ThV}`)** explicit spectra of `V(k, 0)` and `V(k, j)` (`j > 0`) for `k ≥ 0`.
-* `BinaryTwoUp.theorem_6_5_atom_W`, `BinaryTwoUp.theorem_6_5_fifth_term_origin`: **Theorem 6.4
-  (`\label{ThW}`)** explicit spectrum of `W(k, j)` and the recursive fifth-term index origin in
+* `BinaryTwoUp.theorem_6_4_atom_V_zero`, `BinaryTwoUp.theorem_6_4_atom_V_pos`: **Theorem 6.3**
+  explicit spectra of `V(k, 0)` and `V(k, j)` (`j > 0`) for `k ≥ 0`.
+* `BinaryTwoUp.theorem_6_5_atom_W`, `BinaryTwoUp.theorem_6_5_fifth_term_origin`: **Theorem 6.4**
+  explicit spectrum of `W(k, j)` and the recursive fifth-term index origin in
   `X(k + 2)`, `V(k - 2, j / 2)`, or `W(k - 2, j / 2)`.
-* `BinaryTwoUp.logb_twoPowPair_bounds`, `BinaryTwoUp.atom_X_sixth_term_log_ratio`: base-`2`
-  logarithmic bounds explaining the `1/3`, `2/3`, and `1/6` log-linear lines of Section 6.5
-  (`\label{SecGraph}`).
+* `BinaryTwoUp.logb_twoPowPair_bounds`, `BinaryTwoUp.atom_X_sixth_term_log_ratio`,
+  `BinaryTwoUp.atom_U_log_slope_bounds`: base-`2` logarithmic bounds explaining the `1/3`,
+  `2/3`, and `1/6` log-linear lines of Section 6.5.
 
 ## Source correspondence
 
-* Section 6.1 (`\label{SecUSpectra}`, Theorem 6.1 `\label{ThU}`) — `theorem_6_2_atom_U`
-* Section 6.2 (`\label{SecXSpectra}`, Theorem 6.2 `\label{ThX}`) — `theorem_6_3_atom_X`
-* Section 6.3 (`\label{SecVSpectra}`, Theorem 6.3 `\label{ThV}`) — `theorem_6_4_atom_V_zero`,
+* Section 6.1 (Theorem 6.1) — `theorem_6_2_atom_U`
+* Section 6.2 (Theorem 6.2) — `theorem_6_3_atom_X`
+* Section 6.3 (Theorem 6.3) — `theorem_6_4_atom_V_zero`,
   `theorem_6_4_atom_V_pos`
-* Section 6.4 (`\label{SecWSpectra}`, Theorem 6.4 `\label{ThW}`) — `theorem_6_5_atom_W`,
+* Section 6.4 (Theorem 6.4) — `theorem_6_5_atom_W`,
   `theorem_6_5_fifth_term_origin`
-* Section 6.5 (`\label{SecGraph}`) — `logb_twoPowPair_bounds`, `atom_X_sixth_term_log_ratio`
+* Section 6.5 — `logb_twoPowPair_bounds`, `atom_X_sixth_term_log_ratio`,
+  `atom_U_log_slope_bounds`
 -/
 
 public section
@@ -94,9 +94,9 @@ private theorem matchesAtomWordAt_rep_vw_xu :
     · simpa [show s + 12 + 12 * m = s + 12 * (m + 1) by omega] using hx
     · simpa [show s + 12 + 12 * m + 8 = s + 12 * (m + 1) + 8 by omega] using hu
 
-/-! ### Theorem 6.1 (`\label{ThU}`): Atoms of type `U` -/
+/-! ### Theorem 6.1: Atoms of type `U` -/
 
-/-- **Theorem 6.1 (`\label{ThU}`, repaired)**: for every `k ≥ 1`, the atom `U(k)` consists of the
+/-- **Theorem 6.1 (repaired)**: for every `k ≥ 1`, the atom `U(k)` consists of the
 four terms `a(n)` through `a(n + 3)` where `n = 12 * μ(k + 1) - 3`, with
 - `a(n) = 2 ^ r + 2 ^ s` where `r = 2 * μ(k + 1) - 1` (`1 ≤ k ≤ 3`) or `r = 4 * μ(k + 1) - 1`
   (`k ≥ 4`), and `s = 7` (`k = 1`), `s = 11` (`k ≥ 2` even), or `s = 15` (`k ≥ 3` odd);
@@ -313,7 +313,7 @@ theorem theorem_6_2_atom_U {k : ℕ} (hk : 1 ≤ k) :
       · simpa [show blockRStart B + 12 * 2 ^ (B - 1) + 12 * (2 ^ (B - 1) - 1) + 8 + 4 =
           blockRStart B + 12 * 2 ^ (B - 1) + 12 * (2 ^ (B - 1) - 1) + 12 by omega] using hnext
 
-/-- **Source Erratum Counterexample 1 (Theorem 6.1 `\label{ThU}`, `k = 1`, `arXiv:2209.04108v1`)**:
+/-- **Source Erratum Counterexample 1 (Theorem 6.1, `k = 1`, `arXiv:2209.04108v1`)**:
 at `k = 1` (`n = 12 * muSeq 2 - 3 = 21`), the unamended Theorem 6.1 formulas give
 `a(21) = 2 ^ (2 * muSeq 2 - 1) + 2 ^ 15 = 32776`, `a(23) = a(22) + 1 = 32769`,
 `a(24) = a(22) + 2 = 32770`, and `a(25) = 2 ^ (2 * muSeq 4 - 1) + 2 ^ (2 * muSeq 4 + 1) = 640`,
@@ -335,7 +335,7 @@ theorem erratum_thU_counterexample_k1 :
   rw [h21, h22, h23, h24, h25]
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **Source Erratum Counterexample 2 (Theorem 6.1 `\label{ThU}`, `k = 4`, `arXiv:2209.04108v1`)**:
+/-- **Source Erratum Counterexample 2 (Theorem 6.1, `k = 4`, `arXiv:2209.04108v1`)**:
 at `k = 4` (`n = 12 * muSeq 5 - 3 = 69`), the unamended formula `r = 2 * muSeq (k + 1) - 1 = 11`
 would yield `2 ^ 11 + 2 ^ 11 = 4096`, whereas `binaryTwoUp 69 = 2 ^ 23 + 2 ^ 11`
 (`r = 4 * muSeq 5 - 1 = 23`). -/
@@ -361,9 +361,9 @@ theorem erratum_thU_counterexample_k4 :
     show 2 ^ 11 + 2 ^ 11 = 2 ^ 12 by ring, Nat.popcount_two_pow] at hpop
   omega
 
-/-! ### Theorem 6.2 (`\label{ThX}`): Atoms of type `X` -/
+/-! ### Theorem 6.2: Atoms of type `X` -/
 
-/-- **Theorem 6.2 (`\label{ThX}`, repaired)**: for every `k ≥ 10`, the atom `X(k)` consists of
+/-- **Theorem 6.2 (repaired)**: for every `k ≥ 10`, the atom `X(k)` consists of
 the eight terms `a(n)` through `a(n + 7)` where `n = 12 * μ(k + 1) - 11` and `x = μ(k - 1) - 1`:
 - `a(n) = 2 ^ (4 * x + 2) + 2 ^ (8 * x + 5)`
 - `a(n + 1) = 2 ^ (16 * x + 10)`
@@ -439,7 +439,7 @@ theorem theorem_6_3_atom_X {k : ℕ} (hk : 10 ≤ k) :
     · rw [ha6, twoPowPair_def, ht', hu']
     · rw [ha8, twoPowPair_def, hv', hw']
 
-/-- **Source Erratum Counterexample (Theorem 6.2 `\label{ThX}`, `k = 10`, `arXiv:2209.04108v1`)**:
+/-- **Source Erratum Counterexample (Theorem 6.2, `k = 10`, `arXiv:2209.04108v1`)**:
 at `k = 10` (`n = 565`, `x = 23`), the unamended Theorem 6.2 formulas state
 `a(n + 5) = 2 ^ (16 * x + 14) = 2 ^ 382` and `a(n + 7) = 2 ^ (16 * x + 15) = 2 ^ 383`,
 whereas `binaryTwoUp 570 = 2 ^ 381` (`16 * x + 13`) and `binaryTwoUp 572 = 2 ^ 382`
@@ -473,9 +473,9 @@ theorem erratum_thX_counterexample :
     rw [Nat.log_pow (by decide : 1 < 2), Nat.log_pow (by decide : 1 < 2)] at hlog
     omega
 
-/-! ### Theorem 6.3 (`\label{ThV}`): Atoms of type `V` -/
+/-! ### Theorem 6.3: Atoms of type `V` -/
 
-/-- **Theorem 6.3 (`\label{ThV}`, case `j = 0`)**: for every `k ≥ 0`, the atom `V(k, 0)` consists
+/-- **Theorem 6.3 (case `j = 0`)**: for every `k ≥ 0`, the atom `V(k, 0)` consists
 of the six terms `a(n)` through `a(n + 5)` where `n = 12 * μ(k + 4) + 1` and `x = 2 * μ(k + 4)`:
 - `a(n) = 2 ^ (2 * x) + 2 ^ (2 * x + 1)`
 - `a(n + 1) = 2 ^ (4 * x + 2)`, `a(n + 2) = 2 ^ (4 * x + 3)`, `a(n + 3) = 2 ^ (4 * x + 4)`
@@ -542,7 +542,7 @@ theorem theorem_6_4_atom_V_zero (k : ℕ) :
     · rw [ha5, ← hk_eq]; congr 1; ring
     · rw [ha6, twoPowPair_def, ← hk_eq]; congr 1; ring
 
-/-- **Theorem 6.3 (`\label{ThV}`, case `j > 0`)**: for every `k ≥ 0` and
+/-- **Theorem 6.3 (case `j > 0`)**: for every `k ≥ 0` and
 `1 ≤ j ≤ 2 ^ (k / 2 + 1) - 2`, the atom `V(k, j)` consists of the six terms `a(n)` through
 `a(n + 5)` where `n = 12 * μ(k + 4) + 12 * j + 1` and `x = μ(k + 4) + j`:
 - `a(n) = 2 ^ (2 * x) + 2 ^ (4 * x + 1)`
@@ -617,7 +617,7 @@ theorem theorem_6_4_atom_V_pos {k j : ℕ} (hj1 : 1 ≤ j) (hj2 : j ≤ 2 ^ (k /
         show 2 * muSeq (k + 4) + 2 * j + 1 = 2 * (muSeq (k + 4) + j) + 1 by omega,
         show 4 * muSeq (k + 4) + 4 * j + 3 = 4 * (muSeq (k + 4) + j) + 3 by omega]
 
-/-! ### Theorem 6.4 (`\label{ThW}`): Atoms of type `W` and fifth-term recursion -/
+/-! ### Theorem 6.4: Atoms of type `W` and fifth-term recursion -/
 
 private theorem muSeq_two : muSeq 2 = 2 := by
   simpa using muSeq_two_mul (k := 1) (by decide)
@@ -1234,7 +1234,7 @@ private theorem theorem_6_5_atom_W_odd {k j : ℕ} (hkodd : k % 2 = 1)
   · simpa [show blockRStart B + 12 * 2 ^ (B - 1) + 12 * j + 6 + 6 =
       blockRStart B + 12 * 2 ^ (B - 1) + 12 * j + 12 by omega] using hnext6
 
-/-- **Theorem 6.4 (`\label{ThW}`)**: for every `k ≥ 0` and `0 ≤ j ≤ 2 ^ (k / 2 + 1) - 2`, the
+/-- **Theorem 6.4**: for every `k ≥ 0` and `0 ≤ j ≤ 2 ^ (k / 2 + 1) - 2`, the
 atom `W(k, j)` consists of the six terms `a(n)` through `a(n + 5)` where
 `n = 12 * μ(k + 4) + 12 * j + 7`. Setting `m = (n + 3) / 2` and `x = 2 * μ(k + 4) + 2 * j + 2`,
 the earlier term `a(m)` has weight `2`, `a(m) = 2 ^ x + 2 ^ y` with `y < x`, and:
@@ -1264,9 +1264,9 @@ theorem theorem_6_5_atom_W {k j : ℕ} (hj : j ≤ 2 ^ (k / 2 + 1) - 2) :
 termination_by k
 decreasing_by omega
 
-/-! ### Section 6.5 (`\label{SecGraph}`): Base-`2` log-linear slope bounds -/
+/-! ### Section 6.5: Base-`2` log-linear slope bounds -/
 
-/-- **Logarithmic bracket for weight-`2` terms (Section 6.5 `\label{SecGraph}`)**: whenever
+/-- **Logarithmic bracket for weight-`2` terms (Section 6.5)**: whenever
 `a < b`, `b ≤ log₂(2 ^ a + 2 ^ b) < b + 1`. -/
 theorem logb_twoPowPair_bounds {a b : ℕ} (hab : a < b) :
     (b : ℝ) ≤ Real.logb 2 (twoPowPair a b) ∧ Real.logb 2 (twoPowPair a b) < (b : ℝ) + 1 := by
@@ -1286,25 +1286,117 @@ theorem logb_twoPowPair_bounds {a b : ℕ} (hab : a < b) :
     rw [hcast, Real.rpow_natCast]
     simpa using hreal
 
-/-- **Section 6.5 (`\label{SecGraph}`) Exceptional `1/6`-Slope Line in `X(k)`**: for `k ≥ 10`,
-at `n = 12 * μ(k + 1) - 11` and `x = μ(k - 1) - 1`, the fifth term `a(n + 4)` of `X(k)` satisfies
-`8 * x + 6 ≤ log₂ a(n + 4) < 8 * x + 7` (giving asymptotic ratio `(8 * x) / (48 * x) = 1 / 6`),
-while the second term `a(n + 1)` satisfies `log₂ a(n + 1) = 16 * x + 10` (ratio `1 / 3`). -/
+/-- **Section 6.5 Exceptional `1/6`-Slope Line in `X(k)`**: for `k ≥ 10`,
+at `n = 12 * μ(k + 1) - 11 = 24 * x + 13` (`x = μ(k - 1) - 1`), the seventh term `a(n + 6)`
+(`n + 6 = 24 * x + 19`) of `X(k)` lies on the exceptional `1/6`-slope line, satisfying
+`4 * x + 3 ≤ log₂ a(n + 6) < 4 * x + 4` (giving asymptotic slope `(4 * x) / (24 * x) = 1 / 6`),
+while the fifth term `a(n + 4)` (`n + 4 = 24 * x + 17`) satisfies
+`8 * x + 6 ≤ log₂ a(n + 4) < 8 * x + 7` (slope `1 / 3`) and the second term `a(n + 1)`
+(`n + 1 = 24 * x + 14`) satisfies `log₂ a(n + 1) = 16 * x + 10` (slope `2 / 3`). -/
 theorem atom_X_sixth_term_log_ratio {k : ℕ} (hk : 10 ≤ k) :
     let n := 12 * muSeq (k + 1) - 11
     let x := muSeq (k - 1) - 1
-    ((8 * x + 6 : ℕ) : ℝ) ≤ Real.logb 2 (binaryTwoUp (n + 4)) ∧
+    n = 24 * x + 13 ∧
+      ((4 * x + 3 : ℕ) : ℝ) ≤ Real.logb 2 (binaryTwoUp (n + 6)) ∧
+      Real.logb 2 (binaryTwoUp (n + 6)) < ((4 * x + 3 : ℕ) : ℝ) + 1 ∧
+      ((8 * x + 6 : ℕ) : ℝ) ≤ Real.logb 2 (binaryTwoUp (n + 4)) ∧
       Real.logb 2 (binaryTwoUp (n + 4)) < ((8 * x + 6 : ℕ) : ℝ) + 1 ∧
       Real.logb 2 (binaryTwoUp (n + 1)) = ((16 * x + 10 : ℕ) : ℝ) := by
   dsimp only
-  obtain ⟨_, _, ha1, _, _, ha4, _, _, _, _⟩ := theorem_6_3_atom_X hk
-  have hb := logb_twoPowPair_bounds (by omega : muSeq (k - 1) - 1 < 8 * (muSeq (k - 1) - 1) + 6)
-  rw [twoPowPair_def] at hb
-  refine ⟨ha4 ▸ hb.1, ha4 ▸ hb.2, ?_⟩
+  have hmu_eq : muSeq (k + 1) = 2 * muSeq (k - 1) := by
+    rw [show k + 1 = (k - 1) + 2 by omega]
+    exact muSeq_add_two (by omega)
+  have hmu_pos : 1 ≤ muSeq (k - 1) := muSeq_pos (k - 1)
+  have hn_eq : 12 * muSeq (k + 1) - 11 = 24 * (muSeq (k - 1) - 1) + 13 := by
+    rw [hmu_eq]; omega
+  obtain ⟨_, _, ha1, _, _, ha4, _, ha6, _, _⟩ := theorem_6_3_atom_X hk
+  have hb6 := logb_twoPowPair_bounds
+    (by omega : 2 * (muSeq (k - 1) - 1) + 1 < 4 * (muSeq (k - 1) - 1) + 3)
+  have hb4 := logb_twoPowPair_bounds
+    (by omega : muSeq (k - 1) - 1 < 8 * (muSeq (k - 1) - 1) + 6)
+  rw [twoPowPair_def] at hb6 hb4
+  refine ⟨hn_eq, ha6 ▸ hb6.1, ha6 ▸ hb6.2, ha4 ▸ hb4.1, ha4 ▸ hb4.2, ?_⟩
   rw [ha1]
   have hcast : ((2 ^ (16 * (muSeq (k - 1) - 1) + 10) : ℕ) : ℝ) =
       (2 : ℝ) ^ (16 * (muSeq (k - 1) - 1) + 10) := by norm_num
   rw [hcast, Real.logb_pow]
   norm_num
+
+/-- **Section 6.5 Log-Plot Slopes for `U(k)`**: as a consequence of the
+amended Theorem 6.1 exponent `r = 4 * μ(k + 1) - 1` (`k ≥ 4`), for every `k ≥ 1` at
+`n = 12 * μ(k + 1) - 3`, all four terms of `U(k)` lie on the `1/3` and `2/3` lines
+(`n / 3 ≤ log₂ a(n) < n / 3 + 1` and `log₂ a(n + i) = (2 * (n + i) + i) / 3` for `i = 1, 2, 3`),
+with no term on `n / 6`. -/
+theorem atom_U_log_slope_bounds {k : ℕ} (hk : 1 ≤ k) :
+    let n := 12 * muSeq (k + 1) - 3
+    (n : ℝ) / 3 ≤ Real.logb 2 (binaryTwoUp n) ∧
+      Real.logb 2 (binaryTwoUp n) < (n : ℝ) / 3 + 1 ∧
+      Real.logb 2 (binaryTwoUp (n + 1)) = (2 * ((n + 1 : ℕ) : ℝ) + 1) / 3 ∧
+      Real.logb 2 (binaryTwoUp (n + 2)) = (2 * ((n + 2 : ℕ) : ℝ) + 2) / 3 ∧
+      Real.logb 2 (binaryTwoUp (n + 3)) = (2 * ((n + 3 : ℕ) : ℝ) + 3) / 3 := by
+  dsimp only
+  obtain ⟨_, ha0, ha1, ha2, ha3, _⟩ := theorem_6_2_atom_U hk
+  set m := muSeq (k + 1)
+  have hm_pos : 1 ≤ m := muSeq_pos (k + 1)
+  have hpow_bound : ∀ e, ((2 ^ e : ℕ) : ℝ) = (2 : ℝ) ^ e := fun _ ↦ by norm_num
+  have ha0_bounds : ((4 * m - 1 : ℕ) : ℝ) ≤ Real.logb 2 (binaryTwoUp (12 * m - 3)) ∧
+      Real.logb 2 (binaryTwoUp (12 * m - 3)) < ((4 * m - 1 : ℕ) : ℝ) + 1 := by
+    rw [ha0]
+    by_cases hk1 : k = 1
+    · subst hk1
+      have hm2 : m = 2 := by simp [m, muSeq_initial_values]
+      rw [hm2]
+      simpa [twoPowPair_def, add_comm] using logb_twoPowPair_bounds (by decide : 3 < 7)
+    · by_cases hk2 : k = 2
+      · subst hk2
+        have hm3 : m = 3 := by simp [m, muSeq_initial_values]
+        rw [hm3]
+        simpa [twoPowPair_def, add_comm] using logb_twoPowPair_bounds (by decide : 5 < 11)
+      · by_cases hk3 : k = 3
+        · subst hk3
+          have hm4 : m = 4 := by simp [m, muSeq_initial_values]
+          rw [hm4]
+          simpa [twoPowPair_def, add_comm] using logb_twoPowPair_bounds (by decide : 7 < 15)
+        · have hk4 : 4 ≤ k := by omega
+          have hm6 : 6 ≤ m := by
+            have h5 : muSeq 5 = 6 := by simp [muSeq_initial_values]
+            have hle : muSeq 5 ≤ muSeq (k + 1) :=
+              strictMonoOn_muSeq.monotoneOn (by simp) (by simp) (by omega)
+            omega
+          simp only [show ¬(k ≤ 3) by omega, ↓reduceIte]
+          have hs_lt : (if k = 1 then 7 else if k % 2 = 0 then 11 else 15) < 4 * m - 1 := by
+            split_ifs <;> omega
+          simpa [twoPowPair_def, add_comm] using logb_twoPowPair_bounds hs_lt
+  have hcast_n : (((12 * m - 3 : ℕ) : ℝ) / 3) = ((4 * m - 1 : ℕ) : ℝ) := by
+    have hnat : 12 * m - 3 = 3 * (4 * m - 1) := by omega
+    rw [hnat]
+    push_cast
+    ring
+  have hlog1 : Real.logb 2 (binaryTwoUp (12 * m - 3 + 1)) = ((8 * m - 1 : ℕ) : ℝ) := by
+    rw [ha1, hpow_bound, Real.logb_pow]; norm_num
+  have hlog2 : Real.logb 2 (binaryTwoUp (12 * m - 3 + 2)) = ((8 * m - 1 + 1 : ℕ) : ℝ) := by
+    rw [ha2, hpow_bound, Real.logb_pow]; norm_num
+  have hlog3 : Real.logb 2 (binaryTwoUp (12 * m - 3 + 3)) = ((8 * m - 1 + 2 : ℕ) : ℝ) := by
+    rw [ha3, hpow_bound, Real.logb_pow]; norm_num
+  refine ⟨hcast_n ▸ ha0_bounds.1, hcast_n ▸ ha0_bounds.2, ?_, ?_, ?_⟩
+  · rw [hlog1]
+    have h1 : (12 * m - 3 + 1 : ℕ) = 12 * m - 2 := by omega
+    have h2 : (8 * m - 1 : ℕ) = 8 * m - 1 := rfl
+    rw [h1]
+    have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm_pos
+    rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
+    push_cast
+    linarith
+  · rw [hlog2]
+    have h1 : (12 * m - 3 + 2 : ℕ) = 12 * m - 1 := by omega
+    rw [h1, show 8 * m - 1 + 1 = 8 * m by omega]
+    rw [Nat.cast_sub (by omega)]
+    push_cast
+    ring
+  · rw [hlog3]
+    have h1 : (12 * m - 3 + 3 : ℕ) = 12 * m := by omega
+    rw [h1, show 8 * m - 1 + 2 = 8 * m + 1 by omega]
+    push_cast
+    ring
 
 end Papers.arxiv_2209_04108.BinaryTwoUp

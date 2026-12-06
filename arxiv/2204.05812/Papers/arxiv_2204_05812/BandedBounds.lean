@@ -103,9 +103,21 @@ Corresponds to Section 3 of `arXiv:2204.05812v1`:
   `Papers.arxiv_2204_05812.ex1D3`,
   `Papers.arxiv_2204_05812.ex1_upper_bound`,
   `Papers.arxiv_2204_05812.ex1_d2_lt_d1`, `Papers.arxiv_2204_05812.ex1_d1_lt_d2`.
+
+## Formalization Notes
+
+- Remark 1 (`posDef_of_symbol_nonneg_of_isolated_zeros`) explicitly records symbol
+  nonnegativity on `(-π, π)` from Proposition 3.1 (`paperfinal.tex:309, 313-316`).
+- Remark 2 (`smul_one_posSemidef_iff`), Eq. (8) (`bandedToeplitzSymPart_psdDist_bounds`,
+  `bandedToeplitz_psdDist_eq_norm_of_eigenvalues_nonpos`), and Theorem 3.3
+  (`bandedToeplitz_psdDist_sq_upper_of_pos`, `bandedToeplitz_psdDist_sq_upper_of_nonpos`)
+  explicitly include the standing dimension/bandwidth guards `1 ≤ n` and `k ≤ n`
+  (`k ≤ ⌊n / 2⌋` at `paperfinal.tex:137-138`) to prevent `0 × 0` vacuity and
+  natural-number subtraction underflow. The prose `O(k)` flop-count remark in Theorem 3.3
+  (`paperfinal.tex:419-420`) is noted in `README.md`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -237,7 +249,7 @@ end SymbolAndSzego
 section ShiftAndBhatia
 
 /-- Nonnegative diagonal shift `γ = max 0 (∑ |σ_j + τ_j| - δ)`. -/
-def shiftGamma {k : ℕ} (σ τ : Fin k → ℝ) (δ : ℝ) : ℝ :=
+@[expose] def shiftGamma {k : ℕ} (σ τ : Fin k → ℝ) (δ : ℝ) : ℝ :=
   max 0 ((∑ j : Fin k, |σ j + τ j|) - δ)
 
 theorem shiftGamma_def {k : ℕ} (σ τ : Fin k → ℝ) (δ : ℝ) :
@@ -247,7 +259,7 @@ theorem shiftGamma_nonneg {k : ℕ} (σ τ : Fin k → ℝ) (δ : ℝ) : 0 ≤ s
   le_max_left 0 _
 
 /-- Cheap symmetric PSD banded Toeplitz approximation `T̃_{(k)}^+ = T_{1,(k)}^* + γ I`. -/
-def approxPsdBandedToeplitz (n k : ℕ) (σ : Fin k → ℝ) (δ : ℝ) (τ : Fin k → ℝ) :
+@[expose] def approxPsdBandedToeplitz (n k : ℕ) (σ : Fin k → ℝ) (δ : ℝ) (τ : Fin k → ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   bandedToeplitzSymPart n k σ δ τ + shiftGamma σ τ δ • (1 : Matrix (Fin n) (Fin n) ℝ)
 
@@ -614,7 +626,7 @@ end BoundsAndTheorem34
 section Example2
 
 /-- Sub/superdiagonal parameter vector `[0.05, p]` of `T_{(2)}(p)`. -/
-def ex1Param (p : ℝ) : Fin 2 → ℝ := fun j ↦ if j.1 = 0 then 1 / 20 else p
+@[expose] def ex1Param (p : ℝ) : Fin 2 → ℝ := fun j ↦ if j.1 = 0 then 1 / 20 else p
 
 theorem ex1Param_def (p : ℝ) :
     ex1Param p = fun j : Fin 2 ↦ if j.1 = 0 then 1 / 20 else p := rfl

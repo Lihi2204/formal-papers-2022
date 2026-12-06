@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -37,16 +37,16 @@ equations* (`arXiv:2201.11099v2`, `Radial_EP_5.tex`, Section 3, lines 464–578)
 * `charRadiusCurve`, `characteristic_curve_exists`, `polarSol_eq_charTraj_along_char`:
   integration and uniqueness of radial characteristics `r' = F(t, r) r`.
 * `charFlowDeriv`, `charVarP1`, `charVarP2`, `charVarQ`, `polarSol_radon_jacobian_eq`:
-  variational Jacobian `q = r_0⁻¹ ∂_{r₀} r(t, r₀)` solving `\eqref{matr}` and the exact density
+  variational Jacobian `q = r_0⁻¹ ∂_{r₀} r(t, r₀)` solving Eq. (24) and the exact density
   ratio formula along characteristics.
 * `polarSol_uv_hasDerivWithinAt`, `polarSol_div_hasDerivWithinAt`: characteristic Riccati-coupled
-  ODEs `\eqref{uv}` and `\eqref{lamD}`.
+  ODEs (21) and (20).
 
 ## Source correspondence
 
 Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Section 2 characteristic equation
-`\eqref{char}` (lines 301–311) and Section 3 derivative equations (`\eqref{DJ}`, `\eqref{2J}`,
-`\eqref{lamD}`, `\eqref{uv}`, lines 464–543).
+Eq. (10) (lines 301–311) and Section 3 derivative equations (Eqs. (18), (19), (20), (21),
+lines 464–543).
 
 ## Formalization Notes
 

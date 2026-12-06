@@ -38,24 +38,24 @@ $H$ is $C_{2r+1}$-free:
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.07525».distSphere`, `Papers.«arxiv-2206.07525».distBall`:
+- `Papers.arxiv_2206_07525.distSphere`, `Papers.arxiv_2206_07525.distBall`:
   Extended-distance spheres $N_s(v)$ and balls $N_{\le r}(v)$ defined via `SimpleGraph.edist`.
-- `Papers.«arxiv-2206.07525».colorable_of_forall_finset_induce`:
+- `Papers.arxiv_2206_07525.colorable_of_forall_finset_induce`:
   De Bruijn--Erdős compactness principle for $c$-colorability on arbitrary vertex types.
-- `Papers.«arxiv-2206.07525».IsKDegenerate`,
-  `Papers.«arxiv-2206.07525».IsKDegenerate.colorable`:
+- `Papers.arxiv_2206_07525.IsKDegenerate`,
+  `Papers.arxiv_2206_07525.IsKDegenerate.colorable`:
   Subgraph $k$-degeneracy via `Set.encard` on `SimpleGraph.Subgraph` and its $(k + 1)$-coloring
   consequence on arbitrary vertex types.
-- `Papers.«arxiv-2206.07525».exists_encard_neighborSet_lt_of_subset_distSphere`,
-  `Papers.«arxiv-2206.07525».minDegree_lt_two_mul_of_subset_distSphere`:
+- `Papers.arxiv_2206_07525.exists_encard_neighborSet_lt_of_subset_distSphere`,
+  `Papers.arxiv_2206_07525.minDegree_lt_two_mul_of_subset_distSphere`:
   Parent-iteration degree bound on connected nonempty subgraphs inside $N_s(v)$ ($s \le r$).
-- `Papers.«arxiv-2206.07525».isKDegenerate_induce_distSphere`,
-  `Papers.«arxiv-2206.07525».colorable_induce_distSphere`:
+- `Papers.arxiv_2206_07525.isKDegenerate_induce_distSphere`,
+  `Papers.arxiv_2206_07525.colorable_induce_distSphere`:
   $(2r - 1)$-degeneracy and $(2r)$-colorability of induced distance spheres $H[N_s(v)]$ ($s \le r$).
-- `Papers.«arxiv-2206.07525».colorable_four_mul_of_cycleFree_of_edist_le`,
-  `Papers.«arxiv-2206.07525».chromaticNumber_le_four_mul_of_cycleFree_of_edist_le`,
-  `Papers.«arxiv-2206.07525».colorable_induce_distBall`,
-  `Papers.«arxiv-2206.07525».chromaticNumber_induce_distBall_le`:
+- `Papers.arxiv_2206_07525.colorable_four_mul_of_cycleFree_of_edist_le`,
+  `Papers.arxiv_2206_07525.chromaticNumber_le_four_mul_of_cycleFree_of_edist_le`,
+  `Papers.arxiv_2206_07525.colorable_induce_distBall`,
+  `Papers.arxiv_2206_07525.chromaticNumber_induce_distBall_le`:
   $(4r)$-colorability and chromatic number bound $\chi(H) \le 4r$ for $C_{2r+1}$-free graphs of
   radius at most $r$ around $v$, and $(4r)$-colorability of induced balls $H[N_{\le r}(v)]$.
 
@@ -72,18 +72,18 @@ Section 4.2 (lines 670--722):
   `IsKDegenerate`, `isKDegenerate_def`, `isKDegenerate_iff`, `IsKDegenerate.mono`,
   `IsKDegenerate.isSubgraphDegenerate`, `isKDegenerate_iff_isSubgraphDegenerate`,
   `colorable_of_forall_finset_induce`, `IsKDegenerate.colorable`.
-- Minimum degree bound for connected subgraphs inside $N_s(v)$ (`lem:degenerate-N`,
+- Minimum degree bound for connected subgraphs inside $N_s(v)$ (Lemma 4.11,
   `main.tex` lines 683--713):
   `exists_encard_neighborSet_lt_of_subset_distSphere`,
   `minDegree_lt_two_mul_of_subset_distSphere`,
   `isKDegenerate_induce_distSphere`, `colorable_induce_distSphere`.
-- Bounded-radius chromatic number bound (`keylem3`, `main.tex` lines 517--519, 534, 717--721):
+- Bounded-radius chromatic number bound (Lemma 4.2, `main.tex` lines 517--519, 534, 717--721):
   `colorable_four_mul_of_cycleFree_of_edist_le`,
   `chromaticNumber_le_four_mul_of_cycleFree_of_edist_le`,
   `colorable_induce_distBall`, `chromaticNumber_induce_distBall_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_07525
 
@@ -95,7 +95,7 @@ variable {W : Type*}
 
 /-- The distance sphere $N_s(v)$ in a simple graph `H`: the set of vertices at extended graph
 distance exactly `s` from `v`. Using `SimpleGraph.edist` avoids unreachable-vertex junk values. -/
-def distSphere (H : SimpleGraph W) (v : W) (s : ℕ) : Set W :=
+@[expose] def distSphere (H : SimpleGraph W) (v : W) (s : ℕ) : Set W :=
   {w : W | H.edist v w = (s : ℕ∞)}
 
 /-- Definitional expansion of `distSphere`. -/
@@ -109,7 +109,7 @@ theorem mem_distSphere_iff {H : SimpleGraph W} {v w : W} {s : ℕ} :
 
 /-- The closed distance ball $N_{\le r}(v)$ in a simple graph `H`: the set of vertices at extended
 graph distance at most `r` from `v`. -/
-def distBall (H : SimpleGraph W) (v : W) (r : ℕ) : Set W :=
+@[expose] def distBall (H : SimpleGraph W) (v : W) (r : ℕ) : Set W :=
   {w : W | H.edist v w ≤ (r : ℕ∞)}
 
 /-- Definitional expansion of `distBall`. -/
@@ -287,7 +287,7 @@ theorem colorable_of_forall_finset_induce {G : SimpleGraph W} {c : ℕ}
 /-- A simple graph `G` is *$k$-degenerate* if every nonempty subgraph `J` of `G` contains a vertex
 whose degree in `J` (measured by `Set.encard` to handle finite and infinite graphs uniformly) is at
 most `k`. -/
-def IsKDegenerate (G : SimpleGraph W) (k : ℕ) : Prop :=
+@[expose] def IsKDegenerate (G : SimpleGraph W) (k : ℕ) : Prop :=
   ∀ J : G.Subgraph, J.verts.Nonempty → ∃ w ∈ J.verts, (J.neighborSet w).encard ≤ (k : ℕ∞)
 
 /-- Definitional expansion of `IsKDegenerate`. -/

@@ -21,24 +21,33 @@ import Papers.arxiv_2209_02873.ConstantCoeffSpectrum
 import Papers.arxiv_2209_02873.ConstantCoeffStability
 import Papers.arxiv_2209_02873.SchemeMatrixEquiv
 import Papers.arxiv_2209_02873.StepNormBounds
+import Papers.arxiv_2209_02873.SymmConditioning
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.LinearAlgebra.Eigenspace.Matrix
 
 /-!
-# Condition Number Bounds for `I + W` and Congruence Repair
+# Condition Number Bounds for `I + W` and Symmetrization Repair
 
 Formalization of Theorem 14 and Remark 15 (Section 4,
 lines 974–984) of `arXiv:2209.02873v1`:
 
-1. **Symmetric-part congruence repair**: `W + Wᵀ = X⁻¹ * (Y * Xᵀ + X * Yᵀ) * (X⁻¹)ᵀ`. Whenever
+1. **Symmetric-part congruence bound**: `W + Wᵀ = X⁻¹ * (Y * Xᵀ + X * Yᵀ) * (X⁻¹)ᵀ`. Whenever
    `IsUnit X` and `(Y * Xᵀ + X * Yᵀ).PosDef`, every complex eigenvalue `μ` of `W = X⁻¹ * Y` has
    positive real part, `1 + W` is invertible with `‖(1 + W)⁻¹‖ < 1`, and
-   `(1 + W).l2CondNumber ≤ 1 + ‖W‖` (`l2CondNumber_one_add_le_of_posDef_symmPart`), yielding
-   the `O(dv / dz²)` bound `exists_stepBound_l2CondNumber_one_add_le` for sufficiently small `dz`.
-2. **Non-normal counterexamples**: compiling counterexamples for
+   `(1 + W).l2CondNumber ≤ 1 + ‖W‖` (`l2CondNumber_one_add_le_of_posDef_symmPart`, and
+   `l2CondNumber_one_add_compactMatWTilde_le_of_posDef_symmPart` for Crank–Nicolson).
+2. **Unconditional asymptotic `1 + O(dv / dz²)` condition number**: for every
+   `P : CompactConvDiffPDE`, without any extra `(Y * Xᵀ + X * Yᵀ).PosDef` hypothesis, discrete
+   Sturm–Liouville integrating-factor symmetrization yields `dz₀ > 0` and `C > 0` such that for all
+   `N ≥ 2` with `P.dz N ≤ dz₀` and all `dv > 0`, `X` is invertible, every eigenvalue of `W` has
+   positive real part, `(1 + W).l2CondNumber ≤ 1 + C * (dv / (P.dz N) ^ 2)`, and
+   `(1 + W̃).l2CondNumber ≤ 1 + (C / 2) * (dv / (P.dz N) ^ 2)`
+   (`exists_stepBound_l2CondNumber_one_add_le`).
+3. **Non-normal counterexamples**: compiling counterexamples for
    both variable coefficients (`dz = 1`, `|dz * γᵢ| ≤ 1`) and constant coefficients (`dz = 28`,
    `N = 3`, `dv = 1 / 1000`) in which every eigenvalue of `W` has strictly positive real part yet
-   `1 < ‖(1 + W)⁻¹‖` (and `1 + ‖W‖ < (1 + W).l2CondNumber`).
+   `1 < ‖(1 + W)⁻¹‖` and `1 + ‖W‖ < (1 + W).l2CondNumber`, refuting the intermediate step in the
+   proof of Theorem 14 (`revision_1.tex:977-979`).
 
 ## Main declarations (in `Papers.arxiv_2209_02873`)
 
@@ -54,17 +63,21 @@ lines 974–984) of `arXiv:2209.02873v1`:
 ## Source correspondence
 
 * `revision_1.tex` (`arXiv:2209.02873v1`), Section 4:
-  - Theorem 14 -> `l2CondNumber_one_add_le_of_posDef_symmPart`,
-    `exists_stepBound_l2CondNumber_one_add_le`,
+  - Theorem 14 (lines 974–979) -> `exists_stepBound_l2CondNumber_one_add_le`,
+    `l2CondNumber_one_add_le_of_posDef_symmPart`,
     `theo_condition_num_variable_counterexample`, `theo_condition_num_constCoeff_counterexample`
-  - Remark 15 (line 981) -> `l2CondNumber_one_add_compactMatWTilde_le_of_posDef_symmPart`
+  - Remark 15 (lines 981–983) -> `l2CondNumber_one_add_compactMatWTilde_le_of_posDef_symmPart`,
+    `exists_stepBound_l2CondNumber_one_add_le`
 
 ## Formalization Notes
 
-* Line 975 (Theorem 14) claims positive eigenvalue real parts of `W`
+* The proof of Theorem 14 (`revision_1.tex:977-979`) claims positive eigenvalue real parts of `W`
   imply `‖(I + W)⁻¹‖ < 1` and `κ(I + W) ≤ 1 + ‖W‖`, which fails for non-normal `W`
-  (`theo_condition_num_variable_counterexample`, `theo_condition_num_constCoeff_counterexample`);
-  the symmetric-part coercivity hypothesis `(Y * Xᵀ + X * Yᵀ).PosDef` repairs both bounds.
+  (`theo_condition_num_variable_counterexample`, `theo_condition_num_constCoeff_counterexample`).
+  Under `(Y * Xᵀ + X * Yᵀ).PosDef`, both sharp bounds hold unconditionally in `N` and `dv`
+  (`l2CondNumber_one_add_le_of_posDef_symmPart`), while Theorem 14's asymptotic `1 + O(dv / dz²)`
+  condition-number bound itself holds unconditionally for every `P : CompactConvDiffPDE` as
+  `dz → 0` (`exists_stepBound_l2CondNumber_one_add_le`).
 -/
 
 public section
@@ -341,8 +354,9 @@ theorem l2CondNumber_one_add_le_of_posDef_symmPart (P : CompactConvDiffPDE)
     (∀ μ ∈ spectrum ℂ (W.map Complex.ofRealHom), 0 < μ.re) ∧
       IsUnit (1 + W) ∧ ‖(1 + W)⁻¹‖ < 1 ∧ (1 + W).l2CondNumber ≤ 1 + ‖W‖ := by
   intro W
-  have hW_posDef : (W + Wᵀ).PosDef :=
-    posDef_add_transpose_of_posDef_symmPart (P.compactMatX N dv) (P.compactMatY N dv) hX hM
+  have hW_posDef : (W + Wᵀ).PosDef := by
+    dsimp [W]; rw [CompactConvDiffPDE.compactMatW_def]
+    exact posDef_add_transpose_of_posDef_symmPart (P.compactMatX N dv) (P.compactMatY N dv) hX hM
   have hspec : ∀ μ ∈ spectrum ℂ (W.map Complex.ofRealHom), 0 < μ.re :=
     fun μ hμ ↦ re_pos_of_mem_spectrum_of_posDef_add_transpose W hW_posDef hμ
   obtain ⟨h1W, hinv_lt⟩ :=
@@ -375,8 +389,9 @@ theorem l2CondNumber_one_add_compactMatWTilde_le_of_posDef_symmPart (P : Compact
       (1 + WTilde).l2CondNumber ≤ 1 + (1 / 2 : ℝ) * ‖W‖ := by
   intro W WTilde
   have hWT_eq : WTilde = (1 / 2 : ℝ) • W := P.compactMatWTilde_eq_half_mul N dv
-  have hW_posDef : (W + Wᵀ).PosDef :=
-    posDef_add_transpose_of_posDef_symmPart (P.compactMatX N dv) (P.compactMatY N dv) hX hM
+  have hW_posDef : (W + Wᵀ).PosDef := by
+    dsimp [W]; rw [CompactConvDiffPDE.compactMatW_def]
+    exact posDef_add_transpose_of_posDef_symmPart (P.compactMatX N dv) (P.compactMatY N dv) hX hM
   have hWT_posDef : (WTilde + WTildeᵀ).PosDef := by
     rw [hWT_eq, Matrix.transpose_smul, ← smul_add]
     exact hW_posDef.smul (by norm_num)
@@ -492,7 +507,7 @@ theorem theo_condition_num_variable_counterexample :
   have hW_entries : W 0 0 = 155 / 316 ∧ W 0 1 = -101 / 79 ∧
       W 1 0 = 15 / 158 ∧ W 1 1 = -17 / 79 := by
     have hXW : X * W = Y := by
-      change X * (X⁻¹ * Y) = Y
+      dsimp [W]; rw [CompactConvDiffPDE.compactMatW_def]
       rw [← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hX),
         Matrix.one_mul]
     have h00 : (∑ j : Fin 2, X 0 j * W j 0) = Y 0 0 := congr_fun (congr_fun hXW 0) 0
@@ -668,7 +683,7 @@ theorem theo_condition_num_constCoeff_counterexample :
   have hW_entries : W 0 0 = 121 / 8260000 ∧ W 0 1 = 901 / 14455000 ∧
       W 1 0 = -419 / 2891000 ∧ W 1 1 = 181 / 1652000 := by
     have hXW : X * W = Y := by
-      change X * (X⁻¹ * Y) = Y
+      dsimp [W]; rw [CompactConvDiffPDE.compactMatW_def]
       rw [← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hX),
         Matrix.one_mul]
     have h00 : (∑ j : Fin 2, X 0 j * W j 0) = Y 0 0 := congr_fun (congr_fun hXW 0) 0
@@ -716,28 +731,163 @@ theorem theo_condition_num_constCoeff_counterexample :
     mul_le_mul_of_nonneg_right hle (norm_nonneg w)
   linarith
 
+private lemma l2CondNumber_one_add_le_of_posDef_conj {n : ℕ} (hn : 1 ≤ n)
+    (W T : Matrix (Fin n) (Fin n) ℝ) (hT : IsUnit T)
+    (hWT : (T * W * T⁻¹ + (T * W * T⁻¹)ᵀ).PosDef) :
+    (∀ μ ∈ spectrum ℂ (W.map Complex.ofRealHom), 0 < μ.re) ∧
+      IsUnit (1 + W) ∧
+      (1 + W).l2CondNumber ≤ 1 + max 4 (3 * (‖T‖ * ‖T⁻¹‖)) * ‖W‖ := by
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  let WT := T * W * T⁻¹
+  have hdetT : IsUnit T.det := (Matrix.isUnit_iff_isUnit_det _).mp hT
+  have hT_c : IsUnit (T.map Complex.ofRealHom) := by
+    rw [← RingHom.mapMatrix_apply]
+    exact hT.map Complex.ofRealHom.mapMatrix
+  have hspec : ∀ μ ∈ spectrum ℂ (W.map Complex.ofRealHom), 0 < μ.re := by
+    intro μ hμ
+    rw [Matrix.mem_spectrum_iff_exists_mulVec_eq_smul] at hμ
+    obtain ⟨v, hv0, hv⟩ := hμ
+    let TC := T.map Complex.ofRealHom
+    let w := TC *ᵥ v
+    have hw0 : w ≠ 0 := fun h0 ↦
+      hv0 (Matrix.mulVec_injective_iff_isUnit.mpr hT_c (h0.trans (Matrix.mulVec_zero _).symm))
+    have hdetTC : IsUnit TC.det := (Matrix.isUnit_iff_isUnit_det _).mp hT_c
+    have hinvC : (T⁻¹).map Complex.ofRealHom = TC⁻¹ := by
+      symm
+      apply Matrix.inv_eq_right_inv
+      rw [← Matrix.map_mul, Matrix.mul_nonsing_inv _ hdetT,
+        Matrix.map_one _ (map_zero _) (map_one _)]
+    have hWT_c : WT.map Complex.ofRealHom = TC * W.map Complex.ofRealHom * TC⁻¹ := by
+      rw [show WT = T * W * T⁻¹ from rfl, Matrix.map_mul, Matrix.map_mul, hinvC]
+    have hμWT : μ ∈ spectrum ℂ (WT.map Complex.ofRealHom) := by
+      rw [Matrix.mem_spectrum_iff_exists_mulVec_eq_smul]
+      refine ⟨w, hw0, ?_⟩
+      calc (WT.map Complex.ofRealHom) *ᵥ w
+          = (TC * W.map Complex.ofRealHom * TC⁻¹) *ᵥ (TC *ᵥ v) := by rw [hWT_c]
+        _ = (TC * W.map Complex.ofRealHom) *ᵥ v := by
+            rw [Matrix.mulVec_mulVec, Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hdetTC,
+              Matrix.mul_one]
+        _ = TC *ᵥ (W.map Complex.ofRealHom *ᵥ v) := by rw [← Matrix.mulVec_mulVec]
+        _ = μ • w := by rw [hv, Matrix.mulVec_smul]
+    exact re_pos_of_mem_spectrum_of_posDef_add_transpose WT hWT hμWT
+  obtain ⟨h1WT, hinvWT_lt⟩ :=
+    isUnit_one_add_and_l2_opNorm_inv_lt_one_of_posDef_add_transpose hn WT hWT
+  have hconj1W : 1 + W = T⁻¹ * (1 + WT) * T := by
+    rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, Matrix.nonsing_inv_mul _ hdetT]
+    have hmid : T⁻¹ * (T * W * T⁻¹) * T = W := by
+      calc T⁻¹ * (T * W * T⁻¹) * T
+          = (T⁻¹ * T) * W * (T⁻¹ * T) := by simp only [Matrix.mul_assoc]
+        _ = 1 * W * 1 := by rw [Matrix.nonsing_inv_mul _ hdetT]
+        _ = W := by rw [Matrix.one_mul, Matrix.mul_one]
+    rw [hmid]
+  have hTinv : IsUnit (T⁻¹) := Matrix.isUnit_nonsing_inv_iff.mpr hT
+  have h1W : IsUnit (1 + W) := by rw [hconj1W]; exact (hTinv.mul h1WT).mul hT
+  have hinv_eq : (1 + W)⁻¹ = T⁻¹ * (1 + WT)⁻¹ * T := by
+    apply Matrix.inv_eq_right_inv
+    rw [hconj1W]
+    calc (T⁻¹ * (1 + WT) * T) * (T⁻¹ * (1 + WT)⁻¹ * T)
+        = T⁻¹ * (1 + WT) * (T * T⁻¹) * (1 + WT)⁻¹ * T := by simp only [Matrix.mul_assoc]
+      _ = T⁻¹ * ((1 + WT) * (1 + WT)⁻¹) * T := by
+          rw [Matrix.mul_nonsing_inv _ hdetT, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+      _ = T⁻¹ * 1 * T := by
+          rw [Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp h1WT)]
+      _ = 1 := by rw [Matrix.mul_one, Matrix.nonsing_inv_mul _ hdetT]
+  have hinv_le_K : ‖(1 + W)⁻¹‖ ≤ ‖T‖ * ‖T⁻¹‖ := by
+    rw [hinv_eq]
+    calc ‖T⁻¹ * (1 + WT)⁻¹ * T‖
+        ≤ ‖T⁻¹ * (1 + WT)⁻¹‖ * ‖T‖ := Matrix.l2_opNorm_mul _ _
+      _ ≤ (‖T⁻¹‖ * ‖(1 + WT)⁻¹‖) * ‖T‖ :=
+          mul_le_mul_of_nonneg_right (Matrix.l2_opNorm_mul _ _) (norm_nonneg _)
+      _ ≤ ‖T⁻¹‖ * 1 * ‖T‖ := mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hinvWT_lt.le (norm_nonneg _)) (norm_nonneg _)
+      _ = ‖T‖ * ‖T⁻¹‖ := by ring
+  refine ⟨hspec, h1W, ?_⟩
+  rw [Matrix.l2CondNumber_def]
+  have hone_le : ‖(1 : Matrix (Fin n) (Fin n) ℝ)‖ ≤ 1 := Matrix.l2_opNorm_one_le
+  have h1W_norm : ‖1 + W‖ ≤ 1 + ‖W‖ :=
+    (norm_add_le (1 : Matrix (Fin n) (Fin n) ℝ) W).trans (add_le_add hone_le le_rfl)
+  by_cases hWsmall : ‖W‖ ≤ 1 / 2
+  · have hone_inv : (1 : Matrix (Fin n) (Fin n) ℝ)⁻¹ = 1 := by simp
+    have hneuman : ‖(1 : Matrix (Fin n) (Fin n) ℝ)⁻¹‖ * ‖W‖ < 1 := by
+      rw [hone_inv]
+      have := mul_le_mul_of_nonneg_right hone_le (norm_nonneg W)
+      linarith
+    have hinv_neum := (Matrix.isUnit_add_and_l2_opNorm_inv_le isUnit_one hneuman).2
+    have hinv_le1 : ‖(1 + W)⁻¹‖ ≤ 1 / (1 - ‖W‖) := by
+      have hnum_le : ‖(1 : Matrix (Fin n) (Fin n) ℝ)⁻¹‖ ≤ 1 := by rw [hone_inv]; exact hone_le
+      have hden_ge : 1 - ‖W‖ ≤ 1 - ‖(1 : Matrix (Fin n) (Fin n) ℝ)⁻¹‖ * ‖W‖ := by
+        rw [hone_inv]; have := mul_le_mul_of_nonneg_right hone_le (norm_nonneg W); linarith
+      exact hinv_neum.trans (div_le_div₀ zero_le_one hnum_le (by linarith) hden_ge)
+    have hinv_le2 : ‖(1 + W)⁻¹‖ ≤ 1 + 2 * ‖W‖ :=
+      hinv_le1.trans ((div_le_iff₀ (by linarith)).mpr (by nlinarith [norm_nonneg W]))
+    have hprod := mul_le_mul h1W_norm hinv_le2 (norm_nonneg _) (by positivity)
+    have hquad : (1 + ‖W‖) * (1 + 2 * ‖W‖) ≤ 1 + 4 * ‖W‖ := by nlinarith [norm_nonneg W]
+    have hmax := mul_le_mul_of_nonneg_right (le_max_left 4 (3 * (‖T‖ * ‖T⁻¹‖))) (norm_nonneg W)
+    linarith
+  · push Not at hWsmall
+    have hprod := mul_le_mul h1W_norm hinv_le_K (norm_nonneg _) (by positivity)
+    have hK_nn : 0 ≤ ‖T‖ * ‖T⁻¹‖ := mul_nonneg (norm_nonneg _) (norm_nonneg _)
+    have h3K : (1 + ‖W‖) * (‖T‖ * ‖T⁻¹‖) ≤ 3 * (‖T‖ * ‖T⁻¹‖) * ‖W‖ := by
+      calc (1 + ‖W‖) * (‖T‖ * ‖T⁻¹‖)
+          ≤ (3 * ‖W‖) * (‖T‖ * ‖T⁻¹‖) := mul_le_mul_of_nonneg_right (by linarith) hK_nn
+        _ = 3 * (‖T‖ * ‖T⁻¹‖) * ‖W‖ := by ring
+    have hmax := mul_le_mul_of_nonneg_right (le_max_right 4 (3 * (‖T‖ * ‖T⁻¹‖))) (norm_nonneg W)
+    linarith
 
-/-- Asymptotic `1 + O(dv / dz²)` condition-number rate: for every `P : CompactConvDiffPDE`,
-there exist `dz₀ > 0` and `C > 0` such that whenever `2 ≤ N`, `P.dz N ≤ dz₀`, `0 < dv`, and
-`(Y * Xᵀ + X * Yᵀ).PosDef`, both `(1 + W).l2CondNumber ≤ 1 + C * (dv / (P.dz N) ^ 2)` and
+/-- Unconditional asymptotic condition-number and spectral stability theorem for
+variable-coefficient compact schemes (Theorem 14 and Remark 15 of `arXiv:2209.02873v1`): for every
+`P : CompactConvDiffPDE`, there exist `dz₀ > 0` and `C > 0` such that whenever `2 ≤ N` and
+`P.dz N ≤ dz₀`, for all `dv > 0`, `X` is invertible, every complex eigenvalue of `W` has
+strictly positive real part, `1 + W` and `1 + W̃` are invertible, and
+`(1 + W).l2CondNumber ≤ 1 + C * (dv / (P.dz N) ^ 2)` and
 `(1 + W̃).l2CondNumber ≤ 1 + (C / 2) * (dv / (P.dz N) ^ 2)`. -/
 theorem exists_stepBound_l2CondNumber_one_add_le (P : CompactConvDiffPDE) :
     ∃ dz₀ > 0, ∃ C > 0, ∀ {N : ℕ}, 2 ≤ N → P.dz N ≤ dz₀ → ∀ {dv : ℝ}, 0 < dv →
-      (P.compactMatY N dv * (P.compactMatX N dv)ᵀ +
-        P.compactMatX N dv * (P.compactMatY N dv)ᵀ).PosDef →
-      IsUnit (1 + P.compactMatW N dv) ∧
+      IsUnit (P.compactMatX N dv) ∧
+        (∀ μ ∈ spectrum ℂ ((P.compactMatW N dv).map Complex.ofRealHom), 0 < μ.re) ∧
+        IsUnit (1 + P.compactMatW N dv) ∧
         (1 + P.compactMatW N dv).l2CondNumber ≤ 1 + C * (dv / (P.dz N) ^ 2) ∧
         IsUnit (1 + P.compactMatWTilde N dv) ∧
         (1 + P.compactMatWTilde N dv).l2CondNumber ≤ 1 + (C / 2) * (dv / (P.dz N) ^ 2) := by
-  obtain ⟨dz₀, hdz₀, C, hC, hW⟩ := exists_stepBound_l2_opNorm_compactMatW_le P
-  refine ⟨dz₀, hdz₀, C, hC, fun {N} hN hdz {dv} hdv hM ↦ ?_⟩
-  obtain ⟨hX, hW_le⟩ := hW hN hdz hdv
-  have hc1 := l2CondNumber_one_add_le_of_posDef_symmPart P hN dv hX hM
-  have hc2 := l2CondNumber_one_add_compactMatWTilde_le_of_posDef_symmPart P hN dv hX hM
-  dsimp only at hc1 hc2
-  refine ⟨hc1.2.1, hc1.2.2.2.trans (by linarith), hc2.2.1, hc2.2.2.2.trans ?_⟩
-  have heq : (1 / 2 : ℝ) * ‖P.compactMatW N dv‖ ≤ (C / 2) * (dv / (P.dz N) ^ 2) := by linarith
-  linarith
+  obtain ⟨dz₁, hdz₁, CW, hCW, hW_norm⟩ := exists_stepBound_l2_opNorm_compactMatW_le P
+  obtain ⟨dz₂, hdz₂, K, hK, hT_conj⟩ := compactMatW_posDef_conj_exists P
+  let M : ℝ := max 4 (3 * K)
+  have hM_pos : 0 < M := by positivity
+  refine ⟨min dz₁ dz₂, lt_min hdz₁ hdz₂, M * CW, mul_pos hM_pos hCW,
+    fun {N} hN hdz {dv} hdv ↦ ?_⟩
+  have hdz1 : P.dz N ≤ dz₁ := hdz.trans (min_le_left _ _)
+  have hdz2 : P.dz N ≤ dz₂ := hdz.trans (min_le_right _ _)
+  have hWn := (hW_norm hN hdz1 hdv).2
+  obtain ⟨T, hT_unit, hT_cond, hX, hWT⟩ := hT_conj hN hdz2 hdv
+  obtain ⟨hspec, h1W, hcondW⟩ :=
+    l2CondNumber_one_add_le_of_posDef_conj (by omega : 1 ≤ N - 1) (P.compactMatW N dv) T
+      hT_unit hWT
+  have hWTilde_eq : P.compactMatWTilde N dv = (1 / 2 : ℝ) • P.compactMatW N dv :=
+    P.compactMatWTilde_eq_half_mul N dv
+  have hWTilde_posDef :
+      (T * P.compactMatWTilde N dv * T⁻¹ + (T * P.compactMatWTilde N dv * T⁻¹)ᵀ).PosDef := by
+    rw [hWTilde_eq, Matrix.mul_smul, Matrix.smul_mul, Matrix.transpose_smul, ← smul_add]
+    exact hWT.smul (by norm_num)
+  obtain ⟨_, h1WTilde, hcondWTilde⟩ :=
+    l2CondNumber_one_add_le_of_posDef_conj (by omega : 1 ≤ N - 1) (P.compactMatWTilde N dv) T
+      hT_unit hWTilde_posDef
+  have hnorm_WTilde : ‖P.compactMatWTilde N dv‖ = (1 / 2 : ℝ) * ‖P.compactMatW N dv‖ := by
+    rw [hWTilde_eq, norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num)]
+  have hM_le : max 4 (3 * (‖T‖ * ‖T⁻¹‖)) ≤ M := max_le (le_max_left _ _)
+    ((mul_le_mul_of_nonneg_left hT_cond (by norm_num)).trans (le_max_right _ _))
+  have hW_bd : (1 + P.compactMatW N dv).l2CondNumber ≤ 1 + (M * CW) * (dv / (P.dz N) ^ 2) := by
+    have h1 : max 4 (3 * (‖T‖ * ‖T⁻¹‖)) * ‖P.compactMatW N dv‖ ≤
+        M * (CW * (dv / (P.dz N) ^ 2)) :=
+      mul_le_mul hM_le hWn (norm_nonneg _) hM_pos.le
+    linarith only [hcondW, h1]
+  have hWTilde_bd :
+      (1 + P.compactMatWTilde N dv).l2CondNumber ≤ 1 + (M * CW / 2) * (dv / (P.dz N) ^ 2) := by
+    have h1 : max 4 (3 * (‖T‖ * ‖T⁻¹‖)) * ‖P.compactMatWTilde N dv‖ ≤
+        M * ((CW / 2) * (dv / (P.dz N) ^ 2)) := by
+      rw [hnorm_WTilde]
+      exact mul_le_mul hM_le (by linarith only [hWn]) (by positivity) hM_pos.le
+    linarith only [hcondWTilde, h1]
+  exact ⟨hX, hspec, h1W, hW_bd, h1WTilde, hWTilde_bd⟩
 
 end SymmPartConditioning
 

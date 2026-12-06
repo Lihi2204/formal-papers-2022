@@ -14,7 +14,6 @@ Non-endorsement: no endorsement by the original authors or publisher is implied.
 See README.md. -/
 
 public import Mathlib.MeasureTheory.Measure.Dirac.Def
-public import Papers.arxiv_2203_12191.Algorithm
 public import Papers.arxiv_2203_12191.EnergyBounds
 public import Papers.arxiv_2203_12191.EnergyLowerBounds
 public import Papers.arxiv_2203_12191.Regret
@@ -27,6 +26,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
+import Papers.arxiv_2203_12191.Algorithm
 
 /-!
 # Source Discrepancy Counterexamples for AEGDM (`arXiv:2203.12191`)
@@ -39,17 +39,17 @@ corresponding result.
 
 ## Main declarations
 
-- **Discrepancy 1 (negative momentum `μ < 0` in , ,
-  )**: `erratum_neg_momentum_lemmaA1_counterexample`,
+- **Discrepancy 1 (negative momentum `μ < 0` in Lemma A.1, Theorem 4.1, Theorem 4.3,
+  Theorem 4.5, Theorem 4.6, Theorem 4.7)**: `erratum_neg_momentum_lemmaA1_counterexample`,
   `erratum_neg_momentum_step_divergence`, `erratum_neg_momentum_stoch_step_sq_counterexample`.
-- **Discrepancy 2 (strict vs. non-strict monotonicity of `r_{t,i}` in ,
-  ,  / , Remark 4.8(2))**:
+- **Discrepancy 2 (strict vs. non-strict monotonicity of `r_{t,i}` in Theorem 4.1,
+  Theorem 4.5, Eq. (4.8) / Theorem 4.7, Remark 4.8(2))**:
   `erratum_stationary_energy_not_strictly_decreasing`, `erratum_thm47_strict_ineq_counterexample`.
 - **Discrepancy 3 (missing iterate feasibility `θ_t ∈ Θ` in unprojected Theorem 4.3,
-   / )**: `regretCounterexampleObj`,
+  Eq. (4.3))**: `regretCounterexampleObj`,
   `erratum_unprojected_regret_counterexample`.
-- **Discrepancy 4 (factor-of-2 omission in Appendix H Table 2  vs. `\eqref{afw}`
-  and `\eqref{aegdm}`)**: `erratum_table2_factor_two_counterexample`,
+- **Discrepancy 4 (factor-of-2 omission in Appendix H Table 2 vs. Eq. (H.1)
+  and Eq. (3.3))**: `erratum_table2_factor_two_counterexample`,
   `erratum_table2_aegd_factor_two_counterexample`.
 
 ## Corresponding repaired statements
@@ -59,12 +59,12 @@ Sharp repaired versions are proved in `Algorithm` (`aegdm_energy_antitone`,
 (`aegdm_energy_momentum_sum_le`, `aegdm_tsum_step_sq_le`, `aegdm_step_norm_tendsto_zero`),
 `EnergyLowerBounds` (`aegdm_energy_pos_lower_bound_of_noiseless`,
 `aegd_energy_pos_lower_bound_of_noiseless`), `Regret` (`aegdm_regret_bound_of_mem`,
-`boxProjectedAegdm_regret_bound`), and `StochasticStability`
+`projectedAegdm_regret_bound`, `boxProjectedAegdm_regret_bound`), and `StochasticStability`
 (`stochAegdm_integral_energy_antitone`, `stochAegdm_integral_energy_succ_lt_iff`,
 `stochAegdm_tsum_integral_step_sq_le`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory Set Topology
 open scoped Gradient RealInnerProductSpace
@@ -297,7 +297,7 @@ end Discrepancy1
 section Discrepancy2
 
 /-- Counterexample for strict monotonicity of `r_{t,i}` and `E[r_{t,i}]` in Theorem 4.1, Theorem
-4.5, and Theorem 4.7 ( / ):
+4.5, and Theorem 4.7 (Eq. (4.8)):
 on `EuclideanSpace ℝ (Fin 1)` with `f _ θ = ‖θ‖ ^ 2`, `c = 1`, and stationary initialization
 `θ₀ = 0`, for every `η`, `μ`, and `t` (in particular every `η > 0` and `0 ≤ μ < 1`), the trajectory
 remains fixed at `θ_t = 0` with constant energy `r_{t,0} = 1 = ⨅ s, r_{s,0}`, so neither
@@ -361,7 +361,7 @@ every hypothesis of `EnergyLowerBounds.lean`'s `aegdm_energy_pos_lower_bound_of_
 `TauCeti.HasLipschitzGrad 1 f (gradient f)`, `∀ x, ‖gradient f x‖ ≤ 1`, `∀ x, 0 ≤ f x`,
 `∀ x, 1 ≤ f x + 1 ≤ 3`, and `η * D₁ + μ * D₂ < √(fMin + c)`) holds, yet the trajectory remains
 stationary at `0` with `minCoord (traj T).energy = ⨅ i, ⨅ s, (traj s).energy i = 1 > 0`, refuting
-the strict inequality `min_i r_{T,i} > min_i r^*_i` stated in `\eqref{aa}` and Remark 4.8(2). -/
+the strict inequality `min_i r_{T,i} > min_i r^*_i` stated in Eq. (4.8) and Remark 4.8(2). -/
 theorem erratum_thm47_strict_ineq_counterexample (T : ℕ) :
     let f : EuclideanSpace ℝ (Fin 1) → ℝ := fun θ ↦ 1 - Real.cos (θ 0)
     let traj := aegdmTraj (fun _ ↦ f) (1 / 4) 0 1 0
@@ -412,7 +412,7 @@ theorem erratum_thm47_strict_ineq_counterexample (T : ℕ) :
     rw [hf0, energyLowerConstD1_def, sqrtObjSmoothConst_def]
     norm_num
   have hpos_bound := aegdm_energy_pos_lower_bound_of_noiseless (by norm_num : 0 < 1) f hL
-    (by norm_num : (0 : ℝ) < 1 / 4) le_rfl zero_lt_one hG hfMin (by norm_num : (0 : ℝ) < 0 + 1)
+    (by norm_num : (0 : ℝ) < 1 / 4) le_rfl zero_lt_one hfMin (by norm_num : (0 : ℝ) < 0 + 1)
     0 hstep
   have hv0 : transformedGrad f 1 0 0 = 0 := by
     rw [transformedGrad_apply, hgrad_eq 0]
@@ -459,7 +459,7 @@ theorem erratum_thm47_strict_ineq_counterexample (T : ℕ) :
     have hstep_aegd : (1 / 4 : ℝ) * energyLowerConstD1 1 1 1 0 1 0 (f 0 + 1) < Real.sqrt (0 + 1) :=
       by simpa using hstep
     have _ := aegd_energy_pos_lower_bound_of_noiseless (by norm_num : 0 < 1) f hL
-      (by norm_num : (0 : ℝ) < 1 / 4) hG hfMin (by norm_num : (0 : ℝ) < 0 + 1) 0 hstep_aegd
+      (by norm_num : (0 : ℝ) < 1 / 4) hfMin (by norm_num : (0 : ℝ) < 0 + 1) 0 hstep_aegd
     simpa only [aegdTraj_eq_aegdmTraj_zero, traj, rStar, heq] using lt_irrefl (⨅ i : Fin 1, rStar i)
   exact ⟨hL, hG, hfMin, hfbdd, hstep, hpos_bound.1, heq, by rw [heq]; exact lt_irrefl _,
     haegd_not_lt⟩
@@ -471,9 +471,10 @@ end Discrepancy2
 section Discrepancy3
 
 /-- Sequence of smooth convex quadratic objectives on `EuclideanSpace ℝ (Fin 1)` witnessing
-that unprojected AEGDM (`\eqref{aegdm}`) can leave a bounded convex set `Θ` and violate the
+that unprojected AEGDM (Eq. (3.3)) can leave a bounded convex set `Θ` and violate the
 Theorem 4.3 regret bound when iterate feasibility `θ_t ∈ Θ` is
 omitted. -/
+@[nolint defsWithUnderscore]
 noncomputable def regretCounterexampleObj : ℕ → EuclideanSpace ℝ (Fin 1) → ℝ
   | 0, θ => (θ 0 / 10 - 1) ^ 2
   | 1, θ => (θ 0 / 10) ^ 2
@@ -482,15 +483,15 @@ noncomputable def regretCounterexampleObj : ℕ → EuclideanSpace ℝ (Fin 1) �
   | _ + 4, _ => 0
 
 @[simp] theorem regretCounterexampleObj_zero (θ : EuclideanSpace ℝ (Fin 1)) :
-    regretCounterexampleObj 0 θ = (θ 0 / 10 - 1) ^ 2 := rfl
+    regretCounterexampleObj 0 θ = (θ 0 / 10 - 1) ^ 2 := by rfl
 @[simp] theorem regretCounterexampleObj_one (θ : EuclideanSpace ℝ (Fin 1)) :
-    regretCounterexampleObj 1 θ = (θ 0 / 10) ^ 2 := rfl
+    regretCounterexampleObj 1 θ = (θ 0 / 10) ^ 2 := by rfl
 @[simp] theorem regretCounterexampleObj_two (θ : EuclideanSpace ℝ (Fin 1)) :
-    regretCounterexampleObj 2 θ = (θ 0 / 5) ^ 2 := rfl
+    regretCounterexampleObj 2 θ = (θ 0 / 5) ^ 2 := by rfl
 @[simp] theorem regretCounterexampleObj_three (θ : EuclideanSpace ℝ (Fin 1)) :
-    regretCounterexampleObj 3 θ = (θ 0 / 3) ^ 2 := rfl
+    regretCounterexampleObj 3 θ = (θ 0 / 3) ^ 2 := by rfl
 @[simp] theorem regretCounterexampleObj_add_four (k : ℕ) (θ : EuclideanSpace ℝ (Fin 1)) :
-    regretCounterexampleObj (k + 4) θ = 0 := rfl
+    regretCounterexampleObj (k + 4) θ = 0 := by rfl
 
 private lemma regretCounterexampleObj_eq_affine :
     (regretCounterexampleObj 0 = fun θ ↦ ((1 / 10 : ℝ) * θ 0 - 1) ^ 2) ∧
@@ -582,7 +583,7 @@ on `EuclideanSpace ℝ (Fin 1)` with convex box `Θ = [-1/1000, 0]` (`D_∞ = 1/
 `regretCounterexampleObj`, every hypothesis of Theorem 4.3 holds (including global positivity
 `f_t(θ) + c > 0`, `θ* = argmin_{θ ∈ Θ} ∑_{t<4} f_t(θ)`, and `f_t(θ_t) + c ≤ 2` for `t < 4`),
 yet the unprojected iterate `θ₁ = 10` leaves `Θ` and the cumulative regret `R(4) = 3` strictly
-exceeds the bound in `\eqref{RT}`. -/
+exceeds the bound in Eq. (4.3). -/
 theorem erratum_unprojected_regret_counterexample :
     let f := regretCounterexampleObj
     let Θ : Set (EuclideanSpace ℝ (Fin 1)) :=
@@ -691,8 +692,8 @@ private lemma genericDiagStep_ne_aegdmStep_norm_sq {η : ℝ} (hη : 0 < η) (μ
 /-- Counterexample for the AEGDM row of Appendix H Table 2:
 with Algorithm 2's default hyperparameters `η = 1 / 100`, `μ = 9 / 10`, `c = 1` on
 `f θ = ‖θ‖ ^ 2` from `θ₀ = !₂[1]` and `r₀ = √2 = √(f θ₀ + c)`, substituting Table 2's diagonal
-inverse metric `A_t⁻¹ = diag(r_{t+1})` into `\eqref{afw}` (`genericDiagStep`) differs from the
-AEGDM update `\eqref{aegdm}` (`aegdmStep`), whereas `A_t⁻¹ = diag(2 r_{t+1})` matches identically
+inverse metric `A_t⁻¹ = diag(r_{t+1})` into Eq. (H.1) (`genericDiagStep`) differs from the
+AEGDM update Eq. (3.3) (`aegdmStep`), whereas `A_t⁻¹ = diag(2 r_{t+1})` matches identically
 (`aegdmStep_theta_eq_genericDiagStep`). -/
 theorem erratum_table2_factor_two_counterexample :
     let f : EuclideanSpace ℝ (Fin 1) → ℝ := fun θ ↦ ‖θ‖ ^ 2

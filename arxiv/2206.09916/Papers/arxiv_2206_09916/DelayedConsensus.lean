@@ -52,21 +52,22 @@ All declarations live in `namespace Papers.arxiv_2206_09916`:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2206.09916v1`):
-  - Section I (`\eqref{eq::consensus-orig}`, `\eqref{eq::consensus-orig_dated}`):
+  - Section I, Eqs. (1) and (2) (`main.tex:318-324, 355-359`):
     `consensusDelayTraj`, `consensusDelayTraj_eq_delayDiffTraj`.
-  - Section III: `consensusDelayFactor`.
-  - Section IV (`\eqref{eq::laclacian_equivalent}`, `\eqref{eq::x_convergence}`,
-    `\eqref{eq::char-lambda-i}`): `dotProduct_consensusDelayTraj_eigenbasis_zero_mode`,
+  - Section III (`main.tex:444-471`): `consensusDelayFactor`.
+  - Section IV, Eqs. (10a)–(10b), (12), and (13) (`main.tex:486-506`):
+    `dotProduct_consensusDelayTraj_eigenbasis_zero_mode`,
     `consensusDelayTraj_average_preserved`,
     `dotProduct_consensusDelayTraj_eigenbasis_succ`, `consensusDelayTraj_modal_expansion`,
     `delayCharPoly_neg_outLaplacian`, `delayCharPoly_neg_outLaplacian_split`.
 
 ## Formalization Notes
 
-In `arXiv:2206.09916v1`, `\eqref{eq::consensus-orig}` and `\eqref{eq::consensus-orig_dated}`
-print `- \delta \sum_j a_{ij}(x^j - x^i)`, whereas `\vect{L} = \mathrm{Diag}(\vect{A}\vect{1}_N) -
-\vect{A}` gives `-(\delta \vect{L}\vect{x})_i = + \delta \sum_j a_{ij}(x^j - x^i) = - \delta
-\sum_j a_{ij}(x^i - x^j)`, matching `I - \delta L` and `\eqref{eq::laclacian_equivalent_z2}`.
+In `arXiv:2206.09916v1`, Eqs. (1) and (2) (`main.tex:320, 356`) print
+$-\delta \sum_j a_{ij}(x^j - x^i)$ (and $t - d$ for $k - d$ on line 356), whereas
+$L = \mathrm{Diag}(A \mathbf{1}_N) - A$ (`main.tex:401`) gives
+$-(\delta L x)_i = +\delta \sum_j a_{ij}(x^j - x^i) = -\delta \sum_j a_{ij}(x^i - x^j)$, matching
+$I - \delta L$ and Eq. (10b) (`main.tex:489`).
 -/
 
 public section

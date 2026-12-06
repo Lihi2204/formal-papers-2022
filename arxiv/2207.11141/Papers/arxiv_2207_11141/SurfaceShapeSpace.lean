@@ -73,9 +73,8 @@ orientation-preserving diffeomorphisms `SurfaceDiffPlus`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.11141v2`,
-  , SRNF, surface $Q$-transform,
-  , eqs. (2.5)–(2.6), lines 264–323).
+* `main.tex` (`arXiv:2207.11141v2`, Sections 2.1–2.2, SRNF, surface $Q$-transform,
+  eqs. (2.5)–(2.6), lines 264–323).
 
 ## Formalization notes
 

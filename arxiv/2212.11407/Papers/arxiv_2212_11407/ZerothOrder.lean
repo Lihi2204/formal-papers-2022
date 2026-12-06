@@ -62,16 +62,16 @@ Section 3.1 of Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov, and David A.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2212.11407v1`, Section 3.1):
-  - `\label{eq:cfl_P0}`, `\label{eq:SL_projected}` (lines 272–296):
+  - Eqs. (16)–(17) (lines 272–296):
     `slZero_refToElem_chebyshevNode`, `slZero_advectedCenter_mem_Ioo`,
     `slZero_elemToRef_advectedCenter_mem_Ioo`, `slZero_advectedCenter_mem_Icc`,
     `slZero_advectedCenter_eq_rightFace`, `slZeroProjectedValue`, `slZero_projectedNodalValues_eq`.
-  - `\label{eq:SL_LS}` (lines 297–308): `slZeroFitError`, `slZeroAvgUpdate`,
+  - Eq. (19) (lines 297–308): `slZeroFitError`, `slZeroAvgUpdate`,
     `slZeroFitError_eq_slBoundaryFitError`, `slZero_slLeastSquaresCoeffs_eq_avgUpdate`,
     `slZero_eval_slLeastSquaresPoly_eq_avgUpdate`, `hasDerivAt_slZeroFitError`,
     `deriv_slZeroFitError_eq_zero_iff`, `slZeroFitError_eq_min_add_sq`,
     `slZeroFitError_avgUpdate_lt_of_ne`.
-  - `\label{eq:SL0_riemann_sol}`, and Remarks
+  - Eq. (20), and Remarks
     (lines 312–351): `slZeroFaceLF`, `slZeroFaceLF_eq_weightedLFInterfaceValue`, `slZeroStep`,
     `slZeroAvgUpdate_faceLF_eq_slZeroStep`, `slZero_leastSquares_element_eq_slZeroStep`,
     `slZeroNumericalFlux`, `slZeroStep_eq_flux_diff`, `sum_Icc_slZeroStep_eq_sub_boundaryFlux`,
@@ -80,7 +80,7 @@ Section 3.1 of Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov, and David A.
     `slZero_laxFriedrichs_avg_sub_center`, `slZeroStep_sub_laxFriedrichsInterfaceValue`,
     `slZeroAvgUpdate_upwindInterfaceValue_of_nonneg`,
     `slZero_upwind_linearWave_truncationError_ne_zero`.
-  - `\label{eq:SL_LF_equivalent}` and Section 3.1.1 Modified Equation and Von Neumann stability
+  - Eq. (24) and Section 3.1.1 Modified Equation and Von Neumann stability
     (lines 352–374): `slZeroDiffCoeff`, `slZeroDispCoeff`, `slZeroPrintedDiffCoeff`,
     `slZeroPrintedDispCoeff`, `slZeroTruncationError`,
     `abs_slZeroTruncationError_sub_modifiedEq_le`, `slZeroDiffCoeff_cfl`, `slZeroDispCoeff_cfl`,
@@ -90,7 +90,7 @@ Section 3.1 of Gustaaf B. Jacobs, Hareshram Natarajan, Pavel Popov, and David A.
 
 ## Formalization Notes
 
-- In `arXiv:2212.11407v1`, Section 3.1.1, `\label{eq:SL_LF_equivalent}` and the two subsequent
+- In `arXiv:2212.11407v1`, Section 3.1.1, Eq. (24) and the two subsequent
   displayed equations (`main.tex` lines 355–372), the $P = 0$ Modified Equation prints diffusion
   coefficient $\frac{1}{3}\frac{\Delta x^2}{\Delta t} - \frac{1}{2}\Delta t\,a^2$
   (`slZeroPrintedDiffCoeff`, leading to the diffusion-positivity bound

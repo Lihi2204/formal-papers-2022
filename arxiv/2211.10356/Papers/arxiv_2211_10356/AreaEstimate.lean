@@ -43,10 +43,10 @@ initial packing of `P_1, ..., P_{n - 1}` in `[0, 1]^2`.
 ## Source correspondence
 
 Corresponds to `packing_rectangles02.3.tex` (`arXiv:2211.10356v1`):
-- Section 2 (, 1000-rectangle `[0, 1]^2` packing): `hasMeirMoserPrefixPacking_1000`,
+- Section 2 (Figure 1, 1000-rectangle `[0, 1]^2` packing): `hasMeirMoserPrefixPacking_1000`,
   `hasMeirMoserPrefixPacking_1360`.
-- Subsection 2.3 (area-estimation theorem, dyadic strip packing proof, and `1.35 · 10^11`
-  corollary): `integral_inv_ico_eq_log_two`, `sum_Ico_inv_lt_log_two_add`,
+- Subsection 2.3 (Theorem 2.1 at lines 182–185, dyadic strip packing proof at lines 187–223, and
+  Corollary 2.2 at lines 227–229): `integral_inv_ico_eq_log_two`, `sum_Ico_inv_lt_log_two_add`,
   `log_two_add_inv_lt_one`, `hasMeirMoserRowOnePacking`, `hasMeirMoserTailRowsPacking`,
   `hasMeirMoserTail_rect_packing`, `pack_all_of_pack_prefix_lShaped`,
   `pack_all_of_pack_prefix`, `pack_all_1000_unconditional`, `pack_all_from_emptyBox_corollary`,
@@ -55,7 +55,7 @@ Corresponds to `packing_rectangles02.3.tex` (`arXiv:2211.10356v1`):
 ## Formalization Notes
 
 None in the main theorem or corollary statements; the line-211 proof-step index discrepancy is
-documented and repaired in `Papers.arxiv-2211.10356.Errata`.
+documented and repaired in `Papers.arxiv_2211_10356.Errata`.
 -/
 
 public section
@@ -583,12 +583,16 @@ end PartitionEquiv
 section AreaEstimation
 
 /-- For `2 ≤ n`, any prefix packing of `P_1, ..., P_{n - 1}` in `[0, 1]^2` extends to a
-rotatable packing of all `P_i` (`i ∈ ℕ+`) inside `[0, 1 + 1 / n]^2` whose closed rectangles lie in a
-measurable subset `Ω ⊆ [0, 1 + 1 / n]^2` of finite measure strictly less than
+rotatable packing of all `P_i` (`i ∈ ℕ+`) inside the explicit L-shaped container
+`lShapedContainer (1 / n) L₁ L₂ ⊆ [0, 1 + 1 / n]^2`, with strip lengths
+`0 ≤ L₁, L₂ < Real.log 2 + 1 / (2 * n)` (`≤ 1`) and Lebesgue measure strictly less than
 `1 + 2 / n * (Real.log 2 + 1 / (2 * n))`. -/
 theorem pack_all_of_pack_prefix_lShaped_ge_two {n : ℕ} (hn : 2 ≤ n)
     (hp : HasMeirMoserPrefixPacking (n - 1) 1 1) :
-    ∃ (x y : ℕ+ → ℝ) (rot : ℕ+ → Bool) (Ω : Set (ℝ × ℝ)),
+    ∃ (x y : ℕ+ → ℝ) (rot : ℕ+ → Bool) (L₁ L₂ : ℝ),
+      0 ≤ L₁ ∧ L₁ < Real.log 2 + 1 / (2 * (n : ℝ)) ∧ L₁ ≤ 1 ∧
+      0 ≤ L₂ ∧ L₂ < Real.log 2 + 1 / (2 * (n : ℝ)) ∧ L₂ ≤ 1 ∧
+      let Ω := lShapedContainer (1 / (n : ℝ)) L₁ L₂
       IsAxisParallelRotatableRectPacking meirMoserWidth meirMoserHeight
         (1 + 1 / (n : ℝ)) (1 + 1 / (n : ℝ)) x y rot ∧
       MeasurableSet Ω ∧
@@ -605,6 +609,7 @@ theorem pack_all_of_pack_prefix_lShaped_ge_two {n : ℕ} (hn : 2 ≤ n)
   let L₂ : ℝ := Real.log 2 + 1 / (4 * (n : ℝ))
   have hδ : 0 ≤ δ := by positivity
   have hL₁₀ : 0 ≤ L₁ := (rowOneLength_pos hn1).le
+  have hL₁_lt : L₁ < Real.log 2 + 1 / (2 * (n : ℝ)) := rowOneLength_lt hn1
   have hL₁ : L₁ ≤ 1 := (rowOneLength_lt_one hn).le
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hL₂₀ : 0 ≤ L₂ := by dsimp only [L₂]; positivity
@@ -638,7 +643,7 @@ theorem pack_all_of_pack_prefix_lShaped_ge_two {n : ℕ} (hn : 2 ≤ n)
     funext (sum_elim_meirMoserHeight_partitionEquiv hn1)
   have hpack := hpack'.comp_injective e.injective
   rw [hw_eq, hh_eq] at hpack
-  refine ⟨x' ∘ e, y' ∘ e, rot' ∘ e, lShapedContainer δ L₁ L₂, hpack,
+  refine ⟨x' ∘ e, y' ∘ e, rot' ∘ e, L₁, L₂, hL₁₀, hL₁_lt, hL₁, hL₂₀, hL₂_lt, hL₂, hpack,
     measurableSet_lShapedContainer δ L₁ L₂, lShapedContainer_subset_square hδ hL₁ hL₂,
     fun i ↦ ?_, (isCompact_lShapedContainer δ L₁ L₂).measure_lt_top.ne, ?_⟩
   · have hpos : 0 < (Sum.elim (fun i : {i : ℕ+ // (i : ℕ) ≤ n - 1} ↦ meirMoserWidth i.1)
@@ -660,8 +665,7 @@ theorem pack_all_of_pack_prefix_lShaped_ge_two {n : ℕ} (hn : 2 ≤ n)
   · rw [volume_lShapedContainer hδ hL₁₀ hL₁ hL₂₀ hL₂,
       ENNReal.toReal_ofReal (add_nonneg zero_le_one (mul_nonneg hδ (add_nonneg hL₁₀ hL₂₀)))]
     have hsum_L : L₁ + L₂ < 2 * (Real.log 2 + 1 / (2 * (n : ℝ))) := by
-      have h1 : L₁ < Real.log 2 + 1 / (2 * (n : ℝ)) := rowOneLength_lt hn1
-      linarith [h1, hL₂_lt]
+      linarith [hL₁_lt, hL₂_lt]
     have hmul : δ * (L₁ + L₂) < δ * (2 * (Real.log 2 + 1 / (2 * (n : ℝ)))) :=
       mul_lt_mul_of_pos_left hsum_L (by dsimp only [δ]; positivity)
     have hmul_eq :
@@ -676,16 +680,21 @@ Meir–Moser packing in `[0, 1 + 1 / n]^2`. -/
 theorem pack_all_of_pack_prefix_ge_two {n : ℕ} (hn : 2 ≤ n)
     (hp : HasMeirMoserPrefixPacking (n - 1) 1 1) :
     HasMeirMoserFullPacking (1 + 1 / (n : ℝ)) (1 + 1 / (n : ℝ)) := by
-  obtain ⟨x, y, rot, _, hpack, _⟩ := pack_all_of_pack_prefix_lShaped_ge_two hn hp
+  obtain ⟨x, y, rot, _, _, _, _, _, _, _, _, hpack, _⟩ :=
+    pack_all_of_pack_prefix_lShaped_ge_two hn hp
   exact hasMeirMoserFullPacking_iff.mpr ⟨x, y, rot, hpack⟩
 
-/-- For `1000 ≤ n`, any prefix packing of `P_1, ..., P_{n - 1}` in `[0, 1]^2` extends to a
-rotatable packing of all `P_i` (`i ∈ ℕ+`) inside `[0, 1 + 1 / n]^2` whose closed rectangles lie in a
-measurable subset `Ω ⊆ [0, 1 + 1 / n]^2` of finite measure strictly less than
+/-- Theorem 2.1 (`packing_rectangles02.3.tex`, lines 182–185, L-shaped container bound): for
+`1000 ≤ n`, any prefix packing of `P_1, ..., P_{n - 1}` in `[0, 1]^2` extends to a rotatable
+packing of all `P_i` (`i ∈ ℕ+`) inside `lShapedContainer (1 / n) L₁ L₂ ⊆ [0, 1 + 1 / n]^2`,
+with `0 ≤ L₁, L₂ < Real.log 2 + 1 / (2 * n)` (`≤ 1`) and Lebesgue measure strictly less than
 `1 + 2 / n * (Real.log 2 + 1 / (2 * n))`. -/
 theorem pack_all_of_pack_prefix_lShaped {n : ℕ} (hn : 1000 ≤ n)
     (hp : HasMeirMoserPrefixPacking (n - 1) 1 1) :
-    ∃ (x y : ℕ+ → ℝ) (rot : ℕ+ → Bool) (Ω : Set (ℝ × ℝ)),
+    ∃ (x y : ℕ+ → ℝ) (rot : ℕ+ → Bool) (L₁ L₂ : ℝ),
+      0 ≤ L₁ ∧ L₁ < Real.log 2 + 1 / (2 * (n : ℝ)) ∧ L₁ ≤ 1 ∧
+      0 ≤ L₂ ∧ L₂ < Real.log 2 + 1 / (2 * (n : ℝ)) ∧ L₂ ≤ 1 ∧
+      let Ω := lShapedContainer (1 / (n : ℝ)) L₁ L₂
       IsAxisParallelRotatableRectPacking meirMoserWidth meirMoserHeight
         (1 + 1 / (n : ℝ)) (1 + 1 / (n : ℝ)) x y rot ∧
       MeasurableSet Ω ∧
@@ -697,8 +706,9 @@ theorem pack_all_of_pack_prefix_lShaped {n : ℕ} (hn : 1000 ≤ n)
       (MeasureTheory.volume Ω).toReal < 1 + 2 / (n : ℝ) * (Real.log 2 + 1 / (2 * (n : ℝ))) :=
   pack_all_of_pack_prefix_lShaped_ge_two (by omega : 2 ≤ n) hp
 
-/-- For `1000 ≤ n`, any prefix packing of `P_1, ..., P_{n - 1}` in `[0, 1]^2` extends to a full
-Meir–Moser packing in `[0, 1 + 1 / n]^2`. -/
+/-- Theorem 2.1 (`packing_rectangles02.3.tex`, lines 182–185, square container): for `1000 ≤ n`,
+any prefix packing of `P_1, ..., P_{n - 1}` in `[0, 1]^2` extends to a full Meir–Moser packing in
+`[0, 1 + 1 / n]^2`. -/
 theorem pack_all_of_pack_prefix {n : ℕ} (hn : 1000 ≤ n)
     (hp : HasMeirMoserPrefixPacking (n - 1) 1 1) :
     HasMeirMoserFullPacking (1 + 1 / (n : ℝ)) (1 + 1 / (n : ℝ)) :=
@@ -804,10 +814,14 @@ theorem hasMeirMoserPrefixPacking_1360 : HasMeirMoserPrefixPacking 1360 1 1 := b
   simpa only [Nat.reduceMul, Nat.reduceAdd] using hgrid
 
 /-- Unconditional L-shaped area-estimate instantiation at `n = 1000`: all Meir–Moser rectangles
-pack into `[0, 1 + 1 / 1000]^2` inside a measurable set `Ω` of finite measure strictly less than
+pack into the explicit L-shaped container `lShapedContainer (1 / 1000) L₁ L₂ ⊆ [0, 1 + 1 / 1000]^2`
+with `0 ≤ L₁, L₂ < Real.log 2 + 1 / 2000` (`≤ 1`) and Lebesgue measure strictly less than
 `1 + 2 / 1000 * (Real.log 2 + 1 / 2000)`. -/
 theorem pack_all_1000_lShaped_unconditional :
-    ∃ (x y : ℕ+ → ℝ) (rot : ℕ+ → Bool) (Ω : Set (ℝ × ℝ)),
+    ∃ (x y : ℕ+ → ℝ) (rot : ℕ+ → Bool) (L₁ L₂ : ℝ),
+      0 ≤ L₁ ∧ L₁ < Real.log 2 + 1 / (2 * ((1000 : ℕ) : ℝ)) ∧ L₁ ≤ 1 ∧
+      0 ≤ L₂ ∧ L₂ < Real.log 2 + 1 / (2 * ((1000 : ℕ) : ℝ)) ∧ L₂ ≤ 1 ∧
+      let Ω := lShapedContainer (1 / ((1000 : ℕ) : ℝ)) L₁ L₂
       IsAxisParallelRotatableRectPacking meirMoserWidth meirMoserHeight
         (1 + 1 / ((1000 : ℕ) : ℝ)) (1 + 1 / ((1000 : ℕ) : ℝ)) x y rot ∧
       MeasurableSet Ω ∧
@@ -828,10 +842,10 @@ theorem pack_all_1000_unconditional :
   rw [h1000]
   exact pack_all_of_pack_prefix (n := 1000) le_rfl hasMeirMoserPrefixPacking_999
 
-/-- Subsection 2.3 Corollary (square container): conditional on the Subsection 2.1 computer
-packing of `10^11` rectangles leaving the empty box `emptyBoxWidth × emptyBoxHeight`, all
-Meir–Moser rectangles pack into the square `[0, corollarySide]^2` of side length
-`1 + 1 / (1.35 · 10^11 + 1)`. -/
+/-- Corollary 2.2 (`packing_rectangles02.3.tex`, lines 227–229, square container): conditional on
+the Subsection 2.1 computer packing of `10^11` rectangles leaving the empty box
+`emptyBoxWidth × emptyBoxHeight`, all Meir–Moser rectangles pack into the square
+`[0, corollarySide]^2` of side length `1 + 1 / (1.35 · 10^11 + 1)`. -/
 theorem pack_all_from_emptyBox_corollary
     (hcomp : HasMeirMoserPackingWithEmptyBox juliaPackedCount emptyBoxWidth emptyBoxHeight) :
     HasMeirMoserFullPacking corollarySide corollarySide := by
@@ -846,9 +860,9 @@ theorem pack_all_from_emptyBox_corollary
     rfl
   rwa [hside] at hpack
 
-/-- Subsection 2.3 Corollary (excess area `ϵ < 1.49 · 10^-11`): conditional on the Subsection 2.1
-empty-box packing, all Meir–Moser rectangles pack into a square container `[0, corollarySide]^2` of
-area `1 + ε` with `0 < ε < corollaryEpsilonBound`. -/
+/-- Corollary 2.2 (`packing_rectangles02.3.tex`, lines 227–229, excess area `ϵ < 1.49 · 10^-11`):
+conditional on the Subsection 2.1 empty-box packing, all Meir–Moser rectangles pack into a square
+container `[0, corollarySide]^2` of area `1 + ε` with `0 < ε < corollaryEpsilonBound`. -/
 theorem pack_all_from_emptyBox_epsilon_bound
     (hcomp : HasMeirMoserPackingWithEmptyBox juliaPackedCount emptyBoxWidth emptyBoxHeight) :
     ∃ ε : ℝ, 0 < ε ∧ ε < corollaryEpsilonBound ∧
@@ -856,13 +870,17 @@ theorem pack_all_from_emptyBox_epsilon_bound
   ⟨corollarySide * corollarySide - 1, corollarySide_sq_sub_one_pos, corollarySide_sq_sub_one_lt,
     corollarySide, corollarySide, by ring, pack_all_from_emptyBox_corollary hcomp⟩
 
-/-- Subsection 2.3 Corollary (tighter L-shaped container area bound): conditional on the
-Subsection 2.1 empty-box packing, all Meir–Moser rectangles pack inside `[0, corollarySide]^2`
-within a measurable L-shaped region `Ω` of finite measure whose area is strictly less than the
-L-shaped bound and strictly less than `1 + corollaryEpsilonBound`. -/
+/-- Corollary 2.2 (`packing_rectangles02.3.tex`, lines 227–229, tighter L-shaped container area
+bound): conditional on the Subsection 2.1 empty-box packing, all Meir–Moser rectangles pack inside
+`lShapedContainer (1 / (totalPackedTarget + 1)) L₁ L₂ ⊆ [0, corollarySide]^2` with
+`0 ≤ L₁, L₂ < Real.log 2 + 1 / (2 * (totalPackedTarget + 1))` (`≤ 1`) and Lebesgue measure
+strictly less than the L-shaped bound and strictly less than `1 + corollaryEpsilonBound`. -/
 theorem pack_all_from_emptyBox_lShaped_epsilon_bound
     (hcomp : HasMeirMoserPackingWithEmptyBox juliaPackedCount emptyBoxWidth emptyBoxHeight) :
-    ∃ (x y : ℕ+ → ℝ) (rot : ℕ+ → Bool) (Ω : Set (ℝ × ℝ)),
+    ∃ (x y : ℕ+ → ℝ) (rot : ℕ+ → Bool) (L₁ L₂ : ℝ),
+      0 ≤ L₁ ∧ L₁ < Real.log 2 + 1 / (2 * ((totalPackedTarget : ℝ) + 1)) ∧ L₁ ≤ 1 ∧
+      0 ≤ L₂ ∧ L₂ < Real.log 2 + 1 / (2 * ((totalPackedTarget : ℝ) + 1)) ∧ L₂ ≤ 1 ∧
+      let Ω := lShapedContainer (1 / ((totalPackedTarget : ℝ) + 1)) L₁ L₂
       IsAxisParallelRotatableRectPacking meirMoserWidth meirMoserHeight
         corollarySide corollarySide x y rot ∧
       MeasurableSet Ω ∧
@@ -880,7 +898,8 @@ theorem pack_all_from_emptyBox_lShaped_epsilon_bound
   have hn : 1000 ≤ totalPackedTarget + 1 := by
     rw [totalPackedTarget_def]
     norm_num
-  obtain ⟨x, y, rot, Ω, hpack, hmeas, hsub, hclosed, hfin, hvol⟩ :=
+  obtain ⟨x, y, rot, L₁, L₂, hL₁₀, hL₁_lt, hL₁, hL₂₀, hL₂_lt, hL₂,
+      hpack, hmeas, hsub, hclosed, hfin, hvol⟩ :=
     pack_all_of_pack_prefix_lShaped hn (hasMeirMoserPrefixPacking_totalPackedTarget hcomp)
   have hside : (1 : ℝ) + 1 / ((totalPackedTarget + 1 : ℕ) : ℝ) = corollarySide := by
     rw [corollarySide_def]
@@ -890,11 +909,7 @@ theorem pack_all_from_emptyBox_lShaped_epsilon_bound
     push_cast
     rfl
   rw [hside] at hpack hsub
-  have hvol' :
-      (MeasureTheory.volume Ω).toReal <
-        1 + 2 / ((totalPackedTarget : ℝ) + 1) *
-          (Real.log 2 + 1 / (2 * ((totalPackedTarget : ℝ) + 1))) := by
-    rwa [← hcast]
+  rw [hcast] at hL₁_lt hL₂_lt hmeas hsub hclosed hfin hvol
   have hbound :
       1 + 2 / ((totalPackedTarget : ℝ) + 1) *
           (Real.log 2 + 1 / (2 * ((totalPackedTarget : ℝ) + 1))) <
@@ -914,7 +929,8 @@ theorem pack_all_from_emptyBox_lShaped_epsilon_bound
       rw [totalPackedTarget_def, corollaryEpsilonBound_def]
       norm_num
     exact h1.trans h2
-  exact ⟨x, y, rot, Ω, hpack, hmeas, hsub, hclosed, hfin, hvol', hbound⟩
+  exact ⟨x, y, rot, L₁, L₂, hL₁₀, hL₁_lt, hL₁, hL₂₀, hL₂_lt, hL₂,
+    hpack, hmeas, hsub, hclosed, hfin, hvol, hbound⟩
 
 end Corollaries
 

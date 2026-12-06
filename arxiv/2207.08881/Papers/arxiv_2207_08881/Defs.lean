@@ -68,27 +68,29 @@ and Donatella Occorsio (`arXiv:2207.08881v1`, Sections 1--4):
 
 ## Source correspondence
 - `FMO2022_2.tex` (`arXiv:2207.08881v1`):
-  `\label{T}` (`complexOscillatoryIntegral`),
-  `\label{bmlapoly}` (`iteratedBernsteinBasis`, `iteratedBernsteinBasis_def`),
-  `\label{inte_osc}` (`OscillatoryKernelKind`, `oscillatoryIntegral`),
-  Section 3 unnumbered decomposition (`bernsteinProductRule`, `bernsteinProductRemainder`,
-  `oscillatoryIntegral_eq_rule_add_remainder`),
-  `\label{vm}` (`modifiedMoment`),
-  Section 2.1 weight $\phi(x) = \sqrt{a^2 - x^2}$ (`ditzianTotikWeight_symm`),
-  Section 3.1 partition and `\label{coeff_final}` (`subintervalCount`, `subintervalCount_cast`,
-  `lt_subintervalCount_mul_pi`, `subintervalStep`, `subintervalNode`, `subintervalToUnit`,
-  `unitToSubinterval`, `gaussLegendreSymNode`, `strictMono_gaussLegendreSymNode`,
-  `eval_shiftedLegendreReal_gaussLegendreSymNode`, `gaussLegendreSymWeight`,
-  `subintervalGaussError`, `approxModifiedMoment`),
-  `\label{formula_prodotto}` (`discreteProductRule`),
-  Section 4 empirical error $e_{m, \ell}^\omega$ (`empiricalQuadError`).
+  Eq. (1.1) (`FMO2022_2.tex:140`, `complexOscillatoryIntegral`),
+  Eq. (2.3) (`FMO2022_2.tex:177`, `iteratedBernsteinBasis`, `iteratedBernsteinBasis_def`),
+  Eq. (2.4)–(2.5) (`FMO2022_2.tex:189–195`, `iteratedBernsteinMatrix_two_pow`,
+  `iteratedBernsteinOp_two_pow`),
+  Eq. (3.1) (`FMO2022_2.tex:208`, `OscillatoryKernelKind`, `oscillatoryIntegral`),
+  Section 3 unnumbered decomposition (`FMO2022_2.tex:212`, `bernsteinProductRule`,
+  `bernsteinProductRemainder`, `oscillatoryIntegral_eq_rule_add_remainder`),
+  Eq. (3.3) (`FMO2022_2.tex:215–216`, `modifiedMoment`),
+  Section 2.1 weight $\phi(x) = \sqrt{a^2 - x^2}$ (`FMO2022_2.tex:203`, `ditzianTotikWeight_symm`),
+  Section 3.1 partition and Eq. (3.6) (`FMO2022_2.tex:236–248`, `subintervalCount`,
+  `subintervalCount_cast`, `lt_subintervalCount_mul_pi`, `subintervalStep`, `subintervalNode`,
+  `subintervalToUnit`, `unitToSubinterval`, `gaussLegendreSymNode`,
+  `strictMono_gaussLegendreSymNode`, `eval_shiftedLegendreReal_gaussLegendreSymNode`,
+  `gaussLegendreSymWeight`, `subintervalGaussError`, `approxModifiedMoment`),
+  Eq. (3.7) (`FMO2022_2.tex:256–257`, `discreteProductRule`),
+  Section 4 empirical error $e_{m, \ell}^\omega$ (`FMO2022_2.tex:271`, `empiricalQuadError`).
 
 ## Formalization Notes
-- In `\label{formula_prodotto}` (`FMO2022_2.tex:257`), the printed kernel factor reads
-  $\kappa(\omega(\gamma_h^{-1}(y - z_k)))$, whereas substituting `\label{coeff_final}`
-  (`FMO2022_2.tex:246`) into `\label{vm}` (`FMO2022_2.tex:216`) yields
-  $\kappa(\omega(y - \gamma_h^{-1}(z_k)))$. `discreteProductRule` uses the consistent argument
-  $\kappa(\omega(y - \gamma_h^{-1}(z_k)))$; see `README.md#formalization-notes`.
+- In Eq. (3.7) (`FMO2022_2.tex:257`), the printed kernel factor reads
+  $\kappa(\omega(\gamma_h^{-1}(y - z_k)))$, whereas substituting Eq. (3.6) (`FMO2022_2.tex:246`)
+  into Eq. (3.3) (`FMO2022_2.tex:216`) yields $\kappa(\omega(y - \gamma_h^{-1}(z_k)))$.
+  `discreteProductRule` uses the consistent argument $\kappa(\omega(y - \gamma_h^{-1}(z_k)))$;
+  see `README.md#formalization-notes`.
 -/
 
 public section
@@ -132,7 +134,7 @@ theorem iteratedBernsteinOp_eq_sum_basis (a : ℝ) (m ℓ : ℕ) (f : ℝ → �
   refine Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
 
 /-- Dyadic matrix recurrence for the iterated Boolean-sum collocation matrices
-(Equation (2.5)):
+(Equation (2.4)):
 $C_{m, 2^{p + 1}} = C_{m, 2^p} + (I - A)^{2^p} C_{m, 2^p}$. -/
 theorem iteratedBernsteinMatrix_two_pow (a : ℝ) (m p : ℕ) :
     Approximation.iteratedBernsteinMatrix (-a) a m (2 ^ (p + 1)) =
@@ -142,7 +144,7 @@ theorem iteratedBernsteinMatrix_two_pow (a : ℝ) (m p : ℕ) :
   Approximation.iteratedBernsteinMatrix_two_pow (-a) a m p
 
 /-- Dyadic operator recurrence for the iterated generalized Bernstein polynomials
-(Equation (2.6)):
+(Equation (2.5)):
 $\bar{B}_{m, 2^{p + 1}}(f, x) = 2\bar{B}_{m, 2^p}(f, x) -
 \bar{B}_{m, 2^p}(\bar{B}_{m, 2^p}(f), x)$. -/
 theorem iteratedBernsteinOp_two_pow (a : ℝ) (m p : ℕ) (f : ℝ → ℝ) (x : ℝ) :

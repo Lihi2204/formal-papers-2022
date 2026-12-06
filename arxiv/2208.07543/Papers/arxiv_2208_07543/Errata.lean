@@ -52,7 +52,7 @@ identified in Kiss and Simon (`arXiv:2208.07543`):
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_07543
 

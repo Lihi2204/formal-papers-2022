@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fiona Sloothaak, Alp Akçay, Matthieu van
    der Heijden, Geert-Jan van Houtum, "After-sales services during an asset's lifetime:
-   collaborative planning of system upgrades", arXiv:2202.12128 (v1),
+   collaborative planning of system upgrades", arXiv:2202.12128 (v2),
    https://arxiv.org/abs/2202.12128. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -60,15 +60,15 @@ regularity, overhaul schedules, upgrade policies, and S-shaped cost structure.
   `CostAssumptions`.
 * Section 3, Remark 3.4 (eq. 3.1): `aggregatedRepairCost`,
   `failureCostAssumptions_aggregatedRepairCost`.
-* Section 3, eq. 3.2 and Section 4, lines 278–290: `cycleCost`,
+* Section 3, eq. 3.2 and Section 4 (`UpgradePolicy.tex:364–368`): `cycleCost`,
   `cycleCost_monotoneOn`, `cycleCost_continuousOn`, `convexOn_cycleIntegral`,
   `cycleCost_convexOn_of_salvage_concave`, `hasDerivAt_cycleCost`, `deriv_cycleCost`.
-* Section 3, eqs. 3.3–3.5, Section 4.3 eq. 4.6, and
+* Section 3, eqs. 3.3–3.5, Section 4.3 eq. 4.10, and
   Appendix A: `OverhaulSchedule`, `UpgradePolicy`,
   `IsSShapedWithInflection`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_12128
 
@@ -142,7 +142,7 @@ structure CostAssumptions (c₀ : ℝ) (v c_f h k : ℝ → ℝ) : Prop extends
   UpgradeCostAssumptions c₀ v, FunctionalityGapAssumptions c_f, FailureCostAssumptions h k
 
 /-- Multi-component expected repair cost `k(t) = ∑ᵢ kᵢ(t) pᵢ` over `I` critical components. -/
-def aggregatedRepairCost {I : ℕ} (kComp : Fin I → ℝ → ℝ) (p : Fin I → ℝ) (t : ℝ) : ℝ :=
+@[expose] def aggregatedRepairCost {I : ℕ} (kComp : Fin I → ℝ → ℝ) (p : Fin I → ℝ) (t : ℝ) : ℝ :=
   ∑ i, kComp i t * p i
 
 @[simp]
@@ -166,7 +166,7 @@ theorem failureCostAssumptions_aggregatedRepairCost {I : ℕ} {h : ℝ → ℝ}
 /-! ### Cycle Cost Function and Analytic Regularity -/
 
 /-- Cycle cost `C(T) = -v(T) + ∫₀ᵀ c_f(t) dt + ∫₀ᵀ k(t) h(t) dt` for a cycle of length `T`. -/
-noncomputable def cycleCost (v c_f h k : ℝ → ℝ) (T : ℝ) : ℝ :=
+@[expose] noncomputable def cycleCost (v c_f h k : ℝ → ℝ) (T : ℝ) : ℝ :=
   -v T + (∫ t in (0 : ℝ)..T, c_f t) + (∫ t in (0 : ℝ)..T, k t * h t)
 
 theorem cycleCost_def (v c_f h k : ℝ → ℝ) (T : ℝ) :
@@ -391,7 +391,7 @@ theorem horizon_pos {H : ℝ} (sched : OverhaulSchedule H) : 0 < H := by
   rw [← sched.sum_eq]; exact Finset.sum_pos (fun i _ ↦ sched.pos i) Finset.univ_nonempty
 
 /-- Trivial overhaul schedule over `H > 0` with zero planned overhauls (`m = 0`). -/
-def noOverhauls {H : ℝ} (hH : 0 < H) : OverhaulSchedule H where
+@[expose] def noOverhauls {H : ℝ} (hH : 0 < H) : OverhaulSchedule H where
   m := 0
   M := ![H]
   pos i := by fin_cases i; simpa using hH
@@ -406,7 +406,7 @@ theorem noOverhauls_M {H : ℝ} (hH : 0 < H) (i : Fin ((noOverhauls hH).m + 1)) 
   change (![H] : Fin 1 → ℝ) i = H; fin_cases i; rfl
 
 /-- Equidistant overhaul schedule over `H > 0` with `m` overhauls spaced by `H / (m + 1)`. -/
-noncomputable def equidistant {H : ℝ} (hH : 0 < H) (m : ℕ) : OverhaulSchedule H where
+@[expose] noncomputable def equidistant {H : ℝ} (hH : 0 < H) (m : ℕ) : OverhaulSchedule H where
   m := m
   M _ := H / ((m : ℝ) + 1)
   pos _ := div_pos hH (by positivity)
@@ -423,7 +423,7 @@ theorem equidistant_M {H : ℝ} (hH : 0 < H) (m : ℕ) (i : Fin ((equidistant hH
     (equidistant hH m).M i = H / ((m : ℝ) + 1) := rfl
 
 /-- Cumulative time `∑_{i ≤ j} Mᵢ` of the `j`-th planned overhaul (0-indexed `j : Fin sched.m`). -/
-def overhaulMoment {H : ℝ} (sched : OverhaulSchedule H) (j : Fin sched.m) : ℝ :=
+@[expose] def overhaulMoment {H : ℝ} (sched : OverhaulSchedule H) (j : Fin sched.m) : ℝ :=
   ∑ i ∈ Finset.univ.filter (fun i : Fin (sched.m + 1) ↦ i.1 ≤ j.1), sched.M i
 
 theorem overhaulMoment_def {H : ℝ} (sched : OverhaulSchedule H) (j : Fin sched.m) :
@@ -465,7 +465,7 @@ theorem overhaulMoment_injective {H : ℝ} (sched : OverhaulSchedule H) :
     Function.Injective sched.overhaulMoment := sched.overhaulMoment_strictMono.injective
 
 /-- Sub-horizon length `∑_{l ≤ i ≤ j} Mᵢ` between 0-indexed interval indices `l` and `j`. -/
-def subHorizon {H : ℝ} (sched : OverhaulSchedule H) (l j : ℕ) : ℝ :=
+@[expose] def subHorizon {H : ℝ} (sched : OverhaulSchedule H) (l j : ℕ) : ℝ :=
   ∑ i ∈ Finset.univ.filter (fun i : Fin (sched.m + 1) ↦ l ≤ i.1 ∧ i.1 ≤ j), sched.M i
 
 theorem subHorizon_def {H : ℝ} (sched : OverhaulSchedule H) (l j : ℕ) :
@@ -522,7 +522,7 @@ theorem overhaulMoment_add_subHorizon {H : ℝ} (sched : OverhaulSchedule H) (j 
     subHorizon_add_subHorizon sched (Nat.zero_le _) (Nat.le_of_lt j.2), subHorizon_zero_m]
 
 /-- Tail overhaul schedule on `(Oⱼ, H]` of length `subHorizon (j + 1) m`. -/
-def tail {H : ℝ} (sched : OverhaulSchedule H) (j : Fin sched.m) :
+@[expose] def tail {H : ℝ} (sched : OverhaulSchedule H) (j : Fin sched.m) :
     OverhaulSchedule (sched.subHorizon (j.1 + 1) sched.m) where
   m := sched.m - 1 - j.1
   M k := sched.M ⟨j.1 + 1 + k.1, by omega⟩
@@ -612,7 +612,7 @@ theorem T_mem_Icc {H : ℝ} (pi : UpgradePolicy H) (i : Fin (pi.N + 1)) : pi.T i
   ⟨pi.nonneg i, pi.T_le_horizon i⟩
 
 /-- Cumulative time `∑_{i ≤ n} Tᵢ` of the `n`-th system upgrade (0-indexed `n : Fin pi.N`). -/
-def upgradeTime {H : ℝ} (pi : UpgradePolicy H) (n : Fin pi.N) : ℝ :=
+@[expose] def upgradeTime {H : ℝ} (pi : UpgradePolicy H) (n : Fin pi.N) : ℝ :=
   ∑ i ∈ Finset.univ.filter (fun i : Fin (pi.N + 1) ↦ i.1 ≤ n.1), pi.T i
 
 theorem upgradeTime_def {H : ℝ} (pi : UpgradePolicy H) (n : Fin pi.N) :
@@ -665,7 +665,7 @@ theorem upgradeTime_mem_Ioo {H : ℝ} (pi : UpgradePolicy H) (hpos : ∀ i, 0 < 
     exact hlt.trans_eq pi.sum_eq
 
 /-- Policy of never upgrading (`N = 0`, single cycle of length `H`). -/
-def noUpgrade {H : ℝ} (hH : 0 ≤ H) : UpgradePolicy H where
+@[expose] def noUpgrade {H : ℝ} (hH : 0 ≤ H) : UpgradePolicy H where
   N := 0
   T := ![H]
   nonneg i := by fin_cases i; simpa using hH
@@ -681,7 +681,7 @@ theorem noUpgrade_T {H : ℝ} (hH : 0 ≤ H) (i : Fin ((noUpgrade hH).N + 1)) :
 
 /-- Equidistant upgrade policy with `N` upgrades and `N + 1` equal cycles of length
 `H / (N + 1)`. -/
-noncomputable def equidistant {H : ℝ} (hH : 0 ≤ H) (N : ℕ) : UpgradePolicy H where
+@[expose] noncomputable def equidistant {H : ℝ} (hH : 0 ≤ H) (N : ℕ) : UpgradePolicy H where
   N := N
   T _ := H / ((N : ℝ) + 1)
   nonneg _ := div_nonneg hH (by positivity)
@@ -699,7 +699,7 @@ theorem equidistant_T {H : ℝ} (hH : 0 ≤ H) (N : ℕ) (i : Fin ((equidistant 
 
 /-- S-shaped candidate policy with `N ≥ 1` upgrades: `N` equal cycles of length `(H - t) / N`
 followed by a final cycle of length `t ∈ [0, H]`. -/
-noncomputable def sShapedTail {H : ℝ} (N : ℕ) (hN : 1 ≤ N) (t : ℝ) (ht0 : 0 ≤ t)
+@[expose] noncomputable def sShapedTail {H : ℝ} (N : ℕ) (hN : 1 ≤ N) (t : ℝ) (ht0 : 0 ≤ t)
     (htH : t ≤ H) : UpgradePolicy H where
   N := N
   T i := if i.1 < N then (H - t) / (N : ℝ) else t
@@ -726,7 +726,7 @@ theorem sShapedTail_T {H : ℝ} (N : ℕ) (hN : 1 ≤ N) (t : ℝ) (ht0 : 0 ≤ 
     (sShapedTail N hN t ht0 htH).T i = if i.1 < N then (H - t) / (N : ℝ) else t := rfl
 
 /-- Cast an upgrade policy along a horizon equality `H₁ = H₂`. -/
-def castHorizon {H₁ H₂ : ℝ} (h : H₁ = H₂) (pi : UpgradePolicy H₁) : UpgradePolicy H₂ where
+@[expose] def castHorizon {H₁ H₂ : ℝ} (h : H₁ = H₂) (pi : UpgradePolicy H₁) : UpgradePolicy H₂ where
   N := pi.N; T := pi.T; nonneg := pi.nonneg; sum_eq := h ▸ pi.sum_eq
 
 @[simp]
@@ -742,7 +742,7 @@ theorem castHorizon_upgradeTime {H₁ H₂ : ℝ} (h : H₁ = H₂) (pi : Upgrad
     (n : Fin (pi.castHorizon h).N) : (pi.castHorizon h).upgradeTime n = pi.upgradeTime n := rfl
 
 /-- Concatenation of `pi₁` on `[0, H₁]` and `pi₂` on `[H₁, H₁ + H₂]` with an upgrade at `H₁`. -/
-def concat {H₁ H₂ : ℝ} (pi₁ : UpgradePolicy H₁) (pi₂ : UpgradePolicy H₂) :
+@[expose] def concat {H₁ H₂ : ℝ} (pi₁ : UpgradePolicy H₁) (pi₂ : UpgradePolicy H₂) :
     UpgradePolicy (H₁ + H₂) where
   N := pi₁.N + 1 + pi₂.N
   T i := Fin.append pi₁.T pi₂.T (Fin.cast (Nat.add_assoc (pi₁.N + 1) pi₂.N 1) i)
@@ -865,7 +865,7 @@ theorem concat_upgradeTime_right {H₁ H₂ : ℝ} (pi₁ : UpgradePolicy H₁) 
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi1 hi2; omega
 
 /-- Prefix policy on `[0, pi.upgradeTime n₀]` obtained by splitting `pi` at upgrade `n₀`. -/
-def splitLeft {H : ℝ} (pi : UpgradePolicy H) (n₀ : Fin pi.N) :
+@[expose] def splitLeft {H : ℝ} (pi : UpgradePolicy H) (n₀ : Fin pi.N) :
     UpgradePolicy (pi.upgradeTime n₀) where
   N := n₀.1
   T i := pi.T ⟨i.1, by omega⟩
@@ -881,7 +881,7 @@ def splitLeft {H : ℝ} (pi : UpgradePolicy H) (n₀ : Fin pi.N) :
       (fun _ _ ↦ rfl)
 
 /-- Suffix policy on `[pi.upgradeTime n₀, H]` obtained by splitting `pi` at upgrade `n₀`. -/
-def splitRight {H : ℝ} (pi : UpgradePolicy H) (n₀ : Fin pi.N) :
+@[expose] def splitRight {H : ℝ} (pi : UpgradePolicy H) (n₀ : Fin pi.N) :
     UpgradePolicy (H - pi.upgradeTime n₀) where
   N := pi.N - 1 - n₀.1
   T k := pi.T ⟨n₀.1 + 1 + k.1, by omega⟩
@@ -951,7 +951,7 @@ theorem concat_splitLeft_splitRight {H : ℝ} (pi : UpgradePolicy H) (n₀ : Fin
     exact htr.trans hval
 
 /-- Deletion of a zero-length cycle `T(i₀) = 0` from a policy with `N = N' + 1` upgrades. -/
-def eraseCycle {H : ℝ} (pi : UpgradePolicy H) {N' : ℕ} (hN : pi.N = N' + 1)
+@[expose] def eraseCycle {H : ℝ} (pi : UpgradePolicy H) {N' : ℕ} (hN : pi.N = N' + 1)
     (i₀ : Fin (N' + 2)) (hi₀ : pi.T (Fin.cast (by omega) i₀) = 0) : UpgradePolicy H where
   N := N'
   T j := pi.T (Fin.cast (by omega) (i₀.succAbove j))
@@ -1032,7 +1032,8 @@ theorem eraseCycle_upgradeTime_eq {H : ℝ} (pi : UpgradePolicy H) {N' : ℕ} (h
       (fun _ _ ↦ rfl)
 
 /-- Permutation of cycle durations of `pi` by `σ : Equiv.Perm (Fin (pi.N + 1))`. -/
-def permute {H : ℝ} (pi : UpgradePolicy H) (σ : Equiv.Perm (Fin (pi.N + 1))) : UpgradePolicy H where
+@[expose] def permute {H : ℝ} (pi : UpgradePolicy H) (σ : Equiv.Perm (Fin (pi.N + 1))) :
+    UpgradePolicy H where
   N := pi.N; T i := pi.T (σ i); nonneg i := pi.nonneg (σ i)
   sum_eq := by rw [Equiv.sum_comp σ pi.T, pi.sum_eq]
 

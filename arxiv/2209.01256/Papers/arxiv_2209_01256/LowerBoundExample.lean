@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2209_01256.GaussianHeatExtrema
 public import Papers.arxiv_2209_01256.LowerBound
 
 /-!
@@ -322,7 +323,7 @@ private lemma expWeights_valueFun_le {K : ℕ} (hK : 0 < K) {η C₀ : ℝ}
   | 0, m, hm_max, hm_exp => by
       have : IsProbabilityMeasure (m : Meas K) := m.prop
       have hv0 : valueFun 0 m = ∫ x, maxCoord x ∂(m : Meas K) :=
-        sub_eq_zero.mp (abs_nonpos_iff.mp (by simpa using abs_valueFun_sub_le hK 0 m))
+        sub_eq_zero.mp (abs_nonpos_iff.mp (by simpa using abs_valueFun_sub_le hK 0 m hm_max))
       rw [hv0, Nat.cast_zero, zero_mul, Real.exp_zero,
         show η * (∫ x, maxCoord x ∂(m : Meas K)) + 1 - Real.log C₀ =
           ∫ x, (η * maxCoord x + (1 - Real.log C₀)) ∂(m : Meas K) by
@@ -385,6 +386,7 @@ private lemma expWeights_valueFun_le {K : ℕ} (hK : 0 < K) {η C₀ : ℝ}
       have hval_abs : ∀ (a : AdvDist K) (y : Signal K), |valueFun k (updateBelief m a y)| ≤ B :=
         fun a y ↦ by
           have hv := abs_valueFun_sub_le hK k (updateBelief m a y)
+            (integrable_maxCoord_updateBelief hm_max a y)
           have hi : |∫ x, maxCoord x ∂(updateBelief m a y : Meas K)| ≤
               (∫ x, |maxCoord x| ∂(m : Meas K)) + Real.sqrt K := by
             by_cases hy0 : hatAdv a y = 0

@@ -49,7 +49,7 @@ principles, zero-mean subspace decomposition, and unique zero-mean Poisson solva
 ## Source correspondence
 
 Formalizes the weighted graph calculus and Poisson background equations of `arXiv:2203.08747v1`:
-- Section 2 definitions ( and surrounding definitions of $\Gamma(u, v)$, $|\nabla u|$,
+- Section 2 definitions (Eq. (2.1) and surrounding definitions of $\Gamma(u, v)$, $|\nabla u|$,
   $\int_V u \, d\mu$, and $|V|$);
 - Section 3 zero-mean Poisson background equation (lines 278–281);
 - Section 4 constant and zero-mean splitting.
@@ -59,7 +59,7 @@ Formalizes the weighted graph calculus and Poisson background equations of `arXi
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08747
 
@@ -72,7 +72,7 @@ section MeasureAndDirac
 variable {V : Type*}
 
 /-- A vertex measure `μ : V → ℝ` is strictly positive if `0 < μ x` at every vertex `x : V`. -/
-def IsPosVertexMeasure (μ : V → ℝ) : Prop := ∀ x, 0 < μ x
+@[expose] def IsPosVertexMeasure (μ : V → ℝ) : Prop := ∀ x, 0 < μ x
 
 lemma isPosVertexMeasure_def (μ : V → ℝ) : IsPosVertexMeasure μ = (∀ x, 0 < μ x) := rfl
 
@@ -92,7 +92,7 @@ lemma IsPosVertexMeasure.nonneg {μ : V → ℝ} (hμ : IsPosVertexMeasure μ) (
 
 /-- Normalized Dirac mass $\delta_p : V \to \mathbb{R}$ centered at `p : V` with respect to `μ`,
 taking value $(\mu(p))^{-1}$ at `p` and `0` elsewhere so that $\int_V u \delta_p \, d\mu = u(p)$. -/
-noncomputable def muDirac (μ : V → ℝ) (p x : V) : ℝ := by
+@[expose] noncomputable def muDirac (μ : V → ℝ) (p x : V) : ℝ := by
   classical exact if x = p then (μ p)⁻¹ else 0
 
 lemma muDirac_def (μ : V → ℝ) (p x : V) :
@@ -118,7 +118,7 @@ section FiniteIntegral
 variable {V : Type*} [Fintype V]
 
 /-- Total vertex volume $|V| = \sum_{x \in V} \mu(x)$ of a finite vertex type `V` under `μ`. -/
-def graphVolume (μ : V → ℝ) : ℝ := ∑ x : V, μ x
+@[expose] def graphVolume (μ : V → ℝ) : ℝ := ∑ x : V, μ x
 
 lemma graphVolume_def (μ : V → ℝ) : graphVolume μ = ∑ x : V, μ x := rfl
 
@@ -133,7 +133,7 @@ theorem graphVolume_pos [Nonempty V] {μ : V → ℝ} (hμ : IsPosVertexMeasure 
 
 /-- Discrete vertex integral $\int_V u \, d\mu = \sum_{x \in V} \mu(x) u(x)$ on a finite vertex
 type `V`. -/
-def muIntegral (μ : V → ℝ) (u : V → ℝ) : ℝ := ∑ x : V, μ x * u x
+@[expose] def muIntegral (μ : V → ℝ) (u : V → ℝ) : ℝ := ∑ x : V, μ x * u x
 
 lemma muIntegral_def (μ : V → ℝ) (u : V → ℝ) : muIntegral μ u = ∑ x : V, μ x * u x := rfl
 
@@ -248,7 +248,7 @@ variable {V : Type*} [Fintype V]
 /-- The analyst's weighted graph Laplacian
 $(\Delta u)(x) = \frac{1}{\mu(x)} \sum_{y \sim x} w_{y x} (u(y) - u(x))$ on a finite simple
 graph `G`. -/
-noncomputable def muLaplacian (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] noncomputable def muLaplacian (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (u : V → ℝ) (x : V) : ℝ :=
   (1 / μ x) * ∑ y : V, (by classical exact if G.Adj y x then w y x * (u y - u x) else 0)
 
@@ -325,7 +325,7 @@ theorem muLaplacian_eq_neg_formalWeightedLaplacian (G : SimpleGraph V) [G.Locall
 
 /-- The discrete bilinear gradient form (carré du champ)
 $\Gamma(u, v)(x) = \frac{1}{2 \mu(x)} \sum_{y \sim x} w_{x y} (u(y) - u(x))(v(y) - v(x))$. -/
-noncomputable def carreDuChamp (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] noncomputable def carreDuChamp (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (u v : V → ℝ) (x : V) : ℝ :=
   (1 / (2 * μ x)) *
     ∑ y : V, (by classical exact if G.Adj x y then w x y * (u y - u x) * (v y - v x) else 0)
@@ -448,7 +448,7 @@ theorem carreDuChamp_self_nonneg (G : SimpleGraph V) {μ : V → ℝ} {w : V →
   · exact le_rfl
 
 /-- Length of the discrete gradient $|\nabla u|(x) = \sqrt{\Gamma(u, u)(x)}$ at vertex `x`. -/
-noncomputable def gradLength (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] noncomputable def gradLength (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (u : V → ℝ) (x : V) : ℝ :=
   Real.sqrt (carreDuChamp G μ w u u x)
 
@@ -504,7 +504,7 @@ section ZeroMeanSubspace
 variable {V : Type*} [Fintype V]
 
 /-- The zero-mean subspace $H^0(V) = \{v : V \to \mathbb{R} \mid \int_V v \, d\mu = 0\}$. -/
-def zeroMeanSubspace (μ : V → ℝ) : Submodule ℝ (V → ℝ) where
+@[expose] def zeroMeanSubspace (μ : V → ℝ) : Submodule ℝ (V → ℝ) where
   carrier := {v : V → ℝ | muIntegral μ v = 0}
   zero_mem' := muIntegral_zero μ
   add_mem' {u v} hu hv := by
@@ -518,7 +518,7 @@ lemma mem_zeroMeanSubspace_iff {μ : V → ℝ} {v : V → ℝ} :
 
 /-- Canonical projection $f \mapsto f - \frac{1}{|V|} \int_V f \, d\mu$ onto the zero-mean
 subspace `zeroMeanSubspace μ`. -/
-noncomputable def zeroMeanProj (μ : V → ℝ) (f : V → ℝ) (x : V) : ℝ :=
+@[expose] noncomputable def zeroMeanProj (μ : V → ℝ) (f : V → ℝ) (x : V) : ℝ :=
   f x - muIntegral μ f / graphVolume μ
 
 lemma zeroMeanProj_def (μ : V → ℝ) (f : V → ℝ) :
@@ -816,7 +816,7 @@ theorem existsUnique_zeroMean_muLaplacian_eq (G : SimpleGraph V) (hG : G.Connect
 
 /-- Canonical zero-mean Poisson solution operator assigning to `f : V → ℝ` the unique zero-mean
 solution of $\Delta u = f$ when solvable, and `0` otherwise. -/
-noncomputable def poissonZeroMean (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] noncomputable def poissonZeroMean (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (f : V → ℝ) : V → ℝ := by
   classical
   exact if h : ∃ u : V → ℝ, (∀ x, muLaplacian G μ w u x = f x) ∧ muIntegral μ u = 0

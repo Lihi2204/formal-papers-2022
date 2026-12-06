@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2202_05837.TruncatedLattice2D
+public import Papers.arxiv_2202_05837.JetCalculus
 public import Mathlib.Analysis.InnerProductSpace.Orthogonal
 
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
@@ -45,9 +46,8 @@ equivariant matching across shared sub-simplices (`sharedFacePerm`,
 
 ## Source correspondence
 
-* `main.tex`: Section 2 (--,
-  , ) and Section 3 (--, 4D unisolvency and
-  $C^m$ conformity).
+* `main.tex`: Section 2 (`(2.1)`--`(2.4)`, Lemma 2.1, Theorems 2.1--2.2) and
+  Section 3 (`(3.1)`--`(3.5)`, Theorems 3.1--3.2).
 
 ## Formalization Notes
 None.
@@ -66,6 +66,7 @@ section NormalSubspace
 
 /-- Orthogonal complement `(vectorSpan ℝ S)ᗮ` in `EuclideanSpace ℝ (Fin d)` of the affine
 direction space of `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subsimplexNormalSubspace (d : ℕ) (S : Set (EuclideanSpace ℝ (Fin d))) :
     Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
   (vectorSpan ℝ S)ᗮ
@@ -124,6 +125,7 @@ theorem finrank_subsimplexNormalSubspace_edge {d : ℕ} (hn : 2 ≤ d)
 
 /-- Canonical family of `k'` vectors spanning `subsimplexNormalSubspace d S` when its dimension
 equals `k'`; depends solely on `d`, `k'`, and the point set `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subsimplexNormalBasis (d k' : ℕ) (S : Set (EuclideanSpace ℝ (Fin d))) :
     Fin k' → EuclideanSpace ℝ (Fin d) :=
   if h : Module.finrank ℝ (subsimplexNormalSubspace d S) = k' then
@@ -248,6 +250,7 @@ end NormalSubspace
 section EdgeInterior
 
 /-- Finset of strictly positive integer barycentric pairs `(a 0, a 1)` summing to `N + 1`. -/
+@[nolint defsWithUnderscore]
 def edgeInteriorFinset (N : ℕ) : Finset (Fin 2 → ℕ) :=
   (simplexBaryIndexFinset 1 (N + 1)).filter fun a ↦ 1 ≤ a 0 ∧ 1 ≤ a 1
 
@@ -260,15 +263,18 @@ theorem mem_edgeInteriorFinset_iff {N : ℕ} {a : Fin 2 → ℕ} :
   simp [edgeInteriorFinset, mem_simplexBaryIndexFinset_iff, Fin.sum_univ_two]
 
 /-- $S_2$-equivariant carrier of `N` strictly interior barycentric indices on an edge. -/
+@[nolint defsWithUnderscore]
 abbrev EdgeInteriorIdx (N : ℕ) : Type :=
   {a : Fin 2 → ℕ // a 0 + a 1 = N + 1 ∧ 1 ≤ a 0 ∧ 1 ≤ a 1}
 
 /-- Finite type instance on `EdgeInteriorIdx N`. -/
+@[nolint defsWithUnderscore]
 instance instFintypeEdgeInteriorIdx (N : ℕ) : Fintype (EdgeInteriorIdx N) :=
   Fintype.ofFinset (p := {a : Fin 2 → ℕ | a 0 + a 1 = N + 1 ∧ 1 ≤ a 0 ∧ 1 ≤ a 1})
     (edgeInteriorFinset N) fun _ ↦ mem_edgeInteriorFinset_iff
 
 /-- Canonical bijection between `EdgeInteriorIdx N` and `Fin N` sending `a` to `a 1 - 1`. -/
+@[nolint defsWithUnderscore]
 def edgeInteriorEquivFin (N : ℕ) : EdgeInteriorIdx N ≃ Fin N where
   toFun a := ⟨a.1 1 - 1, by have := a.2; omega⟩
   invFun r := ⟨fun j ↦ if j = 0 then N - r.1 else r.1 + 1, by
@@ -286,6 +292,7 @@ def edgeInteriorEquivFin (N : ℕ) : EdgeInteriorIdx N ≃ Fin N where
   rw [Fintype.card_congr (edgeInteriorEquivFin N), Fintype.card_fin]
 
 /-- Action of `Equiv.Perm (Fin 2)` on `EdgeInteriorIdx N` by precomposition. -/
+@[nolint defsWithUnderscore]
 def EdgeInteriorIdx.perm {N : ℕ} (σ : Equiv.Perm (Fin 2)) (a : EdgeInteriorIdx N) :
     EdgeInteriorIdx N :=
   ⟨a.1 ∘ σ, by
@@ -299,6 +306,7 @@ def EdgeInteriorIdx.perm {N : ℕ} (σ : Equiv.Perm (Fin 2)) (a : EdgeInteriorId
     (EdgeInteriorIdx.perm σ a).1 = a.1 ∘ σ := by rfl
 
 /-- Equivariant barycentric weights `a j / (N + 1)` on a 1-simplex for `EdgeInteriorIdx N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeInteriorWeights (N : ℕ) (a : Fin 2 → ℕ) : Fin 2 → ℝ :=
   fun j ↦ (a j : ℝ) / ((N : ℝ) + 1)
 
@@ -332,9 +340,9 @@ theorem baryPoint_face_edgeInteriorWeights_symm {E : Type*} [AddCommGroup E] [Mo
   let a := (edgeInteriorEquivFin N).symm r
   rw [baryPoint_eq_sum_smul (K.face e.2) _ (sum_edgeInteriorWeights a), Fin.sum_univ_two]
   have hp0 : (K.face e.2).points 0 = K.points e.endpoints.1 := by
-    rw [Affine.Simplex.face_points]; rfl
+    rw [Affine.Simplex.face_points, ← SimplexEdge.endpoints_fst]
   have hp1 : (K.face e.2).points 1 = K.points e.endpoints.2 := by
-    rw [Affine.Simplex.face_points]; rfl
+    rw [Affine.Simplex.face_points, ← SimplexEdge.endpoints_snd]
   have hw0 : edgeInteriorWeights N a.1 0 = 1 - ((r : ℝ) + 1) / ((N : ℝ) + 1) := by
     have hden : ((N : ℝ) + 1) ≠ 0 := by positivity
     rw [edgeInteriorWeights_def, edgeInteriorEquivFin_symm_apply_zero, Nat.cast_sub r.isLt.le]
@@ -521,8 +529,10 @@ theorem single_edge_fullJet_vanish_of_euclidean_jets {d k c w : ℕ} (hn : 2 ≤
     intro ws hwslen x hx; rcases hx with ⟨u, hu1, _, rfl⟩
     rw [Finset.univ.affineCombination_eq_linear_combination _ u hu1, Fin.sum_univ_two]
     have hu0 : u 0 = 1 - u 1 := by rw [Fin.sum_univ_two] at hu1; linarith
-    have hp0_eq : (K.face e.2).points 0 = p₀ := by rw [Affine.Simplex.face_points]; rfl
-    have hp1_eq : (K.face e.2).points 1 = p₁ := by rw [Affine.Simplex.face_points]; rfl
+    have hp0_eq : (K.face e.2).points 0 = p₀ := by
+      rw [Affine.Simplex.face_points, ← SimplexEdge.endpoints_fst]
+    have hp1_eq : (K.face e.2).points 1 = p₁ := by
+      rw [Affine.Simplex.face_points, ← SimplexEdge.endpoints_snd]
     rw [hu0, hp0_eq, hp1_eq]; exact hline_all ws hwslen (u 1)
   exact ⟨hline_all, hface_all, fun r hr hw1 x hx ↦
     iteratedFDeriv_eq_zero_of_forall_iteratedFDerivAlong_span hp_cd
@@ -579,7 +589,8 @@ theorem pullback_mem_ker_simplexJetLM_of_euclidean_jets {d k c w : ℕ} (hn : 2 
     ⟨A.toAffineMap, A.continuous_of_finiteDimensional⟩
   have hp_cd : ContDiff ℝ (∞ : ℕ∞ω) p.1 := contDiff_of_mem_polyFunSubmodule p.2 ∞
   have hmap_K : K.map A.symm.toAffineMap A.symm.injective = stdSimplex d := by
-    ext v : 1; change A.symm (K.points v) = stdSimplexPts d v
+    ext v : 1; rw [stdSimplex_points]
+    change A.symm (K.points v) = stdSimplexPts d v
     rw [← refAffineEquiv_stdSimplexPts K finrank_euclideanSpace_fin v]
     exact A.symm_apply_apply (stdSimplexPts d v)
   rw [mem_ker_simplexJetLM_iff hn]
@@ -623,6 +634,7 @@ private lemma exists_shared_face_point {E : Type*} [AddCommGroup E] [Module ℝ 
 
 /-- Unique vertex permutation `Equiv.Perm (Fin (m' + 1))` aligning `(K₁.face h₁).points` with
 `(K₂.face h₂).points` when `K₁.points '' I₁ = K₂.points '' I₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sharedFacePerm {E : Type*} [AddCommGroup E] [Module ℝ E] {d m' : ℕ}
     {K₁ K₂ : Affine.Simplex ℝ E d} {I₁ I₂ : Finset (Fin (d + 1))}
     (h₁ : I₁.card = m' + 1) (h₂ : I₂.card = m' + 1)
@@ -697,6 +709,7 @@ theorem baryPoint_face_sharedFacePerm {E : Type*} [AddCommGroup E] [Module ℝ E
   exact baryPoint_face_comp_sharedFacePerm_symm h₁ h₂ hpts ha
 
 /-- Vertices of the 4D simplex witness with apex `(0, 0, 0, s)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessSimplex4DPts (s : ℝ) : Fin 5 → EuclideanSpace ℝ (Fin 4)
   | 0 => 0 | 1 => EuclideanSpace.single 0 (1 : ℝ) | 2 => EuclideanSpace.single 1 (1 : ℝ)
   | 3 => EuclideanSpace.single 2 (1 : ℝ) | 4 => EuclideanSpace.single 3 s
@@ -715,6 +728,7 @@ theorem witnessSimplex4DIndep {s : ℝ} (hs : s ≠ 0) :
     exact (mul_eq_zero.mp (by simpa using hj : g 3 * s = 0)).resolve_right hs]
 
 /-- Reflection-symmetric 4D two-simplex family `witnessSimplex4D` sharing `{x | x 3 = 0}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessSimplex4D (b : Bool) :
     Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 4)) 4 :=
   if b then ⟨witnessSimplex4DPts 1, witnessSimplex4DIndep one_ne_zero⟩

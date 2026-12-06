@@ -52,11 +52,11 @@ Formalizes Section 9 of K. R. Arun and Phoolan Prasad, *System of Kinematical Co
 - `KCL_review_article.tex` (`arXiv:2203.06857v1`), Section 9:
   - Subsection 9.1 (Figures 1 and 4): `concaveWedgeInitialCurve`, `concaveWedgeLinearRayMap`,
     `concaveWedgeLinearRayMap_caustic_overlap`.
-  - Subsection 9.2, Eq. : `planarPeriodicShockMach`, `planarPeriodicShockInitial`,
+  - Subsection 9.2, Eq. (9.1): `planarPeriodicShockMach`, `planarPeriodicShockInitial`,
     `planarPeriodicShockInitialCurve`, `planarPeriodicShockInitial_periodic`,
     `planarPeriodicShockInitial_neg`, `planarPeriodicShockInitial_bounds`,
     `contDiff_planarPeriodicShockInitial`.
-  - Subsection 9.3, Eq. : `spatialPeriodicShockKappa`,
+  - Subsection 9.3, Eq. (9.2): `spatialPeriodicShockKappa`,
     `spatialPeriodicShockHalfPeriod`, `spatialPeriodicShockMach`, `spatialPeriodicShockInitial`,
     `spatialPeriodicShockInitialSurface`, `spatialPeriodicShockInitial_periodic_fst`,
     `spatialPeriodicShockInitial_periodic_snd`, `spatialPeriodicShockInitial_bounds`,
@@ -67,7 +67,7 @@ Formalizes Section 9 of K. R. Arun and Phoolan Prasad, *System of Kinematical Co
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,6 +85,7 @@ local notation "E3" => EuclideanSpace ℝ (Fin 3)
 $\xi \in \mathbb{R}$ with half-angle $\alpha$: $(|\xi|\sin\alpha, \xi\cos\alpha)$
 (tangents $(\pm\sin\alpha, \cos\alpha)$, inward normals $(\cos\alpha, \mp\sin\alpha)$
 for $\pm\xi > 0$). -/
+@[expose]
 def concaveWedgeInitialCurve (α ξ : ℝ) : E2 :=
   vec2 (|ξ| * sin α) (ξ * cos α)
 
@@ -97,6 +98,7 @@ theorem concaveWedgeInitialCurve_def (α ξ : ℝ) :
 
 /-- Linear constant-speed normal ray evolution of the concave wedge at speed $m_0 > 0$:
 for $\xi > 0$ the normal angle is $-\alpha$, and for $\xi < 0$ the normal angle is $+\alpha$. -/
+@[expose]
 def concaveWedgeLinearRayMap (α m₀ : ℝ) (p : ℝ × ℝ) : E2 :=
   if 0 ≤ p.1 then
     concaveWedgeInitialCurve α p.1 + (m₀ * p.2) • planarUnitNormal (-α)
@@ -140,12 +142,14 @@ theorem concaveWedgeLinearRayMap_caustic_overlap {α m₀ t : ℝ}
 /-! ### Section 9.2: Two-Dimensional Periodic Sinusoidal Shock Front (Equation (9.1)) -/
 
 /-- Uniform initial shock Mach number $M_0 = 1.2$ in Section 9.2 (`arXiv:2203.06857v1`). -/
+@[expose]
 def planarPeriodicShockMach : ℝ := 1.2
 
 theorem planarPeriodicShockMach_def : planarPeriodicShockMach = 1.2 := rfl
 
 /-- Initial two-dimensional periodic sinusoidal shock profile
 $x_0(y) = 0.2 - 0.2 \cos(\pi y / 2)$ (Equation (9.1) of `arXiv:2203.06857v1`). -/
+@[expose]
 def planarPeriodicShockInitial (y : ℝ) : ℝ :=
   0.2 - 0.2 * cos (Real.pi * y / 2)
 
@@ -154,6 +158,7 @@ theorem planarPeriodicShockInitial_def (y : ℝ) :
 
 /-- Parametric curve $\Omega_0(y) = (0.2 - 0.2\cos(\pi y / 2), y) \in \mathbb{R}^2$ of the
 initial 2-D sinusoidal shock front (Equation (9.1)). -/
+@[expose]
 def planarPeriodicShockInitialCurve (y : ℝ) : E2 :=
   vec2 (planarPeriodicShockInitial y) y
 
@@ -188,16 +193,19 @@ theorem contDiff_planarPeriodicShockInitial : ContDiff ℝ ∞ planarPeriodicSho
 /-! ### Section 9.3: Three-Dimensional Periodic Smooth-Pulse Shock Front (Equation (9.2)) -/
 
 /-- Amplitude constant $\kappa = 0.1$ in Equation (9.2) of `arXiv:2203.06857v1`. -/
+@[expose]
 def spatialPeriodicShockKappa : ℝ := 0.1
 
 theorem spatialPeriodicShockKappa_def : spatialPeriodicShockKappa = 0.1 := rfl
 
 /-- Half-period constant $a = b = 2$ in Equation (9.2) of `arXiv:2203.06857v1`. -/
+@[expose]
 def spatialPeriodicShockHalfPeriod : ℝ := 2
 
 theorem spatialPeriodicShockHalfPeriod_def : spatialPeriodicShockHalfPeriod = 2 := rfl
 
 /-- Uniform initial shock Mach number $M_0 = 1.2$ in Section 9.3 (`arXiv:2203.06857v1`). -/
+@[expose]
 def spatialPeriodicShockMach : ℝ := 1.2
 
 theorem spatialPeriodicShockMach_def : spatialPeriodicShockMach = 1.2 := rfl
@@ -205,6 +213,7 @@ theorem spatialPeriodicShockMach_def : spatialPeriodicShockMach = 1.2 := rfl
 /-- Initial three-dimensional periodic smooth-pulse shock profile
 $x_{3,0}(x_1, x_2) = \kappa \bigl(2 - \cos(\pi x_1 / a) - \cos(\pi x_2 / b)\bigr)$ with
 $\kappa = 0.1$ and $a = b = 2$ (Equation (9.2) of `arXiv:2203.06857v1`). -/
+@[expose]
 def spatialPeriodicShockInitial (x₁ x₂ : ℝ) : ℝ :=
   spatialPeriodicShockKappa *
     (2 - cos (Real.pi * x₁ / spatialPeriodicShockHalfPeriod) -
@@ -218,6 +227,7 @@ theorem spatialPeriodicShockInitial_def (x₁ x₂ : ℝ) :
 
 /-- Parametric initial shock surface $\Omega_0(x_1, x_2) = (x_1, x_2, x_{3,0}(x_1, x_2))
 \in \mathbb{R}^3$ (Equation (9.2)). -/
+@[expose]
 def spatialPeriodicShockInitialSurface (x₁ x₂ : ℝ) : E3 :=
   vec3 x₁ x₂ (spatialPeriodicShockInitial x₁ x₂)
 

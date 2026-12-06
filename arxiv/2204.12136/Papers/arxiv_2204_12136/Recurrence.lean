@@ -2,10 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Walter Fischer,
-   "Explicit minimal positive solution to linear coefficient non-homogeneous second order
-   recurrence relation with constant non-homogenity." (SOURCE_LICENSE.txt title: "Transcendental
-   solution to linear coefficient non-homogeneous second order recurrence relation with constant
-   non-homogenity"), arXiv:2204.12136 (2022-04-26), https://arxiv.org/abs/2204.12136.
+   "Transcendental solution to linear coefficient non-homogeneous second order recurrence
+   relation with constant non-homogenity", arXiv:2204.12136v3 (submitted 2022-04-26, updated
+   2022-08-17), https://arxiv.org/abs/2204.12136v3.
    Original paper copyright (c) 2022 Jens Walter Fischer, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,9 +24,9 @@ import Mathlib.RingTheory.Algebraic.Integral
 
 Recurrence predicates, affine coefficient rates, constructive sequence evaluations, characteristic
 quadratic roots, homogeneous (`\xi = 0`) growth and ratio convergence, uniqueness of bounded
-solutions, and sign-based escape criteria for Jens Walter Fischer, *Explicit minimal positive
-solution to linear coefficient non-homogeneous second order recurrence relation with constant
-non-homogenity* (`arXiv:2204.12136`).
+solutions, and sign-based escape criteria for Jens Walter Fischer, *Transcendental solution to
+linear coefficient non-homogeneous second order recurrence relation with constant non-homogenity*
+(`arXiv:2204.12136v3`).
 
 ## Main declarations
 
@@ -67,31 +66,30 @@ non-homogenity* (`arXiv:2204.12136`).
 
 ## Source correspondence
 
-Corresponds to `Publication.tex` (`145–282`, `469–476`):
-- `\eqref{eq:second_order_rec_relations}` (`147–153`), `\eqref{eq:main_recurrence_relation}`
-  (`155–160`), `Assumption \ref{amp:affine_rates}` (`162–168`): predicates and `affineRate`.
-- `Theorem \ref{thm:monotony_thm_by_recurrence_xi_zero}` (`172–181`, `213–228`):
+Corresponds to `Publication_transcendental_positive_sol_Recurrence_order_2.tex`
+(`148–295`, `474–480`):
+- Eq. (1.1) (`148–153`), Eq. (1.2) (`159–164`), Assumption 1.2 (`166–172`): predicates and
+  `affineRate`.
+- Proposition 3.1 (`208–217`, proof `226–240`, remark `241`):
   `monotone_and_tendsto_atTop_of_xi_zero`, `geom_lower_bound_of_xi_zero`, `initial_le_of_xi_zero`,
   `monotone_and_tendsto_atTop_of_inf_ratio_pos`.
-- `Theorem \ref{thm:convergence_speed_xi_zero}` (`183–188`, `230–245`):
-  `tendsto_ratio_lowerCharRoot_of_xi_zero`.
-- `Theorem \ref{thm:explicit_form_any_solution}` (`190–200`): `charPoly`, `charDiscriminant`,
-  `lowerCharRoot`, `upperCharRoot`, `charConst`.
-- `Proposition \ref{lem:at_most_one_bdd_sol}` (`247–252`): `eq_of_isBounded_solutions`,
-  `eq_of_abs_le_solutions`.
-- `Lemma \ref{prop:behavior_above_below_threshhold}` (`254–282`): `mainRecSeq_strictMono_of_pos`,
-  `tendsto_atBot_of_exists_neg`, `tendsto_atTop_of_pos_unbounded`.
-- `Outlook` (`469–476`): `IsVarNonhomRecurrenceSol`, `varNonhomRecSeq`.
+- Proposition 3.2 (`219–224`, proof `243–258`): `tendsto_ratio_lowerCharRoot_of_xi_zero`.
+- Theorem 2.2 (`185–195`): `charPoly`, `charDiscriminant`, `lowerCharRoot`, `upperCharRoot`,
+  `charConst`.
+- Proposition 3.3 (`260–265`): `eq_of_isBounded_solutions`, `eq_of_abs_le_solutions`.
+- Lemma 3.4 (`267–295`): `mainRecSeq_strictMono_of_pos`, `tendsto_atBot_of_exists_neg`,
+  `tendsto_atTop_of_pos_unbounded`.
+- Section 5 Outlook (`474–480`): `IsVarNonhomRecurrenceSol`, `varNonhomRecSeq`.
 
 ## Formalization Notes
 
-- `Theorem \ref{thm:explicit_form_any_solution}` (`191`) states `\underline{a}, \overline{a} ∈
-  (0, 1)`, whereas `\underline{a} ∈ (0, 1)` and `\overline{a} > 1` (`lowerCharRoot_lt_one`,
-  `one_lt_upperCharRoot`), since at `1` the quadratic equals `-γ < 0` with `\mu > 0` (`400` uses
+- Theorem 2.2 (`186`) states `\underline{a}, \overline{a} ∈ (0, 1)`, whereas
+  `\underline{a} ∈ (0, 1)` and `\overline{a} > 1` (`lowerCharRoot_lt_one`,
+  `one_lt_upperCharRoot`), since at `1` the quadratic equals `-γ < 0` with `\mu > 0` (`413` uses
   `\overline{a} > 1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_12136
 
@@ -110,6 +108,7 @@ private lemma forall_ge_one_iff (P : ℕ → ℕ → Prop) :
 
 /-- Solution predicate for the general second-order recurrence with initial values `(q, a)`,
 non-homogeneity `alpha`, and coefficient sequences `lamSeq`, `muSeq`, `omegaSeq`. -/
+@[expose, nolint defsWithUnderscore]
 def IsGeneralRecurrenceSol (lamSeq muSeq omegaSeq : ℕ → ℝ) (q a alpha : ℝ)
     (seq : ℕ → ℝ) : Prop :=
   seq 0 = q ∧ seq 1 = a ∧
@@ -129,6 +128,7 @@ theorem isGeneralRecurrenceSol_iff (lamSeq muSeq omegaSeq : ℕ → ℝ) (q a al
     lamSeq i * seq (i + 1) = alpha + omegaSeq i * seq i - muSeq i * seq j)]
 
 /-- Minimal positive solution predicate for the general recurrence with `seq 0 = q`. -/
+@[expose, nolint defsWithUnderscore]
 def IsMinimalPositiveGeneralSol (lamSeq muSeq omegaSeq : ℕ → ℝ) (q alpha : ℝ)
     (seq : ℕ → ℝ) : Prop :=
   IsGeneralRecurrenceSol lamSeq muSeq omegaSeq q (seq 1) alpha seq ∧ (∀ i ≥ 1, 0 < seq i) ∧
@@ -152,7 +152,9 @@ theorem isMinimalPositiveGeneralSol_iff (lamSeq muSeq omegaSeq : ℕ → ℝ) (q
     fun ⟨h1, h2, h3⟩ ↦ ⟨h1, h2, fun _ alt _ ha hp ↦ h3 alt (ha.2.1 ▸ ha) hp⟩⟩
 
 /-- Solution predicate for the main recurrence with initial values `(0, a)` and `-xi`. -/
-def IsMainRecurrenceSol (lamSeq muSeq gammaSeq : ℕ → ℝ) (xi a : ℝ) (seq : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsMainRecurrenceSol (lamSeq muSeq gammaSeq : ℕ → ℝ) (xi a : ℝ) (seq : ℕ → ℝ) :
+    Prop :=
   seq 0 = 0 ∧ seq 1 = a ∧ ∀ i ≥ 1, lamSeq i * seq (i + 1) =
     -xi + (lamSeq i + muSeq i + gammaSeq i) * seq i - muSeq i * seq (i - 1)
 
@@ -172,7 +174,9 @@ theorem isMainRecurrenceSol_iff (lamSeq muSeq gammaSeq : ℕ → ℝ) (xi a : �
     lamSeq i * seq (i + 1) = -xi + (lamSeq i + muSeq i + gammaSeq i) * seq i - muSeq i * seq j)]
 
 /-- Minimal positive solution predicate for the main recurrence. -/
-def IsMinimalPositiveMainSol (lamSeq muSeq gammaSeq : ℕ → ℝ) (xi : ℝ) (seq : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsMinimalPositiveMainSol (lamSeq muSeq gammaSeq : ℕ → ℝ) (xi : ℝ) (seq : ℕ → ℝ) :
+    Prop :=
   IsMainRecurrenceSol lamSeq muSeq gammaSeq xi (seq 1) seq ∧ (∀ i ≥ 1, 0 < seq i) ∧
     ∀ a : ℝ, ∀ alt : ℕ → ℝ, 0 < a → IsMainRecurrenceSol lamSeq muSeq gammaSeq xi a alt →
       (∀ i ≥ 1, 0 < alt i) → ∀ i ≥ 1, seq i ≤ alt i
@@ -213,6 +217,7 @@ end Predicates
 section Sequences
 
 /-- Affine coefficient rate `i ↦ c * (i + n)` for a base rate `c : ℝ` and shift `n : ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def affineRate (c : ℝ) (n i : ℕ) : ℝ := c * ((i + n : ℕ) : ℝ)
 
 /-- Definitional formula for `Papers.arxiv_2204_12136.affineRate`. -/
@@ -230,7 +235,9 @@ private lemma affineRate_succ_ne_zero {c : ℝ} {n i : ℕ} (hc : c ≠ 0) :
   rw [affineRate_apply]; exact mul_ne_zero hc (by norm_cast; omega)
 
 /-- Solution predicate for the affine-rate recurrence with sequence non-homogeneity `xiSeq`. -/
-def IsVarNonhomRecurrenceSol (n : ℕ) (γ lam μ : ℝ) (xiSeq : ℕ → ℝ) (a : ℝ) (seq : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsVarNonhomRecurrenceSol (n : ℕ) (γ lam μ : ℝ) (xiSeq : ℕ → ℝ) (a : ℝ)
+    (seq : ℕ → ℝ) : Prop :=
   seq 0 = 0 ∧ seq 1 = a ∧ ∀ i ≥ 1, affineRate lam n i * seq (i + 1) = -xiSeq i +
     (affineRate lam n i + affineRate μ n i + affineRate γ n i) * seq i -
       affineRate μ n i * seq (i - 1)
@@ -260,7 +267,9 @@ theorem isVarNonhomRecurrenceSol_const_iff (n : ℕ) (γ lam μ xi a : ℝ) (seq
       IsMainRecurrenceSol (affineRate lam n) (affineRate μ n) (affineRate γ n) xi a seq := Iff.rfl
 
 /-- Constructive solution to the affine-rate recurrence with variable non-homogeneity `xiSeq`. -/
-noncomputable def varNonhomRecSeq (n : ℕ) (γ lam μ : ℝ) (xiSeq : ℕ → ℝ) (a : ℝ) : ℕ → ℝ
+@[expose, nolint defsWithUnderscore]
+noncomputable def varNonhomRecSeq (n : ℕ) (γ lam μ : ℝ) (xiSeq : ℕ → ℝ) (a : ℝ) :
+    ℕ → ℝ
   | 0 => 0
   | 1 => a
   | i + 2 => (-xiSeq (i + 1) + (affineRate lam n (i + 1) + affineRate μ n (i + 1) +
@@ -310,6 +319,7 @@ theorem eq_varNonhomRecSeq_of_isVarNonhomRecurrenceSol {n : ℕ} {γ lam μ : �
       exact hrec k
 
 /-- Constructive solution to the affine-rate recurrence with constant non-homogeneity `-xi`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mainRecSeq (n : ℕ) (γ lam μ xi a : ℝ) : ℕ → ℝ :=
   varNonhomRecSeq n γ lam μ (fun _ ↦ xi) a
 
@@ -398,6 +408,7 @@ end Sequences
 section Characteristic
 
 /-- Characteristic quadratic polynomial `X ↦ μ X² - (lam + μ + γ) X + lam`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def charPoly (γ lam μ : ℝ) : Polynomial ℝ :=
   Polynomial.C μ * Polynomial.X ^ 2 - Polynomial.C (lam + μ + γ) * Polynomial.X + Polynomial.C lam
 
@@ -411,6 +422,7 @@ theorem charPoly_def (γ lam μ : ℝ) : charPoly γ lam μ =
     (charPoly γ lam μ).eval z = μ * z ^ 2 - (lam + μ + γ) * z + lam := by simp [charPoly]
 
 /-- Discriminant `(lam + μ + γ)² - 4 * lam * μ` of the characteristic quadratic. -/
+@[expose, nolint defsWithUnderscore]
 def charDiscriminant (γ lam μ : ℝ) : ℝ := (lam + μ + γ) ^ 2 - 4 * lam * μ
 
 /-- Definitional formula for `Papers.arxiv_2204_12136.charDiscriminant`. -/
@@ -418,6 +430,7 @@ theorem charDiscriminant_def (γ lam μ : ℝ) :
     charDiscriminant γ lam μ = (lam + μ + γ) ^ 2 - 4 * lam * μ := rfl
 
 /-- Smaller real root `(lam + μ + γ - √Δ) / (2 * μ)` of the characteristic quadratic. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lowerCharRoot (γ lam μ : ℝ) : ℝ :=
   (lam + μ + γ - Real.sqrt (charDiscriminant γ lam μ)) / (2 * μ)
 
@@ -426,6 +439,7 @@ theorem lowerCharRoot_def (γ lam μ : ℝ) : lowerCharRoot γ lam μ =
     (lam + μ + γ - Real.sqrt (charDiscriminant γ lam μ)) / (2 * μ) := rfl
 
 /-- Larger real root `(lam + μ + γ + √Δ) / (2 * μ)` of the characteristic quadratic. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def upperCharRoot (γ lam μ : ℝ) : ℝ :=
   (lam + μ + γ + Real.sqrt (charDiscriminant γ lam μ)) / (2 * μ)
 
@@ -434,7 +448,9 @@ theorem upperCharRoot_def (γ lam μ : ℝ) : upperCharRoot γ lam μ =
     (lam + μ + γ + Real.sqrt (charDiscriminant γ lam μ)) / (2 * μ) := rfl
 
 /-- Reciprocal square-root discriminant constant `(√Δ)⁻¹`. -/
-noncomputable def charConst (γ lam μ : ℝ) : ℝ := (Real.sqrt (charDiscriminant γ lam μ))⁻¹
+@[expose, nolint defsWithUnderscore]
+noncomputable def charConst (γ lam μ : ℝ) : ℝ :=
+  (Real.sqrt (charDiscriminant γ lam μ))⁻¹
 
 /-- Definitional formula for `Papers.arxiv_2204_12136.charConst`. -/
 theorem charConst_def (γ lam μ : ℝ) :

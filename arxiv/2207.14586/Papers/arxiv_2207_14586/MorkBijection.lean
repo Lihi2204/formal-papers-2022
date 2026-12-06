@@ -40,16 +40,15 @@ axioms.
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (`Introduction`: Theorem 1.1, Corollary 1.3
-  `\label{corollary:schmidt_refinement}`, and Remark eqs. (3)–(4)) & Section 3 (`Mork's bijection` &
-  Figure 1 `\label{figure:mork}`).
+- `arXiv:2207.14586v1`, Section 1 (`Introduction`: Theorem 1.1, Corollary 1.3, and Remark
+  eqs. (3)–(4)) & Section 3 (`Mork's bijection`, `final_draft.tex`, lines 437–459).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14586
 
@@ -69,16 +68,16 @@ def morkRowLen (μ : _root_.YoungDiagram) (k : ℕ) : ℕ :=
 /-- Definitional equation for `morkRowLen`. -/
 theorem morkRowLen_def (μ : _root_.YoungDiagram) (k : ℕ) :
     morkRowLen μ k =
-      if (k / 2, (k + 1) / 2) ∈ μ then μ.hookLength (k / 2, (k + 1) / 2) else 0 := rfl
+      if (k / 2, (k + 1) / 2) ∈ μ then μ.hookLength (k / 2, (k + 1) / 2) else 0 := by rfl
 
 @[simp] theorem morkRowLen_bot (k : ℕ) : morkRowLen (⊥ : _root_.YoungDiagram) k = 0 := by
   simp [morkRowLen_def]
 
 @[simp] theorem morkRowLen_zero (μ : _root_.YoungDiagram) :
-    morkRowLen μ 0 = if (0, 0) ∈ μ then μ.hookLength (0, 0) else 0 := rfl
+    morkRowLen μ 0 = if (0, 0) ∈ μ then μ.hookLength (0, 0) else 0 := by rfl
 
 @[simp] theorem morkRowLen_one (μ : _root_.YoungDiagram) :
-    morkRowLen μ 1 = if (0, 1) ∈ μ then μ.hookLength (0, 1) else 0 := rfl
+    morkRowLen μ 1 = if (0, 1) ∈ μ then μ.hookLength (0, 1) else 0 := by rfl
 
 @[simp] theorem morkRowLen_two_mul (μ : _root_.YoungDiagram) (i : ℕ) :
     morkRowLen μ (2 * i) = if (i, i) ∈ μ then μ.hookLength (i, i) else 0 := by
@@ -343,11 +342,11 @@ def morkBijection : _root_.YoungDiagram ≃ { lam : _root_.YoungDiagram // lam.I
     morkInv_morkMap, fun lam ↦ Subtype.ext (morkMap_morkInv lam.2)⟩
 
 @[simp] theorem morkBijection_apply_coe (μ : _root_.YoungDiagram) :
-    (morkBijection μ).1 = morkMap μ := rfl
+    (morkBijection μ).1 = morkMap μ := by rfl
 
 @[simp] theorem morkBijection_symm_apply
     (lam : { lam : _root_.YoungDiagram // lam.IsStrictPartition }) :
-    morkBijection.symm lam = morkInv lam.1 := rfl
+    morkBijection.symm lam = morkInv lam.1 := by rfl
 
 private lemma card_filter_fin_lt {n k : ℕ} (hk : k ≤ n) :
     (Finset.univ.filter fun i : Fin n ↦ i.1 < k).card = k := by
@@ -389,7 +388,7 @@ theorem rowLens_eq_of_rowLen {μ : _root_.YoungDiagram} :
 
 /-- Finite-prefix formula for `morkRowLen (ofRowLensFin f hf) k` suitable for decision
 procedures. -/
-def morkRowLenFin {n : ℕ} (f : Fin n → ℕ) (k : ℕ) : ℕ :=
+@[expose] def morkRowLenFin {n : ℕ} (f : Fin n → ℕ) (k : ℕ) : ℕ :=
   let i := k / 2; let j := (k + 1) / 2
   if hi : i < n then
     if j < f ⟨i, hi⟩ then
@@ -405,7 +404,7 @@ theorem morkRowLenFin_def {n : ℕ} (f : Fin n → ℕ) (k : ℕ) :
         if j < f ⟨i, hi⟩ then
           (f ⟨i, hi⟩ - j - 1) + ((Finset.univ.filter fun r : Fin n ↦ j < f r).card - i - 1) + 1
         else 0
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Evaluation of `morkRowLen (ofRowLensFin f hf) k` in terms of `morkRowLenFin`. -/
 theorem morkRowLen_ofRowLensFin {n : ℕ} (f : Fin n → ℕ) (hf : Antitone f) (k : ℕ) :
@@ -569,7 +568,7 @@ def schmidtEquiv (n : ℕ) :
    fun lam ↦ Subtype.ext (by dsimp only; rw [ofPartition_toPartition, morkMap_morkInv lam.2.1])⟩
 
 @[simp] theorem schmidtEquiv_apply_coe (n : ℕ) (p : Nat.Partition n) :
-    (schmidtEquiv n p).1 = morkMap (ofPartition p) := rfl
+    (schmidtEquiv n p).1 = morkMap (ofPartition p) := by rfl
 
 /-- `Fintype` instance for strict Young diagrams with `(2, 1)`-Schmidt weight `n`. -/
 scoped instance instFintypeStrictSchmidtWeight (n : ℕ) :
@@ -608,9 +607,11 @@ theorem schmidt_card_eq_sum_distincts (n : ℕ) :
       rwa [YoungDiagram.equivStrictPartition_apply_coe, ofPartition_toPartition,
         YoungDiagram.equivStrictPartition_apply_coe, ofPartition_toPartition] at h')
     (fun q hq ↦ ⟨⟨ofPartition q,
-        ((YoungDiagram.equivStrictPartition m).symm ⟨q, (Finset.mem_filter.mp hq).1⟩).2.2,
+        YoungDiagram.equivStrictPartition_symm_apply_coe m ⟨q, (Finset.mem_filter.mp hq).1⟩ ▸
+          ((YoungDiagram.equivStrictPartition m).symm ⟨q, (Finset.mem_filter.mp hq).1⟩).2.2,
         (Finset.mem_filter.mp hq).2⟩,
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, card_ofPartition q⟩, toPartition_ofPartition⟩)
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, card_ofPartition q⟩,
+      by rw [YoungDiagram.equivStrictPartition_apply_coe, toPartition_ofPartition]⟩)
 
 /-- There are `7` partitions of `5` and `7` strict partitions with `(2, 1)`-Schmidt weight `5`. -/
 theorem schmidt_five_example :
@@ -768,10 +769,14 @@ theorem schmidt_refinement_partition_card_eq (n ℓ : ℕ) (hℓ : ℓ ≤ 2 * n
   exact Fintype.card_congr
     ⟨fun ⟨lam, hs, hw, hc⟩ ↦ ⟨YoungDiagram.equivStrictPartition (2 * n - ℓ) ⟨lam, hc, hs⟩,
        by rw [YoungDiagram.equivStrictPartition_apply_coe, ofPartition_toPartition, hw]⟩,
-     fun ⟨q, hq⟩ ↦ ⟨ofPartition q.1, ((YoungDiagram.equivStrictPartition (2 * n - ℓ)).symm q).2.2,
+     fun ⟨q, hq⟩ ↦ ⟨ofPartition q.1,
+       YoungDiagram.equivStrictPartition_symm_apply_coe (2 * n - ℓ) q ▸
+         ((YoungDiagram.equivStrictPartition (2 * n - ℓ)).symm q).2.2,
        hq, card_ofPartition q.1⟩,
-     fun ⟨_, _, _, hc⟩ ↦ Subtype.ext (ofPartition_toPartition hc),
-     fun ⟨_, _⟩ ↦ Subtype.ext (Subtype.ext toPartition_ofPartition)⟩
+     fun ⟨_, _, _, hc⟩ ↦ Subtype.ext (by
+       dsimp only; rw [YoungDiagram.equivStrictPartition_apply_coe, ofPartition_toPartition hc]),
+     fun ⟨_, _⟩ ↦ Subtype.ext (Subtype.ext (by
+       dsimp only; rw [YoungDiagram.equivStrictPartition_apply_coe, toPartition_ofPartition]))⟩
 
 /-- Polynomial identity equating `∑_{λ ∈ D, sw(λ) = n} z^{|λ|}` and
 `∑_{μ ∈ P, |μ| = n} z^{2n - ℓ(μ)}`. -/
@@ -800,14 +805,17 @@ scoped instance instFintypeDistinctsSchmidtAdd (n ℓ : ℕ) :
         ⟨lam.1, rfl, lam.2.1⟩⟩, lam.2.2.2, by
         rw [YoungDiagram.equivStrictPartition_apply_coe, ofPartition_toPartition, lam.2.2.1]⟩,
      fun q ↦ ⟨ofPartition q.1.2.1,
-        ((YoungDiagram.equivStrictPartition q.1.1).symm q.1.2).2.2, q.2.2, by
-        rw [card_ofPartition]; exact q.2.1⟩,
-     fun _ ↦ Subtype.ext (ofPartition_toPartition rfl),
+        YoungDiagram.equivStrictPartition_symm_apply_coe q.1.1 q.1.2 ▸
+          ((YoungDiagram.equivStrictPartition q.1.1).symm q.1.2).2.2,
+        q.2.2, by rw [card_ofPartition]; exact q.2.1⟩,
+     fun _ ↦ Subtype.ext (by
+       dsimp only; rw [YoungDiagram.equivStrictPartition_apply_coe, ofPartition_toPartition]),
      fun ⟨⟨m, p⟩, _, _⟩ ↦ Subtype.ext <| by
         have hm : (ofPartition p.1).card = m := card_ofPartition p.1
         have hparts : (YoungDiagram.equivStrictPartition (ofPartition p.1).card
             ⟨ofPartition p.1, rfl,
-              ((YoungDiagram.equivStrictPartition m).symm p).2.2⟩).1.parts = p.1.parts := by
+              YoungDiagram.equivStrictPartition_symm_apply_coe m p ▸
+                ((YoungDiagram.equivStrictPartition m).symm p).2.2⟩).1.parts = p.1.parts := by
           rw [YoungDiagram.equivStrictPartition_apply_coe, toPartition_parts,
             rowLens_ofPartition_eq_sort_parts, Multiset.sort_eq]
         exact sigma_distincts_ext hm hparts⟩
@@ -837,14 +845,17 @@ theorem schmidt_refinement_partition_card_eq_add (n ℓ : ℕ) :
         ⟨lam.1, rfl, lam.2.1⟩⟩, lam.2.2.2, by
         rw [YoungDiagram.equivStrictPartition_apply_coe, ofPartition_toPartition, lam.2.2.1]⟩,
      fun q ↦ ⟨ofPartition q.1.2.1,
-        ((YoungDiagram.equivStrictPartition q.1.1).symm q.1.2).2.2, q.2.2, by
-        rw [card_ofPartition]; exact q.2.1⟩,
-     fun _ ↦ Subtype.ext (ofPartition_toPartition rfl),
+        YoungDiagram.equivStrictPartition_symm_apply_coe q.1.1 q.1.2 ▸
+          ((YoungDiagram.equivStrictPartition q.1.1).symm q.1.2).2.2,
+        q.2.2, by rw [card_ofPartition]; exact q.2.1⟩,
+     fun _ ↦ Subtype.ext (by
+       dsimp only; rw [YoungDiagram.equivStrictPartition_apply_coe, ofPartition_toPartition]),
      fun ⟨⟨m, p⟩, _, _⟩ ↦ Subtype.ext <| by
         have hm : (ofPartition p.1).card = m := card_ofPartition p.1
         have hparts : (YoungDiagram.equivStrictPartition (ofPartition p.1).card
             ⟨ofPartition p.1, rfl,
-              ((YoungDiagram.equivStrictPartition m).symm p).2.2⟩).1.parts = p.1.parts := by
+              YoungDiagram.equivStrictPartition_symm_apply_coe m p ▸
+                ((YoungDiagram.equivStrictPartition m).symm p).2.2⟩).1.parts = p.1.parts := by
           rw [YoungDiagram.equivStrictPartition_apply_coe, toPartition_parts,
             rowLens_ofPartition_eq_sort_parts, Multiset.sort_eq]
         exact sigma_distincts_ext hm hparts⟩

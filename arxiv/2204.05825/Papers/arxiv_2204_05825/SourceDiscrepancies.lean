@@ -143,6 +143,7 @@ private lemma hasDerivAt_intervalIntegral_comp {g φ : ℝ → ℝ} {φ' z : ℝ
 
 /-- Parenthesized two-part double integral in the sum-of-SNRs variable `z = γS + γP` on the
 intermediate CR-RSMA regime, representing the cumulative probability on `{γS + γP ≤ z}`. -/
+@[nolint defsWithUnderscore]
 def rsmaJ2CDF (θP rS rP z : ℝ) : ℝ :=
   (∫ x in (0 : ℝ)..((z - θP) / (1 + θP)),
       ∫ y in θP..(θP * (x + 1)), jointSnrDensity rS rP x y) +
@@ -297,6 +298,7 @@ theorem rsmaJ2CDF_eq_prob {θP rS rP z : ℝ} (hθP : 0 < θP) (hrS : 0 < rS) (h
 
 /-- Marginal density in `z = γS + γP` on the intermediate CR-RSMA regime, obtained by
 differentiating `rsmaJ2CDF` with respect to `z`. -/
+@[nolint defsWithUnderscore]
 def rsmaJ2PDF (θP rS rP z : ℝ) : ℝ :=
   ∫ x in ((z - θP) / (1 + θP))..(z - θP), jointSnrDensity rS rP x (z - x)
 
@@ -1154,6 +1156,7 @@ theorem not_tendsto_crRsmaPaperApprox_witness :
 
 /-- Unscaled `n`-point Gauss–Laguerre quadrature sum `∑ i, ℬ_i * xiPaper θP rS rP μ_i` using the
 verbatim printed inner expression `xiPaper` (without the bandwidth factor `B`). -/
+@[nolint defsWithUnderscore]
 def crSicJ2PaperQuad (n : ℕ) (θP rS rP : ℝ) : ℝ :=
   Quadrature.gaussLaguerreExpQuad 0 (neg_lt_zero.mpr one_pos) n (xiPaper θP rS rP)
 
@@ -1165,6 +1168,7 @@ lemma crSicJ2PaperQuad_def (n : ℕ) (θP rS rP : ℝ) :
 
 /-- Verbatim printed four-term Gauss–Laguerre expression for the CR-SIC ergodic rate, combining
 `phiZPaper`, `crSicJ2PaperQuad`, `crSicJ3Quad`, and the closed-form fourth term. -/
+@[nolint defsWithUnderscore]
 def crSicPaperApprox (n m : ℕ) (B θP rS rP : ℝ) : ℝ :=
   (∑ i : Fin n,
       Quadrature.gaussLaguerreExpWeight 0 (neg_lt_zero.mpr one_pos) n i *

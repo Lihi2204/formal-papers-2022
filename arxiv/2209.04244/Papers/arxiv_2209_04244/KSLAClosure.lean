@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S Hitarth, M. Praveen, "WEX: Formal
-   Specifications for Windows in Stream Processing", arXiv:2209.04244,
-   https://arxiv.org/abs/2209.04244. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: M. Praveen, S. Hitarth, "Window Expressions
+   for Stream Data Processing", arXiv:2209.04244v1, https://arxiv.org/abs/2209.04244v1. Original
+   paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2209_04244.KSLA
@@ -21,11 +21,11 @@ import Mathlib.Data.Fintype.Sum
 /-!
 # Closure Properties of `k`-Symbolic Lookback Automata
 
-This module proves Lemmas 1–4 from Section 2 (and Appendix A) of arXiv:2209.04244
-(*WEX: Formal Specifications for Windows in Stream Processing*): closure of `k`-SLA languages
-under determinization, complementation, intersection, union, `k`-concatenation, and Kleene
-plus. It also formalizes a counterexample to the literal `k`-concatenation automaton in
-Appendix A when the initial state of `S₁` is final.
+This module proves Lemmas 1–4 from Section 2 (and Appendix A) of arXiv:2209.04244v1
+(*Window Expressions for Stream Data Processing*): closure of `k`-SLA languages under
+determinization, complementation, intersection, union, `k`-concatenation, and Kleene plus. It also
+formalizes a counterexample to the literal `k`-concatenation automaton in Appendix A when the
+initial state of `S₁` is final.
 
 ## Main results
 
@@ -365,15 +365,14 @@ def complementOfDet (S : KSLA k 𝒜 Q) : KSLA k 𝒜 Q where
 
 /-- `complementOfDet` is deterministic when `S` is deterministic. -/
 theorem isDeterministic_complementOfDet (S : KSLA k 𝒜 Q) (hdet : S.IsDeterministic) :
-    S.complementOfDet.IsDeterministic := by
-  rw [isDeterministic_iff] at hdet ⊢
-  exact hdet
+    S.complementOfDet.IsDeterministic :=
+  (isDeterministic_iff S.complementOfDet).mpr fun q q₁ q₂ b h₁ h₂ ↦
+    (isDeterministic_iff S).mp hdet q q₁ q₂ b h₁ h₂
 
 /-- `complementOfDet` is total when `S` is total. -/
 theorem isTotal_complementOfDet (S : KSLA k 𝒜 Q) (htot : S.IsTotal) :
-    S.complementOfDet.IsTotal := by
-  rw [isTotal_iff] at htot ⊢
-  exact htot
+    S.complementOfDet.IsTotal :=
+  (isTotal_iff S.complementOfDet).mpr fun q b ↦ (isTotal_iff S).mp htot q b
 
 /-- Language of `complementOfDet` for a deterministic total `k`-SLA. -/
 theorem language_complementOfDet (S : KSLA k 𝒜 Q) (hdet : S.IsDeterministic) (htot : S.IsTotal) :

@@ -2,22 +2,38 @@
 
 ## Formalization Notes
 
-None.
-
 All mathematical definitions, monotonicity/downward-closedness properties, and worked optimization
 examples in Hossein Hojjat and Philipp Rümmer, *OptiRica: Towards an Efficient Optimizing Horn
-Solver* (`arXiv:2211.12229`, EPTCS 373, 2022, pp. 35–43) formalize faithfully without requiring
-statement repairs.
+Solver* (`arXiv:2211.12229`, EPTCS 373, 2022, pp. 35–43) are formalized with the following
+clarifications and modeling choices:
 
-### Minor Notation Notes
-
-- **Section 4.1 (`main.tex`, line 471 vs Figure 3 line 423)**:
-  In Figure 3, the two shaded maximal feasible intervals in the inverted
-  closed-interval lattice are the closed intervals $[2, 3]$ and $[4, +\infty)$, whereas the
-  accompanying prose on line 471 writes the open-parenthesis notation $(2, 3)$ alongside
-  $[4, +\infty)$. The lattice diagram and substitution formula $m_{[l, u]}(\mathrm{filter})$
-  specify closed intervals $[l, u]$, and our formalization in `SDNRepair.lean` follows the
-  closed-interval lattice of Figure 3.
+- **Section 3.1, Definition 3 & downward-closedness (`main.tex`, lines 242–244 & 266–267)**:
+  `CHC.ParamHornClause` models parameterized constrained Horn clauses over the combined signature
+  `Sym ⊕ Par` (`R = R_sym ∪ R_par`), permitting parameter symbols in both clause bodies and clause
+  heads. The body-only restriction `ParamHornClause.IsBodyParameterized` is supplied explicitly as a
+  hypothesis to `isLowerSet_paramSat`, `isLowerSet_paramUnsat`, `clauseSatLattice`, and
+  `clauseUnsatLattice` (with `not_isLowerSet_paramSat_of_headParam` proving that head parameters
+  break downward-closedness even under a monotone substitution).
+- **Section 3.2, Listing 2 (`main.tex`, line 291)**:
+  Listing 2 leaves `withScore([...])` unspecified. In `MaxCHCExample.lean`, `l1` and `l2` are
+  parameterized over an arbitrary monotone objective `score : Set (Fin 4) → D`
+  (`maximalFeasibleSet_l2_eq`, `optimalSet_l2_eq_of_score`), while `cardScore` (`Nat.card`)
+  supplies unit cardinality weights for `optimalSet_l2_eq`.
+- **Section 4.1, Figure 3 (`main.tex`, line 471 vs Figure 3 line 423)**:
+  In Figure 3, the two shaded maximal feasible intervals in the inverted closed-interval lattice
+  are the closed intervals `[2, 3]` and `[4, +∞)`, whereas the accompanying prose on line 471 writes
+  the open-parenthesis notation `(2, 3)` alongside `[4, +∞)`. The lattice diagram and substitution
+  formula `m_{[l,u]}(filter)` specify closed intervals `[l, u]`, and `SDNRepair.fig3Intervals`
+  follows Figure 3 by using the closed interval `[2, 3]`.
+- **Section 4.1–4.2, Figure 2 & Implementation (`main.tex`, lines 352–412 & 505–516)**:
+  The external 40-clause `NetworkTest.scala` file referenced in the footnote on line 506 (which
+  yields 12 minimal link-removal cut sets) is not printed in `.source/main.tex`. Accordingly,
+  `SDNRepair.sdnBaseClauses` and `SDNRepair.sdnRepairClauses` model the printed fat-tree topology
+  of Figure 2 using 4 ingress clauses, 1 safety property clause, and 19 directional network clauses
+  (20 clauses total with `C2` offline and 24 with `C2` online). On this printed topology,
+  `SDNRepair.sdnRepairLattice` derives all `6` minimal link-removal cut sets
+  (`maximalFeasibleSet_sdnRepairLattice_eq`), of which precisely `2` require disabling a single link
+  (`A4–T4` or `C2–A4`: `optimalSet_sdnRepairLattice_eq`).
 
 ## Source & Attribution
 
@@ -36,10 +52,10 @@ statement repairs.
   representations of any kind, as specified in Section 5 of CC BY 4.0
   ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 formalization modules in
-  `Papers/arxiv_2211_12229.lean` and `Papers/arxiv_2211_12229/*.lean`, together with this
-  `README.md`, are an AI-generated adaptation translating and formalizing the
-  mathematical definitions, theorems, and examples from the source paper into Lean 4. No
-  endorsement by or affiliation with the original authors or copyright holders is implied.
+  `Papers/arxiv_2211_12229/*.lean`, together with this `README.md`, are an AI-generated adaptation
+  translating and formalizing the mathematical definitions, theorems, and examples from the source
+  paper into Lean 4. No endorsement by or affiliation with the original authors or copyright holders
+  is implied.
 
 ## Overview & Mathematical Scope
 
@@ -65,10 +81,9 @@ not modeled as Scala code.
 |:--- |:--- |:--- |
 | Section 2.1–2.2 (Def. 1, Def. 2, combinators) | `Papers/arxiv_2211_12229/OptLattice.lean` | `Papers.arxiv_2211_12229.OptLattice`, `IsMaximalFeasible`, `IsOptimal`, `exists_isOptimal_of_finite`, `maximalFeasibleSet_prod`, `powerset`, `invertedPowerset`, `LabeledOptLattice` |
 | Section 2.2 (Example 1, Listing 1) | `Papers/arxiv_2211_12229/SquaresExample.lean` | `Papers.arxiv_2211_12229.SquaresExample.squaresOptLattice`, `maximalFeasibleSet_squaresOptLattice_eq`, `ncard_maximalFeasibleSet_squaresOptLattice`, `optimalSet_squaresOptLattice_eq` |
-| Sections 1 & 3.1 (Least models, MaxCHC, MUS, Def. 3, `ClauseSatLattice`, `ClauseUnsatLattice`) | `Papers/arxiv_2211_12229/HornClauses.lean` | `Papers.arxiv_2211_12229.CHC.HornClause`, `leastModel`, `isSatisfiable_iff_leastModel_queries`, `maxCHCLattice`, `musLattice`, `ParamHornClause`, `isLowerSet_paramSat`, `clauseSatLattice`, `clauseUnsatLattice` |
-| Section 3.2 (Listing 2, MaxCHC & MUS example) | `Papers/arxiv_2211_12229/MaxCHCExample.lean` | `Papers.arxiv_2211_12229.MaxCHCExample.l2`, `isSatisfiable_paramClauses_iff`, `maximalFeasibleSet_l2_eq`, `ncard_maximalFeasibleSet_l2`, `optimalSet_l2_eq`, `maximalFeasibleSet_l2Mus_eq` |
-| Section 4.1–4.2 (Figures 2–3, Listing 3, SDN repair) | `Papers/arxiv_2211_12229/SDNRepair.lean` | `Papers.arxiv_2211_12229.SDNRepair.portFilterSubst`, `monotone_portFilterSubst`, `ncard_fig3Intervals_eq_fourteen`, `isSatisfiable_sdn_c2_offline`, `not_isSatisfiable_sdn_c2_online`, `latt3`, `optimalSet_latt3_eq`, `ncard_optimalSet_latt3_eq_two` |
-| Umbrella export | `Papers/arxiv_2211_12229.lean` | Re-exports all five modules above |
+| Sections 1 & 3.1 (Least models, MaxCHC, MUS, Def. 3, `ClauseSatLattice`, `ClauseUnsatLattice`) | `Papers/arxiv_2211_12229/HornClauses.lean` | `Papers.arxiv_2211_12229.CHC.HornClause`, `leastModel`, `isSatisfiable_iff_leastModel_queries`, `maxCHCLattice`, `musLattice`, `ParamHornClause`, `ParamHornClause.IsBodyParameterized`, `isLowerSet_paramSat`, `not_isLowerSet_paramSat_of_headParam`, `clauseSatLattice`, `clauseUnsatLattice` |
+| Section 3.2 (Listing 2, MaxCHC & MUS example) | `Papers/arxiv_2211_12229/MaxCHCExample.lean` | `Papers.arxiv_2211_12229.MaxCHCExample.l2`, `isSatisfiable_paramClauses_iff`, `maximalFeasibleSet_l2_eq`, `ncard_maximalFeasibleSet_l2`, `optimalSet_l2_eq_of_score`, `optimalSet_l2_eq`, `maximalFeasibleSet_l2Mus_eq` |
+| Section 4.1–4.2 (Figures 2–3, Listing 3, SDN repair) | `Papers/arxiv_2211_12229/SDNRepair.lean` | `Papers.arxiv_2211_12229.SDNRepair.portFilterSubst`, `monotone_portFilterSubst`, `isLowerSet_portFilterSat`, `ncard_fig3Intervals_eq_fourteen`, `isSatisfiable_sdn_c2_offline`, `not_isSatisfiable_sdn_c2_online`, `sdnRepairLattice`, `maximalFeasibleSet_sdnRepairLattice_eq`, `optimalSet_sdnRepairLattice_eq`, `latt3`, `optimalSet_latt3_eq`, `ncard_optimalSet_latt3_eq_two` |
 
 ## Main Verified Results
 
@@ -93,21 +108,25 @@ not modeled as Scala code.
      of general CHC satisfiability to query satisfaction in the least model
      (`isSatisfiable_iff_leastModel_queries`).
    - Syntactic downward-closedness of satisfiability (`isLowerSet_paramSat`) for body-parameterized
-     clauses under monotone parameter substitutions, and dual downward-closedness of
+     clauses (`IsBodyParameterized`) under monotone parameter substitutions, counterexample
+     `not_isLowerSet_paramSat_of_headParam` for head parameters, and dual downward-closedness of
      unsatisfiability (`isLowerSet_paramUnsat`) under antitone substitutions.
 4. **4-clause MaxCHC and MUS example (`MaxCHCExample.lean`, Section 3.2 / Listing 2)**:
    - Exact satisfiability criterion (`isSatisfiable_paramClauses_iff`): satisfiable iff not all of
      clauses `0`, `2`, `3` are simultaneously active.
-   - Exact set of `3` maximal feasible subsets corresponding to disabling the first, third, or
-     fourth clause (`maximalFeasibleSet_l2_eq`, `ncard_maximalFeasibleSet_l2`), and uniqueness of
-     the MUS `{0, 2, 3}` on `l2Mus` (`maximalFeasibleSet_l2Mus_eq`).
+   - Exact set of `3` maximal feasible subsets for any monotone `score : Set (Fin 4) → D`
+     (`maximalFeasibleSet_l2_eq`, `ncard_maximalFeasibleSet_l2`), general optimality characterization
+     (`optimalSet_l2_eq_of_score`), cardinality-weighted specialization (`optimalSet_l2_eq`), and
+     uniqueness of the MUS `{0, 2, 3}` on `l2Mus` (`maximalFeasibleSet_l2Mus_eq`).
 5. **Software-defined network repair (`SDNRepair.lean`, Section 4 / Figures 2–3 & Listing 3)**:
    - Monotonicity of port-range exclusion `m_I(filter) = (port ∉ I)` on `(Interval α)ᵒᵈ`
-     (`monotone_portFilterSubst`) and exact count of `14` intervals in Figure 3
-     (`ncard_fig3Intervals_eq_fourteen`).
+     (`monotone_portFilterSubst`), downward-closedness `isLowerSet_portFilterSat`, and exact
+     count of `14` intervals in Figure 3 (`ncard_fig3Intervals_eq_fourteen`).
    - Formal verification of pre-maintenance safety with `C2` offline
      (`isSatisfiable_sdn_c2_offline`), safety violation with `C2` online
-     (`not_isSatisfiable_sdn_c2_online`), and single-link/two-link disabling repairs.
+     (`not_isSatisfiable_sdn_c2_online`), single-link/two-link disabling repairs, and MaxCHC
+     classification of all `6` minimal cut sets (`maximalFeasibleSet_sdnRepairLattice_eq`) with
+     precisely `2` single-link repairs (`A4–T4` or `C2–A4`: `optimalSet_sdnRepairLattice_eq`).
    - Exact proof that the Listing 3 product optimization lattice `latt3` has precisely `2`
      optimal filter solutions on link `A4–T4` (filtering out destination `H4` or packet type `0`,
      both attaining score `11`: `optimalSet_latt3_eq`, `ncard_optimalSet_latt3_eq_two`).

@@ -25,7 +25,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Looped Graphs, Hamming Box Powers, and Looped Kneser Cubes
 
-Definitions and core graph-theoretic APIs for Subsection 2.1 (`main.tex:318–342`) of
+Definitions and core graph-theoretic APIs for Subsection 2.1 (`main.tex:292–321`) of
 Alon–Friedgut–Kalai–Kindler (`arXiv:2208.06858`), all under standard Lean axioms:
 
 1. **Looped graphs (`LoopedGraph`)**:
@@ -65,8 +65,7 @@ def LoopedGraph.Adj {V : Type*} (G : LoopedGraph V) (x y : V) : Prop :=
 
 /-- Definitional expansion of `LoopedGraph.Adj`. -/
 theorem LoopedGraph.adj_def {V : Type*} (G : LoopedGraph V) (x y : V) :
-    G.Adj x y ↔ G.toSimpleGraph.Adj x y ∨ (x = y ∧ x ∈ G.loopSet) :=
-  Iff.rfl
+    G.Adj x y ↔ G.toSimpleGraph.Adj x y ∨ (x = y ∧ x ∈ G.loopSet) := by rfl
 
 /-- Symmetry helper for `LoopedGraph.Adj`. -/
 theorem LoopedGraph.adj_symm {V : Type*} (G : LoopedGraph V) {x y : V} (h : G.Adj x y) :
@@ -128,8 +127,7 @@ def LoopedGraph.IsIndepSet {V : Type*} (G : LoopedGraph V) (S : Set V) : Prop :=
 
 /-- Definitional expansion of `LoopedGraph.IsIndepSet`. -/
 theorem LoopedGraph.isIndepSet_def {V : Type*} (G : LoopedGraph V) (S : Set V) :
-    G.IsIndepSet S ↔ ∀ x ∈ S, ∀ y ∈ S, ¬ G.Adj x y :=
-  Iff.rfl
+    G.IsIndepSet S ↔ ∀ x ∈ S, ∀ y ∈ S, ¬ G.Adj x y := by rfl
 
 /-- Every vertex in an independent set of a looped graph is loopless. -/
 theorem LoopedGraph.IsIndepSet.not_adj_self {V : Type*} {G : LoopedGraph V} {S : Set V}
@@ -192,7 +190,7 @@ theorem LoopedGraph.barAlpha_def {V : Type*} [Fintype V] (G : LoopedGraph V) :
 /-- `LoopedGraph.barAlpha` is always nonnegative. -/
 theorem LoopedGraph.barAlpha_nonneg {V : Type*} [Fintype V] (G : LoopedGraph V) :
     0 ≤ G.barAlpha := by
-  rw [LoopedGraph.barAlpha_def]; positivity
+  rw [G.barAlpha_def]; positivity
 
 /-- `LoopedGraph.barAlpha` is at most `1`. -/
 theorem LoopedGraph.barAlpha_le_one {V : Type*} [Fintype V] (G : LoopedGraph V) :
@@ -223,15 +221,17 @@ def LoopedGraph.boxProd {V W : Type*} (G : LoopedGraph V) (H : LoopedGraph W) :
 /-- Definitional expansion of `LoopedGraph.boxProd`. -/
 theorem LoopedGraph.boxProd_def {V W : Type*} (G : LoopedGraph V) (H : LoopedGraph W) :
     (G.boxProd H).Adj = fun x y ↦
-      (x.1 = y.1 ∧ H.Adj x.2 y.2) ∨ (x.2 = y.2 ∧ G.Adj x.1 y.1) :=
-  funext fun x ↦ funext fun y ↦ propext (LoopedGraph.ofAdj_adj _ _ x y)
+      (x.1 = y.1 ∧ H.Adj x.2 y.2) ∨ (x.2 = y.2 ∧ G.Adj x.1 y.1) := by
+  funext x y
+  exact propext (LoopedGraph.ofAdj_adj
+    (fun a b : V × W ↦ (a.1 = b.1 ∧ H.Adj a.2 b.2) ∨ (a.2 = b.2 ∧ G.Adj a.1 b.1)) _ x y)
 
 /-- Adjacency characterization for `LoopedGraph.boxProd`. -/
 @[simp]
 theorem LoopedGraph.boxProd_adj {V W : Type*} (G : LoopedGraph V) (H : LoopedGraph W)
     (x y : V × W) :
     (G.boxProd H).Adj x y ↔ (x.1 = y.1 ∧ H.Adj x.2 y.2) ∨ (x.2 = y.2 ∧ G.Adj x.1 y.1) := by
-  rw [LoopedGraph.boxProd_def]
+  rw [G.boxProd_def H]
 
 /-- Indexed Hamming (Cartesian box) product of looped graphs. -/
 def LoopedGraph.piBoxProd {ι : Type*} {V : ι → Type*} (G : ∀ i, LoopedGraph (V i)) :
@@ -269,7 +269,7 @@ theorem LoopedGraph.boxPower_def {V : Type*} (G : LoopedGraph V) (t : ℕ) :
 theorem LoopedGraph.boxPower_adj {V : Type*} (G : LoopedGraph V) (t : ℕ) (x y : Fin t → V) :
     (G.boxPower t).Adj x y ↔
       ∃ i : Fin t, G.Adj (x i) (y i) ∧ ∀ j : Fin t, j ≠ i → x j = y j := by
-  rw [LoopedGraph.boxPower_def]
+  rw [G.boxPower_def t]
 
 /-- Decidable adjacency for `LoopedGraph.boxPower`. -/
 instance LoopedGraph.instDecidableRelBoxPowerAdj {V : Type*} [DecidableEq V] (G : LoopedGraph V)
@@ -375,8 +375,7 @@ theorem LoopedGraph.toLooplessSimpleGraph_def {V : Type*} (G : LoopedGraph V) :
 @[simp]
 theorem LoopedGraph.toLooplessSimpleGraph_adj {V : Type*} (G : LoopedGraph V)
     (u v : {v : V // ¬ G.Adj v v}) :
-    G.toLooplessSimpleGraph.Adj u v ↔ G.Adj u.1 v.1 := by
-  rw [LoopedGraph.toLooplessSimpleGraph_def]
+    G.toLooplessSimpleGraph.Adj u v ↔ G.Adj u.1 v.1 := by rfl
 
 /-- Independent sets of `G` correspond bijectively to those of `G.toLooplessSimpleGraph`. -/
 theorem LoopedGraph.isIndepSet_iff_toLooplessSimpleGraph {V : Type*} (G : LoopedGraph V)
@@ -416,7 +415,7 @@ theorem LoopedGraph.indepNum_eq_toLooplessSimpleGraph {V : Type*} [Fintype V]
       · exact hS'.isIndepSet hu hv huv ((G.toLooplessSimpleGraph_adj u v).mpr hadj)
     simpa [S, hS'.card_eq] using G.card_le_indepNum hS
 
-/-- The looped Kneser graph `K(n)` on `{0, 1}^n` (`main.tex:319–321`), with a self-loop at
+/-- The looped Kneser graph `K(n)` on `{0, 1}^n` (`main.tex:294–296`), with a self-loop at
 the all-`false` vector `0`. -/
 def kneserCubeGraph (n : ℕ) : LoopedGraph (Fin n → Bool) :=
   LoopedGraph.ofAdj (fun x y ↦ ∀ i : Fin n, ¬ (x i = true ∧ y i = true))
@@ -497,7 +496,7 @@ def kneserGraphEmbedKneserCubeGraph (n : ℕ) {r : ℕ} (hr : 1 ≤ r) :
     change ¬ (decide (i ∈ s.1) = true ∧ decide (i ∈ t.1) = true) ↔ i ∈ s.1 → i ∉ t.1
     simp [not_and]
 
-/-- Conjecture `\ref{Kneser2}` (`main.tex:337–342`): the uniform-over-`n` normalized independence
+/-- Conjecture 2.6 (`main.tex:317–321`): the uniform-over-`n` normalized independence
 number of `K(n)^{\square t}` tends to `0` as `t → ∞`. -/
 def Kneser2Conjecture : Prop :=
   Tendsto (fun t ↦ sSup (Set.range fun n ↦ ((kneserCubeGraph n).boxPower t).barAlpha))

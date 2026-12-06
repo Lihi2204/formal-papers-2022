@@ -116,6 +116,7 @@ private lemma exists_ewaConjugateMap_fixedPt {a b σ : ℝ} (ha : 0 < a) (hb : b
 
 /-- The unique fixed point $\overline{y} \in \mathbb{R}$ of `ewaConjugateMap a b σ` when
 $a > 0$, $b \in (0, 1)$, and $\sigma \ge 0$ (and $0$ otherwise). -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaConjugateFixedPt (a b σ : ℝ) : ℝ := by
   classical
   exact if 0 < a ∧ b ∈ Ioo 0 1 ∧ 0 ≤ σ then

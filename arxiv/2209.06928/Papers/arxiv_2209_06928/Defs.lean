@@ -65,7 +65,7 @@ Formalizes Section 2 of Conor Snedeker, "Limit Cycles of AdaBoost" (`arXiv:2209.
 
 ## Formalization notes
 
-None in this module (see `Papers/arxiv-2209.06928/README.md`, `## Formalization Notes`).
+None in this module (see `README.md`, `## Formalization Notes`).
 -/
 
 public section

@@ -37,10 +37,10 @@ import CslibFrontier.Tactic.PPT
 
 This module formalizes Section 6 (`PSFE.Gen`, authenticated message encodings), Section 7.1
 (Attack 1: Result Substitution Attack), and Section 7.2 Proposition 1
-(, `main.tex:568-586`) of *Heal the Privacy: Functional Encryption
+(`main.tex:568-586`) of *Heal the Privacy: Functional Encryption
 and Privacy-Preserving Analytics* (`arXiv:2205.03083`, `main.tex`).
 Proposition 2 (Key Substitution Attack Soundness) is formalized in
-`Papers.arxiv_2205_03083.KeySubstitution`.
+`Papers.arxiv_2205_03083.KeySubstitution` and `Papers.arxiv_2205_03083.KeySubstitutionPKE`.
 
 All security proofs are full uniform strict oracle-PPT computational reductions built on
 `CslibFrontier.Crypto.Computational.{Signature,WordSignature,HashAndSign,CollisionResistant}`
@@ -63,7 +63,7 @@ and `CslibFrontier.Crypto.Computational.Encryption.CCA`.
 * `Papers.arxiv_2205_03083.rsa_replay_rejected`, `rsa_honest_accepts`: deterministic replay
   rejection via timestamp freshness and honest acceptance for `m₇`.
 * `Papers.arxiv_2205_03083.proposition_RSA_wordSig`, `proposition_RSA`: Proposition 1
-  (Result Substitution Attack Soundness, , `main.tex:568-586`),
+  (Result Substitution Attack Soundness, `main.tex:568-586`),
   reducing any PPT Result Substitution Attack to EUF-CMA forgery against the CSP signature
   scheme (instantiated via `HashAndSign.scheme` from `S.EUFCMA` and `CollisionResistant H`).
 * `Papers.arxiv_2205_03083.rsa_succeeds_of_hash_collision`: sharpness witness showing a
@@ -105,8 +105,9 @@ def keyReqMsgDecoder : Decoder encKeyReqMsg :=
   Decoder.nat.pair (Decoder.bits.pair Decoder.bits)
 
 /-- Cryptographic primitives assumed by `PSFE` in Section 6 (`main.tex:433`):
-an IND-CCA2 public-key encryption scheme, an EUF-CMA signature scheme `sig`, and a
-polynomial-time length-preserving collision-resistant hash family `hash`. -/
+an IND-CCA2 public-key encryption scheme (with uniform PPT key generation/encryption and
+polynomial-time decryption), an EUF-CMA signature scheme `sig`, and a polynomial-time
+length-preserving collision-resistant hash family `hash`. -/
 structure PSFECryptoSuite where
   /-- IND-CCA2 public-key encryption key generator. -/
   pkeKeyGen : ℕ → ProbComp (List Bool × List Bool)
@@ -114,6 +115,15 @@ structure PSFECryptoSuite where
   pkeEncrypt : ℕ → List Bool → List Bool → ProbComp (List Bool)
   /-- IND-CCA2 public-key decryption algorithm. -/
   pkeDecrypt : ℕ → List Bool → List Bool → Option (List Bool)
+  /-- Key generation of the PKE scheme is uniformly strict PPT. -/
+  pkeKeyGen_ppt : IsPPTOn encUnary (encPair encBits encBits) pkeKeyGen
+  /-- Encryption of the PKE scheme is uniformly strict PPT. -/
+  pkeEncrypt_ppt : IsPPTOn (encKeyedInput encBits) encBits
+    (fun p : ℕ × List Bool × List Bool ↦ pkeEncrypt p.1 p.2.1 p.2.2)
+  /-- Decryption of the PKE scheme is computable in plain polynomial time. -/
+  pkeDecrypt_polyTime : ComputableInPolyTime
+    (fun p : ℕ × List Bool × List Bool ↦ pkeDecrypt p.1 p.2.1 p.2.2)
+    (encKeyedInput encBits) (encOption encBits)
   /-- IND-CCA2 security of the public-key encryption scheme. -/
   pkeINDCCA2 : Encryption.WordINDCCA2 pkeKeyGen pkeEncrypt pkeDecrypt
   /-- Underlying fixed-length digital signature scheme. -/
@@ -129,6 +139,49 @@ structure PSFECryptoSuite where
   hashLength : ∀ s msg, (hash s msg).length = s.length
   /-- Collision resistance of `hash`. -/
   hashCR : CollisionResistant hash
+
+/-- Uniform strict PPT certificate for `suite.pkeKeyGen` composed with a polynomial-time
+parameter map. -/
+theorem PSFECryptoSuite.isPPTOn_pkeKeyGen_comp (suite : PSFECryptoSuite) {γ : Type}
+    {encIn : γ ↪ List Bool} {n : γ → ℕ} (hn : ComputableInPolyTime n encIn encUnary) :
+    IsPPTOn encIn (encPair encBits encBits) (fun a ↦ suite.pkeKeyGen (n a)) :=
+  suite.pkeKeyGen_ppt.preprocess hn
+
+/-- Uniform strict PPT certificate for `suite.pkeEncrypt` composed with polynomial-time
+parameter, key, and message maps. -/
+theorem PSFECryptoSuite.isPPTOn_pkeEncrypt_comp (suite : PSFECryptoSuite) {γ : Type}
+    {encIn : γ ↪ List Bool} {n : γ → ℕ} {pk msg : γ → List Bool}
+    (hn : ComputableInPolyTime n encIn encUnary)
+    (hpk : ComputableInPolyTime pk encIn encBits)
+    (hmsg : ComputableInPolyTime msg encIn encBits) :
+    IsPPTOn encIn encBits (fun a ↦ suite.pkeEncrypt (n a) (pk a) (msg a)) :=
+  suite.pkeEncrypt_ppt.preprocess (hn.prod (hpk.prod hmsg))
+
+/-- Polynomial-time certificate for `suite.pkeDecrypt` composed with polynomial-time parameter,
+secret-key, and ciphertext maps. -/
+theorem PSFECryptoSuite.computableInPolyTime_pkeDecrypt_comp (suite : PSFECryptoSuite) {γ : Type}
+    {encIn : γ ↪ List Bool} {n : γ → ℕ} {sk ct : γ → List Bool}
+    (hn : ComputableInPolyTime n encIn encUnary)
+    (hsk : ComputableInPolyTime sk encIn encBits)
+    (hct : ComputableInPolyTime ct encIn encBits) :
+    ComputableInPolyTime (fun a ↦ suite.pkeDecrypt (n a) (sk a) (ct a)) encIn
+      (encOption encBits) :=
+  suite.pkeDecrypt_polyTime.comp (hn.prod (hsk.prod hct))
+
+/-- Polynomial-time ciphertext-length bound for `suite.pkeEncrypt`. -/
+theorem PSFECryptoSuite.exists_pkeEncrypt_length_bound (suite : PSFECryptoSuite) :
+    ∃ ctBound : ℕ → ℕ → ℕ → ℕ,
+      ComputableInPolyTime (fun p : ℕ × ℕ × ℕ ↦ ctBound p.1 p.2.1 p.2.2)
+        (encPair encUnary (encPair encUnary encUnary)) encUnary ∧
+      ∀ n pk msg ct, ct ∈ (ProbComp.eval (suite.pkeEncrypt n pk msg)).support →
+        ct.length ≤ ctBound n pk.length msg.length := by
+  obtain ⟨c, d, hlen⟩ := suite.pkeEncrypt_ppt.length_le
+  refine ⟨fun n Lpk Lmsg ↦ c * (2 * n + 2 * Lpk + Lmsg + 3) ^ d, by fun_prop,
+    fun n pk msg ct hct ↦ ?_⟩
+  have h := hlen (n, pk, msg) ct hct
+  simp only [encKeyedInput, length_encPair, encUnary_apply, List.length_replicate,
+    encBits_apply] at h
+  exact h.trans (Nat.mul_le_mul_left c (Nat.pow_le_pow_left (by omega) d))
 
 /-- The hash-and-sign word signature scheme `σ(H(msg))` induced by a `PSFECryptoSuite`. -/
 noncomputable def PSFECryptoSuite.wordSig (suite : PSFECryptoSuite) : WordSignatureScheme :=
@@ -531,7 +584,7 @@ theorem succProbability_rsaGame_le_eufCmaGame (WS : WordSignatureScheme)
     have hfresh := not_contains_enc_of_fresh_and_subst encResultMsg log out.1 hall
     rw [hfresh, Bool.not_false, Bool.true_and, hver]
 
-/-- **Proposition 1 (Result Substitution Attack Soundness, ,
+/-- **Proposition 1 (Result Substitution Attack Soundness,
 `main.tex:568-586`)** for any EUF-CMA word signature scheme `WS`: no uniform strict oracle-PPT
 adversary can succeed in a Result Substitution Attack with non-negligible probability. -/
 theorem proposition_RSA_wordSig {WS : WordSignatureScheme} (hWS : WS.EUFCMA)
@@ -542,7 +595,7 @@ theorem proposition_RSA_wordSig {WS : WordSignatureScheme} (hWS : WS.EUFCMA)
     (hWS.negligible (rsaToForger bound adv) (isOraclePPT_rsaToForger hboundPoly hadv))
     (succProbability_rsaGame_le_eufCmaGame WS hbound adv)
 
-/-- **Proposition 1 (Result Substitution Attack Soundness, ,
+/-- **Proposition 1 (Result Substitution Attack Soundness,
 `main.tex:568-586`)** instantiated on the paper's hash-and-sign construction `σ_{CSP}(H(t ‖ R))`:
 for any EUF-CMA signature scheme `S` and collision-resistant hash family `H` (or any
 `PSFECryptoSuite`), no PPT adversary can succeed in a Result Substitution Attack. -/
@@ -627,5 +680,15 @@ theorem rsa_succeeds_of_hash_collision (S : SignatureScheme)
       Bool.true_or, Bool.false_eq_true, ↓reduceIte, decide_eq_true ht, decide_eq_true hr, hver,
       Bool.and_true]
   simp [Game.succProbability, heval]
+
+attribute [nolint defsWithUnderscore]
+  encResultMsg resultMsgDecoder encKeyMsg keyMsgDecoder encKeyReqMsg keyReqMsgDecoder
+  PSFECryptoSuite.pkeKeyGen PSFECryptoSuite.pkeEncrypt PSFECryptoSuite.pkeDecrypt
+  PSFECryptoSuite.sig PSFECryptoSuite.hash PSFECryptoSuite.wordSig
+  PSFEEntityKeys.curatorPKE PSFEEntityKeys.curatorSig
+  PSFEEntityKeys.analystPKE PSFEEntityKeys.analystSig
+  PSFEEntityKeys.cspPKE PSFEEntityKeys.cspSig PSFEEntityKeys.maPKE PSFEEntityKeys.maSig
+  psfeGen encRSAOutput RSAAdversary IsRSAAdversaryPPT RSALog
+  rsaOracle rsaAccepts rsaGame rsaForwardHandler rsaToForger rsaCollisionAdversary
 
 end Papers.arxiv_2205_03083

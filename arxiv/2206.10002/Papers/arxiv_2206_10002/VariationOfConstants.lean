@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Aydin, Nazim I. Mahmudov, "The
-   $\mu$-neutral fractional multi-delayed differential equations", arXiv:2206.10002,
+   $\mu$-neutral fractional multi-delayed differential equations", arXiv:2206.10002v1,
    https://arxiv.org/abs/2206.10002. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ identity from Section 2.2 of Mustafa Aydin and Nazim I. Mahmudov,
 - `psiRiemannLiouvilleIntegral_inhomNeutralSol_series`: exchanges the outer Riemann–Liouville
   $\mu$-integral $I_{0+}^{\gamma_{\mathrm{out}};\mu} w(t)$ with the inner delayed Mittag-Leffler
   kernel expansion via Tonelli/Fubini and the Beta semigroup identity.
-- **Lemma 6 (`\label{temelremark2}`, `main.tex:325-332`)**: `temelRemark2_fubini_beta` proves the
+- **Lemma 6** (`main.tex:325-332`): `temelRemark2_fubini_beta` proves the
   iterated $\mu$-integral Beta/Fubini identity for $\mathcal{X}_\mu^{\alpha,\alpha}(s, x)$ on every
   $C^1$ fractional scale $\mu$.
 
@@ -151,7 +151,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 
 /-- Inhomogeneous zero-history $\mu$-Volterra solution operator
 $w(t) = \int_0^t \mathcal{X}_\mu^{\alpha,\alpha}(t, s)\,g(s)\,d\mu(s)$
-from Theorem 7 (`\label{thmessential}`, `main.tex:345-351`), extended by $0$ on $(-\infty, 0]$. -/
+from Theorem 7 (`main.tex:345-351`), extended by $0$ on $(-\infty, 0]$. -/
 @[expose] noncomputable def inhomNeutralSol {d : ℕ} (A : Fin d → (E →L[ℝ] E)) (B : E →L[ℝ] E)
     (F : Fin d → (E →L[ℝ] E)) (r : Fin d → ℝ) (μ : ℝ → ℝ) (α : ℝ) (g : ℝ → E) (t : ℝ) : E :=
   if t ≤ 0 then 0
@@ -1334,7 +1334,7 @@ theorem psiRiemannLiouvilleIntegral_inhomNeutralSol_series {α γ_out T Mh : ℝ
     exact Finset.sum_congr rfl fun ι _ ↦ (hterm_fubini k ι).trans (by
       dsimp only [truncPow]
       rw [show (k : ℝ) * α + α + γ_out - 1 + 1 = (k : ℝ) * α + α + γ_out by ring])
-/-- **Lemma 6 (`\label{temelremark2}`, `main.tex:325-332`)**: Iterated $\mu$-integral
+/-- **Lemma 6 (`main.tex:325-332`)**: Iterated $\mu$-integral
 Beta/Fubini identity for the $\mu$-neutral multi-delayed Mittag-Leffler kernel
 $\mathcal{X}_\mu^{\alpha,\alpha}(s, x)$ on every $C^1$ fractional scale $\mu$:
 $$\int_0^t (\mu(t) - \mu(s))^{-\alpha}

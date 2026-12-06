@@ -41,8 +41,9 @@ the game of Horse, comparing Pops Rules (PR) and Traditional Rules (TR).
   `Papers.arxiv_2201_06560.isMaxOn_trScoreProb_ratio_lt_one`: TR optimization (`p₁ ↗ 1` for
   `r ≥ 1`; `p₁ = 1 - √(1 - r)` for `0 < r < 1`).
 - `Papers.arxiv_2201_06560.pr_opt_lt_tr_opt_ratio_lt_one`,
-  `Papers.arxiv_2201_06560.pr_opt_lt_one_ratio`: strict inequality showing PR always favors
-  more difficult shots (smaller `p₁`) than TR.
+  `Papers.arxiv_2201_06560.pr_opt_lt_one_ratio`: strict inequality showing PR favors more
+  difficult shots (smaller `p₁`) than TR for `r ∈ (0, 2)` (whereas for `r ≥ 2`, both rules
+  favor `p₁ ↗ 1`).
 - `Papers.arxiv_2201_06560.example_ratio_gt_one`,
   `Papers.arxiv_2201_06560.example_ratio_lt_one`: numerical examples `r = 1.1` and `r = 0.8`.
 
@@ -53,7 +54,9 @@ the game of Horse, comparing Pops Rules (PR) and Traditional Rules (TR).
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes` for the `r ≥ 2` boundary qualification against the prose
+in `horse.tex`, lines 383–384 and 435–438, witnessed by
+`Papers.arxiv_2201_06560.ratio_ge_two_both_unbounded_opt`.
 -/
 
 namespace Papers.arxiv_2201_06560
@@ -64,6 +67,7 @@ public section
 
 /-- Valid open parameter domain `(0, min 1 r)` for Player One's shot-success probability `p₁` in
 the ratio model `p₂ = p₁ / r` (`r > 0`), ensuring `p₁ ∈ (0, 1)` and `p₂ = p₁ / r ∈ (0, 1)`. -/
+@[nolint defsWithUnderscore]
 def ratioDomain (r : ℝ) : Set ℝ :=
   Set.Ioo 0 (min 1 r)
 
@@ -212,8 +216,9 @@ theorem prScoreProb_ratio_lt_of_ne {r p₁ : ℝ} (hr₀ : 0 < r) (hp₁ : p₁ 
   rw [hdiff]
   exact div_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr hp₁)) hr₀
 
-/-- Under Pops Rules, when `0 < r`, `B(p₁, p₁ / r)` is maximized on `ratioDomain r` at
-`p₁ = r / 2`. -/
+/-- Under Pops Rules, when `0 < r`, `B(p₁, p₁ / r) ≤ B(r / 2, (r / 2) / r)` on `ratioDomain r`
+(for `0 < r < 2`, `r / 2 ∈ ratioDomain r` by `half_r_mem_ratioDomain`; for `r ≥ 2`,
+`r / 2 ∉ ratioDomain r` and `B` is strictly increasing on `ratioDomain r = (0, 1)`). -/
 theorem isMaxOn_prScoreProb_ratio_lt_two {r : ℝ} (hr₀ : 0 < r) :
     IsMaxOn (fun p₁ ↦ prScoreProb p₁ (p₁ / r)) (ratioDomain r) (r / 2) := by
   intro p₁ _

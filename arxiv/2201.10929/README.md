@@ -9,9 +9,19 @@ variational loss relaxations, and mutual-information bounds from:
 
 ## Formalization Notes
 
-All references below are to the compiled text of `main.tex` in version `arXiv:2201.10929v1`. Each discrepancy has a compiling counterexample on genuine intended-domain carriers and a sharp amended theorem in `Papers/arxiv_2201_10929/Errata.lean`.
+All references below are to the compiled text of `main.tex` in version `arXiv:2201.10929v1`. Item 1 documents the explicit finite-alphabet and interior-simplex domain hypotheses used in Theorem 1 (`Papers/arxiv_2201_10929/SelfConsistent.lean`); Items 2–5 each provide a compiling counterexample on genuine intended-domain carriers and a sharp amended theorem in `Papers/arxiv_2201_10929/Errata.lean` for the four typographical errors in `main.tex`.
 
-### 1. Blahut–Arimoto downstream conditional update (Eq. (23), `main.tex:410`)
+### 1. Finite alphabets and interior positivity in Theorem 1 (`main.tex:370–393`, `1017–1144`)
+
+- **Compiled statement (`arXiv:2201.10929v1`, Section III-B, Theorem 1, Eqs. (18)–(21), `main.tex:370–393`)**:
+  States the coupled self-consistent equations for $p(\hat{\bm{x}} \mid \bm{x})$, $p(\hat{\bm{x}})$, $p(\bm{y} \mid \hat{\bm{x}})$, and $\mu(\bm{x})$ without explicitly listing finiteness of the alphabets or strict positivity hypotheses.
+- **Note**:
+  Appendix B (`main.tex:1031–1144`) writes finite discrete sums ($\sum_{\bm{x}}$, $\sum_{\hat{\bm{x}}}$, $\sum_{\bm{y}}$), differentiates $\mathcal{L}(p(\hat{\bm{x}} \mid \bm{x}))$ with respect to individual transition entries $p(\hat{\bm{x}} \mid \bm{x})$, takes logarithms $\log(p(\hat{\bm{x}} \mid \bm{x}) / p(\hat{\bm{x}}))$, and divides by $p(\bm{x})$, $p(\hat{\bm{x}} \mid \bm{x})$, and $p(\hat{\bm{x}})$. In particular, if $p(\bm{x}) = 0$ then the row $p(\cdot \mid \bm{x})$ carries zero weight in the Lagrangian and is unconstrained, and if $p(\hat{\bm{x}}) = 0$ then $p(\bm{y} \mid \hat{\bm{x}})$ is undefined ($0/0$).
+- **Formalization (`Papers/arxiv_2201_10929/SelfConsistent.lean`)**:
+  - `toscSr_selfConsistent_equations` makes explicit the finite discrete alphabets (`[Fintype ιX] [Nonempty ιX] [Fintype ιXHat] [Fintype ιY]`) and strict interior positivity (`0 < pX x`, `0 < pYGivenX x y`, `0 < q x xHat`), from which strict positivity of the induced marginal `0 < channelMarginal pX q xHat` and downstream conditional `0 < downstreamCondLaw pX pYGivenX q xHat y` is proved rather than assumed separately.
+  - `exists_bool_toscSr_stationary_witness` exhibits a concrete non-degenerate `Bool × Bool` stationary point satisfying every hypothesis and conclusion simultaneously.
+
+### 2. Blahut–Arimoto downstream conditional update (Eq. (23), `main.tex:410`)
 
 - **Compiled statement (`arXiv:2201.10929v1`, Section III-B, Eqs. (22)–(23), `main.tex:405-413`)**:
   For the $k$-th alternating iteration, Eq. (23) (`main.tex` line 409) updates $p_{k+1}(\hat{\bm{x}}) = \sum_{\bm{x}} p(\bm{x}) p_k(\hat{\bm{x}} \mid \bm{x})$ and the third line of Eq. (23) (`main.tex` line 410) writes:
@@ -23,7 +33,7 @@ All references below are to the compiled text of `main.tex` in version `arXiv:22
   - `exists_blahutArimoto_downstreamUpdate_erratum_counterexample` constructs strictly positive distributions on `Bool × Bool` satisfying all positivity and stochasticity hypotheses where both `paperRawDownstreamUpdate` (summing over $y$) and `paperStaleDenomDownstreamUpdate` (summing over $x$ with stale denominator $p_k(\hat{x})$) have row sum $2 \ne 1$.
   - `repaired_blahutArimoto_downstreamUpdate` uses `downstreamCondLaw pX pYGivenX q` (summing over $x$ and normalizing by `channelMarginal pX q xHat`), proving strict positivity, row normalization to $1$, Bayes' rule, and monotone Blahut–Arimoto descent.
 
-### 2. Continuous Gaussian mixture entropy density (Eq. (25), `main.tex:450`)
+### 3. Continuous Gaussian mixture entropy density (Eq. (25), `main.tex:450`)
 
 - **Compiled statement (`arXiv:2201.10929v1`, Section IV-A, Eqs. (25)–(27), `main.tex:449-459`)**:
   $$p_c(z_i) = \sum_{m=1}^{M} \alpha_m \frac{1}{\sigma_m 2\pi} e^{-\frac{1}{2}\left(\frac{z_i - \mu_m}{\sigma_m}\right)}, \qquad p(z_i) = \int_{z_i - 1/2}^{z_i + 1/2} p_c(x)\,dx, \qquad L_R = -\log_2 p(\bm{z}).$$
@@ -35,7 +45,7 @@ All references below are to the compiled text of `main.tex` in version `arXiv:22
   - `integral_paperSquaredGmmDensity_eq` and `integral_paperSquaredGmmDensity_ne_one` show that for every simplex weight vector `p : StdSimplex ℝ≥0 ι` and positive scales $0 < \sigma_i$, restoring only the exponent square gives $\int_{\mathbb{R}} p_c^{\mathrm{sq}}(z)\,dz = 1/\sqrt{2\pi} \ne 1$.
   - `repaired_gaussianMixturePDFReal_properties` (together with `integrable_gaussianMixturePDFReal`, `integral_gaussianMixturePDFReal_eq_one`, `gmmBinProb_pos_and_le_one`, and `gmmRateLossBase2_nonneg`) states the repaired model directly on canonical `TauCeti.Probability.gaussianMixturePDFReal p m (fun i ↦ ⟨σ i ^ 2, sq_nonneg (σ i)⟩)`, proving Lebesgue integrability, unit total integral, unit-bin probabilities in $(0, 1]$ (Eq. (26)), and nonnegative base-2 rate loss $L_R(\bm{z}) \ge 0$ (Eq. (27)).
 
-### 3. Gaussian decoder density and negative log-likelihood (Eqs. (40)–(41), `main.tex:557, 568`)
+### 4. Gaussian decoder density and negative log-likelihood (Eqs. (40)–(41), `main.tex:557, 568`)
 
 - **Compiled statement (`arXiv:2201.10929v1`, Section IV-B2, Eqs. (39)–(41), `main.tex:546, 557, 568`)**:
   After introducing $p(\bm{x} \mid \bm{z}) = \mathcal{N}(\bm{x}; \mu, \sigma^2 I_D)$ with $\mu = \hat{\bm{x}}$ in Eq. (39), Eqs. (40) and (41) (`main.tex` lines 557 and 568) write:
@@ -48,7 +58,7 @@ All references below are to the compiled text of `main.tex` in version `arXiv:22
   - `paperRawGaussianNegLogLik_ne_true` proves that on `EuclideanSpace ℝ (Fin D)` for $D \ge 1$ and $\sigma = 2$, the literal negative log-likelihood disagrees with $-\ln \mathcal{N}(\hat{\bm{x}}, \sigma^2 I_D)$ (`TauCeti.Probability.multivariateGaussianPDFReal μ ((2 ^ 2) • 1) x`) at $\bm{x} = \bm{\mu} + \bm{e}_0$.
   - `repaired_multivariateGaussianPDFReal_decoder` and `gaussianDecoder_negLogLik_eq_expectedPixelDistortion` prove on `TauCeti.Probability.multivariateGaussianPDFReal μ ((σ ^ 2) • 1)` over `EuclideanSpace ℝ (Fin D)` that the repaired isotropic Gaussian density integrates to $1$ and has expected negative log-likelihood $\frac{D}{2}\ln(2\pi\sigma^2) + \frac{1}{2\sigma^2} D_R(\bm{X}, \hat{\bm{X}})$.
 
-### 4. Contrastive Log-Ratio Upper Bound `I_CLUB` (Eq. (44), `main.tex:605`)
+### 5. Contrastive Log-Ratio Upper Bound `I_CLUB` (Eq. (44), `main.tex:605`)
 
 - **Compiled statement (`arXiv:2201.10929v1`, Section IV-B2, Eq. (44), `main.tex:605`)**:
   $$I_{\text{CLUB}} := \mathbb{E}_{p(\bm{x},\bm{y})}[\log p(\bm{y} \mid \bm{x})]\,\mathbb{E}_{p(\bm{x})}\mathbb{E}_{p(\bm{y})}[\log p(\bm{y} \mid \bm{x})].$$
@@ -83,16 +93,16 @@ All mathematical definitions, lemmas, propositions, and theorems in Sections III
 
 ## Module Structure
 
-- `Papers/arxiv_2201_10929.lean` — root import hub for `Papers.arxiv_2201_10929`.
 - `Papers/arxiv_2201_10929/Defs.lean` — `SemanticCodec`, `rayleighChannelOutput`, `gmmBinProb`, `gmmRateLossBase2`, pixel/task/semantic distortions, extended rate–distortion Lagrangian, coupled `relaxedToscSrLoss`, and concrete `EuclideanSpace ℝ (Fin 2)` / `ℂ` / `StdSimplex` instances.
 - `Papers/arxiv_2201_10929/TaskDistortion.lean` — noiseless and Rayleigh fading channel Markov chains, rate and task data-processing inequalities, Lemma 1 (`taskDistortionRV_eq_condMutualInfo`, `taskDistortionRV_eq_sub_mutualInfo`, `expectedTaskDistortionKernel_eq_sub_mutualInfo`, `expectedTaskDistortionBase2_eq_sub_mutualInfoBase2`), and a Boolean non-vacuity witness.
 - `Papers/arxiv_2201_10929/SelfConsistent.lean` — Theorem 1 (`toscSr_selfConsistent_equations`), convex sufficiency (`toscSrLagrangian_le_of_selfConsistent`), alternating Blahut–Arimoto monotone descent (`blahutArimoto_step_monotone_descent`), fixed-decoder reduction (`blahutArimoto_fixed_decoder_reduction`), and a `Bool × Bool` stationary witness.
 - `Papers/arxiv_2201_10929/VariationalLoss.lean` — quantizer unbiasedness, Gaussian mixture bin probability and rate loss bounds, deterministic-encoder rate bound, coupled Barber–Agakov relaxation (`toscSrObjective_le_relaxedLoss`, `toscSrObjective_eq_relaxedLoss`), isotropic Gaussian decoder NLL–MSE identity (`gaussianDecoder_negLogLik_eq_expectedPixelDistortion`), DPI chain (`downstream_task_dpi_chain`), MINE/CLUB bounds (`mine_and_club_bounds`), and non-degenerate lossy and lossless witnesses.
 - `Papers/arxiv_2201_10929/Errata.lean` — compiling counterexamples on genuine carriers and sharp amended theorems for the four compiled formula discrepancies in `arXiv:2201.10929v1`.
-- `## Formalization Notes` — detailed mathematical notes on the four source discrepancies.
+- `## Formalization Notes` — detailed mathematical notes on Theorem 1's explicit domain hypotheses and the four source discrepancies.
 
-Shared information-theoretic foundations reused across `Papers/arxiv_2201_10929/`:
+Shared foundations reused across `Papers/arxiv_2201_10929/`:
 
 - `PaperLib/InformationTheory/KullbackLeibler/VariationalBounds.lean` — Donsker–Varadhan / MINE variational mutual-information lower bound (`mineLowerBound`) and Contrastive Log-Ratio Upper Bound (`clubUpperBound`, `mutualInfoSum`).
 - `PaperLib/InformationTheory/RateDistortion/Basic.lean` — discrete Markov triples, Information Bottleneck conditional KL equivalence, and Barber–Agakov conditional cross-entropy variational bounds.
 - `PaperLib/InformationTheory/RateDistortion/GibbsSimplex.lean` — Gibbs–Boltzmann channel kernels, variational KL identities, first-order mutual-information derivatives, and interior simplex KKT stationarity.
+- `PaperLib/Probability/Kernel/DensityFilter.lean` & `PaperLib/Statistics/Bayesian/NormalInverseGamma.lean` — multivariate Gaussian density normalization and isotropic covariance specialization (`TauCeti.Probability.multivariateGaussianPDFReal`).

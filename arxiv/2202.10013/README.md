@@ -1,54 +1,54 @@
-# Some Remarks on Anti-Topological Spaces (`arXiv:2202.10013v1`)
+# Some Remarks on Anti-Topological Spaces (`arXiv:2202.10013v2`)
 
-Lean 4 formalization of **Tomasz Witczak**, *"Some remarks on anti-topological spaces"* (`arXiv:2202.10013v1`).
+Lean 4 formalization of **Tomasz Witczak**, *"Some remarks on anti-topological spaces"* (`arXiv:2202.10013v2`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies, omitted boundary guards, and typographical notes observed while formalizing Tomasz Witczak, *"Some remarks on anti-topological spaces"* (`arXiv:2202.10013v1`, `main.tex`). Each item cites the compiled source location in `arXiv:2202.10013v1`, provides a machine-checked counterexample on canonical carriers satisfying the paper's standing assumptions, and points to the amended Lean theorem.
+The notes below record statement discrepancies, omitted boundary guards, and typographical notes observed while formalizing Tomasz Witczak, *"Some remarks on anti-topological spaces"* (`arXiv:2202.10013v2`, `main.tex`). Each item cites the compiled source location in `arXiv:2202.10013v2`, provides a machine-checked counterexample on canonical carriers satisfying the paper's standing assumptions, and points to the amended Lean theorem.
 
-1. **Section 2, Example 2.2(6) and Example 2.2(11) (`arXiv:2202.10013v1`, `main.tex`, lines 162–163 and 172–173) — Boundary guards excluding `Set.univ` and `∅`**
+1. **Section 2, Example 2.2(6) and Example 2.2(11) (`arXiv:2202.10013v2`, `main.tex`, lines 162–163 and 172–173) — Boundary guards excluding `Set.univ` and `∅`**
    - *Source text*: Item (6) states that on an arbitrary universe $X$, the family $\{\{x\} \mid x \in X\}$ of all singletons forms an anti-topology; item (11) states that for arbitrary $X$ and $\emptyset \neq A \subseteq X$, $\mathcal{T} = \{A, X \setminus A\}$ forms an anti-topology.
    - *Discrepancy*: Under the standing assumption $X \neq \emptyset$ of Definition 2.1, when $|X| = 1$ the unique singleton $\{x\}$ equals $X$, violating $X \notin \mathcal{T}$. Similarly, in item (11), taking $A = X$ on any universe with $|X| \ge 2$ yields $\{A, X \setminus A\} = \{X, \emptyset\}$, violating $\emptyset, X \notin \mathcal{T}$.
    - *Counterexamples*: `Papers.arxiv_2202_10013.not_isAntiTopology_singletonSets_unit` (and `Papers.arxiv_2202_10013.not_isAntiTopology_singletonSets_of_subsingleton`) for item (6); `Papers.arxiv_2202_10013.univ_nonempty_and_not_isAntiTopology_pairComplSets_finTwo` (and `Papers.arxiv_2202_10013.pairComplSets_univ_not_isAntiTopology`) for item (11) in [`Examples.lean`](Papers/arxiv_2202_10013/Examples.lean).
    - *Amended statements*: `Papers.arxiv_2202_10013.instIsAntiTopologySingletonSets` and the exact characterization `Papers.arxiv_2202_10013.isAntiTopology_singletonSets_iff` (`IsAntiTopology (singletonSets X) ↔ Nontrivial X`); `Papers.arxiv_2202_10013.isAntiTopology_pairComplSets` and `Papers.arxiv_2202_10013.isAntiTopology_pairComplSets_iff` (`IsAntiTopology (pairComplSets A) ↔ A.Nonempty ∧ A ≠ Set.univ`) in [`Examples.lean`](Papers/arxiv_2202_10013/Examples.lean).
 
-2. **Section 2, Lemma 2.3 (`arXiv:2202.10013v1`, `main.tex`, lines 179–185) — Nonemptiness of the anti-topology $\mathcal{T}$**
+2. **Section 2, Lemma 2.3 (`arXiv:2202.10013v2`, `main.tex`, lines 179–185) — Nonemptiness of the anti-topology $\mathcal{T}$**
    - *Source text*: States that if $(X, \mathcal{T})$ is an anti-topological space, then $|X| > 1$.
    - *Discrepancy*: Definition 2.1 explicitly requires $X \neq \emptyset$ while placing no nonemptiness condition on the subset family $\mathcal{T} \subseteq \mathcal{P}(X)$. On a one-point universe $X = \{a\}$, the empty collection $\mathcal{T} = \emptyset$ contains neither $\emptyset$ nor $X$ and satisfies Conditions (2) and (3) vacuously; $|X| > 1$ holds precisely when $\mathcal{T} \neq \emptyset$ (as tacitly assumed in the proof).
    - *Counterexample*: `Papers.arxiv_2202_10013.not_one_lt_card_unit_empty_antiTopology` (together with `Papers.arxiv_2202_10013.instIsAntiTopologyEmpty` and `Papers.arxiv_2202_10013.eq_empty_of_isAntiTopology_of_subsingleton`) in [`Defs.lean`](Papers/arxiv_2202_10013/Defs.lean).
    - *Amended statements*: `Papers.arxiv_2202_10013.one_lt_card_of_isAntiTopology` and `Papers.arxiv_2202_10013.nontrivial_of_isAntiTopology` (assuming `𝒯.Nonempty`) in [`Defs.lean`](Papers/arxiv_2202_10013/Defs.lean).
 
-3. **Section 2, Lemma 2.4 (`arXiv:2202.10013v1`, `main.tex`, lines 187–193) — Strict inclusion $A \subsetneq B$**
+3. **Section 2, Lemma 2.4 (`arXiv:2202.10013v2`, `main.tex`, lines 187–193) — Strict inclusion $A \subsetneq B$**
    - *Source text*: States that if $(X, \mathcal{T})$ is an anti-topological space, $B \in \mathcal{T}$, and $A \subseteq B$, then $A \notin \mathcal{T}$.
    - *Discrepancy*: Throughout the paper, $\subseteq$ denotes reflexive subset inclusion (e.g., Definition 3.1 and Theorem 3.3(1)–(3)). Taking $A = B \in \mathcal{T}$ satisfies $A \subseteq B$ while $A \in \mathcal{T}$; the proof step $A = A \cap B \notin \mathcal{T}$ requires $A$ and $B$ to be distinct (matching the paper's own summary on line 531 that anti-open sets have no *proper* anti-open subsets).
    - *Counterexample*: `Papers.arxiv_2202_10013.exists_subset_mem_finFourChainSets` on Example 2.2(1) (`Papers.arxiv_2202_10013.finFourChainSets`) in [`Defs.lean`](Papers/arxiv_2202_10013/Defs.lean).
    - *Amended statements*: `Papers.arxiv_2202_10013.notMem_of_ssubset` (`A ⊂ B → A ∉ 𝒯`) and `Papers.arxiv_2202_10013.eq_of_subset_of_mem_antiTopology` in [`Defs.lean`](Papers/arxiv_2202_10013/Defs.lean).
 
-4. **Section 2, Lemma 2.9 (`arXiv:2202.10013v1`, `main.tex`, lines 233–239) — Non-triviality of the anti-closed family**
+4. **Section 2, Lemma 2.9 (`arXiv:2202.10013v2`, `main.tex`, lines 233–239) — Non-triviality of the anti-closed family**
    - *Source text*: States that if $(X, \mathcal{T})$ is an anti-topological space and $\{A_i\}_{i \in J} \subseteq \mathcal{T}_{Cl}$, then $\bigcup_{i \in J} A_i \notin \mathcal{T}_{Cl}$.
    - *Discrepancy*: When $J$ is nonempty and all $A_i$ equal a single anti-closed set $F \in \mathcal{T}_{Cl}$, their union equals $F \in \mathcal{T}_{Cl}$; the De Morgan step $\bigcap_{i \in J} (-A_i) \notin \mathcal{T}$ in the proof requires the indexed family to contain at least two distinct sets (or $J = \emptyset$, in which case $\bigcup_{i \in \emptyset} A_i = \emptyset \notin \mathcal{T}_{Cl}$).
    - *Counterexample*: `Papers.arxiv_2202_10013.exists_const_family_iUnion_mem_antiCloseds_finFourChainSets` on `Papers.arxiv_2202_10013.finFourChainSets` in [`Defs.lean`](Papers/arxiv_2202_10013/Defs.lean).
    - *Amended statements*: `Papers.arxiv_2202_10013.iUnion_notMem_antiCloseds` (under `∃ i j, A i ≠ A j`), `Papers.arxiv_2202_10013.iUnion_notMem_antiCloseds_of_isEmpty`, and the exact characterization `Papers.arxiv_2202_10013.iUnion_mem_antiCloseds_iff` in [`Defs.lean`](Papers/arxiv_2202_10013/Defs.lean).
 
-5. **Section 3, Definition 3.1(2) (`arXiv:2202.10013v1`, `main.tex`, line 251) — Typographical `\bigcup` for `\bigcap` in anti-closure**
+5. **Section 3, Definition 3.1(2) (`arXiv:2202.10013v2`, `main.tex`, line 251) — Typographical `\bigcup` for `\bigcap` in anti-closure**
    - *Source text*: Line 251 prints $aCl(A) = \bigcup \{F; A \subseteq F \text{ and } F \in \mathcal{T}_{Cl}\}$.
    - *Discrepancy*: Every subsequent computation and proof in the paper — including Example 3.2(1) on line 262 ($aCl(A) = \bigcap \emptyset = X$), Theorem 3.3(5)–(10) and (12) on lines 282–294 ($A \subseteq aCl(A)$ and defining interior and closure *"in a standard manner"*), Remark 3.14 on lines 376–378, and Lemma 6.2 on line 475 ($aCl(A) = \bigcap \mathfrak{Z} = \bigcap \emptyset = X$) — uses the intersection $\bigcap \{F \in \mathcal{T}_{Cl} \mid A \subseteq F\}$. With $\bigcup$, a set $A$ having no anti-closed supersets evaluates to $\emptyset$, violating $A \subseteq aCl(A)$.
    - *Counterexample*: `Papers.arxiv_2202_10013.sUnion_antiClosedSupersets_finFourChainSets_counterexample` on `Papers.arxiv_2202_10013.finFourChainSets` with $A = \{0, 1, 2\}$ in [`InteriorClosure.lean`](Papers/arxiv_2202_10013/InteriorClosure.lean).
    - *Amended definition*: `Papers.arxiv_2202_10013.antiClosure` (`⋂₀ {F : Set X | A ⊆ F ∧ F ∈ antiCloseds 𝒯}`) in [`InteriorClosure.lean`](Papers/arxiv_2202_10013/InteriorClosure.lean).
 
-6. **Section 5, Example 5.2(1)–(2) (`arXiv:2202.10013v1`, `main.tex`, lines 427–433) — Finite domain specifications**
+6. **Section 5, Example 5.2(1)–(2) (`arXiv:2202.10013v2`, `main.tex`, lines 427–433) — Finite domain specifications**
    - *Source text*: Item (1) writes $X = \{1, 2, 3, 4\}$ while specifying $\mathcal{T} = \{\{1, 2\}, \{3, 4\}, \{5\}\}$ and $f(5) = e$; item (2) writes $X = \{1, 2, 3, 4\}$, $\mathcal{T} = \{\{1, 2\}, \{3\}\}$, $Y = \{a, b, c, d, e\}$, $\mathcal{S} = \{\{a, b, c, d\}, \{e\}\}$, and defines $f(1) = a$, $f(2) = b$, $f(3) = e$ without specifying $f(4)$.
    - *Discrepancy*: In item (1), the intended domain is the five-element set $\{1, 2, 3, 4, 5\}$. In item (2), because $\{a, b, c, d\} \cup \{e\} = Y$, any total map $f : X \to Y$ on the four-element domain sends $4$ into one of the two blocks of $\mathcal{S}$, whereas neither member of $\mathcal{T}$ contains $4$; hence no total function $\{1, 2, 3, 4\} \to Y$ is anti-continuous between these families.
    - *Counterexample*: `Papers.arxiv_2202_10013.not_exists_isAntiContinuous_contExTwoFinFour` in [`Continuity.lean`](Papers/arxiv_2202_10013/Continuity.lean).
    - *Repaired examples*: `Papers.arxiv_2202_10013.isAntiContinuous_id_contExOneSets` (on `Fin 5`) and `Papers.arxiv_2202_10013.isAntiContinuous_contExTwoMap` (on the three-element domain `Fin 3`) in [`Continuity.lean`](Papers/arxiv_2202_10013/Continuity.lean).
 
-7. **Section 6.2, Prose Example (`arXiv:2202.10013v1`, `main.tex`, line 535) — Typographical *"non-empty"* for *"empty"* intersection**
+7. **Section 6.2, Prose Example (`arXiv:2202.10013v2`, `main.tex`, line 535) — Typographical *"non-empty"* for *"empty"* intersection**
    - *Source text*: After exhibiting nonempty subsets having *empty* intersection with every anti-open set (lines 533–535), line 535 considers $\mathcal{S} = \{\{1, 2\}, \{2, 3\}, \{3, 4\}, \dots\}$ on $\mathbb{N}^+$ and writes that *"it is not possible to find non-empty set with non-empty intersection with every set from $\mathcal{S}$"*.
    - *Discrepancy*: Taken literally, both $\mathbb{N}^+$ itself and the even positive integers are nonempty and have non-empty intersection with every $\{n, n + 1\}$. The intended contrast is *"with empty intersection"*: since $\bigcup \mathcal{S} = \mathbb{N}^+$, no nonempty subset of $\mathbb{N}^+$ is disjoint from every member of $\mathcal{S}$.
    - *Counterexample*: `Papers.arxiv_2202_10013.exists_nonempty_forall_inter_nonempty_pnatConsecutiveSets` (and `Papers.arxiv_2202_10013.isAntiDense_pnatConsecutiveSets_even`) in [`Density.lean`](Papers/arxiv_2202_10013/Density.lean).
    - *Amended statement*: `Papers.arxiv_2202_10013.not_exists_nonempty_disjoint_all_pnatConsecutiveSets` in [`Density.lean`](Papers/arxiv_2202_10013/Density.lean).
 
-8. **Section 7, Modal Formula $\gamma$ (`arXiv:2202.10013v1`, `main.tex`, lines 546–547) — Distinct truth-set / inequivalence guard**
+8. **Section 7, Modal Formula $\gamma$ (`arXiv:2202.10013v2`, `main.tex`, lines 546–547) — Distinct truth-set / inequivalence guard**
    - *Source text*: Under the anti-topological modal semantics $w \Vdash \Box \varphi \iff V(\varphi) \in \mathcal{T}$ (line 544), line 546 concludes that $\gamma := \Box \varphi \land \Box \psi \to \lnot \Box(\varphi \lor \psi)$ is a tautology because $V(\varphi \lor \psi) = V(\varphi) \cup V(\psi)$ cannot be anti-open *"as a union of two different anti-open sets"*.
    - *Discrepancy*: Even when $\varphi$ and $\psi$ are syntactically distinct formulas (such as two distinct propositional variables $p_0$ and $p_1$), a valuation $V$ may assign them the same anti-open truth set $V(p_0) = V(p_1) \in \mathcal{T}$, giving $V(p_0 \lor p_1) = V(p_0) \in \mathcal{T}$ and giving a counterexample to $\gamma$ at every world whenever $\mathcal{T} \neq \emptyset$.
    - *Counterexample*: `Papers.arxiv_2202_10013.not_validOnAntiTopology_antiModalGamma_finFourChainSets` and `Papers.arxiv_2202_10013.exists_valuation_not_satisfiesAntiModal_antiModalGamma_finFourChainSets` (and more generally `Papers.arxiv_2202_10013.validOnAntiTopology_antiModalGamma_var_iff_eq_empty`) in [`Modal.lean`](Papers/arxiv_2202_10013/Modal.lean).
@@ -59,20 +59,20 @@ The notes below record statement discrepancies, omitted boundary guards, and typ
 - **Title**: *Some remarks on anti-topological spaces*
 - **Author**: Tomasz Witczak (Institute of Mathematics, Faculty of Science and Technology, University of Silesia, Katowice, Poland)
 - **Copyright**: Copyright © 2022 Tomasz Witczak (retained under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2202.10013v1> (formalized version: `arXiv:2202.10013v1`, submitted 2022-02-21)
+- **Source**: <https://arxiv.org/abs/2202.10013v2> (formalized version: `arXiv:2202.10013v2`, submitted 2022-02-21, updated 2022-03-29)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), <https://creativecommons.org/licenses/by/4.0/> (full legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The original paper is provided "as-is" and without warranties of any kind, as set forth in Section 5 of `CC BY 4.0` (<https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv-2202.10013/` (exported via `Papers/arxiv-2202.10013.lean`) together with `README.md` constitute an AI-generated formalization adapted from `arXiv:2202.10013v1`, translating its definitions, examples, lemmas, theorems, remarks, and modal-logic analysis into machine-checked Lean 4 declarations and proofs. No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2202_10013/` together with `README.md` constitute an AI-generated formalization adapted from `arXiv:2202.10013v2`, translating its definitions, examples, lemmas, theorems, remarks, and modal-logic analysis into machine-checked Lean 4 declarations and proofs. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Mathematical Scope
 
-All seven sections of `arXiv:2202.10013v1` (Sections 1–7, `main.tex`, lines 103–551) are formalized unconditionally in Lean 4 under standard Lean axioms. The informal future-research remarks in Section 7 on abstract spectra, data clustering, and formal concept analysis contain no formal definitions or claims, while the possible-world modal semantics and modal tautology analysis on lines 542–547 of Section 7 are formalized in full.
+All seven sections of `arXiv:2202.10013v2` (Sections 1–7, `main.tex`, lines 103–551) are formalized unconditionally in Lean 4 under standard Lean axioms. The informal future-research remarks in Section 7 on abstract spectra, data clustering, and formal concept analysis contain no formal definitions or claims, while the possible-world modal semantics and modal tautology analysis on lines 542–547 of Section 7 are formalized in full.
 
-Statement discrepancies and typographical notes encountered in `arXiv:2202.10013v1` — along with machine-checked counterexamples to the unguarded phrasings and sharp amended theorems — are documented in `## Formalization Notes`.
+Statement discrepancies and typographical notes encountered in `arXiv:2202.10013v2` — along with machine-checked counterexamples to the unguarded phrasings and sharp amended theorems — are documented in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
-| Source section (`arXiv:2202.10013v1`) | Lean module | Key formalized contents |
+| Source section (`arXiv:2202.10013v2`) | Lean module | Key formalized contents |
 |:--- |:--- |:--- |
 | Sections 1 & 2 (Definition 2.1, Example 2.2(1), Lemmas 2.3–2.9) | [`Defs.lean`](Papers/arxiv_2202_10013/Defs.lean) | Anti-closure under nontrivial finite/arbitrary intersections and unions (`Papers.arxiv_2202_10013.IsAntiClosedFinInter`, `Papers.arxiv_2202_10013.IsAntiClosedInter`, `Papers.arxiv_2202_10013.IsAntiClosedUnion`), equivalence with `IsAntichain (· ⊆ ·)`, anti-topologies (`Papers.arxiv_2202_10013.IsAntiTopology`), anti-closed sets (`Papers.arxiv_2202_10013.antiCloseds`), associated topological space (`Papers.arxiv_2202_10013.associatedTopology`), weak and infra-topologies (`Papers.arxiv_2202_10013.IsWeakStructure`, `Papers.arxiv_2202_10013.IsInfraTopology`), four-point chain space (`Papers.arxiv_2202_10013.finFourChainSets`), cardinality and anti-closed set lemmas |
 | Section 2 (Example 2.2(2)–(11)) | [`Examples.lean`](Papers/arxiv_2202_10013/Examples.lean) | Concrete and parametric anti-topologies on `Fin 2`, `Fin 5`, infinite types (`ℕ+`, `ℕ`) of fixed finite cardinality `k`, singletons on `ℕ+` and nontrivial universes `X`, closed intervals of fixed positive length `y` in `ℝ`, closed balls of fixed positive radius `r` in `EuclideanSpace ℝ (Fin 2)`, consecutive pairs `{n, n + 1}` in `ℕ+`, open rays `{(-∞, 0), (0, ∞)}` in `ℝ`, and complementary pairs `{A, Aᶜ}` |

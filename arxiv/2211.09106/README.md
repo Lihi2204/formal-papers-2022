@@ -17,8 +17,8 @@ corollaries, theorems, and remarks from Xinrui Jia, Ola Svensson, and Weiqiang Y
 
 ## Overview & Module Structure
 
-All declarations live inside `namespace Papers.arxiv_2211_09106` and are exported via the
-umbrella module [`Papers/arxiv_2211_09106.lean`](Papers/arxiv_2211_09106/). Upstream foundations
+All declarations live inside `namespace Papers.arxiv_2211_09106` across the modules in
+[`Papers/arxiv_2211_09106/`](Papers/arxiv_2211_09106/). Upstream foundations
 are reused directly from `Mathlib` (including Birkhoff–von Neumann via
 `exists_eq_sum_perm_of_mem_doublyStochastic`), `Cslib` (`Cslib.Probability.PMF`), and
 `CslibFrontier` (`ExtendedFormulation`, `ExtendedFormulation.Reduction`, `NonnegRank`,
@@ -35,6 +35,7 @@ are reused directly from `Mathlib` (including Birkhoff–von Neumann via
 | [`GoodTriples.lean`](Papers/arxiv_2211_09106/GoodTriples.lean) | Mutual exclusion of separated good triples (`lem:not_both_good`) and the good-triples contribution bound (`eqn:prob_good`, `eqn:good`, Section 4.5). |
 | [`BadTriplesSetup.lean`](Papers/arxiv_2211_09106/BadTriplesSetup.lean) | Balanced matchings/labelings (`Bal_M`, `Bal_L`), Chernoff tail bound (`unbalanced_prob_le`), block-swap involutions (`swapSlotAD`, `swapSlotBD`), local parameterizations, and coordinate-slice bijections (Section 4.6). |
 | [`BadTriples.lean`](Papers/arxiv_2211_09106/BadTriples.lean) | Lemmas `lem:Lbad` and `lem:Mbad`, and the bad-triples contribution bound (`eqn:bad`, Section 4.6). |
+| [`SimpleGadget.lean`](Papers/arxiv_2211_09106/SimpleGadget.lean) | Simple bipartite 3-path subdivision gadget (`SimpleGadgetEdge`, `SimpleGadgetEdge.endpoints`, `SimpleGadgetEdge.color`), all odd-red perfect matchings (`IsSimpleGadgetPM`, `SimpleGadgetOddRedMatching`), and 1-to-1 characterization against `OddRedMatching` (Remark 2). |
 | [`MainBounds.lean`](Papers/arxiv_2211_09106/MainBounds.lean) | Over-covering lemma (`lem:over_cover`), weight matrix `W` and rectangle bound (`lem:rec`), Theorems `thm:nr_relax`, `thm:xc_odd`, `thm:xc_exact`, Remarks 1 and 2 (balanced exact matching, even-parity matching, simple-graph 3-path gadget), and joint non-vacuity witnesses. |
 
 ## Formalization Map
@@ -45,7 +46,7 @@ are reused directly from `Mathlib` (including Birkhoff–von Neumann via
 | Remark 1 (`parts/introduction.tex:30-32`) | `extensionComplexity_exactMatchingPolytope_mono`, `remark_xc_exact_balanced` |
 | Theorem `thm:xc_odd` (`parts/introduction.tex:37-39`) | `theorem_xc_odd` |
 | Fact (`Balas1998`, `parts/introduction.tex:42-44`) | `balas_union_bound`, `balas_union_bound_general` |
-| Remark 2 (`parts/introduction.tex:46-57`) | `extensionComplexity_evenParityMatchingPolytope_eq`, `theorem_xc_even`, `SimpleGadgetEdge.endpoints_injective`, `extensionComplexity_simpleGadget_eq` |
+| Remark 2 (`parts/introduction.tex:46-57`) | `extensionComplexity_evenParityMatchingPolytope_eq`, `theorem_xc_even`, `SimpleGadgetEdge.endpoints_injective`, `IsSimpleGadgetPM`, `SimpleGadgetOddRedMatching`, `simpleGadgetOddPolytope`, `simpleGadgetOddPolytope_eq_convexHull_gadgetCharVec`, `extensionComplexity_simpleGadget_eq` |
 | Theorem (Yannakakis, `parts/preliminaries.tex:13-15`) | `yannakakis_factorization` |
 | Corollary `coro:nrlbxc` (`parts/preliminaries.tex:19-21`) | `nonnegRank_slackMatrix_le_xc`, `nonnegRank_relaxationSlackMatrix_le_xc` |
 | Lemma `lem:hyperplane` (`parts/preliminaries.tex:26-32`) | `lemma_hyperplane_mul`, `lemma_hyperplane`, `natCast_le_nonnegRank_of_hyperplane` |
@@ -67,3 +68,8 @@ are reused directly from `Mathlib` (including Birkhoff–von Neumann via
 | Theorem `thm:feasible-poly` (`parts/polytope_feasibility.tex:19-21`) | `theorem_feasible_poly` |
 | Claim `clm:strong-con` (`parts/polytope_feasibility.tex:32-34`) | `claim_strong_con` |
 | Claim `clm:vio-cycle` (`parts/polytope_feasibility.tex:75-77`) | `claim_vio_cycle` |
+
+## Formalization Notes
+
+- **Triple-intersection count in `lem:goodpermutations` (`parts/proof.tex:894`)**: In the proof of Lemma `lem:goodpermutations`, the manuscript states that at most $3k$ triples $t' \in \binom{[2k+3]}{3}$ satisfy $|t \cap t'| \ge 2$, leaving $|S'| \ge 7k$. The exact count is $3 \cdot (2k) + 1 = 6k + 1$ (including $t' = t$), leaving $|S'| \ge 10k - (6k + 1) = 4k - 1$. In `GoodPermutations.lean`, `card_triples_inter_ge_two_le` proves the exact upper bound $6k + 1$ and `lemma_goodpermutations` establishes the separation property unconditionally for all $k \ge 400000$.
+- **Simple-graph 3-path subdivision gadget (`parts/introduction.tex:48-56`)**: In `SimpleGadget.lean` and `MainBounds.lean`, `simpleGadgetOddPolytope n` is defined directly as the convex hull of characteristic vectors of all odd-red perfect matchings of the subdivided simple bipartite graph (using `SimpleGadgetEdge.endpoints` and `SimpleGadgetEdge.color`), and `exists_perfectMatching_of_isSimpleGadgetPM` and `simpleGadgetOddPolytope_eq_convexHull_gadgetCharVec` prove that these matchings coincide 1-to-1 with `OddRedMatching n` via `gadgetEdgeSet` and `gadgetCharVec`.

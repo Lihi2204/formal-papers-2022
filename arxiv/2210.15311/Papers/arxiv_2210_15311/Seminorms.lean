@@ -52,30 +52,31 @@ of seminorms, and the counterexample and repair for the Section 3 corollary.
 - `main.tex`, Section 3 (lines 283–359):
   - Map $(x, y) \mapsto p(x - y)$ and continuity (lines 284–285): `seminormDiff`,
     `continuous_seminormDiff`, `continuous_seminormDiff_of_withSeminorms`.
-  - Proposition `\ref{th1}`(a) (lines 308–312, 323–331):
+  - Proposition 3.1(a) (`main.tex:308–312, 323–331`):
     `closure_roundOpenBall_seminormDiff_subspace_eq_of_convex`,
     `closure_roundOpenBall_seminormDiff_convex_withSeminorms`,
     `closure_roundOpenBall_seminormDiff_eq`.
-  - Proposition `\ref{th1}`(b) (lines 313–318, 333–337):
+  - Proposition 3.1(b) (`main.tex:313–318, 333–337`):
     `interior_roundClosedBall_seminormDiff_subspace_eq`,
     `interior_roundClosedBall_seminormDiff_withSeminorms`,
     `interior_roundClosedBall_seminormDiff_eq`.
-  - Section 3 Corollary (lines 349–359):
+  - Section 3 Corollary (`main.tex:349–359`):
     `closure_roundOpenBall_seminormFamily_eq`, `interior_roundClosedBall_seminormFamily_eq`,
     `seminormFamily_separating_not_round_counterexample`,
     `isRoundMap_seminormDiff_of_eq_zero`, `isSleekMap_seminormDiff_of_eq_zero`.
 
 ## Formalization Notes
 
-- Section 3 Corollary (lines 349–359): the claim that a separating family $(p_\alpha)_{\alpha\in J}$
-  inducing the topology makes each $p_\alpha$ (intended as $(x, y) \mapsto p_\alpha(x - y)$) a
-  round map is false on $\mathbb{R} \times \mathbb{R}$ with $q_{\mathrm{false}}(u, v) = |u|$ and
-  $q_{\mathrm{true}}(u, v) = |v|$ (`seminormFamily_separating_not_round_counterexample`). Both
-  roundness and sleekness hold when the individual continuous seminorm is separating
-  (`isRoundMap_seminormDiff_of_eq_zero`, `isSleekMap_seminormDiff_of_eq_zero`).
+- Section 3 Corollary (`main.tex:349–359`): the claim that a separating family
+  $(p_\alpha)_{\alpha\in J}$ inducing the topology makes each $p_\alpha$ (intended as
+  $(x, y) \mapsto p_\alpha(x - y)$) a round map is false on $\mathbb{R} \times \mathbb{R}$ with
+  $q_{\mathrm{false}}(u, v) = |u|$ and $q_{\mathrm{true}}(u, v) = |v|$
+  (`seminormFamily_separating_not_round_counterexample`). Both roundness and sleekness hold when
+  the individual continuous seminorm is separating (`isRoundMap_seminormDiff_of_eq_zero`,
+  `isSleekMap_seminormDiff_of_eq_zero`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped NNReal Topology
@@ -85,7 +86,7 @@ namespace Papers.arxiv_2210_15311
 /-! ### Seminorm difference map -/
 
 /-- The nonnegative difference map `(x, y) ↦ p (x - y)` induced by a real seminorm `p`. -/
-def seminormDiff {X : Type*} [AddCommGroup X] [Module ℝ X] (p : Seminorm ℝ X) :
+@[expose] def seminormDiff {X : Type*} [AddCommGroup X] [Module ℝ X] (p : Seminorm ℝ X) :
     X × X → ℝ≥0 :=
   fun xy ↦ NNReal.mk (p (xy.1 - xy.2)) (apply_nonneg p _)
 

@@ -38,7 +38,7 @@ This module establishes the direct variational compactness argument of Section 4
    membership $\mathbf{w}_0 \in \mathscr{A}^\circ$ via the boundary strict comparison estimate.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08747
 

@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2206_03561.NonarchStability
+public import Mathlib.NumberTheory.Padics.PadicNumbers
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FieldSimp

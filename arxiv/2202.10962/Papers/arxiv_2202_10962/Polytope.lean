@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # LP Relaxation Polytope, Truncated Vertex Sets, and Dominated Facets
 
 Polyhedral geometry of the LP relaxation 3-simplex, integer feasible set, candidate cuts,
-truncated vertex sets, and dominated facets for Section 3 (`\label{sec:theorem}`) of Mark Turner,
+truncated vertex sets, and dominated facets for Section 3 and Appendix A of Mark Turner,
 Thorsten Koch, Felipe Serrano, and Michael Winkler, *Adaptive Cut Selection in Mixed-Integer Linear
 Programming* (`main.tex`, `arXiv:2202.10962v3`).
 
@@ -50,25 +50,28 @@ Programming* (`main.tex`, `arXiv:2202.10962v3`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2202.10962v3`):
-  - LP relaxation polytope (`lines 209–214`, Equation (7)):
+  - LP relaxation polytope (`lines 696–700`):
     `mipInstance_lpFeasibleSet_eq_convexHull`, `extremePoints_mipInstance_lpFeasibleSet`.
-  - `\label{lem:int_feas_points}`: `mipInstance_intFeasibleSet_eq`,
+  - Lemma A.1 (`lines 710–719`): `mipInstance_intFeasibleSet_eq`,
     `isIntOptimal_interior_imp_v100_and_v110`, `isIntOptimal_v110`.
-  - Candidate cuts (lines 241–255): `goodCut_validFor_intFeasibleSet`, `goodCut_separates_vFrac`,
+  - Candidate cuts (`lines 728–741`, Equations (19)–(21) and (27)):
+    `goodCut_validFor_intFeasibleSet`, `goodCut_separates_vFrac`,
     `intSupCut_validFor_intFeasibleSet`, `intSupCut_separates_vFrac`,
     `intSupCut_halfspace_antitone`, `objParalCut_validFor_intFeasibleSet`,
     `objParalCut_separates_vFrac`, `objParalCut_halfspace_antitone`,
     `deepObjParalCut_validFor_intFeasibleSet`, `deepObjParalCut_separates_vFrac`.
-  - `\label{lem:vertex_set}`: `addCut_goodCut_lpFeasibleSet`,
+  - Lemma A.2 (`lines 745–756`, Equations (22)–(24)): `addCut_goodCut_lpFeasibleSet`,
     `extremePoints_addCut_goodCut_lpFeasibleSet`, `addCut_intSupCut_lpFeasibleSet`,
     `extremePoints_addCut_intSupCut_lpFeasibleSet`, `addCut_objParalCut_lpFeasibleSet`,
     `extremePoints_addCut_objParalCut_lpFeasibleSet`.
-  - `\label{lem:dom_obj_cut}`: `intSupCut_newFacet_eq`, `intSupCutVertices_diff_intVertices`,
-    `goodCut_separates_intSupCut_newFacet`, `objParalCut_separates_intSupCut_newFacet`,
-    `deepObjParalCut_separates_intSupCut_newFacet`, `intSupCut_separates_intSupCut_newFacet`.
-  - `\label{lem:dom_int_cut}`: `objParalCut_newFacet_eq`, `objParalCutVertices_diff_intVertices`,
-    `goodCut_separates_objParalCut_newFacet`, `intSupCut_separates_objParalCut_newFacet`,
-    `intSupCut_succ_separates_objParalCut_newFacet`, `objParalCut_separates_objParalCut_newFacet`.
+  - Lemma A.3 (`lines 764–777`, Equation (27)): `intSupCut_newFacet_eq`,
+    `intSupCutVertices_diff_intVertices`, `goodCut_separates_intSupCut_newFacet`,
+    `objParalCut_separates_intSupCut_newFacet`, `deepObjParalCut_separates_intSupCut_newFacet`,
+    `intSupCut_separates_intSupCut_newFacet`.
+  - Lemma A.4 (`lines 779–785`): `objParalCut_newFacet_eq`,
+    `objParalCutVertices_diff_intVertices`, `goodCut_separates_objParalCut_newFacet`,
+    `intSupCut_separates_objParalCut_newFacet`, `intSupCut_succ_separates_objParalCut_newFacet`,
+    `objParalCut_separates_objParalCut_newFacet`.
 -/
 
 public section

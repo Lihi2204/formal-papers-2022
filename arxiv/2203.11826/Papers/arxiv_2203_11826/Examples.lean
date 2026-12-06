@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiaki Takata, Ryoma Senda, Hiroyuki
    Seki, "Reduction of Register Pushdown Systems with Freshness Property to Pushdown Systems in
-   LTL Model Checking", arXiv:2203.11826, https://arxiv.org/abs/2203.11826, DOI:
+   LTL Model Checking", arXiv:2203.11826v1, https://arxiv.org/abs/2203.11826, DOI:
    https://doi.org/10.1587/transinf.2022EDL8030. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -14,8 +14,6 @@ module
 public import CslibFrontier.Computability.PostCorrespondence.Basic
 public import Papers.arxiv_2203_11826.Bisimulation
 public import Papers.arxiv_2203_11826.HLRA
-public import Papers.arxiv_2203_11826.LTL
-public import Papers.arxiv_2203_11826.PDS
 public import Papers.arxiv_2203_11826.RAUndecidable
 public import Papers.arxiv_2203_11826.RPDS
 public import Papers.arxiv_2203_11826.Reduction
@@ -24,11 +22,13 @@ public import Papers.arxiv_2203_11826.Undecidable
 public import Papers.arxiv_2203_11826.UndecidableAbstract
 
 import Mathlib.Tactic.FinCases
+import Papers.arxiv_2203_11826.LTL
+import Papers.arxiv_2203_11826.PDS
 
 /-!
 # Worked Examples and Joint Non-Vacuity Witnesses
 
-Formalization of Examples 1–4 of Takata, Senda, and Seki (`arXiv:2203.11826`,
+Formalization of Examples 1–4 of Takata, Senda, and Seki (`arXiv:2203.11826v1`,
 `main.tex:587-650, 688-734, 1176-1191, 1492-1561`), together with unconditional non-degenerate
 joint-hypothesis witnesses instantiating every main theorem of the formalization.
 
@@ -390,24 +390,25 @@ def exampleValuationRA : Fin 2 → RA 2 (Fin 3 ⊕ Fin 2)
       rules := { ⟨Sum.inl 0, exPhi6, Sum.inr 0⟩ } }
 
 /-- Joint non-vacuity instantiation for `freshRPDS_ltlModelChecking_reduction`,
-`simRPDS_isBisimulation`, `simRA_isBisimulationInit`, `ra_nfa_bisimulation_language_iff`,
-`bisimulation_satisfiesLTL_iff`, and the Section 6.4 size bounds on `k = 2`, `P = Fin 3`,
-`D = ℕ`, `At = Fin 2`, and `exampleRPDS` from Example 1. -/
+`simRPDS_isBisimulation`, `simRPDS_bisimEquiv`, `simRA_isBisimulationInit`,
+`ra_nfa_bisimulation_language_iff`, `bisimulation_satisfiesLTL_iff`, and the Section 6.4 size
+bounds on `k = 2`, `P = Fin 3`, `D = ℕ`, `At = Fin 2`, and `exampleRPDS` from Example 1. -/
 theorem example_freshRPDS_ltlModelChecking_reduction :
     let c₀ : FreshRPDSConfig 2 (Fin 3) ℕ := ⟨0, ![1, 0], [(0, ![1, 0])]⟩
     let Λ : FreshRPDSConfig 2 (Fin 3) ℕ → Set (Fin 2) :=
       fun c =>
         { a : Fin 2 | liftFreshConfig (QExt := Fin 2) c ∈ (exampleValuationRA a).freshLanguage }
+    let Λ' : PDSConfig (Fin 3 × RegEquivRel 2) (RegEquivRel 2) → Set (Fin 2) :=
+      fun c' => { a : Fin 2 |
+        liftSimPDSConfig (QExt := Fin 2) c' ∈ (exampleValuationRA a).toNFA.language }
     let φ : LTLFormula (Fin 2) := LTLFormula.always (.atom 1)
     c₀.IsProper ∧
     c₀.stack.getLast? = some (0, ![1, 0]) ∧
     RPDS.IsFreshRegularValuation Λ ∧
+    PDS.IsRegularValuation Λ' ∧
+    RPDSBisimEquiv exampleRPDS exampleRPDS.toPDS c₀ (simRelImage 0 ![1, 0] c₀) ∧
     (exampleRPDS.SatisfiesFreshLTL Λ φ c₀ ↔
-      exampleRPDS.toPDS.SatisfiesLTL
-        (fun c' =>
-          { a : Fin 2 |
-              liftSimPDSConfig (QExt := Fin 2) c' ∈ (exampleValuationRA a).toNFA.language })
-        φ (simRelImage 0 ![1, 0] c₀)) ∧
+      exampleRPDS.toPDS.SatisfiesLTL Λ' φ (simRelImage 0 ![1, 0] c₀)) ∧
     Fintype.card (Fin 3 × RegEquivRel 2) = 3 * Nat.bell 5 ∧
     exampleRPDS.toPDS.rules.ncard ≤ exampleRPDS.rules.ncard * Fintype.card (RegEquivRel 2) ^ 2 := by
   dsimp only
@@ -415,6 +416,9 @@ theorem example_freshRPDS_ltlModelChecking_reduction :
   have hprop : c₀.IsProper :=
     FreshRPDSConfig.isProper_singleton 0 ![1, 0] 0 ((memAssignment_iff _ _).mpr ⟨1, rfl⟩)
   have hbot : c₀.stack.getLast? = some (0, ![1, 0]) := rfl
+  have hInit : ∀ a : Fin 2, (exampleValuationRA a).init = Set.range Sum.inl := by
+    intro a
+    fin_cases a <;> rfl
   have hreg : RPDS.IsFreshRegularValuation
       (fun c : FreshRPDSConfig 2 (Fin 3) ℕ =>
         { a : Fin 2 |
@@ -422,13 +426,16 @@ theorem example_freshRPDS_ltlModelChecking_reduction :
     rw [RPDS.isFreshRegularValuation_iff]
     intro a
     rw [RPDS.isFreshRegular_iff]
-    refine ⟨Fin 2, inferInstance, exampleValuationRA a, ?_, fun _ _ _ => Iff.rfl⟩
-    fin_cases a <;> rfl
-  have hred := freshRPDS_ltlModelChecking_reduction exampleRPDS (fun _ => Fin 2) exampleValuationRA
+    exact ⟨Fin 2, inferInstance, exampleValuationRA a, hInit a, fun _ _ _ => Iff.rfl⟩
+  have hbisim : RPDSBisimEquiv exampleRPDS exampleRPDS.toPDS c₀ (simRelImage 0 ![1, 0] c₀) :=
+    simRPDS_bisimEquiv exampleRPDS 0 ![1, 0] hprop
+      ((FreshRPDSConfig.hasBottomOrEmpty_iff _ _).mpr (Or.inl hbot))
+  obtain ⟨hreg', hred_iff⟩ := freshRPDS_ltlModelChecking_reduction exampleRPDS (fun _ => Fin 2)
+    exampleValuationRA hInit
     (fun c =>
       { a : Fin 2 | liftFreshConfig (QExt := Fin 2) c ∈ (exampleValuationRA a).freshLanguage })
     (fun _ _ => Iff.rfl) c₀ hprop 0 ![1, 0] hbot (LTLFormula.always (.atom 1))
-  exact ⟨hprop, hbot, hreg, hred, card_simPDS_states (P := Fin 3) 2,
+  exact ⟨hprop, hbot, hreg, hreg', hbisim, hred_iff, card_simPDS_states (P := Fin 3) 2,
     card_simPDS_rules_le exampleRPDS⟩
 
 /-- Joint non-vacuity instantiation for `solvable_iff_not_raUniversality` on both a solvable

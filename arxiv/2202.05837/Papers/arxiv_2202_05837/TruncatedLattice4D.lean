@@ -32,11 +32,11 @@ weights `truncWeights4D` transported from `t = 0` via `polyDetParam`, unisolvenc
 
 ## Source correspondence
 
-* `main.tex`: Section 3 (-- and 4D
-  unisolvency theorem, lines 410–568).
+* `main.tex`: Section 3 (`(3.1)`--`(3.6)` and Theorem 3.1, lines 410–568).
 
 ## Formalization Notes
-None in this module (see `Papers/arxiv_2202_05837/PolyDimFormulas.lean` for ).
+See `Papers/arxiv_2202_05837/PolyDimFormulas.lean` for Eq. `(3.4)` and
+`README.md#formalization-notes` for `truncWeights4D`.
 -/
 
 public section
@@ -50,6 +50,7 @@ open scoped ContDiff Topology
 
 /-- Finset of vertex- and edge-wedge-truncated 4D barycentric indices of degree `d` with corner
 order `c` and edge-normal order `w`. -/
+@[nolint defsWithUnderscore]
 def truncFinset4D (d c w : ℕ) : Finset (Fin 5 → ℕ) :=
   (simplexBaryIndexFinset 4 d).filter fun b ↦
     (∀ v : Fin 5, c ≤ ∑ u ∈ Finset.univ.erase v, b u) ∧
@@ -70,12 +71,14 @@ theorem mem_truncFinset4D_iff {d c w : ℕ} {b : Fin 5 → ℕ} :
   simp [truncFinset4D, mem_simplexBaryIndexFinset_iff]
 
 /-- Carrier type of vertex- and edge-wedge-truncated 4D barycentric indices. -/
+@[nolint defsWithUnderscore]
 abbrev TruncSet4D (d c w : ℕ) : Type :=
   {b : Fin 5 → ℕ // ∑ u : Fin 5, b u = d ∧
     (∀ v : Fin 5, c ≤ ∑ u ∈ Finset.univ.erase v, b u) ∧
     (∀ e : Finset (Fin 5), e.card = 2 → w ≤ ∑ u ∈ eᶜ, b u)}
 
 /-- Canonical `Fintype` instance on `TruncSet4D d c w` backed by `truncFinset4D d c w`. -/
+@[nolint defsWithUnderscore]
 instance instFintypeTruncSet4D (d c w : ℕ) : Fintype (TruncSet4D d c w) :=
   Fintype.ofFinset
     (p := {b : Fin 5 → ℕ | ∑ u : Fin 5, b u = d ∧
@@ -701,13 +704,9 @@ private noncomputable def trunc4DCore : (d : ℕ) → (c : ℕ) → (w : ℕ) �
                   (stdSimplexPts 3 j - stdSimplexPts 3 (j + 1)) ≠ 0 := fun j ↦ by
               have h := (baryCoord (stdSimplex 3) (Module.finrank_fin_fun ℝ) j).linear_apply_vsub
                 (stdSimplexPts 3 j) (stdSimplexPts 3 (j + 1))
-              rw [vsub_eq_sub] at h; rw [h]
-              change baryCoord (stdSimplex 3) (Module.finrank_fin_fun ℝ) j
-                  ((stdSimplex 3).points j) -
-                baryCoord (stdSimplex 3) (Module.finrank_fin_fun ℝ) j
-                  ((stdSimplex 3).points (j + 1)) ≠ 0
+              rw [vsub_eq_sub] at h; rw [h, ← stdSimplex_points 3]
               have hne : j ≠ j + 1 := by fin_cases j <;> decide
-              simp [hne]
+              simp [vsub_eq_sub, hne]
             obtain ⟨⟨g_T, hg_T_mem, hfg_T⟩, hlt4⟩ :=
               exists_polyFunSubmodule_bubble_mul_of_faceOpposite
                 (r := 1) (stdSimplex 3) (Module.finrank_fin_fun ℝ) f_T.2
@@ -866,13 +865,9 @@ private noncomputable def trunc4DCore : (d : ℕ) → (c : ℕ) → (w : ℕ) �
                 (stdSimplexPts 4 i - stdSimplexPts 4 (i + 1)) ≠ 0 := fun i ↦ by
             have h := (baryCoord (stdSimplex 4) (Module.finrank_fin_fun ℝ) i).linear_apply_vsub
               (stdSimplexPts 4 i) (stdSimplexPts 4 (i + 1))
-            rw [vsub_eq_sub] at h; rw [h]
-            change baryCoord (stdSimplex 4) (Module.finrank_fin_fun ℝ) i
-                ((stdSimplex 4).points i) -
-              baryCoord (stdSimplex 4) (Module.finrank_fin_fun ℝ) i
-                ((stdSimplex 4).points (i + 1)) ≠ 0
+            rw [vsub_eq_sub] at h; rw [h, ← stdSimplex_points 4]
             have hne : i ≠ i + 1 := by fin_cases i <;> decide
-            simp [hne]
+            simp [vsub_eq_sub, hne]
           obtain ⟨⟨g, hg_mem, hfg⟩, hlt5⟩ := exists_polyFunSubmodule_bubble_mul_of_faceOpposite
             (r := 1) (stdSimplex 4) (Module.finrank_fin_fun ℝ) f.2
             (fun i ↦ stdSimplexPts 4 i - stdSimplexPts 4 (i + 1)) hv_trans
@@ -1026,6 +1021,7 @@ private noncomputable def trunc4DCore : (d : ℕ) → (c : ℕ) → (w : ℕ) �
         fun hwc hcw hcd ↦ absurd ⟨hwc, hcw, hcd⟩ hcond⟩
 
 /-- Strictly interior $S_5$-equivariant barycentric weights for `TruncSet4D d c w`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncWeights4D (d c w : ℕ) (b : Fin 5 → ℕ) : Fin 5 → ℝ :=
   (trunc4DCore d c w).1 b
 

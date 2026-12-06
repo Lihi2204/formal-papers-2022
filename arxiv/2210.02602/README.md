@@ -1,35 +1,28 @@
-# Convergence Rates of the Kaczmarz–Tanabe Method (`arXiv:2210.02602`)
+# Convergence Rates of the Kaczmarz–Tanabe Method (`arXiv:2210.02602v1`)
 
 Lean 4 (`v4.36.0`) formalization of the definitions, spectral theory, convergence-rate bounds,
 perturbation estimates, and incremental algorithms for the Kaczmarz–Tanabe method for real linear
 systems $A x = b$, proving all results in Lean under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
-## Formalization Notes
-
-All items below refer strictly to the compiled source
-`Convergence_rates_of_the_Kaczmarz-Tanabe_method_for_linear_systems.tex`
-(`arXiv:2210.02602v1`, dated 2022-10-05). Each item cites the exact source location, summarizes
-the mathematical discrepancy under the paper's standing assumptions, records the compiling Lean
-counterexample on canonical matrix/Euclidean carriers, and gives the amended theorem.
-
 ## Source & Attribution
 
 - **Title:** Convergence rates of the Kaczmarz-Tanabe method for linear systems
-- **Author:** Chuan-gang Kang
-- **Source:** [arXiv:2210.02602](https://arxiv.org/abs/2210.02602) (version `arXiv:2210.02602v1`,
-  dated 2022-10-05;Convergence_rates_of_the_Kaczmarz-Tanabe_method_for_linear_systems.tex`)
-- **Copyright / Public Domain Dedication:** Dedicated to the public domain under CC0 1.0 by the
-  author via arXiv source distribution metadata (`SOURCE_LICENSE.txt`).
+- **Author(s):** Chuan-gang Kang
+- **Copyright:** Dedicated to the public domain under CC0 1.0 by the author via arXiv source
+  distribution metadata (`SOURCE_LICENSE.txt`).
+- **Source:** [arXiv:2210.02602](https://arxiv.org/abs/2210.02602) (`arXiv:2210.02602v1`,
+  dated 2022-10-05)
 - **Source Paper License:** CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
   ([https://creativecommons.org/publicdomain/zero/1.0/](https://creativecommons.org/publicdomain/zero/1.0/),
   legal code at
   [https://creativecommons.org/publicdomain/zero/1.0/legalcode](https://creativecommons.org/publicdomain/zero/1.0/legalcode)).
 - **Disclaimer of Warranties:** The source work is provided as-is without warranties of any kind
-  (see Section 4(b) of CC0 1.0).
-- **Modifications / Adaptation Notice:** This Lean 4 formalization, and `README.md`
-  are an AI-generated mathematical formalization adapted from the source preprint. No endorsement
-  by or affiliation with the original author is implied.
+  (Section 4(b) of CC0 1.0; see
+  [https://creativecommons.org/publicdomain/zero/1.0/legalcode](https://creativecommons.org/publicdomain/zero/1.0/legalcode)).
+- **Modifications / Adaptation Notice:** This Lean 4 formalization and `README.md` are an
+  AI-generated mathematical formalization adapted from the source preprint. No endorsement by or
+  affiliation with the original author is implied.
 
 ## Scope
 
@@ -50,20 +43,27 @@ counterexample on canonical matrix/Euclidean carriers, and gives the amended the
 
 | Paper Section | Content Covered | Lean Module |
 |:--- |:--- |:--- |
-| Section 1–2 (Eqs. (1)–(8)) | Row projectors $P_i$, partial products $Q_j$, $Q$, $M$, $A_{\mathcal{S}}$, $\tilde{Q}$, $\mathcal{L}$, projection bridges via `A.pinv`, Proposition 1.4 ($I - A_{\mathcal{S}}^T M A = Q$), cyclic Kaczmarz to Kaczmarz–Tanabe subsequence $x_{km} = y_k$ | [`Papers/arxiv-2210.02602/Defs.lean`](Papers/arxiv_2210_02602/Defs.lean) |
-| Section 1–2 (Lemmas 1.1–1.2, Thms 1.3, 1.5, Lemma 1.6, Thm 1.7, Eqs. (9)–(11), (21), Lemmas 2.1, 2.3, 2.5, 2.7, Cors. 2.2, 2.4, 2.6, Thm 2.8) | Fixed-point characterization of $Q$ on $N(A)$, $\lVert Q\rVert_2 \le 1$ (with equality when $\mathrm{rank}(A) < n$), $\lVert\tilde{Q}\rVert_2 < 1$, invertibility of $I - \tilde{Q}$, `{1,2,4}`-inverse and range/full-row-rank pseudoinverse identities, $D_r$-invariance, single-step Kaczmarz error identities and rank-1 projector bounds/counterexamples, complex Hermitian/skew-Hermitian forms, Gram skew identity, kernel equalities $N(A) = N(I - Q^T Q) = N((I - Q^T Q)^{1/2})$ | [`Papers/arxiv-2210.02602/TanabeTheory.lean`](Papers/arxiv_2210_02602/TanabeTheory.lean) |
-| Section 2–3 (Thms 2.9, 2.10, Cor 2.11, Thms 3.1, 3.3) | Residual monotonicity under $\lVert\mathcal{L}\rVert_2 \le 1$, singular-value rate factors $\mathcal{K}(A)$ and $\bar{\mathcal{K}}(A) \in [0, 1)$, fluctuation factor $\Phi(A)$, exact $\lVert((I - Q^T Q)^{1/2})^\dagger\rVert_2$ formula, consistent convergence rates and global convergence $y_k \to P_{N(A)} y_0 + A^\dagger b$, general and range/rank-qualified perturbation error bounds | [`Papers/arxiv-2210.02602/ConvergenceRates.lean`](Papers/arxiv_2210_02602/ConvergenceRates.lean) |
-| Section 4–5 (Alg. 4.1, Model Problems 1–2, Table 1, Cor. 2.11 / Thm. 3.3 supplements) | Printed forward Process I/II (proved equal to $Q^T$ and reversed-row Kaczmarz–Tanabe) and repaired backward Process I/II, Model Problem 1 (`6 × 4` rank-3 system, $A^\dagger b = (15, 10, 15, 10)^T / 13$, convergence, perturbation norm), Model Problem 2 analytic PDE identity and $C^2$ Dirichlet verification, residual monotonicity sharpness witness, $\bar{\mathcal{K}}(A) = \lVert\tilde{Q}\rVert_2^2$ equivalence, rank-deficient full-rate perturbation counterexample, and non-degenerate joint-hypothesis witness | [`Papers/arxiv-2210.02602/Algorithm.lean`](Papers/arxiv_2210_02602/Algorithm.lean) |
-| Umbrella Export | Re-exports all modules of the formalization | [`Papers/arxiv-2210.02602.lean`](Papers/arxiv_2210_02602/) |
+| Section 1–2 (Eqs. (1)–(8)) | Row projectors $P_i$, partial products $Q_j$, $Q$, $M$, $A_{\mathcal{S}}$, $\tilde{Q}$, $\mathcal{L}$, projection bridges via `A.pinv`, Proposition 1.4 ($I - A_{\mathcal{S}}^T M A = Q$), cyclic Kaczmarz to Kaczmarz–Tanabe subsequence $x_{km} = y_k$ | [`Papers/arxiv_2210_02602/Defs.lean`](Papers/arxiv_2210_02602/Defs.lean) |
+| Section 1–2 (Lemmas 1.1–1.2, Thms 1.3, 1.5, Lemma 1.6, Thm 1.7, Eqs. (9)–(11), (21), Lemmas 2.1, 2.3, 2.5, 2.7, Cors. 2.2, 2.4, 2.6, Thm 2.8) | Fixed-point characterization of $Q$ on $N(A)$, $\lVert Q\rVert_2 \le 1$ (with equality when $\mathrm{rank}(A) < n$), $\lVert\tilde{Q}\rVert_2 < 1$, invertibility of $I - \tilde{Q}$, `{1,2,4}`-inverse and range/full-row-rank pseudoinverse identities, $D_r$-invariance, single-step Kaczmarz error identities and rank-1 projector bounds/counterexamples, complex Hermitian/skew-Hermitian forms, Gram skew identity, kernel equalities $N(A) = N(I - Q^T Q) = N((I - Q^T Q)^{1/2})$ | [`Papers/arxiv_2210_02602/TanabeTheory.lean`](Papers/arxiv_2210_02602/TanabeTheory.lean) |
+| Section 2–3 (Thms 2.9, 2.10, Cor 2.11, Thms 3.1, 3.3) | Residual monotonicity under $\lVert\mathcal{L}\rVert_2 \le 1$, singular-value rate factors $\mathcal{K}(A)$ and $\bar{\mathcal{K}}(A) \in [0, 1)$, fluctuation factor $\Phi(A)$, exact $\lVert((I - Q^T Q)^{1/2})^\dagger\rVert_2$ formula, consistent convergence rates and global convergence $y_k \to P_{N(A)} y_0 + A^\dagger b$, general and range/rank-qualified perturbation error bounds | [`Papers/arxiv_2210_02602/ConvergenceRates.lean`](Papers/arxiv_2210_02602/ConvergenceRates.lean) |
+| Section 4–5 (Alg. 4.1, Model Problems 1–2, Table 1, Cor. 2.11 / Thm. 3.3 supplements) | Printed forward Process I/II (proved equal to $Q^T$ and reversed-row Kaczmarz–Tanabe) and repaired backward Process I/II, Model Problem 1 (`6 × 4` rank-3 system, $A^\dagger b = (15, 10, 15, 10)^T / 13$, convergence, perturbation norm), Model Problem 2 analytic PDE identity and $C^2$ Dirichlet verification, residual monotonicity sharpness witness, $\bar{\mathcal{K}}(A) = \lVert\tilde{Q}\rVert_2^2$ equivalence, rank-deficient full-rate perturbation counterexample, and non-degenerate joint-hypothesis witness | [`Papers/arxiv_2210_02602/Algorithm.lean`](Papers/arxiv_2210_02602/Algorithm.lean) |
 
 ## Verification
 
-- Build: `lake build`
-- Linters: `lake exe runLinter --no-build`
-- Module system: `lake exe module-system 'Papers.arxiv_2210_02602'`
-- Axioms: `propext`, `Classical.choice`, `Quot.sound` (verified via `runLinter` / `auditAxioms`)
+- Build: `lake build --no-ansi -q Papers.arxiv_2210_02602.Defs Papers.arxiv_2210_02602.TanabeTheory Papers.arxiv_2210_02602.ConvergenceRates Papers.arxiv_2210_02602.Algorithm`
+- Linters: `lake exe runLinter --no-build Papers.arxiv_2210_02602.Defs Papers.arxiv_2210_02602.TanabeTheory Papers.arxiv_2210_02602.ConvergenceRates Papers.arxiv_2210_02602.Algorithm`
+- Module system: `lake exe module-system Papers.arxiv_2210_02602.Defs Papers.arxiv_2210_02602.TanabeTheory Papers.arxiv_2210_02602.ConvergenceRates Papers.arxiv_2210_02602.Algorithm`
+- Axioms: standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), verified via `lake exe axioms --module Papers.arxiv_2210_02602.Algorithm`
 
-## 1. Pseudoinverse Identity (Theorem 1.5, Section 1)
+## Formalization Notes
+
+All items below refer strictly to the compiled source
+`Convergence_rates_of_the_Kaczmarz-Tanabe_method_for_linear_systems.tex`
+(`arXiv:2210.02602v1`, dated 2022-10-05). Each item cites the exact source location, summarizes
+the mathematical discrepancy under the paper's standing assumptions, records the compiling Lean
+counterexample on canonical matrix/Euclidean carriers, and gives the amended theorem.
+
+### 1. Pseudoinverse Identity (Theorem 1.5, Section 1)
 
 - **Source location:** Theorem 1.5 (Section 1, line 183):
   $(I - \tilde{Q})^{-1} A_{\mathcal{S}}^T M = A^\dagger$.
@@ -75,7 +75,7 @@ counterexample on canonical matrix/Euclidean carriers, and gives the amended the
   $(I - \tilde{Q})^{-1} A_{\mathcal{S}}^T M$ is a $\{1,2,4\}$-inverse of $A$ rather than
   $A^\dagger$.
 - **Counterexample:** `Papers.arxiv_2210_02602.exists_inv_one_sub_kaczmarzTildeMatrix_mul_ne_pinv` in
-  `Papers/arxiv-2210.02602/TanabeTheory.lean` instantiates
+  `Papers/arxiv_2210_02602/TanabeTheory.lean` instantiates
   $A = \begin{pmatrix} 1 \\ 1 \end{pmatrix} \in \mathbb{R}^{2 \times 1}$ (nonzero rows), for which
   $(I - \tilde{Q})^{-1} A_{\mathcal{S}}^T M = \begin{pmatrix} 0 & 1 \end{pmatrix} \neq
   \begin{pmatrix} 1/2 & 1/2 \end{pmatrix} = A^\dagger$.
@@ -90,7 +90,7 @@ counterexample on canonical matrix/Euclidean carriers, and gives the amended the
   $R(A)$), and `Papers.arxiv_2210_02602.inv_one_sub_kaczmarzTildeMatrix_mul_eq_pinv_of_rank_eq` (matrix equality
   under full row rank $\mathrm{rank}(A) = m$).
 
-## 2. Single-Step Kaczmarz Contraction Factor (Theorem 1.7, Section 1)
+### 2. Single-Step Kaczmarz Contraction Factor (Theorem 1.7, Section 1)
 
 - **Source location:** Theorem 1.7 (Section 1, lines 191–197):
   $\lVert x_{k+1} - P_{N(A)} x_0 - x^\dagger \rVert_2^2 \le (1 - \lVert a_{k+1} \rVert_2^{-2}
@@ -113,7 +113,7 @@ counterexample on canonical matrix/Euclidean carriers, and gives the amended the
   $x_0 = e_1$, where $\lVert e_1 \rVert_2^2 = \lVert e_0 \rVert_2^2 = 1 > 0$), and
   `Papers.arxiv_2210_02602.exists_errorProj_pinv_norm_lt_pinv_norm` (on $A = \mathrm{diag}(2, 1)$,
   showing $\lVert (a_0^T P_{e_0})^\dagger \rVert_2 < \lVert A^\dagger \rVert_2$ even for $P_{e_0}$)
-  in `TanabeTheory.lean`.
+  in `Papers/arxiv_2210_02602/TanabeTheory.lean`.
 - **Amended theorems:** `Papers.arxiv_2210_02602.kaczmarzIter_error_succ` (exact single-step error drop
   $\lVert e_{k+1} \rVert_2^2 = \lVert e_k \rVert_2^2 - \langle a_i, e_k \rangle^2 / \lVert a_i \rVert_2^2 \le \lVert e_k \rVert_2^2$),
   `Papers.arxiv_2210_02602.norm_kaczmarzStep_error_sq_eq_pinv_factor` and
@@ -123,17 +123,18 @@ counterexample on canonical matrix/Euclidean carriers, and gives the amended the
   `Papers.arxiv_2210_02602.inv_norm_rowVec_le_norm_errorProj_pinv` (the true lower bound
   $\lVert a_i \rVert_2^{-1} \le \lVert (a_i^T P_{e_k})^\dagger \rVert_2$).
 
-## 3. Skew-Hermitian Quadratic-Form Identity (Section 2)
+### 3. Skew-Hermitian Quadratic-Form Identity (Section 2)
 
 - **Source location:** Lemma 2.5 (Section 2, lines 262–267):
   $\langle \frac{W - W^H}{2} x, x \rangle = \mathrm{Im}\langle W x, x \rangle$.
 - **Discrepancy:** The left-hand side is purely imaginary and equals $i\,\mathrm{Im}\langle W x, x \rangle$
   (missing the imaginary unit $i$ on the right-hand side).
-- **Counterexample:** `Papers.arxiv_2210_02602.exists_half_sub_conjTranspose_inner_ne_im` in `TanabeTheory.lean` with
-  $W = (i) \in \mathbb{C}^{1 \times 1}$ and $x = (1)$.
-- **Amended theorem:** `Papers.arxiv_2210_02602.inner_half_sub_conjTranspose_eq_I_mul_im` in `TanabeTheory.lean`.
+- **Counterexample:** `Papers.arxiv_2210_02602.exists_half_sub_conjTranspose_inner_ne_im` in
+  `Papers/arxiv_2210_02602/TanabeTheory.lean` with $W = (i) \in \mathbb{C}^{1 \times 1}$ and $x = (1)$.
+- **Amended theorem:** `Papers.arxiv_2210_02602.inner_half_sub_conjTranspose_eq_I_mul_im` in
+  `Papers/arxiv_2210_02602/TanabeTheory.lean`.
 
-## 4. Consistency and Sub-Unit Singular Values in Exact Convergence Rates (Theorem 2.10, Corollary 2.11, Section 2)
+### 4. Consistency and Sub-Unit Singular Values in Exact Convergence Rates (Theorem 2.10, Corollary 2.11, Section 2)
 
 - **Source location:** Theorem 2.10 (Section 2, lines 354–451) and
   Corollary 2.11 (Section 2, lines 454–459).
@@ -143,16 +144,16 @@ counterexample on canonical matrix/Euclidean carriers, and gives the amended the
   range $i = 1, \dots, p$ omits the restriction $\sigma_i < 1$ even though lines 428–433 set the
   pseudoinverse eigenvalue $\lambda_i = 0$ when $\sigma_i = 1$.
 - **Counterexample:** `Papers.arxiv_2210_02602.exists_inconsistent_kaczmarzTanabeError_violates_rate` in
-  `Papers/arxiv-2210.02602/ConvergenceRates.lean` exhibits $A = \begin{pmatrix} 1 \\ 1 \end{pmatrix}$
+  `Papers/arxiv_2210_02602/ConvergenceRates.lean` exhibits $A = \begin{pmatrix} 1 \\ 1 \end{pmatrix}$
   (nonzero rows), inconsistent $b = (1, -1)^T$, and $y_0 = 0$, giving
   $\lVert e_1 \rVert_2^2 = 1 > 0 = \mathcal{K}(A)\,\lVert e_0 \rVert_2^2$.
 - **Amended theorems:** `Papers.arxiv_2210_02602.norm_kaczmarzTanabeError_succ_sq_le_strict`,
   `Papers.arxiv_2210_02602.norm_kaczmarzTanabeError_sq_le_strict_pow`, `Papers.arxiv_2210_02602.norm_kaczmarzTanabeError_succ_sq_le`,
   `Papers.arxiv_2210_02602.norm_kaczmarzTanabeError_sq_le_pow`, `Papers.arxiv_2210_02602.tendsto_kaczmarzTanabeIter` (under
   $b \in R(A)$), and `Papers.arxiv_2210_02602.l2_opNorm_pinv_sqrt_one_sub_transpose_mul_self` (with $\sigma_i < 1$)
-  in `ConvergenceRates.lean`.
+  in `Papers/arxiv_2210_02602/ConvergenceRates.lean`.
 
-## 5. Perturbation Bound Hypotheses and Singular-Value Filtering (Theorem 3.3, Section 3)
+### 5. Perturbation Bound Hypotheses and Singular-Value Filtering (Theorem 3.3, Section 3)
 
 - **Source location:** Theorem 3.3 (Section 3, lines 511–521,
   and proof lines 537–549).
@@ -168,11 +169,11 @@ counterexample on canonical matrix/Euclidean carriers, and gives the amended the
   $(2 - \mathcal{K})$ also differs from $(1 + \mathcal{K}^{1/2})$, although the resulting factor $4$
   in line 548 remains valid since $1 + \bar{\mathcal{K}}^{1/2} \le 2$).
 - **Counterexamples:** `Papers.arxiv_2210_02602.exists_perturbed_error_violates_two_mul_pinv` in
-  `ConvergenceRates.lean` exhibits $A = (1, 1, 1, 1, 1)^T \in \mathbb{R}^{5 \times 1}$ (nonzero
+  `Papers/arxiv_2210_02602/ConvergenceRates.lean` exhibits $A = (1, 1, 1, 1, 1)^T \in \mathbb{R}^{5 \times 1}$ (nonzero
   rows), consistent $b = 0$, $b^\delta = e_4$, and $y_0 = 0$, yielding
   $\lVert e_1^\delta \rVert_2 = 1 > 2 / \sqrt{5} = \mathcal{K}^{1/2}\lVert e_0^\delta\rVert_2 +
   2\lVert A^\dagger \rVert_2 \lVert b^\delta - b \rVert_2$; and
-  `Papers.arxiv_2210_02602.exists_rank_lt_perturbed_error_violates_full_rate` in `Algorithm.lean`
+  `Papers.arxiv_2210_02602.exists_rank_lt_perturbed_error_violates_full_rate` in `Papers/arxiv_2210_02602/Algorithm.lean`
   exhibits $A = (1, 0) \in \mathbb{R}^{1 \times 2}$ (nonzero rows, full row rank $1 < 2$,
   $b = 0, b^\delta = (1) \in R(A)$, $y_0 = 0$), where $\mathcal{K}(A) = 1$ yields
   $\lVert e_1^\delta \rVert_2 = 1 > 0 = \mathcal{K}^{1/2}\lVert e_0^\delta\rVert_2 +
@@ -182,9 +183,9 @@ counterexample on canonical matrix/Euclidean carriers, and gives the amended the
   `Papers.arxiv_2210_02602.norm_kaczmarzTanabePerturbedError_succ_le` /
   `Papers.arxiv_2210_02602.norm_kaczmarzTanabePerturbedError_le` (under $b \in R(A)$ and $b^\delta - b \in R(A)$),
   and `Papers.arxiv_2210_02602.norm_kaczmarzTanabePerturbedError_le_of_rank_eq` (under $\mathrm{rank}(A) = m$) in
-  `ConvergenceRates.lean`.
+  `Papers/arxiv_2210_02602/ConvergenceRates.lean`.
 
-## 6. Process I Loop Direction in Algorithm 4.1 (Section 4) and Index Range in Eq. (29) (Section 5.1)
+### 6. Process I Loop Direction in Algorithm 4.1 (Section 4) and Index Range in Eq. (29) (Section 5.1)
 
 - **Source location:** Algorithm 4.1 (Section 4, lines 558–578)
   and Eq. (29) vs Table 1 (Section 5.1, lines 635–653).
@@ -205,9 +206,9 @@ counterexample on canonical matrix/Euclidean carriers, and gives the amended the
   $C_{\mathrm{alg}} \neq A_{\mathcal{S}}^T$ on $\begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$);
   and `Papers.arxiv_2210_02602.tanabeModel1Perturbed_diff_norm_sq_gt_five_sum` /
   `Papers.arxiv_2210_02602.tanabeModel1Perturbed_diff_norm_pointOne` ($\sqrt{27/2} \approx 3.6742$ vs
-  $\sqrt{45/4} \approx 3.3541$) in `Papers/arxiv-2210.02602/Algorithm.lean`.
+  $\sqrt{45/4} \approx 3.3541$) in `Papers/arxiv_2210_02602/Algorithm.lean`.
 - **Amended theorems:** `Papers.arxiv_2210_02602.kaczmarzAlgBackwardQ_eq_iterMatrix`,
   `Papers.arxiv_2210_02602.kaczmarzAlgBackwardColMatrix_eq_rowMatrix_transpose`, and
-  `Papers.arxiv_2210_02602.kaczmarzAlgBackwardIter_eq_kaczmarzTanabeIter` in `Algorithm.lean` verify that sweeping
-  Process I backward ($i = m$ down to $1$) produces $Q$, $A_{\mathcal{S}}^T$, and the exact
-  Kaczmarz–Tanabe iterates `{y_k}`.
+  `Papers.arxiv_2210_02602.kaczmarzAlgBackwardIter_eq_kaczmarzTanabeIter` in
+  `Papers/arxiv_2210_02602/Algorithm.lean` verify that sweeping Process I backward ($i = m$ down
+  to $1$) produces $Q$, $A_{\mathcal{S}}^T$, and the exact Kaczmarz–Tanabe iterates $\{y_k\}$.

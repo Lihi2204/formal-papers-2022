@@ -51,20 +51,19 @@ counterexamples from Kein Yukiyoshi and Naoki Ishikawa,
 ## Source correspondence
 
 - `main.tex` (`arXiv:2211.04637v1`):
-  - Section III-A (`\label{eq:minimum_hamming_dsitance}`, `\label{eq:obj_func1}`, eqs. `(17)`,
-    `(27)`–`(31)`): `hammingMinDist_eq_two_mul_sub_max_binaryDot`, `quboCostFull`,
+  - Section III-A (eqs. `(17)`, `(27)`–`(31)`):
+    `hammingMinDist_eq_two_mul_sub_max_binaryDot`, `quboCostFull`,
     `quboPenaltyFull`, `quboPenaltyCoeffFull`, `quboObjFull`, `codeOfFullVec`,
     `quboCostFull_eq_half_powSumObj`, `quboCostFull_le_of_card_eq`,
     `isConstantWeightCode_of_minimizes_quboObjFull`.
-  - Section III-B (`\label{eq:obj_func2}`, `\label{eq:bit_num1}`, `\label{eq:bit_num2_order}`,
-    eqs. `(32)`–`(38)`): `firstRowWord`, `reducedCombIndices`, `reducedCombNumVars`,
+  - Section III-B (eqs. `(32)`–`(38)`): `firstRowWord`, `reducedCombIndices`, `reducedCombNumVars`,
     `reducedCombRow`, `reducedCombNumVars_eq_sum_choose`,
     `reducedCombNumVars_eq_sum_choose_of_even`, `quboCostRed`, `quboPenaltyRed`,
     `quboPenaltyCoeffRed`, `quboObjRed`, `codeOfRedVec`,
     `isConstantWeightCode_of_minimizes_quboObjRed`, `quboMaxUpperBoundRed`,
     `quboObjRed_le_maxUpperBound`, `quboBitsRed`, `quboObjRed_lt_two_pow`.
-  - Section III-C-1 (`\label{eq:lower_bound_obj2}`, `\label{eq:obj_func3}`, `\label{eq:bit_num3}`,
-    eqs. `(43)`–`(49)`): `objMinUpperBound`, `quboPenaltyCoeffFast`, `quboObjFast`,
+  - Section III-C-1 (eqs. `(43)`–`(49)`):
+    `objMinUpperBound`, `quboPenaltyCoeffFast`, `quboObjFast`,
     `exists_quboObjRed_le_objMinUpperBound`, `exists_quboObjFast_le_objMinUpperBound`,
     `isConstantWeightCode_of_quboObjFast_lt`, `isConstantWeightCode_of_quboObjRed_lt`,
     `quboMaxUpperBoundFast`, `quboObjFast_le_maxUpperBound`, `quboBitsFast`,
@@ -73,8 +72,8 @@ counterexamples from Kein Yukiyoshi and Naoki Ishikawa,
 
 ## Formalization notes
 
-- In `main.tex` (`arXiv:2211.04637v1`), eq. `(39)`
-  (`\label{eq:l_upper}`) claims $l \le \lfloor \frac{1}{2} \log \binom{M}{2} + 1 \rfloor$ for
+- In `main.tex` (`arXiv:2211.04637v1`), eq. `(39)` claims
+  $l \le \lfloor \frac{1}{2} \log \binom{M}{2} + 1 \rfloor$ for
   $w \ne 2d$; this fails whenever $\log(1 + \frac{2}{2w - d}) < 2$, as verified in
   `erratum_eq_l_upper_counterexample` at $(w, d, M) = (2, 2, 3)$ and $(w, d, M) = (3, 4, 7)$.
 - Throughout Sections III-B and III-C-1, removing $\mathbf{p}_0$ when forming $\mathbf{P}'(n, w)$
@@ -83,7 +82,7 @@ counterexamples from Kein Yukiyoshi and Naoki Ishikawa,
   with $\le$ unconditionally and with strict $<$ when $\overline{E}_{\max}$ is not a power of $2$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_04637
 
@@ -416,13 +415,13 @@ lemma quboCostFull_def (n w M d : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) :
     quboCostFull n w M d x = ∑ r : Fin (Nat.choose n w),
       ∑ r' ∈ Finset.univ.filter (fun r' ↦ r < r'),
         (binaryDot (combRow n w r) (combRow n w r') : ℝ) ^ quboExp w M d *
-          ((x r).val : ℝ) * ((x r').val : ℝ) := rfl
+          ((x r).val : ℝ) * ((x r').val : ℝ) := by rfl
 
 @[simp, grind =] lemma quboCostFull_apply (n w M d : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) :
     quboCostFull n w M d x = ∑ r : Fin (Nat.choose n w),
       ∑ r' ∈ Finset.univ.filter (fun r' ↦ r < r'),
         (binaryDot (combRow n w r) (combRow n w r') : ℝ) ^ quboExp w M d *
-          ((x r).val : ℝ) * ((x r').val : ℝ) := rfl
+          ((x r).val : ℝ) * ((x r').val : ℝ) := by rfl
 
 /-- Cardinality penalty $g(\mathbf{x}) = \bigl(\sum_{r=0}^{\binom{n}{w}-1} x_r - M\bigr)^2$. -/
 def quboPenaltyFull (n w M : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) : ℝ :=
@@ -430,21 +429,21 @@ def quboPenaltyFull (n w M : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) : ℝ :=
 
 lemma quboPenaltyFull_def (n w M : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) :
     quboPenaltyFull n w M x =
-      (((∑ r : Fin (Nat.choose n w), (x r).val : ℕ) : ℝ) - (M : ℝ)) ^ 2 := rfl
+      (((∑ r : Fin (Nat.choose n w), (x r).val : ℕ) : ℝ) - (M : ℝ)) ^ 2 := by rfl
 
 @[simp, grind =] lemma quboPenaltyFull_apply (n w M : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) :
     quboPenaltyFull n w M x =
-      (((∑ r : Fin (Nat.choose n w), (x r).val : ℕ) : ℝ) - (M : ℝ)) ^ 2 := rfl
+      (((∑ r : Fin (Nat.choose n w), (x r).val : ℕ) : ℝ) - (M : ℝ)) ^ 2 := by rfl
 
 /-- Penalty coefficient $\rho = \binom{M}{2}(w - 1)^l + 1$ for the full QUBO. -/
 noncomputable def quboPenaltyCoeffFull (w M d : ℕ) : ℝ :=
   (Nat.choose M 2 : ℝ) * ((w - 1 : ℕ) : ℝ) ^ quboExp w M d + 1
 
 lemma quboPenaltyCoeffFull_def (w M d : ℕ) : quboPenaltyCoeffFull w M d =
-    (Nat.choose M 2 : ℝ) * ((w - 1 : ℕ) : ℝ) ^ quboExp w M d + 1 := rfl
+    (Nat.choose M 2 : ℝ) * ((w - 1 : ℕ) : ℝ) ^ quboExp w M d + 1 := by rfl
 
 @[simp, grind =] lemma quboPenaltyCoeffFull_apply (w M d : ℕ) : quboPenaltyCoeffFull w M d =
-    (Nat.choose M 2 : ℝ) * ((w - 1 : ℕ) : ℝ) ^ quboExp w M d + 1 := rfl
+    (Nat.choose M 2 : ℝ) * ((w - 1 : ℕ) : ℝ) ^ quboExp w M d + 1 := by rfl
 
 /-- Full QUBO objective $E(\mathbf{x}) = f(\mathbf{x}) + \rho \cdot g(\mathbf{x})$. -/
 noncomputable def quboObjFull (n w M d : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) : ℝ :=
@@ -452,15 +451,15 @@ noncomputable def quboObjFull (n w M d : ℕ) (x : Fin (Nat.choose n w) → ZMod
 
 lemma quboObjFull_def (n w M d : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) :
     quboObjFull n w M d x =
-      quboCostFull n w M d x + quboPenaltyCoeffFull w M d * quboPenaltyFull n w M x := rfl
+      quboCostFull n w M d x + quboPenaltyCoeffFull w M d * quboPenaltyFull n w M x := by rfl
 
 @[simp, grind =] lemma quboObjFull_apply (n w M d : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) :
     quboObjFull n w M d x =
-      quboCostFull n w M d x + quboPenaltyCoeffFull w M d * quboPenaltyFull n w M x := rfl
+      quboCostFull n w M d x + quboPenaltyCoeffFull w M d * quboPenaltyFull n w M x := by rfl
 
 private lemma quboObjFull_eq_gen (n w M d : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) :
     quboObjFull n w M d x = genQuboCost (combRow n w) (quboExp w M d) x +
-      quboPenaltyCoeffFull w M d * genQuboPenalty M x := rfl
+      quboPenaltyCoeffFull w M d * genQuboPenalty M x := by rfl
 
 /-- Binary constant-weight code $\mathcal{C} = \{\mathbf{p}_r \mid x_r = 1\}$ decoded from a full
 QUBO assignment `x`. -/
@@ -468,11 +467,11 @@ def codeOfFullVec (n w : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) : Finset (Fi
   (Finset.univ.filter fun r ↦ x r ≠ 0).image (combRow n w)
 
 lemma codeOfFullVec_def (n w : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) :
-    codeOfFullVec n w x = (Finset.univ.filter fun r ↦ x r ≠ 0).image (combRow n w) := rfl
+    codeOfFullVec n w x = (Finset.univ.filter fun r ↦ x r ≠ 0).image (combRow n w) := by rfl
 
 @[simp, grind =]
 lemma codeOfFullVec_apply (n w : ℕ) (x : Fin (Nat.choose n w) → ZMod 2) :
-    codeOfFullVec n w x = (Finset.univ.filter fun r ↦ x r ≠ 0).image (combRow n w) := rfl
+    codeOfFullVec n w x = (Finset.univ.filter fun r ↦ x r ≠ 0).image (combRow n w) := by rfl
 
 /-- Exact identity $2 f(\mathbf{x}) = s(\mathcal{C}(\mathbf{x}))$ relating the full QUBO cost to
 the power-sum objective `powSumObj`. -/
@@ -501,7 +500,8 @@ theorem isConstantWeightCode_of_minimizes_quboObjFull {n w M d : ℕ}
       quboObjFull n w M d x ≤ quboObjFull n w M d y) :
     (Finset.univ.filter fun r ↦ x r ≠ 0).card = M ∧
       IsConstantWeightCode n w M d (codeOfFullVec n w x) := by
-  obtain ⟨C₀, hC₀_card, hC₀_wt, hC₀_dist⟩ := hex
+  obtain ⟨C₀, hC₀⟩ := hex
+  rcases (isConstantWeightCode_iff n w M d C₀).mp hC₀ with ⟨hC₀_card, hC₀_wt, hC₀_dist⟩
   obtain ⟨c₀, hc₀⟩ := Finset.card_pos.mp (by omega : 0 < C₀.card)
   have hwn : w ≤ n := by
     rw [← hC₀_wt c₀ hc₀]; exact (Finset.card_filter_le _ _).trans_eq (Fintype.card_fin n)
@@ -552,13 +552,13 @@ section ReducedQubo
 
 /-- Fixed first codeword $\mathbf{p}_0 = [1, \dots, 1, 0, \dots, 0]$ of length `n` and
 weight `w`. -/
-def firstRowWord (n w : ℕ) : Fin n → ZMod 2 := fun i ↦ if i.val < w then 1 else 0
+@[expose] def firstRowWord (n w : ℕ) : Fin n → ZMod 2 := fun i ↦ if i.val < w then 1 else 0
 
 lemma firstRowWord_def (n w : ℕ) :
-    firstRowWord n w = fun i : Fin n ↦ if i.val < w then 1 else 0 := rfl
+    firstRowWord n w = fun i : Fin n ↦ if i.val < w then 1 else 0 := by rfl
 
 @[simp, grind =] lemma firstRowWord_apply (n w : ℕ) (i : Fin n) :
-    firstRowWord n w i = if i.val < w then 1 else 0 := rfl
+    firstRowWord n w i = if i.val < w then 1 else 0 := by rfl
 
 private lemma hammingNorm_firstRowWord {n w : ℕ} (hwn : w ≤ n) :
     hammingNorm (firstRowWord n w) = w := by
@@ -578,30 +578,30 @@ def reducedCombIndices (n w d : ℕ) : Finset (Fin (Nat.choose n w)) :=
   Finset.univ.filter fun r ↦ d ≤ hammingDist (combRow n w r) (firstRowWord n w)
 
 lemma reducedCombIndices_def (n w d : ℕ) : reducedCombIndices n w d =
-    Finset.univ.filter fun r ↦ d ≤ hammingDist (combRow n w r) (firstRowWord n w) := rfl
+    Finset.univ.filter fun r ↦ d ≤ hammingDist (combRow n w r) (firstRowWord n w) := by rfl
 
 @[simp, grind =] lemma mem_reducedCombIndices {n w d : ℕ} {r : Fin (Nat.choose n w)} :
     r ∈ reducedCombIndices n w d ↔ d ≤ hammingDist (combRow n w r) (firstRowWord n w) := by
   rw [reducedCombIndices_def, Finset.mem_filter]; simp
 
 /-- Number of binary variables $q_1$ in the reduced QUBO formulation. -/
-def reducedCombNumVars (n w d : ℕ) : ℕ := (reducedCombIndices n w d).card
+@[expose] def reducedCombNumVars (n w d : ℕ) : ℕ := (reducedCombIndices n w d).card
 
 lemma reducedCombNumVars_def (n w d : ℕ) :
-    reducedCombNumVars n w d = (reducedCombIndices n w d).card := rfl
+    reducedCombNumVars n w d = (reducedCombIndices n w d).card := by rfl
 
 @[simp, grind =] lemma reducedCombNumVars_apply (n w d : ℕ) :
-    reducedCombNumVars n w d = (reducedCombIndices n w d).card := rfl
+    reducedCombNumVars n w d = (reducedCombIndices n w d).card := by rfl
 
 /-- Row $\mathbf{p}'_r$ of the reduced combinatorial matrix $\mathbf{P}'(n, w)$. -/
 def reducedCombRow (n w d : ℕ) (r : Fin (reducedCombNumVars n w d)) : Fin n → ZMod 2 :=
   combRow n w ((reducedCombIndices n w d).orderEmbOfFin rfl r)
 
 lemma reducedCombRow_def (n w d : ℕ) (r : Fin (reducedCombNumVars n w d)) :
-    reducedCombRow n w d r = combRow n w ((reducedCombIndices n w d).orderEmbOfFin rfl r) := rfl
+    reducedCombRow n w d r = combRow n w ((reducedCombIndices n w d).orderEmbOfFin rfl r) := by rfl
 
 @[simp, grind =] lemma reducedCombRow_apply (n w d : ℕ) (r : Fin (reducedCombNumVars n w d)) :
-    reducedCombRow n w d r = combRow n w ((reducedCombIndices n w d).orderEmbOfFin rfl r) := rfl
+    reducedCombRow n w d r = combRow n w ((reducedCombIndices n w d).orderEmbOfFin rfl r) := by rfl
 
 private lemma reducedCombRow_injective (n w d : ℕ) : Function.Injective (reducedCombRow n w d) :=
   (combRow_injective n w).comp ((reducedCombIndices n w d).orderEmbOfFin rfl).injective
@@ -768,13 +768,13 @@ lemma quboCostRed_def (n w M d : ℕ) (x : Fin (reducedCombNumVars n w d) → ZM
     quboCostRed n w M d x = ∑ r : Fin (reducedCombNumVars n w d),
       ∑ r' ∈ Finset.univ.filter (fun r' ↦ r < r'),
         (binaryDot (reducedCombRow n w d r) (reducedCombRow n w d r') : ℝ) ^ quboExp w M d *
-          ((x r).val : ℝ) * ((x r').val : ℝ) := rfl
+          ((x r).val : ℝ) * ((x r').val : ℝ) := by rfl
 
 @[simp, grind =] lemma quboCostRed_apply (n w M d : ℕ)
     (x : Fin (reducedCombNumVars n w d) → ZMod 2) : quboCostRed n w M d x =
     ∑ r : Fin (reducedCombNumVars n w d), ∑ r' ∈ Finset.univ.filter (fun r' ↦ r < r'),
       (binaryDot (reducedCombRow n w d r) (reducedCombRow n w d r') : ℝ) ^ quboExp w M d *
-        ((x r).val : ℝ) * ((x r').val : ℝ) := rfl
+        ((x r).val : ℝ) * ((x r').val : ℝ) := by rfl
 
 /-- Cardinality penalty $g'(\mathbf{x}) = \bigl(\sum_{r=0}^{q_1 - 1} x_r - (M - 1)\bigr)^2$
 of the reduced QUBO. -/
@@ -783,12 +783,12 @@ def quboPenaltyRed (n w M d : ℕ) (x : Fin (reducedCombNumVars n w d) → ZMod 
 
 lemma quboPenaltyRed_def (n w M d : ℕ) (x : Fin (reducedCombNumVars n w d) → ZMod 2) :
     quboPenaltyRed n w M d x = (((∑ r : Fin (reducedCombNumVars n w d), (x r).val : ℕ) : ℝ) -
-      ((M - 1 : ℕ) : ℝ)) ^ 2 := rfl
+      ((M - 1 : ℕ) : ℝ)) ^ 2 := by rfl
 
 @[simp, grind =] lemma quboPenaltyRed_apply (n w M d : ℕ)
     (x : Fin (reducedCombNumVars n w d) → ZMod 2) : quboPenaltyRed n w M d x =
     (((∑ r : Fin (reducedCombNumVars n w d), (x r).val : ℕ) : ℝ) -
-      ((M - 1 : ℕ) : ℝ)) ^ 2 := rfl
+      ((M - 1 : ℕ) : ℝ)) ^ 2 := by rfl
 
 /-- Penalty coefficient $\rho' = \binom{q_1}{2}(w - 1)^l + 1$ of the reduced QUBO. -/
 noncomputable def quboPenaltyCoeffRed (n w M d : ℕ) : ℝ :=
@@ -796,11 +796,11 @@ noncomputable def quboPenaltyCoeffRed (n w M d : ℕ) : ℝ :=
 
 lemma quboPenaltyCoeffRed_def (n w M d : ℕ) : quboPenaltyCoeffRed n w M d =
     (Nat.choose (reducedCombNumVars n w d) 2 : ℝ) *
-      ((w - 1 : ℕ) : ℝ) ^ quboExp w M d + 1 := rfl
+      ((w - 1 : ℕ) : ℝ) ^ quboExp w M d + 1 := by rfl
 
 @[simp, grind =] lemma quboPenaltyCoeffRed_apply (n w M d : ℕ) : quboPenaltyCoeffRed n w M d =
     (Nat.choose (reducedCombNumVars n w d) 2 : ℝ) *
-      ((w - 1 : ℕ) : ℝ) ^ quboExp w M d + 1 := rfl
+      ((w - 1 : ℕ) : ℝ) ^ quboExp w M d + 1 := by rfl
 
 /-- Reduced QUBO objective $E'(\mathbf{x}) = f'(\mathbf{x}) + \rho' \cdot g'(\mathbf{x})$. -/
 noncomputable def quboObjRed (n w M d : ℕ)
@@ -809,15 +809,15 @@ noncomputable def quboObjRed (n w M d : ℕ)
 
 lemma quboObjRed_def (n w M d : ℕ) (x : Fin (reducedCombNumVars n w d) → ZMod 2) :
     quboObjRed n w M d x =
-      quboCostRed n w M d x + quboPenaltyCoeffRed n w M d * quboPenaltyRed n w M d x := rfl
+      quboCostRed n w M d x + quboPenaltyCoeffRed n w M d * quboPenaltyRed n w M d x := by rfl
 
 @[simp, grind =] lemma quboObjRed_apply (n w M d : ℕ)
     (x : Fin (reducedCombNumVars n w d) → ZMod 2) : quboObjRed n w M d x =
-    quboCostRed n w M d x + quboPenaltyCoeffRed n w M d * quboPenaltyRed n w M d x := rfl
+    quboCostRed n w M d x + quboPenaltyCoeffRed n w M d * quboPenaltyRed n w M d x := by rfl
 
 private lemma quboObjRed_eq_gen (n w M d : ℕ) (x : Fin (reducedCombNumVars n w d) → ZMod 2) :
     quboObjRed n w M d x = genQuboCost (reducedCombRow n w d) (quboExp w M d) x +
-      quboPenaltyCoeffRed n w M d * genQuboPenalty (M - 1) x := rfl
+      quboPenaltyCoeffRed n w M d * genQuboPenalty (M - 1) x := by rfl
 
 /-- Binary constant-weight code $\{\mathbf{p}_0\} \cup \{\mathbf{p}'_r \mid x_r = 1\}$ decoded
 from a reduced QUBO assignment `x`. -/
@@ -827,12 +827,12 @@ def codeOfRedVec (n w d : ℕ) (x : Fin (reducedCombNumVars n w d) → ZMod 2) :
 
 lemma codeOfRedVec_def (n w d : ℕ) (x : Fin (reducedCombNumVars n w d) → ZMod 2) :
     codeOfRedVec n w d x = insert (firstRowWord n w)
-      ((Finset.univ.filter fun r ↦ x r ≠ 0).image (reducedCombRow n w d)) := rfl
+      ((Finset.univ.filter fun r ↦ x r ≠ 0).image (reducedCombRow n w d)) := by rfl
 
 @[simp, grind =]
 lemma codeOfRedVec_apply (n w d : ℕ) (x : Fin (reducedCombNumVars n w d) → ZMod 2) :
     codeOfRedVec n w d x = insert (firstRowWord n w)
-      ((Finset.univ.filter fun r ↦ x r ≠ 0).image (reducedCombRow n w d)) := rfl
+      ((Finset.univ.filter fun r ↦ x r ≠ 0).image (reducedCombRow n w d)) := by rfl
 
 private lemma isConstantWeightCode_codeOfRedVec_of_cost_le {n w M d : ℕ}
     (hd : 1 ≤ d) (hdw : d < 2 * w) (hM : 2 ≤ M) (hwn : w ≤ n)
@@ -870,8 +870,9 @@ private lemma exists_redVec_of_code {n w M d : ℕ} (hM : 1 ≤ M) (hwn : w ≤ 
         ∀ u ∈ (Finset.univ.filter fun r ↦ x₀ r ≠ 0).image (reducedCombRow n w d),
           ∀ v ∈ (Finset.univ.filter fun r ↦ x₀ r ≠ 0).image (reducedCombRow n w d),
             u ≠ v → d ≤ hammingDist u v := by
-  obtain ⟨C, ⟨hC_card, hC_wt, hC_dist⟩, hp₀_mem⟩ :=
+  obtain ⟨C, hC, hp₀_mem⟩ :=
     exists_isConstantWeightCode_mem_of_exists hM hex (hammingNorm_firstRowWord hwn)
+  rcases (isConstantWeightCode_iff n w M d C).mp hC with ⟨hC_card, hC_wt, hC_dist⟩
   set C' := C.erase (firstRowWord n w)
   have hmem_range : ∀ c ∈ C',
       ∃ r : Fin (reducedCombNumVars n w d), reducedCombRow n w d r = c := by
@@ -958,14 +959,14 @@ lemma quboMaxUpperBoundRed_def (n w M d : ℕ) : quboMaxUpperBoundRed n w M d =
     let q₁ := reducedCombNumVars n w d
     (Nat.choose q₁ 2 : ℝ) * ((w - 1 : ℕ) : ℝ) ^ quboExp w M d +
       quboPenaltyCoeffRed n w M d *
-        if 2 * (M - 1) < q₁ then ((q₁ - (M - 1) : ℕ) : ℝ) ^ 2 else ((M - 1 : ℕ) : ℝ) ^ 2 := rfl
+        if 2 * (M - 1) < q₁ then ((q₁ - (M - 1) : ℕ) : ℝ) ^ 2 else ((M - 1 : ℕ) : ℝ) ^ 2 := by rfl
 
 @[simp, grind =]
 lemma quboMaxUpperBoundRed_apply (n w M d : ℕ) : quboMaxUpperBoundRed n w M d =
     let q₁ := reducedCombNumVars n w d
     (Nat.choose q₁ 2 : ℝ) * ((w - 1 : ℕ) : ℝ) ^ quboExp w M d +
       quboPenaltyCoeffRed n w M d *
-        if 2 * (M - 1) < q₁ then ((q₁ - (M - 1) : ℕ) : ℝ) ^ 2 else ((M - 1 : ℕ) : ℝ) ^ 2 := rfl
+        if 2 * (M - 1) < q₁ then ((q₁ - (M - 1) : ℕ) : ℝ) ^ 2 else ((M - 1 : ℕ) : ℝ) ^ 2 := by rfl
 
 /-- Number of objective qubits
 $q_2' = \lceil \log_2(\overline{E}'_{\mathrm{max}}) \rceil + 1$ for the reduced QUBO. -/
@@ -973,11 +974,11 @@ noncomputable def quboBitsRed (n w M d : ℕ) : ℕ :=
   Nat.ceil (Real.logb 2 (quboMaxUpperBoundRed n w M d)) + 1
 
 lemma quboBitsRed_def (n w M d : ℕ) :
-    quboBitsRed n w M d = Nat.ceil (Real.logb 2 (quboMaxUpperBoundRed n w M d)) + 1 := rfl
+    quboBitsRed n w M d = Nat.ceil (Real.logb 2 (quboMaxUpperBoundRed n w M d)) + 1 := by rfl
 
 @[simp, grind =]
 lemma quboBitsRed_apply (n w M d : ℕ) :
-    quboBitsRed n w M d = Nat.ceil (Real.logb 2 (quboMaxUpperBoundRed n w M d)) + 1 := rfl
+    quboBitsRed n w M d = Nat.ceil (Real.logb 2 (quboMaxUpperBoundRed n w M d)) + 1 := by rfl
 
 /-- Upper bound $E'(\mathbf{x}) \le \overline{E}'_{\mathrm{max}}$ on the reduced QUBO
 objective. -/
@@ -1036,10 +1037,10 @@ noncomputable def objMinUpperBound (w M d : ℕ) : ℝ :=
   (Nat.choose (M - 1) 2 : ℝ) * ((w : ℝ) - (d : ℝ) / 2) ^ quboExp w M d
 
 lemma objMinUpperBound_def (w M d : ℕ) : objMinUpperBound w M d =
-    (Nat.choose (M - 1) 2 : ℝ) * ((w : ℝ) - (d : ℝ) / 2) ^ quboExp w M d := rfl
+    (Nat.choose (M - 1) 2 : ℝ) * ((w : ℝ) - (d : ℝ) / 2) ^ quboExp w M d := by rfl
 
 @[simp, grind =] lemma objMinUpperBound_apply (w M d : ℕ) : objMinUpperBound w M d =
-    (Nat.choose (M - 1) 2 : ℝ) * ((w : ℝ) - (d : ℝ) / 2) ^ quboExp w M d := rfl
+    (Nat.choose (M - 1) 2 : ℝ) * ((w : ℝ) - (d : ℝ) / 2) ^ quboExp w M d := by rfl
 
 private lemma objMinUpperBound_nonneg {w M d : ℕ} (hdw : d ≤ 2 * w) :
     0 ≤ objMinUpperBound w M d := by
@@ -1062,10 +1063,10 @@ formulation. -/
 noncomputable def quboPenaltyCoeffFast (w M d : ℕ) : ℝ := objMinUpperBound w M d + 1
 
 lemma quboPenaltyCoeffFast_def (w M d : ℕ) :
-    quboPenaltyCoeffFast w M d = objMinUpperBound w M d + 1 := rfl
+    quboPenaltyCoeffFast w M d = objMinUpperBound w M d + 1 := by rfl
 
 @[simp, grind =] lemma quboPenaltyCoeffFast_apply (w M d : ℕ) :
-    quboPenaltyCoeffFast w M d = objMinUpperBound w M d + 1 := rfl
+    quboPenaltyCoeffFast w M d = objMinUpperBound w M d + 1 := by rfl
 
 /-- Fast QUBO objective $E''(\mathbf{x}) = f'(\mathbf{x}) + \rho'' \cdot g'(\mathbf{x})$. -/
 noncomputable def quboObjFast (n w M d : ℕ)
@@ -1074,15 +1075,15 @@ noncomputable def quboObjFast (n w M d : ℕ)
 
 lemma quboObjFast_def (n w M d : ℕ) (x : Fin (reducedCombNumVars n w d) → ZMod 2) :
     quboObjFast n w M d x =
-      quboCostRed n w M d x + quboPenaltyCoeffFast w M d * quboPenaltyRed n w M d x := rfl
+      quboCostRed n w M d x + quboPenaltyCoeffFast w M d * quboPenaltyRed n w M d x := by rfl
 
 @[simp, grind =] lemma quboObjFast_apply (n w M d : ℕ)
     (x : Fin (reducedCombNumVars n w d) → ZMod 2) : quboObjFast n w M d x =
-    quboCostRed n w M d x + quboPenaltyCoeffFast w M d * quboPenaltyRed n w M d x := rfl
+    quboCostRed n w M d x + quboPenaltyCoeffFast w M d * quboPenaltyRed n w M d x := by rfl
 
 private lemma quboObjFast_eq_gen (n w M d : ℕ) (x : Fin (reducedCombNumVars n w d) → ZMod 2) :
     quboObjFast n w M d x = genQuboCost (reducedCombRow n w d) (quboExp w M d) x +
-      quboPenaltyCoeffFast w M d * genQuboPenalty (M - 1) x := rfl
+      quboPenaltyCoeffFast w M d * genQuboPenalty (M - 1) x := by rfl
 
 private lemma exists_redVec_cost_le_objMinUpperBound {n w M d : ℕ}
     (hdw : d ≤ 2 * w) (hM : 1 ≤ M) (hwn : w ≤ n)
@@ -1226,14 +1227,14 @@ lemma quboMaxUpperBoundFast_def (n w M d : ℕ) : quboMaxUpperBoundFast n w M d 
     let q₁ := reducedCombNumVars n w d
     (Nat.choose q₁ 2 : ℝ) * ((w - 1 : ℕ) : ℝ) ^ quboExp w M d +
       quboPenaltyCoeffFast w M d *
-        if 2 * (M - 1) < q₁ then ((q₁ - (M - 1) : ℕ) : ℝ) ^ 2 else ((M - 1 : ℕ) : ℝ) ^ 2 := rfl
+        if 2 * (M - 1) < q₁ then ((q₁ - (M - 1) : ℕ) : ℝ) ^ 2 else ((M - 1 : ℕ) : ℝ) ^ 2 := by rfl
 
 @[simp, grind =]
 lemma quboMaxUpperBoundFast_apply (n w M d : ℕ) : quboMaxUpperBoundFast n w M d =
     let q₁ := reducedCombNumVars n w d
     (Nat.choose q₁ 2 : ℝ) * ((w - 1 : ℕ) : ℝ) ^ quboExp w M d +
       quboPenaltyCoeffFast w M d *
-        if 2 * (M - 1) < q₁ then ((q₁ - (M - 1) : ℕ) : ℝ) ^ 2 else ((M - 1 : ℕ) : ℝ) ^ 2 := rfl
+        if 2 * (M - 1) < q₁ then ((q₁ - (M - 1) : ℕ) : ℝ) ^ 2 else ((M - 1 : ℕ) : ℝ) ^ 2 := by rfl
 
 /-- Number of objective qubits
 $q_2'' = \lceil \log_2(\overline{E}''_{\mathrm{max}}) \rceil + 1$ for the fast QUBO. -/
@@ -1241,11 +1242,11 @@ noncomputable def quboBitsFast (n w M d : ℕ) : ℕ :=
   Nat.ceil (Real.logb 2 (quboMaxUpperBoundFast n w M d)) + 1
 
 lemma quboBitsFast_def (n w M d : ℕ) :
-    quboBitsFast n w M d = Nat.ceil (Real.logb 2 (quboMaxUpperBoundFast n w M d)) + 1 := rfl
+    quboBitsFast n w M d = Nat.ceil (Real.logb 2 (quboMaxUpperBoundFast n w M d)) + 1 := by rfl
 
 @[simp, grind =]
 lemma quboBitsFast_apply (n w M d : ℕ) :
-    quboBitsFast n w M d = Nat.ceil (Real.logb 2 (quboMaxUpperBoundFast n w M d)) + 1 := rfl
+    quboBitsFast n w M d = Nat.ceil (Real.logb 2 (quboMaxUpperBoundFast n w M d)) + 1 := by rfl
 
 /-- Upper bound $E''(\mathbf{x}) \le \overline{E}''_{\mathrm{max}}$ on the fast QUBO objective. -/
 theorem quboObjFast_le_maxUpperBound {n w M d : ℕ} (hdw : d ≤ 2 * w)

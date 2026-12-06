@@ -589,11 +589,11 @@ private theorem tspEdgesOfPerm_decomp_swap {n : ℕ} (hn : 0 < n)
 
 /-- **Left Inequality of (3) in Theorem 2.1 (`main.tex:122, 150-161`)**:
 `2 * D_RB(n) ≤ D_TSP(3 * n)` for every positive integer `n`. -/
-theorem two_mul_D_RB_le_D_TSP {n : ℕ} (hn : 0 < n) : 2 * D_RB n ≤ D_TSP (3 * n) := by
+theorem two_mul_D_RB_le_D_TSP {n : ℕ} (hn : 0 < n) : 2 * dRB n ≤ dTSP (3 * n) := by
   classical
-  suffices hdiv : D_RB n ≤ D_TSP (3 * n) / 2 by omega
+  suffices hdiv : dRB n ≤ dTSP (3 * n) / 2 by omega
   refine D_RB_le_of_forall fun {P R B m} seq hRB _ hst ↦ ?_
-  suffices h2m : 2 * m ≤ D_TSP (3 * n) by omega
+  suffices h2m : 2 * m ≤ dTSP (3 * n) by omega
   rcases isRedBlueMatchingOn_iff.mp (hst 0) with ⟨hdisj, hRcard, hBcard, _, _⟩
   let eR : Fin n ≃ R := (Fintype.equivFinOfCardEq (by simpa using hRcard)).symm
   let eB : Fin n ≃ B := (Fintype.equivFinOfCardEq (by simpa using hBcard)).symm
@@ -802,9 +802,9 @@ theorem two_mul_D_RB_le_D_TSP {n : ℕ} (hn : 0 < n) : 2 * D_RB n ≤ D_TSP (3 *
 * `2 * D_MM(n) ≤ D_RB(2 * n) ≤ D_MM(2 * n)`, and
 * `2 * D_RB(n) ≤ D_TSP(3 * n) ≤ D_MM(3 * n)`. -/
 theorem thm_reduction {n : ℕ} (hn : 0 < n) :
-    D_MM n = D_G n ∧
-      (2 * D_MM n ≤ D_RB (2 * n) ∧ D_RB (2 * n) ≤ D_MM (2 * n)) ∧
-      (2 * D_RB n ≤ D_TSP (3 * n) ∧ D_TSP (3 * n) ≤ D_MM (3 * n)) :=
+    dMM n = dG n ∧
+      (2 * dMM n ≤ dRB (2 * n) ∧ dRB (2 * n) ≤ dMM (2 * n)) ∧
+      (2 * dRB n ≤ dTSP (3 * n) ∧ dTSP (3 * n) ≤ dMM (3 * n)) :=
   ⟨D_MM_eq_D_G n,
    ⟨two_mul_D_MM_le_D_RB n, D_RB_le_D_MM (2 * n)⟩,
    ⟨two_mul_D_RB_le_D_TSP hn, D_TSP_le_D_MM (3 * n)⟩⟩
@@ -812,22 +812,22 @@ theorem thm_reduction {n : ℕ} (hn : 0 < n) :
 /-- **Introduction Red-Blue Sandwich (`main.tex:67`)**: `D_MM(n) ≤ D_RB(2 * n) ≤ D_MM(2 * n)`
 for every `n : ℕ`. -/
 theorem D_MM_le_D_RB_two_mul (n : ℕ) :
-    D_MM n ≤ D_RB (2 * n) ∧ D_RB (2 * n) ≤ D_MM (2 * n) :=
+    dMM n ≤ dRB (2 * n) ∧ dRB (2 * n) ≤ dMM (2 * n) :=
   ⟨(Nat.le_mul_of_pos_left _ two_pos).trans (two_mul_D_MM_le_D_RB n), D_RB_le_D_MM (2 * n)⟩
 
 /-- **Introduction TSP Sandwich (`main.tex:65`)**: `D_MM(n) ≤ D_TSP(6 * n) ≤ D_MM(6 * n)`
 for every positive integer `n`. -/
 theorem D_MM_le_D_TSP_six_mul {n : ℕ} (hn : 0 < n) :
-    D_MM n ≤ D_TSP (6 * n) ∧ D_TSP (6 * n) ≤ D_MM (6 * n) := by
-  have h1 : 2 * D_MM n ≤ D_RB (2 * n) := two_mul_D_MM_le_D_RB n
-  have h2 : 2 * D_RB (2 * n) ≤ D_TSP (3 * (2 * n)) := two_mul_D_RB_le_D_TSP (by omega)
+    dMM n ≤ dTSP (6 * n) ∧ dTSP (6 * n) ≤ dMM (6 * n) := by
+  have h1 : 2 * dMM n ≤ dRB (2 * n) := two_mul_D_MM_le_D_RB n
+  have h2 : 2 * dRB (2 * n) ≤ dTSP (3 * (2 * n)) := two_mul_D_RB_le_D_TSP (by omega)
   have h6 : 3 * (2 * n) = 6 * n := by ring
   rw [h6] at h2
   exact ⟨by omega, D_TSP_le_D_MM (6 * n)⟩
 
-/-- Concrete non-vacuity lower bound on the unit square: `1 ≤ D_MM 2` (hence `2 ≤ D_RB 4` and
-`4 ≤ D_TSP 12` via `thm_reduction`). -/
-theorem one_le_D_MM_two : 1 ≤ D_MM 2 := by
+/-- Concrete non-vacuity lower bound on the unit square: `1 ≤ dMM 2` (hence `2 ≤ dRB 4` and
+`4 ≤ dTSP 12` via `thm_reduction`). -/
+theorem one_le_D_MM_two : 1 ≤ dMM 2 := by
   classical
   let p₁ : Plane := pt2 0 0
   let p₂ : Plane := pt2 1 0

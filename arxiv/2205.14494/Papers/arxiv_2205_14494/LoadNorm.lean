@@ -41,19 +41,19 @@ This module establishes the analytic load-norm and threshold machinery for `arXi
 Formalizes the load norms, control parameter, critical load/balls thresholds, and uniform
 calculations of `arXiv:2205.14494` (`max-loaded-bin_fin.tex`):
 
-* Section 1 (lines 72–87, `\label{eqn:rho}`): `Papers.«arxiv-2205.14494».loadNorm`,
+* Section 1 (lines 72–87, Equation (1)): `Papers.«arxiv-2205.14494».loadNorm`,
   `Papers.«arxiv-2205.14494».ballsBinsRho`, `Papers.«arxiv-2205.14494».criticalLoad`,
   `Papers.«arxiv-2205.14494».criticalBalls`.
 * Section 1.1 (lines 126–147, 195–196): `Papers.«arxiv-2205.14494».uniformSimplex`,
   `Papers.«arxiv-2205.14494».loadNorm_uniformSimplex`,
   `Papers.«arxiv-2205.14494».ballsBinsRho_uniformSimplex`.
-* Section 6 (`\label{sec:inf}`, lines 574–601): `Papers.«arxiv-2205.14494».loadNormIn`,
+* Section 6 (lines 574–601): `Papers.«arxiv-2205.14494».loadNormIn`,
   `Papers.«arxiv-2205.14494».pmfLoadNorm`,
   `Papers.«arxiv-2205.14494».tendsto_pmfLoadNorm_exhaustion`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -212,7 +212,7 @@ theorem le_loadNormIn_of_mem (p : Convexity.StdSimplex ℝ≥0 ι) {S : Finset �
       Real.rpow_le_rpow (Real.rpow_nonneg (p.weights i).coe_nonneg _) hle (one_div_pos.mpr hk).le
 
 /-- Bundle `loadNormIn p S k` as a `unitInterval` parameter for `1 ≤ k`. -/
-def loadNormInToUnitInterval (p : Convexity.StdSimplex ℝ≥0 ι) (S : Finset ι)
+@[expose] def loadNormInToUnitInterval (p : Convexity.StdSimplex ℝ≥0 ι) (S : Finset ι)
     (k : ℝ) (hk : 1 ≤ k) : unitInterval :=
   ⟨loadNormIn p S k, loadNormIn_nonneg p S k, loadNormIn_le_one p S hk⟩
 
@@ -282,7 +282,7 @@ theorem loadNormIn_le_loadNorm [Fintype ι] (p : Convexity.StdSimplex ℝ≥0 ι
   loadNormIn_mono_set p (Finset.subset_univ S) hk
 
 /-- Bundle `loadNorm p k` as a `unitInterval` parameter for `1 ≤ k`. -/
-def loadNormToUnitInterval [Fintype ι] (p : Convexity.StdSimplex ℝ≥0 ι)
+@[expose] def loadNormToUnitInterval [Fintype ι] (p : Convexity.StdSimplex ℝ≥0 ι)
     (k : ℝ) (hk : 1 ≤ k) : unitInterval :=
   loadNormInToUnitInterval p Finset.univ k hk
 
@@ -375,7 +375,8 @@ theorem pmfLoadNorm_le_one (p : PMF ι) (S : Set ι) {k : ℝ} (hk : 1 ≤ k) :
     (hle_tot.trans htot_le) (one_div_pos.mpr hk_pos).le
 
 /-- Bundle `pmfLoadNorm p S k` as a `unitInterval` parameter for `1 ≤ k`. -/
-def pmfLoadNormToUnitInterval (p : PMF ι) (S : Set ι) (k : ℝ) (hk : 1 ≤ k) : unitInterval :=
+@[expose] def pmfLoadNormToUnitInterval (p : PMF ι) (S : Set ι) (k : ℝ)
+    (hk : 1 ≤ k) : unitInterval :=
   ⟨pmfLoadNorm p S k, pmfLoadNorm_nonneg p S k, pmfLoadNorm_le_one p S hk⟩
 
 /-- The real value of `pmfLoadNormToUnitInterval` is `pmfLoadNorm`. -/

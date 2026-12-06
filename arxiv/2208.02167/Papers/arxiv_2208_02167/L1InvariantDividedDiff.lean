@@ -30,7 +30,7 @@ This module formalizes Section 4 (`main.tex` lines 859–947) of Buhmann--Jäger
 (`arXiv:2208.02167v1`) under standard Lean axioms, establishing:
 
 1. Three genuine-carrier counterexamples documenting imprecise statements in Theorem 4.2 and
-   `\label{eq:Fd=}` / Theorem 4.3 (`l1Invariant_L1_not_dividedDiff_counterexample`,
+   Eq. (4.2) / Theorem 4.3 (`l1Invariant_L1_not_dividedDiff_counterexample`,
    `fd_literal_zero_mode_even_counterexample`, and `fd_literal_sign_posDef_counterexample`).
 2. **Repaired Theorem 4.2a** (`isL1Invariant_continuous_iff_exists_hermiteGenocchi`): for every
    $d \ge 2$, a real-valued function $f : \mathbb{T}^d \to \mathbb{R}$ is continuous and
@@ -76,7 +76,7 @@ This module formalizes Section 4 (`main.tex` lines 859–947) of Buhmann--Jäger
 ## Source correspondence
 
 * `main.tex` (Section 4, lines 859–947):
-  - Theorem 4.2 (`\label{eq:f=divideFd}`, `\label{eq:Fd=}`, lines 862–892):
+  - Theorem 4.2 (Eqs. (4.1) and (4.2), lines 862–892):
     `isL1Invariant_continuous_iff_exists_hermiteGenocchi`,
     `isL1Invariant_and_summable_iff`.
   - Theorem 4.3 (lines 898–901):

@@ -64,7 +64,7 @@ Concrete, non-degenerate finite-dimensional witnesses and counterexamples accomp
 - `main.tex`, Section 5, Definition 5.2 (`RelRBHom` and
   `RelRBEquiv` anti-vacuity): `filiform4ScaleMap`, `filiform4ScaleEquiv`,
   `exists_nontrivial_relRBEquiv`, `exists_nontrivial_relRBHom`.
-- Section 5, Theorems 5.4 and 5.10 (errata counterexamples for unquotiented `H¹_T = Z¹_T`):
+- Section 5, Theorems 5.4 and 5.10 (counterexamples for unquotiented `H¹_T = Z¹_T`):
   `exists_equivalent_linearDeformation_ne_infinitesimal`,
   `exists_equivalent_formalDeformation_ne_infinitesimal`.
 - Sections 2–6 (joint intended-domain witness and non-alternating cochain check):
@@ -764,5 +764,9 @@ theorem exists_inducedRLBimodule_d1_diag_ne_zero :
   norm_num at hsnd
 
 end NonLieWitness
+
+attribute [nolint defsWithUnderscore]
+  e0Q e1Q filiform4LTS filiform4RB filiform4ScaleEquiv filiform4ScaleMap
+  mkFiliform4Triple rightLeibnizWitnessDeform rightLeibnizWitnessRB
 
 end Papers.arxiv_2210_04589

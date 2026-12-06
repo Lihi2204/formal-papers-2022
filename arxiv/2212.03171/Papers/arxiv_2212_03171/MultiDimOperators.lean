@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v1),
+André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v5),
 https://arxiv.org/abs/2212.03171. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,7 @@ public import Papers.arxiv_2212_03171.Operators
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 /-!
-# Multi-Dimensional Exponential Differential Operators and Boxes (`arXiv:2212.03171v1`)
+# Multi-Dimensional Exponential Differential Operators and Boxes (`arXiv:2212.03171v5`)
 
 This module proves the recursion, directional-derivative, open-domain $C^k$/$C^\infty$ regularity,
 Schwarz-type commutativity, and last-coordinate slicing identities for the coordinate and
@@ -22,8 +22,8 @@ $Q(x, \tilde{x})$, and cardinality and recursive decompositions of multi-index d
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.03171v1`):
-  - Definition 3 & Theorem 3 setup (lines 158–178): `coordExpDeriv_succ_apply`,
+- `main.tex` (`arXiv:2212.03171v5`):
+  - Definition 3 & Theorem 3 setup (lines 201–222): `coordExpDeriv_succ_apply`,
     `coordExpDeriv_one_apply_of_differentiableAt`, `contDiffOn_coordExpDeriv`,
     `contDiffOn_coordExpDeriv_infty`, `contDiffOn_coordExpDeriv_top`, `coordExpDeriv_comm`,
     `contDiffOn_multiExpDeriv`, `contDiffOn_multiExpDeriv_infty`,

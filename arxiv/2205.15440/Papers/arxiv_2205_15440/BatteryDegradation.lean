@@ -65,7 +65,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- Parameters (, Section Approach / Battery Degradation Model):
+- Parameters (Table 1, Section Approach / Battery Degradation Model):
   `BatteryParams`, `IsPhysicalBatteryParams`, `sonyUS18650V3Params`.
 - SOC update and constraints: `socStep`, `socTrajectory`, `IsPowerFeasible`, `IsSocFeasible`,
   `IsScheduleFeasible`, `feasibleScheduleSet`.
@@ -88,7 +88,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 namespace Papers.arxiv_2205_15440
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -112,9 +112,9 @@ structure BatteryParams where
 def BatteryParams.nominalPower (bp : BatteryParams) : ℝ := bp.vNom * bp.iOneC
 
 lemma BatteryParams.nominalPower_def (bp : BatteryParams) :
-    bp.nominalPower = bp.vNom * bp.iOneC := rfl
+    bp.nominalPower = bp.vNom * bp.iOneC := by rfl
 
-attribute [simp, grind =] BatteryParams.nominalPower_def
+attribute [grind =] BatteryParams.nominalPower_def
 
 /-- Physical positivity predicate on `BatteryParams`: strictly positive time step, nominal
 voltage, 1C current rating, and maximum power limit. -/
@@ -123,12 +123,12 @@ def IsPhysicalBatteryParams (bp : BatteryParams) : Prop :=
 
 lemma isPhysicalBatteryParams_def (bp : BatteryParams) :
     IsPhysicalBatteryParams bp ↔
-      0 < bp.deltaT ∧ 0 < bp.vNom ∧ 0 < bp.iOneC ∧ 0 < bp.pMax := Iff.rfl
+      0 < bp.deltaT ∧ 0 < bp.vNom ∧ 0 < bp.iOneC ∧ 0 < bp.pMax := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isPhysicalBatteryParams_iff (bp : BatteryParams) :
     IsPhysicalBatteryParams bp ↔
-      0 < bp.deltaT ∧ 0 < bp.vNom ∧ 0 < bp.iOneC ∧ 0 < bp.pMax := Iff.rfl
+      0 < bp.deltaT ∧ 0 < bp.vNom ∧ 0 < bp.iOneC ∧ 0 < bp.pMax := by rfl
 
 lemma IsPhysicalBatteryParams.deltaT_pos {bp : BatteryParams}
     (h : IsPhysicalBatteryParams bp) : 0 < bp.deltaT := h.1
@@ -160,16 +160,16 @@ noncomputable def sonyUS18650V3Params : BatteryParams where
   pMax := 5
 
 @[simp, grind =]
-lemma sonyUS18650V3Params_deltaT : sonyUS18650V3Params.deltaT = 1 := rfl
+lemma sonyUS18650V3Params_deltaT : sonyUS18650V3Params.deltaT = 1 := by rfl
 
 @[simp, grind =]
-lemma sonyUS18650V3Params_vNom : sonyUS18650V3Params.vNom = 37 / 10 := rfl
+lemma sonyUS18650V3Params_vNom : sonyUS18650V3Params.vNom = 37 / 10 := by rfl
 
 @[simp, grind =]
-lemma sonyUS18650V3Params_iOneC : sonyUS18650V3Params.iOneC = 43 / 20 := rfl
+lemma sonyUS18650V3Params_iOneC : sonyUS18650V3Params.iOneC = 43 / 20 := by rfl
 
 @[simp, grind =]
-lemma sonyUS18650V3Params_pMax : sonyUS18650V3Params.pMax = 5 := rfl
+lemma sonyUS18650V3Params_pMax : sonyUS18650V3Params.pMax = 5 := by rfl
 
 @[grind =]
 lemma sonyUS18650V3Params_nominalPower :
@@ -202,12 +202,12 @@ noncomputable def socStep (bp : BatteryParams) (socPrev p : ℝ) : ℝ :=
   socPrev + (p * bp.deltaT) / (bp.vNom * bp.iOneC)
 
 lemma socStep_def (bp : BatteryParams) (socPrev p : ℝ) :
-    socStep bp socPrev p = socPrev + (p * bp.deltaT) / (bp.vNom * bp.iOneC) := rfl
+    socStep bp socPrev p = socPrev + (p * bp.deltaT) / (bp.vNom * bp.iOneC) := by rfl
 
 @[simp, grind =]
 lemma socStep_zero (bp : BatteryParams) (socPrev : ℝ) :
     socStep bp socPrev 0 = socPrev := by
-  simp [socStep_def]
+  simp [socStep_def bp]
 
 /-- Multi-step discrete-time SOC trajectory over horizon `T`, starting at `soc0` at index `0` and
 applying `socStep` at each step `t : Fin T`. -/
@@ -216,18 +216,18 @@ noncomputable def socTrajectory (bp : BatteryParams) (soc0 : ℝ) {T : ℕ}
   Fin.induction soc0 (fun k prev => socStep bp prev (P k))
 
 lemma socTrajectory_def (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin T → ℝ) :
-    socTrajectory bp soc0 P = Fin.induction soc0 (fun k prev => socStep bp prev (P k)) := rfl
+    socTrajectory bp soc0 P = Fin.induction soc0 (fun k prev => socStep bp prev (P k)) := by rfl
 
 @[simp, grind =]
 lemma socTrajectory_zero (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin T → ℝ) :
     socTrajectory bp soc0 P 0 = soc0 := by
-  rw [socTrajectory_def]
+  rw [socTrajectory_def bp]
   simp
 
 @[simp, grind =]
 lemma socTrajectory_succ (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin T → ℝ) (k : Fin T) :
     socTrajectory bp soc0 P k.succ = socStep bp (socTrajectory bp soc0 P k.castSucc) (P k) := by
-  rw [socTrajectory_def]
+  rw [socTrajectory_def bp]
   simp
 
 private lemma socTrajectory_aux_eq (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin T → ℝ) :
@@ -271,7 +271,7 @@ theorem socTrajectory_eq_add_sum_filter (bp : BatteryParams) (soc0 : ℝ) {T : �
 theorem socTrajectory_last (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin T → ℝ) :
     socTrajectory bp soc0 P (Fin.last T) =
       soc0 + (∑ t : Fin T, P t) * bp.deltaT / (bp.vNom * bp.iOneC) := by
-  rw [socTrajectory_eq_add_sum_filter]
+  rw [socTrajectory_eq_add_sum_filter bp]
   have hfilt : Finset.univ.filter (fun j : Fin T => (j : ℕ) < (Fin.last T : ℕ)) = Finset.univ := by
     ext j
     simp
@@ -281,14 +281,14 @@ theorem socTrajectory_last (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin 
 @[simp, grind =]
 theorem socTrajectory_zero_schedule (bp : BatteryParams) (soc0 : ℝ) {T : ℕ}
     (k : Fin (T + 1)) : socTrajectory bp soc0 (0 : Fin T → ℝ) k = soc0 := by
-  rw [socTrajectory_eq_add_sum_filter]
+  rw [socTrajectory_eq_add_sum_filter bp]
   simp
 
 /-- Affine shift in initial SOC translates the entire trajectory uniformly. -/
 theorem socTrajectory_add_init (bp : BatteryParams) (soc0 d : ℝ) {T : ℕ}
     (P : Fin T → ℝ) (k : Fin (T + 1)) :
     socTrajectory bp (soc0 + d) P k = socTrajectory bp soc0 P k + d := by
-  simp only [socTrajectory_eq_add_sum_filter]
+  simp only [socTrajectory_eq_add_sum_filter bp]
   ring
 
 /-- Additivity of the SOC trajectory perturbation from zero initial SOC. -/
@@ -296,7 +296,7 @@ theorem socTrajectory_add (bp : BatteryParams) (soc0 : ℝ) {T : ℕ}
     (P Q : Fin T → ℝ) (k : Fin (T + 1)) :
     socTrajectory bp soc0 (P + Q) k =
       socTrajectory bp soc0 P k + (socTrajectory bp 0 Q k - 0) := by
-  simp only [socTrajectory_eq_add_sum_filter, Pi.add_apply, Finset.sum_add_distrib]
+  simp only [socTrajectory_eq_add_sum_filter bp, Pi.add_apply, Finset.sum_add_distrib]
   ring
 
 /-- Scaling of the SOC increment under scalar multiplication of the power schedule. -/
@@ -304,7 +304,7 @@ theorem socTrajectory_smul (bp : BatteryParams) (soc0 c : ℝ) {T : ℕ}
     (P : Fin T → ℝ) (k : Fin (T + 1)) :
     socTrajectory bp soc0 (c • P) k =
       soc0 + c * (socTrajectory bp 0 P k) := by
-  simp only [socTrajectory_eq_add_sum_filter, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
+  simp only [socTrajectory_eq_add_sum_filter bp, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
   ring
 
 /-- Affine combination property of `socTrajectory` in the power schedule. -/
@@ -331,7 +331,7 @@ theorem socTrajectory_convexComb (bp : BatteryParams) (soc0 a b : ℝ) (hab : a 
 /-- Continuity of the coordinate evaluation `P ↦ socTrajectory bp soc0 P k`. -/
 theorem continuous_socTrajectory (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (k : Fin (T + 1)) :
     Continuous (fun P : Fin T → ℝ => socTrajectory bp soc0 P k) := by
-  simp_rw [socTrajectory_eq_add_sum_filter]
+  simp_rw [socTrajectory_eq_add_sum_filter bp]
   refine continuous_const.add ?_
   refine Continuous.div_const ?_ _
   refine Continuous.mul ?_ continuous_const
@@ -342,11 +342,11 @@ def IsPowerFeasible (bp : BatteryParams) {T : ℕ} (P : Fin T → ℝ) : Prop :=
   ∀ t : Fin T, |P t| ≤ bp.pMax
 
 lemma isPowerFeasible_def (bp : BatteryParams) {T : ℕ} (P : Fin T → ℝ) :
-    IsPowerFeasible bp P ↔ ∀ t : Fin T, |P t| ≤ bp.pMax := Iff.rfl
+    IsPowerFeasible bp P ↔ ∀ t : Fin T, |P t| ≤ bp.pMax := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isPowerFeasible_iff (bp : BatteryParams) {T : ℕ} (P : Fin T → ℝ) :
-    IsPowerFeasible bp P ↔ ∀ t : Fin T, |P t| ≤ bp.pMax := Iff.rfl
+    IsPowerFeasible bp P ↔ ∀ t : Fin T, |P t| ≤ bp.pMax := by rfl
 
 /-- SOC feasibility constraint `0 ≤ SOC_t ≤ 100` for all `t ∈ {1, ..., T}` (represented by
 `t.succ` for `t : Fin T`). -/
@@ -356,24 +356,24 @@ def IsSocFeasible (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin T → ℝ
 lemma isSocFeasible_def (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin T → ℝ) :
     IsSocFeasible bp soc0 P ↔
       ∀ t : Fin T, 0 ≤ socTrajectory bp soc0 P t.succ ∧ socTrajectory bp soc0 P t.succ ≤ 100 :=
-  Iff.rfl
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isSocFeasible_iff (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin T → ℝ) :
     IsSocFeasible bp soc0 P ↔
       ∀ t : Fin T, 0 ≤ socTrajectory bp soc0 P t.succ ∧ socTrajectory bp soc0 P t.succ ≤ 100 :=
-  Iff.rfl
+  by rfl
 
 /-- Combined schedule feasibility: both power magnitude limits and SOC bounds `[0, 100]` hold. -/
 def IsScheduleFeasible (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin T → ℝ) : Prop :=
   IsPowerFeasible bp P ∧ IsSocFeasible bp soc0 P
 
 lemma isScheduleFeasible_def (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin T → ℝ) :
-    IsScheduleFeasible bp soc0 P ↔ IsPowerFeasible bp P ∧ IsSocFeasible bp soc0 P := Iff.rfl
+    IsScheduleFeasible bp soc0 P ↔ IsPowerFeasible bp P ∧ IsSocFeasible bp soc0 P := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isScheduleFeasible_iff (bp : BatteryParams) (soc0 : ℝ) {T : ℕ} (P : Fin T → ℝ) :
-    IsScheduleFeasible bp soc0 P ↔ IsPowerFeasible bp P ∧ IsSocFeasible bp soc0 P := Iff.rfl
+    IsScheduleFeasible bp soc0 P ↔ IsPowerFeasible bp P ∧ IsSocFeasible bp soc0 P := by rfl
 
 /-- Under `0 ≤ soc0 ≤ 100` and `IsSocFeasible`, every node `k : Fin (T + 1)` (including `0`)
 satisfies `0 ≤ SOC_k ≤ 100`. -/
@@ -401,12 +401,12 @@ def feasibleScheduleSet (bp : BatteryParams) (soc0 : ℝ) (T : ℕ) : Set (Fin T
   {P : Fin T → ℝ | IsScheduleFeasible bp soc0 P}
 
 lemma mem_feasibleScheduleSet_iff (bp : BatteryParams) (soc0 : ℝ) (T : ℕ) (P : Fin T → ℝ) :
-    P ∈ feasibleScheduleSet bp soc0 T ↔ IsScheduleFeasible bp soc0 P := Iff.rfl
+    P ∈ feasibleScheduleSet bp soc0 T ↔ IsScheduleFeasible bp soc0 P := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_feasibleScheduleSet (bp : BatteryParams) (soc0 : ℝ) (T : ℕ) (P : Fin T → ℝ) :
     P ∈ feasibleScheduleSet bp soc0 T ↔ IsPowerFeasible bp P ∧ IsSocFeasible bp soc0 P :=
-  Iff.rfl
+  by rfl
 
 /-- `feasibleScheduleSet` is nonempty whenever `0 ≤ bp.pMax` and `0 ≤ soc0 ≤ 100`. -/
 theorem feasibleScheduleSet_nonempty {bp : BatteryParams} (hp : 0 ≤ bp.pMax) {soc0 : ℝ}
@@ -481,17 +481,18 @@ noncomputable def stepDeg1C (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 : �
 lemma stepDeg1C_def (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 : ℝ) {T : ℕ}
     (P : Fin T → ℝ) (t : Fin T) :
     stepDeg1C bp δ1C soc0 P t =
-      |δ1C (socTrajectory bp soc0 P t.succ) - δ1C (socTrajectory bp soc0 P t.castSucc)| := rfl
+      |δ1C (socTrajectory bp soc0 P t.succ) - δ1C (socTrajectory bp soc0 P t.castSucc)| := by rfl
 
 lemma stepDeg1C_nonneg (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 : ℝ) {T : ℕ}
-    (P : Fin T → ℝ) (t : Fin T) : 0 ≤ stepDeg1C bp δ1C soc0 P t :=
-  abs_nonneg _
+    (P : Fin T → ℝ) (t : Fin T) : 0 ≤ stepDeg1C bp δ1C soc0 P t := by
+  rw [stepDeg1C_def bp]
+  exact abs_nonneg _
 
 /-- At zero power, `stepDeg1C` vanishes unconditionally for every cumulative profile `δ1C`. -/
 @[simp, grind =]
 theorem stepDeg1C_zero_schedule (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 : ℝ) {T : ℕ}
     (t : Fin T) : stepDeg1C bp δ1C soc0 (0 : Fin T → ℝ) t = 0 := by
-  simp [stepDeg1C_def]
+  simp [stepDeg1C_def bp]
 
 /-- Continuity of `P ↦ stepDeg1C bp δ1C soc0 P t` whenever `δ1C` is continuous. -/
 theorem continuous_stepDeg1C (bp : BatteryParams) {δ1C : ℝ → ℝ} (hδ : Continuous δ1C)
@@ -590,7 +591,7 @@ theorem strictConvex_increment_lt_of_lt {δ1C : ℝ → ℝ} {s : Set ℝ}
 `δ(s) = exp (s / 100) - 1`, vanishing at `0` and satisfying higher degradation at high SOC. -/
 noncomputable def benchmarkCumDeg1C (s : ℝ) : ℝ := Real.exp (s / 100) - 1
 
-lemma benchmarkCumDeg1C_def (s : ℝ) : benchmarkCumDeg1C s = Real.exp (s / 100) - 1 := rfl
+lemma benchmarkCumDeg1C_def (s : ℝ) : benchmarkCumDeg1C s = Real.exp (s / 100) - 1 := by rfl
 
 @[simp, grind =]
 lemma benchmarkCumDeg1C_zero : benchmarkCumDeg1C 0 = 0 := by
@@ -643,15 +644,15 @@ noncomputable def currentRate (bp : BatteryParams) (p : ℝ) : ℝ :=
   |p| / (bp.vNom * bp.iOneC)
 
 lemma currentRate_def (bp : BatteryParams) (p : ℝ) :
-    currentRate bp p = |p| / (bp.vNom * bp.iOneC) := rfl
+    currentRate bp p = |p| / (bp.vNom * bp.iOneC) := by rfl
 
 @[simp, grind =]
 lemma currentRate_zero (bp : BatteryParams) : currentRate bp 0 = 0 := by
-  simp [currentRate_def]
+  simp [currentRate_def bp]
 
 @[simp, grind =]
 lemma currentRate_neg (bp : BatteryParams) (p : ℝ) : currentRate bp (-p) = currentRate bp p := by
-  simp [currentRate_def, abs_neg]
+  simp [currentRate_def bp, abs_neg]
 
 lemma currentRate_nonneg {bp : BatteryParams} (hbp : IsPhysicalBatteryParams bp) (p : ℝ) :
     0 ≤ currentRate bp p := by
@@ -688,7 +689,7 @@ lemma currentRate_lt_one_of_sonyUS18650V3 {p : ℝ} (hp : |p| ≤ sonyUS18650V3P
 noncomputable def psiDisplayedFormula2 (i : ℝ) : ℝ := 1 + (2956 / 10000 : ℝ) * i
 
 lemma psiDisplayedFormula2_def (i : ℝ) :
-    psiDisplayedFormula2 i = 1 + (2956 / 10000 : ℝ) * i := rfl
+    psiDisplayedFormula2 i = 1 + (2956 / 10000 : ℝ) * i := by rfl
 
 /-- The literal guard `1 ≤ i ∧ i ≤ 0` on the second branch of the displayed formula is empty. -/
 theorem psiDisplayedBranch2_empty : ∀ i : ℝ, ¬ (1 ≤ i ∧ i ≤ 0) := by
@@ -712,7 +713,7 @@ noncomputable def psiScaling (i : ℝ) : ℝ :=
   if i ≤ 1 then max 0 i else 1 + (2956 / 10000 : ℝ) * (i - 1)
 
 lemma psiScaling_def (i : ℝ) :
-    psiScaling i = if i ≤ 1 then max 0 i else 1 + (2956 / 10000 : ℝ) * (i - 1) := rfl
+    psiScaling i = if i ≤ 1 then max 0 i else 1 + (2956 / 10000 : ℝ) * (i - 1) := by rfl
 
 lemma psiScaling_eq_if_three (i : ℝ) :
     psiScaling i =
@@ -854,7 +855,7 @@ lemma stepDegradation_def (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 : ℝ)
     (P : Fin T → ℝ) (t : Fin T) :
     stepDegradation bp δ1C soc0 P t =
       ((stepDeg1C bp δ1C soc0 P t + psiScaling (currentRate bp (P t))) / 2) ^ 2 -
-        ((stepDeg1C bp δ1C soc0 P t - psiScaling (currentRate bp (P t))) / 2) ^ 2 := rfl
+        ((stepDeg1C bp δ1C soc0 P t - psiScaling (currentRate bp (P t))) / 2) ^ 2 := by rfl
 
 /-- Polarization identity reducing the quarter-square formula to `d_t^{1C} * ψ_t`. -/
 @[simp, grind =]
@@ -862,7 +863,7 @@ theorem stepDegradation_eq_mul (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 :
     (P : Fin T → ℝ) (t : Fin T) :
     stepDegradation bp δ1C soc0 P t =
       stepDeg1C bp δ1C soc0 P t * psiScaling (currentRate bp (P t)) := by
-  rw [stepDegradation_def]
+  rw [stepDegradation_def bp]
   ring
 
 /-- Total degradation `D = ∑ t, d_t` over the finite horizon `T`. -/
@@ -872,7 +873,7 @@ noncomputable def totalDegradation (bp : BatteryParams) (δ1C : ℝ → ℝ) (so
 
 lemma totalDegradation_def (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 : ℝ) {T : ℕ}
     (P : Fin T → ℝ) :
-    totalDegradation bp δ1C soc0 P = ∑ t : Fin T, stepDegradation bp δ1C soc0 P t := rfl
+    totalDegradation bp δ1C soc0 P = ∑ t : Fin T, stepDegradation bp δ1C soc0 P t := by rfl
 
 /-- Step degradation is unconditionally nonnegative. -/
 theorem stepDegradation_nonneg (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 : ℝ) {T : ℕ}
@@ -890,13 +891,14 @@ theorem totalDegradation_nonneg (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 
 @[grind =]
 theorem stepDegradation_zero_schedule (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 : ℝ) {T : ℕ}
     (t : Fin T) : stepDegradation bp δ1C soc0 (0 : Fin T → ℝ) t = 0 := by
-  simp [stepDegradation_eq_mul]
+  rw [stepDegradation_eq_mul bp]
+  simp
 
 /-- Total degradation vanishes under the zero power schedule. -/
 @[simp, grind =]
 theorem totalDegradation_zero_schedule (bp : BatteryParams) (δ1C : ℝ → ℝ) (soc0 : ℝ)
     (T : ℕ) : totalDegradation bp δ1C soc0 (0 : Fin T → ℝ) = 0 := by
-  simp [totalDegradation_def]
+  simp [totalDegradation_def bp]
 
 /-- Characterization of zero step degradation on a strictly monotone region of `δ1C`. -/
 theorem stepDegradation_eq_zero_iff {bp : BatteryParams} (hbp : IsPhysicalBatteryParams bp)

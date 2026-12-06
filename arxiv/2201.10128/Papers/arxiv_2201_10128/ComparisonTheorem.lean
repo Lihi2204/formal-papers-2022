@@ -10,11 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Support
 public import Papers.arxiv_2201_10128.GinibreWells
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Topology.Order.Compact
 
 /-!
@@ -46,32 +48,31 @@ and the three-point spin-$1$ family example.
 
 ## Source correspondence
 
-- `main.tex`, Section 1 (`\eqref{1.1}`–`\eqref{1.4}`),
-  Section 2 (Corollary `\ref{C2.6}`, `\eqref{2.6}`, `\eqref{2.11}`), and Section 3 (,
-  `\eqref{3.1}`–`\eqref{3.15}`):
-  - Corollary `\ref{C2.6}`: `spinMonomial`, `ferromagneticNegH`, `IsingDominates`,
+- `main.tex`, Section 1 (`(1.1)`–`(1.4)`),
+  Section 2 (Corollary `2.6`, `(2.6)`, `(2.11)`), and Section 3 (`(3.1)`–`(3.15)`):
+  - Corollary `2.6`: `spinMonomial`, `ferromagneticNegH`, `IsingDominates`,
     `integral_gibbs_le_of_wellsDominates_pi`, `spinMonomial_gibbs_nonneg`,
     `integral_spinMonomial_gibbs_le_of_wellsDominatesReal`, `isingDominates_of_wellsDominatesReal`.
-  - `\eqref{3.1}`: `scaleMeasure`, `bernoulliMeasure`.
-  - Lemma `\ref{L3.2}` (`\eqref{3.4}`): `integral_mul_ge_of_sign_change_mono`.
-  - Theorem `\ref{T3.1}` (`\eqref{3.2}`, `\eqref{3.3}`, `\eqref{3.12}`): `wellsUpperThreshold`,
+  - `(3.1)`: `scaleMeasure`, `bernoulliMeasure`.
+  - Lemma `3.2` (`(3.4)`): `integral_mul_ge_of_sign_change_mono`.
+  - Theorem `3.1` (`(3.2)`, `(3.3)`, `(3.12)`): `wellsUpperThreshold`,
     `wellsLowerThreshold`, `IsCanonicalLowerBound`, `wellsUpperThreshold_pos`,
     `wellsDominatesReal_bernoulliMeasure_right_iff`, `wellsLowerThreshold_pos`,
     `wellsDominatesReal_bernoulliMeasure_left_iff`, `wellsLowerThreshold_sq_le_second_moment`,
     `wells_comparison_theorem`.
-  - Example `\ref{E3.3}` (`\eqref{3.13}`–`\eqref{3.15}`): `threePointMeasure`,
+  - Example `3.3` (`(3.13)`–`(3.15)`): `threePointMeasure`,
     `wellsLowerThreshold_threePointMeasure`,
     `not_isCanonicalLowerBound_threePointMeasure_two_thirds`.
 
 ## Formalization Notes
 
-- In Example `\ref{E3.3}` (`arXiv:2201.10128v1`, eq. `\eqref{3.15}`), the formula
+- In Example `3.3` (`arXiv:2201.10128v1`, eq. `(3.15)`), the formula
   $T_-(\lambda) = \sqrt{1/2}$ is stated for $\lambda \ge 1/2$ across $0 \le \lambda \le 1$, whereas
   at the endpoint $\lambda = 1$ the measure reduces to the two-point Bernoulli measure $b_1$
   with $T_-(1) = 1 \ne \sqrt{1/2}$ (see `wellsLowerThreshold_threePointMeasure_one`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -106,14 +107,18 @@ def spinMonomial {ι : Type*} (A : Finset ι) (σ : ι → ℝ) : ℝ :=
 
 /-- Definitional unfolding of `spinMonomial`. -/
 theorem spinMonomial_def {ι : Type*} (A : Finset ι) (σ : ι → ℝ) :
-    spinMonomial A σ = ∏ j ∈ A, σ j :=
-  rfl
+    spinMonomial A σ = ∏ j ∈ A, σ j := by rfl
 
 /-- Ferromagnetic Ising negative Hamiltonian
 $-H(\sigma) = \sum_{A \subseteq \Lambda} J(A) \sigma^A$. -/
 def ferromagneticNegH {ι : Type*} [Fintype ι]
     (J : Finset ι → ℝ) (σ : ι → ℝ) : ℝ :=
   ∑ A : Finset ι, J A * spinMonomial A σ
+
+/-- Definitional unfolding of `ferromagneticNegH`. -/
+theorem ferromagneticNegH_def {ι : Type*} [Fintype ι]
+    (J : Finset ι → ℝ) (σ : ι → ℝ) :
+    ferromagneticNegH J σ = ∑ A : Finset ι, J A * spinMonomial A σ := by rfl
 
 /-- Probability measure `ν` on `ℝ` Ising dominates `μ` if for every finite lattice `ι`, every
 non-negative coupling `J : Finset ι → ℝ`, and every subset `B : Finset ι`, the Gibbs expectation of
@@ -134,15 +139,15 @@ theorem isingDominates_def {μ ν : Measure ℝ} :
           ∫ σ, spinMonomial B σ
             ∂(gibbsMeasure (Measure.pi fun _ : ι ↦ μ) (ferromagneticNegH J)) ≤
           ∫ σ, spinMonomial B σ
-            ∂(gibbsMeasure (Measure.pi fun _ : ι ↦ ν) (ferromagneticNegH J)) :=
-  Iff.rfl
+            ∂(gibbsMeasure (Measure.pi fun _ : ι ↦ ν) (ferromagneticNegH J)) := by rfl
 
 private lemma spinMonomial_mem_cone {ι : Type*} (B : Finset ι) :
     spinMonomial B ∈ ginibreCone (piLiftFamily (fun _ : ι ↦ ({id} : Set (ℝ → ℝ)))) := by
   unfold spinMonomial
   have hpi : (fun σ : ι → ℝ ↦ ∏ j ∈ B, σ j) = ∏ j ∈ B, fun σ : ι → ℝ ↦ σ j := by ext σ; simp
   rw [hpi]
-  exact prod_mem_ginibreCone B fun j _ ↦ subset_ginibreCone _ ⟨j, id, Set.mem_singleton id, rfl⟩
+  exact prod_mem_ginibreCone B fun j _ ↦
+    subset_ginibreCone _ (by rw [piLiftFamily_def]; exact ⟨j, id, Set.mem_singleton id, rfl⟩)
 
 private lemma ferromagneticNegH_mem_cone {ι : Type*} [Fintype ι]
     {J : Finset ι → ℝ} (hJ : ∀ A, 0 ≤ J A) :
@@ -210,6 +215,7 @@ theorem integral_spinMonomial_gibbs_le_of_wellsDominatesReal {ι : Type*} [Finty
     (J : Finset ι → ℝ) (hJ : ∀ A, 0 ≤ J A) (B : Finset ι) :
     ∫ σ, spinMonomial B σ ∂(gibbsMeasure (Measure.pi fun _ : ι ↦ μ) (ferromagneticNegH J)) ≤
       ∫ σ, spinMonomial B σ ∂(gibbsMeasure (Measure.pi fun _ : ι ↦ ν) (ferromagneticNegH J)) := by
+  rw [wellsDominatesReal_def] at hW
   have := hW.isProbabilityMeasure_left
   have := hW.isProbabilityMeasure_right
   have hW_cone := wellsDominates_ginibreCone (wellsDominates_pi fun _ : ι ↦ hW)
@@ -245,7 +251,7 @@ def scaleMeasure (μ : Measure ℝ) (s : ℝ) : Measure ℝ :=
 
 /-- Definitional unfolding of `scaleMeasure`. -/
 theorem scaleMeasure_def (μ : Measure ℝ) (s : ℝ) :
-    scaleMeasure μ s = Measure.map (fun x : ℝ ↦ s * x) μ :=
+    scaleMeasure μ s = Measure.map (fun x : ℝ ↦ s * x) μ := by
   rfl
 
 /-- Evaluation of `scaleMeasure μ s` on a measurable set `A`. -/
@@ -274,6 +280,7 @@ instance isProbabilityMeasure_scaleMeasure (μ : Measure ℝ) [IsProbabilityMeas
 /-- Scaling preserves evenness of a measure on `ℝ`. -/
 theorem isEvenMeasure_scaleMeasure {μ : Measure ℝ} (hμ : IsEvenMeasure μ) (s : ℝ) :
     IsEvenMeasure (scaleMeasure μ s) := by
+  rw [isEvenMeasure_def] at hμ
   rw [isEvenMeasure_def, scaleMeasure_def, Measure.map_map measurable_neg (measurable_const_mul s)]
   have hcomm : ((Neg.neg : ℝ → ℝ) ∘ fun x : ℝ ↦ s * x) = (fun x : ℝ ↦ s * x) ∘ Neg.neg := by
     ext x; simp
@@ -299,6 +306,7 @@ theorem scaleMeasure_support_subset {μ : Measure ℝ} {R s : ℝ} (hs : 0 ≤ s
 /-- Scaling preserves finiteness of all polynomial moments on `{id}`. -/
 theorem hasFiniteMoments_scaleMeasure {μ : Measure ℝ} (hμ : HasFiniteMoments μ {id}) (s : ℝ) :
     HasFiniteMoments (scaleMeasure μ s) {id} := by
+  rw [hasFiniteMoments_def]
   rintro f hf
   rw [Set.mem_singleton_iff.mp hf]
   refine ⟨aestronglyMeasurable_id, fun m ↦ ?_⟩
@@ -347,7 +355,7 @@ def bernoulliMeasure (S : ℝ) : Measure ℝ :=
 /-- Definitional unfolding of `bernoulliMeasure`. -/
 theorem bernoulliMeasure_def (S : ℝ) :
     bernoulliMeasure S =
-      (1 / 2 : ℝ≥0∞) • Measure.dirac S + (1 / 2 : ℝ≥0∞) • Measure.dirac (-S) :=
+      (1 / 2 : ℝ≥0∞) • Measure.dirac S + (1 / 2 : ℝ≥0∞) • Measure.dirac (-S) := by
   rfl
 
 /-- `bernoulliMeasure S` is a probability measure for every `S : ℝ`. -/
@@ -378,7 +386,7 @@ theorem bernoulliMeasure_support_subset {S : ℝ} (hS : 0 ≤ S) :
 /-- `bernoulliMeasure S` has finite moments of all orders. -/
 theorem hasFiniteMoments_bernoulliMeasure (S : ℝ) :
     HasFiniteMoments (bernoulliMeasure S) {id} := by
-  rintro f hf
+  rw [hasFiniteMoments_def]; rintro f hf
   rw [Set.mem_singleton_iff.mp hf]
   refine ⟨aestronglyMeasurable_id, fun m ↦ ?_⟩
   rw [bernoulliMeasure_def]
@@ -447,8 +455,7 @@ def wellsUpperThreshold (μ : Measure ℝ) : ℝ :=
 
 /-- Definitional unfolding of `wellsUpperThreshold`. -/
 theorem wellsUpperThreshold_def (μ : Measure ℝ) :
-    wellsUpperThreshold μ = sSup μ.support :=
-  rfl
+    wellsUpperThreshold μ = sSup μ.support := by rfl
 
 /-- Lower Wells threshold
 $T_-(\mu) = \sup \{S \ge 0 \mid \forall k \in \mathbb{N},\;
@@ -459,8 +466,7 @@ def wellsLowerThreshold (μ : Measure ℝ) : ℝ :=
 /-- Definitional unfolding of `wellsLowerThreshold`. -/
 theorem wellsLowerThreshold_def (μ : Measure ℝ) :
     wellsLowerThreshold μ =
-      sSup {S : ℝ | 0 ≤ S ∧ ∀ k : ℕ, 0 ≤ ∫ x, (x ^ 2 - S ^ 2) ^ (2 * k + 1) ∂μ} :=
-  rfl
+      sSup {S : ℝ | 0 ≤ S ∧ ∀ k : ℕ, 0 ≤ ∫ x, (x ^ 2 - S ^ 2) ^ (2 * k + 1) ∂μ} := by rfl
 
 /-- A real probability measure `μ` has a canonical Wells lower bound if
 $T_-(\mu)^2 = \int x^2 \, d\mu(x)$. -/
@@ -469,13 +475,12 @@ def IsCanonicalLowerBound (μ : Measure ℝ) : Prop :=
 
 /-- Definitional unfolding of `IsCanonicalLowerBound`. -/
 theorem isCanonicalLowerBound_def (μ : Measure ℝ) :
-    IsCanonicalLowerBound μ ↔ (wellsLowerThreshold μ) ^ 2 = ∫ x, x ^ 2 ∂μ :=
-  Iff.rfl
+    IsCanonicalLowerBound μ ↔ (wellsLowerThreshold μ) ^ 2 = ∫ x, x ^ 2 ∂μ := by rfl
 
 private lemma hasFiniteMoments_of_compact_support {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {R : ℝ} (hμR : μ (Set.Icc (-R) R)ᶜ = 0) :
     HasFiniteMoments μ {id} := by
-  rintro f hf
+  rw [hasFiniteMoments_def]; rintro f hf
   rw [Set.mem_singleton_iff.mp hf]
   let R₀ := max R 0
   refine ⟨aestronglyMeasurable_id, fun m ↦ ?_⟩
@@ -551,7 +556,7 @@ private lemma exists_pos_measure_Ici_of_ne_dirac_zero {μ : Measure ℝ} [IsProb
     · exact h1
     · have hmap : μ (⋃ n : ℕ, Set.Iic (-(1 / ((n : ℝ) + 1)))) =
           μ (⋃ n : ℕ, Set.Ici (1 / ((n : ℝ) + 1))) := by
-        conv_lhs => rw [← hμ_even]
+        conv_lhs => rw [← isEvenMeasure_def.mp hμ_even]
         rw [Measure.map_apply measurable_neg (MeasurableSet.iUnion fun _ ↦ measurableSet_Iic)]
         congr 1; ext x; simp
       rwa [hmap] at h2
@@ -603,7 +608,7 @@ theorem wellsUpperThreshold_pos_and_support {μ : Measure ℝ} [IsProbabilityMea
       exact ⟨Neg.neg ⁻¹' G, hV, Set.Subset.rfl⟩
     rcases hx hV_small with ⟨u, hu_sub, hu_pos⟩
     have hmap : μ (Neg.neg ⁻¹' G) = μ G := by
-      conv_rhs => rw [← hμ_even]
+      conv_rhs => rw [← isEvenMeasure_def.mp hμ_even]
       exact (Measure.map_apply measurable_neg hGopen.measurableSet).symm
     refine ⟨G, hWU hGW, lt_of_lt_of_le hu_pos ?_⟩
     rw [← hmap]
@@ -659,7 +664,8 @@ theorem wellsDominatesReal_bernoulliMeasure_right_iff {μ : Measure ℝ} [IsProb
       ENNReal.toReal_pos (ne_of_gt hIoi_pos) (measure_ne_top μ _)
     have hbound : ∀ N : ℕ, μ.real (Set.Ioi r) * r ^ (2 * N) ≤ S ^ (2 * N) := by
       intro N
-      have hmom_le := integral_le_of_wellsDominates_cone hW (pow_mem_ginibreCone (2 * N))
+      have hmom_le := integral_le_of_wellsDominates_cone
+        (wellsDominatesReal_def.mp hW) (pow_mem_ginibreCone (2 * N))
       have hS_mom : ∫ x, x ^ (2 * N) ∂(bernoulliMeasure S) = S ^ (2 * N) := by
         rw [integral_bernoulliMeasure]
         have hev : (-S) ^ (2 * N) = S ^ (2 * N) := Even.neg_pow ⟨N, two_mul N⟩ S
@@ -873,7 +879,8 @@ theorem wellsDominatesReal_bernoulliMeasure_left_iff {μ : Measure ℝ} [IsProba
         rw [hcompl_eq]
         exact setIntegral_union hdisj measurableSet_Iio hh_int.integrableOn hh_int.integrableOn
       have h_neg_int : ∫ y in Set.Iio 0, h y ∂μ = ∫ y in Set.Ioi 0, h y ∂μ := by
-        have hmp : MeasurePreserving (Neg.neg : ℝ → ℝ) μ μ := ⟨measurable_neg, hμ_even⟩
+        have hmp : MeasurePreserving (Neg.neg : ℝ → ℝ) μ μ :=
+          ⟨measurable_neg, isEvenMeasure_def.mp hμ_even⟩
         have hpre : (Neg.neg : ℝ → ℝ) ⁻¹' Set.Ioi 0 = Set.Iio 0 := by ext y; simp
         rw [← hmp.setIntegral_preimage_emb (Homeomorph.neg ℝ).measurableEmbedding h (Set.Ioi 0),
           hpre]
@@ -1073,7 +1080,7 @@ theorem wellsLowerThreshold_pos {μ : Measure ℝ} [IsProbabilityMeasure μ]
       have hdisj : Disjoint (Set.Ici a) (Set.Iic (-a)) :=
         Set.disjoint_left.mpr fun x h1 h2 ↦ by linarith [Set.mem_Ici.mp h1, Set.mem_Iic.mp h2]
       have hneg_eq : μ (Set.Iic (-a)) = μ (Set.Ici a) := by
-        conv_lhs => rw [← hμ_even]
+        conv_lhs => rw [← isEvenMeasure_def.mp hμ_even]
         rw [Measure.map_apply measurable_neg measurableSet_Iic]
         congr 1; ext x; simp
       rw [hS₃_eq, measureReal_union hdisj measurableSet_Iic]
@@ -1280,6 +1287,13 @@ def threePointMeasure (lam : ℝ) : Measure ℝ :=
     ENNReal.ofReal (lam / 2) • Measure.dirac (-1) +
     ENNReal.ofReal (1 - lam) • Measure.dirac 0
 
+/-- Definitional unfolding of `threePointMeasure`. -/
+theorem threePointMeasure_def (lam : ℝ) :
+    threePointMeasure lam =
+      ENNReal.ofReal (lam / 2) • Measure.dirac 1 +
+        ENNReal.ofReal (lam / 2) • Measure.dirac (-1) +
+        ENNReal.ofReal (1 - lam) • Measure.dirac 0 := by rfl
+
 /-- Expectation under `threePointMeasure lam` for `0 ≤ lam ≤ 1`. -/
 theorem integral_threePointMeasure {lam : ℝ} (h0 : 0 ≤ lam) (h1 : lam ≤ 1) (f : ℝ → ℝ) :
     ∫ x, f x ∂(threePointMeasure lam) = (lam / 2) * (f 1 + f (-1)) + (1 - lam) * f 0 := by
@@ -1449,9 +1463,9 @@ theorem wellsLowerThreshold_threePointMeasure_one :
     simp [bernoulliMeasure_def] at h1
   have hle1 : (1 : ℝ) ≤ wellsLowerThreshold (bernoulliMeasure 1) :=
     (wellsDominatesReal_bernoulliMeasure_left_iff_le hev hsupp hne0 zero_le_one).mp
-      (isGinibreSystem_iff_wellsDominates_self.mp
+      (wellsDominatesReal_def.mpr (isGinibreSystem_iff_wellsDominates_self.mp
         (isGinibreSystem_of_even hev fun m ↦
-          (hasFiniteMoments_bernoulliMeasure 1).integrable_abs_pow (Set.mem_singleton id) m))
+          (hasFiniteMoments_bernoulliMeasure 1).integrable_abs_pow (Set.mem_singleton id) m)))
   have hsq := wellsLowerThreshold_sq_le_second_moment hev hsupp hne0
   rw [integral_bernoulliMeasure] at hsq
   norm_num at hsq

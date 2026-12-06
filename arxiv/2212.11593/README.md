@@ -17,11 +17,10 @@ Theorem 4.1(d).
   https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of
   CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2212_11593.lean` and
-  `Papers/arxiv_2212_11593/*.lean`) and this `README.md` (`## Formalization Notes`) constitute an
-  AI-generated formal mathematical adaptation of the source preprint `arXiv:2212.11593v1`,
-  including formal proofs of Sections 2–4 and explicit counterexamples and sharp repairs for two
-  statement discrepancies in Section 4.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2212_11593/*.lean`) and
+  this `README.md` (`## Formalization Notes`) constitute an AI-generated formal mathematical
+  adaptation of the source preprint `arXiv:2212.11593v1`, including formal proofs of Sections 2–4
+  and explicit counterexamples and sharp repairs for two statement discrepancies in Section 4.
 - **Non-Endorsement Notice**: Nothing in this repository or formalization constitutes or implies
   permission or endorsement by or affiliation with Liqun Qi or any copyright holder.
 
@@ -38,12 +37,14 @@ using standard Hamilton multiplication on `ℍ[ℝ]`), index $q_3^2$ in the unit
 ($z_i = M(\hat a^{(i)}\hat q(\hat q\hat b^{(i)})^{-1})$) for Example 1 (Eqs. (17) and (19)–(20),
 where Eq. (19) at `main.tex:301` misprints $\hat p$ for $\hat q$), the Theorem 2.4
 non-exceptional pose condition `stdUnit (p i) ≠ negOneUnitary` in Example 3
-(`Papers.arxiv_2212_11593.udqOp_motionOp_poses`, `main.tex:343`), and $r \in \mathbb{V}$ (rather
-than $\mathbb{M}$) in Section 4 (`main.tex:361`). For the two statement discrepancies in Section 4
-(Theorem 4.1(c) on non-collinear inverse motions and Theorem 4.1(d) on double rotations for
-$\pi < \theta < 2\pi$), the formalization provides compiling standard-Lean-axioms refutations,
-concrete counterexamples, non-vacuity witnesses, and sharp repaired theorems (detailed under
-`## Refuted Key Results` and `## Formalization Notes` below).
+(`Papers.arxiv_2212_11593.udqOp_motionOp_poses`,
+`Papers.arxiv_2212_11593.slamObjective_eq_zero_of_consistent_poses`, and
+`Papers.arxiv_2212_11593.isMinOn_univ_slamObjective_of_consistent_poses`, `main.tex:343`), and
+$r \in \mathbb{V}$ (rather than $\mathbb{M}$) in Section 4 (`main.tex:361`). For the two statement
+discrepancies in Section 4 (Theorem 4.1(c) on non-collinear inverse motions and Theorem 4.1(d) on
+double rotations for $\pi < \theta < 2\pi$), the formalization provides compiling
+standard-Lean-axioms refutations, concrete counterexamples, non-vacuity witnesses, and sharp
+repaired theorems (detailed under `## Refuted Key Results` and `## Formalization Notes` below).
 
 ## Refuted Key Results
 
@@ -171,7 +172,6 @@ Mathlib and shared quaternion / digraph carriers:
 
 | Paper Section (`arXiv:2212.11593v1`) | Lean Module | Principal Declarations (`namespace Papers.arxiv_2212_11593`) |
 | :--- | :--- | :--- |
-| Umbrella export | [`Papers/arxiv_2212_11593.lean`](Papers/arxiv_2212_11593/) | Re-exports all seven paper modules |
 | Section 2 (core definitions) | [`Papers/arxiv_2212_11593/Defs.lean`](Papers/arxiv_2212_11593/Defs.lean) | `quatInner`, `negOneUnitary`, `uqOpRaw`, `uqOp`, `rotOp`, `basicRotationSet`, `mkDualQuat`, `stdPart`, `dualPart`, `dualQuatMagnitude`, `negOneUnitaryDual`, `Motion`, `dualQuatOp`, `udqOpRaw`, `udqOp`, `stdUnit`, `transQuatOp`, `transOp`, `motionOp` |
 | Section 2 (lines 113–163): Unit quaternions, Propositions 2.1–2.2, and Remark | [`Papers/arxiv_2212_11593/UnitQuaternion.lean`](Papers/arxiv_2212_11593/UnitQuaternion.lean) | `norm_quaternion_eq`, `inv_quaternion_eq`, `quatInner_comm`, `quatInner_eq_zero_iff`, `mem_unitary_iff_norm_eq_one`, `inv_coe_unitary`, `uqOp_rotOp`, `rotOp_uqOp`, `uqOp_rotOp_and_rotOp_uqOp`, `basicRotationEquiv`, `uqOp_rotOp_negOneUnitary`, `uqOp_surjective`, `sq_coe_unitary_eq`, `sq_unitary_of_isPure` |
 | Section 2 (lines 177–253): Dual quaternions, Proposition 2.3, and Theorem 2.4 | [`Papers/arxiv_2212_11593/UnitDualQuaternion.lean`](Papers/arxiv_2212_11593/UnitDualQuaternion.lean) | `dualQuat_ext`, `mem_unitary_dualNumber_iff_norm_and_orthog`, `mem_unitary_dualNumber_iff_dualQuatMagnitude_eq_one`, `mem_unitary_dualNumber_iff_exists_isPure`, `motionOp_udqOp`, `udqOp_motionOp`, `udqOp_motionOp_ne_of_stdUnit_eq_negOne`, `udqOp_and_motionOp_bijection`, `motionUnitDualQuatEquiv`, `udqOp_surjective`, `screwMotionWitness_roundtrip`, `exists_nondegenerate_screw_motion` |
@@ -185,5 +185,11 @@ Mathlib and shared quaternion / digraph carriers:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake env .lake/build/bin/module-system Papers.arxiv_2212_11593
+lake exe module-system Papers.arxiv_2212_11593.Defs \
+  Papers.arxiv_2212_11593.UnitQuaternion \
+  Papers.arxiv_2212_11593.UnitDualQuaternion \
+  Papers.arxiv_2212_11593.MotionNorms \
+  Papers.arxiv_2212_11593.MotionOptimization \
+  Papers.arxiv_2212_11593.OperatorProperties \
+  Papers.arxiv_2212_11593.DoubleRotation
 ```

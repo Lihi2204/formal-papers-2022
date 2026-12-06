@@ -44,8 +44,8 @@ Formalization of Section 4.2.3 and Appendix D.3 of Devriendt & Lambiotte,
 ## Source correspondence
 
 `main_arXiv.tex`:
-- §4.2.3 (`\label{SSS 3: FR curvature}`, L405–425) & App. D.3 (`\label{A: correspondence with
-  Forman curvature}`, L852–860): `\eqref{eq: definition FR curvature}` (`weightedFormanRicci`),
+- §4.2.3 (`Resistance curvature and Forman-Ricci curvature`, L405–425) & App. D.3 (`Forman-Ricci
+  curvature`, L852–860): Equation (10) (`weightedFormanRicci`),
   Proposition 3 (repaired), Remark (`w_i = 1 / k_i`), and Summary two-sided inequality.
 
 ## Formalization Notes
@@ -66,7 +66,7 @@ namespace Papers.arxiv_2201_06385
 open ElectricalNetwork Filter Set
 open scoped BigOperators
 
-/-! ### 1. Weighted Forman–Ricci Curvature (`\eqref{eq: definition FR curvature}`) -/
+/-! ### 1. Weighted Forman–Ricci Curvature (Equation (10)) -/
 
 section WeightedFormanRicci
 
@@ -593,6 +593,8 @@ theorem exists_K4_curvature_comparison_witness :
     by rw [hκ01, hor01]; norm_num⟩
 
 end Witnesses
+
+attribute [nolint defsWithUnderscore] weightedFormanRicci
 
 end Papers.arxiv_2201_06385
 

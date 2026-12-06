@@ -39,16 +39,17 @@ off-diagonal blocks consist entirely of `1`s.
 
 ## Source correspondence
 
-- `circulant_block.tex` (`\label{sec:general_method}`,
-  `arXiv:2204.08942v2`):
-  - `\label{def:M_t,r}`: `Papers.arxiv_2204_08942.MemSpecialRectFamily`,
+- `circulant_block.tex` (Section 3.1, `circulant_block.tex:430-533`, `arXiv:2204.08942v2`):
+  - Definition 3.1 (`circulant_block.tex:433-441`):
+    `Papers.arxiv_2204_08942.MemSpecialRectFamily`,
     `Papers.arxiv_2204_08942.memSpecialRectFamily_def`,
     `Papers.arxiv_2204_08942.MemSpecialRectFamily.lt`,
     `Papers.arxiv_2204_08942.MemSpecialRectFamily.pos`,
     `Papers.arxiv_2204_08942.MemSpecialRectFamily.isZeroOne`,
     `Papers.arxiv_2204_08942.MemSpecialRectFamily.submatrix_equiv`,
     `Papers.arxiv_2204_08942.memSpecialRectFamily_submatrix_equiv`.
-  - `\label{thm:upper_M_t,r}`: `Papers.arxiv_2204_08942.blockOffDiagOnes`,
+  - Theorem 3.2 (`circulant_block.tex:459-494`):
+    `Papers.arxiv_2204_08942.blockOffDiagOnes`,
     `Papers.arxiv_2204_08942.zoComplement_blockDiagonal'`,
     `Papers.arxiv_2204_08942.zoComplement_blockOffDiagOnes`,
     `Papers.arxiv_2204_08942.binaryRank_blockOffDiagOnes_le`,
@@ -73,6 +74,7 @@ variable {R : Type*}
 
 /-- Membership of an `n × n` `{0, 1}`-matrix `M : Matrix (Fin n) (Fin n) R` in the special
 rectangle-partition family `\mathcal{M}_{t, r}` (`r < t`, `0 < n`). -/
+@[nolint defsWithUnderscore]
 def MemSpecialRectFamily [Zero R] [One R] {n : ℕ} (M : Matrix (Fin n) (Fin n) R)
     (t r : ℕ) : Prop :=
   r < t ∧ 0 < n ∧ M.IsZeroOne ∧
@@ -153,6 +155,7 @@ variable {R : Type*}
 
 /-- The square block matrix indexed by `Σ i, μ i` with diagonal blocks `B i` and `1`s in all
 off-diagonal blocks. -/
+@[nolint defsWithUnderscore]
 def blockOffDiagOnes {ι : Type*} {μ : ι → Type*} [DecidableEq ι] [One R]
     (B : ∀ i, Matrix (μ i) (μ i) R) : Matrix (Σ i, μ i) (Σ i, μ i) R :=
   Matrix.of fun ⟨i, u⟩ ⟨j, v⟩ ↦ if h : i = j then B i u (h ▸ v) else 1

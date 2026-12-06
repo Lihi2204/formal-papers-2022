@@ -484,6 +484,7 @@ theorem uqOp_ne_negOneUnitary_of_mem_basicRotationSet {r : EuclideanSpace ℝ (F
 
 /-- Explicit equivalence between non-exceptional unit quaternions
 `{q : unitary ℍ[ℝ] // q ≠ negOneUnitary}` and basic rotation vectors `basicRotationSet`. -/
+@[nolint defsWithUnderscore]
 noncomputable def basicRotationEquiv :
     {q : unitary ℍ[ℝ] // q ≠ negOneUnitary} ≃ basicRotationSet where
   toFun q := ⟨rotOp q.1, rotOp_mem_basicRotationSet q.1⟩

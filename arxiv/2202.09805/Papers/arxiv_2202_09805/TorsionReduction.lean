@@ -44,7 +44,7 @@ field `K` of characteristic zero (`2 ≤ p`), proven under standard Lean axioms.
   `rem:tree-remainder`, and `prop:tree-residues` (torsion case).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_09805
 
@@ -56,6 +56,7 @@ variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 
 /-- Partial sum `g_τ^{(n)}` in the torsion Mahler reduction (`prop:tree-residues`,
 torsion branch). -/
+@[expose]
 noncomputable def torsionTreeCertStep {p : ℕ}
     (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (f : RatFunc K) {τ : MahlerTree K p (by omega)} {γ : Kˣ} (hγ : γ ∈ mahlerCycle τ)
@@ -388,7 +389,7 @@ noncomputable def torsionTreeCert {p : ℕ}
     (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) : RatFunc K := by
   classical
-  exact if hcond : IsTorsionTree τ ∧ some τ ∈ mahlerSupp (by omega) f then
+  exact if hcond : IsTorsionTree τ ∧ some τ ∈ mahlerSupp (Nat.le_of_succ_le hp) f then
     let hγ := (nonempty_mahlerCycle_of_isTorsionTree hp hcond.1).some_mem
     torsionTreeCertStep sys hp f hγ (torsionMaxOrder hp f τ) (torsionHeight hp f τ)
   else 0
@@ -415,6 +416,7 @@ lemma torsionTreeCert_of_not_cond {p : ℕ}
 
 /-- The torsion Mahler remainder `\bar{f}_τ^{(h)} = f_τ + Δ(g_τ^{(h)})`
 (`rem:tree-remainder`, `eq:last-f-bar`). -/
+@[expose]
 noncomputable def torsionTreeRem {p : ℕ}
     (sys : CompatibleRootsOfUnity K p) (hp : 2 ≤ p)
     (f : RatFunc K) (τ : MahlerTree K p (by omega)) : RatFunc K :=
@@ -1113,5 +1115,8 @@ theorem isMahlerSummable_treeProj_iff_of_isTorsionTree {p : ℕ}
     exact ⟨0, map_zero _⟩
 
 end TorsionReductionAndSummability
+
+attribute [nolint defsWithUnderscore]
+  torsionTreeCertStep torsionTreeCert torsionTreeRem
 
 end Papers.arxiv_2202_09805

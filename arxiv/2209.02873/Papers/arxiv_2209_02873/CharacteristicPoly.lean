@@ -36,11 +36,11 @@ and leading-coefficient bounds, and explicit symbolic expansions of `D_N^1` for 
 
 * `revision_1.tex` (`arXiv:2209.02873v1`), Section 2.1 and Table 1:
   - Degree bound (line 309) -> `natDegree_compactCharD1_le`
-  - Table 1 (`\label{tab:eigen_test}`, `N = 4..8`) -> `compactPolyD1_four`..`compactPolyD1_eight`
+  - Table 1 (`N = 4..8`) -> `compactPolyD1_four`..`compactPolyD1_eight`
 
 ## Formalization Notes
 
-* In Table 1 (`\label{tab:eigen_test}`, lines 1030–1034), the printed expression for `D_7^1`
+* In Table 1 (lines 1030–1034), the printed expression for `D_7^1`
   duplicates `-A₁ B₃ B₄ B₅ B₆ C₂ + A₂ A₄ B₁ B₆ C₃ C₅` across lines 1031–1032 (listing 15 terms
   instead of `F_7 = 13`); `compactPolyD1_seven` proves the exact 13-term formula.
 -/
@@ -126,7 +126,7 @@ private lemma natDegree_compactPathWeight_le (p q r l m n : ℕ → ℝ) (j : �
       (fun k ↦ Polynomial.C (l k : ℂ) - Polynomial.X * Polynomial.C (p k : ℂ))
       j t).natDegree ≤ 1 := by
   cases t
-  · exact natDegree_lin_sub_le _ _
+  · rw [compactPathWeight_tagA]; exact natDegree_lin_sub_le _ _
   · rw [compactPathWeight_tagNegB, Polynomial.natDegree_neg]; exact natDegree_lin_sub_le _ _
   · rw [compactPathWeight_tagNegC, Polynomial.natDegree_neg]; exact natDegree_lin_sub_le _ _
 

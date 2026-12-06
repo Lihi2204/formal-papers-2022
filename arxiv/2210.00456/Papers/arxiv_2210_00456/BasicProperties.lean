@@ -69,24 +69,25 @@ under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2 (`Thm \ref{mitsch}`, `lines 213-231`): `mitschLE_refl`, `mitschLE_antisymm`,
+  - Section 2 (`Theorem 2.4`, `lines 213-231`): `mitschLE_refl`, `mitschLE_antisymm`,
     `mitschLE_trans`, `mitschLE_isPartialOrder`, `mitschPartialOrder`,
     `LinearEquiv.mitschLE_iff`.
-  - Section 2 (`Thm \ref{nlidenklikler}`, `lines 238-258`): `nlidenklikler_two`,
+  - Section 2 (`Theorem 2.5`, `lines 238-258`): `nlidenklikler_two`,
     `nlidenklikler_three`, `nlidenklikler_four`, `nlidenklikler_tfae`,
     `nlidenklikler_forall_tfae`.
-  - Section 2 (`Cor`, `lines 264-276`): `ring_nlidenklikler_two`, `ring_nlidenklikler_three`,
-    `ring_nlidenklikler_four`, `ring_nlidenklikler_tfae`, `ring_nlidenklikler_forall_tfae`.
-  - Section 2 (`Prop \ref{mitschann}`, `lines 280-293`): `leftAnnihilator_anti_of_mitschLE`,
+  - Section 2 (`Corollary 2.6`, `lines 264-276`): `ring_nlidenklikler_two`,
+    `ring_nlidenklikler_three`, `ring_nlidenklikler_four`, `ring_nlidenklikler_tfae`,
+    `ring_nlidenklikler_forall_tfae`.
+  - Section 2 (`Proposition 2.7`, `lines 280-293`): `leftAnnihilator_anti_of_mitschLE`,
     `rightAnnihilator_anti_of_mitschLE`, `mitschann`.
-  - Section 2 (`Example`, `lines 298-317`): `mitschannExM₁`, `mitschannExM₂`, `mitschannExA`,
+  - Section 2 (`Example 2.8`, `lines 298-317`): `mitschannExM₁`, `mitschannExM₂`, `mitschannExA`,
     `mitschannEx_inclusions`, `mitschannEx_not_mitschLE`, `exists_mitschann_converse_fails`.
-  - Section 2 (`Prop`, `lines 327-343`): `mitschLE_coe_of_isCompl`,
+  - Section 2 (`Proposition 2.9`, `lines 327-343`): `mitschLE_coe_of_isCompl`,
     `mitschLE_coe_of_isComplemented`, `mitschLE_subtype_of_isFullyInvariant`.
-  - Section 2 (`Prop`, `lines 350-369`): `mitschLE_quotient_mk`.
-  - Section 2 (`Cor`, `lines 371-374`): `ringMitschLE_map`, `rightSubmoduleOfTwoSidedIdeal`,
-    `isFullyInvariant_rightSubmodule_iff`, `isFullyInvariant_rightSubmoduleOfTwoSidedIdeal`,
-    `ringMitschLE_twoSidedQuotient_mk`.
+  - Section 2 (`Proposition 2.10`, `lines 350-369`): `mitschLE_quotient_mk`.
+  - Section 2 (`Corollary 2.11`, `lines 371-374`): `ringMitschLE_map`,
+    `rightSubmoduleOfTwoSidedIdeal`, `isFullyInvariant_rightSubmodule_iff`,
+    `isFullyInvariant_rightSubmoduleOfTwoSidedIdeal`, `ringMitschLE_twoSidedQuotient_mk`.
 
 ## Formalization notes
 

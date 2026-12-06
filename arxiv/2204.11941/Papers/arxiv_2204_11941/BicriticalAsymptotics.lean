@@ -533,6 +533,7 @@ theorem tendsto_sqrt_mul_cexp_neg_mul_besselI_complex (ν : ℂ) :
 
 /-- Extinction probability $E(t) = F_A(0, 0, t)$ at time $t$ in the bi-critical case
 $\alpha = 1 / 2$, $p = 1 / 2$ (Section 4.3). -/
+@[nolint defsWithUnderscore]
 def bicriticalExtinctionProb (P : StemCellParams) (t : ℝ) : ℂ :=
   bicriticalFA P 0 0 t
 

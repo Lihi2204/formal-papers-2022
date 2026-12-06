@@ -89,6 +89,7 @@ section WitnessDefinitions
 
 /-- The `2 × 2` complex witness matrix `Matrix.of ![![Complex.I, 10], ![10, 9 * Complex.I]]`,
 which has strictly positive-definite imaginary part and invertible indefinite real part. -/
+@[nolint defsWithUnderscore]
 def dissipativeWitnessLeft : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![Complex.I, 10], ![10, 9 * Complex.I]]
 
@@ -106,6 +107,7 @@ theorem dissipativeWitnessLeft_apply (i j : Fin 2) :
 
 /-- The `2 × 2` complex witness matrix `Matrix.of ![![9 * Complex.I, 10], ![10, Complex.I]]`,
 obtained from `dissipativeWitnessLeft` by swapping the diagonal entries. -/
+@[nolint defsWithUnderscore]
 def dissipativeWitnessRight : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![9 * Complex.I, 10], ![10, Complex.I]]
 

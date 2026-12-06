@@ -56,19 +56,18 @@ Lattices* (`arXiv:2212.05644v1`).
 
 ## Source correspondence
 
-* `fput_csf_arXiv.tex`, Section 2 (`\label{sec2}`, lines 94–106):
-  * `\eqref{Hamilt}`: `padDisp`, `bondStretch`, `fputPotential`, `fputNonlinearPotential`,
+* `fput_csf_arXiv.tex`, Section 2 (`lines 94–106`):
+  * Eq. (1): `padDisp`, `bondStretch`, `fputPotential`, `fputNonlinearPotential`,
     `fputHamiltonian`, `fputHamiltonian_const_of_isFputSol`.
-  * `\eqref{eqnmotions}`: `fputForce`, `fputNonlinearForce`, `hasFDerivAt_fputPotential`,
+  * Eq. (2): `fputForce`, `fputNonlinearForce`, `hasFDerivAt_fputPotential`,
     `neg_fderiv_fputPotential_single`, `IsFputSol`, `isFputSol_iff_second_order`.
 
 ## Formalization Notes
 
-None for the real-space model definitions and equations of motion (`\eqref{Hamilt}`–
-`\eqref{eqnmotions}`).
+None for the real-space model definitions and equations of motion (Eqs. (1)–(2)).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -86,12 +85,12 @@ def padDisp {N : ℕ} (x : Fin N → ℝ) (j : ℕ) : ℝ :=
 /-- Definitional unfolding of `padDisp`. -/
 theorem padDisp_def {N : ℕ} (x : Fin N → ℝ) :
     padDisp x = fun j ↦ if h : 1 ≤ j ∧ j ≤ N then x ⟨j - 1, by omega⟩ else 0 :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation formula for `padDisp`. -/
 theorem padDisp_apply {N : ℕ} (x : Fin N → ℝ) (j : ℕ) :
     padDisp x j = if h : 1 ≤ j ∧ j ≤ N then x ⟨j - 1, by omega⟩ else 0 :=
-  rfl
+  by rfl
 
 /-- Fixed left boundary condition `padDisp x 0 = 0`. -/
 @[simp, grind =]
@@ -137,13 +136,13 @@ def bondStretch {N : ℕ} (x : Fin N → ℝ) (j : Fin (N + 1)) : ℝ :=
 /-- Definitional unfolding of `bondStretch`. -/
 theorem bondStretch_def {N : ℕ} (x : Fin N → ℝ) :
     bondStretch x = fun j : Fin (N + 1) ↦ padDisp x (j.1 + 1) - padDisp x j.1 :=
-  rfl
+  by rfl
 
 /-- Component formula for `bondStretch`. -/
 @[simp, grind =]
 theorem bondStretch_apply {N : ℕ} (x : Fin N → ℝ) (j : Fin (N + 1)) :
     bondStretch x j = padDisp x (j.1 + 1) - padDisp x j.1 :=
-  rfl
+  by rfl
 
 /-- Additivity of `bondStretch` in the displacement vector. -/
 theorem bondStretch_add {N : ℕ} (x y : Fin N → ℝ) (j : Fin (N + 1)) :
@@ -170,7 +169,7 @@ theorem fputPotential_def {N : ℕ} (α : ℝ) :
     fputPotential (N := N) α = fun x ↦
       ∑ j : Fin (N + 1),
         ((1 / 2 : ℝ) * (bondStretch x j) ^ 2 + (α / 3) * (bondStretch x j) ^ 3) :=
-  rfl
+  by rfl
 
 /-- Evaluation formula for `fputPotential`. -/
 @[simp, grind =]
@@ -178,7 +177,7 @@ theorem fputPotential_apply {N : ℕ} (α : ℝ) (x : Fin N → ℝ) :
     fputPotential α x =
       ∑ j : Fin (N + 1),
         ((1 / 2 : ℝ) * (bondStretch x j) ^ 2 + (α / 3) * (bondStretch x j) ^ 3) :=
-  rfl
+  by rfl
 
 /-- Cubic nonlinear part of the FPUT-`α` potential energy:
 `(α / 3) * ∑ j, (x_{j + 1} - x_j)^3`. -/
@@ -189,13 +188,13 @@ noncomputable def fputNonlinearPotential {N : ℕ} (α : ℝ) (x : Fin N → ℝ
 theorem fputNonlinearPotential_def {N : ℕ} (α : ℝ) :
     fputNonlinearPotential (N := N) α =
       fun x ↦ (α / 3) * ∑ j : Fin (N + 1), (bondStretch x j) ^ 3 :=
-  rfl
+  by rfl
 
 /-- Evaluation formula for `fputNonlinearPotential`. -/
 @[simp, grind =]
 theorem fputNonlinearPotential_apply {N : ℕ} (α : ℝ) (x : Fin N → ℝ) :
     fputNonlinearPotential α x = (α / 3) * ∑ j : Fin (N + 1), (bondStretch x j) ^ 3 :=
-  rfl
+  by rfl
 
 /-- Total Hamiltonian `H(x, p) = (1 / 2) ∑ j, p_j^2 + V_α(x)` of the fixed-boundary FPUT-`α`
 lattice. -/
@@ -206,13 +205,13 @@ noncomputable def fputHamiltonian {N : ℕ} (α : ℝ) (x p : Fin N → ℝ) : �
 theorem fputHamiltonian_def {N : ℕ} (α : ℝ) :
     fputHamiltonian (N := N) α =
       fun x p ↦ (1 / 2 : ℝ) * (∑ j : Fin N, (p j) ^ 2) + fputPotential α x :=
-  rfl
+  by rfl
 
 /-- Evaluation formula for `fputHamiltonian`. -/
 @[simp, grind =]
 theorem fputHamiltonian_apply {N : ℕ} (α : ℝ) (x p : Fin N → ℝ) :
     fputHamiltonian α x p = (1 / 2 : ℝ) * (∑ j : Fin N, (p j) ^ 2) + fputPotential α x :=
-  rfl
+  by rfl
 
 /-- Net FPUT-`α` force acting on particle `j : Fin N`. -/
 def fputForce {N : ℕ} (α : ℝ) (x : Fin N → ℝ) (j : Fin N) : ℝ :=
@@ -224,7 +223,7 @@ theorem fputForce_def {N : ℕ} (α : ℝ) (x : Fin N → ℝ) :
     fputForce α x = fun j ↦
       (bondStretch x j.succ) + α * (bondStretch x j.succ) ^ 2 -
         (bondStretch x j.castSucc) - α * (bondStretch x j.castSucc) ^ 2 :=
-  rfl
+  by rfl
 
 /-- Component formula for `fputForce`. -/
 @[simp, grind =]
@@ -232,7 +231,7 @@ theorem fputForce_apply {N : ℕ} (α : ℝ) (x : Fin N → ℝ) (j : Fin N) :
     fputForce α x j =
       (bondStretch x j.succ) + α * (bondStretch x j.succ) ^ 2 -
         (bondStretch x j.castSucc) - α * (bondStretch x j.castSucc) ^ 2 :=
-  rfl
+  by rfl
 
 /-- Quadratic nonlinear force `α * ((x_{j + 1} - x_j)^2 - (x_j - x_{j - 1})^2)` acting on
 particle `j : Fin N`. -/
@@ -243,14 +242,14 @@ def fputNonlinearForce {N : ℕ} (α : ℝ) (x : Fin N → ℝ) (j : Fin N) : �
 theorem fputNonlinearForce_def {N : ℕ} (α : ℝ) (x : Fin N → ℝ) :
     fputNonlinearForce α x =
       fun j ↦ α * ((bondStretch x j.succ) ^ 2 - (bondStretch x j.castSucc) ^ 2) :=
-  rfl
+  by rfl
 
 /-- Component formula for `fputNonlinearForce`. -/
 @[simp, grind =]
 theorem fputNonlinearForce_apply {N : ℕ} (α : ℝ) (x : Fin N → ℝ) (j : Fin N) :
     fputNonlinearForce α x j =
       α * ((bondStretch x j.succ) ^ 2 - (bondStretch x j.castSucc) ^ 2) :=
-  rfl
+  by rfl
 
 /-! ### 2. Dirichlet Laplacian Quadratic Form and Gradient Structure -/
 
@@ -467,7 +466,7 @@ theorem isFputSol_def (N : ℕ) (α : ℝ) (x p : ℝ → Fin N → ℝ) :
     IsFputSol N α x p =
       ∀ t j, HasDerivAt (fun s ↦ x s j) (p t j) t ∧
         HasDerivAt (fun s ↦ p s j) (fputForce α (x t) j) t :=
-  rfl
+  by rfl
 
 /-- Equivalence characterization of `IsFputSol`. -/
 @[simp, grind =]

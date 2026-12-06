@@ -58,7 +58,7 @@ conditions.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2208_04126
 
@@ -221,6 +221,7 @@ theorem lowerScalingMatrix_isPrimitive {S : ℝ → ℝ} {N k : ℕ} (hN : 2 ≤
   ⟨lowerScalingMatrix_nonneg S N k, k, hk, lowerScalingMatrix_pow_pos hN hk hS hS_pos⟩
 
 /-- Upper spectral radius limit $\rho^* = \inf_{k \ge 1} \rho(M_k)$. -/
+@[expose]
 noncomputable def upperSpectralLimit (S : ℝ → ℝ) (N : ℕ) : ℝ :=
   iInf (fun k : ℕ ↦ Matrix.perronRoot (upperScalingMatrix S N (k + 1)))
 
@@ -230,6 +231,7 @@ lemma upperSpectralLimit_def (S : ℝ → ℝ) (N : ℕ) :
   rfl
 
 /-- Lower spectral radius limit $\rho_* = \sup_{k \ge 1} \rho(M'_k)$. -/
+@[expose]
 noncomputable def lowerSpectralLimit (S : ℝ → ℝ) (N : ℕ) : ℝ :=
   iSup (fun k : ℕ ↦ Matrix.perronRoot (lowerScalingMatrix S N (k + 1)))
 
@@ -239,6 +241,7 @@ lemma lowerSpectralLimit_def (S : ℝ → ℝ) (N : ℕ) :
   rfl
 
 /-- Vertical spectral radius $\rho_S = \rho^*$. -/
+@[expose]
 noncomputable def verticalSpectralRadius (S : ℝ → ℝ) (N : ℕ) : ℝ :=
   upperSpectralLimit S N
 

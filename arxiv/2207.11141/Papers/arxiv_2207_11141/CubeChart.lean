@@ -36,7 +36,7 @@ with the boundary-fixing slice property, proved under standard Lean axioms:
 `isOpenEmbedding_cubeGlobalChart`, and `image_kappa_boundaryFixing_inter_connectedComponentOfOne`.
 
 ## Source correspondence
-* `main.tex` (`arXiv:2207.11141v2`, ,
+* `main.tex` (`arXiv:2207.11141v2`, Section 3.2,
   lines 549–593, including Lemma 3.3 on lines 561–563 and Proposition 3.4 on lines 568–570).
 
 ## Formalization notes

@@ -31,10 +31,11 @@ Asymptotic and quantitative saturation upper and lower bounds (under standard Le
 * `ZeroOneMatrix.frameMatrix`, `ZeroOneMatrix.frameMatrix_def`,
   `ZeroOneMatrix.frameMatrix_eq_false_iff`, `ZeroOneMatrix.frameMatrix_eq_true_iff`,
   `ZeroOneMatrix.avoids_frameMatrix`, `ZeroOneMatrix.isSaturating_frameMatrix`,
-  `ZeroOneMatrix.weight_frameMatrix`, `ZeroOneMatrix.satUnif_le_of_isNonzero`,
+  `ZeroOneMatrix.weight_frameMatrix`, `ZeroOneMatrix.satUnif_le`,
+  `ZeroOneMatrix.satUnif_le_of_isNonzero`,
   `ZeroOneMatrix.satUnif_isBigO_pow`: boundary-frame saturating matrix construction, exact weight
   `n ^ d - ∏ i, (n + 1 - l i)` (for `l i ≤ n`), uniform polynomial bound, and
-  `sat(n; P, d) = O(n^{d - 1})` for every nonzero pattern `P`.
+  `sat(n; P, d) = O(n^{d - 1})` for every `d`-dimensional 0-1 pattern `P`.
 * `ZeroOneMatrix.exists_true_mem_iRow_of_isSaturating_diagConcat`,
   `ZeroOneMatrix.prod_compl_le_sat_diagConcat`,
   `ZeroOneMatrix.pow_sub_one_le_satUnif_diagConcat`,
@@ -48,11 +49,11 @@ Asymptotic and quantitative saturation upper and lower bounds (under standard Le
 Corresponds to Section 4 (lines 102–115) of Shen-Fu Tsai,
 *Saturation of multidimensional 0-1 matrices*, `arXiv:2208.12682v1`:
 
-* Section 4, unlabelled Lemma (lines 102–108): `ZeroOneMatrix.frameMatrix`,
+* Section 4, Lemma 3 (lines 102–108): `ZeroOneMatrix.frameMatrix`,
   `ZeroOneMatrix.avoids_frameMatrix`, `ZeroOneMatrix.isSaturating_frameMatrix`,
-  `ZeroOneMatrix.weight_frameMatrix`, `ZeroOneMatrix.satUnif_le_of_isNonzero`,
-  `ZeroOneMatrix.satUnif_isBigO_pow`.
-* Section 4, unlabelled Lemma (lines 110–115):
+  `ZeroOneMatrix.weight_frameMatrix`, `ZeroOneMatrix.satUnif_le`,
+  `ZeroOneMatrix.satUnif_le_of_isNonzero`, `ZeroOneMatrix.satUnif_isBigO_pow`.
+* Section 4, Lemma 4 (lines 110–115):
   `ZeroOneMatrix.exists_true_mem_iRow_of_isSaturating_diagConcat`,
   `ZeroOneMatrix.prod_compl_le_sat_diagConcat`,
   `ZeroOneMatrix.pow_sub_one_le_satUnif_diagConcat`,
@@ -60,14 +61,12 @@ Corresponds to Section 4 (lines 102–115) of Shen-Fu Tsai,
 
 ## Formalization notes
 
-* **All-zero pattern boundary on Section 4, unlabelled Lemma proof (line 106) of
-  `arXiv:2208.12682v1`**: Line 106 remarks that if `P` has no `1`-entry then `sat(n; P, d) = 0`.
-  As formalized in `Papers.arxiv_2208_12682.Extremal`
-  (`ZeroOneMatrix.not_exists_isSaturating_zeroMatrix` and `ZeroOneMatrix.sat_zeroMatrix_eq_zero`),
-  when `P = zeroMatrix l` and `l i ≤ n` for every `i`, every `n × ⋯ × n` matrix already contains
-  `P`, so the set of saturating matrices is empty and `sat(n; P, d) = 0` holds via the empty-set
-  infimum rather than via a saturating matrix. Accordingly, `ZeroOneMatrix.satUnif_le_of_isNonzero`
-  and `ZeroOneMatrix.satUnif_isBigO_pow` explicitly assume `IsNonzero P`.
+* **All-zero pattern in Section 4, Lemma 3 (lines 102–108) of `arXiv:2208.12682v1`**: Line 106
+  remarks that if `P` has no `1`-entry then `sat(n; P, d) = 0`. In
+  `Papers.arxiv_2208_12682.Extremal` (`ZeroOneMatrix.sat_zeroMatrix_eq_zero`), when
+  `P = zeroMatrix l` and `l i ≤ n` for every `i`, `sat(n; P, d) = 0` holds via the empty-set
+  infimum, so `ZeroOneMatrix.satUnif_le` and `ZeroOneMatrix.satUnif_isBigO_pow` hold
+  unconditionally for every `d`-dimensional 0-1 matrix `P` without an `IsNonzero P` hypothesis.
 -/
 
 namespace Papers.arxiv_2208_12682
@@ -273,6 +272,39 @@ private lemma weight_frameMatrix_le_aux (n : ℕ) (x₀ : ∀ i : Fin d, Fin (l 
     _ = (∑ i : Fin d, (l i - 1)) * n ^ (d - 1) := by
       rw [Finset.sum_mul]
 
+/-- Quantitative saturation upper bound: for every `d`-dimensional pattern `P` and every
+`n : ℕ`, `satUnif n P ≤ (∑ i, (l i - 1)) * n ^ (d - 1)`. -/
+theorem satUnif_le {P : ZeroOneMatrix l} (n : ℕ) :
+    satUnif n P ≤ (∑ i : Fin d, (l i - 1)) * n ^ (d - 1) := by
+  by_cases hP : IsNonzero P
+  · obtain ⟨x₀, hx₀⟩ := isNonzero_iff.mp hP
+    rw [satUnif_def]
+    exact (sat_le_weight_of_isSaturating (isSaturating_frameMatrix hx₀ n)).trans
+      (weight_frameMatrix_le_aux n x₀)
+  · have hPzero : P = zeroMatrix l := by
+      funext y
+      simp only [zeroMatrix_apply]
+      exact Bool.eq_false_iff.mpr fun hy ↦ hP ⟨y, hy⟩
+    by_cases hln : ∀ i, l i ≤ n
+    · rw [satUnif_def, hPzero, sat_zeroMatrix_eq_zero hln]
+      exact Nat.zero_le _
+    · push Not at hln
+      obtain ⟨i₀, hi₀⟩ := hln
+      have hd : 0 < d := Fin.pos i₀
+      have hsat : satUnif n P ≤ n ^ d := by
+        rw [satUnif_def]
+        exact (sat_le_weight_of_isSaturating
+          (isSaturating_onesMatrix_of_lt ⟨i₀, hi₀⟩)).trans_eq
+            (by simp [weight_onesMatrix])
+      have hstep : n ^ d ≤ (l i₀ - 1) * n ^ (d - 1) := by
+        have hd1 : d = 1 + (d - 1) := by omega
+        conv_lhs => rw [hd1, pow_add, pow_one]
+        exact Nat.mul_le_mul_right _ (by omega)
+      have hsum : l i₀ - 1 ≤ ∑ i : Fin d, (l i - 1) :=
+        Finset.single_le_sum (f := fun i ↦ l i - 1) (fun _ _ ↦ Nat.zero_le _)
+          (Finset.mem_univ i₀)
+      exact hsat.trans (hstep.trans (Nat.mul_le_mul_right _ hsum))
+
 /-- Quantitative saturation upper bound: for every nonzero `d`-dimensional pattern `P` and every
 `n : ℕ`, `satUnif n P ≤ (∑ i, (l i - 1)) * n ^ (d - 1)`. -/
 theorem satUnif_le_of_isNonzero {P : ZeroOneMatrix l} (hP : IsNonzero P) (n : ℕ) :
@@ -282,25 +314,14 @@ theorem satUnif_le_of_isNonzero {P : ZeroOneMatrix l} (hP : IsNonzero P) (n : �
   exact (sat_le_weight_of_isSaturating (isSaturating_frameMatrix hx₀ n)).trans
     (weight_frameMatrix_le_aux n x₀)
 
-/-- General saturation upper bound: for every nonzero `d`-dimensional 0-1 matrix `P` (`0 < d`),
+/-- General saturation upper bound (Section 4, Lemma 3): for every `d`-dimensional 0-1 matrix `P`,
 `sat(n; P, d) = O(n^{d - 1})` as `n → ∞`. -/
-theorem satUnif_isBigO_pow {P : ZeroOneMatrix l} (hd : 0 < d) (hP : IsNonzero P) :
+theorem satUnif_isBigO_pow {P : ZeroOneMatrix l} :
     (fun n : ℕ ↦ (satUnif n P : ℝ)) =O[Filter.atTop] (fun n : ℕ ↦ (n : ℝ) ^ (d - 1)) := by
-  have hne : (Finset.univ : Finset (Fin d)).Nonempty :=
-    Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hd)
-  let L : ℕ := Finset.univ.sup' hne l
-  obtain ⟨x₀, hx₀⟩ := isNonzero_iff.mp hP
   refine Asymptotics.IsBigO.of_bound (((∑ i : Fin d, (l i - 1) : ℕ) : ℝ)) ?_
-  refine Filter.eventually_atTop.mpr ⟨L, fun n hn ↦ ?_⟩
-  have hln : ∀ i : Fin d, l i ≤ n := fun i ↦ (Finset.le_sup' l (Finset.mem_univ i)).trans hn
-  have hsat : satUnif n P ≤ n ^ d - ∏ i : Fin d, (n + 1 - l i) := by
-    rw [satUnif_def, ← weight_frameMatrix x₀ hln]
-    exact sat_le_weight_of_isSaturating (isSaturating_frameMatrix hx₀ n)
-  have hpoly : n ^ d - ∏ i : Fin d, (n + 1 - l i) ≤ (∑ i : Fin d, (l i - 1)) * n ^ (d - 1) := by
-    rw [← weight_frameMatrix x₀ hln]
-    exact weight_frameMatrix_le_aux n x₀
+  refine Filter.Eventually.of_forall fun n ↦ ?_
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
-  exact_mod_cast hsat.trans hpoly
+  exact_mod_cast satUnif_le n
 
 end FrameUpperBound
 
@@ -502,7 +523,7 @@ theorem satUnif_diagConcat_isTheta_pow {A : ZeroOneMatrix l} {B : ZeroOneMatrix 
     (hd : 0 < d) (hA : IsNonzero A) (hB : IsNonzero B) :
     (fun n : ℕ ↦ (satUnif n (diagConcat A B) : ℝ)) =Θ[Filter.atTop]
       (fun n : ℕ ↦ (n : ℝ) ^ (d - 1)) := by
-  refine ⟨satUnif_isBigO_pow hd (isNonzero_diagConcat_left hA), ?_⟩
+  refine ⟨satUnif_isBigO_pow, ?_⟩
   refine Asymptotics.IsBigO.of_bound 1 ?_
   refine Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩
   rw [one_mul, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (Nat.cast_nonneg _)]

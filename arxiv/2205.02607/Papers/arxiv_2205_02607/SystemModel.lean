@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 /-!
 # System Model for Lens-Based Massive MIMO Uplink
 
-Formalizes Section I (`\label{SystemModel}`, equations (1)–(2)) of Harsh Tataria,
+Formalizes Section I (System Model, equations (1)–(2)) of Harsh Tataria,
 *RF Interference in Lens-Based Massive MIMO Systems --- An Application Note*
 (`arXiv:2205.02607v1`).
 
@@ -49,6 +49,7 @@ noncomputable section
 
 /-- Symmetric index set $\mathcal{M} = \{0, \pm 1, \dots, \pm (M-1)/2\}$ of lens antenna
 elements (Section I, footnote 2 assumes $M$ is an odd integer). -/
+@[nolint defsWithUnderscore]
 def antennaIndices (M : ℕ) : Finset ℤ :=
   Finset.Icc (-(((M : ℤ) - 1) / 2)) (((M : ℤ) - 1) / 2)
 
@@ -80,6 +81,7 @@ theorem card_antennaIndices_of_odd {M : ℕ} (hM : Odd M) :
   omega
 
 /-- Normalized azimuth lens dimension $\tilde{D} = D_y / \lambda$ (Section I, eq. (1)). -/
+@[nolint defsWithUnderscore]
 def normalizedAzimuthDim (D_y wavelength : ℝ) : ℝ :=
   D_y / wavelength
 
@@ -88,6 +90,7 @@ theorem normalizedAzimuthDim_def (D_y wavelength : ℝ) :
   rw [normalizedAzimuthDim]
 
 /-- Normalized electromagnetic lens aperture $A = D_y D_z / \lambda^2$ (Section I, eq. (2)). -/
+@[nolint defsWithUnderscore]
 def normalizedAperture (D_y D_z wavelength : ℝ) : ℝ :=
   D_y * D_z / wavelength ^ 2
 
@@ -97,6 +100,7 @@ theorem normalizedAperture_def (D_y D_z wavelength : ℝ) :
 
 /-- Number of antenna elements $M = 1 + \lfloor 2\tilde{D} \rfloor$ on the focal arc
 (Section I, text following eq. (1)). -/
+@[nolint defsWithUnderscore]
 def elementCount (Dtilde : ℝ) : ℕ :=
   1 + Nat.floor (2 * Dtilde)
 
@@ -132,6 +136,7 @@ theorem bounds_of_elementCount_odd {Dtilde : ℝ} (hD : 0 ≤ Dtilde)
 
 /-- Spatial angle $\tilde{\theta}_m = m / \tilde{D}$ of the $m$-th antenna element on the
 focal arc (Section I, eq. (1)). -/
+@[nolint defsWithUnderscore]
 def elementSpatialAngle (Dtilde : ℝ) (m : ℤ) : ℝ :=
   (m : ℝ) / Dtilde
 
@@ -155,6 +160,7 @@ theorem abs_elementSpatialAngle_le_one {Dtilde : ℝ} (hD : 0 < Dtilde)
 
 /-- Cartesian coordinates $B_m = (F\cos\theta_m, -F\sin\theta_m, 0)$ of the $m$-th antenna
 element on the focal arc of radius $F$ in the azimuth ($x$–$y$) plane (Section I). -/
+@[nolint defsWithUnderscore]
 def elementPosition (F theta_m : ℝ) : ℝ × ℝ × ℝ :=
   (F * Real.cos theta_m, -F * Real.sin theta_m, 0)
 
@@ -174,6 +180,7 @@ theorem elementPosition_norm_sq (F theta_m : ℝ) :
 
 /-- Spatial frequency $\tilde{\phi}_\ell = \sin(\phi_\ell) \in [-1, 1]$ corresponding to
 azimuth direction-of-arrival $\phi_\ell$ (Section I, text following eq. (2)). -/
+@[nolint defsWithUnderscore]
 def spatialFreq (phi : ℝ) : ℝ :=
   Real.sin phi
 
@@ -190,6 +197,7 @@ theorem abs_spatialFreq_le_one (phi : ℝ) :
 $a_m(\phi) = e^{-j\Phi_0}\sqrt{A}\,\mathrm{sinc}(m - \tilde{D}\tilde{\phi})$
 at element $m$ (Section I, eq. (2)), using the unnormalized $\mathrm{sinc}(x) = \sin(x)/x$
 (`Real.sinc`). -/
+@[nolint defsWithUnderscore]
 def arrayFactor (A Dtilde Phi0 phi : ℝ) (m : ℤ) : ℂ :=
   Complex.exp (-Complex.I * (Phi0 : ℂ)) *
     ((Real.sqrt A * Real.sinc ((m : ℝ) - Dtilde * spatialFreq phi) : ℝ) : ℂ)
@@ -202,6 +210,7 @@ theorem arrayFactor_def (A Dtilde Phi0 phi : ℝ) (m : ℤ) :
 
 /-- Line-of-sight propagation channel vector $\mathbf{h}_\ell^{\mathrm{LOS}}$ indexed by
 $m \in \mathcal{M}$ (Section I, text following eq. (2)). -/
+@[nolint defsWithUnderscore]
 def losChannelVector (A Dtilde Phi0 phi : ℝ) (m : ℤ) : ℂ :=
   arrayFactor A Dtilde Phi0 phi m
 
@@ -211,6 +220,7 @@ theorem losChannelVector_def (A Dtilde Phi0 phi : ℝ) (m : ℤ) :
 
 /-- Maximum-ratio combining (MRC) vector $(\mathbf{h}_\ell^{\mathrm{LOS}})^{\mathrm{H}}$ for
 desired terminal $\ell$ (Section II, eq. (4)). -/
+@[nolint defsWithUnderscore]
 def mrcVector (A Dtilde Phi0 phi : ℝ) (m : ℤ) : ℂ :=
   star (losChannelVector A Dtilde Phi0 phi m)
 

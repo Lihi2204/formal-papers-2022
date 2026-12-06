@@ -26,8 +26,8 @@ collections* (`arXiv:2202.10267`), under standard Lean axioms (`propext`, `Class
 ## Main declarations
 
 * `Papers.arxiv_2202_10267.IsGreedyBucketList`, `Papers.arxiv_2202_10267.IsP1List`,
-  `Papers.arxiv_2202_10267.IsP1Seq`: greedy bucket condition `\eqref{split:condition}` and the
-  `(P_1)` decomposition condition (`Remark `).
+  `Papers.arxiv_2202_10267.IsP1Seq`: greedy bucket condition Eq. `(4.2)` and the
+  `(P_1)` decomposition condition (Remark 4.2).
 * `Papers.arxiv_2202_10267.split_theorem_finset_buckets`,
   `Papers.arxiv_2202_10267.split_theorem_finset`,
   `Papers.arxiv_2202_10267.p1_decomposition_finset`,
@@ -37,18 +37,26 @@ collections* (`arXiv:2202.10267`), under standard Lean axioms (`propext`, `Class
   weak-type constant `maximalRWTConst` for countable collections.
 * `Papers.arxiv_2202_10267.split_theorem`, `Papers.arxiv_2202_10267.split_theorem_optimal`,
   `Papers.arxiv_2202_10267.split_theorem_set`,
-  `split_theorem_intro`: countable splitting theorem and Theorem A via ultrafilter compactness
-  and Radon–Nikodym derivatives.
+  `Papers.arxiv_2202_10267.split_theorem_intro`: countable splitting theorem and Theorem A via
+  ultrafilter compactness and Radon–Nikodym derivatives.
 
 ## Source correspondence
 
-Corresponds to `snippet.tex` (`arXiv:2202.10267`), Theorem A, Theorem , and Remark .
+Corresponds to `snippet.tex` (`arXiv:2202.10267`), Theorem A (`snippet.tex:283-290`),
+Theorem 4.1 (`snippet.tex:651-665`), and Remark 4.2 (`snippet.tex:725-733`).
 
 ## Formalization Notes
 
-None for these positive splitting results (the finite-collection induction in the proof of Theorem
- is extended to arbitrary countable collections via an ultrafilter limit on
-exhausting finite subcollections and Radon–Nikodym differentiation).
+* The finite-collection induction in the proof of Theorem 4.1 is extended to arbitrary countable
+  collections via an ultrafilter limit on exhausting finite subcollections and Radon–Nikodym
+  differentiation.
+* The countable splitting theorems (`split_theorem`, `split_theorem_optimal`, `split_theorem_set`,
+  `split_theorem_intro`) require `hcar : carlesonConst μ R ≠ ⊤`, which is necessary because a
+  finite union of `γ`-sparse (`γ > 0`) subcollections automatically has finite Carleson constant.
+* `p1_decomposition_finset` (Remark 4.2) is stated for finite collections `s : Finset ι` under
+  `(2⁻¹ : ℝ≥0∞) < 1 - η` (required to apply Theorem 4.1 at `γ = 1/2` when Eq. `(1.4)` holds at
+  a single threshold `η`; infinite nested families such as `[0, 2^{-n})` also require finite
+  collections for `ℕ`-indexed `(P₁)` list ordering).
 -/
 
 public noncomputable section
@@ -62,7 +70,7 @@ section GreedyBucketAndP1
 
 variable {α ι : Type*} [MeasurableSpace α]
 
-/-- A duplicate-free list `L` satisfies the greedy bucket condition `\eqref{split:condition}` with
+/-- A duplicate-free list `L` satisfies the greedy bucket condition Eq. `(4.2)` with
 parameter `γ` if each element `L[k]` intersects the union of its predecessors in measure at most
 `(1 - γ) * μ (R (L[k]))`. -/
 def IsGreedyBucketList (μ : Measure α) (R : ι → Set α) (γ : ℝ≥0∞) (L : List ι) : Prop :=
@@ -150,7 +158,7 @@ theorem IsGreedyBucketList.isSparseFinset [DecidableEq ι] {μ : Measure α} {R 
       _ = μ (E i) + μ (R i ∩ U) := hadd.symm
       _ ≤ μ (E i) + (1 - γ) * μ (R i) := add_le_add le_rfl hle_inter
 
-/-- A duplicate-free list `L` has the `(P_1)` property (`Remark `) if each
+/-- A duplicate-free list `L` has the `(P_1)` property (Remark 4.2, `snippet.tex:725-733`) if each
 `R (L[k])` retains at least half its measure outside the union of earlier sets `R (L[j])`
 (`j < k`). -/
 def IsP1List (μ : Measure α) (R : ι → Set α) (L : List ι) : Prop :=
@@ -184,7 +192,7 @@ theorem IsGreedyBucketList.isP1List {μ : Measure α} {R : ι → Set α} {L : L
     _ = μ (R (L[k]) \ U) + μ (R (L[k]) ∩ U) := (measure_sdiff_add_inter (R (L[k])) hU_meas).symm
     _ ≤ μ (R (L[k]) \ U) + 2⁻¹ * μ (R (L[k])) := add_le_add le_rfl hle_inter
 
-/-- An infinite sequence `f : ℕ → ι` is of type `(P_1)` (`Remark `) if
+/-- An infinite sequence `f : ℕ → ι` is of type `(P_1)` (Remark 4.2, `snippet.tex:725-733`) if
 `μ (R (f k) \ ⋃ j < k, R (f j)) ≥ (1 / 2) * μ (R (f k))` for every `k : ℕ`. -/
 def IsP1Seq (μ : Measure α) (R : ι → Set α) (f : ℕ → ι) : Prop :=
   ∀ k : ℕ, (1 / 2 : ℝ≥0∞) * μ (R (f k)) ≤ μ (R (f k) \ ⋃ j ∈ Finset.range k, R (f j))
@@ -543,8 +551,8 @@ private lemma choose_bucket_count {M η γ C : ℝ≥0∞} (hM : M ≠ ⊤) (hC 
     exact hmul.symm ▸ mul_le_mul_left hX_le_N _
   exact ⟨hN1, hN_le, hN_bound⟩
 
-/-- Finite-collection version of Theorem  returning ordered greedy bucket
-lists `B : Fin N → List ι` satisfying `\eqref{split:condition}`. -/
+/-- Finite-collection version of Theorem 4.1 (`snippet.tex:651-665`) returning ordered greedy
+bucket lists `B : Fin N → List ι` satisfying Eq. `(4.2)`. -/
 theorem split_theorem_finset_buckets {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     {η M γ : ℝ≥0∞} (hR : ∀ i ∈ s, MeasurableSet (R i)) (hfin : ∀ i ∈ s, μ (R i) ≠ ⊤)
     (hM : M ≠ ⊤) (hrwt : HasMaximalRWTFinset μ R s η M) (hγ0 : 0 < γ) (hγ : γ < 1 - η) :
@@ -558,7 +566,7 @@ theorem split_theorem_finset_buckets {μ : Measure α} {R : ι → Set α} {s : 
     split_finset_buckets_of_bound hR hfin hM hrwt hγ0 hγ hN1 hN_bound
   exact ⟨_, hN1, hN_le, B, hB_info, hB_uniq⟩
 
-/-- Finite-collection version of Theorem  returning a coloring
+/-- Finite-collection version of Theorem 4.1 (`snippet.tex:651-665`) returning a coloring
 `c : ι → Fin N` whose color classes are `γ`-sparse. -/
 theorem split_theorem_finset {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     {η M γ : ℝ≥0∞} (hR : ∀ i ∈ s, MeasurableSet (R i)) (hfin : ∀ i ∈ s, μ (R i) ≠ ⊤)
@@ -587,8 +595,8 @@ theorem split_theorem_finset {μ : Measure α} {R : ι → Set α} {s : Finset �
       (fun i hi ↦ hfin i ((hB_info b).1 i hi)) (hγ.le.trans tsub_le_self)
   exact ⟨hsp, hsp.le_sparseConstFinset⟩
 
-/-- Remark  for finite collections: taking `γ = 2⁻¹` yields a partition into
-`(P_1)` lists `IsP1List`. -/
+/-- Remark 4.2 (`snippet.tex:725-733`) for finite collections: taking `γ = 2⁻¹` yields a
+partition into `(P_1)` lists `IsP1List`. -/
 theorem p1_decomposition_finset {μ : Measure α} {R : ι → Set α} {s : Finset ι}
     {η M : ℝ≥0∞} (hR : ∀ i ∈ s, MeasurableSet (R i)) (hfin : ∀ i ∈ s, μ (R i) ≠ ⊤)
     (hM : M ≠ ⊤) (hrwt : HasMaximalRWTFinset μ R s η M) (hη : (2⁻¹ : ℝ≥0∞) < 1 - η) :
@@ -786,8 +794,8 @@ private lemma null_gt_one_of_setLIntegral_le {μ : Measure α} {S : α → ℝ�
       exact ⟨m, (add_le_add le_rfl h1).trans_eq (add_tsub_cancel_of_le hx.le)⟩
   rw [show {x | 1 < S x} = E by rfl, hE_eq]; exact measure_iUnion_null hEn_zero
 
-/-- Theorem : every countable collection of finite-measure sets whose
-maximal operator satisfies `\eqref{rwt}` with constant `M < ∞` and finite Carleson constant can be
+/-- Theorem 4.1 (`snippet.tex:651-665`): every countable collection of finite-measure sets whose
+maximal operator satisfies Eq. `(1.4)` with constant `M < ∞` and finite Carleson constant can be
 partitioned into at most `1 + (2 M (1 - η) / (1 - η - γ)) ‖ℰ‖_{Carleson(μ)}` subcollections,
 each of which is `γ`-sparse. -/
 theorem split_theorem [Countable ι] {μ : Measure α} {R : ι → Set α}
@@ -1037,7 +1045,7 @@ theorem split_theorem [Countable ι] {μ : Measure α} {R : ι → Set α}
           _ ≤ 1 := hx_le
   exact ⟨hsp, hsp.le_sparseConst⟩
 
-/-- Optimal-constant form of Theorem  using `maximalRWTConst`. -/
+/-- Optimal-constant form of Theorem 4.1 (`snippet.tex:651-665`) using `maximalRWTConst`. -/
 theorem split_theorem_optimal [Countable ι] {μ : Measure α} {R : ι → Set α}
     (hR : ∀ i, MeasurableSet (R i)) (hfin : ∀ i, μ (R i) ≠ ⊤)
     (hcar : carlesonConst μ R ≠ ⊤) {η γ : ℝ≥0∞}
@@ -1051,7 +1059,7 @@ theorem split_theorem_optimal [Countable ι] {μ : Measure α} {R : ι → Set �
   split_theorem hR hfin hcar hM
     (hasMaximalRWT_maximalRWTConst (lt_one_of_pos_lt_one_sub hγ0 hγ) hR hfin hM) hγ0 hγ
 
-/-- Set-partition version of Theorem  returning pairwise-disjoint sets
+/-- Set-partition version of Theorem 4.1 (`snippet.tex:651-665`) returning pairwise-disjoint sets
 `S : Fin N → Set ι` covering `Set.univ`. -/
 theorem split_theorem_set [Countable ι] {μ : Measure α} {R : ι → Set α}
     (hR : ∀ i, MeasurableSet (R i)) (hfin : ∀ i, μ (R i) ≠ ⊤)
@@ -1070,7 +1078,7 @@ theorem split_theorem_set [Countable ι] {μ : Measure α} {R : ι → Set α}
   · exact Set.disjoint_left.2 fun i hi₁ hi₂ ↦ hne (hi₁.symm.trans hi₂)
   · ext i; simp
 
-/-- Theorem A: under `\eqref{rwt}`, any countable collection of
+/-- Theorem A (`snippet.tex:283-290`): under Eq. `(1.4)`, any countable collection of
 finite-measure sets with finite Carleson constant can be partitioned into
 `1 + 4 M ‖ℰ‖_{Carleson(μ)}` subcollections, each having Carleson constant at most `2 (1 - η)⁻¹`.
 -/

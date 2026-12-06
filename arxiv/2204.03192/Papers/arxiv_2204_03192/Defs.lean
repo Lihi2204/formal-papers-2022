@@ -38,13 +38,12 @@ method for relative homologous entropy (RHE) inequalities.
 
 ## Source correspondence
 
-* `RHE_revised.tex` Section 1 (`\eqref{domega}`): `weightedHammingDist`.
-* `RHE_revised.tex` Section 2 (`\eqref{MRHE}`): `IsBoundaryCollar`, `IsRelHomCut`,
+* `RHE_revised.tex` Section 1 (Eq. (1.3)): `weightedHammingDist`.
+* `RHE_revised.tex` Section 2 (Eq. (2.6)): `IsBoundaryCollar`, `IsRelHomCut`,
   `relHomEntropy`, `relHomEntropy_compl`.
-* `RHE_revised.tex` Section 3.2 (`\eqref{bulk pieces def}`, `\eqref{surface fragment def}`,
-  `\eqref{sigil}`): `bulkPiece`, `surfaceFragment`.
-* `RHE_revised.tex` Section 3.3 (`\eqref{constraint of sigjr}`, `\eqref{xi}`, `\eqref{fxi}`,
-  `\eqref{sigjr}`): `charBitstring`, `pastedOpenCut`, `isRelHomCut_pastedOpenCut`.
+* `RHE_revised.tex` Section 3.2 (Eqs. (3.3)–(3.5)): `bulkPiece`, `surfaceFragment`.
+* `RHE_revised.tex` Section 3.3 (Eqs. (3.9), (3.11)–(3.13)): `charBitstring`,
+  `pastedOpenCut`, `isRelHomCut_pastedOpenCut`.
 
 -/
 
@@ -58,9 +57,11 @@ namespace Papers.arxiv_2204_03192
 /-! ### Bitstrings and Weighted Hamming Distance -/
 
 /-- A binary string of length `n`, modelling `{0, 1}^n`. -/
+@[nolint defsWithUnderscore]
 abbrev Bitstring (n : ℕ) : Type := Fin n → Bool
 
 /-- Conversion of a Boolean bit to `0` or `1` in `ℝ`. -/
+@[nolint defsWithUnderscore]
 def bitToReal (b : Bool) : ℝ :=
   if b then 1 else 0
 
@@ -77,6 +78,7 @@ lemma abs_bitToReal_sub (a b : Bool) :
   cases a <;> cases b <;> norm_num [bitToReal_def]
 
 /-- Boundary-region characteristic bitstring `x^{(i)}`, whose `l`-th bit tests `i ∈ I l`. -/
+@[nolint defsWithUnderscore]
 def charBitstring {n L : ℕ} (I : Fin L → Finset (Fin n)) (i : Fin n) : Bitstring L :=
   fun l ↦ decide (i ∈ I l)
 
@@ -88,6 +90,7 @@ lemma charBitstring_apply {n L : ℕ} (I : Fin L → Finset (Fin n)) (i : Fin n)
     charBitstring I i l = decide (i ∈ I l) := by rfl
 
 /-- Single-coordinate negation `x ⊕ e_l`, flipping coordinate `l` of `x`. -/
+@[nolint defsWithUnderscore]
 def flipBit {L : ℕ} (x : Bitstring L) (l : Fin L) : Bitstring L :=
   Function.update x l (!x l)
 
@@ -132,6 +135,7 @@ lemma hammingDist_flipBit {L : ℕ} (x : Bitstring L) (l : Fin L) :
   rw [heq, Finset.card_singleton]
 
 /-- Weighted Hamming distance `d_ω(y, y') = ∑ i, ω_i |y_i - y'_i|` on `Bitstring m`. -/
+@[nolint defsWithUnderscore]
 def weightedHammingDist {m : ℕ} (ω : Fin m → ℝ) (y y' : Bitstring m) : ℝ :=
   ∑ i : Fin m, if y i = y' i then 0 else ω i
 
@@ -226,6 +230,7 @@ structure IsRelHomCut {n : ℕ} (M' : Set M) (W : Fin n → Set M)
   disjoint_collar : ∀ i ∉ S, Disjoint (W i ∩ M') U
 
 /-- Regularity inside `M'`: an open cut `U` has no codimension-`≥ 1` interior pinholes in `M'`. -/
+@[nolint defsWithUnderscore]
 def IsRegularIn (M' U : Set M) : Prop :=
   M' ∩ interior (closure U) ⊆ U
 
@@ -233,6 +238,7 @@ lemma isRegularIn_def (M' U : Set M) :
     IsRegularIn M' U ↔ M' ∩ interior (closure U) ⊆ U := by rfl
 
 /-- Canonical open collar cut `⋃ i ∈ S, W i ∩ M'`, showing the cut family is always nonempty. -/
+@[nolint defsWithUnderscore]
 def trivialCut {n : ℕ} (M' : Set M) (W : Fin n → Set M) (S : Finset (Fin n)) : Set M :=
   ⋃ i ∈ S, W i ∩ M'
 
@@ -256,6 +262,7 @@ lemma isRelHomCut_trivialCut {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
     exact hBC.pairwise_disjoint_collar (fun hij ↦ hi (hij ▸ hj))
 
 /-- Complementary open cut `M' \ closure U` associated to an open cut `U`. -/
+@[nolint defsWithUnderscore]
 def complCut (M' U : Set M) : Set M :=
   M' \ closure U
 
@@ -289,6 +296,7 @@ lemma isRelHomCut_complCut {n : ℕ} {M' : Set M} (hM' : IsOpen M') {W : Fin n �
     exact subset_closure (hU.contains_collar i hiS hx)
 
 /-- The bulk frontier `M' ∩ frontier U` of a cut `U`, excluding parts lying on `∂M'`. -/
+@[nolint defsWithUnderscore]
 def interiorFrontier (M' U : Set M) : Set M :=
   M' ∩ frontier U
 
@@ -326,6 +334,7 @@ lemma interiorFrontier_complCut_subset {M' U : Set M} (hM' : IsOpen M') (hU : Is
 
 /-- Open half-space piece associated to bit `b`: `U` if `b = true`, and `M' \ closure U`
 if `b = false`. -/
+@[nolint defsWithUnderscore]
 def signedCut (M' U : Set M) (b : Bool) : Set M :=
   if b then U else M' \ closure U
 
@@ -370,6 +379,7 @@ lemma disjoint_signedCut_of_ne {M' U : Set M} {a b : Bool} (hab : a ≠ b) :
   · exact absurd rfl hab
 
 /-- Open bulk piece `σ(x) = M' ∩ ⋂ l, signedCut M' (σ l) (x l)` encoded by `x : Bitstring L`. -/
+@[nolint defsWithUnderscore]
 def bulkPiece {L : ℕ} (M' : Set M) (σ : Fin L → Set M) (x : Bitstring L) : Set M :=
   M' ∩ ⋂ l : Fin L, signedCut M' (σ l) (x l)
 
@@ -478,6 +488,7 @@ lemma bulkPiece_closure_cover {L : ℕ} {M' : Set M} (hM' : IsOpen M')
   exact hcl
 
 /-- Codimension-1 surface fragment `m(x, x') = M' ∩ closure (σ(x)) ∩ closure (σ(x'))`. -/
+@[nolint defsWithUnderscore]
 def surfaceFragment {L : ℕ} (M' : Set M) (σ : Fin L → Set M) (x x' : Bitstring L) : Set M :=
   M' ∩ closure (bulkPiece M' σ x) ∩ closure (bulkPiece M' σ x')
 
@@ -532,6 +543,7 @@ lemma surfaceFragment_subset_interiorFrontier {L : ℕ} {M' : Set M}
 
 /-- Pasted open cut `U_r = M' \ ⋃_{f(x')_r = false} closure (σ(x'))` associated to a map
 `f : Bitstring L → Bitstring R` and index `r : Fin R`. -/
+@[nolint defsWithUnderscore]
 def pastedOpenCut {L R : ℕ} (M' : Set M) (σ : Fin L → Set M)
     (f : Bitstring L → Bitstring R) (r : Fin R) : Set M :=
   M' \ ⋃ x' ∈ Finset.univ.filter (fun x' ↦ !f x' r), closure (bulkPiece M' σ x')
@@ -584,6 +596,7 @@ lemma isRelHomCut_pastedOpenCut {n L R : ℕ} {M' : Set M} (hM' : IsOpen M')
     simp [hf i r, hi]
 
 /-- Surface union `m'(J_r) = ⋃_{f(x)_r = true, f(x')_r = false} m(x, x')`. -/
+@[nolint defsWithUnderscore]
 def pastedSurface {L R : ℕ} (M' : Set M) (σ : Fin L → Set M)
     (f : Bitstring L → Bitstring R) (r : Fin R) : Set M :=
   ⋃ x ∈ Finset.univ.filter (fun x ↦ f x r),
@@ -639,6 +652,7 @@ lemma measurableSet_surfaceFragment {L : ℕ} {M' : Set M} (hM' : IsOpen M')
   (hM'.measurableSet.inter isClosed_closure.measurableSet).inter isClosed_closure.measurableSet
 
 /-- Extended `d`-dimensional Hausdorff area `μH[d] s` in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eArea (d : ℝ) (s : Set M) : ℝ≥0∞ :=
   μH[d] s
 
@@ -659,6 +673,7 @@ lemma eArea_iUnion_finset_le {ι : Type*} (d : ℝ) (I : Finset ι) (s : ι → 
 
 /-- Extended relative homologous entropy `S~_S` in `ℝ≥0∞`, defined as the infimum of
 `μH[d] (interiorFrontier M' U)` over all open cuts `IsRelHomCut M' W S U`. -/
+@[nolint defsWithUnderscore]
 noncomputable def relHomEEntropy {n : ℕ} (M' : Set M) (W : Fin n → Set M) (d : ℝ)
     (S : Finset (Fin n)) : ℝ≥0∞ :=
   ⨅ (U : Set M) (_ : IsRelHomCut M' W S U), eArea d (interiorFrontier M' U)
@@ -699,6 +714,7 @@ theorem relHomEEntropy_compl {n : ℕ} {M' : Set M} (hM' : IsOpen M') {W : Fin n
       (eArea_mono (interiorFrontier_complCut_subset hM' hU.isOpen))
 
 /-- Real-valued relative homologous entropy `S~_S = (relHomEEntropy M' W d S).toReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def relHomEntropy {n : ℕ} (M' : Set M) (W : Fin n → Set M) (d : ℝ)
     (S : Finset (Fin n)) : ℝ :=
   (relHomEEntropy M' W d S).toReal

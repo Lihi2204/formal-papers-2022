@@ -18,7 +18,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 /-!
 # Non-Existence of Localized Eigenvectors on Elementary Subgraphs
 
-This module formalizes all four obstruction theorems from Section 3.3, Table 5 (`\label{tnoexact}`),
+This module formalizes all four obstruction theorems from Section 3.3, Table 5,
 and Appendix B of `arXiv:2203.09635v1`:
 1. **No single-arc localized eigenvector (Section 3.3, Theorem 3.5, Fig. 12 `arc.eps`)**:
    `no_single_arc_localized_eigenvector`.
@@ -31,25 +31,24 @@ and Appendix B of `arXiv:2203.09635v1`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2203.09635».no_single_arc_localized_eigenvector`
-- `Papers.«arxiv-2203.09635».no_leaf_localized_eigenvector`
-- `Papers.«arxiv-2203.09635».no_two_connected_arcs_localized_eigenvector`
-- `Papers.«arxiv-2203.09635».deg3Submatrix`
-- `Papers.«arxiv-2203.09635».deg3Submatrix_det`
-- `Papers.«arxiv-2203.09635».no_deg3_vertex_localized_eigenvector`
+- `Papers.arxiv_2203_09635.no_single_arc_localized_eigenvector`
+- `Papers.arxiv_2203_09635.no_leaf_localized_eigenvector`
+- `Papers.arxiv_2203_09635.no_two_connected_arcs_localized_eigenvector`
+- `Papers.arxiv_2203_09635.deg3Submatrix`
+- `Papers.arxiv_2203_09635.deg3Submatrix_det`
+- `Papers.arxiv_2203_09635.no_deg3_vertex_localized_eigenvector`
 
 ## Source correspondence
 
-Corresponds to Section 3.3, Table `\label{tnoexact}`, and Appendix B of
-`loca.tex` (`arXiv:2203.09635v1`):
-- Section 3.3 (`\label{arc}`): `no_single_arc_localized_eigenvector`.
-- Appendix B.1 (`\label{leaf}`): `no_leaf_localized_eigenvector`.
-- Appendix B.2 (`\label{twoarcs}`): `no_two_connected_arcs_localized_eigenvector`.
-- Appendix B.3 (`\label{deg3}`): `deg3Submatrix`, `deg3Submatrix_det`,
+Corresponds to Section 3.3, Table 5, and Appendix B of `arXiv:2203.09635v1`:
+- Section 3.3 (Theorem 3.5): `no_single_arc_localized_eigenvector`.
+- Appendix B.1 (Theorem B.1): `no_leaf_localized_eigenvector`.
+- Appendix B.2 (Theorem B.2): `no_two_connected_arcs_localized_eigenvector`.
+- Appendix B.3 (Theorem B.3): `deg3Submatrix`, `deg3Submatrix_det`,
   `no_deg3_vertex_localized_eigenvector`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_09635
 
@@ -84,7 +83,7 @@ private lemma eq_zero_of_mul_sin_cos_eq_zero {a θ : ℝ}
       _ = 0 := by rw [hs, hc]; ring
   exact sq_eq_zero_iff.mp hsq
 
-/-- **Section 3.3 Theorem 3.5 (`\label{arc}`, Fig. 12)**: a localized harmonic eigenvector at
+/-- **Section 3.3 Theorem 3.5 (Fig. 12)**: a localized harmonic eigenvector at
 wavenumber `k ≠ 0` cannot exist on a single embedded arc `e : v₁ → v₂` (`v₁ ≠ v₂`) whose
 endpoints `v₁, v₂` each have an external incident edge outside `{e}`. -/
 theorem no_single_arc_localized_eigenvector [Finite BEdge]
@@ -134,7 +133,7 @@ theorem no_single_arc_localized_eigenvector [Finite BEdge]
     · subst he'; exact hB
     · exact (hsupp.2 e' (by simp [he'])).2
 
-/-- **Appendix B.1 Theorem B.1 (`\label{leaf}`, Fig. 17)**: a localized harmonic eigenvector at
+/-- **Appendix B.1 Theorem B.1 (Fig. 17)**: a localized harmonic eigenvector at
 wavenumber `k ≠ 0` cannot exist on a single leaf edge `e : v₀ → v₁` (`v₀ ≠ v₁`) whose attachment
 vertex `v₀` has an external incident edge outside `{e}` and whose leaf endpoint `v₁` has
 degree 1. -/
@@ -181,7 +180,7 @@ theorem no_leaf_localized_eigenvector [Finite BEdge]
     · subst he'; exact hB
     · exact (hsupp.2 e' (by simp [he'])).2
 
-/-- **Appendix B.2 Theorem B.2 (`\label{twoarcs}`, Fig. 18)**: a localized harmonic eigenvector at
+/-- **Appendix B.2 Theorem B.2 (Fig. 18)**: a localized harmonic eigenvector at
 wavenumber `k ≠ 0` cannot exist on two distinct arcs `e₁, e₂` sharing attachment vertex `v₀`
 and terminating at distinct vertices `v₁, v₂` when `v₀, v₁, v₂` each have external incident
 edges outside `{e₁, e₂}`. -/
@@ -329,7 +328,7 @@ private lemma eq_zero_of_rot_eq_zero {a b θ : ℝ}
     simpa [Real.sin_sq_add_cos_sq] using hmul
   exact ⟨ha, hb⟩
 
-/-- **Appendix B.3 Theorem B.3 (`\label{deg3}`, Fig. 19)**: a localized harmonic eigenvector at
+/-- **Appendix B.3 Theorem B.3 (Fig. 19)**: a localized harmonic eigenvector at
 wavenumber `k ≠ 0` cannot exist on three distinct arcs `e₁, e₂, e₃` meeting at a single vertex
 `v₀` and terminating at pairwise distinct vertices `v₁, v₂, v₃` (`v_j ≠ v₀`) when each `v_j`
 has an external incident edge outside `{e₁, e₂, e₃}`. -/

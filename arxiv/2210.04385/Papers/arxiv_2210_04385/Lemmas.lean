@@ -65,7 +65,7 @@ oscillation of the modulus of the Rudin-Shapiro polynomials around the middle of
     `Papers.«arxiv-2210.04385».rudinShapiroModSqQ_sub_quarter_ncard_le`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -25,31 +25,31 @@ Schmidt rank and bipartite basis ket-bra sums.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.09324».bipartiteKetBra_add_left`,
-  `Papers.«arxiv-2206.09324».bipartiteKetBra_smul_left`,
-  `Papers.«arxiv-2206.09324».bipartiteKetBra_smul_right`,
-  `Papers.«arxiv-2206.09324».bipartiteKetBra_sum_tmul_self`: sesquilinearity and tensor-sum
+- `Papers.arxiv_2206_09324.bipartiteKetBra_add_left`,
+  `Papers.arxiv_2206_09324.bipartiteKetBra_smul_left`,
+  `Papers.arxiv_2206_09324.bipartiteKetBra_smul_right`,
+  `Papers.arxiv_2206_09324.bipartiteKetBra_sum_tmul_self`: sesquilinearity and tensor-sum
   identities for `bipartiteKetBra`.
-- `Papers.«arxiv-2206.09324».finrank_range_bipartiteEnd_eq_rank`,
-  `Papers.«arxiv-2206.09324».range_bipartiteEnd_bipartiteKetBra_self`,
-  `Papers.«arxiv-2206.09324».rank_bipartiteKetBra_self_eq_one_of_ne_zero`,
-  `Papers.«arxiv-2206.09324».exists_bipartiteKetBra_of_nonneg_of_rank_eq_one`: range and rank of
+- `Papers.arxiv_2206_09324.finrank_range_bipartiteEnd_eq_rank`,
+  `Papers.arxiv_2206_09324.range_bipartiteEnd_bipartiteKetBra_self`,
+  `Papers.arxiv_2206_09324.rank_bipartiteKetBra_self_eq_one_of_ne_zero`,
+  `Papers.arxiv_2206_09324.exists_bipartiteKetBra_of_nonneg_of_rank_eq_one`: range and rank of
   `bipartiteEnd` and positive rank-one ket-bra factorization.
-- `Papers.«arxiv-2206.09324».tmulRank_smul_of_ne_zero`,
-  `Papers.«arxiv-2206.09324».tmulRank_tildeVec_eq_rank`,
-  `Papers.«arxiv-2206.09324».tmulRank_tildeVec_eq_card_iff_isUnit`,
-  `Papers.«arxiv-2206.09324».existsUnique_tmul_expansion_of_basis`,
-  `Papers.«arxiv-2206.09324».tmulRank_sum_basis_tmul_eq_card_iff_linearIndependent`: Schmidt-rank
+- `Papers.arxiv_2206_09324.tmulRank_smul_of_ne_zero`,
+  `Papers.arxiv_2206_09324.tmulRank_tildeVec_eq_rank`,
+  `Papers.arxiv_2206_09324.tmulRank_tildeVec_eq_card_iff_isUnit`,
+  `Papers.arxiv_2206_09324.existsUnique_tmul_expansion_of_basis`,
+  `Papers.arxiv_2206_09324.tmulRank_sum_basis_tmul_eq_card_iff_linearIndependent`: Schmidt-rank
   characterizations for $|\tilde{s}\rangle$ and basis tensor expansions.
-- `Papers.«arxiv-2206.09324».choiMatrix_adMap_schmidt_tfae`,
-  `Papers.«arxiv-2206.09324».exists_isUnit_choiMatrix_adMap_iff_exists_basis_ketBra`: equivalence
+- `Papers.arxiv_2206_09324.choiMatrix_adMap_schmidt_tfae`,
+  `Papers.arxiv_2206_09324.exists_isUnit_choiMatrix_adMap_iff_exists_basis_ketBra`: equivalence
   between nonsingular conjugation Choi matrices, positive rank-one full-Schmidt-rank operators, and
   bipartite basis ket-bra decompositions.
 
 ## Source correspondence
 
 Cites `main.tex`:
-- `\label{k}`, `\label{kkk}` (lines 162–177, 250–258, 284–290):
+- Eq. (4), Eq. (5) (lines 162–177, 250–258, 284–290):
   `bipartiteKetBra_sum_tmul_self`, `finrank_range_bipartiteEnd_eq_rank`,
   `range_bipartiteEnd_bipartiteKetBra_self`, `rank_bipartiteKetBra_self_eq_one_of_ne_zero`,
   `exists_bipartiteKetBra_of_nonneg_of_rank_eq_one`, `tmulRank_smul_of_ne_zero`,

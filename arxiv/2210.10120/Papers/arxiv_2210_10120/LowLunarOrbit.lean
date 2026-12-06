@@ -41,6 +41,10 @@ joint intended-domain non-vacuity of the complete heading-only IOD pipeline and 
      `frameRotationMatrix_mem_SO3`, and `exactZeroNoise_iod_recovery` (including
      `tofResidualVec6 ... xStar = 0` and exact element/frame recovery) on the Section 4 Low Lunar
      Orbit.
+   - `lowLunarOrbit_tof_contDiff_and_taylor`: instantiation of `contDiffAt_predictedTimeOfFlight`,
+     `predictedTimeOfFlight_taylorRemainder_isBigO`, and `existsUnique_isLevenbergMarquardtStep`
+     on the Section 4 Low Lunar Orbit, confirming joint satisfiability of the $C^\infty$ /
+     $\mathcal{O}(\|\delta\mathbf{x}\|^2)$ Taylor remainder hypotheses of Equation (37).
 -/
 
 public section
@@ -582,5 +586,170 @@ theorem lowLunarOrbit_iod_nonvacuity :
   rw [ha_eq] at hrec_a
   exact ⟨hμ, hh, heMin, he0, he1, hfp, hs, hnull, huniq, hfa, hSO3, ht_mono, hres, hrec_R, hrec_c,
     hrec_q, hrec_p, hrec_h, hrec_e, hrec_a⟩
+
+/-- **Joint Non-Vacuity of $C^\infty$ Time-of-Flight Smoothness and
+$\mathcal{O}(\|\delta\mathbf{x}\|^2)$ Taylor Remainder on the Section 4 Low Lunar Orbit**
+(`main.tex:386–411, 434–545`, Equations 37 and 39, Tables 1–4): at the true Low Lunar Orbit
+hodograph parameter vector $\mathbf{x}^*$ and the four Table 2–3 heading observations
+$(5^\circ, 70^\circ, 140^\circ, 235^\circ)$, `predictedTimeOfFlight` is $C^\infty$ (in
+particular $C^2$), satisfies the $\mathcal{O}(\|\delta\mathbf{x}\|^2)$ Taylor remainder bound of
+Equation (37) for every pair $(i, j)$ and wrap count $k \in \mathbb{Z}$, and the 6-pair
+Levenberg–Marquardt normal equations admit a unique step for every damping $\lambda > 0$. -/
+theorem lowLunarOrbit_tof_contDiff_and_taylor :
+    let p := eulerPerifocalP lloRAAN lloInclination lloArgPeriapsis
+    let q := eulerPerifocalQ lloRAAN lloInclination lloArgPeriapsis
+    let w := eulerPerifocalW lloRAAN lloInclination
+    let v := fun i : Fin 4 ↦
+      perifocalVelocity lunarGravParam lloAngularMomentum lloEccentricity p q (lloTrueAnomalies i)
+    let s := fun i : Fin 4 ↦ ‖v i‖⁻¹ • v i
+    let a := intermediateBasisA (s 0) w
+    let b := intermediateBasisB (s 0) w
+    let R := hodographRadius lunarGravParam lloAngularMomentum
+    let c := hodographCenter lunarGravParam lloAngularMomentum lloEccentricity q
+    let c' := toIntermediateFrame a b w c
+    let xStar := hodographParamVec R (c' 0) (c' 1)
+    let s' := fun i : Fin 4 ↦ toIntermediateFrame a b w (s i)
+    (∀ i j : Fin 4, ∀ k : ℤ, ∀ n : WithTop ℕ∞,
+        ContDiffAt ℝ n
+          (fun x ↦ predictedTimeOfFlight defaultEccMin lunarGravParam intermediateNormal x
+            (s' i) (s' j) k) xStar) ∧
+      (∀ i j : Fin 4, ∀ k : ℤ,
+        (fun δx : Vec3 ↦
+            predictedTimeOfFlight defaultEccMin lunarGravParam intermediateNormal (xStar + δx)
+              (s' i) (s' j) k -
+            tofLinearApprox
+              (fun x ↦ predictedTimeOfFlight defaultEccMin lunarGravParam intermediateNormal x
+                (s' i) (s' j) k) xStar δx)
+          =O[nhds 0] (fun δx : Vec3 ↦ ‖δx‖ ^ 2)) ∧
+      (∀ (damping : ℝ), 0 < damping →
+        ∃! δx : Vec3, IsLevenbergMarquardtStep
+          (tofJacobianMatrix6
+            (singlePeriodTimeOfFlight (predictedMeanAnomaly defaultEccMin intermediateNormal)
+              lunarGravParam) s' xStar)
+          (tofResidualVec6
+            (singlePeriodTimeOfFlight (predictedMeanAnomaly defaultEccMin intermediateNormal)
+              lunarGravParam) lloTimes s' xStar)
+          damping δx) := by
+  dsimp
+  set p := eulerPerifocalP lloRAAN lloInclination lloArgPeriapsis
+  set q := eulerPerifocalQ lloRAAN lloInclination lloArgPeriapsis
+  set w := eulerPerifocalW lloRAAN lloInclination
+  set v := fun i : Fin 4 ↦
+    perifocalVelocity lunarGravParam lloAngularMomentum lloEccentricity p q (lloTrueAnomalies i)
+  set s := fun i : Fin 4 ↦ ‖v i‖⁻¹ • v i
+  set a := intermediateBasisA (s 0) w
+  set b := intermediateBasisB (s 0) w
+  set R := hodographRadius lunarGravParam lloAngularMomentum
+  set c := hodographCenter lunarGravParam lloAngularMomentum lloEccentricity q
+  set c' := toIntermediateFrame a b w c
+  set xStar := hodographParamVec R (c' 0) (c' 1)
+  set s' := fun i : Fin 4 ↦ toIntermediateFrame a b w (s i)
+  have hμ : 0 < lunarGravParam := by unfold lunarGravParam; norm_num
+  have ha_pos : 0 < lloSemiMajorAxis := by unfold lloSemiMajorAxis; norm_num
+  have heMin : 0 ≤ defaultEccMin := by unfold defaultEccMin; norm_num
+  have he0 : defaultEccMin < lloEccentricity := by
+    unfold defaultEccMin lloEccentricity; norm_num
+  have he_pos : 0 < lloEccentricity := lt_of_le_of_lt heMin he0
+  have he1 : lloEccentricity < 1 := by unfold lloEccentricity; norm_num
+  have h1e : 0 < 1 - lloEccentricity ^ 2 := by unfold lloEccentricity; norm_num
+  have hh : 0 < lloAngularMomentum := by
+    unfold lloAngularMomentum
+    exact Real.sqrt_pos.mpr (mul_pos (mul_pos hμ ha_pos) h1e)
+  have hfp : IsRightHandedFrame3 p q w :=
+    eulerPerifocal_isRightHandedFrame3 lloRAAN lloInclination lloArgPeriapsis
+  have hR_pos : 0 < R := by
+    rw [show R = hodographRadius lunarGravParam lloAngularMomentum from rfl, hodographRadius_apply]
+    exact div_pos hμ hh
+  have hv_ne : ∀ i : Fin 4, v i ≠ 0 := by
+    intro i
+    have hdist := norm_perifocalVelocity_sub_hodographCenter (e := lloEccentricity) hfp
+      (le_of_lt hR_pos) (lloTrueAnomalies i)
+    have hnorm_c : ‖c‖ = R * lloEccentricity :=
+      norm_hodographCenter hfp.norm_n (le_of_lt hR_pos) (le_of_lt he_pos)
+    intro hv0
+    have h1 : ‖v i - c‖ = ‖c‖ := by rw [hv0, zero_sub, norm_neg]
+    rw [hdist, hnorm_c] at h1
+    nlinarith
+  have hs : ∀ i : Fin 4, IsHeadingVector (s i) (v i) := fun i ↦
+    isHeadingVector_unit (v i) (hv_ne i)
+  have hs_plane : ∀ i : Fin 4, ⟪w, s i⟫_ℝ = 0 := fun i ↦ by
+    rw [real_inner_comm]
+    exact inner_heading_orbitNormal_eq_zero hfp (lloTrueAnomalies i) (hs i).isScaleProportional
+  have hs0_ne : s 0 ≠ 0 :=
+    smul_ne_zero (inv_ne_zero (norm_ne_zero_iff.mpr (hv_ne 0))) (hv_ne 0)
+  have hs0_orth : ⟪s 0, w⟫_ℝ = 0 := by
+    rw [real_inner_comm]
+    exact hs_plane 0
+  have hfa : IsRightHandedFrame3 a b w :=
+    intermediateBasis_isRightHandedFrame3 hfp.norm_b hs0_orth hs0_ne
+  have hx₀ : 0 < xStar 0 := by simpa [xStar] using hR_pos
+  have hc_orth : ⟪w, c⟫_ℝ = 0 := (inner_w_hodographCenter_and_velocity hfp 0).1
+  have hcp : paramCenterPrime xStar = c' := paramCenterPrime_hodographParamVec hc_orth R
+  have hnorm_c' : ‖c'‖ = R * lloEccentricity := by
+    rw [norm_toIntermediateFrame hfa, norm_hodographCenter hfp.norm_n (le_of_lt hR_pos)
+      (le_of_lt he_pos)]
+  have hRc : ⟪paramCenterPrime xStar, paramCenterPrime xStar⟫_ℝ < xStar 0 ^ 2 := by
+    rw [hcp, real_inner_self_eq_norm_sq, hnorm_c', hodographParamVec_zero]
+    nlinarith [sq_pos_of_pos hR_pos]
+  have hc_ne : paramCenterPrime xStar ≠ 0 := by
+    rw [hcp, ← norm_ne_zero_iff, hnorm_c']
+    exact (mul_pos hR_pos he_pos).ne'
+  have he_ne : ‖paramCenterPrime xStar‖ / xStar 0 ≠ defaultEccMin := by
+    rw [hcp, hnorm_c', hodographParamVec_zero, mul_div_cancel_left₀ _ hR_pos.ne']
+    exact he0.ne'
+  have hd'_eq : regularizedRefDir defaultEccMin (xStar 0) (paramCenterPrime xStar) = c' := by
+    rw [hcp]
+    apply regularizedRefDir_of_gt
+    rw [hnorm_c', hodographParamVec_zero, mul_div_cancel_left₀ _ hR_pos.ne']
+    exact he0
+  have hsin_ne : ∀ i : Fin 4, Real.sin (lloTrueAnomalies i) ≠ 0 := by
+    intro i
+    fin_cases i
+    · change Real.sin (lloTrueAnomalies 0) ≠ 0
+      rw [lloTrueAnomalies_0]
+      exact (Real.sin_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩).ne'
+    · change Real.sin (lloTrueAnomalies 1) ≠ 0
+      rw [lloTrueAnomalies_1]
+      exact (Real.sin_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩).ne'
+    · change Real.sin (lloTrueAnomalies 2) ≠ 0
+      rw [lloTrueAnomalies_2]
+      exact (Real.sin_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩).ne'
+    · change Real.sin (lloTrueAnomalies 3) ≠ 0
+      rw [lloTrueAnomalies_3]
+      have harg : 235 * Real.pi / 180 = 55 * Real.pi / 180 + Real.pi := by ring
+      rw [harg, Real.sin_add_pi]
+      have hpos : 0 < Real.sin (55 * Real.pi / 180) :=
+        Real.sin_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
+      linarith
+  have hs_ok : ∀ i : Fin 4,
+      0 < ⟪regularizedRefDir defaultEccMin (xStar 0) (paramCenterPrime xStar), s' i⟫_ℝ ∨
+        ⟪intermediateNormal, cross3
+          (regularizedRefDir defaultEccMin (xStar 0) (paramCenterPrime xStar)) (s' i)⟫_ℝ ≠ 0 := by
+    intro i
+    right
+    rw [hd'_eq, inner_intermediateNormal_cross3_toIntermediateFrame hfa c (s i)]
+    have hc_eq : c = (R * lloEccentricity) • q := hodographCenter_eq_radius_mul_ecc_smul _ _ _ _
+    have hv_eq : v i = R • ((-Real.sin (lloTrueAnomalies i)) • p +
+        (lloEccentricity + Real.cos (lloTrueAnomalies i)) • q) := by
+      simp only [v, perifocalVelocity_def, R, hodographRadius_apply]
+    have hcross_v : ⟪w, cross3 c (v i)⟫_ℝ =
+        R ^ 2 * lloEccentricity * Real.sin (lloTrueAnomalies i) := by
+      rw [hc_eq, hv_eq]
+      simp only [cross3_smul_left, cross3_smul_right, cross3_add_right, hfp.cross3_n_t, cross3_self,
+        smul_zero, add_zero, smul_neg, inner_smul_right, inner_neg_right, hfp.inner_b_b]
+      ring
+    have hcross_s : ⟪w, cross3 c (s i)⟫_ℝ =
+        ‖v i‖⁻¹ * (R ^ 2 * lloEccentricity * Real.sin (lloTrueAnomalies i)) := by
+      simp only [s, cross3_smul_right, inner_smul_right, hcross_v]
+    rw [hcross_s]
+    exact mul_ne_zero (inv_ne_zero (norm_ne_zero_iff.mpr (hv_ne i)))
+      (mul_ne_zero (mul_ne_zero (pow_ne_zero 2 hR_pos.ne') he_pos.ne') (hsin_ne i))
+  refine ⟨?_, ?_, ?_⟩
+  · intro i j k n
+    exact contDiffAt_predictedTimeOfFlight hx₀ hRc hc_ne he_ne (hs_ok i) (hs_ok j)
+  · intro i j k
+    exact predictedTimeOfFlight_taylorRemainder_isBigO hx₀ hRc hc_ne he_ne (hs_ok i) (hs_ok j)
+  · intro damping hdamping
+    exact existsUnique_isLevenbergMarquardtStep _ _ hdamping
 
 end Papers.arxiv_2210_10120

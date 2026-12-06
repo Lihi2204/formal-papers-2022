@@ -142,7 +142,9 @@ adding the four diagonal reflections / 90°-rotations `(cx ± (y - cy), cy ± (x
 
 /-- Membership of the original point `p` in its reflection orbit `rectReflections g p`. -/
 theorem self_mem_rectReflections (g : RectGrid) (p : ℤ × ℤ) : p ∈ rectReflections g p := by
-  simp [rectReflections]
+  rw [rectReflections]
+  exact Finset.mem_insert_self p {(g.centerX2 - p.1, p.2), (p.1, g.centerY2 - p.2),
+    (g.centerX2 - p.1, g.centerY2 - p.2)}
 
 /-- Every grid cell contains all four reflections of any point it contains. -/
 theorem contains_of_mem_rectReflections {g : RectGrid} {p q : ℤ × ℤ}
@@ -171,8 +173,9 @@ theorem containsStrict_of_mem_rectReflections {g : RectGrid} {p q : ℤ × ℤ}
 /-- The reflection orbit always has cardinality at most 4. -/
 theorem card_rectReflections_le_four (g : RectGrid) (p : ℤ × ℤ) :
     (rectReflections g p).card ≤ 4 := by
-  unfold rectReflections
-  exact le_trans (Finset.card_insert_le _ _)
+  rw [rectReflections]
+  exact le_trans (Finset.card_insert_le p {(g.centerX2 - p.1, p.2), (p.1, g.centerY2 - p.2),
+      (g.centerX2 - p.1, g.centerY2 - p.2)})
     (Nat.succ_le_succ (le_trans (Finset.card_insert_le _ _)
       (Nat.succ_le_succ (le_trans (Finset.card_insert_le _ _)
         (Nat.succ_le_succ (by simp))))))
@@ -861,85 +864,115 @@ theorem unique_reflection_on_riderCircle (g : RectGrid) (riderLoc p : ℤ × ℤ
 
 /-! ### End-to-end harvesting pipeline and Section 3.3 perturbation analysis -/
 
+/-- Helper executing Section 3.1 unblinding and Section 3.2 adjacent-grid + rider-circle recovery
+for a candidate multiplicative blinding factor `eHat`, guarded by positivity of `eHat` and exact
+integer divisibility of all shifted corner values `bc.vCorner c - rHat`. -/
+@[expose] def harvestLocationsWithE (sys : GridSystem) (riderCell : ℤ × ℤ) (riderLoc : ℤ × ℤ)
+    (dThreshold δ : ℤ) (bc : BlindedComparison) (eHat : ℕ) : Finset (ℤ × ℤ) :=
+  let rHat := recoverR eHat dThreshold bc.vThreshold
+  if 0 < eHat ∧ ∀ c : Corner, (eHat : ℤ) ∣ bc.vCorner c - rHat then
+    let ds : List ℤ :=
+      [recoverCornerDist eHat rHat (bc.vCorner .ll),
+       recoverCornerDist eHat rHat (bc.vCorner .lu),
+       recoverCornerDist eHat rHat (bc.vCorner .rl),
+       recoverCornerDist eHat rHat (bc.vCorner .ru)]
+    filterByRiderCircle riderLoc δ
+      (candidatesInCells sys (GridSystem.adjacentCells riderCell) ds)
+  else
+    ∅
+
 /-- End-to-end adversary location-harvesting algorithm (`§3.1` + `§3.2`, `main.tex:502-627`):
 given the public grid system `sys`, the rider's grid cell `riderCell`, location `riderLoc`,
 threshold `dThreshold`, rider-to-driver distance `δ`, and decrypted blinded comparison payload
-`bc`, recovers `eHat`, `rHat`, and the four unblinded corner distances, reconstructs all
-equiprobable locations in the `SR = 1` adjacent grids, and filters them to the rider-circle. -/
+`bc` in arbitrary unknown corner order, applies permutation-invariant `recoverEFromSorted` across
+both axis-factor orderings `(fW, fH)` and `(fH, fW)`, unblinds the corner distances, reconstructs
+all equiprobable locations in the `SR = 1` adjacent grids, and filters them to the rider-circle. -/
 @[expose] def harvestLocations (sys : GridSystem) (riderCell : ℤ × ℤ) (riderLoc : ℤ × ℤ)
     (dThreshold δ : ℤ) (bc : BlindedComparison) : Finset (ℤ × ℤ) :=
-  let g0 := sys.cell (0, 0)
-  let eHat := recoverE g0 bc
-  let rHat := recoverR eHat dThreshold bc.vThreshold
-  let ds : List ℤ :=
-    [recoverCornerDist eHat rHat (bc.vCorner .ll),
-     recoverCornerDist eHat rHat (bc.vCorner .lu),
-     recoverCornerDist eHat rHat (bc.vCorner .rl),
-     recoverCornerDist eHat rHat (bc.vCorner .ru)]
-  filterByRiderCircle riderLoc δ
-    (candidatesInCells sys (GridSystem.adjacentCells riderCell) ds)
+  let fW := sys.width.natAbs * Nat.gcd 2 sys.width.natAbs
+  let fH := sys.height.natAbs * Nat.gcd 2 sys.height.natAbs
+  let eHat₁ := recoverEFromSorted fW fH bc.vCorner
+  let eHat₂ := recoverEFromSorted fH fW bc.vCorner
+  harvestLocationsWithE sys riderCell riderLoc dThreshold δ bc eHat₁ ∪
+    harvestLocationsWithE sys riderCell riderLoc dThreshold δ bc eHat₂
+
+private lemma mem_harvestLocationsWithE_self (sys : GridSystem) {riderCell driverCell : ℤ × ℤ}
+    (hcell : driverCell ∈ GridSystem.adjacentCells riderCell)
+    (riderLoc p : ℤ × ℤ) {e : ℤ} (he : 0 < e) (r dThreshold : ℤ)
+    (σ : Equiv.Perm Corner) {eHat : ℕ} (heHat : eHat = e.natAbs) :
+    p ∈ harvestLocationsWithE sys riderCell riderLoc dThreshold (sqDist riderLoc p)
+          (permutedBlindComparison e r dThreshold σ (sys.cell driverCell) p) eHat := by
+  subst heHat
+  have hrHat : recoverR e.natAbs dThreshold
+      (permutedBlindComparison e r dThreshold σ (sys.cell driverCell) p).vThreshold = r :=
+    recoverR_eq he r dThreshold
+  have he_pos : 0 < e.natAbs := Int.natAbs_pos.mpr (ne_of_gt he)
+  have hdvd : ∀ c : Corner,
+      (e.natAbs : ℤ) ∣
+        (permutedBlindComparison e r dThreshold σ (sys.cell driverCell) p).vCorner c - r := by
+    intro c
+    simp only [permutedBlindComparison_vCorner, blind_eq_mul_add, add_sub_cancel_right,
+      Int.natAbs_of_nonneg (le_of_lt he)]
+    exact dvd_mul_right _ _
+  unfold harvestLocationsWithE
+  dsimp only
+  rw [hrHat, ite_eq_left_of_eq_true _ _ (eq_true ⟨he_pos, hdvd⟩)]
+  have hrec : ∀ c : Corner,
+      recoverCornerDist e.natAbs r
+        ((permutedBlindComparison e r dThreshold σ (sys.cell driverCell) p).vCorner c) =
+        (sys.cell driverCell).cornerSqDist p (σ c) :=
+    fun c => recoverCornerDist_eq he r _
+  have hds : ([recoverCornerDist e.natAbs r
+      ((permutedBlindComparison e r dThreshold σ (sys.cell driverCell) p).vCorner .ll),
+    recoverCornerDist e.natAbs r
+      ((permutedBlindComparison e r dThreshold σ (sys.cell driverCell) p).vCorner .lu),
+    recoverCornerDist e.natAbs r
+      ((permutedBlindComparison e r dThreshold σ (sys.cell driverCell) p).vCorner .rl),
+    recoverCornerDist e.natAbs r
+      ((permutedBlindComparison e r dThreshold σ (sys.cell driverCell) p).vCorner .ru)] :
+        Multiset ℤ) = (sys.cell driverCell).cornerDistMultiset p := by
+    rw [hrec .ll, hrec .lu, hrec .rl, hrec .ru, RectGrid.cornerDistMultiset_eq_ofList,
+      Multiset.coe_eq_coe]
+    exact list_perm_corner_equiv σ (fun c => (sys.cell driverCell).cornerSqDist p c)
+  exact mem_filterByRiderCircle_self sys hcell riderLoc p hds
 
 /-- **End-to-End Harvesting Theorem (`§3.1` + `§3.2`, `main.tex:502-627`)**:
-note that `recoverE` uses ONLY the grid dimensions `(width, height)` — identical across all cells
-of `sys`! Hence whenever the driver lies in an adjacent grid `driverCell ∈ adjacentCells riderCell`
-and has coprime reduced grid offsets, `harvestLocations` deterministically recovers a subset of
-`≤ 16` rider-circle points containing the exact driver coordinates `p`. -/
+for ANY unknown corner permutation `σ : Equiv.Perm Corner`, whenever the driver lies in an adjacent
+grid `driverCell ∈ adjacentCells riderCell` and has coprime reduced grid offsets,
+`harvestLocations` deterministically recovers a rider-circle candidate set containing the exact
+driver coordinates `p`. -/
 theorem mem_harvestLocations_self (sys : GridSystem) {riderCell driverCell : ℤ × ℤ}
     (hcell : driverCell ∈ GridSystem.adjacentCells riderCell)
     (riderLoc p : ℤ × ℤ) {e : ℤ} (he : 0 < e) (r dThreshold : ℤ)
+    (σ : Equiv.Perm Corner)
     (hcop : Int.gcd (reducedOffsetX (sys.cell driverCell) p)
                     (reducedOffsetY (sys.cell driverCell) p) = 1) :
     p ∈ harvestLocations sys riderCell riderLoc dThreshold (sqDist riderLoc p)
-          (blindComparison e r dThreshold (sys.cell driverCell) p) := by
+          (permutedBlindComparison e r dThreshold σ (sys.cell driverCell) p) := by
   unfold harvestLocations
-  set g0 := sys.cell (0, 0)
-  set gd := sys.cell driverCell
-  set p0 := sys.translatePoint driverCell (0, 0) p
-  have hbc : blindComparison e r dThreshold gd p = blindComparison e r dThreshold g0 p0 := by
-    ext
-    · rfl
-    · simp only [blindComparison_vCorner, p0, gd, g0, sys.cornerSqDist_translatePoint]
-  have hcop0 : Int.gcd (reducedOffsetX g0 p0) (reducedOffsetY g0 p0) = 1 := by
-    rw [reducedOffsetX_translatePoint, reducedOffsetY_translatePoint]
-    exact hcop
-  obtain ⟨_, _, hrec⟩ := recover_all_distances he r dThreshold g0 p0 hcop0
-  rw [hbc]
-  have hds : ([recoverCornerDist (recoverE g0 (blindComparison e r dThreshold g0 p0))
-      (recoverR (recoverE g0 (blindComparison e r dThreshold g0 p0)) dThreshold
-        (blindComparison e r dThreshold g0 p0).vThreshold)
-      ((blindComparison e r dThreshold g0 p0).vCorner .ll),
-    recoverCornerDist (recoverE g0 (blindComparison e r dThreshold g0 p0))
-      (recoverR (recoverE g0 (blindComparison e r dThreshold g0 p0)) dThreshold
-        (blindComparison e r dThreshold g0 p0).vThreshold)
-      ((blindComparison e r dThreshold g0 p0).vCorner .lu),
-    recoverCornerDist (recoverE g0 (blindComparison e r dThreshold g0 p0))
-      (recoverR (recoverE g0 (blindComparison e r dThreshold g0 p0)) dThreshold
-        (blindComparison e r dThreshold g0 p0).vThreshold)
-      ((blindComparison e r dThreshold g0 p0).vCorner .rl),
-    recoverCornerDist (recoverE g0 (blindComparison e r dThreshold g0 p0))
-      (recoverR (recoverE g0 (blindComparison e r dThreshold g0 p0)) dThreshold
-        (blindComparison e r dThreshold g0 p0).vThreshold)
-      ((blindComparison e r dThreshold g0 p0).vCorner .ru)] : Multiset ℤ) =
-      gd.cornerDistMultiset p := by
-    rw [hrec .ll, hrec .lu, hrec .rl, hrec .ru, ← g0.cornerDistMultiset_eq_ofList]
-    exact sys.cornerDistMultiset_translatePoint driverCell (0, 0) p
-  exact mem_filterByRiderCircle_self sys hcell riderLoc p hds
+  have hrecE := recoverEFromSorted_eq_mul_gcd he r (sys.cell driverCell) p σ
+  simp only [sys.cell_width, sys.cell_height, hcop, mul_one] at hrecE
+  rcases hrecE with h1 | h2
+  · exact Finset.mem_union_left _
+      (mem_harvestLocationsWithE_self sys hcell riderLoc p he r dThreshold σ h1)
+  · exact Finset.mem_union_right _
+      (mem_harvestLocationsWithE_self sys hcell riderLoc p he r dThreshold σ h2)
 
 /-- **Section 3.3 Perturbation-Mitigation Analysis (`main.tex:646-665`)**:
 if the driver applies the perturbation countermeasure of Kumaraswamy et al. by replacing her true
 location `p` with a perturbed location `pPert` inside a disk of radius `τ`
-(`dist (toEuclidean p) (toEuclidean pPert) ≤ τ`) in an adjacent grid cell, our attack recovers a
-candidate set containing `pPert` — hence containing a point within Euclidean distance `≤ τ` of `p`.
--/
+(`dist (toEuclidean p) (toEuclidean pPert) ≤ τ`) in an adjacent grid cell, our permutation-invariant
+attack recovers a candidate set containing `pPert` — hence containing a point within Euclidean
+distance `≤ τ` of `p`. -/
 theorem perturbed_driver_recovered_within_radius (sys : GridSystem)
     {riderCell driverCell : ℤ × ℤ} (hcell : driverCell ∈ GridSystem.adjacentCells riderCell)
     (riderLoc p pPert : ℤ × ℤ) {τ : ℝ} (hpert : dist (toEuclidean p) (toEuclidean pPert) ≤ τ)
-    {e : ℤ} (he : 0 < e) (r dThreshold : ℤ)
+    {e : ℤ} (he : 0 < e) (r dThreshold : ℤ) (σ : Equiv.Perm Corner)
     (hcop : Int.gcd (reducedOffsetX (sys.cell driverCell) pPert)
                     (reducedOffsetY (sys.cell driverCell) pPert) = 1) :
     ∃ q ∈ harvestLocations sys riderCell riderLoc dThreshold (sqDist riderLoc pPert)
-            (blindComparison e r dThreshold (sys.cell driverCell) pPert),
+            (permutedBlindComparison e r dThreshold σ (sys.cell driverCell) pPert),
       q = pPert ∧ dist (toEuclidean p) (toEuclidean q) ≤ τ :=
-  ⟨pPert, mem_harvestLocations_self sys hcell riderLoc pPert he r dThreshold hcop, rfl, hpert⟩
+  ⟨pPert, mem_harvestLocations_self sys hcell riderLoc pPert he r dThreshold σ hcop, rfl, hpert⟩
 
 end Papers.arxiv_2210_13263

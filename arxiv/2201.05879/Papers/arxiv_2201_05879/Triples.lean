@@ -65,13 +65,13 @@ orientation to Mathlib's circular betweenness relation `btw`.
 ## Source correspondence
 
 - `Orientation-preserving-version-January-2022.tex`, Section 2,
-  `\label{thm:triples}`, forward direction (lines 115–122):
+  Theorem 3, forward direction (lines 115–122):
   `Papers.arxiv_2201_05879.IsOrientationPreserving.triple_orientation`,
   `Papers.arxiv_2201_05879.IsOrientationReversing.triple_orientation`,
   `Papers.arxiv_2201_05879.sameOrientation_triple_of_isOrientationPreserving`,
   `Papers.arxiv_2201_05879.sameOrientation_triple_reverse_of_isOrientationReversing`.
 - `Orientation-preserving-version-January-2022.tex`, Section 2,
-  `\label{thm:triples}`, converse argument (lines 124–166):
+  Theorem 3, converse argument (lines 124–166):
   `Papers.arxiv_2201_05879.exists_cyclic_triple_not_isCyclicSeq_of_not_isOrientationPreserving`,
   `Papers.arxiv_2201_05879.exists_cyclic_triple_not_isAntiCyclicSeq_of_not_isOrientationReversing`,
   `Papers.arxiv_2201_05879.isOrientationPreserving_iff_forall_triple`,
@@ -88,7 +88,7 @@ orientation to Mathlib's circular betweenness relation `btw`.
   `Papers.arxiv_2201_05879.forall_triple_reverse_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_05879
 
@@ -242,7 +242,7 @@ private lemma triple_both_orientations_of_card_image_le_two {n : ℕ} {α : Fin 
 
 /-- The alternating rank-$2$ transformation $0 \mapsto 0, 1 \mapsto 1, 2 \mapsto 0, 3 \mapsto 1$ on
 $\mathrm{Fin}\,4$. -/
-def alternatingModTwo : Fin 4 → Fin 4 := ![0, 1, 0, 1]
+@[expose] def alternatingModTwo : Fin 4 → Fin 4 := ![0, 1, 0, 1]
 
 lemma alternatingModTwo_def : alternatingModTwo = ![0, 1, 0, 1] := rfl
 

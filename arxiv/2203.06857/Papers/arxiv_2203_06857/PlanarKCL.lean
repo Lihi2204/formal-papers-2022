@@ -44,8 +44,8 @@ Formalizes Sections 5–7 of K. R. Arun and Phoolan Prasad, *System of Kinematic
   `satisfiesKCL2DIntegralOn_iff_kcl2D`, `satisfiesKCL2DOn_iff_diffKCL`,
   `kcl2D_iff_exists_planarRayCoordMap`, `planarKCL_eikonal_and_ray_of_injOn`.
 ## Source correspondence
-* Sections 5–7 (–, –, ,
-  ) of `arXiv:2203.06857v1`.
+* Sections 5–7 (Eqs. (5.1)–(5.17), Eqs. (6.1)–(6.3), Eqs. (7.1)–(7.2), and Section 7
+  equivalence theorem) of `arXiv:2203.06857v1`.
 ## Formalization Notes
 * Equation (5.12) omits the minus sign from differentiating $\cos\theta = n_1$;
   repaired in `planarEikonal_hasDerivAt_angle_along_ray` (counterexample
@@ -53,9 +53,12 @@ Formalizes Sections 5–7 of K. R. Arun and Phoolan Prasad, *System of Kinematic
 * Equation (6.1) reverses the boundary difference (and prints `\xi_ell`); repaired
   in `SatisfiesKCL2DIntegralOn` and `satisfiesKCL2DIntegralOn_iff_kcl2D` (counterexample
   `kcl2D_printed_eq_6_1_sign_counterexample`).
+* `planarKCL_eikonal_and_ray_of_injOn` makes explicit the standard regularity ($C^1$/$C^2$ on
+  open $\mathcal{D}_r$), metric positivity ($g > 0$, $m > 0$), and one-to-one mapping (`InjOn X Dr`)
+  hypotheses assumed in Sections 5 and 7.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2203_06857
 open Filter MeasureTheory Metric Set
@@ -65,6 +68,7 @@ local notation "E2" => EuclideanSpace ℝ (Fin 2)
 
 /-! ### Two-Dimensional Euclidean Vector Interface -/
 /-- Two-dimensional Euclidean vector $(x, y) \in \mathbb{R}^2$ in `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose]
 def vec2 (x y : ℝ) : E2 := WithLp.toLp 2 ![x, y]
 theorem vec2_def (x y : ℝ) : vec2 x y = WithLp.toLp 2 ![x, y] := rfl
 @[simp, grind =] theorem vec2_apply_zero (x y : ℝ) : vec2 x y 0 = x := rfl
@@ -91,6 +95,7 @@ private lemma inner_eq_coord (u v : E2) : ⟪u, v⟫ = u 0 * v 0 + u 1 * v 1 := 
 theorem norm_vec2 (x y : ℝ) : ‖vec2 x y‖ = √(x ^ 2 + y ^ 2) := by
   rw [← Real.sqrt_sq (norm_nonneg _), norm_sq_vec2]
 /-- Continuous linear equivalence between `ℝ × ℝ` and `EuclideanSpace ℝ (Fin 2)` via `vec2`. -/
+@[expose]
 def vec2Equiv : (ℝ × ℝ) ≃L[ℝ] E2 := LinearEquiv.toContinuousLinearEquiv
   { toFun := fun p ↦ vec2 p.1 p.2, invFun := fun v ↦ (v 0, v 1), left_inv := fun _ ↦ rfl,
     map_add' := fun p q ↦ (vec2_add p.1 p.2 q.1 q.2).symm, right_inv := vec2_eta,
@@ -161,16 +166,19 @@ private lemma diffAt_snd {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] 
 
 /-! ### Section 5: Isotropic Planar Curve Evolution and Eikonal Equation -/
 /-- Zero level set $\Omega_t = \{x \in \mathbb{R}^2 \mid \varphi(x, t) = 0\}$ at time $t$. -/
+@[expose]
 def planarZeroLevelSet (φ : E2 → ℝ → ℝ) (t : ℝ) : Set E2 := {x | φ x t = 0}
 theorem planarZeroLevelSet_def (φ t) : planarZeroLevelSet φ t = {x | φ x t = 0} := rfl
 @[simp, grind =] theorem mem_planarZeroLevelSet_iff {φ t x} :
     x ∈ planarZeroLevelSet φ t ↔ φ x t = 0 := Iff.rfl
 /-- Normal propagation speed $C \equiv m = -\varphi_t / \|\nabla \varphi\|$ of $\varphi$. -/
+@[expose]
 def planarLevelSetSpeed (φ : E2 → ℝ → ℝ) (x : E2) (t : ℝ) : ℝ :=
   -deriv (fun s ↦ φ x s) t / ‖∇ (fun y ↦ φ y t) x‖
 theorem planarLevelSetSpeed_def (φ x t) :
     planarLevelSetSpeed φ x t = -deriv (fun s ↦ φ x s) t / ‖∇ (fun y ↦ φ y t) x‖ := rfl
 /-- Unit normal vector $\mathbf{n} = \nabla\varphi / \|\nabla\varphi\|$ to $\varphi(\cdot, t)$. -/
+@[expose]
 def planarLevelSetNormal (φ : E2 → ℝ → ℝ) (x : E2) (t : ℝ) : E2 :=
   (‖∇ (fun y ↦ φ y t) x‖)⁻¹ • ∇ (fun y ↦ φ y t) x
 theorem planarLevelSetNormal_def (φ x t) :
@@ -181,10 +189,12 @@ theorem planarLevelSetNormal_def (φ x t) :
   rw [planarLevelSetNormal, norm_smul, norm_inv, norm_norm,
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr hgrad)]
 /-- Isotropic ray velocity vector $\boldsymbol{\chi} = m \mathbf{n}$ in the normal direction. -/
+@[expose]
 def planarRayVelocity (n : E2) (m : ℝ) : E2 := m • n
 theorem planarRayVelocity_def (n m) : planarRayVelocity n m = m • n := rfl
 @[simp, grind =] theorem planarRayVelocity_apply (n m i) : planarRayVelocity n m i = m * n i := rfl
 /-- Two-dimensional eikonal equation $\varphi_t + m \|\nabla \varphi\| = 0$ on $U \times I_t$. -/
+@[expose]
 def SatisfiesPlanarEikonalOn (U : Set E2) (It : Set ℝ) (φ m : E2 → ℝ → ℝ) : Prop :=
   ∀ x ∈ U, ∀ t ∈ It, deriv (fun s ↦ φ x s) t + m x t * ‖∇ (fun y ↦ φ y t) x‖ = 0
 theorem satisfiesPlanarEikonalOn_def (U It φ m) : SatisfiesPlanarEikonalOn U It φ m ↔
@@ -248,11 +258,13 @@ theorem planarEikonal_mem_zeroLevelSet_along_ray {U : Set E2} {It : Set ℝ} (hI
   rw [mem_planarZeroLevelSet_iff, hle]; exact hx₀
 /-! ### Angular Frame and Directional Derivative Operators -/
 /-- Unit normal vector $(\cos\theta, \sin\theta)$ making angle $\theta$ with the $x$-axis. -/
+@[expose]
 def planarUnitNormal (θ : ℝ) : E2 := vec2 (cos θ) (sin θ)
 theorem planarUnitNormal_def (θ : ℝ) : planarUnitNormal θ = vec2 (cos θ) (sin θ) := rfl
 @[simp, grind =] theorem planarUnitNormal_apply_zero (θ : ℝ) : planarUnitNormal θ 0 = cos θ := rfl
 @[simp, grind =] theorem planarUnitNormal_apply_one (θ : ℝ) : planarUnitNormal θ 1 = sin θ := rfl
 /-- Unit tangent vector $(-\sin\theta, \cos\theta)$ perpendicular to `planarUnitNormal θ`. -/
+@[expose]
 def planarUnitTangent (θ : ℝ) : E2 := vec2 (-sin θ) (cos θ)
 theorem planarUnitTangent_def (θ : ℝ) : planarUnitTangent θ = vec2 (-sin θ) (cos θ) := rfl
 @[simp, grind =] theorem planarUnitTangent_apply_zero (θ) : planarUnitTangent θ 0 = -sin θ := rfl
@@ -290,6 +302,7 @@ theorem planarHasDerivAt_unitTangent (θ) :
     HasDerivAt planarUnitTangent (-planarUnitNormal θ) θ := by
   simpa [planarUnitNormal] using hasDerivAt_vec2 (Real.hasDerivAt_sin θ).neg (Real.hasDerivAt_cos θ)
 /-- Ray material derivative $\partial_t + m(\cos\theta\,\partial_x + \sin\theta\,\partial_y)$. -/
+@[expose]
 def planarRayMaterialDeriv (m θ : ℝ) (F : E2 → ℝ → ℝ) (x : E2) (t : ℝ) : ℝ :=
   deriv (fun s ↦ F x s) t + m * ⟪planarUnitNormal θ, ∇ (fun y ↦ F y t) x⟫
 theorem planarRayMaterialDeriv_def (m θ : ℝ) (F : E2 → ℝ → ℝ) (x : E2) (t : ℝ) :
@@ -308,6 +321,7 @@ theorem planarRayMaterialDeriv_hasDerivAt_along_ray {F : E2 → ℝ → ℝ} {X 
   refine (hasDerivAt_uncurry_along_curve hF hX).congr_deriv ?_
   rw [planarRayMaterialDeriv, real_inner_smul_left]
 /-- Tangential operator $(-\sin\theta\,\partial_x + \cos\theta\,\partial_y) f$ along $\Omega_t$. -/
+@[expose]
 def planarTangentialOp (θ : ℝ) (f : E2 → ℝ) (x : E2) : ℝ := ⟪planarUnitTangent θ, ∇ f x⟫
 theorem planarTangentialOp_def (θ f x) :
     planarTangentialOp θ f x = ⟪planarUnitTangent θ, ∇ f x⟫ := rfl
@@ -505,6 +519,7 @@ theorem planarEikonal_printed_eq_5_12_counterexample :
 /-! ### Ray Coordinates and the Expanding Circle Verification -/
 /-- Ray-coordinate map $X : \mathcal{D}_r \to \mathbb{R}^2$ with $X_t = m\,\mathbf{n}(\theta)$ and
 $X_\xi = g\,\boldsymbol{\tau}(\theta)$ on $\mathcal{D}_r$. -/
+@[expose]
 def IsPlanarRayCoordMapOn (Dr : Set (ℝ × ℝ)) (X : ℝ × ℝ → E2) (g θ m : ℝ × ℝ → ℝ) : Prop :=
   ∀ p ∈ Dr, HasDerivAt (fun t ↦ X (p.1, t)) (m p • planarUnitNormal (θ p)) p.2 ∧
     HasDerivAt (fun ξ ↦ X (ξ, p.2)) (g p • planarUnitTangent (θ p)) p.1
@@ -610,6 +625,7 @@ theorem planarRayCoord_diffKCL (hDr : IsOpen Dr) {X : ℝ × ℝ → E2} {g θ m
 end RayCoordHelpers
 /-- Ray-coordinate map $X(\xi, t) = ((R_0 + m_0 t)\cos\xi, (R_0 + m_0 t)\sin\xi)$ of an expanding
 circle. -/
+@[expose]
 def expandingCircleRayMap (R₀ m₀ : ℝ) (p : ℝ × ℝ) : E2 :=
   vec2 ((R₀ + m₀ * p.2) * cos p.1) ((R₀ + m₀ * p.2) * sin p.1)
 theorem expandingCircleRayMap_def (R₀ m₀ : ℝ) (p : ℝ × ℝ) : expandingCircleRayMap R₀ m₀ p = vec2
@@ -662,6 +678,7 @@ theorem expandingCircleRayMap_injOn {R₀ m₀ : ℝ} (hm₀ : m₀ ≠ 0) : Inj
     (mul_left_cancel₀ hq.2.ne' h0)) ht
 /-! ### Section 6: Two-Dimensional System of Kinematical Conservation Laws -/
 /-- Conserved tangential density vector $(-g\sin\theta, g\cos\theta)$ of 2-D KCL. -/
+@[expose]
 def kcl2DConservedDensity (g θ : ℝ) : E2 := vec2 (-g * sin θ) (g * cos θ)
 theorem kcl2DConservedDensity_def (g θ) :
     kcl2DConservedDensity g θ = vec2 (-g * sin θ) (g * cos θ) := rfl
@@ -674,6 +691,7 @@ theorem kcl2DConservedDensity_eq_smul_unitTangent (g θ) :
     kcl2DConservedDensity g θ = g • planarUnitTangent θ := by
   ext i; fin_cases i <;> simp [kcl2DConservedDensity, planarUnitTangent]
 /-- Ray velocity vector $(m\cos\theta, m\sin\theta)$ of 2-D KCL. -/
+@[expose]
 def kcl2DRayVelocity (m θ : ℝ) : E2 := vec2 (m * cos θ) (m * sin θ)
 theorem kcl2DRayVelocity_def (m θ) : kcl2DRayVelocity m θ = vec2 (m * cos θ) (m * sin θ) := rfl
 @[simp, grind =]
@@ -685,6 +703,7 @@ theorem kcl2DRayVelocity_eq_smul_unitNormal (m θ) : kcl2DRayVelocity m θ = m �
   by ext i; fin_cases i <;> rfl
 /-- Symbolic 2-D KCL $(g\sin\theta)_t + (m\cos\theta)_\xi = 0$ and $(g\cos\theta)_t -
 (m\sin\theta)_\xi = 0$ on $\mathcal{D}_r$. -/
+@[expose]
 def SatisfiesKCL2DOn (Dr : Set (ℝ × ℝ)) (g θ m : ℝ × ℝ → ℝ) : Prop :=
   ∀ p ∈ Dr, deriv (fun t ↦ g (p.1, t) * sin (θ (p.1, t))) p.2 +
       deriv (fun ξ ↦ m (ξ, p.2) * cos (θ (ξ, p.2))) p.1 = 0 ∧
@@ -697,6 +716,7 @@ theorem satisfiesKCL2DOn_def (Dr : Set (ℝ × ℝ)) (g θ m : ℝ × ℝ → �
 /-- Integral 2-D KCL on $I_\xi \times I_t$, repairing the boundary flux sign in Equation (6.1) of
 `arXiv:2203.06857v1`: RHS $(m\cos\theta, m\sin\theta)(\xi_r, t) - (m\cos\theta,
 m\sin\theta)(\xi_\ell, t)$. -/
+@[expose]
 def SatisfiesKCL2DIntegralOn (Iξ It : Set ℝ) (g θ m : ℝ × ℝ → ℝ) : Prop :=
   ∀ ξℓ ∈ Iξ, ∀ ξr ∈ Iξ, uIcc ξℓ ξr ⊆ Iξ → ∀ t ∈ It,
     IntervalIntegrable (fun ξ ↦ kcl2DConservedDensity (g (ξ, t)) (θ (ξ, t))) volume ξℓ ξr ∧

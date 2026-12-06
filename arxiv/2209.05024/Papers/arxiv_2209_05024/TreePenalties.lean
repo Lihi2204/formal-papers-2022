@@ -54,7 +54,7 @@ Corresponds to `paper.tex` (`arXiv:2209.05024v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_05024
 
@@ -63,6 +63,7 @@ open scoped BigOperators
 section BinaryAndWitness
 
 /-- Entrywise `{0, 1}`-valued matrix predicate. -/
+@[expose]
 def IsBinaryMatrix {α β : Type*} (m : α → β → ℝ) : Prop :=
   ∀ a b, m a b = 0 ∨ m a b = 1
 
@@ -91,11 +92,13 @@ structure RootedTreeOrdering (V : Type*) (k : ℕ) where
   par_lt : ∀ (i : Fin k) (hi : 1 ≤ i.1), (par i hi).1 < i.1
 
 /-- Canonical position matrix `x_{v, i} ∈ {0, 1}` induced by `w : RootedTreeOrdering V k`. -/
+@[expose]
 def ordPosX {V : Type*} [DecidableEq V] {k : ℕ} (w : RootedTreeOrdering V k)
     (v : V) (i : Fin k) : ℝ :=
   if w.ord i = v then 1 else 0
 
 /-- Canonical parent-position matrix `y_{v, j} ∈ {0, 1}` induced by `w : RootedTreeOrdering V k`. -/
+@[expose]
 def ordParY {V : Type*} [DecidableEq V] {k : ℕ} (w : RootedTreeOrdering V k)
     (v : V) (j : Fin (k - 1)) : ℝ :=
   if ∃ (i : Fin k) (hi : 1 ≤ i.1), w.ord i = v ∧ w.par i hi = j then 1 else 0
@@ -125,6 +128,7 @@ lemma isBinaryMatrix_ordParY {V : Type*} [DecidableEq V] {k : ℕ} (w : RootedTr
 
 /-- A pair `(x, y)` is a valid tree encoding of size `k` if it arises from some
 `RootedTreeOrdering V k`. -/
+@[expose]
 def EncodesRootedTreeOrdering {V : Type*} [DecidableEq V] (k : ℕ)
     (x : V → Fin k → ℝ) (y : V → Fin (k - 1) → ℝ) : Prop :=
   ∃ w : RootedTreeOrdering V k, x = ordPosX w ∧ y = ordParY w
@@ -141,6 +145,7 @@ section Penalties
 
 /-- Permutation collision and occupancy penalty (`H_{Cst}^{(1)} / \lambda_A` in kMST,
 `paper.tex:215`). -/
+@[expose]
 def permCollisionPenalty {V : Type*} [Fintype V] [LinearOrder V] {k : ℕ}
     (x : V → Fin k → ℝ) : ℝ :=
   (∑ v : V, ∑ u : V, if v < u then ∑ i : Fin k, x u i * x v i else 0) +
@@ -149,32 +154,38 @@ def permCollisionPenalty {V : Type*} [Fintype V] [LinearOrder V] {k : ℕ}
 
 /-- Permutation bijection penalty (`H_{Cst}^{(1)} / \lambda_A` in DCMST and MLST,
 `paper.tex:269, 339`). -/
+@[expose]
 def permBijectionPenalty {V : Type*} [Fintype V] {k : ℕ} (x : V → Fin k → ℝ) : ℝ :=
   (∑ v : V, (1 - ∑ i : Fin k, x v i) ^ 2) + ∑ i : Fin k, (1 - ∑ v : V, x v i) ^ 2
 
 /-- Forward-parent penalty (`paper.tex:184, 221, 275, 345`): penalizes a vertex at position
 `i ≥ 2` connecting to any position `j ≥ i`. -/
+@[expose]
 def forwardParentPenalty {V : Type*} [Fintype V] {k : ℕ}
     (x : V → Fin k → ℝ) (y : V → Fin (k - 1) → ℝ) : ℝ :=
   ∑ u : V, ∑ i : Fin k,
     if 1 ≤ i.1 then x u i * ∑ j : Fin (k - 1), if i.1 ≤ j.1 then y u j else 0 else 0
 
 /-- Parent-count penalty for `k`-vertex trees (`paper.tex:221`). -/
+@[expose]
 def parentCountPenaltyKMST {V : Type*} [Fintype V] {k : ℕ}
     (x : V → Fin k → ℝ) (y : V → Fin (k - 1) → ℝ) : ℝ :=
   ∑ v : V, ((∑ i : Fin k, if 1 ≤ i.1 then x v i else 0) - ∑ j : Fin (k - 1), y v j) ^ 2
 
 /-- Parent-count penalty for spanning trees (`paper.tex:275, 345`). -/
+@[expose]
 def parentCountPenaltySpanning {V : Type*} [Fintype V] {k : ℕ}
     (x : V → Fin k → ℝ) (y : V → Fin (k - 1) → ℝ) : ℝ :=
   ∑ v : V, (1 - (if h : 0 < k then x v ⟨0, h⟩ else 0) - ∑ j : Fin (k - 1), y v j) ^ 2
 
 /-- Combined structural penalty (divided by `\lambda_A`) for kMST. -/
+@[expose]
 def kmstStructuralPenalty {V : Type*} [Fintype V] [LinearOrder V] {k : ℕ}
     (x : V → Fin k → ℝ) (y : V → Fin (k - 1) → ℝ) : ℝ :=
   permCollisionPenalty x + forwardParentPenalty x y + parentCountPenaltyKMST x y
 
 /-- Combined structural penalty (divided by `\lambda_A`) for DCMST and MLST. -/
+@[expose]
 def spanningStructuralPenalty {V : Type*} [Fintype V] {k : ℕ}
     (x : V → Fin k → ℝ) (y : V → Fin (k - 1) → ℝ) : ℝ :=
   permBijectionPenalty x + forwardParentPenalty x y + parentCountPenaltySpanning x y

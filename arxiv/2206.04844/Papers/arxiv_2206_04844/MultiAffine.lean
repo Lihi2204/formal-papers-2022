@@ -43,17 +43,18 @@ Complementarity Constraints*:
 
 ## Source correspondence
 
-Source: `L1EP-submit.tex` (`arXiv:2206.04844`):
-- , : `blockUpdate`, `IsMultiAffine`,
-  `IsMultiAffineLp`.
-- : `IsMultiAffineLp.affineMap`.
+Source: `L1EP-submit.tex` (`arXiv:2206.04844v1`):
+- Section 1 (`L1EP-submit.tex:150`), Section 3 (`L1EP-submit.tex:327–345`): `blockUpdate`,
+  `IsMultiAffine`, `IsMultiAffineLp`.
+- Eq. (3.1) (`L1EP-submit.tex:334–337`), Eq. (3.3) (`L1EP-submit.tex:394–397`):
+  `IsMultiAffineLp.affineMap`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_04844
 
@@ -68,6 +69,7 @@ variable {ι : Type*} {E : ι → Type*} [DecidableEq ι]
 
 /-- Replaces the `i`-th block of `z : PiLp 2 E` with `u : E i`, keeping all other blocks
 unchanged. -/
+@[expose, nolint defsWithUnderscore]
 def blockUpdate (z : PiLp 2 E) (i : ι) (u : E i) : PiLp 2 E :=
   WithLp.toLp 2 (Function.update z.ofLp i u)
 
@@ -159,6 +161,7 @@ variable {ι : Type*} {E : ι → Type*} [DecidableEq ι]
 /-- A real-valued function on `∀ i, E i` is **multi-affine** if it preserves every affine
 combination `a • u + b • v` (`a + b = 1`) in each coordinate block `i` with all other blocks
 fixed. -/
+@[expose, nolint defsWithUnderscore]
 def IsMultiAffine (f : (∀ i, E i) → ℝ) : Prop :=
   ∀ (z : ∀ i, E i) (i : ι) (u v : E i) (a b : ℝ), a + b = 1 →
     f (Function.update z i (a • u + b • v)) =
@@ -182,6 +185,7 @@ theorem isMultiAffine_iff {f : (∀ i, E i) → ℝ} :
 
 /-- Constructive `ℝ`-affine restriction `u ↦ f (Function.update z i u)` of a multi-affine
 function `f` along coordinate block `i` with the remaining blocks fixed at `z`. -/
+@[expose, nolint defsWithUnderscore]
 def IsMultiAffine.affineMap {f : (∀ i, E i) → ℝ} (hf : IsMultiAffine f)
     (z : ∀ i, E i) (i : ι) : E i →ᵃ[ℝ] ℝ :=
   have hsmul : ∀ (c : ℝ) (u : E i),
@@ -381,6 +385,7 @@ theorem IsMultiAffine.continuous [Finite ι] {E : ι → Type*}
 
 /-- A function `f : PiLp 2 E → ℝ` is **multi-affine** if its pullback along `WithLp.toLp 2` is
 multi-affine. -/
+@[expose, nolint defsWithUnderscore]
 def IsMultiAffineLp (f : PiLp 2 E → ℝ) : Prop :=
   IsMultiAffine (fun z : ∀ i, E i ↦ f (WithLp.toLp 2 z))
 
@@ -406,6 +411,7 @@ theorem IsMultiAffineLp.of_ofLp {f : (∀ i, E i) → ℝ} (hf : IsMultiAffine f
 
 /-- Constructive `ℝ`-affine restriction `u ↦ f (blockUpdate z i u)` of a multi-affine function
 `f : PiLp 2 E → ℝ` along coordinate block `i` with the remaining blocks fixed at `z`. -/
+@[expose, nolint defsWithUnderscore]
 def IsMultiAffineLp.affineMap {f : PiLp 2 E → ℝ} (hf : IsMultiAffineLp f)
     (z : PiLp 2 E) (i : ι) : E i →ᵃ[ℝ] ℝ :=
   IsMultiAffine.affineMap hf z.ofLp i

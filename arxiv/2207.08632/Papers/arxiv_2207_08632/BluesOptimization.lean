@@ -167,7 +167,7 @@ theorem mann_cert_chain :
   have s3 := mann_step_cert (n := 2) (by decide) s2.1 g3 mannGram3_den q3
   exact ⟨s3.1, s1.2.1, s2.2.1, s3.2.1, s1.2.2, s2.2.2, s3.2.2⟩
 
-/-- Reported numerical approximations (`\eqref{eq:ramos_BLUES_mann_alphas}`) for BLUES Mann
+/-- Reported numerical approximations (Eq. (21), `BLUES_convergence.tex:288--295`) for BLUES Mann
 parameters $\alpha_1 \approx 1.2118$, $\alpha_2 \approx 1.1993$, $\alpha_3 \approx 1.0524$. -/
 theorem bluesMannOptAlpha_approx :
     |bluesMannOptAlpha1 - 1.2118| < 5e-5 ∧
@@ -390,7 +390,7 @@ theorem ish_cert_chain :
   have s3 := ish_step_lemma (by decide) s2.1 g3 a3 ishGram3_det ishGram3_numA q3
   exact ⟨s3.1, s1.2.1, s1.2.2.1, s2.2.1, s2.2.2.1, s3.2.1, s3.2.2.1, s1.2.2.2, s2.2.2.2, s3.2.2.2⟩
 
-/-- Reported numerical approximations (`\eqref{eq:ramos_BLUES_ishikawa_alphas_betas}`) for BLUES
+/-- Reported numerical approximations (Eqs. (23)--(24), `BLUES_convergence.tex:307--311`) for BLUES
 Ishikawa parameters $\alpha_{1,2,3}$ and $\beta_{1,2,3}$. -/
 theorem bluesIshikawaOpt_approx :
     |bluesIshikawaOptAlpha1 - 0.95312| < 1e-5 ∧ |bluesIshikawaOptBeta1 - 1.52507| < 1e-5 ∧
@@ -425,7 +425,7 @@ theorem bluesIshikawaOpt_alpha_lt_one :
   exact ⟨by linarith, by linarith, by linarith⟩
 
 /-- Truncation gap between exact optimal $\beta_3 \approx 1.160094$ and the reported 4-decimal
-approximation $1.1600$ (`\eqref{eq:ramos_BLUES_ishikawa_alphas_betas}`):
+approximation $1.1600$ (Eq. (24), `BLUES_convergence.tex:310`):
 $5 \times 10^{-5} < |\beta_3 - 1.1600| < 10^{-4}$. -/
 theorem bluesIshikawaOpt_beta3_reported_gap :
     5e-5 < |bluesIshikawaOptBeta3 - 1.1600| ∧ |bluesIshikawaOptBeta3 - 1.1600| < 1e-4 := by

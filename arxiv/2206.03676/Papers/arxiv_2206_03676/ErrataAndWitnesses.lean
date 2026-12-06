@@ -34,14 +34,14 @@ three literal statement discrepancies in Ya-Jing Ma, Feng Wang, Xian-Yuan Wu, an
 - `NonStrictOrderPreserving`, `not_exists_nonStrictOrderPreserving_of_ne_zero`,
   `not_exists_nonStrictOrderPreserving_uniform_two`, `not_forall_orderPreserving_nonStrict`:
   counterexample and refutation of the literal non-strict inequality $1 \le j \le i \le n$
-  printed in Definition 1.2 (, `main.tex` line 225).
+  printed in Definition 1.2 (`main.tex` line 225).
 - `err2P`, `err2Q`, `err2HatP`, `not_isOrderPreserving_err2HatP`,
   `not_forall_isMinOn_isoentropyCouplingSet_isOrderPreserving`,
   `err2P3`, `err2HatP3`, `not_isOrderPreserving_err2HatP3`:
   strictly decreasing $2 \times 2$ counterexample in $\mathcal{C}_e(\mathbf{p}, \mathbf{q})$,
   universal refutation, and fixed-marginal $3 \times 3$ counterexample in
   $\mathcal{C}(\mathbf{p}, \mathbf{q})$ to the literal claim in the first sentence of Theorem 1.4
-  (, `main.tex` line 237) that every minimizer in $\mathcal{C}_e(\mathbf{p},
+  (`main.tex` line 237) that every minimizer in $\mathcal{C}_e(\mathbf{p},
   \mathbf{q})$ is itself order-preserving.
 - `diagCoupling2`, `antiDiagCoupling2`, `not_injective_couplingToIsoentropyQuotient_uniform_two`,
   `not_forall_bijective_couplingToIsoentropyQuotient`:
@@ -52,10 +52,10 @@ three literal statement discrepancies in Ya-Jing Ma, Feng Wang, Xian-Yuan Wu, an
 ## Source correspondence
 
 In `main.tex` (`arXiv:2206.03676v1`):
-- Definition 1.2 (, line 225): `NonStrictOrderPreserving`,
+- Definition 1.2 (line 225): `NonStrictOrderPreserving`,
   `not_exists_nonStrictOrderPreserving_of_ne_zero`,
   `not_exists_nonStrictOrderPreserving_uniform_two`, `not_forall_orderPreserving_nonStrict`.
-- Theorem 1.4 (, line 237, first sentence): `err2HatP_isMinOn`,
+- Theorem 1.4 (line 237, first sentence): `err2HatP_isMinOn`,
   `not_isOrderPreserving_err2HatP`,
   `not_forall_isMinOn_isoentropyCouplingSet_isOrderPreserving`, `err2HatP3_isMinOn`,
   `not_isOrderPreserving_err2HatP3`.
@@ -73,7 +73,7 @@ All three statement discrepancies documented in `Papers/arxiv_2206_03676/README.
 paper's standing assumptions.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -112,6 +112,7 @@ private lemma witnessPFun_sum : ∑ i : Fin 3, witnessPFun i = 1 := by
 
 /-- Non-uniform strictly decreasing isoentropy distribution $(1/2, 1/3, 1/6)$ on
 $\mathrm{Fin}\,3$. -/
+@[nolint defsWithUnderscore]
 def witnessP : PMF (Fin 3) :=
   PMF.ofFintype
     (fun i : Fin 3 ↦ ENNReal.ofReal (match i with | 0 => 1 / 2 | 1 => 1 / 3 | 2 => 1 / 6))
@@ -120,7 +121,7 @@ def witnessP : PMF (Fin 3) :=
 /-- Pointwise evaluation of `witnessP`. -/
 @[simp]
 theorem witnessP_apply (i : Fin 3) :
-    witnessP i = ENNReal.ofReal (match i with | 0 => 1 / 2 | 1 => 1 / 3 | 2 => 1 / 6) := rfl
+    witnessP i = ENNReal.ofReal (match i with | 0 => 1 / 2 | 1 => 1 / 3 | 2 => 1 / 6) := by rfl
 
 private def witnessQFun (i : Fin 3) : ℝ :=
   match i with
@@ -137,6 +138,7 @@ private lemma witnessQFun_sum : ∑ i : Fin 3, witnessQFun i = 1 := by
 
 /-- Non-uniform strictly decreasing isoentropy distribution $(7/12, 1/4, 1/6)$ on
 $\mathrm{Fin}\,3$. -/
+@[nolint defsWithUnderscore]
 def witnessQ : PMF (Fin 3) :=
   PMF.ofFintype
     (fun i : Fin 3 ↦ ENNReal.ofReal (match i with | 0 => 7 / 12 | 1 => 1 / 4 | 2 => 1 / 6))
@@ -145,7 +147,7 @@ def witnessQ : PMF (Fin 3) :=
 /-- Pointwise evaluation of `witnessQ`. -/
 @[simp]
 theorem witnessQ_apply (i : Fin 3) :
-    witnessQ i = ENNReal.ofReal (match i with | 0 => 7 / 12 | 1 => 1 / 4 | 2 => 1 / 6) := rfl
+    witnessQ i = ENNReal.ofReal (match i with | 0 => 7 / 12 | 1 => 1 / 4 | 2 => 1 / 6) := by rfl
 
 /-- `witnessP` is strictly decreasing on $\mathrm{Fin}\,3$. -/
 theorem strictAnti_witnessP : StrictAnti witnessP := fun i j hij ↦
@@ -220,6 +222,7 @@ theorem witness_strict_entropy_drop :
 /-- Bijection between $\mathcal{C}(\mathrm{witnessP}, \mathrm{witnessQ})$ and
 $\mathcal{C}_e(\mathrm{witnessP}, \mathrm{witnessQ}) / {\sim}$ on the strictly decreasing
 $\mathrm{Fin}\,3$ marginals. -/
+@[nolint defsWithUnderscore]
 def witnessQuotientEquiv :
     CouplingSet witnessP witnessQ ≃ Quotient (isoentropyCouplingSetoid witnessP witnessQ) :=
   couplingEquivIsoentropyQuotientOfInjective
@@ -244,8 +247,8 @@ theorem witness_mainTheorems_inhabited :
     entropy_meetDist_le_sInf_orderPreserving (by decide : 2 ≤ 3)
       isIsoentropy_witnessP isIsoentropy_witnessQ⟩
 
-/-- Additional non-vacuity check covering Proposition 1 (`orderPreservingCouplingSet_nonempty`),
-Remark 2 two-sided bounds (`entropy_meetDist_bounds`), and Theorem 1 fixed-marginal optimality
+/-- Additional non-vacuity check covering Proposition 1.3 (`orderPreservingCouplingSet_nonempty`),
+Remark 1.2 two-sided bounds (`entropy_meetDist_bounds`), and Theorem 1.4 fixed-marginal optimality
 (`exists_orderPreserving_matrixPermEquiv_of_isMinOn_couplingSet_rep`) on non-monotone
 distributions $\mathbf{p}', \mathbf{q}' \in \mathcal{P}_3 \setminus \bar{\mathcal{P}}_3$. -/
 theorem witness_fixedMarginal_and_meetBounds_inhabited :
@@ -292,7 +295,8 @@ end IntendedDomainWitness
 section Def2DiagonalErratum
 
 /-- Literal non-strict lower-triangular vanishing condition $p_{i,j} = 0$ for all $j \le i$
-printed in Definition 2 of the source preprint (including diagonal entries $j = i$). -/
+printed in Definition 1.2 of the source preprint (including diagonal entries $j = i$). -/
+@[nolint defsWithUnderscore]
 def NonStrictOrderPreserving {n : ℕ} (P : PMF (Fin n × Fin n)) : Prop :=
   ∀ i j : Fin n, j ≤ i → P (i, j) = 0
 
@@ -325,7 +329,7 @@ theorem not_exists_nonStrictOrderPreserving_uniform_two :
   simp [u]
 
 /-- Explicit refutation of the literal non-strict lower-triangular condition (`j ≤ i` instead of
-`j < i`) in Definition 1.2 (, `main.tex:225`): it is false that for all `n ≥ 2` and
+`j < i`) in Definition 1.2 (`main.tex:225`): it is false that for all `n ≥ 2` and
 isoentropy distributions `p, q : PMF (Fin n)` there exists `P ∈ IsoentropyCouplingSet p q`
 satisfying `NonStrictOrderPreserving P`. -/
 theorem not_forall_orderPreserving_nonStrict :
@@ -352,6 +356,7 @@ private lemma err2PFun_sum : ∑ i : Fin 2, err2PFun i = 1 := by
   norm_num [err2PFun]
 
 /-- Strictly decreasing distribution $(3/4, 1/4)$ on $\mathrm{Fin}\,2$. -/
+@[nolint defsWithUnderscore]
 def err2P : PMF (Fin 2) :=
   PMF.ofFintype (fun i : Fin 2 ↦ ENNReal.ofReal (match i with | 0 => 3 / 4 | 1 => 1 / 4))
     (by exact sum_ofReal_eq_one err2PFun err2PFun_nonneg err2PFun_sum)
@@ -359,7 +364,7 @@ def err2P : PMF (Fin 2) :=
 /-- Pointwise evaluation of `err2P`. -/
 @[simp]
 theorem err2P_apply (i : Fin 2) :
-    err2P i = ENNReal.ofReal (match i with | 0 => 3 / 4 | 1 => 1 / 4) := rfl
+    err2P i = ENNReal.ofReal (match i with | 0 => 3 / 4 | 1 => 1 / 4) := by rfl
 
 private def err2QFun (i : Fin 2) : ℝ :=
   match i with
@@ -374,6 +379,7 @@ private lemma err2QFun_sum : ∑ i : Fin 2, err2QFun i = 1 := by
   norm_num [err2QFun]
 
 /-- Strictly decreasing distribution $(2/3, 1/3)$ on $\mathrm{Fin}\,2$. -/
+@[nolint defsWithUnderscore]
 def err2Q : PMF (Fin 2) :=
   PMF.ofFintype (fun i : Fin 2 ↦ ENNReal.ofReal (match i with | 0 => 2 / 3 | 1 => 1 / 3))
     (by exact sum_ofReal_eq_one err2QFun err2QFun_nonneg err2QFun_sum)
@@ -381,7 +387,7 @@ def err2Q : PMF (Fin 2) :=
 /-- Pointwise evaluation of `err2Q`. -/
 @[simp]
 theorem err2Q_apply (i : Fin 2) :
-    err2Q i = ENNReal.ofReal (match i with | 0 => 2 / 3 | 1 => 1 / 3) := rfl
+    err2Q i = ENNReal.ofReal (match i with | 0 => 2 / 3 | 1 => 1 / 3) := by rfl
 
 /-- `err2P` is strictly decreasing on $\mathrm{Fin}\,2$. -/
 theorem strictAnti_err2P : StrictAnti err2P := fun i j hij ↦ by
@@ -444,6 +450,7 @@ private lemma err2HatPFun_sum : ∑ z : Fin 2 × Fin 2, err2HatPFun z = 1 := by
   norm_num [err2HatPFun]
 
 /-- Row-swapped optimal coupling `[[0, 1/4], [2/3, 1/12]]` for `(err2P, err2Q)`. -/
+@[nolint defsWithUnderscore]
 def err2HatP : PMF (Fin 2 × Fin 2) :=
   PMF.ofFintype
     (fun z : Fin 2 × Fin 2 ↦
@@ -456,7 +463,7 @@ def err2HatP : PMF (Fin 2 × Fin 2) :=
 theorem err2HatP_apply (i j : Fin 2) :
     err2HatP (i, j) =
       ENNReal.ofReal
-        (match i, j with | 0, 0 => 0 | 0, 1 => 1 / 4 | 1, 0 => 2 / 3 | 1, 1 => 1 / 12) := rfl
+        (match i, j with | 0, 0 => 0 | 0, 1 => 1 / 4 | 1, 0 => 2 / 3 | 1, 1 => 1 / 12) := by rfl
 
 /-- `err2HatP` is row/column permutation-equivalent to
 `optimalCoupling2x2 err2P err2Q err2Q_zero_le_err2P_zero`. -/
@@ -495,10 +502,9 @@ theorem not_isOrderPreserving_err2HatP : ¬ IsOrderPreserving err2HatP := by
   rw [err2HatP_apply] at h10
   exact ofReal_ne_zero_of_pos (by norm_num) h10
 
-/-- Explicit refutation of the literal first sentence of Theorem 1.4 (,
-`main.tex:237`): it is false that every entropy minimizer
-$\hat{P} \in \mathcal{C}_e(\mathbf{p}, \mathbf{q})$ for $n \ge 2$ and
-$\mathbf{p}, \mathbf{q} \in \bar{\mathcal{P}}_n$ is itself order-preserving. -/
+/-- Explicit refutation of the literal first sentence of Theorem 1.4 (`main.tex:237`):
+it is false that every entropy minimizer $\hat{P} \in \mathcal{C}_e(\mathbf{p}, \mathbf{q})$
+for $n \ge 2$ and $\mathbf{p}, \mathbf{q} \in \bar{\mathcal{P}}_n$ is itself order-preserving. -/
 theorem not_forall_isMinOn_isoentropyCouplingSet_isOrderPreserving :
     ¬ ∀ (n : ℕ), 2 ≤ n → ∀ (p q : PMF (Fin n)), IsIsoentropy p → IsIsoentropy q →
       ∀ Phat ∈ IsoentropyCouplingSet p q,
@@ -532,6 +538,7 @@ private lemma err2P3Fun_sum : ∑ i : Fin 3, err2P3Fun i = 1 := by
   norm_num [err2P3Fun]
 
 /-- Non-uniform isoentropy distribution $(1/2, 1/4, 1/4)$ on $\mathrm{Fin}\,3$. -/
+@[nolint defsWithUnderscore]
 def err2P3 : PMF (Fin 3) :=
   PMF.ofFintype
     (fun i : Fin 3 ↦ ENNReal.ofReal (match i with | 0 => 1 / 2 | 1 => 1 / 4 | 2 => 1 / 4))
@@ -540,7 +547,7 @@ def err2P3 : PMF (Fin 3) :=
 /-- Pointwise evaluation of `err2P3`. -/
 @[simp]
 theorem err2P3_apply (i : Fin 3) :
-    err2P3 i = ENNReal.ofReal (match i with | 0 => 1 / 2 | 1 => 1 / 4 | 2 => 1 / 4) := rfl
+    err2P3 i = ENNReal.ofReal (match i with | 0 => 1 / 2 | 1 => 1 / 4 | 2 => 1 / 4) := by rfl
 
 /-- `err2P3` is an isoentropy distribution in $\bar{\mathcal{P}}_3$. -/
 theorem isIsoentropy_err2P3 : IsIsoentropy err2P3 :=
@@ -550,6 +557,7 @@ theorem isIsoentropy_err2P3 : IsIsoentropy err2P3 :=
 
 /-- Deterministic coupling `i ↦ (i, Equiv.swap 1 2 i)` of `(err2P3, err2P3)` with
 non-zero `(2, 1)` entry `1/4`. -/
+@[nolint defsWithUnderscore]
 def err2HatP3 : PMF (Fin 3 × Fin 3) :=
   err2P3.map (fun i : Fin 3 ↦ (i, Equiv.swap 1 2 i))
 
@@ -641,11 +649,13 @@ end Theorem1MinimizerErratum
 section QuotientInjectivityErratum
 
 /-- Diagonal coupling `diag(1/2, 1/2)` of the uniform distribution on $\mathrm{Fin}\,2$. -/
+@[nolint defsWithUnderscore]
 def diagCoupling2 : PMF (Fin 2 × Fin 2) :=
   (PMF.uniformFintype (Fin 2)).map (fun i : Fin 2 ↦ (i, i))
 
 /-- Anti-diagonal coupling `antiDiag(1/2, 1/2)` of the uniform distribution on
 $\mathrm{Fin}\,2$. -/
+@[nolint defsWithUnderscore]
 def antiDiagCoupling2 : PMF (Fin 2 × Fin 2) :=
   (PMF.uniformFintype (Fin 2)).map (fun i : Fin 2 ↦ (i, Equiv.swap 0 1 i))
 
@@ -711,8 +721,10 @@ theorem not_injective_couplingToIsoentropyQuotient_uniform_two :
   intro u hinj
   have hquot :
       couplingToIsoentropyQuotient u u ⟨diagCoupling2, diagCoupling2_mem_couplingSet⟩ =
-        couplingToIsoentropyQuotient u u ⟨antiDiagCoupling2, antiDiagCoupling2_mem_couplingSet⟩ :=
-    Quotient.sound diagCoupling2_matrixPermEquiv_antiDiagCoupling2
+        couplingToIsoentropyQuotient u u
+          ⟨antiDiagCoupling2, antiDiagCoupling2_mem_couplingSet⟩ := by
+    rw [couplingToIsoentropyQuotient_apply, couplingToIsoentropyQuotient_apply]
+    exact Quotient.sound diagCoupling2_matrixPermEquiv_antiDiagCoupling2
   have heq := congrArg Subtype.val (hinj hquot)
   exact diagCoupling2_ne_antiDiagCoupling2 heq
 

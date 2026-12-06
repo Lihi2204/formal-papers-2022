@@ -159,10 +159,468 @@ theorem dualRailGHZ3_eval :
     exact h
   rw [hH, hV]
 
-/-- Ancillary photon count of `dualRailGHZ3` (`main.tex:756`): 2 Bell states (4 input photons and
-2 detectors each) plus 1 fusion (1 detector) = 8 input photons, 3 output qubits, and 5 ancillary
-photons. -/
-theorem dualRailGHZ3_ancilla_count : 4 + 4 - 3 = 5 ∧ 2 + 2 + 1 = 5 := by omega
+/-- Syntactic count of input creation photons (`ket n`) in a raw `QPath` expression. -/
+def homKetPhotonCount :
+    {X Y : FreeMonoidalCategory qpathSig.Obj} →
+      TauCeti.TensorSignature.FreeMonoidal.Hom (S := qpathSig) X Y → ℕ
+  | _, _, .id _ => 0
+  | _, _, .α_hom _ _ _ => 0
+  | _, _, .α_inv _ _ _ => 0
+  | _, _, .l_hom _ => 0
+  | _, _, .l_inv _ => 0
+  | _, _, .ρ_hom _ => 0
+  | _, _, .ρ_inv _ => 0
+  | _, _, .coupon (QPathGen.ket n) => n.1
+  | _, _, .coupon (QPathGen.bra _) => 0
+  | _, _, .coupon (QPathGen.path _) => 0
+  | _, _, .comp f g => homKetPhotonCount f + homKetPhotonCount g
+  | _, _, .whiskerLeft _ f => homKetPhotonCount f
+  | _, _, .whiskerRight f _ => homKetPhotonCount f
+  | _, _, .tensor f g => homKetPhotonCount f + homKetPhotonCount g
+
+/-- Syntactic count of post-selected detector photons (`bra n`) in a raw `QPath` expression. -/
+def homBraPhotonCount :
+    {X Y : FreeMonoidalCategory qpathSig.Obj} →
+      TauCeti.TensorSignature.FreeMonoidal.Hom (S := qpathSig) X Y → ℕ
+  | _, _, .id _ => 0
+  | _, _, .α_hom _ _ _ => 0
+  | _, _, .α_inv _ _ _ => 0
+  | _, _, .l_hom _ => 0
+  | _, _, .l_inv _ => 0
+  | _, _, .ρ_hom _ => 0
+  | _, _, .ρ_inv _ => 0
+  | _, _, .coupon (QPathGen.ket _) => 0
+  | _, _, .coupon (QPathGen.bra n) => n.1
+  | _, _, .coupon (QPathGen.path _) => 0
+  | _, _, .comp f g => homBraPhotonCount f + homBraPhotonCount g
+  | _, _, .whiskerLeft _ f => homBraPhotonCount f
+  | _, _, .whiskerRight f _ => homBraPhotonCount f
+  | _, _, .tensor f g => homBraPhotonCount f + homBraPhotonCount g
+
+private lemma homKetPhotonCount_equiv
+    {X Y : FreeMonoidalCategory qpathSig.Obj}
+    {f g : TauCeti.TensorSignature.FreeMonoidal.Hom (S := qpathSig) X Y}
+    (h : TauCeti.TensorSignature.FreeMonoidal.HomEquiv f g) :
+    homKetPhotonCount f = homKetPhotonCount g := by
+  induction h <;> (try simp only [homKetPhotonCount] at *) <;> omega
+
+private lemma homBraPhotonCount_equiv
+    {X Y : FreeMonoidalCategory qpathSig.Obj}
+    {f g : TauCeti.TensorSignature.FreeMonoidal.Hom (S := qpathSig) X Y}
+    (h : TauCeti.TensorSignature.FreeMonoidal.HomEquiv f g) :
+    homBraPhotonCount f = homBraPhotonCount g := by
+  induction h <;> (try simp only [homBraPhotonCount] at *) <;> omega
+
+/-- Syntactic count of input creation photons (`ket n`) in a `QPathRaw` morphism. -/
+def rawKetPhotonCount {X Y : QPathRaw} (f : X ⟶ Y) : ℕ :=
+  Quotient.lift homKetPhotonCount (fun _ _ h ↦ homKetPhotonCount_equiv h) f
+
+/-- Syntactic count of post-selected detector photons (`bra n`) in a `QPathRaw` morphism. -/
+def rawBraPhotonCount {X Y : QPathRaw} (f : X ⟶ Y) : ℕ :=
+  Quotient.lift homBraPhotonCount (fun _ _ h ↦ homBraPhotonCount_equiv h) f
+
+private lemma rawKetPhotonCount_homMk {X Y : QPathRaw}
+    (f : TauCeti.TensorSignature.FreeMonoidal.Hom (S := qpathSig) X.as Y.as) :
+    rawKetPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk f) = homKetPhotonCount f := by
+  unfold rawKetPhotonCount
+  exact Quotient.lift_mk homKetPhotonCount (fun _ _ h ↦ homKetPhotonCount_equiv h) f
+
+private lemma rawBraPhotonCount_homMk {X Y : QPathRaw}
+    (f : TauCeti.TensorSignature.FreeMonoidal.Hom (S := qpathSig) X.as Y.as) :
+    rawBraPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk f) = homBraPhotonCount f := by
+  unfold rawBraPhotonCount
+  exact Quotient.lift_mk homBraPhotonCount (fun _ _ h ↦ homBraPhotonCount_equiv h) f
+
+@[simp] private lemma rawKetPhotonCount_id (X : QPathRaw) : rawKetPhotonCount (𝟙 X) = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_id, rawKetPhotonCount_homMk]; rfl
+
+@[simp] private lemma rawBraPhotonCount_id (X : QPathRaw) : rawBraPhotonCount (𝟙 X) = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_id, rawBraPhotonCount_homMk]; rfl
+
+@[simp] private lemma rawKetPhotonCount_comp {X Y Z : QPathRaw} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    rawKetPhotonCount (f ≫ g) = rawKetPhotonCount f + rawKetPhotonCount g := by
+  rcases f with ⟨f⟩; rcases g with ⟨g⟩
+  change rawKetPhotonCount
+      (TauCeti.TensorSignature.FreeMonoidal.homMk f ≫
+        TauCeti.TensorSignature.FreeMonoidal.homMk g) =
+    rawKetPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk f) +
+      rawKetPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk g)
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_comp, rawKetPhotonCount_homMk,
+    rawKetPhotonCount_homMk, rawKetPhotonCount_homMk]; rfl
+
+@[simp] private lemma rawBraPhotonCount_comp {X Y Z : QPathRaw} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    rawBraPhotonCount (f ≫ g) = rawBraPhotonCount f + rawBraPhotonCount g := by
+  rcases f with ⟨f⟩; rcases g with ⟨g⟩
+  change rawBraPhotonCount
+      (TauCeti.TensorSignature.FreeMonoidal.homMk f ≫
+        TauCeti.TensorSignature.FreeMonoidal.homMk g) =
+    rawBraPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk f) +
+      rawBraPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk g)
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_comp, rawBraPhotonCount_homMk,
+    rawBraPhotonCount_homMk, rawBraPhotonCount_homMk]; rfl
+
+@[simp] private lemma rawKetPhotonCount_tensor {X₁ Y₁ X₂ Y₂ : QPathRaw}
+    (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
+    rawKetPhotonCount (f ⊗ₘ g) = rawKetPhotonCount f + rawKetPhotonCount g := by
+  rcases f with ⟨f⟩; rcases g with ⟨g⟩
+  change rawKetPhotonCount
+      (TauCeti.TensorSignature.FreeMonoidal.homMk f ⊗ₘ
+        TauCeti.TensorSignature.FreeMonoidal.homMk g) =
+    rawKetPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk f) +
+      rawKetPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk g)
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_tensor, rawKetPhotonCount_homMk,
+    rawKetPhotonCount_homMk, rawKetPhotonCount_homMk]; rfl
+
+@[simp] private lemma rawBraPhotonCount_tensor {X₁ Y₁ X₂ Y₂ : QPathRaw}
+    (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
+    rawBraPhotonCount (f ⊗ₘ g) = rawBraPhotonCount f + rawBraPhotonCount g := by
+  rcases f with ⟨f⟩; rcases g with ⟨g⟩
+  change rawBraPhotonCount
+      (TauCeti.TensorSignature.FreeMonoidal.homMk f ⊗ₘ
+        TauCeti.TensorSignature.FreeMonoidal.homMk g) =
+    rawBraPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk f) +
+      rawBraPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk g)
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_tensor, rawBraPhotonCount_homMk,
+    rawBraPhotonCount_homMk, rawBraPhotonCount_homMk]; rfl
+
+@[simp] private lemma rawKetPhotonCount_whiskerLeft (W : QPathRaw) {X Y : QPathRaw}
+    (f : X ⟶ Y) : rawKetPhotonCount (W ◁ f) = rawKetPhotonCount f := by
+  rcases f with ⟨f⟩
+  change rawKetPhotonCount (W ◁ TauCeti.TensorSignature.FreeMonoidal.homMk f) =
+    rawKetPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk f)
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_whiskerLeft, rawKetPhotonCount_homMk,
+    rawKetPhotonCount_homMk]; rfl
+
+@[simp] private lemma rawBraPhotonCount_whiskerLeft (W : QPathRaw) {X Y : QPathRaw}
+    (f : X ⟶ Y) : rawBraPhotonCount (W ◁ f) = rawBraPhotonCount f := by
+  rcases f with ⟨f⟩
+  change rawBraPhotonCount (W ◁ TauCeti.TensorSignature.FreeMonoidal.homMk f) =
+    rawBraPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk f)
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_whiskerLeft, rawBraPhotonCount_homMk,
+    rawBraPhotonCount_homMk]; rfl
+
+@[simp] private lemma rawKetPhotonCount_whiskerRight {X Y : QPathRaw} (f : X ⟶ Y)
+    (W : QPathRaw) : rawKetPhotonCount (f ▷ W) = rawKetPhotonCount f := by
+  rcases f with ⟨f⟩
+  change rawKetPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk f ▷ W) =
+    rawKetPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk f)
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_whiskerRight, rawKetPhotonCount_homMk,
+    rawKetPhotonCount_homMk]; rfl
+
+@[simp] private lemma rawBraPhotonCount_whiskerRight {X Y : QPathRaw} (f : X ⟶ Y)
+    (W : QPathRaw) : rawBraPhotonCount (f ▷ W) = rawBraPhotonCount f := by
+  rcases f with ⟨f⟩
+  change rawBraPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk f ▷ W) =
+    rawBraPhotonCount (TauCeti.TensorSignature.FreeMonoidal.homMk f)
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_whiskerRight, rawBraPhotonCount_homMk,
+    rawBraPhotonCount_homMk]; rfl
+
+@[simp] private lemma rawKetPhotonCount_α_hom (X Y Z : QPathRaw) :
+    rawKetPhotonCount (α_ X Y Z).hom = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_α_hom, rawKetPhotonCount_homMk]; rfl
+@[simp] private lemma rawKetPhotonCount_α_inv (X Y Z : QPathRaw) :
+    rawKetPhotonCount (α_ X Y Z).inv = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_α_inv, rawKetPhotonCount_homMk]; rfl
+@[simp] private lemma rawKetPhotonCount_l_hom (X : QPathRaw) :
+    rawKetPhotonCount (λ_ X).hom = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_l_hom, rawKetPhotonCount_homMk]; rfl
+@[simp] private lemma rawKetPhotonCount_l_inv (X : QPathRaw) :
+    rawKetPhotonCount (λ_ X).inv = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_l_inv, rawKetPhotonCount_homMk]; rfl
+@[simp] private lemma rawKetPhotonCount_ρ_hom (X : QPathRaw) :
+    rawKetPhotonCount (ρ_ X).hom = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_ρ_hom, rawKetPhotonCount_homMk]; rfl
+@[simp] private lemma rawKetPhotonCount_ρ_inv (X : QPathRaw) :
+    rawKetPhotonCount (ρ_ X).inv = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_ρ_inv, rawKetPhotonCount_homMk]; rfl
+
+@[simp] private lemma rawBraPhotonCount_α_hom (X Y Z : QPathRaw) :
+    rawBraPhotonCount (α_ X Y Z).hom = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_α_hom, rawBraPhotonCount_homMk]; rfl
+@[simp] private lemma rawBraPhotonCount_α_inv (X Y Z : QPathRaw) :
+    rawBraPhotonCount (α_ X Y Z).inv = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_α_inv, rawBraPhotonCount_homMk]; rfl
+@[simp] private lemma rawBraPhotonCount_l_hom (X : QPathRaw) :
+    rawBraPhotonCount (λ_ X).hom = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_l_hom, rawBraPhotonCount_homMk]; rfl
+@[simp] private lemma rawBraPhotonCount_l_inv (X : QPathRaw) :
+    rawBraPhotonCount (λ_ X).inv = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_l_inv, rawBraPhotonCount_homMk]; rfl
+@[simp] private lemma rawBraPhotonCount_ρ_hom (X : QPathRaw) :
+    rawBraPhotonCount (ρ_ X).hom = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_ρ_hom, rawBraPhotonCount_homMk]; rfl
+@[simp] private lemma rawBraPhotonCount_ρ_inv (X : QPathRaw) :
+    rawBraPhotonCount (ρ_ X).inv = 0 := by
+  rw [← TauCeti.TensorSignature.FreeMonoidal.homMk_ρ_inv, rawBraPhotonCount_homMk]; rfl
+
+@[simp] private lemma rawKetPhotonCount_ket (n : ℕ+) :
+    rawKetPhotonCount (qpathRawKet n) = n.1 := by
+  change rawKetPhotonCount
+    (TauCeti.TensorSignature.FreeMonoidal.homMk (S := qpathSig)
+      (@TauCeti.TensorSignature.FreeMonoidal.Hom.coupon qpathSig (QPathGen.ket n))) = n.1
+  rw [rawKetPhotonCount_homMk]; rfl
+@[simp] private lemma rawBraPhotonCount_ket (n : ℕ+) :
+    rawBraPhotonCount (qpathRawKet n) = 0 := by
+  change rawBraPhotonCount
+    (TauCeti.TensorSignature.FreeMonoidal.homMk (S := qpathSig)
+      (@TauCeti.TensorSignature.FreeMonoidal.Hom.coupon qpathSig (QPathGen.ket n))) = 0
+  rw [rawBraPhotonCount_homMk]; rfl
+@[simp] private lemma rawKetPhotonCount_bra (n : ℕ+) :
+    rawKetPhotonCount (qpathRawBra n) = 0 := by
+  change rawKetPhotonCount
+    (TauCeti.TensorSignature.FreeMonoidal.homMk (S := qpathSig)
+      (@TauCeti.TensorSignature.FreeMonoidal.Hom.coupon qpathSig (QPathGen.bra n))) = 0
+  rw [rawKetPhotonCount_homMk]; rfl
+@[simp] private lemma rawBraPhotonCount_bra (n : ℕ+) :
+    rawBraPhotonCount (qpathRawBra n) = n.1 := by
+  change rawBraPhotonCount
+    (TauCeti.TensorSignature.FreeMonoidal.homMk (S := qpathSig)
+      (@TauCeti.TensorSignature.FreeMonoidal.Hom.coupon qpathSig (QPathGen.bra n))) = n.1
+  rw [rawBraPhotonCount_homMk]; rfl
+@[simp] private lemma rawKetPhotonCount_delta : rawKetPhotonCount qpathRawDelta = 0 := by
+  change rawKetPhotonCount
+    (TauCeti.TensorSignature.FreeMonoidal.homMk (S := qpathSig)
+      (@TauCeti.TensorSignature.FreeMonoidal.Hom.coupon qpathSig
+        (QPathGen.path PathGen.delta))) = 0
+  rw [rawKetPhotonCount_homMk]; rfl
+@[simp] private lemma rawBraPhotonCount_delta : rawBraPhotonCount qpathRawDelta = 0 := by
+  change rawBraPhotonCount
+    (TauCeti.TensorSignature.FreeMonoidal.homMk (S := qpathSig)
+      (@TauCeti.TensorSignature.FreeMonoidal.Hom.coupon qpathSig
+        (QPathGen.path PathGen.delta))) = 0
+  rw [rawBraPhotonCount_homMk]; rfl
+@[simp] private lemma rawKetPhotonCount_mu : rawKetPhotonCount qpathRawMu = 0 := by
+  change rawKetPhotonCount
+    (TauCeti.TensorSignature.FreeMonoidal.homMk (S := qpathSig)
+      (@TauCeti.TensorSignature.FreeMonoidal.Hom.coupon qpathSig
+        (QPathGen.path PathGen.mu))) = 0
+  rw [rawKetPhotonCount_homMk]; rfl
+@[simp] private lemma rawBraPhotonCount_mu : rawBraPhotonCount qpathRawMu = 0 := by
+  change rawBraPhotonCount
+    (TauCeti.TensorSignature.FreeMonoidal.homMk (S := qpathSig)
+      (@TauCeti.TensorSignature.FreeMonoidal.Hom.coupon qpathSig
+        (QPathGen.path PathGen.mu))) = 0
+  rw [rawBraPhotonCount_homMk]; rfl
+@[simp] private lemma rawKetPhotonCount_sigma : rawKetPhotonCount qpathRawSigma = 0 := by
+  change rawKetPhotonCount
+    (TauCeti.TensorSignature.FreeMonoidal.homMk (S := qpathSig)
+      (@TauCeti.TensorSignature.FreeMonoidal.Hom.coupon qpathSig
+        (QPathGen.path PathGen.sigma))) = 0
+  rw [rawKetPhotonCount_homMk]; rfl
+@[simp] private lemma rawBraPhotonCount_sigma : rawBraPhotonCount qpathRawSigma = 0 := by
+  change rawBraPhotonCount
+    (TauCeti.TensorSignature.FreeMonoidal.homMk (S := qpathSig)
+      (@TauCeti.TensorSignature.FreeMonoidal.Hom.coupon qpathSig
+        (QPathGen.path PathGen.sigma))) = 0
+  rw [rawBraPhotonCount_homMk]; rfl
+@[simp] private lemma rawKetPhotonCount_scalar (r : ℂ) :
+    rawKetPhotonCount (qpathRawScalar r) = 0 := by
+  change rawKetPhotonCount
+    (TauCeti.TensorSignature.FreeMonoidal.homMk (S := qpathSig)
+      (@TauCeti.TensorSignature.FreeMonoidal.Hom.coupon qpathSig
+        (QPathGen.path (PathGen.scalar r)))) = 0
+  rw [rawKetPhotonCount_homMk]; rfl
+@[simp] private lemma rawBraPhotonCount_scalar (r : ℂ) :
+    rawBraPhotonCount (qpathRawScalar r) = 0 := by
+  change rawBraPhotonCount
+    (TauCeti.TensorSignature.FreeMonoidal.homMk (S := qpathSig)
+      (@TauCeti.TensorSignature.FreeMonoidal.Hom.coupon qpathSig
+        (QPathGen.path (PathGen.scalar r)))) = 0
+  rw [rawBraPhotonCount_homMk]; rfl
+
+/-- Single dual-rail qubit object in `QPathRaw`. -/
+abbrev dualRailQubitRaw : QPathRaw := qpathRawMode ⊗ qpathRawMode
+
+/-- $n$-qubit dual-rail object in `QPathRaw`. -/
+abbrev dualRailObjRaw : ℕ → QPathRaw
+  | 0 => 𝟙_ QPathRaw
+  | 1 => dualRailQubitRaw
+  | n + 2 => dualRailObjRaw (n + 1) ⊗ dualRailQubitRaw
+
+private def qMiddleSwapRaw :
+    (qpathRawMode ⊗ qpathRawMode) ⊗ (qpathRawMode ⊗ qpathRawMode) ⟶
+      (qpathRawMode ⊗ qpathRawMode) ⊗ (qpathRawMode ⊗ qpathRawMode) :=
+  (α_ qpathRawMode qpathRawMode (qpathRawMode ⊗ qpathRawMode)).hom ≫
+    (qpathRawMode ◁ (α_ qpathRawMode qpathRawMode qpathRawMode).inv) ≫
+    (qpathRawMode ◁ (qpathRawSigma ▷ qpathRawMode)) ≫
+    (qpathRawMode ◁ (α_ qpathRawMode qpathRawMode qpathRawMode).hom) ≫
+    (α_ qpathRawMode qpathRawMode (qpathRawMode ⊗ qpathRawMode)).inv
+
+private def dualRailKetPlusRaw : 𝟙_ QPathRaw ⟶ dualRailQubitRaw :=
+  qpathRawKet 1 ≫ qpathRawDelta
+
+private def dualRailBraPlusRaw : dualRailQubitRaw ⟶ 𝟙_ QPathRaw :=
+  qpathRawMu ≫ qpathRawBra 1
+
+private def dualRailFusionRaw : dualRailQubitRaw ⊗ dualRailQubitRaw ⟶ dualRailQubitRaw :=
+  (α_ qpathRawMode qpathRawMode (qpathRawMode ⊗ qpathRawMode)).hom ≫
+    (qpathRawMode ◁ (α_ qpathRawMode qpathRawMode qpathRawMode).inv) ≫
+    (qpathRawMode ◁ (dualRailBraPlusRaw ▷ qpathRawMode)) ≫
+    (qpathRawMode ◁ (λ_ qpathRawMode).hom)
+
+private def qPairBranchRaw : 𝟙_ QPathRaw ⟶ (qpathRawMode ⊗ qpathRawMode) ⊗ qpathRawMode :=
+  (λ_ (𝟙_ QPathRaw)).inv ≫ (dualRailKetPlusRaw ⊗ₘ dualRailKetPlusRaw) ≫ qMiddleSwapRaw ≫
+    (𝟙 (qpathRawMode ⊗ qpathRawMode) ⊗ₘ qpathRawMu)
+
+private def qBellRouteRaw :
+    ((qpathRawMode ⊗ qpathRawMode) ⊗ qpathRawMode) ⊗
+        ((qpathRawMode ⊗ qpathRawMode) ⊗ qpathRawMode) ⟶
+      (dualRailQubitRaw ⊗ dualRailQubitRaw) ⊗ (qpathRawMode ⊗ qpathRawMode) :=
+  let P := qpathRawMode ⊗ qpathRawMode
+  (α_ P qpathRawMode (P ⊗ qpathRawMode)).hom ≫
+    (P ◁ (α_ qpathRawMode P qpathRawMode).inv) ≫
+    (P ◁ (((α_ qpathRawMode qpathRawMode qpathRawMode).inv ≫ (qpathRawSigma ▷ qpathRawMode) ≫
+      (α_ qpathRawMode qpathRawMode qpathRawMode).hom ≫ (qpathRawMode ◁ qpathRawSigma) ≫
+      (α_ qpathRawMode qpathRawMode qpathRawMode).inv) ▷ qpathRawMode)) ≫
+    (P ◁ (α_ P qpathRawMode qpathRawMode).hom) ≫
+    (α_ P P (qpathRawMode ⊗ qpathRawMode)).inv ≫
+    (qMiddleSwapRaw ▷ (qpathRawMode ⊗ qpathRawMode))
+
+private def twoModeBipartiteRaw (a b c d : ℂ) :
+    qpathRawMode ⊗ qpathRawMode ⟶ qpathRawMode ⊗ qpathRawMode :=
+  (qpathRawDelta ⊗ₘ qpathRawDelta) ≫ qMiddleSwapRaw ≫
+    ((qpathRawScalar a ⊗ₘ qpathRawScalar b) ⊗ₘ (qpathRawScalar c ⊗ₘ qpathRawScalar d)) ≫
+    (qpathRawMu ⊗ₘ qpathRawMu)
+
+private def qTwoModeHOMRaw (a b c d : ℂ) :
+    qpathRawMode ⊗ qpathRawMode ⟶ 𝟙_ QPathRaw :=
+  twoModeBipartiteRaw a b c d ≫ (qpathRawBra 1 ⊗ₘ qpathRawBra 1) ≫ (λ_ (𝟙_ QPathRaw)).hom
+
+private def qBellCircuitRaw (a b c d : ℂ) :
+    𝟙_ QPathRaw ⟶ dualRailQubitRaw ⊗ dualRailQubitRaw :=
+  (λ_ (𝟙_ QPathRaw)).inv ≫ (qPairBranchRaw ⊗ₘ qPairBranchRaw) ≫ qBellRouteRaw ≫
+    (𝟙 (dualRailQubitRaw ⊗ dualRailQubitRaw) ⊗ₘ qTwoModeHOMRaw a b c d) ≫
+    (ρ_ (dualRailQubitRaw ⊗ dualRailQubitRaw)).hom
+
+private noncomputable def dualRailBellPlusRaw :
+    𝟙_ QPathRaw ⟶ dualRailQubitRaw ⊗ dualRailQubitRaw :=
+  qBellCircuitRaw (Real.sqrt 2 : ℂ)⁻¹ ((Real.sqrt 2 : ℂ)⁻¹ * Complex.I)
+    (Real.sqrt 2 : ℂ)⁻¹ (-(Real.sqrt 2 : ℂ)⁻¹ * Complex.I)
+
+private noncomputable def dualRailZCopyRaw :
+    dualRailQubitRaw ⟶ dualRailQubitRaw ⊗ dualRailQubitRaw :=
+  (ρ_ dualRailQubitRaw).inv ≫ (𝟙 dualRailQubitRaw ⊗ₘ dualRailBellPlusRaw) ≫
+    (α_ dualRailQubitRaw dualRailQubitRaw dualRailQubitRaw).inv ≫
+    (dualRailFusionRaw ⊗ₘ 𝟙 dualRailQubitRaw)
+
+/-- Syntactic `QPathRaw` lift of `dualRailGHZ3` before quotienting by `QPath` rewrite rules. -/
+noncomputable def dualRailGHZ3Raw : 𝟙_ QPathRaw ⟶ dualRailObjRaw 3 :=
+  dualRailBellPlusRaw ≫ (dualRailZCopyRaw ⊗ₘ 𝟙 dualRailQubitRaw)
+
+private lemma toQPathRaw_tensorHom {X₁ Y₁ X₂ Y₂ : QPathRaw} (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
+    (qpathRawToLin ⋙ toQPath).map (f ⊗ₘ g) =
+      (qpathRawToLin ⋙ toQPath).map f ⊗ₘ (qpathRawToLin ⋙ toQPath).map g := by
+  have h1 : toQPath.map (qpathRawToLin.map (f ⊗ₘ g)) =
+      toQPath.map (qpathRawToLin.map f ⊗ₘ qpathRawToLin.map g) :=
+    congrArg _ (qpathRawToLin_map_tensorHom f g)
+  exact h1.trans (toQPath_map_tensorHom (qpathRawToLin.map f) (qpathRawToLin.map g))
+
+private lemma toQPathRaw_whiskerLeft (W : QPathRaw) {X Y : QPathRaw} (f : X ⟶ Y) :
+    (qpathRawToLin ⋙ toQPath).map (W ◁ f) =
+      (qpathRawToLin ⋙ toQPath).obj W ◁ (qpathRawToLin ⋙ toQPath).map f := by
+  rw [← id_tensorHom, toQPathRaw_tensorHom, CategoryTheory.Functor.map_id, id_tensorHom]
+
+private lemma toQPathRaw_whiskerRight {X Y : QPathRaw} (f : X ⟶ Y) (W : QPathRaw) :
+    (qpathRawToLin ⋙ toQPath).map (f ▷ W) =
+      (qpathRawToLin ⋙ toQPath).map f ▷ (qpathRawToLin ⋙ toQPath).obj W := by
+  rw [← tensorHom_id, toQPathRaw_tensorHom, CategoryTheory.Functor.map_id, tensorHom_id]
+
+private lemma toQPathRaw_associator_hom (X Y Z : QPathRaw) :
+    (qpathRawToLin ⋙ toQPath).map (α_ X Y Z).hom =
+      (α_ ((qpathRawToLin ⋙ toQPath).obj X) ((qpathRawToLin ⋙ toQPath).obj Y)
+        ((qpathRawToLin ⋙ toQPath).obj Z)).hom := by
+  change toQPath.map (α_ (qpathRawToLin.obj X) (qpathRawToLin.obj Y)
+    (qpathRawToLin.obj Z)).hom = _
+  exact (CategoryTheory.Quotient.associator_hom_obj _ _ _).symm
+
+private lemma toQPathRaw_associator_inv (X Y Z : QPathRaw) :
+    (qpathRawToLin ⋙ toQPath).map (α_ X Y Z).inv =
+      (α_ ((qpathRawToLin ⋙ toQPath).obj X) ((qpathRawToLin ⋙ toQPath).obj Y)
+        ((qpathRawToLin ⋙ toQPath).obj Z)).inv := by
+  change toQPath.map (α_ (qpathRawToLin.obj X) (qpathRawToLin.obj Y)
+    (qpathRawToLin.obj Z)).inv = _
+  exact (CategoryTheory.Quotient.associator_inv_obj _ _ _).symm
+
+private lemma toQPathRaw_leftUnitor_hom (X : QPathRaw) :
+    (qpathRawToLin ⋙ toQPath).map (λ_ X).hom =
+      (λ_ ((qpathRawToLin ⋙ toQPath).obj X)).hom := by
+  change toQPath.map (λ_ (qpathRawToLin.obj X)).hom = _
+  exact toQPath_map_leftUnitor_hom _
+
+private lemma toQPathRaw_leftUnitor_inv (X : QPathRaw) :
+    (qpathRawToLin ⋙ toQPath).map (λ_ X).inv =
+      (λ_ ((qpathRawToLin ⋙ toQPath).obj X)).inv := by
+  change toQPath.map (λ_ (qpathRawToLin.obj X)).inv = _
+  exact toQPath_map_leftUnitor_inv _
+
+private lemma toQPathRaw_rightUnitor_hom (X : QPathRaw) :
+    (qpathRawToLin ⋙ toQPath).map (ρ_ X).hom =
+      (ρ_ ((qpathRawToLin ⋙ toQPath).obj X)).hom := by
+  change toQPath.map (ρ_ (qpathRawToLin.obj X)).hom = _
+  exact toQPath_map_rightUnitor_hom _
+
+private lemma toQPathRaw_rightUnitor_inv (X : QPathRaw) :
+    (qpathRawToLin ⋙ toQPath).map (ρ_ X).inv =
+      (ρ_ ((qpathRawToLin ⋙ toQPath).obj X)).inv := by
+  change toQPath.map (ρ_ (qpathRawToLin.obj X)).inv = _
+  exact toQPath_map_rightUnitor_inv _
+
+private lemma toQPathRaw_qMiddleSwap :
+    (qpathRawToLin ⋙ toQPath).map qMiddleSwapRaw = qMiddleSwap := by
+  unfold qMiddleSwapRaw
+  rw [qMiddleSwap_eq]
+  simp only [Functor.map_comp, toQPathRaw_associator_hom, toQPathRaw_associator_inv,
+    toQPathRaw_whiskerLeft, toQPathRaw_whiskerRight]
+  rfl
+
+private lemma toQPathRaw_dualRailBellPlus :
+    (qpathRawToLin ⋙ toQPath).map dualRailBellPlusRaw = dualRailBellPlus := by
+  unfold dualRailBellPlusRaw qBellCircuitRaw qPairBranchRaw dualRailKetPlusRaw qBellRouteRaw
+    qTwoModeHOMRaw twoModeBipartiteRaw
+  rw [dualRailBellPlus_eq, qBellCircuit_eq, qPairBranch_eq, dualRailKetPlus_eq, qBellRoute_eq,
+    qTwoModeHOM_eq, twoModeBipartite_eq]
+  simp only [Functor.map_comp, toQPathRaw_tensorHom, toQPathRaw_whiskerLeft,
+    toQPathRaw_whiskerRight, toQPathRaw_associator_hom, toQPathRaw_associator_inv,
+    toQPathRaw_leftUnitor_hom, toQPathRaw_leftUnitor_inv, toQPathRaw_rightUnitor_hom,
+    toQPathRaw_qMiddleSwap]
+  rfl
+
+private lemma toQPathRaw_dualRailFusion :
+    (qpathRawToLin ⋙ toQPath).map dualRailFusionRaw = dualRailFusion := by
+  unfold dualRailFusionRaw dualRailBraPlusRaw
+  rw [dualRailFusion_eq, dualRailBraPlus_eq]
+  simp only [Functor.map_comp, toQPathRaw_whiskerLeft,
+    toQPathRaw_whiskerRight, toQPathRaw_associator_hom, toQPathRaw_associator_inv,
+    toQPathRaw_leftUnitor_hom]
+  rfl
+
+/-- Ancillary photon count of `dualRailGHZ3` (`main.tex:756`): `dualRailGHZ3Raw` is an exact
+syntactic `QPathRaw` lift of `dualRailGHZ3` containing 8 input single-photon creations (`ket 1`),
+5 post-selected photon detectors (`bra 1`), and $8 - 3 = 5$ ancillary photons beyond the 3
+output qubits. -/
+theorem dualRailGHZ3_ancilla_count :
+    (qpathRawToLin ⋙ toQPath).map dualRailGHZ3Raw = dualRailGHZ3 ∧
+      rawKetPhotonCount dualRailGHZ3Raw = 8 ∧
+      rawBraPhotonCount dualRailGHZ3Raw = 5 ∧
+      rawKetPhotonCount dualRailGHZ3Raw - 3 = 5 := by
+  have hmap : (qpathRawToLin ⋙ toQPath).map dualRailGHZ3Raw = dualRailGHZ3 := by
+    unfold dualRailGHZ3Raw dualRailGHZ3 dualRailZCopyRaw dualRailZCopy
+    simp only [Functor.map_comp, toQPathRaw_tensorHom, toQPathRaw_rightUnitor_inv,
+      toQPathRaw_associator_inv, toQPathRaw_dualRailBellPlus, toQPathRaw_dualRailFusion]
+    rfl
+  have hket : rawKetPhotonCount dualRailGHZ3Raw = 8 := by
+    unfold dualRailGHZ3Raw dualRailZCopyRaw dualRailBellPlusRaw qBellCircuitRaw qPairBranchRaw
+      qBellRouteRaw qTwoModeHOMRaw twoModeBipartiteRaw dualRailFusionRaw dualRailKetPlusRaw
+      dualRailBraPlusRaw qMiddleSwapRaw
+    simp
+    rfl
+  have hbra : rawBraPhotonCount dualRailGHZ3Raw = 5 := by
+    unfold dualRailGHZ3Raw dualRailZCopyRaw dualRailBellPlusRaw qBellCircuitRaw qPairBranchRaw
+      qBellRouteRaw qTwoModeHOMRaw twoModeBipartiteRaw dualRailFusionRaw dualRailKetPlusRaw
+      dualRailBraPlusRaw qMiddleSwapRaw
+    simp
+    rfl
+  exact ⟨hmap, hket, hbra, by omega⟩
 
 /-- Dual-rail swap of two qubits `(qpathMode ⊗ qpathMode) ⊗ (qpathMode ⊗ qpathMode)`. -/
 noncomputable def dualRailSwap : dualRailQubit ⊗ dualRailQubit ⟶ dualRailQubit ⊗ dualRailQubit :=

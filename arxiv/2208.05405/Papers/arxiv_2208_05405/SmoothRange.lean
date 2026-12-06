@@ -149,6 +149,7 @@ theorem theorem_8_1_part1 {n : ℕ} (hn : 2 ≤ n) {γ s : ℝ} (hγ : 1 < γ)
     _ = 60 * (n : ℝ) ^ ((1 - γ) * (k : ℝ)) := by rw [hrpow, mul_comm]
 
 /-- Dimension threshold `n_0(γ) = exp(5 / (γ - 1))` from Theorem 8.1(2) and Section 8.2. -/
+@[nolint defsWithUnderscore]
 noncomputable def smoothThreshold (γ : ℝ) : ℝ :=
   Real.exp (5 / (γ - 1))
 
@@ -259,6 +260,7 @@ theorem theorem_8_1_part2 {n : ℕ} {γ s : ℝ} (hγ : 1 < γ) (hn : smoothThre
 
 /-- Explicit finite set `{x ∈ ℤⁿ : ‖x‖² ≤ k}` of integer vectors in the Euclidean ball of squared
 radius `k`. -/
+@[nolint defsWithUnderscore]
 def intBallFinset (n k : ℕ) : Finset (Fin n → ℤ) :=
   (Fintype.piFinset fun _ : Fin n ↦ Finset.Icc (-(k : ℤ)) (k : ℤ)).filter
     fun x ↦ ∑ i : Fin n, (x i) ^ 2 ≤ (k : ℤ)
@@ -419,6 +421,7 @@ theorem theorem_8_1_part3 (n k : ℕ) :
 /-! ## Section 8.2 & Remark 2.1.5: Deterministic FPTAS and Smooth-Range Asymptotics -/
 
 /-- Explicit integer radius cutoff `k = ⌊ln(120 / ε) / ((γ - 1) ln n)⌋₊` for Algorithm 8.2. -/
+@[nolint defsWithUnderscore]
 noncomputable def smoothCutoff (n : ℕ) (γ ε : ℝ) : ℕ :=
   Nat.floor (Real.log (120 / ε) / ((γ - 1) * Real.log (n : ℝ)))
 
@@ -427,6 +430,7 @@ theorem smoothCutoff_def (n : ℕ) (γ ε : ℝ) :
   rfl
 
 /-- Explicit finite partial sum `(8.2.2)` computed by Algorithm 8.2 in the smooth regime. -/
+@[nolint defsWithUnderscore]
 noncomputable def smoothThetaApprox {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) (γ ε : ℝ) : ℂ :=
   ∑ x ∈ intBallFinset n (smoothCutoff n γ ε),
@@ -638,6 +642,7 @@ theorem smooth_asymptotic_reciprocal {n : ℕ} (hn : 2 ≤ n) {γ : ℝ} (hγ : 
 /-- Explicit finite-sum estimator for `Θ(B, y)` in the reciprocal smooth regime
 (`main.tex:701-703`), obtained by Bellman–Sherman reciprocity and `smoothThetaApprox` on
 `π² B⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def smoothReciprocalThetaApprox {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin n)) (γ ε : ℝ) : ℝ :=
   Real.pi ^ ((n : ℝ) / 2) / Real.sqrt B.det *

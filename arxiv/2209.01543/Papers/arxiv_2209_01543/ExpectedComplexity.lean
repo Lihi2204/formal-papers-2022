@@ -1427,6 +1427,34 @@ public theorem fastMaxDist_expected_complexity_isBigO_linear {a b : ℝ} (ha : 0
   have hc_nn : 0 ≤ 72 + 65536 * (a / b + b / a) ^ 4 := by positivity
   nlinarith
 
+/-- Expected `distance_2` evaluation count is invariant under translating `[0, a] × [0, b]` to any
+axis-aligned rectangle `[x₀, x₀ + a] × [y₀, y₀ + b]` (`a, b > 0`). -/
+public theorem fastMaxDistComparisons_expected_eq_shifted {x₀ y₀ a b : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (N : ℕ) :
+    ∫ pts, (fastMaxDistComparisons pts : ℝ) ∂(shiftedRectUniformPi x₀ y₀ a b N) =
+      ∫ pts, (fastMaxDistComparisons pts : ℝ) ∂(rectUniformPi a b N) := by
+  rw [shiftedRectUniformPi_eq_map_translate ha hb N]
+  have hmeas_map : Measurable
+      (fun (pts : Fin N → EuclideanSpace ℝ (Fin 2)) i ↦ pts i + mkE2 x₀ y₀) :=
+    (continuous_pi fun i ↦ (continuous_apply i).add continuous_const).measurable
+  rw [MeasureTheory.integral_map hmeas_map.aemeasurable
+    (measurable_fastMaxDistComparisons N).aestronglyMeasurable]
+  congr 1
+  ext pts
+  simp only [fastMaxDistComparisons_translate]
+
+/-- **Expected `O(N)` Complexity on Axis-Aligned Rectangles `[x₀, x₀ + a] × [y₀, y₀ + b]`**
+(covering centered intervals `[-a/2, a/2] × [-b/2, b/2]` as in `paper.md`, Section 2, line 69):
+for any `x₀, y₀ : ℝ` and `a, b > 0`, the expected comparison count on `N` i.i.d. uniform points is
+`O(N)` as `N → ∞`. -/
+public theorem fastMaxDist_expected_complexity_isBigO_linear_shifted (x₀ y₀ : ℝ) {a b : ℝ}
+    (ha : 0 < a) (hb : 0 < b) :
+    Asymptotics.IsBigO Filter.atTop
+      (fun N : ℕ ↦ ∫ pts, (fastMaxDistComparisons pts : ℝ) ∂(shiftedRectUniformPi x₀ y₀ a b N))
+      (fun N : ℕ ↦ (N : ℝ)) := by
+  simpa only [fastMaxDistComparisons_expected_eq_shifted ha hb] using
+    fastMaxDist_expected_complexity_isBigO_linear ha hb
+
 end
 
 end Papers.arxiv_2209_01543

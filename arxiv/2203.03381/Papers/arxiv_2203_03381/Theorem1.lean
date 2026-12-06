@@ -11,8 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2203_03381.Lemma1
+import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -54,8 +56,10 @@ generalizations"*, `arXiv:2203.03381v1` (`math.GM`, 2022), under standard Lean a
 
 ## Formalization Notes
 
-None in this module (note that in Section 4, the forward direction of the length-3 equivalence
-explicitly invokes `Conjecture1`, as recorded in `theorem1_iff_fourth_last_not_square`).
+Theorem 1 (`main.tex`, Section 4) is formalized conditionally on `Conjecture1`
+(`theorem1_of_conjecture1`), matching the source proof (`main.tex` lines 240, 246); the forward
+direction of the length-3 equivalence likewise explicitly invokes `Conjecture1`
+(`theorem1_iff_fourth_last_not_square`). See `README.md#formalization-notes`.
 -/
 
 public section
@@ -113,6 +117,7 @@ theorem exists_sq_tail_of_four_le_stepsToOne {k : ℕ} (hs : 4 ≤ stepsToOne 2 
 
 /-- Conjecture 1 of Onnis (`arXiv:2203.03381v1`, Section 3): no perfect square is a variant
 happy number whose trajectory reaches `1` in `3` steps. -/
+@[nolint defsWithUnderscore]
 def Conjecture1 : Prop :=
   ∀ n₀ : ℕ, (∃ r : ℕ, n₀ = r ^ 2) → IsVariantHappy n₀ → stepsToOne 2 n₀ ≠ 3
 

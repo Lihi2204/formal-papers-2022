@@ -66,7 +66,7 @@ against all $h_{l,d}$ agree.
     `bsplineFourierMean_eq_mean_fourierCoeff`,
     `bsplineFourierMean_eq_zero_of_notMem_Ioo`,
     `abs_bsplineFourierMean_le`, `integrable_bsplineFourierMean`.
-  - `\label{eq:biortho}` (lines 574–596):
+  - Theorem 3.3 (Eq. (3.1), lines 574–596):
     `integral_bsplineFourierMean_mul_hPoly`.
   - Biorthogonal moment uniqueness underlying the series expansions in Section 3:
     `mem_span_hPoly`,
@@ -75,7 +75,7 @@ against all $h_{l,d}$ agree.
 
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter MeasureTheory Polynomial Set Topology
 open scoped Nat
@@ -88,6 +88,7 @@ private local instance : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
 
 /-- The $\ell^1$-Fourier mean $m_{n,d}(u)$ of the torus B-spline with respect to its knots:
 `∫ θ, torusBSpline d u θ * (l1ShellSum d n θ / l1SphereCard d n) ∂torusMeasure d`. -/
+@[expose]
 noncomputable def bsplineFourierMean (d n : ℕ) (u : ℝ) : ℝ :=
   ∫ θ, torusBSpline d u θ * (l1ShellSum d n θ / (l1SphereCard d n : ℝ)) ∂torusMeasure d
 

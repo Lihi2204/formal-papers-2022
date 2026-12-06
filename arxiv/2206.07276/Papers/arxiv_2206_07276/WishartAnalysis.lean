@@ -15,8 +15,11 @@ public import PaperLib.Probability.RandomMatrix.ComplexWishartInverse
 public import Papers.arxiv_2206_07276.ChannelModel
 public import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Affine
 
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import TauCeti.Probability.Distributions.Gaussian.Sum
+import TauCeti.Probability.Distributions.InverseGamma.Moments
 
 /-!
 # Complex Wishart Analysis and Inverse First-Moment Approximation for IRS-MIMO
@@ -30,43 +33,47 @@ expectation `𝔼[Φ⁻¹]` used in the Lower-Bound-Oriented PSO (LBO-PSO) objec
 
 - `equivalentMeanMatrix`: deterministic LoS mean matrix
   `S_{H̲} = √(κ² L_bu) Vᴴ H̄_d + √(κ² L_ur) Vᴴ G Θ H̄_r` of the equivalent channel
-  (`TWC_final.tex` Eq. 27).
+  (`TWC_final.tex` Section III-C).
 - `effectiveChannel_rician_eq`, `equivalentChannel_rician_eq`: expansion of `Ȟ` and `H̲` into
-  deterministic LoS mean and zero-mean NLoS Gaussian components (`TWC_final.tex` Eqs. 25, 27).
+  deterministic LoS mean and zero-mean NLoS Gaussian components (`TWC_final.tex` Eq. 25).
 - `equivalentNoiseCovariance`, `equivalentNoiseCovariance_posSemidef`,
   `equivalentNoiseCovariance_posDef`: column noise covariance
-  `M_Φ = κ_⊥² L_bu I_M + κ_⊥² L_ur Vᴴ G Gᴴ V` (`TWC_final.tex` Eq. 29) and its positive
+  `M_Φ = κ_⊥² L_bu I_M + κ_⊥² L_ur Vᴴ G Gᴴ V` (`TWC_final.tex` Eq. 28) and its positive
   semidefiniteness and positive definiteness.
 - `losGramDD`, `losGramDR`, `losGramRR`, `equivalentMeanGram_eq`,
-  `equivalentMeanGram_posSemidef`: LoS correlation blocks and expansion of `S_{H̲} S_{H̲}ᴴ`
-  (`TWC_final.tex` Eq. 30).
+  `equivalentMeanGram_posSemidef`, `losGramDR_kappa_perp_counterexample`: LoS correlation blocks,
+  expansion of `S_{H̲} S_{H̲}ᴴ` (`TWC_final.tex` Eq. 29), and counterexample for the
+  `κ κ_⊥` cross-term factor.
 - `hasLaw_equivalentChannelCol`: proper complex Gaussian law of each column of `H̲` under
   independent standard proper complex Gaussian NLoS channels and unitary IRS reflection
-  (`TWC_final.tex` Eqs. 26–27).
-- `hasLaw_equivalentCovMatrix_complexNoncentralWishart`, `momentMatchedCovMatrix`,
-  `momentMatchedCovMatrix_posDef`, `noncentralWishart_momentMatch`,
+  (`TWC_final.tex` Eq. 26).
+- `hasLaw_equivalentCovMatrix_complexNoncentralWishart`,
+  `inverseWishart_expectation_and_strict_bound`, `inverseWishart_eq_degrees_counterexample`,
+  `momentMatchedCovMatrix`, `momentMatchedCovMatrix_posDef`, `noncentralWishart_momentMatch`,
   `integral_inv_momentMatchedWishart`, `trace_mul_integral_inv_momentMatchedWishart`:
-  non-central complex Wishart law of `Φ = H̲ H̲ᴴ`, central Wishart first-moment matching,
+  non-central complex Wishart law of `Φ = H̲ H̲ᴴ`, Definition 2 (`def:wish`) sharp central-Wishart
+  expectation and boundary counterexample at `N_A = M_A`, central Wishart first-moment matching,
   inverse Wishart expectation `𝔼[Φ⁻¹] = (M_Φ + (1 / N_r) S_{H̲} S_{H̲}ᴴ)⁻¹ / (N_r - M)`, and
-  trace identity for `Λ⁻¹ 𝔼[Φ⁻¹]` (`TWC_final.tex` Definitions 1–2 `\label{def:re1_5}`, Eqs. 28,
-  31–34).
+  trace identity for `Λ⁻¹ 𝔼[Φ⁻¹]` (`TWC_final.tex` Definitions 1–2, Eqs. 27, 30–33).
 
 ## Source correspondence
 
 Anchored to `TWC_final.tex` (`arXiv:2206.07276v1`, Section III-C):
-- Eqs. (25)–(27): `equivalentMeanMatrix`, `effectiveChannel_rician_eq`,
+- Eqs. (25)–(26): `equivalentMeanMatrix`, `effectiveChannel_rician_eq`,
   `equivalentChannel_rician_eq`, `hasLaw_equivalentChannelCol`.
-- Definition 1 and Eqs. (28)–(30):
+- Definition 1 (`TWC_final.tex:580-585`) and Eqs. (27)–(29):
   `hasLaw_equivalentCovMatrix_complexNoncentralWishart`, `equivalentNoiseCovariance`,
   `equivalentNoiseCovariance_posSemidef`, `equivalentNoiseCovariance_posDef`, `losGramDD`,
-  `losGramDR`, `losGramRR`, `equivalentMeanGram_eq`, `equivalentMeanGram_posSemidef`.
-- Definition 2 and Eqs. (31)–(34): `momentMatchedCovMatrix`,
-  `momentMatchedCovMatrix_posDef`, `noncentralWishart_momentMatch`,
+  `losGramDR`, `losGramRR`, `equivalentMeanGram_eq`, `equivalentMeanGram_posSemidef`,
+  `losGramDR_kappa_perp_counterexample`.
+- Definition 2 (`TWC_final.tex:605-612`) and Eqs. (30)–(33):
+  `inverseWishart_expectation_and_strict_bound`, `inverseWishart_eq_degrees_counterexample`,
+  `momentMatchedCovMatrix`, `momentMatchedCovMatrix_posDef`, `noncentralWishart_momentMatch`,
   `integral_inv_momentMatchedWishart`, `trace_mul_integral_inv_momentMatchedWishart`.
 
 ## Formalization Notes
 
-- In `TWC_final.tex` Section III-C (after Eq. 30), the cross-correlation block
+- In `TWC_final.tex` Section III-C (`TWC_final.tex:601`, Eq. 29), the cross-correlation block
   `\bar{\mathbf{R}}_{\mathrm{dr}}` is written with scalar factor
   `\kappa \kappa_{\perp} \sqrt{L_{\mathrm{bu}} L_{\mathrm{ur}}}`. Expanding
   `\mathbf{S}_{\underline{\mathbf{H}}} \mathbf{S}_{\underline{\mathbf{H}}}^{\mathsf{H}}` from
@@ -75,10 +82,18 @@ Anchored to `TWC_final.tex` (`arXiv:2206.07276v1`, Section III-C):
   \mathbf{G} \mathbf{\Theta} \bar{\mathbf{H}}_{\mathrm{r}}` yields the cross-coefficient
   `\kappa^2 \sqrt{L_{\mathrm{bu}} L_{\mathrm{ur}}}` for `\kappa \ge 0` (independent of
   `\kappa_{\perp}`). `losGramDR` and `equivalentMeanGram_eq` use the exact algebraic coefficient
-  `\kappa^2 \sqrt{L_{\mathrm{bu}} L_{\mathrm{ur}}}`.
+  `\kappa^2 \sqrt{L_{\mathrm{bu}} L_{\mathrm{ur}}}` (`losGramDR_kappa_perp_counterexample` witnesses
+  the discrepancy).
+- In `TWC_final.tex` Definition 2 (`TWC_final.tex:605-612`, Eq. 30), the inverse-Wishart
+  expectation is stated under `N_A ≥ M_A` and written with non-central Wishart notation alongside
+  `𝔼(A) = N_A Σ_A`. For `N_A = M_A` (`inverseWishart_eq_degrees_counterexample`), `W⁻¹` is not
+  integrable and the denominator `N_A - M_A` vanishes;
+  `inverseWishart_expectation_and_strict_bound`, `integral_inv_momentMatchedWishart`, and
+  `trace_mul_integral_inv_momentMatchedWishart` formalize the sharp central complex Wishart result
+  under `M_A < N_A` (resp. `M < N_r`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,7 +108,8 @@ section MeanAndDecomposition
 
 /-- Deterministic LoS mean matrix
 `S_{H̲} = √(κ² L_bu) · Vᴴ H̄_d + √(κ² L_ur) · Vᴴ G Θ H̄_r ∈ ℂ^{M × N_r}`
-of the equivalent end-to-end channel `H̲ = Vᴴ (H_d + G Θ H_r)` (`TWC_final.tex` Eq. 27). -/
+of the equivalent end-to-end channel `H̲ = Vᴴ (H_d + G Θ H_r)` (`TWC_final.tex` Section III-C). -/
+@[nolint defsWithUnderscore]
 def equivalentMeanMatrix {N_t N M N_r : Type*} [Fintype N_t] [Fintype N]
     (kappa L_bu L_ur : ℝ) (V : Matrix N_t M ℂ) (H_d_los : Matrix N_t N_r ℂ)
     (G : Matrix N_t N ℂ) (Theta : Matrix N N ℂ) (H_r_los : Matrix N N_r ℂ) :
@@ -106,7 +122,7 @@ lemma equivalentMeanMatrix_def {N_t N M N_r : Type*} [Fintype N_t] [Fintype N]
     (G : Matrix N_t N ℂ) (Theta : Matrix N N ℂ) (H_r_los : Matrix N N_r ℂ) :
     equivalentMeanMatrix kappa L_bu L_ur V H_d_los G Theta H_r_los =
       (Real.sqrt (kappa ^ 2 * L_bu) : ℂ) • (Vᴴ * H_d_los) +
-        (Real.sqrt (kappa ^ 2 * L_ur) : ℂ) • (Vᴴ * (G * Theta * H_r_los)) :=
+        (Real.sqrt (kappa ^ 2 * L_ur) : ℂ) • (Vᴴ * (G * Theta * H_r_los)) := by
   rfl
 
 private lemma sqrt_mul_eq_sqrt_sq_mul {L kappa : ℝ} (_hL : 0 ≤ L) (hk : 0 ≤ kappa) :
@@ -147,7 +163,7 @@ theorem effectiveChannel_rician_eq {N_t N N_r : Type*} [Fintype N]
   abel
 
 /-- Decomposition of the equivalent end-to-end channel `H̲ = Vᴴ Ȟ` into its deterministic LoS
-mean `S_{H̲}` and zero-mean NLoS perturbation (`TWC_final.tex` Eq. 27). -/
+mean `S_{H̲}` and zero-mean NLoS perturbation (`TWC_final.tex` Eq. 25, Section III-C). -/
 theorem equivalentChannel_rician_eq {N_t N M N_r : Type*} [Fintype N_t] [Fintype N]
     {L_bu L_ur kappa kappa_perp_sq : ℝ} (hbu : 0 ≤ L_bu) (hur : 0 ≤ L_ur)
     (hk : 0 ≤ kappa) (hkp : kappa_perp_sq = 1 - kappa ^ 2) (hkp_nn : 0 ≤ kappa_perp_sq)
@@ -173,7 +189,8 @@ section CovarianceAndGram
 
 /-- Column noise covariance matrix
 `M_Φ = κ_⊥² L_bu I_M + κ_⊥² L_ur Vᴴ G Gᴴ V ∈ ℂ^{M × M}` of the equivalent channel
-(`TWC_final.tex` Eq. 29). -/
+(`TWC_final.tex` Eq. 28). -/
+@[nolint defsWithUnderscore]
 def equivalentNoiseCovariance {N_t N : ℕ} (M : ℕ) (kappa_perp_sq L_bu L_ur : ℝ)
     (V : Matrix (Fin N_t) (Fin M) ℂ) (G : Matrix (Fin N_t) (Fin N) ℂ) :
     Matrix (Fin M) (Fin M) ℂ :=
@@ -184,7 +201,7 @@ lemma equivalentNoiseCovariance_def {N_t N : ℕ} (M : ℕ) (kappa_perp_sq L_bu 
     (V : Matrix (Fin N_t) (Fin M) ℂ) (G : Matrix (Fin N_t) (Fin N) ℂ) :
     equivalentNoiseCovariance M kappa_perp_sq L_bu L_ur V G =
       ((kappa_perp_sq * L_bu : ℝ) : ℂ) • (1 : Matrix (Fin M) (Fin M) ℂ) +
-        ((kappa_perp_sq * L_ur : ℝ) : ℂ) • (Vᴴ * (G * Gᴴ) * V) :=
+        ((kappa_perp_sq * L_ur : ℝ) : ℂ) • (Vᴴ * (G * Gᴴ) * V) := by
   rfl
 
 private lemma real_smul_posSemidef {n : Type*} {c : ℝ} (hc : 0 ≤ c)
@@ -229,19 +246,21 @@ theorem equivalentNoiseCovariance_posDef {N_t N : ℕ} (M : ℕ) {kappa_perp_sq 
   exact h1.add_posSemidef h2
 
 /-- Direct-link LoS Gram matrix `R̄_dd = L_bu κ² H̄_d H̄_dᴴ ∈ ℂ^{N_t × N_t}`
-(`TWC_final.tex` Eq. 30). -/
+(`TWC_final.tex` Eq. 29). -/
+@[nolint defsWithUnderscore]
 def losGramDD {N_t N_r : Type*} [Fintype N_r]
     (L_bu kappa : ℝ) (H_d_los : Matrix N_t N_r ℂ) : Matrix N_t N_t ℂ :=
   ((L_bu * kappa ^ 2 : ℝ) : ℂ) • (H_d_los * H_d_losᴴ)
 
 lemma losGramDD_def {N_t N_r : Type*} [Fintype N_r]
     (L_bu kappa : ℝ) (H_d_los : Matrix N_t N_r ℂ) :
-    losGramDD L_bu kappa H_d_los = ((L_bu * kappa ^ 2 : ℝ) : ℂ) • (H_d_los * H_d_losᴴ) :=
+    losGramDD L_bu kappa H_d_los = ((L_bu * kappa ^ 2 : ℝ) : ℂ) • (H_d_los * H_d_losᴴ) := by
   rfl
 
 /-- Direct-reflected LoS cross-Gram matrix
-`R̄_dr = κ² √(L_bu L_ur) H̄_d H̄_rᴴ ∈ ℂ^{N_t × N}` (`TWC_final.tex` Eq. 30, with corrected
+`R̄_dr = κ² √(L_bu L_ur) H̄_d H̄_rᴴ ∈ ℂ^{N_t × N}` (`TWC_final.tex` Eq. 29, with corrected
 coefficient `κ² √(L_bu L_ur)`). -/
+@[nolint defsWithUnderscore]
 def losGramDR {N_t N N_r : Type*} [Fintype N_r]
     (L_bu L_ur kappa : ℝ) (H_d_los : Matrix N_t N_r ℂ) (H_r_los : Matrix N N_r ℂ) :
     Matrix N_t N ℂ :=
@@ -250,22 +269,23 @@ def losGramDR {N_t N N_r : Type*} [Fintype N_r]
 lemma losGramDR_def {N_t N N_r : Type*} [Fintype N_r]
     (L_bu L_ur kappa : ℝ) (H_d_los : Matrix N_t N_r ℂ) (H_r_los : Matrix N N_r ℂ) :
     losGramDR L_bu L_ur kappa H_d_los H_r_los =
-      ((kappa ^ 2 * Real.sqrt (L_bu * L_ur) : ℝ) : ℂ) • (H_d_los * H_r_losᴴ) :=
+      ((kappa ^ 2 * Real.sqrt (L_bu * L_ur) : ℝ) : ℂ) • (H_d_los * H_r_losᴴ) := by
   rfl
 
 /-- Reflected-link LoS Gram matrix `R̄_rr = L_ur κ² H̄_r H̄_rᴴ ∈ ℂ^{N × N}`
-(`TWC_final.tex` Eq. 30). -/
+(`TWC_final.tex` Eq. 29). -/
+@[nolint defsWithUnderscore]
 def losGramRR {N N_r : Type*} [Fintype N_r]
     (L_ur kappa : ℝ) (H_r_los : Matrix N N_r ℂ) : Matrix N N ℂ :=
   ((L_ur * kappa ^ 2 : ℝ) : ℂ) • (H_r_los * H_r_losᴴ)
 
 lemma losGramRR_def {N N_r : Type*} [Fintype N_r]
     (L_ur kappa : ℝ) (H_r_los : Matrix N N_r ℂ) :
-    losGramRR L_ur kappa H_r_los = ((L_ur * kappa ^ 2 : ℝ) : ℂ) • (H_r_los * H_r_losᴴ) :=
+    losGramRR L_ur kappa H_r_los = ((L_ur * kappa ^ 2 : ℝ) : ℂ) • (H_r_los * H_r_losᴴ) := by
   rfl
 
 /-- Expansion of the equivalent mean Gram matrix `S_{H̲} S_{H̲}ᴴ` into the four LoS correlation
-blocks (`TWC_final.tex` Eq. 30). -/
+blocks (`TWC_final.tex` Eq. 29). -/
 theorem equivalentMeanGram_eq {N_t N M N_r : Type*} [Fintype N_t] [Fintype N] [Fintype N_r]
     {kappa L_bu L_ur : ℝ} (_hk : 0 ≤ kappa) (hbu : 0 ≤ L_bu) (hur : 0 ≤ L_ur)
     (V : Matrix N_t M ℂ) (H_d_los : Matrix N_t N_r ℂ)
@@ -306,12 +326,62 @@ theorem equivalentMeanGram_eq {N_t N M N_r : Type*} [Fintype N_t] [Fintype N] [F
 
 /-- The equivalent mean Gram matrix `S_{H̲} S_{H̲}ᴴ` is positive semidefinite. -/
 theorem equivalentMeanGram_posSemidef {N_t N M N_r : Type*} [Fintype N_t] [Fintype N]
-    [Finite M] [Fintype N_r]
+    [Fintype N_r]
     (kappa L_bu L_ur : ℝ) (V : Matrix N_t M ℂ) (H_d_los : Matrix N_t N_r ℂ)
     (G : Matrix N_t N ℂ) (Theta : Matrix N N ℂ) (H_r_los : Matrix N N_r ℂ) :
     (equivalentMeanMatrix kappa L_bu L_ur V H_d_los G Theta H_r_los *
       (equivalentMeanMatrix kappa L_bu L_ur V H_d_los G Theta H_r_los)ᴴ).PosSemidef :=
   Matrix.posSemidef_self_mul_conjTranspose _
+
+/-- Counterexample showing why `losGramDR` uses `κ² √(L_bu L_ur)` rather than the
+`κ κ_⊥ √(L_bu L_ur)` factor printed in `TWC_final.tex` Eq. (29) (`TWC_final.tex:601`):
+for `κ = 1 / 2`, `κ_⊥ = √(1 - κ²)`, `L_bu = L_ur = 1`, and identity channel matrices on `Fin 1`,
+the `κ κ_⊥` cross-Gram block disagrees with `S_{H̲} S_{H̲}ᴴ`. -/
+theorem losGramDR_kappa_perp_counterexample :
+    let kappa : ℝ := 1 / 2
+    let kappa_perp : ℝ := Real.sqrt (1 - kappa ^ 2)
+    let H_d_los : Matrix (Fin 1) (Fin 1) ℂ := 1
+    let H_r_los : Matrix (Fin 1) (Fin 1) ℂ := 1
+    let V : Matrix (Fin 1) (Fin 1) ℂ := 1
+    let G : Matrix (Fin 1) (Fin 1) ℂ := 1
+    let Theta : Matrix (Fin 1) (Fin 1) ℂ := 1
+    let R_dr_paper : Matrix (Fin 1) (Fin 1) ℂ :=
+      ((kappa * kappa_perp * Real.sqrt (1 * 1) : ℝ) : ℂ) • (H_d_los * H_r_losᴴ)
+    equivalentMeanMatrix kappa 1 1 V H_d_los G Theta H_r_los *
+        (equivalentMeanMatrix kappa 1 1 V H_d_los G Theta H_r_los)ᴴ ≠
+      Vᴴ * (losGramDD 1 kappa H_d_los + R_dr_paper * Thetaᴴ * Gᴴ +
+        G * Theta * R_dr_paperᴴ +
+        G * Theta * losGramRR 1 kappa H_r_los * Thetaᴴ * Gᴴ) * V := by
+  intro kappa kappa_perp H_d_los H_r_los V G Theta R_dr_paper h
+  have h00 := congrArg (fun M : Matrix (Fin 1) (Fin 1) ℂ ↦ (M 0 0).re) h
+  have hsqrt4 : Real.sqrt 4 = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hL : ((equivalentMeanMatrix kappa 1 1 V H_d_los G Theta H_r_los *
+      (equivalentMeanMatrix kappa 1 1 V H_d_los G Theta H_r_los)ᴴ) 0 0).re = 1 := by
+    simp [equivalentMeanMatrix_def, H_d_los, H_r_los, V, G, Theta, kappa]
+    simp [Matrix.mul_apply]
+    norm_num
+  have hR : ((Vᴴ * (losGramDD 1 kappa H_d_los + R_dr_paper * Thetaᴴ * Gᴴ +
+      G * Theta * R_dr_paperᴴ +
+      G * Theta * losGramRR 1 kappa H_r_los * Thetaᴴ * Gᴴ) * V) 0 0).re =
+      1 / 2 + Real.sqrt 3 / 2 := by
+    have hsqrt34 : Real.sqrt (1 - (2 ^ 2 : ℝ)⁻¹) = Real.sqrt 3 / 2 := by
+      rw [show (1 - (2 ^ 2 : ℝ)⁻¹ : ℝ) = 3 / 4 by norm_num, Real.sqrt_div (by norm_num), hsqrt4]
+    have hR1 : ((Vᴴ * (losGramDD 1 kappa H_d_los + R_dr_paper * Thetaᴴ * Gᴴ +
+        G * Theta * R_dr_paperᴴ +
+        G * Theta * losGramRR 1 kappa H_r_los * Thetaᴴ * Gᴴ) * V) 0 0).re =
+        (2 ^ 2 : ℂ).re / (2 * 2) ^ 2 + 2⁻¹ * Real.sqrt (1 - (2 ^ 2 : ℝ)⁻¹) +
+          2⁻¹ * Real.sqrt (1 - (2 ^ 2 : ℝ)⁻¹) + (2 ^ 2 : ℂ).re / (2 * 2) ^ 2 := by
+      simp [losGramDD_def, losGramRR_def, R_dr_paper, H_d_los, H_r_los, V, G, Theta,
+        kappa_perp, kappa]
+    rw [hR1, hsqrt34]
+    norm_num
+    ring
+  rw [hL, hR] at h00
+  have hsqrt : Real.sqrt 3 = 1 := by linarith
+  have hsq : (Real.sqrt 3) ^ 2 = (1 : ℝ) ^ 2 := by rw [hsqrt]
+  rw [Real.sq_sqrt (by norm_num)] at hsq
+  norm_num at hsq
 
 end CovarianceAndGram
 
@@ -352,7 +422,7 @@ private lemma hasLaw_add_properComplexGaussianMeasure {ι Ω : Type*}
 /-- Proper complex Gaussian law `CN(s_j, M_Φ)` of the `j`-th column of the equivalent channel
 `H̲ = Vᴴ (H_d + G Θ H_r)` under independent standard proper complex Gaussian NLoS components
 `d ~ CN(0, I_{N_t})` and `r ~ CN(0, I_N)`, unitary IRS reflection `Θ = diag(exp(j θ))`, and
-semi-unitary precoder `Vᴴ V = I_M` (`TWC_final.tex` Eqs. 26–27). -/
+semi-unitary precoder `Vᴴ V = I_M` (`TWC_final.tex` Eq. 26). -/
 theorem hasLaw_equivalentChannelCol {N_t N M : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {d : Ω → Fin N_t → ℂ} {r : Ω → Fin N → ℂ}
     (hd : HasLaw d (properComplexGaussianMeasure 0 1) P)
@@ -452,8 +522,7 @@ end ColumnDistribution
 section WishartMomentMatch
 
 /-- Non-central complex Wishart law `Φ = H̲ H̲ᴴ ~ W_M(N_r, M_Φ, Σ_Φ)` when `H̲ᴴ` has complex
-matrix-normal law `CN(S_{H̲}ᴴ, I_{N_r} ⊗ M_Φ)` (`TWC_final.tex` Definition 1 `\label{def:re1_5}`,
-Eq. 28). -/
+matrix-normal law `CN(S_{H̲}ᴴ, I_{N_r} ⊗ M_Φ)` (`TWC_final.tex` Definition 1, Eq. 27). -/
 theorem hasLaw_equivalentCovMatrix_complexNoncentralWishart (M N_r : ℕ)
     (S_H : Matrix (Fin M) (Fin N_r) ℂ) (M_Phi : Matrix (Fin M) (Fin M) ℂ) :
     HasLaw (fun H_eq : Matrix (Fin M) (Fin N_r) ℂ ↦ equivalentCovMatrix H_eq)
@@ -478,20 +547,136 @@ theorem hasLaw_equivalentCovMatrix_complexNoncentralWishart (M N_r : ℕ)
   rw [hcomp]
   exact hbase.map_eq
 
+/-- Sharp formalization of Definition 2 (`TWC_final.tex:605-612`, Eq. 30) for the central complex
+Wishart distribution `CW_{M_A}(N_A, Σ_A)` under the strict degrees-of-freedom condition `M_A < N_A`
+and `Σ_A.PosDef`: `𝔼[A] = N_A • Σ_A`, `𝔼[A⁻¹] = (N_A - M_A)⁻¹ • Σ_A⁻¹`, and
+`(𝔼[A]⁻¹)_{m,m} < (𝔼[A⁻¹])_{m,m}` whenever `0 < M_A`. -/
+theorem inverseWishart_expectation_and_strict_bound {M_A N_A : ℕ}
+    (hM_pos : 0 < M_A) (hMN : M_A < N_A)
+    {Sigma : Matrix (Fin M_A) (Fin M_A) ℂ} (hSigma : Sigma.PosDef) :
+    (∫ W : Matrix (Fin M_A) (Fin M_A) ℂ, W
+        ∂complexCentralWishartMeasure (Fin N_A) Sigma = (N_A : ℂ) • Sigma) ∧
+    (∫ W : Matrix (Fin M_A) (Fin M_A) ℂ, W⁻¹
+        ∂complexCentralWishartMeasure (Fin N_A) Sigma =
+      ((N_A : ℂ) - (M_A : ℂ))⁻¹ • Sigma⁻¹) ∧
+    (∀ m : Fin M_A,
+      ((N_A : ℝ)⁻¹ * (Sigma⁻¹ m m).re) <
+        ((∫ W : Matrix (Fin M_A) (Fin M_A) ℂ, W⁻¹
+          ∂complexCentralWishartMeasure (Fin N_A) Sigma) m m).re) := by
+  have hmean : ∫ W : Matrix (Fin M_A) (Fin M_A) ℂ, W
+      ∂complexCentralWishartMeasure (Fin N_A) Sigma = (N_A : ℂ) • Sigma := by
+    simpa [Fintype.card_fin] using
+      integral_id_complexCentralWishartMeasure (Fin N_A) hSigma.posSemidef
+  have hinv : ∫ W : Matrix (Fin M_A) (Fin M_A) ℂ, W⁻¹
+      ∂complexCentralWishartMeasure (Fin N_A) Sigma =
+      ((N_A : ℂ) - (M_A : ℂ))⁻¹ • Sigma⁻¹ :=
+    integral_inv_complexCentralWishartMeasure hMN hSigma
+  refine ⟨hmean, hinv, fun m ↦ ?_⟩
+  rw [hinv]
+  have hdiag_pos : 0 < (Sigma⁻¹ m m).re := by
+    have hdiag := hSigma.inv.diag_pos (i := m)
+    rw [Complex.pos_iff] at hdiag
+    exact hdiag.1
+  have hNA_pos : (0 : ℝ) < (N_A : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hsub_pos : (0 : ℝ) < (N_A : ℝ) - (M_A : ℝ) := sub_pos.mpr (Nat.cast_lt.mpr hMN)
+  have hMA_pos : (0 : ℝ) < (M_A : ℝ) := Nat.cast_pos.mpr hM_pos
+  have hinv_lt : (N_A : ℝ)⁻¹ < ((N_A : ℝ) - (M_A : ℝ))⁻¹ :=
+    inv_strictAnti₀ hsub_pos (by linarith)
+  have hre : ((((N_A : ℂ) - (M_A : ℂ))⁻¹ • Sigma⁻¹) m m).re =
+      ((N_A : ℝ) - (M_A : ℝ))⁻¹ * (Sigma⁻¹ m m).re := by
+    have hcast : ((N_A : ℂ) - (M_A : ℂ))⁻¹ = ((((N_A : ℝ) - (M_A : ℝ))⁻¹ : ℝ) : ℂ) := by
+      simp
+    rw [Matrix.smul_apply, hcast, smul_eq_mul, Complex.re_ofReal_mul]
+  rw [hre]
+  exact mul_lt_mul_of_pos_right hinv_lt hdiag_pos
+
+/-- Counterexample at the boundary `N_A = M_A` permitted by `TWC_final.tex` Definition 2
+(`TWC_final.tex:606`): for `M_A = N_A = 1` and `Σ_A = 1`, `W ↦ W⁻¹` is not integrable under
+`complexCentralWishartMeasure (Fin 1) 1`, and the formal denominator `N_A - M_A` vanishes so
+`1⁻¹ < (1 - 1)⁻¹` fails. -/
+theorem inverseWishart_eq_degrees_counterexample :
+    ¬ Integrable (fun W : Matrix (Fin 1) (Fin 1) ℂ ↦ W⁻¹)
+        (complexCentralWishartMeasure (Fin 1) (1 : Matrix (Fin 1) (Fin 1) ℂ)) ∧
+      ¬ (((1 : ℝ)⁻¹) < ((1 : ℝ) - (1 : ℝ))⁻¹) := by
+  refine ⟨fun hInt ↦ ?_, by norm_num⟩
+  let eval00Re : Matrix (Fin 1) (Fin 1) ℂ →L[ℝ] ℝ :=
+    Complex.reCLM.comp
+      (LinearMap.toContinuousLinearMap
+        { toFun := fun W : Matrix (Fin 1) (Fin 1) ℂ ↦ W 0 0
+          map_add' := fun _ _ ↦ rfl
+          map_smul' := fun _ _ ↦ rfl })
+  have hInt00 : Integrable (fun W : Matrix (Fin 1) (Fin 1) ℂ ↦ (W⁻¹ 0 0).re)
+      (complexCentralWishartMeasure (Fin 1) (1 : Matrix (Fin 1) (Fin 1) ℂ)) :=
+    eval00Re.integrable_comp hInt
+  have hLaw := hasLaw_conjTranspose_mul_complexGaussianMatrix 1 1
+    (0 : Matrix (Fin 1) (Fin 1) ℂ) (1 : Matrix (Fin 1) (Fin 1) ℂ)
+  have hW_eq : complexCentralWishartMeasure (Fin 1) (1 : Matrix (Fin 1) (Fin 1) ℂ) =
+      (stdComplexGaussianMatrix 1 1).map (fun Q : Matrix (Fin 1) (Fin 1) ℂ ↦ Qᴴ * Q) := by
+    change complexNoncentralWishartMeasure (0 : Matrix (Fin 1) (Fin 1) ℂ) 1 = _
+    rw [stdComplexGaussianMatrix_def, ← hLaw.map_eq]
+  have hinv_fin_one : ∀ W : Matrix (Fin 1) (Fin 1) ℂ, (W⁻¹ 0 0).re = ((W 0 0)⁻¹).re := by
+    intro W
+    have hadj : W.adjugate 0 0 = 1 := by
+      simp [Matrix.adjugate_apply]
+    have hdet : W.det = W 0 0 := by simp [Matrix.det_unique]
+    rw [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, hadj, hdet, mul_one,
+      Ring.inverse_eq_inv']
+  have hmeas_re : Measurable (fun W : Matrix (Fin 1) (Fin 1) ℂ ↦ (W⁻¹ 0 0).re) := by
+    have hfun : (fun W : Matrix (Fin 1) (Fin 1) ℂ ↦ (W⁻¹ 0 0).re) =
+        fun W ↦ ((W 0 0)⁻¹).re := funext hinv_fin_one
+    rw [hfun]
+    exact Complex.continuous_re.measurable.comp (measurable_inv.comp Matrix.measurable_apply)
+  rw [hW_eq] at hInt00
+  have hIntQ : Integrable (fun Q : Matrix (Fin 1) (Fin 1) ℂ ↦ ((Qᴴ * Q)⁻¹ 0 0).re)
+      (stdComplexGaussianMatrix 1 1) :=
+    (integrable_map_measure hmeas_re.aestronglyMeasurable hLaw.aemeasurable).mp hInt00
+  have hcomp_eq : (fun Q : Matrix (Fin 1) (Fin 1) ℂ ↦ ((Qᴴ * Q)⁻¹ 0 0).re) =
+      (fun z : Fin 1 → ℂ ↦ ((star z ⬝ᵥ z).re)⁻¹) ∘ (fun Q : Matrix (Fin 1) (Fin 1) ℂ ↦ Q 0) := by
+    funext Q
+    rw [Function.comp_apply, hinv_fin_one]
+    have hq : (Qᴴ * Q) 0 0 = (((star (Q 0) ⬝ᵥ Q 0).re : ℝ) : ℂ) := by
+      have him : (star (Q 0) ⬝ᵥ Q 0).im = 0 := by
+        simp [dotProduct, mul_comm]
+      have hmul : (Qᴴ * Q) 0 0 = star (Q 0) ⬝ᵥ Q 0 := by
+        simp [Matrix.mul_apply, dotProduct]
+      rw [hmul]
+      exact Complex.ext rfl (by simpa using him)
+    rw [hq, ← Complex.ofReal_inv, Complex.ofReal_re]
+  rw [hcomp_eq] at hIntQ
+  have hmeas_inv_dot : Measurable (fun z : Fin 1 → ℂ ↦ ((star z ⬝ᵥ z).re)⁻¹) := by
+    fun_prop
+  have hmeas_row : Measurable (fun Q : Matrix (Fin 1) (Fin 1) ℂ ↦ Q 0) :=
+    Measurable.of_eval fun _ ↦ Matrix.measurable_apply
+  have hIntZ : Integrable (fun z : Fin 1 → ℂ ↦ ((star z ⬝ᵥ z).re)⁻¹)
+      (properComplexGaussianMeasure (0 : Fin 1 → ℂ) 1) := by
+    rw [← map_row_stdComplexGaussianMatrix 1 1 0]
+    exact (integrable_map_measure hmeas_inv_dot.aestronglyMeasurable
+      hmeas_row.aemeasurable).mpr hIntQ
+  have hIntIG' : Integrable (id : ℝ → ℝ) (inverseGammaMeasure (Fintype.card (Fin 1)) 1) := by
+    rw [← map_inv_re_dotProduct_self_properComplexGaussianMeasure_one (ι := Fin 1) (by simp)]
+    exact (integrable_map_measure aestronglyMeasurable_id hmeas_inv_dot.aemeasurable).mpr hIntZ
+  have hIntIG : Integrable (id : ℝ → ℝ) (inverseGammaMeasure 1 1) := by
+    rw [Fintype.card_fin, Nat.cast_one] at hIntIG'
+    exact hIntIG'
+  have hlt := (TauCeti.Probability.integrable_id_inverseGammaMeasure_iff
+    zero_lt_one zero_lt_one).mp hIntIG
+  norm_num at hlt
+
 /-- First-moment-matched central complex Wishart scale matrix
-`Σ_match = M_Φ + (1 / N_r) S_{H̲} S_{H̲}ᴴ ∈ ℂ^{M × M}` (`TWC_final.tex` Eq. 32). -/
+`Σ_match = M_Φ + (1 / N_r) S_{H̲} S_{H̲}ᴴ ∈ ℂ^{M × M}` (`TWC_final.tex` Eq. 31). -/
+@[nolint defsWithUnderscore]
 def momentMatchedCovMatrix {M : Type*} (N_r : ℕ)
     (M_Phi : Matrix M M ℂ) (S_H : Matrix M (Fin N_r) ℂ) : Matrix M M ℂ :=
   M_Phi + ((N_r : ℂ)⁻¹) • (S_H * S_Hᴴ)
 
 lemma momentMatchedCovMatrix_def {M : Type*} (N_r : ℕ)
     (M_Phi : Matrix M M ℂ) (S_H : Matrix M (Fin N_r) ℂ) :
-    momentMatchedCovMatrix N_r M_Phi S_H = M_Phi + ((N_r : ℂ)⁻¹) • (S_H * S_Hᴴ) :=
+    momentMatchedCovMatrix N_r M_Phi S_H = M_Phi + ((N_r : ℂ)⁻¹) • (S_H * S_Hᴴ) := by
   rfl
 
 /-- `momentMatchedCovMatrix` is positive definite whenever `1 ≤ N_r` and `M_Phi` is positive
 definite. -/
-theorem momentMatchedCovMatrix_posDef {M : Type*} [Finite M] {N_r : ℕ} (_hNr : 1 ≤ N_r)
+theorem momentMatchedCovMatrix_posDef {M : Type*} {N_r : ℕ} (_hNr : 1 ≤ N_r)
     {M_Phi : Matrix M M ℂ} (hM : M_Phi.PosDef) (S_H : Matrix M (Fin N_r) ℂ) :
     (momentMatchedCovMatrix N_r M_Phi S_H).PosDef := by
   rw [momentMatchedCovMatrix_def]
@@ -504,7 +689,7 @@ theorem momentMatchedCovMatrix_posDef {M : Type*} [Finite M] {N_r : ℕ} (_hNr :
   exact hM.add_posSemidef hS
 
 /-- First-moment matching between the non-central complex Wishart law of `Φ = H̲ H̲ᴴ` and the
-central complex Wishart law `CW_M(N_r, M_Φ + (1 / N_r) S_{H̲} S_{H̲}ᴴ)` (`TWC_final.tex` Eq. 32). -/
+central complex Wishart law `CW_M(N_r, M_Φ + (1 / N_r) S_{H̲} S_{H̲}ᴴ)` (`TWC_final.tex` Eq. 31). -/
 theorem noncentralWishart_momentMatch {M N_r : ℕ} (hNr : 1 ≤ N_r)
     {M_Phi : Matrix (Fin M) (Fin M) ℂ} (hM : M_Phi.PosSemidef)
     (S_H : Matrix (Fin M) (Fin N_r) ℂ) :
@@ -524,7 +709,7 @@ theorem noncentralWishart_momentMatch {M N_r : ℕ} (hNr : 1 ≤ N_r)
 
 /-- Analytical expectation of the inverse equivalent channel Gram matrix `𝔼[Φ⁻¹]` under the
 moment-matched central complex Wishart approximation `CW_M(N_r, M_Φ + (1 / N_r) S_{H̲} S_{H̲}ᴴ)`
-for `M < N_r` and `M_Phi.PosDef` (`TWC_final.tex` Definitions 1–2 `\label{def:re1_5}`, Eq. 33). -/
+for `M < N_r` and `M_Phi.PosDef` (`TWC_final.tex` Definition 2, Eqs. 31–32). -/
 theorem integral_inv_momentMatchedWishart {M N_r : ℕ} (hMN : M < N_r)
     {M_Phi : Matrix (Fin M) (Fin M) ℂ} (hM : M_Phi.PosDef)
     (S_H : Matrix (Fin M) (Fin N_r) ℂ) :
@@ -536,7 +721,7 @@ theorem integral_inv_momentMatchedWishart {M N_r : ℕ} (hMN : M < N_r)
 
 /-- Trace consequence
 `trace(Λ⁻¹ 𝔼[Φ⁻¹]) = trace(Λ⁻¹ (M_Φ + (1 / N_r) S_{H̲} S_{H̲}ᴴ)⁻¹) / (N_r - M)`
-for the LBO-PSO objective (`TWC_final.tex` Eq. 34). -/
+for the LBO-PSO objective (`TWC_final.tex` Eq. 33). -/
 theorem trace_mul_integral_inv_momentMatchedWishart {M N_r : ℕ} (hMN : M < N_r)
     (LambdaInv : Matrix (Fin M) (Fin M) ℂ) {M_Phi : Matrix (Fin M) (Fin M) ℂ}
     (hM : M_Phi.PosDef) (S_H : Matrix (Fin M) (Fin N_r) ℂ) :

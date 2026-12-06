@@ -12,7 +12,6 @@ module
 
 public import Cslib.Probability.PMF
 public import Mathlib.Basic.Real.Basic
-public import Papers.arxiv_2204_10611.BinaryRandomSplit
 public import Papers.arxiv_2204_10611.MarginalBounds
 public import Papers.arxiv_2204_10611.SplittingProtocol
 
@@ -25,6 +24,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2204_10611.BinaryRandomSplit
 
 /-!
 # Bayesian Inference Security Bounds (Theorem 5.4)
@@ -65,6 +65,7 @@ open scoped ENNReal
 /-! ### Marginal Vault Piece Distribution and Bayesian Posterior -/
 
 /-- Marginal distribution of the piece size `V` observed by a uniformly chosen vault. -/
+@[nolint defsWithUnderscore]
 noncomputable def marginalPiecePMF (r h : ℕ) (hh : 0 < h) : PMF ℕ :=
   (priorPMF h hh).bind (vaultPiecePMF r h)
 
@@ -106,6 +107,7 @@ theorem pieceValue_mem_support_marginalPiecePMF_iff (r h : ℕ) (hh : 0 < h) (j 
 
 /-- Bayesian posterior distribution `Pr[T = t | V = v]` given that a randomly chosen vault
 observed piece size `v`, defined directly via `Cslib.Probability.PMF.posteriorDist`. -/
+@[nolint defsWithUnderscore]
 noncomputable def posteriorT (r h v : ℕ) (hh : 0 < h)
     (hv : v ∈ (marginalPiecePMF r h hh).support) : PMF ℕ :=
   posteriorDist (priorPMF h hh) (vaultPiecePMF r h) v hv

@@ -23,9 +23,9 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Construction of the figure-8 ("butterfly") periodic switched linear saddle loop traversing the
 non-convex mixed trapping region `mixedRedBridgeOpen → mixedGreenLeftOpen → mixedRedBridgeOpen →
-mixedGreenRightOpen` (`main.tex:817`, Fig. 11 `\label{mixed}`), full symmetry reduction across all
+mixedGreenRightOpen` (`main.tex:817`, Fig. 11), full symmetry reduction across all
 mixed quadrant and slope-order cases, and the exhaustive nine-case classification theorem for
-distinct planar saddles (`main.tex:806, 820-902`, Fig. 12 `\label{list}`), proved under standard
+distinct planar saddles (`main.tex:806, 820-902`, Fig. 12), proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -37,7 +37,7 @@ Lean axioms.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2208.13306v2`, Section 6, lines 799–902:
-  `\label{extra}`, Fig. 11 `\label{mixed}`, Fig. 12 `\label{list}`).
+  Eq. (28), Fig. 11, Fig. 12).
 
 ## Formalization Notes
 
@@ -484,7 +484,7 @@ private lemma canonMixed_arc_witnesses {E₁ E₂ : ℝ × ℝ} {m₁ m₂ : ℝ
 
 /-! ### 3. Canonical Figure-8 Butterfly Loop in `mixedCombinedOpen` -/
 
-/-- **Canonical Figure-8 Butterfly Loop Theorem (Fig. 11 `\label{mixed}`)**: in the canonical
+/-- **Canonical Figure-8 Butterfly Loop Theorem (Fig. 11)**: in the canonical
 upper-left mixed configuration, there exists a periodic switched linear saddle loop contained
 strictly inside `mixedCombinedOpen` that starts in `mixedRedBridgeOpen`, enters
 `mixedGreenLeftOpen`, returns to `mixedRedBridgeOpen`, and enters `mixedGreenRightOpen` before
@@ -824,7 +824,7 @@ private lemma mixed_of_m₂_lt_m₁ {E₁ : ℝ × ℝ} {α₁ β₁ : ℝ} {E�
       ⟨τ₁, τ₂, _, loop_neg hγ, t₁, t₂, t₃, t₄, h12, h23, h34, h41,
         by simpa using ht1, by simpa using ht2, by simpa using ht3, by simpa using ht4⟩⟩
 
-/-- **General Mixed-Configuration Figure-8 Butterfly Theorem (`\eqref{extra}`, Fig. 11)**: for
+/-- **General Mixed-Configuration Figure-8 Butterfly Theorem (Eq. (28), Fig. 11)**: for
 any pair of planar saddles `(E₁, α₁, β₁)` and `(E₂, α₂, β₂)` in `IsMixedConfig`, there exist a
 bounded non-convex open region `R` (`E₁, E₂ ∈ frontier R`) and three pairwise-disjoint open
 subregions `G₁, B, G₂ ⊆ R` (`closure G₁ ∪ closure B ∪ closure G₂ = closure R`) each supporting its
@@ -864,7 +864,7 @@ theorem exists_figureEight_loop_of_isMixedConfig
     · simpa only [sub_add_cancel] using ht4
   · exact mixed_of_m₂_lt_m₁ hα₁ hβ₁ hα₂ hβ₂ hm hmix
 
-/-- **Master Nine-Case Linear Trapping Classification (Fig. 12 `\label{list}`)**: for any two
+/-- **Master Nine-Case Linear Trapping Classification (Fig. 12)**: for any two
 distinct planar saddles `E₁ ≠ E₂` with `0 < αᵢ, βᵢ`, there exists a trapping region `R` and a
 periodic switched linear saddle loop strictly inside `R`, falling into the unique regime among
 left-right convex quadrilateral, up-down convex quadrilateral, shared-manifold (parallel segment,

@@ -23,8 +23,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 # Auxiliary Energy-Momentum Bounds and Solution Stability of AEGDM
 
 This module formalizes the auxiliary energy-momentum estimates (Appendix A) and the online
-energy stability and solution properties (Theorem 4.1 / Appendix B) for both unprojected and
-box-projected AEGDM trajectories on `EuclideanSpace ℝ (Fin n)`.
+energy stability and solution properties (Theorem 4.1 / Appendix B) for unprojected, general
+closed-convex projected, and box-projected AEGDM trajectories on `EuclideanSpace ℝ (Fin n)`.
 
 ## Main declarations
 
@@ -35,40 +35,41 @@ box-projected AEGDM trajectories on `EuclideanSpace ℝ (Fin n)`.
   `seq_energy_momentum_sum_le`,
   `seq_energy_grad_sum_eq`, `seq_energy_grad_sum_le`,
   and `seq_energy_momentum_sum_bound`.
-- **Unprojected & box-projected trajectory bounds (Appendix A & Theorem 4.1)**:
+- **Unprojected & projected trajectory bounds (Appendix A & Theorem 4.1)**:
   `aegdm_energy_momentum_sum_le`, `aegdm_energy_grad_sum_le`,
   `aegdm_energy_momentum_sum_bound`, `aegdm_step_sq_sum_le`,
   `aegdm_summable_step_sq`, `aegdm_tsum_step_sq_le`,
   `aegdm_step_norm_tendsto_zero`, `aegdm_avg_transformedGrad_abs_le`,
-  and their box-projected counterparts `boxProjectedAegdm_energy_pos`,
-  `boxProjectedAegdm_energy_antitone`,
-  `boxProjectedAegdm_energy_momentum_sum_bound`,
+  their general closed-convex projected counterparts `projectedAegdm_energy_pos`,
+  `projectedAegdm_energy_antitone`, `projectedAegdm_energy_momentum_sum_bound`,
+  `projectedAegdm_step_sq_sum_le`, `projectedAegdm_tsum_step_sq_le`,
+  `projectedAegdm_step_norm_tendsto_zero`, `projectedAegdm_avg_transformedGrad_abs_le`,
+  and their coordinate-box specializations `boxProjectedAegdm_energy_pos`,
+  `boxProjectedAegdm_energy_antitone`, `boxProjectedAegdm_energy_momentum_sum_bound`,
   `boxProjectedAegdm_step_sq_sum_le`, `boxProjectedAegdm_tsum_step_sq_le`,
-  `boxProjectedAegdm_step_norm_tendsto_zero`, and
-  `boxProjectedAegdm_avg_transformedGrad_abs_le`.
+  `boxProjectedAegdm_step_norm_tendsto_zero`, and `boxProjectedAegdm_avg_transformedGrad_abs_le`.
 - **Non-vacuity witness**: `aegdm_energyBounds_nontrivial_fin2`.
 
 ## Source correspondence
 
 Anchored to `AEGDM.tex`:
-- Appendix A (, , , lines 1134–1206):
+- Appendix A (Lemmas A.1–A.2, lines 1134–1206):
   `seq_energy_momentum_sum_le`, `seq_energy_grad_sum_le`,
   `seq_energy_momentum_sum_bound`, `aegdm_energy_momentum_sum_le`,
   `aegdm_energy_grad_sum_le`, `aegdm_energy_momentum_sum_bound`.
-- Section 4.1 & Appendix B (, , , ,
-  lines 394–413, 1286–1304): `aegdm_step_sq_sum_le`,
-  `aegdm_summable_step_sq`, `aegdm_tsum_step_sq_le`,
-  `aegdm_step_norm_tendsto_zero`, `aegdm_avg_transformedGrad_abs_le`.
+- Section 4.1 & Appendix B (Theorem 4.1, lines 394–413, 1286–1304): `aegdm_step_sq_sum_le`,
+  `aegdm_summable_step_sq`, `aegdm_tsum_step_sq_le`, `aegdm_step_norm_tendsto_zero`,
+  `aegdm_avg_transformedGrad_abs_le`, and `projectedAegdm_*` / `boxProjectedAegdm_*` counterparts.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes`:  and  state `\mu < 1`
-without `0 \le \mu`, whereas the proof requires `0 \le \mu < 1` (stated explicitly here);
- also claims strict decrease of `r_{t,i}`, whereas non-strict decrease
-`r_{t+1,i} \le r_{t,i}` holds uniformly including at stationary points.
+See `README.md#formalization-notes`: Lemma A.1 and Theorem 4.1 state `μ < 1` without `0 ≤ μ`,
+whereas the proof requires `0 ≤ μ < 1` (stated explicitly here); Theorem 4.1 also claims strict
+decrease of `r_{t,i}`, whereas non-strict decrease `r_{t+1,i} ≤ r_{t,i}` holds uniformly
+including at stationary points.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Topology
 
@@ -82,13 +83,14 @@ variable {n : ℕ}
 
 /-- Coordinate-wise energy-weighted momentum sum
 `G_i(T, μ) = ∑_{t=0}^{T-1} r_{t+1, i} m_{t+1, i}^2` along an `AEGDMState` trajectory `traj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordEnergyMomentumSum (traj : ℕ → AEGDMState n) (T : ℕ) (i : Fin n) : ℝ :=
   ∑ t ∈ Finset.range T, (traj (t + 1)).energy i * ((traj (t + 1)).momentum i) ^ 2
 
 /-- Definitional unfolding of `coordEnergyMomentumSum`. -/
 theorem coordEnergyMomentumSum_def (traj : ℕ → AEGDMState n) (T : ℕ) (i : Fin n) :
     coordEnergyMomentumSum traj T i =
-      ∑ t ∈ Finset.range T, (traj (t + 1)).energy i * ((traj (t + 1)).momentum i) ^ 2 := rfl
+      ∑ t ∈ Finset.range T, (traj (t + 1)).energy i * ((traj (t + 1)).momentum i) ^ 2 := by rfl
 
 @[simp, grind =]
 theorem coordEnergyMomentumSum_zero (traj : ℕ → AEGDMState n) (i : Fin n) :
@@ -110,6 +112,7 @@ theorem coordEnergyMomentumSum_nonneg {traj : ℕ → AEGDMState n} {i : Fin n}
 
 /-- Coordinate-wise zero-momentum energy-gradient sum
 `G_i(T, 0) = ∑_{t=0}^{T-1} r_{t+1, i} v_{t, i}^2` along an `AEGDMState` trajectory `traj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordEnergyGradSum (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (c : ℝ)
     (traj : ℕ → AEGDMState n) (T : ℕ) (i : Fin n) : ℝ :=
   ∑ t ∈ Finset.range T,
@@ -120,7 +123,7 @@ theorem coordEnergyGradSum_def (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) 
     (traj : ℕ → AEGDMState n) (T : ℕ) (i : Fin n) :
     coordEnergyGradSum f c traj T i =
       ∑ t ∈ Finset.range T,
-        (traj (t + 1)).energy i * (transformedGrad (f t) c (traj t).theta i) ^ 2 := rfl
+        (traj (t + 1)).energy i * (transformedGrad (f t) c (traj t).theta i) ^ 2 := by rfl
 
 @[simp, grind =]
 theorem coordEnergyGradSum_zero (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (c : ℝ)
@@ -296,7 +299,7 @@ theorem seq_energy_momentum_sum_bound {r m v : ℕ → ℝ} {η μ : ℝ} (hη :
   rw [div_div] at hdiv
   exact h1.trans hdiv
 
-/-- Coordinate-wise transformed-gradient average bound ( helper): for any 1D energy
+/-- Coordinate-wise transformed-gradient average bound (Theorem 4.1 helper): for any 1D energy
 recurrence with `0 < η`, `0 < r 0`, and `0 < T`,
 `(T : ℝ)⁻¹ * ∑ t ∈ Finset.range T, |v t| ≤ Real.sqrt (r 0 / 2) / Real.sqrt (η * T * r T)`. -/
 theorem seq_avg_abs_le {r v : ℕ → ℝ} {η : ℝ} (hη : 0 < η) (hr0 : 0 < r 0)
@@ -358,6 +361,32 @@ section OnlineTrajectory
 
 variable {n : ℕ}
 
+private lemma traj_step_sq_sum_le_of_step (traj : ℕ → AEGDMState n) {η μ f0c : ℝ}
+    (hη : 0 < η) (hμ1 : μ < 1) (h0 : 0 < f0c) (T : ℕ)
+    (hstep : ∀ t, ‖(traj (t + 1)).theta - (traj t).theta‖ ^ 2 ≤
+      4 * η ^ 2 * Real.sqrt f0c *
+        ∑ i : Fin n, (traj (t + 1)).energy i * ((traj (t + 1)).momentum i) ^ 2)
+    (hbound : ∀ i : Fin n,
+      coordEnergyMomentumSum traj T i ≤ Real.sqrt f0c / (2 * η * (1 - μ) ^ 2)) :
+    ∑ t ∈ Finset.range T, ‖(traj (t + 1)).theta - (traj t).theta‖ ^ 2 ≤
+      2 * η * (n : ℝ) / (1 - μ) ^ 2 * f0c := by
+  have h1m_ne : 1 - μ ≠ 0 := (sub_pos.mpr hμ1).ne'
+  calc ∑ t ∈ Finset.range T, ‖(traj (t + 1)).theta - (traj t).theta‖ ^ 2
+      ≤ ∑ t ∈ Finset.range T,
+          4 * η ^ 2 * Real.sqrt f0c *
+            ∑ i : Fin n, (traj (t + 1)).energy i * ((traj (t + 1)).momentum i) ^ 2 :=
+        Finset.sum_le_sum fun t _ ↦ hstep t
+    _ = 4 * η ^ 2 * Real.sqrt f0c * ∑ i : Fin n, coordEnergyMomentumSum traj T i := by
+        rw [← Finset.mul_sum, Finset.sum_comm]
+        simp_rw [coordEnergyMomentumSum_def]
+    _ ≤ 4 * η ^ 2 * Real.sqrt f0c * ∑ _i : Fin n, (Real.sqrt f0c / (2 * η * (1 - μ) ^ 2)) :=
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ hbound i) (by positivity)
+    _ = 2 * η * (n : ℝ) / (1 - μ) ^ 2 * f0c := by
+        rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+        have hsq : Real.sqrt f0c * Real.sqrt f0c = f0c := Real.mul_self_sqrt h0.le
+        field_simp [hη.ne', h1m_ne]
+        nlinarith [hsq]
+
 /-- **Lemma A.1 for AEGDM**: for `0 ≤ μ < 1`, `0 ≤ η`, and `0 < f 0 θ₀ + c`,
 `G_i(T, μ) ≤ G_i(T, 0) / (1 - μ)^2`. -/
 theorem aegdm_energy_momentum_sum_le (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ}
@@ -374,7 +403,7 @@ theorem aegdm_energy_momentum_sum_le (f : ℕ → EuclideanSpace ℝ (Fin n) →
     (fun t ↦ (aegdm_energy_pos f hη μ c h0 t i).le)
     (fun t ↦ aegdm_energy_succ_le f hη μ c h0 t i)
     (by simp)
-    (fun t ↦ aegdmStep_momentum (f t) η μ c (aegdmTraj f η μ c θ₀ t) i) T
+    (fun t ↦ by simp [aegdmStep_momentum]) T
 
 /-- Exact telescoping formula for AEGDM: for `0 < η`,
 `G_i(T, 0) = (r_{0,i} - r_{T,i}) / (2 η)`. -/
@@ -386,7 +415,7 @@ theorem aegdm_energy_grad_sum_eq (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ
   exact seq_energy_grad_sum_eq
     (r := fun t ↦ (aegdmTraj f η μ c θ₀ t).energy i)
     (v := fun t ↦ transformedGrad (f t) c (aegdmTraj f η μ c θ₀ t).theta i)
-    hη (fun t ↦ aegdmStep_energy (f t) η μ c (aegdmTraj f η μ c θ₀ t) i) T
+    hη (fun t ↦ by simp [aegdmStep_energy]) T
 
 /-- Zero-momentum energy-gradient upper bound for AEGDM: for `0 < η`,
 `G_i(T, 0) ≤ √(f 0 θ₀ + c) / (2 η)`. -/
@@ -394,11 +423,11 @@ theorem aegdm_energy_grad_sum_le (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ
     (μ c : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (T : ℕ) (i : Fin n) :
     coordEnergyGradSum f c (aegdmTraj f η μ c θ₀) T i ≤ Real.sqrt (f 0 θ₀ + c) / (2 * η) := by
   rw [coordEnergyGradSum_def]
-  exact seq_energy_grad_sum_le
+  simpa using seq_energy_grad_sum_le
     (r := fun t ↦ (aegdmTraj f η μ c θ₀ t).energy i)
     (v := fun t ↦ transformedGrad (f t) c (aegdmTraj f η μ c θ₀ t).theta i)
     hη (by simp [Real.sqrt_nonneg])
-    (fun t ↦ aegdmStep_energy (f t) η μ c (aegdmTraj f η μ c θ₀ t) i) T
+    (fun t ↦ by simp [aegdmStep_energy]) T
 
 /-- **Lemma A.2 for AEGDM**: for `0 < η` and `0 ≤ μ < 1`,
 `G_i(T, μ) ≤ √(f 0 θ₀ + c) / (2 η (1 - μ)^2)`. -/
@@ -408,14 +437,14 @@ theorem aegdm_energy_momentum_sum_bound (f : ℕ → EuclideanSpace ℝ (Fin n) 
     coordEnergyMomentumSum (aegdmTraj f η μ c θ₀) T i ≤
       Real.sqrt (f 0 θ₀ + c) / (2 * η * (1 - μ) ^ 2) := by
   rw [coordEnergyMomentumSum_def]
-  exact seq_energy_momentum_sum_bound
+  simpa using seq_energy_momentum_sum_bound
     (r := fun t ↦ (aegdmTraj f η μ c θ₀ t).energy i)
     (m := fun t ↦ (aegdmTraj f η μ c θ₀ t).momentum i)
     (v := fun t ↦ transformedGrad (f t) c (aegdmTraj f η μ c θ₀ t).theta i)
     hη hμ0 hμ1 (by simp [Real.sqrt_nonneg])
-    (fun t ↦ aegdmStep_energy (f t) η μ c (aegdmTraj f η μ c θ₀ t) i)
+    (fun t ↦ by simp [aegdmStep_energy])
     (by simp)
-    (fun t ↦ aegdmStep_momentum (f t) η μ c (aegdmTraj f η μ c θ₀ t) i) T
+    (fun t ↦ by simp [aegdmStep_momentum]) T
 
 /-- **Theorem 4.1(i) finite partial-sum bound**: for `0 < η`,
 `0 ≤ μ < 1`, and `0 < f 0 θ₀ + c`,
@@ -426,59 +455,30 @@ theorem aegdm_step_sq_sum_le (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {�
     ∑ t ∈ Finset.range T,
         ‖(aegdmTraj f η μ c θ₀ (t + 1)).theta - (aegdmTraj f η μ c θ₀ t).theta‖ ^ 2 ≤
       2 * η * (n : ℝ) / (1 - μ) ^ 2 * (f 0 θ₀ + c) := by
-  have h1m_ne : 1 - μ ≠ 0 := (sub_pos.mpr hμ1).ne'
-  have hcoord : ∀ t,
-      ‖(aegdmTraj f η μ c θ₀ (t + 1)).theta - (aegdmTraj f η μ c θ₀ t).theta‖ ^ 2 ≤
-        4 * η ^ 2 * Real.sqrt (f 0 θ₀ + c) *
-          ∑ i : Fin n,
-            (aegdmTraj f η μ c θ₀ (t + 1)).energy i *
-              ((aegdmTraj f η μ c θ₀ (t + 1)).momentum i) ^ 2 := by
-    intro t
-    rw [EuclideanSpace.real_norm_sq_eq, Finset.mul_sum]
-    refine Finset.sum_le_sum fun i _ ↦ ?_
-    have hdiff : (aegdmTraj f η μ c θ₀ (t + 1)).theta i - (aegdmTraj f η μ c θ₀ t).theta i =
-        -(2 * η * (aegdmTraj f η μ c θ₀ (t + 1)).energy i *
-          (aegdmTraj f η μ c θ₀ (t + 1)).momentum i) := by
-      simp only [aegdmTraj_succ, aegdmStep_theta]
-      ring
-    have hr_le : (aegdmTraj f η μ c θ₀ (t + 1)).energy i ≤ Real.sqrt (f 0 θ₀ + c) :=
-      aegdm_energy_antitone f hη.le μ c h0 i (Nat.zero_le (t + 1))
-    have hr_nonneg : 0 ≤ (aegdmTraj f η μ c θ₀ (t + 1)).energy i :=
-      (aegdm_energy_pos f hη.le μ c h0 (t + 1) i).le
-    rw [PiLp.sub_apply, hdiff, neg_sq]
-    calc (2 * η * (aegdmTraj f η μ c θ₀ (t + 1)).energy i *
-            (aegdmTraj f η μ c θ₀ (t + 1)).momentum i) ^ 2
-        = 4 * η ^ 2 * (aegdmTraj f η μ c θ₀ (t + 1)).energy i *
-            ((aegdmTraj f η μ c θ₀ (t + 1)).energy i *
-              ((aegdmTraj f η μ c θ₀ (t + 1)).momentum i) ^ 2) := by ring
-      _ ≤ 4 * η ^ 2 * Real.sqrt (f 0 θ₀ + c) *
-            ((aegdmTraj f η μ c θ₀ (t + 1)).energy i *
-              ((aegdmTraj f η μ c θ₀ (t + 1)).momentum i) ^ 2) := by
-          refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg hr_nonneg (sq_nonneg _))
-          exact mul_le_mul_of_nonneg_left hr_le (by positivity)
-  calc ∑ t ∈ Finset.range T,
-        ‖(aegdmTraj f η μ c θ₀ (t + 1)).theta - (aegdmTraj f η μ c θ₀ t).theta‖ ^ 2
-      ≤ ∑ t ∈ Finset.range T,
-          4 * η ^ 2 * Real.sqrt (f 0 θ₀ + c) *
-            ∑ i : Fin n,
-              (aegdmTraj f η μ c θ₀ (t + 1)).energy i *
-                ((aegdmTraj f η μ c θ₀ (t + 1)).momentum i) ^ 2 :=
-        Finset.sum_le_sum fun t _ ↦ hcoord t
-    _ = 4 * η ^ 2 * Real.sqrt (f 0 θ₀ + c) *
-          ∑ i : Fin n, coordEnergyMomentumSum (aegdmTraj f η μ c θ₀) T i := by
-        rw [← Finset.mul_sum, Finset.sum_comm]
-        simp_rw [coordEnergyMomentumSum_def]
+  refine traj_step_sq_sum_le_of_step (aegdmTraj f η μ c θ₀) hη hμ1 h0 T (fun t ↦ ?_)
+    (fun i ↦ aegdm_energy_momentum_sum_bound f hη hμ0 hμ1 c θ₀ T i)
+  rw [EuclideanSpace.real_norm_sq_eq, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ ↦ ?_
+  have hdiff : (aegdmTraj f η μ c θ₀ (t + 1)).theta i - (aegdmTraj f η μ c θ₀ t).theta i =
+      -(2 * η * (aegdmTraj f η μ c θ₀ (t + 1)).energy i *
+        (aegdmTraj f η μ c θ₀ (t + 1)).momentum i) := by
+    simp only [aegdmTraj_succ, aegdmStep_theta]
+    ring
+  have hr_le : (aegdmTraj f η μ c θ₀ (t + 1)).energy i ≤ Real.sqrt (f 0 θ₀ + c) := by
+    simpa using aegdm_energy_antitone f hη.le μ c h0 i (Nat.zero_le (t + 1))
+  have hr_nonneg : 0 ≤ (aegdmTraj f η μ c θ₀ (t + 1)).energy i :=
+    (aegdm_energy_pos f hη.le μ c h0 (t + 1) i).le
+  rw [PiLp.sub_apply, hdiff, neg_sq]
+  calc (2 * η * (aegdmTraj f η μ c θ₀ (t + 1)).energy i *
+          (aegdmTraj f η μ c θ₀ (t + 1)).momentum i) ^ 2
+      = 4 * η ^ 2 * (aegdmTraj f η μ c θ₀ (t + 1)).energy i *
+          ((aegdmTraj f η μ c θ₀ (t + 1)).energy i *
+            ((aegdmTraj f η μ c θ₀ (t + 1)).momentum i) ^ 2) := by ring
     _ ≤ 4 * η ^ 2 * Real.sqrt (f 0 θ₀ + c) *
-          ∑ _i : Fin n, (Real.sqrt (f 0 θ₀ + c) / (2 * η * (1 - μ) ^ 2)) := by
-        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-        exact Finset.sum_le_sum fun i _ ↦
-          aegdm_energy_momentum_sum_bound f hη hμ0 hμ1 c θ₀ T i
-    _ = 2 * η * (n : ℝ) / (1 - μ) ^ 2 * (f 0 θ₀ + c) := by
-        rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
-        have hsq : Real.sqrt (f 0 θ₀ + c) * Real.sqrt (f 0 θ₀ + c) = f 0 θ₀ + c :=
-          Real.mul_self_sqrt h0.le
-        field_simp [hη.ne', h1m_ne]
-        nlinarith [hsq]
+          ((aegdmTraj f η μ c θ₀ (t + 1)).energy i *
+            ((aegdmTraj f η μ c θ₀ (t + 1)).momentum i) ^ 2) := by
+        refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg hr_nonneg (sq_nonneg _))
+        exact mul_le_mul_of_nonneg_left hr_le (by positivity)
 
 /-- Summability of squared parameter increments `‖θ_{t+1} - θ_t‖^2` along AEGDM. -/
 theorem aegdm_summable_step_sq (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η)
@@ -526,8 +526,8 @@ theorem aegdm_avg_transformedGrad_abs_le (f : ℕ → EuclideanSpace ℝ (Fin n)
   simpa using seq_avg_abs_le
     (r := fun t ↦ (aegdmTraj f η μ c θ₀ t).energy i)
     (v := fun t ↦ transformedGrad (f t) c (aegdmTraj f η μ c θ₀ t).theta i)
-    hη (Real.sqrt_pos.mpr h0)
-    (fun t ↦ aegdmStep_energy (f t) η μ c (aegdmTraj f η μ c θ₀ t) i) hT
+    hη (by simp [Real.sqrt_pos.mpr h0])
+    (fun t ↦ by simp [aegdmStep_energy]) hT
 
 end OnlineTrajectory
 
@@ -544,9 +544,8 @@ theorem boxProjectedAegdm_energy_pos (lo hi : Fin n → ℝ)
     0 < (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).energy i :=
   seq_energy_pos (r := fun s ↦ (boxProjectedAegdmTraj lo hi f η μ c θ₀ s).energy i)
     (v := fun s ↦ transformedGrad (f s) c (boxProjectedAegdmTraj lo hi f η μ c θ₀ s).theta i)
-    hη (Real.sqrt_pos.mpr h0)
-    (fun s ↦ boxProjectedAegdmStep_energy lo hi (f s) η μ c
-      (boxProjectedAegdmTraj lo hi f η μ c θ₀ s) i) t
+    hη (by simp [Real.sqrt_pos.mpr h0])
+    (fun s ↦ by simp [boxProjectedAegdmStep_energy]) t
 
 /-- One-step energy decrease along `boxProjectedAegdmTraj`. -/
 theorem boxProjectedAegdm_energy_succ_le (lo hi : Fin n → ℝ)
@@ -557,8 +556,7 @@ theorem boxProjectedAegdm_energy_succ_le (lo hi : Fin n → ℝ)
   seq_energy_succ_le (r := fun s ↦ (boxProjectedAegdmTraj lo hi f η μ c θ₀ s).energy i)
     (v := fun s ↦ transformedGrad (f s) c (boxProjectedAegdmTraj lo hi f η μ c θ₀ s).theta i)
     hη (by simp [Real.sqrt_nonneg])
-    (fun s ↦ boxProjectedAegdmStep_energy lo hi (f s) η μ c
-      (boxProjectedAegdmTraj lo hi f η μ c θ₀ s) i) t
+    (fun s ↦ by simp [boxProjectedAegdmStep_energy]) t
 
 /-- Monotone nonincreasing property of `t ↦ (boxProjectedAegdmTraj ... t).energy i`. -/
 theorem boxProjectedAegdm_energy_antitone (lo hi : Fin n → ℝ)
@@ -583,8 +581,7 @@ theorem boxProjectedAegdm_energy_momentum_sum_le (lo hi : Fin n → ℝ)
     (fun t ↦ (boxProjectedAegdm_energy_pos lo hi f hη μ c h0 t i).le)
     (fun t ↦ boxProjectedAegdm_energy_succ_le lo hi f hη μ c θ₀ t i)
     (by simp)
-    (fun t ↦ boxProjectedAegdmStep_momentum lo hi (f t) η μ c
-      (boxProjectedAegdmTraj lo hi f η μ c θ₀ t) i) T
+    (fun t ↦ by simp [boxProjectedAegdmStep_momentum]) T
 
 /-- **Lemma A.2 for box-projected AEGDM**. -/
 theorem boxProjectedAegdm_energy_momentum_sum_bound (lo hi : Fin n → ℝ)
@@ -594,16 +591,14 @@ theorem boxProjectedAegdm_energy_momentum_sum_bound (lo hi : Fin n → ℝ)
     coordEnergyMomentumSum (boxProjectedAegdmTraj lo hi f η μ c θ₀) T i ≤
       Real.sqrt (f 0 θ₀ + c) / (2 * η * (1 - μ) ^ 2) := by
   rw [coordEnergyMomentumSum_def]
-  exact seq_energy_momentum_sum_bound
+  simpa using seq_energy_momentum_sum_bound
     (r := fun t ↦ (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).energy i)
     (m := fun t ↦ (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).momentum i)
     (v := fun t ↦ transformedGrad (f t) c (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta i)
     hη hμ0 hμ1 (by simp [Real.sqrt_nonneg])
-    (fun t ↦ boxProjectedAegdmStep_energy lo hi (f t) η μ c
-      (boxProjectedAegdmTraj lo hi f η μ c θ₀ t) i)
+    (fun t ↦ by simp [boxProjectedAegdmStep_energy])
     (by simp)
-    (fun t ↦ boxProjectedAegdmStep_momentum lo hi (f t) η μ c
-      (boxProjectedAegdmTraj lo hi f η μ c θ₀ t) i) T
+    (fun t ↦ by simp [boxProjectedAegdmStep_momentum]) T
 
 /-- **Theorem 4.1(i)** for box-projected AEGDM: when `lo ≤ hi`
 and `θ₀ ∈ boxSet lo hi`, projection contracts step lengths so the exact same summability bound
@@ -616,78 +611,48 @@ theorem boxProjectedAegdm_step_sq_sum_le {lo hi : Fin n → ℝ} (hlo : ∀ i, l
         ‖(boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).theta -
           (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta‖ ^ 2 ≤
       2 * η * (n : ℝ) / (1 - μ) ^ 2 * (f 0 θ₀ + c) := by
-  have h1m_ne : 1 - μ ≠ 0 := (sub_pos.mpr hμ1).ne'
-  have hcoord : ∀ t,
-      ‖(boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).theta -
-          (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta‖ ^ 2 ≤
-        4 * η ^ 2 * Real.sqrt (f 0 θ₀ + c) *
-          ∑ i : Fin n,
-            (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i *
-              ((boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).momentum i) ^ 2 := by
-    intro t
-    rw [EuclideanSpace.real_norm_sq_eq, Finset.mul_sum]
-    refine Finset.sum_le_sum fun i _ ↦ ?_
-    have hmem : (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta ∈ boxSet lo hi :=
-      boxProjectedAegdmTraj_mem hlo f η μ c hθ₀ t
-    have hcontract := abs_boxClamp_sub_le hmem
-      (u := (aegdmStep (f t) η μ c (boxProjectedAegdmTraj lo hi f η μ c θ₀ t)).theta) i
-    have hclamp_sq :
-        |(boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).theta i -
-            (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta i| ^ 2 ≤
-          |(aegdmStep (f t) η μ c (boxProjectedAegdmTraj lo hi f η μ c θ₀ t)).theta i -
-            (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta i| ^ 2 :=
-      pow_le_pow_left₀ (abs_nonneg _) hcontract 2
-    have hdiff :
-        (aegdmStep (f t) η μ c (boxProjectedAegdmTraj lo hi f η μ c θ₀ t)).theta i -
-            (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta i =
-          -(2 * η * (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i *
-            (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).momentum i) := by
-      simp only [aegdmStep_theta, boxProjectedAegdmTraj_succ, boxProjectedAegdmStep_energy,
-        boxProjectedAegdmStep_momentum, aegdmStep_energy, aegdmStep_momentum]
-      ring
-    rw [PiLp.sub_apply]
-    rw [sq_abs, sq_abs, hdiff, neg_sq] at hclamp_sq
-    have hr_le : (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i ≤
-        Real.sqrt (f 0 θ₀ + c) :=
-      boxProjectedAegdm_energy_antitone lo hi f hη.le μ c θ₀ i (Nat.zero_le (t + 1))
-    have hr_nonneg : 0 ≤ (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i :=
-      (boxProjectedAegdm_energy_pos lo hi f hη.le μ c h0 (t + 1) i).le
-    calc ((boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).theta i -
-            (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta i) ^ 2
-        ≤ (2 * η * (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i *
-            (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).momentum i) ^ 2 := hclamp_sq
-      _ = 4 * η ^ 2 * (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i *
-            ((boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i *
-              ((boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).momentum i) ^ 2) := by ring
-      _ ≤ 4 * η ^ 2 * Real.sqrt (f 0 θ₀ + c) *
-            ((boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i *
-              ((boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).momentum i) ^ 2) := by
-          refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg hr_nonneg (sq_nonneg _))
-          exact mul_le_mul_of_nonneg_left hr_le (by positivity)
-  calc ∑ t ∈ Finset.range T,
-        ‖(boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).theta -
-          (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta‖ ^ 2
-      ≤ ∑ t ∈ Finset.range T,
-          4 * η ^ 2 * Real.sqrt (f 0 θ₀ + c) *
-            ∑ i : Fin n,
-              (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i *
-                ((boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).momentum i) ^ 2 :=
-        Finset.sum_le_sum fun t _ ↦ hcoord t
-    _ = 4 * η ^ 2 * Real.sqrt (f 0 θ₀ + c) *
-          ∑ i : Fin n, coordEnergyMomentumSum (boxProjectedAegdmTraj lo hi f η μ c θ₀) T i := by
-        rw [← Finset.mul_sum, Finset.sum_comm]
-        simp_rw [coordEnergyMomentumSum_def]
+  refine traj_step_sq_sum_le_of_step (boxProjectedAegdmTraj lo hi f η μ c θ₀) hη hμ1 h0 T
+    (fun t ↦ ?_) (fun i ↦ boxProjectedAegdm_energy_momentum_sum_bound lo hi f hη hμ0 hμ1 c θ₀ T i)
+  rw [EuclideanSpace.real_norm_sq_eq, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ ↦ ?_
+  have hmem : (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta ∈ boxSet lo hi :=
+    boxProjectedAegdmTraj_mem hlo f η μ c hθ₀ t
+  have hcontract := abs_boxClamp_sub_le hmem
+    (u := (aegdmStep (f t) η μ c (boxProjectedAegdmTraj lo hi f η μ c θ₀ t)).theta) i
+  have hclamp_sq :
+      |(boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).theta i -
+          (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta i| ^ 2 ≤
+        |(aegdmStep (f t) η μ c (boxProjectedAegdmTraj lo hi f η μ c θ₀ t)).theta i -
+          (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta i| ^ 2 := by
+    rw [boxProjectedAegdmTraj_succ, boxProjectedAegdmStep_theta]
+    exact pow_le_pow_left₀ (abs_nonneg _) hcontract 2
+  have hdiff :
+      (aegdmStep (f t) η μ c (boxProjectedAegdmTraj lo hi f η μ c θ₀ t)).theta i -
+          (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta i =
+        -(2 * η * (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i *
+          (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).momentum i) := by
+    simp only [aegdmStep_theta, boxProjectedAegdmTraj_succ, boxProjectedAegdmStep_energy,
+      boxProjectedAegdmStep_momentum, aegdmStep_energy, aegdmStep_momentum]
+    ring
+  rw [PiLp.sub_apply]
+  rw [sq_abs, sq_abs, hdiff, neg_sq] at hclamp_sq
+  have hr_le : (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i ≤
+      Real.sqrt (f 0 θ₀ + c) := by
+    simpa using boxProjectedAegdm_energy_antitone lo hi f hη.le μ c θ₀ i (Nat.zero_le (t + 1))
+  have hr_nonneg : 0 ≤ (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i :=
+    (boxProjectedAegdm_energy_pos lo hi f hη.le μ c h0 (t + 1) i).le
+  calc ((boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).theta i -
+          (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta i) ^ 2
+      ≤ (2 * η * (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i *
+          (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).momentum i) ^ 2 := hclamp_sq
+    _ = 4 * η ^ 2 * (boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i *
+          ((boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i *
+            ((boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).momentum i) ^ 2) := by ring
     _ ≤ 4 * η ^ 2 * Real.sqrt (f 0 θ₀ + c) *
-          ∑ _i : Fin n, (Real.sqrt (f 0 θ₀ + c) / (2 * η * (1 - μ) ^ 2)) := by
-        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-        exact Finset.sum_le_sum fun i _ ↦
-          boxProjectedAegdm_energy_momentum_sum_bound lo hi f hη hμ0 hμ1 c θ₀ T i
-    _ = 2 * η * (n : ℝ) / (1 - μ) ^ 2 * (f 0 θ₀ + c) := by
-        rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
-        have hsq : Real.sqrt (f 0 θ₀ + c) * Real.sqrt (f 0 θ₀ + c) = f 0 θ₀ + c :=
-          Real.mul_self_sqrt h0.le
-        field_simp [hη.ne', h1m_ne]
-        nlinarith [hsq]
+          ((boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).energy i *
+            ((boxProjectedAegdmTraj lo hi f η μ c θ₀ (t + 1)).momentum i) ^ 2) := by
+        refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg hr_nonneg (sq_nonneg _))
+        exact mul_le_mul_of_nonneg_left hr_le (by positivity)
 
 /-- Summability of squared step increments for `boxProjectedAegdmTraj`. -/
 theorem boxProjectedAegdm_summable_step_sq {lo hi : Fin n → ℝ} (hlo : ∀ i, lo i ≤ hi i)
@@ -738,11 +703,195 @@ theorem boxProjectedAegdm_avg_transformedGrad_abs_le (lo hi : Fin n → ℝ)
   simpa using seq_avg_abs_le
     (r := fun t ↦ (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).energy i)
     (v := fun t ↦ transformedGrad (f t) c (boxProjectedAegdmTraj lo hi f η μ c θ₀ t).theta i)
-    hη (Real.sqrt_pos.mpr h0)
-    (fun t ↦ boxProjectedAegdmStep_energy lo hi (f t) η μ c
-      (boxProjectedAegdmTraj lo hi f η μ c θ₀ t) i) hT
+    hη (by simp [Real.sqrt_pos.mpr h0])
+    (fun t ↦ by simp [boxProjectedAegdmStep_energy]) hT
 
 end BoxProjectedTrajectory
+
+/-! ### Energy stability and Theorem 4.1 for general closed-convex `projectedAegdmTraj` -/
+
+section ProjectedTrajectory
+
+variable {n : ℕ}
+
+/-- Strict positivity of `energy` along `projectedAegdmTraj`. -/
+theorem projectedAegdm_energy_pos (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η : ℝ} (hη : 0 ≤ η) (μ c : ℝ)
+    {θ₀ : EuclideanSpace ℝ (Fin n)} (h0 : 0 < f 0 θ₀ + c) (t : ℕ) (i : Fin n) :
+    0 < (projectedAegdmTraj Θ f η μ c θ₀ t).energy i :=
+  seq_energy_pos (r := fun s ↦ (projectedAegdmTraj Θ f η μ c θ₀ s).energy i)
+    (v := fun s ↦ transformedGrad (f s) c (projectedAegdmTraj Θ f η μ c θ₀ s).theta i)
+    hη (by simp [Real.sqrt_pos.mpr h0])
+    (fun s ↦ by simp [projectedAegdmStep_energy]) t
+
+/-- One-step energy decrease along `projectedAegdmTraj`. -/
+theorem projectedAegdm_energy_succ_le (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η : ℝ} (hη : 0 ≤ η) (μ c : ℝ)
+    (θ₀ : EuclideanSpace ℝ (Fin n)) (t : ℕ) (i : Fin n) :
+    (projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).energy i ≤
+      (projectedAegdmTraj Θ f η μ c θ₀ t).energy i :=
+  seq_energy_succ_le (r := fun s ↦ (projectedAegdmTraj Θ f η μ c θ₀ s).energy i)
+    (v := fun s ↦ transformedGrad (f s) c (projectedAegdmTraj Θ f η μ c θ₀ s).theta i)
+    hη (by simp [Real.sqrt_nonneg])
+    (fun s ↦ by simp [projectedAegdmStep_energy]) t
+
+/-- Monotone nonincreasing property of `t ↦ (projectedAegdmTraj Θ ... t).energy i`. -/
+theorem projectedAegdm_energy_antitone (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η : ℝ} (hη : 0 ≤ η) (μ c : ℝ)
+    (θ₀ : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
+    Antitone (fun t ↦ (projectedAegdmTraj Θ f η μ c θ₀ t).energy i) :=
+  antitone_nat_of_succ_le fun t ↦ projectedAegdm_energy_succ_le Θ f hη μ c θ₀ t i
+
+/-- **Lemma A.1 for projected AEGDM**. -/
+theorem projectedAegdm_energy_momentum_sum_le (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 ≤ η) (hμ0 : 0 ≤ μ)
+    (hμ1 : μ < 1) (c : ℝ) {θ₀ : EuclideanSpace ℝ (Fin n)} (h0 : 0 < f 0 θ₀ + c)
+    (T : ℕ) (i : Fin n) :
+    coordEnergyMomentumSum (projectedAegdmTraj Θ f η μ c θ₀) T i ≤
+      coordEnergyGradSum f c (projectedAegdmTraj Θ f η μ c θ₀) T i / (1 - μ) ^ 2 := by
+  rw [coordEnergyMomentumSum_def, coordEnergyGradSum_def]
+  exact seq_energy_momentum_sum_le
+    (r := fun t ↦ (projectedAegdmTraj Θ f η μ c θ₀ t).energy i)
+    (m := fun t ↦ (projectedAegdmTraj Θ f η μ c θ₀ t).momentum i)
+    (v := fun t ↦ transformedGrad (f t) c (projectedAegdmTraj Θ f η μ c θ₀ t).theta i)
+    hμ0 hμ1
+    (fun t ↦ (projectedAegdm_energy_pos Θ f hη μ c h0 t i).le)
+    (fun t ↦ projectedAegdm_energy_succ_le Θ f hη μ c θ₀ t i)
+    (by simp)
+    (fun t ↦ by simp [projectedAegdmStep_momentum]) T
+
+/-- **Lemma A.2 for projected AEGDM**. -/
+theorem projectedAegdm_energy_momentum_sum_bound (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
+    (hμ1 : μ < 1) (c : ℝ) (θ₀ : EuclideanSpace ℝ (Fin n)) (T : ℕ) (i : Fin n) :
+    coordEnergyMomentumSum (projectedAegdmTraj Θ f η μ c θ₀) T i ≤
+      Real.sqrt (f 0 θ₀ + c) / (2 * η * (1 - μ) ^ 2) := by
+  rw [coordEnergyMomentumSum_def]
+  simpa using seq_energy_momentum_sum_bound
+    (r := fun t ↦ (projectedAegdmTraj Θ f η μ c θ₀ t).energy i)
+    (m := fun t ↦ (projectedAegdmTraj Θ f η μ c θ₀ t).momentum i)
+    (v := fun t ↦ transformedGrad (f t) c (projectedAegdmTraj Θ f η μ c θ₀ t).theta i)
+    hη hμ0 hμ1 (by simp [Real.sqrt_nonneg])
+    (fun t ↦ by simp [projectedAegdmStep_energy])
+    (by simp)
+    (fun t ↦ by simp [projectedAegdmStep_momentum]) T
+
+/-- **Theorem 4.1(i)** for projected AEGDM onto any closed convex set `Θ`:
+when `θ₀ ∈ Θ`, non-expansiveness of `Optimization.metricProj Θ` contracts step lengths so the
+exact same squared step-increment bound holds. -/
+theorem projectedAegdm_step_sq_sum_le {Θ : Set (EuclideanSpace ℝ (Fin n))}
+    (hclosed : IsClosed Θ) (hconv : Convex ℝ Θ)
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
+    (hμ1 : μ < 1) (c : ℝ) {θ₀ : EuclideanSpace ℝ (Fin n)} (hθ₀ : θ₀ ∈ Θ)
+    (h0 : 0 < f 0 θ₀ + c) (T : ℕ) :
+    ∑ t ∈ Finset.range T,
+        ‖(projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).theta -
+          (projectedAegdmTraj Θ f η μ c θ₀ t).theta‖ ^ 2 ≤
+      2 * η * (n : ℝ) / (1 - μ) ^ 2 * (f 0 θ₀ + c) := by
+  refine traj_step_sq_sum_le_of_step (projectedAegdmTraj Θ f η μ c θ₀) hη hμ1 h0 T (fun t ↦ ?_)
+    (fun i ↦ projectedAegdm_energy_momentum_sum_bound Θ f hη hμ0 hμ1 c θ₀ T i)
+  have hmem : (projectedAegdmTraj Θ f η μ c θ₀ t).theta ∈ Θ :=
+    projectedAegdmTraj_mem hclosed hconv f η μ c hθ₀ t
+  have hcontract :
+      ‖(projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).theta -
+          (projectedAegdmTraj Θ f η μ c θ₀ t).theta‖ ≤
+        ‖(aegdmStep (f t) η μ c (projectedAegdmTraj Θ f η μ c θ₀ t)).theta -
+          (projectedAegdmTraj Θ f η μ c θ₀ t).theta‖ := by
+    have hlip := (Optimization.lipschitzWith_one_metricProj Θ).dist_le_mul
+      (aegdmStep (f t) η μ c (projectedAegdmTraj Θ f η μ c θ₀ t)).theta
+      (projectedAegdmTraj Θ f η μ c θ₀ t).theta
+    rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm,
+      Optimization.metricProj_eq_self hmem] at hlip
+    simpa [projectedAegdmTraj_succ, projectedAegdmStep_theta] using hlip
+  have hsq_le :
+      ‖(projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).theta -
+          (projectedAegdmTraj Θ f η μ c θ₀ t).theta‖ ^ 2 ≤
+        ‖(aegdmStep (f t) η μ c (projectedAegdmTraj Θ f η μ c θ₀ t)).theta -
+          (projectedAegdmTraj Θ f η μ c θ₀ t).theta‖ ^ 2 :=
+    pow_le_pow_left₀ (norm_nonneg _) hcontract 2
+  refine hsq_le.trans ?_
+  rw [EuclideanSpace.real_norm_sq_eq, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ ↦ ?_
+  have hdiff :
+      (aegdmStep (f t) η μ c (projectedAegdmTraj Θ f η μ c θ₀ t)).theta i -
+          (projectedAegdmTraj Θ f η μ c θ₀ t).theta i =
+        -(2 * η * (projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).energy i *
+          (projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).momentum i) := by
+    simp only [aegdmStep_theta, projectedAegdmTraj_succ, projectedAegdmStep_energy,
+      projectedAegdmStep_momentum, aegdmStep_energy, aegdmStep_momentum]
+    ring
+  have hr_le : (projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).energy i ≤ Real.sqrt (f 0 θ₀ + c) := by
+    simpa using projectedAegdm_energy_antitone Θ f hη.le μ c θ₀ i (Nat.zero_le (t + 1))
+  have hr_nonneg : 0 ≤ (projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).energy i :=
+    (projectedAegdm_energy_pos Θ f hη.le μ c h0 (t + 1) i).le
+  rw [PiLp.sub_apply, hdiff, neg_sq]
+  calc (2 * η * (projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).energy i *
+          (projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).momentum i) ^ 2
+      = 4 * η ^ 2 * (projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).energy i *
+          ((projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).energy i *
+            ((projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).momentum i) ^ 2) := by ring
+    _ ≤ 4 * η ^ 2 * Real.sqrt (f 0 θ₀ + c) *
+          ((projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).energy i *
+            ((projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).momentum i) ^ 2) := by
+        refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg hr_nonneg (sq_nonneg _))
+        exact mul_le_mul_of_nonneg_left hr_le (by positivity)
+
+/-- Summability of squared step increments for `projectedAegdmTraj`. -/
+theorem projectedAegdm_summable_step_sq {Θ : Set (EuclideanSpace ℝ (Fin n))}
+    (hclosed : IsClosed Θ) (hconv : Convex ℝ Θ)
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
+    (hμ1 : μ < 1) (c : ℝ) {θ₀ : EuclideanSpace ℝ (Fin n)} (hθ₀ : θ₀ ∈ Θ)
+    (h0 : 0 < f 0 θ₀ + c) :
+    Summable (fun t ↦
+      ‖(projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).theta -
+        (projectedAegdmTraj Θ f η μ c θ₀ t).theta‖ ^ 2) :=
+  summable_of_sum_range_le (fun _ ↦ sq_nonneg _)
+    (projectedAegdm_step_sq_sum_le hclosed hconv f hη hμ0 hμ1 c hθ₀ h0)
+
+/-- Infinite-series step bound for `projectedAegdmTraj`. -/
+theorem projectedAegdm_tsum_step_sq_le {Θ : Set (EuclideanSpace ℝ (Fin n))}
+    (hclosed : IsClosed Θ) (hconv : Convex ℝ Θ)
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
+    (hμ1 : μ < 1) (c : ℝ) {θ₀ : EuclideanSpace ℝ (Fin n)} (hθ₀ : θ₀ ∈ Θ)
+    (h0 : 0 < f 0 θ₀ + c) :
+    ∑' t, ‖(projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).theta -
+        (projectedAegdmTraj Θ f η μ c θ₀ t).theta‖ ^ 2 ≤
+      2 * η * (n : ℝ) / (1 - μ) ^ 2 * (f 0 θ₀ + c) :=
+  (projectedAegdm_summable_step_sq hclosed hconv f hη hμ0 hμ1 c hθ₀ h0).tsum_le_of_sum_range_le
+    (projectedAegdm_step_sq_sum_le hclosed hconv f hη hμ0 hμ1 c hθ₀ h0)
+
+/-- Step increment convergence for `projectedAegdmTraj`. -/
+theorem projectedAegdm_step_norm_tendsto_zero {Θ : Set (EuclideanSpace ℝ (Fin n))}
+    (hclosed : IsClosed Θ) (hconv : Convex ℝ Θ)
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η μ : ℝ} (hη : 0 < η) (hμ0 : 0 ≤ μ)
+    (hμ1 : μ < 1) (c : ℝ) {θ₀ : EuclideanSpace ℝ (Fin n)} (hθ₀ : θ₀ ∈ Θ)
+    (h0 : 0 < f 0 θ₀ + c) :
+    Tendsto (fun t ↦
+        ‖(projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).theta -
+          (projectedAegdmTraj Θ f η μ c θ₀ t).theta‖)
+      atTop (𝓝 0) := by
+  have hsq : Tendsto (fun t ↦
+      ‖(projectedAegdmTraj Θ f η μ c θ₀ (t + 1)).theta -
+        (projectedAegdmTraj Θ f η μ c θ₀ t).theta‖ ^ 2) atTop (𝓝 0) :=
+    (projectedAegdm_summable_step_sq hclosed hconv f hη hμ0 hμ1 c hθ₀ h0).tendsto_atTop_zero
+  have hsqrt := (Real.continuous_sqrt.tendsto 0).comp hsq
+  simpa only [Function.comp_def, Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] using hsqrt
+
+/-- **Theorem 4.1(ii)** for `projectedAegdmTraj`. -/
+theorem projectedAegdm_avg_transformedGrad_abs_le (Θ : Set (EuclideanSpace ℝ (Fin n)))
+    (f : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) {η : ℝ} (hη : 0 < η) (μ c : ℝ)
+    {θ₀ : EuclideanSpace ℝ (Fin n)} (h0 : 0 < f 0 θ₀ + c) {T : ℕ} (hT : 0 < T) (i : Fin n) :
+    (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T,
+        |transformedGrad (f t) c (projectedAegdmTraj Θ f η μ c θ₀ t).theta i| ≤
+      Real.sqrt (Real.sqrt (f 0 θ₀ + c) / 2) /
+        Real.sqrt (η * T * (projectedAegdmTraj Θ f η μ c θ₀ T).energy i) := by
+  simpa using seq_avg_abs_le
+    (r := fun t ↦ (projectedAegdmTraj Θ f η μ c θ₀ t).energy i)
+    (v := fun t ↦ transformedGrad (f t) c (projectedAegdmTraj Θ f η μ c θ₀ t).theta i)
+    hη (by simp [Real.sqrt_pos.mpr h0])
+    (fun t ↦ by simp [projectedAegdmStep_energy]) hT
+
+end ProjectedTrajectory
 
 /-! ### Non-vacuity witness on `EuclideanSpace ℝ (Fin 2)` -/
 
@@ -782,9 +931,11 @@ theorem aegdm_energyBounds_nontrivial_fin2 :
             refine (hasStrictFDerivAt_norm_sq θ₀).hasFDerivAt.congr_fderiv ?_
             ext v; simp
           exact hg.gradient
-        change aegdmDefaultParams.momentum * 0 +
-          transformedGrad (f 0) aegdmDefaultParams.shift θ₀ 0 ≠ 0
-        rw [mul_zero, zero_add, transformedGrad_apply, hgrad, hf0]
+        have hm1_eq : (traj 1).momentum 0 =
+            aegdmDefaultParams.momentum * 0 +
+              transformedGrad (f 0) aegdmDefaultParams.shift θ₀ 0 := by
+          simp [traj, aegdmTraj_succ, aegdmTraj_zero, aegdmStep_momentum]
+        rw [hm1_eq, mul_zero, zero_add, transformedGrad_apply, hgrad, hf0]
         norm_num [θ₀]
       exact mul_pos hr1 (sq_pos_of_ne_zero hm1)
     have hstep2 : 0 ≤ (traj 2).energy 0 * ((traj 2).momentum 0) ^ 2 :=

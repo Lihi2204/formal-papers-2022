@@ -43,10 +43,10 @@ Leibniz Triple Systems* (`arXiv:2210.04589v1`):
 
 ## Source correspondence
 
-- `main.tex`, Section 4, Eq. `\label{282.7}` (lines 494–500):
+- `main.tex`, Section 4, Eq. (4.2) (lines 494–500):
   `deformedTripleOfNijenhuis`, `map_deformedTripleOfNijenhuis`, `deformedLTSOfNijenhuis`,
   `deformedLTSOfNijenhuisHom`.
-- Section 4, Lemma 4.1 (`\label{lem282.7}`, lines 434–482): `inducedTriple`, `inducedLTS`,
+- Section 4, Lemma 4.1 (lines 434–482): `inducedTriple`, `inducedLTS`,
   `inducedHom`.
 - Section 4, Theorem 4.2 (lines 484–519): `deformedTripleOfSqZero`, `deformedLTSOfSqZero`,
   `inducedL`, `inducedM`, `inducedR`, `deformedTriple_liftSemidirect_fst`,
@@ -611,5 +611,10 @@ theorem inducedRep_r {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V) {T : V
   rw [Rep.ofSemidirect_r, inducedR_apply]
 
 end InducedStructure
+
+attribute [nolint defsWithUnderscore]
+  deformedLTSOfNijenhuis deformedLTSOfNijenhuisHom deformedLTSOfSqZero
+  deformedTripleOfNijenhuis deformedTripleOfSqZero inducedHom inducedL
+  inducedLTS inducedM inducedR inducedRep inducedTriple
 
 end Papers.arxiv_2210_04589

@@ -19,8 +19,9 @@ Acceleration*) of Yingnan Cui and Anuradha M. Annaswamy, "Accelerated Performanc
 Learning with Discrete-Time High-Order Tuners" (`arXiv:2203.16438`), proved under standard Lean
 axioms. It covers the classical Nesterov-type high-order tuner update, the stability-preserving
 two-state Nesterov acceleration (NA) high-order tuner, its Lyapunov function, the one-step and
-sliding-window Lyapunov inequalities, the step-size threshold discrepancy in
-and , and exponential parameter convergence under persistent excitation.
+sliding-window Lyapunov inequalities, the step-size threshold discrepancy in `Eq. (26)` and
+`Theorem 4.1` (`main.tex:380-406`), and exponential parameter convergence under persistent
+excitation.
 
 ## Main declarations
 
@@ -54,7 +55,7 @@ and , and exponential parameter convergence under persistent excitation.
   `Papers.arxiv_2203_16438.naMu4_def`, `Papers.arxiv_2203_16438.naMu4_apply`,
   `Papers.arxiv_2203_16438.naMu`, `Papers.arxiv_2203_16438.naMu_def`,
   `Papers.arxiv_2203_16438.naMu_apply`, `Papers.arxiv_2203_16438.naMu_pos`.
-- **Lyapunov descent, window sums, and Theorem 2**:
+- **Lyapunov descent, window sums, and Theorem 4.1 (labeled Theorem 2)**:
   `Papers.arxiv_2203_16438.nesterovStep_lyapunov_sub_le`,
   `Papers.arxiv_2203_16438.nesterovTrajectory_lyapunov_antitone`,
   `Papers.arxiv_2203_16438.nesterovTrajectory_lyapunov_memℓp_infty`,
@@ -72,47 +73,54 @@ and , and exponential parameter convergence under persistent excitation.
 
 Anchored to `main.tex`:
 
-- : `Papers.arxiv_2203_16438.nesterovClassicalStep`.
-- : `Papers.arxiv_2203_16438.nesterovBarTheta`,
+- `Eq. (22)` (`main.tex:350-353`): `Papers.arxiv_2203_16438.nesterovClassicalStep`.
+- `Eq. (23)` (`main.tex:355-362`): `Papers.arxiv_2203_16438.nesterovBarTheta`,
   `Papers.arxiv_2203_16438.nesterovStep`, `Papers.arxiv_2203_16438.nesterovTrajectory`.
-- : `Papers.arxiv_2203_16438.naLyapunov`.
-- , , , and :
+- `Eq. (12)` (`main.tex:185-188`): `Papers.arxiv_2203_16438.naLyapunov`.
+- `Eqs. (24)–(27)` (`main.tex:365-399`):
   `Papers.arxiv_2203_16438.naC3`, `Papers.arxiv_2203_16438.naC4`,
   `Papers.arxiv_2203_16438.naEps2`, `Papers.arxiv_2203_16438.naXi`,
   `Papers.arxiv_2203_16438.naMu1`, `Papers.arxiv_2203_16438.naMu2`,
   `Papers.arxiv_2203_16438.naMu3`, `Papers.arxiv_2203_16438.naMu4`, and
   `Papers.arxiv_2203_16438.naMu`.
-- : `Papers.arxiv_2203_16438.naW1`, `Papers.arxiv_2203_16438.naW2`,
+- `Eq. (28)` and `Eq. (29)`–`Eq. (34)` (`main.tex:492-617`):
+  `Papers.arxiv_2203_16438.naW1`, `Papers.arxiv_2203_16438.naW2`,
   `Papers.arxiv_2203_16438.naW3`, and
   `Papers.arxiv_2203_16438.nesterovTrajectory_window_lyapunov_sub_le`.
-- : `Papers.arxiv_2203_16438.nesterovTrajectory_lyapunov_antitone`,
+- `Theorem 4.1` (`main.tex:402-406`):
+  `Papers.arxiv_2203_16438.nesterovTrajectory_lyapunov_antitone`,
   `Papers.arxiv_2203_16438.nesterovTrajectory_window_contraction`,
   `Papers.arxiv_2203_16438.nesterov_bounded_and_exp_convergence`, and
   `Papers.arxiv_2203_16438.nesterov_paramError_exp_bound`.
 
 ## Formalization Notes
 
-1. In , the printed upper bound on `\zeta` is
+1. In `Eq. (26)` (`main.tex:380-383`), the printed upper bound on `\zeta` is
    `0 < \zeta < \frac{1 - \gamma\beta}{\gamma(1 + \beta - \gamma\beta)}`. However, multiplying the
    numerator of `\xi` by `1 - \gamma\beta > 0` yields
    `\Delta T(1 - \gamma\beta) - \zeta\gamma(\Delta T(1 + \beta - \gamma\beta) + \beta)`, whose
-   denominator has an extra `+\beta` term arising from `(1 + \Delta T)` in the `W_3` bound.
-   `Papers.arxiv_2203_16438.errata_naXi_neg_counterexample` proves that at `\Delta T = 1`,
-   `\beta = 1 / 2`, `\gamma = 1 / 16`, `\zeta = 9`, all Theorem 2 step-size hypotheses and the
-   literal  inequality hold while `naXi 1 (1 / 2) (1 / 16) 9 < 0`.
+   denominator has an extra `+\beta` term arising from `(1 + \Delta T)` in the `W_3` bound
+   (`main.tex:579`). `Papers.arxiv_2203_16438.errata_naXi_neg_counterexample` proves that at
+   `\Delta T = 1`, `\beta = 1 / 2`, `\gamma = 1 / 16`, `\zeta = 9`, all Theorem 4.1 step-size
+   hypotheses and the literal `Eq. (26)` inequality hold while `naXi 1 (1 / 2) (1 / 16) 9 < 0`.
    `Papers.arxiv_2203_16438.naXi_pos_iff` establishes the sharp threshold
    `\zeta < \frac{\Delta T(1 - \gamma\beta)}{\gamma(\Delta T(1 + \beta - \gamma\beta) + \beta)}`.
-2. In the display defining `\xi` above , the denominator is printed with an extra
-   factor of `\zeta` on the last term (`+ \zeta\gamma\beta\frac{1 + \Delta T}{1 - \gamma\beta}`),
-   whereas the derivation in the proof of  yields
-   `+ \gamma\beta\frac{1 + \Delta T}{1 - \gamma\beta}` without `\zeta`.
-   `Papers.arxiv_2203_16438.naXi` uses the derived denominator so the Case 2(b) lower bound
-   `W_1 \geq \xi \|\theta_{k-\Delta T} - \vartheta_{k-\Delta T}\|` holds for all `0 < \zeta` below
-   the sharp threshold, while `Papers.arxiv_2203_16438.errata_naXi_denom_discrepancy` exhibits
-   the discrepancy for `0 < \zeta < 1`.
+2. In the display defining `\xi` above `Theorem 4.1` (`main.tex:398`), the denominator is printed
+   with an extra factor of `\zeta` on the last term
+   (`+ \zeta\gamma\beta\frac{1 + \Delta T}{1 - \gamma\beta}`), whereas the derivation in the proof
+   of `Theorem 4.1` (`main.tex:604`) yields `+ \gamma\beta\frac{1 + \Delta T}{1 - \gamma\beta}`
+   without `\zeta`. `Papers.arxiv_2203_16438.naXi` uses the derived denominator so the Case 2(b)
+   lower bound `W_1 \geq \xi \|\theta_{k-\Delta T} - \vartheta_{k-\Delta T}\|` holds for all
+   `0 < \zeta` below the sharp threshold, while
+   `Papers.arxiv_2203_16438.errata_naXi_denom_discrepancy` exhibits the discrepancy for
+   `0 < \zeta < 1`.
+3. `Theorem 4.1` (`main.tex:370, 402-406`) writes `\epsilon_2 = \epsilon / \max_k \{ \sqrt{N_k} \}`,
+   implicitly assuming bounded regressors (`\phi \in \ell^\infty`, matching BIBO stability in
+   Section 2, `main.tex:116`). The formalization states `Memℓp φ ∞` explicitly and uses `sSup`
+   (`Optimization.supSqrtNormalizingSignal`) in place of `max_k`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace ENNReal
 
@@ -126,6 +134,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Classical Nesterov-accelerated second-order parameter update
 `θ_{k+1} = θ_k - (γBar / N_k) • ∇L_k(θ_k + βBar • (θ_k - θ_{k-1})) + βBar • (θ_k - θ_{k-1})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nesterovClassicalStep (φ : ℕ → E) (θstar : E) (γBar βBar : ℝ) (k : ℕ)
     (θCurr θPrev : E) : E :=
   θCurr - (γBar / Optimization.normalizingSignal φ k) •
@@ -136,32 +145,36 @@ theorem nesterovClassicalStep_def (φ : ℕ → E) (θstar : E) (γBar βBar : �
     (θCurr θPrev : E) :
     nesterovClassicalStep φ θstar γBar βBar k θCurr θPrev =
       θCurr - (γBar / Optimization.normalizingSignal φ k) •
-        sqLossGrad φ θstar k (θCurr + βBar • (θCurr - θPrev)) + βBar • (θCurr - θPrev) := rfl
+        sqLossGrad φ θstar k (θCurr + βBar • (θCurr - θPrev)) +
+        βBar • (θCurr - θPrev) := by rfl
 
 @[simp, grind =]
 theorem nesterovClassicalStep_apply (φ : ℕ → E) (θstar : E) (γBar βBar : ℝ) (k : ℕ)
     (θCurr θPrev : E) :
     nesterovClassicalStep φ θstar γBar βBar k θCurr θPrev =
       θCurr - (γBar / Optimization.normalizingSignal φ k) •
-        sqLossGrad φ θstar k (θCurr + βBar • (θCurr - θPrev)) + βBar • (θCurr - θPrev) := rfl
+        sqLossGrad φ θstar k (θCurr + βBar • (θCurr - θPrev)) +
+        βBar • (θCurr - θPrev) := by rfl
 
 /-- Intermediate gradient-corrected state
 `θBar_k = θ_k - (γ * β / N_k) • ∇L_k(θ_k)` in the stability-preserving Nesterov tuner. -/
+@[nolint defsWithUnderscore]
 noncomputable def nesterovBarTheta (φ : ℕ → E) (θstar : E) (β γ : ℝ) (k : ℕ) (θ : E) : E :=
   θ - (γ * β / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θ
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.nesterovBarTheta`. -/
 theorem nesterovBarTheta_def (φ : ℕ → E) (θstar : E) (β γ : ℝ) (k : ℕ) (θ : E) :
     nesterovBarTheta φ θstar β γ k θ =
-      θ - (γ * β / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θ := rfl
+      θ - (γ * β / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θ := by rfl
 
 @[simp, grind =]
 theorem nesterovBarTheta_apply (φ : ℕ → E) (θstar : E) (β γ : ℝ) (k : ℕ) (θ : E) :
     nesterovBarTheta φ θstar β γ k θ =
-      θ - (γ * β / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θ := rfl
+      θ - (γ * β / Optimization.normalizingSignal φ k) • sqLossGrad φ θstar k θ := by rfl
 
 /-- One step `(ϑ_k, θ_k) ↦ (ϑ_{k+1}, θ_{k+1})` of the stability-preserving Nesterov acceleration
 (NA) high-order tuner. -/
+@[nolint defsWithUnderscore]
 noncomputable def nesterovStep (φ : ℕ → E) (θstar : E) (β γ : ℝ) (k : ℕ) (p : E × E) : E × E :=
   let θBar := nesterovBarTheta φ θstar β γ k p.2
   let θNext := θBar - β • (θBar - p.1)
@@ -174,64 +187,66 @@ theorem nesterovStep_def (φ : ℕ → E) (θstar : E) (β γ : ℝ) (k : ℕ) (
       (p.1 - (γ / Optimization.normalizingSignal φ k) •
         sqLossGrad φ θstar k
           (nesterovBarTheta φ θstar β γ k p.2 - β • (nesterovBarTheta φ θstar β γ k p.2 - p.1)),
-       nesterovBarTheta φ θstar β γ k p.2 - β • (nesterovBarTheta φ θstar β γ k p.2 - p.1)) := rfl
+       nesterovBarTheta φ θstar β γ k p.2 - β • (nesterovBarTheta φ θstar β γ k p.2 - p.1)) := by
+  rfl
 
 @[simp, grind =]
 theorem nesterovStep_fst (φ : ℕ → E) (θstar : E) (β γ : ℝ) (k : ℕ) (p : E × E) :
     (nesterovStep φ θstar β γ k p).1 =
       p.1 - (γ / Optimization.normalizingSignal φ k) •
         sqLossGrad φ θstar k
-          (nesterovBarTheta φ θstar β γ k p.2 - β • (nesterovBarTheta φ θstar β γ k p.2 - p.1)) :=
-  rfl
+          (nesterovBarTheta φ θstar β γ k p.2 -
+            β • (nesterovBarTheta φ θstar β γ k p.2 - p.1)) := by rfl
 
 @[simp, grind =]
 theorem nesterovStep_snd (φ : ℕ → E) (θstar : E) (β γ : ℝ) (k : ℕ) (p : E × E) :
     (nesterovStep φ θstar β γ k p).2 =
-      nesterovBarTheta φ θstar β γ k p.2 - β • (nesterovBarTheta φ θstar β γ k p.2 - p.1) := rfl
+      nesterovBarTheta φ θstar β γ k p.2 - β • (nesterovBarTheta φ θstar β γ k p.2 - p.1) := by rfl
 
 /-- State trajectory `k ↦ (ϑ_k, θ_k)` generated by iterating
 `Papers.arxiv_2203_16438.nesterovStep` from initial state `(ϑ₀, θ₀)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nesterovTrajectory (φ : ℕ → E) (θstar : E) (β γ : ℝ) (ϑ₀ θ₀ : E) : ℕ → E × E
   | 0 => (ϑ₀, θ₀)
   | k + 1 => nesterovStep φ θstar β γ k (nesterovTrajectory φ θstar β γ ϑ₀ θ₀ k)
 
 @[simp, grind =]
 theorem nesterovTrajectory_zero (φ : ℕ → E) (θstar : E) (β γ : ℝ) (ϑ₀ θ₀ : E) :
-    nesterovTrajectory φ θstar β γ ϑ₀ θ₀ 0 = (ϑ₀, θ₀) := rfl
+    nesterovTrajectory φ θstar β γ ϑ₀ θ₀ 0 = (ϑ₀, θ₀) := by rfl
 
 @[simp, grind =]
 theorem nesterovTrajectory_succ (φ : ℕ → E) (θstar : E) (β γ : ℝ) (ϑ₀ θ₀ : E) (k : ℕ) :
     nesterovTrajectory φ θstar β γ ϑ₀ θ₀ (k + 1) =
-      nesterovStep φ θstar β γ k (nesterovTrajectory φ θstar β γ ϑ₀ θ₀ k) := rfl
+      nesterovStep φ θstar β γ k (nesterovTrajectory φ θstar β γ ϑ₀ θ₀ k) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem nesterovTrajectory_fst_succ (φ : ℕ → E) (θstar : E) (β γ : ℝ) (ϑ₀ θ₀ : E) (k : ℕ) :
     (nesterovTrajectory φ θstar β γ ϑ₀ θ₀ (k + 1)).1 =
       (nesterovTrajectory φ θstar β γ ϑ₀ θ₀ k).1 -
         (γ / Optimization.normalizingSignal φ k) •
-          sqLossGrad φ θstar k (nesterovTrajectory φ θstar β γ ϑ₀ θ₀ (k + 1)).2 := rfl
+          sqLossGrad φ θstar k (nesterovTrajectory φ θstar β γ ϑ₀ θ₀ (k + 1)).2 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem nesterovTrajectory_snd_succ (φ : ℕ → E) (θstar : E) (β γ : ℝ) (ϑ₀ θ₀ : E) (k : ℕ) :
     (nesterovTrajectory φ θstar β γ ϑ₀ θ₀ (k + 1)).2 =
       nesterovBarTheta φ θstar β γ k (nesterovTrajectory φ θstar β γ ϑ₀ θ₀ k).2 -
         β • (nesterovBarTheta φ θstar β γ k (nesterovTrajectory φ θstar β γ ϑ₀ θ₀ k).2 -
-          (nesterovTrajectory φ θstar β γ ϑ₀ θ₀ k).1) := rfl
+          (nesterovTrajectory φ θstar β γ ϑ₀ θ₀ k).1) := by rfl
 
 /-- Composite Lyapunov function `V(ϑ, θ) = (1 / γ) * ‖ϑ - θ^*‖^2 + (1 / γ) * ‖θ - ϑ‖^2` used for
 high-order tuner stability and exponential convergence analysis. -/
-noncomputable def naLyapunov (θstar : E) (γ : ℝ) (p : E × E) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def naLyapunov (θstar : E) (γ : ℝ) (p : E × E) : ℝ :=
   (1 / γ) * ‖p.1 - θstar‖ ^ 2 + (1 / γ) * ‖p.2 - p.1‖ ^ 2
 
 omit [InnerProductSpace ℝ E] in
 /-- Definitional equality for `Papers.arxiv_2203_16438.naLyapunov`. -/
 theorem naLyapunov_def (θstar : E) (γ : ℝ) (p : E × E) :
-    naLyapunov θstar γ p = (1 / γ) * ‖p.1 - θstar‖ ^ 2 + (1 / γ) * ‖p.2 - p.1‖ ^ 2 := rfl
+    naLyapunov θstar γ p = (1 / γ) * ‖p.1 - θstar‖ ^ 2 + (1 / γ) * ‖p.2 - p.1‖ ^ 2 := by rfl
 
 omit [InnerProductSpace ℝ E] in
 @[simp, grind =]
 theorem naLyapunov_apply (θstar : E) (γ : ℝ) (p : E × E) :
-    naLyapunov θstar γ p = (1 / γ) * ‖p.1 - θstar‖ ^ 2 + (1 / γ) * ‖p.2 - p.1‖ ^ 2 := rfl
+    naLyapunov θstar γ p = (1 / γ) * ‖p.1 - θstar‖ ^ 2 + (1 / γ) * ‖p.2 - p.1‖ ^ 2 := by rfl
 
 omit [InnerProductSpace ℝ E] in
 /-- Nonnegativity of `Papers.arxiv_2203_16438.naLyapunov` when `0 < γ`. -/
@@ -247,34 +262,31 @@ end Algorithms
 section Parameters
 
 /-- Lyapunov dissipation constant `c_3 = 7 / 4` in the Nesterov acceleration analysis. -/
-noncomputable def naC3 : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def naC3 : ℝ :=
   7 / 4
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.naC3`. -/
-theorem naC3_def : naC3 = 7 / 4 :=
-  rfl
+theorem naC3_def : naC3 = 7 / 4 := by rfl
 
 /-- Lyapunov dissipation constant `c_4 = 9 / 16` in the Nesterov acceleration analysis. -/
-noncomputable def naC4 : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def naC4 : ℝ :=
   9 / 16
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.naC4`. -/
-theorem naC4_def : naC4 = 9 / 16 :=
-  rfl
+theorem naC4_def : naC4 = 9 / 16 := by rfl
 
 /-- Normalized persistent-excitation level `ε₂ = ε / sup_k √(N_k)` for the Nesterov tuner. -/
+@[nolint defsWithUnderscore]
 noncomputable def naEps2 {E : Type*} [NormedAddCommGroup E] (φ : ℕ → E) (ε : ℝ) : ℝ :=
   ε / Optimization.supSqrtNormalizingSignal φ
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.naEps2`. -/
 theorem naEps2_def {E : Type*} [NormedAddCommGroup E] (φ : ℕ → E) (ε : ℝ) :
-    naEps2 φ ε = ε / Optimization.supSqrtNormalizingSignal φ :=
-  rfl
+    naEps2 φ ε = ε / Optimization.supSqrtNormalizingSignal φ := by rfl
 
 @[simp, grind =]
 theorem naEps2_apply {E : Type*} [NormedAddCommGroup E] (φ : ℕ → E) (ε : ℝ) :
-    naEps2 φ ε = ε / Optimization.supSqrtNormalizingSignal φ :=
-  rfl
+    naEps2 φ ε = ε / Optimization.supSqrtNormalizingSignal φ := by rfl
 
 /-- Positivity of `Papers.arxiv_2203_16438.naEps2` when `φ ∈ ℓ^∞` and `0 < ε`. -/
 theorem naEps2_pos {E : Type*} [NormedAddCommGroup E] {φ : ℕ → E} (hφ : Memℓp φ ∞) {ε : ℝ}
@@ -283,7 +295,7 @@ theorem naEps2_pos {E : Type*} [NormedAddCommGroup E] {φ : ℕ → E} (hφ : Me
 
 /-- Window lower-bound factor `ξ` relating `W₁` to `‖θ_{k-ΔT} - ϑ_{k-ΔT}‖` in Case 2(b) of the
 Nesterov convergence proof (with the derived denominator from the proof of Theorem 2). -/
-noncomputable def naXi (ΔT : ℕ) (β γ ζ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def naXi (ΔT : ℕ) (β γ ζ : ℝ) : ℝ :=
   ((ΔT : ℝ) - γ * ζ * (ΔT : ℝ) - ζ * γ * β * (1 + (ΔT : ℝ)) / (1 - γ * β)) /
     (1 + γ * (1 - β) * (ΔT : ℝ) + β * (ΔT : ℝ) + γ * β * ((1 + (ΔT : ℝ)) / (1 - γ * β)))
 
@@ -291,14 +303,14 @@ noncomputable def naXi (ΔT : ℕ) (β γ ζ : ℝ) : ℝ :=
 theorem naXi_def (ΔT : ℕ) (β γ ζ : ℝ) :
     naXi ΔT β γ ζ =
       ((ΔT : ℝ) - γ * ζ * (ΔT : ℝ) - ζ * γ * β * (1 + (ΔT : ℝ)) / (1 - γ * β)) /
-        (1 + γ * (1 - β) * (ΔT : ℝ) + β * (ΔT : ℝ) + γ * β * ((1 + (ΔT : ℝ)) / (1 - γ * β))) :=
+        (1 + γ * (1 - β) * (ΔT : ℝ) + β * (ΔT : ℝ) + γ * β * ((1 + (ΔT : ℝ)) / (1 - γ * β))) := by
   rfl
 
 @[simp, grind =]
 theorem naXi_apply (ΔT : ℕ) (β γ ζ : ℝ) :
     naXi ΔT β γ ζ =
       ((ΔT : ℝ) - γ * ζ * (ΔT : ℝ) - ζ * γ * β * (1 + (ΔT : ℝ)) / (1 - γ * β)) /
-        (1 + γ * (1 - β) * (ΔT : ℝ) + β * (ΔT : ℝ) + γ * β * ((1 + (ΔT : ℝ)) / (1 - γ * β))) :=
+        (1 + γ * (1 - β) * (ΔT : ℝ) + β * (ΔT : ℝ) + γ * β * ((1 + (ΔT : ℝ)) / (1 - γ * β))) := by
   rfl
 
 private lemma step_size_aux {β γ : ℝ} (hβ₀ : 0 < β) (hβ₁ : β < 1) (hγ₀ : 0 < γ)
@@ -355,8 +367,8 @@ theorem naXi_pos {ΔT : ℕ} (hΔT : 0 < ΔT) {β γ ζ : ℝ} (hβ₀ : 0 < β)
     0 < naXi ΔT β γ ζ :=
   (naXi_pos_iff hΔT hβ₀ hβ₁ hγ₀ hγ_le ζ).mpr hζ_lt
 
-/-- Counterexample to the literal printed step-size condition : at
-`ΔT = 1`, `β = 1 / 2`, `γ = 1 / 16`, and `ζ = 9`, all Theorem 2 step-size bounds and the literal
+/-- Counterexample to the literal printed step-size condition `Eq. (26)` (`main.tex:380-383`): at
+`ΔT = 1`, `β = 1 / 2`, `γ = 1 / 16`, and `ζ = 9`, all Theorem 4.1 step-size bounds and the literal
 printed inequality `0 < ζ < (1 - γ * β) / (γ * (1 + β - γ * β))` hold, yet `naXi` is strictly
 negative (`naXi 1 (1 / 2) (1 / 16) 9 < 0`). -/
 theorem errata_naXi_neg_counterexample :
@@ -374,9 +386,10 @@ theorem errata_naXi_neg_counterexample :
   rw [naXi_apply]
   norm_num
 
-/-- Discrepancy witness for the denominator of `ξ` above : at `ΔT = 1`,
-`β = 1 / 2`, `γ = 1 / 16`, `ζ = 1 / 2`, inserting the stray `ζ` factor into the denominator of
-`ξ` produces a strictly larger value than the derived `naXi 1 (1 / 2) (1 / 16) (1 / 2)`. -/
+/-- Discrepancy witness for the denominator of `ξ` above `Theorem 4.1` (`main.tex:398`): at
+`ΔT = 1`, `β = 1 / 2`, `γ = 1 / 16`, `ζ = 1 / 2`, inserting the stray `ζ` factor into the
+denominator of `ξ` produces a strictly larger value than the derived
+`naXi 1 (1 / 2) (1 / 16) (1 / 2)`. -/
 theorem errata_naXi_denom_discrepancy :
     let ΔT : ℕ := 1;
     let β : ℝ := 1 / 2;
@@ -392,60 +405,59 @@ theorem errata_naXi_denom_discrepancy :
   norm_num
 
 /-- Contraction branch rate `μ₁ = c_3 * λ * γ * η^2 / ΔT` (Case 1a). -/
-noncomputable def naMu1 (ΔT : ℕ) (γ lam η : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def naMu1 (ΔT : ℕ) (γ lam η : ℝ) : ℝ :=
   naC3 * lam * γ * η ^ 2 / (ΔT : ℝ)
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.naMu1`. -/
 theorem naMu1_def (ΔT : ℕ) (γ lam η : ℝ) :
-    naMu1 ΔT γ lam η = naC3 * lam * γ * η ^ 2 / (ΔT : ℝ) := rfl
+    naMu1 ΔT γ lam η = naC3 * lam * γ * η ^ 2 / (ΔT : ℝ) := by rfl
 
 @[simp, grind =]
 theorem naMu1_apply (ΔT : ℕ) (γ lam η : ℝ) :
-    naMu1 ΔT γ lam η = naC3 * lam * γ * η ^ 2 / (ΔT : ℝ) := rfl
+    naMu1 ΔT γ lam η = naC3 * lam * γ * η ^ 2 / (ΔT : ℝ) := by rfl
 
 /-- Contraction branch rate `μ₂ = c_4 * ΔT * (ε₂ - γ * η * (1 - β))^2 * λ * γ / (1 + γ * ΔT)^2`
 (Case 1b). -/
-noncomputable def naMu2 (ΔT : ℕ) (β γ ε₂ lam η : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def naMu2 (ΔT : ℕ) (β γ ε₂ lam η : ℝ) : ℝ :=
   naC4 * (ΔT : ℝ) * (ε₂ - γ * η * (1 - β)) ^ 2 * lam * γ / (1 + γ * (ΔT : ℝ)) ^ 2
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.naMu2`. -/
 theorem naMu2_def (ΔT : ℕ) (β γ ε₂ lam η : ℝ) :
     naMu2 ΔT β γ ε₂ lam η =
-      naC4 * (ΔT : ℝ) * (ε₂ - γ * η * (1 - β)) ^ 2 * lam * γ / (1 + γ * (ΔT : ℝ)) ^ 2 := rfl
+      naC4 * (ΔT : ℝ) * (ε₂ - γ * η * (1 - β)) ^ 2 * lam * γ / (1 + γ * (ΔT : ℝ)) ^ 2 := by rfl
 
 @[simp, grind =]
 theorem naMu2_apply (ΔT : ℕ) (β γ ε₂ lam η : ℝ) :
     naMu2 ΔT β γ ε₂ lam η =
-      naC4 * (ΔT : ℝ) * (ε₂ - γ * η * (1 - β)) ^ 2 * lam * γ / (1 + γ * (ΔT : ℝ)) ^ 2 := rfl
+      naC4 * (ΔT : ℝ) * (ε₂ - γ * η * (1 - β)) ^ 2 * lam * γ / (1 + γ * (ΔT : ℝ)) ^ 2 := by rfl
 
 /-- Contraction branch rate `μ₃ = c_4 * γ * ζ^2 * (1 - λ) / ΔT` (Case 2a). -/
-noncomputable def naMu3 (ΔT : ℕ) (γ lam ζ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def naMu3 (ΔT : ℕ) (γ lam ζ : ℝ) : ℝ :=
   naC4 * γ * ζ ^ 2 * (1 - lam) / (ΔT : ℝ)
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.naMu3`. -/
 theorem naMu3_def (ΔT : ℕ) (γ lam ζ : ℝ) :
-    naMu3 ΔT γ lam ζ = naC4 * γ * ζ ^ 2 * (1 - lam) / (ΔT : ℝ) := rfl
+    naMu3 ΔT γ lam ζ = naC4 * γ * ζ ^ 2 * (1 - lam) / (ΔT : ℝ) := by rfl
 
 @[simp, grind =]
 theorem naMu3_apply (ΔT : ℕ) (γ lam ζ : ℝ) :
-    naMu3 ΔT γ lam ζ = naC4 * γ * ζ ^ 2 * (1 - lam) / (ΔT : ℝ) := rfl
+    naMu3 ΔT γ lam ζ = naC4 * γ * ζ ^ 2 * (1 - lam) / (ΔT : ℝ) := by rfl
 
 /-- Contraction branch rate `μ₄ = c_3 * ξ^2 * (1 - λ) * γ / ΔT` (Case 2b). -/
-noncomputable def naMu4 (ΔT : ℕ) (β γ lam ζ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def naMu4 (ΔT : ℕ) (β γ lam ζ : ℝ) : ℝ :=
   naC3 * naXi ΔT β γ ζ ^ 2 * (1 - lam) * γ / (ΔT : ℝ)
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.naMu4`. -/
 theorem naMu4_def (ΔT : ℕ) (β γ lam ζ : ℝ) :
-    naMu4 ΔT β γ lam ζ = naC3 * naXi ΔT β γ ζ ^ 2 * (1 - lam) * γ / (ΔT : ℝ) := rfl
+    naMu4 ΔT β γ lam ζ = naC3 * naXi ΔT β γ ζ ^ 2 * (1 - lam) * γ / (ΔT : ℝ) := by rfl
 
 @[simp, grind =]
 theorem naMu4_apply (ΔT : ℕ) (β γ lam ζ : ℝ) :
-    naMu4 ΔT β γ lam ζ = naC3 * naXi ΔT β γ ζ ^ 2 * (1 - lam) * γ / (ΔT : ℝ) :=
-  rfl
+    naMu4 ΔT β γ lam ζ = naC3 * naXi ΔT β γ ζ ^ 2 * (1 - lam) * γ / (ΔT : ℝ) := by rfl
 
 /-- Overall blockwise Lyapunov contraction rate `μ = min {μ₁, μ₂, μ₃, μ₄}` for the Nesterov
 acceleration high-order tuner. -/
-noncomputable def naMu (ΔT : ℕ) (β γ ε₂ lam η ζ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def naMu (ΔT : ℕ) (β γ ε₂ lam η ζ : ℝ) : ℝ :=
   min (naMu1 ΔT γ lam η) (min (naMu2 ΔT β γ ε₂ lam η)
     (min (naMu3 ΔT γ lam ζ) (naMu4 ΔT β γ lam ζ)))
 
@@ -453,15 +465,13 @@ noncomputable def naMu (ΔT : ℕ) (β γ ε₂ lam η ζ : ℝ) : ℝ :=
 theorem naMu_def (ΔT : ℕ) (β γ ε₂ lam η ζ : ℝ) :
     naMu ΔT β γ ε₂ lam η ζ =
       min (naMu1 ΔT γ lam η) (min (naMu2 ΔT β γ ε₂ lam η)
-        (min (naMu3 ΔT γ lam ζ) (naMu4 ΔT β γ lam ζ))) :=
-  rfl
+        (min (naMu3 ΔT γ lam ζ) (naMu4 ΔT β γ lam ζ))) := by rfl
 
 @[simp, grind =]
 theorem naMu_apply (ΔT : ℕ) (β γ ε₂ lam η ζ : ℝ) :
     naMu ΔT β γ ε₂ lam η ζ =
       min (naMu1 ΔT γ lam η) (min (naMu2 ΔT β γ ε₂ lam η)
-        (min (naMu3 ΔT γ lam ζ) (naMu4 ΔT β γ lam ζ))) :=
-  rfl
+        (min (naMu3 ΔT γ lam ζ) (naMu4 ΔT β γ lam ζ))) := by rfl
 
 /-- Positivity of `Papers.arxiv_2203_16438.naMu` under the Theorem 2 parameter hypotheses. -/
 theorem naMu_pos {ΔT : ℕ} (hΔT : 0 < ΔT) {β γ ε₂ lam η ζ : ℝ} (hβ₀ : 0 < β) (hβ₁ : β < 1)
@@ -614,7 +624,7 @@ theorem nesterovStep_lyapunov_sub_le (φ : ℕ → E) (θstar : E) {β γ : ℝ}
             simp only [inner_add_right, real_inner_smul_right]
         _ = e₁ + β * x + (γ * β / N) * (e₀ * s) := by
             rw [hg₀_inner]
-            rfl
+            simp only [e₁, predError_apply, x]
     have hN_eq : N = 1 + s := hN_def
     calc (1 + s) * e₀ = N * e₀ := by rw [← hN_eq]
       _ = N * (e₁ + β * x + (γ * β / N) * (e₀ * s)) := by conv_lhs => rw [hinner]
@@ -751,24 +761,25 @@ section WindowContraction
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Sliding-window sum `W₁ = ∑_{i=k-ΔT}^{k-1} ‖θBar_i - ϑ_i‖` over `[k - ΔT, k)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def naW1 (φ ϑ θ : ℕ → E) (θstar : E) (β γ : ℝ) (k ΔT : ℕ) : ℝ :=
   ∑ i ∈ Finset.Ico (k - ΔT) k, ‖nesterovBarTheta φ θstar β γ i (θ i) - ϑ i‖
 
 /-- Definitional equality for `Papers.arxiv_2203_16438.naW1`. -/
 theorem naW1_def (φ ϑ θ : ℕ → E) (θstar : E) (β γ : ℝ) (k ΔT : ℕ) :
     naW1 φ ϑ θ θstar β γ k ΔT =
-      ∑ i ∈ Finset.Ico (k - ΔT) k, ‖nesterovBarTheta φ θstar β γ i (θ i) - ϑ i‖ :=
+      ∑ i ∈ Finset.Ico (k - ΔT) k, ‖nesterovBarTheta φ θstar β γ i (θ i) - ϑ i‖ := by
   rfl
 
 @[simp, grind =]
 theorem naW1_apply (φ ϑ θ : ℕ → E) (θstar : E) (β γ : ℝ) (k ΔT : ℕ) :
     naW1 φ ϑ θ θstar β γ k ΔT =
-      ∑ i ∈ Finset.Ico (k - ΔT) k, ‖nesterovBarTheta φ θstar β γ i (θ i) - ϑ i‖ :=
+      ∑ i ∈ Finset.Ico (k - ΔT) k, ‖nesterovBarTheta φ θstar β γ i (θ i) - ϑ i‖ := by
   rfl
 
 /-- Sliding-window normalized regressor inner-product sum
 `W₂ = ∑_{i=k-ΔT}^{k-1} |⟪φ_i, ϑ_i - θ^*⟫| / √(N_i)` over `[k - ΔT, k)`. -/
-noncomputable def naW2 (φ ϑ : ℕ → E) (θstar : E) (k ΔT : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def naW2 (φ ϑ : ℕ → E) (θstar : E) (k ΔT : ℕ) : ℝ :=
   ∑ i ∈ Finset.Ico (k - ΔT) k,
     |⟪φ i, ϑ i - θstar⟫_ℝ| / Real.sqrt (Optimization.normalizingSignal φ i)
 
@@ -776,19 +787,19 @@ noncomputable def naW2 (φ ϑ : ℕ → E) (θstar : E) (k ΔT : ℕ) : ℝ :=
 theorem naW2_def (φ ϑ : ℕ → E) (θstar : E) (k ΔT : ℕ) :
     naW2 φ ϑ θstar k ΔT =
       ∑ i ∈ Finset.Ico (k - ΔT) k,
-        |⟪φ i, ϑ i - θstar⟫_ℝ| / Real.sqrt (Optimization.normalizingSignal φ i) :=
+        |⟪φ i, ϑ i - θstar⟫_ℝ| / Real.sqrt (Optimization.normalizingSignal φ i) := by
   rfl
 
 @[simp, grind =]
 theorem naW2_apply (φ ϑ : ℕ → E) (θstar : E) (k ΔT : ℕ) :
     naW2 φ ϑ θstar k ΔT =
       ∑ i ∈ Finset.Ico (k - ΔT) k,
-        |⟪φ i, ϑ i - θstar⟫_ℝ| / Real.sqrt (Optimization.normalizingSignal φ i) :=
+        |⟪φ i, ϑ i - θstar⟫_ℝ| / Real.sqrt (Optimization.normalizingSignal φ i) := by
   rfl
 
 /-- Sliding-window normalized rank-one gradient norm sum
 `W₃ = ∑_{i=k-ΔT}^{k-1} ‖(e_{y,i}(θ_i) / N_i) • φ_i‖` over `[k - ΔT, k)`. -/
-noncomputable def naW3 (φ θ : ℕ → E) (θstar : E) (k ΔT : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def naW3 (φ θ : ℕ → E) (θstar : E) (k ΔT : ℕ) : ℝ :=
   ∑ i ∈ Finset.Ico (k - ΔT) k,
     ‖(predError φ θstar (θ i) i / Optimization.normalizingSignal φ i) • φ i‖
 
@@ -796,14 +807,14 @@ noncomputable def naW3 (φ θ : ℕ → E) (θstar : E) (k ΔT : ℕ) : ℝ :=
 theorem naW3_def (φ θ : ℕ → E) (θstar : E) (k ΔT : ℕ) :
     naW3 φ θ θstar k ΔT =
       ∑ i ∈ Finset.Ico (k - ΔT) k,
-        ‖(predError φ θstar (θ i) i / Optimization.normalizingSignal φ i) • φ i‖ :=
+        ‖(predError φ θstar (θ i) i / Optimization.normalizingSignal φ i) • φ i‖ := by
   rfl
 
 @[simp, grind =]
 theorem naW3_apply (φ θ : ℕ → E) (θstar : E) (k ΔT : ℕ) :
     naW3 φ θ θstar k ΔT =
       ∑ i ∈ Finset.Ico (k - ΔT) k,
-        ‖(predError φ θstar (θ i) i / Optimization.normalizingSignal φ i) • φ i‖ :=
+        ‖(predError φ θstar (θ i) i / Optimization.normalizingSignal φ i) • φ i‖ := by
   rfl
 
 private lemma sum_Ico_sub_of_le {M : Type*} [AddCommGroup M] (f : ℕ → M) {a b : ℕ} (hab : a ≤ b) :

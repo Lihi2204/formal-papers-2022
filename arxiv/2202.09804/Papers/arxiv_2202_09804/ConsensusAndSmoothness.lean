@@ -67,18 +67,18 @@ and Adapt-Then-Combine Unified Gradient Tracking (CTA-UGT and ATC-UGT):
 ## Source correspondence
 
 * `work8.tex` (`arXiv:2202.09804`):
-  - Appendix (`\label{gav}`): `agentAvg_consensusVec`,
+  - Appendix, Lemma 1: `agentAvg_consensusVec`,
     `agentAvg_kroneckerAction_of_mem_doublyStochastic`, `ctaUGTStep_agentAvg_fst`,
     `ctaUGTStep_agentAvg_snd`, `ctaUGTSeq_agentAvg_fst`, `ctaUGTSeq_agentAvg_snd`,
     `atcUGTStep_agentAvg_fst`, `atcUGTStep_agentAvg_snd`, `atcUGTSeq_agentAvg_fst`,
     `atcUGTSeq_agentAvg_snd`.
-  - Appendix (`\label{sig}`): `norm_kroneckerAction_le_opNorm_mul`,
+  - Appendix, Lemma 2: `norm_kroneckerAction_le_opNorm_mul`,
     `kroneckerAction_sub_avgMat_eq`, `norm_kroneckerAction_sub_consensusVec_le`,
     `norm_kroneckerAction_le_of_mem_doublyStochastic`, `opNorm_le_one_of_mem_doublyStochastic`.
-  - Appendix (`\label{ave}`): `norm_consensusVec_eq`,
+  - Appendix, Lemma 3: `norm_consensusVec_eq`,
     `inner_sub_consensusVec_agentAvg_consensusVec`, `norm_sq_eq_norm_sub_consensusVec_sq_add`,
     `norm_sub_consensusVec_agentAvg_le`.
-  - Appendix (`\label{gra}` and proof of Theorem 1): `lipschitzWith_globalGrad_avg`,
+  - Appendix, Lemma 4 and proof of Theorem 1: `lipschitzWith_globalGrad_avg`,
     `lipschitzWith_globalGrad`, `norm_avgNetworkGrad_sub_globalGrad_le`,
     `norm_grad_step_sub_minimizer_le`.
   - Note: Both `norm_avgNetworkGrad_sub_globalGrad_le` and `norm_grad_step_sub_minimizer_le` use

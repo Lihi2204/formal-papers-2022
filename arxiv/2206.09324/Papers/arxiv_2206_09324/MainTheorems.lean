@@ -35,29 +35,30 @@ Main equivalence theorems and Paulsen–Shultz basis duality and ket-bra charact
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.09324».choi_correspondence_tfae`,
-  `Papers.«arxiv-2206.09324».choiMatrix_correspondence_tfae`,
-  `Papers.«arxiv-2206.09324».satisfiesChoiCorrespondence_iff_exists_isUnit_choiMatrix_adMap`,
-  `Papers.«arxiv-2206.09324».choi_correspondence_rank_ne_one_of_isEmpty`: eight-way Choi
-  correspondence equivalence, unconditional $\mathrm{Ad}_s$ characterization, and empty-index
-  boundary sharpness for the $n \ge 1$ dimension convention.
-- `Papers.«arxiv-2206.09324».paulsenShultzCT_eq_transposeDual`,
-  `Papers.«arxiv-2206.09324».paulsenShultz_family_tfae`,
-  `Papers.«arxiv-2206.09324».paulsenShultz_basis_tfae`,
-  `Papers.«arxiv-2206.09324».exists_basis_ketBra_iff_isCompleteOrderIso_paulsenShultzC`,
-  `Papers.«arxiv-2206.09324».paulsenShultz_choi_correspondence_of_exists_basis_ketBra`,
-  `Papers.«arxiv-2206.09324».paulsenShultz_basis_ketBra_tfae_of_isCompletelyPositive`:
+- `Papers.arxiv_2206_09324.choi_correspondence_tfae`,
+  `Papers.arxiv_2206_09324.choiMatrix_correspondence_tfae`,
+  `Papers.arxiv_2206_09324.choi_correspondence_unconditional_tfae`,
+  `Papers.arxiv_2206_09324.satisfiesChoiCorrespondence_iff_exists_isUnit_choiMatrix_adMap`,
+  `Papers.arxiv_2206_09324.choi_correspondence_rank_ne_one_of_isEmpty`: eight-way Choi
+  correspondence equivalence, unconditional seven-way and $\mathrm{Ad}_s$ characterizations, and
+  empty-index boundary sharpness for the $n \ge 1$ dimension convention.
+- `Papers.arxiv_2206_09324.paulsenShultzCT_eq_transposeDual`,
+  `Papers.arxiv_2206_09324.paulsenShultz_family_tfae`,
+  `Papers.arxiv_2206_09324.paulsenShultz_basis_tfae`,
+  `Papers.arxiv_2206_09324.exists_basis_ketBra_iff_isCompleteOrderIso_paulsenShultzC`,
+  `Papers.arxiv_2206_09324.paulsenShultz_choi_correspondence_of_exists_basis_ketBra`,
+  `Papers.arxiv_2206_09324.paulsenShultz_basis_ketBra_tfae_of_isCompletelyPositive`:
   Paulsen–Shultz duality, unconditional family and basis equivalences, ket-bra characterization of
   complete order isomorphisms, and repaired four-way basis equivalence.
 
 ## Source correspondence
 
 Cites `main.tex` (`arXiv:2206.09324v1`):
-- `\label{rel}`, `\label{c1}`, `\label{c2}` (lines 236–290): `choi_correspondence_tfae`,
-  `choiMatrix_correspondence_tfae`,
+- Eq. (7), Eq. (8), Eq. (9) and Theorem 1 (lines 236–290): `choi_correspondence_tfae`,
+  `choiMatrix_correspondence_tfae`, `choi_correspondence_unconditional_tfae`,
   `satisfiesChoiCorrespondence_iff_exists_isUnit_choiMatrix_adMap`,
   `choi_correspondence_rank_ne_one_of_isEmpty`.
-- `\label{p-s}`, `\label{main}` (lines 297–342): `paulsenShultzCT_eq_transposeDual`,
+- Eq. (2), Eq. (3) and Theorem 2 (lines 297–342): `paulsenShultzCT_eq_transposeDual`,
   `paulsenShultz_family_tfae`, `paulsenShultz_basis_tfae`,
   `exists_basis_ketBra_iff_isCompleteOrderIso_paulsenShultzC`,
   `paulsenShultz_choi_correspondence_of_exists_basis_ketBra`,
@@ -166,6 +167,47 @@ theorem choiMatrix_correspondence_tfae {n : Type*} [Fintype n] [DecidableEq n] [
           choiMatrix σ =
             ∑ i : n, ∑ j : n, tensorProd (ketBra (ξ i) (ξ j)) (ketBra (η i) (η j)) ] :=
   choi_correspondence_tfae (choiMatrix σ) σ rfl
+
+/-- Unconditional seven-way equivalence for any finite index type $n$ (without `[Nonempty n]`):
+clauses `(i)`–`(v)`, `(vii)`, and `(viii)` of Theorem 1 hold for every `[Fintype n]`. -/
+theorem choi_correspondence_unconditional_tfae {n : Type*} [Fintype n] [DecidableEq n]
+    (S : CStarMatrix n n (CStarMatrix n n ℂ))
+    (σ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix n n ℂ) (hS : S = choiMatrix σ) :
+    List.TFAE
+      [ SatisfiesChoiCorrespondence S,
+        ∀ (m : ℕ) [NeZero m] (φ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix (Fin m) (Fin m) ℂ),
+          IsCompletelyPositive φ ↔ IsCompletelyPositive (φ.comp σ),
+        ∀ (m : ℕ) [NeZero m],
+          {ψ : CStarMatrix (Fin m) (Fin m) ℂ →ₗ[ℂ] CStarMatrix n n ℂ | IsCompletelyPositive ψ} =
+            (fun ψ ↦ σ.comp ψ) '' {ψ | IsCompletelyPositive ψ},
+        IsCompleteOrderIso σ,
+        ∃ s : CStarMatrix n n ℂ, IsUnit s ∧ σ = adMap s,
+        ∀ ξ : Module.Basis n ℂ (n → ℂ), ∃ η : Module.Basis n ℂ (n → ℂ),
+          S = ∑ i : n, ∑ j : n, tensorProd (ketBra (ξ i) (ξ j)) (ketBra (η i) (η j)),
+        ∃ (ξ η : Module.Basis n ℂ (n → ℂ)),
+          S = ∑ i : n, ∑ j : n, tensorProd (ketBra (ξ i) (ξ j)) (ketBra (η i) (η j)) ] := by
+  have h5_bridge : (∃ s : CStarMatrix n n ℂ, IsUnit s ∧ σ = adMap s) ↔
+      ∃ s : CStarMatrix n n ℂ, IsUnit s ∧ S = choiMatrix (adMap s) := by
+    rw [hS]
+    refine exists_congr fun s ↦ and_congr_right fun _ ↦ ⟨fun h ↦ h ▸ rfl, fun h ↦ ?_⟩
+    exact choiEquiv.injective (by simpa only [choiEquiv_apply] using h)
+  tfae_have 1 ↔ 2 := hS ▸ satisfiesChoiCorrespondence_choiMatrix_iff σ
+  tfae_have 2 ↔ 4 := forall_isCompletelyPositive_iff_comp_iff_isCompleteOrderIso σ
+  tfae_have 3 ↔ 4 := forall_cpCone_eq_image_comp_iff_isCompleteOrderIso σ
+  tfae_have 4 ↔ 5 := isCompleteOrderIso_iff_exists_isUnit_adMap σ
+  tfae_have 5 → 6 := by
+    intro h5 ξ
+    rcases isEmpty_or_nonempty n with h_empty | h_nonempty
+    · exact ⟨ξ, by ext i; exact IsEmpty.elim h_empty i⟩
+    · have h7 : ∀ ξ' : Module.Basis n ℂ (n → ℂ), ∃ η : Module.Basis n ℂ (n → ℂ),
+          S = ∑ i : n, ∑ j : n,
+            tensorProd (ketBra (ξ' i) (ξ' j)) (ketBra (η i) (η j)) :=
+        ((choi_correspondence_tfae S σ hS).out 5 7).mp h5
+      exact h7 ξ
+  tfae_have 6 → 7 := fun h6 ↦ ⟨Pi.basisFun ℂ n, h6 (Pi.basisFun ℂ n)⟩
+  tfae_have 7 → 5 :=
+    fun h7 ↦ h5_bridge.mpr ((exists_isUnit_choiMatrix_adMap_iff_exists_basis_ketBra S).mpr h7)
+  tfae_finish
 
 /-- Unconditional characterization of the Choi correspondence on any finite index type $n$:
 $S \in M_n(M_n(\mathbb{C}))$ satisfies the Choi correspondence if and only if

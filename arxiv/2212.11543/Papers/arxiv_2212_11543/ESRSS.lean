@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Relations
 # Ergodic Secrecy Rate for Suboptimal Transmitter Selection
 
 Exact, high-SNR, and asymptotic ESR and ESR slope for SS in KA and KU (`arXiv:2212.11543v1`, Secs.
-V.A–B & VI.A–B, Eqs. 32–47 & 65–68). Erratum:  (line 555)
+V.A–B & VI.A–B, Eqs. (29)–(42) & (63)–(66)). Erratum: Eq. (41) (`main.tex:555`)
 prints `M_E + \widehat{m}_E^{(n)} - j - 1` instead of `\phi^{(k,n)} - j - 1` (`ssKAHighSNRI1`).
 -/
 public section
@@ -179,8 +179,8 @@ private lemma esrKUMul (z : unitInterval) {fKU fKA : CS K N MD ME → ℝ} (h1 :
   rw [esr_eq_integral_one_sub_cdf h1 h2 h3, esr_eq_integral_one_sub_cdf h4 h5 h6, ← mul_left_comm]
   congr 1; rw [← integral_const_mul]; exact si fun x hx ↦ by rw [hc x hx]; ring
 end PrivHelpers
-/-! ### Exact ESR of the SS Scheme in the Backhaul KA Scenario (`Eqs 32–39`) -/
-/-- Exact single-pole integral `\mathcal{I}_0^{(k)}` (`Eq 36`). -/
+/-! ### Exact ESR of the SS Scheme in the Backhaul KA Scenario (`Eqs. (29)–(34)`) -/
+/-- Exact single-pole integral `\mathcal{I}_0^{(k)}` (`Eq. (31)`–`(32)`). -/
 @[expose] def ssKAI0 {N : ℕ} (k : ℕ) (n : Fin N) (theta : ℕ) (lamD lamE : ℝ) : ℝ := (((n.1 : ℝ) +
   1) * lamD / ((k : ℝ) * lamE)) ^ (-(theta : ℤ)) * upperIncompleteGamma 0 ((k : ℝ) / lamD) - ∑ r ∈
   Finset.Icc 1 theta, (((n.1 : ℝ) + 1) * lamD / ((k : ℝ) * lamE)) ^ (-((theta - r + 1 : ℕ) : ℤ)) *
@@ -190,7 +190,7 @@ theorem ssKAI0_def {N : ℕ} (k : ℕ) (n : Fin N) (theta : ℕ) (lamD lamE : �
     upperIncompleteGamma 0 ((k : ℝ) / lamD) - ∑ r ∈ Finset.Icc 1 theta, (((n.1 : ℝ) + 1) * lamD /
     ((k : ℝ) * lamE)) ^ (-((theta - r + 1 : ℕ) : ℤ)) * wGamma ((k : ℝ) / lamD) (((n.1 : ℝ) + 1) *
     lamD / ((k : ℝ) * lamE)) ((r : ℤ) - 1) := rfl
-/-- Exact single-pole integral `\mathcal{I}_1^{(k)}` (`Eq 38`) for `1 ≤ d`. -/
+/-- Exact single-pole integral `\mathcal{I}_1^{(k)}` (`Eqs. (33)–(34)`) for `1 ≤ d`. -/
 @[expose] def ssKAI1 {N : ℕ} (k : ℕ) (n : Fin N) (d theta : ℕ) (lamD lamE : ℝ) : ℝ := ∑ j ∈
   range d, ((d - 1).choose j : ℝ) * (-(((n.1 : ℝ) + 1) * lamD / ((k : ℝ) * lamE))) ^ (d - 1 - j) *
   wGamma ((k : ℝ) / lamD) (((n.1 : ℝ) + 1) * lamD / ((k : ℝ) * lamE)) ((theta : ℤ) - (j : ℤ) - 1)
@@ -198,7 +198,7 @@ theorem ssKAI1_def {N : ℕ} (k : ℕ) (n : Fin N) (d theta : ℕ) (lamD lamE : 
     lamD lamE = ∑ j ∈ range d, ((d - 1).choose j : ℝ) * (-(((n.1 : ℝ) + 1) * lamD / ((k : ℝ) *
     lamE))) ^ (d - 1 - j) * wGamma ((k : ℝ) / lamD) (((n.1 : ℝ) + 1) * lamD / ((k : ℝ) * lamE))
     ((theta : ℤ) - (j : ℤ) - 1) := rfl
-/-- Exact closed-form ESR of the SS scheme in the backhaul KA scenario (`Eqs 32–34`). -/
+/-- Exact closed-form ESR of the SS scheme in the backhaul KA scenario (`Eq. (29)`). -/
 @[expose] def ssKAExactESR (K N MD ME : ℕ) (zeta lamD lamE : ℝ) : ℝ := (log 2)⁻¹ * ∑ k ∈ Finset.Icc
   1 K, ∑ n : Fin N, ∑ t : Fin k → MDTriple MD, ∑ mE : Fin n.1 → Fin ME, (-1 : ℝ) ^ (k + 1) *
   (K.choose k : ℝ) * zeta ^ k * upsilonSSKA k N MD ME lamD lamE n t mE * if (∑ q, (t q).1.1) - ∑ q,
@@ -218,7 +218,7 @@ theorem integrable_secrecyRate_ssKASecrecySNR {K N MD ME : ℕ} (hK : 1 ≤ K) (
   (aemeasurable_ssKASecrecySNR ..) ((aeHDBd hK hlamD.le zeta).mono fun ω h ↦
     let hk := h (kStarSSKA hK lamD ω); ssKASecrecySNR_def .. ▸ (div_le_self (by linarith [hk.1])
       (le_add_of_nonneg_right (evNN hN hlamE _ ω))).trans (by linarith [hk.2]))
-/-- Exact closed-form ESR of the SS scheme in the backhaul KA scenario (`Eqs 32–39`). -/
+/-- Exact closed-form ESR of the SS scheme in the backhaul KA scenario (`Eqs. (29)–(34)`). -/
 theorem esr_ssKA_eq {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (hMD : 1 ≤ MD) (hME : 1 ≤ ME)
     (zeta : unitInterval) {lamD lamE : ℝ} (hlamD : 0 < lamD) (hlamE : 0 < lamE) :
     esr (canonicalCSCGMeasure K N MD ME zeta) (ssKASecrecySNR hK hN lamD lamE) = ssKAExactESR K N MD
@@ -239,7 +239,7 @@ theorem esr_ssKA_eq {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (hMD : 1 ≤
   · exact ioi_eq (fun (x : ℝ) hx ↦ by rw [heq, pSub1 (zero_lt_one.trans hx).ne' hd]; ring)
       ⟨integrableOn_Ioi_one_pow_mul_exp_neg_div_add_pow hb ha _ _,
       (integral_Ioi_one_pow_mul_exp_neg_div_add_pow hb ha (by omega) _).trans (ssKAI1_def ..).symm⟩
-/-! ### High-SNR and Asymptotic ESR of the SS KA Scheme (`Eqs 40–47`) -/
+/-! ### High-SNR and Asymptotic ESR of the SS KA Scheme (`Eqs. (35)–(42)`) -/
 /-- High-SNR secrecy SNR under suboptimal selection (SS) in the KA scenario. -/
 @[expose] def ssKAHighSNRSNR {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (lamD lamE : ℝ) (ω :
     CanonicalCSCGSpace K N MD ME) : ℝ := hatGammaD lamD (kStarSSKA hK lamD ω) ω / eaveSNR hN lamE
@@ -265,7 +265,7 @@ theorem integrable_secrecyRate_ssKAHighSNRSNR {K N MD ME : ℕ} (hK : 1 ≤ K) (
     MD ME zeta) := iSRDiv hK hN hMD hME zeta hlamD hlamE (kStarSSKA hK lamD)
   (nonneg_ssKAHighSNRSNR hK hN hlamD.le hlamE.le zeta) (aemeasurable_ssKAHighSNRSNR ..)
   ((aeHDBd hK hlamD.le zeta).mono fun _ h hZ ↦ div_le_div_of_nonneg_right (h _).2 hZ.le)
-/-- Auxiliary coefficient `\Upsilon` for the high-SNR SS KA CDF (`Eq 41`). -/
+/-- Auxiliary coefficient `\Upsilon` for the high-SNR SS KA CDF (`Eq. (36)`). -/
 @[expose] def upsilonSSKAHighSNR (k N MD ME : ℕ) (lamD lamE : ℝ) (n : Fin N) (mD : Fin k → Fin
     MD) (mE : Fin n.1 → Fin ME) : ℝ := (-1 : ℝ) ^ n.1 * ((N - 1).choose n.1 : ℝ) * (N : ℝ) * (lamD
   / lamE) ^ (ME + ∑ i, (mE i).1) * Gamma ((ME + (∑ q, (mD q).1) + ∑ i, (mE i).1 : ℕ) : ℝ) / ((k
@@ -276,7 +276,7 @@ theorem upsilonSSKAHighSNR_def (k N MD ME : ℕ) (lamD lamE : ℝ) (n : Fin N) (
     ((N - 1).choose n.1 : ℝ) * (N : ℝ) * (lamD / lamE) ^ (ME + ∑ i, (mE i).1) * Gamma ((ME + (∑ q,
     (mD q).1) + ∑ i, (mE i).1 : ℕ) : ℝ) / ((k : ℝ) ^ (ME + (∑ q, (mD q).1) + ∑ i, (mE i).1) *
     Gamma (ME : ℝ) * (∏ q, ((mD q).1.factorial : ℝ)) * (∏ i, ((mE i).1.factorial : ℝ))) := rfl
-/-- High-SNR closed-form CDF of the secrecy SNR under SS KA (`Eq 40`). -/
+/-- High-SNR closed-form CDF of the secrecy SNR under SS KA (`Eq. (35)`). -/
 @[expose] def ssKAHighSNRCDF (K N MD ME : ℕ) (zeta lamD lamE x : ℝ) : ℝ := 1 - ∑ k ∈ Finset.Icc 1
   K, ∑ n : Fin N, ∑ mD : Fin k → Fin MD, ∑ mE : Fin n.1 → Fin ME, (-1 : ℝ) ^ (k + 1) * (K.choose k
   : ℝ) * zeta ^ k * upsilonSSKAHighSNR k N MD ME lamD lamE n mD mE * x ^ (∑ q, (mD q).1) / (x +
@@ -286,19 +286,19 @@ theorem ssKAHighSNRCDF_def (K N MD ME : ℕ) (zeta lamD lamE x : ℝ) : ssKAHigh
     Fin ME, (-1 : ℝ) ^ (k + 1) * (K.choose k : ℝ) * zeta ^ k * upsilonSSKAHighSNR k N MD ME lamD
     lamE n mD mE * x ^ (∑ q, (mD q).1) / (x + ((n.1 : ℝ) + 1) * lamD / ((k : ℝ) * lamE)) ^ (ME +
     (∑ q, (mD q).1) + ∑ i, (mE i).1) := rfl
-/-- High-SNR single-pole integral `\mathcal{I}_0^{(k)}` (`Eq 43`) for `mDHat = 0`. -/
+/-- High-SNR single-pole integral `\mathcal{I}_0^{(k)}` (`Eqs. (38)–(39)`) for `mDHat = 0`. -/
 @[expose] def ssKAHighSNRI0 (a : ℝ) (phi : ℕ) : ℝ := a ^ (-(phi : ℤ)) * log (1 + a) - ∑ t ∈
   Finset.Icc 2 phi, a ^ (-((phi - t + 1 : ℕ) : ℤ)) / ((t - 1 : ℝ) * (1 + a) ^ (t - 1))
 theorem ssKAHighSNRI0_def (a : ℝ) (phi : ℕ) : ssKAHighSNRI0 a phi = a ^ (-(phi : ℤ)) * log (1 + a)
     - ∑ t ∈ Finset.Icc 2 phi, a ^ (-((phi - t + 1 : ℕ) : ℤ)) / ((t - 1 : ℝ) * (1 + a) ^ (t - 1)) :=
   rfl
-/-- High-SNR single-pole integral `\mathcal{I}_1^{(k)}` (repaired `Eq 45`, `1 ≤ mDHat < phi`). -/
+/-- High-SNR single-pole integral `\mathcal{I}_1^{(k)}` (repaired `Eq. (41)`, `1 ≤ mDHat < phi`). -/
 @[expose] def ssKAHighSNRI1 (a : ℝ) (mDHat phi : ℕ) : ℝ := ∑ j ∈ range mDHat, ((mDHat - 1).choose j
   : ℝ) * (-a) ^ (mDHat - 1 - j) / (((phi : ℝ) - (j : ℝ) - 1) * (1 + a) ^ (phi - j - 1))
 theorem ssKAHighSNRI1_def (a : ℝ) (mDHat phi : ℕ) : ssKAHighSNRI1 a mDHat phi = ∑ j ∈ range mDHat,
     ((mDHat - 1).choose j : ℝ) * (-a) ^ (mDHat - 1 - j) / (((phi : ℝ) - (j : ℝ) - 1) * (1 + a) ^
     (phi - j - 1)) := rfl
-/-- High-SNR closed-form ESR of the SS scheme in the backhaul KA scenario (`Eq 42`). -/
+/-- High-SNR closed-form ESR of the SS scheme in the backhaul KA scenario (`Eq. (37)`). -/
 @[expose] def ssKAHighSNRESR (K N MD ME : ℕ) (zeta lamD lamE : ℝ) : ℝ := (log 2)⁻¹ * ∑ k ∈
   Finset.Icc 1 K, ∑ n : Fin N, ∑ mD : Fin k → Fin MD, ∑ mE : Fin n.1 → Fin ME, (-1 : ℝ) ^ (k + 1)
   * (K.choose k : ℝ) * zeta ^ k * upsilonSSKAHighSNR k N MD ME lamD lamE n mD mE * if ∑ q,
@@ -311,7 +311,7 @@ theorem ssKAHighSNRESR_def (K N MD ME : ℕ) (zeta lamD lamE : ℝ) : ssKAHighSN
     lamD lamE n mD mE * if ∑ q, (mD q).1 = 0 then ssKAHighSNRI0 (((n.1 : ℝ) + 1) * lamD / ((k : ℝ)
     * lamE)) (ME + ∑ i, (mE i).1) else ssKAHighSNRI1 (((n.1 : ℝ) + 1) * lamD / ((k : ℝ) * lamE)) (∑
     q, (mD q).1) (ME + (∑ q, (mD q).1) + ∑ i, (mE i).1) := rfl
-/-- Asymptotic closed-form ESR `C_{\mathrm{erg}}^\infty` of the SS KA scheme (`Eq 47`). -/
+/-- Asymptotic closed-form ESR `C_{\mathrm{erg}}^\infty` of the SS KA scheme (`Eq. (42)`). -/
 @[expose] def ssKAAsympESR (K N MD ME : ℕ) (zeta lamD lamE : ℝ) : ℝ := (log 2)⁻¹ * ∑ k ∈ Finset.Icc
   1 K, ∑ n : Fin N, ∑ mD : Fin k → Fin MD, ∑ mE : Fin n.1 → Fin ME, ((-1 : ℝ) ^ (k + n.1 + 1) *
   (K.choose k : ℝ) * ((N - 1).choose n.1 : ℝ) * zeta ^ k * (N : ℝ) * Gamma ((ME + (∑ q, (mD q).1) +
@@ -398,7 +398,7 @@ theorem cdf_ssKAHighSNRSNR_eq {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (h
   fun _ ↦ by fun_prop) (hasLaw_hatGammaD_canonical hMD hlamD zeta) (hasLaw_eaveSNR_canonical hN hME
   hlamE zeta) ((@indepFun_dest_backhaul_eave_canonical K N MD ME hN lamD lamE zeta).comp
   (by fun_prop : Measurable fun (f : Fin K → ℝ × ℝ) k ↦ (f k).1 * (f k).2) measurable_id) hx
-/-- High-SNR closed-form ESR of the SS scheme in the backhaul KA scenario (`Eq 42`). -/
+/-- High-SNR closed-form ESR of the SS scheme in the backhaul KA scenario (`Eq. (37)`). -/
 theorem esr_ssKA_highSNR_eq {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (hMD : 1 ≤ MD) (hME : 1 ≤ ME)
     (zeta : unitInterval) {lamD lamE : ℝ} (hlamD : 0 < lamD) (hlamE : 0 < lamE) : esr
     (canonicalCSCGMeasure K N MD ME zeta) (ssKAHighSNRSNR hK hN lamD lamE) = ssKAHighSNRESR K N MD
@@ -417,7 +417,7 @@ theorem esr_ssKA_highSNR_eq {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (hMD
   · exact ioi_eq (fun x hx ↦ by rw [pSub1 (zero_lt_one.trans hx).ne' hmD]; ring)
       ⟨integrableOn_Ioi_one_pow_div_add_pow ha (by omega), (integral_Ioi_one_pow_div_add_pow ha
         (Nat.pos_of_ne_zero hmD) (by omega)).trans (ssKAHighSNRI1_def ..).symm⟩
-/-- Asymptotic ESR convergence `ssKAHighSNRESR - ssKAAsympESR → 0` as `lamD → ∞` (`Eq 47`). -/
+/-- Asymptotic ESR convergence `ssKAHighSNRESR - ssKAAsympESR → 0` as `lamD → ∞` (`Eq. (42)`). -/
 theorem tendsto_ssKA_highSNR_sub_asymp (K N MD : ℕ) {ME : ℕ} (hME : 1 ≤ ME) (zeta : ℝ)
     {lamE : ℝ} (hlamE : 0 < lamE) : Tendsto (fun lamD ↦ ssKAHighSNRESR K N MD ME zeta lamD lamE -
     ssKAAsympESR K N MD ME zeta lamD lamE) atTop (𝓝 0) := by
@@ -456,7 +456,7 @@ private lemma mgSum1 {N ME : ℕ} (hN : 1 ≤ N) (hME : 1 ≤ ME) : ∑ n : Fin 
     using (mgSum hME hN one_pos hy).symm, intMG hME hN one_pos] at h1
   refine (sc fun _ _ ↦ sc fun e _ ↦ ?_).trans h1.symm; dsimp [mgC, fP]
   field_simp [(Gamma_pos_of_pos (Nat.cast_pos.mpr hME)).ne', fac_ne e]; simp
-/-- Exact affine-logarithmic decomposition of `ssKAAsympESR` (`Eq 47` slope identity). -/
+/-- Exact affine-logarithmic decomposition of `ssKAAsympESR` (`Eq. (42)` slope identity). -/
 theorem ssKAAsympESR_slope_formula {K N MD ME : ℕ} (hN : 1 ≤ N) (hMD : 1 ≤ MD) (hME : 1 ≤ ME)
     (zeta : ℝ) {lamD lamE : ℝ} (hlamD : 0 < lamD) (hlamE : 0 < lamE) :
     ssKAAsympESR K N MD ME zeta lamD lamE = (1 - (1 - zeta) ^ K) * (log lamD / log 2) +
@@ -561,7 +561,7 @@ theorem tendsto_esr_slope_ssKA {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (
       (aemeasurable_ssKASecrecySNR hK hN lamD lamE zeta)).div_const _).aestronglyMeasurable) hbound
     ((integrable_const 1).add ((intDMax hK hMD zeta one_pos).1.div_const (log 2))) hlim).congr
     fun _ ↦ by dsimp [F]; rw [esr_def, integral_div]
-/-! ### Exact, High-SNR, and Asymptotic ESR of the SS KU Scheme (`Eqs 65–68`) -/
+/-! ### Exact, High-SNR, and Asymptotic ESR of the SS KU Scheme (`Eqs. (63)–(66)`) -/
 /-- High-SNR secrecy SNR under suboptimal selection (SS) in the KU scenario. -/
 @[expose] def ssKUHighSNRSNR {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (lamD lamE : ℝ) (ω :
     CanonicalCSCGSpace K N MD ME) : ℝ := (destSNR lamD (kStarSSKU hK lamD ω) ω / eaveSNR hN lamE
@@ -600,7 +600,7 @@ theorem integrable_secrecyRate_ssKUHighSNRSNR {K N MD ME : ℕ} (hK : 1 ≤ K) (
   ((aeBI zeta).mono fun ω h hZ ↦ ssKUHighSNRSNR_def .. ▸ (mul_le_of_le_one_right (div_nonneg
     (nonneg_destSNR_canonical hlamD.le _ ω) hZ.le) (h _).2).trans (div_le_div_of_nonneg_right
     (le_supK hK (destSNR lamD · ω) _) hZ.le))
-/-- Exact closed-form ESR of the SS scheme in the backhaul KU scenario (`Eq 65`). -/
+/-- Exact closed-form ESR of the SS scheme in the backhaul KU scenario (`Eq. (63)`). -/
 @[expose] def ssKUExactESR (K N MD ME : ℕ) (zeta lamD lamE : ℝ) : ℝ := (log 2)⁻¹ * ∑ k ∈ Finset.Icc
   1 K, ∑ n : Fin N, ∑ t : Fin k → MDTriple MD, ∑ mE : Fin n.1 → Fin ME, (-1 : ℝ) ^ (k + 1) *
   (K.choose k : ℝ) * zeta * upsilonSSKA k N MD ME lamD lamE n t mE * if (∑ q, (t q).1.1) - ∑ q, (t
@@ -616,7 +616,7 @@ theorem ssKUExactESR_def (K N MD ME : ℕ) (zeta lamD lamE : ℝ) : ssKUExactESR
 theorem ssKUExactESR_eq_zeta_mul (K N MD ME : ℕ) (zeta lamD lamE : ℝ) : ssKUExactESR K N MD ME zeta
     lamD lamE = zeta * ssKAExactESR K N MD ME 1 lamD lamE :=
   sum4Z zeta _ _ fun _ _ _ _ _ ↦ by simp only [one_pow, mul_one]; ring
-/-- High-SNR closed-form CDF of the secrecy SNR under SS KU (`Eq 66`). -/
+/-- High-SNR closed-form CDF of the secrecy SNR under SS KU (`Eq. (64)`). -/
 @[expose] def ssKUHighSNRCDF (K N MD ME : ℕ) (zeta lamD lamE x : ℝ) : ℝ := 1 - ∑ k ∈ Finset.Icc 1
   K, ∑ n : Fin N, ∑ mD : Fin k → Fin MD, ∑ mE : Fin n.1 → Fin ME, (-1 : ℝ) ^ (k + 1) * zeta *
   (K.choose k : ℝ) * upsilonSSKAHighSNR k N MD ME lamD lamE n mD mE * x ^ (∑ q, (mD q).1) / (x +
@@ -631,7 +631,7 @@ theorem ssKUHighSNRCDF_eq_mix (K N MD ME : ℕ) (zeta lamD lamE x : ℝ) : ssKUH
     zeta lamD lamE x = (1 - zeta) + zeta * ssKAHighSNRCDF K N MD ME 1 lamD lamE x := by
   rw [ssKUHighSNRCDF_def, ssKAHighSNRCDF_def, mul_sub, mul_one, add_sub_assoc', sub_add_cancel]
   simp_rw [mul_sum]; exact congrArg (1 - ·) (sc4 fun _ _ _ _ _ ↦ by simp; ring)
-/-- High-SNR closed-form ESR of the SS scheme in the backhaul KU scenario (`Eq 67`). -/
+/-- High-SNR closed-form ESR of the SS scheme in the backhaul KU scenario (`Eq. (65)`). -/
 @[expose] def ssKUHighSNRESR (K N MD ME : ℕ) (zeta lamD lamE : ℝ) : ℝ := (log 2)⁻¹ * ∑ k ∈
   Finset.Icc 1 K, ∑ n : Fin N, ∑ mD : Fin k → Fin MD, ∑ mE : Fin n.1 → Fin ME, (-1 : ℝ) ^ (k + 1)
   * (K.choose k : ℝ) * zeta * upsilonSSKAHighSNR k N MD ME lamD lamE n mD mE * if ∑ q, (mD q).1 =
@@ -648,7 +648,7 @@ theorem ssKUHighSNRESR_def (K N MD ME : ℕ) (zeta lamD lamE : ℝ) : ssKUHighSN
 theorem ssKUHighSNRESR_eq_zeta_mul (K N MD ME : ℕ) (zeta lamD lamE : ℝ) : ssKUHighSNRESR K N MD ME
     zeta lamD lamE = zeta * ssKAHighSNRESR K N MD ME 1 lamD lamE :=
   sum4Z zeta _ _ fun _ _ _ _ _ ↦ by simp only [one_pow, mul_one]; ring
-/-- Asymptotic closed-form ESR `C_{\mathrm{erg}}^\infty` of the SS KU scheme (`Eq 68`). -/
+/-- Asymptotic closed-form ESR `C_{\mathrm{erg}}^\infty` of the SS KU scheme (`Eq. (66)`). -/
 @[expose] def ssKUAsympESR (K N MD ME : ℕ) (zeta lamD lamE : ℝ) : ℝ := (log 2)⁻¹ * ∑ k ∈ Finset.Icc
   1 K, ∑ n : Fin N, ∑ mD : Fin k → Fin MD, ∑ mE : Fin n.1 → Fin ME, ((-1 : ℝ) ^ (k + n.1 + 1) *
   (K.choose k : ℝ) * ((N - 1).choose n.1 : ℝ) * zeta * (N : ℝ) * Gamma ((ME + (∑ q, (mD q).1) + ∑ i,
@@ -685,7 +685,7 @@ theorem esr_ssKUSecrecySNR_eq_zeta_mul {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 
       ..) hr, rpow_def_of_pos zero_lt_two, mul_div_cancel₀ _ (log_pos one_lt_two).ne', exp_log
       (zero_lt_one.trans hx)] using sop_ssKUSecrecySNR_eq_mix (MD := MD) (ME := ME) hK hN zeta
       hlamD.le hlamE hr
-/-- Exact closed-form ESR of the SS scheme in the backhaul KU scenario (`Eq 65`). -/
+/-- Exact closed-form ESR of the SS scheme in the backhaul KU scenario (`Eq. (63)`). -/
 theorem esr_ssKU_eq {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (hMD : 1 ≤ MD) (hME : 1 ≤ ME)
     (zeta : unitInterval) {lamD lamE : ℝ} (hlamD : 0 < lamD) (hlamE : 0 < lamE) : esr
     (canonicalCSCGMeasure K N MD ME zeta) (ssKUSecrecySNR hK hN lamD lamE) = ssKUExactESR K N MD ME
@@ -714,7 +714,7 @@ theorem cdf_ssKUHighSNRSNR_eq {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (h
       (hasLaw_eaveSNR_canonical hN hME hlamE zeta) ((indepFun_dest_eave_backhaul_canonical hN lamD
       lamE zeta).comp measurable_id ((by fun_prop) : Measurable fun (f : Fin K → ℝ × ℝ) k ↦ (f
       k).1)) hx, uI_one, ssKUHighSNRCDF_eq_mix]
-/-- High-SNR closed-form ESR of the SS scheme in the backhaul KU scenario (`Eq 67`). -/
+/-- High-SNR closed-form ESR of the SS scheme in the backhaul KU scenario (`Eq. (65)`). -/
 theorem esr_ssKU_highSNR_eq {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (hMD : 1 ≤ MD) (hME : 1 ≤ ME)
     (zeta : unitInterval) {lamD lamE : ℝ} (hlamD : 0 < lamD) (hlamE : 0 < lamE) : esr
     (canonicalCSCGMeasure K N MD ME zeta) (ssKUHighSNRSNR hK hN lamD lamE) = ssKUHighSNRESR K N MD
@@ -725,7 +725,7 @@ theorem esr_ssKU_highSNR_eq {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (hMD
     rw [cdf_ssKUHighSNRSNR_eq hK hN hMD hME zeta hlamD hlamE (by linarith), ssKUHighSNRCDF_eq_mix,
       cdf_ssKAHighSNRSNR_eq hK hN hMD hME 1 hlamD hlamE (by linarith), uI_one]).trans <| by
   rw [esr_ssKA_highSNR_eq hK hN hMD hME 1 hlamD hlamE, uI_one, ssKUHighSNRESR_eq_zeta_mul]
-/-- Asymptotic SS KU ESR convergence `ssKUHighSNRESR - ssKUAsympESR → 0` (`Eq 68`). -/
+/-- Asymptotic SS KU ESR convergence `ssKUHighSNRESR - ssKUAsympESR → 0` (`Eq. (66)`). -/
 theorem tendsto_ssKU_highSNR_sub_asymp (K N MD : ℕ) {ME : ℕ} (hME : 1 ≤ ME) (zeta : ℝ) {lamE : ℝ}
     (hlamE : 0 < lamE) : Tendsto (fun lamD ↦ ssKUHighSNRESR K N MD ME zeta lamD lamE -
     ssKUAsympESR K N MD ME zeta lamD lamE) atTop (𝓝 0) := by

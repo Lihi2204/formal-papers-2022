@@ -31,9 +31,11 @@ character-modulated and unshifted theta functions in `(2.1.1)` and `(2.1.2)`), S
 subspace theta approximation of Section 2.2 / Example 5.2 from Alexander Barvinok,
 *Computing the theta function* (`arXiv:2208.05405`).
 
-Structural reductions and truncation estimates are proved under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`); randomized oracle complexity theorems invoke the allowlisted
-published pillar `MeasureTheory.lovasz_vempala_logConcave_integration`.
+All results in this module (including the randomized oracle complexity theorems via
+`MeasureTheory.exists_logConcave_integration` and
+`MeasureTheory.exists_amplified_logConcave_integration`, derived from
+`MeasureTheory.lovasz_vempala_logConcave_integration`) are proved under standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`) unconditionally with zero custom axioms.
 -/
 
 namespace Papers.arxiv_2208_05405
@@ -135,6 +137,7 @@ theorem exists_min_norm_nonzero_mem {n : ℕ} (hn : 0 < n)
 
 /-- Explicit `n × n` matrix `A` satisfying `B - s I = (1/2) Aᵀ A` when `s I ≼ B`, constructed via
 the unitary spectral decomposition of `B - s I`. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaFactorMatrix {n : ℕ} (s : ℝ)
     (B : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   let C : Matrix (Fin n) (Fin n) ℝ := B - s • 1
@@ -653,6 +656,7 @@ theorem thetaIntegrandFactor_sandwich_trunc {m n : ℕ} (A : Matrix (Fin m) (Fin
             rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_fin, hexp_pos_n]
 
 /-- Explicit truncation cutoff `K(n, ε) = ⌈(1/2) ln(54 (n + 1) / ε)⌉₊ + 1` of Section 3.2. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaTruncCutoff (n : ℕ) (ε : ℝ) : ℕ :=
   Nat.ceil (Real.log (54 * ((n : ℝ) + 1) / ε) / 2) + 1
 
@@ -854,6 +858,7 @@ theorem abs_truncThetaIntegral_sub_posDefThetaChar_le {m n : ℕ}
 
 /-- Explicit output of Algorithm 3.2 when running an evaluation-oracle decision tree `T` on the
 truncated Jacobi log-concave integrand associated with `(s, ε, B, b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalDirectThetaTree {n : ℕ} (s ε : ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin n))
     (T : QueryComplexity.DTree (EuclideanSpace ℝ (Fin n)) ℝ ℝ) : ℝ :=
@@ -873,6 +878,7 @@ theorem evalDirectThetaTree_def {n : ℕ} (s ε : ℝ) (B : Matrix (Fin n) (Fin 
 
 /-- Explicit output of the Section 2.1 reciprocal algorithm approximating `Θ(B, y)` via
 Bellman–Sherman reciprocity `(1.1.4)` and Algorithm 3.2 on `π² B⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalReciprocalThetaTree {n : ℕ} (s ε : ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin n))
     (T : QueryComplexity.DTree (EuclideanSpace ℝ (Fin n)) ℝ ℝ) : ℝ :=
@@ -1198,18 +1204,56 @@ theorem reciprocal_theta_fpras_amplified :
   simp only [Set.mem_ofPred_eq, ← not_le] at hT1 ⊢
   exact mt (hiff T).mpr hT1
 
-/-- **Section 2.2 / Example 5.2 Algorithmic Subspace Theta Approximation**: for fixed `δ > 0`,
-integer matrices `A_n` of full row rank `m_n < n` with `‖A_n‖ ≤ γ_n = o(n^δ)` (`1 ≤ γ_n`), and
-`0 < ε ≤ 1`, Algorithm 3.2 applied to
-`B_n = subspaceSplitMatrix (kerSubspace (A n)) s_n (e^{s_n}/5)` at `s_n = (1/2 + δ) ln n`
-approximates `Θ_{Λ_n}(s_n)` within relative error `ε + err_n` with `err_n → 0` as `n → ∞`, in
-query complexity polynomial in `n` and `ε⁻¹`. -/
+private lemma abs_posDefTheta_sub_shiftedTheta_kerLattice_smooth_le {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℤ) {s t : ℝ} (hs : 0 < s) (ht : 0 ≤ t) :
+    let B := subspaceSplitMatrix (kerSubspace A) s t
+    |B.posDefTheta - ZLattice.shiftedTheta (kerLattice A) s 0| ≤
+      Real.exp (2 * (n : ℝ) * Real.exp (-s) / (1 - Real.exp (-s))) - 1 := by
+  intro B
+  have hB : B.PosDef := posDef_subspaceSplitMatrix (kerSubspace A) hs ht
+  have hsum_lat : Summable fun u : kerLattice A ↦
+      Real.exp (-s * ‖(u : EuclideanSpace ℝ (Fin n))‖ ^ 2) := by
+    simpa only [sub_zero] using ZLattice.summable_shiftedTheta (kerLattice A) hs 0
+  have hsum_B : Summable fun x : Fin n → ℤ ↦
+      Real.exp (-((fun i ↦ (x i : ℝ)) ⬝ᵥ (B *ᵥ fun i ↦ (x i : ℝ)))) :=
+    hB.summable_posDefTheta
+  let f : kerLattice A → (Fin n → ℤ) := fun u ↦
+    Classical.choose (mem_stdZLattice_iff.mp ((mem_kerLattice_iff A).mp u.2).1)
+  have hf_spec : ∀ u : kerLattice A, zVec (f u) = (u : EuclideanSpace ℝ (Fin n)) := fun u ↦
+    Classical.choose_spec (mem_stdZLattice_iff.mp ((mem_kerLattice_iff A).mp u.2).1)
+  have hf_inj : Function.Injective f := fun u v huv ↦ by
+    apply Subtype.ext
+    rw [← hf_spec u, ← hf_spec v, huv]
+  have hker_le_B : ZLattice.shiftedTheta (kerLattice A) s 0 ≤ B.posDefTheta := by
+    rw [shiftedTheta_kerLattice_eq, Matrix.posDefTheta_def]
+    refine hsum_lat.tsum_le_tsum_of_inj f hf_inj (fun _ _ ↦ (Real.exp_pos _).le) (fun u ↦ ?_)
+      hsum_B
+    refine Real.exp_le_exp.mpr ?_
+    rw [← quadForm_zVec, hf_spec u, quadForm_def,
+      toEuclideanLin_subspaceSplitMatrix_of_mem _ s t ((mem_kerLattice_iff A).mp u.2).2,
+      inner_smul_right, real_inner_self_eq_norm_sq, neg_mul]
+  have hs_pd : (s • (1 : Matrix (Fin n) (Fin n) ℝ)).PosDef := Matrix.PosDef.one.smul hs
+  have hB_le_s : B.posDefTheta ≤ Matrix.posDefTheta (s • (1 : Matrix (Fin n) (Fin n) ℝ)) := by
+    rw [Matrix.posDefTheta_def, Matrix.posDefTheta_def]
+    refine hsum_B.tsum_le_tsum (fun x ↦ Real.exp_le_exp.mpr ?_) hs_pd.summable_posDefTheta
+    have hle := quadForm_le_of_loewnerLE (loewnerLE_subspaceSplitMatrix (kerSubspace A) s ht)
+      (zVec x)
+    rw [quadForm_smul, quadForm_one] at hle
+    rw [← quadForm_zVec, ← quadForm_zVec, quadForm_smul, quadForm_one]
+    exact neg_le_neg hle
+  have h1_le : 1 ≤ ZLattice.shiftedTheta (kerLattice A) s 0 :=
+    ZLattice.one_le_shiftedTheta_zero (kerLattice A) hs
+  rw [abs_of_nonneg (sub_nonneg.mpr hker_le_B)]
+  linarith [posDefTheta_smul_one_le n hs]
+
+/-- **Section 2.2 / Example 5.2 Algorithmic Subspace Theta Approximation**: for fixed `δ > 0` and
+`γₙ = o(n^δ)` with `1 ≤ γₙ`, Algorithm 3.2 provides a uniform randomized decision tree `M` (for
+each `0 < ε ≤ 1` and sufficiently large `n`) that, for every `m × n` integer matrix `A` of full
+row rank `m < n` and `‖A‖ ≤ γₙ`, approximates `Θ_Λ(s)` on
+`B = subspaceSplitMatrix (kerSubspace A) s (e^s/5)` at `s = (1/2 + δ) ln n` within relative error
+`ε + errₙ` with `errₙ → 0` as `n → ∞`, in query complexity polynomial in `n` and `ε⁻¹`. -/
 theorem subspace_theta_fpras_asymptotic {δ : ℝ} (hδ : 0 < δ)
-    {m : ℕ → ℕ} (A : ∀ n : ℕ, Matrix (Fin (m n)) (Fin n) ℤ)
-    (h_rk : ∀ᶠ n in atTop, ((A n).map (Int.cast : ℤ → ℝ)).rank = m n)
-    (h_lt : ∀ᶠ n in atTop, m n < n)
     {γ : ℕ → ℝ} (hγ : ∀ᶠ n in atTop, 1 ≤ γ n)
-    (hA : ∀ᶠ n in atTop, ‖(A n).map (Int.cast : ℤ → ℝ)‖ ≤ γ n)
     (h_o : Asymptotics.IsLittleO atTop γ (fun n : ℕ ↦ (n : ℝ) ^ δ)) :
     ∃ (C : ℝ) (d : ℕ) (err : ℕ → ℝ),
       0 < C ∧
@@ -1217,64 +1261,153 @@ theorem subspace_theta_fpras_asymptotic {δ : ℝ} (hδ : 0 < δ)
       ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 →
         ∀ᶠ (n : ℕ) in atTop,
           let s := (1 / 2 + δ) * Real.log (n : ℝ)
-          let B := subspaceSplitMatrix (kerSubspace (A n)) s (Real.exp s / 5)
           ∃ M : PMF (QueryComplexity.DTree (EuclideanSpace ℝ (Fin n)) ℝ ℝ),
             (∀ T ∈ M.support, ∀ h : EuclideanSpace ℝ (Fin n) → ℝ,
               (T.cost h : ℝ) ≤ C * ((n : ℝ) + ε⁻¹ + 1) ^ d) ∧
-            (3 / 4 : ℝ≥0∞) ≤
-              M.toOuterMeasure
-                {T | |evalDirectThetaTree s ε B 0 T -
-                    ZLattice.shiftedTheta (kerLattice (A n)) s 0| ≤
-                  (ε + err n) * ZLattice.shiftedTheta (kerLattice (A n)) s 0} := by
+            ∀ (m : ℕ) (A : Matrix (Fin m) (Fin n) ℤ),
+              (A.map (Int.cast : ℤ → ℝ)).rank = m →
+              m < n →
+              ‖A.map (Int.cast : ℤ → ℝ)‖ ≤ γ n →
+              let B := subspaceSplitMatrix (kerSubspace A) s (Real.exp s / 5)
+              (3 / 4 : ℝ≥0∞) ≤
+                M.toOuterMeasure
+                  {T | |evalDirectThetaTree s ε B 0 T -
+                      ZLattice.shiftedTheta (kerLattice A) s 0| ≤
+                    (ε + err n) * ZLattice.shiftedTheta (kerLattice A) s 0} := by
   obtain ⟨C, d, hC, h33⟩ := theorem_3_3
   let sFn : ℕ → ℝ := fun n ↦ (1 / 2 + δ) * Real.log (n : ℝ)
-  let BFn : ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ := fun n ↦
-    subspaceSplitMatrix (kerSubspace (A n)) (sFn n) (Real.exp (sFn n) / 5)
-  let diffFn : ℕ → ℝ := fun n ↦
-    |(BFn n).posDefTheta - ZLattice.shiftedTheta (kerLattice (A n)) (sFn n) 0|
-  let err : ℕ → ℝ := fun n ↦ 2 * diffFn n
   have hs_atTop : Tendsto sFn atTop atTop :=
     tendsto_const_nhds.pos_mul_atTop (by linarith)
       (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
   have hev_s3 : ∀ᶠ (n : ℕ) in atTop, 3 ≤ sFn n := hs_atTop.eventually_ge_atTop 3
-  have hdiff_zero : Tendsto diffFn atTop (𝓝 0) := by
-    refine tendsto_abs_posDefTheta_sub_shiftedTheta_kerLattice_example52 hδ A h_rk h_lt hγ hA h_o
-      BFn ?_ ?_ ?_
-    · filter_upwards [hev_s3] with n hs3
-      exact posDef_subspaceSplitMatrix _ (by linarith)
-        (div_nonneg (Real.exp_pos _).le (by norm_num))
-    · exact Eventually.of_forall fun n v hv ↦
-        toEuclideanLin_subspaceSplitMatrix_of_mem _ _ _ hv
-    · exact Eventually.of_forall fun n v hv ↦
-        toEuclideanLin_subspaceSplitMatrix_of_mem_orthogonal _ _ _ hv
-  have herr_zero : Tendsto err atTop (𝓝 0) := by
-    simpa [err] using hdiff_zero.const_mul 2
-  refine ⟨C, d, err, hC, herr_zero, ?_⟩
-  intro ε hε₀ hε₁
-  filter_upwards [hev_s3] with n hs3
-  obtain ⟨M, hcost, hacc⟩ := h33 n ε hε₀ hε₁
-  have hrange : InDirectThetaRange (sFn n) (BFn n) :=
-    inDirectThetaRange_of_inSimpleDirectThetaRange
-      (inSimpleDirectThetaRange_subspaceSplitMatrix (kerSubspace (A n)) hs3)
-  refine ⟨M, fun T hT h ↦ (hcost T hT h).1, ?_⟩
-  have hprob := hacc (sFn n) (BFn n) 0 hrange
-  refine hprob.trans (PMF.toOuterMeasure_mono M fun T hT ↦ ?_)
-  have hT1 := hT.1
-  simp only [Set.mem_ofPred_eq, Matrix.posDefThetaChar_zero, Complex.ofReal_re] at hT1 ⊢
-  let θB := (BFn n).posDefTheta
-  let θΛ := ZLattice.shiftedTheta (kerLattice (A n)) (sFn n) 0
-  have hθΛ_ge1 : 1 ≤ θΛ := ZLattice.one_le_shiftedTheta_zero (kerLattice (A n)) (by linarith)
-  have hθB_le : θB ≤ θΛ + diffFn n := by
-    have : θB - θΛ ≤ |θB - θΛ| := le_abs_self _
-    dsimp [diffFn, θB, θΛ] at this ⊢
-    linarith
-  have htri : |evalDirectThetaTree (sFn n) ε (BFn n) 0 T - θΛ| ≤
-      |evalDirectThetaTree (sFn n) ε (BFn n) 0 T - θB| + diffFn n := by
-    simpa [diffFn, θB, θΛ] using
-      abs_add_le (evalDirectThetaTree (sFn n) ε (BFn n) 0 T - θB) (θB - θΛ)
-  have herr_nn : 0 ≤ diffFn n := abs_nonneg _
-  dsimp [err]
-  nlinarith
+  by_cases hδ_le : δ ≤ 1 / 2
+  · let diffBound : ℕ → ℝ := fun n ↦
+      Real.exp (-(n : ℝ) ^ (1 / 2 + δ) / (5 * γ n ^ 2) +
+        2 * (n : ℝ) ^ (1 / 2 - δ) / (1 - (n : ℝ) ^ (-(1 / 2 + δ))))
+    let err : ℕ → ℝ := fun n ↦ 2 * diffBound n
+    have hdiff_zero : Tendsto diffBound atTop (𝓝 0) :=
+      tendsto_example52_bound_atTop hδ hδ_le hγ h_o
+    have herr_zero : Tendsto err atTop (𝓝 0) := by
+      simpa [err] using hdiff_zero.const_mul 2
+    refine ⟨C, d, err, hC, herr_zero, ?_⟩
+    intro ε hε₀ hε₁
+    filter_upwards [hev_s3, eventually_ge_atTop 2, hγ] with n hs3 hn2 hγn
+    obtain ⟨M, hcost, hacc⟩ := h33 n ε hε₀ hε₁
+    refine ⟨M, fun T hT h ↦ (hcost T hT h).1, ?_⟩
+    intro m A h_rk h_lt hA
+    let B : Matrix (Fin n) (Fin n) ℝ :=
+      subspaceSplitMatrix (kerSubspace A) (sFn n) (Real.exp (sFn n) / 5)
+    have hrange : InDirectThetaRange (sFn n) B :=
+      inDirectThetaRange_of_inSimpleDirectThetaRange
+        (inSimpleDirectThetaRange_subspaceSplitMatrix (kerSubspace A) hs3)
+    have hprob := hacc (sFn n) B 0 hrange
+    have hdiff_le :
+        |B.posDefTheta - ZLattice.shiftedTheta (kerLattice A) (sFn n) 0| ≤ diffBound n :=
+      abs_posDefTheta_sub_shiftedTheta_kerLattice_example52_le hn2 A h_rk h_lt hγn hδ hA
+        (posDef_subspaceSplitMatrix _ (by linarith)
+          (div_nonneg (Real.exp_pos _).le (by norm_num)))
+        (fun v hv ↦ toEuclideanLin_subspaceSplitMatrix_of_mem _ _ _ hv)
+        (fun v hv ↦ toEuclideanLin_subspaceSplitMatrix_of_mem_orthogonal _ _ _ hv)
+    refine hprob.trans (PMF.toOuterMeasure_mono M fun T hT ↦ ?_)
+    have hT1 := hT.1
+    simp only [Set.mem_ofPred_eq, Matrix.posDefThetaChar_zero, Complex.ofReal_re] at hT1 ⊢
+    let θB := B.posDefTheta
+    let θΛ := ZLattice.shiftedTheta (kerLattice A) (sFn n) 0
+    have hθΛ_ge1 : 1 ≤ θΛ := ZLattice.one_le_shiftedTheta_zero (kerLattice A) (by linarith)
+    have hθB_le : θB ≤ θΛ + diffBound n := by
+      have : θB - θΛ ≤ |θB - θΛ| := le_abs_self _
+      dsimp [θB, θΛ] at this ⊢
+      linarith
+    have htri : |evalDirectThetaTree (sFn n) ε B 0 T - θΛ| ≤
+        |evalDirectThetaTree (sFn n) ε B 0 T - θB| + diffBound n := by
+      have h1 : |evalDirectThetaTree (sFn n) ε B 0 T - θΛ| ≤
+          |evalDirectThetaTree (sFn n) ε B 0 T - θB| + |θB - θΛ| := by
+        simpa [θB, θΛ] using
+          abs_add_le (evalDirectThetaTree (sFn n) ε B 0 T - θB) (θB - θΛ)
+      exact h1.trans (add_le_add le_rfl hdiff_le)
+    have herr_nn : 0 ≤ diffBound n := (Real.exp_pos _).le
+    dsimp [err]
+    nlinarith
+  · have hδ_gt : 1 / 2 < δ := lt_of_not_ge hδ_le
+    let diffBound : ℕ → ℝ := fun n ↦
+      Real.exp (2 * (n : ℝ) ^ (1 / 2 - δ) / (1 - (n : ℝ) ^ (-(1 / 2 + δ)))) - 1
+    let err : ℕ → ℝ := fun n ↦ 2 * diffBound n
+    have hpow_neg : Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (1 / 2 - δ)) atTop (𝓝 0) := by
+      have h_eq : (fun n : ℕ ↦ (n : ℝ) ^ (1 / 2 - δ)) = fun n : ℕ ↦ (n : ℝ) ^ (-(δ - 1 / 2)) := by
+        ext n; ring_nf
+      rw [h_eq]
+      exact (tendsto_rpow_neg_atTop (by linarith)).comp tendsto_natCast_atTop_atTop
+    have hneg_rpow : Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (-(1 / 2 + δ))) atTop (𝓝 0) :=
+      (tendsto_rpow_neg_atTop (by linarith : 0 < 1 / 2 + δ)).comp tendsto_natCast_atTop_atTop
+    have harg : Tendsto (fun n : ℕ ↦
+        2 * (n : ℝ) ^ (1 / 2 - δ) / (1 - (n : ℝ) ^ (-(1 / 2 + δ)))) atTop (𝓝 0) := by
+      simpa [div_eq_mul_inv] using
+        (hpow_neg.const_mul 2).mul ((hneg_rpow.const_sub 1).inv₀ (by norm_num))
+    have hdiff_zero : Tendsto diffBound atTop (𝓝 0) := by
+      simpa [diffBound] using ((Real.continuous_exp.tendsto 0).comp harg).sub_const 1
+    have herr_zero : Tendsto err atTop (𝓝 0) := by
+      simpa [err] using hdiff_zero.const_mul 2
+    refine ⟨C, d, err, hC, herr_zero, ?_⟩
+    intro ε hε₀ hε₁
+    filter_upwards [hev_s3, eventually_ge_atTop 2] with n hs3 hn2
+    obtain ⟨M, hcost, hacc⟩ := h33 n ε hε₀ hε₁
+    refine ⟨M, fun T hT h ↦ (hcost T hT h).1, ?_⟩
+    intro m A _h_rk _h_lt _hA
+    let B : Matrix (Fin n) (Fin n) ℝ :=
+      subspaceSplitMatrix (kerSubspace A) (sFn n) (Real.exp (sFn n) / 5)
+    have hrange : InDirectThetaRange (sFn n) B :=
+      inDirectThetaRange_of_inSimpleDirectThetaRange
+        (inSimpleDirectThetaRange_subspaceSplitMatrix (kerSubspace A) hs3)
+    have hprob := hacc (sFn n) B 0 hrange
+    have hn1 : 1 ≤ n := le_trans (by decide) hn2
+    have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn1
+    have hs_exp_eq : 2 * (n : ℝ) * Real.exp (-(sFn n)) / (1 - Real.exp (-(sFn n))) =
+        2 * (n : ℝ) ^ (1 / 2 - δ) / (1 - (n : ℝ) ^ (-(1 / 2 + δ))) := by
+      have hexp : Real.exp (-(sFn n)) = (n : ℝ) ^ (-(1 / 2 + δ)) := by
+        dsimp [sFn]
+        rw [Real.rpow_def_of_pos hn_pos]
+        congr 1
+        ring
+      have hmul : (n : ℝ) * (n : ℝ) ^ (-(1 / 2 + δ)) = (n : ℝ) ^ (1 / 2 - δ) := by
+        conv_lhs => arg 1; rw [← Real.rpow_one (n : ℝ)]
+        rw [← Real.rpow_add hn_pos]
+        congr 1
+        ring
+      rw [hexp, mul_assoc, hmul]
+    have hdiff_le :
+        |B.posDefTheta - ZLattice.shiftedTheta (kerLattice A) (sFn n) 0| ≤ diffBound n := by
+      have hsm := abs_posDefTheta_sub_shiftedTheta_kerLattice_smooth_le A (s := sFn n)
+        (t := Real.exp (sFn n) / 5) (by linarith) (div_nonneg (Real.exp_pos _).le (by norm_num))
+      simpa [B, diffBound, hs_exp_eq] using hsm
+    refine hprob.trans (PMF.toOuterMeasure_mono M fun T hT ↦ ?_)
+    have hT1 := hT.1
+    simp only [Set.mem_ofPred_eq, Matrix.posDefThetaChar_zero, Complex.ofReal_re] at hT1 ⊢
+    let θB := B.posDefTheta
+    let θΛ := ZLattice.shiftedTheta (kerLattice A) (sFn n) 0
+    have hθΛ_ge1 : 1 ≤ θΛ := ZLattice.one_le_shiftedTheta_zero (kerLattice A) (by linarith)
+    have hθB_le : θB ≤ θΛ + diffBound n := by
+      have : θB - θΛ ≤ |θB - θΛ| := le_abs_self _
+      dsimp [θB, θΛ] at this ⊢
+      linarith
+    have htri : |evalDirectThetaTree (sFn n) ε B 0 T - θΛ| ≤
+        |evalDirectThetaTree (sFn n) ε B 0 T - θB| + diffBound n := by
+      have h1 : |evalDirectThetaTree (sFn n) ε B 0 T - θΛ| ≤
+          |evalDirectThetaTree (sFn n) ε B 0 T - θB| + |θB - θΛ| := by
+        simpa [θB, θΛ] using
+          abs_add_le (evalDirectThetaTree (sFn n) ε B 0 T - θB) (θB - θΛ)
+      exact h1.trans (add_le_add le_rfl hdiff_le)
+    have herr_nn : 0 ≤ diffBound n := by
+      have harg_nn : 0 ≤ 2 * (n : ℝ) ^ (1 / 2 - δ) / (1 - (n : ℝ) ^ (-(1 / 2 + δ))) := by
+        have hp1 : 0 ≤ (n : ℝ) ^ (1 / 2 - δ) := Real.rpow_nonneg hn_pos.le _
+        have hp2 : (n : ℝ) ^ (-(1 / 2 + δ)) ≤ 1 :=
+          Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast hn1) (by linarith)
+        have hlt1 : (n : ℝ) ^ (-(1 / 2 + δ)) < 1 :=
+          Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast hn2) (by linarith)
+        exact div_nonneg (by positivity) (sub_pos.mpr hlt1).le
+      dsimp [diffBound]
+      linarith [Real.one_le_exp harg_nn]
+    dsimp [err]
+    nlinarith
 
 end
 

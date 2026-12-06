@@ -35,7 +35,7 @@ Standard-Lean-axiom counterexamples for intermediate formula discrepancies in
 * Section 4.1 (`Triangles_Final.tex:801, 830`): `printed_threeDir_jointDensity_neg`,
   `printed_threeDir_case2_weight_ne`.
 * Section 4.2 (`Triangles_Final.tex:870`): `printed_equiDir_marginal_ne`.
-* Section 5 (`\eqref{eq:Functionfk}`, `Triangles_Final.tex:991-996`): `printedMilesIntegrand`,
+* Section 5 (Eq. (17), `Triangles_Final.tex:991-996`): `printedMilesIntegrand`,
   `printedMilesIntegrand_def`, `printed_milesIntegrand_k3_ne`.
 * Section 1 (`Triangles_Final.tex:367-372`): `fourDirMeasure`, `fourDirMeasure_def`,
   `fourDirMeasure_apply`, `isProbabilityMeasure_fourDirMeasure`, `nonDegenerate_fourDirMeasure`,
@@ -103,9 +103,9 @@ theorem isotropic_reversed_limits_ne :
       ← isotropicDoubleIntegral_def, isotropic_outer_integral_eval]
   exact ⟨heval, by rw [heval, miles_triangleProb_uniform]; nlinarith [Real.pi_lt_d2, Real.pi_pos]⟩
 
-/-! ### Erratum 3: Misprinted third edge length `\eqref{eq:z3}` (`Triangles_Final.tex:696`) -/
+/-! ### Erratum 3: Misprinted third edge length Eq. (9) (`Triangles_Final.tex:696`) -/
 
-/-- Misprinted third edge length in `\eqref{eq:z3}` (`Triangles_Final.tex:696`), with
+/-- Misprinted third edge length in Eq. (9) (`Triangles_Final.tex:696`), with
 `sideLength₂ z₁ ϕ₁ ϕ₂ * cos ϕ₁` in place of `z₁ * cos ϕ₁`. -/
 @[expose] def printedSideLength₃ (z₁ ϕ₁ ϕ₂ : ℝ) : ℝ :=
   sideLength₂ z₁ ϕ₁ ϕ₂ * Real.cos ϕ₁ - z₁ * (Real.sin ϕ₁ / Real.sin ϕ₂) * Real.cos ϕ₂
@@ -180,9 +180,9 @@ theorem printed_equiDir_marginal_ne :
   field_simp [(Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 3)).ne'] at heq
   nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
 
-/-! ### Erratum 6: Misprinted integrand `\eqref{eq:Functionfk}` (`Triangles_Final.tex:991-996`) -/
+/-! ### Erratum 6: Misprinted integrand Eq. (17) (`Triangles_Final.tex:991-996`) -/
 
-/-- Misprinted unscaled integrand from `\eqref{eq:Functionfk}` (`Triangles_Final.tex:991-996`). -/
+/-- Misprinted unscaled integrand from Eq. (17) (`Triangles_Final.tex:991-996`). -/
 @[expose] def printedMilesIntegrand (p : ℝ × ℝ × ℝ) : ℝ :=
   if p.1 < Real.pi - p.2.1 ∧ p.2.1 < p.2.2 then
     (Real.sin (p.1 - p.2.1) * Real.sin p.2.1 * Real.sin p.2.2 * Real.sin (p.2.1 - p.2.2)) /
@@ -228,7 +228,7 @@ private lemma printedMilesIntegrand_idx {i j r : ℕ} (hi : i < 3) (hj : j < 3) 
       gcongr; exact_mod_cast (by omega : r ≤ 2)
     rw [ite_eq_right_iff.mpr fun h ↦ by linarith [h.2], ite_eq_right_iff.mpr fun h ↦ by omega]
 
-/-- At `k = 3`, integrating `printedMilesIntegrand` (`\eqref{eq:Functionfk}`,
+/-- At `k = 3`, integrating `printedMilesIntegrand` (Eq. (17),
 `Triangles_Final.tex:991-996`) against `(G_3 ⊗ G_3 ⊗ G_3)` yields `√3 / 6`, differing from
 `triangleProb (equiDirMeasure 3) = 2 / 9`. -/
 theorem printed_milesIntegrand_k3_ne :
@@ -338,6 +338,18 @@ lemma fourDirMeasure_apply (p q r : ℝ) (s : Set ℝ) :
         ENNReal.ofReal (1 - p - q - r) * Measure.dirac (3 * Real.pi / 4) s := by
   simp [fourDirMeasure_def, add_apply, smul_apply, smul_eq_mul]
 
+instance instIsFiniteMeasureFourDirMeasure (p q r : ℝ) :
+    IsFiniteMeasure (fourDirMeasure p q r) := by
+  refine ⟨?_⟩
+  rw [fourDirMeasure_apply]
+  simp only [Measure.dirac_apply' _ MeasurableSet.univ, mem_univ, indicator_of_mem, Pi.one_apply,
+    mul_one]
+  exact ENNReal.add_lt_top.mpr
+    ⟨ENNReal.add_lt_top.mpr
+      ⟨ENNReal.add_lt_top.mpr ⟨ENNReal.ofReal_lt_top, ENNReal.ofReal_lt_top⟩,
+        ENNReal.ofReal_lt_top⟩,
+      ENNReal.ofReal_lt_top⟩
+
 /-- `fourDirMeasure p q r` is a probability measure when `0 < p`, `0 < q`, `0 < r`, and
 `p + q + r < 1`. -/
 theorem isProbabilityMeasure_fourDirMeasure {p q r : ℝ} (hp : 0 < p) (hq : 0 < q) (hr : 0 < r)
@@ -382,7 +394,11 @@ theorem fourDirMeasure_one_fourth_eq_equiDir :
 `triangleProb (fourDirMeasure (1 / 4) (1 / 4) (1 / 4)) = 4 * (5 * √2 - 7)`. -/
 theorem triangleProb_fourDir_one_fourth :
     triangleProb (fourDirMeasure (1 / 4) (1 / 4) (1 / 4)) = 4 * (5 * Real.sqrt 2 - 7) := by
-  rw [fourDirMeasure_one_fourth_eq_equiDir, triangleProb_equiDir_four]
+  have hfeq : triangleProb (fourDirMeasure (1 / 4) (1 / 4) (1 / 4)) =
+      triangleProb (equiDirMeasure 4) := by
+    congr 1
+    exact fourDirMeasure_one_fourth_eq_equiDir
+  rw [hfeq, triangleProb_equiDir_four]
 
 /-- Printed four-direction triangle probability formula from `Triangles_Final.tex:369-371`. -/
 @[expose] def printedFourDirFormula (p q r : ℝ) : ℝ :=
@@ -568,7 +584,10 @@ theorem printedFourDirFormula_ne :
     let F : ℝ → ℝ → ℝ → ℝ := fun ϕ₀ ϕ₁ ϕ₂ ↦ if ϕ₀ < ϕ₁ then
       (4 / jointIntersectionIntensity μ) * Real.sin (ϕ₁ - ϕ₀) * Real.sin (ϕ₁ - ϕ₂) /
         unitTriangleWeightedPerimeter μ ϕ₀ ϕ₁ ϕ₂ else 0
-    rw [triangleProb_def]
+    rw [triangleProb_eq_integral
+        (nonDegenerate_fourDirMeasure (p := 1 / 8) (q := 1 / 4) (r := 1 / 4)
+          (by norm_num) (by norm_num) (by norm_num) (by norm_num)),
+      triangleProbIntegral_def]
     change (19 / 90 : ℝ) < ∫ ϕ₀ in Ico 0 Real.pi, ∫ ϕ₁ in Ico 0 Real.pi,
       ∫ ϕ₂ in Ioo (ϕ₁ - Real.pi) ϕ₀, F ϕ₀ ϕ₁ ϕ₂ ∂(periodicDirectionalMeasure μ) ∂μ ∂μ
     rw [hsi]; simp_rw [hsi]; dsimp only [μ]

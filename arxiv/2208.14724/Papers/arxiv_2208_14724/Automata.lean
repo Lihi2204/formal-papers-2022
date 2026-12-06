@@ -90,16 +90,16 @@ theorem transWord_cons (M : CatAutomaton C A I Q F) (a : A) (v : List A) :
 
 theorem transWord_singleton (M : CatAutomaton C A I Q F) (a : A) :
     M.transWord [a] = M.trans a := by
-  simp
+  rw [M.transWord_cons, M.transWord_nil, Category.comp_id]
 
 /-- `transWord` is a monoid homomorphism from `(List A, ++, [])` into diagrammatic composition on
 `Q ⟶ Q` (`main.tex:806-807`). -/
 theorem transWord_append (M : CatAutomaton C A I Q F) (u v : List A) :
     M.transWord (u ++ v) = M.transWord u ≫ M.transWord v := by
   induction u with
-  | nil => simp
+  | nil => simp [M.transWord_nil]
   | cons a u ih =>
-    simp [ih, Category.assoc]
+    simp [ih, M.transWord_cons, Category.assoc]
 
 /-- The weight morphism `f ∘ δ(w) ∘ i : I ⟶ F` associated with a word `w` (`main.tex:809-813`). -/
 def weight (M : CatAutomaton C A I Q F) (w : List A) : I ⟶ F :=
@@ -579,17 +579,31 @@ noncomputable def derivativeAutomaton (S : ExpressiveSupport M A) (E : ProperExp
   trans a E' := derivChar S a E'
   finalMor E' := ProperExpr.null E'
 
+@[simp]
+theorem derivativeAutomaton_initMor (S : ExpressiveSupport M A) (E : ProperExpr M A) :
+    kleisliEval (derivativeAutomaton S E).initMor PUnit.unit = pure E := by rfl
+
+@[simp]
+theorem derivativeAutomaton_trans (S : ExpressiveSupport M A) (E : ProperExpr M A) (a : A)
+    (E' : ProperExpr M A) :
+    kleisliEval ((derivativeAutomaton S E).trans a) E' = derivChar S a E' := by rfl
+
+@[simp]
+theorem derivativeAutomaton_finalMor (S : ExpressiveSupport M A) (E : ProperExpr M A)
+    (E' : ProperExpr M A) :
+    kleisliEval (derivativeAutomaton S E).finalMor E' = ProperExpr.null E' := by rfl
+
 /-- Word transitions in `derivativeAutomaton S E` coincide with iterated word derivatives
 `derivWord S w` (`main.tex:838-840`). -/
 theorem derivativeAutomaton_transWord (S : ExpressiveSupport M A) (E : ProperExpr M A)
-    (w : List A) (E' : ProperExpr M A) :
-    kleisliEval ((derivativeAutomaton S E).transWord w) E' = derivWord S w E' := by
-  induction w generalizing E' with
+    (w : List A) (E₀ : ProperExpr M A) :
+    kleisliEval ((derivativeAutomaton S E).transWord w) E₀ = derivWord S w E₀ := by
+  induction w generalizing E₀ with
   | nil =>
-    rw [CatAutomaton.transWord_nil, kleisliEval_id, derivWord_nil]
+    rw [CatAutomaton.transWord_nil, kleisliEval_id, derivWord_nil S E₀]
   | cons a v ih =>
     rw [CatAutomaton.transWord_cons, kleisliEval_comp, derivWord_cons]
-    change derivChar S a E' >>= kleisliEval ((derivativeAutomaton S E).transWord v) = _
+    change derivChar S a E₀ >>= kleisliEval ((derivativeAutomaton S E).transWord v) = _
     congr 1; funext F; exact ih F
 
 /-- Soundness of the derivative automaton construction (`main.tex:838-840`): for every word

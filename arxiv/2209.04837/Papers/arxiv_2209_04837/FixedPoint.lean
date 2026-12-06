@@ -840,17 +840,17 @@ theorem sdatalogR_to_foLFP {L : Language.{u, v}} {free : ℕ}
     ∃ φ : LFP.Formula L [] (Fin free),
       ∀ (M : Type w) [L.Structure M] (a : Fin free → M),
         φ.Realize Operator.RelEnv.empty a ↔ F.Realize a := by
-  have hrelMid : ∀ {k} (r : F.L_mid.Relations k),
+  have hrelMid : ∀ {k} (r : F.midLang.Relations k),
       Operator.Definable (L := L) LFP.policy
         (fun p : LStructPack.{u, v, w} L => p.carrier)
         (fun _ => LFP.interpretation) (fun _ => Operator.RelEnv.empty)
         (fun p (v : Fin k → p.carrier) =>
-          @Structure.RelMap F.L_mid p.carrier
+          @Structure.RelMap F.midLang p.carrier
             (@StratifiedProg.eval _ _ F.prefixProg p.carrier p.struct) k r v) :=
     fun r => stratifiedProg_rels_definable.{u, v, w} F.prefixProg r
-  have hfunMid : ∀ (p : LStructPack.{u, v, w} L) {n} (f : F.L_mid.Functions n)
+  have hfunMid : ∀ (p : LStructPack.{u, v, w} L) {n} (f : F.midLang.Functions n)
       (xs : Fin n → p.carrier),
-      @Structure.funMap F.L_mid p.carrier
+      @Structure.funMap F.midLang p.carrier
         (@StratifiedProg.eval _ _ F.prefixProg p.carrier p.struct) n f xs =
         @Structure.funMap L p.carrier p.struct n (F.prefixProg.castFun n f) xs :=
     fun p _ f xs => F.prefixProg.castFun_eval p.carrier (inst := p.struct) f xs

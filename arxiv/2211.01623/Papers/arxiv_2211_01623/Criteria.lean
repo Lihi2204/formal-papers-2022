@@ -67,25 +67,25 @@ Corresponds to `main.tex` (Section 1 and Section 2):
 - Hahn--Banach characterization for convex-cyclicity (Section 1): `hahnBanach_convexCyclic`,
   `not_bddAbove_range_iff_forall_exists_gt`.
 - Convex-transitive criterion theorem (Section 2): `convexTransitive_criterion`.
-- Lemma  (high-degree convex polynomial approximation):
+- Lemma 2.2 (high-degree convex polynomial approximation, `main.tex:417-423`):
   `exists_convexPolynomial_deg_gt_norm_sub_lt` (sharp form), together with
   `not_exists_convexPolynomial_forall_norm_sub_lt` and
   `not_exists_convexPolynomial_deg_gt_forall_norm_sub_lt`.
-- Shifted convex polynomial approximation (proof of Theorem , citing
+- Shifted convex polynomial approximation (proof of Theorem 2.3, citing
   `[Feldman, Cor. 2.2]`): `exists_convexPolynomial_shifted_norm_sub_lt`.
 - Density of convex-cyclic vectors and equivalence of convex-transitivity with convex-cyclicity
-  when $\sigma_p(T^*) = \emptyset$ (Section 1 and proof of Theorem , citing
+  when $\sigma_p(T^*) = \emptyset$ (Section 1 and proofs of Theorem 2.1 and Theorem 2.3, citing
   `[Re, Thm. 3.5 & Thm. 3.9]`): `dense_convexCyclicVectors_of_empty_dual_pointSpectrum`,
   `isConvexTransitive_iff_isConvexCyclic_of_empty_dual_pointSpectrum`.
-- Aperiodic compact escape (proof of Theorem , citing `[Chen2, Lem. 2.1]`):
+- Aperiodic compact escape (proof of Theorem 2.3, citing `[Chen2, Lem. 2.1]`):
   `aperiodic_compact_disjoint_pow`.
 
 ## Formalization Notes
 
-- **Quantifier order in Lemma  (`main.tex`, lines 417--423)**: The statement of
-  Lemma  places "for every $x \in X$" after "Then there is a convex polynomial
+- **Quantifier order in Lemma 2.2 (`main.tex:417-423`)**: The statement of
+  Lemma 2.2 places "for every $x \in X$" after "Then there is a convex polynomial
   $P_k(t) := a_0 + a_1 t + \cdots + a_k t^k$, $a_k > 0$ such that $k > N_0$ and
-  $\Vert P_k(T)(x_0) - x \Vert < \varepsilon$", whereas the proof (`main.tex`, lines 431--443)
+  $\Vert P_k(T)(x_0) - x \Vert < \varepsilon$", whereas the proof (`main.tex:431-443`)
   fixes $x \in X$ first and chooses $Q_m$ (and hence $P_k$) depending on $x$. Under the literal
   quantifier order ($\exists P_k,\, \forall x$), the statement fails on every nontrivial complex
   normed space for every $\varepsilon > 0$ (disproved in
@@ -101,7 +101,7 @@ Corresponds to `main.tex` (Section 1 and Section 2):
   measure structure and does not require a group law or right invariance.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_01623
 

@@ -18,8 +18,8 @@ public import Papers.arxiv_2202_09546.WeightedGraphSobolev
 This module formalizes the second multi-component Bogomol'nyi-Prasad-Sommerfeld (BPS) vortex
 system on connected finite weighted graphs, its upper-triangular Cholesky variational
 reformulation, unconstrained and constrained existence and uniqueness theory, and an explicit
-benchmark witness on $K_3$ under standard Lean axioms (`arXiv:2202.09546v1`, Section 2 and
-Section 4).
+benchmark witness on $K_3$ under standard Lean axioms (`arXiv:2202.09546v2`, `BPSairxiv.tex`,
+Section 2 and Section 4).
 
 ## Main declarations
 
@@ -59,26 +59,33 @@ Section 4).
 
 ## Source correspondence
 
-* Second BPS system (, Eq. (2.3)) and Theorem 2.2:
-  `secondCouplingMatrix`, `IsSecondBPSSolution`, `existsUnique_secondBPSSolution_iff`.
-* Section 4 background splitting (--), Cholesky factorization
-  $\hat{A} = T^T T$, Cholesky system, and functional $J$: `secondBackground`,
-  `IsSecondTransformedSolution`, `secondFVector`,
-  `secondCholeskyAlpha`, `secondCholeskyDiag`, `secondCholeskyMatrix`, `secondLMatrix`,
-  `IsSecondCholeskySolution`, `secondEnergyFunctional`.
-* Section 4 explicit inverse, Lemma 4.1, Lemma 4.2,
-  and Lemma 4.3: `secondCouplingMatrixInv`, `secondIntegralConst`,
-  `graphIntegral_exp_of_isSecondBPSSolution`, `secondBPS_bound_of_exists_solution`,
-  `exists_secondTransformedSolution_of_bound`, `exists_secondBPSSolution_of_bound`,
-  `secondBPSSolution_unique`.
-* Section 4 constrained minimization: `secondConstraintFunctional`, `secondConstraintSet`,
-  `IsSecondLagrangeCriticalPoint`, `secondLagrangeMultipliers_eq_zero`,
-  `isSecondCholeskySolution_of_lagrangeMultipliers`, `meanValue_of_mem_secondConstraintSet`,
-  `exists_constrainedMinimizer_secondEnergyFunctional`.
+* Section 2 second BPS system (Eqs. (4)–(5), `BPSairxiv.tex:122–129`) and Theorem 2.2
+  (`BPSairxiv.tex:136–143`): `secondCouplingMatrix`, `IsSecondBPSSolution`,
+  `existsUnique_secondBPSSolution_iff`.
+* Section 4 background splitting (Eqs. (34)–(37), `BPSairxiv.tex:388–401`), Cholesky factorization
+  $H = S^T S$ (Eq. (40), `BPSairxiv.tex:410–428`), Cholesky system (Eqs. (41)–(42),
+  `BPSairxiv.tex:431–437`), and functional $J$ (Eq. (43), `BPSairxiv.tex:440–441`):
+  `secondBackground`, `IsSecondTransformedSolution`, `secondFVector`, `secondCholeskyAlpha`,
+  `secondCholeskyDiag`, `secondCholeskyMatrix`, `secondLMatrix`, `IsSecondCholeskySolution`,
+  `secondEnergyFunctional`.
+* Section 4 explicit inverse (Eq. (49), `BPSairxiv.tex:468–475`), Lemma 4.1
+  (`BPSairxiv.tex:445–450`), and Lemma 4.2 (`BPSairxiv.tex:490–494`):
+  `secondCouplingMatrixInv`, `secondIntegralConst`, `graphIntegral_exp_of_isSecondBPSSolution`,
+  `secondBPS_bound_of_exists_solution`, `exists_secondTransformedSolution_of_bound`,
+  `exists_secondBPSSolution_of_bound`, `secondBPSSolution_unique`.
+* Section 4 constrained minimization (Eqs. (65)–(82), `BPSairxiv.tex:567–653`):
+  `secondConstraintFunctional`, `secondConstraintSet`, `IsSecondLagrangeCriticalPoint`,
+  `secondLagrangeMultipliers_eq_zero`, `isSecondCholeskySolution_of_lagrangeMultipliers`,
+  `meanValue_of_mem_secondConstraintSet`, `exists_constrainedMinimizer_secondEnergyFunctional`.
 
 ## Formalization Notes
 
-None.
+* The hypotheses `he : e ≠ 0` and `hg : g ≠ 0` are made explicit in Theorem 2.2, Lemmas 4.1–4.2,
+  and Section 4 results: they are implicitly required in `BPSairxiv.tex` by $(g/e)^2$ in
+  Theorem 2.2 (`BPSairxiv.tex:138`), positive definiteness of $H$ (`BPSairxiv.tex:409`), the
+  explicit inverse $H^{-1}$ (`BPSairxiv.tex:469`), and $1/g^2, 1/e^2$ (`BPSairxiv.tex:483`).
+* The parameter $\theta$ in Eq. (4) and Theorem 2.2 (`BPSairxiv.tex:123, 129, 138`) is
+  formalized under the identifier `v`.
 -/
 
 public section

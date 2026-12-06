@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2202_10962.Defs
 
+import Mathlib.Tactic.Linter.Lint
+
 /-!
 # Good-Cut Parameter Region, Closed-Form Interval Bounds, and Cut-Score Thresholds
 
@@ -49,12 +51,10 @@ Winkler, *Adaptive Cut Selection in Mixed-Integer Linear Programming*
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2202.10962v3`): `\label{lem:goodcut_lambdas}`
-  (`lines 312–326`), `\label{lem:maxa}` (`lines 340–349`), `\label{lem:interval_bounds}`
-  (`lines 351–357`), `\label{lem:maxa_single_point_region}` (`lines 359–365`),
-  `\label{lem:continuous}` (`lines 374–383`), `\label{lem:unique_maxa}` (`lines 387–393`),
-  `\label{lem:interval_construction}` (`lines 395–415`), `\label{sec:appendix_mathematica}`
-  (`lines 928–954`).
+- `main.tex` (`arXiv:2202.10962v3`): Lemma A.5 (`lines 799–813`, Equations (34)–(35)),
+  Lemma A.6 (`lines 827–836`), Lemma A.7 (`lines 838–844`), Lemma A.8 (`lines 846–852`),
+  Lemma A.9 (`lines 861–870`), Lemma A.10 (`lines 874–880`), Lemma A.11 (`lines 882–902`,
+  Equation (37)), and Appendix B (`lines 1001–1030`).
 -/
 
 public section
@@ -683,6 +683,7 @@ end PerturbedIntervals
 section CrossoverRanking
 
 /-- Weight threshold `λ` at which `intSupCut` and `objParalCut` achieve equal `simpleCutScore`. -/
+@[nolint defsWithUnderscore]
 noncomputable def crossoverLambda (a d : ℝ) : ℝ :=
   (objectiveParallelism (objParalCut 0) (mipObj a d) -
     objectiveParallelism (intSupCut 0) (mipObj a d)) /

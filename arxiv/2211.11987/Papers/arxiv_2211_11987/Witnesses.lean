@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrè van Renssen, Yuan Sha, Yucheng Sun,
    Sampson Wong, "The Tight Spanning Ratio of the Rectangle Delaunay Triangulation",
-   arXiv:2211.11987, https://arxiv.org/abs/2211.11987. Original paper copyright (c) 2022 the
+   arXiv:2211.11987v1, https://arxiv.org/abs/2211.11987. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,24 +16,24 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Intended-Domain Witnesses and Case-1 Counterexamples for Lemma 9
+# Intended-Domain Witnesses and Counterexamples for Lemma 5
 
 This module provides:
 
 1. **Intended-domain joint non-vacuity witnesses** showing that the standing hypotheses of the
-   paper's definitions, crossing-sequence sweep, Theorem 10 (`upperBound1`), and the tight
+   paper's definitions, crossing-sequence sweep, Theorem 1 (`upperBound1`), and the tight
    spanning ratio bound (`spanningRatio_rectDelaunayGraph_le`) are jointly inhabited on
    non-degenerate 4-point planar configurations, for both square (`A = 1`,
    `witnessSquare_nonvacuous`) and non-square (`A = 2`, `witnessRect2_nonvacuous`) reference
    rectangles.
-2. **Public Case-1 counterexample theorems** on standard Lean axioms documenting two literal
-   statement discrepancies in Lemma 9 (`\label{lem:NEDown}`, `main.tex:380-387`):
+2. **Public counterexample theorems** on standard Lean axioms documenting two literal
+   statement discrepancies in Lemma 5 (`main.tex:380-387`, `arXiv:2211.11987v1`):
    * `lem_NEDown_literal_high_counterexample`: refutes the literal fixed-`y_c` inequality
      `L(x - x_{h_j}) ≥ y_c - y` (`main.tex:384`), repaired using running `y_{h_j}` in
      `CrossingSequence.neDown_high`.
    * `lem_NEDown_low_terminal_counterexample`: refutes the literal index range `j ∈ {i+1, …, k}`
-     for `l_j` under the convention `l_k = l_{k-1}` (`main.tex:111, 385`), repaired by
-     terminating the low path at `v` via `CrossingSequence.lowVert` in
+     for `l_j` under the `arXiv:2211.11987v1` convention `l_k = l_{k-1}` (`main.tex:111, 385`),
+     repaired by terminating the low path at `v` via `CrossingSequence.lowVert` in
      `CrossingSequence.neDown_low`.
 -/
 
@@ -134,9 +134,9 @@ private theorem inGeneralPosition_four {L x₁ y₁ x₂ y₂ x₃ y₃ x₄ y�
 private theorem pt_ne_of_x_ne {p q : Point2D} (h : p 0 ≠ q 0) : p ≠ q :=
   fun eq ↦ h (congrArg (fun r : Point2D ↦ r 0) eq)
 
-/-! ### Case-1 Counterexample 1: Lemma 9, Bullet 1 (`main.tex:384`) -/
+/-! ### Counterexample 1: Lemma 5, Bullet 1 (`main.tex:384`) -/
 
-/-- **Case-1 Counterexample for Lemma 9, bullet 1 (`\label{lem:NEDown}`, `main.tex:384`)**:
+/-- **Counterexample for Lemma 5, bullet 1 (`main.tex:384`, `arXiv:2211.11987v1`)**:
 on the concrete 4-point general-position configuration `{(0,0), (20,10), (18,13), (2,-2)}` with
 `L = 1`, `R(u, v)` is empty, `(u, v)` is not an edge, `S` is a crossing sequence of length `k = 2`
 whose first inductive rectangle `R_1` has inductive point `c = h_1 = (18, 13)` satisfying
@@ -303,16 +303,17 @@ public theorem lem_NEDown_literal_high_counterexample :
     simp only [S, v, h₁, pv, ph, mkPt_zero, mkPt_one]
     norm_num
 
-/-! ### Case-1 Counterexample 2: Lemma 9, Bullet 2 (`main.tex:385` + `main.tex:111`) -/
+/-! ### Counterexample 2: Lemma 5, Bullet 2 (`main.tex:385` + `main.tex:111`) -/
 
-/-- **Case-1 Counterexample for Lemma 9, bullet 2 (`\label{lem:NEDown}`, `main.tex:385` with
-`main.tex:111`)**: on the concrete 4-point general-position configuration
+/-- **Counterexample for Lemma 5, bullet 2 (`main.tex:385` with `main.tex:111`,
+`arXiv:2211.11987v1`)**: on the concrete 4-point general-position configuration
 `{(0,0), (20,10), (2,12), (18,-1)}` with `L = 1`, `R(u, v)` is empty, `(u, v)` is not an edge,
 `S` is a crossing sequence of length `k = 2` whose first inductive rectangle `R_1` has inductive
-point `c = l_1 = (18, -1)` satisfying `0 < 1 * (x - x_c) < y - y_c`, yet under `main.tex:111`'s
-convention `l_k = l_{k-1}`, NO `j` with `1 < j ≤ k` satisfies even the running-coordinate
-inequality `1 * (x - x_{l_j}) ≥ y - y_{l_j}` (since `l_2 = l_1`). Terminating the low sequence
-at `v` (`CrossingSequence.lowVert`) repairs the statement in `CrossingSequence.neDown_low`. -/
+point `c = l_1 = (18, -1)` satisfying `0 < 1 * (x - x_c) < y - y_c`, yet under
+`arXiv:2211.11987v1` (`main.tex:111`)'s convention `l_k = l_{k-1}`, NO `j` with `1 < j ≤ k`
+satisfies even the running-coordinate inequality `1 * (x - x_{l_j}) ≥ y - y_{l_j}` (since
+`l_2 = l_1`). Terminating the low sequence at `v` (`CrossingSequence.lowVert`) repairs the
+statement in `CrossingSequence.neDown_low`. -/
 public theorem lem_NEDown_low_terminal_counterexample :
     ∃ (P : Finset Point2D) (u v : P) (S : CrossingSequence 1 P u v),
       InGeneralPosition 1 P ∧

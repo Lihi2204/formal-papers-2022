@@ -55,11 +55,11 @@ Hierarchies for Linear Codes* (`arXiv:2211.01248v1`), under standard Lean axioms
 
 ## Source correspondence
 
-- `kraw_completeness.tex` lines 50–66 and `\eqref{eq:aCcalt}` (`arXiv:2211.01248v1`): true
+- `kraw_completeness.tex` lines 50–66 and Equation (1) (`arXiv:2211.01248v1`): true
   solutions $a^{\mathcal{C}}$, $\mathrm{GL}_\ell(\mathbb{F}_q)$ symmetrization, and $a_S$.
-- `kraw_completeness.tex` lines 77–155, Lemma 3.1: subspace Möbius
+- `kraw_completeness.tex` lines 77–155, Lemma 1: subspace Möbius
   inversion and characterization of integral solutions.
-- `kraw_completeness.tex` lines 190–325, Lemma 3.2, Claim 3.3, and Lemma 3.4:
+- `kraw_completeness.tex` lines 190–325, Lemma 2, Claim 1, and Lemma 3:
   character sum over $S^\ell$, pseudoprobability LP equivalence, and dimension relaxation.
 
 ## Formalization Notes

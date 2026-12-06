@@ -6,10 +6,55 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-This file documents verified mathematical discrepancies found in the compiled LaTeX source
-`BisectionofTrapezoids.tex` (`arXiv:2211.11139v1`). Both items are
-minor repairable numerical/scope formalization notes; each is formally disproved and amended in Lean 4
-under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section documents two verified mathematical discrepancies found in the compiled LaTeX source
+`BisectionofTrapezoids.tex` (`arXiv:2211.11139v1`). Both items are minor numerical or scope
+discrepancies in the source text; each is formally disproved and amended in Lean 4 under standard
+Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+### 1. Count of Integer Party-Wall Solutions for `2 ≤ r ≤ 211`, `3 ≤ n ≤ 1000`
+
+- **Source location**: `BisectionofTrapezoids.tex:495` (`arXiv:2211.11139v1`, Section 4.1).
+- **Claimed statement**: *"Even if $r=2,3,\ldots,211$ and $n=3,4,\ldots,1000$ which produce 209580
+  cases, there are only 32 such answers!"*
+- **Note**: While the search grid indeed contains $210 \times 998 = 209580$ pairs $(r, n)$,
+  there are **37** exact integer triples $(r, n, k_0)$ with $2 \le r \le 211$, $3 \le n \le 1000$,
+  and $1 < k_0 < n$ satisfying the party-wall quadratic equation (the 14 solutions in Table 1 for
+  $2 \le r \le 20$, plus 23 additional solutions for $21 \le r \le 211$:
+  `(21, 194, 60)`, `(28, 183, 56)`, `(37, 261, 79)`, `(39, 551, 166)`, `(43, 609, 183)`,
+  `(45, 319, 96)`, `(46, 15, 5)`, `(57, 52, 16)`, `(70, 69, 21)`, `(76, 123, 37)`,
+  `(78, 595, 177)`, `(81, 1000, 297)`, `(93, 782, 232)`, `(98, 485, 144)`, `(99, 49, 15)`,
+  `(105, 509, 151)`, `(127, 791, 234)`, `(133, 22, 7)`, `(148, 273, 81)`, `(157, 39, 12)`,
+  `(172, 555, 164)`, `(173, 314, 93)`, `(211, 175, 52)`).
+- **Lean 4 disproof & adjusted formulation** (`Papers/arxiv_2211_11139/StripClassification.lean`):
+  - Disproof: `Papers.arxiv_2211_11139.table211_card_ne_32` (`table211SolutionFinset.card ≠ 32`).
+  - Exact count & complete classification: `Papers.arxiv_2211_11139.table211_case_count`
+    (`209580`), `Papers.arxiv_2211_11139.table211_complete_classification`, and
+    `Papers.arxiv_2211_11139.table211_card_eq_37` (`= 37`).
+  - Concrete trapezoid witness beyond Table 1:
+    `Papers.arxiv_2211_11139.samplePartyWallTrapezoid46_bisection` (`(46, 15, 5)`).
+
+### 2. Regular Strip Counts `n` in Table 1 (`2 ≤ r ≤ 20`, `3 ≤ n ≤ 1000`)
+
+- **Source location**: `BisectionofTrapezoids.tex:779` (`arXiv:2211.11139v1`, Section 6).
+- **Claimed statement**: *"By looking at the data in Table 1, those values for $r$ that provide
+  answers are $2,3,4,5,6,8,9$ and the corresponding values for $n$ are $37,17,305,65,10,25,35,20$
+  among which only $20, 25$ and $20$ are regular numbers. Although, the acceptable pairs of $(r,n)$
+  are $(5,10), (6,25)$ and $(9,20)$, the first acceptable pair $(5,10)$ has the minimum value for
+  $n$."*
+- **Note**: Beyond the typographical slip *"20, 25 and 20"* for *"10, 25 and 20"*, Table 1
+  (`BisectionofTrapezoids.tex:486`) also contains the triple `(r, n, k₀) = (17, 8, 3)`, whose strip
+  count $n = 8 = 2^3$ is a regular (`5`-smooth) number strictly smaller than $10$. Hence $(5, 10)$
+  does not minimize regular $n$ over all of Table 1 (`2 ≤ r ≤ 20`), though it does uniquely minimize
+  $n$ once one restricts either to single-digit ratios $r \le 9$ (matching the paper's enumerated
+  values $r \in \{2, 3, 4, 5, 6, 8, 9\}$) or to pairs where both $r$ and $n$ are regular numbers.
+- **Lean 4 disproof & adjusted formulations** (`Papers/arxiv_2211_11139/SusaTablet26.lean`):
+  - Counterexample across unrestricted Table 1:
+    `Papers.arxiv_2211_11139.table1_not_min_n_10_unrestricted` (witnessed by `(17, 8, 3)` with
+    `8 ∈ Nat.smoothNumbers 6` and `8 < 10`), together with
+    `Papers.arxiv_2211_11139.table1AllRegularSolutions_eq`.
+  - Adjusted formulations: `Papers.arxiv_2211_11139.smt26_unique_min_regular_solution` (for `r ≤ 9`) and
+    `Papers.arxiv_2211_11139.smt26_unique_min_both_regular_solution` (for both `r` and `n`
+    regular).
 
 ## Source & Attribution
 
@@ -33,7 +78,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 All mathematical definitions, algebraic derivations, geometric area formulas, tablet calculations,
 and finite classifications across Sections 2–6 of `arXiv:2211.11139v1` are formalized and
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with two minor
-formalization notes formally disproved and amended (see `## Formalization Notes`):
+source discrepancies formally disproved and amended (see `## Formalization Notes`):
 
 - **Planar Area Bisection (Section 2, `PlaneBisection.lean`)**: Arbitrary-direction area bisection
   for bounded measurable sets in `EuclideanSpace ℝ (Fin 2)` using 2-dimensional Lebesgue measure
@@ -95,55 +140,9 @@ formalization notes formally disproved and amended (see `## Formalization Notes`
 
 | Source Section | Lean Module | Key Declarations |
 | --- | --- | --- |
-| Section 2 (Planar Area Bisection) | [`Papers/arxiv-2211.11139/PlaneBisection.lean`](Papers/arxiv_2211_11139/PlaneBisection.lean) | `PlaneFigure`, `exists_parallel_area_bisector`, `exists_direction_area_bisector`, `exists_parallel_area_bisector_halves`, `exists_direction_area_bisector_halves` |
-| Section 2 (Triangles & Parallelograms) | [`Papers/arxiv-2211.11139/PolygonBisectors.lean`](Papers/arxiv_2211_11139/PolygonBisectors.lean) | `EuclideanTriangle`, `EuclideanTriangle.volume_region_eq_area`, `triangle_median_length`, `triangle_parallel_bisector_iff`, `EuclideanParallelogram`, `EuclideanParallelogram.volume_region_eq_area`, `parallelogram_line_through_centroid_bisects`, `parallelogram_diagonal_length` |
-| Section 3 (Babylonian Trapezoids) | [`Papers/arxiv-2211.11139/BabylonianTrapezoid.lean`](Papers/arxiv_2211_11139/BabylonianTrapezoid.lean) | `EuclideanTrapezoid`, `EuclideanTrapezoid.volume_region_eq_area`, `babylonian_transversal_bisector`, `existsUnique_transversal_bisector`, `RightTrapezoid`, `midpointBisector_equal_areas`, `midpointBisectorLength_eq`, `bottomMidpointSubTrapezoid_not_orthogonal_of_ne` |
-| Section 4 (Transversal Strip Theory) | [`Papers/arxiv-2211.11139/TransversalStrips.lean`](Papers/arxiv_2211_11139/TransversalStrips.lean) | `stripTransversal_eq`, `transversalStrip_volume_eq_stripArea`, `leftStripSumArea_eq`, `rightStripSumArea_eq`, `partyWallQuadPoly`, `partyWallBisection_iff_quadratic`, `partyWallDiscriminant_eq`, `partyWallRoot_formula` |
-| Section 4 (Finite Classifications) | [`Papers/arxiv-2211.11139/StripClassification.lean`](Papers/arxiv_2211_11139/StripClassification.lean) | `table1Solutions`, `table1_complete_classification`, `table211Solutions`, `table211_case_count`, `table211_complete_classification`, `table211_card_eq_37`, `table211_card_ne_32` |
-| Sections 5 & 6 (SMT No. 26 & Optimality) | [`Papers/arxiv-2211.11139/SusaTablet26.lean`](Papers/arxiv_2211_11139/SusaTablet26.lean) | `sexagFrac`, `sexagInt`, `PartyWallPartition`, `smt26_obverse_problem1`, `smt26_obverse_problem2`, `smt26_obverse_problem3`, `smt26_babylonian_transversal_bounds`, `smt26_babylonian_transversal_irrational`, `smt26_areas`, `smt26_matches_stripPartition`, `mem_smoothNumbers_six_iff`, `table1_not_min_n_10_unrestricted`, `smt26_unique_min_regular_solution` |
-| Umbrella Export (Sections 2–6) | [`Papers/arxiv-2211.11139.lean`](Papers/arxiv_2211_11139/) | Re-exports all six leaf modules |
-
-## 1. Count of Integer Party-Wall Solutions for `2 ≤ r ≤ 211`, `3 ≤ n ≤ 1000`
-
-- **Source location**: `BisectionofTrapezoids.tex:495` (`arXiv:2211.11139v1`, Section 4.1).
-- **Claimed statement**: *"Even if $r=2,3,\ldots,211$ and $n=3,4,\ldots,1000$ which produce 209580
-  cases, there are only 32 such answers!"*
-- **Note**: While the search grid indeed contains $210 \times 998 = 209580$ pairs $(r, n)$,
-  there are **37** exact integer triples $(r, n, k_0)$ with $2 \le r \le 211$, $3 \le n \le 1000$,
-  and $1 < k_0 < n$ satisfying the party-wall quadratic equation (the 14 solutions in Table 1 for
-  $2 \le r \le 20$, plus 23 additional solutions for $21 \le r \le 211$:
-  `(21, 194, 60)`, `(28, 183, 56)`, `(37, 261, 79)`, `(39, 551, 166)`, `(43, 609, 183)`,
-  `(45, 319, 96)`, `(46, 15, 5)`, `(57, 52, 16)`, `(70, 69, 21)`, `(76, 123, 37)`,
-  `(78, 595, 177)`, `(81, 1000, 297)`, `(93, 782, 232)`, `(98, 485, 144)`, `(99, 49, 15)`,
-  `(105, 509, 151)`, `(127, 791, 234)`, `(133, 22, 7)`, `(148, 273, 81)`, `(157, 39, 12)`,
-  `(172, 555, 164)`, `(173, 314, 93)`, `(211, 175, 52)`).
-- **Lean 4 disproof & adjusted formulation** (`Papers/arxiv-2211.11139/StripClassification.lean`):
-  - Disproof: `Papers.arxiv_2211_11139.table211_card_ne_32` (`table211SolutionFinset.card ≠ 32`).
-  - Exact count & complete classification: `Papers.arxiv_2211_11139.table211_case_count`
-    (`209580`), `Papers.arxiv_2211_11139.table211_complete_classification`, and
-    `Papers.arxiv_2211_11139.table211_card_eq_37` (`= 37`).
-  - Concrete trapezoid witness beyond Table 1:
-    `Papers.arxiv_2211_11139.samplePartyWallTrapezoid46_bisection` (`(46, 15, 5)`).
-
-## 2. Regular Strip Counts `n` in Table 1 (`2 ≤ r ≤ 20`, `3 ≤ n ≤ 1000`)
-
-- **Source location**: `BisectionofTrapezoids.tex:779` (`arXiv:2211.11139v1`, Section 6).
-- **Claimed statement**: *"By looking at the data in Table 1, those values for $r$ that provide
-  answers are $2,3,4,5,6,8,9$ and the corresponding values for $n$ are $37,17,305,65,10,25,35,20$
-  among which only $20, 25$ and $20$ are regular numbers. Although, the acceptable pairs of $(r,n)$
-  are $(5,10), (6,25)$ and $(9,20)$, the first acceptable pair $(5,10)$ has the minimum value for
-  $n$."*
-- **Note**: Beyond the typographical slip *"20, 25 and 20"* for *"10, 25 and 20"*, Table 1
-  (`BisectionofTrapezoids.tex:486`) also contains the triple `(r, n, k₀) = (17, 8, 3)`, whose strip
-  count $n = 8 = 2^3$ is a regular (`5`-smooth) number strictly smaller than $10$. Hence $(5, 10)$
-  does not minimize regular $n$ over all of Table 1 (`2 ≤ r ≤ 20`), though it does uniquely minimize
-  $n$ once one restricts either to single-digit ratios $r \le 9$ (matching the paper's enumerated
-  values $r \in \{2, 3, 4, 5, 6, 8, 9\}$) or to pairs where both $r$ and $n$ are regular numbers.
-- **Lean 4 disproof & adjusted formulations** (`Papers/arxiv-2211.11139/SusaTablet26.lean`):
-  - Counterexample across unrestricted Table 1:
-    `Papers.arxiv_2211_11139.table1_not_min_n_10_unrestricted` (witnessed by `(17, 8, 3)` with
-    `8 ∈ Nat.smoothNumbers 6` and `8 < 10`), together with
-    `Papers.arxiv_2211_11139.table1AllRegularSolutions_eq`.
-  - Adjusted formulations: `Papers.arxiv_2211_11139.smt26_unique_min_regular_solution` (for `r ≤ 9`) and
-    `Papers.arxiv_2211_11139.smt26_unique_min_both_regular_solution` (for both `r` and `n`
-    regular).
+| Section 2 (Planar Area Bisection) | [`Papers/arxiv_2211_11139/PlaneBisection.lean`](Papers/arxiv_2211_11139/PlaneBisection.lean) | `PlaneFigure`, `exists_parallel_area_bisector`, `exists_direction_area_bisector`, `exists_parallel_area_bisector_halves`, `exists_direction_area_bisector_halves` |
+| Section 2 (Triangles & Parallelograms) | [`Papers/arxiv_2211_11139/PolygonBisectors.lean`](Papers/arxiv_2211_11139/PolygonBisectors.lean) | `EuclideanTriangle`, `EuclideanTriangle.volume_region_eq_area`, `triangle_median_length`, `triangle_parallel_bisector_iff`, `EuclideanParallelogram`, `EuclideanParallelogram.volume_region_eq_area`, `parallelogram_line_through_centroid_bisects`, `parallelogram_diagonal_length` |
+| Section 3 (Babylonian Trapezoids) | [`Papers/arxiv_2211_11139/BabylonianTrapezoid.lean`](Papers/arxiv_2211_11139/BabylonianTrapezoid.lean) | `EuclideanTrapezoid`, `EuclideanTrapezoid.volume_region_eq_area`, `babylonian_transversal_bisector`, `existsUnique_transversal_bisector`, `RightTrapezoid`, `midpointBisector_equal_areas`, `midpointBisectorLength_eq`, `bottomMidpointSubTrapezoid_not_orthogonal_of_ne` |
+| Section 4 (Transversal Strip Theory) | [`Papers/arxiv_2211_11139/TransversalStrips.lean`](Papers/arxiv_2211_11139/TransversalStrips.lean) | `stripTransversal_eq`, `transversalStrip_volume_eq_stripArea`, `leftStripSumArea_eq`, `rightStripSumArea_eq`, `partyWallQuadPoly`, `partyWallBisection_iff_quadratic`, `partyWallDiscriminant_eq`, `partyWallRoot_formula` |
+| Section 4 (Finite Classifications) | [`Papers/arxiv_2211_11139/StripClassification.lean`](Papers/arxiv_2211_11139/StripClassification.lean) | `table1Solutions`, `table1_complete_classification`, `table211Solutions`, `table211_case_count`, `table211_complete_classification`, `table211_card_eq_37`, `table211_card_ne_32` |
+| Sections 5 & 6 (SMT No. 26 & Optimality) | [`Papers/arxiv_2211_11139/SusaTablet26.lean`](Papers/arxiv_2211_11139/SusaTablet26.lean) | `sexagFrac`, `sexagInt`, `PartyWallPartition`, `smt26_obverse_problem1`, `smt26_obverse_problem2`, `smt26_obverse_problem3`, `smt26_babylonian_transversal_bounds`, `smt26_babylonian_transversal_irrational`, `smt26_areas`, `smt26_matches_stripPartition`, `mem_smoothNumbers_six_iff`, `table1_not_min_n_10_unrestricted`, `smt26_unique_min_regular_solution` |

@@ -58,58 +58,58 @@ Quintana, Rodríguez, and Sigarreta Almira (`arXiv:2202.03145v1`).
 
 Read against `main.tex` (Section 4, lines 454–732 and 993–1002):
 
-- Definition  and  (lines 467–476): `MConvexOn`, `mConvexOn_def`,
+- Definition 6 and Eq. (10) (lines 467–476): `MConvexOn`, `mConvexOn_def`,
   `mConvexOn_iff`, `mConvexOn_iff_of_convex_zero_mem`.
 - Domain closure when $0 \in I$ (line 478): `isMConvexSet_of_convex_zero_mem`,
   `combo_mem_of_convex_zero_mem`.
 - Equivalence with classical convexity at $m = 1$ without $0 \in I$ (lines 483–484):
   `mConvexOn_one_iff_convexOn`.
 - Scaling inequality at $t = 0$ (line 488): `MConvexOn.map_mul_le`, `MConvexOn.map_zero_nonpos`.
-- Symmetric characterization  (lines 496–501): `mConvexOn_iff_symm`,
+- Symmetric characterization Eq. (11) (lines 496–501): `mConvexOn_iff_symm`,
   `mConvexOn_iff_symm_of_convex_zero_mem`, `MConvexOn.symm_combo_mem`,
   `MConvexOn.map_symm_combo_le`.
-- Theorem  and  (lines 507–514): `MConvexOn.map_mul_sum_le`,
+- Theorem 7 and Eq. (12) (lines 507–514): `MConvexOn.map_mul_sum_le`,
   `mConvexOn_jensen_fin`, `mConvexOn_jensen_fin_succ`.
-- Theorem  (lines 533–541): `mercer_jensen_fin`, `mercer_jensen_fin_succ`,
+- Theorem 9 (lines 533–541): `mercer_jensen_fin`, `mercer_jensen_fin_succ`,
   `mercer_jensen_fin_of_nonneg`.
-- Lemma  and  (lines 550–588): disproved in general when
+- Lemma 10 and Eq. (14) (lines 550–588): disproved in general when
   $m x_k < x_1$ by `lemma1_counterexample_of_gt` and `lemma1_counterexample_of_le_mul_last`;
   repaired sharply under $x_1 \le m x_k$ in `mConvexOn_add_mul_sub_le_of_le_mul` (and uniformly
   for $x_1 \le 0$ in `mConvexOn_add_mul_sub_le_of_nonpos`); proved unconditionally after scaling
   by $m$ in `mConvexOn_mul_add_sq_mul_sub_le`.
-- Theorem  and  (lines 595–692):
+- Theorem 11 and Eq. (15) (lines 595–692):
   `jensen_mercer_arg_mem_of_convex_zero_mem`, `MConvexOn.map_jensen_mercer_le`,
   `mConvexOn_jensen_mercer_sorted_fin`, `mConvexOn_jensen_mercer_sorted_fin_succ`,
   `mConvexOn_jensen_mercer_sorted_fin_of_nonneg`.
-- Remark  (lines 605–608): `convexOn_jensen_mercer_sorted_fin`,
+- Remark 12 (lines 605–608): `convexOn_jensen_mercer_sorted_fin`,
   `convexOn_jensen_mercer_sorted_fin_succ`.
-- Theorem  and  (lines 707–730): `mConvexOn_jensen_mercer_finset_Icc`,
+- Theorem 13 and Eq. (16) (lines 707–730): `mConvexOn_jensen_mercer_finset_Icc`,
   `mConvexOn_jensen_mercer_Icc_fin`, `mConvexOn_jensen_mercer_Icc_fin_succ` (generalizing
-   by dropping the continuity assumption on $\varphi$).
-- Unlabelled Corollary after  (lines 995–1001):
+  Theorem 13 by dropping the continuity assumption on $\varphi$).
+- Corollary 16 (lines 995–1001):
   `convexOn_jensen_mercer_finset_Icc`, `convexOn_jensen_mercer_Icc_fin`,
   `convexOn_jensen_mercer_Icc_fin_succ`.
 
 ## Formalization Notes
 
-In `arXiv:2202.03145v1`, the proof of Lemma 1 (, lines 564–572) writes
+In `arXiv:2202.03145v1`, the proof of Lemma 10 (`main.tex`, lines 564–572) writes
 $y_k = x_1 + m x_n - m x_k$ and concludes from $x_1 \le y_k$ and $m x_k \le m x_n$ that there
 exists $\lambda \in [0, 1]$ with $m x_k = \lambda x_1 + m (1 - \lambda) x_n$. For $m \in (0, 1)$,
 solving for $\lambda \in [0, 1]$ additionally requires $x_1 \le m x_k$ (equivalently
-$y_k \le m x_n$). When $m x_k < x_1$, the unscaled inequality `\eqref{eq:1}` can fail even for a
+$y_k \le m x_n$). When $m x_k < x_1$, the unscaled inequality Eq. (14) can fail even for a
 continuous $m$-convex function on a compact interval containing $0$: `lemma1_counterexample_of_gt`
-exhibits an explicit continuous $(1/2)$-convex function on $[0, 3]$ failing `\eqref{eq:1}` at
+exhibits an explicit continuous $(1/2)$-convex function on $[0, 3]$ failing Eq. (14) at
 $x_1 = 2 < 3 = x_2$ ($k = 1$), and `lemma1_counterexample_of_le_mul_last` shows failure even under
 $x_1 \le m x_2$ at $x_1 = 1 \le 3/2 = m x_2$ ($k = 1$, where $m x_1 = 1/2 < 1 = x_1$). Adding the
 sharp hypothesis $x_1 \le m x_k$ (`mConvexOn_add_mul_sub_le_of_le_mul`, satisfied for all $k$
 whenever $x_1 \le 0$ or $m = 1$) validates the midpoint proof verbatim. Moreover, the $m$-scaled
 inequality $\varphi(m x_1 + m^2 x_n - m^2 x_k) \le m \varphi(x_1) + m^2 \varphi(x_n) -
-m \varphi(m x_k)$ (`mConvexOn_mul_add_sq_mul_sub_le`) and Theorem
+m \varphi(m x_k)$ (`mConvexOn_mul_add_sq_mul_sub_le`) and Theorem 11
 (`mConvexOn_jensen_mercer_sorted_fin`) hold unconditionally as stated via direct two-anchor
 $m$-convex interpolation between $m x_1$ and $x_n$.
 -/
 
-@[expose] public section
+public section
 
 open Set Finset
 
@@ -128,7 +128,8 @@ def IsMConvexSet (m : ℝ) (I : Set ℝ) : Prop :=
 theorem isMConvexSet_iff {m : ℝ} {I : Set ℝ} :
     IsMConvexSet m I ↔
       ∀ ⦃a⦄, a ∈ I → ∀ ⦃b⦄, b ∈ I → ∀ ⦃t : ℝ⦄, t ∈ Icc (0 : ℝ) 1 →
-        t • b + (m * (1 - t)) • a ∈ I := Iff.rfl
+        t • b + (m * (1 - t)) • a ∈ I := by
+  rw [IsMConvexSet]
 
 /-- At $m = 1$, `IsMConvexSet 1 I` coincides with classical convexity `Convex ℝ I`. -/
 theorem isMConvexSet_one_iff_convex {I : Set ℝ} : IsMConvexSet 1 I ↔ Convex ℝ I := by
@@ -180,19 +181,21 @@ theorem mConvexOn_def (m : ℝ) (I : Set ℝ) (φ : ℝ → ℝ) :
     MConvexOn m I φ =
       (IsMConvexSet m I ∧
         ∀ ⦃x⦄, x ∈ I → ∀ ⦃y⦄, y ∈ I → ∀ ⦃t : ℝ⦄, t ∈ Icc (0 : ℝ) 1 →
-          φ (t * x + m * (1 - t) * y) ≤ t * φ x + m * (1 - t) * φ y) := rfl
+          φ (t * x + m * (1 - t) * y) ≤ t * φ x + m * (1 - t) * φ y) := by
+  rw [MConvexOn]
 
 /-- Characterization of `MConvexOn`. -/
-@[simp, grind =]
 theorem mConvexOn_iff {m : ℝ} {I : Set ℝ} {φ : ℝ → ℝ} :
     MConvexOn m I φ ↔
       IsMConvexSet m I ∧
         ∀ ⦃x⦄, x ∈ I → ∀ ⦃y⦄, y ∈ I → ∀ ⦃t : ℝ⦄, t ∈ Icc (0 : ℝ) 1 →
-          φ (t * x + m * (1 - t) * y) ≤ t * φ x + m * (1 - t) * φ y := Iff.rfl
+          φ (t * x + m * (1 - t) * y) ≤ t * φ x + m * (1 - t) * φ y := by
+  rw [MConvexOn]
 
 /-- Underlying $m$-convexity of the domain of an $m$-convex function. -/
 theorem MConvexOn.isMConvexSet {m : ℝ} {I : Set ℝ} {φ : ℝ → ℝ} (hφ : MConvexOn m I φ) :
-    IsMConvexSet m I := hφ.1
+    IsMConvexSet m I := by
+  exact hφ.1
 
 /-- Domain closure under $t x + m (1 - t) y$ for an $m$-convex function. -/
 theorem MConvexOn.combo_mem {m : ℝ} {I : Set ℝ} {φ : ℝ → ℝ} (hφ : MConvexOn m I φ)
@@ -209,8 +212,8 @@ theorem MConvexOn.mul_mem {m : ℝ} {I : Set ℝ} {φ : ℝ → ℝ} (hφ : MCon
 /-- Defining two-point inequality of an $m$-convex function. -/
 theorem MConvexOn.map_combo_le {m : ℝ} {I : Set ℝ} {φ : ℝ → ℝ} (hφ : MConvexOn m I φ)
     {x y : ℝ} (hx : x ∈ I) (hy : y ∈ I) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
-    φ (t * x + m * (1 - t) * y) ≤ t * φ x + m * (1 - t) * φ y :=
-  hφ.2 hx hy ht
+    φ (t * x + m * (1 - t) * y) ≤ t * φ x + m * (1 - t) * φ y := by
+  exact hφ.2 hx hy ht
 
 /-- On any convex set $I \subseteq \mathbb{R}$ containing $0$ with $m \in [0, 1]$, `MConvexOn m I φ`
 is equivalent to the two-point $m$-convexity inequality alone. -/
@@ -218,8 +221,8 @@ theorem mConvexOn_iff_of_convex_zero_mem {I : Set ℝ} (hI : Convex ℝ I) (h0 :
     {m : ℝ} (hm : m ∈ Icc (0 : ℝ) 1) {φ : ℝ → ℝ} :
     MConvexOn m I φ ↔
       ∀ ⦃x⦄, x ∈ I → ∀ ⦃y⦄, y ∈ I → ∀ ⦃t : ℝ⦄, t ∈ Icc (0 : ℝ) 1 →
-        φ (t * x + m * (1 - t) * y) ≤ t * φ x + m * (1 - t) * φ y :=
-  ⟨fun h ↦ h.2, fun h ↦ ⟨isMConvexSet_of_convex_zero_mem hI h0 hm, h⟩⟩
+        φ (t * x + m * (1 - t) * y) ≤ t * φ x + m * (1 - t) * φ y := by
+  exact ⟨fun h ↦ h.2, fun h ↦ ⟨isMConvexSet_of_convex_zero_mem hI h0 hm, h⟩⟩
 
 /-- At $m = 1$, Toader $m$-convexity coincides with classical convexity `ConvexOn ℝ I φ` without
 requiring $0 \in I$. -/
@@ -305,15 +308,15 @@ theorem mConvexOn_iff_symm_of_convex_zero_mem {I : Set ℝ} (hI : Convex ℝ I) 
 /-- Pointwise sum of two $m$-convex functions on $I$ is $m$-convex on $I$. -/
 theorem MConvexOn.add {m : ℝ} {I : Set ℝ} {φ ψ : ℝ → ℝ}
     (hφ : MConvexOn m I φ) (hψ : MConvexOn m I ψ) :
-    MConvexOn m I (φ + ψ) :=
-  ⟨hφ.1, fun _ hx _ hy _ ht ↦ by
+    MConvexOn m I (φ + ψ) := by
+  exact ⟨hφ.1, fun _ hx _ hy _ ht ↦ by
     simp only [Pi.add_apply]
     linarith [hφ.2 hx hy ht, hψ.2 hx hy ht]⟩
 
 /-- Scaling an $m$-convex function by a nonnegative constant preserves $m$-convexity. -/
 theorem MConvexOn.smul {m : ℝ} {I : Set ℝ} {φ : ℝ → ℝ} (hφ : MConvexOn m I φ)
-    {c : ℝ} (hc : 0 ≤ c) : MConvexOn m I (c • φ) :=
-  ⟨hφ.1, fun _ hx _ hy _ ht ↦ by
+    {c : ℝ} (hc : 0 ≤ c) : MConvexOn m I (c • φ) := by
+  exact ⟨hφ.1, fun _ hx _ hy _ ht ↦ by
     simp only [Pi.smul_apply, smul_eq_mul]
     have h := mul_le_mul_of_nonneg_left (hφ.2 hx hy ht) hc
     linarith⟩

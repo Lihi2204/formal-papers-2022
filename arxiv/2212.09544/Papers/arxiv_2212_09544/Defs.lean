@@ -42,15 +42,15 @@ Gardini, Greco, and Trivisano (arXiv:2212.09544v1).
 
 ## Source correspondence
 
-* `2_latent_gaussian_models.tex`, Section 2.1 (`\label{sec:B2}`, `\eqref{eq:b2}`).
-* `3_Balanced_priors.tex`, Sections 3.1–3.3 (`\eqref{eq:var_nu}`, Proposition `\ref{prop:2f0}`,
-  `\eqref{eq:tildes}`, Theorem `\ref{thm:balpri}`, `\eqref{eq:dens_balpri}`).
+* `2_latent_gaussian_models.tex`, Section 2.1 (Eq. (2)).
+* `3_Balanced_priors.tex`, Sections 3.1–3.3 (Eq. (3), Proposition 3.1,
+  Eq. (12), Theorem 3.1, Eq. (15)).
 * `appendices.tex`, Appendix B.
 
 ## Formalization notes
 
 See `Papers/arxiv_2212_09544/README.md#formalization-notes` for documented statement
-discrepancies (including the `Γ(p + q)` normalizing constant in Proposition `\ref{prop:2f0}` and
+discrepancies (including the `Γ(p + q)` normalizing constant in Proposition 3.1 and
 the corrected recurrence `g_k = ∑_i (1 - ρ / λ_i)^k` in Appendix B).
 -/
 
@@ -369,7 +369,7 @@ lemma gaussHypergeomNeg_of_lt_one (a b c : ℝ) {x : ℝ} (hx : x < 1) :
 lemma gaussHypergeomNeg_zero (a b c : ℝ) : gaussHypergeomNeg a b c 0 = 1 := by
   simp [ordinaryHypergeometric_zero]
 
-/-- Normalizing constant `𝒦_DSD` of the DSD prior density (`\eqref{eq:dens_balpri}`). -/
+/-- Normalizing constant `𝒦_DSD` of the DSD prior density (Eq. (15)). -/
 def dsdNormConst (α β αTilde βTilde b p q : ℝ) : ℝ :=
   (b * βTilde / β) ^ q / ProbabilityTheory.beta p q *
     (Real.Gamma αTilde / Real.Gamma (q + αTilde)) * (Real.Gamma (q + α) / Real.Gamma α)
@@ -382,7 +382,7 @@ lemma dsdNormConst_def (α β αTilde βTilde b p q : ℝ) :
         (Real.Gamma (q + α) / Real.Gamma α) := by rfl
 
 /-- Real-valued density formula `f_σ²^DSD(s)` of the Design and Structure Dependent (DSD) prior
-(`\eqref{eq:dens_balpri}`). Intentionally omits `p ≤ αTilde` from its `if` guard so the
+(Eq. (15)). Intentionally omits `p ≤ αTilde` from its `if` guard so the
 necessity counterexample for `p > αTilde` evaluates the actual signed formula. -/
 def dsdPDFReal (α β αTilde βTilde b p q s : ℝ) : ℝ :=
   if 0 < α ∧ 0 < β ∧ 0 < αTilde ∧ 0 < βTilde ∧ 0 < b ∧ 0 < p ∧ 0 < q ∧ 0 < s then

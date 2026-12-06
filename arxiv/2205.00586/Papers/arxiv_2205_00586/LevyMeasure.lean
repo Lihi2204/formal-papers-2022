@@ -68,26 +68,26 @@ upper stability-index boundary under standard Lean axioms.
 ## Source correspondence
 
 - `arXiv:2205.00586v1`, Section 1 & Section 2:
-  - Eq. 1.1 (`\label{eq:l1}`): `gtsLevyDensity`, `gtsLevyMeasure`, `GTSParams`.
-  - Eq. 2.1 (`\label{eq:l21}`): `gtsTemperingFn`.
-  - Eq. 2.2 (`\label{eq:l22}`): `stableLevyDensity`, `stableLevyMeasure`.
-  - Eq. 2.3 (`\label{eq:l23}`): `gtsLevyDensity_eq_mul_tempering`,
+  - Eq. 1.1: `gtsLevyDensity`, `gtsLevyMeasure`, `GTSParams`.
+  - Eq. 2.1: `gtsTemperingFn`.
+  - Eq. 2.2: `stableLevyDensity`, `stableLevyMeasure`.
+  - Eq. 2.3: `gtsLevyDensity_eq_mul_tempering`,
     `gtsLevyMeasure_eq_withDensity_tempering`, `gtsLevyMeasure_eq_add_neg`.
-  - Eq. 2.4 (`\label{eq:l24}`): `oneSidedGTSMeasure_univ`, `gtsLevyMeasure_univ`,
+  - Eq. 2.4: `oneSidedGTSMeasure_univ`, `gtsLevyMeasure_univ`,
     `integral_one_gtsLevyMeasure`, `gtsLevyMeasure_univ_eq_top`,
     `gtsLevyMeasure_univ_eq_top_iff`.
-  - Eq. 2.5 (`\label{eq:l25}`): `isFiniteVariationLevyMeasure_gtsLevyMeasure`,
+  - Eq. 2.5: `isFiniteVariationLevyMeasure_gtsLevyMeasure`,
     `integrable_min_one_abs_gtsLevyMeasure`, `hasLevyTailMoment_gtsLevyMeasure`,
     `integrable_id_gtsLevyMeasure`, `integrable_pow_gtsLevyMeasure`,
     `integral_pow_gtsLevyMeasure`, `integrable_exp_restrict_one_le_abs_gtsLevyMeasure`.
-- `arXiv:2205.00586v1`, Section 3.2 & Section 4, Table 2 (`\label{tab:2}`):
+- `arXiv:2205.00586v1`, Section 3.2 & Section 4, Table 2:
   - `GTSParams.toFin7`, `GTSParams.ofFin7`, `gtsInteriorDomain`, `GTSParams.sp500Fit`,
     `GTSParams.spyFit`, `GTSParams.btcFit`.
 
 ## Formalization notes
 
-- **Upper stability-index boundary $\beta_\pm = 1$ in Eq. 1.1 and Eq. 2.5 (`\label{eq:l1}`,
-  `\label{eq:l25}`)**: `arXiv:2205.00586v1` states the parameter range
+- **Upper stability-index boundary $\beta_\pm = 1$ in Eq. 1.1 and Eq. 2.5**:
+  `arXiv:2205.00586v1` states the parameter range
   $0 \le \beta_+ \le 1$, $0 \le \beta_- \le 1$, $\alpha_\pm \ge 0$, $\lambda_\pm \ge 0$ in Eq. 1.1
   and asserts $\int_{-\infty}^{+\infty} \min(1, |x|)\,V(dx) < +\infty$ in Eq. 2.5. At the upper
   endpoint $\beta_+ = 1$ (or $\beta_- = 1$) with $\alpha_+ > 0$ (respectively $\alpha_- > 0$),
@@ -100,7 +100,7 @@ upper stability-index boundary under standard Lean axioms.
   Table 2 and analyzed in Eq. 2.4, where $\lambda_\pm > 0$ ensures tail integrability).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -148,7 +148,7 @@ structure GTSParams where
 
 /-- Canonical symmetric GTS parameter benchmark with `μ = 0`, `β₊ = β₋ = 1 / 2`,
 `α₊ = α₋ = 1`, and `λ₊ = λ₋ = 1`. -/
-def GTSParams.symmetricHalf : GTSParams where
+@[expose] def GTSParams.symmetricHalf : GTSParams where
   μ := 0
   βPos := 1 / 2
   βNeg := 1 / 2
@@ -166,7 +166,7 @@ def GTSParams.symmetricHalf : GTSParams where
 instance : Inhabited GTSParams := ⟨.symmetricHalf⟩
 
 /-- Maximum-likelihood GTS parameter fit for S&P 500 daily returns (`β₊ > 0`, `β₋ < 0`). -/
-def GTSParams.sp500Fit : GTSParams where
+@[expose] def GTSParams.sp500Fit : GTSParams where
   μ := -0.5274011
   βPos := 0.5174702
   βNeg := -0.0888191
@@ -182,7 +182,7 @@ def GTSParams.sp500Fit : GTSParams where
   lamNeg_pos := by norm_num
 
 /-- Maximum-likelihood GTS parameter fit for SPY ETF daily returns (`β₊ > 0`, `β₋ > 0`). -/
-def GTSParams.spyFit : GTSParams where
+@[expose] def GTSParams.spyFit : GTSParams where
   μ := -0.4145983
   βPos := 0.5235145
   βNeg := 0.1531474
@@ -198,7 +198,7 @@ def GTSParams.spyFit : GTSParams where
   lamNeg_pos := by norm_num
 
 /-- Maximum-likelihood GTS parameter fit for Bitcoin (BTC) daily returns (`β₊ < 0`, `β₋ > 0`). -/
-def GTSParams.btcFit : GTSParams where
+@[expose] def GTSParams.btcFit : GTSParams where
   μ := 0.0284876
   βPos := -0.2560435
   βNeg := 0.3863913
@@ -213,16 +213,20 @@ def GTSParams.btcFit : GTSParams where
   lamPos_pos := by norm_num
   lamNeg_pos := by norm_num
 
-@[simp, grind =] theorem GTSParams.symmetricHalf_μ : GTSParams.symmetricHalf.μ = 0 := rfl
-@[simp, grind =] theorem GTSParams.symmetricHalf_βPos : GTSParams.symmetricHalf.βPos = 1 / 2 := rfl
-@[simp, grind =] theorem GTSParams.symmetricHalf_βNeg : GTSParams.symmetricHalf.βNeg = 1 / 2 := rfl
-@[simp, grind =] theorem GTSParams.symmetricHalf_αPos : GTSParams.symmetricHalf.αPos = 1 := rfl
-@[simp, grind =] theorem GTSParams.symmetricHalf_αNeg : GTSParams.symmetricHalf.αNeg = 1 := rfl
-@[simp, grind =] theorem GTSParams.symmetricHalf_lamPos : GTSParams.symmetricHalf.lamPos = 1 := rfl
-@[simp, grind =] theorem GTSParams.symmetricHalf_lamNeg : GTSParams.symmetricHalf.lamNeg = 1 := rfl
+@[simp, grind =] theorem GTSParams.symmetricHalf_μ : GTSParams.symmetricHalf.μ = 0 := by rfl
+@[simp, grind =] theorem GTSParams.symmetricHalf_βPos : GTSParams.symmetricHalf.βPos = 1 / 2 := by
+  rfl
+@[simp, grind =] theorem GTSParams.symmetricHalf_βNeg : GTSParams.symmetricHalf.βNeg = 1 / 2 := by
+  rfl
+@[simp, grind =] theorem GTSParams.symmetricHalf_αPos : GTSParams.symmetricHalf.αPos = 1 := by rfl
+@[simp, grind =] theorem GTSParams.symmetricHalf_αNeg : GTSParams.symmetricHalf.αNeg = 1 := by rfl
+@[simp, grind =] theorem GTSParams.symmetricHalf_lamPos : GTSParams.symmetricHalf.lamPos = 1 := by
+  rfl
+@[simp, grind =] theorem GTSParams.symmetricHalf_lamNeg : GTSParams.symmetricHalf.lamNeg = 1 := by
+  rfl
 
 /-- Embeds `GTSParams` into `Fin 7 → ℝ` as `V = (μ, β₊, β₋, α₊, α₋, λ₊, λ₋)`. -/
-def GTSParams.toFin7 (p : GTSParams) : Fin 7 → ℝ :=
+@[expose] def GTSParams.toFin7 (p : GTSParams) : Fin 7 → ℝ :=
   ![p.μ, p.βPos, p.βNeg, p.αPos, p.αNeg, p.lamPos, p.lamNeg]
 
 /-- Constructs a `GTSParams` from a 7-dimensional coordinate vector `v : Fin 7 → ℝ` satisfying the
@@ -243,32 +247,32 @@ def GTSParams.ofFin7 (v : Fin 7 → ℝ) (hβPos : v 1 < 1) (hβNeg : v 2 < 1)
   lamPos_pos := hlamPos
   lamNeg_pos := hlamNeg
 
-@[simp, grind =] theorem GTSParams.toFin7_zero (p : GTSParams) : p.toFin7 0 = p.μ := rfl
-@[simp, grind =] theorem GTSParams.toFin7_one (p : GTSParams) : p.toFin7 1 = p.βPos := rfl
-@[simp, grind =] theorem GTSParams.toFin7_two (p : GTSParams) : p.toFin7 2 = p.βNeg := rfl
-@[simp, grind =] theorem GTSParams.toFin7_three (p : GTSParams) : p.toFin7 3 = p.αPos := rfl
-@[simp, grind =] theorem GTSParams.toFin7_four (p : GTSParams) : p.toFin7 4 = p.αNeg := rfl
-@[simp, grind =] theorem GTSParams.toFin7_five (p : GTSParams) : p.toFin7 5 = p.lamPos := rfl
-@[simp, grind =] theorem GTSParams.toFin7_six (p : GTSParams) : p.toFin7 6 = p.lamNeg := rfl
+@[simp, grind =] theorem GTSParams.toFin7_zero (p : GTSParams) : p.toFin7 0 = p.μ := by rfl
+@[simp, grind =] theorem GTSParams.toFin7_one (p : GTSParams) : p.toFin7 1 = p.βPos := by rfl
+@[simp, grind =] theorem GTSParams.toFin7_two (p : GTSParams) : p.toFin7 2 = p.βNeg := by rfl
+@[simp, grind =] theorem GTSParams.toFin7_three (p : GTSParams) : p.toFin7 3 = p.αPos := by rfl
+@[simp, grind =] theorem GTSParams.toFin7_four (p : GTSParams) : p.toFin7 4 = p.αNeg := by rfl
+@[simp, grind =] theorem GTSParams.toFin7_five (p : GTSParams) : p.toFin7 5 = p.lamPos := by rfl
+@[simp, grind =] theorem GTSParams.toFin7_six (p : GTSParams) : p.toFin7 6 = p.lamNeg := by rfl
 
 section OfFin7Simp
 variable (v : Fin 7 → ℝ) (hβPos : v 1 < 1) (hβNeg : v 2 < 1)
   (hαPos : 0 ≤ v 3) (hαNeg : 0 ≤ v 4) (hlamPos : 0 < v 5) (hlamNeg : 0 < v 6)
 
 @[simp, grind =] theorem GTSParams.ofFin7_μ :
-    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).μ = v 0 := rfl
+    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).μ = v 0 := by rfl
 @[simp, grind =] theorem GTSParams.ofFin7_βPos :
-    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).βPos = v 1 := rfl
+    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).βPos = v 1 := by rfl
 @[simp, grind =] theorem GTSParams.ofFin7_βNeg :
-    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).βNeg = v 2 := rfl
+    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).βNeg = v 2 := by rfl
 @[simp, grind =] theorem GTSParams.ofFin7_αPos :
-    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).αPos = v 3 := rfl
+    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).αPos = v 3 := by rfl
 @[simp, grind =] theorem GTSParams.ofFin7_αNeg :
-    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).αNeg = v 4 := rfl
+    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).αNeg = v 4 := by rfl
 @[simp, grind =] theorem GTSParams.ofFin7_lamPos :
-    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).lamPos = v 5 := rfl
+    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).lamPos = v 5 := by rfl
 @[simp, grind =] theorem GTSParams.ofFin7_lamNeg :
-    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).lamNeg = v 6 := rfl
+    (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).lamNeg = v 6 := by rfl
 
 @[simp, grind =] theorem GTSParams.toFin7_ofFin7 :
     (GTSParams.ofFin7 v hβPos hβNeg hαPos hαNeg hlamPos hlamNeg).toFin7 = v := by
@@ -295,7 +299,7 @@ theorem GTSParams.toFin7_injective : Function.Injective GTSParams.toFin7 := by
 
 /-- Open interior parameter domain `{v : Fin 7 → ℝ | v 1 < 1 ∧ v 2 < 1 ∧ 0 < v 3 ∧ 0 < v 4 ∧
 0 < v 5 ∧ 0 < v 6}` in `ℝ^7` for interior maximum-likelihood optimization. -/
-def gtsInteriorDomain : Set (Fin 7 → ℝ) :=
+@[expose] def gtsInteriorDomain : Set (Fin 7 → ℝ) :=
   {v | v 1 < 1 ∧ v 2 < 1 ∧ 0 < v 3 ∧ 0 < v 4 ∧ 0 < v 5 ∧ 0 < v 6}
 
 /-- The interior GTS parameter domain `gtsInteriorDomain` is an open subset of `Fin 7 → ℝ`. -/
@@ -344,7 +348,7 @@ theorem gtsTemperingFn_def (lamPos lamNeg x : ℝ) :
     gtsTemperingFn lamPos lamNeg x =
       if 0 < x then Real.exp (-(lamPos * x))
       else if x < 0 then Real.exp (-(lamNeg * |x|))
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =] theorem gtsTemperingFn_of_pos {lamPos lamNeg x : ℝ} (hx : 0 < x) :
     gtsTemperingFn lamPos lamNeg x = Real.exp (-(lamPos * x)) :=
@@ -389,7 +393,7 @@ theorem stableLevyDensity_def (βPos βNeg αPos αNeg x : ℝ) :
     stableLevyDensity βPos βNeg αPos αNeg x =
       if 0 < x then (if 0 ≤ αPos then αPos / x ^ (1 + βPos) else 0)
       else if x < 0 then (if 0 ≤ αNeg then αNeg / |x| ^ (1 + βNeg) else 0)
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =] theorem stableLevyDensity_of_pos {βPos βNeg αPos αNeg x : ℝ} (hαPos : 0 ≤ αPos)
     (hx : 0 < x) : stableLevyDensity βPos βNeg αPos αNeg x = αPos / x ^ (1 + βPos) := by
@@ -428,7 +432,7 @@ def stableLevyMeasure (βPos βNeg αPos αNeg : ℝ) : Measure ℝ :=
 
 theorem stableLevyMeasure_def (βPos βNeg αPos αNeg : ℝ) :
     stableLevyMeasure βPos βNeg αPos αNeg =
-      volume.withDensity fun x ↦ ENNReal.ofReal (stableLevyDensity βPos βNeg αPos αNeg x) := rfl
+      volume.withDensity fun x ↦ ENNReal.ofReal (stableLevyDensity βPos βNeg αPos αNeg x) := by rfl
 
 /-- `stableLevyMeasure` is σ-finite for all parameter values. -/
 instance instSigmaFiniteStableLevyMeasure (βPos βNeg αPos αNeg : ℝ) :
@@ -457,7 +461,7 @@ def oneSidedGTSDensity (β α lam x : ℝ) : ℝ :=
 
 theorem oneSidedGTSDensity_def (β α lam x : ℝ) :
     oneSidedGTSDensity β α lam x =
-      if 0 ≤ α ∧ 0 < x then α * Real.exp (-(lam * x)) / x ^ (1 + β) else 0 := rfl
+      if 0 ≤ α ∧ 0 < x then α * Real.exp (-(lam * x)) / x ^ (1 + β) else 0 := by rfl
 
 @[simp, grind =] theorem oneSidedGTSDensity_of_pos {β α lam x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) :
     oneSidedGTSDensity β α lam x = α * Real.exp (-(lam * x)) / x ^ (1 + β) :=
@@ -496,7 +500,7 @@ def oneSidedGTSMeasure (β α lam : ℝ) : Measure ℝ :=
 
 theorem oneSidedGTSMeasure_def (β α lam : ℝ) :
     oneSidedGTSMeasure β α lam =
-      volume.withDensity fun x ↦ ENNReal.ofReal (oneSidedGTSDensity β α lam x) := rfl
+      volume.withDensity fun x ↦ ENNReal.ofReal (oneSidedGTSDensity β α lam x) := by rfl
 
 /-- `oneSidedGTSMeasure` is σ-finite for all parameter values. -/
 instance instSigmaFiniteOneSidedGTSMeasure (β α lam : ℝ) :
@@ -531,7 +535,7 @@ def gtsLevyDensity (βPos βNeg αPos αNeg lamPos lamNeg x : ℝ) : ℝ :=
 
 theorem gtsLevyDensity_def (βPos βNeg αPos αNeg lamPos lamNeg x : ℝ) :
     gtsLevyDensity βPos βNeg αPos αNeg lamPos lamNeg x =
-      oneSidedGTSDensity βPos αPos lamPos x + oneSidedGTSDensity βNeg αNeg lamNeg (-x) := rfl
+      oneSidedGTSDensity βPos αPos lamPos x + oneSidedGTSDensity βNeg αNeg lamNeg (-x) := by rfl
 
 @[simp, grind =] theorem gtsLevyDensity_of_pos {βPos βNeg αPos αNeg lamPos lamNeg x : ℝ}
     (hαPos : 0 ≤ αPos) (hx : 0 < x) :
@@ -570,7 +574,7 @@ def gtsLevyMeasure (βPos βNeg αPos αNeg lamPos lamNeg : ℝ) : Measure ℝ :
 theorem gtsLevyMeasure_def (βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
     gtsLevyMeasure βPos βNeg αPos αNeg lamPos lamNeg =
       volume.withDensity fun x ↦
-        ENNReal.ofReal (gtsLevyDensity βPos βNeg αPos αNeg lamPos lamNeg x) := rfl
+        ENNReal.ofReal (gtsLevyDensity βPos βNeg αPos αNeg lamPos lamNeg x) := by rfl
 
 /-- `gtsLevyMeasure` is σ-finite for all parameter values. -/
 instance instSigmaFiniteGtsLevyMeasure (βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
@@ -583,7 +587,7 @@ def GTSParams.levyMeasure (p : GTSParams) : Measure ℝ :=
   gtsLevyMeasure p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg
 
 theorem GTSParams.levyMeasure_def (p : GTSParams) :
-    p.levyMeasure = gtsLevyMeasure p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg := rfl
+    p.levyMeasure = gtsLevyMeasure p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg := by rfl
 
 /-- Symmetric-index GTS (`βPos = βNeg = Y`, `αPos = αNeg = C`, `lamPos = M`, `lamNeg = G`)
 specializes to `cgmyLevyMeasure C G M Y` when `C, G, M > 0` and `Y < 2`. -/

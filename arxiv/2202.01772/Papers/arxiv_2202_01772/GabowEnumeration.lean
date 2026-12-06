@@ -53,7 +53,7 @@ Compiled source `Paper_Daniel_Collin.tex` (`arXiv:2202.01772`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Graph
 
@@ -64,6 +64,7 @@ section BridgesAndDescendants
 variable {V : Type*}
 
 /-- Delete a single directed arc `(u, v)` from a directed graph `D : Digraph V`. -/
+@[nolint defsWithUnderscore]
 def deleteArc (D : Digraph V) (u v : V) : Digraph V where
   Adj a b := D.Adj a b ∧ ¬ (a = u ∧ b = v)
 
@@ -74,13 +75,25 @@ theorem deleteArc_adj (D : Digraph V) (u v a b : V) :
 
 /-- **Definition 4.1(1) (`\cite[p.280]{gabow78}`)**: A directed graph `D` is **rooted at `r`** if
 there exists at least one spanning arborescence of `D` with root `r`. -/
+@[nolint defsWithUnderscore]
 def IsRootedAt [DecidableEq V] (D : Digraph V) (r : V) : Prop :=
   ∃ B : Finset (V × V), IsSpanningArborescence D r B
 
+/-- Characterization of `IsRootedAt`. -/
+theorem isRootedAt_iff [DecidableEq V] (D : Digraph V) (r : V) :
+    IsRootedAt D r ↔ ∃ B : Finset (V × V), IsSpanningArborescence D r B := by
+  exact Iff.rfl
+
 /-- **Definition 4.1(2) (`\cite[p.280]{gabow78}`)**: An arc `e` of `D` is a **bridge for `r`** if
 `D` is rooted at `r` but `D \ {e}` is not rooted at `r`. -/
+@[nolint defsWithUnderscore]
 def IsBridgeFor [DecidableEq V] (D : Digraph V) (r : V) (e : V × V) : Prop :=
   D.Adj e.1 e.2 ∧ IsRootedAt D r ∧ ¬ IsRootedAt (deleteArc D e.1 e.2) r
+
+/-- Unfolding of `IsBridgeFor`. -/
+lemma isBridgeFor_def [DecidableEq V] (D : Digraph V) (r : V) (e : V × V) :
+    IsBridgeFor D r e =
+      (D.Adj e.1 e.2 ∧ IsRootedAt D r ∧ ¬ IsRootedAt (deleteArc D e.1 e.2) r) := by rfl
 
 /-- **Definition 4.1(3) (`\cite[p.280]{gabow78}`)**: For an arc `e` of a directed graph `D` rooted
 at `r`, `e` is a bridge for `r` if and only if `e` belongs to every spanning arborescence of `D`
@@ -90,8 +103,9 @@ theorem isBridgeFor_iff_forall_mem [DecidableEq V] {D : Digraph V} {r : V} {e : 
     IsBridgeFor D r e ↔ ∀ B : Finset (V × V), IsSpanningArborescence D r B → e ∈ B := by
   constructor
   · rintro ⟨_, _, hnot⟩ B hB
+    rw [isSpanningArborescence_def] at hB
     by_contra heB
-    refine hnot ⟨B, ?_, hB.2⟩
+    refine hnot ⟨B, (isSpanningArborescence_def _ r B).mpr ⟨?_, hB.2⟩⟩
     intro a ha
     refine ⟨hB.1 a ha, fun h_eq ↦ heB ?_⟩
     rcases a with ⟨a1, a2⟩
@@ -101,24 +115,38 @@ theorem isBridgeFor_iff_forall_mem [DecidableEq V] {D : Digraph V} {r : V} {e : 
     exact ha
   · intro hall
     refine ⟨hadj, hroot, fun ⟨B, hB⟩ ↦ ?_⟩
-    have hB_D : IsSpanningArborescence D r B := ⟨fun a ha ↦ (hB.1 a ha).1, hB.2⟩
+    rw [isSpanningArborescence_def] at hB
+    have hB_D : IsSpanningArborescence D r B :=
+      (isSpanningArborescence_def D r B).mpr ⟨fun a ha ↦ (hB.1 a ha).1, hB.2⟩
     have heB : e ∈ B := hall B hB_D
     exact (hB.1 e heB).2 ⟨rfl, rfl⟩
 
 /-- **Section 4 (`\cite[p.284]{gabow78}`)**: `w` is a **descendant** of `v` in `L` if `w` is
 reachable from `v` along a (possibly empty) directed path of arcs in `L`. -/
+@[nolint defsWithUnderscore]
 def isDescendant (L : Finset (V × V)) (v w : V) : Prop :=
   Relation.ReflTransGen (fun a b ↦ (a, b) ∈ L) v w
 
+/-- Characterization of `isDescendant`. -/
+theorem isDescendant_iff (L : Finset (V × V)) (v w : V) :
+    isDescendant L v w ↔ Relation.ReflTransGen (fun a b ↦ (a, b) ∈ L) v w := by
+  exact Iff.rfl
+
 /-- **Section 4 (`\cite[p.284]{gabow78}`)**: `w` is a **nondescendant** of `v` in `L` if `w` is
 not reachable from `v` along a directed path of arcs in `L`. -/
+@[nolint defsWithUnderscore]
 def isNondescendant (L : Finset (V × V)) (v w : V) : Prop :=
   ¬ isDescendant L v w
 
+/-- Characterization of `isNondescendant`. -/
+theorem isNondescendant_iff (L : Finset (V × V)) (v w : V) :
+    isNondescendant L v w ↔ ¬ isDescendant L v w := by
+  exact Iff.rfl
+
 /-- Reflexivity of `isDescendant`. -/
 @[simp]
-theorem isDescendant_self (L : Finset (V × V)) (v : V) : isDescendant L v v :=
-  Relation.ReflTransGen.refl
+theorem isDescendant_self (L : Finset (V × V)) (v : V) : isDescendant L v v := by
+  exact Relation.ReflTransGen.refl
 
 /-- A rooted arborescence has no non-empty directed cycles. -/
 theorem isRootedArborescence_no_directed_cycle [DecidableEq V] {r : V} {B : Finset (V × V)}
@@ -273,7 +301,8 @@ theorem isSpanningArborescence_replace_incoming [Finite V] [DecidableEq V]
           subst hb_eq
           have hcyc : Relation.TransGen (fun x y ↦ (x, y) ∈ L) b b :=
             Relation.TransGen.tail' hva hab
-          exact isRootedArborescence_no_directed_cycle hL.2 hcyc rfl
+          exact isRootedArborescence_no_directed_cycle
+            ((isSpanningArborescence_def D r L).mp hL).2 hcyc rfl
         have hab' : (a, b) ∈ insert (u, v) (L.erase e) :=
           Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨hne, hab⟩)
         exact ih.tail hab'
@@ -304,7 +333,7 @@ theorem isBridgeFor_of_descendant_closed [Finite V] [DecidableEq V]
     (hclosed : ∀ ⦃x y : V⦄, D.Adj x y → isNondescendant L v x → isDescendant L v y → y = v)
     (hno_edge : ∀ u : V, D.Adj u v → (u, v) ≠ e → ¬ isNondescendant L v u) :
     IsBridgeFor D r e := by
-  refine ⟨hL.1 e he, ⟨L, hL⟩, fun ⟨B, hB⟩ ↦ ?_⟩
+  refine ⟨((isSpanningArborescence_def D r L).mp hL).1 e he, ⟨L, hL⟩, fun ⟨B, hB⟩ ↦ ?_⟩
   have hL_props := (isSpanningArborescence_iff_inDegree_and_reachable D r L).mp hL
   have hB_props :=
     (isSpanningArborescence_iff_inDegree_and_reachable (deleteArc D e.1 e.2) r B).mp hB
@@ -320,7 +349,8 @@ theorem isBridgeFor_of_descendant_closed [Finite V] [DecidableEq V]
       (Relation.reflTransGen_iff_eq_or_transGen.mp hrv).resolve_left hvr
     have hcyc : Relation.TransGen (fun a b ↦ (a, b) ∈ L) v v :=
       Relation.TransGen.trans_right hvr_desc htr
-    exact isRootedArborescence_no_directed_cycle hL.2 hcyc rfl
+    exact isRootedArborescence_no_directed_cycle
+      ((isSpanningArborescence_def D r L).mp hL).2 hcyc rfl
   have hrvB : Relation.ReflTransGen (fun a b ↦ (a, b) ∈ B) r v := hB_props.2.2.2 v
   have hex_cross : ∃ x y : V, (x, y) ∈ B ∧ isNondescendant L v x ∧ isDescendant L v y := by
     have haux : ∀ w : V, Relation.ReflTransGen (fun a b ↦ (a, b) ∈ B) r w →
@@ -351,10 +381,12 @@ section ReachabilityClosure
 variable {V : Type*} [DecidableEq V]
 
 /-- Single breadth-first expansion step along arcs in `L`. -/
+@[nolint defsWithUnderscore]
 def reachStep (L : Finset (V × V)) (S : Finset V) : Finset V :=
   S ∪ L.biUnion fun e ↦ if e.1 ∈ S then {e.2} else ∅
 
 /-- `k`-step reachability closure along arcs in `L`. -/
+@[nolint defsWithUnderscore]
 def reachN : ℕ → Finset (V × V) → Finset V → Finset V
   | 0, _, S => S
   | k + 1, L, S => reachN k L (reachStep L S)
@@ -471,6 +503,7 @@ theorem mem_reachN_card_iff [Fintype V] (L : Finset (V × V)) (v w : V) :
 
 /-- Computable bridge-test predicate (`\cite[Algorithm 1, line 20]{gabow78}`): returns `true` iff
 `E` contains an arc `(u, v)` with `u` a nondescendant of `v` in `L`. -/
+@[nolint defsWithUnderscore]
 def hasNondescendantEdge [Fintype V] (E L : Finset (V × V)) (v : V) : Bool :=
   decide (∃ a ∈ E, a.2 = v ∧ a.1 ∉ reachN (Fintype.card V) L {v})
 
@@ -494,6 +527,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 `(VT, ET)` depth-first using the frontier edge stack `F` and current available edge set `E`,
 returning all spanning arborescences extending `ET` within `E` together with the last computed
 spanning arborescence `L` for bridge testing. -/
+@[nolint defsWithUnderscore]
 def growAux (edgeList : List (V × V)) :
     Finset (V × V) → Finset V → Finset (V × V) → List (V × V) →
     List (Finset (V × V)) × Option (Finset (V × V))
@@ -537,6 +571,7 @@ decreasing_by
 
 /-- **Algorithm 2 (, computable variant over an explicit edge list)**:
 Initializes `T := ({r}, ∅)`, `F := [(u, v) ∈ edgeList | u = r ∧ v ≠ r]`, and invokes `growAux`. -/
+@[nolint defsWithUnderscore]
 def enumSpanningTreesOfList (D : Digraph V) [DecidableRel D.Adj]
     (edgeList : List (V × V)) (r : V) : List (Finset (V × V)) :=
   let E₀ : Finset (V × V) := Finset.univ.filter fun e ↦ D.Adj e.1 e.2
@@ -546,6 +581,7 @@ def enumSpanningTreesOfList (D : Digraph V) [DecidableRel D.Adj]
 
 /-- **Algorithm 2 (, Enumeration of spanning trees/arborescences of a directed
 graph)**: Enumerates all spanning arborescences of `D` rooted at `r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def enumSpanningTrees (D : Digraph V) (r : V) : List (Finset (V × V)) := by
   classical
   exact enumSpanningTreesOfList D Finset.univ.toList r
@@ -581,6 +617,20 @@ theorem growAux_def (edgeList : List (V × V))
               res₁ := by
   rw [growAux.eq_def]
   simp only [dite_eq_ite]
+  by_cases hcard : VT.card = Fintype.card V
+  · simp only [hcard, ↓reduceIte]
+  · simp only [hcard, ↓reduceIte]
+    cases F with
+    | nil => rfl
+    | cons e F_rest =>
+      dsimp only
+      by_cases hv : e.2 ∈ VT
+      · simp only [hv, ↓reduceIte]
+      · simp only [hv, ↓reduceIte]
+        cases hres : (growAux edgeList E (insert e.2 VT) (insert e ET)
+            (List.filter (fun a ↦ decide (a ∈ E ∧ a.1 = e.2 ∧ a.2 ∉ insert e.2 VT))
+                edgeList ++
+              List.filter (fun a ↦ decide (a.2 ≠ e.2)) F_rest)).2 <;> simp
 
 /-- Unfolding equation for `enumSpanningTreesOfList`. -/
 lemma enumSpanningTreesOfList_def (D : Digraph V) [DecidableRel D.Adj]
@@ -589,14 +639,14 @@ lemma enumSpanningTreesOfList_def (D : Digraph V) [DecidableRel D.Adj]
       let E₀ : Finset (V × V) := Finset.univ.filter fun e ↦ D.Adj e.1 e.2
       let el : List (V × V) := edgeList.filter fun e ↦ e ∈ E₀
       let F₀ : List (V × V) := el.filter fun e ↦ e.1 = r ∧ e.2 ≠ r
-      (growAux el E₀ {r} ∅ F₀).1 := rfl
+      (growAux el E₀ {r} ∅ F₀).1 := by rfl
 
 /-- Unfolding equation for `enumSpanningTrees`. -/
 lemma enumSpanningTrees_def (D : Digraph V) (r : V) :
     enumSpanningTrees D r =
       by
         classical
-        exact enumSpanningTreesOfList D Finset.univ.toList r := rfl
+        exact enumSpanningTreesOfList D Finset.univ.toList r := by rfl
 
 end ComputableGabowMyers
 

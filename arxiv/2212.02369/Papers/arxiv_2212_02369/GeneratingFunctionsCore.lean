@@ -90,7 +90,7 @@ Formalized under standard Lean axioms from `arXiv:2212.02369v1`:
 See `Papers/arxiv_2212_02369/GeneratingFunctions.lean` for the full errata list of Section 6.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset PowerSeries PowerSeries.WithPiTopology
 
@@ -101,7 +101,7 @@ open Nat.Partition
 /-! ### Subset Generating Series and Analytic Unit-Disk Convergence -/
 
 /-- Formal generating power series $\sum_{n=0}^{\infty} p_S(n) X^n \in R\llbracket X \rrbracket$. -/
-noncomputable def subsetGenSeries (R : Type*) [Semiring R]
+@[expose] noncomputable def subsetGenSeries (R : Type*) [Semiring R]
     (S : ∀ n : ℕ, Finset n.Partition) : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ ((S n).card : R)
 
@@ -140,7 +140,7 @@ theorem subsetGenSeries_union_disjoint (R : Type*) [Semiring R]
   ext n; simp [Finset.card_union_of_disjoint (hd n)]
 
 /-- Analytic generating function $\sum_{n=0}^{\infty} p_S(n) q^n$ evaluated at `q : ℝ`. -/
-noncomputable def subsetGenEval (S : ∀ n : ℕ, Finset n.Partition) (q : ℝ) : ℝ :=
+@[expose] noncomputable def subsetGenEval (S : ∀ n : ℕ, Finset n.Partition) (q : ℝ) : ℝ :=
   ∑' n : ℕ, ((S n).card : ℝ) * q ^ n
 
 /-- Definitional unfolding of `subsetGenEval`. -/
@@ -562,14 +562,14 @@ abbrev PosMultTuple (m : ℕ) : Type :=
   {mv : Fin m → ℕ // ∀ i, 0 < mv i}
 
 /-- Total partition weight $\sum_{i=0}^{m-1} k_i \lambda_i$ of `(pv, mv)`. -/
-def tupleWeight {m : ℕ} (pv : StrictlyDecPosTuple m) (mv : PosMultTuple m) : ℕ :=
+@[expose] def tupleWeight {m : ℕ} (pv : StrictlyDecPosTuple m) (mv : PosMultTuple m) : ℕ :=
   ∑ i : Fin m, mv.1 i * pv.1 i
 
 theorem tupleWeight_def {m : ℕ} (pv : StrictlyDecPosTuple m) (mv : PosMultTuple m) :
     tupleWeight pv mv = ∑ i : Fin m, mv.1 i * pv.1 i := rfl
 
 /-- Partition $(\lambda_1, \ldots, \lambda_m) \times [k_1, \ldots, k_m]$ of `tupleWeight pv mv`. -/
-def partitionOfTuple {m : ℕ} (pv : StrictlyDecPosTuple m) (mv : PosMultTuple m) :
+@[expose] def partitionOfTuple {m : ℕ} (pv : StrictlyDecPosTuple m) (mv : PosMultTuple m) :
     (tupleWeight pv mv).Partition :=
   ofPartMult pv.1 mv.1 pv.2.1 pv.2.2 mv.2 rfl
 
@@ -620,7 +620,7 @@ theorem penultimateMult_partitionOfTuple {m : ℕ} (hm : 2 ≤ m)
   penultimateMult_eq_of_parts_sum pv.1 mv.1 hm pv.2.1 mv.2 rfl
 
 /-- Global bijection between `Σ n : ℕ, n.Partition` and `(m, pv, mv)`. -/
-def sigmaPartitionEquiv :
+@[expose] def sigmaPartitionEquiv :
     (Σ n : ℕ, n.Partition) ≃ Σ m : ℕ, StrictlyDecPosTuple m × PosMultTuple m where
   toFun x := ⟨x.2.numDistinctParts,
     (⟨partAt x.2, strictAnti_partAt x.2, partAt_pos x.2⟩, ⟨multAt x.2, multAt_pos x.2⟩)⟩

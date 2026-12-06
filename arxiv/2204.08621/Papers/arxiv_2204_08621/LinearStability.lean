@@ -73,7 +73,7 @@ the normalized `bdf4` multistep tableau is re-exported from
 ## Source correspondence
 
 - `main_arxiv.tex`:
-  - Section 3.1 (, , lines 275 and 911–958):
+  - Section 3.1 (`Eq. (13)`, `Table 1`, lines 275 and 911–958):
     `leftHalfPlane`, `IsAStableDomain`, `stiffnessRatio`, `one_le_stiffnessRatio`,
     `stiffnessRatio_eq_zero_of_zero_mem_spectrum`, `stabilityDomainFE`, `stabilityDomainBE`,
     `stabilityDomainCN`, `stabilityDomainCN_iff_norm_lt`, `stabilityDomainCN_eq_tableau`,
@@ -88,11 +88,11 @@ the normalized `bdf4` multistep tableau is re-exported from
     `linearOde_backwardEuler_tendsto_zero`, `linearOde_crankNicolson_tendsto_zero`,
     `linearOde_backwardEuler_tendsto_zero_real`, `linearOde_crankNicolson_tendsto_zero_real`,
     `linearOde_backwardEuler_vec_tendsto_zero`, `linearOde_crankNicolson_vec_tendsto_zero`.
-  - Appendix A (, lines 1498–1530): formalized in
+  - Appendix A (`main_arxiv.tex:1498–1530`): formalized in
     `Papers/arxiv_2204_08621/DormandPrince.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_08621
 
@@ -103,30 +103,33 @@ open scoped Topology NNReal ENNReal Matrix
 section StiffnessAndDomain
 
 /-- The open left half-plane $\mathbb{C}^- = \{z \in \mathbb{C} \mid \mathrm{Re}(z) < 0\}$. -/
+@[nolint defsWithUnderscore]
 def leftHalfPlane : Set ℂ := {z : ℂ | z.re < 0}
 
 /-- Definitional unfolding of `leftHalfPlane`. -/
-lemma leftHalfPlane_def : leftHalfPlane = {z : ℂ | z.re < 0} := rfl
+lemma leftHalfPlane_def : leftHalfPlane = {z : ℂ | z.re < 0} := by rfl
 
 /-- Membership characterization for `leftHalfPlane`. -/
 @[simp, grind =]
-lemma mem_leftHalfPlane_iff {z : ℂ} : z ∈ leftHalfPlane ↔ z.re < 0 := Iff.rfl
+lemma mem_leftHalfPlane_iff {z : ℂ} : z ∈ leftHalfPlane ↔ z.re < 0 := by exact Iff.rfl
 
 /-- A complex stability domain $\mathcal{D} \subseteq \mathbb{C}$ is $A$-stable if
 $\mathbb{C}^- \subseteq \mathcal{D}$. -/
+@[nolint defsWithUnderscore]
 def IsAStableDomain (D : Set ℂ) : Prop := leftHalfPlane ⊆ D
 
 /-- Definitional unfolding of `IsAStableDomain`. -/
-lemma isAStableDomain_def (D : Set ℂ) : IsAStableDomain D = (leftHalfPlane ⊆ D) := rfl
+lemma isAStableDomain_def (D : Set ℂ) : IsAStableDomain D = (leftHalfPlane ⊆ D) := by rfl
 
 /-- Characterization of `IsAStableDomain` via pointwise membership on $\mathrm{Re}(z) < 0$. -/
 @[simp, grind =]
 lemma isAStableDomain_iff {D : Set ℂ} :
-    IsAStableDomain D ↔ ∀ z : ℂ, z.re < 0 → z ∈ D := Iff.rfl
+    IsAStableDomain D ↔ ∀ z : ℂ, z.re < 0 → z ∈ D := by exact Iff.rfl
 
 /-- The stiffness ratio $Q = \frac{\sup \{|\mathrm{Re}(\mu)| : \mu \in \sigma(\mathbf{A})\}}
 {\inf \{|\mathrm{Re}(\mu)| : \mu \in \sigma(\mathbf{A})\}}$ of a real matrix
 $\mathbf{A} \in \mathbb{R}^{d \times d}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def stiffnessRatio {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   sSup ((fun μ : ℂ ↦ |μ.re|) '' spectrum ℂ (A.map Complex.ofReal)) /
     sInf ((fun μ : ℂ ↦ |μ.re|) '' spectrum ℂ (A.map Complex.ofReal))
@@ -135,7 +138,7 @@ noncomputable def stiffnessRatio {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) : �
 lemma stiffnessRatio_def {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
     stiffnessRatio A =
       sSup ((fun μ : ℂ ↦ |μ.re|) '' spectrum ℂ (A.map Complex.ofReal)) /
-        sInf ((fun μ : ℂ ↦ |μ.re|) '' spectrum ℂ (A.map Complex.ofReal)) := rfl
+        sInf ((fun μ : ℂ ↦ |μ.re|) '' spectrum ℂ (A.map Complex.ofReal)) := by rfl
 
 /-- The stiffness ratio of any real square matrix is non-negative. -/
 lemma stiffnessRatio_nonneg {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
@@ -229,38 +232,41 @@ section TableOneStability
 
 /-- Linear stability domain of Forward Euler: $\mathcal{D}_{\mathrm{FE}} =
 \{z \in \mathbb{C} \mid |1 + z| < 1\}$. -/
+@[nolint defsWithUnderscore]
 def stabilityDomainFE : Set ℂ := {z : ℂ | ‖1 + z‖ < 1}
 
 /-- Definitional unfolding of `stabilityDomainFE`. -/
-lemma stabilityDomainFE_def : stabilityDomainFE = {z : ℂ | ‖1 + z‖ < 1} := rfl
+lemma stabilityDomainFE_def : stabilityDomainFE = {z : ℂ | ‖1 + z‖ < 1} := by rfl
 
 /-- Membership characterization for `stabilityDomainFE`. -/
 @[simp, grind =]
-lemma mem_stabilityDomainFE_iff {z : ℂ} : z ∈ stabilityDomainFE ↔ ‖1 + z‖ < 1 := Iff.rfl
+lemma mem_stabilityDomainFE_iff {z : ℂ} : z ∈ stabilityDomainFE ↔ ‖1 + z‖ < 1 := by exact Iff.rfl
 
 /-- Linear stability domain of Backward Euler: $\mathcal{D}_{\mathrm{BE}} =
 \{z \in \mathbb{C} \mid 1 < |1 - z|\}$. -/
+@[nolint defsWithUnderscore]
 def stabilityDomainBE : Set ℂ := {z : ℂ | 1 < ‖1 - z‖}
 
 /-- Definitional unfolding of `stabilityDomainBE`. -/
-lemma stabilityDomainBE_def : stabilityDomainBE = {z : ℂ | 1 < ‖1 - z‖} := rfl
+lemma stabilityDomainBE_def : stabilityDomainBE = {z : ℂ | 1 < ‖1 - z‖} := by rfl
 
 /-- Membership characterization for `stabilityDomainBE`. -/
 @[simp, grind =]
-lemma mem_stabilityDomainBE_iff {z : ℂ} : z ∈ stabilityDomainBE ↔ 1 < ‖1 - z‖ := Iff.rfl
+lemma mem_stabilityDomainBE_iff {z : ℂ} : z ∈ stabilityDomainBE ↔ 1 < ‖1 - z‖ := by exact Iff.rfl
 
 /-- Linear stability domain of Crank–Nicolson: $\mathcal{D}_{\mathrm{CN}} =
 \{z \in \mathbb{C} \mid z \neq 2 \land |\frac{1 + z / 2}{1 - z / 2}| < 1\}$. -/
+@[nolint defsWithUnderscore]
 def stabilityDomainCN : Set ℂ := {z : ℂ | z ≠ 2 ∧ ‖(1 + z / 2) / (1 - z / 2)‖ < 1}
 
 /-- Definitional unfolding of `stabilityDomainCN`. -/
 lemma stabilityDomainCN_def :
-    stabilityDomainCN = {z : ℂ | z ≠ 2 ∧ ‖(1 + z / 2) / (1 - z / 2)‖ < 1} := rfl
+    stabilityDomainCN = {z : ℂ | z ≠ 2 ∧ ‖(1 + z / 2) / (1 - z / 2)‖ < 1} := by rfl
 
 /-- Membership characterization for `stabilityDomainCN`. -/
 @[simp, grind =]
 lemma mem_stabilityDomainCN_iff {z : ℂ} :
-    z ∈ stabilityDomainCN ↔ z ≠ 2 ∧ ‖(1 + z / 2) / (1 - z / 2)‖ < 1 := Iff.rfl
+    z ∈ stabilityDomainCN ↔ z ≠ 2 ∧ ‖(1 + z / 2) / (1 - z / 2)‖ < 1 := by exact Iff.rfl
 
 /-- Denominator-free norm characterization of Crank–Nicolson stability:
 $z \in \mathcal{D}_{\mathrm{CN}} \iff |1 + z / 2| < |1 - z / 2|$. -/

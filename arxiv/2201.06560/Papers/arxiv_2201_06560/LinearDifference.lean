@@ -58,6 +58,12 @@ Rosenthal and Rosenthal (`arXiv:2201.06560`), where Player Two's shot success pr
 - `horse.tex` (`arXiv:2201.06560`), Section "Unequal Players",
   subsection "Linear Difference case" (lines 282–336).
 - `horse.tex`, summary table Rows 2–3 (lines 409–415).
+
+## Formalization Notes
+
+See `README.md#formalization-notes` for the lower-endpoint repair of `linearDiffDomain`
+(`(max(0, d), min(1, 1 + d))` vs. `(0, min(1, 1 + d))` in `horse.tex`, line 286), witnessed by
+`Papers.arxiv_2201_06560.linearDiff_upper_only_counterexample`.
 -/
 
 namespace Papers.arxiv_2201_06560
@@ -68,6 +74,7 @@ public section
 
 /-- Exact parameter domain `(max 0 d, min 1 (1 + d))` of `p₁` ensuring that both `p₁ ∈ (0, 1)`
 and `p₂ = p₁ - d ∈ (0, 1)` (`horse.tex`, lines 284–286). -/
+@[nolint defsWithUnderscore]
 def linearDiffDomain (d : ℝ) : Set ℝ :=
   Set.Ioo (max 0 d) (min 1 (1 + d))
 

@@ -630,4 +630,10 @@ theorem rbDefect_bianchi₂ {𝒯 : LeibnizTriple.Algebra R L} (ρ : 𝒯.Rep V)
 
 end Bianchi
 
+attribute [nolint defsWithUnderscore]
+  ReducedCohomology1 RelRBCohomology1 RelRBCohomology3 innerCocycle innerCocycleSubmodule
+  instAddCommGroupReducedCohomology1 instModuleReducedCohomology1 mkReducedCohomology1
+  mkRelRBCohomology3 rbDefectTriple relRBCoboundary1 relRBCoboundary3₁ relRBCoboundary3₂
+  relRBCocycle1 relRBCocycle3
+
 end Papers.arxiv_2210_04589

@@ -41,13 +41,13 @@ Formalizes the main theorems of Venkatesha and Aruna Kumara (`arXiv:2206.04898v1
 
 ## Source correspondence
 - `484.tex` (`arXiv:2206.04898v1`):
-  - Section 2 (`h = \frac{1}{2} \mathcal{L}_\xi \varphi`): `half_lieBracket_ξ_φ_eq_hOp`.
-  - Section 1 / 3.1: `theorem_1_1_yamabeSoliton`,
+  - Section 2 (`h = (1 / 2) 𝓛_ξ φ`, `484.tex:80`): `half_lieBracket_ξ_φ_eq_hOp`.
+  - Section 1 / 3.1 (Theorem 1.1, `484.tex:61-63, 110-159`): `theorem_1_1_yamabeSoliton`,
     `theorem_1_1_quasiYamabeSoliton`, `eq_zero_of_isQuasiYamabeSoliton_collinear_ξ`.
-  - Section 1 / 3.2: `theorem_1_2_quasiYamabeGradientSoliton`,
-    `theorem_1_2_yamabeGradientSoliton`, `theorem_1_2_nonGradient_constScalar`,
-    `theorem_1_2_nonGradient_collinear`.
-  - Section 3: `remark_repaired_quasiYamabeGradientSoliton`,
+  - Section 1 / 3.2 (Theorem 1.2, `484.tex:65-67, 187-229`):
+    `theorem_1_2_quasiYamabeGradientSoliton`, `theorem_1_2_yamabeGradientSoliton`,
+    `theorem_1_2_nonGradient_constScalar`, `theorem_1_2_nonGradient_collinear`.
+  - Section 3 (Remark 3.3, `484.tex:231-233`): `remark_repaired_quasiYamabeGradientSoliton`,
     `remark_yamabeGradientSoliton`.
 
 ## Formalization Notes
@@ -529,7 +529,8 @@ theorem theorem_1_2_quasiYamabeGradientSoliton
     intro x w
     have hfun : (leviCivitaConnection I M).scalarCurvature = fun _ : M ↦ lam := funext hr_eq
     rw [hfun, mvfderiv_const, zero_apply]
-  refine flat_or_const_of_curvatureTensor_mgradient_eq_zero hc hdim hq hsol.2.1 fun x u v ↦ ?_
+  refine flat_or_const_of_curvatureTensor_mgradient_eq_zero hc hdim hq
+    ((isQuasiYamabeGradientSoliton_def I f lam m).mp hsol).2.1 fun x u v ↦ ?_
   rw [curvatureTensor_mgradient_of_isQuasiYamabeGradientSoliton hsol x u v,
     hr_deriv x u, hr_deriv x v, hr_eq x, sub_self, zero_div, zero_smul, zero_smul, zero_smul,
     sub_self, add_zero]
@@ -550,7 +551,8 @@ theorem theorem_1_2_yamabeGradientSoliton
     intro x w
     have hfun : (leviCivitaConnection I M).scalarCurvature = fun _ : M ↦ lam := funext hr_eq
     rw [hfun, mvfderiv_const, zero_apply]
-  refine flat_or_const_of_curvatureTensor_mgradient_eq_zero hc hdim hq hsol.1 fun x u v ↦ ?_
+  refine flat_or_const_of_curvatureTensor_mgradient_eq_zero hc hdim hq
+    ((isYamabeGradientSoliton_def I f lam).mp hsol).1 fun x u v ↦ ?_
   rw [curvatureTensor_mgradient_of_isYamabeGradientSoliton hsol x u v,
     hr_deriv x u, hr_deriv x v, zero_smul, zero_smul, sub_self]
 
@@ -575,12 +577,12 @@ theorem theorem_1_2_nonGradient_collinear
     (x : M) : V x = 0 :=
   eq_zero_of_isQuasiYamabeSoliton_collinear_ξ hc hdim hsol hcol x
 
-/-- **Repaired Remark (`\label{rem}`, `m ≠ 0`)**: replacing compactness by constant scalar
-curvature on a connected `3`-dimensional contact metric manifold with `Q φ = φ Q`, a quasi Yamabe
-gradient soliton (`m ≠ 0`) forces `M` to be flat or `f` to be constant provided at some
-(equivalently every) point `tr l = 0 ∨ tr l ≠ 2 (r - λ) / m ∨ r ≠ 3 tr l`. (See `Witnesses.lean`
-for the counterexample on an open hemisphere of `S³` showing the Remark fails without this
-condition.) -/
+/-- **Repaired Remark (`484.tex:231-233`, Remark 3.3, `m ≠ 0`)**: replacing compactness by
+constant scalar curvature on a connected `3`-dimensional contact metric manifold with `Q φ = φ Q`,
+a quasi Yamabe gradient soliton (`m ≠ 0`) forces `M` to be flat or `f` to be constant provided at
+some (equivalently every) point `tr l = 0 ∨ tr l ≠ 2 (r - λ) / m ∨ r ≠ 3 tr l`. (See
+`Witnesses.lean` for the counterexample on an open hemisphere of `S³` showing the Remark fails
+without this condition.) -/
 theorem remark_repaired_quasiYamabeGradientSoliton [PreconnectedSpace M]
     {S : AlmostContactMetricStructure I M} (hc : S.IsContactMetric)
     (hdim : Module.finrank ℝ E = 3) (hq : RicciCommutesPhi S)
@@ -594,6 +596,7 @@ theorem remark_repaired_quasiYamabeGradientSoliton [PreconnectedSpace M]
       (leviCivitaConnection I M).scalarCurvature x ≠
         3 * LinearMap.trace ℝ (TangentSpace I x) (lOp S x)) :
     (∀ x : M, (leviCivitaConnection I M).curvatureTensor x = 0) ∨ (∀ x y : M, f x = f y) := by
+  have hf_cm : ContMDiff I 𝓘(ℝ) ∞ f := ((isQuasiYamabeGradientSoliton_def I f lam m).mp hsol).2.1
   by_cases hM : Nonempty M
   · obtain ⟨x₀⟩ := hM
     have hr_deriv : ∀ (x : M) (w : TangentSpace I x),
@@ -604,7 +607,7 @@ theorem remark_repaired_quasiYamabeGradientSoliton [PreconnectedSpace M]
       rw [hfun, mvfderiv_const, zero_apply]
     rcases hsharp x₀ with hl0 | hne1 | hne2
     · exact Or.inl fun x ↦ curvatureTensor_eq_zero_of_trace_lOp_eq_zero_at hc hdim hq hl0 x
-    · refine Or.inr (const_of_mvfderiv_eq_smul_η hc hdim hsol.2.1 fun x u ↦ ?_)
+    · refine Or.inr (const_of_mvfderiv_eq_smul_η hc hdim hf_cm fun x u ↦ ?_)
       have h1 : inner ℝ ((leviCivitaConnection I M).curvatureTensor x u (S.ξ x)
           (mgradient I f x)) (S.ξ x) =
           (((leviCivitaConnection I M).scalarCurvature x - lam) / m) *
@@ -630,7 +633,7 @@ theorem remark_repaired_quasiYamabeGradientSoliton [PreconnectedSpace M]
       linarith [(mul_eq_zero.mp hprod).resolve_left hcoeff]
     · by_cases htr : LinearMap.trace ℝ (TangentSpace I x₀) (lOp S x₀) =
           2 * ((leviCivitaConnection I M).scalarCurvature x₀ - lam) / m
-      · refine Or.inr (const_of_mvfderiv_eq_smul_η hc hdim hsol.2.1 fun x u ↦ ?_)
+      · refine Or.inr (const_of_mvfderiv_eq_smul_η hc hdim hf_cm fun x u ↦ ?_)
         obtain ⟨b, hb2, _, _, _⟩ := S.exists_phiOrthonormalBasis hdim x
         have hη0 : S.η x (b 0) = 0 := by
           rw [← S.inner_ξ_right, ← hb2, b.inner_eq_zero (by decide)]
@@ -674,7 +677,7 @@ theorem remark_repaired_quasiYamabeGradientSoliton [PreconnectedSpace M]
         conv_lhs => rw [hu, map_sum, Fin.sum_univ_three]
         simp only [map_smul, smul_eq_mul, hdf0, hdf1, hb2, mul_zero, zero_add, S.inner_ξ_left,
           mul_comm (S.η x u)]
-      · refine Or.inr (const_of_mvfderiv_eq_smul_η hc hdim hsol.2.1 fun x u ↦ ?_)
+      · refine Or.inr (const_of_mvfderiv_eq_smul_η hc hdim hf_cm fun x u ↦ ?_)
         have h1 : inner ℝ ((leviCivitaConnection I M).curvatureTensor x u (S.ξ x)
             (mgradient I f x)) (S.ξ x) =
             (((leviCivitaConnection I M).scalarCurvature x - lam) / m) *
@@ -700,7 +703,7 @@ theorem remark_repaired_quasiYamabeGradientSoliton [PreconnectedSpace M]
         linarith [(mul_eq_zero.mp hprod).resolve_left hcoeff]
   · exact Or.inl fun x ↦ absurd ⟨x⟩ hM
 
-/-- **Remark (`\label{rem}`, `m = ∞` Yamabe gradient case)**: for a Yamabe gradient soliton
+/-- **Remark 3.3 (`484.tex:231-233`, `m = ∞` Yamabe gradient case)**: for a Yamabe gradient soliton
 (`m = ∞`) on a connected `3`-dimensional contact metric manifold with `Q φ = φ Q` and constant
 scalar curvature, `M` is flat (`R = 0`) or `f` is constant unconditionally. -/
 theorem remark_yamabeGradientSoliton [PreconnectedSpace M]
@@ -718,7 +721,8 @@ theorem remark_yamabeGradientSoliton [PreconnectedSpace M]
       have hfun : (leviCivitaConnection I M).scalarCurvature =
           fun _ : M ↦ (leviCivitaConnection I M).scalarCurvature x₀ := funext fun y ↦ hr y x₀
       rw [hfun, mvfderiv_const, zero_apply]
-    refine flat_or_const_of_curvatureTensor_mgradient_eq_zero hc hdim hq hsol.1 fun x u v ↦ ?_
+    refine flat_or_const_of_curvatureTensor_mgradient_eq_zero hc hdim hq
+      ((isYamabeGradientSoliton_def I f lam).mp hsol).1 fun x u v ↦ ?_
     rw [curvatureTensor_mgradient_of_isYamabeGradientSoliton hsol x u v,
       hr_deriv x u, hr_deriv x v, zero_smul, zero_smul, sub_self]
   · exact Or.inl fun x ↦ absurd ⟨x⟩ hM

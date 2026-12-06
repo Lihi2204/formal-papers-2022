@@ -26,8 +26,11 @@ the equilibrium guarantee for the carrier assignment produced by `FEAT` from `ar
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.10211».subsetUtility_waterfilling_mono_gain`: monotonicity of single-user
-  subset water-filling utility with respect to channel gains (Section 5 Observation (c)).
+- `Papers.«arxiv-2206.10211».subsetUtility_waterfilling_mono_gain`,
+  `Papers.«arxiv-2206.10211».subsetUtility_waterfilling_le_of_inj`,
+  `Papers.«arxiv-2206.10211».subsetUtility_waterfilling_top_carriers`: monotonicity and top-$L$
+  subset-selection optimality of single-user subset water-filling utility with respect to channel
+  gains (Section 5 Observation (c)).
 - `Papers.«arxiv-2206.10211».prop_dcwg_equilibria`: characterization of Nash equilibria of the
   disjoint-carrier water-filling game via reduced-carrier water-filling (`Proposition 1`).
 - `Papers.«arxiv-2206.10211».cor_dcwg_feat_ne`: every water-filling allocation on the carrier
@@ -39,9 +42,10 @@ the equilibrium guarantee for the carrier assignment produced by `FEAT` from `ar
 ## Source correspondence
 
 Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
-- Section 5 Observation (c): `subsetUtility_waterfilling_mono_gain`.
-- Proposition 1 (`\label{prop:DCWGequilibria}`): `prop_dcwg_equilibria`.
-- Corollary 1 (`\label{cor:DCWGalgoNE}`): `cor_dcwg_feat_ne`.
+- Section 5 Observation (c): `subsetUtility_waterfilling_mono_gain`,
+  `subsetUtility_waterfilling_le_of_inj`, `subsetUtility_waterfilling_top_carriers`.
+- Proposition 1 (`arxiv.tex:366–372`): `prop_dcwg_equilibria`.
+- Corollary 1 (`arxiv.tex:375–381`): `cor_dcwg_feat_ne`.
 -/
 
 public section
@@ -79,6 +83,166 @@ theorem subsetUtility_waterfilling_mono_gain {g₁ g₂ : Fin K → ℝ} {P sigm
       linarith
     exact Real.logb_le_logb_of_le one_lt_two hpos (by linarith)
   exact hmono_q₁.trans (hq₂_max q₁ hq₁_mem)
+
+/-- Subset-gain comparison for interference-free single-user water-filling
+(`Section 5`, Observation `(c)` of `arXiv:2206.10211v1`): if an injective map
+$\phi : T \to S$ satisfies $g(k) \le g(\phi(k))$ for all $k \in T$, then the optimal water-filling
+throughput on $S$ is at least that on $T$. -/
+theorem subsetUtility_waterfilling_le_of_inj {g : Fin K → ℝ} {P sigmaSq : ℝ}
+    {T S : Finset (Fin K)} {qT qS : Fin K → ℝ} {phi : Fin K → Fin K}
+    (hT : T.Nonempty) (hS : S.Nonempty)
+    (hgT : ∀ k ∈ T, 0 < g k) (hgS : ∀ k ∈ S, 0 < g k)
+    (hP : 0 < P) (hsigma : 0 < sigmaSq)
+    (hphi_mem : ∀ k ∈ T, phi k ∈ S)
+    (hphi_inj : Set.InjOn phi T)
+    (hphi_le : ∀ k ∈ T, g k ≤ g (phi k))
+    (hqT : IsSubsetWaterfilling g P sigmaSq T qT)
+    (hqS : IsSubsetWaterfilling g P sigmaSq S qS) :
+    subsetUtility g sigmaSq T qT ≤ subsetUtility g sigmaSq S qS := by
+  classical
+  obtain ⟨hqT_mem, _⟩ := (isSubsetWaterfilling_iff_isMaxOn hT hgT hP hsigma).mp hqT
+  obtain ⟨_, hqS_max⟩ := (isSubsetWaterfilling_iff_isMaxOn hS hgS hP hsigma).mp hqS
+  have hqT_prop := mem_subsetBudgetSet_iff.mp hqT_mem
+  let q' : Fin K → ℝ := fun s ↦ ∑ k ∈ T.filter (fun k ↦ phi k = s), qT k
+  have hq'_at : ∀ k ∈ T, q' (phi k) = qT k := by
+    intro k hk
+    have hfilt : T.filter (fun k' ↦ phi k' = phi k) = {k} := by
+      ext k'
+      simp only [Finset.mem_filter, Finset.mem_singleton]
+      exact ⟨fun ⟨hk', hEq⟩ ↦ hphi_inj hk' hk hEq, fun hEq ↦ by subst hEq; exact ⟨hk, rfl⟩⟩
+    dsimp only [q']
+    rw [hfilt, Finset.sum_singleton]
+  have hq'_mem : q' ∈ subsetBudgetSet P S := by
+    rw [mem_subsetBudgetSet_iff]
+    refine ⟨fun s ↦ Finset.sum_nonneg fun k _ ↦ hqT_prop.1 k, ?_, ?_⟩
+    · intro s hs_not
+      refine Finset.sum_eq_zero fun k hk ↦ ?_
+      have hk_mem := (Finset.mem_filter.mp hk).1
+      have hEq := (Finset.mem_filter.mp hk).2
+      exact absurd (hEq ▸ hphi_mem k hk_mem) hs_not
+    · dsimp only [q']
+      rw [← Finset.sum_biUnion]
+      · have hEq_set : (S.biUnion fun s ↦ T.filter (fun k ↦ phi k = s)) = T := by
+          ext k
+          simp only [Finset.mem_biUnion, Finset.mem_filter]
+          exact ⟨fun ⟨_, _, hk, _⟩ ↦ hk, fun hk ↦ ⟨phi k, hphi_mem k hk, hk, rfl⟩⟩
+        rw [hEq_set]
+        exact hqT_prop.2.2
+      · intro s₁ _ s₂ _ hne
+        dsimp only [Function.onFun]
+        rw [Finset.disjoint_left]
+        intro k hk₁ hk₂
+        exact hne ((Finset.mem_filter.mp hk₁).2.symm.trans (Finset.mem_filter.mp hk₂).2)
+  have hutil_le : subsetUtility g sigmaSq T qT ≤ subsetUtility g sigmaSq S q' := by
+    rw [subsetUtility_def, subsetUtility_def]
+    have hstep1 :
+        ∑ k ∈ T, Real.logb 2 (1 + g k * qT k / sigmaSq) ≤
+          ∑ k ∈ T, Real.logb 2 (1 + g (phi k) * q' (phi k) / sigmaSq) := by
+      refine Finset.sum_le_sum fun k hk ↦ ?_
+      rw [hq'_at k hk]
+      have hqk_nonneg : 0 ≤ qT k := hqT_prop.1 k
+      have hmul : g k * qT k ≤ g (phi k) * qT k :=
+        mul_le_mul_of_nonneg_right (hphi_le k hk) hqk_nonneg
+      have hdiv : g k * qT k / sigmaSq ≤ g (phi k) * qT k / sigmaSq :=
+        div_le_div_of_nonneg_right hmul hsigma.le
+      have hpos : 0 < 1 + g k * qT k / sigmaSq := by
+        have : 0 ≤ g k * qT k / sigmaSq :=
+          div_nonneg (mul_nonneg (hgT k hk).le hqk_nonneg) hsigma.le
+        linarith
+      exact Real.logb_le_logb_of_le one_lt_two hpos (by linarith)
+    have hstep2 :
+        ∑ k ∈ T, Real.logb 2 (1 + g (phi k) * q' (phi k) / sigmaSq) ≤
+          ∑ s ∈ S, Real.logb 2 (1 + g s * q' s / sigmaSq) := by
+      have himg :
+          ∑ k ∈ T, Real.logb 2 (1 + g (phi k) * q' (phi k) / sigmaSq) =
+            ∑ s ∈ T.image phi, Real.logb 2 (1 + g s * q' s / sigmaSq) :=
+        (Finset.sum_image (f := fun s ↦ Real.logb 2 (1 + g s * q' s / sigmaSq))
+          (fun x hx y hy h ↦ hphi_inj hx hy h)).symm
+      rw [himg]
+      refine Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_
+      · intro s hs
+        rw [Finset.mem_image] at hs
+        obtain ⟨k, hk, rfl⟩ := hs
+        exact hphi_mem k hk
+      · intro s hs _
+        have hq's_nonneg : 0 ≤ q' s := (mem_subsetBudgetSet_iff.mp hq'_mem).1 s
+        have : 0 ≤ g s * q' s / sigmaSq :=
+          div_nonneg (mul_nonneg (hgS s hs).le hq's_nonneg) hsigma.le
+        exact Real.logb_nonneg one_lt_two (by linarith)
+    exact hstep1.trans hstep2
+  exact hutil_le.trans (hqS_max q' hq'_mem)
+
+/-- Top-$L$ carrier optimality (`Section 5`, Observation `(c)` of `arXiv:2206.10211v1`): among
+carrier subsets of size at most $|S|$, selecting a subset $S$ of the best channel gains
+($g_k \le g_s$ for all $k \notin S, s \in S$) maximizes single-user water-filling throughput. -/
+theorem subsetUtility_waterfilling_top_carriers {g : Fin K → ℝ} {P sigmaSq : ℝ}
+    {T S : Finset (Fin K)} {qT qS : Fin K → ℝ}
+    (hT : T.Nonempty) (hS : S.Nonempty) (hcard : T.card ≤ S.card)
+    (hg : ∀ k, 0 < g k) (hP : 0 < P) (hsigma : 0 < sigmaSq)
+    (htop : ∀ s ∈ S, ∀ k ∉ S, g k ≤ g s)
+    (hqT : IsSubsetWaterfilling g P sigmaSq T qT)
+    (hqS : IsSubsetWaterfilling g P sigmaSq S qS) :
+    subsetUtility g sigmaSq T qT ≤ subsetUtility g sigmaSq S qS := by
+  classical
+  have hdiff_le : (T \ S).card ≤ (S \ T).card := by
+    have hT_eq : (T \ S).card + (T ∩ S).card = T.card := Finset.card_sdiff_add_card_inter T S
+    have hS_eq : (S \ T).card + (S ∩ T).card = S.card := Finset.card_sdiff_add_card_inter S T
+    rw [Finset.inter_comm] at hS_eq
+    omega
+  let eT := (T \ S).equivFin
+  let eS := (S \ T).equivFin
+  let f : ↥(T \ S) → ↥(S \ T) := fun x ↦ eS.symm (Fin.castLE hdiff_le (eT x))
+  have hf_inj : Function.Injective f := by
+    intro x y hxy
+    have h1 : Fin.castLE hdiff_le (eT x) = Fin.castLE hdiff_le (eT y) := eS.symm.injective hxy
+    have h2 : eT x = eT y := Fin.castLE_injective hdiff_le h1
+    exact eT.injective h2
+  let phi : Fin K → Fin K := fun k ↦ if hk : k ∈ T \ S then (f ⟨k, hk⟩).1 else k
+  have hphi_mem : ∀ k ∈ T, phi k ∈ S := by
+    intro k hk
+    dsimp only [phi]
+    split_ifs with hks
+    · exact (Finset.mem_sdiff.mp (f ⟨k, hks⟩).2).1
+    · exact by_contra fun hk_not ↦ hks (Finset.mem_sdiff.mpr ⟨hk, hk_not⟩)
+  have hphi_inj : Set.InjOn phi T := by
+    intro k₁ hk₁ k₂ hk₂ hEq
+    by_cases h1 : k₁ ∈ T \ S
+    · have hk1_val : phi k₁ = (f ⟨k₁, h1⟩).1 := by
+        dsimp only [phi]; split_ifs; rfl
+      by_cases h2 : k₂ ∈ T \ S
+      · have hk2_val : phi k₂ = (f ⟨k₂, h2⟩).1 := by
+          dsimp only [phi]; split_ifs; rfl
+        rw [hk1_val, hk2_val] at hEq
+        exact congrArg Subtype.val (hf_inj (Subtype.ext hEq))
+      · have hk2_val : phi k₂ = k₂ := by
+          dsimp only [phi]; split_ifs; rfl
+        rw [hk1_val, hk2_val] at hEq
+        have hmem_sdiff := Finset.mem_sdiff.mp (f ⟨k₁, h1⟩).2
+        rw [hEq] at hmem_sdiff
+        exact absurd hk₂ hmem_sdiff.2
+    · have hk1_val : phi k₁ = k₁ := by
+        dsimp only [phi]; split_ifs; rfl
+      by_cases h2 : k₂ ∈ T \ S
+      · have hk2_val : phi k₂ = (f ⟨k₂, h2⟩).1 := by
+          dsimp only [phi]; split_ifs; rfl
+        rw [hk1_val, hk2_val] at hEq
+        have hmem_sdiff := Finset.mem_sdiff.mp (f ⟨k₂, h2⟩).2
+        rw [← hEq] at hmem_sdiff
+        exact absurd hk₁ hmem_sdiff.2
+      · have hk2_val : phi k₂ = k₂ := by
+          dsimp only [phi]; split_ifs; rfl
+        rw [hk1_val, hk2_val] at hEq
+        exact hEq
+  have hphi_le : ∀ k ∈ T, g k ≤ g (phi k) := by
+    intro k hk
+    dsimp only [phi]
+    split_ifs with hks
+    · have hk_notS : k ∉ S := (Finset.mem_sdiff.mp hks).2
+      have hmemS : (f ⟨k, hks⟩).1 ∈ S := (Finset.mem_sdiff.mp (f ⟨k, hks⟩).2).1
+      exact htop (f ⟨k, hks⟩).1 hmemS k hk_notS
+    · exact le_rfl
+  exact subsetUtility_waterfilling_le_of_inj hT hS (fun k _ ↦ hg k) (fun k _ ↦ hg k)
+    hP hsigma hphi_mem hphi_inj hphi_le hqT hqS
 
 end GainMonotonicity
 
@@ -174,7 +338,7 @@ private lemma subsetUtility_eq_macUtility_update_of_mem {g : Fin N → Fin K →
     rw [Function.update_self, hsum0, add_zero]
 
 /-- Characterization of Nash equilibria of the disjoint-carrier water-filling game
-(`Proposition 1`, `\label{prop:DCWGequilibria}` of `arXiv:2206.10211v1`): a feasible power
+(`Proposition 1`, `arxiv.tex:366–369` of `arXiv:2206.10211v1`): a feasible power
 profile $\mathbf{p}$ with pairwise disjoint positive supports $\mathcal{L}_i$ and unassigned
 carrier set $\mathcal{L}_0$ is a Nash equilibrium of the disjoint-carrier water-filling game if
 and only if each user $i$ waterfills on $\mathcal{L}_i \cup \mathcal{L}_0$. -/
@@ -293,7 +457,7 @@ private lemma subsetWaterfilling_inv_lam_eq {g : Fin K → ℝ} {P sigmaSq lam :
   linarith
 
 /-- Nash equilibrium property of `FEAT` in the disjoint-carrier water-filling game
-(`Corollary 1`, `\label{cor:DCWGalgoNE}` of `arXiv:2206.10211v1`): when $1 \le N \le K$,
+(`Corollary 1`, `arxiv.tex:375–378` of `arXiv:2206.10211v1`): when $1 \le N \le K$,
 $g_n^k > 0$, $\overline{P}_n > 0$, $\sigma^2 > 0$, and $\delta > 0$, the power profile $\mathbf{p}$
 obtained by water-filling on each user's `FEAT` carrier set $\mathcal{L}_i$ satisfies
 $\mathcal{L}_i = \{k \mid p_i^k > 0\}$ and is a Nash equilibrium of the disjoint-carrier

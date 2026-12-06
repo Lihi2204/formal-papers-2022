@@ -12,7 +12,6 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Papers.arxiv_2201_10128.Majorization
 public import Papers.arxiv_2201_10128.TransitionBounds
 
 import Mathlib.Algebra.BigOperators.Intervals
@@ -22,36 +21,37 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2201_10128.Majorization
 
 /-!
 # Spin-S Apriori Measures and Critical Temperature Bounds
 
-Formalization of Section 5 and Theorem 3A.2 of José Madrid, Barry Simon, and Daniel R. Wells,
+Formalization of Section 6 and Theorem 4.2 of José Madrid, Barry Simon, and Daniel R. Wells,
 *Comparison of Ising Models Under Change of Apriori Measure* (`arXiv:2201.10128v1`):
 
 - Unnormalized spin-$S$ measure $\mu_S$ on $\{-S, \dots, S\}$ and normalized measure
   $\tilde{\mu}_S$ on $[-1, 1]$ (`spinVal`, `spinMeasure`, `normSpinMeasure`), their symmetry,
   support, specializations at $S = 1/2$ and $S = 1$, and upper threshold $T_+(\tilde{\mu}_S) = 1$.
 - $(2S+1)$-dimensional spin-$S$ matrices $\sigma_x, \sigma_y, \sigma_z$ (`spinMatX`, `spinMatY`,
-  `spinMatZ`), the Casimir identity $\sigma_x^2 + \sigma_y^2 + \sigma_z^2 = S(S+1) I$ (`(5.3)`),
-  normalized trace $\frac{1}{2S+1}\mathrm{Tr}(\sigma_z^2) = \frac{S(S+1)}{3}$ (`(5.4)`), and
+  `spinMatZ`), the Casimir identity $\sigma_x^2 + \sigma_y^2 + \sigma_z^2 = S(S+1) I$ (`(6.3)`),
+  normalized trace $\frac{1}{2S+1}\mathrm{Tr}(\sigma_z^2) = \frac{S(S+1)}{3}$ (`(6.4)`), and
   second moments $\langle x^2 \rangle_{\mu_S} = \frac{S(S+1)}{3}$ and
   $\langle x^2 \rangle_{\tilde{\mu}_S} = \frac{1}{3}\frac{S+1}{S}$
-  (Theorem `T5.1`, `(5.1)`–`(5.2)`).
+  (Theorem 6.1, `(6.1)`–`(6.2)`).
 - Odd-moment positivity $\sum_{j=-S}^{S} (3 j^2 - S(S+1))^{2m+1} \ge 0$ for all $S \ne 1$ and
-  sign reversal at $S = 1$ (Theorem `T5.2`, `(5.6)`, Appendix `(A.27)`–`(A.30)`).
-- Canonicity of $T_-(\tilde{\mu}_S)$ for $S \ne 1$ (Corollary `C5.3`), critical temperature bounds
+  sign reversal at $S = 1$ (Theorem 6.2, `(6.5)`, Appendix `(A.27)`–`(A.30)`).
+- Canonicity of $T_-(\tilde{\mu}_S)$ for $S \ne 1$ (Corollary 6.3), critical temperature bounds
   $T_c(S) \ge (\frac{1}{3} + \frac{1}{3S}) T_c(1/2)$ for $S \ne 1$ and
-  $T_c(1) \ge \frac{1}{2} T_c(1/2)$ (Corollary `C5.4`, `(5.5)`, `(5.7)`), and Griffiths' bounds
+  $T_c(1) \ge \frac{1}{2} T_c(1/2)$ (Corollary 6.4, `(6.6)`, `(6.7)`), and Griffiths' bounds
   $\frac{1}{4} T_c(1/2) \le T_c(S) \le T_c(1/2)$ with its half-odd-integer sharpening
-  (Theorem `T3A.2`, `(3A.9)`).
+  (Theorem 4.2, `(4.9)`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,7 +69,7 @@ def spinVal (twoS r : ℕ) : ℝ :=
   (r : ℝ) - (twoS : ℝ) / 2
 
 /-- Definitional unfolding of `spinVal`. -/
-theorem spinVal_def (twoS r : ℕ) : spinVal twoS r = (r : ℝ) - (twoS : ℝ) / 2 := rfl
+theorem spinVal_def (twoS r : ℕ) : spinVal twoS r = (r : ℝ) - (twoS : ℝ) / 2 := by rfl
 
 /-- The lowest spin value (`r = 0`) equals `-S`. -/
 @[simp]
@@ -98,7 +98,7 @@ def spinMeasure (twoS : ℕ) : Measure ℝ :=
 /-- Definitional unfolding of `spinMeasure`. -/
 theorem spinMeasure_def (twoS : ℕ) :
     spinMeasure twoS =
-      ((twoS : ℝ≥0∞) + 1)⁻¹ • ∑ r ∈ Finset.range (twoS + 1), Measure.dirac (spinVal twoS r) :=
+      ((twoS : ℝ≥0∞) + 1)⁻¹ • ∑ r ∈ Finset.range (twoS + 1), Measure.dirac (spinVal twoS r) := by
   rfl
 
 private lemma integral_finset_sum_dirac {ι : Type*} (s : Finset ι) (a : ι → ℝ) (f : ℝ → ℝ) :
@@ -187,7 +187,7 @@ def normSpinMeasure (twoS : ℕ) : Measure ℝ :=
 
 /-- Definitional unfolding of `normSpinMeasure`. -/
 theorem normSpinMeasure_def (twoS : ℕ) :
-    normSpinMeasure twoS = scaleMeasure (spinMeasure twoS) (2 / (twoS : ℝ)) := rfl
+    normSpinMeasure twoS = scaleMeasure (spinMeasure twoS) (2 / (twoS : ℝ)) := by rfl
 
 /-- `normSpinMeasure twoS` is a probability measure for every `twoS : ℕ`. -/
 instance isProbabilityMeasure_normSpinMeasure (twoS : ℕ) :
@@ -270,11 +270,7 @@ theorem normSpinMeasure_one : normSpinMeasure 1 = bernoulliMeasure 1 := by
 
 /-- For `S = 1` (`twoS = 2`), `normSpinMeasure 2` equals `threePointMeasure (2 / 3)`. -/
 theorem normSpinMeasure_two : normSpinMeasure 2 = threePointMeasure (2 / 3) := by
-  have htp : threePointMeasure (2 / 3) =
-      ENNReal.ofReal ((2 / 3 : ℝ) / 2) • Measure.dirac 1 +
-        ENNReal.ofReal ((2 / 3 : ℝ) / 2) • Measure.dirac (-1) +
-        ENNReal.ofReal (1 - (2 / 3 : ℝ)) • Measure.dirac 0 := rfl
-  rw [normSpinMeasure_eq_sum, htp,
+  rw [normSpinMeasure_eq_sum, threePointMeasure_def,
     Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one]
   have h0 : (2 / ((2 : ℕ) : ℝ)) * spinVal 2 0 = -1 := by simp [spinVal]
   have h1 : (2 / ((2 : ℕ) : ℝ)) * spinVal 2 1 = 0 := by simp [spinVal]
@@ -299,12 +295,13 @@ theorem wellsUpperThreshold_normSpinMeasure {twoS : ℕ} (hS : 1 ≤ twoS) :
     obtain ⟨U, hU, hUsub⟩ := Filter.eventually_smallSets.mp (Measure.notMem_support_iff.mp hnot)
     have hpos := normSpinMeasure_pos_of_one_mem hS (mem_of_mem_nhds hU)
     rw [hUsub U Set.Subset.rfl] at hpos; exact lt_irrefl 0 hpos
+  rw [wellsUpperThreshold_def]
   exact le_antisymm (csSup_le ⟨1, h1_supp⟩ fun x hx ↦ (hsupp_sub hx).2)
     (le_csSup ⟨1, fun x hx ↦ (hsupp_sub hx).2⟩ h1_supp)
 
 end SpinMeasures
 
-/-! ### Spin-S Matrices, Casimir Identity, and Theorem 5.1 -/
+/-! ### Spin-S Matrices, Casimir Identity, and Theorem 6.1 -/
 
 section SpinMatricesAndSecondMoment
 
@@ -312,17 +309,39 @@ section SpinMatricesAndSecondMoment
 def spinMatPlus (twoS : ℕ) : Matrix (Fin (twoS + 1)) (Fin (twoS + 1)) ℂ := fun i j ↦
   if i.val = j.val + 1 then ((Real.sqrt (((j.val + 1) * (twoS - j.val) : ℕ) : ℝ) : ℝ) : ℂ) else 0
 
+/-- Entry formula for `spinMatPlus`. -/
+theorem spinMatPlus_apply (twoS : ℕ) (i j : Fin (twoS + 1)) :
+    spinMatPlus twoS i j =
+      if i.val = j.val + 1 then
+        ((Real.sqrt (((j.val + 1) * (twoS - j.val) : ℕ) : ℝ) : ℝ) : ℂ)
+      else 0 := by rfl
+
 /-- Lowering matrix $\sigma_-$ of the `(twoS + 1)`-dimensional spin-$S$ representation. -/
 def spinMatMinus (twoS : ℕ) : Matrix (Fin (twoS + 1)) (Fin (twoS + 1)) ℂ := fun i j ↦
   if j.val = i.val + 1 then ((Real.sqrt (((i.val + 1) * (twoS - i.val) : ℕ) : ℝ) : ℝ) : ℂ) else 0
+
+/-- Entry formula for `spinMatMinus`. -/
+theorem spinMatMinus_apply (twoS : ℕ) (i j : Fin (twoS + 1)) :
+    spinMatMinus twoS i j =
+      if j.val = i.val + 1 then
+        ((Real.sqrt (((i.val + 1) * (twoS - i.val) : ℕ) : ℝ) : ℝ) : ℂ)
+      else 0 := by rfl
 
 /-- Spin-$x$ matrix $\sigma_x = \frac{1}{2}(\sigma_+ + \sigma_-)$. -/
 def spinMatX (twoS : ℕ) : Matrix (Fin (twoS + 1)) (Fin (twoS + 1)) ℂ :=
   ((1 / 2 : ℂ)) • (spinMatPlus twoS + spinMatMinus twoS)
 
+/-- Definitional unfolding of `spinMatX`. -/
+theorem spinMatX_def (twoS : ℕ) :
+    spinMatX twoS = ((1 / 2 : ℂ)) • (spinMatPlus twoS + spinMatMinus twoS) := by rfl
+
 /-- Spin-$y$ matrix $\sigma_y = -\frac{i}{2}(\sigma_+ - \sigma_-)$. -/
 def spinMatY (twoS : ℕ) : Matrix (Fin (twoS + 1)) (Fin (twoS + 1)) ℂ :=
   ((-Complex.I / 2 : ℂ)) • (spinMatPlus twoS - spinMatMinus twoS)
+
+/-- Definitional unfolding of `spinMatY`. -/
+theorem spinMatY_def (twoS : ℕ) :
+    spinMatY twoS = ((-Complex.I / 2 : ℂ)) • (spinMatPlus twoS - spinMatMinus twoS) := by rfl
 
 /-- Spin-$z$ matrix $\sigma_z = \mathrm{diag}(-S, -S + 1, \dots, S)$. -/
 def spinMatZ (twoS : ℕ) : Matrix (Fin (twoS + 1)) (Fin (twoS + 1)) ℂ :=
@@ -544,7 +563,7 @@ theorem integral_sq_normSpinMeasure {twoS : ℕ} (hS : 1 ≤ twoS) :
 
 end SpinMatricesAndSecondMoment
 
-/-! ### Theorem 5.2: Odd-Moment Positivity for Spin-S -/
+/-! ### Theorem 6.2: Odd-Moment Positivity for Spin-S -/
 
 section OddMomentPositivity
 
@@ -567,28 +586,10 @@ private lemma convexOn_sq_comp_affine (c d : ℝ) {s : Set ℝ} (hs : Convex ℝ
       _ = a * b * (u - v) ^ 2 := by rw [ha1, hb1]; ring
   nlinarith [mul_nonneg (mul_nonneg ha hb) (sq_nonneg (u - v))]
 
-private lemma halfGridAvg_eq_sum {N : ℕ} (hN : 1 ≤ N) {ψ : ℝ → ℝ}
-    (hψ_mono : MonotoneOn ψ (Set.Icc 0 1)) (hψ_conv : ConvexOn ℝ (Set.Icc 0 1) ψ) :
-    halfGridAvg ψ N = ((N : ℝ) + 1)⁻¹ * ∑ j ∈ Finset.range (N + 1), ψ ((j : ℝ) / (N : ℝ)) := by
-  have hNp1 : (N : ℝ) + 1 ≠ 0 := by positivity
-  let M : ℝ := |halfGridAvg ψ N| + ∑ j ∈ Finset.range (N + 1), |ψ ((j : ℝ) / (N : ℝ))|
-  have hM : ∀ j ∈ Finset.range (N + 1),
-      |ψ ((j : ℝ) / (N : ℝ)) - halfGridAvg ψ N| ≤ M := fun j hj ↦ by
-    have hle : |ψ ((j : ℝ) / (N : ℝ))| ≤ ∑ i ∈ Finset.range (N + 1), |ψ ((i : ℝ) / (N : ℝ))| :=
-      Finset.single_le_sum (s := Finset.range (N + 1))
-        (f := fun i : ℕ ↦ |ψ ((i : ℝ) / (N : ℝ))|) (fun _ _ ↦ abs_nonneg _) hj
-    have habs := abs_sub (ψ ((j : ℝ) / (N : ℝ))) (halfGridAvg ψ N)
-    dsimp [M]; linarith
-  have hneg_conv : ConvexOn ℝ (Set.Icc 0 M) (fun t : ℝ ↦ -t) :=
-    ⟨convex_Icc 0 M, fun _ _ _ _ a b _ _ hab ↦ by simp only [smul_eq_mul]; linarith⟩
-  have h1 := majorization_bound_half_grid hN hψ_mono hψ_conv
-    (Φ := id) (fun _ ↦ rfl) (convexOn_id (convex_Icc 0 M)) hM
-  have h2 := majorization_bound_half_grid hN hψ_mono hψ_conv
-    (Φ := fun t ↦ -t) (fun t ↦ by ring) hneg_conv hM
-  simp only [id_eq, Finset.sum_sub_distrib, Finset.sum_neg_distrib, Finset.sum_const,
-    Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one] at h1 h2
-  rw [show ∑ j ∈ Finset.range (N + 1), ψ ((j : ℝ) / (N : ℝ)) = ((N : ℝ) + 1) * halfGridAvg ψ N by
-    linarith, inv_mul_cancel_left₀ hNp1]
+private lemma halfGridAvg_eq_sum {N : ℕ} (_hN : 1 ≤ N) {ψ : ℝ → ℝ}
+    (_hψ_mono : MonotoneOn ψ (Set.Icc 0 1)) (_hψ_conv : ConvexOn ℝ (Set.Icc 0 1) ψ) :
+    halfGridAvg ψ N = ((N : ℝ) + 1)⁻¹ * ∑ j ∈ Finset.range (N + 1), ψ ((j : ℝ) / (N : ℝ)) :=
+  halfGridAvg_def ψ N
 
 private lemma sum_spin_odd_moment_nonneg_odd {N : ℕ} (hN : 1 ≤ N) (m : ℕ) :
     0 ≤ ∑ r ∈ Finset.range (2 * N + 2),
@@ -1312,7 +1313,7 @@ theorem sum_spinOne_odd_moment_nonpos (m : ℕ) :
 
 end OddMomentPositivity
 
-/-! ### Corollaries 5.3, 5.4, and Theorem 3A.2 (Griffiths' Bound) -/
+/-! ### Corollaries 6.3, 6.4, and Theorem 4.2 (Griffiths' Bound) -/
 
 section CriticalTemperatureBounds
 

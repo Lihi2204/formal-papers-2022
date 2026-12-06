@@ -29,34 +29,34 @@ geometry from Pedersen, Jørgensen, and Andersen (`arXiv:2203.01045v1`, Sections
 
 ## Main declarations
 
-- **Proposal and acceptance ratio for `c`**: `ProbabilityTheory.BayesianCT.corProposalPDF`,
-  `ProbabilityTheory.BayesianCT.corProposalPDF_eq`,
-  `ProbabilityTheory.BayesianCT.corProposalPDF_symm`,
-  `ProbabilityTheory.BayesianCT.corProposalPDF_pos`,
-  `ProbabilityTheory.BayesianCT.lintegral_corProposalPDF_eq_one`,
-  `ProbabilityTheory.BayesianCT.corAcceptProb`,
-  `ProbabilityTheory.BayesianCT.corAcceptProb_eq_min_div_corCondUnnormDensity`,
-  `ProbabilityTheory.BayesianCT.corAcceptProb_eq_min_exp`,
-  `ProbabilityTheory.BayesianCT.ofReal_corAcceptProb_eq_targetRatioAcceptProb`,
-  `ProbabilityTheory.BayesianCT.ofReal_corAcceptProb_eq_mhAcceptProb`.
+- **Proposal and acceptance ratio for `c`**: `Papers.arxiv_2203_01045.corProposalPDF`,
+  `Papers.arxiv_2203_01045.corProposalPDF_eq`,
+  `Papers.arxiv_2203_01045.corProposalPDF_symm`,
+  `Papers.arxiv_2203_01045.corProposalPDF_pos`,
+  `Papers.arxiv_2203_01045.lintegral_corProposalPDF_eq_one`,
+  `Papers.arxiv_2203_01045.corAcceptProb`,
+  `Papers.arxiv_2203_01045.corAcceptProb_eq_min_div_corCondUnnormDensity`,
+  `Papers.arxiv_2203_01045.corAcceptProb_eq_min_exp`,
+  `Papers.arxiv_2203_01045.ofReal_corAcceptProb_eq_targetRatioAcceptProb`,
+  `Papers.arxiv_2203_01045.ofReal_corAcceptProb_eq_mhAcceptProb`.
 - **Single-step and iterated center-of-rotation MH kernels**:
-  `ProbabilityTheory.BayesianCT.corMHKernel`, `ProbabilityTheory.BayesianCT.corMHIterKernel`,
-  `ProbabilityTheory.BayesianCT.isMarkovKernel_corMHKernel`,
-  `ProbabilityTheory.BayesianCT.isMarkovKernel_corMHIterKernel`,
-  `ProbabilityTheory.BayesianCT.isReversible_corMHKernel`,
-  `ProbabilityTheory.BayesianCT.invariant_corMHKernel`,
-  `ProbabilityTheory.BayesianCT.invariant_corMHIterKernel`,
-  `ProbabilityTheory.BayesianCT.tendsto_tvDist_corMHIterKernel_apply_zero`.
+  `Papers.arxiv_2203_01045.corMHKernel`, `Papers.arxiv_2203_01045.corMHIterKernel`,
+  `Papers.arxiv_2203_01045.isMarkovKernel_corMHKernel`,
+  `Papers.arxiv_2203_01045.isMarkovKernel_corMHIterKernel`,
+  `Papers.arxiv_2203_01045.isReversible_corMHKernel`,
+  `Papers.arxiv_2203_01045.invariant_corMHKernel`,
+  `Papers.arxiv_2203_01045.invariant_corMHIterKernel`,
+  `Papers.arxiv_2203_01045.tendsto_tvDist_corMHIterKernel_apply_zero`.
 - **Exact four-block hierarchical Metropolis-within-Gibbs sampler**:
-  `ProbabilityTheory.BayesianCT.xCondMeasure_eq_map_rtoSol`,
-  `ProbabilityTheory.BayesianCT.lambdaGibbsKernel`, `ProbabilityTheory.BayesianCT.deltaGibbsKernel`,
-  `ProbabilityTheory.BayesianCT.corBlockMHStepKernel`,
-  `ProbabilityTheory.BayesianCT.corBlockMHKernel`, `ProbabilityTheory.BayesianCT.xGibbsKernel`,
-  `ProbabilityTheory.BayesianCT.exactHierarchicalMwGKernel`,
-  `ProbabilityTheory.BayesianCT.isMarkovKernel_exactHierarchicalMwGKernel`,
-  `ProbabilityTheory.BayesianCT.invariant_exactHierarchicalMwGKernel`,
-  `ProbabilityTheory.BayesianCT.invariant_pow_exactHierarchicalMwGKernel`,
-  `ProbabilityTheory.BayesianCT.sparseBeads_mwg_stationarity_and_ergodicity`.
+  `Papers.arxiv_2203_01045.xCondMeasure_eq_map_rtoSol`,
+  `Papers.arxiv_2203_01045.lambdaGibbsKernel`, `Papers.arxiv_2203_01045.deltaGibbsKernel`,
+  `Papers.arxiv_2203_01045.corBlockMHStepKernel`,
+  `Papers.arxiv_2203_01045.corBlockMHKernel`, `Papers.arxiv_2203_01045.xGibbsKernel`,
+  `Papers.arxiv_2203_01045.exactHierarchicalMwGKernel`,
+  `Papers.arxiv_2203_01045.isMarkovKernel_exactHierarchicalMwGKernel`,
+  `Papers.arxiv_2203_01045.invariant_exactHierarchicalMwGKernel`,
+  `Papers.arxiv_2203_01045.invariant_pow_exactHierarchicalMwGKernel`,
+  `Papers.arxiv_2203_01045.sparseBeads_mwg_stationarity_and_ergodicity`.
 
 ## Source correspondence
 
@@ -95,7 +95,7 @@ noncomputable section
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology RealInnerProductSpace Matrix
 
-namespace ProbabilityTheory.BayesianCT
+namespace Papers.arxiv_2203_01045
 
 /-! ### 1. Gaussian Random-Walk Proposal and Acceptance Ratio for Center-of-Rotation Offset -/
 
@@ -106,11 +106,11 @@ step size $s \in \mathbb{R}$. -/
 def corProposalPDF (s c c_prop : ℝ) : ℝ :=
   ProbabilityTheory.gaussianPDFReal c ⟨s ^ 2, sq_nonneg s⟩ c_prop
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.corProposalPDF`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.corProposalPDF`. -/
 theorem corProposalPDF_def (s c : ℝ) : corProposalPDF s c =
     fun c_prop ↦ ProbabilityTheory.gaussianPDFReal c ⟨s ^ 2, sq_nonneg s⟩ c_prop := by rfl
 
-/-- Pointwise evaluation of `ProbabilityTheory.BayesianCT.corProposalPDF`. -/
+/-- Pointwise evaluation of `Papers.arxiv_2203_01045.corProposalPDF`. -/
 @[simp, grind =]
 theorem corProposalPDF_apply (s c c_prop : ℝ) : corProposalPDF s c c_prop =
     ProbabilityTheory.gaussianPDFReal c ⟨s ^ 2, sq_nonneg s⟩ c_prop := by rfl
@@ -171,14 +171,14 @@ def corAcceptProb {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (b : Eucl
     (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lam c c_prop : ℝ) : ℝ :=
   min 1 (corCondPDF A b μ_c σ_c x lam c_prop / corCondPDF A b μ_c σ_c x lam c)
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.corAcceptProb`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.corAcceptProb`. -/
 theorem corAcceptProb_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lam c : ℝ) :
     corAcceptProb A b μ_c σ_c x lam c =
       fun c_prop ↦ min 1 (corCondPDF A b μ_c σ_c x lam c_prop / corCondPDF A b μ_c σ_c x lam c) :=
   by rfl
 
-/-- Pointwise evaluation of `ProbabilityTheory.BayesianCT.corAcceptProb`. -/
+/-- Pointwise evaluation of `Papers.arxiv_2203_01045.corAcceptProb`. -/
 @[simp, grind =]
 theorem corAcceptProb_apply {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n))
@@ -293,7 +293,7 @@ def corMHKernel {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (b : Euclid
     (fun c ↦ ENNReal.ofReal (corCondUnnormDensity A b μ_c σ_c x lam c))
     (fun c c' ↦ ENNReal.ofReal (corProposalPDF s c c'))
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.corMHKernel`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.corMHKernel`. -/
 theorem corMHKernel_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n)) (lam s : ℝ) :
     corMHKernel A b μ_c σ_c x lam s = ProbabilityTheory.mhKernel MeasureTheory.volume
@@ -403,7 +403,7 @@ def corMHIterKernel {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ) (b : Eu
     ProbabilityTheory.Kernel ℝ ℝ :=
   (corMHKernel A b μ_c σ_c x lam s) ^ k_metro
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.corMHIterKernel`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.corMHIterKernel`. -/
 theorem corMHIterKernel_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c : ℝ) (x : EuclideanSpace ℝ (Fin n))
     (lam s : ℝ) (k_metro : ℕ) :
@@ -644,8 +644,8 @@ theorem measurable_corMHKernel_state {m n : ℕ} {A : ℝ → Matrix (Fin m) (Fi
       (g := fun θ' ↦ 1 - mhAcceptProb
         (fun x ↦ ENNReal.ofReal (corCondUnnormDensity A b μ_c σ_c z.1 z.2.2.1 x)) q z.2.1 θ')
       hqz ((measurable_const (a := (1 : ℝ≥0∞))).sub hαz)]
-  dsimp only [Function.comp_apply, Function.uncurry, Pi.mul_apply, Pi.sub_apply]
-  congr 1
+  dsimp only [Function.comp_apply, Function.uncurry, Pi.mul_apply, Pi.sub_apply, mhAcceptProb]
+  simp_rw [corCondUnnormDensity_apply]; congr 1
 
 /-- Measurability of the positive-$\lambda$ region `{z | 0 < z.2.2.1}`. -/
 theorem measurableSet_corPosRegion {n : ℕ} :
@@ -829,7 +829,7 @@ def lambdaGibbsKernel {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
       (lambdaCondRate A b z.1 z.2.1 β_lam) lam'))
     (fun p ↦ (p.1.1, p.1.2.1, p.2, p.1.2.2.2))
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.lambdaGibbsKernel`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.lambdaGibbsKernel`. -/
 theorem lambdaGibbsKernel_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (α_lam β_lam : ℝ) :
     lambdaGibbsKernel A b α_lam β_lam =
@@ -907,7 +907,7 @@ def deltaGibbsKernel {n : ℕ} (S_x : Matrix (Fin n) (Fin n) ℝ) (α_δ β_δ :
       (deltaCondRate S_x z.1 β_δ) δ'))
     (fun p ↦ (p.1.1, p.1.2.1, p.1.2.2.1, p.2))
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.deltaGibbsKernel`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.deltaGibbsKernel`. -/
 theorem deltaGibbsKernel_def {n : ℕ} (S_x : Matrix (Fin n) (Fin n) ℝ) (α_δ β_δ : ℝ) :
     deltaGibbsKernel S_x α_δ β_δ =
       Kernel.map (Kernel.id ×ₖ Kernel.withDensity (Kernel.const _ volume)
@@ -984,7 +984,7 @@ def corBlockMHStepKernel {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
         (fun p ↦ (p.1.1, p.2, p.1.2.2.1, p.1.2.2.2))) Kernel.id)
     (fun _ ↦ Kernel.id)
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.corBlockMHStepKernel`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.corBlockMHStepKernel`. -/
 theorem corBlockMHStepKernel_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c s : ℝ) :
     corBlockMHStepKernel A b μ_c σ_c s = @dite _ (Measurable A) (Classical.propDecidable _)
@@ -1086,7 +1086,7 @@ def corBlockMHKernel {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
       (EuclideanSpace ℝ (Fin n) × ℝ × ℝ × ℝ) :=
   (corBlockMHStepKernel A b μ_c σ_c s) ^ k_Metro
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.corBlockMHKernel`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.corBlockMHKernel`. -/
 theorem corBlockMHKernel_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (μ_c σ_c s : ℝ) (k_Metro : ℕ) :
     corBlockMHKernel A b μ_c σ_c s k_Metro = (corBlockMHStepKernel A b μ_c σ_c s) ^ k_Metro := by
@@ -1178,7 +1178,7 @@ def xGibbsKernel {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
         (fun p ↦ (p.2, p.1.2.1, p.1.2.2.1, p.1.2.2.2))) Kernel.id)
     (fun _ ↦ Kernel.id)
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.xGibbsKernel`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.xGibbsKernel`. -/
 theorem xGibbsKernel_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) :
     xGibbsKernel A S_x b = @dite _ (Measurable A) (Classical.propDecidable _)
@@ -1287,7 +1287,7 @@ def exactHierarchicalMwGKernel {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) �
   xGibbsKernel A S_x b ∘ₖ corBlockMHKernel A b μ_c σ_c s k_Metro ∘ₖ
     deltaGibbsKernel S_x α_δ β_δ ∘ₖ lambdaGibbsKernel A b α_lam β_lam
 
-/-- Definitional unfolding of `ProbabilityTheory.BayesianCT.exactHierarchicalMwGKernel`. -/
+/-- Definitional unfolding of `Papers.arxiv_2203_01045.exactHierarchicalMwGKernel`. -/
 theorem exactHierarchicalMwGKernel_def {m n : ℕ} (A : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (S_x : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (μ_c σ_c α_lam β_lam α_δ β_δ s : ℝ) (k_Metro : ℕ) :
@@ -1367,7 +1367,7 @@ properties of `exactHierarchicalMwGKernel` (and all its iterates), and total-var
 of `corMHIterKernel` from initial offset $c_0 = 0$ to `corCondMeasure`. -/
 theorem sparseBeads_mwg_stationarity_and_ergodicity {a : Fin 2 → ℝ} (ha : ∀ j : Fin 2, 0 < a j)
     (centers rays : Fin 2 → ℝ × ℝ) (b x : EuclideanSpace ℝ (Fin 2))
-    {lam : ℝ} (hlam : 0 ≤ lam) (k_Gibbs : ℕ) :
+    {lam : ℝ} (hlam : 0 ≤ lam) (k_Gibbs : ℕ) : (
     let A := fanBeamGaussianMatrix 122 1400 a centers rays
     let S_x : Matrix (Fin 2) (Fin 2) ℝ := 1
     let s : ℝ := (2.5 : ℝ) * (10 : ℝ)⁻¹ ^ 3
@@ -1378,7 +1378,7 @@ theorem sparseBeads_mwg_stationarity_and_ergodicity {a : Fin 2 → ℝ} (ha : �
       ProbabilityTheory.Kernel.Invariant (K_mwg ^ k_Gibbs) post ∧
       Filter.Tendsto (fun k_metro : ℕ ↦ MeasureTheory.tvDist
         ((corMHIterKernel A b 0 20 x lam s k_metro) 0) (corCondMeasure A b 0 20 x lam))
-        Filter.atTop (nhds 0) := by
+        Filter.atTop (nhds 0)) := by
   intro A S_x s post K_mwg
   have hA : Measurable A := measurable_fanBeamGaussianMatrix 122 1400 a centers rays
   have hS : S_x.PosDef := Matrix.PosDef.one
@@ -1395,4 +1395,4 @@ theorem sparseBeads_mwg_stationarity_and_ergodicity {a : Fin 2 → ℝ} (ha : �
 
 end FullSweepMwG
 
-end ProbabilityTheory.BayesianCT
+end Papers.arxiv_2203_01045

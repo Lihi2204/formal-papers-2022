@@ -59,17 +59,17 @@ Semitiel, and Tarzia (`arXiv:2201.04436v1`).
 
 ## Source correspondence
 
-- `\label{EcCalor}`–`\label{FrontInicial}`: `PDE.stefanDomain`, `PDE.IsOnePhaseStefanSol`.
-- `\label{k}`, `\label{c}`: `PDE.thermalConductivity`, `PDE.specificHeat`,
+- Equations (1.1)–(1.5): `PDE.stefanDomain`, `PDE.IsOnePhaseStefanSol`.
+- Equations (1.6)–(1.7): `PDE.thermalConductivity`, `PDE.specificHeat`,
   `PDE.thermalDiffusivity`, `PDE.stefanNumber`.
-- `\label{Y}`, `\label{eta}`, `\label{freeboundary}`, `\label{T1}`–`\label{eclambda1}`,
-  `\label{T}`–`\label{eclambda}`: `PDE.similarityEta`, `PDE.similarityFreeBoundary`,
-  `PDE.similarityTemp`, `PDE.reducedFlux`, `PDE.IsReducedStefanODESol`,
-  `PDE.isOnePhaseStefanSol_similarity_iff`, `PDE.isReducedStefanODESol_iff_kirchhoffPhi_eq`.
-- `\label{funcionphi}`: `PDE.kirchhoffPhi`, `PDE.kirchhoffPhiInv`.
+- Equations (1.8)–(1.10), (2.1)–(2.6), and (3.1)–(3.6): `PDE.similarityEta`,
+  `PDE.similarityFreeBoundary`, `PDE.similarityTemp`, `PDE.reducedFlux`,
+  `PDE.IsReducedStefanODESol`, `PDE.isOnePhaseStefanSol_similarity_iff`,
+  `PDE.isReducedStefanODESol_iff_kirchhoffPhi_eq`.
+- Equation (2.14): `PDE.kirchhoffPhi`, `PDE.kirchhoffPhiInv`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,19 +81,20 @@ namespace Papers.arxiv_2201_04436.PDE
 /-! ### 1. Partial derivatives, variable thermal coefficients, and one-phase Stefan PDE -/
 
 /-- Temporal partial derivative $\frac{\partial \theta}{\partial t}(x, t)$ of a space-time field. -/
-def partialT (θ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun τ ↦ θ x τ) t
+@[expose] def partialT (θ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun τ ↦ θ x τ) t
 theorem partialT_def (θ : ℝ → ℝ → ℝ) (x t : ℝ) : partialT θ x t = deriv (fun τ ↦ θ x τ) t := rfl
 @[simp, grind =]
 theorem partialT_apply (θ : ℝ → ℝ → ℝ) (x t : ℝ) : partialT θ x t = deriv (fun τ ↦ θ x τ) t := rfl
 
 /-- Spatial partial derivative $\frac{\partial \theta}{\partial x}(x, t)$ of a space-time field. -/
-def partialX (θ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun ξ ↦ θ ξ t) x
+@[expose] def partialX (θ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun ξ ↦ θ ξ t) x
 theorem partialX_def (θ : ℝ → ℝ → ℝ) (x t : ℝ) : partialX θ x t = deriv (fun ξ ↦ θ ξ t) x := rfl
 @[simp, grind =]
 theorem partialX_apply (θ : ℝ → ℝ → ℝ) (x t : ℝ) : partialX θ x t = deriv (fun ξ ↦ θ ξ t) x := rfl
 
 /-- Temperature-dependent thermal conductivity
 $k(\theta) = k_0 (1 + \delta ((\theta - \theta_f) / (\theta_0 - \theta_f))^p)$. -/
+@[expose]
 def thermalConductivity (k₀ θf θ₀ δ p θ : ℝ) : ℝ := k₀ * (1 + δ * ((θ - θf) / (θ₀ - θf)) ^ p)
 theorem thermalConductivity_def (k₀ θf θ₀ δ p θ : ℝ) :
     thermalConductivity k₀ θf θ₀ δ p θ = k₀ * (1 + δ * ((θ - θf) / (θ₀ - θf)) ^ p) := rfl
@@ -114,7 +115,7 @@ theorem thermalConductivity_at_boundary {k₀ θf θ₀ δ p : ℝ} (hθ : θf <
 
 /-- Temperature-dependent specific heat
 $c(\theta) = c_0 (1 + \delta ((\theta - \theta_f) / (\theta_0 - \theta_f))^p)$. -/
-def specificHeat (c₀ θf θ₀ δ p θ : ℝ) : ℝ := c₀ * (1 + δ * ((θ - θf) / (θ₀ - θf)) ^ p)
+@[expose] def specificHeat (c₀ θf θ₀ δ p θ : ℝ) : ℝ := c₀ * (1 + δ * ((θ - θf) / (θ₀ - θf)) ^ p)
 theorem specificHeat_def (c₀ θf θ₀ δ p θ : ℝ) :
     specificHeat c₀ θf θ₀ δ p θ = c₀ * (1 + δ * ((θ - θf) / (θ₀ - θf)) ^ p) := rfl
 @[simp, grind =]
@@ -132,7 +133,7 @@ theorem specificHeat_at_boundary {c₀ θf θ₀ δ p : ℝ} (hθ : θf < θ₀)
   rw [specificHeat_def, div_self (sub_ne_zero.mpr hθ.ne'), Real.one_rpow, mul_one]
 
 /-- Reference thermal diffusivity $a = \sqrt{k_0 / (\rho c_0)}$. -/
-def thermalDiffusivity (k₀ ρ c₀ : ℝ) : ℝ := Real.sqrt (k₀ / (ρ * c₀))
+@[expose] def thermalDiffusivity (k₀ ρ c₀ : ℝ) : ℝ := Real.sqrt (k₀ / (ρ * c₀))
 theorem thermalDiffusivity_def (k₀ ρ c₀ : ℝ) :
     thermalDiffusivity k₀ ρ c₀ = Real.sqrt (k₀ / (ρ * c₀)) := rfl
 @[simp, grind =]
@@ -149,7 +150,7 @@ theorem sq_thermalDiffusivity {k₀ ρ c₀ : ℝ} (hk₀ : 0 ≤ k₀) (hρ : 0
   Real.sq_sqrt (div_nonneg hk₀ (mul_nonneg hρ hc₀))
 
 /-- Dimensionless Stefan number $\mathrm{Ste} = c_0 (\theta_0 - \theta_f) / l$. -/
-def stefanNumber (c₀ l θf θ₀ : ℝ) : ℝ := c₀ * (θ₀ - θf) / l
+@[expose] def stefanNumber (c₀ l θf θ₀ : ℝ) : ℝ := c₀ * (θ₀ - θf) / l
 theorem stefanNumber_def (c₀ l θf θ₀ : ℝ) : stefanNumber c₀ l θf θ₀ = c₀ * (θ₀ - θf) / l := rfl
 @[simp, grind =]
 theorem stefanNumber_apply (c₀ l θf θ₀ : ℝ) : stefanNumber c₀ l θf θ₀ = c₀ * (θ₀ - θf) / l := rfl
@@ -160,6 +161,7 @@ theorem stefanNumber_pos {c₀ l θf θ₀ : ℝ} (hc₀ : 0 < c₀) (hl : 0 < l
   rw [stefanNumber_def]; have : 0 < θ₀ - θf := sub_pos.mpr hθ; positivity
 
 /-- Open space-time liquid region $\{(x, t) \in \mathbb{R}^2 \mid t > 0,\ 0 < x < s(t)\}$. -/
+@[expose]
 def stefanDomain (s : ℝ → ℝ) : Set (ℝ × ℝ) := {q : ℝ × ℝ | 0 < q.2 ∧ 0 < q.1 ∧ q.1 < s q.2}
 theorem stefanDomain_def (s : ℝ → ℝ) :
     stefanDomain s = {q : ℝ × ℝ | 0 < q.2 ∧ 0 < q.1 ∧ q.1 < s q.2} := rfl
@@ -172,7 +174,7 @@ $t > 0$, with Dirichlet condition $\theta(0, t) = \theta_0$, interface temperatu
 $\theta(s(t), t) = \theta_f$, one-sided Stefan flux balance
 $k_0 \partial_x^- \theta(s(t), t) = -\rho l \dot{s}(t)$, initial interface $s(0) = 0$, liquid-phase
 temperature bound $\theta_f \le \theta(x, t)$, and heat source $H(x, t)$. -/
-def IsOnePhaseStefanSol (ρ l k₀ c₀ θf θ₀ δ p : ℝ) (H θ : ℝ → ℝ → ℝ) (s : ℝ → ℝ) : Prop :=
+@[expose] def IsOnePhaseStefanSol (ρ l k₀ c₀ θf θ₀ δ p : ℝ) (H θ : ℝ → ℝ → ℝ) (s : ℝ → ℝ) : Prop :=
   s 0 = 0 ∧ (∀ t > 0, 0 < s t ∧ DifferentiableAt ℝ s t) ∧
   (∀ t > 0, θ 0 t = θ₀) ∧ (∀ t > 0, θ (s t) t = θf) ∧
   (∀ t > 0, DifferentiableWithinAt ℝ (fun x ↦ θ x t) (Set.Iic (s t)) (s t) ∧
@@ -271,7 +273,7 @@ end IsOnePhaseStefanSol
 /-! ### 2. Similarity transformation, reduced ODE, and bidirectional PDE–ODE equivalence -/
 
 /-- Boltzmann similarity variable $\eta(x, t) = \frac{x}{2 a \sqrt{t}}$. -/
-def similarityEta (a x t : ℝ) : ℝ := x / (2 * a * Real.sqrt t)
+@[expose] def similarityEta (a x t : ℝ) : ℝ := x / (2 * a * Real.sqrt t)
 theorem similarityEta_def (a x t : ℝ) : similarityEta a x t = x / (2 * a * Real.sqrt t) := rfl
 @[simp, grind =]
 theorem similarityEta_apply (a x t : ℝ) : similarityEta a x t = x / (2 * a * Real.sqrt t) := rfl
@@ -310,7 +312,7 @@ theorem deriv_similarityEta_t {a x t : ℝ} (ht : 0 < t) :
   (hasDerivAt_similarityEta_t ht).deriv
 
 /-- Similarity free boundary $s(t) = 2 a \lambda \sqrt{t}$. -/
-def similarityFreeBoundary (a lam t : ℝ) : ℝ := 2 * a * lam * Real.sqrt t
+@[expose] def similarityFreeBoundary (a lam t : ℝ) : ℝ := 2 * a * lam * Real.sqrt t
 theorem similarityFreeBoundary_def (a lam t : ℝ) :
     similarityFreeBoundary a lam t = 2 * a * lam * Real.sqrt t := rfl
 @[simp, grind =]
@@ -362,7 +364,7 @@ theorem mem_Icc_similarityEta_iff {a lam x t : ℝ} (ha : 0 < a) (ht : 0 < t) :
 
 /-- Similarity temperature field
 $\theta(x, t) = (\theta_0 - \theta_f) y\left(\frac{x}{2 a \sqrt{t}}\right) + \theta_f$. -/
-def similarityTemp (θf θ₀ a : ℝ) (y : ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def similarityTemp (θf θ₀ a : ℝ) (y : ℝ → ℝ) (x t : ℝ) : ℝ :=
   (θ₀ - θf) * y (similarityEta a x t) + θf
 theorem similarityTemp_def (θf θ₀ a : ℝ) (y : ℝ → ℝ) (x t : ℝ) :
     similarityTemp θf θ₀ a y x t = (θ₀ - θf) * y (similarityEta a x t) + θf := rfl
@@ -454,7 +456,7 @@ theorem hasDerivAt_similarityTemp_t {θf θ₀ a x t : ℝ} {y : ℝ → ℝ} (h
     (θ₀ - θf)).add_const θf).congr_deriv ?_; ring
 
 /-- Dimensionless nonlinear reduced heat flux $v(\eta) = (1 + \delta y(\eta)^p) y'(\eta)$. -/
-def reducedFlux (δ p : ℝ) (y : ℝ → ℝ) (η : ℝ) : ℝ := (1 + δ * y η ^ p) * deriv y η
+@[expose] def reducedFlux (δ p : ℝ) (y : ℝ → ℝ) (η : ℝ) : ℝ := (1 + δ * y η ^ p) * deriv y η
 theorem reducedFlux_def (δ p : ℝ) (y : ℝ → ℝ) (η : ℝ) :
     reducedFlux δ p y η = (1 + δ * y η ^ p) * deriv y η := rfl
 @[simp, grind =]
@@ -465,7 +467,7 @@ theorem reducedFlux_apply (δ p : ℝ) (y : ℝ → ℝ) (η : ℝ) :
 $[0, \lambda]$: $2 \eta ((1 + \delta y^p) y') + ((1 + \delta y^p) y')' = \mathrm{rhs}(\eta)$ on
 $(0, \lambda)$, $y(0) = 1$, $y(\lambda) = 0$, $y'(\lambda) = -2\lambda / \mathrm{Ste}$, with
 $y \ge 0$ and $y \in C^1([0, \lambda])$. -/
-def IsReducedStefanODESol (δ p Ste lam : ℝ) (rhs y : ℝ → ℝ) : Prop :=
+@[expose] def IsReducedStefanODESol (δ p Ste lam : ℝ) (rhs y : ℝ → ℝ) : Prop :=
   0 < lam ∧ ContDiffOn ℝ 1 y (Set.Icc 0 lam) ∧ (∀ η ∈ Set.Icc 0 lam, 0 ≤ y η) ∧
   (∀ η ∈ Set.Ioo 0 lam, DifferentiableAt ℝ (reducedFlux δ p y) η ∧
     2 * η * reducedFlux δ p y η + deriv (reducedFlux δ p y) η = rhs η) ∧
@@ -673,7 +675,7 @@ theorem isOnePhaseStefanSol_similarity_iff
 /-! ### 3. Nonlinear Kirchhoff / power-law bijection $\Phi$ and its inverse $\Phi^{-1}$ -/
 
 /-- Nonlinear Kirchhoff / power-law function $\Phi(x) = x + \frac{\delta}{p + 1} x^{p + 1}$. -/
-def kirchhoffPhi (δ p x : ℝ) : ℝ := x + (δ / (p + 1)) * x ^ (p + 1)
+@[expose] def kirchhoffPhi (δ p x : ℝ) : ℝ := x + (δ / (p + 1)) * x ^ (p + 1)
 theorem kirchhoffPhi_def (δ p x : ℝ) : kirchhoffPhi δ p x = x + (δ / (p + 1)) * x ^ (p + 1) := rfl
 @[simp, grind =]
 theorem kirchhoffPhi_apply (δ p x : ℝ) : kirchhoffPhi δ p x = x + (δ / (p + 1)) * x ^ (p + 1) := rfl
@@ -731,7 +733,7 @@ private lemma exists_kirchhoffPhi_eq {δ p z : ℝ} (hδ : 0 ≤ δ) (hp : 0 < p
 
 /-- Inverse $\Phi^{-1}$ of `kirchhoffPhi` on $[0, \infty)$, extended by $0$ outside the domain
 $\delta \ge 0$, $p > 0$, $z > 0$. -/
-def kirchhoffPhiInv (δ p z : ℝ) : ℝ :=
+@[expose] def kirchhoffPhiInv (δ p z : ℝ) : ℝ :=
   if 0 ≤ δ ∧ 0 < p ∧ 0 < z then sInf {x : ℝ | 0 ≤ x ∧ z ≤ kirchhoffPhi δ p x} else 0
 theorem kirchhoffPhiInv_def (δ p z : ℝ) :
     kirchhoffPhiInv δ p z =

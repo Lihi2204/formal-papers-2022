@@ -108,6 +108,7 @@ instance instMulActionPerm :
 theorem mem_globalLabel_smul_iff (locLabel : Loc → Set LocAP) (π : Equiv.Perm ι)
     (s : GlobalState ι Loc ShVar ShVal) (j : ι) (q : LocAP) :
     (π j, q) ∈ (π • s).globalLabel locLabel ↔ (j, q) ∈ s.globalLabel locLabel := by
+  cases s
   simp
 
 end GlobalState
@@ -148,25 +149,25 @@ def eval (locLabel : Loc → Set LocAP) (s : GlobalState ι Loc ShVar ShVal) :
   | .or g₁ g₂ => eval locLabel s g₁ ∨ eval locLabel s g₂
 
 @[simp] theorem eval_tt (locLabel : Loc → Set LocAP) (s : GlobalState ι Loc ShVar ShVal) :
-    (Guard.tt : Guard ι LocAP ShVar ShVal).eval locLabel s := trivial
+    (Guard.tt : Guard ι LocAP ShVar ShVal).eval locLabel s := by cases s; trivial
 @[simp] theorem not_eval_ff (locLabel : Loc → Set LocAP) (s : GlobalState ι Loc ShVar ShVal) :
-    ¬ (Guard.ff : Guard ι LocAP ShVar ShVal).eval locLabel s := id
+    ¬ (Guard.ff : Guard ι LocAP ShVar ShVal).eval locLabel s := by cases s; exact id
 @[simp] theorem eval_prop_iff (locLabel : Loc → Set LocAP) (s : GlobalState ι Loc ShVar ShVal)
     (p : ι × LocAP) :
     (Guard.prop p : Guard ι LocAP ShVar ShVal).eval locLabel s ↔
-      p ∈ s.globalLabel locLabel := Iff.rfl
+      p ∈ s.globalLabel locLabel := by rfl
 @[simp] theorem eval_eqVar_iff (locLabel : Loc → Set LocAP) (s : GlobalState ι Loc ShVar ShVal)
     (x : ShVar) (v : ShVal) :
-    (Guard.eqVar x v : Guard ι LocAP ShVar ShVal).eval locLabel s ↔ s.sharedVal x = v := Iff.rfl
+    (Guard.eqVar x v : Guard ι LocAP ShVar ShVal).eval locLabel s ↔ s.sharedVal x = v := by rfl
 @[simp] theorem eval_not_iff (locLabel : Loc → Set LocAP) (s : GlobalState ι Loc ShVar ShVal)
     (g : Guard ι LocAP ShVar ShVal) :
-    (Guard.not g).eval locLabel s ↔ ¬ g.eval locLabel s := Iff.rfl
+    (Guard.not g).eval locLabel s ↔ ¬ g.eval locLabel s := by rfl
 theorem eval_and_iff (locLabel : Loc → Set LocAP) (s : GlobalState ι Loc ShVar ShVal)
     (g₁ g₂ : Guard ι LocAP ShVar ShVal) :
-    (Guard.and g₁ g₂).eval locLabel s ↔ g₁.eval locLabel s ∧ g₂.eval locLabel s := Iff.rfl
+    (Guard.and g₁ g₂).eval locLabel s ↔ g₁.eval locLabel s ∧ g₂.eval locLabel s := by rfl
 theorem eval_or_iff (locLabel : Loc → Set LocAP) (s : GlobalState ι Loc ShVar ShVal)
     (g₁ g₂ : Guard ι LocAP ShVar ShVal) :
-    (Guard.or g₁ g₂).eval locLabel s ↔ g₁.eval locLabel s ∨ g₂.eval locLabel s := Iff.rfl
+    (Guard.or g₁ g₂).eval locLabel s ↔ g₁.eval locLabel s ∨ g₂.eval locLabel s := by rfl
 
 /-- Finite conjunction `⋀ g ∈ gs` of a list of guards. -/
 def conjList : List (Guard ι LocAP ShVar ShVal) → Guard ι LocAP ShVar ShVal
@@ -176,6 +177,7 @@ def conjList : List (Guard ι LocAP ShVar ShVal) → Guard ι LocAP ShVar ShVal
 theorem eval_conjList_iff (locLabel : Loc → Set LocAP) (s : GlobalState ι Loc ShVar ShVal)
     (gs : List (Guard ι LocAP ShVar ShVal)) :
     (conjList gs).eval locLabel s ↔ ∀ g ∈ gs, g.eval locLabel s := by
+  cases s
   induction gs with
   | nil => simp [conjList]
   | cons g gs ih =>
@@ -209,6 +211,16 @@ theorem eval_mapPerm (locLabel : Loc → Set LocAP) (π : Equiv.Perm ι)
   | or g₁ g₂ ih₁ ih₂ =>
       simp only [mapPerm, eval_or_iff]
       exact or_congr ih₁ ih₂
+
+@[simp] theorem mapPerm_one (g : Guard ι LocAP ShVar ShVal) : g.mapPerm 1 = g := by
+  induction g with
+  | tt => rfl
+  | ff => rfl
+  | prop p => rfl
+  | eqVar x v => rfl
+  | not g ih => simp [mapPerm, ih]
+  | and g₁ g₂ ih₁ ih₂ => simp [mapPerm, ih₁, ih₂]
+  | or g₁ g₂ ih₁ ih₂ => simp [mapPerm, ih₁, ih₂]
 
 end Guard
 
@@ -269,8 +281,7 @@ theorem fires_iff (locLabel : Loc → Set LocAP) [DecidableEq ι] (i : ι)
       u.localState i = act.src ∧
       act.guard.eval locLabel u ∧
       v.localState = Function.update u.localState i act.dst ∧
-      v.sharedVal = act.assign.apply u.sharedVal :=
-  Iff.rfl
+      v.sharedVal = act.assign.apply u.sharedVal := by rfl
 
 /-- Rename process indices in an action's guard by a permutation `π : Equiv.Perm ι`. -/
 def mapPerm (π : Equiv.Perm ι) (act : ProcessAction ι Loc LocAP ShVar ShVal) :
@@ -285,7 +296,8 @@ theorem fires_mapPerm_iff (locLabel : Loc → Set LocAP) [DecidableEq ι] (π : 
     (i : ι) (act : ProcessAction ι Loc LocAP ShVar ShVal)
     (u v : GlobalState ι Loc ShVar ShVal) :
     (act.mapPerm π).Fires locLabel (π i) (π • u) (π • v) ↔ act.Fires locLabel i u v := by
-  simp only [fires_iff, mapPerm, GlobalState.perm_smul_localState,
+  rw [(act.mapPerm π).fires_iff, act.fires_iff]
+  simp only [mapPerm, GlobalState.perm_smul_localState,
     Guard.eval_mapPerm, GlobalState.perm_smul_sharedVal]
   have hinv : π⁻¹ (π i) = i := Equiv.symm_apply_apply π i
   rw [hinv]
@@ -309,6 +321,26 @@ theorem fires_mapPerm_iff (locLabel : Loc → Set LocAP) [DecidableEq ι] (π : 
       simp [h]
     · have hne : π.symm k ≠ i := fun heq ↦ hki (by rw [← heq]; exact (π.apply_symm_apply k).symm)
       simp [Function.update_of_ne hki, h, Function.update_of_ne hne]
+
+@[simp] theorem mapPerm_src (π : Equiv.Perm ι) (act : ProcessAction ι Loc LocAP ShVar ShVal) :
+    (act.mapPerm π).src = act.src := by rfl
+
+@[simp] theorem mapPerm_guard (π : Equiv.Perm ι) (act : ProcessAction ι Loc LocAP ShVar ShVal) :
+    (act.mapPerm π).guard = act.guard.mapPerm π := by rfl
+
+@[simp] theorem mapPerm_assign (π : Equiv.Perm ι) (act : ProcessAction ι Loc LocAP ShVar ShVal) :
+    (act.mapPerm π).assign = act.assign := by rfl
+
+@[simp] theorem mapPerm_dst (π : Equiv.Perm ι) (act : ProcessAction ι Loc LocAP ShVar ShVal) :
+    (act.mapPerm π).dst = act.dst := by rfl
+
+@[simp] theorem mapPerm_one (act : ProcessAction ι Loc LocAP ShVar ShVal) :
+    act.mapPerm 1 = act := by
+  ext
+  · rfl
+  · exact Guard.mapPerm_one act.guard
+  · rfl
+  · rfl
 
 end ProcessAction
 
@@ -390,6 +422,7 @@ noncomputable def permStateMapping (hH : IsPermSymmetry M H) (π : H) : StateMap
 theorem permStateMapping_apply_of_mem (hH : IsPermSymmetry M H) (π : H)
     {s : GlobalState ι Loc ShVar ShVal} (hs : s ∈ M.states) :
     permStateMapping hH π s = π.1 • s := by
+  cases hH
   exact StateMapping.ofPermStates_apply_of_mem _ _ _ hs
 
 /-- Group homomorphism embedding `H ≤ Equiv.Perm ι` into `StateMapping M`. -/
@@ -544,6 +577,22 @@ noncomputable def extractedAction [Fintype ι] [DecidableEq ι] [Fintype LocAP] 
   assign := extractedAssign s t
   dst := t.localState i
 
+@[simp] theorem extractedAction_src [Fintype ι] [DecidableEq ι] [Fintype LocAP] [Fintype ShVar]
+    (locLabel : Loc → Set LocAP) (i : ι) (s t : GlobalState ι Loc ShVar ShVal) :
+    (extractedAction locLabel i s t).src = s.localState i := by rfl
+
+@[simp] theorem extractedAction_guard [Fintype ι] [DecidableEq ι] [Fintype LocAP] [Fintype ShVar]
+    (locLabel : Loc → Set LocAP) (i : ι) (s t : GlobalState ι Loc ShVar ShVal) :
+    (extractedAction locLabel i s t).guard = extractedGuard locLabel i s := by rfl
+
+@[simp] theorem extractedAction_assign [Fintype ι] [DecidableEq ι] [Fintype LocAP] [Fintype ShVar]
+    (locLabel : Loc → Set LocAP) (i : ι) (s t : GlobalState ι Loc ShVar ShVal) :
+    (extractedAction locLabel i s t).assign = extractedAssign s t := by rfl
+
+@[simp] theorem extractedAction_dst [Fintype ι] [DecidableEq ι] [Fintype LocAP] [Fintype ShVar]
+    (locLabel : Loc → Set LocAP) (i : ι) (s t : GlobalState ι Loc ShVar ShVal) :
+    (extractedAction locLabel i s t).dst = t.localState i := by rfl
+
 /-- Under injective local labeling, `action(s →ᵢ t)` fires on `(u, v)` iff `u = s` and `v = t`,
 for any single-process transition `IsSingleProcessStep i s t`. -/
 theorem extractedAction_fires_iff [Fintype ι] [DecidableEq ι] [Fintype LocAP] [Fintype ShVar]
@@ -603,6 +652,15 @@ def allLifts
     Set (GlobalState ι Loc ShVar ShVal × ι × GlobalState ι Loc ShVar ShVal) :=
   { e | M.rel e.1 e.2.2 ∧ IsSingleProcessStep e.2.1 e.1 e.2.2 ∧ N'.rel (ϑ e.1) (ϑ e.2.2) }
 
+theorem mem_allLifts_iff
+    {M : KripkeStructure (GlobalState ι Loc ShVar ShVal) (ι × LocAP)}
+    {H : Subgroup (Equiv.Perm ι)} (hH : IsPermSymmetry M H)
+    (ϑ : RepMap M (permSubgroup hH))
+    (N' : Substructure (M.quotient (permSubgroup hH) ϑ))
+    (e : GlobalState ι Loc ShVar ShVal × ι × GlobalState ι Loc ShVar ShVal) :
+    e ∈ allLifts hH ϑ N' ↔
+      M.rel e.1 e.2.2 ∧ IsSingleProcessStep e.2.1 e.1 e.2.2 ∧ N'.rel (ϑ e.1) (ϑ e.2.2) := by rfl
+
 theorem allLifts_valid
     {M : KripkeStructure (GlobalState ι Loc ShVar ShVal) (ι × LocAP)}
     {H : Subgroup (Equiv.Perm ι)} (hH : IsPermSymmetry M H)
@@ -630,6 +688,14 @@ noncomputable def extractProgram [Fintype ι] [DecidableEq ι] [Fintype LocAP] [
   actions j :=
     { act | ∃ π ∈ H, ∃ s i t, (s, i, t) ∈ L ∧ π i = j ∧
       act = (extractedAction locLabel i s t).mapPerm π }
+
+theorem mem_extractProgram_actions_iff [Fintype ι] [DecidableEq ι] [Fintype LocAP]
+    [Fintype ShVar] (locLabel : Loc → Set LocAP) (H : Subgroup (Equiv.Perm ι))
+    (L : Set (GlobalState ι Loc ShVar ShVal × ι × GlobalState ι Loc ShVar ShVal))
+    (j : ι) (act : ProcessAction ι Loc LocAP ShVar ShVal) :
+    act ∈ (extractProgram locLabel H L).actions j ↔
+      ∃ π ∈ H, ∃ s i t, (s, i, t) ∈ L ∧ π i = j ∧
+        act = (extractedAction locLabel i s t).mapPerm π := by rfl
 
 /-- Exact characterization of transitions generated by `extractProgram locLabel H L`. -/
 theorem extractProgram_step_iff [Fintype ι] [DecidableEq ι] [Fintype LocAP] [Fintype ShVar]
@@ -673,13 +739,13 @@ noncomputable def extractedSubstructure [Fintype ι] [DecidableEq ι] [Fintype L
   GClosedSubstructure.mkOfIsGClosed
     { states := { s | s ∈ M.states ∧ ϑ s ∈ N'.states }
       states_subset := fun _ hs ↦ hs.1
-      rel := (extractProgram locLabel H L).Step locLabel
+      edges := { p | (extractProgram locLabel H L).Step locLabel p.1 p.2 }
       rel_subset := fun u v hstep ↦ by
-        rw [extractProgram_step_iff hInj hH hL] at hstep
+        rw [Set.mem_ofPred_eq, extractProgram_step_iff hInj hH hL] at hstep
         rcases hstep with ⟨π, hπ, s, _, t, hmem, rfl, rfl⟩
         exact (hH.rel_iff π hπ s t).2 (hL.mem_rel hmem)
       rel_left := fun u v hstep ↦ by
-        rw [extractProgram_step_iff hInj hH hL] at hstep
+        rw [Set.mem_ofPred_eq, extractProgram_step_iff hInj hH hL] at hstep
         rcases hstep with ⟨π, hπ, s, _, t, hmem, rfl, rfl⟩
         have hsM : s ∈ M.states := M.rel_left (hL.mem_rel hmem)
         have hgs : permStateMapping hH ⟨π, hπ⟩ s = π • s :=
@@ -688,7 +754,7 @@ noncomputable def extractedSubstructure [Fintype ι] [DecidableEq ι] [Fintype L
         rw [← hgs, ϑ.map_smul (permStateMapping_mem_permSubgroup hH ⟨π, hπ⟩) hsM]
         exact N'.rel_left (hL.proj_mem hmem)
       rel_right := fun u v hstep ↦ by
-        rw [extractProgram_step_iff hInj hH hL] at hstep
+        rw [Set.mem_ofPred_eq, extractProgram_step_iff hInj hH hL] at hstep
         rcases hstep with ⟨π, hπ, s, _, t, hmem, rfl, rfl⟩
         have htM : t ∈ M.states := M.rel_right (hL.mem_rel hmem)
         have hgt : permStateMapping hH ⟨π, hπ⟩ t = π • t :=
@@ -711,7 +777,7 @@ noncomputable def extractedSubstructure [Fintype ι] [DecidableEq ι] [Fintype L
           rw [← permStateMapping_apply_of_mem hH ⟨π, hπ⟩ htM,
             ϑ.map_smul (permStateMapping_mem_permSubgroup hH ⟨π, hπ⟩) htM, ht_eq]
         refine ⟨π • t, ⟨hπtM, hϑπt.symm ▸ hq'N'⟩, ?_⟩
-        rw [extractProgram_step_iff hInj hH hL]
+        rw [Set.mem_ofPred_eq, extractProgram_step_iff hInj hH hL]
         exact ⟨π, hπ, s, i, t, hmem, hπs.symm, rfl⟩
       nonempty_init := fun ⟨s, _, hsN'⟩ ↦ by
         obtain ⟨q₀, hq₀init, hq₀N'⟩ := N'.nonempty_init ⟨ϑ s, hsN'⟩
@@ -742,6 +808,9 @@ noncomputable def extractedSubstructure [Fintype ι] [DecidableEq ι] [Fintype L
     (hL : ValidLiftSelection hH ϑ N' L) :
     (extractedSubstructure hInj hH ϑ N' hL).1.states =
       { s | s ∈ M.states ∧ ϑ s ∈ N'.states } := by
+  have _ := N'.states
+  have _ := hH.states_iff
+  have _ := hL.mem_rel
   rw [extractedSubstructure, GClosedSubstructure.mkOfIsGClosed_val]
 
 @[simp] theorem extractedSubstructure_rel [Fintype ι] [DecidableEq ι] [Fintype LocAP]
@@ -754,7 +823,11 @@ noncomputable def extractedSubstructure [Fintype ι] [DecidableEq ι] [Fintype L
     (hL : ValidLiftSelection hH ϑ N' L) :
     (extractedSubstructure hInj hH ϑ N' hL).1.rel =
       (extractProgram locLabel H L).Step locLabel := by
+  have _ := N'.states
+  have _ := hH.states_iff
+  have _ := hL.mem_rel
   rw [extractedSubstructure, GClosedSubstructure.mkOfIsGClosed_val]
+  rfl
 
 /-- The quotient of the extracted program's substructure is identically `N'`. -/
 theorem extractedSubstructure_quotient_eq [Fintype ι] [DecidableEq ι] [Fintype LocAP]
@@ -776,9 +849,8 @@ theorem extractedSubstructure_quotient_eq [Fintype ι] [DecidableEq ι] [Fintype
       have ⟨hqM, hqfix⟩ :=
         (M.mem_quotient_states_iff (permSubgroup hH) ϑ q).1 (N'.states_subset hqN')
       exact ⟨q, ⟨hqM, hqfix.symm ▸ hqN'⟩, hqfix⟩
-  · funext q₁ q₂
-    apply propext
-    rw [quotientMap_rel_iff, extractedSubstructure_rel]
+  · ext ⟨q₁, q₂⟩
+    simp only [Substructure.mem_edges_iff, quotientMap_rel_iff, extractedSubstructure_rel]
     constructor
     · rintro ⟨u, v, hstep, rfl, rfl⟩
       rw [extractProgram_step_iff hInj hH hL] at hstep
@@ -810,8 +882,8 @@ theorem extractedSubstructure_allLifts_eq_lift [Fintype ι] [DecidableEq ι] [Fi
   apply Subtype.ext
   apply Substructure.ext
   · rw [extractedSubstructure_states, liftSubstructure_states]
-  · funext u v
-    apply propext
+  · ext ⟨u, v⟩
+    simp only [Substructure.mem_edges_iff]
     rw [extractedSubstructure_rel, liftSubstructure_rel_iff,
       extractProgram_step_iff hInj hH (allLifts_valid hH ϑ N' hSingle)]
     constructor

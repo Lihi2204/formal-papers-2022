@@ -63,6 +63,25 @@ LaTeX source `param_unindent_cikk_arxiv.tex`.
   establishing `pairwiseH_rpow_pos` ($h_n(a^{1/n}) > 0$ for all $n > 2$ and
   $a \in (\exp(-1/32), 1)$) directly via uniform Taylor bounds on $\exp(-t)$ and $\exp(-(n-2)t)$.
 
+### 3. Sections 4–5: Implicit Epidemic Domain Conditions and Initial-State Specialization
+
+- **Source locations**: `param_unindent_cikk_arxiv.tex`, Section 4 (lines 292–303) and Section 5
+  (lines 377–434).
+- **Formalization note**:
+  - In Section 4, nontrivial epidemics satisfy $s_\infty = S_\infty / N \in (0, 1)$ (so $s_\infty < 1$
+    and $\ln s_\infty \ne 0$ in $f_2$ and $f_\infty$) and $n > 2$. Accordingly, `pairwise_prop1`
+    explicitly includes `s_inf < 1`, and `tendsto_pairwiseF_two` states the right-hand limit
+    $n \to 2^+$ on `(2, ∞)` (while `tendsto_pairwiseF_two_punctured` also proves the two-sided
+    punctured limit $\lim_{n \to 2} f(n) = f_2$).
+  - In Section 5, line 377 writes $\phi_S(0) = 1 - \varepsilon$ and Eqs. (18), (19), and (21)
+    (lines 389, 395, 402) print $\psi_S(0)$ for $\phi_S(0)$, whereas the DFE linearization
+    Eq. (17) (line 382), the identification with the $\kappa = 1$ pairwise formula (line 367),
+    and the reduction to $q = \ln s_\infty / (s_\infty - 1) > 1$ and $f(n) = (n - 1)/(n - q)$
+    (lines 424–429) take the disease-free initial limit $\phi_S(0) = 1$. In
+    `Papers/arxiv_2208_07543/EBCM.lean`, `ebcmField`, `ebcmThetaEq`, `ebcmFinalSizeRel`, and
+    `ebcmTauFs` preserve arbitrary `φS0`, while `ebcmSystem` and the reduction to `ebcmF`
+    specialize to `φS0 = 1` on the domain $s_\infty \in (0, 1)$ and $n > q$.
+
 ## Source & Attribution
 
 - **Title**: *On parameter identifiability in network-based epidemic models*
@@ -91,8 +110,8 @@ LaTeX source `param_unindent_cikk_arxiv.tex`.
   staged archive) are illustrative simulations rather than theorem statements; the mathematical
   formulas plotted in those figures are formalized directly.
 - **Source discrepancies**: See `## Formalization Notes` for the Section 3 Eq. (2)
-  sign correction ($\tau n r_\infty + \gamma \ln(1 - r_\infty) = 0$) and the Section 4 Proposition 1
-  proof-step uniformity note on $h_n(b)$.
+  sign correction ($\tau n r_\infty + \gamma \ln(1 - r_\infty) = 0$), the Section 4 Proposition 1
+  proof-step uniformity note on $h_n(b)$, and the Sections 4–5 epidemic domain specializations.
 
 ## Module Map
 
@@ -104,4 +123,3 @@ LaTeX source `param_unindent_cikk_arxiv.tex`.
 | Section 4, Proposition 1 | `Papers/arxiv_2208_07543/PairwiseProposition.lean` | Uniform positivity `pairwiseH_rpow_pos` on $(\exp(-1/32), 1)$, strict monotonicity `pairwiseF_strictMonoOn`, image $(f_2, f_\infty)$ (`pairwiseF_range_eq_Ioo`, `pairwise_prop1`), and infinite-measure weak unidentifiability |
 | Section 5, Eqs. (16)–(21) | `Papers/arxiv_2208_07543/EBCM.lean` | Edge-based compartmental model ODE (`ebcmField`), general and Poisson PGF linearization at $\theta = 1$, steady-state and final-size equivalence (`ebcmFinalSizeRel_iff`), unique $(\tau, \gamma)$ identification, reduction to $f_{\mathrm{EBCM}}(n) = (n-1)/(n-q)$, monotonicity, limit $1$, and weak unidentifiability |
 | Section 3 & Section 4 formalization notes | `Papers/arxiv_2208_07543/Errata.lean` | Disproofs and concrete positive epidemic counterexample for Eq. (2) (`erratum_compartmentalSir_concrete_witness`), plus asymptotic disproof of uniform fixed-$b$ positivity in `pairwiseH` (`erratum_pairwiseH_fixed_b_eventually_neg`) |
-| Entrypoint | `Papers/arxiv_2208_07543.lean` | Umbrella re-exporting all six submodules |

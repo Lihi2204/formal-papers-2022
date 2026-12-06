@@ -31,7 +31,7 @@ used in Zhang–Lou (`arXiv:2202.09569`).
 ## Main declarations
 
 - `Papers.arxiv_2202_09569.completeMinusEdge_signlessLapSpectralRadius`: exact closed-form
-  formula `q₁(K_n - e) = (3/2) * n - 3 + √(n^2 + 4n - 12) / 2` for `n ≥ 3` (`lem::2.3`).
+  formula `q₁(K_n - e) = (3/2) * n - 3 + √(n^2 + 4n - 12) / 2` for `n ≥ 2` (`lem::2.3`).
 - `Papers.arxiv_2202_09569.two_mul_sub_three_le_completeMinusEdge_signlessLapSpectralRadius`:
   sharp lower bound `2 * n - 3 ≤ q₁(K_n - e)` for `n ≥ 3` (`lem::3.1`).
 - `Papers.arxiv_2202_09569.doublePendantCharpoly`: cubic polynomial
@@ -197,68 +197,79 @@ private lemma sum_filter_signlessLapMatrix_completeMinusEdge_right_right {n : �
   norm_num
   ring
 
-/-- **Lemma 2.3** (`lem::2.3`, `main.tex:163-168`): for `n ≥ 3`,
+/-- **Lemma 2.3** (`lem::2.3`, `main.tex:163-168`): for `n ≥ 2`,
 `q₁(K_n - e) = (3 / 2) * n - 3 + √(n^2 + 4 * n - 12) / 2`. -/
-theorem completeMinusEdge_signlessLapSpectralRadius {n : ℕ} (hn : 3 ≤ n) :
+theorem completeMinusEdge_signlessLapSpectralRadius {n : ℕ} (hn : 2 ≤ n) :
     (completeMinusEdge n).signlessLapSpectralRadius =
       (3 : ℝ) / 2 * (n : ℝ) - 3 + Real.sqrt ((n : ℝ) ^ 2 + 4 * (n : ℝ) - 12) / 2 := by
-  let π : Fin n → Fin 2 := fun i ↦ if i.val < 2 then 0 else 1
-  let M : Matrix (Fin 2) (Fin 2) ℝ := !![(n : ℝ) - 2, (n : ℝ) - 2; 2, 2 * (n : ℝ) - 4]
-  have hπ : Function.Surjective π := fun
-    | 0 => ⟨⟨0, by omega⟩, by simp [π]⟩
-    | 1 => ⟨⟨2, by omega⟩, by simp [π]⟩
-  have hEq : Matrix.IsEquitablePartition π M ((completeMinusEdge n).signlessLapMatrix ℝ) := by
-    intro i b
-    by_cases hi : i.val < 2
-    · have hπi : π i = 0 := by dsimp [π]; simp only [hi, ↓reduceIte]
-      rw [hπi]
-      fin_cases b
-      · simpa [π, M] using sum_filter_signlessLapMatrix_completeMinusEdge_left hn hi
-      · simpa [π, M] using sum_filter_signlessLapMatrix_completeMinusEdge_left_right hn hi
-    · have hπi : π i = 1 := by dsimp [π]; simp only [hi, ↓reduceIte]
-      rw [hπi]
-      fin_cases b
-      · simpa [π, M] using sum_filter_signlessLapMatrix_completeMinusEdge_right_left hn hi
-      · simpa [π, M] using sum_filter_signlessLapMatrix_completeMinusEdge_right_right hn hi
-  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
-  have hgreat := hEq.isGreatest_isRoot_charpoly_maxEigenvalue hπ
-    ((completeMinusEdge n).isHermitian_signlessLapMatrix ℝ)
-    (completeMinusEdge n).signlessLapMatrix_nonneg
-  rw [← (completeMinusEdge n).signlessLapSpectralRadius_eq_maxEigenvalue] at hgreat
-  have hcp : M.charpoly =
-      Polynomial.X ^ 2 - Polynomial.C (3 * (n : ℝ) - 6) * Polynomial.X +
-        Polynomial.C (2 * (n : ℝ) ^ 2 - 10 * (n : ℝ) + 12) := by
-    rw [Matrix.charpoly, Matrix.det_fin_two]
-    simp [Matrix.charmatrix, M, map_ofNat]
-    ring
-  let D : ℝ := (n : ℝ) ^ 2 + 4 * (n : ℝ) - 12
-  have hn3 : (3 : ℝ) ≤ (n : ℝ) := Nat.ofNat_le_cast.mpr hn
-  have hD_nn : 0 ≤ D := by dsimp [D]; nlinarith
-  let r : ℝ := (3 : ℝ) / 2 * (n : ℝ) - 3 + Real.sqrt D / 2
-  have hsqrt_sq : Real.sqrt D ^ 2 = D := Real.sq_sqrt hD_nn
-  have hr_root : M.charpoly.IsRoot r := by
-    rw [Polynomial.IsRoot.def, hcp]
-    simp only [Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_mul,
-      Polynomial.eval_X, Polynomial.eval_C]
-    dsimp [r, D] at hsqrt_sq ⊢
-    linarith [hsqrt_sq]
-  have hgreat_r : IsGreatest {μ : ℝ | M.charpoly.IsRoot μ} r := by
-    refine ⟨hr_root, fun μ hμ ↦ ?_⟩
-    rw [Set.mem_ofPred_eq, Polynomial.IsRoot.def, hcp] at hμ
-    simp only [Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_mul,
-      Polynomial.eval_X, Polynomial.eval_C] at hμ
-    have hsq : (2 * μ - (3 * (n : ℝ) - 6)) ^ 2 ≤ D := by
-      dsimp [D]
-      nlinarith
-    have hle := Real.le_sqrt_of_sq_le hsq
-    dsimp [r]
-    linarith
-  exact hgreat.unique hgreat_r
+  by_cases hn2 : n = 2
+  · subst hn2
+    have hbot : completeMinusEdge 2 = ⊥ := by
+      ext i j
+      simp only [completeMinusEdge_adj, bot_adj]
+      fin_cases i <;> fin_cases j <;> simp
+    let e : completeMinusEdge 2 ≃g (⊥ : SimpleGraph (Fin 2)) :=
+      { Equiv.refl (Fin 2) with map_rel_iff' := by simp [hbot] }
+    rw [e.signlessLapSpectralRadius_eq, signlessLapSpectralRadius_bot]
+    norm_num
+  · have hn3_nat : 3 ≤ n := by omega
+    let π : Fin n → Fin 2 := fun i ↦ if i.val < 2 then 0 else 1
+    let M : Matrix (Fin 2) (Fin 2) ℝ := !![(n : ℝ) - 2, (n : ℝ) - 2; 2, 2 * (n : ℝ) - 4]
+    have hπ : Function.Surjective π := fun
+      | 0 => ⟨⟨0, by omega⟩, by simp [π]⟩
+      | 1 => ⟨⟨2, by omega⟩, by simp [π]⟩
+    have hEq : Matrix.IsEquitablePartition π M ((completeMinusEdge n).signlessLapMatrix ℝ) := by
+      intro i b
+      by_cases hi : i.val < 2
+      · have hπi : π i = 0 := by dsimp [π]; simp only [hi, ↓reduceIte]
+        rw [hπi]
+        fin_cases b
+        · simpa [π, M] using sum_filter_signlessLapMatrix_completeMinusEdge_left hn3_nat hi
+        · simpa [π, M] using sum_filter_signlessLapMatrix_completeMinusEdge_left_right hn3_nat hi
+      · have hπi : π i = 1 := by dsimp [π]; simp only [hi, ↓reduceIte]
+        rw [hπi]
+        fin_cases b
+        · simpa [π, M] using sum_filter_signlessLapMatrix_completeMinusEdge_right_left hn3_nat hi
+        · simpa [π, M] using sum_filter_signlessLapMatrix_completeMinusEdge_right_right hn3_nat hi
+    have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+    have hgreat := hEq.isGreatest_isRoot_charpoly_maxEigenvalue hπ
+      ((completeMinusEdge n).isHermitian_signlessLapMatrix ℝ)
+      (completeMinusEdge n).signlessLapMatrix_nonneg
+    rw [← (completeMinusEdge n).signlessLapSpectralRadius_eq_maxEigenvalue] at hgreat
+    have hcp : M.charpoly =
+        Polynomial.X ^ 2 - Polynomial.C (3 * (n : ℝ) - 6) * Polynomial.X +
+          Polynomial.C (2 * (n : ℝ) ^ 2 - 10 * (n : ℝ) + 12) := by
+      rw [Matrix.charpoly, Matrix.det_fin_two]
+      simp [Matrix.charmatrix, M, map_ofNat]
+      ring
+    let D : ℝ := (n : ℝ) ^ 2 + 4 * (n : ℝ) - 12
+    have hn3 : (3 : ℝ) ≤ (n : ℝ) := Nat.ofNat_le_cast.mpr hn3_nat
+    have hD_nn : 0 ≤ D := by dsimp [D]; nlinarith
+    let r : ℝ := (3 : ℝ) / 2 * (n : ℝ) - 3 + Real.sqrt D / 2
+    have hsqrt_sq : Real.sqrt D ^ 2 = D := Real.sq_sqrt hD_nn
+    have hr_root : M.charpoly.IsRoot r := by
+      rw [Polynomial.IsRoot.def, hcp]
+      simp only [Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_mul,
+        Polynomial.eval_X, Polynomial.eval_C]
+      dsimp [r, D] at hsqrt_sq ⊢
+      linarith [hsqrt_sq]
+    have hgreat_r : IsGreatest {μ : ℝ | M.charpoly.IsRoot μ} r := by
+      refine ⟨hr_root, fun μ hμ ↦ ?_⟩
+      rw [Set.mem_ofPred_eq, Polynomial.IsRoot.def, hcp] at hμ
+      simp only [Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_mul,
+        Polynomial.eval_X, Polynomial.eval_C] at hμ
+      have hsq : (2 * μ - (3 * (n : ℝ) - 6)) ^ 2 ≤ D := by
+        dsimp [D]
+        nlinarith
+      have hle := Real.le_sqrt_of_sq_le hsq
+      dsimp [r]
+      linarith
+    exact hgreat.unique hgreat_r
 
 /-- Lower bound `2 * n - 3 ≤ q₁(K_n - e)` for `n ≥ 3` (`lem::3.1`, `main.tex:203`). -/
 theorem two_mul_sub_three_le_completeMinusEdge_signlessLapSpectralRadius {n : ℕ} (hn : 3 ≤ n) :
     2 * (n : ℝ) - 3 ≤ (completeMinusEdge n).signlessLapSpectralRadius := by
-  rw [completeMinusEdge_signlessLapSpectralRadius hn]
+  rw [completeMinusEdge_signlessLapSpectralRadius (by omega)]
   have hn3 : (3 : ℝ) ≤ (n : ℝ) := Nat.ofNat_le_cast.mpr hn
   have hsq : (n : ℝ) ^ 2 ≤ (n : ℝ) ^ 2 + 4 * (n : ℝ) - 12 := by nlinarith
   have hsqrt := Real.le_sqrt_of_sq_le hsq

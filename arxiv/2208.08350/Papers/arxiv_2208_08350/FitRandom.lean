@@ -35,9 +35,9 @@ counts simultaneously before degree-sequence adjustment.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2208.08350v1`):
-  - Section 3, proof of , properties , ,
-    (lines 314–327): `IsPreFit`, `exists_isPreFit` (consistent with  at line 293,
-     quantifies over distinct vertices `v ≠ w`).
+  - Section 3, proof of Lemma 3.2, properties (a), (b), (c)
+    (lines 314–327): `IsPreFit`, `exists_isPreFit` (consistent with Definition 3.1 (C) at line
+    293, property (b) quantifies over distinct vertices `v ≠ w`).
 
 ## Formalization Notes
 

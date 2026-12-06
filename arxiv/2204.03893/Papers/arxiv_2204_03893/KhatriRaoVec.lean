@@ -873,4 +873,8 @@ theorem unvecUpperTri_col_upperTriRows_mul_of_eq_colStack {n : ℕ} {col elem R 
   apply unvecUpperTri_col_upperTriRows_mul (hM e)
   rw [hQX, col_colStack]
 
+attribute [nolint defsWithUnderscore]
+  vec3 vec3LinearEquiv khatriRao3 outer3 matVecOuter colStack blockRow vecKroneckerMat
+  contractMode1 contractMode2 upperTriRows unvecUpperTri
+
 end Papers.arxiv_2204_03893

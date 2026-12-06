@@ -52,19 +52,17 @@ All declarations reside in `namespace Papers.arxiv_2208_06871`:
 
 ## Source correspondence
 
-Anchored to `IRST.tex` (`arXiv:2208.06871v4`,
-lines 615–754):
-- `\label{AL1V}` (lines 619–626): `viscosityFRBState`, `viscosityFRBSeq`, `viscosityFRBStep`,
+Anchored to `IRST.tex` (`arXiv:2208.06871v4`, lines 615–754):
+- Algorithm 5.1 (`IRST.tex:619-626`): `viscosityFRBState`, `viscosityFRBSeq`, `viscosityFRBStep`,
   `viscosityFRBStep_pos`, `exists_tendsto_viscosityFRBStep`, `tendsto_div_viscosityFRBStep_one`.
-- `\label{AL2V}` (lines 730–737): `inertialViscosityFRBState`, `inertialViscosityFRBSeq`,
+- Algorithm 5.4 (`IRST.tex:730-737`): `inertialViscosityFRBState`, `inertialViscosityFRBSeq`,
   `inertialViscosityFRBStep`, `inertialViscosityFRBStep_pos`,
   `exists_tendsto_inertialViscosityFRBStep`, `tendsto_div_inertialViscosityFRBStep_one`.
-- Remark 5.6 (lines 745–747): `varInertialViscosityFRBState`, `varInertialViscosityFRBSeq`,
+- Remark 5.6 (`IRST.tex:745-747`): `varInertialViscosityFRBState`, `varInertialViscosityFRBSeq`,
   `varInertialViscosityFRBStep`, `varInertialViscosityFRB*_zero_inert`,
   `varInertialViscosityFRB*_const`, `varInertialViscosityFRBStep_pos`,
   `exists_tendsto_varInertialViscosityFRBStep`, `tendsto_div_varInertialViscosityFRBStep_one`.
-- `\eqref{LL*V}`, `\eqref{H1V}`, `\eqref{H2V}`, `\eqref{H**V}`, `\eqref{LL**V}`, `\eqref{T1V}`,
-  `\eqref{T2V}` (lines 635–680, 689–719): `norm_apply_sub_sq_sub_norm_sub_apply_sq*`,
+- Eqs. (5.1)-(5.7) (`IRST.tex:635-680, 689-719`): `norm_apply_sub_sq_sub_norm_sub_apply_sq*`,
   `viscosityLyapunov*`, `eventually_viscosity_dissipation`.
 
 ## Formalization Notes
@@ -218,15 +216,19 @@ theorem varInertialViscosityFRBSeq_succ_of_one_le {n : ℕ} (hn : 1 ≤ n) :
 /-- Two-step recurrence equation for `varInertialViscosityFRBStep` at index $m + 2$. -/
 @[simp, grind =] theorem varInertialViscosityFRBStep_add_two (m : ℕ) :
     varInertialViscosityFRBStep S T U ϑ κBar rBar δ₀ δ₁ σ c w₀ w₁ (m + 2) =
-      let w := varInertialViscosityFRBSeq S T U ϑ κBar rBar δ₀ δ₁ σ c w₀ w₁
-      let δ := varInertialViscosityFRBStep S T U ϑ κBar rBar δ₀ δ₁ σ c w₀ w₁
-      adaptiveFRBStepUpdate T rBar (w (m + 1)) (w (m + 2)) (δ (m + 1)) (c (m + 1)) := by rfl
+      adaptiveFRBStepUpdate T rBar
+        (varInertialViscosityFRBSeq S T U ϑ κBar rBar δ₀ δ₁ σ c w₀ w₁ (m + 1))
+        (varInertialViscosityFRBSeq S T U ϑ κBar rBar δ₀ δ₁ σ c w₀ w₁ (m + 2))
+        (varInertialViscosityFRBStep S T U ϑ κBar rBar δ₀ δ₁ σ c w₀ w₁ (m + 1))
+        (c (m + 1)) := by
+  rfl
 /-- One-step recurrence for `varInertialViscosityFRBStep` for every $n \ge 1$. -/
 theorem varInertialViscosityFRBStep_succ_of_one_le {n : ℕ} (hn : 1 ≤ n) :
     varInertialViscosityFRBStep S T U ϑ κBar rBar δ₀ δ₁ σ c w₀ w₁ (n + 1) =
-      let w := varInertialViscosityFRBSeq S T U ϑ κBar rBar δ₀ δ₁ σ c w₀ w₁
-      let δ := varInertialViscosityFRBStep S T U ϑ κBar rBar δ₀ δ₁ σ c w₀ w₁
-      adaptiveFRBStepUpdate T rBar (w n) (w (n + 1)) (δ n) (c n) := by
+      adaptiveFRBStepUpdate T rBar
+        (varInertialViscosityFRBSeq S T U ϑ κBar rBar δ₀ δ₁ σ c w₀ w₁ n)
+        (varInertialViscosityFRBSeq S T U ϑ κBar rBar δ₀ δ₁ σ c w₀ w₁ (n + 1))
+        (varInertialViscosityFRBStep S T U ϑ κBar rBar δ₀ δ₁ σ c w₀ w₁ n) (c n) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn; rfl
 
 end VarInertialViscosityLemmas
@@ -297,15 +299,17 @@ theorem viscosityFRBSeq_succ_of_one_le {n : ℕ} (hn : 1 ≤ n) :
 /-- Two-step recurrence equation for `viscosityFRBStep` at index $m + 2$. -/
 @[simp, grind =] theorem viscosityFRBStep_add_two (m : ℕ) :
     viscosityFRBStep S T U κBar rBar δ₀ δ₁ σ c w₀ w₁ (m + 2) =
-      let w := viscosityFRBSeq S T U κBar rBar δ₀ δ₁ σ c w₀ w₁
-      let δ := viscosityFRBStep S T U κBar rBar δ₀ δ₁ σ c w₀ w₁
-      adaptiveFRBStepUpdate T rBar (w (m + 1)) (w (m + 2)) (δ (m + 1)) (c (m + 1)) := by rfl
+      adaptiveFRBStepUpdate T rBar
+        (viscosityFRBSeq S T U κBar rBar δ₀ δ₁ σ c w₀ w₁ (m + 1))
+        (viscosityFRBSeq S T U κBar rBar δ₀ δ₁ σ c w₀ w₁ (m + 2))
+        (viscosityFRBStep S T U κBar rBar δ₀ δ₁ σ c w₀ w₁ (m + 1)) (c (m + 1)) := by rfl
 /-- One-step recurrence for `viscosityFRBStep` for every $n \ge 1$. -/
 theorem viscosityFRBStep_succ_of_one_le {n : ℕ} (hn : 1 ≤ n) :
     viscosityFRBStep S T U κBar rBar δ₀ δ₁ σ c w₀ w₁ (n + 1) =
-      let w := viscosityFRBSeq S T U κBar rBar δ₀ δ₁ σ c w₀ w₁
-      let δ := viscosityFRBStep S T U κBar rBar δ₀ δ₁ σ c w₀ w₁
-      adaptiveFRBStepUpdate T rBar (w n) (w (n + 1)) (δ n) (c n) := by
+      adaptiveFRBStepUpdate T rBar
+        (viscosityFRBSeq S T U κBar rBar δ₀ δ₁ σ c w₀ w₁ n)
+        (viscosityFRBSeq S T U κBar rBar δ₀ δ₁ σ c w₀ w₁ (n + 1))
+        (viscosityFRBStep S T U κBar rBar δ₀ δ₁ σ c w₀ w₁ n) (c n) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn; rfl
 /-- Specializing `varInertialViscosityFRBState` to $\vartheta \equiv 0$. -/
 @[simp] theorem varInertialViscosityFRBState_zero_inert :
@@ -401,15 +405,18 @@ theorem inertialViscosityFRBSeq_succ_of_one_le {n : ℕ} (hn : 1 ≤ n) :
 /-- Two-step recurrence equation for `inertialViscosityFRBStep` at index $m + 2$. -/
 @[simp, grind =] theorem inertialViscosityFRBStep_add_two (m : ℕ) :
     inertialViscosityFRBStep S T U ϑBar κBar rBar δ₀ δ₁ σ c w₀ w₁ (m + 2) =
-      let w := inertialViscosityFRBSeq S T U ϑBar κBar rBar δ₀ δ₁ σ c w₀ w₁
-      let δ := inertialViscosityFRBStep S T U ϑBar κBar rBar δ₀ δ₁ σ c w₀ w₁
-      adaptiveFRBStepUpdate T rBar (w (m + 1)) (w (m + 2)) (δ (m + 1)) (c (m + 1)) := by rfl
+      adaptiveFRBStepUpdate T rBar
+        (inertialViscosityFRBSeq S T U ϑBar κBar rBar δ₀ δ₁ σ c w₀ w₁ (m + 1))
+        (inertialViscosityFRBSeq S T U ϑBar κBar rBar δ₀ δ₁ σ c w₀ w₁ (m + 2))
+        (inertialViscosityFRBStep S T U ϑBar κBar rBar δ₀ δ₁ σ c w₀ w₁ (m + 1))
+        (c (m + 1)) := by rfl
 /-- One-step recurrence for `inertialViscosityFRBStep` for every $n \ge 1$. -/
 theorem inertialViscosityFRBStep_succ_of_one_le {n : ℕ} (hn : 1 ≤ n) :
     inertialViscosityFRBStep S T U ϑBar κBar rBar δ₀ δ₁ σ c w₀ w₁ (n + 1) =
-      let w := inertialViscosityFRBSeq S T U ϑBar κBar rBar δ₀ δ₁ σ c w₀ w₁
-      let δ := inertialViscosityFRBStep S T U ϑBar κBar rBar δ₀ δ₁ σ c w₀ w₁
-      adaptiveFRBStepUpdate T rBar (w n) (w (n + 1)) (δ n) (c n) := by
+      adaptiveFRBStepUpdate T rBar
+        (inertialViscosityFRBSeq S T U ϑBar κBar rBar δ₀ δ₁ σ c w₀ w₁ n)
+        (inertialViscosityFRBSeq S T U ϑBar κBar rBar δ₀ δ₁ σ c w₀ w₁ (n + 1))
+        (inertialViscosityFRBStep S T U ϑBar κBar rBar δ₀ δ₁ σ c w₀ w₁ n) (c n) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn; rfl
 /-- Specializing `varInertialViscosityFRBState` to $\vartheta \equiv \bar{\vartheta}$. -/
 @[simp] theorem varInertialViscosityFRBState_const :

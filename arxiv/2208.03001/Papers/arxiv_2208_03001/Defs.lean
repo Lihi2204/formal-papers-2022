@@ -12,6 +12,7 @@ module
 
 public import PaperLib.Analysis.Matrix.NumericalRangeTwo
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
@@ -41,7 +42,8 @@ metrics, the multi-level quantum geometric tensor, and the static wire-array mag
   `covariantDeriv`, `berryConnection`, `berryCurvatureFromConn`, `geomScalarPotential`,
   `geomScalarPotentialBloch`.
 * `Papers.arxiv_2208_03001.fubiniStudyHerm`, `fubiniStudyMetric`, `densityMetric`,
-  `quantumGeometricTensor`.
+  `quantumGeometricTensor`, `pmapApply`, `hilbertFubiniStudyHerm`, `hilbertFubiniStudyMetric`,
+  `hilbertBerryConnection`, `hilbertGeomScalarPotential`, `quantumGeometricTensorHilbert`.
 * `Papers.arxiv_2208_03001.waveguideField`, `cubeTrapField`: circular wire-array waveguide and
   12-wire cube trap magnetic fields.
 
@@ -380,7 +382,7 @@ noncomputable def densityMetric {n : ℕ} (ρ₁ ρ₂ : Matrix (Fin n) (Fin n) 
 theorem densityMetric_def {n : ℕ} (ρ₁ ρ₂ : Matrix (Fin n) (Fin n) ℂ) :
     densityMetric ρ₁ ρ₂ = ((1 / 2 : ℂ) * (ρ₁ * ρ₂).trace).re := by rfl
 
-/-- The multi-level quantum geometric tensor (Section 6, eq. `(vfield)`):
+/-- The multi-level quantum geometric tensor (Section 6, Eq. (36)):
 `𝒱ᵢⱼ(R) = ∑_{m ≠ n} ⟨eₙ | ∂ᵢ H_f | eₘ⟩ ⟨eₘ | ∂ⱼ H_f | eₙ⟩ / (λₙ - λₘ)²`. -/
 noncomputable def quantumGeometricTensor {d N : ℕ}
     (e : Fin N → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℂ (Fin N))
@@ -402,6 +404,91 @@ theorem quantumGeometricTensor_def {d N : ℕ}
         (⟪e n R, (matrixPartialDeriv i H R).toEuclideanLin (e m R)⟫_ℂ *
           ⟪e m R, (matrixPartialDeriv j H R).toEuclideanLin (e n R)⟫_ℂ) /
         (((lam n R - lam m R : ℝ) : ℂ) ^ 2) := by rfl
+
+/-- Totalized evaluation of an unbounded partially defined operator `T : ℋ →ₗ.[ℂ] ℋ` on `u : ℋ`,
+returning `T ⟨u, h⟩` when `u ∈ T.domain` and `0` otherwise. -/
+noncomputable def pmapApply {ℋ : Type*} [AddCommGroup ℋ] [Module ℂ ℋ]
+    (T : ℋ →ₗ.[ℂ] ℋ) (u : ℋ) : ℋ := by
+  classical exact if h : u ∈ T.domain then T ⟨u, h⟩ else 0
+
+theorem pmapApply_def {ℋ : Type*} [AddCommGroup ℋ] [Module ℂ ℋ]
+    (T : ℋ →ₗ.[ℂ] ℋ) (u : ℋ) :
+    pmapApply T u = by classical exact if h : u ∈ T.domain then T ⟨u, h⟩ else 0 := by rfl
+
+@[simp]
+theorem pmapApply_of_mem {ℋ : Type*} [AddCommGroup ℋ] [Module ℂ ℋ]
+    {T : ℋ →ₗ.[ℂ] ℋ} {u : ℋ} (hu : u ∈ T.domain) : pmapApply T u = T ⟨u, hu⟩ := by
+  classical simp [pmapApply, hu]
+
+/-- The complex Hermitian Fubini-Study form on an arbitrary complex Hilbert space `ℋ`. -/
+noncomputable def hilbertFubiniStudyHerm {ℋ : Type*}
+    [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ] (ψ δ₁ δ₂ : ℋ) : ℂ :=
+  ⟪δ₁, δ₂⟫_ℂ - ⟪δ₁, ψ⟫_ℂ * ⟪ψ, δ₂⟫_ℂ
+
+theorem hilbertFubiniStudyHerm_def {ℋ : Type*}
+    [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ] (ψ δ₁ δ₂ : ℋ) :
+    hilbertFubiniStudyHerm ψ δ₁ δ₂ = ⟪δ₁, δ₂⟫_ℂ - ⟪δ₁, ψ⟫_ℂ * ⟪ψ, δ₂⟫_ℂ := by rfl
+
+/-- The Riemannian Fubini-Study metric on an arbitrary complex Hilbert space `ℋ`. -/
+noncomputable def hilbertFubiniStudyMetric {ℋ : Type*}
+    [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ] (ψ δ₁ δ₂ : ℋ) : ℝ :=
+  (hilbertFubiniStudyHerm ψ δ₁ δ₂).re
+
+theorem hilbertFubiniStudyMetric_def {ℋ : Type*}
+    [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ] (ψ δ₁ δ₂ : ℋ) :
+    hilbertFubiniStudyMetric ψ δ₁ δ₂ = (hilbertFubiniStudyHerm ψ δ₁ δ₂).re := by rfl
+
+/-- The Berry connection `Aᵢ(R) = ⟨e(R) | ∂ᵢ e(R)⟩` on an arbitrary complex Hilbert space `ℋ`. -/
+noncomputable def hilbertBerryConnection {d : ℕ} {ℋ : Type*}
+    [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ]
+    (e : EuclideanSpace ℝ (Fin d) → ℋ) (i : Fin d) (R : EuclideanSpace ℝ (Fin d)) : ℂ :=
+  ⟪e R, partialDeriv i e R⟫_ℂ
+
+theorem hilbertBerryConnection_def {d : ℕ} {ℋ : Type*}
+    [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ]
+    (e : EuclideanSpace ℝ (Fin d) → ℋ) (i : Fin d) (R : EuclideanSpace ℝ (Fin d)) :
+    hilbertBerryConnection e i R = ⟪e R, partialDeriv i e R⟫_ℂ := by rfl
+
+/-- The geometric scalar potential `V_geom(R) = c ∑ᵢ (‖∂ᵢ e(R)‖² - ‖⟨e(R) | ∂ᵢ e(R)⟩‖²)` on an
+arbitrary complex Hilbert space `ℋ`. -/
+noncomputable def hilbertGeomScalarPotential {d : ℕ} {ℋ : Type*}
+    [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ] (coeff : ℝ)
+    (e : EuclideanSpace ℝ (Fin d) → ℋ) (R : EuclideanSpace ℝ (Fin d)) : ℝ :=
+  coeff * ∑ i : Fin d, (‖partialDeriv i e R‖ ^ 2 - ‖⟪e R, partialDeriv i e R⟫_ℂ‖ ^ 2)
+
+theorem hilbertGeomScalarPotential_def {d : ℕ} {ℋ : Type*}
+    [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ] (coeff : ℝ)
+    (e : EuclideanSpace ℝ (Fin d) → ℋ) (R : EuclideanSpace ℝ (Fin d)) :
+    hilbertGeomScalarPotential coeff e R =
+      coeff * ∑ i : Fin d, (‖partialDeriv i e R‖ ^ 2 - ‖⟪e R, partialDeriv i e R⟫_ℂ‖ ^ 2) := by
+  rfl
+
+/-- The multi-level quantum geometric tensor (Section 6, Eq. (36), `mainclean.tex:478`) on an
+arbitrary (possibly infinite-dimensional) complex Hilbert space `ℋ` with unbounded Hamiltonian
+family `H : ℝ^d → (ℋ →ₗ.[ℂ] ℋ)` and eigenstate family `e : ι → ℝ^d → ℋ`:
+`𝒱ᵢⱼ(R) = ∑'_{m ≠ n} ⟨eₙ | ∂ᵢ H_f | eₘ⟩ ⟨eₘ | ∂ⱼ H_f | eₙ⟩ / (λₙ - λₘ)²`. -/
+noncomputable def quantumGeometricTensorHilbert {d : ℕ} {ι ℋ : Type*}
+    [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ]
+    (e : ι → EuclideanSpace ℝ (Fin d) → ℋ)
+    (H : EuclideanSpace ℝ (Fin d) → (ℋ →ₗ.[ℂ] ℋ))
+    (lam : ι → EuclideanSpace ℝ (Fin d) → ℝ)
+    (n : ι) (i j : Fin d) (R : EuclideanSpace ℝ (Fin d)) : ℂ :=
+  ∑' m : {m : ι // m ≠ n},
+    (⟪e n R, partialDeriv i (fun x ↦ pmapApply (H x) (e m.1 R)) R⟫_ℂ *
+      ⟪e m.1 R, partialDeriv j (fun x ↦ pmapApply (H x) (e n R)) R⟫_ℂ) /
+    (((lam n R - lam m.1 R : ℝ) : ℂ) ^ 2)
+
+theorem quantumGeometricTensorHilbert_def {d : ℕ} {ι ℋ : Type*}
+    [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ]
+    (e : ι → EuclideanSpace ℝ (Fin d) → ℋ)
+    (H : EuclideanSpace ℝ (Fin d) → (ℋ →ₗ.[ℂ] ℋ))
+    (lam : ι → EuclideanSpace ℝ (Fin d) → ℝ)
+    (n : ι) (i j : Fin d) (R : EuclideanSpace ℝ (Fin d)) :
+    quantumGeometricTensorHilbert e H lam n i j R =
+      ∑' m : {m : ι // m ≠ n},
+        (⟪e n R, partialDeriv i (fun x ↦ pmapApply (H x) (e m.1 R)) R⟫_ℂ *
+          ⟪e m.1 R, partialDeriv j (fun x ↦ pmapApply (H x) (e n R)) R⟫_ℂ) /
+        (((lam n R - lam m.1 R : ℝ) : ℂ) ^ 2) := by rfl
 
 end RaySpaceAndGeometricTensor
 

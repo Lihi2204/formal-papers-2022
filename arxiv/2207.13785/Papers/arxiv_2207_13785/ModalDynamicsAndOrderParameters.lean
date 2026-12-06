@@ -14,6 +14,7 @@ endorsement by the original authors is implied. See README.md.
 
 public import PaperLib.Dynamics.PhaseReduction.PeriodicAverage
 public import PaperLib.LinearAlgebra.Matrix.CirculantDFT
+public import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Irreducible
 public import Papers.arxiv_2207_13785.LinearizationAndProjection
 
 import Mathlib.Analysis.Complex.Trigonometric
@@ -30,7 +31,7 @@ $x(t + \varsigma) = \Lambda[e^{\mathrm{i}\omega_0 \varsigma} e^{\varsigma W} x(t
 exponential growth law $|\mu_k(t)| = e^{\mathrm{Re}(\lambda_k) t} |\mu_k(0)|$ of eigenmode
 contributions, exact all-time nonlinear angular-velocity evolution along pure DFT eigenmodes,
 opposite-chirality phase conjugation between modes $k$ and $-k$, and the synchronous leading mode
-of non-delayed regular networks.
+of non-delayed regular and general heterogeneous nonnegative networks.
 
 ## Main declarations
 
@@ -56,14 +57,17 @@ of non-delayed regular networks.
   discrete iterative trajectories and exponential growth of eigenmode contributions
   $\mu_k(t) = \langle x(t), v_k \rangle$ (Section III, lines 152–154).
 - `pure_dftMode_norm_eq_const`, `pure_dftMode_exact_nonlinear_phase_evolution`,
-  `dftCol_neg_phase_conjugate`, `allOnes_eigenvector_zero_delay`: global equal-modulus invariance
-  and exact nonlinear phase evolution along single DFT eigenmodes, opposite-chirality conjugation
-  of modes $k$ and $-k$, and synchronous eigenvector structure of zero-delay regular networks.
+  `dftCol_neg_phase_conjugate`, `allOnes_eigenvector_zero_delay`,
+  `perron_eigenvector_zero_delay`, `perron_eigenvector_zero_delay_strict_of_isSymm`: global
+  equal-modulus invariance and exact nonlinear phase evolution along single DFT eigenmodes,
+  opposite-chirality conjugation of modes $k$ and $-k$, and leading synchronous eigenvector
+  dominance for both constant-row-sum and general heterogeneous irreducible nonnegative networks
+  without delay.
 
 ## Source correspondence
 
 Corresponds to Section III (`Results`, Eqs. (6)–(7), lines 124–190) and Appendix C
-(, lines 324–327) of `arXiv:2207.13785v1`:
+(lines 324–327) of `arXiv:2207.13785v1`:
 - Kuramoto order parameter $R(t)$ and time average $\langle R \rangle$ (Eq. (6), lines 128–132):
   reuses `Dynamics.kuramotoOrderParam` (`PaperLib.Dynamics.PhaseReduction.PeriodicAverage`),
   `timeAvgKuramotoOrderParam`, `kuramotoOrderParam_dftCol_zero_eq_one`,
@@ -75,9 +79,10 @@ Corresponds to Section III (`Results`, Eqs. (6)–(7), lines 124–190) and Appe
 - Opposite wave chirality of modes $k$ and $-k$ (lines 165–167) and alignment order parameter
   $\rho^{(k)}(t)$ (Eq. (7), line 169): `dftCol_neg_phase_conjugate`, `patternOrderParam`,
   `patternOrderParam_eq_one_of_phase_shift`, `patternOrderParam_dftCol_eq_ite`.
-- Pure eigenmode equal-modulus invariance and zero-delay synchronous eigenvector (lines 185–190):
-  `pure_dftMode_norm_eq_const`, `pure_dftMode_exact_nonlinear_phase_evolution`,
-  `allOnes_eigenvector_zero_delay`.
+- Pure eigenmode equal-modulus invariance and zero-delay leading synchronous eigenvector
+  (lines 185–190): `pure_dftMode_norm_eq_const`, `pure_dftMode_exact_nonlinear_phase_evolution`,
+  `allOnes_eigenvector_zero_delay`, `perron_eigenvector_zero_delay`,
+  `perron_eigenvector_zero_delay_strict_of_isSymm`.
 
 ## Formalization Notes
 
@@ -594,26 +599,265 @@ theorem pure_dftMode_exact_nonlinear_phase_evolution {N : ℕ} [NeZero N]
   rw [hW] at hderiv
   exact hderiv
 
-/-- General weighted symmetric network without delay: for any weighted adjacency matrix $A$ on
-$\mathrm{Fin}\,N$ ($N \ge 1$) with constant row sum $\sum_j A_{ij} = d$, the uniform vector
-$\mathbf{1}$ is an eigenvector of the zero-delay operator
-$W = \epsilon e^{-\mathrm{i}\cdot 0} \circ A$ with eigenvalue $\epsilon d$, and its argument
-profile has zero phase difference ($\arg(\mathbf{1}_i) = 0$) and unit Kuramoto order parameter
+private lemma norm_eigenvalue_le_of_delayZero {N : ℕ} {ε r : ℝ} (hε : 0 ≤ ε)
+    {A : Matrix (Fin N) (Fin N) ℝ} (hA : ∀ i j : Fin N, 0 ≤ A i j)
+    {v : Fin N → ℝ} (hv_pos : ∀ i : Fin N, 0 < v i) (hAv : A *ᵥ v ≤ r • v)
+    {μ : ℂ} {z : Fin N → ℂ} (hz : z ≠ 0)
+    (hWz : (delayOperatorMatrix ε 0 A).mulVec z = μ • z) :
+    ‖μ‖ ≤ ε * r ∧ μ.re ≤ ε * r := by
+  have hnorm : ‖μ‖ ≤ ε * r := by
+    rcases eq_or_lt_of_le hε with rfl | hε_pos
+    · rw [delayOperatorMatrix_zero_eps, Matrix.zero_mulVec] at hWz
+      have hμ0 : μ = 0 := by
+        by_contra hμ
+        apply hz
+        ext i
+        have hi := congrFun hWz i
+        simp only [Pi.zero_apply, Pi.smul_apply, smul_eq_mul] at hi
+        exact (mul_eq_zero.mp hi.symm).resolve_left hμ
+      simp [hμ0]
+    · have hAz : A.map Complex.ofReal *ᵥ z = (μ / (ε : ℂ)) • z := by
+        rw [delayOperatorMatrix_zero_lag, Matrix.smul_mulVec] at hWz
+        have hεc : (ε : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hε_pos.ne'
+        ext i
+        have hi := congrFun hWz i
+        simp only [Pi.smul_apply, smul_eq_mul] at hi ⊢
+        calc
+          (A.map Complex.ofReal *ᵥ z) i
+            = (ε : ℂ)⁻¹ * ((ε : ℂ) * (A.map Complex.ofReal *ᵥ z) i) := by
+              rw [inv_mul_cancel_left₀ hεc]
+          _ = (ε : ℂ)⁻¹ * (μ * z i) := by rw [hi]
+          _ = (μ / (ε : ℂ)) * z i := by ring
+      have hbound : ‖μ / (ε : ℂ)‖ ≤ r :=
+        Matrix.norm_le_of_mulVec_le_smul hA hv_pos hAv hz hAz
+      rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hε_pos.le, div_le_iff₀ hε_pos] at hbound
+      linarith
+  exact ⟨hnorm, (Complex.re_le_norm μ).trans hnorm⟩
+
+/-- Constant-row-sum nonnegative weighted network without delay: for any entrywise nonnegative
+matrix $A$ on $\mathrm{Fin}\,N$ ($N \ge 1$) with constant row sum $\sum_j A_{ij} = d$ and coupling
+$\epsilon \ge 0$, the uniform vector $\mathbf{1}$ is an eigenvector of the zero-delay operator
+$W = \epsilon e^{-\mathrm{i}\cdot 0} \circ A$ with leading eigenvalue $\epsilon d$
+($\|\mu\| \le \epsilon d$ and $\mathrm{Re}(\mu) \le \epsilon d$ for every complex eigenvalue
+$\mu$ of $W$), zero phase difference ($\arg(\mathbf{1}_i) = 0$), and unit Kuramoto order parameter
 ($R = 1$). -/
-theorem allOnes_eigenvector_zero_delay {N : ℕ} [NeZero N] (ε d : ℝ)
-    (A : Matrix (Fin N) (Fin N) ℝ) (hrow : ∀ i : Fin N, ∑ j : Fin N, A i j = d) :
+theorem allOnes_eigenvector_zero_delay {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 ≤ ε) (d : ℝ)
+    {A : Matrix (Fin N) (Fin N) ℝ} (hA : ∀ i j : Fin N, 0 ≤ A i j)
+    (hrow : ∀ i : Fin N, ∑ j : Fin N, A i j = d) :
     let v : Fin N → ℂ := fun _ ↦ 1
     (delayOperatorMatrix ε 0 A).mulVec v = ((ε * d : ℝ) : ℂ) • v ∧
     (∀ i : Fin N, Complex.arg (v i) = 0) ∧
-    Dynamics.kuramotoOrderParam N (fun i ↦ Complex.arg (v i)) = 1 := by
+    Dynamics.kuramotoOrderParam N (fun i ↦ Complex.arg (v i)) = 1 ∧
+    (∀ (μ : ℂ) (z : Fin N → ℂ), z ≠ 0 →
+      (delayOperatorMatrix ε 0 A).mulVec z = μ • z →
+      ‖μ‖ ≤ ε * d ∧ μ.re ≤ ε * d) := by
   intro v
-  refine ⟨?_, fun _ ↦ Complex.arg_one, ?_⟩
+  have hAv : A *ᵥ (fun _ : Fin N ↦ (1 : ℝ)) ≤ d • (fun _ : Fin N ↦ (1 : ℝ)) := by
+    intro i
+    simp [Matrix.mulVec, dotProduct, hrow i]
+  refine ⟨?_, fun _ ↦ Complex.arg_one, ?_, fun μ z hz hWz ↦ ?_⟩
   · rw [delayOperatorMatrix_zero_lag]
     ext i
     simp [Matrix.mulVec, dotProduct, v, Matrix.smul_apply, smul_eq_mul, ← Finset.mul_sum,
       ← Complex.ofReal_sum, hrow i]
   · simp only [v, Complex.arg_one]
     exact Dynamics.kuramotoOrderParam_const (NeZero.pos N) 0
+  · exact norm_eigenvalue_le_of_delayZero hε hA (fun _ ↦ zero_lt_one) hAv hz hWz
+
+/-- General heterogeneous weighted network without delay (Section III, lines 176–190, Fig. 4a–b):
+for any irreducible entrywise nonnegative weighted connectivity matrix $A$ on $\mathrm{Fin}\,N$
+($N \ge 1$, without assuming constant row sums) and $\epsilon \ge 0$, there exist a positive
+Perron root $r > 0$ (equal to the spectral radius of $A$) and an entrywise strictly positive
+eigenvector $v$ ($v_i > 0$) such that $W v = (\epsilon r) v$ for
+$W = \epsilon e^{-\mathrm{i}\cdot 0} \circ A$, $v$ attains zero phase difference across all nodes
+($\arg(v_i) = 0$) and unit Kuramoto order parameter ($R = 1$), and $\epsilon r$ is the leading
+eigenvalue ($\|\mu\| \le \epsilon r$ and $\mathrm{Re}(\mu) \le \epsilon r$ for every complex
+eigenvalue $\mu$ of $W$). -/
+theorem perron_eigenvector_zero_delay {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 ≤ ε)
+    {A : Matrix (Fin N) (Fin N) ℝ} (hA : A.IsIrreducible) :
+    ∃ (r : ℝ) (v : Fin N → ℝ),
+      0 < r ∧
+      (∀ i : Fin N, 0 < v i) ∧
+      spectralRadius ℂ (A.map Complex.ofReal) = ENNReal.ofReal r ∧
+      (let vc : Fin N → ℂ := fun i ↦ (v i : ℂ)
+       (delayOperatorMatrix ε 0 A).mulVec vc = ((ε * r : ℝ) : ℂ) • vc ∧
+       (∀ i : Fin N, Complex.arg (vc i) = 0) ∧
+       Dynamics.kuramotoOrderParam N (fun i ↦ Complex.arg (vc i)) = 1 ∧
+       (∀ (μ : ℂ) (z : Fin N → ℂ), z ≠ 0 →
+         (delayOperatorMatrix ε 0 A).mulVec z = μ • z →
+         ‖μ‖ ≤ ε * r ∧ μ.re ≤ ε * r)) := by
+  obtain ⟨r, hr, v, hpos, hAv_eq⟩ := hA.exists_mulVec_eq_smul
+  have hspec : spectralRadius ℂ (A.map Complex.ofReal) = ENNReal.ofReal r :=
+    Matrix.spectralRadius_eq_of_mulVec_eq_smul hA.nonneg hpos hAv_eq
+  refine ⟨r, v, hr, hpos, hspec, ?_⟩
+  intro vc
+  have hAv_le : A *ᵥ v ≤ r • v := hAv_eq.le
+  have harg : ∀ i : Fin N, Complex.arg (vc i) = 0 :=
+    fun i ↦ Complex.arg_ofReal_of_nonneg (hpos i).le
+  refine ⟨?_, harg, ?_, fun μ z hz hWz ↦ ?_⟩
+  · rw [delayOperatorMatrix_zero_lag]
+    ext i
+    have hi := congrFun hAv_eq i
+    simp only [Matrix.smul_mulVec, Pi.smul_apply, smul_eq_mul]
+    simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at hi
+    calc
+      (ε : ℂ) * ∑ j : Fin N, (A.map Complex.ofReal) i j * vc j
+        = (ε : ℂ) * ((∑ j : Fin N, A i j * v j : ℝ) : ℂ) := by
+            simp [vc, Complex.ofReal_sum]
+      _ = (ε : ℂ) * ((r * v i : ℝ) : ℂ) := by rw [hi]
+      _ = ((ε * r : ℝ) : ℂ) * vc i := by
+            simp only [vc, Complex.ofReal_mul]
+            ring
+  · simp_rw [harg]
+    exact Dynamics.kuramotoOrderParam_const (NeZero.pos N) 0
+  · exact norm_eigenvalue_le_of_delayZero hε hA.nonneg hpos hAv_le hz hWz
+
+/-- Symmetric heterogeneous weighted network without delay (e.g., undirected weighted brain
+connectivity): if $A$ is symmetric, entrywise nonnegative, and irreducible on $\mathrm{Fin}\,N$
+($N \ge 1$) with $\epsilon > 0$, then for its Perron root $r > 0$ and strictly positive
+eigenvector $v$, every eigenvalue $\mu$ of $W = \epsilon e^{-\mathrm{i}\cdot 0} \circ A$ is real
+with $\mu \le \epsilon r$, every non-leading eigenvalue satisfies $\mathrm{Re}(\mu) < \epsilon r$,
+and every eigenvector $z$ associated with the leading eigenvalue $\epsilon r$ is a nonzero complex
+scalar multiple of $v$, hence has zero phase difference across all nodes ($\arg(z_i) = \arg(z_j)$)
+and unit Kuramoto order parameter ($R = 1$). -/
+theorem perron_eigenvector_zero_delay_strict_of_isSymm {N : ℕ} [NeZero N] {ε : ℝ} (hε : 0 < ε)
+    {A : Matrix (Fin N) (Fin N) ℝ} (hAs : A.IsSymm) (hA : A.IsIrreducible) :
+    ∃ (r : ℝ) (v : Fin N → ℝ),
+      0 < r ∧
+      (∀ i : Fin N, 0 < v i) ∧
+      spectralRadius ℂ (A.map Complex.ofReal) = ENNReal.ofReal r ∧
+      (let vc : Fin N → ℂ := fun i ↦ (v i : ℂ)
+       let lam₀ : ℝ := ε * r
+       0 < lam₀ ∧
+       (delayOperatorMatrix ε 0 A).mulVec vc = (lam₀ : ℂ) • vc ∧
+       (∀ (μ : ℂ) (z : Fin N → ℂ), z ≠ 0 →
+         (delayOperatorMatrix ε 0 A).mulVec z = μ • z →
+         μ.im = 0 ∧ μ.re ≤ lam₀ ∧
+         (μ ≠ (lam₀ : ℂ) → μ.re < lam₀) ∧
+         (μ = (lam₀ : ℂ) →
+           (∃ c : ℂ, c ≠ 0 ∧ z = c • vc) ∧
+           (∀ i j : Fin N, Complex.arg (z i) = Complex.arg (z j)) ∧
+           Dynamics.kuramotoOrderParam N (fun i ↦ Complex.arg (z i)) = 1))) := by
+  obtain ⟨r, hr, v, hpos, hAv_eq⟩ := hA.exists_mulVec_eq_smul
+  have hspec : spectralRadius ℂ (A.map Complex.ofReal) = ENNReal.ofReal r :=
+    Matrix.spectralRadius_eq_of_mulVec_eq_smul hA.nonneg hpos hAv_eq
+  refine ⟨r, v, hr, hpos, hspec, ?_⟩
+  intro vc lam₀
+  have hAv_le : A *ᵥ v ≤ r • v := hAv_eq.le
+  have hWeig : (delayOperatorMatrix ε 0 A).mulVec vc = (lam₀ : ℂ) • vc := by
+    rw [delayOperatorMatrix_zero_lag]
+    ext i
+    have hi := congrFun hAv_eq i
+    simp only [Matrix.smul_mulVec, Pi.smul_apply, smul_eq_mul]
+    simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at hi
+    calc
+      (ε : ℂ) * ∑ j : Fin N, (A.map Complex.ofReal) i j * vc j
+        = (ε : ℂ) * ((∑ j : Fin N, A i j * v j : ℝ) : ℂ) := by
+            simp [vc, Complex.ofReal_sum]
+      _ = (ε : ℂ) * ((r * v i : ℝ) : ℂ) := by rw [hi]
+      _ = (lam₀ : ℂ) * vc i := by
+            simp only [vc, lam₀, Complex.ofReal_mul]
+            ring
+  refine ⟨mul_pos hε hr, hWeig, fun μ z hz hWz ↦ ?_⟩
+  have hbound := norm_eigenvalue_le_of_delayZero hε.le hA.nonneg hpos hAv_le hz hWz
+  have hεc : (ε : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hε.ne'
+  have hAz : A.map Complex.ofReal *ᵥ z = (μ / (ε : ℂ)) • z := by
+    rw [delayOperatorMatrix_zero_lag, Matrix.smul_mulVec] at hWz
+    ext i
+    have hi := congrFun hWz i
+    simp only [Pi.smul_apply, smul_eq_mul] at hi ⊢
+    calc
+      (A.map Complex.ofReal *ᵥ z) i
+        = (ε : ℂ)⁻¹ * ((ε : ℂ) * (A.map Complex.ofReal *ᵥ z) i) := by
+          rw [inv_mul_cancel_left₀ hεc]
+      _ = (ε : ℂ)⁻¹ * (μ * z i) := by rw [hi]
+      _ = (μ / (ε : ℂ)) * z i := by ring
+  set μ₀ : ℂ := μ / (ε : ℂ)
+  set s : ℂ := ∑ i : Fin N, star (z i) * z i
+  have hs_real : s = ((∑ i : Fin N, ‖z i‖ ^ 2 : ℝ) : ℂ) := by
+    simp only [s, Complex.ofReal_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [RCLike.star_def, Complex.conj_mul', Complex.ofReal_pow]
+  have hs_pos : 0 < ∑ i : Fin N, ‖z i‖ ^ 2 := by
+    obtain ⟨i₀, hi₀⟩ : ∃ i₀ : Fin N, z i₀ ≠ 0 := Function.ne_iff.mp hz
+    exact Finset.sum_pos' (fun i _ ↦ sq_nonneg (‖z i‖))
+      ⟨i₀, Finset.mem_univ i₀, sq_pos_of_pos (norm_pos_iff.mpr hi₀)⟩
+  have hs_ne : s ≠ 0 := by
+    rw [hs_real]
+    exact Complex.ofReal_ne_zero.mpr hs_pos.ne'
+  have hform : ∑ i : Fin N, star (z i) * (A.map Complex.ofReal *ᵥ z) i = μ₀ * s := by
+    calc
+      ∑ i : Fin N, star (z i) * (A.map Complex.ofReal *ᵥ z) i
+        = ∑ i : Fin N, star (z i) * (μ₀ * z i) := by
+            refine Finset.sum_congr rfl fun i _ ↦ ?_
+            rw [congrFun hAz i]
+            rfl
+      _ = μ₀ * s := by
+            simp only [s, Finset.mul_sum]
+            refine Finset.sum_congr rfl fun i _ ↦ by ring
+  have hherm : star (∑ i : Fin N, star (z i) * (A.map Complex.ofReal *ᵥ z) i) =
+      ∑ i : Fin N, star (z i) * (A.map Complex.ofReal *ᵥ z) i := by
+    simp only [map_sum, map_mul, Matrix.mulVec, dotProduct, Matrix.map_apply,
+      Finset.mul_sum, RCLike.star_def, Complex.conj_ofReal, starRingEnd_self_apply]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [hAs.apply j i]
+    ring
+  have hstar_eq : star μ₀ = μ₀ := by
+    have h1 : star (μ₀ * s) = μ₀ * s := by
+      rw [← hform]
+      exact hherm
+    have hs_star : star s = s := by
+      rw [hs_real, RCLike.star_def, Complex.conj_ofReal]
+    rw [star_mul, mul_comm (star s) (star μ₀), hs_star] at h1
+    exact mul_right_cancel₀ hs_ne h1
+  have hμ₀_im : μ₀.im = 0 := by
+    have him := congrArg Complex.im hstar_eq
+    simp only [RCLike.star_def, Complex.conj_im] at him
+    linarith
+  have hμ_im : μ.im = 0 := by
+    have hμ_eq : μ = (ε : ℂ) * μ₀ := by
+      simp only [μ₀]
+      field_simp [hεc]
+    rw [hμ_eq, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, hμ₀_im]
+    ring
+  have hμ_eq_re : μ = (μ.re : ℂ) := Complex.ext rfl (by simp [hμ_im])
+  refine ⟨hμ_im, hbound.2, fun hne ↦ ?_, fun heq ↦ ?_⟩
+  · refine lt_of_le_of_ne hbound.2 fun hre_eq ↦ hne ?_
+    rw [hμ_eq_re, hre_eq]
+  · have hAz_root : A.map Complex.ofReal *ᵥ z = (r : ℂ) • z := by
+      rw [hAz]
+      congr 1
+      simp only [μ₀, heq, lam₀, Complex.ofReal_mul]
+      field_simp [hεc]
+    have hre_eig : A *ᵥ (fun i ↦ (z i).re) = r • (fun i ↦ (z i).re) := by
+      ext i
+      have hi := congrArg Complex.re (congrFun hAz_root i)
+      simpa [Matrix.mulVec, dotProduct, Complex.re_sum] using hi
+    have him_eig : A *ᵥ (fun i ↦ (z i).im) = r • (fun i ↦ (z i).im) := by
+      ext i
+      have hi := congrArg Complex.im (congrFun hAz_root i)
+      simpa [Matrix.mulVec, dotProduct, Complex.im_sum] using hi
+    obtain ⟨c₁, hc₁⟩ := hA.exists_eq_smul_of_mulVec_eq_smul hpos hAv_eq hre_eig
+    obtain ⟨c₂, hc₂⟩ := hA.exists_eq_smul_of_mulVec_eq_smul hpos hAv_eq him_eig
+    set c : ℂ := ⟨c₁, c₂⟩
+    have hz_eq : z = c • vc := by
+      ext i
+      have hre_i := congrFun hc₁ i
+      have him_i := congrFun hc₂ i
+      apply Complex.ext
+      · simp [c, vc, hre_i]
+      · simp [c, vc, him_i]
+    have hc_ne : c ≠ 0 := by
+      intro hc0
+      apply hz
+      rw [hz_eq, hc0, zero_smul]
+    have harg_eq : ∀ i : Fin N, Complex.arg (z i) = Complex.arg c := by
+      intro i
+      rw [hz_eq, Pi.smul_apply, smul_eq_mul, Complex.arg_mul_real (hpos i)]
+    refine ⟨⟨c, hc_ne, hz_eq⟩, fun i j ↦ by rw [harg_eq i, harg_eq j], ?_⟩
+    simp_rw [harg_eq]
+    exact Dynamics.kuramotoOrderParam_const (NeZero.pos N) (Complex.arg c)
 
 end ModalDecomposition
 

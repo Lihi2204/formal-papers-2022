@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Magnus Hellstrøm-Finnsen, "Hochschild
-   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401,
+   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401v1,
    https://arxiv.org/abs/2201.09401, DOI: https://doi.org/10.1007/s41980-020-00443-0. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,20 +23,20 @@ tensor power `leftTensorPow M k`, its comparison isomorphism with the right-asso
 multiplication maps `leftMulFin M k r`, and the unit-insertion maps `insertUnitFin M k r`,
 together with all monoidal coherence and simplicial-style identities needed downstream.
 
-All declarations reside in `namespace Papers.«arxiv-2201.09401»`.
+All declarations reside in `namespace Papers.arxiv_2201_09401`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2201.09401».leftTensorPow`: left-associated `k`-fold tensor power of `M`.
-* `Papers.«arxiv-2201.09401».leftTensorPowIsoRight`: comparison isomorphism
+* `Papers.arxiv_2201_09401.leftTensorPow`: left-associated `k`-fold tensor power of `M`.
+* `Papers.arxiv_2201_09401.leftTensorPowIsoRight`: comparison isomorphism
   `leftTensorPow M n ≅ TauCeti.tensorPow M n`.
-* `Papers.«arxiv-2201.09401».rightTensorPow` and `Papers.«arxiv-2201.09401».whiskerRightPow`:
+* `Papers.arxiv_2201_09401.rightTensorPow` and `Papers.arxiv_2201_09401.whiskerRightPow`:
   iterated right-tensoring and right-whiskering `(- ▷ M)^[m]`.
-* `Papers.«arxiv-2201.09401».splitLeftAssoc`: left-factor-splitting morphism
+* `Papers.arxiv_2201_09401.splitLeftAssoc`: left-factor-splitting morphism
   `leftTensorPow M (n + 2) ⟶ M ⊗ leftTensorPow M (n + 1)` and its iterated associator form
   `splitLeftAssocIter`.
-* `Papers.«arxiv-2201.09401».leftMulFin`: adjacent multiplication maps on `leftTensorPow`.
-* `Papers.«arxiv-2201.09401».insertUnitFin`: unit-insertion maps on `leftTensorPow`.
+* `Papers.arxiv_2201_09401.leftMulFin`: adjacent multiplication maps on `leftTensorPow`.
+* `Papers.arxiv_2201_09401.insertUnitFin`: unit-insertion maps on `leftTensorPow`.
 * Simplicial and coherence identities: `leftMulFin_comp_leftMulFin`,
   `leftMulFin_zero_comp_splitLeftAssoc`, `leftMulFin_succ_comp_splitLeftAssoc`,
   `insertUnitFin_comp_insertUnitFin`, `insertUnitFin_comp_leftMulFin_of_le`,
@@ -48,8 +48,8 @@ All declarations reside in `namespace Papers.«arxiv-2201.09401»`.
 ## Source correspondence
 
 Source: `hochschild_bims_jul_rev_submission.tex`
-(`arXiv:2201.09401`):
-* `\label{con:arrangement}` (lines 1272–1279): `leftTensorPow`, `leftTensorPow_zero`,
+(`arXiv:2201.09401v1`):
+* Convention 2.4 (lines 1272–1279): `leftTensorPow`, `leftTensorPow_zero`,
   `leftTensorPow_one`, `leftTensorPow_succ_succ`, `leftTensorPow_add_one`,
   `leftTensorPowIsoRight`.
 * Front-pair and inner-pair adjacent multiplication (lines 1298–1333, 1384–1402):
@@ -65,7 +65,7 @@ Source: `hochschild_bims_jul_rev_submission.tex`
   `insertUnitFin_zero_eq_whiskerRightPow`, `insertUnitFin_inner_eq_whiskerRightPow`.
 -/
 
-@[expose] public section
+public section
 
 universe v u
 
@@ -81,7 +81,7 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 /-- The left-associated `n`-fold tensor power of an object `M` in a monoidal category:
 `leftTensorPow M 0 = 𝟙_ C`, `leftTensorPow M 1 = M`, and
 `leftTensorPow M (n + 2) = leftTensorPow M (n + 1) ⊗ M`. -/
-def leftTensorPow (M : C) : ℕ → C
+@[expose, nolint defsWithUnderscore] def leftTensorPow (M : C) : ℕ → C
   | 0 => 𝟙_ C
   | 1 => M
   | n + 2 => leftTensorPow M (n + 1) ⊗ M
@@ -102,7 +102,8 @@ theorem leftTensorPow_add_one (M : C) (n : ℕ) :
 
 /-- Canonical isomorphism between the left-associated tensor power `leftTensorPow M n` and
 the right-associated tensor power `TauCeti.tensorPow M n`. -/
-def leftTensorPowIsoRight (M : C) : (n : ℕ) → leftTensorPow M n ≅ TauCeti.tensorPow M n
+@[expose, nolint defsWithUnderscore] def leftTensorPowIsoRight (M : C) :
+    (n : ℕ) → leftTensorPow M n ≅ TauCeti.tensorPow M n
   | 0 => Iso.refl (𝟙_ C)
   | 1 => (ρ_ M).symm
   | n + 2 =>
@@ -125,7 +126,7 @@ theorem leftTensorPowIsoRight_succ_succ (M : C) (n : ℕ) :
 
 /-- Tail-recursive `m`-fold right-tensoring of `X` by `M`:
 `rightTensorPow M X 0 = X` and `rightTensorPow M X (m + 1) = rightTensorPow M (X ⊗ M) m`. -/
-def rightTensorPow (M X : C) : ℕ → C
+@[expose, nolint defsWithUnderscore] def rightTensorPow (M X : C) : ℕ → C
   | 0 => X
   | m + 1 => rightTensorPow M (X ⊗ M) m
 
@@ -157,7 +158,7 @@ theorem rightTensorPow_leftTensorPow (M : C) {a m n : ℕ} (h : a + m + 1 = n) :
 
 /-- Tail-recursive `m`-fold right-whiskering of a morphism `f : X ⟶ Y` by `M`:
 `whiskerRightPow M f 0 = f` and `whiskerRightPow M f (m + 1) = whiskerRightPow M (f ▷ M) m`. -/
-def whiskerRightPow (M : C) :
+@[expose, nolint defsWithUnderscore] def whiskerRightPow (M : C) :
     {X Y : C} → (X ⟶ Y) → (m : ℕ) → (rightTensorPow M X m ⟶ rightTensorPow M Y m)
   | _, _, f, 0 => f
   | _, _, f, m + 1 => whiskerRightPow M (f ▷ M) m
@@ -235,7 +236,8 @@ private lemma whiskerRight_eqToHom_whiskerRightPow {X Y A B : C} (M : C) (f : X 
 
 /-- Left-factor-splitting morphism `leftTensorPow M (n + 2) ⟶ M ⊗ leftTensorPow M (n + 1)`,
 corresponding to `\alpha^1_{M^{\otimes (n + 2)}}`. -/
-def splitLeftAssoc (M : C) : (n : ℕ) → leftTensorPow M (n + 2) ⟶ M ⊗ leftTensorPow M (n + 1)
+@[expose, nolint defsWithUnderscore] def splitLeftAssoc (M : C) :
+    (n : ℕ) → leftTensorPow M (n + 2) ⟶ M ⊗ leftTensorPow M (n + 1)
   | 0 => 𝟙 (M ⊗ M)
   | n + 1 => (splitLeftAssoc M n ▷ M) ≫ (α_ M (leftTensorPow M (n + 1)) M).hom
 
@@ -262,7 +264,7 @@ instance instIsIsoSplitLeftAssoc (M : C) (n : ℕ) : IsIso (splitLeftAssoc M n) 
       (Iso.isIso_hom _)
 
 /-- Iterated associator composition defining `\alpha^1` inside `m` outer `(- ▷ M)` whiskerings. -/
-def splitLeftAssocIter (M : C) : (n m : ℕ) →
+@[expose, nolint defsWithUnderscore] def splitLeftAssocIter (M : C) : (n m : ℕ) →
     rightTensorPow M (leftTensorPow M (n + 2)) m ⟶
       rightTensorPow M (M ⊗ leftTensorPow M (n + 1)) m
   | 0, m => 𝟙 (rightTensorPow M (leftTensorPow M 2) m)
@@ -300,7 +302,7 @@ theorem splitLeftAssoc_eq_splitLeftAssocIter (M : C) (n : ℕ) :
 /-! ### Adjacent multiplication and unit-insertion maps -/
 
 /-- Multiplying the `(r + 1)`-th and `(r + 2)`-th factors of `leftTensorPow M (k + 2)`. -/
-def leftMulFin (M : C) [MonObj M] :
+@[expose, nolint defsWithUnderscore] def leftMulFin (M : C) [MonObj M] :
     (k : ℕ) → Fin (k + 1) → (leftTensorPow M (k + 2) ⟶ leftTensorPow M (k + 1))
   | 0, _ => μ[M]
   | k + 1, r =>
@@ -379,7 +381,7 @@ theorem leftMulFin_succ_eq_whiskerRightPow (M : C) [MonObj M] (i m : ℕ) :
       (rightTensorPow_leftTensorPow M (a := i + 1) (m := m + 1) (n := i + (m + 1) + 2) (by omega))
 
 /-- Inserting the monoidal unit `η[M]` at slot `r : Fin (k + 2)` in `leftTensorPow M (k + 1)`. -/
-def insertUnitFin (M : C) [MonObj M] :
+@[expose, nolint defsWithUnderscore] def insertUnitFin (M : C) [MonObj M] :
     (k : ℕ) → Fin (k + 2) → (leftTensorPow M (k + 1) ⟶ leftTensorPow M (k + 2))
   | 0, r =>
       Fin.lastCases ((ρ_ M).inv ≫ (M ◁ η[M])) (fun _ ↦ (λ_ M).inv ≫ (η[M] ▷ M)) r

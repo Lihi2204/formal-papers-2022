@@ -26,8 +26,8 @@ import Mathlib.Tactic.FinCases
 /-!
 # Steady States in the Local Limit: General Setup and Two-Species Analysis
 
-Formalization of Section 5.1 (, lines 1035–1074), Section 5.2
-(, lines 1077–1113), and Appendix B (, lines 1603–1624)
+Formalization of Section 5.1 (`ems_giuntaetal.tex`, lines 1035–1074), Section 5.2
+(`ems_giuntaetal.tex`, lines 1077–1113), and Appendix B (`ems_giuntaetal.tex`, lines 1603–1624)
 of Giunta, Hillen, Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean axioms.
 
 ## Main declarations
@@ -54,18 +54,18 @@ of Giunta, Hillen, Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean a
 ## Source correspondence
 
 - `ems_giuntaetal.tex` (`arXiv:2206.07398v1`):
-  - Section 5.1 (`Eqs. \eqref{1Dmodel_loc}`, `\eqref{eq:steady_state_loc}`,
-    `\eqref{1Dmodel_loc_ss0}`, `\eqref{1Dmodel_loc_ss0_mat}`).
-  - Section 5.2 (, `Eqs. \eqref{A1N2}`, `\eqref{detA1N2}`, `\eqref{detA1N2diff}`,
-    `\eqref{A2N2}`, `\eqref{N2u1u2}`).
-  - Appendix B (, `Eqs. \eqref{eq:Asystem1}`, `\eqref{eq:Asystem2}`,
-    `\eqref{eq:u2}`, `\eqref{eq:u1}`).
+  - Section 5.1 (lines 1035–1074: 1D local-limit PDE and steady-state matrix form
+    $A_1 \mathbf{u}' = 0$ on lines 1039–1072).
+  - Section 5.2 (lines 1077–1113: two-species matrices $A_1^{(2)}$ and $A_2^{(2)}$ on lines
+    1082–1103 and zero-self-interaction root on lines 1108–1111).
+  - Appendix B (lines 1603–1624: simultaneous determinant system on lines 1608–1613, linear
+    elimination for $u_2$ on lines 1616–1618, and eliminated cubic in $u_1$ on lines 1621–1622).
 
 ## Formalization Notes
 
-1. In Appendix B (`\eqref{eq:u1}`, line 1621 of `arXiv:2206.07398v1`), the quadratic term in the
-   eliminated univariate cubic for $u_1$ is printed with $u_2^2$ instead of $u_1^2$; the repaired
-   univariate cubic `appendixBCubicPoly` satisfies `appendixB_elimination_identity`.
+1. In Appendix B (`ems_giuntaetal.tex` line 1621 of `arXiv:2206.07398v1`), the quadratic term in
+   the eliminated univariate cubic for $u_1$ is printed with $u_2^2$ instead of $u_1^2$; the
+   repaired univariate cubic `appendixBCubicPoly` satisfies `appendixB_elimination_identity`.
 2. Section 5.2 (lines 1033, 1104, 1112) and Appendix B (line 1623) assert for arbitrary parameters
    $D_i > 0$ and $\gamma_{ij}$ that $\{\det(A_1^{(2)}) = 0, \det(A_2^{(2)}) = 0\}$ has at most
    three solutions. When $\gamma_{12} = 0$ or $\gamma_{21} = 0$, `appendixBCubicPoly` can vanish
@@ -77,7 +77,7 @@ of Giunta, Hillen, Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean a
    unconditionally for all $D_1 \neq 0$, $D_2 \neq 0$ and all $\gamma$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,13 +100,13 @@ def localSteadyStateMatrix {N : ℕ} (D : Fin N → ℝ) (γ : Matrix (Fin N) (F
 theorem localSteadyStateMatrix_def {N : ℕ} (D : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ)
     (u : Fin N → ℝ) :
     localSteadyStateMatrix D γ u =
-      Matrix.of fun i j ↦ if i = j then D i + γ i i * u i else γ i j * u i := rfl
+      Matrix.of fun i j ↦ if i = j then D i + γ i i * u i else γ i j * u i := by rfl
 
 @[simp, grind =]
 theorem localSteadyStateMatrix_apply {N : ℕ} (D : Fin N → ℝ) (γ : Matrix (Fin N) (Fin N) ℝ)
     (u : Fin N → ℝ) (i j : Fin N) :
     localSteadyStateMatrix D γ u i j =
-      if i = j then D i + γ i i * u i else γ i j * u i := rfl
+      if i = j then D i + γ i i * u i else γ i j * u i := by rfl
 
 /-- Coordinate expansion of `localSteadyStateMatrix D γ v *ᵥ w`. -/
 theorem localSteadyStateMatrix_mulVec_apply {N : ℕ} (D : Fin N → ℝ)
@@ -421,12 +421,12 @@ def localMatrixA1Two (D : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ)
 
 /-- Definitional formula for `localMatrixA1Two`. -/
 theorem localMatrixA1Two_def (D : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ) (u : Fin 2 → ℝ) :
-    localMatrixA1Two D γ u = localSteadyStateMatrix D γ u := rfl
+    localMatrixA1Two D γ u = localSteadyStateMatrix D γ u := by rfl
 
 @[simp, grind =]
 theorem localMatrixA1Two_apply (D : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ)
     (u : Fin 2 → ℝ) (i j : Fin 2) :
-    localMatrixA1Two D γ u i j = if i = j then D i + γ i i * u i else γ i j * u i := rfl
+    localMatrixA1Two D γ u i j = if i = j then D i + γ i i * u i else γ i j * u i := by rfl
 
 /-- Second two-species local-limit matrix $A_2^{(2)}(u)$ obtained by pairing the differentiated
 determinant of $A_1^{(2)}(u)$ with the first row of $A_1^{(2)}(u)$. -/
@@ -444,7 +444,7 @@ theorem localMatrixA2Two_def (D : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) �
       if i = 0 then
         if j = 0 then γ 0 0 * (D 1 + γ 1 1 * u 1) - γ 0 1 * γ 1 0 * u 1
         else γ 1 1 * (D 0 + γ 0 0 * u 0) - γ 0 1 * γ 1 0 * u 0
-      else if j = 0 then D 0 + γ 0 0 * u 0 else γ 0 1 * u 0 := rfl
+      else if j = 0 then D 0 + γ 0 0 * u 0 else γ 0 1 * u 0 := by rfl
 
 @[simp, grind =]
 theorem localMatrixA2Two_apply (D : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ)
@@ -453,7 +453,7 @@ theorem localMatrixA2Two_apply (D : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) 
       if i = 0 then
         if j = 0 then γ 0 0 * (D 1 + γ 1 1 * u 1) - γ 0 1 * γ 1 0 * u 1
         else γ 1 1 * (D 0 + γ 0 0 * u 0) - γ 0 1 * γ 1 0 * u 0
-      else if j = 0 then D 0 + γ 0 0 * u 0 else γ 0 1 * u 0 := rfl
+      else if j = 0 then D 0 + γ 0 0 * u 0 else γ 0 1 * u 0 := by rfl
 
 /-- Explicit determinant formula for `localMatrixA1Two`. -/
 theorem det_localMatrixA1Two (D : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ) (u : Fin 2 → ℝ) :
@@ -569,7 +569,7 @@ theorem appendixBCubicPoly_def (D : Fin 2 → ℝ) (γ : Matrix (Fin 2) (Fin 2) 
           γ 1 1 * (2 * γ 0 1 * γ 1 0 - 3 * γ 0 0 * γ 1 1) * D 0)) * Polynomial.X +
         Polynomial.C (D 0 * (γ 0 1 * γ 1 0 - 3 * γ 0 0 * γ 1 1) *
           (γ 0 1 * γ 1 0 - γ 0 0 * γ 1 1)) * Polynomial.X ^ 2 +
-        Polynomial.C (γ 0 0 * (γ 0 1 * γ 1 0 - γ 0 0 * γ 1 1) ^ 2) * Polynomial.X ^ 3 := rfl
+        Polynomial.C (γ 0 0 * (γ 0 1 * γ 1 0 - γ 0 0 * γ 1 1) ^ 2) * Polynomial.X ^ 3 := by rfl
 
 /-- Exact polynomial elimination identity expressing `-(appendixBCubicPoly D γ).eval (u 0)` as a
 combination of `(localMatrixA2Two D γ u).det` and `(localMatrixA1Two D γ u).det`. -/
@@ -689,10 +689,17 @@ theorem ncard_localMatrixTwo_zeros_le_three {D : Fin 2 → ℝ} {γ : Matrix (Fi
 counterexample to unconditional algebraic finiteness. -/
 def counterexampleDiffTwo : Fin 2 → ℝ := ![1, 1]
 
+/-- Definitional formula for `counterexampleDiffTwo`. -/
+theorem counterexampleDiffTwo_def : counterexampleDiffTwo = ![1, 1] := by rfl
+
 /-- Symmetric decoupled self-attraction matrix $\gamma = \mathrm{diag}(-1, -1)$ with
 $\gamma_{12} = \gamma_{21} = 0$. -/
 def counterexampleGammaTwo : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then -1 else 0
+
+/-- Definitional formula for `counterexampleGammaTwo`. -/
+theorem counterexampleGammaTwo_def :
+    counterexampleGammaTwo = Matrix.of fun i j ↦ if i = j then -1 else 0 := by rfl
 
 /-- Counterexample showing that when $\gamma_{12} = \gamma_{21} = 0$, even with strictly positive
 diffusions $D_i > 0$ and symmetric $\gamma$, the set of strictly positive solutions $u_i > 0$ to

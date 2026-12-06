@@ -72,12 +72,12 @@ integration.
 
 ## Source correspondence
 
-- `main.tex` (, ll. 95–147):
-  - Moving frame `(T, N)` and derivatives (, ll. 100–106, 146):
+- `main.tex` (Section 1, ll. 95–147):
+  - Moving frame `(T, N)` and derivatives (Definition 1, Eq. (1), ll. 100–106, 146):
     `unitTangent`, `unitNormal`, `hasDerivAt_unitTangent`, `hasDerivAt_unitNormal`,
     `frenet_serret_of_local_inverse`, `frenet_serret_equations`,
     `frenet_serret_of_signedArcLength_localInverse`.
-  - Angle of inclination and curve reconstruction (`\eqref{Inc-Par}`, ll. 116–147):
+  - Angle of inclination and curve reconstruction (Definitions 3–4, Eq. (4), ll. 116–147):
     `IsInclinationParamOn`, `IsInclinationParam`, `signedArcLength`, `reconstructCurve`.
   - Planar orthogonal symmetries (`reflXIsometry`, `similarityIsometry`,
     `exists_similarityIsometry_of_linearIsometryEquiv`): coordinate-free `O(2)` linear

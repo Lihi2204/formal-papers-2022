@@ -52,10 +52,10 @@ Formalizes Section 3.1 of `arXiv:2201.12301`:
 ## Source correspondence
 
 * `main.tex`:
-  - Haar Theorem (lines 304–306): `haar_uniqueness_iff`
-  - Statement 2 (, lines 308–321):
+  - Theorem 2 (Haar, lines 304–306): `haar_uniqueness_iff`
+  - Statement 2 (lines 308–321):
     `optimal_solution_has_equal_elements`, `IsChebyshevSystem.card_extremalResidualSet_ge`
-  - Theorem (, lines 323–326): `nikolsky_continuity`,
+  - Theorem 3 (Nikolsky, lines 323–326): `nikolsky_continuity`,
     `nikolsky_continuity_bestCoeff`
 
 ## Formalization Notes
@@ -221,7 +221,7 @@ theorem IsChebyshevSystem.card_extremalResidualSet_ge [Fintype m] [Fintype n]
   exact (((pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun i ↦
     hi_max i (Finset.mem_univ i)).trans_lt (hbound i_max)).not_ge (isBestCoeff_iff.mp hu w)
 
-/-- Statement 2 (, lines 308–321): for a Chebyshev
+/-- Statement 2 (`main.tex:308–321`): for a Chebyshev
 system `V : Matrix m n 𝕜` with `Fintype.card n < Fintype.card m`, any best approximation attains
 its maximum residual magnitude at `Fintype.card n + 1` distinct row indices. -/
 theorem optimal_solution_has_equal_elements [Fintype m] [Fintype n] {V : Matrix m n 𝕜}
@@ -421,6 +421,7 @@ theorem haar_uniqueness_iff [Fintype m] [Fintype n] (V : Matrix m n 𝕜)
 
 /-- Canonical best uniform approximation coefficient vector for `a : m → 𝕜` with respect to
 `V : Matrix m n 𝕜`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bestCoeff [Fintype m] [Fintype n] (V : Matrix m n 𝕜) (a : m → 𝕜) : n → 𝕜 :=
   (exists_isBestCoeff V a).choose
 
@@ -568,7 +569,7 @@ private lemma nikolsky_continuity_of_le [Fintype m] [Fintype n] {V : Matrix m n 
         by_contra hnb; exact (hu_min ⟨huK, hnb⟩).not_gt hlt_min
       simpa only [Metric.mem_ball, dist_eq_norm, norm_sub_rev] using hu_ball
 
-/-- Nikolsky's continuity theorem (, lines 323–326): for a Chebyshev
+/-- Nikolsky's continuity theorem (Theorem 3, `main.tex:323–326`): for a Chebyshev
 system `V : Matrix m n 𝕜` with `Fintype.card n < Fintype.card m`, any best coefficient vector `u`
 for `(W, b)` converges to `bestCoeff V a` as `‖a - b‖ + ‖V - W‖ → 0`. -/
 theorem nikolsky_continuity [Fintype m] [Fintype n] {V : Matrix m n 𝕜} (hV : IsChebyshevSystem V)

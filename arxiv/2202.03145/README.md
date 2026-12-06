@@ -4,7 +4,7 @@ Lean 4 formalization of `arXiv:2202.03145v1` (`arXiv:2202.03145`) under standard
 
 ## Formalization Notes
 
-The notes below record two statement discrepancies identified while formalizing Yamilet Quintana, José M. Rodríguez, and José M. Sigarreta Almira, *Jensen-type inequalities for convex and $m$-convex functions via fractional calculus*, `arXiv:2202.03145v1` (`arXiv:2202.03145`, submitted 21 January 2022). Neither discrepancy affects any of the paper's main discrete, integral, or fractional Jensen–Mercer theorems (Theorems 11, 13, 14, and 15, and Propositions 17, 18, and 19), all of which hold unconditionally as stated.
+The notes below record statement discrepancies and routine regularity clarifications identified while formalizing Yamilet Quintana, José M. Rodríguez, and José M. Sigarreta Almira, *Jensen-type inequalities for convex and $m$-convex functions via fractional calculus*, `arXiv:2202.03145v1` (`arXiv:2202.03145`, submitted 21 January 2022). None of these affect any of the paper's main discrete, integral, or fractional Jensen and Jensen–Mercer theorems (Theorems 7, 8, 9, 11, 13, 14, and 15, Corollary 16, and Propositions 17, 18, and 19), all of which hold unconditionally as stated.
 
 ---
 
@@ -40,6 +40,14 @@ The notes below record two statement discrepancies identified while formalizing 
      holds **unconditionally** for all $x_1 \le x_k \le x_n$ in $I$ without assuming $x_1 \le m x_k$.
   3. By direct two-anchor $m$-convex interpolation between $m x_1 \in I$ and $x_n \in I$, Theorem 11 (`mConvexOn_jensen_mercer_sorted_fin`) and all subsequent results (Theorems 13, 14, and 15, Corollary 16, and Propositions 17, 18, and 19) hold **unconditionally** with their exact hypotheses from the preprint.
 
+---
+
+### 3. Routine Analytic Regularity and Totalization Guards (`main.tex`, Sections 2–4)
+
+- **Bochner integrability on open and arbitrary intervals (`main.tex` lines 461–464, 518–526)**: Because Mathlib's Bochner integral assigns `0` to non-integrable functions rather than $+\infty$, `jensen_integral_Ioo_ae`, `jensen_integral_Ioo`, and Theorem 8 (`MConvexOn.map_mul_integral_le_ae`, `MConvexOn.map_mul_integral_le`, `continuousOn_mConvexOn_map_mul_integral_le_ae`, `continuousOn_mConvexOn_map_mul_integral_le`) make `Integrable (φ ∘ f) μ` explicit on arbitrary/open intervals $I$. On compact intervals $[a, b]$, both `Integrable f μ` and `Integrable (φ ∘ f) μ` are automatically proved (`mConvexOn_map_mul_integral_le_Icc_ae`, `mConvexOn_map_mul_integral_le_Icc`, and all subsequent Theorems 14–15 and Propositions 17–19).
+- **Endpoint continuity and fixed-order kernel regularity (Definition 4, `main.tex` lines 274–295; Propositions 18–19, `main.tex` lines 1041–1074)**: `IsGenFractionalKernel` and `IsGenFractionalKernelOrder` (`Papers/arxiv_2202_03145/FractionalOperators.lean`) include `ContinuousOn g (Icc a b)` so the one-dimensional Jacobian change-of-variables identity $\mathbb{T}(\alpha) = \int_c^d \frac{\mathrm{d}s}{T(d, s, \alpha)} = \int_0^{g(d) - g(c)} \frac{\mathrm{d}x}{G(x, \alpha)}$ (`genKernelNorm_eq_integral_one_div_G`) holds on $[c, d]$ without endpoint jumps; `IsGenFractionalKernelOrder` captures fixed-order regularity for $\alpha \in (0, 1]$ on $G(x, \alpha) = \Gamma(\alpha) x^{1 - \alpha}$, while `integrableOn_and_genKernelNorm_rlPower` and the Riemann–Liouville and Hadamard specializations hold for all $\alpha > 0$.
+- **Lower-bound positivity for real-valued Hadamard kernels (Definition 2, `main.tex` lines 161–195; Propositions 18–19, `main.tex` lines 1041–1074)**: Real-valued Hadamard kernel reductions require `0 ≤ a` (or `0 < t` on right-endpoint integrals), `convexOn_jensen_mercer_hadamardIntegralLeft` / `mConvexOn_jensen_mercer_hadamardIntegralLeft` assume `0 < c`, and `isGenFractionalKernel_log_rpow` / `isGenFractionalKernelOrder_log` assume `1 ≤ a` so that $\log > 0$ on $(a, b]$.
+
 ## Source & Attribution
 
 - **Title**: *Jensen-type inequalities for convex and $m$-convex functions via fractional calculus*
@@ -58,13 +66,12 @@ Every definition, remark, lemma, proposition, theorem, and corollary in the comp
 - **Discrete Jensen and Jensen–Mercer inequalities for $m$-convex functions (Section 4)**: Toader $m$-convexity on real intervals, discrete $m$-convex Jensen's inequality, Mercer's discrete inequality for convex functions, sharp analysis of the three-point $m$-convex midpoint inequality (see `## Formalization Notes`), and unconditional discrete Jensen–Mercer inequalities for sorted tuples in $I$ and arbitrary tuples in $[a, b]$.
 - **Probability-measure and fractional Jensen–Mercer inequalities (Section 4)**: continuous $m$-convex integral Jensen–Mercer inequality on $[a, b]$ ($a \le 0 \le b$), unconditional convex integral Jensen–Mercer inequality on $[a, b]$ ($a \le b$) without endpoint continuity assumptions, two-sided Jensen–Mercer sandwich bounds, and fractional Jensen–Mercer inequalities for generalized Riemann–Liouville, classical Riemann–Liouville, and Hadamard fractional integrals.
 
-Routine formalization conventions made explicit in Lean include standard Bochner integrability of $\varphi \circ f$ on unbounded intervals $I$ (`MConvexOn.map_mul_integral_le`, automatically discharged on compact intervals $[a, b]$ in `mConvexOn_map_mul_integral_le_Icc` and in all subsequent theorems) and positivity of the interval lower bound ($0 \le a$, or $1 \le a$ when requiring $\log > 0$ on $(a, b]$) for real-valued Hadamard logarithmic kernels. Two compiled-source discrepancies (the $t$-vs.-$s$ typographical factor in Specialization `(B)` and the $x_1 \le m x_k$ ordering hypothesis in the intermediate Lemma 10) are documented with Lean counterexamples and adjusted formulations in `## Formalization Notes`.
+Routine analytic regularity and totalization conventions (explicit Bochner integrability `Integrable (φ ∘ f) μ` on open/general intervals, `ContinuousOn g (Icc a b)` for the 1D Jacobian identity, and lower-bound positivity `0 ≤ a` / `0 < c` / `1 ≤ a` for real-valued Hadamard kernels) and the two compiled-source discrepancies (the $t$-vs.-$s$ typographical factor in Specialization `(B)` and the $x_1 \le m x_k$ ordering hypothesis in the intermediate Lemma 10) are documented with Lean counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Module Layout
 
 | File | Preprint Coverage | Key Declarations (`namespace Papers.arxiv_2202_03145`) |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2202_03145.lean` | Paper umbrella | Re-exports all modules below |
 | `Papers/arxiv_2202_03145/FractionalOperators.lean` | Sections 2–3; Section 4 kernel normalization | `rlIntegralLeft`, `rlIntegralRight`, `rlDerivLeft`, `rlDerivRight`, `hadamardIntegralLeft`, `hadamardIntegralRight`, `hadamardDerivLeft`, `hadamardDerivRight`, `kmsIntegralLeft`, `kmsIntegralRight`, `genKernel`, `genFractionalIntegralLeft`, `genFractionalIntegralRight`, `MemGenFractionalL1`, `IsGenFractionalKernel`, `genFractionalDerivLeft`, `genFractionalDerivRight`, `genKernelNorm`, `genKernelNorm_eq_integral_one_div_G`, `genKernelProbMeasure` |
 | `Papers/arxiv_2202_03145/MConvexDiscrete.lean` | Section 4 (discrete theory) | `MConvexOn`, `mConvexOn_one_iff_convexOn`, `mConvexOn_iff_symm`, `MConvexOn.map_mul_sum_le`, `mConvexOn_jensen_fin`, `mercer_jensen_fin`, `lemma1_counterexample_of_gt`, `lemma1_counterexample_of_le_mul_last`, `mConvexOn_add_mul_sub_le_of_le_mul`, `mConvexOn_mul_add_sq_mul_sub_le`, `mConvexOn_jensen_mercer_sorted_fin`, `mConvexOn_jensen_mercer_Icc_fin`, `convexOn_jensen_mercer_Icc_fin` |
 | `Papers/arxiv_2202_03145/JensenIntegral.lean` | Section 4 (integral & fractional theory) | `jensen_integral_Ioo`, `MConvexOn.map_mul_integral_le`, `continuousOn_mConvexOn_map_mul_integral_le`, `mConvexOn_jensen_mercer_integral_Icc`, `mConvexOn_one_jensen_mercer_integral_Icc`, `convexOn_jensen_mercer_integral_Icc`, `convexOn_jensen_and_mercer_integral_Icc`, `convexOn_jensen_mercer_genKernel`, `convexOn_jensen_mercer_isGenFractionalKernelOrder`, `mConvexOn_jensen_mercer_genKernel`, `mConvexOn_jensen_mercer_isGenFractionalKernelOrder` |
@@ -74,6 +81,6 @@ Routine formalization conventions made explicit in Lean include standard Bochner
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2202_03145
-lake exe axioms --module Papers.arxiv_2202_03145
+lake exe module-system Papers.arxiv_2202_03145.FractionalOperators Papers.arxiv_2202_03145.MConvexDiscrete Papers.arxiv_2202_03145.JensenIntegral
+lake exe axioms --module Papers.arxiv_2202_03145.JensenIntegral
 ```

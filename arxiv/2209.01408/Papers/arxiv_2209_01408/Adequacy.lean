@@ -516,23 +516,23 @@ theorem isRightAdequateTo_def {K : Type*} [Ring K] (b a : K) :
 theorem isRightAdequateTo_iff_exists_decomp {K : Type*} [Ring K] {b a : K} :
     IsRightAdequateTo b a ↔ ∃ s t : K, IsRightAdequateDecomp b a s t := Iff.rfl
 
-/-- A subset $S \subseteq K$ is left adequate if every element of $S$ is left adequate to every
-element of $S$. -/
+/-- A subset $S \subseteq K$ is left adequate if every nonzero element of $S$ is left adequate to
+every element of $S$. -/
 def IsLeftAdequateSet {K : Type*} [Ring K] (S : Set K) : Prop :=
-  ∀ b ∈ S, ∀ a ∈ S, IsLeftAdequateTo b a
+  ∀ b ∈ S, b ≠ 0 → ∀ a ∈ S, IsLeftAdequateTo b a
 
 /-- Definitional unfolding of `IsLeftAdequateSet`. -/
 theorem isLeftAdequateSet_def {K : Type*} [Ring K] (S : Set K) :
-    IsLeftAdequateSet S ↔ ∀ b ∈ S, ∀ a ∈ S, IsLeftAdequateTo b a := Iff.rfl
+    IsLeftAdequateSet S ↔ ∀ b ∈ S, b ≠ 0 → ∀ a ∈ S, IsLeftAdequateTo b a := Iff.rfl
 
-/-- A subset $S \subseteq K$ is right adequate if every element of $S$ is right adequate to every
-element of $S$. -/
+/-- A subset $S \subseteq K$ is right adequate if every nonzero element of $S$ is right adequate
+to every element of $S$. -/
 def IsRightAdequateSet {K : Type*} [Ring K] (S : Set K) : Prop :=
-  ∀ b ∈ S, ∀ a ∈ S, IsRightAdequateTo b a
+  ∀ b ∈ S, b ≠ 0 → ∀ a ∈ S, IsRightAdequateTo b a
 
 /-- Definitional unfolding of `IsRightAdequateSet`. -/
 theorem isRightAdequateSet_def {K : Type*} [Ring K] (S : Set K) :
-    IsRightAdequateSet S ↔ ∀ b ∈ S, ∀ a ∈ S, IsRightAdequateTo b a := Iff.rfl
+    IsRightAdequateSet S ↔ ∀ b ∈ S, b ≠ 0 → ∀ a ∈ S, IsRightAdequateTo b a := Iff.rfl
 
 /-- A subset $S \subseteq K$ is adequate if it is both left adequate and right adequate. -/
 def IsAdequateSet {K : Type*} [Ring K] (S : Set K) : Prop :=
@@ -676,34 +676,35 @@ theorem isRightAdequatePart_self {K : Type*} [Ring K] (b : K) : IsRightAdequateP
 theorem isRightAdequateTo_self {K : Type*} [Ring K] (b : K) : IsRightAdequateTo b b :=
   ⟨b, isRightAdequatePart_self b⟩
 
-/-- Left adequacy of a set $S$ is equivalent to left adequacy between distinct elements of $S$. -/
+/-- Left adequacy of a set $S$ is equivalent to left adequacy between distinct elements of $S$ for
+every nonzero $b \in S$. -/
 theorem isLeftAdequateSet_iff_ne {K : Type*} [Ring K] {S : Set K} :
-    IsLeftAdequateSet S ↔ ∀ b ∈ S, ∀ a ∈ S, a ≠ b → IsLeftAdequateTo b a := by
+    IsLeftAdequateSet S ↔ ∀ b ∈ S, b ≠ 0 → ∀ a ∈ S, a ≠ b → IsLeftAdequateTo b a := by
   classical
-  refine ⟨fun h b hb a ha _ => h b hb a ha, fun h b hb a ha => ?_⟩
+  refine ⟨fun h b hb hb0 a ha _ => h b hb hb0 a ha, fun h b hb hb0 a ha => ?_⟩
   by_cases hab : a = b
   · exact hab ▸ isLeftAdequateTo_self a
-  · exact h b hb a ha hab
+  · exact h b hb hb0 a ha hab
 
-/-- Right adequacy of a set $S$ is equivalent to right adequacy between distinct elements of
-$S$. -/
+/-- Right adequacy of a set $S$ is equivalent to right adequacy between distinct elements of $S$
+for every nonzero $b \in S$. -/
 theorem isRightAdequateSet_iff_ne {K : Type*} [Ring K] {S : Set K} :
-    IsRightAdequateSet S ↔ ∀ b ∈ S, ∀ a ∈ S, a ≠ b → IsRightAdequateTo b a := by
+    IsRightAdequateSet S ↔ ∀ b ∈ S, b ≠ 0 → ∀ a ∈ S, a ≠ b → IsRightAdequateTo b a := by
   classical
-  refine ⟨fun h b hb a ha _ => h b hb a ha, fun h b hb a ha => ?_⟩
+  refine ⟨fun h b hb hb0 a ha _ => h b hb hb0 a ha, fun h b hb hb0 a ha => ?_⟩
   by_cases hab : a = b
   · exact hab ▸ isRightAdequateTo_self a
-  · exact h b hb a ha hab
+  · exact h b hb hb0 a ha hab
 
 /-- Two-sided adequacy of a set $S$ is equivalent to left and right adequacy between all distinct
-elements of $S$ ("to the rest of elements"). -/
+elements of $S$ ("to the rest of elements") for every nonzero $b \in S$. -/
 theorem isAdequateSet_iff_ne {K : Type*} [Ring K] {S : Set K} :
     IsAdequateSet S ↔
-      ∀ b ∈ S, ∀ a ∈ S, a ≠ b → IsLeftAdequateTo b a ∧ IsRightAdequateTo b a := by
+      ∀ b ∈ S, b ≠ 0 → ∀ a ∈ S, a ≠ b → IsLeftAdequateTo b a ∧ IsRightAdequateTo b a := by
   rw [isAdequateSet_def, isLeftAdequateSet_iff_ne, isRightAdequateSet_iff_ne]
-  exact ⟨fun ⟨hl, hr⟩ b hb a ha hne => ⟨hl b hb a ha hne, hr b hb a ha hne⟩,
-    fun h => ⟨fun b hb a ha hne => (h b hb a ha hne).1,
-      fun b hb a ha hne => (h b hb a ha hne).2⟩⟩
+  exact ⟨fun ⟨hl, hr⟩ b hb hb0 a ha hne => ⟨hl b hb hb0 a ha hne, hr b hb hb0 a ha hne⟩,
+    fun h => ⟨fun b hb hb0 a ha hne => (h b hb hb0 a ha hne).1,
+      fun b hb hb0 a ha hne => (h b hb hb0 a ha hne).2⟩⟩
 
 /-! ### Matrix transpose duality and set transfer -/
 
@@ -740,7 +741,8 @@ theorem isRightAdequateSet_of_transpose_mem_of_isLeftAdequateSet {R n : Type*} [
     [Fintype n] [DecidableEq n] {S : Set (Matrix n n R)}
     (hT : ∀ M ∈ S, Mᵀ ∈ S) (hL : IsLeftAdequateSet S) :
     IsRightAdequateSet S :=
-  fun B hB A hA => matrix_isRightAdequateTo_iff_transpose.mpr (hL Bᵀ (hT B hB) Aᵀ (hT A hA))
+  fun B hB hB0 A hA => matrix_isRightAdequateTo_iff_transpose.mpr
+    (hL Bᵀ (hT B hB) (fun h => hB0 (by simpa using congrArg Matrix.transpose h)) Aᵀ (hT A hA))
 
 /-- Any transpose-closed set of square matrices over a commutative ring that is left adequate is
 two-sided adequate. -/
@@ -814,7 +816,7 @@ theorem isLeftAdequateTo_of_isPrincipalIdealRing {R : Type*} [CommRing R] [IsDom
 theorem isAdequateSet_setOf_ne_zero {R : Type*} [CommRing R] [IsDomain R]
     [IsPrincipalIdealRing R] :
     IsAdequateSet {b : R | b ≠ 0} := by
-  refine ⟨fun b hb a _ => isLeftAdequateTo_of_isPrincipalIdealRing a hb, fun b hb a _ => ?_⟩
+  refine ⟨fun b hb _ a _ => isLeftAdequateTo_of_isPrincipalIdealRing a hb, fun b hb _ a _ => ?_⟩
   rcases isLeftAdequateTo_of_isPrincipalIdealRing a hb with ⟨s, t, hst⟩
   exact ⟨s, t, commRing_isRightAdequateDecomp_iff_isLeftAdequateDecomp.mpr hst⟩
 

@@ -299,7 +299,7 @@ private lemma fold_separation_of_scaled_S2 {Ω lam h δ b c : ℝ} {g : ℝ → 
       ((moduloFoldList lam h g τ₀)[r + 1]).1 - ((moduloFoldList lam h g τ₀)[r]).1 := by
   have hne : moduloFoldList lam h g τ₀ ≠ [] := List.length_pos_iff.mp (by omega)
   have hsup_ge : lam ≤ supNorm g :=
-    supNorm_ge_lam_of_moduloFoldList_ne_nil hΩ hlam hh hh_lt hg_cont hg hτ₀ hne
+    supNorm_ge_lam_of_moduloFoldList_ne_nil hΩ hlam hh.le hh_lt hg_cont hg hτ₀ hne
   have hsup_pos : 0 < supNorm g := hlam.trans_le hsup_ge
   have hdenom_pos : 0 < Ω * supNorm g := mul_pos hΩ hsup_pos
   have hbc_pos : 0 < b - lam := sub_pos.mpr hlamb
@@ -308,7 +308,7 @@ private lemma fold_separation_of_scaled_S2 {Ω lam h δ b c : ℝ} {g : ℝ → 
     field_simp [hbc_pos.ne']
   have hle_sep : c * (2 * δ / (b - lam)) ≤ hStar lam h / (Ω * supNorm g) :=
     (le_div_iff₀ hdenom_pos).mpr (hmul_eq ▸ hcond)
-  exact hle_sep.trans (moduloFoldList_separation hΩ hlam hh hh_lt hg_cont hg hτ₀ hr)
+  exact hle_sep.trans (moduloFoldList_separation hΩ hlam hh.le hh_lt hg_cont hg hτ₀ hr)
 
 /-- **Lemma 3 (`lem:sufficient_conditions`), Item 1 (`S₂`)**: under
 `S2Cond lam h δ b Ω N (supNorm g)`, consecutive folds in `moduloFoldList lam h g τ₀` are separated
@@ -345,7 +345,7 @@ theorem S2Cond_implies_nyquist_of_folds_ne_nil {Ω lam h δ b : ℝ} {g : ℝ �
   have hbc_pos : 0 < b - lam := sub_pos.mpr hlamb
   by_cases hδ : 0 ≤ δ
   · have hsup_ge : lam ≤ supNorm g :=
-      supNorm_ge_lam_of_moduloFoldList_ne_nil hΩ hlam hh hh_lt hg_cont hg hτ₀ hne
+      supNorm_ge_lam_of_moduloFoldList_ne_nil hΩ hlam hh.le hh_lt hg_cont hg hτ₀ hne
     have hsup_pos : 0 < supNorm g := hlam.trans_le hsup_ge
     have hhstar_lt : hStar lam h < supNorm g := by
       rw [hStar_eq_left hh_lt.le]

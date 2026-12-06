@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Magnus Hellstrøm-Finnsen, "Hochschild
-   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401,
+   Cohomology, Monoid Objects and Monoidal Categories", arXiv:2201.09401v1,
    https://arxiv.org/abs/2201.09401, DOI: https://doi.org/10.1007/s41980-020-00443-0. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,46 +19,46 @@ public import TauCeti.AlgebraicTopology.SimplexCategory.GeneratorsRelations
 
 Formalization of the simplex-category foundations and the presentation of cosimplicial objects by
 coface and codegeneracy operations from Section 3 of Magnus Hellstrøm-Finnsen, *Hochschild
-Cohomology, Monoid Objects and Monoidal Categories* (`arXiv:2201.09401`,
+Cohomology, Monoid Objects and Monoidal Categories* (`arXiv:2201.09401v1`,
 `hochschild_bims_jul_rev_submission.tex`).
 
-All declarations reside in `namespace Papers.«arxiv-2201.09401»`.
+All declarations reside in `namespace Papers.arxiv_2201_09401`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2201.09401».Simplex.LinearQuiver`,
-  `Papers.«arxiv-2201.09401».Simplex.linearQuiverPathsIsoFin`,
-  `Papers.«arxiv-2201.09401».Simplex.linearQuiverPathsEquivFin`,
-  `Papers.«arxiv-2201.09401».Simplex.toPathCat`,
-  `Papers.«arxiv-2201.09401».Simplex.toPathCatIsoToCat`,
-  `Papers.«arxiv-2201.09401».Simplex.homEquivPathFunctor`:
+- `Papers.arxiv_2201_09401.Simplex.LinearQuiver`,
+  `Papers.arxiv_2201_09401.Simplex.linearQuiverPathsIsoFin`,
+  `Papers.arxiv_2201_09401.Simplex.linearQuiverPathsEquivFin`,
+  `Papers.arxiv_2201_09401.Simplex.toPathCat`,
+  `Papers.arxiv_2201_09401.Simplex.toPathCatIsoToCat`,
+  `Papers.arxiv_2201_09401.Simplex.homEquivPathFunctor`:
   equivalence between the simplex category and the category of free path categories on finite
   linear single-arrowed directed quivers.
-- `Papers.«arxiv-2201.09401».Simplex.δ_toOrderHom_apply_lt`,
-  `Papers.«arxiv-2201.09401».Simplex.δ_toOrderHom_apply_ge`,
-  `Papers.«arxiv-2201.09401».Simplex.eq_δ_iff_injective_forall_ne`:
+- `Papers.arxiv_2201_09401.Simplex.δ_toOrderHom_apply_lt`,
+  `Papers.arxiv_2201_09401.Simplex.δ_toOrderHom_apply_ge`,
+  `Papers.arxiv_2201_09401.Simplex.eq_δ_iff_injective_forall_ne`:
   piecewise description and characterization of face maps as unique injective maps missing a vertex.
-- `Papers.«arxiv-2201.09401».Simplex.σ_toOrderHom_apply_le`,
-  `Papers.«arxiv-2201.09401».Simplex.σ_toOrderHom_apply_gt`,
-  `Papers.«arxiv-2201.09401».Simplex.eq_σ_iff_surjective_exists_ne`:
+- `Papers.arxiv_2201_09401.Simplex.σ_toOrderHom_apply_le`,
+  `Papers.arxiv_2201_09401.Simplex.σ_toOrderHom_apply_gt`,
+  `Papers.arxiv_2201_09401.Simplex.eq_σ_iff_surjective_exists_ne`:
   piecewise description and characterization of degeneracy maps as unique surjective maps
   identifying two vertices at a target index.
-- `Papers.«arxiv-2201.09401».Simplex.delta_two_comp_sigma_zero_ne`:
+- `Papers.arxiv_2201_09401.Simplex.delta_two_comp_sigma_zero_ne`:
   counterexample witnessing the index-order slip in the third cosimplicial identity of the source.
-- `Papers.«arxiv-2201.09401».Cosimplicial.cosimplicialIdentities`:
+- `Papers.arxiv_2201_09401.Cosimplicial.cosimplicialIdentities`:
   necessity of the six cosimplicial identities for any cosimplicial object.
-- `Papers.«arxiv-2201.09401».Cosimplicial.ofIdentities`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.ofIdentities_obj_mk`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.ofIdentities_δ`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.ofIdentities_σ`:
+- `Papers.arxiv_2201_09401.Cosimplicial.ofIdentities`,
+  `Papers.arxiv_2201_09401.Cosimplicial.ofIdentities_obj_mk`,
+  `Papers.arxiv_2201_09401.Cosimplicial.ofIdentities_δ`,
+  `Papers.arxiv_2201_09401.Cosimplicial.ofIdentities_σ`:
   sufficiency of the cosimplicial identities, lifting to a `CosimplicialObject C` via
   `Quotient.lift`, `Paths.lift`, and `SimplexCategoryGenRel.fromSimplexCategory`.
-- `Papers.«arxiv-2201.09401».Cosimplicial.natTransOfDeltaSigma`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.natTransOfDeltaSigma_app`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.natTransOfDeltaSigma_app_mk`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.hom_ext_of_δ_σ`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.isoOfComponents`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.ofIdentitiesIso`:
+- `Papers.arxiv_2201_09401.Cosimplicial.natTransOfDeltaSigma`,
+  `Papers.arxiv_2201_09401.Cosimplicial.natTransOfDeltaSigma_app`,
+  `Papers.arxiv_2201_09401.Cosimplicial.natTransOfDeltaSigma_app_mk`,
+  `Papers.arxiv_2201_09401.Cosimplicial.hom_ext_of_δ_σ`,
+  `Papers.arxiv_2201_09401.Cosimplicial.isoOfComponents`,
+  `Papers.arxiv_2201_09401.Cosimplicial.ofIdentitiesIso`:
   uniqueness and functoriality for morphisms and isomorphisms of cosimplicial objects via coface
   and codegeneracy compatibility.
 
@@ -66,32 +66,32 @@ All declarations reside in `namespace Papers.«arxiv-2201.09401»`.
 
 Corresponds to `hochschild_bims_jul_rev_submission.tex`, Section 3
 (lines 1475–1548):
-- `\label{def:delta}` (lines 1475–1481): formalized by Mathlib's `SimplexCategory`,
+- Definition 3.1 (lines 1475–1481): formalized by Mathlib's `SimplexCategory`,
   `SimplexCategory.skeletalEquivalence`, `CategoryTheory.CosimplicialObject`, and `A ^⦋n⦌`.
-- `\label{rem:delta}` (lines 1487–1489): `Papers.«arxiv-2201.09401».Simplex.LinearQuiver`,
-  `Papers.«arxiv-2201.09401».Simplex.linearQuiverPathsEquivFin`,
-  `Papers.«arxiv-2201.09401».Simplex.toPathCat`,
-  `Papers.«arxiv-2201.09401».Simplex.toPathCatIsoToCat`, and
-  `Papers.«arxiv-2201.09401».Simplex.homEquivPathFunctor`.
-- `\label{def:injsur}` (lines 1497–1514):
-  `Papers.«arxiv-2201.09401».Simplex.δ_toOrderHom_apply_lt`,
-  `Papers.«arxiv-2201.09401».Simplex.δ_toOrderHom_apply_ge`,
-  `Papers.«arxiv-2201.09401».Simplex.eq_δ_iff_injective_forall_ne`,
-  `Papers.«arxiv-2201.09401».Simplex.σ_toOrderHom_apply_le`,
-  `Papers.«arxiv-2201.09401».Simplex.σ_toOrderHom_apply_gt`, and
-  `Papers.«arxiv-2201.09401».Simplex.eq_σ_iff_surjective_exists_ne`.
-- `\label{prop:cosimp}` (lines 1522–1544):
-  `Papers.«arxiv-2201.09401».Cosimplicial.cosimplicialIdentities`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.ofIdentities`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.ofIdentities_obj_mk`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.ofIdentities_δ`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.ofIdentities_σ`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.natTransOfDeltaSigma`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.hom_ext_of_δ_σ`,
-  `Papers.«arxiv-2201.09401».Cosimplicial.isoOfComponents`, and
-  `Papers.«arxiv-2201.09401».Cosimplicial.ofIdentitiesIso`.
-- `\label{def:cosid}` (lines 1546–1548): the six cosimplicial identities recorded by
-  `Papers.«arxiv-2201.09401».Cosimplicial.cosimplicialIdentities`.
+- Remark 3.2 (lines 1487–1489): `Papers.arxiv_2201_09401.Simplex.LinearQuiver`,
+  `Papers.arxiv_2201_09401.Simplex.linearQuiverPathsEquivFin`,
+  `Papers.arxiv_2201_09401.Simplex.toPathCat`,
+  `Papers.arxiv_2201_09401.Simplex.toPathCatIsoToCat`, and
+  `Papers.arxiv_2201_09401.Simplex.homEquivPathFunctor`.
+- Definition 3.3 (lines 1497–1514):
+  `Papers.arxiv_2201_09401.Simplex.δ_toOrderHom_apply_lt`,
+  `Papers.arxiv_2201_09401.Simplex.δ_toOrderHom_apply_ge`,
+  `Papers.arxiv_2201_09401.Simplex.eq_δ_iff_injective_forall_ne`,
+  `Papers.arxiv_2201_09401.Simplex.σ_toOrderHom_apply_le`,
+  `Papers.arxiv_2201_09401.Simplex.σ_toOrderHom_apply_gt`, and
+  `Papers.arxiv_2201_09401.Simplex.eq_σ_iff_surjective_exists_ne`.
+- Proposition 3.4 (lines 1522–1544):
+  `Papers.arxiv_2201_09401.Cosimplicial.cosimplicialIdentities`,
+  `Papers.arxiv_2201_09401.Cosimplicial.ofIdentities`,
+  `Papers.arxiv_2201_09401.Cosimplicial.ofIdentities_obj_mk`,
+  `Papers.arxiv_2201_09401.Cosimplicial.ofIdentities_δ`,
+  `Papers.arxiv_2201_09401.Cosimplicial.ofIdentities_σ`,
+  `Papers.arxiv_2201_09401.Cosimplicial.natTransOfDeltaSigma`,
+  `Papers.arxiv_2201_09401.Cosimplicial.hom_ext_of_δ_σ`,
+  `Papers.arxiv_2201_09401.Cosimplicial.isoOfComponents`, and
+  `Papers.arxiv_2201_09401.Cosimplicial.ofIdentitiesIso`.
+- Definition 3.5 (lines 1546–1548): the six cosimplicial identities recorded by
+  `Papers.arxiv_2201_09401.Cosimplicial.cosimplicialIdentities`.
 -/
 
 public section
@@ -107,17 +107,17 @@ namespace Simplex
 section LinearQuiver
 
 /-- The linear single-arrowed directed quiver on `n + 1` vertices `0 → 1 → ⋯ → n`. -/
-@[expose] def LinearQuiver (n : ℕ) : Type :=
+@[expose, nolint defsWithUnderscore] def LinearQuiver (n : ℕ) : Type :=
   Fin (n + 1)
 
 namespace LinearQuiver
 
 /-- Embed a vertex `i : Fin (n + 1)` into `LinearQuiver n`. -/
-@[expose] def mk {n : ℕ} (i : Fin (n + 1)) : LinearQuiver n :=
+@[expose, nolint defsWithUnderscore] def mk {n : ℕ} (i : Fin (n + 1)) : LinearQuiver n :=
   i
 
 /-- Project a vertex of `LinearQuiver n` back to `Fin (n + 1)`. -/
-@[expose] def val {n : ℕ} (x : LinearQuiver n) : Fin (n + 1) :=
+@[expose, nolint defsWithUnderscore] def val {n : ℕ} (x : LinearQuiver n) : Fin (n + 1) :=
   x
 
 @[simp]
@@ -134,6 +134,7 @@ lemma ext {n : ℕ} {x y : LinearQuiver n} (h : x.val = y.val) : x = y :=
 
 /-- The single-arrow quiver structure on `LinearQuiver n`, with an arrow `i ⟶ j` iff
 `i + 1 = j`. -/
+@[nolint defsWithUnderscore]
 instance instQuiver (n : ℕ) : Quiver (LinearQuiver n) where
   Hom i j := PLift (i.val.val + 1 = j.val.val)
 
@@ -180,7 +181,7 @@ instance instSubsingletonPathsHom {n : ℕ} (x y : Paths (LinearQuiver n)) :
   ⟨fun p q ↦ path_subsingleton (x := x) (y := y) p q⟩
 
 /-- Build the directed path in `LinearQuiver n` from `i` to `i + k` when `i + k ≤ n`. -/
-@[expose] def pathOfAdd {n : ℕ} (i : Fin (n + 1)) :
+@[expose, nolint defsWithUnderscore] def pathOfAdd {n : ℕ} (i : Fin (n + 1)) :
     ∀ k : ℕ, (h : i.val + k ≤ n) →
       ((Paths.of (LinearQuiver n)).obj (mk i) ⟶
         (Paths.of (LinearQuiver n)).obj (mk ⟨i.val + k, Nat.lt_succ_of_le h⟩))
@@ -190,7 +191,7 @@ instance instSubsingletonPathsHom {n : ℕ} (x y : Paths (LinearQuiver n)) :
       (PLift.up (by simp [val_mk, Nat.add_assoc]))
 
 /-- The unique directed path in `LinearQuiver n` from `i` to `j` when `i ≤ j`. -/
-@[expose] def pathOfLe {n : ℕ} {i j : Fin (n + 1)} (h : i ≤ j) :
+@[expose, nolint defsWithUnderscore] def pathOfLe {n : ℕ} {i j : Fin (n + 1)} (h : i ≤ j) :
     ((Paths.of (LinearQuiver n)).obj (mk i) ⟶ (Paths.of (LinearQuiver n)).obj (mk j)) :=
   pathOfAdd i (j.val - i.val) (by
     have hj : j.val ≤ n := Nat.le_of_lt_succ j.isLt
@@ -205,13 +206,15 @@ instance instSubsingletonPathsHom {n : ℕ} (x y : Paths (LinearQuiver n)) :
     simp [val_mk, hsub])
 
 /-- The canonical functor from the free path category of `LinearQuiver n` to `Fin (n + 1)`. -/
-@[expose] def pathsToFin (n : ℕ) : Paths (LinearQuiver n) ⥤ Fin (n + 1) :=
+@[expose, nolint defsWithUnderscore]
+def pathsToFin (n : ℕ) : Paths (LinearQuiver n) ⥤ Fin (n + 1) :=
   Paths.lift
     { obj := fun x ↦ x.val
       map := fun e ↦ homOfLE (Fin.le_iff_val_le_val.mpr (by have := e.down; omega)) }
 
 /-- The canonical functor from `Fin (n + 1)` to the free path category of `LinearQuiver n`. -/
-@[expose] def finToPaths (n : ℕ) : Fin (n + 1) ⥤ Paths (LinearQuiver n) where
+@[expose, nolint defsWithUnderscore]
+def finToPaths (n : ℕ) : Fin (n + 1) ⥤ Paths (LinearQuiver n) where
   obj i := (Paths.of (LinearQuiver n)).obj (mk i)
   map f := pathOfLe (leOfHom f)
   map_id _ := Subsingleton.elim _ _
@@ -235,6 +238,7 @@ private lemma functor_ext_of_subsingleton {C D : Type*} [Category* C] [Category*
   CategoryTheory.Functor.ext h fun _ _ _ ↦ Subsingleton.elim _ _
 
 /-- The free category on `LinearQuiver n` is isomorphic in `Cat` to the ordinal `Fin (n + 1)`. -/
+@[nolint defsWithUnderscore]
 def linearQuiverPathsIsoFin (n : ℕ) :
     Cat.of (Paths (LinearQuiver n)) ≅ Cat.of (Fin (n + 1)) where
   hom := (LinearQuiver.pathsToFin n).toCatHom
@@ -247,6 +251,7 @@ def linearQuiverPathsIsoFin (n : ℕ) :
     exact functor_ext_of_subsingleton (D := Fin (n + 1)) fun _ ↦ rfl
 
 /-- The free category on `LinearQuiver n` is equivalent to the preorder category `Fin (n + 1)`. -/
+@[nolint defsWithUnderscore]
 def linearQuiverPathsEquivFin (n : ℕ) : Paths (LinearQuiver n) ≌ Fin (n + 1) where
   functor := LinearQuiver.pathsToFin n
   inverse := LinearQuiver.finToPaths n
@@ -254,7 +259,7 @@ def linearQuiverPathsEquivFin (n : ℕ) : Paths (LinearQuiver n) ≌ Fin (n + 1)
   counitIso := NatIso.ofComponents (fun _ ↦ eqToIso rfl) fun _ ↦ Subsingleton.elim _ _
 
 /-- The functor sending `⦋n⦌` to the free category on the linear quiver on `n + 1` vertices. -/
-@[expose] def toPathCat : SimplexCategory ⥤ Cat.{0} where
+@[expose, nolint defsWithUnderscore] def toPathCat : SimplexCategory ⥤ Cat.{0} where
   obj a := Cat.of (Paths (LinearQuiver a.len))
   map {a b} f :=
     (LinearQuiver.pathsToFin a.len ⋙ (homEquivFunctor f) ⋙
@@ -269,6 +274,7 @@ def linearQuiverPathsEquivFin (n : ℕ) : Paths (LinearQuiver n) ≌ Fin (n + 1)
       @Subsingleton.elim _ (LinearQuiver.instSubsingletonPathsHom _ _) _ _
 
 /-- `toPathCat` is naturally isomorphic to `SimplexCategory.toCat`. -/
+@[nolint defsWithUnderscore]
 def toPathCatIsoToCat : toPathCat ≅ toCat :=
   NatIso.ofComponents (fun a ↦ linearQuiverPathsIsoFin a.len) fun {a b} _ ↦ by
     apply Cat.Hom.ext
@@ -276,7 +282,7 @@ def toPathCatIsoToCat : toPathCat ≅ toCat :=
 
 /-- Morphisms `a ⟶ b` in `SimplexCategory` correspond bijectively to functors
 `Paths (LinearQuiver a.len) ⥤ Paths (LinearQuiver b.len)`. -/
-@[expose] def homEquivPathFunctor {a b : SimplexCategory} :
+@[expose, nolint defsWithUnderscore] def homEquivPathFunctor {a b : SimplexCategory} :
     (a ⟶ b) ≃ (Paths (LinearQuiver a.len) ⥤ Paths (LinearQuiver b.len)) where
   toFun f := (toPathCat.map f).toFunctor
   invFun F :=
@@ -442,7 +448,7 @@ theorem cosimplicialIdentities (A : CosimplicialObject C) :
 
 /-- Prefunctor from `FreeSimplexQuiver` sending `n` to `obj n` and `δ`/`σ` to the given
 coface and codegeneracy morphisms. -/
-@[expose] def ofIdentitiesPrefunctor (obj : ℕ → C)
+@[expose, nolint defsWithUnderscore] def ofIdentitiesPrefunctor (obj : ℕ → C)
     (δ : ∀ n, Fin (n + 2) → (obj n ⟶ obj (n + 1)))
     (σ : ∀ n, Fin (n + 1) → (obj (n + 1) ⟶ obj n)) :
     FreeSimplexQuiver ⥤q C where
@@ -490,7 +496,7 @@ private lemma ofIdentitiesPrefunctor_map_σ (obj : ℕ → C)
 
 /-- Functor on `SimplexCategoryGenRel` lifting coface and codegeneracy operations satisfying the
 six cosimplicial identities. -/
-@[expose] def ofIdentitiesGenRel (obj : ℕ → C)
+@[expose, nolint defsWithUnderscore] def ofIdentitiesGenRel (obj : ℕ → C)
     (δ : ∀ n, Fin (n + 2) → (obj n ⟶ obj (n + 1)))
     (σ : ∀ n, Fin (n + 1) → (obj (n + 1) ⟶ obj n))
     (hδδ : ∀ {n} {i j : Fin (n + 2)}, i ≤ j →
@@ -543,7 +549,7 @@ six cosimplicial identities. -/
 
 /-- Construct a `CosimplicialObject C` from degreewise objects `obj n`, coface maps `δ n i`, and
 codegeneracy maps `σ n i` satisfying the six cosimplicial identities. -/
-@[expose] noncomputable def ofIdentities (obj : ℕ → C)
+@[expose, nolint defsWithUnderscore] noncomputable def ofIdentities (obj : ℕ → C)
     (δ : ∀ n, Fin (n + 2) → (obj n ⟶ obj (n + 1)))
     (σ : ∀ n, Fin (n + 1) → (obj (n + 1) ⟶ obj n))
     (hδδ : ∀ {n} {i j : Fin (n + 2)}, i ≤ j →
@@ -630,7 +636,7 @@ lemma ofIdentities_σ (obj : ℕ → C)
 
 /-- Construct a morphism `X ⟶ Y` of cosimplicial objects from a family of morphisms
 `f n : X ^⦋n⦌ ⟶ Y ^⦋n⦌` commuting with all coface and codegeneracy maps. -/
-@[expose] def natTransOfDeltaSigma {X Y : CosimplicialObject C}
+@[expose, nolint defsWithUnderscore] def natTransOfDeltaSigma {X Y : CosimplicialObject C}
     (f : ∀ n : ℕ, X ^⦋n⦌ ⟶ Y ^⦋n⦌)
     (hδ : ∀ {n : ℕ} (i : Fin (n + 2)), X.δ i ≫ f (n + 1) = f n ≫ Y.δ i)
     (hσ : ∀ {n : ℕ} (i : Fin (n + 1)), X.σ i ≫ f n = f (n + 1) ≫ Y.σ i) :
@@ -674,7 +680,7 @@ theorem hom_ext_of_δ_σ {X Y : CosimplicialObject C} (f g : X ⟶ Y)
 
 /-- Construct an isomorphism `X ≅ Y` of cosimplicial objects from a family of isomorphisms
 `e n : X ^⦋n⦌ ≅ Y ^⦋n⦌` commuting with all coface and codegeneracy maps. -/
-@[expose] def isoOfComponents {X Y : CosimplicialObject C}
+@[expose, nolint defsWithUnderscore] def isoOfComponents {X Y : CosimplicialObject C}
     (e : ∀ n : ℕ, X ^⦋n⦌ ≅ Y ^⦋n⦌)
     (hδ : ∀ {n : ℕ} (i : Fin (n + 2)), X.δ i ≫ (e (n + 1)).hom = (e n).hom ≫ Y.δ i)
     (hσ : ∀ {n : ℕ} (i : Fin (n + 1)), X.σ i ≫ (e n).hom = (e (n + 1)).hom ≫ Y.σ i) :
@@ -720,6 +726,7 @@ lemma isoOfComponents_inv_app_mk {X Y : CosimplicialObject C}
 
 /-- Every cosimplicial object `A` is canonically isomorphic to `ofIdentities` applied to its
 objects, coface maps, and codegeneracy maps. -/
+@[nolint defsWithUnderscore]
 noncomputable def ofIdentitiesIso (A : CosimplicialObject C) :
     ofIdentities (fun n ↦ A ^⦋n⦌) (fun _ ↦ A.δ) (fun _ ↦ A.σ)
       (fun h ↦ A.δ_comp_δ h) (fun h ↦ A.δ_comp_σ_of_le h) (fun _ ↦ A.δ_comp_σ_self)

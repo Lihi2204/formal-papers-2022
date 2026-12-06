@@ -41,8 +41,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (Theorem 1.10, `\label{theorem:main}`) & Section 4
-  (`\subsection*{Proof of the main result}`): recurrence for $f_n(q, s)$, functional equation
+- `arXiv:2207.14586v1`, Section 1 (Theorem 1.10, lines 297–306) & Section 4
+  (`Proof of the main result`, lines 644–791): recurrence for $f_n(q, s)$, functional equation
   and $N$-fold iteration for $F(s, q, z)$, and row-splitting reduction for $F_r(s, q, z)$.
 
 ## Formalization notes
@@ -55,7 +55,7 @@ standard Lean axioms.
   `Papers.«arxiv-2207.14586».mainSeriesOne_iter_erratum_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14586
 
@@ -273,7 +273,7 @@ noncomputable def fPoly {R : Type*} [CommRing R] [TopologicalSpace R] (t n : ℕ
 theorem fPoly_def {R : Type*} [CommRing R] [TopologicalSpace R] (t n : ℕ) :
     fPoly (R := R) t n = ∑' lam : { lam : _root_.YoungDiagram // lam.rowLen 0 = n },
       (X 0 : _root_.MvPowerSeries (Fin 2) R) ^ lam.1.card *
-        (X 1) ^ YoungDiagram.schmidtWeight t 1 lam.1 := rfl
+        (X 1) ^ YoungDiagram.schmidtWeight t 1 lam.1 := by rfl
 private lemma finite_fiber_of_card_le {α σ : Type*} {φ : α → _root_.YoungDiagram}
     (hφ : Function.Injective φ) {e : α → σ →₀ ℕ} (i : σ) (hle : ∀ x, (φ x).card ≤ e x i)
     (d : σ →₀ ℕ) : Finite { x : α // e x = d } := by
@@ -439,7 +439,7 @@ noncomputable def mainSeries {R : Type*} [CommRing R] [TopologicalSpace R] (t r 
 theorem mainSeries_def {R : Type*} [CommRing R] [TopologicalSpace R] (t r : ℕ) :
     mainSeries (R := R) t r = ∑' lam : _root_.YoungDiagram,
       (X 0 : _root_.MvPowerSeries (Fin 3) R) ^ lam.rowLen 0 *
-        (X 1) ^ lam.card * (X 2) ^ YoungDiagram.schmidtWeight t r lam := rfl
+        (X 1) ^ lam.card * (X 2) ^ YoungDiagram.schmidtWeight t r lam := by rfl
 /-- Three-variable generating series $F(s, q, z) = F_1(s, q, z)$ in `MvPowerSeries (Fin 3) R` with
 `z = X 0`, `s = X 1`, and `q = X 2`. -/
 noncomputable def mainSeriesOne {R : Type*} [CommRing R] [TopologicalSpace R] (t : ℕ) :
@@ -450,10 +450,10 @@ noncomputable def mainSeriesOne {R : Type*} [CommRing R] [TopologicalSpace R] (t
 theorem mainSeriesOne_def {R : Type*} [CommRing R] [TopologicalSpace R] (t : ℕ) :
     mainSeriesOne (R := R) t = ∑' lam : _root_.YoungDiagram,
       (X 0 : _root_.MvPowerSeries (Fin 3) R) ^ lam.rowLen 0 *
-        (X 1) ^ lam.card * (X 2) ^ YoungDiagram.schmidtWeight t 1 lam := rfl
+        (X 1) ^ lam.card * (X 2) ^ YoungDiagram.schmidtWeight t 1 lam := by rfl
 /-- At `r = 1`, `mainSeries t 1` agrees with `mainSeriesOne t`. -/
 @[simp] theorem mainSeries_one {R : Type*} [CommRing R] [TopologicalSpace R] (t : ℕ) :
-    mainSeries (R := R) t 1 = mainSeriesOne t := rfl
+    mainSeries (R := R) t 1 = mainSeriesOne t := by rfl
 /-- Summability of the defining series of `mainSeries t r`. -/
 theorem summable_mainSeries {R : Type*} [CommRing R] [TopologicalSpace R] (t r : ℕ) :
     Summable fun lam : _root_.YoungDiagram ↦
@@ -696,7 +696,7 @@ theorem mainSeriesOne_eq_invOfUnit {R : Type*} [CommRing R] [TopologicalSpace R]
 private def splitAtRowAllEquiv (R₀ : ℕ) :
     _root_.YoungDiagram ≃ { ν : _root_.YoungDiagram // ν.colLen 0 ≤ R₀ } × _root_.YoungDiagram where
   toFun lam := (⟨YoungDiagram.splitUpper R₀ (lam.rowLen R₀) lam,
-    _root_.YoungDiagram.colLen_zero_ofRowLensFin_le _ _⟩, _root_.YoungDiagram.dropRows R₀ lam)
+    YoungDiagram.colLen_zero_splitUpper_le _ _ _⟩, _root_.YoungDiagram.dropRows R₀ lam)
   invFun q := YoungDiagram.splitJoin R₀ (q.2.rowLen 0) q.1.1 q.2 rfl
   left_inv lam := _root_.YoungDiagram.rowLen_injective <| funext fun i ↦ by
     dsimp only; rw [YoungDiagram.rowLen_splitJoin]; split_ifs with hR
@@ -742,6 +742,8 @@ theorem mainSeries_mul_qPochhammer_sub_one {R : Type*} [CommRing R] [Topological
       rw [mainSeries_def, ← (splitAtRowAllEquiv (r - 1)).symm.tsum_eq,
         ← tsum_monomial_prod_eq_mul hfin₁ hfin₂]; refine tsum_congr fun ⟨ν, τ⟩ ↦ ?_
       let lam := (YoungDiagram.splitAtRowEquiv (r - 1) (τ.rowLen 0)).symm (ν, ⟨τ, rfl⟩)
+      have hlam_eq : lam.1 = (splitAtRowAllEquiv (r - 1)).symm (ν, τ) :=
+        YoungDiagram.splitAtRowEquiv_symm_eq_splitJoin (ν, ⟨τ, rfl⟩)
       have hpair := (YoungDiagram.splitAtRowEquiv (r - 1) (τ.rowLen 0)).apply_symm_apply
         (ν, ⟨τ, rfl⟩)
       have hl0 : lam.1.rowLen 0 = ν.1.rowLen 0 + τ.rowLen 0 := by
@@ -752,9 +754,7 @@ theorem mainSeries_mul_qPochhammer_sub_one {R : Type*} [CommRing R] [Topological
       have hsch : YoungDiagram.schmidtWeight t r lam.1 = YoungDiagram.schmidtWeight t 1 τ := by
         rw [← YoungDiagram.schmidtWeight_dropRows_sub_one ht hr lam.1,
           ← YoungDiagram.splitAtRowEquiv_snd_eq_dropRows lam, hpair]
-      change (X 0 : _root_.MvPowerSeries (Fin 3) R) ^ lam.1.rowLen 0 *
-        (X 1) ^ lam.1.card * (X 2) ^ YoungDiagram.schmidtWeight t r lam.1 = _
-      rw [hl0, hcard, hsch]
+      rw [← hlam_eq, hl0, hcard, hsch]
       have hexp : Finsupp.single 0 (ν.1.rowLen 0 + τ.rowLen 0) +
           Finsupp.single 1 (ν.1.card + ((r - 1) * τ.rowLen 0 + τ.card)) +
           Finsupp.single 2 (YoungDiagram.schmidtWeight t 1 τ) = e₁ ν + e₂ τ := by

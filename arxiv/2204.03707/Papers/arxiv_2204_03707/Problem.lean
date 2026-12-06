@@ -54,8 +54,9 @@ Formalizes the foundational combinatorial and stochastic hub location setting fr
 
 - `HLPF_Arxiv.tex` Section 2: complete graph with loops `E = Sym2 V`,
   backbone `(H, E_H)`, feasible routing paths `\Pi_{(H, E_H)}(r)`, routing costs `C^r_\pi` and
-  `C^r_{kl}`, problems `\eqref{p0}` (`HLP`), `\eqref{p0_1}` (`HLP^1`), `\eqref{p1}` (`HLPLF`),
-  and Bernoulli failure expectation `E[\mathcal{C}_r \mid \pi_0]`.
+  `C^r_{kl}`, problems `(HLP)` (`HLPF_Arxiv.tex:169`), `(HLP^1)` (`HLPF_Arxiv.tex:177`),
+  and `(HLPLF)` (`HLPF_Arxiv.tex:198`), and Bernoulli failure expectation
+  `E[\mathcal{C}_r \mid \pi_0]`.
 
 ## Formalization Notes
 

@@ -67,10 +67,9 @@ perturbations of the identity $\mathrm{id}_\Omega + f_j$ on compact domains $\Om
     `iteratedFDerivWithin_comp_apply_eq_sum_orderedFinpartition`,
     `iteratedFDerivWithin_comp_apply_eq_sum_Icc`,
     `iteratedFDerivWithin_comp_apply_eq_sum_Icc_of_convex_dense_interior`.
-  * Section 4, Proposition 4.1 (, , eq. (4.1), lines 642–661)
-    and Remark 4.3 (, lines 702–706), together with Appendix A
-    (, –, ,
-    lines 1202–1336):
+  * Section 4, Proposition 4.1 (eq. (4.1), lines 642–661)
+    and Remark 4.3 (lines 702–706), together with Appendix A
+    (lines 1202–1336):
     `iteratedFDerivWithin_id_add_eq`, `iteratedFDerivWithin_compPerturb_apply_eq`,
     `norm_iteratedFDerivWithin_compPerturb_le`, `derivNorm_compPerturb_le`,
     `ckNorm_compPerturb_le`, `ckNorm_compPerturbFin_two_le`, `ckNorm_compPerturbFin_le`,

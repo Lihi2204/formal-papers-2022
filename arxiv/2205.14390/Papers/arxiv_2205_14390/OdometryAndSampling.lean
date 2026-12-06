@@ -89,6 +89,7 @@ theorem min_max_min_of_diagramSeparation {a b x₁ x₂ δ : ℝ} {f : ℝ → �
 /-- Set $\hat{\mathcal{C}}_\tau$ of prominent local minima of $S$ on $[0, 1]$ whose Elder
 birth-death pair lies outside the $\tau$-thickened diagonal $\Delta_\tau$, i.e. satisfies
 $2\tau < \mathrm{deathOfLocalMin}(0, 1, S, c) - S(c)$. -/
+@[nolint defsWithUnderscore]
 def prominentLocalMinSet (S : ℝ → ℝ) (τ : ℝ) : Set ℝ :=
   {t : ℝ | ∃ c : LocalMinSet 0 1 S, c.1 = t ∧ 2 * τ < deathOfLocalMin 0 1 S c - S t}
 
@@ -113,6 +114,7 @@ lemma prominentLocalMinSet_subset_localMinSet (S : ℝ → ℝ) (τ : ℝ) :
 
 /-- Left directional valley escape radius
 $R_k^- = \sup\{r \ge 0 \mid \forall y \in [x - r, x],\, f(y) \le f(x) + \nu\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def leftEscRadius (f : ℝ → ℝ) (ν x : ℝ) : ℝ :=
   sSup {r : ℝ | 0 ≤ r ∧ ∀ y ∈ Set.Icc (x - r) x, f y ≤ f x + ν}
 
@@ -123,6 +125,7 @@ lemma leftEscRadius_def (f : ℝ → ℝ) (ν x : ℝ) :
 
 /-- Right directional valley escape radius
 $R_k^+ = \sup\{r \ge 0 \mid \forall y \in [x, x + r],\, f(y) \le f(x) + \nu\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rightEscRadius (f : ℝ → ℝ) (ν x : ℝ) : ℝ :=
   sSup {r : ℝ | 0 ≤ r ∧ ∀ y ∈ Set.Icc x (x + r), f y ≤ f x + ν}
 
@@ -134,6 +137,7 @@ lemma rightEscRadius_def (f : ℝ → ℝ) (ν x : ℝ) :
 /-- Uniform odometric escape bound
 $R(\nu) = \sup_{x \in \mathrm{LocalMinSet}(0, 1, f)} \max(R^-(x), R^+(x))$ depending only on
 $f$ and $\nu$. -/
+@[nolint defsWithUnderscore]
 noncomputable def odometryEscapeBound (f : ℝ → ℝ) (ν : ℝ) : ℝ :=
   sSup ((fun x ↦ max (leftEscRadius f ν x) (rightEscRadius f ν x)) '' LocalMinSet 0 1 f)
 

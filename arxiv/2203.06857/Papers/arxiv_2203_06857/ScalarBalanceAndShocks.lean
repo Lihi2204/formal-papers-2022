@@ -50,17 +50,17 @@ Phoolan Prasad, *System of Kinematical Conservation Laws (KCL): A Review Article
 ## Source correspondence
 
 - `KCL_review_article.tex` (`arXiv:2203.06857v1`), Section 2:
-  - Eq. : `SatisfiesFluidMassBalanceOn`, `satisfiesFluidMassBalanceOn_iff_pde`.
-  - Eq. : `SatisfiesFluidContinuityPDEOn`, `satisfiesFluidContinuityPDEOn_iff_euler`.
-  - Eq.  and incompleteness remark: `SatisfiesEulerContinuityOn`,
+  - Eq. (2.1): `SatisfiesFluidMassBalanceOn`, `satisfiesFluidMassBalanceOn_iff_pde`.
+  - Eq. (2.2): `SatisfiesFluidContinuityPDEOn`, `satisfiesFluidContinuityPDEOn_iff_euler`.
+  - Eq. (2.3) and incompleteness remark: `SatisfiesEulerContinuityOn`,
     `exists_distinct_fluidMassBalance_same_init`.
 - `KCL_review_article.tex` (`arXiv:2203.06857v1`), Section 3:
-  - Eq. , Eq. , Definition 3.1: `SatisfiesScalarIntegralBalanceOn`,
+  - Eq. (3.1), Eq. (3.2), Definition 3.1: `SatisfiesScalarIntegralBalanceOn`,
     `SatisfiesScalarConservationPDEOn`, `satisfiesScalarIntegralBalanceOn_iff_pde`.
-  - Eq. : `SatisfiesScalarQuasilinearPDEOn`, `scalarCharSpeed`,
+  - Eq. (3.3): `SatisfiesScalarQuasilinearPDEOn`, `scalarCharSpeed`,
     `SatisfiesScalarTransportPDEOn`, `satisfiesScalarConservationPDEOn_iff_quasilinear`,
     `satisfiesScalarConservationPDEOn_iff_transport`.
-  - Eq. , Eq. , Definitions 3.2–3.3: `SatisfiesLaxShockEntropy`,
+  - Eq. (3.4), Eq. (3.5), Definitions 3.2–3.3: `SatisfiesLaxShockEntropy`,
     `SatisfiesScalarJumpRelation`, `IsScalarShockAt`,
     `hasDerivAt_scalarIntegral_iff_jumpRelation`.
 
@@ -69,7 +69,7 @@ Phoolan Prasad, *System of Kinematical Conservation Laws (KCL): A Review Article
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff Interval
 open MeasureTheory Set Filter
@@ -341,6 +341,7 @@ section FluidMassConservation
 $[x_\ell, x_r]$ with $x_\ell, x_r \in I_x$ and $x_\ell \le x_r$ and every $t \in I_t$, the time
 derivative of total mass $\int_{x_\ell}^{x_r} \rho(x, t)\,dx$ equals the net mass influx
 $\rho(x_\ell, t) u(x_\ell, t) - \rho(x_r, t) u(x_r, t)$. -/
+@[expose]
 def SatisfiesFluidMassBalanceOn (Ix It : Set ℝ) (ρ u : ℝ → ℝ → ℝ) : Prop :=
   ∀ xℓ ∈ Ix, ∀ xr ∈ Ix, xℓ ≤ xr → ∀ t ∈ It,
     HasDerivAt (fun s ↦ ∫ x in xℓ..xr, ρ x s) (ρ xℓ t * u xℓ t - ρ xr t * u xr t) t
@@ -358,6 +359,7 @@ lemma satisfiesFluidMassBalanceOn_iff {Ix It : Set ℝ} {ρ u : ℝ → ℝ → 
   Iff.rfl
 
 /-- Conservative differential continuity equation $\rho_t + (\rho u)_x = 0$ on $I_x \times I_t$. -/
+@[expose]
 def SatisfiesFluidContinuityPDEOn (Ix It : Set ℝ) (ρ u : ℝ → ℝ → ℝ) : Prop :=
   ∀ x ∈ Ix, ∀ t ∈ It, deriv (fun s ↦ ρ x s) t + deriv (fun y ↦ ρ y t * u y t) x = 0
 
@@ -372,6 +374,7 @@ lemma satisfiesFluidContinuityPDEOn_iff {Ix It : Set ℝ} {ρ u : ℝ → ℝ �
   Iff.rfl
 
 /-- Euler's expanded continuity equation $\rho_t + u \rho_x + \rho u_x = 0$ on $I_x \times I_t$. -/
+@[expose]
 def SatisfiesEulerContinuityOn (Ix It : Set ℝ) (ρ u : ℝ → ℝ → ℝ) : Prop :=
   ∀ x ∈ Ix, ∀ t ∈ It,
     deriv (fun s ↦ ρ x s) t + u x t * deriv (fun y ↦ ρ y t) x +
@@ -507,6 +510,7 @@ section ScalarConservationLaws
 /-- Integral scalar conservation balance: for every interval $[x_\ell, x_r] \subseteq I_x$ with
 $x_\ell \le x_r$ and every $t \in I_t$,
 $\frac{d}{dt} \int_{x_\ell}^{x_r} H(u(x, t))\,dx = F(u(x_\ell, t)) - F(u(x_r, t))$. -/
+@[expose]
 def SatisfiesScalarIntegralBalanceOn (Ix It : Set ℝ) (H F : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   ∀ xℓ ∈ Ix, ∀ xr ∈ Ix, xℓ ≤ xr → ∀ t ∈ It,
     HasDerivAt (fun s ↦ ∫ x in xℓ..xr, H (u x s)) (F (u xℓ t) - F (u xr t)) t
@@ -524,6 +528,7 @@ lemma satisfiesScalarIntegralBalanceOn_iff {Ix It : Set ℝ} {H F : ℝ → ℝ}
   Iff.rfl
 
 /-- Conservative scalar PDE $\partial_t H(u) + \partial_x F(u) = 0$ on $I_x \times I_t$. -/
+@[expose]
 def SatisfiesScalarConservationPDEOn (Ix It : Set ℝ) (H F : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   ∀ x ∈ Ix, ∀ t ∈ It, deriv (fun s ↦ H (u x s)) t + deriv (fun y ↦ F (u y t)) x = 0
 
@@ -538,6 +543,7 @@ lemma satisfiesScalarConservationPDEOn_iff {Ix It : Set ℝ} {H F : ℝ → ℝ}
   Iff.rfl
 
 /-- Quasilinear scalar PDE $\dot{H}(u) u_t + \dot{F}(u) u_x = 0$ on $I_x \times I_t$. -/
+@[expose]
 def SatisfiesScalarQuasilinearPDEOn (Ix It : Set ℝ) (H F : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   ∀ x ∈ Ix, ∀ t ∈ It,
     deriv H (u x t) * deriv (fun s ↦ u x s) t + deriv F (u x t) * deriv (fun y ↦ u y t) x = 0
@@ -558,6 +564,7 @@ lemma satisfiesScalarQuasilinearPDEOn_iff {Ix It : Set ℝ} {H F : ℝ → ℝ} 
 
 /-- Scalar characteristic speed $a(u) = \dot{F}(u) / \dot{H}(u)$ associated with conserved
 quantity $H$ and flux $F$. -/
+@[expose]
 noncomputable def scalarCharSpeed (H F : ℝ → ℝ) (u : ℝ) : ℝ :=
   deriv F u / deriv H u
 
@@ -570,6 +577,7 @@ lemma scalarCharSpeed_apply (H F : ℝ → ℝ) (u : ℝ) :
 
 /-- Characteristic-speed scalar transport PDE $u_t + (\dot{F}(u) / \dot{H}(u)) u_x = 0$ on
 $I_x \times I_t$. -/
+@[expose]
 def SatisfiesScalarTransportPDEOn (Ix It : Set ℝ) (H F : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   ∀ x ∈ Ix, ∀ t ∈ It,
     deriv (fun s ↦ u x s) t + scalarCharSpeed H F (u x t) * deriv (fun y ↦ u y t) x = 0
@@ -652,6 +660,7 @@ theorem satisfiesScalarConservationPDEOn_iff_transport {Ix It : Set ℝ}
 
 /-- Lax scalar shock entropy condition $a(u_r) < S < a(u_\ell)$ across a discontinuity of speed
 $S$ separating left state $u_\ell$ and right state $u_r$. -/
+@[expose]
 def SatisfiesLaxShockEntropy (H F : ℝ → ℝ) (S uℓ ur : ℝ) : Prop :=
   scalarCharSpeed H F ur < S ∧ S < scalarCharSpeed H F uℓ
 
@@ -666,6 +675,7 @@ lemma satisfiesLaxShockEntropy_iff {H F : ℝ → ℝ} {S uℓ ur : ℝ} :
 
 /-- Scalar Rankine–Hugoniot jump relation $S (H(u_\ell) - H(u_r)) = F(u_\ell) - F(u_r)$ across a
 discontinuity of speed $S$ separating left state $u_\ell$ and right state $u_r$. -/
+@[expose]
 def SatisfiesScalarJumpRelation (H F : ℝ → ℝ) (S uℓ ur : ℝ) : Prop :=
   S * (H uℓ - H ur) = F uℓ - F ur
 
@@ -678,6 +688,7 @@ lemma satisfiesScalarJumpRelation_iff {H F : ℝ → ℝ} {S uℓ ur : ℝ} :
 
 /-- Admissible scalar shock discontinuity satisfying both the Rankine–Hugoniot jump relation and
 the Lax entropy inequality. -/
+@[expose]
 def IsScalarShockAt (H F : ℝ → ℝ) (S uℓ ur : ℝ) : Prop :=
   SatisfiesScalarJumpRelation H F S uℓ ur ∧ SatisfiesLaxShockEntropy H F S uℓ ur
 

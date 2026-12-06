@@ -2,12 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Changpeng Yang, Jintao You, Xiaoming Yuan,
-   Pengxiang Zhao, "Network Bandwidth Allocation Problem For Cloud Computing", arXiv:2203.06725,
-   https://arxiv.org/abs/2203.06725. Original paper copyright (c) 2022 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Pengxiang Zhao, "Network Bandwidth Allocation Problem For Cloud Computing", arXiv:2203.06725
+   (v1), https://arxiv.org/abs/2203.06725. Original paper copyright (c) 2022 the author(s),
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2203_06725.CloudScenarios
@@ -50,7 +50,7 @@ Xiaoming Yuan, and Pengxiang Zhao, *Network Bandwidth Allocation Problem For Clo
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -62,7 +62,7 @@ section CdnWitness
 
 /-- Three-layer CDN server digraph on `Fin 4`: root `0 → 1` (central) and `1 → 2`, `1 → 3`
 (edge servers). -/
-def cdnWitnessDigraph : Digraph (Fin 4) where
+@[expose] def cdnWitnessDigraph : Digraph (Fin 4) where
   Adj u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ (v = 2 ∨ v = 3))
 
 @[simp, grind =] theorem cdnWitnessDigraph_adj (u v : Fin 4) :
@@ -118,11 +118,13 @@ theorem cdnWitnessDigraph_roles :
     fun w hw ↦ by fin_cases w <;> simp at hw⟩
 
 /-- Active customers in the 2-slot CDN witness: `{0, 1}` in slot `0`, `{0}` in slot `1`. -/
+@[expose]
 def cdnWitnessCustomers : Fin 2 → Set (Fin 2)
   | 0 => Set.univ
   | 1 => {0}
 
 /-- Customer bandwidth demands for the 2-slot CDN witness. -/
+@[expose]
 def cdnWitnessDemands : Fin 2 → Fin 2 → ℝ
   | 0, 0 => 2
   | 0, 1 => 3
@@ -130,6 +132,7 @@ def cdnWitnessDemands : Fin 2 → Fin 2 → ℝ
   | 1, 1 => 0
 
 /-- Cache-miss probabilities on the 3-layer CDN witness (`Fin 4` servers). -/
+@[expose]
 noncomputable def cdnWitnessMiss : Fin 2 → Fin 4 → ℝ
   | 0, 0 => 1
   | 0, 1 => 1 / 2
@@ -141,10 +144,12 @@ noncomputable def cdnWitnessMiss : Fin 2 → Fin 4 → ℝ
   | 1, 3 => 1 / 4
 
 /-- Server egress capacities (`10` at every server). -/
+@[expose]
 def cdnWitnessCap : Fin 4 → ℝ := fun _ ↦ 10
 
 /-- Binary assignment plan: in slot `0`, customer `0 → edge 2`, customer `1 → edge 3`; in slot `1`,
 customer `0 → edge 2`. -/
+@[expose]
 def cdnWitnessPlan : Fin 2 → Fin 4 → Fin 2 → ℕ
   | 0, 2, 0 => 1
   | 0, 3, 1 => 1
@@ -263,22 +268,28 @@ end CdnWitness
 section LvdnWitness
 
 /-- Servers `{0, 1}` in the 5-node LVDN/RTCN universe `Fin 5`. -/
+@[expose]
 def witnessServers : Set (Fin 5) := {i | i = 0 ∨ i = 1}
 /-- Single active producer `{2}` in the LVDN witness. -/
+@[expose]
 def lvdnWitnessProducers : Fin 2 → Set (Fin 5) := fun _ ↦ {2}
 /-- Active viewers `{3, 4}` for producer `2`. -/
+@[expose]
 def lvdnWitnessViewers : Fin 2 → Fin 5 → Set (Fin 5) :=
   fun _ s ↦ if s = 2 then {j | j = 3 ∨ j = 4} else ∅
 /-- Producer demands (`2` in slot `0`, `1` in slot `1`). -/
+@[expose]
 def lvdnWitnessDemands : Fin 2 → Fin 5 → ℝ
   | 0, 2 => 2
   | 1, 2 => 1
   | _, _ => 0
 /-- Server egress capacity (`5` at both servers). -/
+@[expose]
 def witnessCap : Fin 5 → ℝ := fun _ ↦ 5
 
 /-- Multicast LVDN plan: producer `2` uploads to server `0`, server `0` relays `0 → 1` and delivers
 `0 → 3`, and server `1` delivers `1 → 4`. -/
+@[expose]
 def lvdnWitnessPlan : Fin 2 → Fin 5 → Fin 5 → Fin 5 → ℕ
   | _, 2, 2, 0 => 1
   | _, 2, 0, 1 => 1
@@ -317,6 +328,20 @@ theorem lvdnWitnessPlan_ingress_lt_egress :
   norm_num [lvdnServerIngress_apply, lvdnServerEgress_apply, Fin.sum_univ_five, lvdnWitnessDemands,
     lvdnWitnessPlan]
 
+/-- Non-vacuous witness verifying the role-disjointness and 3-tier arc-architecture hypotheses of
+`exists_twoStageDecomposition_of_isLvdnFeasible` (LVDN Remark 3) on `lvdnWitnessPlan`. -/
+theorem lvdnWitnessPlan_twoStage_witness :
+    (∀ t, Disjoint witnessServers (lvdnWitnessProducers t)) ∧
+      (∀ t s i j, lvdnWitnessPlan t s i j ≠ 0 →
+        (i = s ∧ j ∈ witnessServers) ∨
+        (i ∈ witnessServers ∧ j ∈ witnessServers) ∨
+        (i ∈ witnessServers ∧ j ∈ lvdnWitnessViewers t s)) := by
+  refine ⟨fun _ ↦ Set.disjoint_left.mpr ?_, fun t s i j hne ↦ ?_⟩
+  · rintro _ (rfl | rfl) h <;> simp [lvdnWitnessProducers] at h
+  · fin_cases t <;> fin_cases s <;> fin_cases i <;> fin_cases j <;>
+      simp [lvdnWitnessPlan] at hne <;>
+      simp [witnessServers, lvdnWitnessViewers]
+
 end LvdnWitness
 
 /-! ### 3. Three-Participant `RTCN-BA` Witness on `Fin 5` -/
@@ -324,17 +349,22 @@ end LvdnWitness
 section RtcnWitness
 
 /-- Three active conference participants `{2, 3, 4}` in `Fin 5`. -/
+@[expose]
 def rtcnWitnessParticipants : Fin 2 → Set (Fin 5) := fun _ ↦ {s | s = 2 ∨ s = 3 ∨ s = 4}
 /-- Single 3-participant conference group `{{2, 3, 4}}`. -/
+@[expose]
 def rtcnWitnessGroups : Fin 2 → Set (Set (Fin 5)) := fun _ ↦ {{s | s = 2 ∨ s = 3 ∨ s = 4}}
 /-- Unit bandwidth demand per active conference participant. -/
+@[expose]
 def rtcnWitnessDemands : Fin 2 → Fin 5 → ℝ := fun _ s ↦ if s = 2 ∨ s = 3 ∨ s = 4 then 1 else 0
 /-- Server egress capacities (`6` at both servers). -/
+@[expose]
 def rtcnWitnessCap : Fin 5 → ℝ := fun _ ↦ 6
 
 /-- Symmetric two-server conference routing plan on `{2, 3, 4}`: every participant uploads to
 server `0`, server `0` relays `0 → 1` and delivers `0 → 3` (to peers ≠ 3), and server `1` delivers
 `1 → 2` and `1 → 4` (to distinct peers). -/
+@[expose]
 def rtcnWitnessPlan : Fin 2 → Fin 5 → Fin 5 → Fin 5 → ℕ
   | _, s, i, j =>
     if s = 2 ∨ s = 3 ∨ s = 4 then

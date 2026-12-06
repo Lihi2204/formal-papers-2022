@@ -38,7 +38,9 @@ Communication Network* (`arXiv:2203.14808v1`):
 
 - `Papers.arxiv_2203_14808.correctProbZero`, `Papers.arxiv_2203_14808.correctProbOne`,
   `Papers.arxiv_2203_14808.erasureProbZero`, `Papers.arxiv_2203_14808.erasureProbOne`,
-  `Papers.arxiv_2203_14808.timingProbs_valid`.
+  `Papers.arxiv_2203_14808.tailErasureProbZero`, `Papers.arxiv_2203_14808.tailErasureProbOne`,
+  `Papers.arxiv_2203_14808.timingProbs_valid`,
+  `Papers.arxiv_2203_14808.timingProbs_valid_of_tendsto_one`.
 - `Papers.arxiv_2203_14808.outputProbZero`, `Papers.arxiv_2203_14808.outputProbOne`,
   `Papers.arxiv_2203_14808.outputProbErasure`,
   `Papers.arxiv_2203_14808.outputProb_sum_eq_one`, `Papers.arxiv_2203_14808.outputProb_nonneg`.
@@ -56,12 +58,16 @@ Communication Network* (`arXiv:2203.14808v1`):
   `Papers.arxiv_2203_14808.achievableInfoRate_pureBEC`.
 - `Papers.arxiv_2203_14808.hittingProb_timingProbs_valid`,
   `Papers.arxiv_2203_14808.scaledHittingProb_timingProbs_valid`,
+  `Papers.arxiv_2203_14808.erasureProbZero_scaledHittingProb_eq_tail`,
+  `Papers.arxiv_2203_14808.erasureProbOne_scaledHittingProb_eq_tail`,
+  `Papers.arxiv_2203_14808.erasureProbZero_hittingProb_sub_tail`,
   `Papers.arxiv_2203_14808.exists_intended_timingChannel_witness`.
 
 ## Source correspondence
 
 - Section III, Eqs. (5)–(6) (`correctProbZero`, `correctProbOne`, `erasureProbZero`,
-  `erasureProbOne`, `timingProbs_valid`).
+  `erasureProbOne`, `tailErasureProbZero`, `tailErasureProbOne`, `timingProbs_valid`,
+  `timingProbs_valid_of_tendsto_one`).
 - Section III, Eq. (7) (`achievableInfoRate`, `achievableInfoRate_nonneg`,
   `achievableInfoRate_le_one`, `exists_optimal_bernoulliInput`, `achievableInfoRate_pureBEC`).
 - Section III, Eqs. (8)–(11) (`negMulLog2`, `outputEntropyBase2`, `condOutputEntropyBase2`,
@@ -73,7 +79,7 @@ Communication Network* (`arXiv:2203.14808v1`):
 namespace Papers.arxiv_2203_14808
 
 open scoped BigOperators ENNReal NNReal
-open InformationTheory Real Set
+open InformationTheory Real Set Filter Topology
 
 public section
 
@@ -97,8 +103,9 @@ released at $T_1$ within a channel-use interval of duration $T_u$. -/
 lemma correctProbOne_def (F_h : ℝ → ℝ) (η T_u T₁ : ℝ) :
     correctProbOne F_h η T_u T₁ = F_h (T_u - T₁) - F_h (η - T₁) := rfl
 
-/-- Erasure probability $\epsilon_0 = 1 - F_h(T_u)$ when bit $0$ is released at $T_0 = 0$ and
-fails to arrive within the channel-use duration $T_u$. -/
+/-- Erasure probability $\epsilon_0 = 1 - F_h(T_u)$ (Eq. (6) under unit-mass normalization
+$F_h(\infty) = 1$, matching $1 - p_0 - \epsilon_0$ in Eq. (10)) when bit $0$ is released at
+$T_0 = 0$ and fails to arrive within the channel-use duration $T_u$. -/
 @[expose] def erasureProbZero (F_h : ℝ → ℝ) (T_u : ℝ) : ℝ :=
   1 - F_h T_u
 
@@ -106,14 +113,35 @@ fails to arrive within the channel-use duration $T_u$. -/
 lemma erasureProbZero_def (F_h : ℝ → ℝ) (T_u : ℝ) :
     erasureProbZero F_h T_u = 1 - F_h T_u := rfl
 
-/-- Erasure probability $\epsilon_1 = 1 - F_h(T_u - T_1)$ when bit $1$ is released at $T_1$ and
-fails to arrive before the end of the channel-use interval $T_u$. -/
+/-- Erasure probability $\epsilon_1 = 1 - F_h(T_u - T_1)$ (Eq. (6) under unit-mass normalization
+$F_h(\infty) = 1$, matching $1 - p_1 - \epsilon_1$ in Eq. (9)) when bit $1$ is released at $T_1$
+and fails to arrive before the end of the channel-use interval $T_u$. -/
 @[expose] def erasureProbOne (F_h : ℝ → ℝ) (T_u T₁ : ℝ) : ℝ :=
   1 - F_h (T_u - T₁)
 
 /-- Definitional unfolding of `erasureProbOne`. -/
 lemma erasureProbOne_def (F_h : ℝ → ℝ) (T_u T₁ : ℝ) :
     erasureProbOne F_h T_u T₁ = 1 - F_h (T_u - T₁) := rfl
+
+/-- General tail-mass erasure expression $F_\infty - F_h(T_u)$ (literal Eq. (6)
+$F_h(\infty) - F_h(T_u)$ without assuming $F_\infty = 1$). Coincides with `erasureProbZero` when
+$F_\infty = 1$. -/
+@[expose] def tailErasureProbZero (F_h : ℝ → ℝ) (F_inf T_u : ℝ) : ℝ :=
+  F_inf - F_h T_u
+
+/-- Definitional unfolding of `tailErasureProbZero`. -/
+lemma tailErasureProbZero_def (F_h : ℝ → ℝ) (F_inf T_u : ℝ) :
+    tailErasureProbZero F_h F_inf T_u = F_inf - F_h T_u := rfl
+
+/-- General tail-mass erasure expression $F_\infty - F_h(T_u - T_1)$ (literal Eq. (6)
+$F_h(\infty - T_1) - F_h(T_u - T_1)$ without assuming $F_\infty = 1$). Coincides with
+`erasureProbOne` when $F_\infty = 1$. -/
+@[expose] def tailErasureProbOne (F_h : ℝ → ℝ) (F_inf T_u T₁ : ℝ) : ℝ :=
+  F_inf - F_h (T_u - T₁)
+
+/-- Definitional unfolding of `tailErasureProbOne`. -/
+lemma tailErasureProbOne_def (F_h : ℝ → ℝ) (F_inf T_u T₁ : ℝ) :
+    tailErasureProbOne F_h F_inf T_u T₁ = F_inf - F_h (T_u - T₁) := rfl
 
 /-- When $F_h : \mathbb{R} \to \mathbb{R}$ is monotone on $[0, \infty)$ with $F_h(0) = 0$ and
 values in $[0, 1]$ on $[0, \infty)$, and $0 \le T_1 \le \eta \le T_u$, the timing-modulation
@@ -153,6 +181,28 @@ theorem timingProbs_valid {F_h : ℝ → ℝ} (hmono : MonotoneOn F_h (Ici 0)) (
     rw [correctProbOne_def, erasureProbOne_def]
     linarith [(hbnd (η - T₁) hηT₁_nonneg).1]
   exact ⟨hp₀, hε₀, hq₀, hp₁, hε₁, hq₁⟩
+
+/-- Any cumulative hitting function $F_h : \mathbb{R} \to \mathbb{R}$ that is monotone on
+$[0, \infty)$ with $F_h(0) = 0$ and $\lim_{t \to \infty} F_h(t) = 1$ automatically satisfies
+the unit bounds $F_h(t) \in [0, 1]$ for all $t \ge 0$ and induces valid timing-modulation
+probabilities $(p_0, \epsilon_0)$ and $(p_1, \epsilon_1)$ where `erasureProbZero` and
+`erasureProbOne` equal the true asymptotic tail differences `tailErasureProbZero F_h 1` and
+`tailErasureProbOne F_h 1`. -/
+theorem timingProbs_valid_of_tendsto_one {F_h : ℝ → ℝ} (hmono : MonotoneOn F_h (Ici 0))
+    (h0 : F_h 0 = 0) (hlim : Tendsto F_h atTop (nhds 1)) {η T_u T₁ : ℝ}
+    (hT₁ : 0 ≤ T₁) (hη : T₁ ≤ η) (hTu : η ≤ T_u) :
+    0 ≤ correctProbZero F_h η ∧
+      0 ≤ erasureProbZero F_h T_u ∧
+      correctProbZero F_h η + erasureProbZero F_h T_u ≤ 1 ∧
+      0 ≤ correctProbOne F_h η T_u T₁ ∧
+      0 ≤ erasureProbOne F_h T_u T₁ ∧
+      correctProbOne F_h η T_u T₁ + erasureProbOne F_h T_u T₁ ≤ 1 := by
+  refine timingProbs_valid hmono h0 (fun t ht ↦ ?_) hT₁ hη hTu
+  refine ⟨?_, ?_⟩
+  · rw [← h0]
+    exact hmono (le_refl (0 : ℝ)) ht ht
+  · refine ge_of_tendsto hlim ?_
+    exact (eventually_ge_atTop t).mono fun s hs ↦ hmono ht (ht.trans hs) hs
 
 /-! ### Output symbol probabilities under Bernoulli($\beta$) release -/
 
@@ -572,35 +622,35 @@ theorem achievableInfoRate_pureBEC (ε : ℝ) (hε₀ : 0 ≤ ε) (hε₁ : ε �
 
 /-! ### End-to-end mobile FHTD bridge and positive-rate channel example -/
 
-/-- End-to-end bridge from Section II (`hittingProb` of the averaged mobile FHTD) to Section III:
-for any normal- or super-diffusive mobile channel parameters ($D_{m,r} > 0$, $D_{t,r} > 0$,
-$T_s > 0$, $\alpha \ge 1$, $r_0 \ge 0$, $k \ge 1$) and timing thresholds
-$0 \le T_1 \le \eta \le T_u$,
-the cumulative hitting probability $F_h(t)$ satisfies $0 \le F_h(t) \le 1$ unconditionally via
-`hittingProb_le_one_of_one_le`, so the induced timing-modulation probabilities $(p_0, \epsilon_0)$
-and $(p_1, \epsilon_1)$ satisfy the simplex validity bounds required to construct `timingChannel`
-and `achievableInfoRate`. -/
+/-- End-to-end bridge from Section II (`hittingProb` of the averaged mobile FHTD) to Section III
+for normal diffusion ($\alpha = 1$), where unnormalized `hittingProb` genuinely satisfies
+$F_h(\infty) = 1$ (`tendsto_hittingProb_atTop_normal`). Consequently `erasureProbZero` and
+`erasureProbOne` match the true tail integrals $\int_{T_u}^\infty$ and
+$\int_{T_u - T_1}^\infty$, and the induced timing-modulation probabilities satisfy the simplex
+validity bounds required to construct `timingChannel` and `achievableInfoRate`. (For general
+$\alpha > 0$, see `scaledHittingProb_timingProbs_valid`.) -/
 theorem hittingProb_timingProbs_valid {D_mr D_tr T_s α r₀ η T_u T₁ : ℝ} {k : ℕ}
-    (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα1 : 1 ≤ α)
+    (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα : α = 1)
     (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k)
     (hT₁ : 0 ≤ T₁) (hT₁η : T₁ ≤ η) (hηTu : η ≤ T_u) :
     let F_h := hittingProb D_mr D_tr T_s α r₀ k
     0 ≤ correctProbZero F_h η ∧ 0 ≤ erasureProbZero F_h T_u ∧
       correctProbZero F_h η + erasureProbZero F_h T_u ≤ 1 ∧
       0 ≤ correctProbOne F_h η T_u T₁ ∧ 0 ≤ erasureProbOne F_h T_u T₁ ∧
-      correctProbOne F_h η T_u T₁ + erasureProbOne F_h T_u T₁ ≤ 1 :=
-  timingProbs_valid
-    (monotoneOn_hittingProb hDmr.le hDtr hTs (zero_lt_one.trans_le hα1) hr₀ hk)
-    (hittingProb_zero D_mr D_tr T_s α r₀ k)
-    (fun _ ht ↦ ⟨hittingProb_nonneg hDmr.le hDtr.le hTs.le hr₀ ht,
-      hittingProb_le_one_of_one_le hDmr hDtr hTs hα1 hr₀ hk ht⟩)
+      correctProbOne F_h η T_u T₁ + erasureProbOne F_h T_u T₁ ≤ 1 := by
+  subst hα
+  exact timingProbs_valid_of_tendsto_one
+    (monotoneOn_hittingProb hDmr.le hDtr hTs zero_lt_one hr₀ hk)
+    (hittingProb_zero D_mr D_tr T_s 1 r₀ k)
+    (tendsto_hittingProb_atTop_normal hDmr hDtr hTs hr₀ hk)
     hT₁ hT₁η hηTu
 
-/-- Across all anomalous-diffusion exponents $\alpha > 0$ (including sub-diffusion $0 < \alpha < 1$,
-where unnormalized `staticFHTD` in Eq. (1) integrates to $1 / \alpha$), normalizing the
-cumulative hitting probability by $\alpha$ yields $t \mapsto \alpha\, F_h(t) \in [0, 1]$ via
-`hittingProb_le_inv_alpha`, so the resulting timing-modulation probabilities satisfy the simplex
-validity bounds for every $\alpha > 0$. -/
+/-- Across all anomalous-diffusion exponents $\alpha > 0$ (including sub-diffusion $0 < \alpha < 1$
+and super-diffusion $\alpha > 1$, where unnormalized `hittingProb` has total mass $1 / \alpha$),
+normalizing the cumulative hitting probability by $\alpha$ yields $F_h^{\mathrm{norm}}(t) =
+\alpha\, F_h(t)$ with $\lim_{t \to \infty} F_h^{\mathrm{norm}}(t) = 1$
+(`tendsto_scaledHittingProb_atTop`), so the resulting timing-modulation probabilities satisfy the
+simplex validity bounds for every $\alpha > 0$. -/
 theorem scaledHittingProb_timingProbs_valid {D_mr D_tr T_s α r₀ η T_u T₁ : ℝ} {k : ℕ}
     (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα : 0 < α)
     (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k)
@@ -610,16 +660,47 @@ theorem scaledHittingProb_timingProbs_valid {D_mr D_tr T_s α r₀ η T_u T₁ :
       correctProbZero F_h η + erasureProbZero F_h T_u ≤ 1 ∧
       0 ≤ correctProbOne F_h η T_u T₁ ∧ 0 ≤ erasureProbOne F_h T_u T₁ ∧
       correctProbOne F_h η T_u T₁ + erasureProbOne F_h T_u T₁ ≤ 1 :=
-  timingProbs_valid
+  timingProbs_valid_of_tendsto_one
     (fun _ ht₁ _ ht₂ hle ↦ mul_le_mul_of_nonneg_left
       (monotoneOn_hittingProb hDmr.le hDtr hTs hα hr₀ hk ht₁ ht₂ hle) hα.le)
     (by rw [hittingProb_zero, mul_zero])
-    (fun _ ht ↦ ⟨mul_nonneg hα.le (hittingProb_nonneg hDmr.le hDtr.le hTs.le hr₀ ht),
-      calc α * hittingProb D_mr D_tr T_s α r₀ k _
-          ≤ α * (1 / α) := mul_le_mul_of_nonneg_left
-            (hittingProb_le_inv_alpha hDmr hDtr hTs hα hr₀ hk ht) hα.le
-        _ = 1 := mul_one_div_cancel hα.ne'⟩)
+    (tendsto_scaledHittingProb_atTop hDmr hDtr hTs hα hr₀ hk)
     hT₁ hT₁η hηTu
+
+/-- For the $\alpha$-normalized cumulative hitting probability $t \mapsto \alpha F_h(t)$,
+`erasureProbZero` equals the exact tail integral of $\alpha\, \overline{f_{T_h}(t_h; k)}$ over
+$(T_u, \infty)$ for every $\alpha > 0$. -/
+theorem erasureProbZero_scaledHittingProb_eq_tail {D_mr D_tr T_s α r₀ T_u : ℝ} {k : ℕ}
+    (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα : 0 < α)
+    (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k) (hTu : 0 ≤ T_u) :
+    erasureProbZero (fun t ↦ α * hittingProb D_mr D_tr T_s α r₀ k t) T_u =
+      ∫ t_h in Ioi T_u, α * avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k := by
+  rw [erasureProbZero_def, MeasureTheory.integral_const_mul,
+    integral_Ioi_tail_avgFHTDClosedForm hDmr hDtr hTs hα hr₀ hk hTu, mul_sub,
+    mul_one_div_cancel hα.ne']
+
+/-- For the $\alpha$-normalized cumulative hitting probability $t \mapsto \alpha F_h(t)$,
+`erasureProbOne` equals the exact tail integral of $\alpha\, \overline{f_{T_h}(t_h; k)}$ over
+$(T_u - T_1, \infty)$ for every $\alpha > 0$ when $T_1 \le T_u$. -/
+theorem erasureProbOne_scaledHittingProb_eq_tail {D_mr D_tr T_s α r₀ T_u T₁ : ℝ} {k : ℕ}
+    (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα : 0 < α)
+    (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k) (hT₁Tu : T₁ ≤ T_u) :
+    erasureProbOne (fun t ↦ α * hittingProb D_mr D_tr T_s α r₀ k t) T_u T₁ =
+      ∫ t_h in Ioi (T_u - T₁), α * avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k := by
+  rw [erasureProbOne_def, MeasureTheory.integral_const_mul,
+    integral_Ioi_tail_avgFHTDClosedForm hDmr hDtr hTs hα hr₀ hk (sub_nonneg.mpr hT₁Tu), mul_sub,
+    mul_one_div_cancel hα.ne']
+
+/-- For unnormalized `hittingProb` (which has total mass $1 / \alpha$), `tailErasureProbZero`
+evaluated at $F_\infty = 1 / \alpha$ equals the tail integral over $(T_u, \infty)$, whereas
+`erasureProbZero` ($1 - F_h(T_u)$) differs from this tail integral by $1 - 1 / \alpha$. -/
+theorem erasureProbZero_hittingProb_sub_tail {D_mr D_tr T_s α r₀ T_u : ℝ} {k : ℕ}
+    (hDmr : 0 < D_mr) (hDtr : 0 < D_tr) (hTs : 0 < T_s) (hα : 0 < α)
+    (hr₀ : 0 ≤ r₀) (hk : 1 ≤ k) (hTu : 0 ≤ T_u) :
+    erasureProbZero (hittingProb D_mr D_tr T_s α r₀ k) T_u -
+      (∫ t_h in Ioi T_u, avgFHTDClosedForm D_mr D_tr T_s α r₀ t_h k) = 1 - 1 / α := by
+  rw [erasureProbZero_def, integral_Ioi_tail_avgFHTDClosedForm hDmr hDtr hTs hα hr₀ hk hTu]
+  ring
 
 /-- Explicit positive-rate example for the timing-modulated mobile molecular channel:
 with crossover and erasure probabilities ($p_0 = p_1 = 3/4$, $\epsilon_0 = \epsilon_1 = 1/8$,

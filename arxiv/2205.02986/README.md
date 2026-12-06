@@ -1,9 +1,9 @@
-# Formalization of `arXiv:2205.02986`
+# Formalization of `arXiv:2205.02986v2`
 
 ## Formalization Notes
 
 This file records minor mathematical discrepancies identified in the compiled LaTeX source
-`CovariateShift.tex` (`arXiv:2205.02986`, *Optimally tackling
+`CovariateShift.tex` (`arXiv:2205.02986v2`, *Optimally tackling
 covariate shift in RKHS-based nonparametric regression* by Cong Ma, Reese Pathak, and Martin J.
 Wainwright). Each entry below is repairable: we formally prove a counterexample to the literal
 statement under standard Lean axioms and formalize the amended theorem together with all
@@ -11,7 +11,8 @@ downstream results.
 
 ### 1. Missing eigenvalue cap $\mu_0$ in the minimax lower bound (Theorem 2)
 
-- **Location**: Theorem 2, eq. (14) (`CovariateShift.tex:1022-1035`).
+- **Location**: Theorem 2, eq. (14) (`CovariateShift.tex:1022-1035`) and its finite-rank and
+  polynomial-decay corollaries (`CovariateShift.tex:1053-1070`).
 - **Issue**: The display states
   $\inf_{\widehat{f}} \sup_{f^\star \in \mathbb{B}_{\mathcal{H}}(1)} \mathbb{E}[\|\widehat{f} - f^\star\|_Q^2] \ge c \inf_{\delta > 0}\{\delta^2 + \sigma^2 B d(\delta) / n\}$
   without capping the right-hand side by the leading eigenvalue $\mu_0$. Because every
@@ -27,7 +28,10 @@ downstream results.
   (`Papers.arxiv_2205_02986.minimaxRisk_lower_bound`,
   `Papers.arxiv_2205_02986.minimax_lower_bound`,
   `Papers.arxiv_2205_02986.minimax_lower_bound_regular`, and
-  `Papers.arxiv_2205_02986.minimax_lower_bound_integral`).
+  `Papers.arxiv_2205_02986.minimax_lower_bound_integral`), and add the matching high-SNR guards
+  $\sigma^2 B D / n \le \mu_{D-1}$ in `Papers.arxiv_2205_02986.minimax_lower_bound_finiteRank` and
+  $(\sigma^2 B / n)^{2\alpha/(2\alpha+1)} \le c_1$ in
+  `Papers.arxiv_2205_02986.minimax_lower_bound_polyDecay`.
 
 ### 2. Missing upper bound $r^2 \le \mu_0$ in the localized-ellipse packing lemma (Lemma 3, Appendix A)
 
@@ -112,7 +116,7 @@ downstream results.
 - **Title**: *Optimally tackling covariate shift in RKHS-based nonparametric regression*
 - **Author(s)**: Cong Ma, Reese Pathak, Martin J. Wainwright
 - **Copyright**: Copyright © 2023 Cong Ma, Reese Pathak, Martin J. Wainwright (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2205.02986 (`arXiv:2205.02986`); DOI: https://doi.org/10.1214/23-aos2268; The Annals of Statistics
+- **Source**: https://arxiv.org/abs/2205.02986 (`arXiv:2205.02986v2`); DOI: https://doi.org/10.1214/23-aos2268; The Annals of Statistics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -122,7 +126,7 @@ downstream results.
 This directory formalizes every theorem, corollary, and lemma of Cong Ma, Reese Pathak, and
 Martin J. Wainwright, *Optimally tackling covariate shift in RKHS-based nonparametric regression*
 (`CovariateShift.tex`, compiled lines 1–3843) inside
-`namespace Papers.arxiv_2205_02986`, exported via `Papers/arxiv_2205_02986.lean`.
+`namespace Papers.arxiv_2205_02986` across the modules in `Papers/arxiv_2205_02986/`.
 
 Six minor source discrepancies were identified during formalization (missing eigenvalue cap $\mu_0$
 in the minimax lower bound and its packing lemma, missing $n \ge 2$ boundary in the bounded-LR
@@ -187,10 +191,16 @@ the underlying mathematical inequalities and separation lemmas are formalized in
   conjugation, and trace bounds for self-adjoint operators on Hilbert spaces.
 - `PaperLib.Analysis.PositiveDefinite.WeightedKernelRidge`: Weighted empirical covariance
   operators, weighted KRR normal equations, and regular Mercer eigenvalue complexity API.
-- `PaperLib.Probability.Concentration.MatrixBernstein.Operator`: Dimension-free self-adjoint
-  operator Bernstein inequality on separable Hilbert spaces (Minsker).
-- `PaperLib.Probability.Concentration.SubgaussianQuadraticForm`: Hanson–Wright / sub-Gaussian
-  quadratic form concentration.
+- `PaperLib.InformationTheory.Coding.SpherePacking`, `PaperLib.InformationTheory.KullbackLeibler.DivergenceBounds`,
+  `PaperLib.InformationTheory.KullbackLeibler.Gaussian`, and
+  `PaperLib.Statistics.HighDimensional.MinimaxRisk`: Packing, KL divergence, and Le Cam / Fano
+  minimax risk lower bounds.
+- `PaperLib.Probability.Concentration.MatrixBernstein.Operator`,
+  `PaperLib.Probability.Concentration.SubgaussianQuadraticForm`,
+  `PaperLib.Probability.Concentration.HansonWright.Basic`,
+  `PaperLib.Probability.Concentration.Bennett`, `PaperLib.Probability.Concentration.SubGamma`, and
+  `PaperLib.Probability.EmpiricalProcess.Bousquet`: Operator Bernstein (Minsker), Hanson–Wright,
+  Bennett, sub-gamma, and Klein–Rio / Bousquet empirical-process concentration inequalities.
 
 ## Theorem Correspondence
 

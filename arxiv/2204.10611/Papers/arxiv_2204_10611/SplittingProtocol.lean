@@ -74,6 +74,7 @@ open scoped ENNReal
 
 /-- Scale-independent prior distribution `T = 2^N + A` on `[1, 2^h - 1]` (`main.tex:871`), where
 `N` is uniform on `{0, …, h - 1}` and `A | N` is uniform on `{0, …, 2^N - 1}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def priorPMF (h : ℕ) (_hh : 0 < h) : PMF ℕ :=
   (uniformUpTo (h - 1)).bind fun n ↦
     (uniformUpTo (2 ^ n - 1)).map fun a ↦ 2 ^ n + a
@@ -249,6 +250,7 @@ theorem prior_cond_ge_pow {h j t : ℕ} (hh : 0 < h) (hj : j < h) :
 /-! ### Section 5.2: Splitting Protocol Parameters and Piece Construction -/
 
 /-- Maximum piece exponent `m = h + 1 - log₂ k = h + 1 - r` (`main.tex:875`). -/
+@[nolint defsWithUnderscore]
 def maxExp (r h : ℕ) : ℕ :=
   h + 1 - r
 
@@ -274,12 +276,14 @@ theorem maxExp_add_r {r h : ℕ} (hr : 1 ≤ r) (hh : 1 ≤ h)
 
 /-- Number of fixed pieces of maximum size `2^m`: `0` in Case 1 (`t < 2^(m+1)`), and
 `d = ⌊t / 2^m⌋ - 1` in Case 2 (`t ≥ 2^(m+1)`) (`main.tex:890-891`). -/
+@[nolint defsWithUnderscore]
 def splitFixed (r h t : ℕ) : ℕ :=
   let m := maxExp r h
   if t < 2 ^ (m + 1) then 0 else t / 2 ^ m - 1
 
 /-- Bit-window parameter `c` for the random split: `min(⌊log₂ t⌋, k/2 - 1)` in Case 1 and
 `⌊(k - d) / 2⌋` in Case 2 (`main.tex:880,890`). -/
+@[nolint defsWithUnderscore]
 def splitWindow (r h t : ℕ) : ℕ :=
   let m := maxExp r h
   if t < 2 ^ (m + 1) then min (Nat.log 2 t) (2 ^ (r - 1) - 1)
@@ -287,6 +291,7 @@ def splitWindow (r h t : ℕ) : ℕ :=
 
 /-- Scaling exponent `s` such that `e = 2^s`: `max(0, ⌊log₂ t⌋ + 1 - k/2)` in Case 1 and
 `m - c` in Case 2 (`main.tex:880,890`). -/
+@[nolint defsWithUnderscore]
 def splitShift (r h t : ℕ) : ℕ :=
   let m := maxExp r h
   if t < 2 ^ (m + 1) then (Nat.log 2 t + 1) - 2 ^ (r - 1)
@@ -294,6 +299,7 @@ def splitShift (r h t : ℕ) : ℕ :=
 
 /-- Upper bound `M` for the uniform choice `i ~ Unif({0, …, M})`: `⌊t / e⌋` in Case 1 and
 `⌊t / e⌋ - d * 2^c` in Case 2 (`main.tex:881,893`). -/
+@[nolint defsWithUnderscore]
 def splitBound (r h t : ℕ) : ℕ :=
   let m := maxExp r h
   let s := splitShift r h t
@@ -454,6 +460,7 @@ theorem splitBound_mem_dyadic {r h t : ℕ} (hr : 1 ≤ r) (hh : 1 ≤ h)
     omega
 
 /-- Concrete list of powers of two `2^(shift + b)` for each set bit `b < width` of `x`. -/
+@[nolint defsWithUnderscore]
 def binaryPowersList (shift width x : ℕ) : List ℕ :=
   ((List.range width).filter (fun b ↦ x.testBit b)).map (fun b ↦ 2 ^ (shift + b))
 
@@ -535,6 +542,7 @@ theorem binaryPowersList_count_two_pow (shift width x e : ℕ) :
     exact hb
 
 /-- Nonzero pieces produced by the splitting protocol (`main.tex:879-895`) for `(r, h, t, i)`. -/
+@[nolint defsWithUnderscore]
 def splitNonzeroPieces (r h t i : ℕ) : List ℕ :=
   let m := maxExp r h
   let s := splitShift r h t
@@ -581,6 +589,7 @@ theorem splitNonzeroPieces_length_le {r h t i : ℕ} (hr : 1 ≤ r) (hh : 1 ≤ 
     omega
 
 /-- Full length-`k` piece list produced by the splitting protocol (zero-padded to `k = 2^r`). -/
+@[nolint defsWithUnderscore]
 def splitPiecesList (r h t i : ℕ) : List ℕ :=
   let nz := splitNonzeroPieces r h t i
   nz ++ List.replicate (2 ^ r - nz.length) 0
@@ -596,6 +605,7 @@ theorem splitPiecesList_length {r h t i : ℕ} (hr : 1 ≤ r) (hh : 1 ≤ h)
   omega
 
 /-- Concrete assignment of the `k = 2^r` pieces to vaults `Fin (2^r)`. -/
+@[nolint defsWithUnderscore]
 def splitPieces (r h t i : ℕ) (u : Fin (2 ^ r)) : ℕ :=
   (splitPiecesList r h t i).getD u.val 0
 
@@ -692,6 +702,7 @@ theorem splitPieces_sum {r h t i : ℕ} (hr : 1 ≤ r) (hh : 1 ≤ h)
 
 /-- Piece value indexed by `j ∈ {0, 1, …, m + 1}` (`main.tex:901`):
 `pieceValue 0 = 0`, and `pieceValue j = 2^(j - 1)` for `j ≥ 1`. -/
+@[nolint defsWithUnderscore]
 def pieceValue (j : ℕ) : ℕ :=
   if j = 0 then 0 else 2 ^ (j - 1)
 
@@ -707,6 +718,7 @@ theorem pieceValue_pos {j : ℕ} (hj : 1 ≤ j) : pieceValue j = 2 ^ (j - 1) := 
 
 /-- Number of vaults receiving piece value `pieceValue j` for a given `(r, h, t, i)`
 (random variable `X_j`, `main.tex:901`). -/
+@[nolint defsWithUnderscore]
 def pieceCount (r h t i j : ℕ) : ℕ :=
   ((Finset.univ : Finset (Fin (2 ^ r))).filter
     (fun u ↦ splitPieces r h t i u = pieceValue j)).card
@@ -833,11 +845,13 @@ theorem pieceCount_zero_eq {r h t i : ℕ} (hr : 1 ≤ r) (hh : 1 ≤ h)
 
 /-- Distribution of the piece size `V` observed by a uniformly chosen vault given `T = t`
 (`main.tex:901`). -/
+@[nolint defsWithUnderscore]
 noncomputable def vaultPiecePMF (r h t : ℕ) : PMF ℕ :=
   (uniformUpTo (splitBound r h t)).bind fun i ↦
     (uniformOfFintype (Fin (2 ^ r))).map fun u ↦ splitPieces r h t i u
 
 /-- Conditional expectation `E[X_j | T = t]` (`main.tex:901`). -/
+@[nolint defsWithUnderscore]
 noncomputable def condExpX (r h t j : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (splitBound r h t + 1),
     (uniformUpTo (splitBound r h t) i).toReal * (pieceCount r h t i j : ℝ)

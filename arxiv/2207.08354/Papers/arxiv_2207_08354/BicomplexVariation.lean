@@ -19,7 +19,7 @@ public import Papers.arxiv_2207_08354.ComplexStieltjes
 
 This module formalizes hyperbolic-valued polygonal variation `v(Γ; P)`, total $\mathbb{D}$-variation
 `V(Γ)`, refinement monotonicity, sublinearity, and idempotent decomposition of
-$\mathbb{D}$-bounded variation from Section 3 (Definition 14, Propositions 1–2) of Chinmay Ghosh and
+$\mathbb{D}$-bounded variation from Section 3 (Definition 13, Propositions 1–2) of Chinmay Ghosh and
 Soumen Mondal, *Integration of Bicomplex Valued Function along Hyperbolic Curve*
 (`arXiv:2207.08354v1`), under standard Lean axioms.
 
@@ -38,7 +38,7 @@ Soumen Mondal, *Integration of Bicomplex Valued Function along Hyperbolic Curve*
 
 ## Source correspondence
 
-* Section 3, Definition 14 (`arXiv:2207.08354v1`, p. 6): `dPartVar`, `IsDBoundedVariation`,
+* Section 3, Definition 13 (`arXiv:2207.08354v1`, p. 6): `dPartVar`, `IsDBoundedVariation`,
   `dTotalVariation`.
 * Section 3, Proposition 1 (`arXiv:2207.08354v1`, pp. 6–8): `dPartVar_mono`,
   `isDBoundedVariation_add_smul`, `dTotalVariation_add_smul_le`.
@@ -50,7 +50,7 @@ Soumen Mondal, *Integration of Bicomplex Valued Function along Hyperbolic Curve*
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,7 +78,8 @@ namespace DPartition
 variable {α β : Hyperbolic}
 
 /-- First idempotent coordinate projection of a hyperbolic partition `P : DPartition α β`. -/
-def coordPartition₁ (P : DPartition α β) : RealPartition (hypCoord₁ α) (hypCoord₁ β) where
+@[expose] def coordPartition₁ (P : DPartition α β) :
+    RealPartition (hypCoord₁ α) (hypCoord₁ β) where
   n := P.n
   hn := P.hn
   pts i := hypCoord₁ (P.pts i)
@@ -94,7 +95,8 @@ theorem coordPartition₁_pts (P : DPartition α β) (i : Fin (P.n + 1)) :
     P.coordPartition₁.pts i = hypCoord₁ (P.pts i) := rfl
 
 /-- Second idempotent coordinate projection of a hyperbolic partition `P : DPartition α β`. -/
-def coordPartition₂ (P : DPartition α β) : RealPartition (hypCoord₂ α) (hypCoord₂ β) where
+@[expose] def coordPartition₂ (P : DPartition α β) :
+    RealPartition (hypCoord₂ α) (hypCoord₂ β) where
   n := P.n
   hn := P.hn
   pts i := hypCoord₂ (P.pts i)
@@ -110,7 +112,7 @@ theorem coordPartition₂_pts (P : DPartition α β) (i : Fin (P.n + 1)) :
     P.coordPartition₂.pts i = hypCoord₂ (P.pts i) := rfl
 
 /-- Pair two real partitions of equal subinterval count into a hyperbolic partition. -/
-def ofRealPartitions (P₁ : RealPartition (hypCoord₁ α) (hypCoord₁ β))
+@[expose] def ofRealPartitions (P₁ : RealPartition (hypCoord₁ α) (hypCoord₁ β))
     (P₂ : RealPartition (hypCoord₂ α) (hypCoord₂ β)) (hn : P₁.n = P₂.n) :
     DPartition α β where
   n := P₁.n
@@ -251,7 +253,8 @@ theorem embedIdx_last {P Q : DPartition α β} (h : P.support ⊆ Q.support) :
 end DPartition
 
 /-- Hyperbolic polygonal variation `v(Γ; P) = ∑ k, |Γ(ζ_{k+1}) - Γ(ζ_k)|_𝔻`. -/
-def dPartVar (Γ : Hyperbolic → Bicomplex) {α β : Hyperbolic} (P : DPartition α β) : Hyperbolic :=
+@[expose] def dPartVar (Γ : Hyperbolic → Bicomplex) {α β : Hyperbolic}
+    (P : DPartition α β) : Hyperbolic :=
   ∑ k : Fin P.n, dModulus (Γ (P.pts k.succ) - Γ (P.pts k.castSucc))
 
 /-- Unfolding formula for `dPartVar`. -/
@@ -298,11 +301,11 @@ theorem dPartVar_ofRealPartitions (γ₁ γ₂ : ℝ → ℂ) {α β : Hyperboli
 
 /-- Predicate asserting that `Γ : Hyperbolic → Bicomplex` is of `𝔻`-bounded variation on
 `[α, β]_𝔻`. -/
-def IsDBoundedVariation (Γ : Hyperbolic → Bicomplex) (α β : Hyperbolic) : Prop :=
+@[expose] def IsDBoundedVariation (Γ : Hyperbolic → Bicomplex) (α β : Hyperbolic) : Prop :=
   ∃ M ∈ dNonneg, ∀ P : DPartition α β, dPartVar Γ P ≤ M
 
 /-- Total `𝔻`-variation `V(Γ) = sup_𝔻 {v(Γ; P) | P}` of `Γ` on `[α, β]_𝔻`. -/
-def dTotalVariation (Γ : Hyperbolic → Bicomplex) (α β : Hyperbolic) : Hyperbolic :=
+@[expose] def dTotalVariation (Γ : Hyperbolic → Bicomplex) (α β : Hyperbolic) : Hyperbolic :=
   dSup (Set.range (dPartVar Γ : DPartition α β → Hyperbolic))
 
 /-- Unfolding formula for `dTotalVariation`. -/
@@ -317,17 +320,13 @@ theorem dPartVar_le_dTotalVariation {Γ : Hyperbolic → Bicomplex} {α β : Hyp
   rcases hΓ with ⟨M, _, hM⟩
   refine le_dSup ⟨hypCoord₁ M, ?_⟩ ⟨hypCoord₂ M, ?_⟩ (Set.mem_range_self P)
   · intro x hx
-    obtain ⟨y, Q, hQ⟩ := hx
-    have h1 := ((le_iff_hypCoord _ _).mp (hM Q)).1
-    simp only [hQ, hypCoord₁_add, hypCoord₁_smul, hypCoord₁_dE₁, hypCoord₁_dE₂, mul_one, mul_zero,
-      add_zero] at h1
-    exact h1
+    rw [hypSetProj₁_eq_image] at hx
+    rcases hx with ⟨_, ⟨Q, rfl⟩, rfl⟩
+    exact ((le_iff_hypCoord _ _).mp (hM Q)).1
   · intro x hx
-    obtain ⟨y, Q, hQ⟩ := hx
-    have h2 := ((le_iff_hypCoord _ _).mp (hM Q)).2
-    simp only [hQ, hypCoord₂_add, hypCoord₂_smul, hypCoord₂_dE₁, hypCoord₂_dE₂, mul_zero, mul_one,
-      zero_add] at h2
-    exact h2
+    rw [hypSetProj₂_eq_image] at hx
+    rcases hx with ⟨_, ⟨Q, rfl⟩, rfl⟩
+    exact ((le_iff_hypCoord _ _).mp (hM Q)).2
 
 /-- `dTotalVariation Γ α β ≤ M` whenever `M` bounds `dPartVar Γ P` for all partitions `P`. -/
 theorem dTotalVariation_le {Γ : Hyperbolic → Bicomplex} {α β M : Hyperbolic}
@@ -541,6 +540,9 @@ theorem dTotalVariation_eq_components (γ₁ γ₂ : ℝ → ℂ) {α β : Hyper
       simp only [hypCoord₂_add, hypCoord₂_smul, hypCoord₂_dE₁, mul_zero, hypCoord₂_dE₂, mul_one,
         zero_add] at hle
       exact (realPartVar_mono hP₂'sub).trans hle
+
+attribute [nolint defsWithUnderscore] DPartition.coordPartition₁ DPartition.coordPartition₂
+  DPartition.ofRealPartitions DPartition.embedIdx dPartVar IsDBoundedVariation dTotalVariation
 
 end Papers.arxiv_2207_08354
 

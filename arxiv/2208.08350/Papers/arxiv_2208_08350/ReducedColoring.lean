@@ -45,8 +45,8 @@ of cycles* (`arXiv:2208.08350v1`):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2208.08350v1`, lines 536–585):
-  - Lemma 4.6 (, lines 536–558): `lemma_reducedColoring_bipartite_of_cliqueFree`.
-  - Lemma 4.7 (, lines 560–585): `lemma_reducedColoring_bipartite_of_no_matching`.
+  - Lemma 4.6 (lines 536–558): `lemma_reducedColoring_bipartite_of_cliqueFree`.
+  - Lemma 4.7 (lines 560–585): `lemma_reducedColoring_bipartite_of_no_matching`.
 
 ## Formalization Notes
 
@@ -657,7 +657,7 @@ private lemma exists_comp_from_highDeg_seed {W : Type*} [Fintype W] [DecidableEq
     linarith
   exact ⟨c, hc_ne, hc_ge⟩
 
-/-- **Lemma 4.6** (, `main.tex` lines 536–558): if `0 < ε ≤ 10⁻¹ ^ 5`,
+/-- **Lemma 4.6** (`main.tex` lines 536–558): if `0 < ε ≤ 10⁻¹ ^ 5`,
 `1 / √ε ≤ Fintype.card W`, `K` is `ε`-almost-complete on `W`, every `K`-edge lies in `R` or `B`,
 `R` does not have property `M_{(1 / 2 + 13 * ε) * Fintype.card W}`, and `B` is triangle-free,
 then `B` contains an induced bipartite subgraph on disjoint sets `(W₁, W₂)` of sizes at least
@@ -1347,7 +1347,7 @@ private lemma reducedColoring_case_large_nonbipartite {W : Type*} [Fintype W] [D
       R.maxMatchedOn C₁) hP₁₂_ne hP₁_cases hP₂_cases
     linarith
 
-/-- **Lemma 4.7** (, `main.tex` lines 560–585): for every `0 < ε ≤ 10⁻¹ ^ 5` there
+/-- **Lemma 4.7** (`main.tex` lines 560–585): for every `0 < ε ≤ 10⁻¹ ^ 5` there
 exists `s₀ : ℕ` such that for any `ε`-almost-complete graph `K` on `s ≥ s₀` vertices whose edges
 are covered by `R` and `B`, if neither `R` nor `B` has property
 `M_{(1 / 2 + 13 * ε) * s}`, then either `R` or `B` contains an induced bipartite subgraph on

@@ -25,8 +25,7 @@ in Section 4 (`main.tex:516–517`) is formalized (`colexBWT_sapIntervals_sorted
 
 ## Module Structure
 
-All declarations live in `namespace Papers.arxiv_2212_01156` and are re-exported by
-`Papers/arxiv_2212_01156.lean`:
+All declarations live in `namespace Papers.arxiv_2212_01156` across six concrete modules:
 
 - **`Papers/arxiv_2212_01156/Defs.lean`**: Parikh vectors (`parikhVec`), equal-letter run counts
   (`numRuns`), lexicographic and colexicographic orders (`listLexLe`, `colexLt`, `colexLe`),
@@ -45,16 +44,24 @@ All declarations live in `namespace Papers.arxiv_2212_01156` and are re-exported
   `optBWT`, `optBWTFromReducedSap`), universal optimality (`optBWT_optimal`), permutation
   realizability (`optBWT_realizable`), and equivalence of using `sapArray` vs. `reducedSapArray`
   (`optBWT_of_reducedSap_eq_optBWT`).
-- **`Papers/arxiv_2212_01156/SAPConstruction.lean`**: SAIS SAP-propagation and bucket induction
-  (`prevPos`, `induceStep`, `sais_sap_propagation`, `sais_sap_interval_length`,
-  `sais_sap_nontrivial_iff`, `sais_global_induce_bucket`) and BCR right-to-left incremental
-  construction (`maxStringLen`, `bcrSortedSuffixes`, `bcrSlice`, `bcrBWT`, `bcrSAP`,
-  `bcrReducedSAP`, `bcrSlice_length_le`, `bcr_base_zero_bwt`, `bcr_base_zero_sap`,
-  `bcr_group_stabilizes`, `bcr_slice_groups_exact`, `bcr_complete_bwt`, `bcr_complete_sap`,
+- **`Papers/arxiv_2212_01156/BCR.lean`**: Operational right-to-left BCR incremental construction
+  (`BCRInsertItem`, `BCRState`, `bcrInit`, `bcrBuildItems`, `bcrStep`, `bcrRun`, `bcrBWT`, `bcrSAP`,
+  `bcrReducedSAP`), slice size bound (`bcrSlice_length_le`), base step (`bcr_base_zero_bwt_eq_map`,
+  `bcr_base_zero_sap`), SAP-interval stabilization (`bcr_group_stabilizes`,
+  `bcr_sapInterval_stabilizes`, `bcr_interesting_stabilizes`, `bcr_slice_groups_exact`), and
+  completion (`bcr_complete_suffixes`).
+- **`Papers/arxiv_2212_01156/SAPConstruction.lean`**: SAIS L/S-type suffix classification and
+  bucket-order invariants (`isSType`, `isLType`, `isSType_iff_lt_next`, `isLType_iff_next_lt`,
+  `lType_lt_sType_same_head`), SAIS SAP-propagation and bucket induction (`prevPos`, `induceStep`,
+  `sais_sap_propagation`, `sais_sap_interval_length`, `sais_sap_nontrivial_iff`,
+  `sais_global_induce_bucket`), and end-to-end invariant/correctness proofs for the operational BCR
+  state machine (`bcrBWT_eq_spec`, `bcrSAP_eq_spec`, `bcrReducedSAP_eq_spec`, `bcr_base_zero_bwt`,
+  `bcrSapIntervals_eq_map`, `bcr_complete_bwt`, `bcr_complete_sap`, `bcr_complete_sapIntervals`,
   `bcr_complete_reducedSap`).
 - **`Papers/arxiv_2212_01156/Examples.lean`**: Concrete DNA (`A < C < G < T`) verifications of
   Section 2 (`CAAACCCTTTTG`), Figure 1 (`{TCGA, GGAA, TCCT, TTCT, GCCT}`), Table 1
-  (`{TGA, CACAA, AGAGT, TAA, CGAGT, CCA, TA}`), and SAIS/BCR ground witnesses.
+  (`{TGA, CACAA, AGAGT, TAA, CGAGT, CCA, TA}`), SAIS L/S-type and propagation witnesses, and
+  operational BCR step/completion witnesses.
 
 ## Mapping to Source Paper (`main.tex`)
 
@@ -70,7 +77,7 @@ All declarations live in `namespace Papers.arxiv_2212_01156` and are re-exported
 | Section 1 (`235`) & Section 3.1 (`391–392`) | `expandParikh`, `realizePerm`, `realizePerm_sapIntervalOf`, `realizePerm_mdolBWT` | Every valid duplicate-free per-interval character ordering is realized by a concrete input permutation `π : Equiv.Perm (Fin k)`. |
 | Section 3.1 (`391–441`), Algorithm 1 (`algo:opt`) | `dp_numRuns_lower_bound`, `algoOpt`, `optBWT`, `optBWT_optimal`, `optBWT_realizable` | Exact optimality and permutation realizability of Algorithm 1's single-pass stack output over all input permutations. |
 | Section 3 (`348–351`) | `optBWTFromReducedSap`, `optBWT_of_reducedSap_eq_optBWT` | Running Algorithm 1 on `reducedSapArray M` produces the exact same optimal BWT as on `sapArray M`. |
-| Section 3.2 (`445–451`, SAIS) | `induceStep`, `sais_sap_propagation`, `sais_sap_interval_length`, `sais_sap_nontrivial_iff`, `sais_global_induce_bucket` | Inducing `c` from a shared-suffix SAP-interval `w` yields the exact sorted `(c :: w)`-interval of length `count ↑c`. |
-| Section 3.3 (`453–461`, BCR) | `maxStringLen`, `bcrBWT`, `bcrSAP`, `bcrReducedSAP`, `bcrSlice_length_le`, `bcr_base_zero_bwt`, `bcr_group_stabilizes`, `bcr_slice_groups_exact`, `bcr_complete_bwt`, `bcr_complete_sap`, `bcr_complete_reducedSap` | Right-to-left BCR scans at most `k` positions per slice over `ℓ + 1` iterations, stabilizes every SAP-interval and its interestingness at `j = |w|`, and recovers `mdolBWT`, `sapArray`, and `reducedSapArray`. |
-| Figure 1 (`256–305`) | `fig1Collection`, `fig1_mdolBWT_eq`, `fig1_sapArray_eq`, `fig1_dolEBWT_eq`, `fig1_colexBWT_eq`, `fig1_optBWT_eq`, `fig1_optBWT_realized` | Exact character-for-character verification of Figure 1 (`inputBWT` 17, `dolEBWT` 17, `colexBWT` 14, `optBWT` 11 runs). |
-| Table 1 (`361–383, 405–406`) | `tab1Collection`, `tab1_mdolBWT_eq`, `tab1_sapArray_eq`, `tab1_reducedSapArray_eq`, `tab1_optBWT_eq`, `tab1_both_optimal_realized` | Exact verification of Table 1 (`inputBWT` 23 runs, `SAP`, `SAP_red`, and both `AACGT` and `AAGCT` optimal BWTs at 16 runs). |
+| Section 3.2 (`445–451`, SAIS) | `isSType`, `isLType`, `isSType_iff_lt_next`, `isLType_iff_next_lt`, `lType_lt_sType_same_head`, `induceStep`, `sais_sap_propagation`, `sais_sap_interval_length`, `sais_sap_nontrivial_iff`, `sais_global_induce_bucket` | L/S-type suffix classification and bucket order, plus inducing `c` from a shared-suffix SAP-interval `w` to yield the sorted `(c :: w)`-interval of length `count ↑c`. |
+| Section 3.3 (`453–461`, BCR) | `BCRState`, `bcrInit`, `bcrStep`, `bcrRun`, `bcrBWT`, `bcrSAP`, `bcrReducedSAP`, `bcrBWT_eq_spec`, `bcrSAP_eq_spec`, `bcrReducedSAP_eq_spec`, `bcrSlice_length_le`, `bcr_base_zero_bwt`, `bcr_group_stabilizes`, `bcr_complete_bwt`, `bcr_complete_sap`, `bcr_complete_reducedSap` | Operational right-to-left BCR scans at most `k` positions per slice over `ℓ + 1` iterations via LF-insertion, propagates `SAP` and `SAP_red` bits per slice, and recovers `mdolBWT`, `sapArray`, and `reducedSapArray`. |
+| Figure 1 (`256–305`) | `fig1Collection`, `fig1_mdolBWT_eq`, `fig1_sapArray_eq`, `fig1_dolEBWT_eq`, `fig1_colexBWT_eq`, `fig1_optBWT_eq`, `fig1_optBWT_realized`, `fig1_bcr_step1_witness` | Exact character-for-character verification of Figure 1 (`inputBWT` 17, `dolEBWT` 17, `colexBWT` 14, `optBWT` 11 runs) and operational BCR step 1. |
+| Table 1 (`361–383, 405–406`) | `tab1Collection`, `tab1_mdolBWT_eq`, `tab1_sapArray_eq`, `tab1_reducedSapArray_eq`, `tab1_optBWT_eq`, `tab1_both_optimal_realized`, `tab1_ls_type_witness` | Exact verification of Table 1 (`inputBWT` 23 runs, `SAP`, `SAP_red`, both `AACGT` and `AAGCT` optimal BWTs at 16 runs, and L/S-type witness). |

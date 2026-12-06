@@ -59,7 +59,7 @@ restricted position $q_{0,n+1}$. See `ErrataCounterexamples.lean` and
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_04413
 
@@ -77,7 +77,7 @@ noncomputable def rmsCoordError {n : ℕ} (Q Q₀ : PlanarConfig (n + 1)) : ℝ 
   Real.sqrt (((n + 1 : ℝ)⁻¹) * ∑ i : Fin (n + 1), ‖Q i - Q₀ i‖ ^ 2)
 
 lemma rmsCoordError_def {n : ℕ} (Q Q₀ : PlanarConfig (n + 1)) :
-    rmsCoordError Q Q₀ = Real.sqrt (((n + 1 : ℝ)⁻¹) * ∑ i : Fin (n + 1), ‖Q i - Q₀ i‖ ^ 2) :=
+    rmsCoordError Q Q₀ = Real.sqrt (((n + 1 : ℝ)⁻¹) * ∑ i : Fin (n + 1), ‖Q i - Q₀ i‖ ^ 2) := by
   rfl
 
 lemma rmsCoordError_nonneg {n : ℕ} (Q Q₀ : PlanarConfig (n + 1)) :
@@ -159,7 +159,7 @@ noncomputable def avgRmsCoordError {n K : ℕ} {L : Fin K → ℕ}
 lemma avgRmsCoordError_def {n K : ℕ} {L : Fin K → ℕ}
     (Q Q₀ : (k : Fin K) → Fin (L k) → PlanarConfig (n + 1)) :
     avgRmsCoordError Q Q₀ = Real.sqrt ((K : ℝ)⁻¹ * ∑ k : Fin K, (L k : ℝ)⁻¹ *
-      ∑ l : Fin (L k), rmsCoordError (Q k l) (Q₀ k l) ^ 2) := rfl
+      ∑ l : Fin (L k), rmsCoordError (Q k l) (Q₀ k l) ^ 2) := by rfl
 
 lemma avgRmsCoordError_nonneg {n K : ℕ} {L : Fin K → ℕ}
     (Q Q₀ : (k : Fin K) → Fin (L k) → PlanarConfig (n + 1)) :
@@ -305,12 +305,12 @@ noncomputable def rmsRadialError {n : ℕ} (Q₁ Q₂ : PlanarConfig (n + 1)) : 
 lemma rmsRadialErrorWrong_def {n : ℕ} (Q₁ Q₂ : PlanarConfig (n + 1)) :
     rmsRadialErrorWrong Q₁ Q₂ = Real.sqrt ((((n * (n + 1) / 2 : ℕ) : ℝ)⁻¹) *
       ∑ p ∈ Finset.univ.filter (fun p : Fin n × Fin n ↦ p.1 < p.2),
-        (‖Q₁ p.1.castSucc - Q₁ p.2.castSucc‖ - ‖Q₂ p.1.castSucc - Q₂ p.2.castSucc‖) ^ 2) := rfl
+        (‖Q₁ p.1.castSucc - Q₁ p.2.castSucc‖ - ‖Q₂ p.1.castSucc - Q₂ p.2.castSucc‖) ^ 2) := by rfl
 
 lemma rmsRadialError_def {n : ℕ} (Q₁ Q₂ : PlanarConfig (n + 1)) :
     rmsRadialError Q₁ Q₂ = Real.sqrt ((((n * (n + 1) / 2 : ℕ) : ℝ)⁻¹) *
       ∑ p ∈ Finset.univ.filter (fun p : Fin (n + 1) × Fin (n + 1) ↦ p.1 < p.2),
-        (‖Q₁ p.1 - Q₁ p.2‖ - ‖Q₂ p.1 - Q₂ p.2‖) ^ 2) := rfl
+        (‖Q₁ p.1 - Q₁ p.2‖ - ‖Q₂ p.1 - Q₂ p.2‖) ^ 2) := by rfl
 
 lemma rmsRadialError_nonneg {n : ℕ} (Q₁ Q₂ : PlanarConfig (n + 1)) :
     0 ≤ rmsRadialError Q₁ Q₂ := Real.sqrt_nonneg _
@@ -391,7 +391,7 @@ noncomputable def avgRmsRadialError {n M : ℕ}
 
 lemma avgRmsRadialError_def {n M : ℕ} (Qhat Qref : Fin M → PlanarConfig (n + 1)) :
     avgRmsRadialError Qhat Qref =
-      Real.sqrt ((M : ℝ)⁻¹ * ∑ m : Fin M, rmsRadialError (Qhat m) (Qref m) ^ 2) := rfl
+      Real.sqrt ((M : ℝ)⁻¹ * ∑ m : Fin M, rmsRadialError (Qhat m) (Qref m) ^ 2) := by rfl
 
 lemma avgRmsRadialError_nonneg {n M : ℕ} (Qhat Qref : Fin M → PlanarConfig (n + 1)) :
     0 ≤ avgRmsRadialError Qhat Qref := Real.sqrt_nonneg _
@@ -481,7 +481,7 @@ def liftPerm {n : ℕ} (τ : Fin n ≃ Fin n) : Fin (n + 1) ≃ Fin (n + 1) wher
     liftPerm τ (Fin.last n) = Fin.last n := by simp [liftPerm]
 
 @[simp, grind =] lemma liftPerm_symm {n : ℕ} (τ : Fin n ≃ Fin n) :
-    (liftPerm τ).symm = liftPerm τ.symm := rfl
+    (liftPerm τ).symm = liftPerm τ.symm := by rfl
 
 lemma appendMass_liftPerm {n : ℕ} (τ : Fin n ≃ Fin n) {m : Fin n → ℝ}
     (hmτ : ∀ i, m (τ i) = m i) (mNext : ℝ) (k : Fin (n + 1)) :
@@ -581,7 +581,8 @@ private noncomputable def symmTransCLM {n : ℕ} (O : Matrix.orthogonalGroup (Fi
 
 @[simp] private lemma symmTransCLM_apply {n : ℕ} (O : Matrix.orthogonalGroup (Fin 2) ℝ)
     (τ : Fin n ≃ Fin n) (q : PlanarConfig n) :
-    symmTransCLM O τ q = permuteConfig τ (orthoConfig O q) := rfl
+    symmTransCLM O τ q = permuteConfig τ (orthoConfig O q) := by
+  ext i; simp [symmTransCLM, permuteConfig_apply, orthoConfig_apply]
 
 private lemma isNormalizedBalancedConfig_symmTrans {n : ℕ} {S : Matrix (Fin 2) (Fin 2) ℝ}
     {O : Matrix.orthogonalGroup (Fin 2) ℝ} (hOS : O.1 * S * O.1ᵀ = S) {τ : Fin n ≃ Fin n}
@@ -625,7 +626,8 @@ theorem symm_inheritance_of_analytic_branch {n : ℕ} {σx σy : ℝ} (hσx : 0 
       O.1.toEuclideanLin (qNext mNext) = qNext mNext := by
   let S := diagMat2 σx σy
   have hS : S.PosDef := (diagMat2_posDef_iff σx σy).mpr ⟨hσx, hσy⟩
-  have hn := two_le_of_mem_normalizedConfigSet hm hq₀.1.mem_normalizedConfigSet
+  have hn := two_le_of_mem_normalizedConfigSet hm
+    (isNondegenerateNormalizedBC_iff.mp hq₀).1.mem_normalizedConfigSet
   obtain ⟨qStar, qNextStar, _, _, _, _, _, _, huniq⟩ :=
     prop4_analyticContinuation_unique hσx hσy hm hq₀ hq₀Next
   let T : PlanarConfig n →L[ℝ] PlanarConfig n := symmTransCLM O τ.symm
@@ -687,7 +689,8 @@ theorem symm_inheritance_of_analytic_branch {n : ℕ} {σx σy : ℝ} (hσx : 0 
       IsNormalizedBalancedConfig S (appendMass m mNext)
         (appendConfig (q' mNext) (qNext' mNext)) := by
     filter_upwards [hbal] with mNext hmBal
-    exact isNormalizedBalancedConfig_symmTrans hOS hmτ hmBal
+    simpa [q', qNext', T, L, symmTransCLM_apply] using
+      isNormalizedBalancedConfig_symmTrans hOS hmτ hmBal
   have hrel : ∀ᶠ mNext in nhdsWithin (0 : ℝ) (Set.Ioi 0),
       ∀ k : Fin (n + 1), relEqVec S (appendMass m mNext)
         (appendConfig (q mNext) (qNext mNext)) k = 0 := by

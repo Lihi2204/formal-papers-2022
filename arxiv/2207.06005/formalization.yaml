@@ -21,9 +21,9 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2022
-    url: "https://arxiv.org/abs/2207.06005v1"
+    url: "https://arxiv.org/abs/2207.06005"
     source_category: "arxiv"
-    arxiv: "2207.06005v1"
+    arxiv: "2207.06005"
     venue: "arXiv math.GR (2022)"
 
 related_formalizations:
@@ -42,9 +42,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

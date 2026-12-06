@@ -27,7 +27,7 @@ Formal verification of the concrete examples in `arXiv:2202.09805v1`:
   `f(x) = 1 / (x^6 + 1)` for `p = 3` (`EG:nonsummable`, Section 5).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_09805
 

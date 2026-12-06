@@ -21,49 +21,47 @@ import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 /-!
 # Triangle Probability in the Isotropic Case
 
-This module formalizes Section 3 (`\label{sec:IsotropicCase}`) of Heerten, Krecklenberg, and
-Thäle (`arXiv:2209.14121`), computing the proportion `p_3(G_unif) = 2 - π² / 6` of triangles
-in an isotropic stationary Poisson line tessellation (Miles' 1964 theorem) via the general
-triangle probability formula `triangleProb`.
+This module formalizes Section 3 of Heerten, Krecklenberg, and Thäle (`arXiv:2209.14121`),
+computing the proportion `p_3(G_unif) = 2 - π² / 6` of triangles in an isotropic stationary
+Poisson line tessellation (Miles' 1964 theorem) via the general triangle probability formula
+`triangleProb`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.14121».uniformDirectionalMeasure`,
-  `Papers.«arxiv-2209.14121».periodicUniformMeasure`,
-  `Papers.«arxiv-2209.14121».periodicDirectionalMeasure_uniform`: the uniform directional
+* `Papers.arxiv_2209_14121.uniformDirectionalMeasure`,
+  `Papers.arxiv_2209_14121.periodicUniformMeasure`,
+  `Papers.arxiv_2209_14121.periodicDirectionalMeasure_uniform`: the uniform directional
   distribution `G_unif` on `[0, π)` with constant Lebesgue density `1 / π`, its periodic
   extension to `[-π, π)`, and identification with `periodicDirectionalMeasure`.
-* `Papers.«arxiv-2209.14121».isProbabilityMeasure_uniformDirectionalMeasure`,
-  `Papers.«arxiv-2209.14121».nonDegenerate_uniformDirectionalMeasure`: verification that `G_unif`
+* `Papers.arxiv_2209_14121.isProbabilityMeasure_uniformDirectionalMeasure`,
+  `Papers.arxiv_2209_14121.nonDegenerate_uniformDirectionalMeasure`: verification that `G_unif`
   is a non-degenerate directional probability measure.
-* `Papers.«arxiv-2209.14121».directionalIntensity_uniform`,
-  `Papers.«arxiv-2209.14121».jointIntersectionIntensity_uniform`: constant intersection
+* `Papers.arxiv_2209_14121.directionalIntensity_uniform`,
+  `Papers.arxiv_2209_14121.jointIntersectionIntensity_uniform`: constant intersection
   intensities `λ(ϕ) = λ = 2 / π` for `G_unif`.
-* `Papers.«arxiv-2209.14121».isotropicDoubleIntegral`,
-  `Papers.«arxiv-2209.14121».triangleProb_uniform_eq_double_integral`: reduction of
-  `triangleProb uniformDirectionalMeasure` to the double integral `\eqref{eq:IsoInt2}`.
-* `Papers.«arxiv-2209.14121».isotropic_trig_identity`,
-  `Papers.«arxiv-2209.14121».isotropic_inner_integral`,
-  `Papers.«arxiv-2209.14121».isotropic_outer_integral_eval`: trigonometric simplification, inner
+* `Papers.arxiv_2209_14121.isotropicDoubleIntegral`,
+  `Papers.arxiv_2209_14121.triangleProb_uniform_eq_double_integral`: reduction of
+  `triangleProb uniformDirectionalMeasure` to the double integral Eq. (11).
+* `Papers.arxiv_2209_14121.isotropic_trig_identity`,
+  `Papers.arxiv_2209_14121.isotropic_inner_integral`,
+  `Papers.arxiv_2209_14121.isotropic_outer_integral_eval`: trigonometric simplification, inner
   `s`-integration, and outer integration evaluating `isotropicDoubleIntegral` to `2 - π² / 6`.
-* `Papers.«arxiv-2209.14121».miles_triangleProb_uniform`: Miles' theorem
-  `triangleProb uniformDirectionalMeasure = 2 - π² / 6` (`\eqref{eq:p3Uniform}`,
-  `\eqref{eq:IsotropicIntegral}`).
+* `Papers.arxiv_2209_14121.miles_triangleProb_uniform`: Miles' theorem
+  `triangleProb uniformDirectionalMeasure = 2 - π² / 6` (Eq. (1), Eq. (12)).
 
 ## Source correspondence
 
-* Section 3 (`\label{sec:IsotropicCase}`, `Triangles_Final.tex:661-719`):
+* Section 3 (`Triangles_Final.tex:661-719`):
   `uniformDirectionalMeasure`, `periodicUniformMeasure`, `periodicDirectionalMeasure_uniform`,
   `directionalIntensity_uniform`, `jointIntersectionIntensity_uniform`.
-* `\label{eq:IsoInt2}` (`Triangles_Final.tex:709`):
+* Eq. (11) (`Triangles_Final.tex:709`):
   `isotropicDoubleIntegral`, `triangleProb_uniform_eq_double_integral`.
-* `\label{eq:IsotropicIntegral}` (`Triangles_Final.tex:714-715`) and `\label{eq:p3Uniform}`
-  (`Triangles_Final.tex:331`):
+* Eq. (12) (`Triangles_Final.tex:714-715`) and Eq. (1) (`Triangles_Final.tex:331`):
   `isotropic_trig_identity`, `isotropic_inner_integral`, `isotropic_outer_integral_eval`,
   `miles_triangleProb_uniform`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,12 +74,12 @@ namespace Papers.arxiv_2209_14121
 
 /-- The isotropic (uniform) directional distribution `G_unif` on `[0, π)` with constant Lebesgue
 density `1 / π` (`Triangles_Final.tex:663`). -/
-def uniformDirectionalMeasure : Measure ℝ :=
+@[expose] def uniformDirectionalMeasure : Measure ℝ :=
   (ENNReal.ofReal (1 / Real.pi)) • (volume.restrict (Ico 0 Real.pi))
 
 /-- Periodic extension of `uniformDirectionalMeasure` to `[-π, π)` with constant Lebesgue density
 `1 / π` (`Triangles_Final.tex:429, 682`). -/
-def periodicUniformMeasure : Measure ℝ :=
+@[expose] def periodicUniformMeasure : Measure ℝ :=
   (ENNReal.ofReal (1 / Real.pi)) • (volume.restrict (Ico (-Real.pi) Real.pi))
 
 lemma uniformDirectionalMeasure_def :
@@ -109,6 +107,10 @@ theorem isProbabilityMeasure_uniformDirectionalMeasure :
     Measure.restrict_apply MeasurableSet.univ, univ_inter, Real.volume_Ico, sub_zero,
     ← ENNReal.ofReal_mul (one_div_nonneg.mpr Real.pi_pos.le),
     one_div_mul_cancel Real.pi_pos.ne', ENNReal.ofReal_one]
+
+instance instIsFiniteMeasureUniformDirectionalMeasure :
+    IsFiniteMeasure uniformDirectionalMeasure :=
+  ⟨by rw [isProbabilityMeasure_uniformDirectionalMeasure.measure_univ]; exact ENNReal.one_lt_top⟩
 
 /-- `uniformDirectionalMeasure` is a non-degenerate directional distribution on `[0, π)`. -/
 theorem nonDegenerate_uniformDirectionalMeasure :
@@ -239,11 +241,11 @@ theorem jointIntersectionIntensity_uniform :
     ENNReal.toReal_ofReal Real.pi_pos.le]
   field_simp
 
-/-! ### Double-integral representation `\eqref{eq:IsoInt2}` -/
+/-! ### Double-integral representation Eq. (11) -/
 
-/-- Double-integral representation `\eqref{eq:IsoInt2}` (`Triangles_Final.tex:709`) of the
+/-- Double-integral representation Eq. (11) (`Triangles_Final.tex:709`) of the
 isotropic triangle probability `p_3(G_unif)`. -/
-def isotropicDoubleIntegral : ℝ :=
+@[expose] def isotropicDoubleIntegral : ℝ :=
   ∫ ϕ₁ in Ioo 0 Real.pi,
     ((Real.pi - ϕ₁) / Real.pi) *
       ∫ ϕ₂ in Ioo (ϕ₁ - Real.pi) 0,
@@ -271,10 +273,10 @@ private lemma sin_sub_sin_sub_sin_ne_zero {ϕ₁ ϕ₂ : ℝ}
     Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
   linarith
 
-/-! ### Trigonometric simplification and evaluation of `\eqref{eq:IsotropicIntegral}` -/
+/-! ### Trigonometric simplification and evaluation of Eq. (12) -/
 
-/-- Trigonometric identity rewriting the integrand of `\eqref{eq:IsoInt2}` under the change of
-variables `ϕ₂ = -s` with `0 < ϕ₁ < π` and `0 < s < π - ϕ₁` (`\eqref{eq:IsotropicIntegral}`,
+/-- Trigonometric identity rewriting the integrand of Eq. (11) under the change of
+variables `ϕ₂ = -s` with `0 < ϕ₁ < π` and `0 < s < π - ϕ₁` (Eq. (12),
 `Triangles_Final.tex:714`). -/
 theorem isotropic_trig_identity {ϕ₁ s : ℝ}
     (hϕ₁0 : 0 < ϕ₁) (hϕ₁pi : ϕ₁ < Real.pi) (hs0 : 0 < s) (hspi : s < Real.pi - ϕ₁) :
@@ -332,8 +334,8 @@ theorem isotropic_trig_identity {ϕ₁ s : ℝ}
           (-2 * Real.cos (ϕ₁ / 2) *
             (Real.cos (ϕ₁ / 2) * Real.sin s + Real.sin (ϕ₁ / 2) * (Real.cos s + 1))) := by ring
 
-/-- Evaluation of the inner `s`-integral on `(0, π - ϕ₁)` for `ϕ₁ < π` in
-`\eqref{eq:IsotropicIntegral}` (`Triangles_Final.tex:715`). -/
+/-- Evaluation of the inner `s`-integral on `(0, π - ϕ₁)` for `ϕ₁ < π` in Eq. (12)
+(`Triangles_Final.tex:715`). -/
 theorem isotropic_inner_integral {ϕ₁ : ℝ} (hϕ₁pi : ϕ₁ < Real.pi) :
     (∫ s in Ioo (0 : ℝ) (Real.pi - ϕ₁),
         Real.sin (ϕ₁ / 2) * (Real.sin (s + ϕ₁ / 2) - Real.sin (ϕ₁ / 2))) =
@@ -416,7 +418,7 @@ private lemma setIntegral_Ioo_periodicUniformMeasure {a b : ℝ}
     smul_eq_mul]
 
 /-- Reduction of `TypicalTriangle.triangleProb uniformDirectionalMeasure` to the double integral
-`isotropicDoubleIntegral` (`\eqref{eq:IsoInt2}`). -/
+`isotropicDoubleIntegral` (Eq. (11)). -/
 theorem triangleProb_uniform_eq_double_integral :
     triangleProb uniformDirectionalMeasure = isotropicDoubleIntegral := by
   let g : ℝ → ℝ := fun δ ↦ (1 / 2) * (2 * Real.sin δ - (Real.pi - δ) * (1 - Real.cos δ))
@@ -561,7 +563,8 @@ theorem triangleProb_uniform_eq_double_integral :
       simp only [indicator, mem_Ioo]
       split_ifs <;> simp_all <;> linarith [hϕ₀.1]
     rw [hind₂, integral_indicator measurableSet_Ioo]
-  rw [triangleProb_def, periodicDirectionalMeasure_uniform,
+  rw [triangleProb_eq_integral nonDegenerate_uniformDirectionalMeasure, triangleProbIntegral_def,
+    periodicDirectionalMeasure_uniform,
     setIntegral_Ico_uniformDirectionalMeasure,
     setIntegral_congr_fun measurableSet_Ioo houter_eq]
   let μ : Measure ℝ := volume.restrict (Ioo 0 Real.pi)
@@ -641,7 +644,7 @@ theorem triangleProb_uniform_eq_double_integral :
     ring
   rw [setIntegral_congr_fun measurableSet_Ioo hfinal_congr, ← isotropicDoubleIntegral_def]
 
-/-- Evaluation of the outer integral in `\eqref{eq:IsotropicIntegral}` (`Triangles_Final.tex:715`):
+/-- Evaluation of the outer integral in Eq. (12) (`Triangles_Final.tex:715`):
 `isotropicDoubleIntegral = 2 - π² / 6`. -/
 theorem isotropic_outer_integral_eval :
     isotropicDoubleIntegral = 2 - Real.pi ^ 2 / 6 := by
@@ -706,7 +709,7 @@ theorem isotropic_outer_integral_eval :
   ring
 
 /-- Miles' theorem (1964): the proportion of triangles in an isotropic stationary Poisson line
-tessellation is `p_3(G_unif) = 2 - π² / 6` (`\eqref{eq:p3Uniform}`, `\eqref{eq:IsotropicIntegral}`,
+tessellation is `p_3(G_unif) = 2 - π² / 6` (Eq. (1), Eq. (12),
 `Triangles_Final.tex:331, 715`). -/
 theorem miles_triangleProb_uniform :
     triangleProb uniformDirectionalMeasure = 2 - Real.pi ^ 2 / 6 := by

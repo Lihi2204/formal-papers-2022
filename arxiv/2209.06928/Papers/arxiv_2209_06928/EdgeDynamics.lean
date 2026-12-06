@@ -85,9 +85,9 @@ Formalizes Sections 3 and 4 of Conor Snedeker, "Limit Cycles of AdaBoost" (`arXi
 
 ## Formalization notes
 
-- For `thm:3wgt`, the converse direction requires strictly positive weights
-  (`∀ i, 0 < w_prev i`), which holds automatically along any `IsOptimalAdaBoostRun`
-  (see `Papers/arxiv-2209.06928/README.md`, `## Formalization Notes`).
+- For Theorem 13 (`thm:3wgt`, `main.tex:357–363`), the converse direction requires strictly
+  positive weights (`∀ i, 0 < w_prev i`), which holds automatically along any
+  `IsOptimalAdaBoostRun` (see `README.md`, `## Formalization Notes`).
 -/
 
 public section

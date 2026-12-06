@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iyanuoluwa Emiola, "Q-linear Convergence of
-   Distributed Optimization with Barzilai-Borwein Step Sizes", arXiv:2206.09285,
+   Distributed Optimization with Barzilai-Borwein Step Sizes", arXiv:2206.09285v1,
    https://arxiv.org/abs/2206.09285. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,22 +14,26 @@ public import PaperLib.Optimization.FirstOrder.DistributedGradient
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.Matrix.Order
-public import Papers.arxiv_2206_09285.CentralizedBB
 public import Papers.arxiv_2206_09285.DistributedBB
 
 import PaperLib.Optimization.FirstOrder.BarzilaiBorwein
 import PaperLib.Optimization.FirstOrder.HeavyBall
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.Positivity
+import Papers.arxiv_2206_09285.CentralizedBB
 
 /-!
-# Quadratic Simulation Formulations & Witness (arXiv:2206.09285, Section 7)
+# Quadratic Simulation Formulations & Witnesses (arXiv:2206.09285v1, Section 7)
 
 Formalization under standard Lean axioms of the centralized least-squares objective and
-separable distributed quadratic objective from Section 7 of Emiola (2022), `arXiv:2206.09285`,
+separable distributed quadratic objective from Section 7 of Emiola (2022), `arXiv:2206.09285v1`,
 together with exact Fréchet gradients, strong convexity and Lipschitz-gradient bounds, the
-exact global minimizer formula, and a concrete two-agent `EuclideanSpace ℝ (Fin 2)` witness
-verifying joint satisfiability and Q-linear convergence.
+exact global minimizer formula, a concrete heterogeneous two-agent `EuclideanSpace ℝ (Fin 2)`
+witness, and a non-degenerate exact-collapse witness with `G > 0` and non-zero initial error.
 
 ## Main declarations
 
@@ -42,21 +46,22 @@ verifying joint satisfiability and Q-linear convergence.
   `hasFDerivAt_distQuadraticObj`, `hasGradientAt_distQuadraticObj`,
   `strongConvexOn_distQuadraticLocalObj`, `hasLipschitzGrad_distQuadraticLocalObj`,
   `isMinOn_distQuadraticObj_iff`.
-- **Two-agent witness**: `distributed_bb_nonvacuity_witness`.
+- **Two-agent witnesses**: `distributed_bb_nonvacuity_witness`,
+  `distributed_exact_collapse_nonvacuity_witness`.
 
 ## Source correspondence
 
-- Equation `(25)`: `centralizedLeastSquaresObj`,
+- Equation `(24)`: `centralizedLeastSquaresObj`,
   `hasFDerivAt_centralizedLeastSquaresObj`, `hasGradientAt_centralizedLeastSquaresObj`,
   `strongConvexOn_centralizedLeastSquaresObj`, `hasLipschitzGrad_centralizedLeastSquaresObj`.
-- Equations `(26)–(28)`: `distQuadraticLocalObj`, `distQuadraticObj`,
+- Equations `(25)–(27)`: `distQuadraticLocalObj`, `distQuadraticObj`,
   `hasFDerivAt_distQuadraticLocalObj`, `hasGradientAt_distQuadraticLocalObj`,
   `hasFDerivAt_distQuadraticObj`, `hasGradientAt_distQuadraticObj`,
   `strongConvexOn_distQuadraticLocalObj`, `hasLipschitzGrad_distQuadraticLocalObj`,
   `isMinOn_distQuadraticObj_iff`, `distributed_bb_nonvacuity_witness`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,13 +74,14 @@ section QuadraticSimulation
 
 /-- Centralized linear least-squares objective `f(x) = ‖A x - b‖₂^2` on
 `EuclideanSpace ℝ (Fin p)`. -/
+@[nolint defsWithUnderscore]
 def centralizedLeastSquaresObj {p : ℕ} (A : Matrix (Fin p) (Fin p) ℝ)
     (b x : EuclideanSpace ℝ (Fin p)) : ℝ := ‖A.toEuclideanLin x - b‖ ^ 2
 
 /-- Definitional unfolding of `centralizedLeastSquaresObj`. -/
 theorem centralizedLeastSquaresObj_def {p : ℕ} (A : Matrix (Fin p) (Fin p) ℝ)
     (b x : EuclideanSpace ℝ (Fin p)) :
-    centralizedLeastSquaresObj A b x = ‖A.toEuclideanLin x - b‖ ^ 2 := rfl
+    centralizedLeastSquaresObj A b x = ‖A.toEuclideanLin x - b‖ ^ 2 := by rfl
 
 private lemma inner_toEuclideanLin_eq_transpose {m p : ℕ} (A : Matrix (Fin m) (Fin p) ℝ)
     (u : EuclideanSpace ℝ (Fin m)) (v : EuclideanSpace ℝ (Fin p)) :
@@ -280,6 +286,7 @@ theorem exists_strongConvexOn_hasLipschitzGrad_centralizedLeastSquaresObj {p : �
       hasLipschitzGrad_centralizedLeastSquaresObj hA (hμ₀.le.trans hμL) hhi b⟩
 
 /-- Separable agent-local quadratic objective `f_i(x) = (1 / 2) * (⟪x, A_i x⟫_ℝ + ⟪b_i, x⟫_ℝ)`. -/
+@[nolint defsWithUnderscore]
 def distQuadraticLocalObj {n p : ℕ} (A : Fin n → Matrix (Fin p) (Fin p) ℝ)
     (b : Fin n → EuclideanSpace ℝ (Fin p)) (i : Fin n) (x : EuclideanSpace ℝ (Fin p)) : ℝ :=
   (1 / 2 : ℝ) * (⟪x, (A i).toEuclideanLin x⟫_ℝ + ⟪b i, x⟫_ℝ)
@@ -288,9 +295,10 @@ def distQuadraticLocalObj {n p : ℕ} (A : Fin n → Matrix (Fin p) (Fin p) ℝ)
 theorem distQuadraticLocalObj_def {n p : ℕ} (A : Fin n → Matrix (Fin p) (Fin p) ℝ)
     (b : Fin n → EuclideanSpace ℝ (Fin p)) (i : Fin n) (x : EuclideanSpace ℝ (Fin p)) :
     distQuadraticLocalObj A b i x =
-      (1 / 2 : ℝ) * (⟪x, (A i).toEuclideanLin x⟫_ℝ + ⟪b i, x⟫_ℝ) := rfl
+      (1 / 2 : ℝ) * (⟪x, (A i).toEuclideanLin x⟫_ℝ + ⟪b i, x⟫_ℝ) := by rfl
 
 /-- Separable distributed quadratic objective `f(x) = ∑ i, distQuadraticLocalObj A b i x`. -/
+@[nolint defsWithUnderscore]
 def distQuadraticObj {n p : ℕ} (A : Fin n → Matrix (Fin p) (Fin p) ℝ)
     (b : Fin n → EuclideanSpace ℝ (Fin p)) (x : EuclideanSpace ℝ (Fin p)) : ℝ :=
   ∑ i : Fin n, distQuadraticLocalObj A b i x
@@ -298,7 +306,7 @@ def distQuadraticObj {n p : ℕ} (A : Fin n → Matrix (Fin p) (Fin p) ℝ)
 /-- Definitional unfolding of `distQuadraticObj`. -/
 theorem distQuadraticObj_def {n p : ℕ} (A : Fin n → Matrix (Fin p) (Fin p) ℝ)
     (b : Fin n → EuclideanSpace ℝ (Fin p)) (x : EuclideanSpace ℝ (Fin p)) :
-    distQuadraticObj A b x = ∑ i : Fin n, distQuadraticLocalObj A b i x := rfl
+    distQuadraticObj A b x = ∑ i : Fin n, distQuadraticLocalObj A b i x := by rfl
 
 private lemma inner_transpose_self {p : ℕ} (M : Matrix (Fin p) (Fin p) ℝ)
     (x : EuclideanSpace ℝ (Fin p)) : ⟪x, Mᵀ.toEuclideanLin x⟫_ℝ = ⟪x, M.toEuclideanLin x⟫_ℝ :=
@@ -665,7 +673,7 @@ private lemma witness_hbb1_step_val (k : ℕ) (i : Fin 2) :
   have h710 : distBBStep1 witnessG witnessAlpha0
       (distBB1Iter witnessW witnessG witnessAlpha0 witnessX0) k i = 7 / 10 := by
     cases k with
-    | zero => rfl
+    | zero => rw [distBBStep1_zero]; rfl
     | succ k =>
       simp only [distBBStep1_succ, distStepDev_apply, distGradDev_apply,
         distBB1Iter_eq_distTwoPointIter, distTwoPointIter_apply, witness_hbb1_state]
@@ -953,6 +961,456 @@ theorem distributed_bb_nonvacuity_witness :
     hmin_sum, witness_hxStar_formula, hmin_avg, witness_hbb1_step_val, witness_hbb2_step_val,
     lt_of_le_of_lt (le_max_left _ 0) hmain.1.2.1, witness_hg1_bound, witness_hg2_bound,
     witness_htendsto⟩
+
+private noncomputable def witnessPhi (x : ℝ) : ℝ :=
+  (7 / 8 : ℝ) * x ^ 2 - (1 / 4 : ℝ) * √(1 + x ^ 2)
+
+private noncomputable def witnessDPhi (x : ℝ) : ℝ :=
+  (7 / 4 : ℝ) * x - (1 / 4 : ℝ) * (x / √(1 + x ^ 2))
+
+private noncomputable def witnessDDPhi (x : ℝ) : ℝ :=
+  7 / 4 - 1 / (4 * (1 + x ^ 2) * √(1 + x ^ 2))
+
+private lemma hasDerivAt_witnessPhi (x : ℝ) : HasDerivAt witnessPhi (witnessDPhi x) x := by
+  have hpow : HasDerivAt (fun t : ℝ ↦ t ^ 2) (2 * x) x := by simpa using hasDerivAt_pow 2 x
+  have h1 : HasDerivAt (fun t : ℝ ↦ (7 / 8 : ℝ) * t ^ 2) ((7 / 4 : ℝ) * x) x :=
+    (hpow.const_mul (7 / 8 : ℝ)).congr_deriv (by ring)
+  have h2 : HasDerivAt (fun t : ℝ ↦ √(1 + t ^ 2)) (x / √(1 + x ^ 2)) x := by
+    have hs : HasDerivAt (fun t : ℝ ↦ 1 + t ^ 2) (0 + 2 * x) x :=
+      (hasDerivAt_const x (1 : ℝ)).add hpow
+    refine (hs.sqrt (by positivity)).congr_deriv ?_
+    field_simp; ring
+  exact (h1.sub (h2.const_mul (1 / 4 : ℝ))).congr_deriv (by simp [witnessDPhi])
+
+private lemma hasDerivAt_witnessDPhi (x : ℝ) : HasDerivAt witnessDPhi (witnessDDPhi x) x := by
+  have hpos : 0 < √(1 + x ^ 2) := Real.sqrt_pos.2 (by positivity)
+  have hpow : HasDerivAt (fun t : ℝ ↦ t ^ 2) (2 * x) x := by simpa using hasDerivAt_pow 2 x
+  have hs : HasDerivAt (fun t : ℝ ↦ √(1 + t ^ 2)) (x / √(1 + x ^ 2)) x := by
+    have hs0 : HasDerivAt (fun t : ℝ ↦ 1 + t ^ 2) (0 + 2 * x) x :=
+      (hasDerivAt_const x (1 : ℝ)).add hpow
+    refine (hs0.sqrt (by positivity)).congr_deriv ?_
+    field_simp; ring
+  have hq : HasDerivAt (fun t : ℝ ↦ t / √(1 + t ^ 2))
+      ((1 * √(1 + x ^ 2) - x * (x / √(1 + x ^ 2))) / √(1 + x ^ 2) ^ 2) x :=
+    (hasDerivAt_id x).div hs hpos.ne'
+  have hq' : HasDerivAt (fun t : ℝ ↦ t / √(1 + t ^ 2))
+      (1 / ((1 + x ^ 2) * √(1 + x ^ 2))) x := by
+    refine hq.congr_deriv ?_
+    have hsq : √(1 + x ^ 2) ^ 2 = 1 + x ^ 2 := Real.sq_sqrt (by positivity)
+    rw [hsq]
+    field_simp [hpos.ne', (by positivity : (1 + x ^ 2) ≠ 0)]
+    linarith [hsq]
+  have hlin : HasDerivAt (fun t : ℝ ↦ (7 / 4 : ℝ) * t) (7 / 4 : ℝ) x := by
+    simpa using (hasDerivAt_id x).const_mul (7 / 4 : ℝ)
+  exact (hlin.sub (hq'.const_mul (1 / 4 : ℝ))).congr_deriv (by simp [witnessDDPhi]; ring)
+
+private lemma witnessDDPhi_bounds (x : ℝ) :
+    (3 / 2 : ℝ) ≤ witnessDDPhi x ∧ witnessDDPhi x ≤ 7 / 4 := by
+  have hge1 : 1 ≤ 1 + x ^ 2 := by linarith [sq_nonneg x]
+  have hsqrt1 : 1 ≤ √(1 + x ^ 2) := Real.one_le_sqrt.2 hge1
+  have hprod : 1 ≤ (1 + x ^ 2) * √(1 + x ^ 2) := one_le_mul_of_one_le_of_one_le hge1 hsqrt1
+  have hfrac_le : 1 / (4 * (1 + x ^ 2) * √(1 + x ^ 2)) ≤ 1 / 4 := by
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
+  have hfrac_pos : 0 < 1 / (4 * (1 + x ^ 2) * √(1 + x ^ 2)) := by positivity
+  dsimp only [witnessDDPhi]; constructor <;> linarith
+
+private lemma hasLipschitzGrad_witnessPhi :
+    TauCeti.HasLipschitzGrad (2 : ℝ) witnessPhi witnessDPhi := by
+  refine ⟨by norm_num, fun x ↦ ?_, fun x y ↦ ?_⟩
+  · have h := (hasDerivAt_witnessPhi x).hasFDerivAt
+    convert h using 1
+    ext; simp
+  · simp only [Real.norm_eq_abs]
+    rcases lt_trichotomy x y with hxy | rfl | hyx
+    · obtain ⟨c, _, hc⟩ := exists_hasDerivAt_eq_slope witnessDPhi witnessDDPhi hxy
+        (fun z _ ↦ (hasDerivAt_witnessDPhi z).continuousAt.continuousWithinAt)
+        (fun z _ ↦ hasDerivAt_witnessDPhi z)
+      have hc' : witnessDPhi y - witnessDPhi x = witnessDDPhi c * (y - x) := by
+        rw [hc, div_mul_cancel₀ _ (sub_ne_zero.2 hxy.ne')]
+      have hbd := witnessDDPhi_bounds c
+      rw [abs_sub_comm (witnessDPhi x), hc', abs_mul, abs_of_pos (sub_pos.2 hxy),
+        abs_of_pos (by linarith : 0 < witnessDDPhi c), abs_sub_comm x y,
+        abs_of_pos (sub_pos.2 hxy)]
+      nlinarith [sub_pos.2 hxy]
+    · simp
+    · obtain ⟨c, _, hc⟩ := exists_hasDerivAt_eq_slope witnessDPhi witnessDDPhi hyx
+        (fun z _ ↦ (hasDerivAt_witnessDPhi z).continuousAt.continuousWithinAt)
+        (fun z _ ↦ hasDerivAt_witnessDPhi z)
+      have hc' : witnessDPhi x - witnessDPhi y = witnessDDPhi c * (x - y) := by
+        rw [hc, div_mul_cancel₀ _ (sub_ne_zero.2 hyx.ne')]
+      have hbd := witnessDDPhi_bounds c
+      rw [hc', abs_mul, abs_of_pos (sub_pos.2 hyx), abs_of_pos (by linarith : 0 < witnessDDPhi c)]
+      nlinarith [sub_pos.2 hyx]
+
+private lemma strongConvexOn_witnessPhi : StrongConvexOn Set.univ (1 : ℝ) witnessPhi := by
+  rw [strongConvexOn_iff_convex]
+  refine convexOn_of_hasDerivWithinAt2_nonneg (f' := fun t ↦ witnessDPhi t - t)
+    (f'' := fun t ↦ witnessDDPhi t - 1) convex_univ ?_ ?_ ?_ ?_
+  · have hcont : Continuous (fun t : ℝ ↦ witnessPhi t - 1 / 2 * ‖t‖ ^ 2) :=
+      ((continuous_const.mul (continuous_pow 2)).sub
+        (continuous_const.mul ((continuous_const.add (continuous_pow 2)).sqrt))).sub
+        (continuous_const.mul (continuous_norm.pow 2))
+    exact hcont.continuousOn
+  · intro x _
+    have hpow : HasDerivAt (fun t : ℝ ↦ (1 / 2 : ℝ) * ‖t‖ ^ 2) x x := by
+      have hp : HasDerivAt (fun t : ℝ ↦ t ^ 2) (2 * x) x := by simpa using hasDerivAt_pow 2 x
+      simpa [Real.norm_eq_abs, sq_abs] using (hp.const_mul (1 / 2 : ℝ)).congr_deriv (by ring)
+    exact ((hasDerivAt_witnessPhi x).sub hpow).hasDerivWithinAt
+  · intro x _
+    exact ((hasDerivAt_witnessDPhi x).sub (hasDerivAt_id x)).hasDerivWithinAt
+  · intro x _
+    linarith [(witnessDDPhi_bounds x).1]
+
+private lemma isMinOn_witnessPhi : IsMinOn witnessPhi Set.univ (0 : ℝ) := by
+  intro y _
+  have hsqrt : √(1 + y ^ 2) ≤ 1 + (1 / 2 : ℝ) * y ^ 2 := by
+    rw [Real.sqrt_le_left (by positivity)]
+    nlinarith [sq_nonneg (y ^ 2)]
+  have h0 : witnessPhi 0 = -1 / 4 := by simp [witnessPhi]; norm_num
+  change witnessPhi 0 ≤ witnessPhi y
+  rw [h0]; dsimp only [witnessPhi]
+  linarith [sq_nonneg y]
+
+private lemma witnessDPhi_pos_bounds {x : ℝ} (hx : 0 < x) :
+    (3 / 2 : ℝ) * x < witnessDPhi x ∧ witnessDPhi x < (7 / 4 : ℝ) * x := by
+  have h1 : 1 < √(1 + x ^ 2) := Real.lt_sqrt_of_sq_lt (by norm_num; nlinarith)
+  have hfrac_pos : 0 < x / √(1 + x ^ 2) := div_pos hx (by positivity)
+  have hfrac_lt : x / √(1 + x ^ 2) < x := div_lt_self hx h1
+  dsimp only [witnessDPhi]
+  constructor <;> linarith
+
+private lemma witnessDPhi_div_lt_witnessDDPhi {x ξ : ℝ} (hx : 0 < x) (hxξ : x < ξ) :
+    witnessDPhi x / x < witnessDDPhi ξ := by
+  have hsq_lt : √(1 + x ^ 2) < √(1 + ξ ^ 2) := Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+  have hge1 : 1 ≤ 1 + ξ ^ 2 := by linarith [sq_nonneg ξ]
+  have hprod : √(1 + x ^ 2) < (1 + ξ ^ 2) * √(1 + ξ ^ 2) :=
+    lt_of_lt_of_le hsq_lt (le_mul_of_one_le_left (by positivity) hge1)
+  have hinv : 1 / (4 * (1 + ξ ^ 2) * √(1 + ξ ^ 2)) < 1 / (4 * √(1 + x ^ 2)) := by
+    rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  rw [show witnessDPhi x / x = 7 / 4 - 1 / (4 * √(1 + x ^ 2)) by
+    dsimp only [witnessDPhi]; field_simp [hx.ne']]
+  dsimp only [witnessDDPhi]
+  linarith
+
+private lemma witnessPhi_traj_inv (step0 : ℝ → ℝ → ℝ)
+    (hstep : ∀ s y : ℝ, s ≠ 0 → y ≠ 0 → step0 s y = s / y) (k : ℕ) :
+    let W := Optimization.twoAgentMixMatrix (1 / 4 : ℝ)
+    let g : Fin 2 → ℝ → ℝ := fun _ ↦ witnessDPhi
+    let α₀ : Fin 2 → ℝ := fun _ ↦ 1 / 2
+    let x₀ : Fin 2 → ℝ := fun _ ↦ 1
+    ∃ c c' : ℝ,
+      distTwoPointState (fun _ ↦ step0) W g α₀ x₀ k = (fun _ ↦ c', fun _ ↦ c) ∧
+      0 < c' ∧ c' < c ∧ c ≤ 1 ∧
+      (∀ i : Fin 2, (1 / 2 : ℝ) ≤ (match k with
+        | 0 => α₀ i
+        | m + 1 => step0 (distStepDev (distTwoPointIter (fun _ ↦ step0) W g α₀ x₀) m i)
+            (distGradDev g (distTwoPointIter (fun _ ↦ step0) W g α₀ x₀) m i)) ∧
+        (match k with
+        | 0 => α₀ i
+        | m + 1 => step0 (distStepDev (distTwoPointIter (fun _ ↦ step0) W g α₀ x₀) m i)
+            (distGradDev g (distTwoPointIter (fun _ ↦ step0) W g α₀ x₀) m i)) ≤ 2 / 3) := by
+  intro W g α₀ x₀
+  have hW : W ∈ doublyStochastic ℝ (Fin 2) :=
+    Optimization.twoAgentMixMatrix_mem_doublyStochastic (by norm_num) (by norm_num)
+  induction k with
+  | zero =>
+    have hbd1 := witnessDPhi_pos_bounds (x := 1) one_pos
+    refine ⟨1, 1 - (1 / 2 : ℝ) * witnessDPhi 1, ?_, by linarith, by linarith, le_rfl,
+      fun _ ↦ by norm_num⟩
+    rw [distTwoPointState_zero]
+    ext1
+    · ext i; dsimp only; rw [distConsensusStep_apply, Optimization.mixAgents_const hW 1 i]; rfl
+    · rfl
+  | succ k ih =>
+    rcases ih with ⟨c, c', hk, hc'0, hc'c, hc1, _⟩
+    obtain ⟨ξ, hξ, hslope⟩ := exists_hasDerivAt_eq_slope witnessDPhi witnessDDPhi hc'c
+      (fun z _ ↦ (hasDerivAt_witnessDPhi z).continuousAt.continuousWithinAt)
+      (fun z _ ↦ hasDerivAt_witnessDPhi z)
+    have hdd := witnessDDPhi_bounds ξ
+    have hdd_pos : 0 < witnessDDPhi ξ := by linarith
+    have hc'0_lt_dd : witnessDPhi c' / c' < witnessDDPhi ξ :=
+      witnessDPhi_div_lt_witnessDDPhi hc'0 hξ.1
+    have hs_ne : c' - c ≠ 0 := sub_ne_zero.2 hc'c.ne
+    have hy_eq : witnessDPhi c' - witnessDPhi c = witnessDDPhi ξ * (c' - c) := by
+      have h1 : witnessDPhi c - witnessDPhi c' = witnessDDPhi ξ * (c - c') := by
+        rw [hslope, div_mul_cancel₀ _ (sub_ne_zero.2 hc'c.ne')]
+      linarith
+    have hy_ne : witnessDPhi c' - witnessDPhi c ≠ 0 := by
+      rw [hy_eq]; exact mul_ne_zero hdd_pos.ne' hs_ne
+    set a : ℝ := step0 (c' - c) (witnessDPhi c' - witnessDPhi c)
+    have ha_eq : a = 1 / witnessDDPhi ξ := by
+      rw [show a = step0 (c' - c) (witnessDPhi c' - witnessDPhi c) from rfl,
+        hstep _ _ hs_ne hy_ne, hy_eq]
+      field_simp [hs_ne, hdd_pos.ne']
+    have ha_lo : (1 / 2 : ℝ) ≤ a := by
+      rw [ha_eq, le_div_iff₀ hdd_pos]; linarith [hdd.2]
+    have ha_hi : a ≤ 2 / 3 := by
+      rw [ha_eq, div_le_iff₀ hdd_pos]; linarith [hdd.1]
+    have hdc'_pos : 0 < witnessDPhi c' := by linarith [(witnessDPhi_pos_bounds hc'0).1]
+    have hc''_pos : 0 < c' - a * witnessDPhi c' := by
+      have hlt : a * (witnessDPhi c' / c') < 1 := by
+        rw [ha_eq, one_div_mul_eq_div, div_lt_one hdd_pos]; exact hc'0_lt_dd
+      have hmul := mul_lt_mul_of_pos_left hlt hc'0
+      rw [mul_one, ← mul_assoc, mul_comm c' a, mul_assoc, mul_div_cancel₀ _ hc'0.ne'] at hmul
+      linarith
+    have hc''_lt : c' - a * witnessDPhi c' < c' := by
+      have ha_pos : 0 < a := by linarith
+      linarith [mul_pos ha_pos hdc'_pos]
+    refine ⟨c', c' - a * witnessDPhi c', ?_, hc''_pos, hc''_lt, by linarith, fun i ↦ ?_⟩
+    · rw [distTwoPointState_succ, hk]; dsimp only
+      ext1
+      · ext i; dsimp only; rw [distConsensusStep_apply, Optimization.mixAgents_const hW c' i]; rfl
+      · rfl
+    · dsimp only
+      have hst : distStepDev (distTwoPointIter (fun _ ↦ step0) W g α₀ x₀) k i = c' - c := by
+        rw [distStepDev_apply, distTwoPointIter_apply, distTwoPointIter_apply, hk]
+        change (distTwoPointState (fun _ ↦ step0) W g α₀ x₀ (k + 1)).2 i - c = c' - c
+        rw [distTwoPointState_succ, hk]
+      have hgr : distGradDev g (distTwoPointIter (fun _ ↦ step0) W g α₀ x₀) k i =
+          witnessDPhi c' - witnessDPhi c := by
+        rw [distGradDev_apply, distTwoPointIter_apply, distTwoPointIter_apply, hk]
+        change witnessDPhi ((distTwoPointState (fun _ ↦ step0) W g α₀ x₀ (k + 1)).2 i) -
+            witnessDPhi c = witnessDPhi c' - witnessDPhi c
+        rw [distTwoPointState_succ, hk]
+      rw [hst, hgr]
+      exact ⟨ha_lo, ha_hi⟩
+
+/-- Non-degenerate exact-collapse witness for `lemma_bounds_neighborhood1_repaired`,
+`lemma_bounds_neighborhood2_repaired`, `theorem_main_result_repaired`, and
+`corollary_main_result_safeguarded_bb` on `ℝ` (`n = 2`, `μ = 1 < L = 2`, `αMin = 1 / 2`,
+`αMax = 2 / 3`, `ρ = 5 / 6 < 1`, `G = 2 > 0`, `agentMean x₀ = 1 ≠ 0`). -/
+theorem distributed_exact_collapse_nonvacuity_witness :
+    let W := Optimization.twoAgentMixMatrix (1 / 4 : ℝ)
+    let f : Fin 2 → ℝ → ℝ := fun _ x ↦ (7 / 8 : ℝ) * x ^ 2 - (1 / 4 : ℝ) * √(1 + x ^ 2)
+    let g : Fin 2 → ℝ → ℝ := fun _ x ↦ (7 / 4 : ℝ) * x - (1 / 4 : ℝ) * (x / √(1 + x ^ 2))
+    let α₀ : Fin 2 → ℝ := fun _ ↦ 1 / 2
+    let x₀ : Fin 2 → ℝ := fun _ ↦ 1
+    let x₁ := distBB1Iter W g α₀ x₀
+    let x₂ := distBB2Iter W g α₀ x₀
+    let xs₁ := distSafeguardedBB1Iter W (fun _ ↦ 1 / 2) (fun _ ↦ 2 / 3) g α₀ x₀
+    let xs₂ := distSafeguardedBB2Iter W (fun _ ↦ 1 / 2) (fun _ ↦ 2 / 3) g α₀ x₀
+    StrongConvexOn Set.univ (1 : ℝ) (fun z ↦ (2 : ℝ)⁻¹ * ∑ i : Fin 2, f i z) ∧
+    (∀ i : Fin 2, TauCeti.HasLipschitzGrad (2 : ℝ) (f i) (g i)) ∧
+    IsMinOn (fun z ↦ (2 : ℝ)⁻¹ * ∑ i : Fin 2, f i z) Set.univ (0 : ℝ) ∧
+    (0 : ℝ) < 2 ∧ Optimization.agentMean x₀ ≠ 0 ∧
+    Optimization.consensusEnergy x₀ = 0 ∧ (∀ i j : Fin 2, α₀ i = α₀ j) ∧
+    (∀ i j : Fin 2, g i = g j) ∧
+    (∀ k : ℕ, Optimization.consensusEnergy (x₁ k) = 0 ∧
+      Optimization.consensusEnergy (x₂ k) = 0 ∧
+      Optimization.consensusEnergy (xs₁ k) = 0 ∧
+      Optimization.consensusEnergy (xs₂ k) = 0) ∧
+    (∀ k i, ‖x₁ k i - 0‖ ≤ (5 / 6 : ℝ) ^ k * ‖Optimization.agentMean x₀ - 0‖ ∧
+      ‖x₂ k i - 0‖ ≤ (5 / 6 : ℝ) ^ k * ‖Optimization.agentMean x₀ - 0‖ ∧
+      ‖xs₁ k i - 0‖ ≤ (5 / 6 : ℝ) ^ k * ‖Optimization.agentMean x₀ - 0‖ ∧
+      ‖xs₂ k i - 0‖ ≤ (5 / 6 : ℝ) ^ k * ‖Optimization.agentMean x₀ - 0‖) := by
+  intro W f g α₀ x₀ x₁ x₂ xs₁ xs₂
+  have hf_eq : f = fun _ ↦ witnessPhi := rfl
+  have hg_def : g = fun _ ↦ witnessDPhi := rfl
+  have hW : W ∈ doublyStochastic ℝ (Fin 2) :=
+    Optimization.twoAgentMixMatrix_mem_doublyStochastic (by norm_num) (by norm_num)
+  have hop : ∀ u : EuclideanSpace ℝ (Fin 2),
+      ‖(W - Optimization.centeringMatrix 2).toEuclideanLin u‖ ≤ (1 / 2 : ℝ) * ‖u‖ := fun u ↦ by
+    have h := Optimization.opNorm_twoAgentMixMatrix_sub_centering (1 / 4 : ℝ) u
+    rw [show |(1 : ℝ) - 2 * (1 / 4)| = 1 / 2 by norm_num] at h
+    simpa only [W, map_sub, LinearMap.sub_apply] using h
+  have hf_avg : StrongConvexOn Set.univ (1 : ℝ) (fun z ↦ (2 : ℝ)⁻¹ * ∑ i : Fin 2, f i z) := by
+    have heq : (fun z : ℝ ↦ (2 : ℝ)⁻¹ * ∑ i : Fin 2, f i z) = witnessPhi := by
+      ext z; simp only [hf_eq, Fin.sum_univ_two]; ring
+    rw [heq]; exact strongConvexOn_witnessPhi
+  have hmin_avg : IsMinOn (fun z ↦ (2 : ℝ)⁻¹ * ∑ i : Fin 2, f i z) Set.univ (0 : ℝ) := by
+    have heq : (fun z : ℝ ↦ (2 : ℝ)⁻¹ * ∑ i : Fin 2, f i z) = witnessPhi := by
+      ext z; simp only [hf_eq, Fin.sum_univ_two]; ring
+    rw [heq]; exact isMinOn_witnessPhi
+  have hgrad : ∀ i : Fin 2, TauCeti.HasLipschitzGrad (2 : ℝ) (f i) (g i) := fun _ ↦ by
+    change TauCeti.HasLipschitzGrad 2 witnessPhi witnessDPhi
+    exact hasLipschitzGrad_witnessPhi
+  have hstep1 : ∀ s y : ℝ, s ≠ 0 → y ≠ 0 → Optimization.bbStepLong s y = s / y :=
+    fun s y hs hy ↦ by
+      rw [Optimization.bbStepLong_def, RCLike.inner_apply, conj_trivial, Real.norm_eq_abs, sq_abs]
+      field_simp [hs, hy]
+  have hstep2 : ∀ s y : ℝ, s ≠ 0 → y ≠ 0 → Optimization.bbStepShort s y = s / y :=
+    fun s y hs hy ↦ by
+      rw [Optimization.bbStepShort_def, RCLike.inner_apply, conj_trivial, Real.norm_eq_abs, sq_abs]
+      field_simp [hs, hy]
+  have htr1 := fun k ↦ witnessPhi_traj_inv Optimization.bbStepLong hstep1 k
+  have htr2 := fun k ↦ witnessPhi_traj_inv Optimization.bbStepShort hstep2 k
+  have hα1 : ∀ k i, (1 / 2 : ℝ) ≤ distBBStep1 g α₀ x₁ k i ∧
+      distBBStep1 g α₀ x₁ k i ≤ 2 / 3 := fun k i ↦ by
+    obtain ⟨_, _, _, _, _, _, hbd⟩ := htr1 k
+    rw [distBBStep1_def]
+    cases k with | zero => exact hbd i | succ m => exact hbd i
+  have hα2 : ∀ k i, (1 / 2 : ℝ) ≤ distBBStep2 g α₀ x₂ k i ∧
+      distBBStep2 g α₀ x₂ k i ≤ 2 / 3 := fun k i ↦ by
+    obtain ⟨_, _, _, _, _, _, hbd⟩ := htr2 k
+    rw [distBBStep2_def]
+    cases k with | zero => exact hbd i | succ m => exact hbd i
+  have hg_step : ∀ (step0 : ℝ → ℝ → ℝ)
+      (hstep : ∀ s y : ℝ, s ≠ 0 → y ≠ 0 → step0 s y = s / y) (k : ℕ) (j : Fin 2),
+      ‖g j (distTwoPointIter (fun _ ↦ step0) W g α₀ x₀ k j)‖ ≤ (2 : ℝ) := fun step0 hstep k j ↦ by
+    obtain ⟨c, c', hk, hc'0, hc'c, hc1, _⟩ := witnessPhi_traj_inv step0 hstep k
+    have hc_pos : 0 < c := hc'0.trans hc'c
+    have hval : distTwoPointIter (fun _ ↦ step0) W g α₀ x₀ k j = c := by
+      rw [distTwoPointIter_apply, hg_def, hk]
+    rw [hval, show g j c = witnessDPhi c from rfl, Real.norm_eq_abs]
+    have hbd := witnessDPhi_pos_bounds hc_pos
+    rw [abs_of_pos (by linarith)]
+    linarith
+  have hg1 : ∀ k j, ‖g j (x₁ k j)‖ ≤ (2 : ℝ) := hg_step Optimization.bbStepLong hstep1
+  have hg2 : ∀ k j, ‖g j (x₂ k j)‖ ≤ (2 : ℝ) := hg_step Optimization.bbStepShort hstep2
+  have hce0 : Optimization.consensusEnergy x₀ = 0 := Optimization.consensusEnergy_const 1
+  have hα0_eq : ∀ i j : Fin 2, α₀ i = α₀ j := fun _ _ ↦ rfl
+  have hg_eq : ∀ i j : Fin 2, g i = g j := fun _ _ ↦ rfl
+  have hmain := theorem_main_result_repaired (n := 2) (by decide) hW hop (by norm_num)
+    (by norm_num) (by norm_num) hf_avg hgrad hmin_avg α₀ (αMin := 1 / 2) (αMax := 2 / 3)
+    (by norm_num) (by norm_num) (by rw [bbStepUpperBound_def]; norm_num) x₀ hα1 hα2
+    (by norm_num) (G := 2) (by norm_num) hg1 hg2
+  obtain ⟨hce12, hx1_le, hx2_le⟩ := hmain.2.2.2.2.2 hce0 hα0_eq hg_eq
+  have hstate_xs1 : ∀ k : ℕ,
+      distTwoPointState (fun _ ↦ Optimization.distBBStep (1 / 2) (2 / 3)) W g
+        (fun i ↦ min (2 / 3) (max (1 / 2) (α₀ i))) x₀ k =
+      distTwoPointState (fun _ ↦ Optimization.bbStepLong) W g α₀ x₀ k := by
+    intro k
+    induction k with
+    | zero =>
+      simp only [distTwoPointState_zero]
+      congr 2; ext i; dsimp only [α₀]; norm_num
+    | succ k ih =>
+      rw [distTwoPointState_succ, ih, distTwoPointState_succ]
+      obtain ⟨c, c', hk, _, hc'c, _, _⟩ := htr1 k
+      rw [← hg_def] at hk
+      change (let p := distTwoPointState (fun _ ↦ Optimization.bbStepLong) W g α₀ x₀ k
+        (distConsensusStep W g (fun i ↦ Optimization.distBBStep (1 / 2) (2 / 3)
+          (p.1 i - p.2 i) (g i (p.1 i) - g i (p.2 i))) p.1, p.1)) = _
+      rw [hk]
+      dsimp only
+      have hα_mem := hα1 (k + 1)
+      have hα_eq : (fun i : Fin 2 ↦ Optimization.distBBStep (1 / 2) (2 / 3) (c' - c)
+          (g i c' - g i c)) =
+          fun i : Fin 2 ↦ Optimization.bbStepLong (c' - c) (g i c' - g i c) := by
+        ext i
+        have hmem_i := hα_mem i
+        have hst_eq : distStepDev x₁ k i = c' - c := by
+          simp only [x₁, distStepDev_apply, distBB1Iter_eq_distTwoPointIter, distTwoPointIter_apply]
+          rw [hk]
+          change (distTwoPointState (fun _ ↦ Optimization.bbStepLong) W g α₀ x₀ (k + 1)).2 i - c =
+            c' - c
+          rw [distTwoPointState_succ, hk]
+        have hgr_eq : distGradDev g x₁ k i = g i c' - g i c := by
+          simp only [x₁, distGradDev_apply, distBB1Iter_eq_distTwoPointIter, distTwoPointIter_apply]
+          rw [hk]
+          change g i ((distTwoPointState (fun _ ↦ Optimization.bbStepLong) W g α₀ x₀ (k + 1)).2 i) -
+            g i c = g i c' - g i c
+          rw [distTwoPointState_succ, hk]
+        rw [distBBStep1_succ, hst_eq, hgr_eq] at hmem_i
+        obtain ⟨ξ, _, hslope⟩ := exists_hasDerivAt_eq_slope witnessDPhi witnessDDPhi hc'c
+          (fun z _ ↦ (hasDerivAt_witnessDPhi z).continuousAt.continuousWithinAt)
+          (fun z _ ↦ hasDerivAt_witnessDPhi z)
+        have hdd_pos : 0 < witnessDDPhi ξ := by linarith [(witnessDDPhi_bounds ξ).1]
+        have hy_eq : witnessDPhi c' - witnessDPhi c = witnessDDPhi ξ * (c' - c) := by
+          have h1 : witnessDPhi c - witnessDPhi c' = witnessDDPhi ξ * (c - c') := by
+            rw [hslope, div_mul_cancel₀ _ (sub_ne_zero.2 hc'c.ne')]
+          linarith
+        have hinner_pos : 0 < ⟪c' - c, g i c' - g i c⟫_ℝ := by
+          rw [RCLike.inner_apply, conj_trivial,
+            show g i c' - g i c = witnessDDPhi ξ * (c' - c) from hy_eq,
+            show (witnessDDPhi ξ * (c' - c)) * (c' - c) = witnessDDPhi ξ * (c' - c) ^ 2 by ring]
+          exact mul_pos hdd_pos (sq_pos_of_ne_zero (sub_ne_zero.2 hc'c.ne))
+        simp only [Optimization.distBBStep_def, hinner_pos, ↓reduceIte,
+          ← Optimization.bbStepLong_def, max_eq_right hmem_i.1, min_eq_right hmem_i.2]
+      rw [hα_eq]
+  have hxs1_eq : ∀ k, xs₁ k = x₁ k := fun k ↦ by
+    change (distTwoPointState (fun _ ↦ Optimization.distBBStep (1 / 2) (2 / 3)) W g
+      (fun i ↦ min (2 / 3) (max (1 / 2) (α₀ i))) x₀ k).2 =
+      (distTwoPointState (fun _ ↦ Optimization.bbStepLong) W g α₀ x₀ k).2
+    rw [hstate_xs1 k]
+  have hstate_xs2 : ∀ k : ℕ,
+      distTwoPointState
+        (fun _ s y ↦ Optimization.distBBStep (1 / 2) (2 / 3) (Optimization.bbStepShort s y • y) y)
+        W g (fun i ↦ min (2 / 3) (max (1 / 2) (α₀ i))) x₀ k =
+      distTwoPointState (fun _ ↦ Optimization.bbStepShort) W g α₀ x₀ k := by
+    intro k
+    induction k with
+    | zero =>
+      simp only [distTwoPointState_zero]
+      congr 2; ext i; dsimp only [α₀]; norm_num
+    | succ k ih =>
+      rw [distTwoPointState_succ, ih, distTwoPointState_succ]
+      obtain ⟨c, c', hk, _, hc'c, _, _⟩ := htr2 k
+      rw [← hg_def] at hk
+      change (let p := distTwoPointState (fun _ ↦ Optimization.bbStepShort) W g α₀ x₀ k
+        (distConsensusStep W g (fun i ↦ Optimization.distBBStep (1 / 2) (2 / 3)
+          (Optimization.bbStepShort (p.1 i - p.2 i) (g i (p.1 i) - g i (p.2 i)) •
+            (g i (p.1 i) - g i (p.2 i))) (g i (p.1 i) - g i (p.2 i))) p.1, p.1)) = _
+      rw [hk]
+      dsimp only
+      have hα_mem := hα2 (k + 1)
+      have hα_eq : (fun i : Fin 2 ↦ Optimization.distBBStep (1 / 2) (2 / 3)
+          (Optimization.bbStepShort (c' - c) (g i c' - g i c) • (g i c' - g i c))
+          (g i c' - g i c)) =
+          fun i : Fin 2 ↦ Optimization.bbStepShort (c' - c) (g i c' - g i c) := by
+        ext i
+        have hmem_i := hα_mem i
+        have hst_eq : distStepDev x₂ k i = c' - c := by
+          simp only [x₂, distStepDev_apply, distBB2Iter_eq_distTwoPointIter, distTwoPointIter_apply]
+          rw [hk]
+          change (distTwoPointState (fun _ ↦ Optimization.bbStepShort) W g α₀ x₀ (k + 1)).2 i -
+            c = c' - c
+          rw [distTwoPointState_succ, hk]
+        have hgr_eq : distGradDev g x₂ k i = g i c' - g i c := by
+          simp only [x₂, distGradDev_apply, distBB2Iter_eq_distTwoPointIter, distTwoPointIter_apply]
+          rw [hk]
+          change g i ((distTwoPointState (fun _ ↦ Optimization.bbStepShort) W g α₀ x₀ (k + 1)).2 i)
+            - g i c = g i c' - g i c
+          rw [distTwoPointState_succ, hk]
+        rw [distBBStep2_succ, hst_eq, hgr_eq] at hmem_i
+        obtain ⟨ξ, _, hslope⟩ := exists_hasDerivAt_eq_slope witnessDPhi witnessDDPhi hc'c
+          (fun z _ ↦ (hasDerivAt_witnessDPhi z).continuousAt.continuousWithinAt)
+          (fun z _ ↦ hasDerivAt_witnessDPhi z)
+        have hdd_pos : 0 < witnessDDPhi ξ := by linarith [(witnessDDPhi_bounds ξ).1]
+        have hy_eq : witnessDPhi c' - witnessDPhi c = witnessDDPhi ξ * (c' - c) := by
+          have h1 : witnessDPhi c - witnessDPhi c' = witnessDDPhi ξ * (c - c') := by
+            rw [hslope, div_mul_cancel₀ _ (sub_ne_zero.2 hc'c.ne')]
+          linarith
+        have hy_ne : g i c' - g i c ≠ 0 := by
+          change witnessDPhi c' - witnessDPhi c ≠ 0
+          rw [hy_eq]; exact mul_ne_zero hdd_pos.ne' (sub_ne_zero.2 hc'c.ne)
+        have hshort_pos : 0 < Optimization.bbStepShort (c' - c) (g i c' - g i c) := by
+          linarith [hmem_i.1]
+        have hinner_pos : 0 < ⟪Optimization.bbStepShort (c' - c) (g i c' - g i c) •
+            (g i c' - g i c), g i c' - g i c⟫_ℝ := by
+          rw [real_inner_smul_left, real_inner_self_eq_norm_sq]
+          exact mul_pos hshort_pos (sq_pos_of_ne_zero (norm_ne_zero_iff.2 hy_ne))
+        have hbb1_eq : Optimization.bbStepLong
+            (Optimization.bbStepShort (c' - c) (g i c' - g i c) • (g i c' - g i c))
+            (g i c' - g i c) =
+            Optimization.bbStepShort (c' - c) (g i c' - g i c) := by
+          rw [Optimization.bbStepLong_def, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
+            real_inner_smul_left, real_inner_self_eq_norm_sq]
+          have hn0 : ‖g i c' - g i c‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2 hy_ne)
+          field_simp [hshort_pos.ne', hn0]
+        simp only [Optimization.distBBStep_def, hinner_pos, ↓reduceIte,
+          ← Optimization.bbStepLong_def, hbb1_eq, max_eq_right hmem_i.1, min_eq_right hmem_i.2]
+      rw [hα_eq]
+  have hxs2_eq : ∀ k, xs₂ k = x₂ k := fun k ↦ by
+    change (distTwoPointState
+      (fun _ s y ↦ Optimization.distBBStep (1 / 2) (2 / 3) (Optimization.bbStepShort s y • y) y)
+      W g (fun i ↦ min (2 / 3) (max (1 / 2) (α₀ i))) x₀ k).2 =
+      (distTwoPointState (fun _ ↦ Optimization.bbStepShort) W g α₀ x₀ k).2
+    rw [hstate_xs2 k]
+  have hsafe := corollary_main_result_safeguarded_bb (n := 2) (by decide) hW hop (by norm_num)
+    (by norm_num) (by norm_num) hf_avg hgrad hmin_avg α₀ (αMin := 1 / 2) (αMax := 2 / 3)
+    (by norm_num) (by norm_num) (by rw [bbStepUpperBound_def]; norm_num) x₀
+    (by norm_num) (G := 2) (by norm_num)
+    (fun k j ↦ by change ‖g j (xs₁ k j)‖ ≤ 2; rw [hxs1_eq k]; exact hg1 k j)
+    (fun k j ↦ by change ‖g j (xs₂ k j)‖ ≤ 2; rw [hxs2_eq k]; exact hg2 k j)
+  obtain ⟨hces, hxs1_le, hxs2_le⟩ := hsafe.2.2.2.2.2 hce0 hα0_eq hg_eq
+  have hmean1 : Optimization.agentMean x₀ = 1 := Optimization.agentMean_const (by decide) 1
+  have hρ_eq : max (1 - (1 : ℝ) * (1 / 2) + (2 : ℝ) * (2 / 3 - 1 / 2)) 0 = 5 / 6 := by norm_num
+  simp only [hρ_eq] at hx1_le hx2_le hxs1_le hxs2_le
+  exact ⟨hf_avg, hgrad, hmin_avg, by norm_num, by rw [hmean1]; norm_num, hce0, hα0_eq, hg_eq,
+    fun k ↦ ⟨(hce12 k).1, (hce12 k).2, (hces k).1, (hces k).2⟩,
+    fun k i ↦ ⟨hx1_le k i, hx2_le k i, hxs1_le k i, hxs2_le k i⟩⟩
 
 end QuadraticSimulation
 

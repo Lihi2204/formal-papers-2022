@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum
 
 This module formalizes Sections 1 and 2 of Silvia Noschese and Lothar Reichel,
 *On the banded Toeplitz structured distance to symmetric positive semidefiniteness*
-(`arXiv:2204.05812`, *Electron. J. Linear Algebra* 38 (2022), pp. 260–273):
+(`arXiv:2204.05812v1`, *Electron. J. Linear Algebra* 38 (2022), pp. 260–273):
 
 - **Banded Toeplitz matrices and unstructured PSD distance**: equivalence between
   `Matrix.psdDist A` and the infimum of `‖E‖_F` over
@@ -34,7 +34,7 @@ This module formalizes Sections 1 and 2 of Silvia Noschese and Lothar Reichel,
   `3 × 3` symmetric positive definite matrix `ex00Matrix` whose Frobenius-nearest Toeplitz
   (and tridiagonal Toeplitz) matrix `tridiagToeplitz 3 (199 / 4) 67 (199 / 4)` is symmetric
   indefinite.
-- **Structured distance to normality (, , shift remark, )**:
+- **Structured distance to normality (Theorem 2.1, Eq. (4), shift remark, Corollary 2.2)**:
   classification of normal `(2k + 1)`-banded Toeplitz matrices for `k ≤ ⌊n / 2⌋`, distance and
   projection formulas governed by `∑_{h=1}^k (n - h) σ_h τ_h`, diagonal-shift invariance of
   the structured normality distance, and tridiagonal specialization `k = 1`.
@@ -69,22 +69,22 @@ This module formalizes Sections 1 and 2 of Silvia Noschese and Lothar Reichel,
 ## Source correspondence
 
 Corresponds to `paperfinal.tex`, Sections 1 and 2:
--  (eq. 1): `Matrix.bandedToeplitz`.
--  (eq. 2): `Papers.arxiv_2204_05812.unstructuredPsdDist_eq_inf_pert`,
+- Section 1 (Eq. (1)): `Matrix.bandedToeplitz`.
+- Section 1 (Eq. (2)): `Papers.arxiv_2204_05812.unstructuredPsdDist_eq_inf_pert`,
   `Papers.arxiv_2204_05812.unstructuredPsdDist_attained`.
--  (eq. 3) and polar-factor formula (lines 160–167):
+- Section 1 (Eq. (3)) and polar-factor formula (lines 160–167):
   `Papers.arxiv_2204_05812.symPolarFactor`,
   `Papers.arxiv_2204_05812.symPolarFactor_eq_spectral`,
   `Papers.arxiv_2204_05812.unstructuredPsdDist_eq_sqrt`,
   `Papers.arxiv_2204_05812.highamNearestPsd_eq_half_add_polar`,
   `Papers.arxiv_2204_05812.highamNearestPsd_optimality_unique`,
   `Papers.arxiv_2204_05812.polarFactor_and_highamNearestPsd_not_toeplitz_not_banded`.
--  (Example 1): `Papers.arxiv_2204_05812.ex00Matrix`,
+- Section 1 (Example 1): `Papers.arxiv_2204_05812.ex00Matrix`,
   `Papers.arxiv_2204_05812.isSymm_ex00Matrix`, `Papers.arxiv_2204_05812.posDef_ex00Matrix`,
   `Papers.arxiv_2204_05812.toeplitzProj_ex00Matrix`,
   `Papers.arxiv_2204_05812.bandedToeplitzProj_ex00Matrix`,
   `Papers.arxiv_2204_05812.indefinite_toeplitzProj_ex00Matrix`.
--  (Theorem 2.1) and  (eq. 4):
+- Section 2 (Theorem 2.1 and Eq. (4)):
   `Papers.arxiv_2204_05812.bandedToeplitz_normal_iff`,
   `Papers.arxiv_2204_05812.bandedToeplitz_normal_iff_isSymm_or_isShiftedSkewSymm`,
   `Papers.arxiv_2204_05812.bandedToeplitz_normalDist_sq`,
@@ -93,17 +93,20 @@ Corresponds to `paperfinal.tex`, Sections 1 and 2:
   `Papers.arxiv_2204_05812.bandedToeplitz_normal_proj_of_corr_zero`.
 - Section 2 diagonal-shift remark (lines 240–244):
   `Papers.arxiv_2204_05812.bandedToeplitz_normalDist_sub_diag`.
--  (Corollary 2.2): `Papers.arxiv_2204_05812.tridiag_normalDist_sq`,
+- Section 2 (Corollary 2.2): `Papers.arxiv_2204_05812.tridiag_normalDist_sq`,
   `Papers.arxiv_2204_05812.tridiag_normalDist_sq_eq_min`,
   `Papers.arxiv_2204_05812.tridiag_closest_normal_symm_of_mul_nonneg`,
   `Papers.arxiv_2204_05812.tridiag_closest_normal_skew_of_mul_nonpos`.
 
 ## Formalization Notes
 
-None.
+Corollary 2.2 (`tridiag_normalDist_sq`, `tridiag_normalDist_sq_eq_min`,
+`tridiag_closest_normal_symm_of_mul_nonneg`, `tridiag_closest_normal_skew_of_mul_nonpos`)
+explicitly records `2 ≤ n`, matching `k = 1 ≤ ⌊n / 2⌋` from Theorem 2.1
+(`paperfinal.tex:212`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -118,7 +121,7 @@ section UnstructuredPSD
 
 /-- The symmetric polar factor `H = Z * diagonal (|λ_i(B)|) * Zᵀ` of the symmetric part
 `B = Matrix.symPart A` of a real square matrix `A`. -/
-def symPolarFactor {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) :
+@[expose] def symPolarFactor {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) :
     Matrix n n ℝ :=
   (isHermitian_symPart A).cfc abs
 
@@ -372,7 +375,7 @@ section Example1
 
 /-- Concrete `3 × 3` symmetric positive definite matrix with entries `100, 99, 1/2, 1` whose
 nearest Toeplitz projection is indefinite. -/
-def ex00Matrix : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def ex00Matrix : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     match i.1, j.1 with
     | 0, 0 => 100

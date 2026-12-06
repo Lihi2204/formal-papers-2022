@@ -348,9 +348,12 @@ variable {L : Language.{u, v}} {α : Type}
   fun i => R i ∪ {z | @Formula.Realize _ M (@addRelsStruct L _ S.arity M inst R) _
     (S.stepForm i) (Sum.elim v z)}
 
-theorem le_step (S : MultiIFP L α) (M : Type w) [L.Structure M] (v : α → M)
-    (R : RelInterp S.arity M) : R ≤ S.step M v R :=
-  fun _ _ hx => Or.inl hx
+theorem le_step (S : MultiIFP L α) (M : Type w) [inst : L.Structure M] (v : α → M)
+    (R : RelInterp S.arity M) : R ≤ S.step M v R := by
+  intro i
+  change R i ⊆ R i ∪ {z | @Formula.Realize _ M (@addRelsStruct L _ S.arity M inst R) _
+    (S.stepForm i) (Sum.elim v z)}
+  exact Set.subset_union_left
 
 /-- Stage `n` of the inflationary iteration starting from `⊥`. -/
 @[expose] def stage (S : MultiIFP L α) (M : Type w) [L.Structure M] (v : α → M) :
@@ -364,11 +367,13 @@ theorem stage_monotone (S : MultiIFP L α) (M : Type w) [L.Structure M] (v : α 
 
 theorem stage_eq_of_step_eq (S : MultiIFP L α) (M : Type w) [L.Structure M] (v : α → M)
     {n : ℕ} (hfix : S.step M v (S.stage M v n) = S.stage M v n) :
-    ∀ k, S.stage M v (n + k) = S.stage M v n
-  | 0 => rfl
-  | k + 1 => by
-      change S.step M v (S.stage M v (n + k)) = S.stage M v n
-      rw [stage_eq_of_step_eq S M v hfix k, hfix]
+    ∀ k, S.stage M v (n + k) = S.stage M v n := by
+  intro k
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    change S.step M v (S.stage M v (n + k)) = S.stage M v n
+    rw [ih, hfix]
 
 /-- Limit interpretation `R^∞ = ⋃ n, stage n`. -/
 @[expose] def fixpoint (S : MultiIFP L α) (M : Type w) [L.Structure M] (v : α → M) :
@@ -454,8 +459,7 @@ theorem stage_eq_fixpoint_of_finite (S : MultiIFP L α) (M : Type w) [L.Structur
 theorem realize_def (S : MultiIFP L α) {M : Type w} [inst : L.Structure M] (v : α → M) :
     S.Realize v ↔
       @Formula.Realize _ M (@addRelsStruct L _ S.arity M inst (S.fixpoint M v)) _
-        S.postForm v :=
-  Iff.rfl
+        S.postForm v := by rfl
 
 /-- Map a `MultiIFP` along a language homomorphism `f : L₁ →ᴸ L₂`. -/
 abbrev mapLang {L₁ L₂ : Language.{u, v}} (f : L₁ →ᴸ L₂) (S : MultiIFP L₁ α) :
@@ -501,7 +505,7 @@ end MultiIFP
 section MultiIFPBasic
 
 /-- Zero-relation `MultiIFP` wrapping a plain first-order formula. -/
-abbrev multiIFP_ofFO {L : Language.{u, v}} {α : Type} (φ : L.Formula α) : MultiIFP L α where
+abbrev multiIFPOfFO {L : Language.{u, v}} {α : Type} (φ : L.Formula α) : MultiIFP L α where
   numRel := 0
   arity := Fin.elim0
   stepForm i := i.elim0
@@ -509,13 +513,13 @@ abbrev multiIFP_ofFO {L : Language.{u, v}} {α : Type} (φ : L.Formula α) : Mul
 
 theorem realize_multiIFP_ofFO {L : Language.{u, v}} {α : Type} (φ : L.Formula α)
     {M : Type w} [inst : L.Structure M] (v : α → M) :
-    (multiIFP_ofFO φ).Realize v ↔ φ.Realize v := by
-  let _ := @addRelsStruct L _ Fin.elim0 M inst ((multiIFP_ofFO φ).fixpoint M v)
-  let _ := addRelsInl_isExpansionOn (L := L) (ar := Fin.elim0) M ((multiIFP_ofFO φ).fixpoint M v)
+    (multiIFPOfFO φ).Realize v ↔ φ.Realize v := by
+  let _ := @addRelsStruct L _ Fin.elim0 M inst ((multiIFPOfFO φ).fixpoint M v)
+  let _ := addRelsInl_isExpansionOn (L := L) (ar := Fin.elim0) M ((multiIFPOfFO φ).fixpoint M v)
   exact LHom.realize_onFormula (addRelsInl L Fin.elim0) φ
 
 /-- Negate a `MultiIFP` by negating its post-formula. -/
-abbrev multiIFP_neg {L : Language.{u, v}} {α : Type} (S : MultiIFP L α) : MultiIFP L α where
+abbrev multiIFPNeg {L : Language.{u, v}} {α : Type} (S : MultiIFP L α) : MultiIFP L α where
   numRel := S.numRel
   arity := S.arity
   stepForm := S.stepForm
@@ -523,22 +527,22 @@ abbrev multiIFP_neg {L : Language.{u, v}} {α : Type} (S : MultiIFP L α) : Mult
 
 theorem realize_multiIFP_neg {L : Language.{u, v}} {α : Type} (S : MultiIFP L α)
     {M : Type w} [inst : L.Structure M] (v : α → M) :
-    (multiIFP_neg S).Realize v ↔ ¬ S.Realize v := by
-  have hstage : ∀ n, (multiIFP_neg S).stage M v n = S.stage M v n := fun n => by
+    (multiIFPNeg S).Realize v ↔ ¬ S.Realize v := by
+  have hstage : ∀ n, (multiIFPNeg S).stage M v n = S.stage M v n := fun n => by
     induction n with
     | zero => rfl
     | succ n ih =>
-        change (multiIFP_neg S).step M v ((multiIFP_neg S).stage M v n) = S.step M v (S.stage M v n)
+        change (multiIFPNeg S).step M v ((multiIFPNeg S).stage M v n) = S.step M v (S.stage M v n)
         rw [ih]; rfl
-  have hfix : (multiIFP_neg S).fixpoint M v = S.fixpoint M v := by
+  have hfix : (multiIFPNeg S).fixpoint M v = S.fixpoint M v := by
     funext i; simp only [MultiIFP.fixpoint, hstage]
   change @Formula.Realize _ M
-      (@addRelsStruct L _ S.arity M inst ((multiIFP_neg S).fixpoint M v)) _ (∼S.postForm) v ↔ _
+      (@addRelsStruct L _ S.arity M inst ((multiIFPNeg S).fixpoint M v)) _ (∼S.postForm) v ↔ _
   rw [hfix]
   exact @Formula.realize_not _ M (@addRelsStruct L _ S.arity M inst (S.fixpoint M v)) _ S.postForm v
 
 /-- Conjunction of two `MultiIFP` systems by taking the disjoint union of their relations. -/
-abbrev multiIFP_conj {L : Language.{u, v}} {α : Type}
+abbrev multiIFPConj {L : Language.{u, v}} {α : Type}
     (S₁ S₂ : MultiIFP L α) : MultiIFP L α :=
   let ar : Fin (S₁.numRel + S₂.numRel) → ℕ := Fin.append S₁.arity S₂.arity
   let emb₁ : addRels L S₁.arity →ᴸ addRels L ar :=
@@ -562,8 +566,8 @@ abbrev multiIFP_conj {L : Language.{u, v}} {α : Type}
 
 theorem realize_multiIFP_conj {L : Language.{u, v}} {α : Type}
     (S₁ S₂ : MultiIFP L α) {M : Type w} [inst : L.Structure M] (v : α → M) :
-    (multiIFP_conj S₁ S₂).Realize v ↔ S₁.Realize v ∧ S₂.Realize v := by
-  let S := multiIFP_conj S₁ S₂
+    (multiIFPConj S₁ S₂).Realize v ↔ S₁.Realize v ∧ S₂.Realize v := by
+  let S := multiIFPConj S₁ S₂
   let ar : Fin (S₁.numRel + S₂.numRel) → ℕ := Fin.append S₁.arity S₂.arity
   let emb₁ : addRels L S₁.arity →ᴸ addRels L ar :=
     { onFunction := fun _ f => f
@@ -630,7 +634,7 @@ theorem realize_multiIFP_conj {L : Language.{u, v}} {α : Type}
           let _ := hExp₁'
           change (S.stepForm (Fin.castAdd S₂.numRel i)).Realize
               (Sum.elim v (z ∘ Fin.cast (Fin.append_left S₁.arity S₂.arity i))) ↔ _
-          simp only [S, multiIFP_conj, Fin.addCases_left, Formula.realize_relabel]
+          simp only [S, multiIFPConj, Fin.addCases_left, Formula.realize_relabel]
           rw [LHom.realize_onFormula emb₁ (S₁.stepForm i)]
           have harg : Sum.elim v (z ∘ Fin.cast (Fin.append_left S₁.arity S₂.arity i)) ∘
               Sum.map id (Fin.cast (Fin.append_left S₁.arity S₂.arity i).symm) = Sum.elim v z := by
@@ -651,7 +655,7 @@ theorem realize_multiIFP_conj {L : Language.{u, v}} {α : Type}
           let _ := hExp₂'
           change (S.stepForm (Fin.natAdd S₁.numRel j)).Realize
               (Sum.elim v (z ∘ Fin.cast (Fin.append_right S₁.arity S₂.arity j))) ↔ _
-          simp only [S, multiIFP_conj, Fin.addCases_right, Formula.realize_relabel]
+          simp only [S, multiIFPConj, Fin.addCases_right, Formula.realize_relabel]
           rw [LHom.realize_onFormula emb₂ (S₂.stepForm j)]
           have harg : Sum.elim v (z ∘ Fin.cast (Fin.append_right S₁.arity S₂.arity j)) ∘
               Sum.map id (Fin.cast (Fin.append_right S₁.arity S₂.arity j).symm) = Sum.elim v z := by
@@ -693,7 +697,7 @@ theorem realize_multiIFP_conj {L : Language.{u, v}} {α : Type}
 
 /-- Existential quantification of a `MultiIFP` over `Option α`: carry the quantified witness `y`
 as an extra last coordinate of every iterated relation. -/
-abbrev multiIFP_ex {L : Language.{u, v}} {α : Type}
+abbrev multiIFPEx {L : Language.{u, v}} {α : Type}
     (S : MultiIFP L (Option α)) : MultiIFP L α :=
   let ar' : Fin S.numRel → ℕ := fun i => S.arity i + 1
   let castF : ∀ n, (addRels L S.arity).Functions n → (addRels L ar').Functions n := fun _ f => f
@@ -724,8 +728,8 @@ abbrev multiIFP_ex {L : Language.{u, v}} {α : Type}
 
 theorem realize_multiIFP_ex {L : Language.{u, v}} {α : Type}
     (S : MultiIFP L (Option α)) {M : Type w} [inst : L.Structure M] (v : α → M) :
-    (multiIFP_ex S).Realize v ↔ ∃ y : M, S.Realize (Option.elim · y v) := by
-  let S' := multiIFP_ex S
+    (multiIFPEx S).Realize v ↔ ∃ y : M, S.Realize (Option.elim · y v) := by
+  let S' := multiIFPEx S
   let ar' : Fin S.numRel → ℕ := fun i => S.arity i + 1
   let castF : ∀ n, (addRels L S.arity).Functions n → (addRels L ar').Functions n := fun _ f => f
   let relDef : ∀ {l}, (addRels L S.arity).Relations l →

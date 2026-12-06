@@ -85,20 +85,20 @@ heat-diffusion characterizations of node and link resistance curvature) from Dev
 ## Source correspondence
 
 `main_arXiv.tex`:
-- §3.2 (`\label{SS: average distance characterization}`, L295–318): `\eqref{eq: average distance}`,
-  Proposition `\label{proposition: distance definitions for resistance curvature}`,
-  `\eqref{eq: curvature as variance}`.
+- §3.2 (`Average distance characterization`, L295–318): Equation (4),
+  Proposition 1, and Equation (7).
 - §4.2.3 (L417): Steinerberger relation `D w = u` vs `Ω p = 2 σ² u`.
-- App. A.2 (`\eqref{eq: QOmega}`, L628–633): `Q Ω = -2 I + 2 p uᵀ`.
-- App. B (`\label{A: alternative definitions}`, §§B.1–B.5, L664–749): distance, equilibrium
-  (Bapat's `Ω⁻¹`), Fiedler hyperacute simplex/circumsphere, variational max, heat-diffusion limits.
+- App. A.2 (Equation (19), L628–633): `Q Ω = -2 I + 2 p uᵀ`.
+- App. B (`Alternative definitions for the resistance curvature`, §§B.1–B.5, L664–749): distance,
+  equilibrium (Bapat's `Ω⁻¹`), Fiedler hyperacute simplex/circumsphere, variational max,
+  heat-diffusion limits.
 
 ## Formalization Notes
 
 Two typographical errata in `main_arXiv.tex` are disproved on `P_3`
 in `Papers.arxiv_2201_06385.exists_P3_curvature_and_errata_witness` and proved in repaired
 form:
-1. Line 669 repeats `\eqref{eq: QOmega}` as `Q Ω = -2 I + 2 u pᵀ` instead of `Q Ω = -2 I + 2 p uᵀ`
+1. Line 669 repeats Equation (19) as `Q Ω = -2 I + 2 u pᵀ` instead of `Q Ω = -2 I + 2 p uᵀ`
    (as at line 630). On `P_3`, `(Q Ω)₀₁ = 1 ≠ 0 = (-2 I + 2 u pᵀ)₀₁`.
 2. Line 691 writes `σ² = (1 / 4) ∑_{j ~ i} c_{ij} (ω_{ix} - ω_{jx})²` with `i` fixed instead of
    summing over all links `(1 / 4) ∑_{e ∈ L} c_e (ω_{e₁ x} - ω_{e₂ x})²` (equivalently
@@ -1475,6 +1475,11 @@ theorem exists_fin4_bridge_heat_variance_witness :
     fun i j hij ↦ inner_fiedlerFacetNormal_nonpos_of_ne N hij, hvar_lt, hheat2, hheat23⟩
 
 end Witnesses
+
+attribute [nolint defsWithUnderscore]
+  resistanceMatrix nodeCurvatureVec sigmaSq avgResistanceDist IsGraphDistribution
+  distributionVariance fiedlerEmbedding fiedlerFacetNormal fiedlerLinearExtension
+  heatDiffusionDistribution
 
 end Papers.arxiv_2201_06385
 

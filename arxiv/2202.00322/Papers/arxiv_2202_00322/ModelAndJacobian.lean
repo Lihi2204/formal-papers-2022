@@ -52,8 +52,8 @@ $F_p(S) = \mu(1 - S) G_p(S)$, and the disease-free equilibrium $(1, 0, 2, 0)$.
 ## Source correspondence
 
 - `goetz_sir_globallocal.tex` (`arXiv:2202.00322v1`), Section 2
-  (, `\eqref{E:Pairmodel}`, `\eqref{E:J_p}`) and Section 3 (,
-  `\eqref{E:XofS}`, `\eqref{E:Fp}`, `\eqref{E:Gp}`).
+  (lines 59–85, Eq. (1) and Eq. (2)) and Section 3 (lines 91–122,
+  stationary parametrization `X(S)` and equilibrium functions `F_p(S)`, `G_p(S)`).
 
 ## Formalization Notes
 

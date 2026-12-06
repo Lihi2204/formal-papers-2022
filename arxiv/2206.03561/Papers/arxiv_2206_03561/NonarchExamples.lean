@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2206_03561.NonarchStability
+public import Mathlib.NumberTheory.Padics.PadicNumbers
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -21,8 +22,8 @@ import Mathlib.Tactic.Ring
 # $p$-Adic Non-Vacuity Witnesses and Section 4 Counterexamples
 
 This module provides concrete $p$-adic witnesses and counterexamples in $\mathbb{Q}_2$ and
-$\mathbb{Q}_3$ accompanying `Papers.arxiv_2206_03561.NonarchStability` (`Theorem \ref{theo2}`
-and `Corollaries 5–9` of Idir Sadani, *"Stability of a new generalized reciprocal type functional
+$\mathbb{Q}_3$ accompanying `Papers.arxiv_2206_03561.NonarchStability` (Theorem 3
+and Corollaries 5–9 of Idir Sadani, *"Stability of a new generalized reciprocal type functional
 equation"*, `arXiv:2206.03561`).
 
 ## Main declarations
@@ -39,21 +40,21 @@ equation"*, `arXiv:2206.03561`).
   non-degenerate nowhere-zero non-reciprocal witness in $\mathbb{Q}_3$ directly invoking
   `nonarch_stability_forward_two`.
 - `Papers.arxiv_2206_03561.counterexample_theo2_vanishing_padic3`:
-  complete counterexample in $\mathbb{Q}_3$ to uniqueness in `Theorem \ref{theo2}` when vanishing
-  solutions are permitted: under all hypotheses including (\ref{c0}), two distinct global
+  complete counterexample in $\mathbb{Q}_3$ to uniqueness in Theorem 3 when vanishing
+  solutions are permitted: under all hypotheses including Eq. (4.1), two distinct global
   reciprocal solutions $g_1 = 0$ and $g_2(x) = x^{-2} \cdot \mathbf{1}_{|x|_3 \le 1/3}$ satisfy
-  the Theorem 2 bound (\ref{c2}).
+  the Theorem 3 bound Eq. (4.3).
 - `Papers.arxiv_2206_03561.counterexample_theo2_uniqueness_padic3`:
   sharpness witness in $\mathbb{Q}_3$ showing that at the critical exponent $a = -2$, omitting
-  (\ref{c0}) allows distinct global reciprocal solutions $g_1 = 0$ and $g_2(x) = x^{-2}$ within
-  the Theorem 2 bound (\ref{c2}).
+  Eq. (4.1) allows distinct global reciprocal solutions $g_1 = 0$ and $g_2(x) = x^{-2}$ within
+  the Theorem 3 bound Eq. (4.3).
 - `Papers.arxiv_2206_03561.counterexample_cor5_8_nonexistence_padic2`:
   direct $\mathbb{Q}_2$ non-existence disproof of `Corollaries 5–8` showing that $f(x) = 1$
   satisfies $\|\Lambda_f(x, y)\|_2 \le 1/8$ everywhere on the well-defined domain, yet no
   reciprocal solution $g : \mathbb{Q}_2^\times \to \mathbb{Q}_2$ exists within distance $1/8$.
 - `Papers.arxiv_2206_03561.counterexample_cor5_padic2`,
   `Papers.arxiv_2206_03561.counterexample_cor5_padic3`:
-  demonstrates that constant error bounds violate Theorem 2's hypothesis (\ref{c0}) in every
+  demonstrates that constant error bounds violate Theorem 3's hypothesis Eq. (4.1) in every
   non-Archimedean field and that backward iteration diverges in both $\mathbb{Q}_2$ and
   $\mathbb{Q}_3$.
 - `Papers.arxiv_2206_03561.counterexample_cor6_padic`:
@@ -711,12 +712,12 @@ theorem nonarch_stability_forward_padic3_witness :
     rw [hg_zero]
     simp [f]⟩
 
-/-- Complete counterexample in `ℚ_[3]` refuting the uniqueness claim in `Theorem \ref{theo2}`
+/-- Complete counterexample in `ℚ_[3]` refuting the uniqueness claim in Theorem 3
 (`main.tex` lines 288–298) when vanishing solutions are permitted: under ALL hypotheses of
-`Theorem \ref{theo2}` INCLUDING the asymptotic decay condition (\ref{c0}), for
+Theorem 3 INCLUDING the asymptotic decay condition Eq. (4.1), for
 `f = g₂ = fun x ↦ if ‖x‖ ≤ 1 / 3 then 1 / x ^ 2 else 0` and
 `G(x, y) = (if ‖x‖ ≤ 1 then 1 / ‖3 * x‖ ^ 2 else 0) + (if ‖y‖ ≤ 1 then 1 / ‖3 * y‖ ^ 2 else 0)`,
-both `g₁ = 0` and `g₂` are global reciprocal solutions satisfying the Theorem 2 bound (\ref{c2}),
+both `g₁ = 0` and `g₂` are global reciprocal solutions satisfying the Theorem 3 bound Eq. (4.3),
 yet `g₁ ≠ g₂`. -/
 theorem counterexample_theo2_vanishing_padic3 :
     let u3 : ℚ_[3]ˣ := Units.mk0 (3 : ℚ_[3]) (by norm_num)
@@ -920,10 +921,10 @@ theorem counterexample_theo2_vanishing_padic3 :
     simp only [g₁, g₂, ite_eq_left hu3_le, u3, Units.val_mk0] at hu3
     norm_num at hu3
 
-/-- Sharpness witness in `ℚ_[3]` for `Theorem \ref{theo2}` (`main.tex` lines 288–298) at the
-critical exponent `a = -2`, where the asymptotic decay condition (\ref{c0}) fails: for `f = 0` and
+/-- Sharpness witness in `ℚ_[3]` for Theorem 3 (`main.tex` lines 288–298) at the
+critical exponent `a = -2`, where the asymptotic decay condition Eq. (4.1) fails: for `f = 0` and
 `G(x, y) = ‖x‖ ^ (-2) + ‖y‖ ^ (-2)`, both `g₁ = 0` and `g₂(x) = 1 / x ^ 2` are global reciprocal
-solutions satisfying the Theorem 2 bound (\ref{c2}), yet `g₁ ≠ g₂`. -/
+solutions satisfying the Theorem 3 bound Eq. (4.3), yet `g₁ ≠ g₂`. -/
 theorem counterexample_theo2_uniqueness_padic3 :
     let G : ℚ_[3]ˣ → ℚ_[3]ˣ → ℝ :=
       fun x y ↦ ‖(x : ℚ_[3])‖ ^ (-2 : ℝ) + ‖(y : ℚ_[3])‖ ^ (-2 : ℝ)
@@ -1236,7 +1237,7 @@ theorem counterexample_cor5_8_nonexistence_padic2 :
     linarith
 
 /-- Counterexample in `ℚ_[2]` to `Corollary 5` (`main.tex` lines 340–342): `f(x) = 1` satisfies
-`‖diffOpNonarch 2 id f x y‖ ≤ 1` on the well-defined domain in `ℚ_[2]ˣ`, yet Theorem 2's decay
+`‖diffOpNonarch 2 id f x y‖ ≤ 1` on the well-defined domain in `ℚ_[2]ˣ`, yet Theorem 3's decay
 hypothesis `lim_{m→∞} ‖1 / 3 ^ 2‖ ^ m * 1 = 0` fails (`‖1 / 3 ^ 2‖_2 = 1`) and the backward
 sequence `m ↦ (1 / 3 ^ 2) ^ m * f (3⁻¹ ^ m * 1)` is not Cauchy in `ℚ_[2]`. -/
 theorem counterexample_cor5_padic2 :
@@ -1284,7 +1285,7 @@ theorem counterexample_cor5_padic2 :
     linarith
 
 /-- Counterexample in `ℚ_[3]` to `Corollary 5` (`main.tex` lines 340–342): `f(x) = 3` satisfies
-`‖diffOpNonarch 2 id f x y‖ ≤ 3` on the well-defined domain in `ℚ_[3]ˣ`, yet Theorem 2's
+`‖diffOpNonarch 2 id f x y‖ ≤ 3` on the well-defined domain in `ℚ_[3]ˣ`, yet Theorem 3's
 hypothesis `lim_{m→∞} ‖1 / 3 ^ 2‖ ^ m * 3 = 0` fails (`9 ^ m * 3 → ∞`) and the backward sequence
 `m ↦ (1 / 3 ^ 2) ^ m * f (3⁻¹ ^ m * 1)` diverges in norm. -/
 theorem counterexample_cor5_padic3 :
@@ -1339,7 +1340,7 @@ theorem counterexample_cor5_padic3 :
 
 /-- Counterexample in `ℚ_[2]` to `Corollary 6` (`main.tex` lines 345–352): even when `a = 1 ≠ -2`,
 `f(x) = 0` satisfies `‖diffOpNonarch 2 id f x y‖ ≤ 1 * (‖x‖ ^ 1 + ‖y‖ ^ 1)` on the well-defined
-domain in `ℚ_[2]ˣ`, yet Theorem 2's decay condition (\ref{c0}) fails because `‖3‖_2 = 1`. -/
+domain in `ℚ_[2]ˣ`, yet Theorem 3's decay condition Eq. (4.1) fails because `‖3‖_2 = 1`. -/
 theorem counterexample_cor6_padic :
     let f : ℚ_[2]ˣ → ℚ_[2] := fun _ ↦ 0
     let u3 : ℚ_[2]ˣ := Units.mk0 (3 : ℚ_[2]) (by norm_num)

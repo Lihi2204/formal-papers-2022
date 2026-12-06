@@ -73,7 +73,7 @@ finite sets:
 
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory
 open scoped Matrix ComplexOrder
@@ -109,18 +109,18 @@ def ofFun : (Ω × Ω → ℂ) ≃ PairGroupoidAlgebra Ω where
   left_inv _ := rfl
   right_inv _ := rfl
 
-@[simp, grind =] theorem ofFun_apply (f : Ω × Ω → ℂ) (p : Ω × Ω) : (ofFun f) p = f p := rfl
-@[simp, grind =] theorem ofFun_toFun (f : PairGroupoidAlgebra Ω) : ofFun f.toFun = f := rfl
+@[simp, grind =] theorem ofFun_apply (f : Ω × Ω → ℂ) (p : Ω × Ω) : (ofFun f) p = f p := by rfl
+@[simp, grind =] theorem ofFun_toFun (f : PairGroupoidAlgebra Ω) : ofFun f.toFun = f := by rfl
 
 /-- Elementary basis element `δ_p` supported at a single pair `p : Ω × Ω` with value `c`. -/
 def single [DecidableEq Ω] (p : Ω × Ω) (c : ℂ) : PairGroupoidAlgebra Ω :=
   ⟨fun q ↦ if q = p then c else 0⟩
 
 theorem single_def [DecidableEq Ω] (p : Ω × Ω) (c : ℂ) :
-    single p c = ⟨fun q ↦ if q = p then c else 0⟩ := rfl
+    single p c = ⟨fun q ↦ if q = p then c else 0⟩ := by rfl
 
 @[simp, grind =] theorem single_apply [DecidableEq Ω] (p q : Ω × Ω) (c : ℂ) :
-    single p c q = if q = p then c else 0 := rfl
+    single p c q = if q = p then c else 0 := by rfl
 
 theorem single_apply_self [DecidableEq Ω] (p : Ω × Ω) (c : ℂ) : single p c p = c := by simp
 
@@ -134,17 +134,17 @@ instance : Sub (PairGroupoidAlgebra Ω) := ⟨fun f g ↦ ⟨fun p ↦ f p - g p
 instance : SMul ℂ (PairGroupoidAlgebra Ω) := ⟨fun c f ↦ ⟨fun p ↦ c * f p⟩⟩
 instance : SMul ℝ (PairGroupoidAlgebra Ω) := ⟨fun r f ↦ ⟨fun p ↦ (r : ℂ) * f p⟩⟩
 
-@[simp, grind =] theorem zero_apply (p : Ω × Ω) : (0 : PairGroupoidAlgebra Ω) p = 0 := rfl
+@[simp, grind =] theorem zero_apply (p : Ω × Ω) : (0 : PairGroupoidAlgebra Ω) p = 0 := by rfl
 @[simp, grind =] theorem add_apply (f g : PairGroupoidAlgebra Ω) (p : Ω × Ω) :
-    (f + g) p = f p + g p := rfl
+    (f + g) p = f p + g p := by rfl
 @[simp, grind =] theorem neg_apply (f : PairGroupoidAlgebra Ω) (p : Ω × Ω) :
-    (-f) p = -f p := rfl
+    (-f) p = -f p := by rfl
 @[simp, grind =] theorem sub_apply (f g : PairGroupoidAlgebra Ω) (p : Ω × Ω) :
-    (f - g) p = f p - g p := rfl
+    (f - g) p = f p - g p := by rfl
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : PairGroupoidAlgebra Ω) (p : Ω × Ω) :
-    (c • f) p = c * f p := rfl
+    (c • f) p = c * f p := by rfl
 @[simp, grind =] theorem real_smul_apply (r : ℝ) (f : PairGroupoidAlgebra Ω) (p : Ω × Ω) :
-    (r • f) p = (r : ℂ) * f p := rfl
+    (r • f) p = (r : ℂ) * f p := by rfl
 
 instance instAddCommGroup : AddCommGroup (PairGroupoidAlgebra Ω) where
   add_assoc f g h := by ext p; exact add_assoc (f p) (g p) (h p)
@@ -241,14 +241,14 @@ instance : Star (PairGroupoidAlgebra Ω) :=
   ⟨fun f ↦ ⟨fun p ↦ star (f (p.2, p.1))⟩⟩
 
 @[simp, grind =] theorem one_apply [Fintype Ω] [DecidableEq Ω] (p : Ω × Ω) :
-    (1 : PairGroupoidAlgebra Ω) p = if p.1 = p.2 then 1 else 0 := rfl
+    (1 : PairGroupoidAlgebra Ω) p = if p.1 = p.2 then 1 else 0 := by rfl
 
 @[simp, grind =] theorem mul_apply [Fintype Ω] [DecidableEq Ω]
     (f g : PairGroupoidAlgebra Ω) (p : Ω × Ω) :
-    (f * g) p = ∑ k : Ω, f (p.1, k) * g (k, p.2) := rfl
+    (f * g) p = ∑ k : Ω, f (p.1, k) * g (k, p.2) := by rfl
 
 @[simp, grind =] theorem star_apply (f : PairGroupoidAlgebra Ω) (p : Ω × Ω) :
-    (star f) p = star (f (p.2, p.1)) := rfl
+    (star f) p = star (f (p.2, p.1)) := by rfl
 
 @[simp, grind =]
 theorem star_single [DecidableEq Ω] (p : Ω × Ω) (c : ℂ) :
@@ -319,18 +319,18 @@ theorem pairGroupoidStarAlgEquiv_def (Ω : Type*) [Fintype Ω] [DecidableEq Ω] 
         invFun := fun M ↦ ⟨fun p ↦ M p.1 p.2⟩
         left_inv := fun _ ↦ rfl
         right_inv := fun _ ↦ rfl
-        map_mul' := (pairGroupoidStarAlgEquiv Ω).map_mul'
+        map_mul' := fun f g ↦ by ext j k; simp [Matrix.mul_apply]
         map_add' := fun _ _ ↦ rfl
         map_smul' := fun _ _ ↦ rfl
-        map_star' := (pairGroupoidStarAlgEquiv Ω).map_star' } := rfl
+        map_star' := fun f ↦ by ext j k; simp } := by rfl
 
 @[simp, grind =] theorem pairGroupoidStarAlgEquiv_apply {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     (f : PairGroupoidAlgebra Ω) (j k : Ω) :
-    pairGroupoidStarAlgEquiv Ω f j k = f (j, k) := rfl
+    pairGroupoidStarAlgEquiv Ω f j k = f (j, k) := by rfl
 
 @[simp, grind =] theorem pairGroupoidStarAlgEquiv_symm_apply {Ω : Type*} [Fintype Ω]
     [DecidableEq Ω] (M : Matrix Ω Ω ℂ) (p : Ω × Ω) :
-    (pairGroupoidStarAlgEquiv Ω).symm M p = M p.1 p.2 := rfl
+    (pairGroupoidStarAlgEquiv Ω).symm M p = M p.1 p.2 := by rfl
 
 /-- Hilbert space `ℒ²(𝒢(Ω)) = EuclideanSpace ℂ (Ω × Ω)` of square-integrable functions on the
 pair groupoid with respect to the counting measure. -/
@@ -341,23 +341,23 @@ def toMatrix {Ω : Type*} (ψ : L2PairGroupoid Ω) : Matrix Ω Ω ℂ :=
   Matrix.of (fun j k ↦ ψ (j, k))
 
 theorem toMatrix_def {Ω : Type*} (ψ : L2PairGroupoid Ω) :
-    toMatrix ψ = Matrix.of (fun j k ↦ ψ (j, k)) := rfl
+    toMatrix ψ = Matrix.of (fun j k ↦ ψ (j, k)) := by rfl
 
 @[simp, grind =] theorem toMatrix_apply {Ω : Type*}
-    (ψ : L2PairGroupoid Ω) (j k : Ω) : toMatrix ψ j k = ψ (j, k) := rfl
+    (ψ : L2PairGroupoid Ω) (j k : Ω) : toMatrix ψ j k = ψ (j, k) := by rfl
 
 /-- Embeds a function `φ : Ω × Ω → ℂ` into the Hilbert space `L2PairGroupoid Ω`. -/
 def ofFunL2 {Ω : Type*} (φ : Ω × Ω → ℂ) : L2PairGroupoid Ω :=
   WithLp.toLp 2 φ
 
 theorem ofFunL2_def {Ω : Type*} (φ : Ω × Ω → ℂ) :
-    ofFunL2 φ = WithLp.toLp 2 φ := rfl
+    ofFunL2 φ = WithLp.toLp 2 φ := by rfl
 
 @[simp, grind =] theorem ofFunL2_apply {Ω : Type*}
-    (φ : Ω × Ω → ℂ) (p : Ω × Ω) : ofFunL2 φ p = φ p := rfl
+    (φ : Ω × Ω → ℂ) (p : Ω × Ω) : ofFunL2 φ p = φ p := by rfl
 
-@[simp, grind =] theorem toMatrix_ofFunL2 {Ω : Type*}
-    (φ : Ω × Ω → ℂ) (j k : Ω) : toMatrix (ofFunL2 φ) j k = φ (j, k) := rfl
+@[grind =] theorem toMatrix_ofFunL2 {Ω : Type*}
+    (φ : Ω × Ω → ℂ) (j k : Ω) : toMatrix (ofFunL2 φ) j k = φ (j, k) := by rfl
 
 /-- Frobenius / Hilbert–Schmidt inner product identity on `L2PairGroupoid Ω`:
 `⟪ψ₁, ψ₂⟫_ℂ = ((toMatrix ψ₁)ᴴ * toMatrix ψ₂).trace`. -/
@@ -415,7 +415,7 @@ noncomputable def leftRegularRep (Ω : Type*) [Fintype Ω] [DecidableEq Ω] :
 
 @[simp, grind =] theorem leftRegularRep_apply {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     (f : PairGroupoidAlgebra Ω) (ψ : L2PairGroupoid Ω) (p : Ω × Ω) :
-    leftRegularRep Ω f ψ p = ∑ k : Ω, f (p.1, k) * ψ (k, p.2) := rfl
+    leftRegularRep Ω f ψ p = ∑ k : Ω, f (p.1, k) * ψ (k, p.2) := by rfl
 
 /-- The left regular representation `leftRegularRep Ω` is faithful (injective). -/
 theorem leftRegularRep_injective (Ω : Type*) [Fintype Ω] [DecidableEq Ω] :
@@ -447,12 +447,12 @@ noncomputable def tracialState (Ω : Type*) [Fintype Ω] : PairGroupoidAlgebra �
 theorem tracialState_def (Ω : Type*) [Fintype Ω] :
     tracialState Ω =
       { toFun := fun f ↦ ((Fintype.card Ω : ℂ)⁻¹) * ∑ k : Ω, f (k, k)
-        map_add' := (tracialState Ω).map_add'
-        map_smul' := (tracialState Ω).map_smul' } := rfl
+        map_add' := fun f g ↦ by simp [Finset.sum_add_distrib, mul_add]
+        map_smul' := fun c f ↦ by simp [Finset.mul_sum, mul_left_comm] } := by rfl
 
 @[simp, grind =] theorem tracialState_apply {Ω : Type*} [Fintype Ω]
     (f : PairGroupoidAlgebra Ω) :
-    tracialState Ω f = ((Fintype.card Ω : ℂ)⁻¹) * ∑ k : Ω, f (k, k) := rfl
+    tracialState Ω f = ((Fintype.card Ω : ℂ)⁻¹) * ∑ k : Ω, f (k, k) := by rfl
 
 /-- `tracialState Ω` is tracial: `τ(f * g) = τ(g * f)`. -/
 theorem tracialState_mul_comm {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
@@ -674,12 +674,12 @@ noncomputable def normalFunctional {Ω : Type*} [Fintype Ω] [DecidableEq Ω] (�
 theorem normalFunctional_def {Ω : Type*} [Fintype Ω] [DecidableEq Ω] (φ : Ω × Ω → ℂ) :
     normalFunctional φ =
       { toFun := fun f ↦ tracialState Ω (star (PairGroupoidAlgebra.ofFun φ) * f)
-        map_add' := (normalFunctional φ).map_add'
-        map_smul' := (normalFunctional φ).map_smul' } := rfl
+        map_add' := fun f g ↦ by rw [mul_add, map_add]
+        map_smul' := fun c f ↦ by rw [mul_smul_comm, map_smul]; rfl } := by rfl
 
 @[simp, grind =] theorem normalFunctional_apply {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     (φ : Ω × Ω → ℂ) (f : PairGroupoidAlgebra Ω) :
-    normalFunctional φ f = tracialState Ω (star (PairGroupoidAlgebra.ofFun φ) * f) := rfl
+    normalFunctional φ f = tracialState Ω (star (PairGroupoidAlgebra.ofFun φ) * f) := by rfl
 
 /-- Coordinate sum formula for `normalFunctional φ f`. -/
 theorem normalFunctional_eq_sum {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
@@ -879,7 +879,7 @@ universe v u
 /-- A global bisection of a groupoid `G` is a subset `b` of total arrows `Quiver.Total G` such that
 both the source projection `Quiver.Total.left` and target projection `Quiver.Total.right` restrict
 to bijections from `b` onto `Set.univ`. -/
-def GroupoidBisection (G : Type u) [Groupoid.{v} G] : Type (max u v) :=
+@[expose] def GroupoidBisection (G : Type u) [Groupoid.{v} G] : Type (max u v) :=
   { b : Set (Quiver.Total G) //
     Set.BijOn Quiver.Total.left b Set.univ ∧ Set.BijOn Quiver.Total.right b Set.univ }
 
@@ -945,10 +945,10 @@ noncomputable def toPerm (b : GroupoidBisection G) : Equiv.Perm G where
     dsimp only; rw [sourceSection_targetSection_left]; exact targetSection_right b y
 
 @[simp, grind =] theorem toPerm_apply (b : GroupoidBisection G) (x : G) :
-    toPerm b x = (sourceSection b x).right := rfl
+    toPerm b x = (sourceSection b x).right := by rfl
 
 @[simp, grind =] theorem toPerm_symm_apply (b : GroupoidBisection G) (y : G) :
-    (toPerm b).symm y = (targetSection b y).left := rfl
+    (toPerm b).symm y = (targetSection b y).left := by rfl
 
 /-- Group instance on `GroupoidBisection G` with multiplication `(b' * b)` given by arrow
 composition `(b' * b)_s(x) = b_s(x) ≫_tot b'_s(t(b_s(x)))`. -/
@@ -1092,7 +1092,8 @@ noncomputable def toPermHom : GroupoidBisection G →* Equiv.Perm G where
   map_one' := by ext x; simp
   map_mul' b' b := by ext x; simp [sourceSection_mul]
 
-@[simp, grind =] theorem toPermHom_apply (b : GroupoidBisection G) : toPermHom b = toPerm b := rfl
+@[simp, grind =] theorem toPermHom_apply (b : GroupoidBisection G) : toPermHom b = toPerm b := by
+  rfl
 
 end GroupoidBisection
 
@@ -1157,11 +1158,11 @@ noncomputable def pairGroupoidBisectionEquiv (Ω : Type u) :
 @[simp, grind =] theorem pairGroupoidBisectionEquiv_apply {Ω : Type u}
     (b : GroupoidBisection (Codiscrete Ω)) (x : Ω) :
     pairGroupoidBisectionEquiv Ω b x =
-      (GroupoidBisection.sourceSection b (Codiscrete.mk x)).right.as := rfl
+      (GroupoidBisection.sourceSection b (Codiscrete.mk x)).right.as := by rfl
 
 @[simp, grind =] theorem mem_pairGroupoidBisectionEquiv_symm_iff {Ω : Type u}
     (σ : Equiv.Perm Ω) (α : Quiver.Total (Codiscrete Ω)) :
-    α ∈ (pairGroupoidBisectionEquiv Ω).symm σ ↔ α.right.as = σ α.left.as := Iff.rfl
+    α ∈ (pairGroupoidBisectionEquiv Ω).symm σ ↔ α.right.as = σ α.left.as := by rfl
 
 @[simp, grind =]
 theorem sourceSection_pairGroupoidBisectionEquiv_symm {Ω : Type u} (σ : Equiv.Perm Ω)
@@ -1169,7 +1170,7 @@ theorem sourceSection_pairGroupoidBisectionEquiv_symm {Ω : Type u} (σ : Equiv.
     GroupoidBisection.sourceSection ((pairGroupoidBisectionEquiv Ω).symm σ) x =
       ⟨x, Codiscrete.mk (σ x.as), default⟩ := by
   have hmem : (⟨x, Codiscrete.mk (σ x.as), default⟩ : Quiver.Total (Codiscrete Ω)) ∈
-      (pairGroupoidBisectionEquiv Ω).symm σ := rfl
+      (pairGroupoidBisectionEquiv Ω).symm σ := by simp
   exact (GroupoidBisection.eq_sourceSection_of_mem hmem).symm
 
 @[simp, grind =]
@@ -1182,5 +1183,19 @@ theorem targetSection_pairGroupoidBisectionEquiv_symm {Ω : Type u} (σ : Equiv.
   exact (GroupoidBisection.eq_targetSection_of_mem hmem).symm
 
 end Bisections
+
+attribute [nolint defsWithUnderscore] GroupoidBisection GroupoidBisection.instGroup
+  GroupoidBisection.instSetLikeTotal GroupoidBisection.sourceSection
+  GroupoidBisection.targetSection GroupoidBisection.toPerm GroupoidBisection.toPermHom
+  IsPosSemidefGroupoidFunc L2PairGroupoid PairGroupoidAlgebra.instAdd
+  PairGroupoidAlgebra.instAddCommGroup PairGroupoidAlgebra.instAlgebraComplex
+  PairGroupoidAlgebra.instDFunLikeProdComplex PairGroupoidAlgebra.instInvolutiveStar
+  PairGroupoidAlgebra.instModuleComplex PairGroupoidAlgebra.instModuleReal
+  PairGroupoidAlgebra.instNeg PairGroupoidAlgebra.instRing PairGroupoidAlgebra.instSMulComplex
+  PairGroupoidAlgebra.instSMulReal PairGroupoidAlgebra.instStar
+  PairGroupoidAlgebra.instStarAddMonoid PairGroupoidAlgebra.instStarRing
+  PairGroupoidAlgebra.instSub PairGroupoidAlgebra.instZero PairGroupoidAlgebra.ofFun
+  PairGroupoidAlgebra.single PairGroupoidAlgebra.toFun leftRegularRep normalFunctional ofFunL2
+  pairGroupoidBisectionEquiv pairGroupoidStarAlgEquiv permToBisection toMatrix tracialState
 
 end Papers.arxiv_2205_00170

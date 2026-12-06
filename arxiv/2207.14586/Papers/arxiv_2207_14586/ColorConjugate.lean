@@ -32,13 +32,12 @@ Schmidt-Type Theorems* (`arXiv:2207.14586v1`).
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (Theorem 1.7 `\label{theorem:li_yee}`, Theorem 1.8
-  `\label{theorem:color_conjugate}`, Remark lines 262–273) & Section 4 (`\mathrm{C}_{t,r}`,
-  `\mathrm{C}_{t,r}^{-1}`, Figure example).
+- `arXiv:2207.14586v1`, Section 1 (Theorem 1.7, Theorem 1.8, Remark lines 262–273) & Section 4
+  (`\mathrm{C}_{t,r}`, `\mathrm{C}_{t,r}^{-1}`, worked example at lines 588–624).
 
 ## Formalization notes
 
-- Section 1, Theorem 1.8 (`\label{theorem:color_conjugate}`, line 257): RHS writes "$\mu$ is a
+- Section 1, Theorem 1.8 (`final_draft.tex`, line 257): RHS writes "$\mu$ is a
   $t$-colored partition with $k_r$ parts" omitting "of $n$" ($|\mu| = n$, cf. Remark line 264 and
   Section 4 line 584); without $|\mu| = n$, RHS is infinite at $t=1, r=1, k_1=k_r=1, n=1, c_1=1$
   (`colorConjugate_unsized_erratum_counterexample`).
@@ -46,7 +45,7 @@ Schmidt-Type Theorems* (`arXiv:2207.14586v1`).
   of $(\mu_i - 1)t + c_i$ (`colorConjugateInv_erratum_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14586
 
@@ -64,7 +63,7 @@ def colorDiffCount (t r : ℕ) (lam : _root_.YoungDiagram) (c : ℕ) : ℕ :=
 /-- Definitional unfolding of `colorDiffCount`. -/
 theorem colorDiffCount_def (t r : ℕ) (lam : _root_.YoungDiagram) (c : ℕ) :
     colorDiffCount t r lam c = ∑ k ∈ Finset.range (lam.colLen 0),
-      (lam.rowLen (k * t + (r - 1) + c) - lam.rowLen (k * t + (r - 1) + c + 1)) := rfl
+      (lam.rowLen (k * t + (r - 1) + c) - lam.rowLen (k * t + (r - 1) + c + 1)) := by rfl
 
 @[simp] theorem colorDiffCount_bot (t r c : ℕ) :
     colorDiffCount t r (⊥ : _root_.YoungDiagram) c = 0 := by simp [colorDiffCount_def]
@@ -351,8 +350,9 @@ private lemma sortedParts_colorConjugatePartition {t r : ℕ} (ht : 1 ≤ t) (hr
       sum_colorConjugateParts_fst ht hr lam⟩
   have hμ : colorConjugatePartition t r ht hr lam =
       (ColoredPartition.equivSortedList t (YoungDiagram.schmidtWeight t r lam)).symm Lsub := by
-    ext1; rfl
-  rw [hμ]; exact congrArg Subtype.val
+    ext1; rw [ColoredPartition.equivSortedList_symm_apply_parts]; rfl
+  rw [hμ, ← ColoredPartition.equivSortedList_apply_coe]
+  exact congrArg Subtype.val
     ((ColoredPartition.equivSortedList t (YoungDiagram.schmidtWeight t r lam)).right_inv Lsub)
 
 /-- Forward color-conjugate map $\mathrm{C}_{t,r}$. -/
@@ -360,7 +360,7 @@ def colorConjugateMap (t r : ℕ) (ht : 1 ≤ t) (hr : 1 ≤ r) (lam : _root_.Yo
     { ν : _root_.YoungDiagram // ν.colLen 0 ≤ r - 1 } ×
       Σ n : ℕ, Combinatorics.ColoredPartition (fun _ ↦ t) n :=
   (⟨YoungDiagram.splitUpper (r - 1) (lam.rowLen (r - 1)) lam,
-      _root_.YoungDiagram.colLen_zero_ofRowLensFin_le _ _⟩,
+      YoungDiagram.colLen_zero_splitUpper_le _ _ _⟩,
     ⟨YoungDiagram.schmidtWeight t r lam, colorConjugatePartition t r ht hr lam⟩)
 
 /-- Column heights decoded from `ColoredPartition.sortedParts μ` are antitone. -/
@@ -458,24 +458,40 @@ def colorConjugateEquiv (t r : ℕ) (ht : 1 ≤ t) (hr : 1 ≤ r) :
     refine (_root_.YoungDiagram.rowLen_injective (funext fun i ↦ ?_)).trans
       (congrArg Subtype.val hsplit)
     let sp := YoungDiagram.splitAtRowEquiv (r - 1) (lam.rowLen (r - 1)) ⟨lam, rfl⟩
-    change (YoungDiagram.splitJoin (r - 1) μ.parts.card sp.1.1 (colorConjugateLower t μ)
-        (rowLen_zero_colorConjugateLower t μ)).rowLen i =
-      (YoungDiagram.splitJoin (r - 1) (lam.rowLen (r - 1)) sp.1.1 sp.2.1 sp.2.2).rowLen i
-    rw [YoungDiagram.rowLen_splitJoin, YoungDiagram.rowLen_splitJoin, hcard, hlow]; rfl
+    have hsp1 : sp.1.1 = YoungDiagram.splitUpper (r - 1) (lam.rowLen (r - 1)) lam :=
+      YoungDiagram.splitAtRowEquiv_fst_eq_splitUpper _
+    have hsp2 : sp.2.1 = _root_.YoungDiagram.dropRows (r - 1) lam :=
+      YoungDiagram.splitAtRowEquiv_snd_eq_dropRows _
+    change (YoungDiagram.splitJoin (r - 1) μ.parts.card
+        (YoungDiagram.splitUpper (r - 1) (lam.rowLen (r - 1)) lam)
+        (colorConjugateLower t μ) (rowLen_zero_colorConjugateLower t μ)).rowLen i =
+      ((YoungDiagram.splitAtRowEquiv (r - 1) (lam.rowLen (r - 1))).symm sp).1.rowLen i
+    rw [YoungDiagram.splitAtRowEquiv_symm_eq_splitJoin,
+      YoungDiagram.rowLen_splitJoin, YoungDiagram.rowLen_splitJoin, ← hsp1, hcard, hlow, ← hsp2]
   right_inv p := by
     rcases p with ⟨ν, ⟨n, μ⟩⟩
     let k := μ.parts.card
     let τ : { τ : _root_.YoungDiagram // τ.rowLen 0 = k } :=
       ⟨colorConjugateLower t μ, rowLen_zero_colorConjugateLower t μ⟩
     let lam := colorConjugateInv t r (ν, ⟨n, μ⟩)
+    have hlam_eq : lam = ((YoungDiagram.splitAtRowEquiv (r - 1) k).symm (ν, τ)).1 :=
+      (YoungDiagram.splitAtRowEquiv_symm_eq_splitJoin (ν, τ)).symm
     have hlam_r : lam.rowLen (r - 1) = k :=
-      ((YoungDiagram.splitAtRowEquiv (r - 1) k).symm (ν, τ)).2
+      hlam_eq ▸ ((YoungDiagram.splitAtRowEquiv (r - 1) k).symm (ν, τ)).2
     have hright := (YoungDiagram.splitAtRowEquiv (r - 1) k).right_inv (ν, τ)
     have hfst : (colorConjugateMap t r ht hr lam).1 = ν := by
-      ext1; change YoungDiagram.splitUpper (r - 1) (lam.rowLen (r - 1)) lam = ν.1
-      rw [hlam_r]; exact congrArg (fun x ↦ x.1.1) hright
-    have hdrop : _root_.YoungDiagram.dropRows (r - 1) lam = colorConjugateLower t μ :=
-      congrArg (fun x ↦ x.2.1) hright
+      ext1; dsimp [colorConjugateMap]; rw [hlam_r]
+      have h1 : (YoungDiagram.splitAtRowEquiv (r - 1) k
+          ((YoungDiagram.splitAtRowEquiv (r - 1) k).symm (ν, τ))).1.1 = ν.1 :=
+        congrArg (fun x ↦ x.1.1) hright
+      rw [YoungDiagram.splitAtRowEquiv_fst_eq_splitUpper] at h1
+      exact hlam_eq ▸ h1
+    have hdrop : _root_.YoungDiagram.dropRows (r - 1) lam = colorConjugateLower t μ := by
+      have h2 : (YoungDiagram.splitAtRowEquiv (r - 1) k
+          ((YoungDiagram.splitAtRowEquiv (r - 1) k).symm (ν, τ))).2.1 = τ.1 :=
+        congrArg (fun x ↦ x.2.1) hright
+      rw [YoungDiagram.splitAtRowEquiv_snd_eq_dropRows] at h2
+      exact hlam_eq ▸ h2
     have hparts_list : colorConjugateParts t r lam = ColoredPartition.sortedParts μ := by
       rw [← colorConjugateParts_dropRows_sub_one, hdrop]
       refine List.ext_getElem (by simp [colorConjugateParts, rowLen_zero_colorConjugateLower])
@@ -493,18 +509,18 @@ def colorConjugateEquiv (t r : ℕ) (ht : 1 ≤ t) (hr : 1 ≤ r) :
 /-- Forward evaluation of `colorConjugateEquiv`. -/
 theorem colorConjugateEquiv_apply (t r : ℕ) (ht : 1 ≤ t) (hr : 1 ≤ r)
     (lam : _root_.YoungDiagram) :
-    colorConjugateEquiv t r ht hr lam = colorConjugateMap t r ht hr lam := rfl
+    colorConjugateEquiv t r ht hr lam = colorConjugateMap t r ht hr lam := by rfl
 
 /-- Inverse evaluation of `colorConjugateEquiv`. -/
 theorem colorConjugateEquiv_symm_apply (t r : ℕ) (ht : 1 ≤ t) (hr : 1 ≤ r)
     (p : { ν : _root_.YoungDiagram // ν.colLen 0 ≤ r - 1 } ×
       Σ n : ℕ, Combinatorics.ColoredPartition (fun _ ↦ t) n) :
-    (colorConjugateEquiv t r ht hr).symm p = colorConjugateInv t r p := rfl
+    (colorConjugateEquiv t r ht hr).symm p = colorConjugateInv t r p := by rfl
 
 /-- Weight of the $t$-colored partition in `colorConjugateEquiv t r ht hr lam`. -/
 @[simp] theorem colorConjugateEquiv_snd_fst (t r : ℕ) (ht : 1 ≤ t) (hr : 1 ≤ r)
     (lam : _root_.YoungDiagram) :
-    (colorConjugateEquiv t r ht hr lam).2.1 = YoungDiagram.schmidtWeight t r lam := rfl
+    (colorConjugateEquiv t r ht hr lam).2.1 = YoungDiagram.schmidtWeight t r lam := by rfl
 
 /-- Number of parts of the $t$-colored partition in `colorConjugateEquiv t r ht hr lam`. -/
 @[simp] theorem card_parts_colorConjugateEquiv (t r : ℕ) (ht : 1 ≤ t) (hr : 1 ≤ r)
@@ -783,9 +799,9 @@ def liYeeBlockEquiv (t : ℕ) (ht : 1 ≤ t) :
       ((colorConjugateEquiv t 1 ht le_rfl).apply_symm_apply (⟨⊥, by simp⟩, x)))
 
 @[simp] theorem liYeeBlockEquiv_fst (t : ℕ) (ht : 1 ≤ t) (lam : _root_.YoungDiagram) :
-    (liYeeBlockEquiv t ht lam).1 = YoungDiagram.schmidtWeight t 1 lam := rfl
+    (liYeeBlockEquiv t ht lam).1 = YoungDiagram.schmidtWeight t 1 lam := by rfl
 @[simp] theorem liYeeBlockEquiv_snd_parts (t : ℕ) (ht : 1 ≤ t) (lam : _root_.YoungDiagram) :
-    (liYeeBlockEquiv t ht lam).2.parts = liYeeBlockMultiset t lam := rfl
+    (liYeeBlockEquiv t ht lam).2.parts = liYeeBlockMultiset t lam := by rfl
 
 /-- Under `liYeeBlockEquiv t ht`, `lam.colLen 0 = (s - 1) * t + (j + 1)` (`1 ≤ s`, `j < t`) holds
 iff the largest part size is `s` and the largest color on a part of size `s` is `j`. -/
@@ -1150,7 +1166,8 @@ theorem li_yee_card_eq_int {t : ℕ} (ht : 1 ≤ t) (s : ℕ) {j : ℕ} (hj : j 
         ColoredPartition.maxColorCount Λ = 0 →
         Λ.parts = 0 ∧ n = 0 ∧ ColoredPartition.largestMaxColor Λ = t - 1 := fun {Λ} hmax ↦ by
       have hcnt0 : ∀ c ∈ Finset.range t, ColoredPartition.colorCount Λ c = 0 := fun c hc ↦
-        Nat.eq_zero_of_le_zero (hmax ▸ Finset.le_sup (f := ColoredPartition.colorCount Λ) hc)
+        Nat.eq_zero_of_le_zero ((ColoredPartition.maxColorCount_def Λ ▸ hmax) ▸
+          Finset.le_sup (f := ColoredPartition.colorCount Λ) hc)
       have hparts0 : Λ.parts = 0 := Multiset.card_eq_zero.mp <| by
         rw [← ColoredPartition.sum_colorCount_const Λ]; exact Finset.sum_eq_zero hcnt0
       refine ⟨hparts0, by rw [← Λ.parts_sum, hparts0, Multiset.map_zero, Multiset.sum_zero], ?_⟩

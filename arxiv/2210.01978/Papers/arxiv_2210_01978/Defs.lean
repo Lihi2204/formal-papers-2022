@@ -66,15 +66,14 @@ Complementarity Problem* (`arXiv:2210.01978v3`), built directly on canonical `Eu
 ## Source correspondence
 
 * `tex/Background.tex` (`arXiv:2210.01978v3`):
-  - `\label{dynamics: Sys_dynamics}`: control-affine system on `EuclideanSpace ℝ (Fin n)`.
-  - `\label{CLF}`, `\label{criteria: CLF}`: `IsCLF`, `clfInputSet`.
-  - `\label{CBF}`, `\label{criteria: CBF}`: `IsCBF`, `cbfInputSet`.
+  - Eq. (2): control-affine system on `EuclideanSpace ℝ (Fin n)`.
+  - Definition 1, Eq. (3): `IsCLF`, `clfInputSet`.
+  - Definition 2, Eq. (4): `IsCBF`, `cbfInputSet`.
 * `tex/Problem.tex` (`arXiv:2210.01978v3`):
-  - `\label{assumption:cbf}`: `IsRegularCBFOn`.
-  - `\label{sol: CBF-QP}`: `nominalClosedLoop`, `cbfQpActiveInput`, `cbfQpControl`.
+  - Assumption 1: `IsRegularCBFOn`.
+  - Eq. (6): `nominalClosedLoop`, `cbfQpActiveInput`, `cbfQpControl`.
 * `tex/DCP_control.tex` (`arXiv:2210.01978v3`):
-  - `\label{bfu: struct}`, `\label{DCP: BQ-form}`, `\label{sol: DCP-BQ}`, `\label{alt: DCP-BQ}`,
-    `\label{sel: bfw}`, `\label{sys: cl}`, `\label{local_equilibria}`: DCP definitions and sets.
+  - Eqs. (13)–(17), (20), Proposition 5: DCP definitions and sets.
 
 ## Formalization notes
 
@@ -187,7 +186,6 @@ theorem isCLF_def :
   rw [IsCLF]
 
 /-- Characterization of `IsCLF`. -/
-@[simp]
 theorem isCLF_iff {f G D V α_l} :
     IsCLF (n := n) (m := m) f G D V α_l ↔
       IsOpen D ∧ IsConnected D ∧ (0 : EuclideanSpace ℝ (Fin n)) ∈ D ∧
@@ -308,7 +306,6 @@ theorem isCBF_def :
   rw [IsCBF]
 
 /-- Characterization of `IsCBF`. -/
-@[simp]
 theorem isCBF_iff {f G D h α_h} :
     IsCBF (n := n) (m := m) f G D h α_h ↔
       ContDiff ℝ 1 h ∧ ODE.IsExtendedClassK α_h ∧
@@ -361,7 +358,6 @@ theorem isRegularCBFOn_def :
   rw [IsRegularCBFOn]
 
 /-- Characterization of `IsRegularCBFOn`. -/
-@[simp]
 theorem isRegularCBFOn_iff {f G D h α_h} :
     IsRegularCBFOn (n := n) (m := m) f G D h α_h ↔
       Dynamics.safeSet h ⊆ D ∧ IsCBF f G D h α_h ∧ 0 < h 0 ∧
@@ -752,7 +748,6 @@ theorem clfNullMarginSet_def (D : Set (EuclideanSpace ℝ (Fin n))) :
   rw [clfNullMarginSet]
 
 /-- Membership characterization for `clfNullMarginSet`. -/
-@[simp]
 theorem mem_clfNullMarginSet_iff {f V α_l}
     {D : Set (EuclideanSpace ℝ (Fin n))} {y : EuclideanSpace ℝ (Fin n)} :
     y ∈ clfNullMarginSet (n := n) f V α_l D ↔ y ∈ D \ {0} ∧ clfMargin f V α_l y = 0 :=
@@ -851,7 +846,6 @@ theorem sameDirection_def (a b : EuclideanSpace ℝ (Fin n)) :
   rw [SameDirection]
 
 /-- Characterization of `SameDirection`. -/
-@[simp]
 theorem sameDirection_iff {a b : EuclideanSpace ℝ (Fin n)} :
     SameDirection a b ↔ ∃ c : ℝ, 0 < c ∧ a = c • b :=
   Iff.rfl
@@ -884,7 +878,6 @@ theorem dcpCollinearBoundarySet_def :
   rw [dcpCollinearBoundarySet]
 
 /-- Membership characterization for `dcpCollinearBoundarySet`. -/
-@[simp]
 theorem mem_dcpCollinearBoundarySet_iff {f G V h α_l α_h w_p} {y : EuclideanSpace ℝ (Fin n)} :
     y ∈ dcpCollinearBoundarySet (n := n) (m := m) f G V h α_l α_h w_p ↔
       y ∈ frontier (Dynamics.safeSet h) ∧
@@ -904,7 +897,6 @@ theorem dcpActiveBoundarySet_def :
   rw [dcpActiveBoundarySet]
 
 /-- Membership characterization for `dcpActiveBoundarySet`. -/
-@[simp]
 theorem mem_dcpActiveBoundarySet_iff {f G V h α_l α_h w_p} {y : EuclideanSpace ℝ (Fin n)} :
     y ∈ dcpActiveBoundarySet (n := n) (m := m) f G V h α_l α_h w_p ↔
       y ∈ dcpCollinearBoundarySet f G V h α_l α_h w_p ∧ 0 < dcpNaiveUh f G V h α_l α_h y :=
@@ -924,7 +916,6 @@ theorem dcpResidualEquilibriaSet_def (ν : ℝ) :
   rw [dcpResidualEquilibriaSet]
 
 /-- Membership characterization for `dcpResidualEquilibriaSet`. -/
-@[simp]
 theorem mem_dcpResidualEquilibriaSet_iff {f G V h α_l α_h w_p} {ν : ℝ}
     {y : EuclideanSpace ℝ (Fin n)} :
     y ∈ dcpResidualEquilibriaSet (n := n) (m := m) f G V h α_l α_h w_p ν ↔
@@ -950,7 +941,6 @@ theorem dcpLimitBoundarySet_def :
   rw [dcpLimitBoundarySet]
 
 /-- Membership characterization for `dcpLimitBoundarySet`. -/
-@[simp]
 theorem mem_dcpLimitBoundarySet_iff {f G V h α_l α_h w_p} {y : EuclideanSpace ℝ (Fin n)} :
     y ∈ dcpLimitBoundarySet (n := n) (m := m) f G V h α_l α_h w_p ↔
       y ∈ dcpCollinearBoundarySet f G V h α_l α_h w_p ∧

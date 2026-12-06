@@ -27,9 +27,9 @@ Formalizes Section 3 global results of `main.tex`:
 equivariant global compatibility `IsDofCompatible4D` of local 4D $C^m$-$P_k^{(4)}$ degrees of
 freedom across shared vertices, edges, face-triangles, and face-tetrahedra; nodal basis expansion
 `poly_eq_sum_dof4DLM_nodalBasis4D`; the global finite element space `feSpace4D`; gluing of
-compatible polynomial pieces (`gluedGridFun_mem_feSpace4D`); Theorem 3.2 (`theorem3_2_contDiffOn`
-and `theorem3_2_memLp`) under standard Lean axioms; and a non-polynomial `witnessSimplex4D`
-element.
+compatible polynomial pieces (`gluedGridFun_mem_feSpace4D`); Theorem 3.2 (`theorem3_2_contDiffOn`,
+`theorem3_2_memLp_of_isBounded`, and `theorem3_2_memLp`) under standard Lean axioms; and a
+non-polynomial `witnessSimplex4D` element.
 
 ## Main declarations
 
@@ -37,8 +37,9 @@ element.
   sub-simplices (`0`, `1`, `2`, `3`-faces).
 * `Papers.arxiv_2202_05837.poly_eq_sum_dof4DLM_nodalBasis4D`, `feSpace4D`,
   `gluedGridFun_mem_feSpace4D`: nodal expansion, global space `feSpace4D`, and gluing.
-* `Papers.arxiv_2202_05837.theorem3_2_contDiffOn`, `theorem3_2_memLp`: Theorem 3.2 establishing
-  $V_h \subset C^m(\Omega)$ and $V_h \subset L^2(\Omega)$.
+* `Papers.arxiv_2202_05837.theorem3_2_contDiffOn`, `theorem3_2_memLp_of_isBounded`,
+  `theorem3_2_memLp`: Theorem 3.2 establishing $V_h \subset C^m(\Omega)$ and
+  $V_h \subset L^2(\Omega)$.
 * `Papers.arxiv_2202_05837.witnessPoly4D`, `witnessFeFun4D`, `exists_nonpoly_mem_feSpace4D`:
   non-polynomial global $C^m$-$P_k^{(4)}$ element on `witnessSimplex4D`.
 
@@ -47,7 +48,7 @@ element.
 * `main.tex`: Section 3, Theorem 3.2 (lines 571--579).
 
 ## Formalization Notes
-None.
+See `README.md#formalization-notes`.
 -/
 
 public section
@@ -64,6 +65,7 @@ private lemma natCast_le_infty4G (n : ℕ) : (n : ℕ∞ω) ≤ (∞ : ℕ∞ω)
 
 /-- Equivariant compatibility of local 4D $C^m$-$P_k^{(4)}$ polynomial pieces across shared
 vertices (`8m+1`), edges (`4m+1`), face-triangles (`2m+1`), and face-tetrahedra (`m+1`). -/
+@[nolint defsWithUnderscore]
 def IsDofCompatible4D {ι : Type*} (T : ι → Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 4)) 4)
     (m k : ℕ) (p : ι → Module.polyFunSubmodule (EuclideanSpace ℝ (Fin 4)) k) : Prop :=
   ∀ t₁ t₂ : ι,
@@ -138,6 +140,7 @@ theorem poly_eq_sum_dof4DLM_nodalBasis4D (S : Affine.Simplex ℝ (EuclideanSpace
 
 /-- Global 4D $C^m$-$P_k^{(4)}$ finite element space `feSpace4D Ω T m k hm hk` on a domain `Ω`
 and 4D simplicial family `T` (`1 ≤ m`, `16 * m + 1 ≤ k`). -/
+@[nolint defsWithUnderscore]
 def feSpace4D (Ω : Set (EuclideanSpace ℝ (Fin 4))) {ι : Type*}
     (T : ι → Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 4)) 4) (m k : ℕ)
     (hm : 1 ≤ m) (hk : 16 * m + 1 ≤ k) :
@@ -500,7 +503,7 @@ private lemma faceTri_iteratedFDeriv_diff_eq_zero {ι : Type*}
         comp_simplexParamMap_mem_polyFunSubmodule ((T t₁).face h₁) hus_poly⟩
     have hq_ker : q_F ∈ LinearMap.ker
         (simplexJetLM 2 (by decide) (k - r) (8 * m + 1 - r) (4 * m + 1 - r)) := by
-      rw [mem_ker_simplexJetLM_iff (by decide)]
+      rw [mem_ker_simplexJetLM_iff (by decide), vanishesAtVertices_iff]
       refine ⟨fun j vs hvs ↦ ?_, fun e₂ j' s ws hwslen _ ↦ ?_⟩
       · let u := I₁.orderEmbOfFin h₁ j
         have hu : u ∈ I₁ := Finset.orderEmbOfFin_mem I₁ h₁ j
@@ -509,17 +512,20 @@ private lemma faceTri_iteratedFDeriv_diff_eq_zero {ι : Type*}
             (Affine.Simplex.face_points (T t₁) h₁ j)
         change TauCeti.iteratedFDerivAlong ℝ vs
           (fun z ↦ TauCeti.iteratedFDerivAlong ℝ us (p t₁ - p t₂).1 (B_F z))
-          (stdSimplexPts 2 j) = 0
-        rw [TauCeti.iteratedFDerivAlong_comp_of_hasFDerivAt (fun _ ↦ B_F.hasFDerivAt) hus_cd vs
-          (natCast_le_infty4G _), hB_j, ← TauCeti.iteratedFDerivAlong_append]
+          ((stdSimplex 2).points j) = 0
+        rw [stdSimplex_points, TauCeti.iteratedFDerivAlong_comp_of_hasFDerivAt
+          (fun _ ↦ B_F.hasFDerivAt) hus_cd vs (natCast_le_infty4G _), hB_j,
+          ← TauCeti.iteratedFDerivAlong_append]
         exact vertex_diff_fullJet_eq_zero hp hpts hu _ (by simp; omega)
       · let e₄ : SimplexEdge 4 := ⟨e₂.1.map (I₁.orderEmbOfFin h₁).toEmbedding, by simp [e₂.2]⟩
         have he₄I : e₄.1 ⊆ I₁ := fun z hz ↦ by
           obtain ⟨j, _, rfl⟩ := Finset.mem_map.mp hz; exact Finset.orderEmbOfFin_mem I₁ h₁ j
-        have he0 : e₄.endpoints.1 = I₁.orderEmbOfFin h₁ e₂.endpoints.1 :=
-          orderEmbOfFin_map4G h₁ e₂.2 e₄.2 0
-        have he1 : e₄.endpoints.2 = I₁.orderEmbOfFin h₁ e₂.endpoints.2 :=
-          orderEmbOfFin_map4G h₁ e₂.2 e₄.2 1
+        have he0 : e₄.endpoints.1 = I₁.orderEmbOfFin h₁ e₂.endpoints.1 := by
+          rw [SimplexEdge.endpoints_fst, SimplexEdge.endpoints_fst]
+          exact orderEmbOfFin_map4G h₁ e₂.2 e₄.2 0
+        have he1 : e₄.endpoints.2 = I₁.orderEmbOfFin h₁ e₂.endpoints.2 := by
+          rw [SimplexEdge.endpoints_snd, SimplexEdge.endpoints_snd]
+          exact orderEmbOfFin_map4G h₁ e₂.2 e₄.2 1
         let N₂ := Int.toNat (((k - r : ℕ) : ℤ) - 2 * ↑(8 * m + 1 - r) + 1 + j'.1)
         let t : ℝ := ((s : ℝ) + 1) / ((N₂ : ℝ) + 1)
         have hB_node : B_F (edgeNodePoint 2 e₂ N₂ s) =
@@ -713,22 +719,32 @@ theorem theorem3_2_contDiffOn {Ω : Set (EuclideanSpace ℝ (Fin 4))} {ι : Type
   rw [hsub, sub_eq_zero] at hdiff
   exact hdiff
 
-/-- **Theorem 3.2 (Part 2 — $L^2(\Omega)$ membership)**: on a finite conforming 4D simplicial
-grid, every element of `feSpace4D Ω T m k hm hk` belongs to `L^2(Ω)`. -/
-theorem theorem3_2_memLp {Ω : Set (EuclideanSpace ℝ (Fin 4))} {ι : Type*} [Finite ι]
+/-- **Theorem 3.2 (Part 2 — $L^2(\Omega)$ membership on bounded domains)**: on any locally finite
+conforming 4D simplicial grid over a bounded domain `Ω`, every element of `feSpace4D Ω T m k hm hk`
+belongs to `L^2(Ω)`. -/
+theorem theorem3_2_memLp_of_isBounded {Ω : Set (EuclideanSpace ℝ (Fin 4))} {ι : Type*}
     {T : ι → Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 4)) 4} (hgrid : IsSimplicialGrid Ω T)
-    {m k : ℕ} (hm : 1 ≤ m) (hk : 16 * m + 1 ≤ k)
+    (hΩ : Bornology.IsBounded Ω) {m k : ℕ} (hm : 1 ≤ m) (hk : 16 * m + 1 ≤ k)
     {v : EuclideanSpace ℝ (Fin 4) → ℝ} (hv : v ∈ feSpace4D Ω T m k hm hk) :
     MeasureTheory.MemLp v 2 (MeasureTheory.volume.restrict Ω) := by
   have hcd := theorem3_2_contDiffOn hgrid hm hk hv
   obtain ⟨p, _, hv_eq⟩ := mem_feSpace4D_iff.mp hv
-  exact hgrid.memLp_of_contDiffOn_of_finite MeasureTheory.volume (fun t ↦ (p t).1)
+  exact hgrid.memLp_of_contDiffOn_of_isBounded MeasureTheory.volume hΩ (fun t ↦ (p t).1)
     (fun t ↦ (contDiff_of_mem_polyFunSubmodule (p t).2 ∞).continuous)
     (fun t x hx ↦ by
       rw [hv_eq t x hx]
       have hexp := congrFun (poly_eq_sum_dof4DLM_nodalBasis4D (T t) hm hk (p t).2) x
       simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using hexp.symm)
     hcd 2
+
+/-- **Theorem 3.2 (Part 2 — $L^2(\Omega)$ membership)**: on a finite conforming 4D simplicial
+grid, every element of `feSpace4D Ω T m k hm hk` belongs to `L^2(Ω)`. -/
+theorem theorem3_2_memLp {Ω : Set (EuclideanSpace ℝ (Fin 4))} {ι : Type*} [Finite ι]
+    {T : ι → Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 4)) 4} (hgrid : IsSimplicialGrid Ω T)
+    {m k : ℕ} (hm : 1 ≤ m) (hk : 16 * m + 1 ≤ k)
+    {v : EuclideanSpace ℝ (Fin 4) → ℝ} (hv : v ∈ feSpace4D Ω T m k hm hk) :
+    MeasureTheory.MemLp v 2 (MeasureTheory.volume.restrict Ω) :=
+  theorem3_2_memLp_of_isBounded hgrid hgrid.isBounded_of_finite hm hk hv
 
 /-! ### 4. Non-Polynomial Global 4D Witness on `witnessSimplex4D` -/
 
@@ -742,12 +758,14 @@ private lemma coord3_pow_mem_polyFunSubmodule4D (m k : ℕ) (hk : 16 * m + 1 ≤
 
 /-- Piece-wise polynomial family `(x 3) ^ (8 * m + 1)` on `witnessSimplex4D true` and `0` on
 `witnessSimplex4D false`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessPoly4D (m k : ℕ) (hk : 16 * m + 1 ≤ k) :
     Bool → Module.polyFunSubmodule (EuclideanSpace ℝ (Fin 4)) k
   | true => ⟨fun x ↦ (x 3) ^ (8 * m + 1), coord3_pow_mem_polyFunSubmodule4D m k hk⟩
   | false => 0
 
 /-- Glued global non-polynomial finite element function in `feSpace4D` on `witnessSimplex4D`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessFeFun4D (m k : ℕ) (hk : 16 * m + 1 ≤ k) :
     EuclideanSpace ℝ (Fin 4) → ℝ :=
   gluedGridFun witnessSimplex4D (fun b ↦ (witnessPoly4D m k hk b).1)

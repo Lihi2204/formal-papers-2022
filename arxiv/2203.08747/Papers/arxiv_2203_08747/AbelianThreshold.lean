@@ -51,20 +51,32 @@ proving:
 - `exists_maximal_abelianCSHSolution_of_subsolution`, `exists_abelianCSHSubsolution_large`.
 - `critLambdaAbelian`, `sixteen_pi_mul_div_volume_le_critLambdaAbelian`,
   `exists_abelianCSHSolution_of_gt_critLambdaAbelian`,
-  `not_exists_abelianCSHSolution_of_lt_critLambdaAbelian`.
+  `not_exists_abelianCSHSolution_of_lt_critLambdaAbelian`,
+  `negative_lambda_abelianCSHSolution_counterexample`.
 - `abelianMaximalSol`, `abelianMaximalSol_isSolution`, `le_abelianMaximalSol`,
   `abelianMaximalSol_mono`, `tendsto_abelianMaximalSol_zero`.
 
 ## Source correspondence
 
 Formalizes Section 2 of `arXiv:2203.08747v1`:
-- Eq. (2.6) and Theorem 2.5 (lines 193–202);
-- Proposition 2.6 (maximality, lines 205–221; formalized for Eq. (2.6), matching the proof);
-- Proposition 2.7 (monotonicity in $\lambda$, lines 225–237);
-- Proposition 2.8 (uniform convergence $u_\lambda \to 0$ as $\lambda \to +\infty$, lines 239–264).
+- Eq. (2.6) and Theorem 2.5 (`main.tex:193-202`);
+- Proposition 2.6 (maximality, `main.tex:205-221`; formalized for Eq. (2.6), matching the proof);
+- Proposition 2.7 (monotonicity in $\lambda$, `main.tex:225-237`);
+- Proposition 2.8 (uniform convergence $u_\lambda \to 0$ as $\lambda \to +\infty$,
+  `main.tex:239-264`).
+
+## Formalization Notes
+
+- In Theorem 2.5 (`main.tex:193-202`), the nonexistence branch for $\lambda < \lambda_c$ requires
+  the implicit physical hypothesis `0 < lam`
+  (`not_exists_abelianCSHSolution_of_lt_critLambdaAbelian`): without `0 < lam`, Eq. (2.6) admits
+  solutions at negative $\lambda < 0 < \lambda_c$, as witnessed by
+  `negative_lambda_abelianCSHSolution_counterexample`.
+- In Proposition 2.6 (`main.tex:205-211`), the statement refers to Eq. (1.1) instead of Eq. (2.6);
+  matching its proof (`main.tex:213-221`), `le_abelianMaximalSol` is formalized for Eq. (2.6).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_08747
 
@@ -77,7 +89,7 @@ section SourceDefs
 variable {V : Type*}
 
 /-- Vortex source term $4\pi \sum_{j=1}^M \delta_{p_j}(x)$ on $V$. -/
-noncomputable def abelianSource (μ : V → ℝ) (M : ℕ) (p : Fin M → V) (x : V) : ℝ :=
+@[expose] noncomputable def abelianSource (μ : V → ℝ) (M : ℕ) (p : Fin M → V) (x : V) : ℝ :=
   4 * Real.pi * ∑ j : Fin M, muDirac μ (p j) x
 
 lemma abelianSource_def (μ : V → ℝ) (M : ℕ) (p : Fin M → V) (x : V) :
@@ -109,15 +121,15 @@ theorem muIntegral_abelianSource {μ : V → ℝ} (hμ : IsPosVertexMeasure μ) 
   rw [hsum]
 
 /-- Predicate asserting that `u : V → ℝ` solves the scalar relativistic Abelian
-Chern–Simons–Higgs equation `\eqref{13a}` at coupling `λ : ℝ`. -/
-def IsAbelianCSHSolution (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+Chern–Simons–Higgs equation Eq. (2.6) at coupling `λ : ℝ`. -/
+@[expose] def IsAbelianCSHSolution (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (M : ℕ) (p : Fin M → V) (lam : ℝ) (u : V → ℝ) : Prop :=
   ∀ x : V, muLaplacian G μ w u x =
     lam * Real.exp (u x) * (Real.exp (u x) - 1) + abelianSource μ M p x
 
-/-- Predicate asserting that `u : V → ℝ` is a subsolution of `\eqref{13a}` at coupling `λ : ℝ`:
+/-- Predicate asserting that `u : V → ℝ` is a subsolution of Eq. (2.6) at coupling `λ : ℝ`:
 $\Delta u \ge \lambda e^u (e^u - 1) + 4\pi \sum_{j=1}^M \delta_{p_j}$. -/
-def IsAbelianCSHSubsolution (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] def IsAbelianCSHSubsolution (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (M : ℕ) (p : Fin M → V) (lam : ℝ) (u : V → ℝ) : Prop :=
   ∀ x : V, lam * Real.exp (u x) * (Real.exp (u x) - 1) + abelianSource μ M p x ≤
     muLaplacian G μ w u x
@@ -129,7 +141,7 @@ theorem IsAbelianCSHSolution.isSubsolution {G : SimpleGraph V} {μ : V → ℝ} 
   fun x ↦ (hu x).ge
 
 /-- **Strict negativity of subsolutions**: on a connected finite weighted graph with `M > 0`
-vortices and `λ > 0`, every subsolution `u` of `\eqref{13a}` satisfies `u x < 0` at every vertex
+vortices and `λ > 0`, every subsolution `u` of Eq. (2.6) satisfies `u x < 0` at every vertex
 `x : V`. -/
 theorem IsAbelianCSHSubsolution.lt_zero {G : SimpleGraph V} (hG : G.Connected)
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w)
@@ -184,7 +196,7 @@ theorem IsAbelianCSHSubsolution.lt_zero {G : SimpleGraph V} (hG : G.Connected)
     linarith
   exact (hx₀ x (Finset.mem_univ x)).trans_lt hu0_lt
 
-/-- Strict negativity `u x < 0` for any solution of `\eqref{13a}` with `M > 0` and `λ > 0`. -/
+/-- Strict negativity `u x < 0` for any solution of Eq. (2.6) with `M > 0` and `λ > 0`. -/
 theorem IsAbelianCSHSolution.lt_zero {G : SimpleGraph V} (hG : G.Connected)
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w)
     {M : ℕ} (hM : 0 < M) {p : Fin M → V} {lam : ℝ} (hlam : 0 < lam) {u : V → ℝ}
@@ -192,7 +204,7 @@ theorem IsAbelianCSHSolution.lt_zero {G : SimpleGraph V} (hG : G.Connected)
     u x < 0 :=
   hu.isSubsolution.lt_zero hG hμ hw hM hlam x
 
-/-- **Mass balance identity**: integrating `\eqref{13a}` over $V$ yields
+/-- **Mass balance identity**: integrating Eq. (2.6) over $V$ yields
 $\lambda \int_V e^u (1 - e^u) \, d\mu = 4\pi M$. -/
 theorem IsAbelianCSHSolution.integral_identity {G : SimpleGraph V} {μ : V → ℝ} {w : V → V → ℝ}
     (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w) {M : ℕ} {p : Fin M → V} {lam : ℝ}
@@ -212,7 +224,7 @@ theorem IsAbelianCSHSolution.integral_identity {G : SimpleGraph V} {μ : V → �
     rw [hfn, muIntegral_const_mul]
   linarith
 
-/-- **Necessary lower bound on the coupling constant**: any solution of `\eqref{13a}` with `λ > 0`
+/-- **Necessary lower bound on the coupling constant**: any solution of Eq. (2.6) with `λ > 0`
 satisfies $\frac{16\pi M}{|V|} \le \lambda$. -/
 theorem IsAbelianCSHSolution.sixteen_pi_mul_div_volume_le [Nonempty V] {G : SimpleGraph V}
     {μ : V → ℝ} {w : V → V → ℝ} (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w)
@@ -473,8 +485,8 @@ theorem abelianIter_bounds (hG : G.Connected) (hμ : IsPosVertexMeasure μ)
           exp_quad_monotone_shift hlam (ih_mono y) (ih_nonpos y)
         linarith) x
 
-/-- **Existence of a maximal solution from any subsolution**: if `\eqref{13a}` admits a
-subsolution `u_` at coupling `λ > 0` (`M > 0`), then `\eqref{13a}` admits a solution `u_max`
+/-- **Existence of a maximal solution from any subsolution**: if Eq. (2.6) admits a
+subsolution `u_` at coupling `λ > 0` (`M > 0`), then Eq. (2.6) admits a solution `u_max`
 satisfying `u ≤ u_max` for every subsolution `u` (in particular, every solution). -/
 theorem exists_maximal_abelianCSHSolution_of_subsolution (hG : G.Connected)
     (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w) {M : ℕ} (hM : 0 < M)
@@ -542,7 +554,7 @@ theorem exists_maximal_abelianCSHSolution_of_subsolution (hG : G.Connected)
     | succ k => exact (hbu k).1 x
 
 /-- **Existence of a subsolution for sufficiently large `λ`**: on a connected finite weighted graph
-with `M > 0` vortices, there exists `Λ₀ > 0` such that `\eqref{13a}` admits a subsolution for
+with `M > 0` vortices, there exists `Λ₀ > 0` such that Eq. (2.6) admits a subsolution for
 every `λ ≥ Λ₀`. -/
 theorem exists_abelianCSHSubsolution_large (hG : G.Connected) (hμ : IsPosVertexMeasure μ)
     (hw : G.IsPosEdgeWeight w) {M : ℕ} (hM : 0 < M) (p : Fin M → V) :
@@ -590,18 +602,18 @@ theorem exists_abelianCSHSubsolution_large (hG : G.Connected) (hμ : IsPosVertex
 
 /-! ### Critical Threshold `λ_c`, Maximality, Monotonicity, and `λ → +∞` Asymptotics -/
 
-/-- Set of positive coupling constants `λ > 0` for which `\eqref{13a}` admits a solution. -/
-def abelianSolvableSet (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+/-- Set of positive coupling constants `λ > 0` for which Eq. (2.6) admits a solution. -/
+@[expose] def abelianSolvableSet (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (M : ℕ) (p : Fin M → V) : Set ℝ :=
   {lam : ℝ | 0 < lam ∧ ∃ u : V → ℝ, IsAbelianCSHSolution G μ w M p lam u}
 
-/-- Critical threshold $\lambda_c = \inf \{\lambda > 0 \mid \text{\eqref{13a} has a solution}\}$
+/-- Critical threshold $\lambda_c = \inf \{\lambda > 0 \mid \text{Eq. (2.6) has a solution}\}$
 from Theorem 2.5. -/
-noncomputable def critLambdaAbelian (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
+@[expose] noncomputable def critLambdaAbelian (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (M : ℕ) (p : Fin M → V) : ℝ :=
   sInf (abelianSolvableSet G μ w M p)
 
-/-- Lower bound $\frac{16\pi M}{|V|} \le \lambda_c$ (Theorem 2.5, ). -/
+/-- Lower bound $\frac{16\pi M}{|V|} \le \lambda_c$ (Theorem 2.5). -/
 theorem sixteen_pi_mul_div_volume_le_critLambdaAbelian (hG : G.Connected)
     (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w) {M : ℕ} (hM : 0 < M)
     (p : Fin M → V) :
@@ -616,7 +628,7 @@ theorem sixteen_pi_mul_div_volume_le_critLambdaAbelian (hG : G.Connected)
   rintro lam ⟨hlam, u, hu⟩
   exact hu.sixteen_pi_mul_div_volume_le hμ hw hlam
 
-/-- Existence of a maximal solution for every `λ > λ_c` (Theorem 2.5, ). -/
+/-- Existence of a maximal solution for every `λ > λ_c` (Theorem 2.5). -/
 theorem exists_abelianCSHSolution_of_gt_critLambdaAbelian (hG : G.Connected)
     (hμ : IsPosVertexMeasure μ) (hw : G.IsPosEdgeWeight w) {M : ℕ} (hM : 0 < M)
     (p : Fin M → V) {lam : ℝ} (hlam : critLambdaAbelian G μ w M p < lam) :
@@ -642,7 +654,7 @@ theorem exists_abelianCSHSolution_of_gt_critLambdaAbelian (hG : G.Connected)
     nlinarith
   exact exists_maximal_abelianCSHSolution_of_subsolution hG hμ hw hM hlam_pos hsub_lam
 
-/-- Nonexistence of solutions for `λ < λ_c` (Theorem 2.5, ). -/
+/-- Nonexistence of solutions for `0 < λ < λ_c` (Theorem 2.5). -/
 theorem not_exists_abelianCSHSolution_of_lt_critLambdaAbelian {M : ℕ} (p : Fin M → V)
     {lam : ℝ} (hlam_pos : 0 < lam) (hlam : lam < critLambdaAbelian G μ w M p) :
     ¬ ∃ u : V → ℝ, IsAbelianCSHSolution G μ w M p lam u := by
@@ -652,7 +664,88 @@ theorem not_exists_abelianCSHSolution_of_lt_critLambdaAbelian {M : ℕ} (p : Fin
   have hle : critLambdaAbelian G μ w M p ≤ lam := csInf_le hbdd hmem
   linarith
 
-/-- Canonical maximal solution $u_\lambda$ of `\eqref{13a}` for $\lambda > \lambda_c$. -/
+/-- **Negative-coupling witness showing `0 < lam` is required in Theorem 2.5**: on the connected
+2-vertex graph $K_2$ (`V = Fin 2`, `G = ⊤`) with unit vertex measure `μ ≡ 1`, positive edge
+weight $w_{01} = w_{10} = \frac{4\pi}{7 \ln 4}$, `M = 1` vortex at `0`, and
+$\lambda = -\frac{16\pi}{7} < 0 < 8\pi \le \lambda_c$, the function $u(0) = \ln 2$,
+$u(1) = -\ln 2$ solves Eq. (2.6) (`IsAbelianCSHSolution`), showing that the nonexistence branch
+of Theorem 2.5 (`not_exists_abelianCSHSolution_of_lt_critLambdaAbelian`) fails for $\lambda < 0$
+without `0 < lam`. -/
+theorem negative_lambda_abelianCSHSolution_counterexample :
+    let G : SimpleGraph (Fin 2) := ⊤
+    let μ : Fin 2 → ℝ := fun _ ↦ 1
+    let c : ℝ := 4 * Real.pi / (7 * Real.log 4)
+    let w : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ c
+    let M : ℕ := 1
+    let p : Fin M → Fin 2 := fun _ ↦ 0
+    let lam : ℝ := -(16 * Real.pi / 7)
+    let u : Fin 2 → ℝ := fun x ↦ if x = 0 then Real.log 2 else -Real.log 2
+    G.Connected ∧ IsPosVertexMeasure μ ∧ G.IsPosEdgeWeight w ∧
+      lam < 0 ∧ lam < critLambdaAbelian G μ w M p ∧
+      IsAbelianCSHSolution G μ w M p lam u := by
+  dsimp only
+  have hG : (⊤ : SimpleGraph (Fin 2)).Connected :=
+    ⟨fun x y ↦ if h : x = y then h ▸ .refl _ else SimpleGraph.Adj.reachable h⟩
+  have hμ : IsPosVertexMeasure (fun _ : Fin 2 ↦ (1 : ℝ)) := fun _ ↦ one_pos
+  have hlog4_pos : 0 < Real.log 4 := Real.log_pos (by norm_num)
+  have hc_pos : 0 < 4 * Real.pi / (7 * Real.log 4) :=
+    div_pos (by positivity) (mul_pos (by norm_num) hlog4_pos)
+  have hw : (⊤ : SimpleGraph (Fin 2)).IsPosEdgeWeight
+      (fun _ _ : Fin 2 ↦ 4 * Real.pi / (7 * Real.log 4)) :=
+    ⟨fun _ _ _ ↦ hc_pos, fun _ _ ↦ rfl⟩
+  have hlam_neg : -(16 * Real.pi / 7) < 0 := by linarith [Real.pi_pos]
+  have hcrit : 8 * Real.pi ≤
+      critLambdaAbelian (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1)
+        (fun _ _ ↦ 4 * Real.pi / (7 * Real.log 4)) 1 (fun _ ↦ 0) := by
+    have hvol : graphVolume (fun _ : Fin 2 ↦ (1 : ℝ)) = 2 := by
+      simp [graphVolume_def]
+    have hle := sixteen_pi_mul_div_volume_le_critLambdaAbelian hG hμ hw
+      (by norm_num : 0 < 1) (fun _ : Fin 1 ↦ (0 : Fin 2))
+    rw [hvol] at hle
+    linarith [hle]
+  refine ⟨hG, hμ, hw, hlam_neg, by linarith [Real.pi_pos], fun x ↦ ?_⟩
+  have hlog4 : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+    norm_num
+  have hmul_c : (4 * Real.pi / (7 * Real.log 4)) * (2 * Real.log 2) = 4 * Real.pi / 7 := by
+    rw [← hlog4]
+    field_simp [hlog4_pos.ne']
+  let u : Fin 2 → ℝ := fun y ↦ if y = 0 then Real.log 2 else -Real.log 2
+  have hu0 : u 0 = Real.log 2 := by simp [u]
+  have hu1 : u 1 = -Real.log 2 := by simp [u]
+  have hlap0 : muLaplacian (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1)
+      (fun _ _ ↦ 4 * Real.pi / (7 * Real.log 4)) u 0 = -(4 * Real.pi / 7) := by
+    rw [muLaplacian_def, Fin.sum_univ_two]
+    have h00 : ¬ (⊤ : SimpleGraph (Fin 2)).Adj 0 0 := by decide
+    have h10 : (⊤ : SimpleGraph (Fin 2)).Adj 1 0 := by decide
+    simp only [h00, h10, ↓reduceIte, hu0, hu1]
+    linarith [hmul_c]
+  have hlap1 : muLaplacian (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1)
+      (fun _ _ ↦ 4 * Real.pi / (7 * Real.log 4)) u 1 = 4 * Real.pi / 7 := by
+    rw [muLaplacian_def, Fin.sum_univ_two]
+    have h01 : (⊤ : SimpleGraph (Fin 2)).Adj 0 1 := by decide
+    have h11 : ¬ (⊤ : SimpleGraph (Fin 2)).Adj 1 1 := by decide
+    simp only [h01, h11, ↓reduceIte, hu0, hu1]
+    linarith [hmul_c]
+  have hsrc0 : abelianSource (fun _ : Fin 2 ↦ (1 : ℝ)) 1 (fun _ ↦ 0) 0 = 4 * Real.pi := by
+    simp [abelianSource_def, muDirac_self]
+  have hsrc1 : abelianSource (fun _ : Fin 2 ↦ (1 : ℝ)) 1 (fun _ ↦ 0) 1 = 0 := by
+    simp [abelianSource_def, muDirac_of_ne]
+  fin_cases x
+  · change muLaplacian (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1)
+        (fun _ _ ↦ 4 * Real.pi / (7 * Real.log 4)) u 0 =
+      -(16 * Real.pi / 7) * Real.exp (u 0) * (Real.exp (u 0) - 1) +
+        abelianSource (fun _ : Fin 2 ↦ (1 : ℝ)) 1 (fun _ ↦ 0) 0
+    rw [hlap0, hsrc0, hu0, Real.exp_log (by norm_num)]
+    ring
+  · change muLaplacian (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1)
+        (fun _ _ ↦ 4 * Real.pi / (7 * Real.log 4)) u 1 =
+      -(16 * Real.pi / 7) * Real.exp (u 1) * (Real.exp (u 1) - 1) +
+        abelianSource (fun _ : Fin 2 ↦ (1 : ℝ)) 1 (fun _ ↦ 0) 1
+    rw [hlap1, hsrc1, hu1, Real.exp_neg, Real.exp_log (by norm_num)]
+    ring
+
+/-- Canonical maximal solution $u_\lambda$ of Eq. (2.6) for $\lambda > \lambda_c$. -/
 noncomputable def abelianMaximalSol (G : SimpleGraph V) (μ : V → ℝ) (w : V → V → ℝ)
     (M : ℕ) (p : Fin M → V) (lam : ℝ) : V → ℝ := by
   classical
@@ -660,7 +753,7 @@ noncomputable def abelianMaximalSol (G : SimpleGraph V) (μ : V → ℝ) (w : V 
       ∀ u : V → ℝ, IsAbelianCSHSubsolution G μ w M p lam u → u ≤ u_max
     then h.choose else 0
 
-/-- `abelianMaximalSol` solves `\eqref{13a}` for all $\lambda > \lambda_c$. -/
+/-- `abelianMaximalSol` solves Eq. (2.6) for all $\lambda > \lambda_c$. -/
 theorem abelianMaximalSol_isSolution (hG : G.Connected) (hμ : IsPosVertexMeasure μ)
     (hw : G.IsPosEdgeWeight w) {M : ℕ} (hM : 0 < M) (p : Fin M → V) {lam : ℝ}
     (hlam : critLambdaAbelian G μ w M p < lam) :
@@ -671,7 +764,7 @@ theorem abelianMaximalSol_isSolution (hG : G.Connected) (hμ : IsPosVertexMeasur
   simp only [hex, ↓reduceDIte]
   exact hex.choose_spec.1
 
-/-- **Maximality of `abelianMaximalSol` (Proposition 2.6)**: every solution `u` of `\eqref{13a}`
+/-- **Maximality of `abelianMaximalSol` (Proposition 2.6)**: every solution `u` of Eq. (2.6)
 for $\lambda > \lambda_c$ satisfies `u ≤ abelianMaximalSol ... lam`. -/
 theorem le_abelianMaximalSol (hG : G.Connected) (hμ : IsPosVertexMeasure μ)
     (hw : G.IsPosEdgeWeight w) {M : ℕ} (hM : 0 < M) (p : Fin M → V) {lam : ℝ}
@@ -712,7 +805,7 @@ theorem abelianMaximalSol_mono (hG : G.Connected) (hμ : IsPosVertexMeasure μ)
   simp only [hex₁, ↓reduceDIte]
   exact hex₁.choose_spec.2 u₂ hsub₁
 
-/-- **Uniform convergence `u_λ → 0` as `λ → +∞` (Proposition 2.8, )**: as
+/-- **Uniform convergence `u_λ → 0` as `λ → +∞` (Proposition 2.8)**: as
 $\lambda \to +\infty$, the maximal solution $u_\lambda$ converges to $0$ in `V → ℝ`. -/
 theorem tendsto_abelianMaximalSol_zero (hG : G.Connected) (hμ : IsPosVertexMeasure μ)
     (hw : G.IsPosEdgeWeight w) {M : ℕ} (hM : 0 < M) (p : Fin M → V) :

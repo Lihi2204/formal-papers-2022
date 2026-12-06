@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v1),
+André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v5),
 https://arxiv.org/abs/2212.03171. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,12 +10,12 @@ authors is implied. See README.md. -/
 public import Papers.arxiv_2212_03171.Defs
 
 /-!
-# Ratio-Test Convergence for Exponential Taylor Series (`arXiv:2212.03171v1`)
+# Ratio-Test Convergence for Exponential Taylor Series (`arXiv:2212.03171v5`)
 
 This module formalizes the d'Alembert ratio-test convergence theory for one-dimensional
 $\lambda$-exponential Taylor series and its specialization to periodic modes
-$\lambda = \frac{2\pi i}{T}$ from `arXiv:2212.03171v1`, using the $\liminf$ ratio-test radius
-`expTaylorRatioRadius` defined in `Papers/arxiv-2212.03171/Defs.lean`.
+$\lambda = \frac{2\pi i}{T}$ from `arXiv:2212.03171v5`, using the $\liminf$ ratio-test radius
+`expTaylorRatioRadius` defined in `Papers/arxiv_2212_03171/Defs.lean`.
 
 ## Main declarations
 
@@ -32,12 +32,12 @@ $\lambda = \frac{2\pi i}{T}$ from `arXiv:2212.03171v1`, using the $\liminf$ rati
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.03171v1`):
-  - Theorem 2, first claim (lines 94–96, 103–105):
+- `main.tex` (`arXiv:2212.03171v5`):
+  - Theorem 2, first claim (lines 104–106, 113–115):
     `summable_expTaylorTerm_of_norm_lt_expTaylorRatioRadius`,
     `hasSum_expTaylorTerm_of_norm_lt_expTaylorRatioRadius`,
     `tendsto_expTaylorPoly_of_norm_lt_expTaylorRatioRadius`.
-  - Theorem 2, second claim (lines 97–102, 104–105):
+  - Theorem 2, second claim (lines 107–112, 114–115):
     `summable_expTaylorTerm_two_pi_I_div_of_le_two`,
     `summable_expTaylorTerm_two_pi_I_div_of_gt_two`,
     `summable_expTaylorTerm_two_pi_I_div`.
@@ -87,22 +87,22 @@ theorem summable_expTaylorTerm_of_norm_lt_expTaylorRatioRadius {lam : ℂ} {a : 
     have hj_lt := hJ j hj
     have hmul_enn :
         r * (‖iterExpDeriv lam (j + 1) a x₀‖₊ : ENNReal) ≤
-          (j : ENNReal) * (‖iterExpDeriv lam j a x₀‖₊ : ENNReal) := by
+          ((j + 1 : ℕ) : ENNReal) * (‖iterExpDeriv lam j a x₀‖₊ : ENNReal) := by
       rcases eq_or_ne (‖iterExpDeriv lam (j + 1) a x₀‖₊ : ENNReal) 0 with h0 | hne0
       · rw [h0, mul_zero]
         exact zero_le
       · exact (ENNReal.le_div_iff_mul_le (Or.inl hne0) (Or.inl (ENNReal.coe_ne_top))).mp hj_lt.le
     have hmul_real :
-        ρ * ‖iterExpDeriv lam (j + 1) a x₀‖ ≤ (j : ℝ) * ‖iterExpDeriv lam j a x₀‖ := by
-      have h1 := ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.natCast_ne_top j)
+        ρ * ‖iterExpDeriv lam (j + 1) a x₀‖ ≤
+          ((j : ℝ) + 1) * ‖iterExpDeriv lam j a x₀‖ := by
+      have h1 := ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.natCast_ne_top (j + 1))
         ENNReal.coe_ne_top) hmul_enn
-      simpa [ENNReal.toReal_mul, ρ] using h1
+      rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_natCast] at h1
+      simpa [ρ, Nat.cast_add, Nat.cast_one] using h1
     have hderiv_le :
-        ‖iterExpDeriv lam (j + 1) a x₀‖ ≤ ((j : ℝ) / ρ) * ‖iterExpDeriv lam j a x₀‖ := by
+        ‖iterExpDeriv lam (j + 1) a x₀‖ ≤
+          (((j : ℝ) + 1) / ρ) * ‖iterExpDeriv lam j a x₀‖ := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hρ_pos]
-      linarith
-    have hj_div_le : (j : ℝ) / ((j : ℝ) + 1) ≤ 1 := by
-      rw [div_le_one (by positivity)]
       linarith
     have hfac : ((j + 1).factorial : ℝ) = ((j : ℝ) + 1) * (j.factorial : ℝ) := by
       rw [Nat.factorial_succ]
@@ -118,14 +118,11 @@ theorem summable_expTaylorTerm_of_norm_lt_expTaylorRatioRadius {lam : ℂ} {a : 
       1 / (((j : ℝ) + 1) * (j.factorial : ℝ)) * ‖iterExpDeriv lam (j + 1) a x₀‖ *
           (‖w‖ ^ j * ‖w‖)
           ≤ 1 / (((j : ℝ) + 1) * (j.factorial : ℝ)) *
-              (((j : ℝ) / ρ) * ‖iterExpDeriv lam j a x₀‖) * (‖w‖ ^ j * ‖w‖) := by
+              ((((j : ℝ) + 1) / ρ) * ‖iterExpDeriv lam j a x₀‖) * (‖w‖ ^ j * ‖w‖) := by
             gcongr
-      _ = ((j : ℝ) / ((j : ℝ) + 1)) *
-            (‖w‖ / ρ * (1 / (j.factorial : ℝ) * ‖iterExpDeriv lam j a x₀‖ * ‖w‖ ^ j)) := by
-            field_simp [hρ_pos.ne', (Nat.factorial_ne_zero j)]
-      _ ≤ 1 * (‖w‖ / ρ * (1 / (j.factorial : ℝ) * ‖iterExpDeriv lam j a x₀‖ * ‖w‖ ^ j)) := by
-            gcongr
-      _ = ‖w‖ / ρ * (1 / (j.factorial : ℝ) * ‖iterExpDeriv lam j a x₀‖ * ‖w‖ ^ j) := one_mul _
+      _ = ‖w‖ / ρ * (1 / (j.factorial : ℝ) * ‖iterExpDeriv lam j a x₀‖ * ‖w‖ ^ j) := by
+            have hj1 : (j : ℝ) + 1 ≠ 0 := by positivity
+            field_simp [hρ_pos.ne', (Nat.factorial_ne_zero j), hj1]
   have hpow : ∀ k : ℕ,
       ‖expTaylorTerm lam a x₀ x (k + J)‖ ≤ (‖w‖ / ρ) ^ k * ‖expTaylorTerm lam a x₀ x J‖ := by
     intro k

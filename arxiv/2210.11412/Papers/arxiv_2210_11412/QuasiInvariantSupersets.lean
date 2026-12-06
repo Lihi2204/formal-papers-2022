@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nizar El Idrissi and Samir Kabbaj,
    "Functions with a maximal number of finite invariant or internally-1-quasi-invariant sets or
-   supersets", arXiv:2210.11412, https://arxiv.org/abs/2210.11412 (2023). Original paper
+   supersets", arXiv:2210.11412v2, https://arxiv.org/abs/2210.11412 (2023). Original paper
    copyright (c) 2023 Nizar El Idrissi and Samir Kabbaj, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -69,38 +69,38 @@ with their structural orbit decompositions and existential characterizations:
 
 ## Source correspondence
 
-Corresponds to `article.tex`, Sections 7.1, 7.2, and the opening
-of Section 7.3 (`\label{sectionSuperPreservUnderDirectImageUpToOneElement}`, lines 749–878):
+Corresponds to `article.tex`, Section 7 (Sections 7.1, 7.2, and the opening of Section 7.3,
+`article.tex:749–878`):
 
-- Unlabelled definitions of `P₁(φ, G, u)` and `P₂(φ, G, u)` (lines 754–762):
+- Definition 7.1 and Definition 7.2 (`article.tex:754–762`):
   `SatisfiesP1`, `satisfiesP1_def`, `satisfiesP1_iff`,
   `SatisfiesP1.isIntOneQuasiInvariant`, `SatisfiesP2`,
   `satisfiesP2_def`, `satisfiesP2_iff`, `SatisfiesP2.satisfiesP1`,
   `satisfiesP2_iff_satisfiesP1_and_mem`.
-- `\label{lemmaRelationsPhiUG}` (lines 766–774):
+- Lemma 7.1 (`article.tex:766–774`):
   `apply_u_notMem_of_satisfiesP1_of_infinite`.
-- Unlabelled iterate-prefix endpoint lemma (lines 778–785):
+- Lemma 7.2 (`article.tex:778–785`):
   `NonemptyFinset.iterateRange`,
   `u_orbitPrefix_eq_of_satisfiesP2_of_forall_infinite`,
   `u_image_range_iterate_eq`.
-- `\label{propP1}` (lines 794–825):
+- Proposition 7.1 (`article.tex:794–825`):
   `orbitPrefix`, `orbitPrefix_def`, `mem_orbitPrefix_iff`,
   `self_mem_orbitPrefix`, `target_mem_orbitPrefix`,
   `orbitPrefix_subset_forwardOrbit`, `finite_orbitPrefix`,
   `mapsTo_orbitPrefix_sdiff`, `orbitPrefix_subset_of_mapsTo_sdiff`,
   `mem_forwardOrbit_of_satisfiesP1_of_infinite`,
   `satisfiesP1_iff_exists_decomposition`.
-- `\label{propCharExistGvP1EquivPtilde}` (lines 829–844):
+- Proposition 7.2 (`article.tex:829–844`):
   `exists_satisfiesP1_iff_pairwiseInfiniteOrbitsIntersect`.
-- `\label{propP2}` (lines 856–866):
+- Proposition 7.3 (`article.tex:856–866`):
   `satisfiesP2_iff_exists_decomposition`.
-- `\label{propDbetaxibetainIImpliesExistGvP2}` (lines 870–877):
+- Proposition 7.4 (`article.tex:870–877`):
   `exists_satisfiesP2_of_orbitIntersectionDomain_eq_univ`,
   `orbitIntersectionDomain_succ_eq_univ`, `orbitMeet_succ_eq_max'`,
   `satisfiesP2_succ_icc`, `exists_satisfiesP2_succ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_11412
 
@@ -120,7 +120,7 @@ lemma satisfiesP1_def {I : Type*} (φ : I → I)
     (G : NonemptyFinset I → NonemptyFinset I) (u : NonemptyFinset I → I) :
     SatisfiesP1 φ G u =
       ∀ s : NonemptyFinset I,
-        u s ∈ (G s).1 ∧ s.1 ⊆ (G s).1 ∧ Set.MapsTo φ (((G s).1 : Set I) \ {u s}) (G s).1 :=
+        u s ∈ (G s).1 ∧ s.1 ⊆ (G s).1 ∧ Set.MapsTo φ (((G s).1 : Set I) \ {u s}) (G s).1 := by
   rfl
 
 /-- Characterization of `SatisfiesP1`. -/
@@ -129,8 +129,8 @@ lemma satisfiesP1_iff {I : Type*} {φ : I → I}
     {G : NonemptyFinset I → NonemptyFinset I} {u : NonemptyFinset I → I} :
     SatisfiesP1 φ G u ↔
       ∀ s : NonemptyFinset I,
-        u s ∈ (G s).1 ∧ s.1 ⊆ (G s).1 ∧ Set.MapsTo φ (((G s).1 : Set I) \ {u s}) (G s).1 :=
-  Iff.rfl
+        u s ∈ (G s).1 ∧ s.1 ⊆ (G s).1 ∧ Set.MapsTo φ (((G s).1 : Set I) \ {u s}) (G s).1 := by
+  rfl
 
 /-- Under `SatisfiesP1 φ G u`, every superset `(G s).1` is internally `1`-quasi-invariant
 under `φ`. -/
@@ -153,7 +153,7 @@ lemma satisfiesP2_def {I : Type*} (φ : I → I)
     (G : NonemptyFinset I → NonemptyFinset I) (u : NonemptyFinset I → I) :
     SatisfiesP2 φ G u =
       ∀ s : NonemptyFinset I,
-        u s ∈ s.1 ∧ s.1 ⊆ (G s).1 ∧ Set.MapsTo φ (((G s).1 : Set I) \ {u s}) (G s).1 :=
+        u s ∈ s.1 ∧ s.1 ⊆ (G s).1 ∧ Set.MapsTo φ (((G s).1 : Set I) \ {u s}) (G s).1 := by
   rfl
 
 /-- Characterization of `SatisfiesP2`. -/
@@ -162,8 +162,8 @@ lemma satisfiesP2_iff {I : Type*} {φ : I → I}
     {G : NonemptyFinset I → NonemptyFinset I} {u : NonemptyFinset I → I} :
     SatisfiesP2 φ G u ↔
       ∀ s : NonemptyFinset I,
-        u s ∈ s.1 ∧ s.1 ⊆ (G s).1 ∧ Set.MapsTo φ (((G s).1 : Set I) \ {u s}) (G s).1 :=
-  Iff.rfl
+        u s ∈ s.1 ∧ s.1 ⊆ (G s).1 ∧ Set.MapsTo φ (((G s).1 : Set I) \ {u s}) (G s).1 := by
+  rfl
 
 /-- Every triple `(φ, G, u)` satisfying `SatisfiesP2` also satisfies
 `SatisfiesP1`. -/
@@ -262,7 +262,7 @@ lemma NonemptyFinset.iterateRange_def {I : Type*} (φ : I → I) (b : I) (m : �
     NonemptyFinset.iterateRange φ b m =
       (let _ := Classical.decEq I
       ⟨(Finset.range (m + 1)).image (fun k ↦ (φ^[k]) b),
-        ⟨b, Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (Nat.succ_pos m), rfl⟩⟩⟩) :=
+        ⟨b, Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (Nat.succ_pos m), rfl⟩⟩⟩) := by
   rfl
 
 /-- Membership characterization for `NonemptyFinset.iterateRange`. -/
@@ -330,7 +330,7 @@ noncomputable def orbitPrefix {I : Type*} (β : I → I) (a v : I) : Set I :=
 
 /-- Definitional unfolding of `orbitPrefix`. -/
 lemma orbitPrefix_def {I : Type*} (β : I → I) (a v : I) :
-    orbitPrefix β a v = (fun k : ℕ ↦ (β^[k]) a) '' Set.Iic (orbitHitTime β a v) :=
+    orbitPrefix β a v = (fun k : ℕ ↦ (β^[k]) a) '' Set.Iic (orbitHitTime β a v) := by
   rfl
 
 /-- Membership characterization for `orbitPrefix`. -/

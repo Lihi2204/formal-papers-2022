@@ -37,8 +37,7 @@ under standard Lean axioms.
 
 * `main.tex` (`arXiv:2208.13306` / `arXiv:2208.13306v2`):
   Section 6 (`main.tex:716-736, 767-772, 799-809`): switched linear periodic trapping framework and
-  exhaustive configuration inequalities `\label{LR}`,
-  `\label{extra}`.
+  exhaustive configuration inequalities Eq. (23)–Eq. (24), Eq. (27)–Eq. (28).
 
 ## Formalization Notes
 

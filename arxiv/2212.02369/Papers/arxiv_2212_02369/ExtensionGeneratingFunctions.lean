@@ -63,7 +63,7 @@ Formalized under standard Lean axioms from `arXiv:2212.02369v1`,
    `interior_geom_missing_base_erratum`, `secondImage_prod_from_one_erratum`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset PowerSeries PowerSeries.WithPiTopology
 

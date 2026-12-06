@@ -38,6 +38,7 @@ public section
 /-! ## Section 7.3 Step 0: Truncation Cutoff `l` and Union Tail Bound -/
 
 /-- Explicit integer truncation cutoff `l` for Step 0 of Algorithm 7.3 (`main.tex:666-668`). -/
+@[nolint defsWithUnderscore]
 noncomputable def samplerCutoff (n : ℕ) (lamMin lamMax ε : ℝ) : ℕ :=
   Nat.ceil (((n : ℝ) * lamMax / 4 + Real.log (40 * ((n : ℝ) + 1) ^ 2 / ε) + 2) / lamMin) + 2
 
@@ -438,6 +439,7 @@ theorem step_0_tail_bound {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
 /-! ## Section 7.3 & Section 2.4: Constructive Coordinate-Slicing Sampler and Theorem 7.4 -/
 
 /-- Coordinate discrete Gaussian PMF on `Fin m → ℤ` for a positive-definite `B` and shift `η`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordDiscreteGaussianPMF {m : ℕ} (B : Matrix (Fin m) (Fin m) ℝ)
     (η : EuclideanSpace ℝ (Fin m)) : PMF (Fin m → ℤ) := by
   classical
@@ -467,6 +469,7 @@ theorem toReal_coordDiscreteGaussianPMF_apply {m : ℕ} {B : Matrix (Fin m) (Fin
   simp only [coordDiscreteGaussianPMF, hB, ↓reduceDIte, toReal_pmfOfNormalizedReal_apply]
 
 /-- Bijection `(Fin n → ℤ) → Λ` mapping integer coordinates `ξ` to `∑ i, ξ i • u i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def basisVecMap {E : Type*} [NormedAddCommGroup E] {Λ : Submodule ℤ E} {n : ℕ}
     (u : Module.Basis (Fin n) ℤ Λ) (ξ : Fin n → ℤ) : Λ :=
   ∑ i : Fin n, ξ i • u i
@@ -477,6 +480,7 @@ theorem basisVecMap_def {E : Type*} [NormedAddCommGroup E] {Λ : Submodule ℤ E
   rfl
 
 /-- Bijection `(Fin n → ℤ) ≃ Λ` induced by a `ℤ`-basis `u` of `Λ` (`main.tex:580-581`). -/
+@[nolint defsWithUnderscore]
 noncomputable def basisVecEquiv {E : Type*} [NormedAddCommGroup E] {Λ : Submodule ℤ E} {n : ℕ}
     (u : Module.Basis (Fin n) ℤ Λ) : (Fin n → ℤ) ≃ Λ where
   toFun := basisVecMap u
@@ -543,6 +547,7 @@ theorem map_basisVecMap_coordDiscreteGaussianPMF {E : Type*} [NormedAddCommGroup
   rw [← real_inner_self_eq_norm_sq, hw_sum, ← Matrix.star_dotProduct_gram_mulVec, star_trivial]
 
 /-- Independent product distribution of a `Fin k`-indexed family of `PMF`s. -/
+@[nolint defsWithUnderscore]
 noncomputable def pmfPiFin {α : Type*} : ∀ {k : ℕ}, (Fin k → PMF α) → PMF (Fin k → α)
   | 0, _ => PMF.pure Fin.elim0
   | k + 1, F =>
@@ -639,6 +644,7 @@ lemma toOuterMeasure_pmfPiFin_bad_le {α : Type*} :
 
 /-- Finite normalized probability mass function on `Fin k` proportional to `max 0 (w j)`, with
 deterministic fallback `j₀` if all weights are nonpositive. -/
+@[nolint defsWithUnderscore]
 noncomputable def finiteNormalizedPMF {k : ℕ} (w : Fin k → ℝ) (j₀ : Fin k) : PMF (Fin k) :=
   let wPos : Fin k → ℝ := fun j ↦ max 0 (w j)
   let Z : ℝ := ∑ j : Fin k, wPos j
@@ -661,6 +667,7 @@ lemma toReal_finiteNormalizedPMF_of_pos {k : ℕ} {w : Fin k → ℝ} (j₀ : Fi
   exact ENNReal.toReal_ofReal (div_nonneg (hw_nn j) hZ.le)
 
 /-- Integer window candidate `α_j = ⌊η_last + 1/2⌋ - (l + 1) + j` at Step `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def windowInt (η_last : ℝ) (l : ℕ) (j : Fin (2 * l + 3)) : ℤ :=
   Int.floor (η_last + 1 / 2) - ((l : ℤ) + 1) + (j.1 : ℤ)
 
@@ -705,6 +712,7 @@ lemma exists_windowInt_of_abs_sub_le (η_last : ℝ) (l : ℕ) {α : ℤ}
   omega
 
 /-- Schur-complement projected coordinate shift `η'(α) ∈ ℝ^m` for Step `k` of Algorithm 7.3. -/
+@[nolint defsWithUnderscore]
 noncomputable def schurShift {m : ℕ} (B : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
     (η : EuclideanSpace ℝ (Fin (m + 1))) (α : ℤ) : EuclideanSpace ℝ (Fin m) :=
   let B' : Matrix (Fin m) (Fin m) ℝ := B.submatrix Fin.castSucc Fin.castSucc
@@ -723,6 +731,7 @@ theorem schurShift_def {m : ℕ} (B : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
   rfl
 
 /-- Schur-complement squared hyperplane distance `γ_last * (η_last - α)^2` for Step `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def schurDistSq {m : ℕ} (B : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
     (η : EuclideanSpace ℝ (Fin (m + 1))) (α : ℤ) : ℝ :=
   let B' : Matrix (Fin m) (Fin m) ℝ := B.submatrix Fin.castSucc Fin.castSucc
@@ -818,6 +827,7 @@ private lemma dotProduct_snoc_eq_schur {m : ℕ} {B : Matrix (Fin (m + 1)) (Fin 
   exact dotProduct_snoc_eq_schur_real hB η (fun j ↦ (ξ' j : ℝ)) α
 
 /-- Marginal distribution of the last coordinate `ξ_m` under `coordDiscreteGaussianPMF B η`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordMarginalPMF {m : ℕ} (B : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
     (η : EuclideanSpace ℝ (Fin (m + 1))) : PMF ℤ :=
   (coordDiscreteGaussianPMF B η).map fun ξ ↦ ξ (Fin.last m)

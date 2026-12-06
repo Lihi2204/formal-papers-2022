@@ -40,17 +40,17 @@ $\mathcal{X}_\mu^{\alpha,\beta}(t,s)$ over an arbitrary normed ring `R` / real n
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2206.10002v1`): Eq. `(\ref{qkme})`
+* `main.tex` (`arXiv:2206.10002v1`): Eq. (7)
   (lines 214–221): `neutralResolve`, `delayedMatrixCoeff`, `paperLiteralCoeff`,
   `delayedMatrixCoeff_succ_eq_recurrence`, `delayedMatrixCoeff_neutral_sub`; Definition 2 /
-  Eq. `(\ref{mainm})` (lines 228–239): `delaySum`, `delayBox`, `delayedMittagLefflerTerm`,
+  Eq. (8) (lines 228–239): `delaySum`, `delayBox`, `delayedMittagLefflerTerm`,
   `delayedMittagLeffler`; Remark 3 (lines 243–254): `delayedMittagLeffler_zero_delays`,
   `delayedMittagLeffler_zero_delays_real`, `delayedMittagLeffler_non_neutral`.
 
 ## Formalization notes
 
 * In `main.tex` (line 220), $Q_1(s_1,\dots,s_d) = \Theta$ for
-  $s_i \neq 0$ conflicts with Eq. `(\ref{qkme})` at $j = 0$ unless $A_i = \Theta$;
+  $s_i \neq 0$ conflicts with Eq. (7) at $j = 0$ unless $A_i = \Theta$;
   `delayedMatrixCoeff` resolves $k = 1$ via `neutralResolve` while `paperLiteralCoeff` preserves
   line 220 literally.
 * For $0 < \beta < 1$, $(\mu(t) - \mu(s + \sum_m \iota_m r_m))^{\beta - 1}$ blows up as
@@ -132,7 +132,7 @@ theorem map_neutralResolve {S : Type*} [Ring S] (φ : R →+* S) (A : Fin d → 
   rw [neutralResolve_eq, neutralResolve_eq, map_add, map_sum]; congr 1
   refine Finset.sum_congr rfl fun m _ ↦ ?_; split_ifs with hm <;> [rw [map_mul, ih m hm];
     rw [map_zero]]
-/-- Multi-delay neutral matrix recurrence coefficients $Q_k(\iota)$ satisfying Eq. `(\ref{qkme})`
+/-- Multi-delay neutral matrix recurrence coefficients $Q_k(\iota)$ satisfying Eq. (7)
 for all $j \ge 0$ (including $j = 0$ at $\iota \neq 0$, resolved via `neutralResolve`). -/
 @[expose] noncomputable def delayedMatrixCoeff (A : Fin d → R) (B : R) (F : Fin d → R) :
     ℕ → (Fin d → ℕ) → R
@@ -158,7 +158,7 @@ theorem delayedMatrixCoeff_succ_succ (A : Fin d → R) (B : R) (F : Fin d → R)
       neutralResolve A (fun ι' ↦ B * delayedMatrixCoeff A B F (j + 1) ι' + ∑ m : Fin d,
         if 0 < ι' m then
           F m * delayedMatrixCoeff A B F (j + 1) (Function.update ι' m (ι' m - 1)) else 0) ι := rfl
-/-- Defining multi-delay recurrence Eq. `(\ref{qkme})` for $Q_{j+1}(\iota)$, valid for all
+/-- Defining multi-delay recurrence Eq. (7) for $Q_{j+1}(\iota)$, valid for all
 $j \ge 0$, including $j = 0$ whenever $\iota \neq 0$. -/
 theorem delayedMatrixCoeff_succ_eq_recurrence (A : Fin d → R) (B : R) (F : Fin d → R)
     {j : ℕ} {ι : Fin d → ℕ} (h : j ≠ 0 ∨ ι ≠ 0) :
@@ -493,7 +493,7 @@ theorem delayedMittagLefflerTerm_eq_zero_of_lt [Ring R] [Module ℝ R] (A : Fin 
     (h : t < s + delaySum r ι) : delayedMittagLefflerTerm A B F r μ α β t s k ι = 0 := by
   rw [delayedMittagLefflerTerm_def, ite_eq_right (not_le.mpr h)]
 /-- The $\mu$-neutral multi-delayed perturbation of the two-parameter Mittag-Leffler matrix
-function $\mathcal{X}_\mu^{\alpha,\beta}(t,s)$ (Eq. `(\ref{mainm})`), extended by `0` for
+function $\mathcal{X}_\mu^{\alpha,\beta}(t,s)$ (Eq. (8)), extended by `0` for
 `t < 0` or `s < 0`. -/
 @[expose] noncomputable def delayedMittagLeffler [NormedRing R] [NormedAlgebra ℝ R]
     (A : Fin d → R) (B : R) (F : Fin d → R) (r : Fin d → ℝ) (μ : ℝ → ℝ) (α β t s : ℝ) : R :=

@@ -10,9 +10,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2202_12745.DensityExpansion
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Optimal Control and Stopping Under Stochastic Local Volatility Models
@@ -23,23 +23,26 @@ stochastic optimal control and discretionary stopping under general stochastic l
 
 ## Main declarations
 
-- `Papers.«arxiv-2202.12745».SLVModel`: Parametric specification of a stochastic local volatility
+- `Papers.arxiv_2202_12745.SLVModel`: Parametric specification of a stochastic local volatility
   model $(\omega, \eta, \Gamma, \beta, \zeta)$.
-- `Papers.«arxiv-2202.12745».hestonSLVModel`, `Papers.«arxiv-2202.12745».fourTwoSLVModel`, and
-  `Papers.«arxiv-2202.12745».alphaHyperSLVModel`: The three canonical SLV instances in Remark 3.1
+- `Papers.arxiv_2202_12745.hestonSLVModel`, `Papers.arxiv_2202_12745.fourTwoSLVModel`, and
+  `Papers.arxiv_2202_12745.alphaHyperSLVModel`: The three canonical SLV instances in Remark 3.1
   (Heston, $4/2$, and $\alpha$-Hypergeometric models).
-- `Papers.«arxiv-2202.12745».slvGenerator` and
-  `Papers.«arxiv-2202.12745».slvOptimalStrategy`: Infinitesimal generator of the wealth-asset-
+- `Papers.arxiv_2202_12745.slvGenerator`, `Papers.arxiv_2202_12745.slvGeneratorCorr`, and
+  `Papers.arxiv_2202_12745.slvOptimalStrategy`: Infinitesimal generator of the wealth-asset-
   variance process and the sign-corrected closed-form optimal portfolio strategy, with proof of
-  strict global quadratic maximization (`slvGenerator_le_optimal`).
-- `Papers.«arxiv-2202.12745».IsComplementaritySolution`,
-  `Papers.«arxiv-2202.12745».operatorSplittingStep`,
-  `Papers.«arxiv-2202.12745».operatorSplittingStep_isComplementaritySolution`, and
-  `Papers.«arxiv-2202.12745».operatorSplittingStep_unique`: Existence, uniqueness, and
+  strict global quadratic maximization (`slvGeneratorCorr_le_optimal`).
+- `Papers.arxiv_2202_12745.IsComplementaritySolution`,
+  `Papers.arxiv_2202_12745.operatorSplittingStep`,
+  `Papers.arxiv_2202_12745.operatorSplittingStep_isComplementaritySolution`, and
+  `Papers.arxiv_2202_12745.operatorSplittingStep_unique`: Existence, uniqueness, and
   monotonicity of the exact linear complementarity projection in the operator-splitting step.
-- `Papers.«arxiv-2202.12745».slvStoppingPredictStep` and
-  `Papers.«arxiv-2202.12745».slvStoppingStrategy`: Three-dimensional delta family backward
-  recursion (Algorithm 5) and concrete parameters for Example 3.3.
+- `Papers.arxiv_2202_12745.slvStoppingPredictStep`,
+  `Papers.arxiv_2202_12745.slvStoppingSingleStep`,
+  `Papers.arxiv_2202_12745.slvStoppingBackwardCoeffs`, and
+  `Papers.arxiv_2202_12745.slvStoppingStrategy`: Full three-dimensional delta family backward
+  recursion (Algorithm 5) with terminal conditions $V^N, \psi^N = 0$ and concrete parameters for
+  Example 3.3.
 
 ## Source correspondence
 
@@ -48,7 +51,8 @@ stochastic optimal control and discretionary stopping under general stochastic l
   (HJB variational inequality, nonlinear complementarity system, operator splitting, and optimal
   strategy), Algorithm 5 (Equations (3.38)–(3.39)), and Example 3.3 (Equation (3.37)).
 - See `README.md` (`## Formalization Notes`) for the sign/derivative corrections to Equation
-  (3.36), Algorithm 5 branch and payoff notes, and verbatim generator/stepper transcriptions.
+  (3.36), Algorithm 5 branch/payoff/step-size repairs, and the repaired `(1 / 2) * m.zeta v ^ 2`
+  variance diffusion coefficient after Equation (3.24).
 -/
 
 public section
@@ -112,7 +116,8 @@ end SLVModels
 section SLVGeneratorAndOptimalControl
 
 /-- Infinitesimal generator `\mathcal{L}^\pi[f]` for the discounted wealth-asset-variance
-process `(X_t, S_t, V_t)` under an SLV model (Section 3.3, display following Equation (3.24)). -/
+process `(X_t, S_t, V_t)` under an SLV model (Section 3.3, display following Equation (3.24),
+with Itô's variance-diffusion term `(1 / 2) * m.zeta v ^ 2 * fvv`). -/
 @[expose] noncomputable def slvGenerator
     (m : SLVModel) (r disc pi x s v f fx fs fv fxx fss fvv fxs fxv fsv : ℝ) : ℝ :=
   -disc * f +
@@ -121,12 +126,13 @@ process `(X_t, S_t, V_t)` under an SLV model (Section 3.3, display following Equ
     m.omega s v * fs +
     (1 / 2) * m.eta v ^ 2 * m.gamma s ^ 2 * fss +
     m.beta v * fv +
-    (1 / 2) * m.zeta v * fvv +
+    (1 / 2) * m.zeta v ^ 2 * fvv +
     m.eta v ^ 2 * m.gamma s ^ 2 * (pi * x / s) * fxs +
     m.zeta v * m.eta v * m.gamma s * (pi * x / s * fxv + fsv)
 
 /-- Infinitesimal generator `\mathcal{L}^\pi[f]` with explicit correlation parameter `ρ`
-matching the display following Equation (3.24) verbatim. -/
+(Section 3.3, display following Equation (3.24), with Itô's variance-diffusion term
+`(1 / 2) * m.zeta v ^ 2 * fvv`). -/
 @[expose] noncomputable def slvGeneratorCorr (m : SLVModel)
     (r disc rho pi x s v f fx fs fv fxx fss fvv fxs fxv fsv : ℝ) : ℝ :=
   -disc * f +
@@ -135,9 +141,37 @@ matching the display following Equation (3.24) verbatim. -/
     m.omega s v * fs +
     (1 / 2) * m.eta v ^ 2 * m.gamma s ^ 2 * fss +
     m.beta v * fv +
-    (1 / 2) * m.zeta v * fvv +
+    (1 / 2) * m.zeta v ^ 2 * fvv +
     m.eta v ^ 2 * m.gamma s ^ 2 * (pi * x / s) * fxs +
     m.zeta v * m.eta v * m.gamma s * rho * (pi * x / s * fxv + fsv)
+
+/-- Discrepancy between `slvGeneratorCorr` (using Itô's `ζ(v)²`) and the literal preprint display
+after Equation (3.24) (which prints `ζ(v)` without squaring). -/
+theorem slvGeneratorCorr_sub_uncorrected (m : SLVModel)
+    (r disc rho pi x s v f fx fs fv fxx fss fvv fxs fxv fsv : ℝ) :
+    slvGeneratorCorr m r disc rho pi x s v f fx fs fv fxx fss fvv fxs fxv fsv -
+      (-disc * f +
+        (r + (m.omega s v / s - r) * pi) * x * fx +
+        (1 / 2) * (m.eta v ^ 2 * m.gamma s ^ 2 / s ^ 2) * pi ^ 2 * x ^ 2 * fxx +
+        m.omega s v * fs +
+        (1 / 2) * m.eta v ^ 2 * m.gamma s ^ 2 * fss +
+        m.beta v * fv +
+        (1 / 2) * m.zeta v * fvv +
+        m.eta v ^ 2 * m.gamma s ^ 2 * (pi * x / s) * fxs +
+        m.zeta v * m.eta v * m.gamma s * rho * (pi * x / s * fxv + fsv)) =
+      (1 / 2) * m.zeta v * (m.zeta v - 1) * fvv := by
+  have hζ : (1 / 2 : ℝ) * m.zeta v ^ 2 * fvv - (1 / 2 : ℝ) * m.zeta v * fvv =
+      (1 / 2 : ℝ) * m.zeta v * (m.zeta v - 1) * fvv := by ring
+  simp only [slvGeneratorCorr]
+  linarith [hζ]
+
+/-- Consistency check: under `hestonSLVModel` with `0 ≤ v`, the variance diffusion coefficient in
+`slvGeneratorCorr` equals `(1 / 2) * sigma ^ 2 * v`, matching the Heston generator. -/
+theorem slvGeneratorCorr_heston_zeta_sq (r lam kappa theta sigma v : ℝ) (hv : 0 ≤ v) :
+    (1 / 2 : ℝ) * (hestonSLVModel r lam kappa theta sigma).zeta v ^ 2 =
+      (1 / 2 : ℝ) * sigma ^ 2 * v := by
+  simp only [hestonSLVModel, mul_pow, Real.sq_sqrt hv]
+  ring
 
 /-- Sign-corrected closed-form optimal investment strategy `\pi^*` maximizing
 `slvGeneratorCorr` over unconstrained portfolio weights `\pi` (Equation (3.36)). -/
@@ -355,13 +389,142 @@ section Algorithm5AndExample3
 used in the SLV delta family recursion (Section 3.3). -/
 abbrev SLVIndex (M₀ M₁ M₂ : ℕ) := Fin (M₀ + 1) × Fin (M₁ + 1) × Fin (M₂ + 1)
 
+/-- Affine coordinate transformation `\hat{\mathbf{v}}(\mathbf{y})` mapping
+`[-1, 1]^3` onto `∏_{i=0}^2 [vmin i, vmax i]` (Section 3.3). -/
+@[expose] noncomputable def slvCoordFromUnit (vmin vmax y : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
+  (vmax i - vmin i) * (y i + 1) / 2 + vmin i
+
+/-- Inverse affine coordinate transformation `\tilde{\mathbf{v}}(\mathbf{v})` mapping
+`∏_{i=0}^2 [vmin i, vmax i]` onto `[-1, 1]^3` (Section 3.3). -/
+@[expose] noncomputable def slvCoordToUnit (vmin vmax v : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
+  2 * (v i - vmin i) / (vmax i - vmin i) - 1
+
+/-- Three-dimensional tensor-product basis evaluation `g_0,m₀(y₀) g_1,m₁(y₁) g_2,m₂(y₂)`. -/
+@[expose] def slvBasisProd (g : Fin 3 → ℕ → ℝ → ℝ) {M₀ M₁ M₂ : ℕ}
+    (m : SLVIndex M₀ M₁ M₂) (y : Fin 3 → ℝ) : ℝ :=
+  g 0 m.1.val (y 0) * g 1 m.2.1.val (y 1) * g 2 m.2.2.val (y 2)
+
+/-- Truncated three-dimensional value or slack function expansion in physical coordinates `v`
+(Algorithm 5). -/
+@[expose] noncomputable def slvApproxValue (g : Fin 3 → ℕ → ℝ → ℝ) {M₀ M₁ M₂ : ℕ}
+    (vmin vmax : Fin 3 → ℝ) (coeffs : SLVIndex M₀ M₁ M₂ → ℝ) (v : Fin 3 → ℝ) : ℝ :=
+  ∑ m : SLVIndex M₀ M₁ M₂, coeffs m * slvBasisProd g m (slvCoordToUnit vmin vmax v)
+
+/-- Three-dimensional Galerkin projection on `[-1, 1]^3` computing the expansion coefficients of
+`F(\hat{\mathbf{v}}(\mathbf{y}))` (Algorithm 5). -/
+@[expose] noncomputable def slvProjectCube (g : Fin 3 → ℕ → ℝ → ℝ) {M₀ M₁ M₂ : ℕ}
+    (vmin vmax : Fin 3 → ℝ) (F : (Fin 3 → ℝ) → ℝ) (m : SLVIndex M₀ M₁ M₂) : ℝ :=
+  ∫ y₀ in (-1 : ℝ)..1, ∫ y₁ in (-1 : ℝ)..1, ∫ y₂ in (-1 : ℝ)..1,
+    F (slvCoordFromUnit vmin vmax ![y₀, y₁, y₂]) *
+      g 0 m.1.val y₀ * g 1 m.2.1.val y₁ * g 2 m.2.2.val y₂
+
 /-- Explicit prediction step for the spectral coefficients `\widetilde{V}^n_{\mathbf{m}}` in
-Algorithm 5 (Equation (3.38)). -/
+Algorithm 5 (Equation (3.38), with the step-size factor `h` restored on `psiNext m` to match the
+operator splitting equation (3.32)). -/
 @[expose] def slvStoppingPredictStep (h disc : ℝ) (M₀ M₁ M₂ : ℕ)
     (genInner : SLVIndex M₀ M₁ M₂ → SLVIndex M₀ M₁ M₂ → ℝ)
     (vNext psiNext : SLVIndex M₀ M₁ M₂ → ℝ) (m : SLVIndex M₀ M₁ M₂) : ℝ :=
-  (1 - disc * h) * vNext m + psiNext m +
+  (1 - disc * h) * vNext m + h * psiNext m +
     h * ∑ k : SLVIndex M₀ M₁ M₂, vNext k * genInner m k
+
+/-- Discrepancy between `slvStoppingPredictStep` and the literal preprint display in Equation
+(3.38) (which omits the factor `h` in front of `\psi^{n+1}_{\mathbf{m}}`). -/
+theorem slvStoppingPredictStep_sub_uncorrected (h disc : ℝ) (M₀ M₁ M₂ : ℕ)
+    (genInner : SLVIndex M₀ M₁ M₂ → SLVIndex M₀ M₁ M₂ → ℝ)
+    (vNext psiNext : SLVIndex M₀ M₁ M₂ → ℝ) (m : SLVIndex M₀ M₁ M₂) :
+    slvStoppingPredictStep h disc M₀ M₁ M₂ genInner vNext psiNext m -
+      ((1 - disc * h) * vNext m + psiNext m +
+        h * ∑ k : SLVIndex M₀ M₁ M₂, vNext k * genInner m k) =
+      (h - 1) * psiNext m := by
+  simp only [slvStoppingPredictStep]
+  ring
+
+/-- Consistency cancellation between the prediction step and the continuation branch of the
+operator-splitting projection: writing `Vtilde = c + h * psiNext`, the continuation branch
+`Vtilde - h * psiNext` cancels `h * psiNext` cleanly to `c`. -/
+theorem slvStoppingPredict_splitting_cancel {h c psiNext G : ℝ}
+    (hcont : G ≤ c) :
+    operatorSplittingStep h (c + h * psiNext) psiNext G = (0, c) := by
+  have hsub : (c + h * psiNext) - h * psiNext = c := by ring
+  simp only [operatorSplittingStep, hsub, hcont, ↓reduceIte]
+
+/-- Terminal value coefficients `V^N_{\mathbf{m}}` of Algorithm 5 (Equation (3.39), using the
+exercise payoff `G(x) = U(x - L)` from Equation (3.24)). -/
+@[expose] noncomputable def slvStoppingTerminalCoeffs (g : Fin 3 → ℕ → ℝ → ℝ)
+    {M₀ M₁ M₂ : ℕ} (vmin vmax : Fin 3 → ℝ) (G : ℝ → ℝ) (m : SLVIndex M₀ M₁ M₂) : ℝ :=
+  slvProjectCube g vmin vmax (fun v ↦ G (v 0)) m
+
+/-- Terminal slack coefficients `\psi^N_{\mathbf{m}} = 0` of Algorithm 5 (Equation (3.39)). -/
+@[expose] def slvStoppingTerminalSlackCoeffs (M₀ M₁ M₂ : ℕ) : SLVIndex M₀ M₁ M₂ → ℝ :=
+  fun _ ↦ 0
+
+/-- Single backward time step of Algorithm 5 (`Cui-Ma-HJB-ver8.1.tex`, lines 965–988), mapping
+`(V^{n+1}, \psi^{n+1})` to `(V^n, \psi^n)` via the prediction step, pointwise linear complementarity
+projection `operatorSplittingStep`, and cube Galerkin projection. -/
+@[expose] noncomputable def slvStoppingSingleStep (h disc : ℝ) {M₀ M₁ M₂ : ℕ}
+    (vmin vmax : Fin 3 → ℝ) (g : Fin 3 → ℕ → ℝ → ℝ) (G : ℝ → ℝ)
+    (genInner : (SLVIndex M₀ M₁ M₂ → ℝ) → SLVIndex M₀ M₁ M₂ → SLVIndex M₀ M₁ M₂ → ℝ)
+    (state : (SLVIndex M₀ M₁ M₂ → ℝ) × (SLVIndex M₀ M₁ M₂ → ℝ)) :
+    (SLVIndex M₀ M₁ M₂ → ℝ) × (SLVIndex M₀ M₁ M₂ → ℝ) :=
+  let vNext := state.1
+  let psiNext := state.2
+  let vTildeCoeffs := slvStoppingPredictStep h disc M₀ M₁ M₂ (genInner vNext) vNext psiNext
+  let vTildeFn : (Fin 3 → ℝ) → ℝ := slvApproxValue g vmin vmax vTildeCoeffs
+  let psiNextFn : (Fin 3 → ℝ) → ℝ := slvApproxValue g vmin vmax psiNext
+  let psiFn : (Fin 3 → ℝ) → ℝ :=
+    fun v ↦ (operatorSplittingStep h (vTildeFn v) (psiNextFn v) (G (v 0))).1
+  let vFn : (Fin 3 → ℝ) → ℝ :=
+    fun v ↦ (operatorSplittingStep h (vTildeFn v) (psiNextFn v) (G (v 0))).2
+  (slvProjectCube g vmin vmax vFn, slvProjectCube g vmin vmax psiFn)
+
+/-- Full multi-step backward recursion of Algorithm 5 (`Cui-Ma-HJB-ver8.1.tex`, lines 961–1009):
+`slvStoppingBackwardCoeffs ... k` produces `(V^{N - k}, \psi^{N - k})` after `k` backward
+operator-splitting steps starting from the terminal condition `(V^N, \psi^N = 0)` at `k = 0`. -/
+@[expose] noncomputable def slvStoppingBackwardCoeffs (h disc : ℝ) {M₀ M₁ M₂ : ℕ}
+    (vmin vmax : Fin 3 → ℝ) (g : Fin 3 → ℕ → ℝ → ℝ) (G : ℝ → ℝ)
+    (genInner : (SLVIndex M₀ M₁ M₂ → ℝ) → SLVIndex M₀ M₁ M₂ → SLVIndex M₀ M₁ M₂ → ℝ) :
+    ℕ → (SLVIndex M₀ M₁ M₂ → ℝ) × (SLVIndex M₀ M₁ M₂ → ℝ)
+  | 0 => (slvStoppingTerminalCoeffs g vmin vmax G, slvStoppingTerminalSlackCoeffs M₀ M₁ M₂)
+  | k + 1 =>
+    slvStoppingSingleStep h disc vmin vmax g G genInner
+      (slvStoppingBackwardCoeffs h disc vmin vmax g G genInner k)
+
+/-- Base case (`k = 0`) of `slvStoppingBackwardCoeffs` recovers the terminal value coefficients
+and zero terminal slack `\psi^N = 0` (Equation (3.39)). -/
+@[simp]
+theorem slvStoppingBackwardCoeffs_zero (h disc : ℝ) {M₀ M₁ M₂ : ℕ}
+    (vmin vmax : Fin 3 → ℝ) (g : Fin 3 → ℕ → ℝ → ℝ) (G : ℝ → ℝ)
+    (genInner : (SLVIndex M₀ M₁ M₂ → ℝ) → SLVIndex M₀ M₁ M₂ → SLVIndex M₀ M₁ M₂ → ℝ) :
+    slvStoppingBackwardCoeffs h disc vmin vmax g G genInner 0 =
+      (slvStoppingTerminalCoeffs g vmin vmax G, slvStoppingTerminalSlackCoeffs M₀ M₁ M₂) :=
+  rfl
+
+/-- Inductive step (`k + 1`) of `slvStoppingBackwardCoeffs` applies `slvStoppingSingleStep` to
+step `k`. -/
+@[simp]
+theorem slvStoppingBackwardCoeffs_succ (h disc : ℝ) {M₀ M₁ M₂ : ℕ}
+    (vmin vmax : Fin 3 → ℝ) (g : Fin 3 → ℕ → ℝ → ℝ) (G : ℝ → ℝ)
+    (genInner : (SLVIndex M₀ M₁ M₂ → ℝ) → SLVIndex M₀ M₁ M₂ → SLVIndex M₀ M₁ M₂ → ℝ)
+    (k : ℕ) :
+    slvStoppingBackwardCoeffs h disc vmin vmax g G genInner (k + 1) =
+      slvStoppingSingleStep h disc vmin vmax g G genInner
+        (slvStoppingBackwardCoeffs h disc vmin vmax g G genInner k) :=
+  rfl
+
+/-- At every spatial point `v : Fin 3 → ℝ` and backward index `k`, the pointwise operator-splitting
+update inside step `k + 1` of `slvStoppingBackwardCoeffs` satisfies all four complementarity
+conditions whenever `0 < h`. -/
+theorem slvStoppingBackwardCoeffs_pointwise_complementarity {h : ℝ} (hh : 0 < h) (disc : ℝ)
+    {M₀ M₁ M₂ : ℕ} (vmin vmax : Fin 3 → ℝ) (g : Fin 3 → ℕ → ℝ → ℝ) (G : ℝ → ℝ)
+    (genInner : (SLVIndex M₀ M₁ M₂ → ℝ) → SLVIndex M₀ M₁ M₂ → SLVIndex M₀ M₁ M₂ → ℝ)
+    (k : ℕ) (v : Fin 3 → ℝ) :
+    let state := slvStoppingBackwardCoeffs h disc vmin vmax g G genInner k
+    let vTildeFn := slvApproxValue g vmin vmax
+      (slvStoppingPredictStep h disc M₀ M₁ M₂ (genInner state.1) state.1 state.2)
+    let psiNextFn := slvApproxValue g vmin vmax state.2
+    let split := operatorSplittingStep h (vTildeFn v) (psiNextFn v) (G (v 0))
+    IsComplementaritySolution h (vTildeFn v) (psiNextFn v) (G (v 0)) split.1 split.2 :=
+  operatorSplittingStep_isComplementaritySolution hh _ _ _
 
 /-- Feedback optimal portfolio strategy in Algorithm 5: returns `piStar` in the continuation
 region (`psi = 0`) and `0` once the exercise boundary (`psi ≠ 0`) is reached. -/
@@ -378,20 +541,42 @@ lemma slvStoppingStrategy_of_psi_ne_zero {psi piStar : ℝ} (hpsi : psi ≠ 0) :
     slvStoppingStrategy psi piStar = 0 := by
   simp [slvStoppingStrategy, hpsi]
 
-/-- Concrete SLV model for Example 3.3, $4/2$ specification
-(`ρ = -0.7, σ = 0.2, κ = 1.8, θ = 0.04, r = 0.02, a = 0.5, b = 0.04`). -/
-@[expose] noncomputable def example3FourTwoModel : SLVModel :=
-  fourTwoSLVModel 0.02 0.5 1.8 0.04 0.2 0.5 0.04
+/-- Concrete SLV model for Example 3.3, Heston specification
+(`r = 0.05, λ = 0.5, κ = 10, θ = 0.05, σ = 0.5`, inherited from Example 3.1). -/
+@[expose] noncomputable def example3HestonModel : SLVModel :=
+  hestonSLVModel 0.05 0.5 10 0.05 0.5
 
-/-- Concrete SLV model for Example 3.3, $\alpha$-Hypergeometric
-specification (`ρ = -0.7, σ = 0.2, κ = 1.8, θ = 0.04, r = 0.02, a = 0.01`). -/
-@[expose] noncomputable def example3AlphaHyperModel : SLVModel :=
-  alphaHyperSLVModel 0.02 0.5 1.8 0.04 0.2 0.01
+/-- Concrete SLV model for Example 3.3, $4/2$ specification
+(`ρ = -0.7, σ = 0.2, κ = 1.8, θ = 0.04, r = 0.02, a = 0.5, b = 0.04`, parameterized by
+market price of risk `lam` since `λ` is not numerically fixed in Example 3.3). -/
+@[expose] noncomputable def example3FourTwoModel (lam : ℝ) : SLVModel :=
+  fourTwoSLVModel 0.02 lam 1.8 0.04 0.2 0.5 0.04
+
+/-- Concrete SLV model for Example 3.3, $\alpha$-Hypergeometric specification
+(`ρ = -0.7, σ = 0.2, κ = 1.8, θ = 0.04, r = 0.02, a = 0.01`, parameterized by market price of
+risk `lam` since `λ` is not numerically fixed in Example 3.3). -/
+@[expose] noncomputable def example3AlphaHyperModel (lam : ℝ) : SLVModel :=
+  alphaHyperSLVModel 0.02 lam 1.8 0.04 0.2 0.01
+
+/-- Example 3.3 utility discount factor for the Heston model (`γ = 0.15`). -/
+@[expose] def example3HestonGamma : ℝ := 0.15
+/-- Example 3.3 utility discount factor for the $4/2$ and $\alpha$-Hyper models (`γ = 0.05`). -/
+@[expose] def example3SlvGamma : ℝ := 0.05
+/-- Example 3.3 minimum wealth threshold `L = 1.0`. -/
+@[expose] def example3L : ℝ := 1.0
+/-- Example 3.3 Brownian correlation for the $4/2$ and $\alpha$-Hyper models (`ρ = -0.7`). -/
+@[expose] def example3Rho : ℝ := -0.7
+/-- Example 3.3 horizon `T = 1`. -/
+@[expose] def example3T : ℝ := 1
+/-- Example 3.3 basis truncation order `M = 12`. -/
+@[expose] def example3M : ℕ := 12
+/-- Example 3.3 time grid step count `N = 5000`. -/
+@[expose] def example3N : ℕ := 5000
 
 /-- Verification of non-degeneracy of the $4/2$ SLV volatility factor at `v = 0.04` in
-Example 3.3 (`example3FourTwoModel.eta 0.04 = 0.3`). -/
-theorem example3FourTwoModel_eta_at_theta :
-    example3FourTwoModel.eta 0.04 = 0.3 := by
+Example 3.3 (`(example3FourTwoModel lam).eta 0.04 = 0.3` for any `lam : ℝ`). -/
+theorem example3FourTwoModel_eta_at_theta (lam : ℝ) :
+    (example3FourTwoModel lam).eta 0.04 = 0.3 := by
   have hsqrt : Real.sqrt 0.04 = 0.2 := by
     rw [show (0.04 : ℝ) = 0.2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   simp only [example3FourTwoModel, fourTwoSLVModel]

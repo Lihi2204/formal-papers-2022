@@ -67,7 +67,7 @@ model with defects* (`arXiv:2204.03601v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -142,7 +142,7 @@ def siteOp (L : ℕ) (i : Fin L) (M : Matrix (Fin 2) (Fin 2) ℂ) :
 
 /-- Definitional expansion of `siteOp`. -/
 lemma siteOp_def (L : ℕ) (i : Fin L) (M : Matrix (Fin 2) (Fin 2) ℂ) :
-    siteOp L i M = tensorSite (Function.update (fun _ ↦ 1) i M) := rfl
+    siteOp L i M = tensorSite (Function.update (fun _ ↦ 1) i M) := by rfl
 
 /-- Entry formula for `siteOp`. -/
 lemma siteOp_apply (L : ℕ) (i : Fin L) (M : Matrix (Fin 2) (Fin 2) ℂ) (a b : Fin L → Fin 2) :
@@ -256,19 +256,19 @@ lemma siteOp_mul_comm_of_ne {L : ℕ} {i j : Fin L} (hij : i ≠ j)
 def sigmaX (L : ℕ) (i : Fin L) : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ :=
   siteOp L i pauliX
 /-- Definitional expansion of `sigmaX`. -/
-lemma sigmaX_def (L : ℕ) (i : Fin L) : sigmaX L i = siteOp L i pauliX := rfl
+lemma sigmaX_def (L : ℕ) (i : Fin L) : sigmaX L i = siteOp L i pauliX := by rfl
 
 /-- Pauli-$Y$ spin operator $\sigma_i^y$ on site `i` of an $L$-site spin-$1/2$ chain. -/
 def sigmaY (L : ℕ) (i : Fin L) : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ :=
   siteOp L i pauliY
 /-- Definitional expansion of `sigmaY`. -/
-lemma sigmaY_def (L : ℕ) (i : Fin L) : sigmaY L i = siteOp L i pauliY := rfl
+lemma sigmaY_def (L : ℕ) (i : Fin L) : sigmaY L i = siteOp L i pauliY := by rfl
 
 /-- Pauli-$Z$ spin operator $\sigma_i^z$ on site `i` of an $L$-site spin-$1/2$ chain. -/
 def sigmaZ (L : ℕ) (i : Fin L) : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ :=
   siteOp L i pauliZ
 /-- Definitional expansion of `sigmaZ`. -/
-lemma sigmaZ_def (L : ℕ) (i : Fin L) : sigmaZ L i = siteOp L i pauliZ := rfl
+lemma sigmaZ_def (L : ℕ) (i : Fin L) : sigmaZ L i = siteOp L i pauliZ := by rfl
 
 /-- Each $\sigma_i^x$ is Hermitian. -/
 lemma sigmaX_isHermitian (L : ℕ) (i : Fin L) : (sigmaX L i).IsHermitian :=
@@ -385,7 +385,7 @@ def tfimOpen (N : ℕ) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
 lemma tfimOpen_def (N : ℕ) :
     tfimOpen N =
       - (∑ i : Fin (N - 1), sigmaX N (bondLeft i) * sigmaX N (bondRight i)) -
-        (∑ i : Fin N, sigmaZ N i) := rfl
+        (∑ i : Fin N, sigmaZ N i) := by rfl
 
 /-- Open-chain transverse-field Ising Hamiltonian with an energy defect of strength $b$ on bond
 $j$:
@@ -402,7 +402,7 @@ lemma energyDefectHamiltonian_def (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
     energyDefectHamiltonian L j b =
       - (∑ i ∈ Finset.univ.erase j, sigmaX L (bondLeft i) * sigmaX L (bondRight i)) -
         (∑ i : Fin L, sigmaZ L i) -
-        b • (sigmaX L (bondLeft j) * sigmaX L (bondRight j)) := rfl
+        b • (sigmaX L (bondLeft j) * sigmaX L (bondRight j)) := by rfl
 
 /-- Open-chain transverse-field Ising Hamiltonian with a duality defect of strength $b$ on bond
 $j$ and missing transverse field on site $j + 1$:
@@ -419,7 +419,7 @@ lemma dualityDefectHamiltonian_def (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
     dualityDefectHamiltonian L j b =
       - (∑ i ∈ Finset.univ.erase j, sigmaX L (bondLeft i) * sigmaX L (bondRight i)) -
         (∑ i ∈ Finset.univ.erase (bondRight j), sigmaZ L i) -
-        b • (sigmaX L (bondLeft j) * sigmaY L (bondRight j)) := rfl
+        b • (sigmaX L (bondLeft j) * sigmaY L (bondRight j)) := by rfl
 
 private lemma isHermitian_sum {ι α : Type*} (s : Finset ι) (f : ι → Matrix α α ℂ)
     (hf : ∀ i ∈ s, (f i).IsHermitian) : (∑ i ∈ s, f i).IsHermitian := by
@@ -498,7 +498,7 @@ def parityOp (L : ℕ) : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ :=
 
 /-- Definitional expansion of `parityOp`. -/
 lemma parityOp_def (L : ℕ) :
-    parityOp L = tensorSite (fun _ ↦ pauliZ) := rfl
+    parityOp L = tensorSite (fun _ ↦ pauliZ) := by rfl
 
 /-- The $\mathbb{Z}_2$ parity operator is Hermitian. -/
 lemma parityOp_isHermitian (L : ℕ) : (parityOp L).IsHermitian := by
@@ -597,7 +597,7 @@ def halfChainSpinFlip (L : ℕ) (j : Fin (L - 1)) :
 lemma halfChainSpinFlip_def (L : ℕ) (j : Fin (L - 1)) :
     halfChainSpinFlip L j =
       tensorSite
-        (fun k : Fin L ↦ if j.1 < k.1 then pauliZ else 1) := rfl
+        (fun k : Fin L ↦ if j.1 < k.1 then pauliZ else 1) := by rfl
 
 private lemma halfChainSpinFlip_factor_herm (j k : ℕ) :
     ((if j < k then pauliZ else 1) : Matrix (Fin 2) (Fin 2) ℂ).IsHermitian := by

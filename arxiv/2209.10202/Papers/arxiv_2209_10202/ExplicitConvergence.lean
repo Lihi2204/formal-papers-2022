@@ -23,7 +23,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 # Explicit Viscosity Approximation Method (Section 4, Theorem 4.1)
 
 Formalization of the explicit iterative viscosity algorithm and its strong convergence theorem
-(Theorem 4.1, ) from Section 4 of Ramzi May, *Viscosity approximation method for a
+(Theorem 4.1) from Section 4 of Ramzi May, *Viscosity approximation method for a
 variational problem* (`arXiv:2209.10202v1`), verified under standard Lean axioms:
 
 1. **Explicit viscosity iteration (`explicitViscositySeq`)**: recursive sequence
@@ -52,7 +52,7 @@ variational problem* (`arXiv:2209.10202v1`), verified under standard Lean axioms
 Anchored to
 `Viscosity_approximation_method_for_a_variational_prblem.tex`
 (`arXiv:2209.10202v1`, Section 4):
-- Iterative process ( / ): `explicitViscositySeq`,
+- Iterative process (Eq. `(0.1)` / Eq. `(1.6)`): `explicitViscositySeq`,
   `explicitViscositySeq_zero`, `explicitViscositySeq_succ`, `explicitViscositySeq_mem`,
   `norm_explicitViscositySeq_sub_le`.
 - Theorem 4.1: `norm_viscosityOp_params_sub_le`,
@@ -63,7 +63,7 @@ Anchored to
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_10202
 
@@ -76,6 +76,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 
 /-- Explicit viscosity iterative sequence
 `x (n + 1) = α n • f (x n) + (1 - α n) • S (P_Q(x n - λ n • A (x n)))` starting from `x 0 = x₀`. -/
+@[expose]
 noncomputable def explicitViscositySeq (Q : Set H) (hQ_ne : Q.Nonempty) (hQ_cl : IsClosed Q)
     (hQ_conv : Convex ℝ Q) (S A f : H → H) (α lam : ℕ → ℝ) (x₀ : H) : ℕ → H
   | 0 => x₀

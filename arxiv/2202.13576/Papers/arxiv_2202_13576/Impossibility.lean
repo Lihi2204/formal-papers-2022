@@ -11,12 +11,13 @@ module
    no endorsement by the original authors is implied.
    See README.md. -/
 
-public import Mathlib.MeasureTheory.Constructions.Pi
 public import Papers.arxiv_2202_13576.Defs
+public import Papers.arxiv_2202_13576.ImpossibilityBase
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Fintype.Prod
+import Papers.arxiv_2202_13576.ImpossibilitySmallT
 import TauCeti.InformationTheory.KullbackLeibler.Basic
 
 /-!
@@ -26,13 +27,13 @@ This module formalizes the sample complexity lower bound for KL divergence testi
 of Parikshit Gopalan, Nina Narodytska, Omer Reingold, Vatsal Sharan, and Udi Wieder, *"KL
 Divergence Estimation with Multi-group Attribution"* (`arXiv:2202.13576v1`):
 
-1. **Joint i.i.d. sample law** (`arxiv_app.tex`, line 28): `Papers.arxiv_2202_13576.sampleLaw`,
-   representing the product distribution `P^{\otimes m} \otimes R^{\otimes m}` over `m` i.i.d.
-   samples from `P` and `m` i.i.d. samples from `R`, together with its singleton mass formula
-   `Papers.arxiv_2202_13576.sampleLaw_real_singleton`.
-2. **Birthday-paradox sample complexity lower bound** (`\label{lem:impossibility}`,
+1. **Joint i.i.d. sample law** (`arxiv_app.tex`, line 28): `Papers.arxiv_2202_13576.sampleLaw`
+   (re-exported from `Papers.arxiv_2202_13576.ImpossibilityBase`), representing the product
+   distribution `P^{\otimes m} \otimes R^{\otimes m}` over `m` i.i.d. samples from `P` and `m`
+   i.i.d. samples from `R`, together with `Papers.arxiv_2202_13576.sampleLaw_real_singleton`.
+2. **Birthday-paradox sample complexity lower bound** (Lemma A.1,
    `arxiv_app.tex`, lines 24–35): for any finite domain `α` with `2 ≤ Fintype.card α` and any
-   likelihood-ratio bound `t ≥ 3`, distinguishing `klDivReal R P = 0` from
+   likelihood-ratio bound `t > 1`, distinguishing `klDivReal R P = 0` from
    `klDivReal R P ≥ Real.log t / 10` with success probability at least `2 / 3` from `m` i.i.d.
    samples from `P` and `m` i.i.d. samples from `R` (under `0 < P(x)` and `R(x) / P(x) ≤ t`)
    requires `Real.sqrt (Fintype.card α / 12) ≤ m`
@@ -40,9 +41,8 @@ Divergence Estimation with Multi-group Attribution"* (`arXiv:2202.13576v1`):
    `Papers.arxiv_2202_13576.kl_testing_sample_lower_bound`).
 3. **Sharpness counterexamples for `0 < t < 1` and `|X| = 1`**: explicit `0`-sample witnesses
    (`Papers.arxiv_2202_13576.kl_testing_counterexample_lt_one` and
-   `Papers.arxiv_2202_13576.kl_testing_counterexample_card_one`) showing why `t > 1` (specifically
-   `t ≥ 3` in the paper's `(2/t) U + (1 - 2/t) P` mixture construction) and `|X| ≥ 2` are
-   necessary.
+   `Papers.arxiv_2202_13576.kl_testing_counterexample_card_one`) showing why `t > 1`
+   and `|X| ≥ 2` are necessary.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Divergence Estimation with Multi-group Attribution"* (`arXiv:2202.13576v1`):
 
 ## Source correspondence
 
-* `arxiv_app.tex`: `\label{lem:impossibility}` (lines 24–35).
+* `arxiv_app.tex`: Lemma A.1 (lines 24–35).
 -/
 
 public section
@@ -64,53 +64,7 @@ open scoped ENNReal NNReal BigOperators
 
 namespace Papers.arxiv_2202_13576
 
-/-! ### Joint i.i.d. sample law `P^{\otimes m} \otimes R^{\otimes m}` -/
-
-section SampleLaw
-
-/-- Joint law `(P^{\otimes m}) \otimes (R^{\otimes m})` of `m` i.i.d. samples from `P` and `m`
-i.i.d. samples from `R` (`arxiv_app.tex`, line 28). -/
-noncomputable def sampleLaw {α : Type*} [MeasurableSpace α] (m : ℕ) (P R : Measure α) :
-    Measure ((Fin m → α) × (Fin m → α)) :=
-  (Measure.pi fun _ : Fin m ↦ P).prod (Measure.pi fun _ : Fin m ↦ R)
-
-/-- Definitional unfolding of `sampleLaw`. -/
-theorem sampleLaw_def {α : Type*} [MeasurableSpace α] (m : ℕ) (P R : Measure α) :
-    sampleLaw m P R = (Measure.pi fun _ : Fin m ↦ P).prod (Measure.pi fun _ : Fin m ↦ R) := by
-  rfl
-
-/-- `sampleLaw m P R` is a probability measure whenever `P` and `R` are probability measures. -/
-instance isProbabilityMeasure_sampleLaw {α : Type*} [MeasurableSpace α] (m : ℕ) (P R : Measure α)
-    [IsProbabilityMeasure P] [IsProbabilityMeasure R] :
-    IsProbabilityMeasure (sampleLaw m P R) := by
-  rw [sampleLaw_def]
-  infer_instance
-
-private lemma toReal_finset_prod {ι : Type*} (s : Finset ι) (f : ι → ℝ≥0∞) :
-    (∏ i ∈ s, f i).toReal = ∏ i ∈ s, (f i).toReal := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a s ha ih =>
-      rw [Finset.prod_insert ha, Finset.prod_insert ha, ENNReal.toReal_mul, ih]
-
-/-- Singleton probability of a sample pair `(x, y)` under `sampleLaw m P R`. -/
-theorem sampleLaw_real_singleton {α : Type*} [MeasurableSpace α]
-    (m : ℕ) (P R : Measure α) [IsProbabilityMeasure P] [IsProbabilityMeasure R]
-    (s : (Fin m → α) × (Fin m → α)) :
-    (sampleLaw m P R).real {s} =
-      (∏ j : Fin m, P.real {s.1 j}) * (∏ j : Fin m, R.real {s.2 j}) := by
-  have hsing : ({s} : Set ((Fin m → α) × (Fin m → α))) =
-      ({s.1} : Set (Fin m → α)) ×ˢ ({s.2} : Set (Fin m → α)) := by
-    ext ⟨x, y⟩
-    simp [Prod.ext_iff]
-  rw [sampleLaw_def, Measure.real, hsing, Measure.prod_prod, Measure.pi_singleton,
-    Measure.pi_singleton, ENNReal.toReal_mul, toReal_finset_prod, toReal_finset_prod]
-  rfl
-
-end SampleLaw
-
-/-! ### Birthday-paradox lower bound (`\label{lem:impossibility}`) -/
+/-! ### Birthday-paradox lower bound (Lemma A.1) -/
 
 section ImpossibilityLowerBound
 
@@ -984,16 +938,9 @@ private lemma collision_prob_le {α : Type*} [Fintype α] [MeasurableSpace α]
           exact mul_le_mul_of_nonneg_right hpairsR (by positivity)
     _ = 4 * (m : ℝ) ^ 2 / (Fintype.card α : ℝ) := by ring
 
-/-- **Sample complexity lower bound for randomized KL divergence testers**
-(`\label{lem:impossibility}`, `arxiv_app.tex`, lines 24–35): for any finite domain `α` with
-`2 ≤ Fintype.card α`, any likelihood-ratio bound `t ≥ 3`, and any randomized tester
-`alg : (Fin m → α) × (Fin m → α) → ℝ` (`0 ≤ alg s ≤ 1`, representing the probability of
-declaring `klDivReal R P ≥ Real.log t / 10`), if `alg` outputs `false` with expected probability
-at least `2 / 3` whenever `klDivReal R P = 0` and outputs `true` with expected probability at
-least `2 / 3` whenever `klDivReal R P ≥ Real.log t / 10` (for full-support `P` with
-`R(x) / P(x) ≤ t`), then `Real.sqrt (Fintype.card α / 12) ≤ m`. -/
-theorem kl_testing_randomized_sample_lower_bound {α : Type*} [Fintype α] [MeasurableSpace α]
-    [MeasurableSingletonClass α] (hn : 2 ≤ Fintype.card α) {t : ℝ} (ht : 3 ≤ t) (m : ℕ)
+private lemma kl_testing_randomized_sample_lower_bound_ge_three {α : Type*} [Fintype α]
+    [MeasurableSpace α] [MeasurableSingletonClass α] (hn : 2 ≤ Fintype.card α)
+    {t : ℝ} (ht : 3 ≤ t) (m : ℕ)
     (alg : (Fin m → α) × (Fin m → α) → ℝ) (halg : ∀ s, 0 ≤ alg s ∧ alg s ≤ 1)
     (h_null : ∀ (P R : Measure α) [IsProbabilityMeasure P] [IsProbabilityMeasure R],
       (∀ x : α, 0 < P.real {x}) → (∀ x : α, R.real {x} / P.real {x} ≤ t) →
@@ -1167,15 +1114,40 @@ theorem kl_testing_randomized_sample_lower_bound {α : Type*} [Fintype α] [Meas
       ≤ Real.sqrt ((m : ℝ) ^ 2) := Real.sqrt_le_sqrt hdiv12
     _ = (m : ℝ) := Real.sqrt_sq (Nat.cast_nonneg m)
 
+/-- **Sample complexity lower bound for randomized KL divergence testers**
+(Lemma A.1, `arxiv_app.tex`, lines 24–35): for any finite domain `α` with
+`2 ≤ Fintype.card α`, any likelihood-ratio bound `t > 1`, and any randomized tester
+`alg : (Fin m → α) × (Fin m → α) → ℝ` (`0 ≤ alg s ≤ 1`, representing the probability of
+declaring `klDivReal R P ≥ Real.log t / 10`), if `alg` outputs `false` with expected probability
+at least `2 / 3` whenever `klDivReal R P = 0` and outputs `true` with expected probability at
+least `2 / 3` whenever `klDivReal R P ≥ Real.log t / 10` (for full-support `P` with
+`R(x) / P(x) ≤ t`), then `Real.sqrt (Fintype.card α / 12) ≤ m`. -/
+theorem kl_testing_randomized_sample_lower_bound {α : Type*} [Fintype α] [MeasurableSpace α]
+    [MeasurableSingletonClass α] (hn : 2 ≤ Fintype.card α) {t : ℝ} (ht : 1 < t) (m : ℕ)
+    (alg : (Fin m → α) × (Fin m → α) → ℝ) (halg : ∀ s, 0 ≤ alg s ∧ alg s ≤ 1)
+    (h_null : ∀ (P R : Measure α) [IsProbabilityMeasure P] [IsProbabilityMeasure R],
+      (∀ x : α, 0 < P.real {x}) → (∀ x : α, R.real {x} / P.real {x} ≤ t) →
+      klDivReal R P = 0 →
+      (2 / 3 : ℝ) ≤ ∫ s, (1 - alg s) ∂sampleLaw m P R)
+    (h_alt : ∀ (P R : Measure α) [IsProbabilityMeasure P] [IsProbabilityMeasure R],
+      (∀ x : α, 0 < P.real {x}) → (∀ x : α, R.real {x} / P.real {x} ≤ t) →
+      Real.log t / 10 ≤ klDivReal R P →
+      (2 / 3 : ℝ) ≤ ∫ s, alg s ∂sampleLaw m P R) :
+    Real.sqrt ((Fintype.card α : ℝ) / 12) ≤ (m : ℝ) := by
+  by_cases ht3 : 3 ≤ t
+  · exact kl_testing_randomized_sample_lower_bound_ge_three hn ht3 m alg halg h_null h_alt
+  · exact kl_testing_randomized_sample_lower_bound_lt_three hn ht (lt_of_not_ge ht3) m alg
+      halg h_null h_alt
+
 /-- **Sample complexity lower bound for deterministic KL divergence testers**
-(`\label{lem:impossibility}`, `arxiv_app.tex`, lines 24–35): for any finite domain `α` with
-`2 ≤ Fintype.card α` and any `t ≥ 3`, any deterministic algorithm
+(Lemma A.1, `arxiv_app.tex`, lines 24–35): for any finite domain `α` with
+`2 ≤ Fintype.card α` and any `t > 1`, any deterministic algorithm
 `alg : (Fin m → α) × (Fin m → α) → Bool` distinguishing `klDivReal R P = 0` from
 `klDivReal R P ≥ Real.log t / 10` with success probability at least `2 / 3` from `m` i.i.d.
 samples from `P` and `R` (under `0 < P(x)` and `R(x) / P(x) ≤ t`) requires
 `Real.sqrt (Fintype.card α / 12) ≤ m`. -/
 theorem kl_testing_sample_lower_bound {α : Type*} [Fintype α] [MeasurableSpace α]
-    [MeasurableSingletonClass α] (hn : 2 ≤ Fintype.card α) {t : ℝ} (ht : 3 ≤ t) (m : ℕ)
+    [MeasurableSingletonClass α] (hn : 2 ≤ Fintype.card α) {t : ℝ} (ht : 1 < t) (m : ℕ)
     (alg : (Fin m → α) × (Fin m → α) → Bool)
     (h_null : ∀ (P R : Measure α) [IsProbabilityMeasure P] [IsProbabilityMeasure R],
       (∀ x : α, 0 < P.real {x}) → (∀ x : α, R.real {x} / P.real {x} ≤ t) →

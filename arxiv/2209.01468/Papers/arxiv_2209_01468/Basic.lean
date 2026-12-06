@@ -38,21 +38,21 @@ Meisam Mohammady, *Randomized Privacy Budget Differential Privacy* (`arXiv:2209.
 
 ## Main declarations
 
-- `Papers.«arxiv-2209.01468».IsMechanismApproxDP`,
-  `Papers.«arxiv-2209.01468».IsMechanismPureDP`,
-  `Papers.«arxiv-2209.01468».IsSeedMechanismApproxDP`:
+- `Papers.arxiv_2209_01468.IsMechanismApproxDP`,
+  `Papers.arxiv_2209_01468.IsMechanismPureDP`,
+  `Papers.arxiv_2209_01468.IsSeedMechanismApproxDP`:
   differential privacy definitions over general adjacency relations and bridges to
   `InformationTheory.IsDifferentiallyPrivate`.
-- `Papers.«arxiv-2209.01468».IsUseful`, `Papers.«arxiv-2209.01468».isUseful_real_iff`:
+- `Papers.arxiv_2209_01468.IsUseful`, `Papers.arxiv_2209_01468.isUseful_real_iff`:
   $(\zeta, \gamma)$-usefulness of a database query mechanism.
-- `Papers.«arxiv-2209.01468».laplaceScalarMechanism_isPureDP`,
-  `Papers.«arxiv-2209.01468».laplaceMechanism_isPureDP`,
-  `Papers.«arxiv-2209.01468».laplaceScalarMechanism_isUseful`:
+- `Papers.arxiv_2209_01468.laplaceScalarMechanism_isPureDP`,
+  `Papers.arxiv_2209_01468.laplaceMechanism_isPureDP`,
+  `Papers.arxiv_2209_01468.laplaceScalarMechanism_isUseful`:
   pure differential privacy and usefulness of the classical Laplace mechanism.
-- `Papers.«arxiv-2209.01468».randLaplaceMechanism`,
-  `Papers.«arxiv-2209.01468».isProbabilityMeasure_randLaplaceMechanism`,
-  `Papers.«arxiv-2209.01468».randLaplaceDensity`,
-  `Papers.«arxiv-2209.01468».randLaplaceMechanism_eq_withDensity`:
+- `Papers.arxiv_2209_01468.randLaplaceMechanism`,
+  `Papers.arxiv_2209_01468.isProbabilityMeasure_randLaplaceMechanism`,
+  `Papers.arxiv_2209_01468.randLaplaceDensity`,
+  `Papers.arxiv_2209_01468.randLaplaceMechanism_eq_withDensity`:
   randomized inverse-scale Laplace mechanism and its explicit Lebesgue density.
 
 ## Source correspondence
@@ -62,15 +62,15 @@ From `main.tex` (`arXiv:2209.01468v1`):
 - Section 2 (`Backgrounds`, lines 69–84):
   - Definition 2.1 (lines 70–77): `IsMechanismApproxDP`, `IsMechanismPureDP`,
     `IsSeedMechanismApproxDP`, `isMechanismApproxDP_iff_isDifferentiallyPrivate`.
-  - Definition 2.2 (`\label{defn:useful}`, lines 79–84): `IsUseful`, `isUseful_real_iff`.
+  - Definition 2.2 (lines 79–84): `IsUseful`, `isUseful_real_iff`.
 - Section 3 (`Randomized Parameter DP`, lines 86–135):
-  - Theorem 3.1 (`\label{thm: Lap mech}`, lines 112–118): `laplaceScalarMechanism_isPureDP`,
+  - Theorem 3.1 (lines 112–118): `laplaceScalarMechanism_isPureDP`,
     `laplaceMechanism_isPureDP`, `laplaceScalarMechanism_isUseful`.
   - Randomized Laplace mixture (line 88 & lines 239–245): `randLaplaceMechanism`,
     `randLaplaceDensity`, `randLaplaceMechanism_eq_withDensity`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory InformationTheory
 open scoped ENNReal
@@ -86,7 +86,7 @@ variable {D R : Type*} [MeasurableSpace R]
 /-- A measure-valued mechanism $M : D \to \mathrm{Measure}\,R$ is
 $(\varepsilon, \delta)$-differentially private with respect to adjacency relation $\mathrm{Adj}$
 on $D$ if $M(d) \approx_{\varepsilon, \delta} M(d')$ for all adjacent $d, d' \in D$. -/
-def IsMechanismApproxDP (Adj : D → D → Prop) (M : D → Measure R) (ε δ : ℝ) : Prop :=
+@[expose] def IsMechanismApproxDP (Adj : D → D → Prop) (M : D → Measure R) (ε δ : ℝ) : Prop :=
   ∀ ⦃d d' : D⦄, Adj d d' → IsApproxIndistinguishable ε δ (M d) (M d')
 
 /-- Unfolding formula for `IsMechanismApproxDP`. -/
@@ -103,7 +103,7 @@ lemma isMechanismApproxDP_iff {Adj : D → D → Prop} {M : D → Measure R} {ε
 /-- A measure-valued mechanism $M : D \to \mathrm{Measure}\,R$ is $\varepsilon$-differentially
 private (pure DP) with respect to $\mathrm{Adj}$ if it is $(\varepsilon, 0)$-differentially
 private. -/
-def IsMechanismPureDP (Adj : D → D → Prop) (M : D → Measure R) (ε : ℝ) : Prop :=
+@[expose] def IsMechanismPureDP (Adj : D → D → Prop) (M : D → Measure R) (ε : ℝ) : Prop :=
   IsMechanismApproxDP Adj M ε 0
 
 /-- Unfolding formula for `IsMechanismPureDP`. -/
@@ -137,7 +137,7 @@ theorem IsMechanismApproxDP.map {R' : Type*} [MeasurableSpace R'] {Adj : D → D
 /-- A sample-space mechanism $M : D \to \Omega \to R$ under probability measure $P$ on $\Omega$ is
 $(\varepsilon, \delta)$-differentially private if its pushforward law $d \mapsto P_*(M(d))$ is
 $(\varepsilon, \delta)$-differentially private. -/
-def IsSeedMechanismApproxDP {Ω : Type*} [MeasurableSpace Ω] (Adj : D → D → Prop)
+@[expose] def IsSeedMechanismApproxDP {Ω : Type*} [MeasurableSpace Ω] (Adj : D → D → Prop)
     (M : D → Ω → R) (P : Measure Ω) (ε δ : ℝ) : Prop :=
   IsMechanismApproxDP Adj (fun d ↦ P.map (M d)) ε δ
 
@@ -179,7 +179,7 @@ variable {D R : Type*} [MeasurableSpace R] [PseudoMetricSpace R]
 /-- A database mechanism $M : D \to \mathrm{Measure}\,R$ is $(\zeta, \gamma)$-useful for query
 $q : D \to R$ if for every database $d \in D$, the output lies within distance $\zeta$ of $q(d)$
 with probability at least $1 - \gamma$. -/
-def IsUseful (q : D → R) (M : D → Measure R) (ζ γ : ℝ) : Prop :=
+@[expose] def IsUseful (q : D → R) (M : D → Measure R) (ζ γ : ℝ) : Prop :=
   ∀ d : D, 1 - γ ≤ (M d).real (Metric.closedBall (q d) ζ)
 
 /-- Unfolding formula for `IsUseful`. -/
@@ -285,7 +285,7 @@ variable {D : Type*}
 /-- The Randomized DP Laplace mechanism $\mathcal{M}_q(d, \nu)$ obtained by drawing the inverse
 scale parameter $u = 1/b$ from probability measure $\nu$ and releasing
 $\mathrm{Lap}(q(d), u^{-1})$. -/
-noncomputable def randLaplaceMechanism (q : D → ℝ) (ν : Measure ℝ) (d : D) : Measure ℝ :=
+@[expose] noncomputable def randLaplaceMechanism (q : D → ℝ) (ν : Measure ℝ) (d : D) : Measure ℝ :=
   ν.bind fun u ↦ TauCeti.Probability.laplaceMeasure (q d) u⁻¹
 
 /-- Unfolding formula for `randLaplaceMechanism`. -/
@@ -322,7 +322,7 @@ theorem isProbabilityMeasure_randLaplaceMechanism (q : D → ℝ) {ν : Measure 
 /-- The Lebesgue mixture density profile
 $p_\nu(w) = \frac{1}{2} \int u e^{-u |w|}\,\mathrm{d}\nu(u)$ of the Randomized DP Laplace noise
 around $0$. -/
-noncomputable def randLaplaceDensity (ν : Measure ℝ) (w : ℝ) : ℝ :=
+@[expose] noncomputable def randLaplaceDensity (ν : Measure ℝ) (w : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ u, u * Real.exp (-u * |w|) ∂ν
 
 /-- Unfolding formula for `randLaplaceDensity`. -/

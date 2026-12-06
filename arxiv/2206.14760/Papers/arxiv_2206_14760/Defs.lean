@@ -21,24 +21,24 @@ import Mathlib.Algebra.Order.Star.Real
 /-!
 # Portfolio Framework, Modified Sharpe Ratio, and Cardinality-Box-Turnover Constraints
 
-Formalization of Section 2 of Kaucic, Piccotto, Sbaiz, and Valentinuz,
+Formalization of Section 2 (`ArXiv_KPS.tex:242-337`) of Kaucic, Piccotto, Sbaiz, and Valentinuz,
 *A hybrid level-based learning swarm algorithm with mutation operator for solving large-scale
 cardinality-constrained portfolio optimization problems* (`arXiv:2206.14760v1`), on
 `EuclideanSpace ℝ (Fin n)`:
 
-1. **Portfolio return, variance, volatility, and dominance** (`\label{subsec:invf}`, Eq.
-   `\eqref{eq:port_return}`–`\eqref{eq:port_risk}`, Definition 2.1):
+1. **Portfolio return, variance, volatility, and dominance** (Section 2.1, Eqs. (2.1)–(2.2),
+   Definition 2.1):
    `portfolioReturn`, `portfolioVariance`, `portfolioRisk`, `IsPortfolioPreferred`, plus
    convexity, quadratic nonnegativity for positive semidefinite covariance matrices, and
    strict-partial-order properties.
-2. **Sharpe and modified Sharpe ratios** (`\label{subsec:objfun}`, Eq. `\eqref{Sharpe}`–
-   `\eqref{Msr}`, `\eqref{opt}`, `\eqref{opt1}`): `sharpeRatio`, `modifiedSharpeRatio`,
-   `portfolioObj`, and monotonicity coherence with `IsPortfolioPreferred` in both positive and
-   negative excess-return regimes (showing how `sharpeRatio` reverses preference on negative
-   excess returns while `modifiedSharpeRatio` preserves it).
-3. **Real-world portfolio constraints and feasible sets**:
+2. **Sharpe and modified Sharpe ratios** (Section 2.2, Eqs. (2.3)–(2.4), Problems (2.10)–(2.11)):
+   `sharpeRatio`, `modifiedSharpeRatio`, `portfolioObj`, and monotonicity coherence with
+   `IsPortfolioPreferred` in both positive and negative excess-return regimes (showing how
+   `sharpeRatio` reverses preference on negative excess returns while `modifiedSharpeRatio`
+   preserves it).
+3. **Real-world portfolio constraints and feasible sets** (Section 2.3, Eqs. (2.5)–(2.9)):
    `SatisfiesBudget`, `SatisfiesCardinality`, `SatisfiesBox`, `SatisfiesTurnover`,
-   `mixedFeasibleSet`, `cardBoxSimplexSet` (`\mathcal{B}`), and `cardSemiContSimplexSet`,
+   `mixedFeasibleSet`, `cardBoxSimplexSet` ($\mathcal{B}$), and `cardSemiContSimplexSet`,
    together with non-degenerate intended-domain witnesses.
 
 ## Main declarations
@@ -58,17 +58,17 @@ cardinality-constrained portfolio optimization problems* (`arXiv:2206.14760v1`),
 ## Source correspondence
 
 - `ArXiv_KPS.tex` (`arXiv:2206.14760v1`), Section 2:
-  - Eq. `\eqref{eq:port_return}`: `Papers.arxiv_2206_14760.portfolioReturn`
-  - Eq. `\eqref{eq:port_risk}`: `Papers.arxiv_2206_14760.portfolioRisk`
+  - Eq. (2.1): `Papers.arxiv_2206_14760.portfolioReturn`
+  - Eq. (2.2): `Papers.arxiv_2206_14760.portfolioRisk`
   - Definition 2.1 (ll. 261–263): `Papers.arxiv_2206_14760.IsPortfolioPreferred`
-  - Eq. `\eqref{Sharpe}`: `Papers.arxiv_2206_14760.sharpeRatio`
-  - Eq. `\eqref{Msr}`: `Papers.arxiv_2206_14760.modifiedSharpeRatio`
-  - Eq. `\eqref{budg}`: `Papers.arxiv_2206_14760.SatisfiesBudget`
-  - Eq. `\eqref{card}`: `Papers.arxiv_2206_14760.SatisfiesCardinality`
-  - Eq. `\eqref{box}`: `Papers.arxiv_2206_14760.SatisfiesBox`
-  - Eq. `\eqref{turn}` & `\eqref{turn_value}`: `Papers.arxiv_2206_14760.SatisfiesTurnover`,
+  - Eq. (2.3): `Papers.arxiv_2206_14760.sharpeRatio`
+  - Eq. (2.4): `Papers.arxiv_2206_14760.modifiedSharpeRatio`
+  - Eq. (2.5): `Papers.arxiv_2206_14760.SatisfiesBudget`
+  - Eq. (2.7): `Papers.arxiv_2206_14760.SatisfiesCardinality`
+  - Eq. (2.8): `Papers.arxiv_2206_14760.SatisfiesBox`
+  - Eqs. (2.9) & (3.15): `Papers.arxiv_2206_14760.SatisfiesTurnover`,
     `Papers.arxiv_2206_14760.turnoverExcess`
-  - Problems `\eqref{opt}` and `\eqref{opt1}` (Remark 2.2, ll. 327–336):
+  - Problems (2.10) and (2.11) (Remark 2.2, ll. 327–336):
     `Papers.arxiv_2206_14760.IsOptimalPortfolio`, `Papers.arxiv_2206_14760.IsOptMinPortfolio`,
     `Papers.arxiv_2206_14760.portfolioObj`,
     `Papers.arxiv_2206_14760.isOptimalPortfolio_iff_isOptMinPortfolio`
@@ -90,6 +90,7 @@ variable {n : ℕ}
 
 /-- Expected portfolio rate of return $\mu_p(x) = \sum_{i=1}^n x_i \mu_i$ for weight vector `x`
 and asset expected returns `mu`. -/
+@[nolint defsWithUnderscore]
 def portfolioReturn (mu : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin n, x i * mu i
 
@@ -112,6 +113,7 @@ lemma portfolioReturn_smul (mu : Fin n → ℝ) (c : ℝ) (x : EuclideanSpace �
 
 /-- Portfolio return variance $x^\top C x = \sum_{i,j} c_{ij} x_i x_j$ associated with covariance
 matrix `C`. -/
+@[nolint defsWithUnderscore]
 def portfolioVariance (C : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin n, C i j * x i * x j
 
@@ -145,6 +147,7 @@ lemma portfolioVariance_pos_of_posDef {C : Matrix (Fin n) (Fin n) ℝ} (hC : C.P
   exact hC.dotProduct_mulVec_pos hx'
 
 /-- Portfolio volatility (standard deviation) $\sigma_p(x) = \sqrt{\sum_{i,j} c_{ij} x_i x_j}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def portfolioRisk (C : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Real.sqrt (portfolioVariance C x)
@@ -212,6 +215,7 @@ lemma portfolioVariance_convex_le {C : Matrix (Fin n) (Fin n) ℝ} (hC : C.PosSe
 
 /-- Mean-volatility portfolio dominance: portfolio `x` is preferred to portfolio `y` iff
 `μ_p(x) ≥ μ_p(y)`, `σ_p(x) ≤ σ_p(y)`, and at least one inequality is strict. -/
+@[nolint defsWithUnderscore]
 def IsPortfolioPreferred (mu : Fin n → ℝ) (C : Matrix (Fin n) (Fin n) ℝ)
     (x y : EuclideanSpace ℝ (Fin n)) : Prop :=
   portfolioReturn mu y ≤ portfolioReturn mu x ∧
@@ -270,6 +274,7 @@ variable {n : ℕ}
 
 /-- Classical Sharpe ratio $SR(x) = (\mu_p(x) - r_f) / \sigma_p(x)$ relative to risk-free rate
 `rf`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sharpeRatio (mu : Fin n → ℝ) (C : Matrix (Fin n) (Fin n) ℝ) (rf : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (portfolioReturn mu x - rf) / portfolioRisk C x
@@ -281,6 +286,7 @@ lemma sharpeRatio_def (mu : Fin n → ℝ) (C : Matrix (Fin n) (Fin n) ℝ) (rf 
 /-- Modified Sharpe ratio $MSR(x) = (\mu_p(x) - r_f) / \sigma_p(x)^{\mathrm{sign}(\mu_p(x) - r_f)}$,
 which coincides with `sharpeRatio` when excess return is nonnegative and multiplies negative excess
 returns by portfolio volatility. -/
+@[nolint defsWithUnderscore]
 noncomputable def modifiedSharpeRatio (mu : Fin n → ℝ) (C : Matrix (Fin n) (Fin n) ℝ) (rf : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (portfolioReturn mu x - rf) / portfolioRisk C x ^ Real.sign (portfolioReturn mu x - rf)
@@ -341,6 +347,7 @@ lemma modifiedSharpeRatio_nonneg_iff {mu : Fin n → ℝ} {C : Matrix (Fin n) (F
 
 /-- Minimization objective $f(x) = -MSR(x)$ reformulating modified Sharpe maximization as
 minimization. -/
+@[nolint defsWithUnderscore]
 noncomputable def portfolioObj (mu : Fin n → ℝ) (C : Matrix (Fin n) (Fin n) ℝ) (rf : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   -modifiedSharpeRatio mu C rf x
@@ -449,6 +456,7 @@ section ConstraintsAndFeasibleSets
 variable {n : ℕ}
 
 /-- Full-investment budget constraint $\sum_{i=1}^n x_i = 1$. -/
+@[nolint defsWithUnderscore]
 def SatisfiesBudget (x : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∑ i : Fin n, x i = 1
 
@@ -461,6 +469,7 @@ lemma satisfiesBudget_iff {x : EuclideanSpace ℝ (Fin n)} :
 
 /-- Cardinality constraint $\sum_{i=1}^n \mathbf{1}_{\delta_i} \le k$ on binary asset-selection
 vector `delta : Fin n → Bool`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesCardinality (k : ℕ) (delta : Fin n → Bool) : Prop :=
   (Finset.univ.filter fun i : Fin n ↦ delta i = true).card ≤ k
 
@@ -482,6 +491,7 @@ lemma satisfiesCardinality_iff_sum_ite (k : ℕ) (delta : Fin n → Bool) :
 
 /-- Semi-continuous box constraint $\delta_i l_i \le x_i \le \delta_i u_i$ for all coordinates `i`.
 -/
+@[nolint defsWithUnderscore]
 def SatisfiesBox (l u : Fin n → ℝ) (delta : Fin n → Bool) (x : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∀ i : Fin n,
     (if delta i then l i else 0) ≤ x i ∧ x i ≤ (if delta i then u i else 0)
@@ -502,6 +512,7 @@ lemma satisfiesBox_iff {l u : Fin n → ℝ} {delta : Fin n → Bool}
 
 /-- Turnover excess $\psi(x) = \sum_{i=1}^n |x_i - x_{0,i}| - TR$ relative to current positions
 `x₀` and maximum turnover rate `tr`. -/
+@[nolint defsWithUnderscore]
 def turnoverExcess (x₀ : EuclideanSpace ℝ (Fin n)) (tr : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (∑ i : Fin n, |x i - x₀ i|) - tr
@@ -516,6 +527,7 @@ lemma turnoverExcess_apply (x₀ : EuclideanSpace ℝ (Fin n)) (tr : ℝ)
     turnoverExcess x₀ tr x = (∑ i : Fin n, |x i - x₀ i|) - tr := by rfl
 
 /-- Portfolio turnover rebalancing constraint $\sum_{i=1}^n |x_i - x_{0,i}| \le TR$. -/
+@[nolint defsWithUnderscore]
 def SatisfiesTurnover (x₀ : EuclideanSpace ℝ (Fin n)) (tr : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Prop :=
   turnoverExcess x₀ tr x ≤ 0
@@ -532,6 +544,7 @@ lemma satisfiesTurnover_iff {x₀ : EuclideanSpace ℝ (Fin n)} {tr : ℝ}
 
 /-- Full mixed-integer feasible set $\mathcal{F}$ of pairs `(δ, x)` satisfying budget, cardinality,
 box, and turnover constraints. -/
+@[nolint defsWithUnderscore]
 def mixedFeasibleSet (l u : Fin n → ℝ) (k : ℕ) (x₀ : EuclideanSpace ℝ (Fin n)) (tr : ℝ) :
     Set ((Fin n → Bool) × EuclideanSpace ℝ (Fin n)) :=
   {p | SatisfiesBudget p.2 ∧ SatisfiesCardinality k p.1 ∧
@@ -552,6 +565,7 @@ lemma mem_mixedFeasibleSet_iff {l u : Fin n → ℝ} {k : ℕ} {x₀ : Euclidean
 
 /-- Semi-continuous box-simplex feasible set $\mathcal{B}(K)$ of vectors supported in `K` with
 `x_i ∈ {0} ∪ [l_i, u_i]` for `i ∈ K` and `∑ x_i = 1`. -/
+@[nolint defsWithUnderscore]
 def cardBoxSimplexSet (K : Finset (Fin n)) (l u : Fin n → ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {x | (∀ i, i ∈ K → x i = 0 ∨ (l i ≤ x i ∧ x i ≤ u i)) ∧
@@ -571,6 +585,7 @@ lemma mem_cardBoxSimplexSet_iff {K : Finset (Fin n)} {l u : Fin n → ℝ}
   rfl
 
 /-- Canonical active support `supp(x) = {i | x_i ≠ 0}` as a `Finset (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def activeSupport (x : EuclideanSpace ℝ (Fin n)) : Finset (Fin n) := by
   classical exact Finset.univ.filter fun i ↦ x i ≠ 0
 
@@ -581,6 +596,7 @@ lemma mem_activeSupport_iff {x : EuclideanSpace ℝ (Fin n)} {i : Fin n} :
 
 /-- Global cardinality-constrained semi-continuous simplex of vectors `x` with at most `k` nonzero
 entries, `x_i ∈ {0} ∪ [l_i, u_i]`, and `∑ x_i = 1`. -/
+@[nolint defsWithUnderscore]
 def cardSemiContSimplexSet (k : ℕ) (l u : Fin n → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | (Finset.univ.filter fun i ↦ x i ≠ 0).card ≤ k ∧
     (∀ i, x i = 0 ∨ (l i ≤ x i ∧ x i ≤ u i)) ∧ ∑ i : Fin n, x i = 1}
@@ -599,6 +615,7 @@ lemma mem_cardSemiContSimplexSet_iff {k : ℕ} {l u : Fin n → ℝ} {x : Euclid
 
 /-- Global optimality of `(delta, x)` for maximizing `modifiedSharpeRatio` over
 `mixedFeasibleSet`. -/
+@[nolint defsWithUnderscore]
 def IsOptimalPortfolio (mu : Fin n → ℝ) (C : Matrix (Fin n) (Fin n) ℝ) (rf : ℝ)
     (l u : Fin n → ℝ) (k : ℕ) (x₀ : EuclideanSpace ℝ (Fin n)) (tr : ℝ)
     (delta : Fin n → Bool) (x : EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -625,6 +642,7 @@ lemma isOptimalPortfolio_iff {mu : Fin n → ℝ} {C : Matrix (Fin n) (Fin n) �
 
 /-- Global optimality of `(delta, x)` for minimizing `portfolioObj` (`f(x) = -MSR(x)`) over
 `mixedFeasibleSet`. -/
+@[nolint defsWithUnderscore]
 def IsOptMinPortfolio (mu : Fin n → ℝ) (C : Matrix (Fin n) (Fin n) ℝ) (rf : ℝ)
     (l u : Fin n → ℝ) (k : ℕ) (x₀ : EuclideanSpace ℝ (Fin n)) (tr : ℝ)
     (delta : Fin n → Bool) (x : EuclideanSpace ℝ (Fin n)) : Prop :=

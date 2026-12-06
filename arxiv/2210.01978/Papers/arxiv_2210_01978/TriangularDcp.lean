@@ -12,9 +12,11 @@ module
 -/
 
 public import PaperLib.LinearAlgebra.Matrix.PMatrix
+public import PaperLib.Optimization.VariationalAnalysis.ClarkeInverse
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2210_01978.Defs
-public import Papers.arxiv_2210_01978.LocallyLipschitz
+
+import Papers.arxiv_2210_01978.LocallyLipschitz
 
 import PaperLib.LinearAlgebra.Charpoly.PrincipalMinor
 import Mathlib.Analysis.ODE.ExistUnique
@@ -58,8 +60,8 @@ results are proved under standard Lean axioms.
 ## Source correspondence
 
 * `tex/DCP_intro.tex` (`arXiv:2210.01978v3`):
-  - `\label{eq:Amatrix}`, `\label{sol: LCP}`: `lowerTriangularLcpSol`.
-  - `\label{prop: DCP_uniqueness}` (Proposition 3 and its proof): `scalar_lcp_iff_of_pos`,
+  - Eqs. (11)–(12): `lowerTriangularLcpSol`.
+  - Proposition 3 (and its proof): `scalar_lcp_iff_of_pos`,
     `scalar_lcp_iff_of_nonneg_of_pos`, `isPMatrix_lowerTriangularMatrix_iff`,
     `isLCPSolution_lowerTriangular_iff_of_pos`,
     `isLCPSolution_lowerTriangular_iff_of_nonneg_of_q0_pos`,

@@ -56,25 +56,25 @@ statement-bound counterexamples from Section 4 of Tomasz Łuczak, Joanna Polcyn,
 ## Source correspondence
 
 - `main.tex` (`arXiv:2208.08350v1`):
-  - Section 4, Fact  (, , lines 422–440):
+  - Section 4, Fact 4.1 (i), (ii) (lines 422–440):
     `fact_stronglyUniform_subset`, `fact_odd_path_of_stronglyUniform`.
-  - Section 4, Lemma  (lines 451–454): `lemma_two_color_regularity`.
-  - Section 4, Fact  (lines 503–512): `fact_almostComplete_degree`.
-  - Section 4, Fact  (lines 514–528): `fact_almostComplete_hamiltonian`,
+  - Section 4, Lemma 4.2 (lines 451–454): `lemma_two_color_regularity`.
+  - Section 4, Fact 4.4 (lines 503–512): `fact_almostComplete_degree`.
+  - Section 4, Fact 4.5 (lines 514–528): `fact_almostComplete_hamiltonian`,
     `hasNonBipartiteMatching_of_almostComplete_monochromatic`.
 
 ## Formalization Notes
 
 Statement discrepancies logged in `README.md#formalization-notes` with compiling
 counterexamples:
-- In Fact (, `main.tex` lines 422–428), passing from an `ε`-uniform
+- In Fact 4.1(i) (`main.tex` lines 422–428), passing from an `ε`-uniform
   pair `(V₁, V₂)` to subsets `(W₁, W₂)` of size `≥ (1 - 2 * ε) * |V_i|` guarantees
   `(2 * ε)`-strong uniformity (`fact_stronglyUniform_subset`) rather than `ε`-strong uniformity
   (`not_fact_stronglyUniform_subset_unrepaired`).
-- In Lemma  (`main.tex` lines 451–454), `1 / ε ≤ s` requires
+- In Lemma 4.2 (`main.tex` lines 451–454), `1 / ε ≤ s` requires
   `⌈1 / ε⌉₊ ≤ Fintype.card V` since every part of a partition is nonempty
   (`not_lemma_two_color_regularity_fin1` on `Fin 1` at `ε = 1 / 2`).
-- In Fact  (`main.tex` lines 503–512), bounding the low-degree set by
+- In Fact 4.4 (`main.tex` lines 503–512), bounding the low-degree set by
   `√ε * s` requires `1 ≤ 2 * √ε * s` (`not_fact_almostComplete_degree_fin2` on `Fin 2` at
   `ε = 1 / 100`).
 -/
@@ -89,7 +89,7 @@ open Finset SimpleGraph
 
 section FactRGPart1
 
-/-- **Fact 4.1(i)** (, , `main.tex` lines 426–428): for
+/-- **Fact 4.1(i)** (`main.tex` lines 426–428): for
 `0 < ε < d / 100` and any disjoint `ε`-uniform pair `(V₁, V₂)` of edge density `d`, there exist
 subsets `W₁ ⊆ V₁` and `W₂ ⊆ V₂` with `#W₁ ≥ (1 - 2 * ε) * #V₁`, `#W₂ ≥ (1 - 2 * ε) * #V₂`,
 `|d(W₁, W₂) - d| < ε`, and `G.IsStronglyUniform (2 * ε) W₁ W₂`. -/
@@ -245,8 +245,8 @@ theorem exists_stronglyUniform_highDeg_subset {V : Type*} [DecidableEq V]
     exact hdeg_side (filter_subset _ _) hB₁_lt (fun v hv ↦ by simp [W₁, hv])
       (by rw [G.edgeDensity_comm]; exact hdens_ub) (mem_filter.mp hw).2
 
-/-- Full quantified refutation of unrepaired **Fact 4.1(i)** ( ,
-`main.tex` lines 422–428): exhibits `0 < ε < d / 100` (`ε = 1 / 256`, `d = 6291459 / 8388736`)
+/-- Full quantified refutation of unrepaired **Fact 4.1(i)** (`main.tex` lines 422–428):
+exhibits `0 < ε < d / 100` (`ε = 1 / 256`, `d = 6291459 / 8388736`)
 such that for every threshold `n' : ℕ`, there exist a finite graph `G` and disjoint subsets
 `V₁, V₂` with `#V₁, #V₂ ≥ n'`, `G.IsUniform ε V₁ V₂`, and `(G.edgeDensity V₁ V₂ : ℝ) = d`,
 for which **every** pair `W₁ ⊆ V₁, W₂ ⊆ V₂` with `#Wᵢ ≥ (1 - 2 * ε) * #Vᵢ` fails
@@ -268,7 +268,7 @@ end FactRGPart1
 
 section FactRGPart2
 
-/-- **Fact 4.1(ii)** (, , `main.tex` lines 429–432): for every
+/-- **Fact 4.1(ii)** (`main.tex` lines 429–432): for every
 `0 < ε < d₀ / 100` there exists `n' : ℕ` (depending only on `ε, d₀`) such that in any locally
 finite simple graph `G`, any strongly `ε`-uniform pair `(V₁, V₂)` with edge density `≥ d₀` and
 `#V₁, #V₂ ≥ n'`, any `v₁ ∈ V₁` and `v₂ ∈ V₂`, and any odd `k` with
@@ -534,7 +534,7 @@ end FactRGPart2
 
 section LemmaSRL
 
-/-- **Lemma 4.2** (, `main.tex` lines 451–454): for every `ε > 0` there exists
+/-- **Lemma 4.2** (`main.tex` lines 451–454): for every `ε > 0` there exists
 `S : ℕ` (`SimpleGraph.twoColorRegularityBound ε ⌈1 / ε⌉₊`) such that every finite graph `G` on `V`
 with `⌈1 / ε⌉₊ ≤ Fintype.card V` and every two-coloring `C : G.EdgeLabeling (Fin 2)` admit an
 equipartition `P` of `V` into `s = #P.parts` parts with `1 / ε ≤ s ≤ S` that is simultaneously
@@ -552,7 +552,7 @@ theorem lemma_two_color_regularity {ε : ℝ} (hε : 0 < ε) :
     szemeredi_regularity_two_color_le_bound (C.labelGraph 0) (C.labelGraph 1) hε hV
   exact ⟨P, hPeq, (Nat.le_ceil (1 / ε)).trans (Nat.cast_le.mpr hl), hS, hU0, hU1⟩
 
-/-- Full quantified refutation of unrepaired **Lemma 4.2** (, `main.tex`
+/-- Full quantified refutation of unrepaired **Lemma 4.2** (`main.tex`
 lines 451–454) when `⌈1 / ε⌉₊ ≤ Fintype.card V` is omitted: at `ε = 1 / 2`, for every
 `S : ℕ`, the empty graph on `Fin 1` with the constant two-coloring admits no equipartition
 `P : Finpartition univ` with `1 / ε ≤ #P.parts`, since `#P.parts ≤ #(univ : Finset (Fin 1)) = 1`.
@@ -584,7 +584,7 @@ end LemmaSRL
 
 section AlmostCompleteFacts
 
-/-- **Fact 4.4** (, `main.tex` lines 503–506): in an `ε`-almost-complete graph
+/-- **Fact 4.4** (`main.tex` lines 503–506): in an `ε`-almost-complete graph
 `K` on `W` (`0 ≤ ε`, `1 ≤ 2 * √ε * Fintype.card W`), at most `√ε * Fintype.card W` vertices have
 degree strictly less than `(1 - 2 * √ε) * Fintype.card W`. -/
 theorem fact_almostComplete_degree {W : Type*} [Fintype W] [DecidableEq W]
@@ -606,7 +606,7 @@ theorem not_fact_almostComplete_degree_fin2 :
   obtain ⟨hmiss, hlt⟩ := almostComplete_small_s_counterexample_fin2
   exact ⟨isAlmostComplete_iff.mpr hmiss, hlt⟩
 
-/-- **Fact 4.5** (, `main.tex` lines 514–517): if `0 < ε`,
+/-- **Fact 4.5** (`main.tex` lines 514–517): if `0 < ε`,
 `1 / √ε ≤ Fintype.card W`, `IsAlmostComplete ε K`, and `S : Finset W` satisfies
 `11 * √ε * Fintype.card W ≤ #S`, then there exists an even-sized subset `S' ⊆ S` with
 `(#S : ℝ) - 2 * √ε * Fintype.card W ≤ #S'` whose induced subgraph `K.induce (S' : Set W)` is

@@ -56,7 +56,6 @@ Yiguang Hong, *No-regret learning for repeated non-cooperative games with lossy 
 
 ### Paper Modules (`Papers/arxiv_2205_06968/`)
 
-- `Papers/arxiv_2205_06968.lean`: Root umbrella importing all twelve paper modules below.
 - `SequenceRates.lean`: Integral-test power-sum inequalities and Chung's 1-indexed contraction
   sequence rate lemmas (`chung_sequence_bound`, `chung_sequence_isBigO`, `chungDenom`).
 - `HarmonicRecurrence.lean`: Subcritical ($0 < \beta < 1/6$) and critical ($\beta = 1/6$)

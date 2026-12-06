@@ -82,7 +82,7 @@ theorem corollary_2_7_not_countableDenseHomogeneous {m : ℕ} (hm : 1 ≤ m) :
     · exact ⟨DoubleArrow.le_iff.mpr (.inl (hq1 j)), DoubleArrow.le_iff.mpr (.inl (hq2 j))⟩
   obtain ⟨_, hcdh'⟩ := hcdh
   obtain ⟨h, hh⟩ := hcdh' D₁ D₂ hD₁_cnt hD₁_dense hD₂_cnt hD₂_dense
-  obtain ⟨a, b, ha, hab, hb, u, v, hu, huv, hv, σ, f, _, hdense, _, hbij, hmono, hdecomp⟩ :=
+  obtain ⟨a, b, ha, hab, hb, u, v, hu, huv, hv, σ, g, _, hdense, hmono, hdecomp⟩ :=
     theorem_2_6_autohomeo_decomposition hm h
   let U₀ : Set (Fin m → DoubleArrow) :=
     Set.pi Set.univ fun j ↦ DoubleArrow.clopenInterval (a 0 j) (b 0 j) (ha 0 j) (hab 0 j) (hb 0 j)
@@ -175,42 +175,58 @@ theorem corollary_2_7_not_countableDenseHomogeneous {m : ℕ} (hm : 1 ≤ m) :
       omega
     exact ⟨q, hq_gt, hq_lt, decide_eq_false (by omega)⟩
   have hpullback : ∀ (q : Q₀) (hqK : pt₂ q ∈ K₀),
-      ∃ x' ∈ U₀, x' ∈ D₁ ∧ f 0 i₀ (x' i₀) = pt₂ q := by
+      ∃ (x' : Fin m → DoubleArrow) (hx'U₀ : x' ∈ U₀),
+        x' ∈ D₁ ∧ (g 0 i₀ ⟨x' i₀, hx'U₀ i₀ trivial⟩ : DoubleArrow) = pt₂ q := by
     intro q hqK
-    obtain ⟨w, hwI, hfw⟩ := (hbij 0 i₀).2.2 hqK
-    let x' := Function.update x i₀ w
+    let w := (g 0 i₀).symm ⟨pt₂ q, hqK⟩
+    have hgw : (g 0 i₀ w : DoubleArrow) = pt₂ q :=
+      congrArg Subtype.val ((g 0 i₀).apply_symm_apply ⟨pt₂ q, hqK⟩)
+    let x' := Function.update x i₀ w.1
     have hx'U₀ : x' ∈ U₀ := by
       intro j _
       by_cases hji : j = i₀
-      · subst hji; simpa [x'] using hwI
+      · subst hji; simp [x']
       · simpa [x', Function.update_of_ne hji] using hxU₀ j trivial
     have hhx' : h x' = Function.update (h x) jstar (pt₂ q) := by
       funext l
       by_cases hlj : l = jstar
       · subst hlj
-        simpa [x', jstar, hfw] using hdecomp 0 x' hx'U₀ i₀
+        have h1 := hdecomp 0 x' hx'U₀ i₀
+        have hw_eq : (⟨x' i₀, hx'U₀ i₀ trivial⟩ :
+            DoubleArrow.clopenInterval (a 0 i₀) (b 0 i₀) (ha 0 i₀) (hab 0 i₀) (hb 0 i₀)) = w :=
+          Subtype.ext (by simp [x'])
+        rw [hw_eq, hgw] at h1
+        simpa [jstar] using h1
       · have hne_i : (σ 0).symm l ≠ i₀ := fun heq ↦ hlj (by simp [jstar, ← heq])
         have h1 := hdecomp 0 x' hx'U₀ ((σ 0).symm l)
         have h2 := hdecomp 0 x hxU₀ ((σ 0).symm l)
-        simp only [Equiv.apply_symm_apply, x', Function.update_of_ne hne_i] at h1 h2
-        rw [h1, ← h2, Function.update_of_ne hlj]
+        simp only [Equiv.apply_symm_apply] at h1 h2
+        have harg : (⟨x' ((σ 0).symm l), hx'U₀ ((σ 0).symm l) trivial⟩ :
+            DoubleArrow.clopenInterval (a 0 ((σ 0).symm l)) (b 0 ((σ 0).symm l))
+              (ha 0 ((σ 0).symm l)) (hab 0 ((σ 0).symm l)) (hb 0 ((σ 0).symm l))) =
+            ⟨x ((σ 0).symm l), hxU₀ ((σ 0).symm l) trivial⟩ :=
+          Subtype.ext (by simp [x', Function.update_of_ne hne_i])
+        rw [h1, harg, ← h2, Function.update_of_ne hlj]
     have hhx'_D₂ : h x' ∈ D₂ := by
-      obtain ⟨g, hg⟩ := hzD₂
-      refine ⟨Function.update g jstar q, ?_⟩
+      obtain ⟨g₂, hg₂⟩ := hzD₂
+      refine ⟨Function.update g₂ jstar q, ?_⟩
       funext l
       rw [hhx']
       by_cases hlj : l = jstar
       · subst hlj; simp [mkPt₂]
       · simp only [Function.update_of_ne hlj, mkPt₂]
-        exact congrFun hg l
+        exact congrFun hg₂ l
     have hx'_D₁ : x' ∈ D₁ := by
       rw [← hh] at hhx'_D₂
       obtain ⟨y, hyD₁, hy_eq⟩ := hhx'_D₂
       rwa [h.injective hy_eq] at hyD₁
     refine ⟨x', hx'U₀, hx'_D₁, ?_⟩
-    simpa [x'] using hfw
+    have hw_eq : (⟨x' i₀, hx'U₀ i₀ trivial⟩ :
+        DoubleArrow.clopenInterval (a 0 i₀) (b 0 i₀) (ha 0 i₀) (hab 0 i₀) (hb 0 i₀)) = w :=
+      Subtype.ext (by simp [x'])
+    rw [hw_eq, hgw]
   have hD₁_side : ∀ y ∈ D₁, (y i₀).side = false := by
-    rintro _ ⟨g, rfl⟩
+    rintro _ ⟨g₁, rfl⟩
     rfl
   rcases hmono 0 i₀ with hsm | hsa
   · obtain ⟨q_odd, hq1, hq2, hs_odd⟩ := hex_q_odd
@@ -224,30 +240,45 @@ theorem corollary_2_7_not_countableDenseHomogeneous {m : ℕ} (hm : 1 ≤ m) :
     have hmem_pred : y_pred ∈ K₀ :=
       ⟨DoubleArrow.le_iff.mpr (.inl hq1), DoubleArrow.le_iff.mpr (.inl hq2)⟩
     obtain ⟨x_odd, hx_odd_U, hx_odd_D₁, hfx_odd⟩ := hpullback q₀ hmem_odd
-    obtain ⟨w_pred, hw_pred_I, hfw_pred⟩ := (hbij 0 i₀).2.2 hmem_pred
+    let w_pred := (g 0 i₀).symm ⟨y_pred, hmem_pred⟩
+    have hfw_pred : (g 0 i₀ w_pred : DoubleArrow) = y_pred :=
+      congrArg Subtype.val ((g 0 i₀).apply_symm_apply ⟨y_pred, hmem_pred⟩)
     have hlt_y : y_pred < pt₂ q₀ := by
       rw [hpt_odd]; exact DoubleArrow.lt_iff.mpr (.inr ⟨rfl, Bool.false_lt_true⟩)
-    have hlt_w : w_pred < x_odd i₀ := by
+    have hlt_w : w_pred.1 < x_odd i₀ := by
       by_contra hle
       rcases eq_or_lt_of_le (not_lt.mp hle) with heq | hgt
-      · exact hlt_y.ne (hfw_pred.symm.trans ((congrArg (f 0 i₀) heq.symm).trans hfx_odd))
-      · exact lt_asymm hlt_y (hfw_pred ▸ hfx_odd ▸ hsm (hx_odd_U i₀ trivial) hw_pred_I hgt)
+      · have hw_eq : (⟨x_odd i₀, hx_odd_U i₀ trivial⟩ :
+            DoubleArrow.clopenInterval (a 0 i₀) (b 0 i₀) (ha 0 i₀) (hab 0 i₀) (hb 0 i₀)) =
+            w_pred := Subtype.ext heq
+        exact hlt_y.ne (hfw_pred.symm.trans (hw_eq ▸ hfx_odd))
+      · have hlt_sub : (⟨x_odd i₀, hx_odd_U i₀ trivial⟩ :
+            DoubleArrow.clopenInterval (a 0 i₀) (b 0 i₀) (ha 0 i₀) (hab 0 i₀) (hb 0 i₀)) <
+            w_pred := hgt
+        exact lt_asymm hlt_y (hfw_pred ▸ hfx_odd ▸ (Subtype.coe_lt_coe.mpr (hsm hlt_sub)))
     have hside_true : (x_odd i₀).side = true :=
       side_true_of_no_between_in_clopenInterval (I := ⟨a 0 i₀, b 0 i₀, ha 0 i₀, hab 0 i₀, hb 0 i₀⟩)
-        hw_pred_I (hx_odd_U i₀ trivial) hlt_w (fun u huI ⟨hu1, hu2⟩ ↦ by
-          have hf1 : y_pred < f 0 i₀ u := hfw_pred ▸ hsm hw_pred_I huI hu1
-          have hf2 : f 0 i₀ u < pt₂ q₀ := hfx_odd ▸ hsm huI (hx_odd_U i₀ trivial) hu2
+        w_pred.2 (hx_odd_U i₀ trivial) hlt_w (fun z hzI ⟨hz1, hz2⟩ ↦ by
+          let z_sub : DoubleArrow.clopenInterval (a 0 i₀) (b 0 i₀) (ha 0 i₀) (hab 0 i₀)
+              (hb 0 i₀) := ⟨z, hzI⟩
+          have hf1 : y_pred < (g 0 i₀ z_sub : DoubleArrow) :=
+            hfw_pred ▸ Subtype.coe_lt_coe.mpr (hsm (show w_pred < z_sub from hz1))
+          have hf2 : (g 0 i₀ z_sub : DoubleArrow) < pt₂ q₀ :=
+            hfx_odd ▸ Subtype.coe_lt_coe.mpr
+              (hsm (show z_sub < ⟨x_odd i₀, hx_odd_U i₀ trivial⟩ from hz2))
           rw [hpt_odd] at hf2
           rcases DoubleArrow.lt_iff.mp hf1 with h1 | ⟨heq1, hs1⟩ <;>
             rcases DoubleArrow.lt_iff.mp hf2 with h2 | ⟨heq2, hs2⟩
           · exact lt_asymm h1 h2
-          · have : (q₀.1 : ℝ) < ((f 0 i₀ u).pi : ℝ) := h1
-            have : ((f 0 i₀ u).pi : ℝ) = (q₀.1 : ℝ) := congrArg Subtype.val heq2
+          · have : (q₀.1 : ℝ) < ((g 0 i₀ z_sub : DoubleArrow).pi : ℝ) := h1
+            have : ((g 0 i₀ z_sub : DoubleArrow).pi : ℝ) = (q₀.1 : ℝ) :=
+              congrArg Subtype.val heq2
             linarith
-          · have : (q₀.1 : ℝ) = ((f 0 i₀ u).pi : ℝ) := congrArg Subtype.val heq1
-            have : ((f 0 i₀ u).pi : ℝ) < (q₀.1 : ℝ) := h2
+          · have : (q₀.1 : ℝ) = ((g 0 i₀ z_sub : DoubleArrow).pi : ℝ) :=
+              congrArg Subtype.val heq1
+            have : ((g 0 i₀ z_sub : DoubleArrow).pi : ℝ) < (q₀.1 : ℝ) := h2
             linarith
-          · cases hsideu : (f 0 i₀ u).side <;> simp [y_pred, hsideu] at hs1 hs2)
+          · cases hsideu : (g 0 i₀ z_sub : DoubleArrow).side <;> simp [y_pred, hsideu] at hs1 hs2)
     have hside_false := hD₁_side x_odd hx_odd_D₁
     rw [hside_true] at hside_false
     cases hside_false
@@ -262,30 +293,45 @@ theorem corollary_2_7_not_countableDenseHomogeneous {m : ℕ} (hm : 1 ≤ m) :
     have hmem_succ : y_succ ∈ K₀ :=
       ⟨DoubleArrow.le_iff.mpr (.inl hq1), DoubleArrow.le_iff.mpr (.inl hq2)⟩
     obtain ⟨x_even, hx_even_U, hx_even_D₁, hfx_even⟩ := hpullback q₀ hmem_even
-    obtain ⟨w_succ, hw_succ_I, hfw_succ⟩ := (hbij 0 i₀).2.2 hmem_succ
+    let w_succ := (g 0 i₀).symm ⟨y_succ, hmem_succ⟩
+    have hfw_succ : (g 0 i₀ w_succ : DoubleArrow) = y_succ :=
+      congrArg Subtype.val ((g 0 i₀).apply_symm_apply ⟨y_succ, hmem_succ⟩)
     have hlt_y : pt₂ q₀ < y_succ := by
       rw [hpt_even]; exact DoubleArrow.lt_iff.mpr (.inr ⟨rfl, Bool.false_lt_true⟩)
-    have hlt_w : w_succ < x_even i₀ := by
+    have hlt_w : w_succ.1 < x_even i₀ := by
       by_contra hle
       rcases eq_or_lt_of_le (not_lt.mp hle) with heq | hgt
-      · exact hlt_y.ne (hfx_even.symm.trans ((congrArg (f 0 i₀) heq).trans hfw_succ))
-      · exact lt_asymm hlt_y (hfw_succ ▸ hfx_even ▸ hsa (hx_even_U i₀ trivial) hw_succ_I hgt)
+      · have hw_eq : (⟨x_even i₀, hx_even_U i₀ trivial⟩ :
+            DoubleArrow.clopenInterval (a 0 i₀) (b 0 i₀) (ha 0 i₀) (hab 0 i₀) (hb 0 i₀)) =
+            w_succ := Subtype.ext heq
+        exact hlt_y.ne (hfx_even.symm.trans ((hw_eq ▸ hfw_succ)))
+      · have hlt_sub : (⟨x_even i₀, hx_even_U i₀ trivial⟩ :
+            DoubleArrow.clopenInterval (a 0 i₀) (b 0 i₀) (ha 0 i₀) (hab 0 i₀) (hb 0 i₀)) <
+            w_succ := hgt
+        exact lt_asymm hlt_y (hfw_succ ▸ hfx_even ▸ (Subtype.coe_lt_coe.mpr (hsa hlt_sub)))
     have hside_true : (x_even i₀).side = true :=
       side_true_of_no_between_in_clopenInterval (I := ⟨a 0 i₀, b 0 i₀, ha 0 i₀, hab 0 i₀, hb 0 i₀⟩)
-        hw_succ_I (hx_even_U i₀ trivial) hlt_w (fun u huI ⟨hu1, hu2⟩ ↦ by
-          have hf1 : pt₂ q₀ < f 0 i₀ u := hfx_even ▸ hsa huI (hx_even_U i₀ trivial) hu2
-          have hf2 : f 0 i₀ u < y_succ := hfw_succ ▸ hsa hw_succ_I huI hu1
+        w_succ.2 (hx_even_U i₀ trivial) hlt_w (fun z hzI ⟨hz1, hz2⟩ ↦ by
+          let z_sub : DoubleArrow.clopenInterval (a 0 i₀) (b 0 i₀) (ha 0 i₀) (hab 0 i₀)
+              (hb 0 i₀) := ⟨z, hzI⟩
+          have hf1 : pt₂ q₀ < (g 0 i₀ z_sub : DoubleArrow) :=
+            hfx_even ▸ Subtype.coe_lt_coe.mpr
+              (hsa (show z_sub < ⟨x_even i₀, hx_even_U i₀ trivial⟩ from hz2))
+          have hf2 : (g 0 i₀ z_sub : DoubleArrow) < y_succ :=
+            hfw_succ ▸ Subtype.coe_lt_coe.mpr (hsa (show w_succ < z_sub from hz1))
           rw [hpt_even] at hf1
           rcases DoubleArrow.lt_iff.mp hf1 with h1 | ⟨heq1, hs1⟩ <;>
             rcases DoubleArrow.lt_iff.mp hf2 with h2 | ⟨heq2, hs2⟩
           · exact lt_asymm h1 h2
-          · have : (q₀.1 : ℝ) < ((f 0 i₀ u).pi : ℝ) := h1
-            have : ((f 0 i₀ u).pi : ℝ) = (q₀.1 : ℝ) := congrArg Subtype.val heq2
+          · have : (q₀.1 : ℝ) < ((g 0 i₀ z_sub : DoubleArrow).pi : ℝ) := h1
+            have : ((g 0 i₀ z_sub : DoubleArrow).pi : ℝ) = (q₀.1 : ℝ) :=
+              congrArg Subtype.val heq2
             linarith
-          · have : (q₀.1 : ℝ) = ((f 0 i₀ u).pi : ℝ) := congrArg Subtype.val heq1
-            have : ((f 0 i₀ u).pi : ℝ) < (q₀.1 : ℝ) := h2
+          · have : (q₀.1 : ℝ) = ((g 0 i₀ z_sub : DoubleArrow).pi : ℝ) :=
+              congrArg Subtype.val heq1
+            have : ((g 0 i₀ z_sub : DoubleArrow).pi : ℝ) < (q₀.1 : ℝ) := h2
             linarith
-          · cases hsideu : (f 0 i₀ u).side <;> simp [y_succ, hsideu] at hs1 hs2)
+          · cases hsideu : (g 0 i₀ z_sub : DoubleArrow).side <;> simp [y_succ, hsideu] at hs1 hs2)
     have hside_false := hD₁_side x_even hx_even_D₁
     rw [hside_true] at hside_false
     cases hside_false

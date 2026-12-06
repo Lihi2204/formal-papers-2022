@@ -16,11 +16,9 @@ public import Papers.arxiv_2206_04844.MotInstance
 Formalization under standard Lean axioms of the counterexample perturbation family
 $Z(\varepsilon) = (X_1(\varepsilon), X_2^*, X_3(\varepsilon))$ and the failure of the
 Luo–Pang–Ralph error bound for the multi-marginal optimal transport MPGCC instance from
-Section 2 (, ,
-`\eqref{eqn:error bound new}`–`\eqref{eqn:tmp2}`, ) of Yukuan Hu and Xin
+Section 2 (Theorem 1, Eqs. (2.6)–(2.8), `L1EP-submit.tex:267–313`) of Yukuan Hu and Xin
 Liu, *The Exactness of the $\ell_1$ Penalty Function for a Class of Mathematical Programs with
-Generalized Complementarity Constraints* (`arXiv:2206.04844`,
-`L1EP-submit.tex`).
+Generalized Complementarity Constraints* (`arXiv:2206.04844v1`, `L1EP-submit.tex`).
 
 ## Main declarations
 
@@ -55,7 +53,7 @@ Generalized Complementarity Constraints* (`arXiv:2206.04844`,
     and $4 \mid K$, together with the `Fin (K * K)`-indexed form and $K = 8$ witness.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 open scoped Matrix InnerProductSpace
@@ -67,6 +65,7 @@ namespace Papers.arxiv_2206_04844
 section PerturbationFamily
 
 /-- First block $X_1(\varepsilon)$ of the counterexample perturbation $Z(\varepsilon)$. -/
+@[expose, nolint defsWithUnderscore]
 def motPerturbX1 (K : ℕ) (ε : ℝ) : Matrix (Fin K) (Fin K) ℝ :=
   Matrix.of fun i j ↦
     if (i.1 : ℤ) - (j.1 : ℤ) = (3 * K / 4 : ℕ) ∨ (j.1 : ℤ) - (i.1 : ℤ) = (K / 4 : ℕ) then 1 - ε
@@ -81,6 +80,7 @@ lemma motPerturbX1_def (K : ℕ) (ε : ℝ) : motPerturbX1 K ε = Matrix.of fun 
     else 0 := rfl
 
 /-- Third block $X_3(\varepsilon)$ of the counterexample perturbation $Z(\varepsilon)$. -/
+@[expose, nolint defsWithUnderscore]
 def motPerturbX3 (K : ℕ) (ε : ℝ) : Matrix (Fin K) (Fin K) ℝ :=
   Matrix.of fun i j ↦
     if (i.1 : ℤ) - (j.1 : ℤ) = (K / 4 : ℕ) ∨ (j.1 : ℤ) - (i.1 : ℤ) = (3 * K / 4 : ℕ) then 1 - ε
@@ -96,6 +96,7 @@ lemma motPerturbX3_def (K : ℕ) (ε : ℝ) : motPerturbX3 K ε = Matrix.of fun 
 
 /-- Counterexample perturbation triple $Z(\varepsilon) = (X_1(\varepsilon), X_2^*,
 X_3(\varepsilon))$. -/
+@[expose, nolint defsWithUnderscore]
 def motPerturbTriple (K : ℕ) (ε : ℝ) : Fin 3 → Matrix (Fin K) (Fin K) ℝ :=
   ![motPerturbX1 K ε, motOptX2 K, motPerturbX3 K ε]
 

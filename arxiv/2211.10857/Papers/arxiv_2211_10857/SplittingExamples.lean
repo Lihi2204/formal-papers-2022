@@ -21,54 +21,55 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 /-!
 # Section 5 Splittings (Table 1) and Numerical Example Tensors
 
-Formalization of the Gauss–Seidel and SOR tensor splittings in Table `\ref{tab1}` and the
-strong $\mathcal{M}$-tensor verification for Examples `\ref{ex1}`, `\ref{ex4}`, and
-`\ref{ex5}` in Section 5 (`\section{numex}`) of *Restarted Nonnegativity Preserving Tensor
+Formalization of the Gauss–Seidel and SOR tensor splittings in Table 1 and the
+strong $\mathcal{M}$-tensor verification for Examples 5.2, 5.3, and
+5.4 in Section 5 of *Restarted Nonnegativity Preserving Tensor
 Splitting Methods via Relaxed Anderson Acceleration for Solving Multilinear Systems*
 (`arXiv:2211.10857`).
 
 ## Main declarations
 
 - `strictLowerMajPart`, `strictLowerTensorPart`, `gsMat`, `gsTensorPart`, `sorMat`,
-  `sorTensorPart`: matrix and hypermatrix splitting parts from Table `\ref{tab1}`
+  `sorTensorPart`: matrix and hypermatrix splitting parts from Table 1
   ($\mathcal{D}$, $\mathcal{D} - \mathcal{L}$, and
   $\frac{1}{\omega}(\mathcal{D} - \omega\mathcal{L})$).
 - `IsStrongMTensor.isRegularSplitting_sor`, `IsStrongMTensor.isRegularSplitting_gs`: regular
   splitting proofs for SOR ($\omega \in (0, 1]$) and Gauss–Seidel ($\omega = 1$) on every
   strong $\mathcal{M}$-tensor, plus `not_isWeakRegularSplitting_sor_of_one_lt` showing
   sharpness for $\omega > 1$.
-- `example1Tensor`, `example1_isStrongMTensor`: Example `\ref{ex1}` ($\mathcal{A} =
+- `example1Tensor`, `example1_isStrongMTensor`: Example 5.2 ($\mathcal{A} =
   s\mathcal{I} - \mathcal{B}$ with $s = (1 + \varepsilon)\max_i (\mathcal{B}\mathbf{e}^2)_i$).
-- `example4Tensor`, `example4_isStrongMTensor`: Example `\ref{ex4}` (sparse tridiagonal-like
+- `example4Tensor`, `example4_isStrongMTensor`: Example 5.3 (sparse tridiagonal-like
   order-$3$ $\mathcal{M}$-tensor with diagonal $8$ and off-diagonals $-1/3$).
-- `example5Tensor`, `example5_isStrongMTensor`: Example `\ref{ex5}`
+- `example5Tensor`, `example5_isStrongMTensor`: Example 5.4
   ($\mathcal{A} = n^2\mathcal{I} - \mathcal{B}$ with $b_{ijk} = |\sin(i+j+k)|$).
 
 ## Source correspondence
 
-- Section 5 Table `\label{tab1}` (`anderson.tex`, lines 585–607):
+- Section 5 Table 1 (`anderson.tex`, lines 585–607):
   `strictLowerMajPart`, `gsTensorPart`, `sorTensorPart`,
   `IsStrongMTensor.isRegularSplitting_gs`, `IsStrongMTensor.isRegularSplitting_sor`.
-- Examples `\label{ex1}`, `\label{ex4}`, `\label{ex5}`
+- Examples 5.2, 5.3, 5.4
   (`anderson.tex`, lines 620–641):
   `example1Tensor`, `example1_isStrongMTensor`, `example4Tensor`, `example4_isStrongMTensor`,
   `example5Tensor`, `example5_isStrongMTensor`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_10857
 
 open scoped BigOperators Matrix
 open Hypermatrix
 
-/-! ### 1. Gauss-Seidel and SOR splittings from Table `\ref{tab1}` -/
+/-! ### 1. Gauss-Seidel and SOR splittings from Table 1 -/
 
 section TableOneSplittings
 
 /-- Negated strictly lower triangular part $L$ of $M(\mathcal{A})$ (so $-L$ is the strictly
 lower triangular part of $M(\mathcal{A})$): $L_{ij} = -M(\mathcal{A})_{ij}$ for $j < i$ and
 $0$ otherwise. -/
+@[nolint defsWithUnderscore]
 def strictLowerMajPart {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j : Fin n ↦ if j < i then -(majorizationMatrix A i j) else 0
@@ -76,59 +77,64 @@ def strictLowerMajPart {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) :
 /-- Definitional unfolding of `strictLowerMajPart`. -/
 lemma strictLowerMajPart_def {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) :
     strictLowerMajPart A =
-      Matrix.of fun i j : Fin n ↦ if j < i then -(majorizationMatrix A i j) else 0 :=
+      Matrix.of fun i j : Fin n ↦ if j < i then -(majorizationMatrix A i j) else 0 := by
   rfl
 
 /-- Entrywise evaluation of `strictLowerMajPart`. -/
 @[simp, grind =]
 lemma strictLowerMajPart_apply {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (i j : Fin n) :
-    strictLowerMajPart A i j = if j < i then -(majorizationMatrix A i j) else 0 :=
+    strictLowerMajPart A i j = if j < i then -(majorizationMatrix A i j) else 0 := by
   rfl
 
 /-- Strictly lower triangular tensor part $\mathcal{L} = L \mathcal{I}_{m+2}$. -/
+@[nolint defsWithUnderscore]
 def strictLowerTensorPart {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) :
     Hypermatrix (m + 2) (Fin n) ℝ :=
   mode1Mul (strictLowerMajPart A) (unitTensor (m + 2) (Fin n))
 
 /-- Gauss–Seidel splitting matrix $D - L$. -/
+@[nolint defsWithUnderscore]
 def gsMat {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   diagPart A - strictLowerMajPart A
 
 /-- Definitional unfolding of `gsMat`. -/
 lemma gsMat_def {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) :
-    gsMat A = diagPart A - strictLowerMajPart A :=
+    gsMat A = diagPart A - strictLowerMajPart A := by
   rfl
 
 /-- Gauss–Seidel splitting tensor $\mathcal{E}_{\mathrm{GS}} = (D - L)\mathcal{I}_{m+2}$
-from Table `\ref{tab1}`. -/
+from Table 1. -/
+@[nolint defsWithUnderscore]
 def gsTensorPart {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) :
     Hypermatrix (m + 2) (Fin n) ℝ :=
   mode1Mul (gsMat A) (unitTensor (m + 2) (Fin n))
 
 /-- Definitional unfolding of `gsTensorPart`. -/
 lemma gsTensorPart_def {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) :
-    gsTensorPart A = mode1Mul (gsMat A) (unitTensor (m + 2) (Fin n)) :=
+    gsTensorPart A = mode1Mul (gsMat A) (unitTensor (m + 2) (Fin n)) := by
   rfl
 
 /-- SOR splitting matrix $\frac{1}{\omega}(D - \omega L)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sorMat {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (ω : ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   ω⁻¹ • (diagPart A - ω • strictLowerMajPart A)
 
 /-- Definitional unfolding of `sorMat`. -/
 lemma sorMat_def {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (ω : ℝ) :
-    sorMat A ω = ω⁻¹ • (diagPart A - ω • strictLowerMajPart A) :=
+    sorMat A ω = ω⁻¹ • (diagPart A - ω • strictLowerMajPart A) := by
   rfl
 
 /-- SOR splitting tensor $\mathcal{E}_{\mathrm{SOR}}(\omega) =
-\frac{1}{\omega}(D - \omega L)\mathcal{I}_{m+2}$ from Table `\ref{tab1}`. -/
+\frac{1}{\omega}(D - \omega L)\mathcal{I}_{m+2}$ from Table 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def sorTensorPart {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (ω : ℝ) :
     Hypermatrix (m + 2) (Fin n) ℝ :=
   mode1Mul (sorMat A ω) (unitTensor (m + 2) (Fin n))
 
 /-- Definitional unfolding of `sorTensorPart`. -/
 lemma sorTensorPart_def {m n : ℕ} (A : Hypermatrix (m + 2) (Fin n) ℝ) (ω : ℝ) :
-    sorTensorPart A ω = mode1Mul (sorMat A ω) (unitTensor (m + 2) (Fin n)) :=
+    sorTensorPart A ω = mode1Mul (sorMat A ω) (unitTensor (m + 2) (Fin n)) := by
   rfl
 
 /-- At $\omega = 1$, `sorMat A 1 = gsMat A`. -/
@@ -236,7 +242,7 @@ private lemma lowerTri_isUnit_and_inv_nonneg {n : ℕ} {M : Matrix (Fin n) (Fin 
     · intro hmem; exact absurd (Finset.mem_univ j) hmem
   rwa [← hvi]
 
-/-- **Table `\ref{tab1}` (SOR regular splitting)**: For any strong $\mathcal{M}$-tensor
+/-- **Table 1 (SOR regular splitting)**: For any strong $\mathcal{M}$-tensor
 $\mathcal{A}$ (`[NeZero n]`) and relaxation parameter $\omega \in (0, 1]$, the SOR splitting
 $\mathcal{A} = \mathcal{E}_{\mathrm{SOR}}(\omega) - (\mathcal{E}_{\mathrm{SOR}}(\omega) -
 \mathcal{A})$ with $\mathcal{E}_{\mathrm{SOR}}(\omega) = \frac{1}{\omega}(D - \omega L)
@@ -366,7 +372,7 @@ theorem IsStrongMTensor.isRegularSplitting_sor {m n : ℕ} [NeZero n]
         rw [hsum0]
         exact hA.1 idx ⟨s₀, 0, hs₀⟩
 
-/-- **Table `\ref{tab1}` (Gauss–Seidel regular splitting)**: For any strong
+/-- **Table 1 (Gauss–Seidel regular splitting)**: For any strong
 $\mathcal{M}$-tensor $\mathcal{A}$ (`[NeZero n]`), the Gauss–Seidel splitting
 $\mathcal{A} = \mathcal{E}_{\mathrm{GS}} - (\mathcal{E}_{\mathrm{GS}} - \mathcal{A})$
 with $\mathcal{E}_{\mathrm{GS}} = (D - L)\mathcal{I}_{m+2}$ is a regular splitting of
@@ -387,8 +393,8 @@ theorem not_isWeakRegularSplitting_sor_of_one_lt {m : ℕ} {ω : ℝ} (hω : 1 <
   let A : Hypermatrix (m + 2) (Fin 1) ℝ := unitTensor (m + 2) (Fin 1)
   let E : Hypermatrix (m + 2) (Fin 1) ℝ := sorTensorPart A ω
   have hME : majorizationMatrix E = ω⁻¹ • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
-    dsimp only [E, sorTensorPart_def]
-    rw [majorizationMatrix_mode1Mul_unitTensor]
+    dsimp only [E]
+    rw [sorTensorPart_def, majorizationMatrix_mode1Mul_unitTensor]
     ext i j
     have hij : i = j := Subsingleton.elim i j
     subst hij
@@ -409,8 +415,8 @@ theorem not_isWeakRegularSplitting_sor_of_one_lt {m : ℕ} {ω : ℝ} (hω : 1 <
   have hsor0 : sorMat A ω 0 0 = ω⁻¹ := by
     simp [sorMat_def, A]
   have hE0 : E (Fin.cons 0 (Fin.tail (fun _ : Fin (m + 2) ↦ (0 : Fin 1)))) = ω⁻¹ := by
-    dsimp only [E, sorTensorPart_def]
-    rw [mode1Mul_apply_cons, Finset.sum_eq_single 0]
+    dsimp only [E]
+    rw [sorTensorPart_def, mode1Mul_apply_cons, Finset.sum_eq_single 0]
     · have hconst : (Fin.cons (0 : Fin 1)
           (Fin.tail (fun _ : Fin (m + 2) ↦ (0 : Fin 1)))) = fun _ ↦ 0 :=
         funext fun s ↦ Subsingleton.elim _ _
@@ -435,10 +441,11 @@ end TableOneSplittings
 
 section NumericalExamples
 
-/-- **Example `\ref{ex1}` (`\cite{wei2}`)**: Given a nonnegative order-$3$ tensor
+/-- **Example 5.2 (`\cite{wei2}`)**: Given a nonnegative order-$3$ tensor
 $\mathcal{B} \in \mathbb{R}^{[3, n]}$ and $\varepsilon > 0$, define
 $$s = (1 + \varepsilon)\max_{1 \le i \le n} (\mathcal{B}\mathbf{e}^2)_i, \qquad
 \mathcal{A} = s\mathcal{I}_3 - \mathcal{B}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def example1Tensor {n : ℕ} [NeZero n] (B : Hypermatrix 3 (Fin n) ℝ) (ε : ℝ) :
     Hypermatrix 3 (Fin n) ℝ :=
   let e : Fin n → ℝ := fun _ ↦ 1
@@ -450,10 +457,10 @@ lemma example1Tensor_def {n : ℕ} [NeZero n] (B : Hypermatrix 3 (Fin n) ℝ) (�
     example1Tensor B ε =
       ((1 + ε) *
         Finset.univ.sup' Finset.univ_nonempty (fun i : Fin n ↦ contract B (fun _ ↦ 1) i)) •
-          unitTensor 3 (Fin n) - B :=
+          unitTensor 3 (Fin n) - B := by
   rfl
 
-/-- **Example `\ref{ex1}` (`\cite{wei2}`)**: Whenever $\mathcal{B} \ge 0$ has at least one
+/-- **Example 5.2 (`\cite{wei2}`)**: Whenever $\mathcal{B} \ge 0$ has at least one
 strictly positive entry and $\varepsilon > 0$, `example1Tensor B ε` is a strong
 $\mathcal{M}$-tensor. -/
 theorem example1_isStrongMTensor {n : ℕ} [NeZero n] {B : Hypermatrix 3 (Fin n) ℝ}
@@ -495,10 +502,11 @@ theorem example1_isStrongMTensor {n : ℕ} [NeZero n] {B : Hypermatrix 3 (Fin n)
     exact hB idx
   exact ⟨hZ, B, s, hB, hs_pos, hρ, rfl⟩
 
-/-- **Example `\ref{ex4}` (`anderson.tex`, line 636)**: Order-$3$ dimension-$n$ tensor with
+/-- **Example 5.3 (`anderson.tex`, line 636)**: Order-$3$ dimension-$n$ tensor with
 diagonal $a_{iii} = 8$ and off-diagonal entries $a_{i+1,i,i} = a_{i,i-1,i} = a_{i,i,i+1} = -1/3$
 for interior indices $2 \le i \le n - 1$ (in $1$-based indexing, i.e., $1 \le i \le n - 2$
 in `Fin n`). -/
+@[nolint defsWithUnderscore]
 noncomputable def example4Tensor (n : ℕ) : Hypermatrix 3 (Fin n) ℝ :=
   fun idx ↦
     if idx 0 = idx 1 ∧ idx 1 = idx 2 then 8
@@ -522,10 +530,10 @@ lemma example4Tensor_def (n : ℕ) :
           (1 ≤ (idx 0).1 ∧ (idx 0).1 + 1 < n ∧
             idx 1 = idx 0 ∧ (idx 2).1 = (idx 0).1 + 1) then
         -(1 / 3)
-      else 0 :=
+      else 0 := by
   rfl
 
-/-- **Example `\ref{ex4}`**: `example4Tensor n` is a strong $\mathcal{M}$-tensor for every
+/-- **Example 5.3**: `example4Tensor n` is a strong $\mathcal{M}$-tensor for every
 dimension `n` (`[NeZero n]`). -/
 theorem example4_isStrongMTensor (n : ℕ) [NeZero n] :
     IsStrongMTensor (example4Tensor n) := by
@@ -742,9 +750,10 @@ theorem example4_isStrongMTensor (n : ℕ) [NeZero n] :
     exact (sub_sub_cancel ((8 : ℝ) • unitTensor 3 (Fin n)) (example4Tensor n)).symm
   exact ⟨hZ, B, 8, hB_nn, by norm_num, hρ, hAeq⟩
 
-/-- **Example `\ref{ex5}` (`\cite{xie}`)**: Nonnegative tensor $\mathcal{B} \in
+/-- **Example 5.4 (`\cite{xie}`)**: Nonnegative tensor $\mathcal{B} \in
 \mathbb{R}^{[3, n]}$ with entries $b_{ijk} = |\sin((i+1) + (j+1) + (k+1))|$ (in $0$-based
 `Fin n` indexing) and $\mathcal{A} = n^2 \mathcal{I}_3 - \mathcal{B}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def example5Tensor (n : ℕ) : Hypermatrix 3 (Fin n) ℝ :=
   (n : ℝ) ^ 2 • unitTensor 3 (Fin n) -
     fun idx ↦ |Real.sin (((idx 0).1 + (idx 1).1 + (idx 2).1 + 3 : ℕ) : ℝ)|
@@ -753,7 +762,7 @@ noncomputable def example5Tensor (n : ℕ) : Hypermatrix 3 (Fin n) ℝ :=
 lemma example5Tensor_def (n : ℕ) :
     example5Tensor n =
       (n : ℝ) ^ 2 • unitTensor 3 (Fin n) -
-        fun idx ↦ |Real.sin (((idx 0).1 + (idx 1).1 + (idx 2).1 + 3 : ℕ) : ℝ)| :=
+        fun idx ↦ |Real.sin (((idx 0).1 + (idx 1).1 + (idx 2).1 + 3 : ℕ) : ℝ)| := by
   rfl
 
 private lemma abs_sin_add_abs_sin_add_one_lt_two (x : ℝ) :
@@ -779,7 +788,7 @@ private lemma abs_sin_add_abs_sin_add_one_lt_two (x : ℝ) :
     rw [Real.sin_add, hcos_x, zero_mul, add_zero, abs_mul, hx_eq, one_mul]
   linarith
 
-/-- **Example `\ref{ex5}`**: `example5Tensor n` is a strong $\mathcal{M}$-tensor for every
+/-- **Example 5.4**: `example5Tensor n` is a strong $\mathcal{M}$-tensor for every
 dimension `n` (`[NeZero n]`). -/
 theorem example5_isStrongMTensor (n : ℕ) [NeZero n] :
     IsStrongMTensor (example5Tensor n) := by

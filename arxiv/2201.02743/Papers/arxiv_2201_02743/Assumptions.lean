@@ -12,9 +12,11 @@ module
 
 public import PaperLib.Topology.Sets.RegularClosed
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
+public import Mathlib.Topology.ContinuousMap.Compact
 public import Papers.arxiv_2201_02743.ExcursionSets
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
 # Regularity Assumptions, Topological Consequences, and the Boundary Maximum Functional
@@ -27,8 +29,9 @@ Section 2.3 of Thomas Maullin-Sapey, Armin Schwartzman, and Thomas E. Nichols,
 1. **Exterior test regions and Section 2.2 assumptions**: the exterior intersection sets
    $$\mathcal{J}_c^\alpha = \left(\bigcap_{i \in \alpha} (\mathcal{A}_c^i)^c\right) \cap
      \left(\bigcap_{j \in \mathcal{M} \setminus \alpha} (\mathcal{A}_c^j)^\circ\right),$$
-   Assumption 2.2.1 (`ExcursionCLT`, ), Assumption 2.2.2 (`ExcursionContinuity`,
-   ), Assumption 2.2.3 (`ExcursionBoundaryRegularity`, ), and the
+   Assumption 2.2.1 (`ExcursionCLT`, `JASA-template.tex:167-172`), Assumption 2.2.2
+   (`ExcursionContinuity`, `JASA-template.tex:179-185`), Assumption 2.2.3
+   (`ExcursionBoundaryRegularity`, `JASA-template.tex:192-205`), and the
    resulting topological boundary and regular-closedness identities
    $\partial(\mathcal{F}_c) = \partial \mathcal{F}_c$,
    $\partial(\mathcal{A}_c^i) \cap U = \partial \mathcal{A}_c^i \cap U$, and
@@ -61,21 +64,24 @@ Section 2.3 of Thomas Maullin-Sapey, Armin Schwartzman, and Thomas E. Nichols,
 
 ## Source correspondence
 
-* Assumption 2.2.1 (, lines 167–172 of `JASA-template.tex`): `ExcursionCLT`.
-* Assumption 2.2.2 (, lines 179–185 of `JASA-template.tex`): `ExcursionContinuity`.
-* Assumption 2.2.3 & Remark (, lines 192–211 of `JASA-template.tex`):
+* Assumption 2.2.1 (`JASA-template.tex:167-172`): `ExcursionCLT`.
+* Assumption 2.2.2 (`JASA-template.tex:179-185`): `ExcursionContinuity`.
+* Assumption 2.2.3 & Remark (`JASA-template.tex:192-211`):
   `exteriorRegion`, `ExcursionBoundaryRegularity`, `frontier_conjExcursionSet_eq_conjLevelSet`,
   `closure_interior_conjExcursionSet`.
-* Section 2.3 definitions (, lines 217–235 of `JASA-template.tex`):
+* Section 2.3 definitions (`JASA-template.tex:217-235`):
   `lowerConfRegion`, `upperConfRegion`, `segmentSup`, `boundaryMaxStat`,
   `continuous_boundaryMaxStat`.
 
 ## Formalization notes
 
-None in this module.
+* `BoundaryMaxStatProperties` assumes `[CompactSpace S]` (tightening the phrasing "closed
+  spatial domain $S \subset \mathbb{R}^N$" at `JASA-template.tex:97` to compact $S$), which is
+  required for the uniform sup-norm metric on $C(S, \mathcal{M} \to \mathbb{R})$ and boundedness
+  of `segmentSup`; see `README.md` for details.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal Topology
@@ -99,7 +105,7 @@ def exteriorRegion (μ : ι → S → ℝ) (c : ℝ) (α : Finset ι) : Set S :=
 /-- Definitional unfolding of `exteriorRegion`. -/
 theorem exteriorRegion_def (μ : ι → S → ℝ) (c : ℝ) (α : Finset ι) :
     exteriorRegion μ c α =
-      (⋂ i ∈ α, (excursionSet μ c i)ᶜ) ∩ (⋂ j ∉ α, interior (excursionSet μ c j)) := rfl
+      (⋂ i ∈ α, (excursionSet μ c i)ᶜ) ∩ (⋂ j ∉ α, interior (excursionSet μ c j)) := by rfl
 
 @[simp, grind =]
 theorem mem_exteriorRegion_iff {μ : ι → S → ℝ} {c : ℝ} {α : Finset ι} {s : S} :
@@ -180,9 +186,9 @@ variable [Fintype ι]
 (a) Every open ball around a point in $\partial \mathcal{F}_c$ intersects $(\mathcal{F}_c)^\circ$,
 and for all $\alpha \in \mathcal{P}^+(\mathcal{M})$ every open ball around a point in
 $\partial^\alpha \mathcal{F}_c$ intersects $\mathcal{J}_c^\alpha$.
-(b) There is an open neighborhood $U$ of $\partial \mathcal{F}_c$ in $\mathbb{R}^N$ contained in
-$S$ over which $\{g^i\}_{i \in \mathcal{M}}$ and, for $n$ large enough,
-$\{\hat{g}_n^i\}_{i \in \mathcal{M}}$ admit $C^1$ representations with finite, non-zero gradients.
+(b) There is an open neighborhood $U$ of $\partial \mathcal{F}_c$ in $\mathbb{R}^N$ over which
+$\{g^i\}_{i \in \mathcal{M}}$ and, for $n$ large enough, $\{\hat{g}_n^i\}_{i \in \mathcal{M}}$ admit
+$C^1$ representations with finite, non-zero gradients.
 (c) For every $s \in \partial \mathcal{F}_c$ and $\alpha \in \mathcal{P}^+(\mathcal{M})$ with
 $s \in \partial(\bigcap_{i \in \alpha} \mathcal{A}_c^i)$, every sufficiently small open ball
 around $s$ is partitioned by $\partial(\bigcap_{i \in \alpha} \mathcal{A}_c^i)$ into two
@@ -199,11 +205,11 @@ structure ExcursionBoundaryRegularity (S : Set (EuclideanSpace ℝ (Fin N))) {Ω
   ball_inter_exteriorRegion_nonempty :
     ∀ α ∈ nonemptyPowerset ι, ∀ s ∈ boundarySegment μ c α, ∀ r > 0,
       (Metric.ball s r ∩ exteriorRegion μ c α).Nonempty
-  /-- Open neighborhood $U \subseteq S$ of $\partial \mathcal{F}_c$ on which $g^i$ and eventually
-  $\hat{g}_n^i$ are $C^1$ with non-vanishing Fréchet derivatives. -/
+  /-- Open neighborhood $U \subseteq \mathbb{R}^N$ of $\partial \mathcal{F}_c$ on which $g^i$ and
+  eventually $\hat{g}_n^i$ admit $C^1$ extensions with non-vanishing Fréchet derivatives. -/
   exists_c1_nhds :
     ∃ U : Set (EuclideanSpace ℝ (Fin N)),
-      IsOpen U ∧ Subtype.val '' conjLevelSet μ c ⊆ U ∧ U ⊆ S ∧
+      IsOpen U ∧ Subtype.val '' conjLevelSet μ c ⊆ U ∧
       (∃ gExt : ι → EuclideanSpace ℝ (Fin N) → ℝ,
         ∀ i : ι, ContDiffOn ℝ 1 (gExt i) U ∧
           (∀ s : S, (s : EuclideanSpace ℝ (Fin N)) ∈ U → gExt i s = stdField μ σ c i s) ∧
@@ -235,15 +241,16 @@ excursion set $\mathcal{A}_c^i$ is closed in $S$. -/
 theorem isClosed_excursionSet {μ σ : ι → S → ℝ} {c : ℝ}
     (hσ : ∀ i s, 0 < σ i s) (hcont : ∀ i, Continuous (stdField μ σ c i)) (i : ι) :
     IsClosed (excursionSet μ c i) := by
-  rw [excursionSet_eq_stdField_ge_zero μ σ c i (hσ i)]
+  rw [excursionSet_eq_stdField_ge_zero μ σ c i (hσ i), excursionSet_def]
   exact isClosed_le continuous_const (hcont i)
 
 /-- Under continuity of $g^i$ and positivity $\sigma^i > 0$, the conjunction excursion set
 $\mathcal{F}_c$ is closed in $S$. -/
 theorem isClosed_conjExcursionSet {μ σ : ι → S → ℝ} {c : ℝ}
     (hσ : ∀ i s, 0 < σ i s) (hcont : ∀ i, Continuous (stdField μ σ c i)) :
-    IsClosed (conjExcursionSet μ c) :=
-  isClosed_iInter (isClosed_excursionSet hσ hcont)
+    IsClosed (conjExcursionSet μ c) := by
+  rw [conjExcursionSet_def]
+  exact isClosed_iInter (isClosed_excursionSet hσ hcont)
 
 /-- Under continuity of $g^i$ and positivity $\sigma^i > 0$, the conjunction level set
 $\partial \mathcal{F}_c$ is closed in $S$. -/
@@ -260,7 +267,8 @@ for all $i \in \alpha$ lies in the interior of $\bigcap_{i \in \alpha} \mathcal{
 theorem subset_interior_biInter_excursionSet {μ σ : ι → S → ℝ} {c : ℝ}
     (hσ : ∀ i s, 0 < σ i s) (hcont : ∀ i, Continuous (stdField μ σ c i)) (α : Finset ι) :
     {s : S | ∀ i ∈ α, c < μ i s} ⊆ interior (⋂ i ∈ α, excursionSet μ c i) := by
-  refine interior_maximal (fun s hs ↦ mem_iInter₂.2 fun i hi ↦ (hs i hi).le) ?_
+  refine interior_maximal
+    (fun s hs ↦ mem_iInter₂.2 fun i hi ↦ mem_excursionSet_iff.2 (hs i hi).le) ?_
   have heq : {s : S | ∀ i ∈ α, c < μ i s} = ⋂ i ∈ α, {s : S | 0 < stdField μ σ c i s} := by
     ext s
     simp only [Set.mem_ofPred_eq, mem_iInter]
@@ -302,7 +310,7 @@ theorem not_mem_interior_excursionSet_of_fderiv_ne_zero {μ σ : ι → S → �
       rw [← excursionSet_eq_stdField_ge_zero μ σ c i (hσ i)]
       exact hball hz_ball
     rw [hEq s hsU, hs0, hEq z hy.1]
-    exact hz_exc
+    exact mem_excursionSet_iff.1 hz_exc
   exact hgrad hloc.fderiv_eq_zero
 
 /-- If $g_{\mathrm{ext}}^i$ agrees with $g^i$ on an open set $U \subseteq S$ in $\mathbb{R}^N$ and
@@ -388,8 +396,8 @@ theorem frontier_conjExcursionSet_eq_conjLevelSet {Ω : ℕ → Type*}
       hcont.continuous_stdTarget hgt)
   · intro hs
     refine ⟨hs.1, fun hs_int ↦ ?_⟩
-    have hα_mem := activeIndices_mem_nonemptyPowerset hs
-    have hs_seg := mem_boundarySegment_activeIndices hs
+    have hα_mem := activeIndices_mem_nonemptyPowerset (mem_conjLevelSet_iff.2 hs)
+    have hs_seg := mem_boundarySegment_activeIndices (mem_conjLevelSet_iff.2 hs)
     obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.1 (mem_interior_iff_mem_nhds.1 hs_int)
     obtain ⟨z, hz_ball, hz_ext⟩ :=
       hreg.ball_inter_exteriorRegion_nonempty _ hα_mem s hs_seg r hr
@@ -439,11 +447,11 @@ def lowerConfRegion (μHat σ : ι → S → ℝ) (c τ a : ℝ) : Set S :=
 
 /-- Definitional unfolding of `lowerConfRegion`. -/
 theorem lowerConfRegion_def (μHat σ : ι → S → ℝ) (c τ a : ℝ) :
-    lowerConfRegion μHat σ c τ a = {s : S | ∀ i : ι, a ≤ τ⁻¹ * stdField μHat σ c i s} := rfl
+    lowerConfRegion μHat σ c τ a = {s : S | ∀ i : ι, a ≤ τ⁻¹ * stdField μHat σ c i s} := by rfl
 
 @[simp, grind =]
 theorem mem_lowerConfRegion_iff {μHat σ : ι → S → ℝ} {c τ a : ℝ} {s : S} :
-    s ∈ lowerConfRegion μHat σ c τ a ↔ ∀ i : ι, a ≤ τ⁻¹ * stdField μHat σ c i s := Iff.rfl
+    s ∈ lowerConfRegion μHat σ c τ a ↔ ∀ i : ι, a ≤ τ⁻¹ * stdField μHat σ c i s := by rfl
 
 /-- The upper (outer / superset) confidence region
 $$\hat{\mathcal{F}}_c^-(a) =
@@ -454,15 +462,15 @@ def upperConfRegion (μHat σ : ι → S → ℝ) (c τ a : ℝ) : Set S :=
 
 /-- Definitional unfolding of `upperConfRegion`. -/
 theorem upperConfRegion_def (μHat σ : ι → S → ℝ) (c τ a : ℝ) :
-    upperConfRegion μHat σ c τ a = {s : S | ∀ i : ι, -a ≤ τ⁻¹ * stdField μHat σ c i s} := rfl
+    upperConfRegion μHat σ c τ a = {s : S | ∀ i : ι, -a ≤ τ⁻¹ * stdField μHat σ c i s} := by rfl
 
 @[simp, grind =]
 theorem mem_upperConfRegion_iff {μHat σ : ι → S → ℝ} {c τ a : ℝ} {s : S} :
-    s ∈ upperConfRegion μHat σ c τ a ↔ ∀ i : ι, -a ≤ τ⁻¹ * stdField μHat σ c i s := Iff.rfl
+    s ∈ upperConfRegion μHat σ c τ a ↔ ∀ i : ι, -a ≤ τ⁻¹ * stdField μHat σ c i s := by rfl
 
 /-- Notice that $\hat{\mathcal{F}}_c^-(a) = \hat{\mathcal{F}}_c^+(-a)$. -/
 theorem upperConfRegion_eq_lowerConfRegion_neg (μHat σ : ι → S → ℝ) (c τ a : ℝ) :
-    upperConfRegion μHat σ c τ a = lowerConfRegion μHat σ c τ (-a) := rfl
+    upperConfRegion μHat σ c τ a = lowerConfRegion μHat σ c τ (-a) := by rfl
 
 /-- For a finite non-empty index set $\mathcal{M}$, the lower confidence region
 $\hat{\mathcal{F}}_c^+(a)$ equals
@@ -509,8 +517,8 @@ $\hat{\mathcal{F}}_c^+(b) \subseteq \hat{\mathcal{F}}_c^+(a)$ and
 $\hat{\mathcal{F}}_c^-(a) \subseteq \hat{\mathcal{F}}_c^-(b)$. -/
 theorem confRegion_mono {μHat σ : ι → S → ℝ} {c τ a b : ℝ} (hab : a ≤ b) :
     lowerConfRegion μHat σ c τ b ⊆ lowerConfRegion μHat σ c τ a ∧
-      upperConfRegion μHat σ c τ a ⊆ upperConfRegion μHat σ c τ b :=
-  ⟨fun _ hs i ↦ hab.trans (hs i), fun _ hs i ↦ (neg_le_neg hab).trans (hs i)⟩
+      upperConfRegion μHat σ c τ a ⊆ upperConfRegion μHat σ c τ b := by
+  exact ⟨fun _ hs i ↦ hab.trans (hs i), fun _ hs i ↦ (neg_le_neg hab).trans (hs i)⟩
 
 /-- Given a continuous field $f : S \to \mathcal{M} \to \mathbb{R}$ representing the CLT error
 field $G_n$, the set $\{s \in S : \forall i,\ \tau^{-1} g^i(s) + f(s, i) \geq a\}$. -/
@@ -520,11 +528,11 @@ def fieldConfRegion (μ σ : ι → S → ℝ) (c τ a : ℝ) (f : S → ι → 
 /-- Definitional unfolding of `fieldConfRegion`. -/
 theorem fieldConfRegion_def (μ σ : ι → S → ℝ) (c τ a : ℝ) (f : S → ι → ℝ) :
     fieldConfRegion μ σ c τ a f =
-      {s : S | ∀ i : ι, a ≤ τ⁻¹ * stdField μ σ c i s + f s i} := rfl
+      {s : S | ∀ i : ι, a ≤ τ⁻¹ * stdField μ σ c i s + f s i} := by rfl
 
 @[simp, grind =]
 theorem mem_fieldConfRegion_iff {μ σ : ι → S → ℝ} {c τ a : ℝ} {f : S → ι → ℝ} {s : S} :
-    s ∈ fieldConfRegion μ σ c τ a f ↔ ∀ i : ι, a ≤ τ⁻¹ * stdField μ σ c i s + f s i := Iff.rfl
+    s ∈ fieldConfRegion μ σ c τ a f ↔ ∀ i : ι, a ≤ τ⁻¹ * stdField μ σ c i s + f s i := by rfl
 
 /-- When $f(s, i) = G_n^i(s)$, `lowerConfRegion` equals `fieldConfRegion` at $+a$ and
 `upperConfRegion` equals `fieldConfRegion` at $-a$. -/
@@ -550,14 +558,14 @@ theorem confInclusionSet_def [TopologicalSpace S] (μ σ : ι → S → ℝ) (c 
     confInclusionSet μ σ c τ a =
       {f : C(S, ι → ℝ) |
         fieldConfRegion μ σ c τ a f ⊆ conjExcursionSet μ c ∧
-          conjExcursionSet μ c ⊆ fieldConfRegion μ σ c τ (-a) f} := rfl
+          conjExcursionSet μ c ⊆ fieldConfRegion μ σ c τ (-a) f} := by rfl
 
 @[simp, grind =]
 theorem mem_confInclusionSet_iff [TopologicalSpace S] {μ σ : ι → S → ℝ} {c τ a : ℝ}
     {f : C(S, ι → ℝ)} :
     f ∈ confInclusionSet μ σ c τ a ↔
       fieldConfRegion μ σ c τ a f ⊆ conjExcursionSet μ c ∧
-        conjExcursionSet μ c ⊆ fieldConfRegion μ σ c τ (-a) f := Iff.rfl
+        conjExcursionSet μ c ⊆ fieldConfRegion μ σ c τ (-a) f := by rfl
 
 /-- For a non-empty subset $\alpha \subseteq \mathcal{M}$ with proof `hα : α.Nonempty`, the
 statistic $\left|\min_{i \in \alpha} f^i(s)\right|$ at location $s \in S$. -/
@@ -566,7 +574,7 @@ def minAbsOn (α : Finset ι) (hα : α.Nonempty) (f : S → ι → ℝ) (s : S)
 
 /-- Definitional unfolding of `minAbsOn`. -/
 theorem minAbsOn_def (α : Finset ι) (hα : α.Nonempty) (f : S → ι → ℝ) (s : S) :
-    minAbsOn α hα f s = |α.inf' hα (fun i ↦ f s i)| := rfl
+    minAbsOn α hα f s = |α.inf' hα (fun i ↦ f s i)| := by rfl
 
 /-- The supremum
 $\sup_{s \in \partial^\alpha \mathcal{F}_c} \left|\min_{i \in \alpha} G^i(s)\right|$ over the
@@ -578,7 +586,7 @@ noncomputable def segmentSup (μ : ι → S → ℝ) (c : ℝ) (α : Finset ι) 
 /-- Definitional unfolding of `segmentSup`. -/
 theorem segmentSup_def (μ : ι → S → ℝ) (c : ℝ) (α : Finset ι) (hα : α.Nonempty)
     (f : S → ι → ℝ) :
-    segmentSup μ c α hα f = sSup (minAbsOn α hα f '' boundarySegment μ c α) := rfl
+    segmentSup μ c α hα f = sSup (minAbsOn α hα f '' boundarySegment μ c α) := by rfl
 
 /-- The limiting boundary maximum random variable $H$ of Theorem 2.1:
 $$H(G) = \max_{\alpha \in \mathcal{P}^+(\mathcal{M})}
@@ -594,7 +602,7 @@ theorem boundaryMaxStat_def [Fintype ι] [Nonempty ι] (μ : ι → S → ℝ) (
     (f : S → ι → ℝ) :
     boundaryMaxStat μ c f =
       (nonemptyPowerset ι).attach.sup' (nonemptyPowerset_nonempty.attach)
-        (fun α ↦ segmentSup μ c α.1 (mem_nonemptyPowerset_iff.1 α.2) f) := rfl
+        (fun α ↦ segmentSup μ c α.1 (mem_nonemptyPowerset_iff.1 α.2) f) := by rfl
 
 end ConfidenceRegionsAndStatistic
 

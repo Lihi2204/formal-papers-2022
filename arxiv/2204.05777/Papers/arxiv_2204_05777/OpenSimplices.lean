@@ -92,6 +92,7 @@ variable {ι : Type u}
 
 /-- The **barycenter vector** of `F : Finset ι` in `ι → ℝ`, taking value `(|F| : ℝ)⁻¹` on `F` and
 `0` outside `F` (and `0` when `F = ∅`). -/
+@[nolint defsWithUnderscore]
 noncomputable def barycenterVec (F : Finset ι) : ι → ℝ := by
   classical exact fun i ↦ if i ∈ F then (F.card : ℝ)⁻¹ else 0
 
@@ -117,6 +118,7 @@ variable {ι : Type u} [Fintype ι]
 
 /-- The **relatively open simplex** `⟨F⟩ ⊆ (ι → ℝ)` associated to `F : Finset ι`, consisting of all
 nonnegative coordinate vectors summing to `1` whose support is `F`. -/
+@[nolint defsWithUnderscore]
 def openSimplex (F : Finset ι) : Set (ι → ℝ) :=
   {α : ι → ℝ | (∀ i, 0 ≤ α i) ∧ ∑ i, α i = 1 ∧ ∀ i, α i ≠ 0 ↔ i ∈ F}
 
@@ -280,6 +282,7 @@ variable {ι : Type u}
 
 /-- The **comparability graph** on `Γ : Set (Finset ι)`, with an edge between `F₁, F₂ : Γ`
 whenever `F₁.1 ⊂ F₂.1` or `F₂.1 ⊂ F₁.1`. -/
+@[nolint defsWithUnderscore]
 def subsetGraph (Γ : Set (Finset ι)) : SimpleGraph Γ where
   Adj F₁ F₂ := F₁.1 ⊂ F₂.1 ∨ F₂.1 ⊂ F₁.1
   symm := ⟨fun _ _ h ↦ h.symm⟩
@@ -320,6 +323,7 @@ section Realization
 variable {ι : Type u} [Fintype ι]
 
 /-- The union `⋃ F ∈ Γ, openSimplex F` of the relatively open simplices indexed by `Γ`. -/
+@[nolint defsWithUnderscore]
 def openSimplexUnion (Γ : Set (Finset ι)) : Set (ι → ℝ) :=
   ⋃ F ∈ Γ, openSimplex F
 
@@ -341,6 +345,7 @@ theorem openSimplexUnion_mono {Γ' Γ : Set (Finset ι)} (h : Γ' ⊆ Γ) :
 
 /-- The **topological realization** `⟨Γ⟩ ⊆ (ι → ℝ)` of `Γ : Set (Finset ι)`: when `∅ ∈ Γ`, the cone
 at `0` over `openSimplexUnion Γ`; when `∅ ∉ Γ`, `openSimplexUnion Γ` itself. -/
+@[nolint defsWithUnderscore]
 noncomputable def openSimplexRealization (Γ : Set (Finset ι)) : Set (ι → ℝ) := by
   classical
   exact if (∅ : Finset ι) ∈ Γ then
@@ -569,6 +574,7 @@ private lemma walk_barycenter_zerothHomotopy_eq {Γ : Set (Finset ι)} (hempty :
 
 /-- Canonical bijection between the path components `ZerothHomotopy` of `openSimplexUnion Γ`
 and the connected components of `subsetGraph Γ` when `∅ ∉ Γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zerothHomotopyOpenSimplexUnionEquiv {Γ : Set (Finset ι)}
     (hempty : (∅ : Finset ι) ∉ Γ) :
     ZerothHomotopy (TopCat.of ↥(openSimplexUnion Γ)) ≃
@@ -632,6 +638,7 @@ section LocallyConstantModels
 variable {ι : Type u}
 
 /-- The `K`-submodule of functions `f : Γ → K` constant along face inclusions `F₁ ⊆ F₂`. -/
+@[nolint defsWithUnderscore]
 def subsetLocallyConstantSubmodule (K : Type u) [Semiring K] (Γ : Set (Finset ι)) :
     Submodule K (Γ → K) where
   carrier := {f : Γ → K | ∀ F₁ F₂ : Γ, F₁.1 ⊆ F₂.1 → f F₁ = f F₂}
@@ -644,6 +651,7 @@ def subsetLocallyConstantSubmodule (K : Type u) [Semiring K] (Γ : Set (Finset �
     f ∈ subsetLocallyConstantSubmodule K Γ ↔ ∀ F₁ F₂ : Γ, F₁.1 ⊆ F₂.1 → f F₁ = f F₂ := (Iff.rfl)
 
 /-- The constant-function inclusion `K →ₗ[K] subsetLocallyConstantSubmodule K Γ`. -/
+@[nolint defsWithUnderscore]
 def subsetLocallyConstantConstMap (K : Type u) [Semiring K] (Γ : Set (Finset ι)) :
     K →ₗ[K] subsetLocallyConstantSubmodule K Γ where
   toFun c := ⟨fun _ ↦ c, fun _ _ _ ↦ rfl⟩
@@ -656,6 +664,7 @@ def subsetLocallyConstantConstMap (K : Type u) [Semiring K] (Γ : Set (Finset ι
 
 /-- The `K`-submodule of functions `f : Γ → K` constant along face inclusions `F₁ ⊆ F₂` and
 vanishing on `Γ'`. -/
+@[nolint defsWithUnderscore]
 def relativeSubsetLocallyConstantSubmodule (K : Type u) [Semiring K] (Γ Γ' : Set (Finset ι)) :
     Submodule K (Γ → K) where
   carrier := {f : Γ → K |
@@ -739,6 +748,7 @@ section Cohomology
 variable {ι : Type u} [Fintype ι]
 
 /-- The topological pair `(⟨Γ⟩, ⟨Γ'⟩)` induced by a subset inclusion `Γ' ⊆ Γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev openSimplexTopPair {Γ' Γ : Set (Finset ι)} (hΓ' : Γ' ⊆ Γ) : TopPair.{u} :=
   TopPair.ofInclusion (X := TopCat.of (ι → ℝ)) (openSimplexRealization_mono hΓ')
 
@@ -788,6 +798,7 @@ private def endModuleCatEquiv : (ModuleCat.of K K ⟶ ModuleCat.of K K) ≃ₗ[K
 
 /-- **Degree-zero singular cohomology of `⟨Γ⟩`**: canonically `K`-linearly isomorphic to the space
 of functions `f : Γ → K` constant along face inclusions `F₁ ⊆ F₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def singularCohomologyZeroOpenSimplexEquiv (Γ : Set (Finset ι)) :
     (TopCat.of ↥(openSimplexRealization Γ)).singularCohomology
       (ModuleCat.of K K) K (ModuleCat.of K K) 0 ≃ₗ[K]
@@ -856,6 +867,7 @@ noncomputable def singularCohomologyZeroOpenSimplexEquiv (Γ : Set (Finset ι)) 
 /-- **Degree-zero relative singular cohomology of `(⟨Γ⟩, ⟨Γ'⟩)`**: canonically `K`-linearly
 isomorphic to the space of functions `f : Γ → K` constant along face inclusions `F₁ ⊆ F₂` and
 vanishing on `Γ'`. -/
+@[nolint defsWithUnderscore]
 noncomputable def singularCohomologyZeroOpenSimplexPairEquiv {Γ' Γ : Set (Finset ι)}
     (hΓ' : Γ' ⊆ Γ) :
     (openSimplexTopPair hΓ').singularCohomology
@@ -939,6 +951,7 @@ noncomputable def singularCohomologyZeroOpenSimplexPairEquiv {Γ' Γ : Set (Fins
 
 /-- **Degree-zero reduced singular cohomology of `⟨Γ⟩`**: canonically `K`-linearly isomorphic to
 the quotient of `subsetLocallyConstantSubmodule K Γ` by the subspace of constant functions. -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedSingularCohomologyZeroOpenSimplexEquiv (Γ : Set (Finset ι)) :
     TopCat.reducedSingularCohomology (TopCat.of ↥(openSimplexRealization Γ))
       (ModuleCat.of K K) K (ModuleCat.of K K) 0 ≃ₗ[K]

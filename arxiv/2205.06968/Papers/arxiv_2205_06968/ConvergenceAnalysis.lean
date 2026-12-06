@@ -10,9 +10,10 @@ module
 -/
 
 public import Papers.arxiv_2205_06968.DriftInequality
-public import Papers.arxiv_2205_06968.SequenceRates
-public import Papers.arxiv_2205_06968.HarmonicRecurrence
 public import Papers.arxiv_2205_06968.EmpiricalStepSize
+
+import Papers.arxiv_2205_06968.SequenceRates
+import Papers.arxiv_2205_06968.HarmonicRecurrence
 
 import PaperLib.Probability.StochasticApproximation.RobbinsSiegmund
 import Mathlib.Analysis.Asymptotics.Arith

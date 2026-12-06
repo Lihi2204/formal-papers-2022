@@ -46,14 +46,14 @@ examples (see `Papers.arxiv_2205_03141.MixedFreezingPDE` for Example 4.6).
 ## Source correspondence
 
 - `main.tex`:
-  - Example 4.4 (, lines 595–618): progressive freezing with logarithmic wave profile
+  - Example 4.4 (lines 595–618): progressive freezing with logarithmic wave profile
     and rational quadratic freezing generator.
-  - Example 4.5 (, lines 620–652): simultaneous freezing at $T(x) = 1$ with tent
+  - Example 4.5 (lines 620–652): simultaneous freezing at $T(x) = 1$ with tent
     traveling-wave profile $f(x) = 1 - |x|$ and affine solution $F(x) = -2(x + 1/2)$.
 
 ## Formalization Notes
 
-1. **Example 4.4 (, line 602)**: asserts the closed-form logarithmic formulas for
+1. **Example 4.4 (line 602)**: asserts the closed-form logarithmic formulas for
    $\sigma(x, t)$ and $\mu(x, t)$ for all $t \ge 0$ and $x \in [-a, a]$ without restricting to the
    unfrozen regime $t \le T(x)$. At $x = 0$ and $t = 2 - \tfrac{1}{2} e^{-2} > T(0) = 2 - e^{-2}$,
    both logarithmic arguments remain strictly positive while
@@ -61,7 +61,7 @@ examples (see `Papers.arxiv_2205_03141.MixedFreezingPDE` for Example 4.6).
    (`not_logWave_formulas_for_all_nonneg_t`); the canonical solution freezes to $\sigma = 0$
    and $\mu(x, t) = h(x)$ for $t \ge T(x)$, and the logarithmic formulas hold sharply for
    $0 \le t \le T(x)$ (`freezingStdDev_and_freezingMeanVel_logWave_eq`).
-2. **Example 4.5 (, lines 631 and 641)**:
+2. **Example 4.5 (lines 631 and 641)**:
    - Line 631 omits $t \le 1$ (or piecewise freezing to $\sigma = 0$, $\mu = 2x$ for $t \ge 1$):
      at $x = 0$ and $t = 2$, $f(0 - 2) + f(-0 - 2) = 2 - 2t = -2 < 0$
      (`not_simultaneousStdDev_formula_for_all_nonneg_t`).
@@ -71,7 +71,7 @@ examples (see `Papers.arxiv_2205_03141.MixedFreezingPDE` for Example 4.6).
      $x > t$, $-2t$ for $x < -t$, and $2x$ for $|x| \le t$ with $t < 1$ (and $2x$ for $t \ge 1$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_03141
 
@@ -80,6 +80,7 @@ open Real
 section LogWaveExample
 
 /-- Spatial half-width $a = \sqrt{4 - e^{-4}}$ for the progressive logarithmic freezing example. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logWaveA : ℝ :=
   √(4 - Real.exp (-4))
 
@@ -88,6 +89,7 @@ theorem logWaveA_def : logWaveA = √(4 - Real.exp (-4)) :=
   rfl
 
 /-- Progressive freezing-time profile $T(x) = 2 - \sqrt{x^2 + e^{-4}}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logWaveT (x : ℝ) : ℝ :=
   2 - √(x ^ 2 + Real.exp (-4))
 
@@ -101,6 +103,7 @@ theorem logWaveT_apply (x : ℝ) : logWaveT x = 2 - √(x ^ 2 + Real.exp (-4)) :
   rfl
 
 /-- Terminal mean-velocity profile $h(x) = 2 \log(\sqrt{x^2 + e^{-4}} + x) + 4$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logWaveH (x : ℝ) : ℝ :=
   2 * Real.log (√(x ^ 2 + Real.exp (-4)) + x) + 4
 
@@ -116,6 +119,7 @@ theorem logWaveH_apply (x : ℝ) :
   rfl
 
 /-- Logarithmic traveling-wave profile $f(x) = \log(x + 2) + 2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logWaveProfile (x : ℝ) : ℝ :=
   Real.log (x + 2) + 2
 
@@ -130,6 +134,7 @@ theorem logWaveProfile_apply (x : ℝ) : logWaveProfile x = Real.log (x + 2) + 2
 
 /-- Rational quadratic freezing function
 $F(x) = -((2x + 2)^2 - e^{-4}) / (4x + 4)$ for $x \neq -1$, extended by $0$ at $x = -1$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logWaveFreezingF (x : ℝ) : ℝ :=
   if x = -1 then 0 else -((2 * x + 2) ^ 2 - Real.exp (-4)) / (4 * x + 4)
 
@@ -560,6 +565,7 @@ end LogWaveExample
 section SimultaneousExample
 
 /-- Tent traveling-wave profile $f(x) = 1 + x$ for $x \le 0$ and $1 - x$ for $x > 0$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def simultaneousWaveProfile (x : ℝ) : ℝ :=
   if x ≤ 0 then 1 + x else 1 - x
 
@@ -589,6 +595,7 @@ theorem simultaneousWaveProfile_eq_one_sub_abs (x : ℝ) :
 
 /-- Space-time standard deviation $\sigma(x, t)$ for simultaneous freezing on $(-1, 1)$ at terminal
 time $T(x) = 1$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def simultaneousStdDev (p : ℝ × ℝ) : ℝ :=
   if p.2 < 1 then (if p.2 < |p.1| then 2 - 2 * |p.1| else 2 - 2 * p.2) else 0
 
@@ -600,6 +607,7 @@ theorem simultaneousStdDev_def (p : ℝ × ℝ) :
 
 /-- Space-time mean velocity $\mu(x, t)$ for simultaneous freezing on $(-1, 1)$ with terminal
 velocity $h(x) = 2x$ at $T(x) = 1$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def simultaneousMeanVel (p : ℝ × ℝ) : ℝ :=
   if p.2 < 1 then
     (if p.2 < p.1 then 2 * p.2 else if p.2 < -p.1 then -2 * p.2 else 2 * p.1)

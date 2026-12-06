@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v1),
+André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v5),
 https://arxiv.org/abs/2212.03171. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,27 +13,27 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
 
 /-!
-# Core Definitions for Exponential Taylor Series (`arXiv:2212.03171v1`)
+# Core Definitions for Exponential Taylor Series (`arXiv:2212.03171v5`)
 
 This module defines the one-dimensional and multi-dimensional $\lambda$-exponential differential
 operators, exponential Taylor series, partial sums, integral remainders, symmetric modulus
-suprema, coordinate boxes, and ratio-test convergence radii from `arXiv:2212.03171v1`.
+suprema, coordinate boxes, and ratio-test convergence radii from `arXiv:2212.03171v5`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.03171v1`):
-  - Definition 1 (`\label{def1}`, lines 39–44): `iterExpDeriv`.
-  - Theorem 1 & Definition 2 (lines 50–57, 89–92): `expTaylorTerm`, `expTaylorFormalSeries`,
+- `main.tex` (`arXiv:2212.03171v5`):
+  - Definition 1 (lines 42–48): `iterExpDeriv`.
+  - Theorem 1 & Definition 2 (lines 51–62, 99–102): `expTaylorTerm`, `expTaylorFormalSeries`,
     `expTaylorPoly`, `expTaylorSeriesSum`, `expTaylorRemainder`, `expModulusSup`.
-  - Theorem 2 (lines 94–102): `expTaylorRatioRadius`.
-  - Definition 3 & Theorem 3 (lines 158–178): `coordExpDeriv`, `multiExpDeriv`,
+  - Theorem 2 (lines 104–112): `expTaylorRatioRadius`.
+  - Definition 3 & Theorem 3 (lines 201–222): `coordExpDeriv`, `multiExpDeriv`,
     `expSubOneMonomial`, `coordBox`, `multiDegLtFinset`, `multiDegEqFinset`,
     `expTaylorMultiTerm`, `expTaylorMultiPoly`.
 -/
 
 namespace Papers.arxiv_2212_03171
 
-@[expose] public section
+public section
 
 open Filter Finset Function Set
 open scoped ENNReal NNReal Topology
@@ -46,7 +46,7 @@ noncomputable section
 acting on functions $a : \mathbb{R} \to \mathbb{C}$, given by $D^{\lambda,(0)} a = a$ and
 $D^{\lambda,(j+1)} a(x) = \frac{1}{\lambda} a_j'(x) - j \, a_j(x)$ where $a_j = D^{\lambda,(j)} a$.
 -/
-def iterExpDeriv (lam : ℂ) : ℕ → (ℝ → ℂ) → (ℝ → ℂ)
+@[expose, nolint defsWithUnderscore] def iterExpDeriv (lam : ℂ) : ℕ → (ℝ → ℂ) → (ℝ → ℂ)
   | 0, a => a
   | j + 1, a =>
     fun x ↦ (1 / lam) * deriv (iterExpDeriv lam j a) x - (j : ℂ) * iterExpDeriv lam j a x
@@ -78,7 +78,8 @@ theorem iterExpDeriv_succ_apply (lam : ℂ) (j : ℕ) (a : ℝ → ℂ) (x : ℝ
 
 /-- The $j$-th summand $\frac{1}{j!} D^{\lambda,(j)} a(x_0)\, (e^{\lambda(x - x_0)} - 1)^j$ of the
 one-dimensional $\lambda$-exponential Taylor expansion of $a$ centered at $x_0$. -/
-def expTaylorTerm (lam : ℂ) (a : ℝ → ℂ) (x₀ x : ℝ) (j : ℕ) : ℂ :=
+@[expose, nolint defsWithUnderscore] def expTaylorTerm (lam : ℂ) (a : ℝ → ℂ) (x₀ x : ℝ)
+    (j : ℕ) : ℂ :=
   (1 / (j.factorial : ℂ)) * iterExpDeriv lam j a x₀ * (Complex.exp (lam * (x - x₀)) - 1) ^ j
 
 /-- Defining formula for `expTaylorTerm`. -/
@@ -93,7 +94,8 @@ theorem expTaylorTerm_zero (lam : ℂ) (a : ℝ → ℂ) (x₀ x : ℝ) :
 
 /-- The formal power series $\sum_{j \ge 0} \frac{1}{j!} D^{\lambda,(j)} a(x_0)\, X^j \in
 \mathbb{C}\llbracket X \rrbracket$ in the variable $X = e^{\lambda(x - x_0)} - 1$. -/
-def expTaylorFormalSeries (lam : ℂ) (a : ℝ → ℂ) (x₀ : ℝ) : PowerSeries ℂ :=
+@[expose, nolint defsWithUnderscore] def expTaylorFormalSeries (lam : ℂ) (a : ℝ → ℂ)
+    (x₀ : ℝ) : PowerSeries ℂ :=
   PowerSeries.mk fun j ↦ (1 / (j.factorial : ℂ)) * iterExpDeriv lam j a x₀
 
 /-- Defining formula for `expTaylorFormalSeries`. -/
@@ -109,7 +111,8 @@ theorem coeff_expTaylorFormalSeries (lam : ℂ) (a : ℝ → ℂ) (x₀ : ℝ) (
 
 /-- The order-$N$ partial sum $\sum_{j=0}^{N-1} \frac{1}{j!} D^{\lambda,(j)} a(x_0)\,
 (e^{\lambda(x - x_0)} - 1)^j$ of the one-dimensional $\lambda$-exponential Taylor series. -/
-def expTaylorPoly (lam : ℂ) (N : ℕ) (a : ℝ → ℂ) (x₀ x : ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore] def expTaylorPoly (lam : ℂ) (N : ℕ) (a : ℝ → ℂ)
+    (x₀ x : ℝ) : ℂ :=
   ∑ j ∈ Finset.range N, expTaylorTerm lam a x₀ x j
 
 /-- Defining sum formula for `expTaylorPoly`. -/
@@ -128,7 +131,8 @@ theorem expTaylorPoly_succ (lam : ℂ) (N : ℕ) (a : ℝ → ℂ) (x₀ x : ℝ
 
 /-- The infinite sum $S_{a,\lambda,x_0}(x) = \sum_{j=0}^{\infty} \frac{1}{j!} D^{\lambda,(j)} a(x_0)
 (e^{\lambda(x - x_0)} - 1)^j$ of the one-dimensional $\lambda$-exponential Taylor series. -/
-def expTaylorSeriesSum (lam : ℂ) (a : ℝ → ℂ) (x₀ x : ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore] def expTaylorSeriesSum (lam : ℂ) (a : ℝ → ℂ)
+    (x₀ x : ℝ) : ℂ :=
   ∑' j : ℕ, expTaylorTerm lam a x₀ x j
 
 /-- Defining `tsum` formula for `expTaylorSeriesSum`. -/
@@ -138,7 +142,8 @@ theorem expTaylorSeriesSum_def (lam : ℂ) (a : ℝ → ℂ) (x₀ x : ℝ) :
 /-- The explicit integral remainder
 $R_N(x, x_0) = \frac{\lambda}{(N - 1)!} \int_0^1 D^{\lambda,(N)} a((1 - \theta) x_0 + \theta x)
 (e^{\lambda(1 - \theta)(x - x_0)} - 1)^{N - 1} (x - x_0)\, d\theta$. -/
-def expTaylorRemainder (lam : ℂ) (N : ℕ) (a : ℝ → ℂ) (x x₀ : ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore] def expTaylorRemainder (lam : ℂ) (N : ℕ) (a : ℝ → ℂ)
+    (x x₀ : ℝ) : ℂ :=
   (lam / ((N - 1).factorial : ℂ)) *
     ∫ θ in (0 : ℝ)..1,
       iterExpDeriv lam N a ((1 - θ) * x₀ + θ * x) *
@@ -158,7 +163,7 @@ theorem expTaylorRemainder_self (lam : ℂ) (N : ℕ) (a : ℝ → ℂ) (x₀ : 
 
 /-- The symmetric exponential modulus supremum
 $\epsilon(\lambda, r) := \sup_{-r \le z \le r} |e^{\lambda z} - 1|$. -/
-def expModulusSup (lam : ℂ) (r : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def expModulusSup (lam : ℂ) (r : ℝ) : ℝ :=
   sSup ((fun z : ℝ ↦ ‖Complex.exp (lam * z) - 1‖) '' Set.Icc (-r) r)
 
 /-- Defining supremum formula for `expModulusSup`. -/
@@ -171,11 +176,13 @@ theorem expModulusSup_zero (lam : ℂ) : expModulusSup lam 0 = 0 := by simp [exp
 
 /-- The ratio-test convergence radius in $[0, \infty]$ of the one-dimensional
 $\lambda$-exponential Taylor series of $a$ centered at $x_0$, defined by
-$\liminf_{j \to \infty} \frac{j \, \|D^{\lambda,(j)} a(x_0)\|}{\|D^{\lambda,(j+1)} a(x_0)\|}$. -/
-def expTaylorRatioRadius (lam : ℂ) (a : ℝ → ℂ) (x₀ : ℝ) : ENNReal :=
+$\liminf_{j \to \infty}
+\frac{(j + 1) \, \|D^{\lambda,(j)} a(x_0)\|}{\|D^{\lambda,(j+1)} a(x_0)\|}$. -/
+@[expose, nolint defsWithUnderscore] def expTaylorRatioRadius (lam : ℂ) (a : ℝ → ℂ)
+    (x₀ : ℝ) : ENNReal :=
   Filter.liminf
     (fun j : ℕ ↦
-      ((j : ENNReal) * (‖iterExpDeriv lam j a x₀‖₊ : ENNReal)) /
+      (((j + 1 : ℕ) : ENNReal) * (‖iterExpDeriv lam j a x₀‖₊ : ENNReal)) /
         (‖iterExpDeriv lam (j + 1) a x₀‖₊ : ENNReal))
     atTop
 
@@ -184,7 +191,7 @@ theorem expTaylorRatioRadius_def (lam : ℂ) (a : ℝ → ℂ) (x₀ : ℝ) :
     expTaylorRatioRadius lam a x₀ =
       Filter.liminf
         (fun j : ℕ ↦
-          ((j : ENNReal) * (‖iterExpDeriv lam j a x₀‖₊ : ENNReal)) /
+          (((j + 1 : ℕ) : ENNReal) * (‖iterExpDeriv lam j a x₀‖₊ : ENNReal)) /
             (‖iterExpDeriv lam (j + 1) a x₀‖₊ : ENNReal))
         atTop := rfl
 
@@ -193,8 +200,8 @@ theorem expTaylorRatioRadius_def (lam : ℂ) (a : ℝ → ℂ) (x₀ : ℝ) :
 /-- The partial exponential differential operator $D_{x_i}^{\lambda,(j)}$ applying `iterExpDeriv`
 of order $j$ along coordinate $i \in \mathrm{Fin}\, n$ of $a : (\mathrm{Fin}\, n \to \mathbb{R})
 \to \mathbb{C}$. -/
-def coordExpDeriv {n : ℕ} (lam : ℂ) (i : Fin n) (j : ℕ) (a : (Fin n → ℝ) → ℂ)
-    (x : Fin n → ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore] def coordExpDeriv {n : ℕ} (lam : ℂ) (i : Fin n) (j : ℕ)
+    (a : (Fin n → ℝ) → ℂ) (x : Fin n → ℝ) : ℂ :=
   iterExpDeriv lam j (fun t : ℝ ↦ a (Function.update x i t)) (x i)
 
 /-- Defining slice formula for `coordExpDeriv`. -/
@@ -213,7 +220,7 @@ theorem coordExpDeriv_zero_apply {n : ℕ} (lam : ℂ) (i : Fin n) (a : (Fin n �
 /-- The multi-index partial exponential differential operator
 $D^{\lambda,(\gamma)} := D_{x_0}^{\lambda,(\gamma_0)} \cdots D_{x_{n-1}}^{\lambda,(\gamma_{n-1})}$
 acting on $a : (\mathrm{Fin}\, n \to \mathbb{R}) \to \mathbb{C}$. -/
-def multiExpDeriv {n : ℕ} (lam : ℂ) (γ : MultiIndex n)
+@[expose, nolint defsWithUnderscore] def multiExpDeriv {n : ℕ} (lam : ℂ) (γ : MultiIndex n)
     (a : (Fin n → ℝ) → ℂ) : (Fin n → ℝ) → ℂ :=
   Fin.foldr n (fun i f ↦ coordExpDeriv lam i (γ i) f) a
 
@@ -238,7 +245,8 @@ theorem multiExpDeriv_zero {n : ℕ} (lam : ℂ) (a : (Fin n → ℝ) → ℂ) :
 
 /-- The multi-dimensional exponential monomial
 $(e^{\lambda x} - 1)^\gamma := \prod_{i=0}^{n-1} (e^{\lambda x_i} - 1)^{\gamma_i}$. -/
-def expSubOneMonomial {n : ℕ} (lam : ℂ) (x : Fin n → ℝ) (γ : MultiIndex n) : ℂ :=
+@[expose, nolint defsWithUnderscore] def expSubOneMonomial {n : ℕ} (lam : ℂ) (x : Fin n → ℝ)
+    (γ : MultiIndex n) : ℂ :=
   MultiIndex.monomial (fun i ↦ Complex.exp (lam * x i) - 1) γ
 
 /-- Defining monomial formula for `expSubOneMonomial`. -/
@@ -253,7 +261,8 @@ theorem expSubOneMonomial_zero {n : ℕ} (lam : ℂ) (x : Fin n → ℝ) :
 /-- The closed coordinate box
 $Q(x, \tilde{x}) := \{y \in \mathbb{R}^n \mid \forall i,\, y_i \in
 \overline{[[x_i, \tilde{x}_i]]}\}$ spanned coordinatewise between $x$ and $\tilde{x}$. -/
-def coordBox {n : ℕ} (x xTilde : Fin n → ℝ) : Set (Fin n → ℝ) :=
+@[expose, nolint defsWithUnderscore] def coordBox {n : ℕ} (x xTilde : Fin n → ℝ) :
+    Set (Fin n → ℝ) :=
   {y | ∀ i : Fin n, y i ∈ closure (openSegment ℝ (x i) (xTilde i))}
 
 /-- Defining set-builder formula for `coordBox`. -/
@@ -263,7 +272,7 @@ theorem coordBox_def {n : ℕ} (x xTilde : Fin n → ℝ) :
 
 /-- The finite set $\{\gamma \in \mathbb{N}_0^n \mid |\gamma| < N\}$ of multi-indices of total
 degree strictly below $N$. -/
-def multiDegLtFinset (n N : ℕ) : Finset (MultiIndex n) :=
+@[expose, nolint defsWithUnderscore] def multiDegLtFinset (n N : ℕ) : Finset (MultiIndex n) :=
   (MultiIndex.iicFinset fun _ : Fin n ↦ N).filter fun γ ↦ γ.degree < N
 
 /-- Defining filter formula for `multiDegLtFinset`. -/
@@ -280,7 +289,7 @@ theorem mem_multiDegLtFinset {n N : ℕ} {γ : MultiIndex n} :
 
 /-- The finite set $\{\gamma \in \mathbb{N}_0^n \mid |\gamma| = N\}$ of multi-indices of total
 degree equal to $N$. -/
-def multiDegEqFinset (n N : ℕ) : Finset (MultiIndex n) :=
+@[expose, nolint defsWithUnderscore] def multiDegEqFinset (n N : ℕ) : Finset (MultiIndex n) :=
   (MultiIndex.iicFinset fun _ : Fin n ↦ N).filter fun γ ↦ γ.degree = N
 
 /-- Defining filter formula for `multiDegEqFinset`. -/
@@ -297,8 +306,8 @@ theorem mem_multiDegEqFinset {n N : ℕ} {γ : MultiIndex n} :
 
 /-- The multi-index summand $\frac{1}{\gamma!} D^{\lambda,(\gamma)} a(\tilde{x})\,
 (e^{\lambda(x - \tilde{x})} - 1)^\gamma$ of the multi-dimensional exponential Taylor expansion. -/
-def expTaylorMultiTerm {n : ℕ} (lam : ℂ) (a : (Fin n → ℝ) → ℂ)
-    (xTilde x : Fin n → ℝ) (γ : MultiIndex n) : ℂ :=
+@[expose, nolint defsWithUnderscore] def expTaylorMultiTerm {n : ℕ} (lam : ℂ)
+    (a : (Fin n → ℝ) → ℂ) (xTilde x : Fin n → ℝ) (γ : MultiIndex n) : ℂ :=
   (1 / (γ.factorial : ℂ)) * multiExpDeriv lam γ a xTilde * expSubOneMonomial lam (x - xTilde) γ
 
 /-- Defining formula for `expTaylorMultiTerm`. -/
@@ -316,8 +325,8 @@ theorem expTaylorMultiTerm_zero {n : ℕ} (lam : ℂ) (a : (Fin n → ℝ) → �
 /-- The order-$N$ multi-dimensional exponential Taylor polynomial
 $\sum_{|\gamma| < N} \frac{1}{\gamma!} D^{\lambda,(\gamma)} a(\tilde{x})\,
 (e^{\lambda(x - \tilde{x})} - 1)^\gamma$. -/
-def expTaylorMultiPoly {n : ℕ} (lam : ℂ) (N : ℕ) (a : (Fin n → ℝ) → ℂ)
-    (xTilde x : Fin n → ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore] def expTaylorMultiPoly {n : ℕ} (lam : ℂ) (N : ℕ)
+    (a : (Fin n → ℝ) → ℂ) (xTilde x : Fin n → ℝ) : ℂ :=
   ∑ γ ∈ multiDegLtFinset n N, expTaylorMultiTerm lam a xTilde x γ
 
 /-- Defining sum formula for `expTaylorMultiPoly`. -/

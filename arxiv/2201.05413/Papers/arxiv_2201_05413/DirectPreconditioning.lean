@@ -57,16 +57,16 @@ Applications to PDEs* (`arXiv:2201.05413v1`, `HPC-PDE-PAPER.tex`).
 
 ## Source correspondence
 
-- Section 2.1 (`\label{sec:Solv}`, lines 94–97) and Section 3.1 (`\label{sec:DIRECT-METHODS}`,
-  lines 191–202 & Table 2 `\label{tab:dom&fact}`): LU decomposition, forward/backward
-  substitution, 5-step SuperLU pipeline with column permutation, symbolic fill-in pattern, and
-  fill-in minimization via graph reordering (`starHubFirstMatrix` vs `hubToLastPerm`).
-- Section 2.1 (`\label{sec:Solv}`, lines 98–106) and Section 3.2 (`\label{sec:ITERATIVE-METHODS}`,
-  line 243): Block-Jacobi right preconditioning, sparsity preservation, BiCGSTAB residual
-  polynomial action, and conditioning improvement $\kappa_2(A M^{-1}) < \kappa_2(A)$.
+- Section 2.1 (`HPC-PDE-PAPER.tex:94-97`) and Section 3.1 (`HPC-PDE-PAPER.tex:191-202` and
+  Table 2, `HPC-PDE-PAPER.tex:203-212`): LU decomposition, forward/backward substitution, 5-step
+  SuperLU pipeline with column permutation, symbolic fill-in pattern, and fill-in minimization via
+  graph reordering (`starHubFirstMatrix` vs `hubToLastPerm`).
+- Section 2.1 (`HPC-PDE-PAPER.tex:98-106`) and Section 3.2 (`HPC-PDE-PAPER.tex:243`): Block-Jacobi
+  right preconditioning, sparsity preservation, BiCGSTAB residual polynomial action, and
+  conditioning improvement $\kappa_2(A M^{-1}) < \kappa_2(A)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_05413
 
@@ -86,13 +86,15 @@ def IsLUFactorization [Preorder I] [Fintype I] [Semiring R] (L U A : Matrix I I 
 theorem isLUFactorization_def [Preorder I] [Fintype I] [Semiring R] (L U A : Matrix I I R) :
     IsLUFactorization L U A ↔
       L ∈ Matrix.sparsitySubmodule R (Matrix.lowerTriangularSparsity I) ∧
-        U ∈ Matrix.sparsitySubmodule R (Matrix.upperTriangularSparsity I) ∧ L * U = A := Iff.rfl
+        U ∈ Matrix.sparsitySubmodule R (Matrix.upperTriangularSparsity I) ∧ L * U = A := by
+  exact Iff.rfl
 
 @[simp, grind =] theorem isLUFactorization_iff [Preorder I] [Fintype I] [Semiring R]
     {L U A : Matrix I I R} :
     IsLUFactorization L U A ↔
       L ∈ Matrix.sparsitySubmodule R (Matrix.lowerTriangularSparsity I) ∧
-        U ∈ Matrix.sparsitySubmodule R (Matrix.upperTriangularSparsity I) ∧ L * U = A := Iff.rfl
+        U ∈ Matrix.sparsitySubmodule R (Matrix.upperTriangularSparsity I) ∧ L * U = A := by
+  exact Iff.rfl
 
 section FieldLU
 variable {𝕜 : Type*} [Field 𝕜] [Fintype I] [LinearOrder I]
@@ -205,11 +207,11 @@ def luDirectSolve {𝕜 : Type*} [Field 𝕜] {n : ℕ} (L U : Matrix (Fin n) (F
     (b : Fin n → 𝕜) : Fin n → 𝕜 := backwardSubst U (forwardSubst L b)
 
 theorem luDirectSolve_def {𝕜 : Type*} [Field 𝕜] {n : ℕ} (L U : Matrix (Fin n) (Fin n) 𝕜)
-    (b : Fin n → 𝕜) : luDirectSolve L U b = backwardSubst U (forwardSubst L b) := rfl
+    (b : Fin n → 𝕜) : luDirectSolve L U b = backwardSubst U (forwardSubst L b) := by rfl
 
 @[simp, grind =] theorem luDirectSolve_apply {𝕜 : Type*} [Field 𝕜] {n : ℕ}
     (L U : Matrix (Fin n) (Fin n) 𝕜) (b : Fin n → 𝕜) (i : Fin n) :
-    luDirectSolve L U b i = backwardSubst U (forwardSubst L b) i := rfl
+    luDirectSolve L U b i = backwardSubst U (forwardSubst L b) i := by rfl
 
 /-- Column-permuted 5-step SuperLU pipeline solver `(luDirectSolve L U b) ∘ σ.symm`. -/
 def colPermSolve {𝕜 : Type*} [Field 𝕜] {n : ℕ} (σ : Equiv.Perm (Fin n))
@@ -218,11 +220,11 @@ def colPermSolve {𝕜 : Type*} [Field 𝕜] {n : ℕ} (σ : Equiv.Perm (Fin n))
 
 theorem colPermSolve_def {𝕜 : Type*} [Field 𝕜] {n : ℕ} (σ : Equiv.Perm (Fin n))
     (L U : Matrix (Fin n) (Fin n) 𝕜) (b : Fin n → 𝕜) :
-    colPermSolve σ L U b = (luDirectSolve L U b) ∘ σ.symm := rfl
+    colPermSolve σ L U b = (luDirectSolve L U b) ∘ σ.symm := by rfl
 
 @[simp, grind =] theorem colPermSolve_apply {𝕜 : Type*} [Field 𝕜] {n : ℕ}
     (σ : Equiv.Perm (Fin n)) (L U : Matrix (Fin n) (Fin n) 𝕜) (b : Fin n → 𝕜) (i : Fin n) :
-    colPermSolve σ L U b i = backwardSubst U (forwardSubst L b) (σ.symm i) := rfl
+    colPermSolve σ L U b i = backwardSubst U (forwardSubst L b) (σ.symm i) := by rfl
 
 variable {𝕜 : Type*} [Field 𝕜]
 
@@ -375,7 +377,7 @@ def luFillInPattern [Zero R] (L U A : Matrix I I R) : Set (I × I) :=
   (L.supportPattern ∪ U.supportPattern) \ A.supportPattern
 
 theorem luFillInPattern_def [Zero R] (L U A : Matrix I I R) :
-    luFillInPattern L U A = (L.supportPattern ∪ U.supportPattern) \ A.supportPattern := rfl
+    luFillInPattern L U A = (L.supportPattern ∪ U.supportPattern) \ A.supportPattern := by rfl
 
 @[simp, grind =] theorem mem_luFillInPattern_iff [Zero R] {L U A : Matrix I I R} {p : I × I} :
     p ∈ luFillInPattern L U A ↔ (L p.1 p.2 ≠ 0 ∨ U p.1 p.2 ≠ 0) ∧ A p.1 p.2 = 0 := by
@@ -389,7 +391,7 @@ def luFillInCount [Fintype I] [Zero R] [DecidableEq R] (L U A : Matrix I I R) : 
 
 theorem luFillInCount_def [Fintype I] [Zero R] [DecidableEq R] (L U A : Matrix I I R) :
     luFillInCount L U A = ((Finset.univ : Finset (I × I)).filter
-      fun p ↦ (L p.1 p.2 ≠ 0 ∨ U p.1 p.2 ≠ 0) ∧ A p.1 p.2 = 0).card := rfl
+      fun p ↦ (L p.1 p.2 ≠ 0 ∨ U p.1 p.2 ≠ 0) ∧ A p.1 p.2 = 0).card := by rfl
 
 @[simp, grind =] theorem luFillInCount_eq_ncard [Fintype I] [Zero R] [DecidableEq R]
     (L U A : Matrix I I R) : luFillInCount L U A = (luFillInPattern L U A).ncard := by
@@ -445,11 +447,13 @@ def starHubFirstMatrix (m : ℕ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℝ :=
 
 theorem starHubFirstMatrix_def (m : ℕ) :
     starHubFirstMatrix m = Matrix.of fun i j ↦
-      if i = j then (if i = 0 then (m : ℝ) + 2 else 2) else if i = 0 ∨ j = 0 then -1 else 0 := rfl
+      if i = j then (if i = 0 then (m : ℝ) + 2 else 2) else if i = 0 ∨ j = 0 then -1 else 0 := by
+  rfl
 
 @[simp, grind =] theorem starHubFirstMatrix_apply (m : ℕ) (i j : Fin (m + 2)) :
     starHubFirstMatrix m i j =
-      if i = j then (if i = 0 then (m : ℝ) + 2 else 2) else if i = 0 ∨ j = 0 then -1 else 0 := rfl
+      if i = j then (if i = 0 then (m : ℝ) + 2 else 2) else if i = 0 ∨ j = 0 then -1 else 0 := by
+  rfl
 
 /-- Explicit unit-lower-triangular factor `L` of `starHubFirstMatrix m` (hub-first ordering). -/
 noncomputable def starHubFirstL (m : ℕ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℝ :=
@@ -460,12 +464,12 @@ noncomputable def starHubFirstL (m : ℕ) : Matrix (Fin (m + 2)) (Fin (m + 2)) �
 theorem starHubFirstL_def (m : ℕ) :
     starHubFirstL m = Matrix.of fun i j ↦
       if i = j then 1 else if j = 0 then -1 / ((m : ℝ) + 2)
-      else if j < i then -1 / (2 * (m : ℝ) + 4 - (j.1 : ℝ)) else 0 := rfl
+      else if j < i then -1 / (2 * (m : ℝ) + 4 - (j.1 : ℝ)) else 0 := by rfl
 
 @[simp, grind =] theorem starHubFirstL_apply (m : ℕ) (i j : Fin (m + 2)) :
     starHubFirstL m i j =
       if i = j then 1 else if j = 0 then -1 / ((m : ℝ) + 2)
-      else if j < i then -1 / (2 * (m : ℝ) + 4 - (j.1 : ℝ)) else 0 := rfl
+      else if j < i then -1 / (2 * (m : ℝ) + 4 - (j.1 : ℝ)) else 0 := by rfl
 
 /-- Explicit upper-triangular factor `U` of `starHubFirstMatrix m` (hub-first ordering). -/
 noncomputable def starHubFirstU (m : ℕ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℝ :=
@@ -478,21 +482,21 @@ theorem starHubFirstU_def (m : ℕ) :
     starHubFirstU m = Matrix.of fun i j ↦
       if i = j then (if i = 0 then (m : ℝ) + 2
         else 2 * (2 * (m : ℝ) + 4 - (i.1 : ℝ)) / (2 * (m : ℝ) + 5 - (i.1 : ℝ)))
-      else if i = 0 then -1 else if i < j then -2 / (2 * (m : ℝ) + 5 - (i.1 : ℝ)) else 0 := rfl
+      else if i = 0 then -1 else if i < j then -2 / (2 * (m : ℝ) + 5 - (i.1 : ℝ)) else 0 := by rfl
 
 @[simp, grind =] theorem starHubFirstU_apply (m : ℕ) (i j : Fin (m + 2)) :
     starHubFirstU m i j =
       if i = j then (if i = 0 then (m : ℝ) + 2
         else 2 * (2 * (m : ℝ) + 4 - (i.1 : ℝ)) / (2 * (m : ℝ) + 5 - (i.1 : ℝ)))
-      else if i = 0 then -1 else if i < j then -2 / (2 * (m : ℝ) + 5 - (i.1 : ℝ)) else 0 := rfl
+      else if i = 0 then -1 else if i < j then -2 / (2 * (m : ℝ) + 5 - (i.1 : ℝ)) else 0 := by rfl
 
 /-- Graph-reordering permutation swapping hub `0` to `Fin.last (m + 1)`. -/
 def hubToLastPerm (m : ℕ) : Equiv.Perm (Fin (m + 2)) := Equiv.swap 0 (Fin.last (m + 1))
 
-theorem hubToLastPerm_def (m : ℕ) : hubToLastPerm m = Equiv.swap 0 (Fin.last (m + 1)) := rfl
+theorem hubToLastPerm_def (m : ℕ) : hubToLastPerm m = Equiv.swap 0 (Fin.last (m + 1)) := by rfl
 
 @[simp, grind =] theorem hubToLastPerm_apply (m : ℕ) (i : Fin (m + 2)) :
-    hubToLastPerm m i = Equiv.swap 0 (Fin.last (m + 1)) i := rfl
+    hubToLastPerm m i = Equiv.swap 0 (Fin.last (m + 1)) i := by rfl
 
 /-- Explicit unit-lower-triangular factor `L` after hub-last reordering. -/
 noncomputable def starHubLastL (m : ℕ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℝ :=
@@ -500,11 +504,11 @@ noncomputable def starHubLastL (m : ℕ) : Matrix (Fin (m + 2)) (Fin (m + 2)) �
 
 theorem starHubLastL_def (m : ℕ) :
     starHubLastL m = Matrix.of fun i j ↦
-      if i = j then 1 else if i = Fin.last (m + 1) then (-1 : ℝ) / 2 else 0 := rfl
+      if i = j then 1 else if i = Fin.last (m + 1) then (-1 : ℝ) / 2 else 0 := by rfl
 
 @[simp, grind =] theorem starHubLastL_apply (m : ℕ) (i j : Fin (m + 2)) :
     starHubLastL m i j =
-      if i = j then 1 else if i = Fin.last (m + 1) then (-1 : ℝ) / 2 else 0 := rfl
+      if i = j then 1 else if i = Fin.last (m + 1) then (-1 : ℝ) / 2 else 0 := by rfl
 
 /-- Explicit upper-triangular factor `U` after hub-last reordering. -/
 noncomputable def starHubLastU (m : ℕ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℝ :=
@@ -515,12 +519,12 @@ noncomputable def starHubLastU (m : ℕ) : Matrix (Fin (m + 2)) (Fin (m + 2)) �
 theorem starHubLastU_def (m : ℕ) :
     starHubLastU m = Matrix.of fun i j ↦
       if i = j then (if i = Fin.last (m + 1) then ((m : ℝ) + 3) / 2 else 2)
-      else if j = Fin.last (m + 1) then -1 else 0 := rfl
+      else if j = Fin.last (m + 1) then -1 else 0 := by rfl
 
 @[simp, grind =] theorem starHubLastU_apply (m : ℕ) (i j : Fin (m + 2)) :
     starHubLastU m i j =
       if i = j then (if i = Fin.last (m + 1) then ((m : ℝ) + 3) / 2 else 2)
-      else if j = Fin.last (m + 1) then -1 else 0 := rfl
+      else if j = Fin.last (m + 1) then -1 else 0 := by rfl
 
 /-- The star/arrowhead matrix `starHubFirstMatrix m` is symmetric positive definite. -/
 theorem posDef_starHubFirstMatrix (m : ℕ) : (starHubFirstMatrix m).PosDef := by
@@ -853,11 +857,11 @@ def blockJacobiPrecond [Zero R] [DecidableEq β] (p : I → β) (A : Matrix I I 
 theorem blockJacobiPrecond_def [Zero R] [DecidableEq β] (p : I → β) (A : Matrix I I R) :
     blockJacobiPrecond p A =
       @Matrix.sparsityProj I I R _ (Matrix.blockDiagSparsity p)
-        (fun x ↦ inferInstanceAs (Decidable (p x.1 = p x.2))) A := rfl
+        (fun x ↦ inferInstanceAs (Decidable (p x.1 = p x.2))) A := by rfl
 
 @[simp, grind =] theorem blockJacobiPrecond_apply [Zero R] [DecidableEq β] (p : I → β)
     (A : Matrix I I R) (i j : I) :
-    blockJacobiPrecond p A i j = if p i = p j then A i j else 0 := rfl
+    blockJacobiPrecond p A i j = if p i = p j then A i j else 0 := by rfl
 
 /-- Sparsity pattern of `blockJacobiPrecond p A`: exact intersection with `blockDiagSparsity p`. -/
 theorem supportPattern_blockJacobiPrecond [Zero R] [DecidableEq β] (p : I → β)
@@ -1038,10 +1042,10 @@ section CoupledMultiscaleExample
 /-- Two-block partition of `Fin 4` separating `{0, 1}` from `{2, 3}`. -/
 def finFourTwoBlocks (i : Fin 4) : Bool := i.val < 2
 
-theorem finFourTwoBlocks_def (i : Fin 4) : finFourTwoBlocks i = decide (i.val < 2) := rfl
+theorem finFourTwoBlocks_def (i : Fin 4) : finFourTwoBlocks i = decide (i.val < 2) := by rfl
 
 @[simp, grind =] theorem finFourTwoBlocks_apply (i : Fin 4) :
-    finFourTwoBlocks i = decide (i.val < 2) := rfl
+    finFourTwoBlocks i = decide (i.val < 2) := by rfl
 
 /-- Genuinely coupled `4 × 4` symmetric positive-definite multiscale matrix with intra-block
 blocks `[[10, -8], [-8, 10]]` and inter-block coupling `-I_2`. -/
@@ -1055,13 +1059,13 @@ theorem coupledMultiscaleMatrix_def :
     coupledMultiscaleMatrix = Matrix.of fun i j ↦
       if i = j then (10 : ℝ)
       else if (i.val < 2 ∧ j.val < 2) ∨ (2 ≤ i.val ∧ 2 ≤ j.val) then -8
-      else if (i.val + 2 = j.val) ∨ (j.val + 2 = i.val) then -1 else 0 := rfl
+      else if (i.val + 2 = j.val) ∨ (j.val + 2 = i.val) then -1 else 0 := by rfl
 
 @[simp, grind =] theorem coupledMultiscaleMatrix_apply (i j : Fin 4) :
     coupledMultiscaleMatrix i j =
       if i = j then (10 : ℝ)
       else if (i.val < 2 ∧ j.val < 2) ∨ (2 ≤ i.val ∧ 2 ≤ j.val) then -8
-      else if (i.val + 2 = j.val) ∨ (j.val + 2 = i.val) then -1 else 0 := rfl
+      else if (i.val + 2 = j.val) ∨ (j.val + 2 = i.val) then -1 else 0 := by rfl
 
 /-- `coupledMultiscaleMatrix` is symmetric positive definite. -/
 theorem coupledMultiscaleMatrix_posDef : coupledMultiscaleMatrix.PosDef := by

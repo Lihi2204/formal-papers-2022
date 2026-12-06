@@ -280,6 +280,7 @@ section RSMAFirstIntegralPDF
 
 /-- Cumulative distribution function `Pr{γS < z * (1 + γP), γP < θP}` on the first CR-RSMA
 regime. -/
+@[nolint defsWithUnderscore]
 def rsmaJ1CDF (θP rS rP z : ℝ) : ℝ :=
   (jointSnrMeasure rS rP {p : ℝ × ℝ | p.1 < z * (1 + p.2) ∧ p.2 < θP}).toReal
 
@@ -387,6 +388,7 @@ theorem rsmaJ1CDF_eq {θP rS rP z : ℝ} (hθP : 0 < θP) (hrS : 0 < rS) (hrP : 
   rw [hftc_y]; dsimp only [G]; simp only [mul_zero, neg_zero, Real.exp_zero]; ring
 
 /-- Exact derivative `Φ_z(z)` of `rsmaJ1CDF` on `(0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def phiZExact (θP rS rP z : ℝ) : ℝ :=
   rS * rP * Real.exp (-(rS * z)) / (rP + rS * z) -
     rP * rS * Real.exp (-(rP * θP)) * Real.exp (-(rS * (1 + θP) * z)) / (rP + rS * z) ^ 2 +
@@ -482,6 +484,7 @@ theorem phiZExact_eq_integral_Ioo {θP rS rP z : ℝ} (hθP : 0 < θP) (hrS : 0 
 
 /-- Verbatim printed expression for `Φ_z(z)`, preserving the swapped exponents
 `exp (-(rS * θP)) * exp (-(rP * (1 + θP) * z))` in the second summand. -/
+@[nolint defsWithUnderscore]
 def phiZPaper (θP rS rP z : ℝ) : ℝ :=
   rS * rP * Real.exp (-(rS * z)) / (rP + rS * z) -
     rP * rS * Real.exp (-(rS * θP)) * Real.exp (-(rP * (1 + θP) * z)) / (rP + rS * z) ^ 2 +
@@ -725,6 +728,7 @@ end RSMAFirstIntegralPDF
 section RSMAThirdIntegral
 
 /-- Exact closed form of the third CR-RSMA integral `C̄_{R,J3}`. -/
+@[nolint defsWithUnderscore]
 def crRsmaJ3Exact (B θP rS rP : ℝ) : ℝ :=
   (B * rS * Real.exp (-(rP * θP)) / (Real.log 2 * (rP * θP + rS))) *
     Real.exp (rP * θP + rS) * Real.expIntegralE1 (rS + rP * θP)
@@ -761,6 +765,7 @@ lemma crRsmaJ3Exact_eq_cauchyExpIntegral {B θP rS rP : ℝ} (hθP : 0 < θP) (h
 
 /-- Verbatim printed expression for `C̄_{R,J3}`, preserving the extra minus sign in
 `exp (-(rP * θP) + rS)`. -/
+@[nolint defsWithUnderscore]
 def crRsmaJ3Paper (B θP rS rP : ℝ) : ℝ :=
   (-B * rS * Real.exp (-(rP * θP)) / (Real.log 2 * (rP * θP + rS))) *
     Real.exp (-(rP * θP) + rS) * Real.cauchyExpIntegral (-(rS + rP * θP))
@@ -812,6 +817,7 @@ section RSMASecondIntegralAndCancellation
 
 /-- Exact auxiliary closed-form term `𝒞` in both the equal-rate (`rS = rP`) and distinct-rate
 (`rS ≠ rP`) regimes. -/
+@[nolint defsWithUnderscore]
 def cItemExact (B θP rS rP : ℝ) : ℝ :=
   if rS = rP then
     -(B * rP * θP / Real.log 2) * Real.exp rP * Real.expIntegralE1 (rP * (θP + 1)) +
@@ -870,6 +876,7 @@ lemma cItemExact_eq_cauchyExpIntegral {B θP rS rP : ℝ} (hθP : 0 < θP) (hrS 
       Real.cauchyExpIntegral_neg_eq_neg_expIntegralE1 (by positivity : 0 < rS + rS * θP)]; ring
 
 /-- Exact closed form of the second CR-RSMA integral `C̄_{R,J2}`. -/
+@[nolint defsWithUnderscore]
 def crRsmaJ2Exact (B θP rS rP : ℝ) : ℝ :=
   -(B * rS * Real.exp (-(rP * θP)) / (Real.log 2 * (rP * θP + rS))) *
       Real.exp (rP * θP + rS) * Real.expIntegralE1 (rS + rP * θP) +
@@ -900,6 +907,7 @@ lemma crRsmaJ2Exact_eq_cauchyExpIntegral {B θP rS rP : ℝ} (hθP : 0 < θP) (h
     Real.cauchyExpIntegral_neg_eq_neg_expIntegralE1 (by positivity : 0 < rS * (θP + 1))]; ring
 
 /-- Verbatim printed expression for the auxiliary term `𝒞`. -/
+@[nolint defsWithUnderscore]
 def cItemPaper (B θP rS rP : ℝ) : ℝ :=
   if rS = rP then
     (B * rS * θP / Real.log 2 +
@@ -946,6 +954,7 @@ lemma cItemPaper_of_ne {rS rP : ℝ} (hne : rS ≠ rP) (B θP : ℝ) :
 
 /-- Verbatim printed expression for `C̄_{R,J2}`, preserving `exp (rP * θP)` in the first summand
 and `cItemPaper`. -/
+@[nolint defsWithUnderscore]
 def crRsmaJ2Paper (B θP rS rP : ℝ) : ℝ :=
   (B * rS * Real.exp (rP * θP) / (Real.log 2 * (rP * θP + rS))) *
       Real.exp (rP * θP + rS) * Real.cauchyExpIntegral (-(rS + rP * θP)) -
@@ -1276,6 +1285,7 @@ theorem ergodicRateRSMA_eq_integral_add_cItemExact {B θP rS rP : ℝ} (hB : 0 <
 
 /-- Standard `n`-point exponentially scaled Gauss–Laguerre quadrature approximation to
 `crRsmaJ1`. -/
+@[nolint defsWithUnderscore]
 def crRsmaJ1Quad (n : ℕ) (B θP rS rP : ℝ) : ℝ :=
   Quadrature.gaussLaguerreExpQuad 0 (neg_lt_zero.mpr one_pos) n
     (fun z ↦ B * Real.logb 2 (1 + z) * phiZExact θP rS rP z)
@@ -1321,6 +1331,7 @@ theorem crRsmaJ1Quad_eq_abramowitz_sum (n : ℕ) (B θP rS rP : ℝ) :
 
 /-- Rate-scaled `n`-point Gauss–Laguerre quadrature approximation to `crRsmaJ1` (`u = rS * z`),
 convergent for every `0 < rS`. -/
+@[nolint defsWithUnderscore]
 def crRsmaJ1ScaledQuad (n : ℕ) (B θP rS rP : ℝ) : ℝ :=
   Quadrature.gaussLaguerreExpQuad 0 (neg_lt_zero.mpr one_pos) n
     (fun u ↦ (1 / rS) * (B * Real.logb 2 (1 + u / rS) * phiZExact θP rS rP (u / rS)))
@@ -1373,6 +1384,7 @@ theorem tendsto_crRsmaJ1ScaledQuad {B θP rS rP : ℝ} (hB : 0 < B) (hθP : 0 < 
   rw [abs_of_nonneg hbd.1]; exact hbd.2
 
 /-- Exact `n`-point Gauss–Laguerre quadrature approximation to `ergodicRateRSMA`. -/
+@[nolint defsWithUnderscore]
 def crRsmaApprox (n : ℕ) (B θP rS rP : ℝ) : ℝ :=
   crRsmaJ1Quad n B θP rS rP + crRsmaJ2Exact B θP rS rP + crRsmaJ3Exact B θP rS rP
 
@@ -1393,6 +1405,7 @@ lemma crRsmaApprox_eq_cItemExact (n : ℕ) (B θP rS rP : ℝ) :
 
 /-- Rate-scaled `n`-point Gauss–Laguerre quadrature approximation to `ergodicRateRSMA`, convergent
 for every `0 < rS`. -/
+@[nolint defsWithUnderscore]
 def crRsmaScaledApprox (n : ℕ) (B θP rS rP : ℝ) : ℝ :=
   crRsmaJ1ScaledQuad n B θP rS rP + crRsmaJ2Exact B θP rS rP + crRsmaJ3Exact B θP rS rP
 
@@ -1413,6 +1426,7 @@ lemma crRsmaScaledApprox_eq_cItemExact (n : ℕ) (B θP rS rP : ℝ) :
 
 /-- Verbatim printed expression for the Gauss–Laguerre approximation to `ergodicRateRSMA`,
 preserving `phiZPaper`, the printed exponential signs, and `cItemPaper`. -/
+@[nolint defsWithUnderscore]
 def crRsmaPaperApprox (n : ℕ) (B θP rS rP : ℝ) : ℝ :=
   (∑ i : Fin n,
       Quadrature.gaussLaguerreExpWeight 0 (neg_lt_zero.mpr one_pos) n i *

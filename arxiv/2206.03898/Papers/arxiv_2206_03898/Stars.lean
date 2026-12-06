@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simona Boyadzhiyska, Dennis Clemens,
    Pranshu Gupta, Jonathan Rollin, "Ramsey Equivalence for Asymmetric Pairs of Graphs",
-   arXiv:2206.03898, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
+   arXiv:2206.03898v1, https://arxiv.org/abs/2206.03898, DOI: https://doi.org/10.1137/23m1558239.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,40 +23,40 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 # Ramsey Equivalence for Pairs of Stars
 
 This module formalizes Section 2 of Simona Boyadzhiyska, Dennis Clemens, Pranshu Gupta, and
-Jonathan Rollin, *Ramsey equivalence for asymmetric pairs of graphs* (`arXiv:2206.03898`,
+Jonathan Rollin, *Ramsey equivalence for asymmetric pairs of graphs* (`arXiv:2206.03898v1`,
 DOI `10.1137/23m1558239`, CC BY 4.0), establishing the complete characterization of Ramsey
 equivalence for pairs of stars under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03898».belck_odd_kfactor_obstruction`: Belck's odd-component obstruction
+- `Papers.arxiv_2206_03898.belck_odd_kfactor_obstruction`: Belck's odd-component obstruction
   to the existence of a `p`-factor for odd `p`.
-- `Papers.«arxiv-2206.03898».exists_regular_has_kfactor_not_kfactor`: explicit construction of
+- `Papers.arxiv_2206_03898.exists_regular_has_kfactor_not_kfactor`: explicit construction of
   an `r`-regular finite graph having a `q`-factor and no `p`-factor.
-- `Papers.«arxiv-2206.03898».isEdgeRamsey₂_star_iff_not_exists_isKFactor`: equivalence between
+- `Papers.arxiv_2206_03898.isEdgeRamsey₂_star_iff_not_exists_isKFactor`: equivalence between
   being edge-Ramsey for `(K_{1,a}, K_{1,b})` and lacking an `(a - 1)`-factor for
   `(a + b - 2)`-regular graphs.
-- `Papers.«arxiv-2206.03898».star_isEdgeRamsey₂_star_iff`: star-to-star Ramsey arrow criterion.
-- `Papers.«arxiv-2206.03898».exists_isRegularOfDegree_embedding`: König's regular-embedding
+- `Papers.arxiv_2206_03898.star_isEdgeRamsey₂_star_iff`: star-to-star Ramsey arrow criterion.
+- `Papers.arxiv_2206_03898.exists_isRegularOfDegree_embedding`: König's regular-embedding
   construction for finite graphs of bounded degree.
-- `Papers.«arxiv-2206.03898».isEdgeRamsey₂_odd_stars_iff` and
-  `Papers.«arxiv-2206.03898».odd_star_ramsey_equiv`: characterization and Ramsey equivalence
+- `Papers.arxiv_2206_03898.isEdgeRamsey₂_odd_stars_iff` and
+  `Papers.arxiv_2206_03898.odd_star_ramsey_equiv`: characterization and Ramsey equivalence
   for pairs of odd stars via Petersen's `2`-factor theorem.
-- `Papers.«arxiv-2206.03898».thm_stars`: complete characterization of Ramsey equivalence for
+- `Papers.arxiv_2206_03898.thm_stars`: complete characterization of Ramsey equivalence for
   distinct pairs of stars.
 
 ## Source correspondence
 
 - `paper.tex:186, 420`: `isEdgeRamsey₂_odd_stars_iff`, `odd_star_ramsey_equiv`.
-- `paper.tex:193-195` (`\label{thm:Stars}`): `thm_stars`.
+- `paper.tex:193-195` (Theorem 1.5): `thm_stars`.
 - `paper.tex:315, 424`: `isEdgeRamsey₂_star_iff_not_exists_isKFactor`.
-- `paper.tex:321-327` (`\label{lem:regularFactors}`): `exists_regular_has_kfactor_not_kfactor`.
-- `paper.tex:334-337` (`\label{thm:Tutte-pair}`): `belck_odd_kfactor_obstruction`.
+- `paper.tex:321-327` (Lemma 2.1): `exists_regular_has_kfactor_not_kfactor`.
+- `paper.tex:334-337` (Theorem 2.2): `belck_odd_kfactor_obstruction`.
 - `paper.tex:414`: `star_isEdgeRamsey₂_star_iff`.
 
 ## Source note
 
-In the proof of Lemma `lem:regularFactors` (`paper.tex:396-410`), the even-`r` boundary case
+In the proof of Lemma 2.1 (`paper.tex:396-410`), the even-`r` boundary case
 `r = 2q` yields `t = 1` where `U_1 ∪ U_2 = U_1` gives degree `r - 1` rather than `r` at `d_1`
 and `u^i`. Here that boundary case is handled by taking an edgeless cutset `D` of size `2`
 joined completely to `2q` copies of the odd-order gadget `H`, giving an exact `r`-regular graph

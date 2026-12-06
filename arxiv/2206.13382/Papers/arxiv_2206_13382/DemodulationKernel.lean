@@ -89,8 +89,8 @@ theorem ddReceivedSignal_def (P : DDSystemParams) (ucp : ℝ → ℝ) (X : Fin P
                 (t - (((m' : ℤ) + (p.l : ℤ) : ℤ) : ℝ) * P.delayRes)) /
                 ((P.N : ℝ) * P.T))) *
             Complex.exp (2 * Real.pi * Complex.I *
-              (((p.k : ℝ) * (m' : ℝ)) / ((P.M : ℝ) * (P.N : ℝ))))).sum + z t := by
-  unfold ddReceivedSignal; rfl
+              (((p.k : ℝ) * (m' : ℝ)) / ((P.M : ℝ) * (P.N : ℝ))))).sum + z t :=
+  by rfl
 
 @[simp]
 theorem ddReceivedSignal_apply (P : DDSystemParams) (ucp : ℝ → ℝ) (X : Fin P.M → Fin P.N → ℂ)
@@ -105,8 +105,8 @@ theorem ddReceivedSignal_apply (P : DDSystemParams) (ucp : ℝ → ℝ) (X : Fin
                 (t - (((m' : ℤ) + (p.l : ℤ) : ℤ) : ℝ) * P.delayRes)) /
                 ((P.N : ℝ) * P.T))) *
             Complex.exp (2 * Real.pi * Complex.I *
-              (((p.k : ℝ) * (m' : ℝ)) / ((P.M : ℝ) * (P.N : ℝ))))).sum + z t := by
-  unfold ddReceivedSignal; rfl
+              (((p.k : ℝ) * (m' : ℝ)) / ((P.M : ℝ) * (P.N : ℝ))))).sum + z t :=
+  by rfl
 
 /-! ### 2. Matched Filter `ddMatchedFilter` and Linearity (eq. (7) LHS) -/
 
@@ -137,6 +137,7 @@ theorem ddMatchedFilter_apply (P : DDSystemParams) (u : ℝ → ℝ) (y : ℝ �
 
 theorem ddMatchedFilter_zero (P : DDSystemParams) (u : ℝ → ℝ) (m : Fin P.M) (n : Fin P.N) :
     ddMatchedFilter P u 0 m n = 0 := by
+  rw [ddMatchedFilter_def P]
   simp
 
 /-- Additivity of the matched filter `ddMatchedFilter` on integrable signal components. -/
@@ -230,15 +231,15 @@ def dopplerWrapFactor (P : DDSystemParams) (a : ℝ → ℝ) (r : ℤ) : ℂ :=
 theorem dopplerWrapFactor_def (P : DDSystemParams) (a : ℝ → ℝ) (r : ℤ) :
     dopplerWrapFactor P a r =
       (P.N : ℂ) * ∫ τ : ℝ, ((a τ : ℂ) ^ 2) *
-        Complex.exp (2 * Real.pi * Complex.I * (((r : ℝ) * τ) / P.T)) := by
-  unfold dopplerWrapFactor; rfl
+        Complex.exp (2 * Real.pi * Complex.I * (((r : ℝ) * τ) / P.T)) :=
+  by rfl
 
 @[simp]
 theorem dopplerWrapFactor_apply (P : DDSystemParams) (a : ℝ → ℝ) (r : ℤ) :
     dopplerWrapFactor P a r =
       (P.N : ℂ) * ∫ τ : ℝ, ((a τ : ℂ) ^ 2) *
-        Complex.exp (2 * Real.pi * Complex.I * (((r : ℝ) * τ) / P.T)) := by
-  unfold dopplerWrapFactor; rfl
+        Complex.exp (2 * Real.pi * Complex.I * (((r : ℝ) * τ) / P.T)) :=
+  by rfl
 
 theorem dopplerWrapFactor_zero (P : DDSystemParams) (a : SqrtNyquistPulse P) :
     dopplerWrapFactor P a 0 = 1 := by
@@ -364,8 +365,8 @@ theorem ddPathKernelIntegral_def (P : DDSystemParams) (a : SqrtNyquistPulse P)
             (((k : ℝ) * (m' : ℝ)) / ((P.M : ℝ) * (P.N : ℝ)))) *
           (pulseTrain P a (t - (m : ℝ) * P.delayRes) : ℂ) *
           Complex.exp (-2 * Real.pi * Complex.I *
-            (((n : ℝ) * (t - (m : ℝ) * P.delayRes)) / ((P.N : ℝ) * P.T))) := by
-  unfold ddPathKernelIntegral; rfl
+            (((n : ℝ) * (t - (m : ℝ) * P.delayRes)) / ((P.N : ℝ) * P.T))) :=
+  by rfl
 
 private lemma geometric_exp_sum_N_of_dvd (P : DDSystemParams) {s : ℤ} (hdvd : (P.N : ℤ) ∣ s) :
     (∑ nDot ∈ Finset.range P.N,
@@ -499,8 +500,8 @@ lemma ddPathKernelIntegrand_apply (P : DDSystemParams) (a : ℝ → ℝ)
           (((k : ℝ) * (m' : ℝ)) / ((P.M : ℝ) * (P.N : ℝ)))) *
         (pulseTrain P a (t - (m : ℝ) * P.delayRes) : ℂ) *
         Complex.exp (-2 * Real.pi * Complex.I *
-          (((n : ℝ) * (t - (m : ℝ) * P.delayRes)) / ((P.N : ℝ) * P.T))) := by
-  unfold ddPathKernelIntegrand; rfl
+          (((n : ℝ) * (t - (m : ℝ) * P.delayRes)) / ((P.N : ℝ) * P.T))) :=
+  by rfl
 
 lemma integrable_ddPathKernel {P : DDSystemParams} (a : SqrtNyquistPulse P)
     (m m' : Fin P.M) (n n' : Fin P.N) (l : ℕ) (k : ℤ) :

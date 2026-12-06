@@ -47,7 +47,7 @@ potential deformed by a $\mathcal{PT}$-symmetry parameter*).
 
 ## Source correspondence
 
-Corresponds to Section 7 (`\label{sec:washboard}`, Eqs. `\label{eq:RSJ}`) of
+Corresponds to Section 7 (Eqs. (34)–(41)) of
 `Text-Instanton.tex` (`arXiv:2207.14407v2`).
 -/
 

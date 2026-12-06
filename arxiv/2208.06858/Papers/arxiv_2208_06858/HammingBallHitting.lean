@@ -34,7 +34,7 @@ import Papers.arxiv_2208_06858.KneserColoringBound
 # Hamming-Ball Hitting Sets, `G_{m,t}`, and Chromatic Bounds (Section 4 & Section 5)
 
 This module formalizes the Hamming-distance graph construction `G_{m,t}` from Section 4
-(Theorem `\ref{t13}`) and the chromatic-number remark from Section 5 of
+(Theorem 4.3) and the chromatic-number remark from Section 5 of
 Alon–Friedgut–Kalai–Kindler:
 
 1. **Hamming-distance graph `G_{m,t}`**: `hammingDistGraph m t` on `Fin m → Bool`, with induced
@@ -44,7 +44,7 @@ Alon–Friedgut–Kalai–Kindler:
    `maxIndepSets` consists precisely of the `2^m` Hamming balls of radius `m / 2 - t`, yielding
    the covering-radius equivalence for hitting sets.
 3. **Lower bound `Ω(t^2)`**: proved via Spencer's signed-vector discrepancy theorem.
-4. **Upper bound `O(t^2)` and Theorem `\ref{t13}`**: proved via an explicit binomial tail lower
+4. **Upper bound `O(t^2)` and Theorem 4.3**: proved via an explicit binomial tail lower
    bound on `{0, 1}^{4t^2}`, greedy covering by radius-`(2t^2 - t)` Hamming balls, and
    complementary constant extensions on the remaining `m - 4t^2` coordinates.
 5. **Chromatic bounds**: `2t ≤ χ(G_{m,t}) ≤ h(G_{m,t}) ≤ O(t^2)` and the weaker Kneser
@@ -324,7 +324,7 @@ theorem maxIndepHittingNum_hammingDistGraph_lower {m t : ℕ} (ht : 1 ≤ t) (hm
 
 end LowerBound
 
-/-! ### 4. Upper Bound `O(t^2)` via Greedy Covering and Theorem `\ref{t13}` -/
+/-! ### 4. Upper Bound `O(t^2)` via Greedy Covering and Theorem 4.3 -/
 
 section UpperBound
 
@@ -835,7 +835,7 @@ theorem maxIndepHittingNum_hammingDistGraph_bounds :
     exact ⟨maxIndepHittingNum_hammingDistGraph_lower ht hm h2t,
       maxIndepHittingNum_hammingDistGraph_upper ht hm h4t⟩
 
-/-- **Theorem `\ref{t13}` (`main.tex:745–752`)**: for every `t ≥ 1` and even `m ≥ 4 * t ^ 2`,
+/-- **Theorem 4.3 (`main.tex:723–730`)**: for every `t ≥ 1` and even `m ≥ 4 * t ^ 2`,
 there exists a graph on `2 ^ m` vertices with independence number
 `∑ i ∈ Finset.range (m / 2 - t + 1), m.choose i` and `h(G) = Θ(t^2)`. -/
 theorem theorem_t13 :
@@ -907,7 +907,7 @@ theorem chromaticNumber_hammingDistGraph_le_maxIndepHittingNum {m t : ℕ} (ht :
     rwa [Fintype.card_coe, hcard] at hc
   exact hcolorable.chromaticNumber_le
 
-/-- Section 4 remark (`main.tex:878–884`): the Kneser coloring argument yields the weaker
+/-- Section 4 remark (`main.tex:855–861`): the Kneser coloring argument yields the weaker
 `2 * t ≤ h(G_{m,t})` lower bound. -/
 theorem two_mul_le_maxIndepHittingNum_hammingDistGraph {m t : ℕ} (ht : 1 ≤ t) (hm : Even m)
     (hmt : 2 * t ≤ m) :
@@ -917,7 +917,7 @@ theorem two_mul_le_maxIndepHittingNum_hammingDistGraph {m t : ℕ} (ht : 1 ≤ t
       (chromaticNumber_hammingDistGraph_le_maxIndepHittingNum ht hm hmt)
   exact_mod_cast hle
 
-/-- Section 5 remark (`main.tex:908–917`): `2 * t ≤ χ(G_{m,t}) ≤ O(t^2)` whenever
+/-- Section 5 remark (`main.tex:885–893`): `2 * t ≤ χ(G_{m,t}) ≤ O(t^2)` whenever
 `4 * t^2 ≤ m`. -/
 theorem chromaticNumber_hammingDistGraph_bounds :
     ∃ c₂ : ℝ, 0 < c₂ ∧

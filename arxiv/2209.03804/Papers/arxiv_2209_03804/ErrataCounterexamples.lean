@@ -32,7 +32,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 # Formalization Notes Counterexamples and Intended-Domain Witnesses
 
 Counterexamples, universal disproofs, and non-vacuity witnesses for `arXiv:2209.03804` under
-standard Lean axioms: `TwoPtRKHS` (`φ_true`, `φ_true_def`) over `Bool` with kernel
+standard Lean axioms: `TwoPtRKHS` (`phiTrue`, `φ_true_def`) over `Bool` with kernel
 `[[1, 3], [3, 10]]`; Erratum 1 (`erratum_cea_printed_bound_false`); Erratum 2
 (`erratum_ambient_resolvent_bound_false`, `erratum_ambient_HSbound_false`,
 `erratum_ambient_tendsto_zero_false`); Erratum 4 (`erratum_powerFunction_printed_bound_false`);
@@ -201,21 +201,21 @@ private lemma subsetProj_ofVec_one_zero :
     subsetProj TwoPtRKHS {false} (TwoPtRKHS.ofVec 1 0) = TwoPtRKHS.ofVec 1 0 := by
   rw [subsetProj_twoPtRKHS_false]; simp [TwoPtRKHS.ofVec]
 
-/-- Constant trajectory `φ_true(τ) = true` on `Bool`. -/
-def φ_true (_ : ℝ) : Bool := true
-theorem φ_true_def : φ_true = fun _ ↦ true := by rfl
-@[simp] theorem φ_true_apply (τ : ℝ) : φ_true τ = true := by rfl
+/-- Constant trajectory `phiTrue(τ) = true` on `Bool`. -/
+def phiTrue : ℝ → Bool := Function.const ℝ true
+theorem φ_true_def : phiTrue = fun _ ↦ true := by rfl
+@[simp] theorem φ_true_apply (τ : ℝ) : phiTrue τ = true := by rfl
 theorem integrableOn_evalRankOne_twoPtRKHS (a b : ℝ) :
-    IntegrableOn (fun τ ↦ evalRankOne TwoPtRKHS (φ_true τ)) (Set.Icc a b) volume :=
+    IntegrableOn (fun τ ↦ evalRankOne TwoPtRKHS (phiTrue τ)) (Set.Icc a b) volume :=
   show IntegrableOn (fun _ ↦ evalRankOne TwoPtRKHS true) (Set.Icc a b) volume from
     integrableOn_const (C := evalRankOne TwoPtRKHS true) (hs := measure_Icc_lt_top.ne)
 theorem trajOp_twoPtRKHS_eq {s t : ℝ} (hst : s ≤ t) :
-    trajOp TwoPtRKHS φ_true volume s t = (t - s) • evalRankOne TwoPtRKHS true := by
-  rw [trajOp_def, show (fun τ ↦ evalRankOne TwoPtRKHS (φ_true τ)) =
+    trajOp TwoPtRKHS phiTrue volume s t = (t - s) • evalRankOne TwoPtRKHS true := by
+  rw [trajOp_def, show (fun τ ↦ evalRankOne TwoPtRKHS (phiTrue τ)) =
       fun _ ↦ evalRankOne TwoPtRKHS true from rfl, setIntegral_const,
     Real.volume_real_Icc_of_le hst]
 theorem trajOp_twoPtRKHS_apply {s t : ℝ} (hst : s ≤ t) (f : TwoPtRKHS) :
-    trajOp TwoPtRKHS φ_true volume s t f =
+    trajOp TwoPtRKHS phiTrue volume s t f =
       TwoPtRKHS.ofVec ((t - s) * (3 * (3 * f.toVec 0 + f.toVec 1)))
         ((t - s) * (3 * f.toVec 0 + f.toVec 1)) := by
   rw [trajOp_twoPtRKHS_eq hst, smul_apply, evalRankOne_apply, kerFun_twoPtRKHS_true,
@@ -233,7 +233,7 @@ section Erratum1Cea
 
 /-- Exact Galerkin regressor `g_V(1) = (9/10, 0)` for `V = H_{false}`, `G = (1, 0)`, `γ = 1`. -/
 theorem twoPtRKHS_galerkinRegressor_one :
-    (galerkinRegressor TwoPtRKHS φ_true volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
+    (galerkinRegressor TwoPtRKHS phiTrue volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
       one_pos (subsetNativeSpace TwoPtRKHS {false}) (TwoPtRKHS.ofVec 1 0) : TwoPtRKHS) =
       TwoPtRKHS.ofVec (9 / 10) 0 := by
   refine congrArg Subtype.val (galerkinRegressor_unique_weak_eq TwoPtRKHS
@@ -247,7 +247,7 @@ theorem twoPtRKHS_galerkinRegressor_one :
 
 /-- Exact ambient optimal regressor `g_hat(1) = (9/11, 3/11)` for `G = (1, 0)`, `γ = 1`. -/
 theorem twoPtRKHS_optRegressor_one :
-    optRegressor TwoPtRKHS φ_true volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
+    optRegressor TwoPtRKHS phiTrue volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
       one_pos (TwoPtRKHS.ofVec 1 0) = TwoPtRKHS.ofVec (9 / 11) (3 / 11) := by
   refine (optRegressor_unique_weak_eq TwoPtRKHS (integrableOn_evalRankOne_twoPtRKHS 0 1) one_pos
     (TwoPtRKHS.ofVec 1 0) (TwoPtRKHS.ofVec (9 / 11) (3 / 11)) fun h ↦ ?_).symm
@@ -258,9 +258,9 @@ theorem twoPtRKHS_optRegressor_one :
 /-- **Erratum 1 counterexample (Sec 2.2, L379–381)**: on `TwoPtRKHS` with `V = H_{false}` and
 `G = (1, 0) ∈ V`, the printed Céa RHS is `0` while `0 < ‖g_hat - g_V‖`. -/
 theorem erratum_cea_printed_bound_false :
-    ¬ (‖optRegressor TwoPtRKHS φ_true volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
+    ¬ (‖optRegressor TwoPtRKHS phiTrue volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
         one_pos (TwoPtRKHS.ofVec 1 0) -
-        (galerkinRegressor TwoPtRKHS φ_true volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
+        (galerkinRegressor TwoPtRKHS phiTrue volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
           one_pos (subsetNativeSpace TwoPtRKHS {false}) (TwoPtRKHS.ofVec 1 0) : TwoPtRKHS)‖ ≤
       ((Real.sqrt 10 ^ 2 * (volume : Measure ℝ).real (Set.Icc 0 1) + 1) / 1) *
         ‖TwoPtRKHS.ofVec 1 0 -
@@ -283,7 +283,7 @@ theorem not_forall_cea_printed_bound :
         (V : Submodule ℝ H) [CompleteSpace V] [FiniteDimensional ℝ V] (G : H),
         ‖optRegressor H φ ν γ t hInt hγ G - (galerkinRegressor H φ ν γ t hInt hγ V G : H)‖ ≤
           ((kbar ^ 2 * ν.real (Set.Icc 0 t) + γ) / γ) * ‖G - V.starProjection G‖ := fun h ↦
-  erratum_cea_printed_bound_false (h Bool TwoPtRKHS φ_true volume 1 1 (Real.sqrt 10)
+  erratum_cea_printed_bound_false (h Bool TwoPtRKHS phiTrue volume 1 1 (Real.sqrt 10)
     continuous_of_discreteTopology sqrt_kernel_twoPtRKHS_le continuousOn_const
     measure_Icc_lt_top.ne (integrableOn_evalRankOne_twoPtRKHS 0 1) one_pos
     (subsetNativeSpace TwoPtRKHS {false}) (TwoPtRKHS.ofVec 1 0))
@@ -294,8 +294,8 @@ end Erratum1Cea
 
 section Erratum2Ambient
 
-/-- Subset PE witness on `TwoPtRKHS` for `S = {false}`, `φ = φ_true`, `Δ = 1`, `γ₁ = γ₂ = 9`. -/
-theorem twoPtRKHS_hasSubsetPE : HasSubsetPE TwoPtRKHS φ_true volume {false} 1 9 9 := by
+/-- Subset PE witness on `TwoPtRKHS` for `S = {false}`, `φ = phiTrue`, `Δ = 1`, `γ₁ = γ₂ = 9`. -/
+theorem twoPtRKHS_hasSubsetPE : HasSubsetPE TwoPtRKHS phiTrue volume {false} 1 9 9 := by
   rw [hasSubsetPE_iff, hasSubspacePE_iff]
   refine ⟨one_pos, by norm_num, le_rfl, fun t _ g hg ↦ ?_⟩
   rw [trajOp_twoPtRKHS_apply (by linarith : t ≤ t + 1), twoPtRKHS_inner_eq, twoPtRKHS_norm_sq]
@@ -303,9 +303,9 @@ theorem twoPtRKHS_hasSubsetPE : HasSubsetPE TwoPtRKHS φ_true volume {false} 1 9
 
 /-- Exact inverse resolvent action `(T_φ(0, 1) + I)⁻¹ (1, 0) = (2/11, -3/11)`. -/
 theorem twoPtRKHS_resolvent_symm_one :
-    (trajResolvent TwoPtRKHS φ_true volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
+    (trajResolvent TwoPtRKHS phiTrue volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
       one_pos).symm (TwoPtRKHS.ofVec 1 0) = TwoPtRKHS.ofVec (2 / 11) (-3 / 11) := by
-  apply (trajResolvent TwoPtRKHS φ_true volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
+  apply (trajResolvent TwoPtRKHS phiTrue volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
     one_pos).injective
   rw [ContinuousLinearEquiv.apply_symm_apply, trajResolvent_apply, trajRegOp_apply,
     trajOp_twoPtRKHS_apply zero_le_one]
@@ -315,7 +315,7 @@ theorem twoPtRKHS_resolvent_symm_one :
 `‖(T_φ(0, 1) + I)⁻¹ G‖ > (1 / (9 * 1 + 1)) ‖G‖` (`13/121 > 1/100`). -/
 theorem erratum_ambient_resolvent_bound_false :
     ((1 : ℝ) / (9 * 1 + 1)) * ‖TwoPtRKHS.ofVec 1 0‖ <
-      ‖(trajResolvent TwoPtRKHS φ_true volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
+      ‖(trajResolvent TwoPtRKHS phiTrue volume 1 1 (integrableOn_evalRankOne_twoPtRKHS 0 1)
           one_pos).symm (TwoPtRKHS.ofVec 1 0)‖ := by
   rw [norm_ofVec_one_zero, mul_one, twoPtRKHS_resolvent_symm_one]
   exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) (by rw [twoPtRKHS_norm_sq]; simp; norm_num)
@@ -331,7 +331,7 @@ theorem not_forall_ambient_resolvent_bound :
         (hγ : 0 < γ) {g : H} (_ : g ∈ subsetNativeSpace H S),
         ‖(trajResolvent H φ ν γ ((m : ℝ) * Δ) hInt hγ).symm g‖ ≤
           (1 / (γ₁ * (m : ℝ) + γ)) * ‖g‖ := fun hfor ↦ by
-  have hle := hfor Bool TwoPtRKHS φ_true volume {false} 1 9 9 1 1 twoPtRKHS_hasSubsetPE
+  have hle := hfor Bool TwoPtRKHS phiTrue volume {false} 1 9 9 1 1 twoPtRKHS_hasSubsetPE
     continuous_of_discreteTopology continuousOn_const measure_Icc_lt_top.ne
     (integrableOn_evalRankOne_twoPtRKHS 0 ((1 : ℕ) * 1)) one_pos (g := TwoPtRKHS.ofVec 1 0)
     ((mem_subsetNativeSpace_twoPtRKHS_false_iff _).mpr (by simp))
@@ -339,7 +339,7 @@ theorem not_forall_ambient_resolvent_bound :
 
 /-- Exact time-dependent offline optimal regressor `g_hat(t)` for `G = (1, 0)` and `γ = 1`. -/
 theorem twoPtRKHS_optRegressor_apply {t : ℝ} (ht : 0 ≤ t) :
-    optRegressor TwoPtRKHS φ_true volume 1 t (integrableOn_evalRankOne_twoPtRKHS 0 t)
+    optRegressor TwoPtRKHS phiTrue volume 1 t (integrableOn_evalRankOne_twoPtRKHS 0 t)
       one_pos (TwoPtRKHS.ofVec 1 0) =
       TwoPtRKHS.ofVec ((9 * t) / (10 * t + 1)) ((3 * t) / (10 * t + 1)) := by
   refine (optRegressor_unique_weak_eq TwoPtRKHS (integrableOn_evalRankOne_twoPtRKHS 0 t) one_pos
@@ -353,10 +353,10 @@ theorem twoPtRKHS_optRegressor_apply {t : ℝ} (ht : 0 ≤ t) :
 /-- Uniform lower bound `1 / √10 < ‖g_hat(t) - Π_S G‖` for every `t ≥ 0`. -/
 theorem one_div_sqrt_ten_lt_norm_optRegressor_sub_subsetProj {t : ℝ} (ht : 0 ≤ t) :
     1 / Real.sqrt 10 <
-      ‖optRegressor TwoPtRKHS φ_true volume 1 t (integrableOn_evalRankOne_twoPtRKHS 0 t)
+      ‖optRegressor TwoPtRKHS phiTrue volume 1 t (integrableOn_evalRankOne_twoPtRKHS 0 t)
         one_pos (TwoPtRKHS.ofVec 1 0) -
         subsetProj TwoPtRKHS {false} (TwoPtRKHS.ofVec 1 0)‖ := by
-  have hsq : (1 / 10 : ℝ) < ‖optRegressor TwoPtRKHS φ_true volume 1 t
+  have hsq : (1 / 10 : ℝ) < ‖optRegressor TwoPtRKHS phiTrue volume 1 t
       (integrableOn_evalRankOne_twoPtRKHS 0 t) one_pos (TwoPtRKHS.ofVec 1 0) -
       subsetProj TwoPtRKHS {false} (TwoPtRKHS.ofVec 1 0)‖ ^ 2 := by
     rw [twoPtRKHS_optRegressor_apply ht, subsetProj_ofVec_one_zero, twoPtRKHS_norm_sq]
@@ -377,7 +377,7 @@ theorem erratum_ambient_HSbound_false {m : ℕ} (hm : 1 ≤ m) :
       (1 / (9 * (m : ℝ) + 1)) * ‖subsetProj TwoPtRKHS {false} (TwoPtRKHS.ofVec 1 0)‖ +
       (1 / 1) * (Real.sqrt 10 ^ 2 * ((m : ℝ) * 1)) *
         ‖TwoPtRKHS.ofVec 1 0 - subsetProj TwoPtRKHS {false} (TwoPtRKHS.ofVec 1 0)‖ <
-      ‖optRegressor TwoPtRKHS φ_true volume 1 ((m : ℝ) * 1)
+      ‖optRegressor TwoPtRKHS phiTrue volume 1 ((m : ℝ) * 1)
           (integrableOn_evalRankOne_twoPtRKHS 0 ((m : ℝ) * 1)) one_pos (TwoPtRKHS.ofVec 1 0) -
         subsetProj TwoPtRKHS {false} (TwoPtRKHS.ofVec 1 0)‖ := by
   have hbound := one_div_sqrt_ten_lt_norm_optRegressor_sub_subsetProj
@@ -395,7 +395,7 @@ theorem erratum_ambient_HSbound_false {m : ℕ} (hm : 1 ≤ m) :
 stays above `1 / √10` for all `t ≥ 0` and fails to converge to `0`. -/
 theorem erratum_ambient_tendsto_zero_false :
     ¬ Tendsto (fun t : ℝ ↦
-        ‖optRegressor TwoPtRKHS φ_true volume 1 t (integrableOn_evalRankOne_twoPtRKHS 0 t)
+        ‖optRegressor TwoPtRKHS phiTrue volume 1 t (integrableOn_evalRankOne_twoPtRKHS 0 t)
             one_pos (TwoPtRKHS.ofVec 1 0) -
           subsetProj TwoPtRKHS {false} (TwoPtRKHS.ofVec 1 0)‖) atTop (𝓝 0) := fun htend ↦ by
   have hge := ge_of_tendsto htend (eventually_ge_atTop (0 : ℝ) |>.mono fun t ht ↦
@@ -416,7 +416,7 @@ theorem not_forall_ambient_HSbound :
           (kbar ^ 2 * ((m : ℝ) * Δ) / (γ₁ * (m : ℝ) + γ)) * ‖G - subsetProj H S G‖ +
             (γ / (γ₁ * (m : ℝ) + γ)) * ‖subsetProj H S G‖ +
             (1 / γ) * (kbar ^ 2 * ((m : ℝ) * Δ)) * ‖G - subsetProj H S G‖ := fun hfor ↦ by
-  have hle := hfor Bool TwoPtRKHS φ_true {false} 1 9 9 1 (Real.sqrt 10) 1
+  have hle := hfor Bool TwoPtRKHS phiTrue {false} 1 9 9 1 (Real.sqrt 10) 1
     twoPtRKHS_hasSubsetPE continuous_of_discreteTopology sqrt_kernel_twoPtRKHS_le
     continuousOn_const (integrableOn_evalRankOne_twoPtRKHS 0 ((1 : ℕ) * 1)) one_pos
     (TwoPtRKHS.ofVec 1 0)
@@ -549,11 +549,11 @@ section Errata567
 /-- **Erratum 5 (Sec 4, L765–767 vs L794)**: at `p = (1, 1, 1)`, `(σ, r, b) = (10, 28, 8 / 3)`,
 `∇V(p) · lorenzFieldPrinted(p) = 3820 / 3 ≠ 7060 / 3 = V̇(p)`. -/
 theorem erratum_lorenz_printed_field_deriv_ne :
-    let p : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 1, 1]
-    lorenzLyapunovGrad 10 28 p (lorenzFieldPrinted 10 28 (8 / 3) p) ≠
-      lorenzLyapunovDeriv 10 28 (8 / 3) p := by
-  intro p; rw [lorenzLyapunovGrad_apply_lorenzFieldPrinted, lorenzLyapunovDeriv_def]
-  simp only [p, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; norm_num
+    lorenzLyapunovGrad 10 28 (WithLp.toLp 2 ![1, 1, 1])
+        (lorenzFieldPrinted 10 28 (8 / 3) (WithLp.toLp 2 ![1, 1, 1])) ≠
+      lorenzLyapunovDeriv 10 28 (8 / 3) (WithLp.toLp 2 ![1, 1, 1]) := by
+  rw [lorenzLyapunovGrad_apply_lorenzFieldPrinted, lorenzLyapunovDeriv_def]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; norm_num
 
 /-- **Erratum 6 (Sec 4, L845–848)**: at `β = 5`, `maternPrintedKernel 5` is not PSD. -/
 theorem not_posSemidef_maternPrintedKernel_five :
@@ -610,15 +610,15 @@ section NonVacuityWitnesses
 
 /-- **Non-vacuity witness for repaired continuous-time regression** on `TwoPtRKHS`. -/
 theorem twoPtRKHS_galerkin_convergence_witness :
-    HasSubsetPE TwoPtRKHS φ_true volume {false} 1 9 9 ∧
-    (∀ m : ℕ, ‖(galerkinRegressor TwoPtRKHS φ_true volume 1 ((m : ℝ) * 1)
+    HasSubsetPE TwoPtRKHS phiTrue volume {false} 1 9 9 ∧
+    (∀ m : ℕ, ‖(galerkinRegressor TwoPtRKHS phiTrue volume 1 ((m : ℝ) * 1)
             (integrableOn_evalRankOne_twoPtRKHS 0 ((m : ℝ) * 1)) one_pos
             (subsetNativeSpace TwoPtRKHS {false}) (TwoPtRKHS.ofVec 1 0) : TwoPtRKHS) -
           subsetProj TwoPtRKHS {false} (TwoPtRKHS.ofVec 1 0)‖ ≤
         (Real.sqrt 10 ^ 2 * ((m : ℝ) * 1) / (9 * (m : ℝ) + 1)) *
             ‖TwoPtRKHS.ofVec 1 0 - subsetProj TwoPtRKHS {false} (TwoPtRKHS.ofVec 1 0)‖ +
           (1 / (9 * (m : ℝ) + 1)) * ‖subsetProj TwoPtRKHS {false} (TwoPtRKHS.ofVec 1 0)‖) ∧
-    Tendsto (fun t : ℝ ↦ ‖(galerkinRegressor TwoPtRKHS φ_true volume 1 t
+    Tendsto (fun t : ℝ ↦ ‖(galerkinRegressor TwoPtRKHS phiTrue volume 1 t
           (integrableOn_evalRankOne_twoPtRKHS 0 t) one_pos
           (subsetNativeSpace TwoPtRKHS {false}) (TwoPtRKHS.ofVec 1 0) : TwoPtRKHS) -
         TwoPtRKHS.ofVec 1 0‖) atTop (𝓝 0) :=
@@ -626,22 +626,21 @@ theorem twoPtRKHS_galerkin_convergence_witness :
       twoPtRKHS_hasSubsetPE m sqrt_kernel_twoPtRKHS_le
       (integrableOn_evalRankOne_twoPtRKHS 0 ((m : ℝ) * 1)) one_pos (TwoPtRKHS.ofVec 1 0),
     tendsto_norm_galerkinRegressor_sub
-      ((hasSubsetPE_iff φ_true volume {false} 1 9 9).mp twoPtRKHS_hasSubsetPE) one_pos
+      ((hasSubsetPE_iff phiTrue volume {false} 1 9 9).mp twoPtRKHS_hasSubsetPE) one_pos
       (integrableOn_evalRankOne_twoPtRKHS 0)
       ((mem_subsetNativeSpace_twoPtRKHS_false_iff _).mpr (by simp))⟩
 
 /-- **Non-vacuity witness for Lorenz global dynamics** at `(10, 28, 8 / 3)`, `φ₀ = (1, 1, 1)`. -/
 theorem lorenz_global_dynamics_witness :
-    let φ₀ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 1, 1]
     ∃ φ : ℝ → EuclideanSpace ℝ (Fin 3),
-      ODE.IsGlobalForwardODESol (lorenzField 10 28 (8 / 3)) Set.univ φ₀ φ ∧
+      ODE.IsGlobalForwardODESol (lorenzField 10 28 (8 / 3)) Set.univ
+        (WithLp.toLp 2 ![1, 1, 1]) φ ∧
       (lorenzOmegaLimit φ).Nonempty ∧ IsCompact (lorenzOmegaLimit φ) ∧
       lorenzOmegaLimit φ ⊆ lorenzOmegaDilated 10 28 (8 / 3) 1 ∧
       Tendsto (fun t ↦ Metric.infDist (φ t) (lorenzOmegaLimit φ)) atTop (𝓝 0) := by
-  intro φ₀
   obtain ⟨φ, hφ, _⟩ := existsUnique_lorenz_globalForwardODESol
     (by norm_num : (0 : ℝ) < 10) (by norm_num : (0 : ℝ) < 28)
-    (by norm_num : (0 : ℝ) < 8 / 3) φ₀
+    (by norm_num : (0 : ℝ) < 8 / 3) (WithLp.toLp 2 ![1, 1, 1])
   exact ⟨φ, hφ, nonempty_lorenzOmegaLimit (by norm_num) (by norm_num) (by norm_num) hφ,
     isCompact_lorenzOmegaLimit (by norm_num) (by norm_num) (by norm_num) hφ,
     lorenzOmegaLimit_subset_lorenzOmegaDilated (by norm_num) (by norm_num) (by norm_num)

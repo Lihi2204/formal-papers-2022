@@ -57,7 +57,7 @@ Modulation (MBM) system over static Rayleigh fading:
 
 - `DMT_arxiv.tex` (`arXiv:2202.02882v1`):
   - Section 3 (, lines 108–130):
-    - Ensemble chi-squared reduction and `\eqref{integral_exact}` (lines 119–124):
+    - Ensemble chi-squared reduction and Eq. (6) (lines 119–124):
       `hasLaw_norm_sub_sq_div_two_mul_snr`, `ensemble_pairwiseError_integral_eq`,
       `ensemble_pairwiseError_integral_finTwo_eq`.
     - Alouini–Goldsmith closed-form PEP (equations `(127)`–`(129)`, lines 125–130):
@@ -217,7 +217,7 @@ theorem integrable_gaussianQ_norm_sub_div_two (M n : ℕ) (snr : ℝ≥0) (m₀ 
   rw [Real.norm_of_nonneg (gaussianQ_nonneg _)]
   exact (gaussianQ_lt_one _).le
 
-/-- Ensemble expectation identity (`\eqref{integral_exact}`): for $n \ge 1$, $\mathsf{snr} > 0$,
+/-- Ensemble expectation identity (Eq. (6)): for $n \ge 1$, $\mathsf{snr} > 0$,
 and distinct constellation indices $m_0 \ne m_1$,
 $$\mathbb{E}\!\left[Q\!\left(\frac{\lVert \mathbf{h}_{m_0} - \mathbf{h}_{m_1}
   \rVert}{2}\right)\right]

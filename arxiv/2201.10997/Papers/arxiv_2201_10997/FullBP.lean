@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Svyatoslav Gryaznov, Pavel Pudlák, Navid
-   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997,
+   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997v1,
    https://arxiv.org/abs/2201.10997, DOI: https://doi.org/10.4230/LIPIcs.CCC.2022.4. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,8 +35,8 @@ import Mathlib.Tactic.NormNum
 # Full Linear Branching Programs and Antichains
 
 This module formalizes full read-once linear branching programs, antichains, and the multipath
-completion construction (Lemma `lem:full_bp`) from Gryaznov, Pudlák, and Talebanfard, "Linear
-Branching Programs and Directional Affine Extractors" (`arXiv:2201.10997`).
+completion construction (Lemma 15, `mixedness.tex:485-497`) from Gryaznov, Pudlák, and
+Talebanfard, "Linear Branching Programs and Directional Affine Extractors" (`arXiv:2201.10997v1`).
 
 ## Main declarations
 
@@ -371,7 +371,7 @@ theorem not_mem_sup_prefix_of_disjoint {M : Type*} [AddCommGroup M] [Module (ZMo
 
 end ComplBasis
 
-/-! ### Section 5, Lemma `lem:full_bp`: Simultaneous multipath completion -/
+/-! ### Section 5, Lemma 15 (`mixedness.tex:485-497`): Simultaneous multipath completion -/
 
 section ToFull
 
@@ -1071,7 +1071,7 @@ theorem toFull_card_le [Fintype V] (P : LinearBP E α V) (hP : P.IsWeaklyReadOnc
       _ = 2 * Module.finrank (ZMod 2) E * Fintype.card V := by ring
   omega
 
-/-- Size bound `≤ 3 * n * s` from Lemma `lem:full_bp` whenever `1 ≤ finrank E`. -/
+/-- Size bound `≤ 3 * n * s` from Lemma 15 (`mixedness.tex:485-497`) whenever `1 ≤ finrank E`. -/
 theorem toFull_card_le_three_mul [Fintype V] (P : LinearBP E α V) (hP : P.IsWeaklyReadOnce)
     (hn : 1 ≤ Module.finrank (ZMod 2) E) :
     Fintype.card (FullVert P hP) ≤ 3 * Module.finrank (ZMod 2) E * Fintype.card V := by
@@ -1080,8 +1080,8 @@ theorem toFull_card_le_three_mul [Fintype V] (P : LinearBP E α V) (hP : P.IsWea
     Nat.le_mul_of_pos_left _ hn
   linarith
 
-/-- Antichain size bound from Lemma `lem:full_bp`: every antichain in `P.toFull hP` has size at
-most `2 * s`. -/
+/-- Antichain size bound from Lemma 15 (`mixedness.tex:485-497`): every antichain in `P.toFull hP`
+has size at most `2 * s`. -/
 theorem toFull_antichain_card_le [Fintype V] (P : LinearBP E α V) (hP : P.IsWeaklyReadOnce)
     {A : Finset (FullVert P hP)} (hA : (P.toFull hP).IsAntichain (A : Set (FullVert P hP))) :
     A.card ≤ 2 * Fintype.card V := by
@@ -1148,5 +1148,10 @@ theorem toFull_antichain_card_le [Fintype V] (P : LinearBP E α V) (hP : P.IsWea
 end ToFull
 
 end LinearBP
+
+attribute [nolint defsWithUnderscore]
+  LinearBP.IsFull LinearBP.IsAntichain LinearBP.effectivePost
+  LinearBP.IsEffectivelyStronglyReadOnce LinearBP.edgeChild LinearBP.edgeComplList
+  LinearBP.FullVert LinearBP.toFull
 
 end Papers.arxiv_2201_10997

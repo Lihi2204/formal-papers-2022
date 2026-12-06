@@ -5,24 +5,26 @@ of Linear Points in the Desargues Affine Plane Skew Field* (`arXiv:2208.12745v1`
 
 **Scope and Axiom Summary**:
 - **Sections 2 and 3** (`Defs.lean`, `RatioTwoPoints.lean`, `RatioThreePoints.lean`,
-  `DesarguesPlaneRatios.lean`): All definitions, constructions, algebraic ratio theorems,
-  characteristic `2` vs `≠ 2` analyses, bijections, and `R₂` / `R₃` sub-skew-field structures are
-  formalized completely, with adjusted formulations and counterexamples under standard Lean axioms
-  logged in `## Formalization Notes`. Abstract combinatorial plane coordinatization results in
-  `DesarguesPlaneRatios.lean` use the allowlisted published coordinatization megatheorem
-  `Configuration.desargues_lineIsSkewFieldOps` (Hilbert 1959; Artin 1957; Hughes–Piper 1973;
-  Filipi–Zaka–Jusufi 2019); all skew-field theorems in `Defs.lean`, `RatioTwoPoints.lean`,
-  `RatioThreePoints.lean`, all concrete quaternion/Euclidean/characteristic-2 plane witnesses,
-  and all counterexamples hold solely under standard Lean axioms (`propext`,
-  `Classical.choice`, `Quot.sound`).
-- **Section 4** (`DyckPolygonRefutation.lean`): Sound definitions (`DyckPolygon`), examples
-  (`ex3Triangles`), and boundary graph connectivity (`dyckPolygon_vertex_reachable`) are proved,
-  a joint non-vacuity witness (`Papers.arxiv_2208_12745.dyckPolygon_standing_hypotheses_inhabited`)
-  is established, and the key inconsistent Section 4 claims (Definition 5, Theorem 20,
-  Definition 6, Lemma 3, Lemma 4, Notation 3, and Lemma 5) are formally refuted solely under
-  standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The strictly dependent
-  downstream claims (Lemma 2, Theorem 21, and Theorem 22) are omitted; see `## Refuted Key Results`
-  and `## Formalization Notes`.
+  `DesarguesPlaneRatios.lean`): All definitions, constructions, algebraic ratio theorems (with
+  explicit nonzero-denominator domain guards matching the manuscript), characteristic `2` vs `≠ 2`
+  analyses, bijections, and `R₂` / `R₃` sub-skew-field structures are formalized completely, with
+  adjusted formulations and counterexamples under standard Lean axioms logged in
+  `## Formalization Notes`. All results—including the abstract combinatorial plane coordinatization
+  and ratio theorems in `DesarguesPlaneRatios.lean` (via `Configuration.desargues_lineIsSkewFieldOps`
+  and `Configuration.pappus_lineIsFieldOps` in `PaperLib.Combinatorics.Configuration.DesarguesCoordinatization`),
+  all skew-field theorems in `Defs.lean`, `RatioTwoPoints.lean`, and `RatioThreePoints.lean`, all
+  concrete quaternion/Euclidean/characteristic-2 plane witnesses, and all counterexamples—hold
+  solely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- **Section 4** (`DyckPolygonRefutation.lean`): Sound definitions (`DyckPolygon R` over any
+  linearly ordered division ring `R`, where `(R × R, LeftAffineLine R)` is Desarguesian, together
+  with incidence-level `CombinatorialDyckPolygon P L` over arbitrary combinatorial Desarguesian
+  affine planes `(P, L)`), examples (`ex3Triangles`), and boundary graph connectivity
+  (`dyckPolygon_vertex_reachable`, `combinatorialDyckPolygon_vertex_reachable`) are proved, a joint
+  non-vacuity witness (`Papers.arxiv_2208_12745.dyckPolygon_standing_hypotheses_inhabited`) is
+  established, and the key inconsistent Section 4 claims (Definition 5, Theorem 20, Definition 6,
+  Lemma 3, Lemma 4, Notation 3, and Lemma 5) are formally refuted solely under standard Lean axioms
+  (`propext`, `Classical.choice`, `Quot.sound`). The strictly dependent downstream claims (Lemma 2,
+  Theorem 21, and Theorem 22) are omitted; see `## Refuted Key Results` and `## Formalization Notes`.
 
 ## Formalization Notes
 
@@ -33,6 +35,11 @@ Field*, `arXiv:2208.12745v1` (`Paper.1.Ratio.22.August.2022.tex`).
 All counterexamples, statement repairs, refutations, and non-vacuity witnesses referenced
 below are formalized solely under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
+
+All algebraic 2-point and 3-point ratio theorems in `RatioTwoPoints.lean`,
+`RatioThreePoints.lean`, and `DesarguesPlaneRatios.lean` carry explicit nonzero-denominator domain
+guards (`B ≠ 0`, `C ≠ 0`, `B ≠ C`, `C ≠ A`, `C ≠ B`) matching Definitions 2–3 and avoiding
+unintended reliance on division by zero.
 
 ---
 
@@ -136,8 +143,8 @@ and depend solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.
    - *Claim*: Every vertex in a Dyck polygon containing collinear ratio points is a `ℤ`-linear
      combination of those ratio points.
    - *Refutation*: In the Desarguesian Euclidean affine plane `(ℝ × ℝ, AffinePlaneLine ℝ)`,
-     `Papers.arxiv_2208_12745.dyckQuad` is a genuine 4-vertex simple polygon
-     (`TauCeti.SimplePolygon ℝ (ℝ × ℝ)`) containing three distinct collinear ratio points
+     `Papers.arxiv_2208_12745.dyckQuad` (`DyckPolygon ℝ`, i.e., `TauCeti.SimplePolygon ℝ (ℝ × ℝ)`)
+     is a genuine 4-vertex simple polygon containing three distinct collinear ratio points
      `(1, 0), (2, 0), (3, 0)` on `ℓ^{OI}`, yet its fourth vertex `(0, 1)` does not lie on
      `ℓ^{OI}` and is outside the `ℤ`-span, `ℝ`-linear combinations, and `ℝ`-linear span of
      `ℓ^{OI}` (`Papers.arxiv_2208_12745.dyckQuad_vertex_not_linear_comb_of_collinear`). Even
@@ -152,9 +159,11 @@ and depend solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.
      (`Papers.arxiv_2208_12745.dyck_zsmul_zero_eq_self_collapse`), or
      `∀ g, (0 : ℤ) • g = 0 + (1 : ℤ) • g`
      (`Papers.arxiv_2208_12745.dyck_zsmul_zero_eq_one_trivial`), `G` collapses to a
-     `Subsingleton`, contradicting the fact that every simple Dyck polygon has at least `3`
-     vertices and at least two distinct vertices
-     (`Papers.arxiv_2208_12745.dyck_laws_contradict_polygon_nontrivial`).
+     `Subsingleton`, contradicting the fact that every simple Dyck polygon (`DyckPolygon R` over
+     any linearly ordered division ring `R`, or `CombinatorialDyckPolygon P L` in any
+     combinatorial Desarguesian affine plane) has at least `3` vertices and at least two distinct
+     vertices (`Papers.arxiv_2208_12745.dyck_laws_contradict_polygon_nontrivial`,
+     `Papers.arxiv_2208_12745.combinatorialDyck_laws_contradict_polygon_nontrivial`).
 
 4. **Lemma 3 (`Paper.1.Ratio.22.August.2022.tex:1245-1258`, `arXiv:2208.12745v1`)**
    - *Claim*: Every free groupoid (free magma) `G(β, +)` is associative, hence a free semigroup.
@@ -177,7 +186,7 @@ and depend solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.
 - **Source**: https://arxiv.org/abs/2208.12745 (`arXiv:2208.12745v1`); arXiv math.GM (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Refuted Key Results
 
@@ -192,16 +201,17 @@ All Section 4 disproofs below are proved solely under standard Lean axioms (`pro
   (`Paper.1.Ratio.22.August.2022.tex:1202`, `arXiv:2208.12745v1`):
   `Papers.arxiv_2208_12745.dyckQuad_vertex_not_linear_comb_of_collinear` (together with
   `Papers.arxiv_2208_12745.dyckSum_collinear_integer_coeff_false`) exhibits a genuine simple
-  polygon `dyckQuad : DyckPolygon` in the Desarguesian plane `(ℝ × ℝ, AffinePlaneLine ℝ)` with
+  polygon `dyckQuad : DyckPolygon ℝ` in the Desarguesian plane `(ℝ × ℝ, AffinePlaneLine ℝ)` with
   three collinear ratio vertices on `ℓ^{OI}` and an off-line vertex `(0, 1)` outside the
   `ℤ`-span and `ℝ`-span of `ℓ^{OI}` (see `## Formalization Notes`).
 - **Definition 6 (move operation `+`), Lemma 4, Notation 3, and Lemma 5**
   (`Paper.1.Ratio.22.August.2022.tex:1216,1260,1270,1283`, `arXiv:2208.12745v1`):
   `Papers.arxiv_2208_12745.dyck_add_neg_eq_self_collapse`,
   `Papers.arxiv_2208_12745.dyck_zsmul_zero_eq_self_collapse`,
-  `Papers.arxiv_2208_12745.dyck_zsmul_zero_eq_one_trivial`, and
-  `Papers.arxiv_2208_12745.dyck_laws_contradict_polygon_nontrivial` prove these laws force a
-  singleton collapse, contradicting `3 ≤ P.numVertices` (see `## Formalization Notes`).
+  `Papers.arxiv_2208_12745.dyck_zsmul_zero_eq_one_trivial`,
+  `Papers.arxiv_2208_12745.dyck_laws_contradict_polygon_nontrivial`, and
+  `Papers.arxiv_2208_12745.combinatorialDyck_laws_contradict_polygon_nontrivial` prove these laws
+  force a singleton collapse, contradicting `3 ≤ numVertices` (see `## Formalization Notes`).
 - **Lemma 3** (`Paper.1.Ratio.22.August.2022.tex:1245`, `arXiv:2208.12745v1`):
   `Papers.arxiv_2208_12745.freeMagma_not_associative` shows free magmas on nonempty bases fail
   associativity (see `## Formalization Notes`).
@@ -213,25 +223,27 @@ and Lemma 5): Lemma 2 (`Paper.1.Ratio.22.August.2022.tex:1237`), Theorem 21
 
 ## Module Inventory
 
-- `Papers/arxiv_2208_12745.lean`: Root export importing all five formalization modules.
 - `Papers/arxiv_2208_12745/Defs.lean`: Affine plane / Desargues definitions, Euclidean example,
-  line addition/multiplication algorithms, skew-field center/centralizer/conjugacy classes, and
-  `ratio2` / `ratio3` definitions.
+  line addition/multiplication algorithms, skew-field center/centralizer/conjugacy classes,
+  `ratio2` / `ratio3` definitions, and `CombinatorialDyckPolygon P L`.
 - `Papers/arxiv_2208_12745/RatioTwoPoints.lean`: Section 3.1 2-point ratio theory over
-  `[DivisionRing K]`, including statement repairs and characteristic `2` vs `≠ 2` cases.
+  `[DivisionRing K]`, including nonzero-denominator guards, statement repairs, and characteristic
+  `2` vs `≠ 2` cases.
 - `Papers/arxiv_2208_12745/RatioThreePoints.lean`: Section 3.2 3-point ratio theory over
-  `[DivisionRing K]`, including Lüneburg equation, inverse formula, midpoint equation, and `R₃`.
+  `[DivisionRing K]`, including nonzero-denominator guards, Lüneburg equation, inverse formula,
+  midpoint equation, and `R₃`.
 - `Papers/arxiv_2208_12745/DesarguesPlaneRatios.lean`: Transfer of Sections 2.2–2.3 and 3.1–3.2
-  to combinatorial Desarguesian affine planes `AffinePlane.LinePoint (lineOf L hOI)` plus
-  non-vacuity across quaternion, real, and characteristic-`2` planes.
-- `Papers/arxiv_2208_12745/DyckPolygonRefutation.lean`: Section 4 sound constructions,
-  vertex-graph reachability, standard Lean axioms refutations, and standing-hypothesis non-vacuity.
-- `## Formalization Notes`: Detailed statement discrepancies, repairs, and refutations.
+  to combinatorial Desarguesian affine planes `AffinePlane.LinePoint (lineOf L hOI)` (including
+  invariance laws on `ℓ^{OI}` and nonzero-denominator guards) plus non-vacuity across quaternion,
+  real, and characteristic-`2` planes.
+- `Papers/arxiv_2208_12745/DyckPolygonRefutation.lean`: Section 4 sound constructions
+  (`DyckPolygon R`, `DyckPolygon.toCombinatorial`, `ex3Triangles`), vertex-graph reachability,
+  standard Lean axioms refutations, and standing-hypothesis non-vacuity.
 
 ## Verification
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe axioms --module Papers.arxiv_2208_12745
+lake exe runLinter --no-build Papers.arxiv_2208_12745.Defs Papers.arxiv_2208_12745.RatioTwoPoints Papers.arxiv_2208_12745.RatioThreePoints Papers.arxiv_2208_12745.DesarguesPlaneRatios Papers.arxiv_2208_12745.DyckPolygonRefutation
+lake exe axioms --module Papers.arxiv_2208_12745.Defs --module Papers.arxiv_2208_12745.RatioTwoPoints --module Papers.arxiv_2208_12745.RatioThreePoints --module Papers.arxiv_2208_12745.DesarguesPlaneRatios --module Papers.arxiv_2208_12745.DyckPolygonRefutation
 ```

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nizar El Idrissi and Samir Kabbaj,
    "Functions with a maximal number of finite invariant or internally-1-quasi-invariant sets or
-   supersets", arXiv:2210.11412, https://arxiv.org/abs/2210.11412 (2023). Original paper
+   supersets", arXiv:2210.11412v2, https://arxiv.org/abs/2210.11412 (2023). Original paper
    copyright (c) 2023 Nizar El Idrissi and Samir Kabbaj, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -64,13 +64,13 @@ standard Lean axioms.
 
 Corresponds to `article.tex`, Section 5.2 (lines 524–607):
 
-- `\label{Eq1}` (lines 545–555): `nonFixed_descend_of_lt`.
-- `\label{Eq2}` (lines 550–557): `nonFixed_descend_of_gt_next`.
-- `\label{propBetaInt}` (lines 530–590): `IsNatIntervalQuasiInvariantCase1`,
+- Equation (3) (`article.tex:545–555`): `nonFixed_descend_of_lt`.
+- Equation (4) (`article.tex:550–557`): `nonFixed_descend_of_gt_next`.
+- Proposition 5.2 (`article.tex:530–590`): `IsNatIntervalQuasiInvariantCase1`,
   `IsNatIntervalQuasiInvariantCase2`, `IsNatIntervalQuasiInvariantCase3`, the uniqueness and
   disjointness lemmas, `forall_intOneQuasiInvariant_natInterval_iff`, and
   `prop5_2_case3_sufficiency_counterexample`.
-- Unlabelled Corollary (lines 594–607): `forall_strict_intOneQuasiInvariant_natInterval_iff` and
+- Corollary 5.1 (`article.tex:594–607`): `forall_strict_intOneQuasiInvariant_natInterval_iff` and
   `not_forall_strict_intOneQuasiInvariant_of_corollary_case2`.
 -/
 

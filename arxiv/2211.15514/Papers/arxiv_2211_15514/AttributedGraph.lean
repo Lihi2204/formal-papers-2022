@@ -52,9 +52,9 @@ deletion sensitivity) of Aditi Basu Bal, Xiaoyang Guo, Tom Needham, and Anuj Sri
   `srvf_comp_eq_srvfAction`, $L^2$-isometry `integral_norm_srvfAction_sub_sq` and
   `srvfL2Dist_srvfAction`, elastic pseudometric `srvfDist` (`srvfDist_nonneg`, `srvfDist_self`,
   `srvfDist_comm`, `srvfDist_triangle`, `srvfDist_srvf_zero_eq_sqrt_arcLength`), continuous SRVF
-  carrier `ContinuousSRVF`, elastic shape metric quotient `ContinuousSRVFShape`
-  (`toContinuousSRVFShape_srvfAction`, `PlanarCurveEdge.dist_toContinuousSRVFShape_zero`), and
-  null-curve deletion sensitivity `dist_adjacencyFun_singleEdge_delete` and
+  submodel `ContinuousSRVF` / `ContinuousSRVFShape` (extended to all of
+  $L^2([0, 1], \mathbb{R}^2) // \Gamma$ by `SRVF` / `SRVFShape` in `Papers.arxiv_2211_15514.SRVF`),
+  and null-curve deletion sensitivity `dist_adjacencyFun_singleEdge_delete` and
   `dist_adjacencyFun_singleEdge_delete_planarCurveEdge`.
 -/
 
@@ -119,10 +119,14 @@ graphs over a finite node set `V` is also a geodesic metric space. -/
 theorem isGeodesicSpace_adjacencyFun {V X : Type*} [Fintype V] [PseudoMetricSpace X]
     [TauCeti.IsGeodesicSpace X] : TauCeti.IsGeodesicSpace (AdjacencyFun V X) where
   exists_isGeodesicSegment A₀ A₁ := by
-    choose γ hγ using fun p : V × V ↦
-      TauCeti.IsGeodesicSpace.exists_isGeodesicSegment
+    have hseg :
+        ∀ p : V × V, ∃ γ : ℝ → X,
+          TauCeti.IsGeodesicSegment γ (ofAdjacencyFun A₀ p) (ofAdjacencyFun A₁ p) :=
+      fun p ↦ TauCeti.IsGeodesicSpace.exists_isGeodesicSegment
         (ofAdjacencyFun A₀ p) (ofAdjacencyFun A₁ p)
-    exact ⟨fun u ↦ toAdjacencyFun (fun p ↦ γ p u), isGeodesicSegment_adjacencyFun hγ⟩
+    choose γ hγ using hseg
+    refine ⟨fun u ↦ toAdjacencyFun (fun p ↦ γ p u), ?_⟩
+    exact isGeodesicSegment_adjacencyFun hγ
 
 /-- Scoped geodesic space instance on `AdjacencyFun V X`, avoiding an orphan global instance on
 `PiLp`. -/
@@ -322,7 +326,8 @@ theorem graphMatchCost_refl {V X Y : Type*} [Fintype V] [PseudoMetricSpace X]
     (lam : ℝ) (D : Y → Y → ℝ) (hD : ∀ y : Y, D y y = 0)
     (G : NodeAttributedGraph V X Y) :
     graphMatchCost lam D G G (Equiv.refl V) = 0 := by
-  simp [graphMatchCost_def, hD]
+  have hnode : ∀ i : V, D (G.nodeFeat i) (G.nodeFeat i) = 0 := fun i ↦ hD (G.nodeFeat i)
+  simp [graphMatchCost_def, hnode]
 
 theorem graphMatchCost_symm {V₀ V₁ X Y : Type*} [Fintype V₀] [Fintype V₁]
     [PseudoMetricSpace X] (lam : ℝ) (D : Y → Y → ℝ) (hDsym : ∀ y₁ y₂ : Y, D y₁ y₂ = D y₂ y₁)
@@ -654,7 +659,7 @@ theorem UnitIntervalDiffeo.id_toFun : UnitIntervalDiffeo.id.toFun = _root_.id :=
 theorem UnitIntervalDiffeo.id_invFun : UnitIntervalDiffeo.id.invFun = _root_.id := by
   rfl
 
-instance : Nonempty UnitIntervalDiffeo :=
+instance instNonemptyUnitIntervalDiffeo : Nonempty UnitIntervalDiffeo :=
   ⟨UnitIntervalDiffeo.id⟩
 
 /-- The inverse diffeomorphism `γ⁻¹ ∈ Γ`. -/
@@ -1153,7 +1158,8 @@ theorem ContinuousSRVF.zero_toFun : ContinuousSRVF.zero.toFun = 0 := by
   rfl
 
 /-- Canonical elastic SRV pseudometric space structure on `ContinuousSRVF`. -/
-noncomputable instance : PseudoMetricSpace ContinuousSRVF where
+noncomputable instance instPseudoMetricSpaceContinuousSRVF :
+    PseudoMetricSpace ContinuousSRVF where
   dist q₁ q₂ := srvfDist q₁.toFun q₂.toFun
   dist_self q := srvfDist_self q.toFun
   dist_comm q₁ q₂ := srvfDist_comm q₁.continuousOn q₂.continuousOn
@@ -1176,22 +1182,20 @@ noncomputable def PlanarCurveEdge.toContinuousSRVF (C : PlanarCurveEdge) : Conti
 
 @[simp]
 theorem PlanarCurveEdge.toContinuousSRVF_toFun (C : PlanarCurveEdge) :
-    C.toContinuousSRVF.toFun = InnerProductGeometry.srvCurve C.curve := by
-  rfl
+    C.toContinuousSRVF.toFun = InnerProductGeometry.srvCurve C.curve := by rfl
 
 /-- Distance in `ContinuousSRVF` from a curve edge to the null curve equals `√C.arcLength`. -/
 theorem PlanarCurveEdge.dist_toContinuousSRVF_zero (C : PlanarCurveEdge) :
     dist C.toContinuousSRVF ContinuousSRVF.zero = Real.sqrt C.arcLength :=
   srvfDist_srvf_zero_eq_sqrt_arcLength C
 
-/-- The elastic shape space `S = L²([0, 1], ℝ²) // Γ` (restricted to continuous SRVFs), realized
-as the canonical Mathlib `MetricSpace` separation quotient of `ContinuousSRVF` modulo zero
-elastic SRV pseudodistance `d_SRV`. -/
+/-- The continuous-SRVF submodel of the elastic shape space, realized as the canonical Mathlib
+`MetricSpace` separation quotient of `ContinuousSRVF` modulo zero elastic SRV pseudodistance
+`d_SRV`. -/
 abbrev ContinuousSRVFShape : Type :=
   SeparationQuotient ContinuousSRVF
 
-/-- Quotient projection `q ↦ [q]` from `ContinuousSRVF` to the elastic shape metric space
-`ContinuousSRVFShape`. -/
+/-- Quotient projection `q ↦ [q]` from `ContinuousSRVF` to `ContinuousSRVFShape`. -/
 noncomputable def toContinuousSRVFShape (q : ContinuousSRVF) : ContinuousSRVFShape :=
   SeparationQuotient.mk q
 
@@ -1219,11 +1223,10 @@ noncomputable def PlanarCurveEdge.toContinuousSRVFShape (C : PlanarCurveEdge) :
 
 theorem PlanarCurveEdge.toContinuousSRVFShape_def (C : PlanarCurveEdge) :
     C.toContinuousSRVFShape =
-      Papers.arxiv_2211_15514.toContinuousSRVFShape C.toContinuousSRVF := by
-  rfl
+      Papers.arxiv_2211_15514.toContinuousSRVFShape C.toContinuousSRVF := by rfl
 
-/-- Reparameterization invariance in the elastic shape metric space `ContinuousSRVFShape`:
-acting by any `γ ∈ Γ` preserves the shape equivalence class `[q]`. -/
+/-- Reparameterization invariance in `ContinuousSRVFShape`: acting by any `γ ∈ Γ` preserves the
+shape equivalence class `[q]`. -/
 @[simp]
 theorem toContinuousSRVFShape_srvfAction (q : ContinuousSRVF) (γ : UnitIntervalDiffeo) :
     toContinuousSRVFShape ⟨srvfAction q.toFun γ.toFun, continuousOn_srvfAction q.continuousOn γ⟩ =
@@ -1231,8 +1234,8 @@ theorem toContinuousSRVFShape_srvfAction (q : ContinuousSRVF) (γ : UnitInterval
   rw [← dist_eq_zero, dist_toContinuousSRVFShape, ContinuousSRVF.dist_eq,
     srvfDist_srvfAction_left q.continuousOn q.continuousOn γ, srvfDist_self]
 
-/-- Distance in the elastic shape metric space `ContinuousSRVFShape` from a smooth immersed
-curve edge to the null curve shape `[0]` equals `√C.arcLength`. -/
+/-- Distance in `ContinuousSRVFShape` from a smooth immersed curve edge to the null curve shape
+`[0]` equals `√C.arcLength`. -/
 theorem PlanarCurveEdge.dist_toContinuousSRVFShape_zero (C : PlanarCurveEdge) :
     dist C.toContinuousSRVFShape ContinuousSRVFShape.zero = Real.sqrt C.arcLength := by
   rw [PlanarCurveEdge.toContinuousSRVFShape_def, ContinuousSRVFShape.zero_def,

@@ -19,9 +19,9 @@ import Papers.arxiv_2208_06689.HCConstructionInv
 /-!
 # Limit Forest, Diagonalization, and Necessity of Fullness for `HCOMP`
 
-This module assembles the forest-repaired `HCOMP` diagonalization construction from Felix
-Weilacher, *Computable vs Descriptive Combinatorics of Local Problems on Trees* (`arXiv:2208.06689`,
-`prop:hcconstruction`):
+This module assembles the `HCOMP` diagonalization forest construction from Felix Weilacher,
+*Computable vs Descriptive Combinatorics of Local Problems on Trees* (`arXiv:2208.06689`,
+Proposition 10 and Claim 11, `main.tex:173-262`):
 
 - constructs the disjoint union `hcLimitGraph` of the per-slice limit forests via Cantor pairing,
 - proves computability, true `Δ`-regularity, and acyclicity of `hcLimitGraph`,
@@ -543,9 +543,9 @@ private lemma exists_frozen_stage {Δ : ℕ} (hΔ : 2 ≤ Δ) (L : FinLCL Δ) (W
   | @step k hk ih =>
     rw [sliceState_paths_succ_of_not_interesting L W (hfalse k hk), ih]
 
-/-- Proposition `prop:hcconstruction` (forest-repaired): if an LCL `P` on `Δ`-regular graphs
-(`Δ ≥ 2`) is not full, then there exists a computable, truly `Δ`-regular, acyclic graph `G`
-admitting no computable `P`-coloring. -/
+/-- Proposition 10 and Claim 11 (`main.tex:173-175`, `243-245`): if an LCL `P` on `Δ`-regular
+graphs (`Δ ≥ 2`) is not full, then there exists a computable, truly `Δ`-regular, acyclic graph `G`
+(a forest) admitting no computable `P`-coloring. -/
 theorem exists_computable_trulyRegular_acyclic_no_coloring_of_not_isFull
     {Δ : ℕ} (hΔ : 2 ≤ Δ) {Λ : Type*} [Finite Λ] {P : LCL Δ Λ}
     (h : ¬ IsFull hΔ P) :

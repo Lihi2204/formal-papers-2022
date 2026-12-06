@@ -298,12 +298,13 @@ def encodeCodeword {F : Type*} {N M n : ℕ} (g : DisjointMBMEncoder F N M)
 
 theorem encodeCodeword_def {F : Type*} {N M n : ℕ} (g : DisjointMBMEncoder F N M)
     (h : Fin M → EuclideanSpace ℝ (Fin n)) (u : Fin N → F) :
-    encodeCodeword g h u = fun i ↦ h (g.map i (u i)) := by unfold encodeCodeword; rfl
+    encodeCodeword g h u = fun i ↦ h (g.map i (u i)) := by
+  let _ := g.map; unfold encodeCodeword; rfl
 
 @[simp]
 theorem encodeCodeword_apply {F : Type*} {N M n : ℕ} (g : DisjointMBMEncoder F N M)
     (h : Fin M → EuclideanSpace ℝ (Fin n)) (u : Fin N → F) (i : Fin N) :
-    encodeCodeword g h u i = h (g.map i (u i)) := by rw [encodeCodeword_def]
+    encodeCodeword g h u i = h (g.map i (u i)) := by rw [encodeCodeword_def g]
 
 /-- Coordinate difference support `I = {i | u_i ≠ u'_i}` of two codewords `u, u' : Fin N → F`. -/
 def diffSupport {F : Type*} {N : ℕ} [DecidableEq F] (u u' : Fin N → F) : Finset (Fin N) :=
@@ -329,8 +330,9 @@ theorem sum_norm_sq_encodeCodeword_sub_eq {F : Type*} [DecidableEq F] {N M n : �
     ∑ i : Fin N, ‖encodeCodeword g h u i - encodeCodeword g h u' i‖ ^ 2 =
       ∑ i ∈ diffSupport u u', ‖h (g.map i (u i)) - h (g.map i (u' i))‖ ^ 2 := by
   rw [diffSupport_def, Finset.sum_filter]; refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [encodeCodeword_apply g h u i, encodeCodeword_apply g h u' i]
   split_ifs with hi
-  · simp
+  · rfl
   · push Not at hi; simp [hi]
 
 /-- Under a disjoint-subset encoder `g`, the `2 |I|` constellation indices `g_i(u_i)` and
@@ -599,7 +601,9 @@ private lemma ae_mbmEnsemble_injective {M n : ℕ} (hn : 1 ≤ n) {snr : ℝ≥0
   exact hall.mono fun h hh m₁ m₂ hEq ↦ by_contra fun hne ↦
     hh m₁ m₂ hne (congrFun (congrArg WithLp.ofLp hEq) d₀)
 
-private lemma blockAWGN_pairwiseError_prob {N n : ℕ}
+/-- Exact conditional AWGN pairwise error probability between distinct block vectors
+`x₀ ≠ x₁ : Fin N → EuclideanSpace ℝ (Fin n)`. -/
+theorem blockAWGN_pairwiseError_prob {N n : ℕ}
     {x₀ x₁ : Fin N → EuclideanSpace ℝ (Fin n)} (hne : x₀ ≠ x₁) :
     (Measure.pi fun _ : Fin N ↦ awgnMeasure n).real
       {z : Fin N → Fin n → ℝ |
@@ -707,7 +711,7 @@ theorem codedEnsembleMLWordError_def {F : Type*} [Semiring F] {N M : ℕ}
                 encodeCodeword g (fun m ↦ WithLp.toLp 2 (h m)) u' i‖ ^ 2 ≤
               ∑ i : Fin N, ‖WithLp.toLp 2 (z i)‖ ^ 2}
         ∂mbmEnsembleMeasure M n snr := by
-  unfold codedEnsembleMLWordError; rfl
+  let _ := g.map; unfold codedEnsembleMLWordError; rfl
 
 /-- Ensemble ML codeword decoding error probability bound (equation `(286)`): for any linear
 code `Δ ≠ ⊥` over a finite field `F`, any disjoint-subset MBM encoder `g`, and any transmitted

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ademir Hujdurović, Đorđe Mitrović, "Some
-   conditions implying stability of graphs", arXiv:2210.15249, https://arxiv.org/abs/2210.15249,
+   conditions implying stability of graphs", arXiv:2210.15249v1, https://arxiv.org/abs/2210.15249,
    DOI: https://doi.org/10.1002/jgt.23018. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.Data.Set.Card
 
 This module formalizes under standard Lean axioms the unstable graph construction $X(A, B)$ and
 its structural and stability properties from Section 5 of Hujdurović and Mitrović, *Some conditions
-implying stability of graphs* (`arXiv:2210.15249`).
+implying stability of graphs* (`arXiv:2210.15249v1`).
 
 Given any simple graph $X$ on a vertex type $V$ and subsets $A, B \subseteq V$, the graph $X(A, B)$
 (`Papers.arxiv_2210_15249.constructionGraph`) is formed on $V \oplus \{a_1, a_2, b_1, b_2\}$ by
@@ -70,15 +70,16 @@ and $7$-vertex witnesses realized by $X(A, B)$.
 ## Source correspondence
 
 * `StabilityConditions2.tex`:
-  * `\label{constructionX(A,B)}`: `AuxVertex`, `constructionGraph`, `constructionGraph_def`,
+  * Construction 5.1 (lines 487–494): `AuxVertex`, `constructionGraph`, `constructionGraph_def`,
     `constructionBaseEmbedding`, `card_constructionVertex`.
-  * `\label{WX}`: `constructionUnexpectedAut`, `orderOf_constructionUnexpectedAut`,
+  * Proposition 5.2 (lines 503–512): `constructionUnexpectedAut`,
+    `orderOf_constructionUnexpectedAut`,
     `notMem_canonicalDoubleCoverAut_constructionUnexpectedAut`, `not_isStable_constructionGraph`,
     `isTwinFree_constructionGraph_iff`, `isGraphNontriviallyUnstable_constructionGraph`.
   * Induced-subgraph embedding into order $n + 4$ (lines 220 & 485):
     `isGraphNontriviallyUnstable_constructionGraph_univ_empty`,
     `exists_induced_nontriviallyUnstable_add_four`.
-  * `\label{tab:number of graphs}` (orders $n = 3, 4, 5, 7$):
+  * Table 1 (lines 516–532, orders $n = 3, 4, 5, 7$):
     `not_isGraphNontriviallyUnstable_of_card_le_four`,
     `five_le_card_of_isGraphNontriviallyUnstable`, `isGraphNontriviallyUnstable_bowtie`,
     `isGraphNontriviallyUnstable_completeGraph_fin_three_singleton`.
@@ -88,7 +89,7 @@ and $7$-vertex witnesses realized by $X(A, B)$.
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -218,7 +219,7 @@ def constructionBaseEmbedding (X : SimpleGraph V) (A B : Set V) :
 
 @[simp, grind =]
 theorem constructionBaseEmbedding_apply (X : SimpleGraph V) (A B : Set V) (x : V) :
-    constructionBaseEmbedding X A B x = .inl x := rfl
+    constructionBaseEmbedding X A B x = .inl x := by rfl
 
 end ConstructionDef
 
@@ -240,19 +241,19 @@ variable {V : Type u}
 
 @[simp, grind =]
 theorem constructionLeftSwap_inl (x : V) :
-    constructionLeftSwap V (.inl x) = .inl x := rfl
+    constructionLeftSwap V (.inl x) = .inl x := by rfl
 
 @[simp, grind =]
 theorem constructionLeftSwap_inr (u : AuxVertex) :
-    constructionLeftSwap V (.inr u) = .inr (Equiv.swap .a1 .a2 u) := rfl
+    constructionLeftSwap V (.inr u) = .inr (Equiv.swap .a1 .a2 u) := by rfl
 
 @[simp, grind =]
 theorem constructionRightSwap_inl (x : V) :
-    constructionRightSwap V (.inl x) = .inl x := rfl
+    constructionRightSwap V (.inl x) = .inl x := by rfl
 
 @[simp, grind =]
 theorem constructionRightSwap_inr (u : AuxVertex) :
-    constructionRightSwap V (.inr u) = .inr (Equiv.swap .b1 .b2 u) := rfl
+    constructionRightSwap V (.inr u) = .inr (Equiv.swap .b1 .b2 u) := by rfl
 
 /-- The swaps `constructionLeftSwap V` and `constructionRightSwap V` are distinct permutations. -/
 theorem constructionLeftSwap_ne_rightSwap :
@@ -287,11 +288,11 @@ def constructionUnexpectedAut (X : SimpleGraph V) (A B : Set V) :
 
 @[simp, grind =]
 theorem constructionUnexpectedAut_inl (X : SimpleGraph V) (A B : Set V) (z : V ⊕ AuxVertex) :
-    constructionUnexpectedAut X A B (.inl z) = .inl (constructionLeftSwap V z) := rfl
+    constructionUnexpectedAut X A B (.inl z) = .inl (constructionLeftSwap V z) := by rfl
 
 @[simp, grind =]
 theorem constructionUnexpectedAut_inr (X : SimpleGraph V) (A B : Set V) (z : V ⊕ AuxVertex) :
-    constructionUnexpectedAut X A B (.inr z) = .inr (constructionRightSwap V z) := rfl
+    constructionUnexpectedAut X A B (.inr z) = .inr (constructionRightSwap V z) := by rfl
 
 @[simp]
 theorem constructionUnexpectedAut_mul_self (X : SimpleGraph V) (A B : Set V) :

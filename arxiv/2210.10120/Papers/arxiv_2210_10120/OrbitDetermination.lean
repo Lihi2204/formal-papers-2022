@@ -11,8 +11,18 @@ module
 -/
 
 public import Papers.arxiv_2210_10120.OrbitalPlane
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
+import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.FDeriv.Basic
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
 /-!
 # Heading-Only Iterative IOD Scheme (`arXiv:2210.10120`, Section 3.2.2)
@@ -44,15 +54,22 @@ Christian, *"Initial Orbit Determination from Only Heading Measurements"* (`arXi
      (`main.tex:383–384`) and proof that it recovers $\Delta t_{ij} = t_j - t_i > 0$ whenever
      $0 < \Delta t_{ij} < P = 2\pi / n$.
 
-3. **First-order Taylor linearization, $\binom{4}{2}$ and $\binom{m}{2}$ Jacobian residual systems,
-   Levenberg–Marquardt uniqueness, and exact zero-noise recovery (Equations 37–42b)**:
-   - `tofLinearApprox`, `tofTaylorRemainder_isLittleO`: first-order Taylor expansion of
-     $\Delta t_{ij}$ about $\mathbf{x}^{(m)}$ (Equations 37–38).
+3. **Taylor linearization ($C^2$ smoothness and $\mathcal{O}(\|\delta\mathbf{x}\|^2)$ remainder),
+   $\binom{4}{2}$ and $\binom{m}{2}$ Jacobian residual systems, Levenberg–Marquardt existence and
+   uniqueness, and exact zero-noise recovery (Equations 37–42b)**:
+   - `tofLinearApprox`, `tofTaylorRemainder_isLittleO`, `tofTaylorRemainder_isBigO`,
+     `contDiffAt_eccAnomalyNumeric`, `contDiffAt_predictedMeanAnomaly`,
+     `contDiffAt_predictedTimeOfFlight`, `predictedTimeOfFlight_taylorRemainder_isBigO`:
+     $C^\infty$/$C^2$ smoothness of `predictedTimeOfFlight` on the regular elliptic domain and
+     first-order Taylor expansion of $\Delta t_{ij}$ about $\mathbf{x}^{(m)}$ with
+     $\mathcal{O}(\|\delta\mathbf{x}\|^2)$ remainder (Equations 37–38).
    - `fourObsPairs`, `tofResidualVec6`, `tofJacobianMatrix6`, `IsLevenbergMarquardtStep`,
-     `isLevenbergMarquardtStep_unique`, `OrderedPair`, `tofResidualVec`, `tofJacobianMatrix`,
-     `IsLevenbergMarquardtStepGen`, `hodographIterateUpdate`: the $\binom{4}{2} = 6$-pair and
-     general $\binom{m}{2}$-pair residual systems (Equation 39, `main.tex:394–411`), uniqueness of
-     the damped Levenberg–Marquardt step for $\lambda > 0$, and iterate update
+     `isLevenbergMarquardtStep_unique`, `existsUnique_isLevenbergMarquardtStep`, `OrderedPair`,
+     `tofResidualVec`, `tofJacobianMatrix`, `IsLevenbergMarquardtStepGen`,
+     `isLevenbergMarquardtStepGen_unique`, `existsUnique_isLevenbergMarquardtStepGen`,
+     `hodographIterateUpdate`: the $\binom{4}{2} = 6$-pair and general $\binom{m}{2}$-pair residual
+     systems (Equation 39, `main.tex:394–411`), existence and uniqueness of the damped
+     Levenberg–Marquardt step for $\lambda > 0$, and iterate update
      $\mathbf{x}^{(m+1)} = \mathbf{x}^{(m)} + \delta\mathbf{x}^{(m)}$ (Equation 40).
    - `recoveredHodographRadius`, `recoveredHodographCenter`, `recoveredPerifocalQ`,
      `recoveredPerifocalP`, `recoveredPerifocal_isRightHandedFrame3`,
@@ -478,11 +495,10 @@ $$\Delta t_{ij}^{(m)} + \frac{\partial f_{ij}}{\partial\mathbf{x}}(\mathbf{x}^{(
 noncomputable def tofLinearApprox (fᵢⱼ : Vec3 → ℝ) (xₘ δx : Vec3) : ℝ :=
   fᵢⱼ xₘ + fderiv ℝ fᵢⱼ xₘ δx
 
-/-- **Equations (37)–(38)** (`main.tex:386–393`): for any time-of-flight function $f_{ij}$
-differentiable at $\mathbf{x}^{(m)}$, the Taylor remainder
-$f_{ij}(\mathbf{x}^{(m)} + \delta\mathbf{x}) - (f_{ij}(\mathbf{x}^{(m)}) +
-Df_{ij}(\mathbf{x}^{(m)})\,\delta\mathbf{x})$ is $o(\|\delta\mathbf{x}\|)$ as
-$\delta\mathbf{x} \to 0$. -/
+/-- First-order Fréchet remainder corollary for any function differentiable at $\mathbf{x}^{(m)}$
+(see `tofTaylorRemainder_isBigO` and `predictedTimeOfFlight_taylorRemainder_isBigO` for the
+$\mathcal{O}(\|\delta\mathbf{x}\|^2)$ remainder of Equation 37 on $C^2$ functions and on the
+concrete `predictedTimeOfFlight` map). -/
 theorem tofTaylorRemainder_isLittleO {fᵢⱼ : Vec3 → ℝ} {xₘ : Vec3}
     (hf : DifferentiableAt ℝ fᵢⱼ xₘ) :
     (fun δx : Vec3 ↦ fᵢⱼ (xₘ + δx) - tofLinearApprox fᵢⱼ xₘ δx) =o[nhds 0]
@@ -497,6 +513,317 @@ theorem tofTaylorRemainder_isLittleO {fᵢⱼ : Vec3 → ℝ} {xₘ : Vec3}
     simp [tofLinearApprox, sub_add_eq_sub_sub]
   · ext δx
     simp
+
+/-- Helper: `Real.arctan2` is $C^\infty$ at every $(y, x)$ off the non-positive real axis
+$\{(y, x) \mid y = 0 \wedge x \le 0\}$ (i.e., whenever $x > 0$ or $y \neq 0$). -/
+private lemma contDiffAt_arctan2 {y x : ℝ} {n : WithTop ℕ∞} (h : 0 < x ∨ y ≠ 0) :
+    ContDiffAt ℝ n (fun p : ℝ × ℝ ↦ Real.arctan2 p.1 p.2) (y, x) := by
+  let φ : ℝ × ℝ → ℂ := fun p ↦ (p.2 : ℂ) + (p.1 : ℂ) * Complex.I
+  have hφ_cont : Continuous φ :=
+    (Complex.continuous_ofReal.comp continuous_snd).add
+      ((Complex.continuous_ofReal.comp continuous_fst).mul continuous_const)
+  have hr2_pos : 0 < x ^ 2 + y ^ 2 := by
+    rcases h with hx | hy
+    · positivity
+    · exact add_pos_of_nonneg_of_pos (sq_nonneg x) (sq_pos_iff.mpr hy)
+  have hsqrt_cd : ContDiffAt ℝ n (fun p : ℝ × ℝ ↦ Real.sqrt (p.2 ^ 2 + p.1 ^ 2)) (y, x) := by
+    refine (contDiffAt_sqrt hr2_pos.ne').comp (y, x) ?_
+    exact ((contDiffAt_snd.pow 2).add (contDiffAt_fst.pow 2))
+  have hnorm_eq : ∀ p : ℝ × ℝ, ‖φ p‖ = Real.sqrt (p.2 ^ 2 + p.1 ^ 2) := fun p ↦ by
+    rw [Complex.norm_def, Complex.normSq_add_mul_I]
+  have hsqrt_ne : Real.sqrt (x ^ 2 + y ^ 2) ≠ 0 := Real.sqrt_ne_zero'.mpr hr2_pos
+  rcases h with hx | hy
+  · have harg_ev := Complex.arg_eq_nhds_of_re_pos (x := φ (y, x)) (by simpa [φ] using hx)
+    have hev : (fun p : ℝ × ℝ ↦ Real.arctan2 p.1 p.2) =ᶠ[nhds (y, x)]
+        fun p : ℝ × ℝ ↦ Real.arcsin (p.1 / Real.sqrt (p.2 ^ 2 + p.1 ^ 2)) := by
+      filter_upwards [hφ_cont.continuousAt.tendsto.eventually harg_ev] with p hp
+      rw [Real.arctan2_def]
+      simpa [φ, hnorm_eq] using hp
+    have hrat_sq : (y / Real.sqrt (x ^ 2 + y ^ 2)) ^ 2 < 1 := by
+      rw [div_pow, Real.sq_sqrt hr2_pos.le, div_lt_one hr2_pos]
+      linarith [sq_pos_iff.mpr hx.ne']
+    have hrat_ne1 : y / Real.sqrt (x ^ 2 + y ^ 2) ≠ 1 := by
+      intro heq
+      rw [heq, one_pow] at hrat_sq
+      exact lt_irrefl 1 hrat_sq
+    have hrat_ne_neg1 : y / Real.sqrt (x ^ 2 + y ^ 2) ≠ -1 := by
+      intro heq
+      rw [heq, neg_one_sq] at hrat_sq
+      exact lt_irrefl 1 hrat_sq
+    refine ContDiffAt.congr_of_eventuallyEq ?_ hev
+    exact ContDiffAt.comp (g := Real.arcsin) (y, x)
+      (Real.contDiffAt_arcsin hrat_ne_neg1 hrat_ne1) (contDiffAt_fst.div hsqrt_cd hsqrt_ne)
+  · have hrat_sq : (x / Real.sqrt (x ^ 2 + y ^ 2)) ^ 2 < 1 := by
+      rw [div_pow, Real.sq_sqrt hr2_pos.le, div_lt_one hr2_pos]
+      linarith [sq_pos_iff.mpr hy]
+    have hrat_ne1 : x / Real.sqrt (x ^ 2 + y ^ 2) ≠ 1 := by
+      intro heq
+      rw [heq, one_pow] at hrat_sq
+      exact lt_irrefl 1 hrat_sq
+    have hrat_ne_neg1 : x / Real.sqrt (x ^ 2 + y ^ 2) ≠ -1 := by
+      intro heq
+      rw [heq, neg_one_sq] at hrat_sq
+      exact lt_irrefl 1 hrat_sq
+    rcases lt_or_gt_of_ne hy with hy_neg | hy_pos
+    · have harg_ev := Complex.arg_eq_nhds_of_im_neg (z := φ (y, x)) (by simpa [φ] using hy_neg)
+      have hev : (fun p : ℝ × ℝ ↦ Real.arctan2 p.1 p.2) =ᶠ[nhds (y, x)]
+          fun p : ℝ × ℝ ↦ -Real.arccos (p.2 / Real.sqrt (p.2 ^ 2 + p.1 ^ 2)) := by
+        filter_upwards [hφ_cont.continuousAt.tendsto.eventually harg_ev] with p hp
+        rw [Real.arctan2_def]
+        simpa [φ, hnorm_eq] using hp
+      refine ContDiffAt.congr_of_eventuallyEq ?_ hev
+      exact (ContDiffAt.comp (g := Real.arccos) (y, x)
+        (Real.contDiffAt_arccos hrat_ne_neg1 hrat_ne1)
+        (contDiffAt_snd.div hsqrt_cd hsqrt_ne)).neg
+    · have harg_ev := Complex.arg_eq_nhds_of_im_pos (z := φ (y, x)) (by simpa [φ] using hy_pos)
+      have hev : (fun p : ℝ × ℝ ↦ Real.arctan2 p.1 p.2) =ᶠ[nhds (y, x)]
+          fun p : ℝ × ℝ ↦ Real.arccos (p.2 / Real.sqrt (p.2 ^ 2 + p.1 ^ 2)) := by
+        filter_upwards [hφ_cont.continuousAt.tendsto.eventually harg_ev] with p hp
+        rw [Real.arctan2_def]
+        simpa [φ, hnorm_eq] using hp
+      refine ContDiffAt.congr_of_eventuallyEq ?_ hev
+      exact ContDiffAt.comp (g := Real.arccos) (y, x)
+        (Real.contDiffAt_arccos hrat_ne_neg1 hrat_ne1) (contDiffAt_snd.div hsqrt_cd hsqrt_ne)
+
+/-- General $C^2$ first-order Taylor remainder bound: if $f$ is $C^2$ at $\mathbf{x}_m$, then
+$f(\mathbf{x}_m + \delta\mathbf{x}) - (f(\mathbf{x}_m) + Df(\mathbf{x}_m)\,\delta\mathbf{x}) =
+\mathcal{O}(\|\delta\mathbf{x}\|^2)$ as $\delta\mathbf{x} \to 0$. -/
+private lemma contDiffAt_two_taylor_isBigO {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {xₘ : E}
+    (hf : ContDiffAt ℝ 2 f xₘ) :
+    (fun δx : E ↦ f (xₘ + δx) - (f xₘ + fderiv ℝ f xₘ δx)) =O[nhds 0]
+      fun δx : E ↦ ‖δx‖ ^ 2 := by
+  have hf' : ContDiffAt ℝ 1 (fderiv ℝ f) xₘ := hf.fderiv_right (m := 1) (by norm_num)
+  rcases hf'.exists_lipschitzOnWith with ⟨K, t, ht_mem, hK⟩
+  have hcd_ev : ∀ᶠ y in nhds xₘ, ContDiffAt ℝ 2 f y := hf.eventually (by simp)
+  have hball_mem : t ∩ {y | ContDiffAt ℝ 2 f y} ∈ nhds xₘ := Filter.inter_mem ht_mem hcd_ev
+  rcases Metric.nhds_basis_ball.mem_iff.mp hball_mem with ⟨r, hr_pos, hr_sub⟩
+  refine Asymptotics.IsBigO.of_bound (K : ℝ) ?_
+  filter_upwards [Metric.ball_mem_nhds (0 : E) hr_pos] with δx hδx
+  have hδx_norm : ‖δx‖ < r := by simpa [Metric.mem_ball, dist_zero_right] using hδx
+  have hx_ball : xₘ ∈ Metric.ball xₘ r := Metric.mem_ball_self hr_pos
+  have hxd_ball : xₘ + δx ∈ Metric.ball xₘ r := by
+    simpa [Metric.mem_ball, dist_eq_norm] using hδx_norm
+  have hseg_sub : segment ℝ xₘ (xₘ + δx) ⊆ Metric.ball xₘ r :=
+    (convex_ball xₘ r).segment_subset hx_ball hxd_ball
+  have hdiff : ∀ y ∈ segment ℝ xₘ (xₘ + δx), DifferentiableAt ℝ f y := fun y hy ↦ by
+    have hy_cd : ContDiffAt ℝ 2 f y := (hr_sub (hseg_sub hy)).2
+    exact hy_cd.differentiableAt (by simp)
+  have hbound : ∀ y ∈ segment ℝ xₘ (xₘ + δx), ‖fderiv ℝ f y - fderiv ℝ f xₘ‖ ≤ K * ‖δx‖ := by
+    intro y hy
+    have hyt : y ∈ t := (hr_sub (hseg_sub hy)).1
+    have hxt : xₘ ∈ t := (hr_sub hx_ball).1
+    have hlip := hK.norm_sub_le hyt hxt
+    have hy_dist : ‖y - xₘ‖ ≤ ‖δx‖ := by
+      rcases hy with ⟨a, b, ha, hb, hab, rfl⟩
+      have hsub : a • xₘ + b • (xₘ + δx) - xₘ = b • δx := by
+        rw [smul_add, ← add_assoc, ← add_smul, hab, one_smul, add_sub_cancel_left]
+      rw [hsub, norm_smul, Real.norm_eq_abs, abs_of_nonneg hb]
+      have hb1 : b ≤ 1 := by linarith
+      exact mul_le_of_le_one_left (norm_nonneg δx) hb1
+    exact hlip.trans (mul_le_mul_of_nonneg_left hy_dist K.coe_nonneg)
+  have hmvt := (convex_segment xₘ (xₘ + δx)).norm_image_sub_le_of_norm_hasFDerivWithin_le'
+    (fun y hy ↦ (hdiff y hy).hasFDerivAt.hasFDerivWithinAt) hbound
+    (left_mem_segment ℝ xₘ (xₘ + δx)) (right_mem_segment ℝ xₘ (xₘ + δx))
+  have hmvt' : ‖f (xₘ + δx) - (f xₘ + fderiv ℝ f xₘ δx)‖ ≤ (K : ℝ) * ‖δx‖ * ‖δx‖ := by
+    simpa [sub_add_eq_sub_sub, add_sub_cancel_left] using hmvt
+  calc
+    ‖f (xₘ + δx) - (f xₘ + fderiv ℝ f xₘ δx)‖ ≤ (K : ℝ) * ‖δx‖ * ‖δx‖ := hmvt'
+    _ = (K : ℝ) * ‖‖δx‖ ^ 2‖ := by
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg ‖δx‖)]
+      ring
+
+/-- **Equations (37)–(38) for $C^2$ Time-of-Flight Functions** (`main.tex:386–393`): if $f_{ij}$ is
+$C^2$ at $\mathbf{x}^{(m)}$, then the first-order Taylor remainder
+$f_{ij}(\mathbf{x}^{(m)} + \delta\mathbf{x}) - (f_{ij}(\mathbf{x}^{(m)}) +
+Df_{ij}(\mathbf{x}^{(m)})\,\delta\mathbf{x})$ is $\mathcal{O}(\|\delta\mathbf{x}\|^2)$ as
+$\delta\mathbf{x} \to 0$. -/
+theorem tofTaylorRemainder_isBigO {fᵢⱼ : Vec3 → ℝ} {xₘ : Vec3}
+    (hf : ContDiffAt ℝ 2 fᵢⱼ xₘ) :
+    (fun δx : Vec3 ↦ fᵢⱼ (xₘ + δx) - tofLinearApprox fᵢⱼ xₘ δx) =O[nhds 0]
+      (fun δx : Vec3 ↦ ‖δx‖ ^ 2) := by
+  simpa [tofLinearApprox] using contDiffAt_two_taylor_isBigO hf
+
+private lemma contDiff_coord {n : WithTop ℕ∞} (i : Fin 3) :
+    ContDiff ℝ n (fun x : Vec3 ↦ x i) :=
+  (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff
+
+private lemma contDiff_paramCenterPrime {n : WithTop ℕ∞} :
+    ContDiff ℝ n paramCenterPrime := by
+  have hL : ContDiff ℝ n (fun x : Vec3 ↦ x 1 • (!₂[1, 0, 0] : Vec3) +
+      x 2 • (!₂[0, 1, 0] : Vec3)) :=
+    ((contDiff_coord 1).smul contDiff_const).add ((contDiff_coord 2).smul contDiff_const)
+  have heq : (fun x : Vec3 ↦ x 1 • (!₂[1, 0, 0] : Vec3) +
+      x 2 • (!₂[0, 1, 0] : Vec3)) = paramCenterPrime := by
+    ext x i
+    fin_cases i <;> simp [paramCenterPrime]
+  rwa [← heq]
+
+private lemma contDiffAt_regularizedRefDir {eMin : ℝ} {xₘ : Vec3} (hx₀ : 0 < xₘ 0)
+    (he_ne : ‖paramCenterPrime xₘ‖ / xₘ 0 ≠ eMin) {n : WithTop ℕ∞} :
+    ContDiffAt ℝ n (fun x ↦ regularizedRefDir eMin (x 0) (paramCenterPrime x)) xₘ := by
+  have hcont_c' : Continuous paramCenterPrime := contDiff_paramCenterPrime (n := 0) |>.continuous
+  have hcont_0 : Continuous (fun x : Vec3 ↦ x 0) :=
+    (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).continuous
+  have hcont_ratio : ContinuousAt (fun x : Vec3 ↦ ‖paramCenterPrime x‖ / x 0) xₘ :=
+    (continuous_norm.comp hcont_c').continuousAt.div hcont_0.continuousAt hx₀.ne'
+  rcases lt_or_gt_of_ne he_ne with hlt | hgt
+  · have hev : (fun x ↦ regularizedRefDir eMin (x 0) (paramCenterPrime x)) =ᶠ[nhds xₘ]
+        fun _ ↦ defaultRefDir := by
+      filter_upwards [hcont_ratio.eventually (Iio_mem_nhds hlt)] with x hx
+      exact regularizedRefDir_of_le (le_of_lt hx)
+    exact contDiffAt_const.congr_of_eventuallyEq hev
+  · have hev : (fun x ↦ regularizedRefDir eMin (x 0) (paramCenterPrime x)) =ᶠ[nhds xₘ]
+        paramCenterPrime := by
+      filter_upwards [hcont_ratio.eventually (Ioi_mem_nhds hgt)] with x hx
+      exact regularizedRefDir_of_gt hx
+    exact contDiff_paramCenterPrime.contDiffAt.congr_of_eventuallyEq hev
+
+/-- **$C^\infty$ Smoothness of Numeric Eccentric Anomaly** (`main.tex:352–362, 386–389`,
+Equations 33–34 and 37): on the regular elliptic domain ($x_1 = R > 0$,
+$\|\mathbf{c}'\|^2 < R^2$, $\mathbf{c}' \neq 0$, $\|\mathbf{c}'\| / R \neq e_{\min}$) and away
+from the $\mathrm{atan2}$ branch cut ($\mathbf{d}'^T\mathbf{s}' > 0$ or
+$\hat{\mathbf{w}}^T(\mathbf{d}' \times \mathbf{s}') \neq 0$), `eccAnomalyNumeric` is $C^\infty$
+(in particular $C^2$) in $\mathbf{x}$ at $\mathbf{x}_m$. -/
+theorem contDiffAt_eccAnomalyNumeric {eMin : ℝ} {w xₘ s' : Vec3} {n : WithTop ℕ∞}
+    (hx₀ : 0 < xₘ 0)
+    (hRc : ⟪paramCenterPrime xₘ, paramCenterPrime xₘ⟫_ℝ < xₘ 0 ^ 2)
+    (he_ne : ‖paramCenterPrime xₘ‖ / xₘ 0 ≠ eMin)
+    (hs : 0 < ⟪regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ), s'⟫_ℝ ∨
+      ⟪w, cross3 (regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ)) s'⟫_ℝ ≠ 0) :
+    ContDiffAt ℝ n (fun x ↦ eccAnomalyNumeric eMin w x s') xₘ := by
+  have hR_cd : ContDiffAt ℝ n (fun x : Vec3 ↦ x 0) xₘ := (contDiff_coord 0).contDiffAt
+  have hc'_cd : ContDiffAt ℝ n paramCenterPrime xₘ := contDiff_paramCenterPrime.contDiffAt
+  have hd'_cd : ContDiffAt ℝ n (fun x ↦ regularizedRefDir eMin (x 0) (paramCenterPrime x)) xₘ :=
+    contDiffAt_regularizedRefDir hx₀ he_ne
+  have hdiff_pos : 0 < xₘ 0 ^ 2 - ⟪paramCenterPrime xₘ, paramCenterPrime xₘ⟫_ℝ := sub_pos.mpr hRc
+  have hdiff_cd :
+      ContDiffAt ℝ n (fun x : Vec3 ↦ x 0 ^ 2 - ⟪paramCenterPrime x, paramCenterPrime x⟫_ℝ) xₘ :=
+    (hR_cd.pow 2).sub (hc'_cd.inner ℝ hc'_cd)
+  have hsqrt_cd : ContDiffAt ℝ n
+      (fun x : Vec3 ↦ Real.sqrt (x 0 ^ 2 - ⟪paramCenterPrime x, paramCenterPrime x⟫_ℝ)) xₘ :=
+    (contDiffAt_sqrt hdiff_pos.ne').comp xₘ hdiff_cd
+  have hcross_cd : ContDiffAt ℝ n
+      (fun x : Vec3 ↦ ⟪w, cross3 (regularizedRefDir eMin (x 0) (paramCenterPrime x)) s'⟫_ℝ) xₘ := by
+    let g : Vec3 → ℝ := fun d ↦
+      w 0 * (d 1 * s' 2 - d 2 * s' 1) +
+        w 1 * (d 2 * s' 0 - d 0 * s' 2) +
+        w 2 * (d 0 * s' 1 - d 1 * s' 0)
+    have hg_cd : ContDiff ℝ n g := by
+      have h0 : ContDiff ℝ n (fun d : Vec3 ↦ d 0) := contDiff_coord 0
+      have h1 : ContDiff ℝ n (fun d : Vec3 ↦ d 1) := contDiff_coord 1
+      have h2 : ContDiff ℝ n (fun d : Vec3 ↦ d 2) := contDiff_coord 2
+      exact ((contDiff_const.mul ((h1.mul contDiff_const).sub (h2.mul contDiff_const))).add
+        (contDiff_const.mul ((h2.mul contDiff_const).sub (h0.mul contDiff_const)))).add
+        (contDiff_const.mul ((h0.mul contDiff_const).sub (h1.mul contDiff_const)))
+    have heq : (fun x : Vec3 ↦
+        ⟪w, cross3 (regularizedRefDir eMin (x 0) (paramCenterPrime x)) s'⟫_ℝ) =
+        fun x ↦ g (regularizedRefDir eMin (x 0) (paramCenterPrime x)) := by
+      ext x
+      simp only [g, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three,
+        star_trivial, cross3_apply_zero, cross3_apply_one, cross3_apply_two]
+      ring
+    rw [heq]
+    exact hg_cd.contDiffAt.comp xₘ hd'_cd
+  have hy_cd : ContDiffAt ℝ n (fun x : Vec3 ↦
+      Real.sqrt (x 0 ^ 2 - ⟪paramCenterPrime x, paramCenterPrime x⟫_ℝ) *
+        ⟪w, cross3 (regularizedRefDir eMin (x 0) (paramCenterPrime x)) s'⟫_ℝ) xₘ :=
+    hsqrt_cd.mul hcross_cd
+  have hx_cd : ContDiffAt ℝ n (fun x : Vec3 ↦
+      x 0 * ⟪regularizedRefDir eMin (x 0) (paramCenterPrime x), s'⟫_ℝ) xₘ :=
+    hR_cd.mul (hd'_cd.inner ℝ contDiffAt_const)
+  have harg : 0 < xₘ 0 * ⟪regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ), s'⟫_ℝ ∨
+      Real.sqrt (xₘ 0 ^ 2 - ⟪paramCenterPrime xₘ, paramCenterPrime xₘ⟫_ℝ) *
+        ⟪w, cross3 (regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ)) s'⟫_ℝ ≠ 0 := by
+    rcases hs with hpos | hne
+    · exact Or.inl (mul_pos hx₀ hpos)
+    · exact Or.inr (mul_ne_zero (Real.sqrt_ne_zero'.mpr hdiff_pos) hne)
+  exact (contDiffAt_arctan2 harg).comp xₘ (hy_cd.prodMk hx_cd)
+
+/-- **$C^\infty$ Smoothness of Predicted Mean Anomaly $g(\mathbf{x}, \mathbf{s}'_i)$**
+(`main.tex:365–373, 386–389`, Equations 35 and 37): on the regular elliptic domain ($R > 0$,
+$\|\mathbf{c}'\|^2 < R^2$, $\mathbf{c}' \neq 0$, $\|\mathbf{c}'\| / R \neq e_{\min}$) and away
+from the $\mathrm{atan2}$ branch cut for $\mathbf{s}'_i$, `predictedMeanAnomaly` is $C^\infty$
+(in particular $C^2$) in $\mathbf{x}$ at $\mathbf{x}_m$. -/
+theorem contDiffAt_predictedMeanAnomaly {eMin : ℝ} {w xₘ s' : Vec3} {n : WithTop ℕ∞}
+    (hx₀ : 0 < xₘ 0)
+    (hRc : ⟪paramCenterPrime xₘ, paramCenterPrime xₘ⟫_ℝ < xₘ 0 ^ 2)
+    (hc_ne : paramCenterPrime xₘ ≠ 0)
+    (he_ne : ‖paramCenterPrime xₘ‖ / xₘ 0 ≠ eMin)
+    (hs : 0 < ⟪regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ), s'⟫_ℝ ∨
+      ⟪w, cross3 (regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ)) s'⟫_ℝ ≠ 0) :
+    ContDiffAt ℝ n (fun x ↦ predictedMeanAnomaly eMin w x s') xₘ := by
+  have hE_cd : ContDiffAt ℝ n (fun x ↦ eccAnomalyNumeric eMin w x s') xₘ :=
+    contDiffAt_eccAnomalyNumeric hx₀ hRc he_ne hs
+  have hR_cd : ContDiffAt ℝ n (fun x : Vec3 ↦ x 0) xₘ := (contDiff_coord 0).contDiffAt
+  have hnorm_cd : ContDiffAt ℝ n (fun x : Vec3 ↦ ‖paramCenterPrime x‖) xₘ :=
+    (contDiffAt_norm ℝ hc_ne).comp xₘ contDiff_paramCenterPrime.contDiffAt
+  have hecc_cd : ContDiffAt ℝ n (fun x : Vec3 ↦ ‖paramCenterPrime x‖ / x 0) xₘ :=
+    hnorm_cd.div hR_cd hx₀.ne'
+  have hsin_cd : ContDiffAt ℝ n (fun x : Vec3 ↦ Real.sin (eccAnomalyNumeric eMin w x s')) xₘ :=
+    Real.contDiff_sin.contDiffAt.comp xₘ hE_cd
+  simpa [predictedMeanAnomaly_def] using hE_cd.sub (hecc_cd.mul hsin_cd)
+
+/-- **$C^\infty$ Smoothness of Predicted Time-of-Flight $f(\mathbf{x}, \mathbf{s}'_i,
+\mathbf{s}'_j)$** (`main.tex:375–389`, Equations 36–37): on the regular elliptic domain ($R > 0$,
+$\|\mathbf{c}'\|^2 < R^2$, $\mathbf{c}' \neq 0$, $\|\mathbf{c}'\| / R \neq e_{\min}$) and away
+from the $\mathrm{atan2}$ branch cuts for $\mathbf{s}'_i$ and $\mathbf{s}'_j$, the concrete map
+$\mathbf{x} \mapsto \text{predictedTimeOfFlight}\ e_{\min}\ \mu\ \hat{\mathbf{w}}\ \mathbf{x}\
+\mathbf{s}'_i\ \mathbf{s}'_j\ k$ is $C^\infty$ (in particular $C^2$) at $\mathbf{x}_m$. -/
+theorem contDiffAt_predictedTimeOfFlight {eMin μ : ℝ} {w xₘ s'ᵢ s'ⱼ : Vec3} {k : ℤ}
+    {n : WithTop ℕ∞} (hx₀ : 0 < xₘ 0)
+    (hRc : ⟪paramCenterPrime xₘ, paramCenterPrime xₘ⟫_ℝ < xₘ 0 ^ 2)
+    (hc_ne : paramCenterPrime xₘ ≠ 0)
+    (he_ne : ‖paramCenterPrime xₘ‖ / xₘ 0 ≠ eMin)
+    (hsᵢ : 0 < ⟪regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ), s'ᵢ⟫_ℝ ∨
+      ⟪w, cross3 (regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ)) s'ᵢ⟫_ℝ ≠ 0)
+    (hsⱼ : 0 < ⟪regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ), s'ⱼ⟫_ℝ ∨
+      ⟪w, cross3 (regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ)) s'ⱼ⟫_ℝ ≠ 0) :
+    ContDiffAt ℝ n (fun x ↦ predictedTimeOfFlight eMin μ w x s'ᵢ s'ⱼ k) xₘ := by
+  have hR_cd : ContDiffAt ℝ n (fun x : Vec3 ↦ x 0) xₘ := (contDiff_coord 0).contDiffAt
+  have hc'_cd : ContDiffAt ℝ n paramCenterPrime xₘ := contDiff_paramCenterPrime.contDiffAt
+  have hdiff_pos : 0 < xₘ 0 ^ 2 - ⟪paramCenterPrime xₘ, paramCenterPrime xₘ⟫_ℝ := sub_pos.mpr hRc
+  have hdiff_cd :
+      ContDiffAt ℝ n (fun x : Vec3 ↦ x 0 ^ 2 - ⟪paramCenterPrime x, paramCenterPrime x⟫_ℝ) xₘ :=
+    (hR_cd.pow 2).sub (hc'_cd.inner ℝ hc'_cd)
+  have hrpow_cd : ContDiffAt ℝ n
+      (fun x : Vec3 ↦ (x 0 ^ 2 - ⟪paramCenterPrime x, paramCenterPrime x⟫_ℝ) ^ ((3 : ℝ) / 2)) xₘ :=
+    hdiff_cd.rpow_const_of_ne hdiff_pos.ne'
+  have hrpow_ne :
+      (xₘ 0 ^ 2 - ⟪paramCenterPrime xₘ, paramCenterPrime xₘ⟫_ℝ) ^ ((3 : ℝ) / 2) ≠ 0 :=
+    (Real.rpow_pos_of_pos hdiff_pos _).ne'
+  have hpref_cd : ContDiffAt ℝ n (fun x : Vec3 ↦
+      μ / (x 0 ^ 2 - ⟪paramCenterPrime x, paramCenterPrime x⟫_ℝ) ^ ((3 : ℝ) / 2)) xₘ :=
+    contDiffAt_const.div hrpow_cd hrpow_ne
+  have hMᵢ_cd := contDiffAt_predictedMeanAnomaly (n := n) hx₀ hRc hc_ne he_ne hsᵢ
+  have hMⱼ_cd := contDiffAt_predictedMeanAnomaly (n := n) hx₀ hRc hc_ne he_ne hsⱼ
+  simpa [predictedTimeOfFlight, timeOfFlightGeneral_def] using
+    hpref_cd.mul ((contDiffAt_const.add hMⱼ_cd).sub hMᵢ_cd)
+
+/-- **Equation (37) Concrete Taylor Remainder $\mathcal{O}(\|\delta\mathbf{x}\|^2)$**
+(`main.tex:386–389`): on the regular elliptic domain away from the $\mathrm{atan2}$ branch cuts, the
+first-order Taylor remainder of the concrete predicted time-of-flight map
+$f_{ij}(\mathbf{x}) = \text{predictedTimeOfFlight}\ e_{\min}\ \mu\ \hat{\mathbf{w}}\ \mathbf{x}\
+\mathbf{s}'_i\ \mathbf{s}'_j\ k$ about $\mathbf{x}^{(m)}$ satisfies
+$$f_{ij}(\mathbf{x}^{(m)} + \delta\mathbf{x}) - \left(f_{ij}(\mathbf{x}^{(m)}) +
+  \frac{\partial f_{ij}}{\partial\mathbf{x}}(\mathbf{x}^{(m)})\,\delta\mathbf{x}\right)
+  = \mathcal{O}(\|\delta\mathbf{x}\|^2) \quad (\delta\mathbf{x} \to 0).$$ -/
+theorem predictedTimeOfFlight_taylorRemainder_isBigO {eMin μ : ℝ} {w xₘ s'ᵢ s'ⱼ : Vec3} {k : ℤ}
+    (hx₀ : 0 < xₘ 0)
+    (hRc : ⟪paramCenterPrime xₘ, paramCenterPrime xₘ⟫_ℝ < xₘ 0 ^ 2)
+    (hc_ne : paramCenterPrime xₘ ≠ 0)
+    (he_ne : ‖paramCenterPrime xₘ‖ / xₘ 0 ≠ eMin)
+    (hsᵢ : 0 < ⟪regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ), s'ᵢ⟫_ℝ ∨
+      ⟪w, cross3 (regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ)) s'ᵢ⟫_ℝ ≠ 0)
+    (hsⱼ : 0 < ⟪regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ), s'ⱼ⟫_ℝ ∨
+      ⟪w, cross3 (regularizedRefDir eMin (xₘ 0) (paramCenterPrime xₘ)) s'ⱼ⟫_ℝ ≠ 0) :
+    (fun δx : Vec3 ↦
+        predictedTimeOfFlight eMin μ w (xₘ + δx) s'ᵢ s'ⱼ k -
+          tofLinearApprox (fun x ↦ predictedTimeOfFlight eMin μ w x s'ᵢ s'ⱼ k) xₘ δx)
+      =O[nhds 0] (fun δx : Vec3 ↦ ‖δx‖ ^ 2) :=
+  tofTaylorRemainder_isBigO
+    (contDiffAt_predictedTimeOfFlight hx₀ hRc hc_ne he_ne hsᵢ hsⱼ)
 
 /-- The $\binom{4}{2} = 6$ ordered observation index pairs
 $((1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4))$ (0-indexed in `Fin 4 × Fin 4`) stacked in
@@ -625,6 +952,35 @@ theorem isLevenbergMarquardtStep_unique (J : Matrix (Fin 6) (Fin 3) ℝ) (r : Fi
     rw [Matrix.mulVec_sub, h₁, h₂, sub_self]
   exact sub_eq_zero.mp (eq_zero_of_normalEq_mulVec_eq_zero J hd hsub)
 
+/-- Existence of a solution to the damped normal equations
+$(\mathbf{J}^T\mathbf{J} + \lambda\mathbf{I})\,\delta\mathbf{x} = \mathbf{J}^T\mathbf{r}$
+for any $\lambda > 0$, since $\mathbf{J}^T\mathbf{J} + \lambda\mathbf{I}$ is injective on
+$\mathbb{R}^3$. -/
+private lemma exists_normalEq_sol {ι : Type*} [Fintype ι]
+    (J : Matrix ι (Fin 3) ℝ) (r : ι → ℝ) {damping : ℝ} (hd : 0 < damping) :
+    ∃ δx : Vec3, (Jᵀ * J + damping • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ δx.ofLp = Jᵀ *ᵥ r := by
+  let A : Matrix (Fin 3) (Fin 3) ℝ := Jᵀ * J + damping • (1 : Matrix (Fin 3) (Fin 3) ℝ)
+  have hinj : Function.Injective A.mulVecLin := by
+    rw [injective_iff_map_eq_zero]
+    intro v hv
+    have hv' : WithLp.toLp 2 v = 0 := by
+      rw [Matrix.mulVecLin_apply] at hv
+      exact eq_zero_of_normalEq_mulVec_eq_zero J hd (by simpa [A] using hv)
+    simpa using congrArg WithLp.ofLp hv'
+  have hsurj : Function.Surjective A.mulVecLin := LinearMap.surjective_of_injective hinj
+  rcases hsurj (Jᵀ *ᵥ r) with ⟨v, hv⟩
+  rw [Matrix.mulVecLin_apply] at hv
+  exact ⟨WithLp.toLp 2 v, by simpa [A] using hv⟩
+
+/-- For every strictly positive damping parameter $\lambda > 0$ and every residual vector
+$\mathbf{r} \in \mathbb{R}^6$, the Levenberg–Marquardt normal equations have a unique solution
+$\delta\mathbf{x} \in \mathbb{R}^3$ (`main.tex:411`). -/
+theorem existsUnique_isLevenbergMarquardtStep (J : Matrix (Fin 6) (Fin 3) ℝ) (r : Fin 6 → ℝ)
+    {damping : ℝ} (hd : 0 < damping) :
+    ∃! δx : Vec3, IsLevenbergMarquardtStep J r damping δx := by
+  rcases exists_normalEq_sol J r hd with ⟨δx, hδx⟩
+  exact ⟨δx, hδx, fun y hy ↦ isLevenbergMarquardtStep_unique J r hd hy hδx⟩
+
 /-- For $\lambda > 0$ and vanishing residual $\mathbf{r} = 0$, $\delta\mathbf{x} = \mathbf{0}$ is
 the unique Levenberg–Marquardt step (`main.tex:411–415`). -/
 theorem isLevenbergMarquardtStep_eq_zero_of_residual_eq_zero
@@ -697,6 +1053,14 @@ theorem isLevenbergMarquardtStepGen_unique {m : ℕ} (J : Matrix (OrderedPair m)
     change (Jᵀ * J + damping • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ (δx₁.ofLp - δx₂.ofLp) = 0
     rw [Matrix.mulVec_sub, h₁, h₂, sub_self]
   exact sub_eq_zero.mp (eq_zero_of_normalEq_mulVec_eq_zero J hd hsub)
+
+/-- Existence and uniqueness of the general $m$-observation Levenberg–Marquardt step for every
+$\lambda > 0$ and every residual vector $\mathbf{r}$ (`main.tex:411`). -/
+theorem existsUnique_isLevenbergMarquardtStepGen {m : ℕ} (J : Matrix (OrderedPair m) (Fin 3) ℝ)
+    (r : OrderedPair m → ℝ) {damping : ℝ} (hd : 0 < damping) :
+    ∃! δx : Vec3, IsLevenbergMarquardtStepGen J r damping δx := by
+  rcases exists_normalEq_sol J r hd with ⟨δx, hδx⟩
+  exact ⟨δx, hδx, fun y hy ↦ isLevenbergMarquardtStepGen_unique J r hd hy hδx⟩
 
 /-- Parameter iterate update $\mathbf{x}^{(m+1)} = \mathbf{x}^{(m)} + \delta\mathbf{x}^{(m)}$
 (`main.tex:412–414`, Equation 40). -/

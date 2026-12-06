@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,8 +23,8 @@ import Papers.arxiv_2201_11099.RadonLinearization
 /-!
 # Main Theorem (Finite-Time Blow-Up), Proposition 1 Part 1, and Section 7 Density Blow-Up
 
-Synthesis formalization of the sound blow-up half of Theorem `\ref{MT}` (`Radial_EP_5.tex`, lines
-233–250), Proposition `\ref{Pr1}` Part 1 (lines 816–881), Section 5.4 propagation of simple-wave
+Synthesis formalization of the sound blow-up half of Theorem 1 (`Radial_EP_5.tex`, lines
+233–250), Proposition 1 Part 1 (lines 816–881), Section 5.4 propagation of simple-wave
 determinant vanishing along characteristics (lines 760–769), and Section 7 density blow-up
 (`n → +∞` and `G_r → -∞` as `t → t_*⁻`, lines 1057–1071) for Olga S. Rozanova, *On the behavior of
 multidimensional radially symmetric solutions of the repulsive Euler-Poisson equations*
@@ -38,25 +38,26 @@ multidimensional radially symmetric solutions of the repulsive Euler-Poisson equ
 * `mainTheorem_polar_blowup_finite_time`, `mainTheorem_polar_blowup_nonSimpleWave`,
   `simpleWaveInitData_of_global_polarSol`, `mainTheorem_blowup_finite_time`,
   `mainTheorem_blowup_nonSimpleWave`, `mainTheorem_eulerPoisson_blowup_finite_time`,
-  `mainTheorem_eulerPoisson_blowup_nonSimpleWave`: Theorem `\ref{MT}` Part 1 in polar, radial
+  `mainTheorem_eulerPoisson_blowup_nonSimpleWave`: Theorem 1 Part 1 in polar, radial
   cold-plasma, and repulsive Euler–Poisson formulations, plus its global-solution contrapositive.
 * `simpleWaveDet_zero_along_char_of_init`: Section 5.4 invariance of `simpleWaveDet = 0` along
   characteristics starting from simple-wave initial data.
-* `proposition1_small_deviation_blowup`: Proposition `\ref{Pr1}` Part 1 (arbitrarily small `C²`
+* `proposition1_small_deviation_blowup`: Proposition 1 Part 1 (arbitrarily small `C²`
   non-simple-wave perturbations of `(0, 0)` satisfying `IsInitialData d` and blowing up).
 * `density_blowup_exists_for_nonSimpleWave`: Section 7 blow-up (`G_r → -∞`, `r G_r → -∞`,
   `λ → -∞`, `n → +∞`) along the blowing-up characteristic for any `C¹` polar solution on `[0, t_*)`.
 
 ## Source correspondence
 
-Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Theorem `\ref{MT}` Part 1 (lines 233–250),
-Section 5.4 (lines 760–769), Proposition `\ref{Pr1}` Part 1 (lines 816–881), and Section 7
+Corresponds to `Radial_EP_5.tex` (`arXiv:2201.11099v2`): Theorem 1 Part 1 (lines 233–250),
+Section 5.4 (lines 760–769), Proposition 1 Part 1 (lines 816–881), and Section 7
 (lines 1057–1071). The disproofs of asymptotic affinity are in `AsymptoticDisproof.lean`.
 
 ## Formalization Notes
 
 See `AsymptoticDisproof.lean`, `DeterminantAndDensity.lean`, `DerivativeDynamics.lean`,
-`RadonLinearization.lean`, `SimpleWaves.lean`, and `README.md` (`## Formalization Notes`).
+`EulerPoissonSystem.lean`, `RadonLinearization.lean`, `SimpleWaves.lean`, and `README.md`
+(`## Formalization Notes`).
 -/
 
 open Filter MeasureTheory Set Topology
@@ -66,7 +67,7 @@ namespace Papers.arxiv_2201_11099
 
 public noncomputable section
 
-/-! ### 1. Theorem `\ref{MT}` Part 1: Finite-Time Blow-Up for Non-Simple-Wave Data -/
+/-! ### 1. Theorem 1 Part 1: Finite-Time Blow-Up for Non-Simple-Wave Data -/
 
 /-- For `2 ≤ d`, `d ≠ 4`, and non-simple-wave `IsInitialData d F₀ G₀`, there exists a positive
 characteristic starting radius `r₀ > 0` and finite blow-up time `t_star > 0` where
@@ -120,7 +121,7 @@ theorem exists_first_radon_q_zero {d : ℕ} (hd : 2 ≤ d) (hd4 : d ≠ 4) {F₀
   have hle_inf : t_star ≤ τ := csInf_le ⟨0, fun _ h ↦ h.1.1⟩ hτZ
   linarith [hτ.2, ht.2]
 
-/-- **Theorem `\ref{MT}` Part 1 (polar finite-time blow-up)**: when `2 ≤ d`, `d ≠ 4`,
+/-- **Theorem 1 Part 1 (polar finite-time blow-up)**: when `2 ≤ d`, `d ≠ 4`,
 `IsInitialData d F₀ G₀`, and `¬ IsSimpleWaveInitData d F₀ G₀`, there exists `t_star > 0` such that
 no `C¹` polar solution exists on `[0, T)` for any `T > t_star`. -/
 theorem mainTheorem_polar_blowup_finite_time {d : ℕ} (hd : 2 ≤ d) (hd4 : d ≠ 4)
@@ -139,7 +140,7 @@ theorem mainTheorem_polar_blowup_finite_time {d : ℕ} (hd : 2 ≤ d) (hd4 : d �
     t_star
   linarith [hjac.2.2.1, hq_eq, hq0]
 
-/-- **Theorem `\ref{MT}` Part 1 (polar no-global-solution form)**: when `2 ≤ d`, `d ≠ 4`,
+/-- **Theorem 1 Part 1 (polar no-global-solution form)**: when `2 ≤ d`, `d ≠ 4`,
 `IsInitialData d F₀ G₀`, and `¬ IsSimpleWaveInitData d F₀ G₀`, no global `C¹` polar solution
 exists on `[0, ∞)`. -/
 theorem mainTheorem_polar_blowup_nonSimpleWave {d : ℕ} (hd : 2 ≤ d) (hd4 : d ≠ 4)
@@ -164,7 +165,7 @@ theorem mainTheorem_polar_blowup_nonSimpleWave {d : ℕ} (hd : 2 ≤ d) (hd4 : d
      fun t ht r hr ↦ by rw [hmono_deriv hG ht hr]; exact hGpde t ht.1 r hr,
      fun t ht r hr ↦ by rw [hmono_deriv hF ht hr]; exact hFpde t ht.1 r hr⟩, h0⟩
 
-/-- Contrapositive of Theorem `\ref{MT}` Part 1: any `C¹` global polar solution for `2 ≤ d`,
+/-- Contrapositive of Theorem 1 Part 1: any `C¹` global polar solution for `2 ≤ d`,
 `d ≠ 4` starting from `IsInitialData d F₀ G₀` must have simple-wave initial data. -/
 theorem simpleWaveInitData_of_global_polarSol {d : ℕ} (hd : 2 ≤ d) (hd4 : d ≠ 4)
     {F₀ G₀ : ℝ → ℝ} (hinit : IsInitialData d F₀ G₀)
@@ -208,8 +209,8 @@ theorem simpleWaveDet_zero_along_char_of_init {d : ℕ} (hd : 2 ≤ d) {I : Set 
   change simpleWaveDet I F G t (charRadiusCurve d G F r₀ t) = 0
   rw [hexp, hΔ0, zero_mul]
 
-/-- **Theorem `\ref{MT}` Part 1 (radial cold-plasma finite-time blow-up)**: no `C¹` radial
-cold-plasma solution of `\eqref{4}`, `\eqref{CD1}` exists past `t_star` for non-simple-wave
+/-- **Theorem 1 Part 1 (radial cold-plasma finite-time blow-up)**: no `C¹` radial
+cold-plasma solution of Eqs. (6)–(7) exists past `t_star` for non-simple-wave
 `IsInitialData d F₀ G₀` when `2 ≤ d` and `d ≠ 4`. -/
 theorem mainTheorem_blowup_finite_time {d : ℕ} (hd : 2 ≤ d) (hd4 : d ≠ 4)
     {F₀ G₀ : ℝ → ℝ} (hinit : IsInitialData d F₀ G₀) (hnsw : ¬ IsSimpleWaveInitData d F₀ G₀) :
@@ -227,7 +228,7 @@ theorem mainTheorem_blowup_finite_time {d : ℕ} (hd : 2 ≤ d) (hd4 : d ≠ 4)
     radialField_eq_at_zero_on (by omega) (left_mem_Ico.mpr (ht_pos.trans hT)) hF_c1 hG_c1
       (hF₀_2.of_le one_le_two).continuousOn (hG₀_2.of_le one_le_two).continuousOn h0⟩
 
-/-- **Theorem `\ref{MT}` Part 1 (radial cold-plasma no-global-solution form)** on `[0, ∞)`. -/
+/-- **Theorem 1 Part 1 (radial cold-plasma no-global-solution form)** on `[0, ∞)`. -/
 theorem mainTheorem_blowup_nonSimpleWave {d : ℕ} (hd : 2 ≤ d) (hd4 : d ≠ 4)
     {F₀ G₀ : ℝ → ℝ} (hinit : IsInitialData d F₀ G₀) (hnsw : ¬ IsSimpleWaveInitData d F₀ G₀) :
     ¬ ∃ F G : ℝ → ℝ → ℝ,
@@ -243,77 +244,67 @@ theorem mainTheorem_blowup_nonSimpleWave {d : ℕ} (hd : 2 ≤ d) (hd4 : d ≠ 4
     radialField_eq_at_zero_on (by omega) (mem_Ici.mpr le_rfl) hF_c1 hG_c1
       (hF₀_2.of_le one_le_two).continuousOn (hG₀_2.of_le one_le_two).continuousOn h0⟩
 
-/-- **Theorem `\ref{MT}` Part 1 (repulsive Euler–Poisson finite-time blow-up)** (`\eqref{EP}` with
+/-- **Theorem 1 Part 1 (repulsive Euler–Poisson finite-time blow-up)** (Eq. (1) with
 `k = 1, n₀ = 1` and `∇Φ = -E`): for `2 ≤ d`, `d ≠ 4`, and non-simple-wave `IsInitialData d F₀ G₀`,
-no radial `C¹` Euler–Poisson solution with jointly continuous `div(n V)` exists past `t_star`. -/
+no radial `C¹` Euler–Poisson solution exists past `t_star`. -/
 theorem mainTheorem_eulerPoisson_blowup_finite_time {d : ℕ} (hd : 2 ≤ d) (hd4 : d ≠ 4)
     {F₀ G₀ : ℝ → ℝ} (hinit : IsInitialData d F₀ G₀) (hnsw : ¬ IsSimpleWaveInitData d F₀ G₀) :
     ∃ t_star > (0 : ℝ), ∀ T > t_star, ¬ ∃ F G : ℝ → ℝ → ℝ,
       ∃ n Φ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ,
         ContDiffOn ℝ 1 (Function.uncurry F) (Ico 0 T ×ˢ Ici 0) ∧
         ContDiffOn ℝ 1 (Function.uncurry G) (Ico 0 T ×ˢ Ici 0) ∧
-        ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
-          euclideanDiv (fun y ↦ n p.1 y • radialField (F p.1) y) p.2) (Ico 0 T ×ˢ univ) ∧
         IsEulerPoissonSolOn d 1 1 (Ico 0 T) n Φ (fun t ↦ radialField (F t)) ∧
         (∀ t ∈ Ico 0 T, ∀ x, euclideanGrad (Φ t) x = -radialField (G t) x) ∧
         ∀ x : EuclideanSpace ℝ (Fin d),
           radialField (F 0) x = radialField F₀ x ∧ radialField (G 0) x = radialField G₀ x := by
   obtain ⟨t_star, ht_pos, hno⟩ := mainTheorem_polar_blowup_finite_time hd hd4 hinit hnsw
   obtain ⟨hF₀_2, hG₀_2, _⟩ := (isInitialData_def d F₀ G₀).mp hinit
-  refine ⟨t_star, ht_pos, fun T hT ⟨F, G, n, Φ, hF_c1, hG_c1, hnt, hep, hΦ, h0⟩ ↦ ?_⟩
+  refine ⟨t_star, ht_pos, fun T hT ⟨F, G, n, Φ, hF_c1, hG_c1, hep, hΦ, h0⟩ ↦ ?_⟩
   have hT_pos : 0 < T := ht_pos.trans hT
   have hF_ti : ContDiffOn ℝ 1 (Function.uncurry F) (timeInterval (T : WithTop ℝ) ×ˢ Ici 0) := by
     rwa [timeInterval_coe]
   have hG_ti : ContDiffOn ℝ 1 (Function.uncurry G) (timeInterval (T : WithTop ℝ) ×ˢ Ici 0) := by
     rwa [timeInterval_coe]
-  have hnt_ti : ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
-      euclideanDiv (fun y ↦ n p.1 y • radialField (F p.1) y) p.2)
-      (timeInterval (T : WithTop ℝ) ×ˢ univ) := by rwa [timeInterval_coe]
   have hep_ti : IsEulerPoissonSolOn d 1 1 (timeInterval (T : WithTop ℝ)) n Φ
       (fun t ↦ radialField (F t)) := by rwa [timeInterval_coe]
   have hΦ_ti : ∀ t ∈ timeInterval (T : WithTop ℝ), ∀ x,
       euclideanGrad (Φ t) x = -radialField (G t) x := fun t ht ↦ hΦ t (timeInterval_coe T ▸ ht)
   have hpol := polarSol_of_eulerPoissonSolOn_radial (by omega) (WithTop.coe_lt_coe.mpr hT_pos)
-    hF_ti hG_ti hnt_ti hep_ti hΦ_ti
+    hF_ti hG_ti hep_ti hΦ_ti
   rw [timeInterval_coe] at hpol
   exact hno T hT ⟨F, G, hpol, radialField_eq_at_zero_on (by omega) (left_mem_Ico.mpr hT_pos)
     hF_c1 hG_c1 (hF₀_2.of_le one_le_two).continuousOn (hG₀_2.of_le one_le_two).continuousOn h0⟩
 
-/-- **Theorem `\ref{MT}` Part 1 (repulsive Euler–Poisson no-global-solution form)** on `[0, ∞)`. -/
+/-- **Theorem 1 Part 1 (repulsive Euler–Poisson no-global-solution form)** on `[0, ∞)`. -/
 theorem mainTheorem_eulerPoisson_blowup_nonSimpleWave {d : ℕ} (hd : 2 ≤ d) (hd4 : d ≠ 4)
     {F₀ G₀ : ℝ → ℝ} (hinit : IsInitialData d F₀ G₀) (hnsw : ¬ IsSimpleWaveInitData d F₀ G₀) :
     ¬ ∃ F G : ℝ → ℝ → ℝ, ∃ n Φ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ,
       ContDiffOn ℝ 1 (Function.uncurry F) (Ici 0 ×ˢ Ici 0) ∧
       ContDiffOn ℝ 1 (Function.uncurry G) (Ici 0 ×ˢ Ici 0) ∧
-      ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
-        euclideanDiv (fun y ↦ n p.1 y • radialField (F p.1) y) p.2) (Ici 0 ×ˢ univ) ∧
       IsEulerPoissonSolOn d 1 1 (Ici 0) n Φ (fun t ↦ radialField (F t)) ∧
       (∀ t ∈ Ici 0, ∀ x, euclideanGrad (Φ t) x = -radialField (G t) x) ∧
       ∀ x : EuclideanSpace ℝ (Fin d),
         radialField (F 0) x = radialField F₀ x ∧ radialField (G 0) x = radialField G₀ x := by
   obtain ⟨hF₀_2, hG₀_2, _⟩ := (isInitialData_def d F₀ G₀).mp hinit
-  rintro ⟨F, G, n, Φ, hF_c1, hG_c1, hnt, hep, hΦ, h0⟩
+  rintro ⟨F, G, n, Φ, hF_c1, hG_c1, hep, hΦ, h0⟩
   have hF_ti : ContDiffOn ℝ 1 (Function.uncurry F) (timeInterval ⊤ ×ˢ Ici 0) := by
     rwa [timeInterval_top]
   have hG_ti : ContDiffOn ℝ 1 (Function.uncurry G) (timeInterval ⊤ ×ˢ Ici 0) := by
-    rwa [timeInterval_top]
-  have hnt_ti : ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
-      euclideanDiv (fun y ↦ n p.1 y • radialField (F p.1) y) p.2) (timeInterval ⊤ ×ˢ univ) := by
     rwa [timeInterval_top]
   have hep_ti : IsEulerPoissonSolOn d 1 1 (timeInterval ⊤) n Φ
       (fun t ↦ radialField (F t)) := by rwa [timeInterval_top]
   have hΦ_ti : ∀ t ∈ timeInterval ⊤, ∀ x, euclideanGrad (Φ t) x = -radialField (G t) x :=
     fun t ht ↦ hΦ t (timeInterval_top ▸ ht)
-  have hpol := polarSol_of_eulerPoissonSolOn_radial (by omega) (by simp) hF_ti hG_ti hnt_ti
+  have hpol := polarSol_of_eulerPoissonSolOn_radial (by omega) (by simp) hF_ti hG_ti
     hep_ti hΦ_ti
   rw [timeInterval_top] at hpol
   exact mainTheorem_polar_blowup_nonSimpleWave hd hd4 hinit hnsw ⟨F, G, hpol,
     radialField_eq_at_zero_on (by omega) (mem_Ici.mpr le_rfl) hF_c1 hG_c1
       (hF₀_2.of_le one_le_two).continuousOn (hG₀_2.of_le one_le_two).continuousOn h0⟩
 
-/-! ### 2. Proposition `\ref{Pr1}` Part 1: Small Non-Simple-Wave Perturbations Blow Up -/
+/-! ### 2. Proposition 1 Part 1: Small Non-Simple-Wave Perturbations Blow Up -/
 
-/-- **Proposition `\ref{Pr1}` Part 1 (finite-time blow-up near the zero equilibrium)**: for any
+/-- **Proposition 1 Part 1 (finite-time blow-up near the zero equilibrium)**: for any
 `2 ≤ d`, `d ≠ 4`, and any `ε > 0`, there exist `C²([0, ∞))` initial data `(F₀, G₀)` whose
 `C²`-norm on `[0, ∞)` is strictly less than `ε`, satisfying `IsInitialData d F₀ G₀` and
 `¬ IsSimpleWaveInitData d F₀ G₀`, which blow up in finite time in the polar, radial cold-plasma,
@@ -336,8 +327,6 @@ theorem proposition1_small_deviation_blowup {d : ℕ} (hd : 2 ≤ d) (hd4 : d �
       (¬ ∃ F G : ℝ → ℝ → ℝ, ∃ n Φ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ,
         ContDiffOn ℝ 1 (Function.uncurry F) (Ici 0 ×ˢ Ici 0) ∧
         ContDiffOn ℝ 1 (Function.uncurry G) (Ici 0 ×ˢ Ici 0) ∧
-        ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
-          euclideanDiv (fun y ↦ n p.1 y • radialField (F p.1) y) p.2) (Ici 0 ×ˢ univ) ∧
         IsEulerPoissonSolOn d 1 1 (Ici 0) n Φ (fun t ↦ radialField (F t)) ∧
         (∀ t ∈ Ici 0, ∀ x, euclideanGrad (Φ t) x = -radialField (G t) x) ∧
         ∀ x : EuclideanSpace ℝ (Fin d),

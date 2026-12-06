@@ -63,10 +63,11 @@ section ClopenPowers
 
 /-- `Proposition 3.1`: for every $m \ge 1$, the quotient
 $\Delta_m(\mathbb{A})/\!\sim$ is homeomorphic to $\mathcal{F}_m(\mathbb{A})$. -/
-noncomputable def proposition_3_1_ganea_doubleArrow {m : ℕ} (hm : 1 ≤ m) :
-    Quotient (Setoid.ker (orderedSimplexToFiniteSubsets (X := DoubleArrow) hm)) ≃ₜ
-      FiniteSubsets DoubleArrow m :=
-  ganeaHomeomorphOfCompactT2 hm
+theorem proposition_3_1_ganea_doubleArrow {m : ℕ} (hm : 1 ≤ m) :
+    Nonempty
+      (Quotient (Setoid.ker (orderedSimplexToFiniteSubsets (X := DoubleArrow) hm)) ≃ₜ
+        FiniteSubsets DoubleArrow m) :=
+  ⟨ganeaHomeomorphOfCompactT2 hm⟩
 
 private lemma exists_box_subset_of_mem_nhds {m : ℕ} {x : Fin m → DoubleArrow}
     {V : Set (Fin m → DoubleArrow)} (hV : V ∈ 𝓝 x) :

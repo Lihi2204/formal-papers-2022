@@ -46,12 +46,12 @@ first-iteration normalized-gain guarantee.
 ## Source correspondence
 
 Anchored to `arxiv.tex` (`arXiv:2206.10211v1`):
-- Algorithm 1 (`\label{alg:alpha_choice}`): `FeatOutcome`, `featRun`, `featCarriers`,
+- Algorithm 1 (`arxiv.tex:308–338`): `FeatOutcome`, `featRun`, `featCarriers`,
   `featAlphaLow`, `featAlphaLast`, `featOuterSteps`.
-- Corollary 1 (`\label{cor:DCWGalgoNE}`): `feat_carriers_pairwiseDisjoint`,
+- Corollary 1 (`arxiv.tex:375–378`): `feat_carriers_pairwiseDisjoint`,
   `feat_carriers_active_waterfilling`, `feat_unassigned_carriers_inactive`.
-- Proposition 2 (`\label{prop:algo_properties}`): `feat_iter1_carrier_quality`.
-- Proposition 3 (`\label{prop:complexity}`): `feat_outerSteps_le`.
+- Proposition 2 (`arxiv.tex:386–399`): `feat_iter1_carrier_quality`.
+- Proposition 3 (`arxiv.tex:490–493`): `feat_outerSteps_le`.
 -/
 
 public section
@@ -605,6 +605,19 @@ theorem feat_unassigned_carriers_inactive {g : Fin N → Fin K → ℝ} {Pbar : 
 when $1 \le N \le K$, $\delta > 0$, $\overline{P}_n > 0$, $\sigma^2 > 0$, and $g_n^k > 0$, every
 user $i$ receives a carrier $k \in \mathcal{L}_i$ with normalized gain at least
 `featAlphaLow`, and `0 < featAlphaLow` whenever $\delta < \min_{n,k} \rho_n^k$. -/
+private lemma featRun_eq_featLoop_of_pos (g : Fin N → Fin K → ℝ) (Pbar : Fin N → ℝ)
+    (sigmaSq delta beta : ℝ) (hK : 0 < K) :
+    have : NeZero K := ⟨hK.ne'⟩
+    featRun g Pbar sigmaSq delta beta =
+      featLoop g Pbar sigmaSq delta beta (normGain g) (N + K + 1)
+        Finset.univ (fun _ ↦ ∅) (List.finRange N) (List.finRange N) 0 0 0 := by
+  unfold featRun
+  exact dite_eq_left hK
+
+/-- First-iteration carrier quality guarantee (`Proposition 2` setup in `arXiv:2206.10211v1`):
+when $1 \le N \le K$, $\delta > 0$, $\overline{P}_n > 0$, $\sigma^2 > 0$, and $g_n^k > 0$, every
+user $i$ receives a carrier $k \in \mathcal{L}_i$ with normalized gain at least
+`featAlphaLow`, and `0 < featAlphaLow` whenever $\delta < \min_{n,k} \rho_n^k$. -/
 theorem feat_iter1_carrier_quality {g : Fin N → Fin K → ℝ} {Pbar : Fin N → ℝ}
     {sigmaSq delta beta : ℝ}
     (hg : ∀ n k, 0 < g n k) (hP : ∀ n, 0 < Pbar n) (hsigma : 0 < sigmaSq)
@@ -615,11 +628,7 @@ theorem feat_iter1_carrier_quality {g : Fin N → Fin K → ℝ} {Pbar : Fin N �
     ((∀ n k, delta < normGain g n k) → 0 < featAlphaLow g Pbar sigmaSq delta beta) := by
   have hK : 0 < K := by omega
   have : NeZero K := ⟨hK.ne'⟩
-  have hrun : featRun g Pbar sigmaSq delta beta =
-      featLoop g Pbar sigmaSq delta beta (normGain g) (N + K + 1)
-        Finset.univ (fun _ ↦ ∅) (List.finRange N) (List.finRange N) 0 0 0 := by
-    unfold featRun
-    exact dite_eq_left hK
+  have hrun := featRun_eq_featLoop_of_pos g Pbar sigmaSq delta beta hK
   obtain ⟨hlow_eq, _, hqual⟩ := featLoop_iter1 hg Pbar sigmaSq delta beta hN hNK hP hsigma
   rw [featCarriers_def, featAlphaLow_def, hrun, hlow_eq]
   refine ⟨hqual, fun hmin ↦ ?_⟩
@@ -638,13 +647,212 @@ theorem feat_alphaLow_eq_bisection {g : Fin N → Fin K → ℝ} {Pbar : Fin N �
       (featBisection K (normGain g) Finset.univ (List.finRange N) delta).1 := by
   have hK : 0 < K := by omega
   have : NeZero K := ⟨hK.ne'⟩
-  have hrun : featRun g Pbar sigmaSq delta beta =
-      featLoop g Pbar sigmaSq delta beta (normGain g) (N + K + 1)
-        Finset.univ (fun _ ↦ ∅) (List.finRange N) (List.finRange N) 0 0 0 := by
-    unfold featRun
-    exact dite_eq_left hK
+  have hrun := featRun_eq_featLoop_of_pos g Pbar sigmaSq delta beta hK
   obtain ⟨hlow_eq, _, _⟩ := featLoop_iter1 hg Pbar sigmaSq delta beta hN hNK hP hsigma
   rw [featAlphaLow_def, hrun, hlow_eq]
+
+/-- For $1 \le N \le K$, `featAlphaLast` equals the first-round final bisection midpoint. -/
+theorem feat_alphaLast_eq_bisection {g : Fin N → Fin K → ℝ} {Pbar : Fin N → ℝ}
+    {sigmaSq delta beta : ℝ}
+    (hg : ∀ n k, 0 < g n k) (hP : ∀ n, 0 < Pbar n) (hsigma : 0 < sigmaSq)
+    (hN : 1 ≤ N) (hNK : N ≤ K) :
+    have : NeZero K := ⟨by omega⟩
+    featAlphaLast g Pbar sigmaSq delta beta =
+      (featBisection K (normGain g) Finset.univ (List.finRange N) delta).2.1 := by
+  have hK : 0 < K := by omega
+  have : NeZero K := ⟨hK.ne'⟩
+  have hrun := featRun_eq_featLoop_of_pos g Pbar sigmaSq delta beta hK
+  obtain ⟨_, hlast_eq, _⟩ := featLoop_iter1 hg Pbar sigmaSq delta beta hN hNK hP hsigma
+  rw [featAlphaLast_def, hrun, hlast_eq]
+
+private noncomputable def featStepExecOps (g : Fin N → Fin K → ℝ) (Pbar : Fin N → ℝ)
+    (sigmaSq delta : ℝ) (rho : Fin N → Fin K → ℝ)
+    (avail : Finset (Fin K)) (L : Fin N → Finset (Fin K))
+    (piStar pi0 : List (Fin N)) : ℕ :=
+  let bis := featBisection K rho avail piStar delta
+  let phaseB := featPhaseB g Pbar sigmaSq rho bis.2.2.1 avail L pi0 0
+  featPhaseAExecOps K rho avail piStar delta +
+    featPhaseBExecOps g Pbar sigmaSq rho bis.2.2.1 avail L pi0 0 +
+    featPhaseCExecOps phaseB.1 phaseB.2.1 phaseB.2.2.1
+
+private lemma featStepExecOps_le (g : Fin N → Fin K → ℝ) (Pbar : Fin N → ℝ)
+    (sigmaSq delta : ℝ) (rho : Fin N → Fin K → ℝ)
+    (avail : Finset (Fin K)) (L : Fin N → Finset (Fin K))
+    (piStar pi0 : List (Fin N))
+    (hN : 1 ≤ N) (hNK : N ≤ K)
+    (hnodup_star : piStar.Nodup) (hnodup_pi0 : pi0.Nodup) :
+    featStepExecOps g Pbar sigmaSq delta rho avail L piStar pi0 ≤
+      (5 * featBisectionSteps delta + 13) * N * K * (Nat.clog 2 (K + 2) + 1) := by
+  unfold featStepExecOps
+  set bis := featBisection K rho avail piStar delta
+  set phaseB := featPhaseB g Pbar sigmaSq rho bis.2.2.1 avail L pi0 0
+  have hstar_len : piStar.length ≤ N := by
+    have hcard := List.toFinset_card_of_nodup hnodup_star
+    have hle : piStar.toFinset.card ≤ Fintype.card (Fin N) := Finset.card_le_univ _
+    rw [hcard, Fintype.card_fin] at hle
+    exact hle
+  have hpi0_len : pi0.length ≤ N := by
+    have hcard := List.toFinset_card_of_nodup hnodup_pi0
+    have hle : pi0.toFinset.card ≤ Fintype.card (Fin N) := Finset.card_le_univ _
+    rw [hcard, Fintype.card_fin] at hle
+    exact hle
+  have hbis_perm := (featBisection_perm_and_bounds K rho avail piStar delta).2.2.2
+  have hbis_len : bis.2.2.1.length ≤ N := by
+    rw [hbis_perm.length_eq]
+    exact hstar_len
+  have hphB_sub := featPhaseB_pi0_sublist g Pbar sigmaSq rho bis.2.2.1 avail L pi0 0
+  have hphB_len : phaseB.2.2.1.length ≤ N := hphB_sub.length_le.trans hpi0_len
+  have hK1 : 1 ≤ K := by omega
+  have hNK_1 : 1 ≤ N * K := Nat.mul_pos hN hK1
+  have hA := featPhaseAExecOps_le K rho avail piStar delta
+  have hB := featPhaseBExecOps_le g Pbar sigmaSq rho bis.2.2.1 avail L pi0 0
+  have hC := featPhaseCExecOps_le phaseB.1 phaseB.2.1 phaseB.2.2.1
+  have hclog_pos : 1 ≤ Nat.clog 2 (K + 2) + 1 := Nat.succ_pos _
+  have hclog_mono : Nat.clog 2 (phaseB.2.2.1.length + 2) ≤ Nat.clog 2 (K + 2) :=
+    Nat.clog_mono_right 2 (by omega)
+  have hA1 : piStar.length * (K * Nat.clog 2 (K + 2)) ≤ N * K * (Nat.clog 2 (K + 2) + 1) := by
+    calc piStar.length * (K * Nat.clog 2 (K + 2))
+        ≤ N * (K * Nat.clog 2 (K + 2)) := Nat.mul_le_mul_right _ hstar_len
+      _ = N * K * Nat.clog 2 (K + 2) := by ring
+      _ ≤ N * K * (Nat.clog 2 (K + 2) + 1) := Nat.mul_le_mul_left _ (Nat.le_succ _)
+  have hA2_inner : piStar.length * (2 * K + 1) + K + 1 ≤ 5 * (N * K) := by
+    have h1 : piStar.length * (2 * K + 1) ≤ N * (2 * K + K) :=
+      Nat.mul_le_mul hstar_len (by omega)
+    have h2 : K + 1 ≤ 2 * (N * K) := by nlinarith
+    nlinarith
+  have hA2 : featBisectionSteps delta * (piStar.length * (2 * K + 1) + K + 1) ≤
+      5 * featBisectionSteps delta * (N * K * (Nat.clog 2 (K + 2) + 1)) := by
+    calc featBisectionSteps delta * (piStar.length * (2 * K + 1) + K + 1)
+        ≤ featBisectionSteps delta * (5 * (N * K)) := Nat.mul_le_mul_left _ hA2_inner
+      _ = 5 * featBisectionSteps delta * (N * K) := by ring
+      _ ≤ 5 * featBisectionSteps delta * (N * K * (Nat.clog 2 (K + 2) + 1)) :=
+          Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_right _ hclog_pos)
+  have hB1 : bis.2.2.1.length * (3 * K + N + 1) ≤
+      5 * (N * K * (Nat.clog 2 (K + 2) + 1)) := by
+    have h1 : bis.2.2.1.length * (3 * K + N + 1) ≤ N * (5 * K) :=
+      Nat.mul_le_mul hbis_len (by omega)
+    calc bis.2.2.1.length * (3 * K + N + 1)
+        ≤ 5 * (N * K) := by nlinarith
+      _ ≤ 5 * (N * K * (Nat.clog 2 (K + 2) + 1)) :=
+          Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_right _ hclog_pos)
+  have hC1 : phaseB.2.2.1.length * (K + 4 + Nat.clog 2 (phaseB.2.2.1.length + 2)) + 1 ≤
+      7 * (N * K * (Nat.clog 2 (K + 2) + 1)) := by
+    have h1 : phaseB.2.2.1.length * (K + 4 + Nat.clog 2 (phaseB.2.2.1.length + 2)) ≤
+        N * (K + 4 + Nat.clog 2 (K + 2)) := Nat.mul_le_mul hphB_len (by omega)
+    have h2 : N * (K + 4) + 1 ≤ 6 * (N * K) := by nlinarith
+    have h3 : N * Nat.clog 2 (K + 2) ≤ N * K * (Nat.clog 2 (K + 2) + 1) := by
+      have hmul3 : Nat.clog 2 (K + 2) ≤ K * (Nat.clog 2 (K + 2) + 1) := by
+        calc Nat.clog 2 (K + 2)
+            ≤ 1 * (Nat.clog 2 (K + 2) + 1) := by omega
+          _ ≤ K * (Nat.clog 2 (K + 2) + 1) := Nat.mul_le_mul_right _ hK1
+      calc N * Nat.clog 2 (K + 2)
+          ≤ N * (K * (Nat.clog 2 (K + 2) + 1)) := Nat.mul_le_mul_left _ hmul3
+        _ = N * K * (Nat.clog 2 (K + 2) + 1) := by ring
+    have h4 : 6 * (N * K) ≤ 6 * (N * K * (Nat.clog 2 (K + 2) + 1)) :=
+      Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_right _ hclog_pos)
+    have h5 : N * (K + 4 + Nat.clog 2 (K + 2)) + 1 =
+        (N * (K + 4) + 1) + N * Nat.clog 2 (K + 2) := by ring
+    omega
+  calc featPhaseAExecOps K rho avail piStar delta +
+        featPhaseBExecOps g Pbar sigmaSq rho bis.2.2.1 avail L pi0 0 +
+        featPhaseCExecOps phaseB.1 phaseB.2.1 phaseB.2.2.1
+      ≤ (N * K * (Nat.clog 2 (K + 2) + 1) +
+          5 * featBisectionSteps delta * (N * K * (Nat.clog 2 (K + 2) + 1))) +
+          5 * (N * K * (Nat.clog 2 (K + 2) + 1)) +
+          7 * (N * K * (Nat.clog 2 (K + 2) + 1)) := by omega
+    _ = (5 * featBisectionSteps delta + 13) * N * K * (Nat.clog 2 (K + 2) + 1) := by ring
+
+private noncomputable def featLoopExecOps (g : Fin N → Fin K → ℝ) (Pbar : Fin N → ℝ)
+    (sigmaSq delta beta : ℝ) (rho : Fin N → Fin K → ℝ) :
+    ℕ → Finset (Fin K) → (Fin N → Finset (Fin K)) → List (Fin N) → List (Fin N) → ℕ
+  | 0, _, _, _, _ => 0
+  | fuel + 1, avail, L, piStar, pi0 => by
+    classical
+    exact if avail.Nonempty ∧ piStar ≠ [] then
+      let st := featStep g Pbar sigmaSq delta beta rho avail L piStar pi0
+      featStepExecOps g Pbar sigmaSq delta rho avail L piStar pi0 +
+        featLoopExecOps g Pbar sigmaSq delta beta rho fuel st.1 st.2.1 st.2.2.1 st.2.2.2.1
+    else
+      0
+
+private lemma featLoopExecOps_le (g : Fin N → Fin K → ℝ) (Pbar : Fin N → ℝ)
+    (sigmaSq delta beta : ℝ) (rho : Fin N → Fin K → ℝ)
+    (hN : 1 ≤ N) (hNK : N ≤ K) :
+    ∀ (fuel : ℕ) (avail : Finset (Fin K)) (L : Fin N → Finset (Fin K))
+      (piStar pi0 : List (Fin N)),
+      avail.card + pi0.length ≤ fuel →
+      piStar.Nodup →
+      pi0.Nodup →
+      (∀ u ∈ piStar, u ∈ pi0) →
+      (Set.univ : Set (Fin N)).PairwiseDisjoint L →
+      (∀ n, Disjoint (L n) avail) →
+      (⋃ n, (L n : Set (Fin K))) ∪ (avail : Set (Fin K)) = Set.univ →
+      featLoopExecOps g Pbar sigmaSq delta beta rho fuel avail L piStar pi0 ≤
+        (avail.card + pi0.length) *
+          ((5 * featBisectionSteps delta + 13) * N * K * (Nat.clog 2 (K + 2) + 1))
+  | 0, avail, _, _, pi0, hfuel, _, _, _, _, _, _ => by simp [featLoopExecOps]
+  | fuel + 1, avail, L, piStar, pi0, hfuel, hnodup_star, hnodup_pi0, hsub_star,
+      hpw, hdisj, hunion => by
+    classical
+    dsimp only [featLoopExecOps]
+    split_ifs with hcond
+    · set st := featStep g Pbar sigmaSq delta beta rho avail L piStar pi0
+      have hstep := featStepExecOps_le g Pbar sigmaSq delta rho avail L piStar pi0
+        hN hNK hnodup_star hnodup_pi0
+      obtain ⟨hmet, _, hnd_star', hnd_pi0', hsub', _, hpw', hdisj', hunion', _⟩ :=
+        featStep_core_preserves g Pbar sigmaSq delta beta rho avail L piStar pi0
+          hcond.2 hnodup_star hnodup_pi0 hsub_star hpw hdisj hunion
+      change st.1.card + st.2.2.2.1.length < avail.card + pi0.length at hmet
+      have hrec := featLoopExecOps_le g Pbar sigmaSq delta beta rho hN hNK fuel
+        st.1 st.2.1 st.2.2.1 st.2.2.2.1 (by omega) hnd_star' hnd_pi0' hsub' hpw' hdisj' hunion'
+      set C := (5 * featBisectionSteps delta + 13) * N * K * (Nat.clog 2 (K + 2) + 1)
+      have hle_mul : (st.1.card + st.2.2.2.1.length) * C + C ≤ (avail.card + pi0.length) * C := by
+        have h1 : st.1.card + st.2.2.2.1.length + 1 ≤ avail.card + pi0.length := hmet
+        calc (st.1.card + st.2.2.2.1.length) * C + C
+            = (st.1.card + st.2.2.2.1.length + 1) * C := by ring
+          _ ≤ (avail.card + pi0.length) * C := Nat.mul_le_mul_right C h1
+      omega
+    · exact Nat.zero_le _
+
+/-- Total executed operation count across all outer iterations and inner phases of `featRun`. -/
+noncomputable def featExecOps (g : Fin N → Fin K → ℝ) (Pbar : Fin N → ℝ)
+    (sigmaSq delta beta : ℝ) : ℕ :=
+  if hK : 0 < K then
+    have : NeZero K := ⟨hK.ne'⟩
+    featLoopExecOps g Pbar sigmaSq delta beta (normGain g) (N + K + 1)
+      Finset.univ (fun _ ↦ ∅) (List.finRange N) (List.finRange N)
+  else
+    0
+
+/-- Explicit non-asymptotic $O(N K^2 \log K)$ upper bound on the executed operation count
+`featExecOps` of `FEAT` when $1 \le N \le K$. -/
+theorem featExecOps_le (g : Fin N → Fin K → ℝ) (Pbar : Fin N → ℝ)
+    (sigmaSq delta beta : ℝ) (hN : 1 ≤ N) (hNK : N ≤ K) :
+    featExecOps g Pbar sigmaSq delta beta ≤
+      2 * (5 * featBisectionSteps delta + 13) * N * K ^ 2 * (Nat.clog 2 (K + 2) + 1) := by
+  have hK : 0 < K := by omega
+  have : NeZero K := ⟨hK.ne'⟩
+  unfold featExecOps
+  rw [dite_eq_left hK]
+  have hunion0 : (⋃ n : Fin N, ((∅ : Finset (Fin K)) : Set (Fin K))) ∪
+      ((Finset.univ : Finset (Fin K)) : Set (Fin K)) = Set.univ := by
+    ext x; simp
+  have hbound := featLoopExecOps_le g Pbar sigmaSq delta beta (normGain g) hN hNK (N + K + 1)
+    Finset.univ (fun _ ↦ ∅) (List.finRange N) (List.finRange N)
+    (by simp [Finset.card_univ, Fintype.card_fin, List.length_finRange]; omega)
+    (List.nodup_finRange N) (List.nodup_finRange N) (fun _ h ↦ h)
+    (fun _ _ _ _ _ ↦ by dsimp [Function.onFun]; exact Finset.disjoint_empty_left _)
+    (fun _ ↦ Finset.disjoint_empty_left _)
+    hunion0
+  simp only [Finset.card_univ, Fintype.card_fin, List.length_finRange] at hbound
+  have hNK_le : K + N ≤ 2 * K := by omega
+  calc featLoopExecOps g Pbar sigmaSq delta beta (normGain g) (N + K + 1)
+        Finset.univ (fun _ ↦ ∅) (List.finRange N) (List.finRange N)
+      ≤ (K + N) * ((5 * featBisectionSteps delta + 13) * N * K * (Nat.clog 2 (K + 2) + 1)) :=
+        hbound
+    _ ≤ (2 * K) * ((5 * featBisectionSteps delta + 13) * N * K * (Nat.clog 2 (K + 2) + 1)) :=
+        Nat.mul_le_mul_right _ hNK_le
+    _ = 2 * (5 * featBisectionSteps delta + 13) * N * K ^ 2 * (Nat.clog 2 (K + 2) + 1) := by ring
 
 end MainLoop
 

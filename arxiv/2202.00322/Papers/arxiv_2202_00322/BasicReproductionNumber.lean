@@ -74,7 +74,7 @@ $q = 1 - p$:
 ## Source correspondence
 
 - `goetz_sir_globallocal.tex` (`arXiv:2202.00322v1`), Section 4
-  (, lines 331–395) and Subsection 3.3 (`\eqref{E:tilde_beta_p}`, lines 289–306).
+  (lines 331–395) and Subsection 3.3 (threshold `\tilde{\beta}_p`, lines 289–306).
 
 ## Formalization Notes
 

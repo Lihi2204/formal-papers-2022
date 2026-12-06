@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import PaperLib.Analysis.OrthogonalPolynomials.JacobiAsymptotics.WeightedL2Bounds
 public import Papers.arxiv_2206_09901.EdgeConcentration
 
@@ -25,7 +26,7 @@ Formalization of the average-case convergence rates of the Generalized Chebyshev
 asymptotic average-case optimality across edge-concentrated spectral distributions from Cunha,
 Gidel, Pedregosa, Scieur, and Paquette, *Only Tails Matter: Average-Case Universality and
 Robustness in the Convex Regime* (`arXiv:2206.09901v1`), under standard Lean axioms inside
-`Papers.«arxiv-2206.09901»`.
+`Papers.arxiv_2206_09901`.
 
 ## Main declarations
 
@@ -44,7 +45,8 @@ Robustness in the Convex Regime* (`arXiv:2206.09901v1`), under standard Lean axi
   `Optimization.integral_shiftedResidualJacobiPoly_sq_mul_pow_isTheta`,
   `Optimization.expected_gcmIter_averageCase_rates`.
 * `gcm_critical_paper_exp_typo_counterexample`, `gcm_semicritical_missing_log_counterexample`,
-  `gcm_not_asymptotically_equiv_counterexample`.
+  `gcm_not_asymptotically_equiv_counterexample`,
+  `gcm_not_asymptotically_equiv_isEquivalent_counterexample`.
 * `Polynomial.shiftedResidualJacobiPoly_eq_optimalResidualPoly_betaSpectralDist`,
   `Optimization.gcmAverageRate_optimal`, `Optimization.optimal_averageCase_rate_isTheta`,
   `Optimization.expected_optimal_averageCase_rates`.
@@ -52,19 +54,20 @@ Robustness in the Convex Regime* (`arXiv:2206.09901v1`), under standard Lean axi
 ## Source correspondence
 
 * `main.tex` (Section 4, lines 465–515; Appendix C, lines 831–931):
-  - Theorem 4.1 (`\label{thm: jacobirates}`, repaired): `gcmAverageRate`,
+  - Theorem 4.1 (`main.tex:465–484`, repaired): `gcmAverageRate`,
     `integral_Icc_shiftedResidualJacobiPoly_sq_isBigO`,
     `integral_betaSpectralDist_shiftedResidualJacobiPoly_sq_mul_pow_isTheta`,
     `integral_shiftedResidualJacobiPoly_sq_mul_pow_isTheta`, `expected_gcmIter_averageCase_rates`,
     `gcm_critical_paper_exp_typo_counterexample`, `gcm_semicritical_missing_log_counterexample`,
-    `gcm_not_asymptotically_equiv_counterexample`.
-  - Theorem 4.2 (`\label{thm: optimality}`):
+    `gcm_not_asymptotically_equiv_counterexample`,
+    `gcm_not_asymptotically_equiv_isEquivalent_counterexample`.
+  - Theorem 4.2 (`main.tex:500–509`):
     `shiftedResidualJacobiPoly_eq_optimalResidualPoly_betaSpectralDist`,
     `optimal_averageCase_rate_isTheta`, `expected_optimal_averageCase_rates`.
 
 ## Formalization notes
 
-* Theorem 4.1 (`\label{thm: jacobirates}`, lines 465–484 and 831–845 of `arXiv:2206.09901v1`):
+* Theorem 4.1 (`main.tex:465–484, 831–845` of `arXiv:2206.09901v1`):
   1. Double-critical branch (`α = τ + 1 / 2 ∧ β = ξ + l + 1 / 2`): lines 471 and 478 write
      `e_1 = -2(ξ + 2)\log t`, `e_2 = -2(ξ + 3)\log t` inside the exponent instead of
      `t ^ (-2(ξ + 2)) * \log t` (`gcm_critical_paper_exp_typo_counterexample`).
@@ -1088,6 +1091,47 @@ theorem gcm_not_asymptotically_equiv_counterexample :
       (hx₀_meas.sub hxStar_meas).aemeasurable hv_int hIndep 1 hcov (fun m _ ↦ hH_int m)
     rw [hq, hESD]; norm_num [g]
   simpa only [hEq] using hlim
+
+private lemma tendsto_div_of_isEquivalent_const_mul {u r : ℕ → ℝ}
+    (hr : ∀ᶠ t : ℕ in atTop, r t ≠ 0) {C : ℝ} (heq : u ~[atTop] fun t ↦ C * r t) :
+    Tendsto (fun t ↦ u t / r t) atTop (nhds C) := by
+  have ho : (fun t ↦ u t - C * r t) =o[atTop] r :=
+    heq.isLittleO.trans_isBigO ((Asymptotics.isBigO_refl r atTop).const_mul_left C)
+  have hlim := ho.tendsto_div_nhds_zero.add_const C; rw [zero_add] at hlim
+  exact hlim.congr'
+    (hr.mono fun t hrt ↦ by rw [sub_div, mul_div_cancel_right₀ C hrt, sub_add_cancel])
+
+/-- Explicit `~[atTop]` non-equivalence corollary of `gcm_not_asymptotically_equiv_counterexample`:
+on the `d = 2` random SPD quadratic problem with `HasEdgeConcentration 1 0 0`, there is no
+constant `C : ℝ` with `𝔼[f(x_t) - f(xStar)] ~ C * t ^ (-4)` as `t → ∞`. -/
+theorem gcm_not_asymptotically_equiv_isEquivalent_counterexample :
+    ∃ ν : Measure ℝ, ProbabilityTheory.HasEdgeConcentration 1 0 0 ν ∧
+      (¬ ∃ C : ℝ, (fun t : ℕ ↦
+        ∫ x, ((Polynomial.shiftedResidualJacobiPoly 1 0 2 t).eval x) ^ 2 * x ∂ν) ~[Filter.atTop]
+          (fun t : ℕ ↦ C * (t : ℝ) ^ (-4 : ℝ))) ∧
+      ∃ (Ω : Type) (_ : MeasureSpace Ω) (_ : IsProbabilityMeasure (ℙ : Measure Ω))
+        (H : Ω → Matrix (Fin 2) (Fin 2) ℝ) (hH : ∀ ω, (H ω).PosDef)
+        (xStar x₀ : Ω → EuclideanSpace ℝ (Fin 2)),
+        Measurable H ∧ Measurable xStar ∧ Measurable x₀ ∧
+        H ⟂ᵢ[ℙ] (fun ω ↦ x₀ ω - xStar ω) ∧
+        (∀ i j : Fin 2, Integrable (fun ω ↦ (x₀ ω - xStar ω) i * (x₀ ω - xStar ω) j) ℙ) ∧
+        (∀ i j : Fin 2,
+          ∫ ω, (x₀ ω - xStar ω) i * (x₀ ω - xStar ω) j ∂ℙ =
+            (1 : ℝ) ^ 2 * (if i = j then 1 else 0)) ∧
+        ProbabilityTheory.expectedSpectralDist (by decide) H hH = ν ∧
+        ¬ ∃ C : ℝ,
+          (fun t : ℕ ↦
+            ∫ ω, (quadObj (H ω) (xStar ω) (gcmIter (H ω) (xStar ω) 1 0 2 (x₀ ω) t) -
+              quadObj (H ω) (xStar ω) (xStar ω)) ∂ℙ) ~[Filter.atTop]
+            (fun t : ℕ ↦ C * (t : ℝ) ^ (-4 : ℝ)) := by
+  obtain ⟨ν, hν, hno_lim, Ω, mΩ, hProb, H, hH, xStar, x₀, hH_meas, hxStar_meas, hx₀_meas,
+    hIndep, hv_int, hcov, hESD, hno_obj_lim⟩ := gcm_not_asymptotically_equiv_counterexample
+  have hr_ne : ∀ᶠ t : ℕ in atTop, (t : ℝ) ^ (-4 : ℝ) ≠ 0 :=
+    (eventually_ge_atTop (1 : ℕ)).mono fun t ht ↦
+      (Real.rpow_pos_of_pos (Nat.cast_pos.mpr (by omega)) _).ne'
+  refine ⟨ν, hν, fun ⟨C, heqv⟩ ↦ hno_lim ⟨C, tendsto_div_of_isEquivalent_const_mul hr_ne heqv⟩,
+    Ω, mΩ, hProb, H, hH, xStar, x₀, hH_meas, hxStar_meas, hx₀_meas, hIndep, hv_int, hcov, hESD,
+    fun ⟨C, heqv⟩ ↦ hno_obj_lim ⟨C, tendsto_div_of_isEquivalent_const_mul hr_ne heqv⟩⟩
 
 end GcmRateCounterexamples
 

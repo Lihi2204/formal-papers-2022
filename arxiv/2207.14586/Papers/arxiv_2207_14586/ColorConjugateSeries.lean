@@ -44,9 +44,7 @@ Theorems* (`arXiv:2207.14586v1`).
 
 ## Source correspondence
 
-- `arXiv:2207.14586v1`, Section 1 (Theorem 1.6 `\label{theorem:bridges_uncu}`,
-  `\label{theorem:bridges_uncu_1}`; Theorem 1.9 `\label{theorem:color_conjugate_identity}`,
-  `\label{theorem:color_conjugate_identity_1}`, `\label{theorem:color_conjugate_identity_2}`)
+- `arXiv:2207.14586v1`, Section 1 (Theorem 1.6, eq. (11); Theorem 1.9, eqs. (13)–(14))
   and Section 4 (proof of Theorem 1.9, eq. (21), lines 633–642).
 
 ## Formalization notes
@@ -56,7 +54,7 @@ Theorems* (`arXiv:2207.14586v1`).
   z^{\ell(\mu)} q^{|\mu|} = (qz; q)_\infty^{-t}$ (`colorConjugate_eq8_erratum_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14586
 
@@ -170,7 +168,7 @@ def coloredPartitionSigmaEquiv (t : ℕ) :
     rw [hparts, _root_.YoungDiagram.sort_coe_rowLens]
 
 @[simp] theorem coloredPartitionSigmaEquiv_symm_fst (t : ℕ) (δ : Fin t → _root_.YoungDiagram) :
-    ((coloredPartitionSigmaEquiv t).symm δ).1 = ∑ c : Fin t, (δ c).card := rfl
+    ((coloredPartitionSigmaEquiv t).symm δ).1 = ∑ c : Fin t, (δ c).card := by rfl
 
 @[simp] theorem colorCount_coloredPartitionSigmaEquiv_symm (t : ℕ)
     (δ : Fin t → _root_.YoungDiagram) (c : Fin t) :

@@ -15,13 +15,13 @@ public import CslibFrontier.Privacy.DifferentialPrivacy.Hamming
 public import CslibFrontier.Privacy.DifferentialPrivacy.Sensitivity
 public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
-public import Papers.arxiv_2205_03083.MIFE
 public import TauCeti.Probability.Distributions.Laplace.Basic
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2205_03083.MIFE
 import TauCeti.Probability.Distributions.Laplace.Affine
 
 /-!
@@ -37,8 +37,8 @@ reusing `TauCeti.Probability.Distributions.Laplace.Basic` and
 
 * `Papers.arxiv_2205_03083.NeighbouringDatasets`: Definition 2 (`main.tex:369-374`),
   `ℓ₁`-adjacency `‖DS - DS'‖₁ ≤ 1` for count/numerical datasets `ι → ℕ`.
-* `Papers.arxiv_2205_03083.EpsDP`, `DatasetEpsDP`: Definition 3 (`main.tex:376-384`,
-  ), measure-theoretic `ε`-differential privacy for arbitrary measurable output
+* `Papers.arxiv_2205_03083.EpsDP`, `DatasetEpsDP`: Definition 3 (`main.tex:376-384`),
+  measure-theoretic `ε`-differential privacy for arbitrary measurable output
   spaces (bridged to `Cslib.Privacy.DifferentiallyPrivate` on discrete `PMF` mechanisms).
 * `Papers.arxiv_2205_03083.laplaceMechanism`: Definition 5 (`main.tex:404-410`), the Laplace
   mechanism `q(DS) + Y` with `Y ~ Lap(0, b)` using `TauCeti.Probability.laplaceMeasure`.
@@ -439,7 +439,7 @@ theorem psfeReadMechanism_eq_laplaceMechanism {D : Type*} (q : D → ℝ) (sk b 
 /-- **Section 7.3 Theorem (`main.tex:612-630`)** for a general sensitivity-bounded query `q`:
 for any neighbouring datasets in `ℕ^ι`, any query `q` with `ℓ₁`-sensitivity at most `Δ > 0`,
 any privacy budget `ε > 0`, and any MIFE key sum `sk : ℝ`, `PSFE.Read` with noise
-`e ~ Lap(0, Δ / ε)` satisfies `ε`-differential privacy (Definition 3, ). -/
+`e ~ Lap(0, Δ / ε)` satisfies `ε`-differential privacy (Definition 3). -/
 theorem psfeRead_epsDP {ι : Type*} [Fintype ι] {q : (ι → ℕ) → ℝ} {Δ ε : ℝ} (sk : ℝ)
     (hΔ : 0 < Δ) (hε : 0 < ε) (hSens : Sensitivity NeighbouringDatasets q Δ) :
     DatasetEpsDP (psfeReadMechanism q sk (Δ / ε)) ε := by
@@ -448,6 +448,78 @@ theorem psfeRead_epsDP {ι : Type*} [Fintype ι] {q : (ι → ℕ) → ℝ} {Δ 
     exact psfeReadMechanism_eq_laplaceMechanism q sk (Δ / ε) ds
   rw [heq]
   exact laplaceMechanism_epsDP hΔ hε hSens
+
+/-- Sharpness witness for the missing sensitivity hypothesis in Section 7.3 (`main.tex:612-614`):
+for the query `q(ds) = 2 * ds 0` (whose sensitivity is `2 > 1`), `PSFE.Read` with unit-scale noise
+`Lap(0, 1 / 1)` fails `1`-differential privacy. -/
+theorem psfeRead_not_epsDP_of_unbounded_sensitivity (sk : ℝ) :
+    ¬ DatasetEpsDP (psfeReadMechanism (fun ds : Fin 2 → ℕ ↦ 2 * (ds 0 : ℝ)) sk (1 / 1)) 1 := by
+  intro hdp
+  let q : (Fin 2 → ℕ) → ℝ := fun ds ↦ 2 * (ds 0 : ℝ)
+  let ds : Fin 2 → ℕ := ![1, 0]
+  let ds' : Fin 2 → ℕ := ![0, 0]
+  have hadj : NeighbouringDatasets ds ds' := by
+    rw [neighbouringDatasets_iff_int_sum_le_one]
+    decide
+  have hle := hdp hadj (measurableSet_Ici (a := (2 : ℝ)))
+  simp only [psfeReadMechanism_eq_laplaceMechanism, laplaceMechanism_eq_laplaceMeasure,
+    div_one] at hle
+  have hq : (2 * (ds 0 : ℝ)) = 2 := by simp [ds]
+  have hq' : (2 * (ds' 0 : ℝ)) = 0 := by simp [ds']
+  rw [hq, hq', laplaceMeasure_eq_withDensity, laplaceMeasure_eq_withDensity,
+    withDensity_apply _ measurableSet_Ici, withDensity_apply _ measurableSet_Ici] at hle
+  have hdens : ∀ r ∈ Set.Ici (2 : ℝ),
+      laplacePDF 0 1 r = ENNReal.ofReal (Real.exp (-2)) * laplacePDF 2 1 r := by
+    intro r hr
+    rw [Set.mem_Ici] at hr
+    rw [laplacePDF_eq_ofReal, laplacePDF_eq_ofReal,
+      ← ENNReal.ofReal_mul (Real.exp_pos _).le, laplacePDFReal_of_pos zero_lt_one,
+      laplacePDFReal_of_pos zero_lt_one]
+    congr 1
+    rw [sub_zero, abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
+    have hpow : Real.exp (-r / 1) = Real.exp (-2) * Real.exp (-(r - 2) / 1) := by
+      rw [← Real.exp_add]
+      ring_nf
+    rw [hpow]
+    ring
+  have hright :
+      ∫⁻ r in Set.Ici (2 : ℝ), laplacePDF 0 1 r ∂volume =
+        ENNReal.ofReal (Real.exp (-2)) *
+          ∫⁻ r in Set.Ici (2 : ℝ), laplacePDF 2 1 r ∂volume := by
+    rw [setLIntegral_congr_fun measurableSet_Ici hdens,
+      lintegral_const_mul _ (measurable_laplacePDF 2 1)]
+  rw [hright, ← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add] at hle
+  have hpos : 0 < ∫⁻ r in Set.Ici (2 : ℝ), laplacePDF 2 1 r ∂volume := by
+    have hsub : Set.Icc (2 : ℝ) 3 ⊆ Set.Ici 2 := fun r hr ↦ hr.1
+    refine lt_of_lt_of_le ?_ (lintegral_mono' (Measure.restrict_mono hsub le_rfl) le_rfl)
+    have hlow : ∀ r ∈ Set.Icc (2 : ℝ) 3, laplacePDF 2 1 3 ≤ laplacePDF 2 1 r := by
+      intro r hr
+      rw [laplacePDF_eq_ofReal, laplacePDF_eq_ofReal]
+      refine ENNReal.ofReal_le_ofReal ?_
+      rw [laplacePDFReal_of_pos zero_lt_one, laplacePDFReal_of_pos zero_lt_one]
+      refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
+      rw [abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 - 2),
+        abs_of_nonneg (sub_nonneg.mpr hr.1)]
+      linarith [hr.2]
+    have hlt := setLIntegral_mono_ae' (μ := volume) measurableSet_Icc (ae_of_all _ hlow)
+    rw [setLIntegral_const, Real.volume_Icc] at hlt
+    have hc : 0 < laplacePDF 2 1 3 := by
+      rw [laplacePDF_eq_ofReal, ENNReal.ofReal_pos]
+      exact laplacePDFReal_pos zero_lt_one 2 3
+    have hv : (0 : ℝ≥0∞) < ENNReal.ofReal (3 - 2) := by norm_num
+    exact lt_of_lt_of_le (ENNReal.mul_pos hc.ne' hv.ne') hlt
+  have htop : (∫⁻ r in Set.Ici (2 : ℝ), laplacePDF 2 1 r ∂volume) ≠ ⊤ := by
+    have : IsProbabilityMeasure (laplaceMeasure 2 1) :=
+      isProbabilityMeasure_laplaceMeasure zero_lt_one (2 : ℝ)
+    rw [← withDensity_apply _ measurableSet_Ici, ← laplaceMeasure_eq_withDensity]
+    exact measure_ne_top _ _
+  have h1 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal (Real.exp (1 + -2)) := by
+    have hmul := hle
+    conv_lhs at hmul => rw [← one_mul (∫⁻ r in Set.Ici (2 : ℝ), laplacePDF 2 1 r ∂volume)]
+    exact (ENNReal.mul_le_mul_iff_left hpos.ne' htop).mp hmul
+  rw [← ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal_iff (Real.exp_pos _).le] at h1
+  have hexp : Real.exp (1 + -2) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
+  linarith
 
 /-- Concrete `PSFE.Read` mechanism instantiated directly on `MIFE_{ℓ₁}` ciphertexts
 `mifeL1Enc K i (ds i)` for a queried index subset `S : Finset (Fin n)` with noise
@@ -536,5 +608,9 @@ theorem psfeRead_dp_witness :
     decide
   · rw [psfeReadMifeL1Mechanism_eq_laplaceMechanism]
     exact isProbabilityMeasure_laplaceMechanism _ (by norm_num) _
+
+attribute [nolint defsWithUnderscore]
+  NeighbouringDatasets EpsDP DatasetEpsDP laplaceMechanism
+  psfeReadMechanism psfeReadMifeL1Mechanism psfeReadMifeLinearMechanism
 
 end Papers.arxiv_2205_03083

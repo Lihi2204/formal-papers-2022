@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v1),
+André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v5),
 https://arxiv.org/abs/2212.03171. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,13 +13,13 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
-# Counterexample to the `limsup` Ratio-Test Radius and Non-Vacuity Witnesses (`arXiv:2212.03171v1`)
+# Counterexample to the `limsup` Ratio-Test Radius and Non-Vacuity Witnesses (`arXiv:2212.03171v5`)
 
 This module constructs the smooth $1$-periodic counterexample `ratioCounterexample` demonstrating
 that the $\lambda$-exponential Taylor series can fail to converge inside the disk determined by
-$\limsup_{j \to \infty} \frac{j \, \|D^{\lambda,(j)} a(x_0)\|}{\|D^{\lambda,(j+1)} a(x_0)\|}$,
+$\limsup_{j \to \infty} \frac{(j + 1) \, \|D^{\lambda,(j)} a(x_0)\|}{\|D^{\lambda,(j+1)} a(x_0)\|}$,
 thereby establishing the necessity of the $\liminf$ ratio radius `expTaylorRatioRadius` in
-`Papers/arxiv-2212.03171/RatioTest.lean`. It also provides non-degenerate $1$-periodic $C^\infty$
+`Papers/arxiv_2212_03171/RatioTest.lean`. It also provides non-degenerate $1$-periodic $C^\infty$
 witnesses for both branches ($r \le 2$ and $r > 2$) of the periodic ratio-test theorem
 `summable_expTaylorTerm_two_pi_I_div`.
 
@@ -31,7 +31,7 @@ witnesses for both branches ($r \le 2$ and $r > 2$) of the periodic ratio-test t
 - `iterExpDeriv_ratioCounterexample_zero`, `iterExpDeriv_ratioCounterexample_zero_ne_zero`,
   `limsup_ratio_ratioCounterexample_real`, `limsup_ratio_ratioCounterexample_ennreal`,
   `expTaylorRatioRadius_ratioCounterexample_zero`: exact coefficient evaluation
-  $D^{2\pi i,(j)} a(0) = j! (-4)^{\lfloor j/2 \rfloor}$, showing $\limsup = 1$ while
+  $D^{2\pi i,(j)} a(0) = j! \, (-4)^{\lfloor j/2 \rfloor}$, showing $\limsup = 1$ while
   $\liminf = 1/4$.
 - `not_summable_expTaylorTerm_ratioCounterexample`,
   `not_exists_tendsto_expTaylorPoly_ratioCounterexample`,
@@ -68,7 +68,7 @@ private lemma norm_expTaylorTerm (lam : ℂ) (a : ℝ → ℂ) (x₀ x : ℝ) (j
 $a(x) = \frac{e^{2\pi i x}}{1 + 4(e^{2\pi i x} - 1)^2}$ whose $2\pi i$-exponential Taylor series at
 $x_0 = 0$ has reciprocal-ratio $\limsup$ equal to $1$, ratio radius $\liminf$ equal to $1/4$, and
 diverges at $x = 1/8$. -/
-@[expose] def ratioCounterexample (x : ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore] def ratioCounterexample (x : ℝ) : ℂ :=
   Complex.exp (2 * Real.pi * Complex.I * x) /
     (1 + 4 * (Complex.exp (2 * Real.pi * Complex.I * x) - 1) ^ 2)
 
@@ -306,10 +306,9 @@ private lemma norm_iterExpDeriv_ratioCounterexample_zero (j : ℕ) :
     show ‖(-4 : ℂ)‖ = (4 : ℝ) by norm_num]
 
 private lemma ratio_ratioCounterexample_even (m : ℕ) :
-    ((2 * m : ℕ) : ℝ) *
+    ((2 * m + 1 : ℕ) : ℝ) *
         ‖iterExpDeriv (2 * Real.pi * Complex.I) (2 * m) ratioCounterexample 0‖ /
-        ‖iterExpDeriv (2 * Real.pi * Complex.I) (2 * m + 1) ratioCounterexample 0‖ =
-      ((2 * m : ℕ) : ℝ) / ((2 * m + 1 : ℕ) : ℝ) := by
+        ‖iterExpDeriv (2 * Real.pi * Complex.I) (2 * m + 1) ratioCounterexample 0‖ = 1 := by
   rw [norm_iterExpDeriv_ratioCounterexample_zero, norm_iterExpDeriv_ratioCounterexample_zero,
     show (2 * m) / 2 = m by omega, show (2 * m + 1) / 2 = m by omega, Nat.factorial_succ]
   have hfac : (((2 * m).factorial : ℝ)) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
@@ -318,10 +317,9 @@ private lemma ratio_ratioCounterexample_even (m : ℕ) :
   push_cast; field_simp [hfac, hpow, hm1]
 
 private lemma ratio_ratioCounterexample_odd (m : ℕ) :
-    ((2 * m + 1 : ℕ) : ℝ) *
+    ((2 * m + 2 : ℕ) : ℝ) *
         ‖iterExpDeriv (2 * Real.pi * Complex.I) (2 * m + 1) ratioCounterexample 0‖ /
-        ‖iterExpDeriv (2 * Real.pi * Complex.I) (2 * m + 2) ratioCounterexample 0‖ =
-      ((2 * m + 1 : ℕ) : ℝ) / (4 * ((2 * m + 2 : ℕ) : ℝ)) := by
+        ‖iterExpDeriv (2 * Real.pi * Complex.I) (2 * m + 2) ratioCounterexample 0‖ = 1 / 4 := by
   rw [norm_iterExpDeriv_ratioCounterexample_zero, norm_iterExpDeriv_ratioCounterexample_zero]
   have hfac_succ : (2 * m + 2).factorial = (2 * m + 2) * (2 * m + 1).factorial :=
     Nat.factorial_succ (2 * m + 1)
@@ -333,61 +331,48 @@ private lemma ratio_ratioCounterexample_odd (m : ℕ) :
   push_cast; field_simp [hfac, hpow, hm2]
 
 private lemma ratio_ratioCounterexample_bounds (j : ℕ) :
-    (1 / 4 : ℝ) * ((j : ℝ) / ((j : ℝ) + 1)) ≤
-        (j : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
+    (1 / 4 : ℝ) ≤
+        ((j + 1 : ℕ) : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
           ‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖ ∧
-      (j : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
+      ((j + 1 : ℕ) : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
           ‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖ ≤ 1 := by
   rcases Nat.even_or_odd' j with ⟨m, rfl | rfl⟩
-  · rw [ratio_ratioCounterexample_even m]
-    have hnonneg : 0 ≤ (2 * (m : ℝ)) / (2 * (m : ℝ) + 1) := by positivity
-    refine ⟨by push_cast; linarith, ?_⟩
-    rw [div_le_one (by positivity)]; push_cast; linarith
-  · rw [show 2 * m + 1 + 1 = 2 * m + 2 by omega, ratio_ratioCounterexample_odd m]
-    refine ⟨le_of_eq ?_, ?_⟩
-    · have hm2 : (2 * (m : ℝ) + 2) ≠ 0 := by positivity
-      push_cast; field_simp [hm2]; ring
-    · rw [div_le_one (by positivity)]; push_cast; linarith
+  · rw [ratio_ratioCounterexample_even m]; norm_num
+  · rw [show 2 * m + 1 + 1 = 2 * m + 2 by omega, ratio_ratioCounterexample_odd m]; norm_num
 
 private lemma ratio_ratioCounterexample_ennreal_eq_ofReal (j : ℕ) :
-    (((j : ENNReal) *
+    ((((j + 1 : ℕ) : ENNReal) *
         (‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖₊ : ENNReal)) /
         (‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖₊ : ENNReal)) =
       ENNReal.ofReal
-        ((j : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
+        (((j + 1 : ℕ) : ℝ) *
+          ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
           ‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖) := by
   have hpos : 0 < ‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖ :=
     norm_pos_iff.mpr (iterExpDeriv_ratioCounterexample_zero_ne_zero (j + 1))
-  rw [ENNReal.ofReal_div_of_pos hpos, ENNReal.ofReal_mul (Nat.cast_nonneg j),
+  rw [ENNReal.ofReal_div_of_pos hpos, ENNReal.ofReal_mul (Nat.cast_nonneg (j + 1)),
     ENNReal.ofReal_natCast, ofReal_norm_eq_coe_nnnorm, ofReal_norm_eq_coe_nnnorm]
 
 private lemma exists_gt_ratio_ratioCounterexample {y : ℝ} (hy : y < 1) (N : ℕ) :
     ∃ j ≥ N,
-      y < (j : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
+      y < ((j + 1 : ℕ) : ℝ) *
+        ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
         ‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖ := by
-  have h1y : 0 < 1 - y := sub_pos.mpr hy
-  obtain ⟨m, hm⟩ := exists_nat_gt (max (y / (1 - y)) (N : ℝ))
-  have hmN : N ≤ 2 * m := by
-    have h2 : N ≤ m := Nat.cast_le.mp (lt_of_le_of_lt (le_max_right _ _) hm).le
-    omega
-  refine ⟨2 * m, hmN, ?_⟩
-  have hmul : y < (m : ℝ) * (1 - y) :=
-    (div_lt_iff₀ h1y).mp (lt_of_le_of_lt (le_max_left _ _) hm)
-  have hm_nonneg : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-  rw [ratio_ratioCounterexample_even m, lt_div_iff₀ (by positivity)]
-  push_cast; nlinarith
+  refine ⟨2 * N, by omega, ?_⟩
+  rw [ratio_ratioCounterexample_even N]
+  exact hy
 
 /-- In $\mathbb{R}$, the reciprocal ratio sequence
-$j \, \|D^{2\pi i,(j)} a(0)\| / \|D^{2\pi i,(j+1)} a(0)\|$ for `ratioCounterexample` has
+$(j + 1) \, \|D^{2\pi i,(j)} a(0)\| / \|D^{2\pi i,(j+1)} a(0)\|$ for `ratioCounterexample` has
 $\limsup = 1$. -/
 theorem limsup_ratio_ratioCounterexample_real :
     Filter.limsup
         (fun j : ℕ ↦
-          (j : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
+          ((j + 1 : ℕ) : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
             ‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖)
         atTop = 1 := by
   let u : ℕ → ℝ := fun j ↦
-    (j : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
+    ((j + 1 : ℕ) : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
       ‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖
   have hbdd_le : IsBoundedUnder (· ≤ ·) atTop u :=
     ⟨1, eventually_map.mpr (Filter.Eventually.of_forall fun j ↦
@@ -406,15 +391,15 @@ $x_0 = 0$ has $\limsup = 1$. -/
 theorem limsup_ratio_ratioCounterexample_ennreal :
     Filter.limsup
         (fun j : ℕ ↦
-          ((j : ENNReal) *
+          (((j + 1 : ℕ) : ENNReal) *
               (‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖₊ : ENNReal)) /
             (‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖₊ : ENNReal))
         atTop = 1 := by
   let u : ℕ → ℝ := fun j ↦
-    (j : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
+    ((j + 1 : ℕ) : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
       ‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖
   let uE : ℕ → ENNReal := fun j ↦
-    ((j : ENNReal) *
+    (((j + 1 : ℕ) : ENNReal) *
         (‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖₊ : ENNReal)) /
       (‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖₊ : ENNReal)
   have huE_eq : ∀ j, uE j = ENNReal.ofReal (u j) := ratio_ratioCounterexample_ennreal_eq_ofReal
@@ -441,10 +426,10 @@ theorem expTaylorRatioRadius_ratioCounterexample_zero :
     expTaylorRatioRadius (2 * Real.pi * Complex.I) ratioCounterexample 0 = 1 / 4 := by
   rw [expTaylorRatioRadius_def]
   let u : ℕ → ℝ := fun j ↦
-    (j : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
+    ((j + 1 : ℕ) : ℝ) * ‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖ /
       ‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖
   let uE : ℕ → ENNReal := fun j ↦
-    ((j : ENNReal) *
+    (((j + 1 : ℕ) : ENNReal) *
         (‖iterExpDeriv (2 * Real.pi * Complex.I) j ratioCounterexample 0‖₊ : ENNReal)) /
       (‖iterExpDeriv (2 * Real.pi * Complex.I) (j + 1) ratioCounterexample 0‖₊ : ENNReal)
   have huE_eq : ∀ j, uE j = ENNReal.ofReal (u j) := ratio_ratioCounterexample_ennreal_eq_ofReal
@@ -454,32 +439,20 @@ theorem expTaylorRatioRadius_ratioCounterexample_zero :
   apply le_antisymm
   · rw [liminf_le_iff]; intro y hy; rw [frequently_atTop]; intro N
     refine ⟨2 * N + 1, by omega, ?_⟩
-    have hu_odd : u (2 * N + 1) = ((2 * N + 1 : ℕ) : ℝ) / (4 * ((2 * N + 2 : ℕ) : ℝ)) := by
-      change ((2 * N + 1 : ℕ) : ℝ) *
+    have hu_odd : u (2 * N + 1) = 1 / 4 := by
+      change ((2 * N + 2 : ℕ) : ℝ) *
           ‖iterExpDeriv (2 * Real.pi * Complex.I) (2 * N + 1) ratioCounterexample 0‖ /
-          ‖iterExpDeriv (2 * Real.pi * Complex.I) ((2 * N + 1) + 1) ratioCounterexample 0‖ = _
+          ‖iterExpDeriv (2 * Real.pi * Complex.I) ((2 * N + 1) + 1) ratioCounterexample 0‖ = 1 / 4
       rw [show (2 * N + 1) + 1 = 2 * N + 2 by omega]; exact ratio_ratioCounterexample_odd N
-    have hodd_lt : u (2 * N + 1) < 1 / 4 := by
-      rw [hu_odd, div_lt_div_iff₀ (by positivity) (by norm_num)]; push_cast; linarith
-    have henn_lt : uE (2 * N + 1) < 1 / 4 := by
-      rw [huE_eq (2 * N + 1), hquarter]
-      exact (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mpr hodd_lt
-    exact lt_trans henn_lt hy
+    have henn_eq : uE (2 * N + 1) = 1 / 4 := by rw [huE_eq (2 * N + 1), hu_odd, hquarter]
+    rwa [henn_eq]
   · rw [le_liminf_iff]; intro y hy
     have hy_top : y ≠ ⊤ := (lt_of_lt_of_le hy (by simp)).ne
     have hy_real : y.toReal < 1 / 4 := by
       have h1 := ENNReal.toReal_strict_mono (by simp : (1 / 4 : ENNReal) ≠ ⊤) hy
       rwa [hquarter, ENNReal.toReal_ofReal (by norm_num)] at h1
-    rw [eventually_atTop]
-    have hgap : 0 < 1 - 4 * y.toReal := by linarith
-    obtain ⟨N, hN⟩ := exists_nat_gt ((4 * y.toReal) / (1 - 4 * y.toReal))
-    refine ⟨N, fun j hj ↦ ?_⟩
-    have hj_gt : (4 * y.toReal) / (1 - 4 * y.toReal) < (j : ℝ) :=
-      lt_of_lt_of_le hN (Nat.cast_le.mpr hj)
-    have hmul : 4 * y.toReal < (j : ℝ) * (1 - 4 * y.toReal) := (div_lt_iff₀ hgap).mp hj_gt
-    have hlow : y.toReal < (1 / 4 : ℝ) * ((j : ℝ) / ((j : ℝ) + 1)) := by
-      rw [mul_div_assoc', lt_div_iff₀ (by positivity)]; linarith
-    have hu_gt : y.toReal < u j := lt_of_lt_of_le hlow (ratio_ratioCounterexample_bounds j).1
+    refine Filter.Eventually.of_forall fun j ↦ ?_
+    have hu_gt : y.toReal < u j := lt_of_lt_of_le hy_real (ratio_ratioCounterexample_bounds j).1
     have hu_pos : 0 < u j := lt_of_le_of_lt ENNReal.toReal_nonneg hu_gt
     rw [huE_eq j, ← ENNReal.ofReal_toReal hy_top]
     exact (ENNReal.ofReal_lt_ofReal_iff hu_pos).mpr hu_gt
@@ -589,11 +562,11 @@ theorem exists_contDiff_limsup_ratio_gt_divergent :
       (∀ j : ℕ, iterExpDeriv lam j a x₀ ≠ 0) ∧
       Filter.limsup
         (fun j : ℕ ↦
-          (j : ℝ) * ‖iterExpDeriv lam j a x₀‖ / ‖iterExpDeriv lam (j + 1) a x₀‖)
+          ((j + 1 : ℕ) : ℝ) * ‖iterExpDeriv lam j a x₀‖ / ‖iterExpDeriv lam (j + 1) a x₀‖)
         atTop = 1 ∧
       Filter.limsup
         (fun j : ℕ ↦
-          ((j : ENNReal) * (‖iterExpDeriv lam j a x₀‖₊ : ENNReal)) /
+          (((j + 1 : ℕ) : ENNReal) * (‖iterExpDeriv lam j a x₀‖₊ : ENNReal)) /
             (‖iterExpDeriv lam (j + 1) a x₀‖₊ : ENNReal))
         atTop = 1 ∧
       expTaylorRatioRadius lam a x₀ = 1 / 4 ∧
@@ -724,51 +697,31 @@ theorem exists_ratioRadius_gt_two_witness :
     rw [hderiv j]
     exact mul_ne_zero (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j)) (pow_ne_zero _ (by norm_num))
   have hratio_real : ∀ j : ℕ,
-      (j : ℝ) * ‖iterExpDeriv lam j a 0‖ / ‖iterExpDeriv lam (j + 1) a 0‖ =
-        4 * ((j : ℝ) / ((j : ℝ) + 1)) := by
+      ((j + 1 : ℕ) : ℝ) * ‖iterExpDeriv lam j a 0‖ / ‖iterExpDeriv lam (j + 1) a 0‖ = 4 := by
     intro j
     rw [hderiv j, hderiv (j + 1), norm_mul, norm_mul, Complex.norm_natCast, Complex.norm_natCast,
       norm_pow, norm_pow, show ‖(1 / 4 : ℂ)‖ = (1 / 4 : ℝ) by norm_num,
       Nat.factorial_succ, pow_succ]
     have hfac : (j.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j)
     have hpow : (1 / 4 : ℝ) ^ j ≠ 0 := pow_ne_zero j (by norm_num)
-    have hj1 : (j : ℝ) + 1 ≠ 0 := by positivity
+    have hj1 : ((j + 1 : ℕ) : ℝ) ≠ 0 := by positivity
     push_cast; field_simp [hfac, hpow, hj1]
   have hradius : expTaylorRatioRadius lam a 0 = 4 := by
     rw [expTaylorRatioRadius_def]
     let uE : ℕ → ENNReal := fun j ↦
-      ((j : ENNReal) * (‖iterExpDeriv lam j a 0‖₊ : ENNReal)) /
+      (((j + 1 : ℕ) : ENNReal) * (‖iterExpDeriv lam j a 0‖₊ : ENNReal)) /
         (‖iterExpDeriv lam (j + 1) a 0‖₊ : ENNReal)
-    have huE_eq : ∀ j, uE j = ENNReal.ofReal (4 * ((j : ℝ) / ((j : ℝ) + 1))) := by
+    have huE_eq : ∀ j, uE j = 4 := by
       intro j
       have hpos : 0 < ‖iterExpDeriv lam (j + 1) a 0‖ := norm_pos_iff.mpr (hderiv_ne (j + 1))
-      rw [← hratio_real j, ENNReal.ofReal_div_of_pos hpos, ENNReal.ofReal_mul (Nat.cast_nonneg j),
-        ENNReal.ofReal_natCast, ofReal_norm_eq_coe_nnnorm, ofReal_norm_eq_coe_nnnorm]
-    have hfour : (4 : ENNReal) = ENNReal.ofReal 4 := by simp
+      have hu : uE j = ENNReal.ofReal 4 := by
+        rw [← hratio_real j, ENNReal.ofReal_div_of_pos hpos,
+          ENNReal.ofReal_mul (Nat.cast_nonneg (j + 1)), ENNReal.ofReal_natCast,
+          ofReal_norm_eq_coe_nnnorm, ofReal_norm_eq_coe_nnnorm]
+      simpa using hu
     change Filter.liminf uE atTop = 4
-    apply le_antisymm
-    · refine le_trans liminf_le_limsup (limsup_le_of_le (by isBoundedDefault)
-        (Filter.Eventually.of_forall fun j ↦ ?_))
-      rw [huE_eq j, hfour]
-      apply ENNReal.ofReal_le_ofReal
-      have hj_le : (j : ℝ) / ((j : ℝ) + 1) ≤ 1 := by rw [div_le_one (by positivity)]; linarith
-      linarith
-    · rw [le_liminf_iff]; intro y hy
-      have hy_top : y ≠ ⊤ := (lt_of_lt_of_le hy (by simp)).ne
-      have hy_real : y.toReal < 4 := by
-        have h1 := ENNReal.toReal_strict_mono (by simp : (4 : ENNReal) ≠ ⊤) hy
-        rwa [hfour, ENNReal.toReal_ofReal (by norm_num)] at h1
-      rw [eventually_atTop]
-      have hgap : 0 < 4 - y.toReal := by linarith
-      obtain ⟨N, hN⟩ := exists_nat_gt (y.toReal / (4 - y.toReal))
-      refine ⟨N, fun j hj ↦ ?_⟩
-      have hj_gt : y.toReal / (4 - y.toReal) < (j : ℝ) := lt_of_lt_of_le hN (Nat.cast_le.mpr hj)
-      have hmul : y.toReal < (j : ℝ) * (4 - y.toReal) := (div_lt_iff₀ hgap).mp hj_gt
-      have hu_gt : y.toReal < 4 * ((j : ℝ) / ((j : ℝ) + 1)) := by
-        rw [mul_div_assoc', lt_div_iff₀ (by positivity)]; linarith
-      have hu_pos : 0 < 4 * ((j : ℝ) / ((j : ℝ) + 1)) := lt_of_le_of_lt ENNReal.toReal_nonneg hu_gt
-      rw [huE_eq j, ← ENNReal.ofReal_toReal hy_top]
-      exact (ENNReal.ofReal_lt_ofReal_iff hu_pos).mpr hu_gt
+    rw [show uE = fun _ ↦ (4 : ENNReal) from funext huE_eq]
+    simp
   have hgt_two : 2 < expTaylorRatioRadius (2 * Real.pi * Complex.I / ((1 : ℝ) : ℂ)) a 0 := by
     rw [hlam, hradius]; norm_num
   refine ⟨a, 1, 0, zero_lt_one, hnonconst, hcd, hper, ?_, hgt_two, fun x ↦ ?_⟩

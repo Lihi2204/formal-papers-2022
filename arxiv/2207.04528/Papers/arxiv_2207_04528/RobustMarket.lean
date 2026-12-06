@@ -33,12 +33,16 @@ distribution networks"* (`arXiv:2207.04528v1`, `bare_conf.tex`).
   Robust `(ROB-P1)` / `(ROB-P2)` feasibility predicates, `_iff` lemmas, and deterministic
   disturbance-shift reductions.
 - `Papers.arxiv_2207_04528.AggregatorMarket.IsRobP2Feasible.distFlow_admissible`,
-  `Papers.arxiv_2207_04528.AggregatorMarket.IsRobP2SoundFeasible.distFlow_admissible`:
-  Exact *DistFlow* voltage and branch-current admissibility under realized disturbance `D⁺`.
+  `Papers.arxiv_2207_04528.AggregatorMarket.IsRobP2SoundFeasible.distFlow_admissible`,
+  `Papers.arxiv_2207_04528.AggregatorMarket.IsRobP1SoundFeasible.exists_isNLPFeasible`,
+  `Papers.arxiv_2207_04528.AggregatorMarket.IsRobP2SoundFeasible.exists_distFlow_admissible`:
+  Exact *DistFlow* voltage and branch-current admissibility and existence under realized
+  disturbance `D⁺`.
 - `Papers.arxiv_2207_04528.AggregatorMarket.convex_isRobP1Feasible`,
   `convex_isRobP1SoundFeasible`, `convex_isRobP2Feasible`, `convex_isRobP2NonnegFeasible`,
   `convex_isRobP2SoundFeasible`, `convex_isRobP2SoundNonnegFeasible`, `robP2_ray_admissible`,
   `robP2Nonneg_ray_admissible`, `robP2Sound_ray_admissible`, `robP2SoundNonneg_ray_admissible`,
+  `robP2SoundNonneg_ray_exists_distFlow_admissible`,
   `robP2_feasible_yields_det_P2_with_reserve`, `robP2Nonneg_feasible_yields_det_P2_with_reserve`,
   `robP2Sound_feasible_yields_det_P2_with_reserve`,
   `robP2SoundNonneg_feasible_yields_det_P2_with_reserve`: Convexity, ray admissibility on
@@ -46,8 +50,8 @@ distribution networks"* (`arXiv:2207.04528v1`, `bare_conf.tex`).
 
 ## Formalization notes
 
-See `Papers/arxiv_2207_04528/README.md` (`## Formalization Notes`, Items 1–3) for compiled-TeX
-discrepancies in `(ROB-P1)` and `(ROB-P2)`.
+See `README.md` (`## Formalization Notes`, Items 1–3) for compiled-TeX discrepancies in
+`(ROB-P1)` and `(ROB-P2)`.
 -/
 
 namespace Papers.arxiv_2207_04528
@@ -301,6 +305,47 @@ theorem IsRobP2SoundFeasible.distFlow_admissible {net : RadialNetwork N}
     (∀ j : Fin N, lim.lMin j ≤ l j ∧ l j ≤ lim.lMax j) :=
   (hrob.toIsRobP2Feasible mkt).distFlow_admissible mkt hlMin hsol hlo hhi
 
+/-- Exact nonlinear `(NLP)` existence bridge from `IsRobP1SoundFeasible` under realized
+disturbance `dPlus` when `lim.lMin = 0` and `(x0 j).v0 ≤ V⁻`. -/
+theorem IsRobP1SoundFeasible.exists_isNLPFeasible {net : RadialNetwork N}
+    {lim : RadialNetwork.NetworkLimits N} {x0 : Fin N → NominalBranchPoint}
+    {dPlus s lLb lUb : Fin N → ℝ}
+    (hrob : mkt.IsRobP1SoundFeasible net lim x0 dPlus s lLb lUb)
+    (hlMin : ∀ j, lim.lMin j = 0)
+    (hv0 : ∀ j, (x0 j).v0 ≤
+      net.ciaLowerV (mkt.totalBidAtNode - mkt.pLoad - s + dPlus) mkt.q lLb lUb j) :
+    ∃ v P Q l : Fin N → ℝ,
+      net.IsNLPFeasible lim mkt.totalBidAtNode (mkt.pLoad - dPlus) mkt.q s v P Q l := by
+  have hp1 := (mkt.isRobP1SoundFeasible_iff_withDisturbance net lim x0 dPlus s lLb lUb).mp hrob
+  have hv0' : ∀ j, (x0 j).v0 ≤
+      net.ciaLowerV ((mkt.withDisturbance dPlus).p1NetInjection s)
+        (mkt.withDisturbance dPlus).q lLb lUb j := by
+    simpa only [mkt.p1NetInjection_withDisturbance dPlus s, withDisturbance_q] using hv0
+  simpa only [withDisturbance_totalBidAtNode, withDisturbance_pLoad, withDisturbance_q] using
+    hp1.exists_isNLPFeasible (mkt.withDisturbance dPlus) hlMin hv0'
+
+/-- Exact nonlinear *DistFlow* existence and admissibility of any `IsRobP2SoundFeasible`
+allocation under realized disturbance `dPlus` when `lim.lMin = 0` and `(x0 j).v0 ≤ V⁻`. -/
+theorem IsRobP2SoundFeasible.exists_distFlow_admissible {net : RadialNetwork N}
+    {lim : RadialNetwork.NetworkLimits N} {x0 : Fin N → NominalBranchPoint}
+    {dPlus : Fin N → ℝ} {alloc : Fin M → Fin N → ℝ} {lLb lUb : Fin N → ℝ}
+    (hrob : mkt.IsRobP2SoundFeasible net lim x0 dPlus alloc lLb lUb)
+    (hlMin : ∀ j, lim.lMin j = 0)
+    (hv0 : ∀ j, (x0 j).v0 ≤
+      net.ciaLowerV (nodalAllocation alloc - mkt.pLoad + dPlus) mkt.q lLb lUb j) :
+    ∃ v P Q l : Fin N → ℝ,
+      net.IsDistFlowSolution (nodalAllocation alloc - mkt.pLoad + dPlus) mkt.q v P Q l ∧
+      (∀ i : Fin N, lim.vMin i ≤ v i ∧ v i ≤ lim.vMax i) ∧
+      (∀ j : Fin N, lim.lMin j ≤ l j ∧ l j ≤ lim.lMax j) := by
+  have hp2 :=
+    (mkt.isRobP2SoundFeasible_iff_withDisturbance net lim x0 dPlus alloc lLb lUb).mp hrob
+  have hv0' : ∀ j, (x0 j).v0 ≤
+      net.ciaLowerV ((mkt.withDisturbance dPlus).p2NetInjection alloc)
+        (mkt.withDisturbance dPlus).q lLb lUb j := by
+    simpa only [mkt.p2NetInjection_withDisturbance dPlus alloc, withDisturbance_q] using hv0
+  simpa only [mkt.p2NetInjection_withDisturbance dPlus alloc, withDisturbance_q] using
+    hp2.exists_distFlow_admissible (mkt.withDisturbance dPlus) hlMin hv0'
+
 /-! ### Convexity, Ray Admissibility, and Capacity-Reserve Comparisons -/
 
 private theorem convex_of_pred_iff {α : Type*} [AddCommMonoid α] [Module ℝ α]
@@ -491,6 +536,38 @@ theorem robP2SoundNonneg_ray_admissible {dPlus : Fin N → ℝ} {alloc : Fin M �
       ((1 - t) • lLb₀ + t • lLb₁) ((1 - t) • lUb₀ + t • lUb₁) :=
   ⟨mkt.robP2Sound_ray_admissible net lim x0 hbase.1 hrob.1 ht0 ht1,
    fun m i ↦ mul_nonneg ht0 (hrob.2 m i)⟩
+
+/-- **Exact nonlinear ray-admissibility theorem**: if both the zero-disturbance base point and
+the full-disturbance robust allocation satisfy `IsRobP2SoundNonnegFeasible` and the overvoltage
+condition `(x0 j).v0 ≤ V⁻`, then for every scaling `t ∈ [0, 1]` the scaled allocation
+`t • alloc` under realized disturbance `t • dPlus` admits an **exact nonlinear AC *DistFlow*
+solution** `(v, P, Q, l)` within all operational limits. -/
+theorem robP2SoundNonneg_ray_exists_distFlow_admissible {dPlus : Fin N → ℝ}
+    {alloc : Fin M → Fin N → ℝ} {lLb₀ lUb₀ lLb₁ lUb₁ : Fin N → ℝ}
+    (hbase : mkt.IsRobP2SoundNonnegFeasible net lim x0 0 0 lLb₀ lUb₀)
+    (hrob : mkt.IsRobP2SoundNonnegFeasible net lim x0 dPlus alloc lLb₁ lUb₁)
+    (hlMin : ∀ j, lim.lMin j = 0)
+    (hv0_base : ∀ j, (x0 j).v0 ≤
+      net.ciaLowerV (nodalAllocation (0 : Fin M → Fin N → ℝ) - mkt.pLoad + 0)
+        mkt.q lLb₀ lUb₀ j)
+    (hv0_rob : ∀ j, (x0 j).v0 ≤
+      net.ciaLowerV (nodalAllocation alloc - mkt.pLoad + dPlus) mkt.q lLb₁ lUb₁ j)
+    {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    ∃ v P Q l : Fin N → ℝ,
+      net.IsDistFlowSolution
+        (nodalAllocation (t • alloc) - mkt.pLoad + t • dPlus) mkt.q v P Q l ∧
+      (∀ i : Fin N, lim.vMin i ≤ v i ∧ v i ≤ lim.vMax i) ∧
+      (∀ j : Fin N, lim.lMin j ≤ l j ∧ l j ≤ lim.lMax j) := by
+  have hray := mkt.robP2SoundNonneg_ray_admissible net lim x0 hbase hrob ht0 ht1
+  have h1t : 0 ≤ 1 - t := sub_nonneg.mpr ht1
+  have hab : (1 - t) + t = 1 := by ring
+  have hv0_ray : ∀ j, (x0 j).v0 ≤
+      net.ciaLowerV (nodalAllocation (t • alloc) - mkt.pLoad + t • dPlus) mkt.q
+        ((1 - t) • lLb₀ + t • lLb₁) ((1 - t) • lUb₀ + t • lUb₁) j := by
+    intro j
+    rw [mkt.ray_injection_combo dPlus alloc t, ciaLowerV_combo_fixedQ net hab]
+    exact affine_ge_combo h1t ht0 hab (hv0_base j) (hv0_rob j)
+  exact hray.1.exists_distFlow_admissible mkt hlMin hv0_ray
 
 /-- **Capacity-reserve comparison between robust Step 2 and deterministic Step 2**:
 Absorbing `D⁺` into unused bid headroom `reserve` yields an `IsP2Feasible` allocation

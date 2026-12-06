@@ -23,10 +23,9 @@ import Mathlib.Tactic.FinCases
 /-!
 # Steady States in the Local Limit: Three-Species Gröbner Analysis
 
-Formalization of Section 5.3 (`N = 3`, lines 1114–1304), covering Section 5.3.1 Example 1
-(, `Eqs. \eqref{A13}`–`\eqref{A33}`, lines 1118–1190) and Section 5.3.2 Example 2
-(, `Eqs. \eqref{A1N3b}`–`\eqref{A32N3}`, lines 1192–1302) of Giunta, Hillen,
-Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean axioms.
+Formalization of Section 5.3 (`N = 3`, `ems_giuntaetal.tex` lines 1114–1304), covering
+Section 5.3.1 Example 1 (lines 1118–1190) and Section 5.3.2 Example 2 (lines 1192–1302) of
+Giunta, Hillen, Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,20 +44,20 @@ Lewis, and Potts (`arXiv:2206.07398v1`) under standard Lean axioms.
 ## Source correspondence
 
 - `ems_giuntaetal.tex` (`arXiv:2206.07398v1`):
-  Section 5.3 (, , `Eqs. \eqref{A13}`–`\eqref{A33}` and
-  `\eqref{A1N3b}`–`\eqref{A32N3}`).
+  Section 5.3 (lines 1114–1304: Example 1 matrices and determinant system on lines 1123–1183, and
+  Example 2 matrices and determinant systems on lines 1199–1300).
 
 ## Formalization Notes
 
 Minor intermediate display-formula typographical slips in `arXiv:2206.07398v1` (the Gröbner basis
 leading monomials on lines 1189 and 1301 match the exact matrix determinants formalized here): in
-`\eqref{detA23diff2}` (line 1167), $B_3 = \partial_{u_3}(\det A_2^{(3)})$ omits $+8 u_2$ and prints
-$16 u_1^2$ for $16 u_1^2 u_2$; in `\eqref{detA22N3}` (line 1276) and `\eqref{detA22N3diff2}`
-(line 1287), $+16 u_1^2 u_3^2$ is printed with a minus sign and $B_{22}$ prints $-2 u_2$ for
-$-2 u_1$.
+Section 5.3.1 (`ems_giuntaetal.tex` line 1167), $B_3 = \partial_{u_3}(\det A_2^{(3)})$ omits
+$+8 u_2$ and prints $16 u_1^2$ for $16 u_1^2 u_2$; in Section 5.3.2 (`ems_giuntaetal.tex` lines
+1276 and 1287), $+16 u_1^2 u_3^2$ is printed with a minus sign in $\det \tilde{A}_2^{(3)}$ and
+$B_{22}$ prints $-2 u_2$ for $-2 u_1$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -106,7 +105,7 @@ private lemma bivarToMv_swapBivar (i j : Fin 3) (F : BivarPoly) :
 private def evalNegOneHom : BivarPoly →+* Polynomial ℚ :=
   Polynomial.mapRingHom (Polynomial.evalRingHom (-1 : ℚ))
 private lemma evalNegOneHom_apply (F : BivarPoly) :
-    evalNegOneHom F = F.map (Polynomial.evalRingHom (-1 : ℚ)) := rfl
+    evalNegOneHom F = F.map (Polynomial.evalRingHom (-1 : ℚ)) := by rfl
 @[simp] private lemma evalNegOneHom_A : evalNegOneHom A = -1 := by simp [evalNegOneHom, A]
 @[simp] private lemma evalNegOneHom_B : evalNegOneHom B = Polynomial.X := by simp [evalNegOneHom, B]
 private lemma fin3_ne : (1 : Fin 3) ≠ 0 ∧ (2 : Fin 3) ≠ 0 ∧ (2 : Fin 3) ≠ 1 := by decide
@@ -266,7 +265,7 @@ section Example1
 /-- Diffusion vector $D = (1, 1, 1)$ for the first three-species example. -/
 def example1Diff : Fin 3 → ℝ := ![1, 1, 1]
 /-- Definitional formula for `example1Diff`. -/
-theorem example1Diff_def : example1Diff = ![1, 1, 1] := rfl
+theorem example1Diff_def : example1Diff = ![1, 1, 1] := by rfl
 
 /-- Interaction matrix $\gamma$ for the first three-species example, with $\gamma_{ii} = 0$,
 $\gamma_{12} = \gamma_{21} = \gamma_{23} = \gamma_{32} = 2$, and $\gamma_{13} = \gamma_{31} = 1$. -/
@@ -274,10 +273,10 @@ def example1Gamma : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = j then 0 else if (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0) then 1 else 2
 /-- Definitional formula for `example1Gamma`. -/
 theorem example1Gamma_def : example1Gamma = Matrix.of fun i j ↦
-    if i = j then 0 else if (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0) then 1 else 2 := rfl
+    if i = j then 0 else if (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0) then 1 else 2 := by rfl
 @[simp, grind =]
 theorem example1Gamma_apply (i j : Fin 3) : example1Gamma i j =
-    if i = j then 0 else if (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0) then 1 else 2 := rfl
+    if i = j then 0 else if (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0) then 1 else 2 := by rfl
 
 /-- Symbolic polynomial matrix $A_1^{(3)}(u)$ over $\mathbb{Q}$ for the first example. -/
 def example1MatrixA1 : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3) ℚ) :=
@@ -330,7 +329,7 @@ def example1Poly3 : MvPolynomial (Fin 3) ℚ := example1MatrixA3.det
 /-- Generating set $S = \{\det(A_1^{(3)}), \det(A_2^{(3)}), \det(A_3^{(3)})\}$ for Example 1. -/
 def example1Polys : Set (MvPolynomial (Fin 3) ℚ) := {example1Poly1, example1Poly2, example1Poly3}
 /-- Definitional formula for `example1Polys`. -/
-theorem example1Polys_def : example1Polys = {example1Poly1, example1Poly2, example1Poly3} := rfl
+theorem example1Polys_def : example1Polys = {example1Poly1, example1Poly2, example1Poly3} := by rfl
 
 private lemma pderiv_example1Poly2 :
     MvPolynomial.pderiv 0 example1Poly2 =
@@ -472,13 +471,13 @@ section Example2
 /-- Diffusion vector $D = (1, 1, 1)$ for the second three-species example. -/
 def example2Diff : Fin 3 → ℝ := ![1, 1, 1]
 /-- Definitional formula for `example2Diff`. -/
-theorem example2Diff_def : example2Diff = ![1, 1, 1] := rfl
+theorem example2Diff_def : example2Diff = ![1, 1, 1] := by rfl
 /-- Uniform cross-avoidance matrix $\gamma$ for Example 2 ($\gamma_{ii} = 0$, $\gamma_{ij} = 2$). -/
 def example2Gamma : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦ if i = j then 0 else 2
 /-- Definitional formula for `example2Gamma`. -/
-theorem example2Gamma_def : example2Gamma = Matrix.of fun i j ↦ if i = j then 0 else 2 := rfl
+theorem example2Gamma_def : example2Gamma = Matrix.of fun i j ↦ if i = j then 0 else 2 := by rfl
 @[simp, grind =]
-theorem example2Gamma_apply (i j : Fin 3) : example2Gamma i j = if i = j then 0 else 2 := rfl
+theorem example2Gamma_apply (i j : Fin 3) : example2Gamma i j = if i = j then 0 else 2 := by rfl
 
 /-- Symbolic polynomial matrix $A_1^{(3)}(u)$ over $\mathbb{Q}$ for the second example. -/
 def example2MatrixA1 : Matrix (Fin 3) (Fin 3) (MvPolynomial (Fin 3) ℚ) :=
@@ -570,13 +569,14 @@ def example2Poly32 : MvPolynomial (Fin 3) ℚ := example2MatrixA32.det
 Example 2. -/
 def example2Polys3 : Set (MvPolynomial (Fin 3) ℚ) := {example2Poly1, example2Poly2, example2Poly3}
 /-- Definitional formula for `example2Polys3`. -/
-theorem example2Polys3_def : example2Polys3 = {example2Poly1, example2Poly2, example2Poly3} := rfl
+theorem example2Polys3_def :
+    example2Polys3 = {example2Poly1, example2Poly2, example2Poly3} := by rfl
 /-- Complete five-generator polynomial set for the second three-species example. -/
 def example2Polys5 : Set (MvPolynomial (Fin 3) ℚ) :=
   {example2Poly1, example2Poly2, example2Poly3, example2Poly22, example2Poly32}
 /-- Definitional formula for `example2Polys5`. -/
 theorem example2Polys5_def : example2Polys5 =
-    {example2Poly1, example2Poly2, example2Poly3, example2Poly22, example2Poly32} := rfl
+    {example2Poly1, example2Poly2, example2Poly3, example2Poly22, example2Poly32} := by rfl
 
 private lemma pderiv_example2Poly2 :
     MvPolynomial.pderiv 0 example2Poly2 =

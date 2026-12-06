@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bhagyashri Telsang, Seddik Djouadi,
    "Computation of Centroidal Voronoi Tessellations in High Dimensional spaces",
-   arXiv:2203.15507, https://arxiv.org/abs/2203.15507. Original paper copyright (c) 2022 the
+   arXiv:2203.15507v1, https://arxiv.org/abs/2203.15507. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,22 +19,22 @@ import Mathlib.MeasureTheory.Integral.Pi
 # High-Dimensional Centroidal Voronoi Tessellations from 1D CVTs
 
 Formalization of the main theorem of Telsang and Djouadi, *Computation of Centroidal Voronoi
-Tessellations in High Dimensional spaces* (`arXiv:2203.15507`, Section 3, Eqs. (5)–(6)), together
+Tessellations in High Dimensional spaces* (`arXiv:2203.15507`, Section 3, Eqs. (6)–(7)), together
 with its exact closed-cell, lexicographic-tessellation, and product-energy companions, under
 standard Lean axioms.
 
 ## Main results
 
 - `openVoronoiRegion_productGeneratorPi`, `openVoronoiRegion_productGenerator`: exact Cartesian
-  product factorization of strict Voronoi regions (Eq. (6), `eq:TheoremVoronoiStatement`).
+  product factorization of strict Voronoi regions (Eq. (7), `eq:TheoremVoronoiStatement`).
 - `closedVoronoiRegion_productGeneratorPi`, `closedVoronoiRegion_productGenerator`: exact
-  Cartesian product factorization of closed Voronoi regions (Section 3 proof, Eqs. (7)–(8)).
+  Cartesian product factorization of closed Voronoi regions (Section 3 proof, Eqs. (8)–(13)).
 - `lexVoronoiRegion_productGenerator`: exact Cartesian product factorization of lexicographic
-  Voronoi regions under the index-matrix ordering $I_{n \times N}$ (Eq. (4)).
+  Voronoi regions under the index-matrix ordering $I_{n \times N}$ (Eq. (5)).
 - `setIntegral_productRegion_prod`, `isMassCentroid_productRegion`: Fubini factorization of
-  product-density integrals and density-weighted mass centroids (Eq. (9)).
+  product-density integrals and density-weighted mass centroids (Eq. (14)).
 - `product_isCVT`, `product_isCVT_pi`, `product_isClosedCVT`, `product_isLexCVT`: **Main Theorem**
-  (Section 3, Eqs. (5)–(6)): under independence $\rho(x) = \prod_i \rho_i(x_i)$, the product
+  (Section 3, Eqs. (6)–(7)): under independence $\rho(x) = \prod_i \rho_i(x_i)$, the product
   tessellation constructed from 1D CVTs is a high-dimensional CVT in $\Omega = \prod_i \Omega_i$.
 - `energyK_productGenerator`, `energyK_productGenerator_of_probDensity`: exact product formula
   for the quantization energy $\mathcal{K}$ of the product tessellation.
@@ -47,7 +47,7 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2203_15507
 
-/-! ### Part 1: Cartesian Product Factorization of Voronoi Regions (Eq. (6)) -/
+/-! ### Part 1: Cartesian Product Factorization of Voronoi Regions (Eq. (7)) -/
 
 section VoronoiFactorization
 
@@ -82,7 +82,7 @@ private lemma finset_sum_update_le_iff {n : ℕ} (f : Fin n → ℝ) (i : Fin n)
     Finset.sum_congr rfl fun r hr ↦ Function.update_of_ne (Finset.ne_of_mem_erase hr) a f
   rw [Function.update_self, herase, add_le_add_iff_right]
 
-/-- **Eq. (6) (multi-indexed, strict Voronoi regions)**: the open Voronoi region of the product
+/-- **Eq. (7) (multi-indexed, strict Voronoi regions)**: the open Voronoi region of the product
 generator `productGeneratorPi z k` in `productRegion Ω` equals the Cartesian product of the 1D
 open Voronoi regions. -/
 theorem openVoronoiRegion_productGeneratorPi {n : ℕ} {N : Fin n → ℕ} (Ω : Fin n → Set ℝ)
@@ -116,7 +116,7 @@ theorem openVoronoiRegion_productGeneratorPi {n : ℕ} {N : Fin n → ℕ} (Ω :
     · rw [h]
     · exact ((hx i).2 (j i) h).le
 
-/-- **Eq. (6) (linearly indexed via $I_{n \times N}$, strict Voronoi regions)**:
+/-- **Eq. (7) (linearly indexed via $I_{n \times N}$, strict Voronoi regions)**:
 $V_{z^*_k} = V_{z^*_{1, k_1}} \times \dots \times V_{z^*_{n, k_n}}$ with
 $k_i = I_{n \times N}(i, k)$ (`eq:TheoremVoronoiStatement`, `main.tex:268-270`). -/
 theorem openVoronoiRegion_productGenerator {n : ℕ} {N : Fin n → ℕ} (Ω : Fin n → Set ℝ)
@@ -137,7 +137,7 @@ theorem openVoronoiRegion_productGenerator {n : ℕ} {N : Fin n → ℕ} (Ω : F
   rw [heq, openVoronoiRegion_productGeneratorPi]
   simp only [indexMatrix_eq]
 
-/-- **Eq. (6) (multi-indexed, closed Voronoi regions)**: exact Cartesian product factorization for
+/-- **Eq. (7) (multi-indexed, closed Voronoi regions)**: exact Cartesian product factorization for
 non-strict Voronoi cells (`main.tex:277-295`). -/
 theorem closedVoronoiRegion_productGeneratorPi {n : ℕ} {N : Fin n → ℕ} (Ω : Fin n → Set ℝ)
     (z : ∀ i : Fin n, Fin (N i) → ℝ) (k : ∀ i : Fin n, Fin (N i)) :
@@ -164,7 +164,7 @@ theorem closedVoronoiRegion_productGeneratorPi {n : ℕ} {N : Fin n → ℕ} (Ω
   · intro hx
     exact ⟨fun i ↦ (hx i).1, fun j ↦ Finset.sum_le_sum fun i _ ↦ (hx i).2 (j i)⟩
 
-/-- **Eq. (6) (linearly indexed via $I_{n \times N}$, closed Voronoi regions)**:
+/-- **Eq. (7) (linearly indexed via $I_{n \times N}$, closed Voronoi regions)**:
 exact Cartesian product factorization of closed Voronoi cells (`main.tex:277-295`). -/
 theorem closedVoronoiRegion_productGenerator {n : ℕ} {N : Fin n → ℕ} (Ω : Fin n → Set ℝ)
     (z : ∀ i : Fin n, Fin (N i) → ℝ) (k : Fin (∏ i : Fin n, N i)) :
@@ -182,7 +182,7 @@ theorem closedVoronoiRegion_productGenerator {n : ℕ} {N : Fin n → ℕ} (Ω :
   rw [heq, closedVoronoiRegion_productGeneratorPi]
   simp only [indexMatrix_eq]
 
-/-- **Eq. (6) (lexicographic Voronoi tessellation under $I_{n \times N}$)**: the lexicographic
+/-- **Eq. (7) (lexicographic Voronoi tessellation under $I_{n \times N}$)**: the lexicographic
 Voronoi cells of `productGenerator z` factor identically as Cartesian products of the 1D
 lexicographic Voronoi cells, yielding a literal tessellation of `productRegion Ω`. -/
 theorem lexVoronoiRegion_productGenerator {n : ℕ} {N : Fin n → ℕ} (Ω : Fin n → Set ℝ)
@@ -239,7 +239,7 @@ theorem lexVoronoiRegion_productGenerator {n : ℕ} {N : Fin n → ℕ} (Ω : Fi
 
 end VoronoiFactorization
 
-/-! ### Part 2: Fubini Product Integration and Mass Centroid Factorization (Eq. (9)) -/
+/-! ### Part 2: Fubini Product Integration and Mass Centroid Factorization (Eq. (14)) -/
 
 section ProductIntegration
 
@@ -305,7 +305,7 @@ private lemma euclideanSpace_eq_sum_single {n : ℕ} (v : EuclideanSpace ℝ (Fi
   ext j
   simp [Pi.single_apply]
 
-/-- **Fubini factorization of the density-weighted mass centroid (Section 3, Eq. (9))**:
+/-- **Fubini factorization of the density-weighted mass centroid (Section 3, Eq. (14))**:
 if `ρ` factors as `∏ i, ρ_i i (x i)` on the measurable product region `productRegion V`, and each
 `z_i` is the well-defined 1D mass centroid of `V i` under `ρ_i i`, then `WithLp.toLp 2 z_i` is
 the well-defined mass centroid of `productRegion V` under `ρ`. -/
@@ -393,11 +393,11 @@ theorem isMassCentroid_productRegion {n : ℕ} {V : Fin n → Set ℝ} {ρ_i : F
 
 end ProductIntegration
 
-/-! ### Part 3: Main Theorem — High-Dimensional CVTs from 1D CVTs (Section 3, Eqs. (5)–(6)) -/
+/-! ### Part 3: Main Theorem — High-Dimensional CVTs from 1D CVTs (Section 3, Eqs. (6)–(7)) -/
 
 section MainTheorem
 
-/-- **Main Theorem (multi-indexed form, Section 3, Eqs. (5)–(6))**:
+/-- **Main Theorem (multi-indexed form, Section 3, Eqs. (6)–(7))**:
 under coordinatewise independence `ρ x = ∏ i, ρ_i i (x i)` on `productRegion Ω`, the product
 generators `productGeneratorPi z` formed from 1D CVTs `z i` in `Ω i` under `ρ_i i` form a CVT
 of `productRegion Ω` under `ρ`. -/
@@ -417,12 +417,12 @@ theorem product_isCVT_pi {n : ℕ} {N : Fin n → ℕ} {Ω : Fin n → Set ℝ}
       openVoronoiRegion_subset (Ω i) (z i) (k i) (mem_productRegion_iff.mp hx i)))
     (fun i ↦ (isCVT_iff.mp (hz i)) (k i))
 
-/-- **Main Theorem (Section 3, `main.tex:260-270`, Eqs. (5)–(6))**:
+/-- **Main Theorem (Section 3, `main.tex:260-270`, Eqs. (6)–(7))**:
 given measurable 1D regions `Ω i ⊆ ℝ`, marginal densities `ρ_i i`, an independent joint density
 `ρ x = ∏ i, ρ_i i (x i)` on `Ω = Ω_1 × ⋯ × Ω_n`, and 1D CVTs `z i` of `Ω i` under `ρ_i i`
 ($i \in \mathrm{Fin}\,n$), the product tessellation constructed via $I_{n \times N}$ satisfies:
-1. $z^*_k(i) = z^*_{i, I_{n \times N}(i, k)}$ (Eq. (5)),
-2. $V_{z^*_k} = \prod_i V_{z^*_{i, I_{n \times N}(i, k)}}$ (Eq. (6)), and
+1. $z^*_k(i) = z^*_{i, I_{n \times N}(i, k)}$ (Eq. (6)),
+2. $V_{z^*_k} = \prod_i V_{z^*_{i, I_{n \times N}(i, k)}}$ (Eq. (7)), and
 3. `IsCVT (productRegion Ω) ρ (productGenerator z)` — the resulting tessellation is a CVT in `Ω`
    under `ρ`. -/
 theorem product_isCVT {n : ℕ} {N : Fin n → ℕ} {Ω : Fin n → Set ℝ}

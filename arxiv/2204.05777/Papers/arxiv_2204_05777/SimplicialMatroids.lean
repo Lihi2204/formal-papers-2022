@@ -68,6 +68,7 @@ section MinimalNonfacesAndFacets
 variable {ι : Type*}
 
 /-- The set `𝒞_Δ` of inclusion-minimal nonfaces of `Δ : LowerSet (Finset ι)`. -/
+@[nolint defsWithUnderscore]
 def complexMinNonfaces (Δ : LowerSet (Finset ι)) : Set (Finset ι) :=
   {C : Finset ι | Δ.toSetLowerSet.IsMinimalNonFace C}
 
@@ -121,6 +122,7 @@ theorem ext_of_complexMinNonfaces_eq {Δ₁ Δ₂ : LowerSet (Finset ι)}
     mem_iff_forall_complexMinNonfaces_not_subset, h]
 
 /-- The set `ℬ_Δ` of facets (maximal faces under inclusion) of `Δ : LowerSet (Finset ι)`. -/
+@[nolint defsWithUnderscore]
 def complexFacets (Δ : LowerSet (Finset ι)) : Set (Finset ι) :=
   {B : Finset ι | B ∈ Δ ∧ ∀ ⦃F : Finset ι⦄, F ∈ Δ → B ⊆ F → B = F}
 
@@ -162,6 +164,7 @@ section RankLoopsColoops
 variable {ι : Type*}
 
 /-- The rank function `rk_Δ(A) = max { #F : F ⊆ A, F ∈ Δ }` on subsets `A : Finset ι`. -/
+@[nolint defsWithUnderscore]
 noncomputable def complexRankOn (Δ : LowerSet (Finset ι)) (A : Finset ι) : ℕ :=
   sSup {n : ℕ | ∃ F ∈ Δ, F ⊆ A ∧ F.card = n}
 
@@ -201,6 +204,7 @@ theorem complexRankOn_eq_card_iff {Δ : LowerSet (Finset ι)} (h0 : (∅ : Finse
   exact hF
 
 /-- Total rank `rk(Δ) = max { #F : F ∈ Δ }` for `[Fintype ι]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def complexRank [Fintype ι] (Δ : LowerSet (Finset ι)) : ℕ :=
   complexRankOn Δ Finset.univ
 
@@ -220,6 +224,7 @@ theorem exists_mem_card_eq_complexRank [Fintype ι] {Δ : LowerSet (Finset ι)}
   exact ⟨F, hF, hcard⟩
 
 /-- A vertex `v : ι` is a **loop** of `Δ` if `{v} ∉ Δ`. -/
+@[nolint defsWithUnderscore]
 def IsComplexLoop (Δ : LowerSet (Finset ι)) (v : ι) : Prop :=
   ({v} : Finset ι) ∉ Δ
 
@@ -243,6 +248,7 @@ theorem isComplexLoop_iff_singleton_mem_complexMinNonfaces {Δ : LowerSet (Finse
   subst hD; exact h0
 
 /-- A vertex `v : ι` is a **coloop** of `Δ` if `v` belongs to every facet of `Δ`. -/
+@[nolint defsWithUnderscore]
 def IsComplexColoop (Δ : LowerSet (Finset ι)) (v : ι) : Prop :=
   ∀ ⦃B : Finset ι⦄, B ∈ complexFacets Δ → v ∈ B
 
@@ -298,6 +304,7 @@ section Operations
 variable {ι : Type*}
 
 /-- Restriction `Δ|_W = {F ∈ Δ : F ⊆ W}`. -/
+@[nolint defsWithUnderscore]
 def complexRestrict (Δ : LowerSet (Finset ι)) (W : Finset ι) : LowerSet (Finset ι) where
   carrier := {F : Finset ι | F ∈ Δ ∧ F ⊆ W}
   lower' _ _ h hF := ⟨Δ.lower h hF.1, h.trans hF.2⟩
@@ -306,6 +313,7 @@ def complexRestrict (Δ : LowerSet (Finset ι)) (W : Finset ι) : LowerSet (Fins
     F ∈ complexRestrict Δ W ↔ F ∈ Δ ∧ F ⊆ W := Iff.rfl
 
 /-- Deletion `Δ \ W = {F ∈ Δ : Disjoint F W}`. -/
+@[nolint defsWithUnderscore]
 def complexDelete (Δ : LowerSet (Finset ι)) (W : Finset ι) : LowerSet (Finset ι) where
   carrier := {F : Finset ι | F ∈ Δ ∧ Disjoint F W}
   lower' _ _ h hF := ⟨Δ.lower h hF.1, hF.2.mono_left h⟩
@@ -322,6 +330,7 @@ lemma complexDelete_complexDelete (Δ : LowerSet (Finset ι)) (W₁ W₂ : Finse
   ext F; simp [and_assoc]
 
 /-- External join `Δ₁ * Δ₂` on `ι₁ ⊕ ι₂`. -/
+@[nolint defsWithUnderscore]
 def complexSumJoin {ι₁ ι₂ : Type*} (Δ₁ : LowerSet (Finset ι₁)) (Δ₂ : LowerSet (Finset ι₂)) :
     LowerSet (Finset (ι₁ ⊕ ι₂)) where
   carrier := {F : Finset (ι₁ ⊕ ι₂) |
@@ -338,6 +347,7 @@ def complexSumJoin {ι₁ ι₂ : Type*} (Δ₁ : LowerSet (Finset ι₁)) (Δ�
       F.preimage Sum.inr Sum.inr_injective.injOn ∈ Δ₂ := Iff.rfl
 
 /-- Internal join `Δ₁ * Δ₂ = {F₁ ∪ F₂ : F₁ ∈ Δ₁, F₂ ∈ Δ₂, Disjoint F₁ F₂}` on `Finset ι`. -/
+@[nolint defsWithUnderscore]
 def complexJoin [DecidableEq ι] (Δ₁ Δ₂ : LowerSet (Finset ι)) : LowerSet (Finset ι) where
   carrier := {F : Finset ι | ∃ F₁ ∈ Δ₁, ∃ F₂ ∈ Δ₂, Disjoint F₁ F₂ ∧ F = F₁ ∪ F₂}
   lower' {G F} hGF hF := by
@@ -353,6 +363,7 @@ def complexJoin [DecidableEq ι] (Δ₁ Δ₂ : LowerSet (Finset ι)) : LowerSet
     F ∈ complexJoin Δ₁ Δ₂ ↔ ∃ F₁ ∈ Δ₁, ∃ F₂ ∈ Δ₂, Disjoint F₁ F₂ ∧ F = F₁ ∪ F₂ := Iff.rfl
 
 /-- The link `link_Δ F = {A : Finset ι | Disjoint A F ∧ A ∪ F ∈ Δ}` of a face `F` in `Δ`. -/
+@[nolint defsWithUnderscore]
 def complexLink [DecidableEq ι] (Δ : LowerSet (Finset ι)) (F : Finset ι) :
     LowerSet (Finset ι) where
   carrier := {A : Finset ι | Disjoint A F ∧ A ∪ F ∈ Δ}
@@ -384,6 +395,7 @@ lemma complexLink_complexLink [DecidableEq ι] (Δ : LowerSet (Finset ι)) {F G 
   · rwa [Finset.union_assoc, Finset.union_comm G F]
 
 /-- The star `star_Δ F = {G ∈ Δ | F ∪ G ∈ Δ}` of `F` in `Δ`. -/
+@[nolint defsWithUnderscore]
 def complexStar [DecidableEq ι] (Δ : LowerSet (Finset ι)) (F : Finset ι) :
     LowerSet (Finset ι) where
   carrier := {G : Finset ι | G ∈ Δ ∧ F ∪ G ∈ Δ}
@@ -425,6 +437,7 @@ theorem complexStar_eq_complexJoin_complexLink [DecidableEq ι] (Δ : LowerSet (
     exact Δ.lower hsub hF₂F
 
 /-- Uniform complex `U_ι^k = {F : Finset ι | F.card ≤ k}` of rank `≤ k`. -/
+@[nolint defsWithUnderscore]
 def uniformComplex (ι : Type*) (k : ℕ) : LowerSet (Finset ι) where
   carrier := {F : Finset ι | F.card ≤ k}
   lower' _ _ h hF := (Finset.card_le_card h).trans hF
@@ -477,6 +490,7 @@ theorem complexMinNonfaces_complexDelete (Δ : LowerSet (Finset ι)) (W : Finset
 
 /-- The boundary `∂F = {A : Finset ι | A ⊂ F}` of a finset `F` as an abstract simplicial
 complex. -/
+@[nolint defsWithUnderscore]
 def simplexBoundary (F : Finset ι) : LowerSet (Finset ι) where
   carrier := {A : Finset ι | A ⊂ F}
   lower' _ _ h hA := lt_of_le_of_lt h hA
@@ -505,6 +519,7 @@ variable {ι : Type*}
 
 /-- A simplicial complex `Δ : LowerSet (Finset ι)` is a **matroid complex** if it is nonempty
 (`∅ ∈ Δ`) and satisfies the independent-set augmentation axiom `(I2)`. -/
+@[nolint defsWithUnderscore]
 def IsMatroidComplex [DecidableEq ι] (Δ : LowerSet (Finset ι)) : Prop :=
   (∅ : Finset ι) ∈ Δ ∧
     ∀ ⦃I J : Finset ι⦄, I ∈ Δ → J ∈ Δ → J.card < I.card → ∃ v ∈ I \ J, insert v J ∈ Δ
@@ -574,6 +589,7 @@ theorem IsMatroidComplex.card_eq_of_mem_complexFacets [DecidableEq ι] {Δ : Low
     exact hv.2 (heq ▸ Finset.mem_insert_self v B₂)
 
 /-- The Mathlib `Matroid ι` on `Set.univ` associated to a matroid complex `Δ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def IsMatroidComplex.toMatroid [DecidableEq ι] {Δ : LowerSet (Finset ι)}
     (hΔ : IsMatroidComplex Δ) : Matroid ι :=
   (IndepMatroid.ofFinset Set.univ (· ∈ Δ) hΔ.1
@@ -732,6 +748,7 @@ theorem isMatroidComplex_iff_strong_circuit_elim [DecidableEq ι] {Δ : LowerSet
         exact (mem_complexMinNonfaces_iff.mp hC₃_min).1 (Δ.lower hC₃_in hv_ins)
 
 /-- The lower set of finite independent sets of a Mathlib `Matroid ι`. -/
+@[nolint defsWithUnderscore]
 def matroidToComplex {ι : Type*} (M : Matroid ι) : LowerSet (Finset ι) where
   carrier := {F : Finset ι | M.Indep (F : Set ι)}
   lower' _ _ h hF := hF.subset (Finset.coe_subset.mpr h)
@@ -751,6 +768,7 @@ theorem isMatroidComplex_matroidToComplex {ι : Type*} [DecidableEq ι] (M : Mat
 
 /-- Canonical bijection between matroid complexes on `ι` and Mathlib matroids on `ι` with
 ground set `Set.univ` when `[Finite ι]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matroidComplexEquivMatroid (ι : Type*) [Finite ι] [DecidableEq ι] :
     {Δ : LowerSet (Finset ι) // IsMatroidComplex Δ} ≃ {M : Matroid ι // M.E = Set.univ} where
   toFun Δ := ⟨Δ.2.toMatroid, Δ.2.toMatroid_ground⟩
@@ -761,7 +779,8 @@ noncomputable def matroidComplexEquivMatroid (ι : Type*) [Finite ι] [Decidable
     exact (isMatroidComplex_matroidToComplex M.1).toMatroid_indep_coe F)
 
 /-- Order isomorphism `Finset α ≃o Finset β` induced by an equivalence `e : α ≃ β`. -/
-@[expose] def finsetMapOrderIso {α β : Type*} (e : α ≃ β) : Finset α ≃o Finset β where
+@[expose, nolint defsWithUnderscore]
+def finsetMapOrderIso {α β : Type*} (e : α ≃ β) : Finset α ≃o Finset β where
   toFun F := F.map e.toEmbedding
   invFun G := G.map e.symm.toEmbedding
   left_inv F := by ext a; simp

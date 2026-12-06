@@ -44,34 +44,41 @@ namespace Papers.arxiv_2208_08394
 
 /-- A configuration of colored cubes in `s` vertical stacks; the head of each list is the top cube
 of that stack. -/
+@[nolint defsWithUnderscore]
 abbrev CubeConfig (s : ℕ) (Color : Type*) : Type _ := Fin s → List Color
 
 /-- Total number of cubes across all stacks. -/
+@[nolint defsWithUnderscore]
 def totalCubes {s : ℕ} {Color : Type*} (cfg : CubeConfig s Color) : ℕ :=
   ∑ j : Fin s, (cfg j).length
 
 /-- Number of cubes of color `c` across all stacks. -/
+@[nolint defsWithUnderscore]
 def colorCount {s : ℕ} {Color : Type*} [DecidableEq Color]
     (cfg : CubeConfig s Color) (c : Color) : ℕ :=
   ∑ j : Fin s, (cfg j).count c
 
 /-- A stack is *non-monochromatic* if it contains two cubes of different colors. -/
+@[nolint defsWithUnderscore]
 def IsNonMonochromatic {Color : Type*} (l : List Color) : Prop :=
   ∃ c₁ ∈ l, ∃ c₂ ∈ l, c₁ ≠ c₂
 
 /-- A configuration has *2 top cubes of different colors*. -/
+@[nolint defsWithUnderscore]
 def HasTwoTopColors {s : ℕ} {Color : Type*} (cfg : CubeConfig s Color) : Prop :=
   ∃ j₁ j₂ : Fin s, ∃ c₁ c₂ : Color,
     (cfg j₁).head? = some c₁ ∧ (cfg j₂).head? = some c₂ ∧ c₁ ≠ c₂
 
 /-- Condition `(A)` (`cubes_main.tex:541-543`): there exist 2 monochromatic stacks of different
 colors. -/
+@[nolint defsWithUnderscore]
 def CondA {s : ℕ} {Color : Type*} (cfg : CubeConfig s Color) : Prop :=
   ∃ j₁ j₂ : Fin s, ∃ c₁ c₂ : Color,
     c₁ ≠ c₂ ∧ cfg j₁ ≠ [] ∧ (∀ x ∈ cfg j₁, x = c₁) ∧ cfg j₂ ≠ [] ∧ (∀ x ∈ cfg j₂, x = c₂)
 
 /-- Condition `(B)` (`cubes_main.tex:545-552`): there exist 2 top cubes of different colors,
 at least 3 nonempty stacks, and at least 2 non-monochromatic stacks. -/
+@[nolint defsWithUnderscore]
 def CondB {s : ℕ} {Color : Type*} (cfg : CubeConfig s Color) : Prop :=
   HasTwoTopColors cfg ∧
     (∃ j₁ j₂ j₃ : Fin s, j₁ ≠ j₂ ∧ j₁ ≠ j₃ ∧ j₂ ≠ j₃ ∧
@@ -79,6 +86,7 @@ def CondB {s : ℕ} {Color : Type*} (cfg : CubeConfig s Color) : Prop :=
     (∃ k₁ k₂ : Fin s, k₁ ≠ k₂ ∧ IsNonMonochromatic (cfg k₁) ∧ IsNonMonochromatic (cfg k₂))
 
 /-- Terminal configuration in the proof of Lemma `lem:second_step` (`cubes_main.tex:582-586`). -/
+@[nolint defsWithUnderscore]
 def IsTerminal {s : ℕ} {Color : Type*} (cfg : CubeConfig s Color) : Prop :=
   totalCubes cfg ≤ 2 ∨
     ∃ j₀ j₁ j₂ : Fin s, ∃ c : Color,
@@ -91,10 +99,12 @@ def IsTerminal {s : ℕ} {Color : Type*} (cfg : CubeConfig s Color) : Prop :=
         cfg j₂ = t₂ :: r₂)
 
 /-- Remove the top cube from stack `j`. -/
+@[nolint defsWithUnderscore]
 def popStack {s : ℕ} {Color : Type*} (cfg : CubeConfig s Color) (j : Fin s) : CubeConfig s Color :=
   Function.update cfg j (cfg j).tail
 
 /-- A valid sequence of `L` top-cube removals from `cfgs 0` to `cfgs (Fin.last L)`. -/
+@[nolint defsWithUnderscore]
 def IsCubeWalk {s L : ℕ} {Color : Type*} (cfgs : Fin (L + 1) → CubeConfig s Color) : Prop :=
   ∀ (t : ℕ) (ht : t < L),
     ∃ j : Fin s,
@@ -325,10 +335,10 @@ private theorem count_ge_of_prefix_eq {Color : Type*} [DecidableEq Color]
   omega
 
 /-- **Lemma (`lem:first_step`, `cubes_main.tex:538-553`)**: From any initial Cubes configuration
-on `n ≥ 3` cubes with `m = ⌈n / 2⌉` where every stack has `< m` cubes and every color appears
+on `n ≥ 1` cubes with `m = ⌈n / 2⌉` where every stack has `< m` cubes and every color appears
 `< m` times, at most `⌊m / 2⌋ - 1` removals reach a configuration satisfying `(A)` or `(B)`. -/
 theorem cubes_first_step {s n : ℕ} {Color : Type*} [DecidableEq Color]
-    (hn : 3 ≤ n) (cfg : CubeConfig s Color)
+    (hn : 0 < n) (cfg : CubeConfig s Color)
     (htot : totalCubes cfg = n)
     (hstacks : ∀ j : Fin s, (cfg j).length < (n + 1) / 2)
     (hcolors : ∀ c : Color, colorCount cfg c < (n + 1) / 2) :
@@ -337,6 +347,17 @@ theorem cubes_first_step {s n : ℕ} {Color : Type*} [DecidableEq Color]
         IsCubeWalk cfgs ∧ cfgs 0 = cfg ∧
           (CondA (cfgs (Fin.last r)) ∨ CondB (cfgs (Fin.last r))) := by
   classical
+  have hn3 : 3 ≤ n := by
+    by_contra hlt
+    have hn_le2 : n ≤ 2 := by omega
+    have hm_le1 : (n + 1) / 2 ≤ 1 := by omega
+    have hzero : ∀ j : Fin s, (cfg j).length = 0 := fun j ↦ by
+      have := hstacks j
+      omega
+    have hsum0 : totalCubes cfg = 0 := by
+      rw [totalCubes_eq_sum]
+      exact Finset.sum_eq_zero fun j _ ↦ hzero j
+    omega
   set m := (n + 1) / 2
   have hm2 : 2 ≤ m := by dsimp [m]; omega
   by_cases hA : CondA cfg
@@ -847,11 +868,11 @@ private theorem isTerminal_of_stuck {s : ℕ} {Color : Type*}
           ⟨t₁, ht1_ne, r₁, hr1_ne, hr1_c, hk1_eq⟩, ⟨t₂, ht2_ne, r₂, hr2_ne, hr2_c, hk2_eq⟩⟩
 
 /-- **Lemma (`lem:second_step`, `cubes_main.tex:555-558`)**: From any configuration satisfying
-`(A)` or `(B)` where each color appears `< m` times (`m ≥ 2`), there exists a sequence of removals
-such that (a) at most `⌊m / 2⌋ + 1` cubes remain at the end, and (b) every configuration along the
-sequence has 2 top cubes of different colors. -/
+`(A)` or `(B)` where each color appears `< m` times, there exists a sequence of removals such that
+(a) at most `⌊m / 2⌋ + 1` cubes remain at the end, and (b) every configuration along the sequence
+has 2 top cubes of different colors. -/
 theorem cubes_second_step {s m : ℕ} {Color : Type*} [DecidableEq Color]
-    (hm : 2 ≤ m) (cfg : CubeConfig s Color)
+    (cfg : CubeConfig s Color)
     (hcolors : ∀ c : Color, colorCount cfg c < m)
     (hAB : CondA cfg ∨ CondB cfg) :
     ∃ r : ℕ, ∃ cfgs : Fin (r + 1) → CubeConfig s Color,
@@ -860,6 +881,17 @@ theorem cubes_second_step {s m : ℕ} {Color : Type*} [DecidableEq Color]
       totalCubes (cfgs (Fin.last r)) ≤ m / 2 + 1 ∧
       ∀ t : Fin (r + 1), HasTwoTopColors (cfgs t) := by
   classical
+  have hm : 2 ≤ m := by
+    have htop0 : HasTwoTopColors cfg := hAB.elim hasTwoTopColors_of_condA (fun hB ↦ hB.1)
+    obtain ⟨j₁, _, c₁, _, h1, _, _⟩ := htop0
+    have hmem : c₁ ∈ cfg j₁ := List.mem_of_head? h1
+    have hcnt : 1 ≤ (cfg j₁).count c₁ := List.count_pos_iff.mpr hmem
+    have hsum : (cfg j₁).count c₁ ≤ colorCount cfg c₁ := by
+      rw [colorCount_eq_sum]
+      exact Finset.single_le_sum (f := fun j ↦ (cfg j).count c₁) (fun _ _ ↦ Nat.zero_le _)
+        (Finset.mem_univ j₁)
+    have hlt := hcolors c₁
+    omega
   have hreach : ∀ N : ℕ, ∀ c0 : CubeConfig s Color,
       totalCubes c0 = N →
       (∀ c : Color, colorCount c0 c < m) →

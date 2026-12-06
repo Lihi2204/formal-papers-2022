@@ -76,7 +76,7 @@ The notes below record five statement discrepancies encountered while formalizin
 - **Source**: https://arxiv.org/abs/2201.09000 (`arXiv:2201.09000v1`, submitted 22 January 2022; published in *Applicable Analysis*, 2022, DOI: https://doi.org/10.1080/00036811.2022.2027385)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical deed: https://creativecommons.org/licenses/by/4.0/ ; full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: The original paper is provided without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation & Non-Endorsement Notice**: The Lean 4 modules in `Papers/arxiv_2201_09000/`, `Papers/arxiv_2201_09000.lean`, and `README.md` constitute an AI-generated formalization adapted from `arXiv:2201.09000v1`, translating its definitions, propositions, theorems, remarks, and examples into Lean 4 and documenting statement discrepancies together with formal counterexamples and repaired theorems. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation & Non-Endorsement Notice**: The Lean 4 modules in `Papers/arxiv_2201_09000/` and `README.md` constitute an AI-generated formalization adapted from `arXiv:2201.09000v1`, translating its definitions, propositions, theorems, remarks, and examples into Lean 4 and documenting statement discrepancies together with formal counterexamples and repaired theorems. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -92,7 +92,7 @@ All definitions, theorems, remarks, and worked examples across Sections 1–4 of
 | Source section (`GAPA-2021-0594_R1.tex`) | Mathematical content | Lean 4 module(s) | Key declarations |
 |:--- |:--- |:--- |:--- |
 | Section 1 (lines 58–81) | Problem `(SIVP)`, interval objectives, feasible set $\mathcal{F}$ | `Papers/arxiv_2201_09000/IntervalOrder.lean` | `mkIntervalFun`, `feasibleSet`, `isClosed_feasibleSet` |
-| Section 2 (lines 84–142) | Definitions 2.1–2.2 ($\varepsilon$-normals, Mordukhovich normal cone & subdifferential), Propositions 2.3, 2.4, 2.5 | `PaperLib/Optimization/VariationalAnalysis/{LimitingCoincidence,LimitingSumRule,LimitingCalculus}.lean` | `mem_innerLimitingNormalCone_iff_exists_eps_pos`, `mordukhovichSubdiff_eq_limitingSubdiff_of_isLocallyLowerSemicontinuousAt`, `innerLimitingSubdiff_sum_ereal_subset`, `isLocallyLipschitzAt_sup'`, `innerLimitingSubdiff_sup'_subset`, `zero_mem_limitingSubdiff_of_isLocalMin` |
+| Section 2 (lines 84–142) | Definitions 2.1–2.2 ($\varepsilon$-normals, Mordukhovich normal cone & subdifferential), Propositions 2.3, 2.4, 2.5 | `PaperLib/Optimization/VariationalAnalysis/{LimitingSubdiff,LimitingCoincidence,LimitingSumRule,LimitingCalculus}.lean` | `mem_innerLimitingNormalCone_iff_exists_eps_pos`, `mordukhovichSubdiff_eq_limitingSubdiff_of_isLocallyLowerSemicontinuousAt`, `innerLimitingSubdiff_sum_ereal_subset`, `isLocallyLipschitzAt_sup'`, `innerLimitingSubdiff_sup'_subset`, `zero_mem_limitingSubdiff_of_isLocalMin` |
 | Section 2 (lines 144–194) | Interval operations $A \pm B$, $k A$, Definition 2.6 ($\le_{LU}$, $<_{LU}$, $<^s_{LU}$) | `Papers/arxiv_2201_09000/IntervalOrder.lean` | `intervalSMul`, `IntervalLE`, `IntervalLt`, `intervalLt_iff_cases`, `IntervalStrictLt` |
 | Section 3 (lines 200–269, 389–459) | Active multipliers $A(\bar x)$, Definition 3.1, Remark 3.2, Definition 3.3 (`(LCQ)`), Definitions 3.6 & 3.8, Remarks 3.7 & 3.9 | `Papers/arxiv_2201_09000/IntervalOrder.lean` | `activeMultipliers`, `IsType1QuasiPareto`, `IsType2QuasiPareto`, `IsType1QuasiWeakPareto`, `IsType2QuasiWeakPareto`, `IsLimitingCQAt`, `IsKKTMultiplierAt`, `IsGeneralizedConvexAt`, `IsStrictlyGeneralizedConvexAt`, `IsEpsPseudoQuasiGenConvexAt`, `IsStrictlyEpsPseudoQuasiGenConvexAt`, `IsStrongEpsPseudoQuasiGenConvexAt`, `isGeneralizedConvexAt_of_convex`, `isStrictlyGeneralizedConvexAt_of_strictConvex` |
 | Section 3 (lines 271–387, 461–594) | Theorem 3.4, Example 3.5, Example 3.10, Theorem 3.11, Remark 3.12, Example 3.13 | `Papers/arxiv_2201_09000/Optimality.lean` | `exists_isKKTMultiplierAt_of_isType2QuasiWeakPareto`, `ex1_zero_isType1QuasiPareto`, `ex1_exact_pareto_empty`, `ex2_isStrictlyEpsPseudoQuasiGenConvexAt`, `ex2_not_isGeneralizedConvexAt`, `ex2_subdiff_snd_eq_Icc`, `isType2QuasiWeakPareto_of_isKKTMultiplierAt`, `isType1QuasiPareto_of_isKKTMultiplierAt`, `not_isType1QuasiPareto_of_pos_kkt_and_epsPseudoQuasi`, `isType1QuasiPareto_of_pos_kkt_and_strongEpsPseudoQuasi`, `ex313_not_isStrictlyEpsPseudoQuasiGenConvexAt_univ`, `ex313_repaired_Ici`, `ex313_repaired_eps` |
@@ -102,6 +102,6 @@ All definitions, theorems, remarks, and worked examples across Sections 1–4 of
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe axioms --module Papers.arxiv_2201_09000
+lake exe runLinter --no-build Papers.arxiv_2201_09000.IntervalOrder Papers.arxiv_2201_09000.Optimality Papers.arxiv_2201_09000.Duality
+lake exe axioms --root Papers
 ```

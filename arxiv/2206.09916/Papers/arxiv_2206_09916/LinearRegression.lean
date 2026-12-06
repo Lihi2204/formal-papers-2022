@@ -105,8 +105,7 @@ converging discrete-time average consensus using buffered information* (`arXiv:2
     `Papers.arxiv_2206_09916.ascOutLapEigenvalues_figOneGraph`,
     `Papers.arxiv_2206_09916.lapLambdaTwo_figOneGraph`,
     `Papers.arxiv_2206_09916.lapLambdaMax_figOneGraph`.
-  - Section VI (`\label{sec::Num_ex}`, `\eqref{eq::regression}`,
-    `\eqref{eq::RegressionSolution}`): `linRegLoss`,
+  - Section VI, Eqs. (21) and (22) (`main.tex:636-647`): `linRegLoss`,
     `Papers.arxiv_2206_09916.linRegOptSlope`,
     `Papers.arxiv_2206_09916.hasDerivAt_linRegLoss`,
     `Papers.arxiv_2206_09916.deriv_linRegLoss_eq_zero_iff`,

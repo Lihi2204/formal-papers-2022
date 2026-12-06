@@ -27,13 +27,13 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 This module completes the Section 5 analysis of two-edge-colored `n`-fit graphs admitting a
 monochromatic cross-bipartite pair `(V₁, V₂)` of size `≈ 0.99 * n` in Tomasz Łuczak,
 Joanna Polcyn, and Zahra Rahimi, *On the restricted size Ramsey number for a pair of cycles*
-(`arXiv:2208.08350`):
+(`arXiv:2208.08350v1`):
 
 - Chvátal–Erdős cycle extension step (`claim_redcycle_extend`) inserting vertices of
   `redDenseSet` one by one into red cycles of length `≥ 0.96 * n`.
 - Red pancyclicity of `redDenseSet` and `(#W_i + 1)`-cycle extension from an external vertex with
-  two red neighbors (`claim_redcycle`, ).
-- Full structured bipartite cycle theorem (`lemma_structured_bipartite_cycles`, ):
+  two red neighbors (`claim_redcycle`, Claim 5.3).
+- Full structured bipartite cycle theorem (`lemma_structured_bipartite_cycles`, Lemma 2.2):
   every two-edge-colored `n`-fit graph (`n ≥ n₂`) with disjoint `V₁, V₂` of size `≥ 0.99 * n`
   and monochromatic cross edges contains all cycles `cycleGraph ℓ` (`3 ≤ ℓ ≤ n`) in one color.
 
@@ -45,11 +45,11 @@ Joanna Polcyn, and Zahra Rahimi, *On the restricted size Ramsey number for a pai
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2208.08350`):
-  - Section 5, Claim  (lines 700–755,
-    Fig. ): `claim_redcycle_extend`, `claim_redcycle`.
-  - Section 2, Lemma  (lines 258–262) and Section 5, Proof of Lemma
-    (lines 757–821, Fig. ): `lemma_structured_bipartite_cycles`.
+- `main.tex` (`arXiv:2208.08350v1`):
+  - Section 5, Claim 5.3 (lines 700–755,
+    Fig. 5.1): `claim_redcycle_extend`, `claim_redcycle`.
+  - Section 2, Lemma 2.2 (lines 258–262) and Section 5, Proof of Lemma 2.2
+    (lines 757–821, Fig. 5.2): `lemma_structured_bipartite_cycles`.
 
 ## Formalization Notes
 
@@ -243,7 +243,7 @@ private lemma cycleGraph_isContained_of_induce {V : Type*} {H : SimpleGraph V} {
 
 end Helpers
 
-/-! ### 2. Chvátal–Erdős Cycle Extension and Claim  -/
+/-! ### 2. Chvátal–Erdős Cycle Extension and Claim 5.3 -/
 
 section RedLongCycles
 
@@ -408,7 +408,7 @@ private lemma cycle_extend_of_chord {V : Type*} [DecidableEq V] {R : SimpleGraph
         dsimp only [u]; rw [sub_add_cancel]
 
 /-- **Chvátal–Erdős red-cycle extension step** (`main.tex`, Section 5, proof of
-): given an `n`-fit graph `G` (`10 ^ 80 ≤ n`), two-coloring `C`, disjoint
+Claim 5.3): given an `n`-fit graph `G` (`10 ^ 80 ≤ n`), two-coloring `C`, disjoint
 `V₁, V₂` of size at least `0.99 * n - 1` whose cross edges are colored `c_blue`, no blue hub,
 and `Bad` of size `≤ 1` outside which vertices have `≥ 0.23 * n` neighbors in both `V₁` and
 `V₂`, any red cycle `f` of length `ℓ ≥ 0.96 * n` contained in `insert v_ext W₁` (where
@@ -571,7 +571,7 @@ theorem claim_redcycle_extend {n : ℕ} {V : Type*} [Fintype V] [DecidableEq V]
   have hwj : R.Adj w (f j) := (mem_filter.mp hjA).2.1
   exact cycle_extend_of_chord hℓ_ge3 hcyc hw_not hij_ne hwi hwj huv_adj
 
-/-- **Claim ** (`main.tex`, lines 700–705): in a two-edge-colored `n`-fit
+/-- **Claim 5.3** (`main.tex`, lines 700–705): in a two-edge-colored `n`-fit
 graph `G` (`n` sufficiently large) with disjoint `U₁, U₂` of size at least `0.99 * n - 1` whose
 cross edges have color `c_blue` and with no vertex having `≥ n ^ 0.9` `c_blue`-neighbors in both
 `U₁` and `U₂`, the induced subgraph `(C.labelGraph c_red).induce (W₁ : Set V)` (where
@@ -1073,7 +1073,7 @@ private lemma blue_cycles_of_asymmetric_hub {n n_path : ℕ} {V : Type*} [Fintyp
           rwa [show p₃.length + 1 = 2 * m + 1 by
             simp only [p₃, p₂, p₁, Walk.length_concat, hplen]; omega] at hcyc
 
-/-- **Lemma ** (`main.tex`, lines 258–262 and 757–821): there exists `n₂ : ℕ` such
+/-- **Lemma 2.2** (`main.tex`, lines 258–262 and 757–821): there exists `n₂ : ℕ` such
 that for every `n ≥ n₂`, every two-edge-colored `n`-fit graph `G` admitting two disjoint vertex
 subsets `V₁, V₂` of size at least `0.99 * n` with all `V₁–V₂` edges monochromatic of color
 `c_blue` contains `cycleGraph ℓ` for every `3 ≤ ℓ ≤ n` in one of the two colors. -/

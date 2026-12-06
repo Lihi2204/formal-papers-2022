@@ -32,7 +32,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 /-!
 # Reduction of `Kneser2Conjecture` and `LevineHatConjecture` to `RandomIndSetConjecture`
 
-This module formalizes the implication in Subsection 2.4 (`main.tex:412–428`) of
+This module formalizes the implication in Subsection 2.4 (`main.tex:406–423`) of
 Alon–Friedgut–Kalai–Kindler (`arXiv:2208.06858`), all under standard Lean axioms:
 
 1. **Simple Kneser cube `simpleKneserCube` and `SimpleGraph.boxPower t (simpleKneserCube n)`**:
@@ -44,7 +44,7 @@ Alon–Friedgut–Kalai–Kindler (`arXiv:2208.06858`), all under standard Lean 
 2. **Isolated-vertex padding lemma (`G ⊕g ⊥_m`)**:
    Proves `barAlpha_sum_bot`, `card_mul_alphaStar_le_sum_bot`, and
    `alphaStar_le_alphaStar_sum_bot`.
-3. **Implication `RandomIndSetConjecture → Kneser2Conjecture` (`main.tex:412–428`)**:
+3. **Implication `RandomIndSetConjecture → Kneser2Conjecture` (`main.tex:406–423`)**:
    Uses isolated-vertex padding so that `α ≤ barAlpha H_n` holds at every `n ≥ 1` without
    requiring continuity of `epsStar`, giving `randomIndSetConjecture_imp_kneserHatConjecture`,
    `randomIndSetConjecture_imp_kneser2Conjecture`, and
@@ -204,7 +204,7 @@ theorem barAlpha_simpleKneserCube_boxPower_le {t n : ℕ} (ht : 1 ≤ t) :
   congr 1
   rw [hpow_split, mul_comm ((2 ^ n : ℝ) ^ (t - 1)), mul_div_mul_right _ _ h2nm_pos.ne']
 
-/-- **Inequality `\eqref{1}` transfer**: `pIntersectingFin (t + 1) n ≤ alphaStar (G_n)` where
+/-- **Inequality (1) transfer**: `pIntersectingFin (t + 1) n ≤ alphaStar (G_n)` where
 `G_n = SimpleGraph.boxPower t (simpleKneserCube n)`, for `1 ≤ t` and `1 ≤ n`. -/
 theorem pIntersectingFin_succ_le_alphaStar_simpleKneserCube {t n : ℕ}
     (ht : 1 ≤ t) (hn : 1 ≤ n) :
@@ -473,7 +473,7 @@ theorem tendsto_pIntersecting_iInf :
   tendsto_atTop_ciInf antitone_pIntersecting
     ⟨0, fun _ ⟨t, ht⟩ ↦ ht ▸ pIntersecting_nonneg t⟩
 
-/-- **Subsection 2.4 Implication (`main.tex:412–428`)**: `RandomIndSetConjecture` implies
+/-- **Subsection 2.4 Implication (`main.tex:406–423`)**: `RandomIndSetConjecture` implies
 `KneserHatConjecture`. -/
 theorem randomIndSetConjecture_imp_kneserHatConjecture :
     RandomIndSetConjecture → KneserHatConjecture := by
@@ -622,13 +622,13 @@ theorem randomIndSetConjecture_imp_kneserHatConjecture :
   have hα_le_next : α ≤ pIntersecting (t + 1) := ciInf_le hbdd (t + 1)
   linarith
 
-/-- `RandomIndSetConjecture` implies `Kneser2Conjecture` (`Conjecture \ref{Kneser2}`). -/
+/-- `RandomIndSetConjecture` implies `Kneser2Conjecture` (Conjecture 2.6). -/
 theorem randomIndSetConjecture_imp_kneser2Conjecture :
     RandomIndSetConjecture → Kneser2Conjecture :=
   fun h ↦ kneserHatConjecture_iff_kneser2Conjecture.mp
     (randomIndSetConjecture_imp_kneserHatConjecture h)
 
-/-- `RandomIndSetConjecture` implies `LevineHatConjecture` (`Conjecture \ref{Main}`). -/
+/-- `RandomIndSetConjecture` implies `LevineHatConjecture` (Conjecture 1.1). -/
 theorem randomIndSetConjecture_imp_levineHatConjecture :
     RandomIndSetConjecture → LevineHatConjecture :=
   fun h ↦ kneserHatConjecture_imp_levineHatConjecture

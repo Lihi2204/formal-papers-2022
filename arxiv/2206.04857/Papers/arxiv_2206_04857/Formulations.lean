@@ -52,17 +52,17 @@ non-degenerate intended-domain joint-feasibility witness for Alston, Validi, and
 
 ## Source correspondence
 
-- `main.tex:264-285`: base model (`\ref{base_model}`), polytope $\mathscr{P}_{\mathrm{BASE}}$,
-  and Remark at `main.tex:283-285`.
-- `main.tex:294-356`: $\mathrm{FlowOCT}$ (`\ref{sinaFormulation}`),
-  $\mathscr{P}_{\mathrm{FlowOCT}}$, and Remark `\ref{flowremark}` (proof `main.tex:1086-1104`).
-- `main.tex:358-420`: $\mathrm{MCF1}$ (`\ref{mcfFormulation}`), extended base model
+- `main.tex:264-285`: base model (`Eq. (1)`), polytope $\mathscr{P}_{\mathrm{BASE}}$,
+  and `Remark 1` at `main.tex:283-285`.
+- `main.tex:294-356`: $\mathrm{FlowOCT}$ (`Eq. (2)`),
+  $\mathscr{P}_{\mathrm{FlowOCT}}$, and `Remark 2` (proof `main.tex:1086-1104`).
+- `main.tex:358-420`: $\mathrm{MCF1}$ (`Eq. (3)`), extended base model
   $\mathrm{BASE+q}$ and $\mathscr{P}_{\mathrm{BASE+q}}$ (`main.tex:407-410`),
-  $\mathscr{P}_{\mathrm{MCF1}}$, and Remark `\ref{mcf1remark}` (proof `main.tex:1107-1119`).
-- `main.tex:422-480`: $\mathrm{MCF2}$ (`\ref{formulationMCF2}`), $\mathscr{P}_{\mathrm{MCF2}}$,
-  and Remark `\ref{mcf2remark}` (proof `main.tex:1122-1136`).
-- `main.tex:486-531`: $\mathrm{CUT1}$ (`\ref{formulationCut1}`), $\mathscr{P}_{\mathrm{CUT1}}$,
-  $\mathrm{CUT2}$ (`\ref{formulationCut2}`), and $\mathscr{P}_{\mathrm{CUT2}}$.
+  $\mathscr{P}_{\mathrm{MCF1}}$, and `Remark 3` (proof `main.tex:1107-1119`).
+- `main.tex:422-480`: $\mathrm{MCF2}$ (`Eq. (4)`), $\mathscr{P}_{\mathrm{MCF2}}$,
+  and `Remark 4` (proof `main.tex:1122-1136`).
+- `main.tex:486-531`: $\mathrm{CUT1}$ (`Eq. (7)`), $\mathscr{P}_{\mathrm{CUT1}}$,
+  $\mathrm{CUT2}$ (`Eq. (8)`), and $\mathscr{P}_{\mathrm{CUT2}}$.
 
 ## Formalization notes
 
@@ -232,7 +232,7 @@ section FeatureBranching
 
 variable {I F : Type*} [Fintype F]
 
-/-- Branching coupling on `q` (`\eqref{mcf14}`, equation `(3e)`, inherited via
+/-- Branching coupling on `q` (`Eq. (3e)`, inherited via
 $\mathscr{P}_{\mathrm{BASE+q}}$ in `(4a)`, `(7a)`, and `(8a)`). -/
 def SatisfiesQBranching (h : ℕ) (x : I → F → Bool) (b : ℕ → F → ℝ) (q : I → ℕ → ℝ) : Prop :=
   ∀ i, ∀ v ∈ branchSet h,
@@ -270,7 +270,7 @@ def IsBasePoint (h : ℕ) (y : I → K) (pt : BasePoint I F K) : Prop :=
 def basePolytope (h : ℕ) (y : I → K) : Set (BasePoint I F K) :=
   {pt | IsBasePoint h y pt}
 
-/-- Constraints `\eqref{base1}`--`\eqref{base4}` and `\eqref{mcf14}` defining
+/-- Constraints `(1c)-(1f)` and `(3e)` defining
 $\mathscr{P}_{\mathrm{BASE+q}}$ (`main.tex:407-410`). -/
 def IsBaseQ (h : ℕ) (x : I → F → Bool) (y : I → K) (pt : CutPoint I F K) : Prop :=
   IsBasePoint h y pt.toBase ∧
@@ -555,7 +555,7 @@ theorem base_p_binary_of_w_binary {h : ℕ} {y : I → K} {pt : BasePoint I F K}
   · left; simpa using hn.symm
   · right; simpa using hn.symm
 
-/-- Remark `\ref{flowremark}` (`main.tex:351-356`, proof `main.tex:1086-1104`): in
+/-- `Remark 2` (`main.tex:351-356`, proof `main.tex:1086-1104`): in
 $\mathscr{P}_{\mathrm{FlowOCT}}$, `∑ v ∈ vertexSet h, s^i_v ≤ 1` for every datapoint `i`. -/
 theorem flowOCT_sum_s_le_one {h : ℕ} (hh : 1 ≤ h) {x : I → F → Bool} {y : I → K}
     {pt : BasePoint I F K} {z : I → ℕ → ℕ → ℝ} (hp : (pt, z) ∈ flowOCTPolytope h x y) (i : I) :
@@ -580,7 +580,7 @@ theorem flowOCT_sum_s_le_one {h : ℕ} (hh : 1 ≤ h) {x : I → F → Bool} {y 
   rw [← insert_one_nonRootSet h, Finset.sum_insert (one_notMem_nonRootSet h), hSum]
   linarith [hzRoot i]
 
-/-- Remark `\ref{mcf1remark}` (`main.tex:415-420`, proof `main.tex:1107-1119`): in
+/-- `Remark 3` (`main.tex:415-420`, proof `main.tex:1107-1119`): in
 $\mathscr{P}_{\mathrm{MCF1}}$, `∑ v ∈ vertexSet h, s^i_v = q^i_t` for every datapoint `i`. -/
 theorem mcfOne_sum_s_eq_qt {h : ℕ} (hh : 1 ≤ h) {x : I → F → Bool} {y : I → K}
     {pt : CutPoint I F K} {qt : I → ℝ} {z : I → ℕ → ℕ → ℝ}
@@ -606,9 +606,9 @@ theorem mcfOne_sum_s_eq_qt {h : ℕ} (hh : 1 ≤ h) {x : I → F → Bool} {y : 
   rw [← insert_one_nonRootSet h, Finset.sum_insert (one_notMem_nonRootSet h), hSum]
   linarith [hqt i]
 
-/-- Remark `\ref{mcf2remark}` (`main.tex:474-480`, proof `main.tex:1122-1136`, eq. `(5)`
-`\eqref{remark31}`): in $\mathscr{P}_{\mathrm{MCF2}}$, for every `v ∈ nonRootSet h` and datapoint
-`i`, net inflow to `v` equals `s^i_v`. -/
+/-- `Remark 4` (`main.tex:474-480`, proof `main.tex:1122-1136`, Eq. `(5)`): in
+$\mathscr{P}_{\mathrm{MCF2}}$, for every `v ∈ nonRootSet h` and datapoint `i`, net inflow to `v`
+equals `s^i_v`. -/
 theorem mcfTwo_netFlow_dest_eq_s {h : ℕ} (hh : 1 ≤ h) {x : I → F → Bool} {y : I → K}
     {pt : CutPoint I F K} {z : I → ℕ → ℕ → ℕ → ℝ}
     (hp : (pt, z) ∈ mcfTwoPolytope h x y) (i : I) {v : ℕ} (hv : v ∈ nonRootSet h) :
@@ -654,9 +654,9 @@ theorem mcfTwo_netFlow_dest_eq_s {h : ℕ} (hh : 1 ≤ h) {x : I → F → Bool}
       ring
   linarith [hRoot i v hv]
 
-/-- Remark `\ref{mcf2remark}` (`main.tex:474-480`, proof `main.tex:1122-1136`, eq. `(6)`
-`\eqref{remark32}`): in $\mathscr{P}_{\mathrm{MCF2}}$, for every `v ∈ nonRootSet h` and datapoint
-`i`, `z^{iv}_{v,\ell(v)} + z^{iv}_{v,r(v)} = 0`. -/
+/-- `Remark 4` (`main.tex:474-480`, proof `main.tex:1122-1136`, Eq. `(6)`): in
+$\mathscr{P}_{\mathrm{MCF2}}$, for every `v ∈ nonRootSet h` and datapoint `i`,
+`z^{iv}_{v,\ell(v)} + z^{iv}_{v,r(v)} = 0`. -/
 theorem mcfTwo_outFlow_dest_eq_zero {h : ℕ} (hh : 1 ≤ h) {x : I → F → Bool} {y : I → K}
     {pt : CutPoint I F K} {z : I → ℕ → ℕ → ℕ → ℝ}
     (hp : (pt, z) ∈ mcfTwoPolytope h x y) (i : I) {v : ℕ} (hv : v ∈ nonRootSet h) :

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Tomasz Witczak, "Some remarks on
-anti-topological spaces", arXiv:2202.10013 (v1), https://arxiv.org/abs/2202.10013v1.
+anti-topological spaces", arXiv:2202.10013 (v2), https://arxiv.org/abs/2202.10013v2.
 Original paper copyright (c) 2022 Tomasz Witczak, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,8 +19,8 @@ import Mathlib.Tactic.FinCases
 # Examples of Anti-Topological Spaces
 
 This module formalizes the remaining ten concrete and parametric examples of anti-topological
-spaces from Section 2, Example 2.2 (`\label{exlist}`, items (2)–(11)) of Tomasz Witczak,
-*Some remarks on anti-topological spaces* (`arXiv:2202.10013v1`), complementing the four-element
+spaces from Section 2, Example 2.2 (`main.tex`, items (2)–(11), lines 152–173) of Tomasz Witczak,
+*Some remarks on anti-topological spaces* (`arXiv:2202.10013v2`), complementing the four-element
 chain `Papers.arxiv_2202_10013.finFourChainSets` (item (1)) in `Papers.arxiv_2202_10013.Defs`.
 
 Each example is modeled on its canonical carrier (`Fin 2`, `Fin 5`, infinite types including `ℕ+`
@@ -77,56 +77,56 @@ and sharp parameter characterizations where boundary exclusions are needed.
 
 ## Source correspondence
 
-* Section 2, Example 2.2(2) (`\label{exlist}`, line 152):
+* Section 2, Example 2.2(2) (`main.tex`, line 152):
   `Papers.arxiv_2202_10013.finTwoSingletonSets`,
   `Papers.arxiv_2202_10013.instIsAntiTopologyFinTwoSingletonSets`,
   `Papers.arxiv_2202_10013.antiCloseds_finTwoSingletonSets`,
   `Papers.arxiv_2202_10013.singleton_zero_inter_singleton_one_finTwo`, and
   `Papers.arxiv_2202_10013.singleton_zero_union_singleton_one_finTwo`.
-* Section 2, Example 2.2(3) (`\label{exlist}`, lines 154–156):
+* Section 2, Example 2.2(3) (`main.tex`, lines 154–156):
   `Papers.arxiv_2202_10013.finFivePartSets`,
   `Papers.arxiv_2202_10013.instIsAntiTopologyFinFivePartSets`,
   `Papers.arxiv_2202_10013.pairwiseDisjoint_finFivePartSets`,
   `Papers.arxiv_2202_10013.inter_eq_empty_of_mem_finFivePartSets`,
   `Papers.arxiv_2202_10013.antiCloseds_finFivePartSets`, and
   `Papers.arxiv_2202_10013.isOpen_associatedTopology_finFivePartSets_iff`.
-* Section 2, Example 2.2(4) (`\label{exlist}`, lines 158–159):
+* Section 2, Example 2.2(4) (`main.tex`, lines 158–159):
   `Papers.arxiv_2202_10013.finiteCardSets`,
   `Papers.arxiv_2202_10013.ncard_inter_lt_of_mem_finiteCardSets`,
   `Papers.arxiv_2202_10013.lt_ncard_union_of_mem_finiteCardSets`,
   `Papers.arxiv_2202_10013.isAntiTopology_finiteCardSets_of_infinite`,
   `Papers.arxiv_2202_10013.isAntiTopology_finiteCardSets_pnat`, and
   `Papers.arxiv_2202_10013.isAntiTopology_finiteCardSets_nat`.
-* Section 2, Example 2.2(5) (`\label{exlist}`, lines 160–161):
+* Section 2, Example 2.2(5) (`main.tex`, lines 160–161):
   `Papers.arxiv_2202_10013.pnatSingletonSets`,
   `Papers.arxiv_2202_10013.pnatSingletonSets_eq_finiteCardSets_one`, and
   `Papers.arxiv_2202_10013.instIsAntiTopologyPNatSingletonSets`.
-* Section 2, Example 2.2(6) (`\label{exlist}`, lines 162–163):
+* Section 2, Example 2.2(6) (`main.tex`, lines 162–163):
   `Papers.arxiv_2202_10013.singletonSets`,
   `Papers.arxiv_2202_10013.instIsAntiTopologySingletonSets`, and
   `Papers.arxiv_2202_10013.isAntiTopology_singletonSets_iff`.
-* Section 2, Example 2.2(7) (`\label{exlist}`, lines 164–165):
+* Section 2, Example 2.2(7) (`main.tex`, lines 164–165):
   `Papers.arxiv_2202_10013.closedIntervalSets`,
   `Papers.arxiv_2202_10013.mem_closedIntervalSets_iff`, and
   `Papers.arxiv_2202_10013.isAntiTopology_closedIntervalSets`.
-* Section 2, Example 2.2(8) (`\label{exlist}`, lines 166–167):
+* Section 2, Example 2.2(8) (`main.tex`, lines 166–167):
   `Papers.arxiv_2202_10013.closedBallSets` and
   `Papers.arxiv_2202_10013.isAntiTopology_closedBallSets`.
-* Section 2, Example 2.2(9) (`\label{exlist}`, lines 168–169):
+* Section 2, Example 2.2(9) (`main.tex`, lines 168–169):
   `Papers.arxiv_2202_10013.pnatConsecutiveSets` and
   `Papers.arxiv_2202_10013.instIsAntiTopologyPNatConsecutiveSets`.
-* Section 2, Example 2.2(10) (`\label{exlist}`, lines 170–171):
+* Section 2, Example 2.2(10) (`main.tex`, lines 170–171):
   `Papers.arxiv_2202_10013.realSignSets`,
   `Papers.arxiv_2202_10013.instIsAntiTopologyRealSignSets`,
   `Papers.arxiv_2202_10013.iio_inter_ioi_eq_empty_and_notMem_realSignSets`, and
   `Papers.arxiv_2202_10013.iio_union_ioi_eq_compl_zero_and_notMem_realSignSets`.
-* Section 2, Example 2.2(11) (`\label{exlist}`, lines 172–173):
+* Section 2, Example 2.2(11) (`main.tex`, lines 172–173):
   `Papers.arxiv_2202_10013.pairComplSets`, `Papers.arxiv_2202_10013.isAntiTopology_pairComplSets`,
   `Papers.arxiv_2202_10013.isAntiTopology_pairComplSets_iff`, and
   `Papers.arxiv_2202_10013.antiCloseds_pairComplSets`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2202_10013
 
@@ -135,6 +135,7 @@ universe u
 /-! ### Two-element singleton anti-topology (`finTwoSingletonSets`) -/
 
 /-- The anti-topology `{{0}, {1}}` of singletons on `Fin 2`. -/
+@[expose, nolint defsWithUnderscore]
 def finTwoSingletonSets : Set (Set (Fin 2)) :=
   {{0}, {1}}
 
@@ -196,6 +197,7 @@ theorem singleton_zero_union_singleton_one_finTwo :
 /-! ### Five-element three-block partition anti-topology (`finFivePartSets`) -/
 
 /-- The anti-topology `{{0, 1}, {2, 3}, {4}}` partitioning `Fin 5` into three nonempty blocks. -/
+@[expose, nolint defsWithUnderscore]
 def finFivePartSets : Set (Set (Fin 5)) :=
   {{0, 1}, {2, 3}, {4}}
 
@@ -337,6 +339,7 @@ theorem isOpen_associatedTopology_finFivePartSets_iff {U : Set (Fin 5)} :
 /-! ### Finite subsets of fixed cardinality (`finiteCardSets`) -/
 
 /-- The family of all finite subsets of `X` whose cardinality equals `k`. -/
+@[expose, nolint defsWithUnderscore]
 def finiteCardSets (X : Type u) (k : ℕ) : Set (Set X) :=
   {A : Set X | A.Finite ∧ A.ncard = k}
 
@@ -405,6 +408,7 @@ theorem isAntiTopology_finiteCardSets_nat {k : ℕ} (hk : 0 < k) :
 /-! ### Singletons of positive natural numbers (`pnatSingletonSets`) -/
 
 /-- The family `{{n} | n : ℕ+}` of all singleton subsets of `ℕ+`. -/
+@[expose, nolint defsWithUnderscore]
 def pnatSingletonSets : Set (Set ℕ+) :=
   Set.range singleton
 
@@ -438,6 +442,7 @@ instance instIsAntiTopologyPNatSingletonSets : IsAntiTopology pnatSingletonSets 
 /-! ### Singletons on an arbitrary universe (`singletonSets`) -/
 
 /-- The family `{{x} | x : X}` of all singleton subsets of `X`. -/
+@[expose, nolint defsWithUnderscore]
 def singletonSets (X : Type u) : Set (Set X) :=
   Set.range singleton
 
@@ -494,6 +499,7 @@ theorem not_isAntiTopology_singletonSets_unit :
 /-! ### Closed real intervals of fixed length (`closedIntervalSets`) -/
 
 /-- The family of closed intervals `[a, b]` in `ℝ` (`a ≤ b`) having length `b - a = y`. -/
+@[expose, nolint defsWithUnderscore]
 def closedIntervalSets (y : ℝ) : Set (Set ℝ) :=
   {I : Set ℝ | ∃ a b : ℝ, a ≤ b ∧ b - a = y ∧ I = Set.Icc a b}
 
@@ -542,6 +548,7 @@ theorem isAntiTopology_closedIntervalSets {y : ℝ} (hy : 0 < y) :
 /-! ### Closed Euclidean balls of fixed radius (`closedBallSets`) -/
 
 /-- The family of closed Euclidean balls of radius `r` in `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose, nolint defsWithUnderscore]
 def closedBallSets (r : ℝ) : Set (Set (EuclideanSpace ℝ (Fin 2))) :=
   {B | ∃ x : EuclideanSpace ℝ (Fin 2), B = Metric.closedBall x r}
 
@@ -608,6 +615,7 @@ theorem isAntiTopology_closedBallSets {r : ℝ} (hr : 0 < r) :
 /-! ### Consecutive two-element subsets of positive naturals (`pnatConsecutiveSets`) -/
 
 /-- The family `{{n, n + 1} | n : ℕ+}` of consecutive two-element subsets of `ℕ+`. -/
+@[expose, nolint defsWithUnderscore]
 def pnatConsecutiveSets : Set (Set ℕ+) :=
   {A | ∃ n : ℕ+, A = {n, n + 1}}
 
@@ -661,6 +669,7 @@ instance instIsAntiTopologyPNatConsecutiveSets : IsAntiTopology pnatConsecutiveS
 
 /-- The family `{Set.Iio 0, Set.Ioi 0}` consisting of the strict negative and strict positive rays
 in `ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def realSignSets : Set (Set ℝ) :=
   {Set.Iio 0, Set.Ioi 0}
 
@@ -727,6 +736,7 @@ theorem iio_union_ioi_eq_compl_zero_and_notMem_realSignSets :
 /-! ### Complementary subset pair (`pairComplSets`) -/
 
 /-- The two-set family `{A, Aᶜ}` generated by a subset `A : Set X` and its complement. -/
+@[expose, nolint defsWithUnderscore]
 def pairComplSets {X : Type u} (A : Set X) : Set (Set X) :=
   {A, Aᶜ}
 

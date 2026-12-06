@@ -27,7 +27,7 @@ This module formalizes under standard Lean axioms Sections 4.1 and 4.2 of Stefan
 Michele Ducceschi, and Fabiana Zama, *Explicit Exactly Energy-conserving Methods for Hamiltonian
 Systems* (`arXiv:2206.12391v1`):
 
-1. **Fermi–Pasta–Ulam (FPU) chain (`\label{fpusec}`, `\eqref{fpudef}`–eq. (50))**:
+1. **Fermi–Pasta–Ulam (FPU) chain (Section 4.1, eqs. (46)–(48))**:
    * Zero-boundary extended displacement coordinates `q_0 = q_{2M+1} = 0` (`fpuExtCoord`), total
      potential `V(q) = (ω² / 4) ∑_{i=1}^M (q_{2i} - q_{2i-1})² + ∑_{i=0}^M (q_{2i+1} - q_{2i})⁴`
      (`fpuPotential`), non-negativity (`fpuPotential_nonneg`), and radial unboundedness along
@@ -37,32 +37,31 @@ Systems* (`arXiv:2206.12391v1`):
      symmetry, positive semidefiniteness, Rayleigh quotient bound `xᵀ K x ≤ ω² ‖x‖²`, maximal
      eigenvalue bound `λ_max(K) ≤ ω²`, split-scheme stability condition `k ≤ 2 / ω`
      (`fpu_stability_bound`), and the concrete `M = 3, ω = 50, k = 10⁻³` benchmark witness.
-2. **Geometrically exact nonlinear string vibration (`\label{stringsec}`)**:
+2. **Geometrically exact nonlinear string vibration (Section 4.2)**:
    * Algebraic equivalence of the two continuous potential energy densities
-     `\eqref{eq:NlinStringVCnt1}` and `\eqref{eq:NlinStringVCnt2}`
-     (`stringPotentialDensity1_eq_two`) and non-negativity under `0 ≤ T₀ ≤ E A`
-     (`stringPotentialDensity_nonneg`).
+     eq. (51a) and eq. (51b) (`stringPotentialDensity1_eq_two`) and non-negativity under
+     `0 ≤ T₀ ≤ E A` (`stringPotentialDensity_nonneg`).
    * Exact continuous-time energy conservation along smooth solutions of the coupled transverse–
-     longitudinal PDE `\eqref{eq:NlinStringCnt}` on `[0, L]` with fixed endpoints
+     longitudinal PDE eq. (50) on `[0, L]` with fixed endpoints
      (`stringContinuousEnergy_conserved`).
    * Semi-discrete difference matrices `D_-`, `D_+ = -D_-ᵀ`, and `D_2 = D_+ D_- = -L_{m,h}` built
      directly from `Matrix.diffBidiagMatrix` and `Matrix.dirichletLaplacian1D`, semi-discrete
      Hamiltonian conservation (`stringSemiDiscrete_energy_conserved`), exact discrete energy
-     conservation for the discrete-gradient scheme `\eqref{eq:NTstring}`
+     conservation for the discrete-gradient scheme eq. (60)
      (`stringDiscreteGrad_energy_conserved`), potential splitting
-     `\eqref{eq:EnStringSemiDiscSplit}`, eigenvalue bound `λ_k(T_m) ≤ 4`, and the CFL stability
+     eq. (58), eigenvalue bound `λ_k(T_m) ≤ 4`, and the CFL stability
      condition `k ≤ √(ρ A / T₀) h` (`string_cfl_sufficient`).
 
 ## Source correspondence
 
 All declarations below reside in `namespace Papers.arxiv_2206_12391`:
 
-* `\label{fpusec}` (`\eqref{fpudef}`–eq. (50)): `fpuExtCoord`, `fpuLinearPotential`,
+* Section 4.1 (eqs. (46)–(48)): `fpuExtCoord`, `fpuLinearPotential`,
   `fpuNonlinearPotential`, `fpuPotential`, `fpuPotential_nonneg`,
   `fpuPotential_tendsto_cobounded`, `fpuStiffnessMatrix`, `fpuPotential_eq_splitPotential`,
   `fpuStiffnessMatrix_maxEigenvalue_le`, `fpu_stability_bound`,
   `fpu_benchmark_fin_six_stability`.
-* `\label{stringsec}` (`\eqref{eq:NlinStringCnt}`–eq. (61)): `stringPotentialDensity1`,
+* Section 4.2 (eqs. (50)–(61)): `stringPotentialDensity1`,
   `stringPotentialDensity2`, `stringPotentialDensity1_eq_two`, `stringPotentialDensity_nonneg`,
   `stringContinuousEnergy`, `stringContinuousEnergy_conserved`, `stringDiffMinus`,
   `stringDiffPlus`, `stringDiffSecond`, `stringDiffSecond_eq_neg_dirichletLaplacian1D`,
@@ -83,6 +82,7 @@ section FPU
 
 /-- Zero-extended displacement coordinate `q_j` (`0 ≤ j ≤ 2M + 1`) for the FPU chain with fixed
 endpoints `q_0 = q_{2M+1} = 0` and interior components `q_j = q[j - 1]` for `1 ≤ j ≤ 2M`. -/
+@[nolint defsWithUnderscore]
 def fpuExtCoord (M : ℕ) (q : EuclideanSpace ℝ (Fin (2 * M))) (j : ℕ) : ℝ :=
   if h : 1 ≤ j ∧ j ≤ 2 * M then q.ofLp ⟨j - 1, by omega⟩ else 0
 
@@ -101,6 +101,7 @@ theorem fpuExtCoord_def (M : ℕ) (q : EuclideanSpace ℝ (Fin (2 * M))) (j : �
     fpuExtCoord M q j = q.ofLp ⟨j - 1, by omega⟩ := by simp [fpuExtCoord_def, hj1, hj2]
 
 /-- Linear harmonic spring contribution `(ω² / 4) ∑_{i=1}^M (q_{2i} - q_{2i-1})²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fpuLinearPotential (ω : ℝ) (M : ℕ) (q : EuclideanSpace ℝ (Fin (2 * M))) : ℝ :=
   (ω ^ 2 / 4 : ℝ) *
     ∑ i : Fin M, (q.ofLp ⟨2 * i.1 + 1, by omega⟩ - q.ofLp ⟨2 * i.1, by omega⟩) ^ 2
@@ -112,6 +113,7 @@ theorem fpuLinearPotential_def (ω : ℝ) (M : ℕ) (q : EuclideanSpace ℝ (Fin
   rfl
 
 /-- Quartic nonlinear spring contribution `V'(q) = ∑_{i=0}^M (q_{2i+1} - q_{2i})⁴`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fpuNonlinearPotential (M : ℕ) (q : EuclideanSpace ℝ (Fin (2 * M))) : ℝ :=
   ∑ i : Fin (M + 1), (fpuExtCoord M q (2 * i.1 + 1) - fpuExtCoord M q (2 * i.1)) ^ 4
 
@@ -120,7 +122,8 @@ theorem fpuNonlinearPotential_def (M : ℕ) (q : EuclideanSpace ℝ (Fin (2 * M)
       ∑ i : Fin (M + 1), (fpuExtCoord M q (2 * i.1 + 1) - fpuExtCoord M q (2 * i.1)) ^ 4 := by
   rfl
 
-/-- Total potential energy `V(q)` of the `2M`-mass Fermi–Pasta–Ulam chain `\eqref{fpudef}`. -/
+/-- Total potential energy `V(q)` of the `2M`-mass Fermi–Pasta–Ulam chain (eq. (46)). -/
+@[nolint defsWithUnderscore]
 noncomputable def fpuPotential (ω : ℝ) (M : ℕ) (q : EuclideanSpace ℝ (Fin (2 * M))) : ℝ :=
   (ω ^ 2 / 4 : ℝ) *
     ∑ i : Fin M, (q.ofLp ⟨2 * i.1 + 1, by omega⟩ - q.ofLp ⟨2 * i.1, by omega⟩) ^ 2 +
@@ -302,6 +305,7 @@ private lemma fpuIndexEquiv_symm_snd (M : ℕ) (a : Fin (2 * M)) :
     rw [ha, Equiv.symm_apply_apply]; dsimp; omega
 
 /-- Linear stiffness matrix `K = (ω² / 2) (I_M ⊗ [[1, -1], [-1, 1]])` of the split FPU system. -/
+@[nolint defsWithUnderscore]
 noncomputable def fpuStiffnessMatrix (ω : ℝ) (M : ℕ) : Matrix (Fin (2 * M)) (Fin (2 * M)) ℝ :=
   ((ω ^ 2 / 2 : ℝ) • ((1 : Matrix (Fin M) (Fin M) ℝ) ⊗ₖ fpuBlock2)).submatrix
     (fpuIndexEquiv M).symm (fpuIndexEquiv M).symm
@@ -412,7 +416,7 @@ theorem fpuStiffnessMatrix_maxEigenvalue_le (ω : ℝ) (M : ℕ) :
     exact (isSymm_fpuStiffnessMatrix ω (m + 1)).maxEigenvalue_le_of_forall_le_dotProduct
       (fpuStiffnessMatrix_rayleigh_le ω (m + 1))
 
-/-- Split-scheme stability condition (eq. (50)): for `ω > 0` and `0 < k ≤ 2 / ω`, the FPU
+/-- Split-scheme stability condition (eq. (48)): for `ω > 0` and `0 < k ≤ 2 / ω`, the FPU
 stiffness matrix satisfies `k² λ_max(K) ≤ 4` and hence
 `0 ≤ splitDiscreteEnergy 1 K qCur qNext pNext ψNext` for unit mass matrix `M_mass = I_{2M}`. -/
 theorem fpu_stability_bound {ω k : ℝ} (M : ℕ) (hω : 0 < ω) (hk_pos : 0 < k) (hk_le : k ≤ 2 / ω)
@@ -466,8 +470,9 @@ end FPU
 
 section NonlinearString
 
-/-- First continuous potential energy density `\eqref{eq:NlinStringVCnt1}` for the geometrically
+/-- First continuous potential energy density eq. (51a) for the geometrically
 exact nonlinear string with axial stiffness `E A` and rest tension `T₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stringPotentialDensity1 (E A T₀ ζ η : ℝ) : ℝ :=
   (E * A / 2) * (ζ ^ 2 + η ^ 2) - (E * A - T₀) * (Real.sqrt ((1 + η) ^ 2 + ζ ^ 2) - 1 - η)
 
@@ -477,8 +482,9 @@ theorem stringPotentialDensity1_def (E A T₀ ζ η : ℝ) :
         (E * A - T₀) * (Real.sqrt ((1 + η) ^ 2 + ζ ^ 2) - 1 - η) := by
   unfold stringPotentialDensity1; ring
 
-/-- Second continuous potential energy density `\eqref{eq:NlinStringVCnt2}` isolating the
+/-- Second continuous potential energy density eq. (51b) isolating the
 quadratic tension energy `(T₀ / 2)(ζ² + η²)` and nonlinear elongation energy. -/
+@[nolint defsWithUnderscore]
 noncomputable def stringPotentialDensity2 (E A T₀ ζ η : ℝ) : ℝ :=
   (T₀ / 2) * (ζ ^ 2 + η ^ 2) + ((E * A - T₀) / 2) * (Real.sqrt ((1 + η) ^ 2 + ζ ^ 2) - 1) ^ 2
 
@@ -488,7 +494,7 @@ theorem stringPotentialDensity2_def (E A T₀ ζ η : ℝ) :
         ((E * A - T₀) / 2) * (Real.sqrt ((1 + η) ^ 2 + ζ ^ 2) - 1) ^ 2 := by
   unfold stringPotentialDensity2; ring
 
-/-- Exact algebraic equivalence `\eqref{eq:NlinStringVCnt1}` = `\eqref{eq:NlinStringVCnt2}` for
+/-- Exact algebraic equivalence eq. (51a) = eq. (51b) for
 all `E, A, T₀, ζ, η : ℝ`. -/
 theorem stringPotentialDensity1_eq_two (E A T₀ ζ η : ℝ) :
     stringPotentialDensity1 E A T₀ ζ η = stringPotentialDensity2 E A T₀ ζ η := by
@@ -513,7 +519,8 @@ theorem stringPotentialDensity_nonneg {E A T₀ : ℝ} (hT₀ : 0 ≤ T₀) (hEA
   positivity
 
 /-- Partial derivative `∂𝒱 / ∂ζ` of the nonlinear string potential density. -/
-@[expose] noncomputable def stringPotentialFluxZeta (E A T₀ ζ η : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def stringPotentialFluxZeta (E A T₀ ζ η : ℝ) : ℝ :=
   E * A * ζ - (E * A - T₀) * (ζ / Real.sqrt ((1 + η) ^ 2 + ζ ^ 2))
 
 theorem stringPotentialFluxZeta_def (E A T₀ ζ η : ℝ) :
@@ -521,7 +528,8 @@ theorem stringPotentialFluxZeta_def (E A T₀ ζ η : ℝ) :
       E * A * ζ - (E * A - T₀) * (ζ / Real.sqrt ((1 + η) ^ 2 + ζ ^ 2)) := rfl
 
 /-- Partial derivative `∂𝒱 / ∂η` of the nonlinear string potential density. -/
-@[expose] noncomputable def stringPotentialFluxEta (E A T₀ ζ η : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def stringPotentialFluxEta (E A T₀ ζ η : ℝ) : ℝ :=
   E * A * η - (E * A - T₀) * ((1 + η) / Real.sqrt ((1 + η) ^ 2 + ζ ^ 2) - 1)
 
 theorem stringPotentialFluxEta_def (E A T₀ ζ η : ℝ) :
@@ -563,7 +571,8 @@ theorem hasDerivAt_stringPotentialDensity1_right (E A T₀ ζ η : ℝ)
 
 /-- Total continuous energy `H(t) = ∫_0^L ((ρ A / 2)(u_t² + v_t²) + 𝒱(u_x, v_x)) dx` of the
 geometrically exact nonlinear string. -/
-@[expose] noncomputable def stringContinuousEnergy (ρ E A T₀ L : ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def stringContinuousEnergy (ρ E A T₀ L : ℝ)
     (ut vt ux vx : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..L,
     ((ρ * A / 2) * (ut x t ^ 2 + vt x t ^ 2) + stringPotentialDensity1 E A T₀ (ux x t) (vx x t))
@@ -574,7 +583,7 @@ theorem stringContinuousEnergy_def (ρ E A T₀ L : ℝ) (ut vt ux vx : ℝ → 
         ((ρ * A / 2) * (ut x t ^ 2 + vt x t ^ 2) +
           stringPotentialDensity1 E A T₀ (ux x t) (vx x t)) := rfl
 
-/-- Exact continuous-time energy conservation for smooth solutions of `\eqref{eq:NlinStringCnt}`
+/-- Exact continuous-time energy conservation for smooth solutions of eq. (50)
 on `[0, L]` (`0 < L`) with fixed endpoints `u(0, t) = u(L, t) = v(0, t) = v(L, t) = 0`. -/
 theorem stringContinuousEnergy_conserved {ρ E A T₀ L : ℝ} (hL : 0 < L)
     {ut vt utt vtt ux vx uxt vxt fluxZ fluxE fluxZx fluxEx : ℝ → ℝ → ℝ}
@@ -722,6 +731,7 @@ theorem stringContinuousEnergy_conserved {ρ E A T₀ L : ℝ} (hL : 0 < L)
 
 /-- Backward finite-difference matrix `D_- = (1 / h) R_mᵀ` mapping `m = M - 1` interior nodes to
 `m + 1 = M` string segments with homogeneous Dirichlet boundary values. -/
+@[nolint defsWithUnderscore]
 noncomputable def stringDiffMinus (m : ℕ) (h : ℝ) : Matrix (Fin (m + 1)) (Fin m) ℝ :=
   (1 / h) • (Matrix.diffBidiagMatrix m)ᵀ
 
@@ -730,6 +740,7 @@ theorem stringDiffMinus_def (m : ℕ) (h : ℝ) :
 
 /-- Forward finite-difference matrix `D_+ = -(1 / h) R_m` mapping `m + 1 = M` segment fluxes to
 `m = M - 1` interior nodes. -/
+@[nolint defsWithUnderscore]
 noncomputable def stringDiffPlus (m : ℕ) (h : ℝ) : Matrix (Fin m) (Fin (m + 1)) ℝ :=
   -(1 / h) • Matrix.diffBidiagMatrix m
 
@@ -737,6 +748,7 @@ theorem stringDiffPlus_def (m : ℕ) (h : ℝ) :
     stringDiffPlus m h = -(1 / h) • Matrix.diffBidiagMatrix m := by rfl
 
 /-- Second-order centered finite-difference matrix `D_2 = D_+ D_-` on `m = M - 1` interior nodes. -/
+@[nolint defsWithUnderscore]
 noncomputable def stringDiffSecond (m : ℕ) (h : ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   stringDiffPlus m h * stringDiffMinus m h
 
@@ -759,7 +771,8 @@ theorem stringDiffSecond_eq_neg_dirichletLaplacian1D (m : ℕ) (h : ℝ) :
   congr 1; ring
 
 /-- Semi-discrete potential energy `V(u, v) = h ∑_{l=1}^M 𝒱((D_- u)_l, (D_- v)_l)`
-`\eqref{eq:EnStringSemiDisc}` on `EuclideanSpace ℝ (Fin m ⊕ Fin m)`. -/
+(eq. (56)) on `EuclideanSpace ℝ (Fin m ⊕ Fin m)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stringSemiDiscretePotential (E A T₀ h : ℝ) (m : ℕ)
     (q : EuclideanSpace ℝ (Fin m ⊕ Fin m)) : ℝ :=
   h * ∑ l : Fin (m + 1),
@@ -775,7 +788,8 @@ theorem stringSemiDiscretePotential_def (E A T₀ h : ℝ) (m : ℕ)
           ((stringDiffMinus m h *ᵥ (q.ofLp ∘ Sum.inl)) l)
           ((stringDiffMinus m h *ᵥ (q.ofLp ∘ Sum.inr)) l) := by rfl
 
-/-- Semi-discrete Hamiltonian `\eqref{eq:EnStringSemiDisc}` for the nonlinear string. -/
+/-- Semi-discrete Hamiltonian (eq. (56)) for the nonlinear string. -/
+@[nolint defsWithUnderscore]
 noncomputable def stringSemiDiscreteEnergy (ρ E A T₀ h : ℝ) (m : ℕ)
     (q qDot : EuclideanSpace ℝ (Fin m ⊕ Fin m)) : ℝ :=
   (ρ * A * h / 2) * dotProduct qDot.ofLp qDot.ofLp + stringSemiDiscretePotential E A T₀ h m q
@@ -787,7 +801,7 @@ theorem stringSemiDiscreteEnergy_def (ρ E A T₀ h : ℝ) (m : ℕ)
         stringSemiDiscretePotential E A T₀ h m q := by rfl
 
 /-- Exact continuous-time energy conservation of the semi-discrete nonlinear string ODE
-`\eqref{eq:StringSemiDisc}`–`\eqref{eq:StringSemiDiscq}`. -/
+(eqs. (53)–(55)). -/
 theorem stringSemiDiscrete_energy_conserved {ρ E A T₀ h : ℝ} {m : ℕ}
     {q qDot qDDot : ℝ → EuclideanSpace ℝ (Fin m ⊕ Fin m)}
     (hq : ∀ t : ℝ, HasDerivAt q (qDot t) t)
@@ -907,7 +921,8 @@ theorem stringSemiDiscrete_energy_conserved {ρ E A T₀ h : ℝ} {m : ℕ}
     (fun s ↦ (hderiv s).deriv) t 0
 
 /-- Conserved half-step discrete energy of the discrete-gradient nonlinear string scheme
-`\eqref{eq:NTstring}`. -/
+(eq. (60)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stringDiscreteGradEnergy (ρ E A T₀ h k : ℝ) (m : ℕ)
     (qCurr qNext : EuclideanSpace ℝ (Fin m ⊕ Fin m)) : ℝ :=
   let ζCurr := stringDiffMinus m h *ᵥ (qCurr.ofLp ∘ Sum.inl)
@@ -920,7 +935,20 @@ noncomputable def stringDiscreteGradEnergy (ρ E A T₀ h k : ℝ) (m : ℕ)
       (stringPotentialDensity1 E A T₀ (ζNext l) (ηCurr l) +
         stringPotentialDensity1 E A T₀ (ζCurr l) (ηNext l))
 
-/-- Exact discrete energy conservation for the discrete-gradient scheme `\eqref{eq:NTstring}`:
+theorem stringDiscreteGradEnergy_def (ρ E A T₀ h k : ℝ) (m : ℕ)
+    (qCurr qNext : EuclideanSpace ℝ (Fin m ⊕ Fin m)) :
+    stringDiscreteGradEnergy ρ E A T₀ h k m qCurr qNext =
+      let ζCurr := stringDiffMinus m h *ᵥ (qCurr.ofLp ∘ Sum.inl)
+      let ηCurr := stringDiffMinus m h *ᵥ (qCurr.ofLp ∘ Sum.inr)
+      let ζNext := stringDiffMinus m h *ᵥ (qNext.ofLp ∘ Sum.inl)
+      let ηNext := stringDiffMinus m h *ᵥ (qNext.ofLp ∘ Sum.inr)
+      (ρ * A * h / (2 * k ^ 2)) *
+        dotProduct (qNext.ofLp - qCurr.ofLp) (qNext.ofLp - qCurr.ofLp) +
+        (h / 2) * ∑ l : Fin (m + 1),
+          (stringPotentialDensity1 E A T₀ (ζNext l) (ηCurr l) +
+            stringPotentialDensity1 E A T₀ (ζCurr l) (ηNext l)) := rfl
+
+/-- Exact discrete energy conservation for the discrete-gradient scheme (eq. (60)):
 under the secant slope relations for `g_ζ` and `g_η`, `H^{n+1/2} = H^{n-1/2}`. -/
 theorem stringDiscreteGrad_energy_conserved {ρ E A T₀ h k : ℝ} {m : ℕ}
     (hρ : ρ ≠ 0) (hA : A ≠ 0) (hk : k ≠ 0)
@@ -1066,7 +1094,8 @@ theorem stringDiscreteGrad_energy_conserved {ρ E A T₀ h k : ℝ} {m : ℕ}
           rw [hkin_diff]; ring
 
 /-- Split stiffness matrix `K = -T₀ h diag(D_2, D_2) = (T₀ h) diag(L_{m,h}, L_{m,h})`
-`\eqref{eq:EnStringSemiDiscSplit}` for the semi-discrete nonlinear string. -/
+(eq. (58)) for the semi-discrete nonlinear string. -/
+@[nolint defsWithUnderscore]
 noncomputable def stringSplitStiffnessMatrix (T₀ h : ℝ) (m : ℕ) :
     Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) ℝ :=
   (-T₀ * h) • Matrix.fromBlocks (stringDiffSecond m h) 0 0 (stringDiffSecond m h)
@@ -1076,7 +1105,8 @@ theorem stringSplitStiffnessMatrix_def (T₀ h : ℝ) (m : ℕ) :
       (-T₀ * h) • Matrix.fromBlocks (stringDiffSecond m h) 0 0 (stringDiffSecond m h) := by rfl
 
 /-- Residual nonlinear potential `V'(q) = (h (E A - T₀) / 2) ∑_{l=1}^M (√((1 + η_l)² + ζ_l²) - 1)²`
-`\eqref{eq:EnStringSemiDiscSplit}` for the split semi-discrete string. -/
+(eq. (58)) for the split semi-discrete string. -/
+@[nolint defsWithUnderscore]
 noncomputable def stringSplitNonlinearPotential (E A T₀ h : ℝ) (m : ℕ)
     (q : EuclideanSpace ℝ (Fin m ⊕ Fin m)) : ℝ :=
   (h * (E * A - T₀) / 2) * ∑ l : Fin (m + 1),
@@ -1135,7 +1165,7 @@ theorem posSemidef_stringSplitStiffnessMatrix {T₀ h : ℝ} (hT₀ : 0 ≤ T₀
     simpa only [star_trivial] using hpsd.dotProduct_mulVec_nonneg _
   positivity
 
-/-- Exact potential splitting identity `\eqref{eq:EnStringSemiDiscSplit}` for the semi-discrete
+/-- Exact potential splitting identity (eq. (58)) for the semi-discrete
 nonlinear string. -/
 theorem stringSemiDiscretePotential_eq_splitPotential (E A T₀ h : ℝ) (m : ℕ) :
     stringSemiDiscretePotential E A T₀ h m =

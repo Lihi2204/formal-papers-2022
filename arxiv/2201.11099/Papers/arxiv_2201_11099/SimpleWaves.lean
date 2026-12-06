@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olga S. Rozanova, "On the behavior of
    multidimensional axisymmetric solutions of the repulsive Euler-Poisson equations",
-   arXiv:2201.11099, https://arxiv.org/abs/2201.11099, DOI:
+   arXiv:2201.11099v2, https://arxiv.org/abs/2201.11099, DOI:
    https://doi.org/10.1016/j.physd.2022.133578. Original paper copyright (c) 2022 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,10 +29,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 Formalization of Section 6 (`Radial_EP_5.tex`, lines 947–1056) of Olga S. Rozanova,
 *On the behavior of multidimensional axisymmetric solutions of the repulsive Euler-Poisson
-equations* (`arXiv:2201.11099v2`): scalar simple-wave PDE reduction `\eqref{F(G)}`, Example
-`\ref{Ex1}` (`1 / √2` amplitude correction), Bernoulli ODE `\eqref{g}`, phase-shift
-simple-wave family, disproof `not_prop2_compact_small` of Proposition `\ref{prop2}`,
-sharp repair `prop2_global_smooth_of_spatial_small`, and non-decay `prop2_s_nondecay_periodic`.
+equations* (`arXiv:2201.11099v2`): scalar simple-wave PDE reduction Eq. (44), Example 1
+(`1 / √2` amplitude correction), Bernoulli ODE Eq. (45), phase-shift simple-wave family,
+disproof `not_prop2_compact_small` of Proposition 2, sharp repair
+`prop2_global_smooth_of_spatial_small`, and non-decay `prop2_s_nondecay_periodic`.
 -/
 
 namespace Papers.arxiv_2201_11099
@@ -42,7 +42,7 @@ public noncomputable section
 open Filter Interval MeasureTheory Set Topology
 open scoped ContDiff
 
-/-! ### 1. Simple-Wave Scalar PDE Reduction (`\eqref{F(G)}`) -/
+/-! ### 1. Simple-Wave Scalar PDE Reduction (Eq. (44)) -/
 
 private lemma hasDerivWithinAt_time_scalar {I : Set ℝ} {G : ℝ → ℝ → ℝ}
     (hG : ContDiffOn ℝ 1 (Function.uncurry G) (I ×ˢ Ici 0)) {t r : ℝ} (ht : t ∈ I) (hr : 0 ≤ r) :
@@ -106,7 +106,7 @@ theorem scalar_simpleWave_ode_of_charEnergy {d : ℕ} (hd : 1 ≤ d) {U : Set �
     rw [← hzero]; field_simp [h1d_pos.ne']; ring
   linarith [(mul_eq_zero.mp hmul).resolve_left (by positivity)]
 
-/-- Open-range simple-wave scalar PDE reduction (`\eqref{F(G)}`). -/
+/-- Open-range simple-wave scalar PDE reduction (Eq. (44)). -/
 theorem isPolarColdPlasmaSolOn_of_scalar_simpleWave_on {d : ℕ} {I U : Set ℝ}
     (hI_ud : UniqueDiffOn ℝ I) (hU : IsOpen U) {Ψ : ℝ → ℝ}
     {G : ℝ → ℝ → ℝ} (hG : ContDiffOn ℝ 1 (Function.uncurry G) (I ×ˢ Ici 0))
@@ -137,7 +137,7 @@ theorem isPolarColdPlasmaSolOn_of_scalar_simpleWave_on {d : ℕ} {I U : Set ℝ}
     (isSimpleWaveProfileOn_def I F G).mpr fun t ht r hr ↦ by
       rw [simpleWaveDet_def, hFt ht hr, hFr ht hr]; ring⟩
 
-/-- Simple-wave scalar PDE reduction (`\eqref{F(G)}`) on `{g | g < 1 / d}`. -/
+/-- Simple-wave scalar PDE reduction (Eq. (44)) on `{g | g < 1 / d}`. -/
 theorem isPolarColdPlasmaSolOn_of_scalar_simpleWave {d : ℕ} {I : Set ℝ}
     (hI_ud : UniqueDiffOn ℝ I) {G : ℝ → ℝ → ℝ} {Ψ : ℝ → ℝ}
     (hG : ContDiffOn ℝ 1 (Function.uncurry G) (I ×ˢ Ici 0))
@@ -151,7 +151,7 @@ theorem isPolarColdPlasmaSolOn_of_scalar_simpleWave {d : ℕ} {I : Set ℝ}
     IsPolarColdPlasmaSolOn d I F G ∧ IsSimpleWaveProfileOn I F G :=
   isPolarColdPlasmaSolOn_of_scalar_simpleWave_on hI_ud isOpen_Iio hG hG_lt hΨ hode hpde
 
-/-- Energy-level-set version of `\eqref{F(G)}`. -/
+/-- Energy-level-set version of Eq. (44). -/
 theorem isPolarColdPlasmaSolOn_of_scalar_simpleWave_charEnergy {d : ℕ} (hd : 1 ≤ d)
     {I U : Set ℝ} (hI_ud : UniqueDiffOn ℝ I) (hU : IsOpen U)
     (hU_sub : U ⊆ {g : ℝ | g < 1 / (d : ℝ)}) {G : ℝ → ℝ → ℝ} {Ψ : ℝ → ℝ}
@@ -166,7 +166,7 @@ theorem isPolarColdPlasmaSolOn_of_scalar_simpleWave_charEnergy {d : ℕ} (hd : 1
   isPolarColdPlasmaSolOn_of_scalar_simpleWave_on hI_ud hU hG hG_mem hΨ
     (scalar_simpleWave_ode_of_charEnergy hd hU hU_sub (hΨ.differentiableOn one_ne_zero) hE) hpde
 
-/-- Converse reduction from `IsPolarColdPlasmaSolOn` with `F = Ψ ∘ G` to `\eqref{F(G)}` and the
+/-- Converse reduction from `IsPolarColdPlasmaSolOn` with `F = Ψ ∘ G` to Eq. (44) and the
 characteristic ODE relation on `Ψ`. -/
 theorem scalar_simpleWave_pde_of_polarSol {d : ℕ} {I : Set ℝ} (hI_ud : UniqueDiffOn ℝ I)
     {F G : ℝ → ℝ → ℝ} {Ψ : ℝ → ℝ} (hpol : IsPolarColdPlasmaSolOn d I F G)
@@ -189,9 +189,9 @@ theorem scalar_simpleWave_pde_of_polarSol {d : ℕ} {I : Set ℝ} (hI_ud : Uniqu
   have hF := hFeq t ht r hr; have hG := hGeq t ht r hr; rw [hFt, hFr, hFG t ht r hr] at hF
   rw [hFG t ht r hr] at hG; linear_combination hF - deriv Ψ (G t r) * hG
 
-/-! ### 2. Example `\ref{Ex1}` and its `1 / √2` Repair -/
+/-! ### 2. Example 1 and its `1 / √2` Repair -/
 
-/-- Radial field profile `G₀(r) = (1 / 4) exp (-a^2 r^2)` of Example `\ref{Ex1}`. -/
+/-- Radial field profile `G₀(r) = (1 / 4) exp (-a^2 r^2)` of Example 1. -/
 def example1G0 (a r : ℝ) : ℝ := (1 / 4 : ℝ) * Real.exp (-a ^ 2 * r ^ 2)
 theorem example1G0_def :
     example1G0 = fun a r : ℝ ↦ (1 / 4 : ℝ) * Real.exp (-a ^ 2 * r ^ 2) := by funext a r; rfl
@@ -199,8 +199,8 @@ theorem example1G0_def :
     example1G0 a r = (4⁻¹ : ℝ) * Real.exp (-a ^ 2 * r ^ 2) := by
   rw [example1G0_def]; dsimp; norm_num
 
-/-- Exact radicand `(2 G₀(r) - 1) log |1 - 2 G₀(r)| - 2 (2 G₀(r) - 1) - 1` of Example
-`\ref{Ex1}` (`C₂ = -2`). -/
+/-- Exact radicand `(2 G₀(r) - 1) log |1 - 2 G₀(r)| - 2 (2 G₀(r) - 1) - 1` of Example 1
+(`C₂ = -2`). -/
 def example1Radicand (a r : ℝ) : ℝ :=
   1 - Real.exp (-a ^ 2 * r ^ 2) +
     ((1 / 2 : ℝ) * Real.exp (-a ^ 2 * r ^ 2) - 1) *
@@ -224,7 +224,7 @@ theorem example1F0_def : example1F0 =
   rw [example1F0_def]; dsimp; norm_num
 
 /-- Literal unadjusted velocity expression `sgn * (1 / 2) * √(example1Radicand a r)` printed in
-Example `\ref{Ex1}` (lines 978–980). -/
+Example 1 (lines 978–980). -/
 def example1F0Literal (sgn a r : ℝ) : ℝ := sgn * (1 / 2 : ℝ) * Real.sqrt (example1Radicand a r)
 theorem example1F0Literal_def : example1F0Literal =
     fun sgn a r : ℝ ↦ sgn * (1 / 2 : ℝ) * Real.sqrt (example1Radicand a r) := by funext _ _ _; rfl
@@ -284,7 +284,7 @@ private lemma contDiff_example1F0 (sgn a : ℝ) : ContDiff ℝ 2 (example1F0 sgn
   rw [example1F0_def]; exact contDiff_const.mul ((contDiff_const.mul hrad_c2).sqrt fun r ↦
     (mul_pos (by norm_num) (example1Radicand_pos a r).2).ne')
 
-/-- Exact properties of the sharp Example `\ref{Ex1}` initial data
+/-- Exact properties of the sharp Example 1 initial data
 `(example1F0 sgn a, example1G0 a)`. -/
 theorem example1_sharp_properties {a sgn : ℝ} (hsgn : sgn = 1 ∨ sgn = -1) :
     IsInitialData 2 (example1F0 sgn a) (example1G0 a) ∧
@@ -356,8 +356,8 @@ theorem example1_sharp_properties {a sgn : ℝ} (hsgn : sgn = 1 ∨ sgn = -1) :
   exact ⟨(isInitialData_def 2 (example1F0 sgn a) (example1G0 a)).mpr
     ⟨hF_c2.contDiffOn, hG_c2.contDiffOn, hn_pos⟩, hsw, hC2, htend⟩
 
-/-- **Discrepancy for Example `\ref{Ex1}`**: the literal expression
-`example1F0Literal 1 1` fails `\eqref{fiRad2}` with `C₂ = -2` and is not simple-wave data. -/
+/-- **Discrepancy for Example 1**: the literal expression
+`example1F0Literal 1 1` fails Eq. (12) with `C₂ = -2` and is not simple-wave data. -/
 theorem not_example1_literal_simpleWave :
     phaseConst2 (example1G0 1 1) (example1F0Literal 1 1 1) ≠ -2 ∧
     2 * example1F0Literal 1 1 1 ^ 2 ≠
@@ -408,9 +408,9 @@ theorem not_example1_literal_simpleWave :
   exact ⟨hneq1, hneq2, hdet_ne,
     fun h ↦ hdet_ne ((isSimpleWaveInitData_def _ _ _).mp h 1 zero_le_one)⟩
 
-/-! ### 3. Bernoulli Equation `\eqref{g}` Along Characteristics -/
+/-! ### 3. Bernoulli Equation (Eq. (45)) Along Characteristics -/
 
-/-- Bernoulli ODE `\eqref{g}` for `s(t) = G_r(t, r(t))` along any characteristic starting from
+/-- Bernoulli ODE Eq. (45) for `s(t) = G_r(t, r(t))` along any characteristic starting from
 `r₀ > 0` with `G 0 r₀ < 1 / d`, when `F = Ψ ∘ G` for differentiable `Ψ`. -/
 theorem bernoulli_gradG_along_char {d : ℕ} (hd : 2 ≤ d) {I : Set ℝ} (hI0 : (0 : ℝ) ∈ I)
     (hI_sub : I ⊆ Ici 0) (hI_conv : Convex ℝ I) (hI_ud : UniqueDiffOn ℝ I)
@@ -676,7 +676,7 @@ theorem simpleWave_global_of_phaseShift {d : ℕ} (hd : 2 ≤ d) {G_b F_b : ℝ}
   exact ⟨F, G, hpol, hcp, (isSimpleWaveSolOn_def d (Ici 0) _ _).mpr
     ⟨hcp, F, G, hpol_m.1, hpol_m.2.1, fun _ _ _ ↦ ⟨rfl, rfl⟩, hprof⟩, h0, hn_pos, hchar', hsurj⟩
 
-/-! ### 5. Disproof of Proposition `\ref{prop2}` Under Compact `C^1`-Smallness -/
+/-! ### 5. Disproof of Proposition 2 Under Compact `C^1`-Smallness -/
 
 private lemma deriv_eq_zero_of_eqOn_const {f : ℝ → ℝ} {s : Set ℝ} (hs : UniqueDiffOn ℝ s)
     (hf : Differentiable ℝ f) {c x : ℝ} (hx : x ∈ s) (hc : ∀ y ∈ s, f y = c) : deriv f x = 0 :=
@@ -804,7 +804,7 @@ private lemma radialField_eq_at_zero {d : ℕ} (hd : 2 ≤ d) {F G : ℝ → ℝ
   · exact ⟨ht0 hF_c1 hF₀ fun y hy ↦ (hpos y hy).1, ht0 hG_c1 hG₀ fun y hy ↦ (hpos y hy).2⟩
   · exact hpos r hr_pos
 
-/-- **Disproof of Proposition `\ref{prop2}`** (`Radial_EP_5.tex`, lines 1006–1014):
+/-- **Disproof of Proposition 2** (`Radial_EP_5.tex`, lines 1006–1014):
 for any `d ≥ 2`, `β ≠ 0`, `R ≥ 0`, and `ε > 0`, there exist `C^2` simple-wave data `(F₀, G₀)`
 agreeing with `(β, 0)` on `[0, R]` and `[R₁, ∞)` and globally `ε`-close in `C^1`, with no
 global `C^1` polar or radial cold-plasma solution on `[0, ∞)`. -/
@@ -984,9 +984,9 @@ theorem not_prop2_compact_small {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : β �
         (hsol_tr.continuous_F.comp hτ_c2.continuous).continuousOn
         (hsol_tr.continuous_G.comp hτ_c2.continuous).continuousOn h0_sp⟩
 
-/-! ### 6. Sharp Repair of Proposition `\ref{prop2}` and Non-Decay of `s(t)` -/
+/-! ### 6. Sharp Repair of Proposition 2 and Non-Decay of `s(t)` -/
 
-/-- **Sharp repair of Proposition `\ref{prop2}` (Remark line 1038)**: uniform spatial-derivative
+/-- **Sharp repair of Proposition 2 (Remark line 1038)**: uniform spatial-derivative
 smallness `|r τ'(r)| ≤ δ` on `[0, ∞)` ensures global smooth simple-wave solutions. -/
 theorem prop2_global_smooth_of_spatial_small {d : ℕ} (hd : 2 ≤ d) {G_b F_b : ℝ}
     (hGb : G_b < 1 / (d : ℝ)) :

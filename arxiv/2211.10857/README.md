@@ -67,7 +67,7 @@ The notes below record four statement discrepancies identified during formalizat
 
 ## Scope
 
-All formalized definitions, theorems, and counterexamples in [Papers/arxiv-2211.10857.lean](Papers/arxiv_2211_10857/) are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` placeholders and zero additional axioms.
+All formalized definitions, theorems, and counterexamples in [Papers/arxiv_2211_10857/](Papers/arxiv_2211_10857/) are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` placeholders and zero additional axioms.
 
 1. **Theoretical sections (Sections 1–4)**: Every compiled definition, lemma, proposition, remark, theorem, and corollary in Sections 1–4 of `anderson.tex` (`arXiv:2211.10857vN`, $N \ge 2$, post-2024 revision; lines 1–580) is formalized, including unconditional proofs of the background strong $\mathcal{M}$-tensor characterizations, Perron–Frobenius spectral theory, and positive solvability lemmas from Section 2.
 2. **Section 4 statement repairs**: Four statement discrepancies in Section 4 (concerning the ambient norm in Lemma 4.4 (i)–(ii), the global $\mathbb{R}_{++}^n$ domain of Lemma 4.6, the inclusion $\mathbb{U}_{\hat{\delta}} \subseteq \mathbb{I}$ and unguarded candidate $\mathbf{y}_k$ in Theorem 4.7, and the quantifier order for $\hat{\delta}$ in (4.4)) are documented in `## Formalization Notes` with compiling counterexamples on genuine strong $\mathcal{M}$-tensors in [Examples.lean](Papers/arxiv_2211_10857/Examples.lean), and the sharpened statements are proved in [LocalContraction.lean](Papers/arxiv_2211_10857/LocalContraction.lean) and [Convergence.lean](Papers/arxiv_2211_10857/Convergence.lean).

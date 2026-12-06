@@ -110,26 +110,15 @@ formalized theorem in this repository.
 
 ---
 
-### 6. Proposition 3.8 (`BC_T1forMatroids.tex`, lines 503–520)
+### 6. Proposition 3.8 (`BC_T1forMatroids.tex`, lines 532–554)
 
 - **Source statement**: For a nonface $\mathbf{b} \in 2^{[n]} \setminus \Delta$, Proposition 3.8 states that $\dim_{\mathbb{K}} T^1_{-\mathbf{b}}(\Delta) = 1$ if $\Delta \cong (\Delta \setminus \mathbf{b}) * \partial \mathbf{b}$ and $\#\mathbf{b} > 1$, and $0$ otherwise.
-- **Note**: For the empty complex $\Delta = \emptyset$ (`⊥`), the join identity $\emptyset = (\emptyset \setminus \mathbf{b}) * \partial \mathbf{b}$ holds trivially for every $\mathbf{b}$, whereas $\dim_{\mathbb{K}} T^1_{-\mathbf{b}}(\emptyset) = 0$. In the proof of Proposition 3.8, the condition $\Delta \cong (\Delta \setminus \mathbf{b}) * \partial \mathbf{b}$ is deduced from the circuit characterization that $\mathbf{b}$ is a minimal nonface of $\Delta$ disjoint from all other minimal nonfaces of $\Delta$; the two conditions are equivalent whenever $\Delta \neq \emptyset$.
-- **Formalized statement**:
-  `Papers.arxiv_2204_05777.finrank_firstCotangentNeg_of_notMem` in
-  [`SimplicialBounds.lean`](Papers/arxiv_2204_05777/SimplicialBounds.lean) uses the circuit characterization
-  `1 < B.card ∧ B ∈ complexMinNonfaces Δ ∧ ∀ C ∈ complexMinNonfaces Δ, C ≠ B → Disjoint B C`,
-  which agrees with $\Delta = (\Delta \setminus \mathbf{b}) * \partial \mathbf{b}$ and $\#\mathbf{b} > 1$ for all nonempty complexes $\Delta \neq \emptyset$ and holds without exception for $\Delta = \emptyset$ as well.
-
----
-
-### 7. Theorem 4.7, displayed dimension formula (`BC_T1forMatroids.tex`, lines 678–695)
-
-- **Source statement**: In the displayed formula of Theorem 4.7 (Eq. (4.2) in the compiled paper, appearing as the first displayed theorem formula in Section 4), the first branch states that $\dim_{\mathbb{K}} T^1_{\mathbf{a}-\mathbf{b}}(\Delta) = 0$ if $A \notin \Delta$ or $\mathbf{b} = \emptyset$ or $\widetilde{N}_{\mathbf{b}}(\Delta) \neq \emptyset$.
-- **Note**: By the link reduction Eq. (2.1), $T^1_{\mathbf{a}-\mathbf{b}}(\Delta) \cong T^1_{-\mathbf{b}}(\operatorname{link}_\Delta A)$, and the proof of Theorem 4.7 immediately reduces to $\operatorname{link}_\Delta A$ (applying the vanishing test $\widetilde{N}_{\mathbf{b}}(\operatorname{link}_\Delta A) \neq \emptyset$ rather than $\widetilde{N}_{\mathbf{b}}(\Delta) \neq \emptyset$). Writing $\widetilde{N}_{\mathbf{b}}(\Delta)$ in the first branch is a minor typographical slip for $\widetilde{N}_{\mathbf{b}}(\operatorname{link}_\Delta A)$.
-- **Formalized statement**:
-  `Papers.arxiv_2204_05777.isMatroidComplex_iff_forall_finrank_gradedFirstCotangent` in
-  [`MatroidCotangentFormula.lean`](Papers/arxiv_2204_05777/MatroidCotangentFormula.lean) uses the repaired condition
-  $\widetilde{N}_{\mathbf{b}}(\operatorname{link}_\Delta A) \neq \emptyset$ (`(nDelRed B (complexLink Δ A)).Nonempty`) in the first branch, matching the proof of Theorem 4.7.
+- **Note**: For the empty complex $\Delta = \emptyset$ (`⊥`), the join identity $\emptyset = (\emptyset \setminus \mathbf{b}) * \partial \mathbf{b}$ holds trivially for every $\mathbf{b}$, whereas $\dim_{\mathbb{K}} T^1_{-\mathbf{b}}(\emptyset) = 0$. Whenever $\Delta \neq \emptyset$ ($\emptyset \in \Delta$), the join decomposition $\Delta = (\Delta \setminus \mathbf{b}) * \partial \mathbf{b}$ is equivalent to $\mathbf{b}$ being a minimal nonface of $\Delta$ disjoint from all other minimal nonfaces of $\Delta$ (`eq_complexJoin_complexDelete_simplexBoundary_iff`).
+- **Counterexample (`Papers.arxiv_2204_05777.erratum_prop_3_8_empty_counterexample`)**:
+  For $\Delta = \emptyset$ (`⊥ : LowerSet (Finset (Fin 2))`) on $\{0, 1\}$ and $\mathbf{b} = \{0, 1\}$, we have $\mathbf{b} \notin \Delta$, $\Delta = (\Delta \setminus \mathbf{b}) * \partial \mathbf{b}$, and $\#\mathbf{b} > 1$, yet $\dim_{\mathbb{K}} T^1_{-\mathbf{b}}(\Delta) = 0$.
+- **Formalized statements**:
+  `Papers.arxiv_2204_05777.finrank_firstCotangentNeg_of_notMem_join` in
+  [`SimplicialBounds.lean`](Papers/arxiv_2204_05777/SimplicialBounds.lean) proves the literal join-decomposition formula for nonempty complexes ($\emptyset \in \Delta$), `eq_complexJoin_complexDelete_simplexBoundary_iff` proves the equivalence with the minimal-nonface condition for $\emptyset \in \Delta$, and `Papers.arxiv_2204_05777.finrank_firstCotangentNeg_of_notMem` proves the minimal-nonface formula unconditionally for all $\Delta$ (including $\Delta = \emptyset$).
 
 ## Source & Attribution
 
@@ -169,16 +158,15 @@ This formalization covers all definitions, lemmas, propositions, theorems, corol
 
 | Module | Paper Section | Key Declarations |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2204_05777.lean`](Papers/arxiv_2204_05777/) | All | Public root export module |
 | [`OpenSimplices.lean`](Papers/arxiv_2204_05777/OpenSimplices.lean) | §2.2 (Theorem 2.5) | `openSimplex`, `subsetGraph`, `openSimplexRealization`, `finrank_singularCohomology_zero_openSimplexPair`, `finrank_reducedSingularCohomology_zero_openSimplex` |
 | [`SimplicialMatroids.lean`](Papers/arxiv_2204_05777/SimplicialMatroids.lean) | §2.1 | `IsMatroidComplex`, `matroidComplexEquivMatroid`, `isMatroidComplex_iff_strong_circuit_elim`, `IsMatroidComplex.forall_isComplexLoop_or_isComplexColoop_iff_sumJoin` |
 | [`CotangentCohomology.lean`](Papers/arxiv_2204_05777/CotangentCohomology.lean) | §2.2, §3 Eq. (3.1) | `FirstCotangent`, `IsAlgebraicallyRigid`, `IsEmptyRigid`, `gradedFirstCotangent`, `nDel`, `nDelRed`, `nDel_eq_sdiff_star_of_mem` |
 | [`CotangentCohomologyIso.lean`](Papers/arxiv_2204_05777/CotangentCohomologyIso.lean) | §2.2 (Theorem 2.5) | `gradedFirstCotangentEquivCohomology`, `gradedFirstCotangentEquivCocycle` |
 | [`CotangentCohomologyCorollaries.lean`](Papers/arxiv_2204_05777/CotangentCohomologyCorollaries.lean) | §2.2, §3 Eq. (3.1) | `subsingleton_gradedFirstCotangent_of_not_support_cond`, `finrank_gradedFirstCotangent_eq_card_components` |
-| [`SimplicialBounds.lean`](Papers/arxiv_2204_05777/SimplicialBounds.lean) | §3 (Lem. 3.1 – Prop. 3.8) | `lemma_minimal_elements_nDel`, `nDelRed_eq_empty_iff`, `remark_3_3_counterexample`, `finrank_firstCotangentNeg_le_min_card`, `finrank_firstCotangentNeg_of_notMem` |
+| [`SimplicialBounds.lean`](Papers/arxiv_2204_05777/SimplicialBounds.lean) | §3 (Lem. 3.1 – Prop. 3.8) | `lemma_minimal_elements_nDel`, `nDelRed_eq_empty_iff`, `remark_3_3_counterexample`, `finrank_firstCotangentNeg_le_min_card`, `eq_complexJoin_complexDelete_simplexBoundary_iff`, `finrank_firstCotangentNeg_of_notMem_join`, `finrank_firstCotangentNeg_of_notMem` |
 | [`MatroidCotangentFormula.lean`](Papers/arxiv_2204_05777/MatroidCotangentFormula.lean) | §4 (Lem. 4.1 – Ex. 4.11) | `isMatroidComplex_iff_unique_minimal_nDel`, `isMatroidComplex_tfae_connectedComponent`, `isMatroidComplex_iff_forall_finrank_gradedFirstCotangent`, `isMatroidComplex_iff_forall_finrank_neg_single`, `finrank_gradedFirstCotangent_uniformComplex` |
 | [`GradedRigidity.lean`](Papers/arxiv_2204_05777/GradedRigidity.lean) | §5 (Graded Rigidity) | `isAlgebraicallyRigid_iff_forall_graded`, `isAlgebraicallyRigid_bot`, `isAlgebraicallyRigid_top`, `isAlgebraicallyRigid_uniformComplex_zero`, `isAlgebraicallyRigid_uniformComplex_top` |
 | [`RigidityAndJoin.lean`](Papers/arxiv_2204_05777/RigidityAndJoin.lean) | §5 (Join Decomposition) | `complexLink_complexSumJoin`, `finrank_gradedFirstCotangent_complexSumJoin_inl`, `isAlgebraicallyRigid_complexSumJoin_iff` |
 | [`DiscreteMatroidsAndRank.lean`](Papers/arxiv_2204_05777/DiscreteMatroidsAndRank.lean) | §5 (Lem. 5.1 – Prop. 5.3) | `IsMatroidComplex.isComplexLoop_or_isComplexColoop_tfae`, `IsMatroidComplex.isAlgebraicallyRigid_tfae`, `finrank_gradedFirstCotangent_complexLink`, `IsMatroidComplex.complexRank_eq_one_add_sSup` |
 | [`MatroidReconstruction.lean`](Papers/arxiv_2204_05777/MatroidReconstruction.lean) | §5 (Lem. 5.4 – Thm. 5.5) | `IsMatroidComplex.eq_of_complexRank_eq_one_of_finrank_gradedFirstCotangent_eq`, `IsMatroidComplex.eq_of_not_isAlgebraicallyRigid_of_finrank_gradedFirstCotangent_eq` |
-| [`SourceErrataCounterexamples.lean`](Papers/arxiv_2204_05777/SourceErrataCounterexamples.lean) | Formalization Notes | `erratum_remark_2_4_counterexample`, `erratum_empty_b_counterexample`, `erratum_empty_complex_counterexample`, `erratum_prop_5_3_i_counterexample`, `erratum_lemma_5_4_counterexample` |
+| [`SourceErrataCounterexamples.lean`](Papers/arxiv_2204_05777/SourceErrataCounterexamples.lean) | Formalization Notes | `erratum_remark_2_4_counterexample`, `erratum_empty_b_counterexample`, `erratum_prop_3_8_empty_counterexample`, `erratum_empty_complex_counterexample`, `erratum_prop_5_3_i_counterexample`, `erratum_lemma_5_4_counterexample` |

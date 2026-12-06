@@ -43,28 +43,28 @@ Section 5 of Yanhui Wang and Dazhi Meng, *Quasi-semilattices on networks*
 
 ## Source correspondence
 
-- `main.tex` (Section 5, , lines 503–594):
-  - Definition  (lines 503–516): `TensorPathSemigroup.chainAddExt`,
+- `main.tex` (Section 5, lines 503–594):
+  - Definition 5.2 (lines 503–516): `TensorPathSemigroup.chainAddExt`,
     `TensorPathSemigroup.chainAddExt_eq_mul`.
-  - Inverse semigroup lemma (lines 521–564): `TensorPathSemigroup.instInverseSemigroup`,
+  - Lemma 5.3 (lines 521–564): `TensorPathSemigroup.instInverseSemigroup`,
     `TensorPathSemigroup.mem_idempotents_iff`,
     `TensorPathSemigroup.pair_self_mul_pair_self_of_eq_comp`,
     `TensorPathSemigroup.pair_self_mul_pair_self_of_comp_eq`,
     `TensorPathSemigroup.pair_self_mul_pair_self_eq_zero`.
-  - Proposition  (lines 566–593): `GraphInvSemigroup.theta`,
+  - Proposition 5.4 (lines 566–593): `GraphInvSemigroup.theta`,
     `GraphInvSemigroup.instInverseSemigroup`.
 
 ## Formalization Notes
 
 - Formalization notes on `main.tex` (`arXiv:2203.06674v1`):
-  - In Definition  (line 509), the condition `t₁, t₂ ∈ T or t₁, t₂ ∈ T^* or
+  - In Definition 5.2 (line 509), the condition `t₁, t₂ ∈ T or t₁, t₂ ∈ T^* or
     t₁ ∈ T, t₂ ∈ T^* and φ(t₁) = ψ(t₂)` requires `φ(t₁) = ψ(t₂)` across all three disjuncts for
     `t₁ t₂` to form a directed path.
-  - Proposition  states injectivity of `θ` without proof (line 592); we establish
+  - Proposition 5.4 states injectivity of `θ` without proof (line 592); we establish
     injectivity via an explicit inverse from `TensorPathSemigroup V` to `GraphInvSemigroup V`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_06674
 
@@ -80,7 +80,7 @@ variable {V : Type u} [Quiver.{v} V]
 
 /-- Explicit extended chain addition `\overline{\oplus}` on pairs of generators in
 `Option (NetworkTensor V)`, matching every branch of the piecewise definition. -/
-noncomputable def chainAddExt :
+@[expose] noncomputable def chainAddExt :
     Option (NetworkTensor V) → Option (NetworkTensor V) → TensorPathSemigroup V := by
   classical
   exact fun a b ↦
@@ -308,7 +308,7 @@ variable {V : Type u} [Quiver.{v} V]
 
 /-- Homomorphism `I(\Gamma) \to T(\Gamma)` induced by sending tensor generators to
 `TensorPathSemigroup.gen`. -/
-noncomputable def thetaHom (V : Type u) [Quiver.{v} V] :
+@[expose] noncomputable def thetaHom (V : Type u) [Quiver.{v} V] :
     GraphInvSemigroup V →ₙ* TensorPathSemigroup V :=
   liftHom (fun x ↦ TensorPathSemigroup.gen (some x))
     zero_mul mul_zero
@@ -343,7 +343,7 @@ noncomputable def thetaHom (V : Type u) [Quiver.{v} V] :
   liftHom_ofInvEdge _ _ _ _ _ _ _ _ e
 
 /-- Embed a directed path `p : Path a b` into `GraphInvSemigroup V`. -/
-def ofPath {a b : V} : Path a b → GraphInvSemigroup V
+@[expose] def ofPath {a b : V} : Path a b → GraphInvSemigroup V
   | .nil => ofVertex a
   | .cons p e => ofPath p * ofEdge e
 /-- Defining equation for `GraphInvSemigroup.ofPath`. -/
@@ -368,7 +368,7 @@ theorem ofPath_def {a b : V} (p : Path a b) :
   | cons q e ih => rw [Path.comp_cons, ofPath_cons, ih, ofPath_cons, mul_assoc]
 
 /-- Embed the reversed path `q^*` of a directed path `q : Path a b` into `GraphInvSemigroup V`. -/
-def ofInvPath {a b : V} (p : Path a b) : GraphInvSemigroup V := star (ofPath p)
+@[expose] def ofInvPath {a b : V} (p : Path a b) : GraphInvSemigroup V := star (ofPath p)
 /-- Defining equation for `GraphInvSemigroup.ofInvPath`. -/
 theorem ofInvPath_def {a b : V} (p : Path a b) : ofInvPath p = star (ofPath p) := rfl
 @[simp, grind =] theorem ofInvPath_nil (a : V) : ofInvPath (.nil : Path a a) = ofVertex a := by
@@ -459,7 +459,7 @@ theorem ofInvPath_mul_ofPath_eq_zero {w t u' t' : V} (q : Path w t) (x : Path u'
 
 /-- Explicit inverse homomorphism `T(\Gamma) \to I(\Gamma)` sending `0 \mapsto 0` and
 `p q^* \mapsto ofPath p * ofInvPath q`. -/
-def invThetaHom (V : Type u) [Quiver.{v} V] :
+@[expose] def invThetaHom (V : Type u) [Quiver.{v} V] :
     TensorPathSemigroup V →ₙ* GraphInvSemigroup V where
   toFun
     | .empty => 0
@@ -520,7 +520,7 @@ def invThetaHom (V : Type u) [Quiver.{v} V] :
 
 /-- Explicit multiplicative isomorphism `\theta : I(\Gamma) \simeq* T(\Gamma)` between the graph
 inverse semigroup and the tensor path semigroup of an arbitrary quiver `V`. -/
-noncomputable def theta (V : Type u) [Quiver.{v} V] :
+@[expose] noncomputable def theta (V : Type u) [Quiver.{v} V] :
     GraphInvSemigroup V ≃* TensorPathSemigroup V where
   toFun := thetaHom V
   invFun := invThetaHom V

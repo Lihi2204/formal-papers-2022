@@ -5,7 +5,7 @@
 All items below concern compiled text in `main.tex`
 (`arXiv:2203.16439v1`).
 
-### 1. Section 2.4, Lemma 1 (, lines 183–185): Column vs. Row Code and Covering Radius
+### 1. Section 2.4, Lemma 1 (lines 183–185): Column vs. Row Code and Covering Radius
 
 - **Source statement**: For an even perfect square $v$ and Hadamard matrix $H$ of order $v$ with
   code $C$ built from the columns of $H$ and their opposites, the paper states that $X \in \{\pm
@@ -46,7 +46,7 @@ All items below concern compiled text in `main.tex`
   `extAffineMatrix_mul_sylvesterZMod2`) and the repaired membership theorem `thmOne_repaired_aut`
   for $(P, \mathrm{op}\,Q^{-1}) \in \mathrm{hadamardAut}\,(S_{2^m})$ (`SylvesterAut.lean`).
 
-### 3. Section 3.1, Remark (lines 290–305): Orders of $\mathcal{O}_m$ at Odd $m = 3, 5, 7$
+### 3. Section 3.1, Remark 1 (lines 290–305): Orders of $\mathcal{O}_m$ at Odd $m = 3, 5, 7$
 
 - **Source statement**: Following Janusz's formulas for $|\mathcal{O}_m|$, the Remark lists the
   values $1, 2, 8, 48, 768, 23040, 1474560, 185794560$ for small $m$, and states that the number of
@@ -124,6 +124,15 @@ in Appendix A (lines 679–706), except the group-order formula `(v! 2^v)^2 = 14
 Four statement discrepancies in `arXiv:2203.16439v1` are documented with compiling counterexamples
 and proved repairs in `## Formalization Notes`.
 
+## Conditional Hypotheses
+
+Conjecture 1 (`Matrix.SelfDualBentConjecture`, `main.tex:359`) and Kharaghani's conjecture
+(`Matrix.KharaghaniBushConjecture`, Kharaghani 2000, `main.tex:130, 357`) are formalized as
+explicit `Prop` predicates in `PaperLib.Combinatorics.HadamardMatrix.BentSequence` (never as
+kernel axioms). In `Papers/arxiv_2203_16439/RegularBent.lean`, `conjectureOne_of_kharaghani` and
+`conjectureOne_even_isSquare_of_kharaghani` prove `Matrix.KharaghaniBushConjecture →
+Matrix.SelfDualBentConjecture` under standard Lean axioms.
+
 ## Module Map
 
 ### `PaperLib` Foundations
@@ -139,7 +148,6 @@ and proved repairs in `## Formalization Notes`.
   Janusz's cardinality theorem for `Matrix.orthogonalGroup (Fin m) (ZMod 2)` and small-`m` values.
 
 ### Paper Formalization (`Papers/arxiv-2203.16439`)
-- [`Papers/arxiv_2203_16439.lean`](Papers/arxiv_2203_16439/): Public umbrella entrypoint.
 - [`Defs.lean`](Papers/arxiv_2203_16439/Defs.lean): Section 2 sets `bentSeqSet`/`S(H)`, duality, Sylvester specialization,
   order conditions, and Section 2.4 Lemma 1 disproof and column/row covering-radius repairs.
 - [`MonomialAut.lean`](Papers/arxiv_2203_16439/MonomialAut.lean): Monomial group `M(v)`, Hadamard group `G(v)`, `Aut(H)`,
@@ -147,22 +155,33 @@ and proved repairs in `## Formalization Notes`.
   Propositions 1–3, and `|G(4)| = 147456`.
 - [`SylvesterAut.lean`](Papers/arxiv_2203_16439/SylvesterAut.lean): Extended affine transforms `T_{A,b,d,c}`, intertwining
   identity, Theorem 1 (disproof and repair), Corollary 1, `|O_m(F_2)| * 2^m` (`m ≥ 1`), and
-  small-`m` Remark formalization notes refutations.
+  small-`m` Remark 1 discrepancy refutations.
 - [`RegularBent.lean`](Papers/arxiv_2203_16439/RegularBent.lean): Proposition 4, Corollary 2 (`4p^2`, including `36` and
   `196`), Proposition 5 (Bush-type lower bound `2^(2u)`), Conjecture 1, and Proposition 6
   (Kronecker products, including `4, 16, 36, 64, 144, 196`).
 - [`DigraphAut.lean`](Papers/arxiv_2203_16439/DigraphAut.lean): Digraph adjacency matrices, strong automorphism digraph
   `G(H)` and Theorem 2, permutation digraph `Γ(H)` and Theorem 3, `C₂(H)`, `Configuration.IsPolarity`
   bridge, Subsection 3.3.3 group-closure counterexamples, and Theorem 4.
-- [`SearchMethods.lean`](Papers/arxiv_2203_16439/SearchMethods.lean): Section 4 exhaustion, linear algebra search, Remark 4
+- [`SearchMethods.lean`](Papers/arxiv_2203_16439/SearchMethods.lean): Section 4 exhaustion, linear algebra search, Remark 5
   zero-column obstruction, greedy invertible submatrix algorithm, and Gröbner-basis ideal equivalence
   with the worked `v = 4` rational system.
 
 ## Verification Commands
 
 ```bash
-lake build
-lake exe runLinter --no-build
-lake exe module-system 'Papers.arxiv_2203_16439'
-lake exe axioms --module 'Papers.arxiv_2203_16439'
+lake build Papers.arxiv_2203_16439.Defs Papers.arxiv_2203_16439.MonomialAut \
+  Papers.arxiv_2203_16439.SylvesterAut Papers.arxiv_2203_16439.RegularBent \
+  Papers.arxiv_2203_16439.DigraphAut Papers.arxiv_2203_16439.SearchMethods
+lake exe runLinter --no-build Papers.arxiv_2203_16439.Defs Papers.arxiv_2203_16439.MonomialAut \
+  Papers.arxiv_2203_16439.SylvesterAut Papers.arxiv_2203_16439.RegularBent \
+  Papers.arxiv_2203_16439.DigraphAut Papers.arxiv_2203_16439.SearchMethods
+lake exe module-system Papers.arxiv_2203_16439.Defs Papers.arxiv_2203_16439.MonomialAut \
+  Papers.arxiv_2203_16439.SylvesterAut Papers.arxiv_2203_16439.RegularBent \
+  Papers.arxiv_2203_16439.DigraphAut Papers.arxiv_2203_16439.SearchMethods
+lake exe axioms --module Papers.arxiv_2203_16439.Defs \
+  --module Papers.arxiv_2203_16439.MonomialAut \
+  --module Papers.arxiv_2203_16439.SylvesterAut \
+  --module Papers.arxiv_2203_16439.RegularBent \
+  --module Papers.arxiv_2203_16439.DigraphAut \
+  --module Papers.arxiv_2203_16439.SearchMethods
 ```

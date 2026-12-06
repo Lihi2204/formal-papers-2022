@@ -50,7 +50,7 @@ This module formalizes Section II of Wang, Lu, Lan, Ge, and Zhang,
 
 ## Source correspondence
 
-Corresponds to Section II (, lines 80–131) of
+Corresponds to Section II (Definitions 1–5 and Table 1, lines 80–131) of
 `Coding-for-locally-balanced-ISIT.tex`.
 
 ## Formalization Notes
@@ -58,7 +58,7 @@ Corresponds to Section II (, lines 80–131) of
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12238
 
@@ -146,7 +146,7 @@ def shiftedAlternatingWord (n : ℕ) : Fin n → ZMod 2 :=
 
 @[simp, grind =]
 lemma shiftedAlternatingWord_apply (n : ℕ) (i : Fin n) :
-    shiftedAlternatingWord n i = 1 - Coding.alternatingWord n i :=
+    shiftedAlternatingWord n i = 1 - Coding.alternatingWord n i := by
   rfl
 
 private lemma rdsPrefixSum_flip {n : ℕ} (w : Fin n → ZMod 2) (i : ℕ) :

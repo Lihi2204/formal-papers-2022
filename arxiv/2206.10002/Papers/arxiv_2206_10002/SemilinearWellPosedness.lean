@@ -55,28 +55,28 @@ restriction on the operator norms or Lipschitz constant.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2206.10002v1`, Sections 1, 2.3, 2.4):
-  - Eq. `(\ref{sorkok})`: `isLinearNeutralSol_iff_isSemilinearNeutralSol`,
+  - Eq. (4): `isLinearNeutralSol_iff_isSemilinearNeutralSol`,
     `exists_linearNeutralSol`, `eqOn_linearNeutralSol`, `exists_unique_linearNeutralSol`.
-  - Eq. `(\ref{sorkok2})` & Theorem `\ref{eu1}` (Section 2.3): `exists_semilinearNeutralSol`,
+  - Eq. (5) & Theorem 12 (Section 2.3): `exists_semilinearNeutralSol`,
     `eqOn_semilinearNeutralSol`, `eqOn_semilinearNeutralSol_of_eqOn`,
     `exists_unique_semilinearNeutralSol`.
-  - Definition 13 & Theorem `\ref{s}` (Section 2.4): `isUlamHyersStable_semilinear`,
+  - Definition 13 & Theorem 15 (Section 2.4): `isUlamHyersStable_semilinear`,
     `isUlamHyersStable_weak_semilinear`, `isUlamHyersStable_linear`.
 
 ## Formalization notes
 
-- In `Theorem \ref{eu1}` (`main.tex`, lines 507–523), the interval `[-d, T]` in line 508 is a
+- In Theorem 12 (`main.tex`, lines 507–523), the interval `[-d, T]` in line 508 is a
   typographical slip for `[-r, T]`, and the supremum-norm contraction estimate invokes
-  `Lemma \ref{eql}` at $\beta = \alpha \in (0, 1)$, where
+  Lemma 11 at $\beta = \alpha \in (0, 1)$, where
   $(\mu(t) - \mu(s + \sum_j i_j r_j))_+^{\alpha - 1}$ has negative exponent $\alpha - 1 < 0$.
   Conjugating the equivalent Volterra equation on $C([-r, T], E)$ by a Bielecki exponential weight
   establishes `exists_unique_semilinearNeutralSol` unconditionally for every global Lipschitz
   constant $L$, continuous history $\varphi \in C([-r, 0], E)$, and admissible scale $\mu$ on
   $[0, T]$, without requiring any smallness condition or $C^1$ regularity of $\varphi$.
-- In `Theorem \ref{s}` (`main.tex`, lines 547–585), the same Bielecki-weighted contraction combined
+- In Theorem 15 (`main.tex`, lines 547–585), the same Bielecki-weighted contraction combined
   with `isUlamHyersResidual_exists_perturbation` yields uniform Ulam–Hyers stability
   (`isUlamHyersStable_semilinear`) unconditionally for every global Lipschitz constant $L$, without
-  requiring the smallness condition from `Theorem \ref{eu1}`.
+  requiring the smallness condition from Theorem 12.
 -/
 
 namespace Papers.arxiv_2206_10002

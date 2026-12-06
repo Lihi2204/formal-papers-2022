@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nizar El Idrissi and Samir Kabbaj,
    "Functions with a maximal number of finite invariant or internally-1-quasi-invariant sets or
-   supersets", arXiv:2210.11412, https://arxiv.org/abs/2210.11412 (2023). Original paper
+   supersets", arXiv:2210.11412v2, https://arxiv.org/abs/2210.11412 (2023). Original paper
    copyright (c) 2023 Nizar El Idrissi and Samir Kabbaj, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -60,7 +60,7 @@ at least `k`:
 
 Corresponds to `article.tex`, Section 4 (lines 433–470):
 
-- `\label{propCharMapPreservingSets}` (lines 441–453):
+- Proposition 4.1 (`article.tex:441–453`):
   `eq_id_of_forall_mapsTo_finset_card_ge`,
   `forall_mapsTo_finset_card_ge_iff_eq_id`,
   `forall_mapsTo_finset_of_card_eq`,
@@ -68,7 +68,7 @@ Corresponds to `article.tex`, Section 4 (lines 433–470):
   `forall_mapsTo_finset_card_ge_three_finThreeZeroToOne`,
   `forall_mapsTo_finset_card_ge_two_finThree_iff`,
   `not_forall_mapsTo_finset_card_ge_two_finThreeZeroToOne`.
-- `\label{propCharMapPreservingInt}` (lines 459–468):
+- Proposition 4.2 (`article.tex:459–468`):
   `forall_mapsTo_Icc_card_ge_iff`,
   `forall_mapsTo_Icc_card_ge_iff_lt_and_ge`,
   `forall_mapsTo_natInterval_card_ge_iff`,
@@ -81,7 +81,7 @@ Corresponds to `article.tex`, Section 4 (lines 433–470):
   `prop4_2_counterexample_natInterval`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_11412
 
@@ -171,12 +171,12 @@ def finThreeZeroToOne (x : Fin 3) : Fin 3 :=
 
 /-- Definitional unfolding of `finThreeZeroToOne`. -/
 lemma finThreeZeroToOne_def (x : Fin 3) :
-    finThreeZeroToOne x = if x = 0 then 1 else x :=
+    finThreeZeroToOne x = if x = 0 then 1 else x := by
   rfl
 
 /-- Evaluation of `finThreeZeroToOne` at `0`. -/
 @[simp, grind =]
-lemma finThreeZeroToOne_zero : finThreeZeroToOne 0 = 1 :=
+lemma finThreeZeroToOne_zero : finThreeZeroToOne 0 = 1 := by
   rfl
 
 /-- Evaluation of `finThreeZeroToOne` away from `0`. -/
@@ -318,17 +318,17 @@ def leftShiftZero : ℕ → ℕ
 
 /-- Definitional unfolding of `leftShiftZero`. -/
 lemma leftShiftZero_def (n : ℕ) :
-    leftShiftZero n = match n with | 0 => 1 | m + 1 => m + 1 :=
+    leftShiftZero n = match n with | 0 => 1 | m + 1 => m + 1 := by
   rfl
 
 /-- Evaluation of `leftShiftZero` at `0`. -/
 @[simp, grind =]
-lemma leftShiftZero_zero : leftShiftZero 0 = 1 :=
+lemma leftShiftZero_zero : leftShiftZero 0 = 1 := by
   rfl
 
 /-- Evaluation of `leftShiftZero` on `n + 1`. -/
 @[simp, grind =]
-lemma leftShiftZero_succ (n : ℕ) : leftShiftZero (n + 1) = n + 1 :=
+lemma leftShiftZero_succ (n : ℕ) : leftShiftZero (n + 1) = n + 1 := by
   rfl
 
 /-- `leftShiftZero` is distinct from `id`. -/

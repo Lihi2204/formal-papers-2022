@@ -37,6 +37,7 @@ the permutation bijection and `(n - 1)!` enumeration of upper-diagonal CNMs.
   M.IsUpperDiagonal} ≃ Equiv.Perm (Fin (n - 1))`.
 - `NonAmbiguousTree.card_upperDiagonalCNM`: Corollary 4.14, `Fintype.card {M : CNM n //
   M.IsUpperDiagonal} = (n - 1)!`.
+- `NonAmbiguousTree.isEmpty_upperDiagonalCNM_zero_and_card_perm_zero`: `n = 0` boundary witness.
 
 ## Source correspondence
 
@@ -45,7 +46,11 @@ the permutation bijection and `(n - 1)!` enumeration of upper-diagonal CNMs.
 
 ## Formalization Notes
 
-None.
+- Theorem 4.13 (`main.tex`, lines 599–602) and Corollary 4.14 (`main.tex`, lines 628–630) take
+  explicit `0 < n`, matching the positive-size CNM domain (`n ≥ 1`) and guarding truncated
+  natural-number subtraction `n - 1`: at `n = 0`, `{M : CNM 0 // M.IsUpperDiagonal}` is empty,
+  whereas `Equiv.Perm (Fin (0 - 1))` has cardinality `1 = (0 - 1)!`
+  (`isEmpty_upperDiagonalCNM_zero_and_card_perm_zero`).
 -/
 
 namespace Papers.arxiv_2210_11117
@@ -565,7 +570,7 @@ private theorem cnmToFTT_fttToCNM :
       · ext x
         rw [cnmToFTT_tier, fttToCNM_perm_symm, Fin.rev_rev]
 
-/-! ### Main Equivalence and Corollaries (`thm:permbij`, `cor:totalUDCNM`) -/
+/-! ### Main Equivalence and Corollaries (Theorem 4.13, Corollary 4.14) -/
 
 /-- The Dugan–Glennon–Gunnells–Steingrímsson (2019) bijection between `n × n` complete
 non-ambiguous matrices (`CNM n`) and weight-`0` fully-tiered trees on `Fin n`. -/
@@ -633,6 +638,13 @@ noncomputable def upperDiagonalCNMEquivPerm (n : ℕ) (hn : 0 < n) :
 theorem card_upperDiagonalCNM (n : ℕ) (hn : 0 < n) :
     Fintype.card {M : CNM n // M.IsUpperDiagonal} = (n - 1).factorial := by
   rw [Fintype.card_congr (upperDiagonalCNMEquivPerm n hn), Fintype.card_perm, Fintype.card_fin]
+
+/-- Boundary witness at `n = 0`: `{M : CNM 0 // M.IsUpperDiagonal}` is empty, while under
+truncated natural-number subtraction `Equiv.Perm (Fin (0 - 1))` has cardinality `1 = (0 - 1)!`. -/
+theorem isEmpty_upperDiagonalCNM_zero_and_card_perm_zero :
+    IsEmpty {M : CNM 0 // M.IsUpperDiagonal} ∧
+      Fintype.card (Equiv.Perm (Fin (0 - 1))) = 1 ∧ (0 - 1).factorial = 1 :=
+  ⟨⟨fun M ↦ False.elim (Nat.lt_irrefl 0 M.val.pos)⟩, by simp, rfl⟩
 
 end NonAmbiguousTree
 

@@ -251,4 +251,6 @@ theorem sparseColoring_witnessMatrix_spec :
 
 end SparseColoring
 
+attribute [nolint defsWithUnderscore] sparseColoring
+
 end Papers.arxiv_2206_04549

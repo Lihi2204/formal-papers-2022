@@ -31,7 +31,7 @@ three-layer flow in porous media* (`arXiv:2203.11150`).
   `proposition2_viscosityBounds_of_lt`, `proposition2_contradiction_of_gt`,
   `proposition2_impossible_of_eq`.
 - Constant-coefficient incompatibility (Remark 1, lines 552–584):
-  `tendsto_ratioF_of_ne_zero`, `tendsto_ratioF_of_eq_zero`,
+  `tendsto_ratioF_of_ne_zero`, `ratioF_zero_left`, `ratioF_zero_right`,
   `remark1_constant_coeffs_incompatible`.
 
 ## Source correspondence
@@ -53,13 +53,13 @@ jointly, only the disjunction `F(b) = 1 ∨ F(a) = -1` holds
 `Papers/arxiv_2203_11150/Counterexamples.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_11150
 
 open Filter Topology
 
-/-- **Proposition 2 (`\ref{R9A}`)**: if `F(k, b) → F_b ≠ 1` as `k → +∞` and
+/-- **Proposition 2 (Eq. (22))**: if `F(k, b) → F_b ≠ 1` as `k → +∞` and
 `E_b(k) / σ(k) = μ F(k, b) + μ_R` eventually for `μ ≠ 0`, then `E_b(k) / σ(k)` does not converge
 to `μ + μ_R`. -/
 theorem proposition2_R9A
@@ -78,7 +78,7 @@ theorem proposition2_R9A
   have hmul : μ * (Fb - 1) = 0 := by linear_combination heq
   exact hFb (sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left hμ))
 
-/-- **Proposition 2 (`\ref{R9B}`)**: if `F(k, a) → F_a ≠ -1` as `k → +∞` and
+/-- **Proposition 2 (Eq. (23))**: if `F(k, a) → F_a ≠ -1` as `k → +∞` and
 `E_a(k) / σ(k) = μ_L - μ F(k, a)` eventually for `μ ≠ 0`, then `E_a(k) / σ(k)` does not converge
 to `μ_L + μ`. -/
 theorem proposition2_R9B
@@ -98,7 +98,7 @@ theorem proposition2_R9B
   exact hFa (eq_neg_of_add_eq_zero_left ((mul_eq_zero.mp hmul).resolve_left hμ))
 
 /-- **Proposition 2 (sharp disjunctive boundary limit)**: for any continuous dispersion-root
-branch `σ` satisfying `\ref{R9}` for all sufficiently large `k`, if `F(k, b) → F_b` and
+branch `σ` satisfying Eq. (21) for all sufficiently large `k`, if `F(k, b) → F_b` and
 `F(k, a) → F_a`, then `F_b = 1 ∨ F_a = -1`. -/
 theorem proposition2_boundary_limit_disjunction
     {μL μ μR Ta Tb U a b Fa Fb : ℝ} (h : AdmissibleLayerParams μL μ μR Ta Tb a b)
@@ -120,8 +120,8 @@ theorem proposition2_boundary_limit_disjunction
         exact proposition2_R9A h.mu_ne_zero hFb hrel_b hlimFb hR4'
       · exact proposition2_R9B h.mu_ne_zero hFa hrel_a hlimFa hR5
 
-/-- **Proposition 2 (`\ref{T}`)**: under the joint boundary-limit condition `F(k, b) → 1` and
-`F(k, a) → -1` along `\ref{R9}` (equivalently `\ref{F-4}`), the surface-tension ratio is uniquely
+/-- **Proposition 2 (Eq. (24))**: under the joint boundary-limit condition `F(k, b) → 1` and
+`F(k, a) → -1` along Eq. (21) (equivalently Eq. (12)), the surface-tension ratio is uniquely
 constrained by `T(b) / T(a) = (μ + μ_R) / (μ_L + μ)`. -/
 theorem proposition2_surfaceTensionRatio
     {μL μ μR Ta Tb U a b : ℝ} (h : AdmissibleLayerParams μL μ μR Ta Tb a b)
@@ -141,12 +141,13 @@ theorem proposition2_surfaceTensionRatio
   have hlhs' : Tendsto
       (fun k ↦ (μ * ratioF (A k) (B k) k b + μR) / (μL - μ * ratioF (A k) (B k) k a))
       atTop (nhds (Tb / Ta)) :=
-    Tendsto.congr' (hrat.mono fun k hk ↦ hk) hlhs
+    Tendsto.congr' (hrat.mono fun k hk ↦ (ratioCompatibility_iff _ _ _ _ _ _ _ _ _ _ _).mp hk)
+      hlhs
   have heq := tendsto_nhds_unique hlhs' hrhs
   convert heq using 1
   ring
 
-/-- **Proposition 2 (`\ref{R10}`)**: algebraic equivalence between the surface-tension ratio
+/-- **Proposition 2 (Eq. (25))**: algebraic equivalence between the surface-tension ratio
 condition `T(b)/T(a) = (μ_R + μ)/(μ_L + μ)` and the middle-layer viscosity formula
 `μ = (μ_R T(a) - μ_L T(b)) / (T(b) - T(a))` when `0 < T(a)` and `μ_L ≠ μ_R`. -/
 theorem proposition2_viscosityFormula_iff
@@ -184,7 +185,7 @@ theorem proposition2_viscosityFormula_iff
       _ = (μR * Ta - μL * Tb) + μL * Tb + μ * Ta := by rw [hcross]
       _ = (μR + μ) * Ta := by ring
 
-/-- **Proposition 2 (`\ref{R11}`)**: under the standing viscosity ordering `0 < μ_L < μ < μ_R`
+/-- **Proposition 2 (Eq. (26))**: under the standing viscosity ordering `0 < μ_L < μ < μ_R`
 and `0 < T(a)`, if `T(b)/T(a) = (μ_R + μ)/(μ_L + μ)` then `T(a) < T(b)` and
 `0 < μ_L < (μ_R T(a) - μ_L T(b))/(T(b) - T(a)) < μ_R`. -/
 theorem proposition2_viscosityBounds_of_lt
@@ -323,17 +324,21 @@ theorem ratioF_zero_right {A : ℝ} (hA : A ≠ 0) (k x : ℝ) :
     _ = 1 := div_self hne
 
 /-- **Remark 1 (incompatibility of wavenumber-independent `(A, B)`, lines 552–584)**:
-for constants `A, B` independent of `k` with `(A, B) ≠ (0, 0)` and `b < 0`, if
-`T(b)/T(a) ≠ (μ_R - μ)/(μ_L + μ)`, then `RatioCompatibility` (`\ref{F-4}`) cannot hold for all
+for constants `A, B` independent of `k` with `(A, B) ≠ (0, 0)`, if
+`T(b)/T(a) ≠ (μ_R - μ)/(μ_L + μ)`, then `RatioCompatibility` (Eq. (12)) cannot hold for all
 sufficiently large `k`. -/
 theorem remark1_constant_coeffs_incompatible
     {μL μ μR Ta Tb U a b A B : ℝ} (h : AdmissibleLayerParams μL μ μR Ta Tb a b)
-    (hb_neg : b < 0) (hAB : A ≠ 0 ∨ B ≠ 0)
+    (hAB : A ≠ 0 ∨ B ≠ 0)
     (hrat_ne : Tb / Ta ≠ (μR - μ) / (μL + μ)) :
     ¬ (∀ᶠ k in atTop, RatioCompatibility μL μ μR Ta Tb U a b A B k) := by
   intro hcomp
+  have hcomp' : ∀ᶠ k in atTop,
+      Eb μ μR Tb U k / Ea μL μ Ta U k =
+        (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a) :=
+    hcomp.mono fun k hk ↦ (ratioCompatibility_iff _ _ _ _ _ _ _ _ _ _ _).mp hk
+  have hadm := (admissibleLayerParams_iff μL μ μR Ta Tb a b).mp h
   have hlhs := tendsto_Eb_div_Ea μL μ μR Ta Tb U h.mu_ne_zero h.Ta_pos
-  have ha_neg : a < 0 := lt_trans h.a_lt_b hb_neg
   have hden_ne : μL - μ * (-1 : ℝ) ≠ 0 := by
     have := h.muL_pos; have := h.mu_pos; linarith
   by_cases hA : A = 0
@@ -350,7 +355,7 @@ theorem remark1_constant_coeffs_incompatible
     have hlhs' : Tendsto
         (fun k ↦ (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a))
         atTop (nhds (Tb / Ta)) :=
-      Tendsto.congr' hcomp hlhs
+      Tendsto.congr' hcomp' hlhs
     exact hrat_ne (tendsto_nhds_unique hlhs' hrhs)
   · by_cases hB : B = 0
     · have hev : (fun k ↦ (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a)) =ᶠ[atTop]
@@ -365,34 +370,233 @@ theorem remark1_constant_coeffs_incompatible
       have hlhs' : Tendsto
           (fun k ↦ (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a))
           atTop (nhds (Tb / Ta)) :=
-        Tendsto.congr' hcomp hlhs
+        Tendsto.congr' hcomp' hlhs
       have heq : Tb / Ta = (μR + μ) / (μL - μ) := tendsto_nhds_unique hlhs' hrhs
       have hpos : 0 < Tb / Ta := div_pos h.Tb_pos h.Ta_pos
       have hneg : (μR + μ) / (μL - μ) < 0 :=
-        div_neg_of_pos_of_neg (by linarith [h.muR_pos, h.mu_pos]) (by linarith [h.2.1])
+        div_neg_of_pos_of_neg (by linarith [h.muR_pos, h.mu_pos]) (by linarith [hadm.2.1])
       linarith
-    · have hFa : Tendsto (fun k ↦ ratioF A B k a) atTop (nhds (-1)) := by
-        have hlim := tendsto_ratioF_of_ne_zero (A := A) (B := B) hA hB (ne_of_lt ha_neg)
-        have hnot : ¬ (0 < a) := not_lt.mpr (le_of_lt ha_neg)
-        simp only [hnot, ↓reduceIte] at hlim
-        exact hlim
-      have hFb : Tendsto (fun k ↦ ratioF A B k b) atTop (nhds (-1)) := by
-        have hlim := tendsto_ratioF_of_ne_zero (A := A) (B := B) hA hB (ne_of_lt hb_neg)
-        have hnot : ¬ (0 < b) := not_lt.mpr (le_of_lt hb_neg)
-        simp only [hnot, ↓reduceIte] at hlim
-        exact hlim
-      have hrhs : Tendsto
-          (fun k ↦ (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a))
-          atTop (nhds ((μ * (-1) + μR) / (μL - μ * (-1)))) :=
-        ((tendsto_const_nhds.mul hFb).add tendsto_const_nhds).div
-          (tendsto_const_nhds.sub (tendsto_const_nhds.mul hFa)) hden_ne
-      have hlhs' : Tendsto
-          (fun k ↦ (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a))
-          atTop (nhds (Tb / Ta)) :=
-        Tendsto.congr' hcomp hlhs
-      have heq := tendsto_nhds_unique hlhs' hrhs
-      apply hrat_ne
-      convert heq using 1
-      ring
+    · by_cases hb_neg : b < 0
+      · have ha_neg : a < 0 := lt_trans h.a_lt_b hb_neg
+        have hFa : Tendsto (fun k ↦ ratioF A B k a) atTop (nhds (-1)) := by
+          have hlim := tendsto_ratioF_of_ne_zero (A := A) (B := B) hA hB (ne_of_lt ha_neg)
+          have hnot : ¬ (0 < a) := not_lt.mpr (le_of_lt ha_neg)
+          simp only [hnot, ↓reduceIte] at hlim
+          exact hlim
+        have hFb : Tendsto (fun k ↦ ratioF A B k b) atTop (nhds (-1)) := by
+          have hlim := tendsto_ratioF_of_ne_zero (A := A) (B := B) hA hB (ne_of_lt hb_neg)
+          have hnot : ¬ (0 < b) := not_lt.mpr (le_of_lt hb_neg)
+          simp only [hnot, ↓reduceIte] at hlim
+          exact hlim
+        have hrhs : Tendsto
+            (fun k ↦ (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a))
+            atTop (nhds ((μ * (-1) + μR) / (μL - μ * (-1)))) :=
+          ((tendsto_const_nhds.mul hFb).add tendsto_const_nhds).div
+            (tendsto_const_nhds.sub (tendsto_const_nhds.mul hFa)) hden_ne
+        have hlhs' : Tendsto
+            (fun k ↦ (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a))
+            atTop (nhds (Tb / Ta)) :=
+          Tendsto.congr' hcomp' hlhs
+        have heq := tendsto_nhds_unique hlhs' hrhs
+        apply hrat_ne
+        convert heq using 1
+        ring
+      · have hb0 : b = 0 := le_antisymm h.b_nonpos (not_lt.mp hb_neg)
+        have ha_neg : a < 0 := hb0 ▸ h.a_lt_b
+        have hFa : Tendsto (fun k ↦ ratioF A B k a) atTop (nhds (-1)) := by
+          have hlim := tendsto_ratioF_of_ne_zero (A := A) (B := B) hA hB (ne_of_lt ha_neg)
+          have hnot : ¬ (0 < a) := not_lt.mpr (le_of_lt ha_neg)
+          simp only [hnot, ↓reduceIte] at hlim
+          exact hlim
+        let C0 : ℝ := μ * ((A - B) / (A + B)) + μR
+        have hratio_b0 : ∀ k, μ * ratioF A B k b + μR = C0 := by
+          intro k
+          rw [hb0, ratioF_def]
+          simp [C0]
+        have hden_lim : Tendsto (fun k ↦ μL - μ * ratioF A B k a) atTop (nhds (μL + μ)) := by
+          have hsub := (tendsto_const_nhds (x := μL)).sub
+            ((tendsto_const_nhds (x := μ)).mul hFa)
+          convert hsub using 2
+          ring
+        have hden_pos : 0 < μL + μ := by linarith [h.muL_pos, h.mu_pos]
+        have hrhs : Tendsto
+            (fun k ↦ (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a))
+            atTop (nhds (C0 / (μL + μ))) := by
+          have hrew : (fun k ↦ (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a)) =
+              fun k ↦ C0 / (μL - μ * ratioF A B k a) := by
+            ext k; rw [hratio_b0 k]
+          rw [hrew]
+          exact tendsto_const_nhds.div hden_lim (ne_of_gt hden_pos)
+        have hlhs' : Tendsto
+            (fun k ↦ (μ * ratioF A B k b + μR) / (μL - μ * ratioF A B k a))
+            atTop (nhds (Tb / Ta)) :=
+          Tendsto.congr' hcomp' hlhs
+        have hC0_eq : Tb / Ta = C0 / (μL + μ) := tendsto_nhds_unique hlhs' hrhs
+        have hC0_val : C0 = (Tb / Ta) * (μL + μ) :=
+          ((eq_div_iff (ne_of_gt hden_pos)).mp hC0_eq).symm
+        have hC0_ne : C0 ≠ 0 := by
+          rw [hC0_val]
+          exact mul_ne_zero (ne_of_gt (div_pos h.Tb_pos h.Ta_pos)) (ne_of_gt hden_pos)
+        have hEa_lim := tendsto_Ea_div_k4 μL μ Ta U h.mu_ne_zero
+        have hEb_lim := tendsto_Eb_div_k4 μ μR Tb U h.mu_ne_zero
+        have hEa_ne : ∀ᶠ k in atTop, Ea μL μ Ta U k ≠ 0 := by
+          have hneg : ∀ᶠ k in atTop, Ea μL μ Ta U k / k ^ 4 < 0 :=
+            hEa_lim.eventually (gt_mem_nhds (div_neg_of_neg_of_pos
+              (neg_lt_zero.mpr h.Ta_pos) h.mu_pos))
+          filter_upwards [eventually_gt_atTop (0 : ℝ), hneg] with k hkp hk4
+          have hlt : Ea μL μ Ta U k < 0 := by
+            simpa using (div_lt_iff₀ (pow_pos hkp 4)).mp hk4
+          exact ne_of_lt hlt
+        have hEb_ne : ∀ᶠ k in atTop, Eb μ μR Tb U k ≠ 0 := by
+          have hneg : ∀ᶠ k in atTop, Eb μ μR Tb U k / k ^ 4 < 0 :=
+            hEb_lim.eventually (gt_mem_nhds (div_neg_of_neg_of_pos
+              (neg_lt_zero.mpr h.Tb_pos) h.mu_pos))
+          filter_upwards [eventually_gt_atTop (0 : ℝ), hneg] with k hkp hk4
+          have hlt : Eb μ μR Tb U k < 0 := by
+            simpa using (div_lt_iff₀ (pow_pos hkp 4)).mp hk4
+          exact ne_of_lt hlt
+        have hden_ev_ne : ∀ᶠ k in atTop, μL - μ * ratioF A B k a ≠ 0 :=
+          hden_lim.eventually_ne (ne_of_gt hden_pos)
+        have hQ_lim : Tendsto (fun k ↦ Real.exp (2 * k * a)) atTop (nhds 0) := by
+          have hc : 0 < -2 * a := by linarith
+          have hlim : Tendsto (fun k ↦ 2 * k * a) atTop atBot := by
+            have heq : (fun k : ℝ ↦ 2 * k * a) = fun k ↦ (2 * a) * k := by ext k; ring
+            rw [heq]
+            exact Tendsto.const_mul_atTop_of_neg (by linarith) tendsto_id
+          exact Real.tendsto_exp_atBot.comp hlim
+        have hQ_den_lim : Tendsto (fun k ↦ A * Real.exp (2 * k * a) + B) atTop (nhds B) := by
+          simpa using (tendsto_const_nhds.mul hQ_lim).add tendsto_const_nhds
+        have hQ_den_ne : ∀ᶠ k in atTop, A * Real.exp (2 * k * a) + B ≠ 0 :=
+          hQ_den_lim.eventually_ne hB
+        have hrel_ev : ∀ᶠ k in atTop,
+            -μ * (ratioF A B k a + 1) =
+              C0 * (Ea μL μ Ta U k / Eb μ μR Tb U k - Ta / Tb) := by
+          filter_upwards [hcomp', hEa_ne, hEb_ne, hden_ev_ne] with k hck hEak hEbk hdk
+          rw [hratio_b0 k] at hck
+          have hinv : μL - μ * ratioF A B k a = C0 * (Ea μL μ Ta U k / Eb μ μR Tb U k) := by
+            have h1 : Eb μ μR Tb U k * (μL - μ * ratioF A B k a) = C0 * Ea μL μ Ta U k :=
+              (div_eq_div_iff hEak hdk).mp hck
+            field_simp [hEbk]
+            linarith
+          have hC0_TaTb : C0 * (Ta / Tb) = μL + μ := by
+            rw [hC0_val]
+            field_simp [ne_of_gt h.Ta_pos, ne_of_gt h.Tb_pos]
+          linarith
+        let α : ℝ := ((μ - μL) * Tb - (μR - μ) * Ta) * U / μ
+        have hdiff_id : ∀ k, Ea μL μ Ta U k * Tb - Eb μ μR Tb U k * Ta = α * k ^ 2 := by
+          intro k
+          rw [Ea_def, Eb_def]
+          dsimp [α]
+          ring
+        by_cases hα : α = 0
+        · have hrat_zero : ∀ᶠ k in atTop, ratioF A B k a = -1 := by
+            filter_upwards [hrel_ev, hEb_ne] with k hrel hEbk
+            have hE_eq : Ea μL μ Ta U k / Eb μ μR Tb U k = Ta / Tb := by
+              have h0 := hdiff_id k
+              rw [hα, zero_mul] at h0
+              rw [div_eq_div_iff hEbk (ne_of_gt h.Tb_pos)]
+              linarith
+            rw [hE_eq, sub_self, mul_zero] at hrel
+            have hmul0 : -μ * (ratioF A B k a + 1) = 0 := hrel
+            have hplus0 : ratioF A B k a + 1 = 0 :=
+              (mul_eq_zero.mp hmul0).resolve_left (neg_ne_zero.mpr h.mu_ne_zero)
+            linarith
+          obtain ⟨k, hk_eq, hk_den⟩ := (hrat_zero.and hQ_den_ne).exists
+          have hexp_rel : Real.exp (k * a) =
+              Real.exp (-k * a) * Real.exp (2 * k * a) := by
+            rw [← Real.exp_add]
+            congr 1; ring
+          have hsum_ne : A * Real.exp (k * a) + B * Real.exp (-k * a) ≠ 0 := by
+            rw [hexp_rel]
+            have hfac : A * (Real.exp (-k * a) * Real.exp (2 * k * a)) + B * Real.exp (-k * a) =
+                Real.exp (-k * a) * (A * Real.exp (2 * k * a) + B) := by ring
+            rw [hfac]
+            exact mul_ne_zero (Real.exp_ne_zero _) hk_den
+          rw [ratioF_def, div_eq_iff hsum_ne] at hk_eq
+          have hA_zero : 2 * A * Real.exp (k * a) = 0 := by linarith
+          have hprod_ne : 2 * A * Real.exp (k * a) ≠ 0 :=
+            mul_ne_zero (mul_ne_zero two_ne_zero hA) (Real.exp_ne_zero _)
+          exact hprod_ne hA_zero
+        · have hLHS_lim : Tendsto (fun k ↦ k ^ 2 * (-μ * (ratioF A B k a + 1)))
+              atTop (nhds 0) := by
+            have hev : (fun k ↦ k ^ 2 * (-μ * (ratioF A B k a + 1))) =ᶠ[atTop]
+                fun k ↦ -2 * μ * A * (Real.exp (2 * k * a) * k ^ 2) /
+                  (A * Real.exp (2 * k * a) + B) := by
+              filter_upwards [hQ_den_ne] with k hk_den
+              have hexp_rel : Real.exp (k * a) =
+                  Real.exp (-k * a) * Real.exp (2 * k * a) := by
+                rw [← Real.exp_add]
+                congr 1; ring
+              have hsum_ne : A * Real.exp (k * a) + B * Real.exp (-k * a) ≠ 0 := by
+                rw [hexp_rel]
+                have hfac : A * (Real.exp (-k * a) * Real.exp (2 * k * a)) +
+                    B * Real.exp (-k * a) =
+                    Real.exp (-k * a) * (A * Real.exp (2 * k * a) + B) := by ring
+                rw [hfac]
+                exact mul_ne_zero (Real.exp_ne_zero _) hk_den
+              have hplus1 : ratioF A B k a + 1 =
+                  2 * A * Real.exp (2 * k * a) / (A * Real.exp (2 * k * a) + B) := by
+                rw [ratioF_def, div_add_one hsum_ne, hexp_rel]
+                have hnum : A * (Real.exp (-k * a) * Real.exp (2 * k * a)) - B * Real.exp (-k * a) +
+                    (A * (Real.exp (-k * a) * Real.exp (2 * k * a)) + B * Real.exp (-k * a)) =
+                    Real.exp (-k * a) * (2 * A * Real.exp (2 * k * a)) := by ring
+                have hden : A * (Real.exp (-k * a) * Real.exp (2 * k * a)) + B * Real.exp (-k * a) =
+                    Real.exp (-k * a) * (A * Real.exp (2 * k * a) + B) := by ring
+                rw [hnum, hden, mul_div_mul_left _ _ (Real.exp_ne_zero _)]
+              rw [hplus1]
+              ring
+            refine Tendsto.congr' hev.symm ?_
+            have hQ2_lim : Tendsto (fun k ↦ Real.exp (2 * k * a) * k ^ 2) atTop (nhds 0) := by
+              have hc : 0 < -2 * a := by linarith
+              have hbase := Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2
+              have hcomp2 : Tendsto
+                  (fun k : ℝ ↦ (-2 * a * k) ^ 2 * Real.exp (-(-2 * a * k)))
+                  atTop (nhds 0) :=
+                hbase.comp (Tendsto.const_mul_atTop hc tendsto_id)
+              have heq : (fun k ↦ Real.exp (2 * k * a) * k ^ 2) =
+                  fun k ↦ (-2 * a)⁻¹ ^ 2 *
+                    ((-2 * a * k) ^ 2 * Real.exp (-(-2 * a * k))) := by
+                ext k
+                have hexp : 2 * k * a = -(-2 * a * k) := by ring
+                rw [hexp, mul_pow, ← mul_assoc, ← mul_assoc, inv_pow,
+                  inv_mul_cancel₀ (pow_ne_zero 2 (ne_of_gt hc)), one_mul, mul_comm]
+              rw [heq]
+              simpa using tendsto_const_nhds.mul hcomp2
+            have hlim := ((tendsto_const_nhds (x := -2 * μ * A)).mul hQ2_lim).div hQ_den_lim hB
+            simpa [Pi.div_def] using hlim
+          have hRHS_lim : Tendsto
+              (fun k ↦ k ^ 2 * (C0 * (Ea μL μ Ta U k / Eb μ μR Tb U k - Ta / Tb)))
+              atTop (nhds (C0 * α / (Tb * (-Tb / μ)))) := by
+            have hev :
+                (fun k ↦ k ^ 2 * (C0 * (Ea μL μ Ta U k / Eb μ μR Tb U k - Ta / Tb))) =ᶠ[atTop]
+                  fun k ↦ C0 * α / (Tb * (Eb μ μR Tb U k / k ^ 4)) := by
+              filter_upwards [eventually_gt_atTop (0 : ℝ), hEb_ne] with k hkp hEbk
+              have hk0 : k ≠ 0 := ne_of_gt hkp
+              have h1 : Ea μL μ Ta U k / Eb μ μR Tb U k - Ta / Tb =
+                  (α * k ^ 2) / (Eb μ μR Tb U k * Tb) := by
+                rw [← hdiff_id k]
+                field_simp [hEbk, ne_of_gt h.Tb_pos]
+              rw [h1]
+              field_simp [hEbk, ne_of_gt h.Tb_pos, hk0]
+            refine Tendsto.congr' hev.symm ?_
+            have hden_lim2 : Tendsto (fun k ↦ Tb * (Eb μ μR Tb U k / k ^ 4)) atTop
+                (nhds (Tb * (-Tb / μ))) :=
+              tendsto_const_nhds.mul hEb_lim
+            have hden_ne2 : Tb * (-Tb / μ) ≠ 0 :=
+              mul_ne_zero (ne_of_gt h.Tb_pos)
+                (div_ne_zero (neg_ne_zero.mpr (ne_of_gt h.Tb_pos)) h.mu_ne_zero)
+            exact tendsto_const_nhds.div hden_lim2 hden_ne2
+          have hLHS_eq_RHS :
+              (fun k ↦ k ^ 2 * (-μ * (ratioF A B k a + 1))) =ᶠ[atTop]
+                fun k ↦ k ^ 2 * (C0 * (Ea μL μ Ta U k / Eb μ μR Tb U k - Ta / Tb)) := by
+            filter_upwards [hrel_ev] with k hk
+            rw [hk]
+          have hlim_eq : (0 : ℝ) = C0 * α / (Tb * (-Tb / μ)) :=
+            tendsto_nhds_unique (Tendsto.congr' hLHS_eq_RHS hLHS_lim) hRHS_lim
+          have hne_zero : C0 * α / (Tb * (-Tb / μ)) ≠ 0 := by
+            refine div_ne_zero (mul_ne_zero hC0_ne hα) ?_
+            exact mul_ne_zero (ne_of_gt h.Tb_pos)
+              (div_ne_zero (neg_ne_zero.mpr (ne_of_gt h.Tb_pos)) h.mu_ne_zero)
+          exact hne_zero hlim_eq.symm
 
 end Papers.arxiv_2203_11150

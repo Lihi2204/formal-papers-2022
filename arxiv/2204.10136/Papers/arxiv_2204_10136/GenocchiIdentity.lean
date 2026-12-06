@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bakir Farhi, "On a curious integer
-   sequence", arXiv:2204.10136, https://arxiv.org/abs/2204.10136. Original paper copyright (c)
+   sequence", arXiv:2204.10136v1, https://arxiv.org/abs/2204.10136. Original paper copyright (c)
    2022 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.RingTheory.PowerSeries.Substitution
 # Genocchi--Stirling Representation and Integrality of the Sequence
 
 This module formalizes Theorem 2.1 and Corollary 2.4 of Bakir Farhi's paper *On a curious
-integer sequence* (`arXiv:2204.10136`):
+integer sequence* (`arXiv:2204.10136v1`):
 
 1. **Analytic and formal series composition ($f = -g \circ h$)**: for
    $f(x) = \frac{-2\log(1-x)}{2-x}$, $g(x) = \frac{2x}{e^x + 1}$, and $h(x) = \log(1-x)$ with
@@ -48,17 +48,19 @@ integer sequence* (`arXiv:2204.10136`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2204.10136`):
-  - Proof of Theorem `\ref{t1}` (`\eqref{eq3}`): `farhiF`, `farhiG`, `farhiH`, `farhiH_zero`,
-    `farhiF_eq_neg_farhiG_comp_farhiH`, `hasSum_farhiF_eq_neg_genocchi_log_one_sub`,
+- `main.tex` (`arXiv:2204.10136v1`):
+  - Proof of Theorem 2.1, Eq. (2.4) (`main.tex:185-193`): `farhiF`, `farhiG`, `farhiH`,
+    `farhiH_zero`, `farhiF_eq_neg_farhiG_comp_farhiH`,
+    `hasSum_farhiF_eq_neg_genocchi_log_one_sub`,
     `hasSum_farhiF_eq_double_sum_genocchi_stirlingFirst`, `aEgf_eq_neg_genocchi_subst_log_neg_X`
-  - Theorem `\ref{t1}` (`\eqref{eq7}`): `aSeq_eq_neg_one_pow_mul_sum_genocchi_stirlingFirst`,
+  - Theorem 2.1, Eq. (2.1) (`main.tex:132-137`):
+    `aSeq_eq_neg_one_pow_mul_sum_genocchi_stirlingFirst`,
     `aSeq_eq_intCast_neg_one_pow_mul_sum_genocchiInt_stirlingFirst`
-  - Corollary `\ref{coll2}`: `aSeq_is_integer`, `aInt`, `aInt_def`, `aSeq_den_eq_one`,
+  - Corollary 2.4 (`main.tex:213-215`): `aSeq_is_integer`, `aInt`, `aInt_def`, `aSeq_den_eq_one`,
     `aInt_cast`, `aInt_zero`, `aInt_eq_neg_one_pow_mul_sum_genocchiInt_stirlingFirst`, `aInt_pos`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_10136
 
@@ -73,19 +75,19 @@ section AnalyticComposition
 noncomputable def farhiF (x : ℝ) : ℝ := -2 * Real.log (1 - x) / (2 - x)
 
 /-- Definitional unfolding of `farhiF`. -/
-theorem farhiF_def (x : ℝ) : farhiF x = -2 * Real.log (1 - x) / (2 - x) := rfl
+theorem farhiF_def (x : ℝ) : farhiF x = -2 * Real.log (1 - x) / (2 - x) := by rw [farhiF]
 
 /-- Auxiliary function $g(x) = \frac{2x}{e^x + 1}$ in the proof of Theorem 2.1. -/
 noncomputable def farhiG (x : ℝ) : ℝ := 2 * x / (Real.exp x + 1)
 
 /-- Definitional unfolding of `farhiG`. -/
-theorem farhiG_def (x : ℝ) : farhiG x = 2 * x / (Real.exp x + 1) := rfl
+theorem farhiG_def (x : ℝ) : farhiG x = 2 * x / (Real.exp x + 1) := by rw [farhiG]
 
 /-- Auxiliary function $h(x) = \log(1 - x)$ in the proof of Theorem 2.1. -/
 noncomputable def farhiH (x : ℝ) : ℝ := Real.log (1 - x)
 
 /-- Definitional unfolding of `farhiH`. -/
-theorem farhiH_def (x : ℝ) : farhiH x = Real.log (1 - x) := rfl
+theorem farhiH_def (x : ℝ) : farhiH x = Real.log (1 - x) := by rw [farhiH]
 
 /-- Vanishing at the origin: $h(0) = \log(1) = 0$. -/
 @[simp, grind =] theorem farhiH_zero : farhiH 0 = 0 := by simp [farhiH_def]
@@ -121,7 +123,7 @@ theorem abs_log_one_sub_lt_pi {x : ℝ} (hx : |x| < 1 - Real.exp (-Real.pi)) :
   · have h := Real.log_lt_log hpos h_high
     rwa [Real.log_exp] at h
 
-/-- Intermediate expansion `\eqref{eq3}` in the proof of Theorem 2.1: for
+/-- Intermediate expansion Eq. (2.4) (`main.tex:191-193`) in the proof of Theorem 2.1: for
 $\lvert x \rvert < 1 - e^{-\pi}$,
 $f(x) = -\sum_{k=0}^\infty G_k \frac{\log^k(1 - x)}{k!}$. -/
 theorem hasSum_farhiF_eq_neg_genocchi_log_one_sub {x : ℝ}
@@ -420,7 +422,7 @@ theorem aSeq_is_integer (n : ℕ) : ∃ z : ℤ, aSeq n = (z : ℚ) :=
 def aInt (n : ℕ) : ℤ := (aSeq n).num
 
 /-- Definitional unfolding of `aInt`. -/
-theorem aInt_def (n : ℕ) : aInt n = (aSeq n).num := rfl
+theorem aInt_def (n : ℕ) : aInt n = (aSeq n).num := by rw [aInt]
 
 /-- The denominator of every rational term `aSeq n` equals $1$. -/
 @[simp, grind =] theorem aSeq_den_eq_one (n : ℕ) : (aSeq n).den = 1 := by

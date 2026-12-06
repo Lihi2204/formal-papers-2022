@@ -35,7 +35,7 @@ Alexandru Constantinescu, *The first Cotangent Cohomology Module for Matroids*
   `IsMatroidComplex.complexRank_eq_one_add_sSup`: **Proposition 5.3** (i)–(iii).
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial
 
@@ -99,8 +99,7 @@ theorem IsMatroidComplex.isComplexLoop_or_isComplexColoop_tfae [Finite ι] [Deci
     · obtain ⟨hb01, haM⟩ := hcond
       rw [(isMatroidComplex_iff_forall_finrank_gradedFirstCotangent K hM_empty).mp hM
         a b hdisj hb01]
-      by_cases hred : a.support ∉ M ∨ b = 0 ∨
-          nDelRed b.support (complexLink M a.support) ≠ ∅
+      by_cases hred : a.support ∉ M ∨ b = 0 ∨ nDelRed b.support M ≠ ∅
       · exact ite_eq_left hred
       · rw [ite_eq_right hred]
         have hv_not_a : v ∉ a.support := Finset.disjoint_right.mp hdisj hv_supp

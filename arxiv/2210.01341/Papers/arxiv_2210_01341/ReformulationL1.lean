@@ -81,8 +81,7 @@ Optimization* (`arXiv:2210.01341v1`):
 ## Source correspondence
 
 - `tex/Approach.tex` (lines 644–646) and
-  `tex/Appendix_qp.tex` (`\label{sec: appendix_l1_qp}`, lines 1–18
-  and 44):
+  `tex/Appendix_qp.tex` (Appendix I, lines 1–18 and 44):
   `Papers.arxiv_2210_01341.IsUnboundedDRCCPQPL1Feasible`,
   `Papers.arxiv_2210_01341.isUnboundedDRCCPQPL1Feasible_iff_linear`,
   `Papers.arxiv_2210_01341.IsUnboundedDRCCPQPL1Optimal`,
@@ -91,7 +90,7 @@ Optimization* (`arXiv:2210.01341v1`):
   `Papers.arxiv_2210_01341.isUnboundedDRCCPQPL1Optimal_imp_optimal`,
   `Papers.arxiv_2210_01341.isGeneralControlSynthesisOptimal_univ_l1_iff_exists_qpOptimal`.
 - `tex/Approach.tex` (lines 644–646) and
-  `tex/Appendix_qp.tex` (`\label{sec: appendix_l1_qp}`, lines 25–44):
+  `tex/Appendix_qp.tex` (Appendix I, lines 25–44):
   `Papers.arxiv_2210_01341.IsBoundedDRCCPQPL1Feasible`,
   `Papers.arxiv_2210_01341.isBoundedDRCCPQPL1Feasible_iff_linear`,
   `Papers.arxiv_2210_01341.IsBoundedDRCCPQPL1Optimal`,
@@ -114,31 +113,32 @@ Optimization* (`arXiv:2210.01341v1`):
 ## Formalization Notes
 
 - **Per-constraint vs. shared dual multipliers in `Appendix_qp.tex`
-  (`\label{eq: CBF_Affine_Reformulation_l1}`, lines 30–38)**:
-  In `\label{eq: CBF_Affine_Reformulation_l1}`, the dual variables $\beta \in \mathbb{R}_{\ge 0}$
+  (Eq. (31), lines 30–38)**:
+  In Eq. (31), the dual variables $\beta \in \mathbb{R}_{\ge 0}$
   and $\eta_i \in \mathbb{R}^q$ appear without a constraint subscript $l \in [M]$, whereas $t_l$ and
   $s_l(i)$ are indexed by $l$. Dualizing each worst-case CVaR constraint $l \in [M]$ separately
   yields per-constraint multipliers $\beta_l$ and $\eta_{l,i}$
   (`Papers.arxiv_2210_01341.IsBoundedDRCCPQPL1Feasible`), which gives an exact QP reformulation
-  of `\label{eq: general_control_synthesis}` under the $L_1$ metric for all $M$
+  of Eq. (19) (`tex/Approach.tex:44–49`) under the $L_1$ metric for all $M$
   (`Papers.arxiv_2210_01341.isGeneralControlSynthesisFeasible_polyhedron_l1_iff_exists_qp`) and
-  reduces algebraically at $C = 0, d = 0$ (for $k \ge 1$) directly to `\label{eq: CBF_Convex_l1}`
+  reduces algebraically at $C = 0, d = 0$ (for $k \ge 1$) directly to Eq. (30)
+  (`tex/Appendix_qp.tex:10–16`)
   (`Papers.arxiv_2210_01341.exists_isBoundedDRCCPQPL1Feasible_zero_iff`,
   `Papers.arxiv_2210_01341.exists_isBoundedDRCCPQPL1Optimal_zero_iff`). For $M = 1$, the shared
   and per-constraint formulations coincide
   (`Papers.arxiv_2210_01341.exists_isSharedBoundedDRCCPQPL1Feasible_fin_one_iff`). For $M = 2$,
   sharing $(\beta, \eta_i)$ across constraints with opposite perturbation sensitivities is strictly
   more restrictive and can be infeasible on the compact $L_1$ box $\Xi = [-1, 1]^2$ in
-  $\mathbb{R}^2$ even when `\label{eq: general_control_synthesis}` admits an optimal control
+  $\mathbb{R}^2$ even when Eq. (19) admits an optimal control
   (`Papers.arxiv_2210_01341.not_equiv_sharedBoundedDRCCPQPL1_fin_two`,
   `Papers.arxiv_2210_01341.not_equiv_sharedBoundedDRCCPQPL1_zero_fin_two`). In addition, at
   $C = 0, d = 0$, the polyhedron $\Xi = \mathbb{R}^k$ is non-compact whenever $k \ge 1$, so the
   zero-matrix reduction holds algebraically at the level of the QP constraints
   (`Papers.arxiv_2210_01341.exists_isBoundedDRCCPQPL1Feasible_zero_iff`) outside the compactness
-  hypothesis of `\label{proposition: affine_l1_qp}`.
+  hypothesis of Proposition I.2 (`tex/Appendix_qp.tex:25–39`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01341
 
@@ -189,6 +189,7 @@ variable {m k N M : ℕ} (U : Set (EuclideanSpace ℝ (Fin (m + 1))))
 /-- Feasibility predicate for the quadratic program (QP) reformulation of distributionally robust
 control synthesis under the $L_1$ uncertainty metric over unbounded support $\Xi = \mathbb{R}^k$ in
 `PiLp 1 (fun _ : Fin k ↦ ℝ)`. -/
+@[expose]
 def IsUnboundedDRCCPQPL1Feasible : Prop :=
   uBar ∈ U ∧ (∀ (l : Fin M) (j : Fin k),
     r * |((RMat l)ᵀ *ᵥ WithLp.ofLp uBar) j| ≤ t l * ε - (N : ℝ)⁻¹ * ∑ i : Fin N, s l i) ∧
@@ -207,6 +208,7 @@ theorem isUnboundedDRCCPQPL1Feasible_def :
 /-- Global optimality predicate for the $L_1$ unbounded-support DRCCP quadratic program, minimizing
 `Papers.arxiv_2210_01341.generalControlSynthesisObj kBar uBar` across all feasible
 `(uBar', t', s')`. -/
+@[expose]
 def IsUnboundedDRCCPQPL1Optimal : Prop :=
   IsUnboundedDRCCPQPL1Feasible U ξ r ε qVec RMat offset uBar t s ∧
     ∀ uBar' t' s', IsUnboundedDRCCPQPL1Feasible U ξ r ε qVec RMat offset uBar' t' s' →
@@ -397,6 +399,7 @@ variable {m k q N M : ℕ} (U : Set (EuclideanSpace ℝ (Fin (m + 1))))
 /-- Feasibility predicate for the quadratic program (QP) reformulation of distributionally robust
 control synthesis under the $L_1$ metric over `{ζ : PiLp 1 (fun _ : Fin k ↦ ℝ) | C *ᵥ ζ.ofLp ≤ d}`
 with per-constraint dual multipliers `β : Fin M → ℝ` and `η : Fin M → Fin N → Fin q → ℝ`. -/
+@[expose]
 def IsBoundedDRCCPQPL1Feasible (β : Fin M → ℝ) (η : Fin M → Fin N → Fin q → ℝ) : Prop :=
   uBar ∈ U ∧ (∀ l : Fin M, 0 ≤ β l) ∧
     (∀ l : Fin M, β l * r + (N : ℝ)⁻¹ * (∑ i : Fin N, s l i) - t l * ε ≤ 0) ∧
@@ -422,6 +425,7 @@ theorem isBoundedDRCCPQPL1Feasible_def (β : Fin M → ℝ) (η : Fin M → Fin 
 /-- Global optimality predicate for the per-constraint compact-polyhedron $L_1$ DRCCP QP,
 minimizing `Papers.arxiv_2210_01341.generalControlSynthesisObj kBar uBar` across feasible
 tuples. -/
+@[expose]
 def IsBoundedDRCCPQPL1Optimal (β : Fin M → ℝ) (η : Fin M → Fin N → Fin q → ℝ) : Prop :=
   IsBoundedDRCCPQPL1Feasible U C d ξ r ε qVec RMat offset uBar t s β η ∧
     ∀ uBar' t' s' β' η',
@@ -437,6 +441,7 @@ theorem isBoundedDRCCPQPL1Optimal_def (β : Fin M → ℝ) (η : Fin M → Fin N
 
 /-- Feasibility predicate for the shared-multiplier compact-polyhedron $L_1$ DRCCP QP, sharing a
 single `β : ℝ` and `η : Fin N → Fin q → ℝ` across all constraints `l : Fin M`. -/
+@[expose]
 def IsSharedBoundedDRCCPQPL1Feasible (β : ℝ) (η : Fin N → Fin q → ℝ) : Prop :=
   uBar ∈ U ∧ 0 ≤ β ∧
     (∀ l : Fin M, β * r + (N : ℝ)⁻¹ * (∑ i : Fin N, s l i) - t l * ε ≤ 0) ∧
@@ -458,6 +463,7 @@ theorem isSharedBoundedDRCCPQPL1Feasible_def (β : ℝ) (η : Fin N → Fin q �
           (∀ j : Fin k, |((RMat l)ᵀ *ᵥ WithLp.ofLp uBar - Cᵀ *ᵥ η i) j| ≤ β) ∧ 0 ≤ η i) := Iff.rfl
 
 /-- Global optimality predicate for the shared-multiplier compact-polyhedron $L_1$ DRCCP QP. -/
+@[expose]
 def IsSharedBoundedDRCCPQPL1Optimal (β : ℝ) (η : Fin N → Fin q → ℝ) : Prop :=
   IsSharedBoundedDRCCPQPL1Feasible U C d ξ r ε qVec RMat offset uBar t s β η ∧
     ∀ uBar' t' s' β' η',

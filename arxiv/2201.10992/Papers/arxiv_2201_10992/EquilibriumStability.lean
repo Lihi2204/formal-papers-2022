@@ -23,12 +23,12 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalizes Sections 4.1, 4.3, and 4.4 of Bielawski, Chotibut, Falniowski, Misiurewicz, and
 Piliouras (`arXiv:2201.10992v1`) under standard Lean axioms (`sigma-jet-arxiv.tex`):
-, , Remark L670,  (statement discrepancy at
-$\sigma = 0$ and sharp $\sigma > 0$ repair), , ,
-, and .
+Remark 4.3, Proposition 4.5, Remark 4.6, Lemma 4.4 (statement discrepancy at
+$\sigma = 0$ and sharp $\sigma > 0$ repair), Theorem 4.7, Proposition 4.10, Proposition 4.11,
+and Proposition 4.12.
 
 ## Formalization Notes
-- Lemma  (`sigma-jet-arxiv.tex:615-618`): omits $\sigma > 0$
+- Lemma 4.4 (`sigma-jet-arxiv.tex:615-639`): omits $\sigma > 0$
   ($\overline{x} = b$ constant at $\sigma = 0$) and writes $(1 - 2x)$ for $(1 - 2\overline{x})$.
 -/
 
@@ -41,6 +41,7 @@ open Dynamics Filter Function Set Topology
 section PerturbedEquilibriumAndLocalization
 
 /-- Interior perturbed equilibrium $\overline{x} = h^{-1}(\overline{y}) \in (0, 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaEquilibrium (a b σ : ℝ) : ℝ := ewaFromReal a (ewaConjugateFixedPt a b σ)
 /-- Definitional unfolding of `ewaEquilibrium`. -/
 theorem ewaEquilibrium_def :
@@ -65,19 +66,55 @@ theorem ewaMap_ewaEquilibrium {a b σ : ℝ} (ha : 0 < a) (hb : b ∈ Ioo 0 1) (
 
 /-- Uniqueness characterization of the interior perturbed equilibrium. -/
 theorem isEwaPerturbedEquilibrium_iff_eq_ewaEquilibrium {a b σ x : ℝ}
-    (ha : 0 < a) (hb : b ∈ Ioo 0 1) (hσ : 0 ≤ σ) :
+    (ha : 0 < a) (hb : b ∈ Ioo 0 1) (hσ : 0 ≤ σ) (hx : x ∈ Ioo 0 1) :
     IsEwaPerturbedEquilibrium a b σ x ↔ x = ewaEquilibrium a b σ := by
-  rw [isEwaPerturbedEquilibrium_iff]; refine ⟨fun ⟨hx, hfix⟩ ↦ ?_, fun h ↦ h ▸
-    ⟨ewaEquilibrium_mem_Ioo a b σ, ewaMap_ewaEquilibrium ha hb hσ⟩⟩
+  rw [isEwaPerturbedEquilibrium_iff]; refine ⟨fun ⟨_, hfix⟩ ↦ ?_, fun h ↦ h ▸
+    ⟨Ioo_subset_Icc_self (ewaEquilibrium_mem_Ioo a b σ), ewaMap_ewaEquilibrium ha hb hσ⟩⟩
   have hF := ((isFixedPt_ewaMap_iff_ewaConjugateMap ha.ne' hx).mp hfix).eq
   rw [← ewaFromReal_ewaToReal ha.ne' hx, (ewaConjugateMap_eq_self_iff ha hb hσ).mp hF,
     ewaEquilibrium_apply]
 
+/-- For $\sigma \in [0, 1)$, $a > 0$, and $b \in (0, 1)$, the perturbed equilibria in $[0, 1]$
+are $0$, $1$, and $\overline{x}$ (Section 4.1, `sigma-jet-arxiv.tex:516`). -/
+theorem isEwaPerturbedEquilibrium_iff_of_sigma_lt_one {a b σ x : ℝ}
+    (ha : 0 < a) (hb : b ∈ Ioo 0 1) (hσ0 : 0 ≤ σ) (hσ1 : σ < 1) :
+    IsEwaPerturbedEquilibrium a b σ x ↔ x = 0 ∨ x = 1 ∨ x = ewaEquilibrium a b σ := by
+  rw [isEwaPerturbedEquilibrium_iff]
+  constructor
+  · rintro ⟨hx, hfix⟩
+    rcases eq_or_lt_of_le hx.1 with rfl | hx0
+    · exact Or.inl rfl
+    · rcases eq_or_lt_of_le hx.2 with rfl | hx1
+      · exact Or.inr (Or.inl rfl)
+      · exact Or.inr (Or.inr
+          ((isEwaPerturbedEquilibrium_iff_eq_ewaEquilibrium ha hb hσ0 ⟨hx0, hx1⟩).mp
+            (isEwaPerturbedEquilibrium_iff.mpr ⟨hx, hfix⟩)))
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨⟨le_rfl, zero_le_one⟩, ewaMap_zero hσ1⟩
+    · exact ⟨⟨zero_le_one, le_rfl⟩, ewaMap_one hσ1⟩
+    · exact ⟨Ioo_subset_Icc_self (ewaEquilibrium_mem_Ioo a b σ),
+        ewaMap_ewaEquilibrium ha hb hσ0⟩
+
+/-- For $\sigma = 1$, $a > 0$, and $b \in (0, 1)$, $\overline{x} \in (0, 1)$ is the unique
+perturbed equilibrium in $[0, 1]$ (Section 4.1, `sigma-jet-arxiv.tex:506`). -/
+theorem isEwaPerturbedEquilibrium_sigma_one_iff {a b x : ℝ}
+    (ha : 0 < a) (hb : b ∈ Ioo 0 1) :
+    IsEwaPerturbedEquilibrium a b 1 x ↔ x = ewaEquilibrium a b 1 := by
+  rw [isEwaPerturbedEquilibrium_iff]
+  constructor
+  · rintro ⟨_, hfix⟩
+    have hxIoo : x ∈ Ioo 0 1 := hfix ▸ ewaMap_sigma_one_mem_Ioo a b x
+    exact (isEwaPerturbedEquilibrium_iff_eq_ewaEquilibrium ha hb zero_le_one hxIoo).mp
+      (isEwaPerturbedEquilibrium_iff.mpr ⟨Ioo_subset_Icc_self hxIoo, hfix⟩)
+  · rintro rfl
+    exact ⟨Ioo_subset_Icc_self (ewaEquilibrium_mem_Ioo a b 1),
+      ewaMap_ewaEquilibrium ha hb zero_le_one⟩
+
 /-- At $\sigma = 0$, `ewaEquilibrium a b 0` coincides with the Nash equilibrium $b$. -/
 theorem ewaEquilibrium_sigma_zero {a b : ℝ} (ha : 0 < a) (hb : b ∈ Ioo 0 1) :
     ewaEquilibrium a b 0 = b :=
-  ((isEwaPerturbedEquilibrium_iff_eq_ewaEquilibrium ha hb le_rfl).mp
-    ((isEwaPerturbedEquilibrium_sigma_zero_iff ha hb).mpr rfl)).symm
+  ((isEwaPerturbedEquilibrium_iff_eq_ewaEquilibrium ha hb le_rfl hb).mp
+    ((isEwaPerturbedEquilibrium_sigma_zero_iff ha hb hb).mpr rfl)).symm
 
 /-- At $b = 1 / 2$, `ewaEquilibrium a (1 / 2) σ = 1 / 2`. -/
 theorem ewaEquilibrium_half {a σ : ℝ} (ha : 0 < a) (hσ : 0 ≤ σ) :
@@ -90,11 +127,12 @@ theorem ewaEquilibrium_one_sub {a b σ : ℝ} (ha : 0 < a) (hb : b ∈ Ioo 0 1) 
   rw [ewaEquilibrium_apply, ewaEquilibrium_apply, ewaConjugateFixedPt_one_sub ha hb hσ,
     ewaFromReal_apply, ewaFromReal_apply, mul_neg, Real.exp_neg]; field_simp; ring
 
-/-- Remark: `ewaEquilibrium a b σ` is a perturbed equilibrium. -/
+/-- Remark 4.3 (`sigma-jet-arxiv.tex:602-604`): `ewaEquilibrium a b σ` is a perturbed
+equilibrium. -/
 theorem isEwaPerturbedEquilibrium_ewaEquilibrium {a b σ : ℝ}
     (ha : 0 < a) (hb : b ∈ Ioo 0 1) (hσ : 0 ≤ σ) :
     IsEwaPerturbedEquilibrium a b σ (ewaEquilibrium a b σ) :=
-  (isEwaPerturbedEquilibrium_iff_eq_ewaEquilibrium ha hb hσ).mpr rfl
+  (isEwaPerturbedEquilibrium_iff_eq_ewaEquilibrium ha hb hσ (ewaEquilibrium_mem_Ioo a b σ)).mpr rfl
 
 /-- Unique Nash equilibrium at $\sigma = 0$ for $b = \beta / (\alpha + \beta)$. -/
 theorem isEwaNashEquilibrium_ewaEquilibrium_sigma_zero {N α β a : ℝ}
@@ -109,7 +147,8 @@ private lemma ewaEquilibrium_eq_add_log {a b σ : ℝ} (ha : 0 < a) (hb : b ∈ 
   (isEwaPerturbedEquilibrium_iff_eq_add_log ha (ewaEquilibrium_mem_Ioo a b σ)).mp
     (ewaMap_ewaEquilibrium ha hb hσ)
 
-/-- : $b \in (0, 1/2)$, $\sigma > 0 \implies \overline{x} \in (b, 1/2)$. -/
+/-- Proposition 4.5 (`sigma-jet-arxiv.tex:642-645`): $b \in (0, 1/2)$, $\sigma > 0 \implies
+\overline{x} \in (b, 1/2)$. -/
 theorem ewaEquilibrium_mem_Ioo_of_lt_half {a b σ : ℝ}
     (ha : 0 < a) (hb : b ∈ Ioo 0 (1 / 2)) (hσ : 0 < σ) :
     ewaEquilibrium a b σ ∈ Ioo b (1 / 2) := by
@@ -121,7 +160,8 @@ theorem ewaEquilibrium_mem_Ioo_of_lt_half {a b σ : ℝ}
   have hq : 1 < (1 - x) / x := (one_lt_div hx.1).mpr (by linarith)
   exact ⟨by linarith [mul_pos (div_pos hσ ha) (Real.log_pos hq)], hx_lt⟩
 
-/-- : $b \in (1/2, 1)$, $\sigma > 0 \implies \overline{x} \in (1/2, b)$. -/
+/-- Proposition 4.5 (`sigma-jet-arxiv.tex:642-645`): $b \in (1/2, 1)$, $\sigma > 0 \implies
+\overline{x} \in (1/2, b)$. -/
 theorem ewaEquilibrium_mem_Ioo_of_half_lt {a b σ : ℝ}
     (ha : 0 < a) (hb : b ∈ Ioo (1 / 2) 1) (hσ : 0 < σ) :
     ewaEquilibrium a b σ ∈ Ioo (1 / 2) b := by
@@ -156,7 +196,8 @@ private lemma strictAntiOn_eqParam {b σ : ℝ} (hb : b ∈ Ioo 0 (1 / 2)) (hσ 
     (div_lt_div_of_pos_left (mul_pos hσ (hlogy.trans hlog)) (sub_pos.mpr hx.1)
       (sub_lt_sub_right hxy b))
 
-/-- Strict antitonicity in $a$ (Proposition `qreolx`) for $b \in (0, 1 / 2)$, $\sigma > 0$. -/
+/-- Strict antitonicity in $a$ (Proposition 4.5, `sigma-jet-arxiv.tex:642-645`) for
+$b \in (0, 1 / 2)$, $\sigma > 0$. -/
 theorem strictAntiOn_ewaEquilibrium_Ioi_of_lt_half {b σ : ℝ}
     (hb : b ∈ Ioo 0 (1 / 2)) (hσ : 0 < σ) :
     StrictAntiOn (fun a ↦ ewaEquilibrium a b σ) (Ioi 0) := fun a₁ ha₁ a₂ ha₂ ha12 ↦ by
@@ -165,7 +206,8 @@ theorem strictAntiOn_ewaEquilibrium_Ioi_of_lt_half {b σ : ℝ}
     ha₁ hb hσ) (ewaEquilibrium_mem_Ioo_of_lt_half ha₂ hb hσ) hle
   rw [eqParam_ewaEquilibrium ha₁ hb hσ, eqParam_ewaEquilibrium ha₂ hb hσ] at hanti; linarith
 
-/-- Strict monotonicity in $a$ (Proposition `qreolx`) for $b \in (1 / 2, 1)$, $\sigma > 0$. -/
+/-- Strict monotonicity in $a$ (Proposition 4.5, `sigma-jet-arxiv.tex:642-645`) for
+$b \in (1 / 2, 1)$, $\sigma > 0$. -/
 theorem strictMonoOn_ewaEquilibrium_Ioi_of_half_lt {b σ : ℝ}
     (hb : b ∈ Ioo (1 / 2) 1) (hσ : 0 < σ) :
     StrictMonoOn (fun a ↦ ewaEquilibrium a b σ) (Ioi 0) := fun a₁ ha₁ a₂ ha₂ ha12 ↦ by
@@ -173,7 +215,8 @@ theorem strictMonoOn_ewaEquilibrium_Ioi_of_half_lt {b σ : ℝ}
   linarith [strictAntiOn_ewaEquilibrium_Ioi_of_lt_half ⟨sub_pos.mpr hb.2, by linarith [hb.1]⟩ hσ
     ha₁ ha₂ ha12, ewaEquilibrium_one_sub ha₁ hb01 hσ.le, ewaEquilibrium_one_sub ha₂ hb01 hσ.le]
 
-/-- Limit as $a \to 0^+$ (Proposition `qreolx`): $\lim_{a \to 0^+} \overline{x} = 1 / 2$. -/
+/-- Limit as $a \to 0^+$ (Proposition 4.5, `sigma-jet-arxiv.tex:642-645`):
+$\lim_{a \to 0^+} \overline{x} = 1 / 2$. -/
 theorem tendsto_ewaEquilibrium_nhdsGT_zero {b σ : ℝ} (hb : b ∈ Ioo 0 1) (hσ : 0 < σ) :
     Tendsto (fun a ↦ ewaEquilibrium a b σ) (𝓝[>] 0) (nhds (1 / 2)) := by
   have harg : Tendsto (fun a ↦ a * (ewaEquilibrium a b σ - b) / σ) (𝓝[>] 0) (nhds 0) := by
@@ -219,7 +262,8 @@ private lemma abs_ewaEquilibrium_sub_b_le {a b σ : ℝ}
     rwa [ewaEquilibrium_one_sub ha hb hσ, sub_sub_cancel, sub_sub_cancel, ← inv_div (1 - _),
       Real.log_inv, abs_neg, ← inv_div (1 - b), Real.log_inv, abs_neg] at h'
 
-/-- Limit as $a \to \infty$ (Proposition `qreolx`): $\lim_{a \to \infty} \overline{x} = b$. -/
+/-- Limit as $a \to \infty$ (Proposition 4.5, `sigma-jet-arxiv.tex:642-645`):
+$\lim_{a \to \infty} \overline{x} = b$. -/
 theorem tendsto_ewaEquilibrium_atTop {b σ : ℝ} (hb : b ∈ Ioo 0 1) (hσ : 0 < σ) :
     Tendsto (fun a ↦ ewaEquilibrium a b σ) atTop (nhds b) :=
   tendsto_iff_norm_sub_tendsto_zero.mpr <| squeeze_zero'
@@ -228,7 +272,8 @@ theorem tendsto_ewaEquilibrium_atTop {b σ : ℝ} (hb : b ∈ Ioo 0 1) (hσ : 0 
     (by simpa [div_eq_mul_inv] using
       (tendsto_inv_atTop_zero.const_mul σ).mul_const |Real.log ((1 - b) / b)|)
 
-/-- Continuity at $\sigma = 0$ (Remark, L670--672): $\lim_{\sigma \to 0^+} \overline{x} = b$. -/
+/-- Continuity at $\sigma = 0$ (Remark 4.6, `sigma-jet-arxiv.tex:670-672`):
+$\lim_{\sigma \to 0^+} \overline{x} = b$. -/
 theorem tendsto_ewaEquilibrium_sigma_nhdsGE_zero {a b : ℝ} (ha : 0 < a) (hb : b ∈ Ioo 0 1) :
     Tendsto (fun σ ↦ ewaEquilibrium a b σ) (𝓝[≥] 0) (nhds b) :=
   tendsto_iff_norm_sub_tendsto_zero.mpr <| squeeze_zero'
@@ -247,7 +292,7 @@ theorem deriv_ewaEquilibrium_sigma_zero {a b : ℝ} (ha : 0 < a) (hb : b ∈ Ioo
   rw [Filter.EventuallyEq.deriv_eq (eventually_of_mem (isOpen_Ioi.mem_nhds ha) fun t ht ↦
     ewaEquilibrium_sigma_zero ht hb), deriv_const]
 
-/-- Statement-discrepancy counterexample (, `sigma-jet-arxiv.tex:615-618`):
+/-- Statement-discrepancy counterexample (Lemma 4.4, `sigma-jet-arxiv.tex:615-639`):
 without $\sigma > 0$, literal monotonicity fails at $\sigma = 0$ for every
 $b \in (0, 1) \setminus \{1/2\}$. -/
 theorem ewaEquilibrium_monotonic_counterexample :
@@ -257,6 +302,14 @@ theorem ewaEquilibrium_monotonic_counterexample :
     rw [deriv_ewaEquilibrium_sigma_zero zero_lt_one ⟨by norm_num, by norm_num⟩]; norm_num⟩,
    ⟨1, 3 / 4, zero_lt_one, ⟨by norm_num, by norm_num⟩, by
     rw [deriv_ewaEquilibrium_sigma_zero zero_lt_one ⟨by norm_num, by norm_num⟩]; norm_num⟩⟩
+
+/-- At $\sigma = 0$, the product inequality of Lemma 4.4 (`sigma-jet-arxiv.tex:617`) also fails
+for every $a > 0$, $b \in (0, 1)$, and $x \in \mathbb{R}$. -/
+theorem not_one_sub_two_mul_deriv_lt_zero_sigma_zero {a b x : ℝ} (ha : 0 < a)
+    (hb : b ∈ Ioo 0 1) :
+    ¬ (1 - 2 * x) * deriv (fun t ↦ ewaEquilibrium t b 0) a < 0 := by
+  rw [deriv_ewaEquilibrium_sigma_zero ha hb, mul_zero]
+  exact lt_irrefl 0
 
 private lemma continuousAt_ewaEquilibrium_of_lt_half {a b σ : ℝ}
     (ha : 0 < a) (hb : b ∈ Ioo 0 (1 / 2)) (hσ : 0 < σ) :
@@ -307,7 +360,8 @@ private lemma hasDerivAt_ewaEquilibrium_of_lt_half {a b σ : ℝ}
       (isOpen_Ioi.mem_nhds ha) fun t ht ↦ eqParam_ewaEquilibrium ht hb hσ)).congr_deriv ?_
   have := sub_ne_zero.mpr hx₀.1.ne'; field_simp; ring
 
-/-- Sharp repair (, `\eqref{e11}`): for $\sigma, a > 0$, $b \in (0, 1)$,
+/-- Sharp repair (Lemma 4.4, Eq. (15), `sigma-jet-arxiv.tex:615-639`): for $\sigma, a > 0$,
+$b \in (0, 1)$,
 $\partial_a \overline{x} = (b - \overline{x})/(a + \sigma/(\overline{x}(1-\overline{x})))$. -/
 theorem hasDerivAt_ewaEquilibrium {a b σ : ℝ} (ha : 0 < a) (hb : b ∈ Ioo 0 1) (hσ : 0 < σ) :
     HasDerivAt (fun t ↦ ewaEquilibrium t b σ) ((b - ewaEquilibrium a b σ) /
@@ -323,7 +377,8 @@ theorem hasDerivAt_ewaEquilibrium {a b σ : ℝ} (ha : 0 < a) (hb : b ∈ Ioo 0 
       dsimp only [Pi.sub_apply]; rw [ewaEquilibrium_one_sub ht hb hσ.le]; ring)).congr_deriv ?_
     rw [ewaEquilibrium_one_sub ha hb hσ.le]; ring
 
-/-- Derivative formula `\eqref{e11}` for `ewaEquilibrium` in $a > 0$ ($\sigma > 0$). -/
+/-- Derivative formula Eq. (15) (`sigma-jet-arxiv.tex:634`) for `ewaEquilibrium` in $a > 0$
+($\sigma > 0$). -/
 theorem deriv_ewaEquilibrium_eq {a b σ : ℝ} (ha : 0 < a) (hb : b ∈ Ioo 0 1) (hσ : 0 < σ) :
     deriv (fun t ↦ ewaEquilibrium t b σ) a = (b - ewaEquilibrium a b σ) /
       (a + σ / (ewaEquilibrium a b σ * (1 - ewaEquilibrium a b σ))) :=
@@ -370,14 +425,16 @@ private lemma tendsto_iterate_ewaMap_Ioo_of_isAttracting_Icc {a b σ : ℝ}
     ((ewaToReal_ewaEquilibrium ha.ne').symm ▸
       tendsto_iterate_ewaConjugateMap_of_isAttracting ha hb hσ0 hσ1 hconj.2.2)
 
-/-- Theorem (, $\sigma \in [0, 1)$): attraction on $[0, 1]$ is global on $(0, 1)$. -/
+/-- Theorem 4.7 (`sigma-jet-arxiv.tex:677-679`, $\sigma \in [0, 1)$): attraction on $[0, 1]$ is
+global on $(0, 1)$. -/
 theorem tendsto_iterate_ewaMap_Ioo_of_isAttracting {a b σ : ℝ}
     (ha : 0 < a) (hb : b ∈ Ioo 0 1) (hσ : σ ∈ Ico 0 1)
     (hattr : IsAttractingFixedPtOn (ewaMap a b σ) (Icc 0 1) (ewaEquilibrium a b σ)) :
     ∀ x ∈ Ioo 0 1, Tendsto (fun n ↦ (ewaMap a b σ)^[n] x) atTop (nhds (ewaEquilibrium a b σ)) :=
   tendsto_iterate_ewaMap_Ioo_of_isAttracting_Icc ha hb hσ.1 hσ.2.le hattr
 
-/-- Theorem (, $\sigma = 1$): attraction on $[0, 1]$ is global on $[0, 1]$. -/
+/-- Theorem 4.7 (`sigma-jet-arxiv.tex:677-679`, $\sigma = 1$): attraction on $[0, 1]$ is global
+on $[0, 1]$. -/
 theorem tendsto_iterate_ewaMap_Icc_of_isAttracting_sigma_one {a b : ℝ}
     (ha : 0 < a) (hb : b ∈ Ioo 0 1)
     (hattr : IsAttractingFixedPtOn (ewaMap a b 1) (Icc 0 1) (ewaEquilibrium a b 1)) :
@@ -402,7 +459,7 @@ private lemma ewaMap_one_sub_of_mem_Ioo {a b σ x : ℝ} (hx : x ∈ Ioo 0 1) :
     show a * (1 - x - (1 - b)) = -(a * (x - b)) by ring, Real.exp_neg]
   field_simp; ring
 
-/-- Comparison `\eqref{a}`: for $\sigma_1 < \sigma_2$, $x \in (0, 1)$,
+/-- Comparison Eq. (17) (`sigma-jet-arxiv.tex:779`): for $\sigma_1 < \sigma_2$, $x \in (0, 1)$,
 $f_{a,b,\sigma_1}(x) < f_{a,b,\sigma_2}(x) \iff x < 1 / 2$. -/
 theorem ewaMap_lt_ewaMap_iff_lt_half {a b σ₁ σ₂ x : ℝ} (hσ : σ₁ < σ₂) (hx : x ∈ Ioo 0 1) :
     ewaMap a b σ₁ x < ewaMap a b σ₂ x ↔ x < 1 / 2 := by
@@ -419,7 +476,7 @@ theorem ewaMap_lt_ewaMap_iff_lt_half {a b σ₁ σ₂ x : ℝ} (hσ : σ₁ < σ
        rw [h, Real.one_rpow]; exact iff_of_true (Real.one_lt_rpow h (sub_pos.mpr hσ)) h]
   rw [hu_iff, one_lt_div hx0]; exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
-/-- Comparison `\eqref{a}`: for $\sigma_1 < \sigma_2$, $x \in (0, 1)$,
+/-- Comparison Eq. (17) (`sigma-jet-arxiv.tex:779`): for $\sigma_1 < \sigma_2$, $x \in (0, 1)$,
 $f_{a,b,\sigma_2}(x) < f_{a,b,\sigma_1}(x) \iff 1 / 2 < x$. -/
 theorem ewaMap_gt_ewaMap_iff_half_lt {a b σ₁ σ₂ x : ℝ} (hσ : σ₁ < σ₂) (hx : x ∈ Ioo 0 1) :
     ewaMap a b σ₂ x < ewaMap a b σ₁ x ↔ 1 / 2 < x := by
@@ -464,7 +521,7 @@ private lemma deriv_ewaMap_ewaEquilibrium_strictAnti_sigma {a b σ₁ σ₂ : �
   nlinarith
 
 /-- Strict antitonicity of $a \mapsto f'_{a,b,\sigma}(\overline{x})$ on $(0, \infty)$
-($b \in (0, 1)$, $\sigma \in [0, 1]$, Proposition `QREstability`). -/
+($b \in (0, 1)$, $\sigma \in [0, 1]$, Proposition 4.10, `sigma-jet-arxiv.tex:747-750`). -/
 theorem deriv_ewaMap_ewaEquilibrium_strictAntiOn {b σ : ℝ}
     (hb : b ∈ Ioo 0 1) (hσ : σ ∈ Icc 0 1) :
     StrictAntiOn (fun a ↦ deriv (ewaMap a b σ) (ewaEquilibrium a b σ)) (Ioi 0) :=
@@ -527,6 +584,7 @@ private lemma exists_ewaStabilityThreshold {b σ : ℝ}
   exact ⟨a, zero_lt_one.trans_le hm.1, heq⟩
 
 /-- Critical intensity $a_0(b, \sigma) > 0$ with $f'_{a_0,b,\sigma}(\overline{x}) = -1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewaStabilityThreshold (b σ : ℝ) : ℝ := by
   classical exact (if b ∈ Ioo 0 1 ∧ σ ∈ Icc 0 1 then
     invFun (fun a : ℝ ↦ if 0 < a then deriv (ewaMap a b σ) (ewaEquilibrium a b σ) else 2) (-1)
@@ -621,8 +679,8 @@ theorem strictAntiOn_ewaStabilityThreshold {b : ℝ} (hb : b ∈ Ioo 0 1) :
     (deriv_ewaMap_ewaEquilibrium_threshold hb hσ₂) ▸
       deriv_ewaMap_ewaEquilibrium_strictAnti_sigma ha₂ hb hσ₁.1 hlt]
 
-/-- Proposition: for $b \in (0, 1)$, $\sigma \in [0, 1]$, $a_0 > 0$
-separates attraction from repulsion and decreases strictly in $\sigma$. -/
+/-- Proposition 4.10 (`sigma-jet-arxiv.tex:747-750`): for $b \in (0, 1)$, $\sigma \in [0, 1]$,
+$a_0 > 0$ separates attraction from repulsion and decreases strictly in $\sigma$. -/
 theorem ewaEquilibrium_stability_threshold {b : ℝ} (hb : b ∈ Ioo 0 1) :
     (∀ σ ∈ Icc 0 1, ∀ a, 0 < a → a < ewaStabilityThreshold b σ →
       IsAttractingFixedPtOn (ewaMap a b σ) (Icc 0 1) (ewaEquilibrium a b σ)) ∧
@@ -633,8 +691,9 @@ theorem ewaEquilibrium_stability_threshold {b : ℝ} (hb : b ∈ Ioo 0 1) :
    fun _ hσ _ hgt ↦ isRepellingFixedPtOn_ewaEquilibrium_of_threshold_lt hgt hb hσ,
    strictAntiOn_ewaStabilityThreshold hb⟩
 
-/-- Proposition (, 1): for $\sigma \in (0, 1]$, $\exists a^* > 0$ such that
-$\overline{x}$ is repelling on $[0, 1]$ for all $a > a^*$, $b \in (0, 1)$. -/
+/-- Proposition 4.11 (`sigma-jet-arxiv.tex:806-809`, part 1): for $\sigma \in (0, 1]$,
+$\exists a^* > 0$ such that $\overline{x}$ is repelling on $[0, 1]$ for all $a > a^*$,
+$b \in (0, 1)$. -/
 theorem exists_uniform_repelling_threshold_of_sigma_pos {σ : ℝ} (hσ : σ ∈ Ioc 0 1) :
     ∃ a_star > 0, ∀ a > a_star, ∀ b ∈ Ioo 0 1,
       IsRepellingFixedPtOn (ewaMap a b σ) (Icc 0 1) (ewaEquilibrium a b σ) := by
@@ -676,7 +735,7 @@ theorem exists_uniform_repelling_threshold_of_sigma_pos {σ : ℝ} (hσ : σ ∈
     (ewaMap_ewaEquilibrium ha_pos hb hσ.1.le) (hasDerivAt_ewaMap hx).differentiableAt
     (lt_abs.mpr (Or.inr (by rw [deriv_ewaMap_ewaEquilibrium ha_pos hb hσ.1.le]; linarith)))
 
-/-- Proposition (, 2): at $\sigma = 0$, $\forall a > 0$,
+/-- Proposition 4.11 (`sigma-jet-arxiv.tex:806-809`, part 2): at $\sigma = 0$, $\forall a > 0$,
 $\exists b \in (0, 1)$ with Nash equilibrium $\overline{x} = b$ attracting on $[0, 1]$. -/
 theorem exists_attracting_nash_of_sigma_zero {a : ℝ} (ha : 0 < a) :
     ∃ b ∈ Ioo 0 1, IsAttractingFixedPtOn (ewaMap a b 0) (Icc 0 1) (ewaEquilibrium a b 0) := by
@@ -847,9 +906,9 @@ private lemma ewaMap_sigma_one_dichotomy_conj {a b : ℝ}
   exact ⟨p₁, hp₁_lt_y₀, hper_p₁, hpair_lt, fun y hy ↦ have h := hpair_lt (F y) (hy₀_fix ▸
     hF_anti hy); tendsto_even_odd_shift h.1 h.2⟩
 
-/-- Proposition (, $\sigma = 1$): $\overline{x}$ attracts $[0, 1]$ for
-$a < a_0$; for $a > a_0$ an attracting $2$-cycle attracts outside a countable preimage of
-$\overline{x}$. -/
+/-- Proposition 4.12 (`sigma-jet-arxiv.tex:891-894`, $\sigma = 1$): $\overline{x}$ attracts
+$[0, 1]$ for $a < a_0$; for $a > a_0$ an attracting $2$-cycle attracts outside a countable
+preimage of $\overline{x}$. -/
 theorem ewaMap_sigma_one_dichotomy {b : ℝ} (hb : b ∈ Ioo 0 1) :
     let a₀ := ewaStabilityThreshold b 1
     0 < a₀ ∧

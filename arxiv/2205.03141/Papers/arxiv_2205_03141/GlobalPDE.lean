@@ -25,7 +25,7 @@ import Papers.arxiv_2205_03141.Involution
 Formalization of the remaining remarks of Section 4 of Burdzy and Ostaszewski, *"Freezing in
 space-time: A functional equation linked with a PDE system"* (`arXiv:2205.03141`):
 
-1. **Generator inversion recovery** (Remark 4.2(iv), ): recovering
+1. **Generator inversion recovery** (Remark 4.2(iv), Eq. (4.7)): recovering
    $g(x) = x - T(x)$ as $G^{-1}(x)$ and $T(x) = x - G^{-1}(x)$ on $[-a, a]$ from the generator
    $G = \mathrm{invFunOn}(u \mapsto u - T(u), [-a, a])$ on $[-a - T(a), a - T(a)]$.
 2. **Full-line freezing PDE problem** (Remark 4.2(vi)): a disproof showing that the published
@@ -70,7 +70,7 @@ space-time: A functional equation linked with a PDE system"* (`arXiv:2205.03141`
 ## Source correspondence
 
 - `main.tex`:
-  - Remark 4.2(iv) (, line 467): `invFunOn_invFunOn_id_sub_eq`.
+  - Remark 4.2(iv) (Eq. (4.7), line 467): `invFunOn_invFunOn_id_sub_eq`.
   - Remark 4.2(vi) (line 475): `not_exists_global_freezing_pde_solution_without_nonneg`,
     `global_invFun_id_sub_spec`, `globalFreezingWaveProfile`,
     `globalFreezingStdDev`, `globalFreezingMeanVel`,
@@ -96,7 +96,7 @@ space-time: A functional equation linked with a PDE system"* (`arXiv:2205.03141`
   sharp global existence theorem `exists_global_freezing_pde_solution`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_03141
 
@@ -276,6 +276,7 @@ theorem global_invFun_id_sub_spec {T : ℝ → ℝ}
 
 /-- Global traveling-wave profile $f(z) = \tfrac{1}{2} h(G(z))$ on $\mathbb{R}$, where
 $G = \mathrm{invFun}(u \mapsto u - T(u))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def globalFreezingWaveProfile (h T : ℝ → ℝ) (z : ℝ) : ℝ :=
   (1 / 2 : ℝ) * h (Function.invFun (fun u ↦ u - T u) z)
 
@@ -294,6 +295,7 @@ theorem globalFreezingWaveProfile_apply (h T : ℝ → ℝ) (z : ℝ) :
 
 /-- Canonical global space-time standard deviation $\sigma \colon \mathbb{R} \times \mathbb{R} \to
 \mathbb{R}$ defined by $f(x - t) + f(-x - t)$ for $t < T(x)$ and $0$ for $t \ge T(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def globalFreezingStdDev (h T : ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   if p.2 < T p.1 then
     globalFreezingWaveProfile h T (p.1 - p.2) + globalFreezingWaveProfile h T (-p.1 - p.2)
@@ -322,6 +324,7 @@ theorem globalFreezingStdDev_of_ge {h T : ℝ → ℝ} {p : ℝ × ℝ} (hp : T 
 
 /-- Canonical global space-time mean velocity $\mu \colon \mathbb{R} \times \mathbb{R} \to
 \mathbb{R}$ defined by $f(x - t) - f(-x - t)$ for $t < T(x)$ and $h(x)$ for $t \ge T(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def globalFreezingMeanVel (h T : ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   if p.2 < T p.1 then
     globalFreezingWaveProfile h T (p.1 - p.2) - globalFreezingWaveProfile h T (-p.1 - p.2)

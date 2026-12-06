@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v1),
+André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v5),
 https://arxiv.org/abs/2212.03171. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,7 @@ public import Papers.arxiv_2212_03171.Defs
 import TauCeti.Analysis.Calculus.PeriodicDeriv
 
 /-!
-# One-Dimensional Exponential Differential Operators and Stirling Expansion (`arXiv:2212.03171v1`)
+# One-Dimensional Exponential Differential Operators and Stirling Expansion (`arXiv:2212.03171v5`)
 
 This module proves the foundational properties of the one-dimensional $\lambda$-exponential
 differential operators $D^{\lambda,(j)}$, open line segments on $\mathbb{R}$, the signed Stirling
@@ -22,16 +22,16 @@ $\epsilon(\lambda, r) = \sup_{-r \le z \le r} |e^{\lambda z} - 1|$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.03171v1`):
-  - Definition 1 (`\label{def1}`, lines 39–44): `iterExpDeriv_one_apply`,
+- `main.tex` (`arXiv:2212.03171v5`):
+  - Definition 1 (lines 42–48): `iterExpDeriv_one_apply`,
     `iterExpDeriv_const_zero`, `iterExpDeriv_const_succ`, `iterExpDeriv_eventuallyEq`,
     `contDiffAt_iterExpDeriv`, `contDiffOn_iterExpDeriv`, `contDiff_iterExpDeriv`,
     `contDiffOn_iterExpDeriv_infty`, `contDiff_iterExpDeriv_infty`, `iterExpDeriv_const_mul`,
     `iterExpDeriv_neg`, `iterExpDeriv_add`, `iterExpDeriv_sub`, `periodic_iterExpDeriv`,
     `iterExpDeriv_exp_mul`, `mem_openSegment_iff_Ioo`, `closure_openSegment_real`.
-  - Lemma 1 (lines 119–125): `prod_range_sub_natCast_eq_sum_signedStirlingFirst`,
+  - Lemma 1 (lines 152–169): `prod_range_sub_natCast_eq_sum_signedStirlingFirst`,
     `iterExpDeriv_eq_sum_signedStirlingFirst` and its open-domain / global specializations.
-  - Theorem 1 & Definition 2 setup (lines 50–57, 89–92): `expTaylorTerm_self_of_pos`,
+  - Theorem 1 & Definition 2 setup (lines 51–62, 99–102): `expTaylorTerm_self_of_pos`,
     `expTaylorPoly_self`, `bddAbove_norm_exp_sub_one_image_Icc`,
     `norm_exp_sub_one_le_expModulusSup`, `norm_exp_sub_one_le_expModulusSup_of_abs_le`,
     `expModulusSup_nonneg`, `expModulusSup_mono`, `expModulusSup_le_iff`,

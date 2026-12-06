@@ -44,8 +44,7 @@ Core geometric carriers for parametric curves on `[0, 1]` built on the shared
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2207.11141v2`, ,
-  , , eqs. (2.1)–(2.2),
+* `main.tex` (`arXiv:2207.11141v2`, Section 2.1, eqs. (2.1)–(2.2),
   lines 210–239).
 
 ## Formalization notes
@@ -395,7 +394,7 @@ instance instGroup : Group CurveDiffPlus where
 theorem one_apply (t : unitIntervalSet) : (1 : CurveDiffPlus) t = t.1 := by rfl
 
 @[simp, grind =]
-theorem one_eval (t : unitIntervalSet) : (1 : CurveDiffPlus).eval t = t := Subtype.ext rfl
+theorem one_eval (t : unitIntervalSet) : (1 : CurveDiffPlus).eval t = t := by rfl
 
 @[simp, grind =]
 theorem mul_apply (φ ψ : CurveDiffPlus) (t : unitIntervalSet) :
@@ -423,7 +422,10 @@ theorem eval_inv_eval (φ : CurveDiffPlus) (t : unitIntervalSet) :
 @[simp, grind =]
 theorem toCompactSmoothDiffeomorph_one :
     (1 : CurveDiffPlus).toCompactSmoothDiffeomorph = 1 := by
-  ext t; simp
+  ext t
+  change ((1 : CurveDiffPlus).eval t : ℝ) =
+    ((1 : CompactSmoothDiffeomorph unitIntervalSet) t : ℝ)
+  simp
 
 @[simp, grind =]
 theorem toCompactSmoothDiffeomorph_mul (φ ψ : CurveDiffPlus) :

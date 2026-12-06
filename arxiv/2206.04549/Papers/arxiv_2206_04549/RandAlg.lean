@@ -63,7 +63,7 @@ independent coordinate rounding, plus repetition boosting).
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped NNReal ENNReal
 
@@ -85,32 +85,33 @@ structure RandAlg (α : Type*) where
 namespace RandAlg
 
 /-- Deterministic algorithm returning `x` with zero operations. -/
-noncomputable def pure {α : Type*} (x : α) : RandAlg α where
+@[expose] noncomputable def pure {α : Type*} (x : α) : RandAlg α where
   dist := PMF.pure x
   maxOps := 0
 
-@[simp] lemma pure_dist {α : Type*} (x : α) : (pure x).dist = PMF.pure x := rfl
-@[simp] lemma pure_maxOps {α : Type*} (x : α) : (pure x).maxOps = 0 := rfl
+@[simp] lemma pure_dist {α : Type*} (x : α) : (pure x).dist = PMF.pure x := by rfl
+@[simp] lemma pure_maxOps {α : Type*} (x : α) : (pure x).maxOps = 0 := by rfl
 
 /-- Deterministic post-processing of a randomized algorithm by `f` costing `ops` operations. -/
+@[expose]
 noncomputable def map {α β : Type*} (a : RandAlg α) (f : α → β) (ops : ℕ := 0) : RandAlg β where
   dist := a.dist.map f
   maxOps := a.maxOps + ops
 
 @[simp] lemma map_dist {α β : Type*} (a : RandAlg α) (f : α → β) (ops : ℕ) :
-    (a.map f ops).dist = a.dist.map f := rfl
+    (a.map f ops).dist = a.dist.map f := by rfl
 @[simp] lemma map_maxOps {α β : Type*} (a : RandAlg α) (f : α → β) (ops : ℕ) :
-    (a.map f ops).maxOps = a.maxOps + ops := rfl
+    (a.map f ops).maxOps = a.maxOps + ops := by rfl
 
 /-- Sequential composition of randomized algorithms. -/
-noncomputable def bind {α β : Type*} (a : RandAlg α) (f : α → RandAlg β) : RandAlg β where
+@[expose] noncomputable def bind {α β : Type*} (a : RandAlg α) (f : α → RandAlg β) : RandAlg β where
   dist := a.dist.bind (fun x ↦ (f x).dist)
   maxOps := a.maxOps + sSup ((fun x ↦ (f x).maxOps) '' a.dist.support)
 
 @[simp] lemma bind_dist {α β : Type*} (a : RandAlg α) (f : α → RandAlg β) :
-    (a.bind f).dist = a.dist.bind (fun x ↦ (f x).dist) := rfl
+    (a.bind f).dist = a.dist.bind (fun x ↦ (f x).dist) := by rfl
 @[simp] lemma bind_maxOps {α β : Type*} (a : RandAlg α) (f : α → RandAlg β) :
-    (a.bind f).maxOps = a.maxOps + sSup ((fun x ↦ (f x).maxOps) '' a.dist.support) := rfl
+    (a.bind f).maxOps = a.maxOps + sSup ((fun x ↦ (f x).maxOps) '' a.dist.support) := by rfl
 
 /-- Upper bound on `(a.bind f).maxOps` from a uniform bound on `(f x).maxOps`. -/
 theorem bind_maxOps_le {α β : Type*} (a : RandAlg α) (f : α → RandAlg β) (B : ℕ)
@@ -123,11 +124,11 @@ theorem bind_maxOps_le {α β : Type*} (a : RandAlg α) (f : α → RandAlg β) 
   · exact csSup_le h_ne (fun _ ⟨x, hx, hfx⟩ ↦ hfx ▸ hf x hx)
 
 /-- Probability that the output of `a : RandAlg α` satisfies predicate `p : α → Prop`. -/
-noncomputable def prob {α : Type*} (a : RandAlg α) (p : α → Prop) : ℝ :=
+@[expose] noncomputable def prob {α : Type*} (a : RandAlg α) (p : α → Prop) : ℝ :=
   (a.dist.toOuterMeasure {x | p x}).toReal
 
 lemma prob_def {α : Type*} (a : RandAlg α) (p : α → Prop) :
-    a.prob p = (a.dist.toOuterMeasure {x | p x}).toReal := rfl
+    a.prob p = (a.dist.toOuterMeasure {x | p x}).toReal := by rfl
 
 private lemma toOuterMeasure_le_one {α : Type*} (p : PMF α) (s : Set α) :
     p.toOuterMeasure s ≤ 1 :=
@@ -138,8 +139,9 @@ private lemma toOuterMeasure_ne_top {α : Type*} (p : PMF α) (s : Set α) :
   ne_of_lt (lt_of_le_of_lt (toOuterMeasure_le_one p s) ENNReal.one_lt_top)
 
 /-- Probability is nonnegative. -/
-theorem prob_nonneg {α : Type*} (a : RandAlg α) (p : α → Prop) : 0 ≤ a.prob p :=
-  ENNReal.toReal_nonneg
+theorem prob_nonneg {α : Type*} (a : RandAlg α) (p : α → Prop) : 0 ≤ a.prob p := by
+  rw [prob_def]
+  exact @ENNReal.toReal_nonneg (a.dist.toOuterMeasure {x | p x})
 
 /-- Probability is at most $1$. -/
 theorem prob_le_one {α : Type*} (a : RandAlg α) (p : α → Prop) : a.prob p ≤ 1 := by
@@ -149,7 +151,7 @@ theorem prob_le_one {α : Type*} (a : RandAlg α) (p : α → Prop) : a.prob p �
 /-- An event holding everywhere has probability $1$. -/
 theorem prob_ge_of_forall {α : Type*} (a : RandAlg α) (p : α → Prop) (h : ∀ x, p x) :
     1 ≤ a.prob p := by
-  rw [prob_def, Set.eq_univ_of_forall h]; simp [PMF.toOuterMeasure_apply]
+  rw [prob_def, Set.eq_univ_of_forall h]; simp [PMF.toOuterMeasure_apply, a.dist.tsum_coe]
 
 @[simp] lemma prob_eq_one_of_forall {α : Type*} (a : RandAlg α) (p : α → Prop) (h : ∀ x, p x) :
     a.prob p = 1 :=
@@ -164,7 +166,7 @@ theorem prob_mono {α : Type*} (a : RandAlg α) {p q : α → Prop} (h : ∀ x, 
 /-- Union bound for two events under `RandAlg.prob`. -/
 theorem prob_union_le {α : Type*} (a : RandAlg α) (p q : α → Prop) :
     a.prob (fun x ↦ p x ∨ q x) ≤ a.prob p + a.prob q := by
-  have hunion : {x | p x ∨ q x} = {x | p x} ∪ {x | q x} := rfl
+  have hunion : {x | p x ∨ q x} = {x | p x} ∪ {x | q x} := by rfl
   rw [prob_def, prob_def, prob_def, hunion,
     ← ENNReal.toReal_add (toOuterMeasure_ne_top a.dist _) (toOuterMeasure_ne_top a.dist _)]
   exact ENNReal.toReal_mono
@@ -180,7 +182,7 @@ theorem prob_exists_le_sum {α ι : Type*} [Fintype ι] (a : RandAlg α) (p : ι
     intro s; induction s using Finset.induction_on with
     | empty =>
       simp only [Finset.notMem_empty, false_and, exists_false, Finset.sum_empty]
-      have hempty : ({x : α | False} : Set α) = ∅ := rfl
+      have hempty : ({x : α | False} : Set α) = ∅ := by rfl
       rw [prob_def, hempty]; simp
     | @insert i s hi ih =>
       rw [Finset.sum_insert hi]
@@ -267,13 +269,13 @@ noncomputable def boostSuccess {α : Type*} (alg : RandAlg α) (check : α → B
       if check x then pure (some x) else boostSuccess alg check checkOps R
 
 @[simp] lemma boostSuccess_zero {α : Type*} (alg : RandAlg α) (check : α → Bool) (checkOps : ℕ) :
-    boostSuccess alg check checkOps 0 = pure none := rfl
+    boostSuccess alg check checkOps 0 = pure none := by rfl
 
 lemma boostSuccess_succ {α : Type*} (alg : RandAlg α) (check : α → Bool)
     (checkOps R : ℕ) :
     boostSuccess alg check checkOps (R + 1) =
       (alg.map id checkOps).bind fun x ↦
-        if check x then pure (some x) else boostSuccess alg check checkOps R := rfl
+        if check x then pure (some x) else boostSuccess alg check checkOps R := by rfl
 
 /-- Worst-case operation count of `boostSuccess alg check checkOps R`. -/
 theorem boostSuccess_maxOps_le {α : Type*} (alg : RandAlg α) (check : α → Bool)
@@ -398,7 +400,7 @@ theorem boostSuccess_prob_some_sound {α : Type*} (alg : RandAlg α) (check : α
             exact ih.ge
 
 /-- Uniform sampler over Boolean tuples `Fin n → Bool` with operation cost `n`. -/
-noncomputable def uniformBoolPi (n : ℕ) : RandAlg (Fin n → Bool) where
+@[expose] noncomputable def uniformBoolPi (n : ℕ) : RandAlg (Fin n → Bool) where
   dist := PMF.ofFintype (fun _ : Fin n → Bool ↦ ((2 : ℝ≥0∞) ^ n)⁻¹) (by
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool,
       Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
@@ -406,14 +408,14 @@ noncomputable def uniformBoolPi (n : ℕ) : RandAlg (Fin n → Bool) where
       (ENNReal.pow_ne_top ENNReal.ofNat_ne_top))
   maxOps := n
 
-@[simp] lemma uniformBoolPi_maxOps (n : ℕ) : (uniformBoolPi n).maxOps = n := rfl
+@[simp] lemma uniformBoolPi_maxOps (n : ℕ) : (uniformBoolPi n).maxOps = n := by rfl
 
 /-- Uniform sampler over hypercube sign vectors `{-1, 1}^n` with operation cost `2 * n`. -/
-noncomputable def uniformSignVec (n : ℕ) : RandAlg (Fin n → ℝ) :=
+@[expose] noncomputable def uniformSignVec (n : ℕ) : RandAlg (Fin n → ℝ) :=
   (uniformBoolPi n).map Discrepancy.signVecOfBool n
 
 lemma uniformSignVec_def (n : ℕ) :
-    uniformSignVec n = (uniformBoolPi n).map Discrepancy.signVecOfBool n := rfl
+    uniformSignVec n = (uniformBoolPi n).map Discrepancy.signVecOfBool n := by rfl
 
 @[simp] lemma uniformSignVec_maxOps (n : ℕ) : (uniformSignVec n).maxOps = 2 * n := by
   rw [uniformSignVec_def, map_maxOps, uniformBoolPi_maxOps, two_mul]
@@ -448,32 +450,33 @@ instance instIsProbabilityMeasureMeasRandAlgDist {α : Type*} [MeasurableSpace �
 namespace MeasRandAlg
 
 /-- Lift a PMF-backed `RandAlg` to a measure-backed `MeasRandAlg` preserving `maxOps`. -/
+@[expose]
 noncomputable def ofRandAlg {α : Type*} [MeasurableSpace α] (a : RandAlg α) : MeasRandAlg α where
   dist := a.dist.toMeasure
   isProb := inferInstance
   maxOps := a.maxOps
 
 @[simp] lemma ofRandAlg_dist {α : Type*} [MeasurableSpace α] (a : RandAlg α) :
-    (ofRandAlg a).dist = a.dist.toMeasure := rfl
+    (ofRandAlg a).dist = a.dist.toMeasure := by rfl
 
 @[simp] lemma ofRandAlg_maxOps {α : Type*} [MeasurableSpace α] (a : RandAlg α) :
-    (ofRandAlg a).maxOps = a.maxOps := rfl
+    (ofRandAlg a).maxOps = a.maxOps := by rfl
 
 /-- Deterministic `MeasRandAlg` returning `x` with cost `ops` (default `0`). -/
-noncomputable def dirac {α : Type*} [MeasurableSpace α] (x : α) (ops : ℕ := 0) :
+@[expose] noncomputable def dirac {α : Type*} [MeasurableSpace α] (x : α) (ops : ℕ := 0) :
     MeasRandAlg α where
   dist := Measure.dirac x
   isProb := inferInstance
   maxOps := ops
 
 @[simp] lemma dirac_dist {α : Type*} [MeasurableSpace α] (x : α) (ops : ℕ) :
-    (dirac x ops).dist = Measure.dirac x := rfl
+    (dirac x ops).dist = Measure.dirac x := by rfl
 
 @[simp] lemma dirac_maxOps {α : Type*} [MeasurableSpace α] (x : α) (ops : ℕ) :
-    (dirac x ops).maxOps = ops := rfl
+    (dirac x ops).maxOps = ops := by rfl
 
 /-- Wrap a Borel probability measure `μ` as a `MeasRandAlg` with budget `maxOps`. -/
-noncomputable def ofMeasure {α : Type*} [MeasurableSpace α] (μ : Measure α)
+@[expose] noncomputable def ofMeasure {α : Type*} [MeasurableSpace α] (μ : Measure α)
     (hμ : IsProbabilityMeasure μ) (maxOps : ℕ) : MeasRandAlg α where
   dist := μ
   isProb := hμ
@@ -481,14 +484,14 @@ noncomputable def ofMeasure {α : Type*} [MeasurableSpace α] (μ : Measure α)
 
 @[simp] lemma ofMeasure_dist {α : Type*} [MeasurableSpace α] (μ : Measure α)
     (hμ : IsProbabilityMeasure μ) (maxOps : ℕ) :
-    (ofMeasure μ hμ maxOps).dist = μ := rfl
+    (ofMeasure μ hμ maxOps).dist = μ := by rfl
 
 @[simp] lemma ofMeasure_maxOps {α : Type*} [MeasurableSpace α] (μ : Measure α)
     (hμ : IsProbabilityMeasure μ) (maxOps : ℕ) :
-    (ofMeasure μ hμ maxOps).maxOps = maxOps := rfl
+    (ofMeasure μ hμ maxOps).maxOps = maxOps := by rfl
 
 /-- Measurable deterministic post-processing of `a` by `f` costing `ops` operations. -/
-noncomputable def map {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+@[expose] noncomputable def map {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (a : MeasRandAlg α) (f : α → β) (hf : Measurable f) (ops : ℕ := 0) : MeasRandAlg β where
   dist := a.dist.map f
   isProb := have := a.isProb; ⟨by rw [Measure.map_apply hf .univ, Set.preimage_univ, measure_univ]⟩
@@ -496,14 +499,14 @@ noncomputable def map {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
 
 @[simp] lemma map_dist {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (a : MeasRandAlg α) (f : α → β) (hf : Measurable f) (ops : ℕ) :
-    (a.map f hf ops).dist = a.dist.map f := rfl
+    (a.map f hf ops).dist = a.dist.map f := by rfl
 
 @[simp] lemma map_maxOps {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (a : MeasRandAlg α) (f : α → β) (hf : Measurable f) (ops : ℕ) :
-    (a.map f hf ops).maxOps = a.maxOps + ops := rfl
+    (a.map f hf ops).maxOps = a.maxOps + ops := by rfl
 
 /-- Independent product of `a` and `b` combined by measurable `f` costing `ops` operations. -/
-noncomputable def prodMap {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
+@[expose] noncomputable def prodMap {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
     [MeasurableSpace γ] (a : MeasRandAlg α) (b : MeasRandAlg β) (f : α → β → γ)
     (hf : Measurable (Function.uncurry f)) (ops : ℕ := 0) : MeasRandAlg γ where
   dist := (a.dist.prod b.dist).map (Function.uncurry f)
@@ -516,15 +519,15 @@ noncomputable def prodMap {α β γ : Type*} [MeasurableSpace α] [MeasurableSpa
 @[simp] lemma prodMap_dist {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
     [MeasurableSpace γ] (a : MeasRandAlg α) (b : MeasRandAlg β) (f : α → β → γ)
     (hf : Measurable (Function.uncurry f)) (ops : ℕ) :
-    (prodMap a b f hf ops).dist = (a.dist.prod b.dist).map (Function.uncurry f) := rfl
+    (prodMap a b f hf ops).dist = (a.dist.prod b.dist).map (Function.uncurry f) := by rfl
 
 @[simp] lemma prodMap_maxOps {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
     [MeasurableSpace γ] (a : MeasRandAlg α) (b : MeasRandAlg β) (f : α → β → γ)
     (hf : Measurable (Function.uncurry f)) (ops : ℕ) :
-    (prodMap a b f hf ops).maxOps = a.maxOps + b.maxOps + ops := rfl
+    (prodMap a b f hf ops).maxOps = a.maxOps + b.maxOps + ops := by rfl
 
 /-- Sequential Markov-kernel composition of `a` and `K`. -/
-noncomputable def bind {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+@[expose] noncomputable def bind {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (a : MeasRandAlg α) (K : α → MeasRandAlg β)
     (hK : AEMeasurable (fun x ↦ (K x).dist) a.dist) : MeasRandAlg β where
   dist := a.dist.bind (fun x ↦ (K x).dist)
@@ -536,12 +539,12 @@ noncomputable def bind {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
 @[simp] lemma bind_dist {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (a : MeasRandAlg α) (K : α → MeasRandAlg β)
     (hK : AEMeasurable (fun x ↦ (K x).dist) a.dist) :
-    (a.bind K hK).dist = a.dist.bind (fun x ↦ (K x).dist) := rfl
+    (a.bind K hK).dist = a.dist.bind (fun x ↦ (K x).dist) := by rfl
 
 @[simp] lemma bind_maxOps {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (a : MeasRandAlg α) (K : α → MeasRandAlg β)
     (hK : AEMeasurable (fun x ↦ (K x).dist) a.dist) :
-    (a.bind K hK).maxOps = a.maxOps + sSup (Set.range fun x ↦ (K x).maxOps) := rfl
+    (a.bind K hK).maxOps = a.maxOps + sSup (Set.range fun x ↦ (K x).maxOps) := by rfl
 
 /-- Upper bound on `(a.bind K hK).maxOps` from a uniform bound on `(K x).maxOps`. -/
 theorem bind_maxOps_le {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
@@ -634,10 +637,10 @@ noncomputable def RandAlg.indepRoundSignVec {n : ℕ} (x : Fin n → ℝ)
 @[simp] lemma RandAlg.indepRoundSignVec_dist {n : ℕ} (x : Fin n → ℝ) (T : Finset (Fin n)) :
     (RandAlg.indepRoundSignVec x T).dist =
       (prodBoolPMF (roundBitProb x T) (roundBitProb_nonneg x T)
-        (roundBitProb_sum x T)).map (roundVecOfBool x T) := rfl
+        (roundBitProb_sum x T)).map (roundVecOfBool x T) := by rfl
 
 @[simp] lemma RandAlg.indepRoundSignVec_maxOps {n : ℕ} (x : Fin n → ℝ) (T : Finset (Fin n)) :
-    (RandAlg.indepRoundSignVec x T).maxOps = 4 * n := rfl
+    (RandAlg.indepRoundSignVec x T).maxOps = 4 * n := by rfl
 
 /-- With probability $1$, `indepRoundSignVec x T` outputs a vector in `{-1, 1}` on `T` and equal
 to `x` off `T`. -/
@@ -806,16 +809,18 @@ private lemma prob_uniformSignVec_row_gt_le {m n : ℕ} (A : Matrix (Fin m) (Fin
     have hunion := (RandAlg.uniformBoolPi n).prob_union_le
       (fun b : Fin n → Bool ↦ t ≤ ∑ j : Fin n, A i j * Discrepancy.signVecOfBool b j)
       (fun b : Fin n → Bool ↦ t ≤ ∑ j : Fin n, (-A i j) * Discrepancy.signVecOfBool b j)
-    have hpos_tail := uniformBoolPi_weighted_tail_le (A i) (hV i) hV_pos ht
+    have hVi' : ∑ j : Fin n, (A i j) ^ 2 ≤ V := (rowL2NormSq_apply A i).symm ▸ hV i
+    have hpos_tail := uniformBoolPi_weighted_tail_le (A i) hVi' hV_pos ht
     have hneg_tail := uniformBoolPi_weighted_tail_le (fun j ↦ -A i j)
-      (by simpa [neg_sq] using hV i) hV_pos ht
+      (by simpa [neg_sq] using hVi') hV_pos ht
     change (RandAlg.uniformBoolPi n).prob _ ≤ _ at hpos_tail hneg_tail
     linarith
   · have hrow_zero : rowL2NormSq A i = 0 := le_antisymm (hV i) (rowL2NormSq_nonneg A i)
     have hentry_zero : ∀ j : Fin n, A i j = 0 := fun j ↦
       sq_eq_zero_iff.mp (le_antisymm
         ((Finset.single_le_sum (f := fun k : Fin n ↦ (A i k) ^ 2)
-          (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j)).trans_eq hrow_zero) (sq_nonneg _))
+          (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j)).trans_eq
+          ((rowL2NormSq_apply A i).symm.trans hrow_zero)) (sq_nonneg _))
     have hmat_zero : ∀ v : Fin n → ℝ, matVec A v i = 0 := fun v ↦ by
       simp [matVec_apply, hentry_zero]
     simp only [hmat_zero, abs_zero]
@@ -825,7 +830,7 @@ private lemma prob_uniformSignVec_row_gt_le {m n : ℕ} (A : Matrix (Fin m) (Fin
       rw [hempty]
       have hzero : (RandAlg.uniformSignVec n).prob (fun _ ↦ False) = 0 := by
         rw [RandAlg.prob_def]
-        have hs : ({_x : Fin n → ℝ | False} : Set (Fin n → ℝ)) = ∅ := rfl
+        have hs : ({_x : Fin n → ℝ | False} : Set (Fin n → ℝ)) = ∅ := by rfl
         rw [hs]; simp
       rw [hzero]; positivity
     · simp
@@ -856,13 +861,14 @@ theorem prob_uniformSignVec_matVec_gt_eq_zero {m n : ℕ} (A : Matrix (Fin m) (F
     have hentry_zero : ∀ j : Fin n, A i j = 0 := fun j ↦
       sq_eq_zero_iff.mp (le_antisymm
         ((Finset.single_le_sum (f := fun k : Fin n ↦ (A i k) ^ 2)
-          (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j)).trans_eq (hV i)) (sq_nonneg _))
+          (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j)).trans_eq
+          ((rowL2NormSq_apply A i).symm.trans (hV i))) (sq_nonneg _))
     have hmat_zero : ∀ v : Fin n → ℝ, matVec A v i = 0 := fun v ↦ by
       simp [matVec_apply, hentry_zero]
     have hempty : (fun v : Fin n → ℝ ↦ t ≤ |matVec A v i|) = fun _ ↦ False := by
       ext v; rw [hmat_zero v, abs_zero]; exact ⟨fun h ↦ (not_le_of_gt ht) h, False.elim⟩
     rw [hempty, RandAlg.prob_def]
-    have hs : ({_x : Fin n → ℝ | False} : Set (Fin n → ℝ)) = ∅ := rfl
+    have hs : ({_x : Fin n → ℝ | False} : Set (Fin n → ℝ)) = ∅ := by rfl
     rw [hs]; simp
   calc (RandAlg.uniformSignVec n).prob (fun v ↦ ∃ i : Fin m, t ≤ |matVec A v i|)
       ≤ ∑ i : Fin m, (RandAlg.uniformSignVec n).prob (fun v ↦ t ≤ |matVec A v i|) :=
@@ -1112,7 +1118,7 @@ section Witness
 
 /-- Concrete $2 \times 3$ matrix witness $\begin{pmatrix} 1 & 0 & -1 \\ 0 & 1 & 1 \end{pmatrix}$
 for norm, sparsity, and concentration checks. -/
-def witnessMatrix : Matrix (Fin 2) (Fin 3) ℝ :=
+@[expose] def witnessMatrix : Matrix (Fin 2) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     if i.1 = 0 ∧ j.1 = 0 then 1
     else if i.1 = 0 ∧ j.1 = 2 then -1
@@ -1200,5 +1206,13 @@ theorem prob_indepRoundSignVec_witnessMatrix_le :
   · congr 1; norm_num
 
 end Witness
+
+attribute [nolint defsWithUnderscore] RandAlg.dist RandAlg.maxOps RandAlg.pure RandAlg.map
+attribute [nolint defsWithUnderscore] RandAlg.bind RandAlg.prob RandAlg.boostSuccess
+attribute [nolint defsWithUnderscore] MeasRandAlg.dist MeasRandAlg.maxOps MeasRandAlg.ofMeasure
+attribute [nolint defsWithUnderscore] MeasRandAlg.ofRandAlg MeasRandAlg.dirac MeasRandAlg.map
+attribute [nolint defsWithUnderscore] MeasRandAlg.bind MeasRandAlg.prodMap prodBoolPMF
+attribute [nolint defsWithUnderscore] RandAlg.uniformBoolPi RandAlg.uniformSignVec roundBitProb
+attribute [nolint defsWithUnderscore] roundVecOfBool RandAlg.indepRoundSignVec witnessMatrix
 
 end Papers.arxiv_2206_04549

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wolfgang Woess, "Some old and basic facts
-   about random walks on groups", arXiv:2209.00319, https://arxiv.org/abs/2209.00319. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   about random walks on groups", arXiv:2209.00319v2, https://arxiv.org/abs/2209.00319v2. Original
+   paper copyright (c) 2022–2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,23 +18,23 @@ public import TauCeti.MeasureTheory.Group.TypeTags
 /-!
 # Pointwise Relative Compactness, Harmonic Limit Measures, and Ratio Limit Theorem 2
 
-This module formalizes the second half of Section 3 (`\label{sec:specrad}`, equation
-`\eqref{eq:conv}` and Theorem 2 `\label{thm:2}`) of Wolfgang Woess's note on random walks on
-countable discrete groups (`arXiv:2209.00319`):
+This module formalizes the second half of Section 3 (`RWold-2026-02-02.tex:581-617`, Equation (8)
+and Theorem 2) of Wolfgang Woess's note on random walks on countable discrete groups
+(`arXiv:2209.00319v2`):
 * the normalized ratio sequence `normalizedWalkRatio μ n x = μ^{(n)}(x) / μ^{(n)}(1)` and the
   corresponding purely atomic normalized measures `normalizedWalkMeasure μ n`;
 * pointwise boundedness and sequential compactness (`normalizedWalkRatio_bddAbove`,
   `exists_strictMono_tendsto_normalizedWalkRatio`) of `(normalizedWalkMeasure μ n)_{n ∈ ℕ}` in the
   topology of pointwise convergence for irreducible aperiodic walks;
-* the convolution eigen-equation `\eqref{eq:conv}`
-  (`μ ∗ₘ ν = ENNReal.ofReal (walkSpectralRadius μ) • ν`) and its equivalence
+* the convolution eigen-equation (Equation (8),
+  `μ ∗ₘ ν = ENNReal.ofReal (walkSpectralRadius μ) • ν`) and its equivalence
   (`satisfiesConvEigenEq_iff_isRhoHarmonic`) with `ρ(μ)`-harmonicity of `h(x) = ν(x⁻¹)`
   (`IsRhoHarmonic`), together with the proof that every pointwise subsequential limit measure
-  satisfies `\eqref{eq:conv}` when `atomSupport μ` is finite
+  satisfies Equation (8) when `atomSupport μ` is finite
   (`tendsto_normalizedWalkRatio_conv_eq`);
 * Theorem 2: convergence of `μ^{(n)}(x) / μ^{(n)}(1)` to `ν(x)` for all `x : Γ`
   whenever every pointwise subsequential limit satisfies property `P` and there is a unique
-  normalized positive solution `ν` of `\eqref{eq:conv}` satisfying `P` (`thm_2`, and the
+  normalized positive solution `ν` of Equation (8) satisfying `P` (`thm_2`, and the
   unconstrained-`P` specialization `thm_2_unique_solution`);
 * a concrete `[Nontrivial]` witness on `Multiplicative (ZMod 2)` (`exists_nontrivial_zmod2_thm_2`).
 
@@ -54,13 +54,13 @@ countable discrete groups (`arXiv:2209.00319`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2209.00319`):
-  * Section 3 (`\label{sec:specrad}`, lines 581–596): pointwise relative compactness of
+* `RWold-2026-02-02.tex` (`arXiv:2209.00319v2`):
+  * Section 3 (`RWold-2026-02-02.tex:581-596`): pointwise relative compactness of
     `(\mu^{(n)} / \mu^{(n)}(e))_{n \in \mathbb{N}}`
-    (`exists_strictMono_tendsto_normalizedWalkRatio`), the convolution equation `\eqref{eq:conv}`
+    (`exists_strictMono_tendsto_normalizedWalkRatio`), Equation (8)
     (`tendsto_normalizedWalkRatio_conv_eq`), and equivalence with `\rho(\mu)`-harmonicity of
     `h(x) = \nu(x^{-1})` (`IsRhoHarmonic`, `satisfiesConvEigenEq_iff_isRhoHarmonic`).
-  * Theorem 2: `thm_2` (and `thm_2_unique_solution`).
+  * Theorem 2 (`RWold-2026-02-02.tex:600-617`): `thm_2` (and `thm_2_unique_solution`).
 
 ## Formalization Notes
 
@@ -651,7 +651,7 @@ theorem thm_2 {μ : Measure Γ} [IsProbabilityMeasure μ]
   linarith
 
 /-- Specialization of Theorem 2 when there is a unique normalized positive
-solution of `\eqref{eq:conv}` without side conditions (`P := fun _ ↦ True`, e.g. on Abelian
+solution of Equation (8) without side conditions (`P := fun _ ↦ True`, e.g. on Abelian
 groups). -/
 theorem thm_2_unique_solution {μ : Measure Γ} [IsProbabilityMeasure μ]
     (ha : IsAperiodicWalk μ) (hirr : IsIrreducibleWalk μ)

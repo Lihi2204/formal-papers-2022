@@ -32,19 +32,19 @@ with pairwise distinct distributions `P ≠ R`, `Q ≠ P`, and `Q ≠ R`:
 1. **Ideal vs. exact multi-group attribution**: `nonVacuity_ideal_attribution`
    and `nonVacuity_exact_attribution` construct pairwise distinct probability
    measures `P, R, Q` on `Bool × Bool` satisfying `IsIdealMultiGroupAttribution`
-   (`\label{def:id-attr}`) and `IsMultiGroupAttribution` (`\label{def:attr}`) together with the
-   exact sandwiching inequality (`\eqref{eq:our-sandwich}`).
+   (Definition 1.2) and `IsMultiGroupAttribution` (Definition 1.3) together with the
+   exact sandwiching inequality (Eq. `(13)`).
 2. **Multicalibrated partitions, `(R, S)`-reweighting, and approximate attribution**:
    `nonVacuity_approx_attribution_and_sandwich` constructs a `2`-cell partition
    `S` on `Bool × Bool` and a `3`-set overlapping family `Cset` that is `(1/6)`-pointwise
-   multicalibrated and `(1/8)`-approximately multicalibrated (`\label{def:mcab}`), and applies
-   `isApproxMultiGroupAttribution_partitionReweighting` (`\label{thm:att-mcab}`) and
-   `condLogWeightExpectation_sandwich` (`\label{cor:sandwich}`) to obtain nontrivial
+   multicalibrated and `(1/8)`-approximately multicalibrated (Definition 3.4), and applies
+   `isApproxMultiGroupAttribution_partitionReweighting` (Theorem 4.1) and
+   `condLogWeightExpectation_sandwich` (Corollary 4.4) to obtain nontrivial
    `(1/8, (1/4) * log (3/2))` multi-group attribution with `P ≠ R`, `Q ≠ P`, `Q ≠ R`.
 3. **Primal–dual Gibbs minimizer, sample complexity bound, and disjoint mixtures**:
    `Papers.arxiv_2202_13576.nonVacuity_gibbs_duality_and_testing` instantiates
-   `exists_gibbs_primal_dual_minimizer` (`\label{lem:equiv}`) on `Bool × Bool` with `a = 1/4`,
-   `kl_testing_sample_lower_bound` (`\label{lem:impossibility}`) on `Fin 12` with `t = 3`, and
+   `exists_gibbs_primal_dual_minimizer` (Lemma 5.2) on `Bool × Bool` with `a = 1/4`,
+   `kl_testing_sample_lower_bound` (Lemma A.1) on `Fin 12` with `t = 3`, and
    `digitParityKL_eq_binaryKLReal` (`experiments.tex`, line 145) at bias `δ = 9/10`.
 
 ## Main declarations
@@ -57,11 +57,9 @@ with pairwise distinct distributions `P ≠ R`, `Q ≠ P`, and `Q ≠ R`:
 
 ## Source correspondence
 
-* Consistency and non-degeneracy checks for `\label{def:id-attr}`, `\label{def:attr}`,
-  `\label{def:ab-attr}`, `\label{def:mcab}`, `\label{thm:att-mcab}`, `\label{cor:sandwich}`,
-  `\eqref{eq:our-sandwich}`, `\label{lem:equiv}`, `\label{lem:impossibility}`, and
-  `experiments.tex` line 145 (`arXiv:2202.13576v1`), plus counterexample for
-  `multicalibration.tex` line 65 (`\label{lem:pyth}`).
+* Consistency and non-degeneracy checks for Definitions 1.2, 1.3, 3.1, 3.4, Theorem 4.1,
+  Corollary 4.4, Eq. `(13)`, Lemma 5.2, Lemma A.1, and `experiments.tex` line 145
+  (`arXiv:2202.13576v1`), plus counterexample for `multicalibration.tex` line 65 (Lemma 4.3).
 -/
 
 public section
@@ -299,7 +297,7 @@ private lemma reweightedSkewModel_eq_partitionReweighting :
       hS1, hP1, twoBitUniformDist_real_singleton, reweightedSkewModel_real_singleton]
     cases b <;> norm_num [reweightedSkewWeight]
 
-/-- **Non-vacuity of ideal multi-group attribution (`\label{def:id-attr}`)**:
+/-- **Non-vacuity of ideal multi-group attribution (Definition 1.2)**:
 on `Bool × Bool`, the probability measures `twoBitUniformDist`, `skewTarget`, and
 `swappedSkewModel` are pairwise distinct and satisfy `IsIdealMultiGroupAttribution` for the
 first-coordinate sub-population family `{{x | x.1 = false}, {x | x.1 = true}}`. -/
@@ -446,8 +444,8 @@ theorem nonVacuity_ideal_attribution :
       rwa [hbackQ, hmapP] at h
     exact ⟨hQ.trans hR.symm, le_antisymm hle2 hle1⟩
 
-/-- **Non-vacuity of exact multi-group attribution (`\label{def:attr}`) and exact sandwiching
-(`\eqref{eq:our-sandwich}`)**: on `Bool × Bool`, `twoBitUniformDist`, `skewTarget`, and
+/-- **Non-vacuity of exact multi-group attribution (Definition 1.3) and exact sandwiching
+(Eq. `(13)`)**: on `Bool × Bool`, `twoBitUniformDist`, `skewTarget`, and
 `reweightedSkewModel` are pairwise distinct and satisfy `IsMultiGroupAttribution` and
 `condLogWeightExpectation_exact_sandwich` for `{{x | x.1 = false}, {x | x.1 = true}}`. -/
 theorem nonVacuity_exact_attribution :
@@ -561,8 +559,8 @@ theorem nonVacuity_exact_attribution :
     (fun x _ ↦ by rw [twoBitUniformDist_real_singleton]; norm_num)
     (fun x _ ↦ by rw [reweightedSkewModel_real_singleton]; exact reweightedSkewWeight_pos x)
 
-/-- **Non-vacuity of multicalibrated partitions (`\label{def:mcab}`), main attribution theorem
-(`\label{thm:att-mcab}`), and sandwiching corollary (`\label{cor:sandwich}`)**:
+/-- **Non-vacuity of multicalibrated partitions (Definition 3.4), main attribution theorem
+(Theorem 4.1), and sandwiching corollary (Corollary 4.4)**:
 on `Bool × Bool`, `firstBitPartition` is `(1/6)`-pointwise multicalibrated and
 `(1/8)`-approximately multicalibrated for `(twoBitUniformDist, skewTarget)` on the overlapping
 3-set family `{{x | x.1 = false}, {x | x.1 = true}, {x | x.2 = true}}`, yielding a concrete
@@ -751,7 +749,7 @@ theorem nonVacuity_approx_attribution_and_sandwich :
     hRC₂ (fun x _ ↦ hP_pos x) hQ_pos
 
 /-- **Counterexample to the literal outer-absolute-value Hölder step (`multicalibration.tex`,
-line 65 in `\label{lem:pyth}`)**: on `Bool × Bool`, with full-support probability measures
+line 65 in Lemma 4.3)**: on `Bool × Bool`, with full-support probability measures
 `P = twoBitUniformDist`, `R = skewTarget`, the `(1/8)`-approximately multicalibrated partition
 `S = firstBitPartition`, `Q = partitionReweighting S R P`, `w = importanceWeight Q P`, and
 `C₂ = {x | x.2 = true}` (`R.real C₂ = 5 / 8 > 0`, `Q.real C₂ = 1 / 2 > 0`), the outer-abs sum
@@ -878,8 +876,8 @@ theorem holder_outer_abs_counterexample :
   rw [houter, habs_diff, zero_mul]
   linarith
 
-/-- **Non-vacuity of Gibbs primal–dual existence (`\label{lem:equiv}`), sample complexity lower
-bound (`\label{lem:impossibility}`), and disjoint parity mixture identity (`experiments.tex`)**:
+/-- **Non-vacuity of Gibbs primal–dual existence (Lemma 5.2), sample complexity lower
+bound (Lemma A.1), and disjoint parity mixture identity (`experiments.tex`)**:
 1. On `Bool × Bool`, `exists_gibbs_primal_dual_minimizer` produces a concrete `1/4`-multiaccurate
    Gibbs minimizer for `(twoBitUniformDist, skewTarget, twoBitSubcubes)`.
 2. On `Fin 12` (`Fintype.card = 12`) with likelihood-ratio bound `t = 3`, any valid KL tester
@@ -920,7 +918,7 @@ theorem nonVacuity_gibbs_duality_and_testing :
     exact ⟨lam, hfeas, hpyth⟩
   · intro m alg hnull halt
     have hn : 2 ≤ Fintype.card (Fin 12) := by simp
-    have hsqrt := kl_testing_sample_lower_bound hn (by norm_num : (3 : ℝ) ≤ 3) m alg hnull halt
+    have hsqrt := kl_testing_sample_lower_bound hn (by norm_num : (1 : ℝ) < 3) m alg hnull halt
     simp only [Fintype.card_fin] at hsqrt
     have h1 : (1 : ℝ) ≤ (m : ℝ) := by
       have hdiv : ((12 : ℕ) : ℝ) / 12 = 1 := by norm_num

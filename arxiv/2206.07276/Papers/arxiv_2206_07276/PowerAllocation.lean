@@ -38,37 +38,35 @@ the water level and Lagrange multiplier, global optimality and uniqueness on `s`
   `Φ = H̲ * H̲ᴴ` and strict positivity of `invCovDiag H_eq m` when `H̲ᴴ` has trivial kernel.
 - `effectiveChannelGain`, `effectiveChannelGain_pos`, `streamSinr_eq_effectiveChannelGain_mul`:
   effective channel gain `g_m = (σ_n² · f_m)⁻¹` and SINR factorization `γ_m = g_m · P_m`
-  (`TWC_final.tex` Eq. 15).
+  (`TWC_final.tex` Problem (P2)).
 - `perSlotSumRateLogb`, `perSlotSumRateLog`, `perSlotSumRateLogb_eq_div_log`: base-2 and
-  natural-logarithmic per-slot sum-rates (`TWC_final.tex` Eqs. 15, 17).
+  natural-logarithmic per-slot sum-rates (`TWC_final.tex` Problem (P2), Eq. 15).
 - `waterFillingPowerAlloc`, `waterFillingLevelOfMultiplier`,
   `waterFillingPowerAlloc_eq_waterfillingAlloc`: closed-form water-filling power allocation
-  `P_m^{opt} = max(0, ν - σ_n² · f_m)` with `ν = (μ · ln 2)⁻¹` (`TWC_final.tex` Eq. 16) and
+  `P_m^{opt} = max(0, ν - σ_n² · f_m)` with `ν = (μ · ln 2)⁻¹` (`TWC_final.tex` Eq. 14) and
   identification with `Optimization.waterfillingAlloc`.
 - `existsUnique_waterFillingLevel`, `existsUnique_waterFillingMultiplier_logb`: existence and
   uniqueness of the water level `ν > 0` and Lagrange multiplier `μ > 0` saturating the total
-  transmit power budget `P_tot` (`TWC_final.tex` Eqs. 15–16).
+  transmit power budget `P_tot` (`TWC_final.tex` Problem (P2), Eq. 14).
 - `waterFillingPowerAlloc_mem_feasible`, `isMaxOn_waterFillingPowerAlloc_logb`,
   `eq_on_of_isMaxOn_waterFillingPowerAlloc_logb`, `isMaxOn_waterFillingPowerAlloc_log`,
   `eq_on_of_isMaxOn_waterFillingPowerAlloc_log`: global optimality and uniqueness on `s` of the
-  water-filling power allocation for Problem (P2) (`TWC_final.tex` Eqs. 15–16).
+  water-filling power allocation for Problem (P2) (`TWC_final.tex` Problem (P2), Eq. 14).
 - `optimalPerSlotSumRateLogb_eq`: closed-form optimal per-slot base-2 sum-rate identity
-  (`TWC_final.tex` Eq. 17).
+  (`TWC_final.tex` Eq. 15).
 
 ## Source correspondence
 
-Anchored to `TWC_final.tex` (`arXiv:2206.07276v1`, Section III-A
-`\label{sec:method}`):
-- Problem (P2) (`TWC_final.tex` Eq. 15): `effectiveChannelGain`,
-  `streamSinr_eq_effectiveChannelGain_mul`, `perSlotSumRateLogb`, `perSlotSumRateLog`,
-  `waterFillingPowerAlloc_mem_feasible`, `isMaxOn_waterFillingPowerAlloc_logb`,
-  `eq_on_of_isMaxOn_waterFillingPowerAlloc_logb`, `isMaxOn_waterFillingPowerAlloc_log`,
-  `eq_on_of_isMaxOn_waterFillingPowerAlloc_log`.
-- Optimal power allocation (`TWC_final.tex` Eq. 16):
+Anchored to `TWC_final.tex` (`arXiv:2206.07276v1`, Section III-A):
+- Problem (P2): `effectiveChannelGain`, `streamSinr_eq_effectiveChannelGain_mul`,
+  `perSlotSumRateLogb`, `perSlotSumRateLog`, `waterFillingPowerAlloc_mem_feasible`,
+  `isMaxOn_waterFillingPowerAlloc_logb`, `eq_on_of_isMaxOn_waterFillingPowerAlloc_logb`,
+  `isMaxOn_waterFillingPowerAlloc_log`, `eq_on_of_isMaxOn_waterFillingPowerAlloc_log`.
+- Optimal power allocation (`TWC_final.tex` Eq. 14):
   `waterFillingPowerAlloc`, `waterFillingLevelOfMultiplier`,
   `waterFillingPowerAlloc_eq_waterfillingAlloc`, `existsUnique_waterFillingLevel`,
   `existsUnique_waterFillingMultiplier_logb`.
-- Closed-form optimal per-slot sum-rate (`TWC_final.tex` Eq. 17):
+- Closed-form optimal per-slot sum-rate (`TWC_final.tex` Eq. 15):
   `optimalPerSlotSumRateLogb_eq`.
 
 ## Formalization Notes
@@ -76,7 +74,7 @@ Anchored to `TWC_final.tex` (`arXiv:2206.07276v1`, Section III-A
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -103,27 +101,28 @@ theorem equivalentCovMatrix_posDef_of_inj {M N_r : Type*} [Fintype M] [Fintype N
   simpa using Matrix.PosDef.conjTranspose_mul_self H_eqᴴ hMulInj
 
 /-- When `H_eqᴴ` has trivial kernel, every diagonal entry `f_m = [(H_eq * H_eqᴴ)⁻¹]_{(m,m)}.re`
-is strictly positive (`TWC_final.tex` Eq. 13, Section III-A). -/
+is strictly positive (`TWC_final.tex` Eq. 12, Section III-A). -/
 theorem invCovDiag_pos_of_inj {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     {H_eq : Matrix M N_r ℂ} (hinj : ∀ v : M → ℂ, H_eqᴴ *ᵥ v = 0 → v = 0) (m : M) :
     0 < invCovDiag H_eq m :=
   invCovDiag_pos_of_posDef (equivalentCovMatrix_posDef_of_inj hinj) m
 
 /-- Effective per-stream channel gain `g_m = (σ_n² · f_m)⁻¹` in the water-filling reformulation
-of Problem (P2) (`TWC_final.tex` Eq. 15). -/
+of Problem (P2) (`TWC_final.tex` Problem (P2)). -/
+@[nolint defsWithUnderscore]
 def effectiveChannelGain {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) (m : M) : ℝ :=
   (sigmaSq * invCovDiag H_eq m)⁻¹
 
 lemma effectiveChannelGain_def {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) :
-    effectiveChannelGain sigmaSq H_eq = fun m ↦ (sigmaSq * invCovDiag H_eq m)⁻¹ :=
+    effectiveChannelGain sigmaSq H_eq = fun m ↦ (sigmaSq * invCovDiag H_eq m)⁻¹ := by
   rfl
 
 @[simp, grind =]
 lemma effectiveChannelGain_apply {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) (m : M) :
-    effectiveChannelGain sigmaSq H_eq m = (sigmaSq * invCovDiag H_eq m)⁻¹ :=
+    effectiveChannelGain sigmaSq H_eq m = (sigmaSq * invCovDiag H_eq m)⁻¹ := by
   rfl
 
 /-- Strict positivity of the effective per-stream channel gain `g_m = (σ_n² · f_m)⁻¹` when
@@ -134,7 +133,7 @@ theorem effectiveChannelGain_pos {M N_r : Type*} [Fintype M] [Fintype N_r] [Deci
     0 < effectiveChannelGain sigmaSq H_eq m :=
   inv_pos.mpr (mul_pos hSigma (invCovDiag_pos_of_posDef hPos m))
 
-/-- Factorization of per-stream SINR as `γ_m = g_m · P_m` (`TWC_final.tex` Eq. 15). -/
+/-- Factorization of per-stream SINR as `γ_m = g_m · P_m` (`TWC_final.tex` Problem (P2)). -/
 theorem streamSinr_eq_effectiveChannelGain_mul {M N_r : Type*} [Fintype M] [Fintype N_r]
     [DecidableEq M] (P : M → ℝ) (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) (m : M) :
     streamSinr P sigmaSq H_eq m = effectiveChannelGain sigmaSq H_eq m * P m := by
@@ -146,24 +145,26 @@ end EffectiveChannelGain
 
 section PerSlotSumRate
 
-/-- Per-slot base-2 sum-rate `∑ m, log₂(1 + γ_m)` (`TWC_final.tex` Eqs. 15, 17). -/
+/-- Per-slot base-2 sum-rate `∑ m, log₂(1 + γ_m)` (`TWC_final.tex` Problem (P2), Eq. 15). -/
+@[nolint defsWithUnderscore]
 def perSlotSumRateLogb {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (P : M → ℝ) (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) : ℝ :=
   ∑ m, Real.logb 2 (1 + streamSinr P sigmaSq H_eq m)
 
 lemma perSlotSumRateLogb_def {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (P : M → ℝ) (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) :
-    perSlotSumRateLogb P sigmaSq H_eq = ∑ m, Real.logb 2 (1 + streamSinr P sigmaSq H_eq m) :=
+    perSlotSumRateLogb P sigmaSq H_eq = ∑ m, Real.logb 2 (1 + streamSinr P sigmaSq H_eq m) := by
   rfl
 
 /-- Per-slot natural-logarithmic sum-rate `∑ m, ln(1 + γ_m)`. -/
+@[nolint defsWithUnderscore]
 def perSlotSumRateLog {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (P : M → ℝ) (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) : ℝ :=
   ∑ m, Real.log (1 + streamSinr P sigmaSq H_eq m)
 
 lemma perSlotSumRateLog_def {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (P : M → ℝ) (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) :
-    perSlotSumRateLog P sigmaSq H_eq = ∑ m, Real.log (1 + streamSinr P sigmaSq H_eq m) :=
+    perSlotSumRateLog P sigmaSq H_eq = ∑ m, Real.log (1 + streamSinr P sigmaSq H_eq m) := by
   rfl
 
 /-- Base-2 and natural-logarithmic per-slot sum-rates differ by the constant factor `ln 2`. -/
@@ -179,7 +180,8 @@ end PerSlotSumRate
 section WaterFillingAllocation
 
 /-- Small-timescale water-filling power allocation `P_m^{opt} = max(0, ν - σ_n² · f_m)` at
-water level `ν` (`TWC_final.tex` Eq. 16). -/
+water level `ν` (`TWC_final.tex` Eq. 14). -/
+@[nolint defsWithUnderscore]
 def waterFillingPowerAlloc {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) (nu : ℝ) (m : M) : ℝ :=
   max 0 (nu - sigmaSq * invCovDiag H_eq m)
@@ -187,34 +189,37 @@ def waterFillingPowerAlloc {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableE
 lemma waterFillingPowerAlloc_def {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) (nu : ℝ) :
     waterFillingPowerAlloc sigmaSq H_eq nu =
-      fun m ↦ max 0 (nu - sigmaSq * invCovDiag H_eq m) :=
+      fun m ↦ max 0 (nu - sigmaSq * invCovDiag H_eq m) := by
   rfl
 
 @[simp, grind =]
 lemma waterFillingPowerAlloc_apply {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) (nu : ℝ) (m : M) :
-    waterFillingPowerAlloc sigmaSq H_eq nu m = max 0 (nu - sigmaSq * invCovDiag H_eq m) :=
+    waterFillingPowerAlloc sigmaSq H_eq nu m = max 0 (nu - sigmaSq * invCovDiag H_eq m) := by
   rfl
 
 /-- Every coordinate of `waterFillingPowerAlloc` is nonnegative. -/
 theorem waterFillingPowerAlloc_nonneg {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) (nu : ℝ) (m : M) :
-    0 ≤ waterFillingPowerAlloc sigmaSq H_eq nu m :=
-  le_max_left _ _
+    0 ≤ waterFillingPowerAlloc sigmaSq H_eq nu m := by
+  rw [waterFillingPowerAlloc_def]
+  exact le_max_left _ _
 
 /-- Water level `ν = (μ · ln 2)⁻¹` associated with the base-2 Lagrange multiplier `μ`
-(`TWC_final.tex` Eq. 16). -/
+(`TWC_final.tex` Eq. 14). -/
+@[nolint defsWithUnderscore]
 def waterFillingLevelOfMultiplier (mu : ℝ) : ℝ :=
   (mu * Real.log 2)⁻¹
 
 lemma waterFillingLevelOfMultiplier_def (mu : ℝ) :
-    waterFillingLevelOfMultiplier mu = (mu * Real.log 2)⁻¹ :=
+    waterFillingLevelOfMultiplier mu = (mu * Real.log 2)⁻¹ := by
   rfl
 
 /-- Positivity of the water level `ν = (μ · ln 2)⁻¹` for `μ > 0`. -/
 theorem waterFillingLevelOfMultiplier_pos {mu : ℝ} (hmu : 0 < mu) :
-    0 < waterFillingLevelOfMultiplier mu :=
-  inv_pos.mpr (mul_pos hmu (Real.log_pos one_lt_two))
+    0 < waterFillingLevelOfMultiplier mu := by
+  rw [waterFillingLevelOfMultiplier_def]
+  exact inv_pos.mpr (mul_pos hmu (Real.log_pos one_lt_two))
 
 /-- Identification of `waterFillingPowerAlloc` with `Optimization.waterfillingAlloc` at unit
 weights `w = 1`, effective channel gains `g_m = (σ_n² · f_m)⁻¹`, and dual multiplier `λ = ν⁻¹`. -/
@@ -235,7 +240,7 @@ private lemma waterFillingPowerAlloc_fun_eq
 
 /-- Existence and uniqueness of a positive water level `ν > 0` meeting the total transmit power
 budget `∑ m ∈ s, waterFillingPowerAlloc sigmaSq H_eq nu m = P_tot` for nonempty `s`, `σ_n² > 0`,
-`P_tot > 0`, and positive definite `Φ = H_eq * H_eqᴴ` (`TWC_final.tex` Eqs. 15–16). -/
+`P_tot > 0`, and positive definite `Φ = H_eq * H_eqᴴ` (`TWC_final.tex` Problem (P2), Eq. 14). -/
 theorem existsUnique_waterFillingLevel
     {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     {s : Finset M} (hs : s.Nonempty) {sigmaSq P_tot : ℝ}
@@ -258,7 +263,7 @@ theorem existsUnique_waterFillingLevel
       _ = lam⁻¹ := by rw [hinv]
 
 /-- Existence and uniqueness of a positive Lagrange multiplier `μ > 0` with water level
-`ν = (μ · ln 2)⁻¹` satisfying the total transmit power budget (`TWC_final.tex` Eq. 16). -/
+`ν = (μ · ln 2)⁻¹` satisfying the total transmit power budget (`TWC_final.tex` Eq. 14). -/
 theorem existsUnique_waterFillingMultiplier_logb
     {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     {s : Finset M} (hs : s.Nonempty) {sigmaSq P_tot : ℝ}
@@ -289,12 +294,12 @@ theorem existsUnique_waterFillingMultiplier_logb
 
 end WaterFillingAllocation
 
-/-! ### Section 4: Global Optimality and Closed-Form Optimal Sum-Rate (Eqs. 15–17) -/
+/-! ### Section 4: Global Optimality and Closed-Form Optimal Sum-Rate (Eqs. 14–15) -/
 
 section ProblemP2Optimality
 
 /-- Feasibility of `waterFillingPowerAlloc` in the budget-capped nonnegative orthant
-`{P | (∀ m ∈ s, 0 ≤ P m) ∧ ∑ m ∈ s, P m ≤ P_tot}` (`TWC_final.tex` Eq. 12a). -/
+`{P | (∀ m ∈ s, 0 ≤ P m) ∧ ∑ m ∈ s, P m ≤ P_tot}` (`TWC_final.tex` Eq. 13a). -/
 theorem waterFillingPowerAlloc_mem_feasible
     {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (sigmaSq : ℝ) (H_eq : Matrix M N_r ℂ) {s : Finset M} {P_tot nu : ℝ}
@@ -331,7 +336,7 @@ private lemma sum_log_streamSinr_eq
   simp only [streamSinr_eq_effectiveChannelGain_mul, one_mul]
 
 /-- Global optimality of `waterFillingPowerAlloc` for base-2 per-slot sum-rate maximization
-Problem (P2) over the budget-capped nonnegative orthant (`TWC_final.tex` Eqs. 15–16). -/
+Problem (P2) over the budget-capped nonnegative orthant (`TWC_final.tex` Problem (P2), Eq. 14). -/
 theorem isMaxOn_waterFillingPowerAlloc_logb
     {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     {s : Finset M} {sigmaSq P_tot nu : ℝ}
@@ -347,7 +352,7 @@ theorem isMaxOn_waterFillingPowerAlloc_logb
     (waterLevelTotal_effectiveChannelGain_eq htot)
 
 /-- Uniqueness on `s` of the global maximizer for base-2 per-slot sum-rate maximization
-Problem (P2) (`TWC_final.tex` Eqs. 15–16). -/
+Problem (P2) (`TWC_final.tex` Problem (P2), Eq. 14). -/
 theorem eq_on_of_isMaxOn_waterFillingPowerAlloc_logb
     {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     {s : Finset M} {sigmaSq P_tot nu : ℝ}
@@ -366,7 +371,7 @@ theorem eq_on_of_isMaxOn_waterFillingPowerAlloc_logb
 
 /-- Global optimality of `waterFillingPowerAlloc` for natural-logarithmic per-slot sum-rate
 maximization Problem (P2) over the budget-capped nonnegative orthant (`TWC_final.tex`
-Eqs. 15–16). -/
+Problem (P2), Eq. 14). -/
 theorem isMaxOn_waterFillingPowerAlloc_log
     {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     {s : Finset M} {sigmaSq P_tot nu : ℝ}
@@ -382,7 +387,7 @@ theorem isMaxOn_waterFillingPowerAlloc_log
     (waterLevelTotal_effectiveChannelGain_eq htot)
 
 /-- Uniqueness on `s` of the global maximizer for natural-logarithmic per-slot sum-rate
-maximization Problem (P2) (`TWC_final.tex` Eqs. 15–16). -/
+maximization Problem (P2) (`TWC_final.tex` Problem (P2), Eq. 14). -/
 theorem eq_on_of_isMaxOn_waterFillingPowerAlloc_log
     {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     {s : Finset M} {sigmaSq P_tot nu : ℝ}
@@ -400,7 +405,7 @@ theorem eq_on_of_isMaxOn_waterFillingPowerAlloc_log
     (waterLevelTotal_effectiveChannelGain_eq htot) hP hmax
 
 /-- Closed-form optimal per-slot base-2 sum-rate identity at Lagrange multiplier `μ > 0`
-(`TWC_final.tex` Eq. 17). -/
+(`TWC_final.tex` Eq. 15). -/
 theorem optimalPerSlotSumRateLogb_eq
     {M N_r : Type*} [Fintype M] [Fintype N_r] [DecidableEq M]
     (s : Finset M) {sigmaSq mu : ℝ} (hSigma : 0 < sigmaSq) (hmu : 0 < mu)

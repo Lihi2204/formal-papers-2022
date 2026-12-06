@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Svyatoslav Gryaznov, Pavel Pudlák, Navid
-   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997,
+   Talebanfard, "Linear Branching Programs and Directional Affine Extractors", arXiv:2201.10997v1,
    https://arxiv.org/abs/2201.10997, DOI: https://doi.org/10.4230/LIPIcs.CCC.2022.4. Original
    paper copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,10 +33,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Average-Case Lower Bounds for Strongly Read-Once Linear Branching Programs
 
-This module formalizes Section 5 (`clm:avg_case_1`, `thm:avg_case_full`, and the cubic trace
-corollary) and the Section 4 → Section 3 bridge (`IsDirectionalAffineDisperser.isAffineMixed`)
-from Gryaznov, Pudlák, and Talebanfard, "Linear Branching Programs and Directional Affine
-Extractors" (`arXiv:2201.10997`).
+This module formalizes Section 5 (Theorem 16, `mixedness.tex:501-503`; Claim 17,
+`mixedness.tex:511-516`; and Corollary 18, `mixedness.tex:615-617`) and the Section 4 → Section 3
+bridge (`IsDirectionalAffineDisperser.isAffineMixed`, `mixedness.tex:340`) from Gryaznov, Pudlák,
+and Talebanfard, "Linear Branching Programs and Directional Affine Extractors"
+(`arXiv:2201.10997v1`).
 
 ## Main declarations
 
@@ -44,14 +45,14 @@ Extractors" (`arXiv:2201.10997`).
   `d` is `d`-affine mixed (Section 4 observation), together with worst-case lower bounds for
   `traceTripleFin`.
 - `relDist`: relative Hamming distance between two Boolean functions `E → ZMod 2`.
-- `wrongInputs_node_lower_bound`: Claim `clm:avg_case_1`, lower-bounding the number of wrong
-  inputs passing through a depth-`(n - d)` node `v` with `k` incoming paths by
+- `wrongInputs_node_lower_bound`: Claim 17 (`mixedness.tex:511-516`), lower-bounding the number of
+  wrong inputs passing through a depth-`(n - d)` node `v` with `k` incoming paths by
   `(k * 2 ^ d / 2) * (1 - Real.sqrt (ε + 1 / k))`.
-- `IsDirectionalAffineExtractor.avgCase_lower_bound` and `avgCase_lower_bound_fin`: Theorem
-  `thm:avg_case_full`, proving `relDist f g ≥ (1 - Real.sqrt (2 * ε)) / 2` for every `g` computed
-  by a strongly read-once linear BP of size at most `ε * 2 ^ (n - d - 1)`.
-- `traceTripleFin_avgCase_lower_bound` and `traceTripleFin_avgCase_asymptotic`: Section 5
-  corollaries instantiating `thm:avg_case_full` with `traceTripleFin k`.
+- `IsDirectionalAffineExtractor.avgCase_lower_bound` and `avgCase_lower_bound_fin`: Theorem 16
+  (`mixedness.tex:501-503`), proving `relDist f g ≥ (1 - Real.sqrt (2 * ε)) / 2` for every `g`
+  computed by a strongly read-once linear BP of size at most `ε * 2 ^ (n - d - 1)`.
+- `traceTripleFin_avgCase_lower_bound` and `traceTripleFin_avgCase_lower_bound_half`: Corollary 18
+  (`mixedness.tex:615-617`), instantiating Theorem 16 with `traceTripleFin k`.
 -/
 
 public section
@@ -137,7 +138,7 @@ theorem relDist_symm (f g : E → ZMod 2) : relDist f g = relDist g f := by
 
 end RelDist
 
-/-! ### Path partitioning at depth `m` and Claim `clm:avg_case_1` -/
+/-! ### Path partitioning at depth `m` and Claim 17 (`mixedness.tex:511-516`) -/
 
 section AverageCaseCore
 
@@ -209,14 +210,12 @@ private theorem finite_path_to {W : Type*} {Q : LinearBP E (ZMod 2) W}
     (p.queryAnswers[i.1]'(hlen.symm ▸ i.isLt)).2
   refine Finite.of_injective toBits fun p₁ p₂ heq ↦ ?_
   have hbits : p₁.queryAnswers.map Prod.snd = p₂.queryAnswers.map Prod.snd := by
-    have hlen₁ : (p₁.queryAnswers.map Prod.snd).length = m := by
-      rw [List.length_map, LinearBP.Path.length_queryAnswers,
-        hfull.path_length_eq_finrank_pre hw p₁]
-    have hlen₂ : (p₂.queryAnswers.map Prod.snd).length = m := by
-      rw [List.length_map, LinearBP.Path.length_queryAnswers,
-        hfull.path_length_eq_finrank_pre hw p₂]
-    refine List.ext_getElem (hlen₁.trans hlen₂.symm) fun i hi₁ hi₂ ↦ ?_
-    have him : i < m := hlen₁ ▸ hi₁
+    have hl₁ : p₁.queryAnswers.length = m := by
+      rw [LinearBP.Path.length_queryAnswers, hfull.path_length_eq_finrank_pre hw p₁]
+    have hl₂ : p₂.queryAnswers.length = m := by
+      rw [LinearBP.Path.length_queryAnswers, hfull.path_length_eq_finrank_pre hw p₂]
+    refine List.ext_getElem (by simp [hl₁, hl₂]) fun i hi₁ hi₂ ↦ ?_
+    have him : i < m := by simpa [hl₁] using hi₁
     have h := congrFun heq ⟨i, him⟩
     simpa [toBits, List.getElem_map] using h
   obtain ⟨hv, hp⟩ := path_eq_of_bits p₁ p₂ hbits
@@ -247,10 +246,10 @@ private theorem exists_depth_path {W : Type*} {Q : LinearBP E (ZMod 2) W}
       · rw [LinearBP.Path.follows_append, LinearBP.Path.follows_cons]
         exact ⟨hfol, rfl, LinearBP.Path.follows_nil Q w x⟩
 
-/-- Claim `clm:avg_case_1`: at a depth-`(n - d)` node `v` of an effectively strongly read-once
-full linear BP `Q`, if `k` paths meet at `v` and `f` is a directional affine extractor for
-dimension `d` with bias `ε ≥ 0`, then the number of wrong inputs passing through `v` is at least
-`(k * 2 ^ d / 2) * (1 - Real.sqrt (ε + 1 / k))`. -/
+/-- Claim 17 (`mixedness.tex:511-516`): at a depth-`(n - d)` node `v` of an effectively strongly
+read-once full linear BP `Q`, if `k` paths meet at `v` and `f` is a directional affine extractor
+for dimension `d` with bias `ε ≥ 0`, then the number of wrong inputs passing through `v` is at
+least `(k * 2 ^ d / 2) * (1 - Real.sqrt (ε + 1 / k))`. -/
 theorem wrongInputs_node_lower_bound [Fintype E] {W : Type*} [Finite W]
     {Q : LinearBP E (ZMod 2) W}
     (heff : Q.IsEffectivelyStronglyReadOnce) (hfull : Q.IsFull)
@@ -584,7 +583,7 @@ theorem wrongInputs_node_lower_bound [Fintype E] {W : Type*} [Finite W]
     rwa [abs_of_nonneg (mul_nonneg hcoeff_nn (Real.sqrt_nonneg _))] at h2
   linarith
 
-/-- Theorem `thm:avg_case_full`: if `f : E → ZMod 2` is a directional affine extractor for
+/-- Theorem 16 (`mixedness.tex:501-503`): if `f : E → ZMod 2` is a directional affine extractor for
 dimension `d` with bias `ε < 1 / 2`, then for every Boolean function `g : E → ZMod 2` computed by
 a strongly read-once linear branching program `P` of size at most `ε * 2 ^ (n - d - 1)`, we have
 `relDist f g ≥ (1 - Real.sqrt (2 * ε)) / 2`. -/
@@ -754,7 +753,7 @@ theorem IsDirectionalAffineExtractor.avgCase_lower_bound [Fintype E]
       obtain ⟨v, _, huniq⟩ := huniq_v x
       exact hne ((huniq v₁ ⟨hv₁, h1.1⟩).trans (huniq v₂ ⟨hv₂, h2.1⟩).symm)
     rw [hpart, Finset.card_biUnion hdisj]
-  -- Apply Claim `clm:avg_case_1` at every `v ∈ A` and sum
+  -- Apply Claim 17 at every `v ∈ A` and sum
   have hsum_claim :
       ∑ v ∈ A, ((kv v : ℝ) * (2 : ℝ) ^ d / 2) * (1 - Real.sqrt (ε + 1 / (kv v : ℝ))) ≤
         ((Finset.univ.filter fun x : E ↦ f x ≠ g x).card : ℝ) := by
@@ -850,7 +849,7 @@ theorem IsDirectionalAffineExtractor.avgCase_lower_bound [Fintype E]
   rw [relDist_def, le_div_iff₀ hcardE_pos]
   exact htotal
 
-/-- Concrete specialization of Theorem `thm:avg_case_full` to `E = Fin n → ZMod 2`. -/
+/-- Concrete specialization of Theorem 16 (`mixedness.tex:501-503`) to `E = Fin n → ZMod 2`. -/
 theorem IsDirectionalAffineExtractor.avgCase_lower_bound_fin
     {n d : ℕ} {V : Type*} [Fintype V] {ε : ℝ} {f g : (Fin n → ZMod 2) → ZMod 2}
     (hf : IsDirectionalAffineExtractor d ε f) (hε_lt : ε < 1 / 2)
@@ -923,34 +922,78 @@ theorem traceTripleFin_avgCase_lower_bound_half (k : ℕ) [NeZero k] {c : ℕ} (
   linarith
 
 /-- Non-vacuity witness showing that the hypotheses of `traceTripleFin_avgCase_lower_bound` are
-jointly inhabited by a concrete strongly read-once linear BP on `3 * 6 = 18` variables. -/
+jointly inhabited by a concrete 3-vertex strongly read-once linear BP on `3 * 7 = 21` variables
+computing the non-constant coordinate function `x ↦ x 0`. -/
 theorem traceTripleFin_avgCase_nonvacuous :
-    ∃ (P : LinearBP (Fin (3 * 6) → ZMod 2) (ZMod 2) Unit),
+    ∃ (P : LinearBP (Fin (3 * 7) → ZMod 2) (ZMod 2) (Fin 3)),
       P.IsStronglyReadOnce ∧
-      P.Computes (fun _ ↦ 0) ∧
-      (Fintype.card Unit : ℝ) ≤ (2 : ℝ) ^ ((6 : ℤ) - 2 * (2 : ℤ) - 1) ∧
+      P.Computes (fun x ↦ x 0) ∧
+      (Fintype.card (Fin 3) : ℝ) ≤ (2 : ℝ) ^ ((7 : ℤ) - 2 * (2 : ℤ) - 1) ∧
       (1 - Real.sqrt ((2 : ℝ) ^ (1 - (2 : ℤ)))) / 2 ≤
-        relDist (traceTripleFin 6) (fun _ ↦ 0) := by
-  let P : LinearBP (Fin (3 * 6) → ZMod 2) (ZMod 2) Unit :=
-    { source := ()
-      label := fun _ ↦ .sink 0
-      acyclic := fun _ h ↦ by
-        rcases Relation.TransGen.head'_iff.mp h with ⟨_, ⟨_, _, _, hl, _⟩, _⟩
-        cases hl
-      reachable := fun u ↦ by cases u; exact .refl }
+        relDist (traceTripleFin 7) (fun x ↦ x 0) := by
+  let q₀ : Module.Dual (ZMod 2) (Fin (3 * 7) → ZMod 2) := LinearMap.proj 0
+  let lbl : Fin 3 → NodeKind (Fin (3 * 7) → ZMod 2) (Fin 3) (ZMod 2)
+    | 0 => .query q₀ 1 2
+    | 1 => .sink 0
+    | 2 => .sink 1
+  have hlt : ∀ {u v : Fin 3}, HasEdge lbl u v → u.1 < v.1 := by
+    rintro u v ⟨q, z, o, hl, hmem⟩
+    fin_cases u <;> simp only [lbl] at hl <;> cases hl
+    rcases hmem with rfl | rfl <;> decide
+  have htr : ∀ {u v : Fin 3}, Relation.TransGen (HasEdge lbl) u v → u.1 < v.1 := fun h ↦ by
+    induction h with
+    | single he => exact hlt he
+    | tail _ he ih => exact ih.trans (hlt he)
+  let P : LinearBP (Fin (3 * 7) → ZMod 2) (ZMod 2) (Fin 3) :=
+    { source := 0
+      label := lbl
+      acyclic := fun v hv ↦ Nat.lt_irrefl _ (htr hv)
+      reachable := fun v ↦ by
+        fin_cases v
+        · exact .refl
+        · exact .single ⟨q₀, 1, 2, rfl, Or.inl rfl⟩
+        · exact .single ⟨q₀, 1, 2, rfl, Or.inr rfl⟩ }
   have hP : P.IsStronglyReadOnce := by
     rw [LinearBP.isStronglyReadOnce_iff_ne_zero_and_disjoint]
-    refine ⟨fun _ _ _ _ hl _ ↦ (by cases hl), fun _ ↦ ?_⟩
-    have hpost : P.post () = ⊥ := by
-      rw [eq_bot_iff]; exact Submodule.span_le.mpr fun _ ⟨_, _, _, hl, _⟩ ↦ by cases hl
-    rw [hpost, inf_bot_eq]
-  have hcomp : P.Computes (fun _ ↦ 0) := fun x ↦ by
-    rw [LinearBP.eval_def]
-    exact LinearBP.evalFrom_sink P rfl x
-  have hsize : (Fintype.card Unit : ℝ) ≤ (2 : ℝ) ^ ((6 : ℤ) - 2 * (2 : ℤ) - 1) := by norm_num
+    refine ⟨fun v q z o hl hq ↦ ?_, fun v ↦ ?_⟩
+    · fin_cases v <;> simp only [P, lbl] at hl <;> cases hl
+      have h1 := LinearMap.congr_fun hq (Pi.single 0 1)
+      simp [q₀] at h1
+    · fin_cases v
+      · change P.pre 0 ⊓ P.post 0 = ⊥
+        have hpre : P.pre 0 = ⊥ := by
+          rw [eq_bot_iff]; exact Submodule.span_le.mpr fun _ ⟨u, _, _, _, hu0⟩ ↦ by
+            have := htr hu0; exact absurd this (Nat.not_lt_zero _)
+        rw [hpre, bot_inf_eq]
+      · change P.pre 1 ⊓ P.post 1 = ⊥
+        have hpost : P.post 1 = ⊥ := by
+          rw [eq_bot_iff]; exact Submodule.span_le.mpr fun _ ⟨u, _, _, hl, h1u⟩ ↦ by
+            rcases Relation.ReflTransGen.cases_head h1u with rfl | ⟨w, hw, _⟩
+            · simp [P, lbl] at hl
+            · obtain ⟨_, _, _, hw', _⟩ := hw; simp [P, lbl] at hw'
+        rw [hpost, inf_bot_eq]
+      · change P.pre 2 ⊓ P.post 2 = ⊥
+        have hpost : P.post 2 = ⊥ := by
+          rw [eq_bot_iff]; exact Submodule.span_le.mpr fun _ ⟨u, _, _, hl, h2u⟩ ↦ by
+            rcases Relation.ReflTransGen.cases_head h2u with rfl | ⟨w, hw, _⟩
+            · simp [P, lbl] at hl
+            · obtain ⟨_, _, _, hw', _⟩ := hw; simp [P, lbl] at hw'
+        rw [hpost, inf_bot_eq]
+  have hcomp : P.Computes (fun x ↦ x 0) := fun x ↦ by
+    have hl0 : P.label 0 = .query q₀ 1 2 := rfl
+    have hl1 : P.label 1 = .sink 0 := rfl
+    have hl2 : P.label 2 = .sink 1 := rfl
+    rw [LinearBP.eval_def, show P.source = 0 from rfl, LinearBP.evalFrom_query P hl0]
+    split_ifs with hq
+    · rw [LinearBP.evalFrom_sink P hl1]; exact hq.symm
+    · rw [LinearBP.evalFrom_sink P hl2]
+      exact ((zmod2_cases (x 0)).resolve_left hq).symm
+  have hsize : (Fintype.card (Fin 3) : ℝ) ≤ (2 : ℝ) ^ ((7 : ℤ) - 2 * (2 : ℤ) - 1) := by norm_num
   exact ⟨P, hP, hcomp, hsize,
-    traceTripleFin_avgCase_lower_bound 6 (c := 2) (by decide) hP hcomp hsize⟩
+    traceTripleFin_avgCase_lower_bound 7 (c := 2) (by decide) hP hcomp hsize⟩
 
 end CubicCorollary
+
+attribute [nolint defsWithUnderscore] relDist
 
 end Papers.arxiv_2201_10997

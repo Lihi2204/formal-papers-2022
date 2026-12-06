@@ -42,7 +42,7 @@ None in the unitary semantics of the three-stage modulo adder circuit; see
 `README.md#formalization-notes` for the check-if qubit count and Table I boundary formulas.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03712
 

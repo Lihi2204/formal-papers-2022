@@ -37,7 +37,7 @@ Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`ar
 
 ## Main declarations
 
-- **Cumulants, skewness, and kurtosis** (Section 2.1, Eq. 2.15--2.16; Section 4, Table 3):
+- **Cumulants, skewness, and kurtosis** (Section 2.1, Eq. 2.17; Section 4, Table 3):
   `gtsCumulant`, `GTSParams.cumulant`, `gtsCumulant_succ_eq_integral_pow`,
   `gtsCumulant_even_pos`, `gtsCumulant_two_pos`, `gtsCumulant_time_scale`,
   `gtsCumulant_spatial_scale`, `gtsSkewness`, `gtsKurtosis`, `gtsExcessKurtosis`,
@@ -56,14 +56,14 @@ Tempered Stable distribution: Fractional Fourier Transform (FRFT) Approach* (`ar
 
 ## Source correspondence
 
-- `arXiv:2205.00586v1`, Section 2.1, Theorem 2.3 (`\label{lem7}`), Eq. 2.15--2.16:
+- `arXiv:2205.00586v1`, Section 2.1, Theorem 2.3, Eq. 2.17:
   `gtsCumulant`, `cumulant_id_gtsMeasure`, `cumulant_of_hasLaw_gtsMeasure`,
   `cumulant_id_gtsTimeMeasure`, `iteratedDeriv_cgf_gtsMeasure_zero`, `integral_id_gtsMeasure`,
   `variance_id_gtsMeasure`, `centralMoment_three_id_gtsMeasure`, `centralMoment_four_id_gtsMeasure`.
-- `arXiv:2205.00586v1`, Section 4, Table 3 (`\label{tab:3}`): `gtsSkewness`, `gtsKurtosis`.
+- `arXiv:2205.00586v1`, Section 4, Table 3: `gtsSkewness`, `gtsKurtosis`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,13 +86,13 @@ def gtsCumulant (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) (k : ℕ) : ℝ
           (αNeg * Real.Gamma (((k + 2 : ℕ) : ℝ) - βNeg) / lamNeg ^ (((k + 2 : ℕ) : ℝ) - βNeg))
 
 @[simp, grind =] theorem gtsCumulant_zero (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
-    gtsCumulant μ βPos βNeg αPos αNeg lamPos lamNeg 0 = 0 := rfl
+    gtsCumulant μ βPos βNeg αPos αNeg lamPos lamNeg 0 = 0 := by rfl
 
 /-- Closed-form first cumulant $\kappa_1$ of the GTS distribution. -/
 theorem gtsCumulant_one (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
     gtsCumulant μ βPos βNeg αPos αNeg lamPos lamNeg 1 =
       μ + αPos * Real.Gamma (1 - βPos) / lamPos ^ (1 - βPos) -
-        αNeg * Real.Gamma (1 - βNeg) / lamNeg ^ (1 - βNeg) := rfl
+        αNeg * Real.Gamma (1 - βNeg) / lamNeg ^ (1 - βNeg) := by rfl
 
 /-- Closed-form $k$-th cumulant $\kappa_k$ for $k \ge 2$. -/
 theorem gtsCumulant_of_two_le (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) {k : ℕ} (hk : 2 ≤ k) :
@@ -224,9 +224,9 @@ def GTSParams.cumulant (p : GTSParams) (k : ℕ) : ℝ :=
   gtsCumulant p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg k
 
 theorem GTSParams.cumulant_def (p : GTSParams) (k : ℕ) :
-    p.cumulant k = gtsCumulant p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg k := rfl
+    p.cumulant k = gtsCumulant p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg k := by rfl
 
-@[simp, grind =] theorem GTSParams.cumulant_zero (p : GTSParams) : p.cumulant 0 = 0 := rfl
+@[simp, grind =] theorem GTSParams.cumulant_zero (p : GTSParams) : p.cumulant 0 = 0 := by rfl
 
 /-- Nonnegativity of `p.cumulant 2` for any `p : GTSParams`. -/
 theorem GTSParams.cumulant_two_nonneg (p : GTSParams) : 0 ≤ p.cumulant 2 :=
@@ -247,7 +247,7 @@ def gtsSkewness (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) : ℝ :=
 theorem gtsSkewness_def (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
     gtsSkewness μ βPos βNeg αPos αNeg lamPos lamNeg =
       gtsCumulant μ βPos βNeg αPos αNeg lamPos lamNeg 3 /
-        (gtsCumulant μ βPos βNeg αPos αNeg lamPos lamNeg 2) ^ (3 / 2 : ℝ) := rfl
+        (gtsCumulant μ βPos βNeg αPos αNeg lamPos lamNeg 2) ^ (3 / 2 : ℝ) := by rfl
 
 /-- Theoretical kurtosis $3 + \kappa_4 / \kappa_2^2$. -/
 def gtsKurtosis (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) : ℝ :=
@@ -257,7 +257,7 @@ def gtsKurtosis (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) : ℝ :=
 theorem gtsKurtosis_def (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
     gtsKurtosis μ βPos βNeg αPos αNeg lamPos lamNeg =
       3 + gtsCumulant μ βPos βNeg αPos αNeg lamPos lamNeg 4 /
-        (gtsCumulant μ βPos βNeg αPos αNeg lamPos lamNeg 2) ^ 2 := rfl
+        (gtsCumulant μ βPos βNeg αPos αNeg lamPos lamNeg 2) ^ 2 := by rfl
 
 /-- Theoretical excess kurtosis $\kappa_4 / \kappa_2^2$. -/
 def gtsExcessKurtosis (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) : ℝ :=
@@ -267,7 +267,7 @@ def gtsExcessKurtosis (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) : ℝ :=
 /-- Decomposition of kurtosis as $3$ plus excess kurtosis. -/
 theorem gtsKurtosis_eq_three_add_excessKurtosis (μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ) :
     gtsKurtosis μ βPos βNeg αPos αNeg lamPos lamNeg =
-      3 + gtsExcessKurtosis μ βPos βNeg αPos αNeg lamPos lamNeg := rfl
+      3 + gtsExcessKurtosis μ βPos βNeg αPos αNeg lamPos lamNeg := by rfl
 
 /-- Strict leptokurticity ($3 < \mathrm{kurtosis}$) for every non-degenerate GTS law. -/
 theorem three_lt_gtsKurtosis {μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ}
@@ -314,11 +314,11 @@ def GTSParams.excessKurtosis (p : GTSParams) : ℝ :=
   gtsExcessKurtosis p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg
 
 theorem GTSParams.skewness_def (p : GTSParams) :
-    p.skewness = gtsSkewness p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg := rfl
+    p.skewness = gtsSkewness p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg := by rfl
 theorem GTSParams.kurtosis_def (p : GTSParams) :
-    p.kurtosis = gtsKurtosis p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg := rfl
+    p.kurtosis = gtsKurtosis p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg := by rfl
 theorem GTSParams.excessKurtosis_def (p : GTSParams) :
-    p.excessKurtosis = gtsExcessKurtosis p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg := rfl
+    p.excessKurtosis = gtsExcessKurtosis p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg := by rfl
 
 /-- Strict leptokurticity ($3 < p.\mathrm{kurtosis}$) when `0 < p.αPos ∨ 0 < p.αNeg`. -/
 theorem GTSParams.three_lt_kurtosis (p : GTSParams) (hα : 0 < p.αPos ∨ 0 < p.αNeg) :
@@ -942,8 +942,9 @@ theorem cgf_id_gtsTimeMeasure {t μ βPos βNeg αPos αNeg lamPos lamNeg θ : �
 theorem mem_integrableExpSet_gtsMeasure {μ βPos βNeg αPos αNeg lamPos lamNeg θ : ℝ}
     (hβPos : βPos < 1) (hβNeg : βNeg < 1) (hαPos : 0 ≤ αPos) (hαNeg : 0 ≤ αNeg)
     (hlamPos : 0 < lamPos) (hlamNeg : 0 < lamNeg) (hθ : θ ∈ Ioo (-lamNeg) lamPos) :
-    θ ∈ integrableExpSet id (gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg) :=
-  mem_integrableExpSet_gtsTimeMeasure zero_le_one hβPos hβNeg hαPos hαNeg hlamPos hlamNeg hθ
+    θ ∈ integrableExpSet id (gtsMeasure μ βPos βNeg αPos αNeg lamPos lamNeg) := by
+  rw [gtsMeasure_def]
+  exact mem_integrableExpSet_gtsTimeMeasure zero_le_one hβPos hβNeg hαPos hαNeg hlamPos hlamNeg hθ
 
 /-- Containment of `(-lamNeg, lamPos)` in the interior of `integrableExpSet id (gtsMeasure ...)`. -/
 theorem Ioo_subset_interior_integrableExpSet_gtsMeasure {μ βPos βNeg αPos αNeg lamPos lamNeg : ℝ}
@@ -1182,7 +1183,7 @@ theorem iteratedDeriv_gtsComplexExp_zero {μ βPos βNeg αPos αNeg lamPos lamN
         (hasDerivAt_integral_pow_cexp_ball hβPos hβNeg hαPos hαNeg (m + 1) (by omega) hz)
       rw [zero_add] at hsum
       have hG_eq : G (m + 1) = (fun _ : ℂ ↦ if m + 1 = 1 then (μ : ℂ) else 0) +
-          (fun w : ℂ ↦ ∫ y : ℝ, (y : ℂ) ^ (m + 1) * Complex.exp (w * (y : ℂ)) ∂V) := rfl
+          (fun w : ℂ ↦ ∫ y : ℝ, (y : ℂ) ^ (m + 1) * Complex.exp (w * (y : ℂ)) ∂V) := by rfl
       rw [hG_eq, hsum.deriv]; simp [G, V, Nat.add_eq_zero_iff]
   cases k with
   | zero => simp
@@ -1298,8 +1299,9 @@ theorem cumulant_id_gtsTimeMeasure {t μ βPos βNeg αPos αNeg lamPos lamNeg :
 
 /-- Canonical `ProbabilityTheory.cumulant` of `p.measure` equals `p.cumulant k`. -/
 theorem GTSParams.probCumulant_eq_cumulant (p : GTSParams) (k : ℕ) :
-    ProbabilityTheory.cumulant id k p.measure = p.cumulant k :=
-  cumulant_id_gtsMeasure p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
+    ProbabilityTheory.cumulant id k p.measure = p.cumulant k := by
+  rw [GTSParams.measure_def, GTSParams.cumulant_def]
+  exact cumulant_id_gtsMeasure p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg p.αNeg_nonneg
     p.lamPos_pos p.lamNeg_pos k
 end AnalyticAndCumulants
 

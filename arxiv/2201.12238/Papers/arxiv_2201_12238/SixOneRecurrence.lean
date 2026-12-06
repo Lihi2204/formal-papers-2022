@@ -36,25 +36,33 @@ holds.
   `Papers.arxiv_2201_12238.sixOneCount_add_five`:
   $5$-bit sliding-window dynamic program proving `sixOneCount (k + 5) = (sixOneDP k).sum` for
   all `k : ℕ`.
-- `Papers.arxiv_2201_12238.sixOneCount_recurrence_iff`:
-  exact length characterization proving that the order-$12$ recurrence holds if and only if
-  `6 ≤ n ∨ n = 3 ∨ n = 4` (with counterexamples at `n ∈ {0, 1, 2, 5}`).
+- `Papers.arxiv_2201_12238.sixOneCount_recurrence_iff`,
+  `Papers.arxiv_2201_12238.sixOneCount_eq_prefix_three_iff`,
+  `Papers.arxiv_2201_12238.sixOneCount_eq_prefix_four_iff`,
+  `Papers.arxiv_2201_12238.prefixBalancedCount_one_one_zero_iff`,
+  `Papers.arxiv_2201_12238.prefixBalancedCount_zero_zero_one_iff`,
+  `Papers.arxiv_2201_12238.prefixBalancedCount_zero_four_iff`,
+  `Papers.arxiv_2201_12238.prefixBalancedCount_one_four_iff`,
+  `Papers.arxiv_2201_12238.sixOneCount_recurrence_diff_iff`:
+  exact length characterizations across all `n : ℕ` for the order-$12$ recurrence
+  (`6 ≤ n ∨ n = 3 ∨ n = 4`) and for each of the auxiliary identities from Lemmas 2–5
+  (with counterexamples at all failing small lengths).
 
 ## Source correspondence
 
-Corresponds to the main recurrence theorem (, lines 314–317 and
+Corresponds to the main recurrence theorem (Theorem 2, lines 314–317 and
 lines 369–395) of Section V in
 `Coding-for-locally-balanced-ISIT.tex`.
 
 ## Formalization Notes
 
-Theorem  in Section V is stated without a lower bound on `n`. While the
+Theorem 2 in Section V is stated without a lower bound on `n`. While the
 deduction holds for every `n ≥ 6` (and the numerical identity also holds at `n = 3` and `n = 4`),
 the order-$12$ recurrence fails at `n = 0` (`1662 ≠ 1661`), `n = 1` (`2974 ≠ 2970`), `n = 2`
 (`5326 ≠ 5322`), and `n = 5` (`30604 ≠ 30606`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2201_12238
 
@@ -738,6 +746,146 @@ theorem sixOneCount_recurrence_iff (n : ℕ) :
     · exact sixOneCount_recurrence hn
     · exact sixOneCount_recurrence_at_three
     · exact sixOneCount_recurrence_at_four
+
+/-- Exact characterization of the lengths `n` satisfying the first prefix-extension identity
+(Lemma 2): `f_n = f_{n+3}(000) + f_{n+3}(111)` holds if and only if `6 ≤ n ∨ n = 3 ∨ n = 4`. -/
+theorem sixOneCount_eq_prefix_three_iff (n : ℕ) :
+    (sixOneCount n = prefixBalancedCount (n + 3) 3 ![0, 0, 0] +
+      prefixBalancedCount (n + 3) 3 ![1, 1, 1]) ↔ 6 ≤ n ∨ n = 3 ∨ n = 4 := by
+  constructor
+  · intro heq
+    by_contra hnot
+    have hlt : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 5 := by omega
+    rcases hlt with rfl | rfl | rfl | rfl
+    · exact sixOneCount_ne_prefix_three_zero heq
+    · exact sixOneCount_ne_prefix_three_one heq
+    · exact sixOneCount_ne_prefix_three_two heq
+    · exact sixOneCount_ne_prefix_three_five heq
+  · rintro (hn | rfl | rfl)
+    · exact sixOneCount_eq_prefix_three hn
+    · exact sixOneCount_eq_prefix_three_at_three
+    · exact sixOneCount_eq_prefix_three_at_four
+
+/-- Exact characterization of the lengths `n` satisfying the four-bit prefix-extension identity
+(Lemma 2): `f_n = f_{n+4}(1000) + f_{n+4}(0111)` holds if and only if `6 ≤ n ∨ n = 3 ∨ n = 4`. -/
+theorem sixOneCount_eq_prefix_four_iff (n : ℕ) :
+    (sixOneCount n = prefixBalancedCount (n + 4) 4 ![1, 0, 0, 0] +
+      prefixBalancedCount (n + 4) 4 ![0, 1, 1, 1]) ↔ 6 ≤ n ∨ n = 3 ∨ n = 4 := by
+  constructor
+  · intro heq
+    by_contra hnot
+    have hlt : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 5 := by omega
+    rcases hlt with rfl | rfl | rfl | rfl
+    · exact sixOneCount_ne_prefix_four_zero heq
+    · exact sixOneCount_ne_prefix_four_one heq
+    · exact sixOneCount_ne_prefix_four_two heq
+    · exact sixOneCount_ne_prefix_four_five heq
+  · rintro (hn | rfl | rfl)
+    · exact sixOneCount_eq_prefix_four hn
+    · exact sixOneCount_eq_prefix_four_at_three
+    · exact sixOneCount_eq_prefix_four_at_four
+
+/-- Exact characterization of the lengths `n` satisfying the second prefix-extension identity
+(Lemma 3): `f_{n+2}(110) = f_n(0) - f_n(0111)` holds if and only if `n ≠ 5`. -/
+theorem prefixBalancedCount_one_one_zero_iff (n : ℕ) :
+    prefixBalancedCount (n + 2) 3 ![1, 1, 0] =
+      prefixBalancedCount n 1 ![0] - prefixBalancedCount n 4 ![0, 1, 1, 1] ↔ n ≠ 5 := by
+  constructor
+  · intro heq h5
+    subst h5
+    exact prefixBalancedCount_one_one_zero_ne_five heq
+  · intro hne
+    by_cases hn6 : 6 ≤ n
+    · exact prefixBalancedCount_one_one_zero hn6
+    · have hlt : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 := by omega
+      rcases hlt with rfl | rfl | rfl | rfl | rfl
+      · decide
+      · decide
+      · decide
+      · decide
+      · rw [show (4 + 2 : ℕ) = 3 + 3 by rfl,
+          prefixBalancedCount_add_of_lt (by decide : 3 < 6)]
+        decide
+
+/-- Exact characterization of the lengths `n` satisfying the complementary second prefix-extension
+identity (Lemma 3): `f_{n+2}(001) = f_n(1) - f_n(1000)` holds if and only if `n ≠ 5`. -/
+theorem prefixBalancedCount_zero_zero_one_iff (n : ℕ) :
+    prefixBalancedCount (n + 2) 3 ![0, 0, 1] =
+      prefixBalancedCount n 1 ![1] - prefixBalancedCount n 4 ![1, 0, 0, 0] ↔ n ≠ 5 := by
+  have hc1 : prefixBalancedCount (n + 2) 3 ![0, 0, 1] =
+      prefixBalancedCount (n + 2) 3 ![1, 1, 0] := by
+    rw [← prefixBalancedCount_complement (n + 2) 3 ![1, 1, 0]]
+    congr 1; ext i; fin_cases i <;> decide
+  have hc2 : prefixBalancedCount n 1 ![1] = prefixBalancedCount n 1 ![0] := by
+    rw [← prefixBalancedCount_complement n 1 ![0]]
+    congr 1; ext i; fin_cases i; decide
+  have hc3 : prefixBalancedCount n 4 ![1, 0, 0, 0] =
+      prefixBalancedCount n 4 ![0, 1, 1, 1] := by
+    rw [← prefixBalancedCount_complement n 4 ![0, 1, 1, 1]]
+    congr 1; ext i; fin_cases i <;> decide
+  rw [hc1, hc2, hc3]
+  exact prefixBalancedCount_one_one_zero_iff n
+
+/-- Exact characterization of the lengths `n` satisfying the third prefix-extension identity
+(Lemma 4): `f_{n+4}(0000) = f_n(11)` holds if and only if `6 ≤ n ∨ n = 2 ∨ n = 3 ∨ n = 4`. -/
+theorem prefixBalancedCount_zero_four_iff (n : ℕ) :
+    prefixBalancedCount (n + 4) 4 ![0, 0, 0, 0] = prefixBalancedCount n 2 ![1, 1] ↔
+      6 ≤ n ∨ n = 2 ∨ n = 3 ∨ n = 4 := by
+  constructor
+  · intro heq
+    by_contra hnot
+    have hlt : n = 0 ∨ n = 1 ∨ n = 5 := by omega
+    rcases hlt with rfl | rfl | rfl
+    · exact prefixBalancedCount_zero_four_ne_zero heq
+    · exact prefixBalancedCount_zero_four_ne_one heq
+    · exact prefixBalancedCount_zero_four_ne_five heq
+  · rintro (hn | rfl | rfl | rfl)
+    · exact prefixBalancedCount_zero_four hn
+    · rw [show (2 + 4 : ℕ) = 4 + 2 by rfl,
+        prefixBalancedCount_add_of_lt (by decide : 2 < 6)]
+      decide
+    · rw [show (3 + 4 : ℕ) = 4 + 3 by rfl,
+        prefixBalancedCount_add_of_lt (by decide : 3 < 6)]
+      decide
+    · rw [show (4 + 4 : ℕ) = 4 + 4 by rfl,
+        prefixBalancedCount_add_of_lt (by decide : 4 < 6)]
+      decide
+
+/-- Exact characterization of the lengths `n` satisfying the complementary third prefix-extension
+identity (Lemma 4): `f_{n+4}(1111) = f_n(00)` holds if and only if
+`6 ≤ n ∨ n = 2 ∨ n = 3 ∨ n = 4`. -/
+theorem prefixBalancedCount_one_four_iff (n : ℕ) :
+    prefixBalancedCount (n + 4) 4 ![1, 1, 1, 1] = prefixBalancedCount n 2 ![0, 0] ↔
+      6 ≤ n ∨ n = 2 ∨ n = 3 ∨ n = 4 := by
+  have hc1 : prefixBalancedCount (n + 4) 4 ![1, 1, 1, 1] =
+      prefixBalancedCount (n + 4) 4 ![0, 0, 0, 0] := by
+    rw [← prefixBalancedCount_complement (n + 4) 4 ![0, 0, 0, 0]]
+    congr 1; ext i; fin_cases i <;> decide
+  have hc2 : prefixBalancedCount n 2 ![0, 0] = prefixBalancedCount n 2 ![1, 1] := by
+    rw [← prefixBalancedCount_complement n 2 ![1, 1]]
+    congr 1; ext i; fin_cases i <;> decide
+  rw [hc1, hc2]
+  exact prefixBalancedCount_zero_four_iff n
+
+/-- Exact characterization of the lengths `n` satisfying the fourth prefix-extension identity
+(Lemma 5): it holds if and only if `4 ≤ n`. -/
+theorem sixOneCount_recurrence_diff_iff (n : ℕ) :
+    ((sixOneCount (n + 3) : ℤ) - sixOneCount (n + 2) - sixOneCount (n + 1) - sixOneCount n =
+      -(prefixBalancedCount (n + 1) 4 ![0, 0, 0, 0] : ℤ) -
+        prefixBalancedCount (n + 1) 4 ![1, 1, 1, 1] -
+        prefixBalancedCount n 3 ![0, 0, 0] -
+        prefixBalancedCount n 3 ![1, 1, 1]) ↔ 4 ≤ n := by
+  constructor
+  · intro heq
+    by_contra hnot
+    have hlt : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 := by omega
+    rcases hlt with rfl | rfl | rfl | rfl
+    · exact sixOneCount_recurrence_diff_ne_zero heq
+    · exact sixOneCount_recurrence_diff_ne_one heq
+    · exact sixOneCount_recurrence_diff_ne_two heq
+    · exact sixOneCount_recurrence_diff_ne_three heq
+  · intro hn
+    exact sixOneCount_recurrence_diff hn
 
 end FiveBitDynamicProgram
 

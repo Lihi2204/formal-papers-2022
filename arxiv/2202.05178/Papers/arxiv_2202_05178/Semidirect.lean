@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Battarbee, Delaram Kahrobaei,
    Siamak F. Shahandashti, "Semidirect Product Key Exchange: the State of Play",
-   arXiv:2202.05178, https://arxiv.org/abs/2202.05178. Original paper copyright (c) 2022 the
+   arXiv:2202.05178v1, https://arxiv.org/abs/2202.05178v1. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Algebra.Group.Units.Basic
 # Semidirect Product Key Exchange and the MR Cryptosystem
 
 This module formalizes Section 1 and the semigroup generalization of Section 2 of
-*Semidirect Product Key Exchange: the State of Play* (`arXiv:2202.05178`, `main.tex:31-89`):
+*Semidirect Product Key Exchange: the State of Play* (`arXiv:2202.05178v1`, `main.tex:31-89`):
 
 - **Section 1.1 (`main.tex:32-43`)**: Diffie-Hellman key agreement (`dhke_key_agreement_nat`,
   `dhke_key_agreement_int`).
@@ -202,14 +202,12 @@ instance {G H : Type*} [Group G] [Group H] (ρ : H →* (MulAut G)ᵐᵒᵖ) :
 /-- The `left` coordinate of `1` in `RightGroupSemidirect ρ`. -/
 @[simp]
 theorem RightGroupSemidirect.one_left {G H : Type*} [Group G] [Group H]
-    {ρ : H →* (MulAut G)ᵐᵒᵖ} : (1 : RightGroupSemidirect ρ).left = 1 := by
-  rfl
+    {ρ : H →* (MulAut G)ᵐᵒᵖ} : (1 : RightGroupSemidirect ρ).left = 1 := by rfl
 
 /-- The `right` coordinate of `1` in `RightGroupSemidirect ρ`. -/
 @[simp]
 theorem RightGroupSemidirect.one_right {G H : Type*} [Group G] [Group H]
-    {ρ : H →* (MulAut G)ᵐᵒᵖ} : (1 : RightGroupSemidirect ρ).right = 1 := by
-  rfl
+    {ρ : H →* (MulAut G)ᵐᵒᵖ} : (1 : RightGroupSemidirect ρ).right = 1 := by rfl
 
 /-- The `left` coordinate of a product in `RightGroupSemidirect ρ` (`main.tex:50`). -/
 @[simp]
@@ -229,15 +227,13 @@ theorem RightGroupSemidirect.mul_right {G H : Type*} [Group G] [Group H]
 @[simp]
 theorem RightGroupSemidirect.inv_left {G H : Type*} [Group G] [Group H]
     {ρ : H →* (MulAut G)ᵐᵒᵖ} (a : RightGroupSemidirect ρ) :
-    a⁻¹.left = (ρ a.right⁻¹).unop a.left⁻¹ := by
-  rfl
+    a⁻¹.left = (ρ a.right⁻¹).unop a.left⁻¹ := by rfl
 
 /-- The `right` coordinate of an inverse in `RightGroupSemidirect ρ`. -/
 @[simp]
 theorem RightGroupSemidirect.inv_right {G H : Type*} [Group G] [Group H]
     {ρ : H →* (MulAut G)ᵐᵒᵖ} (a : RightGroupSemidirect ρ) :
-    a⁻¹.right = a.right⁻¹ := by
-  rfl
+    a⁻¹.right = a.right⁻¹ := by rfl
 
 /-- Convert a right automorphism action `ρ : H →* (MulAut G)ᵐᵒᵖ` into a standard left
 automorphism action `H →* MulAut G` by `h ↦ (ρ h⁻¹).unop`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nizar El Idrissi and Samir Kabbaj,
    "Functions with a maximal number of finite invariant or internally-1-quasi-invariant sets or
-   supersets", arXiv:2210.11412, https://arxiv.org/abs/2210.11412 (2023). Original paper
+   supersets", arXiv:2210.11412v2, https://arxiv.org/abs/2210.11412 (2023). Original paper
    copyright (c) 2023 Nizar El Idrissi and Samir Kabbaj, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -53,27 +53,27 @@ axioms.
 Corresponds to `article.tex`, Sections 7.3 and 7.4
 (lines 879–1005):
 
-- Unlabelled definition of `\preceq_\phi` (lines 879–882): `orbitLE`, `isPreorder_orbitLE`,
+- Definition 7.3 (`article.tex:879–882`): `orbitLE`, `isPreorder_orbitLE`,
   `isPartialOrder_orbitLE_iff`, `isPartialOrder_orbitLE_of_forall_infinite`, `finTwoSwap`,
   `finTwoSwap_orbitLE_not_antisymm`.
-- `\label{propOrbitsInfiniteGuExistEquiv}` (lines 886–911):
+- Proposition 7.5 (`article.tex:886–911`):
   `exists_satisfiesP2_tfae_of_forall_infinite`,
   `exists_satisfiesP2_iff_totalOrder_of_forall_infinite`, `isTotalOrder_orbitLE_succ`,
   `not_exists_satisfiesP2_sum_succ`.
-- `\label{corollaryGuExistEquiv}` (lines 915–922): `infiniteOrbitSet`, `finiteOrbitSet`,
+- Corollary 7.1 (`article.tex:915–922`): `infiniteOrbitSet`, `finiteOrbitSet`,
   `mapsTo_infiniteOrbitSet`, `mapsTo_finiteOrbitSet`,
   `disjoint_infiniteOrbitSet_finiteOrbitSet`, `infiniteOrbitSet_union_finiteOrbitSet`,
   `isPartialOrder_orbitLE_infiniteOrbitSet`,
   `exists_satisfiesP2_iff_totalOrder_infiniteOrbitSet`, `mixedOrbitMap`,
   `exists_satisfiesP2_mixedOrbitMap`.
-- `\label{lemmaOrbPhiITotalOrder}` (lines 924–929):
+- Lemma 7.3 (`article.tex:924–929`):
   `isTotal_orbitLE_of_forwardOrbit_eq_univ`, `isTotalOrder_orbitLE_of_forwardOrbit_eq_univ`.
-- `\label{propTripleCharacOrbPhiI}` (lines 937–955): `exists_cofinite_and_satisfiesP2_tfae`.
-- Explicit construction (lines 958–972): `orbitMaxIndex`, `orbitMaxPoint`, `orbitMaxSuperset`,
-  `isGreatest_orbitMaxIndex`, `satisfiesP2_of_forwardOrbit_eq_univ_explicit`.
-- Unlabelled remark (lines 976–983): `forwardOrbit_conj_succ_eq_univ`, `altParityShift`,
+- Proposition 7.6 (`article.tex:937–955`): `exists_cofinite_and_satisfiesP2_tfae`.
+- Explicit construction (`article.tex:958–972`): `orbitMaxIndex`, `orbitMaxPoint`,
+  `orbitMaxSuperset`, `isGreatest_orbitMaxIndex`, `satisfiesP2_of_forwardOrbit_eq_univ_explicit`.
+- Remark 7.1 (`article.tex:976–983`): `forwardOrbit_conj_succ_eq_univ`, `altParityShift`,
   `forwardOrbit_altParityShift_zero_eq_univ`, `altParityShift_ne_succ`.
-- `\label{propIrreducibilityPhiGu}` (lines 988–1005) and Section 6.2 remark deduction:
+- Proposition 7.7 (`article.tex:988–1005`) and Section 6.2 remark deduction:
   `eq_id_of_satisfiesP2_comp_of_injective`, `eq_id_of_satisfiesP2_comp`,
   `eq_id_of_bijective_of_interval_max_via_irreducibility`.
 -/
@@ -993,7 +993,10 @@ theorem eq_id_of_satisfiesP2_comp_of_injective {I : Type*} {φ α β : I → I}
     rwa [hcomp, Function.comp_apply, hxy] at hφx
   have hv_sing : ∀ b : I, v (NonemptyFinset.singleton b) = α b := fun b ↦ by
     dsimp only [v]
-    rw [Finset.mem_singleton.mp (satisfiesP2_iff.mp hP2 (NonemptyFinset.singleton b)).1]
+    have hu : u (NonemptyFinset.singleton b) ∈ ({b} : Finset I) := by
+      simpa [NonemptyFinset.singleton_val] using
+        (satisfiesP2_iff.mp hP2 (NonemptyFinset.singleton b)).1
+    rw [Finset.mem_singleton.mp hu]
   have hα_inf : ∀ b : I, (forwardOrbit β (α b)).Infinite := fun b ↦ by
     obtain ⟨a, haG, hainf⟩ := hinf (NonemptyFinset.singleton b)
     have hvs := (mem_forwardOrbit_of_satisfiesP1_of_infinite hP1β haG hainf).2
@@ -1001,7 +1004,7 @@ theorem eq_id_of_satisfiesP2_comp_of_injective {I : Type*} {φ α β : I → I}
   have hα_per : ∀ b : I, ∃ n : ℕ, 0 < n ∧ (α^[n]) b = b := fun b ↦ by
     let sb := NonemptyFinset.singleton b
     have hbG : b ∈ ((G sb).1 : Set I) :=
-      Finset.mem_coe.mpr ((satisfiesP2_iff.mp hP2 sb).2.1 (Finset.mem_singleton_self b))
+      Finset.mem_coe.mpr ((satisfiesP2_iff.mp hP2 sb).2.1 (by simp [sb]))
     have hsub : forwardOrbit α b ⊆ ((G sb).1 : Set I) := fun _ hx ↦ by
       rcases mem_forwardOrbit_iff.mp hx with ⟨k, rfl⟩
       exact (hmapsα sb).iterate k hbG
@@ -1016,7 +1019,7 @@ theorem eq_id_of_satisfiesP2_comp_of_injective {I : Type*} {φ α β : I → I}
   have hstepβ : ∀ b : I, orbitLE β (α b) (α (α b)) := fun b ↦ by
     let s := NonemptyFinset.singleton (α b)
     have hαbG : α b ∈ (G s).1 :=
-      (satisfiesP2_iff.mp hP2 s).2.1 (Finset.mem_singleton_self (α b))
+      (satisfiesP2_iff.mp hP2 s).2.1 (by simp [s])
     have hmem := (mem_forwardOrbit_of_satisfiesP1_of_infinite hP1β hαbG (hβ_inf (α b))).1
     rw [hv_sing (α b)] at hmem
     exact orbitLE_iff.mpr hmem

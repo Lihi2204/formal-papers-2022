@@ -68,12 +68,11 @@ standard Lean axioms:
 
 Corresponds to `Jalota.ea.Arxiv_Oct27_2022.tex` (`\arxivtrue`):
 
-- Section 6.1 (`\label{subsec:bi-level}`, Program `(5a)-(5b)`): `IsBilevelOptimal`.
+- Section 6.1 (Program `(5a)-(5b)`): `IsBilevelOptimal`.
 - Examples 1–4: `intervalSchemeSet`,
   `timeInvariantSchemeSet`, `timeInvariantSchemeHomeomorph`, `paretoSocietalCost`,
   `negTollRevenue`.
-- Section 6.2 and Corollary 1 (`\label{cor:FunctionCont}`,
-  Appendix C.9): `denseSamplingGrid`, `card_denseSamplingGrid_le`,
+- Section 6.2 and Corollary 1 (Appendix C.9): `denseSamplingGrid`, `card_denseSamplingGrid_le`,
   `timeInvariantDenseSamplingGrid`, `card_timeInvariantDenseSamplingGrid_le`,
   `denseSampling_approx_optimal`, `totalTravelTime`, `continuousOn_comp_uniqueEquilibriumEdgeFlow`,
   `continuousOn_comp_uniqueEquilibriumEdgeFlow_open`,
@@ -87,7 +86,7 @@ Corresponds to `Jalota.ea.Arxiv_Oct27_2022.tex` (`\arxivtrue`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_15907
 
@@ -111,16 +110,16 @@ theorem isBilevelOptimal_def (GE GI : Type*) [Fintype GE] [Fintype GI] {T : ℕ}
     (FU : Set (CBCPParams T)) (pStar : CBCPParams T) (yStar : Flow GE GI T) :
     IsBilevelOptimal GE GI v l f FU pStar yStar =
       (pStar ∈ FU ∧ yStar ∈ equilibriumSet GE GI v l pStar ∧
-        ∀ p ∈ FU, ∀ y ∈ equilibriumSet GE GI v l p, f pStar yStar ≤ f p y) := rfl
+        ∀ p ∈ FU, ∀ y ∈ equilibriumSet GE GI v l p, f pStar yStar ≤ f p y) := by rfl
 
 /-- Logical equivalence unfolding `IsBilevelOptimal`. -/
-@[simp, grind =]
+@[grind =]
 theorem isBilevelOptimal_iff {GE GI : Type*} [Fintype GE] [Fintype GI] {T : ℕ}
     {v : Fin T → GE ⊕ GI → ℝ} {l : Fin 2 → ℝ → ℝ} {f : CBCPParams T → Flow GE GI T → ℝ}
     {FU : Set (CBCPParams T)} {pStar : CBCPParams T} {yStar : Flow GE GI T} :
     IsBilevelOptimal GE GI v l f FU pStar yStar ↔
       pStar ∈ FU ∧ yStar ∈ equilibriumSet GE GI v l pStar ∧
-        ∀ p ∈ FU, ∀ y ∈ equilibriumSet GE GI v l p, f pStar yStar ≤ f p y := Iff.rfl
+        ∀ p ∈ FU, ∀ y ∈ equilibriumSet GE GI v l p, f pStar yStar ≤ f p y := by exact Iff.rfl
 
 /-- Box-constrained upper-level feasibility set of CBCP schemes (Example 1). -/
 def intervalSchemeSet (T : ℕ) (τLo τHi BLo BHi : ℝ) : Set (CBCPParams T) :=
@@ -129,13 +128,13 @@ def intervalSchemeSet (T : ℕ) (τLo τHi BLo BHi : ℝ) : Set (CBCPParams T) :
 /-- Definitional equality for `intervalSchemeSet`. -/
 theorem intervalSchemeSet_def (T : ℕ) (τLo τHi BLo BHi : ℝ) :
     intervalSchemeSet T τLo τHi BLo BHi =
-      {p | (∀ t, p.1 t ∈ Set.Icc τLo τHi) ∧ p.2 ∈ Set.Icc BLo BHi} := rfl
+      {p | (∀ t, p.1 t ∈ Set.Icc τLo τHi) ∧ p.2 ∈ Set.Icc BLo BHi} := by rfl
 
 /-- Membership characterization for `intervalSchemeSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_intervalSchemeSet_iff {T : ℕ} {τLo τHi BLo BHi : ℝ} {p : CBCPParams T} :
     p ∈ intervalSchemeSet T τLo τHi BLo BHi ↔
-      (∀ t, p.1 t ∈ Set.Icc τLo τHi) ∧ p.2 ∈ Set.Icc BLo BHi := Iff.rfl
+      (∀ t, p.1 t ∈ Set.Icc τLo τHi) ∧ p.2 ∈ Set.Icc BLo BHi := by exact Iff.rfl
 
 /-- `intervalSchemeSet T τLo τHi BLo BHi` is compact in `CBCPParams T`. -/
 theorem isCompact_intervalSchemeSet (T : ℕ) (τLo τHi BLo BHi : ℝ) :
@@ -154,7 +153,7 @@ theorem nonempty_intervalSchemeSet {T : ℕ} {τLo τHi BLo BHi : ℝ} (hτ : τ
 /-- An interval box with `0 < τLo` and `0 ≤ BLo` lies inside `positiveCBCPSet T`. -/
 theorem intervalSchemeSet_subset_positiveCBCPSet {T : ℕ} {τLo τHi BLo BHi : ℝ}
     (hτ : 0 < τLo) (hB : 0 ≤ BLo) : intervalSchemeSet T τLo τHi BLo BHi ⊆ positiveCBCPSet T :=
-  fun _ hp ↦ ⟨fun t ↦ hτ.trans_le (hp.1 t).1, hB.trans hp.2.1⟩
+  fun _ hp ↦ mem_positiveCBCPSet_iff.mpr ⟨fun t ↦ hτ.trans_le (hp.1 t).1, hB.trans hp.2.1⟩
 
 /-- Time-invariant toll subset of `intervalSchemeSet` with constant tolls across all periods
 (Example 2). -/
@@ -164,13 +163,13 @@ def timeInvariantSchemeSet (T : ℕ) (τLo τHi BLo BHi : ℝ) : Set (CBCPParams
 /-- Definitional equality for `timeInvariantSchemeSet`. -/
 theorem timeInvariantSchemeSet_def (T : ℕ) (τLo τHi BLo BHi : ℝ) :
     timeInvariantSchemeSet T τLo τHi BLo BHi =
-      {p ∈ intervalSchemeSet T τLo τHi BLo BHi | ∀ t₁ t₂ : Fin T, p.1 t₁ = p.1 t₂} := rfl
+      {p ∈ intervalSchemeSet T τLo τHi BLo BHi | ∀ t₁ t₂ : Fin T, p.1 t₁ = p.1 t₂} := by rfl
 
 /-- Membership characterization for `timeInvariantSchemeSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_timeInvariantSchemeSet_iff {T : ℕ} {τLo τHi BLo BHi : ℝ} {p : CBCPParams T} :
     p ∈ timeInvariantSchemeSet T τLo τHi BLo BHi ↔
-      p ∈ intervalSchemeSet T τLo τHi BLo BHi ∧ ∀ t₁ t₂ : Fin T, p.1 t₁ = p.1 t₂ := Iff.rfl
+      p ∈ intervalSchemeSet T τLo τHi BLo BHi ∧ ∀ t₁ t₂ : Fin T, p.1 t₁ = p.1 t₂ := by exact Iff.rfl
 
 /-- Inclusion of `timeInvariantSchemeSet` into `intervalSchemeSet`. -/
 theorem timeInvariantSchemeSet_subset (T : ℕ) (τLo τHi BLo BHi : ℝ) :
@@ -210,14 +209,14 @@ def timeInvariantSchemeHomeomorph (T : ℕ) (hT : 0 < T) (τLo τHi BLo BHi : �
 theorem timeInvariantSchemeHomeomorph_apply (T : ℕ) (hT : 0 < T) (τLo τHi BLo BHi : ℝ)
     (q : ↥(Set.Icc τLo τHi ×ˢ Set.Icc BLo BHi)) :
     (timeInvariantSchemeHomeomorph T hT τLo τHi BLo BHi q : CBCPParams T) =
-      (fun _ ↦ q.1.1, q.1.2) := rfl
+      (fun _ ↦ q.1.1, q.1.2) := by rfl
 
 /-- Inverse evaluation of `timeInvariantSchemeHomeomorph`. -/
 @[simp]
 theorem timeInvariantSchemeHomeomorph_symm_apply (T : ℕ) (hT : 0 < T) (τLo τHi BLo BHi : ℝ)
     (p : ↥(timeInvariantSchemeSet T τLo τHi BLo BHi)) :
     ((timeInvariantSchemeHomeomorph T hT τLo τHi BLo BHi).symm p : ℝ × ℝ) =
-      (p.1.1 ⟨0, hT⟩, p.1.2) := rfl
+      (p.1.1 ⟨0, hT⟩, p.1.2) := by rfl
 
 end BilevelFramework
 
@@ -240,7 +239,7 @@ theorem paretoSocietalCost_def {GE GI : Type*} [Fintype GE] [Fintype GI] {T : �
     (p : CBCPParams T) (y : Flow GE GI T) : paretoSocietalCost v l lam p y =
     (∑ g : GE, lam (.inl g) * eligibleCost v l (edgeFlow y) g (GameTheory.blockSlice y (.inl g))) +
       ∑ g : GI, lam (.inr g) *
-        ineligibleCost v l p.1 (edgeFlow y) g (GameTheory.blockSlice y (.inr g)) := rfl
+        ineligibleCost v l p.1 (edgeFlow y) g (GameTheory.blockSlice y (.inr g)) := by rfl
 
 /-- Expansion of `paretoSocietalCost` factoring out time-invariant eligible values of time. -/
 theorem paretoSocietalCost_eq_of_timeInvariant {GE GI : Type*} [Fintype GE] [Fintype GI] {T : ℕ}
@@ -250,7 +249,9 @@ theorem paretoSocietalCost_eq_of_timeInvariant {GE GI : Type*} [Fintype GE] [Fin
         ∑ t : Fin T, ∑ e : Fin 2, l e (edgeFlow y (e, t)) * y (.inl g, t, e)) +
       ∑ g : GI, lam (.inr g) * ∑ t : Fin T, ∑ e : Fin 2,
         ineligibleEdgeCost v l p.1 (edgeFlow y) g e t * y (.inr g, t, e) := by
-  rw [paretoSocietalCost_def]; congr 1
+  rw [paretoSocietalCost_def]
+  refine congrArg₂ (· + ·) ?_ (Finset.sum_congr rfl fun g _ ↦ by
+    simp only [ineligibleCost_def, GameTheory.blockSlice_apply])
   refine Finset.sum_congr rfl fun g _ ↦ ?_
   rw [eligibleCost_def, mul_assoc]; refine congrArg _ ?_
   rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun t _ ↦ ?_
@@ -300,7 +301,7 @@ def negTollRevenue {GE GI : Type*} [Fintype GI] {T : ℕ} (p : CBCPParams T) (y 
 /-- Definitional equality for `negTollRevenue`. -/
 theorem negTollRevenue_def {GE GI : Type*} [Fintype GI] {T : ℕ} (p : CBCPParams T)
     (y : Flow GE GI T) :
-    negTollRevenue p y = - ∑ t : Fin T, ∑ g : GI, p.1 t * y (.inr g, t, 0) := rfl
+    negTollRevenue p y = - ∑ t : Fin T, ∑ g : GI, p.1 t * y (.inr g, t, 0) := by rfl
 
 /-- Joint continuity of `negTollRevenue` on `CBCPParams T × Flow GE GI T`. -/
 theorem continuous_negTollRevenue {GE GI : Type*} [Fintype GI] {T : ℕ} :
@@ -331,7 +332,7 @@ theorem paretoWeightedObjective_def {GE GI : Type*} [Fintype GE] [Fintype GI] {T
       lamE * (∑ g : GE, eligibleCost v l (edgeFlow y) g (GameTheory.blockSlice y (.inl g))) +
         lamI *
           (∑ g : GI, ineligibleCost v l p.1 (edgeFlow y) g (GameTheory.blockSlice y (.inr g))) +
-        lamR * negTollRevenue p y := rfl
+        lamR * negTollRevenue p y := by rfl
 
 /-- Joint continuity of `paretoWeightedObjective` on
 `Set.univ ×ˢ {y | ∀ e t, 0 ≤ edgeFlow y (e, t)}`. -/
@@ -360,7 +361,7 @@ def totalTravelTime {T : ℕ} (l : Fin 2 → ℝ → ℝ) (x : EdgeFlow T) : ℝ
 
 /-- Definitional equality for `totalTravelTime`. -/
 theorem totalTravelTime_def {T : ℕ} (l : Fin 2 → ℝ → ℝ) (x : EdgeFlow T) :
-    totalTravelTime l x = ∑ t : Fin T, ∑ e : Fin 2, x (e, t) * l e (x (e, t)) := rfl
+    totalTravelTime l x = ∑ t : Fin T, ∑ e : Fin 2, x (e, t) * l e (x (e, t)) := by rfl
 
 /-- Continuity of `totalTravelTime l` on `{x : EdgeFlow T | ∀ e t, 0 ≤ x (e, t)}`. -/
 theorem continuousOn_totalTravelTime {T : ℕ} {l : Fin 2 → ℝ → ℝ}
@@ -428,7 +429,7 @@ theorem denseSamplingGrid_def (T : ℕ) (τLo τHi BLo BHi s : ℝ) :
     denseSamplingGrid T τLo τHi BLo BHi s = @Finset.image _ (CBCPParams T) (Classical.decEq _)
       (fun km : (Fin T → ℕ) × ℕ ↦ (fun t ↦ τLo + (km.1 t : ℝ) * s, BLo + (km.2 : ℝ) * s))
       ((Fintype.piFinset fun _ : Fin T ↦ Finset.range (Nat.floor ((τHi - τLo) / s) + 1)) ×ˢ
-        Finset.range (Nat.floor ((BHi - BLo) / s) + 1)) := rfl
+        Finset.range (Nat.floor ((BHi - BLo) / s) + 1)) := by rfl
 
 /-- `denseSamplingGrid T τLo τHi BLo BHi s` is nonempty for all parameters. -/
 theorem nonempty_denseSamplingGrid (T : ℕ) (τLo τHi BLo BHi s : ℝ) :
@@ -480,7 +481,7 @@ theorem timeInvariantDenseSamplingGrid_def (T : ℕ) (τLo τHi BLo BHi s : ℝ)
       @Finset.image _ (CBCPParams T) (Classical.decEq _)
         (fun km : ℕ × ℕ ↦ (fun _ : Fin T ↦ τLo + (km.1 : ℝ) * s, BLo + (km.2 : ℝ) * s))
         (Finset.range (Nat.floor ((τHi - τLo) / s) + 1) ×ˢ
-          Finset.range (Nat.floor ((BHi - BLo) / s) + 1)) := rfl
+          Finset.range (Nat.floor ((BHi - BLo) / s) + 1)) := by rfl
 
 /-- `timeInvariantDenseSamplingGrid` has two-dimensional grid cardinality bound
 `(⌊(τHi - τLo)/s⌋ + 1) * (⌊(BHi - BLo)/s⌋ + 1)` independent of `T`. -/
@@ -576,7 +577,7 @@ noncomputable def piecewiseLinearBPR (l₀ lam κ β x : ℝ) : ℝ :=
 /-- Definitional equality for `piecewiseLinearBPR`. -/
 theorem piecewiseLinearBPR_def (l₀ lam κ β x : ℝ) :
     piecewiseLinearBPR l₀ lam κ β x =
-      l₀ + if x ≤ lam * κ then 0 else β * (x - lam * κ) := rfl
+      l₀ + if x ≤ lam * κ then 0 else β * (x - lam * κ) := by rfl
 
 /-- When `0 ≤ β`, `piecewiseLinearBPR` equals `l₀ + max 0 (β * (x - lam * κ))`. -/
 theorem piecewiseLinearBPR_eq_add_max {l₀ lam κ β : ℝ} (hβ : 0 ≤ β) (x : ℝ) :
@@ -692,12 +693,13 @@ theorem sanMateo_intendedDomain_witness :
     continuousOn_uniqueEquilibriumEdgeFlow hv_pos hv_time (fun e ↦ (hl_reg e).1)
       (fun e ↦ (hl_reg e).2.1) hS_sub, continuousOn_totalTravelTime_of_uniqueEquilibriumEdgeFlow
       hv_pos hv_time (fun e ↦ (hl_reg e).1) (fun e ↦ (hl_reg e).2.1) hS_sub⟩
+  have hpPos := mem_positiveCBCPSet_iff.mp (hS_sub hp)
   obtain ⟨y, hy⟩ := exists_isCBCPEquilibrium (Fin 2) (Fin 2) v (fun e ↦ (hl_reg e).1)
-    p.1 (hS_sub hp).2
+    p.1 hpPos.2
   exact ⟨y, hy, ((isMinOn_convexProgramObj_iff_isCBCPEquilibrium hv_pos hv_time
     (fun e ↦ (hl_reg e).1) (fun e ↦ (hl_reg e).2.1.monotoneOn)).mpr hy).2,
     uniqueEquilibriumEdgeFlow_spec hv_pos (fun e ↦ (hl_reg e).2.1)
-      (fun t ↦ ((hS_sub hp).1 t).le) (hS_sub hp).2 hy⟩
+      (fun t ↦ (hpPos.1 t).le) hpPos.2 hy⟩
 
 end CalibrationAndWitness
 

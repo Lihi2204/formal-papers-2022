@@ -65,35 +65,33 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `intro.tex` Theorem `\ref{thm:completeness_partial}` and `partial_completeness.tex` Section 4.2
-  (`arXiv:2211.01248v1`, lines 277–293): exact completeness and optimality-implies-integrality for
+- `intro.tex` Theorem 3 and `partial_completeness.tex` Section 4.2 (`arXiv:2211.01248v1`,
+  lines 277–293, Theorem 5): exact completeness and optimality-implies-integrality for
   $\mathrm{PartialKrawtchoukLP}^{\mathbb{F}_q}_{\mathrm{Lin}}(n, d, \ell)$ when $\ell \ge n$.
-- `partial_completeness.tex` lines 58–61, 133–159, Lemma `\ref{lemma:pseudoprob_partial_kraw}`:
-  hierarchy comparison with $\mathrm{FullKrawtchoukLP}$, first-coordinate objective rewriting, and
-  dimension-weakened pseudoprobability formulation.
-- `partial_completeness.tex` lines 194–271, Lemma `\ref{lem:pseudoprob_full}` and Claim
-  `\ref{clm:partial_fourier_sum}`: partial Fourier sum over $S^\ell$ and equivalence between
-  $\mathrm{PartialKrawtchoukLP}$ and the partial-Fourier pseudoprobability LP.
-- `integrality_prop.tex` lines 88–109, Proposition `\ref{prop:integ_ll_hier}`: tuple-level
-  consequence `isIntegralTupleSolution_of_partialKrawtchoukLPFeasible` showing that every feasible
-  solution of $\mathrm{PartialKrawtchoukLP}$ at level $\ell \ge n$ is integral.
+- `partial_completeness.tex` lines 58–61, 133–159, Lemma 4: hierarchy comparison with
+  $\mathrm{FullKrawtchoukLP}$, first-coordinate objective rewriting, and dimension-weakened
+  pseudoprobability formulation.
+- `partial_completeness.tex` lines 194–271, Lemma 5 and Claim 2: partial Fourier sum over $S^\ell$
+  and equivalence between $\mathrm{PartialKrawtchoukLP}$ and the partial-Fourier pseudoprobability
+  LP.
+- `integrality_prop.tex` lines 88–109, Proposition 3: tuple-level consequence
+  `isIntegralTupleSolution_of_partialKrawtchoukLPFeasible` showing that every feasible solution of
+  $\mathrm{PartialKrawtchoukLP}$ at level $\ell \ge n$ is integral.
 
 ## Formalization Notes
 
-In Lemma `\ref{lemma:pseudoprob_partial_kraw}` (`partial_completeness.tex` lines 140–145 of
-`arXiv:2211.01248v1`), the converse direction states that lifting any feasible solution of the
-dimension-weakened pseudoprobability program of
-Figure `\ref{program:pseudoprobabilities_partial_kt}` via
-$a_x \coloneqq \sum_{T \ge \mathrm{span}(x)} \widetilde{\mathbb{P}}[T]$ yields a feasible
-solution of the distance-constrained program $\mathrm{FullKrawtchoukLP}$ of Figure
-`\ref{program:full_kt}`, omitting the subspace distance constraint $\widetilde{\mathbb{P}}[S] = 0$
-whenever $S$ contains a word of Hamming weight in $\{1, \dots, d - 1\}$. Because a subspace of
-dimension at most $k_0$ can still contain nonzero words of weight strictly less than $d$, the
-unrepaired converse fails on $F = \mathbb{F}_2$, $n = 3$, $d = 2$, $\ell = 3$ ($k_0 = 2$), as
-witnessed by `exists_fullKrawtchoukPseudoprobDimFeasible_not_fullKrawtchoukLPFeasible` using the
-point mass on $\mathrm{span}\{(1, 0, 0)\}$. Adding the subspace distance hypothesis restores the
-converse in `fullKrawtchoukLP_of_fullKrawtchoukPseudoprobDim`; exact completeness in Section 4.2
-uses only the forward direction and is unaffected.
+In Lemma 4 (`partial_completeness.tex` lines 140–145 of `arXiv:2211.01248v1`), the converse
+direction states that lifting any feasible solution of the dimension-weakened pseudoprobability
+program of Figure 8 via $a_x \coloneqq \sum_{T \ge \mathrm{span}(x)} \widetilde{\mathbb{P}}[T]$
+yields a feasible solution of the distance-constrained program $\mathrm{FullKrawtchoukLP}$ of
+Figure 7, omitting the subspace distance constraint $\widetilde{\mathbb{P}}[S] = 0$ whenever $S$
+contains a word of Hamming weight in $\{1, \dots, d - 1\}$. Because a subspace of dimension at most
+$k_0$ can still contain nonzero words of weight strictly less than $d$, the unrepaired converse
+fails on $F = \mathbb{F}_2$, $n = 3$, $d = 2$, $\ell = 3$ ($k_0 = 2$), as witnessed by
+`exists_fullKrawtchoukPseudoprobDimFeasible_not_fullKrawtchoukLPFeasible` using the point mass on
+$\mathrm{span}\{(1, 0, 0)\}$. Adding the subspace distance hypothesis restores the converse in
+`fullKrawtchoukLP_of_fullKrawtchoukPseudoprobDim`; exact completeness in Section 4.2 uses only the
+forward direction and is unaffected.
 -/
 
 public section

@@ -663,6 +663,106 @@ public theorem circle_points_outside_omega0 {R : ℝ} (hR : 0 < R)
     (distSq_le_iff_le_sqrt (by linarith)).mpr hle
   nlinarith
 
+/-! ### `ℝ^k` Orthant-Pair Bounds and Sharp `ℝ³` Octant Bounds (Section 2, Table 1) -/
+
+/-- Exact coordinatewise squared-distance upper bound between two points of `B.box ⊂ ℝ^k` lying in
+orthants `s₁, s₂ : Fin k → Bool`. -/
+public noncomputable def AABB.orthantPairDistSqBound {k : ℕ} (B : AABB k)
+    (s₁ s₂ : Fin k → Bool) : ℝ :=
+  ∑ i : Fin k, if s₁ i = s₂ i then (B.side i / 2) ^ 2 else B.side i ^ 2
+
+public lemma AABB.orthantPairDistSqBound_nonneg {k : ℕ} (B : AABB k) (s₁ s₂ : Fin k → Bool) :
+    0 ≤ B.orthantPairDistSqBound s₁ s₂ :=
+  show 0 ≤ ∑ i : Fin k, if s₁ i = s₂ i then (B.side i / 2) ^ 2 else B.side i ^ 2 from
+    Finset.sum_nonneg fun i _ ↦ by split_ifs <;> positivity
+
+public lemma AABB.orthantPairDistSqBound_comm {k : ℕ} (B : AABB k) (s₁ s₂ : Fin k → Bool) :
+    B.orthantPairDistSqBound s₁ s₂ = B.orthantPairDistSqBound s₂ s₁ := by
+  simp only [AABB.orthantPairDistSqBound, eq_comm]
+
+/-- For any `k` and any `p, q ∈ B.box`, `distSq p q` is bounded by `orthantPairDistSqBound` of
+their orthant signs. -/
+public theorem AABB.orthantPair_distSq_le {k : ℕ} {B : AABB k}
+    {p q : EuclideanSpace ℝ (Fin k)} (hp : p ∈ B.box) (hq : q ∈ B.box) :
+    distSq p q ≤ B.orthantPairDistSqBound (B.orthantSign p) (B.orthantSign q) := by
+  rw [distSq_eq_sum, AABB.orthantPairDistSqBound]
+  refine Finset.sum_le_sum fun i _ ↦ ?_
+  have hpi := AABB.mem_box_iff.mp hp i
+  have hqi := AABB.mem_box_iff.mp hq i
+  rw [AABB.side_eq_sub]
+  split_ifs with hsame
+  · exact coord_diff_sq_le_half_side_sq hpi.1 hpi.2 hqi.1 hqi.2
+      (by rw [B.orthantSign_eq_true_iff, AABB.center_apply])
+      (by rw [B.orthantSign_eq_true_iff, AABB.center_apply]) hsame
+  · nlinarith [hpi.1, hpi.2, hqi.1, hqi.2]
+
+/-- **Sharp `ℝ³` Face-Adjacent Octant Bound**: two points in `B.box ⊂ ℝ³` whose octants agree in
+at least two coordinates satisfy
+`distSq p q ≤ (B.diagSq + 3 * max(a, b, c)²) / 4 = max(a, b, c)² + (mid² + min²) / 4`. -/
+public theorem AABB.face_adjacent_octant_distSq_le {B : AABB 3}
+    {p q : EuclideanSpace ℝ (Fin 3)} (hp : p ∈ B.box) (hq : q ∈ B.box)
+    (hagree :
+      (B.orthantSign p 0 = B.orthantSign q 0 ∧ B.orthantSign p 1 = B.orthantSign q 1) ∨
+      (B.orthantSign p 0 = B.orthantSign q 0 ∧ B.orthantSign p 2 = B.orthantSign q 2) ∨
+      (B.orthantSign p 1 = B.orthantSign q 1 ∧ B.orthantSign p 2 = B.orthantSign q 2)) :
+    distSq p q ≤
+      (B.diagSq + 3 * max (B.side 0) (max (B.side 1) (B.side 2)) ^ 2) / 4 := by
+  have hle := B.orthantPair_distSq_le hp hq
+  rw [AABB.orthantPairDistSqBound, Fin.sum_univ_three] at hle
+  rw [AABB.diagSq_eq_sum, Fin.sum_univ_three]
+  set M := max (B.side 0) (max (B.side 1) (B.side 2))
+  have hM0 : 0 ≤ M := le_trans (B.side_nonneg 0) (le_max_left _ _)
+  have h0 : B.side 0 ^ 2 ≤ M ^ 2 :=
+    (sq_le_sq₀ (B.side_nonneg 0) hM0).mpr (le_max_left _ _)
+  have h1 : B.side 1 ^ 2 ≤ M ^ 2 :=
+    (sq_le_sq₀ (B.side_nonneg 1) hM0).mpr (le_trans (le_max_left _ _) (le_max_right _ _))
+  have h2 : B.side 2 ^ 2 ≤ M ^ 2 :=
+    (sq_le_sq₀ (B.side_nonneg 2) hM0).mpr (le_trans (le_max_right _ _) (le_max_right _ _))
+  rcases hagree with ⟨ha0, ha1⟩ | ⟨ha0, ha2⟩ | ⟨ha1, ha2⟩
+  · simp only [ha0, ha1, ↓reduceIte] at hle
+    split_ifs at hle <;> linarith [sq_nonneg (B.side 2)]
+  · simp only [ha0, ha2, ↓reduceIte] at hle
+    split_ifs at hle <;> linarith [sq_nonneg (B.side 1)]
+  · simp only [ha1, ha2, ↓reduceIte] at hle
+    split_ifs at hle <;> linarith [sq_nonneg (B.side 0)]
+
+/-- **Sharp `ℝ³` Non-Opposite Octant Bound**: two points in `B.box ⊂ ℝ³` in non-opposite octants
+(sharing at least one coordinate half-space) satisfy
+`distSq p q ≤ B.diagSq - (3 / 4) * min(a, b, c)²`. -/
+public theorem AABB.nonOpposite_octant_distSq_le {B : AABB 3}
+    {p q : EuclideanSpace ℝ (Fin 3)} (hp : p ∈ B.box) (hq : q ∈ B.box)
+    (hnotOpp : B.orthantSign p ≠ fun i ↦ !(B.orthantSign q i)) :
+    distSq p q ≤ B.diagSq - 3 / 4 * min (B.side 0) (min (B.side 1) (B.side 2)) ^ 2 := by
+  have hex : ∃ i : Fin 3, B.orthantSign p i = B.orthantSign q i := by
+    by_contra hnone
+    push Not at hnone
+    apply hnotOpp
+    ext i
+    have hi := hnone i
+    cases hpi : B.orthantSign p i <;> cases hqi : B.orthantSign q i <;> simp_all
+  have hle := B.orthantPair_distSq_le hp hq
+  rw [AABB.orthantPairDistSqBound, Fin.sum_univ_three] at hle
+  rw [AABB.diagSq_eq_sum, Fin.sum_univ_three]
+  set m := min (B.side 0) (min (B.side 1) (B.side 2))
+  have hm0 : 0 ≤ m := le_min (B.side_nonneg 0) (le_min (B.side_nonneg 1) (B.side_nonneg 2))
+  have h0 : m ^ 2 ≤ B.side 0 ^ 2 :=
+    (sq_le_sq₀ hm0 (B.side_nonneg 0)).mpr (min_le_left _ _)
+  have h1 : m ^ 2 ≤ B.side 1 ^ 2 :=
+    (sq_le_sq₀ hm0 (B.side_nonneg 1)).mpr (le_trans (min_le_right _ _) (min_le_left _ _))
+  have h2 : m ^ 2 ≤ B.side 2 ^ 2 :=
+    (sq_le_sq₀ hm0 (B.side_nonneg 2)).mpr (le_trans (min_le_right _ _) (min_le_right _ _))
+  obtain ⟨i, hi⟩ := hex
+  fin_cases i
+  · dsimp at hi
+    simp only [hi, ↓reduceIte] at hle
+    split_ifs at hle <;> linarith [sq_nonneg (B.side 1), sq_nonneg (B.side 2)]
+  · dsimp at hi
+    simp only [hi, ↓reduceIte] at hle
+    split_ifs at hle <;> linarith [sq_nonneg (B.side 0), sq_nonneg (B.side 2)]
+  · dsimp at hi
+    simp only [hi, ↓reduceIte] at hle
+    split_ifs at hle <;> linarith [sq_nonneg (B.side 0), sq_nonneg (B.side 1)]
+
 end
 
 end Papers.arxiv_2209_01543

@@ -59,17 +59,17 @@ rectangle-family upper bounds, and residue-balance / block-weight lower bounds, 
 
 ## Source correspondence
 
-- `circulant_block.tex` (`\label{sec:2-reg}`, `arXiv:2204.08942v2`):
-  - `\label{thm:2-regIntro}`:
+- `circulant_block.tex` (Section 5, `circulant_block.tex:930-1010`, `arXiv:2204.08942v2`):
+  - Theorem 1.4 (`circulant_block.tex:253-258, 612-631`):
     `Papers.arxiv_2204_08942.binaryRank_and_zoComplement_circulantBlockDiag_two`,
     `Papers.arxiv_2204_08942.exists_circulantBlockDiag_two_and_binaryRank`.
-  - `\label{thm:2_even}`:
+  - Theorem 5.1 (`circulant_block.tex:935-943`):
     `Papers.arxiv_2204_08942.binaryRank_zoComplement_circulantBlockDiag_two_of_even`.
-  - `\label{thm:2_even_odd}`:
+  - Theorem 5.2 (`circulant_block.tex:946-966`):
     `Papers.arxiv_2204_08942.binaryRank_zoComplement_circulantBlockDiag_two_of_odd`.
-  - `\label{thm:2-regular}`:
+  - Theorem 1.5 (`circulant_block.tex:263-266, 970-1004`):
     `Papers.arxiv_2204_08942.ceil_three_mul_div_four_add_one_le_binaryRank_zoComplement`.
-  - `\label{cor:2-regular}`:
+  - Corollary 5.3 (`circulant_block.tex:1007-1010`):
     `Papers.arxiv_2204_08942.isLeast_binaryRank_zoComplement_of_isZeroOneRegular_two`.
 
 ## Formalization notes

@@ -21,25 +21,25 @@ of the extended `W`-frame `plusWFrame F`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.03109».PlusState`: extended state space `S ∪ {world, zero, one}` equipped
+- `Papers.arxiv_2206_03109.PlusState`: extended state space `S ∪ {world, zero, one}` equipped
   with `PartialOrder` and `BoundedOrder` instances.
-- `Papers.«arxiv-2206.03109».PlusState.plusR`, `Papers.«arxiv-2206.03109».PlusState.plusStar`,
-  `Papers.«arxiv-2206.03109».PlusState.plusQ`, `Papers.«arxiv-2206.03109».PlusState.plusQL`:
+- `Papers.arxiv_2206_03109.PlusState.plusR`, `Papers.arxiv_2206_03109.PlusState.plusStar`,
+  `Papers.arxiv_2206_03109.PlusState.plusQ`, `Papers.arxiv_2206_03109.PlusState.plusQL`:
   extended ternary combination, Routley star, and modal accessibility relations on `PlusState S`.
-- `Papers.«arxiv-2206.03109».plusWFrame`,
-  `Papers.«arxiv-2206.03109».mem_plusWFrame_qlImage_iff`: extended `W`-frame `F⁺` with designated
+- `Papers.arxiv_2206_03109.plusWFrame`,
+  `Papers.arxiv_2206_03109.mem_plusWFrame_qlImage_iff`: extended `W`-frame `F⁺` with designated
   world `{PlusState.world}` and characterization of `Q_L⁺({w})`.
 
 ## Source correspondence
 
-Corresponds to the Technical Appendix (`\label{claim:+1}`) of `arXiv:2206.03109v1`:
+Corresponds to the Technical Appendix (`main.tex:726–744`) of `arXiv:2206.03109v1`:
 - Definition of `S⁺, ≤⁺, W⁺, R⁺, *⁺, Q⁺, Q_L⁺` (`main.tex:726–734`): `PlusState`,
   `PlusState.plusR`, `PlusState.plusStar`, `PlusState.plusQ`, `PlusState.plusQL`.
-- Claim 1 (`\label{claim:+1}`, `W`-frame verification): `plusWFrame`,
+- Claim A.1 (`main.tex:739–744`, `W`-frame verification): `plusWFrame`,
   `mem_plusWFrame_qlImage_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2206_03109
 
@@ -62,7 +62,7 @@ section Order
 variable {S : Type*} [PartialOrder S]
 
 /-- Partial order relation `≤⁺` on `PlusState S`. -/
-def le : PlusState S → PlusState S → Prop
+@[expose] def le : PlusState S → PlusState S → Prop
   | .zero, _ => True
   | _, .one => True
   | .world, .world => True
@@ -166,7 +166,7 @@ section FrameOperations
 variable {S : Type*} [PartialOrder S] (F : Frame S)
 
 /-- Extended ternary relation `R⁺` on `PlusState S`. -/
-def plusR : PlusState S → PlusState S → PlusState S → Prop
+@[expose] def plusR : PlusState S → PlusState S → PlusState S → Prop
   | .zero, _, _ => True
   | _, .zero, _ => True
   | _, _, .one => True
@@ -205,7 +205,7 @@ lemma plusR_def (a b c : PlusState S) :
 @[simp] lemma plusR_world : plusR F .world .world .world := trivial
 
 /-- Extended Routley star `*⁺` on `PlusState S`. -/
-def plusStar : PlusState S → PlusState S
+@[expose] def plusStar : PlusState S → PlusState S
   | .of s => .of (F.star s)
   | .world => .world
   | .zero => .one
@@ -233,7 +233,7 @@ lemma plusStar_def (a : PlusState S) :
 @[simp, grind =] lemma plusStar_one : plusStar F .one = .zero := rfl
 
 /-- Extended epistemic accessibility relation `Q⁺` on `PlusState S`. -/
-def plusQ : PlusState S → PlusState S → Prop
+@[expose] def plusQ : PlusState S → PlusState S → Prop
   | .zero, _ => True
   | _, .one => True
   | .world, .world => True
@@ -270,7 +270,7 @@ section LFrameOperations
 variable {S : Type*} [PartialOrder S] (F : LFrame S)
 
 /-- Extended auxiliary accessibility relation `Q_L⁺` on `PlusState S`. -/
-def plusQL : PlusState S → PlusState S → Prop
+@[expose] def plusQL : PlusState S → PlusState S → Prop
   | .zero, _ => True
   | _, .one => True
   | .world, .world => True
@@ -628,11 +628,11 @@ end PlusState
 
 /-- Extended `W`-frame `F⁺` constructed from an `L`-frame `F` over `PlusState S`, with designated
 possible world set `{PlusState.world}`. -/
-def plusWFrame {S : Type*} [PartialOrder S] (F : LFrame S) : WFrame (PlusState S) where
-  R := PlusState.plusR F.toFrame
+@[expose] def plusWFrame {S : Type*} [PartialOrder S] (F : LFrame S) : WFrame (PlusState S) where
+  RSet := { p | PlusState.plusR F.toFrame p.1 p.2.1 p.2.2 }
   star := PlusState.plusStar F.toFrame
-  Q := PlusState.plusQ F.toFrame
-  QL := PlusState.plusQL F
+  QSet := { p | PlusState.plusQ F.toFrame p.1 p.2 }
+  QLSet := { p | PlusState.plusQL F p.1 p.2 }
   R_anti_left := PlusState.plusR_anti_left F.toFrame
   R_anti_mid := PlusState.plusR_anti_mid F.toFrame
   R_mono_right := PlusState.plusR_mono_right F.toFrame

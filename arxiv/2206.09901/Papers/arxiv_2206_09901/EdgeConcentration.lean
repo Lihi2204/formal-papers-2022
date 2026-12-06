@@ -62,8 +62,8 @@ the Convex Regime* (`arXiv:2206.09901v1`), under standard Lean axioms.
 
 * `main.tex` (Section 4, lines 450–462, 599–611; Appendix C,
   lines 1039–1059): Standing Assumption 4.1 (`HasEdgeConcentration`), oscillatory counterexample
-  mechanism for Theorems 4.1 and 4.4, and Theorem 4.5 (`\label{the: gd rates}`,
-  `\label{eq: closed form}`).
+  mechanism for Theorems 4.1 and 4.4, and Theorem 4.5 (`main.tex:599–606`,
+  Eq. (86) at `main.tex:1047`).
 -/
 
 public section

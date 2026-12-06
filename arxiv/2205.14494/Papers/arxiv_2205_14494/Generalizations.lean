@@ -59,7 +59,7 @@ balls-and-bins maximum loads and waiting times:
 
 ## Source correspondence
 
-Formalizes Section 6 (`\label{sec:inf}`, lines 574–601; previewed in Section 1, lines 98–99) of
+Formalizes Section 6 (lines 574–601; previewed in Section 1, lines 98–99) of
 `arXiv:2205.14494` (`max-loaded-bin_fin.tex`):
 
 * Section 1 & Section 6(1) waiting-time reformulation (lines 90, 577–578):
@@ -78,7 +78,7 @@ Formalizes Section 6 (`\label{sec:inf}`, lines 574–601; previewed in Section 1
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -867,7 +867,7 @@ theorem collapsePMFToStdSimplex_weights_def {ι : Type*} (p : PMF ι) (F : Finse
       match o with
       | some i => (p i.1).toNNReal
       | none => (∑' x : ((F : Set ι)ᶜ : Set ι), p x.1).toNNReal := by
-  simp [collapsePMFToStdSimplex]
+  cases o <;> simp [collapsePMFToStdSimplex]
 
 /-- Weight of `some i` under `collapsePMFToStdSimplex p F`. -/
 @[simp, grind =]

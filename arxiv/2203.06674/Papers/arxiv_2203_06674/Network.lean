@@ -43,14 +43,14 @@ with tensor chain addition (`GeneralNetwork.chainAdd`).
 ## Source correspondence
 
 * `main.tex` (`arXiv:2203.06674v1`):
-  * Section  / : `GeneralNetwork`,
+  * Section 1 (lines 79–108): `GeneralNetwork`,
     `GeneralNetwork.indexSet`, `GeneralNetwork.ofSimpleGraph`, `GeneralNetwork.ofQuiver`.
-  * Definition : `GeneralNetwork.chainAdd` and branch lemmas; categories of
+  * Definition 2.1 (lines 113–124): `GeneralNetwork.chainAdd` and branch lemmas; categories of
     $2$-chains in correlation and first-order logic networks: `ofSimpleGraph_chainGraph_adj` and
     `ofQuiver_chainGraph_adj`.
-  * Definition  and line 240: `subgraphOfTwoChains`, `reduceSet`,
+  * Definition 2.2 (lines 216–239) and line 240: `subgraphOfTwoChains`, `reduceSet`,
     `eq_reduceSet_of_twoChainSet_nonempty`.
-  * Definition  and $k$-chains: `NetworkChain`, `NetworkChain.IsKChain`,
+  * Definition 2.4 (lines 257–260) and $k$-chains: `NetworkChain`, `NetworkChain.IsKChain`,
     `connected_subgraphOfTwoChains_iff`.
 
 ## Formalization Notes
@@ -59,7 +59,7 @@ None in this module; see `README.md#formalization-notes` for the quasi-semilatti
 non-associativity condition formalized in `Papers.arxiv_2203_06674.QuasiSemilattice`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_06674
 
@@ -84,7 +84,7 @@ namespace GeneralNetwork
 variable {V : Type u} {T : Type v} (Γ : GeneralNetwork V T)
 
 /-- The tensor index set $I(t) = \psi(t) \cup \varphi(t)$ of `t` in `Γ`. -/
-def indexSet (t : T) : Set V :=
+@[expose] def indexSet (t : T) : Set V :=
   Γ.cov t ∪ Γ.contra t
 
 /-- Definitional expansion of `GeneralNetwork.indexSet`. -/
@@ -103,7 +103,7 @@ theorem indexSet_nonempty (t : T) : (Γ.indexSet t).Nonempty :=
 /-- A simple undirected graph `G` viewed as a correlation network whose tensors are the edges of
 `G`, with each edge `e` assigned its two-element vertex set as covariant index set and empty
 contravariant index set. -/
-def ofSimpleGraph (G : SimpleGraph V) : GeneralNetwork V G.edgeSet where
+@[expose] def ofSimpleGraph (G : SimpleGraph V) : GeneralNetwork V G.edgeSet where
   cov e := (e.1 : Set V)
   contra _ := ∅
   cov_nonempty e := e.1.ind (fun a _ ↦ ⟨a, Sym2.mem_mk_left a _⟩)
@@ -126,7 +126,7 @@ theorem ofSimpleGraph_indexSet (G : SimpleGraph V) (e : G.edgeSet) :
 /-- A quiver on vertex type `V` viewed as a first-order logic network whose tensors are directed
 arrows `Σ u w : V, u ⟶ w`, with covariant index `{u}` (source) and contravariant index `{w}`
 (target). -/
-def ofQuiver (V : Type u) [Quiver.{v} V] : GeneralNetwork V (Σ u w : V, u ⟶ w) where
+@[expose] def ofQuiver (V : Type u) [Quiver.{v} V] : GeneralNetwork V (Σ u w : V, u ⟶ w) where
   cov e := {e.1}
   contra e := {e.2.1}
   cov_nonempty e := Set.singleton_nonempty e.1
@@ -151,7 +151,7 @@ theorem ofQuiver_indexSet (V : Type u) [Quiver.{v} V] (e : Σ u w : V, u ⟶ w) 
 /-- The simple graph on tensors of `Γ` whose edges are the non-empty $2$-chains: distinct tensors
 `t₁ ≠ t₂` whose index sets intersect (`¬ Disjoint (Γ.indexSet t₁) (Γ.indexSet t₂)`). Its edge
 set `Γ.chainGraph.edgeSet` is the set $T_{n2}$ of all non-empty $2$-chains. -/
-def chainGraph : SimpleGraph T where
+@[expose] def chainGraph : SimpleGraph T where
   Adj t₁ t₂ := t₁ ≠ t₂ ∧ ¬ Disjoint (Γ.indexSet t₁) (Γ.indexSet t₂)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, fun hd ↦ h.2 hd.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -212,12 +212,12 @@ namespace NetworkChain
 variable {V : Type u} {T : Type v} {Γ : GeneralNetwork V T}
 
 /-- The set $P$ of tensors generating a tensor chain (`∅` for `.empty`). -/
-def tensorSet : NetworkChain Γ → Set T
+@[expose] def tensorSet : NetworkChain Γ → Set T
   | .empty => ∅
   | .ofSubgraph H _ => H.verts
 
 /-- The set $S$ of $2$-chains forming a tensor chain (`∅` for `.empty`). -/
-def twoChainSet : NetworkChain Γ → Set (Sym2 T)
+@[expose] def twoChainSet : NetworkChain Γ → Set (Sym2 T)
   | .empty => ∅
   | .ofSubgraph H _ => H.edgeSet
 
@@ -292,7 +292,7 @@ theorem mem_tensorSet_of_mem_twoChainSet {x : NetworkChain Γ} {e : Sym2 T} {t :
   | ofSubgraph H _ => exact H.mem_verts_of_mem_edge he ht
 
 /-- Extended cardinality (`ℕ∞`) of the generating tensor set of a tensor chain. -/
-noncomputable def tensorEncard (l : NetworkChain Γ) : ℕ∞ :=
+@[expose] noncomputable def tensorEncard (l : NetworkChain Γ) : ℕ∞ :=
   l.tensorSet.encard
 
 /-- Definitional expansion of `NetworkChain.tensorEncard`. -/
@@ -309,7 +309,7 @@ theorem tensorEncard_eq_zero_iff {l : NetworkChain Γ} : l.tensorEncard = 0 ↔ 
 
 /-- The number of tensors generating a tensor chain (`l.tensorSet.ncard`, returning `0` when
 infinite unless `[Finite T]` or `l.tensorSet.Finite` holds; use `tensorEncard` in general). -/
-noncomputable def tensorCard (l : NetworkChain Γ) : ℕ :=
+@[expose] noncomputable def tensorCard (l : NetworkChain Γ) : ℕ :=
   l.tensorSet.ncard
 
 /-- Definitional expansion of `NetworkChain.tensorCard`. -/
@@ -327,7 +327,7 @@ theorem cast_tensorCard [Finite T] (l : NetworkChain Γ) :
 
 /-- A tensor chain `l` is a $k$-chain if it is non-empty, has a finite generating tensor set, and
 is generated by $k$ tensors. -/
-def IsKChain (k : ℕ) (l : NetworkChain Γ) : Prop :=
+@[expose] def IsKChain (k : ℕ) (l : NetworkChain Γ) : Prop :=
   l ≠ .empty ∧ l.tensorSet.Finite ∧ l.tensorSet.ncard = k
 
 /-- Unfolding characterization of `NetworkChain.IsKChain`. -/
@@ -361,7 +361,7 @@ theorem IsKChain.pos {k : ℕ} {l : NetworkChain Γ} (hl : l.IsKChain k) : 0 < k
   exact tensorSet_nonempty_iff.mpr hl.1
 
 /-- The $1$-chain $l_{ii} = \oplus(t, t)$ generated by a single tensor `t`. -/
-def ofTensor (t : T) : NetworkChain Γ :=
+@[expose] def ofTensor (t : T) : NetworkChain Γ :=
   .ofSubgraph (Γ.chainGraph.singletonSubgraph t) SimpleGraph.Subgraph.singletonSubgraph_connected
 
 @[simp]
@@ -397,7 +397,7 @@ theorem ofTensor_inj {t₁ t₂ : T} :
   simpa using hv
 
 /-- The $2$-chain $\oplus(t_1, t_2)$ formed by two adjacent tensors in `Γ.chainGraph`. -/
-def ofTwoChain {t₁ t₂ : T} (h : Γ.chainGraph.Adj t₁ t₂) : NetworkChain Γ :=
+@[expose] def ofTwoChain {t₁ t₂ : T} (h : Γ.chainGraph.Adj t₁ t₂) : NetworkChain Γ :=
   .ofSubgraph (Γ.chainGraph.subgraphOfAdj h) (SimpleGraph.Subgraph.subgraphOfAdj_connected h)
 
 @[simp]
@@ -463,7 +463,7 @@ variable {V : Type u} {T : Type v} (Γ : GeneralNetwork V T)
 /-- The subnetwork $\oplus(P \mid S)$ of `Γ.chainGraph` determined by a subset
 $S \subseteq T_{n2}$ of $2$-chains, with vertex set $P = \{t \mid \exists e \in S,\, t \in e\}$
 and adjacency $u \sim v \iff s(u, v) \in S$. -/
-def subgraphOfTwoChains (S : Set (Sym2 T)) (hS : S ⊆ Γ.chainGraph.edgeSet) :
+@[expose] def subgraphOfTwoChains (S : Set (Sym2 T)) (hS : S ⊆ Γ.chainGraph.edgeSet) :
     Γ.chainGraph.Subgraph where
   verts := {t | ∃ e ∈ S, t ∈ e}
   Adj u v := s(u, v) ∈ S
@@ -520,7 +520,7 @@ theorem connected_subgraphOfTwoChains_iff (S : Set (Sym2 T)) (hS : S ⊆ Γ.chai
 
 /-- The tensor chain $\mathring{\cup} S = \oplus(P \mid S)$ obtained by reducing a connected
 set $S \subseteq T_{n2}$ of $2$-chains. -/
-def reduceSet (S : Set (Sym2 T)) (hS : S ⊆ Γ.chainGraph.edgeSet)
+@[expose] def reduceSet (S : Set (Sym2 T)) (hS : S ⊆ Γ.chainGraph.edgeSet)
     (hconn : (Γ.subgraphOfTwoChains S hS).Connected) : NetworkChain Γ :=
   .ofSubgraph (Γ.subgraphOfTwoChains S hS) hconn
 
@@ -629,7 +629,7 @@ theorem eq_reduceSet_of_twoChainSet_nonempty {l : NetworkChain Γ} (hne : l.twoC
 /-- Chain addition $\oplus$ on `Option T` (`none` represents $\emptyset$, `some t` represents
 tensor `t`), combining two distinct tensors along common indices into a $2$-chain, returning `t`
 when equal, and returning `.empty` otherwise. -/
-noncomputable def chainAdd : Option T → Option T → NetworkChain Γ
+@[expose] noncomputable def chainAdd : Option T → Option T → NetworkChain Γ
   | none, _ => .empty
   | _, none => .empty
   | some t₁, some t₂ => by

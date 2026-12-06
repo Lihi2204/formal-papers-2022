@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Battarbee, Delaram Kahrobaei,
    Siamak F. Shahandashti, "Semidirect Product Key Exchange: the State of Play",
-   arXiv:2202.05178, https://arxiv.org/abs/2202.05178. Original paper copyright (c) 2022 the
+   arXiv:2202.05178v1, https://arxiv.org/abs/2202.05178v1. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2202_05178.Semidirect
+public import Mathlib.Algebra.Group.Submonoid.Membership
 public import Mathlib.Algebra.MonoidAlgebra.Module
 public import Mathlib.Algebra.Tropical.Basic
 public import Mathlib.Basic.Real.Basic
@@ -24,14 +25,17 @@ public import CslibFrontier.Foundations.Data.BitString.Basic
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.GroupTheory.Finiteness
 import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.GroupTheory.Schreier
 import Mathlib.Tactic.NormNum
 
 /-!
 # Proposed Platforms for Semidirect Product Key Exchange
 
 This module formalizes Section 2 and Section 3.1 of
-*Semidirect Product Key Exchange: the State of Play* (`arXiv:2202.05178`, `main.tex:88-119`, `125`):
+*Semidirect Product Key Exchange: the State of Play*
+(`arXiv:2202.05178v1`, `main.tex:88-119`, `125`):
 
 - **Section 2.1 (`main.tex:91-96`)**: Matrices over group rings, specifically
   `M_3(ℤ_7[A_5])` (`HabeebPlatform`, `habeeb_groupRing_finrank`), conjugation automorphisms
@@ -43,7 +47,8 @@ This module formalizes Section 2 and Section 3.1 of
   (`finite_pGroup_isNilpotent`), free nilpotent `p`-group platforms
   `F_r / (F_r^{p²} · γ_c(F_r))` (`FreeNilpotentPGroup`), nilpotency class bound
   (`freeNilpotentPGroup_isNilpotent`, `freeNilpotentPGroup_nilpotencyClass_le`), exponent `p²`
-  (`freeNilpotentPGroup_pow_eq_one`), and existence of an element of order `p²`
+  (`freeNilpotentPGroup_pow_eq_one`), `p`-group property (`freeNilpotentPGroup_isPGroup`),
+  finiteness for `p ≥ 1` (`freeNilpotentPGroup_finite`), and existence of an element of order `p²`
   (`freeNilpotentPGroup_exists_orderOf_sq`).
 - **Section 2.3 & Section 3.1 (`main.tex:104-110`, `125`)**: Tropical matrix algebras over
   `MinTropical (WithTop ℝ)` (`TropicalMatrix`), adjoint multiplication `a ⋆ b = a ⊕ b ⊕ (a ⊗ b)`
@@ -53,8 +58,10 @@ This module formalizes Section 2 and Section 3.1 of
   `tropical_adjoint_sdpke_agreement`), and Rudy-Monico monotonicity of the exchange sequence
   (`tropicalExchangeSeq_antitone`).
 - **Section 2.4 (`main.tex:111-116`)**: Matrix Action Key Exchange (MAKE) additive endomorphism
-  `M ↦ H₁ M H₂`, semidirect product power formula `∑_{i=0}^{k-1} H₁ⁱ M H₂ⁱ`
-  (`make_sdpke_eq`, `make_semidirect_pow`), and key agreement (`make_key_agreement`).
+  `M ↦ H₁ M H₂`, acting subsemigroup `S = {(H₁ⁱ, H₂ⁱ) : i ∈ ℕ}` (`makeActingSemigroup`,
+  `makeRightAction`), semidirect product power formula
+  `(∑_{i=0}^{k} H₁ⁱ M H₂ⁱ, (H₁^{k+1}, H₂^{k+1}))` (`make_sdpke_eq`, `make_semidirect_pow`),
+  and key agreement (`make_key_agreement`).
 - **Section 2.5 (`main.tex:117-119`)**: Matrices Over Bit Strings (MOBS) bitwise OR/AND semiring
   (`BitStringSemiring`), permutation automorphisms (`bitStringPermEquiv`, `mobsPermAut`), and
   order preservation (`mobsPermAut_orderOf`).
@@ -247,6 +254,55 @@ theorem freeNilpotentPGroup_pow_eq_one (r p c : ℕ) (x : FreeNilpotentPGroup r 
   rw [← map_pow]
   have hle : powerSubgroup (FreeGroup (Fin r)) (p ^ 2) ≤ freeNilpotentRelator r p c := le_sup_left
   exact (QuotientGroup.eq_one_iff (g ^ (p ^ 2))).mpr (hle (pow_mem_powerSubgroup (p ^ 2) g))
+
+/-- `FreeNilpotentPGroup r p c` is a `p`-group (`main.tex:99`). -/
+theorem freeNilpotentPGroup_isPGroup (r p c : ℕ) :
+    IsPGroup p (FreeNilpotentPGroup r p c) :=
+  fun x ↦ ⟨2, freeNilpotentPGroup_pow_eq_one r p c x⟩
+
+/-- Every finitely generated nilpotent group of positive finite exponent is finite. -/
+private theorem finite_of_isNilpotent_of_fg_of_pow_eq_one (G : Type*) [Group G]
+    [Group.IsNilpotent G] (hfg : Group.FG G) {k : ℕ} (hk : 0 < k)
+    (hexp : ∀ g : G, g ^ k = 1) :
+    Finite G := by
+  have hind : Group.FG G → (∀ g : G, g ^ k = 1) → Finite G := by
+    refine Group.nilpotent_center_quotient_ind
+      (P := fun H _ _ ↦ Group.FG H → (∀ g : H, g ^ k = 1) → Finite H) G ?_ ?_
+    · intro H _ _ _ _
+      exact Finite.of_subsingleton
+    · intro H _ _ ih _ hexpH
+      have hq_fg : Group.FG (H ⧸ Subgroup.center H) := inferInstance
+      have hq_exp : ∀ q : H ⧸ Subgroup.center H, q ^ k = 1 := by
+        intro q
+        refine QuotientGroup.induction_on q fun g ↦ ?_
+        rw [← QuotientGroup.mk_pow, hexpH g, QuotientGroup.mk_one]
+      have hq_fin : Finite (H ⧸ Subgroup.center H) := ih hq_fg hq_exp
+      have hidx_ne : (Subgroup.center H).index ≠ 0 := by
+        rw [Subgroup.index]
+        exact Nat.card_ne_zero.mpr ⟨inferInstance, inferInstance⟩
+      have : (Subgroup.center H).FiniteIndex := ⟨hidx_ne⟩
+      have hZ_fg : Group.FG (Subgroup.center H) := Subgroup.fg_of_index_ne_zero (Subgroup.center H)
+      let : CommGroup (Subgroup.center H) :=
+        { Subgroup.toGroup (Subgroup.center H) with
+          mul_comm := fun a b ↦ Subtype.ext (Subgroup.mem_center_iff.mp b.2 a.1) }
+      have hZ_exp : ∀ z : Subgroup.center H, z ^ k = 1 := fun z ↦ Subtype.ext (hexpH z.1)
+      have hdvd : Nat.card (Subgroup.center H) ∣ k ^ Group.rank (Subgroup.center H) :=
+        card_dvd_exponent_pow_rank' (Subgroup.center H) hZ_exp
+      have hZ_card_ne : Nat.card (Subgroup.center H) ≠ 0 :=
+        ne_zero_of_dvd_ne_zero (pow_ne_zero _ hk.ne') hdvd
+      have hH_card_ne : Nat.card H ≠ 0 := by
+        rw [← Subgroup.index_mul_card (Subgroup.center H)]
+        exact mul_ne_zero hidx_ne hZ_card_ne
+      exact Nat.finite_of_card_ne_zero hH_card_ne
+  exact hind hfg hexp
+
+/-- For `p ≥ 1`, `FreeNilpotentPGroup r p c` is finite (`main.tex:99`). -/
+theorem freeNilpotentPGroup_finite (r p c : ℕ) (hp : 0 < p) :
+    Finite (FreeNilpotentPGroup r p c) := by
+  have : Group.IsNilpotent (FreeNilpotentPGroup r p c) := freeNilpotentPGroup_isNilpotent r p c
+  have hfg : Group.FG (FreeNilpotentPGroup r p c) := inferInstance
+  exact finite_of_isNilpotent_of_fg_of_pow_eq_one (FreeNilpotentPGroup r p c)
+    hfg (pow_pos hp 2) (freeNilpotentPGroup_pow_eq_one r p c)
 
 /-- For `r ≥ 1`, `c ≥ 1`, and `p ≥ 1`, `FreeNilpotentPGroup r p c` contains an element of exact
 order `p²` (`main.tex:100`). -/
@@ -518,25 +574,35 @@ theorem makeExchangeValue_two {R : Type*} [Semiring R] {n : ℕ}
   rw [makeExchangeValue_succ_right, makeExchangeValue_succ_right, makeExchangeValue_zero]
   simp
 
-/-- The MAKE right semigroup action of `(ℕ, +)` (indexing `(H₁^i, H₂^i)`) on the additive group
-of `M_n(R)` written multiplicatively (`main.tex:112`). -/
+/-- The acting subsemigroup `S = {(H₁^i, H₂^i) : i ∈ ℕ}` of `M_n(R) × M_n(R)` used in MAKE
+(`main.tex:112`). -/
+abbrev makeActingSemigroup {R : Type*} [Semiring R] {n : ℕ}
+    (H₁ H₂ : Matrix (Fin n) (Fin n) R) : Type _ :=
+  Submonoid.powers (H₁, H₂)
+
+/-- The MAKE right semigroup action of `S = {(H₁^i, H₂^i) : i ∈ ℕ}` on the additive group
+of `M_n(R)` written multiplicatively, via `(H₁^i, H₂^i) · M = H₁^i * M * H₂^i`
+(`main.tex:112`). -/
 def makeRightAction {R : Type*} [Semiring R] {n : ℕ}
     (H₁ H₂ : Matrix (Fin n) (Fin n) R) :
-    RightEndoAction (Multiplicative (Matrix (Fin n) (Fin n) R)) (Multiplicative ℕ) where
-  toFun i :=
-    (makeEndo (H₁ ^ Multiplicative.toAdd i)
-      (H₂ ^ Multiplicative.toAdd i)).toMultiplicative.toMulHom
-  map_mul' i j M := by
+    RightEndoAction (Multiplicative (Matrix (Fin n) (Fin n) R))
+      (makeActingSemigroup H₁ H₂) where
+  toFun s := (makeEndo s.val.1 s.val.2).toMultiplicative.toMulHom
+  map_mul' s₁ s₂ M := by
+    rcases (Submonoid.mem_powers_iff s₁.val (H₁, H₂)).mp s₁.property with ⟨i, hi⟩
+    rcases (Submonoid.mem_powers_iff s₂.val (H₁, H₂)).mp s₂.property with ⟨j, hj⟩
+    have hs1_1 : s₁.val.1 = H₁ ^ i := by simpa using congrArg Prod.fst hi.symm
+    have hs1_2 : s₁.val.2 = H₂ ^ i := by simpa using congrArg Prod.snd hi.symm
+    have hs2_1 : s₂.val.1 = H₁ ^ j := by simpa using congrArg Prod.fst hj.symm
+    have hs2_2 : s₂.val.2 = H₂ ^ j := by simpa using congrArg Prod.snd hj.symm
     change Multiplicative.ofAdd
-        (H₁ ^ (Multiplicative.toAdd i + Multiplicative.toAdd j) * Multiplicative.toAdd M *
-          H₂ ^ (Multiplicative.toAdd i + Multiplicative.toAdd j)) =
+        ((s₁.val.1 * s₂.val.1) * Multiplicative.toAdd M * (s₁.val.2 * s₂.val.2)) =
       Multiplicative.ofAdd
-        (H₁ ^ Multiplicative.toAdd j *
-          (H₁ ^ Multiplicative.toAdd i * Multiplicative.toAdd M * H₂ ^ Multiplicative.toAdd i) *
-          H₂ ^ Multiplicative.toAdd j)
+        (s₂.val.1 * (s₁.val.1 * Multiplicative.toAdd M * s₁.val.2) * s₂.val.2)
     congr 1
-    rw [add_comm (Multiplicative.toAdd i) (Multiplicative.toAdd j), pow_add,
-      add_comm (Multiplicative.toAdd j) (Multiplicative.toAdd i), pow_add]
+    rw [hs1_1, hs1_2, hs2_1, hs2_2, ← pow_add, ← pow_add]
+    have hH1 : H₁ ^ (i + j) = H₁ ^ j * H₁ ^ i := by rw [add_comm, pow_add]
+    rw [hH1, pow_add]
     simp only [mul_assoc]
 
 /-- MAKE semidirect product exponentiation formula (`main.tex:113`):
@@ -556,14 +622,14 @@ theorem make_sdpke_eq {R : Type*} [Semiring R] {n : ℕ}
     rw [ih, makeEndo_apply]
 
 /-- Semidirect product power in `RightSemidirectProduct (makeRightAction H₁ H₂)` (`main.tex:113`):
-the `(k + 1)`-th power of `(M, (H₁, H₂))` has first coordinate `∑_{i=0}^{k} H₁^i M H₂^i` and
-second coordinate indexing `(H₁^{k+1}, H₂^{k+1})`. -/
+the `(k + 1)`-th power of `(M, (H₁, H₂))` equals
+`(∑_{i=0}^{k} H₁^i M H₂^i, (H₁^{k+1}, H₂^{k+1}))`. -/
 theorem make_semidirect_pow {R : Type*} [Semiring R] {n : ℕ}
     (H₁ H₂ M : Matrix (Fin n) (Fin n) R) (k : ℕ) :
     let x : RightSemidirectProduct (makeRightAction H₁ H₂) :=
-      ⟨Multiplicative.ofAdd M, Multiplicative.ofAdd 1⟩
+      ⟨Multiplicative.ofAdd M, ⟨(H₁, H₂), Submonoid.mem_powers (H₁, H₂)⟩⟩
     Multiplicative.toAdd (semigroupPow x k).left = makeExchangeValue H₁ H₂ M (k + 1) ∧
-      Multiplicative.toAdd (semigroupPow x k).right = k + 1 := by
+      (semigroupPow x k).right.val = (H₁ ^ (k + 1), H₂ ^ (k + 1)) := by
   intro x
   induction k with
   | zero =>
@@ -574,11 +640,12 @@ theorem make_semidirect_pow {R : Type*} [Semiring R] {n : ℕ}
     rcases ih with ⟨ihL, ihR⟩
     constructor
     · rw [semigroupPow_succ, RightSemidirectProduct.mul_left, makeExchangeValue_succ]
-      change H₁ ^ 1 * Multiplicative.toAdd (semigroupPow x m).left * H₂ ^ 1 + M = _
-      rw [pow_one, pow_one, ihL]
+      change H₁ * Multiplicative.toAdd (semigroupPow x m).left * H₂ + M = _
+      rw [ihL]
     · rw [semigroupPow_succ, RightSemidirectProduct.mul_right]
-      change Multiplicative.toAdd (semigroupPow x m).right + 1 = m + 2
+      change (semigroupPow x m).right.val * (H₁, H₂) = (H₁ ^ (m + 2), H₂ ^ (m + 2))
       rw [ihR]
+      ext <;> simp [pow_succ]
 
 /-- MAKE key agreement (`main.tex:113`, `159`): for `A = ∑_{i<x} H₁^i M H₂^i` and
 `B = ∑_{j<y} H₁^j M H₂^j`, Alice's key `H₁^x B H₂^x + A` equals Bob's key `H₁^y A H₂^y + B`

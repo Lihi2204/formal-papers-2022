@@ -26,10 +26,10 @@ rate–distortion at fixed downstream conditional decoder, and a concrete non-va
 
 - First-order calculus: `hasDerivAt_toscSrLagrangian_entry`,
   `toscSrLagrangian_eq_rateDistortion_sub_const`, `differentiableAt_toscSrLagrangian`.
-- Self-consistent equations (Theorem 1, ): `effectiveSemanticDistortion`,
+- Self-consistent equations (Theorem 1, `main.tex:370–393`): `effectiveSemanticDistortion`,
   `effectiveSemanticDistortion_def`, `toscSr_selfConsistent_equations`,
   `toscSrLagrangian_le_of_selfConsistent`.
-- Alternating Blahut–Arimoto iteration (Eqs. (22)–(23), ):
+- Alternating Blahut–Arimoto iteration (Eqs. (22)–(23), `main.tex:401–413`):
   `blahutArimotoSurrogate`, `blahutArimotoSurrogate_def`, `blahutArimotoSurrogate_self`,
   `extendedRateDistortionLagrangian_le_blahutArimotoSurrogate`,
   `blahutArimotoSurrogate_eq_rateDistortion_sub_const`,
@@ -40,24 +40,27 @@ rate–distortion at fixed downstream conditional decoder, and a concrete non-va
 ## Source correspondence
 
 In `main.tex` (`arXiv:2201.10929v1`):
-- Section III-B (Theorem 1, , Eqs. (18)–(21),
-  , ,
-  , lines 370–393): `effectiveSemanticDistortion`,
+- Section III-B (Theorem 1, Eqs. (18)–(21), `main.tex:370–393`): `effectiveSemanticDistortion`,
   `toscSr_selfConsistent_equations`.
-- Section III-B (Eqs. (22)–(23), , lines 399–416): `blahutArimotoSurrogate`,
+- Section III-B (Eqs. (22)–(23), `main.tex:399–416`): `blahutArimotoSurrogate`,
   `extendedRateDistortionLagrangian_le_blahutArimotoSurrogate`,
   `blahutArimoto_encoder_update_le`, `blahutArimoto_marginal_and_decoder_update_le`,
   `blahutArimoto_step_monotone_descent`, `blahutArimoto_fixed_decoder_reduction`.
-- Appendix B ("Proof of Theorem 2", , Eqs. (51)–(66), lines 1017–1144):
+- Appendix B ("Proof of Theorem 2", Eqs. (51)–(66), `main.tex:1017–1144`):
   `hasDerivAt_toscSrLagrangian_entry`, `toscSrLagrangian_eq_rateDistortion_sub_const`,
   `differentiableAt_toscSrLagrangian`.
 
 ## Formalization Notes
 
-In `arXiv:2201.10929v1`, Eq. (23) (, line 410) writes `\sum_{\bm{y}}` instead
-of `\sum_{\bm{x}}` and divides by `p_k(\hat{\bm{x}})` rather than `p_{k+1}(\hat{\bm{x}})` in the
-Bayesian downstream conditional update; `blahutArimoto_step_monotone_descent` uses
-`downstreamCondLaw`, which sums over `x` and normalizes by `channelMarginal pX q`.
+1. `toscSr_selfConsistent_equations` (Theorem 1, `main.tex:370–393`) makes explicit the finite
+   discrete alphabets (`[Fintype ιX] [Nonempty ιX] [Fintype ιXHat] [Fintype ιY]`) and strict
+   interior positivity (`0 < pX x`, `0 < pYGivenX x y`, `0 < q x xHat`) implicit in Theorem 1
+   and used in Appendix B (`main.tex:1031–1144`) for open-simplex KKT differentiation and division
+   by `p(x)`, `p(xHat | x)`, and `p(xHat)`.
+2. In `arXiv:2201.10929v1`, Eq. (23) (`main.tex:410`) writes `\sum_{\bm{y}}` instead of
+   `\sum_{\bm{x}}` and divides by `p_k(\hat{\bm{x}})` rather than `p_{k+1}(\hat{\bm{x}})` in the
+   Bayesian downstream conditional update; `blahutArimoto_step_monotone_descent` uses
+   `downstreamCondLaw`, which sums over `x` and normalizes by `channelMarginal pX q`.
 -/
 
 public section
@@ -362,11 +365,11 @@ private lemma gibbsChannel_eq_of_rowMultiplier
     exact hsum1)
   rw [gibbsChannel_def, hZ, div_inv_eq_mul, mul_comm, hq_exp xHat]
 
-/-- **Theorem 1 (`arXiv:2201.10929v1`, , Eqs. (18)–(21), proved in Appendix B
-titled "Proof of Theorem 2")**: any interior row-stochastic local minimizer `q` of
-`extendedRateDistortionLagrangian` satisfies the coupled self-consistent Gibbs encoder equation,
-output marginal equation, Bayesian downstream conditional equation, and row-normalization
-conditions. -/
+/-- **Theorem 1 (`arXiv:2201.10929v1`, Eqs. (18)–(21), `main.tex:370–393`; proved in Appendix B
+titled "Proof of Theorem 2", `main.tex:1017–1144`)**: any interior row-stochastic local
+minimizer `q` of `extendedRateDistortionLagrangian` satisfies the coupled self-consistent Gibbs
+encoder equation, output marginal equation, Bayesian downstream conditional equation, and
+row-normalization conditions. -/
 theorem toscSr_selfConsistent_equations
     [Fintype ιX] [Nonempty ιX] [Fintype ιXHat] [Fintype ιY]
     {pX : ιX → ℝ} (hpX : ∀ x, 0 < pX x)

@@ -54,15 +54,15 @@ Formalizes Sections 8–9 of K. R. Arun and Phoolan Prasad, *System of Kinematic
 ## Source correspondence
 
 - `KCL_review_article.tex` (`arXiv:2203.06857v1`), Section 8:
-  - Eqs. –: `spatialLevelSetNormal`, `SatisfiesSpatialEikonalOn`,
+  - Eqs. (8.1)–(8.3): `spatialLevelSetNormal`, `SatisfiesSpatialEikonalOn`,
     `spatialTangentialGrad`, `spatialEikonal_hasDerivAt_normal_along_ray`.
-  - Eq. : `spatialRayUnitNormal`, `IsSpatialRayCoordMapOn`.
-  - Eqs. –: `SatisfiesKCL3DIntegralOn`, `SatisfiesKCL3DOn`,
+  - Eq. (8.4): `spatialRayUnitNormal`, `IsSpatialRayCoordMapOn`.
+  - Eqs. (8.5)–(8.7): `SatisfiesKCL3DIntegralOn`, `SatisfiesKCL3DOn`,
     `satisfiesKCL3DIntegralOn_iff_kcl3D`.
   - Theorem 8.1 (`3-D KCL and ray equations are equivalent`):
     `spatialRayCoord_kcl3D_and_solenoidal`, `kcl3D_and_solenoidal_iff_exists_spatialRayCoordMap`,
     `spatialKCL_eikonal_and_ray_of_injOn`.
-  - Eqs. – and time-invariance of the geometrical solenoidal constraint:
+  - Eqs. (8.8)–(8.9) and time-invariance of the geometrical solenoidal constraint:
     `fderiv_spatialRayCoordMap_apply`, `SatisfiesGeometricalSolenoidalOn`,
     `kcl3D_deriv_t_geometricalSolenoidal_eq_zero`, `kcl3D_geometricalSolenoidal_of_init`.
 
@@ -75,9 +75,14 @@ Formalizes Sections 8–9 of K. R. Arun and Phoolan Prasad, *System of Kinematic
   vectors $\mathbf{u}, \mathbf{v}$. Repaired in `SatisfiesKCL3DIntegralOn` and
   `satisfiesKCL3DIntegralOn_iff_kcl3D`, with smooth expanding-sphere counterexample
   `kcl3D_printed_eq_8_5_8_6_sign_counterexample`.
+- Theorem 8.1 (`kcl3D_and_solenoidal_iff_exists_spatialRayCoordMap`,
+  `kcl3D_geometricalSolenoidal_of_init`, `spatialKCL_eikonal_and_ray_of_injOn`) makes explicit the
+  standard regularity ($C^1$/$C^2$ on open/convex $\mathcal{D}_r$), metric positivity
+  ($g_1 > 0, g_2 > 0, m > 0$), one-to-one mapping (`InjOn X Dr`), and geometrical solenoidal
+  constraint hypotheses (preserved for all $t$ from its $t = 0$ initial condition).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -94,6 +99,7 @@ local notation "R3" => ℝ × ℝ × ℝ
 
 /-- Three-dimensional Euclidean vector $(x, y, z) \in \mathbb{R}^3$ in
 `EuclideanSpace ℝ (Fin 3)`. -/
+@[expose]
 def vec3 (x y z : ℝ) : E3 := WithLp.toLp 2 ![x, y, z]
 
 theorem vec3_def (x y z : ℝ) : vec3 x y z = WithLp.toLp 2 ![x, y, z] := rfl
@@ -139,6 +145,7 @@ private lemma inner_vec3_eq_coord (u v : E3) : ⟪u, v⟫ = u 0 * v 0 + u 1 * v 
   rw [← real_inner_self_eq_norm_sq, inner_vec3]; ring
 
 /-- Continuous linear equivalence between `ℝ × ℝ × ℝ` and `EuclideanSpace ℝ (Fin 3)`. -/
+@[expose]
 def vec3Equiv : R3 ≃L[ℝ] E3 := LinearEquiv.toContinuousLinearEquiv
   { toFun := fun p ↦ vec3 p.1 p.2.1 p.2.2
     invFun := fun v ↦ (v 0, v 1, v 2)
@@ -173,6 +180,7 @@ theorem hasDerivAt_vec3 {f g h : ℝ → ℝ} {f' g' h' t : ℝ}
 
 /-- Three-dimensional Euclidean cross product $\mathbf{u} \times \mathbf{v}$ on
 `EuclideanSpace ℝ (Fin 3)`. -/
+@[expose]
 def cross3 (u v : E3) : E3 :=
   vec3 (u 1 * v 2 - u 2 * v 1) (u 2 * v 0 - u 0 * v 2) (u 0 * v 1 - u 1 * v 0)
 
@@ -211,6 +219,7 @@ theorem norm_sq_cross3 (u v : E3) :
 
 /-- Unit normal $\mathbf{n} = (\mathbf{u} \times \mathbf{v}) / \|\mathbf{u} \times \mathbf{v}\|$
 (Equation (8.4) of `arXiv:2203.06857v1`). -/
+@[expose]
 def spatialRayUnitNormal (u v : E3) : E3 := (‖cross3 u v‖)⁻¹ • cross3 u v
 
 theorem spatialRayUnitNormal_def (u v : E3) :
@@ -272,6 +281,7 @@ private lemma diffAt_time {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- Zero level-set surface $\Omega_t = \{x \in \mathbb{R}^3 \mid \varphi(x, t) = 0\}$ at time
 $t$. -/
+@[expose]
 def spatialZeroLevelSet (φ : E3 → ℝ → ℝ) (t : ℝ) : Set E3 := {x | φ x t = 0}
 
 theorem spatialZeroLevelSet_def (φ t) : spatialZeroLevelSet φ t = {x | φ x t = 0} := rfl
@@ -281,6 +291,7 @@ theorem spatialZeroLevelSet_def (φ t) : spatialZeroLevelSet φ t = {x | φ x t 
 
 /-- Normal propagation speed $m = -\varphi_t / \|\nabla\varphi\|$ of a level-set function
 $\varphi : \mathbb{R}^3 \to \mathbb{R} \to \mathbb{R}$. -/
+@[expose]
 def spatialLevelSetSpeed (φ : E3 → ℝ → ℝ) (x : E3) (t : ℝ) : ℝ :=
   -deriv (fun s ↦ φ x s) t / ‖∇ (fun y ↦ φ y t) x‖
 
@@ -289,6 +300,7 @@ theorem spatialLevelSetSpeed_def (φ x t) :
 
 /-- Unit normal vector $\mathbf{n} = \nabla\varphi / \|\nabla\varphi\|$ to $\varphi(\cdot, t)$
 in $\mathbb{R}^3$ (Equation (8.1) of `arXiv:2203.06857v1`). -/
+@[expose]
 def spatialLevelSetNormal (φ : E3 → ℝ → ℝ) (x : E3) (t : ℝ) : E3 :=
   (‖∇ (fun y ↦ φ y t) x‖)⁻¹ • ∇ (fun y ↦ φ y t) x
 
@@ -303,6 +315,7 @@ theorem spatialLevelSetNormal_def (φ x t) :
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr hgrad)]
 
 /-- Three-dimensional eikonal equation $\varphi_t + m \|\nabla\varphi\| = 0$ on $U \times I_t$. -/
+@[expose]
 def SatisfiesSpatialEikonalOn (U : Set E3) (It : Set ℝ) (φ m : E3 → ℝ → ℝ) : Prop :=
   ∀ x ∈ U, ∀ t ∈ It, deriv (fun s ↦ φ x s) t + m x t * ‖∇ (fun y ↦ φ y t) x‖ = 0
 
@@ -313,6 +326,7 @@ theorem satisfiesSpatialEikonalOn_def (U It φ m) :
 /-- Surface tangential gradient operator $\mathbf{L} f = (\nabla - \mathbf{n}\langle\mathbf{n},
 \nabla\rangle) f = \nabla f - \langle \mathbf{n}, \nabla f\rangle \mathbf{n}$
 (Equation (8.3) of `arXiv:2203.06857v1`). -/
+@[expose]
 def spatialTangentialGrad (n : E3) (f : E3 → ℝ) (x : E3) : E3 :=
   ∇ f x - ⟪n, ∇ f x⟫ • n
 
@@ -524,6 +538,7 @@ $(\xi_1, \xi_2, t) \in \mathcal{D}_r$ with $\mathbf{x}_{\xi_1} = g_1 \mathbf{u}$
 $\mathbf{x}_{\xi_2} = g_2 \mathbf{v}$, $\mathbf{x}_t = m \mathbf{n}$, unit tangent vectors
 $\mathbf{u}, \mathbf{v}$, and unit normal $\mathbf{n} = (\mathbf{u} \times \mathbf{v}) /
 \|\mathbf{u} \times \mathbf{v}\|$ (Equation (8.4) of `arXiv:2203.06857v1`). -/
+@[expose]
 def IsSpatialRayCoordMapOn (Dr : Set R3) (X : R3 → E3)
     (g₁ g₂ m : R3 → ℝ) (u v n : R3 → E3) : Prop :=
   ∀ p ∈ Dr,
@@ -567,6 +582,7 @@ theorem fderiv_spatialRayCoordMap_apply {Dr : Set R3} {X : R3 → E3}
 `arXiv:2203.06857v1`):
 $(g_1 \mathbf{u})_t - (m \mathbf{n})_{\xi_1} = 0$ and
 $(g_2 \mathbf{v})_t - (m \mathbf{n})_{\xi_2} = 0$. -/
+@[expose]
 def SatisfiesKCL3DOn (Dr : Set R3) (g₁ g₂ m : R3 → ℝ) (u v n : R3 → E3) : Prop :=
   ∀ p ∈ Dr,
     deriv (fun s ↦ g₁ (p.1, p.2.1, s) • u (p.1, p.2.1, s)) p.2.2 -
@@ -588,6 +604,7 @@ $\frac{d}{dt}\int_{\xi_{1,\ell}}^{\xi_{1,r}} g_1\mathbf{u}\,d\xi_1 =
 (m\mathbf{n})(\xi_{1,r}, \xi_2, t) - (m\mathbf{n})(\xi_{1,\ell}, \xi_2, t)$ and
 $\frac{d}{dt}\int_{\xi_{2,\ell}}^{\xi_{2,r}} g_2\mathbf{v}\,d\xi_2 =
 (m\mathbf{n})(\xi_1, \xi_{2,r}, t) - (m\mathbf{n})(\xi_1, \xi_{2,\ell}, t)$. -/
+@[expose]
 def SatisfiesKCL3DIntegralOn (I₁ I₂ It : Set ℝ) (g₁ g₂ m : R3 → ℝ) (u v n : R3 → E3) : Prop :=
   (∀ ξ₁ℓ ∈ I₁, ∀ ξ₁r ∈ I₁, uIcc ξ₁ℓ ξ₁r ⊆ I₁ → ∀ ξ₂ ∈ I₂, ∀ t ∈ It,
     IntervalIntegrable (fun s ↦ g₁ (s, ξ₂, t) • u (s, ξ₂, t)) volume ξ₁ℓ ξ₁r ∧
@@ -723,6 +740,7 @@ theorem satisfiesKCL3DIntegralOn_iff_kcl3D {I₁ I₂ It : Set ℝ}
 
 /-- Geometrical solenoidal constraint (Equation (8.9) of `arXiv:2203.06857v1`):
 $(g_2 \mathbf{v})_{\xi_1} - (g_1 \mathbf{u})_{\xi_2} = 0$. -/
+@[expose]
 def SatisfiesGeometricalSolenoidalOn (Dr : Set R3) (g₁ g₂ : R3 → ℝ) (u v : R3 → E3) : Prop :=
   ∀ p ∈ Dr,
     deriv (fun s ↦ g₂ (s, p.2.1, p.2.2) • v (s, p.2.1, p.2.2)) p.1 -
@@ -1237,6 +1255,7 @@ theorem spatialKCL_eikonal_and_ray_of_injOn {Dr : Set R3} (hDr : IsOpen Dr)
 /-- Three-dimensional ray-coordinate map of an expanding sphere of initial radius $R_0$ and
 normal speed $m_0$: $\mathbf{x}(\xi_1, \xi_2, t) = (R_0 + m_0 t)(\sin\xi_1 \cos\xi_2,
 \sin\xi_1 \sin\xi_2, \cos\xi_1)$. -/
+@[expose]
 def expandingSphereRayMap (R₀ m₀ : ℝ) (p : R3) : E3 :=
   vec3 ((R₀ + m₀ * p.2.2) * sin p.1 * cos p.2.1)
     ((R₀ + m₀ * p.2.2) * sin p.1 * sin p.2.1)

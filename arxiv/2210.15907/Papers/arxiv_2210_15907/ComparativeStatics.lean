@@ -58,20 +58,18 @@ Pavone (`arXiv:2210.15907v1`) under standard Lean axioms:
 
 Corresponds to `Jalota.ea.Arxiv_Oct27_2022.tex` (`\arxivtrue`):
 
-- Lemma 5 (`\label{lem:TollMonotonicity}`, Appendix C.5 `\label{apdx:PfmonotonicityTolls}`):
+- Lemma 5 (Section 5.1, Appendix C.5):
   `edgeFlow_le_of_singleToll_le`, `edgeFlow_le_of_singleToll_lt`, and
   `uniqueEquilibriumEdgeFlow_le_of_singleToll_lt`.
 - Lemma 5 uniform-toll footnote: `edgeFlow_le_of_uniformToll_le` and
   `uniqueEquilibriumEdgeFlow_le_of_uniformToll_le`.
 - Definition 3 and Section 5.2 all-ineligible remark:
   `SatisfiesSubstitutesCondition` and `satisfiesSubstitutesCondition_of_isEmpty`.
-- Proposition 1 (`\label{prop:SubstitutesViolation}`,
-  Appendix C.6 `\label{apdx:pfSubstitutesViolation}`): `substitutes_violation_timeInvariant`.
-- Lemma 6 (`\label{lem:BudgetMonotonicity}`, Appendix C.7 `\label{apdx:pfBudgetMonotonicity}`):
+- Proposition 1 (Section 5.2, Appendix C.6): `substitutes_violation_timeInvariant`.
+- Lemma 6 (Section 5.3, Appendix C.7):
   `edgeFlow_le_of_budget_le`, `edgeFlow_le_of_budget_lt`, and
   `uniqueEquilibriumEdgeFlow_le_of_budget_lt`.
-- Proposition 2 (`\label{prop:nonMonotonicityBudget}`,
-  Appendix C.8 `\label{apdx:pfBudgetMonViolation}`): `eligibleCost_nonMonotone_in_budget`.
+- Proposition 2 (Section 5.3, Appendix C.8): `eligibleCost_nonMonotone_in_budget`.
 
 ## Formalization Notes
 
@@ -80,7 +78,7 @@ Lemmas 5 and 6 require positive VoTs (`0 < v s g`), strict monotonicity of laten
 matching Lemma 4 (`Papers.arxiv_2210_15907.EdgeUniqueness`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_15907
 
@@ -197,7 +195,7 @@ theorem satisfiesSubstitutesCondition_def (GE GI : Type*) [Fintype GE] [Fintype 
       ∀ (τ τ' : Fin T → ℝ) (t : Fin T) (y y' : Flow GE GI T),
         (∀ s, 0 ≤ τ s) → (∀ s, 0 ≤ τ' s) → τ t < τ' t → (∀ t', t' ≠ t → τ' t' = τ t') →
         IsCBCPEquilibrium v l τ B y → IsCBCPEquilibrium v l τ' B y' →
-        ∀ t', t' ≠ t → edgeFlow y (0, t') ≤ edgeFlow y' (0, t') := rfl
+        ∀ t', t' ≠ t → edgeFlow y (0, t') ≤ edgeFlow y' (0, t') := by rfl
 
 /-- Characterization of `SatisfiesSubstitutesCondition` via `uniqueEquilibriumEdgeFlow`. -/
 theorem satisfiesSubstitutesCondition_iff_uniqueEquilibriumEdgeFlow

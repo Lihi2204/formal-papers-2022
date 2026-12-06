@@ -110,7 +110,7 @@ Anchored to `arXiv:2201.09000v1` (Section 3):
   `ex313_zero_isType1QuasiPareto_and_kkt`, `ex313_repaired_Ici`, `ex313_repaired_eps`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set VariationalAnalysis
 open scoped Topology NNReal Pointwise InnerProductSpace
@@ -590,16 +590,19 @@ section Example1
 /-- Nonconvex two-objective interval map
 `f_1(x) = f_2(x) = [x_1^2 + (x_1 x_2 - 1)^2, 2 x_1^2 + (x_1 x_2 - 1)^2]` on
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 def ex1Obj : Fin 2 → EuclideanSpace ℝ (Fin 2) → NonemptyInterval ℝ :=
   fun _ x ↦ ⟨(x 0 ^ 2 + (x 0 * x 1 - 1) ^ 2, 2 * x 0 ^ 2 + (x 0 * x 1 - 1) ^ 2),
     by nlinarith [sq_nonneg (x 0)]⟩
 
 /-- Semi-infinite nonsmooth constraint family `g_t(x) = -t |x_1| - t |x_2|` for
 `t ∈ Set.Icc (0 : ℝ) 1` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 def ex1Constr (t : Set.Icc (0 : ℝ) 1) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   -(t : ℝ) * |x 0| - (t : ℝ) * |x 1|
 
 /-- Constant tolerance intervals `ε_1 = ε_2 = [1, 2]` indexed over `Fin 2`. -/
+@[nolint defsWithUnderscore]
 def ex1Eps : Fin 2 → NonemptyInterval ℝ :=
   fun _ ↦ ⟨(1, 2), by norm_num⟩
 
@@ -719,25 +722,30 @@ section Example2
 
 /-- Piecewise-linear lower endpoint `f^L(x) = x/2` (`x ≥ 0`), `2x/3` (`x < 0`), equal to
 `min (x / 2) (2 * x / 3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex2FL (x : ℝ) : ℝ :=
   if 0 ≤ x then x / 2 else 2 * x / 3
 
 /-- Piecewise-linear upper endpoint `f^U(x) = 2x/3` (`x ≥ 0`), `x/2` (`x < 0`), equal to
 `max (2 * x / 3) (x / 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex2FU (x : ℝ) : ℝ :=
   if 0 ≤ x then 2 * x / 3 else x / 2
 
 /-- Piecewise-linear interval objective `[ex2FL x, ex2FU x]` indexed over `Unit` (`m = 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ex2Obj : Unit → ℝ → NonemptyInterval ℝ :=
   fun _ ↦ mkIntervalFun ex2FL ex2FU fun x ↦ by
     dsimp [ex2FL, ex2FU]; split_ifs with hx <;> linarith
 
 /-- Semi-infinite linear constraint family `g_t(x) = -t x` (`t ∈ [0, 1]`) on `ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def ex2Constr (t : Set.Icc (0 : ℝ) 1) (x : ℝ) : ℝ :=
   -(t : ℝ) * x
 
 /-- Tolerance interval `ε = [2/3, 3/4]` separating strict approximate generalized convexity from
 generalized convexity. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex2Eps : Unit → NonemptyInterval ℝ :=
   fun _ ↦ ⟨(2 / 3, 3 / 4), by norm_num⟩
 
@@ -1000,17 +1008,20 @@ theorem kkt_not_sufficient_without_genConvex :
 
 /-- Lower endpoint `φL(x) = max 0 (min |x| (1 - |x|))` of the locally Lipschitz positive-multiplier
 counterexample: `φL(0) = φL(1) = 0`, `0 ≤ φL(x) ≤ 1/2` everywhere, and `φL(x) = |x|` near `0`. -/
+@[nolint defsWithUnderscore]
 def remark312CounterFL (x : ℝ) : ℝ :=
   max 0 (min |x| (1 - |x|))
 
 /-- Upper endpoint `φU(x) = max (1 / 2) (1 - x)` of the locally Lipschitz positive-multiplier
 counterexample: `φU(0) = 1`, `φU(1) = 1 / 2 < 1`, and `φL(x) ≤ 1 / 2 ≤ φU(x)` everywhere. -/
+@[nolint defsWithUnderscore]
 noncomputable def remark312CounterFU (x : ℝ) : ℝ :=
   max (1 / 2) (1 - x)
 
 /-- Interval objective `f(x) = [remark312CounterFL x, remark312CounterFU x]` showing that strictly
 positive KKT multipliers under non-strict `IsEpsPseudoQuasiGenConvexAt` need not yield type-1
 quasi Pareto optimality. -/
+@[nolint defsWithUnderscore]
 noncomputable def remark312CounterObj : Unit → ℝ → NonemptyInterval ℝ :=
   fun _ ↦ mkIntervalFun remark312CounterFL remark312CounterFU fun x ↦ by
     dsimp [remark312CounterFL, remark312CounterFU]
@@ -1233,15 +1244,18 @@ end SufficiencyRemarks
 section Example313
 
 /-- Degenerate interval objective `f(x) = [ex2FL x, ex2FL x]` on `ℝ` (`m = 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ex313Obj : Unit → ℝ → NonemptyInterval ℝ :=
   fun _ x ↦ NonemptyInterval.pure (ex2FL x)
 
 /-- Degenerate tolerance interval `ε = [2/3, 2/3]` indexed over `Unit`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex313Eps : Unit → NonemptyInterval ℝ :=
   fun _ ↦ NonemptyInterval.pure (2 / 3)
 
 /-- Enlarged tolerance interval `ε' = [3/4, 3/4]` restoring strict approximate generalized
 convexity on `Ω = Set.univ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex313EpsRepaired : Unit → NonemptyInterval ℝ :=
   fun _ ↦ NonemptyInterval.pure (3 / 4)
 

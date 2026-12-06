@@ -52,7 +52,7 @@ Lean axioms.
 
 ## Source correspondence
 
-- `kraw_completeness.tex` lines 355–429 (`\label{thm:completeness}` in `arXiv:2211.01248v1`):
+- `kraw_completeness.tex` lines 355–429 (Theorem 4 in `arXiv:2211.01248v1`):
   covering subspaces, mass-transfer step $\widetilde{\mathbb{P}}_+$, preservation of constraints,
   strict objective gain, and nonnegativity of optimal pseudoprobabilities.
 - `partial_completeness.tex` lines 277–293 (`arXiv:2211.01248v1`): mass-transfer objective gain

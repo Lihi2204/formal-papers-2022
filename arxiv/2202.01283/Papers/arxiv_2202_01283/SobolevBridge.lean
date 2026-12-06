@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 
 Provides the real-valued synthesis bridge between `PeriodicBox.PeriodicBoxSobolev` on `[0, 1]^d`
 and the multivariate Jacobi `L²([0, 1]^d, ω_α)` framework of BenSaber, Dabo-Niang, and Karoui
-(`arXiv:2202.01283v1`, `\eqref{Eq3.19}`), together with integrability, linearity, Cauchy–Schwarz,
+(`arXiv:2202.01283v1`, Eq. (62)), together with integrability, linearity, Cauchy–Schwarz,
 triangle inequality, `L²`-contraction, and Christoffel supremum bounds for `jacobiProj`.
 
 ## Main declarations
@@ -39,7 +39,7 @@ triangle inequality, `L²`-contraction, and Christoffel supremum bounds for `jac
 ## Source correspondence
 (`Multivariate_Regression_Final_02-02-2022.tex`)
 
-* `\eqref{Eq3.19}`: `unitLen`, `zeroVec`, `toUnitBox`, `realBoxEval`,
+* Eq. (62): `unitLen`, `zeroVec`, `toUnitBox`, `realBoxEval`,
   `eval_toUnitBox_eq_realBoxEval`.
 
 ## Formalization Notes
@@ -55,7 +55,7 @@ open Filter Finset MeasureTheory Polynomial ProbabilityTheory Set
 
 namespace Papers.arxiv_2202_01283
 
-/-! ### 1. Real-Valued Periodic Sobolev Functions on `[0, 1]^d` (`\eqref{Eq3.19}`) -/
+/-! ### 1. Real-Valued Periodic Sobolev Functions on `[0, 1]^d` (Eq. (62)) -/
 
 /-- Unit side-length vector `(1, ..., 1) ∈ ℝ^d` for `[0, 1]^d`. -/
 def unitLen (d : ℕ) : Fin d → ℝ := fun _ ↦ 1

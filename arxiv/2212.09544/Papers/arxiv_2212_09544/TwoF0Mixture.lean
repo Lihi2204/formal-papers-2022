@@ -20,7 +20,7 @@ import TauCeti.Probability.Distributions.Gamma.Basic
 import TauCeti.Probability.Distributions.Gamma.Measurability
 
 /-!
-# The `₂ℱ₀` Gamma–B2 Mixture Law (Proposition 3.1 `\label{prop:2f0}`)
+# The `₂ℱ₀` Gamma–B2 Mixture Law (Proposition 3.1)
 
 Formalizes Proposition 3.1, the Gamma–B2 mixture integral and bind
 representation, positivity, measurability, and unit-mass normalization of `₂ℱ₀` from Gardini,
@@ -47,7 +47,7 @@ open scoped ENNReal Topology
 
 /-! ### Section 3.2: Proposition 3.1 and Mixture Law -/
 
-/-- Proposition 3.1 (`\label{prop:2f0}`, `\eqref{eq:MG_f}`, corrected normalizing constant
+/-- Proposition 3.1 (`3_Balanced_priors.tex` lines 63–74, Eq. (6), corrected normalizing constant
 `Γ(p + q)`): closed-form representation of the `₂ℱ₀` density in terms of
 `hypergeometric2F0Neg`. -/
 theorem twoF0PDFReal_eq_hypergeometric2F0 {α β b p q x : ℝ}
@@ -268,7 +268,7 @@ theorem twoF0PDFReal_eq_integral_gamma_mul_b2 {α β b p q x : ℝ}
     show -(x * (β / b)) * t = -(x * (β / b) * t) by ring]
   ring
 
-/-- Multiplicative convolution presentation of `twoF0PDFReal` matching `\eqref{eq:mult}`. -/
+/-- Multiplicative convolution presentation of `twoF0PDFReal` matching Eq. (7). -/
 lemma mellinMulConv_gamma_b2_eq_twoF0PDFReal {α β b p q x : ℝ}
     (hα : 0 < α) (hβ : 0 < β) (hb : 0 < b) (hp : 0 < p) (hq : 0 < q) (hx : 0 < x) :
     MeasureTheory.mellinMulConv (fun u ↦ (ProbabilityTheory.gammaPDFReal α β u : ℂ))

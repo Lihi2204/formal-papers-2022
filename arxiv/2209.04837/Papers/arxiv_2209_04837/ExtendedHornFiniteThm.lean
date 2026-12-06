@@ -17,7 +17,7 @@ import Mathlib.Tactic.FinCases
 # Theorem 4 and Corollary 8: `SO-EHORN^r ≡ Π¹₁` and `Π²₁` Collapse on Finite Structures
 
 This module completes the finite-structure quantifier-elimination proof for `SO-EHORN^r`
-(`revisedhorn.tex:1266-1322`):
+(`revisedhorn.tex:1265-1322`):
 
 * **Part 3C (Second Half)**: `spoTransBF`, `spoIrreflBF`, `elimExFormula`, and
   `elimExFormula_realize` encode the finite-structure SPO witness characterization of least fixed
@@ -867,7 +867,7 @@ theorem elimPrefix_sound {L : Language.{u, v}} :
 /-- Convert a `Σ¹₁` formula with empty `U` and `M` parameter blocks into an equivalent `Π¹₁`
 formula (whose matrix is the negation). -/
 @[expose]
-def sigma11PosEmpty_to_pi11 {L : Language.{u, v}} {free : ℕ}
+def sigma11PosEmptyToPi11 {L : Language.{u, v}} {free : ℕ}
     (Ψ : Sigma11PosFormula L free Fin.elim0 Fin.elim0) : Pi11Formula L free where
   numRel := Ψ.numEx
   arity := Ψ.arEx
@@ -880,14 +880,14 @@ def sigma11PosEmpty_to_pi11 {L : Language.{u, v}} {free : ℕ}
 theorem sigma11PosEmpty_to_pi11_realize {L : Language.{u, v}} {free : ℕ}
     (Ψ : Sigma11PosFormula L free Fin.elim0 Fin.elim0)
     {M : Type w} [L.Structure M] (a : Fin free → M) :
-    (sigma11PosEmpty_to_pi11 Ψ).Realize a ↔
+    (sigma11PosEmptyToPi11 Ψ).Realize a ↔
       ¬ Ψ.Realize (fun i => i.elim0) (fun i => i.elim0) a := by
   let U0 : RelInterp (Fin.elim0 : Fin 0 → ℕ) M := fun i => i.elim0
   let S0 : RelInterp (Fin.elim0 : Fin 0 → ℕ) M := fun i => i.elim0
   rw [Pi11Formula.realize_def, Sigma11PosFormula.realize_def]
-  have hLHS : (∀ R : RelInterp (sigma11PosEmpty_to_pi11 Ψ).arity M,
-      @Formula.Realize (addRels L (sigma11PosEmpty_to_pi11 Ψ).arity) M
-        (addRelsStruct M R) _ (sigma11PosEmpty_to_pi11 Ψ).matrix a) ↔
+  have hLHS : (∀ R : RelInterp (sigma11PosEmptyToPi11 Ψ).arity M,
+      @Formula.Realize (addRels L (sigma11PosEmptyToPi11 Ψ).arity) M
+        (addRelsStruct M R) _ (sigma11PosEmptyToPi11 Ψ).matrix a) ↔
       ¬ ∃ E : RelInterp Ψ.arEx M,
         @Formula.Realize (addRels L Ψ.arEx) M (@addRelsStruct L Ψ.numEx Ψ.arEx M _ E) _
           (substBF (fun {k} i ts => by
@@ -900,7 +900,7 @@ theorem sigma11PosEmpty_to_pi11_realize {L : Language.{u, v}} {free : ℕ}
       let _ : (addRels L Ψ.arEx).Structure M := @addRelsStruct L Ψ.numEx Ψ.arEx M _ E
       have hR : @Formula.Realize (addRels L Ψ.arEx) M
           (@addRelsStruct L Ψ.numEx Ψ.arEx M _ E) _
-          (sigma11PosEmpty_to_pi11 Ψ).matrix a := h E
+          (sigma11PosEmptyToPi11 Ψ).matrix a := h E
       change @BoundedFormula.Realize (addRels L Ψ.arEx) M
         (@addRelsStruct L Ψ.numEx Ψ.arEx M _ E) _ 0 (∼ _) a Fin.elim0 at hR
       exact BoundedFormula.realize_not.mp hR hE
@@ -920,7 +920,7 @@ theorem sigma11PosEmpty_to_pi11_realize {L : Language.{u, v}} {free : ℕ}
     refine iff_of_eq (congrArg (· ∈ E j') ?_)
     funext l; rfl) Ψ.matrix Fin.elim0
 
-/-- **Theorem 4 (`thm4_soEhornR_equiv_pi11_finite`)** (`revisedhorn.tex:1266-1315`):
+/-- **Theorem 4 (`thm4_soEhornR_equiv_pi11_finite`)** (`revisedhorn.tex:1265-1311`):
 On all finite structures, every `SO-EHORN^r` formula is equivalent to a `Π¹₁` formula, and
 conversely every `Π¹₁` formula is equivalent to an `SO-EHORN^r` formula. -/
 theorem thm4_soEhornR_equiv_pi11_finite {L : Language.{u, v}} {free : ℕ} :
@@ -935,14 +935,14 @@ theorem thm4_soEhornR_equiv_pi11_finite {L : Language.{u, v}} {free : ℕ} :
     obtain ⟨C₀, hC₀, rfl⟩ := List.mem_map.mp hC
     exact ExtClause.ofEHORNClause_valid (hEHORNR C₀ hC₀)
   let Ψpos := elimPrefix Φ.quant Φ.arity cs hValid
-  refine ⟨sigma11PosEmpty_to_pi11 Ψpos, fun M _ _ a => ?_⟩
+  refine ⟨sigma11PosEmptyToPi11 Ψpos, fun M _ _ a => ?_⟩
   rw [sigma11PosEmpty_to_pi11_realize, elimPrefix_sound]
   rw [not_not]
   refine evalPrefix_congr fun R => ?_
   simp only [cs, List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
   exact forall₂_congr fun C _ => (ExtClause.ofEHORNClause_holds C R a).symm
 
-/-- **Corollary 8 (`cor8_soEhornR_collapses_pi21_finite`)** (`revisedhorn.tex:1320-1322`):
+/-- **Corollary 8 (`cor8_soEhornR_collapses_pi21_finite`)** (`revisedhorn.tex:1316-1322`):
 On all finite structures, `SO-EHORN^r` collapses to its `Π²₁` prefix fragment `Π²₁-EHORN^r`. -/
 theorem cor8_soEhornR_collapses_pi21_finite {L : Language.{u, v}} {free : ℕ}
     (Φ : SOEHORNFormula L free) (hEHORNR : Φ.IsEHORNR) :

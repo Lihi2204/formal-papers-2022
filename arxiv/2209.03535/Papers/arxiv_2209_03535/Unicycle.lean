@@ -23,17 +23,17 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Unicycle Model, Intended-Domain Joint Witnesses, and Sharpness (`arXiv:2209.03535v3`)
 
-Formalization of the Section 4 unicycle benchmark (using `root.tex` `v1/v2` parameters as
-documented in `README.md`) and intended-domain joint non-vacuity and sharpness witnesses for
-Taewan Kim, Purnanand Elango, and Behcet Acikmese, *Joint Synthesis of Trajectory and Controlled
-Invariant Funnel for Discrete-time Systems with Locally Lipschitz Nonlinearities*
-(`arXiv:2209.03535v3`).
+Formalization of the Section 4.1 unicycle benchmark (`wileyNJD-AMA.tex` `v3` parameters and Models
+I–III) and intended-domain joint non-vacuity and sharpness witnesses for Taewan Kim, Purnanand
+Elango, and Behcet Acikmese, *Joint Synthesis of Trajectory and Controlled Invariant Funnel for
+Discrete-time Systems with Locally Lipschitz Nonlinearities* (`arXiv:2209.03535v3`).
 
 ## Main declarations
 
-- **Section 4 unicycle model and constraints** (`eq:unicycle_model`, lines 56–81):
-  `unicycleRHS`, `unicycleRHS_def`, `unicycleRHS_apply`, `contDiff_unicycleRHS`,
-  `differentiable_unicycleRHS`, `locallyLipschitz_unicycleRHS`, `unicycleXi`, `unicycleXi_def`,
+- **Section 4.1 unicycle models and constraints** (`eq:unicycle_model`, `wileyNJD-AMA.tex` lines
+  703–737):
+  `unicycleRHS`, `unicycleRHSModelII`, `unicycleRHSModelIII` (with `_def`, `_apply`,
+  `contDiff_*`, `differentiable_*`, `locallyLipschitz_*`), `unicycleXi`, `unicycleXi_def`,
   `unicycleXf`, `unicycleXf_def`, `unicycleQi`, `unicycleQi_def`, `unicycleQf`, `unicycleQf_def`,
   `unicycleInitSet`, `unicycleInitSet_def`, `unicycleFinalSet`, `unicycleFinalSet_def`,
   `unicycleInputSet`, `unicycleInputSet_def`, `unicycleStageCost`, `unicycleStageCost_def`,
@@ -44,19 +44,19 @@ Invariant Funnel for Discrete-time Systems with Locally Lipschitz Nonlinearities
     simultaneously inhabiting Theorem 1 (`funnelLMIMatrix.PosSemidef`), dual support-value
     feasibility (`IsSupportDualFeasible`), and Theorem 2 (`supportValueSeq` invariance).
   - `exists_nonlinear_closedLoop_cif_witness`: end-to-end nonlinear closed-loop CIF witness with
-    $\phi(q) = \tfrac{1}{2}(\sin q_1, \sin q_2)$, `IsConvertedModel`, `(K Q Kᵀ).PosDef`, proper
-    bounded nonconvex state constraint set `X ≠ Set.univ`, `unicycleInputSet` feasibility, and
-    closed-loop trajectory safety (`∀ k, x k ∈ X`, `∀ k, u k ∈ unicycleInputSet`,
-    `x 2 ∈ stateEllipsoid 1`).
+    $\phi(q) = (\tfrac{1}{2}\sin q_1 - \tfrac{5}{2}, \tfrac{1}{2}\sin q_2)$, `IsConvertedModel`,
+    `(K Q Kᵀ).PosDef`, proper bounded nonconvex state constraint set `X ≠ Set.univ`,
+    `unicycleInputSet` feasibility, and closed-loop trajectory safety (`∀ k, x k ∈ X`,
+    `∀ k, u k ∈ unicycleInputSet`, `x 2 ∈ stateEllipsoid 1`).
   - `exists_funnelSDP_mainSynthesis_trajUpdate_witness`: joint witness inhabiting
     `IsFunnelSDPFeasible`, `IsMainSynthesisFeasible` (with proper `X ≠ Set.univ`,
     `U = unicycleInputSet`, `Qi = (1/2) • 1`, `Qf = 2 • 1`, `Q k = 1`, `ν k = 1`, `μ k = 1/16`),
-    and `IsTrajUpdateFeasible` (with `mx = 1`, `mu = 1`, nonzero normals `ax, au`).
+    and `IsTrajUpdateFeasible` (with `mx = 1`, `mu = 4`, nonzero normals `ax, au`).
   - `exists_diffClosedLoop_lmi_witness`: nonzero `IsDiffClosedLoopTrajectory` witness (`η 0 ≠ 0`,
-    `δp k ≠ 0`, `w k ≠ 0`) satisfying Theorem 1's LMI and Theorem 2 invariance.
+    `δp k ≠ 0`, `w k ≠ 0`) satisfying Theorem 1's LMI and Corollary 1 invariance.
   - `exists_algorithm1_fixedPoint_witness`: joint `IsAlgorithm1Step`, `IsAlgorithm1Converged`,
     and `IsMainSynthesisFeasible` fixed-point witness.
-- **Sharpness witnesses** (Sections 3.2.2 and 3.2.4, lines 342–508):
+- **Sharpness witnesses** (Sections 3.2.2 and 3.2.4):
   `exists_supportValue_strictly_gt_one_witness` and `exists_lmi_gamma_zero_counterexample`.
 -/
 
@@ -70,8 +70,8 @@ open scoped Matrix MatrixOrder InnerProductSpace
 
 section UnicycleBenchmark
 
-/-- Continuous-time unicycle vector field with additive position disturbances
-(`eq:unicycle_model`, Section 4):
+/-- Continuous-time unicycle Model I vector field with additive position disturbances
+(`eq:unicycle_model`, Section 4.1):
 $$(\dot{r}_x, \dot{r}_y, \dot{\theta}) =
   (u_v \cos\theta + 0.1 w_1,\ u_v \sin\theta + 0.1 w_2,\ u_\theta).$$ -/
 def unicycleRHS (x : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 2))
@@ -96,34 +96,54 @@ lemma unicycleRHS_apply (x : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ
     (unicycleRHS x u w).ofLp 2 = u.ofLp 1 := by
   exact ⟨rfl, rfl, rfl⟩
 
-/-- The joint unicycle vector field is $C^\infty$ on the product space
-`(x, u, w) : ℝ³ × ℝ² × ℝ²`. -/
+private abbrev UnicycleProd :=
+  EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)
+
+private lemma unicycle_contDiff_of_coords {n : WithTop ℕ∞}
+    (c0 c1 c2 : UnicycleProd → ℝ)
+    (hc0 : ContDiff ℝ n c0) (hc1 : ContDiff ℝ n c1) (hc2 : ContDiff ℝ n c2) :
+    ContDiff ℝ n (fun z : UnicycleProd ↦ WithLp.toLp 2 ![c0 z, c1 z, c2 z]) := by
+  refine contDiff_piLp' (p := 2) fun i ↦ ?_
+  fin_cases i
+  · simpa [Matrix.cons_val_zero] using hc0
+  · simpa [Matrix.cons_val_one] using hc1
+  · simpa using hc2
+
+private lemma unicycle_coord_x2 {n : WithTop ℕ∞} :
+    ContDiff ℝ n (fun z : UnicycleProd ↦ z.1.ofLp 2) :=
+  (contDiff_piLp_apply (p := 2) (i := (2 : Fin 3))).comp contDiff_fst
+
+private lemma unicycle_coord_u0 {n : WithTop ℕ∞} :
+    ContDiff ℝ n (fun z : UnicycleProd ↦ z.2.1.ofLp 0) :=
+  (contDiff_piLp_apply (p := 2) (i := (0 : Fin 2))).comp (contDiff_fst.comp contDiff_snd)
+
+private lemma unicycle_coord_u1 {n : WithTop ℕ∞} :
+    ContDiff ℝ n (fun z : UnicycleProd ↦ z.2.1.ofLp 1) :=
+  (contDiff_piLp_apply (p := 2) (i := (1 : Fin 2))).comp (contDiff_fst.comp contDiff_snd)
+
+private lemma unicycle_coord_w0 {n : WithTop ℕ∞} :
+    ContDiff ℝ n (fun z : UnicycleProd ↦ z.2.2.ofLp 0) :=
+  (contDiff_piLp_apply (p := 2) (i := (0 : Fin 2))).comp (contDiff_snd.comp contDiff_snd)
+
+private lemma unicycle_coord_w1 {n : WithTop ℕ∞} :
+    ContDiff ℝ n (fun z : UnicycleProd ↦ z.2.2.ofLp 1) :=
+  (contDiff_piLp_apply (p := 2) (i := (1 : Fin 2))).comp (contDiff_snd.comp contDiff_snd)
+
+/-- The joint unicycle Model I vector field is $C^\infty$ on `(x, u, w) : ℝ³ × ℝ² × ℝ²`. -/
 theorem contDiff_unicycleRHS {n : WithTop ℕ∞} :
     ContDiff ℝ n
       (fun z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 2) ×
           EuclideanSpace ℝ (Fin 2) ↦
         unicycleRHS z.1 z.2.1 z.2.2) := by
   simp_rw [unicycleRHS_def]
-  refine contDiff_piLp' (p := 2) fun i ↦ ?_
-  let Z := EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)
-  have hx2 : ContDiff ℝ n (fun z : Z ↦ z.1.ofLp 2) :=
-    (contDiff_piLp_apply (p := 2) (i := (2 : Fin 3))).comp contDiff_fst
-  have hu0 : ContDiff ℝ n (fun z : Z ↦ z.2.1.ofLp 0) :=
-    (contDiff_piLp_apply (p := 2) (i := (0 : Fin 2))).comp (contDiff_fst.comp contDiff_snd)
-  have hu1 : ContDiff ℝ n (fun z : Z ↦ z.2.1.ofLp 1) :=
-    (contDiff_piLp_apply (p := 2) (i := (1 : Fin 2))).comp (contDiff_fst.comp contDiff_snd)
-  have hw0 : ContDiff ℝ n (fun z : Z ↦ z.2.2.ofLp 0) :=
-    (contDiff_piLp_apply (p := 2) (i := (0 : Fin 2))).comp (contDiff_snd.comp contDiff_snd)
-  have hw1 : ContDiff ℝ n (fun z : Z ↦ z.2.2.ofLp 1) :=
-    (contDiff_piLp_apply (p := 2) (i := (1 : Fin 2))).comp (contDiff_snd.comp contDiff_snd)
-  fin_cases i
-  · simpa [Matrix.cons_val_zero] using
-      (hu0.mul (Real.contDiff_cos.comp hx2)).add (contDiff_const.mul hw0)
-  · simpa [Matrix.cons_val_one] using
-      (hu0.mul (Real.contDiff_sin.comp hx2)).add (contDiff_const.mul hw1)
-  · simpa using hu1
+  exact unicycle_contDiff_of_coords _ _ _
+    ((unicycle_coord_u0.mul (Real.contDiff_cos.comp unicycle_coord_x2)).add
+      (contDiff_const.mul unicycle_coord_w0))
+    ((unicycle_coord_u0.mul (Real.contDiff_sin.comp unicycle_coord_x2)).add
+      (contDiff_const.mul unicycle_coord_w1))
+    unicycle_coord_u1
 
-/-- The joint unicycle vector field is everywhere differentiable on `ℝ³ × ℝ² × ℝ²`. -/
+/-- The joint unicycle Model I vector field is everywhere differentiable on `ℝ³ × ℝ² × ℝ²`. -/
 theorem differentiable_unicycleRHS :
     Differentiable ℝ
       (fun z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 2) ×
@@ -131,8 +151,8 @@ theorem differentiable_unicycleRHS :
         unicycleRHS z.1 z.2.1 z.2.2) :=
   (contDiff_unicycleRHS (n := 1)).differentiable one_ne_zero
 
-/-- The joint unicycle vector field is locally Lipschitz on `ℝ³ × ℝ² × ℝ²`, verifying the
-standing Section 2 regularity assumption (`eq:nonlinear`) on the Section 4 model. -/
+/-- The joint unicycle Model I vector field is locally Lipschitz on `ℝ³ × ℝ² × ℝ²`, verifying
+the standing Section 2 regularity assumption (`eq:nonlinear`) on Section 4.1 Model I. -/
 theorem locallyLipschitz_unicycleRHS :
     LocallyLipschitz
       (fun z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 2) ×
@@ -140,41 +160,158 @@ theorem locallyLipschitz_unicycleRHS :
         unicycleRHS z.1 z.2.1 z.2.2) :=
   (contDiff_unicycleRHS (n := 1)).locallyLipschitz
 
-/-- Nominal initial state $x_i = [0, 0, 0]^\top$ of the Section 4 unicycle problem. -/
+/-- Continuous-time unicycle Model II vector field with control-input disturbances
+(`eq:unicycle_model`, Section 4.1):
+$$(\dot{r}_x, \dot{r}_y, \dot{\theta}) =
+  ((u_v + 0.1 w_1)\cos\theta,\ (u_v + 0.1 w_1)\sin\theta,\ u_\theta + 0.1 w_2).$$ -/
+def unicycleRHSModelII (x : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 2))
+    (w : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 3) :=
+  WithLp.toLp 2 ![(u.ofLp 0 + (1 / 10 : ℝ) * w.ofLp 0) * Real.cos (x.ofLp 2),
+    (u.ofLp 0 + (1 / 10 : ℝ) * w.ofLp 0) * Real.sin (x.ofLp 2),
+    u.ofLp 1 + (1 / 10 : ℝ) * w.ofLp 1]
+
+/-- Definitional expansion of `unicycleRHSModelII`. -/
+lemma unicycleRHSModelII_def (x : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 2))
+    (w : EuclideanSpace ℝ (Fin 2)) :
+    unicycleRHSModelII x u w =
+      WithLp.toLp 2 ![(u.ofLp 0 + (1 / 10 : ℝ) * w.ofLp 0) * Real.cos (x.ofLp 2),
+        (u.ofLp 0 + (1 / 10 : ℝ) * w.ofLp 0) * Real.sin (x.ofLp 2),
+        u.ofLp 1 + (1 / 10 : ℝ) * w.ofLp 1] := by rfl
+
+/-- Coordinate evaluation of `unicycleRHSModelII`. -/
+lemma unicycleRHSModelII_apply (x : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 2))
+    (w : EuclideanSpace ℝ (Fin 2)) :
+    (unicycleRHSModelII x u w).ofLp 0 =
+      (u.ofLp 0 + (1 / 10 : ℝ) * w.ofLp 0) * Real.cos (x.ofLp 2) ∧
+    (unicycleRHSModelII x u w).ofLp 1 =
+      (u.ofLp 0 + (1 / 10 : ℝ) * w.ofLp 0) * Real.sin (x.ofLp 2) ∧
+    (unicycleRHSModelII x u w).ofLp 2 = u.ofLp 1 + (1 / 10 : ℝ) * w.ofLp 1 := by
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- The joint unicycle Model II vector field is $C^\infty$ on `(x, u, w) : ℝ³ × ℝ² × ℝ²`. -/
+theorem contDiff_unicycleRHSModelII {n : WithTop ℕ∞} :
+    ContDiff ℝ n
+      (fun z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 2) ×
+          EuclideanSpace ℝ (Fin 2) ↦
+        unicycleRHSModelII z.1 z.2.1 z.2.2) := by
+  simp_rw [unicycleRHSModelII_def]
+  have huv : ContDiff ℝ n (fun z : UnicycleProd ↦ z.2.1.ofLp 0 + (1 / 10 : ℝ) * z.2.2.ofLp 0) :=
+    unicycle_coord_u0.add (contDiff_const.mul unicycle_coord_w0)
+  exact unicycle_contDiff_of_coords _ _ _
+    (huv.mul (Real.contDiff_cos.comp unicycle_coord_x2))
+    (huv.mul (Real.contDiff_sin.comp unicycle_coord_x2))
+    (unicycle_coord_u1.add (contDiff_const.mul unicycle_coord_w1))
+
+/-- The joint unicycle Model II vector field is everywhere differentiable on `ℝ³ × ℝ² × ℝ²`. -/
+theorem differentiable_unicycleRHSModelII :
+    Differentiable ℝ
+      (fun z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 2) ×
+          EuclideanSpace ℝ (Fin 2) ↦
+        unicycleRHSModelII z.1 z.2.1 z.2.2) :=
+  (contDiff_unicycleRHSModelII (n := 1)).differentiable one_ne_zero
+
+/-- The joint unicycle Model II vector field is locally Lipschitz on `ℝ³ × ℝ² × ℝ²`. -/
+theorem locallyLipschitz_unicycleRHSModelII :
+    LocallyLipschitz
+      (fun z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 2) ×
+          EuclideanSpace ℝ (Fin 2) ↦
+        unicycleRHSModelII z.1 z.2.1 z.2.2) :=
+  (contDiff_unicycleRHSModelII (n := 1)).locallyLipschitz
+
+/-- Continuous-time unicycle Model III vector field with nonlinear orientation disturbances
+(`eq:unicycle_model`, Section 4.1):
+$$(\dot{r}_x, \dot{r}_y, \dot{\theta}) =
+  (u_v \cos(\theta + 0.03 w_1),\ u_v \sin(\theta + 0.03 w_1),\ u_\theta + 0.05 w_2).$$ -/
+def unicycleRHSModelIII (x : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 2))
+    (w : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 3) :=
+  WithLp.toLp 2 ![u.ofLp 0 * Real.cos (x.ofLp 2 + (3 / 100 : ℝ) * w.ofLp 0),
+    u.ofLp 0 * Real.sin (x.ofLp 2 + (3 / 100 : ℝ) * w.ofLp 0),
+    u.ofLp 1 + (1 / 20 : ℝ) * w.ofLp 1]
+
+/-- Definitional expansion of `unicycleRHSModelIII`. -/
+lemma unicycleRHSModelIII_def (x : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 2))
+    (w : EuclideanSpace ℝ (Fin 2)) :
+    unicycleRHSModelIII x u w =
+      WithLp.toLp 2 ![u.ofLp 0 * Real.cos (x.ofLp 2 + (3 / 100 : ℝ) * w.ofLp 0),
+        u.ofLp 0 * Real.sin (x.ofLp 2 + (3 / 100 : ℝ) * w.ofLp 0),
+        u.ofLp 1 + (1 / 20 : ℝ) * w.ofLp 1] := by rfl
+
+/-- Coordinate evaluation of `unicycleRHSModelIII`. -/
+lemma unicycleRHSModelIII_apply (x : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 2))
+    (w : EuclideanSpace ℝ (Fin 2)) :
+    (unicycleRHSModelIII x u w).ofLp 0 =
+      u.ofLp 0 * Real.cos (x.ofLp 2 + (3 / 100 : ℝ) * w.ofLp 0) ∧
+    (unicycleRHSModelIII x u w).ofLp 1 =
+      u.ofLp 0 * Real.sin (x.ofLp 2 + (3 / 100 : ℝ) * w.ofLp 0) ∧
+    (unicycleRHSModelIII x u w).ofLp 2 = u.ofLp 1 + (1 / 20 : ℝ) * w.ofLp 1 := by
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- The joint unicycle Model III vector field is $C^\infty$ on `(x, u, w) : ℝ³ × ℝ² × ℝ²`. -/
+theorem contDiff_unicycleRHSModelIII {n : WithTop ℕ∞} :
+    ContDiff ℝ n
+      (fun z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 2) ×
+          EuclideanSpace ℝ (Fin 2) ↦
+        unicycleRHSModelIII z.1 z.2.1 z.2.2) := by
+  simp_rw [unicycleRHSModelIII_def]
+  have hang : ContDiff ℝ n (fun z : UnicycleProd ↦ z.1.ofLp 2 + (3 / 100 : ℝ) * z.2.2.ofLp 0) :=
+    unicycle_coord_x2.add (contDiff_const.mul unicycle_coord_w0)
+  exact unicycle_contDiff_of_coords _ _ _
+    (unicycle_coord_u0.mul (Real.contDiff_cos.comp hang))
+    (unicycle_coord_u0.mul (Real.contDiff_sin.comp hang))
+    (unicycle_coord_u1.add (contDiff_const.mul unicycle_coord_w1))
+
+/-- The joint unicycle Model III vector field is everywhere differentiable on `ℝ³ × ℝ² × ℝ²`. -/
+theorem differentiable_unicycleRHSModelIII :
+    Differentiable ℝ
+      (fun z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 2) ×
+          EuclideanSpace ℝ (Fin 2) ↦
+        unicycleRHSModelIII z.1 z.2.1 z.2.2) :=
+  (contDiff_unicycleRHSModelIII (n := 1)).differentiable one_ne_zero
+
+/-- The joint unicycle Model III vector field is locally Lipschitz on `ℝ³ × ℝ² × ℝ²`. -/
+theorem locallyLipschitz_unicycleRHSModelIII :
+    LocallyLipschitz
+      (fun z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 2) ×
+          EuclideanSpace ℝ (Fin 2) ↦
+        unicycleRHSModelIII z.1 z.2.1 z.2.2) :=
+  (contDiff_unicycleRHSModelIII (n := 1)).locallyLipschitz
+
+/-- Nominal initial state $x_0 = [0, 0, 0]^\top$ of the Section 4.1 unicycle problem. -/
 def unicycleXi : EuclideanSpace ℝ (Fin 3) := 0
 
 /-- Definitional expansion of `unicycleXi`. -/
 lemma unicycleXi_def : unicycleXi = (0 : EuclideanSpace ℝ (Fin 3)) := by rfl
 
-/-- Nominal final state $x_f = [5, 5, 0]^\top$ of the Section 4 unicycle problem. -/
-def unicycleXf : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![5, 5, 0]
+/-- Nominal final state $x_f = [8, 4, 0]^\top$ of the Section 4.1 unicycle problem
+(`wileyNJD-AMA.tex` line 736). -/
+def unicycleXf : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![8, 4, 0]
 
 /-- Definitional expansion of `unicycleXf`. -/
 lemma unicycleXf_def :
-    unicycleXf = (WithLp.toLp 2 ![5, 5, 0] : EuclideanSpace ℝ (Fin 3)) := by rfl
+    unicycleXf = (WithLp.toLp 2 ![8, 4, 0] : EuclideanSpace ℝ (Fin 3)) := by rfl
 
-/-- Initial boundary ellipsoid shape matrix $Q_i = \mathrm{diag}(0.4^2, 0.4^2, (20\pi/180)^2)$
-(Section 4). -/
+/-- Initial boundary ellipsoid shape matrix $Q_i = \mathrm{diag}(0.2^2, 0.2^2, (10\pi/180)^2)$
+(Section 4.1, `wileyNJD-AMA.tex` line 736). -/
 def unicycleQi : Matrix (Fin 3) (Fin 3) ℝ :=
-  Matrix.diagonal ![(2 / 5 : ℝ) ^ 2, (2 / 5 : ℝ) ^ 2, (Real.pi / 9) ^ 2]
+  Matrix.diagonal ![(1 / 5 : ℝ) ^ 2, (1 / 5 : ℝ) ^ 2, (Real.pi / 18) ^ 2]
 
 /-- Definitional expansion of `unicycleQi`. -/
 lemma unicycleQi_def :
     unicycleQi =
-      Matrix.diagonal ![(2 / 5 : ℝ) ^ 2, (2 / 5 : ℝ) ^ 2, (Real.pi / 9) ^ 2] := by rfl
+      Matrix.diagonal ![(1 / 5 : ℝ) ^ 2, (1 / 5 : ℝ) ^ 2, (Real.pi / 18) ^ 2] := by rfl
 
-/-- Final boundary ellipsoid shape matrix $Q_f = \mathrm{diag}(0.5^2, 0.5^2, (20\pi/180)^2)$
-(Section 4). -/
+/-- Final boundary ellipsoid shape matrix $Q_f = \mathrm{diag}(0.2^2, 0.2^2, (10\pi/180)^2)$
+(Section 4.1, `wileyNJD-AMA.tex` line 736). -/
 def unicycleQf : Matrix (Fin 3) (Fin 3) ℝ :=
-  Matrix.diagonal ![(1 / 2 : ℝ) ^ 2, (1 / 2 : ℝ) ^ 2, (Real.pi / 9) ^ 2]
+  Matrix.diagonal ![(1 / 5 : ℝ) ^ 2, (1 / 5 : ℝ) ^ 2, (Real.pi / 18) ^ 2]
 
 /-- Definitional expansion of `unicycleQf`. -/
 lemma unicycleQf_def :
     unicycleQf =
-      Matrix.diagonal ![(1 / 2 : ℝ) ^ 2, (1 / 2 : ℝ) ^ 2, (Real.pi / 9) ^ 2] := by rfl
+      Matrix.diagonal ![(1 / 5 : ℝ) ^ 2, (1 / 5 : ℝ) ^ 2, (Real.pi / 18) ^ 2] := by rfl
 
-/-- Initial boundary ellipsoid $\mathcal{X}_0 = \{x_i\} \oplus \mathcal{E}_{Q_i}$
-(Section 4, `eq:boundary_details`). -/
+/-- Initial boundary ellipsoid $\mathcal{X}_0 = \{x_0\} \oplus \mathcal{E}_{Q_i}$
+(Section 4.1, `eq:boundary_details`). -/
 def unicycleInitSet : Set (EuclideanSpace ℝ (Fin 3)) :=
   shiftedEllipsoid unicycleXi unicycleQi
 
@@ -182,24 +319,25 @@ def unicycleInitSet : Set (EuclideanSpace ℝ (Fin 3)) :=
 lemma unicycleInitSet_def : unicycleInitSet = shiftedEllipsoid unicycleXi unicycleQi := by rfl
 
 /-- Final boundary ellipsoid $\mathcal{X}_N = \{x_f\} \oplus \mathcal{E}_{Q_f}$
-(Section 4, `eq:boundary_details`). -/
+(Section 4.1, `eq:boundary_details`). -/
 def unicycleFinalSet : Set (EuclideanSpace ℝ (Fin 3)) :=
   shiftedEllipsoid unicycleXf unicycleQf
 
 /-- Definitional expansion of `unicycleFinalSet`. -/
 lemma unicycleFinalSet_def : unicycleFinalSet = shiftedEllipsoid unicycleXf unicycleQf := by rfl
 
-/-- Input constraint set $\mathcal{U} = \{(u_v, u_\theta) \mid |u_v| \le 4,\ |u_\theta| \le 2.5\}$
-(Section 4). -/
+/-- Input constraint set $\mathcal{U} = \{(u_v, u_\theta) \mid 0 \le u_v \le 1.5,\
+|u_\theta| \le 1.0\}$ (Section 4.1, `wileyNJD-AMA.tex` line 736). -/
 def unicycleInputSet : Set (EuclideanSpace ℝ (Fin 2)) :=
-  {u | |u.ofLp 0| ≤ 4 ∧ |u.ofLp 1| ≤ 5 / 2}
+  {u | 0 ≤ u.ofLp 0 ∧ u.ofLp 0 ≤ 3 / 2 ∧ |u.ofLp 1| ≤ 1}
 
 /-- Definitional expansion of `unicycleInputSet`. -/
 lemma unicycleInputSet_def :
-    unicycleInputSet = {u : EuclideanSpace ℝ (Fin 2) | |u.ofLp 0| ≤ 4 ∧ |u.ofLp 1| ≤ 5 / 2} := by
+    unicycleInputSet =
+      {u : EuclideanSpace ℝ (Fin 2) | 0 ≤ u.ofLp 0 ∧ u.ofLp 0 ≤ 3 / 2 ∧ |u.ofLp 1| ≤ 1} := by
   rfl
 
-/-- Quadratic trajectory stage cost $J_t(u_v, u_\theta) = u_v^2 + u_\theta^2$ (Section 4). -/
+/-- Quadratic trajectory stage cost $J_t(u_v, u_\theta) = u_v^2 + u_\theta^2$ (Section 4.1). -/
 def unicycleStageCost (u : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (u.ofLp 0) ^ 2 + (u.ofLp 1) ^ 2
 
@@ -221,34 +359,24 @@ theorem unicycleQf_posDef : unicycleQf.PosDef := by
 
 /-- The boundary matrices satisfy $Q_i \preceq Q_f$. -/
 theorem unicycleQi_le_unicycleQf : unicycleQi ≤ unicycleQf := by
-  rw [Matrix.le_iff]
-  have hdiff : unicycleQf - unicycleQi =
-      Matrix.diagonal ![(9 / 100 : ℝ), (9 / 100 : ℝ), 0] := by
-    rw [unicycleQi_def, unicycleQf_def]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal] <;> norm_num
-  rw [hdiff]
-  refine Matrix.PosSemidef.diagonal fun i ↦ ?_
-  fin_cases i <;> norm_num
+  rw [unicycleQi_def, unicycleQf_def]
 
 /-- The input constraint box `unicycleInputSet` is convex. -/
 theorem convex_unicycleInputSet : Convex ℝ unicycleInputSet := by
   rw [unicycleInputSet_def]
   intro u₁ hu₁ u₂ hu₂ a b ha hb hab
   simp only [Set.mem_ofPred_eq] at hu₁ hu₂ ⊢
-  constructor
-  · calc |(a • u₁ + b • u₂).ofLp 0|
-        = |a * u₁.ofLp 0 + b * u₂.ofLp 0| := rfl
-      _ ≤ a * |u₁.ofLp 0| + b * |u₂.ofLp 0| := by
-            simpa [abs_mul, abs_of_nonneg ha, abs_of_nonneg hb] using
-              abs_add_le (a * u₁.ofLp 0) (b * u₂.ofLp 0)
-      _ ≤ 4 := by nlinarith [hu₁.1, hu₂.1]
+  refine ⟨?_, ?_, ?_⟩
+  · change 0 ≤ a * u₁.ofLp 0 + b * u₂.ofLp 0
+    nlinarith [hu₁.1, hu₂.1]
+  · change a * u₁.ofLp 0 + b * u₂.ofLp 0 ≤ 3 / 2
+    nlinarith [hu₁.2.1, hu₂.2.1]
   · calc |(a • u₁ + b • u₂).ofLp 1|
         = |a * u₁.ofLp 1 + b * u₂.ofLp 1| := rfl
       _ ≤ a * |u₁.ofLp 1| + b * |u₂.ofLp 1| := by
             simpa [abs_mul, abs_of_nonneg ha, abs_of_nonneg hb] using
               abs_add_le (a * u₁.ofLp 1) (b * u₂.ofLp 1)
-      _ ≤ 5 / 2 := by nlinarith [hu₁.2, hu₂.2]
+      _ ≤ 1 := by nlinarith [hu₁.2.2, hu₂.2.2]
 
 /-- The stage cost `unicycleStageCost u = ‖u‖²` is convex on `ℝ²`. -/
 theorem convexOn_unicycleStageCost : ConvexOn ℝ Set.univ unicycleStageCost := by
@@ -286,8 +414,11 @@ private def witnessC0 : Matrix (Fin 2) (Fin 3) ℝ :=
 private def witnessY0 : Matrix (Fin 2) (Fin 3) ℝ :=
   -(1 / 2 : ℝ) • witnessB0ᵀ
 
+private def witnessUBar0 : EuclideanSpace ℝ (Fin 2) :=
+  WithLp.toLp 2 ![1 / 2, 0]
+
 private def witnessPhi : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
-  fun q ↦ WithLp.toLp 2 ![Real.sin (q.ofLp 0) / 2, Real.sin (q.ofLp 1) / 2]
+  fun q ↦ WithLp.toLp 2 ![Real.sin (q.ofLp 0) / 2 - 5 / 2, Real.sin (q.ofLp 1) / 2]
 
 private def witnessF : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 2) →
     EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3) :=
@@ -437,14 +568,23 @@ private lemma witness_isConvertedModel :
   intro _ x u w
   simp [witnessF]
 
-private lemma witness_isNominalTrajectory :
-    IsNominalTrajectory 2 (fun _ ↦ witnessF) 0 0 := by
-  rw [isNominalTrajectory_def]
-  intro _
-  have hφ0 : witnessPhi 0 = 0 := by
+private lemma witness_Bu_Ephi_zero :
+    witnessB0.toEuclideanLin witnessUBar0 + witnessE0.toEuclideanLin (witnessPhi 0) = 0 := by
+  have hφ0 : witnessPhi 0 = WithLp.toLp 2 ![-(5 / 2 : ℝ), 0] := by
     ext i
     fin_cases i <;> simp [witnessPhi]
-  simp [witnessF, hφ0]
+  ext i
+  fin_cases i <;>
+    (simp only [hφ0, witnessB0, witnessE0, witnessUBar0, PiLp.add_apply, PiLp.zero_apply,
+      Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]; norm_num)
+
+private lemma witness_isNominalTrajectory :
+    IsNominalTrajectory 2 (fun _ ↦ witnessF) 0 (fun _ ↦ witnessUBar0) := by
+  rw [isNominalTrajectory_def]
+  intro _
+  simp only [witnessF, Pi.zero_apply, map_zero, zero_add, add_zero]
+  exact witness_Bu_Ephi_zero.symm
 
 private lemma witness_phi_lipschitz (q q' : EuclideanSpace ℝ (Fin 2)) :
     ‖witnessPhi q - witnessPhi q'‖ ≤ (1 / 2 : ℝ) * ‖q - q'‖ := by
@@ -487,16 +627,15 @@ private lemma witness_isSupportDualFeasible :
   exact witness_sproc_le_zero
 
 private lemma witness_isQuadraticCIF :
-    IsQuadraticCIF 2 (fun _ ↦ witnessF) 0 0 (fun _ ↦ 1)
+    IsQuadraticCIF 2 (fun _ ↦ witnessF) 0 (fun _ ↦ witnessUBar0) (fun _ ↦ 1)
       (fun _ ↦ witnessY0 * (1 : Matrix (Fin 3) (Fin 3) ℝ)⁻¹)
       witnessStateSet unicycleInputSet := by
-  have hfeas : IsQuadraticCIFFeasible 2 0 0 (fun _ ↦ 1)
+  have hfeas : IsQuadraticCIFFeasible 2 0 (fun _ ↦ witnessUBar0) (fun _ ↦ 1)
       (fun _ ↦ witnessY0 * (1 : Matrix (Fin 3) (Fin 3) ℝ)⁻¹)
       witnessStateSet unicycleInputSet := by
     rw [isQuadraticCIFFeasible_def]
     refine ⟨fun _ ↦ unitEllipsoid_subset_witnessStateSet, fun _ ξ hξ ↦ ?_⟩
-    rw [mem_shiftedEllipsoid_iff, Pi.zero_apply, sub_zero,
-      Matrix.inner_toEuclideanLin_eq_dotProduct] at hξ
+    rw [mem_shiftedEllipsoid_iff, Matrix.inner_toEuclideanLin_eq_dotProduct] at hξ
     dsimp only at hξ
     simp only [inv_one, Matrix.mul_one, witness_KQK_eq] at hξ
     have hinv : ((1 / 16 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))⁻¹ =
@@ -507,19 +646,26 @@ private lemma witness_isQuadraticCIF :
     rw [hinv, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul,
       ← euclidean_norm_sq_eq_dotProduct, euclidean_norm_sq_eq_dotProduct, dotProduct,
       Fin.sum_univ_two] at hξ
-    have h0sq : (ξ.ofLp 0) ^ 2 ≤ 1 / 16 := by nlinarith [sq_nonneg (ξ.ofLp 1)]
-    have h1sq : (ξ.ofLp 1) ^ 2 ≤ 1 / 16 := by nlinarith [sq_nonneg (ξ.ofLp 0)]
+    simp only [PiLp.sub_apply, witnessUBar0, Matrix.cons_val_zero, Matrix.cons_val_one,
+      sub_zero] at hξ
+    have h0sq : (ξ.ofLp 0 - 1 / 2) ^ 2 ≤ 1 / 16 := by nlinarith [sq_nonneg (ξ.ofLp 1)]
+    have h1sq : (ξ.ofLp 1) ^ 2 ≤ 1 / 16 := by nlinarith [sq_nonneg (ξ.ofLp 0 - 1 / 2)]
+    have h0abs : |ξ.ofLp 0 - 1 / 2| ≤ 1 / 4 :=
+      le_of_sq_le_sq (by rw [sq_abs]; linarith) (by norm_num)
+    have h1abs : |ξ.ofLp 1| ≤ 1 / 4 :=
+      le_of_sq_le_sq (by rw [sq_abs]; linarith) (by norm_num)
+    rcases abs_le.mp h0abs with ⟨h0l, h0u⟩
     rw [unicycleInputSet_def]
-    refine ⟨le_of_sq_le_sq (by rw [sq_abs]; linarith) (by norm_num),
-      le_of_sq_le_sq (by rw [sq_abs]; linarith) (by norm_num)⟩
-  exact isQuadraticCIF_of_converted_lmi (nx := 3) (by norm_num) witness_isConvertedModel
+    exact ⟨by linarith, by linarith, by linarith⟩
+  exact isQuadraticCIF_of_converted_lmi witness_isConvertedModel
     witness_isNominalTrajectory (α := 9 / 10) (by norm_num) (by norm_num)
     (fun _ ↦ Matrix.PosDef.one)
     (fun _ ↦ by simpa only [inv_one, Matrix.mul_one] using witness_KQK_posDef)
     (fun _ ↦ by norm_num) (fun _ ↦ by norm_num) (fun _ ↦ by norm_num)
     (fun _ ↦ witness_lmi_posSemidef)
     (fun k q _ ↦ by
-      simpa only [Pi.zero_apply, map_zero, add_zero] using witness_phi_lipschitz q 0)
+      simpa only [Pi.zero_apply, map_zero, LinearMap.zero_apply, add_zero] using
+        witness_phi_lipschitz q 0)
     hfeas
 
 /-- **Joint intended-domain non-vacuity witness** on the exact unicycle dimensions
@@ -528,11 +674,10 @@ there exist non-zero linearized dynamics matrices `A, B, E, F, C, D, G`, positiv
 matrices `Q k`, non-zero feedback gains `Y k` (with `K k = Y k * (Q k)⁻¹` non-zero), contraction
 rate `α = 9/10 ∈ (0, 1]`, positive Lipschitz constant `γ = 1/2`, positive multipliers
 `νp, λw`, and dual-feasible support multipliers `λ₁, λ₂, λ₃` that **simultaneously** satisfy:
-1. the 5-block LMI `\eqref{eq:LMI}` of Theorem 1 (`funnelLMIMatrix.PosSemidef`),
-2. the dual support-value SDP `\eqref{eq:dual_problem}` (`IsSupportDualFeasible`) with
-   `λ₁ + λ₃ ≤ 1`,
-3. the resulting quadratic stability condition `\eqref{eq:Lyapunov_condition}` and rescaled
-   unit-ellipsoid invariance of Theorem 2. -/
+1. the 5-block LMI (Theorem 1, Eq. (17)) (`funnelLMIMatrix.PosSemidef`),
+2. the dual support-value SDP (`IsSupportDualFeasible`) with `λ₁ + λ₃ ≤ 1`,
+3. the resulting quadratic stability condition (Eqs. (16a)–(16c)) and rescaled
+   unit-ellipsoid invariance of Theorem 2 / Corollary 1. -/
 theorem exists_joint_lmi_dual_cif_witness :
     ∃ (A : Fin 2 → Matrix (Fin 3) (Fin 3) ℝ)
       (B E F : Fin 2 → Matrix (Fin 3) (Fin 2) ℝ)
@@ -564,11 +709,11 @@ theorem exists_joint_lmi_dual_cif_witness :
 
 /-- **Nonlinear closed-loop CIF witness** on the exact 3-state, 2-input, 2-disturbance unicycle
 dimensions (`N = 2`): with genuine non-polynomial Lipschitz nonlinearity
-`φ q = (sin q₀ / 2, sin q₁ / 2)`, converted nonlinear dynamics
-`f(x, u, w) = A x + B u + F w + E φ(C x)`, nominal trajectory `xBar = 0, uBar = 0`, positive
-definite funnel `Q_k = I`, feedback gain `K_k = Y_0`, and proper bounded nonconvex obstacle-avoiding
-state constraint set `X = {x | ‖x‖ ≤ 2 ∧ 1 ≤ (x₀ - 3)² + (x₁ - 3)²} ≠ Set.univ`, **all** of the
-following hold:
+`φ q = (sin q₀ / 2 - 5 / 2, sin q₁ / 2)`, converted nonlinear dynamics
+`f(x, u, w) = A x + B u + F w + E φ(C x)`, nominal trajectory `xBar = 0, uBar = (1/2, 0)`,
+positive definite funnel `Q_k = I`, feedback gain `K_k = Y_0`, and proper bounded nonconvex
+obstacle-avoiding state constraint set `X = {x | ‖x‖ ≤ 2 ∧ 1 ≤ (x₀ - 3)² + (x₁ - 3)²} ≠ Set.univ`,
+**all** of the following hold:
 1. `f` satisfies `IsConvertedModel` with `‖φ q - φ q'‖ ≤ (1 / 2) * ‖q - q'‖`,
 2. `(K_k Q_k K_kᵀ).PosDef` (`K_0 Q_0 K_0ᵀ = (1/16) I ≻ 0`),
 3. `(Q, K)` is a genuine `IsQuadraticCIF` on `(X, unicycleInputSet)`,
@@ -598,8 +743,9 @@ theorem exists_nonlinear_closedLoop_cif_witness :
         x (Fin.last 2) ∈ stateEllipsoid 1 := by
   refine ⟨fun _ ↦ witnessF, fun _ ↦ witnessA0, fun _ ↦ witnessB0, fun _ ↦ witnessE0,
     fun _ ↦ witnessF0, fun _ ↦ witnessC0, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ witnessPhi,
-    0, 0, fun _ ↦ 1, fun _ ↦ witnessY0 * (1 : Matrix (Fin 3) (Fin 3) ℝ)⁻¹, witnessStateSet,
-    witnessStateSet_ne_univ, witness_isConvertedModel, witness_isNominalTrajectory,
+    0, fun _ ↦ witnessUBar0, fun _ ↦ 1, fun _ ↦ witnessY0 * (1 : Matrix (Fin 3) (Fin 3) ℝ)⁻¹,
+    witnessStateSet, witnessStateSet_ne_univ, witness_isConvertedModel,
+    witness_isNominalTrajectory,
     fun _ ↦ by simpa only [inv_one, Matrix.mul_one] using witness_KQK_posDef,
     witness_isQuadraticCIF, fun w x u hcl hx0 ↦ ?_⟩
   have hinit :
@@ -613,11 +759,50 @@ theorem exists_nonlinear_closedLoop_cif_witness :
   exact closedLoop_feasible_and_terminal_of_isQuadraticCIF witness_isQuadraticCIF
     hinit hfin hcl hx0
 
+private lemma witness_au_quad (j : Fin 4) :
+    let au : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
+      ![WithLp.toLp 2 ![-1, 0], WithLp.toLp 2 ![1, 0],
+        WithLp.toLp 2 ![0, 1], WithLp.toLp 2 ![0, -1]]
+    ⟪au j, ((witnessY0 * (1 : Matrix (Fin 3) (Fin 3) ℝ)⁻¹) *
+        (1 : Matrix (Fin 3) (Fin 3) ℝ) *
+        (witnessY0 * (1 : Matrix (Fin 3) (Fin 3) ℝ)⁻¹)ᵀ).toEuclideanLin (au j)⟫_ℝ =
+      (1 / 16 : ℝ) := by
+  intro au
+  simp only [inv_one, Matrix.mul_one, witness_KQK_eq, Matrix.inner_toEuclideanLin_eq_dotProduct,
+    Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct, Fin.sum_univ_two]
+  fin_cases j <;> norm_num [au]
+
+private lemma witness_ax_funnelLMI (xBar : EuclideanSpace ℝ (Fin 3)) (hx : xBar = 0) :
+    let ax : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 0, 0]
+    (funnelStateConstraintLMI ax 2 xBar (1 : Matrix (Fin 3) (Fin 3) ℝ)).PosSemidef := by
+  intro ax
+  subst hx
+  rw [funnelStateConstraintLMI_posSemidef_iff Matrix.PosDef.one]
+  rw [Matrix.inner_toEuclideanLin_eq_dotProduct, Matrix.one_mulVec]
+  simp only [ax, dotProduct, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, inner_zero_right]
+  norm_num
+
+private lemma witness_au_funnelLMI (j : Fin 4) :
+    let au : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
+      ![WithLp.toLp 2 ![-1, 0], WithLp.toLp 2 ![1, 0],
+        WithLp.toLp 2 ![0, 1], WithLp.toLp 2 ![0, -1]]
+    let bu : Fin 4 → ℝ := ![0, 3 / 2, 1, 1]
+    (funnelInputConstraintLMI (au j) (bu j) witnessUBar0 witnessY0
+      (1 : Matrix (Fin 3) (Fin 3) ℝ)).PosSemidef := by
+  intro au bu
+  rw [funnelInputConstraintLMI_posSemidef_iff Matrix.PosDef.one]
+  rw [witness_au_quad j]
+  fin_cases j <;>
+    (simp only [au, bu, witnessUBar0, EuclideanSpace.inner_eq_star_dotProduct, star_trivial,
+      dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]; norm_num)
+
 /-- **Joint Funnel SDP, Main Synthesis, and Trajectory-Update SOCP witness** on the exact 3-state,
-2-input, 2-disturbance system (`N = 2`, `mx = 1`, `mu = 1`): `IsFunnelSDPFeasible`,
+2-input, 2-disturbance system (`N = 2`, `mx = 1`, `mu = 4`): `IsFunnelSDPFeasible`,
 `IsMainSynthesisFeasible` (with proper nonconvex `X ≠ Set.univ`, `U = unicycleInputSet`,
 `Qi = (1/2) • 1`, `Qf = 2 • 1`, `Q k = 1`, `ν k = 1`, `μ k = 1/16`), and
-`IsTrajUpdateFeasible` (with nonzero halfspace normals `ax, au`) are all jointly inhabited. -/
+`IsTrajUpdateFeasible` (with nonzero halfspace normals `ax, au` for `unicycleInputSet`) are all
+jointly inhabited. -/
 theorem exists_funnelSDP_mainSynthesis_trajUpdate_witness :
     let Qi : Matrix (Fin 3) (Fin 3) ℝ := (1 / 2 : ℝ) • 1
     let Qf : Matrix (Fin 3) (Fin 3) ℝ := (2 : ℝ) • 1
@@ -634,21 +819,27 @@ theorem exists_funnelSDP_mainSynthesis_trajUpdate_witness :
       (xBar : Fin 3 → EuclideanSpace ℝ (Fin 3)) (uBar : Fin 2 → EuclideanSpace ℝ (Fin 2))
       (zbar : Fin 2 → EuclideanSpace ℝ (Fin 3))
       (ax : Fin 2 → Fin 1 → EuclideanSpace ℝ (Fin 3)) (bx : Fin 2 → Fin 1 → ℝ)
-      (au : Fin 2 → Fin 1 → EuclideanSpace ℝ (Fin 2)) (bu : Fin 2 → Fin 1 → ℝ)
+      (au : Fin 2 → Fin 4 → EuclideanSpace ℝ (Fin 2)) (bu : Fin 2 → Fin 4 → ℝ)
       (xi xf : EuclideanSpace ℝ (Fin 3))
       (x : Fin 3 → EuclideanSpace ℝ (Fin 3)) (u : Fin 2 → EuclideanSpace ℝ (Fin 2))
       (v : Fin 2 → EuclideanSpace ℝ (Fin 3)),
       X ≠ Set.univ ∧ X₀.Nonempty ∧ 0 < α ∧ α ≤ 1 ∧
       (∀ k : Fin 2, 0 < γ k ∧ 0 < νp k ∧ 0 < lamW k) ∧
       (∀ k : Fin 2, A k ≠ 0 ∧ B k ≠ 0 ∧ E k ≠ 0 ∧ F k ≠ 0 ∧ C k ≠ 0 ∧ Y k ≠ 0) ∧
-      (∀ (k : Fin 2) (i : Fin 1), ax k i ≠ 0) ∧ (∀ (k : Fin 2) (j : Fin 1), au k j ≠ 0) ∧
+      (∀ (k : Fin 2) (i : Fin 1), ax k i ≠ 0) ∧ (∀ (k : Fin 2) (j : Fin 4), au k j ≠ 0) ∧
       IsConvertedModel 2 f A B E F C D G φ ∧
-      IsFunnelSDPFeasible 2 A B E F C D G Qi Qf Q Y α γ νp lamW μ ν ∧
+      IsFunnelSDPFeasible 2 1 4 A B E F C D G Qi Qf ax bx au bu xBar uBar
+        Q Y α γ νp lamW μ ν ∧
       IsMainSynthesisFeasible 2 f X X₀ XN unicycleInputSet xBar uBar Q
         (fun k ↦ Y k * (Q k.castSucc)⁻¹) ν μ ∧
-      IsTrajUpdateFeasible 2 1 1 A B zbar Q (fun k ↦ Y k * (Q k.castSucc)⁻¹)
+      IsTrajUpdateFeasible 2 1 4 A B zbar Q (fun k ↦ Y k * (Q k.castSucc)⁻¹)
         ax bx au bu xi xf x u v := by
   intro Qi Qf Q ν μ
+  let ax₀ : Fin 2 → Fin 1 → EuclideanSpace ℝ (Fin 3) := fun _ _ ↦ WithLp.toLp 2 ![1, 0, 0]
+  let au₀ : Fin 2 → Fin 4 → EuclideanSpace ℝ (Fin 2) :=
+    fun _ ↦ ![WithLp.toLp 2 ![-1, 0], WithLp.toLp 2 ![1, 0],
+      WithLp.toLp 2 ![0, 1], WithLp.toLp 2 ![0, -1]]
+  let bu₀ : Fin 2 → Fin 4 → ℝ := fun _ ↦ ![0, 3 / 2, 1, 1]
   have hQi : Qi.PosDef := Matrix.PosDef.one.smul (by norm_num)
   have hQi_le : Qi ≤ Q 0 := by
     rw [Matrix.le_iff]
@@ -668,54 +859,60 @@ theorem exists_funnelSDP_mainSynthesis_trajUpdate_witness :
       (schur_inputBound_iff hQ1 witnessY0 (1 / 16)).mpr (by simpa only [Matrix.mul_one,
         witness_KQK_eq] using le_rfl)
   have hsdp :
-      IsFunnelSDPFeasible 2 (fun _ ↦ witnessA0) (fun _ ↦ witnessB0) (fun _ ↦ witnessE0)
-        (fun _ ↦ witnessF0) (fun _ ↦ witnessC0) (fun _ ↦ 0) (fun _ ↦ 0) Qi Qf Q
+      IsFunnelSDPFeasible 2 1 4 (fun _ ↦ witnessA0) (fun _ ↦ witnessB0) (fun _ ↦ witnessE0)
+        (fun _ ↦ witnessF0) (fun _ ↦ witnessC0) (fun _ ↦ 0) (fun _ ↦ 0) Qi Qf
+        ax₀ (fun _ _ ↦ 2) au₀ bu₀ 0 (fun _ ↦ witnessUBar0) Q
         (fun _ ↦ witnessY0) (9 / 10 : ℝ) (fun _ ↦ 1 / 2) (fun _ ↦ 1) (fun _ ↦ 1 / 5) μ ν := by
     rw [isFunnelSDPFeasible_def]
     exact ⟨fun _ ↦ Matrix.PosDef.one, fun _ ↦ ⟨by norm_num, by norm_num⟩,
-      fun _ ↦ by simp [Q, ν], fun _ ↦ hminK, fun _ ↦ witness_lmi_posSemidef, hQi_le, hQf_ge⟩
+      fun _ ↦ by simp [Q, ν], fun _ ↦ hminK, fun _ ↦ witness_lmi_posSemidef,
+      fun _ _ ↦ witness_ax_funnelLMI _ rfl, fun _ j ↦ witness_au_funnelLMI j, hQi_le, hQf_ge⟩
   have hsdp_cons := hsdp.satisfiesLyapunovAndInputAndBoundary hQi (fun _ ↦ by norm_num) 0 0
   have hmain :
       IsMainSynthesisFeasible 2 (fun _ ↦ witnessF) witnessStateSet
-        (shiftedEllipsoid 0 Qi) (shiftedEllipsoid 0 Qf) unicycleInputSet 0 0 Q
-        (fun k ↦ witnessY0 * (Q k.castSucc)⁻¹) ν μ := by
+        (shiftedEllipsoid 0 Qi) (shiftedEllipsoid 0 Qf) unicycleInputSet
+        0 (fun _ ↦ witnessUBar0) Q (fun k ↦ witnessY0 * (Q k.castSucc)⁻¹) ν μ := by
     rw [isMainSynthesisFeasible_def]
     exact ⟨witness_isNominalTrajectory, fun _ ↦ by simp [Q, ν], hsdp_cons.2.1,
       witness_isQuadraticCIF, hsdp_cons.2.2.1, hsdp_cons.2.2.2⟩
-  let ax₀ : Fin 2 → Fin 1 → EuclideanSpace ℝ (Fin 3) := fun _ _ ↦ WithLp.toLp 2 ![1, 0, 0]
-  let au₀ : Fin 2 → Fin 1 → EuclideanSpace ℝ (Fin 2) := fun _ _ ↦ WithLp.toLp 2 ![1, 0]
   have htraj :
-      IsTrajUpdateFeasible 2 1 1 (fun _ ↦ witnessA0) (fun _ ↦ witnessB0) 0 Q
-        (fun k ↦ witnessY0 * (Q k.castSucc)⁻¹) ax₀ (fun _ _ ↦ 2) au₀ (fun _ _ ↦ 4)
-        0 0 0 0 0 := by
+      IsTrajUpdateFeasible 2 1 4 (fun _ ↦ witnessA0) (fun _ ↦ witnessB0)
+        (fun _ ↦ witnessE0.toEuclideanLin (witnessPhi 0)) Q
+        (fun k ↦ witnessY0 * (Q k.castSucc)⁻¹) ax₀ (fun _ _ ↦ 2) au₀ bu₀ 0 0
+        0 (fun _ ↦ witnessUBar0) 0 := by
     rw [isTrajUpdateFeasible_def]
-    refine ⟨fun _ ↦ by simp, fun k i ↦ ?_, fun k j ↦ ?_, rfl, rfl⟩
+    refine ⟨fun _ ↦ by
+      simp only [Pi.zero_apply, map_zero, zero_add, add_zero]
+      exact witness_Bu_Ephi_zero.symm,
+      fun k i ↦ ?_, fun k j ↦ ?_, rfl, rfl⟩
     · have h1 : ⟪ax₀ k i, (Q k.castSucc).toEuclideanLin (ax₀ k i)⟫_ℝ = 1 := by
         rw [Matrix.inner_toEuclideanLin_eq_dotProduct]
         simp [ax₀, Q, dotProduct, Fin.sum_univ_three]
       rw [h1]; simp only [Pi.zero_apply, inner_zero_right]; norm_num
-    · have h1 :
-          ⟪au₀ k j, ((witnessY0 * (Q k.castSucc)⁻¹) * Q k.castSucc *
-            (witnessY0 * (Q k.castSucc)⁻¹)ᵀ).toEuclideanLin (au₀ k j)⟫_ℝ = 1 / 16 := by
-        simp only [Q, inv_one, Matrix.mul_one, witness_KQK_eq]
-        rw [Matrix.inner_toEuclideanLin_eq_dotProduct]
-        simp [au₀, dotProduct, Fin.sum_univ_two, Matrix.smul_mulVec, Matrix.one_mulVec]
+    · have h1 := witness_au_quad j
+      change ⟪au₀ k j, ((witnessY0 * (Q k.castSucc)⁻¹) * Q k.castSucc *
+        (witnessY0 * (Q k.castSucc)⁻¹)ᵀ).toEuclideanLin (au₀ k j)⟫_ℝ = 1 / 16 at h1
       rw [h1, show (1 / 16 : ℝ) = (1 / 4) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-      simp only [Pi.zero_apply, inner_zero_right]; norm_num
+      fin_cases j <;>
+        (simp only [au₀, bu₀, witnessUBar0, EuclideanSpace.inner_eq_star_dotProduct, star_trivial,
+          dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]; norm_num)
   have hax : ∀ (k : Fin 2) (i : Fin 1), ax₀ k i ≠ 0 := fun _ _ h ↦ by
     have h0 := congrArg (fun z : EuclideanSpace ℝ (Fin 3) ↦ z.ofLp 0) h; simp [ax₀] at h0
-  have hau : ∀ (k : Fin 2) (j : Fin 1), au₀ k j ≠ 0 := fun _ _ h ↦ by
-    have h0 := congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z.ofLp 0) h; simp [au₀] at h0
+  have hau : ∀ (k : Fin 2) (j : Fin 4), au₀ k j ≠ 0 := fun _ j h ↦ by
+    have h0 := congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z.ofLp 0) h
+    have h1 := congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z.ofLp 1) h
+    fin_cases j <;> simp [au₀] at h0 h1
   exact ⟨fun _ ↦ witnessF, fun _ ↦ witnessA0, fun _ ↦ witnessB0, fun _ ↦ witnessE0,
     fun _ ↦ witnessF0, fun _ ↦ witnessC0, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ witnessPhi,
     fun _ ↦ witnessY0, (9 / 10 : ℝ), fun _ ↦ 1 / 2, fun _ ↦ 1, fun _ ↦ 1 / 5,
-    witnessStateSet, shiftedEllipsoid 0 Qi, shiftedEllipsoid 0 Qf, 0, 0, 0,
-    ax₀, fun _ _ ↦ 2, au₀, fun _ _ ↦ 4, 0, 0, 0, 0, 0,
+    witnessStateSet, shiftedEllipsoid 0 Qi, shiftedEllipsoid 0 Qf, 0, fun _ ↦ witnessUBar0,
+    fun _ ↦ witnessE0.toEuclideanLin (witnessPhi 0), ax₀, fun _ _ ↦ 2, au₀, bu₀, 0, 0, 0,
+    fun _ ↦ witnessUBar0, 0,
     witnessStateSet_ne_univ, ⟨0, by simp⟩, by norm_num, by norm_num,
     fun _ ↦ ⟨by norm_num, by norm_num, by norm_num⟩,
     fun _ ↦ witness_mat_ne_zero, hax, hau, witness_isConvertedModel, hsdp, hmain, htraj⟩
 
-/-- **Joint `IsDiffClosedLoopTrajectory` + Theorem 1 + Theorem 2 invariance witness**:
+/-- **Joint `IsDiffClosedLoopTrajectory` + Theorem 1 + Corollary 1 invariance witness**:
 on the concrete 3-state, 2-input, 2-disturbance system (`N = 2`), there exists a nonzero
 closed-loop difference trajectory `(η, δp, w)` satisfying `IsDiffClosedLoopTrajectory` with
 `η 0 ∈ stateEllipsoid (Q 0)`, `δp k ≠ 0`, `w k ≠ 0`, `funnelLMIMatrix.PosSemidef`, and
@@ -823,7 +1020,7 @@ theorem exists_diffClosedLoop_lmi_witness :
     rw [mem_stateEllipsoid_iff_dotProduct, inv_one, Matrix.one_mulVec,
       ← euclidean_norm_sq_eq_dotProduct, euclidean_norm_sq_eq_dotProduct]
     simp [η, η0, dotProduct, Fin.sum_univ_three]
-  have hinv := stateEllipsoid_invariant_of_lmi (nx := 3) (by norm_num) (α := 9 / 10) (by norm_num)
+  have hinv := stateEllipsoid_invariant_of_lmi (α := 9 / 10) (by norm_num)
     (by norm_num) (fun _ ↦ Matrix.PosDef.one) (fun _ ↦ by norm_num) (fun _ ↦ by norm_num)
     (fun _ ↦ by norm_num) (fun _ ↦ witness_lmi_posSemidef) htraj hη0_mem
   have hη0_ne : η 0 ≠ 0 := fun h ↦ by
@@ -842,9 +1039,9 @@ theorem exists_diffClosedLoop_lmi_witness :
     htraj, hη0_mem, hη0_ne, hδpw_ne, hinv⟩
 
 /-- **Joint Algorithm 1 iteration, convergence, and fixed-point witness**: on the 3-state,
-2-input, 2-disturbance system (`N = 2`, `mx = 1`, `mu = 1`), `IsAlgorithm1Step` and
-`IsAlgorithm1Converged` (with Section 4 tolerances `10⁻³` and `10⁻⁴`) are jointly inhabited
-together with all hypotheses of `algorithm1_zero_residual_fixedPoint_isMainSynthesisFeasible`. -/
+2-input, 2-disturbance system (`N = 2`, `mx = 1`, `mu = 4`), `IsAlgorithm1Step` and
+`IsAlgorithm1Converged` (with Section 4.1 tolerances `10⁻⁸`) are jointly inhabited together with
+all hypotheses of `algorithm1_zero_residual_fixedPoint_isMainSynthesisFeasible`. -/
 theorem exists_algorithm1_fixedPoint_witness :
     let Qi : Matrix (Fin 3) (Fin 3) ℝ := (1 / 2 : ℝ) • 1
     let Qf : Matrix (Fin 3) (Fin 3) ℝ := (2 : ℝ) • 1
@@ -853,29 +1050,37 @@ theorem exists_algorithm1_fixedPoint_witness :
       (X : Set (EuclideanSpace ℝ (Fin 3)))
       (A : Fin 2 → Matrix (Fin 3) (Fin 3) ℝ) (B E F : Fin 2 → Matrix (Fin 3) (Fin 2) ℝ)
       (C : Fin 2 → Matrix (Fin 2) (Fin 3) ℝ) (D G : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ)
-      (Q Q_rescaled : Fin 3 → Matrix (Fin 3) (Fin 3) ℝ)
+      (Q : Fin 3 → Matrix (Fin 3) (Fin 3) ℝ)
       (Y K : Fin 2 → Matrix (Fin 2) (Fin 3) ℝ)
       (ax : Fin 2 → Fin 1 → EuclideanSpace ℝ (Fin 3)) (bx : Fin 2 → Fin 1 → ℝ)
-      (au : Fin 2 → Fin 1 → EuclideanSpace ℝ (Fin 2)) (bu : Fin 2 → Fin 1 → ℝ)
+      (au : Fin 2 → Fin 4 → EuclideanSpace ℝ (Fin 2)) (bu : Fin 2 → Fin 4 → ℝ)
       (xBar : Fin 3 → EuclideanSpace ℝ (Fin 3)) (uBar : Fin 2 → EuclideanSpace ℝ (Fin 2))
       (zbar v : Fin 2 → EuclideanSpace ℝ (Fin 3)) (xi xf : EuclideanSpace ℝ (Fin 3))
-      (α : ℝ) (γ νp lamW μ betaHat : Fin 2 → ℝ) (ν : Fin 3 → ℝ),
+      (α : ℝ) (γ νp lamW μ : Fin 2 → ℝ) (ν : Fin 3 → ℝ),
       X ≠ Set.univ ∧ 0 < α ∧ α ≤ 1 ∧
       (∀ k : Fin 2, A k ≠ 0 ∧ B k ≠ 0 ∧ E k ≠ 0 ∧ F k ≠ 0 ∧ C k ≠ 0 ∧ Y k ≠ 0) ∧
-      (∀ (k : Fin 2) (i : Fin 1), ax k i ≠ 0) ∧ (∀ (k : Fin 2) (j : Fin 1), au k j ≠ 0) ∧
-      IsAlgorithm1Step 2 1 1 A B zbar Q K ax bx au bu xi xf A B E F C D G Qi Qf α
-        xBar uBar v γ νp lamW μ ν betaHat Q Q_rescaled Y K ∧
-      IsAlgorithm1Converged 2 xBar xBar uBar uBar Q Q Y Y (1 / 1000) (1 / 10000) ∧
+      (∀ (k : Fin 2) (i : Fin 1), ax k i ≠ 0) ∧ (∀ (k : Fin 2) (j : Fin 4), au k j ≠ 0) ∧
+      IsAlgorithm1Step 2 1 4 A B zbar Q K ax bx au bu xi xf A B E F C D G Qi Qf α
+        xBar uBar v γ νp lamW μ ν Q Y K ∧
+      IsAlgorithm1Converged 2 f xBar xBar uBar uBar v Q Q Y Y
+        (10 ^ (-8 : ℤ)) (10 ^ (-8 : ℤ)) (10 ^ (-8 : ℤ)) (10 ^ (-8 : ℤ)) ∧
       IsMainSynthesisFeasible 2 f X (shiftedEllipsoid xi Qi) (shiftedEllipsoid xf Qf)
-        unicycleInputSet xBar uBar Q_rescaled K ν μ := by
+        unicycleInputSet xBar uBar Q K ν μ := by
   intro Qi Qf
+  let X : Set (EuclideanSpace ℝ (Fin 3)) := {x | x.ofLp 0 ≤ 2}
+  have hX_ne : X ≠ Set.univ := by
+    intro hX
+    have hmem : (WithLp.toLp 2 ![3, 0, 0] : EuclideanSpace ℝ (Fin 3)) ∈ X :=
+      hX ▸ Set.mem_univ _
+    change (3 : ℝ) ≤ 2 at hmem
+    linarith
   let Q : Fin 3 → Matrix (Fin 3) (Fin 3) ℝ := fun _ ↦ 1
   let K : Fin 2 → Matrix (Fin 2) (Fin 3) ℝ := fun k ↦ witnessY0 * (Q k.castSucc)⁻¹
-  let betaHat : Fin 2 → ℝ := fun _ ↦ 9 / 10
-  let Q_rescaled : Fin 3 → Matrix (Fin 3) (Fin 3) ℝ :=
-    fun k ↦ supportValueSeq 2 (9 / 10 : ℝ) betaHat k • Q k
   let ax : Fin 2 → Fin 1 → EuclideanSpace ℝ (Fin 3) := fun _ _ ↦ WithLp.toLp 2 ![1, 0, 0]
-  let au : Fin 2 → Fin 1 → EuclideanSpace ℝ (Fin 2) := fun _ _ ↦ WithLp.toLp 2 ![1, 0]
+  let au : Fin 2 → Fin 4 → EuclideanSpace ℝ (Fin 2) :=
+    fun _ ↦ ![WithLp.toLp 2 ![-1, 0], WithLp.toLp 2 ![1, 0],
+      WithLp.toLp 2 ![0, 1], WithLp.toLp 2 ![0, -1]]
+  let bu : Fin 2 → Fin 4 → ℝ := fun _ ↦ ![0, 3 / 2, 1, 1]
   have hQi : Qi.PosDef := Matrix.PosDef.one.smul (by norm_num)
   have hQi_le : Qi ≤ Q 0 := by
     rw [Matrix.le_iff]
@@ -893,71 +1098,115 @@ theorem exists_algorithm1_fixedPoint_witness :
     simpa only [Matrix.mul_one] using
       (schur_inputBound_iff Matrix.PosDef.one witnessY0 (1 / 16)).mpr
         (by simpa only [Matrix.mul_one, witness_KQK_eq] using le_rfl)
-  have hsdp : IsFunnelSDPFeasible 2 (fun _ ↦ witnessA0) (fun _ ↦ witnessB0)
+  have hsdp : IsFunnelSDPFeasible 2 1 4 (fun _ ↦ witnessA0) (fun _ ↦ witnessB0)
       (fun _ ↦ witnessE0) (fun _ ↦ witnessF0) (fun _ ↦ witnessC0) (fun _ ↦ 0) (fun _ ↦ 0)
-      Qi Qf Q (fun _ ↦ witnessY0) (9 / 10 : ℝ) (fun _ ↦ 1 / 2) (fun _ ↦ 1) (fun _ ↦ 1 / 5)
-      (fun _ ↦ 1 / 16) (fun _ ↦ 1) := by
+      Qi Qf ax (fun _ _ ↦ 2) au bu 0 (fun _ ↦ witnessUBar0) Q (fun _ ↦ witnessY0)
+      (9 / 10 : ℝ) (fun _ ↦ 1 / 2) (fun _ ↦ 1) (fun _ ↦ 1 / 5) (fun _ ↦ 1 / 16) (fun _ ↦ 1) := by
     rw [isFunnelSDPFeasible_def]
     exact ⟨fun _ ↦ Matrix.PosDef.one, fun _ ↦ ⟨by norm_num, by norm_num⟩,
-      fun _ ↦ by simp [Q], fun _ ↦ hminK, fun _ ↦ witness_lmi_posSemidef, hQi_le, hQf_ge⟩
-  have htraj : IsTrajUpdateFeasible 2 1 1 (fun _ ↦ witnessA0) (fun _ ↦ witnessB0) 0 Q K ax
-      (fun _ _ ↦ 2) au (fun _ _ ↦ 4) 0 0 0 0 0 := by
+      fun _ ↦ by simp [Q], fun _ ↦ hminK, fun _ ↦ witness_lmi_posSemidef,
+      fun _ _ ↦ witness_ax_funnelLMI _ rfl, fun _ j ↦ witness_au_funnelLMI j, hQi_le, hQf_ge⟩
+  have htraj : IsTrajUpdateFeasible 2 1 4 (fun _ ↦ witnessA0) (fun _ ↦ witnessB0)
+      (fun _ ↦ witnessE0.toEuclideanLin (witnessPhi 0)) Q K ax (fun _ _ ↦ 2) au bu 0 0
+      0 (fun _ ↦ witnessUBar0) 0 := by
     rw [isTrajUpdateFeasible_def]
-    refine ⟨fun _ ↦ by simp, fun k i ↦ ?_, fun k j ↦ ?_, rfl, rfl⟩
+    refine ⟨fun _ ↦ by
+      simp only [Pi.zero_apply, map_zero, zero_add, add_zero]
+      exact witness_Bu_Ephi_zero.symm,
+      fun k i ↦ ?_, fun k j ↦ ?_, rfl, rfl⟩
     · have h1 : ⟪ax k i, (Q k.castSucc).toEuclideanLin (ax k i)⟫_ℝ = 1 := by
         rw [Matrix.inner_toEuclideanLin_eq_dotProduct]
         simp [ax, Q, dotProduct, Fin.sum_univ_three]
       rw [h1]; simp only [Pi.zero_apply, inner_zero_right]; norm_num
-    · have h1 : ⟪au k j, (K k * Q k.castSucc * (K k)ᵀ).toEuclideanLin (au k j)⟫_ℝ = 1 / 16 := by
-        simp only [K, Q, inv_one, Matrix.mul_one]
-        rw [witness_KQK_eq, Matrix.inner_toEuclideanLin_eq_dotProduct]
-        simp [au, dotProduct, Fin.sum_univ_two, Matrix.smul_mulVec, Matrix.one_mulVec]
+    · have h1 := witness_au_quad j
+      change ⟪au k j, (K k * Q k.castSucc * (K k)ᵀ).toEuclideanLin (au k j)⟫_ℝ = 1 / 16 at h1
       rw [h1, show (1 / 16 : ℝ) = (1 / 4) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-      simp only [Pi.zero_apply, inner_zero_right]; norm_num
-  have hstep : IsAlgorithm1Step 2 1 1 (fun _ ↦ witnessA0) (fun _ ↦ witnessB0) 0 Q K ax
-      (fun _ _ ↦ 2) au (fun _ _ ↦ 4) 0 0 (fun _ ↦ witnessA0) (fun _ ↦ witnessB0)
-      (fun _ ↦ witnessE0) (fun _ ↦ witnessF0) (fun _ ↦ witnessC0) (fun _ ↦ 0) (fun _ ↦ 0) Qi Qf
-      (9 / 10) 0 0 0 (fun _ ↦ 1 / 2) (fun _ ↦ 1) (fun _ ↦ 1 / 5) (fun _ ↦ 1 / 16) (fun _ ↦ 1)
-      betaHat Q Q_rescaled (fun _ ↦ witnessY0) K :=
-    (isAlgorithm1Step_def ..).mpr ⟨htraj, fun _ ↦ by norm_num, hsdp, fun _ ↦ rfl, fun _ ↦ rfl⟩
-  have hconv_alg : IsAlgorithm1Converged 2 0 0 0 0 Q Q (fun _ ↦ witnessY0) (fun _ ↦ witnessY0)
-      (1 / 1000) (1 / 10000) := by
-    rw [isAlgorithm1Converged_def, (trajectoryStopMetric_eq_zero_iff 2 0 0 0 0).mpr ⟨rfl, rfl⟩,
-      (funnelStopMetric_eq_zero_iff 2 Q Q (fun _ ↦ witnessY0) (fun _ ↦ witnessY0)).mpr ⟨rfl, rfl⟩]
-    constructor <;> norm_num
-  have hKQK_res : ∀ k : Fin 2, (K k * Q_rescaled k.castSucc * (K k)ᵀ).PosDef := fun k ↦ by
-    have hβ : 0 < supportValueSeq 2 (9 / 10 : ℝ) betaHat k.castSucc :=
-      supportValueSeq_pos (9 / 10) (fun _ ↦ by norm_num) k.castSucc
-    have hEq : K k * Q_rescaled k.castSucc * (K k)ᵀ =
-        supportValueSeq 2 (9 / 10 : ℝ) betaHat k.castSucc • (witnessY0 * witnessY0ᵀ) := by
-      simp only [Q_rescaled, K, Q, inv_one, Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul]
-    exact hEq ▸ witness_KQK_posDef.smul hβ
-  have hcif_w := (isQuadraticCIF_def ..).mp witness_isQuadraticCIF
+      fin_cases j <;>
+        (simp only [au, bu, witnessUBar0, EuclideanSpace.inner_eq_star_dotProduct, star_trivial,
+          dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]; norm_num)
+  have hstep : IsAlgorithm1Step 2 1 4 (fun _ ↦ witnessA0) (fun _ ↦ witnessB0)
+      (fun _ ↦ witnessE0.toEuclideanLin (witnessPhi 0)) Q K ax (fun _ _ ↦ 2) au bu 0 0
+      (fun _ ↦ witnessA0) (fun _ ↦ witnessB0) (fun _ ↦ witnessE0) (fun _ ↦ witnessF0)
+      (fun _ ↦ witnessC0) (fun _ ↦ 0) (fun _ ↦ 0) Qi Qf (9 / 10) 0 (fun _ ↦ witnessUBar0)
+      0 (fun _ ↦ 1 / 2) (fun _ ↦ 1) (fun _ ↦ 1 / 5) (fun _ ↦ 1 / 16) (fun _ ↦ 1)
+      Q (fun _ ↦ witnessY0) K :=
+    (isAlgorithm1Step_def ..).mpr ⟨htraj, fun _ ↦ by norm_num, hsdp, fun _ ↦ rfl⟩
+  have hvc0 : virtualControlStopMetric 2 (0 : Fin 2 → EuclideanSpace ℝ (Fin 3)) = 0 :=
+    (virtualControlStopMetric_eq_zero_iff 2 0).mpr rfl
+  have hdyn0 : dynamicsStopMetric 2 (fun _ ↦ witnessF) 0 (fun _ ↦ witnessUBar0) = 0 :=
+    (dynamicsStopMetric_eq_zero_iff 2 (fun _ ↦ witnessF) 0 (fun _ ↦ witnessUBar0)).mpr
+      witness_isNominalTrajectory
+  have hconv_alg : IsAlgorithm1Converged 2 (fun _ ↦ witnessF) 0 0 (fun _ ↦ witnessUBar0)
+      (fun _ ↦ witnessUBar0) 0 Q Q (fun _ ↦ witnessY0) (fun _ ↦ witnessY0)
+      (10 ^ (-8 : ℤ)) (10 ^ (-8 : ℤ)) (10 ^ (-8 : ℤ)) (10 ^ (-8 : ℤ)) := by
+    rw [isAlgorithm1Converged_def, hvc0, hdyn0,
+      (trajectoryStopMetric_eq_zero_iff 2 0 0 _ _).mpr ⟨rfl, rfl⟩,
+      (funnelStopMetric_eq_zero_iff 2 Q Q _ _).mpr ⟨rfl, rfl⟩]
+    refine ⟨by norm_num, by norm_num, by norm_num, by norm_num⟩
+  have hKQK : ∀ k : Fin 2, (K k * Q k.castSucc * (K k)ᵀ).PosDef := fun k ↦ by
+    simpa only [K, Q, inv_one, Matrix.mul_one] using witness_KQK_posDef
+  have hx_poly : ∀ k : Fin 2, {x | ∀ i : Fin 1, ⟪ax k i, x⟫_ℝ ≤ (2 : ℝ)} ⊆ X := by
+    intro k x hx
+    have h0 : x.ofLp 0 ≤ 2 := by
+      have h0' := hx 0
+      rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at h0'
+      simpa [ax, dotProduct, Fin.sum_univ_three] using h0'
+    exact h0
+  have hu_poly : ∀ k : Fin 2, {u | ∀ j : Fin 4, ⟪au k j, u⟫_ℝ ≤ bu k j} ⊆ unicycleInputSet := by
+    intro k u hu
+    have h0 : -u.ofLp 0 ≤ 0 := by
+      have h' := hu 0
+      rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at h'
+      simpa [au, bu, dotProduct, Fin.sum_univ_two] using h'
+    have h1 : u.ofLp 0 ≤ 3 / 2 := by
+      have h' := hu 1
+      rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at h'
+      simpa [au, bu, dotProduct, Fin.sum_univ_two] using h'
+    have h2 : u.ofLp 1 ≤ 1 := by
+      have h' := hu 2
+      rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at h'
+      simpa [au, bu, dotProduct, Fin.sum_univ_two] using h'
+    have h3 : -u.ofLp 1 ≤ 1 := by
+      have h' := hu 3
+      rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at h'
+      simpa [au, bu, dotProduct, Fin.sum_univ_two] using h'
+    rw [unicycleInputSet_def]
+    exact ⟨by linarith, h1, abs_le.mpr ⟨by linarith, h2⟩⟩
+  have hxN_feas : shiftedEllipsoid (0 : EuclideanSpace ℝ (Fin 3)) Qf ⊆ X := by
+    intro x hx
+    rw [mem_shiftedEllipsoid_iff, sub_zero, Matrix.inner_toEuclideanLin_eq_dotProduct] at hx
+    have hinv : Qf⁻¹ = (1 / 2 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
+      let _ : Invertible (2 : ℝ) := invertibleOfNonzero (by norm_num)
+      dsimp only [Qf]
+      rw [Matrix.inv_smul _ (2 : ℝ) (by simp), inv_one, invOf_eq_inv]
+      norm_num
+    rw [hinv, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul,
+      dotProduct, Fin.sum_univ_three] at hx
+    have hx0sq : (x.ofLp 0) ^ 2 ≤ 2 := by
+      nlinarith [sq_nonneg (x.ofLp 1), sq_nonneg (x.ofLp 2)]
+    change x.ofLp 0 ≤ 2
+    nlinarith [sq_nonneg (x.ofLp 0 - 1)]
   have hmain := (algorithm1_zero_residual_fixedPoint_isMainSynthesisFeasible hstep
     witness_isConvertedModel (by norm_num) (by norm_num) hQi
-    (fun _ ↦ ⟨by norm_num, by norm_num⟩)
-    (fun k η δp w hη hlip hw ↦ by
-      have hd := lyapunovValue_next_le_of_supportDualFeasible
-        witness_isSupportDualFeasible hη hlip hw
-      simpa only [show (7 / 10 : ℝ) + (1 / 5 : ℝ) = betaHat k by norm_num] using hd)
     (fun k q _ ↦ by
-      simpa only [Pi.zero_apply, map_zero, add_zero] using witness_phi_lipschitz q 0)
-    ((trajectoryStopMetric_eq_zero_iff 2 0 0 0 0).mpr ⟨rfl, rfl⟩)
-    ((funnelStopMetric_eq_zero_iff 2 Q Q (fun _ ↦ witnessY0) (fun _ ↦ witnessY0)).mpr ⟨rfl, rfl⟩)
-    (fun _ ↦ rfl)
-    (fun _ ↦ by
-      have hφ0 : witnessPhi 0 = 0 := by ext i; fin_cases i <;> simp [witnessPhi]
-      simp [witnessF, hφ0])
-    hKQK_res hcif_w.2.2.2).2.1
+      simpa only [Pi.zero_apply, map_zero, LinearMap.zero_apply, add_zero] using
+        witness_phi_lipschitz q 0)
+    hvc0 hdyn0
+    ((trajectoryStopMetric_eq_zero_iff 2 0 0 _ _).mpr ⟨rfl, rfl⟩)
+    ((funnelStopMetric_eq_zero_iff 2 Q Q _ _).mpr ⟨rfl, rfl⟩)
+    hx_poly hu_poly hxN_feas hKQK).2.1
   have hax : ∀ (k : Fin 2) (i : Fin 1), ax k i ≠ 0 := fun _ _ h ↦ by
     have h0 := congrArg (fun z : EuclideanSpace ℝ (Fin 3) ↦ z.ofLp 0) h; simp [ax] at h0
-  have hau : ∀ (k : Fin 2) (j : Fin 1), au k j ≠ 0 := fun _ _ h ↦ by
-    have h0 := congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z.ofLp 0) h; simp [au] at h0
-  exact ⟨fun _ ↦ witnessF, witnessStateSet, fun _ ↦ witnessA0, fun _ ↦ witnessB0,
-    fun _ ↦ witnessE0, fun _ ↦ witnessF0, fun _ ↦ witnessC0, fun _ ↦ 0, fun _ ↦ 0, Q, Q_rescaled,
-    fun _ ↦ witnessY0, K, ax, fun _ _ ↦ 2, au, fun _ _ ↦ 4, 0, 0, 0, 0, 0, 0, (9 / 10 : ℝ),
-    fun _ ↦ 1 / 2, fun _ ↦ 1, fun _ ↦ 1 / 5, fun _ ↦ 1 / 16, betaHat, fun _ ↦ 1,
-    witnessStateSet_ne_univ, by norm_num, by norm_num, fun _ ↦ witness_mat_ne_zero, hax, hau,
+  have hau : ∀ (k : Fin 2) (j : Fin 4), au k j ≠ 0 := fun _ j h ↦ by
+    have h0 := congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z.ofLp 0) h
+    have h1 := congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z.ofLp 1) h
+    fin_cases j <;> simp [au] at h0 h1
+  exact ⟨fun _ ↦ witnessF, X, fun _ ↦ witnessA0, fun _ ↦ witnessB0,
+    fun _ ↦ witnessE0, fun _ ↦ witnessF0, fun _ ↦ witnessC0, fun _ ↦ 0, fun _ ↦ 0, Q,
+    fun _ ↦ witnessY0, K, ax, fun _ _ ↦ 2, au, bu, 0, fun _ ↦ witnessUBar0,
+    fun _ ↦ witnessE0.toEuclideanLin (witnessPhi 0), 0, 0, 0, (9 / 10 : ℝ),
+    fun _ ↦ 1 / 2, fun _ ↦ 1, fun _ ↦ 1 / 5, fun _ ↦ 1 / 16, fun _ ↦ 1,
+    hX_ne, by norm_num, by norm_num, fun _ ↦ witness_mat_ne_zero, hax, hau,
     hstep, hconv_alg, hmain⟩
 
 end JointWitness
@@ -966,8 +1215,8 @@ end JointWitness
 
 section Sharpness
 
-/-- **Support-value recurrence strictly-greater-than-one regime witness** (Theorem 2, eq.
-`\eqref{eq:beta_update}`): with `α = 1/2` and one-step dual bounds `betaHat = ![4, 1, 1/2]`,
+/-- **Support-value recurrence strictly-greater-than-one regime witness**:
+with `α = 1/2` and one-step dual bounds `betaHat = ![4, 1, 1/2]`,
 the recurrence `supportValueSeq` produces `β₀ = 1`, `β₁ = 4 > 1`, `β₂ = max(2, 1) = 2 > 1`,
 `β₃ = max(1, 1/2) = 1`, exercising both branches of the Theorem 2 induction (`β_k > 1` with
 contraction `α β_k` and `β_k ≤ 1` with `betaHat k`). -/

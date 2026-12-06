@@ -50,7 +50,7 @@ Corresponds to `paper.tex` (`arXiv:2209.05024v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_05024
 
@@ -63,6 +63,7 @@ variable {ι : Type*}
 
 /-- Upper-triangular QUBO objective
 `c + \sum_{i < j} b_{i, j} x_i x_j + \sum_i a_i x_i`. -/
+@[expose]
 def upperTriQuboObj [Fintype ι] [LinearOrder ι]
     (b : ι → ι → ℝ) (a : ι → ℝ) (c : ℝ) (x : ι → ℝ) : ℝ :=
   c + (∑ i : ι, ∑ j : ι, if i < j then b i j * x i * x j else 0) + ∑ i : ι, a i * x i
@@ -74,6 +75,7 @@ lemma upperTriQuboObj_def [Fintype ι] [LinearOrder ι]
   rfl
 
 /-- Strictly upper-triangular matrix associated with quadratic coefficients `b`. -/
+@[expose]
 def upperTriQuboMatrix [LinearOrder ι] (b : ι → ι → ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ if i < j then b i j else 0
 
@@ -103,6 +105,7 @@ theorem upperTriQuboObj_eq_quboObj [Fintype ι] [LinearOrder ι]
 
 /-- Ising model Hamiltonian
 `-\sum_{i < j} J_{i, j} \sigma_i \sigma_j - \mu \sum_i h_i \sigma_i`. -/
+@[expose]
 def isingObj [Fintype ι] [LinearOrder ι]
     (J : ι → ι → ℝ) (μ : ℝ) (h : ι → ℝ) (σ : ι → ℝ) : ℝ :=
   -(∑ i : ι, ∑ j : ι, if i < j then J i j * σ i * σ j else 0) - μ * ∑ i : ι, h i * σ i
@@ -114,6 +117,7 @@ lemma isingObj_def [Fintype ι] [LinearOrder ι]
   rfl
 
 /-- Affine map `\sigma_i = 2 x_i - 1` sending binary vectors to Ising spin vectors. -/
+@[expose]
 def quboToIsingSpin (x : ι → ℝ) : ι → ℝ := fun i ↦ 2 * x i - 1
 
 lemma quboToIsingSpin_def (x : ι → ℝ) : quboToIsingSpin x = fun i ↦ 2 * x i - 1 := rfl
@@ -122,6 +126,7 @@ lemma quboToIsingSpin_def (x : ι → ℝ) : quboToIsingSpin x = fun i ↦ 2 * x
 lemma quboToIsingSpin_apply (x : ι → ℝ) (i : ι) : quboToIsingSpin x i = 2 * x i - 1 := rfl
 
 /-- Inverse affine map `x_i = (\sigma_i + 1) / 2` sending Ising spins to binary vectors. -/
+@[expose]
 noncomputable def isingSpinToQubo (σ : ι → ℝ) : ι → ℝ := fun i ↦ (σ i + 1) / 2
 
 lemma isingSpinToQubo_def (σ : ι → ℝ) : isingSpinToQubo σ = fun i ↦ (σ i + 1) / 2 := rfl
@@ -144,6 +149,7 @@ lemma quboToIsingSpin_isingSpinToQubo (σ : ι → ℝ) :
   ring
 
 /-- Equivalence `(ι → ℝ) ≃ (ι → ℝ)` induced by `\sigma_i = 2 x_i - 1`. -/
+@[expose]
 noncomputable def quboIsingSpinEquiv (ι : Type*) : (ι → ℝ) ≃ (ι → ℝ) where
   toFun := quboToIsingSpin
   invFun := isingSpinToQubo
@@ -182,16 +188,32 @@ theorem isBinaryVec_isingSpinToQubo_iff (σ : ι → ℝ) :
   rw [← isIsingSpinVec_quboToIsingSpin_iff, quboToIsingSpin_isingSpinToQubo]
 
 /-- Ising coupling matrix `J_{i, j} = -(A_{i, j} + A_{j, i}) / 4` associated with `A`. -/
+@[expose]
 noncomputable def quboToIsingCoupling (A : Matrix ι ι ℝ) (i j : ι) : ℝ :=
   -(A i j + A j i) / 4
 
+lemma quboToIsingCoupling_def (A : Matrix ι ι ℝ) (i j : ι) :
+    quboToIsingCoupling A i j = -(A i j + A j i) / 4 :=
+  rfl
+
 /-- Ising local field `h_i` associated with `(A, b)`. -/
+@[expose]
 noncomputable def quboToIsingField [Fintype ι] (A : Matrix ι ι ℝ) (b : ι → ℝ) (i : ι) : ℝ :=
   -(b i / 2 + (∑ j : ι, (A i j + A j i)) / 4)
 
+lemma quboToIsingField_def [Fintype ι] (A : Matrix ι ι ℝ) (b : ι → ℝ) (i : ι) :
+    quboToIsingField A b i = -(b i / 2 + (∑ j : ι, (A i j + A j i)) / 4) :=
+  rfl
+
 /-- Additive constant offset in the QUBO-to-Ising transformation. -/
+@[expose]
 noncomputable def quboToIsingConst [Fintype ι] (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) : ℝ :=
   c + (∑ i : ι, b i) / 2 + (∑ i : ι, ∑ j : ι, A i j) / 4 + (∑ i : ι, A i i) / 4
+
+lemma quboToIsingConst_def [Fintype ι] (A : Matrix ι ι ℝ) (b : ι → ℝ) (c : ℝ) :
+    quboToIsingConst A b c =
+      c + (∑ i : ι, b i) / 2 + (∑ i : ι, ∑ j : ι, A i j) / 4 + (∑ i : ι, A i i) / 4 :=
+  rfl
 
 /-- On Ising spin vectors `\sigma \in \{-1, +1\}^\iota`, any QUBO objective evaluated at
 `x = (\sigma + 1) / 2` equals an Ising Hamiltonian plus a constant independent of `\sigma`. -/
@@ -357,6 +379,7 @@ private lemma sum_two_pow_range (m : ℕ) : (∑ k ∈ Finset.range m, 2 ^ k) = 
 
 /-- Bit weight at index `j \in \{0, \dots, \lfloor \log_2 B \rfloor\}` in the binary-remainder
 encoding `\sum_{j=0}^{M-1} 2^j z_j + (B + 1 - 2^M) z_M` (`M = \lfloor \log_2 B \rfloor`). -/
+@[expose]
 def boundedBinaryWeight (B : ℕ) (j : Fin (Nat.log2 B + 1)) : ℕ :=
   if j.1 < Nat.log2 B then 2 ^ j.1 else B + 1 - 2 ^ Nat.log2 B
 
@@ -366,6 +389,7 @@ lemma boundedBinaryWeight_def (B : ℕ) (j : Fin (Nat.log2 B + 1)) :
   rfl
 
 /-- Real value of the bounded-integer binary-remainder counter `\mathcal{Z}`. -/
+@[expose]
 def boundedBinaryVal (B : ℕ) (z : Fin (Nat.log2 B + 1) → ℝ) : ℝ :=
   ∑ j : Fin (Nat.log2 B + 1), (boundedBinaryWeight B j : ℝ) * z j
 

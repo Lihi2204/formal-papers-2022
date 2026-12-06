@@ -47,8 +47,9 @@ misprinted formula in the preprint.
 
 ## Source correspondence
 
-* `main.tex`: initial velocity
-  profile, `H²(ℝ) ∩ C¹(ℝ)` regularity, `L²` energy bound, and initial momentum lower bound.
+* `main.tex` (Lemma 2.3, lines 230–248; Eq. `(2.3)` at lines 244–247; Eq. `(2.21)` at
+  lines 375–378): initial velocity profile, `H²(ℝ) ∩ C¹(ℝ)` regularity, `L²` energy bound, and
+  initial momentum lower bound.
 
 ## Formalization Notes
 
@@ -71,7 +72,7 @@ namespace Papers.arxiv_2202_05634
 /-- Repaired compactly supported `H²(ℝ) ∩ C¹(ℝ)` initial velocity profile `u_{L,M}`, replacing
 the misprinted middle and right-ramp branches by `L sin(π x / 2)` and
 `(L / 2) cos(π(x - M + 1)) + L / 2`. -/
-def blowUpVelocity (L M x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def blowUpVelocity (L M x : ℝ) : ℝ :=
   if x ≤ -M then 0
   else if x ≤ -M + 1 then L / 2 * Real.cos (Real.pi * (x + M)) - L / 2
   else if x ≤ -1 then -L
@@ -89,7 +90,7 @@ theorem blowUpVelocity_def (L M x : ℝ) :
       else if x ≤ M then L / 2 * Real.cos (Real.pi * (x - M + 1)) + L / 2 else 0 := (rfl)
 
 /-- Continuous first derivative of `blowUpVelocity L M`. -/
-def blowUpVelocityDeriv (L M x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def blowUpVelocityDeriv (L M x : ℝ) : ℝ :=
   if -M < x ∧ x < -M + 1 then -(L * Real.pi / 2) * Real.sin (Real.pi * (x + M))
   else if -1 < x ∧ x < 1 then (L * Real.pi / 2) * Real.cos (Real.pi / 2 * x)
   else if M - 1 < x ∧ x < M then -(L * Real.pi / 2) * Real.sin (Real.pi * (x - M + 1))
@@ -104,7 +105,7 @@ theorem blowUpVelocityDeriv_def (L M x : ℝ) : blowUpVelocityDeriv L M x =
 
 /-- Piecewise continuous second derivative of `blowUpVelocity L M`, vanishing outside `(-M, M)`
 and at the six junction points `±M`, `±(M - 1)`, `±1`. -/
-def blowUpVelocitySecondDeriv (L M x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def blowUpVelocitySecondDeriv (L M x : ℝ) : ℝ :=
   if -M < x ∧ x < -M + 1 then -(L * Real.pi ^ 2 / 2) * Real.cos (Real.pi * (x + M))
   else if -1 < x ∧ x < 1 then -(L * Real.pi ^ 2 / 4) * Real.sin (Real.pi / 2 * x)
   else if M - 1 < x ∧ x < M then -(L * Real.pi ^ 2 / 2) * Real.cos (Real.pi * (x - M + 1))
@@ -680,7 +681,7 @@ theorem integral_mul_rho0_blowUpVelocity_gt {L M : ℝ} (hL : 0 < L) (hM : 4 ≤
 
 /-- Verbatim printed initial velocity formula from the source preprint (`main.tex` lines 233–241),
 which has `L cos(π(x + M))` on `(-1, 1]` and `(L / 2) cos(π(x + M)) + L / 2` on `(M - 1, M]`. -/
-def printedBlowUpVelocity (L M x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def printedBlowUpVelocity (L M x : ℝ) : ℝ :=
   if x ≤ -M then 0
   else if x ≤ -M + 1 then L / 2 * Real.cos (Real.pi * (x + M)) - L / 2
   else if x ≤ -1 then -L

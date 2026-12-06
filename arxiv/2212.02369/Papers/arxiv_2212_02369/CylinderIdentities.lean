@@ -81,7 +81,7 @@ Formalized under standard Lean axioms from `arXiv:2212.02369v1`:
    $T_1(T_0(\mu))$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_02369
 
@@ -90,7 +90,7 @@ open Nat.Partition
 /-! ### First Images of Length-Two Cylinders and First-Cylinder Counting -/
 
 /-- First image finset $\triangle_0(n) \cap M_0(n)$ equal to $T_0(\triangle_{00}(n))$. -/
-def firstImage00 (n : ℕ) : Finset n.Partition :=
+@[expose] def firstImage00 (n : ℕ) : Finset n.Partition :=
   triangle0 n ∩ imageM0 n
 
 theorem firstImage00_def (n : ℕ) : firstImage00 n = triangle0 n ∩ imageM0 n :=
@@ -110,7 +110,7 @@ theorem firstImage00_subset_imageM0 (n : ℕ) : firstImage00 n ⊆ imageM0 n :=
   Finset.inter_subset_right
 
 /-- First image finset $\triangle_1(n) \cap M_0(n)$ equal to $T_0(\triangle_{01}(n))$. -/
-def firstImage01 (n : ℕ) : Finset n.Partition :=
+@[expose] def firstImage01 (n : ℕ) : Finset n.Partition :=
   triangle1 n ∩ imageM0 n
 
 theorem firstImage01_def (n : ℕ) : firstImage01 n = triangle1 n ∩ imageM0 n :=
@@ -130,7 +130,7 @@ theorem firstImage01_subset_imageM0 (n : ℕ) : firstImage01 n ⊆ imageM0 n :=
   Finset.inter_subset_right
 
 /-- First image finset $\triangle_0(n) \cap M_1(n)$ equal to $T_1(\triangle_{10}(n))$. -/
-def firstImage10 (n : ℕ) : Finset n.Partition :=
+@[expose] def firstImage10 (n : ℕ) : Finset n.Partition :=
   triangle0 n ∩ imageM1 n
 
 theorem firstImage10_def (n : ℕ) : firstImage10 n = triangle0 n ∩ imageM1 n :=
@@ -150,7 +150,7 @@ theorem firstImage10_subset_imageM1 (n : ℕ) : firstImage10 n ⊆ imageM1 n :=
   Finset.inter_subset_right
 
 /-- First image finset $\triangle_1(n) \cap M_1(n)$ equal to $T_1(\triangle_{11}(n))$. -/
-def firstImage11 (n : ℕ) : Finset n.Partition :=
+@[expose] def firstImage11 (n : ℕ) : Finset n.Partition :=
   triangle1 n ∩ imageM1 n
 
 theorem firstImage11_def (n : ℕ) : firstImage11 n = triangle1 n ∩ imageM1 n :=
@@ -222,7 +222,7 @@ theorem triangle1Image_triangle11 (n : ℕ) : triangle1Image (triangle11 n) = fi
     fun _ hp1 ↦ mem_triangle11_iff_triangleMap_mem_firstImage11 hp1
 
 /-- Fiberwise bijection $T_0 : \triangle_{00}(n) \simeq \triangle_0(n) \cap M_0(n)$. -/
-def triangle00EquivFirstImage00 (n : ℕ) : ↥(triangle00 n) ≃ ↥(firstImage00 n) :=
+@[expose] def triangle00EquivFirstImage00 (n : ℕ) : ↥(triangle00 n) ≃ ↥(firstImage00 n) :=
   equivOfSubsetTriangle0 (triangle00_subset_triangle0 n) (firstImage00_subset_imageM0 n)
     fun _ hp0 ↦ mem_triangle00_iff_triangleMap_mem_firstImage00 hp0
 
@@ -240,7 +240,7 @@ theorem coe_triangle00EquivFirstImage00_symm_apply (n : ℕ) (q : ↥(firstImage
   rfl
 
 /-- Fiberwise bijection $T_0 : \triangle_{01}(n) \simeq \triangle_1(n) \cap M_0(n)$. -/
-def triangle01EquivFirstImage01 (n : ℕ) : ↥(triangle01 n) ≃ ↥(firstImage01 n) :=
+@[expose] def triangle01EquivFirstImage01 (n : ℕ) : ↥(triangle01 n) ≃ ↥(firstImage01 n) :=
   equivOfSubsetTriangle0 (triangle01_subset_triangle0 n) (firstImage01_subset_imageM0 n)
     fun _ hp0 ↦ mem_triangle01_iff_triangleMap_mem_firstImage01 hp0
 
@@ -258,7 +258,7 @@ theorem coe_triangle01EquivFirstImage01_symm_apply (n : ℕ) (q : ↥(firstImage
   rfl
 
 /-- Fiberwise bijection $T_1 : \triangle_{10}(n) \simeq \triangle_0(n) \cap M_1(n)$. -/
-def triangle10EquivFirstImage10 (n : ℕ) : ↥(triangle10 n) ≃ ↥(firstImage10 n) :=
+@[expose] def triangle10EquivFirstImage10 (n : ℕ) : ↥(triangle10 n) ≃ ↥(firstImage10 n) :=
   equivOfSubsetTriangle1 (triangle10_subset_triangle1 n) (firstImage10_subset_imageM1 n)
     fun _ hp1 ↦ mem_triangle10_iff_triangleMap_mem_firstImage10 hp1
 
@@ -276,7 +276,7 @@ theorem coe_triangle10EquivFirstImage10_symm_apply (n : ℕ) (q : ↥(firstImage
   rfl
 
 /-- Fiberwise bijection $T_1 : \triangle_{11}(n) \simeq \triangle_1(n) \cap M_1(n)$. -/
-def triangle11EquivFirstImage11 (n : ℕ) : ↥(triangle11 n) ≃ ↥(firstImage11 n) :=
+@[expose] def triangle11EquivFirstImage11 (n : ℕ) : ↥(triangle11 n) ≃ ↥(firstImage11 n) :=
   equivOfSubsetTriangle1 (triangle11_subset_triangle1 n) (firstImage11_subset_imageM1 n)
     fun _ hp1 ↦ mem_triangle11_iff_triangleMap_mem_firstImage11 hp1
 
@@ -351,7 +351,7 @@ theorem card_triangle01_ge_three_eq (n : ℕ) :
 
 /-- Intrinsic multiplicity description of $T_0(T_0(\triangle_{00}(n)))$: partitions of `n` with
 `3 ≤ m` and `k_{m-1} < k_m < k₁`, or `m = 2` and `k₂ < k₁ < 2 k₂`. -/
-def secondImage00 (n : ℕ) : Finset n.Partition :=
+@[expose] def secondImage00 (n : ℕ) : Finset n.Partition :=
   ((distinctPartSizesGe n 3).filter fun q ↦
     if hq : 2 ≤ q.numDistinctParts then
       penultimateMult q hq < smallestMult q ∧ smallestMult q < largestMult q
@@ -389,7 +389,7 @@ theorem mem_secondImage00 {n : ℕ} {q : n.Partition} :
 
 /-- Intrinsic multiplicity description of $T_1(T_0(\triangle_{01}(n)))$: partitions of `n` with
 `k₁ < k_m < 2 k₁`. -/
-def secondImage01 (n : ℕ) : Finset n.Partition :=
+@[expose] def secondImage01 (n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun q ↦
     largestMult q < smallestMult q ∧ smallestMult q < 2 * largestMult q
 
@@ -407,7 +407,7 @@ theorem mem_secondImage01 {n : ℕ} {q : n.Partition} :
 
 /-- Intrinsic multiplicity description of $T_0(T_1(\triangle_{10}(n)))$: partitions of `n` with
 `3 ≤ m`, `k_m < k_{m-1}`, and `k_m < k₁`, or `m = 2` and `2 k₂ < k₁`. -/
-def secondImage10 (n : ℕ) : Finset n.Partition :=
+@[expose] def secondImage10 (n : ℕ) : Finset n.Partition :=
   ((distinctPartSizesGe n 3).filter fun q ↦
     if hq : 2 ≤ q.numDistinctParts then
       smallestMult q < penultimateMult q hq ∧ smallestMult q < largestMult q
@@ -442,7 +442,7 @@ theorem mem_secondImage10 {n : ℕ} {q : n.Partition} :
 
 /-- Intrinsic multiplicity description of $T_1(T_1(\triangle_{11}(n)))$: partitions of `n` with
 `2 k₁ < k_m`. -/
-def secondImage11 (n : ℕ) : Finset n.Partition :=
+@[expose] def secondImage11 (n : ℕ) : Finset n.Partition :=
   (distinctPartSizesGe n 2).filter fun q ↦ 2 * largestMult q < smallestMult q
 
 theorem secondImage11_def (n : ℕ) :
@@ -600,7 +600,7 @@ theorem triangle1Image_triangle1Image_triangle11 (n : ℕ) :
   rw [triangle1Image_triangle11, triangle1Image_firstImage11]
 
 /-- Two-step bijection $T_0 \circ T_0 : \triangle_{00}(n) \simeq \mathrm{secondImage00}(n)$. -/
-def triangle00EquivSecondImage00 (n : ℕ) : ↥(triangle00 n) ≃ ↥(secondImage00 n) :=
+@[expose] def triangle00EquivSecondImage00 (n : ℕ) : ↥(triangle00 n) ≃ ↥(secondImage00 n) :=
   (triangle00EquivFirstImage00 n).trans
     (equivOfSubsetTriangle0 (firstImage00_subset_triangle0 n) (secondImage00_subset_imageM0 n)
       fun _ hr0 ↦ mem_firstImage00_iff_triangleMap_mem_secondImage00 hr0)
@@ -614,7 +614,7 @@ theorem coe_triangle00EquivSecondImage00_apply (n : ℕ) (p : ↥(triangle00 n))
   rfl
 
 /-- Two-step bijection $T_1 \circ T_0 : \triangle_{01}(n) \simeq \mathrm{secondImage01}(n)$. -/
-def triangle01EquivSecondImage01 (n : ℕ) : ↥(triangle01 n) ≃ ↥(secondImage01 n) :=
+@[expose] def triangle01EquivSecondImage01 (n : ℕ) : ↥(triangle01 n) ≃ ↥(secondImage01 n) :=
   (triangle01EquivFirstImage01 n).trans
     (equivOfSubsetTriangle1 (firstImage01_subset_triangle1 n) (secondImage01_subset_imageM1 n)
       fun _ hr1 ↦ mem_firstImage01_iff_triangleMap_mem_secondImage01 hr1)
@@ -628,7 +628,7 @@ theorem coe_triangle01EquivSecondImage01_apply (n : ℕ) (p : ↥(triangle01 n))
   rfl
 
 /-- Two-step bijection $T_0 \circ T_1 : \triangle_{10}(n) \simeq \mathrm{secondImage10}(n)$. -/
-def triangle10EquivSecondImage10 (n : ℕ) : ↥(triangle10 n) ≃ ↥(secondImage10 n) :=
+@[expose] def triangle10EquivSecondImage10 (n : ℕ) : ↥(triangle10 n) ≃ ↥(secondImage10 n) :=
   (triangle10EquivFirstImage10 n).trans
     (equivOfSubsetTriangle0 (firstImage10_subset_triangle0 n) (secondImage10_subset_imageM0 n)
       fun _ hr0 ↦ mem_firstImage10_iff_triangleMap_mem_secondImage10 hr0)
@@ -642,7 +642,7 @@ theorem coe_triangle10EquivSecondImage10_apply (n : ℕ) (p : ↥(triangle10 n))
   rfl
 
 /-- Two-step bijection $T_1 \circ T_1 : \triangle_{11}(n) \simeq \mathrm{secondImage11}(n)$. -/
-def triangle11EquivSecondImage11 (n : ℕ) : ↥(triangle11 n) ≃ ↥(secondImage11 n) :=
+@[expose] def triangle11EquivSecondImage11 (n : ℕ) : ↥(triangle11 n) ≃ ↥(secondImage11 n) :=
   (triangle11EquivFirstImage11 n).trans
     (equivOfSubsetTriangle1 (firstImage11_subset_triangle1 n) (secondImage11_subset_imageM1 n)
       fun _ hr1 ↦ mem_firstImage11_iff_triangleMap_mem_secondImage11 hr1)

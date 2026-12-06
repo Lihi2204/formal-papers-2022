@@ -68,12 +68,12 @@ instantiating the Euclidean ($L_2$) DRCCP synthesis pipeline on `EuclideanSpace 
 ## Source correspondence
 
 - `tex/Experiment_formulation.tex`:
-  - `\label{ACC: dynamic}` (lines 11–38, 173): `Papers.arxiv_2210_01341.accDrag`,
+  - Eq. (28) (lines 11–38, 173): `Papers.arxiv_2210_01341.accDrag`,
     `Papers.arxiv_2210_01341.accDrift`, `Papers.arxiv_2210_01341.accInputMat`,
     `Papers.arxiv_2210_01341.accSystemMatrix`,
     `Papers.arxiv_2210_01341.accAdmissibleInputSet`,
     `Papers.arxiv_2210_01341.accBaselineControl`.
-  - Certificates & `\label{table: parameters}` (lines 39–49, 150–168):
+  - Certificates & Table I (lines 39–49, 150–168):
     `Papers.arxiv_2210_01341.accVelocityLyapunov`, `Papers.arxiv_2210_01341.accSpeedErrorCLF`,
     `Papers.arxiv_2210_01341.isControlLyapunovFunction_accSpeedError`,
     `Papers.arxiv_2210_01341.accCBF`,
@@ -83,7 +83,7 @@ instantiating the Euclidean ($L_2$) DRCCP synthesis pipeline on `EuclideanSpace 
     `Papers.arxiv_2210_01341.accAdmissibleInputSet_tablePrinted_eq_singleton`,
     `Papers.arxiv_2210_01341.accCBF_tablePrinted_pos_at_zero_headway`,
     `Papers.arxiv_2210_01341.accBaselineControl_mem_accAdmissibleInputSet`.
-  - `\label{ACC: dynamics with uncertainty}` & Case 1 (lines 55–88, 173–196):
+  - Eq. (29) & Case 1 (lines 55–88, 173–196):
     `Papers.arxiv_2210_01341.accPerturbationMat`,
     `Papers.arxiv_2210_01341.accSupportBoxL2`, `Papers.arxiv_2210_01341.accSamplesL2`,
     `Papers.arxiv_2210_01341.accSafeCruiseRegion`,
@@ -98,7 +98,7 @@ instantiating the Euclidean ($L_2$) DRCCP synthesis pipeline on `EuclideanSpace 
 - **Speed-tracking Lyapunov candidate vs. origin-centered CLF (`Experiment_formulation.tex`,
   line 42)**: $V(x) = (v - v_d)^2$ (`Papers.arxiv_2210_01341.accVelocityLyapunov`) vanishes along
   $\{x \in \mathbb{R}^3 \mid x_1 = v_d\}$ (e.g. at $(1, v_d, 0) \neq 0$), failing origin-centered
-  positive definiteness under `\label{eq:clf}`
+  positive definiteness under Definition 2.1, Eq. (2) (`tex/Background.tex:32–37`)
   (`Papers.arxiv_2210_01341.not_isPositiveDefiniteFn_accVelocityLyapunov`,
   `Papers.arxiv_2210_01341.not_isControlLyapunovFunction_accVelocityLyapunov`). On the 1D
   speed-error subsystem $e = v - v_d$, $V_{\mathrm{err}}(e) = e^2$
@@ -107,8 +107,8 @@ instantiating the Euclidean ($L_2$) DRCCP synthesis pipeline on `EuclideanSpace 
   (`Papers.arxiv_2210_01341.isControlLyapunovFunction_accSpeedError`), while on $\mathbb{R}^3$
   `Papers.arxiv_2210_01341.accVelocityLyapunov` enters the relaxed constraint directly via
   `Papers.arxiv_2210_01341.clcVal` and `Papers.arxiv_2210_01341.uncertainCLC`.
-- **Deceleration factor sign in `\label{table: parameters}` (`Experiment_formulation.tex`,
-  line 164)**: The parameter table prints $c_d = -0.3$
+- **Deceleration factor sign in Table I (`Experiment_formulation.tex`,
+  lines 149–168, line 164)**: The parameter table prints $c_d = -0.3$
   (`Papers.arxiv_2210_01341.accTablePrintedDecelFactor`), whereas $-c_d g \le u / m \le c_a g$
   (line 36) and $h(x) = z - \frac{1}{2}\frac{(v_0 - v)^2}{c_d g} - 1.8 v$ (line 48) use $c_d > 0$
   (`Papers.arxiv_2210_01341.accMaxDecelFactor = 3 / 10`). Substituting $c_d = -0.3$ collapses
@@ -121,7 +121,7 @@ instantiating the Euclidean ($L_2$) DRCCP synthesis pipeline on `EuclideanSpace 
   baseline controls (`Papers.arxiv_2210_01341.accBaselineControl_mem_accAdmissibleInputSet`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_01341
 
@@ -154,6 +154,7 @@ private lemma gradient_of_coord_sq_rem {d : ℕ} {f : EuclideanSpace ℝ (Fin d)
   nlinarith [norm_nonneg h]
 
 /-- Quadratic aerodynamic drag force $F_r(v) = f_0 + f_1 v + f_2 v^2$ at speed `v`. -/
+@[expose]
 def accDrag (f₀ f₁ f₂ v : ℝ) : ℝ := f₀ + f₁ * v + f₂ * v ^ 2
 theorem accDrag_def (f₀ f₁ f₂ v : ℝ) : accDrag f₀ f₁ f₂ v = f₀ + f₁ * v + f₂ * v ^ 2 := rfl
 @[simp, grind =] theorem accDrag_apply (f₀ f₁ f₂ v : ℝ) :
@@ -165,6 +166,7 @@ theorem contDiff_accDrag (f₀ f₁ f₂ : ℝ) {n : WithTop ℕ∞} : ContDiff 
     (contDiff_const.mul (contDiff_id.pow 2))
 
 /-- Nominal drift $f(x) = [x_1,\; -(1 / m) F_r(x_1),\; v_0 - x_1]^\top$ of the 3-state ACC model. -/
+@[expose]
 noncomputable def accDrift (m v₀ f₀ f₁ f₂ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![x 1, -(1 / m) * accDrag f₀ f₁ f₂ (x 1), v₀ - x 1]
@@ -194,6 +196,7 @@ theorem locallyLipschitz_accDrift (m v₀ f₀ f₁ f₂ : ℝ) :
   (contDiff_accDrift m v₀ f₀ f₁ f₂ (n := 1)).locallyLipschitz
 
 /-- Nominal input matrix $g(x) = [0,\; 1 / m,\; 0]^\top$ in `Matrix (Fin 3) (Fin 1) ℝ`. -/
+@[expose]
 noncomputable def accInputMat (m : ℝ) (_ : EuclideanSpace ℝ (Fin 3)) : Matrix (Fin 3) (Fin 1) ℝ :=
   Matrix.of fun i _ ↦ if i = 1 then 1 / m else 0
 theorem accInputMat_def (m : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
@@ -208,6 +211,7 @@ theorem locallyLipschitz_accInputMat (m : ℝ) : LocallyLipschitz (accInputMat m
   LocallyLipschitz.const _
 
 /-- Augmented $3 \times 2$ nominal system matrix $\tilde{F}(x) = [f(x) \; g(x)]$. -/
+@[expose]
 noncomputable def accSystemMatrix (m v₀ f₀ f₁ f₂ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     Matrix (Fin 3) (Fin 2) ℝ := systemMatrix (accDrift m v₀ f₀ f₁ f₂) (accInputMat m) x
 theorem accSystemMatrix_def (m v₀ f₀ f₁ f₂ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
@@ -228,6 +232,7 @@ theorem accSystemMatrix_mulVec_augmentedControl (m v₀ f₀ f₁ f₂ : ℝ)
   systemMatrix_mulVec_augmentedControl (accDrift m v₀ f₀ f₁ f₂) (accInputMat m) x u
 
 /-- Admissible augmented input set $\{\underline{u} \mid -c_d g \le u / m \le c_a g\}$. -/
+@[expose]
 def accAdmissibleInputSet (m grav c_d c_a : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {uBar | uBar ∈ augmentedInputSet 1 ∧ -c_d * grav ≤ uBar 1 / m ∧ uBar 1 / m ≤ c_a * grav}
 theorem accAdmissibleInputSet_def (m grav c_d c_a : ℝ) : accAdmissibleInputSet m grav c_d c_a =
@@ -298,6 +303,7 @@ theorem accAdmissibleInputSet_nonempty_iff {m grav : ℝ} (hm : 0 < m) (hgrav : 
     rw [hdiv]; exact mul_le_mul_of_nonneg_right hle hgrav.le
 
 /-- Baseline drag-canceling controller $\underline{k}(x) = [1,\; F_r(x_1)]^\top$. -/
+@[expose]
 noncomputable def accBaselineControl (f₀ f₁ f₂ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 2) := augmentedControl (WithLp.toLp 2 ![accDrag f₀ f₁ f₂ (x 1)])
 theorem accBaselineControl_def (f₀ f₁ f₂ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
@@ -329,6 +335,7 @@ private lemma accBaselineControl_dot_kroneckerNomVec {m : ℝ} (hm : m ≠ 0) (v
 /-! ## 2. Speed-Tracking Lyapunov Candidate and Safe-Distance Control Barrier Function -/
 
 /-- Speed-tracking Lyapunov candidate $V(x) = (x_1 - v_d)^2$ around desired speed `v_d`. -/
+@[expose]
 def accVelocityLyapunov (v_d : ℝ) (x : EuclideanSpace ℝ (Fin 3)) : ℝ := (x 1 - v_d) ^ 2
 theorem accVelocityLyapunov_def (v_d : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
     accVelocityLyapunov v_d x = (x 1 - v_d) ^ 2 := rfl
@@ -373,6 +380,7 @@ theorem not_isControlLyapunovFunction_accVelocityLyapunov
   fun h ↦ not_isPositiveDefiniteFn_accVelocityLyapunov v_d (isControlLyapunovFunction_iff.mp h).2.1
 
 /-- Reduced 1D speed-error drift $\dot{e} = -(1 / m) F_r(e + v_d)$ on `EuclideanSpace ℝ (Fin 1)`. -/
+@[expose]
 noncomputable def accSpeedErrorDrift (m v_d f₀ f₁ f₂ : ℝ) (e : EuclideanSpace ℝ (Fin 1)) :
     EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![-(1 / m) * accDrag f₀ f₁ f₂ (e 0 + v_d)]
 theorem accSpeedErrorDrift_def (m v_d f₀ f₁ f₂ : ℝ) (e : EuclideanSpace ℝ (Fin 1)) :
@@ -383,6 +391,7 @@ theorem accSpeedErrorDrift_def (m v_d f₀ f₁ f₂ : ℝ) (e : EuclideanSpace 
     accSpeedErrorDrift m v_d f₀ f₁ f₂ e 0 = -(1 / m) * accDrag f₀ f₁ f₂ (e 0 + v_d) := rfl
 
 /-- Reduced 1D speed-error input matrix $g_{\mathrm{err}}(e) = [1 / m]$. -/
+@[expose]
 noncomputable def accSpeedErrorInputMat (m : ℝ) (_ : EuclideanSpace ℝ (Fin 1)) :
     Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ 1 / m
 theorem accSpeedErrorInputMat_def (m : ℝ) (e : EuclideanSpace ℝ (Fin 1)) :
@@ -391,6 +400,7 @@ theorem accSpeedErrorInputMat_def (m : ℝ) (e : EuclideanSpace ℝ (Fin 1)) :
     (i j : Fin 1) : accSpeedErrorInputMat m e i j = 1 / m := rfl
 
 /-- Reduced 1D speed-error Lyapunov function $V_{\mathrm{err}}(e) = e_0^2$. -/
+@[expose]
 def accSpeedErrorCLF (e : EuclideanSpace ℝ (Fin 1)) : ℝ := (e 0) ^ 2
 theorem accSpeedErrorCLF_def (e : EuclideanSpace ℝ (Fin 1)) : accSpeedErrorCLF e = (e 0) ^ 2 := rfl
 @[simp, grind =] theorem accSpeedErrorCLF_apply (e : EuclideanSpace ℝ (Fin 1)) :
@@ -420,6 +430,7 @@ theorem isControlLyapunovFunction_accSpeedError {m : ℝ} (hm : 0 < m) (v_d f₀
   exact (he (by ext i; fin_cases i; dsimp; linarith)).elim
 
 /-- Safe-distance CBF $h(x) = x_2 - \frac{1}{2} \frac{(v_0 - x_1)^2}{c_d g} - \frac{9}{5} x_1$. -/
+@[expose]
 noncomputable def accCBF (grav v₀ c_d : ℝ) (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   x 2 - (1 / 2 : ℝ) * (v₀ - x 1) ^ 2 / (c_d * grav) - (9 / 5 : ℝ) * x 1
 theorem accCBF_def (grav v₀ c_d : ℝ) (x : EuclideanSpace ℝ (Fin 3)) : accCBF grav v₀ c_d x =
@@ -482,33 +493,43 @@ theorem isControlBarrierFunction_accCBF {m grav c_d : ℝ}
 /-! ## 3. Simulation Parameters and Deceleration Sign-Convention Analysis -/
 
 /-- Gravitational acceleration constant $g = 9.81$. -/
+@[expose]
 noncomputable def accGrav : ℝ := 981 / 100
 theorem accGrav_def : accGrav = 981 / 100 := rfl
 /-- Following vehicle mass $m = 1650$. -/
+@[expose]
 def accMass : ℝ := 1650
 theorem accMass_def : accMass = 1650 := rfl
 /-- Constant aerodynamic drag coefficient $f_0 = 0.1$. -/
+@[expose]
 noncomputable def accF0 : ℝ := 1 / 10
 theorem accF0_def : accF0 = 1 / 10 := rfl
 /-- Linear aerodynamic drag coefficient $f_1 = 5$. -/
+@[expose]
 def accF1 : ℝ := 5
 theorem accF1_def : accF1 = 5 := rfl
 /-- Quadratic aerodynamic drag coefficient $f_2 = 0.25$. -/
+@[expose]
 noncomputable def accF2 : ℝ := 1 / 4
 theorem accF2_def : accF2 = 1 / 4 := rfl
 /-- Desired cruising speed $v_d = 35$ of the following vehicle. -/
+@[expose]
 def accDesiredSpeed : ℝ := 35
 theorem accDesiredSpeed_def : accDesiredSpeed = 35 := rfl
 /-- Constant speed $v_0 = 20$ of the leading vehicle. -/
+@[expose]
 def accLeadSpeed : ℝ := 20
 theorem accLeadSpeed_def : accLeadSpeed = 20 := rfl
 /-- Maximum acceleration factor $c_a = 0.3$ (in multiples of $g$). -/
+@[expose]
 noncomputable def accMaxAccelFactor : ℝ := 3 / 10
 theorem accMaxAccelFactor_def : accMaxAccelFactor = 3 / 10 := rfl
 /-- Positive maximum deceleration factor $c_d = 0.3$ (in multiples of $g$). -/
+@[expose]
 noncomputable def accMaxDecelFactor : ℝ := 3 / 10
 theorem accMaxDecelFactor_def : accMaxDecelFactor = 3 / 10 := rfl
 /-- Literal negative deceleration value $-0.3$ printed in the simulation parameter summary. -/
+@[expose]
 noncomputable def accTablePrintedDecelFactor : ℝ := -(3 / 10)
 theorem accTablePrintedDecelFactor_def : accTablePrintedDecelFactor = -(3 / 10) := rfl
 
@@ -574,6 +595,7 @@ theorem accBaselineControl_mem_accAdmissibleInputSet {x : EuclideanSpace ℝ (Fi
 
 /-- Three-channel perturbation matrices $W_1(x), W_2(x), W_3(x)$ in `Matrix (Fin 3) (Fin 2) ℝ`
 for aerodynamic drag (`j = 0`), input force (`j = 1`), and headway (`j = 2`). -/
+@[expose]
 noncomputable def accPerturbationMat (m : ℝ) (j : Fin 3) (x : EuclideanSpace ℝ (Fin 3)) :
     Matrix (Fin 3) (Fin 2) ℝ :=
   Matrix.of fun r c ↦
@@ -605,6 +627,7 @@ private lemma kroneckerPertMat_eq_vecMul_apply {n m k : ℕ} (J : EuclideanSpace
   rw [kroneckerPertMat_apply, hmul, kronecker_gradRowMatrix_mulVec_vec]
 
 /-- Polyhedral facet matrix $C = [I_3,\; -I_3]^\top \in \mathbb{R}^{6 \times 3}$. -/
+@[expose]
 def accCubeMatrix : Matrix (Fin 6) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i.val = j.val then 1 else if i.val = j.val + 3 then -1 else 0
 theorem accCubeMatrix_def : accCubeMatrix =
@@ -613,6 +636,7 @@ theorem accCubeMatrix_def : accCubeMatrix =
     if i.val = j.val then 1 else if i.val = j.val + 3 then -1 else 0 := rfl
 
 /-- Compact Euclidean ($L_2$) hypercube support $\Xi = [-2, 2]^3$. -/
+@[expose]
 def accSupportBoxL2 : Set (EuclideanSpace ℝ (Fin 3)) :=
   {ζ | accCubeMatrix *ᵥ WithLp.ofLp ζ ≤ fun _ ↦ 2}
 theorem accSupportBoxL2_def :
@@ -664,6 +688,7 @@ theorem interior_accSupportBoxL2_nonempty : (interior accSupportBoxL2).Nonempty 
 
 /-- Non-constant 10-sample empirical uncertainty dataset in
 `Papers.arxiv_2210_01341.accSupportBoxL2`. -/
+@[expose]
 noncomputable def accSamplesL2 (i : Fin 10) : EuclideanSpace ℝ (Fin 3) :=
   if i.val % 2 = 0 then WithLp.toLp 2 ![-(1 : ℝ), 0, 1 / 2]
   else WithLp.toLp 2 ![-1 / 2, 1 / 2, -(1 / 2)]
@@ -685,6 +710,7 @@ theorem accSamplesL2_zero_ne_one : accSamplesL2 0 ≠ accSamplesL2 1 := fun h �
   norm_num [accSamplesL2_def] at h0
 
 /-- Safe cruising region $\{x \in \mathbb{R}^3 \mid x_1 \in [18, 22] \land 80 \le x_2\}$. -/
+@[expose]
 def accSafeCruiseRegion : Set (EuclideanSpace ℝ (Fin 3)) :=
   {x | x 1 ∈ Set.Icc (18 : ℝ) 22 ∧ 80 ≤ x 2}
 theorem accSafeCruiseRegion_def :
@@ -771,6 +797,7 @@ theorem accBaselineControl_perturbation_channels_ne_zero :
   · dsimp; rw [hc2, gradient_accCBF accLeadSpeed hcdg x₀]; norm_num [x₀]
 
 /-- Smooth positive CLF relaxation profile $\delta(x) = 5 V(x) + 200$. -/
+@[expose]
 def accRelaxationProfile (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   5 * accVelocityLyapunov accDesiredSpeed x + 200
 theorem accRelaxationProfile_def (x : EuclideanSpace ℝ (Fin 3)) : accRelaxationProfile x =

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiaki Takata, Ryoma Senda, Hiroyuki
    Seki, "Reduction of Register Pushdown Systems with Freshness Property to Pushdown Systems in
-   LTL Model Checking", arXiv:2203.11826, https://arxiv.org/abs/2203.11826, DOI:
+   LTL Model Checking", arXiv:2203.11826v1, https://arxiv.org/abs/2203.11826, DOI:
    https://doi.org/10.1587/transinf.2022EDL8030. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ public import Papers.arxiv_2203_11826.LTL
 # Pushdown Systems and Nondeterministic Finite Automata
 
 Formalization of Section 2.2 (*Pushdown systems and finite automata*, Definitions 1–3) and the
-PDS versions of Definitions 7–8 (Section 4) of Takata, Senda, and Seki (`arXiv:2203.11826`,
+PDS versions of Definitions 7–8 (Section 4) of Takata, Senda, and Seki (`arXiv:2203.11826v1`,
 `main.tex:429-502, 792-793`).
 
 ## Main definitions
@@ -119,6 +119,7 @@ abbrev Steps (M : PDS P Γ) : PDSConfig P Γ → PDSConfig P Γ → Prop :=
 /-- No PDS transition is enabled when the stack is empty (`main.tex:1438`). -/
 theorem not_step_nil (M : PDS P Γ) (p : P) (c : PDSConfig P Γ) :
     ¬ M.Step ⟨p, []⟩ c := by
+  cases c
   intro h
   cases h
 
@@ -179,7 +180,7 @@ def basePDS (A : NFA Q Γ) : PDS Q Γ where
 
 theorem mem_basePDS_rules_iff (A : NFA Q Γ) (r : PDSRule Q Γ) :
     r ∈ A.basePDS.rules ↔ r.cmd = .pop ∧ ⟨r.src, r.top, r.dst⟩ ∈ A.rules :=
-  Iff.rfl
+  by rfl
 
 /-- One-step transition relation `⊢_A` of an NFA, identical to its base PDS
 (`main.tex:483-485`). -/
@@ -196,7 +197,7 @@ def Accepting (A : NFA Q Γ) (c : PDSConfig Q Γ) : Prop :=
 
 theorem accepting_iff (A : NFA Q Γ) (c : PDSConfig Q Γ) :
     A.Accepting c ↔ c.stack = [] ∧ c.state ∈ A.accept :=
-  Iff.rfl
+  by rfl
 
 /-- Direct characterization of a single NFA step `⊢_A`. -/
 theorem step_iff (A : NFA Q Γ) (c₁ c₂ : PDSConfig Q Γ) :
@@ -239,9 +240,23 @@ def IsRegular {P Γ : Type*} (C : Set (PDSConfig P Γ)) : Prop :=
     A.init = Set.range Sum.inl ∧
     ∀ p w, (⟨p, w⟩ : PDSConfig P Γ) ∈ C ↔ (⟨Sum.inl p, w⟩ : PDSConfig (P ⊕ QExt) Γ) ∈ A.language
 
+/-- Characterization of `PDS.IsRegular`. -/
+theorem isRegular_iff {P Γ : Type*} (C : Set (PDSConfig P Γ)) :
+    IsRegular C ↔
+      ∃ (QExt : Type) (_ : Finite QExt) (A : NFA (P ⊕ QExt) Γ),
+        A.init = Set.range Sum.inl ∧
+        ∀ p w, (⟨p, w⟩ : PDSConfig P Γ) ∈ C ↔
+          (⟨Sum.inl p, w⟩ : PDSConfig (P ⊕ QExt) Γ) ∈ A.language :=
+  by rfl
+
 /-- Regularity of a valuation `Λ : ID_P → 2^At` for a PDS (`main.tex:777-781, 792-793`). -/
 def IsRegularValuation {P Γ At : Type*} (Λ : PDSConfig P Γ → Set At) : Prop :=
   ∀ a : At, PDS.IsRegular { c : PDSConfig P Γ | a ∈ Λ c }
+
+/-- Characterization of `PDS.IsRegularValuation`. -/
+theorem isRegularValuation_iff {P Γ At : Type*} (Λ : PDSConfig P Γ → Set At) :
+    IsRegularValuation Λ ↔ ∀ a : At, PDS.IsRegular { c : PDSConfig P Γ | a ∈ Λ c } :=
+  by rfl
 
 end PDS
 

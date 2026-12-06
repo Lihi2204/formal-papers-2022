@@ -16,6 +16,7 @@ public import Mathlib.Probability.Independence.Basic
 public import Papers.arxiv_2202_01283.SobolevBridge
 
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.MeasureTheory.Integral.Pi
 import Papers.arxiv_2202_01283.ErrorAnalysis
 import Papers.arxiv_2202_01283.SobolevApprox
 
@@ -34,17 +35,21 @@ rate `O(n ^ (-2s / (2s + d)))`.
   `c_lo * n ^ (1 / (2s + d)) ≤ N n ≤ c_hi * n ^ (1 / (2s + d))`.
 * `truncJacobiEstimator_sobolev_minimax_rate_ceil`: concrete specialization with
   `N n = ⌈n ^ (1 / (2s + d))⌉₊`.
+* `not_corollary1_one_sided_schedule`: witness showing that a one-sided schedule
+  `1 ≤ N n ≤ c_hi * n ^ (1 / (2s + d))` (`N = O(n ^ (1 / (2s + d)))` from the paper's proof)
+  does not yield the `O(n ^ (-2s / (2s + d)))` risk rate without a matching lower bound
+  `c_lo * n ^ (1 / (2s + d)) ≤ N n`.
 
 ## Source correspondence
 (`Multivariate_Regression_Final_02-02-2022.tex`)
 
 * Section 3, Corollary 1: `truncJacobiEstimator_sobolev_minimax_rate`,
-  `truncJacobiEstimator_sobolev_minimax_rate_ceil`.
+  `truncJacobiEstimator_sobolev_minimax_rate_ceil`, `not_corollary1_one_sided_schedule`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2202_01283/README.md` (`## Formalization Notes`) for Theorem 3–4 adjustments
-used as inputs to Corollary 1.
+See `Papers/arxiv_2202_01283/README.md` (`## Formalization Notes`) for Theorem 3–4 and Corollary 1
+adjustments.
 -/
 
 public section
@@ -107,7 +112,7 @@ theorem truncJacobiEstimator_sobolev_minimax_rate (d : ℕ) {α s M_f σ c_lo c_
   let α_exp : ℝ := 1 / (2 * s + (d : ℝ))
   have hα_exp_pos : 0 < α_exp := div_pos zero_lt_one h2sd_pos
   obtain ⟨C_sob, hC_sob_pos, hsob⟩ := sobolev_jacobiProj_L2_error d hα
-  let A_sob : ℝ := C_sob * Real.exp s * Real.sqrt ((d : ℝ) / (2 * s)) * ‖u‖
+  let A_sob : ℝ := C_sob * Real.sqrt ((d : ℝ) / (2 * s)) * ‖u‖
   have hA_sob_nn : 0 ≤ A_sob := by dsimp [A_sob]; positivity
   let B_log : ℝ := (s + (d : ℝ) + 1 / 2) / Real.log 2
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
@@ -405,5 +410,443 @@ theorem truncJacobiEstimator_sobolev_minimax_rate_ceil (d : ℕ) {α s M_f σ : 
     exact (Nat.ceil_lt_add_one (by positivity)).le.trans (by linarith)
   exact truncJacobiEstimator_sobolev_minimax_rate d hα hs hs_cond zero_lt_one (by norm_num) hN u
     hf_bdd
+
+private lemma poly_eval_eq_of_natDegree_le_one {p : Polynomial ℝ} (hp : p.natDegree ≤ 1) (t : ℝ) :
+    p.eval t = p.coeff 0 + p.coeff 1 * t := by
+  conv_lhs => rw [p.as_sum_range_C_mul_X_pow]
+  have hsum : ∑ i ∈ Finset.range (p.natDegree + 1), p.coeff i * t ^ i =
+      ∑ i ∈ Finset.range 2, p.coeff i * t ^ i := by
+    refine Finset.sum_subset (Finset.range_mono (by omega)) fun i _ hi ↦ ?_
+    rw [Finset.mem_range, not_lt] at hi
+    rw [Polynomial.coeff_eq_zero_of_natDegree_lt hi, zero_mul]
+  rw [← Polynomial.coe_evalRingHom t, map_sum]
+  simp only [Polynomial.coe_evalRingHom, eval_mul, eval_C, eval_pow, eval_X]
+  rw [hsum, Finset.sum_range_succ, Finset.sum_range_one]
+  ring
+
+private lemma cos_sub_clamp_linear_sq_ge (a b : ℝ) :
+    ∃ u₁ u₂ : ℝ, 0 ≤ u₁ ∧ u₂ ≤ 1 ∧ u₂ - u₁ = 1 / 8 ∧ ∀ t ∈ Set.Ioo u₁ u₂,
+      (1 / 4 : ℝ) ≤ (Real.cos (2 * Real.pi * t) - max (-1) (min 1 (a + b * t))) ^ 2 := by
+  let L : ℝ → ℝ := fun t ↦ a + b * t
+  have hL_eq : ∀ t : ℝ, L t = L (1 / 2) + b * (t - 1 / 2) := fun t ↦ by dsimp [L]; ring
+  have hsqrt2 : (1 : ℝ) ≤ Real.sqrt 2 := by
+    nlinarith [Real.sqrt_nonneg 2, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  have hcos_lb : (1 / 2 : ℝ) ≤ Real.cos (Real.pi / 4) := by
+    rw [Real.cos_pi_div_four]; linarith
+  by_cases hL0 : 0 ≤ L (1 / 2)
+  · by_cases hb0 : 0 ≤ b
+    · refine ⟨1 / 2, 5 / 8, by norm_num, by norm_num, by norm_num, fun t ht ↦ ?_⟩
+      have hLt : 0 ≤ L t := by rw [hL_eq t]; nlinarith [ht.1]
+      have hcl : 0 ≤ max (-1) (min 1 (L t)) := le_max_of_le_right (le_min zero_le_one hLt)
+      have hθ0 : 0 ≤ 2 * Real.pi * t - Real.pi := by nlinarith [ht.1, Real.pi_pos]
+      have hθ1 : 2 * Real.pi * t - Real.pi ≤ Real.pi / 4 := by nlinarith [ht.2, Real.pi_pos]
+      have hcos_le : Real.cos (Real.pi / 4) ≤ Real.cos (2 * Real.pi * t - Real.pi) :=
+        Real.cos_le_cos_of_nonneg_of_le_pi hθ0 (by linarith [Real.pi_pos]) hθ1
+      have hcos_eq : Real.cos (2 * Real.pi * t) = -Real.cos (2 * Real.pi * t - Real.pi) := by
+        conv_lhs =>
+          rw [show 2 * Real.pi * t = (2 * Real.pi * t - Real.pi) + Real.pi by ring,
+            Real.cos_add_pi]
+      have hdiff : Real.cos (2 * Real.pi * t) - max (-1) (min 1 (L t)) ≤ -1 / 2 := by linarith
+      nlinarith
+    · refine ⟨3 / 8, 1 / 2, by norm_num, by norm_num, by norm_num, fun t ht ↦ ?_⟩
+      have hLt : 0 ≤ L t := by rw [hL_eq t]; nlinarith [ht.2]
+      have hcl : 0 ≤ max (-1) (min 1 (L t)) := le_max_of_le_right (le_min zero_le_one hLt)
+      have hθ0 : 0 ≤ Real.pi - 2 * Real.pi * t := by nlinarith [ht.2, Real.pi_pos]
+      have hθ1 : Real.pi - 2 * Real.pi * t ≤ Real.pi / 4 := by nlinarith [ht.1, Real.pi_pos]
+      have hcos_le : Real.cos (Real.pi / 4) ≤ Real.cos (Real.pi - 2 * Real.pi * t) :=
+        Real.cos_le_cos_of_nonneg_of_le_pi hθ0 (by linarith [Real.pi_pos]) hθ1
+      have hcos_eq : Real.cos (2 * Real.pi * t) = -Real.cos (Real.pi - 2 * Real.pi * t) := by
+        conv_lhs =>
+          rw [show 2 * Real.pi * t = Real.pi - (Real.pi - 2 * Real.pi * t) by ring,
+            Real.cos_pi_sub]
+      have hdiff : Real.cos (2 * Real.pi * t) - max (-1) (min 1 (L t)) ≤ -1 / 2 := by linarith
+      nlinarith
+  · by_cases hb0 : 0 ≤ b
+    · refine ⟨0, 1 / 8, by norm_num, by norm_num, by norm_num, fun t ht ↦ ?_⟩
+      have hLt : L t ≤ 0 := by rw [hL_eq t]; nlinarith [ht.2]
+      have hcl : max (-1) (min 1 (L t)) ≤ 0 := max_le (by norm_num) (min_le_of_right_le hLt)
+      have hθ0 : 0 ≤ 2 * Real.pi * t := by nlinarith [ht.1, Real.pi_pos]
+      have hθ1 : 2 * Real.pi * t ≤ Real.pi / 4 := by nlinarith [ht.2, Real.pi_pos]
+      have hcos_le : Real.cos (Real.pi / 4) ≤ Real.cos (2 * Real.pi * t) :=
+        Real.cos_le_cos_of_nonneg_of_le_pi hθ0 (by linarith [Real.pi_pos]) hθ1
+      have hdiff : 1 / 2 ≤ Real.cos (2 * Real.pi * t) - max (-1) (min 1 (L t)) := by linarith
+      nlinarith
+    · refine ⟨7 / 8, 1, by norm_num, by norm_num, by norm_num, fun t ht ↦ ?_⟩
+      have hLt : L t ≤ 0 := by rw [hL_eq t]; nlinarith [ht.1]
+      have hcl : max (-1) (min 1 (L t)) ≤ 0 := max_le (by norm_num) (min_le_of_right_le hLt)
+      have hθ0 : 0 ≤ 2 * Real.pi - 2 * Real.pi * t := by nlinarith [ht.2, Real.pi_pos]
+      have hθ1 : 2 * Real.pi - 2 * Real.pi * t ≤ Real.pi / 4 := by nlinarith [ht.1, Real.pi_pos]
+      have hcos_le : Real.cos (Real.pi / 4) ≤ Real.cos (2 * Real.pi - 2 * Real.pi * t) :=
+        Real.cos_le_cos_of_nonneg_of_le_pi hθ0 (by linarith [Real.pi_pos]) hθ1
+      have hcos_eq : Real.cos (2 * Real.pi * t) = Real.cos (2 * Real.pi - 2 * Real.pi * t) := by
+        conv_lhs =>
+          rw [show 2 * Real.pi * t = 2 * Real.pi - (2 * Real.pi - 2 * Real.pi * t) by ring,
+            Real.cos_two_pi_sub]
+      have hdiff : 1 / 2 ≤ Real.cos (2 * Real.pi * t) - max (-1) (min 1 (L t)) := by linarith
+      nlinarith
+
+private lemma two_le_omegaWeight_neg_half {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1) :
+    (2 : ℝ) ≤ omegaWeight (-1 / 2) t := by
+  have ht0 : 0 < t := ht.1
+  have ht1 : 0 < 1 - t := sub_pos.mpr ht.2
+  have hprod_pos : 0 < t * (1 - t) := mul_pos ht0 ht1
+  have hprod_le : t * (1 - t) ≤ 1 / 4 := by nlinarith [sq_nonneg (t - 1 / 2)]
+  have hsqrt_pos : 0 < Real.sqrt (t * (1 - t)) := Real.sqrt_pos.mpr hprod_pos
+  have hsqrt_le : Real.sqrt (t * (1 - t)) ≤ 1 / 2 :=
+    (Real.sqrt_le_sqrt hprod_le).trans_eq (by
+      rw [show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)])
+  rw [omegaWeight_def, show (-1 / 2 : ℝ) = -(1 / 2) by norm_num, Real.rpow_neg ht0.le,
+    Real.rpow_neg ht1.le, ← mul_inv, ← Real.mul_rpow ht0.le ht1.le, ← Real.sqrt_eq_rpow,
+    inv_eq_one_div, le_div_iff₀ hsqrt_pos]
+  linarith
+
+/-- **Corollary 1 one-sided schedule necessity witness**: choosing only an upper-bounded
+truncation degree `1 ≤ N n ≤ c_hi * n ^ (1 / (2s + d))` (`N = O(n ^ (1 / (2s + d)))`, as
+written in the paper's proof of Corollary 1) does not yield the `O(n ^ (-2s / (2s + d)))`
+convergence rate without a matching lower bound `c_lo * n ^ (1 / (2s + d)) ≤ N n`. Concretely,
+at `d = 1, α = -1 / 2, s = 1, M_f = 1, σ = 0, c_hi = 1, N n = 1` and `u₀(x) = cos(2π x₀)`,
+the expected `L²(ω_α)` risk stays at least `1 / 16` for all `n ≥ 1`. -/
+theorem not_corollary1_one_sided_schedule :
+    let d : ℕ := 1; let α : ℝ := -1 / 2; let s : ℝ := 1;
+    let M_f : ℝ := 1; let σ : ℝ := 0; let c_hi : ℝ := 1; let N : ℕ → ℕ := fun _ ↦ 1;
+    let u₀ : PeriodicBox.PeriodicBoxSobolev (unitLen d) (s + (d : ℝ) / 2) :=
+      PeriodicBox.single (unitLen d) (s + (d : ℝ) / 2) (fun _ ↦ 1) (1 / 2 : ℂ) +
+      PeriodicBox.single (unitLen d) (s + (d : ℝ) / 2) (fun _ ↦ -1) (1 / 2 : ℂ);
+    (-1 / 2 ≤ α) ∧ 0 < s ∧ (d : ℝ) * (α + 1 / 2) < s ∧ 0 < c_hi ∧
+      (∀ n ≥ 1, 1 ≤ N n ∧ (N n : ℝ) ≤ c_hi * (n : ℝ) ^ (1 / (2 * s + (d : ℝ)))) ∧
+      PeriodicBox.conj u₀ = u₀ ∧ (∀ x ∈ unitCube d, |realBoxEval u₀ x| ≤ M_f) ∧
+      ∀ C : ℝ, ∀ n₀ : ℕ, ∃ n ≥ max 1 n₀,
+        ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω)
+          (X : Fin n → Ω → Fin d → ℝ) (ε : Fin n → Ω → ℝ),
+          IsProbabilityMeasure μ ∧
+          iIndepFun X μ ∧ (∀ i : Fin n, HasLaw (X i) (betaProdMeasure d α) μ) ∧
+          iIndepFun ε μ ∧ IndepFun (fun ω i ↦ X i ω) (fun ω i ↦ ε i ω) μ ∧
+          (∀ i : Fin n, MemLp (ε i) 2 μ) ∧
+          (∀ i : Fin n, ∫ ω, ε i ω ∂μ = 0) ∧
+          (∀ i : Fin n, ∫ ω, (ε i ω) ^ 2 ∂μ = σ ^ 2) ∧
+          (let Y : Fin n → Ω → ℝ := fun i ω ↦ realBoxEval u₀ (X i ω) + ε i ω;
+            C * (n : ℝ) ^ (-(2 * s) / (2 * s + (d : ℝ))) <
+              ∫ ω, jacobiWeightedNormSq d α (fun x ↦
+                realBoxEval u₀ x - truncJacobiEstimator α (N n) M_f (X · ω) (Y · ω) x) ∂μ) := by
+  intro d α s M_f σ c_hi N u₀
+  have hα_gt : (-1 : ℝ) < α := by norm_num [α]
+  have hr : (d : ℝ) / 2 < s + (d : ℝ) / 2 := by norm_num [d, s]
+  have hconj : PeriodicBox.conj u₀ = u₀ := by
+    ext k
+    simp only [u₀, PeriodicBox.conj_coeff, PeriodicBox.add_coeff, PeriodicBox.single_coeff]
+    have he1 : (-k = fun _ : Fin d ↦ (1 : ℤ)) ↔ (k = fun _ : Fin d ↦ (-1 : ℤ)) := by
+      simp [funext_iff, neg_eq_iff_eq_neg]
+    have he2 : (-k = fun _ : Fin d ↦ (-1 : ℤ)) ↔ (k = fun _ : Fin d ↦ (1 : ℤ)) := by
+      simp [funext_iff, neg_eq_iff_eq_neg]
+    have hc_ite : ∀ (P : Prop) [Decidable P],
+        (starRingEnd ℂ) (if P then (1 / 2 : ℂ) else 0) = if P then (1 / 2 : ℂ) else 0 :=
+      fun P _ ↦ by split_ifs <;> simp [Complex.ext_iff]
+    rw [map_add, hc_ite _, hc_ite _]
+    simp only [he1, he2]
+    ring
+  have heval0 : ∀ x : Fin 1 → ℝ, realBoxEval u₀ x = Real.cos (2 * Real.pi * x 0) := fun x ↦ by
+    have htu : toUnitBox u₀ =
+        PeriodicBox.single (fun j ↦ unitLen d j - zeroVec d j) (s + (d : ℝ) / 2)
+          (fun _ ↦ 1) (1 / 2 : ℂ) +
+        PeriodicBox.single (fun j ↦ unitLen d j - zeroVec d j) (s + (d : ℝ) / 2)
+          (fun _ ↦ -1) (1 / 2 : ℂ) := by
+      ext k; simp [u₀, toUnitBox_coeff, PeriodicBox.add_coeff, PeriodicBox.single_coeff]
+    rw [realBoxEval_def, htu, PeriodicBox.eval_add (zeroVec d) (unitLen d) hr,
+      PeriodicBox.eval_single, PeriodicBox.eval_single, boxChar_eq_prod_1d, boxChar_eq_prod_1d,
+      Fin.prod_univ_one, Fin.prod_univ_one, Complex.add_re, Complex.mul_re, Complex.mul_re]
+    have h12 : (1 / 2 : ℂ).re = 1 / 2 ∧ (1 / 2 : ℂ).im = 0 := by norm_num
+    rw [h12.1, h12.2, zero_mul, sub_zero, zero_mul, sub_zero,
+      show 2 * Real.pi * Complex.I * ((1 : ℤ) : ℂ) * (x 0 : ℂ) =
+        ((2 * Real.pi * x 0 : ℝ) : ℂ) * Complex.I by push_cast; ring,
+      show 2 * Real.pi * Complex.I * ((-1 : ℤ) : ℂ) * (x 0 : ℂ) =
+        ((-(2 * Real.pi * x 0) : ℝ) : ℂ) * Complex.I by push_cast; ring,
+      Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_re, Real.cos_neg]
+    ring
+  have hN_sched : ∀ n ≥ 1, 1 ≤ N n ∧ (N n : ℝ) ≤ c_hi * (n : ℝ) ^ (1 / (2 * s + (d : ℝ))) :=
+    fun n hn ↦ ⟨le_rfl, by
+      have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+      have hpow : (1 : ℝ) ≤ (n : ℝ) ^ (1 / (2 * s + (d : ℝ))) :=
+        Real.one_le_rpow hn1 (by norm_num [s, d])
+      dsimp [N, c_hi]
+      linarith⟩
+  have hu_bdd : ∀ x ∈ unitCube d, |realBoxEval u₀ x| ≤ M_f := fun x _ ↦ by
+    rw [heval0 x]; exact Real.abs_cos_le_one _
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, hN_sched, hconj, hu_bdd,
+    fun C n₀ ↦ ?_⟩
+  let C_pos : ℝ := max C 0
+  let n : ℕ := max 1 (max n₀ (Nat.ceil ((16 * C_pos + 1) ^ 2)))
+  have hn1 : 1 ≤ n := le_max_left _ _
+  have hn_max : max 1 n₀ ≤ n := max_le hn1 ((le_max_left _ _).trans (le_max_right _ _))
+  have hn_ceil : (16 * C_pos + 1) ^ 2 ≤ (n : ℝ) :=
+    Nat.ceil_le.mp ((le_max_right _ _).trans (le_max_right _ _))
+  have hn_ge1 : (1 : ℝ) ≤ n := by exact_mod_cast hn1
+  have hn_pos : (0 : ℝ) < n := by linarith
+  let Ω : Type := Fin n → Fin 1 → ℝ
+  have hprob_beta : IsProbabilityMeasure (betaProdMeasure 1 (-1 / 2)) :=
+    isProbabilityMeasure_betaProdMeasure 1 (by norm_num)
+  let μ : Measure Ω := Measure.pi fun _ : Fin n ↦ betaProdMeasure 1 (-1 / 2)
+  have hprob_μ : IsProbabilityMeasure μ := by dsimp [μ]; infer_instance
+  let X : Fin n → Ω → Fin 1 → ℝ := fun i ω ↦ ω i
+  let ε : Fin n → Ω → ℝ := fun _ _ ↦ 0
+  have hX_ind : iIndepFun X μ := ProbabilityTheory.iIndepFun_pi fun _ ↦ aemeasurable_id
+  have hX_law : ∀ i : Fin n, HasLaw (X i) (betaProdMeasure 1 (-1 / 2)) μ := fun i ↦
+    (MeasureTheory.measurePreserving_eval (fun _ : Fin n ↦ betaProdMeasure 1 (-1 / 2)) i).hasLaw
+  have hε_ind : iIndepFun ε μ := by
+    rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
+    intro S E _
+    by_cases h0 : ∀ i ∈ S, (0 : ℝ) ∈ E i
+    · have hinter : (⋂ i ∈ S, (ε i) ⁻¹' E i) = Set.univ := by
+        ext ω; simp only [Set.mem_iInter, Set.mem_preimage, Set.mem_univ, iff_true, ε]
+        exact h0
+      have hprod : ∏ i ∈ S, μ ((ε i) ⁻¹' E i) = 1 :=
+        Finset.prod_eq_one fun i hi ↦ by
+          rw [show (ε i) ⁻¹' E i = Set.univ by ext ω; simp [ε, h0 i hi], measure_univ]
+      rw [hinter, measure_univ, hprod]
+    · push Not at h0
+      obtain ⟨i₀, hi₀, hnot⟩ := h0
+      have hinter : (⋂ i ∈ S, (ε i) ⁻¹' E i) = ∅ := by
+        ext ω; simp only [Set.mem_iInter, Set.mem_preimage, Set.mem_empty_iff_false, iff_false,
+          not_forall, ε]
+        exact ⟨i₀, hi₀, hnot⟩
+      have hprod : ∏ i ∈ S, μ ((ε i) ⁻¹' E i) = 0 :=
+        Finset.prod_eq_zero hi₀ (by
+          rw [show (ε i₀) ⁻¹' E i₀ = ∅ by ext ω; simp [ε, hnot], measure_empty])
+      rw [hinter, measure_empty, hprod]
+  have hXε_ind : IndepFun (fun ω i ↦ X i ω) (fun ω i ↦ ε i ω) μ :=
+    ProbabilityTheory.indepFun_const_right (fun ω i ↦ X i ω) (0 : Fin n → ℝ)
+  have hε_memLp : ∀ i : Fin n, MemLp (ε i) 2 μ := fun _ ↦ MemLp.zero
+  have hε_mean : ∀ i : Fin n, ∫ ω, ε i ω ∂μ = 0 := fun _ ↦ integral_zero _ _
+  have hε_var : ∀ i : Fin n, ∫ ω, (ε i ω) ^ 2 ∂μ = σ ^ 2 := fun _ ↦ by simp [ε, σ]
+  let Y : Fin n → Ω → ℝ := fun i ω ↦ realBoxEval u₀ (X i ω) + ε i ω
+  have hpt_ge : ∀ ω : Ω, (1 / 16 : ℝ) ≤ jacobiWeightedNormSq d α
+      (fun x ↦ realBoxEval u₀ x - truncJacobiEstimator α (N n) M_f (X · ω) (Y · ω) x) := by
+    intro ω
+    let p : Polynomial ℝ := ∑ m : Fin 1 → Fin 2,
+      Polynomial.C (jacobiOlsCoeffs α 1 (X · ω) (Y · ω) m /
+        Real.sqrt (shiftedJacobiNormSq (α + 1) (α + 1) (m 0).val)) *
+      shiftedJacobiPoly ℝ (α + 1) (α + 1) (m 0).val
+    have hp_deg : p.natDegree ≤ 1 := by
+      refine (Polynomial.natDegree_sum_le _ _).trans (Finset.sup_le fun m _ ↦ ?_)
+      refine (Polynomial.natDegree_C_mul_le _ _).trans ?_
+      rw [shiftedJacobiPoly_def]
+      refine (Polynomial.natDegree_comp_le).trans ?_
+      have h1 := Polynomial.natDegree_jacobiPoly_le ℝ (α + 1 - 1) (α + 1 - 1) (m 0).val
+      have h2 : (Polynomial.C (2 : ℝ) * Polynomial.X - Polynomial.C (1 : ℝ)).natDegree ≤ 1 :=
+        (Polynomial.natDegree_sub_le _ _).trans (max_le ((Polynomial.natDegree_C_mul_le _ _).trans
+          Polynomial.natDegree_X_le) (by simp))
+      have hm1 : (m 0).val ≤ 1 := by omega
+      calc (jacobiPoly ℝ (α + 1 - 1) (α + 1 - 1) (m 0).val).natDegree *
+              (Polynomial.C (2 : ℝ) * Polynomial.X - Polynomial.C (1 : ℝ)).natDegree
+          ≤ (m 0).val * 1 := Nat.mul_le_mul h1 h2
+        _ ≤ 1 := by omega
+    have hp_eq : ∀ t : ℝ, jacobiOlsEstimator α 1 (X · ω) (Y · ω) (fun _ ↦ t) = p.eval t :=
+      fun t ↦ by
+        rw [jacobiOlsEstimator_def]
+        dsimp only [d, α, p]
+        rw [← Polynomial.coe_evalRingHom t, map_sum]
+        simp only [Polynomial.coe_evalRingHom, eval_mul, eval_C, tensorJacobiBasis_def,
+          Fin.prod_univ_one, normShiftedJacobi_def]
+        refine Finset.sum_congr rfl fun m _ ↦ ?_
+        ring
+    have hL_eq : ∀ t : ℝ, jacobiOlsEstimator α 1 (X · ω) (Y · ω) (fun _ ↦ t) =
+        p.coeff 0 + p.coeff 1 * t := fun t ↦ by
+      rw [hp_eq t, poly_eval_eq_of_natDegree_le_one hp_deg t]
+    obtain ⟨u₁, u₂, hu₁, hu₂, hlen, hcos_sq⟩ :=
+      cos_sub_clamp_linear_sq_ge (p.coeff 0) (p.coeff 1)
+    let diff1d : ℝ → ℝ :=
+      fun t ↦ Real.cos (2 * Real.pi * t) - max (-1) (min 1 (p.coeff 0 + p.coeff 1 * t))
+    let g1d : ℝ → ℝ := fun t ↦ diff1d t ^ 2 * omegaWeight (-1 / 2) t
+    have hdiff_cont : Continuous diff1d :=
+      (Real.continuous_cos.comp (continuous_const.mul continuous_id)).sub
+        (continuous_const.max (continuous_const.min
+          (continuous_const.add (continuous_const.mul continuous_id))))
+    have hint_Icc : IntegrableOn g1d (Set.Icc (0 : ℝ) 1) volume :=
+      integrable_continuousOn_mul_omegaWeight (by norm_num) (hdiff_cont.pow 2).continuousOn
+    let S : Set ℝ := Set.Ioo u₁ u₂
+    have hS_sub : S ⊆ Set.Icc (0 : ℝ) 1 := fun t ht ↦
+      ⟨hu₁.trans ht.1.le, ht.2.le.trans hu₂⟩
+    have hS_Ioo01 : S ⊆ Set.Ioo (0 : ℝ) 1 := fun t ht ↦
+      ⟨hu₁.trans_lt ht.1, ht.2.trans_le hu₂⟩
+    have hS_lb : ∀ t ∈ S, (1 / 2 : ℝ) ≤ g1d t := fun t ht ↦ by
+      have h1 : (1 / 4 : ℝ) ≤ diff1d t ^ 2 := hcos_sq t ht
+      have h2 : (2 : ℝ) ≤ omegaWeight (-1 / 2) t := two_le_omegaWeight_neg_half (hS_Ioo01 ht)
+      dsimp [g1d]
+      nlinarith
+    have hint_S : IntegrableOn g1d S volume := hint_Icc.mono_set hS_sub
+    have hconst_int : IntegrableOn (fun _ : ℝ ↦ (1 / 2 : ℝ)) S volume :=
+      integrableOn_const (hs := by simp [S, Real.volume_Ioo])
+    have hS_mono : ∫ _ in S, (1 / 2 : ℝ) ≤ ∫ t in S, g1d t :=
+      setIntegral_mono_on hconst_int hint_S measurableSet_Ioo hS_lb
+    have hS_val : ∫ _ in S, (1 / 2 : ℝ) = (1 / 16 : ℝ) := by
+      rw [setIntegral_const, smul_eq_mul, Measure.real, Real.volume_Ioo, hlen,
+        ENNReal.toReal_ofReal (by linarith)]
+      norm_num
+    have hnn_Icc : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 ≤ g1d t := fun t ht ↦
+      mul_nonneg (sq_nonneg _) (omegaWeight_nonneg ht.1 ht.2)
+    have hmono_set : ∫ t in S, g1d t ≤ ∫ t in Set.Icc (0 : ℝ) 1, g1d t :=
+      setIntegral_mono_set hint_Icc
+        ((ae_restrict_mem measurableSet_Icc).mono fun t ht ↦ hnn_Icc t ht)
+        (Filter.Eventually.of_forall fun _ h ↦ hS_sub h)
+    have hnormSq_eq : jacobiWeightedNormSq d α
+        (fun x ↦ realBoxEval u₀ x - truncJacobiEstimator α (N n) M_f (X · ω) (Y · ω) x) =
+        ∫ t in Set.Icc (0 : ℝ) 1, g1d t := by
+      dsimp only [d, α, N, M_f]
+      rw [jacobiWeightedNormSq_def, unitCube_def, MeasureTheory.volume_pi,
+        MeasureTheory.Measure.restrict_pi_pi]
+      have hprod : (fun x : Fin 1 → ℝ ↦
+            (realBoxEval u₀ x - truncJacobiEstimator (-1 / 2) 1 1 (X · ω) (Y · ω) x) ^ 2 *
+              tensorWeight 1 (-1 / 2) x) =
+          fun x : Fin 1 → ℝ ↦ ∏ j : Fin 1, g1d (x j) := funext fun x ↦ by
+        have hx_eq : x = fun _ ↦ x 0 := funext fun j ↦ by rw [Fin.eq_zero j]
+        rw [Fin.prod_univ_one]
+        conv_lhs => rw [hx_eq]
+        rw [tensorWeight_def, Fin.prod_univ_one, heval0,
+          truncJacobiEstimator_eq_clamp (-1 / 2) 1 zero_le_one, hL_eq (x 0)]
+      rw [hprod, MeasureTheory.integral_fintype_prod_eq_prod (fun _ t ↦ g1d t)]
+      exact Fin.prod_univ_one _
+    rw [hnormSq_eq]
+    linarith
+  have hint_risk : Integrable (fun ω : Ω ↦ jacobiWeightedNormSq d α
+      (fun x ↦ realBoxEval u₀ x - truncJacobiEstimator α (N n) M_f (X · ω) (Y · ω) x)) μ := by
+    let κ := Fin 1 → Fin 2
+    let ν := volume.restrict (unitCube 1)
+    let F_int : (κ → ℝ) → (Fin 1 → ℝ) → ℝ := fun c x ↦
+      (realBoxEval u₀ x -
+        max (-1) (min 1 (∑ m : κ, c m * tensorJacobiBasis 1 (-1 / 2) (fun j ↦ (m j).val) x))) ^ 2 *
+        tensorWeight 1 (-1 / 2) x
+    have hint_w : Integrable (fun x : Fin 1 → ℝ ↦ 4 * tensorWeight 1 (-1 / 2) x) ν :=
+      integrableOn_mul_tensorWeight hα_gt (continuousOn_const (c := (4 : ℝ)))
+    have hdiff_bdd : ∀ (c : κ → ℝ) (x : Fin 1 → ℝ),
+        |realBoxEval u₀ x -
+          max (-1) (min 1 (∑ m : κ, c m * tensorJacobiBasis 1 (-1 / 2) (fun j ↦ (m j).val) x))| ≤
+          2 := fun c x ↦ by
+      have hu : |max (-1) (min 1 (∑ m : κ,
+          c m * tensorJacobiBasis 1 (-1 / 2) (fun j ↦ (m j).val) x))| ≤ 1 :=
+        abs_le.mpr ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+      have hf : |realBoxEval u₀ x| ≤ 1 := by rw [heval0 x]; exact Real.abs_cos_le_one _
+      exact (abs_sub _ _).trans (by linarith)
+    have hF_dom : ∀ c : κ → ℝ, ∀ᵐ x ∂ν, ‖F_int c x‖ ≤ 4 * tensorWeight 1 (-1 / 2) x := fun c ↦
+      (ae_restrict_mem (measurableSet_unitCube 1)).mono fun x hx ↦ by
+        dsimp only [F_int]
+        rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (sq_nonneg _) (tensorWeight_nonneg hx))]
+        refine mul_le_mul_of_nonneg_right ?_ (tensorWeight_nonneg hx)
+        have hsq := pow_le_pow_left₀ (abs_nonneg _) (hdiff_bdd c x) 2
+        rw [sq_abs] at hsq
+        linarith
+    have hw_meas : Measurable (tensorWeight 1 (-1 / 2)) := by
+      have heq : tensorWeight 1 (-1 / 2) = fun x : Fin 1 → ℝ ↦
+          (x 0) ^ (-1 / 2 : ℝ) * (1 - x 0) ^ (-1 / 2 : ℝ) := by
+        ext x; simp [tensorWeight_def, omegaWeight_def]
+      rw [heq]
+      exact ((measurable_pi_apply 0).pow measurable_const).mul
+        ((measurable_const.sub (measurable_pi_apply 0)).pow measurable_const)
+    have hF_meas : ∀ c : κ → ℝ, AEStronglyMeasurable (F_int c) ν := fun c ↦ by
+      have hc : Continuous (fun x : Fin 1 → ℝ ↦ realBoxEval u₀ x -
+          max (-1) (min 1 (∑ m : κ, c m * tensorJacobiBasis 1 (-1 / 2) (fun j ↦ (m j).val) x))) :=
+        (continuous_realBoxEval hr u₀).sub
+          (continuous_const.max (continuous_const.min (by fun_prop)))
+      exact ((hc.measurable.pow_const 2).mul hw_meas).aestronglyMeasurable
+    have hL_c : Continuous (fun c : κ → ℝ ↦ ∫ x, F_int c x ∂ν) :=
+      MeasureTheory.continuous_of_dominated hF_meas hF_dom hint_w
+        (ae_of_all _ fun x ↦ by
+          have hc : Continuous (fun c : κ → ℝ ↦ realBoxEval u₀ x -
+              max (-1) (min 1 (∑ m : κ, c m *
+                tensorJacobiBasis 1 (-1 / 2) (fun j ↦ (m j).val) x))) :=
+            continuous_const.sub (continuous_const.max (continuous_const.min (by fun_prop)))
+          exact (hc.pow 2).mul continuous_const)
+    have hX_meas : ∀ i : Fin n, Measurable (X i) := fun i ↦ measurable_pi_apply i
+    have hY_meas : ∀ i : Fin n, Measurable (Y i) := fun i ↦
+      ((continuous_realBoxEval hr u₀).measurable.comp (hX_meas i)).add measurable_const
+    let _ : MeasurableSpace (Matrix (Fin n) κ ℝ) :=
+      inferInstanceAs (MeasurableSpace (Fin n → κ → ℝ))
+    let _ : MeasurableSpace (Matrix κ κ ℝ) :=
+      inferInstanceAs (MeasurableSpace (κ → κ → ℝ))
+    let _ : BorelSpace (Matrix κ κ ℝ) :=
+      inferInstanceAs (BorelSpace (κ → κ → ℝ))
+    have hF_m : Measurable (fun ω : Ω ↦ designMatrix (-1 / 2) 1 (X · ω)) :=
+      Measurable.of_eval fun i ↦ Measurable.of_eval fun m ↦ by
+        simp only [designMatrix_apply]
+        exact measurable_const.mul ((continuous_tensorJacobiBasis 1 (-1 / 2) _).measurable.comp
+          (hX_meas i))
+    have hG_m : Measurable (fun ω : Ω ↦ ProbabilityTheory.gramMatrix
+        (designMatrix (-1 / 2) 1 (X · ω))) :=
+      Measurable.of_eval fun m₁ ↦ Measurable.of_eval fun m₂ ↦ by
+        simp only [ProbabilityTheory.gramMatrix_apply]
+        exact Finset.measurable_sum Finset.univ fun i _ ↦
+          ((measurable_pi_apply m₁).comp ((measurable_pi_apply i).comp hF_m)).mul
+            ((measurable_pi_apply m₂).comp ((measurable_pi_apply i).comp hF_m))
+    have hGinv_m : Measurable (fun ω : Ω ↦
+        (ProbabilityTheory.gramMatrix (designMatrix (-1 / 2) 1 (X · ω)))⁻¹) := by
+      classical
+      refine Measurable.of_eval fun m₁ ↦ Measurable.of_eval fun m₂ ↦ ?_
+      simp only [Matrix.inv_def, Matrix.smul_apply, Ring.inverse_eq_inv, smul_eq_mul]
+      exact ((Continuous.matrix_det continuous_id).measurable.inv.comp hG_m).mul
+        (((continuous_apply m₂).comp ((continuous_apply m₁).comp
+          (Continuous.matrix_adjugate continuous_id))).measurable.comp hG_m)
+    have hc_m : Measurable (fun ω : Ω ↦ jacobiOlsCoeffs (-1 / 2) 1 (X · ω) (Y · ω)) := by
+      classical
+      refine Measurable.of_eval fun m₁ ↦ ?_
+      simp only [jacobiOlsCoeffs_def, ProbabilityTheory.multipleOlsEstimate_apply, Matrix.mulVec,
+        dotProduct, Matrix.transpose_apply]
+      exact Finset.measurable_sum Finset.univ fun m₂ _ ↦
+        (((measurable_pi_apply m₂).comp ((measurable_pi_apply m₁).comp hGinv_m)).mul
+          (Finset.measurable_sum Finset.univ fun i _ ↦
+            (((measurable_pi_apply m₂).comp ((measurable_pi_apply i).comp hF_m)).mul
+              ((hY_meas i).const_mul _))))
+    have hbd_ub : ∀ ω : Ω, jacobiWeightedNormSq d α
+        (fun x ↦ realBoxEval u₀ x - truncJacobiEstimator α (N n) M_f (X · ω) (Y · ω) x) ≤
+        4 * gammaConst 1 (-1 / 2) := fun ω ↦ by
+      dsimp only [d, α, N, M_f]
+      rw [jacobiWeightedNormSq_def, ← integral_unitCube_tensorWeight 1 hα_gt, ← integral_const_mul]
+      simp_rw [truncJacobiEstimator_eq_clamp (-1 / 2) 1 zero_le_one, jacobiOlsEstimator_def]
+      refine integral_mono_ae ?_ hint_w
+        ((hF_dom _).mono fun _ hx ↦ (le_abs_self _).trans (Real.norm_eq_abs _ ▸ hx))
+      have hc : Continuous (fun x : Fin 1 → ℝ ↦ realBoxEval u₀ x -
+          max (-1) (min 1 (∑ m : κ, jacobiOlsCoeffs (-1 / 2) 1 (X · ω) (Y · ω) m *
+            tensorJacobiBasis 1 (-1 / 2) (fun j ↦ (m j).val) x))) :=
+        (continuous_realBoxEval hr u₀).sub
+          (continuous_const.max (continuous_const.min (by fun_prop)))
+      exact (hint_w).mono' (((hc.measurable.pow_const 2).mul hw_meas).aestronglyMeasurable)
+        ((hF_dom _).mono fun x hx ↦ hx)
+    have hfun_eq : (fun ω : Ω ↦ jacobiWeightedNormSq d α
+        (fun x ↦ realBoxEval u₀ x - truncJacobiEstimator α (N n) M_f (X · ω) (Y · ω) x)) =
+        fun ω ↦ ∫ x, F_int (jacobiOlsCoeffs (-1 / 2) 1 (X · ω) (Y · ω)) x ∂ν := by
+      ext ω
+      dsimp only [d, α, N, M_f, F_int, ν]
+      rw [jacobiWeightedNormSq_def]
+      congr 1; ext x
+      rw [truncJacobiEstimator_eq_clamp (-1 / 2) 1 zero_le_one, jacobiOlsEstimator_def]
+    rw [hfun_eq]
+    refine Integrable.of_mem_Icc 0 (4 * gammaConst 1 (-1 / 2))
+      (hL_c.measurable.comp hc_m).aemeasurable (ae_of_all _ fun ω ↦ ⟨?_, ?_⟩)
+    · rw [← congrFun hfun_eq ω]; exact jacobiWeightedNormSq_nonneg _
+    · rw [← congrFun hfun_eq ω]; exact hbd_ub ω
+  have hrisk_ge : (1 / 16 : ℝ) ≤ ∫ ω : Ω, jacobiWeightedNormSq d α
+      (fun x ↦ realBoxEval u₀ x - truncJacobiEstimator α (N n) M_f (X · ω) (Y · ω) x) ∂μ := by
+    have hconst := integral_mono (integrable_const (1 / 16 : ℝ)) hint_risk hpt_ge
+    simpa using hconst
+  have hC_lt : C * (n : ℝ) ^ (-(2 * s) / (2 * s + (d : ℝ))) < 1 / 16 := by
+    have hexp_eq : (-(2 * s) / (2 * s + (d : ℝ))) = -(2 / 3 : ℝ) := by norm_num [s, d]
+    rw [hexp_eq]
+    have h16_pos : 0 ≤ 16 * C_pos + 1 := by dsimp [C_pos]; positivity
+    have hsqrt : 16 * C_pos + 1 ≤ (n : ℝ) ^ (1 / 2 : ℝ) := by
+      have h1 := Real.rpow_le_rpow (sq_nonneg _) hn_ceil (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      rwa [← Real.rpow_natCast (16 * C_pos + 1) 2, ← Real.rpow_mul h16_pos,
+        show ((2 : ℕ) : ℝ) * (1 / 2 : ℝ) = 1 by norm_num, Real.rpow_one] at h1
+    have hpows : (n : ℝ) ^ (1 / 2 : ℝ) ≤ (n : ℝ) ^ (2 / 3 : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le hn_ge1 (by norm_num)
+    have hmul : (16 * C_pos + 1) * (n : ℝ) ^ (-(2 / 3 : ℝ)) ≤ 1 := by
+      have hrpow_neg : (n : ℝ) ^ (2 / 3 : ℝ) * (n : ℝ) ^ (-(2 / 3 : ℝ)) = 1 := by
+        rw [← Real.rpow_add hn_pos, add_neg_cancel, Real.rpow_zero]
+      have h1 : (16 * C_pos + 1) * (n : ℝ) ^ (-(2 / 3 : ℝ)) ≤
+          (n : ℝ) ^ (2 / 3 : ℝ) * (n : ℝ) ^ (-(2 / 3 : ℝ)) :=
+        mul_le_mul_of_nonneg_right (hsqrt.trans hpows) (by positivity)
+      linarith
+    have hnpow_pos : 0 < (n : ℝ) ^ (-(2 / 3 : ℝ)) := by positivity
+    have hC_le : C * (n : ℝ) ^ (-(2 / 3 : ℝ)) ≤ C_pos * (n : ℝ) ^ (-(2 / 3 : ℝ)) :=
+      mul_le_mul_of_nonneg_right (le_max_left C 0) hnpow_pos.le
+    linarith
+  exact ⟨n, hn_max, Ω, inferInstance, μ, X, ε, hprob_μ, hX_ind, hX_law, hε_ind, hXε_ind,
+    hε_memLp, hε_mean, hε_var, hC_lt.trans_le hrisk_ge⟩
 
 end Papers.arxiv_2202_01283

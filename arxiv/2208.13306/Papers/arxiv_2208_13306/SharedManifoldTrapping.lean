@@ -28,8 +28,7 @@ Figs. 8-10), proved under standard Lean axioms. Main results: `flipY`,
 
 ## Source correspondence
 * `main.tex` (`arXiv:2208.13306v2`, Section 6, lines 767-798:
-  `\label{SUM}`, Fig. 8 `\label{shared}`, Fig. 9 `\label{unstable-manifold}`,
-  Fig. 10 `\label{stable-manifold}`).
+  Eq. (27), Fig. 8, Fig. 9, Fig. 10).
 
 ## Formalization Notes
 * None in this module.

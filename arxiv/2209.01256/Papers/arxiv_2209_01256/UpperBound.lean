@@ -13,13 +13,16 @@ module
 public import Papers.arxiv_2209_01256.UpperBoundLift
 
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-!
 # Regret Upper Bounds via Smooth PDE Supersolutions
 
-Formalization of Section 4 (Eq. `\label{eq:forecasterstrategy}` and Proposition 4.1
-`\label{prop:upperbound}`) of Bayraktar, Ekren, and Zhang, *A PDE approach for regret bounds under
-partial monitoring* (`arXiv:2209.01256v1`, `arXiv:2209.01256`), proved under standard Lean axioms.
+Formalization of Section 4 (Eq. (4.3) and Proposition 4.1) of Bayraktar, Ekren, and Zhang,
+*A PDE approach for regret bounds under partial monitoring* (`arXiv:2209.01256v1`,
+`arXiv:2209.01256`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,7 +42,7 @@ partial monitoring* (`arXiv:2209.01256v1`, `arXiv:2209.01256`), proved under sta
 ## Source correspondence
 
 - `BEZ_verification_sep1.tex` (`arXiv:2209.01256v1`):
-  - Sec. 4, Eq. `\label{eq:forecasterstrategy}` & Prop. 4.1 `\label{prop:upperbound}` (L645–715):
+  - Sec. 4, Eq. (4.3) & Prop. 4.1 (L645–715):
     `beliefAtHistory`, `gradForecasterDist`, `supersolutionStrategy`,
     `supersolutionStrategy_regret_le`, `supersolutionStrategy_sup_regret_le`,
     `tendsto_supersolutionStrategy_upperBound`, `upperBound_of_simpleSupersolution`,
@@ -53,7 +56,7 @@ $\partial_{x^i}\phi \ge 0$ required so $\beta^*_n(m) = \partial_x \phi(t_n, [\wi
 lies in the probability simplex $\mathcal{P}([K])$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,7 +76,7 @@ private abbrev Mat (K : ℕ) : Type := Matrix (Fin K) (Fin K) ℝ
 section SupersolutionUpperBound
 
 /-- Accumulated Bayesian belief $m_n$ along an $n$-round history `h : History K n`. -/
-def beliefAtHistory {K : ℕ} : {n : ℕ} → History K n →
+@[expose] def beliefAtHistory {K : ℕ} : {n : ℕ} → History K n →
     ProbabilityMeasure (EuclideanSpace ℝ (Fin K))
   | 0, h => h.1
   | n + 1, h =>
@@ -203,7 +206,7 @@ lemma measurable_beliefAtHistory {K : ℕ} :
 /-- Forecaster action distribution
 $\beta^*_n(m) = \int \partial_x \phi(t_n, x) \, d\widetilde{m}(x)$,
 falling back to `diracForecaster ⟨0, hK⟩` outside the simplex. -/
-def gradForecasterDist {K : ℕ} (hK : 0 < K) (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ)
+@[expose] def gradForecasterDist {K : ℕ} (hK : 0 < K) (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ)
     (T n : ℕ) (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) : ForecasterDist K :=
   @dite _ (ProbabilityTheory.IsProbDist
       (fun i : Fin K ↦ expectVec (spatialGrad φ ((n : ℝ) / (T : ℝ)))
@@ -310,9 +313,9 @@ lemma measurable_gradForecasterDist {K : ℕ} (hK : 0 < K)
       (measurable_subtype_coe.comp (measurable_scaleMeasure ((Real.sqrt T)⁻¹))))
 
 /-- Feedback forecaster strategy $\beta^* = (\beta^*_0, \dots, \beta^*_{T-1})$ induced by a
-smooth supersolution $\phi$ via `\label{eq:forecasterstrategy}`:
+smooth supersolution $\phi$ via Eq. (4.3):
 $\beta^*_n(h_n) = D_m \Phi(t_n, \widetilde{m}_n, [\widetilde{m}_n])$. -/
-def supersolutionStrategy {K : ℕ} (hK : 0 < K) (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ)
+@[expose] def supersolutionStrategy {K : ℕ} (hK : 0 < K) (φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ)
     (hsup : IsSimplePDESupersolution φ) {T : ℕ} (hT : 0 < T) : ForecasterStrategy K T :=
   fun s ↦ ⟨fun h ↦ gradForecasterDist hK φ T s.1 (beliefAtHistory h),
     (measurable_gradForecasterDist hK hsup hT s.isLt).comp measurable_beliefAtHistory⟩
@@ -334,8 +337,11 @@ private lemma regret_congr_forecaster {K n : ℕ} (m : Prob K) (α : AdvStrategy
       intro k hk; cases k <;> rfl
     dsimp only
     rw [hβ s _ (h1 s.1 s.isLt.le)]
-  rw [regret_eq_sum_pathWeight, regret_eq_sum_pathWeight]
-  exact Finset.sum_congr rfl fun ω _ ↦ by rw [hpw ω]
+  have hlaw : terminalLaw n m α β₁ = terminalLaw n m α β₂ := by
+    apply ProbabilityMeasure.toMeasure_injective
+    rw [toMeasure_terminalLaw, toMeasure_terminalLaw]
+    exact Finset.sum_congr rfl fun ω _ ↦ by rw [hpw ω]
+  simp only [regret_def, hlaw]
 
 private lemma regret_tailForecaster_offsetSupersolutionStrategy {K : ℕ} (hK : 0 < K)
     {φ : ℝ → E K → ℝ} (hsup : IsSimplePDESupersolution φ) {T k : ℕ} (hT : 0 < T)
@@ -468,17 +474,6 @@ private lemma integrable_norm_updateBelief {K : ℕ} {m : Prob K}
   · rw [toMeasure_updateBelief_of_ne_zero m h0]
     refine integrable_finsetSum_measure.mpr fun j _ ↦ ?_
     exact (integrable_norm_shiftMeasure hm (stepVec y.1 j)).smul_measure ENNReal.ofReal_ne_top
-
-private lemma integrable_maxCoord_of_norm {K : ℕ} {m : Prob K}
-    (hm : Integrable (fun x : E K ↦ ‖x‖) (m : Meas K)) :
-    Integrable (maxCoord (K := K)) (m : Meas K) := by
-  refine hm.mono' (continuous_maxCoord K).aestronglyMeasurable (.of_forall fun x ↦ ?_)
-  rw [Real.norm_eq_abs]
-  by_cases hK : 0 < K
-  · obtain ⟨i, hi⟩ := exists_eq_maxCoord hK x
-    rw [hi, ← Real.norm_eq_abs]
-    exact PiLp.norm_apply_le x i
-  · simp [maxCoord_def, hK]
 
 private lemma scaleMeasure_updateBelief_eq_rescaledUpdate {K T : ℕ} (hT : 0 < T)
     (m : Prob K) (a : AdvDist K) (y : Signal K) :
@@ -711,7 +706,7 @@ private lemma backward_inductive_upperBound {K : ℕ} (hK : 0 < K)
       have : IsProbabilityMeasure (μtilde : Meas K) := μtilde.prop
       have hμtilde_norm : Integrable (fun x : E K ↦ ‖x‖) (μtilde : Meas K) :=
         integrable_norm_scaleMeasure hm ((Real.sqrt T)⁻¹)
-      have hreg := regret_succ m α β_cur
+      have hreg := regret_succ m (integrable_maxCoord_of_norm hm) α β_cur
       have hfirst_b : (β_cur 0).1 (initHistory m) = b_n := rfl
       have hterm_le : ∀ y : Signal K,
           (Real.sqrt T)⁻¹ * (b_n.1 y.1 * hatAdv a₀ y *
@@ -1227,7 +1222,7 @@ private lemma backward_inductive_upperBound {K : ℕ} (hK : 0 < K)
             linarith [hmain_step, hico_split]
 
 /-- Non-asymptotic per-adversary regret upper bound for the feedback forecaster strategy
-$\beta^*$ (`\label{eq:forecasterstrategy}`, Proposition 4.1 `\label{prop:upperbound}`): for every
+$\beta^*$ (Eq. (4.3), Proposition 4.1): for every
 adversary strategy $\alpha \in \mathcal{A}$,
 $T^{-1/2} \gamma_T(0, m_0, \alpha, \beta^*) \le \int \phi(0, x)\,d\widetilde{m}_0(x) +
 \sum_{n=0}^{T-1} O(T, n)$. -/
@@ -1251,7 +1246,7 @@ theorem supersolutionStrategy_regret_le {K : ℕ} (hK : 0 < K)
   rwa [hβ_eq, Nat.sub_self, Nat.cast_zero, zero_div, ← Finset.range_eq_Ico] at hind
 
 /-- Non-asymptotic worst-case regret upper bound for the feedback forecaster strategy $\beta^*$
-(`BEZ_verification_sep1.tex` L654–715, Proposition 4.1 `\label{prop:upperbound}`):
+(`BEZ_verification_sep1.tex` L654–715, Proposition 4.1):
 $T^{-1/2} \sup_\alpha \gamma_T(0, m_0, \alpha, \beta^*) \le \int \phi(0, x)\,d\widetilde{m}_0(x)
 + \sum_{n=0}^{T-1} O(T, n)$. -/
 theorem supersolutionStrategy_sup_regret_le {K : ℕ} (hK : 0 < K)
@@ -1298,8 +1293,8 @@ theorem tendsto_supersolutionStrategy_upperBound {K : ℕ} (hK : 0 < K)
   exact ⟨hT, by linarith [supersolutionStrategy_sup_regret_le hK hsup hgrowth hT hm₀]⟩
 
 /-- Non-asymptotic minimax value upper bound corollary (Proposition 4.1):
-for any smooth supersolution $\phi$ satisfying `\label{eq:simplepde}` and
-`\label{eq:upperderivative}`,
+for any smooth supersolution $\phi$ satisfying Eq. (4.1) and
+Eq. (4.4),
 $T^{-1/2} v_T(m_0) \le \int \phi(0, x)\,d\widetilde{m}_0(x) + \sum_{n=0}^{T-1} O(T, n)$. -/
 theorem upperBound_of_simpleSupersolution {K : ℕ} (hK : 0 < K)
     {φ : ℝ → EuclideanSpace ℝ (Fin K) → ℝ} (hsup : IsSimplePDESupersolution φ) {C : ℝ}
@@ -1316,7 +1311,8 @@ theorem upperBound_of_simpleSupersolution {K : ℕ} (hK : 0 < K)
   have hval_le : valueFun T m₀ ≤
       sSup (Set.range fun α : AdvStrategy K T ↦
         regret T m₀ α (supersolutionStrategy hK φ hsup hT)) :=
-    csInf_le (bddBelow_sup_regret T m₀) ⟨supersolutionStrategy hK φ hsup hT, rfl⟩
+    csInf_le (bddBelow_sup_regret T m₀ (integrable_maxCoord_of_norm hm₀))
+      ⟨supersolutionStrategy hK φ hsup hT, rfl⟩
   exact (mul_le_mul_of_nonneg_left hval_le hsqT).trans
     (supersolutionStrategy_sup_regret_le hK hsup hgrowth hT hm₀)
 
@@ -1338,7 +1334,8 @@ theorem tendsto_upperBound_of_simpleSupersolution {K : ℕ} (hK : 0 < K)
   have hval_le : valueFun T m₀ ≤
       sSup (Set.range fun α : AdvStrategy K T ↦
         regret T m₀ α (supersolutionStrategy hK φ hsup hT0)) :=
-    csInf_le (bddBelow_sup_regret T m₀) ⟨supersolutionStrategy hK φ hsup hT0, rfl⟩
+    csInf_le (bddBelow_sup_regret T m₀ (integrable_maxCoord_of_norm hm₀))
+      ⟨supersolutionStrategy hK φ hsup hT0, rfl⟩
   exact (mul_le_mul_of_nonneg_left hval_le (inv_nonneg.mpr (Real.sqrt_nonneg T))).trans hsup_le
 
 end SupersolutionUpperBound

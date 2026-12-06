@@ -12,11 +12,11 @@ module
 -/
 
 public import Papers.arxiv_2204_03601.PauliAndMajorana
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Papers.arxiv_2204_03601.SpinChain
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
@@ -95,7 +95,7 @@ duality-defect Ising chain from Section 2 (`sec:defects`) of Rogerson, Pollmann,
   (`jwParityCharge_eq_parityOp`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -129,7 +129,7 @@ def jwGamma (L : ℕ) (a : Fin (2 * L)) : Matrix (Fin L → Fin 2) (Fin L → Fi
 
 /-- Definitional expansion of `jwGamma`. -/
 lemma jwGamma_def (L : ℕ) (a : Fin (2 * L)) :
-    jwGamma L a = majoranaMatrix L a := rfl
+    jwGamma L a = majoranaMatrix L a := by rfl
 
 /-- Odd-indexed Jordan–Wigner Majorana operator $\gamma_{2k+1}$ (zero-based index $2k$) on site
 `k : Fin L`. -/
@@ -138,7 +138,7 @@ def jwGammaOdd (L : ℕ) (k : Fin L) : Matrix (Fin L → Fin 2) (Fin L → Fin 2
 
 /-- Definitional expansion of `jwGammaOdd`. -/
 lemma jwGammaOdd_def (L : ℕ) (k : Fin L) :
-    jwGammaOdd L k = jwGamma L ⟨2 * k.1, by omega⟩ := rfl
+    jwGammaOdd L k = jwGamma L ⟨2 * k.1, by omega⟩ := by rfl
 
 /-- Even-indexed Jordan–Wigner Majorana operator $\gamma_{2k+2}$ (zero-based index $2k+1$) on site
 `k : Fin L`. -/
@@ -147,7 +147,7 @@ def jwGammaEven (L : ℕ) (k : Fin L) : Matrix (Fin L → Fin 2) (Fin L → Fin 
 
 /-- Definitional expansion of `jwGammaEven`. -/
 lemma jwGammaEven_def (L : ℕ) (k : Fin L) :
-    jwGammaEven L k = jwGamma L ⟨2 * k.1 + 1, by omega⟩ := rfl
+    jwGammaEven L k = jwGamma L ⟨2 * k.1 + 1, by omega⟩ := by rfl
 
 /-- The Jordan–Wigner operators `jwGamma L` form a $2L$-element Majorana family. -/
 theorem isMajoranaFamily_jwGamma (L : ℕ) : IsMajoranaFamily (jwGamma L) :=
@@ -426,7 +426,7 @@ def jwParityCharge (L : ℕ) : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ :=
 /-- Definitional expansion of `jwParityCharge`. -/
 lemma jwParityCharge_def (L : ℕ) :
     jwParityCharge L =
-      ((List.finRange L).map fun k ↦ (-Complex.I) • (jwGammaOdd L k * jwGammaEven L k)).prod :=
+      ((List.finRange L).map fun k ↦ (-Complex.I) • (jwGammaOdd L k * jwGammaEven L k)).prod := by
   rfl
 
 /-- The Jordan–Wigner $\mathbb{Z}_2$ parity charge `jwParityCharge L` equals the spin-flip
@@ -500,7 +500,7 @@ lemma dualityDefectMajorana_def (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
           jwGammaEven L (bondLeft i) * jwGammaOdd L (bondRight i)) +
         Complex.I • (∑ i ∈ Finset.univ.erase (bondRight j),
           jwGammaOdd L i * jwGammaEven L i) +
-        (Complex.I * b) • (jwGammaEven L (bondLeft j) * jwGammaEven L (bondRight j)) := rfl
+        (Complex.I * b) • (jwGammaEven L (bondLeft j) * jwGammaEven L (bondRight j)) := by rfl
 
 /-- Exact equality between the spin-chain duality defect Hamiltonian `dualityDefectHamiltonian` and
 its Majorana bilinear form `dualityDefectMajorana`. -/
@@ -529,7 +529,7 @@ lemma energyDefectMajorana_def (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
       Complex.I • (∑ i ∈ Finset.univ.erase j,
           jwGammaEven L (bondLeft i) * jwGammaOdd L (bondRight i)) +
         Complex.I • (∑ i : Fin L, jwGammaOdd L i * jwGammaEven L i) +
-        (Complex.I * b) • (jwGammaEven L (bondLeft j) * jwGammaOdd L (bondRight j)) := rfl
+        (Complex.I * b) • (jwGammaEven L (bondLeft j) * jwGammaOdd L (bondRight j)) := by rfl
 
 /-- Exact equality between the spin-chain energy defect Hamiltonian `energyDefectHamiltonian` and
 its Majorana bilinear form `energyDefectMajorana`. -/
@@ -548,7 +548,7 @@ def dualityDefectMajoranaHalf (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
 
 /-- Definitional expansion of `dualityDefectMajoranaHalf`. -/
 lemma dualityDefectMajoranaHalf_def (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
-    dualityDefectMajoranaHalf L j b = (1 / 2 : ℂ) • dualityDefectMajorana L j b := rfl
+    dualityDefectMajoranaHalf L j b = (1 / 2 : ℂ) • dualityDefectMajorana L j b := by rfl
 
 /-- Literal printed product $\prod_{i=1}^L (-i \gamma_{2j-1} \gamma_{2j})$ with repeated defect
 index `j`. -/
@@ -561,7 +561,7 @@ def jwParityChargeLiteral (L : ℕ) (j : Fin (L - 1)) :
 lemma jwParityChargeLiteral_def (L : ℕ) (j : Fin (L - 1)) :
     jwParityChargeLiteral L j =
       ((List.finRange L).map
-        fun _i ↦ (-Complex.I) • (jwGammaOdd L (bondLeft j) * jwGammaEven L (bondLeft j))).prod :=
+        fun _i ↦ (-Complex.I) • (jwGammaOdd L (bondLeft j) * jwGammaEven L (bondLeft j))).prod := by
   rfl
 
 /-- Literal printed fermionic duality-defect Hamiltonian with $1/2$ prefactor and repeated index
@@ -581,7 +581,7 @@ lemma dualityDefectMajoranaLiteral_def (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
           jwGammaEven L (bondLeft i) * jwGammaOdd L (bondRight i)) +
         (Complex.I / 2) • (∑ _i ∈ Finset.univ.erase (bondRight j),
           jwGammaOdd L (bondLeft j) * jwGammaEven L (bondLeft j)) +
-        (Complex.I * b / 2) • (jwGammaEven L (bondLeft j) * jwGammaEven L (bondRight j)) := rfl
+        (Complex.I * b / 2) • (jwGammaEven L (bondLeft j) * jwGammaEven L (bondRight j)) := by rfl
 
 end FermionicHamiltonians
 
@@ -597,7 +597,7 @@ def localizedZeroMode (L : ℕ) (j : Fin (L - 1)) :
 
 /-- Definitional expansion of `localizedZeroMode`. -/
 lemma localizedZeroMode_def (L : ℕ) (j : Fin (L - 1)) :
-    localizedZeroMode L j = jwGammaOdd L (bondRight j) := rfl
+    localizedZeroMode L j = jwGammaOdd L (bondRight j) := by rfl
 
 /-- The localized Majorana zero mode is Hermitian. -/
 lemma localizedZeroMode_isHermitian (L : ℕ) (j : Fin (L - 1)) :
@@ -651,7 +651,7 @@ def delocalizedZeroMode (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
 lemma delocalizedZeroMode_def (L : ℕ) (j : Fin (L - 1)) (b : ℂ) :
     delocalizedZeroMode L j b =
       b • (∑ k ∈ Finset.univ.filter (fun k : Fin L ↦ k.1 ≤ j.1), jwGammaOdd L k) +
-        (∑ k ∈ Finset.univ.filter (fun k : Fin L ↦ j.1 < k.1), jwGammaEven L k) := rfl
+        (∑ k ∈ Finset.univ.filter (fun k : Fin L ↦ j.1 < k.1), jwGammaEven L k) := by rfl
 
 private lemma isHermitian_sum_local {ι α : Type*} (s : Finset ι) (f : ι → Matrix α α ℂ)
     (hf : ∀ i ∈ s, (f i).IsHermitian) : (∑ i ∈ s, f i).IsHermitian := by

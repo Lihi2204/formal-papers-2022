@@ -22,10 +22,10 @@ import TauCeti.Probability.Distributions.Relations
 # Secrecy Outage Probability in the Backhaul Known-Availability Scenario
 
 Closed-form CDFs, SOPs, high-SNR limits, and secrecy diversity orders for SS and OS in the backhaul
-KA scenario (`arXiv:2212.11543v1`, Section III, Eqs. 8–24, lines 259–409, including
-`erlangMixture_eq_one_sub_add_tail` for repaired Eq. 16). Errata: Eq. 10 prints `x^{m_D-1}` for
-`x^{m_D-l}` and `\rho` for `x`; Eq. 12 omits `!` on `m_E^{(i)}`; Eq. 16 omits `\zeta`, alternating
-signs, and `i=0`; Eq. 24 omits `\Gamma(M_E)`.
+KA scenario (`arXiv:2212.11543v1`, Section III, Eqs. (8)–(22), `main.tex:259–409`, including
+`erlangMixture_eq_one_sub_add_tail` for repaired Eq. (15)). Errata: `main.tex:286, 290` print
+`x^{m_D-1}` for `x^{m_D-l}` and `\rho` for `x`; Eq. (12) omits `!` on `m_E^{(i)}`; Eq. (15) omits
+`\zeta`, alternating signs, and `i=0`; Eq. (22) omits `\Gamma(M_E)`.
 -/
 
 public section
@@ -69,7 +69,7 @@ private abbrev ssKC {N : ℕ} (MD ME : ℕ) (zeta lamD lamE x : ℝ) (k : ℕ) (
   x / lamD) * x ^ ((∑ q, (t q).1.1) - ∑ q, (t q).2.2.1) * (∏ q : Fin k, mdRatio MD lamD (t q)) *
   mgC ME lamE n mE
 
-/-! ### Backhaul-Modulated Destination SNR (`Eq 8`) -/
+/-! ### Backhaul-Modulated Destination SNR (`Eq. (8)`) -/
 /-- Backhaul-modulated destination SNR `destSNR lamD k ω * backhaulInd k ω`. -/
 @[expose] def hatGammaD {K N MD ME : ℕ} (lamD : ℝ) (k : Fin K) (ω : CanonicalCSCGSpace K N MD ME) :
     ℝ := destSNR lamD k ω * backhaulInd k ω
@@ -100,14 +100,14 @@ theorem cdf_gamma_bernoulli {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {
   have _ := isProbabilityMeasure_gammaMeasure (Nat.cast_pos.mpr hMD) (inv_pos.mpr hlamD)
   rw [cdf_mul_bernoulli_atomMixture hXI hX hI hx, cdf_gammaMeasure_nat hMD hlamD x,
     erlangCDF_of_nonneg MD lamD hx]; ring
-/-- On `CanonicalCSCGSpace`, the CDF of `hatGammaD lamD k` on `[0, ∞)` matches `Eq 8`. -/
+/-- On `CanonicalCSCGSpace`, the CDF of `hatGammaD lamD k` on `[0, ∞)` matches `Eq. (8)`. -/
 theorem cdf_hatGammaD_canonical {K N MD ME : ℕ} (hMD : 1 ≤ MD) {lamD : ℝ} (hlamD : 0 < lamD)
     (zeta : unitInterval) (k : Fin K) {x : ℝ} (hx : 0 ≤ x) : cdf ((canonicalCSCGMeasure K N MD ME
     zeta).map (hatGammaD lamD k)) x = 1 - (zeta : ℝ) * exp (-x / lamD) * ∑ m ∈ range MD, (x / lamD)
     ^ m / (m.factorial : ℝ) := cdf_gamma_bernoulli hMD hlamD (indepFun_destSNR_backhaulInd lamD zeta
   k) (hasLaw_destSNR_canonical hMD hlamD zeta k) (hasLaw_backhaulInd_canonical zeta k) hx
 
-/-! ### Closed-Form SS KA Definitions (`Eqs 11–12`) -/
+/-! ### Closed-Form SS KA Definitions (`Eqs. (11)–(12)`) -/
 /-- Auxiliary coefficient `Υ` for the exact SS KA CDF (with repaired `(mE i).1!` denominator). -/
 @[expose] def upsilonSSKA (k N MD ME : ℕ) (lamD lamE : ℝ) (n : Fin N) (t : Fin k → MDTriple MD)
     (mE : Fin n.1 → Fin ME) : ℝ := (-1 : ℝ) ^ n.1 * ((N - 1).choose n.1 : ℝ) * (∏ q : Fin k, (-1 :
@@ -138,7 +138,7 @@ theorem ssKAExactCDF_def (K N MD ME : ℕ) (zeta lamD lamE x : ℝ) : ssKAExactC
     mE * x ^ ((∑ q, (t q).1.1) - ∑ q, (t q).2.2.1) * exp (-(k : ℝ) * x / lamD) / (x + ((n.1 : ℝ) +
     1) * lamD / ((k : ℝ) * lamE)) ^ (ME + (∑ q, (t q).2.1.1) + ∑ i, (mE i).1) := rfl
 
-/-! ### SS KA Selection, General Ratio CDF, and Exact SOP (`Eqs 9–15`) -/
+/-! ### SS KA Selection, General Ratio CDF, and Exact SOP (`Eqs. (9)–(14)`) -/
 /-- Selected transmitter index `k*` under suboptimal selection (SS) in the KA scenario. -/
 @[expose] def kStarSSKA {K N MD ME : ℕ} (hK : 1 ≤ K) (lamD : ℝ) (ω : CanonicalCSCGSpace K N MD ME) :
     Fin K := argmaxFin hK (fun k ↦ hatGammaD lamD k ω)
@@ -366,7 +366,7 @@ theorem sop_ssKA_eq {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (hMD : 1 ≤
   hN hlamD.le hlamE.le zeta) (aemeasurable_ssKASecrecySNR hK hN lamD lamE zeta) hRth).trans
   (cdf_ssKASecrecySNR_eq hK hN hMD hME zeta hlamD hlamE (Real.one_le_rpow one_le_two hRth))
 
-/-! ### Asymptotic SOP and Diversity Order of the SS KA Scheme (`Eqs 16–19`) -/
+/-! ### Asymptotic SOP and Diversity Order of the SS KA Scheme (`Eqs. (15)–(18)`) -/
 /-- Exact decomposition separating the `(1 - zeta)` saturation floor from the Erlang tail. -/
 theorem erlangMixture_eq_one_sub_add_tail (MD : ℕ) (zeta lamD x : ℝ) : 1 - zeta * exp (-x / lamD) *
     ∑ m ∈ range MD, (x / lamD) ^ m / (m.factorial : ℝ) = (1 - zeta) + zeta * (1 - exp (-x / lamD)
@@ -488,7 +488,7 @@ theorem ssKAPerfectAsympConst_pos {K N MD ME : ℕ} (hN : 1 ≤ N) (hME : 1 ≤ 
         (gammaPDFReal_pos hMEp (inv_pos.mpr hlamE) hy))
   rw [heq, setIntegral_pos_iff_support_of_nonneg_ae ((ae_restrict_mem measurableSet_Ioi).mono fun y
     hy ↦ (hf y hy).le) hi, Set.inter_eq_right.mpr fun y hy ↦ (hf y hy).ne']; simp
-/-- High-SNR perfect-backhaul (`zeta = 1`) asymptotic scaling of the SS KA SOP (`Eq 18`). -/
+/-- High-SNR perfect-backhaul (`zeta = 1`) asymptotic scaling of the SS KA SOP (`Eq. (17)`). -/
 theorem tendsto_scaled_sop_ssKA_perfect {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N)
     (hMD : 1 ≤ MD) (hME : 1 ≤ ME) {lamE Rth : ℝ} (hlamE : 0 < lamE) (hRth : 0 ≤ Rth) : Tendsto
     (fun lamD ↦ lamD ^ (K * MD) * sop (canonicalCSCGMeasure K N MD ME 1) (ssKASecrecySNR hK hN lamD
@@ -528,7 +528,7 @@ theorem tendsto_secrecyDiversityOrder_ssKA {K N MD ME : ℕ} (hK : 1 ≤ K) (hN 
   (ssKAPerfectAsympConst_pos hN hME hlamE (Real.one_le_rpow one_le_two hRth))
   (tendsto_scaled_sop_ssKA_perfect hK hN hMD hME hlamE hRth)
 
-/-! ### OS KA Selection, Exact CDF, Asymptotics, and Diversity Order (`Eqs 20–24`) -/
+/-! ### OS KA Selection, Exact CDF, Asymptotics, and Diversity Order (`Eqs. (19)–(22)`) -/
 /-- Selected transmitter index `k*` under optimal selection (OS) in the KA scenario. -/
 @[expose] def kStarOSKA {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (lamD lamE : ℝ)
     (ω : CanonicalCSCGSpace K N MD ME) : Fin K := argmaxFin hK (fun k ↦ (1 + hatGammaD lamD k ω) /
@@ -563,7 +563,8 @@ theorem aemeasurable_osKASecrecySNR {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤
   rw [funext fun ω ↦ (osKASecrecySNR_eq_sup' hK hN lamD lamE ω).trans (Finset.sup'_univ_eq_ciSup _)]
   exact .iSup fun k ↦ ((measurable_const.add (measurable_hatGammaD lamD k)).div
     (measurable_const.add (measurable_eaveSNR_canonical hN lamE k))).aemeasurable
-/-- Single-transmitter inner bracket in the exact closed-form CDF of the OS KA scheme (`Eq 22`). -/
+/-- Inner bracket for a single transmitter in the exact closed-form CDF of the OS KA scheme
+(`Eq. (21)`). -/
 @[expose] def osKACDFInner (N MD ME : ℕ) (zeta lamD lamE x : ℝ) : ℝ := 1 - ∑ mD : Fin MD, ∑ mu :
     Fin (mD.1 + 1), ∑ l : Fin (mD.1 - mu.1 + 1), ∑ n : Fin N, ∑ mE : Fin n.1 → Fin ME, (-1 : ℝ) ^
     (n.1 + l.1) * (mD.1.choose mu.1 : ℝ) * ((mD.1 - mu.1).choose l.1 : ℝ) * ((N - 1).choose n.1 :
@@ -667,7 +668,7 @@ theorem tendsto_sop_osKA_atTop {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (
 /-- Unfolding identity for `osKAPerfectAsympConst`. -/
 theorem osKAPerfectAsympConst_def (K N MD ME : ℕ) (lamE rho : ℝ) : osKAPerfectAsympConst K N MD ME
     lamE rho = (ssKAPerfectAsympConst 1 N MD ME lamE rho) ^ K := rfl
-/-- Expanded sum-power form of `osKAPerfectAsympConst` (repaired `Eq 24` with `Gamma(ME)`). -/
+/-- Expanded sum-power form of `osKAPerfectAsympConst` (repaired `Eq. (22)` with `Gamma(ME)`). -/
 theorem osKAPerfectAsympConst_eq_pow_sum (K N MD ME : ℕ) (lamE rho : ℝ) : osKAPerfectAsympConst K
     N MD ME lamE rho = (∑ mu ∈ range (MD + 1), ∑ n : Fin N, ∑ mE : Fin n.1 → Fin ME, (-1 : ℝ) ^
     n.1 * (MD.choose mu : ℝ) * ((N - 1).choose n.1 : ℝ) * (N : ℝ) * lamE ^ mu * rho ^ mu * (rho -
@@ -678,7 +679,7 @@ theorem osKAPerfectAsympConst_eq_pow_sum (K N MD ME : ℕ) (lamE rho : ℝ) : os
 theorem osKAPerfectAsympConst_pos {K N MD ME : ℕ} (hN : 1 ≤ N) (hME : 1 ≤ ME) {lamE rho : ℝ}
     (hlamE : 0 < lamE) (hrho : 1 ≤ rho) : 0 < osKAPerfectAsympConst K N MD ME lamE rho :=
   osKAPerfectAsympConst_def .. ▸ pow_pos (ssKAPerfectAsympConst_pos hN hME hlamE hrho) K
-/-- High-SNR perfect-backhaul (`zeta = 1`) asymptotic scaling of the OS KA SOP (`Eq 24`). -/
+/-- High-SNR perfect-backhaul (`zeta = 1`) asymptotic scaling of the OS KA SOP (`Eq. (22)`). -/
 theorem tendsto_scaled_sop_osKA_perfect {K N MD ME : ℕ} (hK : 1 ≤ K) (hN : 1 ≤ N) (hMD : 1 ≤ MD)
     (hME : 1 ≤ ME) {lamE Rth : ℝ} (hlamE : 0 < lamE) (hRth : 0 ≤ Rth) : Tendsto (fun lamD ↦ lamD
     ^ (K * MD) * sop (canonicalCSCGMeasure K N MD ME 1) (osKASecrecySNR hK hN lamD lamE) Rth) atTop

@@ -2,11 +2,11 @@
 
 Lean 4 (`v4.36.0`) formalization of:
 
-> Magnus Hellstrøm-Finnsen, *Hochschild cohomology, monoid objects and monoidal categories*, *Bull. Iran. Math. Soc.* (2020), DOI `10.1007/s41980-020-00443-0` (`arXiv:2201.09401`, compiled TeX source `hochschild_bims_jul_rev_submission.tex`).
+> Magnus Hellstrøm-Finnsen, *Hochschild cohomology, monoid objects and monoidal categories*, *Bull. Iran. Math. Soc.* (2020), DOI `10.1007/s41980-020-00443-0` (`arXiv:2201.09401v1`, compiled TeX source `hochschild_bims_jul_rev_submission.tex`).
 
 ## Formalization Notes
 
-Compiled TeX source: `hochschild_bims_jul_rev_submission.tex` (Magnus Hellstrøm-Finnsen, *Hochschild cohomology, monoid objects and monoidal categories*, *Bull. Iran. Math. Soc.* (2020), `arXiv:2201.09401`).
+Compiled TeX source: `hochschild_bims_jul_rev_submission.tex` (Magnus Hellstrøm-Finnsen, *Hochschild cohomology, monoid objects and monoidal categories*, *Bull. Iran. Math. Soc.* (2020), `arXiv:2201.09401v1`).
 
 ---
 
@@ -21,11 +21,11 @@ Compiled TeX source: `hochschild_bims_jul_rev_submission.tex` (Magnus Hellstrøm
    - Under `Preadditive` + `MonoidalCategory` alone, the outer coface maps $f \mapsto \omega \circ (f \otimes 1_M)$ and $f \mapsto \nu \circ (1_M \otimes f) \circ \alpha^1$ need not preserve zero or addition of morphisms, so $d^k$ and $\delta^i$ fail to be morphisms in $\mathbf{Ab}$ and $d^{k+1} \circ d^k = 0$ can fail even on $f = 0$.
    - Specifically, take $\mathscr{K} = \mathbf{Ab}$ (`AddCommGrpCat.{0}`) equipped with its categorical biproduct (cartesian) monoidal structure $(\mathbf{Ab}, \times, 0)$, which is genuinely `Preadditive` and a `MonoidalCategory`. Let $M = \mathbb{Z}$ be the monoid object with unit $\eta = 0 : 0 \to \mathbb{Z}$ and addition $\mu(a, b) = a + b$, and $X = \mathbb{Z}$ its regular bimodule. Evaluating the outer right-action term $f \mapsto \omega \circ (f \otimes 1_{\mathbb{Z}})$ on $f = 0 : \mathbb{Z} \to \mathbb{Z}$ yields $(a, b) \mapsto 0(a) + b = b$, which sends $(0, 1) \mapsto 1 \ne 0$. Hence it fails $0 \mapsto 0$ and additivity, and $d^1(d^0(0)) = d^1(0) \ne 0$.
 
-3. **Compiling Lean counterexamples (`Papers/arxiv-2201.09401/BenchmarksAndErrata.lean`)**:
+3. **Compiling Lean counterexamples (`Papers/arxiv_2201_09401/BenchmarksAndErrata.lean`)**:
    - `Papers.arxiv_2201_09401.biproductAddCommGrp_not_monoidalPreadditive`: proves `¬ MonoidalPreadditive AddCommGrpCat.{0}` under `AddCommGrpCat.cartesianMonoidalCategory`.
    - `Papers.arxiv_2201_09401.biproductAddCommGrp_literal_d1_zero_ne_zero`: exhibits `biproductIntMon` (`Mon AddCommGrpCat.{0}`) and its regular bimodule, proving that the outer right-action map at $f = 0$ evaluates to $1 \ne 0$ at `(0, 1)`, fails additivity at `0 + 0`, and violates `d^1(d^0(0)) = 0`.
 
-4. **Amended formulation (`Papers/arxiv-2201.09401/HochschildCochainComplex.lean`, `HochschildCosimplicial.lean`, `HochschildComparison.lean`)**:
+4. **Amended formulation (`Papers/arxiv_2201_09401/HochschildCochainComplex.lean`, `HochschildCosimplicial.lean`, `HochschildComparison.lean`)**:
    - Adding `[MonoidalPreadditive C]` alongside `[Preadditive C]` and `[MonoidalCategory C]` makes all coface morphisms `AddMonoidHom`s in `AddCommGrpCat.{v}`, ensuring `d^{k+1} ∘ d^k = 0` (`hochschildNatDiff_comp_hochschildNatDiff`), the cosimplicial object axioms (`hochschildCosimplicialObject`), and the comparison theorem (`hochschildCosimplicialComplexIso`).
 
 ---
@@ -45,10 +45,10 @@ Compiled TeX source: `hochschild_bims_jul_rev_submission.tex` (Magnus Hellstrøm
    - At $k > 0$, there are $k + 2$ summands (indexed $0 \le i \le k + 1$), consisting of the left outer map ($i = 0$), the $k$ adjacent multiplications on $M^{\otimes (k+1)}$ ($1 \le i \le k$, starting with the front-pair multiplication $\mu \otimes 1_M \cdots$ described in `lines 1300–1309` and continuing with $1_{M^{\otimes r}} \otimes \mu \otimes \cdots$ for $1 \le r \le k - 1$), and the right outer map ($i = k + 1$). Summing only $0 \le i \le k$ omits the front-pair multiplication term (and for $k = 1$, leaves no $\mu$ term at all, giving $d^1_{\mathrm{lit}}(g)(m_1, m_2) = m_1 \cdot g(m_2) - g(m_1) \cdot m_2$).
    - Taking $\mathscr{K} = \mathrm{Mod}_{\mathbb{Z}}$ (`ModuleCat.{0} ℤ`) and $M = X = M_2(\mathbb{Z})$ with $x(1) = E_{11}$, we have $d^0(x)(y) = \pm (y E_{11} - E_{11} y)$, and evaluating the literal two-term $d^1_{\mathrm{lit}}(d^0(x))$ on $E_{12} \otimes E_{21}$ gives $\pm 2 E_{11} \ne 0$, giving a counterexample to $d^1 \circ d^0 = 0$.
 
-3. **Compiling Lean counterexample (`Papers/arxiv-2201.09401/BenchmarksAndErrata.lean`)**:
+3. **Compiling Lean counterexample (`Papers/arxiv_2201_09401/BenchmarksAndErrata.lean`)**:
    - `Papers.arxiv_2201_09401.literalDefHochD1_comp_d0_ne_zero`: constructs `literalDefHochD1` (summing $0 \le i \le 1$) and proves `literalDefHochD1 matrixTwoIntMon B g ≠ 0` (and likewise for `-g`, corresponding to both signs of $d^0$) for `g = hochschildNatDiff matrixTwoIntMon B 0 (mat2ZUnitHom matE11)`, evaluating to `2 • matE11` (resp. `-(2 : ℤ) • matE11`) at `matE12 ⊗ₜ matE21`, while the repaired `hochschildNatDiff matrixTwoIntMon B 1 g = 0`.
 
-4. **Amended definitions and theorems (`Papers/arxiv-2201.09401/LeftTensorPowers.lean`, `HochschildCochainComplex.lean`, `HochschildCosimplicial.lean`, `HochschildComparison.lean`)**:
+4. **Amended definitions and theorems (`Papers/arxiv_2201_09401/LeftTensorPowers.lean`, `HochschildCochainComplex.lean`, `HochschildCosimplicial.lean`, `HochschildComparison.lean`)**:
    - `leftMulFin M k : Fin (k + 1) → (leftTensorPow M (k + 2) ⟶ leftTensorPow M (k + 1))` includes all $k + 1$ adjacent multiplications (index `0` as the front pair and `1, ..., k` via `α`), giving $n + 2$ coface maps `hochschildCoface M X n : Fin (n + 2) → ...` and `hochschildNatDiff M X n = ∑ i : Fin (n + 2), (-1)^i • hochschildCoface M X n i`, which satisfies `hochschildNatDiff_comp_hochschildNatDiff` and matches `alternatingCofaceMapComplex` (`hochschildCosimplicialComplexIso`).
 
 ---
@@ -66,10 +66,10 @@ Compiled TeX source: `hochschild_bims_jul_rev_submission.tex` (Magnus Hellstrøm
    - Concretely, in $\mathrm{Mod}_{\mathbb{Z}}$ (`ModuleCat.{0} ℤ`), let $M = \mathbb{Z} \times \mathbb{Z}$ and let $X = \mathbb{Z}$ be the $M$-bimodule with left action $(a, b) \cdot x = a x$ and right action $x \cdot (a, b) = b x$. On $f = \mathrm{id}_{\mathbb{Z}} : \mathbb{Z} \to \mathbb{Z}$ evaluated at $(0, 1) \otimes (0, 1)$, $(\delta^1 \delta^0_{\mathrm{swap}}(f))((0, 1), (0, 1)) = 1 \ne 0 = (\delta^0 \delta^0_{\mathrm{swap}}(f))((0, 1), (0, 1))$ and $(\delta^2 \delta^0_{\mathrm{swap}}(f))((0, 1), (0, 1)) = 1 \ne 0 = (\delta^0 \delta^1_{\mathrm{swap}}(f))((0, 1), (0, 1))$; on $g(a, b) = a$ at $(0, 1)$, $(\sigma^0 \delta^2(g))(0, 1) = 1 \ne 0 = (\delta^1_{\mathrm{swap}} \sigma^0(g))(0, 1)$.
    - Likewise, ordering $d^0$ in Definition 2.5 (`lines 1386–1387`) as right-minus-left produces $-(\delta^0 - \delta^1)$ rather than $\delta^0 - \delta^1$ as stated in Theorem 3.8 (`line 1717`) once $\delta^0, \delta^1$ at $k = 0$ are aligned.
 
-3. **Compiling Lean counterexample (`Papers/arxiv-2201.09401/BenchmarksAndErrata.lean`)**:
+3. **Compiling Lean counterexample (`Papers/arxiv_2201_09401/BenchmarksAndErrata.lean`)**:
    - `Papers.arxiv_2201_09401.prodIntBimod_swapped_deg0_coface_fails_cosimplicial`: exhibits `prodIntMon` and `prodIntSwitchBimod`, giving a counterexample to all three identities for `swappedDeg0Coface0` / `swappedDeg0Coface1` while verifying the corresponding true identities on `hochschildCosimplicialObject prodIntMon prodIntSwitchBimod`.
 
-4. **Amended definitions and theorems (`Papers/arxiv-2201.09401/HochschildCochainComplex.lean`, `HochschildCosimplicial.lean`, `HochschildComparison.lean`)**:
+4. **Amended definitions and theorems (`Papers/arxiv_2201_09401/HochschildCochainComplex.lean`, `HochschildCosimplicial.lean`, `HochschildComparison.lean`)**:
    - Aligning degree-$0$ cofaces as $\delta^0(f) = \nu \circ (1_M \otimes f) \circ \rho_M^{-1}$ (left action) and $\delta^1(f) = \omega \circ (f \otimes 1_M) \circ \lambda_M^{-1}$ (right action) and setting $d^0 = \delta^0 - \delta^1$ makes all six cosimplicial identities hold across all degrees (`hochschildCosimplicialObject`) and makes Theorem 3.8 hold on the nose (`hochschildCosimplicialComplexIso`).
 
 ---
@@ -84,12 +84,12 @@ Compiled TeX source: `hochschild_bims_jul_rev_submission.tex` (Magnus Hellstrøm
    - In the simplex category $\mathbf{\Delta}$, the corresponding relation between face maps $\epsilon_i : [k - 1] \to [k]$ and degeneracy maps $\zeta_j : [k] \to [k - 1]$ for $i > j + 1$ is $\zeta_j \circ \epsilon_i = \epsilon_{i-1} \circ \zeta_j$. Because a cosimplicial object $A : \mathbf{\Delta} \to \mathscr{K}$ is a covariant functor, the induced identity is $\sigma^j \delta^i = \delta^{i-1} \sigma^j$, not $\sigma^{i-1} \delta^j$.
    - In $\mathbf{\Delta}$ itself at $k = 1$, $j = 0$, $i = 2$, $(\zeta_0 \circ \epsilon_2)(0) = 0 \ne 1 = (\zeta_1 \circ \epsilon_0)(0)$. On the Hochschild cosimplicial object of the commutative ring $M = \mathbb{Z} \times \mathbb{Z}$ (with regular bimodule $B$), at $k = 2$, $j = 0$, $i = 3$, applying $\sigma^0 \delta^3$ vs $\sigma^2 \delta^0$ to $f((a, b), (c, d)) = (a d, 0)$ at $((0, 1), (1, 0))$ gives $(1, 0) \ne (0, 0)$ (and at $k = 1$, $j = 0$, $i = 2$ on $M_2(\mathbb{Z})$, applying $\sigma^0 \delta^2$ vs $\sigma^1 \delta^0$ to $m \mapsto m E_{12}$ at $E_{21}$ has $(0, 0)$-entry $1 \ne 0$).
 
-3. **Compiling Lean counterexamples (`Papers/arxiv-2201.09401/CosimplicialPresentations.lean`, `BenchmarksAndErrata.lean`)**:
+3. **Compiling Lean counterexamples (`Papers/arxiv_2201_09401/CosimplicialPresentations.lean`, `BenchmarksAndErrata.lean`)**:
    - `Papers.arxiv_2201_09401.Simplex.delta_two_comp_sigma_zero_ne`: proves `SimplexCategory.δ (2 : Fin 3) ≫ SimplexCategory.σ (0 : Fin 2) ≠ SimplexCategory.δ (0 : Fin 3) ≫ SimplexCategory.σ (1 : Fin 2)`.
    - `Papers.arxiv_2201_09401.prodInt_cosimplicial_third_identity_swapped_ne`: proves `A.δ (3 : Fin 4) ≫ A.σ (0 : Fin 3) ≠ A.δ (0 : Fin 4) ≫ A.σ (2 : Fin 3)` and `A.σ (0 : Fin 2) ≫ A.δ (2 : Fin 3) ≠ A.σ (1 : Fin 2) ≫ A.δ (0 : Fin 3)` on `hochschildCosimplicialObject prodIntMon (_root_.Bimod.regular prodIntMon)`.
    - `Papers.arxiv_2201_09401.prodIntSwitchBimod_cosimplicial_third_identity_swapped_ne` and `Papers.arxiv_2201_09401.matrixTwoInt_cosimplicial_third_identity_swapped_ne`: degree-`1` counterexamples on `prodIntSwitchBimod` and `matrixTwoIntMon`.
 
-4. **Amended theorem (`Papers/arxiv-2201.09401/CosimplicialPresentations.lean`, `HochschildCosimplicial.lean`)**:
+4. **Amended theorem (`Papers/arxiv_2201_09401/CosimplicialPresentations.lean`, `HochschildCosimplicial.lean`)**:
    - Replacing $\sigma^{i-1} \delta^j$ with $\delta^{i-1} \sigma^j$ for $i > j + 1$ (`CategoryTheory.CosimplicialObject.δ_comp_σ_of_gt`, `Papers.arxiv_2201_09401.hochschildCosimplicialCoface_comp_codegeneracy_of_gt`) gives the exact necessary and sufficient cosimplicial identities (`Cosimplicial.cosimplicialIdentities`, `Cosimplicial.ofIdentities`, `hochschildCosimplicialObject`).
 
 ## Source & Attribution
@@ -97,7 +97,7 @@ Compiled TeX source: `hochschild_bims_jul_rev_submission.tex` (Magnus Hellstrøm
 - **Title**: *Hochschild Cohomology, Monoid Objects and Monoidal Categories*
 - **Author(s)**: Magnus Hellstrøm-Finnsen
 - **Copyright**: Copyright © 2022 Magnus Hellstrøm-Finnsen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2201.09401 (`arXiv:2201.09401`); DOI: https://doi.org/10.1007/s41980-020-00443-0; Bull. Iran. Math. Soc. (2020)
+- **Source**: https://arxiv.org/abs/2201.09401 (`arXiv:2201.09401v1`); DOI: https://doi.org/10.1007/s41980-020-00443-0; Bull. Iran. Math. Soc. (2020)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -111,7 +111,6 @@ Compiled TeX source: `hochschild_bims_jul_rev_submission.tex` (Magnus Hellstrøm
 
 | Module | Contents |
 |:--- |:--- |
-| [`Papers/arxiv-2201.09401.lean`](Papers/arxiv_2201_09401/) | Top-level module re-exporting all seven leaf modules. |
 | [`MonoidAndBimoduleObjects.lean`](Papers/arxiv_2201_09401/MonoidAndBimoduleObjects.lean) | Section 1: Mac Lane coherence (`FreeMonoidalCategory`), monoid/module/bimodule objects (`MonObj`, `ModObj`, `RightModObj`, `RightMod`, `Bimod`), Proposition 1.8 (3D prism commutativity and full-embedding characterization of `Bimod`), and `Matrix (Fin 2) (Fin 2) ℤ` instantiation in `ModuleCat ℤ`. |
 | [`LeftTensorPowers.lean`](Papers/arxiv_2201_09401/LeftTensorPowers.lean) | Section 2 tensor conventions: left-associated tensor powers `leftTensorPow`, comparison `leftTensorPowIsoRight` with `TauCeti.tensorPow`, left-factor splitting `splitLeftAssoc` ($\alpha^1$), adjacent multiplications `leftMulFin`, unit insertions `insertUnitFin`, and all monoidal coherence / simplicial-style identities. |
 | [`HochschildCochainComplex.lean`](Papers/arxiv_2201_09401/HochschildCochainComplex.lean) | Section 2: `ℤ`-graded Hochschild cochain complex `hochschildCochainComplex`, coface operators `hochschildCoface`, alternating differentials `hochschildNatDiff` ($d^2 = 0$), Hochschild cohomology `hochschildCohomology` and explicit quotient realization, quasi-centre `quasiCentreIsoKer`, and bimodule functoriality. |

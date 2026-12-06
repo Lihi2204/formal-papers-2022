@@ -48,7 +48,7 @@ of Hunter Waldron, *Bijective Approaches for Schmidt-Type Theorems* (`arXiv:2207
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2207_14586
 

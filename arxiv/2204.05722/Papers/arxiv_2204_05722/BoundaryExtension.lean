@@ -19,7 +19,7 @@ import Mathlib.Data.Set.Card.Arithmetic
 # Boundary-Anchored Extension and Theorem 3
 
 Re-exports `Papers.arxiv_2204_05722.BoundaryExtensionBase` (Appendix background identities,
-constructive boundary-anchored extension `extMap`, and Case-1 counterexample
+constructive boundary-anchored extension `extMap`, and erratum counterexample
 `refute_appendix_nonwandering_decomp`) and formalizes Theorem 3
 (`SIMPLIFIEDALGOarXiv2022.tex:571-573`, Appendix `L1194-1218`) of Amigó and Giménez,
 *"A simplified algorithm for the topological entropy of multimodal maps"*, `arXiv:2204.05722v1`:

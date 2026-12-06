@@ -71,6 +71,7 @@ public section
 /-! ### Ordered Matrix Products and Linear Time-Varying Dynamics -/
 
 /-- Decreasing matrix product `A b * A (b - 1) * ... * A a` for `a ≤ b`, and `1` for `b < a`. -/
+@[nolint defsWithUnderscore]
 def matProd {d : ℕ} (A : ℕ → Matrix (Fin d) (Fin d) ℝ) (a : ℕ) :
     ℕ → Matrix (Fin d) (Fin d) ℝ
   | 0 => if a = 0 then A 0 else 1
@@ -164,6 +165,7 @@ private lemma matProd_comm_left {d : ℕ} (A : ℕ → Matrix (Fin d) (Fin d) �
     · simp
 
 /-- Linear time-varying discrete dynamics `w_{k+1} = A_k w_k + ε_k`. -/
+@[nolint defsWithUnderscore]
 def linearDynIterates {d : ℕ} (A : ℕ → Matrix (Fin d) (Fin d) ℝ) (w₀ : Fin d → ℝ)
     (ε : ℕ → Fin d → ℝ) : ℕ → Fin d → ℝ
   | 0 => w₀
@@ -298,6 +300,7 @@ theorem anti_variation_of_constants_of_eq_one {d : ℕ} (A : ℕ → Matrix (Fin
 /-! ### Scalar Linear Dynamics on `Euc d` -/
 
 /-- Scalar time-varying linear dynamics `w_{k+1} = ρ_k • w_k + ε_k` on `Euc d`. -/
+@[nolint defsWithUnderscore]
 def scalarDynIterates {d : ℕ} (ρ : ℕ → ℝ) (w₀ : Euc d) (ε : ℕ → Euc d) : ℕ → Euc d
   | 0 => w₀
   | k + 1 => ρ k • scalarDynIterates ρ w₀ ε k + ε k
@@ -700,6 +703,7 @@ theorem reversed_trend_std_strictMonoOn :
 
 /-- Auxiliary sequence `ν_k = ∑_{i=0}^{k-1} (1 - ρ_{i+1})^2 ∏_{j=i+2}^k ρ_j^2` from the proof
 of Proposition C.7 (`appendix.tex:357`). -/
+@[nolint defsWithUnderscore]
 def nuSeq (ρ : ℕ → ℝ) (k : ℕ) : ℝ :=
   ∑ i ∈ Finset.range k, (1 - ρ (i + 1)) ^ 2 * ∏ j ∈ Finset.Icc (i + 2) k, (ρ j) ^ 2
 

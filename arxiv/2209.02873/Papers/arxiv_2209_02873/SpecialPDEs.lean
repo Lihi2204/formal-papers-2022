@@ -50,15 +50,15 @@ strict row diagonal dominance / invertibility results.
 ## Source correspondence
 
 * `revision_1.tex` (`arXiv:2209.02873v1`):
-  Section `\label{sec:stability}` (`\label{eq:c}`–`\label{eq_matrix_y}`, Remark lines 503–505)
-  and Section `\label{sec:numerical}` (`a(z) = z + 1`, `b(z) = (z + 1)^2` on `[0, 1]`).
+  Section 3 (Eqs. (39)–(43), Remark 9, lines 503–505)
+  and Section 5 (`a(z) = z + 1`, `b(z) = (z + 1)^2` on `[0, 1]`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2209_02873
 
@@ -83,7 +83,8 @@ noncomputable def constCoeffPDE (c : ℝ) (hc : 0 < c) (zLeft zRight : ℝ) (hz 
 
 /-- Spatial step `dz` for `constCoeffPDE c hc zLeft zRight hz`. -/
 theorem constCoeffPDE_dz (c : ℝ) (hc : 0 < c) (zLeft zRight : ℝ) (hz : zLeft < zRight)
-    (N : ℕ) : (constCoeffPDE c hc zLeft zRight hz).dz N = (zRight - zLeft) / N := rfl
+    (N : ℕ) : (constCoeffPDE c hc zLeft zRight hz).dz N = (zRight - zLeft) / N := by
+  rw [CompactConvDiffPDE.dz_def]; rfl
 
 /-- For `constCoeffPDE c hc zLeft zRight hz`, `γ_i = 1` at every grid index `i`. -/
 theorem constCoeffPDE_gammaCoeff (c : ℝ) (hc : 0 < c) (zLeft zRight : ℝ)
@@ -110,31 +111,31 @@ theorem constCoeffPDE_alphaCoeff (c : ℝ) (hc : 0 < c) (zLeft zRight : ℝ)
 
 /-- Constant-coefficient subdiagonal entry `c₁ = (2 + δz) / (24 * δv)` of `X₁`. -/
 noncomputable def constC1 (dz dv : ℝ) : ℝ := (2 + dz) / (24 * dv)
-theorem constC1_def (dz dv : ℝ) : constC1 dz dv = (2 + dz) / (24 * dv) := rfl
+theorem constC1_def (dz dv : ℝ) : constC1 dz dv = (2 + dz) / (24 * dv) := by rfl
 
 /-- Constant-coefficient diagonal entry `c₂ = 5 / (6 * δv)` of `X₁`. -/
 noncomputable def constC2 (dv : ℝ) : ℝ := 5 / (6 * dv)
-theorem constC2_def (dv : ℝ) : constC2 dv = 5 / (6 * dv) := rfl
+theorem constC2_def (dv : ℝ) : constC2 dv = 5 / (6 * dv) := by rfl
 
 /-- Constant-coefficient superdiagonal entry `c₃ = (2 - δz) / (24 * δv)` of `X₁`. -/
 noncomputable def constC3 (dz dv : ℝ) : ℝ := (2 - dz) / (24 * dv)
-theorem constC3_def (dz dv : ℝ) : constC3 dz dv = (2 - dz) / (24 * dv) := rfl
+theorem constC3_def (dz dv : ℝ) : constC3 dz dv = (2 - dz) / (24 * dv) := by rfl
 
 /-- Constant-coefficient subdiagonal entry `y₁ = -c / (2 * δz) - (c + c * δz ^ 2 / 12) / δz ^ 2`
 of `Y₁`. -/
 noncomputable def constY1 (c dz : ℝ) : ℝ := -c / (2 * dz) - (c + c * dz ^ 2 / 12) / dz ^ 2
 theorem constY1_def (c dz : ℝ) :
-    constY1 c dz = -c / (2 * dz) - (c + c * dz ^ 2 / 12) / dz ^ 2 := rfl
+    constY1 c dz = -c / (2 * dz) - (c + c * dz ^ 2 / 12) / dz ^ 2 := by rfl
 
 /-- Constant-coefficient diagonal entry `y₂ = 2 * (c + c * δz ^ 2 / 12) / δz ^ 2` of `Y₁`. -/
 noncomputable def constY2 (c dz : ℝ) : ℝ := 2 * (c + c * dz ^ 2 / 12) / dz ^ 2
-theorem constY2_def (c dz : ℝ) : constY2 c dz = 2 * (c + c * dz ^ 2 / 12) / dz ^ 2 := rfl
+theorem constY2_def (c dz : ℝ) : constY2 c dz = 2 * (c + c * dz ^ 2 / 12) / dz ^ 2 := by rfl
 
 /-- Constant-coefficient superdiagonal entry `y₃ = c / (2 * δz) - (c + c * δz ^ 2 / 12) / δz ^ 2`
 of `Y₁`. -/
 noncomputable def constY3 (c dz : ℝ) : ℝ := c / (2 * dz) - (c + c * dz ^ 2 / 12) / dz ^ 2
 theorem constY3_def (c dz : ℝ) :
-    constY3 c dz = c / (2 * dz) - (c + c * dz ^ 2 / 12) / dz ^ 2 := rfl
+    constY3 c dz = c / (2 * dz) - (c + c * dz ^ 2 / 12) / dz ^ 2 := by rfl
 
 /-- Specialization of `pCoeff` for `constCoeffPDE` equals `constC1`. -/
 theorem constCoeffPDE_pCoeff (c : ℝ) (hc : 0 < c) (zLeft zRight : ℝ)
@@ -146,7 +147,8 @@ theorem constCoeffPDE_pCoeff (c : ℝ) (hc : 0 < c) (zLeft zRight : ℝ)
 /-- Specialization of `qCoeff` for `constCoeffPDE` equals `constC2`. -/
 theorem constCoeffPDE_qCoeff (c : ℝ) (hc : 0 < c) (zLeft zRight : ℝ)
     (hz : zLeft < zRight) (N : ℕ) (dv : ℝ) (i : ℕ) :
-    (constCoeffPDE c hc zLeft zRight hz).qCoeff N dv i = constC2 dv := rfl
+    (constCoeffPDE c hc zLeft zRight hz).qCoeff N dv i = constC2 dv := by
+  rw [CompactConvDiffPDE.qCoeff_def, constC2_def]
 
 /-- Specialization of `rCoeff` for `constCoeffPDE` equals `constC3`. -/
 theorem constCoeffPDE_rCoeff (c : ℝ) (hc : 0 < c) (zLeft zRight : ℝ)
@@ -186,7 +188,7 @@ noncomputable def constCompactMatX (N : ℕ) (dz dv : ℝ) : Matrix (Fin (N - 1)
     (N - 1)
 theorem constCompactMatX_def (N : ℕ) (dz dv : ℝ) :
     constCompactMatX N dz dv = Matrix.tridiagonalMatrix (fun _ ↦ constC1 dz dv)
-      (fun _ ↦ constC2 dv) (fun _ ↦ constC3 dz dv) (N - 1) := rfl
+      (fun _ ↦ constC2 dv) (fun _ ↦ constC3 dz dv) (N - 1) := by rfl
 @[simp, grind =] theorem constCompactMatX_apply (N : ℕ) (dz dv : ℝ) (i j : Fin (N - 1)) :
     constCompactMatX N dz dv i j =
       if (i : ℕ) = j then constC2 dv
@@ -200,7 +202,7 @@ noncomputable def constCompactMatY (N : ℕ) (c dz : ℝ) : Matrix (Fin (N - 1))
     (N - 1)
 theorem constCompactMatY_def (N : ℕ) (c dz : ℝ) :
     constCompactMatY N c dz = Matrix.tridiagonalMatrix (fun _ ↦ constY1 c dz)
-      (fun _ ↦ constY2 c dz) (fun _ ↦ constY3 c dz) (N - 1) := rfl
+      (fun _ ↦ constY2 c dz) (fun _ ↦ constY3 c dz) (N - 1) := by rfl
 @[simp, grind =] theorem constCompactMatY_apply (N : ℕ) (c dz : ℝ) (i j : Fin (N - 1)) :
     constCompactMatY N c dz i j =
       if (i : ℕ) = j then constY2 c dz
@@ -213,14 +215,14 @@ noncomputable def constCompactMatW (N : ℕ) (c dz dv : ℝ) :
     Matrix (Fin (N - 1)) (Fin (N - 1)) ℝ :=
   (constCompactMatX N dz dv)⁻¹ * constCompactMatY N c dz
 theorem constCompactMatW_def (N : ℕ) (c dz dv : ℝ) :
-    constCompactMatW N c dz dv = (constCompactMatX N dz dv)⁻¹ * constCompactMatY N c dz := rfl
+    constCompactMatW N c dz dv = (constCompactMatX N dz dv)⁻¹ * constCompactMatY N c dz := by rfl
 
 /-- Constant-coefficient Crank–Nicolson spatial matrix `Ỹ₁ = (1 / 2) • Y₁`. -/
 noncomputable def constCompactMatYTilde (N : ℕ) (c dz : ℝ) :
     Matrix (Fin (N - 1)) (Fin (N - 1)) ℝ :=
   (1 / 2 : ℝ) • constCompactMatY N c dz
 theorem constCompactMatYTilde_def (N : ℕ) (c dz : ℝ) :
-    constCompactMatYTilde N c dz = (1 / 2 : ℝ) • constCompactMatY N c dz := rfl
+    constCompactMatYTilde N c dz = (1 / 2 : ℝ) • constCompactMatY N c dz := by rfl
 
 /-- Constant-coefficient Crank–Nicolson matrix `W̃₁ = X₁⁻¹ * Ỹ₁`. -/
 noncomputable def constCompactMatWTilde (N : ℕ) (c dz dv : ℝ) :
@@ -228,7 +230,7 @@ noncomputable def constCompactMatWTilde (N : ℕ) (c dz dv : ℝ) :
   (constCompactMatX N dz dv)⁻¹ * constCompactMatYTilde N c dz
 theorem constCompactMatWTilde_def (N : ℕ) (c dz dv : ℝ) :
     constCompactMatWTilde N c dz dv =
-      (constCompactMatX N dz dv)⁻¹ * constCompactMatYTilde N c dz := rfl
+      (constCompactMatX N dz dv)⁻¹ * constCompactMatYTilde N c dz := by rfl
 
 /-- Identity `W̃₁ = (1 / 2) • W₁` for the constant-coefficient Crank–Nicolson matrix. -/
 theorem constCompactMatWTilde_eq_half_mul (N : ℕ) (c dz dv : ℝ) :
@@ -319,6 +321,12 @@ noncomputable def paperBenchmarkPDE : CompactConvDiffPDE where
   hb_pos := fun z hz ↦ by nlinarith [hz.1]
   ha_c2 := (contDiff_id.add contDiff_const).contDiffOn
   hb_c2 := ((contDiff_id.add contDiff_const).pow 2).contDiffOn
+
+/-- Coefficient `a(z) = z + 1` of `paperBenchmarkPDE`. -/
+theorem paperBenchmarkPDE_a : paperBenchmarkPDE.a = fun z ↦ z + 1 := by rfl
+
+/-- Coefficient `b(z) = (z + 1) ^ 2` of `paperBenchmarkPDE`. -/
+theorem paperBenchmarkPDE_b : paperBenchmarkPDE.b = fun z ↦ (z + 1) ^ 2 := by rfl
 
 @[simp, grind =] theorem paperBenchmarkPDE_dz (N : ℕ) : paperBenchmarkPDE.dz N = 1 / N := by
   rw [CompactConvDiffPDE.dz_def]; dsimp [paperBenchmarkPDE]; ring

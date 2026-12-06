@@ -49,7 +49,7 @@ Wasserstein Taylor expansion (Proposition 3.1) under standard Lean axioms.
   and Proposition 3.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,7 +70,7 @@ section WassersteinCalculus
 
 /-- Wasserstein $C^1$ regularity predicate for a functional $u : \mathcal{P}_2(\mathbb{R}^K)
 \to \mathbb{R}$ with linear derivative $\delta u$ and intrinsic derivative $D_m u$. -/
-def IsWassersteinC1 {K : ℕ}
+@[expose] def IsWassersteinC1 {K : ℕ}
     (u : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K)) → ℝ)
     (δu : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K)) →
       EuclideanSpace ℝ (Fin K) → ℝ)
@@ -113,7 +113,7 @@ lemma isWassersteinC1_iff {K : ℕ}
 
 /-- Wasserstein $C^2$ regularity predicate for a functional $u : \mathcal{P}_2(\mathbb{R}^K)
 \to \mathbb{R}$ with derivatives $(\delta u, D_m u, \delta D_m u, D_x D_m u, D^2_{mm} u)$. -/
-def IsWassersteinC2 {K : ℕ}
+@[expose] def IsWassersteinC2 {K : ℕ}
     (u : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K)) → ℝ)
     (δu : TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin K)) →
       EuclideanSpace ℝ (Fin K) → ℝ)
@@ -205,7 +205,7 @@ lemma isWassersteinC2_iff {K : ℕ}
         |D2mmu m x y p q| ≤ C * (1 + ‖x‖ ^ 2 + ‖y‖ ^ 2)) := Iff.rfl
 
 /-- Entrywise expectation $\int M(x) \, dm(x)$ of a matrix-valued function. -/
-def expectMatrix {K : ℕ}
+@[expose] def expectMatrix {K : ℕ}
     (M : EuclideanSpace ℝ (Fin K) → Matrix (Fin K) (Fin K) ℝ)
     (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) : Matrix (Fin K) (Fin K) ℝ :=
   Matrix.of fun p q ↦ ∫ x, M x p q ∂(m : Measure (EuclideanSpace ℝ (Fin K)))
@@ -226,7 +226,7 @@ lemma expectMatrix_apply {K : ℕ}
 
 /-- Entrywise double expectation $\int\int M(x, y) \, dm(y) \, dm(x)$ of a matrix-valued
 function of two variables. -/
-def expectDoubleMatrix {K : ℕ}
+@[expose] def expectDoubleMatrix {K : ℕ}
     (M : EuclideanSpace ℝ (Fin K) → EuclideanSpace ℝ (Fin K) → Matrix (Fin K) (Fin K) ℝ)
     (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) : Matrix (Fin K) (Fin K) ℝ :=
   Matrix.of fun p q ↦
@@ -566,7 +566,7 @@ theorem isWassersteinC2_sq_integral_sin {K : ℕ} (hK : 0 < K) :
 
 /-- Coordinatewise expectation $V([m]) = \int V(x) \, dm(x) \in \mathbb{R}^K$ of a vector field
 $V : \mathbb{R}^K \to \mathbb{R}^K$. -/
-def expectVec {K : ℕ}
+@[expose] def expectVec {K : ℕ}
     (V : EuclideanSpace ℝ (Fin K) → EuclideanSpace ℝ (Fin K))
     (m : ProbabilityMeasure (EuclideanSpace ℝ (Fin K))) :
     EuclideanSpace ℝ (Fin K) :=
@@ -934,7 +934,7 @@ theorem sum_expectVec_Dmu_eq_one_of_shift {K : ℕ}
 /-- Positive-signal adversary mean-shift vector
 $\mathcal{V}_{a, i} = \sum_{j : i \in j} \frac{a(j)}{\hat{a}(i)} e_{j^c} \in \mathbb{R}^K$
 (`BEZ_verification_sep1.tex` L472). -/
-def advMeanShiftPos {K : ℕ} (a : AdvDist K) (i : Fin K) : EuclideanSpace ℝ (Fin K) :=
+@[expose] def advMeanShiftPos {K : ℕ} (a : AdvDist K) (i : Fin K) : EuclideanSpace ℝ (Fin K) :=
   ∑ j ∈ Finset.univ.filter (fun j : Finset (Fin K) ↦ i ∈ j),
     (a.1 j / hatAdv a (i, true)) • subsetVec K jᶜ
 
@@ -955,7 +955,7 @@ lemma advMeanShiftPos_apply {K : ℕ} (a : AdvDist K) (i k : Fin K) :
 /-- Negative-signal adversary mean-shift vector
 $\mathcal{V}_{a, -i} = \sum_{j : i \notin j} \frac{a(j)}{\hat{a}(-i)} e_j \in \mathbb{R}^K$
 (`BEZ_verification_sep1.tex` L472). -/
-def advMeanShiftNeg {K : ℕ} (a : AdvDist K) (i : Fin K) : EuclideanSpace ℝ (Fin K) :=
+@[expose] def advMeanShiftNeg {K : ℕ} (a : AdvDist K) (i : Fin K) : EuclideanSpace ℝ (Fin K) :=
   ∑ j ∈ Finset.univ.filter (fun j : Finset (Fin K) ↦ i ∉ j),
     (a.1 j / hatAdv a (i, false)) • subsetVec K j
 
@@ -1282,7 +1282,7 @@ private lemma tendsto_firstOrder_signal {K : ℕ}
   rw [hcongr, ← mul_assoc, mul_inv_cancel₀ hsqrt_ne, one_mul, hsum_int S hint_j]
   exact Finset.sum_congr rfl fun j _ ↦ (intervalIntegral.integral_const_mul _ _).symm
 
-/-- Proposition 3.1 (`\label{p:firstorder}`, positive signal): first-order Wasserstein expansion
+/-- Proposition 3.1 (positive signal): first-order Wasserstein expansion
 $\lim_{T \to \infty} \sqrt{T}(u(A^{a, m}_{i, \sqrt{T}}) - u(m)) =
 -\langle \mathcal{V}_{a, i}, D_m u(m, [m]) \rangle$ when $0 < \hat{a}(i)$. -/
 theorem tendsto_firstOrder_pos {K : ℕ}
@@ -1308,7 +1308,7 @@ theorem tendsto_firstOrder_pos {K : ℕ}
   rw [← inner_neg_left, ← heq]
   exact tendsto_firstOrder_signal hu m a hy
 
-/-- Proposition 3.1 (`\label{p:firstorder}`, negative signal): first-order Wasserstein expansion
+/-- Proposition 3.1 (negative signal): first-order Wasserstein expansion
 $\lim_{T \to \infty} \sqrt{T}(u(A^{a, m}_{-i, \sqrt{T}}) - u(m)) =
 \langle \mathcal{V}_{a, -i}, D_m u(m, [m]) \rangle$ when $0 < \hat{a}(-i)$. -/
 theorem tendsto_firstOrder_neg {K : ℕ}

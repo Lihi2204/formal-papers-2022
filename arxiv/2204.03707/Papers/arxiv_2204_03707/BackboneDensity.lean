@@ -64,8 +64,8 @@ and joint non-vacuity on `K_4 ⊂ Fin 5` from `HLPF_Arxiv.tex`
 
 ## Source correspondence
 
-- `HLPF_Arxiv.tex` Section 2 (`\eqref{p0}`, `\eqref{p0_1}`, `\eqref{p1}`): outer optimization
-  over backbones `(H, E_H)` and routing paths.
+- `HLPF_Arxiv.tex` Section 2 (`(HLP)` at line 169, `(HLP^1)` at line 177, `(HLPLF)` at line 198):
+  outer optimization over backbones `(H, E_H)` and routing paths.
 - `HLPF_Arxiv.tex` Section 3 (Figure 1, `fig3a`, `fig3b`, `fig3d`) and Section 4 (Figure 2,
   `fig3b`, `fig3c`, `fig3d`, lines 408–428, 466–496): single-arc vs multi-arc backup routing,
   shortest-path backup decoding, Proposition 4.1 replacement remark, and Gomory–Hu `argmax`
@@ -738,24 +738,39 @@ theorem fig2_loop_orig_backup_feasible :
         List.isChain_cons_cons.mpr ⟨mem_erase.mpr ⟨by decide, mem_fig1Edges_mk 3 2 (by decide)⟩,
           List.isChain_singleton _⟩⟩⟩⟩⟩⟩
 
-/-- Concrete five-node `HubNetwork` instance with strictly positive demands, off-diagonal
-transportation distances, handling costs, discount factor `1 / 2`, and failure probabilities
-`1 / 5`. -/
-noncomputable def k4Network : HubNetwork (Fin 5) Unit :=
+/-- Multi-commodity routing variables on `Fin 5` sending commodity `0` across `(0, 1)` and
+commodity `1` across `(2, 3)` inside the open `K_4` backbone `{0, 1, 2, 3}`. -/
+def k4MultiX (r : Fin 2) (k l : Fin 5) : ℝ :=
+  if r = 0 then (if k = 0 ∧ l = 1 then 1 else 0)
+  else (if k = 2 ∧ l = 3 then 1 else 0)
+
+lemma k4MultiX_def (r : Fin 2) (k l : Fin 5) :
+    k4MultiX r k l =
+      if r = 0 then (if k = 0 ∧ l = 1 then 1 else 0)
+      else (if k = 2 ∧ l = 3 then 1 else 0) := by
+  rw [k4MultiX]
+
+/-- Concrete five-node multi-commodity `HubNetwork` instance with strictly positive demands,
+off-diagonal transportation distances, handling costs, discount factor `1 / 2`, and failure
+probabilities `1 / 5`. -/
+noncomputable def k4Network : HubNetwork (Fin 5) (Fin 2) :=
   HubNetwork.ofDiscountedCosts (fun _ ↦ 100) (fun _ ↦ 10) (1 / 2) (fun _ ↦ 2) (fun _ ↦ 2)
-    (fun i j ↦ if i = j then 0 else 2) (fun _ ↦ 0) (fun _ ↦ 4) (fun _ ↦ 10) (fun _ ↦ 1 / 5)
+    (fun i j ↦ if i = j then 0 else 2)
+    (fun r ↦ if r = 0 then 0 else 2) (fun r ↦ if r = 0 then 4 else 1)
+    (fun r ↦ if r = 0 then 10 else 5) (fun _ ↦ 1 / 5)
 
 lemma k4Network_def :
     k4Network =
       HubNetwork.ofDiscountedCosts (fun _ ↦ 100) (fun _ ↦ 10) (1 / 2) (fun _ ↦ 2) (fun _ ↦ 2)
-        (fun i j ↦ if i = j then 0 else 2) (fun _ ↦ 0) (fun _ ↦ 4) (fun _ ↦ 10)
-        (fun _ ↦ 1 / 5) := by rw [k4Network]
+        (fun i j ↦ if i = j then 0 else 2)
+        (fun r ↦ if r = 0 then 0 else 2) (fun r ↦ if r = 0 then 4 else 1)
+        (fun r ↦ if r = 0 then 10 else 5) (fun _ ↦ 1 / 5) := by rw [k4Network]
 
 private lemma k4Network_nonnegCosts : k4Network.NonnegCosts := by
   rw [k4Network_def]
   exact HubNetwork.ofDiscountedCosts_nonnegCosts (fun _ ↦ by norm_num) (by norm_num)
     (fun _ ↦ by norm_num) (fun _ ↦ by norm_num) (fun i j ↦ by split_ifs <;> norm_num)
-    (fun _ ↦ by norm_num)
+    (fun r ↦ by split_ifs <;> norm_num)
 
 private lemma k4Network_validProbs : k4Network.ValidProbs := by
   rw [HubNetwork.validProbs_iff, k4Network_def, HubNetwork.ofDiscountedCosts_p]
@@ -764,14 +779,27 @@ private lemma k4Network_validProbs : k4Network.ValidProbs := by
 private lemma openHubs_k4z : openHubs k4z = ({0, 1, 2, 3} : Finset (Fin 5)) := by
   ext v; rw [mem_openHubs]; fin_cases v <;> simp [k4z_def]
 
-/-- Joint intended-domain non-vacuity on `k4Network`: `(k4x, k4y, k4z)` simultaneously satisfies
-cost and probability regularity, `IsHlplfLambdaFeasible 3`, `3`-edge-connectivity with three
-pairwise edge-disjoint paths between any two open hubs, Gomory–Hu cut-tree separation, minimum-cost
-combinatorial backup path existence, and unit loop-excluding backbone density. -/
+private lemma k4MultiX_feasible : IsHlplfLambdaFeasible 3 k4MultiX k4y k4z := by
+  have hbase := k4InFin5_feasible
+  rw [isHlplfLambdaFeasible_iff]
+  refine ⟨?_, ?_, ?_, fun e k hk ↦ hbase.y_le_z hk, fun S hS k hk l hl ↦ hbase.cutset hS hk hl,
+    fun k ↦ hbase.cutset2 k, ?_, fun k ↦ hbase.z_isBinary k, fun e ↦ hbase.y_isBinary e⟩
+  · intro r; fin_cases r <;> simp only [k4MultiX_def, Fin.sum_univ_five] <;> norm_num
+  · intro r k l hkl
+    fin_cases r <;> fin_cases k <;> fin_cases l <;>
+      first | exact absurd rfl hkl | simp [k4MultiX_def, k4y_def]
+  · intro r k; fin_cases r <;> fin_cases k <;> simp [k4MultiX_def, k4y_def]
+  · intro r k l; fin_cases r <;> fin_cases k <;> fin_cases l <;>
+      simp [k4MultiX_def, Optimization.isBinary_iff]
+
+/-- Joint intended-domain non-vacuity on `k4Network`: `(k4MultiX, k4y, k4z)` simultaneously
+satisfies cost and probability regularity, `IsHlplfLambdaFeasible 3`, `3`-edge-connectivity with
+three pairwise edge-disjoint paths between any two open hubs, Gomory–Hu cut-tree separation,
+minimum-cost combinatorial backup path existence, and unit loop-excluding backbone density. -/
 theorem k4InFin5_joint_nonvacuity :
     k4Network.NonnegCosts ∧
     k4Network.ValidProbs ∧
-    IsHlplfLambdaFeasible 3 k4x k4y k4z ∧
+    IsHlplfLambdaFeasible 3 k4MultiX k4y k4z ∧
     (backboneSimpleGraph k4y k4z).IsEdgeConnected 3 ∧
     (∀ u v : {v : Fin 5 // k4z v = 1},
       ∃ P : Fin 3 → (backboneSimpleGraph k4y k4z).Walk u v,
@@ -780,8 +808,8 @@ theorem k4InFin5_joint_nonvacuity :
       TauCeti.TerminalCut.IsCutTree (TauCeti.pairCutCapacity k4y) T w ∧
       ∀ u v : Fin 5, T.Adj u v → ∀ k ∈ T.edgeSide u v, ∀ l ∉ T.edgeSide u v,
         (3 : ℝ) * (k4z k + k4z l - 1) ≤ w s(u, v) + k4y s(k, k)) ∧
-    (∃ (orig : Unit → Fin 5 × Fin 5) (kBar : Unit → Fin 5) (ksBar : Unit → List (Fin 5)),
-      (∀ r k l, k4x r k l = if orig r = (k, l) then 1 else 0) ∧
+    (∃ (orig : Fin 2 → Fin 5 × Fin 5) (kBar : Fin 2 → Fin 5) (ksBar : Fin 2 → List (Fin 5)),
+      (∀ r k l, k4MultiX r k l = if orig r = (k, l) then 1 else 0) ∧
       IsHlplfCombFeasible (openHubs k4z) (activatedEdges k4y) orig kBar ksBar ∧
       ∀ r k₁' ks', ks' ≠ [] →
         IsFeasibleHubPath (openHubs k4z)
@@ -789,7 +817,7 @@ theorem k4InFin5_joint_nonvacuity :
         pathRoutingCost k4Network r (kBar r) (ksBar r) ≤
           pathRoutingCost k4Network r k₁' ks') ∧
     backboneDensityNoLoops (openHubs k4z) (activatedEdges k4y) = 1 := by
-  have hfeas := k4InFin5_feasible
+  have hfeas := k4MultiX_feasible
   have hnoLoops : ∀ k : Fin 5, k4y s(k, k) = 0 := fun k ↦ by
     rw [k4y_def, Sym2.lift_mk]; simp
   obtain ⟨T, w, hT, hsep⟩ := exists_cutTree_separation 3 k4y k4z

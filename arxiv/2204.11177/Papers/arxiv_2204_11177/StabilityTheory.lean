@@ -44,8 +44,7 @@ Highways: Traffic Control by Connected Automated Vehicles* (`arXiv:2204.11177v1`
   `acc_headToTail_norm_tendsto_zero`, `acc_string_stable_eventually_of_uniform`,
   `acc_string_stable_eventually_of_local_quadratic`, `acc_string_unstable_limitation`,
   `homogeneous_ring_charEq_iff`, `homogeneous_ring_waveNumber_dense`: ACC and HV chain/ring
-  stability relations, large-`N` asymptotic regimes, roots-of-unity quantization, and density
-  (–).
+  stability relations, large-`N` asymptotic regimes, roots-of-unity quantization, and density.
 * `atcClosedDenom_eq_mul_one_sub`, `atc_plant_stable_of_decomp`,
   `atc_plant_stable_necessity_false`, `atc_string_boundary_betaB_zero`: virtual-ring
   factorization for ATC closed-loop plant stability, proof of sufficiency, explicit
@@ -57,14 +56,22 @@ Formalizes `2021_IVSAMA_Molnar.tex`, Section 4 (lines 902–1108).
 
 ## Formalization Notes
 
-In `arXiv:2204.11177v1`, the paper writes the
-denominator factorization `D(G(s)) = D(T_B(s) Γ(s)) (1 - T_B(s) Γ(s))` and states that
-closed-loop ATC plant stability requires both open-loop plant stability
-(`D(T_B(s) Γ(s)) = 0 ⇒ Re(s) < 0`) and virtual-ring stability (`T_B(s) Γ(s) = 1 ⇒ Re(s) < 0`).
-While sufficiency (`atc_plant_stable_of_decomp`) holds, necessity fails because pole-zero
-cancellation between `D(T_B(s) Γ(s))` and `1 - T_B(s) Γ(s)` can leave `D_closed(s) ≠ 0` at an
-unstable root of `D_ATC(s) = 0`; an explicit positive-parameter counterexample (`atcCexSigma`,
-`atcCexKappa`, `atcCexBetaB`, `atcCexRoot`) is proved in `atc_plant_stable_necessity_false`.
+1. **Ring Stability Zero-Mode Exclusion (Section 4.1.3)**: In `arXiv:2204.11177v1`, the
+   displayed ring stability condition writes `G(s_ℓ) = 1 ⇒ Re(s_ℓ) < 0` while immediately noting
+   that `G(0) = 1` holds automatically on a closed ring (the rigid-body zero mode) and treating
+   `s = 0` as a boundary only when it becomes a double root. Accordingly, `IsRingStable G` excludes
+   `s = 0` (`∀ s : ℂ, s ≠ 0 → G s = 1 → s.re < 0`) so that physical closed-ring head-to-tail
+   transfer functions can satisfy `IsRingStable` non-vacuously (`accHeadToTailTF_ring_nonvacuous`),
+   while coinciding with the unguarded condition whenever `G 0 ≠ 1` such as on virtual rings
+   (`isRingStable_iff_forall_of_zero_ne_one`).
+2. **Necessity in ATC Virtual-Ring Decomposition (Section 4.2)**: In `arXiv:2204.11177v1`, the
+   paper writes the denominator factorization `D(G(s)) = D(T_B(s) Γ(s)) (1 - T_B(s) Γ(s))` and
+   states that closed-loop ATC plant stability requires both open-loop plant stability
+   (`D(T_B(s) Γ(s)) = 0 ⇒ Re(s) < 0`) and virtual-ring stability (`T_B(s) Γ(s) = 1 ⇒ Re(s) < 0`).
+   While sufficiency (`atc_plant_stable_of_decomp`) holds, necessity fails because pole-zero
+   cancellation between `D(T_B(s) Γ(s))` and `1 - T_B(s) Γ(s)` can leave `D_closed(s) ≠ 0` at an
+   unstable root of `D_ATC(s) = 0`; an explicit positive-parameter counterexample (`atcCexSigma`,
+   `atcCexKappa`, `atcCexBetaB`, `atcCexRoot`) is proved in `atc_plant_stable_necessity_false`.
 
 All definitions and theorems are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -157,18 +164,19 @@ theorem isStringBoundary_iff (G : ℂ → ℂ) (ω : ℝ) :
     IsStringBoundary G ω ↔ 0 < ω ∧ ‖G (Complex.I * ω)‖ = 1 := by
   rfl
 
-/-- Ring stability of an open-chain transfer function `G`: all roots of `G s = 1` lie strictly
-in the open left half-plane `s.re < 0`. -/
+/-- Ring stability of a head-to-tail transfer function `G`: all nonzero roots `s ≠ 0` of `G s = 1`
+lie strictly in the open left half-plane `s.re < 0` (excluding the rigid-body zero mode `s = 0`,
+where `G 0 = 1` holds automatically on physical closed rings). -/
 def IsRingStable (G : ℂ → ℂ) : Prop :=
-  ∀ s : ℂ, G s = 1 → s.re < 0
+  ∀ s : ℂ, s ≠ 0 → G s = 1 → s.re < 0
 
 theorem isRingStable_def :
-    IsRingStable = fun G ↦ ∀ s : ℂ, G s = 1 → s.re < 0 := by
+    IsRingStable = fun G ↦ ∀ s : ℂ, s ≠ 0 → G s = 1 → s.re < 0 := by
   rfl
 
 @[simp]
 theorem isRingStable_iff (G : ℂ → ℂ) :
-    IsRingStable G ↔ ∀ s : ℂ, G s = 1 → s.re < 0 := by
+    IsRingStable G ↔ ∀ s : ℂ, s ≠ 0 → G s = 1 → s.re < 0 := by
   rfl
 
 /-- Oscillatory ring stability boundary at positive frequency `ω > 0`: `G (I * ω) = 1`. -/
@@ -204,8 +212,31 @@ theorem isPlantStable_not_hopfPlantBoundary {D : ℂ → ℂ} (hD : IsPlantStabl
 theorem isRingStable_not_ringHopfBoundary {G : ℂ → ℂ} (hG : IsRingStable G) (ω : ℝ) :
     ¬ IsRingHopfBoundary G ω := by
   intro hRing
-  obtain ⟨_, hOne⟩ := (isRingHopfBoundary_iff G ω).mp hRing
-  have hRe : (Complex.I * (ω : ℂ)).re < 0 := (isRingStable_iff G).mp hG _ hOne
+  obtain ⟨hω, hOne⟩ := (isRingHopfBoundary_iff G ω).mp hRing
+  have hNe : Complex.I * (ω : ℂ) ≠ 0 :=
+    mul_ne_zero Complex.I_ne_zero (Complex.ofReal_ne_zero.mpr hω.ne')
+  have hRe : (Complex.I * (ω : ℂ)).re < 0 := (isRingStable_iff G).mp hG _ hNe hOne
+  simp at hRe
+
+/-- When `G 0 ≠ 1` (as for the virtual-ring loop transfer function `T_B(s) Γ(s)` where
+`T_B(0) = 0`), `IsRingStable G` is equivalent to the unguarded condition
+`∀ s : ℂ, G s = 1 → s.re < 0`. -/
+theorem isRingStable_iff_forall_of_zero_ne_one {G : ℂ → ℂ} (h0 : G 0 ≠ 1) :
+    IsRingStable G ↔ ∀ s : ℂ, G s = 1 → s.re < 0 := by
+  constructor
+  · intro h s hs
+    by_cases hs0 : s = 0
+    · subst hs0; exact absurd hs h0
+    · exact h s hs0 hs
+  · intro h s _ hs
+    exact h s hs
+
+/-- Any physical closed-ring transfer function satisfying `G 0 = 1` violates the unguarded
+condition `∀ s : ℂ, G s = 1 → s.re < 0` at the rigid-body zero mode `s = 0`. -/
+theorem not_forall_ring_eq_one_re_lt_zero_of_zero {G : ℂ → ℂ} (h0 : G 0 = 1) :
+    ¬ (∀ s : ℂ, G s = 1 → s.re < 0) := by
+  intro h
+  have hRe : (0 : ℂ).re < 0 := h 0 h0
   simp at hRe
 
 /-- For conjugate-symmetric characteristic denominators `D (star s) = star (D s)`, a Hopf
@@ -475,6 +506,48 @@ theorem atcHeadToTailTF_zero_of {TF TB Γ : ℂ → ℂ}
     (hTF : TF 0 = 1) (hTB : TB 0 = 0) (hΓ : Γ 0 = 1) :
     atcHeadToTailTF TF TB Γ 0 = 1 := by
   simp [atcHeadToTailTF_apply, hTF, hTB, hΓ]
+
+/-- Non-vacuity witness for `IsRingStable` on a physical closed ring (`N = 1`, `α = β = κ = 1`,
+`σ = 0`, `α_H = β_H = κ_H = 1`, `τ = 0`): `G 0 = 1` holds at the rigid-body zero mode while every
+nonzero root of `G s = 1` lies strictly in the open left half-plane (`s = -2`). -/
+theorem accHeadToTailTF_ring_nonvacuous :
+    let G := accHeadToTailTF (accLinkTF 1 1 1 0) (hvChainTF (hvLinkTF 1 1 1 0) 1)
+    G 0 = 1 ∧ IsRingStable G := by
+  dsimp only
+  refine ⟨?_, ?_⟩
+  · refine accHeadToTailTF_zero_of (accLinkTF_zero (by norm_num) 1 0) ?_
+    simp [hvChainTF_apply]
+  · intro s hs0 hs
+    have hDen :
+        s ^ 2 * Complex.exp (s * ((0 : ℝ) : ℂ)) + (((1 : ℝ) : ℂ) + (1 : ℝ)) * s +
+            ((1 : ℝ) : ℂ) * (1 : ℝ) =
+          (s + 1) ^ 2 := by
+      simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, mul_one, Complex.ofReal_one]
+      ring
+    have hNum : ((1 : ℝ) : ℂ) * s + ((1 : ℝ) : ℂ) * (1 : ℝ) = s + 1 := by
+      simp only [Complex.ofReal_one, one_mul]
+    have hs' : ((s + 1) / (s + 1) ^ 2) * ((s + 1) / (s + 1) ^ 2) = 1 := by
+      simpa only [accHeadToTailTF_apply, hvChainTF_apply, pow_one, accLinkTF_apply,
+        hvLinkTF_apply, hDen, hNum] using hs
+    have hs1 : s + 1 ≠ 0 := by
+      intro h0
+      simp [h0] at hs'
+    have hSimp : (s + 1) / (s + 1) ^ 2 = (s + 1)⁻¹ := by
+      rw [sq, div_mul_cancel_left₀ hs1]
+    have hInv : ((s + 1) ^ 2)⁻¹ = 1 := by
+      rw [sq, mul_inv, ← hSimp]
+      exact hs'
+    have hEq : (s + 1) ^ 2 = 1 := inv_eq_one.mp hInv
+    have hFact : s * (s + 2) = 0 := by
+      calc
+        s * (s + 2) = (s + 1) ^ 2 - 1 := by ring
+        _ = 1 - 1 := by rw [hEq]
+        _ = 0 := sub_self 1
+    rcases mul_eq_zero.mp hFact with rfl | hs2
+    · exact absurd rfl hs0
+    · have hsVal : s = -2 := eq_neg_of_add_eq_zero_left hs2
+      rw [hsVal]
+      norm_num
 
 /-! ## Wave-number characterization of the string stability boundary -/
 
@@ -844,6 +917,17 @@ theorem atc_plant_stable_of_decomp (α β βB κ σ αH βH κH τ : ℝ) (N : �
   have hRingOne : atcBwdLinkTF α β βB κ σ s * hvChainTF (hvLinkTF αH βH κH τ) N s = 1 :=
     (atcClosedDenom_eq_zero_iff_virtual_ring _ _ _ _ _ _ _ _ _ N s hDen).mp hs
   exact (not_le.mpr (hRing s hRingOne)) hNonneg
+
+/-- Variant of `atc_plant_stable_of_decomp` phrased directly in terms of `IsRingStable` on the
+virtual-ring loop transfer function `T_B(s) Γ(s)`. -/
+theorem atc_plant_stable_of_decomp_isRingStable (α β βB κ σ αH βH κH τ : ℝ) (N : ℕ)
+    (hOpen : IsPlantStable (fun s ↦ atcLinkDenom α β βB κ σ s * hvCharDenom αH βH κH τ s ^ N))
+    (hRing :
+      IsRingStable (fun s ↦ atcBwdLinkTF α β βB κ σ s * hvChainTF (hvLinkTF αH βH κH τ) N s)) :
+    IsPlantStable (atcClosedDenom α β βB κ σ αH βH κH τ N) := by
+  refine atc_plant_stable_of_decomp α β βB κ σ αH βH κH τ N hOpen ?_
+  refine (isRingStable_iff_forall_of_zero_ne_one ?_).mp hRing
+  simp
 
 /-- Counterexample delay `σ = π / 200` showing necessity fails in the ATC virtual-ring plant
 stability decomposition. -/

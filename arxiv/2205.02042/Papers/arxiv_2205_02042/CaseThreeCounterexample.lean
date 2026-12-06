@@ -31,7 +31,7 @@ regular value of `H_{v₀}` on `homotopyOpenDomain (Fin 1)`), the connected homo
 
 ## Source correspondence
 
-Anchored to `output.tex`, Section 3, Theorem `\label{3.7}`, Case
+Anchored to `output.tex`, Section 3, Theorem 3.4, Case
 (iii) (lines 364–388).
 -/
 

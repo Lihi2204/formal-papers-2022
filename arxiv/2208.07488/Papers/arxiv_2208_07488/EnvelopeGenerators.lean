@@ -26,7 +26,7 @@ import TauCeti.Topology.Frontier
 /-!
 # Boundary Discontinuities and Envelope Generators for `arXiv:2208.07488`
 
-Formalizes Sections 4.2–4.3 (`sec:CLRDisc`, L1101–1495) of `arXiv:2208.07488` v1:
+Formalizes Sections 5.2–5.3 (`sec:CLRDisc`, L1101–1495) of `arXiv:2208.07488` v1:
 - `clearance_eq_zero_of_mem_frontier`, `prop:CliffInteriorDisc` (`rhoMin_ge_of_shelf_nhd`,
   `liminf_clearance_ge_of_shelf_nhd`, `not_continuousAt_clearance_of_shelf_nhd`,
   `not_isEnvelopeGenerator_of_shelf_nhd`), and `prop:CliffForwardDisc`

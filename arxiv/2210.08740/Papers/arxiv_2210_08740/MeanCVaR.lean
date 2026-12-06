@@ -15,7 +15,7 @@ public import Papers.arxiv_2210_08740.MixedSensitivity
 /-!
 # Long-Run Mean-CVaR Optimization for Markov Decision Processes
 
-Formalizes Section 4.1 (`\label{subsection_meanCVaR}`, Remark 4) of Li Xia and Peter W. Glynn,
+Formalizes Section 4.1 (`CVaR_MDP_v16.tex:935-1008`, Remark 4) of Li Xia and Peter W. Glynn,
 *"Risk-Sensitive Markov Decision Processes with Long-Run CVaR Criterion"* (`arXiv:2210.08740v1`),
 under standard Lean axioms:
 
@@ -23,15 +23,15 @@ under standard Lean axioms:
   `meanCVaRCost`, `longRunMeanCVaR`, `pseudoMeanCVaR`, `pseudoMeanCVaR_eq_policyAverageCost`,
   `longRunMeanCVaR_le_pseudoMeanCVaR`, `longRunMeanCVaR_eq_pseudoMeanCVaR_longRunVaR`,
   `isLeast_range_pseudoMeanCVaR`, and `neg_longRunMeanCVaR_eq`.
-- **Potential, difference formula & Bellman equations (`\label{eq_gCVaRbeta}`, Remark 4)**:
+- **Potential, difference formula & Bellman equations (Eq. (30), Remark 4)**:
   `meanCVaRPotential`, `isPolicyPoisson_meanCVaRPotential`,
   `tendsto_sum_meanCVaRCost_sub_eq_meanCVaRPotential`, `meanCVaR_sub_meanCVaR`,
   `meanCVaR_le_of_improve`, `meanCVaR_lt_of_strict_improve`, `meanCVaRQValue`,
   `IsBellmanLocalOptimalMeanCVaR`, `IsBellmanLocalOptimalMeanCVaREq`,
   `isBellmanLocalOptimalMeanCVaR_iff_eq`, `meanCVaR_bellmanLocalOptimality_of_optimal`,
   `isBellmanLocalOptimalMeanCVaR_of_optimal`.
-- **Sensitivity, local optimality, bilevel reductions & policy iteration
-  (`\label{eq_mean-CVaRoptm2}`, Remark 4)**: `hasDerivWithinAt_mixedPolicy_longRunMeanCVaR`,
+- **Sensitivity, local optimality, bilevel reductions & policy iteration (Eq. (29), Remark 4)**:
+  `hasDerivWithinAt_mixedPolicy_longRunMeanCVaR`,
   `hasDerivWithinAt_mixedPolicy_longRunMeanCVaR_general`, `IsLocalOptimalMeanCVaR`,
   `isLocalOptimalMeanCVaR_iff_bellmanLocalOptimality_of_cdf_gt`,
   `isLocalOptimalMeanCVaR_iff_forall_active_bellman`, `randomizedMeanCVaRSet`,
@@ -43,10 +43,21 @@ under standard Lean axioms:
 
 ## Formalization notes
 
-None.
+In Remark 4 (`CVaR_MDP_v16.tex:991-1008`), the paper extends Lemma 4, Theorem 4, and Theorem 5 to
+mean-$\mathrm{CVaR}$ unconditionally. Just as in the pure $\mathrm{CVaR}$ setting, when
+$F^d(\mathrm{VaR}^d) = \alpha$ a Bellman-stationary policy and fixed point of mean-$\mathrm{CVaR}$
+policy iteration can have a strictly negative right-hand directional derivative and fail local
+optimality even for $\beta > 0$ (see `Papers.arxiv_2210_08740.counterexample_meanCVaR_beta_pos` in
+`Witnesses.lean`). Under the sharp quantile non-degeneracy hypothesis
+$F^d(\mathrm{VaR}^d) > \alpha$, the Remark 4 sensitivity, local-optimality, and convergence claims
+hold verbatim; unconditionally, `hasDerivWithinAt_mixedPolicy_longRunMeanCVaR_general`,
+`isBellmanLocalOptimalMeanCVaR_of_isLocalOptimalMeanCVaR`,
+`isLocalOptimalMeanCVaR_iff_forall_active_bellman`, and `exists_meanCVaRPolicyIter_fixedPoint`
+establish the exact Danskin derivative, active-minimizer characterization, and finite convergence to
+a Bellman fixed point.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_08740
 
@@ -65,13 +76,13 @@ noncomputable def meanCVaRCost {S A : Type*} (c : S → A → ℝ) (α β y : �
 /-- Definitional equality for `Papers.arxiv_2210_08740.meanCVaRCost`. -/
 lemma meanCVaRCost_def {S A : Type*} (c : S → A → ℝ) (α β y : ℝ) :
     meanCVaRCost c α β y = fun s a ↦ pseudoCost c α y s a + β * c s a :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2210_08740.meanCVaRCost`. -/
 @[simp, grind =]
 lemma meanCVaRCost_apply {S A : Type*} (c : S → A → ℝ) (α β y : ℝ) (s : S) (a : A) :
     meanCVaRCost c α β y s a = pseudoCost c α y s a + β * c s a :=
-  rfl
+  by rfl
 
 variable {S A : Type*} [Fintype S] [DecidableEq S] [Fintype A]
 
@@ -84,7 +95,7 @@ noncomputable def longRunMeanCVaR {P : S → A → S → ℝ} (c : S → A → �
 lemma longRunMeanCVaR_def {P : S → A → S → ℝ} (c : S → A → ℝ) (α β : ℝ)
     {π : Matrix S A ℝ} (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain) :
     longRunMeanCVaR c α β hPπ = longRunCVaR c α hPπ + β * policyAverageCost c hPπ :=
-  rfl
+  by rfl
 
 /-- Long-run pseudo-mean-$\mathrm{CVaR}$ objective $\eta^\pi(f_\beta(y)) =
 \widetilde{\mathrm{CVaR}}^\pi(y) + \beta\, \eta^\pi(c)$. -/
@@ -96,14 +107,14 @@ noncomputable def pseudoMeanCVaR {P : S → A → S → ℝ} (c : S → A → �
 lemma pseudoMeanCVaR_def {P : S → A → S → ℝ} (c : S → A → ℝ) (α β : ℝ)
     {π : Matrix S A ℝ} (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain) :
     pseudoMeanCVaR c α β hPπ = fun y ↦ pseudoCVaR c α hPπ y + β * policyAverageCost c hPπ :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2210_08740.pseudoMeanCVaR`. -/
 @[simp, grind =]
 lemma pseudoMeanCVaR_apply {P : S → A → S → ℝ} (c : S → A → ℝ) (α β : ℝ)
     {π : Matrix S A ℝ} (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain) (y : ℝ) :
     pseudoMeanCVaR c α β hPπ y = pseudoCVaR c α hPπ y + β * policyAverageCost c hPπ :=
-  rfl
+  by rfl
 
 /-- `pseudoMeanCVaR c α β hPπ y` equals `policyAverageCost (meanCVaRCost c α β y) hPπ`. -/
 theorem pseudoMeanCVaR_eq_policyAverageCost {P : S → A → S → ℝ} (c : S → A → ℝ) (α β : ℝ)
@@ -152,7 +163,8 @@ theorem neg_longRunMeanCVaR_eq {P : S → A → S → ℝ} (c : S → A → ℝ)
     simp only [mdpPolicyCost_apply, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib, mul_neg]
   rw [hneg]; ring
 
-/-- Combined potential function $g^d_\beta(y)$ (`\label{eq_gCVaRbeta}`, Remark 4). -/
+/-- Combined potential function $g^d_\beta(y)$ (Eq. (30), `CVaR_MDP_v16.tex:1003-1008`,
+Remark 4). -/
 noncomputable def meanCVaRPotential {P : S → A → S → ℝ} (c : S → A → ℝ) (α β : ℝ)
     {π : Matrix S A ℝ} (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain) (y : ℝ) : S → ℝ :=
   policyBias (meanCVaRCost c α β y) hPπ
@@ -161,14 +173,14 @@ noncomputable def meanCVaRPotential {P : S → A → S → ℝ} (c : S → A →
 lemma meanCVaRPotential_def {P : S → A → S → ℝ} (c : S → A → ℝ) (α β : ℝ)
     {π : Matrix S A ℝ} (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain) (y : ℝ) :
     meanCVaRPotential c α β hPπ y = policyBias (meanCVaRCost c α β y) hPπ :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2210_08740.meanCVaRPotential`. -/
 @[simp, grind =]
 lemma meanCVaRPotential_apply {P : S → A → S → ℝ} (c : S → A → ℝ) (α β : ℝ)
     {π : Matrix S A ℝ} (hPπ : (mdpPolicyTransitionMatrix P π).IsUnichain) (y : ℝ) (s : S) :
     meanCVaRPotential c α β hPπ y s = policyBias (meanCVaRCost c α β y) hPπ s :=
-  rfl
+  by rfl
 
 /-- `meanCVaRPotential c α β hPπ y` solves the policy Poisson equation for `meanCVaRCost c α β y`.
 -/
@@ -343,7 +355,7 @@ omit [DecidableEq S] [Fintype A] in
 /-- Definitional equality for `Papers.arxiv_2210_08740.meanCVaRQValue`. -/
 lemma meanCVaRQValue_def (P : S → A → S → ℝ) (c : S → A → ℝ) (α β y : ℝ) (g : S → ℝ) :
     meanCVaRQValue P c α β y g = fun i a ↦ meanCVaRCost c α β y i a + ∑ j : S, P i a j * g j :=
-  rfl
+  by rfl
 
 omit [DecidableEq S] [Fintype A] in
 /-- Pointwise evaluation of `Papers.arxiv_2210_08740.meanCVaRQValue`. -/
@@ -351,10 +363,10 @@ omit [DecidableEq S] [Fintype A] in
 lemma meanCVaRQValue_apply (P : S → A → S → ℝ) (c : S → A → ℝ) (α β y : ℝ) (g : S → ℝ)
     (i : S) (a : A) :
     meanCVaRQValue P c α β y g i a = meanCVaRCost c α β y i a + ∑ j : S, P i a j * g j :=
-  rfl
+  by rfl
 
 /-- **Mean-CVaR Bellman local optimality condition (action-minimizer form)** (Remark 4,
-`\label{eq_BellmanEq1}` analog). -/
+Eq. (21) analog, `CVaR_MDP_v16.tex:636-640,991-1008`). -/
 def IsBellmanLocalOptimalMeanCVaR {P : S → A → S → ℝ} (c : S → A → ℝ) (α β : ℝ) {d : S → A}
     (hPd : (mdpPolicyTransitionMatrix P (deterministicPolicyMatrix d)).IsUnichain) : Prop :=
   ∀ (i : S) (a : A),
@@ -373,10 +385,10 @@ lemma isBellmanLocalOptimalMeanCVaR_def {P : S → A → S → ℝ} (c : S → A
             (meanCVaRPotential c α β hPd (longRunVaR c α hPd)) i (d i) ≤
           meanCVaRQValue P c α β (longRunVaR c α hPd)
             (meanCVaRPotential c α β hPd (longRunVaR c α hPd)) i a) :=
-  rfl
+  by rfl
 
 /-- **Mean-CVaR Bellman local optimality equation (fixed-point form)** (Remark 4,
-`\label{eq_BellmanEq2}` analog). -/
+Eq. (22) analog, `CVaR_MDP_v16.tex:641-645,991-1008`). -/
 def IsBellmanLocalOptimalMeanCVaREq [Nonempty A] {P : S → A → S → ℝ} (c : S → A → ℝ)
     (α β : ℝ) {d : S → A}
     (hPd : (mdpPolicyTransitionMatrix P (deterministicPolicyMatrix d)).IsUnichain) : Prop :=
@@ -396,7 +408,7 @@ lemma isBellmanLocalOptimalMeanCVaREq_def [Nonempty A] {P : S → A → S → �
           Finset.univ.inf' Finset.univ_nonempty fun a : A ↦
             meanCVaRQValue P c α β (longRunVaR c α hPd)
               (meanCVaRPotential c α β hPd (longRunVaR c α hPd)) i a) :=
-  rfl
+  by rfl
 
 /-- **Equivalence of the action-minimizer and fixed-point mean-CVaR Bellman equations**
 (Theorem 4 analog, Remark 4). -/
@@ -679,8 +691,8 @@ theorem hasDerivWithinAt_mixedPolicy_longRunMeanCVaR_general {P : S → A → S 
   exact (hasDerivWithinAt_mixedPolicy_longRunCVaR_general hU c hα d d').add
     ((hasDerivWithinAt_mixedPolicy_policyAverageCost hU c d d').const_mul β)
 
-/-- **Local optimality in the mixed policy space for mean-CVaR** (`\label{definition1}`, Remark 4).
--/
+/-- **Local optimality in the mixed policy space for mean-CVaR**
+(Definition 1 analog, `CVaR_MDP_v16.tex:732-737`, Remark 4). -/
 def IsLocalOptimalMeanCVaR {P : S → A → S → ℝ} (hU : IsUnichainMDP P) (c : S → A → ℝ)
     (α β : ℝ) (d : S → A) : Prop :=
   ∃ ε > 0, ∀ (d' : S → A) {δ : ℝ} (hδ : δ ∈ Set.Icc (0 : ℝ) 1), δ ≤ ε →
@@ -695,7 +707,7 @@ lemma isLocalOptimalMeanCVaR_def {P : S → A → S → ℝ} (hU : IsUnichainMDP
         longRunMeanCVaR c α β (hU.isUnichain_deterministic d) ≤
           longRunMeanCVaR c α β
             (hU.isUnichain_stochastic (isStochasticMatrix_mixedPolicy d d' hδ))) :=
-  rfl
+  by rfl
 
 /-- Equivalence between uniform and directional local optimality (`IsLocalOptimalMeanCVaR`). -/
 theorem isLocalOptimalMeanCVaR_iff_forall_exists {P : S → A → S → ℝ} (hU : IsUnichainMDP P)
@@ -939,7 +951,8 @@ theorem isBellmanLocalOptimalMeanCVaR_of_isLocalOptimalMeanCVaR {P : S → A →
     i₀ a₀
 
 /-- **Necessary and sufficient Bellman characterization of local optimality for mean-CVaR under
-$F^d(\mathrm{VaR}^d) > \alpha$ (`\label{theorem5}`, Remark 3, Remark 4)**. -/
+$F^d(\mathrm{VaR}^d) > \alpha$ (Theorem 4, Remark 3, Remark 4,
+`CVaR_MDP_v16.tex:741-785,991-1008`)**. -/
 theorem isLocalOptimalMeanCVaR_iff_bellmanLocalOptimality_of_cdf_gt [Nonempty A]
     {P : S → A → S → ℝ} (hE : IsErgodicMDP P) (c : S → A → ℝ)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) (β : ℝ) {d : S → A}
@@ -979,9 +992,9 @@ theorem isLocalOptimalMeanCVaR_iff_forall_active_bellman [Nonempty A] {P : S →
     let y := longRunVaR c α hPδ
     calc
       longRunMeanCVaR c α β hPd
-        = longRunCVaR c α hPd + β * policyAverageCost c hPd := rfl
+        = longRunCVaR c α hPd + β * policyAverageCost c hPd := by rw [longRunMeanCVaR_def]
       _ = pseudoCVaR c α hPd y + β * policyAverageCost c hPd := by rw [hy_eq]
-      _ = pseudoMeanCVaR c α β hPd y := rfl
+      _ = pseudoMeanCVaR c α β hPd y := by rw [pseudoMeanCVaR_apply]
       _ ≤ pseudoMeanCVaR c α β hPδ y :=
           pseudoMeanCVaR_le_of_bellmanAtThreshold hU c α β y (hall y hy_mem hy_eq)
             (isStochasticMatrix_mixedPolicy d d' hδ)
@@ -1010,10 +1023,10 @@ lemma randomizedMeanCVaRSet_def {P : S → A → S → ℝ} (hU : IsUnichainMDP 
     randomizedMeanCVaRSet hU c α β =
       {g : ℝ | ∃ (π : Matrix S A ℝ) (hπ : IsStochasticMatrix π),
         g = longRunMeanCVaR c α β (hU.isUnichain_stochastic hπ)} :=
-  rfl
+  by rfl
 
 /-- **Bilevel finite-set reduction and deterministic optimality for long-run mean-CVaR**
-(`\label{eq_mean-CVaRoptm2}`, Theorem 3 analog, Remark 4). -/
+(Eq. (29), `CVaR_MDP_v16.tex:978-984`, Theorem 1 analog, Remark 4). -/
 theorem exists_deterministic_optimal_meanCVaR {P : S → A → S → ℝ} (hU : IsUnichainMDP P)
     (c : S → A → ℝ) {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) (β : ℝ) :
     ∃ dStar : S → A,
@@ -1065,8 +1078,8 @@ theorem exists_deterministic_optimal_meanCVaR {P : S → A → S → ℝ} (hU : 
     isStochasticMatrix_deterministicPolicyMatrix dStar, rfl⟩,
     fun g hg ↦ heq_opt.le.trans (hlow g hg)⟩, heq_opt.trans hopt_eq.symm⟩
 
-/-- **Real-line bilevel reduction for long-run mean-CVaR** (`\label{eq_mean-CVaRoptm2}`, Remark 4).
--/
+/-- **Real-line bilevel reduction for long-run mean-CVaR**
+(Eq. (29), `CVaR_MDP_v16.tex:978-984`, Remark 4). -/
 theorem bilevel_meanCVaR_real_reduction {P : S → A → S → ℝ} (hU : IsUnichainMDP P)
     (c : S → A → ℝ) {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) (β : ℝ) :
     sInf (randomizedMeanCVaRSet hU c α β) =
@@ -1242,7 +1255,7 @@ noncomputable def meanCVaRPolicyIter (P : S → A → S → ℝ) (c : S → A �
 lemma meanCVaRPolicyIter_zero (P : S → A → S → ℝ) (c : S → A → ℝ) (α β : ℝ)
     (hU : IsUnichainMDP P) (d₀ : S → A) :
     meanCVaRPolicyIter P c α β hU d₀ 0 = d₀ :=
-  rfl
+  by rfl
 
 /-- Step recurrence of `meanCVaRPolicyIter`. -/
 @[simp]
@@ -1250,7 +1263,7 @@ lemma meanCVaRPolicyIter_succ (P : S → A → S → ℝ) (c : S → A → ℝ) 
     (hU : IsUnichainMDP P) (d₀ : S → A) (l : ℕ) :
     meanCVaRPolicyIter P c α β hU d₀ (l + 1) =
       meanCVaRPolicyIterStep P c α β hU (meanCVaRPolicyIter P c α β hU d₀ l) :=
-  rfl
+  by rfl
 
 /-- **Finite convergence of mean-CVaR policy iteration to a Bellman local optimality fixed point**
 (Theorem 6 part 1 analog, Remark 4). -/

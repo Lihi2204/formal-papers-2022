@@ -12,8 +12,6 @@ module
 
 public import Papers.arxiv_2204_08736.EquivalenceAndRegret
 
-import all Papers.arxiv_2204_08736.PlanningDefs
-
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -28,15 +26,16 @@ This module constructs a 2-state, unit-horizon (`T = 1`), compact-action (`U = [
 mean field game planning problem satisfying every standing hypothesis `(C1)–(C4)` and Section 7
 assumption `(U1)`, `(U2)`, `(U3)(i)`, continuous `g⁰, g¹`, `IsStrictlyPositive μ₀`, and
 nonempty `classicalSolutionSet` from `PPMarkovMFG_a_arxiv.tex`
-(`arXiv:2204.08736`), and uses it to refute claims of Section `\ref{sect:uniqueness}`:
+(`arXiv:2204.08736v1`), and uses it to refute claims of Section 7
+(`PPMarkovMFG_a_arxiv.tex:662-723`):
 
 1. `not_prop_uniqueness_phi_under_U3i` & `not_prop_uniqueness_phi_upToConst_under_U3i`:
-   Proposition `\ref{prop:uniqueness}` (`φ¹ = φ²` under `(U3)(i)`) fails both because value
+   Proposition 7.1 (`φ¹ = φ²` under `(U3)(i)`) fails both because value
    functions are only determined up to constants and because distinct classical solutions
    `uniqExEta 0 ≠ uniqExEta 1` have value functions that do not even differ by a constant.
-2. `not_corollary_unique_pair_under_U3i`: The Section 7 `Corollary` part claiming a unique pair
+2. `not_corollary_unique_pair_under_U3i`: The Section 7 Corollary 7.2 part claiming a unique pair
    `(m, φ)` per `ν ∈ 𝐂` fails even for a single strategy `ν ∈ 𝐂`.
-3. `not_corollary_MR_eq_C_under_U3i`: The Section 7 `Corollary` part claiming `μ₀-𝐌𝐑 = 𝐂` under
+3. `not_corollary_MR_eq_C_under_U3i`: The Section 7 Corollary 7.2 part claiming `μ₀-𝐌𝐑 = 𝐂` under
    `(U3)(i)` fails: a sequence of classical solutions `uniqExEta k ∈ 𝐂` converges to the boundary
    strategy `uniqExGammaStar ∈ μ₀-𝐌𝐑 \ 𝐂`.
 -/
@@ -53,9 +52,11 @@ noncomputable section
 /-! ### 1. Concrete 2-State Counterexample Parameters and Standing Hypotheses -/
 
 /-- Compact action space `U = [0, 1]` for the Section 7 counterexample. -/
+@[nolint defsWithUnderscore]
 abbrev uniqExU : Type := Set.Icc (0 : ℝ) 1
 
 /-- Transition rate matrix `Q(t, m, u) = !![-u, u; 0, 0]`, independent of `(t, m)`. -/
+@[nolint defsWithUnderscore]
 def uniqExQ (_t : ℝ) (_m : Convexity.StdSimplex ℝ (Fin 2)) (u : uniqExU) :
     Matrix (Fin 2) (Fin 2) ℝ := !![-u.1, u.1; 0, 0]
 
@@ -63,18 +64,21 @@ theorem uniqExQ_def (t : ℝ) (m : Convexity.StdSimplex ℝ (Fin 2)) (u : uniqEx
     uniqExQ t m u = !![-u.1, u.1; 0, 0] := by rw [uniqExQ]
 
 /-- Control-dependent payoff component `g⁰(t, u) = (√(1 - u), 0)`. -/
+@[nolint defsWithUnderscore]
 def uniqExG0 (_t : ℝ) (u : uniqExU) : Fin 2 → ℝ := ![Real.sqrt (1 - u.1), 0]
 
 theorem uniqExG0_def (t : ℝ) (u : uniqExU) : uniqExG0 t u = ![Real.sqrt (1 - u.1), 0] := by
   rw [uniqExG0]
 
 /-- Mean-field-dependent payoff component `g¹(t, m) = (-m₀, -m₁)`. -/
+@[nolint defsWithUnderscore]
 def uniqExG1 (_t : ℝ) (m : Convexity.StdSimplex ℝ (Fin 2)) : Fin 2 → ℝ := fun i ↦ -m.weights i
 
 theorem uniqExG1_def (t : ℝ) (m : Convexity.StdSimplex ℝ (Fin 2)) :
     uniqExG1 t m = fun i ↦ -m.weights i := by ext i; rw [uniqExG1]
 
 /-- Separable running payoff `g(t, m, u) = g⁰(t, u) + g¹(t, m)`. -/
+@[nolint defsWithUnderscore]
 def uniqExG (t : ℝ) (m : Convexity.StdSimplex ℝ (Fin 2)) (u : uniqExU) : Fin 2 → ℝ :=
   uniqExG0 t u + uniqExG1 t m
 
@@ -117,6 +121,7 @@ theorem continuous_uniqExG1 :
     continuous_snd).neg.congr fun _ ↦ rfl
 
 /-- The 2-state, unit-horizon Section 7 counterexample `FiniteStateMFG 1 uniqExU 2`. -/
+@[nolint defsWithUnderscore]
 def uniqExGame : FiniteStateMFG 1 uniqExU 2 where
   Q := uniqExQ; g := uniqExG
   kolmogorov t _ m u := isKolmogorov_uniqExQ_transpose t m u
@@ -126,12 +131,14 @@ def uniqExGame : FiniteStateMFG 1 uniqExU 2 where
   lipschitz_Q := ⟨0, fun t _ u m₁ m₂ i j ↦ by simp [uniqExQ_def]⟩
 
 /-- Alias for `uniqExGame`. -/
+@[nolint defsWithUnderscore]
 abbrev uniquenessCounterexample : FiniteStateMFG 1 uniqExU 2 := uniqExGame
 
 @[simp] theorem uniqExGame_Q : uniqExGame.Q = uniqExQ := by rw [uniqExGame]
 @[simp] theorem uniqExGame_g : uniqExGame.g = uniqExG := by rw [uniqExGame]
 
 /-- Boundary distribution `m₀ = m_T = (0, 1)` supported on the absorbing state `1`. -/
+@[nolint defsWithUnderscore]
 def uniqExM0 : Convexity.StdSimplex ℝ (Fin 2) :=
   simplexOfVec ![0, 1] (fun i ↦ by fin_cases i <;> norm_num) (by simp [Fin.sum_univ_two])
 
@@ -139,6 +146,7 @@ def uniqExM0 : Convexity.StdSimplex ℝ (Fin 2) :=
     uniqExM0.weights i = (![0, 1] : Fin 2 → ℝ) i := by rw [uniqExM0]; simp
 
 /-- Strictly positive representative-player initial distribution `μ₀ = (1/2, 1/2)`. -/
+@[nolint defsWithUnderscore]
 def uniqExMu0 : Convexity.StdSimplex ℝ (Fin 2) :=
   simplexOfVec ![1 / 2, 1 / 2] (fun i ↦ by fin_cases i <;> norm_num)
     (by simp [Fin.sum_univ_two]; norm_num)
@@ -147,15 +155,20 @@ def uniqExMu0 : Convexity.StdSimplex ℝ (Fin 2) :=
     uniqExMu0.weights i = (![1 / 2, 1 / 2] : Fin 2 → ℝ) i := by rw [uniqExMu0]; simp
 
 /-- Condition `(U1)`: transition rates `uniqExGame.Q` are state-independent. -/
-theorem uniqExGame_isStateIndependentQ : uniqExGame.IsStateIndependentQ := fun _ _ _ _ _ ↦ by
+theorem uniqExGame_isStateIndependentQ : uniqExGame.IsStateIndependentQ := by
+  rw [FiniteStateMFG.isStateIndependentQ_iff]
+  intro _ _ _ _ _
   simp [uniqExQ_def]
 
 /-- Condition `(U2)`: running payoff `uniqExGame.g` splits as `uniqExG0 + uniqExG1`. -/
-theorem uniqExGame_isSeparablePayoff : uniqExGame.IsSeparablePayoff uniqExG0 uniqExG1 :=
-  fun _ _ _ _ ↦ by simp [uniqExG_def]
+theorem uniqExGame_isSeparablePayoff : uniqExGame.IsSeparablePayoff uniqExG0 uniqExG1 := by
+  rw [FiniteStateMFG.isSeparablePayoff_iff]
+  intro _ _ _ _
+  simp [uniqExG_def]
 
 /-- Condition `(U3)(i)`: `uniqExG1` satisfies strict Lasry–Lions monotonicity on `[0, 1]`. -/
 theorem isStrictLasryLionsMonotone_uniqExG1 : IsStrictLasryLionsMonotone 1 uniqExG1 := by
+  rw [isStrictLasryLionsMonotone_iff]
   intro t _ m₁ m₂ hne
   have hdiff : ∃ i : Fin 2, m₁.weights i - m₂.weights i ≠ 0 := by
     by_contra h; push Not at h
@@ -231,6 +244,7 @@ private theorem detStrat_kernel_ae (uExt : ℝ → uniqExU)
     YoungStrategy.kernel_apply_of_mem _ t.2 0, ← ht, Kernel.deterministic_apply hu t])
 
 /-- Constant mean-field flow `m(t) = uniqExM0 = (0, 1)`. -/
+@[nolint defsWithUnderscore]
 def uniqExMConst : ℝ → Convexity.StdSimplex ℝ (Fin 2) := fun _ ↦ uniqExM0
 
 @[simp] theorem uniqExMConst_apply (t : ℝ) : uniqExMConst t = uniqExM0 := by rw [uniqExMConst]
@@ -322,6 +336,7 @@ private theorem hamiltonian_uniqExM0_zero_le_of_nonneg (t : ℝ) {φ : Fin 2 →
   dsimp only [pay0]; linarith
 
 /-- Bellman value function `φ_k` solving `dφ/dt = -H(t, m₀, φ)` with `φ_k(1) = (0, k + 12)`. -/
+@[nolint defsWithUnderscore]
 def uniqExPhi (k : ℕ) : ℝ → Fin 2 → ℝ :=
   uniqExGame.bellmanSol zero_lt_one (fun _ ↦ uniqExM0) continuousOn_const
     ![0, ((k + 12 : ℕ) : ℝ)]
@@ -447,6 +462,7 @@ private theorem continuous_uOpt (k : ℕ) :
       ((continuous_const (y := (4 : ℝ))).mul (hδ.pow 2)) hne)))).subtype_mk _
 
 /-- Sequence of classical planning solutions `uniqExEta k` corresponding to `uniqExPhi k`. -/
+@[nolint defsWithUnderscore]
 def uniqExEta (k : ℕ) : YoungStrategy 1 zero_lt_one uniqExU 2 :=
   detStrat (fun t : Set.Icc (0 : ℝ) 1 ↦ ⟨uOptReal k t.1, uOptReal_mem k t.1⟩)
     (continuous_uOpt k).measurable
@@ -454,6 +470,7 @@ def uniqExEta (k : ℕ) : YoungStrategy 1 zero_lt_one uniqExU 2 :=
 theorem isClassicalSolutionWith_uniqExEta (k : ℕ) :
     uniqExGame.IsClassicalSolutionWith zero_lt_one uniqExM0 uniqExM0
       (uniqExEta k) uniqExMConst (uniqExPhi k) := by
+  rw [FiniteStateMFG.isClassicalSolutionWith_iff]
   refine ⟨isKolmogorovSolution_uniqExMConst _, rfl, ?_, ?_⟩
   · have hbell := uniqExGame.isBellmanSolution_bellmanSol zero_lt_one (fun _ ↦ uniqExM0)
       continuousOn_const ![0, ((k + 12 : ℕ) : ℝ)]
@@ -484,12 +501,19 @@ theorem isClassicalSolutionWith_uniqExEta (k : ℕ) :
           ext u; simp [uniqExG_def, uniqExG0_def, uniqExG1_def, uniqExQ_def, Fin.sum_univ_two],
         integral_const]; simp [measureReal_def]
 
+/-- Every `uniqExEta k` is a classical planning solution of `uniqExGame`. -/
+theorem isClassicalSolution_uniqExEta (k : ℕ) :
+    uniqExGame.IsClassicalSolution zero_lt_one uniqExM0 uniqExM0 (uniqExEta k) :=
+  (uniqExGame.isClassicalSolution_iff_exists_with zero_lt_one uniqExM0 uniqExM0 (uniqExEta k)).2
+    ⟨uniqExMConst, uniqExPhi k, isClassicalSolutionWith_uniqExEta k⟩
+
 /-- The classical solution set `𝐂` for `uniqExGame` is nonempty (`uniqExEta 0 ∈ 𝐂`). -/
 theorem classicalSolutionSet_uniqExGame_nonempty :
     (uniqExGame.classicalSolutionSet zero_lt_one uniqExM0 uniqExM0).Nonempty :=
-  ⟨uniqExEta 0, uniqExMConst, uniqExPhi 0, isClassicalSolutionWith_uniqExEta 0⟩
+  ⟨uniqExEta 0, (uniqExGame.mem_classicalSolutionSet_iff _ _ _ _).2
+    (isClassicalSolution_uniqExEta 0)⟩
 
-/-- Standing-hypothesis non-vacuity witness for Section 7 of `arXiv:2204.08736`: `uniqExGame`
+/-- Standing-hypothesis non-vacuity witness for Section 7 of `arXiv:2204.08736v1`: `uniqExGame`
 satisfies `(C1)–(C4)`, `(U1)`, `(U2)` (with continuous `g⁰, g¹`), `(U3)(i)`, `IsStrictlyPositive`,
 and `(classicalSolutionSet ...).Nonempty`. -/
 theorem uniquenessCounterexample_standing_hypotheses :
@@ -506,17 +530,19 @@ theorem uniquenessCounterexample_standing_hypotheses :
 
 end BellmanSolutions
 
-/-! ### 4. Refutations of `prop:uniqueness` and `Corollary` Pair-Uniqueness (`§7`) -/
+/-! ### 4. Refutations of Proposition 7.1 and Corollary 7.2 Pair-Uniqueness (`§7`) -/
 
 section RefutationsPhi
 
 private theorem isClassicalSolutionWith_uniqExEta_add_one :
     uniqExGame.IsClassicalSolutionWith zero_lt_one uniqExM0 uniqExM0
       (uniqExEta 0) uniqExMConst (fun t i ↦ uniqExPhi 0 t i + 1) := by
-  obtain ⟨hm, hmT, hφ, hopt⟩ := isClassicalSolutionWith_uniqExEta 0
+  obtain ⟨hm, hmT, hφ, hopt⟩ :=
+    (uniqExGame.isClassicalSolutionWith_iff _ _ _ _ _ _).mp (isClassicalSolutionWith_uniqExEta 0)
   rw [uniqExGame.isBellmanSolution_iff] at hφ
   have hconst : AbsolutelyContinuousOnInterval (fun _ : ℝ ↦ fun _ : Fin 2 ↦ (1 : ℝ)) 0 1 :=
     (LipschitzWith.const (fun _ : Fin 2 ↦ (1 : ℝ))).lipschitzOnWith.absolutelyContinuousOnInterval
+  rw [FiniteStateMFG.isClassicalSolutionWith_iff]
   refine ⟨hm, hmT, (uniqExGame.isBellmanSolution_iff).2 ⟨hφ.1.add hconst, ?_⟩, ?_⟩
   · filter_upwards [ae_restrict_mem measurableSet_Ioc, hφ.2] with t ht hder
     rw [show (fun t i ↦ uniqExPhi 0 t i + 1) = fun t ↦ uniqExPhi 0 t + fun _ ↦ 1 from rfl,
@@ -538,9 +564,9 @@ private theorem isClassicalSolutionWith_uniqExEta_add_one :
         Finset.sum_add_distrib, hsum, add_zero]
     rw [hrow]; exact ho
 
-/-- Refutation of Proposition `\ref{prop:uniqueness}` under `(U3)(i)`: even under all standing
-hypotheses `(C1)–(C4)`, `(U1)`, `(U2)` (continuous `g⁰, g¹`), `(U3)(i)`, and nonempty `𝐂`, value
-functions `φ` of classical solutions need not agree on `[0, T]`. -/
+/-- Refutation of Proposition 7.1 (`PPMarkovMFG_a_arxiv.tex:685`) under `(U3)(i)`: even under all
+standing hypotheses `(C1)–(C4)`, `(U1)`, `(U2)` (continuous `g⁰, g¹`), `(U3)(i)`, and nonempty
+`𝐂`, value functions `φ` of classical solutions need not agree on `[0, T]`. -/
 theorem not_prop_uniqueness_phi_under_U3i :
     ∃ (T : ℝ) (hT : 0 < T) (U : Type) (_ : MetricSpace U) (_ : CompactSpace U) (_ : Nonempty U)
       (_ : MeasurableSpace U) (_ : BorelSpace U) (d : ℕ) (_ : NeZero d)
@@ -607,9 +633,9 @@ private theorem uniqExEta_zero_ne_one : uniqExEta 0 ≠ uniqExEta 1 := by
   exact (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_pos.mpr (sub_pos.mpr hl1) :
     0 < volume (Set.Ioo l 1)).ne' hzero
 
-/-- Strengthened refutation of Proposition `\ref{prop:uniqueness}` under `(U3)(i)`: even for two
-distinct classical strategies `ν₁ ≠ ν₂`, their value functions `φ₁, φ₂` need not agree even up to
-an additive constant on `[0, T]`. -/
+/-- Strengthened refutation of Proposition 7.1 (`PPMarkovMFG_a_arxiv.tex:685`) under `(U3)(i)`:
+even for two distinct classical strategies `ν₁ ≠ ν₂`, their value functions `φ₁, φ₂` need not agree
+even up to an additive constant on `[0, T]`. -/
 theorem not_prop_uniqueness_phi_upToConst_under_U3i :
     ∃ (T : ℝ) (hT : 0 < T) (U : Type) (_ : MetricSpace U) (_ : CompactSpace U) (_ : Nonempty U)
       (_ : MeasurableSpace U) (_ : BorelSpace U) (d : ℕ) (_ : NeZero d)
@@ -658,7 +684,7 @@ theorem not_corollary_unique_pair_under_U3i :
     uniqExG1, uniqExGame_isReachable, uniqExGame_isStateIndependentQ, uniqExGame_isSeparablePayoff,
     continuous_uniqExG0, continuous_uniqExG1, isStrictLasryLionsMonotone_uniqExG1,
     isStrictlyPositive_uniqExMu0, classicalSolutionSet_uniqExGame_nonempty, uniqExEta 0,
-    ⟨uniqExMConst, uniqExPhi 0, isClassicalSolutionWith_uniqExEta 0⟩, ?_⟩
+    (uniqExGame.mem_classicalSolutionSet_iff _ _ _ _).2 (isClassicalSolution_uniqExEta 0), ?_⟩
   rintro ⟨p, _, hp_uniq⟩
   have h1 := hp_uniq (uniqExMConst, uniqExPhi 0) (isClassicalSolutionWith_uniqExEta 0)
   have h2 := hp_uniq (uniqExMConst, fun t i ↦ uniqExPhi 0 t i + 1)
@@ -681,6 +707,7 @@ private theorem isBoundedOptimalControlTuple_uniqExEta (k : ℕ) :
     uniqExGame.IsBoundedOptimalControlTuple zero_lt_one uniqExM0 uniqExM0 uniqExMu0
       ((k + 12 : ℕ) : ℝ) uniqExMConst (uniqExPhi k) (uniqExMu k) (uniqExEta k) := by
   have hsol := isClassicalSolutionWith_uniqExEta k
+  have hsol' := (uniqExGame.isClassicalSolutionWith_iff _ _ _ _ _ _).mp hsol
   have hμ : uniqExGame.IsLinearKolmogorovSolution uniqExMu0 uniqExMConst (uniqExEta k).kernel
       (uniqExMu k) :=
     uniqExGame.isLinearKolmogorovSolution_linearKolmogorovSol zero_lt_one uniqExMu0 uniqExMConst
@@ -690,12 +717,14 @@ private theorem isBoundedOptimalControlTuple_uniqExEta (k : ℕ) :
     fin_cases i
     · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, norm_zero, Nat.cast_nonneg]
     · simp [abs_of_nonneg (by positivity : (0 : ℝ) ≤ (k : ℝ) + 12)]
+  rw [FiniteStateMFG.isBoundedOptimalControlTuple_iff]
   refine ⟨(uniqExGame.isAdmissibleControlTuple_iff _ _ _ _ _ _ _ _).2
-    ⟨hsol.1, hsol.2.1, hsol.2.2.1, hμ⟩, hnorm, fun _ _ _ _ hadm' _ ↦ ?_⟩
+    ⟨hsol'.1, hsol'.2.1, hsol'.2.2.1, hμ⟩, hnorm, fun _ _ _ _ hadm' _ ↦ ?_⟩
   rw [FiniteStateMFG.regret_eq_zero_of_isClassicalSolutionWith uniqExGame zero_lt_one hsol hμ]
   exact FiniteStateMFG.regret_nonneg_of_admissible uniqExGame zero_lt_one hadm'
 
 /-- Limiting bang strategy `γ*` playing `u = 1` in state `0` and `u = 0` in state `1`. -/
+@[nolint defsWithUnderscore]
 def uniqExGammaStar : YoungStrategy 1 zero_lt_one uniqExU 2 :=
   detStrat (fun _ : Set.Icc (0 : ℝ) 1 ↦ ⟨1, zero_le_one, le_rfl⟩) measurable_const
 
@@ -748,8 +777,10 @@ private theorem tendsto_uniqExEta_uniqExGammaStar :
 /-- `uniqExGammaStar` is a `uniqExMu0`-minimal regret solution of `uniqExGame`. -/
 theorem uniqExGammaStar_mem_minimalRegretSolutionSet :
     uniqExGammaStar ∈
-      uniqExGame.minimalRegretSolutionSet zero_lt_one uniqExM0 uniqExM0 uniqExMu0 :=
-  ⟨fun k ↦ ((k + 12 : ℕ) : ℝ), fun _ ↦ uniqExMConst, uniqExPhi, uniqExMu, uniqExEta,
+      uniqExGame.minimalRegretSolutionSet zero_lt_one uniqExM0 uniqExM0 uniqExMu0 := by
+  rw [FiniteStateMFG.mem_minimalRegretSolutionSet_iff,
+    FiniteStateMFG.isMinimalRegretSolution_iff]
+  exact ⟨fun k ↦ ((k + 12 : ℕ) : ℝ), fun _ ↦ uniqExMConst, uniqExPhi, uniqExMu, uniqExEta,
     isBoundedOptimalControlTuple_uniqExEta,
     fun _ _ hab ↦ Nat.cast_lt.mpr (Nat.add_lt_add_right hab 12),
     tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 12), tendsto_uniqExEta_uniqExGammaStar⟩
@@ -757,6 +788,7 @@ theorem uniqExGammaStar_mem_minimalRegretSolutionSet :
 /-- `uniqExGammaStar` is NOT a classical planning solution of `uniqExGame`. -/
 theorem uniqExGammaStar_notMem_classicalSolutionSet :
     uniqExGammaStar ∉ uniqExGame.classicalSolutionSet zero_lt_one uniqExM0 uniqExM0 := by
+  rw [FiniteStateMFG.mem_classicalSolutionSet_iff, FiniteStateMFG.isClassicalSolution_iff]
   rintro ⟨m, φ, _, _, _, hopt⟩
   have hker := detStrat_kernel_ae
     (fun _ : ℝ ↦ (⟨1, zero_le_one, le_rfl⟩ : uniqExU)) measurable_const

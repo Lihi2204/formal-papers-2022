@@ -29,10 +29,10 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
-# Rayleigh Quotient Factorization, Born Fisher Information, and Source Erratum Witnesses
+# Rayleigh Quotient Factorization, Born Fisher Information, and Source Clarification Witnesses
 
 Formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
-of Section 4.3 Part 1 (, Eq. `\ref{equ::Hamiltonian}`) of Dong et al.,
+of Section 4.3 Part 1 (Eq. (26), `NG.tex:402`) of Dong et al.,
 *Generalization to the Natural Gradient Descent* (`arXiv:2210.02764`):
 
 - **Rayleigh Quotient & Sphere Reference Map**: `rayleighCost`, `rayleighRefMap`,
@@ -49,8 +49,9 @@ of Section 4.3 Part 1 (, Eq. `\ref{equ::Hamiltonian}`) of Dong et al.,
   `minEigenvalue_eq_eigenvaluesInc_zero`, `minEigenvalue_le_rayleighCost`,
   `exists_eigenvector_rayleighCost_eq_minEigenvalue`, `rayleighGrad_eq_zero_iff_eigenvector`, and
   `gradient_rayleighCost_eq_zero_iff_eigenvector`.
-- **Source Erratum Counterexamples**: `literalRho`, `erratum_literal_rho_fisher_counterexample`,
-  `erratum_literal_rho_negative_entry`, and `erratum_literal_rho_ngd_not_collinear_fin_three`.
+- **Source Clarification Counterexamples**: `literalRho`,
+  `erratum_literal_rho_fisher_counterexample`, `erratum_literal_rho_negative_entry`, and
+  `erratum_literal_rho_ngd_not_collinear_fin_three`.
 -/
 
 public section
@@ -103,6 +104,7 @@ private lemma sum_ite_and_eq {n : ℕ} (i j : Fin n) (a : ℝ) :
 section RayleighQuotientFisher
 
 /-- Rayleigh quotient cost $L(x) = (\sum_{i,j} x_i H_{ij} x_j) / (\sum_i x_i^2)$. -/
+@[nolint defsWithUnderscore]
 def rayleighCost {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (∑ i : Fin n, ∑ j : Fin n, x i * H i j * x j) / (∑ i : Fin n, x i ^ 2)
 
@@ -111,6 +113,7 @@ theorem rayleighCost_def {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) (x : Euclide
     rayleighCost H x = (∑ i, ∑ j, x i * H i j * x j) / ∑ i, x i ^ 2 := by rw [rayleighCost]
 
 /-- Sphere normalization map $Y(x) = x / \|x\|$ on `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 def rayleighRefMap {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) := (‖x‖⁻¹) • x
 
 /-- Definitional unfolding of `rayleighRefMap`. -/
@@ -177,6 +180,7 @@ theorem rayleighRefMap_smul_pos {n : ℕ} {c : ℝ} (hc : 0 < c) (x : EuclideanS
     smul_smul, show c⁻¹ * ‖x‖⁻¹ * c = ‖x‖⁻¹ by field_simp]
 
 /-- Quadratic reference-space cost $\bar{L}(Y) = \sum_{i,j} Y_i H_{ij} Y_j$ on the unit sphere. -/
+@[nolint defsWithUnderscore]
 def rayleighRefCost {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) (Y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin n, Y i * H i j * Y j
 
@@ -260,6 +264,7 @@ theorem rayleighCost_smul {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) {c : ℝ} (
   rw [mul_div_mul_left _ _ (pow_ne_zero 2 hc)]
 
 /-- Born-rule probability distribution $p(x, s) = x_s^2 / \sum_i x_i^2$ for `x`. -/
+@[nolint defsWithUnderscore]
 def bornProb {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (s : Fin n) : ℝ := (x s) ^ 2 / ∑ i, x i ^ 2
 
 /-- Definitional unfolding of `bornProb`. -/
@@ -278,6 +283,7 @@ theorem sum_bornProb_eq_one {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} (hx : x �
 
 /-- Fisher information matrix $G^{FI}_{ij}(x) = \frac{4}{\|x\|^2} (\delta_{ij} -
 \frac{x_i x_j}{\|x\|^2})$ for `bornProb x`. -/
+@[nolint defsWithUnderscore]
 def bornFisherMatrix {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ (4 / ‖x‖ ^ 2) * ((if i = j then 1 else 0) - x i * x j / ‖x‖ ^ 2)
 
@@ -294,6 +300,7 @@ theorem bornFisherMatrix_apply {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (i j :
   rw [bornFisherMatrix_def]; rfl
 
 /-- Coordinate update `coordUpdate x i t` replacing coordinate `i` of `x` by `t : ℝ`. -/
+@[nolint defsWithUnderscore]
 def coordUpdate {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) (t : ℝ) :
     EuclideanSpace ℝ (Fin n) := (WithLp.equiv 2 (Fin n → ℝ)).symm (Function.update x.ofLp i t)
 
@@ -491,6 +498,7 @@ theorem posSemidef_bornFisherMatrix {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
     exact (posSemidef_pullbackMetricMatrix _ Matrix.PosSemidef.one).smul (by norm_num)
 
 /-- Euclidean gradient $\nabla L(x) = \frac{2}{\|x\|^2} (H x - L(x) x)$ of `rayleighCost H`. -/
+@[nolint defsWithUnderscore]
 def rayleighGrad {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) := (2 / ‖x‖ ^ 2) • (Matrix.toEuclideanLin H x - rayleighCost H x • x)
 
@@ -707,6 +715,7 @@ theorem rayleighCost_eq_matrix_rayleighQuotient {n : ℕ}
 
 /-- Minimal eigenvalue of a real symmetric `n × n` matrix (`n ≥ 1`), defined as the minimum of
 `Matrix.IsHermitian.eigenvalues`. -/
+@[nolint defsWithUnderscore]
 def minEigenvalue {n : ℕ} [NeZero n] (H : Matrix (Fin n) (Fin n) ℝ) (hH : H.IsSymm) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (Matrix.IsHermitian.eigenvalues (hH : H.IsHermitian))
 
@@ -817,6 +826,7 @@ theorem gradient_rayleighCost_eq_zero_iff_eigenvector {n : ℕ} {H : Matrix (Fin
   exact rayleighGrad_eq_zero_iff_eigenvector H hx
 
 /-- Literal amplitude ratio $\rho_s(y) = y_s / \|y\|$ in Section 4.3 of the source preprint. -/
+@[nolint defsWithUnderscore]
 def literalRho {n : ℕ} (y : EuclideanSpace ℝ (Fin n)) (s : Fin n) : ℝ := y s / ‖y‖
 
 /-- Definitional unfolding of `literalRho`. -/

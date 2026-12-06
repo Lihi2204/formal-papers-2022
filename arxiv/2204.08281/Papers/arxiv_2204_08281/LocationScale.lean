@@ -27,7 +27,7 @@ This module formalizes the parametric location-scale distribution family `z = ζ
 (`D(x) = P.map (ζ ↦ ζ + A x)`), its mean vector and covariance operator, mixture dominance and
 `‖A‖`-sensitivity in `1`-Wasserstein distance, the parametric gradient formula for performative
 risk, the sharp `C^2` smoothness and Hessian-Lipschitz bounds for performative risk, and a
-standing-assumption-compliant 1D counterexample refuting the Lipschitz constants printed in Lemma 2
+standing-assumption-compliant 1D counterexample refuting the Lipschitz constants printed in Lemma 1
 of `arXiv:2204.08281v1`, proved under standard Lean axioms.
 
 ## Main declarations
@@ -48,20 +48,20 @@ of `arXiv:2204.08281v1`, proved under standard Lean axioms.
   smoothness `G = β (1 + ‖A‖^2)` and `H = ρ (1 + ‖A‖^2)^(3/2)` of `performativeRisk ℓ D`.
 - `Papers.arxiv_2204_08281.exists_counterexample_lemma_parametric`: smooth strongly convex 1D
   location-scale instance satisfying all standing assumptions with `0 < ξ - 2 γ β` that violates
-  both constants `G_paper` and `H_paper` printed in Lemma 2.
+  both constants `G_paper` and `H_paper` printed in Lemma 1.
 
 ## Source correspondence
 
 - Section 2 (`prelims.tex:82–85`): `IsLocationScaleFamily`, `locationScaleMean`, `locationScaleCov`,
   `isMixtureDominant_of_isLocationScaleFamily`, `wasserstein1_locationScale_le`.
-- Section 2 & Appendix A, Lemma 2 (`prelims.tex:86–90`, `2022aaai_final.tex:202–224`):
+- Section 2 & Appendix A, Lemma 1 (`prelims.tex:86–90`, `2022aaai_final.tex:202–224`):
   `hasGradientAt_performativeRisk_of_isLocationScaleFamily`,
   `gradient_performativeRisk_of_isLocationScaleFamily`,
   `isSmoothPerformativeRisk_of_isLocationScaleFamily`, `exists_counterexample_lemma_parametric`.
 
 ## Formalization Notes
 
-In `arXiv:2204.08281v1`, Lemma 2 (`prelims.tex:86–90`, proved in Appendix A,
+In `arXiv:2204.08281v1`, Lemma 1 (`prelims.tex:86–90`, proved in Appendix A,
 `2022aaai_final.tex:202–224`) writes `∇ L(x) = E[Vᵀ ∇_{x,z} ℓ(x, ζ + A x)]` and
 `∇² L(x) = E[Vᵀ ∇² ℓ(x, ζ + A x) V]` with the block-diagonal matrix `V = diag(I, A)` of operator
 norm `max(1, ‖A‖)`, deducing `G_paper = √(β² max(1, ‖A‖²) (1 + ‖A‖²))` and
@@ -90,6 +90,7 @@ namespace Papers.arxiv_2204_08281
 section LocationScaleFamily
 
 /-- Parametric location-scale family `D(x) = P.map (ζ ↦ ζ + A x)` with finite second moment. -/
+@[nolint defsWithUnderscore]
 def IsLocationScaleFamily {E Z : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup Z] [NormedSpace ℝ Z] [MeasurableSpace Z]
     (D : E → Measure Z) (P : Measure Z) (A : E →L[ℝ] Z) : Prop :=
@@ -111,6 +112,7 @@ theorem isLocationScaleFamily_iff {E Z : Type*} [NormedAddCommGroup E] [NormedSp
       ∀ x : E, D x = P.map (fun ζ ↦ ζ + A x) := by rfl
 
 /-- Mean vector `μ = E_{ζ ~ P}[ζ]` of the base noise law `P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def locationScaleMean {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     [MeasurableSpace Z] (P : Measure Z) : Z := ∫ ζ, ζ ∂P
 
@@ -119,6 +121,7 @@ theorem locationScaleMean_def {Z : Type*} [NormedAddCommGroup Z] [NormedSpace �
     [MeasurableSpace Z] (P : Measure Z) : locationScaleMean P = ∫ ζ, ζ ∂P := by rfl
 
 /-- Covariance operator `Σ = E_{ζ ~ P}[(ζ - μ)(ζ - μ)ᵀ] : Z →L[ℝ] Z` of the base noise law `P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def locationScaleCov {Z : Type*} [NormedAddCommGroup Z] [InnerProductSpace ℝ Z]
     [MeasurableSpace Z] (P : Measure Z) : Z →L[ℝ] Z :=
   ∫ ζ, (innerSL ℝ (ζ - locationScaleMean P)).smulRight (ζ - locationScaleMean P) ∂P
@@ -225,7 +228,7 @@ theorem wasserstein1_locationScale_le {E Z : Type*} [NormedAddCommGroup E] [Norm
 
 end LocationScaleFamily
 
-/-! ### 2. Parametric gradient and sharp `C^2` smoothness (Lemma 2) -/
+/-! ### 2. Parametric gradient and sharp `C^2` smoothness (Lemma 1) -/
 
 section ParametricSmoothness
 

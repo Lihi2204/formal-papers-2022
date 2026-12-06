@@ -32,15 +32,15 @@ after crossing $y_t^2 < 2/\eta$ and the $\beta = \top$ edge-of-stability theorem
 ## Source correspondence
 
 `main_neurips.tex` (`arXiv:2212.07469v1`, Section C.2):
-- `\label{prop:phase_3}`: `singleNeuron_phase3_from_post`, `singleNeuron_phase3`.
-- `\label{thm:EOS}` ($\beta = +\infty$): `singleNeuron_eos_top`.
+- Proposition 1: `singleNeuron_phase3_from_post`, `singleNeuron_phase3`.
+- Theorem 2 ($\beta = +\infty$): `singleNeuron_eos_top`.
 
 ## Formalization Notes
 
-4. `main_neurips.tex` (`arXiv:2212.07469v1`, `\label{prop:phase_3}` line 1186): the statement of
-   `\label{prop:phase_3}` omits the pre-jump contribution $\rho_{t_{\mathrm{cr}}}/\eta =
+4. `main_neurips.tex` (`arXiv:2212.07469v1`, Proposition 1, line 1186): the statement of
+   Proposition 1 omits the pre-jump contribution $\rho_{t_{\mathrm{cr}}}/\eta =
    2/\eta - y_{t_{\mathrm{cr}}}^2 \le 2\eta s_{t_{\mathrm{cr}}-1}^2$ from
-   `\label{lem:initial_gap}`. `singleNeuron_phase3` retains the full lower bound including
+   Lemma 8. `singleNeuron_phase3` retains the full lower bound including
    $-2\eta s_{t_{\mathrm{cr}}-1}^2$; see `SingleNeuronRefined.lean` for explicit counterexamples
    when that pre-jump term is omitted.
 -/
@@ -486,7 +486,8 @@ private lemma phase3_rho_trajectory_bound {ℓ : ℝ → ℝ} [IsSingleNeuronLos
   have hst := phase3_step_bounds hβ hη₀ hη₁ (hprop (t_star + k)).1
     (hprop (t_star + k)).2.1 hM (hk.2.2.2.trans hs0_le_M) hε₀ hlin
     hc₀ hc₀_le hc₀_M hk.1 (hy_ub_k k)
-  exact ⟨hk.1, hk.2.1, hst.2.1, hst.2.2.1⟩
+  exact ⟨hk.1, hk.2.1, by simpa only [gdX_succ] using hst.2.1,
+    by simpa only [gdX_succ, gdY_succ] using hst.2.2.1⟩
 
 /-- Phase 3 convergence analysis starting from any post-crossing iterate $t_*$ with
 $(3/2)/\eta \le y_{t_*}^2 < 2/\eta$ and $|s_{t_*}| \le M$: gradient descent converges to
@@ -710,7 +711,7 @@ theorem singleNeuron_eos_top {ℓ : ℝ → ℝ} [IsSingleNeuronLoss ℓ]
   have hprop (t : ℕ) := gdY_pos_and_abs_gdX_lt (ℓ := ℓ) hη_pos hη_lt1 hxy t
   have hy_anti : Antitone (gdY ℓ η x₀ y₀) := gdY_antitone hη_pos hη_lt1 hxy
   have hs_ge_t₀ : ∀ t ≥ t₀, |gdX ℓ η x₀ y₀ t * gdY ℓ η x₀ y₀ t| ≤ M := fun t ht ↦ by
-    have hy_le0 : gdY ℓ η x₀ y₀ t ≤ y₀ := hy_anti (Nat.zero_le t)
+    have hy_le0 : gdY ℓ η x₀ y₀ t ≤ y₀ := by simpa using hy_anti (Nat.zero_le t)
     have hrt_prod : Real.sqrt (max γ⁻¹ γ * η) * Real.sqrt (γ / η) =
         Real.sqrt (max γ⁻¹ γ * γ) := by
       have hmax_nn : 0 ≤ max γ⁻¹ γ := le_max_of_le_right hγ_pos.le

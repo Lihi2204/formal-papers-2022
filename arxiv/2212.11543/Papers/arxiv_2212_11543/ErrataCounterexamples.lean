@@ -22,13 +22,13 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 
 Compiling counterexamples on `CanonicalCSCGSpace` and integral carriers demonstrating five
 printed formula discrepancies in `main.tex` (`arXiv:2212.11543v1`):
--  (line 300): omits the factorial `!` on `m_E^{(i)}`.
--  (line 333): omits `\zeta` before the series and miswrites
+- Eq. (12) (`main.tex:300`): omits the factorial `!` on `m_E^{(i)}`.
+- Eq. (15) (`main.tex:333`): omits `\zeta` before the series and miswrites
   the Taylor expansion indices.
--  (line 404): omits `\Gamma(M_E)` in the denominator.
--  (line 555): omits `\widehat{m}_D^{(k)}` in the exponent of
+- Eq. (22) (`main.tex:404`): omits `\Gamma(M_E)` in the denominator.
+- Eq. (41) (`main.tex:555`): omits `\widehat{m}_D^{(k)}` in the exponent of
   `1 + a`.
--  (line 725): prints
+- Eq. (61) (`main.tex:725`): prints
   `\widehat{m}_E^{(k)} - \widehat{\beta}^{(k)}` instead of
   `\widehat{m}_D^{(k)} - \widehat{\beta}^{(k)}`.
 

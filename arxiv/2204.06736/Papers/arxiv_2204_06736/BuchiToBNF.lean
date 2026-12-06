@@ -283,7 +283,7 @@ private lemma satisfiable_characteristicBNF_of_acceptingRun {Alpha : Type u} {St
     State := T.Node
     root := T.root
     succ := succFn
-    val := fun x p ↦
+    val := fun x ↦ { p |
       match p with
       | .state s => run x = s
       | .sym σ => L x = σ
@@ -292,7 +292,7 @@ private lemma satisfiable_characteristicBNF_of_acceptingRun {Alpha : Type u} {St
       | .auxU => True
       | .auxZ => True
       | .auxL => run x ∈ B.accept
-      | .auxW => True
+      | .auxW => True }
     noPredRoot := fun j x h ↦ by
       dsimp only [succFn] at h
       split_ifs at h with hj
@@ -341,14 +341,16 @@ private lemma satisfiable_characteristicBNF_of_acceptingRun {Alpha : Type u} {St
       rcases hinit with ((h1 | h2) | ⟨p, hp, hpeq⟩) | ⟨p, _, hpeq⟩
       · cases h1
         rw [M.sat_disjLiterals_iff]
-        refine ⟨.pos (.state (run T.root)), ?_, rfl⟩
+        refine ⟨.pos (.state (run T.root)), ?_, by rfl⟩
         exact List.mem_map.2 ⟨run T.root, mem_finList.2 hrun0, rfl⟩
       · cases h2
       · cases hpeq
         rw [M.sat_disjLiterals_iff]
         have hne : p.1 ≠ p.2 := mem_finList.1 hp
         by_cases h1 : run T.root = p.1
-        · exact ⟨.neg (.state p.2), by simp, fun h2 ↦ hne (h1.symm.trans h2)⟩
+        · refine ⟨.neg (.state p.2), by simp, ?_⟩
+          simp only [Literal.eval_neg, M, Set.mem_ofPred_eq]
+          exact fun h2 ↦ hne (h1.symm.trans h2)
         · exact ⟨.neg (.state p.1), by simp, h1⟩
       · cases hpeq
     · simp only [buchiLabClauses, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
@@ -356,14 +358,16 @@ private lemma satisfiable_characteristicBNF_of_acceptingRun {Alpha : Type u} {St
       rcases hlab with ((h1 | h2) | ⟨p, hp, hpeq⟩) | ⟨p, _, hpeq⟩
       · cases h1
         rw [M.sat_disjLiterals_iff]
-        refine ⟨.pos (.sym (L T.root)), ?_, rfl⟩
+        refine ⟨.pos (.sym (L T.root)), ?_, by rfl⟩
         exact List.mem_map.2 ⟨L T.root, mem_finList.2 trivial, rfl⟩
       · cases h2
       · cases hpeq
         rw [M.sat_disjLiterals_iff]
         have hne : p.1 ≠ p.2 := mem_finList.1 hp
         by_cases h1 : L T.root = p.1
-        · exact ⟨.neg (.sym p.2), by simp, fun h2 ↦ hne (h1.symm.trans h2)⟩
+        · refine ⟨.neg (.sym p.2), by simp, ?_⟩
+          simp only [Literal.eval_neg, M, Set.mem_ofPred_eq]
+          exact fun h2 ↦ hne (h1.symm.trans h2)
         · exact ⟨.neg (.sym p.1), by simp, h1⟩
       · cases hpeq
     · simp only [buchiTranClauses, List.mem_append, List.mem_map] at htran
@@ -372,7 +376,7 @@ private lemma satisfiable_characteristicBNF_of_acceptingRun {Alpha : Type u} {St
         rw [M.sat_disjLiterals_iff]
         by_cases h1 : run T.root = p.1
         · by_cases h2 : L T.root = p.2
-          · refine ⟨.pos (.trans (nodeTrans T.root)), ?_, rfl⟩
+          · refine ⟨.pos (.trans (nodeTrans T.root)), ?_, by rfl⟩
             exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_map.2
               ⟨nodeTrans T.root, mem_finList.2 ⟨h1, h2⟩, rfl⟩))
           · exact ⟨.neg (.sym p.2), by simp, h2⟩
@@ -381,9 +385,9 @@ private lemma satisfiable_characteristicBNF_of_acceptingRun {Alpha : Type u} {St
       · cases hpeq
     · simp only [buchiAccClauses, List.mem_cons, List.not_mem_nil, or_false] at haccC
       rcases haccC with h | h | h | h | h | h | h | h | h | h | h | h
-      · cases h; rw [M.sat_disjLiterals_iff]; exact ⟨.pos .auxY, by simp, rfl⟩
-      · cases h; rw [M.sat_disjLiterals_iff]; exact ⟨.pos .auxZ, by simp, trivial⟩
-      · cases h; rw [M.sat_disjLiterals_iff]; exact ⟨.pos .auxU, by simp, trivial⟩
+      · cases h; rw [M.sat_disjLiterals_iff]; exact ⟨.pos .auxY, by simp, by rfl⟩
+      · cases h; rw [M.sat_disjLiterals_iff]; exact ⟨.pos .auxZ, by simp, by trivial⟩
+      · cases h; rw [M.sat_disjLiterals_iff]; exact ⟨.pos .auxU, by simp, by trivial⟩
       · cases h
       · cases h
       · cases h
@@ -394,7 +398,7 @@ private lemma satisfiable_characteristicBNF_of_acceptingRun {Alpha : Type u} {St
       · cases h
         rw [M.sat_disjLiterals_iff]
         by_cases hl : run T.root ∈ B.accept
-        · refine ⟨.pos (.state (run T.root)), ?_, rfl⟩
+        · refine ⟨.pos (.state (run T.root)), ?_, by rfl⟩
           exact List.mem_cons_of_mem _ (List.mem_map.2 ⟨run T.root, mem_finList.2 hl, rfl⟩)
         · exact ⟨.neg .auxL, by simp, hl⟩
       · cases h
@@ -408,13 +412,15 @@ private lemma satisfiable_characteristicBNF_of_acceptingRun {Alpha : Type u} {St
       · rw [M.sat_aStep_iff]
         intro _ j
         exact ⟨.pos (.state (run (M.succ j x))),
-          List.mem_map.2 ⟨run (M.succ j x), mem_finList.2 trivial, rfl⟩, rfl⟩
+          List.mem_map.2 ⟨run (M.succ j x), mem_finList.2 trivial, rfl⟩, by rfl⟩
       · exact False.elim (hne _ rfl)
       · rw [M.sat_aStep_iff]
         intro _ j
         have hpne : p.1 ≠ p.2 := mem_finList.1 hp
         by_cases h1 : run (M.succ j x) = p.1
-        · exact ⟨.neg (.state p.2), by simp, fun h2 ↦ hpne (h1.symm.trans h2)⟩
+        · refine ⟨.neg (.state p.2), by simp, ?_⟩
+          simp only [Literal.eval_neg, M, Set.mem_ofPred_eq]
+          exact fun h2 ↦ hpne (h1.symm.trans h2)
         · exact ⟨.neg (.state p.1), by simp, h1⟩
     · simp only [buchiLabClauses, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
         List.mem_map] at hlab
@@ -423,13 +429,15 @@ private lemma satisfiable_characteristicBNF_of_acceptingRun {Alpha : Type u} {St
       · rw [M.sat_aStep_iff]
         intro _ j
         exact ⟨.pos (.sym (L (M.succ j x))),
-          List.mem_map.2 ⟨L (M.succ j x), mem_finList.2 trivial, rfl⟩, rfl⟩
+          List.mem_map.2 ⟨L (M.succ j x), mem_finList.2 trivial, rfl⟩, by rfl⟩
       · exact False.elim (hne _ rfl)
       · rw [M.sat_aStep_iff]
         intro _ j
         have hpne : p.1 ≠ p.2 := mem_finList.1 hp
         by_cases h1 : L (M.succ j x) = p.1
-        · exact ⟨.neg (.sym p.2), by simp, fun h2 ↦ hpne (h1.symm.trans h2)⟩
+        · refine ⟨.neg (.sym p.2), by simp, ?_⟩
+          simp only [Literal.eval_neg, M, Set.mem_ofPred_eq]
+          exact fun h2 ↦ hpne (h1.symm.trans h2)
         · exact ⟨.neg (.sym p.1), by simp, h1⟩
     · simp only [buchiTranClauses, List.mem_append, List.mem_map] at htran
       rcases htran with (⟨p, _, rfl⟩ | ⟨p, _, rfl⟩) | ⟨p, _, rfl⟩
@@ -438,7 +446,7 @@ private lemma satisfiable_characteristicBNF_of_acceptingRun {Alpha : Type u} {St
         intro _ j
         by_cases h1 : run (M.succ j x) = p.1
         · by_cases h2 : L (M.succ j x) = p.2
-          · refine ⟨.pos (.trans (nodeTrans (M.succ j x))), ?_, rfl⟩
+          · refine ⟨.pos (.trans (nodeTrans (M.succ j x))), ?_, by rfl⟩
             exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_map.2
               ⟨nodeTrans (M.succ j x), mem_finList.2 ⟨h1, h2⟩, rfl⟩))
           · exact ⟨.neg (.sym p.2), by simp, h2⟩
@@ -454,18 +462,18 @@ private lemma satisfiable_characteristicBNF_of_acceptingRun {Alpha : Type u} {St
       · exact False.elim (hne _ rfl)
       · exact False.elim (hne _ rfl)
       · exact False.elim (hne _ rfl)
-      · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxZ, by simp, trivial⟩
-      · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxU, by simp, trivial⟩
-      · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxU, by simp, trivial⟩
-      · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxZ, by simp, trivial⟩
+      · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxZ, by simp, by trivial⟩
+      · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxU, by simp, by trivial⟩
+      · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxU, by simp, by trivial⟩
+      · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxZ, by simp, by trivial⟩
       · rw [M.sat_aSometime_iff]; intro _ π hπ; exact hAF x π hπ
-      · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxW, by simp, trivial⟩
+      · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxW, by simp, by trivial⟩
       · rw [M.sat_aSometime_iff]; intro _ π hπ; exact hAF x π hπ
       · exact False.elim (hne _ rfl)
       · rw [M.sat_aStep_iff]
         intro _ j
         by_cases hl : run (M.succ j x) ∈ B.accept
-        · refine ⟨.pos (.state (run (M.succ j x))), ?_, rfl⟩
+        · refine ⟨.pos (.state (run (M.succ j x))), ?_, by rfl⟩
           exact List.mem_cons_of_mem _ (List.mem_map.2
             ⟨run (M.succ j x), mem_finList.2 hl, rfl⟩)
         · exact ⟨.neg .auxL, by simp, hl⟩
@@ -519,7 +527,7 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
     (finList (Set.univ : Set Alpha)).map (fun σ ↦ Literal.pos (BuchiProp.sym (B := B) σ))
   let accLits := (finList B.accept).map (fun s ↦ Literal.pos (BuchiProp.state (B := B) s))
   -- Step 1: State existence and uniqueness at every reachable state
-  have hst_ex : ∀ x, M.Reachable M.root x → ∃ s : State, M.val x (.state s) := by
+  have hst_ex : ∀ x, M.Reachable M.root x → ∃ s : State, BuchiProp.state s ∈ M.val x := by
     intro x hrx
     rw [M.reachable_iff] at hrx
     rcases Relation.ReflTransGen.cases_tail hrx with rfl | ⟨u, hru, hst⟩
@@ -535,7 +543,8 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
       rcases List.mem_map.1 hl with ⟨s, _, rfl⟩
       exact ⟨s, hval⟩
   have hst_uniq : ∀ x, M.Reachable M.root x →
-      ∀ s₁ s₂ : State, M.val x (.state s₁) → M.val x (.state s₂) → s₁ = s₂ := by
+      ∀ s₁ s₂ : State, BuchiProp.state s₁ ∈ M.val x →
+        BuchiProp.state s₂ ∈ M.val x → s₁ = s₂ := by
     intro x hrx s₁ s₂ h1 h2
     by_contra hne
     rcases sat_disj_everywhere hM'
@@ -549,7 +558,7 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
     rcases hl with rfl | rfl
     · exact hval h1
     · exact hval h2
-  have hst_init : ∀ s : State, M.val M.root (.state s) → s ∈ B.init := by
+  have hst_init : ∀ s : State, BuchiProp.state s ∈ M.val M.root → s ∈ B.init := by
     intro s hs
     have h0 := (M.sat_disjLiterals_iff _ _).1
       (hMcl.1 initLits (mem_init (.init initLits) (by simp [buchiInitClauses, initLits])))
@@ -558,7 +567,7 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
     have heq := hst_uniq M.root (M.reachable_refl M.root) s s₀ hs hval
     exact heq ▸ mem_finList.1 hs₀
   -- Step 2: Symbol existence at every reachable state
-  have hsym_ex : ∀ x, M.Reachable M.root x → ∃ σ : Alpha, M.val x (.sym σ) := by
+  have hsym_ex : ∀ x, M.Reachable M.root x → ∃ σ : Alpha, BuchiProp.sym σ ∈ M.val x := by
     intro x hrx
     rcases sat_disj_everywhere hM'
       (mem_lab (.init allSyms) (by simp [buchiLabClauses, allSyms]))
@@ -567,8 +576,8 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
     exact ⟨σ, hval⟩
   -- Step 3: Transition existence at every reachable state
   have htr_ex : ∀ x, M.Reachable M.root x → ∀ s σ,
-      M.val x (.state s) → M.val x (.sym σ) →
-      ∃ τ : BuchiTransition B, τ.src = s ∧ τ.sym = σ ∧ M.val x (.trans τ) := by
+      BuchiProp.state s ∈ M.val x → BuchiProp.sym σ ∈ M.val x →
+      ∃ τ : BuchiTransition B, τ.src = s ∧ τ.sym = σ ∧ BuchiProp.trans τ ∈ M.val x := by
     intro x hrx s σ hs hσ
     let ts := (finList { τ : BuchiTransition B | τ.src = s ∧ τ.sym = σ }).map
       (fun τ ↦ Literal.pos (BuchiProp.trans τ))
@@ -587,7 +596,8 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
       have hτ' := mem_finList.1 hτ
       exact ⟨τ, hτ'.1, hτ'.2, hval⟩
   have htr_step : ∀ x, M.Reachable M.root x → ∀ (τ : BuchiTransition B) (j : BuchiIdx B),
-      M.val x (.trans τ) → M.val (M.succ j x) (.state (τ.targetAt j.1)) := by
+      BuchiProp.trans τ ∈ M.val x →
+      BuchiProp.state (τ.targetAt j.1) ∈ M.val (M.succ j x) := by
     intro x hrx τ j hτ
     have hc := mem_tran (.eStep [.pos (.trans τ)] [.pos (.state (τ.targetAt j.1))] j)
       (List.mem_append_right _ (List.mem_map.2 ⟨(τ, j), mem_finList.2 trivial, rfl⟩))
@@ -598,17 +608,18 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
     subst hl
     exact hval
   -- Step 4: Acceptance invariants at every reachable state
-  have hZ_and_U : ∀ x, M.Reachable M.root x → M.val x .auxZ ∧ M.val x .auxU := by
+  have hZ_and_U : ∀ x, M.Reachable M.root x →
+      BuchiProp.auxZ ∈ M.val x ∧ BuchiProp.auxU ∈ M.val x := by
     intro x hrx
     rw [M.reachable_iff] at hrx
     induction hrx with
     | refl =>
-      have hy : M.val M.root .auxY := by
+      have hy : BuchiProp.auxY ∈ M.val M.root := by
         have h0 := (M.sat_disjLiterals_iff _ _).1
           (hMcl.1 [.pos .auxY] (mem_acc (.init [.pos .auxY]) (by simp [buchiAccClauses])))
         rcases h0 with ⟨l, hl, hval⟩
         simp only [List.mem_singleton] at hl; subst hl; exact hval
-      have hz : M.val M.root .auxZ := by
+      have hz : BuchiProp.auxZ ∈ M.val M.root := by
         have h0 := (M.sat_disjLiterals_iff _ _).1
           (hMcl.1 [.neg .auxY, .pos .auxZ]
             (mem_acc (.init [.neg .auxY, .pos .auxZ]) (by simp [buchiAccClauses])))
@@ -617,7 +628,7 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
         rcases hl with rfl | rfl
         · exact False.elim (hval hy)
         · exact hval
-      have hu : M.val M.root .auxU := by
+      have hu : BuchiProp.auxU ∈ M.val M.root := by
         have h0 := (M.sat_disjLiterals_iff _ _).1
           (hMcl.1 [.neg .auxY, .pos .auxU]
             (mem_acc (.init [.neg .auxY, .pos .auxU]) (by simp [buchiAccClauses])))
@@ -629,7 +640,7 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
       exact ⟨hz, hu⟩
     | @tail u v hru huv ih =>
       rcases (M.step_iff u v).1 huv with ⟨j, rfl⟩
-      have hu : M.val (M.succ j u) .auxU := by
+      have hu : BuchiProp.auxU ∈ M.val (M.succ j u) := by
         have hs := hMcl.2 u ((M.reachable_iff _ _).2 hru) (.aStep [.pos .auxZ] [.pos .auxU])
           (mem_acc (.aStep [.pos .auxZ] [.pos .auxU]) (by simp [buchiAccClauses]))
           (by intro r; simp)
@@ -637,7 +648,7 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
           (by intro l hl; simp only [List.mem_singleton] at hl; subst hl; exact ih.1)) j
           with ⟨l, hl, hval⟩
         simp only [List.mem_singleton] at hl; subst hl; exact hval
-      have hz : M.val (M.succ j u) .auxZ := by
+      have hz : BuchiProp.auxZ ∈ M.val (M.succ j u) := by
         have hs := hMcl.2 u ((M.reachable_iff _ _).2 hru) (.aStep [.pos .auxZ] [.pos .auxZ])
           (mem_acc (.aStep [.pos .auxZ] [.pos .auxZ]) (by simp [buchiAccClauses]))
           (by intro r; simp)
@@ -646,8 +657,8 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
           with ⟨l, hl, hval⟩
         simp only [List.mem_singleton] at hl; subst hl; exact hval
       exact ⟨hz, hu⟩
-  have hL_acc : ∀ x, M.Reachable M.root x → M.val x .auxL →
-      ∃ s ∈ B.accept, M.val x (.state s) := by
+  have hL_acc : ∀ x, M.Reachable M.root x → BuchiProp.auxL ∈ M.val x →
+      ∃ s ∈ B.accept, BuchiProp.state s ∈ M.val x := by
     intro x hrx hl
     rcases sat_disj_everywhere hM'
       (mem_acc (.init (.neg .auxL :: accLits)) (by simp [buchiAccClauses, accLits]))
@@ -661,15 +672,15 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
   -- Step 5: Pick state, symbol, and transition at every reachable state
   let RState := { x : M.State // M.Reachable M.root x }
   let stOf : RState → State := fun x ↦ Classical.choose (hst_ex x.1 x.2)
-  have hstOf : ∀ x : RState, M.val x.1 (.state (stOf x)) :=
+  have hstOf : ∀ x : RState, BuchiProp.state (stOf x) ∈ M.val x.1 :=
     fun x ↦ Classical.choose_spec (hst_ex x.1 x.2)
   let symOf : RState → Alpha := fun x ↦ Classical.choose (hsym_ex x.1 x.2)
-  have hsymOf : ∀ x : RState, M.val x.1 (.sym (symOf x)) :=
+  have hsymOf : ∀ x : RState, BuchiProp.sym (symOf x) ∈ M.val x.1 :=
     fun x ↦ Classical.choose_spec (hsym_ex x.1 x.2)
   let trOf : RState → BuchiTransition B :=
     fun x ↦ Classical.choose (htr_ex x.1 x.2 (stOf x) (symOf x) (hstOf x) (hsymOf x))
   have htrOf : ∀ x : RState,
-      (trOf x).src = stOf x ∧ (trOf x).sym = symOf x ∧ M.val x.1 (.trans (trOf x)) :=
+      (trOf x).src = stOf x ∧ (trOf x).sym = symOf x ∧ BuchiProp.trans (trOf x) ∈ M.val x.1 :=
     fun x ↦ Classical.choose_spec (htr_ex x.1 x.2 (stOf x) (symOf x) (hstOf x) (hsymOf x))
   -- Step 6: Unwind M along trOf into a BranchingTree B.degrees via List.foldl
   let stepOpt : Option RState → ℕ → Option RState := fun ox k ↦
@@ -779,7 +790,7 @@ private lemma acceptingRun_of_satisfiable_characteristicBNF {Alpha : Type u} {St
     rcases (M.sat_aSometime_iff _ _ _).1 hAF_cl
       (by intro l hl; simp only [List.mem_singleton] at hl; subst hl; exact hU)
       pathM hpathM with ⟨m, hm⟩
-    have hL : M.val (rOf (π (n + m))).1 .auxL := hm
+    have hL : BuchiProp.auxL ∈ M.val (rOf (π (n + m))).1 := hm
     rcases hL_acc (rOf (π (n + m))).1 (rOf (π (n + m))).2 hL with ⟨s, hsacc, hsval⟩
     have heq := hst_uniq (rOf (π (n + m))).1 (rOf (π (n + m))).2
       (run (π (n + m))) s (hstOf (rOf (π (n + m)))) hsval
@@ -943,7 +954,7 @@ theorem counterexample_indexed_ef_acceptance :
       valid := by
         cases s <;> simp [B, altCounterexampleAutomaton, nextSt]
     }
-    let val : List (BuchiIdx B) → BuchiProp B → Prop := fun w p ↦
+    let val : List (BuchiIdx B) → Set (BuchiProp B) := fun w ↦ { p |
       match p with
       | .state s => runOnList w = s
       | .sym _ => True
@@ -952,7 +963,7 @@ theorem counterexample_indexed_ef_acceptance :
       | .auxU => True
       | .auxZ => True
       | .auxL => runOnList w ∈ B.accept
-      | .auxW => True
+      | .auxW => True }
     let M : IndexedModel.{0, 0, 0} (BuchiProp B) (BuchiIdx B) := {
       State := List (BuchiIdx B)
       root := []
@@ -973,7 +984,7 @@ theorem counterexample_indexed_ef_acceptance :
       intro w j
       refine ⟨2, ?_⟩
       have hind2 : M.indPath j w 2 = w ++ [j] ++ [j] := M.indPath_apply j w 2
-      change runOnList (M.indPath j w 2) ∈ B.accept
+      simp only [Literal.eval_pos, M, val, Set.mem_ofPred_eq]
       rw [hind2, runOnList_append, runOnList_append]
       have hj : j.1 = 0 ∨ j.1 = 1 := by
         have hlt : j.1 < 2 := lt_of_lt_of_eq j.2 hmax
@@ -990,14 +1001,16 @@ theorem counterexample_indexed_ef_acceptance :
         rcases hinit with ((h1 | h2) | ⟨p, hp, hpeq⟩) | ⟨p, _, hpeq⟩
         · cases h1
           rw [M.sat_disjLiterals_iff]
-          refine ⟨.pos (.state .q1), ?_, runOnList_nil⟩
+          refine ⟨.pos (.state .q1), ?_, by exact runOnList_nil⟩
           exact List.mem_map.2 ⟨.q1, mem_finList.2 (by simp [B, altCounterexampleAutomaton]), rfl⟩
         · cases h2
         · cases hpeq
           rw [M.sat_disjLiterals_iff]
           have hpne : p.1 ≠ p.2 := mem_finList.1 hp
           by_cases h1 : runOnList [] = p.1
-          · exact ⟨.neg (.state p.2), by simp, fun h2 ↦ hpne (h1.symm.trans h2)⟩
+          · exact ⟨.neg (.state p.2), by simp, by
+              simp only [Literal.eval_neg, M, val, Set.mem_ofPred_eq]
+              exact fun h2 ↦ hpne (h1.symm.trans h2)⟩
           · exact ⟨.neg (.state p.1), by simp, h1⟩
         · cases hpeq
       · simp only [buchiLabClauses, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
@@ -1005,7 +1018,7 @@ theorem counterexample_indexed_ef_acceptance :
         rcases hlab with ((h1 | h2) | ⟨p, hp, hpeq⟩) | ⟨p, _, hpeq⟩
         · cases h1
           rw [M.sat_disjLiterals_iff]
-          exact ⟨.pos (.sym ()), List.mem_map.2 ⟨(), mem_finList.2 trivial, rfl⟩, trivial⟩
+          exact ⟨.pos (.sym ()), List.mem_map.2 ⟨(), mem_finList.2 trivial, rfl⟩, by trivial⟩
         · cases h2
         · cases hpeq
           have hpne : p.1 ≠ p.2 := mem_finList.1 hp
@@ -1016,7 +1029,7 @@ theorem counterexample_indexed_ef_acceptance :
         · cases hpeq
           rw [M.sat_disjLiterals_iff]
           by_cases h1 : runOnList [] = p.1
-          · refine ⟨.pos (.trans (trFor (runOnList []))), ?_, rfl⟩
+          · refine ⟨.pos (.trans (trFor (runOnList []))), ?_, by rfl⟩
             exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_map.2
               ⟨trFor (runOnList []), mem_finList.2 ⟨h1, trivial⟩, rfl⟩))
           · exact ⟨.neg (.state p.1), by simp, h1⟩
@@ -1025,9 +1038,9 @@ theorem counterexample_indexed_ef_acceptance :
       · simp only [buchiAccClausesIndexedEF, List.mem_append, List.mem_cons, List.not_mem_nil,
           or_false, List.mem_flatMap] at haccC
         rcases haccC with (h | h | h | h | h | h | h | h | h) | ⟨j, _, hj⟩
-        · cases h; rw [M.sat_disjLiterals_iff]; exact ⟨.pos .auxY, by simp, rfl⟩
-        · cases h; rw [M.sat_disjLiterals_iff]; exact ⟨.pos .auxZ, by simp, trivial⟩
-        · cases h; rw [M.sat_disjLiterals_iff]; exact ⟨.pos .auxU, by simp, trivial⟩
+        · cases h; rw [M.sat_disjLiterals_iff]; exact ⟨.pos .auxY, by simp, by rfl⟩
+        · cases h; rw [M.sat_disjLiterals_iff]; exact ⟨.pos .auxZ, by simp, by trivial⟩
+        · cases h; rw [M.sat_disjLiterals_iff]; exact ⟨.pos .auxU, by simp, by trivial⟩
         · cases h
         · cases h
         · cases h
@@ -1035,9 +1048,9 @@ theorem counterexample_indexed_ef_acceptance :
         · cases h
           rw [M.sat_disjLiterals_iff]
           refine ⟨.neg .auxL, by simp, ?_⟩
-          change ¬ (runOnList [] ∈ ({AltState.q1Acc, AltState.q2Acc} : Set AltState))
+          simp only [Literal.eval_neg, M, val, Set.mem_ofPred_eq]
           rw [runOnList_nil]
-          simp
+          simp [B, altCounterexampleAutomaton]
         · cases h
         · rcases hj with h | h | h <;> cases h
     · intro w _ c hc hne
@@ -1050,13 +1063,15 @@ theorem counterexample_indexed_ef_acceptance :
         · rw [M.sat_aStep_iff]
           intro _ j
           exact ⟨.pos (.state (runOnList (w ++ [j]))),
-            List.mem_map.2 ⟨runOnList (w ++ [j]), mem_finList.2 trivial, rfl⟩, rfl⟩
+            List.mem_map.2 ⟨runOnList (w ++ [j]), mem_finList.2 trivial, rfl⟩, by rfl⟩
         · exact False.elim (hne _ rfl)
         · rw [M.sat_aStep_iff]
           intro _ j
           have hpne : p.1 ≠ p.2 := mem_finList.1 hp
           by_cases h1 : runOnList (w ++ [j]) = p.1
-          · exact ⟨.neg (.state p.2), by simp, fun h2 ↦ hpne (h1.symm.trans h2)⟩
+          · exact ⟨.neg (.state p.2), by simp, by
+              simp only [Literal.eval_neg, M, val, Set.mem_ofPred_eq]
+              exact fun h2 ↦ hpne (h1.symm.trans h2)⟩
           · exact ⟨.neg (.state p.1), by simp, h1⟩
       · simp only [buchiLabClauses, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
           List.mem_map] at hlab
@@ -1064,7 +1079,7 @@ theorem counterexample_indexed_ef_acceptance :
         · exact False.elim (hne _ rfl)
         · rw [M.sat_aStep_iff]
           intro _ j
-          exact ⟨.pos (.sym ()), List.mem_map.2 ⟨(), mem_finList.2 trivial, rfl⟩, trivial⟩
+          exact ⟨.pos (.sym ()), List.mem_map.2 ⟨(), mem_finList.2 trivial, rfl⟩, by trivial⟩
         · exact False.elim (hne _ rfl)
         · have hpne : p.1 ≠ p.2 := mem_finList.1 hp
           exact False.elim (hpne (Subsingleton.elim p.1 p.2))
@@ -1074,7 +1089,7 @@ theorem counterexample_indexed_ef_acceptance :
         · rw [M.sat_aStep_iff]
           intro _ j
           by_cases h1 : runOnList (w ++ [j]) = p.1
-          · refine ⟨.pos (.trans (trFor (runOnList (w ++ [j])))), ?_, rfl⟩
+          · refine ⟨.pos (.trans (trFor (runOnList (w ++ [j])))), ?_, by rfl⟩
             exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_map.2
               ⟨trFor (runOnList (w ++ [j])), mem_finList.2 ⟨h1, trivial⟩, rfl⟩))
           · exact ⟨.neg (.state p.1), by simp, h1⟩
@@ -1082,7 +1097,7 @@ theorem counterexample_indexed_ef_acceptance :
           intro hlhs
           have htr : trFor (runOnList w) = p.1 := hlhs (.pos (.trans p.1)) (by simp)
           refine ⟨.pos (.state (p.1.targetAt p.2.1)), by simp, ?_⟩
-          change runOnList (w ++ [p.2]) = p.1.targetAt p.2.1
+          simp only [Literal.eval_pos, M, val, Set.mem_ofPred_eq]
           rw [runOnList_append, ← htr]
           have hlt : p.2.1 < 2 := lt_of_lt_of_eq p.2.2 hmax
           simp [BuchiTransition.targetAt, trFor, hlt]
@@ -1092,21 +1107,21 @@ theorem counterexample_indexed_ef_acceptance :
         · exact False.elim (hne _ rfl)
         · exact False.elim (hne _ rfl)
         · exact False.elim (hne _ rfl)
-        · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxZ, by simp, trivial⟩
-        · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxU, by simp, trivial⟩
-        · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxU, by simp, trivial⟩
-        · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxZ, by simp, trivial⟩
+        · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxZ, by simp, by trivial⟩
+        · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxU, by simp, by trivial⟩
+        · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxU, by simp, by trivial⟩
+        · rw [M.sat_aStep_iff]; intro _ j; exact ⟨.pos .auxZ, by simp, by trivial⟩
         · exact False.elim (hne _ rfl)
         · rw [M.sat_aStep_iff]
           intro _ j
           by_cases hl : runOnList (w ++ [j]) ∈ B.accept
-          · refine ⟨.pos (.state (runOnList (w ++ [j]))), ?_, rfl⟩
+          · refine ⟨.pos (.state (runOnList (w ++ [j]))), ?_, by rfl⟩
             exact List.mem_cons_of_mem _ (List.mem_map.2
               ⟨runOnList (w ++ [j]), mem_finList.2 hl, rfl⟩)
           · exact ⟨.neg .auxL, by simp, hl⟩
         · rcases hj with rfl | rfl | rfl
           · rw [M.sat_eSometime_iff]; intro _; exact hEF w j
-          · rw [M.sat_eStep_iff]; intro _; exact ⟨.pos .auxW, by simp, trivial⟩
+          · rw [M.sat_eStep_iff]; intro _; exact ⟨.pos .auxW, by simp, by trivial⟩
           · rw [M.sat_eSometime_iff]; intro _; exact hEF w j
 
 /-- Propositions for the shared-labelling-variable counterexample (`main.tex:696-698`). -/
@@ -1138,7 +1153,7 @@ theorem counterexample_shared_labelling_var :
     (hM.2 M.root hr (.aStep [] [.neg .v, .pos .p]) (by simp) (by intro r; simp)) (by simp)) ()
   have h5 := ((M.sat_aStep_iff M.root [] [.neg .v, .neg .p]).1
     (hM.2 M.root hr (.aStep [] [.neg .v, .neg .p]) (by simp) (by intro r; simp)) (by simp)) ()
-  have hv : M.val (M.succ () M.root) .v := by
+  have hv : SharedLabProp.v ∈ M.val (M.succ () M.root) := by
     rcases h1 with ⟨l, hl, hval⟩
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
     rcases hl with rfl | rfl
@@ -1152,7 +1167,7 @@ theorem counterexample_shared_labelling_var :
       rcases hl' with rfl | rfl
       · exact False.elim (hval' hval)
       · exact hval'
-  have hp : M.val (M.succ () M.root) .p := by
+  have hp : SharedLabProp.p ∈ M.val (M.succ () M.root) := by
     rcases h4 with ⟨l, hl, hval⟩
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
     rcases hl with rfl | rfl
@@ -1163,5 +1178,12 @@ theorem counterexample_shared_labelling_var :
   rcases hl with rfl | rfl
   · exact hval hv
   · exact hval hp
+
+attribute [nolint defsWithUnderscore]
+  BuchiTransition.src BuchiTransition.sym BuchiTransition.deg BuchiTransition.dst
+  BuchiTransition.targetAt buchiMaxDeg BuchiIdx buchiInitClauses buchiLabClauses
+  buchiTranClauses buchiAccClauses characteristicBNF buchiAccClausesIndexedEF
+  characteristicBNFWithIndexedEF instDecidableEqAltState altCounterexampleAutomaton
+  instDecidableEqSharedLabProp
 
 end Papers.arxiv_2204_06736

@@ -21,9 +21,9 @@ import TauCeti.Probability.Process.Progressive
 # Six-Variable Coupled Interacting Ethnoses Drift and Truncation (Section 5, Equation (12))
 
 Parameters, state splitting, time-dependent log-space drift, lagged noise driver, radial prism
-truncation, and dissipative outer-slab sign for Section 5 (`Gumilev9.tex`, equation (12)
-, lines 314–351) of Piunovskiy and Vasiev, *"Modelling Ethnogenesis"*
-(`arXiv:2201.12873v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+truncation, and dissipative outer-slab sign for Section 5 (`Gumilev9.tex`, equation (12),
+lines 314–351) of Piunovskiy and Vasiev, *"Modelling Ethnogenesis"* (`arXiv:2201.12873v1`),
+under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Parameters and state splitting**: `CoupledEthnosParams`, `CoupledEthnosParams.IsStandard`,
    `fig8Params`, `ethnosOne`, `ethnosTwo`, `pairEthnos`, `expVec6`, and `logVec6`.
@@ -53,7 +53,7 @@ truncation, and dissipative outer-slab sign for Section 5 (`Gumilev9.tex`, equat
 ## Source correspondence
 
 * `Gumilev9.tex` (`arXiv:2201.12873v1`), Section 5, Equation (12)
-  (, lines 320–338) and Figure 8 parameters (lines 344–347).
+  (lines 320–338) and Figure 8 parameters (lines 344–347).
 -/
 
 public section

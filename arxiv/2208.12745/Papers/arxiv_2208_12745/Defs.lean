@@ -11,11 +11,12 @@ module
 -/
 
 public import PaperLib.Combinatorics.Configuration.DesarguesPlane
-public import PaperLib.Combinatorics.Configuration.LeftAffinePlane
 public import Mathlib.Algebra.Field.Subfield.Defs
 public import Mathlib.Algebra.Quaternion
-public import Mathlib.Algebra.Ring.Subring.Basic
 public import Mathlib.Basic.Real.Basic
+
+import PaperLib.Combinatorics.Configuration.LeftAffinePlane
+import Mathlib.Algebra.Ring.Subring.Basic
 
 /-!
 # Core Definitions and Preliminaries for `arXiv:2208.12745v1`
@@ -40,12 +41,13 @@ Skew Field* (`arXiv:2208.12745v1`,
 - Section 3.1–3.2: `Papers.arxiv_2208_12745.ratio2`, `Papers.arxiv_2208_12745.ratio2Map`,
   `Papers.arxiv_2208_12745.ratio2Set`, `Papers.arxiv_2208_12745.ratio3`,
   `Papers.arxiv_2208_12745.ratio3Map`, `Papers.arxiv_2208_12745.ratio3Set`.
+- Section 4: `Papers.arxiv_2208_12745.CombinatorialDyckPolygon`.
 
 ## Source correspondence
 
 - `Paper.1.Ratio.22.August.2022.tex` Section 2.1 (L112–161), Section 2.2 (L163–198),
-  Section 2.3 (L203–243), Section 3.1 Definition 2 (L264, L404, L444), and
-  Section 3.2 Definition 3 (L595, L783, L979).
+  Section 2.3 (L203–243), Section 3.1 Definition 2 (L264, L404, L444),
+  Section 3.2 Definition 3 (L595, L783, L979), and Section 4 Definition 4 (L1161).
 -/
 
 public section
@@ -470,6 +472,27 @@ def ratio3Set {K : Type*} [DivisionRing K] (B C : K) : Set K :=
   simp only [Set.mem_range, ratio3Map_apply]
 
 end Section3RatioDefinitions
+
+section Section4DyckDefinition
+
+/-- Incidence-level Dyck polygon data in an arbitrary combinatorial Desarguesian affine plane
+`(P, L)` (`[AffinePlane P L] [IsDesarguesian P L]`): since a general incidence plane carries no
+betweenness or order relation for segment non-self-intersection, this carrier captures the cyclic
+vertex sequence with `≥ 3` vertices and nondegenerate consecutive edges (Section 4 Definition 4,
+L1161). -/
+@[ext]
+structure CombinatorialDyckPolygon (P L : Type*) [Membership P L] [AffinePlane P L]
+    [IsDesarguesian P L] where
+  /-- Number of vertices in the polygon. -/
+  numVertices : ℕ
+  /-- A Dyck polygon has at least 3 vertices. -/
+  three_le : 3 ≤ numVertices
+  /-- Cyclic sequence of vertices in `P`. -/
+  vertices : Fin numVertices → P
+  /-- Consecutive vertices along the polygon boundary are distinct. -/
+  hasNondegenerateEdges : ∀ i : Fin numVertices, vertices i ≠ vertices (finRotate numVertices i)
+
+end Section4DyckDefinition
 
 end Papers.arxiv_2208_12745
 

@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v1),
+André Pedroso Kowacs, "Exponential Taylor Series", arXiv:2212.03171 (v5),
 https://arxiv.org/abs/2212.03171. Original paper copyright (c) 2022 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,12 +16,12 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Signed Stirling Number Series and Alternating-Sign Disproof (`arXiv:2212.03171v1`)
+# Signed Stirling Number Series and Alternating-Sign Disproof (`arXiv:2212.03171v5`)
 
 This module formalizes the infinite series identities involving signed Stirling numbers of the
 first kind $s(j, k)$ obtained from powers of $\log(1 + u)$ at $u = 1$ and $u = -1 / 2$ in
-`arXiv:2212.03171v1`, including both the convergent identity at $u = 1$ and the disproof of the
-alternating-sign variant written in the source preprint.
+`arXiv:2212.03171v5` (Example 3), including both the convergent identity at $u = 1$ and the
+disproof of the alternating-sign variant written in the source preprint (`main.tex`, line 194).
 
 ## Main declarations
 
@@ -40,8 +40,8 @@ alternating-sign variant written in the source preprint.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2212.03171v1`):
-  - Example 2, Stirling-number series (lines 147–154):
+- `main.tex` (`arXiv:2212.03171v5`):
+  - Example 3, Stirling-number series (lines 190–196; line 194 for the $(-1)^j$ variant):
     `tendsto_sum_signedStirlingFirst_two_div_factorial`,
     `hasSum_alternating_signedStirlingFirst_two_div_two_pow_factorial`,
     `tsum_alternating_signedStirlingFirst_two_div_two_pow_factorial`,

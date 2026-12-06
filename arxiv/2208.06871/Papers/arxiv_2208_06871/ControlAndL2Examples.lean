@@ -78,7 +78,7 @@ of Izuchukwu, Reich, Shehu, and Taiwo (`arXiv:2208.06871v4`,
 ## Source correspondence
 
 Anchored to `IRST.tex` (`arXiv:2208.06871v4`, Section 6):
-- `\label{OCP}`, `\eqref{OCp}`, `\eqref{state}`, `\eqref{costate}`, `\eqref{vip0}`, `\eqref{P5.7}`:
+- Example 6.2, Eqs. (6.2)-(6.6) (`IRST.tex:814-904`):
   `OCPControlSpace`, `ocpAdmissibleSet`, `isMaximalMonotone_convexNormalCone_ocpAdmissibleSet`,
   `ocpStateW2`, `ocpStateW2_zero`, `ocpStateW2_eq_intervalIntegral_volume`, `continuous_ocpStateW2`,
   `hasDerivAt_ocpStateW2_of_continuousOn`, `ocpStateW1`, `ocpStateW1_zero`, `hasDerivAt_ocpStateW1`,
@@ -91,7 +91,7 @@ Anchored to `IRST.tex` (`arXiv:2208.06871v4`, Section 6):
   `ocpObjective_ocpOptimalControl`, `ocpOptimalControl_mem_zeroSet`,
   `ocpObjective_ocpOptimalControl_le`, `ocpObjective_eq_ocpOptimalControl_iff`,
   `zeroSet_ocp_eq_singleton`, `nonempty_zeroSet_ocp`, `nearestPointProj_zeroSet_ocp`.
-- `\label{EX2}` (lines 999–1016): `RealSeqL2`, `not_finiteDimensional_realSeqL2`, `ex64OpS`,
+- Example 6.4 (`IRST.tex:999-1016`): `RealSeqL2`, `not_finiteDimensional_realSeqL2`, `ex64OpS`,
   `ex64OpT`, `isMaximalMonotone_ex64OpS`, `isMonotoneOperator_ex64OpT`, `lipschitzWith_ex64OpT`,
   `not_isStronglyMonotoneOperator_ex64OpT`, `zeroSet_ex64`, `nonempty_zeroSet_ex64`, `l2SkewRot`,
   `isMonotoneOperator_l2SkewRot`, `lipschitzWith_l2SkewRot`, `not_isCocoercive_l2SkewRot`,

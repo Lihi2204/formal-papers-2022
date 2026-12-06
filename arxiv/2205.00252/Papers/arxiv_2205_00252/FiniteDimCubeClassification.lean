@@ -43,8 +43,8 @@ the necessity of the nilpotency guard in Clause (1).
 
 Corresponds to `main.tex` (arXiv:2205.00252v1, Section 2,
 lines 343–607):
-- Theorem 2.8 (`\label{ thm 2.8}`, lines 343–603) and Remark 2.9 (`\label{rem 2.9}`,
-  lines 605–607): `nonCyclic_invt_adjoint_cube_classification_of_isLeast`,
+- Theorem 2.7 (lines 343–603) and Remark 2.8 (lines 605–607):
+  `nonCyclic_invt_adjoint_cube_classification_of_isLeast`,
   `exists_nonCyclic_invt_adjoint_cube_classification_of_le`,
   `exists_nonCyclic_invt_adjoint_cube_classification`,
   `nonCyclic_invt_adjoint_cube_clause_two`, `nonCyclic_invt_adjoint_cube_clause_two_mod_one`,
@@ -52,8 +52,8 @@ lines 343–607):
 
 ## Formalization Notes
 
-In `arXiv:2205.00252v1`, the three-form classification of Theorem 2.8 and
-Remark 2.9 holds unconditionally as an exhaustive disjunction over the three
+In `arXiv:2205.00252v1`, the three-form classification of Theorem 2.7 and
+Remark 2.8 holds unconditionally as an exhaustive disjunction over the three
 listed subspace forms (`nonCyclic_invt_adjoint_cube_classification_of_isLeast`,
 `exists_nonCyclic_invt_adjoint_cube_classification`). When read as standalone conditional
 implications for an arbitrary $y \in M$, however, individual clauses (1), (2) (for
@@ -906,7 +906,7 @@ theorem nonCyclic_invt_adjoint_cube_clause_three {e : HilbertBasis ℕ ℂ H}
     hW'_sup hW'_disj hr (Submodule.mem_map_of_mem hyW) hW'_nil
     (linearIndependent_pair_weightScalingCLE e hw (hMk hx) (hMk (hWM hyW)) hli)
 
-/-! ### 3. Unconditional Three-Form Classification (Theorem 2.8 & Remark 2.9) -/
+/-! ### 3. Unconditional Three-Form Classification (Theorem 2.7 & Remark 2.8) -/
 
 omit [CompleteSpace H] in
 /-- The three structural spanning forms for a non-cyclic `n`-dimensional

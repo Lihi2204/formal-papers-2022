@@ -65,22 +65,24 @@ Chaos in Disordered Fermi-Pasta-Ulam-Tsingou Lattices* (`arXiv:2212.05644v1`).
 ## Source correspondence
 
 Covers `fput_csf_arXiv.tex`, Section 4.1 (`lines 319–361`):
-- `\eqref{msvar}` (`lines 322–329`): `TwoModeCoeffs`, `IsTwoModeSol`,
+- Eqs. (13a)–(13b) (`lines 322–329`): `TwoModeCoeffs`, `IsTwoModeSol`,
   `isTwoModeSol_iff_second_order`.
-- `\eqref{Q}`, `\eqref{msY03}`, `\eqref{msfinal2}` (`lines 334–357`): `EnvelopeCoeffs`,
+- Eqs. (14)–(16) (`lines 334–357`): `EnvelopeCoeffs`,
   `envelopeCoeffsOfTwoMode`, `envelopeRHS`, `IsEnvelopeSol`, `isEnvelopeSol_iff_mul_I`,
   `msMode1Leading`, `msMode2Leading`, `msMode1Leading_residual_of_isEnvelopeSol`,
   `msMode2Leading_residual_of_isEnvelopeSol`.
-- `\eqref{ic-q1}`, `\eqref{ic-q2}` (`lines 357–361`): `msMode1Leading_zero`,
+- Eqs. (17)–(18) (`lines 357–361`): `msMode1Leading_zero`,
   `msMode2Leading_zero`, `deriv_msMode1Leading_zero_of_isEnvelopeSol`,
   `deriv_msMode2Leading_zero_of_isEnvelopeSol`.
 
 ## Formalization Notes
 
-None.
+* Lines 344–356 (Eqs. (15)–(16)): `msMode1Leading` and `msMode2Leading` use the rotating-frame
+  phase shift `q_j(ε t) * exp(i (ω_j + ε) t)` (`(q_j(T) * exp(i T)) * exp(i ω_j t)`) so that
+  solvability cancellations match the autonomous form `i q_j' = q_j + ...` in Eqs. (16a)–(16b).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05644
 
@@ -125,7 +127,7 @@ theorem isTwoModeSol_def (c : TwoModeCoeffs) (ε : ℝ) (Q₁ Q₂ P₁ P₂ : �
       HasDerivAt P₁ (-(c.ω₁ ^ 2) * Q₁ t +
         ε * (c.A₁ * (Q₁ t) ^ 2 + c.A₂ * (Q₂ t) ^ 2 + c.A₃ * Q₁ t * Q₂ t)) t ∧
       HasDerivAt P₂ (-(c.ω₂ ^ 2) * Q₂ t +
-        ε * (c.B₁ * (Q₁ t) ^ 2 + c.B₂ * (Q₂ t) ^ 2 + c.B₃ * Q₁ t * Q₂ t)) t) := rfl
+        ε * (c.B₁ * (Q₁ t) ^ 2 + c.B₂ * (Q₂ t) ^ 2 + c.B₃ * Q₁ t * Q₂ t)) t) := by rfl
 
 /-- Characterization of `IsTwoModeSol`. -/
 @[simp, grind =] theorem isTwoModeSol_iff (c : TwoModeCoeffs) (ε : ℝ) (Q₁ Q₂ P₁ P₂ : ℝ → ℝ) :
@@ -168,11 +170,11 @@ noncomputable def envelopeCoeffsOfTwoMode (c : TwoModeCoeffs) : EnvelopeCoeffs :
 
 /-- Definitional formula for `envelopeCoeffsOfTwoMode`. -/
 theorem envelopeCoeffsOfTwoMode_def : envelopeCoeffsOfTwoMode = fun c : TwoModeCoeffs ↦
-    (⟨c.A₃ / (2 * c.ω₁), c.B₁ / (2 * c.ω₂)⟩ : EnvelopeCoeffs) := rfl
+    (⟨c.A₃ / (2 * c.ω₁), c.B₁ / (2 * c.ω₂)⟩ : EnvelopeCoeffs) := by rfl
 
 /-- Evaluation of `envelopeCoeffsOfTwoMode`. -/
 @[simp, grind =] theorem envelopeCoeffsOfTwoMode_apply (c : TwoModeCoeffs) :
-    envelopeCoeffsOfTwoMode c = ⟨c.A₃ / (2 * c.ω₁), c.B₁ / (2 * c.ω₂)⟩ := rfl
+    envelopeCoeffsOfTwoMode c = ⟨c.A₃ / (2 * c.ω₁), c.B₁ / (2 * c.ω₂)⟩ := by rfl
 
 /-- Right-hand side vector field of the slow-time envelope ODE in explicit derivative form
 `q₁' = -i * (q₁ + Atilde * conj q₁ * q₂)`, `q₂' = -i * (q₂ + Btilde * q₁^2)`. -/
@@ -181,12 +183,12 @@ def envelopeRHS (e : EnvelopeCoeffs) (q₁ q₂ : ℂ) : ℂ × ℂ :=
 
 /-- Definitional formula for `envelopeRHS`. -/
 theorem envelopeRHS_def (e : EnvelopeCoeffs) : envelopeRHS e = fun q₁ q₂ ↦
-    (-Complex.I * (q₁ + e.Atilde * star q₁ * q₂), -Complex.I * (q₂ + e.Btilde * q₁ ^ 2)) := rfl
+    (-Complex.I * (q₁ + e.Atilde * star q₁ * q₂), -Complex.I * (q₂ + e.Btilde * q₁ ^ 2)) := by rfl
 
 /-- Pointwise evaluation formula for `envelopeRHS`. -/
 @[simp, grind =] theorem envelopeRHS_apply (e : EnvelopeCoeffs) (q₁ q₂ : ℂ) :
     envelopeRHS e q₁ q₂ =
-      (-Complex.I * (q₁ + e.Atilde * star q₁ * q₂), -Complex.I * (q₂ + e.Btilde * q₁ ^ 2)) := rfl
+      (-Complex.I * (q₁ + e.Atilde * star q₁ * q₂), -Complex.I * (q₂ + e.Btilde * q₁ ^ 2)) := by rfl
 
 /-- Local solution predicate for the envelope ODE on the half-open interval `[0, T)`. -/
 def IsEnvelopeSolOn (e : EnvelopeCoeffs) (q₁ q₂ : ℝ → ℂ) (T : ℝ) : Prop :=
@@ -198,7 +200,7 @@ def IsEnvelopeSolOn (e : EnvelopeCoeffs) (q₁ q₂ : ℝ → ℂ) (T : ℝ) : P
 theorem isEnvelopeSolOn_def (e : EnvelopeCoeffs) (q₁ q₂ : ℝ → ℂ) (T : ℝ) :
     IsEnvelopeSolOn e q₁ q₂ T = (ContinuousOn q₁ (Ico 0 T) ∧ ContinuousOn q₂ (Ico 0 T) ∧
       ∀ t ∈ Ioo 0 T, HasDerivAt q₁ (envelopeRHS e (q₁ t) (q₂ t)).1 t ∧
-        HasDerivAt q₂ (envelopeRHS e (q₁ t) (q₂ t)).2 t) := rfl
+        HasDerivAt q₂ (envelopeRHS e (q₁ t) (q₂ t)).2 t) := by rfl
 
 /-- Characterization of `IsEnvelopeSolOn`. -/
 @[simp, grind =] theorem isEnvelopeSolOn_iff (e : EnvelopeCoeffs) (q₁ q₂ : ℝ → ℂ) (T : ℝ) :
@@ -220,7 +222,7 @@ def IsEnvelopeSol (e : EnvelopeCoeffs) (q₁ q₂ : ℝ → ℂ) : Prop :=
 /-- Definitional expansion of `IsEnvelopeSol`. -/
 theorem isEnvelopeSol_def (e : EnvelopeCoeffs) (q₁ q₂ : ℝ → ℂ) :
     IsEnvelopeSol e q₁ q₂ = (∀ T : ℝ, HasDerivAt q₁ (envelopeRHS e (q₁ T) (q₂ T)).1 T ∧
-      HasDerivAt q₂ (envelopeRHS e (q₁ T) (q₂ T)).2 T) := rfl
+      HasDerivAt q₂ (envelopeRHS e (q₁ T) (q₂ T)).2 T) := by rfl
 
 /-- Characterization of `IsEnvelopeSol`. -/
 @[simp, grind =] theorem isEnvelopeSol_iff (e : EnvelopeCoeffs) (q₁ q₂ : ℝ → ℂ) :
@@ -279,11 +281,12 @@ noncomputable def msMode1Leading (ω₁ : ℝ) (q₁ : ℝ → ℂ) (ε t : ℝ)
 
 /-- Definitional formula for `msMode1Leading`. -/
 theorem msMode1Leading_def (ω₁ : ℝ) (q₁ : ℝ → ℂ) (ε : ℝ) : msMode1Leading ω₁ q₁ ε = fun t ↦
-    2 * (q₁ (ε * t) * Complex.exp (Complex.I * (ω₁ + ε) * t)).re := rfl
+    2 * (q₁ (ε * t) * Complex.exp (Complex.I * (ω₁ + ε) * t)).re := by rfl
 
 /-- Pointwise evaluation formula for `msMode1Leading`. -/
 @[simp, grind =] theorem msMode1Leading_apply (ω₁ : ℝ) (q₁ : ℝ → ℂ) (ε t : ℝ) :
-    msMode1Leading ω₁ q₁ ε t = 2 * (q₁ (ε * t) * Complex.exp (Complex.I * (ω₁ + ε) * t)).re := rfl
+    msMode1Leading ω₁ q₁ ε t = 2 * (q₁ (ε * t) * Complex.exp (Complex.I * (ω₁ + ε) * t)).re :=
+  by rfl
 
 /-- Leading-order multiple-scale ansatz for the second normal mode under the rotating-frame
 gauge `(q₂(T) * e^{i T}) * e^{i ω₂ t} = q₂(ε t) * e^{i (ω₂ + ε) t}`. -/
@@ -292,11 +295,12 @@ noncomputable def msMode2Leading (ω₂ : ℝ) (q₂ : ℝ → ℂ) (ε t : ℝ)
 
 /-- Definitional formula for `msMode2Leading`. -/
 theorem msMode2Leading_def (ω₂ : ℝ) (q₂ : ℝ → ℂ) (ε : ℝ) : msMode2Leading ω₂ q₂ ε = fun t ↦
-    2 * (q₂ (ε * t) * Complex.exp (Complex.I * (ω₂ + ε) * t)).re := rfl
+    2 * (q₂ (ε * t) * Complex.exp (Complex.I * (ω₂ + ε) * t)).re := by rfl
 
 /-- Pointwise evaluation formula for `msMode2Leading`. -/
 @[simp, grind =] theorem msMode2Leading_apply (ω₂ : ℝ) (q₂ : ℝ → ℂ) (ε t : ℝ) :
-    msMode2Leading ω₂ q₂ ε t = 2 * (q₂ (ε * t) * Complex.exp (Complex.I * (ω₂ + ε) * t)).re := rfl
+    msMode2Leading ω₂ q₂ ε t = 2 * (q₂ (ε * t) * Complex.exp (Complex.I * (ω₂ + ε) * t)).re :=
+  by rfl
 
 private lemma ofReal_two_mul_re (z : ℂ) : ((2 * z.re : ℝ) : ℂ) = z + star z := by
   apply Complex.ext <;> [simp only [Complex.ofReal_re, Complex.add_re, Complex.star_def,

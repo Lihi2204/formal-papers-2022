@@ -31,33 +31,33 @@ import TauCeti.Analysis.Normed.Module.Connected
 /-!
 # Galaga, Generalized Galaga, and Isolated Obstacle Examples for `arXiv:2208.07488`
 
-Formalizes Examples 4.11(a)–(b) (`L1183–1262`) and Example 4.14(a) (`L1502–1519`) of
+Formalizes Examples 5.9(a)–(b) (`L1183–1262`) and Example 5.14(a) (`L1502–1519`) of
 *Kinodynamic Control Systems and Discontinuities in Clearance* (`arXiv:2208.07488` v1).
 
 ## Main declarations
 
-- **Example 4.11(a)**: `galaga_corner_x_clearance`, `galaga_corner_x_mem_witnessSet`,
+- **Example 5.9(a)**: `galaga_corner_x_clearance`, `galaga_corner_x_mem_witnessSet`,
   `galaga_corner_x_mem_waveEnvelope`, `galaga_corner_isEnvelopeGenerator`.
-- **Example 4.11(b)**: `modGalagaControl`, `modGalagaF`, `modGalagaFree`, `modGalagaObst`,
+- **Example 5.9(b)**: `modGalagaControl`, `modGalagaF`, `modGalagaFree`, `modGalagaObst`,
   `modGalaga_standingHypotheses`, `modGalaga_unconstrained_bounds`, `modGalaga_x_clearance`,
   `modGalaga_x_mem_witnessSet`, `modGalaga_x_mem_waveEnvelope`, `modGalaga_isEnvelopeGenerator`.
-- **Example 4.14(a)**: `isEnvelopeGenerator_of_isolated_obstacle`,
+- **Example 5.14(a)**: `isEnvelopeGenerator_of_isolated_obstacle`,
   `waveSet_inter_ball_eq_reverseReach_of_isolated`, `frontier_waveSet_inter_ball_eq_of_isolated`.
 
 ## Source correspondence
 
 - `DiscontinuousClearance_ArxivVersion_Aug15_2022.tex`:
-  - `Ex 4.11(a)` (`L1183–1193`): `galaga_corner_*`.
-  - `Ex 4.11(b)` (`L1194–1262`): `modGalaga*`.
-  - `Ex 4.14(a)` (`L1502–1519`):
+  - `Ex 5.9(a)` (`L1183–1193`): `galaga_corner_*`.
+  - `Ex 5.9(b)` (`L1194–1262`): `modGalaga*`.
+  - `Ex 5.14(a)` (`L1502–1519`):
     `isEnvelopeGenerator_of_isolated_obstacle`, `waveSet_inter_ball_eq_reverseReach_of_isolated`,
     `frontier_waveSet_inter_ball_eq_of_isolated`.
 
 ## Formalization Notes
 
-- **Erratum 8** (`Ex 4.11(b)`, `L1223–1229`): repaired state
+- **Erratum 8** (`Ex 5.9(b)`, `L1223–1229`): repaired state
   `x'(v) = (-1/2, -(1 + 4v)/8, v + 1/2)` reaches `y₀ = (-1, 0, v)` at `T = 1/2`.
-- **Erratum 5** (`Ex 4.14(a)`, `L1502–1519`): requires `2 ≤ Module.finrank ℝ E` for
+- **Erratum 5** (`Ex 5.14(a)`, `L1502–1519`): requires `2 ≤ Module.finrank ℝ E` for
   connectedness of `Metric.ball y₀ r \ {y₀}` (`thm:PersistentBddry` / `(H2)`).
 -/
 
@@ -132,7 +132,7 @@ private lemma isEnvelopeGenerator_of_optimal_half_unitCost {E : Type*} [NormedAd
       ((costDist_le_of_isAdmissibleTraj (hπ.shift (ht_mem n).1 (ht_mem n).2.le)).trans_eq ?_)
     rw [hψ_unit]; congr 1; dsimp [t_seq]; ring
 
-/-! ## 1. Galaga Sharp Corner (`Ex 4.11(a)`, L1183–1193) -/
+/-! ## 1. Galaga Sharp Corner (`Ex 5.9(a)`, L1183–1193) -/
 
 section GalagaCorner
 
@@ -167,7 +167,7 @@ private lemma galaga_corner_traj :
   simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact Or.inl ⟨⟨by linarith [ht.2], by linarith [ht.1]⟩, by linarith [ht.2]⟩
 
-/-- Clearance at `(-1/2, -1/2)` in the Galaga Corner Passage is `1/2` (`Ex 4.11(a)`). -/
+/-- Clearance at `(-1/2, -1/2)` in the Galaga Corner Passage is `1/2` (`Ex 5.9(a)`). -/
 theorem galaga_corner_x_clearance :
     clearance galagaF galagaPassageObst galagaPsi (!₂[-1 / 2, -1 / 2]) = 1 / 2 := by
   refine le_antisymm ?_ ?_
@@ -180,7 +180,7 @@ theorem galaga_corner_x_clearance :
       abs_le] at habs ⊢
     rcases galagaPassage_cone_obst hy with ⟨_, h | h⟩ | ⟨_, _⟩ <;> linarith
 
-/-- `(-1, 0)` belongs to `witnessSet` of `(-1/2, -1/2)` in Corner Passage (`Ex 4.11(a)`). -/
+/-- `(-1, 0)` belongs to `witnessSet` of `(-1/2, -1/2)` in Corner Passage (`Ex 5.9(a)`). -/
 theorem galaga_corner_x_mem_witnessSet :
     (!₂[-1, 0]) ∈ witnessSet galagaF galagaPassageObst galagaPsi (!₂[-1 / 2, -1 / 2]) := by
   rw [mem_witnessSet_iff]; refine ⟨?_, le_antisymm ?_ ?_⟩
@@ -193,7 +193,7 @@ theorem galaga_corner_x_mem_witnessSet :
     exact iInf_le (fun y : galagaPassageObst ↦ costDist galagaF galagaPassageObst galagaPsi
       (!₂[-1 / 2, -1 / 2]) y) ⟨!₂[-1, 0], by simp⟩
 
-/-- `(-1/2, -1/2)` lies in `waveEnvelope` in Corner Passage (`Ex 4.11(a)`). -/
+/-- `(-1/2, -1/2)` lies in `waveEnvelope` in Corner Passage (`Ex 5.9(a)`). -/
 theorem galaga_corner_x_mem_waveEnvelope :
     (!₂[-1 / 2, -1 / 2]) ∈ waveEnvelope galagaF galagaPassageObst galagaPsi := by
   have hx_free : (!₂[-1 / 2, -1 / 2]) ∈ freeSpace galagaPassageObst := by
@@ -223,7 +223,7 @@ theorem galaga_corner_x_mem_waveEnvelope :
       rcases galagaPassage_cone_obst hy with ⟨_, h | h⟩ | ⟨_, h | h⟩ <;> linarith [hδ.1, hδ.2]
   obtain ⟨t, ht1, ht2⟩ := (hev1.and hev2).exists; exact (not_le.mpr ht1) ht2
 
-/-- `y₀ = (-1, 0)` is an envelope generator in Corner Passage (`Ex 4.11(a)`, L1183–1193). -/
+/-- `y₀ = (-1, 0)` is an envelope generator in Corner Passage (`Ex 5.9(a)`, L1183–1193). -/
 theorem galaga_corner_isEnvelopeGenerator :
     IsEnvelopeGenerator galagaF galagaPassageObst galagaPsi (!₂[-1, 0]) :=
   isEnvelopeGenerator_of_optimal_half_unitCost galaga_standingHypotheses
@@ -233,7 +233,7 @@ theorem galaga_corner_isEnvelopeGenerator :
 
 end GalagaCorner
 
-/-! ## 2. Generalized Galaga Sharp Corner (`Ex 4.11(b)`, L1194–1262, Erratum 8 repair) -/
+/-! ## 2. Generalized Galaga Sharp Corner (`Ex 5.9(b)`, L1194–1262, Erratum 8 repair) -/
 
 section GeneralizedGalaga
 
@@ -343,7 +343,7 @@ theorem modGalaga_standingHypotheses : StandingHypotheses modGalagaF := by
       · simpa [Metric.mem_closedBall, dist_zero_right, norm_smul, inv_mul_le_one₀ hpos] using hvw
       · dsimp only; rw [one_mul, smul_smul, mul_inv_cancel₀ hpos.ne', one_smul]
 
-/-- Coordinate inequalities for any unconstrained trajectory of `modGalagaF` (`Ex 4.11(b)`):
+/-- Coordinate inequalities for any unconstrained trajectory of `modGalagaF` (`Ex 5.9(b)`):
 `|π t 0 - x 0| ≤ t`, `|π t 2 - x 2| ≤ t`, and `x 1 + x 2 * t - t ^ 2 / 2 ≤ π t 1`. -/
 theorem modGalaga_unconstrained_bounds {x w : EuclideanSpace ℝ (Fin 3)} {T : ℝ}
     {π : ℝ → EuclideanSpace ℝ (Fin 3)} (hπ : IsUnconstrainedTraj modGalagaF x w T π) :
@@ -446,7 +446,7 @@ private lemma modGalaga_costDist_ge {x y : E3} {c : ℝ}
   exact ENNReal.ofReal_le_ofReal ((h hπ).trans_eq (trajCost_unitCost T π).symm)
 
 /-- At repaired `x'(v) = (-1/2, -(1 + 4*v)/8, v + 1/2)` (`v > 0`), `clr(x'(v)) = 1/2`
-(`Ex 4.11(b)`, Erratum 8). -/
+(`Ex 5.9(b)`, Erratum 8). -/
 theorem modGalaga_x_clearance {v : ℝ} (hv : 0 < v) :
     clearance modGalagaF modGalagaObst (fun _ ↦ (1 : ℝ))
       (!₂[-1 / 2, -(1 + 4 * v) / 8, v + 1 / 2]) = 1 / 2 := by
@@ -460,7 +460,7 @@ theorem modGalaga_x_clearance {v : ℝ} (hv : 0 < v) :
     simp only [hπ.unconstrained.end_eq, Fin.isValue, Matrix.cons_val_zero, abs_le] at hb
     rcases modGalaga_obst_coord hy with ⟨_, h | h⟩ | ⟨_, h | h⟩ <;> linarith [hb.1.1, hb.1.2]
 
-/-- `y₀ = (-1, 0, v)` belongs to `witnessSet` of `x'(v)` (`Ex 4.11(b)`, Erratum 8). -/
+/-- `y₀ = (-1, 0, v)` belongs to `witnessSet` of `x'(v)` (`Ex 5.9(b)`, Erratum 8). -/
 theorem modGalaga_x_mem_witnessSet {v : ℝ} (hv : 0 < v) :
     (!₂[-1, 0, v]) ∈ witnessSet modGalagaF modGalagaObst (fun _ ↦ (1 : ℝ))
       (!₂[-1 / 2, -(1 + 4 * v) / 8, v + 1 / 2]) := by
@@ -475,7 +475,7 @@ theorem modGalaga_x_mem_witnessSet {v : ℝ} (hv : 0 < v) :
     exact iInf_le (fun y : modGalagaObst ↦ costDist modGalagaF modGalagaObst (fun _ ↦ (1 : ℝ))
       (!₂[-1 / 2, -(1 + 4 * v) / 8, v + 1 / 2]) y) ⟨!₂[-1, 0, v], by simp [mem_modGalagaObst_iff]⟩
 
-/-- Repaired `x'(v)` lies in `waveEnvelope` for all `v > 0` (`Ex 4.11(b)`, Erratum 8). -/
+/-- Repaired `x'(v)` lies in `waveEnvelope` for all `v > 0` (`Ex 5.9(b)`, Erratum 8). -/
 theorem modGalaga_x_mem_waveEnvelope {v : ℝ} (hv : 0 < v) :
     (!₂[-1 / 2, -(1 + 4 * v) / 8, v + 1 / 2]) ∈
       waveEnvelope modGalagaF modGalagaObst (fun _ ↦ (1 : ℝ)) := by
@@ -520,7 +520,7 @@ theorem modGalaga_x_mem_waveEnvelope {v : ℝ} (hv : 0 < v) :
   obtain ⟨δ, hδ1, hδ2⟩ := (hev1.and hev2).exists; exact (not_le.mpr hδ1) hδ2
 
 /-- For every `v > 0`, `y₀ = (-1, 0, v)` is an envelope generator in Generalized Galaga
-(`Ex 4.11(b)`, L1194–1262, Erratum 8 repair). -/
+(`Ex 5.9(b)`, L1194–1262, Erratum 8 repair). -/
 theorem modGalaga_isEnvelopeGenerator :
     ∀ v > (0 : ℝ),
       IsEnvelopeGenerator modGalagaF modGalagaObst (fun _ ↦ (1 : ℝ)) (!₂[-1, 0, v]) :=
@@ -531,7 +531,7 @@ theorem modGalaga_isEnvelopeGenerator :
 
 end GeneralizedGalaga
 
-/-! ## 3. Isolated Obstacle Points (`Ex 4.14(a)`, L1502–1519, Erratum 5 repair) -/
+/-! ## 3. Isolated Obstacle Points (`Ex 5.14(a)`, L1502–1519, Erratum 5 repair) -/
 
 section IsolatedObstacle
 
@@ -563,7 +563,7 @@ private lemma starBall_subset_freeSpace_of_isolated {E : Type*} [NormedAddCommGr
   exact mem_freeSpace_iff.mpr fun ho ↦
     hz_ne (Set.mem_singleton_iff.mp (hiso.subset ⟨starBall_subset_ball hξ hR₀ hz, ho⟩))
 
-/-- `Ex 4.14(a)` (`L1502–1519`, Erratum 5 repair `2 ≤ Module.finrank ℝ E`):
+/-- `Ex 5.14(a)` (`L1502–1519`, Erratum 5 repair `2 ≤ Module.finrank ℝ E`):
 an isolated obstacle point `y₀ ∈ Xobst` with `0 < minimalHamiltonian F y₀ ξ` is an envelope
 generator. -/
 theorem isEnvelopeGenerator_of_isolated_obstacle {E : Type*} [NormedAddCommGroup E]
@@ -711,7 +711,7 @@ private lemma isolated_traj_stay_in_ball {E : Type*} [NormedAddCommGroup E] [Nor
   have hcost_ge := (mul_le_mul_of_nonneg_left hs₀_ge (hψ.pos p₀).le).trans h1
   linarith [trajCost_mono hF hψ.continuous (fun p ↦ (hψ.pos p).le) hπ hs₀_gt.le hs₀_T le_rfl]
 
-/-- Local wave/reverse-reach identity near an isolated obstacle point (`Ex 4.14(a)`, L1517–1518):
+/-- Local wave/reverse-reach identity near an isolated obstacle point (`Ex 5.14(a)`, L1517–1518):
 for `r, ρ > 0` sufficiently small,
 `waveSet F Xobst ψ ρ ∩ Metric.ball y₀ r = (reverseReach F Xobst ψ y₀ ρ ∩ Metric.ball y₀ r) \ {y₀}`.
 -/
@@ -753,7 +753,7 @@ theorem waveSet_inter_ball_eq_reverseReach_of_isolated {E : Type*} [NormedAddCom
     exact (iInf_le (fun w : Xobst ↦ costDist F Xobst ψ x w) ⟨y₀, hy₀⟩).trans_lt hdist
 
 /-- Local frontier agreement between `waveSet` and `reverseReach` near an isolated obstacle point
-(`Ex 4.14(a)`, Approach 2 bridge L1515–1518). -/
+(`Ex 5.14(a)`, Approach 2 bridge L1515–1518). -/
 theorem frontier_waveSet_inter_ball_eq_of_isolated {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [ProperSpace E] {F : E → Set E} (hF : StandingHypotheses F)
     {Xobst : Set E} {ψ : E × E → ℝ} (hψ : HasPosRunningCost ψ) {y₀ : E}

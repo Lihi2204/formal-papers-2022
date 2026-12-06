@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Ivan Oseledets,
-   "Spectral Neural Operators", arXiv:2205.10573 (v1), https://arxiv.org/abs/2205.10573.
+   "Spectral Neural Operators", arXiv:2205.10573 (v2), https://arxiv.org/abs/2205.10573.
    Dedicated to the public domain (2022) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 # Kuznetsov–Ma Breather for the Focusing Cubic Nonlinear Schrödinger Equation
 
 Exact Kuznetsov–Ma breather benchmark solution in Section 5.1.6 of
-Vladimir Fanaskov and Ivan Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v1`):
+Vladimir Fanaskov and Ivan Oseledets, *Spectral Neural Operators* (`arXiv:2205.10573v2`):
 
 1. **Breather parameters & denominator positivity**: `breatherP`, `breatherOmega`, and
    `kuznetsovMaDenom`, with uniform upper bound `kuznetsovMaDenom ν x t ≤ 2 * (1 - ν)` (`0 ≤ ν`)
@@ -55,9 +55,9 @@ Vladimir Fanaskov and Ivan Oseledets, *Spectral Neural Operators* (`arXiv:2205.1
 
 ## Source correspondence
 
-Cites `main.tex` (`arXiv:2205.10573v1`):
-- `\label{section:operators.subsection:nonlinear_schrodinger}` and `\label{breather}` (Eq. (10),
-  lines 288–295): all declarations in this module.
+Cites `main.tex` (`arXiv:2205.10573v2`):
+- Section 5.1.6 (Nonlinear Schrödinger, Eq. (11), `main.tex` lines 290–297): all declarations in
+  this module.
 
 ## Formalization Notes
 
@@ -73,12 +73,14 @@ namespace Papers.arxiv_2205_10573
 /-! ### 1. Breather parameters and denominator non-vanishing -/
 
 /-- Spatial decay rate parameter $p(\nu) = 2 \sqrt{\nu^2 - 1}$ of the Kuznetsov–Ma breather. -/
+@[nolint defsWithUnderscore]
 def breatherP (ν : ℝ) : ℝ := 2 * Real.sqrt (ν ^ 2 - 1)
 
 /-- Definitional formula for `breatherP`. -/
 lemma breatherP_def (ν : ℝ) : breatherP ν = 2 * Real.sqrt (ν ^ 2 - 1) := by rfl
 
 /-- Temporal modulation frequency $\omega(\nu) = p(\nu) \nu$ of the Kuznetsov–Ma breather. -/
+@[nolint defsWithUnderscore]
 def breatherOmega (ν : ℝ) : ℝ := breatherP ν * ν
 
 /-- Definitional formula for `breatherOmega`. -/
@@ -99,6 +101,7 @@ theorem breatherOmega_pos {ν : ℝ} (hν : 1 < ν) : 0 < breatherOmega ν :=
 
 /-- Real denominator $2 \cos(\omega t) - 2 \nu \cosh(p x / \sqrt{2})$ of the Kuznetsov–Ma breather
 profile. -/
+@[nolint defsWithUnderscore]
 def kuznetsovMaDenom (ν x t : ℝ) : ℝ :=
   2 * Real.cos (breatherOmega ν * t) - 2 * ν * Real.cosh (breatherP ν * x / Real.sqrt 2)
 
@@ -137,9 +140,10 @@ theorem kuznetsovMaDenom_cast_ne_zero {ν : ℝ} (hν : 1 < ν) (x t : ℝ) :
 
 /-! ### 2. Exact Kuznetsov–Ma breather profile and symmetries -/
 
-/-- Exact Kuznetsov–Ma breather profile (`\label{breather}`, Eq. (10))
+/-- Exact Kuznetsov–Ma breather profile (Section 5.1.6, Eq. (11))
 $\psi(x, t) = \bigl(\frac{-p^2 \cos(\omega t) - 2 i p \nu \sin(\omega t)}
 {2 \cos(\omega t) - 2 \nu \cosh(p x / \sqrt{2})} - 1\bigr) e^{i t}$. -/
+@[nolint defsWithUnderscore]
 def kuznetsovMaBreather (ν x t : ℝ) : ℂ :=
   ((((-(breatherP ν ^ 2) * Real.cos (breatherOmega ν * t) : ℝ) : ℂ) -
       2 * Complex.I * (breatherP ν : ℂ) * (ν : ℂ) * (Real.sin (breatherOmega ν * t) : ℂ)) /

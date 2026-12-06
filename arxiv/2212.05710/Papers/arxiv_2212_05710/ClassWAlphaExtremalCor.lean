@@ -27,7 +27,7 @@ and Corollary 2.3(i)–(iv) ($N = 1, 2, 3, 4$) of Molla Basir Ahamed,
 (`arXiv:2212.05710`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05710
 
@@ -40,12 +40,12 @@ section ExtremalWAlpha
 
 /-- Analytic part of the extremal mapping
 $f^*_\alpha(z) = z + \sum_{n=2}^\infty \frac{2 z^n}{\alpha n^2 + (1 - \alpha) n}$. -/
-noncomputable def extremalWAlphaFst (α : ℝ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def extremalWAlphaFst (α : ℝ) (z : ℂ) : ℂ :=
   z + ∑' k : ℕ,
     ((2 / (α * ((k : ℝ) + 2) ^ 2 + (1 - α) * ((k : ℝ) + 2)) : ℝ) : ℂ) * z ^ (k + 2)
 
 /-- Co-analytic part $g^*_\alpha(z) = 0$ of the extremal mapping $f^*_\alpha$. -/
-def extremalWAlphaSnd (_ : ℂ) : ℂ := 0
+@[expose] def extremalWAlphaSnd (_ : ℂ) : ℂ := 0
 
 /-- Term-by-term complex derivative of `w ↦ ∑' k, c k * w ^ (k + 2)` on `ball (0 : ℂ) 1` for
 uniformly bounded real coefficients `c`. -/
@@ -679,7 +679,7 @@ end ExtremalWAlpha
 section CorollaryWAlpha
 
 /-- Auxiliary functional $\mathcal{C}_{m, N}(r)$ in Corollary 2.3. -/
-noncomputable def CAlpha (α : ℝ) (m N : ℕ) (r : ℝ) : ℝ :=
+@[expose] noncomputable def CAlpha (α : ℝ) (m N : ℕ) (r : ℝ) : ℝ :=
   (upperBoundWAlpha α r) ^ m +
     (∑' k : ℕ, 2 / (α * ((k : ℝ) + (N : ℝ)) ^ 2 + (1 - α) * ((k : ℝ) + (N : ℝ))) * r ^ (k + N)) -
     lowerDistWAlpha α
@@ -695,7 +695,7 @@ theorem CAlpha_def (α : ℝ) (m N : ℕ) (r : ℝ) :
 
 /-- Determining function for Corollary 2.3(i) ($N = 1, t = 0$), separating the $n = 1$ linear
 summand $(|a_1| + |b_1|) r = r$ and the $n = 1$ quadratic summand $(|a_1| + |b_1|)^2 r^2 = r^2$. -/
-noncomputable def phiWAlphaN1 (α : ℝ) (m : ℕ) (lam r : ℝ) : ℝ :=
+@[expose] noncomputable def phiWAlphaN1 (α : ℝ) (m : ℕ) (lam r : ℝ) : ℝ :=
   r + CAlpha α m 2 r + lam * (1 + r / (1 - r)) *
     (r ^ 2 + ∑' k : ℕ, 4 * r ^ (2 * (k + 2)) /
       (α * ((k : ℝ) + 2) ^ 2 + (1 - α) * ((k : ℝ) + 2)) ^ 2)
@@ -710,7 +710,7 @@ theorem phiWAlphaN1_def (α : ℝ) (m : ℕ) (lam r : ℝ) :
 
 /-- Determining function for Corollary 2.3(ii) ($N = 2, t = 0$), separating the $n = 1$ quadratic
 summand $(|a_1| + |b_1|)^2 r^2 = r^2$. -/
-noncomputable def phiWAlphaN2 (α : ℝ) (m : ℕ) (lam r : ℝ) : ℝ :=
+@[expose] noncomputable def phiWAlphaN2 (α : ℝ) (m : ℕ) (lam r : ℝ) : ℝ :=
   CAlpha α m 2 r + lam * (1 + r / (1 - r)) *
     (r ^ 2 + ∑' k : ℕ, 4 * r ^ (2 * (k + 2)) /
       (α * ((k : ℝ) + 2) ^ 2 + (1 - α) * ((k : ℝ) + 2)) ^ 2)

@@ -43,7 +43,8 @@ Compiling counterexamples under standard Lean axioms documenting the four formal
   boundary uniqueness at `s = -1 / λ₁`)**: `boundaryNonuniquePotential`,
   `boundaryNonuniquePotential_def`, `contDiff_boundaryNonuniquePotential`,
   `tendsto_boundaryNonuniquePotential_cocompact`, `bddBelow_boundaryNonuniquePotential`,
-  `deriv2_boundaryNonuniquePotential_ge`, `deriv2_boundaryNonuniquePotential_zero`, and
+  `deriv2_boundaryNonuniquePotential_ge`, `deriv2_boundaryNonuniquePotential_zero`,
+  `not_convexOn_boundaryNonuniquePotential`, and
   `counterexample_boundary_uniqueness_at_neg_inv_lambda`.
 - **Note 2 (`Section 3.2`, `main_arxiv.tex:971–978`, inner-solver error bounds)**:
   `counterexample_inner_error_missing_step_size` and `counterexample_inner_error_product_index`.
@@ -110,6 +111,7 @@ section Note1BoundaryUniqueness
 /-- Smooth (`C^2`), coercive, bounded-below, non-convex potential
 `F(z) = max(|z| - 1, 0)^4 - (1 / 2) z^2` on `ℝ`, whose second derivative satisfies
 `F''(z) ≥ -1` everywhere and `F''(0) = -1`. -/
+@[nolint defsWithUnderscore]
 def boundaryNonuniquePotential (z : ℝ) : ℝ :=
   (max (|z| - 1) 0) ^ 4 - (1 / 2) * z ^ 2
 
@@ -356,11 +358,32 @@ theorem bddBelow_boundaryNonuniquePotential : BddBelow (Set.range boundaryNonuni
       nlinarith [sq_nonneg (z ^ 2 - 4)]
     linarith
 
+/-- `boundaryNonuniquePotential` is non-convex on `ℝ`
+(`F(0) = 0 > -1/2 = (F(-1) + F(1)) / 2`). -/
+theorem not_convexOn_boundaryNonuniquePotential :
+    ¬ ConvexOn ℝ Set.univ boundaryNonuniquePotential := by
+  intro hconv
+  have hmid := hconv.2 (Set.mem_univ (-1 : ℝ)) (Set.mem_univ (1 : ℝ))
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
+  have hz0 : boundaryNonuniquePotential ((1 / 2 : ℝ) • (-1 : ℝ) + (1 / 2 : ℝ) • (1 : ℝ)) = 0 := by
+    have harg : (1 / 2 : ℝ) • (-1 : ℝ) + (1 / 2 : ℝ) • (1 : ℝ) = 0 := by norm_num
+    rw [harg, boundaryNonuniquePotential_def]
+    norm_num
+  have hzm1 : boundaryNonuniquePotential (-1) = -1 / 2 := by
+    rw [boundaryNonuniquePotential_def]
+    norm_num
+  have hzp1 : boundaryNonuniquePotential 1 = -1 / 2 := by
+    rw [boundaryNonuniquePotential_def]
+    norm_num
+  rw [hz0, hzm1, hzp1] at hmid
+  simp only [smul_eq_mul] at hmid
+  linarith
+
 /-- Non-uniqueness counterexample at the boundary step size `s = -1 / λ₁ = 1` (with
 `λ₁ = F''(0) = -1`) and `h_k = 0`: both `z₁ = 0` and `z₂ = 1` (`z₁ ≠ z₂`) are global minimizers
 of `proxBackwardEulerObj boundaryNonuniquePotential s h_k` and solve the implicit backward Euler
 equation for `f = -∇F` (`main_arxiv.tex:1139,1604`, `arXiv:2204.08621v1`). -/
-theorem counterexample_boundary_uniqueness_at_neg_inv_lambda :
+theorem counterexample_boundary_uniqueness_at_neg_inv_lambda : (
     let s : ℝ := -1 / (-1 : ℝ)
     let h_k : ℝ := 0
     let z₁ : ℝ := 0
@@ -369,7 +392,7 @@ theorem counterexample_boundary_uniqueness_at_neg_inv_lambda :
       IsProxBackwardEulerStep boundaryNonuniquePotential s h_k z₁ ∧
       IsProxBackwardEulerStep boundaryNonuniquePotential s h_k z₂ ∧
       IsBackwardEulerStep (fun x ↦ -gradient boundaryNonuniquePotential x) s h_k z₁ ∧
-      IsBackwardEulerStep (fun x ↦ -gradient boundaryNonuniquePotential x) s h_k z₂ := by
+      IsBackwardEulerStep (fun x ↦ -gradient boundaryNonuniquePotential x) s h_k z₂) := by
   intro s h_k z₁ z₂
   have hs : s = 1 := by norm_num [s]
   have hobj : ∀ z : ℝ,
@@ -420,7 +443,7 @@ section Note2InnerSolverError
 (`main_arxiv.tex:971`, `arXiv:2204.08621v1`): for `f = 0`, `s = 2`, `y k = 2k`, `yExact k = 0`,
 and `eps k = 1`, all scheme equations hold and `C_0 = 1`, yet
 `|y 0 - yExact 0| + eps 0 = 1 < 2 = C_0 * |y 1 - yExact 1|`. -/
-theorem counterexample_inner_error_missing_step_size :
+theorem counterexample_inner_error_missing_step_size : (
     let f : ℝ → ℝ := fun _ ↦ 0
     let f' : ℝ → ℝ := fun _ ↦ 0
     let s : ℝ := 2
@@ -432,7 +455,7 @@ theorem counterexample_inner_error_missing_step_size :
       (∀ k, (y (k + 1) - y k) / s = f (y (k + 1)) + eps k) ∧
       (∀ k, (yExact (k + 1) - yExact k) / s = f (yExact (k + 1))) ∧
       |y 0 - yExact 0| + eps 0 <
-        innerErrorContractFactor f' s (y 1) (yExact 1) * |y 1 - yExact 1| := by
+        innerErrorContractFactor f' s (y 1) (yExact 1) * |y 1 - yExact 1|) := by
   intro f f' s y yExact eps
   refine ⟨by norm_num, fun x ↦ hasDerivAt_const x 0, fun k ↦ ?_, fun k ↦ ?_, ?_⟩
   · simp only [y, f, eps]
@@ -500,7 +523,7 @@ all `k : ℕ`, matching initial value `y 0 = yExact 0`, and uniform positive err
 `|y 2 - yExact 2| = 1 / 16`, yet both the literal printed `C_2⁻¹` sums and the shifted `C_1⁻¹`
 sums (with `eps j` or with uniform tolerance `5 / 8`) are strictly smaller than `|y 2 - yExact 2|`.
 -/
-theorem counterexample_inner_error_product_index :
+theorem counterexample_inner_error_product_index : (
     let f : ℝ → ℝ := fun x ↦ (3 / 4 : ℝ) * x - 4 * x ^ 3 + 17 / 4
     let f' : ℝ → ℝ := fun x ↦ (3 / 4 : ℝ) - 12 * x ^ 2
     let s : ℝ := 1
@@ -521,7 +544,7 @@ theorem counterexample_inner_error_product_index :
         (∑ j ∈ Finset.range 2, (∏ _i ∈ Finset.Ico j 2, (C 2)⁻¹) * eps j) < |y 2 - yExact 2| ∧
         (∑ j ∈ Finset.range 2, (∏ _i ∈ Finset.Ico j 2, (C 2)⁻¹) * tol) < |y 2 - yExact 2| ∧
         (∑ j ∈ Finset.range 2, (∏ _i ∈ Finset.Ico j 2, (C 1)⁻¹) * eps j) < |y 2 - yExact 2| ∧
-        (∑ j ∈ Finset.range 2, (∏ _i ∈ Finset.Ico j 2, (C 1)⁻¹) * tol) < |y 2 - yExact 2| := by
+        (∑ j ∈ Finset.range 2, (∏ _i ∈ Finset.Ico j 2, (C 1)⁻¹) * tol) < |y 2 - yExact 2|) := by
   intro f f' s tol
   let g : ℝ → ℝ := fun x ↦ (1 / 4 : ℝ) * x + 4 * x ^ 3 - 17 / 4
   have hg_bij : Function.Bijective g := cubicStepMap_bijective
@@ -603,7 +626,8 @@ theorem counterexample_inner_error_product_index :
         (ξ := 0) Set.right_mem_uIcc
       have hval : |1 - s * f' 0| = 1 / 4 := by norm_num [f', s]
       linarith
-    · refine le_csInf (Set.nonempty_uIcc.image _) ?_
+    · rw [innerErrorContractFactor_def]
+      refine le_csInf (Set.nonempty_uIcc.image _) ?_
       rintro _ ⟨ξ, _, rfl⟩
       have hge : 1 / 4 ≤ 1 - s * f' ξ := by
         simp only [f', s]
@@ -617,7 +641,8 @@ theorem counterexample_inner_error_product_index :
         (ξ := 1) Set.right_mem_uIcc
       have hval : |1 - s * f' 1| = 49 / 4 := by norm_num [f', s]
       linarith
-    · refine le_csInf (Set.nonempty_uIcc.image _) ?_
+    · rw [innerErrorContractFactor_def]
+      refine le_csInf (Set.nonempty_uIcc.image _) ?_
       rintro _ ⟨ξ, hξ, rfl⟩
       rw [Set.uIcc_of_ge (by norm_num)] at hξ
       have hge : 49 / 4 ≤ 1 - s * f' ξ := by
@@ -683,6 +708,7 @@ section Note3SignFunctionalAndWeights
 
 /-- Literal printed `BDF4` variational objective with `‖z - h₂‖²` in the fourth penalty term
 (`main_arxiv.tex:858`, `arXiv:2204.08621v1`). -/
+@[nolint defsWithUnderscore]
 def literalPrintedBdf4Obj {H : Type*} [NormedAddCommGroup H]
     (F : H → ℝ) (s : ℝ) (h₀ h₁ h₂ z : H) : ℝ :=
   (2 / s) * ‖z - h₀‖ ^ 2 - (3 / (2 * s)) * ‖z - h₁‖ ^ 2 +
@@ -699,13 +725,13 @@ lemma literalPrintedBdf4Obj_def {H : Type*} [NormedAddCommGroup H]
 (`main_arxiv.tex:820`, `arXiv:2204.08621v1`): for `f = 1`, `s = 1`, `h_k = 0`, solving
 `(1 * h_next - h_k) / s = -f h_next` gives `h_next = -1`, which fails
 `IsBackwardEulerStep f s h_k h_next` (`h_next = 1`). -/
-theorem counterexample_bdf1_negative_sign :
+theorem counterexample_bdf1_negative_sign : (
     let f : ℝ → ℝ := fun _ ↦ 1
     let s : ℝ := 1
     let h_k : ℝ := 0
     (∀ h_next : ℝ, ((1 * h_next - h_k) / s = -f h_next ↔ h_next = -1)) ∧
       (∀ h_next : ℝ, (IsBackwardEulerStep f s h_k h_next ↔ h_next = 1)) ∧
-      ¬ IsBackwardEulerStep f s h_k (-1) := by
+      ¬ IsBackwardEulerStep f s h_k (-1)) := by
   intro f s h_k
   refine ⟨fun h_next ↦ ?_, fun h_next ↦ ?_, ?_⟩
   · simp only [f, s, h_k, sub_zero, div_one, one_mul]
@@ -720,7 +746,7 @@ reprinted `BDF3` objective inside the `BDF4` derivative (`main_arxiv.tex:1587`,
 `arXiv:2204.08621v1`): for `F = 0`, `s = 1`, `h₀ = h₁ = h₂ = 0`, `h₃ = 1`, `z = 0` is a global
 minimizer with zero gradient of the literal functional, yet
 `¬ IsBdf4Step (fun _ ↦ 0) 1 0 0 0 1 0` (`1 / 4 ≠ 0`). -/
-theorem counterexample_bdf4_literal_functional_mismatch :
+theorem counterexample_bdf4_literal_functional_mismatch : (
     let F : ℝ → ℝ := fun _ ↦ 0
     let s : ℝ := 1
     let h₀ : ℝ := 0
@@ -732,7 +758,7 @@ theorem counterexample_bdf4_literal_functional_mismatch :
       ¬ IsBdf4Step (fun _ ↦ 0) s h₀ h₁ h₂ h₃ 0 ∧
       gradient (proxBdf3Obj F s h₀ h₁ h₂) (1 : ℝ) ≠
         (1 / s) *
-          ((25 / 12 : ℝ) * 1 - (4 * h₀ - 3 * h₁ + (4 / 3 : ℝ) * h₂ - (1 / 4 : ℝ) * h₃)) := by
+          ((25 / 12 : ℝ) * 1 - (4 * h₀ - 3 * h₁ + (4 / 3 : ℝ) * h₂ - (1 / 4 : ℝ) * h₃))) := by
   intro F s h₀ h₁ h₂ h₃
   have hlit_eq : literalPrintedBdf4Obj F s h₀ h₁ h₂ = fun z : ℝ ↦ (25 / 24 : ℝ) * z ^ 2 := by
     ext z
@@ -819,7 +845,7 @@ in the convergence inference at `main_arxiv.tex:1622–1626` and `main_arxiv.tex
 `Summable (fun k ↦ ‖h (k + 1) - h k‖ ^ 2)`, vanishing increments `‖h (k + 1) - h k‖ → 0`, and
 vanishing gradients `∇F(h k) → 0`), yet `{h_k}` diverges. Note that `{h_k}` is not itself a
 proximal backward Euler iterate sequence (since `∇F(h k) = 0` while `h (k + 1) ≠ h k`). -/
-theorem counterexample_appendixC_square_summable_increments_diverges :
+theorem counterexample_appendixC_square_summable_increments_diverges : (
     let F : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ (‖x‖ ^ 2 - 1) ^ 2
     let θ : ℕ → ℝ := fun k ↦ ∑ i ∈ Finset.range k, (1 : ℝ) / ((i : ℝ) + 1)
     let h : ℕ → EuclideanSpace ℝ (Fin 2) :=
@@ -832,7 +858,7 @@ theorem counterexample_appendixC_square_summable_increments_diverges :
       Summable (fun k ↦ ‖h (k + 1) - h k‖ ^ 2) ∧
       Filter.Tendsto (fun k ↦ ‖h (k + 1) - h k‖) Filter.atTop (𝓝 0) ∧
       Filter.Tendsto (fun k ↦ gradient F (h k)) Filter.atTop (𝓝 0) ∧
-      ¬ ∃ L : EuclideanSpace ℝ (Fin 2), Filter.Tendsto h Filter.atTop (𝓝 L) := by
+      ¬ ∃ L : EuclideanSpace ℝ (Fin 2), Filter.Tendsto h Filter.atTop (𝓝 L)) := by
   intro F θ h
   have hsmooth : ContDiff ℝ ⊤ F := by
     have hsq : ContDiff ℝ ⊤ (fun x : EuclideanSpace ℝ (Fin 2) ↦ ‖x‖ ^ 2) := contDiff_norm_sq ℝ

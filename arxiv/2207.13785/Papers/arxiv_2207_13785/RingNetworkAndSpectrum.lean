@@ -49,15 +49,16 @@ and delay-induced traveling-wave mode selection.
   `delayedCirculantEigenvalue_im`, `delayedCirculantEigenvalue_neg`,
   `nonDelayedCirculantEigenvalue_re_le_zero`: simultaneous DFT diagonalization (Appendix C) and
   delay-induced rotation of eigenvalues in the complex plane (Section III).
-- `ringGraph_delay_induced_wave_dominance`: analytical witness on $\mathfrak{G}_{RG}$ showing
-  that zero delay selects the synchronous mode $k = 0$ while distance-dependent delay rotates
-  the spectrum so opposite traveling-wave modes strictly dominate $\mathrm{Re}(\lambda_0(W))$.
+- `ringGraph_delay_induced_wave_dominance`: analytical witness on $\mathfrak{G}_{RG}$
+  ($N = 6, k = 2$) showing that zero delay selects the synchronous mode $k = 0$ uniquely while
+  heterogeneous distance-dependent delays rotate the spectrum into the complex plane so the
+  opposite-chirality traveling-wave modes $k = 1$ and $k = 5 = -1$ strictly dominate all other
+  modes in real part.
 
 ## Source correspondence
 
 Corresponds to Section II (lines 95–111), Section III (lines 152–167), Appendix B
-(, Proposition 1 ), and Appendix C
-(, Eqs. (16)–(17)) of `arXiv:2207.13785v1`:
+(Proposition 1), and Appendix C (Eqs. (16)–(17)) of `arXiv:2207.13785v1`:
 - Periodic ring graph $\mathfrak{G}_{RG}$ and $\tau_{ij} = d_{ij} / \nu$ (line 95): `ringDist`,
   `ringGraphAdj`, `ringDelayMatrix`, `ringDelayOperator`.
 - Circulant Hadamard and entrywise exponential closure: `expHadamard`,
@@ -587,79 +588,216 @@ end CirculantDelaySpectrum
 section TravelingWaveSelectionWitness
 
 /-- Analytical mechanism of delay-induced traveling-wave mode selection on $\mathfrak{G}_{RG}$:
-on the $N = 4$, $k = 1$ nearest-neighbor ring network with $\epsilon = 1$, $\omega_0 = \pi$, and
-$\nu = 1$ ($\tau_{ij} = d_{ij}$):
-1. Without delay ($\tau = 0$), the synchronous mode $k = 0$ is uniquely dominant with
-   $\lambda_0^{\mathrm{nd}} = 2 > 0 = \lambda_1^{\mathrm{nd}} = \lambda_3^{\mathrm{nd}} > -2$.
-2. With distance-dependent time delays, the eigenvalues rotate in the complex plane so that
-   $\lambda_0(W) = -2$, while the degenerate opposite-chirality traveling-wave modes $k = 1$ and
-   $k = 3 = -1$ satisfy $\lambda_1(W) = \lambda_3(W) = 0 > -2 = \lambda_0(W)$, strictly
-   dominating the synchronous mode in real part. -/
+on the $N = 6$, $k = 2$ ring network with $\epsilon = 1$, $\omega_0 = \pi / 3$, and $\nu = 1$
+($\tau_{ij} = d_{ij}$, heterogeneous across active neighbors $d_1 = 1 \ne 2 = d_2$):
+1. Without delay ($\tau = 0$), every eigenvalue is purely real and the synchronous mode $k = 0$
+   strictly dominates all other modes ($\lambda_0^{\mathrm{nd}} = 4 > 0 \ge \lambda_m^{\mathrm{nd}}$
+   for all $m \ne 0$).
+2. With distance-dependent time delays, the eigenvalues rotate into the complex plane (e.g.,
+   $\mathrm{Im}(\lambda_0(W)) = -2\sqrt{3} \ne 0$), and the degenerate opposite-chirality
+   traveling-wave modes $k = 1$ and $k = 5 = -1$ satisfy
+   $\lambda_5(W) = \lambda_1(W)$ with $\mathrm{Re}(\lambda_1(W)) = \mathrm{Re}(\lambda_5(W)) = 1$,
+   strictly dominating every other mode $m \notin \{1, 5\}$ in real part
+   ($\mathrm{Re}(\lambda_0(W)) = \mathrm{Re}(\lambda_2(W)) = \mathrm{Re}(\lambda_4(W)) = 0$ and
+   $\mathrm{Re}(\lambda_3(W)) = -2$). -/
 theorem ringGraph_delay_induced_wave_dominance :
-    let a := ringGraphGen 4 1
-    let d := ringDelayGen 4 1
+    let a := ringGraphGen 6 2
+    let d := ringDelayGen 6 1
     let lamND := Matrix.dftCirculantEigenvalue (fun j ↦ ((1 * a j : ℝ) : ℂ))
-    let lamD := Matrix.dftCirculantEigenvalue (circulantDelayGen 1 Real.pi d a)
-    (lamND 0).re = 2 ∧
-    (lamND 1).re = 0 ∧
-    (lamND 3).re = 0 ∧
-    (lamND 1).re < (lamND 0).re ∧
-    (lamD 0).re = -2 ∧
-    (lamD 1).re = 0 ∧
-    (lamD 3).re = 0 ∧
-    lamD 3 = lamD 1 ∧
-    (lamD 0).re < (lamD 1).re ∧
-    (lamD 0).re < (lamD 3).re := by
+    let lamD := Matrix.dftCirculantEigenvalue (circulantDelayGen 1 (Real.pi / 3) d a)
+    a 1 = 1 ∧ a 2 = 1 ∧ d 1 ≠ d 2 ∧
+    (lamND 0).re = 4 ∧
+    (∀ m : Fin 6, (lamND m).im = 0) ∧
+    (∀ m : Fin 6, m ≠ 0 → (lamND m).re < (lamND 0).re) ∧
+    (lamD 0).re = 0 ∧
+    (lamD 0).im = -2 * Real.sqrt 3 ∧
+    (lamD 0).im ≠ 0 ∧
+    (lamD 1).re = 1 ∧
+    (lamD 5).re = 1 ∧
+    lamD 5 = lamD 1 ∧
+    (∀ m : Fin 6, m ≠ 1 → m ≠ 5 → (lamD m).re < (lamD 1).re ∧ (lamD m).re < (lamD 5).re) := by
   intro a d lamND lamD
-  have ha_val : a = ![0, 1, 0, 1] := by
+  have ha_val : a = ![0, 1, 1, 0, 1, 1] := by
     ext j
     fin_cases j <;> simp [a, ringGraphGen, ringDist]
-  have hd_val : d = ![0, 1, 2, 1] := by
+  have hd_val : d = ![0, 1, 2, 3, 2, 1] := by
     ext j
     fin_cases j <;> simp [d, ringDelayGen, ringDist]
-  have ha_even : ∀ j : Fin 4, a (-j) = a j := ringGraphGen_neg 4 1
-  have hd_even : ∀ j : Fin 4, d (-j) = d j := ringDelayGen_neg 4 1
-  have hcos_pi2 : Real.cos (Real.pi / 2) = 0 := Real.cos_pi_div_two
-  have hcos_3pi2 : Real.cos (3 * Real.pi / 2) = 0 := by
-    have h : 3 * Real.pi / 2 = Real.pi / 2 + Real.pi := by ring
-    rw [h, Real.cos_add_pi, Real.cos_pi_div_two, neg_zero]
-  have hND0 : (lamND 0).re = 2 := by
-    rw [nonDelayedCirculantEigenvalue_re 1 ha_even 0, Fin.sum_univ_four, ha_val]
+  have ha_even : ∀ j : Fin 6, a (-j) = a j := ringGraphGen_neg 6 2
+  have hd_even : ∀ j : Fin 6, d (-j) = d j := ringDelayGen_neg 6 1
+  have ha1 : a 1 = 1 := by simp [ha_val]
+  have ha2 : a 2 = 1 := by simp [ha_val]
+  have hd_het : d 1 ≠ d 2 := by simp [hd_val]
+  have hcos1 : Real.cos (Real.pi / 3) = 1 / 2 := Real.cos_pi_div_three
+  have hcos2 : Real.cos (2 * Real.pi / 3) = -(1 / 2) := by
+    rw [show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring, Real.cos_pi_sub, hcos1]
+  have hcos4 : Real.cos (4 * Real.pi / 3) = -(1 / 2) := by
+    rw [show 4 * Real.pi / 3 = Real.pi / 3 + Real.pi by ring, Real.cos_add_pi, hcos1]
+  have hcos5 : Real.cos (5 * Real.pi / 3) = 1 / 2 := by
+    rw [show 5 * Real.pi / 3 = 2 * Real.pi - Real.pi / 3 by ring, Real.cos_two_pi_sub, hcos1]
+  have hcos8 : Real.cos (8 * Real.pi / 3) = -(1 / 2) := by
+    rw [show 8 * Real.pi / 3 = 2 * Real.pi / 3 + 2 * Real.pi by ring, Real.cos_add_two_pi, hcos2]
+  have hcos10 : Real.cos (10 * Real.pi / 3) = -(1 / 2) := by
+    rw [show 10 * Real.pi / 3 = 4 * Real.pi / 3 + 2 * Real.pi by ring, Real.cos_add_two_pi, hcos4]
+  have hcos2pi : Real.cos (2 * Real.pi) = 1 := Real.cos_two_pi
+  have hcos4pi : Real.cos (4 * Real.pi) = 1 := by
+    rw [show 4 * Real.pi = 2 * Real.pi + 2 * Real.pi by ring, Real.cos_add_two_pi, hcos2pi]
+  have hcos5pi : Real.cos (5 * Real.pi) = -1 := by
+    have h3pi : Real.cos (3 * Real.pi) = -1 := by
+      rw [show 3 * Real.pi = Real.pi + 2 * Real.pi by ring, Real.cos_add_two_pi, Real.cos_pi]
+    rw [show 5 * Real.pi = 3 * Real.pi + 2 * Real.pi by ring, Real.cos_add_two_pi, h3pi]
+  have hsin1 : Real.sin (Real.pi / 3) = Real.sqrt 3 / 2 := Real.sin_pi_div_three
+  have hsin2 : Real.sin (2 * Real.pi / 3) = Real.sqrt 3 / 2 := by
+    rw [show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring, Real.sin_pi_sub, hsin1]
+  have hv3 : ((3 : Fin 6) : ℝ) = 3 := by norm_num
+  have hv4 : ((4 : Fin 6) : ℝ) = 4 := by norm_num
+  have hv5 : ((5 : Fin 6) : ℝ) = 5 := by norm_num
+  have hND0 : (lamND 0).re = 4 := by
+    rw [nonDelayedCirculantEigenvalue_re 1 ha_even 0, Fin.sum_univ_six, ha_val]
     simp
     norm_num
   have hND1 : (lamND 1).re = 0 := by
-    rw [nonDelayedCirculantEigenvalue_re 1 ha_even 1, Fin.sum_univ_four, ha_val]
+    rw [nonDelayedCirculantEigenvalue_re 1 ha_even 1, Fin.sum_univ_six, ha_val]
     simp only [Fin.isValue, Matrix.cons_val_zero, zero_mul, Matrix.cons_val_one, one_mul,
-      Matrix.cons_val, zero_add, add_zero, Fin.val_one, Nat.cast_one, Nat.cast_ofNat]
-    have h1 : 2 * Real.pi * 1 * 1 / 4 = Real.pi / 2 := by ring
-    have h3 : 2 * Real.pi * 1 * ((3 : Fin 4) : ℝ) / 4 = 3 * Real.pi / 2 := by norm_num; ring
-    rw [h1, h3, hcos_pi2, hcos_3pi2]
+      Matrix.cons_val, Fin.val_one, Nat.cast_one, Nat.cast_ofNat, Fin.val_two]
+    rw [hv4, hv5]
+    have ha : 2 * Real.pi * 1 * 1 / 6 = Real.pi / 3 := by ring
+    have hb : 2 * Real.pi * 1 * 2 / 6 = 2 * Real.pi / 3 := by ring
+    have hc : 2 * Real.pi * 1 * 4 / 6 = 4 * Real.pi / 3 := by ring
+    have hd : 2 * Real.pi * 1 * 5 / 6 = 5 * Real.pi / 3 := by ring
+    rw [ha, hb, hc, hd, hcos1, hcos2, hcos4, hcos5]
+    norm_num
+  have hND2 : (lamND 2).re = -2 := by
+    rw [nonDelayedCirculantEigenvalue_re 1 ha_even 2, Fin.sum_univ_six, ha_val]
+    simp only [Fin.isValue, Matrix.cons_val_zero, zero_mul, Matrix.cons_val_one, one_mul,
+      Matrix.cons_val, Fin.val_one, Nat.cast_one, Nat.cast_ofNat, Fin.val_two]
+    rw [hv4, hv5]
+    have ha : 2 * Real.pi * 2 * 1 / 6 = 2 * Real.pi / 3 := by ring
+    have hb : 2 * Real.pi * 2 * 2 / 6 = 4 * Real.pi / 3 := by ring
+    have hc : 2 * Real.pi * 2 * 4 / 6 = 8 * Real.pi / 3 := by ring
+    have hd : 2 * Real.pi * 2 * 5 / 6 = 10 * Real.pi / 3 := by ring
+    rw [ha, hb, hc, hd, hcos2, hcos4, hcos8, hcos10]
     norm_num
   have hND3 : (lamND 3).re = 0 := by
-    have h3neg : (3 : Fin 4) = -(1 : Fin 4) := by decide
-    dsimp only [lamND]
-    rw [h3neg, dftCirculantEigenvalue_neg_of_even (fun j ↦ by simp [ha_even j]) 1, hND1]
-  have hD0 : (lamD 0).re = -2 := by
-    rw [delayedCirculantEigenvalue_re 1 Real.pi hd_even ha_even 0, Fin.sum_univ_four, ha_val,
-      hd_val]
-    simp [Real.cos_pi]
-    norm_num
-  have hD1 : (lamD 1).re = 0 := by
-    rw [delayedCirculantEigenvalue_re 1 Real.pi hd_even ha_even 1, Fin.sum_univ_four, ha_val,
-      hd_val]
+    rw [nonDelayedCirculantEigenvalue_re 1 ha_even 3, Fin.sum_univ_six, ha_val]
     simp only [Fin.isValue, Matrix.cons_val_zero, zero_mul, Matrix.cons_val_one, one_mul,
-      Matrix.cons_val, zero_add, add_zero, Fin.val_one, Nat.cast_one, Nat.cast_ofNat]
-    have h1 : 2 * Real.pi * 1 * 1 / 4 = Real.pi / 2 := by ring
-    have h3 : 2 * Real.pi * 1 * ((3 : Fin 4) : ℝ) / 4 = 3 * Real.pi / 2 := by norm_num; ring
-    rw [h1, h3, hcos_pi2, hcos_3pi2]
+      Matrix.cons_val, Fin.val_one, Nat.cast_one, Nat.cast_ofNat, Fin.val_two]
+    rw [hv3, hv4, hv5]
+    have ha : 2 * Real.pi * 3 * 1 / 6 = Real.pi := by ring
+    have hb : 2 * Real.pi * 3 * 2 / 6 = 2 * Real.pi := by ring
+    have hc : 2 * Real.pi * 3 * 4 / 6 = 4 * Real.pi := by ring
+    have hd : 2 * Real.pi * 3 * 5 / 6 = 5 * Real.pi := by ring
+    rw [ha, hb, hc, hd, Real.cos_pi, hcos2pi, hcos4pi, hcos5pi]
     norm_num
-  have hD3_eq : lamD 3 = lamD 1 := by
-    have h3neg : (3 : Fin 4) = -(1 : Fin 4) := by decide
-    rw [h3neg]
-    exact delayedCirculantEigenvalue_neg 1 Real.pi hd_even ha_even 1
-  have hD3 : (lamD 3).re = 0 := by
-    rw [hD3_eq, hD1]
-  refine ⟨hND0, hND1, hND3, ?_, hD0, hD1, hD3, hD3_eq, ?_, ?_⟩ <;> linarith
+  have hND4 : (lamND 4).re = -2 := by
+    have h4neg : (4 : Fin 6) = -(2 : Fin 6) := by decide
+    dsimp only [lamND]
+    rw [h4neg, dftCirculantEigenvalue_neg_of_even (fun j ↦ by simp [ha_even j]) 2, hND2]
+  have hND5 : (lamND 5).re = 0 := by
+    have h5neg : (5 : Fin 6) = -(1 : Fin 6) := by decide
+    dsimp only [lamND]
+    rw [h5neg, dftCirculantEigenvalue_neg_of_even (fun j ↦ by simp [ha_even j]) 1, hND1]
+  have hND_im : ∀ m : Fin 6, (lamND m).im = 0 :=
+    fun m ↦ nonDelayedCirculantEigenvalue_im_eq_zero 1 ha_even m
+  have hND_dom : ∀ m : Fin 6, m ≠ 0 → (lamND m).re < (lamND 0).re := by
+    intro m hm
+    fin_cases m
+    · exact False.elim (hm rfl)
+    · change (lamND 1).re < (lamND 0).re; linarith [hND0, hND1]
+    · change (lamND 2).re < (lamND 0).re; linarith [hND0, hND2]
+    · change (lamND 3).re < (lamND 0).re; linarith [hND0, hND3]
+    · change (lamND 4).re < (lamND 0).re; linarith [hND0, hND4]
+    · change (lamND 5).re < (lamND 0).re; linarith [hND0, hND5]
+  have hD0_re : (lamD 0).re = 0 := by
+    rw [delayedCirculantEigenvalue_re 1 (Real.pi / 3) hd_even ha_even 0, Fin.sum_univ_six,
+      ha_val, hd_val]
+    simp only [Fin.isValue, Matrix.cons_val_zero, zero_mul, Matrix.cons_val_one, one_mul,
+      Matrix.cons_val, Fin.val_zero, Nat.cast_zero, mul_zero, zero_div, Real.cos_zero, mul_one,
+      Nat.cast_ofNat]
+    have hw2 : Real.pi / 3 * 2 = 2 * Real.pi / 3 := by ring
+    rw [hw2, hcos1, hcos2]
+    norm_num
+  have hD0_im : (lamD 0).im = -2 * Real.sqrt 3 := by
+    rw [delayedCirculantEigenvalue_im 1 (Real.pi / 3) hd_even ha_even 0, Fin.sum_univ_six,
+      ha_val, hd_val]
+    simp only [Fin.isValue, Matrix.cons_val_zero, zero_mul, Matrix.cons_val_one, one_mul,
+      Matrix.cons_val, Fin.val_zero, Nat.cast_zero, mul_zero, zero_div, Real.cos_zero, mul_one,
+      Nat.cast_ofNat]
+    have hw2 : Real.pi / 3 * 2 = 2 * Real.pi / 3 := by ring
+    rw [hw2, hsin1, hsin2]
+    ring
+  have hD0_im_ne : (lamD 0).im ≠ 0 := by
+    rw [hD0_im]
+    have hsqrt : (0 : ℝ) < Real.sqrt 3 := by positivity
+    linarith
+  have hD1_re : (lamD 1).re = 1 := by
+    rw [delayedCirculantEigenvalue_re 1 (Real.pi / 3) hd_even ha_even 1, Fin.sum_univ_six,
+      ha_val, hd_val]
+    simp only [Fin.isValue, Matrix.cons_val_zero, zero_mul, Matrix.cons_val_one, one_mul,
+      Matrix.cons_val, Fin.val_one, Nat.cast_one, Nat.cast_ofNat, Fin.val_two]
+    rw [hv4, hv5]
+    have hw1 : Real.pi / 3 * 1 = Real.pi / 3 := mul_one _
+    have hw2 : Real.pi / 3 * 2 = 2 * Real.pi / 3 := by ring
+    have ha : 2 * Real.pi * 1 * 1 / 6 = Real.pi / 3 := by ring
+    have hb : 2 * Real.pi * 1 * 2 / 6 = 2 * Real.pi / 3 := by ring
+    have hc : 2 * Real.pi * 1 * 4 / 6 = 4 * Real.pi / 3 := by ring
+    have hd : 2 * Real.pi * 1 * 5 / 6 = 5 * Real.pi / 3 := by ring
+    rw [hw1, hw2, ha, hb, hc, hd, hcos1, hcos2, hcos4, hcos5]
+    norm_num
+  have hD2_re : (lamD 2).re = 0 := by
+    rw [delayedCirculantEigenvalue_re 1 (Real.pi / 3) hd_even ha_even 2, Fin.sum_univ_six,
+      ha_val, hd_val]
+    simp only [Fin.isValue, Matrix.cons_val_zero, zero_mul, Matrix.cons_val_one, one_mul,
+      Matrix.cons_val, Fin.val_one, Nat.cast_one, Nat.cast_ofNat, Fin.val_two]
+    rw [hv4, hv5]
+    have hw1 : Real.pi / 3 * 1 = Real.pi / 3 := mul_one _
+    have hw2 : Real.pi / 3 * 2 = 2 * Real.pi / 3 := by ring
+    have ha : 2 * Real.pi * 2 * 1 / 6 = 2 * Real.pi / 3 := by ring
+    have hb : 2 * Real.pi * 2 * 2 / 6 = 4 * Real.pi / 3 := by ring
+    have hc : 2 * Real.pi * 2 * 4 / 6 = 8 * Real.pi / 3 := by ring
+    have hd : 2 * Real.pi * 2 * 5 / 6 = 10 * Real.pi / 3 := by ring
+    rw [hw1, hw2, ha, hb, hc, hd, hcos1, hcos2, hcos4, hcos8, hcos10]
+    norm_num
+  have hD3_re : (lamD 3).re = -2 := by
+    rw [delayedCirculantEigenvalue_re 1 (Real.pi / 3) hd_even ha_even 3, Fin.sum_univ_six,
+      ha_val, hd_val]
+    simp only [Fin.isValue, Matrix.cons_val_zero, zero_mul, Matrix.cons_val_one, one_mul,
+      Matrix.cons_val, Fin.val_one, Nat.cast_one, Nat.cast_ofNat, Fin.val_two]
+    rw [hv3, hv4, hv5]
+    have hw1 : Real.pi / 3 * 1 = Real.pi / 3 := mul_one _
+    have hw2 : Real.pi / 3 * 2 = 2 * Real.pi / 3 := by ring
+    have ha : 2 * Real.pi * 3 * 1 / 6 = Real.pi := by ring
+    have hb : 2 * Real.pi * 3 * 2 / 6 = 2 * Real.pi := by ring
+    have hc : 2 * Real.pi * 3 * 4 / 6 = 4 * Real.pi := by ring
+    have hd : 2 * Real.pi * 3 * 5 / 6 = 5 * Real.pi := by ring
+    rw [hw1, hw2, ha, hb, hc, hd, hcos1, hcos2, Real.cos_pi, hcos2pi, hcos4pi, hcos5pi]
+    norm_num
+  have hD4_re : (lamD 4).re = 0 := by
+    have h4neg : (4 : Fin 6) = -(2 : Fin 6) := by decide
+    dsimp only [lamD]
+    rw [h4neg, delayedCirculantEigenvalue_neg 1 (Real.pi / 3) hd_even ha_even 2, hD2_re]
+  have hD5_eq : lamD 5 = lamD 1 := by
+    have h5neg : (5 : Fin 6) = -(1 : Fin 6) := by decide
+    rw [h5neg]
+    exact delayedCirculantEigenvalue_neg 1 (Real.pi / 3) hd_even ha_even 1
+  have hD5_re : (lamD 5).re = 1 := by
+    rw [hD5_eq, hD1_re]
+  have hD_dom : ∀ m : Fin 6, m ≠ 1 → m ≠ 5 →
+      (lamD m).re < (lamD 1).re ∧ (lamD m).re < (lamD 5).re := by
+    intro m hm1 hm5
+    fin_cases m
+    · change (lamD 0).re < (lamD 1).re ∧ (lamD 0).re < (lamD 5).re
+      constructor <;> linarith [hD0_re, hD1_re, hD5_re]
+    · exact False.elim (hm1 rfl)
+    · change (lamD 2).re < (lamD 1).re ∧ (lamD 2).re < (lamD 5).re
+      constructor <;> linarith [hD2_re, hD1_re, hD5_re]
+    · change (lamD 3).re < (lamD 1).re ∧ (lamD 3).re < (lamD 5).re
+      constructor <;> linarith [hD3_re, hD1_re, hD5_re]
+    · change (lamD 4).re < (lamD 1).re ∧ (lamD 4).re < (lamD 5).re
+      constructor <;> linarith [hD4_re, hD1_re, hD5_re]
+    · exact False.elim (hm5 rfl)
+  exact ⟨ha1, ha2, hd_het, hND0, hND_im, hND_dom, hD0_re, hD0_im, hD0_im_ne,
+    hD1_re, hD5_re, hD5_eq, hD_dom⟩
 
 end TravelingWaveSelectionWitness
 

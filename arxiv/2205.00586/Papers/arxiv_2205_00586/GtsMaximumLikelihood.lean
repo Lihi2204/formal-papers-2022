@@ -59,17 +59,17 @@ density convergence from Section 3.2 and Section 4 of A. H. Nzokem and V. T. Mon
 
 ## Source correspondence
 
-- `arXiv:2205.00586v1`, Section 3.2, Eq. (3.2) (`\label{eq:l32}`): `gtsParamDensity`,
+- `arXiv:2205.00586v1`, Section 3.2, Eq. (3.2): `gtsParamDensity`,
   `gtsLikelihood`, `gtsLogLikelihood`, `exp_gtsLogLikelihood`, `gtsDensity_symmetricHalf_zero_pos`,
   `exists_nhds_zero_gtsDensity_symmetricHalf_pos`.
-- `arXiv:2205.00586v1`, Section 3.2, Eq. (3.3)--Eq. (3.5) (`\label{eq:l35}`, `\label{eq:l36}`,
-  `\label{eq:l38}`): `gtsSmoothDomain`, `contDiffAt_gtsParamDensity`, `contDiffOn_gtsParamDensity`,
+- `arXiv:2205.00586v1`, Section 3.2, Eq. (3.3)--Eq. (3.5): `gtsSmoothDomain`,
+  `contDiffAt_gtsParamDensity`, `contDiffOn_gtsParamDensity`,
   `gtsScoreVec`, `gtsHessianMat`, `partialParam_gtsLogLikelihood_eq_gtsScoreVec`,
   `partialParam_gtsScore_eq_gtsHessianMat`, `isSymm_gtsHessianMat`,
   `gtsSecondOrderNecessary_of_isLocalMax`.
-- `arXiv:2205.00586v1`, Section 3.2, Eq. (3.6) (`\label{eq:l39}`): `gtsNewtonRaphsonStep`,
+- `arXiv:2205.00586v1`, Section 3.2, Eq. (3.6): `gtsNewtonRaphsonStep`,
   `gtsNewtonRaphsonSeq`, `gtsNewtonRaphsonStep_eq_self_iff`.
-- `arXiv:2205.00586v1`, Section 3.2 & Section 4, Table 2 (`\label{tab:2}`):
+- `arXiv:2205.00586v1`, Section 3.2 & Section 4, Table 2:
   `tendsto_truncatedGtsCharExpIntegral_atTop`, `exists_frftDensityGrid_tendsto_gtsDensity`,
   `GTSParams.exists_frftDensityGrid_tendsto_density`,
   `GTSParams.exists_frftDensityGrid_charExpRaw_tendsto_density`,
@@ -99,7 +99,8 @@ theorem gtsParamDensity_def (x : ℝ) (V : Fin 7 → ℝ) :
 /-- Evaluation of `gtsParamDensity` at `p.toFin7` recovers `p.density`. -/
 @[simp, grind =] theorem gtsParamDensity_toFin7 (p : GTSParams) (x : ℝ) :
     gtsParamDensity x p.toFin7 = p.density x := by
-  rfl
+  rw [gtsParamDensity_def, GTSParams.density_def, p.toFin7_zero, p.toFin7_one, p.toFin7_two,
+    p.toFin7_three, p.toFin7_four, p.toFin7_five, p.toFin7_six]
 
 /-- Nonnegativity of `gtsParamDensity` across the interior GTS parameter domain. -/
 theorem gtsParamDensity_nonneg (x : ℝ) {V : Fin 7 → ℝ} (hV : V ∈ gtsInteriorDomain) :
@@ -120,7 +121,8 @@ theorem gtsLikelihood_def {m : ℕ} (x : Fin m → ℝ) (V : Fin 7 → ℝ) :
 /-- Evaluation of `gtsLikelihood` at `p.toFin7` equals the sample product of `p.density`. -/
 @[simp, grind =] theorem gtsLikelihood_toFin7 {m : ℕ} (p : GTSParams) (x : Fin m → ℝ) :
     gtsLikelihood x p.toFin7 = ∏ i : Fin m, p.density (x i) := by
-  rfl
+  rw [gtsLikelihood_def, likelihood_def]
+  simp only [gtsParamDensity_toFin7]
 
 /-- Sample log-likelihood $l(x, V) = \sum_{i=1}^m \log f_{\mathrm{GTS}}(x_i, V)$. -/
 def gtsLogLikelihood {m : ℕ} (x : Fin m → ℝ) (V : Fin 7 → ℝ) : ℝ :=
@@ -183,7 +185,7 @@ theorem gtsSmoothDomain_def :
       {V | V ∈ gtsInteriorDomain ∧ V 1 ≠ 0 ∧ V 2 ≠ 0 ∧ (0 < V 1 ∨ 0 < V 2)} := by
   rfl
 
-@[simp, grind =] theorem mem_gtsSmoothDomain_iff {V : Fin 7 → ℝ} :
+@[grind =] theorem mem_gtsSmoothDomain_iff {V : Fin 7 → ℝ} :
     V ∈ gtsSmoothDomain ↔ V ∈ gtsInteriorDomain ∧ V 1 ≠ 0 ∧ V 2 ≠ 0 ∧ (0 < V 1 ∨ 0 < V 2) := by
   rfl
 
@@ -241,7 +243,7 @@ private def toComplexVec : (Fin 7 → ℝ) →L[ℝ] (Fin 7 → ℂ) :=
   ContinuousLinearMap.pi fun j ↦ Complex.ofRealCLM.comp (ContinuousLinearMap.proj j)
 
 private lemma toComplexVec_apply (W : Fin 7 → ℝ) (j : Fin 7) :
-    toComplexVec W j = (W j : ℂ) := rfl
+    toComplexVec W j = (W j : ℂ) := by rfl
 
 private lemma norm_toComplexVec (U : Fin 7 → ℝ) : ‖toComplexVec U‖ = ‖U‖ := by
   apply le_antisymm
@@ -278,7 +280,9 @@ private def gtsCharExpComplex (Z : Fin 7 → ℂ) (ξ : ℝ) : ℂ :=
 
 private lemma gtsCharExpComplex_toComplexVec (W : Fin 7 → ℝ) (ξ : ℝ) :
     gtsCharExpComplex (toComplexVec W) ξ =
-      gtsCharExpRaw (W 0) (W 1) (W 2) (W 3) (W 4) (W 5) (W 6) ξ := rfl
+      gtsCharExpRaw (W 0) (W 1) (W 2) (W 3) (W 4) (W 5) (W 6) ξ := by
+  rw [gtsCharExpRaw_def]
+  simp [gtsCharExpComplex, toComplexVec]
 
 private lemma contDiffAt_complex_cpow_term (j k : Fin 7) (c : ℂ) (hc : c.re = 0)
     {Z : Fin 7 → ℂ} (hre : 0 < (Z j).re) :
@@ -697,9 +701,16 @@ private lemma hasFDerivAt_gtsFourierIntegrand (x₀ : ℝ) {W : Fin 7 → ℝ} (
   have hH_at : DifferentiableAt ℂ (fun Z ↦ gtsCharExpComplex Z ξ) (toComplexVec W) :=
     ((contDiffOn_gtsCharExpComplex ξ).differentiableOn two_ne_zero _ hZc).differentiableAt
       (isOpen_gtsComplexDomain.mem_nhds hZc)
+  have hΨ_eq :
+      (fun W' : Fin 7 → ℝ ↦ gtsCharExpRaw (W' 0) (W' 1) (W' 2) (W' 3) (W' 4) (W' 5) (W' 6) ξ) =
+        (fun Z ↦ gtsCharExpComplex Z ξ) ∘ toComplexVec := by
+    funext W'
+    exact (gtsCharExpComplex_toComplexVec W' ξ).symm
   have hΨ_diff : DifferentiableAt ℝ
-      (fun W' : Fin 7 → ℝ ↦ gtsCharExpRaw (W' 0) (W' 1) (W' 2) (W' 3) (W' 4) (W' 5) (W' 6) ξ) W :=
-    (hH_at.restrictScalars ℝ).comp W toComplexVec.differentiableAt
+      (fun W' : Fin 7 → ℝ ↦
+        gtsCharExpRaw (W' 0) (W' 1) (W' 2) (W' 3) (W' 4) (W' 5) (W' 6) ξ) W := by
+    rw [hΨ_eq]
+    exact (hH_at.restrictScalars ℝ).comp W toComplexVec.differentiableAt
   simpa [gtsFourierIntegrand, smul_smul] using
     hΨ_diff.hasFDerivAt.cexp.const_mul (Complex.exp (-(↑ξ * ↑x₀ * Complex.I)))
 
@@ -1269,8 +1280,9 @@ theorem GTSParams.exists_frftDensityGrid_tendsto_density (p : GTSParams)
       Tendsto (fun M ↦ frftGridPoint B (N M) ⟨k M, hk M⟩) atTop (nhds x) ∧
       Tendsto
         (fun M ↦ frftDensityGrid (fun ξ ↦ Complex.exp (p.charExp ξ)) (A M) B (N M) ⟨k M, hk M⟩)
-        atTop (nhds (p.density x)) :=
-  exists_frftDensityGrid_tendsto_gtsDensity p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg
+        atTop (nhds (p.density x)) := by
+  simp only [GTSParams.charExp_def, GTSParams.density_def]
+  exact exists_frftDensityGrid_tendsto_gtsDensity p.μ p.βPos_lt_one p.βNeg_lt_one p.αPos_nonneg
     p.αNeg_nonneg p.lamPos_pos p.lamNeg_pos hact hA_nonneg hA_lim hB hx
 
 /-- Closed-form Gamma FRFT quadrature grid convergence to `p.density x` for any `p : GTSParams`
@@ -1367,8 +1379,7 @@ theorem gtsDensity_symmetricHalf_zero_pos :
       Complex.ext rfl (by simp [him_zero ξ])
     rw [hre_eq, Complex.exp_ofReal_re, Complex.ofReal_re]
   have hd0 : p.density 0 = (2 * Real.pi)⁻¹ * ∫ ξ : ℝ, Real.exp (p.charExp ξ).re := by
-    change gtsDensity p.μ p.βPos p.βNeg p.αPos p.αNeg p.lamPos p.lamNeg 0 = _
-    rw [gtsDensity_def, Measure.charFunDensity_def]
+    rw [GTSParams.density_def, gtsDensity_def, Measure.charFunDensity_def, ← GTSParams.measure_def]
     change (2 * Real.pi)⁻¹ *
       (∫ ξ : ℝ, Complex.exp (-(↑ξ * ↑(0 : ℝ) * Complex.I)) * charFun p.measure ξ).re = _
     simp only [Complex.ofReal_zero, mul_zero, zero_mul, neg_zero, Complex.exp_zero, one_mul]
